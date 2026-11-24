@@ -25,9 +25,9 @@ Link order: game objects → static libraries → CRT → `.text$x`.
 | Range | Funcs | What |
 |---|---|---|
 | `0x401000–0x77d704` | ~15k | Game code (`/Oy-`). Ends with the `WinMain` file (`0x77c230–0x77d704`, `WinMain` = `0x77ce70`). |
-| `0x77d704–0x7986b0` | | Platform layer (movie playback, CD check), **no frame pointers**: other flags, maybe C (RW skeleton?). Unconfirmed. |
+| `0x77d704–0x7986b0` | | **RenderWare 3.6** (static, no frame pointers, calls no imports). |
 | `0x7986b0–0x7f5b85` | | D3DX (static), incl. HLSL compiler/assembler. No shader sources anywhere. |
-| `0x7f5b85–0x840ca0` | | libpng 1.0.12 + zlib. |
+| `0x7f5b85–0x840ca0` | | libpng 1.0.12 + zlib, and more RenderWare (D3D9 driver: engine init `0x8279b0`, raster create `0x82fa80`). Split not mapped. |
 | `0x841eb0–0x852efd` | | QuickTime static glue (QTMLClient: selector stubs, dispatcher `0x95a34c`) + CPU detection. |
 | `0x85325f–0x883308` | 1,038 | CRT (`libcmt.lib`, same compiler; 666 identified in `build/libcmt_hits.txt`). Link, don't decompile. |
 | `0x883308–0x89df32` | 4,471 | `.text$x` EH funclets, generated from game functions. |
@@ -65,7 +65,14 @@ Link order: game objects → static libraries → CRT → `.text$x`.
   not located. Inline `__asm` in game code not checked.
 - Other old objects (VC6 / VS2003 / VS2008 builds) are prebuilt third-party libraries.
 
+## RenderWare
+
+- RW 3.6 is statically linked: 90 `$Id: //RenderWare/RW36Active/rwsdk/<dir>/<file>.c#1 $` strings
+  (e.g. at file offset `0x4be2c8`) give real RW source file names.
+- Rockstar patched some RW functions into jumps into game code (`0x82a7a0` = `jmp 0x4d3e60`), and
+  RW calls game functions back (`0x82fa80` → `0x4d6fd0`).
+- Not decompiled: the exe build copies its machine code (`docs/exe-build.md`).
+
 ## Not found yet
 
-- RenderWare itself.
 - Real file names (no `__FILE__` strings); unit names are inferred from classes.
