@@ -399,11 +399,11 @@
 00703db0 0070556b     14  class CTrailer  CTrailer
 0070556b 007056e0      9  ?     unit_70556b
 007056e0 0070a21d     48  class CTrain  CTrain
-0070a21d 00852efd   3369  ?     unit_70a21d
+0070a21d 007986b0      -  ?     unit_70a21d  (no RTTI; includes platform layer 0x77c230-0x7986b0 without frame pointers)
 007986b0 007f5b85      -  lib   d3dx9  (static D3DX incl. HLSL compiler; frame-pointer + strings evidence)
 007f5b85 00840ca0      -  lib   libpng+zlib  (libpng 1.0.12 strings)
 00840ca0 00841eb0      -  ?     unit_840ca0  (frame-pointer code between libs)
-00841eb0 0085325f      -  lib   cpudetect  (GenuineIntel strings; maybe RenderWare)
+00841eb0 00852efd      -  lib   cpudetect  (GenuineIntel strings; maybe RenderWare)
 0085325f 00883308   1038  crt   libcmt  (link, don't decompile)
 00883308 0089df32   4471  eh    funclets  (.text$x: compiler-generated EH cleanup of game functions)
 0089f000 0089f07f      1  ?     other section (_rwcseg/_TEXT_HA)
