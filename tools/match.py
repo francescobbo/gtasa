@@ -123,12 +123,15 @@ def mangled_prefix(line):
 _compiled = {}
 
 
-def compile_unit(src, flags):
-    if src in _compiled:
+def compile_unit(src, flags, obj=None):
+    """Compile src; returns (parsed COFF or None, messages). Cached unless obj is given."""
+    if obj is None and src in _compiled:
         return _compiled[src]
+    cache = obj is None
     build = os.path.join(ROOT, "build")
     os.makedirs(build, exist_ok=True)
-    obj = os.path.join(build, os.path.splitext(os.path.basename(src))[0] + ".obj")
+    if obj is None:
+        obj = os.path.join(build, os.path.splitext(os.path.basename(src))[0] + ".obj")
     if os.path.exists(obj):
         os.remove(obj)
     inc = "/I" + win(os.path.join(ROOT, "include"))
@@ -136,18 +139,14 @@ def compile_unit(src, flags):
     msgs = [l for l in (r.stdout + r.stderr).splitlines()
             if l.strip() and not re.match(r"(MESA|pci id)", l) and l.strip() != os.path.basename(src)]
     res = (coff(open(obj, "rb").read()) if os.path.exists(obj) else None, msgs)
-    _compiled[src] = res
+    if cache:
+        _compiled[src] = res
     return res
 
 
-def compare(addr, src, target, prefix, flags, exe, verbose):
-    """Return (ok, summary line)."""
-    parsed, msgs = compile_unit(src, flags)
-    if verbose:
-        for m in msgs:
-            print(m)
-    if parsed is None:
-        return False, f"{addr:#x}  compile failed ({os.path.basename(src)})"
+def extract(addr, parsed, target, prefix, exe):
+    """Pick the function in a compiled unit and pair it with the original bytes.
+    Returns (mine, theirs, masked, fn) with reloc slots copied from the original, or an error string."""
     secs, syms = parsed
     funcs = [s for s in syms if s["func"] and s["sec"] > 0 and s["cls"] in (2, 3)]  # 3 = static functions
     if target:
@@ -155,8 +154,8 @@ def compare(addr, src, target, prefix, flags, exe, verbose):
     elif prefix:
         funcs = [s for s in funcs if s["name"].startswith(prefix)]
     if len(funcs) != 1:
-        return False, (f"{addr:#x}  can't pick function ({prefix or target}): found "
-                       + (", ".join(s["name"] for s in funcs) or "none") + "; add `target:`")
+        return (f"{addr:#x}  can't pick function ({prefix or target}): found "
+                + (", ".join(s["name"] for s in funcs) or "none") + "; add `target:`")
     fn = funcs[0]
     sec = secs[fn["sec"] - 1]
     start = fn["value"]
@@ -173,7 +172,21 @@ def compare(addr, src, target, prefix, flags, exe, verbose):
                 masked.add(k)
     for k in masked:
         mine[k] = theirs[k]  # reloc slots: take the original's address so diff lines line up
+    return mine, theirs, masked, fn
 
+
+def compare(addr, src, target, prefix, flags, exe, verbose):
+    """Return (ok, summary line)."""
+    parsed, msgs = compile_unit(src, flags)
+    if verbose:
+        for m in msgs:
+            print(m)
+    if parsed is None:
+        return False, f"{addr:#x}  compile failed ({os.path.basename(src)})"
+    got = extract(addr, parsed, target, prefix, exe)
+    if isinstance(got, str):
+        return False, got
+    mine, theirs, masked, fn = got
     same = sum(a == b for a, b in zip(mine, theirs))
     name = f"{fn['name']}  {len(mine)}b"
     if mine == theirs:
