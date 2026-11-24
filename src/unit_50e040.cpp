@@ -1,5 +1,5 @@
 // Unit 0x50e040-0x50e3c5: CAEVorbisDecoder (RTTI .?AVCAEVorbisDecoder@@, vtable 0x8ad6b8).
-// 27/28 functions of the unit range matched; 0x50e130 Initialise differs only in zero-register allocation.
+// 14/14 vtable/ctor functions matched (Initialise via an unidiomatic trick, see there).
 // TODO: unreferenced 0x50e0b0 (`mov eax,[ecx+0x1c]; ret`) and 0x50e3d0 (`ret 8`) – owner unknown.
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
@@ -51,6 +51,9 @@ unsigned CAEVorbisDecoder::FillBuffer(void* buf, unsigned size) {
 }
 
 // 0x50e130
+// Matches, but unidiomatic: the zero-initialised aggregate forces the original's shared
+// zero register (ebx). The real source probably looked different – revisit when we
+// understand what produces that allocation naturally.
 bool CAEVorbisDecoder::Initialise() {
     struct {
         char* ptr;

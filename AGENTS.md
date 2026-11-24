@@ -85,9 +85,12 @@ The target exe is not copied here. Tools read `~/Projects/gta-sa/gta-sa.exe`
 - **Imports:** Vorbis/Ogg are DLLs next to the exe (`vorbis.dll` = libVorbis I 20030909), called via
   import-lib thunks (`call rel32` to `jmp [iat]` stubs at ~`0x84c83c`). Declare them plain `extern "C"`,
   not `dllimport`. Nothing to decompile there.
-- **Open problem `0x50e130`** (CAEVorbisDecoder::Initialise): original keeps 0 in `ebx` (`xor ebx,ebx`,
-  `push ebx`, `cmp [..],bl`); ours uses immediates. Flags, control-flow shapes, bool/char types and
-  result variables don't change it. Candidate for a permuter.
+- **Shared zero register** (`0x50e130` CAEVorbisDecoder::Initialise): original keeps 0 in `ebx`
+  (`xor ebx,ebx`, `push ebx`, `cmp [..],bl`). Flags, control-flow shapes, bool/char types and plain
+  result variables don't produce it. A zero-initialised local aggregate used for every zero does
+  (matches) – unidiomatic, so the natural source is still unknown. Watch for this pattern elsewhere.
+- **Parallel agents:** stage explicit paths (`git add <files>`), never `git add -A`, while another
+  agent works in the tree.
 - **First complete unit:** `src/unit_50e7b0.cpp` (CAEWaveDecoder, 10/10).
 - **Symbols:** none shipped (PDB path only: `F:\GTASA_PC\sa\sa_pc\sa_PC_fin_d3d9.pdb`).
   ~557 RTTI class names: vtable[-1] → Complete Object Locator → +0xc type descriptor → name at +8.
