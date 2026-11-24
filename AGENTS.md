@@ -59,8 +59,9 @@ The target exe is not copied here. Tools read `~/Projects/gta-sa/gta-sa.exe`
 
 - **Compiler:** MSVC 16.00.40219.01 (VS2010 SP1). Verified: our `.obj` carries `@comp.id`
   `0x00ab9d1b`, the same as 503 objects in the exe's Rich header.
-- **Flags:** `/O2 /Oy- /Gy` (default in `match`). Frame pointers are kept (`push ebp; mov ebp,esp`).
-  `/GS` (security cookie) not yet determined – watch the first function with a local array.
+- **Flags:** `/O2 /Oy- /Gy /EHsc /GS-` (default in `match`). Frame pointers are kept (`push ebp; mov ebp,esp`).
+  `/EHsc`: dtors set up `fs:0` EH frames to unwind base dtors. `/GS-`: with `/GS` those frames get a
+  `__security_cookie` xor, the original has none (`0x50e040`).
 - **No LTCG:** a `/GL` build shows Rich prodid 174/175; the exe has none. Each function depends
   only on its own `.cpp` and headers. Same-file inlining still happens.
 - **Linker** does not fold identical functions (`0x451250` and `0x451270` are identical and both exist).
@@ -77,6 +78,16 @@ The target exe is not copied here. Tools read `~/Projects/gta-sa/gta-sa.exe`
   (e.g. dtor `0x50e7f0`). Always disassemble the whole unit range, not just `functions.tsv` entries.
 - **Shared constants:** `__real@` constants (e.g. `1000.0`, `2^32`) are merged across objects;
   constants unique to a unit sit next to its vtable/data (`44.0` at `0x8ad708`).
+- **No `/OPT:REF`:** unreferenced functions are linked in (`0x50e0b0`, `0x50e3d0`: no call, no pointer
+  anywhere). Every function in a unit's range must be written, dead or not.
+- **Statement order matters for stores:** the compiler keeps much of the source order of member
+  stores. When only store order differs, brute-force the permutations (see `build/try3.py` pattern).
+- **Imports:** Vorbis/Ogg are DLLs next to the exe (`vorbis.dll` = libVorbis I 20030909), called via
+  import-lib thunks (`call rel32` to `jmp [iat]` stubs at ~`0x84c83c`). Declare them plain `extern "C"`,
+  not `dllimport`. Nothing to decompile there.
+- **Open problem `0x50e130`** (CAEVorbisDecoder::Initialise): original keeps 0 in `ebx` (`xor ebx,ebx`,
+  `push ebx`, `cmp [..],bl`); ours uses immediates. Flags, control-flow shapes, bool/char types and
+  result variables don't change it. Candidate for a permuter.
 - **First complete unit:** `src/unit_50e7b0.cpp` (CAEWaveDecoder, 10/10).
 - **Symbols:** none shipped (PDB path only: `F:\GTASA_PC\sa\sa_pc\sa_PC_fin_d3d9.pdb`).
   ~557 RTTI class names: vtable[-1] → Complete Object Locator → +0xc type descriptor → name at +8.

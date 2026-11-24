@@ -7,6 +7,7 @@ public:
     unsigned FillBuffer(void* buf, unsigned size); // 0x4e6be0, returns bytes read
     unsigned GetCurrentPosition();                 // 0x4e6c40
     unsigned Seek(long offset, int origin);        // 0x4e6c60
+    int      Close();                              // 0x4e6cb0
 
     char pad4[0x1c - 4];
     int field_1c; // +0x1c

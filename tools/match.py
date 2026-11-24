@@ -16,7 +16,7 @@ import difflib, os, re, struct, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE = os.path.expanduser(os.environ.get("GTA_EXE", "~/Projects/gta-sa/gta-sa.exe"))
-DEFAULT_FLAGS = "/nologo /c /O2 /Oy- /Gy"
+DEFAULT_FLAGS = "/nologo /c /O2 /Oy- /Gy /EHsc /GS-"
 
 
 def win(path):
@@ -149,7 +149,7 @@ def compare(addr, src, target, prefix, flags, exe, verbose):
     if parsed is None:
         return False, f"{addr:#x}  compile failed ({os.path.basename(src)})"
     secs, syms = parsed
-    funcs = [s for s in syms if s["func"] and s["sec"] > 0 and s["cls"] == 2]
+    funcs = [s for s in syms if s["func"] and s["sec"] > 0 and s["cls"] in (2, 3)]  # 3 = static functions
     if target:
         funcs = [s for s in funcs if s["name"] == target]
     elif prefix:
