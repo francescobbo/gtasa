@@ -17,6 +17,18 @@ pattern was proven.
   struct added a stack store). Unidiomatic, so the real source is likely some other construct with
   the same effect (macro? helper?) – keep the comment, and record any natural form found.
 
+## Register allocation (which variable gets esi/edi/ebx)
+
+- Priority is cumulative **use weight inside loops**; uses before the loop count for (almost)
+  nothing, and a parameter reloaded from its stack slot in the loop doesn't count as a register
+  candidate at all. When two variables swap registers, it's a contest between their loop weights.
+- **Measure it with a probe:** add N external calls `sink(var)` inside the loop and see at which N the
+  registers flip; that tells you how many loop uses the original's source had in excess
+  (`0x5123d0`: the gap was between one and two uses of `left`).
+- Levers that add weight without adding code: a definition of a variable inside the loop (half a
+  use), and a min/clamp written through a copy (`n = left; if (length < n) n = length;`) instead of a
+  ternary. Plain copies or extra mentions of a variable that the optimizer folds do **not** count.
+
 ## Control flow
 
 - **Loop rotation:** plain `while (i < n)` gets its test duplicated. An un-rotated original

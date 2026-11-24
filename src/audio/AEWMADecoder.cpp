@@ -58,7 +58,7 @@ CAEWMADecoder::~CAEWMADecoder() {
     }
 }
 
-// Best so far 88.6%: the original uses esi for size and edi for this.
+// Not matching yet: registers are right; only the first min's branch arms are swapped (3 instructions).
 // 0x5123d0
 unsigned CAEWMADecoder::FillBuffer(void* buf, unsigned size) {
     unsigned left = size;
@@ -90,7 +90,12 @@ unsigned CAEWMADecoder::FillBuffer(void* buf, unsigned size) {
             continue;
         left = size - done;
         pSample->GetBufferAndLength(&pData, &length);
-        memcpy((char*)buf + done, pData, length < left ? length : left);
+        // Unidiomatic: min via a copy of `left` is what gives `left` esi and `this` edi (the plain
+        // ternary loses esi to `this`), but it lays the min out with the arms the other way round.
+        unsigned n = left;
+        if (length < n)
+            n = length;
+        memcpy((char*)buf + done, pData, n);
         if (length > left) {
             m_bufferedBytes = length - left;
             if (m_bufferedBytes > sizeof(m_buffer))
