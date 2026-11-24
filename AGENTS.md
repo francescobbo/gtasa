@@ -12,7 +12,7 @@ The target exe is not copied here. Tools read `~/Projects/gta-sa/gta-sa.exe`
 
 | Path | What |
 |---|---|
-| `src/unit_<addr>.cpp` | Reconstructed source, one file per original object. `<addr>` = first known address until the real file name is known. |
+| `src/<area>/<Name>.cpp` | Reconstructed source, one file per original object (`unit_<addr>.cpp` until the class is clear). Folders (`audio/` …) are our own grouping; the original layout is unknown. |
 | `include/` | Shared headers (class layouts). |
 | `match` | `./match [addr]` – compile + byte-compare. No addr = check everything. |
 | `decomp` | `./decomp <addr>…` – Ghidra's pseudo-C for a starting draft. |
