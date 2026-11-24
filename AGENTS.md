@@ -66,6 +66,18 @@ The target exe is not copied here. Tools read `~/Projects/gta-sa/gta-sa.exe`
 - **Linker** does not fold identical functions (`0x451250` and `0x451270` are identical and both exist).
 - **Source shape matters:** `return x == 0;` and `if (x) return false; return true;` give
   different code (`0x44ac20`). Try equivalent spellings before touching flags.
+- **Frame pointer is not universal:** functions with no stack args and no locals get no
+  `push ebp` even under `/Oy-` (`0x50e7e0`, `0x50e810`). Not a flag change – don't chase it.
+- **Unsigned → floating point:** `fild` + `jns` + `fadd 2^32` is an unsigned conversion. The
+  constant's width tells the target type: `fadd DWORD` = `(float)u`, `fadd QWORD` = `(double)u`.
+  Float math is kept on the x87 stack without rounding stores (default `/fp:precise` is fine).
+- **Destructors:** a virtual dtor yields `??1X` (real dtor) plus compiler-generated `??_GX`
+  (scalar deleting dtor, the vtable slot). Annotate `??_G` with `target:` and no body.
+- **Ghidra misses functions** that are only reached by `jmp` or through vtables not yet typed
+  (e.g. dtor `0x50e7f0`). Always disassemble the whole unit range, not just `functions.tsv` entries.
+- **Shared constants:** `__real@` constants (e.g. `1000.0`, `2^32`) are merged across objects;
+  constants unique to a unit sit next to its vtable/data (`44.0` at `0x8ad708`).
+- **First complete unit:** `src/unit_50e7b0.cpp` (CAEWaveDecoder, 10/10).
 - **Symbols:** none shipped (PDB path only: `F:\GTASA_PC\sa\sa_pc\sa_PC_fin_d3d9.pdb`).
   ~557 RTTI class names: vtable[-1] → Complete Object Locator → +0xc type descriptor → name at +8.
   Ghidra applies these (e.g. `CEventInWater::vftable`).
@@ -105,7 +117,7 @@ Ghidra finds 20,797 functions. Link order is game objects → static libraries �
 
 Done: git, class map, first unit map.
 
-1. **First whole unit.** Pick a small clean block (10–30 functions) and match every function in
+1. **More whole units.** First done: CAEWaveDecoder. Next: sibling decoders (CAEVorbisDecoder, CAEWMADecoder, CAEQTDecoder) and CAEStreamingDecoder. Pick small clean blocks and match every function in
    it, in address order. Expect to learn: same-file inlining, `/GS`, float model.
 2. **Settle open flags** (`/GS`, floating point model) as soon as a function needs them.
 3. **Verify relocations.** `match` currently ignores relocated bytes, so a reference to the wrong
