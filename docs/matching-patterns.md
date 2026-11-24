@@ -36,6 +36,14 @@ pattern was proven.
 - **Calling an inline helper ≠ writing its body:** `Seek(0, SEEK_SET)` matched, the equivalent
   direct `SetFilePointer` didn't (`0x4e6cc0`). Prefer calling the helper.
 
+- **Stack slot sharing:** locals and temps with disjoint lifetimes share frame slots, but a local
+  whose address is passed to a call and that is read afterwards never shares (scope blocks don't
+  help). `__declspec(noalias)` on the callee lifts that (`0x77ce70`, `argc` from `0x77a520`).
+  Locals declared outside a loop can land differently from ones declared inside.
+- **Adjacent member stores merge:** `o.a = 0; o.b = 0;` on adjacent byte members becomes one
+  `mov WORD PTR` (using the zero register if there is one). Separate globals are never merged, so a
+  word store over two byte flags means they are members of one object (`0x77ce70`, 0xc33995).
+
 ## Types and floating point
 
 - **Unsigned → x87:** `fild` + `jns` + `fadd 2^32`. Constant width gives the target type:
@@ -53,6 +61,9 @@ pattern was proven.
   the "unreferenced trivial functions" inside units. Recreate them by defining the right inline.
 - An inline virtual from a base-class header is emitted in the **first** object that needs it
   (`CAEStreamingDecoder` slot 8 lives in the QT decoder's range, `0x4f2a70`).
+- **Static functions get custom conventions** even without /GL: a `static` callee in the same file
+  can take arguments in registers (`0x77ce10` gets `hInstance` in esi from WinMain). If a callee reads
+  a register it was never given, define it `static` in the same file.
 - Functions with no stack args and no locals get no `push ebp` even under `/Oy-` – not a flag.
 - `/EHsc`: dtors with base dtors to unwind set up `fs:0` frames.
 

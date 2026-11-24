@@ -138,7 +138,8 @@ def compile_unit(src, flags, obj=None):
     r = run([os.path.join(ROOT, "cl"), *flags.split(), inc, "/Fo" + win(obj), win(src)])
     msgs = [l for l in (r.stdout + r.stderr).splitlines()
             if l.strip() and not re.match(r"(MESA|pci id)", l) and l.strip() != os.path.basename(src)]
-    res = (coff(open(obj, "rb").read()) if os.path.exists(obj) else None, msgs)
+    ok = os.path.exists(obj) and os.path.getsize(obj) > 0
+    res = (coff(open(obj, "rb").read()) if ok else None, msgs)
     if cache:
         _compiled[src] = res
     return res
@@ -160,7 +161,7 @@ def extract(addr, parsed, target, prefix, exe):
     sec = secs[fn["sec"] - 1]
     start = fn["value"]
     # function ends at the next symbol in the same section, or section end
-    ends = sorted(s["value"] for s in syms if s["sec"] == fn["sec"] and s["value"] > start)
+    ends = sorted(s["value"] for s in syms if s["sec"] == fn["sec"] and s["value"] > start and s["func"])  # not $LN labels (switch tables)
     end = ends[0] if ends else len(sec["data"])
     mine = bytearray(sec["data"][start:end])
     theirs = bytearray(exe_bytes(exe, addr, len(mine)))
@@ -173,6 +174,18 @@ def extract(addr, parsed, target, prefix, exe):
     for k in masked:
         mine[k] = theirs[k]  # reloc slots: take the original's address so diff lines line up
     return mine, theirs, masked, fn
+
+
+_STARTS = None
+
+
+def _starts():
+    """Function starts known to Ghidra (build/functions.tsv), for the end-of-function check."""
+    global _STARTS
+    if _STARTS is None:
+        p = os.path.join(ROOT, "build", "functions.tsv")
+        _STARTS = {int(l.split("\t")[0], 16) for l in open(p)} if os.path.exists(p) else set()
+    return _STARTS
 
 
 def compare(addr, src, target, prefix, flags, exe, verbose):
@@ -190,6 +203,10 @@ def compare(addr, src, target, prefix, flags, exe, verbose):
     same = sum(a == b for a, b in zip(mine, theirs))
     name = f"{fn['name']}  {len(mine)}b"
     if mine == theirs:
+        # guard against a too-short function matching a prefix: the original must end here
+        nxt = exe_bytes(exe, addr + len(mine), 1)
+        if nxt not in (b"\xcc", b"") and (addr + len(mine)) not in _starts():
+            return False, f"{addr:#x}  PREFIX  {name}: ours ends but the original continues"
         return True, f"{addr:#x}  MATCH   {name}"
     line = f"{addr:#x}  {100 * same / len(mine):5.1f}%  {name}"
     if verbose:
