@@ -399,7 +399,9 @@
 00703db0 0070556b     14  class CTrailer  CTrailer
 0070556b 007056e0      9  ?     unit_70556b
 007056e0 0070a21d     48  class CTrain  CTrain
-0070a21d 007986b0      -  ?     unit_70a21d  (no RTTI; includes platform layer 0x77c230-0x7986b0 without frame pointers)
+0070a21d 0077c230      -  ?     unit_70a21d  (no RTTI)
+0077c230 0077d704      5  ?     unit_77c230  (WinMain 0x77ce70 + window proc?; frame pointers; called from CRT 0x858e50)
+0077d704 007986b0      -  ?     unit_77d704  (platform layer: no frame pointers; movies, CD check)
 007986b0 007f5b85      -  lib   d3dx9  (static D3DX incl. HLSL compiler; frame-pointer + strings evidence)
 007f5b85 00840ca0      -  lib   libpng+zlib  (libpng 1.0.12 strings)
 00840ca0 00841eb0      -  ?     unit_840ca0  (frame-pointer code between libs)

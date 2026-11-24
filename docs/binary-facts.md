@@ -24,8 +24,8 @@ Link order: game objects → static libraries → CRT → `.text$x`.
 
 | Range | Funcs | What |
 |---|---|---|
-| `0x401000–0x77c230` | ~15k | Game code (`/Oy-`). |
-| `0x77c230–0x7986b0` | | Game platform layer (movies, CD check, `gta_sa.set`), **no frame pointers**: other flags, maybe C (RW skeleton?). Unconfirmed. |
+| `0x401000–0x77d704` | ~15k | Game code (`/Oy-`). Ends with the `WinMain` file (`0x77c230–0x77d704`, `WinMain` = `0x77ce70`). |
+| `0x77d704–0x7986b0` | | Platform layer (movie playback, CD check), **no frame pointers**: other flags, maybe C (RW skeleton?). Unconfirmed. |
 | `0x7986b0–0x7f5b85` | | D3DX (static), incl. HLSL compiler/assembler. No shader sources anywhere. |
 | `0x7f5b85–0x840ca0` | | libpng 1.0.12 + zlib. |
 | `0x841eb0–0x852efd` | | QuickTime static glue (QTMLClient: selector stubs, dispatcher `0x95a34c`) + CPU detection. |
@@ -39,6 +39,15 @@ Link order: game objects → static libraries → CRT → `.text$x`.
   usually inline virtuals emitted elsewhere. `CEvent*` = one ~361-function block `0x4b3370–0x4b9905`.
 - Data follows the same per-object grouping: unit-local constants sit next to the unit's vtable
   (`44.0` at `0x8ad708`); `__real@` constants are merged across objects.
+
+## Entry point
+
+- PE entry `0x858ea8` = CRT `WinMainCRTStartup` → `__security_init_cookie` (`0x86d940`) → CRT startup
+  `0x858d3b`, which calls `WinMain(0x400000, NULL, cmdline, nShow)` at `0x858e50`.
+- `WinMain` `0x77ce70` (2,148 bytes, 106 calls, one jump-table switch): window/system setup, loads
+  `gta_sa.set`, then the message loop with a state machine on the global at `0xd19020`:
+  0 start → 1 `movies\Logo.mpg` → 2/4 play until key/pad pressed → 3 `GTAtitles(GER).mpg`
+  (GER when language is 7 or 12) → 5 game init / front end → 6–9 front end and game loop.
 
 ## Libraries and imports
 
