@@ -1,4 +1,4 @@
-// Unit 0x50e7b0-0x50e9b7: CAEWaveDecoder (RTTI .?AVCAEWaveDecoder@@, vtable 0x8ad6e4).
+// AEWaveDecoder.cpp (name inferred from class), 0x50e7b0-0x50e9b7: CAEWaveDecoder (RTTI .?AVCAEWaveDecoder@@, vtable 0x8ad6e4).
 // Data: double 44.0 at 0x8ad708, right after the vtable.
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"

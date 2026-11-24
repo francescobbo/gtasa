@@ -98,7 +98,7 @@
 0050e3c5 0050e3e0      0  ?     unit_50e3c5
 0050e3e0 0050e40c      1  class CAEWaterCannonAudioEntity  CAEWaterCannonAudioEntity
 0050e40c 0050e7b0      6  ?     unit_50e40c
-0050e7b0 0050e9b7      9  class CAEWaveDecoder  CAEWaveDecoder
+0050e7b0 0050e9b7     10  done  AEWaveDecoder.cpp  CAEWaveDecoder  (10/10 matched; file name inferred from class)
 0050e9b7 005101a0     16  ?     unit_50e9b7
 005101a0 005105d8      1  class CAEWeaponAudioEntity  CAEWeaponAudioEntity
 005105d8 00511160      3  ?     unit_5105d8
