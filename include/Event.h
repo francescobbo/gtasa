@@ -5,7 +5,7 @@
 class CEvent {
 public:
     CEvent() : field_4(0), field_8(false) {}
-    virtual ~CEvent(); // vtable has >= 6 slots; only declared ones are needed to match
+    virtual ~CEvent(); // vtable has 16 slots (build/classes.tsv); only declared ones are needed to match
 
     int  field_4; // +0x4, zeroed in ctor
     bool field_8; // +0x8, zeroed in ctor (byte store)
