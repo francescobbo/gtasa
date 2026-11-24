@@ -1,0 +1,62 @@
+# What we know about gta-sa.exe (and how we know it)
+
+## Build
+
+- **Compiler:** MSVC 16.00.40219.01 (VS2010 SP1). Our `.obj` carries `@comp.id` `0x00ab9d1b`
+  (prodid 171 = C++, build 40219), the same as 503 objects in the exe's Rich header
+  (171 C objects: prodid 170).
+- **Flags:** `/O2 /Oy- /Gy /EHsc /GS-`.
+  - `/Oy-`: 80–99% of game functions start with `push ebp; mov ebp,esp`.
+  - `/EHsc`: dtors set up `fs:0` EH frames. `/GS-`: with `/GS` those frames get a
+    `__security_cookie` xor; the original has none (`0x50e040`).
+- **No LTCG:** a `/GL` build shows Rich prodid 174/175; the exe has none.
+- **Linker:** no identical-function folding (`0x451250` = `0x451270`, both present); no `/OPT:REF`
+  (unreferenced functions are linked in).
+- **Symbols:** none shipped. PDB path only: `F:\GTASA_PC\sa\sa_pc\sa_PC_fin_d3d9.pdb`.
+  ~557 RTTI class names: vtable[-1] → Complete Object Locator → +0xc type descriptor → name at +8.
+  Only classes with vtables have RTTI.
+- Ghidra finds 20,797 functions but misses some reached only by `jmp`/untyped vtables
+  (e.g. `0x50e7f0`). Disassemble whole ranges.
+
+## Address space
+
+Link order: game objects → static libraries → CRT → `.text$x`.
+
+| Range | Funcs | What |
+|---|---|---|
+| `0x401000–0x77c230` | ~15k | Game code (`/Oy-`). |
+| `0x77c230–0x7986b0` | | Game platform layer (movies, CD check, `gta_sa.set`), **no frame pointers**: other flags, maybe C (RW skeleton?). Unconfirmed. |
+| `0x7986b0–0x7f5b85` | | D3DX (static), incl. HLSL compiler/assembler. No shader sources anywhere. |
+| `0x7f5b85–0x840ca0` | | libpng 1.0.12 + zlib. |
+| `0x841eb0–0x852efd` | | QuickTime static glue (QTMLClient: selector stubs, dispatcher `0x95a34c`) + CPU detection. |
+| `0x85325f–0x883308` | 1,038 | CRT (`libcmt.lib`, same compiler; 666 identified in `build/libcmt_hits.txt`). Link, don't decompile. |
+| `0x883308–0x89df32` | 4,471 | `.text$x` EH funclets, generated from game functions. |
+| `_rwcseg` `0x89f000` | 8 | Section named after RenderWare; candidate for old-MASM objects. |
+
+- **Frame-pointer test:** share of functions starting with `55 8b ec` per region separates `/Oy-`
+  game code from libraries.
+- **RTTI clusters:** a class's own vfuncs + ctors cluster in its unit. 1–3 function "class units" are
+  usually inline virtuals emitted elsewhere. `CEvent*` = one ~361-function block `0x4b3370–0x4b9905`.
+- Data follows the same per-object grouping: unit-local constants sit next to the unit's vtable
+  (`44.0` at `0x8ad708`); `__real@` constants are merged across objects.
+
+## Libraries and imports
+
+- C++ standard library (`libcpmt.lib`): effectively unused (3 functions, also in libcmt).
+- Vorbis/Ogg: DLLs next to the exe (`vorbis.dll` = libVorbis I 20030909, likely 1.0.1).
+- Windows Media: `wmvcore.dll` loaded dynamically (`0x512720`, handle `0xbfb098`, `WMCreateSyncReader`).
+- QuickTime: loaded via the static glue; `CAEQTDecoder` is Apple's "ConvertMovieSndTrack" sample.
+- User Tracks feature (`\User Tracks\`, `sa-utrax.dat`, `.mp3 .wma .ogg .wav .m4a .aac`) is what the
+  WMA/QT decoders are for.
+
+## Hand-written assembly
+
+- 67 VS2010 MASM objects: all appear to be CRT (71 asm functions found from libcmt).
+- 9 objects from MASM 6.14/6.15 (VC6 era, build ids 8444/8803 – mapping from memory): third-party,
+  not located. Inline `__asm` in game code not checked.
+- Other old objects (VC6 / VS2003 / VS2008 builds) are prebuilt third-party libraries.
+
+## Not found yet
+
+- RenderWare itself.
+- Real file names (no `__FILE__` strings); unit names are inferred from classes.

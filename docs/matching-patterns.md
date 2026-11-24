@@ -1,0 +1,67 @@
+# Matching patterns (MSVC 16.00.40219.01, `/O2 /Oy- /Gy /EHsc /GS-`)
+
+Source shapes that change the generated code. When a function almost matches, walk this list
+before touching flags (flags are settled project-wide). Addresses are examples where the
+pattern was proven.
+
+## Comparisons and zero
+
+- `return x == 0;` ≠ `if (x) return false; return true;` (`0x44ac20`): the first gives
+  `xor reg,reg; cmp mem,reg`, the second `cmp mem,0`.
+- **Constant on the left** changes code: `noErr == err`, `IID_IUnknown == riid` (argument order,
+  zero kept in a register) vs `err == noErr` (`test ax,ax`). `0x4f2d40`, `0x4f2e40`, `0x4e6e70`.
+- **Shared zero register** (`xor ebx,ebx` up front, `push ebx`, `cmp [..],bl`, `mov al,bl`): try
+  constant-on-left first. A zero-initialised local aggregate used for every zero also produces it
+  (`0x50e130`) but is unidiomatic – mark it if used.
+
+## Control flow
+
+- **Loop rotation:** plain `while (i < n)` gets its test duplicated. An un-rotated original
+  (single test at the top) comes from e.g. `HRESULT hr = S_OK; while (SUCCEEDED(hr) && i < n)`
+  (`0x5123d0`).
+- **Branch layout:** `if (ok) {...} else {...}` vs early return changes block order; nested
+  success-ifs merge all failure returns into one block (`0x512720`, `0x512870`).
+- Equivalent `if`/ternary/early-return spellings can each give different layouts – script variants.
+
+## Statement order and locals
+
+- **Member store order** mostly follows the source. When only store order differs, brute-force the
+  permutations with a script against `./match` (ctor `0x50e300`). Ctors often match with a
+  member-initialiser list in declaration order (`0x4e7030`, `0x4e7100`).
+- **Local sizes shift the frame:** unused locals must have their original size (a struct padded to
+  0x44 for `ExtendedSoundComponentData`, `0x4f2ff0`).
+- **Calling an inline helper ≠ writing its body:** `Seek(0, SEEK_SET)` matched, the equivalent
+  direct `SetFilePointer` didn't (`0x4e6cc0`). Prefer calling the helper.
+
+## Types and floating point
+
+- **Unsigned → x87:** `fild` + `jns` + `fadd 2^32`. Constant width gives the target type:
+  `fadd DWORD` = `(float)u`, `fadd QWORD` = `(double)u` (`0x50e870`). x87 temporaries are not
+  rounded to float in between.
+- `bool` returns are `mov al,..`; Ghidra shows them as `CONCAT31(...)`.
+
+## Functions the compiler generates
+
+- Virtual dtor → `??1X` (real dtor) + `??_GX` (scalar deleting dtor, the vtable slot). `??_G` also
+  appears for non-virtual dtors. Annotate with `// 0x... target: ??_GX@@...` and no body.
+- **Out-of-line copies of inlines** are emitted even when every call is inlined: Windows SDK inlines
+  (`IsEqualGUID`, `HRESULT_FROM_WIN32`), implicit ctors of COM interfaces (`mov eax,ecx; ret`),
+  inline ctor/dtor of a file-scope global, inline functions called from an inline virtual. These are
+  the "unreferenced trivial functions" inside units. Recreate them by defining the right inline.
+- An inline virtual from a base-class header is emitted in the **first** object that needs it
+  (`CAEStreamingDecoder` slot 8 lives in the QT decoder's range, `0x4f2a70`).
+- Functions with no stack args and no locals get no `push ebp` even under `/Oy-` – not a flag.
+- `/EHsc`: dtors with base dtors to unwind set up `fs:0` frames.
+
+## Idioms seen in this codebase
+
+- COM release: `if (p) p->Release(); p = NULL;` (NULL store outside the if).
+- Original bugs are reproduced and marked `// sic` (uninitialised handle `0x4f2d40`, wrapping clamp
+  `0x4e6be0`).
+
+## Imports and third-party calls
+
+- DLL imports via import-lib thunks (`call rel32` → `jmp [iat]`, e.g. vorbisfile at ~`0x84c83c`):
+  declare plain `extern "C"`, not `dllimport`.
+- Windows API: real SDK headers (`dllimport` → `call [iat]`), as the original.
+- QuickTime: cdecl glue stubs (`mov eax,selector; jmp [dispatcher]`), declared in `include/qtml_min.h`.
