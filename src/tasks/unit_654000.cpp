@@ -4,10 +4,16 @@
 
 class CTaskComplexHitResponse : public CTaskComplex { // vtable 0x8b8f74
 public:
+    ~CTaskComplexHitResponse() {}
+    CTaskComplexHitResponse(int);
     int Vfunc4();
     void* Vfunc8(void* p);
     void* Vfunc10(void* p);
+    int field_c; // +0xc
 };
+
+// 0x654000
+CTaskComplexHitResponse::CTaskComplexHitResponse(int a0) { field_c = a0; }
 
 // 0x654020
 int CTaskComplexHitResponse::Vfunc4() { return 230; }

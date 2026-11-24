@@ -4,9 +4,29 @@
 
 class CTaskComplexDie : public CTaskComplex { // vtable 0x8b8d64
 public:
+    ~CTaskComplexDie() {}
+    CTaskComplexDie(int, int, int, float, float, unsigned char, unsigned char, int, unsigned char);
     int Vfunc4();
     void* Vfunc10(void* p);
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
+    float field_18; // +0x18
+    float field_1c; // +0x1c
+    int field_20; // +0x20
+    int field_24; // +0x24
 };
+
+// 0x652310
+CTaskComplexDie::CTaskComplexDie(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8) {
+    field_18 = a3;
+    field_1c = a4;
+    field_c = a0;
+    field_10 = a1;
+    field_14 = a2;
+    field_20 = ((a8 & 1) + (a8 & 1) | a6 & 1) + ((a8 & 1) + (a8 & 1) | a6 & 1) | a5 & 1 | field_20 & -8;
+    field_24 = a7;
+}
 
 // 0x652380
 int CTaskComplexDie::Vfunc4() { return 217; }

@@ -4,9 +4,20 @@
 
 class CTaskSimpleSetCharIgnoreWeaponRangeFlag : public CTaskSimple { // vtable 0x8a3864
 public:
+    ~CTaskSimpleSetCharIgnoreWeaponRangeFlag() {}
+    CTaskSimpleSetCharIgnoreWeaponRangeFlag(char);
     int Vfunc4();
     bool Vfunc6(void* a, int b, void* c);
+    CTask* Vfunc1();
+    bool Vfunc7(void*);
+    char field_8; // +0x8
 };
+
+// 0x479eb0
+CTaskSimpleSetCharIgnoreWeaponRangeFlag::CTaskSimpleSetCharIgnoreWeaponRangeFlag(char a0) { field_8 = a0; }
+
+// 0x479ed0
+CTask* CTaskSimpleSetCharIgnoreWeaponRangeFlag::Vfunc1() { return new CTaskSimpleSetCharIgnoreWeaponRangeFlag(field_8); }
 
 // 0x479f30
 int CTaskSimpleSetCharIgnoreWeaponRangeFlag::Vfunc4() { return 1033; }

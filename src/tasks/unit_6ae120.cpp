@@ -30,8 +30,73 @@ public:
     int Vfunc4();
 };
 
+class CUnk_6ae120 { // placeholder: class unknown (row 0x6ae120)
+public:
+    void Func_6ae180(int a0, int a1, int a2);
+    void Func_6ae640(CUnk_6ae120* p0);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    char pad_c[0x8];
+    int field_14; // +0x14
+    int field_18; // +0x18
+    int field_1c; // +0x1c
+    char pad_20[0x20];
+    int field_40; // +0x40
+    int field_44; // +0x44
+    int field_48; // +0x48
+};
+
+class CTaskComplexPartnerChat : public CTaskComplexPartner { // vtable 0x8bba78
+public:
+    int Vfunc4();
+};
+
+class CTaskComplexPartnerDeal : public CTaskComplexPartner { // vtable 0x8bba00
+public:
+    int Vfunc4();
+    void* Func_6ae250(void*); // 0x6ae250
+    void* Vfunc9(void*);
+};
+
+class CTaskComplexPartnerGreet : public CTaskComplexPartner { // vtable 0x8bba3c
+public:
+    int Vfunc4();
+    void* Func_6ae250(void*); // 0x6ae250
+    void* Vfunc9(void*);
+};
+
+class CTaskComplexPartnerShove : public CTaskComplexPartner { // vtable 0x8bbab4
+public:
+    int Vfunc4();
+};
+
+// 0x6ae120
+int CTaskComplexPartnerDeal::Vfunc4() { return 1202; }
+
+// 0x6ae130
+int CTaskComplexPartnerGreet::Vfunc4() { return 1203; }
+
+// 0x6ae140
+int CTaskComplexPartnerChat::Vfunc4() { return 1204; }
+
+// 0x6ae150
+int CTaskComplexPartnerShove::Vfunc4() { return 1209; }
+
+// 0x6ae180
+void CUnk_6ae120::Func_6ae180(int a0, int a1, int a2) { field_14 = a0; field_18 = a1; field_1c = a2; }
+
 // 0x6ae240
 int CTaskComplexPartner::Vfunc4() { return 256; }
+
+// 0x6ae640
+void CUnk_6ae120::Func_6ae640(CUnk_6ae120* p0) { field_40 = p0->field_0; field_44 = p0->field_4; field_48 = p0->field_8; }
+
+// 0x6ae760
+void* CTaskComplexPartnerDeal::Vfunc9(void* p0) { return Func_6ae250(p0); }
+
+// 0x6ae950
+void* CTaskComplexPartnerGreet::Vfunc9(void* p0) { return Func_6ae250(p0); }
 
 // 0x6af140
 int CTaskComplexChat::Vfunc4() { return 1218; }

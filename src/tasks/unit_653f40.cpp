@@ -4,9 +4,17 @@
 
 class CTaskSimpleTurn180 : public CTaskSimple { // vtable 0x8b8f4c
 public:
+    ~CTaskSimpleTurn180() {}
+    CTaskSimpleTurn180();
     int Vfunc4();
     bool Vfunc6(void* a, int b, void* c);
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
 };
+
+// 0x653f40
+CTaskSimpleTurn180::CTaskSimpleTurn180() { field_8 = 0; field_c = 0; }
 
 // 0x653f60
 int CTaskSimpleTurn180::Vfunc4() { return 228; }

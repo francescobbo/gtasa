@@ -3,6 +3,11 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "Referenced.h"
+#include "Pool.h"
+class CUnk_4ba135;
+extern CUnk_4ba135* g_c018c4; // 0xc018c4
+void Func_4b3a70(); // 0x4b3a70
+void Func_4b3c00(); // 0x4b3c00
 
 // Three floats copied as a unit (ctor arguments by reference); placeholder name.
 struct Vec3 {
@@ -464,7 +469,82 @@ public:
     CReferenced* field_14; // +0x14
 };
 
+class CUnk_4ba135 { // placeholder: class unknown (row 0x4ba135)
+public:
+    void Func_4c0e60(int a0);
+    void Func_4c1060(int a0, int a1, float a2, float a3);
+    void Func_4bd340(); // 0x4bd340
+    bool Func_4ba140(int a0);
+    void Func_4ba1b0(int a0, char a1);
+    int field_0; // +0x0
+    PoolFlags* field_4; // +0x4
+    char pad_8[0x20];
+    int field_28; // +0x28
+    int field_2c; // +0x2c
+    float field_30; // +0x30
+    float field_34; // +0x34
+};
+
+class CUnk_4b3370 { // placeholder: class unknown (row 0x4b3370)
+public:
+    CUnk_4b3370* Func_4b4bf0(int a0, float a1, int a2, int a3, char a4);
+    float Func_4b3420();
+    bool Func_4b5430(CUnk_4b3370* p0);
+    int field_0; // +0x0
+    float field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    char field_10; // +0x10
+    char pad_11[0x3];
+    int field_14; // +0x14
+    char pad_18[0x4];
+    int field_1c; // +0x1c
+    char pad_20[0x18];
+    float field_38; // +0x38
+    float field_3c; // +0x3c
+};
+
+class CUnk_4b3370_2 { // placeholder: class unknown (row 0x4b3370)
+public:
+    bool Func_4b3c90();
+    int Func_4b33e0();
+    char pad_0[0xc];
+    char field_c; // +0xc
+    char pad_d[0x1];
+    short field_e; // +0xe
+    char pad_10[0x30];
+    char field_40; // +0x40
+};
+
+class CUnk_4ba135_2 { // placeholder: class unknown (row 0x4ba135)
+public:
+    unsigned char Func_4ba160(int a0);
+    void Func_4ba180(int a0, char a1);
+    char pad_0[0x4];
+    unsigned char* field_4; // +0x4
+};
+
+// 0x4b33e0
+int CUnk_4b3370_2::Func_4b33e0() {
+    if (field_40 && field_c) {
+        return 1;
+    }
+    return 0;
+}
+
+// 0x4b3420
+float CUnk_4b3370::Func_4b3420() { return field_3c + field_38; }
+
 // 0x4b3720 target: ??0CEvent@@QAE@XZ
+
+// 0x4b3740
+bool CEvent::Vfunc5(void* p0) { return true; }
+
+// 0x4b3750
+bool CEvent::Vfunc6(void* p0) { return true; }
+
+// 0x4b3760
+bool CEvent::Vfunc15() { return false; }
 
 // 0x4b3770 target: ??1CEvent@@UAE@XZ
 
@@ -472,6 +552,9 @@ public:
 CEventEditableResponse::CEventEditableResponse() : field_c(true), field_e(200), field_10(-1) {}
 
 // 0x4b3c80 target: ??1CEventEditableResponse@@UAE@XZ
+
+// 0x4b3c90
+bool CUnk_4b3370_2::Func_4b3c90() { return 200 != field_e; }
 
 // 0x4b3ec0
 int CEventGunShot::Vfunc1() { return 15; }
@@ -569,6 +652,12 @@ int CEventDraggedOutCar::Vfunc2() { return 40; }
 // 0x4b4b20
 CEventDraggedOutCar::~CEventDraggedOutCar() { if (field_18) field_18->RemoveReference(&field_18); if (field_14) field_14->RemoveReference(&field_14); }
 
+// 0x4b4bf0
+CUnk_4b3370* CUnk_4b3370::Func_4b4bf0(int a0, float a1, int a2, int a3, char a4) { field_4 = a1; field_0 = a0; field_8 = a3; field_c = a2; field_10 = a4; return this; }
+
+// 0x4b4c20
+void Func_4b4c20() {}
+
 // 0x4b5140
 int CEventDamage::Vfunc1() { return 9; }
 
@@ -586,6 +675,14 @@ int CEventDamage::Vfunc2() { return 65; }
 
 // 0x4b5190
 CEventDamage::~CEventDamage() { if (field_14) field_14->RemoveReference(&field_14); }
+
+// 0x4b5430
+bool CUnk_4b3370::Func_4b5430(CUnk_4b3370* p0) {
+    if (field_14 == p0->field_14 && field_1c == p0->field_1c) {
+        return true;
+    }
+    return false;
+}
 
 // 0x4b5620 target: ??0CEventDeath@@QAE@_N@Z
 CEventDeath::CEventDeath(bool b) : field_c(b), field_10(g_c0fd74) {}
@@ -1095,6 +1192,33 @@ bool CEventFireNearby::Vfunc11(CEvent* other) { return true; }
 
 // Scalar deleting dtors. The exe has them after this row (0x4bd420-0x4bf690, row unit_4ba135),
 // but they come from the vtables this file emits (ctors and dtors here), so they are matched here.
+// 0x4ba140
+bool CUnk_4ba135::Func_4ba140(int a0) { return field_4[a0].free; }
+
+// 0x4ba160
+unsigned char CUnk_4ba135_2::Func_4ba160(int a0) { return field_4[a0] & 127; }
+
+// 0x4ba180
+void CUnk_4ba135_2::Func_4ba180(int a0, char a1) {
+    if (a1) {
+        field_4[a0] |= 128;
+        return;
+    }
+    field_4[a0] &= 127;
+}
+
+// 0x4ba1b0
+void CUnk_4ba135::Func_4ba1b0(int a0, char a1) { field_4[a0].id = a1; }
+
+// 0x4ba430
+void Func_4ba430() { Func_4b3a70(); }
+
+// 0x4ba560
+void Func_4ba560() { Func_4b3c00(); }
+
+// 0x4bd3d0
+void Func_4bd3d0() { g_c018c4->Func_4bd340(); }
+
 // 0x4bd420 target: ??_GCEventEditableResponse@@UAEPAXI@Z
 
 // 0x4bd760 target: ??_GCEventGunShot@@UAEPAXI@Z
@@ -1180,3 +1304,9 @@ bool CEventFireNearby::Vfunc11(CEvent* other) { return true; }
 // 0x4bf320 target: ??_GCEventFireNearby@@UAEPAXI@Z
 
 // 0x4c0bb0 target: ??_GCEvent@@UAEPAXI@Z
+
+// 0x4c0e60
+void CUnk_4ba135::Func_4c0e60(int a0) { field_0 = a0; }
+
+// 0x4c1060
+void CUnk_4ba135::Func_4c1060(int a0, int a1, float a2, float a3) { field_30 = a2; field_28 = a0; field_34 = a3; field_2c = a1; }

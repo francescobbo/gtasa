@@ -7,5 +7,16 @@ public:
     int Vfunc4();
 };
 
+class CUnk_63ff80 { // placeholder: class unknown (row 0x63ff80)
+public:
+    char pad_0[0xc];
+    int field_c; // +0xc
+    char pad_10[0x9];
+    char field_19; // +0x19
+};
+
 // 0x640040
 int CTaskSimpleChoking::Vfunc4() { return 263; }
+
+// 0x640180
+CUnk_63ff80* Func_640180(int a0, CUnk_63ff80* p1) { p1->field_c = 0; p1->field_19 = 1; return p1; }

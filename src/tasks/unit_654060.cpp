@@ -4,9 +4,15 @@
 
 class CTaskComplexHitByGunResponse : public CTaskComplex { // vtable 0x8b8fa4
 public:
+    ~CTaskComplexHitByGunResponse() {}
+    CTaskComplexHitByGunResponse(int);
     int Vfunc4();
     void* Vfunc8(void* p);
+    int field_c; // +0xc
 };
+
+// 0x654060
+CTaskComplexHitByGunResponse::CTaskComplexHitByGunResponse(int a0) { field_c = a0; }
 
 // 0x654080
 int CTaskComplexHitByGunResponse::Vfunc4() { return 231; }

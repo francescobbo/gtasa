@@ -4,10 +4,18 @@
 
 class CTaskComplexAttractorPartnerWait : public CTaskComplex { // vtable 0x8b91f4
 public:
+    ~CTaskComplexAttractorPartnerWait() {}
+    CTaskComplexAttractorPartnerWait(char, int);
     int Vfunc4();
     void* Vfunc8(void* p);
     void* Vfunc10(void* p);
+    char field_c; // +0xc
+    char pad_d[0x3];
+    int field_10; // +0x10
 };
+
+// 0x655680
+CTaskComplexAttractorPartnerWait::CTaskComplexAttractorPartnerWait(char a0, int a1) { field_c = a0; field_10 = a1; }
 
 // 0x6556b0
 int CTaskComplexAttractorPartnerWait::Vfunc4() { return 248; }

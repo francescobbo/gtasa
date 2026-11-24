@@ -4,9 +4,16 @@
 
 class CTaskComplexCrossRoadLookAndAchieveHeading : public CTaskComplex { // vtable 0x8b8f1c
 public:
+    ~CTaskComplexCrossRoadLookAndAchieveHeading() {}
+    CTaskComplexCrossRoadLookAndAchieveHeading(int, float);
     int Vfunc4();
     void* Vfunc10(void* p);
+    int field_c; // +0xc
+    float field_10; // +0x10
 };
+
+// 0x653ca0
+CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(int a0, float a1) { field_10 = a1; field_c = a0; }
 
 // 0x653cd0
 int CTaskComplexCrossRoadLookAndAchieveHeading::Vfunc4() { return 227; }

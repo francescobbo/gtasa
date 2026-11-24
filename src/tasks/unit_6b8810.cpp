@@ -19,8 +19,18 @@ public:
 
 class CTaskComplexPolicePursuit : public CTaskComplex { // vtable 0x8bbccc
 public:
+    ~CTaskComplexPolicePursuit() {}
+    CTaskComplexPolicePursuit();
     int Vfunc4();
     void* Vfunc8(void* p);
+    CTask* Vfunc1();
+    bool Vfunc6(void*, int, void*);
+    void* Vfunc9(void*);
+    void* Vfunc10(void*);
+    char field_c; // +0xc
+    char pad_d[0x3];
+    int field_10; // +0x10
+    int field_14; // +0x14
 };
 
 class CTaskSimpleArrestPed : public CTaskSimple { // vtable 0x8bbc74
@@ -28,11 +38,25 @@ public:
     int Vfunc4();
 };
 
+class CUnk_6b8810 { // placeholder: class unknown (row 0x6b8810)
+public:
+    char pad_0[0xc];
+    char field_c; // +0xc
+    char pad_d[0x3];
+    int field_10; // +0x10
+};
+
 // 0x6b8870
 int CTaskSimpleArrestPed::Vfunc4() { return 1100; }
 
+// 0x6b89c0
+CUnk_6b8810* Func_6b89c0(int a0, CUnk_6b8810* p1) { p1->field_c = 1; p1->field_10 = 0; return p1; }
+
 // 0x6b8c10
 int CTaskComplexArrestPed::Vfunc4() { return 1101; }
+
+// 0x6b8c90
+CTaskComplexPolicePursuit::CTaskComplexPolicePursuit() { field_c = field_c & 252 | 4; field_10 = 0; field_14 = 0; }
 
 // 0x6b8cc0
 int CTaskComplexPolicePursuit::Vfunc4() { return 1103; }
@@ -45,3 +69,6 @@ int CTaskComplexKillCriminal::Vfunc4() { return 1105; }
 
 // 0x6b9890
 int CTaskComplexCopInCar::Vfunc4() { return 1106; }
+
+// 0x6b9e80
+CTask* CTaskComplexPolicePursuit::Vfunc1() { return new CTaskComplexPolicePursuit(); }

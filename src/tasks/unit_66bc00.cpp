@@ -13,3 +13,11 @@ int CTaskSimpleCarWaitForDoorNotToBeInUse::Vfunc4() { return 810; }
 
 // 0x66bc80
 bool CTaskSimpleCarWaitForDoorNotToBeInUse::Vfunc6(void* a, int b, void* c) { return true; }
+
+// 0x66bcf0
+int Func_66bcf0(int a0) {
+    if (a0 != 11 && a0 != 9 && a0 != 10 && a0 != 8 && a0 != 18) {
+        return 0;
+    }
+    return 1;
+}

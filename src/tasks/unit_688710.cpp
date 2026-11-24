@@ -4,8 +4,12 @@
 
 class CTaskComplexGangJoinRespond : public CTaskComplex { // vtable 0x8baccc
 public:
+    ~CTaskComplexGangJoinRespond() {}
+    CTaskComplexGangJoinRespond(char);
     int Vfunc4();
     bool Vfunc6(void* a, int b, void* c);
+    char field_c; // +0xc
+    char field_d; // +0xd
 };
 
 class CTaskComplexPassObject : public CTaskComplex { // vtable 0x8bac84
@@ -45,8 +49,33 @@ public:
 
 class CTaskSimpleDoHandSignal : public CTaskSimple { // vtable 0x8babc4
 public:
+    ~CTaskSimpleDoHandSignal() {}
+    CTaskSimpleDoHandSignal();
     int Vfunc4();
     bool Vfunc6(void* a, int b, void* c);
+    char field_8; // +0x8
+};
+
+class CUnk_688710 { // placeholder: class unknown (row 0x688710)
+public:
+    void Func_68a6a0(int a0);
+    void Func_68a6b0(float a0);
+    void Func_68e380(CUnk_688710* p0);
+    void Func_68a680(char a0);
+    char pad_0[0x4];
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    char pad_10[0x10];
+    float field_20; // +0x20
+    char pad_24[0x20];
+    int field_44; // +0x44
+    int field_48; // +0x48
+    int field_4c; // +0x4c
+    int field_50; // +0x50
+    unsigned char : 3;
+    unsigned char field_54_b3 : 1; // +0x54
+    unsigned char : 4;
 };
 
 // 0x688790
@@ -54,6 +83,9 @@ int CTaskGangHasslePed::Vfunc4() { return 1212; }
 
 // 0x688b00
 int CTaskComplexStareAtPed::Vfunc4() { return 257; }
+
+// 0x6890d0
+CTaskSimpleDoHandSignal::CTaskSimpleDoHandSignal() { field_8 = 0; }
 
 // 0x6890f0
 int CTaskSimpleDoHandSignal::Vfunc4() { return 1214; }
@@ -73,6 +105,9 @@ int CTaskLeanOnVehicle::Vfunc4() { return 1217; }
 // 0x689ad0
 int CTaskComplexPassObject::Vfunc4() { return 1211; }
 
+// 0x689fa0
+CTaskComplexGangJoinRespond::CTaskComplexGangJoinRespond(char a0) { field_c = a0; field_d = 0; }
+
 // 0x689fd0
 int CTaskComplexGangJoinRespond::Vfunc4() { return 1219; }
 
@@ -81,3 +116,17 @@ bool CTaskComplexGangJoinRespond::Vfunc6(void* a, int b, void* c) { return true;
 
 // 0x68a3d0
 int CTaskComplexProstituteSolicit::Vfunc4() { return 1309; }
+
+// 0x68a680
+void CUnk_688710::Func_68a680(char a0) { field_54_b3 = a0; }
+
+// 0x68a6a0
+void CUnk_688710::Func_68a6a0(int a0) { field_50 = a0; }
+
+// 0x68a6b0
+void CUnk_688710::Func_68a6b0(float a0) { field_20 = a0; }
+
+// 0x68d1b0 target: ??_GCTaskSimpleDoHandSignal@@UAEPAXI@Z
+
+// 0x68e380
+void CUnk_688710::Func_68e380(CUnk_688710* p0) { field_44 = p0->field_4; field_48 = p0->field_8; field_4c = p0->field_c; }

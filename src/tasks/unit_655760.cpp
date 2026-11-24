@@ -4,10 +4,16 @@
 
 class CTaskComplexUseScriptedAttractor : public CTaskComplex { // vtable 0x8b9254
 public:
+    ~CTaskComplexUseScriptedAttractor() {}
+    CTaskComplexUseScriptedAttractor(int);
     int Vfunc4();
     void* Vfunc8(void* p);
     void* Vfunc10(void* p);
+    int field_c; // +0xc
 };
+
+// 0x655760
+CTaskComplexUseScriptedAttractor::CTaskComplexUseScriptedAttractor(int a0) { field_c = a0; }
 
 // 0x655780
 int CTaskComplexUseScriptedAttractor::Vfunc4() { return 249; }

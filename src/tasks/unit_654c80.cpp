@@ -4,9 +4,15 @@
 
 class CTaskComplexWaitForBus : public CTaskComplex { // vtable 0x8b90dc
 public:
+    ~CTaskComplexWaitForBus() {}
+    CTaskComplexWaitForBus();
     int Vfunc4();
     void* Vfunc10(void* p);
+    int field_c; // +0xc
 };
+
+// 0x654c80
+CTaskComplexWaitForBus::CTaskComplexWaitForBus() { field_c = 0; }
 
 // 0x654ca0
 int CTaskComplexWaitForBus::Vfunc4() { return 237; }

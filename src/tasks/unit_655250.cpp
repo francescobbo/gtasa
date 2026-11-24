@@ -4,8 +4,29 @@
 
 class CTaskComplexBeInGroup : public CTaskComplex { // vtable 0x8b9194
 public:
+    ~CTaskComplexBeInGroup() {}
+    CTaskComplexBeInGroup(int, char);
     int Vfunc4();
+    int field_c; // +0xc
+    char field_10; // +0x10
+    char pad_11[0x3];
+    int field_14; // +0x14
+    int field_18; // +0x18
+    int field_1c; // +0x1c
+    int field_20; // +0x20
+    int field_24; // +0x24
 };
+
+// 0x655250
+CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {
+    field_c = a0;
+    field_14 = 0;
+    field_18 = 0;
+    field_20 = 0;
+    field_10 = a1;
+    field_1c = 200;
+    field_24 = -1;
+}
 
 // 0x655290
 int CTaskComplexBeInGroup::Vfunc4() { return 243; }

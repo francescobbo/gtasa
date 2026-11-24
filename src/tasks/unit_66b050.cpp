@@ -5,7 +5,23 @@
 class CTaskSimpleCarOpenLockedDoorFromOutside : public CTaskSimple { // vtable 0x8b9d1c
 public:
     int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    char pad_8[0x4];
+    CTaskSimpleCarOpenLockedDoorFromOutside* field_c; // +0xc
+    char pad_10[0xc];
+    float field_1c; // +0x1c
 };
 
 // 0x66b0c0
 int CTaskSimpleCarOpenLockedDoorFromOutside::Vfunc4() { return 803; }
+
+// 0x66b140
+bool CTaskSimpleCarOpenLockedDoorFromOutside::Vfunc6(void* p0, int a1, void* p2) {
+    if (a1 == 2) {
+        if (field_c) {
+            field_c->field_1c = -1000.0f;
+        }
+        return true;
+    }
+    return false;
+}

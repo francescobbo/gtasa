@@ -4,14 +4,23 @@
 
 class CTaskComplexFallAndGetUp : public CTaskComplex { // vtable 0x8bb674
 public:
+    ~CTaskComplexFallAndGetUp() {}
+    CTaskComplexFallAndGetUp(int, int, int);
     int Vfunc4();
     void* Vfunc10(void* p);
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
 };
 
 class CTaskComplexFallAndStayDown : public CTaskComplex { // vtable 0x8bb6a4
 public:
+    ~CTaskComplexFallAndStayDown() {}
+    CTaskComplexFallAndStayDown(int, int);
     int Vfunc4();
     void* Vfunc10(void* p);
+    int field_c; // +0xc
+    int field_10; // +0x10
 };
 
 class CTaskSimpleFall : public CTaskSimple { // vtable 0x8bb644
@@ -19,14 +28,31 @@ public:
     int Vfunc4();
 };
 
+class CUnk_6a39e0 { // placeholder: class unknown (row 0x6a39e0)
+public:
+    char pad_0[0x8];
+    char field_8; // +0x8
+    char pad_9[0xb];
+    int field_14; // +0x14
+};
+
 // 0x6a3a20
 int CTaskSimpleFall::Vfunc4() { return 207; }
+
+// 0x6a3de0
+CUnk_6a39e0* Func_6a3de0(int a0, CUnk_6a39e0* p1) { p1->field_14 = 0; p1->field_8 = 1; return p1; }
+
+// 0x6a3e00
+CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) { field_c = a0; field_10 = a1; field_14 = a2; }
 
 // 0x6a3e30
 int CTaskComplexFallAndGetUp::Vfunc4() { return 208; }
 
 // 0x6a4040
 void* CTaskComplexFallAndGetUp::Vfunc10(void* p) { return field_8; }
+
+// 0x6a4140
+CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(int a0, int a1) { field_c = a0; field_10 = a1; }
 
 // 0x6a4170
 int CTaskComplexFallAndStayDown::Vfunc4() { return 209; }

@@ -4,16 +4,45 @@
 
 class CTaskComplexSitDownThenIdleThenStandUp : public CTaskComplex { // vtable 0x8b8e74
 public:
+    ~CTaskComplexSitDownThenIdleThenStandUp() {}
+    CTaskComplexSitDownThenIdleThenStandUp(int, char, char);
     int Vfunc4();
+    int field_c; // +0xc
+    char field_10; // +0x10
+    char field_11; // +0x11
+    char field_12; // +0x12
 };
 
 class CTaskSimpleStandUp : public CTaskSimple { // vtable 0x8b8e4c
 public:
+    ~CTaskSimpleStandUp() {}
+    CTaskSimpleStandUp(char);
     int Vfunc4();
+    char field_8; // +0x8
+    char field_9; // +0x9
+    char pad_a[0x2];
+    int field_c; // +0xc
 };
+
+class CUnk_6533a0 { // placeholder: class unknown (row 0x6533a0)
+public:
+    char pad_0[0x9];
+    char field_9; // +0x9
+    char pad_a[0x2];
+    int field_c; // +0xc
+};
+
+// 0x6533a0
+CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) { field_8 = a0; field_9 = 0; field_c = 0; }
 
 // 0x6533d0
 int CTaskSimpleStandUp::Vfunc4() { return 222; }
+
+// 0x6534c0
+CUnk_6533a0* Func_6534c0(int a0, CUnk_6533a0* p1) { p1->field_c = 0; p1->field_9 = 1; return p1; }
+
+// 0x653540
+CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(int a0, char a1, char a2) { field_c = a0; field_10 = a1; field_11 = a2; field_12 = 0; }
 
 // 0x653570
 int CTaskComplexSitDownThenIdleThenStandUp::Vfunc4() { return 223; }

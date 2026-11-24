@@ -4,12 +4,81 @@
 
 class CTaskSimpleTogglePedThreatScanner : public CTaskSimple { // vtable 0x8a3be8
 public:
+    ~CTaskSimpleTogglePedThreatScanner() {}
+    CTaskSimpleTogglePedThreatScanner(char, char, char);
     int Vfunc4();
     bool Vfunc6(void* a, int b, void* c);
+    CTask* Vfunc1();
+    bool Vfunc7(void*);
+    char field_8; // +0x8
+    char field_9; // +0x9
+    char field_a; // +0xa
 };
+
+class CUnk_4986a0 { // placeholder: class unknown (row 0x4986a0)
+public:
+    void Func_499120(int a0);
+    void Func_499370(int a0);
+    void Func_499380(float a0);
+    CUnk_4986a0* Func_49be00(CUnk_4986a0* p0);
+    int Func_4987b0(int a0);
+    void Func_499350(char a0);
+    char pad_0[0x4];
+    float field_4; // +0x4
+    float field_8; // +0x8
+    char pad_c[0x14];
+    float field_20; // +0x20
+    char pad_24[0x20];
+    float field_44; // +0x44
+    float field_48; // +0x48
+    int field_4c; // +0x4c
+    unsigned char : 3;
+    unsigned char field_50_b3 : 1; // +0x50
+    unsigned char : 4;
+    char pad_51[0x285];
+    short field_2d6[1]; // +0x2d6
+};
+
+class CTaskComplexEvasiveDiveAndGetUp : public CTaskComplex { // vtable 0x8ba364
+public:
+};
+
+class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp { // vtable 0x8a3c10
+public:
+    int Vfunc4();
+};
+
+// 0x4986a0
+CTaskSimpleTogglePedThreatScanner::CTaskSimpleTogglePedThreatScanner(char a0, char a1, char a2) { field_8 = a0; field_9 = a1; field_a = a2; }
+
+// 0x4986e0
+CTask* CTaskSimpleTogglePedThreatScanner::Vfunc1() { return new CTaskSimpleTogglePedThreatScanner(field_8, field_9, field_a); }
 
 // 0x498760
 int CTaskSimpleTogglePedThreatScanner::Vfunc4() { return 1301; }
 
 // 0x498770
 bool CTaskSimpleTogglePedThreatScanner::Vfunc6(void* a, int b, void* c) { return false; }
+
+// 0x498780 target: ??_GCTaskSimpleTogglePedThreatScanner@@UAEPAXI@Z
+
+// 0x4987b0
+int CUnk_4986a0::Func_4987b0(int a0) { return field_2d6[a0]; }
+
+// 0x498890
+int CTaskComplexDiveFromAttachedEntityAndGetUp::Vfunc4() { return 513; }
+
+// 0x499120
+void CUnk_4986a0::Func_499120(int a0) { field_4c = a0; }
+
+// 0x499350
+void CUnk_4986a0::Func_499350(char a0) { field_50_b3 = a0; }
+
+// 0x499370
+void CUnk_4986a0::Func_499370(int a0) { field_4c = a0; }
+
+// 0x499380
+void CUnk_4986a0::Func_499380(float a0) { field_20 = a0; }
+
+// 0x49be00
+CUnk_4986a0* CUnk_4986a0::Func_49be00(CUnk_4986a0* p0) { field_44 = p0->field_4; field_48 = p0->field_8; return p0; }

@@ -5,7 +5,27 @@
 class CTaskSimplePickUpBike : public CTaskSimple { // vtable 0x8b9d44
 public:
     int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    char pad_8[0x4];
+    CTaskSimplePickUpBike* field_c; // +0xc
+    CTaskSimplePickUpBike* field_10; // +0x10
+    char pad_14[0x8];
+    float field_1c; // +0x1c
+    char pad_20[0x5f4];
+    unsigned char field_614; // +0x614
 };
 
 // 0x66b220
 int CTaskSimplePickUpBike::Vfunc4() { return 804; }
+
+// 0x66b2a0
+bool CTaskSimplePickUpBike::Vfunc6(void* p0, int a1, void* p2) {
+    if (a1 == 2) {
+        if (field_c) {
+            field_c->field_1c = -1000.0f;
+        }
+        field_10->field_614 &= 247;
+        return true;
+    }
+    return false;
+}

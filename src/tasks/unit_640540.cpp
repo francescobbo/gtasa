@@ -19,8 +19,16 @@ public:
 
 class CTaskComplexKillAllThreats : public CTaskComplex { // vtable 0x8b887c
 public:
+    ~CTaskComplexKillAllThreats() {}
+    CTaskComplexKillAllThreats(int, int, int);
     int Vfunc4();
     void* Vfunc10(void* p);
+    CTask* Vfunc1();
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
 };
 
 class CTaskComplexKillPedFromBoat : public CTaskComplex { // vtable 0x8b8904
@@ -52,6 +60,8 @@ public:
 class CTaskComplexReactToAttack : public CTaskComplex { // vtable 0x8b869c
 public:
     int Vfunc4();
+    void* Vfunc10(void*);
+    char field_c; // +0xc
 };
 
 class CTaskComplexRoadRage : public CTaskComplex { // vtable 0x8b884c
@@ -61,7 +71,13 @@ public:
 
 class CTaskComplexSeekCoverUntilTargetDead : public CTaskComplex { // vtable 0x8b8934
 public:
+    ~CTaskComplexSeekCoverUntilTargetDead() {}
+    CTaskComplexSeekCoverUntilTargetDead(int);
     int Vfunc4();
+    void* Vfunc8(void*);
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
 };
 
 class CTaskSimpleBeHit : public CTaskSimple { // vtable 0x8b8674
@@ -79,14 +95,74 @@ public:
     int Vfunc4();
 };
 
+class CUnk_640540 { // placeholder: class unknown (row 0x640540)
+public:
+    CUnk_640540* Func_640d80(CUnk_640540* p0);
+    char pad_0[0xc];
+    char field_c; // +0xc
+    char pad_d[0x17];
+    int field_24; // +0x24
+    char pad_28[0x4];
+    int field_2c; // +0x2c
+    char pad_30[0x444];
+    unsigned int field_474; // +0x474
+};
+
+class CTaskComplexKillPedOnFootStealth : public CTaskComplexKillPedOnFoot { // vtable 0x8b86fc
+public:
+    int Vfunc4();
+};
+
+class CTaskSimpleBeKickedOnGround : public CTaskSimple { // vtable 0x8b85fc
+public:
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
+};
+
+class CTaskSimpleBeHitWhileMoving : public CTaskSimple { // vtable 0x8b8624
+public:
+    CTaskSimpleBeHitWhileMoving(int a0, int a1) { field_10 = a1; field_8 = 0; field_c = a0; field_14 = 0; } // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
+};
+
 // 0x6405c0
 int CTaskSimpleBeHit::Vfunc4() { return 1008; }
+
+// 0x6406c0
+CUnk_640540* Func_6406c0(int a0, CUnk_640540* p1) { p1->field_24 = 0; p1->field_c = 1; return p1; }
 
 // 0x640980
 int CTaskComplexReactToAttack::Vfunc4() { return 1006; }
 
+// 0x640c40
+void* CTaskComplexReactToAttack::Vfunc10(void* p0) {
+    if (field_c) {
+        return Vfunc9(p0);
+    }
+    field_8->Vfunc4();
+    return field_8;
+}
+
 // 0x640d10
 int CTaskComplexKillPedOnFoot::Vfunc4() { return 1000; }
+
+// 0x640d80
+CUnk_640540* CUnk_640540::Func_640d80(CUnk_640540* p0) { p0->field_474 &= 0xffbfffff; return p0; }
+
+// 0x640e80
+int CTaskComplexKillPedOnFootStealth::Vfunc4() { return 1028; }
 
 // 0x640f70
 int CTaskComplexKillPedOnFootMelee::Vfunc4() { return 1001; }
@@ -96,6 +172,14 @@ int CTaskComplexKillPedOnFootArmed::Vfunc4() { return 1002; }
 
 // 0x641810
 int CTaskSimpleGangDriveBy::Vfunc4() { return 1022; }
+
+// 0x641ba0
+CUnk_640540* Func_641ba0(int a0, CUnk_640540* p1) {
+    if (p1->field_2c == a0) {
+        p1->field_2c = 0;
+    }
+    return p1;
+}
 
 // 0x641c30
 int CTaskComplexDestroyCar::Vfunc4() { return 1003; }
@@ -108,6 +192,9 @@ int CTaskComplexDestroyCarArmed::Vfunc4() { return 1005; }
 
 // 0x6420d0
 int CTaskComplexRoadRage::Vfunc4() { return 1031; }
+
+// 0x642150
+CTaskComplexKillAllThreats::CTaskComplexKillAllThreats(int a0, int a1, int a2) { field_c = a0; field_10 = a1; field_14 = a2; }
 
 // 0x642180
 int CTaskComplexKillAllThreats::Vfunc4() { return 1014; }
@@ -127,5 +214,22 @@ int CTaskSimpleStealthKill::Vfunc4() { return 1027; }
 // 0x6427f0
 int CTaskComplexKillPedFromBoat::Vfunc4() { return 1032; }
 
+// 0x642b50
+CTaskComplexSeekCoverUntilTargetDead::CTaskComplexSeekCoverUntilTargetDead(int a0) { field_c = a0; field_10 = 0; field_14 = 0; }
+
 // 0x642b80
 int CTaskComplexSeekCoverUntilTargetDead::Vfunc4() { return 1034; }
+
+// 0x642c60
+void* CTaskComplexSeekCoverUntilTargetDead::Vfunc8(void* p0) {
+    if (field_8->Vfunc4() == 203) {
+        return 0;
+    }
+    return Vfunc9(p0);
+}
+
+// 0x643190
+CTask* CTaskSimpleBeHitWhileMoving::Vfunc1() { return new CTaskSimpleBeHitWhileMoving(field_c, field_10); }
+
+// 0x643880
+CTask* CTaskComplexKillAllThreats::Vfunc1() { return new CTaskComplexKillAllThreats(field_c, field_10, field_14); }

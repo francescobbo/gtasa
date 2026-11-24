@@ -4,8 +4,17 @@
 
 class CTaskSimpleSitDown : public CTaskSimple { // vtable 0x8b8dfc
 public:
+    ~CTaskSimpleSitDown() {}
+    CTaskSimpleSitDown(char);
     int Vfunc4();
+    char field_8; // +0x8
+    char field_9; // +0x9
+    char pad_a[0x2];
+    int field_c; // +0xc
 };
+
+// 0x6530d0
+CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) { field_8 = a0; field_9 = 0; field_c = 0; }
 
 // 0x653100
 int CTaskSimpleSitDown::Vfunc4() { return 220; }

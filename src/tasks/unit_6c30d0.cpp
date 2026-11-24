@@ -22,6 +22,19 @@ public:
     int Vfunc4();
 };
 
+class CUnk_6c30d0 { // placeholder: class unknown (row 0x6c30d0)
+public:
+    void Func_6c4c90(CUnk_6c30d0* p0);
+    char pad_0[0x4];
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    char pad_10[0x18];
+    int field_28; // +0x28
+    int field_2c; // +0x2c
+    int field_30; // +0x30
+};
+
 // 0x6c3150
 int CTaskComplexFollowLeaderInFormation::Vfunc4() { return 913; }
 
@@ -33,3 +46,6 @@ int CTaskComplexSeekEntityAiming::Vfunc4() { return 933; }
 
 // 0x6c3610
 int CTaskComplexFollowPedFootsteps::Vfunc4() { return 936; }
+
+// 0x6c4c90
+void CUnk_6c30d0::Func_6c4c90(CUnk_6c30d0* p0) { field_28 = p0->field_4; field_2c = p0->field_8; field_30 = p0->field_c; }

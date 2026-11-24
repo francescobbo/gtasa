@@ -19,8 +19,22 @@ public:
 
 class CTaskSimpleAchieveHeading : public CTaskSimple { // vtable 0x8baf04
 public:
+    ~CTaskSimpleAchieveHeading() {}
+    CTaskSimpleAchieveHeading(float, float, float);
+    int Vfunc4();
+    float field_8; // +0x8
+    float field_c; // +0xc
+    float field_10; // +0x10
+    unsigned char field_14; // +0x14
+};
+
+class CTaskComplexGoToPointShooting : public CTaskComplexGoToPointAiming { // vtable 0x8bafcc
+public:
     int Vfunc4();
 };
+
+// 0x6914d0
+CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(float a0, float a1, float a2) { field_14 &= 254; field_8 = a0; field_c = a1; field_10 = a2; }
 
 // 0x691500
 int CTaskSimpleAchieveHeading::Vfunc4() { return 902; }
@@ -30,6 +44,9 @@ int CTaskComplexGoToPointAndStandStill::Vfunc4() { return 903; }
 
 // 0x692050
 int CTaskComplexGoToPointAiming::Vfunc4() { return 924; }
+
+// 0x6924f0
+int CTaskComplexGoToPointShooting::Vfunc4() { return 901; }
 
 // 0x6925b0
 int CTaskComplexGoToPointAndStandStillAndAchieveHeading::Vfunc4() { return 904; }

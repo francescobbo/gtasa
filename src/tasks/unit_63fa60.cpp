@@ -5,7 +5,34 @@
 class CTaskSimpleBeHitWhileMoving : public CTaskSimple { // vtable 0x8b8624
 public:
     int Vfunc4();
+    void Func_63fb90(void*); // 0x63fb90
+    bool Vfunc7(void*);
+    char field_8; // +0x8
+    char pad_9[0xb];
+    int field_14; // +0x14
+};
+
+class CUnk_63fa60 { // placeholder: class unknown (row 0x63fa60)
+public:
+    char pad_0[0x8];
+    char field_8; // +0x8
+    char pad_9[0xb];
+    int field_14; // +0x14
 };
 
 // 0x63fa90
 int CTaskSimpleBeHitWhileMoving::Vfunc4() { return 1009; }
+
+// 0x63fb70
+CUnk_63fa60* Func_63fb70(int a0, CUnk_63fa60* p1) { p1->field_14 = 0; p1->field_8 = 1; return p1; }
+
+// 0x63ff50
+bool CTaskSimpleBeHitWhileMoving::Vfunc7(void* p0) {
+    if (field_8) {
+        return true;
+    }
+    if (!field_14) {
+        Func_63fb90(p0);
+    }
+    return false;
+}

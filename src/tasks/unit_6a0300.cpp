@@ -4,19 +4,44 @@
 
 class CTaskInteriorBeInHouse : public CTaskComplex { // vtable 0x8bb3c8
 public:
+    ~CTaskInteriorBeInHouse() {}
+    CTaskInteriorBeInHouse(int);
     int Vfunc4();
     void* Vfunc10(void* p);
+    CTask* Vfunc1();
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
 };
 
 class CTaskInteriorBeInOffice : public CTaskComplex { // vtable 0x8bb404
 public:
+    ~CTaskInteriorBeInOffice() {}
+    CTaskInteriorBeInOffice(int);
     int Vfunc4();
     void* Vfunc10(void* p);
+    CTask* Vfunc1();
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
 };
 
 class CTaskInteriorGoToInfo : public CTaskComplex { // vtable 0x8bb4b4
 public:
+    ~CTaskInteriorGoToInfo() {}
+    CTaskInteriorGoToInfo(int, int, char);
     int Vfunc4();
+    CTask* Vfunc1();
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
+    void* Vfunc10(void*);
+    int field_c; // +0xc
+    int field_10; // +0x10
+    char field_14; // +0x14
 };
 
 class CTaskInteriorLieInBed : public CTaskSimple { // vtable 0x8bb53c
@@ -26,7 +51,16 @@ public:
 
 class CTaskInteriorShopKeeper : public CTaskComplex { // vtable 0x8bb484
 public:
+    ~CTaskInteriorShopKeeper() {}
+    CTaskInteriorShopKeeper(int, char);
     int Vfunc4();
+    char field_c; // +0xc
+    char pad_d[0x3];
+    int field_10; // +0x10
+    char field_14; // +0x14
+    char pad_15[0x3];
+    int field_18; // +0x18
+    int field_1c; // +0x1c
 };
 
 class CTaskInteriorSitAtDesk : public CTaskSimple { // vtable 0x8bb564
@@ -44,23 +78,64 @@ public:
     int Vfunc4();
 };
 
+class CTaskComplexWander : public CTaskComplex { // vtable 0x8bb02c
+public:
+};
+
+class CTaskInteriorBeInShop : public CTaskComplexWander { // vtable 0x8bb434
+public:
+    int Vfunc4();
+};
+
+// 0x6a0300
+CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(int a0) { field_c = a0; field_10 = 0; field_14 = 0; }
+
 // 0x6a0330
 int CTaskInteriorBeInHouse::Vfunc4() { return 1402; }
+
+// 0x6a0350
+CTask* CTaskInteriorBeInHouse::Vfunc1() { return new CTaskInteriorBeInHouse(field_c); }
 
 // 0x6a03d0
 void* CTaskInteriorBeInHouse::Vfunc10(void* p) { return field_8; }
 
+// 0x6a0560
+CTaskInteriorBeInOffice::CTaskInteriorBeInOffice(int a0) { field_c = a0; field_10 = 0; field_14 = 0; }
+
 // 0x6a0590
 int CTaskInteriorBeInOffice::Vfunc4() { return 1403; }
+
+// 0x6a05b0
+CTask* CTaskInteriorBeInOffice::Vfunc1() { return new CTaskInteriorBeInOffice(field_c); }
 
 // 0x6a0630
 void* CTaskInteriorBeInOffice::Vfunc10(void* p) { return field_8; }
 
+// 0x6a07c0
+int CTaskInteriorBeInShop::Vfunc4() { return 1404; }
+
+// 0x6a09d0
+CTaskInteriorShopKeeper::CTaskInteriorShopKeeper(int a0, char a1) { field_10 = a0; field_18 = 0; field_1c = 0; field_c = 0; field_14 = a1; }
+
 // 0x6a0a00
 int CTaskInteriorShopKeeper::Vfunc4() { return 1405; }
 
+// 0x6a0b50
+CTaskInteriorGoToInfo::CTaskInteriorGoToInfo(int a0, int a1, char a2) { field_c = a0; field_10 = a1; field_14 = a2; }
+
 // 0x6a0b80
 int CTaskInteriorGoToInfo::Vfunc4() { return 1401; }
+
+// 0x6a0ba0
+CTask* CTaskInteriorGoToInfo::Vfunc1() { return new CTaskInteriorGoToInfo(field_c, field_10, field_14); }
+
+// 0x6a0de0
+void* CTaskInteriorGoToInfo::Vfunc10(void* p0) {
+    if (!field_c) {
+        return 0;
+    }
+    return field_8;
+}
 
 // 0x6a0e30
 int CTaskInteriorUseInfo::Vfunc4() { return 1400; }
@@ -73,3 +148,9 @@ int CTaskInteriorLieInBed::Vfunc4() { return 1406; }
 
 // 0x6a1480
 int CTaskInteriorSitAtDesk::Vfunc4() { return 1408; }
+
+// 0x6a1640 target: ??_GCTaskInteriorBeInHouse@@UAEPAXI@Z
+
+// 0x6a1780 target: ??_GCTaskInteriorBeInOffice@@UAEPAXI@Z
+
+// 0x6a1aa0 target: ??_GCTaskInteriorGoToInfo@@UAEPAXI@Z

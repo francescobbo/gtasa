@@ -4,8 +4,40 @@
 
 class CTaskSimpleBeKickedOnGround : public CTaskSimple { // vtable 0x8b85fc
 public:
+    ~CTaskSimpleBeKickedOnGround() {}
+    CTaskSimpleBeKickedOnGround();
     int Vfunc4();
+    void Func_63f950(void*); // 0x63f950
+    bool Vfunc7(void*);
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
 };
+
+class CUnk_63f830 { // placeholder: class unknown (row 0x63f830)
+public:
+    char pad_0[0x8];
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
+};
+
+// 0x63f830
+CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() { field_8 = 0; field_c = 0; }
 
 // 0x63f850
 int CTaskSimpleBeKickedOnGround::Vfunc4() { return 1007; }
+
+// 0x63f930
+CUnk_63f830* Func_63f930(int a0, CUnk_63f830* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }
+
+// 0x63fa30
+bool CTaskSimpleBeKickedOnGround::Vfunc7(void* p0) {
+    if (field_8) {
+        return true;
+    }
+    if (!field_c) {
+        Func_63f950(p0);
+    }
+    return false;
+}

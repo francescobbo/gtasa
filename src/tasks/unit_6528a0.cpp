@@ -4,9 +4,16 @@
 
 class CTaskSimpleDead : public CTaskSimple { // vtable 0x8b8d94
 public:
+    ~CTaskSimpleDead() {}
+    CTaskSimpleDead(int, char);
     int Vfunc4();
     bool Vfunc6(void* a, int b, void* c);
+    int field_8; // +0x8
+    char field_c; // +0xc
 };
+
+// 0x6528a0
+CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) { field_8 = a0; field_c = (a1 & 1) + (a1 & 1) | field_c & 249 | 1; }
 
 // 0x6528e0
 int CTaskSimpleDead::Vfunc4() { return 218; }

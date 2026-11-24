@@ -4,7 +4,14 @@
 
 class CTaskComplexExtinguishFires : public CTaskComplex { // vtable 0x8bc128
 public:
+    ~CTaskComplexExtinguishFires() {}
+    CTaskComplexExtinguishFires();
     int Vfunc4();
+    CTask* Vfunc1();
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
+    void* Vfunc10(void*);
+    int field_c; // +0xc
 };
 
 class CTaskComplexInvestigateDeadPed : public CTaskComplex { // vtable 0x8bc088
@@ -35,5 +42,13 @@ int CTaskComplexWaitForBackup::Vfunc4() { return 602; }
 // 0x6c62c0
 void* CTaskComplexWaitForBackup::Vfunc10(void* p) { return field_8; }
 
+// 0x6c64f0
+CTaskComplexExtinguishFires::CTaskComplexExtinguishFires() { field_c = 0; }
+
 // 0x6c6510
 int CTaskComplexExtinguishFires::Vfunc4() { return 604; }
+
+// 0x6c67d0
+CTask* CTaskComplexExtinguishFires::Vfunc1() { return new CTaskComplexExtinguishFires(); }
+
+// 0x6c7570 target: ??_GCTaskComplexExtinguishFires@@UAEPAXI@Z

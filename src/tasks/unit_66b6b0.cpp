@@ -5,7 +5,23 @@
 class CTaskSimpleCarGetIn : public CTaskSimple { // vtable 0x8b9dbc
 public:
     int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    char pad_8[0x4];
+    CTaskSimpleCarGetIn* field_c; // +0xc
+    char pad_10[0xc];
+    float field_1c; // +0x1c
 };
 
 // 0x66b720
 int CTaskSimpleCarGetIn::Vfunc4() { return 807; }
+
+// 0x66b7a0
+bool CTaskSimpleCarGetIn::Vfunc6(void* p0, int a1, void* p2) {
+    if (a1 == 2) {
+        if (field_c) {
+            field_c->field_1c = -1000.0f;
+        }
+        return true;
+    }
+    return false;
+}

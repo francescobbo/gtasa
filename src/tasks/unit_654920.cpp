@@ -4,10 +4,17 @@
 
 class CTaskComplexWaitAtAttractor : public CTaskComplex { // vtable 0x8b904c
 public:
+    ~CTaskComplexWaitAtAttractor() {}
+    CTaskComplexWaitAtAttractor(int, int);
     int Vfunc4();
     void* Vfunc8(void* p);
     void* Vfunc10(void* p);
+    int field_c; // +0xc
+    int field_10; // +0x10
 };
+
+// 0x654920
+CTaskComplexWaitAtAttractor::CTaskComplexWaitAtAttractor(int a0, int a1) { field_c = a0; field_10 = a1; }
 
 // 0x654950
 int CTaskComplexWaitAtAttractor::Vfunc4() { return 234; }

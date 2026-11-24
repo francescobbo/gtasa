@@ -12,8 +12,24 @@ public:
 
 class CTaskSimpleGetUp : public CTaskSimple { // vtable 0x8bb5ec
 public:
+    ~CTaskSimpleGetUp() {}
+    CTaskSimpleGetUp();
     int Vfunc4();
+    short field_8; // +0x8
+    char pad_a[0x2];
+    int field_c; // +0xc
 };
+
+class CUnk_6a51e0 { // placeholder: class unknown (row 0x6a51e0)
+public:
+    char pad_0[0x20];
+    char field_20; // +0x20
+    char pad_21[0x7];
+    int field_28; // +0x28
+};
+
+// 0x6a35d0
+CTaskSimpleGetUp::CTaskSimpleGetUp() { field_8 = 0; field_c = 0; }
 
 // 0x6a35f0
 int CTaskSimpleGetUp::Vfunc4() { return 205; }
@@ -26,5 +42,8 @@ int CTaskComplexGetUpAndStandStill::Vfunc4() { return 206; }
 
 // 0x6a39d0
 void* CTaskComplexGetUpAndStandStill::Vfunc10(void* p) { return field_8; }
+
+// 0x6a5740
+CUnk_6a51e0* Func_6a5740(int a0, CUnk_6a51e0* p1) { p1->field_28 = 0; p1->field_20 = 1; return p1; }
 
 // 0x6a85f0 target: ??_GCTaskComplexGetUpAndStandStill@@UAEPAXI@Z

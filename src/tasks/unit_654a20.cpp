@@ -4,8 +4,14 @@
 
 class CTaskComplexUseAttractor : public CTaskComplex { // vtable 0x8b907c
 public:
+    ~CTaskComplexUseAttractor() {}
+    CTaskComplexUseAttractor(int);
     int Vfunc4();
+    int field_c; // +0xc
 };
+
+// 0x654a20
+CTaskComplexUseAttractor::CTaskComplexUseAttractor(int a0) { field_c = a0; }
 
 // 0x654a40
 int CTaskComplexUseAttractor::Vfunc4() { return 235; }

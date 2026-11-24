@@ -5,6 +5,8 @@
 class CTaskComplexFleeEntity : public CTaskComplex { // vtable 0x8ba844
 public:
     int Vfunc4();
+    void* Vfunc8(void*);
+    int field_c; // +0xc
 };
 
 class CTaskComplexFleePoint : public CTaskComplex { // vtable 0x8ba804
@@ -22,14 +24,56 @@ public:
     int Vfunc4();
 };
 
+class CTaskComplexFleeAnyMeans : public CTaskComplexSmartFleeEntity { // vtable 0x8ba93c
+public:
+    int Vfunc4();
+};
+
+class CTaskComplexFleeShooting : public CTaskComplexSmartFleeEntity { // vtable 0x8ba90c
+public:
+    int Vfunc4();
+    void* Func_684510(void*); // 0x684510
+    void* Vfunc8(void*);
+};
+
+class CTaskComplexWander : public CTaskComplex { // vtable 0x8bb02c
+public:
+};
+
+class CTaskComplexWanderFlee : public CTaskComplexWander { // vtable 0x8ba7c4
+public:
+    void* Func_69feb0(void*); // 0x69feb0
+    void* Vfunc10(void*);
+};
+
+// 0x682f30
+void* CTaskComplexWanderFlee::Vfunc10(void* p0) { return Func_69feb0(p0); }
+
 // 0x682fb0
 int CTaskComplexFleePoint::Vfunc4() { return 908; }
 
 // 0x683580
 int CTaskComplexFleeEntity::Vfunc4() { return 909; }
 
+// 0x683680
+void* CTaskComplexFleeEntity::Vfunc8(void* p0) {
+    if (field_c) {
+        field_8->Vfunc4();
+    }
+    return 0;
+}
+
 // 0x6839a0
 int CTaskComplexSmartFleePoint::Vfunc4() { return 910; }
 
 // 0x684350
 int CTaskComplexSmartFleeEntity::Vfunc4() { return 911; }
+
+// 0x684860
+int CTaskComplexFleeShooting::Vfunc4() { return 928; }
+
+// 0x684950
+void* CTaskComplexFleeShooting::Vfunc8(void* p0) { return Func_684510(p0); }
+
+// 0x684c00
+int CTaskComplexFleeAnyMeans::Vfunc4() { return 927; }

@@ -140,6 +140,29 @@ pattern was proven.
 - **Switch with a preset result:** `xor al,al` before the jump table and every case storing the result
   then `break` (not `return`) gave the original's 4-entry table (`0x500470`).
 
+## Seen in bulk lifting (build/lowhang/leaf.py)
+
+- **Argument width shows in the compare:** `cmp BYTE PTR [ebp+0xc],0x0` = a `char`/`bool` parameter; an
+  `int` one gives `cmp DWORD PTR` (`0x403f80`). Same for word args (`short`).
+- **1-bit bitfield reads** `mov al,[..]; shr al,0x7` (or `shr eax,9; and al,1`) only come from bitfields;
+  `(unsigned char)x >> 7` gives `movzx eax; shr eax,7` (pool flags `0x403f40`, `0x5b6200`).
+- **`||` chains:** several `jcc` to one target, then `xor al,al; ret` / target `mov al,1; ret` is
+  `if (a != x && a != y ...) return false; return true;` (`0x5b5f10`); `return a == x || ...` style also
+  works when the layout matches. A shared epilogue with different `al` per path = one `return` per path.
+- **Same-TU tail calls get inlined:** `X::f() { Base::f(); }` compiled with `Base::f` defined in the same
+  file jumps straight to Base's callee; the original's `jmp` to `Base::f` (0x4cf530 -> 0x4ce3d0) means the
+  two were not in one TU or not inlinable. `./match` masks it; relocs.py catches it.
+- **Operand order of commutative x87 ops** with two memory operands (`fld A; fmul B`) is invisible to
+  `./match` (both relocated); relocs.py flags `A * B` vs `B * A` (`0x578d80`).
+- **`delete[]` on POD compiles to `??3` (operator delete)** in MSVC 10, but the original calls
+  `0x8533b5` (`mov edi,edi; ... jmp 0x8534bd`, i.e. `??_V` forwarding to `??3`) at those sites: the bytes
+  match, the call target does not (relocs.py consistency MISMATCH). Not reproducible with this compiler
+  so far; such functions are skipped.
+
+- **Task Clone slots are `return new X(field_a, field_b);`** with X's ctor visible in the TU: MSVC inlines
+  it, loads the fields before the base ctor call (right-to-left argument order) and adds the EH frame
+  for `new` (`0x4986e0`). The class must declare every pure slot it overrides or `new` won't compile.
+
 ## Idioms seen in this codebase
 
 - COM release: `if (p) p->Release(); p = NULL;` (NULL store outside the if).

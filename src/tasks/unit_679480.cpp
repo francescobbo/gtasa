@@ -32,6 +32,9 @@ public:
     CTaskComplexMoveBackAndJump();
     int Vfunc4();
     void* Vfunc10(void* p);
+    CTask* Vfunc1();
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
 };
 
 class CTaskComplexWalkRoundBuildingAttempt : public CTaskComplex { // vtable 0x8ba444
@@ -58,6 +61,12 @@ public:
 class CTaskSimpleEvasiveDive : public CTaskSimple { // vtable 0x8ba33c
 public:
     int Vfunc4();
+    void Func_67c9a0(void*); // 0x67c9a0
+    bool Vfunc7(void*);
+    char pad_8[0x4];
+    char field_c; // +0xc
+    char pad_d[0x3];
+    int field_10; // +0x10
 };
 
 class CTaskSimpleEvasiveStep : public CTaskSimple { // vtable 0x8ba2e4
@@ -67,7 +76,15 @@ public:
 
 class CTaskSimpleHitHead : public CTaskSimple { // vtable 0x8ba2bc
 public:
+    ~CTaskSimpleHitHead() {}
+    CTaskSimpleHitHead();
     int Vfunc4();
+    CTask* Vfunc1();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
 };
 
 class CTaskSimpleHurtPedWithCar : public CTaskSimple { // vtable 0x8ba3ec
@@ -82,8 +99,47 @@ public:
     bool Vfunc6(void* a, int b, void* c);
 };
 
+class CUnk_679480 { // placeholder: class unknown (row 0x679480)
+public:
+    void Func_679510(int a0);
+    void Func_67d9f0(int); // 0x67d9f0
+    void Func_67ab70(int); // 0x67ab70
+    void Func_67ed30(int a0);
+    char pad_0[0x8];
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
+    char pad_10[0xc];
+    CUnk_679480* field_1c; // +0x1c
+    int field_20; // +0x20
+    char pad_24[0x405];
+    char field_429; // +0x429
+};
+
+class CUnk_679480_2 { // placeholder: class unknown (row 0x679480)
+public:
+    char pad_0[0xc];
+    char field_c; // +0xc
+    char pad_d[0x3];
+    int field_10; // +0x10
+};
+
+class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp { // vtable 0x8a3c10
+public:
+    void* Vfunc10(void* p);
+};
+
+// 0x679510
+void CUnk_679480::Func_679510(int a0) { field_20 = a0; }
+
+// 0x679530
+CTaskSimpleHitHead::CTaskSimpleHitHead() { field_8 = 0; field_c = 0; }
+
 // 0x679550
 int CTaskSimpleHitHead::Vfunc4() { return 500; }
+
+// 0x679620
+CUnk_679480* Func_679620(int a0, CUnk_679480* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }
 
 // 0x6796a0
 int CTaskSimpleEvasiveStep::Vfunc4() { return 501; }
@@ -96,6 +152,9 @@ void* CTaskComplexEvasiveStep::Vfunc10(void* p) { return field_8; }
 
 // 0x679b40
 int CTaskSimpleEvasiveDive::Vfunc4() { return 503; }
+
+// 0x679c20
+CUnk_679480_2* Func_679c20(int a0, CUnk_679480_2* p1) { p1->field_c = 1; p1->field_10 = 0; return p1; }
 
 // 0x679cc0
 int CTaskComplexEvasiveDiveAndGetUp::Vfunc4() { return 504; }
@@ -145,10 +204,39 @@ int CTaskComplexEvasiveCower::Vfunc4() { return 512; }
 // 0x67be80
 void* CTaskComplexEvasiveCower::Vfunc10(void* p) { return field_8; }
 
+// 0x67be90
+void* CTaskComplexDiveFromAttachedEntityAndGetUp::Vfunc10(void* p) { return field_8; }
+
 // 0x67bef0
 int CTaskComplexWalkRoundFire::Vfunc4() { return 514; }
 
 // 0x67bf10
 void* CTaskComplexWalkRoundFire::Vfunc8(void* p) { return 0; }
 
+// 0x67bf20
+CTask* CTaskSimpleHitHead::Vfunc1() { return new CTaskSimpleHitHead(); }
+
+// 0x67c520
+CTask* CTaskComplexMoveBackAndJump::Vfunc1() { return new CTaskComplexMoveBackAndJump(); }
+
 // 0x67e6e0 target: ??_GCTaskComplexMoveBackAndJump@@UAEPAXI@Z
+
+// 0x67eb80
+bool CTaskSimpleEvasiveDive::Vfunc7(void* p0) {
+    if (field_c) {
+        return true;
+    }
+    if (!field_10) {
+        Func_67c9a0(p0);
+    }
+    return false;
+}
+
+// 0x67ed30
+void CUnk_679480::Func_67ed30(int a0) {
+    if ((field_1c->field_429 & 4)) {
+        Func_67d9f0(a0);
+        return;
+    }
+    Func_67ab70(a0);
+}
