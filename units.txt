@@ -88,7 +88,7 @@
 004fd1b1 004fd1c0      0  ?     unit_4fd1b1
 004fd1c0 004fe331     25  class CAEStreamingChannel  CAEStreamingChannel
 004fe331 004fe340      0  ?     unit_4fe331
-004fe340 004fe3e2      3  class CAEStreamingDecoder  CAEStreamingDecoder
+004fe340 004fe3e2      3  done  AEStreamingDecoder.cpp  CAEStreamingDecoder  (3/3 matched; file name inferred; slot 8 0x4f2a70 lives elsewhere)
 004fe3e2 004fef00     21  ?     unit_4fe3e2
 004fef00 004ff2d9      6  class CAETwinLoopSoundEntity  CAETwinLoopSoundEntity
 004ff2d9 00507360    120  ?     unit_4ff2d9

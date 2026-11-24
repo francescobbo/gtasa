@@ -52,17 +52,22 @@ unsigned CAEVorbisDecoder::FillBuffer(void* buf, unsigned size) {
 
 // 0x50e130
 bool CAEVorbisDecoder::Initialise() {
+    struct {
+        char* ptr;
+        long count;
+        bool flag;
+    } zero = {};
     m_pFile = new OggVorbis_File;
-    if (ov_open_callbacks(field_20, m_pFile, NULL, 0, m_callbacks) != 0)
-        return false;
-    m_pInfo = ov_info(m_pFile, -1);
-    field_1c = true;
-    field_28 = (int)(ov_time_total(m_pFile, -1) * 1000.0);
-    if (field_1d && GetStreamLengthMs() < 7000) {
-        field_1c = false;
-        return false;
+    if (ov_open_callbacks(field_20, m_pFile, zero.ptr, zero.count, m_callbacks) == 0) {
+        m_pInfo = ov_info(m_pFile, -1);
+        field_1c = true;
+        field_28 = (int)(ov_time_total(m_pFile, -1) * 1000.0);
+        bool result = !(field_1d != zero.flag && GetStreamLengthMs() < 7000);
+        if (!result)
+            field_1c = zero.flag;
+        return result;
     }
-    return true;
+    return zero.flag;
 }
 
 // 0x50e1d0
