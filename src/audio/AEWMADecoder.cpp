@@ -92,6 +92,8 @@ unsigned CAEWMADecoder::FillBuffer(void* buf, unsigned size) {
         pSample->GetBufferAndLength(&pData, &length);
         // Unidiomatic: min via a copy of `left` is what gives `left` esi and `this` edi (the plain
         // ternary loses esi to `this`), but it lays the min out with the arms the other way round.
+        // `n = length; if (length >= left) n = left;` gives the original's layout and is one
+        // `sink(left)` short of its registers (docs/matching-patterns.md, lever table).
         unsigned n = left;
         if (length < n)
             n = length;

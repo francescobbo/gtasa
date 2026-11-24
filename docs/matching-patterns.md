@@ -19,8 +19,8 @@ pattern was proven.
 
 ## Register allocation (which variable gets esi/edi/ebx)
 
-- Priority is cumulative **use weight inside loops**; uses before the loop count for (almost)
-  nothing, and a parameter reloaded from its stack slot in the loop doesn't count as a register
+- Priority is cumulative **use weight inside loops**; uses outside loops count for much less
+  (see below), and a parameter reloaded from its stack slot in the loop doesn't count as a register
   candidate at all. When two variables swap registers, it's a contest between their loop weights.
 - **Measure it with a probe:** add N external calls `sink(var)` inside the loop and see at which N the
   registers flip; that tells you how many loop uses the original's source had in excess
@@ -28,6 +28,35 @@ pattern was proven.
 - Levers that add weight without adding code: a definition of a variable inside the loop (half a
   use), and a min/clamp written through a copy (`n = left; if (length < n) n = length;`) instead of a
   ternary. Plain copies or extra mentions of a variable that the optimizer folds do **not** count.
+- **Priority isn't just a sum of uses.** Block layout and instruction count matter too. On `0x5123d0`,
+  starting from the `n = length` min below, one `sink(left)` flips the registers, but one sink plus
+  one `if (g) sink(left)` doesn't.
+  One memory-only instruction (`g++`, `g = 0`) between `left`'s definition and its first use
+  also flips them. The same instruction elsewhere in the loop, or one that needs a temp register
+  (`g = h`), doesn't. So probe at several places, and only compare probes placed at the same spot.
+- Uses outside loops do count when the gap is small (`0x77c230`: one `sink(msg)` inside the loop
+  flips the registers; outside loops it takes two).
+- **Measured lever table** (`0x5123d0`, `this` against `left`; "inert" = same code and same registers):
+
+  | Lever | Effect |
+  |---|---|
+  | `n = left; if (length < n) n = length;` | about +2–3 uses, but lays the min out copy-first |
+  | `n = length; if (length >= left) n = left;` | same code as the ternary, a fraction of a use more (one sink then flips it) |
+  | `sink(left)` unconditional / under an `if` | 1 / about ½ use (the `if` also adds a block, see above) |
+  | `T x = NULL;` moved into the loop | flips, but adds a store |
+  | for/while/do/goto loop spellings, `continue` against nested `if`, `&&` | inert |
+  | `do { } while (0)` around statements, inline `Min()` helpers | inert |
+  | operand order, `<` against `>`, `size - done` written out instead of `left` | inert |
+  | type of `left`/`done`/`n` (`unsigned`/`DWORD`/`int`/`long`/`size_t`) | inert |
+  | `(void)x;`, `__noop(x)`, `__assume(..)`, `if (0) ..`, `x = x;` | inert |
+  | where a local is declared, and whether it's initialised | inert (or changes zero-store order) |
+
+- **x87 scheduling** (`0x77ce70`: where an integer store to a global lands among
+  `fild/fmul/fstp`): inert are statement order within the block (all orders, comma and
+  in-expression placement), casts and constant spellings (`(float)`, `(double)`, `0.5f`, `/ 2.0`,
+  double temps), a vector ctor or `Set()` against member stores, the store's type (`int`, `unsigned`,
+  `long`), and making the store target or the loaded ints members of a struct. `volatile` and
+  `__declspec(noalias)` on the callee both change code.
 
 ## Control flow
 
