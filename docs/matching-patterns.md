@@ -10,9 +10,12 @@ pattern was proven.
   `xor reg,reg; cmp mem,reg`, the second `cmp mem,0`.
 - **Constant on the left** changes code: `noErr == err`, `IID_IUnknown == riid` (argument order,
   zero kept in a register) vs `err == noErr` (`test ax,ax`). `0x4f2d40`, `0x4f2e40`, `0x4e6e70`.
-- **Shared zero register** (`xor ebx,ebx` up front, `push ebx`, `cmp [..],bl`, `mov al,bl`): try
-  constant-on-left first. A zero-initialised local aggregate used for every zero also produces it
-  (`0x50e130`) but is unidiomatic – mark it if used.
+- **Zero in a register** (`xor ebx,ebx` up front, `push ebx`, `cmp [..],bl`, `mov al,bl`; or
+  `xor edx,edx` just before a store): try constant-on-left first. A zero-initialised local
+  aggregate used for the zeros (`struct { T v; } zero = {};`) produces it and has now matched twice
+  (`0x50e130`, `0x4e6da0` – there a one-member aggregate; a scalar zero gave an immediate, a full
+  struct added a stack store). Unidiomatic, so the real source is likely some other construct with
+  the same effect (macro? helper?) – keep the comment, and record any natural form found.
 
 ## Control flow
 

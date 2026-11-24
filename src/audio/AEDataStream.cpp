@@ -91,15 +91,16 @@ HRESULT CAEDataStream::Read(void* pv, ULONG cb, ULONG* pcbRead) {
     return S_OK;
 }
 
-// 95.4%: only the order of the two stores differs (original stores HighPart first, with the
-// zero in a register loaded inside the branch). Tried QuadPart/HighPart+LowPart/struct-copy spellings.
 // 0x4e6da0 target: ?Seek@CAEDataStream@@UAGJT_LARGE_INTEGER@@KPAT_ULARGE_INTEGER@@@Z
 HRESULT CAEDataStream::Seek(LARGE_INTEGER dlibMove, DWORD dwOrigin, ULARGE_INTEGER* plibNewPosition) {
-    ULARGE_INTEGER pos;
-    pos.LowPart = Seek(dlibMove.LowPart, dwOrigin);
-    if (plibNewPosition) {
-        pos.HighPart = 0;
-        *plibNewPosition = pos;
+    DWORD low = Seek(dlibMove.LowPart, dwOrigin);
+    if (NULL != plibNewPosition) {
+        // This unidiomatic aggregate makes MSVC zero a register before storing HighPart.
+        struct {
+            DWORD high;
+        } pos = {};
+        plibNewPosition->HighPart = pos.high;
+        plibNewPosition->LowPart = low;
     }
     return S_OK;
 }

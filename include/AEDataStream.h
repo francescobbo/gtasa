@@ -17,6 +17,8 @@ public:
     unsigned Seek(long offset, int origin);        // 0x4e6c60
     int      Close();                              // 0x4e6cb0
     bool     Initialise();                         // 0x4e6cc0, opens the file (CreateFileA...)
+    int      GetStreamID() { return field_1c; }
+    void*    GetField24() { return field_24; }
 
     // IUnknown
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void** ppv);

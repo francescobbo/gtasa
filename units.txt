@@ -64,7 +64,7 @@
 004e20f2 004e4ae0     87  ?     unit_4e20f2
 004e4ae0 004e4c3b      1  class CAECollisionAudioEntity  CAECollisionAudioEntity
 004e4c3b 004e6b10     ?  ?     unit_4e4c3b
-004e6b10 004e7140     34  wip   audio/AEDataStream.cpp  CAEDataStream  (33/34: COM Seek 0x4e6da0 95%; incl. SDK inline copies; +global init 0x899ed0/dtor 0x89d570; 0x4e7140 unowned)
+004e6b10 004e7140     34  done  audio/AEDataStream.cpp  CAEDataStream  (34/34; COM Seek via zero aggregate; +global init 0x899ed0/dtor 0x89d570)
 004e7140 004e7520      ?  ?     unit_4e7140  (0x4e7140 `lea eax,[ecx+0x24]; ret` unreferenced, owner unknown)
 004e7520 004e7668      1  class CAEDoorAudioEntity  CAEDoorAudioEntity
 004e7668 004e7670      0  ?     unit_4e7668
@@ -80,7 +80,7 @@
 004f1760 004f2820     18  ?     unit_4f1760
 004f2820 004f28bf      1  class CAEPoliceScannerAudioEntity  CAEPoliceScannerAudioEntity
 004f28bf 004f2a20      1  ?     unit_4f28bf
-004f2a20 004f321f     18  wip   audio/AEQTDecoder.cpp  CAEQTDecoder  (17/18: unreferenced getter 0x4f2a60 TODO; based on Apple sample ConvertMovieSndTrack)
+004f2a20 004f321f     18  done  audio/AEQTDecoder.cpp  CAEQTDecoder  (18/18; Apple sample ConvertMovieSndTrack)
 004f321f 004f8340     55  ?     unit_4f321f
 004f8340 004f86c5      1  class CAEScriptAudioEntity  CAEScriptAudioEntity
 004f86c5 004fcb00     52  ?     unit_4f86c5
@@ -94,8 +94,8 @@
 004ff2d9 00507360    120  ?     unit_4ff2d9
 00507360 0050754c      1  class CAEVehicleAudioEntity  CAEVehicleAudioEntity
 0050754c 0050e040     35  ?     unit_50754c
-0050e040 0050e3d3     16  wip   audio/AEVorbisDecoder.cpp  CAEVorbisDecoder  (14/14; 2 unreferenced functions TODO; Initialise via unidiomatic trick)
-0050e3c5 0050e3e0      0  ?     unit_50e3c5
+0050e040 0050e3c5     15  done  audio/AEVorbisDecoder.cpp  CAEVorbisDecoder  (15/15; Initialise via zero aggregate)
+0050e3c5 0050e3e0      1  ?     unit_50e3c5  (0x50e3d0 `ret 8` unreferenced = bytes of CAEAudioEntity virtual 0x4e2100; probably next unit)
 0050e3e0 0050e40c      1  class CAEWaterCannonAudioEntity  CAEWaterCannonAudioEntity
 0050e40c 0050e7b0      6  ?     unit_50e40c
 0050e7b0 0050e9b7     10  done  audio/AEWaveDecoder.cpp  CAEWaveDecoder  (10/10 matched; file name inferred from class)
@@ -104,7 +104,7 @@
 005105d8 00511160      3  ?     unit_5105d8
 00511160 00511fb8      1  class CAEWeatherAudioEntity  CAEWeatherAudioEntity
 00511fb8 00512320      1  ?     unit_511fb8
-00512320 00512af7     14  wip   audio/AEWMADecoder.cpp  CAEWMADecoder  (13/14: FillBuffer 0x5123d0 74%, esi/edi swapped; loads wmvcore.dll)
+00512320 00512af7     14  wip   audio/AEWMADecoder.cpp  CAEWMADecoder  (13/14: FillBuffer 0x5123d0 88.6%, esi/edi swapped)
 00512af7 00512c10      2  ?     unit_512af7
 00512c10 00512cae      4  class CAEAudioEntity  CAEAudioEntity
 00512cae 00515120    112  ?     unit_512cae

@@ -58,9 +58,10 @@ CAEWMADecoder::~CAEWMADecoder() {
     }
 }
 
-// Best so far ~74%: only esi/edi swapped (original: esi=size, edi=this).
+// Best so far 88.6%: the original uses esi for size and edi for this.
 // 0x5123d0
 unsigned CAEWMADecoder::FillBuffer(void* buf, unsigned size) {
+    unsigned left = size;
     INSSBuffer* pSample = NULL;
     DWORD flags = 0;
     DWORD outputNum = 0;
@@ -87,8 +88,8 @@ unsigned CAEWMADecoder::FillBuffer(void* buf, unsigned size) {
             break;
         if (m_streamNum != streamNum)
             continue;
+        left = size - done;
         pSample->GetBufferAndLength(&pData, &length);
-        unsigned left = size - done;
         memcpy((char*)buf + done, pData, length < left ? length : left);
         if (length > left) {
             m_bufferedBytes = length - left;

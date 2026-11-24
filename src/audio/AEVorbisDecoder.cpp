@@ -1,6 +1,6 @@
 // AEVorbisDecoder.cpp (name inferred from class), 0x50e040-0x50e3d3: CAEVorbisDecoder (RTTI .?AVCAEVorbisDecoder@@, vtable 0x8ad6b8).
-// 14/14 vtable/ctor functions matched (Initialise via an unidiomatic trick, see there).
-// TODO: unreferenced 0x50e0b0 (`mov eax,[ecx+0x1c]; ret`) and 0x50e3d0 (`ret 8`) – owner unknown.
+// 15 annotated functions match (Initialise via an unidiomatic aggregate, see there).
+// TODO: unreferenced 0x50e3d0 (`ret 8`), owner unknown.
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
 #include "vorbisfile_min.h"
@@ -34,8 +34,10 @@ CAEVorbisDecoder::~CAEVorbisDecoder() {
     }
 }
 
+// 0x50e0b0 target: ?GetStreamID@CAEDataStream@@QAEHXZ
+
 // 0x50e0c0
-int CAEVorbisDecoder::GetStreamID() { return field_20->field_1c; }
+inline int CAEVorbisDecoder::GetStreamID() { return field_20->GetStreamID(); }
 
 // 0x50e0d0
 unsigned CAEVorbisDecoder::FillBuffer(void* buf, unsigned size) {

@@ -2,9 +2,6 @@
 // Decodes User Tracks through QuickTime. The QuickTime part is Apple's "ConvertMovieSndTrack"
 // sample (GetMovieMedia, GetSoundDescriptionInfo, SoundConverterFillBufferDataProc, SCFillBufferData),
 // see qtml_min.h for the evidence. Data: float 44.1 at 0x8a9038 and double (double)44.1f at 0x8a9030.
-// TODO: 0x4f2a60 (`mov eax,[ecx+0x24]; ret`, unreferenced) is not written: almost certainly an inline
-// CAEDataStream getter for +0x24 that Slot8 calls. MSVC emits an inline callee of an inline virtual
-// out of line even when it is inlined everywhere. Needs the getter in AEDataStream.h (not owned here).
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
 #include "qtml_min.h"
@@ -81,6 +78,8 @@ CAEQTDecoder::CAEQTDecoder(char* fileName, int streamId) : CAEStreamingDecoder(N
     m_media = NULL;
     field_b4 = streamId;
 }
+
+// 0x4f2a60 target: ?GetField24@CAEDataStream@@QAEPAXXZ
 
 // 0x4f2a70 target: ?Slot8@CAEStreamingDecoder@@UAEHXZ
 // (inline in AEStreamingDecoder.h)

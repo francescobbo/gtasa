@@ -15,7 +15,7 @@ public:
     virtual ~CAEStreamingDecoder();                         // slot 6, 0x4fe370 (other unit)
     virtual int      GetStreamID() = 0;                     // slot 7
     // slot 8, 0x4f2a70: inline, emitted in AEQTDecoder.cpp (first user in link order)
-    virtual int      Slot8() { if (field_4) return (int)field_4->field_24; return 0; }
+    virtual int      Slot8() { if (field_4) return (int)field_4->GetField24(); return 0; }
 
     CAEDataStream* field_4; // +0x4
 };
