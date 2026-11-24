@@ -1,4 +1,6 @@
-// unit_77c230.cpp, 0x77c230-0x77d704 (5 functions, no RTTI). Done: 0x77ce10 (window class), WinMain.
+// unit_77c230.cpp, 0x77c230-0x77d704 (5 functions, no RTTI). Matched: 0x77c950 (pad read), 0x77cd20 (pad init),
+// 0x77ce10 (window class). Near: 0x77c230 (window proc, register allocation: msg in edi, original esi),
+// WinMain (one store-order difference).
 // 0x77ce10 is static: MSVC gave it a custom convention (hInstance in esi), which WinMain's code depends on.
 // WinMain is called by the CRT startup at 0x858e50 as WinMain(0x400000, NULL, cmdline, nShow).
 #include <windows.h>
@@ -7,6 +9,11 @@
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h> // IID at 0x8a187c is IID_IDirectInput8A (same bytes); DirectInput8Create is a thunk import
 #include <d3d9.h>
+#include <math.h>
+#include <Dbt.h>
+#include <strmif.h> // FILTER_STATE
+#include <control.h>
+#include <Xinput.h> // XInputGetState: XINPUT1_3.dll ordinal 2 (per Wine's export table), thunk import
 
 // ---- Placeholder types (layouts only as far as WinMain proves them) ----
 
@@ -17,6 +24,9 @@ struct CStruct_ca3dc0 {
     int       field_8;   // +0x8
     int       field_c[3];
     void*     field_18;  // +0x18 IDirectInput8A* (DirectInput8Create out-param)
+    int       field_1c;  // +0x1c
+    IDirectInputDevice8A* field_20; // +0x20 pad 0 device (0x77c950, 0x77cd20)
+    IDirectInputDevice8A* field_24; // +0x24 pad 1 device
 };
 
 // Returned by value from CClass_c33930::Func_54fd90 (0x14 bytes; callee writes bytes 0-6 and floats 8-10).
@@ -34,6 +44,11 @@ public:
     bool Func_53ebf0(FILE* f);                           // 0x53ebf0, returns al
     void Func_53ed00();                                  // 0x53ed00
     void Func_541470();                                  // 0x541470
+    void Func_53ff90(int a);                             // 0x53ff90, ret 4
+
+    unsigned char field_0;        // +0x0 1 until the first DirectInput read
+    DIJOYSTATE2   field_4;        // +0x4 previous joystick state
+    DIJOYSTATE2   field_114;      // +0x114 current joystick state
 };
 
 // 0xc33930 (global object)
@@ -45,12 +60,15 @@ public:
 // 0xc33938 (global object)
 class CClass_c33938 {
 public:
+    void Func_590410(); // 0x590410
     void Func_5882f0(); // 0x5882f0
 };
 
 // 0x93c998 (global object)
 class CClass_93c998 {
 public:
+    void Func_513670(); // 0x513670
+    void Func_513680(); // 0x513680
     bool Func_513370(); // 0x513370
     void Func_513640(); // 0x513640
     void Func_513b50(); // 0x513b50
@@ -69,7 +87,24 @@ public:
     bool Func_778d50();      // 0x778d50, al
     bool Func_778d90();      // 0x778d90, al
     // Reads only globals; the call to Func_550530 before it stays (result unused).
+    void Func_5524d0(int a, int b); // 0x5524d0, ret 8
     bool Inline_c007b8() { return gField_c007b8 && !gField_c007cc; }
+
+    unsigned char pad_0[0xa8];
+    short field_a8; // +0xa8 written from the axes in 0x77c950
+    short field_aa; // +0xaa
+    short field_ac; // +0xac
+    short field_ae; // +0xae
+};
+
+// 0xbd6f60 (global object)
+class CClass_bd6f60 {
+public:
+    bool          Func_4e3b20(); // 0x4e3b20, al
+    unsigned char Func_4e3b30(); // 0x4e3b30, al: a drive letter (compared with 'A')
+    bool          Func_4e3b40(); // 0x4e3b40, al: true once the audio DVD is back ("has been inserted")
+
+    unsigned char field_0;       // +0x0
 };
 
 // Returned by Func_82f570 (0xd283c0).
@@ -81,25 +116,35 @@ struct CStruct_82f570 {
     unsigned field_ec;         // +0xec
 };
 
-// *0xd1dc38: COM-style object (this pushed, callee cleans); slot 9 (+0x24) called.
-class CClass_d1dc38 {
-public:
-    virtual void __stdcall Vf_00();
-    virtual void __stdcall Vf_04();
-    virtual void __stdcall Vf_08();
-    virtual void __stdcall Vf_0c();
-    virtual void __stdcall Vf_10();
-    virtual void __stdcall Vf_14();
-    virtual void __stdcall Vf_18();
-    virtual void __stdcall Vf_1c();
-    virtual void __stdcall Vf_20();
-    virtual void __stdcall Vf_24();
-};
-
 struct CVector2_6372f0 { float x, y; };
 
+// 0xd1dc90: per-pad state, indexed by pad (0x77c950, 0x77cd20).
+struct CPad_d1dc90 {
+    int           field_0;   // +0x0
+    unsigned char field_4;   // +0x4 set when the pad's DirectInput device exists
+    unsigned char field_5;   // +0x5
+    unsigned char field_6;   // +0x6
+    DWORD         vendorId;  // +0x8 LOWORD of DIPROP_VIDPID
+    DWORD         productId; // +0xc HIWORD of DIPROP_VIDPID
+};
+extern CPad_d1dc90 gPads_d1dc90[2];
+
 // ---- Functions (all cdecl unless noted) ----
-int            Func_77aab0();                         // 0x77aab0, eax
+void           Func_421900(const char* s);            // 0x421900 (gets "Active"/"Inactive")
+void           Func_77ae90();                         // 0x77ae90
+void           Func_54b9c0();                         // 0x54b9c0
+void           Func_77a820();                         // 0x77a820
+void           Func_77a010(int a);                    // 0x77a010
+void           Func_77a040();                         // 0x77a040
+void           Func_7437b0();                         // 0x7437b0
+void           Func_5cc720();                         // 0x5cc720
+bool           Func_77b850(LPARAM* out, LPARAM lParam, WPARAM wParam); // 0x77b850, al
+void           Func_6373c0(int msg, void* arg);        // 0x6373c0
+void           Func_77bd20(LPARAM* key, int down);       // 0x77bd20
+void           Func_77b7f0();                         // 0x77b7f0
+void           Func_77bf30(int pad, XINPUT_STATE* state); // 0x77bf30
+void           Func_637400(int msg, void* arg);       // 0x637400
+BOOL           IsAlreadyRunning();                    // 0x77aab0 (unit_77aab0.cpp): single-instance guard
 int            Func_637a10(int msg, int arg);         // 0x637a10, eax
 // noalias only to match: lets argc live in a register and its stack slot be shared (frame 0x1ac);
 // the original probably knew this from the callee being in the same file.
@@ -141,7 +186,9 @@ extern CClass_c33930   gObj_c33930;
 extern CClass_c33938   gObj_c33938;
 extern CClass_93c998   gObj_93c998;
 extern CStruct_ca3dc0* gp_ca3dc0;     // 0xca3dc0
-extern CClass_d1dc38*  gp_d1dc38;     // 0xd1dc38
+// 0xd1dc38: slots Run/Pause/Stop/GetState (+0x1c..+0x28) with "Failed to run/pause the MPEG"
+// and State_Running checks in the window proc, so a DirectShow IMediaControl (movies).
+extern IMediaControl*  gp_d1dc38;
 extern int           gField_ca3db0;   // 0xca3db0 (width?)
 extern int           gField_ca3db4;   // 0xca3db4 (height?)
 extern int           gField_ca3db8;   // 0xca3db8 (fild)
@@ -178,9 +225,341 @@ extern float         gField_d1dc84;
 extern float         gField_d1dc88;
 extern float         gField_d1dc8c;
 
-extern char* gField_94db28; // 0x94db28 window class name
+extern CClass_bd6f60 gObj_bd6f60;
+extern unsigned char gField_bd6f3d;
+extern unsigned char gField_c0fd39;   // set while waiting for the audio DVD
+extern unsigned char gField_c33990;
+extern unsigned char gField_d1dc29;
+extern int           gField_d1dfb4;
+extern int           gField_c33a14;   // mouse x (WM_MOUSEMOVE)
+extern int           gField_c33a18;   // mouse y
+extern D3DGAMMARAMP  gGammaRamp_d19028; // SetGammaRamp on deactivation
+extern D3DGAMMARAMP  gGammaRamp_d19628; // SetGammaRamp on activation
+extern unsigned char gField_bfd70c;
+extern unsigned char gField_c007a0;
+extern unsigned char gField_c339e5;   // negate axis X
+extern unsigned char gField_c339e6;   // negate axis Y
+extern unsigned char gField_c339e7;   // negate axis Z
+extern unsigned char gField_c339e8;   // negate axis Rz
+extern unsigned char gField_c339e9;   // swap X/Y targets
+extern unsigned char gField_c339ea;   // swap Z/Rz targets
+extern float         gField_d18b10;
+extern float         gField_d18b14;
+extern float         gField_d18b18;
+extern float         gField_d18b1c;
 
-LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam); // 0x77c230 window proc (same unit)
+extern const char* gWindowClassName; // 0x94db28 "Grand theft auto San Andreas" (see unit_77aab0.cpp)
+
+// 0x77c230
+// Remaining mismatch is register allocation: the original keeps msg in esi (vol/the OutputDebugStringA
+// pointer in edi), ours swaps them; the WM_DEVICECHANGE block decides it (removing it flips msg to esi).
+// Knock-on: temp registers in WM_SIZE/WM_SIZING/WM_MOUSEMOVE and the missing loop-head padding there.
+LRESULT CALLBACK Func_77c230(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    switch (msg) {
+    case WM_SIZE: {
+        RECT r = { 0, 0, LOWORD(lParam), HIWORD(lParam) };
+        int h = r.bottom;
+        int w = r.right;
+        if (gField_d1dc48 && h > 0 && w > 0) {
+            Func_637a10(0, (int)&r);
+            if (r.right != w && r.bottom != h) {
+                gField_d1dfb4 = 1;
+                ReleaseCapture();
+                WINDOWPLACEMENT wp;
+                GetWindowPlacement(hWnd, &wp);
+                if (wp.showCmd == SW_SHOWMAXIMIZED)
+                    SendMessageA(hWnd, WM_WINDOWPOSCHANGED, 0, 0);
+                return 0;
+            }
+            gField_d1dfb4 = 0;
+        }
+        return 0;
+    }
+    case WM_ACTIVATE:
+        if (LOWORD(wParam) == WA_INACTIVE) {
+            Func_421900("Inactive");
+            gObj_93c998.Func_513670();
+            gField_94db20 = 0;
+            SetTimer(hWnd, 1, (UINT)(1000.0 / gField_ca3db8), NULL);
+            Func_637a10(0x26, 0);
+        } else {
+            Func_421900("Active");
+            gObj_93c998.Func_513680();
+            ShowCursor(FALSE);
+            Func_637a10(0x26, 1);
+            gField_94db20 = 1;
+        }
+        Func_550530(0)->Func_5524d0(0, 1);
+        Func_550530(1)->Func_5524d0(0, 1);
+        break;
+    case WM_DESTROY:
+    case WM_CLOSE:
+        ClipCursor(NULL);
+        Func_77ae90();
+        PostQuitMessage(0);
+        return 0;
+    case WM_KILLFOCUS:
+        gField_94db20 = 0;
+        break;
+    case WM_SETFOCUS:
+        Func_54b9c0();
+        gField_94db20 = 1;
+        break;
+    case WM_ACTIVATEAPP:
+        if (gField_d1dc29) {
+            IDirect3DDevice9* dev = Func_82e5a0();
+            if (!wParam) {
+                if (dev)
+                    dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gGammaRamp_d19028);
+            } else if (dev) {
+                dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gGammaRamp_d19628);
+            }
+        }
+        switch (gField_d19020) {
+        case 0:
+            if (!LOWORD(wParam) && gp_ca3dc0->field_8)
+                gField_d1dc2c = 1;
+            break;
+        case 2:
+        case 4: {
+            OAFilterState& state = lParam; // the original reuses the parameter
+            gp_d1dc38->GetState(10, &state);
+            if (!LOWORD(wParam)) {
+                if (state == State_Running && gp_d1dc38) {
+                    if (gp_d1dc38->Pause() != S_OK)
+                        OutputDebugStringA("Failed to pause the MPEG");
+                    else
+                        Func_77a010(1);
+                }
+            } else {
+                Func_77a820();
+                if (state != State_Running && gp_d1dc38) {
+                    if (gp_d1dc38->Run() != S_OK) {
+                        OutputDebugStringA("Failed to run the MPEG");
+                    } else {
+                        Func_77a010(2);
+                        SetFocus(gp_ca3dc0->hWnd);
+                    }
+                }
+            }
+            break;
+        }
+        }
+        Func_550530(0)->Func_5524d0(0, 1);
+        Func_550530(1)->Func_5524d0(0, 1);
+        return 0;
+    case WM_SETCURSOR:
+        ShowCursor(FALSE);
+        SetCursor(NULL);
+        break;
+    case WM_KEYDOWN:
+    case WM_SYSKEYDOWN: {
+        if (Func_77b850(&lParam, lParam, wParam)) // the original reuses the parameter
+            Func_6373c0(0x1c, &lParam);
+        if (wParam == VK_SHIFT)
+            Func_77bd20(&lParam, 1);
+        return 0;
+    }
+    case WM_KEYUP:
+    case WM_SYSKEYUP: {
+        if (Func_77b850(&lParam, lParam, wParam)) // the original reuses the parameter
+            Func_6373c0(0x1d, &lParam);
+        if (wParam == VK_SHIFT)
+            Func_77bd20(&lParam, 0);
+        return 0;
+    }
+    case WM_TIMER:
+        return 0;
+    case WM_SIZING: {
+        if (gField_d1dc48 && gField_d19020 == 9)
+            Func_637a10(0x1a, 1);
+        RECT* r = (RECT*)lParam;
+        SetWindowPos(hWnd, NULL, 0, 0, r->right - r->left, r->bottom - r->top, SWP_NOMOVE);
+        Func_7437b0();
+        return 0;
+    }
+    case WM_LBUTTONDOWN:
+    case WM_RBUTTONDOWN:
+    case WM_MBUTTONDOWN:
+        SetCapture(hWnd);
+        return 0;
+    case WM_MOUSEMOVE:
+        gField_c33a14 = (short)LOWORD(lParam);
+        gField_c33a18 = (short)HIWORD(lParam);
+        return 0;
+    case WM_LBUTTONUP:
+    case WM_RBUTTONUP:
+    case WM_MBUTTONUP:
+        ReleaseCapture();
+        return 0;
+    case WM_MOUSEWHEEL:
+        return 0;
+    case WM_DEVICECHANGE:
+        if (wParam == DBT_DEVICEREMOVECOMPLETE) {
+            DEV_BROADCAST_VOLUME* vol = (DEV_BROADCAST_VOLUME*)lParam;
+            if (vol->dbcv_devicetype == DBT_DEVTYP_VOLUME
+                && gObj_bd6f60.field_0 && gObj_bd6f60.Func_4e3b20() && (vol->dbcv_flags & DBTF_MEDIA)) {
+                unsigned char drive = gObj_bd6f60.Func_4e3b30();
+                if (drive >= 'A' && (vol->dbcv_unitmask & (1 << (drive - 'A')))) {
+                    OutputDebugStringA("About to check CD drive...");
+                    gField_c0fd39 = 1;
+                    if (gField_bd6f3d == 1)
+                        Func_5cc720();
+                    gObj_c33938.Func_590410();
+                    for (;;) {
+                        if (gField_c33990) {
+                            OutputDebugStringA("Exiting game as Audio CD was not inserted");
+                            break;
+                        }
+                        if (gObj_bd6f60.Func_4e3b40()) {
+                            OutputDebugStringA("GTA Audio DVD has been inserted");
+                            gField_c0fd39 = 0;
+                            break;
+                        }
+                        gObj_c33938.Func_590410();
+                    }
+                }
+            }
+        }
+        break;
+    case WM_USER + 13:
+        if (gField_d19020 == 4 || gField_d19020 == 2)
+            Func_77a040();
+        break;
+    }
+    return DefWindowProcA(hWnd, msg, wParam, lParam);
+}
+
+// 0x77c950
+HRESULT Func_77c950(int pad)
+{
+    IDirectInputDevice8A** dev = NULL;
+    if (pad == 0)
+        dev = &gp_ca3dc0->field_20;
+    else if (pad == 1)
+        dev = &gp_ca3dc0->field_24;
+    XINPUT_STATE xs;
+    DIJOYSTATE2 js;
+    bool isXInput = XInputGetState(pad, &xs) == ERROR_SUCCESS;
+    if (isXInput) {
+        Func_77bf30(pad, &xs);
+    } else {
+        if (!*dev)
+            return S_OK;
+        gField_bfd70c = 1;
+        HRESULT hr = (*dev)->Poll();
+        if (FAILED(hr)) {
+            hr = (*dev)->Acquire();
+            while (hr == DIERR_INPUTLOST)
+                hr = (*dev)->Acquire();
+            if (FAILED(hr))
+                return hr;
+            hr = (*dev)->Poll();
+            if (FAILED(hr))
+                return hr;
+        }
+        hr = (*dev)->GetDeviceState(sizeof(DIJOYSTATE2), &js);
+        if (FAILED(hr))
+            return hr;
+        if (gObj_bfd4e0.field_0 == 1) {
+            gObj_bfd4e0.field_4 = js;
+            gObj_bfd4e0.field_114 = js;
+            gObj_bfd4e0.field_0 = 0;
+        } else {
+            gObj_bfd4e0.field_4 = gObj_bfd4e0.field_114;
+            gObj_bfd4e0.field_114 = js;
+        }
+    }
+    Func_637400(0x20, &pad);
+    if (!isXInput && *dev) {
+        gField_d18b18 = js.lX / 2000.0;
+        gField_d18b1c = js.lY / 2000.0;
+        if (LOWORD(js.rgdwPOV[0]) != 0xFFFF) {
+            float a = (float)js.rgdwPOV[0] / 100.0;
+            a = a * 3.1415927f / 180.0;
+            gField_d18b18 = sin(a);
+            gField_d18b1c = cos(a) * -1.0;
+        }
+        if (gPads_d1dc90[pad].field_6 && gPads_d1dc90[pad].field_5) {
+            gField_d18b10 = js.lZ / 2000.0;
+            gField_d18b14 = js.lRz / 2000.0;
+        }
+    }
+    pad = gField_c007a0 != 0; // the original reuses the parameter
+    Func_637400(0x20, &pad);
+    Func_637400(0x1f, &pad);
+    pad = gField_c007a0 != 0;
+    CClass_c007e8* p = Func_550530(pad);
+    if (fabs(gField_d18b18) > 0.3f) {
+        if (gField_c339e5)
+            gField_d18b18 = -gField_d18b18;
+        if (!gField_c339e9)
+            p->field_a8 = (short)(gField_d18b18 * 128.0);
+        else
+            p->field_aa = (short)(gField_d18b18 * 128.0);
+    }
+    if (fabs(gField_d18b1c) > 0.3f) {
+        if (gField_c339e6)
+            gField_d18b1c = -gField_d18b1c;
+        if (!gField_c339e9)
+            p->field_aa = (short)(gField_d18b1c * 128.0);
+        else
+            p->field_a8 = (short)(gField_d18b1c * 128.0);
+    }
+    if (fabs(gField_d18b10) > 0.3f) {
+        if (gField_c339e7)
+            gField_d18b10 = -gField_d18b10;
+        if (!gField_c339ea)
+            p->field_ac = (short)(gField_d18b10 * 128.0);
+        else
+            p->field_ae = (short)(gField_d18b10 * 128.0);
+    }
+    if (fabs(gField_d18b14) > 0.3f) {
+        if (gField_c339e8)
+            gField_d18b14 = -gField_d18b14;
+        if (!gField_c339ea)
+            p->field_ae = (short)(gField_d18b14 * 128.0);
+        else
+            p->field_ac = (short)(gField_d18b14 * 128.0);
+    }
+    return S_OK;
+}
+
+// 0x77cd20
+void Func_77cd20()
+{
+    gPads_d1dc90[0].field_0 = 0;
+    gPads_d1dc90[0].field_4 = 0;
+    gPads_d1dc90[0].field_5 = 0;
+    gPads_d1dc90[0].field_6 = 0;
+    gPads_d1dc90[1].field_0 = 0;
+    gPads_d1dc90[1].field_4 = 0;
+    gPads_d1dc90[1].field_5 = 0;
+    gPads_d1dc90[1].field_6 = 0;
+    Func_77b7f0();
+    DIPROPDWORD prop;
+    if (gp_ca3dc0->field_20) {
+        gPads_d1dc90[0].field_4 = 1;
+        DIDEVCAPS caps;
+        caps.dwSize = sizeof(caps);
+        gp_ca3dc0->field_20->GetCapabilities(&caps);
+        prop.diph.dwSize = sizeof(DIPROPDWORD);
+        prop.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+        prop.diph.dwObj = 0;
+        prop.diph.dwHow = DIPH_DEVICE;
+        gp_ca3dc0->field_20->GetProperty(DIPROP_VIDPID, &prop.diph);
+        gPads_d1dc90[0].vendorId = LOWORD(prop.dwData);
+        gPads_d1dc90[0].productId = HIWORD(prop.dwData);
+        gObj_bfd4e0.Func_53ff90(0x20);
+    }
+    if (gp_ca3dc0->field_24) {
+        gp_ca3dc0->field_24->GetProperty(DIPROP_VIDPID, &prop.diph); // sic: header only set up if pad 0 exists
+        gPads_d1dc90[1].vendorId = LOWORD(prop.dwData);
+        gPads_d1dc90[1].productId = HIWORD(prop.dwData);
+        gPads_d1dc90[1].field_4 = 1;
+    }
+}
 
 // 0x77ce10
 static BOOL Func_77ce10(HINSTANCE hInstance)
@@ -196,7 +575,7 @@ static BOOL Func_77ce10(HINSTANCE hInstance)
     wc.hCursor = LoadCursorA(NULL, IDC_ARROW);
     wc.hbrBackground = NULL;
     wc.lpszMenuName = NULL;
-    wc.lpszClassName = gField_94db28;
+    wc.lpszClassName = gWindowClassName;
     return RegisterClassA(&wc);
 }
 
@@ -205,7 +584,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 {
     char bFirst = 1;
     SystemParametersInfoA(SPI_SETFOREGROUNDLOCKTIMEOUT, 0, NULL, SPIF_SENDCHANGE);
-    if (Func_77aab0())
+    if (IsAlreadyRunning())
         return 0;
     if (!Func_637a10(0x18, 0))
         return 0;
@@ -321,7 +700,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     break;
                 case 3:
                     if (gp_d1dc38)
-                        gp_d1dc38->Vf_24();
+                        gp_d1dc38->Stop();
                     Func_77a8c0();
                     if (gField_c339b4 == 12 || gField_c339b4 == 7)
                         Func_77b5d0(nCmdShow, "movies\\GTAtitlesGER.mpg");
@@ -340,7 +719,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
                     break;
                 case 5:
                     if (gp_d1dc38)
-                        gp_d1dc38->Vf_24();
+                        gp_d1dc38->Stop();
                     Func_77a8c0();
                     Func_59cba0(1);
                     Func_59d160(-1);
