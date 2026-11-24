@@ -23,3 +23,9 @@ python3 -I tools/libscan.py msvc/lib/libcmt.lib > build/libcmt_hits.txt
 python3 -I tools/classmap.py > build/classes.tsv
 python3 -I tools/unitmap.py > units.txt   # overwrites curation – diff first
 ```
+
+## Checking relocation targets
+
+`./match` masks relocated bytes, so a wrong callee/global still matches.
+`python3 -I tools/relocs.py [<addr>] [-v]` checks every relocation of the matched functions against the
+exe (annotations, `// 0x...` decl comments, imports, strings/constants, vtables, libcmt); exit 1 on a mismatch.

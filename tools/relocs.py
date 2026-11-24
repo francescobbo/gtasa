@@ -1,0 +1,404 @@
+#!/usr/bin/env python3
+"""Check relocation targets of matched functions against gta-sa.exe (read-only).
+
+Usage: relocs.py [<addr>] [-v]
+  <addr>  check one function (it must match), -v also lists verified relocations
+
+match.py masks relocated bytes, so a function calling the wrong callee or touching the
+wrong global still MATCHes. For every relocation inside a matched function this resolves
+the original's target (REL32: next insn + rel; DIR32: the value; minus our addend) and
+checks it against what our symbol must be:
+  own label      (jump tables)        = function start + label offset
+  __imp_X        import               = IAT slot (or jmp [IAT] thunk) of the same name
+  known address  annotation / `// 0x` decl comment / build/libcmt_hits.txt
+  ??_7 vtable    build/classes.tsv
+  defined in our obj (strings, __real@, EH data/funclets, statics, inline fns)
+                 = same bytes at the target, relocs inside checked recursively
+  else UNKNOWN; names seen at two addresses are MISMATCH, two names at one address ALIAS.
+Objects go to build/relocs/. Exit 1 on any MISMATCH.
+"""
+import collections, os, re, struct, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import match  # noqa: E402
+
+ROOT, REL32, DIR32 = match.ROOT, 20, 6
+OBJDIR = os.path.join(ROOT, "build", "relocs")
+os.makedirs(OBJDIR, exist_ok=True)
+
+
+def obj_symbols(data):
+    """Raw-index symbol table (relocations index it, aux records included)."""
+    symptr, nsym = struct.unpack_from("<II", data, 8)
+    strtab, syms, i = symptr + nsym * 18, {}, 0
+    while i < nsym:
+        off = symptr + i * 18
+        raw = data[off:off + 8]
+        if raw[:4] == b"\0\0\0\0":
+            s = strtab + struct.unpack_from("<I", raw, 4)[0]
+            name = data[s:data.index(b"\0", s)].decode()
+        else:
+            name = raw.rstrip(b"\0").decode(errors="replace")
+        value, sec, typ, cls, naux = struct.unpack_from("<IhHBB", data, off + 8)
+        syms[i] = dict(name=name, value=value, sec=sec, func=(typ >> 4) == 2, cls=cls)
+        i += 1 + naux
+    return syms
+
+
+def sec_flags(data):
+    nsec = struct.unpack_from("<H", data, 2)[0]
+    return [struct.unpack_from("<I", data, 20 + i * 40 + 36)[0] for i in range(nsec)]
+
+
+class Exe:
+    def __init__(self, path):
+        self.data = open(path, "rb").read()
+        self.secs = match.pe_sections(self.data)
+        self.base = self.secs[0][1] - 0x1000  # shortcut: assumes first section at RVA 0x1000
+        self.iat = self._imports()
+
+    def read(self, addr, n):
+        for _, va, size, raw in self.secs:
+            if va <= addr < va + size:
+                return self.data[raw + addr - va:raw + addr - va + n]
+        return None
+
+    def u32(self, addr):
+        b = self.read(addr, 4)
+        return struct.unpack("<I", b)[0] if b and len(b) == 4 else None
+
+    def cstr(self, addr):
+        b = self.read(addr, 256) or b""
+        return b.split(b"\0")[0].decode(errors="replace")
+
+    def _imports(self):
+        d = self.data
+        pe = struct.unpack_from("<I", d, 0x3C)[0]
+        rva = struct.unpack_from("<I", d, pe + 24 + 104)[0]  # data directory 1
+        out, b = {}, self.base
+        while rva:
+            ilt, _, _, name, iat = struct.unpack("<IIIII", self.read(b + rva, 20))
+            if not iat:
+                break
+            dll, k = self.cstr(b + name).lower(), 0
+            while True:
+                e = self.u32(b + (ilt or iat) + 4 * k)
+                if not e:
+                    break
+                fn = f"#{e & 0xffff}" if e & 0x80000000 else self.cstr(b + e + 2)
+                out[b + iat + 4 * k] = (dll, fn)
+                k += 1
+            rva += 20
+        return out
+
+    def import_at(self, addr):
+        """(dll, name) if addr is an IAT slot or a `jmp [slot]` thunk."""
+        if addr in self.iat:
+            return self.iat[addr]
+        b = self.read(addr, 6)
+        if b and b[:2] == b"\xff\x25":
+            return self.iat.get(struct.unpack("<I", b[2:])[0])
+        return None
+
+
+def undecorate_c(name):
+    """'_CreateFileA@28' / '@f@8' / '_memset' -> plain C name; C++ names unchanged."""
+    if name.startswith("?"):
+        return name
+    return re.sub(r"@\d+$", "", name[1:] if name[:1] in "_@" else name)
+
+
+def name_key(sym):
+    """Mangled/decorated symbol -> (scopes outer->inner, name) for matching decl comments."""
+    m = re.match(r"\?\?([01])(\w+)@((?:\w+@)*)@", sym)
+    if m:
+        scopes = tuple(reversed(m.group(3).rstrip("@").split("@"))) if m.group(3) else ()
+        return scopes + (m.group(2),), ("~" if m.group(1) == "1" else "") + m.group(2)
+    m = re.match(r"\?(\w+)@((?:\w+@)*)@", sym)
+    if m:
+        return (tuple(reversed(m.group(2).rstrip("@").split("@"))) if m.group(2) else ()), m.group(1)
+    if not sym.startswith("?"):
+        return (), undecorate_c(sym)
+    return None
+
+
+DECL = re.compile(r"^(.*?)//\s*0x([0-9a-fA-F]{6,8})\b")
+
+
+def decl_addresses(lo, hi):
+    """(scopes, name) -> {addr} from `decl; // 0x...` lines in include/ and src/."""
+    out = collections.defaultdict(set)
+    for top in ("include", "src"):
+        for dirpath, _, files in os.walk(os.path.join(ROOT, top)):
+            for f in sorted(files):
+                if f.endswith((".h", ".hpp", ".cpp", ".c")):
+                    _scan(os.path.join(dirpath, f), out, lo, hi)
+    return out
+
+
+def _scan(path, out, lo, hi):
+    lines = open(path, errors="replace").read().splitlines()
+    stack, depth, pending = [], 0, None  # stack of (class, depth at its '{')
+    for i, line in enumerate(lines):
+        code = re.sub(r"//.*", "", line)
+        m = re.match(r"\s*(?:template\s*<.*>\s*)?(?:class|struct|union)\s+(\w+)[^;]*$", code)
+        if m:
+            pending = m.group(1)
+        d = DECL.match(line)
+        if d and d.group(1).strip() and lo <= int(d.group(2), 16) < hi:
+            text, j = d.group(1), i  # join continuation lines of a multi-line declaration
+            while text.count("(") < text.count(")") and j > 0:
+                j -= 1
+                text = re.sub(r"//.*", "", lines[j]) + " " + text
+            m = re.search(r"([~\w:]+)\s*\(", text) or re.search(r"([\w:]+)\s*(?:\[[^\]]*\]\s*)*(?:=[^;]*)?;", text)
+            if m and not re.match(r"\s*(?:class|struct|union|enum)\b", text):
+                parts = m.group(1).split("::")
+                scopes = tuple(c for c, _ in stack) + tuple(parts[:-1])
+                out[(scopes, parts[-1])].add(int(d.group(2), 16))
+        for ch in code:
+            if ch == "{":
+                depth += 1
+                if pending:
+                    stack.append((pending, depth))
+                    pending = None
+            elif ch == "}":
+                if stack and stack[-1][1] == depth:
+                    stack.pop()
+                depth -= 1
+        if code.rstrip().endswith(";"):
+            pending = None
+
+
+def load_vtables():
+    vt = collections.defaultdict(set)
+    p = os.path.join(ROOT, "build", "classes.tsv")
+    for l in open(p).read().splitlines()[1:] if os.path.exists(p) else []:
+        f = l.split("\t")
+        vt[f[0]].add(int(f[1], 16))
+    return vt
+
+
+def load_libcmt():
+    lib = collections.defaultdict(set)
+    p = os.path.join(ROOT, "build", "libcmt_hits.txt")
+    for l in open(p) if os.path.exists(p) else []:
+        f = l.split()
+        if len(f) >= 4:
+            lib[f[3]].add(int(f[0], 16))
+    return lib
+
+
+class Unit:
+    def __init__(self, src):
+        self.src = src
+        obj = os.path.join(OBJDIR, os.path.relpath(src, os.path.join(ROOT, "src")).replace("/", "_"))
+        obj = os.path.splitext(obj)[0] + ".obj"
+        self.parsed, self.msgs = match.compile_unit(src, match.DEFAULT_FLAGS, obj=obj)
+        if self.parsed:
+            data = open(obj, "rb").read()
+            self.syms, self.flags = obj_symbols(data), sec_flags(data)
+
+
+class Checker:
+    def __init__(self, exe):
+        self.exe = exe
+        lo, hi = exe.secs[0][1], exe.secs[-1][1] + exe.secs[-1][2]
+        self.decl = decl_addresses(lo, hi)
+        self.vt, self.lib = load_vtables(), load_libcmt()
+        self.known = {}            # mangled -> annotated address
+        self.seen = collections.defaultdict(lambda: collections.defaultdict(list))  # name -> addr -> uses
+        self.cats = collections.Counter()
+        self.unknown_names = set()  # external names nothing could verify
+
+    def known_addr(self, name):
+        """(set of addresses, source) for a symbol name, or (None, None)."""
+        if name in self.known:
+            return {self.known[name]}, "annotation"
+        k = name_key(name)
+        if k and k in self.decl:
+            return self.decl[k], "decl comment"
+        if name in self.lib:
+            return self.lib[name], "libcmt"
+        return None, None
+
+    def check(self, unit, secno, off, typ, symidx, field_addr, fn, where, depth=0, visited=None):
+        """Check one relocation; yields (status, text). field_addr = the original's 4 bytes."""
+        visited = visited if visited is not None else set()
+        sec = unit.parsed[0][secno - 1]
+        sym = unit.syms[symidx]
+        name = sym["name"]
+        addend = struct.unpack_from("<i", sec["data"], off)[0]
+        field = self.exe.u32(field_addr)
+        if typ == REL32:
+            orig = (field_addr + 4 + field) & 0xffffffff
+        elif typ == DIR32:
+            orig = field
+        else:
+            yield "UNKNOWN", f"{where} reloc type {typ} to {name}"
+            return
+        target = (orig - addend) & 0xffffffff
+        kind = "REL32" if typ == REL32 else "DIR32"
+        desc = f"{where} {kind} {name}{addend:+#x}" if addend else f"{where} {kind} {name}"
+
+        def ok(cat, extra=""):
+            self.cats[cat] += 1
+            return "OK", f"{desc} -> {orig:#x} [{cat}{extra}]"
+
+        def bad(why):
+            return "MISMATCH", f"{desc}: {why}"
+
+        if sym["sec"] == fn["sec"]:  # own labels (jump tables) and the function's own section
+            want = fn["addr"] + sym["value"] + addend - fn["value"]
+            yield ok("own label") if orig == want else bad(f"ours {want:#x}, original {orig:#x}")
+            return
+        if name.startswith("__imp_"):
+            imp = self.exe.import_at(orig)
+            want = undecorate_c(name[6:])
+            if imp and imp[1] == want:
+                yield ok("import", f" {imp[0]}!{imp[1]}")
+            else:
+                yield bad(f"import {want}, original {orig:#x} is " + (f"{imp[0]}!{imp[1]}" if imp else "not an import"))
+            return
+        if sym["cls"] != 3 or sym["value"] or not name.startswith("."):  # named symbol, not section+addend
+            self.seen[name][target].append(where)
+        addrs, src = self.known_addr(name)
+        if not addrs:  # placeholder names carry their address: gField_d18b1c, sub_4b3370
+            m = re.search(r"_([0-9a-f]{6,8})(?:@|$)", name_key(name)[1] if name_key(name) else name)
+            if m and self.exe.read(int(m.group(1), 16), 1) is not None:
+                addrs, src = {int(m.group(1), 16)}, "name suffix"
+        if addrs:
+            yield ok(src) if target in addrs else bad(
+                f"ours {' / '.join(hex(a) for a in sorted(addrs))} ({src}), original {target:#x}")
+            return
+        if name.startswith("??_7"):
+            cls = name[4:].split("@")[0]
+            if cls in self.vt:
+                yield ok("vtable") if target in self.vt[cls] else bad(
+                    f"vtable of {cls} is {' / '.join(hex(a) for a in sorted(self.vt[cls]))}, original {target:#x}")
+                return
+        if sym["sec"] > 0:  # defined in our obj: compare its bytes (relocs masked, checked recursively)
+            yield from self.local(unit, sym, addend, target, desc, fn, depth, visited)
+            return
+        imp = self.exe.import_at(target)
+        if imp and imp[1] == undecorate_c(name):
+            yield ok("import thunk", f" {imp[0]}!{imp[1]}")
+            return
+        self.unknown_names.add(name)
+        yield "UNKNOWN", f"{desc} -> {target:#x}" + (f" (import {imp[0]}!{imp[1]})" if imp else "")
+
+    def local(self, unit, sym, addend, target, desc, fn, depth, visited):
+        secno, name = sym["sec"], sym["name"]
+        sec = unit.parsed[0][secno - 1]
+        start = sym["value"] + (addend if name.startswith(".") and sym["cls"] == 3 else 0)
+        orig_start = target + (start - sym["value"])
+        if (secno, start, orig_start) in visited:
+            return
+        visited.add((secno, start, orig_start))
+        if unit.flags[secno - 1] & 0x80:  # uninitialized data: nothing to compare
+            self.cats["bss (unverified)"] += 1
+            yield "UNKNOWN", f"{desc} -> {target:#x} (uninitialized data, address unchecked)"
+            return
+        later = [s["value"] for s in unit.syms.values() if s["sec"] == secno and s["value"] > start and s["cls"] != 6]
+        end = min(later + [len(sec["data"])])
+        mine = bytearray(sec["data"][start:end])
+        theirs = self.exe.read(orig_start, len(mine))
+        rels = [(va, si, t) for va, si, t in sec["rels"] if start <= va < end]
+        masked = {k for va, _, _ in rels for k in range(va - start, va - start + 4)}
+        same = theirs is not None and len(theirs) == len(mine) and all(
+            k in masked or mine[k] == theirs[k] for k in range(len(mine)))
+        cat = ("string" if name.startswith("??_C@") else "constant" if name.startswith(("__real@", "__xmm@"))
+               else "vtable" if name.startswith("??_7") else "EH" if "$" in name else
+               "local code" if sym["func"] else "local data")
+        if not same:
+            if sym["func"] and "$" not in name:  # an inline/static function we may simply not match yet
+                yield "UNKNOWN", f"{desc} -> {target:#x} (local function, bytes differ)"
+            else:
+                yield "MISMATCH", (f"{desc}: {cat}, bytes at original {orig_start:#x} differ: "
+                                   f"ours {bytes(mine[:16]).hex()}, original {(theirs or b'')[:16].hex()}")
+            return
+        self.cats[cat] += 1
+        yield "OK", f"{desc} -> {target:#x} [{cat}, {len(mine)}b]"
+        if depth < 6:
+            for va, si, t in rels:
+                yield from self.check(unit, secno, va, t, si, orig_start + va - start, fn,
+                                      f"{desc.split()[0]}>{name}+{va - start:#x}", depth + 1, visited)
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != "-v"]
+    verbose = "-v" in sys.argv
+    exe = Exe(match.EXE)
+    found = sorted(match.annotations())
+    units = {}
+    for _, src, *_ in found:
+        if src not in units:
+            units[src] = Unit(src)
+    ck = Checker(exe)
+    picked = []  # (addr, unit, fn) of matching functions
+    for addr, src, target, prefix in found:
+        u = units[src]
+        if not u.parsed:
+            continue
+        got = match.extract(addr, u.parsed, target, prefix, exe.data)
+        if isinstance(got, str):
+            continue
+        mine, theirs, _, fnsym = got
+        ck.known[fnsym["name"]] = addr
+        nxt = exe.read(addr + len(mine), 1)
+        if mine == theirs and (nxt in (b"\xcc", b"") or addr + len(mine) in match._starts()):
+            fn = next(dict(s, idx=i) for i, s in u.syms.items() if s["name"] == fnsym["name"] and s["sec"] == fnsym["sec"])
+            picked.append((addr, u, dict(fn, addr=addr, end=fnsym["value"] + len(mine))))
+    if args:
+        a = int(args[0], 16)
+        picked = [p for p in picked if p[0] == a]
+        if not picked:
+            sys.exit(f"{a:#x}: no matching annotated function")
+
+    totals = collections.Counter()
+    for addr, u, fn in picked:
+        sec = u.parsed[0][fn["sec"] - 1]
+        res = []
+        for va, si, t in sorted(sec["rels"]):
+            if fn["value"] <= va < fn["end"]:
+                res += ck.check(u, fn["sec"], va, t, si, addr + va - fn["value"], fn, f"+{va - fn['value']:#x}")
+        c = collections.Counter(s for s, _ in res)
+        totals.update(c)
+        status = "MISMATCH" if c["MISMATCH"] else "UNKNOWN" if c["UNKNOWN"] else "OK"
+        print(f"{addr:#x}  {status:8}  {fn['name']}  ({os.path.relpath(u.src, ROOT)})  "
+              f"ok {c['OK']}, mismatch {c['MISMATCH']}, unknown {c['UNKNOWN']}")
+        for s, text in res:
+            if s != "OK" or verbose:
+                print(f"    {s:8} {text}")
+
+    # consistency of names without a known address
+    print("\nconsistency:")
+    conflicts = 0
+    by_addr = collections.defaultdict(set)
+    for name, addrs in sorted(ck.seen.items()):
+        for a in addrs:
+            by_addr[a].add(name)
+        if len(addrs) > 1:
+            conflicts += 1
+            print(f"    MISMATCH {name} used at several original addresses: "
+                  + ", ".join(f"{a:#x} ({', '.join(w[:3])})" for a, w in sorted(addrs.items())))
+    for a, names in sorted(by_addr.items()):
+        if len(names) > 1:
+            print(f"    ALIAS    {a:#x} has several names (ok if the linker folded identical code/data): "
+                  + ", ".join(sorted(names)))
+    totals["MISMATCH"] += conflicts
+
+    print("\nsuggested addresses (externs without one):")
+    for name, addrs in sorted(ck.seen.items()):
+        if len(addrs) == 1 and name in ck.unknown_names:
+            k = name_key(name)
+            label = "::".join(k[0] + (k[1],)) if k else name
+            print(f"    {next(iter(addrs)):#010x}  {label}  ({name})")
+
+    print(f"\n{len(picked)} matched functions: {totals['OK']} relocations verified, "
+          f"{totals['MISMATCH']} mismatch, {totals['UNKNOWN']} unknown")
+    print("verified by: " + ", ".join(f"{k} {v}" for k, v in ck.cats.most_common()))
+    sys.exit(1 if totals["MISMATCH"] else 0)
+
+
+if __name__ == "__main__":
+    main()

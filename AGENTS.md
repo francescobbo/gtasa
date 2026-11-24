@@ -16,7 +16,7 @@ The exe is not in the repo. Tools read `~/Projects/gta-sa/gta-sa.exe` (override:
 | `match` | `./match [addr]` – compile + byte-compare one function (diff on mismatch) or all. Exit 0 = all match. |
 | `decomp` | `./decomp <addr>…` – Ghidra pseudo-C, a draft only. |
 | `cl` | MSVC 16.00.40219.01 + Windows SDK 7.1 under Wine. Paths must be `Z:\...`. |
-| `tools/` | `match.py`, `permute.py` (random source permuter for one function), `classmap.py` (RTTI → `build/classes.tsv`), `unitmap.py`, `libscan.py`, `ghidra/*.java`. |
+| `tools/` | `match.py`, `relocs.py` (checks every relocation in matched functions points at the original's target), `permute.py` (random source permuter for one function), `classmap.py` (RTTI → `build/classes.tsv`), `unitmap.py`, `libscan.py`, `ghidra/*.java`. |
 | `docs/` | `matching-patterns.md` (**read when stuck**), `binary-facts.md` (what's where and why we believe it), `roadmap.md`, `setup.md`, `audio-formats.md`. |
 | `build/` | Generated: `.obj`s, `functions.tsv`, `classes.tsv`, `libcmt_hits.txt`. Safe to delete (see `docs/setup.md` to regenerate). |
 | `msvc/`, `prefix/`, `ghidra/` | Toolchain, Wine prefix, Ghidra project. Not in git, don't edit. |
@@ -42,7 +42,9 @@ details in `docs/binary-facts.md`.
    (`/O2 /Oy- /Gy /EHsc /GS-`). Stuck → `docs/matching-patterns.md`. Script variants against
    `./match` instead of guessing one at a time, or run `python3 -I tools/permute.py <addr>`
    (start `WINEPREFIX=$PWD/prefix wineserver -p` first: ~8× faster compiles).
-5. `./match` (all) before you finish: nothing that matched may regress.
+5. `./match` (all) before you finish: nothing that matched may regress. Then
+   `python3 -I tools/relocs.py`: `./match` masks relocated bytes, so a wrong callee, global, string or
+   float constant (`0.35` vs `0.35f`) only shows up there.
 6. Update the unit's row in `units.txt`; add general new patterns to `docs/matching-patterns.md`
    and new facts to `docs/binary-facts.md`.
 
