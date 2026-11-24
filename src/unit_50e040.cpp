@@ -50,10 +50,10 @@ unsigned CAEVorbisDecoder::FillBuffer(void* buf, unsigned size) {
     return done;
 }
 
-// 0x50e130
 // Matches, but unidiomatic: the zero-initialised aggregate forces the original's shared
 // zero register (ebx). The real source probably looked different – revisit when we
 // understand what produces that allocation naturally.
+// 0x50e130
 bool CAEVorbisDecoder::Initialise() {
     struct {
         char* ptr;
