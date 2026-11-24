@@ -118,8 +118,8 @@ pattern was proven.
 - **Trivial virtual overrides match in bulk:** `mov eax,N; ret`, `xor al,al; ret 4`, `fld [const]; ret`,
   `mov eax,[ecx+K]; ret` compile 1:1 from one-line bodies once the base declares the slot with the right
   signature (`ret imm` = arg bytes; `al` = bool, `eax` = int/pointer, `fld` = float). 156 CEvent slots
-  matched first try from a generator (`build/lowhang/gen.py`, `0x4b3370–0x4b9905`), and 312 CTask-family
-  slots across 82 rows (see `build/lowhang/README.md`).
+  matched first try from a generator (`tools/lowhang/gen.py`, `0x4b3370–0x4b9905`), and 312 CTask-family
+  slots across 82 rows (see `tools/lowhang/README.md`).
 - **A derived dtor that is only `mov [ecx],<base vtable>; ret`** (e.g. `0x4b3c80`) means the base dtor
   is inline and empty (`virtual ~CEvent() {}`); the derived vtable store is dead and dropped. Proven on
   the CEvent row: 43 dtors + their `??_G`. The inline base dtor's own out-of-line copy (`0x4b3770`)
@@ -140,7 +140,7 @@ pattern was proven.
 - **Switch with a preset result:** `xor al,al` before the jump table and every case storing the result
   then `break` (not `return`) gave the original's 4-entry table (`0x500470`).
 
-## Seen in bulk lifting (build/lowhang/leaf.py)
+## Seen in bulk lifting (tools/lowhang/leaf.py)
 
 - **Argument width shows in the compare:** `cmp BYTE PTR [ebp+0xc],0x0` = a `char`/`bool` parameter; an
   `int` one gives `cmp DWORD PTR` (`0x403f80`). Same for word args (`short`).

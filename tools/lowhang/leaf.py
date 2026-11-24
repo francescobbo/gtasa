@@ -1,0 +1,324 @@
+"""Lift small straight-line leaf functions (no calls, no branches) to C++ and keep what matches.
+usage: python3 -I tools/lowhang/leaf.py [--dry] [--lo hex --hi hex] [--max N] [--jobs 4]
+Reads build/lowhang/candidates.tsv (kind leaf). Skips virtual slots and vtable writers (their classes
+are known from RTTI: use gen.py with a family header), rows whose file another agent claims, and
+anything already annotated.
+Model: a symbolic run over mov/movzx/movsx/lea/xor r,r/fld/fldz/fld1/fstp/fst with `this` in ecx and
+args at [ebp+8+4i]; memory is [this+K] (field_K of the row's placeholder class CUnk_<row>),
+[arg+K] (the arg is a CUnk_<row>*), ds:G (extern g_<G>, `// 0x` decl comment; float constants in
+.rdata become literals). Each function gets a few variants (return the final eax/al/st0 or void,
+member or free function); each variant round compiles every row's file once and keeps what MATCHes.
+Placeholder names: Func_<addr>; a second placeholder class (CUnk_<row>_2, ...) takes functions
+whose field types would conflict."""
+import collections, concurrent.futures as cf, os, re, struct, sys
+sys.path.insert(0, "tools"); sys.path.insert(0, "tools/lowhang")
+import match
+from lowhang import units, rowfile, claimed_by_other, verify_and_merge, done
+
+import lift as L
+from lift import Unsupported
+from lowhang import row_of
+_rows = units()
+def rowcls(t):
+    r = row_of(t, _rows)
+    if r is None: raise Unsupported("callee row")
+    return f"CUnk_{r[0]:x}"
+
+def emit(a, r, var, cls, ri=None):
+    mode, member, nargs = var
+    fixed = dict(rt=ri["rt"], types=ri["types"], known=ri["known"], minoff=ri["minoff"], base=ri["base"] or ri["cls"], ctor=ri.get("ctor")) if ri else None
+    E = L.Emit(a, r, cls, member, mode, nargs, rowcls, fixed)
+    rt, params, body = E.build()
+    name = ri["name"] if ri else f"Func_{a:x}"
+    if ri and not ri.get("ctor"): params = ", ".join(f"{t} {'p' if t.endswith('*') else 'a'}{i}" for i, t in enumerate(ri["types"]))
+    if ri and ri.get("ctor"):
+        types = [x.rsplit(" ", 1)[0] for x in params.split(", ")] if params else []
+        defn = f"// 0x{a:x}\n{cls}::{cls}({params}) {{" + ("}" if not body else "\n" + "".join(f"{x}\n" for x in body) + "}")
+        if len(" ".join(x.strip() for x in body)) < 80 and not any(x.strip().startswith(("if", "}")) for x in body):
+            defn = f"// 0x{a:x}\n{cls}::{cls}({params}) {{{(' ' + ' '.join(x.strip() for x in body) + ' ') if body else ''}}}"
+        ext = [f"extern {t} g_{g:x}; // 0x{g:x}" for g, t in sorted(E.globs.items())] + E.ext
+        return dict(addr=a, defn=defn, externs=ext, cls=cls, decl=f"    {cls}({', '.join(types)});", includes=[ri["header"]],
+                    classinfo=(ri["base"], ri["vt"]), fields={off: (t, "") for off, t in E.fields.items() if off not in ri["known"]},
+                    more={cls: [f"    ~{cls}() {{}}"] + E.ownmore})
+    one = " ".join(x.strip() for x in body)
+    if any(x.strip().startswith(("if", "}")) for x in body): one = "x" * 100  # multi-line when there is control flow
+    sig = f"{rt} {cls + '::' if member else ''}{name}({params})"
+    defn = f"// 0x{a:x}\n{sig} {{{(' ' + one + ' ') if one else ''}}}" if len(one) < 90 else \
+           f"// 0x{a:x}\n{sig} {{\n" + "".join(f"{x}\n" for x in body) + "}"
+    ext = []
+    for g, t in sorted(E.globs.items()):
+        m = re.match(r"(.*?)(\[\])$", t)
+        ext.append(f"extern {m.group(1)} g_{g:x}[]; // 0x{g:x}" if m else f"extern {t} g_{g:x}; // 0x{g:x}")
+    ext += E.ext
+    text = defn + " ".join(ext) + " ".join(t for t in E.fields.values()) + " ".join(E.more)
+    fwd = sorted({c for c in re.findall(r"\b(CUnk_\w+)", text) if c != cls} | set(E.more))
+    if member and any(c in text for c in [cls + "*", cls + " "]) and not member: pass
+    it = dict(addr=a, defn=defn, externs=[f"class {c};" for c in fwd] + ([f"class {cls};"] if f"{cls} g_" in " ".join(ext) or f"{cls}* g_" in " ".join(ext) else []) + ext,
+              more={c: d for c, d in E.more.items()})
+    if ri:
+        it["includes"] = [ri["header"]]
+        if ri.get("extra"): it["classes"] = ri["extra"]
+        if not ri["inhdr"]:
+            it.update(cls=cls, decl=f"    {rt} {name}({', '.join(ri['types'])});", classinfo=(ri["base"], ri["vt"]),
+                      fields={off: (t, "") for off, t in E.fields.items() if off not in ri["known"]})
+        elif E.ownmore or any(off not in ri["known"] for off in E.fields): raise Unsupported("header class needs members")
+        if E.ownmore: it.setdefault("more", {}).setdefault(cls, []).extend(E.ownmore)
+        return it
+    if member or E.fields or E.ownmore:
+        it.update(cls=cls, decl=f"    {rt} {name}({params});" if member else None,
+                  fields={off: (t, "") for off, t in E.fields.items()})
+        it.setdefault("more", {})
+        if E.ownmore: it["more"].setdefault(cls, []).extend(E.ownmore)
+    return it
+
+def ctor_info(a):
+    """A vtable writer that is a ctor of one RTTI class whose base has an annotated out-of-line ctor (CTask family)."""
+    global _C
+    import slotsig
+    from lowhang import classes, header_classes
+    if _C is None: _C = (classes(), header_classes())
+    C, H = _C
+    owners = [c for c, r in C.items() if a in r["writers"]]
+    if len(owners) != 1: return None
+    c = owners[0]
+    if c in H or not C[c]["bases"] or C[c]["bases"][0] not in H: return None
+    b = C[c]["bases"][0]
+    bctor = next((x for x, src, t, pre in match.annotations() if (pre or "").startswith(f"??0{b}@@")), None)
+    if bctor is None: return None
+    return dict(ctor=True, cls=c, base=b, vt=C[c]["vt"], inhdr=False, name=c, rt="", types=[], known=slotsig.fields(b),
+                minoff=slotsig.basesize(b), header=slotsig.header_of(b), base_ctor=bctor)
+
+import slotsig
+BASESZ = {c: slotsig.basesize(c) for c in slotsig.parse()}
+
+_C = None
+def rtti_info(a):
+    """Slot signature for an own virtual slot of exactly one RTTI class whose base (or itself) is in a header."""
+    global _C
+    import slotsig
+    from lowhang import classes, header_classes
+    if _C is None: _C = (classes(), header_classes())
+    C, H = _C
+    owners = [(c, i) for c, r in C.items() for i, (inh, x) in enumerate(r["slots"]) if x == a and not inh]
+    if len(owners) != 1: return None
+    c, i = owners[0]
+    inhdr = c in H
+    b = c if inhdr else (C[c]["bases"][0] if C[c]["bases"] else None)
+    extra = {}
+    if not inhdr and b and b not in H:  # intermediate bases without a header: empty blocks, no fields
+        for k, x in enumerate(C[c]["bases"]):
+            if x in H: break
+            if x not in C: return None
+            extra[x] = (C[c]["bases"][k + 1] if k + 1 < len(C[c]["bases"]) else None, C[x]["vt"])
+        hb = next((x for x in C[c]["bases"] if x in H), None)
+        if hb is None: return None
+        imm = b; b = hb
+    else: imm = b
+    if not b or b not in H: return None
+    tab = slotsig.slots(b)
+    if not tab or i >= len(tab) or not tab[i] or tab[i][0] == "~": return None
+    nm, rt, types = tab[i]
+    known = slotsig.fields(b)
+    return dict(cls=c, base=None if inhdr else imm, vt=C[c]["vt"], inhdr=inhdr, name=nm, rt=rt, types=types,
+                known=known, minoff=slotsig.basesize(b) if not extra else 1 << 30, header=slotsig.header_of(b), extra=extra)
+
+def lift(a, ins, _):
+    return L.lift(a, ins, ANN)
+ANN = frozenset()
+
+def main():
+    argv = sys.argv[1:]
+    dry = "--dry" in argv
+    get = lambda k, d: argv[argv.index(k) + 1] if k in argv else d
+    lo, hi = int(get("--lo", "401000"), 16), int(get("--hi", "77d704"), 16)
+    maxn, jobs = int(get("--max", "100000")), int(get("--jobs", "4"))
+    kinds = get("--kinds", "leaf,calls,calls-matched,thunk").split(",")
+    os.environ.setdefault("HARVEST_SCRATCH", get("--scratch", "/tmp"))
+    rows = units()
+    ann = done()
+    global ANN
+    ANN = frozenset(ann)
+    cands = []
+    for l in open("build/lowhang/candidates.tsv").readlines()[1:]:
+        p = l.rstrip("\n").split("\t")
+        a = int(p[0], 16)
+        if p[2] not in kinds or not (lo <= a < hi) or a in ann: continue
+        if "vtw:" in p[6]:
+            ci = ctor_info(a)
+            if ci: cands.append((a, p, ci))
+            continue
+        if "vslot:" in p[6] or "vinh:" in p[6]:
+            ri = rtti_info(a)
+            if not ri: continue
+            cands.append((a, p, ri)); continue
+        cands.append((a, p, None))
+    cands = cands[:maxn]
+    perfile = collections.defaultdict(list)
+    unsup = collections.Counter()
+    for a, p, ri in cands:
+        ins = match_body(a)
+        try:
+            r, vs = L.lift(a, ins, ANN, ctor=ri) if ri and ri.get("ctor") else lift(a, ins, None)
+            if ri and ri.get("ctor"):
+                if r.retn is None: raise Unsupported("ctor ret")
+                vs = [("eax", True, r.retn // 4)]
+            elif ri:
+                if r.this is False and False: pass
+                mode = {"void": "void", "bool": "bool", "float": "st", "double": "st"}.get(ri["rt"], "eax")
+                vs = [(m, True, len(ri["types"])) for m in dict.fromkeys(v[0] for v in vs) if L.basemode(m) == mode]
+                if (r.retn or 0) != 4 * len(ri["types"]) and r.retn is not None: raise Unsupported("slot arg count")
+                if not vs: raise Unsupported("slot return kind")
+        except Unsupported as e:
+            unsup[str(e).split()[0]] += 1; continue
+        path, row = rowfile(a, "", rows)
+        if claimed_by_other(path):
+            if not dry: log_skip(a, int(p[1]), "-", "claimed (" + path + ")")
+            continue
+        perfile[path].append((a, r, vs, row, ri))
+    print("unsupported:", unsup.most_common(15), file=sys.stderr)
+    print(f"{sum(len(v) for v in perfile.values())} liftable in {len(perfile)} files", file=sys.stderr)
+    if dry:
+        for path, fs in sorted(perfile.items()):
+            print("==", path)
+            for a, r, vs, row, ri in fs:
+                try: print(emit(a, r, vs[0], ri["cls"] if ri else f"CUnk_{row[0]:x}", ri)["defn"])
+                except Unsupported as e: print(f"// 0x{a:x} unsupported {e}")
+        return
+    def do_file(path):
+        key = path
+        row = min(x[3] for x in perfile[path])
+        todo = {a: (r, vs, rw, ri) for a, r, vs, rw, ri in perfile[path]}
+        results, matched = {}, 0
+        level = 0
+        while todo:
+            items, clsfields, gl = [], collections.defaultdict(dict), {}
+            for a, (r, vs, rw, ri) in list(todo.items()):
+                if level >= len(vs): results.setdefault(a, "no variant"); del todo[a]; continue
+                if ri:
+                    try: it = emit(a, r, vs[level], ri["cls"], ri)
+                    except Unsupported as e: results[a] = str(e); del todo[a]; continue
+                    have = existing_fields(path, ri["cls"])
+                    f = it.get("fields", {})
+                    if ri["inhdr"] and f: results[a] = "header class field"; del todo[a]; continue
+                    if not (fields_fit({**have, **clsfields[ri["cls"]]}, f) and externs_fit(path, gl, it)):
+                        results[a] = "class clash"; del todo[a]; continue
+                    merge_fields(clsfields[ri["cls"]], f)
+                    items.append(it); continue
+                for k in range(1, 6):  # first placeholder class whose field types agree
+                    cls = f"CUnk_{rw[0]:x}" + (f"_{k}" if k > 1 else "")
+                    try: it = emit(a, r, vs[level], cls)
+                    except Unsupported as e: it = str(e); break
+                    have = existing_fields(path, cls)
+                    f = it.get("fields", {})
+                    if fields_fit({**have, **clsfields[cls]}, f) and not (it.get("more", {}).get(cls) and k > 1) and externs_fit(path, gl, it):
+                        merge_fields(clsfields[cls], f)
+                        if "cls" in it and not has_class(path, cls): it["classinfo"] = (None, f"placeholder: class unknown (row 0x{rw[0]:x})")
+                        break
+                else:
+                    it = "class clash"
+                if isinstance(it, str): results[a] = it; del todo[a]; continue
+                items.append(it)
+            if not items: level += 1; continue
+            res = verify_and_merge(path, row, items, BASESZ)
+            for it in items:
+                v = res.get(it["addr"])
+                if v == "MATCH": matched += 1; del todo[it["addr"]]; results[it["addr"]] = v
+                elif v == "claimed": del todo[it["addr"]]; results[it["addr"]] = v
+                else: results[it["addr"]] = v
+            level += 1
+        return key, results, matched
+    total = 0
+    with cf.ThreadPoolExecutor(jobs) as ex:
+        for path, results, m in ex.map(do_file, list(perfile)):
+            total += m
+            print(f"{path}: {m}/{len(results)}", file=sys.stderr)
+            for a, v in results.items():
+                if v != "MATCH": log_skip(a, None, v, "leaf.py: no variant matched")
+    print(f"matched {total}", file=sys.stderr)
+
+_ins = None
+def match_body(a):
+    """[(addr, text)] of function a (build/functions.tsv size, trailing int3 dropped)."""
+    global _ins
+    if _ins is None:
+        import bisect, subprocess
+        out = subprocess.run(["objdump", "-d", "-M", "intel", "--no-show-raw-insn", "--start-address=0x401000",
+                              "--stop-address=0x77d704", match.EXE], capture_output=True, text=True).stdout
+        _ins = {}
+        for x in out.splitlines():
+            m = re.match(r"\s+([0-9a-f]+):\t(.*)", x)
+            if m: _ins[int(m.group(1), 16)] = re.sub(r"\s+", " ", m.group(2).strip())
+        match_body.keys = sorted(_ins)
+        match_body.size = {int(l.split("\t")[0], 16): int(l.split("\t")[1]) for l in open("build/functions.tsv")}
+    import bisect
+    ks = match_body.keys
+    n = match_body.size.get(a, 0x40)
+    i = bisect.bisect_left(ks, a)
+    res = []
+    while i < len(ks) and ks[i] < a + n:
+        res.append((ks[i], _ins[ks[i]])); i += 1
+    while res and res[-1][1] == "int3": res.pop()
+    return res
+
+def merge_fields(dst, f):
+    from lowhang import bits_union
+    for o, t in f.items():
+        dst[o] = (bits_union(dst[o][0], t[0]) or t[0], "") if o in dst and dst[o][0].startswith("bits") else t
+
+def fields_fit(have, new):
+    """new fields agree with have: same type at the same offset, no partial overlap."""
+    from lowhang import SIZES
+    sz = lambda t: 4 if t.endswith("*") else SIZES.get(t, 4)
+    from lowhang import bits_union
+    sz = lambda t: int(t[4]) if t.startswith("bits") else (4 if t.endswith("*") else SIZES.get(t, 4))
+    for o, (t, _) in new.items():
+        if o in have:
+            if have[o][0] != t and not bits_union(have[o][0], t): return False
+            continue
+        for o2, (t2, _) in have.items():
+            if o2 < o + sz(t) and o < o2 + sz(t2): return False
+        for o2, (t2, _) in new.items():
+            if o2 != o and o2 < o + sz(t) and o < o2 + sz(t2): return False
+    return True
+
+def externs_fit(path, gl, it):
+    """the item's extern declarations agree with the file's and this round's (same name, same line)."""
+    if not gl and os.path.exists(path):
+        for l in open(path).read().split("\n"):
+            m = re.search(r"\b((?:g|Func)_[0-9a-f]+)\b", l)
+            if m and l.rstrip().endswith(m.group(1)[m.group(1).index("_") + 1:]) and ("extern" in l or "Func_" in l) and "//" in l: gl[m.group(1)] = l
+        gl["__loaded"] = 1
+    new = {}
+    for l in it.get("externs", []) + [d.strip() for ds in it.get("more", {}).values() for d in ds]:
+        m = re.search(r"\b((?:g|Func)_[0-9a-f]+)\b", l)
+        if not m or l.startswith("class "): continue
+        if gl.get(m.group(1), l).strip() != l.strip(): return False
+        new[m.group(1)] = l
+    gl.update(new)
+    return True
+
+def has_class(path, cls):
+    return os.path.exists(path) and re.search(rf"^class {cls} ", open(path).read(), re.M) is not None
+
+def existing_fields(path, cls):
+    if not os.path.exists(path): return {}
+    s = open(path).read()
+    m = re.search(rf"^class {cls} [^\n]*\n(.*?)^}};", s, re.M | re.S)
+    if not m: return {}
+    out = {int(o, 16): (t.strip(), "") for t, o in re.findall(r"^    (.+?)\s*\bfield_([0-9a-f]+);", m.group(1), re.M)}
+    from lowhang import BITF, UNIT, bits_union
+    for l in m.group(1).split("\n"):
+        b = BITF.match(l)
+        if b:
+            o = int(b.group(2), 16); t = f"bits{UNIT[b.group(1)]}:{b.group(3)}+{b.group(4)}"
+            out[o] = (bits_union(out[o][0], t) if o in out else t, "")
+    return out
+
+SKIP = "build/lowhang/skipped.tsv"
+def log_skip(a, size, best, reason):
+    import threading
+    with open(SKIP, "a") as f:
+        f.write(f"{a:x}\t{size if size is not None else '-'}\t{best}\t{reason}\n")
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1217 @@
+"""Symbolic lifter for small straight-line functions (used by leaf.py).
+run(ins) executes the normalised objdump lines (lowhang.body) over a tiny value model and returns
+a Run; emit(...) turns a Run plus a variant into C++ text. Anything outside the model raises
+Unsupported, so every lifted function is a plausible source; the compile + byte compare decides.
+
+Model
+  registers  eax ecx edx (+ al/ax.. partials), esi edi ebx (callee-saved: `push` at entry = save)
+  this       ecx at entry; [this+K] = field_K of the caller's placeholder class
+  args       [ebp+8+4i] (frame) / [esp+4+4i] (frameless); [arg+K] makes the arg a pointer to the class
+  globals    ds:G = extern g_<G> (`// 0x` decl comment); float/double constants in .rdata = literals
+  locals     [ebp-K] (after `push ecx` / `sub esp,N`): only as temporaries (int -> float via fild,
+             float rounding via fstp/fld)
+  ALU        add sub and or xor imul shl shr sar neg not inc dec lea, on registers and on memory (rmw)
+  x87        fld fild fldz fld1 fstp fst fadd fsub fmul fdiv fsubr fdivr (memory operand), fchs
+  compare    cmp/test + setcc -> bool
+  calls      direct `call T` / tail `jmp T` to functions that are not annotated yet: free Func_T
+             (cdecl: `add esp,N` after; stdcall when T pops and reads no ecx) or member Func_T of
+             CUnk_<row of T> (T reads ecx before writing it) on this / a global object / a global or
+             field pointer / an arg pointer. The callee's return type comes from how eax/al/st0 is used.
+"""
+import re, struct, sys
+sys.path.insert(0, "tools"); sys.path.insert(0, "tools/lowhang")
+import match
+
+EXE = open(match.EXE, "rb").read()
+SECS = match.pe_sections(EXE)
+def section(a):
+    return next((n for n, va, sz, _ in SECS if va <= a < va + sz), None)
+
+class Unsupported(Exception): pass
+
+R32 = {"eax": "eax", "ax": "eax", "al": "eax", "ecx": "ecx", "cx": "ecx", "cl": "ecx",
+       "edx": "edx", "dx": "edx", "dl": "edx", "esi": "esi", "edi": "edi", "ebx": "ebx",
+       "si": "esi", "di": "edi", "bx": "ebx", "bl": "ebx"}
+W = {"al": 1, "cl": 1, "dl": 1, "bl": 1, "ax": 2, "cx": 2, "dx": 2, "si": 2, "di": 2, "bx": 2,
+     "eax": 4, "ecx": 4, "edx": 4, "esi": 4, "edi": 4, "ebx": 4}
+SZ = {"BYTE": 1, "WORD": 2, "DWORD": 4, "QWORD": 8}
+MEM = re.compile(r"(?:(BYTE|WORD|DWORD|QWORD) PTR )?(?:(?:ds:)?\[(\w+)(?:\+(\w+)\*([1248]))?(?:([+-])0x([0-9a-f]+))?\]|ds:0x([0-9a-f]+)|\[(\w+)\*([1248])\+0x([0-9a-f]+)\])$")
+CC = {"e": "==", "ne": "!=", "l": "<", "le": "<=", "g": ">", "ge": ">=", "b": "<u", "be": "<=u", "a": ">u", "ae": ">=u"}
+
+_callee = {}
+def callee_info(t, depth=0):
+    """(pops, reads_ecx) of function t (a tail `jmp` is followed)."""
+    if t in _callee: return _callee[t]
+    from lowhang import body
+    ins = body(t)
+    pops, reads = None, None
+    if ins and re.fullmatch(r"jmp 0x[0-9a-f]+", ins[-1]) and not any(re.fullmatch(r"ret(?: 0x[0-9a-f]+)?", x) for x in ins) and depth < 3:
+        t2 = int(ins[-1].split()[1], 16)
+        if 0x401000 <= t2 < 0x85325f:
+            p2, r2 = callee_info(t2, depth + 1)
+            pops = p2
+    for x in ins:
+        op, _, rest = x.partition(" ")
+        a = rest.split(",")
+        if reads is None and re.search(r"\b(ecx|cx|cl|ch)\b", rest):
+            if op == "push" and rest == "ecx": pass
+            elif op in ("mov", "lea", "movzx", "movsx", "pop") and a[0] in ("ecx", "cx", "cl") and not re.search(r"\b(ecx|cx|cl)\b", ",".join(a[1:])): reads = False
+            elif op == "xor" and a == ["ecx", "ecx"]: reads = False
+            else: reads = True
+        m = re.fullmatch(r"ret(?: 0x([0-9a-f]+))?", x)
+        if m: pops = int(m.group(1) or "0", 16); break
+    _callee[t] = (pops, bool(reads))
+    return _callee[t]
+
+_nargs = {}
+def cdecl_nargs(t):
+    """Highest [ebp+8+4i] the function reads + 1 (frame functions only), or None."""
+    if t in _nargs: return _nargs[t]
+    from lowhang import body
+    ins = body(t)
+    n = None
+    if ins[:2] == ["push ebp", "mov ebp,esp"]:
+        offs = [int(o, 16) for x in ins for o in re.findall(r"\[ebp\+0x([0-9a-f]+)\]", x)]
+        n = max([(o - 8) // 4 + 1 for o in offs if o >= 8] or [0])
+    _nargs[t] = n
+    return n
+
+# CRT functions the game calls: address -> (C++ call name, return type, param types, #include)
+CRT = {0x8534bd: ("operator delete", "void", ["void*"], None),
+       0x8535ae: ("operator new", "void*", ["unsigned int"], None),
+       0x853e0c: ("rand", "int", [], "<stdlib.h>"),
+       0x854800: ("memset", "void*", ["void*", "int", "unsigned int"], "<string.h>"),
+       0x854880: ("strncpy", "char*", ["char*", "const char*", "unsigned int"], "<string.h>"),
+       0x8534c8: ("strncmp", "int", ["const char*", "const char*", "unsigned int"], "<string.h>"),
+       0x8551a0: ("strstr", "char*", ["char*", "const char*"], "<string.h>")}
+
+_anndecl = None
+def ann_decl(t):
+    """Declaration info of an annotated function we can call: free functions and CUnk_ placeholder members."""
+    global _anndecl
+    if _anndecl is None:
+        _anndecl = {}
+        for a, src, target, prefix in match.annotations():
+            if target: continue
+            ls = open(src).read().split("\n")
+            i = next((j for j, l in enumerate(ls) if re.match(rf"\s*//\s*0x{a:x}\s*$", l)), None)
+            if i is None or i + 1 >= len(ls): continue
+            m = re.match(r"^((?:const )?[\w ]+?\**)\s+(?:(\w+)::)?(\w+)\(([^)]*)\)\s*\{", ls[i + 1])
+            if not m: continue
+            rt, cls, name, params = m.groups()
+            if cls and not cls.startswith("CUnk_"): continue
+            if any(w in rt for w in ("WINAPI", "__stdcall", "static", "inline", "virtual")): continue
+            types = [re.sub(r"\s*\b[ap]\d+$|\s+\w+$", "", x.strip()) for x in params.split(",") if x.strip() and x.strip() != "void"]
+            _anndecl[a] = dict(rt=rt.strip(), cls=cls, name=name, types=types, src=src)
+    return _anndecl.get(t)
+
+class Run:
+    pass
+
+class State:
+    def __init__(self):
+        self.regs, self.width, self.saved, self.st, self.stack, self.locals_, self.flags = {"ecx": ("this",)}, {}, set(), [], [], {}, None
+    def copy(self):
+        n = State()
+        n.regs, n.width, n.saved, n.st, n.stack, n.locals_, n.flags = dict(self.regs), dict(self.width), set(self.saved), list(self.st), list(self.stack), dict(self.locals_), self.flags
+        n.unclean = getattr(self, "unclean", 0)
+        return n
+
+NEG = {"==": "!=", "!=": "==", "<": ">=", ">=": "<", "<=": ">", ">": "<=", "<u": ">=u", ">=u": "<u", "<=u": ">u", ">u": "<=u"}
+EPI = re.compile(r"(pop (esi|edi|ebx|ebp|ecx)|mov esp,ebp|ret(?: 0x[0-9a-f]+)?)$")
+
+def run(ins, ann=frozenset(), rowof=None, ctor=None):
+    """ins: [(addr, text)] or [text] (straight-line only)."""
+    if ins and isinstance(ins[0], str): ins = [(i, x) for i, x in enumerate(ins)]
+    addrs = [a for a, _ in ins]
+    index = {a: i for i, a in enumerate(addrs)}
+    S0 = State()
+    frame, i0, nlocal = False, 0, 0
+    used_this = [False]
+    calls = []
+    texts = [x for _, x in ins]
+    if texts[:2] == ["push ebp", "mov ebp,esp"]:
+        frame, i0 = True, 2
+        if i0 < len(texts) and texts[i0] == "push ecx": nlocal, i0 = 4, i0 + 1
+        elif i0 < len(texts) and (m := re.fullmatch(r"sub esp,0x([0-9a-f]+)", texts[i0])): nlocal, i0 = int(m.group(1), 16), i0 + 1
+    # successors for the join search (forward jumps only)
+    def succ(i):
+        x = texts[i]
+        if re.fullmatch(r"ret(?: 0x[0-9a-f]+)?", x): return []
+        m = re.fullmatch(r"j(\w+) 0x([0-9a-f]+)", x)
+        if m:
+            t = int(m.group(2), 16)
+            if t not in index: return [] if m.group(1) == "mp" else [i + 1]
+            if index[t] <= i: raise Unsupported("backward jump")
+            return [index[t]] if m.group(1) == "mp" else [i + 1, index[t]]
+        return [i + 1] if i + 1 < len(texts) else []
+    _reach = {}
+    def reach(i):
+        if i not in _reach:
+            out, todo = set(), [i]
+            while todo:
+                j = todo.pop()
+                if j in out: continue
+                out.add(j); todo += succ(j)
+            _reach[i] = out
+        return _reach[i]
+    def epilogue(i):
+        return all(EPI.match(texts[j]) for j in range(i, len(texts)) if j in reach(i)) and len(reach(i)) <= 4
+    rets = []
+    argsz, argzx = {}, set()
+    R = Run()
+
+    def walk(i, stop, S, out, probe=False):
+        def reg(o):
+            v = S.regs.get(R32[o])
+            if v is None: raise Unsupported("undef reg " + o)
+            if v[0] == "conflict": raise Unsupported("join conflict")
+            if v[0] == "this": used_this[0] = True
+            if v[0] == "callret":
+                v[1]["used"] = max(v[1].get("used", 0), W[o]); v[1]["usedw"] = max(v[1].get("usedw", 0), W[o])
+            return v
+        def mem(o):
+            m = MEM.match(o)
+            if not m: return None
+            size = SZ.get(m.group(1))
+            if m.group(7):
+                a = int(m.group(7), 16)
+                return ("const" if section(a) == ".rdata" else "glob", a), size
+            if m.group(8):  # [idx*s+K]: global array
+                iv = reg(m.group(8)); return ("garr", int(m.group(10), 16), iv, int(m.group(9))), size
+            base, idx, scale, sign, off = m.group(2), m.group(3), m.group(4), m.group(5), int(m.group(6) or "0", 16)
+            if sign == "-": off = -off
+            if base == "ebp" and not idx:
+                if not frame: raise Unsupported("ebp")
+                if off < 0:
+                    if -off > nlocal: raise Unsupported("local beyond frame")
+                    return ("local", off), size
+                if off < 8 or off % 4: raise Unsupported("ebp slot")
+                if size: argsz[(off - 8) // 4] = min(size, argsz.get((off - 8) // 4, 4))
+                return ("argslot", (off - 8) // 4), size
+            if base == "esp" and not idx:
+                if off == 0 and S.stack: return ("stacktop",), size
+                if frame or off < 4 or off % 4 or S.stack: raise Unsupported("esp slot")
+                return ("argslot", (off - 4) // 4), size
+            if base not in R32: raise Unsupported("base " + base)
+            v = reg(base)
+            if idx:
+                iv = reg(idx)
+                isptr = lambda x: x[0] == "mem" and x[2] == 4 and x[1][0] in ("field", "glob")
+                if v[0] == "this": return ("farr", v, off, iv, int(scale)), size
+                if isptr(v) and not isptr(iv): return ("parr", v, off, iv, int(scale)), size
+                if scale == "1" and isptr(iv) and not isptr(v): return ("parr", iv, off, v, 1), size
+                raise Unsupported("indexed base")
+            if v[0] in ("this", "arg") or (v[0] == "mem" and v[2] == 4 and v[1][0] in ("field", "glob", "parr", "farr", "garr")) or v[0] == "callret":
+                if off < 0: raise Unsupported("neg off")
+                return ("field", v, off), size
+            if v[0] == "lea" and v[1][0] in ("this", "arg"):
+                return ("field", v[1], v[2] + off), size
+            raise Unsupported("base value " + v[0])
+        def val(o, size=None):
+            if o in W: return reg(o)
+            if re.fullmatch(r"0x[0-9a-f]+", o):
+                return ("imm", int(o, 16))
+            loc = mem(o)
+            if loc is None: raise Unsupported("operand " + o)
+            l, s = loc
+            if l[0] == "argslot": return S.locals_.get(("a", l[1]), ("arg", l[1]))
+            if l[0] == "local":
+                if l[1] not in S.locals_: raise Unsupported("undef local")
+                return S.locals_[l[1]]
+            if l[0] == "stacktop": raise Unsupported("read stacktop")
+            if l[0] == "field" and l[1][0] == "this": used_this[0] = True
+            return ("mem", l, s or size, "int")
+        def setreg(r, v, w):
+            S.regs[R32[r]] = v; S.width[R32[r]] = w
+        def store(dst, v, kind, s=None):
+            loc = mem(dst)
+            if loc is None: raise Unsupported("dst " + dst)
+            l, sz = loc
+            if l[0] == "const": raise Unsupported("store to const")
+            if l[0] == "argslot": S.locals_[("a", l[1])] = ("localv", v, sz or s, kind); return  # a dead parameter slot reused as a temporary
+            if l[0] == "local": S.locals_[l[1]] = ("localv", v, sz or s, kind); return
+            if l[0] == "stacktop": S.stack[-1] = v; return
+            if l[0] == "field" and l[1][0] == "this": used_this[0] = True
+            if ctor and l == ("field", ("this",), 0) and v == ("imm", ctor["vt"]): out.append(("vtstore",)); return
+            out.append(("store", l, sz or s, v, kind))
+        def ret(n):
+            if S.stack: raise Unsupported("ret with pushes")
+            if getattr(S, "unclean", 0): raise Unsupported("ret before cleanup")
+            rets.append(n)
+            out.append(("ret", S.regs.get("eax"), S.width.get("eax"), S.st[-1] if S.st else None, len(S.st)))
+        k = i
+        while k < len(texts):
+            if stop is not None and k == stop: return S
+            x = texts[k]; k += 1
+            op, _, rest = x.partition(" ")
+            a = rest.split(",") if rest else []
+            if probe:
+                if re.fullmatch(r"j(?!mp)\w+ 0x[0-9a-f]+", x): return ("probe", k - 1, S)
+                if not (op in ("cmp", "test") or (op in ("mov", "movzx", "movsx") and a and a[0] in W)): return None
+            if x in ("pop ebp", "mov esp,ebp"):
+                if not frame: raise Unsupported("pop ebp")
+                continue
+            m = re.fullmatch(r"ret(?: 0x([0-9a-f]+))?", x)
+            if m: ret(int(m.group(1) or "0", 16)); return None
+            if op == "push" and len(a) == 1:
+                r = a[0]
+                if r in ("esi", "edi", "ebx") and r not in S.regs: S.saved.add(r); continue
+                if r == "ecx" and k < len(texts) and re.match(r"f(st|stp) DWORD PTR \[esp\]$", texts[k]): S.stack.append(("junk",)); continue
+                S.stack.append(val(r, 4)); continue
+            if op == "pop" and len(a) == 1:
+                if a[0] in S.saved: continue
+                if a[0] == "ecx" and getattr(S, "unclean", 0) > 0: S.unclean -= 1; S.regs.pop("ecx", None); continue
+                raise Unsupported("pop")
+            if op == "call" and rest == "0x853e30":  # _ftol2_sse: (int) of st0
+                if not S.st: raise Unsupported("ftol underflow")
+                S.regs["eax"] = ("ftol", S.st.pop()); S.width["eax"] = 4
+                S.regs.pop("edx", None); S.regs.pop("ecx", None)
+                continue
+            if op == "call" and ctor and rest == f"0x{ctor['base_ctor']:x}":
+                if S.regs.get("ecx") != ("this",) or S.stack or any(x[0] != "basector" for x in out) or out: raise Unsupported("base ctor call")
+                out.append(("basector",))
+                for r in ("ecx", "edx"): S.regs.pop(r, None)
+                S.regs["eax"] = ("this",); S.width["eax"] = 4
+                continue
+            if op == "call" and re.fullmatch(r"0x[0-9a-f]+", rest):
+                t = int(rest, 16)
+                ci = docall(t, S.regs, S.stack, ann, texts, k, used_this)
+                S.unclean = getattr(S, "unclean", 0) + ci.get("pending_cleanup", 0)
+                calls.append(ci); out.append(("call", ci))
+                for r in ("eax", "ecx", "edx"): S.regs.pop(r, None)
+                S.regs["eax"] = ("callret", ci); S.width["eax"] = 4
+                ci["st"] = len(S.st)
+                continue
+            if op == "call" and not re.fullmatch(r"0x[0-9a-f]+", rest):
+                fv = None
+                if rest in W: fv = reg(rest)
+                else:
+                    mm = re.fullmatch(r"DWORD PTR \[(\w+)(?:\+0x([0-9a-f]+))?\]", rest)
+                    if mm and mm.group(1) in R32:
+                        bv = reg(mm.group(1)); fv = ("mem", ("field", bv, int(mm.group(2) or "0", 16)), 4, "int")
+                if not (fv and fv[0] == "mem" and fv[1][0] == "field" and fv[1][1][0] == "mem" and fv[1][1][1][0] == "field" and fv[1][1][1][2] == 0):
+                    raise Unsupported("indirect call")
+                obj = fv[1][1][1][1]
+                if S.regs.get("ecx") != obj: raise Unsupported("vcall ecx")
+                ci = dict(target=None, vcall=fv[1][2] // 4, obj=obj, conv="this", tail=False, args=list(reversed(S.stack)))
+                S.stack = []
+                if obj[0] == "this": used_this[0] = True
+                calls.append(ci); out.append(("call", ci))
+                for r in ("eax", "ecx", "edx"): S.regs.pop(r, None)
+                S.regs["eax"] = ("callret", ci); S.width["eax"] = 4
+                ci["st"] = len(S.st)
+                continue
+            m = re.fullmatch(r"j(\w+) 0x([0-9a-f]+)", x)
+            if m and m.group(1) == "mp":
+                t = int(m.group(2), 16)
+                if t in index:
+                    if index[t] < k: raise Unsupported("backward jump")
+                    if stop is not None and index[t] == stop: return S
+                    if epilogue(index[t]) or stop is None or index[t] < stop: k = index[t]; continue
+                    raise Unsupported("jump past join")
+                if S.stack: raise Unsupported("tail with pushes")
+                ci = docall(t, S.regs, [], ann, texts, k, used_this, tail=True)
+                calls.append(ci); out.append(("tail", ci)); rets.append(None)
+                return None
+            if m:
+                cc, t = m.group(1), int(m.group(2), 16)
+                if cc not in CC and cc not in ("s", "ns"): raise Unsupported("j" + cc)
+                if t not in index or index[t] < k: raise Unsupported("branch target")
+                f = S.flags
+                if not f: raise Unsupported("branch flags")
+                l, r = (f[1], f[2]) if f[0] == "cmp" else (f[1], ("imm", 0))
+                if cc in ("s", "ns"): taken = ("cmpv", "<" if cc == "s" else ">=", l, ("imm", 0))
+                else: taken = ("cmpv", CC[cc], l, r)
+                fi, ti = k, index[t]
+                conds, Sc = [taken], S
+                while True:  # || chain: following tests that jump to the same target
+                    try: pr = walk(fi, None, Sc.copy(), [], probe=True)
+                    except Unsupported: pr = None
+                    if not pr or (stop is not None and pr[1] >= stop): break
+                    mj = re.fullmatch(r"j(\w+) 0x([0-9a-f]+)", texts[pr[1]])
+                    if int(mj.group(2), 16) != t or mj.group(1) not in CC or not pr[2].flags: break
+                    f2 = pr[2].flags
+                    l2, r2 = (f2[1], f2[2]) if f2[0] == "cmp" else (f2[1], ("imm", 0))
+                    conds.append(("cmpv", CC[mj.group(1)], l2, r2)); Sc = pr[2]; fi = pr[1] + 1
+                if len(conds) > 1:
+                    taken = ("or", conds)
+                    ST0 = Sc.copy()
+                    for rr in set(S.regs) | set(Sc.regs):
+                        if S.regs.get(rr) != Sc.regs.get(rr): ST0.regs[rr] = ("conflict",)
+                    ST0.flags = None
+                else: ST0 = S
+                S = Sc
+                common = (reach(fi) & reach(ti)) - {j for j in reach(fi) & reach(ti) if epilogue(j)}
+                if stop is not None: common = {j for j in common if j <= stop} | ({stop} if stop in reach(fi) and stop in reach(ti) else set())
+                J = min(common) if common else None
+                if J is not None and stop is not None and J > stop: J = stop
+                thenb, elseb = [], []
+                SF = walk(fi, J, S.copy(), thenb)
+                ST = walk(ti, J, ST0.copy(), elseb)
+                out.append(("if", ("not", taken), thenb, elseb))
+                if J is None:
+                    if SF is not None or ST is not None: raise Unsupported("open branch")
+                    return None
+                ends = [x for x in (SF, ST) if x is not None]
+                if not ends: return None
+                if len(ends) == 2:
+                    M = SF.copy()
+                    for rr in set(SF.regs) | set(ST.regs):
+                        a1, a2 = SF.regs.get(rr), ST.regs.get(rr)
+                        if a1 != a2:  # a value chosen by the branch: `c ? a : b` (unusable if either side is undefined)
+                            M.regs[rr] = ("phi", ("not", taken), a1, a2) if a1 is not None and a2 is not None and "conflict" not in (a1[0], a2[0]) else ("conflict",)
+                    if SF.st != ST.st or SF.stack != ST.stack: raise Unsupported("join stack")
+                    M.flags = None
+                    S = M
+                else:
+                    S = ends[0]
+                k = J
+                if stop is not None and k == stop: return S
+                continue
+            if op == "add" and a[0] == "esp" and re.fullmatch(r"0x[0-9a-f]+", a[1]):
+                n = int(a[1], 16) // 4
+                if n > getattr(S, "unclean", 0): raise Unsupported("add esp")
+                S.unclean -= n; continue
+            if op == "mov" and len(a) == 2 and a[0] in W:
+                v = val(a[1], W[a[0]])
+                if v[0] == "mem" and v[2] is None: v = ("mem", v[1], W[a[0]], "int")
+                setreg(a[0], v, W[a[0]])
+            elif op == "mov" and len(a) == 2:
+                v = val(a[1])
+                store(a[0], v, "int", W.get(a[1]))
+            elif op in ("movzx", "movsx") and len(a) == 2 and a[0] in W:
+                v = val(a[1])
+                if v[0] == "arg":  # a char/short parameter (its width is in argsz)
+                    if op == "movzx": argzx.add(v[1])
+                elif v[0] == "mem": v = ("mem", v[1], v[2], "zx" if op == "movzx" else "sx")
+                elif v[0] == "localv": v = ("cast", "zx" if op == "movzx" else "sx", v)
+                elif a[1] in W: v = ("cast", ("zx" if op == "movzx" else "sx") + str(W[a[1]]), v)
+                else: raise Unsupported("movx")
+                setreg(a[0], v, W[a[0]])
+            elif op == "xor" and len(a) == 2 and a[0] == a[1] and a[0] in W:
+                setreg(a[0], ("imm", 0), W[a[0]])
+            elif op == "or" and len(a) == 2 and a[0] in W and a[1] == "0xffffffff":
+                setreg(a[0], ("imm", -1), W[a[0]])
+            elif op == "lea" and len(a) == 2 and a[0] in W:
+                mm = re.fullmatch(r"\[(\w+)(?:\+(\w+)\*([1248]))?(?:([+-])0x([0-9a-f]+))?\]", a[1])
+                m2 = re.fullmatch(r"\[(\w+)\*([1248])\+0x([0-9a-f]+)\]", a[1])
+                if mm and not mm.group(2) and mm.group(1) in R32 and S.regs.get(R32[mm.group(1)], ("x",))[0] in ("this", "arg"):
+                    b = reg(mm.group(1)); off = int(mm.group(5) or "0", 16) * (-1 if mm.group(4) == "-" else 1)
+                    setreg(a[0], ("lea", b, off), 4)
+                elif mm and mm.group(1) in R32:
+                    b = reg(mm.group(1)); e = b
+                    if mm.group(2): e = ("bin", "+", e, ("bin", "*", reg(mm.group(2)), ("imm", int(mm.group(3)))) if mm.group(3) != "1" else reg(mm.group(2)))
+                    if mm.group(5): e = ("bin", "+" if mm.group(4) != "-" else "-", e, ("imm", int(mm.group(5), 16)))
+                    setreg(a[0], e, 4)
+                elif m2:
+                    e = ("bin", "*", reg(m2.group(1)), ("imm", int(m2.group(2))))
+                    if int(m2.group(3), 16): e = ("bin", "+", e, ("imm", int(m2.group(3), 16)))
+                    setreg(a[0], e, 4)
+                else: raise Unsupported("lea")
+            elif op in ("add", "sub", "and", "or", "xor", "imul", "shl", "shr", "sar") and len(a) in (2, 3):
+                if op == "imul" and len(a) == 3:
+                    if a[0] not in W: raise Unsupported("imul")
+                    setreg(a[0], ("bin", "*", val(a[1], W[a[0]]), val(a[2])), W[a[0]]); S.flags = None; continue
+                sym = {"add": "+", "sub": "-", "and": "&", "or": "|", "xor": "^", "imul": "*", "shl": "<<", "shr": ">>u", "sar": ">>"}[op]
+                if a[0] in W:
+                    if a[0] == "esp": raise Unsupported("esp arith")
+                    cur = reg(a[0])
+                    if op == "add" and cur[0] in ("this", "arg") and re.fullmatch(r"0x[0-9a-f]+", a[1]) and W[a[0]] == 4:
+                        setreg(a[0], ("lea", cur, int(a[1], 16)), 4); S.flags = None; continue
+                    if op == "add" and cur[0] == "lea" and re.fullmatch(r"0x[0-9a-f]+", a[1]):
+                        setreg(a[0], ("lea", cur[1], cur[2] + int(a[1], 16)), 4); S.flags = None; continue
+                    setreg(a[0], ("bin", sym, cur, val(a[1], W[a[0]])), W[a[0]])
+                    S.flags = ("test0", S.regs[R32[a[0]]]) if op in ("and", "or", "xor", "sub", "add") else None
+                else:
+                    loc = mem(a[0])
+                    if loc is None or loc[0][0] not in ("field", "glob", "farr", "garr", "parr"): raise Unsupported("rmw dst")
+                    v = val(a[1])
+                    if loc[0][0] == "field" and loc[0][1][0] == "this": used_this[0] = True
+                    out.append(("rmw", loc[0], loc[1] or W.get(a[1]), sym, v)); S.flags = None
+            elif op in ("neg", "not", "inc", "dec") and len(a) == 1:
+                if a[0] in W:
+                    v = reg(a[0])
+                    setreg(a[0], {"neg": ("un", "-", v), "not": ("un", "~", v), "inc": ("bin", "+", v, ("imm", 1)), "dec": ("bin", "-", v, ("imm", 1))}[op], W[a[0]])
+                else:
+                    loc = mem(a[0])
+                    if loc is None or loc[0][0] not in ("field", "glob"): raise Unsupported("rmw1 dst")
+                    if loc[0][0] == "field" and loc[0][1][0] == "this": used_this[0] = True
+                    if op in ("inc", "dec"): out.append(("rmw", loc[0], loc[1], "+" if op == "inc" else "-", ("imm", 1)))
+                    else: raise Unsupported("neg mem")
+                S.flags = None
+            elif op in ("cmp", "test") and len(a) == 2:
+                l = val(a[0]); r = val(a[1], W.get(a[0]))
+                if l[0] == "mem" and l[2] is None: raise Unsupported("cmp size")
+                if op == "test":
+                    if a[0] == a[1]: S.flags = ("cmp", l, ("imm", 0))
+                    else: S.flags = ("cmp", ("bin", "&", l, r), ("imm", 0))
+                else: S.flags = ("cmp", l, r)
+            elif op.startswith("set") and len(a) == 1 and a[0] in W and op[3:] in CC:
+                f = S.flags
+                if not f or f[0] not in ("cmp", "test0"): raise Unsupported("setcc flags")
+                l, r = (f[1], f[2]) if f[0] == "cmp" else (f[1], ("imm", 0))
+                setreg(a[0], ("cmpv", CC[op[3:]], l, r), 1)
+            elif op in ("fld", "fild") and len(a) == 1:
+                v = val(a[0])
+                if v[0] == "arg": v = ("argf", v[1], 4 if "DWORD" in a[0] else 8) if op == "fld" else ("argi", v[1])
+                elif v[0] == "mem": v = ("mem", v[1], v[2], "float" if op == "fld" else "int")
+                elif v[0] == "localv":
+                    if op == "fild": v = v[1]  # int -> x87 through a stack temporary
+                    else: v = ("fround", v[1]) if v[3] == "float" else v[1]
+                else: raise Unsupported("fld")
+                S.st.append(v)
+            elif op in ("fldz", "fld1") and not a:
+                S.st.append(("fimm", 0.0 if op == "fldz" else 1.0))
+            elif op in ("fstp", "fst") and len(a) == 1:
+                if not S.st:
+                    c = calls[-1] if calls else None
+                    if c and c.get("st") == 0 and out and out[-1] == ("call", c): c["fret"] = True; S.st.append(("callretf", c))
+                    else: raise Unsupported("fpu underflow")
+                store(a[0], S.st[-1], "float")
+                if op == "fstp": S.st.pop()
+            elif op in ("fadd", "fsub", "fmul", "fdiv", "fsubr", "fdivr") and len(a) == 1:
+                if not S.st: raise Unsupported("fpu underflow")
+                v = val(a[0])
+                if v[0] == "arg": v = ("argf", v[1], 4)
+                elif v[0] == "mem": v = ("mem", v[1], v[2], "float")
+                elif v[0] == "localv": v = v[1]
+                else: raise Unsupported("fop src")
+                sy = {"fadd": "+", "fsub": "-", "fmul": "*", "fdiv": "/", "fsubr": "-", "fdivr": "/"}[op]
+                S.st[-1] = ("fbin", sy, v, S.st[-1]) if op.endswith("r") else ("fbin", sy, S.st[-1], v)
+            elif op in ("faddp", "fmulp") and a == ["st(1)", "st"]:
+                if len(S.st) < 2: raise Unsupported("fpu underflow")
+                b2 = S.st.pop(); S.st[-1] = ("fbin", "+" if op == "faddp" else "*", S.st[-1], b2)
+            elif op == "fchs" and S.st: S.st[-1] = ("fneg", S.st[-1])
+            else:
+                raise Unsupported(op)
+        if stop is not None and k == stop: return S
+        raise Unsupported("no ret")
+
+    stmts = []
+    if walk(i0, None, S0, stmts) is not None: raise Unsupported("falls off")
+    nr = {x for x in rets if x is not None}
+    if len(nr) > 1: raise Unsupported("ret sizes")
+    R.__dict__.update(stmts=stmts, argsz=argsz, argzx=argzx, retn=(nr.pop() if nr else None), frame=frame, this=used_this[0], calls=calls,
+                      rets=[s for s in flat(stmts) if s[0] in ("ret", "tail")])
+    return R
+
+def flat(stmts):
+    for s in stmts:
+        yield s
+        if s[0] == "if":
+            yield from flat(s[2]); yield from flat(s[3])
+
+
+def docall(t, regs, stack, ann, ins, k, used_this, tail=False):
+    known = None
+    if t in CRT:
+        nm, rt, types, inc = CRT[t]
+        known = dict(rt=rt, cls=None, name=nm, types=types, crt=True, inc=inc)
+        if tail: raise Unsupported("tail into the CRT")
+        n = len(types)
+        if n > len(stack): raise Unsupported("call args")
+        ci = dict(target=t, tail=False, conv="cdecl", known=known, args=list(reversed(stack[len(stack) - n:])) if n else [])
+        del stack[len(stack) - n:]
+        ci["pending_cleanup"] = n
+        return ci
+    if t in ann:
+        known = ann_decl(t)
+        if not known: raise Unsupported("annotated callee")
+    if not (0x401000 <= t < 0x85325f): raise Unsupported("callee in the CRT")
+    pops, reads = callee_info(t)
+    if pops is None: raise Unsupported("callee shape")
+    ci = dict(target=t, tail=tail, known=known)
+    if known and bool(known["cls"]) != bool(reads): raise Unsupported("annotated callee convention")
+    nst = pops // 4
+    if reads:
+        obj = regs.get("ecx")
+        if obj is None: raise Unsupported("thiscall obj")
+        if obj[0] == "this": used_this[0] = True
+        ci["obj"] = obj
+    if not tail:
+        if pops:
+            n = nst
+            ci["conv"] = "this" if reads else "std"
+        else:
+            if k < len(ins) and (m := re.fullmatch(r"add esp,0x([0-9a-f]+)", ins[k])) and int(m.group(1), 16) // 4 <= len(stack):
+                n = int(m.group(1), 16) // 4
+            elif known: n = len(known["types"])
+            else:
+                n = cdecl_nargs(t)
+                if n is None: n = len(stack)
+            ci["conv"] = "this" if reads else "cdecl"
+            ci["pending_cleanup"] = n
+        if known and n != len(known["types"]): raise Unsupported("annotated callee arg count")
+        if n > len(stack): raise Unsupported("call args")
+        ci["args"] = list(reversed(stack[len(stack) - n:])) if n else []
+        del stack[len(stack) - n:]
+    else:
+        ci["conv"] = "this" if reads else ("std" if pops else "cdecl")
+        ci["args"] = None if not pops else nst  # forwarded caller args
+    return ci
+
+# ---------------------------------------------------------------- emission
+
+FTYPE = {(1, "int"): "char", (1, "zx"): "unsigned char", (1, "sx"): "char", (2, "int"): "short", (2, "zx"): "unsigned short",
+         (2, "sx"): "short", (4, "int"): "int", (4, "float"): "float", (8, "float"): "double", (4, "zx"): "int", (4, "sx"): "int",
+         (8, "int"): "__int64"}
+SIZE = {"char": 1, "unsigned char": 1, "signed char": 1, "bool": 1, "short": 2, "unsigned short": 2, "double": 8, "__int64": 8}
+
+def fmt_float(v, dbl=False):
+    r = repr(float(v))
+    if "e" not in r and "." not in r: r += ".0"
+    if "inf" in r or "nan" in r: raise Unsupported("float literal")
+    return r if dbl else r + "f"
+
+def nice_float(bits):
+    f = struct.unpack("<f", struct.pack("<I", bits & 0xffffffff))[0]
+    if bits == 0 or not (1e-4 <= abs(f) <= 1e6): return None
+    s = f"{f:.6g}"
+    return float(s) if struct.unpack("<I", struct.pack("<f", float(s)))[0] == bits and len(s.replace("-", "").replace(".", "")) <= 6 else None
+
+PREC = {"?": 15, "*": 5, "/": 5, "%": 5, "+": 6, "-": 6, "<<": 7, ">>": 7, "<": 9, "<=": 9, ">": 9, ">=": 9, "==": 10, "!=": 10, "&": 11, "^": 12, "|": 13}
+
+class Emit:
+    def __init__(self, a, r, cls, member, mode, nargs, rowcls, fixed=None):
+        self.fixed = fixed
+        self.a, self.r, self.cls, self.member, self.mode, self.nargs = a, r, cls, member, mode, nargs
+        self.rowcls = rowcls  # callee address -> placeholder class name of its row
+        self.fields, self.globs, self.argt = {}, {}, {}
+        self.more = {}  # other class -> {decl lines}
+        self.ownmore = []  # decls for self.cls
+        self.ext = []
+        self.vars = []
+        if fixed:  # an override of a header-declared virtual slot: signature and inherited fields are given
+            for i, t in enumerate(fixed["types"]): self.argt[i] = t
+            self.fields.update(fixed["known"])
+        self.prescan(r.stmts)
+        for i, sz in getattr(r, "argsz", {}).items():
+            if sz in (1, 2) and i not in self.argt:
+                zx = i in getattr(r, "argzx", ())
+                self.argt[i] = ("unsigned char" if zx else "char") if sz == 1 else ("unsigned short" if zx else "short")
+    def prescan(self, v):
+        """args/fields/globals that are dereferenced are pointers to the class (decided before any use)."""
+        if isinstance(v, (list, tuple)):
+            if isinstance(v, tuple) and len(v) == 3 and v[0] == "field" and isinstance(v[1], tuple):
+                o = v[1]
+                if self.fixed and (o[0] == "arg" or (o[0] == "mem" and o[1][0] == "field" and o[1][1] == ("this",) and o[1][2] in self.fixed["known"])):
+                    raise Unsupported("deref of a typed arg/base field")
+                if o[0] == "arg": self.argt[o[1]] = f"{self.cls}*"
+                elif o[0] == "mem" and o[2] == 4 and o[1][0] == "field" and o[1][1] == ("this",): self.fields[o[1][2]] = f"{self.cls}*"
+                elif o[0] == "mem" and o[2] == 4 and o[1][0] == "glob": self.globs[o[1][1]] = f"{self.cls}*"
+            for x in v: self.prescan(x)
+        elif isinstance(v, dict):
+            self.prescan(v.get("args") if isinstance(v.get("args"), list) else None); self.prescan(v.get("obj"))
+    def ptr_arg(self, i, t=None):
+        t = t or f"{self.cls}*"
+        if self.argt.get(i, t) != t: raise Unsupported("arg type clash")
+        self.argt[i] = t
+    def field(self, owner, off, t):
+        if self.fixed and owner[0] == "this":
+            if off in self.fixed["known"]:
+                kt = self.fixed["known"][off]
+                if kt != t and not (kt.endswith("*") and t == "int") and SIZE.get(kt, 4) != SIZE.get(t, 4): raise Unsupported("base field type")
+                return f"field_{off:x}"
+            if off < self.fixed["minoff"]: raise Unsupported("unknown base field")
+        if owner[0] == "this" or (owner[0] == "arg"):
+            if owner[0] == "arg": self.ptr_arg(owner[1])
+            old = self.fields.get(off)
+            if old and old != t: raise Unsupported("field clash")
+            self.fields[off] = t
+            return (f"p{owner[1]}->" if owner[0] == "arg" else "") + f"field_{off:x}"
+        if owner[0] == "callret":  # a call returning a pointer to the class
+            txt, _ = self.call(owner[1], f"{self.cls}*")
+            old = self.fields.get(off)
+            if old and old != t: raise Unsupported("field clash")
+            self.fields[off] = t
+            return f"{txt}->field_{off:x}"
+        if owner[0] == "mem" and owner[1][0] in ("field", "glob", "parr", "farr", "garr"):  # through a pointer member/global
+            base, bt = self.loc(owner[1], 4, "int", ptr=f"{self.cls}*")
+            old = self.fields.get(off)
+            if old and old != t: raise Unsupported("field clash")
+            self.fields[off] = t
+            return f"{base}->field_{off:x}"
+        raise Unsupported("field owner")
+    def loc(self, l, size, kind, ptr=None):
+        t = ptr or (FTYPE.get((size, kind)) if size else None)
+        if not ptr and size == 4 and kind == "int":  # a dword already known as a pointer stays one
+            if l[0] == "field" and l[1] == ("this",) and str(self.fields.get(l[2], "")).endswith("*"): t = self.fields[l[2]]
+            if l[0] == "glob" and str(self.globs.get(l[1], "")).endswith("*"): t = self.globs[l[1]]
+        if t is None: raise Unsupported(f"type {size} {kind}")
+        if l[0] == "field":
+            return self.field(l[1], l[2], t), t
+        if l[0] == "glob":
+            old = self.globs.get(l[1])
+            if old and old != t: raise Unsupported("glob clash")
+            self.globs[l[1]] = t
+            return f"g_{l[1]:x}", t
+        if l[0] == "const":
+            raw = match.exe_bytes(EXE, l[1], size)
+            if kind == "float" and not ptr:
+                v = struct.unpack("<f" if size == 4 else "<d", raw)[0]
+                return fmt_float(v, size == 8), t
+            self.globs[l[1]] = t
+            return f"g_{l[1]:x}", t
+        if l[0] == "parr":
+            pv, off, iv, sc = l[1], l[2], l[3], l[4]
+            if off: raise Unsupported("parr off")
+            if sc != SIZE.get(t, 4): raise Unsupported("array scale")
+            base, _ = self.loc(pv[1], 4, "int", ptr=t + "*")
+            ix, _ = self.expr(iv)
+            return f"{base}[{ix}]", t
+        if l[0] in ("farr", "garr"):
+            if l[0] == "farr":
+                owner, off, iv, sc = l[1], l[2], l[3], l[4]
+                if sc != (SIZE.get(t, 4)): raise Unsupported("array scale")
+                at = t + "[1]"
+                nm = self.field(owner, off, at)
+            else:
+                off, iv, sc = l[1], l[2], l[3]
+                if sc != SIZE.get(t, 4): raise Unsupported("array scale")
+                old = self.globs.get(off)
+                if old and old != t + "[]": raise Unsupported("glob clash")
+                self.globs[off] = t + "[]"; nm = f"g_{off:x}"
+            ix, _ = self.expr(iv)
+            return f"{nm}[{ix}]", t
+        raise Unsupported("loc " + l[0])
+    def bitfield(self, l, size, lo, w):
+        """Name of the bitfield [lo, lo+w) in the size-byte unit at loc l (a field of this / an arg / a pointer)."""
+        if l[0] == "parr" and size == 1 and (lo, w) in ((0, 7), (7, 1)) and not l[2] and l[4] == 1:
+            # ObjectPool flag bytes (include/Pool.h: PoolFlags id:7, free:1)
+            base, _ = self.loc(l[1][1], 4, "int", ptr="PoolFlags*")
+            ix, _ = self.expr(l[3])
+            self.ext.append('#include "Pool.h"')
+            return f"{base}[{ix}].{'id' if lo == 0 else 'free'}"
+        if l[0] != "field" or size not in (1, 2, 4): raise Unsupported("bitfield loc")
+        if self.fixed and l[1][0] == "this" and l[2] < self.fixed["minoff"]: raise Unsupported("base bitfield")
+        t = f"bits{size}:{lo}+{w}"
+        owner, off = l[1], l[2]
+        old = self.fields.get(off)
+        if old and old != t:
+            import lowhang
+            u = lowhang.bits_union(old, t)
+            if not u: raise Unsupported("field clash")
+            t = u
+        if owner[0] == "arg": self.ptr_arg(owner[1])
+        elif owner[0] != "this": raise Unsupported("bitfield owner")
+        self.fields[off] = t
+        return (f"p{owner[1]}->" if owner[0] == "arg" else "") + f"field_{off:x}_b{lo}"
+    def bitread(self, v):
+        """(text, type) if v reads a bitfield: (mem >> lo) & mask, or mem >> lo up to the unit's top."""
+        def m_(x): return x[0] == "mem" and x[1][0] in ("field", "parr") and x[2] in (1, 2, 4)
+        if v[0] == "bin" and v[1] == "&" and v[3][0] == "imm" and v[2][0] == "bin" and v[2][1] == ">>u" and m_(v[2][2]) and v[2][3][0] == "imm":
+            mask, lo, mv = v[3][1], v[2][3][1], v[2][2]
+            w = mask.bit_length()
+            if mask != (1 << w) - 1 or lo + w > 8 * mv[2]: return None
+            return self.bitfield(mv[1], mv[2], lo, w), "bool" if w == 1 else "unsigned char" if w <= 8 else "unsigned int"
+        if v[0] == "bin" and v[1] == ">>u" and m_(v[2]) and v[3][0] == "imm" and 0 < v[3][1] < 8 * v[2][2]:
+            lo = v[3][1]; return self.bitfield(v[2][1], v[2][2], lo, 8 * v[2][2] - lo), "bool" if 8 * v[2][2] - lo == 1 else "unsigned char"
+        return None
+    def wrap(self, e, prec):
+        txt, t, p = e
+        return (f"({txt})" if p > prec else txt), t
+    def ex(self, v, want=None):
+        """(text, type, precedence)"""
+        k = v[0]
+        if k == "this": return "this", f"{self.cls}*", 0
+        if k in ("arg", "argi"):
+            t = self.argt.get(v[1]) or (want if want and want not in ("bool",) else None) or "int"
+            self.argt.setdefault(v[1], t)
+            t = self.argt[v[1]]
+            return (f"p{v[1]}" if t.endswith("*") else f"a{v[1]}"), t, 0
+        if k == "argf":
+            t = self.argt.setdefault(v[1], "float" if v[2] == 4 else "double")
+            if t not in ("float", "double"): raise Unsupported("argf clash")
+            return f"a{v[1]}", t, 0
+        if k == "imm":
+            n = v[1]
+            if want == "float":
+                return fmt_float(struct.unpack("<f", struct.pack("<I", n & 0xffffffff))[0]), "float", 0
+            if want and want.endswith("*"): return ("0" if n == 0 else f"({want}){n:#x}"), want, 1
+            if want == "bool": return ("true" if n else "false"), "bool", 0
+            if n == -1 or (want in ("int", None) and n == 0xffffffff): return "-1", want or "int", 1
+            if want in ("char", "short", "int", None) and n >= 0x80000000: n -= 1 << 32
+            return (str(n) if -0x10000 < n < 0x10000 else (f"{n:#x}" if n > 0 else f"-{-n:#x}")), want or "int", 0
+        if k == "fimm": return fmt_float(v[1]), "float", 0
+        if k == "mem":
+            txt, t = self.loc(v[1], v[2], v[3])
+            return txt, t, 0
+        if k == "lea":
+            owner, off = v[1], v[2]
+            t = self.fields.get(off) or "int"
+            return "&" + self.field(owner, off, t), t + "*", 1
+        if k == "bin" and "b" in flags(self.mode):
+            br = self.bitread(v)
+            if br: return br[0], br[1], 0
+        if k == "bin":
+            op = v[1]
+            uns = op.endswith("u"); op = op.rstrip("u")
+            l = self.ex(v[2], want if not (want or "").endswith("*") else "int")
+            if l[1].endswith("*"): l = (f"(int){l[0]}" if l[2] <= 1 else f"(int)({l[0]})", "int", 1)
+            r = self.ex(v[3], "int" if op in ("<<", ">>") or l[1].endswith("*") else l[1])
+            if r[1].endswith("*"): r = (f"(int){r[0]}" if r[2] <= 1 else f"(int)({r[0]})", "int", 1)
+            lt, rt = self.wrap(l, PREC[op] if op not in ("<<", ">>") else 6), self.wrap(r, PREC[op] - 1)
+            ltxt = lt[0]
+            if uns and not l[1].startswith("unsigned"):
+                ut = {"char": "unsigned char", "short": "unsigned short"}.get(l[1], "unsigned")
+                ltxt = f"({ut}){ltxt}" if l[2] <= 1 else f"({ut})({l[0]})"
+            return f"{ltxt} {op} {rt[0]}", l[1], PREC[op]
+        if k == "un":
+            e = self.ex(v[2], want)
+            return f"{v[1]}{self.wrap(e, 1)[0]}", e[1], 1
+        if k == "cast":
+            e = self.ex(v[2])
+            return e[0], "int", e[2]
+        if k == "cmpv":
+            op = v[1]; uns = op.endswith("u"); op = op.rstrip("u")
+            l = self.ex(v[2]); r = self.ex(v[3], l[1])
+            lt = l[0] if l[2] <= PREC[op] - 1 else f"({l[0]})"
+            if uns and not l[1].startswith("unsigned"): lt = f"(unsigned){lt}" if l[2] <= 1 else f"(unsigned)({l[0]})"
+            rt = r[0] if r[2] < PREC[op] else f"({r[0]})"
+            return f"{lt} {op} {rt}", "bool", PREC[op]
+        if k == "fbin":
+            l = self.ex(v[2]); r = self.ex(v[3])
+            if "x" in flags(self.mode) and v[1] in ("+", "*") and v[2][0] == "mem" and v[3][0] == "mem": l, r = r, l
+            p = PREC[v[1]]
+            lt = self.wrap(l, p)[0]; rt = r[0] if r[2] < p else f"({r[0]})"
+            t = "double" if "double" in (l[1], r[1]) else "float"
+            return f"{lt} {v[1]} {rt}", t, p
+        if k == "phi":
+            a = self.ex(v[2], want); b = self.ex(v[3], want or a[1])
+            return f"{self.wrapc(self.cond(v[1]))} ? {a[0]} : {b[0]}", a[1], 15
+        if k == "ftol":
+            e = self.ex(v[1]); return f"(int){self.wrap(e, 1)[0]}", "int", 1
+        if k == "fneg":
+            e = self.ex(v[1]); return f"-{self.wrap(e, 1)[0]}", e[1], 1
+        if k == "fround":
+            e = self.ex(v[1]); return e[0], "float", e[2]
+        if k == "localv":
+            return self.ex(v[1], want)
+        if k in ("callret", "callretf"):
+            if v[1].get("var"): return v[1]["var"], v[1].get("rt", "int"), 0
+            if k == "callret" and not want: want = {1: "char", 2: "short"}.get(v[1].get("usedw"), "int")
+            return self.call(v[1], want if k == "callret" else "float") + (0,)
+        raise Unsupported("expr " + k)
+    def expr(self, v, want=None):
+        e = self.ex(v, want)
+        return e[0], e[1]
+    def vcall(self, ci, rt):
+        import slotsig
+        obj = ci["obj"]
+        if obj[0] == "this": txt, ty = "this", f"{self.cls}*"; pre = ""
+        else:
+            txt, ty = self.expr(obj)
+            pre = (txt if self.ex(obj)[2] <= 1 else f"({txt})") + "->"
+        if not ty.endswith("*"): raise Unsupported("vcall object type")
+        c = ty[:-1].strip()
+        tab = slotsig.slots(c)
+        if tab is None and self.fixed and c == self.cls: tab = slotsig.slots(self.fixed["base"]) if self.fixed.get("base") else None
+        if not tab or ci["vcall"] >= len(tab) or not tab[ci["vcall"]] or tab[ci["vcall"]][0] == "~": raise Unsupported("vcall slot")
+        nm, srt, types = tab[ci["vcall"]]
+        if len(types) != len(ci["args"]): raise Unsupported("vcall arg count")
+        args = []
+        for v, t in zip(ci["args"], types):
+            a, at = self.expr(v, t if not t.endswith("*") else None)
+            if t.endswith("*") and not at.endswith("*"):
+                if v[0] == "imm" and v[1] == 0: a = "0"
+                else: raise Unsupported("vcall pointer arg")
+            args.append(a)
+        if rt and rt != srt and not (rt in ("int", "char", "short", "bool") and srt in ("int", "char", "short", "bool")) and not (srt.endswith("*") and rt in ("int", None)):
+            if srt == "void" or rt in ("float", "double"): raise Unsupported("vcall return")
+        ci["rt"] = srt
+        return f"{pre}{nm}({', '.join(args)})", srt
+
+    def call(self, ci, rt=None):
+        if ci.get("vcall") is not None: return self.vcall(ci, rt)
+        t = ci["target"]
+        kn = ci.get("known")
+        if kn:
+            rt0 = kn["rt"]
+            if rt and rt != rt0 and not (rt in ("int", "char", "short", "bool") and rt0 in ("int", "char", "short", "bool", "unsigned char", "unsigned short", "unsigned int")) and not rt0.endswith("*"):
+                if rt0 == "void" or rt in ("float", "double") or rt0 in ("float", "double"): raise Unsupported("known callee return")
+            rt = rt0
+        rt = rt or "void"
+        ci["rt"] = rt
+        if kn and not ci["tail"]:
+            args = []
+            for v, ty in zip(ci["args"], kn["types"]):
+                if v[0] == "junk": raise Unsupported("junk arg")
+                txt, t2 = self.expr(v, ty if not ty.endswith("*") else None)
+                if ty.endswith("*") and not t2.endswith("*"): txt = f"({ty}){txt}" if self.ex(v)[2] <= 1 else f"({ty})({txt})"
+                args.append(txt)
+            if kn.get("crt"):
+                if kn["inc"]: self.ext.append(f"#include {kn['inc']}")
+                return f"{kn['name']}({', '.join(args)})", rt
+        if kn and ci["tail"]:
+            n = len(kn["types"])
+            args = [f"a{i}" if not self.argt.get(i, "int").endswith("*") else f"p{i}" for i in range(n)]
+            for i, ty in enumerate(kn["types"]): self.argt.setdefault(i, ty)
+        if kn:
+            name = kn["name"]
+            if ci["conv"] == "this":
+                obj = ci["obj"]; cc = kn["cls"]
+                if obj[0] == "this":
+                    if cc != self.cls: raise Unsupported("known this call into another class")
+                    pre = ""
+                elif obj[0] == "mem" and obj[1][0] == "glob": self.globs_ptr(obj[1][1], cc); pre = f"g_{obj[1][1]:x}->"
+                elif obj[0] == "imm" and section(obj[1]) in (".data", ".rdata"):
+                    g = obj[1]; old = self.globs.get(g)
+                    if old and old != cc: raise Unsupported("glob clash")
+                    self.globs[g] = cc; pre = f"g_{g:x}."
+                elif obj[0] == "mem" and obj[1][0] == "field" and obj[1][1][0] == "this" and cc != self.cls:
+                    pre = self.field(obj[1][1], obj[1][2], cc + "*") + "->"
+                elif obj[0] == "arg": self.ptr_arg(obj[1], cc + "*"); pre = f"p{obj[1]}->"
+                else: raise Unsupported("known thiscall object")
+                if cc != self.cls: self.more.setdefault(cc, []).append(f"    {rt} {name}({', '.join(kn['types'])}); // 0x{t:x}")
+                return f"{pre}{name}({', '.join(args)})", rt
+            self.ext.append(f"{rt} {name}({', '.join(kn['types'])}); // 0x{t:x}")
+            return f"{name}({', '.join(args)})", rt
+        if ci["tail"]:
+            n = ci["args"] if ci["args"] is not None else self.nargs
+            args = [f"a{i}" if not self.argt.get(i, "int").endswith("*") else f"p{i}" for i in range(n)]
+            types = [self.argt.get(i, "int") for i in range(n)]
+            for i in range(n): self.argt.setdefault(i, "int")
+        else:
+            args, types = [], []
+            for v in ci["args"]:
+                if v[0] == "junk": raise Unsupported("junk arg")
+                txt, ty = self.expr(v)
+                args.append(txt); types.append(ty if ty != "bool" else "bool")
+        params = ", ".join(types)
+        name = f"Func_{t:x}"
+        conv = ci["conv"]
+        if conv == "this":
+            obj = ci["obj"]
+            cc = self.rowcls(t)
+            if obj[0] == "this":
+                if not self.fixed and cc.split("_")[1] != self.cls.split("_")[1]: raise Unsupported("this call into another row")
+                cc = self.cls; pre = ""
+            elif obj[0] == "mem" and obj[1][0] == "glob":
+                self.globs_ptr(obj[1][1], cc); pre = f"g_{obj[1][1]:x}->"
+            elif obj[0] == "imm" and section(obj[1]) in (".data", ".rdata"):
+                g = obj[1]
+                old = self.globs.get(g)
+                if old and old != cc: raise Unsupported("glob clash")
+                self.globs[g] = cc; pre = f"g_{g:x}."
+            elif obj[0] == "mem" and obj[1][0] == "field" and obj[1][1][0] == "this":
+                if cc == self.cls: raise Unsupported("self pointer field")
+                f = self.field(obj[1][1], obj[1][2], cc + "*"); pre = f + "->"
+            elif obj[0] == "arg":
+                self.ptr_arg(obj[1], cc + "*"); pre = f"p{obj[1]}->"
+            else: raise Unsupported("thiscall object " + obj[0])
+            decl = f"    {rt} {name}({params}); // 0x{t:x}"
+            if cc == self.cls: self.ownmore.append(decl)
+            else: self.more.setdefault(cc, []).append(decl)
+            return f"{pre}{name}({', '.join(args)})", rt
+        cv = " __stdcall" if conv == "std" else ""
+        self.ext.append(f"{rt}{cv} {name}({params}); // 0x{t:x}")
+        return f"{name}({', '.join(args)})", rt
+    def globs_ptr(self, g, cc):
+        old = self.globs.get(g)
+        if old and old != cc + "*": raise Unsupported("glob clash")
+        self.globs[g] = cc + "*"
+
+    def build(self):
+        mode = basemode(self.mode)
+        self.rmode, self.rt = mode, None
+        self.decide_rt()
+        lines = self.block(self.r.stmts, 1, top=True)
+        params = []
+        for i in range(self.nargs):
+            t = self.argt.get(i, "int")
+            params.append(f"{t} {'p' if t.endswith('*') else 'a'}{i}")
+        return self.rt, ", ".join(params), lines
+
+    def decide_rt(self):
+        if self.fixed: self.rt = self.fixed["rt"]; return
+        mode = self.rmode
+        rets = self.r.rets
+        if mode == "void": self.rt = "void"; return
+        if mode == "st":
+            if any(s[0] == "ret" and s[3] is None for s in rets): raise Unsupported("ret without st")
+            dbl = any(s[0] == "ret" and s[3][0] == "mem" and s[3][2] == 8 for s in rets)
+            self.rt = "double" if dbl else "float"; return
+        if mode == "bool":
+            if any(s[0] == "ret" and (s[1] is None or s[2] != 1) for s in rets): raise Unsupported("bool ret")
+            self.rt = "bool"; return
+        if any(s[0] == "ret" and s[1] is None for s in rets): raise Unsupported("ret without eax")
+        r0 = next((s for s in rets if s[0] == "ret"), None)
+        if r0 is None: self.rt = "int"; return
+        w = r0[2]
+        v = r0[1]
+        if "b" in flags(self.mode) and v[0] == "bin":
+            try:
+                br = self.bitread(v)
+                if br and br[1] == "bool": self.rt = "bool"; return
+            except Unsupported: pass
+        if v[0] == "this": self.rt = f"{self.cls}*"; return
+        if v[0] == "arg" and self.argt.get(v[1], "int").endswith("*"): self.rt = self.argt[v[1]]; return
+        self.rt = {1: "char", 2: "short", 4: "int"}.get(w, "int")
+
+    def cond(self, c):
+        if c[0] == "not":
+            x = c[1]
+            if x[0] == "or": return " && ".join(self.wrapc(self.cond(("not", y))) for y in x[1])
+            if x[0] == "and": return " || ".join(self.wrapc(self.cond(("not", y))) for y in x[1])
+            if x[0] == "not": return self.cond(x[1])
+            return self.cond(("cmpv", NEG[x[1]], x[2], x[3]))
+        if c[0] == "or": return " || ".join(self.wrapc(self.cond(y)) for y in c[1])
+        op = c[1]
+        if c[3] == ("imm", 0) and op in ("!=", "=="):
+            e = self.ex(c[2])
+            if e[1] in ("float", "double"): raise Unsupported("float cond")
+            t = e[0] if e[2] <= 1 else f"({e[0]})"
+            return t if op == "!=" else f"!{t}"
+        return self.ex(c)[0]
+
+    def wrapc(self, t):
+        return f"({t})" if (" && " in t or " || " in t) else t
+
+    def block(self, stmts, ind, top=False):
+        pad = "    " * ind
+        out = []
+        if "i" in flags(self.mode): stmts = invert(stmts)
+        stmts = tidy(stmts)
+        pending = [None]
+        def flush():
+            if pending[0] is not None:
+                ci = pending[0]; pending[0] = None
+                if ci.get("used") and "t" in flags(self.mode):  # result kept in a local for a later use
+                    t = {1: "char", 2: "short"}.get(ci.get("usedw"), "int")
+                    txt, rt = self.call(ci, t)
+                    if rt == "void": raise Unsupported("void result used")
+                    ci["var"] = f"r{len(self.vars)}"; self.vars.append(ci["var"])
+                    out.append(f"{pad}{rt} {ci['var']} = {txt};"); return
+                if ci.get("used"): raise Unsupported("call result used later")
+                txt, _ = self.call(ci, "float" if ci.get("fret") else None)
+                out.append(pad + txt + ";")
+        for n, s in enumerate(stmts):
+            if s[0] in ("basector", "vtstore"): continue
+            if s[0] == "ret" and self.fixed and self.fixed.get("ctor"):
+                if not (top and n == len(stmts) - 1): raise Unsupported("ctor early return")
+                flush(); continue
+            if s[0] == "call":
+                flush(); pending[0] = s[1]; continue
+            uses = [u for u in repr_uses(s) if not u.get("var")]
+            if uses and not (pending[0] is not None and all(u is pending[0] for u in uses)): raise Unsupported("call result used later")
+            if pending[0] is not None and pending[0] in uses: pending[0]["used"] = 0; pending[0] = None
+            else: flush()
+            if s[0] == "store":
+                _, l, sz, v, kind = s
+                if kind == "float":
+                    lhs, lt = self.loc(l, sz, "float")
+                    rhs, _ = self.expr(v, lt)
+                elif v[0] == "imm" and sz == 4 and l[0] == "field" and self.fields.get(l[2]) is None and "f" in flags(self.mode) and nice_float(v[1]) is not None:
+                    lhs, lt = self.loc(l, sz, "float")
+                    rhs = fmt_float(nice_float(v[1]))
+                else:
+                    if v[0] == "callret" and v[1].get("usedw", 4) < (sz or 4): raise Unsupported("width")
+                    lhs, lt = self.loc(l, sz, "int")
+                    rhs, _ = self.expr(v, lt)
+                out.append(f"{pad}{lhs} = {rhs};")
+            elif s[0] == "rmw" and s[3] == "^" and bitstore(s):
+                l, sz, lo, w, X = bitstore(s)
+                if "b" not in flags(self.mode): raise Unsupported("bitfield store needs the b variant")
+                lhs = self.bitfield(l, sz, lo, w)
+                rhs, _ = self.expr(X, "unsigned char" if sz == 1 else "unsigned int")
+                out.append(f"{pad}{lhs} = {rhs};")
+            elif s[0] == "rmw":
+                _, l, sz, op, v = s
+                op = op.rstrip("u")
+                t = {1: "unsigned char", 2: "unsigned short", 4: "unsigned int"}.get(sz) if op in ("&", "|", "^", ">>") else None
+                lhs, lt = self.loc(l, sz, "int", ptr=t)
+                rhs, _ = self.expr(v, lt)
+                if v[0] == "imm" and op in ("+", "-") and v[1] == 1: out.append(f"{pad}{lhs}{op}{op};")
+                else: out.append(f"{pad}{lhs} {op}= {rhs};")
+            elif s[0] == "if":
+                c, th, el = s[1], s[2], s[3]
+                if not th and el: c, th, el = (c[1] if c[0] == "not" else ("not", c)), el, []
+                ct = self.cond(c)
+                tl = self.block(th, ind + 1)
+                out.append(f"{pad}if ({ct}) {{"); out += tl
+                if el:
+                    out.append(f"{pad}}} else {{"); out += self.block(el, ind + 1)
+                out.append(f"{pad}}}")
+            elif s[0] == "ret":
+                last = top and n == len(stmts) - 1
+                rt = self.rt
+                if rt == "void":
+                    if not last: out.append(f"{pad}return;")
+                    continue
+                if rt in ("float", "double"): v = s[3]
+                else: v = s[1]
+                if v[0] == "callret": txt, _ = self.call(v[1], rt)
+                elif v[0] == "callretf": txt, _ = self.call(v[1], rt)
+                elif v[0] == "imm":
+                    txt, _ = self.expr(v, rt)
+                else:
+                    txt, t = self.expr(v, {"char": "char", "short": "short"}.get(rt))
+                    if rt in ("char", "short") and v[0] == "mem" and SIZE.get(t, 4) != SIZE[rt]: raise Unsupported("ret width")
+                    if rt in ("float", "double") and t not in ("float", "double", "int", "short", "char", "unsigned char", "unsigned short"): raise Unsupported("st type")
+                out.append(f"{pad}return {txt};")
+            elif s[0] == "tail":
+                last = top and n == len(stmts) - 1
+                rt = self.rt
+                if rt == "void":
+                    txt, _ = self.call(s[1], "void"); out.append(f"{pad}{txt};")
+                    if not last: out.append(f"{pad}return;")
+                else:
+                    txt, _ = self.call(s[1], rt); out.append(f"{pad}return {txt};")
+        flush()
+        return out
+
+def unshift(x):
+    if x[0] == "bin" and x[1] == "<<" and x[3][0] == "imm": y, n = unshift(x[2]); return y, n + x[3][1]
+    if x[0] == "bin" and x[1] == "+" and x[2] == x[3]: y, n = unshift(x[2]); return y, n + 1
+    return x, 0
+
+def bitstore(s):
+    """rmw `x ^= ((v ^ x) & M)` = bitfield store of v into the bits of M: (loc, size, lo, width, value)."""
+    _, l, sz, op, v = s
+    if not (v[0] == "bin" and v[1] == "&" and v[3][0] == "imm" and v[2][0] == "bin" and v[2][1] == "^"): return None
+    a, b = v[2][2], v[2][3]
+    same = lambda x: x[0] == "mem" and x[1] == l
+    if same(a): X = b
+    elif same(b): X = a
+    else: return None
+    M = v[3][1] & ((1 << (8 * (sz or 4))) - 1)
+    if not M: return None
+    lo = (M & -M).bit_length() - 1; w = bin(M).count("1")
+    if M != ((1 << w) - 1) << lo: return None
+    X0, sh = unshift(X)
+    if sh != lo: return None
+    return l, sz, lo, w, X0
+
+def basemode(m):
+    """'eaxb' -> 'eax': the return kind of a variant name (suffix letters are flags)."""
+    return next(b for b in ("void", "bool", "eax", "st") if m.startswith(b))
+
+def flags(m):
+    return m[len(basemode(m)):]
+
+def invert(stmts):
+    """Variant source order: an if whose both branches return is written with the other branch first."""
+    out = []
+    for s in stmts:
+        if s[0] == "if" and ends_ret(s[2]) and ends_ret(s[3]):
+            c = s[1][1] if s[1][0] == "not" else ("not", s[1])
+            out.append(("if", c, s[3], s[2]))
+        else: out.append(s)
+    return out
+
+def ends_ret(b):
+    return bool(b) and b[-1][0] in ("ret", "tail")
+
+def tidy(stmts):
+    """Source shape of nested ifs: a ret shared by both branches moves after the if; when the then-branch
+    returns, the else-branch follows the if without `else`."""
+    out = list(stmts)
+    if out and out[-1][0] == "if":
+        _, c, th, el = out[-1]
+        if th and el and th[-1][0] == "ret" and el[-1][0] == "ret" and th[-1] == el[-1]:
+            out[-1] = ("if", c, th[:-1], el[:-1]); out.append(th[-1])
+            return tidy(out)
+    res = []
+    for s in out:
+        if s[0] == "if" and not s[2] and not s[3]: continue
+        if s[0] == "if" and s[3] and ends_ret(s[2]):
+            res.append(("if", s[1], s[2], [])); res += tidy(s[3]); continue
+        if s[0] == "if" and s[2] and not s[3] and False: pass
+        res.append(s)
+    return res
+
+def repr_uses(s):
+    """callinfo dicts used by a statement's values (an if: its condition only)."""
+    out = []
+    if s[0] == "if": s = (s[0], s[1])
+    def walk(v):
+        if isinstance(v, tuple):
+            if v and v[0] in ("callret", "callretf"): out.append(v[1]); return
+            for x in v: walk(x)
+    walk(s[1:])
+    return out
+
+def variants(r):
+    rets = [s for s in r.rets if s[0] == "ret"]
+    tails = [s for s in r.rets if s[0] == "tail"]
+    out = []
+    if tails and not rets: out = ["void", "eax", "st"]
+    else:
+        if rets and all(s[3] is not None for s in rets): out.append("st")
+        if rets and all(s[1] is not None for s in rets):
+            if all(s[2] == 1 for s in rets) and any(s[1][0] in ("imm", "cmpv") for s in rets): out.append("bool")
+            used = set()
+            def walkv(v):
+                if isinstance(v, tuple):
+                    used.add(id(v))
+                    for x in v: walkv(x)
+                elif isinstance(v, list):
+                    for x in v: walkv(x)
+            for s in flat(r.stmts):
+                if s[0] != "ret": walkv(s[1:] if s[0] != "if" else s[1])
+            stored = any(id(x[1]) in used for x in rets if x[1] is not None and x[1][0] not in ("imm", "cmpv", "callret"))
+            out += ["void", "eax"] if stored else ["eax", "void"]
+        else: out.append("void")
+    res = []
+    def two_mem(v):
+        if isinstance(v, tuple):
+            if v and v[0] == "fbin" and v[1] in ("+", "*") and v[2][0] == "mem" and v[3][0] == "mem": return True
+            return any(two_mem(x) for x in v)
+        return False
+    swap = two_mem(tuple(r.stmts))
+    def has_bits(v):
+        if isinstance(v, tuple):
+            if v and v[0] == "rmw" and v[3] == "^" and bitstore(v): return True
+            if v and v[0] == "bin" and v[1] in ("&", ">>u") and len(v) == 4 and isinstance(v[2], tuple) and v[2] and (v[2][0] == "mem" or (v[2][0] == "bin" and v[2][1] == ">>u")): return True
+            return any(has_bits(x) for x in v)
+        if isinstance(v, list): return any(has_bits(x) for x in v)
+        return False
+    bits = has_bits(r.stmts)
+    fl = any(s[0] == "store" and s[3][0] == "imm" and s[2] == 4 and nice_float(s[3][1]) is not None for s in flat(r.stmts))
+    inv = any(s[0] == "if" and ends_ret(s[2]) and ends_ret(s[3]) for s in r.stmts)
+    tmp = any(c.get("used") for c in r.calls)
+    for m in out:
+        if fl: res.append(m + "f")
+        if bits: res.append(m + "b")
+        res.append(m)
+        if swap: res.append(m + "x")
+        if inv: res.append(m + "i"); bits and res.append(m + "bi")
+        if tmp: res.append(m + "t")
+    return res
+
+def lift(a, ins, ann, ctor=None):
+    r = run(ins, ann, ctor=ctor)
+    if ctor:
+        st = [x[0] for x in flat(r.stmts)]
+        if st.count("basector") != 1 or st.count("vtstore") != 1 or st[0] != "basector": raise Unsupported("ctor shape")
+        if any(x[0] == "ret" and x[1] != ("this",) for x in r.rets) or any(x[0] == "tail" for x in r.rets): raise Unsupported("ctor ret")
+    used = set()
+    def scan(v):
+        if isinstance(v, tuple):
+            if v and v[0] in ("arg", "argf", "argi") and isinstance(v[1], int): used.add(v[1])
+            for x in v: scan(x)
+        elif isinstance(v, list):
+            for x in v: scan(x)
+        elif isinstance(v, dict):
+            if isinstance(v.get("args"), list): scan(tuple(v["args"]))
+            scan(v.get("obj"))
+    for s in flat(r.stmts): scan(s[1:] if s[0] != "if" else s[1])
+    tails = [s[1] for s in r.rets if s[0] == "tail"]
+    member = r.this or (r.retn or 0) > 0
+    if tails:
+        t = tails[0]
+        if isinstance(t["args"], int): nargs_opts = [t["args"]]
+        elif r.retn is not None: nargs_opts = [r.retn // 4] if member else [max(used) + 1 if used else 0]
+        else: nargs_opts = [0] if not r.frame else [1, 2, 3]
+        if t["conv"] == "this" and t["obj"][0] == "this": member = True
+        if r.retn and nargs_opts != [r.retn // 4]: raise Unsupported("tail arg count")
+    else:
+        if member: nargs_opts = [(r.retn or 0) // 4]
+        else: nargs_opts = [max(used) + 1 if used else 0]
+        if member and used and max(used) >= nargs_opts[0]: raise Unsupported("arg beyond ret n")
+    out = []
+    for n in nargs_opts:
+        for mode in variants(r):
+            out.append((mode, member, n))
+    return r, out
