@@ -52,6 +52,9 @@ pattern was proven.
   whose address is passed to a call and that is read afterwards never shares (scope blocks don't
   help). `__declspec(noalias)` on the callee lifts that (`0x77ce70`, `argc` from `0x77a520`).
   Locals declared outside a loop can land differently from ones declared inside.
+- **Parameters reused as variables:** a local whose address is taken only lands in the parameter's
+  stack slot if the source reuses the parameter itself (`Func(0x20, &pad)`, `GetState(10, &lParam)`);
+  a fresh local gets its own frame slot (`0x77c950`, `0x77c230`).
 - **Adjacent member stores merge:** `o.a = 0; o.b = 0;` on adjacent byte members becomes one
   `mov WORD PTR` (using the zero register if there is one). Separate globals are never merged, so a
   word store over two byte flags means they are members of one object (`0x77ce70`, 0xc33995).
@@ -61,6 +64,10 @@ pattern was proven.
 - **Unsigned → x87:** `fild` + `jns` + `fadd 2^32`. Constant width gives the target type:
   `fadd DWORD` = `(float)u`, `fadd QWORD` = `(double)u` (`0x50e870`). x87 temporaries are not
   rounded to float in between.
+- C++ `<math.h>` float overloads (`fabs`, `sin`, `cos` on a float) round through a float temp
+  (`fstp DWORD [tmp]; fld DWORD [tmp]`) after the call/`fabs` (`0x77c950`).
+- **`fadd QWORD` with a double whose bytes are a widened float** (`000000606666d63f` = 0.35f) comes from
+  a float literal (`x += 0.35f`), not `0.35`: ./match masks the constant, `tools/relocs.py` catches it (`0x4b9770`).
 - `bool` returns are `mov al,..`; Ghidra shows them as `CONCAT31(...)`.
 
 ## Functions the compiler generates
@@ -82,9 +89,27 @@ pattern was proven.
 - **Trivial virtual overrides match in bulk:** `mov eax,N; ret`, `xor al,al; ret 4`, `fld [const]; ret`,
   `mov eax,[ecx+K]; ret` compile 1:1 from one-line bodies once the base declares the slot with the right
   signature (`ret imm` = arg bytes; `al` = bool, `eax` = int/pointer, `fld` = float). 156 CEvent slots
-  matched first try from a generator (`build/lowhang/gen.py`, `0x4b3370–0x4b9905`).
+  matched first try from a generator (`build/lowhang/gen.py`, `0x4b3370–0x4b9905`), and 312 CTask-family
+  slots across 82 rows (see `build/lowhang/README.md`).
 - **A derived dtor that is only `mov [ecx],<base vtable>; ret`** (e.g. `0x4b3c80`) means the base dtor
-  is inline and empty (`virtual ~CEvent() {}`); an out-of-line base dtor would be called instead. (Inferred, not yet proven by a match.)
+  is inline and empty (`virtual ~CEvent() {}`); the derived vtable store is dead and dropped. Proven on
+  the CEvent row: 43 dtors + their `??_G`. The inline base dtor's own out-of-line copy (`0x4b3770`)
+  is emitted by any TU that emits a derived vtable; annotate it with `target:`.
+- **Class-specific `operator delete` into a pool:** `??_G` that ends in `sub ptr,[pool]; imul magic`
+  (or `sar 7`) / `or byte [flags+i],0x80` / `cmp firstFree` is an inline
+  `static void operator delete(void* p) { pool->Delete((Slot*)p); }` with `Slot` the slot size
+  (`include/Pool.h`; events `0x4c0bb0`, 0x44 slots). If `??_G` instead does `push esi; call X; add esp,4`,
+  operator delete is out of line (tasks, `0x639c10`).
+- **`??_G` only exists where the vtable is emitted**, i.e. in a TU that defines a ctor (or a dtor that
+  keeps the vtable store). A dtor-only file gets no `??_G`, and an inline dtor's copy is not emitted
+  without it either. `??_G` may sit outside the row of its ctors (events: `0x4bd420+`).
+- **Implicit vs user-declared inline dtor:** with an out-of-line base dtor, `??_GX` of a class with an
+  *implicit* dtor skips the `mov [esi],<X vtable>`; the original's store means `~X() {}` was declared
+  (tasks, `0x65a560`). An out-of-line `X::~X() {}` would be called from `??_G` instead of inlined.
+- **Template members emitted in declaration order, unused ones included** = explicit instantiation
+  (`template struct ObjectPool<CTaskPoolSlot>;`, `0x639ae0-0x639be0`).
+- **Switch with a preset result:** `xor al,al` before the jump table and every case storing the result
+  then `break` (not `return`) gave the original's 4-entry table (`0x500470`).
 
 ## Idioms seen in this codebase
 

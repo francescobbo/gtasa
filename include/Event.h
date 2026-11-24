@@ -1,11 +1,20 @@
 #pragma once
+#include "Pool.h"
 // Base of the AI event classes (RTTI: CEvent).
 // Layout seen in CEventInWater ctor @0x4b8c80. Field/method names are
 // placeholders until verified against another source.
+// Events are freed into a pool of 0x44-byte slots (pool pointer at 0xc018c4); see operator delete.
+struct CEventPoolSlot { char data[0x44]; };
+extern ObjectPool<CEventPoolSlot>* g_eventPool; // 0xc018c4
+
 class CEvent {
 public:
     CEvent() : field_4(0), field_8(false) {}
-    virtual ~CEvent(); // vtable has 16 slots (build/classes.tsv); only declared ones are needed to match
+    // Inline and empty: derived dtors end in a plain `mov [ecx],0x8a4584` (0x4b3c80), and its
+    // out-of-line copy is 0x4b3770. vtable has 16 slots; only declared ones are needed to match.
+    virtual ~CEvent() {}
+    // Class-specific delete into the event pool, inlined into every ??_G (0x4c0bb0).
+    static void operator delete(void* p) { g_eventPool->Delete((CEventPoolSlot*)p); }
     // Slots 1..15 in vtable order (0x8a4584). Names are slot placeholders; signatures from the
     // trivial overrides (ret imm = args, al = bool, eax = int/pointer, fld = float).
     virtual int   Vfunc1() = 0;     // a per-class constant (unique small int per event class)
