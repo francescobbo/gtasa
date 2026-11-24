@@ -403,7 +403,7 @@
 007986b0 007f5b85      -  lib   d3dx9  (static D3DX incl. HLSL compiler; frame-pointer + strings evidence)
 007f5b85 00840ca0      -  lib   libpng+zlib  (libpng 1.0.12 strings)
 00840ca0 00841eb0      -  ?     unit_840ca0  (frame-pointer code between libs)
-00841eb0 00852efd      -  lib   cpudetect  (GenuineIntel strings; maybe RenderWare)
+00841eb0 00852efd      -  lib   qtmlclient+?  (QuickTime static glue: selector stubs jmp via dispatcher 0x95a34c, e.g. 0x84d550; plus CPU detection strings)
 0085325f 00883308   1038  crt   libcmt  (link, don't decompile)
 00883308 0089df32   4471  eh    funclets  (.text$x: compiler-generated EH cleanup of game functions)
 0089f000 0089f07f      1  ?     other section (_rwcseg/_TEXT_HA)

@@ -1,8 +1,8 @@
 #pragma once
 // RTTI: CAEDataStream (vtable 0x8a8ce0). Only members used by matched code are declared.
 // Method names describe behaviour seen at the call sites (unverified).
-// vtable has 14 slots = IUnknown(3) + ISequentialStream(2) + IStream(9): likely implements
-// IStream (inferred from the count only). The destructor is NOT virtual: CAEStreamingDecoder's
+// Implements IStream (RTTI bases: IStream, ISequentialStream, IUnknown; 14 vtable slots).
+// The destructor is NOT virtual: CAEStreamingDecoder's
 // dtor deletes it with a direct ~CAEDataStream call + operator delete.
 class CAEDataStream {
 public:
