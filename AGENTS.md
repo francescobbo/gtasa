@@ -92,7 +92,32 @@ The target exe is not copied here. Tools read `~/Projects/gta-sa/gta-sa.exe`
   (matches) – unidiomatic, so the natural source is still unknown. Watch for this pattern elsewhere.
 - **Parallel agents:** stage explicit paths (`git add <files>`), never `git add -A`, while another
   agent works in the tree.
-- **First complete unit:** `src/unit_50e7b0.cpp` (CAEWaveDecoder, 10/10).
+- **Unreferenced functions are usually out-of-line copies of inlines.** MSVC emits a COMDAT copy of
+  an inline function even when every call is inlined: Windows SDK inlines (`IsEqualGUID`,
+  `HRESULT_FROM_WIN32`), implicit ctors of COM interfaces (`mov eax,ecx; ret`), inline ctor/dtor of a
+  file-scope global, and inline getters called from an inline virtual. Explains the "dead" trivial
+  functions inside units. A `??_G` appears even for a non-virtual dtor.
+- **Calling an inline vs writing its body differs:** `Seek(0, SEEK_SET)` matched where the inlined
+  `SetFilePointer` call didn't (`CAEDataStream::Initialise`). Prefer calling the helper.
+- **Constant on the left matters:** `noErr == err`, `IID_IUnknown == riid` produce different code
+  (zero in a register, argument order) than `err == noErr`. Same "materialised zero" family as the
+  Vorbis `ebx` case – try it before aggregate tricks.
+- **Loop rotation:** a plain `while (done < size)` gets its test duplicated; the original kept one test
+  at the top. `HRESULT hr = S_OK; while (SUCCEEDED(hr) && done < size) { hr = ...; }` reproduces the
+  un-rotated shape (`0x5123d0`).
+- **Branch layout:** `if (SUCCEEDED(x)) {...} else {...}` vs early return changes block order; nested
+  success-ifs merge all `return false` paths into one.
+- **Release idiom used throughout:** `if (p) p->Release(); p = NULL;` (the NULL store is outside the if).
+- **Local sizes shift the frame:** an unused local struct must have its exact original size (0x44 for
+  `ExtendedSoundComponentData`) or every other local moves.
+- **Original bugs are kept** (uninitialised handle in `CAEQTDecoder::GetSoundDescriptionInfo`, wrapping
+  clamp in `CAEDataStream::FillBuffer`) – mark them `// sic`.
+- **Third-party APIs:** QuickTime calls go through static glue stubs (cdecl, `mov eax,selector; jmp
+  [dispatcher]`), declared in `include/qtml_min.h` with real names where evidence exists.
+  `CAEQTDecoder` is Apple's "ConvertMovieSndTrack" sample nearly verbatim. Windows Media: real
+  `wmsdk.h` interfaces; `wmvcore.dll` is loaded dynamically (`0x512720`, handle `0xbfb098`).
+- **Audio units so far** (`src/audio/`): AEWaveDecoder, AEStreamingDecoder (done); AEVorbisDecoder,
+  AEDataStream, AEQTDecoder, AEWMADecoder (wip, see `units.txt`). 93/95 functions match.
 - **Symbols:** none shipped (PDB path only: `F:\GTASA_PC\sa\sa_pc\sa_PC_fin_d3d9.pdb`).
   ~557 RTTI class names: vtable[-1] → Complete Object Locator → +0xc type descriptor → name at +8.
   Ghidra applies these (e.g. `CEventInWater::vftable`).

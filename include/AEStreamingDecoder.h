@@ -1,7 +1,7 @@
 #pragma once
 // RTTI: CAEStreamingDecoder (vtable 0x8a9104): abstract, slots 0-5 and 7 are _purecall.
 // Slot names describe behaviour seen in CAEWaveDecoder (unverified).
-class CAEDataStream;
+#include "AEDataStream.h"
 
 class CAEStreamingDecoder {
 public:
@@ -14,7 +14,8 @@ public:
     virtual int      GetSampleRate() = 0;                   // slot 5
     virtual ~CAEStreamingDecoder();                         // slot 6, 0x4fe370 (other unit)
     virtual int      GetStreamID() = 0;                     // slot 7
-    virtual int      Slot8();                               // slot 8, 0x4f2a70 (other unit)
+    // slot 8, 0x4f2a70: inline, emitted in AEQTDecoder.cpp (first user in link order)
+    virtual int      Slot8() { if (field_4) return (int)field_4->field_24; return 0; }
 
     CAEDataStream* field_4; // +0x4
 };

@@ -63,9 +63,9 @@
 004e1ae0 004e20f2     16  class CAEAudioChannel  CAEAudioChannel
 004e20f2 004e4ae0     87  ?     unit_4e20f2
 004e4ae0 004e4c3b      1  class CAECollisionAudioEntity  CAECollisionAudioEntity
-004e4c3b 004e6d30     32  ?     unit_4e4c3b
-004e6d30 004e713f     18  class CAEDataStream  CAEDataStream
-004e713f 004e7520      4  ?     unit_4e713f
+004e4c3b 004e6b10     ?  ?     unit_4e4c3b
+004e6b10 004e7140     34  wip   audio/AEDataStream.cpp  CAEDataStream  (33/34: COM Seek 0x4e6da0 95%; incl. SDK inline copies; +global init 0x899ed0/dtor 0x89d570; 0x4e7140 unowned)
+004e7140 004e7520      ?  ?     unit_4e7140  (0x4e7140 `lea eax,[ecx+0x24]; ret` unreferenced, owner unknown)
 004e7520 004e7668      1  class CAEDoorAudioEntity  CAEDoorAudioEntity
 004e7668 004e7670      0  ?     unit_4e7668
 004e7670 004e76bc      1  class CAEExplosionAudioEntity  CAEExplosionAudioEntity
@@ -80,7 +80,7 @@
 004f1760 004f2820     18  ?     unit_4f1760
 004f2820 004f28bf      1  class CAEPoliceScannerAudioEntity  CAEPoliceScannerAudioEntity
 004f28bf 004f2a20      1  ?     unit_4f28bf
-004f2a20 004f321f     16  class CAEQTDecoder  CAEQTDecoder
+004f2a20 004f321f     18  wip   audio/AEQTDecoder.cpp  CAEQTDecoder  (17/18: unreferenced getter 0x4f2a60 TODO; based on Apple sample ConvertMovieSndTrack)
 004f321f 004f8340     55  ?     unit_4f321f
 004f8340 004f86c5      1  class CAEScriptAudioEntity  CAEScriptAudioEntity
 004f86c5 004fcb00     52  ?     unit_4f86c5
@@ -104,7 +104,7 @@
 005105d8 00511160      3  ?     unit_5105d8
 00511160 00511fb8      1  class CAEWeatherAudioEntity  CAEWeatherAudioEntity
 00511fb8 00512320      1  ?     unit_511fb8
-00512320 00512af7     14  class CAEWMADecoder  CAEWMADecoder
+00512320 00512af7     14  wip   audio/AEWMADecoder.cpp  CAEWMADecoder  (13/14: FillBuffer 0x5123d0 74%, esi/edi swapped; loads wmvcore.dll)
 00512af7 00512c10      2  ?     unit_512af7
 00512c10 00512cae      4  class CAEAudioEntity  CAEAudioEntity
 00512cae 00515120    112  ?     unit_512cae

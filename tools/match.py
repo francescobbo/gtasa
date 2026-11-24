@@ -86,7 +86,7 @@ def disasm(blob, vma):
             for l in out.splitlines() if re.match(r"\s+[0-9a-f]+:\t", l)]
 
 
-ANNOT = re.compile(r"^\s*//\s*0x([0-9a-fA-F]+)\b(?:.*?target:\s*(\S+))?")
+ANNOT = re.compile(r"^\s*//\s*0x([0-9a-fA-F]+)\s*(?:target:\s*(\S+))?\s*$")  # address alone, optional target
 
 
 def annotations():
