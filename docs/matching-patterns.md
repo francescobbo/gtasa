@@ -79,6 +79,13 @@ pattern was proven.
 - Functions with no stack args and no locals get no `push ebp` even under `/Oy-` – not a flag.
 - `/EHsc`: dtors with base dtors to unwind set up `fs:0` frames.
 
+- **Trivial virtual overrides match in bulk:** `mov eax,N; ret`, `xor al,al; ret 4`, `fld [const]; ret`,
+  `mov eax,[ecx+K]; ret` compile 1:1 from one-line bodies once the base declares the slot with the right
+  signature (`ret imm` = arg bytes; `al` = bool, `eax` = int/pointer, `fld` = float). 156 CEvent slots
+  matched first try from a generator (`build/lowhang/gen.py`, `0x4b3370–0x4b9905`).
+- **A derived dtor that is only `mov [ecx],<base vtable>; ret`** (e.g. `0x4b3c80`) means the base dtor
+  is inline and empty (`virtual ~CEvent() {}`); an out-of-line base dtor would be called instead. (Inferred, not yet proven by a match.)
+
 ## Idioms seen in this codebase
 
 - COM release: `if (p) p->Release(); p = NULL;` (NULL store outside the if).
