@@ -1,0 +1,6 @@
+# toolchain and generated state (rebuild per AGENTS.md "Setup from scratch")
+/msvc/
+/prefix/
+/ghidra/
+/build/
+__pycache__/

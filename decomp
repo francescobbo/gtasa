@@ -1,0 +1,7 @@
+#!/bin/sh
+# Print Ghidra's decompiled C for one or more addresses: ./decomp 4b2380 44ac20
+D=$(dirname "$(readlink -f "$0")")
+args=""; for a in "$@"; do args="$args 0x${a#0x}"; done
+/opt/ghidra/support/analyzeHeadless "$D/ghidra" gta-sa -process gta-sa.exe -noanalysis -readOnly \
+  -scriptPath "$D/tools/ghidra" -postScript Decomp.java $args 2>/dev/null \
+  | sed -n '/^\/\/ ====/,/^INFO  ANALYZING\|^INFO  REPORT/p' | grep -vE '^INFO '

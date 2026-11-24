@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Byte-compare reconstructed functions against gta-sa.exe.
+
+Usage: match.py [<addr>] [--flags "/O2 /Oy- /Gy"]
+  <addr>   match one function (prints a diff on mismatch)
+  no addr  match every annotated function in src/ and print a summary
+
+A function is annotated by a comment on the line above its definition:
+    // 0x4b2380
+    void CThing::SetBit5(bool v) { ... }
+The mangled name is derived from the definition; for overloads or operators
+give it explicitly: `// 0x4b2380 target: ?SetBit5@CThing@@QAEX_N@Z`.
+Bytes covered by relocations (calls, global addresses) are masked.
+"""
+import difflib, os, re, struct, subprocess, sys, tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EXE = os.path.expanduser(os.environ.get("GTA_EXE", "~/Projects/gta-sa/gta-sa.exe"))
+DEFAULT_FLAGS = "/nologo /c /O2 /Oy- /Gy"
+
+
+def win(path):
+    return "Z:" + path.replace("/", "\\")
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+
+
+def pe_sections(data):
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    nsec = struct.unpack_from("<H", data, pe + 6)[0]
+    optsz = struct.unpack_from("<H", data, pe + 20)[0]
+    base = struct.unpack_from("<I", data, pe + 24 + 28)[0]
+    out, off = [], pe + 24 + optsz
+    for i in range(nsec):
+        name = data[off:off + 8].rstrip(b"\0").decode(errors="replace")
+        vsize, va, rsize, raw = struct.unpack_from("<IIII", data, off + 8)
+        out.append((name, base + va, max(vsize, rsize), raw))
+        off += 40
+    return out
+
+
+def exe_bytes(data, addr, n):
+    for name, va, size, raw in pe_sections(data):
+        if va <= addr < va + size:
+            o = raw + addr - va
+            return data[o:o + n]
+    sys.exit(f"address {addr:#x} not in any section")
+
+
+def coff(data):
+    """Minimal COFF .obj parser: sections, function symbols, relocations."""
+    nsec = struct.unpack_from("<H", data, 2)[0]
+    symptr, nsym = struct.unpack_from("<II", data, 8)
+    secs = []
+    for i in range(nsec):
+        off = 20 + i * 40
+        name = data[off:off + 8].rstrip(b"\0").decode(errors="replace")
+        size, raw, relptr = struct.unpack_from("<III", data, off + 16)
+        nrel = struct.unpack_from("<H", data, off + 32)[0]
+        rels = [struct.unpack_from("<IIH", data, relptr + j * 10) for j in range(nrel)]
+        secs.append(dict(name=name, data=data[raw:raw + size], rels=rels))
+    strtab = symptr + nsym * 18
+    syms, i = [], 0
+    while i < nsym:
+        off = symptr + i * 18
+        raw = data[off:off + 8]
+        if raw[:4] == b"\0\0\0\0":
+            s = strtab + struct.unpack_from("<I", raw, 4)[0]
+            name = data[s:data.index(b"\0", s)].decode()
+        else:
+            name = raw.rstrip(b"\0").decode(errors="replace")
+        value, secno, typ, cls, naux = struct.unpack_from("<IhHBB", data, off + 8)
+        syms.append(dict(name=name, value=value, sec=secno, func=(typ >> 4) == 2, cls=cls))
+        i += 1 + naux
+    return secs, syms
+
+
+def disasm(blob, vma):
+    with tempfile.NamedTemporaryFile(suffix=".bin") as f:
+        f.write(blob); f.flush()
+        out = run(["objdump", "-D", "-b", "binary", "-m", "i386", "-M", "intel",
+                   f"--adjust-vma={vma:#x}", f.name]).stdout
+    return [re.sub(r"^\s*[0-9a-f]+:\s*", "", l).rstrip()
+            for l in out.splitlines() if re.match(r"\s+[0-9a-f]+:\t", l)]
+
+
+ANNOT = re.compile(r"^\s*//\s*0x([0-9a-fA-F]+)\b(?:.*?target:\s*(\S+))?")
+
+
+def annotations():
+    """Yield (addr, src, mangled-or-None, prefix-or-None) for every annotated function."""
+    for dirpath, _, files in os.walk(os.path.join(ROOT, "src")):
+        for f in sorted(files):
+            if not f.endswith((".cpp", ".c")):
+                continue
+            src = os.path.join(dirpath, f)
+            lines = open(src).read().splitlines()
+            for i, l in enumerate(lines):
+                m = ANNOT.match(l)
+                if not m:
+                    continue
+                nxt = next((x for x in lines[i + 1:] if x.strip()), "")
+                yield int(m.group(1), 16), src, m.group(2), mangled_prefix(nxt)
+
+
+def mangled_prefix(line):
+    """'bool CFoo::Bar(int)' -> '?Bar@CFoo@@'; ctor/dtor -> '??0CFoo@@' / '??1CFoo@@'."""
+    m = re.search(r"([\w:~]+)\s*\(", line)
+    if not m:
+        return None
+    parts = m.group(1).split("::")
+    fn, scopes = parts[-1], parts[:-1]
+    tail = "".join(x + "@" for x in reversed(scopes)) + "@"
+    if scopes and fn == scopes[-1]:
+        return "??0" + "".join(x + "@" for x in reversed(scopes)) + "@"
+    if scopes and fn == "~" + scopes[-1]:
+        return "??1" + "".join(x + "@" for x in reversed(scopes)) + "@"
+    return "?" + fn + "@" + tail
+
+
+_compiled = {}
+
+
+def compile_unit(src, flags):
+    if src in _compiled:
+        return _compiled[src]
+    build = os.path.join(ROOT, "build")
+    os.makedirs(build, exist_ok=True)
+    obj = os.path.join(build, os.path.splitext(os.path.basename(src))[0] + ".obj")
+    if os.path.exists(obj):
+        os.remove(obj)
+    inc = "/I" + win(os.path.join(ROOT, "include"))
+    r = run([os.path.join(ROOT, "cl"), *flags.split(), inc, "/Fo" + win(obj), win(src)])
+    msgs = [l for l in (r.stdout + r.stderr).splitlines()
+            if l.strip() and not re.match(r"(MESA|pci id)", l) and l.strip() != os.path.basename(src)]
+    res = (coff(open(obj, "rb").read()) if os.path.exists(obj) else None, msgs)
+    _compiled[src] = res
+    return res
+
+
+def compare(addr, src, target, prefix, flags, exe, verbose):
+    """Return (ok, summary line)."""
+    parsed, msgs = compile_unit(src, flags)
+    if verbose:
+        for m in msgs:
+            print(m)
+    if parsed is None:
+        return False, f"{addr:#x}  compile failed ({os.path.basename(src)})"
+    secs, syms = parsed
+    funcs = [s for s in syms if s["func"] and s["sec"] > 0 and s["cls"] == 2]
+    if target:
+        funcs = [s for s in funcs if s["name"] == target]
+    elif prefix:
+        funcs = [s for s in funcs if s["name"].startswith(prefix)]
+    if len(funcs) != 1:
+        return False, (f"{addr:#x}  can't pick function ({prefix or target}): found "
+                       + (", ".join(s["name"] for s in funcs) or "none") + "; add `target:`")
+    fn = funcs[0]
+    sec = secs[fn["sec"] - 1]
+    start = fn["value"]
+    # function ends at the next symbol in the same section, or section end
+    ends = sorted(s["value"] for s in syms if s["sec"] == fn["sec"] and s["value"] > start)
+    end = ends[0] if ends else len(sec["data"])
+    mine = bytearray(sec["data"][start:end])
+    theirs = bytearray(exe_bytes(exe, addr, len(mine)))
+
+    masked = set()
+    for va, _, _ in sec["rels"]:
+        for k in range(va - start, va - start + 4):
+            if 0 <= k < len(mine):
+                masked.add(k)
+    for k in masked:
+        mine[k] = theirs[k]  # reloc slots: take the original's address so diff lines line up
+
+    same = sum(a == b for a, b in zip(mine, theirs))
+    name = f"{fn['name']}  {len(mine)}b"
+    if mine == theirs:
+        return True, f"{addr:#x}  MATCH   {name}"
+    line = f"{addr:#x}  {100 * same / len(mine):5.1f}%  {name}"
+    if verbose:
+        print(f"{line}, {len(masked)} masked (relocs)\n")
+        a, b = disasm(bytes(theirs), addr), disasm(bytes(mine), addr)
+        for l in difflib.unified_diff(a, b, "original", "mine", lineterm="", n=3):
+            print(l)
+    return False, line
+
+
+def main():
+    args = sys.argv[1:]
+    flags = DEFAULT_FLAGS
+    if "--flags" in args:
+        i = args.index("--flags")
+        flags = "/nologo /c " + args[i + 1]
+        del args[i:i + 2]
+    exe = open(EXE, "rb").read()
+    found = sorted(annotations())
+    seen = {}
+    for a, src, *_ in found:
+        if a in seen:
+            sys.exit(f"{a:#x} annotated twice: {seen[a]} and {src}")
+        seen[a] = src
+    if args:
+        addr = int(args[0], 16)
+        hit = [x for x in found if x[0] == addr]
+        if not hit:
+            sys.exit(f"no `// {addr:#x}` annotation in src/")
+        ok, line = compare(*hit[0], flags, exe, verbose=True)
+        print(line)
+        sys.exit(0 if ok else 1)
+    n_ok = 0
+    for x in found:
+        ok, line = compare(*x, flags, exe, verbose=False)
+        n_ok += ok
+        print(line)
+    print(f"\n{n_ok}/{len(found)} functions match")
+    sys.exit(0 if n_ok == len(found) else 1)
+
+
+if __name__ == "__main__":
+    main()
