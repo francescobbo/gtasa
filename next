@@ -1,0 +1,3 @@
+#!/bin/sh
+# Build our exe, run it, print the first missing function. See docs/exe-build.md.
+exec python3 -I "$(dirname "$(readlink -f "$0")")/tools/exe/next.py" "$@"

@@ -15,9 +15,10 @@ The exe is not in the repo. Tools read `~/Projects/gta-sa/gta-sa.exe` (override:
 | `units.txt` | **The unit map and status**: address range → unit, kind (`done`/`wip`/`class`/`?`/`lib`/`crt`/`eh`), notes. Curated by hand. |
 | `match` | `./match [addr]` – compile + byte-compare one function (diff on mismatch) or all. Exit 0 = all match. |
 | `decomp` | `./decomp <addr>…` – Ghidra pseudo-C, a draft only. |
+| `next` | `./next` – build **our own exe** (src/ + stubs for every unwritten function + the original's data), run it in the game folder, report the first missing function with its call stack. See `docs/exe-build.md`. |
 | `cl` | MSVC 16.00.40219.01 + Windows SDK 7.1 under Wine. Paths must be `Z:\...`. |
 | `tools/` | `match.py`, `relocs.py` (checks every relocation in matched functions points at the original's target), `permute.py` (random source permuter for one function), `classmap.py` (RTTI → `build/classes.tsv`), `unitmap.py`, `libscan.py`, `ghidra/*.java`. |
-| `docs/` | `matching-patterns.md` (**read when stuck**), `binary-facts.md` (what's where and why we believe it), `roadmap.md`, `setup.md`, `audio-formats.md`. |
+| `docs/` | `matching-patterns.md` (**read when stuck**), `binary-facts.md` (what's where and why we believe it), `roadmap.md`, `setup.md`, `audio-formats.md`, `exe-build.md`. |
 | `build/` | Generated: `.obj`s, `functions.tsv`, `classes.tsv`, `libcmt_hits.txt`. Safe to delete (see `docs/setup.md` to regenerate). |
 | `msvc/`, `prefix/`, `ghidra/` | Toolchain, Wine prefix, Ghidra project. Not in git, don't edit. |
 
