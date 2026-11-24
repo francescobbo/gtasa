@@ -39,7 +39,8 @@ def main():
     shutil.copy(os.path.join(B, NAME + ".exe"), exe)
     if os.path.exists(log):
         os.remove(log)
-    env = dict(os.environ, WINEDLLOVERRIDES="d3d9=n", WINEPREFIX=os.path.join(GAME, "prefix"), WINEDEBUG="-all")
+    env = dict(os.environ, WINEDLLOVERRIDES="d3d9=n", WINEPREFIX=os.path.join(GAME, "prefix"), WINEDEBUG="-all",
+               GTA_WATCHDOG=str(max(5, timeout - 10)))
     print(f"run (timeout {timeout}s)", flush=True)
     try:
         r = subprocess.run(["wine", NAME + ".exe"], cwd=GAME, env=env, capture_output=True, text=True,
@@ -95,6 +96,9 @@ def main():
         elif f[0] == "CRASH":
             print(l)
             print("  at " + sym(int(f[3], 16)))
+        elif f[0] == "HANG":
+            print(l + "  (watchdog: still running after GTA_WATCHDOG seconds)")
+            print("  at " + sym(int(f[2], 16)))
         elif f[0] == "CALLER":
             print("  called from " + sym(int(f[1], 16)))
         elif f[0] == "FRAME":

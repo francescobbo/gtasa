@@ -7,6 +7,7 @@
 void *_ReturnAddress(void);
 #pragma intrinsic(_ReturnAddress)
 #include <stdio.h>
+#include <stdlib.h>
 /* GUID definitions our code references (what dxguid.lib would provide; SDK 7.1 has none) */
 #include <initguid.h>
 #define DIRECTINPUT_VERSION 0x0800
@@ -84,10 +85,53 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
+/* Watchdog: after GTA_WATCHDOG seconds (set by next.py) the main thread is suspended and its EIP and
+   EBP walk are logged as HANG, so a hang (endless loop, modal dialog) shows where it is. */
+static HANDLE g_main;
+
+static DWORD WINAPI watchdog(void *secs)
+{
+    char buf[128];
+    CONTEXT c;
+    Sleep((DWORD)(size_t)secs * 1000);
+    SuspendThread(g_main);
+    c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
+    GetThreadContext(g_main, &c);
+    sprintf(buf, "HANG at %08x eax=%08x ecx=%08x esp=%08x\n", c.Eip, c.Eax, c.Ecx, c.Esp);
+    out(buf);
+    walk((void **)c.Ebp);
+    sprintf(buf, "SKIPPED_INITS %d\n", g_skipped);
+    out(buf);
+    ExitProcess(0x48);
+    return 0;
+}
+
+/* CRT invalid-parameter reports (_invoke_watson would start a debugger under Wine and hang) */
+static void __cdecl on_invalid_param(const wchar_t *e, const wchar_t *f, const wchar_t *file, unsigned line,
+                                     uintptr_t r)
+{
+    char buf[128];
+    void **ebp_;
+    __asm mov ebp_, ebp
+    sprintf(buf, "CRASH c0000417 at %08x (CRT invalid parameter) eax=0 ecx=0 edx=0 esp=0\n", (unsigned)ebp_[1]);
+    out(buf);
+    walk((void **)ebp_[0]);
+    sprintf(buf, "SKIPPED_INITS %d\n", g_skipped);
+    out(buf);
+    ExitProcess(0xc5);
+}
+
 static int __cdecl rt_init(void)
 {
+    char v[16];
     out("START\n");
     SetUnhandledExceptionFilter(on_crash);
+    _set_invalid_parameter_handler(on_invalid_param);
+    if (GetEnvironmentVariableA("GTA_WATCHDOG", v, sizeof v) && atoi(v) > 0) {
+        DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_main, 0, FALSE,
+                        DUPLICATE_SAME_ACCESS);
+        CreateThread(NULL, 0, watchdog, (void *)(size_t)atoi(v), 0, NULL);
+    }
     return 0;
 }
 

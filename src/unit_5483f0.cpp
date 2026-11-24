@@ -109,6 +109,10 @@ int FileRead(FILE* f, void* buf, int size) { return fread(buf, 1, size, f); }
 // 0x548930
 bool FileSeek(FILE* f, long offset, int origin) { return fseek(f, offset, origin) ? true : false; }
 
+// fgets; true if a line was read.
+// 0x548950
+bool FileReadLine(FILE* f, char* buf, int size) { return fgets(buf, size, f) ? true : false; }
+
 // 0x548970
 int FileClose(FILE* f) { return fclose(f); }
 

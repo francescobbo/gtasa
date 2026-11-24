@@ -48,6 +48,19 @@ LIBCODE = [(0x77d704, 0x7986b0, "RenderWare 3.6 world/plugins/toolkits (no frame
            (0x89f000, 0x89f451, "_rwcseg: RenderWare hand-written assembly")]
 
 
+# CRT functions libscan.py left out (short wrappers with several identical candidates), called from
+# library code. Identified by masked bytes + the call target (tools: crtid in the bring-up notes):
+# fread -> _fread_s; operator delete -> _free; floor/ceil -> __floor_default/__ceil_default;
+# _CI* by the x87 fallback (fsqrt+fpatan = asin, + fxch = acos; fptan = tan; two args = pow) or the
+# name in the descriptor table (sinh/cosh/tanh/fmod); atol -> _strtol; atoi = jmp atol;
+# _vsnprintf -> __vsnprintf_l; atof -> __atof_l; strtod -> __strtod_l; memmove (memcpy is identical).
+CRT_MANUAL = {0x8573b4: "_fread", 0x8534bd: "??3@YAXPAX@Z", 0x853c10: "_floor", 0x857830: "_ceil",
+              0x8545b0: "__CIasin", 0x854db0: "__CIacos", 0x854b20: "__CIpow", 0x857060: "__CItan",
+              0x856580: "_memmove", 0x858119: "_atof", 0x85b33b: "__vsnprintf", 0x85bb54: "_strtod",
+              0x854f73: "_atol", 0x854fa2: "_atoi", 0x85b6f8: "__CIsinh", 0x85b702: "__CIcosh",
+              0x85b709: "__CItanh", 0x85b71a: "__CIfmod", 0x85be70: "_strlen"}
+
+
 def in_lib(a):
     return any(lo <= a < hi for lo, hi, _ in LIBCODE)
 
@@ -566,6 +579,16 @@ def main():
 
     stub_addrs = set()
     crt_name = {a: k for k, v in libcmt_hits.items() for a in v if len(v) == 1 and k in libs["libcmt"]}
+    crt_name.update(CRT_MANUAL)
+    # libcmt_hits matches code with relocations masked, so a narrow/wide pair of thin wrappers
+    # (fopen/_wfopen, printf/wprintf, _getcwd/_wgetcwd) has identical bytes and the scan kept one of
+    # them arbitrarily. The game and RenderWare are ANSI: prefer the narrow name when it exists.
+    for a, k in list(crt_name.items()):
+        m = re.match(r"(_+)w(\w+)$", k)  # __wfopen (C _wfopen) -> _fopen; __wgetcwd -> __getcwd
+        for narrow in ([m.group(1) + m.group(2), m.group(1)[1:] + m.group(2)] if m else []):
+            if narrow in libs["libcmt"]:
+                crt_name[a] = narrow
+                break
     for name, a in data_labels.items():
         n, s = where(a)
         if n is None:

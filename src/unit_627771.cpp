@@ -36,6 +36,12 @@ extern char gSaveFilePrefix[]; // 0xca3c98: "<user files dir>\\GTASAsf" (save fi
 // 0x636e30
 void Func_636e30(const char* dir) { sprintf(gSaveFilePrefix, "%s\\%s", dir, "GTASAsf"); }
 
+struct CVector2_7793e0 { float x, y; };
+void SetMousePosition(CVector2_7793e0* v); // 0x7793e0 (platform/unit_70a21d.cpp)
+
+// 0x6372f0
+void Func_6372f0(CVector2_7793e0* v) { SetMousePosition(v); }
+
 typedef int (*InputHandler)(int event, void* param);
 extern int          gField_ca3dc8; // 0xca3dc8: keyboard handler set
 extern InputHandler gField_ca3dcc; // 0xca3dcc: keyboard handler

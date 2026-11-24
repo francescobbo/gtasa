@@ -22,7 +22,11 @@ MISSING 0x4fec30 ?InitKey@CStreamXorTransform@@QAEXXZ   <- original address + th
 ```
 Annotated functions on the stack also show `(original 0x...)`; at the end `next` prints how many
 original static initializers were skipped.
-A crash prints `CRASH <code> at <addr>` plus the same stack walk. Raw log:
+A crash prints `CRASH <code> at <addr>` plus the same stack walk. A CRT invalid-parameter report
+(`_invoke_watson`, which under Wine would start a debugger and hang) is logged as `CRASH c0000417`
+with the caller's frames. A hang is caught by a watchdog thread: `next.py` sets `GTA_WATCHDOG`
+(timeout - 10 s); when it fires, the main thread is suspended and logged as `HANG at <eip>` plus
+the EBP walk. Raw log:
 `~/Projects/gta-sa/gta-sa-decomp.log`.
 
 ## What goes into the exe
@@ -55,7 +59,14 @@ original exe as-is, one code section per range (`LIBCODE` in `build.py`):
 | `0x841eb0–0x852efd` | QuickTime glue + CPU detection | units.txt |
 | `0x89f000–0x89f451` | `_rwcseg` (RW hand-written assembly) | section name; called from RW (`0x89f404`) |
 
-`0x840ca0–0x841eb0` (frame-pointer code between the libraries) is not carried over. Relocations:
+`0x840ca0–0x841eb0` (frame-pointer code between the libraries) is not carried over. Library code
+calls CRT functions by address; they map to libcmt through `build/libcmt_hits.txt`, with two fixes:
+narrow/wide wrapper pairs that libscan could not tell apart (fopen/_wfopen, printf/wprintf,
+_getcwd/_wgetcwd) resolve to the narrow name, and `CRT_MANUAL` in `build.py` names the short wrappers
+libscan skipped as ambiguous (fread, operator delete, floor, ceil, `_CI*` intrinsics, atoi/atol,
+atof, strtod, _vsnprintf, memmove, strlen; evidence in the comment there). An unidentified CRT
+address shows up as `MISSING` in region CRT: identify it (masked bytes plus the call target) and
+add it to `CRT_MANUAL`. Relocations:
 - `.reloc` sites inside the ranges go through the data-relocation rules (below), plus: targets in a
   library range → section-relative; IAT slots (`call [__imp_X]`) → the SDK import lib's `__imp_`
   symbol (looked up by undecorated name).
@@ -74,8 +85,8 @@ Known: RenderWare's D3D9 raster code calls game functions that Rockstar substitu
 
 Functions that belong to a file another agent owns are written to
 `build/exe/pending/<unit>/<addr>.cpp` (same annotation format, may share a local `.h`). `build.py`
-compiles them into the exe (objects `pending_*.obj`) and scans them for annotations and
-`// 0x...` declaration comments; `./match` ignores them. Merge them into the unit file once it is free.
+compiles them into the exe (objects `pending_*.obj`) and scans them (and their `.h` files) for
+annotations and `// 0x...` declaration comments; `./match` ignores them. Merge them into the unit file once it is free.
 
 ### Stubs
 

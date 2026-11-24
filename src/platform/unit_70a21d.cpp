@@ -8,6 +8,8 @@
 #include "Pool.h"
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
+#include <math.h>
 
 // Same objects as in unit_77aab0.cpp (shared header once unit_77c230.cpp is finished).
 struct CStruct_ca3dc0 {
@@ -57,6 +59,494 @@ bool Func_72a160() {
     Func_781590(0x253f2f8, Func_729860, Func_729d60, Func_729d70);
     return gPlugin_cc60d0 != -1;
 }
+
+struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); };
+
+// 0x72f340
+CRGBA_72f340::CRGBA_72f340(unsigned char r_, unsigned char g_, unsigned char b_, unsigned char a_) {
+    r = r_;
+    g = g_;
+    b = b_;
+    a = a_;
+}
+
+// ---- Font values (DATA\FONTS.DAT, from the strings). Per font 0xd2 bytes: 0xd0 proportional
+// widths, the replacement space character (+0xd0) and the unproportional width (+0xd1).
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+int   FileClose(FILE* f);                           // 0x548970
+void  SetWorkDir(const char* dir);                  // 0x548760
+char* LoadLine(FILE* f);                            // 0x547000
+extern unsigned char gFontProps[2][0xd2];           // 0xcd1e58
+
+// 0x735e20
+bool LoadFontValues() {
+    for (int i = 0; i < 2; i++) {
+        memset(gFontProps[i], 0x14, 0xd1);
+        gFontProps[i][0xd1] = 0x14;
+    }
+    unsigned char font = 0;
+    SetWorkDir("");
+    FILE* f = FileOpen("DATA\\FONTS.DAT", "rb");
+    if (!f)
+        return false;
+    for (char* line = LoadLine(f); line; line = LoadLine(f)) {
+        if (*line == '#' || !*line)
+            continue;
+        char tok[32];
+        int v[8];
+        sscanf(line, "%s", tok);
+        if (!strcmp(tok, "[TOTAL_FONTS]"))
+            sscanf(LoadLine(f), "%d", &v[0]);
+        else if (!strcmp(tok, "[FONT_ID]")) {
+            sscanf(LoadLine(f), "%d", &v[0]);
+            font = (unsigned char)v[0];
+        } else if (!strcmp(tok, "[REPLACEMENT_SPACE_CHAR]")) {
+            sscanf(LoadLine(f), "%d", &v[0]);
+            gFontProps[font][0xd0] = (unsigned char)v[0];
+        } else if (!strcmp(tok, "[PROP]")) {
+            unsigned char* p = gFontProps[font];
+            for (int row = 0; row < 0x1a; row++) {
+                sscanf(LoadLine(f), "%d  %d  %d  %d  %d  %d  %d  %d", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7]);
+                for (int j = 0; j < 8; j++)
+                    *p++ = (unsigned char)v[j];
+            }
+        } else if (!strcmp(tok, "[UNPROP]")) {
+            sscanf(LoadLine(f), "%d", &v[0]);
+            gFontProps[font][0xd1] = (unsigned char)v[0];
+        }
+    }
+    FileClose(f);
+    return true;
+}
+
+// ---- Font settings (placeholder names; one 0x3d-byte block at 0xcd2038).
+extern unsigned char gFontColor[4];   // 0xcd2038
+extern float gFontScaleX;             // 0xcd203c
+extern float gFontScaleY;             // 0xcd2040
+extern float gFont_cd2044;            // 0xcd2044
+extern float gFont_cd2048;            // 0xcd2048
+extern float gFont_cd204c;            // 0xcd204c
+extern unsigned char gFont_cd2050;    // 0xcd2050
+extern unsigned char gFont_cd2051[2]; // 0xcd2051
+extern unsigned char gFont_cd2053;    // 0xcd2053
+extern unsigned char gFont_cd2054;    // 0xcd2054
+extern unsigned char gFont_cd2055;    // 0xcd2055
+extern float gFontAlphaScale;         // 0xcd2058: color alpha is scaled by this / 255 below 255
+extern unsigned char gFont_cd205c[4]; // 0xcd205c
+extern float gFont_cd2060;            // 0xcd2060
+extern float gFont_cd2064;            // 0xcd2064
+extern float gFont_cd2068;            // 0xcd2068
+extern unsigned char gFont_cd206c[2]; // 0xcd206c
+extern unsigned char gFont_cd206e;    // 0xcd206e
+extern unsigned char gFont_cd2073[2]; // 0xcd2073
+
+// 0x736c00
+void Func_736c00(float x, float y) { gFontScaleX = x; gFontScaleY = y; }
+
+// 0x736c70
+void Func_736c70(float a, float b) { gFont_cd2048 = a; gFont_cd204c = b; }
+
+// 0x736c90
+void Func_736c90(float a) { gFont_cd2044 = a; }
+
+// 0x736ca0
+void Func_736ca0(CRGBA_72f340 c) {
+    gFontColor[0] = c.r;
+    gFontColor[1] = c.g;
+    gFontColor[2] = c.b;
+    gFontColor[3] = c.a;
+    if (gFontAlphaScale < 255.0)
+        gFontColor[3] = (unsigned char)(int)((float)(gFontAlphaScale * c.a) / 255.0);
+}
+
+// 0x736d30
+void Func_736d30(unsigned char a) {
+    if (a == 2) {
+        gFont_cd206c[0] = 0;
+        gFont_cd206c[1] = 2;
+    } else if (a == 3) {
+        gFont_cd206c[0] = 1;
+        gFont_cd206c[1] = 1;
+    } else {
+        gFont_cd206c[0] = a;
+        gFont_cd206c[1] = 0;
+    }
+}
+
+// 0x736d70
+void Func_736d70(float a) { gFont_cd2060 = a; }
+
+// 0x736d80
+void Func_736d80(float a) { gFont_cd2064 = a; }
+
+// 0x736d90
+void Func_736d90(float a) { gFont_cd2068 = a; }
+
+// 0x736da0
+void Func_736da0(float a) { gFontAlphaScale = a; }
+
+// 0x736e40
+void Func_736e40(unsigned char a) {
+    gFont_cd2073[0] = 0;
+    gFont_cd2073[1] = 0;
+    gFont_cd206e = a;
+}
+
+// 0x736e80
+void Func_736e80(unsigned char a) { gFont_cd2055 = a; }
+
+// 0x736e90
+void Func_736e90(unsigned char a, unsigned char b) { gFont_cd2053 = a; gFont_cd2054 = b; }
+
+// 0x736eb0
+void Func_736eb0(CRGBA_72f340 c) {
+    gFont_cd205c[0] = c.r;
+    gFont_cd205c[1] = c.g;
+    gFont_cd205c[2] = c.b;
+    gFont_cd205c[3] = c.a;
+}
+
+// 0x736ee0
+void Func_736ee0(unsigned char a) { gFont_cd2050 = a; }
+
+// 0..2 -> (1,0) (0,0) (0,1) at 0xcd2051.
+// 0x736ef0
+void Func_736ef0(unsigned char a) {
+    switch (a) {
+    case 0: gFont_cd2051[0] = 1; gFont_cd2051[1] = 0; break;
+    case 1: gFont_cd2051[0] = 0; gFont_cd2051[1] = 0; break;
+    case 2: gFont_cd2051[0] = 0; gFont_cd2051[1] = 1; break;
+    }
+}
+
+
+// Returns 1 (called with the main RenderWare camera by 0x518880).
+// 0x73b7c0
+int Func_73b7c0(void* cam) { return 1; }
+
+int  AddTxdSlot(const char* name); // 0x7662c0 (below)
+void CreateEmptyTxd(int slot);     // 0x765fe0 (below)
+void AddTxdRef(int slot);          // 0x766060 (below)
+extern int gSkinTxdSlot;           // 0xcd9f78
+
+// An empty "skin" texture dictionary slot, referenced.
+// 0x73e810
+void CreateSkinTxd() {
+    gSkinTxdSlot = AddTxdSlot("skin");
+    CreateEmptyTxd(gSkinTxdSlot);
+    AddTxdRef(gSkinTxdSlot);
+}
+
+// ---- Post-effect screen quad set-up (placeholder names). Transcribed with symbolic x87
+// tracking; behaviour, not matched.
+extern int gD_ca3da8; // 0xca3da8
+extern int gD_ca3db0; // 0xca3db0
+extern int gD_ca3db4; // 0xca3db4
+extern float gF_cdb008; // 0xcdb008
+extern float gF_cdb00c; // 0xcdb00c
+extern float gF_cdb010; // 0xcdb010
+extern float gF_cdb014; // 0xcdb014
+extern float gF_cdb01c; // 0xcdb01c
+extern float gF_cdb020; // 0xcdb020
+extern float gF_cdb024; // 0xcdb024
+extern float gF_cdb028; // 0xcdb028
+extern float gF_cdb02c; // 0xcdb02c
+extern float gF_cdb030; // 0xcdb030
+extern float gF_cdb038; // 0xcdb038
+extern float gF_cdb03c; // 0xcdb03c
+extern float gF_cdb040; // 0xcdb040
+extern float gF_cdb044; // 0xcdb044
+extern float gF_cdb048; // 0xcdb048
+extern float gF_cdb04c; // 0xcdb04c
+extern float gF_cdb054; // 0xcdb054
+extern float gF_cdb058; // 0xcdb058
+extern float gF_cdb05c; // 0xcdb05c
+extern float gF_cdb060; // 0xcdb060
+extern float gF_cdb064; // 0xcdb064
+extern float gF_cdb068; // 0xcdb068
+extern float gF_cdb070; // 0xcdb070
+extern float gF_cdb074; // 0xcdb074
+extern float gF_cdb080; // 0xcdb080
+extern float gF_cdb084; // 0xcdb084
+extern int gD_cdb088; // 0xcdb088
+extern int gD_cdb08c; // 0xcdb08c
+extern int gD_cdb090; // 0xcdb090
+extern float gF_cdb094; // 0xcdb094
+extern float gF_cdb098; // 0xcdb098
+extern float gF_cdb09c; // 0xcdb09c
+extern float gF_cdb0a0; // 0xcdb0a0
+extern float gF_cdb0a4; // 0xcdb0a4
+extern float gF_cdb0a8; // 0xcdb0a8
+extern float gF_cdb0ac; // 0xcdb0ac
+extern float gF_cdb0b0; // 0xcdb0b0
+extern float gF_cdb0b8; // 0xcdb0b8
+extern float gF_cdb0bc; // 0xcdb0bc
+extern float gF_cdb0c0; // 0xcdb0c0
+extern float gF_cdb0c4; // 0xcdb0c4
+extern float gF_cdb0c8; // 0xcdb0c8
+extern float gF_cdb0cc; // 0xcdb0cc
+extern float gF_cdb0d4; // 0xcdb0d4
+extern float gF_cdb0d8; // 0xcdb0d8
+extern float gF_cdb0dc; // 0xcdb0dc
+extern float gF_cdb0e0; // 0xcdb0e0
+extern float gF_cdb0e4; // 0xcdb0e4
+extern float gF_cdb0e8; // 0xcdb0e8
+extern float gF_cdb0f0; // 0xcdb0f0
+extern float gF_cdb0f4; // 0xcdb0f4
+extern float gF_cdb0f8; // 0xcdb0f8
+extern float gF_cdb0fc; // 0xcdb0fc
+extern float gF_cdb100; // 0xcdb100
+extern float gF_cdb104; // 0xcdb104
+extern float gF_cdb108; // 0xcdb108
+extern float gF_cdb10c; // 0xcdb10c
+extern float gF_cdb110; // 0xcdb110
+extern float gF_cdb114; // 0xcdb114
+extern int gD_cdb118; // 0xcdb118
+extern float gF_cdb11c; // 0xcdb11c
+extern float gF_cdb120; // 0xcdb120
+extern float gF_cdb124; // 0xcdb124
+extern float gF_cdb128; // 0xcdb128
+extern float gF_cdb12c; // 0xcdb12c
+extern float gF_cdb130; // 0xcdb130
+extern int gD_cdb134; // 0xcdb134
+extern float gF_cdb138; // 0xcdb138
+extern float gF_cdb13c; // 0xcdb13c
+extern float gF_cdb140; // 0xcdb140
+extern float gF_cdb144; // 0xcdb144
+extern float gF_cdb148; // 0xcdb148
+extern float gF_cdb14c; // 0xcdb14c
+extern int gD_cdb150; // 0xcdb150
+extern float gF_cdb154; // 0xcdb154
+extern float gF_cdb158; // 0xcdb158
+extern float gF_cdb15c; // 0xcdb15c
+extern float gF_cdb160; // 0xcdb160
+extern float gF_cdb164; // 0xcdb164
+extern float gF_cdb168; // 0xcdb168
+extern int gD_cdb16c; // 0xcdb16c
+extern float gF_cdb170; // 0xcdb170
+extern float gF_cdb174; // 0xcdb174
+extern int gD_cdb208; // 0xcdb208
+extern int gD_d23664; // 0xd23664
+#define RD(p, o) (*(int*)((char*)(p) + (o)))
+#define RF(p, o) (*(float*)((char*)(p) + (o)))
+void* Func_82fa80(int w, int h, int depth, unsigned flags); // 0x82fa80 (RenderWare): raster create
+void  Func_82f870(void* r);                                 // 0x82f870 (RenderWare): raster destroy
+void  Func_742fd0(); // 0x742fd0 (below)
+void  Func_740610(); // 0x740610 (above)
+
+// x to the integer power n (square and multiply, in floats; negative n gives 1 / x^-n).
+// 0x73fd80
+float IntPow(float x, int n) {
+    unsigned k = n < 0 ? -n : n;
+    float r = 1.0f;
+    for (;;) {
+        if (k & 1)
+            r = r * x;
+        k >>= 1;
+        if (!k)
+            break;
+        x = x * x;
+    }
+    if (n < 0)
+        r = 1.0f / r;
+    return r;
+}
+
+extern int gD_cdb1ec;     // 0xcdb1ec: quality mode 0..4
+extern int gD_94d214;     // 0x94d214: mode the values below were made for
+extern int gD_94d218;     // 0x94d218
+extern int gD_94d21c;     // 0x94d21c: lower bound of the third random value
+extern int gD_94d220;     // 0x94d220: upper bound
+extern int gD_cdb1f0;     // 0xcdb1f0
+extern int gD_cdb220[4];  // 0xcdb220: sizes scaled to the window (640x448 reference)
+extern int gD_cdad38[180]; // 0xcdad38
+extern int gD_cdaa68[180]; // 0xcdaa68
+extern int gD_cda798[180]; // 0xcda798
+
+static int RandPos(int range) {
+    float f = (float)(rand() & 0xffff) * 3.0517578125e-05;
+    return (int)(f * range);
+}
+
+// Per quality mode (when it changed): sizes scaled from a 640x448 screen and 180 random positions
+// inside the raster at 0xcdb208 plus 180 random values in [0x94d21c, 0x94d220).
+// 0x740610
+void Func_740610() {
+    int mode = gD_cdb1ec;
+    if (mode == gD_94d214)
+        return;
+    double sx = gD_ca3db0 / 640.0, sy = gD_ca3db4 / 448.0;
+    switch (mode) {
+    case 0:
+        gD_94d218 = 0x50; gD_cdb1f0 = 0; gD_94d21c = 0xc; gD_94d220 = 0x12;
+        gD_cdb220[0] = (int)(sx * 47.0); gD_cdb220[1] = (int)(47.0 * sy);
+        gD_cdb220[2] = (int)(sx * 50.0); gD_cdb220[3] = (int)(50.0 * sy);
+        break;
+    case 1:
+        gD_94d218 = 0x20; gD_cdb1f0 = 0; gD_94d21c = 6; gD_94d220 = 0xa;
+        gD_cdb220[0] = (int)(sx * 100.0); gD_cdb220[1] = (int)(52.0 * sy);
+        gD_cdb220[2] = gD_cdb220[0]; gD_cdb220[3] = (int)(sy * 60.0);
+        break;
+    case 2:
+        gD_94d218 = 0x20; gD_cdb1f0 = 0; gD_94d21c = 4; gD_94d220 = 8;
+        gD_cdb220[0] = (int)(sx * 70.0); gD_cdb220[1] = (int)(70.0 * sy);
+        gD_cdb220[2] = (int)(sx * 80.0); gD_cdb220[3] = (int)(80.0 * sy);
+        break;
+    case 3:
+    case 4:
+        gD_cdb1f0 = mode == 4;
+        gD_94d220 = 8; gD_94d21c = 5; gD_94d218 = 0x96;
+        gD_cdb220[0] = (int)(60.0 * sx); gD_cdb220[1] = (int)(sy * 24.0);
+        gD_cdb220[2] = (int)(sx * 62.0); gD_cdb220[3] = gD_cdb220[1];
+        break;
+    }
+    gD_94d214 = mode;
+    for (int i = 0; i < 180; i++) {
+        gD_cdad38[i] = RandPos(RD(gD_cdb208, 0xc) - gD_cdb220[0]);
+        gD_cdaa68[i] = RandPos(RD(gD_cdb208, 0x10) - gD_cdb220[1]);
+        int lo = gD_94d21c;
+        gD_cda798[i] = RandPos(gD_94d220 - lo) + lo;
+    }
+}
+
+// Second set of screen vertices at 0xcdb080.. for the raster at 0xcdb208 and the scale factors
+// window / power-of-two raster size.
+// 0x742fd0
+void Func_742fd0() {
+    gF_cdb080 = RF(gD_d23664, 0x18);
+    gD_cdb088 = gD_cdb208;
+    gF_cdb084 = (1.0f / RF(gD_ca3da8, 0x80));
+    gF_cdb0f8 = 0.0f;
+    gF_cdb0fc = 2.0f;
+    gF_cdb104 = 2.0f;
+    gF_cdb100 = 0.0f;
+    gD_cdb08c = RD(gD_cdb208, 0xc);
+    gF_cdb0a4 = 0.0f;
+    gF_cdb0a8 = 0.0f;
+    gD_cdb090 = RD(gD_cdb208, 0x10);
+    gF_cdb0ac = gF_cdb080;
+    gD_cdb118 = 0xff00c800;
+    gD_cdb134 = 0xff00c800;
+    gF_cdb0b8 = 0.0f;
+    gD_cdb150 = 0xff00c800;
+    gF_cdb0bc = 0.0f;
+    gF_cdb0b0 = gF_cdb084;
+    gF_cdb0c0 = ((float)gD_cdb08c * 2.0);
+    gF_cdb0c4 = 0.0f;
+    gF_cdb0d8 = 0.0f;
+    gF_cdb0dc = 0.0f;
+    gF_cdb0c8 = gF_cdb080;
+    gF_cdb0d4 = 2.0f;
+    gF_cdb0cc = gF_cdb084;
+    gF_cdb0e0 = (2.0 * (float)gD_cdb090);
+    gF_cdb0e4 = gF_cdb080;
+    gF_cdb110 = gF_cdb080;
+    gF_cdb0f0 = 0.0f;
+    gF_cdb108 = 0.0f;
+    gF_cdb10c = 0.0f;
+    gF_cdb0f4 = 2.0f;
+    gF_cdb0e8 = gF_cdb084;
+    gF_cdb114 = gF_cdb084;
+    gF_cdb124 = 0.0f;
+    gF_cdb128 = 0.0f;
+    gF_cdb12c = gF_cdb080;
+    gF_cdb130 = gF_cdb084;
+    gF_cdb140 = 0.0f;
+    gF_cdb144 = 0.0f;
+    gF_cdb148 = gF_cdb080;
+    gF_cdb14c = gF_cdb084;
+    gF_cdb15c = 0.0f;
+    gF_cdb160 = 0.0f;
+    gD_cdb16c = 0xff00c800;
+    gF_cdb164 = gF_cdb080;
+    gF_cdb168 = gF_cdb084;
+    gF_cdb11c = 0.0f;
+    gF_cdb120 = 0.0f;
+    gF_cdb138 = 1.0f;
+    gF_cdb158 = 1.0f;
+    gF_cdb170 = 1.0f;
+    gF_cdb174 = 1.0f;
+    gF_cdb13c = 0.0f;
+    gF_cdb154 = 0.0f;
+    gF_cdb094 = 0.0f;
+    int pw = (int)IntPow(2.0f, (int)(log((double)RD(RD(gD_ca3da8, 0x60), 0xc)) / log(2.0)) + 1);
+    gF_cdb09c = (float)gD_ca3db0 / (float)pw;
+    gF_cdb098 = 0.0f;
+    int ph = (int)IntPow(2.0f, (int)(log((double)RD(RD(gD_ca3da8, 0x60), 0x10)) / log(2.0)) + 1);
+    gF_cdb0a0 = (float)gD_ca3db4 / (float)ph;
+}
+
+// Raster of the next power-of-two size above the frame buffer (camera texture, 0xcdb208) and
+// its screen quad.
+// 0x7437b0
+void Func_7437b0() {
+    float lw2 = (float)log(2.0);
+    int w = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(gD_ca3da8, 0x60), 0xc)) / lw2) + 1);
+    int h = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(gD_ca3da8, 0x60), 0x10)) / lw2) + 1);
+    if (gD_cdb208 && (w != RD(gD_cdb208, 0xc) || h != RD(gD_cdb208, 0x10))) {
+        Func_82f870((void*)gD_cdb208);
+        gD_cdb208 = 0;
+    }
+    if (!gD_cdb208) {
+        gD_cdb208 = (int)Func_82fa80(w, h, RD(RD(gD_ca3da8, 0x60), 0x14), 5);
+        if (!gD_cdb208) {
+            printf("Error subrastering\n");
+            Func_82f870((void*)gD_cdb208); // sic: NULL
+            gD_cdb208 = 0;
+        }
+    }
+    float fw = (float)w, fh = (float)h;
+    float z = RF(gD_d23664, 0x18), rhw = 1.0f / RF(gD_ca3da8, 0x80);
+    // four screen vertices (x, y, z, rhw, colour, u, v), 0x1c bytes each, at 0xcdb008
+    gF_cdb008 = 0.0f; gF_cdb00c = 0.0f; gF_cdb010 = z; gF_cdb014 = rhw; gF_cdb01c = 0.5f / fw; gF_cdb020 = 0.5f / fh;
+    gF_cdb024 = 0.0f; gF_cdb028 = fh; gF_cdb02c = z; gF_cdb030 = rhw; gF_cdb038 = 0.5f / fw; gF_cdb03c = (fh + 0.5f) / fh;
+    gF_cdb040 = fw; gF_cdb044 = fh; gF_cdb048 = z; gF_cdb04c = rhw; gF_cdb054 = (fw + 0.5f) / fw; gF_cdb058 = (fh + 0.5f) / fh;
+    gF_cdb05c = fw; gF_cdb060 = 0.0f; gF_cdb064 = z; gF_cdb068 = rhw; gF_cdb070 = (fw + 0.5f) / fw; gF_cdb074 = 0.5f / fh;
+    if (gD_cdb208) {
+        Func_742fd0();
+        Func_740610();
+    }
+}
+
+void* Func_82fb20(void* r, int level, int mode); // 0x82fb20 (RenderWare): raster lock
+void  Func_82f710(void* r);                       // 0x82f710 (RenderWare): raster unlock
+extern int gD_cdb1e0; // 0xcdb1e0: 256x256 noise texture
+
+// The quad above, then a 256x256 32-bit texture of grey noise (srand(10), one rand() per pixel).
+// 0x743a50
+void Func_743a50() {
+    Func_7437b0();
+    gD_cdb1e0 = (int)Func_82fa80(0x100, 0x100, 0x20, 0x504);
+    if (!gD_cdb1e0)
+        return;
+    unsigned char* px = (unsigned char*)Func_82fb20((void*)gD_cdb1e0, 0, 1);
+    srand(10);
+    for (int i = 0; i < 0x10000; i++, px += 4) {
+        unsigned char c = (unsigned char)rand();
+        px[3] = c;
+        px[2] = c;
+        px[1] = c;
+        px[0] = c;
+    }
+    Func_82f710((void*)gD_cdb1e0);
+}
+
+void* Func_828300(const char* name, const char* mask); // 0x828300 (RenderWare): texture read
+struct CSprite_7569f0 {
+    void Func_7569f0(const char* name, const char* mask);
+    void* texture; // +0x0
+};
+
+// Sprite texture by name and mask from the current texture dictionary (both needed).
+// 0x7569f0
+void CSprite_7569f0::Func_7569f0(const char* name, const char* mask) {
+    if (name && mask)
+        texture = Func_828300(name, mask);
+}
+
+// Empty.
+// 0x761260
+void Func_761260() {}
 
 extern DWORD g_lastPhysUsed; // 0xd137ac, previous result of GetPhysMemoryUsedDelta
 
@@ -140,13 +630,129 @@ int Func_763ca0() {
     return gPlugin_94d868 != -1;
 }
 
-// Growable list: capacity, two counters, data (starts with room for 16 ints).
+struct CRect_763d50 { int x, y, w, h; };
+struct CVideoMode_763d50 { int width, height, depth, flags, refRate, format; };
+struct CRaster_763d50 { int pad[3]; int width, height; };
+struct CCamera_763d50 { char pad[0x60]; CRaster_763d50* frameBuffer; CRaster_763d50* zBuffer; };
+int  Func_827560();                                // 0x827560 (RenderWare): current video mode
+void Func_827530(CVideoMode_763d50* vm, int i);    // 0x827530 (RenderWare): video mode info
+void Func_822c20(void* cam, float* viewWindow);    // 0x822c20 (RenderWare): set view window
+extern int gField_ca3db0; // 0xca3db0: width
+extern int gField_ca3db4; // 0xca3db4: height
+
+// Resizes the camera's frame and z buffers to rect (default: the fullscreen mode's size, or the
+// frame buffer's), sets the view window (aspect fixed in fullscreen, else from the rect) and
+// stores the size as the window size.
+// 0x763d50
+void CameraSize(CCamera_763d50* cam, CRect_763d50* rect, float viewWindow, float aspect) {
+    if (!cam)
+        return;
+    CVideoMode_763d50 vm;
+    Func_827530(&vm, Func_827560());
+    int w = cam->frameBuffer->width, h = cam->frameBuffer->height;
+    CRect_763d50 r;
+    if (!rect) {
+        if (vm.flags & 1) {
+            r.w = vm.width;
+            r.h = vm.height;
+        } else {
+            r.w = cam->frameBuffer->width;
+            r.h = cam->frameBuffer->height;
+        }
+        r.y = 0;
+        r.x = 0;
+        rect = &r;
+    }
+    if (w != rect->w || h != rect->h) {
+        cam->zBuffer->width = cam->frameBuffer->width = rect->w;
+        cam->zBuffer->height = cam->frameBuffer->height = rect->h;
+    }
+    float vw[2];
+    if (vm.flags & 1) {
+        vw[0] = viewWindow;
+        vw[1] = viewWindow / aspect;
+    } else if (rect->w > rect->h) {
+        vw[0] = viewWindow;
+        vw[1] = viewWindow * rect->h / rect->w;
+    } else {
+        vw[0] = rect->w * viewWindow / rect->h;
+        vw[1] = viewWindow;
+    }
+    Func_822c20(cam, vw);
+    gField_ca3db0 = rect->w;
+    gField_ca3db4 = rect->h;
+}
+
+// Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released
+// square textures by (format, size, levels) for reuse. Layout from 0x764610 and 0x764a50.
 struct CList_764a50 {
     int  capacity; // +0x0
     int  field_4;  // +0x4
-    int  field_8;  // +0x8
+    int  count;    // +0x8
     int* data;     // +0xc
 };
+struct CTexPool_d13c78 {
+    void* Func_764030(D3DFORMAT fmt, int w, int h, int levels); // 0x764030
+    D3DFORMAT    fmt;    // +0x0
+    int          size;   // +0x4
+    int          levels; // +0x8
+    CList_764a50 list;   // +0xc
+};
+extern int             gNumTexPools; // 0xd13c70
+extern CTexPool_d13c78 gTexPools[];  // 0xd13c78
+extern IDirect3DDevice9* gDevice;    // 0xd23768
+
+// Takes a released texture of this format and size (one level, or a full chain) out of the list.
+// 0x764030
+void* CTexPool_d13c78::Func_764030(D3DFORMAT f, int w, int h, int lv) {
+    int i = list.count;
+    while (i) {
+        IDirect3DTexture9* t = (IDirect3DTexture9*)list.data[--i];
+        if ((t->GetLevelCount() == 1) == lv) {
+            D3DSURFACE_DESC d;
+            t->GetLevelDesc(0, &d);
+            if (d.Format == f && d.Width == (UINT)w && d.Height == (UINT)h) {
+                list.count--;
+                if (list.count > 0 && list.count != i)
+                    list.data[i] = list.data[list.count];
+                return t;
+            }
+        }
+    }
+    return 0;
+}
+
+// Texture for a raster: a pooled one when the size is square and a pool fits, else entry 0's
+// allocator, else a managed IDirect3DDevice9::CreateTexture. Levels > 1 means a full chain (0).
+// 0x764610
+HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out) {
+    if (levels > 1)
+        levels = 0;
+    if (w == h && gNumTexPools > 1) {
+        float fw = (float)w;
+        for (int i = 1; i < gNumTexPools; i++) {
+            CTexPool_d13c78* p = &gTexPools[i];
+            if ((float)p->size == fw && levels == p->levels && fmt == p->fmt) {
+                void* tex = 0;
+                if (p->list.count) {
+                    p->list.field_4--;
+                    tex = (void*)p->list.data[--p->list.count];
+                }
+                *out = tex;
+                if (tex)
+                    return S_OK;
+                goto create;
+            }
+        }
+    }
+    *out = gTexPools[0].Func_764030(fmt, w, h, levels);
+    if (*out)
+        return S_OK;
+create:
+    return gDevice->CreateTexture(w, h, levels, 0, fmt, D3DPOOL_MANAGED, (IDirect3DTexture9**)out, NULL);
+}
+
+// Growable lists (CList_764a50 above), starting with room for 16 ints.
 struct CEntry_d13e58 {
     int          field_0; // +0x0: 0x65
     int          field_4; // +0x4: 100 * (index + 1); 0 for the last
@@ -170,7 +776,7 @@ void Func_764a50() {
     gField_d13c80 = -1;
     gList_d13c84.data = new int[16];
     gList_d13c84.capacity = 0x10;
-    gList_d13c84.field_8 = 0;
+    gList_d13c84.count = 0;
     gList_d13c84.field_4 = 0;
     int v = 100;
     for (int i = 0; i < 16; i++, v += 100) {
@@ -178,15 +784,85 @@ void Func_764a50() {
         gEntries_d13e58[i].field_4 = v;
         gEntries_d13e58[i].list.data = new int[16];
         gEntries_d13e58[i].list.capacity = 0x10;
-        gEntries_d13e58[i].list.field_8 = 0;
+        gEntries_d13e58[i].list.count = 0;
         gEntries_d13e58[i].list.field_4 = 0;
     }
     gEntries_d13e58[16].field_0 = 0x65;
     gEntries_d13e58[16].field_4 = 0;
     gEntries_d13e58[16].list.data = new int[16];
-    gEntries_d13e58[16].list.field_8 = 0;
+    gEntries_d13e58[16].list.count = 0;
     gEntries_d13e58[16].list.field_4 = 0;
     gEntries_d13e58[16].list.capacity = 0x10;
+}
+
+// ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
+// 0x8211e0 read, 0x827e40 / 0x827ee0 dictionary create / destroy, 0x827f70 for all textures,
+// 0x8281c0 add texture, engine table +0xb0 native texture read (shapes from memory, unverified).
+int   Func_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0
+void* Func_827e40();                                   // 0x827e40
+void  Func_827ee0(void* txd);                          // 0x827ee0
+void  Func_827f70(void* txd, void* cb, void* data);    // 0x827f70
+void  Func_8281c0(void* txd, void* tex);               // 0x8281c0
+void* Func_7650c0(void* tex, void* data);              // 0x7650c0: destroy callback
+unsigned Func_57a890();                                // 0x57a890: time counter
+unsigned Func_57a840();                                // 0x57a840: its frequency
+int   Func_77d740(void* tex);                          // 0x77d740 (RenderWare anisotropy)
+int   Func_77d710();                                   // 0x77d710 (RenderWare anisotropy)
+void  Func_77d720(void* tex, int a);                   // 0x77d720 (RenderWare anisotropy)
+class CClass_b125e0 { public: int Func_4a4ff0(); };     // 0x4a4ff0
+extern CClass_b125e0 gObj_b125e0;  // 0xb125e0
+extern int   gField_d19020;        // 0xd19020: WinMain state
+extern int   gTexReadCount;        // 0xd14000
+extern float gTexReadAvg;          // 0xd13ffc: average seconds per texture (state 8 only)
+extern bool  gField_d1400c;        // 0xd1400c: anisotropic filtering wanted
+
+// Reads a texture dictionary chunk: textures one by one, filter modes 1 -> 2 and 3 -> 4, optional
+// anisotropy; times the reads in state 8. NULL (dictionary destroyed) on error.
+// 0x765230
+void* ReadTxdFromStream(void* stream) {
+    unsigned size, version, size2, version2;
+    struct { unsigned short count, device; } hdr;
+    if (!Func_821ae0(stream, 1, &size, &version))
+        return 0;
+    if ((unsigned)Func_8211e0(stream, &hdr, size) != size) // returns the bytes read
+        return 0;
+    void* txd = Func_827e40();
+    if (!txd)
+        return 0;
+    while (hdr.count) {
+        hdr.count--;
+        if (!Func_821ae0(stream, 0x15, &size2, &version2))
+            goto fail;
+        {
+            double t0 = (double)Func_57a890();
+            float start = (float)(t0 / (double)Func_57a840());
+            unsigned char* tex;
+            if (!(*(int (**)(void*, void*, unsigned))(gRwEngineInstance + 0xb0))(stream, &tex, size2))
+                goto fail;
+            if (gField_d19020 == 8) {
+                double t1 = (double)Func_57a890();
+                double now = t1 / (double)Func_57a840();
+                int n = gTexReadCount + 1;
+                float dt = (float)(now - start);
+                gTexReadAvg = (gTexReadCount * gTexReadAvg + dt) / n;
+                gTexReadCount = n;
+            }
+            if (!tex)
+                goto fail;
+            if (tex[0x50] == 1)
+                tex[0x50] = 2;
+            else if (tex[0x50] == 3)
+                tex[0x50] = 4;
+            if (gField_d1400c && Func_77d740(tex) >= 1 && gObj_b125e0.Func_4a4ff0() >= 2)
+                Func_77d720(tex, (unsigned char)Func_77d710());
+            Func_8281c0(txd, tex);
+        }
+    }
+    return txd;
+fail:
+    Func_827f70(txd, Func_7650c0, 0);
+    Func_827ee0(txd);
+    return 0;
 }
 
 // Plugin 0x253f2f5 ctor: clears the int.
@@ -214,6 +890,50 @@ bool Func_765c70() {
     return gPlugin_d14024 != -1;
 }
 
+void* Func_8282d0();         // 0x8282d0 (RenderWare): current texture dictionary
+void  Func_8282b0(void* txd); // 0x8282b0 (RenderWare): set current texture dictionary
+extern void* gSavedTxd;       // 0xd1401c
+
+// Remembers the current texture dictionary.
+// 0x765cd0
+void PushCurrentTxd() { gSavedTxd = Func_8282d0(); }
+
+// Restores it.
+// 0x765ce0
+void PopCurrentTxd() {
+    Func_8282b0(gSavedTxd);
+    gSavedTxd = 0;
+}
+
+extern short gTxdSlots[4]; // 0xd14010: four slots named "*"
+
+// 0x765d00
+int GetStarTxdSlot(int i) { return gTxdSlots[i]; }
+
+// Parent pointer of a texture dictionary (plugin 0x253f2f5).
+// 0x765d10
+void SetTxdParentPtr(void* txd, void* parent) { *(void**)((char*)txd + gPlugin_d14024) = parent; }
+
+// 0x765d30
+void* GetTxdParentPtr(void* txd) { return *(void**)((char*)txd + gPlugin_d14024); }
+
+// Texture read callback: nothing.
+// 0x765d50
+void* Func_765d50() { return 0; }
+
+void* Func_828230(void* txd, const char* name); // 0x828230 (RenderWare): find named texture
+
+// Texture find callback: the current dictionary, then its parents.
+// 0x765d60
+void* FindTextureInTxdChain(const char* name) {
+    for (void* txd = Func_8282d0(); txd; txd = GetTxdParentPtr(txd)) {
+        void* t = Func_828230(txd, name);
+        if (t)
+            return t;
+    }
+    return 0;
+}
+
 // Texture dictionary slots ("TexDictionary" pool, 0x766560), 12 bytes.
 struct CTxdDef_766560 {
     void*    txd;      // +0x0
@@ -225,6 +945,19 @@ struct CTxdPool_766130 : ObjectPool<CTxdDef_766560> {
     CTxdPool_766130(int n, const char* name);
     bool ownsMemory; // +0x10
 };
+
+extern CTxdPool_766130* gTxdPool; // 0xd14018
+
+// Gives the slot a new, empty dictionary.
+// 0x765fe0
+void CreateEmptyTxd(int slot) { gTxdPool->GetAt(slot)->txd = Func_827e40(); }
+
+// Makes the slot's dictionary current (a free slot reads through NULL, sic).
+// 0x766020
+void SetCurrentTxd(int slot) { Func_8282b0(gTxdPool->GetAt(slot)->txd); }
+
+// 0x766060
+void AddTxdRef(int slot) { gTxdPool->GetAt(slot)->field_4++; }
 
 // Pool constructor for 12-byte slots (all free); the name is unused.
 // 0x766130
@@ -243,10 +976,46 @@ CTxdPool_766130::CTxdPool_766130(int n, const char* name) {
 unsigned HashKeyUpper(const char* s);   // 0x54d090 (unit_5483f0.cpp)
 void Func_827d10(void* cb);             // 0x827d10 (RenderWare)
 void Func_827d40(void* cb);             // 0x827d40 (RenderWare)
-void Func_765d60();                     // 0x765d60
-void Func_765d50();                     // 0x765d50
-extern CTxdPool_766130* gTxdPool;       // 0xd14018
-extern short            gTxdSlots[4];   // 0xd14010: four slots named "*"
+void* FindTextureInTxdChain(const char* name); // 0x765d60
+void* Func_765d50();                    // 0x765d50
+
+// Out-of-line ObjectPool<CTxdDef_766560>::New (Pool.h) for the TexDictionary pool.
+// 0x7661d0 target: ?New@?$ObjectPool@UCTxdDef_766560@@@@QAEPAUCTxdDef_766560@@XZ
+
+// New slot named name (empty, no parent); returns its index.
+// 0x7662c0
+int AddTxdSlot(const char* name) {
+    CTxdDef_766560* d = gTxdPool->New();
+    d->txd = 0;
+    d->field_4 = 0;
+    d->parent = -1;
+    d->hash = HashKeyUpper(name);
+    return d - gTxdPool->objects;
+}
+
+extern int gPlugin_d14024; // 0xd14024: texture dictionary parent pointer plugin
+
+// Links the slot's dictionary to its parent slot's (plugin 0x253f2f5) and references the parent.
+// 0x766390
+void SetTxdParent(int slot) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    if (d->parent == -1)
+        return;
+    *(void**)((char*)d->txd + gPlugin_d14024) = gTxdPool->GetAt(d->parent)->txd;
+    gTxdPool->GetAt(d->parent)->field_4++;
+}
+
+// Reads the stream's texture dictionary into the slot.
+// 0x766410
+bool ReadTxdIntoSlot(int slot, void* stream) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    if (!Func_821ae0(stream, 0x16, 0, 0))
+        return false;
+    d->txd = ReadTxdFromStream(stream);
+    if (d->txd)
+        SetTxdParent(slot);
+    return d->txd != 0;
+}
 
 // Creates the "TexDictionary" pool (5000) once, four "*" slots, and two RenderWare callbacks.
 // 0x766560
@@ -261,8 +1030,35 @@ void Func_766560() {
         d->hash = HashKeyUpper("*");
         *p = (short)(d - gTxdPool->objects);
     }
-    Func_827d10(Func_765d60);
+    Func_827d10(FindTextureInTxdChain);
     Func_827d40(Func_765d50);
+}
+
+void* Func_821700(int type, int access, const void* data); // 0x821700 (RenderWare): stream open
+void  Func_821630(void* stream, void* data);               // 0x821630 (RenderWare): stream close
+
+// Opens path (up to 11 tries) and reads the texture dictionary into the slot.
+// 0x7666f0
+bool LoadTxd(int slot, const char* path) {
+    char buf[0x104];
+    bool ok = false;
+    int tries = 0;
+    sprintf(buf, "%s", path);
+    SetLastError(0);
+    void* stream;
+    for (;;) {
+        stream = Func_821700(2, 1, buf);
+        if (stream)
+            break;
+        if (tries++ >= 10) {
+            GetLastError();
+            return ok;
+        }
+    }
+    ok = ReadTxdIntoSlot(slot, stream);
+    Func_821630(stream, 0);
+    GetLastError();
+    return ok;
 }
 
 // ---- Callbacks of plugins 0x253f200 (two shorts: -1, 0), 0x253f202 (an int), 0x253f201 (a
@@ -525,6 +1321,22 @@ DWORD GetTimeMsPrecise() {
 // ShowCursor passthrough.
 // 0x7793d0
 void ShowMouseCursor(BOOL show) { ShowCursor(show); }
+
+struct CVector2_7793e0 { float x, y; };
+
+// Puts the mouse cursor at the client position (truncated) and keeps it in the platform state
+// (+0xc, +0x10).
+// 0x7793e0
+void SetMousePosition(CVector2_7793e0* v) {
+    POINT pt;
+    pt.x = (int)v->x;
+    pt.y = (int)v->y;
+    ClientToScreen(gp_ca3dc0->hWnd, &pt);
+    SetCursorPos(pt.x, pt.y);
+    int x = (int)v->x, y = (int)v->y;
+    ((float*)gp_ca3dc0)[3] = (float)x;
+    ((float*)gp_ca3dc0)[4] = (float)y;
+}
 
 extern char gField_94db78[]; // 0x94db78: passed to 0x8279b0 by 0x637b20
 void Func_82e480();          // 0x82e480
@@ -969,4 +1781,26 @@ void DetectLanguage() {
     }
     gObj_949960.Func_6cd8f0(0);
     gObj_949960.Func_6cdba0(0);
+}
+
+// DirectShow movie objects (0xd1dc38 is the IMediaControl, see unit_77c230.cpp).
+extern IUnknown* gMovie_d1dc34; // 0xd1dc34
+extern IUnknown* gMovie_d1dc38; // 0xd1dc38
+extern IUnknown* gMovie_d1dc3c; // 0xd1dc3c
+extern IUnknown* gMovie_d1dc40; // 0xd1dc40
+extern IUnknown* gMovie_d1dc44; // 0xd1dc44
+
+// Releases the movie player's interfaces.
+// 0x77a8c0
+void ReleaseMovieObjects() {
+    if (gMovie_d1dc3c) gMovie_d1dc3c->Release();
+    gMovie_d1dc3c = 0;
+    if (gMovie_d1dc44) gMovie_d1dc44->Release();
+    gMovie_d1dc44 = 0;
+    if (gMovie_d1dc38) gMovie_d1dc38->Release();
+    gMovie_d1dc38 = 0;
+    if (gMovie_d1dc40) gMovie_d1dc40->Release();
+    gMovie_d1dc40 = 0;
+    if (gMovie_d1dc34) gMovie_d1dc34->Release();
+    gMovie_d1dc34 = 0;
 }
