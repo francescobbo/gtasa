@@ -101,7 +101,7 @@ def annotations():
                 m = ANNOT.match(l)
                 if not m:
                     continue
-                nxt = next((x for x in lines[i + 1:] if x.strip()), "")
+                nxt = next((x for x in lines[i + 1:] if x.strip() and not x.strip().startswith("//")), "")
                 yield int(m.group(1), 16), src, m.group(2), mangled_prefix(nxt)
 
 
