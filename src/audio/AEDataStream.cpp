@@ -1,5 +1,6 @@
 // AEDataStream.cpp (name inferred from class), 0x4e6b10-0x4e7143: CAEDataStream (RTTI .?AVCAEDataStream@@, vtable 0x8a8ce0).
 #include "AEDataStream.h"
+#include "StreamXorTransform.h"
 
 // Out-of-line copies of SDK inlines (guiddef.h, winerror.h), emitted here although every call is inlined:
 // 0x4e6b10 target: _IsEqualGUID
@@ -11,17 +12,7 @@
 // 0x4e6ee0 target: ??0ISequentialStream@@QAE@XZ
 // 0x4e7020 target: ??0IStream@@QAE@XZ
 
-// Placeholder name: XORs read data with a 16-byte key (global at 0xbf0958). Methods live in another unit.
-class CStreamXorTransform {
-public:
-    // 0x4e6bb0 target: ??0CStreamXorTransform@@QAE@XZ
-    CStreamXorTransform() { InitKey(); }
-    // 0x4e6bc0 target: ??1CStreamXorTransform@@QAE@XZ
-    ~CStreamXorTransform() {}
-    void InitKey();                                            // 0x4fec30 (other unit)
-    void Apply(void* buf, unsigned size, unsigned pos); // 0x4fec80 (other unit)
-    unsigned char m_key[16];
-};
+// CStreamXorTransform: placeholder name, declared in StreamXorTransform.h; methods live in unit_4fe3e2.
 
 // Dynamic initializer / atexit destructor of the global (placed with the other initializers):
 // 0x899ed0 target: ??__EgStreamXorTransform@@YAXXZ

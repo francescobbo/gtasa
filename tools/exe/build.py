@@ -23,7 +23,7 @@ CODE = [(0x401000, 0x89e175), (0x89f000, 0x89f451)]  # .text, _rwcseg
 SDK_LIBS = ["kernel32", "user32", "gdi32", "advapi32", "ole32", "oleaut32", "shell32", "winmm",
             "dsound", "dinput8", "d3d9", "ws2_32", "uuid", "version"]
 # DLLs without an SDK import lib: import libs are generated from the names our code needs.
-GEN_DLLS = {"vorbisfile.dll", "eax.dll", "xinput1_3.dll"}
+GEN_DLLS = {"vorbisfile.dll", "eax.dll", "xinput1_3.dll", "ddraw.dll"}  # ddraw: SDK 7.1 has no ddraw.lib
 FLAGS = match.DEFAULT_FLAGS
 WARN = []
 
@@ -40,17 +40,93 @@ def is_code(a):
     return any(lo <= a < hi for lo, hi in CODE)
 
 
+# Statically linked third-party libraries we have no source or .lib for: the original's machine code
+# is carried over as-is (one section each, see docs/exe-build.md "Library code").
+LIBCODE = [(0x77d704, 0x7986b0, "RenderWare 3.6 world/plugins/toolkits (no frame pointers, no imports)"),
+           (0x7986b0, 0x840ca0, "D3DX, RenderWare 3.6 core + D3D9 driver, libpng, zlib"),
+           (0x841eb0, 0x852efd, "QuickTime glue + CPU detection"),
+           (0x89f000, 0x89f451, "_rwcseg: RenderWare hand-written assembly")]
+
+
+def in_lib(a):
+    return any(lo <= a < hi for lo, hi, _ in LIBCODE)
+
+
+def lib_rel32(lo, hi):
+    """(field address, target) of call/jmp/jcc rel32 in [lo, hi) whose target lies outside it
+    (linear objdump sweep; cached)."""
+    cache = os.path.join(B, f"rel32_{lo:x}_{hi:x}.txt")
+    if os.path.exists(cache) and os.path.getmtime(cache) > os.path.getmtime(match.EXE):
+        return [tuple(int(x, 16) for x in l.split()) for l in open(cache)]
+    out = []
+    r = subprocess.run(["objdump", "-d", "--no-show-raw-insn", f"--start-address={lo:#x}", f"--stop-address={hi:#x}",
+                        match.EXE], capture_output=True, text=True)
+    lines = r.stdout.splitlines()
+    insn = re.compile(r"^\s*([0-9a-f]+):\s+(call|jmp|j[a-z]+)\s+0x([0-9a-f]+)\s*$")
+    addrs = [int(m.group(1), 16) for l in lines for m in [re.match(r"^\s*([0-9a-f]+):", l)] if m]
+    nxt = dict(zip(addrs, addrs[1:] + [hi]))
+    for l in lines:
+        m = insn.match(l)
+        if m:
+            a, t = int(m.group(1), 16), int(m.group(3), 16)
+            if not lo <= t < hi and nxt[a] - a >= 5:
+                out.append((nxt[a] - 4, t))
+    with open(cache, "w") as f:
+        f.writelines(f"{x:x} {t:x}\n" for x, t in out)
+    return out
+
+
+def undecorate_stdcall(lib):
+    """Short import objects for `name@N` get IMPORT_OBJECT_NAME_UNDECORATE, so the DLL is asked for
+    `name` (lib /DEF keeps the decoration otherwise)."""
+    d = bytearray(open(lib, "rb").read())
+    p = 8
+    while p + 60 <= len(d):
+        size = int(d[p + 48:p + 58])
+        m = p + 60
+        if d[m:m + 4] == b"\0\0\xff\xff":
+            typ = struct.unpack_from("<H", d, m + 18)[0]
+            name = bytes(d[m + 20:m + 20 + size - 20]).split(b"\0")[0]
+            if (typ >> 2) & 7 in (1, 2) and b"@" in name:  # by name (NAME or NO_PREFIX), decorated
+                struct.pack_into("<H", d, m + 18, (typ & ~0x1c) | (3 << 2))
+        p = m + size + (size & 1)
+    open(lib, "wb").write(d)
+
+
 # ---------------------------------------------------------------- compile
+
+
+# Staged functions for files other agents own: build/exe/pending/<unitpath>/<addr>.cpp, same
+# annotation format. Built into the exe like src/; ./match ignores them.
+PENDING = os.path.join(ROOT, "build", "exe", "pending")
+
+
+def pending_sources():
+    return sorted(glob.glob(os.path.join(PENDING, "**", "*.c*"), recursive=True))
+
+
+def annotations():
+    """match.annotations() plus the pending sources."""
+    yield from match.annotations()
+    for src in pending_sources():
+        lines = open(src).read().splitlines()
+        for i, l in enumerate(lines):
+            m = match.ANNOT.match(l)
+            if m:
+                nxt = next((x for x in lines[i + 1:] if x.strip() and not x.strip().startswith("//")), "")
+                yield int(m.group(1), 16), src, m.group(2), match.mangled_prefix(nxt)
 
 
 def compile_units(verbose):
     os.makedirs(OBJ, exist_ok=True)
-    srcs = sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True))
+    srcs = sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True)) + pending_sources()
     srcs = [s for s in srcs if s.endswith((".c", ".cpp"))]
     hdr = max([os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "include", "**", "*"), recursive=True)] + [0])
     objs, failed = [], []
     for src in srcs:
-        obj = os.path.join(OBJ, os.path.splitext(os.path.relpath(src, os.path.join(ROOT, "src")).replace("/", "_"))[0] + ".obj")
+        rel = os.path.relpath(src, PENDING) if src.startswith(PENDING + os.sep) else os.path.relpath(src, os.path.join(ROOT, "src"))
+        prefix = "pending_" if src.startswith(PENDING + os.sep) else ""
+        obj = os.path.join(OBJ, prefix + os.path.splitext(rel.replace("/", "_"))[0] + ".obj")
         if not os.path.exists(obj) or os.path.getmtime(obj) < max(os.path.getmtime(src), hdr):
             print("  cl", os.path.relpath(src, ROOT), flush=True)
             parsed, msgs = match.compile_unit(src, FLAGS, obj=obj)
@@ -275,7 +351,7 @@ def write_res(orig, path):
 def our_functions(objs, info):
     """original address -> our external symbol, for annotated functions."""
     out, by_name = {}, {}
-    for addr, src, target, prefix in match.annotations():
+    for addr, src, target, prefix in annotations():
         obj = dict(objs).get(src)
         if not obj:
             continue
@@ -291,7 +367,7 @@ def our_functions(objs, info):
 def reloc_targets(objs, info, orig):
     """name -> {original addresses} from relocations inside our functions that match byte-for-byte."""
     seen = collections.defaultdict(set)
-    for addr, src, target, prefix in match.annotations():
+    for addr, src, target, prefix in annotations():
         obj = dict(objs).get(src)
         if not obj:
             continue
@@ -366,6 +442,8 @@ def main():
     seen = reloc_targets(objs, info, orig)
     lo, hi = orig.sections[".text"][0], orig.sections[".reloc"][0]
     decl = relocs.decl_addresses(lo, hi)
+    for f in pending_sources() + glob.glob(os.path.join(PENDING, "**", "*.h"), recursive=True):
+        relocs._scan(f, decl, lo, hi)
     vtables = relocs.load_vtables()
     libcmt_hits = relocs.load_libcmt()
 
@@ -425,7 +503,10 @@ def main():
                 warn(f"UNRESOLVED import {name} (original thunk {a:#x} -> {imp[0]}!{imp[1]})")
             continue
         how[src] += 1
-        if is_code(a):
+        if in_lib(a):
+            data_labels[name] = a
+            how["library code (label)"] += 1
+        elif is_code(a):
             code_alias[a].add(name)
         else:
             data_labels[name] = a
@@ -460,6 +541,7 @@ def main():
               (".bss", d[0] + d[2], d[0] + d[1], 0xC0D00080),
               ("_TEXT_HA", t[0], t[0] + t[1], 0xC0D00040),
               ("_rwdseg", w[0], w[0] + w[1], 0xC0D00040)]
+    layout += [(f"LIB{i}", lo, hi, 0x60500020) for i, (lo, hi, _) in enumerate(LIBCODE)]
     raw = {}
     for name, s, e, fl in layout:
         if fl & 0x80:
@@ -474,8 +556,11 @@ def main():
         blobs.append((n, s, e))
 
     def where(a):
-        for n, s, e in blobs:
-            if s <= a < e or (a == e and n != blobs[-1][0]):
+        for n, s, e in blobs:  # containing section first: an address at the end of .data is .bss's start
+            if s <= a < e:
+                return n, s
+        for n, s, e in blobs:  # one past the end (end-of-array pointers)
+            if a == e:
                 return n, s
         return None, None
 
@@ -489,7 +574,50 @@ def main():
             continue
         co.define(name, n, a - s)
 
+    by_plain = {}  # plain C name -> (thunk symbol, __imp_ symbol) from the SDK import libs
+    for l in SDK_LIBS:
+        for sym in libs.get(l, ()):
+            if sym.startswith("__imp_"):
+                by_plain.setdefault(relocs.undecorate_c(sym[6:]), (sym[6:], sym))
+
+    def imp_sym(slot, thunk=False):
+        imp = orig.import_at(slot)
+        e = imp and by_plain.get(imp[1])
+        if not e:
+            return None
+        return e[0] if thunk else e[1]
+
     nrel = collections.Counter()
+    sites = set(orig.sites)
+    for lo, hi, _ in LIBCODE:
+        n, s = where(lo)
+        buf = raw[n][0]
+        for field, t in lib_rel32(lo, hi):
+            if any(x in sites for x in range(field - 3, field + 4)):
+                continue  # objdump decoded a jump table or other relocated data
+            if t in ours:
+                sym = ours[t]
+            elif t in crt_name:
+                sym = crt_name[t]
+            elif orig.import_at(t):
+                sym = imp_sym(t, thunk=True)
+                if not sym:
+                    warn(f"library rel32 at {field:#x} -> import thunk {t:#x} {orig.import_at(t)}: no import lib symbol")
+                    continue
+            elif in_lib(t):
+                tn, ts = where(t)
+                struct.pack_into("<i", buf, field - s, t - ts)
+                co.reloc(n, field - s, ("sec", tn), REL32)
+                nrel["lib rel32 -> other library"] += 1
+                continue
+            elif is_code(t) or CRT[0] <= t < CRT[1]:
+                sym = f"Func_{t:x}"; stub_addrs.add(t)
+            else:
+                continue  # not a plausible target: a mis-decoded data byte
+            struct.pack_into("<I", buf, field - s, 0)
+            co.reloc(n, field - s, sym, REL32)
+            nrel["lib rel32 -> out"] += 1
+
     for site in orig.sites:
         n, s = where(site)
         if n is None or excluded(site) or n not in raw:
@@ -497,6 +625,17 @@ def main():
         buf = raw[n][0]
         tgt = struct.unpack_from("<I", buf, site - s)[0]
         off = site - s
+        if tgt in orig.iat and imp_sym(tgt):  # `call [slot]` in library code -> the import's __imp_ symbol
+            struct.pack_into("<I", buf, off, 0)
+            co.reloc(n, off, imp_sym(tgt), DIR32)
+            nrel["-> import"] += 1
+            continue
+        if in_lib(tgt):
+            tn, ts = where(tgt)
+            struct.pack_into("<I", buf, off, tgt - ts)
+            co.reloc(n, off, ("sec", tn), DIR32)
+            nrel["-> library code"] += 1
+            continue
         if is_code(tgt):
             if tgt in ours:
                 sym = ours[tgt]; nrel["code -> ours"] += 1
@@ -538,7 +677,9 @@ def main():
     for l in open(os.path.join(ROOT, "build", "functions.tsv")):
         f = l.split("\t")
         funcs[int(f[0], 16)] = int(f[1])
-    all_stub = {a for a in funcs if not CRT[0] <= a < CRT[1] and a not in ours} | stub_addrs | set(code_alias)
+    # names other units use for a function we define under another name: thunks to ours
+    thunk_alias = {a: code_alias.pop(a) - {ours[a]} for a in list(code_alias) if a in ours}
+    all_stub = {a for a in funcs if not CRT[0] <= a < CRT[1] and a not in ours and not in_lib(a)} | stub_addrs | set(code_alias)
     so = Coff()
     text, recs = bytearray(), bytearray()
     tsec = so.section(".text", b"", 0x60500020)
@@ -570,6 +711,14 @@ def main():
         table.append((a, off, names))
     for name in sorted(nameonly_code):
         table.append((0, stub({name}, 0), {name}))
+    thunks = []
+    for a in sorted(thunk_alias):
+        for nm in sorted(thunk_alias[a]):
+            off = len(text)
+            text.extend(b"\xe9\0\0\0\0")  # jmp ours
+            so.reloc(tsec, off + 1, ours[a], REL32)
+            text.extend(b"\xcc" * (-len(text) % 16))
+            thunks.append((nm, off))
     inits_t = []
     for f in sorted(set(inits)):
         inits_t.append((f, stub({f"Init_{f:x}"}, f, init=True)))
@@ -580,6 +729,8 @@ def main():
     # fix section aux sizes
     so.syms[0] = so.syms[0][:5] + (struct.pack("<IHHIHB3x", len(text), 0, 0, 0, 0, 0),)
     so.syms[1] = so.syms[1][:5] + (struct.pack("<IHHIHB3x", len(recs), 0, 0, 0, 0, 0),)
+    for nm, off in thunks:
+        so.define(nm, tsec, off, func=True)
     for a, off, names in table:
         if a:
             so.define(f"Func_{a:x}", tsec, off, func=True)
@@ -598,7 +749,7 @@ def main():
     for dll, names in gen.items():
         base = os.path.splitext(dll)[0]
         lines = [f"LIBRARY {dll}", "EXPORTS"]
-        # shortcut: a stdcall name imported by name keeps its @N decoration; use `entry=name` syntax once one appears
+        # stdcall names imported by name: undecorate_stdcall() fixes the import name type afterwards
         for nm, fn in sorted(set(names)):  # import by ordinal where the original does (#2), else by name
             lines.append(f"  {nm[1:]} @{fn[1:]} NONAME" if fn.startswith("#") else f"  {nm[1:]}")
         open(os.path.join(B, base + ".def"), "w").write("\n".join(lines) + "\n")
@@ -606,6 +757,7 @@ def main():
                             "/out:" + win(os.path.join(B, base + ".lib"))], capture_output=True, text=True)
         if r.returncode:
             warn(f"lib {dll}: {r.stdout.strip()}")
+        undecorate_stdcall(os.path.join(B, base + ".lib"))
         genlibs.append(os.path.join(B, base + ".lib"))
     write_res(orig, os.path.join(B, "gta.res"))
 

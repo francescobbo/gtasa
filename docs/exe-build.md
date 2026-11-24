@@ -35,11 +35,47 @@ A crash prints `CRASH <code> at <addr>` plus the same stack walk. Raw log:
 | `data.obj` | generated COFF | the original `.rdata`, `.data` (+ `.bss` as zero fill), `_TEXT_HA`, `_rwdseg` with the `.reloc` entries turned into COFF relocations |
 | `gta.res` | original `.rsrc` | icon, manifest etc.; linked with `/MANIFEST:NO` |
 | CRT | real `libcmt.lib` | its `WinMainCRTStartup` calls our `WinMain` |
-| imports | SDK 7.1 import libs; generated `vorbisfile.lib`, `xinput1_3.lib` (lib /DEF) | xinput by ordinal 2 as the original; not the SDK's Xinput.lib (xinput9_1_0) |
+| imports | SDK 7.1 import libs; generated `vorbisfile.lib`, `xinput1_3.lib`, `ddraw.lib` (lib /DEF) | xinput by ordinal 2 as the original; not the SDK's Xinput.lib (xinput9_1_0). SDK 7.1 has no ddraw.lib. Stdcall names (`_DirectDrawCreateEx@16`) get import name type UNDECORATE patched into the generated lib (`undecorate_stdcall`), else the DLL is asked for `DirectDrawCreateEx@16` |
+| library code | the original's own bytes, sections `LIB0..LIB3` in `data.obj` | see "Library code" below |
+| staged functions | `build/exe/pending/**.cpp` | see "Staged functions" below |
 
 Link: `tools/exe/link` (Wine wrapper like `./cl`, also `link /lib`), `/SUBSYSTEM:WINDOWS
 /DYNAMICBASE:NO /FIXED:NO /SAFESEH:NO /OPT:NOREF /MAP`. No `/DEBUG`: link.exe fails on
 mspdb100.dll under Wine (LNK1101), so `next` symbolizes with the `.map`.
+
+### Library code (carried over from the original)
+
+Statically linked third-party code we have neither source nor a `.lib` for is copied from the
+original exe as-is, one code section per range (`LIBCODE` in `build.py`):
+
+| Range | What | Evidence |
+|---|---|---|
+| `0x77d704–0x7986b0` | RenderWare 3.6 world/plugins/toolkits | no frame pointers, no imports called, RW plugin-attach shape (`0x784590`, `0x77d760`) |
+| `0x7986b0–0x840ca0` | D3DX, RenderWare 3.6 core + D3D9 driver, libpng, zlib | `//RenderWare/RW36Active/rwsdk/...` id strings; `0x8279b0` is RW's engine init |
+| `0x841eb0–0x852efd` | QuickTime glue + CPU detection | units.txt |
+| `0x89f000–0x89f451` | `_rwcseg` (RW hand-written assembly) | section name; called from RW (`0x89f404`) |
+
+`0x840ca0–0x841eb0` (frame-pointer code between the libraries) is not carried over. Relocations:
+- `.reloc` sites inside the ranges go through the data-relocation rules (below), plus: targets in a
+  library range → section-relative; IAT slots (`call [__imp_X]`) → the SDK import lib's `__imp_`
+  symbol (looked up by undecorated name).
+- `call`/`jmp`/`jcc rel32` leaving a range are found by an objdump sweep (cached in
+  `build/exe/rel32_*.txt`; candidates overlapping a `.reloc` site or with an implausible target are
+  skipped as mis-decoded data) and get REL32 relocations: our annotated function, a libcmt function,
+  an import thunk (SDK lib), another library section, or a `Func_<addr>` stub. So library code calling
+  back into game code reports `MISSING` like any other caller.
+- Our externs whose decl address lies in a library range become labels into that section, so our
+  code calls the library directly. No stubs are made for library functions.
+
+Known: RenderWare's D3D9 raster code calls game functions that Rockstar substituted (RW's
+`0x82a7a0` is a `jmp 0x4d3e60`), so game functions show up as callees of library code.
+
+### Staged functions
+
+Functions that belong to a file another agent owns are written to
+`build/exe/pending/<unit>/<addr>.cpp` (same annotation format, may share a local `.h`). `build.py`
+compiles them into the exe (objects `pending_*.obj`) and scans them for annotations and
+`// 0x...` declaration comments; `./match` ignores them. Merge them into the unit file once it is free.
 
 ### Stubs
 
@@ -59,6 +95,10 @@ dllimport). Code addresses → stub aliases; data addresses → labels inside `d
 right offset. Names without an address: code → a named stub with address 0, data → a 256-byte
 zero placeholder (warning in `build/exe/build.log`).
 
+Several names for one address: when our code defines the function at an address (annotated)
+and other units call it under another name (a placeholder `Func_<addr>`, a different signature),
+those names become `jmp` thunks to our definition in `stubs.obj` instead of stubs.
+
 ### Data relocations
 
 Every `.reloc` site inside the data blob:
@@ -66,6 +106,9 @@ Every `.reloc` site inside the data blob:
   `build/libcmt_hits.txt` (`__purecall`, `type_info` methods…) → that libcmt symbol; any other
   code address (game, libraries, CRT, `.text$x` funclets, mid-function) → `Func_<addr>` stub.
 - points to data that one of our units defines with a known address → our symbol.
+- an address exactly at the end of the original `.data` raw part is the start of `.bss`: labels
+  resolve to the section that contains the address first (fixed: a label for `0x95bc00` used to
+  land at the end of our `.data` contribution, on top of the next object's data).
 - else → section-relative relocation into the blob (keeps the original layout; blob sections
   are 4096-aligned, so page offsets equal the original's).
 
@@ -87,6 +130,10 @@ Our own units' initializers (compiler-generated `??__E…`) run too, before the 
 (link order), and they stop at missing functions like any other code.
 
 ## Known limitations
+
+- **Data inside library code is only reachable if the library range is carried over.** E.g.
+  dinput8.lib's `c_dfDIMouse2` (original `0x8d161c`) points into `.text` at `0x84bd40`; our code
+  uses the SDK's `c_dfDIMouse2` / `GUID_SysMouse` instead (unit_77ab10.cpp).
 
 - **CRT data is duplicated, inert.** The original CRT's data stays in the blob (zero-cost to
   keep the layout): `.rdata ~0x911da8–0x9128ec`, `.data ~0x95a550–0x95bb00`, bss around
