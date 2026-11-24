@@ -21,7 +21,7 @@ The exe is not in the repo. Tools read `~/Projects/gta-sa/gta-sa.exe` (override:
 | `build/` | Generated: `.obj`s, `functions.tsv`, `classes.tsv`, `libcmt_hits.txt`. Safe to delete (see `docs/setup.md` to regenerate). |
 | `msvc/`, `prefix/`, `ghidra/` | Toolchain, Wine prefix, Ghidra project. Not in git, don't edit. |
 
-Address space at a glance: game code `0x401000–0x77c230`, then platform layer, D3DX, libpng/zlib,
+Address space at a glance: game code `0x401000–0x77d704` (ends with `WinMain` `0x77ce70`), then platform layer, D3DX, libpng/zlib,
 QuickTime glue, CRT (`0x85325f–`), EH funclets (`0x883308–`). Only game code is decompiled;
 details in `docs/binary-facts.md`.
 
