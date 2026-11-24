@@ -399,7 +399,9 @@
 00703db0 0070556b     14  class CTrailer  CTrailer
 0070556b 007056e0      9  ?     unit_70556b
 007056e0 0070a21d     48  class CTrain  CTrain
-0070a21d 0077c230      -  ?     unit_70a21d  (no RTTI)
+0070a21d 0077aab0      -  ?     unit_70a21d  (no RTTI)
+0077aab0 0077ab10      1  wip   platform/unit_77aab0.cpp  (IsAlreadyRunning MATCH; unit boundaries not determined)
+0077ab10 0077c230      -  ?     unit_77ab10  (platform helpers: 0x77ab60, movie player 0x77b5d0, ...)
 0077c230 0077d704      5  wip   platform/unit_77c230.cpp  (WinMain 0x77ce70 99.8%: one store order; 0x77ce10 static RegisterClass helper MATCH; 0x77c230 wndproc, 0x77c950, 0x77cd20 TODO)
 0077d704 007986b0      -  ?     unit_77d704  (platform layer: no frame pointers; movies, CD check)
 007986b0 007f5b85      -  lib   d3dx9  (static D3DX incl. HLSL compiler; frame-pointer + strings evidence)
