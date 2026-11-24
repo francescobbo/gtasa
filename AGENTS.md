@@ -27,6 +27,7 @@ The target exe is not copied here. Tools read `~/Projects/gta-sa/gta-sa.exe`
 | `msvc/` | Compiler, headers, libs (from KB2519277, see below). Not source – don't edit. |
 | `prefix/` | Wine prefix for the compiler. |
 | `ghidra/` | Analyzed Ghidra project. |
+| `docs/` | Reference notes, e.g. `docs/audio-formats.md` (stream XOR key, sfx bank layout). |
 | `build/` | Generated `.obj` files and `libcmt_hits.txt` (CRT map). Safe to delete. |
 
 ## The loop
