@@ -1,4 +1,4 @@
-// Unit 0x50e040-0x50e3c5: CAEVorbisDecoder (RTTI .?AVCAEVorbisDecoder@@, vtable 0x8ad6b8).
+// AEVorbisDecoder.cpp (name inferred from class), 0x50e040-0x50e3d3: CAEVorbisDecoder (RTTI .?AVCAEVorbisDecoder@@, vtable 0x8ad6b8).
 // 14/14 vtable/ctor functions matched (Initialise via an unidiomatic trick, see there).
 // TODO: unreferenced 0x50e0b0 (`mov eax,[ecx+0x1c]; ret`) and 0x50e3d0 (`ret 8`) – owner unknown.
 #include "AEDataStream.h"

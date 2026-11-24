@@ -51,7 +51,7 @@ The target exe is not copied here. Tools read `~/Projects/gta-sa/gta-sa.exe`
   source next to the name. Don't fill classes in from memory.
 - **Layouts come from the binary.** Only declare what a matched function proves; comment the
   offset (`// +0xc`).
-- **Units:** functions in a unit go in address order. Once a unit is fully matched, rename it after its class (`AEWaveDecoder.cpp`) and mark it `done` in `units.txt`, noting that the name is inferred unless a string proves it.
+- **Units:** functions in a unit go in address order. Rename a unit after its class (`AEWaveDecoder.cpp`) as soon as the class is clear, noting that the name is inferred unless a string proves it. Status lives in `units.txt`: `wip` until every function in the range matches, then `done`.
   contiguous block is probably one original `ClassName.cpp`; rename the unit when known.
 - Inline functions used by several units go in `include/`.
 
