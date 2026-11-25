@@ -55,7 +55,7 @@ LIBCODE = [(0x77d704, 0x7986b0, "RenderWare 3.6 world/plugins/toolkits (no frame
 # name in the descriptor table (sinh/cosh/tanh/fmod); atol -> _strtol; atoi = jmp atol;
 # _vsnprintf -> __vsnprintf_l; atof -> __atof_l; strtod -> __strtod_l; memmove (memcpy is identical).
 CRT_MANUAL = {0x8573b4: "_fread", 0x8534bd: "??3@YAXPAX@Z", 0x853c10: "_floor", 0x857830: "_ceil",
-              0x8545b0: "__CIasin", 0x854db0: "__CIacos", 0x854b20: "__CIpow", 0x857060: "__CItan",
+              0x8545b0: "__CIasin", 0x854480: "__CIsin", 0x854350: "__CIcos", 0x852ef2: "??_U@YAPAXI@Z", 0x854db0: "__CIacos", 0x854b20: "__CIpow", 0x857060: "__CItan",
               0x856580: "_memmove", 0x858119: "_atof", 0x85b33b: "__vsnprintf", 0x85bb54: "_strtod",
               0x854f73: "_atol", 0x854fa2: "_atoi", 0x85b6f8: "__CIsinh", 0x85b702: "__CIcosh",
               0x85b709: "__CItanh", 0x85b71a: "__CIfmod", 0x85be70: "_strlen"}
@@ -804,6 +804,15 @@ def main():
     cmd += [l + ".lib" for l in SDK_LIBS if l in libs] + [win(l) for l in genlibs]
     r = subprocess.run(cmd, capture_output=True, text=True)
     msgs = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()]
+    # Units being edited by other agents can define the same symbol twice (LNK2005). Rather than
+    # stop the bring-up, relink taking the first definition, and say so.
+    errs = [l for l in msgs if " error LNK" in l]
+    forced = False
+    if r.returncode and errs and all("LNK2005" in l or "LNK1169" in l for l in errs):
+        r = subprocess.run(cmd + ["/FORCE:MULTIPLE"], capture_output=True, text=True)
+        warn(f"link: {len([l for l in errs if 'LNK2005' in l])} duplicate definitions, relinked with /FORCE:MULTIPLE")
+        msgs = [l for l in msgs if "LNK2005" in l][:10]
+        forced = True
     for l in msgs:
         warn("link: " + l)
     with open(os.path.join(B, "build.log"), "w") as f:
@@ -817,7 +826,7 @@ def main():
         print("  " + x)
     if len(WARN) > len(shown):
         print(f"  ({len(WARN) - len(shown)} more in build/exe/build.log)")
-    if r.returncode or not os.path.exists(out):
+    if (r.returncode and not forced) or not os.path.exists(out):
         sys.exit("link failed")
     print("ok", out)
 

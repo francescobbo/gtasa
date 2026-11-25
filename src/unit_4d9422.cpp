@@ -83,6 +83,31 @@ public:
     unsigned short field_a; // +0xa
 };
 
+
+// ---- merged from the exe bring-up (build/exe/pending) ----
+typedef void* (*PluginCB)(void* obj, int offset, int size);
+int  Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0 (RenderWare)
+void Func_801550(void* info); // 0x801550 (RenderWare; takes a 12-dword descriptor)
+void* Func_4e00e0(void*, int, int); // 0x4e00e0
+void* Func_4e02d0(void*, int, int); // 0x4e02d0
+void* Func_4e0140(void*, int, int); // 0x4e0140
+void Func_4e0150(); // 0x4e0150
+void Func_4e0270(); // 0x4e0270
+void Func_7fa8c0(); // 0x7fa8c0 (RenderWare)
+void Func_7faf20(); // 0x7faf20 (RenderWare)
+void Func_7fadc0(); // 0x7fadc0 (RenderWare)
+void Func_7facc0(); // 0x7facc0 (RenderWare)
+void Func_7fad40(); // 0x7fad40 (RenderWare)
+void Func_7fadb0(); // 0x7fadb0 (RenderWare)
+extern int gPlugin_bd6f4c; // 0xbd6f4c
+
+// Descriptor for 0x801550: id, two sizes, then callbacks (two are the game's).
+struct CDesc_801550 {
+    unsigned id; int size1; int size2;
+    void (*f[8])();
+    int last;
+};
+
 // 0x4d9430
 CUnk_4d9422_2* CUnk_4d9422_2::Func_4d9430() { field_8 = 0; field_c = 0; field_10 = 0; field_0 = 0; field_4 = 0; return this; }
 
@@ -227,6 +252,29 @@ CUnk_4d9422_3* Func_4e0270(CUnk_4d9422_3* p0) {
     p0->field_14 = 0.0f;
     p0->field_18 = 0.0f;
     return p0;
+}
+
+// Plugin 0x253f2fb and its descriptor (0x1c / 0x24 sizes).
+// 0x4e0310
+int Func_4e0310() {
+    gPlugin_bd6f4c = Func_7805c0(4, 0x253f2fb, Func_4e00e0, Func_4e02d0, Func_4e0140);
+    if (gPlugin_bd6f4c < 0)
+        return 0;
+    CDesc_801550 d;
+    d.id = 0x253f2fb;
+    d.size1 = 0x1c;
+    d.size2 = 0x24;
+    d.f[0] = Func_4e0150;
+    d.f[1] = Func_7fa8c0;
+    d.f[2] = Func_4e0270;
+    d.f[3] = Func_7faf20;
+    d.f[4] = Func_7fadc0;
+    d.f[5] = Func_7facc0;
+    d.f[6] = Func_7fad40;
+    d.f[7] = Func_7fadb0;
+    d.last = 0;
+    Func_801550(&d);
+    return 1;
 }
 
 // 0x4e03c0

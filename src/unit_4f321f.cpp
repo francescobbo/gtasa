@@ -54,6 +54,29 @@ public:
     void Func_4e33b0(); // 0x4e33b0
 };
 
+
+// ---- merged from the exe bring-up (build/exe/pending) ----
+class CClass_bd6f60 { public: void Func_4e3990(char a, float b); }; // 0x4e3990
+extern CClass_bd6f60 gObj_bd6f60; // 0xbd6f60
+
+// 0x93b9e0 (layout from this function only).
+class CClass_93b9e0 {
+public:
+    void Func_4f5470(char v);
+    char  pad_0[4];
+    char  field_4;    // +0x4
+    char  pad_5[0x63];
+    int   field_68;   // +0x68
+    char  pad_6c[0x42];
+    char  field_ae;   // +0xae
+    char  pad_af;
+    float field_b0;   // +0xb0
+    char  pad_b4[0x36];
+    char  field_ea;   // +0xea
+    char  pad_eb;
+    float field_ec;   // +0xec
+};
+
 // 0x4f3260
 int CUnk_4f321f::Func_4f3260() {
     if (field_2e && !field_5e) {
@@ -93,6 +116,22 @@ char CUnk_4f321f::Func_4f3850() { return field_6; }
 
 // 0x4f38c0
 int* CUnk_4f321f::Func_4f38c0() { return &field_18; }
+
+// Sets +0x4; in state 2 copies +0xea/+0xec to +0xae/+0xb0 and passes them (or 0) to 0xbd6f60.
+// 0x4f5470
+void CClass_93b9e0::Func_4f5470(char v) {
+    field_4 = v;
+    if (field_68 == 2) {
+        float f = field_ec;
+        char c = field_ea;
+        field_ae = c;
+        field_b0 = f;
+        if (v)
+            gObj_bd6f60.Func_4e3990(c, f);
+        else
+            gObj_bd6f60.Func_4e3990(0, f);
+    }
+}
 
 // 0x4f5d70
 void CUnk_4f321f::Func_4f5d70() { g_bd6f60.Func_4e3a60(field_64, 0, 55); g_bd6f60.Func_4e33b0(); Func_4f56e0(); }

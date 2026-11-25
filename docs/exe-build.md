@@ -88,6 +88,12 @@ Functions that belong to a file another agent owns are written to
 compiles them into the exe (objects `pending_*.obj`) and scans them (and their `.h` files) for
 annotations and `// 0x...` declaration comments; `./match` ignores them. Merge them into the unit file once it is free.
 
+### Duplicate definitions
+
+If the only link errors are LNK2005/LNK1169 (the same symbol defined in two objects, e.g. a
+generated ctor in two unit files), `build.py` relinks once with `/FORCE:MULTIPLE` and prints the
+duplicates. The first definition wins; the warning stays until the duplicate is removed.
+
 ### Stubs
 
 `push <record>; jmp _gta_missing`, record = original address + our name. The handler logs

@@ -12,6 +12,48 @@ public:
     int field_e824; // +0xe824
 };
 
+// ---- decision makers: add (see 0x5dcab0)
+struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
+    CDecision_5dcab0();
+    void Reset();
+    void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
+    void Set(const CDecision_5dcab0* src);
+    int types[6];                      // +0x0
+    unsigned char probs[6][4];         // +0x18
+    unsigned char flags[6][2];         // +0x30
+};
+struct CDecisionMaker_46a130 { CDecisionMaker_46a130(); ~CDecisionMaker_46a130(); CDecision_5dcab0 decisions[41]; };
+struct CDecisionMakers_5dcab0 {
+    CDecisionMakers_5dcab0();
+    void LoadEventMap(int* map, const char* name);                       // 0x5d8ea0
+    void Func_61cb60();                                                  // 0x61cb60
+    void Remove(int i);                                                  // 0x6208d0
+    int  Add(const CDecision_5dcab0* src, unsigned char type, bool group); // 0x6235b0
+    int field_0;                       // +0x0: count
+    CDecisionMaker_46a130 makers[20];  // +0x4
+    int eventMap[96];                  // +0xc034: event -> decision index (PedEvent.txt)
+    CDecisionMaker_46a130 defaults[5]; // +0xc1b4
+};
+extern CDecisionMakers_5dcab0* gDecisionMakers_c97e78; // 0xc97e78
+extern unsigned char g_c97e28[20]; // 0xc97e28: type of each maker
+extern unsigned char g_c97e64[20]; // 0xc97e64: slot used
+
+// 0x6235b0
+int CDecisionMakers_5dcab0::Add(const CDecision_5dcab0* src, unsigned char type, bool group) {
+    unsigned short first = group ? 15 : 0, last = group ? 20 : 15;
+    for (int i = first; i < last; i++) {
+        if (g_c97e64[i])
+            continue;
+        g_c97e64[i] = 1;
+        g_c97e28[i] = type;
+        for (int k = 0; k < 41; k++)
+            makers[i].decisions[k].Set(&src[k]);
+        field_0++;
+        return i;
+    }
+    return -1;
+}
+
 // 0x623650
 int CUnk_622500::Func_623650(int a0, int a1, int a2) {
     if (a0 == -1) {

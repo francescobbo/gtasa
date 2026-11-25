@@ -2,10 +2,17 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Task.h"
 #include "Pool.h"
+class CUnk_466292_4_e4;
 class CUnk_466292;
 extern CUnk_466292* g_c018c8; // 0xc018c8
 extern CUnk_466292* g_c018cc; // 0xc018cc
 extern CUnk_466292* g_c018d0; // 0xc018d0
+
+class CUnk_466292_4_e4 { // placeholder: struct array element, size 0x20
+public:
+    char field_0; // +0x0
+    char pad_1[0x1f];
+};
 
 class CUnk_466292 { // placeholder: class unknown (row 0x466292)
 public:
@@ -60,6 +67,13 @@ public:
     bool Vfunc6(void* a, int b, void* c);
     bool Vfunc7(void* p);
     CTask* Vfunc1();
+};
+
+class CUnk_466292_4 { // placeholder: class unknown (row 0x466292)
+public:
+    void Func_4682d0(int a0, char a1);
+    char pad_0[0x4];
+    CUnk_466292_4_e4 field_4[1]; // +0x4
 };
 
 // 0x467d80
@@ -136,6 +150,9 @@ int CUnk_466292::Func_468240() {
     return 1;
 }
 
+// 0x4682d0
+void CUnk_466292_4::Func_4682d0(int a0, char a1) { field_4[a0].field_0 = a1; }
+
 // 0x4682f0
 CUnk_466292* Func_4682f0(CUnk_466292* p0, CUnk_466292* p1) { p0->field_0 = p1->field_0; return p1; }
 
@@ -157,6 +174,21 @@ void CUnk_466292::Func_468390(char a0) {
 
 // 0x4683b0
 void CUnk_466292::Func_4683b0(float a0) { field_24 = a0; }
+
+// ---- decision maker (see 0x46a130, 0x5dcab0)
+struct CDecision_5dcab0 {          // 0x3c bytes
+    CDecision_5dcab0();           // 0x6205d0
+    void Reset();                 // 0x61c830
+    char data[0x3c];
+};
+struct CDecisionMaker_46a130 {    // 41 decisions
+    CDecisionMaker_46a130();
+    ~CDecisionMaker_46a130();
+    CDecision_5dcab0 decisions[41];
+};
+
+// 0x4683c0
+CDecisionMaker_46a130::~CDecisionMaker_46a130() {}
 
 // 0x468440
 CTaskSimpleNone::CTaskSimpleNone() {}

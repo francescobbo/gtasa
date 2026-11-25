@@ -236,6 +236,24 @@ void Func_406c40(int channels) {
     FreeAligned(buf);
 }
 
+// ---- Collision model helpers (layout from the code below; names from behaviour).
+struct CVector_40ffa0 { float x, y, z; };
+struct CBox_40ffa0 {
+    void Set(const CVector_40ffa0& mn, const CVector_40ffa0& mx);
+    CVector_40ffa0 min, max; // +0x0, +0xc
+};
+// 0x40ffa0
+void CBox_40ffa0::Set(const CVector_40ffa0& mn, const CVector_40ffa0& mx) { min = mn; max = mx; }
+
+struct CBox_4100c0 {
+    void Set(const CVector_40ffa0& a, const CVector_40ffa0& b);
+    CVector_40ffa0 a;  // +0x0
+    float pad_c;
+    CVector_40ffa0 b;  // +0x10
+};
+// 0x4100c0
+void CBox_4100c0::Set(const CVector_40ffa0& a_, const CVector_40ffa0& b_) { a = a_; b = b_; }
+
 typedef void* (*PluginCB)(void* obj, int offset, int size);
 int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0 (RenderWare)
 int Func_780660(unsigned id, void* read, void* write, void* getSize);               // 0x780660 (RenderWare)
@@ -253,6 +271,86 @@ bool Func_419d00() {
     gPlugin_9e0544 = Func_7805c0(0, 0x253f2fa, Func_419b40, Func_419b60, Func_419b50);
     Func_780660(0x253f2fa, Func_419b70, Func_419ce0, Func_419cf0);
     return true;
+}
+
+void* MemAlloc(size_t size, int hint); // 0x778660
+
+// Allocates a collision model's data block: 0x30-byte header, then spheres (0x14), boxes (0x20, or
+// 0x24 with disks), lines (0x1c), vertices (6 bytes, padded to 4) and triangles (8).
+struct CColData_41a600 {
+    short numSpheres;     // +0x0
+    short numLines;       // +0x2
+    short numTriangles;   // +0x4
+    unsigned char numBoxes; // +0x6
+    unsigned char flags;  // +0x7: bit 0 disks
+    void* spheres;        // +0x8
+    void* lines;          // +0xc
+    void* boxes;          // +0x10
+    void* vertices;       // +0x14
+    void* triangles;      // +0x18
+    void* field_1c;       // +0x1c
+};
+struct CColModel_41a600 {
+    void AllocateData(int spheres, int lines, int boxes, int verts, int tris, bool disks);
+    char pad_0[0x29];
+    unsigned char flags;      // +0x29
+    char pad_2a[2];
+    CColData_41a600* data;    // +0x2c
+};
+// 0x41a600
+void CColModel_41a600::AllocateData(int spheres, int lines, int boxes, int verts, int tris, bool disks) {
+    flags |= 2;
+    int o = spheres * 20 + 0x30;
+    int ob = o + (disks ? boxes * 36 : boxes * 32);
+    data = (CColData_41a600*)MemAlloc(((ob + lines * 28 + verts * 6 + 3) & ~3) + tris * 8, 0);
+    char* base = (char*)data;
+    data->numSpheres = (short)spheres;
+    data->numBoxes = (unsigned char)boxes;
+    data->numLines = (short)lines;
+    data->numTriangles = (short)tris;
+    data->spheres = base + 0x30;
+    if (boxes) {
+        data->boxes = base + o;
+        o += disks ? boxes * 36 : boxes * 32;
+    } else
+        data->boxes = 0;
+    if (lines) {
+        data->lines = base + o;
+        o += lines * 28;
+    } else
+        data->lines = 0;
+    if (verts) {
+        data->vertices = base + o;
+        o = (verts * 6 + o + 3) & ~3;
+    } else
+        data->vertices = 0;
+    data->triangles = tris ? base + o : 0;
+    data->field_1c = 0;
+    data->flags = (data->flags & ~1) | (disks & 1);
+}
+
+struct CColSphere_41aa60 {
+    void Set(float r, const CVector_40ffa0& c);
+    void Set(float r, const CVector_40ffa0& c, unsigned char material, unsigned char flag, unsigned char light);
+    CVector_40ffa0 center;   // +0x0
+    float radius;            // +0xc
+    unsigned char material;  // +0x10
+    unsigned char flag;      // +0x11
+    unsigned char light;     // +0x12
+};
+// 0x41aa60 target: ?Set@CColSphere_41aa60@@QAEXMABUCVector_40ffa0@@@Z
+void CColSphere_41aa60::Set(float r, const CVector_40ffa0& c) {
+    radius = r;
+    center = c;
+}
+
+// 0x41aa80 target: ?Set@CColSphere_41aa60@@QAEXMABUCVector_40ffa0@@EEE@Z
+void CColSphere_41aa60::Set(float r, const CVector_40ffa0& c, unsigned char m, unsigned char f, unsigned char l) {
+    radius = r;
+    center = c;
+    material = m;
+    flag = f;
+    light = l;
 }
 
 // Empty: a debug printf compiled out (callers pass format strings and arguments).

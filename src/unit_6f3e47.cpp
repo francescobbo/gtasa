@@ -28,6 +28,24 @@ public:
     short field_4; // +0x4
 };
 
+class CUnk_6f3e47_2 { // placeholder: class unknown (row 0x6f3e47)
+public:
+    int Func_6f54b0(int a0);
+    void Func_6f54c0(int a0, char a1);
+    char pad_0[0x5];
+    unsigned char field_5[1]; // +0x5
+    char pad_6[0x3];
+    char field_9[1]; // +0x9
+};
+
+class CUnk_6f3e47_5 { // placeholder: class unknown (row 0x6f3e47)
+public:
+    void Func_6f5490(int a0, char a1);
+    bool Func_6f5750(unsigned char a0);
+    char pad_0[0x5];
+    char field_5[1]; // +0x5
+};
+
 // 0x6f3e60
 float CUnk_6f3e47::Func_6f3e60() { return field_a * 0.02454369328916073; }
 
@@ -64,8 +82,128 @@ bool Func_6f52f0() { return false; }
 // 0x6f5300
 bool Func_6f5300() { return false; }
 
+// 0x6f5490
+void CUnk_6f3e47_5::Func_6f5490(int a0, char a1) { field_5[a0] = a1; }
+
+// 0x6f54b0
+int CUnk_6f3e47_2::Func_6f54b0(int a0) { return field_5[a0]; }
+
+// 0x6f54c0
+void CUnk_6f3e47_2::Func_6f54c0(int a0, char a1) {
+    if ((unsigned)a0 <= 5) {
+        field_9[a0] = a1;
+    }
+}
+
 // 0x6f55c0
 int CUnk_6f3e47::Func_6f55c0() { return field_4; }
+
+// 0x6f5750
+bool CUnk_6f3e47_5::Func_6f5750(unsigned char a0) {
+    if (field_5[a0] == 2) {
+        return false;
+    }
+    field_5[a0] = field_5[a0] + 1;
+    return true;
+}
+
+// ---- Handling data set-up (called from the HANDLING.CFG reader 0x5daeb0). Layouts by offset.
+#include <string.h>
+#include <math.h>
+struct CTransmission_70a230 { void InitGears(); }; // 0x70a230 (unit_70a21d)
+struct CHandlingMgr_6f8470 {
+    int   Func_6f8470(const char* word, const char* names, int len, int count);
+    void  Func_6f85b0(void* car);
+    void  Func_6f8860(void* boat);
+    void* Func_6f8920(int index);
+};
+#define HF(p, o) (*(float*)((char*)(p) + (o)))
+
+// index of `word` in a table of `count` fixed-width names (count if absent)
+// 0x6f8470
+int CHandlingMgr_6f8470::Func_6f8470(const char* word, const char* names, int len, int count) {
+    char buf[20];
+    for (int i = 0; i < count; i++, names += len) {
+        int n = strlen(names);
+        strncpy(buf, names, n);
+        if (!strncmp(word, buf, n))
+            return i;
+    }
+    return count;
+}
+
+// derived car handling values
+// 0x6f85b0
+void CHandlingMgr_6f8470::Func_6f85b0(void* p) {
+    char* car = (char*)p;
+    int gears = car[0x20] & 0xff;
+    float a = HF(car, 0x7c) * 0.0004f;
+    HF(car, 0x7c) = a;
+    float b = HF(car, 0x84) * 0.00555556f;
+    HF(car, 0x84) = b;
+    HF(car, 0x94) *= 0.0004f;
+    HF(car, 0x8) = 1.0f / HF(car, 0x4);
+    HF(car, 0x24) = (float)(HF(car, 0x4) * 0.008 * 100.0 / gears);
+    HF(car, 0xc8) = (float)(HF(car, 0xc8) * 2000.0 / HF(car, 0x4));
+    float v = b;
+    while (v > 0.0f) {
+        float next = (float)(v - 0.01);
+        float limit = (float)(a * 0.16666666666666663);
+        float drag = HF(car, 0x10);
+        float r;
+        if (0.01f > drag)
+            r = (float)(-next * (1.0f / (drag * next * next + 1.0f) - 1.0f));
+        else
+            r = (float)(next * next * (drag * 0.5 / 1000.0));
+        v = next;
+        if (!(r > limit))
+            break;
+    }
+    float rev;
+    int id = *(int*)car;
+    if (id == 0x26) {
+        HF(car, 0x88) = b;
+        HF(car, 0x8c) = -b;
+    } else {
+        if (*(unsigned*)(car + 0xd0) & 0x1000000) {
+            float t = (float)(b / 1.2000000476837158);
+            HF(car, 0x88) = t;
+            rev = (float)(t * -0.25);
+        } else if (id >= 0xa2 && id <= 0xae) {
+            HF(car, 0x88) = v;
+            HF(car, 0x84) = (float)(v * 1.2000000476837158);
+            HF(car, 0x8c) = -0.05f;
+            goto done;
+        } else {
+            HF(car, 0x88) = v;
+            HF(car, 0x84) = (float)(v * 1.2000000476837158);
+            rev = (float)(HF(car, 0x88) * -0.30000001192092896);
+        }
+        HF(car, 0x8c) = -0.20000000298023224 < rev ? (float)-0.20000000298023224 : rev;
+    }
+done:
+    HF(car, 0x7c) = (float)(a * (car[0x74] == '4' ? 0.25 : 0.5));
+    ((CTransmission_70a230*)(car + 0x2c))->InitGears();
+}
+
+// boat angles, degrees to radians (0x14, 0x2c, 0x30 as sines)
+// 0x6f8860
+void CHandlingMgr_6f8470::Func_6f8860(void* p) {
+    char* boat = (char*)p;
+    HF(boat, 0x14) = sinf((float)(HF(boat, 0x14) * 3.1415927410125732 / 180.0));
+    HF(boat, 0x18) = (float)(HF(boat, 0x18) * 3.1415927410125732 / 180.0);
+    HF(boat, 0x2c) = sinf((float)(HF(boat, 0x2c) * 3.1415927410125732 / 180.0));
+    HF(boat, 0x30) = sinf((float)(HF(boat, 0x30) * 3.1415927410125732 / 180.0));
+}
+
+// flying handling entry for a vehicle index (0xaf..0xba), else the default entry
+// 0x6f8920
+void* CHandlingMgr_6f8470::Func_6f8920(int index) {
+    unsigned char i = (unsigned char)index;
+    if ((unsigned char)(i + 0x51) <= 0xb)
+        return (char*)this + 0x9a50 + i * 0x3c;
+    return (char*)this + 0xc354;
+}
 
 // 0x6f89f0
 bool Func_6f89f0(short a0) { return a0 == 19; }

@@ -68,14 +68,46 @@ public:
     int field_a8; // +0xa8
 };
 
+
+// ---- merged from the exe bring-up (build/exe/pending) ----
+class CClass_bd6f60 { public: void Func_4e3a90(float v); void Func_4e3aa0(float v); }; // 0x4e3a90 0x4e3aa0
+class CClass_93b9e0 { public: void Func_4f37b0(char v); void Func_4f5470(char v); void Func_4f3760(char v); }; // 0x4f37b0 0x4f5470 0x4f3760
+class CClass_91e68c { public: bool Func_4e6730(); }; // 0x4e6730
+extern CClass_bd6f60 gObj_bd6f60; // 0xbd6f60
+extern CClass_93b9e0 gObj_93b9e0; // 0x93b9e0
+extern CClass_91e68c gObj_91e68c; // 0x91e68c
+
+class CClass_93c998 {
+public:
+    void Func_512e80(char v);
+    void Func_512eb0(char v);
+    void Func_513100(char v);
+    void Func_513110(char v);
+    void Func_514110(char v);
+};
+
 // 0x512de0
 float Func_512de0() { return g_93b9e0.Func_4f36d0(); }
+
+// v / 64 to +0x410 of 0xbd6f60.
+// 0x512e80
+void CClass_93c998::Func_512e80(char v) { gObj_bd6f60.Func_4e3a90(v * 0.015625); }
+
+// v / 64 to +0x414 of 0xbd6f60.
+// 0x512eb0
+void CClass_93c998::Func_512eb0(char v) { gObj_bd6f60.Func_4e3aa0(v * 0.015625); }
 
 // 0x512f60
 void Func_512f60() { g_bd6f60.Func_4e32c0(); }
 
 // 0x512f70
 void Func_512f70() { g_bd6f60.Func_4e32b0(); }
+
+// 0x513100
+void CClass_93c998::Func_513100(char v) { gObj_93b9e0.Func_4f37b0(v); }
+
+// 0x513110
+void CClass_93c998::Func_513110(char v) { gObj_93b9e0.Func_4f5470(v); }
 
 // 0x513120
 int CUnk_512cae::Func_513120(int a0, float a1) { return g_93b9e0.Func_4f37c0(a0, a1); }
@@ -130,6 +162,12 @@ float Func_513670() { return g_bd6f60.Func_4e3b50(); }
 
 // 0x513680
 float Func_513680() { return g_bd6f60.Func_4e3ba0(); }
+
+// 0x514110
+void CClass_93c998::Func_514110(char v) {
+    if (!gObj_91e68c.Func_4e6730())
+        gObj_93b9e0.Func_4f3760(v);
+}
 
 // 0x514370
 float CUnk_512cae::Func_514370() { return field_c * 0.125; }

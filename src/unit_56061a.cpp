@@ -2,6 +2,10 @@
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
 extern int g_c0bef0[]; // 0xc0bef0
 extern int g_943410[]; // 0x943410
 extern int g_c0c048[]; // 0xc0c048
@@ -331,6 +335,295 @@ public:
     int Func_6cda20(int*); // 0x6cda20
 };
 
+
+// ---- merged from the exe bring-up (build/exe/pending) ----
+class CClass_bfd4e0 { public: bool Func_53ebf0(FILE* f); };           // 0x53ebf0
+class CClass_b125e0 { public: void Func_4a4fe0(int a); };             // 0x4a4fe0
+class CClass_d1dc80 { public: void Func_77b0b0(float a, int b); };    // 0x77b0b0
+class CClass_93c998 {
+public:
+    void Func_512e80(char a); // 0x512e80
+    void Func_512eb0(char a); // 0x512eb0
+    void Func_513100(char a); // 0x513100
+    void Func_513110(char a); // 0x513110
+    void Func_514110(char a); // 0x514110
+};
+class CClass_949960 { public: void Func_6cdba0(bool keepSecond); };   // 0x6cdba0
+extern CClass_bfd4e0 gObj_bfd4e0; // 0xbfd4e0
+extern CClass_b125e0 gObj_b125e0; // 0xb125e0
+extern CClass_d1dc80 gObj_d1dc80; // 0xd1dc80
+extern CClass_93c998 gObj_93c998; // 0x93c998
+extern CClass_949960 gObj_949960; // 0x949960
+extern float gField_bfc05c; // 0xbfc05c
+extern char gField_bfc063; // 0xbfc063
+extern char gField_c33931; // 0xc33931
+extern char gField_cb92d2; // 0xcb92d2
+extern char gField_cb92d3; // 0xcb92d3
+extern float gField_940130; // 0x940130
+
+// 0xc33938. Layout from 0x590720 only.
+class CClass_c33938 {
+public:
+    void Func_590720();
+    void Func_586e80(int a);    // 0x586e80
+    void Func_587770(char page);
+    char  pad_0[0x21];
+    char  field_21; // +0x21
+    char  pad_22[0x2];
+    int   field_24; // +0x24
+    char  pad_28[0x14];
+    int   field_3c; // +0x3c
+    float field_40; // +0x40
+    char  field_44; // +0x44
+    char  field_45; // +0x45
+    char  field_46; // +0x46
+    char  field_47; // +0x47
+    char  field_48; // +0x48
+    char  field_49; // +0x49
+    char  field_4a; // +0x4a
+    char  field_4b; // +0x4b
+    char  field_4c; // +0x4c
+    char  field_4d; // +0x4d
+    char  field_4e; // +0x4e
+    char  field_4f; // +0x4f
+    char  field_50; // +0x50
+    char  field_51; // +0x51
+    char  field_52; // +0x52
+    char  pad_53[0x31];
+    char  field_84; // +0x84
+    char  pad_85[0x7];
+    char  field_8c; // +0x8c
+    char  pad_8d[0x1b];
+    int   field_a8; // +0xa8
+    char  field_ac; // +0xac
+    char  field_ad; // +0xad
+    char  field_ae; // +0xae
+    char  field_af; // +0xaf
+    char  field_b0; // +0xb0
+    char  field_b1; // +0xb1
+    char  field_b2; // +0xb2
+    char  pad_b3[0xd];
+    char  field_c0; // +0xc0
+    char  field_c1; // +0xc1
+    char  pad_c2[0x2];
+    int   field_c4; // +0xc4
+    int   field_c8; // +0xc8
+    char  field_cc; // +0xcc
+    char  pad_cd[0x3];
+    int   field_d0; // +0xd0
+    int   field_d4; // +0xd4
+    int   field_d8; // +0xd8
+    char  pad_dc[0x8];
+    char  field_e4; // +0xe4
+    char  pad_e5[0x2];
+    char  field_e7; // +0xe7
+    char  pad_e8[0x19f2];
+    char  field_1ada; // +0x1ada
+};
+extern CClass_c33938 gObj_c33938; // 0xc33938
+extern char          gArr_c100d0[];  // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
+extern unsigned char gField_c100bc;  // 0xc100bc: current player index
+
+extern float gF_c0fd58; // 0xc0fd58
+extern float gF_c0fd50; // 0xc0fd50
+extern float gF_c0fd48; // 0xc0fd48
+extern float gF_c0fd54; // 0xc0fd54
+extern float gF_c0fd44; // 0xc0fd44
+extern unsigned char gB_c0fd3a; // 0xc0fd3a
+extern unsigned char gB_c0fd39; // 0xc0fd39
+extern unsigned char gB_c0fd7c; // 0xc0fd7c
+extern unsigned char gB_c0fd7d; // 0xc0fd7d
+extern unsigned char gB_c0fd38; // 0xc0fd38
+extern int gD_c0fd60; // 0xc0fd60
+extern int gD_c0fd64; // 0xc0fd64
+extern int gD_c0fd68; // 0xc0fd68
+extern int gD_c0fd6c; // 0xc0fd6c
+extern int gD_c0fd5c; // 0xc0fd5c
+extern int gD_c0fd74; // 0xc0fd74
+extern int gD_c0fd40; // 0xc0fd40
+extern int gD_c0fd3c; // 0xc0fd3c
+extern int gD_c0fd70; // 0xc0fd70
+extern int gD_c0fd78; // 0xc0fd78
+extern unsigned gCounterPerMs;          // 0xc0fd24
+extern __int64 (*g_pfnReadCounter)();   // 0xc0fd20
+extern __int64 gCounterStart;           // 0xc0fd30
+__int64 GetPerformanceCounter();        // 0x57a570
+__int64 Func_57a590();                  // 0x57a590: fallback counter (no performance counter)
+
+
+
+FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0
+int   FileRead(FILE* f, void* buf, int size);         // 0x5488f0
+bool  FileSeek(FILE* f, long offset, int origin);     // 0x548930
+int   FileClose(FILE* f);                             // 0x548970
+void  SetWorkDir(const char* dir);                    // 0x548760
+void  SetUserFilesWorkDir();                          // 0x548800
+
+
+
+extern char gArr_c355a8[0x190]; // 0xc355a8
+extern char gArr_c35738[0x190]; // 0xc35738
+extern char gArr_c358c8[0x190]; // 0xc358c8
+extern char gArr_c36168[0x190]; // 0xc36168
+extern char gArr_c100d0[];      // 0xc100d0: player records (0x190 bytes)
+extern unsigned char gField_c100bc; // 0xc100bc
+extern unsigned char gB_c354ba; // 0xc354ba
+extern unsigned char gB_c354bb; // 0xc354bb
+extern unsigned char gB_c354d2; // 0xc354d2
+extern unsigned char gB_c354d3; // 0xc354d3
+extern unsigned char gB_c35528; // 0xc35528
+extern unsigned char gB_c35529; // 0xc35529
+extern unsigned char gB_c3552a; // 0xc3552a
+extern unsigned char gB_c3552b; // 0xc3552b
+extern unsigned char gB_c35596; // 0xc35596
+extern int gD_c354bc; // 0xc354bc
+extern int gD_c354c0; // 0xc354c0
+extern int gD_c354c4; // 0xc354c4
+extern int gD_c3550c; // 0xc3550c
+extern int gD_c35510; // 0xc35510
+extern int gD_c35514; // 0xc35514
+extern int gD_c35518; // 0xc35518
+extern int gD_c3551c; // 0xc3551c
+extern int gD_c35520; // 0xc35520
+extern int gD_c35524; // 0xc35524
+extern int gD_c3552c; // 0xc3552c
+extern int gD_c35530; // 0xc35530
+extern int gD_c35534; // 0xc35534
+extern int gD_c35538; // 0xc35538
+extern int gD_c3553c; // 0xc3553c
+extern int gD_c35540; // 0xc35540
+extern int gD_c35544; // 0xc35544
+extern int gD_c35548; // 0xc35548
+extern int gD_c3554c; // 0xc3554c
+extern int gD_c35550; // 0xc35550
+extern int gD_c35554; // 0xc35554
+extern int gD_c35558; // 0xc35558
+extern int gD_c3555c; // 0xc3555c
+extern int gD_c35560; // 0xc35560
+extern int gD_c35564; // 0xc35564
+extern int gD_c35568; // 0xc35568
+extern int gD_c3556c; // 0xc3556c
+extern int gD_c35570; // 0xc35570
+extern int gD_c35574; // 0xc35574
+extern int gD_c35578; // 0xc35578
+extern int gD_c3557c; // 0xc3557c
+extern int gD_c35580; // 0xc35580
+extern int gD_c35584; // 0xc35584
+extern int gD_c35588; // 0xc35588
+extern int gD_c3559c; // 0xc3559c
+extern int gD_c355a0; // 0xc355a0
+extern int gD_c355a4; // 0xc355a4
+extern int gD_c35a58; // 0xc35a58
+extern int gD_c35a60; // 0xc35a60
+extern int gD_c362f8; // 0xc362f8
+extern int gD_c362fc; // 0xc362fc
+extern float gF_9409e8; // 0x9409e8
+extern float gF_9409ec; // 0x9409ec
+extern float gF_c354c8; // 0xc354c8
+extern float gF_c354cc; // 0xc354cc
+extern float gF_c3558c; // 0xc3558c
+extern float gF_c35590; // 0xc35590
+extern short gW_c354b8; // 0xc354b8
+extern short gW_c354d0; // 0xc354d0
+extern short gW_c35594; // 0xc35594
+extern short gW_c35598; // 0xc35598
+extern short gW_c36300; // 0xc36300
+extern short gW_c36304; // 0xc36304
+
+
+extern int gField_c35a60; // 0xc35a60
+extern int gField_c362fc; // 0xc362fc
+extern int gField_c35a58; // 0xc35a58
+extern char gArr_c355a8[0x190]; // 0xc355a8
+extern char gArr_c35738[0x190]; // 0xc35738
+extern char gArr_c358c8[0x190]; // 0xc358c8
+extern char gArr_c36168[0x190]; // 0xc36168
+extern float gField_c35590; // 0xc35590
+extern float gField_c3558c; // 0xc3558c
+extern int gField_c355a4; // 0xc355a4
+extern int gField_c355a0; // 0xc355a0
+extern int gField_c3559c; // 0xc3559c
+extern char  gField_c35596;                                        // 0xc35596
+extern short gField_c35598; // 0xc35598
+extern short gField_c35594; // 0xc35594
+extern char  gField_c3552b;                                        // 0xc3552b
+extern int gField_c35588; // 0xc35588
+extern int gField_c35574; // 0xc35574
+extern int gField_c35580; // 0xc35580
+extern int gField_c3557c; // 0xc3557c
+extern int gField_c35578; // 0xc35578
+extern float gArr_c3550c[7];                                       // 0xc3550c
+extern char  gArr_c35de8[7][0x80];                                 // 0xc35de8
+
+struct CRect_757ee0 { float left, bottom, right, top; };
+struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); };
+// CSprite2d-like: texture pointer; 0x757ee0 draws, 0x7569b0 sets the texture by name.
+struct CSprite_757ee0 {
+    void Func_757ee0(const CRect_757ee0& rc, const CRGBA_72f340& c); // 0x757ee0
+    void Func_7569b0(const char* name);                               // 0x7569b0
+    void* texture;
+};
+void Func_756aa0();                                                 // 0x756aa0
+void Func_757690(const CRect_757ee0& rc, const CRGBA_72f340& c);    // 0x757690: draw a filled rect
+extern CSprite_757ee0 gLoadingSprites[7];  // 0xc36454
+extern char*  gRwEngineInstance;           // 0xd23664
+extern int    gField_ca3db0;               // 0xca3db0
+extern int    gField_ca3db4;               // 0xca3db4
+extern int    gLoadingScreenIndex;         // 0x940a04
+extern bool   gLoadingFading;              // 0xc3642c
+extern bool   gField_c3642e;               // 0xc3642e
+extern bool   gField_c3642f;               // 0xc3642f
+extern bool   gField_c36432;               // 0xc36432
+extern unsigned char gLoadingAlpha;        // 0xc36430
+
+void SetWorkDir(const char* dir);              // 0x548760
+int  AddTxdSlot(const char* name);             // 0x7662c0
+bool LoadTxd(int slot, const char* path);      // 0x7666f0
+void AddTxdRef(int slot);                      // 0x766060
+void PushCurrentTxd();                         // 0x765cd0
+void SetCurrentTxd(int slot);                  // 0x766020
+void PopCurrentTxd();                          // 0x765ce0
+unsigned Func_637260();                        // 0x637260: time in ms
+extern bool  gLoadingInited;                   // 0xc36428
+extern float gLoadingStartTime;                // 0xc3644c: seconds
+
+// RenderWare calls (library code): 0x8229a0 camera begin update, 0x822990 end update,
+// engine table +0x20 render state set (shapes from memory, unverified).
+int  Func_8229a0(void* cam);             // 0x8229a0
+void Func_822990(void* cam);             // 0x822990
+void Func_7615a0();                      // 0x7615a0: default render states
+void Func_59c870();                      // 0x59c870: draws the loading screen
+void Func_59cc50();                      // 0x59cc50: loading bar
+void Func_637290(void* cam);             // 0x637290: show the frame
+extern void* gp_ca3da8;                  // 0xca3da8: main camera
+extern char* gRwEngineInstance;          // 0xd23664
+extern int   gLoadingScreenIndex;        // 0x940a04
+extern bool  gLoadingFading;             // 0xc3642c
+extern bool  gField_c3642e;              // 0xc3642e
+extern unsigned char gLoadingAlpha;      // 0xc36430
+
+static void RenderLoadingFrame() {
+    if (!Func_8229a0(gp_ca3da8))
+        return;
+    Func_7615a0();
+    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xc, 1);
+    Func_59c870();
+    if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
+        Func_59cc50();
+    Func_822990(gp_ca3da8);
+    Func_637290(gp_ca3da8);
+}
+
+void Func_827260(void* m); // 0x827260 (RenderWare): matrix destroy
+
+// 0x48-byte matrix: four 3-float rows (stride 0x10) and an attached RenderWare matrix.
+struct CMatrix_5b2470 {
+    void Func_5b2470(float* rw, bool owns);
+    float rows[4][4];  // +0x0
+    float* attached;   // +0x40
+    int    owns;       // +0x44
+};
+
 // QueryPerformanceCounter, returned as a 64-bit value.
 // 0x560710
 void CUnk_56061a_3::Func_560710(CUnk_56061a_3* p0, int a1) { field_14 = p0->field_0; field_18 = p0->field_4; field_1c = p0->field_8; field_58 = a1; }
@@ -341,6 +634,22 @@ char CUnk_56061a::Func_560780() {
         return 1;
     }
     return field_dd != 0;
+}
+
+// The vehicle of player i (current if < 0): ped (+0) whose flags +0x46c has 0x100 (in a vehicle)
+// give its +0x58c; with b set the record's +0xb0 is preferred. NULL otherwise. Names from behaviour
+// would need more evidence: placeholders.
+// 0x560da0
+void* Func_560da0(int i, bool b) {
+    if (i < 0)
+        i = gField_c100bc;
+    char* rec = gArr_c100d0 + i * 0x190;
+    char* ped = *(char**)rec;
+    if (!ped || !(*(unsigned*)(ped + 0x46c) & 0x100))
+        return 0;
+    if (b && *(void**)(rec + 0xb0))
+        return *(void**)(rec + 0xb0);
+    return *(void**)(ped + 0x58c);
 }
 
 // 0x561250
@@ -609,6 +918,245 @@ bool Func_56fd40(short a0) {
     return true;
 }
 
+// ---- Surface data (data\surface.dat, data\surfinfo.dat, data\surfaud.dat), object at 0xc0c750.
+// Layout: 6x6 float adhesion table, then 179 surface entries of 12 bytes
+// {tyre grip byte, wet grip byte, flags (+4), audio/other flags (+8)}. Field names follow the files.
+struct CSurfaceEntry_c0c750 {
+    unsigned char grip;     // +0x0: value * 10
+    unsigned char wetGrip;  // +0x1: value * 100
+    char pad_2[2];
+    unsigned int flags;     // +0x4
+    unsigned int flags2;    // +0x8
+};
+struct CSurfaceInfos_c0c750 {
+    void LoadAdhesionTable();                // 0x573f40
+    int  GetSurfaceIdFromName(const char* name); // 0x574070
+    void LoadSurfaceInfos();                 // 0x577330
+    void LoadSurfaceAudioInfos();            // 0x577a90
+    void Func_577bb0();                      // 0x577bb0: loads all three
+    float adhesion[6][6];                    // +0x0
+    CSurfaceEntry_c0c750 entries[179];       // +0x90
+};
+char* LoadLine(FILE* f); // 0x547000
+
+// 0x573f40
+void CSurfaceInfos_c0c750::LoadAdhesionTable() {
+    char name[0x100];
+    SetWorkDir("");
+    FILE* f = FileOpen("data\\surface.dat", "rb");
+    int row = 0;
+    for (char* line = LoadLine(f); line; line = LoadLine(f)) {
+        if (line[0] == ';' || line[0] == 0)
+            continue;
+        sscanf(line, "%s", name);
+        while (*line != ' ' && *line != '\t')
+            line++;
+        for (int col = 0; col <= row; col++) {
+            while (*line == ' ' || *line == '\t')
+                line++;
+            float v = 0.0f;
+            if (*line != '-')
+                sscanf(line, "%f", &v);
+            while (*line != ' ' && *line != '\t' && *line != 0)
+                line++;
+            adhesion[row][col] = v;
+            adhesion[col][row] = v;
+        }
+        row++;
+    }
+    FileClose(f);
+}
+
+static const char* const sSurfaceNames_574070[179] = {
+    "DEFAULT",
+    "TARMAC",
+    "TARMAC_FUCKED",
+    "TARMAC_REALLYFUCKED",
+    "PAVEMENT",
+    "PAVEMENT_FUCKED",
+    "GRAVEL",
+    "FUCKED_CONCRETE",
+    "PAINTED_GROUND",
+    "GRASS_SHORT_LUSH",
+    "GRASS_MEDIUM_LUSH",
+    "GRASS_LONG_LUSH",
+    "GRASS_SHORT_DRY",
+    "GRASS_MEDIUM_DRY",
+    "GRASS_LONG_DRY",
+    "GOLFGRASS_ROUGH",
+    "GOLFGRASS_SMOOTH",
+    "STEEP_SLIDYGRASS",
+    "STEEP_CLIFF",
+    "FLOWERBED",
+    "MEADOW",
+    "WASTEGROUND",
+    "WOODLANDGROUND",
+    "VEGETATION",
+    "MUD_WET",
+    "MUD_DRY",
+    "DIRT",
+    "DIRTTRACK",
+    "SAND_DEEP",
+    "SAND_MEDIUM",
+    "SAND_COMPACT",
+    "SAND_ARID",
+    "SAND_MORE",
+    "SAND_BEACH",
+    "CONCRETE_BEACH",
+    "ROCK_DRY",
+    "ROCK_WET",
+    "ROCK_CLIFF",
+    "WATER_RIVERBED",
+    "WATER_SHALLOW",
+    "CORNFIELD",
+    "HEDGE",
+    "WOOD_CRATES",
+    "WOOD_SOLID",
+    "WOOD_THIN",
+    "GLASS",
+    "GLASS_WINDOWS_LARGE",
+    "GLASS_WINDOWS_SMALL",
+    "EMPTY1",
+    "EMPTY2",
+    "GARAGE_DOOR",
+    "THICK_METAL_PLATE",
+    "SCAFFOLD_POLE",
+    "LAMP_POST",
+    "METAL_GATE",
+    "METAL_CHAIN_FENCE",
+    "GIRDER",
+    "FIRE_HYDRANT",
+    "CONTAINER",
+    "NEWS_VENDOR",
+    "WHEELBASE",
+    "CARDBOARDBOX",
+    "PED",
+    "CAR",
+    "CAR_PANEL",
+    "CAR_MOVINGCOMPONENT",
+    "TRANSPARENT_CLOTH",
+    "RUBBER",
+    "PLASTIC",
+    "TRANSPARENT_STONE",
+    "WOOD_BENCH",
+    "CARPET",
+    "FLOORBOARD",
+    "STAIRSWOOD",
+    "P_SAND",
+    "P_SAND_DENSE",
+    "P_SAND_ARID",
+    "P_SAND_COMPACT",
+    "P_SAND_ROCKY",
+    "P_SANDBEACH",
+    "P_GRASS_SHORT",
+    "P_GRASS_MEADOW",
+    "P_GRASS_DRY",
+    "P_WOODLAND",
+    "P_WOODDENSE",
+    "P_ROADSIDE",
+    "P_ROADSIDEDES",
+    "P_FLOWERBED",
+    "P_WASTEGROUND",
+    "P_CONCRETE",
+    "P_OFFICEDESK",
+    "P_711SHELF1",
+    "P_711SHELF2",
+    "P_711SHELF3",
+    "P_RESTUARANTTABLE",
+    "P_BARTABLE",
+    "P_UNDERWATERLUSH",
+    "P_UNDERWATERBARREN",
+    "P_UNDERWATERCORAL",
+    "P_UNDERWATERDEEP",
+    "P_RIVERBED",
+    "P_RUBBLE",
+    "P_BEDROOMFLOOR",
+    "P_KIRCHENFLOOR",
+    "P_LIVINGRMFLOOR",
+    "P_CORRIDORFLOOR",
+    "P_711FLOOR",
+    "P_FASTFOODFLOOR",
+    "P_SKANKYFLOOR",
+    "P_MOUNTAIN",
+    "P_MARSH",
+    "P_BUSHY",
+    "P_BUSHYMIX",
+    "P_BUSHYDRY",
+    "P_BUSHYMID",
+    "P_GRASSWEEFLOWERS",
+    "P_GRASSDRYTALL",
+    "P_GRASSLUSHTALL",
+    "P_GRASSGRNMIX",
+    "P_GRASSBRNMIX",
+    "P_GRASSLOW",
+    "P_GRASSROCKY",
+    "P_GRASSSMALLTREES",
+    "P_DIRTROCKY",
+    "P_DIRTWEEDS",
+    "P_GRASSWEEDS",
+    "P_RIVEREDGE",
+    "P_POOLSIDE",
+    "P_FORESTSTUMPS",
+    "P_FORESTSTICKS",
+    "P_FORRESTLEAVES",
+    "P_DESERTROCKS",
+    "P_FORRESTDRY",
+    "P_SPARSEFLOWERS",
+    "P_BUILDINGSITE",
+    "P_DOCKLANDS",
+    "P_INDUSTRIAL",
+    "P_INDUSTJETTY",
+    "P_CONCRETELITTER",
+    "P_ALLEYRUBISH",
+    "P_JUNKYARDPILES",
+    "P_JUNKYARDGRND",
+    "P_DUMP",
+    "P_CACTUSDENSE",
+    "P_AIRPORTGRND",
+    "P_CORNFIELD",
+    "P_GRASSLIGHT",
+    "P_GRASSLIGHTER",
+    "P_GRASSLIGHTER2",
+    "P_GRASSMID1",
+    "P_GRASSMID2",
+    "P_GRASSDARK",
+    "P_GRASSDARK2",
+    "P_GRASSDIRTMIX",
+    "P_RIVERBEDSTONE",
+    "P_RIVERBEDSHALLOW",
+    "P_RIVERBEDWEEDS",
+    "P_SEAWEED",
+    "DOOR",
+    "PLASTICBARRIER",
+    "PARKGRASS",
+    "STAIRSSTONE",
+    "STAIRSMETAL",
+    "STAIRSCARPET",
+    "FLOORMETAL",
+    "FLOORCONCRETE",
+    "BIN_BAG",
+    "THIN_METAL_SHEET",
+    "METAL_BARREL",
+    "PLASTIC_CONE",
+    "PLASTIC_DUMPSTER",
+    "METAL_DUMPSTER",
+    "WOOD_PICKET_FENCE",
+    "WOOD_SLATTED_FENCE",
+    "WOOD_RANCH_FENCE",
+    "UNBREAKABLE_GLASS",
+    "HAY_BALE",
+    "GORE",
+    "RAILTRACK"
+};
+// shortcut: a table loop instead of the original's 179 inlined strcmp calls; same result.
+// 0x574070
+int CSurfaceInfos_c0c750::GetSurfaceIdFromName(const char* name) {
+    for (int i = 0; i < 179; i++)
+        if (!strcmp(name, sSurfaceNames_574070[i]))
+            return i;
+    return 0;
+}
+
 // 0x576d40
 int CUnk_56061a::Func_576d40(int a0) { return field_94[a0 + a0 * 2] & 7; }
 
@@ -731,6 +1279,86 @@ float CUnk_56061a_4::Func_5772f0(CUnk_56061a_4* p0) {
     return field_0[(field_94[p0->field_20 + p0->field_20 * 2] & 7) + ((field_94[p0->field_23 + p0->field_23 * 2] & 7) + (field_94[p0->field_23 + p0->field_23 * 2] & 7) * 2) * 2];
 }
 
+// 0x577330
+void CSurfaceInfos_c0c750::LoadSurfaceInfos() {
+    char name[0x40], tyre[0x40], skid[0x20], frict[0x20], fx[0x40];
+    float grip, wet;
+    int b[29];
+    FILE* f = FileOpen("data\\surfinfo.dat", "r");
+    for (char* line = LoadLine(f); line; line = LoadLine(f)) {
+        if (line[0] == '#' || line[0] == 0)
+            continue;
+        sscanf(line, "%s %s %f %f %s %s %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %s",
+               name, tyre, &grip, &wet, skid, frict, &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6], &b[7], &b[8],
+               &b[9], &b[10], &b[11], &b[12], &b[13], &b[14], &b[15], &b[16], &b[17], &b[18], &b[19], &b[20],
+               &b[21], &b[22], &b[23], &b[24], &b[25], &b[26], &b[27], &b[28], fx);
+        CSurfaceEntry_c0c750* e = &entries[GetSurfaceIdFromName(name)];
+        static const char* const tyres[6] = {"RUBBER", "HARD", "ROAD", "LOOSE", "SAND", "WET"};
+        for (unsigned i = 0; i < 6; i++)
+            if (!strcmp(tyre, tyres[i])) {
+                e->flags = (e->flags & ~7u) | i;
+                break;
+            }
+        e->grip = (unsigned char)(int)(grip * 10.0);
+        e->wetGrip = (unsigned char)(int)(wet * 100.0);
+        if (!strcmp(skid, "DEFAULT"))
+            e->flags &= ~0x18u;
+        else if (!strcmp(skid, "SANDY"))
+            e->flags = (e->flags & ~0x18u) | 0x10;
+        else if (!strcmp(skid, "MUDDY"))
+            e->flags = (e->flags & ~0x18u) | 0x8;
+        if (!strcmp(frict, "NONE"))
+            e->flags &= ~0xe0u;
+        else if (!strcmp(frict, "SPARKS"))
+            e->flags = (e->flags & ~0xe0u) | 0x20;
+        static const char* const fxs[5] = {"NONE", "SPARKS", "SAND", "WOOD", "DUST"};
+        for (unsigned i = 0; i < 5; i++)
+            if (!strcmp(fx, fxs[i])) {
+                e->flags = (e->flags & ~0x700u) | (i << 8);
+                break;
+            }
+        // bits 11..31: b[0..11] one bit each, b[12] and b[13] two bits, b[14..18] one bit
+        unsigned hi = 0;
+        int sh = 0;
+        for (int i = 0; i <= 18; i++) {
+            int w = (i == 12 || i == 13) ? 2 : 1;
+            hi |= (unsigned)(b[i] & ((1 << w) - 1)) << sh;
+            sh += w;
+        }
+        e->flags = (e->flags & 0x7ff) | (hi << 11);
+        unsigned lo = 0;
+        for (int i = 19; i <= 28; i++)
+            lo |= (unsigned)(b[i] & 1) << (i - 19);
+        e->flags2 = (e->flags2 & ~0x3ffu) | lo;
+    }
+    FileClose(f);
+}
+
+// 0x577a90
+void CSurfaceInfos_c0c750::LoadSurfaceAudioInfos() {
+    char name[0x40];
+    int b[9];
+    FILE* f = FileOpen("data\\surfaud.dat", "r");
+    for (char* line = LoadLine(f); line; line = LoadLine(f)) {
+        if (line[0] == '#' || line[0] == 0)
+            continue;
+        sscanf(line, "%s %d %d %d %d %d %d %d %d %d", name, &b[0], &b[1], &b[2], &b[3], &b[4], &b[5], &b[6], &b[7], &b[8]);
+        CSurfaceEntry_c0c750* e = &entries[GetSurfaceIdFromName(name)];
+        unsigned bits = 0;
+        for (int i = 0; i < 9; i++)
+            bits |= (unsigned)(b[i] & 1) << i;
+        e->flags2 = (e->flags2 & 0xfff803ff) | (bits << 10);
+    }
+    FileClose(f);
+}
+
+// 0x577bb0
+void CSurfaceInfos_c0c750::Func_577bb0() {
+    LoadAdhesionTable();
+    LoadSurfaceInfos();
+    LoadSurfaceAudioInfos();
+}
+
 // 0x577be0
 float Func_577be0(float a0) { return a0; }
 
@@ -783,6 +1411,41 @@ __int64 GetPerformanceCounter() {
     LARGE_INTEGER li;
     QueryPerformanceCounter(&li);
     return li.QuadPart;
+}
+
+// Resets the timer state; counter = QueryPerformanceCounter with frequency / 1000 ticks per ms,
+// or the fallback at one tick per ms.
+// 0x57a5b0
+void Func_57a5b0() {
+    gF_c0fd58 = 1.0f;
+    gB_c0fd3a = 0;
+    gF_c0fd50 = 1.0f;
+    gB_c0fd39 = 0;
+    gF_c0fd48 = 1.0f;
+    gB_c0fd7c = 0;
+    gB_c0fd7d = 0;
+    gF_c0fd54 = -1.0f;
+    gD_c0fd60 = 0;
+    gD_c0fd64 = 0;
+    gD_c0fd68 = 0;
+    gF_c0fd44 = 0.0f;
+    gD_c0fd6c = 0;
+    gD_c0fd5c = 0;
+    gD_c0fd74 = 0;
+    gD_c0fd40 = 0;
+    gD_c0fd3c = 0;
+    gB_c0fd38 = 0;
+    gD_c0fd70 = 1;
+    gD_c0fd78 = 1;
+    LARGE_INTEGER f;
+    if (QueryPerformanceFrequency(&f)) {
+        gCounterPerMs = f.LowPart / 1000;
+        g_pfnReadCounter = GetPerformanceCounter;
+    } else {
+        gCounterPerMs = 1;
+        g_pfnReadCounter = Func_57a590;
+    }
+    gCounterStart = g_pfnReadCounter();
 }
 
 // Nested suspend: the outermost call records the counter (names from behaviour).
@@ -928,6 +1591,65 @@ void Func_586ab0(float a0) { g_940130 = a0; }
 // 0x586ac0
 int Func_586ac0(int a0) { return g_ca3c54[a0]; }
 
+// Defaults for one group of settings (menu page ids 3, 4/0x1b, 0x24, from the callers).
+// 0x587770
+void CClass_c33938::Func_587770(char page) {
+    switch (page) {
+    case 3:
+        field_4e = 1;
+        field_4f = 0x40;
+        field_50 = 0x40;
+        field_51 = 1;
+        field_4d = 1;
+        field_c1 = 0;
+        field_a8 = 0;
+        field_ac = 0;
+        gObj_93c998.Func_512e80(gObj_c33938.field_50);
+        gObj_93c998.Func_512eb0(gObj_c33938.field_4f);
+        gObj_93c998.Func_513110(gObj_c33938.field_51);
+        gObj_93c998.Func_513100(gObj_c33938.field_4d);
+        break;
+    case 4:
+    case 0x1b:
+        gObj_b125e0.Func_4a4fe0(2);
+        field_3c = 0x100;
+        gObj_d1dc80.Func_77b0b0(0.5f, 1);
+        field_40 = 1.2f;
+        gField_940130 = 1.2f;
+        field_4c = 1;
+        field_21 = 1;
+        field_e4 = 1;
+        field_c0 = 1;
+        field_c4 = 1;
+        field_c8 = 1;
+        field_4a = 0;
+        field_4b = 0;
+        field_24 = 0;
+        field_d4 = field_d0;
+        field_45 = 1;
+        field_46 = 1;
+        field_47 = 1;
+        field_48 = 1;
+        field_49 = 1;
+        field_44 = 0;
+        break;
+    case 0x24:
+        field_cc = 0;
+        gField_bfc05c = 0.0025f;
+        gField_bfc063 = 1;
+        gField_c33931 = 0;
+        gField_cb92d2 = 1;
+        gField_cb92d3 = 1;
+        field_ad = 0;
+        field_ae = 0;
+        field_af = 0;
+        field_b0 = 0;
+        field_b1 = 0;
+        field_b2 = 0;
+        break;
+    }
+}
+
 // 0x587900
 CUnk_56061a_2* CUnk_56061a_2::Func_587900(CUnk_56061a_2* p0, CUnk_56061a_2* p1, CUnk_56061a_2* p2, CUnk_56061a_2* p3) {
     p0->field_0 = field_6c - field_64;
@@ -986,11 +1708,212 @@ bool CUnk_56061a::Func_590320(int a0, int a1, int a2, int a3) {
     return false;
 }
 
+// Loads gta_sa.set from the user files directory: a 0x1d-byte header that must not be
+// "THIS FILE IS NOT VALID YET", a version >= 7, the 0xbfd4e0 block, then fields of this object and
+// a few globals, checked by three marker bytes (0x54, 0x1d, 0x5f). On success applies them (0x8c
+// set and the text reloaded if the language changed); else resets via 0x587770 and keeps the language.
+// 0x590720
+void CClass_c33938::Func_590720() {
+    char header[0x1d + 0x1f];
+    int version;
+    int prevLang;
+    int v10;
+    unsigned char m1, m2, m3;
+    SetUserFilesWorkDir();
+    FILE* f = FileOpen("gta_sa.set", "rb");
+    if (f) {
+        prevLang = field_84;
+        gField_c33931 = 1;
+        version = 0;
+        FileRead(f, header, 0x1d);
+        if (strncmp(header, "THIS FILE IS NOT VALID YET", 0x1a) != 0) {
+            FileSeek(f, 0, SEEK_SET);
+            FileRead(f, &version, 4);
+            if (version >= 7 && gObj_bfd4e0.Func_53ebf0(f)) {
+                FileRead(f, &gField_bfc05c, 4);
+                FileRead(f, &gField_c33931, 1);
+                FileRead(f, &gField_cb92d2, 1);
+                FileRead(f, &gField_cb92d3, 1);
+                FileRead(f, &field_4f, 1);
+                FileRead(f, &field_50, 1);
+                FileRead(f, &field_52, 1);
+                FileRead(f, &field_4d, 1);
+                FileRead(f, &field_51, 1);
+                FileRead(f, &field_3c, 4);
+                FileRead(f, &field_c0, 1);
+                FileRead(f, &field_c1, 1);
+                FileRead(f, &field_c8, 4);
+                FileRead(f, &v10, 4);
+                FileRead(f, &m1, 1);
+                FileRead(f, &field_40, 4);
+                FileRead(f, &field_44, 1);
+                FileRead(f, &field_4b, 1);
+                FileRead(f, &field_4c, 1);
+                FileRead(f, &field_d4, 4);
+                FileRead(f, &field_cc, 1);
+                FileRead(f, &field_84, 1);
+                FileRead(f, &field_21, 1);
+                FileRead(f, &field_24, 4);
+                FileRead(f, &field_ac, 1);
+                FileRead(f, &field_e4, 1);
+                FileRead(f, &m2, 1);
+                FileRead(f, &field_ad, 1);
+                FileRead(f, &field_ae, 1);
+                FileRead(f, &field_af, 1);
+                FileRead(f, &field_b0, 1);
+                FileRead(f, &field_b1, 1);
+                FileRead(f, &field_b2, 1);
+                FileRead(f, &field_4a, 1);
+                FileRead(f, &field_a8, 4);
+                FileRead(f, &field_d8, 4);
+                FileRead(f, &m3, 1);
+                if (m1 == 0x54 && m2 == 0x1d && m3 == 0x5f) {
+                    gField_bfc063 = field_cc == 0;
+                    gField_940130 = field_40;
+                    gObj_b125e0.Func_4a4fe0(v10);
+                    gObj_d1dc80.Func_77b0b0(field_3c * 0.001953125, 1);
+                    field_c4 = field_c8;
+                    field_1ada = 1;
+                    gObj_93c998.Func_512e80(gObj_c33938.field_50);
+                    gObj_93c998.Func_512eb0(gObj_c33938.field_4f);
+                    gObj_93c998.Func_513110(gObj_c33938.field_51);
+                    gObj_93c998.Func_513100(gObj_c33938.field_4d);
+                    gObj_93c998.Func_514110(field_52);
+                    if (field_84 != prevLang) {
+                        field_8c = 1;
+                        gObj_949960.Func_6cdba0(false);
+                        field_e7 = 1;
+                        Func_586e80(0);
+                        OutputDebugStringA("The previously saved language is now in use");
+                    } else
+                        field_8c = 0;
+                    FileClose(f);
+                    SetWorkDir("");
+                    return;
+                }
+            }
+        }
+        Func_587770(3);
+        Func_587770(4);
+        Func_587770(0x1b);
+        Func_587770(0x24);
+        field_d8 = 0;
+        field_84 = (char)prevLang;
+        field_52 = 1;
+        FileClose(f);
+    }
+    SetWorkDir("");
+}
+
 // 0x590b30
 void CUnk_56061a::Func_590b30(int a0) { field_1b14 = a0; field_1ae8 = 300; }
 
 // 0x590b50
 void CUnk_56061a::Func_590b50() { field_1b14 = 0; field_1ae8 = 300; }
+
+// Resets the block of globals around 0xc35500 (the same family as 0x594b00) and copies two fields
+// of the current player record (+0xe4, +0xbc).
+// 0x5948e0
+void Func_5948e0() {
+    gB_c3552a = 0x1;
+    gB_c35529 = 0x1;
+    gD_c35a60 = 0;
+    gD_c362fc = 0;
+    gD_c362f8 = 0;
+    gD_c35a58 = 0;
+    memset(gArr_c355a8, 0, 0x190);
+    memset(gArr_c35738, 0, 0x190);
+    memset(gArr_c358c8, 0, 0x190);
+    gF_c35590 = 0.0f;
+    gF_c3558c = 1.0f;
+    gF_9409e8 = 200.0f;
+    gD_c355a4 = 0;
+    gD_c355a0 = 0;
+    gD_c3559c = 0;
+    gB_c35596 = 0;
+    gW_c35598 = 0;
+    gW_c35594 = 0x3e8;
+    gB_c3552b = 0;
+    gD_c35588 = 0;
+    gD_c35584 = 0;
+    gD_c35574 = 0;
+    gD_c35580 = 0;
+    gD_c3557c = 0;
+    gD_c35578 = 0;
+    memset(gArr_c36168, 0, 0x190);
+    memset(gArr_c35de8, 0, 0x380); // all 7 entries
+    gF_9409ec = 150.0f;
+    gD_c3550c = 0;
+    gF_c354cc = 0.0f;
+    gD_c35510 = 0;
+    gD_c35514 = 0;
+    gD_c35518 = 0;
+    gD_c3551c = 0;
+    gD_c35520 = 0;
+    gD_c35524 = 0;
+    gD_c354bc = 0;
+    gD_c354c0 = 0;
+    gD_c354c4 = 0;
+    gB_c354ba = 0;
+    gW_c354b8 = 0;
+    gB_c35528 = 0;
+    gB_c354d3 = 0;
+    gB_c354d2 = 0;
+    gB_c354bb = 0;
+    gW_c36300 = -1;
+    gW_c36304 = 0;
+    gW_c354d0 = 0;
+    gF_c354c8 = 0.0f;
+    char* rec = gArr_c100d0 + 0x190 * gField_c100bc;
+    gD_c35570 = *(int*)(rec + 0xe4);
+    gD_c3556c = 0;
+    gD_c35568 = 0;
+    gD_c3555c = 0;
+    gD_c35558 = 0;
+    gD_c35550 = 0;
+    gD_c3554c = 0;
+    gD_c35548 = 0;
+    gD_c35540 = 0;
+    gD_c3553c = 0;
+    gD_c35538 = 0;
+    gD_c3552c = 0;
+    gD_c35564 = 0x5;
+    gD_c35560 = *(int*)(rec + 0xbc);
+    gD_c35554 = 0x5;
+    gD_c35544 = 0x5;
+    gD_c35534 = 0x5;
+    gD_c35530 = 0x1;}
+
+// Resets a block of globals; per slot i < 7 with value 0.0 at 0xc3550c, clears its 0x80 bytes
+// (slots 1 and 4 kept when keep is set).
+// 0x594b00
+void Func_594b00(bool keep) {
+    gField_c35a60 = 0;
+    gField_c362fc = 0;
+    gField_c35a58 = 0;
+    memset(gArr_c355a8, 0, 0x190);
+    memset(gArr_c35738, 0, 0x190);
+    memset(gArr_c358c8, 0, 0x190);
+    gField_c35590 = 0.0f;
+    gField_c3558c = 1.0f;
+    gField_c355a4 = 0;
+    gField_c355a0 = 0;
+    gField_c3559c = 0;
+    gField_c35596 = 0;
+    gField_c35598 = 0;
+    gField_c35594 = 1000;
+    gField_c3552b = 0;
+    gField_c35588 = 0;
+    gField_c35574 = 0;
+    gField_c35580 = 0;
+    gField_c3557c = 0;
+    gField_c35578 = 0;
+    memset(gArr_c36168, 0, 0x190);
+    for (int i = 0; i < 7; i++) {
+        if (gArr_c3550c[i] == 0.0f && (!keep || (i != 1 && i != 4)))
+            memset(gArr_c35de8[i], 0, 0x80);
+    }
+}
 
 // 0x594c10
 char Func_594c10() { return g_c3559c != 0; }
@@ -1001,8 +1924,102 @@ void Func_595080(int a0) { g_c35588 = a0; }
 // 0x5951b0
 void Func_5951b0() { g_c35514 = 0.0f; g_c35ee8 = 0; g_c3550c = 0.0f; g_c35de8 = 0; }
 
+// The current loading screen over the whole window (5 pixels of overscan). While fading: either a
+// cross-fade from the previous screen or a black rect whose alpha follows the fade.
+// 0x59c870
+void Func_59c870() {
+    Func_756aa0();
+    CRect_757ee0 rc;
+    rc.left = -5.0f;
+    rc.top = -5.0f;
+    rc.right = (float)(gField_ca3db0 + 5);
+    rc.bottom = (float)(gField_ca3db4 + 5);
+    CRGBA_72f340 c(0xff, 0xff, 0xff, 0xff);
+    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(2, 3);
+    if (!gLoadingFading) {
+        if (!gField_c36432)
+            gLoadingSprites[gLoadingScreenIndex].Func_757ee0(rc, c);
+        return;
+    }
+    gLoadingSprites[gLoadingScreenIndex].Func_757ee0(rc, c);
+    if (!gField_c3642e && !gField_c3642f) {
+        c.a = 0xff - gLoadingAlpha;
+        gLoadingSprites[gLoadingScreenIndex - 1].Func_757ee0(rc, c);
+        return;
+    }
+    c.r = c.g = c.b = 0;
+    c.a = gField_c3642e ? 0xff - gLoadingAlpha : gLoadingAlpha;
+    Func_757690(rc, c);
+}
+
+// MODELS\TXD\loadscs.txd: sprite 0 is "title_pc_EU", 1..6 are loadsc<n> for a random order of the
+// screens 0..14 (shuffled with srand(QueryPerformanceCounter low part)).
+// 0x59c9b0
+void LoadLoadingScreens() {
+    char name[0x24];
+    unsigned char order[16], picks[16];
+    SetWorkDir("MODELS\\TXD\\");
+    int slot = AddTxdSlot("loadscs");
+    LoadTxd(slot, "loadscs.txd");
+    AddTxdRef(slot);
+    PushCurrentTxd();
+    SetCurrentTxd(slot);
+    for (int i = 0; i < 15; i++)
+        order[i] = (unsigned char)i;
+    LARGE_INTEGER t;
+    QueryPerformanceCounter(&t);
+    srand(t.LowPart);
+    int left = 14;
+    for (int i = 0; i < 15; i++, left--) {
+        int k = 0;
+        if (i) {
+            float f = (float)(rand() & 0xffff) * 3.0517578125e-05;
+            k = (int)(f * (left + 1));
+        }
+        picks[i] = order[k];
+        if (k < left)
+            memmove(&order[k], &order[k + 1], left - k);
+    }
+    picks[14] = order[0];
+    for (int i = 0; i < 7; i++) {
+        if (i == 0)
+            sprintf(name, "title_pc_EU");
+        else
+            sprintf(name, "loadsc%d", picks[i]);
+        gLoadingSprites[i].Func_7569b0(name);
+    }
+    PopCurrentTxd();
+    SetWorkDir("");
+}
+
+// Once: loads the loading screens and notes the start time.
+// 0x59cba0
+void InitLoadingScreen(int unused) {
+    if (gLoadingInited)
+        return;
+    LoadLoadingScreens();
+    gLoadingStartTime = (float)(Func_637260() / 1000.0);
+    gLoadingInited = true;
+}
+
 // 0x59cbe0
 void Func_59cbe0() {}
+
+// Fades the loading screen in over 50 frames (alpha 0, 5, ... 245), then one frame at 255.
+// 0x59d160
+void Func_59d160(int unused) {
+    gField_c3642e = true;
+    if (gLoadingScreenIndex == -1)
+        gLoadingScreenIndex = 0;
+    gLoadingFading = true;
+    for (unsigned i = 0; i < 50; i++) {
+        gLoadingAlpha = (unsigned char)(int)(i * 5.0);
+        RenderLoadingFrame();
+    }
+    gLoadingAlpha = 0xff;
+    RenderLoadingFrame();
+    gLoadingFading = false;
+}
 
 // 0x5a6520
 int Func_5a6520() { return 1; }
@@ -1136,6 +2153,18 @@ void CUnk_56061a_2::Func_5b1390(float a0, float a1, float a2) {
 // 0x5b13d0
 void CUnk_56061a::Func_5b13d0(float a0, float a1, float a2) { field_30 = a0; field_34 = a1; field_38 = a2; }
 
+// Attaches to a RenderWare matrix (destroying an owned previous one) and copies its rows.
+// 0x5b2470
+void CMatrix_5b2470::Func_5b2470(float* rw, bool o) {
+    if (attached && owns)
+        Func_827260(attached);
+    attached = rw;
+    owns = o;
+    for (int r = 0; r < 4; r++)
+        for (int c = 0; c < 3; c++)
+            rows[r][c] = rw[r * 4 + c];
+}
+
 // 0x5b2770
 CUnk_56061a* CUnk_56061a::Func_5b2770(int a0, int a1) { field_40 = 0; Func_5b2470(a0, a1); return this; }
 
@@ -1175,6 +2204,22 @@ CUnk_56061a_2* Func_5b3320(CUnk_56061a_2* p0, CUnk_56061a_2* p1, CUnk_56061a_2* 
     p0->field_4 = p2->field_0 * p1->field_4 + p2->field_4 * p1->field_14 + p2->field_8 * p1->field_24 + p1->field_34;
     p0->field_8 = p2->field_0 * p1->field_8 + p2->field_4 * p1->field_18 + p2->field_8 * p1->field_28 + p1->field_38;
     return p0;
+}
+
+struct CVector_5b3380 {
+    void Normalise();
+    float x, y, z;
+};
+// 0x5b3380
+void CVector_5b3380::Normalise() {
+    float lenSq = x * x + y * y + z * z;
+    if (lenSq > 0.0f) {
+        float inv = 1.0f / (float)sqrt(lenSq);
+        x *= inv;
+        y *= inv;
+        z *= inv;
+    } else
+        x = 1.0f;
 }
 
 // 0x5b34b0

@@ -39,6 +39,18 @@ public:
     unsigned char : 7;
 };
 
+
+// ---- merged from the exe bring-up (build/exe/pending) ----
+// Raw field access for objects whose layout isn't reconstructed yet: B/W/D/F = byte/short/int/float
+// at this_ + offset (this_ = (char*)this).
+#define B(o) (*(unsigned char*)(this_ + (o)))
+#define W(o) (*(short*)(this_ + (o)))
+#define D(o) (*(int*)(this_ + (o)))
+#define F(o) (*(float*)(this_ + (o)))
+char* GetPad(int i);             // 0x550530 (unit_5483f0.cpp; returns the 0x134-byte pad record)
+extern int gField_c0fd74;        // 0xc0fd74: a time (copied to pad 0 +0x120)
+class CClass_93f2d0 { public: void Func_516700(bool a); };
+
 // 0x515c20
 int CUnk_5154c2::Func_515c20(int a0, int a1) { return Func_515b40(a0, 0, a1); }
 
@@ -67,6 +79,34 @@ void Func_5166b0(CUnk_5154c2* p0, int a1) {
     p0->field_0 = Func_516610(p0->field_0, a1);
     p0->field_4 = Func_516610(p0->field_4, a1);
     p0->field_8 = Func_516610(p0->field_8, a1);
+}
+
+// Resets the object; with a set, stamps pad 0's +0x120 with 0xc0fd74.
+// 0x516700
+void CClass_93f2d0::Func_516700(bool a) {
+    char* this_ = (char*)this;
+    D(0x0) = 0;
+    F(0x4) = 0.0f;
+    F(0x8) = 0.0f;
+    F(0xc) = 0.0f;
+    F(0x10) = -1.0f;
+    F(0x2c) = -1.0f;
+    F(0x18) = 0.0f;
+    F(0x34) = -1.0f;
+    F(0x5c) = -1.0f;
+    F(0x1c) = 0.0f;
+    F(0x60) = -1.0f;
+    F(0x64) = -1.0f;
+    F(0x20) = 0.0f;
+    F(0x3c) = -1.0f;
+    D(0x58) = 0x3;
+    D(0x54) = 0;
+    F(0x70) = 70.0f;
+    W(0x78) = 0;
+    F(0x80) = -1.0f;
+    F(0x24) = 1.0f;
+    if (a)
+        *(int*)(GetPad(0) + 0x120) = gField_c0fd74;
 }
 
 // 0x516ee0

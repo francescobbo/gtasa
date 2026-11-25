@@ -1,3 +1,4 @@
+#include <windows.h>
 // Unit row 0x627771-0x6399c0 (no RTTI; boundaries not determined): platform event dispatcher used by
 // WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
 #include <string.h>
@@ -35,6 +36,16 @@ extern char gSaveFilePrefix[]; // 0xca3c98: "<user files dir>\\GTASAsf" (save fi
 
 // 0x636e30
 void Func_636e30(const char* dir) { sprintf(gSaveFilePrefix, "%s\\%s", dir, "GTASAsf"); }
+
+DWORD GetTimeMsPrecise(); // 0x779260 (platform/unit_70a21d.cpp)
+
+// 0x637260
+DWORD Func_637260() { return GetTimeMsPrecise(); }
+
+int ShowCameraRaster(void* cam); // 0x779220 (platform/unit_70a21d.cpp)
+
+// 0x637290
+void Func_637290(void* cam) { ShowCameraRaster(cam); }
 
 struct CVector2_7793e0 { float x, y; };
 void SetMousePosition(CVector2_7793e0* v); // 0x7793e0 (platform/unit_70a21d.cpp)

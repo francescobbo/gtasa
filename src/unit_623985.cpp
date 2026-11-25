@@ -33,6 +33,85 @@ public:
 // 0x623a90
 void Func_623a90() { g_c018d8->Func_622420(); }
 
+// ---- decision files (data\\decision\\allowed\\*.ped / *.grp)
+#include <stdio.h>
+struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
+    CDecision_5dcab0();
+    void Reset();
+    void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
+    void Set(const CDecision_5dcab0* src);
+    int types[6];                      // +0x0
+    unsigned char probs[6][4];         // +0x18
+    unsigned char flags[6][2];         // +0x30
+};
+struct CDecisionMaker_46a130 { CDecisionMaker_46a130(); ~CDecisionMaker_46a130(); CDecision_5dcab0 decisions[41]; };
+struct CDecisionMakers_5dcab0 {
+    CDecisionMakers_5dcab0();
+    void LoadEventMap(int* map, const char* name);                       // 0x5d8ea0
+    void Func_61cb60();                                                  // 0x61cb60
+    void Remove(int i);                                                  // 0x6208d0
+    int  Add(const CDecision_5dcab0* src, unsigned char type, bool group); // 0x6235b0
+    int field_0;                       // +0x0: count
+    CDecisionMaker_46a130 makers[20];  // +0x4
+    int eventMap[96];                  // +0xc034: event -> decision index (PedEvent.txt)
+    CDecisionMaker_46a130 defaults[5]; // +0xc1b4
+};
+extern CDecisionMakers_5dcab0* gDecisionMakers_c97e78; // 0xc97e78
+extern unsigned char g_c97e28[20]; // 0xc97e28: type of each maker
+extern unsigned char g_c97e64[20]; // 0xc97e64: slot used
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+int   FileClose(FILE* f);                           // 0x548970
+void  SetWorkDir(const char* dir);                  // 0x548760
+bool  FileReadLine(FILE* f, char* buf, int size);    // 0x548950
+
+static CDecisionMakers_5dcab0* GetDecisionMakers_623cd0() {
+    if (!gDecisionMakers_c97e78)
+        gDecisionMakers_c97e78 = new CDecisionMakers_5dcab0;
+    return gDecisionMakers_c97e78;
+}
+
+// 0x623cd0
+bool LoadDecisionFile_623cd0(const char* name, CDecision_5dcab0* out) {
+    char line[0x200];
+    SetWorkDir("data\\decision\\allowed\\");
+    FILE* f = FileOpen(name, "r");
+    SetWorkDir("");
+    if ((int)f <= 0)
+        return false;
+    FileReadLine(f, line, 0x200);
+    while (FileReadLine(f, line, 0x200)) {
+        int event, dummy;
+        int tasks[6];
+        float probs[6][4];
+        int flags[6][2];
+        float extra[6][6];
+        sscanf(line,
+               "%d, %d, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f, %f, %f, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f, %f, %f, "
+               "%d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f, %f, %f, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f, %f, %f, "
+               "%d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f, %f, %f, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f, %f, %f",
+               &event, &dummy,
+#define DGRP(g) &tasks[g], &probs[g][2], &probs[g][3], &probs[g][1], &probs[g][0], &flags[g][1], &flags[g][0], \
+                &extra[g][0], &extra[g][1], &extra[g][2], &extra[g][3], &extra[g][4], &extra[g][5]
+               DGRP(0), DGRP(1), DGRP(2), DGRP(3), DGRP(4), DGRP(5));
+#undef DGRP
+        CDecision_5dcab0 d;
+        d.FromArrays(tasks, probs[0], flags[0], extra[0]);
+        out[GetDecisionMakers_623cd0()->eventMap[event]].Set(&d);
+    }
+    FileClose(f);
+    return true;
+}
+
+// 0x624030
+void Func_624030(int i) { GetDecisionMakers_623cd0()->Remove(i); }
+
+// 0x6243d0
+int Func_6243d0(const char* name, unsigned char type, bool group) {
+    CDecisionMaker_46a130 tmp;
+    LoadDecisionFile_623cd0(name, tmp.decisions);
+    return GetDecisionMakers_623cd0()->Add(tmp.decisions, type, group);
+}
+
 // 0x624e80
 void CUnk_623985::Func_624e80(int a0) { field_4 = a0; field_10 = 0; }
 

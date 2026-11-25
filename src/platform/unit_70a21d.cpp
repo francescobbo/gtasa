@@ -11,6 +11,8 @@
 #include <stdio.h>
 #include <math.h>
 
+extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
+
 // Same objects as in unit_77aab0.cpp (shared header once unit_77c230.cpp is finished).
 struct CStruct_ca3dc0 {
     HWND hWnd; // +0x0
@@ -51,6 +53,43 @@ void Func_729860(); // 0x729860
 void Func_729d60(); // 0x729d60
 void Func_729d70(); // 0x729d70
 extern int gPlugin_cc60d0; // 0xcc60d0
+
+// Car transmission (handling +0x2c): 6 gears of 12 bytes {velocity, f4, f8}, gear count at
+// +0x4a, max velocity at +0x58, value at +0x60. Gear speeds spread over the range.
+struct CTransmission_70a230 {
+    void InitGears();
+};
+extern float* gGearCur_cb9210;  // 0xcb9210
+extern float* gGearPrev_cb920c; // 0xcb920c
+#define TF(o) (*(float*)(self + (o)))
+// 0x70a230
+void CTransmission_70a230::InitGears() {
+    char* self = (char*)this;
+    memset(this, 0, 0x48);
+    unsigned char n = (unsigned char)self[0x4a];
+    float inv = 1.0f / (int)n;
+    float t1 = 0.5f * inv * TF(0x58);
+    float t2 = TF(0x58) - t1;
+    for (unsigned char i = 1; i <= n; i++) {
+        float* g = (float*)(self + i * 12);
+        float* prev = g - 3;
+        gGearCur_cb9210 = g;
+        gGearPrev_cb920c = prev;
+        float v = (float)(int)i * inv * t2 + t1;
+        g[0] = v;
+        float d = v - prev[0];
+        if (i < n) {
+            g[5] = (float)(d * 0.41999998688697815 + prev[0]);
+            g[1] = (float)(d * 0.666700005531311 + prev[0]);
+        } else
+            g[1] = TF(0x58);
+    }
+    TF(0x0) = TF(0x60);
+    TF(0x4) = -0.01f;
+    TF(0x8) = TF(0x60);
+    TF(0x14) = -0.01f;
+}
+#undef TF
 
 // Plugin 0x253f2f8 (4 bytes) with stream callbacks.
 // 0x72a160
@@ -531,7 +570,24 @@ void Func_743a50() {
     Func_82f710((void*)gD_cdb1e0);
 }
 
+void  Func_828060(void* tex); // 0x828060 (RenderWare): texture destroy
 void* Func_828300(const char* name, const char* mask); // 0x828300 (RenderWare): texture read
+struct CSprite_7569b0 {
+    void Func_7569b0(const char* name);
+    void* texture; // +0x0
+};
+
+// Sprite texture by name (no mask), destroying the previous one.
+// 0x7569b0
+void CSprite_7569b0::Func_7569b0(const char* name) {
+    if (texture) {
+        Func_828060(texture);
+        texture = 0;
+    }
+    if (name)
+        texture = Func_828300(name, 0);
+}
+
 struct CSprite_7569f0 {
     void Func_7569f0(const char* name, const char* mask);
     void* texture; // +0x0
@@ -544,9 +600,105 @@ void CSprite_7569f0::Func_7569f0(const char* name, const char* mask) {
         texture = Func_828300(name, mask);
 }
 
+// ---- 2D sprites: one RwIm2DVertex quad at 0xd0bac0 (x, y, z, rhw, colour, u, v; 0x1c bytes).
+struct CIm2DVertex { float x, y, z, rhw; unsigned color; float u, v; };
+extern CIm2DVertex gSpriteVerts[4]; // 0xd0bac0
+extern float gSpriteNearZ;          // 0xd0bab8
+extern float gSpriteRecipZ;         // 0xd0babc
+extern int   gField_d0bab0;         // 0xd0bab0
+extern int   gField_d0bab4;         // 0xd0bab4
+extern void* gp_ca3da8;             // 0xca3da8: main camera
+
+// Per-frame values: screen z and 1 / near plane of the main camera.
+// 0x756aa0
+void Sprite2dInitPerFrame() {
+    gField_d0bab4 = 0;
+    gField_d0bab0 = 0;
+    gSpriteRecipZ = 1.0f / *(float*)((char*)gp_ca3da8 + 0x80);
+    gSpriteNearZ = *(float*)(gRwEngineInstance + 0x18);
+}
+
+
+struct CRect_757ee0 { float left, bottom, right, top; };
+struct CRGBA_72f340;
+static unsigned PackColor(const unsigned char* c) { return (c[3] << 24) | (c[0] << 16) | (c[1] << 8) | c[2]; }
+static const float kTexelBias = 0.0009765625f; // 1/1024
+
+// The quad's vertices for a rectangle; colours per corner (top left, top right, bottom right,
+// bottom left order of the arguments as used by the callers: c3 = top left).
+// 0x756b70
+void SetSpriteVertices(const CRect_757ee0& rc, const CRGBA_72f340& bl, const CRGBA_72f340& br,
+                       const CRGBA_72f340& tl, const CRGBA_72f340& tr) {
+    float z = gSpriteNearZ, rhw = gSpriteRecipZ;
+    CIm2DVertex* v = gSpriteVerts;
+    v[0].x = rc.left;  v[0].y = rc.top;    v[0].z = z; v[0].rhw = rhw; v[0].u = kTexelBias;        v[0].v = kTexelBias;
+    v[0].color = PackColor((const unsigned char*)&tl);
+    v[1].x = rc.right; v[1].y = rc.top;    v[1].z = z; v[1].rhw = rhw; v[1].u = 1.0f + kTexelBias; v[1].v = kTexelBias;
+    v[1].color = PackColor((const unsigned char*)&tr);
+    v[2].x = rc.right; v[2].y = rc.bottom; v[2].z = z; v[2].rhw = rhw; v[2].u = 1.0f + kTexelBias; v[2].v = 1.0f + kTexelBias;
+    v[2].color = PackColor((const unsigned char*)&br);
+    v[3].x = rc.left;  v[3].y = rc.bottom; v[3].z = z; v[3].rhw = rhw; v[3].u = kTexelBias;        v[3].v = 1.0f + kTexelBias;
+    v[3].color = PackColor((const unsigned char*)&bl);
+}
+
+int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00 (below)
+static void SetRenderState(int s, unsigned v) { (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(s, v); }
+
+// Untextured rectangle (vertex alpha on unless opaque).
+// 0x757690
+void DrawRect(const CRect_757ee0& rc, const CRGBA_72f340& c) {
+    SetRenderState(1, 0);
+    SetSpriteVertices(rc, c, c, c, c);
+    SetRenderState(0xc, ((const unsigned char*)&c)[3] != 0xff);
+    Im2DRenderPrimitive(5, gSpriteVerts, 4);
+    SetRenderState(0xc, 0);
+}
+
+struct CSprite_757ee0 {
+    void Func_757ee0(const CRect_757ee0& rc, const CRGBA_72f340& c);
+    void* texture; // +0x0 (RwTexture: raster at +0)
+};
+
+// Textured rectangle.
+// 0x757ee0
+void CSprite_757ee0::Func_757ee0(const CRect_757ee0& rc, const CRGBA_72f340& c) {
+    SetSpriteVertices(rc, c, c, c, c);
+    SetRenderState(1, texture ? *(unsigned*)texture : 0);
+    Im2DRenderPrimitive(5, gSpriteVerts, 4);
+    SetRenderState(1, 0);
+}
+
 // Empty.
 // 0x761260
 void Func_761260() {}
+
+extern char* gRwEngineInstance; // 0xd23664
+
+// Default render states (RenderWare render state ids/values from the call sites).
+// 0x7615a0
+void Func_7615a0() {
+    int (*set)(int, int) = *(int (**)(int, int))(gRwEngineInstance + 0x20);
+    set(2, 1);
+    set(5, 0);
+    set(6, 0);
+    set(8, 0);
+    set(7, 2);
+    set(9, 2);
+    set(0xc, 0);
+    set(0xa, 5);
+    set(0xb, 6);
+    set(0xd, 0xff000000);
+    set(0xe, 0);
+    set(0x14, 1);
+    set(0x1d, 5);
+    set(0x1e, 2);
+}
+
+// RwIm2DRenderPrimitive through the engine table (+0x30).
+// 0x761d00
+int Im2DRenderPrimitive(int type, void* verts, int n) {
+    return (*(int (**)(int, void*, int))(gRwEngineInstance + 0x30))(type, verts, n);
+}
 
 extern DWORD g_lastPhysUsed; // 0xd137ac, previous result of GetPhysMemoryUsedDelta
 
@@ -1306,6 +1458,16 @@ int ShowErrorMessageBox(const char* text) { return MessageBoxA(NULL, text, gWind
 // Same with MB_ICONWARNING.
 // 0x7791d0
 int ShowWarningMessageBox(const char* text) { return MessageBoxA(NULL, text, gWindowTitle, MB_ICONWARNING | MB_TASKMODAL | MB_TOPMOST); }
+
+int  Func_822b80(void* cam, HWND wnd, int vsync); // 0x822b80 (RenderWare): camera show raster
+extern bool gField_c33984; // 0xc33984: frame limiter / vsync setting?
+extern bool gLoadingInited; // 0xc36428
+
+// Shows the camera's frame in the window; flag 1 when 0xc33984 is set or the loading screens are up.
+// 0x779220
+int ShowCameraRaster(void* cam) {
+    return Func_822b80(cam, gp_ca3dc0->hWnd, gField_c33984 || gLoadingInited ? 1 : 0);
+}
 
 // timeGetTime with the timer resolution raised to its minimum period around the call.
 // 0x779260

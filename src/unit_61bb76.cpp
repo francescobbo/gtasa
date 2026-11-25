@@ -14,6 +14,7 @@ public:
     void Func_61c7d0(int a0);
     void Func_61cee0();
     void Func_61ce70(int a0);
+    bool Func_61e490(int a0);
     int field_0; // +0x0
     int field_4; // +0x4
     char field_8; // +0x8
@@ -28,6 +29,8 @@ public:
     float field_c8; // +0xc8
     char pad_cc[0xec];
     int field_1b8; // +0x1b8
+    char pad_1bc[0xcc];
+    int field_288[1]; // +0x288
 };
 
 class CUnk_61bb76_2 { // placeholder: class unknown (row 0x61bb76)
@@ -45,6 +48,67 @@ int CUnk_61bb76::Func_61c160() { return field_4c; }
 
 // 0x61c7d0
 void CUnk_61bb76::Func_61c7d0(int a0) { field_0 = g_c0fd74; field_4 = a0; field_8 = 1; }
+
+// ---- decisions (see the loaders at 0x623cd0, 0x5dcab0)
+struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
+    CDecision_5dcab0();
+    void Reset();
+    void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
+    void Set(const CDecision_5dcab0* src);
+    int types[6];                      // +0x0
+    unsigned char probs[6][4];         // +0x18
+    unsigned char flags[6][2];         // +0x30
+};
+struct CDecisionMaker_46a130 { CDecisionMaker_46a130(); ~CDecisionMaker_46a130(); CDecision_5dcab0 decisions[41]; };
+struct CDecisionMakers_5dcab0 {
+    CDecisionMakers_5dcab0();
+    void LoadEventMap(int* map, const char* name);                       // 0x5d8ea0
+    void Func_61cb60();                                                  // 0x61cb60
+    void Remove(int i);                                                  // 0x6208d0
+    int  Add(const CDecision_5dcab0* src, unsigned char type, bool group); // 0x6235b0
+    int field_0;                       // +0x0: count
+    CDecisionMaker_46a130 makers[20];  // +0x4
+    int eventMap[96];                  // +0xc034: event -> decision index (PedEvent.txt)
+    CDecisionMaker_46a130 defaults[5]; // +0xc1b4
+};
+extern CDecisionMakers_5dcab0* gDecisionMakers_c97e78; // 0xc97e78
+extern unsigned char g_c97e28[20]; // 0xc97e28: type of each maker
+extern unsigned char g_c97e64[20]; // 0xc97e64: slot used
+
+// 0x61c830
+void CDecision_5dcab0::Reset() {
+    for (int i = 0; i < 6; i++) {
+        types[i] = -1;
+        *(int*)probs[i] = 0;
+        *(short*)flags[i] = 0;
+    }
+}
+
+// 0x61c860
+void CDecision_5dcab0::FromArrays(const int* tasks, const float* p, const int* f, const float* unused) {
+    for (int i = 0; i < 6; i++) {
+        types[i] = tasks[i];
+        for (int j = 0; j < 4; j++)
+            probs[i][j] = (unsigned char)(int)*p++;
+        flags[i][0] = f[0] != 0;
+        flags[i][1] = f[1] != 0;
+        f += 2;
+    }
+}
+
+// 0x61c9a0
+void CDecision_5dcab0::Set(const CDecision_5dcab0* src) {
+    for (int i = 0; i < 6; i++) {
+        types[i] = src->types[i];
+        for (int j = 0; j < 4; j++)
+            probs[i][j] = src->probs[i][j];
+        flags[i][0] = src->flags[i][0];
+        flags[i][1] = src->flags[i][1];
+    }
+}
+
+// 0x61cb60
+void CDecisionMakers_5dcab0::Func_61cb60() { LoadEventMap(eventMap, "PedEvent.txt"); }
 
 // 0x61ce70
 void CUnk_61bb76::Func_61ce70(int a0) {
@@ -87,5 +151,56 @@ int CUnk_61bb76::Func_61dcb0() { return field_1b8; }
 // 0x61dcc0
 void CUnk_61bb76::Func_61dcc0(int a0) { field_1b8 = a0; }
 
+// 0x61e490
+bool CUnk_61bb76::Func_61e490(int a0) {
+    for (int i = 0; i < 3; i++) {
+        if (field_288[i] == a0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // 0x61ee70
 unsigned char CUnk_61bb76_2::Func_61ee70(int a0) { return field_4[a0] & 127; }
+
+// 0x6205d0
+CDecision_5dcab0::CDecision_5dcab0() {
+    for (int i = 0; i < 6; i++) {
+        types[i] = -1;
+        *(int*)probs[i] = 0;
+        *(short*)flags[i] = 0;
+    }
+}
+
+struct CPedPool_6208d0 { char* objects; unsigned char* flags; int size; };
+extern CPedPool_6208d0* gPedPool_c018a8; // 0xc018a8
+struct CGroup_6208d0 { void Func_612d90(int a); char data[0x2d4]; }; // 0x612d90
+extern CGroup_6208d0 gGroups_c967b0[8];   // 0xc967b0
+extern unsigned char gGroupUsed_c96768[8]; // 0xc96768
+// 0x6208d0
+void CDecisionMakers_5dcab0::Remove(int i) {
+    if (!g_c97e64[i])
+        return;
+    if (!g_c97e28[i]) {
+        CPedPool_6208d0* pool = gPedPool_c018a8;
+        for (int k = pool->size; k--;) {
+            if (pool->flags[k] & 0x80)
+                continue;
+            char* ped = pool->objects + k * 0x7c4;
+            if (!ped)
+                continue;
+            CUnk_61bb76* intel = *(CUnk_61bb76**)(ped + 0x47c);
+            if (*(int*)((char*)intel + 0xb4) == i)
+                intel->Func_61ce70(*(signed char*)(*(char**)(ped + 0x59c) + 0x32));
+        }
+    } else {
+        for (int k = 0; k < 8; k++)
+            if (gGroupUsed_c96768[k] && *(int*)(gGroups_c967b0[k].data + 0x298) == i)
+                gGroups_c967b0[k].Func_612d90(-1);
+    }
+    g_c97e64[i] = 0;
+    g_c97e28[i] = 0;
+    field_0--;
+}
+
