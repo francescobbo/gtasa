@@ -19,11 +19,6 @@ public:
     char pad_4[0x1c];
 };
 
-class CPlayerPed : public CPed { // vtable 0x8b7eb4
-public:
-    void Vfunc23();
-};
-
 class CUnk_625f30 { // placeholder: class unknown (row 0x625f30)
 public:
     int Func_6260e0();

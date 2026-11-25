@@ -54,6 +54,10 @@ details in `docs/binary-facts.md`.
 - **Names need evidence:** RTTI class names, strings, a real API/SDK, or clear behaviour (say so in a
   comment). Otherwise `field_<offset>` / placeholders. Never fill in names from memory.
 - **Layouts come from the binary:** declare only what matched code proves; comment offsets (`// +0xc`).
+  One shared header per class or family (`include/Placeable.h` for the entity hierarchy,
+  `include/tasks/`, `include/events/`, `include/AE*.h`) with a size check
+  (`typedef char X_size_check[sizeof(X) == 0x38 ? 1 : -1];`). No per-file copies of a class.
+- Prefer real ctors/dtors (+ `// 0x… target: ??_GX@@…` for the deleting dtor) over hand-written vtable stores.
 - **Unit files** are named after their class once it's clear (`AEWaveDecoder.cpp`, "name inferred"
   comment unless a string proves it). `wip` until every function in the range matches, then `done`.
 - Unidiomatic code that only exists to match gets a comment saying so; original bugs get `// sic`.
@@ -64,3 +68,4 @@ details in `docs/binary-facts.md`.
 - One owner per file. Shared headers have a single owner at a time; others read only.
 - Stage explicit paths (`git add <files>`), never `git add -A`, while others work in the tree.
 - Agents don't commit unless told; report results instead.
+- Scratch files go in a per-agent subfolder of the scratchpad (it is shared).

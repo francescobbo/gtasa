@@ -4,57 +4,26 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Placeable.h"
 void Func_825120(int); // 0x825120
-class CUnk_5423e0_2;
-extern CUnk_5423e0_2* g_b12818[]; // 0xb12818
+struct CModelInfo_5423 { // placeholder: model info entry, flags word at +0x12
+    char pad_0[0x12];
+    unsigned short field_12; // +0x12
+};
+extern CModelInfo_5423* g_b12818[]; // 0xb12818
+struct RwObject_5423 { // placeholder: the entity's rw object, its frame at +0x4
+    int pad_0;
+    int field_4; // +0x4
+};
 
 class CUnk_5423e0 { // placeholder: class unknown (row 0x5423e0)
 public:
-    bool Func_544140(); // 0x544140
-    bool Func_546c10();
     char pad_0[0x7];
     char field_7; // +0x7
-    char pad_8[0x10];
-    int field_18; // +0x18
-    char field_1c; // +0x1c
-};
-
-class CUnk_5423e0_2 { // placeholder: class unknown (row 0x5423e0)
-public:
-    void Func_542a40();
-    void Func_542460();
-    char pad_0[0x4];
-    int field_4; // +0x4
-    char pad_8[0xa];
-    unsigned short field_12; // +0x12
-    char pad_14[0x4];
-    CUnk_5423e0_2* field_18; // +0x18
-    int field_1c; // +0x1c
-    char pad_20[0x2];
-    short field_22; // +0x22
 };
 
 
-// ---- CEntity (exe bring-up): raw layout with the original vtables. +0x4 simple transform, +0x14
-// matrix link, +0x18 rw object, +0x1c flags, +0x20 random seed, +0x22 model index, +0x2c, +0x30 lod,
-// +0x34 lod children, +0x36 type (low 3 bits) / status. Fields by offset.
+// ---- CEntity (exe bring-up). Layout: include/Placeable.h.
 #include <stdlib.h>
-extern void* const gVtbl_CEntity_8ae4b4[]; // 0x8ae4b4
 extern char* gModelInfos_542[20000];       // 0xb12818
-struct CPlaceable_542 {
-    CPlaceable_542(); // 0x5601a0
-};
-struct CEntity_542 {
-    CEntity_542();
-    bool HasPreRenderEffects();       // 0x5424d0
-    void SetModelIndexNoCreate(int id);
-    float* GetBoundRect(float* rect);
-    void Add();
-    void AddToSectors(const float* rect);
-    void RemoveFromSectors();
-    void DeleteRwObject();
-    void Destroy();
-    char b[0x38];
-};
 bool IsGlassModel_46f6c0(void* entity);   // 0x46f6c0
 bool IsTrafficLight_4a3ae0(int model);    // 0x4a3ae0
 struct CModelInfo2dfx_542 {
@@ -88,28 +57,27 @@ bool CDirectory_541::FindItem(const char* name, unsigned* offset, unsigned* size
 }
 
 // 0x5423e0
-CEntity_542::CEntity_542() {
-    ((CPlaceable_542*)this)->CPlaceable_542::CPlaceable_542();
-    *(void* const**)b = gVtbl_CEntity_8ae4b4;
-    b[0x36] = 0x20;
-    *(int*)(b + 0x1c) = 0x8000080;
-    *(short*)(b + 0x22) = -1;
-    *(int*)(b + 0x18) = 0;
-    *(int*)(b + 0x2c) = 0;
-    *(short*)(b + 0x20) = (short)rand();
-    *(int*)(b + 0x24) = 0;
-    *(int*)(b + 0x28) = 0;
-    *(short*)(b + 0x34) = 0;
-    *(int*)(b + 0x30) = 0;
+CEntity::CEntity() {
+    m_typeStatus = 0x20;
+    m_flags = 0x8000080;
+    m_modelIndex = -1;
+    m_rwObject = 0;
+    field_2c = 0;
+    m_randomSeed = (short)rand();
+    field_24 = 0;
+    field_28 = 0;
+    m_numLodChildren = 0;
+    field_35 = 0;
+    m_lod = 0;
 }
 
 // 0x542430
-void CEntity::Vfunc5(int a0) { Vfunc6(a0); Vfunc7(); }
+void CEntity::SetModelIndex(int a0) { SetModelIndexNoCreate(a0); CreateRwObject(); }
 
 // 0x542460
-void CUnk_5423e0_2::Func_542460() {
-    if (field_18) {
-        Func_825120(field_18->field_4);
+void CEntity::Func_542460() {
+    if (m_rwObject) {
+        Func_825120(((RwObject_5423*)m_rwObject)->field_4);
         return;
     }
 }
@@ -122,13 +90,11 @@ static inline bool IsClumpSkinned_5424(void* clump) {
     char* a = (char*)GetFirstAtomic_5424(clump);
     return a && RpSkinGeometryGetSkin_5424(*(void**)(a + 0x18)) != 0;
 }
-struct CEntityAnim_5424 { void UpdateRpHAnim(); };
 // a skinned clump's bone matrices (unless flag 0x800000 at +0x1c)
 // 0x542480
-void CEntityAnim_5424::UpdateRpHAnim() {
-    char* b = (char*)this;
-    if (IsClumpSkinned_5424(*(void**)(b + 0x18)) && !(*(unsigned*)(b + 0x1c) & 0x800000))
-        RpHAnimHierarchyUpdateMatrices_5424(GetAnimHierarchyFromSkinClump_5424(*(void**)(b + 0x18)));
+void CEntity::UpdateRpHAnim() {
+    if (IsClumpSkinned_5424(m_rwObject) && !(m_flags & 0x800000))
+        RpHAnimHierarchyUpdateMatrices_5424(GetAnimHierarchyFromSkinClump_5424(m_rwObject));
 }
 
 // special model ids (from 0x5cfec0 / 0x5d9f00), read as ints (sic: they are filled as shorts)
@@ -152,8 +118,8 @@ extern unsigned g_93fdac_542; // 0x93fdac
 // entities that need pre-render work: lights, glass, traffic lights, some special models, or a
 // model with 2d effects that are not plain lights
 // 0x5424d0
-bool CEntity_542::HasPreRenderEffects() {
-    short s = *(short*)(b + 0x22);
+bool CEntity::HasPreRenderEffects() {
+    short s = m_modelIndex;
     unsigned id = (unsigned)s;
     char* mi = gModelInfos_542[id];
     unsigned short k = *(unsigned short*)(mi + 0x12) & 0x7800;
@@ -167,11 +133,11 @@ bool CEntity_542::HasPreRenderEffects() {
         return true;
     if (IsGlassModel_46f6c0(this))
         return true;
-    if ((b[0x36] & 7) == 4 && (b[0x140] & 1))
+    if ((m_typeStatus & 7) == 4 && (((char*)this)[0x140] & 1)) // +0x140: a CObject field
         return true;
-    if (IsTrafficLight_4a3ae0(*(short*)(b + 0x22)))
+    if (IsTrafficLight_4a3ae0(m_modelIndex))
         return true;
-    id = (unsigned)*(short*)(b + 0x22);
+    id = (unsigned)m_modelIndex;
     if (id == g_93fda0_542 || id == g_93fda4_542 || id == g_93fda8_542 || id == g_93fdac_542)
         return true;
     mi = gModelInfos_542[id];
@@ -183,20 +149,16 @@ bool CEntity_542::HasPreRenderEffects() {
 
 
 
-struct CEntityVirt_542 { virtual void v0(); virtual void Add(const float* rect); virtual void v2();
-    virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
-    virtual void v8(); virtual float* GetBoundRect(float* r); }; // slots 1 (+4), 9 (+0x24)
 // adds the entity to the world sectors its bounding rect covers
 // 0x542970
-void CEntity_542::Add() {
+void CEntity::Add() {
     float r[4];
-    CEntityVirt_542* v = (CEntityVirt_542*)this;
-    v->GetBoundRect(r);
-    v->Add(r);
+    GetBoundRect(r);
+    AddToSectors(r);
 }
 
 // 0x542a40
-void CUnk_5423e0_2::Func_542a40() { field_1c = field_1c & -2 | 0x10100; g_b12818[field_22]->field_12 |= 32; }
+void CEntity::Func_542a40() { m_flags = m_flags & -2 | 0x10100; g_b12818[m_modelIndex]->field_12 |= 32; }
 
 // 0x542b70
 CUnk_5423e0* Func_542b70(CUnk_5423e0* p0, char a1) { p0->field_7 = a1; return p0; }
@@ -236,10 +198,10 @@ void CPtrList_542::DeleteItem(void* item) {
 
 // model index without creating the rw object; flags from the model info
 // 0x543000
-void CEntity_542::SetModelIndexNoCreate(int id) {
+void CEntity::SetModelIndexNoCreate(int id) {
     char* mi = gModelInfos_542[id];
-    unsigned& f = *(unsigned*)(b + 0x1c);
-    *(short*)(b + 0x22) = (short)id;
+    unsigned& f = m_flags;
+    m_modelIndex = (short)id;
     unsigned pre = HasPreRenderEffects();
     f ^= (((pre & 0xff) << 0x15) ^ f) & 0x200000;
     if (mi[0x12] & 2)
@@ -257,20 +219,18 @@ struct CEscalators_543 {
     void Func_46fae0(void* data); // 0x46fae0
 };
 extern CEscalators_543 g_b08648_543; // 0xb08648
-struct CEntity2dfx_543 { void Process2dEffects(); };
 // sets the entity up for the 2d effects of its model (0x4cec80: effect i, type at +0xc).
 // Partly written: types 1, 6, 7 and 10 stop at their original case label.
 // 0x5430a0
-void CEntity2dfx_543::Process2dEffects() {
-    char* b = (char*)this;
-    *(unsigned*)(b + 0x1c) &= 0xfeffffff;
-    CModelInfo2dfx_542* mi = (CModelInfo2dfx_542*)gModelInfos_542[*(short*)(b + 0x22)];
+void CEntity::Process2dEffects() {
+    m_flags &= 0xfeffffff;
+    CModelInfo2dfx_542* mi = (CModelInfo2dfx_542*)gModelInfos_542[m_modelIndex];
     int n = ((unsigned char*)mi)[0xd];
     for (int i = 0; i < n; i++) {
         char* fx = mi->Get2dEffect(i);
         switch ((unsigned char)fx[0xc]) {
         case 0:
-            *(unsigned*)(b + 0x1c) |= 0x200000;
+            m_flags |= 0x200000;
             break;
         case 1: gta_missing_at(0x54311c, "2d effect type 1");
         case 3:
@@ -287,11 +247,11 @@ void CEntity2dfx_543::Process2dEffects() {
 struct CMatrix_543 { char b[0x48]; };
 float* TransformPoint_5b3320(float* out, CMatrix_543* m, const float* v); // 0x5b3320
 void TransformSimple_55fe30(float* out, const float* transform, const float* v); // 0x55fe30
-static void Corner_543(CEntity_542* e, float* r, float x, float y, float z) {
+static void Corner_543(CEntity* e, float* r, float x, float y, float z) {
     float v[3] = {x, y, z}, p[3];
-    CMatrix_543* m = *(CMatrix_543**)(e->b + 0x14);
+    CMatrix_543* m = (CMatrix_543*)e->m_matrix;
     if (!m)
-        TransformSimple_55fe30(p, (const float*)(e->b + 4), v);
+        TransformSimple_55fe30(p, (const float*)&e->m_placement, v);
     else {
         float tmp[3];
         float* q = TransformPoint_5b3320(tmp, m, v);
@@ -333,10 +293,6 @@ struct CModelInfoV_543 {
     virtual char* CreateInstance(); // +0x2c
     void AddRef();                   // 0x4ceb90
 };
-struct CEntityV_543 {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void SetIsStatic(bool s); // +0x10
-};
 struct CMatrixRw_543 {
     void UpdateRwMatrix(float* rw); // 0x5b11d0
 };
@@ -345,9 +301,6 @@ struct CPlaceableRw_543 {
 };
 struct CPhysical_543 {
     void AddToMovingList();         // 0x5537f0
-};
-struct CEntityRefs_543 {
-    void UpdateRwFrame_5430a0();    // 0x5430a0
 };
 struct CPtrListD_543 {
     void AddItem(void* node);       // 0x5422e0
@@ -368,13 +321,12 @@ int   IsBuildingAtomic_543(char* atomic);  // 0x5f3a10
 // the entity's rw object (atomic or clump) from its model: frame from the matrix, atomic / animated
 // clump setup, model ref and lod
 // 0x543600
-void CEntity::Vfunc7() {
-    char* b = (char*)this;
-    unsigned& flags = *(unsigned*)(b + 0x1c);
+void CEntity::CreateRwObject() {
+    unsigned& flags = m_flags;
     if (!((char)flags < 0))
         return;
-    CModelInfoV_543* mi = gModelInfos_543[*(short*)(b + 0x22)];
-    char*& rw = *(char**)(b + 0x18);
+    CModelInfoV_543* mi = gModelInfos_543[m_modelIndex];
+    char*& rw = (char*&)m_rwObject;
     if (!(flags & 0x200))
         rw = mi->CreateInstance();
     else {
@@ -384,39 +336,39 @@ void CEntity::Vfunc7() {
     }
     if (!rw)
         return;
-    if ((b[0x36] & 7) == 1)
+    if ((m_typeStatus & 7) == 1)
         gNumBuildingRwObjects_bfeb1c++;
     float* frameM = (float*)(*(char**)(rw + 4) + 0x10);
-    if (!*(char**)(b + 0x14))
-        ((CPlaceableRw_543*)(b + 4))->UpdateRwMatrix(frameM);
+    if (!m_matrix)
+        ((CPlaceableRw_543*)&m_placement)->UpdateRwMatrix(frameM);
     else
-        (*(CMatrixRw_543**)(b + 0x14))->UpdateRwMatrix(frameM);
+        ((CMatrixRw_543*)m_matrix)->UpdateRwMatrix(frameM);
     if (*rw == 1) {
         if (IsGlassBreakable_543(this))
             SetupBreakableGlass_543(this);
         if (rw)
             SetupAtomicPipeline_543(rw, 1);
     } else if (*rw == 2 && (*(unsigned short*)((char*)mi + 0x12) & 0x100)) {
-        if ((b[0x36] & 7) == 4) {
-            if (!*(int*)(b + 0xb4))
+        if ((m_typeStatus & 7) == 4) {
+            if (!*(int*)((char*)this + 0xb4)) // +0xb4: a CPhysical field
                 ((CPhysical_543*)this)->AddToMovingList();
-            ((CEntityV_543*)this)->SetIsStatic(false);
+            Vfunc4(false);
         } else {
             void** n = (void**)PtrNodeDoubleAlloc_543(0xc);
             if (n)
                 *n = this;
             gAnimatedBuildings_543.AddItem(n);
         }
-        char* lod = *(char**)(b + 0x30);
+        CEntity* lod = m_lod;
         char* lodRw;
         void* h;
-        if (lod && (lodRw = *(char**)(lod + 0x18)) != 0 && *lodRw == 2 && (h = GetAnimHierarchy_543(lodRw)) != 0
+        if (lod && (lodRw = (char*)lod->m_rwObject) != 0 && *lodRw == 2 && (h = GetAnimHierarchy_543(lodRw)) != 0
             && GetAnimHierarchy_543(rw))
             CopyAnimation_543(*(int*)((char*)h + 0x20));
     }
     mi->AddRef();
-    *(int*)(b + 0x28) = GetLodIndex_543(this);
-    ((CEntityRefs_543*)this)->UpdateRwFrame_5430a0();
+    field_28 = GetLodIndex_543(this);
+    Process2dEffects();
     char* a = rw;
     if (*a != 1)
         a = GetFirstAtomic_543(a);
@@ -426,8 +378,8 @@ void CEntity::Vfunc7() {
 
 // destroys the rw atomic (1) or clump (2) and drops the model's reference
 // 0x543910
-void CEntity_542::DeleteRwObject() {
-    char* rw = *(char**)(b + 0x18);
+void CEntity::DeleteRwObject() {
+    char* rw = (char*)m_rwObject;
     if (!rw)
         return;
     if (*rw == 1) {
@@ -440,15 +392,15 @@ void CEntity_542::DeleteRwObject() {
             RpClumpForAllAtomics_543(rw, AtomicRemoveAnimFromSkin_543, 0);
         RpClumpDestroy_543(rw);
     }
-    *(void**)(b + 0x18) = 0;
-    ((CModelInfoRef_543*)gModelInfos_542[*(short*)(b + 0x22)])->RemoveRef();
-    RemoveTxdRef_543(*(int*)(b + 0x28));
-    *(int*)(b + 0x28) = 0;
-    if ((b[0x36] & 7) == 1)
+    m_rwObject = 0;
+    ((CModelInfoRef_543*)gModelInfos_542[m_modelIndex])->RemoveRef();
+    RemoveTxdRef_543(field_28);
+    field_28 = 0;
+    if ((m_typeStatus & 7) == 1)
         gNumBuildingsWithRw_bfeb1c--;
-    char* mi = gModelInfos_542[*(short*)(b + 0x22)];
+    char* mi = gModelInfos_542[m_modelIndex];
     if (((CModelVirt_5439*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
-        (b[0x36] & 7) != 4)
+        (m_typeStatus & 7) != 4)
         gAnimatedBuildings_c100cc.Remove(this);
     ((CEntity2_543*)this)->RemoveEscalatorsOrLights();
     Func_734b90_543(this);
@@ -456,10 +408,10 @@ void CEntity_542::DeleteRwObject() {
 
 // world rect (left, bottom, right, top) of the col model's box corners
 // 0x543a00
-float* CEntity_542::GetBoundRect(float* r) {
+float* CEntity::GetBoundRect(float* r) {
     r[0] = 1000000.0f;
     r[3] = 1000000.0f;
-    char* mi = gModelInfos_542[*(short*)(b + 0x22)];
+    char* mi = gModelInfos_542[m_modelIndex];
     r[2] = -1000000.0f;
     float* box = *(float**)(mi + 0x14);
     r[1] = -1000000.0f;
@@ -478,7 +430,7 @@ static int ClampSector_544(int i) {
 }
 // the entity goes into the list of every sector (or lod sector, flag 0x100) its rect covers
 // 0x544450
-void CEntity_542::AddToSectors(const float* rect) {
+void CEntity::AddToSectors(const float* rect) {
     float left = rect[0], bottom = rect[1], right = rect[2], top = rect[3];
     if (left < -3000.0f)
         left = -3000.0f;
@@ -488,7 +440,7 @@ void CEntity_542::AddToSectors(const float* rect) {
         top = -3000.0f;
     if (bottom > 3000.0f)
         bottom = 2999.0f;
-    if (*(unsigned*)(b + 0x1c) & 0x100) {
+    if (m_flags & 0x100) {
         int x0 = (int)(left / 200.0 + 15.0), x1 = (int)(right / 200.0 + 15.0);
         int y1 = (int)(bottom / 200.0 + 15.0), y0 = (int)(top / 200.0 + 15.0);
         for (int y = y0; y <= y1; y++)
@@ -506,7 +458,7 @@ void CEntity_542::AddToSectors(const float* rect) {
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++) {
             CPtrNodeDouble_544** head;
-            switch (b[0x36] & 7) {
+            switch (m_typeStatus & 7) {
             case 1: {
                 CPtrNode_544** h = &gSectors_c103f0[ClampSector_544(x) + ClampSector_544(y) * 120].buildings;
                 CPtrNode_544* n = (CPtrNode_544*)PtrNodeSingleAlloc_544(8);
@@ -535,9 +487,9 @@ void CEntity_542::AddToSectors(const float* rect) {
 void PtrNodeDoubleFree_544(void* n); // 0x567e80
 // takes the entity out of every sector (or lod sector) list its rect covers
 // 0x5447d0
-void CEntity_542::RemoveFromSectors() {
+void CEntity::Remove() {
     float r[4];
-    ((CEntityVirt_542*)this)->GetBoundRect(r);
+    GetBoundRect(r);
     float left = r[0], bottom = r[1], right = r[2], top = r[3];
     if (left < -3000.0f)
         left = -3000.0f;
@@ -547,7 +499,7 @@ void CEntity_542::RemoveFromSectors() {
         top = -3000.0f;
     if (bottom > 3000.0f)
         bottom = 2999.0f;
-    if (*(unsigned*)(b + 0x1c) & 0x100) {
+    if (m_flags & 0x100) {
         int x0 = (int)(left / 200.0 + 15.0), x1 = (int)(right / 200.0 + 15.0);
         int y1 = (int)(bottom / 200.0 + 15.0), y0 = (int)(top / 200.0 + 15.0);
         for (int y = y0; y <= y1; y++)
@@ -571,7 +523,7 @@ void CEntity_542::RemoveFromSectors() {
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++) {
             CPtrNodeDouble_544** head;
-            switch (b[0x36] & 7) {
+            switch (m_typeStatus & 7) {
             case 1:
                 ((CPtrList_542*)&gSectors_c103f0[ClampSector_544(x) + ClampSector_544(y) * 120].buildings)
                     ->DeleteItem(this);
@@ -595,29 +547,22 @@ void CEntity_542::RemoveFromSectors() {
         }
 }
 
-// (~CPlaceable)
-struct CPlaceable_545 {
-    void Destroy(); // 0x5604a0
-};
 struct CEntityRefs_545 {
     void ResolveReferences(); // 0x568d30
 };
 // ~CEntity: the lod loses a child, the rw object goes, references are cleared
 // 0x545c80
-void CEntity_542::Destroy() {
-    *(void* const**)b = gVtbl_CEntity_8ae4b4;
-    char* lod = *(char**)(b + 0x30);
-    if (lod)
-        lod[0x34]--;
+CEntity::~CEntity() {
+    if (m_lod)
+        m_lod->m_numLodChildren--;
     DeleteRwObject();
     ((CEntityRefs_545*)this)->ResolveReferences();
-    ((CPlaceable_545*)this)->Destroy();
 }
 
 // 0x546c10
-bool CUnk_5423e0::Func_546c10() {
-    if (field_18) {
-        if ((field_1c & 128)) {
+bool CEntity::Func_546c10() {
+    if (m_rwObject) {
+        if ((m_flags & 128)) {
             return Func_544140();
         }
         return false;
@@ -627,16 +572,14 @@ bool CUnk_5423e0::Func_546c10() {
 
 extern char* gModelInfos_546[];            // 0xb12818
 extern char gPedBaseOffsets_cb9340[][0x30]; // 0xcb9340
-struct CEntityH_546 {
-    float GetDistanceFromCentreOfMassToBase();
-    char b[0x500];
-};
 // height of the model's base below its centre of mass (peds with a special offset: the table)
 // 0x546c30
-float CEntityH_546::GetDistanceFromCentreOfMassToBase() {
-    char* e = b;
-    if ((e[0x36] & 7) == 2 && e[0x48b] >= 0)
+float CEntity::GetDistanceFromCentreOfMassToBase() {
+    char* e = (char*)this; // +0x48b: a CPed field
+    if ((m_typeStatus & 7) == 2 && e[0x48b] >= 0)
         return -*(float*)gPedBaseOffsets_cb9340[(signed char)e[0x48b]];
-    return -*(float*)(*(char**)(gModelInfos_546[*(short*)(e + 0x22)] + 0x14) + 8);
+    return -*(float*)(*(char**)(gModelInfos_546[m_modelIndex] + 0x14) + 8);
 }
 
+
+// 0x546c70 target: ??_GCEntity@@UAEPAXI@Z

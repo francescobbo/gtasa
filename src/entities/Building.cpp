@@ -22,41 +22,16 @@ public:
     int field_c;            // +0xc first free
 };
 
-class CAnimatedBuilding : public CBuilding { // vtable 0x8ae574
-public:
-    void Func_545dc0(); // 0x545dc0
-    void Func_542460(); // 0x542460
-    void Func_542480(); // 0x542480
-    void Vfunc17();
-    char pad_4[0x14];
-    int field_18; // +0x18
-};
-
-extern void* const gVtbl_CBuilding_8a176c[]; // 0x8a176c
-struct CEntity_403 {
-    CEntity_403(); // 0x5423e0
-    char b[0x38];
-};
-struct CBuilding_403 : CEntity_403 {
-    CBuilding_403();
-};
 // CBuilding: an entity of type 1 that uses collision
 // 0x403e00
-CBuilding_403::CBuilding_403() {
-    unsigned char t = b[0x36];
-    *(unsigned*)(b + 0x1c) |= 1;
-    b[0x36] = (t & 0xf9) | 1;
-    *(void* const**)b = gVtbl_CBuilding_8a176c;
+CBuilding::CBuilding() {
+    m_flags |= 1;
+    m_type = 1;
 }
 
-struct CEntityFlags_403 { // placeholder: the dword at CEntity+0x1c, as bits
-    unsigned bit0 : 1;
-    unsigned bit1 : 1;
-    unsigned bit2 : 1;
-};
 // sets flag bit 2 at +0x1c; the argument is a byte (movzx), Placeable.h declares it int
 // 0x403e20
-void CEntity::Vfunc4(int a0) { ((CEntityFlags_403*)((char*)this + 0x1c))->bit2 = (unsigned char)a0; }
+void CEntity::Vfunc4(int a0) { m_flagBits.bit2 = (unsigned char)a0; }
 
 // 0x403e40
 void CEntity::Vfunc10() {}
@@ -82,16 +57,12 @@ bool CEntity::Vfunc16(int a0, int a1) { return true; }
 // 0x403eb0
 void CEntity::Vfunc21() {}
 
-struct CEntityDtor_404 {
-    void Destroy(); // 0x545c80 (~CEntity)
-};
-struct CBuildingDtor_404 {
-    void* DeletingDtor(unsigned flags);
+struct CBuildingDtor_404 { // placeholder
     void Dtor_403ec0();
 };
 // only tail-calls ~CEntity; not referenced anywhere (likely CBuilding's own dtor, unproven)
 // 0x403ec0
-void CBuildingDtor_404::Dtor_403ec0() { ((CEntityDtor_404*)this)->Destroy(); }
+void CBuildingDtor_404::Dtor_403ec0() { ((CEntity*)this)->CEntity::~CEntity(); }
 
 struct CModelInfo_403 { // placeholder: entry of the table at 0xb12818
     char pad_0[0x8];
@@ -99,28 +70,23 @@ struct CModelInfo_403 { // placeholder: entry of the table at 0xb12818
 };
 extern CModelInfo_403* g_b12818[]; // 0xb12818
 void Func_408cd0(int a0);          // 0x408cd0
-struct CEntity_403ed0 : CEntity {  // placeholder: CEntity fields this function uses
-    void Func_403ed0(short a0);
-    char pad_4[0x1e];
-    short field_22; // +0x22 index into g_b12818
-};
 // calls Vfunc8, calls Func_408cd0 on the old index if its entry's field_8 is 0, stores the new index
 // 0x403ed0
-void CEntity_403ed0::Func_403ed0(short a0) {
-    Vfunc8();
-    if (g_b12818[field_22]->field_8 == 0)
-        Func_408cd0(field_22);
-    field_22 = a0;
+void CEntity::Func_403ed0(short a0) {
+    DeleteRwObject();
+    if (g_b12818[m_modelIndex]->field_8 == 0)
+        Func_408cd0(m_modelIndex);
+    m_modelIndex = a0;
 }
 
 // 0x403f20
 void CAnimatedBuilding::Vfunc17() {
-    if (!field_18) {
+    if (!m_rwObject) {
         return;
     }
-    Func_545dc0();
+    CEntity::Vfunc17();
     Func_542460();
-    Func_542480();
+    UpdateRpHAnim();
 }
 
 // 0x403f40
@@ -176,9 +142,8 @@ bool CUnk_403e00::Func_404060(CPoolSlot_403* p) {
     return false;
 }
 
-// operator new of the pooled class (returns the slot)
-// 0x4040a0
-void* Func_4040a0(size_t) { return g_c018b0->Func_403fd0(); }
+// 0x4040a0 target: ??2CBuilding@@SAPAXI@Z
+void* CBuilding::operator new(unsigned int) { return g_c018b0->Func_403fd0(); }
 
 // true if p is a building-pool slot in use (null-safe)
 // 0x4040f0
@@ -191,34 +156,14 @@ bool Func_4040f0(CPoolSlot_403* p) {
     return false;
 }
 
-struct CBuildingPool_404 {
-    char* objects;
-    unsigned char* flags;
-    int size;
-    int firstFree;
-};
-extern CBuildingPool_404* gBuildingPool_4041; // 0xc018b0
-// CBuilding operator delete: back to the building pool
-// 0x4040b0
-void BuildingDelete_4040b0(void* e) {
-    CBuildingPool_404* p = gBuildingPool_4041;
-    int i = (int)((char*)e - p->objects) / 0x38;
-    p->flags[i] |= 0x80;
-    if (i < p->firstFree)
-        p->firstFree = i;
+// 0x4040b0 target: ??3CBuilding@@SAXPAX@Z
+void CBuilding::operator delete(void* e) {
+    CUnk_403e00* p = g_c018b0;
+    int i = (int)((char*)e - (char*)p->field_0) / 0x38;
+    *(unsigned char*)&p->field_4[i] |= 0x80;
+    if (i < p->field_c)
+        p->field_c = i;
 }
 
-// CBuilding scalar deleting destructor (back to the building pool)
-// 0x404140
-void* CBuildingDtor_404::DeletingDtor(unsigned flags) {
-    ((CEntityDtor_404*)this)->Destroy();
-    if (flags & 1) {
-        CBuildingPool_404* p = gBuildingPool_4041;
-        int i = (int)((char*)this - p->objects) / 0x38;
-        p->flags[i] |= 0x80;
-        if (i < p->firstFree)
-            p->firstFree = i;
-    }
-    return this;
-}
-
+// CBuilding scalar deleting destructor: ~CEntity, then operator delete inlined
+// 0x404140 target: ??_GCBuilding@@UAEPAXI@Z

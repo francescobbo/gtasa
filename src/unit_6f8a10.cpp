@@ -27,7 +27,7 @@ public:
     bool Vfunc43(int a0);
     bool Vfunc44(int a0, int a1);
     void Vfunc51();
-    char pad_4[0x426];
+    char pad_138[0x2f2];
     unsigned char field_42a; // +0x42a
 };
 

@@ -15,9 +15,7 @@ public:
     void Func_6dfb70(int, int); // 0x6dfb70
     void Vfunc51();
     void Vfunc46(int, int);
-    char pad_4[0x18];
-    int field_1c; // +0x1c
-    char pad_20[0x658];
+    char pad_138[0x540];
     int field_678; // +0x678
     int field_67c; // +0x67c
     char pad_680[0x308];
@@ -41,7 +39,7 @@ void CQuadBike::Vfunc70() { CAutomobile::Vfunc70(); }
 
 // 0x7031d0
 void CQuadBike::Vfunc46(int a0, int a1) {
-    if (!(field_1c & 0x20000)) {
+    if (!(m_flags & 0x20000)) {
         Func_6e5ab0(a0, this, &field_98c, field_988, 0);
         return;
     }

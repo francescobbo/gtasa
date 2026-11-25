@@ -4,31 +4,17 @@
 #include <string.h>
 #include <math.h>
 
-class CAnimatedBuilding : public CBuilding { // vtable 0x8ae574
-public:
-    void Vfunc10();
-    void Vfunc11();
-    char pad_4[0x18];
-    unsigned int field_1c; // +0x1c
-};
-
-class CUnk_5479b0 { // placeholder: class unknown (row 0x5479b0)
-public:
-    void Func_5479d0(unsigned char a0);
-    char pad_0[0x1c];
-    unsigned int : 5;
-    unsigned int field_1c_b5 : 1; // +0x1c
-    unsigned int : 26;
-};
+// 0x5479b0
+CAnimatedBuilding::CAnimatedBuilding() {}
 
 // 0x5479d0
-void CUnk_5479b0::Func_5479d0(unsigned char a0) { field_1c_b5 = a0; }
+void CEntity::Func_5479d0(unsigned char a0) { m_flagBits.bit5 = a0; }
 
 // 0x5479f0
 void CAnimatedBuilding::Vfunc10() {}
 
 // 0x547a00
-void CAnimatedBuilding::Vfunc11() { field_1c |= 0x20; }
+void CAnimatedBuilding::Vfunc11() { m_flags |= 0x20; }
 
 // Collision models in COL2 / COL3 / COL4 form: a header (bounds, counts, flags, file offsets of the
 // arrays), then the arrays, copied into one block after a 0x30-byte CColData whose pointers are
@@ -92,21 +78,9 @@ static void LoadColVer234_548(const char* buf, int size, char* col, int hdr, int
     }
     col[0x29] |= 2;
 }
-struct CEntityDtor_547 {
-    void Destroy(); // 0x545c80 (~CEntity)
-};
-void BuildingDelete_547(void* e); // 0x4040b0
-struct CAnimatedBuildingDtor_547 {
-    void* DeletingDtor(unsigned flags);
-};
-// CAnimatedBuilding scalar deleting destructor
-// 0x547a20
-void* CAnimatedBuildingDtor_547::DeletingDtor(unsigned flags) {
-    ((CEntityDtor_547*)this)->Destroy();
-    if (flags & 1)
-        BuildingDelete_547(this);
-    return this;
-}
+// CAnimatedBuilding scalar deleting destructor (implicit dtor: ~CEntity, then CBuilding's
+// operator delete out of line)
+// 0x547a20 target: ??_GCAnimatedBuilding@@UAEPAXI@Z
 
 // 0x547ab0
 void LoadCollisionModelVer4_547ab0(const char* buf, int size, char* col, const char*) {
@@ -128,23 +102,8 @@ void LoadCollisionModelVer2_547e90(const char* buf, int size, char* col, const c
 
 // IPL instance (CFileObjectInstance): position, rotation quaternion, model, area / flags, lod index
 struct CFileObjectInstance_548 { float pos[3]; float rot[4]; int model; unsigned flags; int lod; };
-struct CEntityVirt_548 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual void v4(); virtual void v5(); virtual void SetModelIndexNoCreate(int id); virtual void v7();
-    virtual void v8(); virtual float* GetBoundRect(float* r); }; // slots 6 (+0x18), 9 (+0x24)
 struct CModelVirt_548 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual char GetModelType(); };
-struct CBuilding_548 {
-    CBuilding_548(); // 0x403e00
-    char b[0x38];
-};
-struct CDummyObject_548 {
-    CDummyObject_548(); // 0x5b58f0
-    char b[0x38];
-};
-struct CPlaceable_548 {
-    void AllocateStaticMatrix(); // 0x5604d0
-    void AllocateMatrix();       // 0x560570
-};
 struct CSimpleTransform_548 {
     void UpdateMatrix(void* m); // 0x5600f0
 };
@@ -155,14 +114,14 @@ struct CMatrix_548 {
 struct CRect_548 {
     void Include(const float* r); // 0x404200
 };
-void* BuildingNew_4040a0(size_t);   // 0x4040a0
-void* DummyNew_541fe0(size_t);      // 0x541fe0
 bool  IsGlassModel_548(void* e);    // 0x46f6c0
 void  Func_5b60d0(void* matrix, float a); // 0x5b60d0
 CRect_548* GetColDef_41b590(int slot);    // 0x41b590
 extern char* gModelInfos_548b[20000];     // 0xb12818
 extern unsigned gModelId_93ff3c_548;      // 0x93ff3c
-extern void* const gVtbl_CAnimatedBuilding_8ae574[]; // 0x8ae574
+static inline float* GetPosition_548(CEntity* e) {
+    return e->m_matrix ? &e->m_matrix->m[12] : &e->m_placement.x;
+}
 // a building / animated building (no object data) or a dummy object for an IPL instance, placed and
 // flagged; its col slot's bounds grow by the entity's rect
 // 0x548020
@@ -170,94 +129,84 @@ char* CreateEntityForInstance_548020(CFileObjectInstance_548* inst, const char*)
     char* mi = gModelInfos_548b[inst->model];
     if (!mi)
         return 0;
-    char* e;
+    CEntity* e;
     if (*(short*)(mi + 0x10) == -1) {
-        if (((CModelVirt_548*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100)) {
-            e = (char*)BuildingNew_4040a0(0x38);
-            if (e) {
-                ((CBuilding_548*)e)->CBuilding_548::CBuilding_548();
-                *(void* const**)e = gVtbl_CAnimatedBuilding_8ae574;
-            }
-        } else {
-            e = (char*)BuildingNew_4040a0(0x38);
-            if (e)
-                ((CBuilding_548*)e)->CBuilding_548::CBuilding_548();
-        }
-        ((CEntityVirt_548*)e)->SetModelIndexNoCreate(inst->model);
+        if (((CModelVirt_548*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100))
+            e = new CAnimatedBuilding;
+        else
+            e = new CBuilding;
+        e->SetModelIndexNoCreate(inst->model);
         if (mi[0x12] & 0x10)
-            *(unsigned*)(e + 0x1c) |= 0x10000;
+            e->m_flags |= 0x10000;
         if (*(float*)(mi + 0x18) >= 2.0f)
             goto placed;
     } else {
-        e = (char*)DummyNew_541fe0(0x38);
-        if (e)
-            ((CDummyObject_548*)e)->CDummyObject_548::CDummyObject_548();
-        ((CEntityVirt_548*)e)->SetModelIndexNoCreate(inst->model);
+        e = new CDummyObject;
+        e->SetModelIndexNoCreate(inst->model);
         if (!IsGlassModel_548(e) ||
-            (*(unsigned short*)(gModelInfos_548b[*(short*)(e + 0x22)] + 0x12) & 0x7800) == 0x2800)
+            (*(unsigned short*)(gModelInfos_548b[e->m_modelIndex] + 0x12) & 0x7800) == 0x2800)
             goto placed;
     }
-    *(unsigned*)(e + 0x1c) &= 0xffffff7f;
+    e->m_flags &= 0xffffff7f;
 placed:
     if (fabsf(inst->rot[0]) > 0.05f || fabsf(inst->rot[1]) > 0.05f ||
         ((inst->flags & 0x200) && inst->rot[0] != 0.0f && inst->rot[1] != 0.0f)) {
         inst->rot[0] = -inst->rot[0];
         inst->rot[1] = -inst->rot[1];
         inst->rot[2] = -inst->rot[2];
-        ((CPlaceable_548*)e)->AllocateStaticMatrix();
+        e->AllocateStaticMatrix();
         float q[4] = {inst->rot[0], inst->rot[1], inst->rot[2], inst->rot[3]};
-        if (!*(void**)(e + 0x14)) {
-            ((CPlaceable_548*)e)->AllocateMatrix();
-            ((CSimpleTransform_548*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+        if (!e->m_matrix) {
+            e->AllocateMatrix();
+            ((CSimpleTransform_548*)&e->m_placement)->UpdateMatrix(e->m_matrix);
         }
-        (*(CMatrix_548**)(e + 0x14))->SetRotate(q);
+        ((CMatrix_548*)e->m_matrix)->SetRotate(q);
     } else {
         float h = inst->rot[2] >= 0.0f ? (float)acos(inst->rot[3]) * -2.0f : (float)acos(inst->rot[3]) * 2.0f;
-        if (!*(void**)(e + 0x14))
-            *(float*)(e + 0x10) = h;
+        if (!e->m_matrix)
+            e->m_placement.heading = h;
         else
-            (*(CMatrix_548**)(e + 0x14))->SetRotateZOnly(h);
+            ((CMatrix_548*)e->m_matrix)->SetRotateZOnly(h);
     }
-    float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+    float* p = GetPosition_548(e);
     p[0] = inst->pos[0];
     p[1] = inst->pos[1];
     p[2] = inst->pos[2];
     unsigned f = inst->flags;
-    if (f & 0x400) *(unsigned*)(e + 0x1c) |= 0x100000;
-    if (f & 0x800) *(unsigned*)(e + 0x1c) |= 0x40000000;
-    if (f & 0x1000) *(unsigned*)(e + 0x1c) |= 0x80000000;
-    if (f & 0x100) *(unsigned*)(e + 0x1c) |= 0x20000000;
-    e[0x2f] = (char)f;
-    *(int*)(e + 0x30) = inst->lod;
+    if (f & 0x400) e->m_flags |= 0x100000;
+    if (f & 0x800) e->m_flags |= 0x40000000;
+    if (f & 0x1000) e->m_flags |= 0x80000000;
+    if (f & 0x100) e->m_flags |= 0x20000000;
+    ((char*)e)[0x2f] = (char)f; // top byte of field_2c
+    e->m_lod = (CEntity*)inst->lod; // the lod index; resolved to a pointer later
     if ((unsigned)inst->model == gModelId_93ff3c_548) {
-        if (!*(void**)(e + 0x14)) {
-            ((CPlaceable_548*)e)->AllocateMatrix();
-            ((CSimpleTransform_548*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+        if (!e->m_matrix) {
+            e->AllocateMatrix();
+            ((CSimpleTransform_548*)&e->m_placement)->UpdateMatrix(e->m_matrix);
         }
-        ((CPlaceable_548*)e)->AllocateStaticMatrix();
-        if (!*(void**)(e + 0x14)) {
-            ((CPlaceable_548*)e)->AllocateMatrix();
-            ((CSimpleTransform_548*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+        e->AllocateStaticMatrix();
+        if (!e->m_matrix) {
+            e->AllocateMatrix();
+            ((CSimpleTransform_548*)&e->m_placement)->UpdateMatrix(e->m_matrix);
         }
-        Func_5b60d0(*(void**)(e + 0x14), 1.3508849143981934f);
+        Func_5b60d0(e->m_matrix, 1.3508849143981934f);
     }
-    char* emi = gModelInfos_548b[*(short*)(e + 0x22)];
+    char* emi = gModelInfos_548b[e->m_modelIndex];
     char* col = *(char**)(emi + 0x14);
     if (col) {
         if (!(col[0x29] & 1))
-            *(unsigned*)(e + 0x1c) &= 0xfffffffe;
+            e->m_flags &= 0xfffffffe;
         else {
             unsigned char slot = (unsigned char)col[0x28];
             if (slot) {
                 float r[4];
-                float* rr = ((CEntityVirt_548*)e)->GetBoundRect(r);
+                float* rr = e->GetBoundRect(r);
                 GetColDef_41b590(slot)->Include(rr);
             }
         }
-        float* q = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+        float* q = GetPosition_548(e);
         if (*(float*)(*(char**)(mi + 0x14) + 8) + q[2] < 0.0f)
-            *(unsigned*)(e + 0x1c) |= 0x100000;
+            e->m_flags |= 0x100000;
     }
-    return e;
+    return (char*)e;
 }
-

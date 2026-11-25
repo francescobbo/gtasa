@@ -8,7 +8,7 @@ public:
     bool Vfunc44(int a0, int a1);
     void Func_6d06e0(); // 0x6d06e0
     void Vfunc67();
-    char pad_4[0x834];
+    char pad_138[0x700];
     float field_838; // +0x838
     float field_83c; // +0x83c
     float field_840; // +0x840

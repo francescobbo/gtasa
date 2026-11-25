@@ -115,7 +115,7 @@ void Func_5fac50() { Func_6258b0(); Func_675fc0(); }
 void CUnk_5faa00_2::Func_5fac60(int a0) { field_59c = a0 * 52 + g_c98f84; }
 
 // 0x5fac90
-void CPed::Vfunc8() { CPhysical::Vfunc8(); }
+void CPed::DeleteRwObject() { CPhysical::DeleteRwObject(); }
 
 // 0x5faca0
 void CUnk_5faa00::Func_5faca0(int a0) { field_534 = a0; }

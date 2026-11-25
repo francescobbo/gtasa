@@ -4,58 +4,27 @@
 extern int g_c0fd74; // 0xc0fd74
 #include "Referenced.h"
 #include "Task.h"
+#include "Placeable.h"
 class CUnk_5fe210;
 extern CUnk_5fe210* g_c018a8; // 0xc018a8
 
-class CUnk_5fe210 { // placeholder: class unknown (row 0x5fe210)
+class CUnk_5fe210 { // placeholder: the ped pool (0xc018a8; slot 0x7c4)
 public:
     char* Func_600870();
-    int Func_5ff890(int); // 0x5ff890
-    int Func_602970();
-    int Func_6025c0(int); // 0x6025c0
-    int Func_602910();
-    void Func_5ff940(int a0, char a1);
-    bool Func_5ff670();
-    void Func_603e00(float a0);
-    int Func_602450(int type, int ammo, int unused);
-    void Func_5ff6a0(int model); // 0x5ff6a0
-    void Func_5fb240();          // 0x5fb240
-    void Func_602290(int model); // 0x602290
-    char pad_0[0x46c];
-    int field_46c; // +0x46c
-    char pad_470[0xb8];
-    unsigned int field_528; // +0x528
-    char pad_52c[0x4];
-    int field_530; // +0x530
-    char pad_534[0x64];
-    int field_598; // +0x598
-    char pad_59c[0x4];
-    int field_5a0[1]; // +0x5a0
-    char pad_5a4[0x168];
-    int field_70c; // +0x70c
-    char pad_710[0x8];
-    char field_718; // +0x718
-    char pad_719[0x13];
-    char field_72c; // +0x72c
-    char pad_72d[0xb];
-    CReferenced* field_738; // +0x738
-    float field_73c; // +0x73c
-    char pad_740[0x8];
-    int field_748; // +0x748
 };
 
 // 0x5ff670
-bool CUnk_5fe210::Func_5ff670() {
-    if (!(field_46c & 1536) && field_530 != 54 && field_530 != 55 && field_530 != 63) {
+bool CPed::Func_5ff670() {
+    if (!(field_46c & 1536) && m_pedState != 54 && m_pedState != 55 && m_pedState != 63) {
         return true;
     }
     return false;
 }
 
 // 0x5ff940
-void CUnk_5fe210::Func_5ff940(int a0, char a1) {
-    if (field_598) {
-        if (field_598 != 1) {
+void CPed::Func_5ff940(int a0, char a1) {
+    if (m_pedType) {
+        if (m_pedType != 1) {
             field_72c = a1;
             return;
         }
@@ -94,51 +63,41 @@ struct CPedIntel_600 {
     void SetSeeingRange(float r);        // 0x61cf10
     void SetHearingRange(float r);       // 0x61cf00
 };
-struct CPed_600 {
-    void SetCharCreatedBy(char by);
-    char b[0x7c4];
-};
 // created by (1 random, 2 mission): the decision maker follows (mission peds -1, player types -2)
 // 0x600a80
-void CPed_600::SetCharCreatedBy(char by) {
-    b[0x484] = by;
-    int type = *(int*)(b + 0x598);
+void CPed::SetCharCreatedBy(char by) {
+    m_createdBy = by;
+    int type = m_pedType;
     int dm;
     if (type == 0 || type == 1)
         dm = -2;
     else if (by == 2)
         dm = -1;
     else
-        dm = *(signed char*)(*(char**)(b + 0x59c) + 0x32);
-    CPedIntel_600* intel = *(CPedIntel_600**)(b + 0x47c);
+        dm = *(signed char*)(m_pedStats + 0x32);
+    CPedIntel_600* intel = (CPedIntel_600*)m_intelligence;
     intel->SetDecisionMaker(dm);
-    if (b[0x484] == 2) {
-        (*(CPedIntel_600**)(b + 0x47c))->SetSeeingRange(30.0f);
-        (*(CPedIntel_600**)(b + 0x47c))->SetHearingRange(30.0f);
+    if (m_createdBy == 2) {
+        ((CPedIntel_600*)m_intelligence)->SetSeeingRange(30.0f);
+        ((CPedIntel_600*)m_intelligence)->SetHearingRange(30.0f);
         if (type != 0 && type != 1) {
-            char* in = *(char**)(b + 0x47c);
+            char* in = (char*)m_intelligence;
             *(int*)(in + 200) = 0;
             *(int*)(in + 0xc4) = 0;
         }
     }
 }
 
-struct CPedA_5fa {
-    void Func_5fafd0();
-    void Func_5fd600();
-    void SetPedState(int s);
-};
 // clears ped flag 0x10 (sets 0x20) with its state; the player's +0x54 value zeroed
 // 0x5fafd0
-void CPedA_5fa::Func_5fafd0() {
-    char* b = (char*)this;
-    unsigned f = *(unsigned*)(b + 0x46c);
+void CPed::Func_5fafd0() {
+    unsigned f = field_46c;
     if (f & 0x10) {
-        *(unsigned*)(b + 0x46c) = (f & ~0x10u) | 0x20;
-        *(unsigned*)(b + 0x528) &= ~4u;
-        *(int*)(b + 0x748) = 0;
+        field_46c = (f & ~0x10u) | 0x20;
+        field_528 &= ~4u;
+        field_748 = 0;
     }
-    char* pd = *(char**)(b + 0x480);
+    char* pd = m_playerData;
     if (pd)
         *(float*)(pd + 0x54) = 0.0f;
 }
@@ -146,18 +105,17 @@ void CPedA_5fa::Func_5fafd0() {
 extern int g_c0fd74_5fd; // 0xc0fd74: game time (ms)
 // clears ped flag 4 (sets 8) with a 2 s (players) / 4 s timer; repeated while the state is 2 or 3
 // 0x5fd600
-void CPedA_5fa::Func_5fd600() {
-    char* b = (char*)this;
-    while (*(unsigned*)(b + 0x46c) & 4) {
-        *(unsigned*)(b + 0x470) &= ~0x800u;
-        unsigned f = (*(unsigned*)(b + 0x46c) & ~4u) | 8;
-        *(unsigned*)(b + 0x46c) = f;
-        int st = *(int*)(b + 0x530);
+void CPed::Func_5fd600() {
+    while (field_46c & 4) {
+        field_470 &= ~0x800u;
+        unsigned f = (field_46c & ~4u) | 8;
+        field_46c = f;
+        int st = m_pedState;
         if (st != 0x32 && st != 0x3a && !(f & 0x4000000))
-            *(unsigned*)(b + 0x528) &= ~2u;
-        int t = *(int*)(b + 0x598);
-        *(int*)(b + 0x748) = g_c0fd74_5fd + ((t == 0 || t == 1) ? 2000 : 4000);
-        st = *(int*)(b + 0x530);
+            field_528 &= ~2u;
+        int t = m_pedType;
+        field_748 = g_c0fd74_5fd + ((t == 0 || t == 1) ? 2000 : 4000);
+        st = m_pedState;
         if (st != 3 && st != 2)
             break;
     }
@@ -169,26 +127,21 @@ struct CUnk788_600 {
 void ClearBlipForEntity_600(int type, int handle);  // 0x5a52d0
 // ped state; dying / dead (0x36, 0x37) drop +0x788 and (flag 0x2000 at +0x474) the ped's blip
 // 0x600740
-void CPedA_5fa::SetPedState(int s) {
-    char* b = (char*)this;
+void CPed::SetPedState(int s) {
     if (s == 0x37 || s == 0x36) {
-        if (*(void**)(b + 0x788)) {
-            (*(CUnk788_600**)(b + 0x788))->Func_638830(this);
-            *(void**)(b + 0x788) = 0;
+        if (field_788) {
+            ((CUnk788_600*)field_788)->Func_638830(this);
+            field_788 = 0;
         }
-        if (*(unsigned*)(b + 0x474) & 0x2000) {
+        if (field_474 & 0x2000) {
             CUnk_5fe210* pool = g_c018a8;
-            int i = (int)(b - *(char**)pool) / 0x7c4;
+            int i = (int)((char*)this - *(char**)pool) / 0x7c4;
             ClearBlipForEntity_600(2, (i << 8) + (*(unsigned char**)((char*)pool + 4))[i]);
         }
     }
-    *(int*)(b + 0x530) = s;
+    m_pedState = s;
 }
 
-struct CEntity_600b {
-    void SetModelIndexBase(int id);   // 0x542430 (CEntity part)
-    void Func_542480();               // 0x542480
-};
 void  Func_4e0da0_600(void* clump);                     // 0x4e0da0
 void  Func_4e0c50_600(void* clump, void* frames);       // 0x4e0c50
 void* Func_4ddc10_600(void* clump, int group, int anim); // 0x4ddc10
@@ -202,48 +155,46 @@ struct CPedModelInfo_600b {
 extern char* gModelInfos_b12818_600[]; // 0xb12818
 extern char* gPedStats_c98f84;         // 0xc98f84: 0x34 per stat type
 extern int gClumpAnimPlugin_bd6f4c;    // 0xbd6f4c
-struct CPedM_600b { void SetModelIndex(int id); };
 // the ped's model: entity part, anim clump data and bone frames, stats from the model info, decision
 // maker, a random shock value (20..69, 0..24 for two model groups, 400 with 3%), idle anim group
 // behavioural
 // 0x600b20
-void CPedM_600b::SetModelIndex(int id) {
-    char* b = (char*)this;
-    *(unsigned*)(b + 0x1c) |= 0x80;
-    ((CEntity_600b*)b)->SetModelIndexBase(id);
-    Func_4e0da0_600(*(void**)(b + 0x18));
-    Func_4e0c50_600(*(void**)(b + 0x18), b + 0x488);
-    char* mi = gModelInfos_b12818_600[*(short*)(b + 0x22)];
+void CPed::SetModelIndex(int id) {
+    m_flags |= 0x80;
+    CPhysical::SetModelIndex(id);
+    Func_4e0da0_600(m_rwObject);
+    Func_4e0c50_600(m_rwObject, field_488);
+    char* mi = gModelInfos_b12818_600[m_modelIndex];
     char* stats = gPedStats_c98f84 + *(int*)(mi + 0x2c) * 0x34;
-    *(char**)(b + 0x59c) = stats;
-    *(float*)(b + 0x560) = *(float*)(stats + 0x20);
-    int type = *(int*)(b + 0x598);
+    m_pedStats = stats;
+    field_560 = *(float*)(stats + 0x20);
+    int type = m_pedType;
     int dm;
     if (type == 0 || type == 1)
         dm = -2;
-    else if (b[0x484] == 2)
+    else if (m_createdBy == 2)
         dm = -1;
     else
-        dm = *(signed char*)(*(char**)(b + 0x59c) + 0x32);
-    (*(CIntel_600b**)(b + 0x47c))->Func_61ce70(dm);
+        dm = *(signed char*)(m_pedStats + 0x32);
+    ((CIntel_600b*)m_intelligence)->Func_61ce70(dm);
     short shock;
-    if (Func_62dbf0_600(*(short*)(b + 0x22), 1) || Func_62dbf0_600(*(short*)(b + 0x22), 6))
+    if (Func_62dbf0_600(m_modelIndex, 1) || Func_62dbf0_600(m_modelIndex, 6))
         shock = (short)(rand() % 50 + 20);
     else
         shock = (short)(rand() % 25);
-    *(short*)(b + 0x756) = shock;
+    field_756 = shock;
     float r = (float)(rand() & 0xffff) * (float)(1.0 / 32768.0);
     if ((int)(r * 100.0) < 3)
-        *(short*)(b + 0x756) = 400;
-    *(int*)(b + 0x4d4) = *(int*)(mi + 0x24);
-    Func_4ddc10_600(*(void**)(b + 0x18), *(int*)(mi + 0x24), 3);
-    int st = *(int*)(b + 0x530);
-    if (st == 0x32 || st == 0x3a || (*(unsigned*)(b + 0x46c) & 0x4000000))
-        *(unsigned*)(b + 0x528) |= 2;
-    *(char**)(*(char**)(gClumpAnimPlugin_bd6f4c + *(char**)(b + 0x18)) + 0xc) = b + 0x4d8;
+        field_756 = 400;
+    m_animGroup = *(int*)(mi + 0x24);
+    Func_4ddc10_600(m_rwObject, *(int*)(mi + 0x24), 3);
+    int st = m_pedState;
+    if (st == 0x32 || st == 0x3a || (field_46c & 0x4000000))
+        field_528 |= 2;
+    *(char**)(*(char**)(gClumpAnimPlugin_bd6f4c + (char*)m_rwObject) + 0xc) = (char*)this + 0x4d8;
     if (!*(int*)(mi + 0x34))
-        ((CPedModelInfo_600b*)mi)->Func_4d1040(*(void**)(b + 0x18));
-    ((CEntity_600b*)b)->Func_542480();
+        ((CPedModelInfo_600b*)mi)->Func_4d1040(m_rwObject);
+    UpdateRpHAnim();
 }
 
 struct CWeaponInfo_602 { // weapon info record (0x7771e0 returns it for a weapon type)
@@ -267,8 +218,8 @@ struct CWeapon_602 { // ped weapon slot (0x1c, CWeapon ctor 0x444ba0)
 // gives the ped a weapon: same type adds ammo (max 99999), else the slot's old weapon is replaced
 // (ammo kept for slots 3-5); returns the slot
 // 0x602450
-int CUnk_5fe210::Func_602450(int type, int ammo, int unused) {
-#define W ((CWeapon_602*)field_5a0)
+int CPed::GiveWeapon(int type, int ammo, int unused) {
+#define W ((CWeapon_602*)m_weapons)
     int slot = Func_7771e0_602(type, 1)->slot;
     if (W[slot].type == type) {
         if (slot == 10)
@@ -292,8 +243,8 @@ int CUnk_5fe210::Func_602450(int type, int ammo, int unused) {
             W[slot].Func_76d690();
         }
         W[slot].Func_76df90(type, ammo, this);
-        if (slot == field_718 && !(field_46c & 0x100))
-            Func_602290(Func_7771e0_602(W[field_718].type, 1)->model);
+        if (slot == m_currentWeaponSlot && !(field_46c & 0x100))
+            Func_602290(Func_7771e0_602(W[m_currentWeaponSlot].type, 1)->model);
     }
     if (W[slot].state != 3)
         W[slot].state = 0;
@@ -302,15 +253,15 @@ int CUnk_5fe210::Func_602450(int type, int ammo, int unused) {
 }
 
 // 0x602910
-int CUnk_5fe210::Func_602910() { field_70c = field_5a0[field_718 * 8 - field_718]; return Func_6025c0(0); }
+int CPed::Func_602910() { field_70c = m_weapons[m_currentWeaponSlot * 8 - m_currentWeaponSlot]; return Func_6025c0(0); }
 
 // 0x602970
-int CUnk_5fe210::Func_602970() { return Func_5ff890(field_5a0[field_718 * 8 - field_718]); }
+int CPed::Func_602970() { return Func_5ff890(m_weapons[m_currentWeaponSlot * 8 - m_currentWeaponSlot]); }
 
 // 0x603e00
-void CUnk_5fe210::Func_603e00(float a0) {
-    if (!(field_46c & 1536) && field_530 != 54 && field_530 != 55 && field_530 != 63) {
-        field_530 = 3;
+void CPed::Func_603e00(float a0) {
+    if (!(field_46c & 1536) && m_pedState != 54 && m_pedState != 55 && m_pedState != 63) {
+        m_pedState = 3;
         if ((unsigned)field_748 < g_c0fd74) {
             field_73c = a0;
             field_46c = field_46c & -9 | 4;
@@ -319,7 +270,7 @@ void CUnk_5fe210::Func_603e00(float a0) {
             }
             field_738 = 0;
             field_748 = 0;
-            if (field_530 != 50 && field_530 != 58 && !(field_46c & 0x4000000)) {
+            if (m_pedState != 50 && m_pedState != 58 && !(field_46c & 0x4000000)) {
                 field_528 &= 0xfffffffd;
             }
             return;
@@ -492,7 +443,7 @@ void CPedCtor_604::Construct(int pedType) {
     }
     *(short*)(b + 0x72c) = 0x401;
     b[0x72e] = 0;
-    ((CUnk_5fe210*)this)->Func_602450(0, 0, 1);
+    ((CPed*)this)->GiveWeapon(0, 0, 1);
     D(0x468) = 0;
     b[0x71a] = 0x3c;
     b[0x760] = (char)0xff;

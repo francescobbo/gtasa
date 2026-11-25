@@ -1,3 +1,4 @@
+#include "Vector.h"
 #include <math.h>
 // Unit row 0x40418d-0x422040 (no RTTI; boundaries not determined): file-handle table wrappers.
 #include <windows.h>
@@ -920,10 +921,9 @@ void Func_406c40(int channels) {
 }
 
 // ---- Collision model helpers (layout from the code below; names from behaviour).
-struct CVector_40ffa0 { float x, y, z; };
 struct CBox_40ffa0 {
-    void Set(const CVector_40ffa0& mn, const CVector_40ffa0& mx);
-    CVector_40ffa0 min, max; // +0x0, +0xc
+    void Set(const CVector& mn, const CVector& mx);
+    CVector min, max; // +0x0, +0xc
 };
 int OpenFileSlot(const char* name, int unused); // 0x4068d0
 // Streaming info (0x14 bytes per model id, 26316 at 0x95c8a0): list links next +0 / prev +2, next on cd +4,
@@ -2485,13 +2485,13 @@ void LoadScene_40fd60(float* pos) {
 }
 
 // 0x40ffa0
-void CBox_40ffa0::Set(const CVector_40ffa0& mn, const CVector_40ffa0& mx) { min = mn; max = mx; }
+void CBox_40ffa0::Set(const CVector& mn, const CVector& mx) { min = mn; max = mx; }
 
 struct CBox_4100c0 {
-    void Set(const CVector_40ffa0& a, const CVector_40ffa0& b);
-    CVector_40ffa0 a;  // +0x0
+    void Set(const CVector& a, const CVector& b);
+    CVector a;  // +0x0
     float pad_c;
-    CVector_40ffa0 b;  // +0x10
+    CVector b;  // +0x10
 };
 // collision line / disk copy (0x1b bytes used of 0x1c)
 struct CColLine_410 {
@@ -2510,7 +2510,7 @@ CColLine_410* CColLine_410::Assign(const CColLine_410* o) {
 }
 
 // 0x4100c0
-void CBox_4100c0::Set(const CVector_40ffa0& a_, const CVector_40ffa0& b_) { a = a_; b = b_; }
+void CBox_4100c0::Set(const CVector& a_, const CVector& b_) { a = a_; b = b_; }
 
 typedef void* (*PluginCB)(void* obj, int offset, int size);
 int Func_7805c0(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x7805c0 (RenderWare)
@@ -2890,9 +2890,9 @@ void CColModel_41a600::AllocateData(int spheres, int lines, int boxes, int verts
 }
 
 struct CColSphere_41aa60 {
-    void Set(float r, const CVector_40ffa0& c);
-    void Set(float r, const CVector_40ffa0& c, unsigned char material, unsigned char flag, unsigned char light);
-    CVector_40ffa0 center;   // +0x0
+    void Set(float r, const CVector& c);
+    void Set(float r, const CVector& c, unsigned char material, unsigned char flag, unsigned char light);
+    CVector center;   // +0x0
     float radius;            // +0xc
     unsigned char material;  // +0x10
     unsigned char flag;      // +0x11
@@ -2973,14 +2973,14 @@ void ColModelDelete_41a9c0(void* p) {
         pool->firstFree = i;
 }
 
-// 0x41aa60 target: ?Set@CColSphere_41aa60@@QAEXMABUCVector_40ffa0@@@Z
-void CColSphere_41aa60::Set(float r, const CVector_40ffa0& c) {
+// 0x41aa60 target: ?Set@CColSphere_41aa60@@QAEXMABUCVector@@@Z
+void CColSphere_41aa60::Set(float r, const CVector& c) {
     radius = r;
     center = c;
 }
 
-// 0x41aa80 target: ?Set@CColSphere_41aa60@@QAEXMABUCVector_40ffa0@@EEE@Z
-void CColSphere_41aa60::Set(float r, const CVector_40ffa0& c, unsigned char m, unsigned char f, unsigned char l) {
+// 0x41aa80 target: ?Set@CColSphere_41aa60@@QAEXMABUCVector@@EEE@Z
+void CColSphere_41aa60::Set(float r, const CVector& c, unsigned char m, unsigned char f, unsigned char l) {
     radius = r;
     center = c;
     material = m;

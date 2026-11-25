@@ -1,24 +1,12 @@
 // units.txt row 0x5596f8-0x5601a0 (exe bring-up). Matrix link list and simple transforms.
 // Placeholder names wherever no evidence names them; fields by offset.
 
-// Matrix links (0x54): matrix +0 (0x48 bytes, translation at +0x30), owner +0x48, prev +0x4c,
-// next +0x50. The list object (0xc01600): used +0x0/+0x54, keep +0xa8/+0xfc, free +0x150/+0x1a4.
-struct CMatrixLink_559 {
-    float m[18];
-    void* owner;
-    CMatrixLink_559* prev;
-    CMatrixLink_559* next;
-};
-struct CMatrixLinkList_559 {
-    CMatrixLink_559* AddToList();
-    CMatrixLink_559 usedHead, usedTail, keepHead, keepTail, freeHead, freeTail;
-    CMatrixLink_559* links;
-};
+#include "Placeable.h"
 
 // moves the first free link to the front of the keep list (0 when none is free)
 // 0x55f850
-CMatrixLink_559* CMatrixLinkList_559::AddToList() {
-    CMatrixLink_559* l = freeHead.next;
+CMatrixLink* CMatrixLinkList::AddToList() {
+    CMatrixLink* l = freeHead.next;
     if (l == &freeTail)
         return 0;
     l->next->prev = l->prev;

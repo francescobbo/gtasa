@@ -1,3 +1,4 @@
+#include "Vector.h"
 // Unit row 0x70a21d-0x77aab0 (no RTTI; boundaries not determined): small Windows API wrappers.
 // Names from the API semantics (comment on each); the rest of the row is not reconstructed yet.
 #include <windows.h>
@@ -2980,14 +2981,13 @@ struct CMirrorZone_760 {
     signed char nx, ny, nz;
     unsigned char flags;
 };
-struct CVector_760 { float x, y, z; };
 extern CCullZone_760 gCullZones_d0dc08[];       // 0xd0dc08
 extern int gNumCullZones_d13780;                // 0xd13780
 extern CCullZone_760 gAttribZones_d0d938[];     // 0xd0d938
 extern int gNumAttribZones_d13778;              // 0xd13778
 extern CMirrorZone_760 gMirrorZones_d0d278[];   // 0xd0d278
 extern int gNumMirrorZones_d1377c;              // 0xd1377c
-static void SetZone_760(CCullZone_760* z, const CVector_760* c, float ax, float ay, float zb, float bx,
+static void SetZone_760(CCullZone_760* z, const CVector* c, float ax, float ay, float zb, float bx,
                         float by, float zt) {
     z->x = (short)(c->x - ax - bx);
     z->y = (short)(c->y - ay - by);
@@ -2999,7 +2999,7 @@ static void SetZone_760(CCullZone_760* z, const CVector_760* c, float ax, float 
     z->zTop = (short)zt;
 }
 // 0x760660
-void AddAttribZone_760660(const CVector_760* c, float ax, float ay, float zb, float bx, float by, float zt,
+void AddAttribZone_760660(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
                           unsigned short flags) {
     CCullZone_760* z = &gAttribZones_d0d938[gNumAttribZones_d13778++];
     SetZone_760(z, c, ax, ay, zb, bx, by, zt);
@@ -3007,7 +3007,7 @@ void AddAttribZone_760660(const CVector_760* c, float ax, float ay, float zb, fl
 }
 
 // 0x760730
-void AddMirrorZone_760730(const CVector_760* c, float ax, float ay, float zb, float bx, float by, float zt,
+void AddMirrorZone_760730(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
                           unsigned char flags, float mirrorV, float nx, float ny, float nz) {
     CMirrorZone_760* z = &gMirrorZones_d0d278[gNumMirrorZones_d1377c];
     SetZone_760((CCullZone_760*)z, c, ax, ay, zb, bx, by, zt);
@@ -3021,7 +3021,7 @@ void AddMirrorZone_760730(const CVector_760* c, float ax, float ay, float zb, fl
 
 // flags 0x80 / 0x800 also make an attribute zone (and are taken off this one)
 // 0x760aa0
-void AddCullZone_760aa0(const CVector_760* c, float ax, float ay, float zb, float bx, float by, float zt,
+void AddCullZone_760aa0(const CVector* c, float ax, float ay, float zb, float bx, float by, float zt,
                         unsigned flags) {
     if ((signed char)flags < 0 || (flags & 0x800)) {
         AddAttribZone_760660(c, ax, ay, zb, bx, by, zt, (unsigned short)flags);

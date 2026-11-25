@@ -13,7 +13,7 @@ public:
     void Vfunc51();
     void Func_70ad10(); // 0x70ad10
     void Vfunc18();
-    char pad_4[0x426];
+    char pad_138[0x2f2];
     unsigned char field_42a; // +0x42a
     char pad_42b[0xa5];
     int field_4d0; // +0x4d0

@@ -1,3 +1,4 @@
+#include "Vector.h"
 // Unit row 0x56061a-0x5b3620 (no RTTI; boundaries not determined): performance-counter timing.
 #include <windows.h>
 #include "Placeable.h"
@@ -718,32 +719,18 @@ struct CMatrix_5b2470 {
 // Matrix links (0x54 bytes: a CMatrix of 0x48 with the RW matrix at +0x40 and "owns it" at +0x44,
 // then owner +0x48, prev +0x4c, next +0x50) and the list object at 0xc01600: used head/tail at
 // +0x0/+0x54, a second list at +0xa8/+0xfc, free head/tail at +0x150/+0x1a4, the array at +0x1f8.
-struct CMatrixLink_55f {
-    CMatrixLink_55f();  // 0x55fcb0
-    ~CMatrixLink_55f(); // 0x5b1130
-    float m[16];
-    void* rwMatrix;     // +0x40
-    int   ownsRw;       // +0x44
-    void* owner;        // +0x48
-    CMatrixLink_55f* prev; // +0x4c
-    CMatrixLink_55f* next; // +0x50
-};
-struct CMatrixLinkList_55f {
-    void Init(int n);   // 0x55fcc0
-    CMatrixLink_55f usedHead, usedTail, keepHead, keepTail, freeHead, freeTail;
-    CMatrixLink_55f* links; // +0x1f8
-};
+// matrix links and their list: include/Placeable.h
 void RwMatrixDestroy_827260(void* m); // 0x827260 (RenderWare)
 // 0x55fcb0
-CMatrixLink_55f::CMatrixLink_55f() {
+CMatrixLink::CMatrixLink() {
     rwMatrix = 0;
     ownsRw = 0;
 }
 
 // n links, all on the free list
 // 0x55fcc0
-void CMatrixLinkList_55f::Init(int n) {
-    links = new CMatrixLink_55f[n];
+void CMatrixLinkList::Init(int n) {
+    links = new CMatrixLink[n];
     usedHead.next = &usedTail;
     freeHead.next = &freeTail;
     usedTail.prev = &usedHead;
@@ -751,7 +738,7 @@ void CMatrixLinkList_55f::Init(int n) {
     keepTail.prev = &keepHead;
     freeTail.prev = &freeHead;
     for (int i = n - 1; i >= 0; i--) {
-        CMatrixLink_55f* l = &links[i];
+        CMatrixLink* l = &links[i];
         l->next = freeHead.next;
         freeHead.next->prev = l;
         l->prev = &freeHead;
@@ -759,9 +746,8 @@ void CMatrixLinkList_55f::Init(int n) {
     }
 }
 
-extern CMatrixLinkList_55f gMatrixLinks_c01600; // 0xc01600
 // 0x5603b0
-void Func_5603b0() { gMatrixLinks_c01600.Init(900); }
+void Func_5603b0() { gMatrixLinks.Init(900); }
 
 // QueryPerformanceCounter, returned as a 64-bit value.
 // 0x560710
@@ -5842,7 +5828,7 @@ void Func_5b10e0() {
 }
 
 // 0x5b1130
-CMatrixLink_55f::~CMatrixLink_55f() {
+CMatrixLink::~CMatrixLink() {
     if (ownsRw && rwMatrix)
         RwMatrixDestroy_827260(rwMatrix);
 }
@@ -6105,9 +6091,8 @@ void CUnk_56061a_2::Func_5b31c0(CUnk_56061a_2* p0, CUnk_56061a_2* p1) {
     field_8 = p0->field_8 * p1->field_0 + p0->field_18 * p1->field_4 + p0->field_28 * p1->field_8;
 }
 
-struct CVector_5b3 { float x, y, z; };
 // 0x5b3220
-CVector_5b3* CrossProduct_5b3220(CVector_5b3* out, const CVector_5b3* a, const CVector_5b3* b) {
+CVector* CrossProduct_5b3220(CVector* out, const CVector* a, const CVector* b) {
     out->x = a->y * b->z - a->z * b->y;
     out->y = a->z * b->x - a->x * b->z;
     out->z = b->y * a->x - b->x * a->y;
