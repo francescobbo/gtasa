@@ -135,7 +135,7 @@ void Func_513160() { g_93b9e0.Func_4f3850(); }
 bool CAudioEngine_513170::Func_513170() { return ((CFrontendAudio_4e8010*)((char*)this + 0xb4))->Func_4e8010(); }
 
 // 0x5131a0
-void Func_5131a0() { g_93b9e0.Func_4f38c0(); }
+int* Func_5131a0() { return g_93b9e0.Func_4f38c0(); }
 
 // 0x5131b0
 float Func_5131b0() { return g_93b9e0.Func_4f5510(); }

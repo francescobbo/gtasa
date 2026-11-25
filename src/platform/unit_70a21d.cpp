@@ -394,6 +394,44 @@ void* Func_729840(void* obj, int, int) {
     return obj;
 }
 
+extern float gScrPos_cc5dd0[0x40];   // 0xcc5dd0
+extern char  gScrFlags_cc5ed0[0x40]; // 0xcc5ed0
+extern int   gScrIds_cc5f10[0x40];   // 0xcc5f10
+extern int   gScrPairs_cc6010[0x20]; // 0xcc6010
+extern char  gScrBytes_cc6090[0x40]; // 0xcc6090
+extern char  gScrRecA_cc60d8[0x40][0x24]; // 0xcc60d8
+extern char  gScrRecB_cc79d8[0x40][0x94]; // 0xcc79d8
+// script-owned effects and decision tables reset
+// 0x729e50
+void InitScriptEffects_729e50() {
+    for (int i = 0; i < 0x40; i++)
+        gScrPos_cc5dd0[i] = -1.0f;
+    memset(gScrFlags_cc5ed0, 0, 0x40);
+    for (int i = 0; i < 0x40; i++)
+        gScrIds_cc5f10[i] = -1;
+    for (int i = 0; i < 0x20; i++)
+        gScrPairs_cc6010[i] = 0x10001;
+    memset(gScrBytes_cc6090, 0, 0x40);
+    static const signed char m1[] = {-0xc, 0x18, -8, 0, 4, -4, 8, 0x10, 0x1c, 0x24, 0x28, 0x20, 0x2c, 0x34, 0x3c,
+                                     0x40, 0x48, 0x4c, 0x44, 0x50, 0x58, 0x60, 0x64, 0x6c, 0x70, 0x68, 0x74, 0x7c};
+    for (int r = 0; r < 0x40; r++) {
+        char* a = gScrRecA_cc60d8[r];
+        for (int j = 0; j < 4; j++) {
+            *(int*)(a + j * 4) = -1;
+            *(int*)(a + 0x10 + j * 4) = -1;
+        }
+        char* s = gScrRecB_cc79d8[r] + 0x10;
+        for (int k = 0; k < (int)sizeof m1; k++)
+            *(int*)(s + m1[k]) = -1;
+        s[0x14] = 0;
+        s[0x38] = 0;
+        s[0x5c] = 0;
+        s[0x80] = 0;
+        *(int*)(s - 0x10) = 0;
+        a[0x20] = 0;
+    }
+}
+
 // Plugin 0x253f2f8 (4 bytes) with stream callbacks.
 // 0x72a160
 bool Func_72a160() {
@@ -415,6 +453,67 @@ void Func_72a1c0() {
         gRecs_cc9edc[i].used = 0;
     *(int*)gRecs_cc9edc = 0;
     g_cc9ed8_72a = 0;
+}
+
+extern float gCloudGeometry_ccb5ec[99]; // 0xccb5ec: cloud / sky vertex data
+extern char gCloudFlagsA_cca0d0[0xb4]; // 0xcca0d0
+extern char gCloudFlagsB_cca184[0xb4]; // 0xcca184
+// constant cloud geometry (unit quads / normals) and empty cloud flags
+// 0x72b600
+void InitCloudGeometry_72b600() {
+    static const unsigned char i_0_0[] = {0, 2, 27, 63, 81, 28, 82, 29, 65, 30, 84, 31, 32, 68, 3, 4, 51, 69, 87, 52, 88, 53, 71, 54, 90, 55, 56, 74, 7, 8, 21, 75, 93, 22, 94, 23, 77, 24, 96, 25, 26, 80};
+    for (int k = 0; k < (int)sizeof i_0_0; k++)
+        gCloudGeometry_ccb5ec[i_0_0[k]] = 0.0f;
+    static const unsigned char i_1_0[] = {1, 64, 83, 66, 67, 85, 86, 5, 70, 89, 72, 73, 91, 92, 6, 76, 95, 78, 79, 97, 98};
+    for (int k = 0; k < (int)sizeof i_1_0; k++)
+        gCloudGeometry_ccb5ec[i_1_0[k]] = 1.0f;
+    static const unsigned char i_m0_5[] = {9, 11, 47, 49, 14, 50, 15, 17, 35, 37, 20, 38, 39, 41, 59, 61, 44, 62};
+    for (int k = 0; k < (int)sizeof i_m0_5; k++)
+        gCloudGeometry_ccb5ec[i_m0_5[k]] = -0.5f;
+    static const unsigned char i_0_5[] = {45, 10, 46, 12, 48, 13, 33, 16, 34, 18, 36, 19, 57, 40, 58, 42, 60, 43};
+    for (int k = 0; k < (int)sizeof i_0_5; k++)
+        gCloudGeometry_ccb5ec[i_0_5[k]] = 0.5f;
+    for (int i = 0; i < 0xb4; i++) {
+        gCloudFlagsA_cca0d0[i] = 0;
+        gCloudFlagsB_cca184[i] = 0;
+    }
+}
+
+extern int   gCloudState_ccdf5c[6];   // 0xccdf5c
+extern char  gCloudData_ccb778[0x15e]; // 0xccb778
+extern float gCloudScroll_ccd9a8[3];  // 0xccd9a8
+// 0x72b960
+void InitCloudState_72b960() {
+    gCloudState_ccdf5c[0] = 0;
+    gCloudState_ccdf5c[1] = 1;
+    gCloudState_ccdf5c[2] = 2;
+    gCloudState_ccdf5c[3] = 0;
+    gCloudState_ccdf5c[4] = 2;
+    gCloudState_ccdf5c[5] = 3;
+    memset(gCloudData_ccb778, 0, 0x15e);
+    gCloudScroll_ccd9a8[0] = 0.059999998658895493f;
+    gCloudScroll_ccd9a8[1] = 0.059999998658895493f;
+    gCloudScroll_ccd9a8[2] = 0.0f;
+}
+
+extern void* gCloudTex_cca0a8;      // 0xcca0a8
+extern void* gCloudMaskedTex_cca0ac; // 0xcca0ac
+extern void* gMoonTex_cca0a4;       // 0xcca0a4
+extern void* gCloudHighTex_ccb5e8;  // 0xccb5e8
+extern float gCloudRotation_cca0a0; // 0xcca0a0
+// clouds init: textures from the particle dictionary, geometry and state
+// 0x72bbe0
+void InitClouds_72bbe0() {
+    PushCurrentTxd_725t();
+    SetCurrentTxd_725t(FindTxdSlot_725t("particle"));
+    gCloudTex_cca0a8 = RwTextureRead_725t("cloud1", 0);
+    gCloudMaskedTex_cca0ac = RwTextureRead_725t("cloudmasked", 0);
+    gMoonTex_cca0a4 = RwTextureRead_725t("lunar", "lunarm");
+    gCloudHighTex_ccb5e8 = RwTextureRead_725t("cloudhigh", "cloudhighm");
+    PopCurrentTxd_725t();
+    gCloudRotation_cca0a0 = 0.0f;
+    InitCloudGeometry_72b600();
+    InitCloudState_72b960();
 }
 
 // 0x72f340
@@ -657,6 +756,72 @@ float Func_734240() {
     if (g_bfc485)
         return g_ccef30 = 1.1363636f;
     return g_ccef30 = 1.2121211f;
+}
+
+extern int gRoadsignRecords_cd1a10[3][0x40]; // 0xcd1a10 (0x100 each, first 0x40 bytes cleared)
+// 0x734540
+void ClearRoadsigns_734540() {
+    for (int r = 0; r < 3; r++)
+        for (int k = 0; k < 16; k++)
+            gRoadsignRecords_cd1a10[r][k] = 0;
+}
+
+void WorldRemove_734(void* e); // 0x57c480
+extern char gDeletingObjects_ccef44; // 0xccef44
+struct CEntityDel_734 { virtual void DeletingDtor(unsigned flags); };
+// a script object group (0x150): active +0x79, counts +0x7c/+0x80/+0x84, objects from +0xa8
+struct CObjGroup_734 {
+    void Remove();
+    char b[0x150];
+};
+// 0x734b00
+void CObjGroup_734::Remove() {
+    if (!b[0x79])
+        return;
+    for (int i = 0; i < *(int*)(b + 0x7c) + *(int*)(b + 0x80) + *(int*)(b + 0x84); i++) {
+        void** o = (void**)(b + 0xa8) + i;
+        if (*o) {
+            WorldRemove_734(*o);
+            gDeletingObjects_ccef44 = 1;
+            if (*o)
+                ((CEntityDel_734*)*o)->DeletingDtor(1);
+            gDeletingObjects_ccef44 = 0;
+            *o = 0;
+        }
+    }
+    b[0x79] = 0;
+}
+extern CObjGroup_734 gObjGroups_ccef50[32]; // 0xccef50
+// the same for every group (also clearing +0x78)
+// 0x734c30
+void RemoveAllObjGroups_734c30() {
+    for (int g = 0; g < 32; g++) {
+        char* b = gObjGroups_ccef50[g].b;
+        if (!b[0x79])
+            continue;
+        for (int i = 0; i < *(int*)(b + 0x80) + *(int*)(b + 0x84) + *(int*)(b + 0x7c); i++) {
+            void** o = (void**)(b + 0xa8) + i;
+            if (*o) {
+                WorldRemove_734(*o);
+                gDeletingObjects_ccef44 = 1;
+                if (*o)
+                    ((CEntityDel_734*)*o)->DeletingDtor(1);
+                gDeletingObjects_ccef44 = 0;
+                *o = 0;
+            }
+        }
+        b[0x79] = 0;
+        b[0x78] = 0;
+    }
+}
+void ClearSomething_73eab0(); // 0x73eab0
+// 0x735310
+void InitObjGroups_735310() {
+    ClearRoadsigns_734540();
+    ClearSomething_73eab0();
+    RemoveAllObjGroups_734c30();
+    for (int g = 0; g < 32; g++)
+        gObjGroups_ccef50[g].Remove();
 }
 
 // GXT (8-bit) string copy
@@ -1650,6 +1815,28 @@ void InitLights_738350() {
     gLightCentres_cd20c8[9] = (gLc_94d0dc + gLc_94d0e4 + gLc_94d0ec) / k;
 }
 
+void  SetDirMyDocs_73b(const char* dir);              // 0x548760
+FILE* FileOpen_73b(const char* name, const char* mode); // 0x5488a0
+char* LoadLine_73b(FILE* f);                          // 0x547000
+int   FileClose_73b(FILE* f);                         // 0x548970
+extern char gGridRefNames_cd3530[][0x20];             // 0xcd3530
+// DATA\GRIDREF.DAT: "<letter><number> name" grid square names (lower case)
+// 0x73b050
+void LoadGridRefs_73b050() {
+    char c = 0;
+    int n = 0;
+    char name[0x20];
+    SetDirMyDocs_73b("");
+    FILE* f = FileOpen_73b("DATA\\GRIDREF.DAT", "rb");
+    for (char* l = LoadLine_73b(f); l; l = LoadLine_73b(f)) {
+        if (*l == '#' || !*l)
+            continue;
+        sscanf(l, "%c%d %s", &c, &n, name);
+        strcpy(gGridRefNames_cd3530[(unsigned char)c * 10 + n - 0x28b], _strlwr(name));
+    }
+    FileClose_73b(f);
+}
+
 // Returns 1 (called with the main RenderWare camera by 0x518880).
 // 0x73b7c0
 int Func_73b7c0(void* cam) { return 1; }
@@ -1891,6 +2078,18 @@ char* GetPlayerSkinTexture_73e970(const char* name) {
         RwImageDestroy_73e(img);
     }
     return t;
+}
+
+extern int   g_cda00c_73e;               // 0xcda00c
+extern int   gTable_cd9f88[32];          // 0xcd9f88 (to 0xcda004)
+extern float gTriples_cda610[32][3];     // 0xcda610 (to 0xcda790)
+// 0x73eab0
+void ClearSomething_73eab0() {
+    g_cda00c_73e = 0;
+    for (int i = 0; i < 32; i++)
+        gTable_cd9f88[i] = 0;
+    for (int i = 0; i < 32; i++)
+        gTriples_cda610[i][0] = gTriples_cda610[i][1] = gTriples_cda610[i][2] = 0.0f;
 }
 
 // x to the integer power n (square and multiply, in floats; negative n gives 1 / x^-n).
@@ -2159,6 +2358,195 @@ void InitSkidmarks_74c880() {
         p[4] = b + 2;
         p[5] = b + 3;
     }
+}
+
+extern char  gMarkerRecs_cebf20[32][0x38]; // 0xcebf20
+extern int   g_ce94b8_74e;                 // 0xce94b8
+// 32 marker records (0x38) reset
+// 0x74ec80
+void InitMarkerRecs_74ec80() {
+    for (int i = 0; i < 32; i++) {
+        char* r = gMarkerRecs_cebf20[i];
+        *(int*)(r + 0x10) = 0;
+        *(short*)r = 0x101;
+        *(int*)(r + 0x14) = 0;
+        *(int*)(r + 0x18) = 0;
+        *(short*)(r + 0xc) = 0x400;
+        *(int*)(r + 0x1c) = 0;
+        *(int*)(r + 0x20) = 0;
+        *(int*)(r + 4) = 0;
+        *(int*)(r + 0x24) = 0;
+        r[8] = (char)0xff;
+        *(int*)(r + 0x30) = 0;
+        r[9] = (char)0xff;
+        *(int*)(r + 0x34) = 0;
+        r[0xa] = (char)0xff;
+        r[0xb] = (char)0xff;
+        *(float*)(r + 0x28) = 0.25f;
+        *(short*)(r + 0xe) = 5;
+        *(short*)(r + 2) = 0x100;
+        *(float*)(r + 0x2c) = 1.0f;
+    }
+    g_ce94b8_74e = 0;
+}
+
+extern char gMarkers3d_ceab68[32][0xa0]; // 0xceab68
+extern void* gMarkerCylinder_ce94c4;     // 0xce94c4
+extern void* gMarkerHoop_ce94d0;         // 0xce94d0
+extern void* gMarkerDiamond_ce94c0;      // 0xce94c0
+extern void* gMarkerDiamond2_ce94d4;     // 0xce94d4
+extern void* gMarkerDiamond3_ce94d8;     // 0xce94d8
+extern int   gMarkerMisc_ce94c8[3];      // 0xce94c8
+extern int   g_ce94bc_751;               // 0xce94bc
+extern float g_ce94e4_751;               // 0xce94e4
+void  SetDir_751(const char* dir);                       // 0x5486c0
+void* GetModelInfoByName_751(const char* name, int* id); // 0x4cf9a0
+void  RequestModel_751(int id, int flags);               // 0x408b00
+void  LoadAllRequestedModels_751(bool onlyPriority);     // 0x40fc00
+struct CModelInfo_751 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+    virtual void v10();
+    virtual char* CreateInstance(); // +0x2c
+    void AddRef();                   // 0x4ceb90
+};
+char* RpClumpCreate_751();                    // 0x77ea80
+void  RwFrameSetIdentity_751(void* frame);    // 0x8258c0
+void  RpClumpAddAtomic_751(void* clump, void* atomic); // 0x77ec80
+// a marker clump: the model's atomic (cloned instance) in a new clump sharing its frame
+static void* MakeMarkerClump_751(const char* model) {
+    int id;
+    CModelInfo_751* mi = (CModelInfo_751*)GetModelInfoByName_751(model, &id);
+    RequestModel_751(id, 2);
+    LoadAllRequestedModels_751(false);
+    char* atomic = mi->CreateInstance();
+    mi->AddRef();
+    char* clump = RpClumpCreate_751();
+    void* frame = *(void**)(atomic + 4);
+    RwFrameSetIdentity_751(frame);
+    RpClumpAddAtomic_751(clump, atomic);
+    *(void**)(clump + 4) = frame;
+    return clump;
+}
+// 3d markers init: 32 records reset, marker models (cylinder, hoop, diamond_3) loaded
+// 0x751540
+void InitMarkers3d_751540() {
+    for (int i = 0; i < 32; i++) {
+        int* p = (int*)(gMarkers3d_ceab68[i] + 8);
+        ((float*)p)[5] = 0.25f;
+        *(short*)(p + 3) = 0x400;
+        ((float*)p)[6] = 1.0f;
+        *(short*)((char*)p + 0xe) = 5;
+        ((float*)p)[7] = 1.0f;
+        ((float*)p)[8] = 1.0f;
+        *(short*)(p + 0xd) = 30000;
+        ((float*)p)[0xc] = 1.0f;
+        p[0x10] = 0;
+        p[9] = 0;
+        p[0x11] = 0;
+        p[10] = 0;
+        p[-2] = 0;
+        p[0xb] = 0;
+        p[0] = 0x101;
+        p[1] = 0;
+        ((float*)p)[0xf] = 65535.0f;
+        ((char*)p)[8] = (char)0xff;
+        ((char*)p)[9] = (char)0xff;
+        ((char*)p)[10] = (char)0xff;
+        ((char*)p)[0xb] = (char)0xff;
+        p[4] = 0;
+        p[0x12] = 0;
+    }
+    gMarkerDiamond_ce94c0 = 0;
+    gMarkerCylinder_ce94c4 = 0;
+    g_ce94e4_751 = 0;
+    gMarkerMisc_ce94c8[0] = gMarkerMisc_ce94c8[1] = 0;
+    gMarkerHoop_ce94d0 = 0;
+    gMarkerDiamond2_ce94d4 = gMarkerDiamond3_ce94d8 = 0;
+    g_ce94bc_751 = 0;
+    int slot = FindTxdSlot_725t("particle");
+    PushCurrentTxd_725t();
+    SetCurrentTxd_725t(slot);
+    SetDir_751("\\");
+    gMarkerCylinder_ce94c4 = MakeMarkerClump_751("cylinder");
+    gMarkerHoop_ce94d0 = MakeMarkerClump_751("hoop");
+    gMarkerDiamond_ce94c0 = gMarkerDiamond2_ce94d4 = gMarkerDiamond3_ce94d8 = MakeMarkerClump_751("diamond_3");
+    PopCurrentTxd_725t();
+}
+
+extern char  gCheckpoints_ce9528[16][0x2c]; // 0xce9528 (to 0xce97e8)
+extern char  gMarkerFlags_ced020[];         // 0xced020: bytes at 0, 0x1c, 0x38, 0x54, 0x70, 0x90, 0xc0, 0xf0, 0x120, 0x150
+extern float g_ce942c_752; // 0xce942c
+extern float g_ce9430_752; // 0xce9430
+extern float g_ce9450_752; // 0xce9450
+extern float g_ce9498_752; // 0xce9498
+extern float g_ce9454_752; // 0xce9454
+extern float g_ce9474_752; // 0xce9474
+extern float g_ce9478_752; // 0xce9478
+extern float g_ce949c_752; // 0xce949c
+extern int   gMarkerIdx_ce94a0[6];          // 0xce94a0
+extern int   g_ce97d0_752[0x55];            // 0xce97d0 (+0, +0x54, +0xa8, +0xfc)
+extern int g_ce94e0_752; // 0xce94e0
+extern int g_ce94dc_752; // 0xce94dc
+extern int g_ce94f0_752; // 0xce94f0
+extern int g_ce9400_752; // 0xce9400
+extern int g_ce9500_752; // 0xce9500
+extern char g_ce94e9_752; // 0xce94e9
+extern char g_ce94ea_752; // 0xce94ea
+extern char g_ce94eb_752; // 0xce94eb
+extern void* gFinishFlagTex_ce94f4;         // 0xce94f4
+extern void* gMarkerRaster_ce94f8;          // 0xce94f8
+extern void* gMarkerRaster_ce94fc;          // 0xce94fc
+void RasterDestroy_752(void* r);            // 0x82f870
+// checkpoints / 3d markers init
+// 0x752ff0
+void InitCheckpoints_752ff0() {
+    for (int i = 0; i < 16; i++)
+        gCheckpoints_ce9528[i][0] = 0;
+    static const unsigned short f[] = {0, 0x1c, 0x38, 0x54, 0x70, 0x90, 0xc0, 0xf0, 0x120, 0x150};
+    for (int k = 0; k < 10; k++)
+        gMarkerFlags_ced020[f[k]] = 0;
+    g_ce942c_752 = 0.0f;
+    g_ce9430_752 = 0.0f;
+    g_ce9450_752 = 1.0f;
+    g_ce9498_752 = 1.0f;
+    g_ce9454_752 = 0.0f;
+    g_ce9474_752 = 0.0f;
+    g_ce9478_752 = 0.0f;
+    g_ce949c_752 = 0.0f;
+    gMarkerIdx_ce94a0[0] = 0x10000;
+    gMarkerIdx_ce94a0[1] = 0x10002;
+    gMarkerIdx_ce94a0[2] = 0x20003;
+    gMarkerIdx_ce94a0[3] = 0x20000;
+    gMarkerIdx_ce94a0[4] = 0x10001;
+    gMarkerIdx_ce94a0[5] = 0x30002;
+    g_ce97d0_752[0] = 0;
+    g_ce97d0_752[0x15] = 0;
+    g_ce97d0_752[0x2a] = 0;
+    g_ce97d0_752[0x3f] = 0;
+    g_ce94e0_752 = 0;
+    g_ce94dc_752 = 0;
+    InitMarkers3d_751540();
+    InitMarkerRecs_74ec80();
+    g_ce94e9_752 = 0;
+    g_ce94ea_752 = 0;
+    g_ce94f0_752 = 0;
+    g_ce94eb_752 = 0;
+    PushCurrentTxd_725t();
+    SetCurrentTxd_725t(FindTxdSlot_725t("particle"));
+    if (!gFinishFlagTex_ce94f4)
+        gFinishFlagTex_ce94f4 = RwTextureRead_725t("finishFlag", 0);
+    PopCurrentTxd_725t();
+    if (gMarkerRaster_ce94f8) {
+        RasterDestroy_752(gMarkerRaster_ce94f8);
+        gMarkerRaster_ce94f8 = 0;
+    }
+    if (gMarkerRaster_ce94fc) {
+        RasterDestroy_752(gMarkerRaster_ce94fc);
+        gMarkerRaster_ce94fc = 0;
+    }
+    g_ce9500_752 = 0; // written in this order so MSVC emits the original store order
+    g_ce9400_752 = 0;
 }
 
 // 0x753ae0
@@ -2437,6 +2825,71 @@ void DrawBarChart_758200(float x, float y, unsigned short width, unsigned char h
             tx += 5;
         }
         PrintString_738180((float)tx, y + (float)2.0, g);
+    }
+}
+
+struct CAudioEntity_75b {
+    void Init(void* owner); // 0x50e570
+};
+extern char gScriptSounds_d0c498[3][0x3cc]; // 0xd0c498
+extern int  g_c0fd74_75b;                    // 0xc0fd74
+extern int  gSoundIdx_d0c470[9];             // 0xd0c470
+void Rw_82e580(int a); // 0x82e580 (RenderWare)
+// 64 records (0x1c) chained into a free list: +0x14 next, +0x18 prev
+struct CRec_758 {
+    int a;
+    short b;
+    char c;
+    char pad;
+    int d, e, f;
+    CRec_758* next;
+    CRec_758* prev;
+};
+extern CRec_758* gRecFree_d0bba0;  // 0xd0bba0
+extern int gRecUsed_d0bba4;        // 0xd0bba4
+extern CRec_758 gRecs_d0bbb8[64];  // 0xd0bbb8
+// 0x7587d0
+bool Func_7587d0() {
+    Rw_82e580(0);
+    gRecFree_d0bba0 = gRecs_d0bbb8;
+    gRecUsed_d0bba4 = 0;
+    for (int i = 0; i < 64; i++) {
+        CRec_758& r = gRecs_d0bbb8[i];
+        r.a = 0;
+        r.b = 0;
+        r.c = 0;
+        r.e = 0;
+        r.d = 0;
+        r.f = 0;
+        if (i == 0)
+            r.prev = 0;
+        else
+            r.prev = &gRecs_d0bbb8[i - 1];
+        r.next = i == 63 ? 0 : &gRecs_d0bbb8[i + 1];
+    }
+    return true;
+}
+
+// three scripted sound records (0x3cc) reset, each with its audio entity at +0x32c
+// 0x75b090
+void InitScriptSounds_75b090() {
+    for (int i = 0; i < 3; i++) {
+        char* r = gScriptSounds_d0c498[i];
+        *(int*)r = 0;
+        *(short*)(r + 4) = 0;
+        *(int*)(r + 8) = g_c0fd74_75b;
+        for (int o = 0x30c; o <= 0x328; o += 4)
+            *(int*)(r + o) = 0;
+        gSoundIdx_d0c470[0] = 0x10000;
+        gSoundIdx_d0c470[1] = 0x10002;
+        gSoundIdx_d0c470[2] = 0x20003;
+        gSoundIdx_d0c470[3] = 0x50004;
+        gSoundIdx_d0c470[4] = 0x50006;
+        gSoundIdx_d0c470[5] = 0x60007;
+        gSoundIdx_d0c470[6] = 0x90008;
+        gSoundIdx_d0c470[7] = 0x9000a;
+        gSoundIdx_d0c470[8] = 0xa000b;
+        ((CAudioEntity_75b*)(r + 0x32c))->Init(r);
     }
 }
 
@@ -3713,6 +4166,12 @@ extern float g_d14044; // 0xd14044
 extern float g_d14048; // 0xd14048
 extern float g_d1404c; // 0xd1404c
 void AtomicDefaultRenderCB_766(); // 0x77d9b0 (RenderWare)
+extern int gAtomicIdOffset_94d87c; // 0x94d87c: plugin offset of the model id in an atomic
+// 0x7668b0
+void SetAtomicModelId_7668b0(char* atomic, short id) {
+    *(short*)(atomic + gAtomicIdOffset_94d87c) = id;
+}
+
 // sets atomic flags
 // 0x766940
 void SetAtomicFlag_766940(char* atomic, unsigned short flag) { *(unsigned short*)(gPlugin_94d87c + atomic + 2) |= flag; }
@@ -3730,6 +4189,12 @@ void ClearClumpAtomicFlag_7669e0(void* clump, int flag) {
 }
 // 0x766a00
 unsigned GetAtomicFlags_766a00(char* atomic) { return *(unsigned short*)(gPlugin_94d87c + atomic + 2); }
+
+// the visibility-plugin flags word of an atomic (after its model id)
+// 0x766a20
+void SetAtomicFlags_766a20(char* atomic, short flags) {
+    *(short*)(atomic + gAtomicIdOffset_94d87c + 2) = flags;
+}
 
 // atomic render callback (+0x48), RW's default for 0
 // 0x766fb0

@@ -564,6 +564,48 @@ bool CEvent::Vfunc15() { return false; }
 
 // 0x4b3770 target: ??1CEvent@@UAE@XZ
 
+struct CEntityRefs_4b3 {
+    void CleanUpOldReference(void** ptr); // 0x568cf0
+};
+struct CEventDel_4b3 {
+    virtual void DeletingDtor(unsigned flags);
+};
+extern char gPedEvents_b12728[8][0xc];      // 0xb12728
+extern char gVehicleEvents_b12788[8][0x10]; // 0xb12788
+// scripted ped events (8 of 0xc at 0xb12728: ped, event, id): references dropped, events deleted
+// 0x4b3a70
+void Func_4b3a70() {
+    for (int i = 0; i < 8; i++) {
+        void** ped = (void**)gPedEvents_b12728[i];
+        if (*ped) {
+            ((CEntityRefs_4b3*)*ped)->CleanUpOldReference(ped);
+            *ped = 0;
+        }
+        CEventDel_4b3** ev = (CEventDel_4b3**)(gPedEvents_b12728[i] + 4);
+        if (*ev)
+            (*ev)->DeletingDtor(1);
+        *ev = 0;
+        *(int*)(gPedEvents_b12728[i] + 8) = -1;
+    }
+}
+
+// scripted vehicle events (8 of 0x10 at 0xb12788: vehicle, -, event, id)
+// 0x4b3c00
+void Func_4b3c00() {
+    for (int i = 0; i < 8; i++) {
+        void** veh = (void**)gVehicleEvents_b12788[i];
+        if (*veh) {
+            ((CEntityRefs_4b3*)*veh)->CleanUpOldReference(veh);
+            *veh = 0;
+        }
+        CEventDel_4b3** ev = (CEventDel_4b3**)(gVehicleEvents_b12788[i] + 8);
+        if (*ev)
+            (*ev)->DeletingDtor(1);
+        *ev = 0;
+        *(int*)(gVehicleEvents_b12788[i] + 0xc) = -1;
+    }
+}
+
 // 0x4b3c50
 CEventEditableResponse::CEventEditableResponse() : field_c(true), field_e(200), field_10(-1) {}
 

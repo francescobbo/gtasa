@@ -15,3 +15,19 @@ public:
 
 // 0x50e450
 void CUnk_50e40c::Func_50e450(int a0, int a1, int a2, float a3) { field_8c = a3; field_80 = a0; field_84 = a1; field_7d = 1; field_88 = a2; }
+
+// audio entity (0x90?): owner +4, sound state cleared
+struct CAudioEntity_50e {
+    void Init(void* owner);
+    char b[0x90];
+};
+// 0x50e570
+void CAudioEntity_50e::Init(void* owner) {
+    *(void**)(b + 4) = owner;
+    *(int*)(b + 0x80) = 0;
+    *(int*)(b + 0x8c) = 0;
+    *(int*)(b + 0x84) = 0;
+    *(int*)(b + 0x88) = 0;
+    *(short*)(b + 0x7c) = 1;
+}
+

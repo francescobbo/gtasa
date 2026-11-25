@@ -84,6 +84,58 @@ void CUnk_47a1b1::Func_486520(unsigned char a0) { field_46c_b21 = a0; }
 // 0x48b350
 void Func_48b350() {}
 
+// SCM header (main.scm at 0xac12d0): each segment starts with a jump whose target is at +3; segment
+// data at target + 8
+extern char gScriptSpace_48b[];   // 0xac12d0
+extern int  gScriptJump_ac12d3;   // 0xac12d3
+extern unsigned short gNumUsedObjects_abc4dc; // 0xabc4dc
+extern char gUsedObjects_abc4e0[][0x1c];     // 0xabc4e0: name (0x18), model id
+// the used-objects segment: names of the script's object models
+// 0x48bc30
+void ReadUsedObjects_48bc30() {
+    char* p = gScriptSpace_48b + gScriptJump_ac12d3 + 8;
+    unsigned short n = *(unsigned short*)p;
+    p += 4;
+    gNumUsedObjects_abc4dc = n;
+    for (unsigned short i = 0; i < n; i++) {
+        for (int k = 0; k < 0x18; k++)
+            gUsedObjects_abc4e0[i][k] = *p++;
+        *(int*)(gUsedObjects_abc4e0[i] + 0x18) = 0;
+    }
+}
+void* GetModelInfoByName_48b(const char* name, int* id); // 0x4cf9a0
+// their model ids
+// 0x48bc80
+void ResolveUsedObjects_48bc80() {
+    for (unsigned short i = 1; i < gNumUsedObjects_abc4dc; i++) {
+        *(int*)(gUsedObjects_abc4e0[i] + 0x18) = -1;
+        GetModelInfoByName_48b(gUsedObjects_abc4e0[i], (int*)(gUsedObjects_abc4e0[i] + 0x18));
+    }
+}
+extern int   gMainScriptSize_abbe40;      // 0xabbe40
+extern int   gLargestMission_abbe3c;      // 0xabbe3c
+extern short gNumMissions_abbe38;         // 0xabbe38
+extern short gNumExclusive_abbe34;        // 0xabbe34
+extern int   gLargestExclusive_abbe30;    // 0xabbe30
+extern int   gMissionOffsets_abbe48[200]; // 0xabbe48
+// the mission segment (second jump): sizes and mission offsets
+// 0x48bcd0
+void ReadMissionInfo_48bcd0() {
+    char* p = gScriptSpace_48b + *(int*)(gScriptSpace_48b + gScriptJump_ac12d3 + 3) + 8;
+    unsigned short ex = *(unsigned short*)(p + 0xa);
+    gMainScriptSize_abbe40 = *(int*)p;
+    gLargestMission_abbe3c = *(int*)(p + 4);
+    short nm = *(short*)(p + 8);
+    gNumExclusive_abbe34 = ex;
+    gLargestExclusive_abbe30 = *(int*)(p + 0xc);
+    p += 0x10;
+    gNumMissions_abbe38 = nm;
+    for (unsigned short i = 0; i < nm; i++) {
+        gMissionOffsets_abbe48[i] = *(int*)p;
+        p += 4;
+    }
+}
+
 // 0x48bfc0
 void Func_48bfc0() {}
 

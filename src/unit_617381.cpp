@@ -34,6 +34,28 @@ public:
     float field_4; // +0x4
 };
 
+// script-created 3d markers / search lights (8 of 0x2d4 at 0xc96788): active flags at 0xc96768
+struct CScriptMarker_617 {
+    void ClearA();  // 0x616bd0 (on the record)
+    void ClearB();  // 0x612da0 (on record + 0x28)
+};
+extern char gMarkerActive_c96768[8];       // 0xc96768
+extern short gMarkerIds_c96758[8];         // 0xc96758
+extern char gMarkers_c96788[8][0x2d4];     // 0xc96788
+// 0x6174c0
+void InitScriptMarkers_6174c0() {
+    for (int i = 0; i < 8; i++) {
+        char* m = gMarkers_c96788[i];
+        if (gMarkerActive_c96768[i]) {
+            gMarkerActive_c96768[i] = 0;
+            ((CScriptMarker_617*)m)->ClearA();
+            ((CScriptMarker_617*)(m + 0x28))->ClearB();
+            m[0x2c8] = 0;
+        }
+        gMarkerIds_c96758[i] = 1;
+    }
+}
+
 // 0x6197d0
 CUnk_617381_2* CUnk_617381_2::Func_6197d0(int a0) {
     field_4 = 0.0f;

@@ -2548,6 +2548,10 @@ void Func_41c180() {
     gColQuadTree_9e0558 = n;
 }
 
+// empty in the shipped game
+// 0x41cac0
+void Func_41cac0() {}
+
 // Empty: a debug printf compiled out (callers pass format strings and arguments).
 // 0x421900
 void Func_421900(const char* fmt, ...) {}

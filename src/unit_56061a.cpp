@@ -1485,6 +1485,91 @@ char* LoadLine(FILE* f); // 0x547000
 extern float g_94083c; // 0x94083c
 extern float g_940838; // 0x940838
 void UpdateRating_572640(); // rest of 0x572640 (rating from the stats); not written yet
+char* GetPad_56f(int i);            // 0x550530
+char Func_594c10();                 // 0x594c10
+struct CText_56f {
+    char* Get(const char* key); // 0x6cda20
+};
+extern CText_56f gText_56f;         // 0x949960
+void ShowStatUpdate_594cb0(const char* text, int, int, int); // 0x594cb0
+extern char g_940296_56f;           // 0x940296
+extern char g_bfc485_56f;           // 0xbfc485
+extern char g_bd6f3e_56f;           // 0xbd6f3e
+extern char g_c3647b_56f;           // 0xc3647b
+extern unsigned gNumStatMessages_c0c6f8; // 0xc0c6f8
+extern char gStatMessageShown_c0c6fc;   // 0xc0c6fc
+// STATDISP.DAT records (0x10): stat +0, shown +2, more-than +3, threshold +4, text key +8
+struct CStatMessage_56f {
+    unsigned short stat;
+    char shown;
+    char moreThan;
+    float threshold;
+    char key[8];
+};
+extern CStatMessage_56f gStatMessages_c0b428[0x80]; // 0xc0b428
+// stat-threshold messages ("lessthan" / "morethan" in STATDISP.DAT), shown once each
+// 0x56fed0
+void CheckStatMessages_56fed0() {
+    if (GetPad_56f(0)[0x117] || !g_940296_56f || g_bfc485_56f || g_bd6f3e_56f || Func_594c10() || g_c3647b_56f)
+        return;
+    for (unsigned i = 0; i < gNumStatMessages_c0c6f8 && i < 0x80; i++) {
+        CStatMessage_56f& m = gStatMessages_c0b428[i];
+        if (m.shown)
+            continue;
+        if (m.moreThan ? m.threshold <= Func_56f540(m.stat) : Func_56f540(m.stat) <= m.threshold) {
+            m.shown = 1;
+            ShowStatUpdate_594cb0(gText_56f.Get(m.key), 0, 0, 0);
+            gStatMessageShown_c0c6fc = 1;
+        }
+    }
+}
+// DATA\STATDISP.DAT: "<stat> <name> lessthan|morethan <value> <text key>"
+// 0x56ffc0
+void LoadStatMessages_56ffc0() {
+    float v = 0;
+    int id = 0;
+    char name[80], cmp[12], key[8];
+    SetWorkDir("");
+    FILE* f = FileOpen("DATA\\STATDISP.DAT", "rb");
+    gNumStatMessages_c0c6f8 = 0;
+    int n = 0;
+    CStatMessage_56f* m = gStatMessages_c0b428;
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
+        if (*l == '#' || !*l)
+            continue;
+        sscanf(l, "%d %s %s %f %s", &id, name, cmp, &v, key);
+        m->stat = (unsigned short)id;
+        m->shown = 0;
+        if (!strcmp(cmp, "lessthan"))
+            m->moreThan = 0;
+        else if (!strcmp(cmp, "morethan"))
+            m->moreThan = 1;
+        m->threshold = v;
+        strcpy(m->key, key);
+        n++;
+        m++;
+    }
+    gNumStatMessages_c0c6f8 = n;
+    FileClose(f);
+}
+extern float gStatReactions_c0c138[]; // 0xc0c138
+// DATA\AR_STATS.DAT: "<stat> <name> <value>" per-stat reaction values
+// 0x570120
+void LoadStatReactions_570120() {
+    float v = 0;
+    int id = 0;
+    char name[80];
+    SetWorkDir("");
+    FILE* f = FileOpen("DATA\\AR_STATS.DAT", "rb");
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
+        if (*l == '#' || !*l)
+            continue;
+        sscanf(l, "%d %s %f", &id, name, &v);
+        gStatReactions_c0c138[id] = v;
+    }
+    FileClose(f);
+}
+
 // with reset: both rating values to the "unset" value, else recomputes the rating from the stats
 // 0x572640
 void Func_572640(int reset) {
@@ -1493,6 +1578,49 @@ void Func_572640(int reset) {
         return;
     }
     UpdateRating_572640();
+}
+
+extern float gStats_c0c5a8_572[0x52];  // 0xc0c5a8 (float stats)
+extern float gStat_c0c608;             // 0xc0c608
+extern float gStat_c0c600;             // 0xc0c600
+extern int   gIntStats_c0c228[0xdf];   // 0xc0c228
+extern int   g_c0fd74_572;             // 0xc0fd74
+extern int   gStatsA_c0bef0[100];      // 0xc0bef0
+extern int   gStatsB_c0c0b8[32];       // 0xc0c0b8 (to 0xc0c138)
+extern int   gStatsC_c0bc28[2];        // 0xc0bc28
+extern int   gRadioStats_c0c080[14];   // 0xc0c080 (to 0xc0c0b8)
+extern int   gStatsD_c0c700[11];       // 0xc0c700 (to 0xc0c72c; +8 / +0x10 kept)
+struct CAudioEngine_572 {
+    int* GetRadioStats(); // 0x5131a0
+};
+extern CAudioEngine_572 gAudioEngine_572; // 0x93c998
+// stats init
+// 0x572b60
+void InitStats_572b60() {
+    for (int i = 0; i < 0x52; i++)
+        gStats_c0c5a8_572[i] = 0;
+    gStat_c0c608 = 569.0f;
+    gStatMessageShown_c0c6fc = 0;
+    g_c0fd74_572 = 0;
+    for (int i = 0; i < 0xdf; i++)
+        gIntStats_c0c228[i] = 0;
+    CheckStatMessages_56fed0();
+    gStat_c0c600 = 100.0f;
+    CheckStatMessages_56fed0();
+    for (int i = 0; i < 100; i++)
+        gStatsA_c0bef0[i] = 0;
+    for (int i = 0; i < 32; i++)
+        gStatsB_c0c0b8[i] = 0;
+    gStatsC_c0bc28[0] = 0;
+    gStatsC_c0bc28[1] = 0;
+    int* r = gAudioEngine_572.GetRadioStats();
+    for (int i = 0; i < 14; i++)
+        gRadioStats_c0c080[i] = r[i];
+    LoadStatReactions_570120();
+    LoadStatMessages_56ffc0();
+    static const unsigned char z[] = {0, 1, 3, 5, 6, 7, 8, 9, 10};
+    for (int k = 0; k < (int)sizeof z; k++)
+        gStatsD_c0c700[z[k]] = 0;
 }
 
 // 0x573f40

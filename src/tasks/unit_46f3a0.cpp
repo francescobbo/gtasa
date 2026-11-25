@@ -299,6 +299,26 @@ void Func_46f8d0(int a0) {
     }
 }
 
+// script-controlled object list (0x46 x 0x14 from +0): handle -1, flags, radius 5.0
+struct CScrObjList_46f {
+    void Init();
+    char b[0x46 * 0x14];
+};
+// 0x46f930
+void CScrObjList_46f::Init() {
+    for (int i = 0; i < 0x46; i++) {
+        char* e = b + i * 0x14;
+        *(float*)(e + 8) = 5.0f;
+        *(short*)e = -1;
+        *(short*)(e + 0xc) = 0;
+        *(short*)(e + 0xe) = 0;
+        *(int*)(e + 0x10) = 0;
+        e[2] = (char)0xff;
+        e[3] = (char)0xff;
+        e[4] = 1;
+    }
+}
+
 // 0x46f970
 void CUnk_46f3a0_3::Func_46f970(char a0, char a1) {
     if (a0 >= 0) {

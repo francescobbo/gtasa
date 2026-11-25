@@ -53,6 +53,7 @@ public:
     void* Vfunc2();
     void Func_4ceaf0(); // 0x4ceaf0
     void Vfunc6();
+    void SetDamagedAtomic(char* atomic);
     char pad_4[0x1c];
     int field_20; // +0x20
 };
@@ -100,6 +101,44 @@ public:
     char field_4c; // +0x4c
 };
 
+int  IsBuildingAtomic_4ce(char* atomic);    // 0x5f3a10
+void SetupBuildingAtomic_4ce(char* atomic); // 0x5f39d0
+int  IsMatFxAtomic_4ce(int atomic);         // 0x5f1910
+int  SetupMatFxAtomic_4ce(int atomic);      // 0x5f18f0
+extern char* g_cc60d0_4ce3;               // 0xcc60d0: rw plugin offset of the 2d effects in a geometry
+struct CTxdRef_4ce3 {
+    void AddTexDictRef(); // 0x4ceb70
+};
+void AddAnimBlockRef_4ce3(int i);         // 0x4de140
+void SetupTagAtomic_4ce3(char* atomic);   // 0x4a3290
+// takes the atomic: 2d effect count follows the geometry, txd / anim block refs, pipeline setup;
+// graffiti-tag models (flags 0x3000) get their tag setup
+// 0x4ce300
+void CAtomicModelInfo::Vfunc15(int atomicArg) {
+    char* self = (char*)this;
+    char*& atomic = *(char**)(self + 0x1c);
+    if (atomic) {
+        int* fx = *(int**)(g_cc60d0_4ce3 + *(int*)(atomic + 0x18));
+        self[0xd] -= fx ? (char)*fx : 0;
+    }
+    char* a = (char*)atomicArg;
+    atomic = a;
+    int* fx = *(int**)(g_cc60d0_4ce3 + *(int*)(a + 0x18));
+    self[0xd] += fx ? (char)*fx : 0;
+    ((CTxdRef_4ce3*)this)->AddTexDictRef();
+    if (Vfunc14() != -1)
+        AddAnimBlockRef_4ce3(Vfunc14());
+    if (IsBuildingAtomic_4ce(a))
+        SetupBuildingAtomic_4ce(a);
+    else if (IsMatFxAtomic_4ce((int)a))
+        SetupMatFxAtomic_4ce((int)a);
+    unsigned short f = *(unsigned short*)(self + 0x12);
+    if (!(f & 0x8000) && (f & 0x7800) == 0x3000) {
+        SetupTagAtomic_4ce3(a);
+        *(unsigned short*)(self + 0x12) |= 1;
+    }
+}
+
 // 0x4ce3d0
 void CAtomicModelInfo::Vfunc6() { CBaseModelInfo::Vfunc6(); }
 
@@ -118,6 +157,40 @@ struct CTimeInfo_4ce {
     short otherModel;
     CTimeInfo_4ce* FindOtherTimeModel(const char* name);
 };
+struct CRefs_4ce4 {
+    void AddRef();    // 0x4ceb90
+    void RemoveRef(); // 0x4ceba0
+};
+char* RpAtomicClone_4ce4(char* a);               // 0x77e650
+char* RwFrameCreate_4ce4();                      // 0x824c20
+void  RpAtomicSetFrame_4ce4(char* a, char* f);   // 0x780710
+// an instance: the atomic cloned on a new frame with the given matrix
+// 0x4ce490
+void* CAtomicModelInfo::Vfunc10(int matrix) {
+    char* self = (char*)this;
+    if (!*(char**)(self + 0x1c))
+        return 0;
+    ((CRefs_4ce4*)this)->AddRef();
+    char* a = RpAtomicClone_4ce4(*(char**)(self + 0x1c));
+    char* f = RwFrameCreate_4ce4();
+    memcpy(f + 0x10, (void*)matrix, 0x40);
+    RpAtomicSetFrame_4ce4(a, f);
+    ((CRefs_4ce4*)this)->RemoveRef();
+    return a;
+}
+// an instance: the atomic cloned on a new frame
+// 0x4ce4f0
+char* CAtomicModelInfo::Vfunc11() {
+    char* self = (char*)this;
+    if (!*(char**)(self + 0x1c))
+        return 0;
+    ((CRefs_4ce4*)this)->AddRef();
+    char* a = RpAtomicClone_4ce4(*(char**)(self + 0x1c));
+    RpAtomicSetFrame_4ce4(a, RwFrameCreate_4ce4());
+    ((CRefs_4ce4*)this)->RemoveRef();
+    return a;
+}
+
 // the day/night twin (name with _nt <-> _dy): links this one to it and returns its time info
 // 0x4ce780
 CTimeInfo_4ce* CTimeInfo_4ce::FindOtherTimeModel(const char* name) {
@@ -150,6 +223,15 @@ CTimeInfo_4ce* CTimeInfo_4ce::FindOtherTimeModel(const char* name) {
 
 // 0x4ce850
 void CDamageAtomicModelInfo::Vfunc6() { Func_4ceaf0(); field_20 = 0; }
+
+// 0x4ce870
+void CDamageAtomicModelInfo::SetDamagedAtomic(char* atomic) {
+    field_20 = (int)atomic;
+    if (IsBuildingAtomic_4ce(atomic))
+        SetupBuildingAtomic_4ce(atomic);
+    else if (IsMatFxAtomic_4ce((int)atomic))
+        SetupMatFxAtomic_4ce((int)atomic);
+}
 
 // 0x4ce9c0
 void CUnk_4ce300::Func_4ce9c0(int a0) {

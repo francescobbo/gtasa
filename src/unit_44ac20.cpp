@@ -858,6 +858,61 @@ extern int  g_abadb0_464; // 0xabadb0
 extern char g_ababfa_464; // 0xababfa
 extern char g_ababf9_464; // 0xababf9
 extern char g_ababf8_464; // 0xababf8
+struct CPool_462 {
+    char* objects;
+    signed char* flags;
+    int size;
+};
+extern CPool_462* gPedPool_462;     // 0xc018a8
+extern CPool_462* gVehiclePool_462; // 0xc018ac
+extern int  g_9f7534_462;   // 0x9f7534
+extern int  g_9f7528_462;   // 0x9f7528
+extern int  g_9f752c_462;   // 0x9f752c
+extern char g_9f7530_462;   // 0x9f7530
+extern char g_abaa48_462;   // 0xabaa48
+extern int  g_9f74c0_462[7]; // 0x9f74c0 (+0, +4, +0xc .. +0x18)
+extern int  g_9f7544_462;   // 0x9f7544
+extern char g_9f753c_462;   // 0x9f753c
+extern char* g_9f7538_462;  // 0x9f7538
+extern char g_9f7540_462;   // 0x9f7540
+extern char g_9f7548_462[]; // 0x9f7548
+extern char g_9f74ad_462;   // 0x9f74ad
+extern char g_9f7047_462;   // 0x9f7047
+extern int  g_9f749c_462;   // 0x9f749c
+extern char g_914ac4_462;   // 0x914ac4
+// cutscene / replay-ish state reset; clears a ped flag (0x2000 at +0x470) and a vehicle flag (4 at +0x42b)
+// 0x462c70
+void Func_462c70() {
+    CPool_462* peds = gPedPool_462;
+    g_9f7534_462 = 0;
+    g_9f7528_462 = 0;
+    g_9f752c_462 = 0;
+    g_9f7530_462 = 0;
+    g_abaa48_462 = 0;
+    g_9f74c0_462[6] = g_9f74c0_462[5] = g_9f74c0_462[4] = g_9f74c0_462[3] = 0;
+    g_9f74c0_462[1] = g_9f74c0_462[0] = 0;
+    g_9f7544_462 = 0;
+    g_9f753c_462 = 0;
+    g_9f7538_462 = g_9f7548_462;
+    g_9f7540_462 = 2;
+    g_9f7548_462[0] = 0;
+    g_9f74ad_462 = 0;
+    g_9f7047_462 = 0;
+    g_9f749c_462 = 0;
+    g_914ac4_462 = 1;
+    for (int i = peds->size; i;) {
+        i--;
+        if (!(peds->flags[i] & 0x80) && peds->objects + i * 0x7c4)
+            *(unsigned*)(peds->objects + i * 0x7c4 + 0x470) &= ~0x2000u;
+    }
+    CPool_462* vehs = gVehiclePool_462;
+    for (int i = vehs->size; i;) {
+        i--;
+        if (!(vehs->flags[i] & 0x80) && vehs->objects + i * 0xa18)
+            *(vehs->objects + i * 0xa18 + 0x42b) &= ~4;
+    }
+}
+
 // 0x464ef0
 void Func_464ef0() {
     for (int i = 0; i < 10; i++)

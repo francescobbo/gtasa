@@ -52,6 +52,15 @@ int Func_479fb0(unsigned short a0) {
     return a0 + a0 * 4 + (a0 + a0 * 4) + (a0 + a0 * 4 + (a0 + a0 * 4));
 }
 
+extern char gScriptRecords_abc1c0[8][0x14]; // 0xabc1c0
+// 0x479fe0
+void InitScriptRecords_479fe0() {
+    for (int i = 0; i < 8; i++) {
+        *(int*)gScriptRecords_abc1c0[i] = -1;
+        gScriptRecords_abc1c0[i][4] = 0;
+    }
+}
+
 // 0x47a110
 int CUnk_479eb0::Func_47a110() {
     if ((float)(unsigned)g_c0fd74 <= field_c60) {
