@@ -803,6 +803,33 @@ void CClumpAnimData_4e0::ForAllFrames(void (*cb)(CAnimFrame_4e0*, void*), void* 
     for (int i = 0; i < numFrames; i++)
         cb(&frames[i], data);
 }
+// bone tag of a ped node (1..18), -1 otherwise
+// 0x4dfa10
+int PedNodeToBoneTag_4dfa10(int node) {
+    int tag = -1;
+    switch (node) {
+    case 1: tag = 3; break;
+    case 2: tag = 5; break;
+    case 3: tag = 32; break;
+    case 4: tag = 22; break;
+    case 5: tag = 34; break;
+    case 6: tag = 24; break;
+    case 7: tag = 41; break;
+    case 8: tag = 51; break;
+    case 9: tag = 43; break;
+    case 10: tag = 53; break;
+    case 12: tag = 42; break;
+    case 11: tag = 52; break;
+    case 13: tag = 33; break;
+    case 14: tag = 23; break;
+    case 15: tag = 31; break;
+    case 16: tag = 21; break;
+    case 17: tag = 4; break;
+    case 18: tag = 8; break;
+    }
+    return tag;
+}
+
 // the anim name of a bone id (0 if none)
 // 0x4df7a0
 const char* GetBoneName_4df7a0(int id) {
@@ -882,6 +909,23 @@ CAnimFrame_4e0* FindFrameFromBoneId_4e04c0(char* clump, int bone) {
     (*(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump))->ForAllFrames(FindByBoneIdCB_4e04a0, (void*)bone);
     return gFoundFrame_bd6f50;
 }
+int   GetFrameNodeId_4e0(void* rwFrame);                 // 0x767110
+int   PedNodeToBoneTag_4e0(int node);                    // 0x4dfa10
+int   RpHAnimIDGetIndex_4e0(void* hier, int tag);        // 0x7f99a0
+void* GetAnimHierarchyFromSkinClump_4e0(void* clump);  // 0x761890
+// ForAllFrames callback: frames[node id of the frame] = f
+// 0x4e04f0
+void StoreFrameByNodeIdCB_4e04f0(CAnimFrame_4e0* f, void* out) {
+    ((CAnimFrame_4e0**)out)[GetFrameNodeId_4e0(f->frame)] = f;
+}
+// skinned clump: out[1..18] = the anim frame of each ped node's bone (the original takes the clump in eax)
+// 0x4e0510
+static void StoreSkinnedFrames_4e0510(char* clump, CAnimFrame_4e0** out) {
+    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
+    void* h = GetAnimHierarchyFromSkinClump_4e0(clump);
+    for (int i = 1; i < 19; i++)
+        out[i] = &d->frames[RpHAnimIDGetIndex_4e0(h, PedNodeToBoneTag_4e0(i))];
+}
 // 0x4e0560 is the flags-clearing callback (above, harvest)
 void ClearFrameFlagsCB_4e0(CAnimFrame_4e0* f, void*); // 0x4e0560
 void  RwFrameForAllChildren_4e0(void* f, void* (*cb)(void*, void*), void* data); // 0x8255d0
@@ -924,6 +968,22 @@ CAnimFrame_4e0* FindFrameFromNameKey_4e0be0(char* clump, unsigned key) {
     }
     d->ForAllFrames(FindByFrameNameCB_4e0470, (void*)key);
     return gFoundFrame_bd6f50;
+}
+static inline bool IsSkinned_4e0(char* clump) {
+    char* a = (char*)GetFirstAtomic_4e0(clump);
+    if (!a)
+        return false;
+    return RpSkinGeometryGetSkin_4e0(*(void**)(a + 0x18)) != 0;
+}
+// the ped's node frames (out[1..18]) by bone for a skinned clump, else by frame node id
+// 0x4e0c50
+void GetPedNodeFrames_4e0c50(char* clump, CAnimFrame_4e0** out) {
+    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
+    if (IsSkinned_4e0(clump)) {
+        StoreSkinnedFrames_4e0510(clump, out);
+        return;
+    }
+    d->ForAllFrames(StoreFrameByNodeIdCB_4e04f0, out);
 }
 // skinned clump: one frame per bone (key frame of the hierarchy, node id, bind position)
 // (the original takes the clump in eax)

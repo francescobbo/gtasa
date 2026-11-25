@@ -187,7 +187,9 @@ The original `.CRT$XCU` table (`0x8a03b0–0x8a0ad0`, 456 entries, all in
 runs them in the original order. Entries we haven't implemented point to `Init_<addr>` stubs
 that log `SKIPINIT` and **return** (they are `void f(void)`), so the run reaches `WinMain`.
 Our own units' initializers (compiler-generated `??__E…`) run too, before the original ones
-(link order), and they stop at missing functions like any other code.
+(link order), and they stop at missing functions like any other code. An initializer written by
+hand as a plain annotated function (not `??__E…`, e.g. the HUD colours `0x89b1a0`) is put into the
+re-emitted table at its original slot (it used to be dropped and never ran).
 
 ### Compile failures
 

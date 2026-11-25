@@ -93,6 +93,11 @@ int CEventAreaCodes::Vfunc2() { return 55; }
 // 0x440cc0
 CTaskSimpleUninterruptable::CTaskSimpleUninterruptable() {}
 
+// CTaskSimple's inline virtuals (Task.h), emitted here
+// 0x440ce0 target: ?Vfunc2@CTaskSimple@@UAEPAVCTask@@XZ
+// 0x440cf0 target: ?IsSimple@CTaskSimple@@UAE_NXZ
+// 0x440d00 target: ?Vfunc8@CTaskSimple@@UAE_NPAX@Z
+
 // 0x440d20
 CTask* CTaskSimpleUninterruptable::Vfunc1() { return new CTaskSimpleUninterruptable(); }
 

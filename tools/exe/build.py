@@ -77,6 +77,7 @@ SHIMS = {
     0x598790: (0, "v", 0, "HUD: subtitles / big messages, not needed to load"),
     0x5998d0: (0, "v", 0, "HUD: help box, not needed to load"),
     0x5992a0: (0, "v", 0, "HUD: main HUD (radar, weapon, money), not needed to load"),
+    0x512dd0: (0, "i", 1, "audio: front-end event 0x32 query (0x4e8000 -> 0x4fb3f0); nonzero skips sound bank requests, audio runtime is shimmed"),
 }
 
 
@@ -706,15 +707,21 @@ def main():
             co.reloc(n, off, ("sec", tn), DIR32)
             nrel["data -> data"] += 1
 
-    # original C++ initializers -> .CRT$XCU (ours are emitted by the compiler already)
-    inits = []
+    # original C++ initializers -> .CRT$XCU. Compiler-generated ones of ours (??__E) are already in
+    # our objects' .CRT$XCU; a hand-written initializer function of ours goes into the table itself.
+    inits, xcu_names = [], []
     for a in range(0x8a03b0, 0x8a0ad0, 4):
         f = orig.u32(a)
-        if f and not CRT[0] <= f < CRT[1] and f not in ours:
+        if not f or CRT[0] <= f < CRT[1]:
+            continue
+        if f not in ours:
             inits.append(f)
-    xcu = co.section(".CRT$XCU", bytes(4 * len(inits)), 0x40300040)
-    for i, f in enumerate(inits):
-        co.reloc(xcu, 4 * i, f"Init_{f:x}", DIR32)
+            xcu_names.append(f"Init_{f:x}")
+        elif not ours[f].startswith("??__E"):
+            xcu_names.append(ours[f])
+    xcu = co.section(".CRT$XCU", bytes(4 * len(xcu_names)), 0x40300040)
+    for i, nm in enumerate(xcu_names):
+        co.reloc(xcu, 4 * i, nm, DIR32)
     co.write(os.path.join(B, "data.obj"))
 
     # ------------------------------------------------ stubs

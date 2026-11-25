@@ -142,19 +142,19 @@ int Func_4a0960(int a0) {
 // shopping.dat stat modifier name -> index ("-" none)
 // 0x4a0a70
 int GetShopStatIndex_4a0a70(const char* s) {
-    if (!strcmp(s, "-"))
+    if (!strcmp("-", s))
         return -1;
-    if (!strcmp(s, "fat"))
+    if (!strcmp("fat", s))
         return 0;
-    if (!strcmp(s, "respect"))
+    if (!strcmp("respect", s))
         return 1;
-    if (!strcmp(s, "sexy"))
+    if (!strcmp("sexy", s))
         return 2;
-    if (!strcmp(s, "health"))
+    if (!strcmp("health", s))
         return 3;
-    if (!strcmp(s, "stamina"))
+    if (!strcmp("stamina", s))
         return 4;
-    return strcmp(s, "HBcalories") ? -1 : 5;
+    return strcmp("calories", s) ? -1 : 5;
 }
 char* LoadLine_4a0(FILE* f); // 0x547000
 // skips to "section <name>" at the top nesting level; false at a closing "end" or EOF

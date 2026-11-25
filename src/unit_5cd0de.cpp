@@ -466,7 +466,7 @@ template <class P, class T> static void InitPool(P* p, int n) {
 // 0x5cd100
 bool Func_5cd100() { return g_c510cc == 2; }
 
-struct CRect_5cd { float left, bottom, right, top; CRect_5cd() { left = top = 1000000.0f; bottom = right = -1000000.0f; } };
+struct CRect_5cd { float left, bottom, right, top; CRect_5cd() { top = left = 1000000.0f; bottom = right = -1000000.0f; } };
 struct CIplBounds_5cd { CRect_5cd r; char rest[0x24]; }; // 0x34 bytes
 struct CColBounds_5cd { CRect_5cd r; char rest[0x8]; };  // 0x18 bytes
 struct CPoolRaw_5cd { void* objects; unsigned char* flags; int size; int firstFree; };
@@ -519,10 +519,7 @@ extern int gColBoundsIndex_c510e4;               // 0xc510e4
 // 0x5cd400
 void StoreColBounds_5cd400(CColDefCopy_5cd4 d) {
     CColBoundsRec_5cd4* r = &gColBoundsCache_5cd4[gColBoundsIndex_c510e4];
-    r->left = d.left;
-    r->bottom = d.bottom;
-    r->right = d.right;
-    r->top = d.top;
+    memcpy(r, &d, 4 * sizeof(float));
     gColBoundsCache_5cd4[gColBoundsIndex_c510e4].minId = d.minId;
     gColBoundsCache_5cd4[gColBoundsIndex_c510e4].maxId = d.maxId;
     gColBoundsCache_5cd4[gColBoundsIndex_c510e4].procedural = d.procedural;
@@ -1105,7 +1102,7 @@ unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2
 void LoadGarage_5cebe0(const char* l) {
     float x1, y1, z1, x2, y2, x3, y3, zt;
     int flags, type;
-    char name[24];
+    char name[8];
     if (sscanf(l, "%f %f %f %f %f %f %f %f %d %d %s", &x1, &y1, &z1, &x2, &y2, &x3, &y3, &zt, &flags, &type,
                name) == 11)
         AddGarage_44a0c0(x1, y1, z1, x2, y2, x3, y3, zt, (char)type, 0, name, (unsigned char)flags);
@@ -1176,11 +1173,14 @@ void LoadPickup_5cee20(const char* l) {
 // zone line: "name type x1 y1 z1 x2 y2 z2 level text"
 // 0x5cf110
 void LoadZone_5cf110(const char* l) {
-    char name[24], text[24];
-    int type, level;
-    float x1, y1, z1, x2, y2, z2;
-    if (sscanf(l, "%s %d %f %f %f %f %f %f %d %s", name, &type, &x1, &y1, &z1, &x2, &y2, &z2, &level, text) == 10)
-        CreateZone_5864d0(name, type, x1, y1, z1, x2, y2, z2, (char)level, text);
+    struct {
+        char name[24];
+        float x1, y1, z1, x2, y2, z2;
+        char text[12];
+        int type, level;
+    } data;
+    if (sscanf(l, "%s %d %f %f %f %f %f %f %d %s", data.name, &data.type, &data.x1, &data.y1, &data.z1, &data.x2, &data.y2, &data.z2, &data.level, data.text) == 10)
+        CreateZone_5864d0(data.name, data.type, data.x1, data.y1, data.z1, data.x2, data.y2, data.z2, (char)data.level, data.text);
 }
 
 struct CVector_5cf1 { float x, y, z; };
@@ -1233,8 +1233,9 @@ void LoadAudioZone_5cf3d0(const char* l) {
         RegisterAudioBox_5cf3(name, (short)id, on != 0, a, b, c, d, e, f);
         return;
     }
-    sscanf(l, "%s %d %d %f %f %f %f", name, &id, &on, &a, &b, &c, &d);
-    RegisterAudioSphere_5cf3(name, (short)id, on != 0, a, b, c, d);
+    float radius;
+    sscanf(l, "%s %d %d %f %f %f %f", name, &id, &on, &a, &b, &c, &radius);
+    RegisterAudioSphere_5cf3(name, (short)id, on != 0, a, b, c, radius);
 }
 
 // a .col file: entries "COLL"/"COL2"/"COL3"/"COL4", size, name; each goes to the named model's own col
@@ -3409,7 +3410,7 @@ bool Func_5d75c0(const char*) {
     Func_441b50_5d7();
     LoadingScreen_5d7("Loading the Game", "Setup paths", 0);
     gPaths_9e6a90.Init();
-    for (CPlayerInfo_5d7* p = gPlayers_c100d0; p < gPlayers_c100d0 + 2; p++)
+    for (CPlayerInfo_5d7* p = gPlayers_c100d0; (intptr_t)p < (intptr_t)(gPlayers_c100d0 + 2); p++)
         p->Clear();
     gPlayers_c100d0[0].LoadPlayerSkin();
     Func_54f140_5d7();
@@ -3561,9 +3562,9 @@ bool LoadFonts(bool force) {
         gSprites_cd2000[2].Func_7569f0("left", "leftA");
         gSprites_cd2000[3].Func_7569f0("right", "rightA");
         Func_765ce0();
-        if (!force)
-            gFontsLoaded = true;
     }
+    if (!force)
+        gFontsLoaded = true;
     return true;
 }
 
@@ -4944,7 +4945,9 @@ char MeleeHitLevel_5da970(const char* s) {
         return 4;
     if (v == 0x4c4c)
         return 5;
-    return (v != 0x474c) + 6;
+    if (v == 0x474c)
+        return 6;
+    return 7;
 }
 
 // melee sound / anim id for a data value (1..8 -> 0x3d..0x44, default 0x3e)
@@ -6180,12 +6183,8 @@ int Func_5f2da0(int a0, CUnk_5cd0de* p1) { Func_5f2cd0(a0, p1->field_0); return 
 int Func_5f2de0() {
     gPlugin_943fec = -1;
     gPlugin_943fec = Func_781560(0xc, 0x253f2f9, Func_5f27a0, Func_5f27c0, 0);
-    if (gPlugin_943fec == -1)
-        return 0;
-    if (Func_781590(0x253f2f9, Func_5f2880, Func_5f2820, Func_5f2860) < 0) {
+    if (gPlugin_943fec != -1 && Func_781590(0x253f2f9, Func_5f2880, Func_5f2820, Func_5f2860) < 0)
         gPlugin_943fec = -1;
-        return 0;
-    }
     return gPlugin_943fec != -1;
 }
 
@@ -6582,7 +6581,7 @@ void* SpecMatCopy_5f53d0(char* dst, const char* src, int, int) {
             if (!d)
                 return dst;
         }
-        d[0] = s[0];
+        *reinterpret_cast<float*>(d) = *reinterpret_cast<const float*>(s);
         int t = s[1];
         d[1] = t;
         if (t)

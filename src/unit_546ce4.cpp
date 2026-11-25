@@ -334,6 +334,6 @@ void AddCarGenerator_547920(CFileCarGenerator_547* c, int ipl) {
                                    (unsigned short)c->minDelay, (unsigned short)c->maxDelay, (unsigned char)ipl,
                                    c->flags & 2);
     if (i >= 0)
-        gCarGenerators_547[i].SwitchOn();
+        gCarGenerators_547[(unsigned short)i].SwitchOn();
 }
 

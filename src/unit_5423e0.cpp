@@ -235,6 +235,38 @@ void CEntity_542::SetModelIndexNoCreate(int id) {
         AddPreRenderEntity_4a30d0(this);
 }
 
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
+struct CEscalators_543 {
+    void Func_46fae0(void* data); // 0x46fae0
+};
+extern CEscalators_543 g_b08648_543; // 0xb08648
+struct CEntity2dfx_543 { void Process2dEffects(); };
+// sets the entity up for the 2d effects of its model (0x4cec80: effect i, type at +0xc).
+// Partly written: types 1, 6, 7 and 10 stop at their original case label.
+// 0x5430a0
+void CEntity2dfx_543::Process2dEffects() {
+    char* b = (char*)this;
+    *(unsigned*)(b + 0x1c) &= 0xfeffffff;
+    CModelInfo2dfx_542* mi = (CModelInfo2dfx_542*)gModelInfos_542[*(short*)(b + 0x22)];
+    int n = ((unsigned char*)mi)[0xd];
+    for (int i = 0; i < n; i++) {
+        char* fx = mi->Get2dEffect(i);
+        switch ((unsigned char)fx[0xc]) {
+        case 0:
+            *(unsigned*)(b + 0x1c) |= 0x200000;
+            break;
+        case 1: gta_missing_at(0x54311c, "2d effect type 1");
+        case 3:
+            if (fx[0x34] == 5)
+                g_b08648_543.Func_46fae0(fx + 0x38);
+            break;
+        case 6: gta_missing_at(0x543242, "2d effect type 6");
+        case 7: gta_missing_at(0x543139, "2d effect type 7");
+        case 10: gta_missing_at(0x5433c8, "2d effect type 10");
+        }
+    }
+}
+
 struct CMatrix_543 { char b[0x48]; };
 float* TransformPoint_5b3320(float* out, CMatrix_543* m, const float* v); // 0x5b3320
 void TransformSimple_55fe30(float* out, const float* transform, const float* v); // 0x55fe30

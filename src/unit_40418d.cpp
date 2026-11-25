@@ -16,10 +16,10 @@ extern int    gField_95bbe0;     // 0x95bbe0: overlapped reads work
 // Per-channel read state, 0x30 bytes, LocalAlloc'ed array at 0x95bbf4 (names from usage).
 struct CStreamChannel {
     unsigned   sector;    // +0x0
-    int        count;     // +0x4, sectors; nonzero while a request is queued
+    volatile int  count;    // +0x4, sectors; nonzero while a request is queued
     void*      buf;       // +0x8
     char       field_c;   // +0xc
-    char       waiting;   // +0xd, someone waits on hSync for this request
+    volatile char waiting;   // +0xd, someone waits on hSync for this request
     char       busy;      // +0xe, the reader thread is on it
     char       pad_f;
     int        status;    // +0x10, 0 ok, 0xfe read error
@@ -256,13 +256,13 @@ void AddEntityToIplRange_404da0(int slot, char* e) {
         int i = (int)(e - gBuildingPool_404->objects) / 0x38;
         if (i < d->minBuilding)
             d->minBuilding = (short)i;
-        if (d->maxBuilding < i)
+        if (i > d->maxBuilding)
             d->maxBuilding = (short)i;
     } else if (type == 5) {
         int i = (int)(e - gDummyPool_404->objects) / 0x38;
         if (i < d->minDummy)
             d->minDummy = (short)i;
-        if (d->maxDummy < i)
+        if (i > d->maxDummy)
             d->maxDummy = (short)i;
     }
 }
@@ -1208,6 +1208,32 @@ bool AddToLoadedVehiclesList_408300(int model) {
     return true;
 }
 
+// doubly linked list with a free list (nodes: item +0, next +4, prev +8): head +0, tail +0xc,
+// free head +0x18, free tail +0x24
+struct CLinkNode_408 {
+    void* item;          // +0x0
+    CLinkNode_408* next; // +0x4
+    CLinkNode_408* prev; // +0x8
+    void Remove() { prev->next = next; next->prev = prev; }
+    void Insert(CLinkNode_408* n) { n->prev = prev; prev->next = n; n->next = this; prev = n; }
+};
+struct CLinkList_408 {
+    CLinkNode_408 head, tail, freeHead, freeTail;
+    CLinkNode_408* Insert(void* const& item);
+};
+// takes a free node, puts item in it and links it in after the head (0 if none is free)
+// 0x408540
+CLinkNode_408* CLinkList_408::Insert(void* const& item) {
+    CLinkNode_408* n = freeHead.prev;
+    if (n != &freeTail) {
+        n->item = item;
+        n->Remove();
+        head.Insert(n);
+        return n;
+    }
+    return 0;
+}
+
 // the dictionary of a txd slot (sic: a free slot reads address 0)
 // 0x4086a0
 void* GetTxdOfSlot_4086a0(int slot) {
@@ -1599,6 +1625,35 @@ void RequestDummyModelsNear_4097e0(float* pos) {
         if (!(p->flags[i] & 0x80) && d && (*(unsigned*)(d + 0x1c) & 0x100) && IsEntityInRange_409(d, pos, range))
             RequestModel_409(*(short*)(d + 0x22), 0);
     }
+}
+
+extern CLinkList_408 gRwObjectList_9dd0b8; // 0x9dd0b8: entities with a RW object
+struct CEntityV_409a {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void DeleteRwObject(); // +0x20
+};
+// links an entity with a RW object into the list (entity types 2 and 3 are not kept); when the
+// list is full, the RW object of the oldest entity without flags 0x2400 is deleted first
+// 0x409a30
+CLinkNode_408* AddEntity_409a30(void* e) {
+    char t = *((char*)e + 0x36) & 7;
+    if (t == 3 || t == 2)
+        return 0;
+    CLinkNode_408* n = gRwObjectList_9dd0b8.freeHead.prev;
+    if (n == &gRwObjectList_9dd0b8.freeTail) {
+        CLinkNode_408* l;
+        for (l = gRwObjectList_9dd0b8.tail.next; l != &gRwObjectList_9dd0b8.head; l = l->next)
+            if (!(*(unsigned*)((char*)l->item + 0x1c) & 0x2400))
+                break;
+        if (l != &gRwObjectList_9dd0b8.head)
+            ((CEntityV_409a*)l->item)->DeleteRwObject();
+        return gRwObjectList_9dd0b8.Insert(e);
+    }
+    n->item = e;
+    n->Remove();
+    gRwObjectList_9dd0b8.head.Insert(n);
+    return n;
 }
 
 // is the txd still needed by a requested (or channel-loading) model or txd?
@@ -3008,10 +3063,11 @@ bool LoadCol_41b460(int slot, char* buf, int size) {
     CColDef_41b* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
     bool ok = d->minId > d->maxId ? LoadColFirstTime_5cf6a0(buf, size, (unsigned char)slot)
                                   : LoadColFromBuffer_5483f0(buf, size, (unsigned char)slot);
-    if (!ok)
-        return false;
-    *(char*)&d->field_28 = 1;
-    return true;
+    if (ok) {
+        *(char*)&d->field_28 = 1;
+        return true;
+    }
+    return false;
 }
 
 
@@ -3040,7 +3096,7 @@ void IncludeModelIndex_41b5b0(int slot, int id) {
     CColDef_41b* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
     if (id < d->minId)
         d->minId = (short)id;
-    if (d->maxId < id)
+    if (id > d->maxId)
         d->maxId = (short)id;
 }
 

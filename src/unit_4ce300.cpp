@@ -105,6 +105,7 @@ int  IsBuildingAtomic_4ce(char* atomic);    // 0x5f3a10
 void SetupBuildingAtomic_4ce(char* atomic); // 0x5f39d0
 int  IsMatFxAtomic_4ce(int atomic);         // 0x5f1910
 int  SetupMatFxAtomic_4ce(int atomic);      // 0x5f18f0
+int  SetupMatFxAtomic_4ce(int atomic, int unused); // 0x5f18f0
 extern char* g_cc60d0_4ce3;               // 0xcc60d0: rw plugin offset of the 2d effects in a geometry
 struct CTxdRef_4ce3 {
     void AddTexDictRef(); // 0x4ceb70
@@ -230,7 +231,7 @@ void CDamageAtomicModelInfo::SetDamagedAtomic(char* atomic) {
     if (IsBuildingAtomic_4ce(atomic))
         SetupBuildingAtomic_4ce(atomic);
     else if (IsMatFxAtomic_4ce((int)atomic))
-        SetupMatFxAtomic_4ce((int)atomic);
+        SetupMatFxAtomic_4ce((int)atomic, 0);
 }
 
 // 0x4ce9c0
@@ -977,9 +978,13 @@ void  RwFrameForAllChildren_4cf(void* f, void* (*cb)(void*, void*), void* data);
 // 0x4cf350
 void* FindFrameByNameCB_4cf350(void* frame, void* data) {
     void** d = (void**)data;
-    if (!GetFrameHierarchyId_4cf(frame) && !_stricmp((const char*)d[0], GetFrameNodeName_4cf(frame))) {
-        d[1] = frame;
-        return 0;
+    if (!GetFrameHierarchyId_4cf(frame)) {
+        const char* nodeName = GetFrameNodeName_4cf(frame);
+        const char* name = (const char*)d[0];
+        if (!_stricmp(name, nodeName)) {
+            d[1] = frame;
+            return 0;
+        }
     }
     RwFrameForAllChildren_4cf(frame, FindFrameByNameCB_4cf350, data);
     return d[1] ? 0 : frame;
@@ -1116,7 +1121,9 @@ char* CClumpModelInfo::Vfunc11() {
 // 0x4cf300
 void* FindFrameByNameAnyCB_4cf300(void* frame, void* data) {
     void** d = (void**)data;
-    if (!_stricmp((const char*)d[0], GetFrameNodeName_4cf(frame))) {
+    const char* nodeName = GetFrameNodeName_4cf(frame);
+    const char* name = (const char*)d[0];
+    if (!_stricmp(name, nodeName)) {
         d[1] = frame;
         return 0;
     }

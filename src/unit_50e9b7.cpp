@@ -7,12 +7,34 @@ public:
     void Func_4fb700(); // 0x4fb700
 };
 
+struct CUnk_93c998_50e { // placeholder: audio engine global 0x93c998
+    char Func_512dd0(); // 0x512dd0
+};
+extern CUnk_93c998_50e g_93c998_50e; // 0x93c998
+struct CUnk_bd6f60_50e { // placeholder: sound bank loader global 0xbd6f60
+    void Func_4e2cb0(int bank, int slot); // 0x4e2cb0
+};
+extern CUnk_bd6f60_50e g_bd6f60_50e; // 0xbd6f60
+
 class CUnk_50e9b7 { // placeholder: class unknown (row 0x50e9b7)
 public:
+    void Func_50e9c0();
     void Func_50ea50();
-    char pad_0[0x9c];
+    char pad_0[0x7f];
+    char field_7f; // +0x7f
+    char field_80; // +0x80 (the two byte stores merge into one word store)
+    char pad_81[0x9c - 0x81];
     CUnk_4f86c5* field_9c; // +0x9c
 };
+
+// 0x50e9c0
+// called from CAEPedWeaponAudioEntity::Initialise 0x4f1d20; requests sound bank 0x8f into slot 5
+void CUnk_50e9b7::Func_50e9c0() {
+    field_7f = 3;
+    field_80 = 4;
+    if (!g_93c998_50e.Func_512dd0())
+        g_bd6f60_50e.Func_4e2cb0(0x8f, 5);
+}
 
 // 0x50ea50
 void CUnk_50e9b7::Func_50ea50() {

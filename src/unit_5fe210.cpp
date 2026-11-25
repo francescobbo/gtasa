@@ -17,6 +17,10 @@ public:
     void Func_5ff940(int a0, char a1);
     bool Func_5ff670();
     void Func_603e00(float a0);
+    int Func_602450(int type, int ammo, int unused);
+    void Func_5ff6a0(int model); // 0x5ff6a0
+    void Func_5fb240();          // 0x5fb240
+    void Func_602290(int model); // 0x602290
     char pad_0[0x46c];
     int field_46c; // +0x46c
     char pad_470[0xb8];
@@ -119,6 +123,122 @@ void CPed_600::SetCharCreatedBy(char by) {
     }
 }
 
+struct CEntity_600b {
+    void SetModelIndexBase(int id);   // 0x542430 (CEntity part)
+    void Func_542480();               // 0x542480
+};
+void  Func_4e0da0_600(void* clump);                     // 0x4e0da0
+void  Func_4e0c50_600(void* clump, void* frames);       // 0x4e0c50
+void* Func_4ddc10_600(void* clump, int group, int anim); // 0x4ddc10
+char  Func_62dbf0_600(int model, int group);            // 0x62dbf0
+struct CIntel_600b {
+    void Func_61ce70(int dm);         // 0x61ce70
+};
+struct CPedModelInfo_600b {
+    void Func_4d1040(void* clump);    // 0x4d1040
+};
+extern char* gModelInfos_b12818_600[]; // 0xb12818
+extern char* gPedStats_c98f84;         // 0xc98f84: 0x34 per stat type
+extern int gClumpAnimPlugin_bd6f4c;    // 0xbd6f4c
+struct CPedM_600b { void SetModelIndex(int id); };
+// the ped's model: entity part, anim clump data and bone frames, stats from the model info, decision
+// maker, a random shock value (20..69, 0..24 for two model groups, 400 with 3%), idle anim group
+// behavioural
+// 0x600b20
+void CPedM_600b::SetModelIndex(int id) {
+    char* b = (char*)this;
+    *(unsigned*)(b + 0x1c) |= 0x80;
+    ((CEntity_600b*)b)->SetModelIndexBase(id);
+    Func_4e0da0_600(*(void**)(b + 0x18));
+    Func_4e0c50_600(*(void**)(b + 0x18), b + 0x488);
+    char* mi = gModelInfos_b12818_600[*(short*)(b + 0x22)];
+    char* stats = gPedStats_c98f84 + *(int*)(mi + 0x2c) * 0x34;
+    *(char**)(b + 0x59c) = stats;
+    *(float*)(b + 0x560) = *(float*)(stats + 0x20);
+    int type = *(int*)(b + 0x598);
+    int dm;
+    if (type == 0 || type == 1)
+        dm = -2;
+    else if (b[0x484] == 2)
+        dm = -1;
+    else
+        dm = *(signed char*)(*(char**)(b + 0x59c) + 0x32);
+    (*(CIntel_600b**)(b + 0x47c))->Func_61ce70(dm);
+    short shock;
+    if (Func_62dbf0_600(*(short*)(b + 0x22), 1) || Func_62dbf0_600(*(short*)(b + 0x22), 6))
+        shock = (short)(rand() % 50 + 20);
+    else
+        shock = (short)(rand() % 25);
+    *(short*)(b + 0x756) = shock;
+    float r = (float)(rand() & 0xffff) * (float)(1.0 / 32768.0);
+    if ((int)(r * 100.0) < 3)
+        *(short*)(b + 0x756) = 400;
+    *(int*)(b + 0x4d4) = *(int*)(mi + 0x24);
+    Func_4ddc10_600(*(void**)(b + 0x18), *(int*)(mi + 0x24), 3);
+    int st = *(int*)(b + 0x530);
+    if (st == 0x32 || st == 0x3a || (*(unsigned*)(b + 0x46c) & 0x4000000))
+        *(unsigned*)(b + 0x528) |= 2;
+    *(char**)(*(char**)(gClumpAnimPlugin_bd6f4c + *(char**)(b + 0x18)) + 0xc) = b + 0x4d8;
+    if (!*(int*)(mi + 0x34))
+        ((CPedModelInfo_600b*)mi)->Func_4d1040(*(void**)(b + 0x18));
+    ((CEntity_600b*)b)->Func_542480();
+}
+
+struct CWeaponInfo_602 { // weapon info record (0x7771e0 returns it for a weapon type)
+    char pad_0[0xc];
+    int model; // +0xc
+    char pad_10[4];
+    int slot;  // +0x14
+};
+CWeaponInfo_602* Func_7771e0_602(int type, int skill); // 0x7771e0
+struct CWeapon_602 { // ped weapon slot (0x1c, CWeapon ctor 0x444ba0)
+    int type;      // +0
+    int state;     // +4
+    int inClip;    // +8
+    int total;     // +0xc
+    char pad_10[0xc];
+    void Func_76dc60(void* ped);                    // 0x76dc60
+    void Func_76d690();                             // 0x76d690
+    void Func_76df90(int type, int ammo, void* ped); // 0x76df90
+};
+
+// gives the ped a weapon: same type adds ammo (max 99999), else the slot's old weapon is replaced
+// (ammo kept for slots 3-5); returns the slot
+// 0x602450
+int CUnk_5fe210::Func_602450(int type, int ammo, int unused) {
+#define W ((CWeapon_602*)field_5a0)
+    int slot = Func_7771e0_602(type, 1)->slot;
+    if (W[slot].type == type) {
+        if (slot == 10)
+            return 10;
+        W[slot].total += ammo;
+        int t = W[slot].total;
+        if (t >= 99999)
+            t = 99999;
+        W[slot].total = t;
+        W[slot].Func_76dc60(this);
+        if (W[slot].state == 3 && W[slot].total > 0)
+            W[slot].state = 0;
+    } else {
+        if (W[slot].type) {
+            if (slot == 3 || slot == 4 || slot == 5)
+                ammo += W[slot].total;
+            Func_5ff6a0(Func_7771e0_602(W[slot].type, 1)->model);
+            int newSlot = Func_7771e0_602(type, 1)->slot;
+            if (newSlot == Func_7771e0_602(0x2d, 1)->slot)
+                Func_5fb240();
+            W[slot].Func_76d690();
+        }
+        W[slot].Func_76df90(type, ammo, this);
+        if (slot == field_718 && !(field_46c & 0x100))
+            Func_602290(Func_7771e0_602(W[field_718].type, 1)->model);
+    }
+    if (W[slot].state != 3)
+        W[slot].state = 0;
+    return slot;
+#undef W
+}
+
 // 0x602910
 int CUnk_5fe210::Func_602910() { field_70c = field_5a0[field_718 * 8 - field_718]; return Func_6025c0(0); }
 
@@ -164,9 +284,6 @@ struct CPedIK_604 {
 };
 struct CWeaponCtor_604 {
     void Construct();                               // 0x444ba0 (CWeapon, 0x1c)
-};
-struct CPedS_604 {
-    void SetMoveState(int a, int b, int c);         // 0x602450 (called with 0, 0, 1)
 };
 struct CIntelCtor_604 {
     void Construct(void* ped);                      // 0x6236b0 (CPedIntelligence ctor)
@@ -313,7 +430,7 @@ void CPedCtor_604::Construct(int pedType) {
     }
     *(short*)(b + 0x72c) = 0x401;
     b[0x72e] = 0;
-    ((CPedS_604*)this)->SetMoveState(0, 0, 1);
+    ((CUnk_5fe210*)this)->Func_602450(0, 0, 1);
     D(0x468) = 0;
     b[0x71a] = 0x3c;
     b[0x760] = (char)0xff;

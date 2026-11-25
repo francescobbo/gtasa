@@ -446,7 +446,7 @@ struct CIm2DVertex { float x, y, z, rhw; unsigned color; float u, v; };
 
 struct CRec_cc9edc { char pad[0x43]; char used; }; // 0x44 bytes, flag at +0x43
 extern CRec_cc9edc gRecs_cc9edc[6];  // 0xcc9edc
-extern int g_cc9ed8_72a;             // 0xcc9ed8
+extern unsigned char g_cc9ed8_72a;             // 0xcc9ed8
 // 0x72a1c0
 void Func_72a1c0() {
     for (int i = 0; i < 6; i++)
@@ -3473,8 +3473,8 @@ extern IDirect3DDevice9* gDevice;    // 0xd23768
 
 // 0x763f40
 void CTexPool_d13c78::Init(D3DFORMAT f, int sz, int lv, int cap) {
-    size = sz;
     fmt = f;
+    size = sz;
     levels = lv;
     list.data = new int[cap];
     list.capacity = cap;
@@ -3997,7 +3997,7 @@ void RemoveModel_7660(int id); // 0x408cd0
 // 0x766090
 void RemoveTxdRef_766090(int slot) {
     CTxdDef_766560* d = gTxdPool->GetAt(slot);
-    if (--d->field_4 < 1)
+    if (--d->field_4 <= 0)
         RemoveModel_7660(slot + 20000);
 }
 
@@ -4445,6 +4445,92 @@ void Func_76d610() {
     g_d16229_76d = 0;
 }
 
+struct CWeaponInfo_76d { // 0x70 record at 0xd164e8 (GetWeaponInfo 0x7771e0)
+    char pad_0[0xc];
+    int model;      // +0xc
+    int model2;     // +0x10
+    char pad_14[0xc];
+    short clipSize; // +0x20
+};
+CWeaponInfo_76d* GetWeaponInfo_76d(int type, unsigned char skill); // 0x7771e0
+struct CModelRef_76d {
+    void AddRef();    // 0x4ceb90
+    void RemoveRef(); // 0x4ceba0
+};
+extern CModelRef_76d* gModelInfos_b12818_76d[]; // 0xb12818
+struct CPed_76d {
+    unsigned char GetWeaponSkill(int type); // 0x5ff890 (name from use: the skill argument of 0x7771e0)
+};
+struct CWeapon_76d { // 0x1c (ctor 0x444ba0)
+    int type;      // +0
+    int state;     // +4
+    int inClip;    // +8
+    int total;     // +0xc
+    int field_10;  // +0x10
+    char pad_14;
+    char field_15; // +0x15
+    char pad_16[2];
+    int field_18;  // +0x18
+    void Shutdown();
+    void Reload(CPed_76d* ped);
+    void Initialise(int type, int ammo, CPed_76d* ped);
+};
+
+// drops the weapon: model refs released, slot cleared
+// 0x76d690
+void CWeapon_76d::Shutdown() {
+    int m = GetWeaponInfo_76d(type, 1)->model;
+    if (m != -1)
+        gModelInfos_b12818_76d[m]->RemoveRef();
+    m = GetWeaponInfo_76d(type, 1)->model2;
+    if (m != -1)
+        gModelInfos_b12818_76d[m]->RemoveRef();
+    type = 0;
+    state = 0;
+    total = 0;
+    inClip = 0;
+    field_10 = 0;
+}
+
+// fills the clip from the total (clip size at the ped's skill)
+// 0x76dc60
+void CWeapon_76d::Reload(CPed_76d* ped) {
+    if (!total)
+        return;
+    int clip = (ped ? GetWeaponInfo_76d(type, ped->GetWeaponSkill(type)) : GetWeaponInfo_76d(type, 1))->clipSize;
+    if ((unsigned)total < (unsigned)clip)
+        inClip = total;
+    else
+        inClip = clip;
+}
+
+// 0x76df90
+void CWeapon_76d::Initialise(int t, int ammo, CPed_76d* ped) {
+    type = t;
+    state = 0;
+    total = ammo;
+    if (ammo > 99999)
+        ammo = 99999;
+    total = ammo;
+    inClip = 0;
+    if (ammo) {
+        int clip = (ped ? GetWeaponInfo_76d(type, ped->GetWeaponSkill(type)) : GetWeaponInfo_76d(type, 1))->clipSize;
+        if ((unsigned)total < (unsigned)clip)
+            inClip = total;
+        else
+            inClip = clip;
+    }
+    field_10 = 0;
+    int m = GetWeaponInfo_76d(type, 1)->model;
+    int m2 = GetWeaponInfo_76d(type, 1)->model2;
+    if (m != -1)
+        gModelInfos_b12818_76d[m]->AddRef();
+    if (m2 != -1)
+        gModelInfos_b12818_76d[m2]->AddRef();
+    field_18 = 0;
+    field_15 = 0;
+}
+
 extern const char* gWeaponNames_94da20[0x31]; // 0x94da20: "UNARMED", ...
 extern int   gWeaponTargets_d16278[2][11]; // 0xd16278: two crosshair records (0x2c)
 extern void* gTargetTex_d16270;            // 0xd16270
@@ -4474,10 +4560,25 @@ void InitWeaponEffects_775da0() {
     PopCurrentTxd_725t();
 }
 
+extern char gWeaponInfos_d164e8_777[80][0x70]; // 0xd164e8: weapon infos
+// weapon info of a type for a skill level: 0 type+25, 1 type, 2 type+36, 3 type+47
+// 0x7771e0
+char* GetWeaponInfo_7771e0(int type, char skill) {
+    if (skill == 0)
+        return gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 25)];
+    if (skill == 1)
+        return gWeaponInfos_d164e8_777[(short)(unsigned short)type];
+    if (skill == 2)
+        return gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 36)];
+    if (skill == 3)
+        return gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 47)];
+    return 0; // the original indexes with an unset register here
+}
+
 // weapon type by name (0 if unknown)
 // 0x7772a0
 int FindWeaponType_7772a0(const char* name) {
-    for (int i = 0; i < 0x31; i++)
+    for (int i = 0; i <= 0x30; i++)
         if (!_stricmp(name, gWeaponNames_94da20[i]))
             return i;
     return 0;

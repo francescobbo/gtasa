@@ -176,8 +176,7 @@ int CStreamedScripts_475::RegisterScript(const char* name) {
     char* p = (char*)this;
     unsigned short& n = *(unsigned short*)(p + 0xa44);
     char* d = p + n * 0x20 + 8;
-    while ((*d++ = *name++) != 0)
-        ;
+    strcpy(d, name);
     n++;
     return n - 1;
 }

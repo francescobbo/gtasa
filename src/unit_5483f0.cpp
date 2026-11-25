@@ -285,10 +285,11 @@ void LoadLevel_5d3d30(const char* dat); // 0x5d3d30: IDE / IPL / ... list file
 void Func_5cd110();                 // 0x5cd110
 void Func_5d75c0(const char* dat);  // 0x5d75c0
 void Func_7587d0();                 // 0x7587d0
-void LoadingScreen_54e240(const char* a, const char* b, const char* c); // 0x54e240
+void LoadingScreen_5d7(const char* a, const char* b, const char* c); // 0x54e240
 void Func_469dd0();                 // 0x469dd0
 void Func_46ef30();                 // 0x46ef30
-void Func_5397c0();                 // 0x5397c0
+struct CCamera_54b9e0 { void Func_5397c0(); }; // 0x5397c0
+extern CCamera_54b9e0 gCamera_54b9e0; // 0xbfc448
 void Func_5d7830(const char* dat);  // 0x5d7830
 // new game: loads the level list (DEFAULT.DAT, then dat) and starts the scripts
 // 0x54b9e0
@@ -300,10 +301,10 @@ bool Func_54b9e0(const char* dat) {
     Func_5cd110();
     Func_5d75c0(dat);
     Func_7587d0();
-    LoadingScreen_54e240("Loading the Game", "Start script", 0);
+    LoadingScreen_5d7("Loading the Game", "Start script", 0);
     Func_469dd0();
     Func_46ef30();
-    Func_5397c0();
+    gCamera_54b9e0.Func_5397c0();
     Func_5d7830(dat);
     return true;
 }

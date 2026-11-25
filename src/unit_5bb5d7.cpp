@@ -36,6 +36,23 @@ public:
     int Func_5c0020(int); // 0x5c0020
 };
 
+// player clothes description (0x78, created by 0x564830): 28 ints and two floats
+struct CUnk_5bb5f0 {
+    CUnk_5bb5f0();
+    void Init();
+    int field_0[28];  // +0x0
+    float field_70;   // +0x70
+    float field_74;   // +0x74
+};
+
+// 0x5bb5f0
+void CUnk_5bb5f0::Init() {
+    for (int i = 0; i < 28; i++)
+        field_0[i] = 0;
+    field_70 = 0.0f;
+    field_74 = 0.0f;
+}
+
 // 0x5bb650
 int CUnk_5bb5d7::Func_5bb650(int a0, int a1) { field_0[a1] = a0; return a1; }
 
@@ -153,6 +170,9 @@ int Func_5bbdc0(int a0) {
         return 18;
     }
 }
+
+// 0x5bbeb0
+CUnk_5bb5f0::CUnk_5bb5f0() { Init(); }
 
 int AddImageToList_5bb(const char* name, bool notPlayerImg); // 0x4077f0
 extern int gClothesSlots_c4a2d0[18];   // 0xc4a2d0

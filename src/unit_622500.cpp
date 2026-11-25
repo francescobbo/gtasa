@@ -65,3 +65,72 @@ int CUnk_622500::Func_623650(int a0, int a1, int a2) {
         return Func_6235b0(a0 * 2460 + (int)this + 4, a1, a2);
     }
 }
+
+// ---- CPedIntelligence ctor (vtables of its scanners from RTTI: CVehicleScanner 0x8b7aa0, CPedScanner 0x8b7aa8)
+struct CTaskManager_623 {
+    void Construct(void* ped); // 0x6ad840
+};
+struct CEventHandler_623 {
+    void Construct(void* ped); // 0x4cde70
+};
+struct CEventGroup_623 {
+    void Construct(void* ped); // 0x4b2a30
+};
+struct CSub18c_623 {
+    void Construct(); // 0x6217d0
+};
+extern char gVehicleScannerVtbl_8b7aa0[];                 // 0x8b7aa0
+extern char gPedScannerVtbl_8b7aa8[];                     // 0x8b7aa8
+extern int g_c0fd74_623;                                  // 0xc0fd74: game time (ms)
+struct CPedIntelligence_623 { char* Construct(void* ped); };
+// behavioural (the original also sets up an EH frame for the sub-objects)
+// 0x6236b0
+char* CPedIntelligence_623::Construct(void* ped) {
+    char* b = (char*)this;
+#define D(o) (*(int*)(b + (o)))
+#define F(o) (*(float*)(b + (o)))
+    D(0) = (int)ped;
+    ((CTaskManager_623*)(b + 4))->Construct(ped);
+    ((CEventHandler_623*)(b + 0x34))->Construct(ped);
+    ((CEventGroup_623*)(b + 0x68))->Construct(ped);
+    F(0xbc) = 15.0f;
+    D(0xc4) = 3;
+    F(0xc0) = 15.0f;
+    *(short*)(b + 0xd1) = 0;
+    F(0xc8) = 15.0f;
+    D(0xb4) = -1;
+    D(0xb8) = -1;
+    F(0xcc) = 30.0f;
+    b[0xd0] = (char)0xff;
+    // vehicle scanner at +0xd4, ped scanner at +0x124: vtable, +4 0, +8 count 16, 16 entries, +0x4c 0
+    for (int s = 0xd4; s <= 0x124; s += 0x50) {
+        D(s) = (int)(s == 0xd4 ? gVehicleScannerVtbl_8b7aa0 : gPedScannerVtbl_8b7aa8);
+        D(s + 4) = 0;
+        D(s + 8) = 16;
+        for (int i = 0; i < 16; i++)
+            D(s + 0xc + i * 4) = 0;
+        D(s + 0x4c) = 0;
+    }
+    b[0x174] = 0;
+    *(short*)(b + 0x180) = 0;
+    b[0x188] = 0;
+    D(0x178) = g_c0fd74_623;
+    D(0x17c) = 0;
+    b[0x180] = 1;
+    ((CSub18c_623*)(b + 0x18c))->Construct();
+    b[0x260] = 0;
+    D(0x270) = 0;
+    D(0x274) = 0;
+    D(0x278) = 0;
+    int type = *(int*)((char*)ped + 0x598);
+    if (type >= 7 && type <= 16) {
+        F(0xc0) = 40.0f;
+        F(0xbc) = 40.0f;
+    }
+    D(0x288) = 0;
+    D(0x28c) = 0;
+    D(0x290) = 0;
+    return b;
+#undef D
+#undef F
+}

@@ -455,8 +455,8 @@ void RemoveRasterFromList(CRaster* r) {
 void ReleaseDefaultPoolRasters() {
     for (CListNode* n = gRasterList; n;) {
         CRaster* r = n->raster;
-        CListNode* next = n->next;
         CRasterExt* ext = EXT(r);
+        CListNode* next = n->next;
         if (r->parent == r) {
             switch (r->type) {
             case 0:

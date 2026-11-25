@@ -924,6 +924,37 @@ void CPlayerInfo_562::LoadPlayerSkin() {
     t = GetPlayerSkinTexture_562((char*)this + 0x164);
 }
 
+struct CWantedInit_564 {
+    void Func_57b490(); // 0x57b490
+};
+struct CClothesDesc_564 {
+    void Construct();   // 0x5bbeb0
+    void Init();        // 0x5bb5f0
+};
+extern char gPoliceScannerVtbl_8a9000[];         // 0x8a9000: CAEPoliceScannerAudioEntity (RTTI)
+struct CPlayerData_564 { char* wanted; char* clothes; void Construct(); };
+// player data: creates the wanted object (0x29c, police scanner audio entity at +0x21c) and the
+// clothes description (0x78) if missing, then resets both. Behavioural (no EH frame).
+// 0x564830
+void CPlayerData_564::Construct() {
+    if (!wanted) {
+        char* w = (char*)::operator new(0x29c);
+        if (w) {
+            *(int*)(w + 0x22c) = 0;
+            *(char**)(w + 0x21c) = gPoliceScannerVtbl_8a9000;
+        }
+        wanted = w;
+    }
+    ((CWantedInit_564*)wanted)->Func_57b490();
+    if (!clothes) {
+        char* c = (char*)::operator new(0x78);
+        if (c)
+            ((CClothesDesc_564*)c)->Construct();
+        clothes = c;
+    }
+    ((CClothesDesc_564*)clothes)->Init();
+}
+
 // 0x564930
 bool CUnk_56061a::Func_564930(int a0) { return field_4[a0].free; }
 
@@ -2445,6 +2476,27 @@ int CUnk_56061a::Func_57b0e0() {
         return 0;
     }
     return 1;
+}
+
+// wanted-state reset (the object 0x564830 creates, 0x29c): counters, 16 records of 0x1c, flags
+// behavioural
+// 0x57b490
+void CUnk_56061a::Func_57b490() {
+    char* b = (char*)this;
+    b[0x1e] &= 0xc0;
+    *(float*)(b + 0x14) = 1.0f;
+    for (int o = 0; o <= 0x10; o += 4)
+        *(int*)(b + o) = 0;
+    *(short*)(b + 0x18) = 0;
+    b[0x28] = 0;
+    b[0x298] = 0;
+    *(int*)(b + 0x2c) = 0;
+    *(int*)(b + 0x30) = 0;
+    *(int*)(b + 0x1a) = 0;
+    for (int o = 0x1f4; o <= 0x218; o += 4)
+        *(int*)(b + o) = 0;
+    for (int i = 0; i < 16; i++)
+        *(int*)(b + 0x34 + i * 0x1c) = 0;
 }
 
 // 0x57b510
@@ -5528,7 +5580,17 @@ void Func_59cc50() {
 
 // one loading screen frame
 // 0x59ce60
-void RenderLoadingScreen_59ce60(int unused) { RenderLoadingFrame(); }
+void RenderLoadingScreen_59ce60(int unused) {
+    if (!Func_8229a0(gp_ca3da8))
+        return;
+    Func_7615a0();
+    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xc, 1);
+    Func_59c870();
+    if (gLoadingScreenIndex > 0 && (!gLoadingFading || gLoadingScreenIndex != 1))
+        Func_59cc50();
+    Func_822990(gp_ca3da8);
+    Func_637290(gp_ca3da8);
+}
 
 // Fades the loading screen in over 50 frames (alpha 0, 5, ... 245), then one frame at 255.
 // 0x59d160
@@ -5538,7 +5600,7 @@ void Func_59d160(int unused) {
         gLoadingScreenIndex = 0;
     gLoadingFading = true;
     for (unsigned i = 0; i < 50; i++) {
-        gLoadingAlpha = (unsigned char)(int)(i * 5.0);
+        gLoadingAlpha = (unsigned char)(int)(i * 5.0f);
         RenderLoadingFrame();
     }
     gLoadingAlpha = 0xff;
@@ -5586,11 +5648,12 @@ void  RemoveTxdSlot_766310(int slot);       // 0x766310
 // 0x59d3f0
 void NextLoadingScreen_59d3f0(int last) {
     gLoadingFading = true;
-    if (!last) {
-        if (++gLoadingScreenIndex > 5)
-            gLoadingScreenIndex = 6;
-    } else
+    if (last) {
         gField_c3642f = true;
+    } else {
+        if (++gLoadingScreenIndex >= 6)
+            gLoadingScreenIndex = 6;
+    }
     for (int i = 20; i; i--) {
         gLoadingAlpha = 0;
         RenderLoadingFrame();
