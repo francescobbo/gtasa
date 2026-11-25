@@ -183,6 +183,29 @@ struct CPtrList_542 {
 void PtrNodeSingleFree_542(void* n); // 0x567e40
 struct CPedAttractorManager_542 { bool HasSpace(char* fx, CEntity* e); }; // 0x607dd0
 CPedAttractorManager_542* GetPedAttractorManager_542(); // 0x608cd0
+// the world position of the model's 2d effect of type 8 with this id (+0x10), (0, 0, 0) if none; the
+// entity gets a matrix if it has none
+// 0x542c80
+CVector* CEntity::Func_542c80(CVector* out, int id) {
+    char* mi = gModelInfos_542[m_modelIndex];
+    int n = *(unsigned char*)(mi + 0xd);
+    for (int i = 0; i < n; i++) {
+        char* fx = ((CModelInfo2dfx_542*)mi)->Get2dEffect(i);
+        if (*(unsigned char*)(fx + 0xc) == 8 && *(int*)(fx + 0x10) == id) {
+            if (!m_matrix) {
+                AllocateMatrix();
+                m_placement.UpdateMatrix(m_matrix);
+            }
+            Func_5b3320(out, m_matrix, (CVector*)fx);
+            return out;
+        }
+    }
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    return out;
+}
+
 // a random one of the model's 2d effects of the type (at most 32 considered); with check, only
 // effects the attractor manager has space for
 // 0x542d10

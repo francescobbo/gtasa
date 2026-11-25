@@ -50,7 +50,7 @@ extern char gScrA_b081a8[0x258];            // 0xb081a8 (0x4b x 8)
 extern char gScrB_ac029c[0x30];             // 0xac029c (6 x 8)
 extern char gScrC_b08408[0x240];            // 0xb08408 (0x10 x 0x24)
 extern char gScrD_abf020[0x4b4];            // 0xabf020 (to 0xabf4d4, 8 each)
-extern char gScrE_abc4e0[0x2b4c];           // 0xabc4e0 (to 0xabf02c, 0x1c each)
+extern char gScrE_abc4e0[0x2b34];           // 0xabc4e0 (395 of 0x1c, to 0xabf014; the loop bound 0xabf02c is the end pointer + 0x18)
 extern int  gScrF_abbe48[200];              // 0xabbe48
 extern char gScrG_b08bc0[0x180];            // 0xb08bc0 (0x18 each)
 extern char gScrH_b08d40[0x1980];           // 0xb08d40 (0x44 each, to 0xb0a6ca)
@@ -406,6 +406,24 @@ char CRunningScript::ProcessCommands0To99(int command) {
 
 
 void SetTimeOfDay_46d(int hours, int minutes, int seconds); // 0x53b260
+struct CVehPool_46c {
+    char* AtHandle(int h); // 0x4049b0
+};
+extern CVehPool_46c* gVehPool_46c; // 0xc018ac
+void Func_4367a0_46c(char* veh, float x, float y, float z, int a, int b); // 0x4367a0
+struct CText_46c {
+    char* Get(const char* key); // 0x6cda20
+};
+extern CText_46c gText_46c;      // 0x949960
+extern char gSubtitles_46c;      // 0xc3397c (menu: subtitles on)
+void Func_6ccaa0_46c(const char* t, int time, int a, int b); // 0x6ccaa0
+struct CVehLa_46c {
+    void Func_41cc90(int a); // 0x41cc90
+};
+struct CPedLa_46e {
+    void Func_626b30(int a);              // 0x626b30
+    void Func_5fb2f0(int type, int ammo); // 0x5fb2f0
+};
 extern float gTimeStep_46c; // 0xc0fd50
 struct CPedPool_46e2 { char* AtHandle(int h); };      // 0x4049e0
 struct CVehPool_46e2 { char* AtHandle(int h); };      // 0x4049b0
@@ -738,6 +756,42 @@ char CRunningScript::ProcessCommands100To199(int command) {
         CollectParameters(2);
         SetTimeOfDay_46d((unsigned char)gScriptParams[0], (unsigned char)gScriptParams[1], 0);
         return 0;
+    case 0xa9: { // vehicle (handle): status +0x3ba = 0 unless it is 0x39 / 0x3a
+        CollectParameters(1);
+        char* v = gVehPool_46c->AtHandle(gScriptParams[0]);
+        if (v[0x3ba] != 0x39 && v[0x3ba] != 0x3a)
+            v[0x3ba] = 0;
+        return 0;
+    }
+    case 0xaf: { // vehicle (handle): status +0x3ba = param 1 (unless 0x39 / 0x3a), its time, 0x41cc90 (1)
+        CollectParameters(2);
+        char* v = gVehPool_46c->AtHandle(gScriptParams[0]);
+        if (v[0x3ba] == 0x39 || v[0x3ba] == 0x3a)
+            return 0;
+        v[0x3ba] = (char)gScriptParams[1];
+        *(unsigned*)(v + 0x3ac) = gTimeMs_46af;
+        ((CVehLa_46c*)v)->Func_41cc90(1);
+        return 0;
+    }
+    case 0xae: // vehicle (handle) +0x3b9 = param 1
+        CollectParameters(2);
+        gVehPool_46c->AtHandle(gScriptParams[0])[0x3b9] = (char)gScriptParams[1];
+        return 0;
+    case 0xab: // vehicle (handle) to (x, y, z) via 0x4367a0
+        CollectParameters(4);
+        Func_4367a0_46c(gVehPool_46c->AtHandle(gScriptParams[0]), *(float*)&gScriptParams[1],
+                        *(float*)&gScriptParams[2], *(float*)&gScriptParams[3], 0, 1);
+        return 0;
+    case 0xbb: { // print now (text, time, flag); "~z~" (subtitle) texts only with subtitles on
+        char key[8];
+        ReadTextLabel(key, 8);
+        char* t = gText_46c.Get(key);
+        CollectParameters(2);
+        if (!(t && t[0] == '~' && t[1] == 'z' && t[2] == '~' && !gSubtitles_46c))
+            Func_6ccaa0_46c(t, gScriptParams[0], (unsigned short)gScriptParams[1], M_(0xabb9fa) != 0);
+        M_(0xabb9fa) = 1;
+        return 0;
+    }
     }
     unsigned label = kCases_46bcf0[command - 100];
     if (label == 0x46bd39) // commands that do nothing
@@ -1255,7 +1309,7 @@ loaded:
     *(int*)(gScrMisc2_abf010 + 0xc) = 0;  // 0xabf01c
     *(int*)(gScrMisc2_abf010 + 8) = -1;   // 0xabf018
     *(int*)(gScrMisc2_abf010 + 4) = -1;   // 0xabf014
-    for (char* e = gScrE_abc4e0; e < gScrE_abc4e0 + 0x2b4c; e += 0x1c)
+    for (char* e = gScrE_abc4e0; e < gScrE_abc4e0 + 0x2b34; e += 0x1c)
         for (int k = 0; k < 7; k++)
             *(int*)(e + k * 4) = 0;
     *(short*)(gScrE_abc4e0 - 4) = 0; // 0xabc4dc
@@ -1589,6 +1643,33 @@ char CRunningScript::ProcessCommands200To299(int command) {
     case 0x111: // set wasted / busted check
         CollectParameters(1);
         deathArrestCheck = gScriptParams[0] == 1;
+        return 0;
+    case 0x108: { // delete object (handle): out of the world, references dropped, deleted; and out of the cleanup
+        CollectParameters(1);
+        int h = gScriptParams[0];
+        int i = h >> 8;
+        char* o = gObjPool_46e2->flags[i] == (unsigned char)h ? gObjPool_46e2->objects + i * 0x19c : 0;
+        if (o) {
+            WorldRemove_46e2(o);
+            RemoveReferencesToDeletedObject_46e2(o);
+            ((CDeletable_46e2*)o)->DeletingDtor(1);
+        }
+        if (missionCleanup)
+            gMissionEntitiesR_46e2.Remove(gScriptParams[0], 3);
+        return 0;
+    }
+    case 0x110: // player (index) ped 0x626b30 (0)
+        CollectParameters(1);
+        (*(CPedLa_46e**)gPlayers_46b[gScriptParams[0]])->Func_626b30(0);
+        return 0;
+    case 0x114: // char (handle) 0x5fb2f0 (params 1, 2)
+        CollectParameters(3);
+        ((CPedLa_46e*)gPedPool_46e2->AtHandle(gScriptParams[0]))->Func_5fb2f0(gScriptParams[1], gScriptParams[2]);
+        return 0;
+    case 0x10b: // player (index) money (+0xb8)
+        CollectParameters(1);
+        gScriptParams[0] = *(int*)(gPlayers_46b[gScriptParams[0]] + 0xb8);
+        StoreParameters(1);
         return 0;
     }
     unsigned label = kCases_46e2f0[command - 200];

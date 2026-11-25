@@ -135,9 +135,11 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
 static HANDLE g_main;
 
 /* GTA_DUMP="c33994,d19020" (hex addresses, test only): their dwords are logged as DUMP on a HANG, CRASH or MISSING */
+static void mark_counts(void);
 static void dump(void)
 {
     char v[2048], buf[64], *t, *ctx;
+    mark_counts();
     if (!GetEnvironmentVariableA("GTA_DUMP", v, sizeof v))
         return;
     for (t = strtok_s(v, ",", &ctx); t; t = strtok_s(NULL, ",", &ctx)) {
@@ -307,37 +309,91 @@ static LONG WINAPI on_watch(EXCEPTION_POINTERS *e)
     return EXCEPTION_CONTINUE_EXECUTION;
 }
 
-/* Milestones (build.py MARKS): the first byte of each function is an int3 until its first call,
-   which logs the label, puts the byte back and resumes there. */
+/* Milestones (build.py MARKS): the first byte of each function is an int3; a hit logs
+   "<label> <addr> <ms since start>", puts the byte back and resumes there. A label
+   "NAME@DEP#n" only counts hits once DEP has fired and logs NAME at the n-th one (the int3 is
+   re-armed after each hit by a single step), so it also counts frames: dump() logs "MARKCOUNT".
+   E.g. FIRST_PRESENT@FIRST_FRAME#2 on the frame-end present 0x637290: its 2nd call after
+   FIRST_FRAME means the first present has returned. */
 typedef struct { unsigned char *fn; const char *label; } Mark;
 extern Mark gta_marks[];
 static unsigned char g_mark_byte[16];
+static int g_mark_fired[16], g_mark_hits[16], g_mark_rearm = -1;
+static DWORD g_t0;
+static int mark_index(const char *name, int len)
+{
+    int i;
+    for (i = 0; gta_marks[i].fn && i < 16; i++)
+        if (!strncmp(gta_marks[i].label, name, len) && (gta_marks[i].label[len] == 0 || gta_marks[i].label[len] == '@'))
+            return i;
+    return -1;
+}
+static void set_byte(unsigned char *f, unsigned char v)
+{
+    DWORD old;
+    VirtualProtect(f, 1, PAGE_EXECUTE_READWRITE, &old);
+    *f = v;
+    VirtualProtect(f, 1, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), f, 1);
+}
 static LONG WINAPI on_mark(EXCEPTION_POINTERS *e)
 {
-    char buf[96];
-    DWORD old;
+    char buf[128];
     int i;
+    if (e->ExceptionRecord->ExceptionCode == EXCEPTION_SINGLE_STEP && g_mark_rearm >= 0) {
+        set_byte(gta_marks[g_mark_rearm].fn, 0xcc);
+        g_mark_rearm = -1;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
     if (e->ExceptionRecord->ExceptionCode != EXCEPTION_BREAKPOINT)
         return EXCEPTION_CONTINUE_SEARCH;
     for (i = 0; gta_marks[i].fn && i < 16; i++) {
         unsigned char *f = gta_marks[i].fn;
+        const char *l = gta_marks[i].label, *at = strchr(l, '@');
         if (f != (unsigned char *)e->ExceptionRecord->ExceptionAddress || *f != 0xcc)
             continue;
-        VirtualProtect(f, 1, PAGE_EXECUTE_READWRITE, &old);
-        *f = g_mark_byte[i];
-        VirtualProtect(f, 1, old, &old);
-        FlushInstructionCache(GetCurrentProcess(), f, 1);
-        sprintf(buf, "%s %08x\n", gta_marks[i].label, (unsigned)f);
-        out(buf);
+        set_byte(f, g_mark_byte[i]);
         e->ContextRecord->Eip = (DWORD)f;
+        if (at) {
+            const char *hash = strchr(at, '#');
+            int dep = mark_index(at + 1, hash ? (int)(hash - at - 1) : (int)strlen(at + 1));
+            int nth = hash ? atoi(hash + 1) : 1;
+            if (dep < 0 || g_mark_fired[dep]) {
+                if (++g_mark_hits[i] == nth) {
+                    g_mark_fired[i] = 1;
+                    sprintf(buf, "%.*s %08x %u\n", (int)(at - l), l, (unsigned)f, (unsigned)(GetTickCount() - g_t0));
+                    out(buf);
+                }
+            }
+            g_mark_rearm = i; /* keep counting: put the int3 back after this instruction */
+            e->ContextRecord->EFlags |= 0x100;
+            return EXCEPTION_CONTINUE_EXECUTION;
+        }
+        g_mark_fired[i] = 1;
+        g_mark_hits[i]++;
+        sprintf(buf, "%s %08x %u\n", l, (unsigned)f, (unsigned)(GetTickCount() - g_t0));
+        out(buf);
         return EXCEPTION_CONTINUE_EXECUTION;
     }
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
+static void mark_counts(void)
+{
+    char buf[96];
+    int i;
+    for (i = 0; gta_marks[i].fn && i < 16; i++)
+        if (strchr(gta_marks[i].label, '@')) {
+            sprintf(buf, "MARKCOUNT %.*s %d %u\n", (int)(strchr(gta_marks[i].label, '@') - gta_marks[i].label),
+                    gta_marks[i].label, g_mark_hits[i], (unsigned)(GetTickCount() - g_t0));
+            out(buf);
+        }
+}
+
 static int __cdecl rt_init(void)
 {
     char v[16];
+    g_t0 = GetTickCount();
     out("START\n");
     {
         int i;

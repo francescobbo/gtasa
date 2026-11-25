@@ -282,6 +282,56 @@ void RenderEdgeBlockFar_720ef0(int bx, int by, float x0, float x1, float y0, flo
 
 extern int gCurrArea_721;                // 0xbffbe4
 extern int gNumEdgeBlocks_cbd81c;        // 0xcbd81c
+struct CWaterVert_721 { float x, y, z, nx, ny, nz; unsigned colour; float u, v; }; // RxObjSpace3DVertex, 0x24
+extern int gNumWaterTempVerts_721;          // 0xced22c
+extern int gNumWaterTempIndices_721;        // 0xced2a0
+extern CWaterVert_721 gWaterTempVerts_721[]; // 0xcef2a8
+extern unsigned short gWaterTempIndices_721[]; // 0xced2a8
+// a flat water block (bx, by) of the 500 m grid near the camera, the part x0..x1, y0..y1 (0..1) in
+// 4-per-unit quads at z -70, colour 0xff505050, uv 8 per unit
+// 0x7210a0
+void RenderEdgeBlockNear_7210a0(int bx, int by, float x0, float x1, float y0, float y1) {
+    double dx = x1 - x0;
+    int nx = (int)(dx * 4.0);
+    if (nx < 1)
+        nx = 1;
+    double dy = y1 - y0;
+    int ny = (int)(4.0 * dy);
+    if (ny < 1)
+        ny = 1;
+    int nv = gNumWaterTempVerts_721, ni = gNumWaterTempIndices_721;
+    for (int i = 0; i < nx; i++) {
+        float xa = (float)(i * dx / (float)nx + x0);
+        float xb = (float)((i + 1) * dx / (float)nx + x0);
+        float ua = xa * 8.0f, ub = xb * 8.0f;
+        float Xa = (float)((xa + (float)bx) * 500.0 - 3000.0);
+        float Xb = (float)((xb + (float)bx) * 500.0 - 3000.0);
+        for (int j = 0; j < ny; j++) {
+            float ya = (float)(j * dy / (float)ny + y0);
+            float yb = (float)((j + 1) * dy / (float)ny + y0);
+            float va = ya * 8.0f, vb = yb * 8.0f;
+            float Ya = (float)((ya + (float)by) * 500.0 - 3000.0);
+            float Yb = (float)((yb + (float)by) * 500.0 - 3000.0);
+            CWaterVert_721* v = &gWaterTempVerts_721[nv];
+            v[0].x = Xa; v[0].y = Ya; v[0].z = -70.0f; v[0].colour = 0xff505050; v[0].u = ua; v[0].v = va;
+            v[1].x = Xa; v[1].y = Yb; v[1].z = -70.0f; v[1].colour = 0xff505050; v[1].u = ua; v[1].v = vb;
+            v[2].x = Xb; v[2].y = Ya; v[2].z = -70.0f; v[2].colour = 0xff505050; v[2].u = ub; v[2].v = va;
+            v[3].x = Xb; v[3].y = Yb; v[3].z = -70.0f; v[3].colour = 0xff505050; v[3].u = ub; v[3].v = vb;
+            unsigned short b = (unsigned short)nv;
+            gWaterTempIndices_721[ni + 0] = b;
+            gWaterTempIndices_721[ni + 1] = b + 1;
+            gWaterTempIndices_721[ni + 2] = b + 2;
+            gWaterTempIndices_721[ni + 3] = b + 3;
+            gWaterTempIndices_721[ni + 4] = b + 1;
+            gWaterTempIndices_721[ni + 5] = b + 2;
+            nv += 4;
+            ni += 6;
+        }
+    }
+    gNumWaterTempVerts_721 = nv;
+    gNumWaterTempIndices_721 = ni;
+}
+
 extern short gEdgeBlocksX_cbdbf8[70];    // 0xcbdbf8
 extern short gEdgeBlocksY_cbdb68[70];    // 0xcbdb68
 // scan callback: marks the block's water and remembers blocks on or outside the grid edge

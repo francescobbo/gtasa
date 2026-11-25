@@ -2051,6 +2051,34 @@ struct CPad_5504 {
 // 0x550470
 void CPad_5504::Func_550470(int a) { field_74 = a; }
 
+extern char gVibration_c33958_5504; // 0xc33958 (menu: vibration on)
+extern char g_bd6f3d_5504;          // 0xbd6f3d
+extern unsigned gTimeMs_5504;       // 0xc0fd74
+struct CPadShake_5504 {
+    void Func_550480(int dur, unsigned char freq, int time);
+};
+// pad shake: freq 0 stops it; otherwise (unless a stronger one still runs) the longer duration and its
+// frequency (+0x10c / +0x110), the frequency and end time (+0x130 / +0x12c) of this one
+// 0x550480
+void CPadShake_5504::Func_550480(int dur, unsigned char freq, int time) {
+    char* p = (char*)this;
+    if (!gVibration_c33958_5504 || g_bd6f3d_5504)
+        return;
+    if (!freq) {
+        *(short*)(p + 0x10c) = 0;
+        p[0x110] = 0;
+        return;
+    }
+    if (gTimeMs_5504 < *(unsigned*)(p + 0x12c) && freq <= *(unsigned char*)(p + 0x130))
+        return;
+    if ((short)dur > *(short*)(p + 0x10c)) {
+        *(short*)(p + 0x10c) = (short)dur;
+        p[0x110] = freq;
+    }
+    p[0x130] = freq;
+    *(unsigned*)(p + 0x12c) = gTimeMs_5504 + time;
+}
+
 // &gArr_c007e8[i] (pads, by the WinMain unit's use).
 // 0x550530
 CStruct_c007e8* GetPad(int i) { return &gArr_c007e8[i]; }

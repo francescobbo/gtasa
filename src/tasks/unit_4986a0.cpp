@@ -238,6 +238,32 @@ extern char* gModelInfos_lb6[];         // 0xb12818
 struct CVehMI_lb6 {
     void Func_4d2c70(const char* name); // 0x4d2c70 number plate text
 };
+struct CFx_lb6 {
+    void Func_4b1910(); // 0x4b1910 play
+    void Func_4b19b0(); // 0x4b19b0 stop
+    void Func_4b1a10(); // 0x4b1a10 kill
+};
+extern CFx_lb6* gScriptFx_lb6[][2];  // 0xabbaa0 (8-byte records, the fx system at +4)
+void FreeScriptFx_lb6(int handle);   // 0x498980
+int  Func_6f5a40_lb6(int door);      // 0x6f5a40 (door -> damage index)
+int  GetActualPickupIndex_lb6(int handle); // 0x4596a0
+struct CPickup_lb6 {
+    CVector* GetPosn(CVector* out); // 0x458d50 position (shorts of 1/8)
+    char d[0x20];
+};
+extern CPickup_lb6 gPickups_lb6[];   // 0x9f02d8
+struct CTask63eff0_lb6 {
+    void Ctor_63eff0(void* e, int a, int b, int c, int d, int time); // 0x63eff0
+};
+struct CTask660a30_lb6 {
+    void Ctor_660a30(char* veh); // 0x660a30
+};
+struct CObjectPool_lb6 { char* AtHandle(int h); }; // 0x46a0d0
+extern CObjectPool_lb6* gObjectPool_lb6; // 0xc018b4
+extern unsigned char gActiveCam_bfc4a1_lb6; // 0xbfc4a1
+extern char gCams_bfc74c_lb6[][0x238];      // 0xbfc74c (front +0, source +0xc)
+int  Func_625070_lb6(int ped, int a1);      // 0x625070
+void* TaskNew_49a(unsigned size);           // 0x639c00
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // 0x499ad0
 char CRunningScript::ProcessCommands1600To1699(int command) {
@@ -257,6 +283,114 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         0x499b97, 0x499b97, 0x49b77e, 0x49b7e7,
     };
     switch (command) {
+    case 0x646: { // ped (handle) intelligence +0x10 +0x10 when 0x625070(ped, 0x618), else -1
+        CollectParameters(1);
+        char* ped = gPedPool_49a->AtHandle(gScriptParams[0]);
+        int r = -1;
+        if (Func_625070_lb6((int)ped, 0x618))
+            r = *(int*)(*(char**)(*(char**)(ped + 0x47c) + 0x10) + 0x10);
+        gScriptParams[0] = r;
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x64c: case 0x64e: case 0x650: { // script fx (handle): play / stop / kill (and free)
+        CollectParameters(1);
+        int h = gScriptParams[0];
+        int i = GetScriptThingIndex_49a(h, 1);
+        if (i < 0 || !gScriptFx_lb6[i][1])
+            return 0;
+        CFx_lb6* fx = gScriptFx_lb6[i][1];
+        if (command == 0x64c)
+            fx->Func_4b1910();
+        else if (command == 0x64e)
+            fx->Func_4b19b0();
+        else {
+            fx->Func_4b1a10();
+            FreeScriptFx_lb6(h);
+            if (missionCleanup)
+                gMissionEntities_49a.Remove(h, 4);
+        }
+        return 0;
+    }
+    case 0x657: { // open car door (vehicle, door) unless it is missing / already damaged
+        CollectParameters(2);
+        char* v = gVehPool_49a->AtHandle(gScriptParams[0]);
+        int door = gScriptParams[1];
+        int k = Func_6f5a40_lb6(door);
+        typedef char(__thiscall * IsDoorMissing)(char*, int);
+        typedef void(__thiscall * OpenDoor)(char*, int, int, int, float, char);
+        if (!(*(IsDoorMissing*)(*(char**)v + 0x98))(v, door) && *(int*)(v + 0x648 + k * 4))
+            (*(OpenDoor*)(*(char**)v + 0x6c))(v, 0, k, door, 1.0f, 1);
+        return 0;
+    }
+    case 0x65b: { // pickup (handle) coordinates (0, 0, -100 when stale)
+        CollectParameters(1);
+        int i = GetActualPickupIndex_lb6(gScriptParams[0]);
+        CVector p = {0.0f, 0.0f, -100.0f};
+        if (i != -1) {
+            CVector t;
+            p = *gPickups_lb6[i].GetPosn(&t);
+        }
+        *(CVector*)gScriptParams = p;
+        StoreParameters(3);
+        return 0;
+    }
+    case 0x65d: { // (debug: global var, label; ignored)
+        GetIndexOfGlobalVariable();
+        char s[0x28];
+        ReadTextLabel(s, 0x28);
+        return 0;
+    }
+    case 0x664: { // (debug: label, value; ignored)
+        char s[0x28];
+        ReadTextLabel(s, 0x28);
+        CollectParameters(1);
+        return 0;
+    }
+    case 0x665: // ped (handle) model
+        CollectParameters(1);
+        gScriptParams[0] = *(short*)(gPedPool_49a->AtHandle(gScriptParams[0]) + 0x22);
+        StoreParameters(1);
+        return 0;
+    case 0x667: { // task 0x63eff0 (ped, x, y, z, time)
+        CollectParameters(5);
+        int ped = gScriptParams[0];
+        float pos[3] = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
+        void* t = TaskNew_49a(0x3c);
+        if (t)
+            ((CTask63eff0_lb6*)t)->Ctor_63eff0(0, (int)pos, 0, 0, 500, gScriptParams[4]);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x676: { // task 0x660a30 (ped, vehicle)
+        CollectParameters(2);
+        char* v = gVehPool_49a->AtHandle(gScriptParams[1]);
+        void* t = TaskNew_49a(0x2c);
+        if (t)
+            ((CTask660a30_lb6*)t)->Ctor_660a30(v);
+        Func_46ad60(gScriptParams[0], t, command);
+        return 0;
+    }
+    case 0x685: case 0x686: { // condition: object / vehicle (handle) +0xfc set
+        CollectParameters(1);
+        char* e = command == 0x685 ? gObjectPool_lb6->AtHandle(gScriptParams[0]) : gVehPool_49a->AtHandle(gScriptParams[0]);
+        UpdateCompareFlag(e && *(int*)(e + 0xfc));
+        return 0;
+    }
+    case 0x68d: case 0x68e: { // active camera source / source + front
+        char* c = gCams_bfc74c_lb6[gActiveCam_bfc4a1_lb6];
+        float* s = (float*)(c + 0xc);
+        float* f = (float*)c;
+        if (command == 0x68d) {
+            *(CVector*)gScriptParams = *(CVector*)s;
+        } else {
+            *(float*)&gScriptParams[0] = f[0] + s[0];
+            *(float*)&gScriptParams[1] = f[1] + s[1];
+            *(float*)&gScriptParams[2] = f[2] + s[2];
+        }
+        StoreParameters(3);
+        return 0;
+    }
     case 0x643: { // set sequence to repeat (handle, flag): stored on the open sequence, as in the original
         CollectParameters(2);
         unsigned i = GetScriptThingIndex_49a(gScriptParams[0], 4);

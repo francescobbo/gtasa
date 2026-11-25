@@ -1512,6 +1512,43 @@ void GenerateRandomCars_4366a0() {
         Func_431910_436();
 }
 
+struct CUpsideDownCars_4367 { void Remove(int handle); }; // 0x468b30
+extern CUpsideDownCars_4367 gUpsideDownCars_4367;       // 0xb08408
+void Func_434e70_4367(char* v);                          // 0x434e70
+// a vehicle teleported to (x, y, z) (ground when z <= -100; with addHeight raised by its centre of mass
+// height): its upside-down check dropped, the space cleared, cars / bikes set on their wheels
+// 0x4367a0
+void SetCarCoordinates_4367a0(char* veh, float x, float y, float z, int b, char addHeight) {
+    CPool_42e* pool = gVehiclePool_42e;
+    int i = (int)(veh - pool->objects) / 0xa18;
+    int handle = (i << 8) + (unsigned char)pool->flags[i];
+    if (z <= -100.0)
+        z = FindGroundZFor2DCoord_434(x, y);
+    if (addHeight)
+        z = ((CEntityB_434*)veh)->GetDistanceFromCentreOfMassToBase() + z;
+    typedef void(__thiscall * V4)(char*, int);
+    (*(V4*)(*(char**)veh + 0x10))(veh, 0);
+    gUpsideDownCars_4367.Remove(handle);
+    CVector p = {x, y, z};
+    typedef void(__thiscall * V14)(char*, CVector, int);
+    (*(V14*)(*(char**)veh + 0x38))(veh, p, b);
+    int type = *(int*)(veh + 0x590);
+    if (type == 5) {
+        CVector q = {x, y, z};
+        ClearSpaceForMissionEntity_434(&q, (CEntity*)veh);
+        veh[0x3bb] = 0;
+        return;
+    }
+    if (type == 0 || type == 0xb)
+        ((CAutomobile_434*)veh)->AutomobileSetup();
+    else if (type == 9)
+        ((CBike_434*)veh)->BikeSetup();
+    CVector q = {x, y, z};
+    ClearSpaceForMissionEntity_434(&q, (CEntity*)veh);
+    Func_434e70_4367(veh);
+    veh[0x3bb] = 0;
+}
+
 int   CheckRouteNodesLoaded_438(char* v);    // 0x4239c0
 void  Func_436c40_438(char* v);              // 0x436c40
 bool  Func_434cd0_438(char* v);              // 0x434cd0

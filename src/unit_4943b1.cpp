@@ -35,8 +35,45 @@ struct CTaskGoTo_494 { void* Func_691db0(int moveState, float* p, float r, float
 extern float gGoToRadius_8badfc, gGoToRadius2_8bae00; // 0x8badfc 0x8bae00
 extern int gGoToTime_8bae04;                          // 0x8bae04
 #include <math.h>
+#include "Vector.h"
 extern char gFlag_abbe24_lb; // 0xabbe24
 extern char gFlag_c35528_lb; // 0xc35528
+struct CPhysical_lb {
+    int Func_468240();     // 0x468240
+    void AddToMovingList(); // 0x5537f0
+};
+void WorldRemove_lb(char* e); // 0x57c480
+void WorldAdd_lb(char* e);    // 0x57c410
+void IncrementStat_lb(unsigned short stat, float v); // 0x572cd0
+float GetStatValue_lb(unsigned short stat);          // 0x56f540
+void SetStatValue_lb(unsigned short stat, float v);  // 0x570900
+extern unsigned gTimeMs_lb;          // 0xc0fd74
+extern unsigned gTime_abf018_lb;     // 0xabf018
+extern short gShuffle_abbba0_lb[0x138]; // 0xabbba0
+extern short gShuffleNext_abb9fc_lb; // 0xabb9fc
+struct CObjectPool_lb { char* AtHandle(int h); }; // 0x46a0d0
+extern CObjectPool_lb* gObjectPool_lb; // 0xc018b4
+CVector* Multiply3x3_lb(CVector* out, CVector* v, void* m); // 0x5b32c0 transposed rotation
+struct CTaskPause_lb { void Ctor_494050(int duration); };        // 0x494050 CTaskSimplePause
+struct CTaskDie_lb { void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); }; // 0x652310
+struct CTaskRunAnim_lb { void Ctor_639fd0(int a, int b, float c, short d, const char* name, char e); }; // 0x639fd0
+extern char gVtbl_8a3968_lb[];       // 0x8a3968 (the run-anim task's vtable for 0x5c3)
+extern const char gAnimName_8a3990_lb[]; // 0x8a3990
+struct CTask494270_lb { void Ctor_494270(int time); }; // 0x494270
+struct CTask4938d0_lb { void Ctor_4938d0(int time); }; // 0x4938d0
+struct CTask65e5f0_lb { void Ctor_65e5f0(char* veh, int time); }; // 0x65e5f0
+extern int gTime_8b9664_lb;          // 0x8b9664
+extern int g_945740_lb;              // 0x945740
+struct CTaskDriveWander_lb { void* Construct_660310(char* v, int style, float speed); }; // 0x660310 CTaskComplexCarDriveWander
+struct CTask6914d0_lb { void Ctor_6914d0(float heading, float a, float b); }; // 0x6914d0
+extern float gF_8badf4_lb;           // 0x8badf4
+extern float gF_8badf8_lb;           // 0x8badf8
+struct CPointRoute_lb { void Add(float* pos); char d[0x64]; }; // 0x4939e0
+extern CPointRoute_lb gRoute_ca64a0_lb;  // 0xca64a0 (+0: point count)
+struct CTaskFollowRoute_lb { void Ctor_69bc90(int a, void* pts, int b, float c, float d, int e, int f, int g); }; // 0x69bc90
+extern float gF_8bae10_lb;           // 0x8bae10
+extern float gF_8bae14_lb;           // 0x8bae14
+struct CTask46fc70_lb { void Ctor_46fc70(char* ped, int time, int a, float r, float b, float c, char d, char e); }; // 0x46fc70
 struct CTaskLeaveCar_lb {
     void Ctor_65f0d0(void* veh, int a, int b, char c, char d); // 0x65f0d0 CTaskComplexLeaveCar
 };
@@ -82,6 +119,179 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
     case 0x5b6: // 128 bytes of inline data skipped
         ip += 0x80;
         return 0;
+    case 0x587: { // vehicle (handle) frozen / unfrozen: +0x40 bit 14, +0x1c bit 18, re-added to the world
+        CollectParameters(2);
+        char* v = gVehPool_494->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1]) {
+            *(unsigned*)(v + 0x40) &= ~0x4000u;
+            if (missionCleanup) {
+                WorldRemove_lb(v);
+                *(unsigned*)(v + 0x1c) |= 0x40000;
+                WorldAdd_lb(v);
+            }
+        } else {
+            *(unsigned*)(v + 0x40) |= 0x4000;
+            unsigned f = *(unsigned*)(v + 0x1c);
+            if (f & 0x40000) {
+                *(unsigned*)(v + 0x1c) = f & ~0x40000u;
+                if (!((CPhysical_lb*)v)->Func_468240())
+                    ((CPhysical_lb*)v)->AddToMovingList();
+            }
+        }
+        return 0;
+    }
+    case 0x595: // stats: +1 to 0x93, stat 0xb0 added to 0xb1 and cleared, time to 0xabf018
+        IncrementStat_lb(0x93, 1.0f);
+        IncrementStat_lb(0xb1, GetStatValue_lb(0xb0));
+        SetStatValue_lb(0xb0, 0.0f);
+        gTime_abf018_lb = gTimeMs_lb;
+        return 0;
+    case 0x59e: { // next value of the shuffled list 0xabbba0 (wrapping)
+        short i = gShuffleNext_abb9fc_lb;
+        if (!gShuffle_abbba0_lb[i])
+            i = 0;
+        gScriptParams[0] = gShuffle_abbba0_lb[i];
+        i++;
+        gShuffleNext_abb9fc_lb = i == 0x138 ? 0 : i;
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x59f: { // object (handle) speed * 50 -> x, y, z
+        CollectParameters(1);
+        float* s = (float*)(gObjectPool_lb->AtHandle(gScriptParams[0]) + 0x44);
+        *(float*)&gScriptParams[0] = (float)(s[0] * 50.0);
+        *(float*)&gScriptParams[1] = (float)(s[1] * 50.0);
+        *(float*)&gScriptParams[2] = (float)(s[2] * 50.0);
+        StoreParameters(3);
+        return 0;
+    }
+    case 0x5a6: { // object (handle) turn speed in its own frame * 50 -> x, y, z
+        CollectParameters(1);
+        char* o = gObjectPool_lb->AtHandle(gScriptParams[0]);
+        CVector t = *(CVector*)(o + 0x50), r;
+        t = *Multiply3x3_lb(&r, &t, *(void**)(o + 0x14));
+        *(float*)&gScriptParams[0] = (float)(t.x * 50.0);
+        *(float*)&gScriptParams[1] = (float)(t.y * 50.0);
+        *(float*)&gScriptParams[2] = (float)(t.z * 50.0);
+        StoreParameters(3);
+        return 0;
+    }
+    case 0x5b9: { // task pause (ped, time)
+        CollectParameters(2);
+        int ped = gScriptParams[0];
+        void* t = TaskNew_494(0x18);
+        if (t)
+            ((CTaskPause_lb*)t)->Ctor_494050(gScriptParams[1]);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5be: { // task die (ped)
+        CollectParameters(1);
+        int ped = gScriptParams[0];
+        void* t = TaskNew_494(0x28);
+        if (t)
+            t = ((CTaskDie_lb*)t)->Func_652310(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5c3: { // task run anim 0x19c / 0x8f (ped), its vtable set to 0x8a3968
+        CollectParameters(1);
+        int ped = gScriptParams[0];
+        void* t = TaskNew_494(0x20);
+        if (t) {
+            ((CTaskRunAnim_lb*)t)->Ctor_639fd0(0, 0x8f, 4.0f, 0x19c, gAnimName_8a3990_lb, 0);
+            *(char**)t = gVtbl_8a3968_lb;
+        }
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5c4: case 0x5c9: { // tasks 0x494270 / 0x4938d0 (ped, time; -1 20 s, -2 forever)
+        CollectParameters(2);
+        int ped = gScriptParams[0], time = gScriptParams[1];
+        if (time == -1)
+            time = 20000;
+        else if (time == -2)
+            time = 0x7fffffff;
+        void* t = TaskNew_494(0x34);
+        if (t) {
+            if (command == 0x5c4)
+                ((CTask494270_lb*)t)->Ctor_494270(time);
+            else
+                ((CTask4938d0_lb*)t)->Ctor_4938d0(time);
+        }
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5cb: { // task 0x65e5f0 (ped, vehicle, time; -2 -1, -1 0x8b9664); +0x14 from 0x945740, then 6
+        CollectParameters(3);
+        int ped = gScriptParams[0], time = gScriptParams[2];
+        char* veh = gVehPool_494->AtHandle(gScriptParams[1]);
+        void* t = TaskNew_494(0x24);
+        if (time == -2)
+            time = -1;
+        else if (time == -1)
+            time = gTime_8b9664_lb;
+        if (t)
+            ((CTask65e5f0_lb*)t)->Ctor_65e5f0(veh, time);
+        *(int*)((char*)t + 0x14) = g_945740_lb; // unchecked, as in the original
+        g_945740_lb = 6;
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5d2: { // task car drive wander (ped, vehicle or -1, speed, style)
+        CollectParameters(4);
+        int ped = gScriptParams[0];
+        char* veh = gScriptParams[1] >= 0 ? gVehPool_494->AtHandle(gScriptParams[1]) : 0;
+        void* t = TaskNew_494(0x24);
+        if (t)
+            t = ((CTaskDriveWander_lb*)t)->Construct_660310(veh, gScriptParams[3], *(float*)&gScriptParams[2]);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5d4: { // task achieve heading (ped, degrees)
+        CollectParameters(2);
+        int ped = gScriptParams[0];
+        float h = (float)(*(float*)&gScriptParams[1] * 3.1415927410125732 / 180.0);
+        void* t = TaskNew_494(0x18);
+        if (t)
+            ((CTask6914d0_lb*)t)->Ctor_6914d0(h, gF_8badf4_lb, gF_8badf8_lb);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5d6: // flush route
+        *(int*)gRoute_ca64a0_lb.d = 0;
+        return 0;
+    case 0x5d7: { // extend route (x, y, z)
+        CollectParameters(3);
+        float p[3] = {*(float*)&gScriptParams[0], *(float*)&gScriptParams[1], *(float*)&gScriptParams[2]};
+        gRoute_ca64a0_lb.Add(p);
+        return 0;
+    }
+    case 0x5d8: { // task follow point route (ped, move state, mode)
+        CollectParameters(3);
+        int ped = gScriptParams[0];
+        void* t = TaskNew_494(0x3c);
+        if (t)
+            ((CTaskFollowRoute_lb*)t)->Ctor_69bc90(gScriptParams[1], &gRoute_ca64a0_lb, gScriptParams[2], gF_8bae10_lb,
+                                                    gF_8bae14_lb, 0, 1, 1);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5d9: { // task 0x46fc70 (ped, target ped, time; -2 -1, -1 50 s, radius)
+        CollectParameters(4);
+        int ped = gScriptParams[0], time = gScriptParams[2];
+        float r = *(float*)&gScriptParams[3];
+        char* other = gPedPool_494->AtHandle(gScriptParams[1]);
+        if (time == -2)
+            time = -1;
+        else if (time == -1)
+            time = 50000;
+        void* t = TaskNew_494(0x4c);
+        if (t)
+            ((CTask46fc70_lb*)t)->Ctor_46fc70(other, time, 1000, r, 2.0f, 2.0f, 1, 1);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
     case 0x5cd: { // task leave car immediately (ped, vehicle)
         CollectParameters(2);
         int ped = gScriptParams[0];
@@ -230,6 +440,15 @@ struct CMissionEntitiesA_lb {
 };
 extern CMissionEntitiesA_lb gMissionEntitiesA_lb;     // 0xb081a8
 int  Func_625070_lb(int ped, int a1);                 // 0x625070
+struct CTaskWanderStd_lb { void Ctor_493dd0(int a, char b, char c); }; // 0x493dd0 CTaskComplexWanderStandard
+int  RandomRange_lb(int lo, int hi);                  // 0x407320
+struct CTaskKillPedOnFoot_lb { void* KillPedOnFoot(char* target, int time, int a, int b, int c, int d); }; // 0x640c70
+struct CAnimAssoc_lb { void Func_4d8c70(float t); };  // 0x4d8c70 (current time)
+extern char gScriptThings6_cc6090_lb[];               // 0xcc6090
+void DisplayStatUpdate_lb(int how, int stat, float v); // 0x572370
+void DecrementStat_lb(int stat, float v);             // 0x570810
+struct CTaskLeaveAnyCar_lb { void Ctor(void* p, bool a, bool b); }; // 0x422340
+struct CTaskTurnToFace_lb { void Ctor_695120(char* e, float a, float b); }; // 0x695120
 // commands 1500-1599; written lazily: a command not written yet stops at its original case label
 // 0x496710
 char CRunningScript::ProcessCommands1500To1599(int command) {
@@ -249,6 +468,116 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         0x498444, 0x498444, 0x498444, 0x498444,
     };
     switch (command) {
+    case 0x5de: { // task wander standard (ped)
+        CollectParameters(1);
+        int ped = gScriptParams[0];
+        void* t = TaskNew_494(0x38);
+        if (t)
+            ((CTaskWanderStd_lb*)t)->Ctor_493dd0(4, (char)RandomRange_lb(0, 8), 1);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5e2: case 0x634: { // task kill char on foot (ped, target[, a, b, c])
+        CollectParameters(command == 0x5e2 ? 2 : 5);
+        int ped = gScriptParams[0];
+        char* target = gPedPool_494->AtHandle(gScriptParams[1]);
+        void* t = TaskNew_494(0x38);
+        if (t) {
+            if (command == 0x5e2)
+                ((CTaskKillPedOnFoot_lb*)t)->KillPedOnFoot(target, -1, 0, 0, 0, 1);
+            else
+                ((CTaskKillPedOnFoot_lb*)t)->KillPedOnFoot(target, -1, gScriptParams[2], gScriptParams[3], gScriptParams[4], 1);
+        }
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5f6: case 0x5f7: case 0x5f8: case 0x5f9: case 0x5fa: case 0x5fb: // (0x48d610)
+    case 0x5fc: case 0x5fd: case 0x5fe: case 0x5ff: case 0x600: case 0x601:
+        Func_48d610(command);
+        return 0;
+    case 0x605: // task play anim
+        Func_475930(command);
+        return 0;
+    case 0x612: case 0x614: { // ped (handle) named anim: flag bit 0 of +0x2e / current time (param * total)
+        CollectParameters(1);
+        char* ped = gPedPool_494->AtHandle(gScriptParams[0]);
+        char name[0x18];
+        ReadTextLabel(name, 0x18);
+        char* a = (char*)GetAnimAssociation_lb(*(void**)(ped + 0x18), name);
+        CollectParameters(1);
+        if (!a)
+            return 0;
+        if (command == 0x612) {
+            if (gScriptParams[0])
+                *(unsigned short*)(a + 0x2e) |= 1;
+            else
+                *(unsigned short*)(a + 0x2e) &= 0xfffe;
+        } else {
+            ((CAnimAssoc_lb*)a)->Func_4d8c70(*(float*)(*(char**)(a + 0x14) + 0x10) * *(float*)&gScriptParams[0]);
+        }
+        return 0;
+    }
+    case 0x619: { // ped (handle) flag bit 0 of +0x1c
+        CollectParameters(2);
+        char* ped = gPedPool_494->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1])
+            *(unsigned*)(ped + 0x1c) |= 1;
+        else
+            *(unsigned*)(ped + 0x1c) &= ~1u;
+        return 0;
+    }
+    case 0x61a: { // ped (handle) named anim total time (ms), 0 when not playing
+        CollectParameters(1);
+        char* ped = gPedPool_494->AtHandle(gScriptParams[0]);
+        char name[0x18];
+        ReadTextLabel(name, 0x18);
+        char* a = (char*)GetAnimAssociation_lb(*(void**)(ped + 0x18), name);
+        float t = 0.0f;
+        if (a)
+            t = (float)(*(float*)(*(char**)(a + 0x14) + 0x10) * 1000.0);
+        *(float*)&gScriptParams[0] = t;
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x61e: { // free type 6 script thing (handle); out of the mission cleanup
+        CollectParameters(1);
+        int h = gScriptParams[0];
+        unsigned i = GetScriptThingIndex_497(h, 6);
+        if (i <= 0x3f)
+            gScriptThings6_cc6090_lb[i] = 0;
+        if (missionCleanup)
+            gMissionEntities_497.Remove(h, 7);
+        return 0;
+    }
+    case 0x624: // increment int stat (stat, value) with the HUD message
+        CollectParameters(2);
+        IncrementStat_497((unsigned short)gScriptParams[0], *(float*)&gScriptParams[1]);
+        DisplayStatUpdate_lb(1, gScriptParams[0], *(float*)&gScriptParams[1]);
+        return 0;
+    case 0x626: // decrement stat (stat, value) with the HUD message
+        CollectParameters(2);
+        DecrementStat_lb((unsigned short)gScriptParams[0], *(float*)&gScriptParams[1]);
+        DisplayStatUpdate_lb(0, gScriptParams[0], *(float*)&gScriptParams[1]);
+        return 0;
+    case 0x633: { // task leave any car (ped)
+        CollectParameters(1);
+        int ped = gScriptParams[0];
+        void* t = TaskNew_494(0x14);
+        if (t)
+            ((CTaskLeaveAnyCar_lb*)t)->Ctor(0, 1, 0);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x639: { // task turn char to face char (ped, target)
+        CollectParameters(2);
+        int ped = gScriptParams[0];
+        char* target = gPedPool_494->AtHandle(gScriptParams[1]);
+        void* t = TaskNew_494(0x28);
+        if (t)
+            ((CTaskTurnToFace_lb*)t)->Ctor_695120(target, gF_8badf4_lb, gF_8badf8_lb);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
     case 0x611: { // condition: ped (handle) has the named anim playing
         CollectParameters(1);
         char* ped = gPedPool_494->AtHandle(gScriptParams[0]);

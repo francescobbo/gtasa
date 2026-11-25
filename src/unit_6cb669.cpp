@@ -356,6 +356,51 @@ void ExpandKeyTokens(char* s) {
     memset(s + n, 0, 400 - n);
 }
 
+// text with numbers shown now in the first message slot (the text is expanded into a buffer first, as
+// in the original, though the result is unused); with brief, also in the brief list
+// 0x6cbfa0
+void Func_6cbfa0(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6,
+                 char brief) {
+    char buf[0x320];
+    InsertNumbers_6cb9c0(text, n1, n2, n3, n4, n5, n6, buf);
+    ExpandKeyTokens(buf);
+    CStruct_ca74c0& m = gArr_ca7340[0];
+    m.field_0 = (char*)text;
+    m.field_4 = style;
+    m.field_c = gTimeMs_6cc;
+    m.field_8 = time;
+    m.num[0] = n1;
+    m.num[1] = n2;
+    m.num[2] = n3;
+    m.num[3] = n4;
+    m.num[4] = n5;
+    m.num[5] = n6;
+    m.field_28 = 0;
+    m.field_2c = brief;
+    if (brief)
+        Func_6cb890(text, n1, n2, n3, n4, n5, n6, 0);
+}
+
+// text with numbers as the big message of a style (first of its 4 slots)
+// 0x6cc080
+void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6) {
+    char buf[0x320];
+    InsertNumbers_6cb9c0(text, n1, n2, n3, n4, n5, n6, buf);
+    ExpandKeyTokens(buf);
+    CStruct_ca74c0& m = gArr_ca74c0[style][0];
+    m.field_0 = (char*)text;
+    m.field_4 = 0;
+    m.field_8 = time;
+    m.field_c = gTimeMs_6cc;
+    m.num[0] = n1;
+    m.num[1] = n2;
+    m.num[2] = n3;
+    m.num[3] = n4;
+    m.num[4] = n5;
+    m.num[5] = n6;
+    m.field_28 = 0;
+}
+
 // every queued message (0xca7340) with this text removed, the queue moved up; when it was the first,
 // the next one starts now (and goes to the brief list when flagged)
 // 0x6cc460
@@ -506,6 +551,34 @@ void Func_6cc9a0(char all) {
         InsertString_6cbb40(s, m.field_28);
         ExpandKeyTokens(s);
         SetHelpMessage_595090(s);
+    }
+}
+
+// text queued in the first free of the 8 message slots (numbers -1); the first slot starts now and, with
+// brief, goes to the brief list
+// 0x6ccaa0
+void Func_6ccaa0(const char* text, int time, short style, char brief) {
+    char buf[0x320];
+    Func_6cb690(buf, text, 0x190);
+    ExpandKeyTokens(buf);
+    short i;
+    for (i = 0; i < 8; i++)
+        if (!gArr_ca7340[i].field_0)
+            break;
+    if (i >= 8)
+        return;
+    CStruct_ca74c0& m = gArr_ca7340[i];
+    m.field_4 = style;
+    m.field_8 = time;
+    m.field_c = gTimeMs_6cc;
+    for (int k = 0; k < 6; k++)
+        m.num[k] = -1;
+    m.field_0 = (char*)text;
+    m.field_28 = 0;
+    m.field_2c = brief;
+    if (i == 0 && brief) {
+        CStruct_ca74c0& f = gArr_ca7340[0];
+        Func_6cb890(f.field_0, f.num[0], f.num[1], f.num[2], f.num[3], f.num[4], f.num[5], f.field_28);
     }
 }
 

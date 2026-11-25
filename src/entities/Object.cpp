@@ -99,6 +99,28 @@ void SetTilt_5b60d0(CMatrix* m, float angle) {
 // 0x5b61e0
 void CUnk_5b5ff0_2::Func_5b61e0(unsigned char a0) { field_140_b9 = a0; }
 
+// the object's record (0xc09ae0, 0x328 each, keyed by the object at +0x300; see 0x56c110)
+int FindRecord_5b62(int key);                   // 0x56c110
+extern char gRecords_5b62[8][0x328];            // 0xc09ae0
+struct CRecord_5b62 { void Func_56c140(); };    // 0x56c140
+struct CObjectRec_5b62 {
+    float Func_5b6260();
+    void Func_5b6280(float f);
+    char* Func_5b62a0();
+    void Func_5b62c0();
+};
+// 0x5b6260
+float CObjectRec_5b62::Func_5b6260() { return *(float*)(gRecords_5b62[FindRecord_5b62((int)this)] + 0x31c); }
+
+// 0x5b6280
+void CObjectRec_5b62::Func_5b6280(float f) { *(float*)(gRecords_5b62[FindRecord_5b62((int)this)] + 0x31c) = f; }
+
+// 0x5b62a0
+char* CObjectRec_5b62::Func_5b62a0() { return *(char**)(gRecords_5b62[FindRecord_5b62((int)this)] + 0x318); }
+
+// 0x5b62c0
+void CObjectRec_5b62::Func_5b62c0() { ((CRecord_5b62*)gRecords_5b62[FindRecord_5b62((int)this)])->Func_56c140(); }
+
 // 0x5b6470
 void CUnk_5b5ff0::Func_5b6470() { field_40 |= 12; field_140 &= 0xffff7fff; Func_5b6390(); }
 

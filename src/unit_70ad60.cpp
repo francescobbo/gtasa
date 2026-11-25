@@ -556,8 +556,32 @@ void CVehicle_70bb::Func_70d210(unsigned char id) {
         RwFrameForAllObjects_70d(f, Func_4d1e90_70d, (void*)0x1000);
 }
 
-
 void* Func_7668f0_70d(void* atomic);           // 0x7668f0 the atomic's model info
+unsigned GetAtomicFlags_70d(char* atomic);     // 0x766a00
+int GetAtomicModel_70d(void* atomic);          // 0x7668d0 (-1 none)
+struct CFindNode_70d { int kind; void* found; };
+// atomic callback: the first upgrade atomic (flag 0x800) whose model's kind (+0x12 bits 10-14) is data's
+// 0x70d520
+void* Func_70d520(void* atomic, void* data) {
+    CFindNode_70d* f = (CFindNode_70d*)data;
+    if ((GetAtomicFlags_70d((char*)atomic) & 0x800)
+        && (*(unsigned short*)((char*)Func_7668f0_70d(atomic) + 0x12) >> 10 & 0x1f) == (unsigned)f->kind) {
+        f->found = atomic;
+        return 0;
+    }
+    return atomic;
+}
+
+// frame-object callback: the first atomic (type 1) that is not an upgrade and has a model
+// 0x70d640
+void* Func_70d640(void* obj, void* data) {
+    if (*(char*)obj == 1 && !(GetAtomicFlags_70d((char*)obj) & 0x800) && GetAtomicModel_70d(obj) != -1) {
+        ((CFindNode_70d*)data)->found = obj;
+        return 0;
+    }
+    return obj;
+}
+
 void* RpClumpRemoveAtomic_70d(void* clump, void* atomic); // 0x77ecb0
 int RpAtomicDestroy_70d(void* atomic);          // 0x77e5b0
 struct CModelRef_70d { void RemoveRef(); };     // 0x4ceba0
@@ -572,6 +596,45 @@ void* Func_70d680(void* atomic, void*) {
         mi->RemoveRef();
     }
     return atomic;
+}
+
+extern unsigned short gModel_93ffec_70d; // 0x93ffec
+extern unsigned short gModel_93fff8_70d; // 0x93fff8
+extern unsigned short gModel_93fffc_70d; // 0x93fffc
+struct CVehUpg_70d {
+    int Func_70d7f0(int kind);
+    int Func_70dc60(int kind);
+};
+// the model of the vehicle's upgrade of a kind (an upgrade atomic, else for kinds 15 / 16 / 17 a model
+// fitted by handling / vehicle flags); -1 none
+// 0x70d7f0
+int CVehUpg_70d::Func_70d7f0(int kind) {
+    char* v = (char*)this;
+    CFindNode_70d f = {kind, 0};
+    RpClumpForAllAtomics_70d(*(void**)(v + 0x18), Func_70d520, &f);
+    if (f.found)
+        return GetAtomicModel_70d(f.found);
+    if (kind == 0xf) {
+        if (*(unsigned*)(v + 0x38c) & 0x80000)
+            return gModel_93ffec_70d;
+    } else if (kind == 0x10) {
+        if (*(unsigned*)(v + 0x38c) & 0x20000)
+            return gModel_93fff8_70d;
+    } else if (kind == 0x11) {
+        if (v[0x42e] & 0x10)
+            return gModel_93fffc_70d;
+    }
+    return -1;
+}
+
+// the model of the (non-upgrade) atomic on the vehicle's frame with id kind; -1 none
+// 0x70dc60
+int CVehUpg_70d::Func_70dc60(int kind) {
+    CFindNode_70d f = {kind, 0};
+    RwFrameForAllObjects_70d(GetFrameById_70d(*(void**)((char*)this + 0x18), kind), Func_70d640, &f);
+    if (f.found)
+        return GetAtomicModel_70d(f.found);
+    return -1;
 }
 
 // such atomics removed from the clump; the 15 shorts at +0x43a set to -1
@@ -1097,6 +1160,49 @@ bool CVehicleModel_712::Func_7124a0() {
         return true;
     }
     return false;
+}
+
+#include "ColModel_41a.h"
+struct CVehicleSC_7196 { bool Func_719630(); };
+extern CVehicleSC_7196* gSpecialColVehicles_cb92d8[4]; // 0xcb92d8 (vehicles with their own col model copy)
+extern CColModel_41a gColModel_cb9338[4];        // 0xcb9338
+extern float gSpecialColVals_cb9238[4][10];      // 0xcb9238 (+0 100, +0x10..+0x1c zeroed)
+void Func_417120_7196(CColModel_41a* c);         // 0x417120
+struct CColModelOps_7196 {
+    void Func_41a5a0();                          // 0x41a5a0
+    void Func_41a540(void* src);                 // 0x41a540 copied from src
+};
+struct CEntityRef_7196 { void RegisterReference(CVehicleSC_7196** ref); }; // 0x568e60
+extern char* gModelInfos_7196[];                 // 0xb12818
+// a special col model slot for the vehicle (+0x48b; flag 0x4000000 of +0x40): kept if it has one, else the
+// first free of 4 gets a copy of its model's col model; false when all are used
+// 0x719630
+bool CVehicleSC_7196::Func_719630() {
+    char* v = (char*)this;
+    signed char k = v[0x48b];
+    if (k > -1 && gSpecialColVehicles_cb92d8[k] == this)
+        return true;
+    int i;
+    for (i = 0; i < 4; i++)
+        if (!gSpecialColVehicles_cb92d8[i])
+            break;
+    if (i == 4)
+        return false;
+    *(unsigned*)(v + 0x40) |= 0x4000000;
+    v[0x48b] = (char)i;
+    gSpecialColVehicles_cb92d8[i] = this;
+    ((CEntityRef_7196*)this)->RegisterReference(&gSpecialColVehicles_cb92d8[i]);
+    CColModel_41a* c = &gColModel_cb9338[i];
+    Func_417120_7196(c);
+    if (!c->data)
+        ((CColModelOps_7196*)c)->Func_41a5a0();
+    ((CColModelOps_7196*)c)->Func_41a540(*(void**)(gModelInfos_7196[*(short*)(v + 0x22)] + 0x14));
+    gSpecialColVals_cb9238[i][0] = 100.0f;
+    gSpecialColVals_cb9238[i][4] = 0.0f;
+    gSpecialColVals_cb9238[i][5] = 0.0f;
+    gSpecialColVals_cb9238[i][6] = 0.0f;
+    gSpecialColVals_cb9238[i][7] = 0.0f;
+    return true;
 }
 
 // ---- the driver's steering / idle anims (0x719710)

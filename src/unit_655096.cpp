@@ -37,3 +37,13 @@ void Func_655130() {
         *(int*)(gRecords_ca5114[r] + 0x28) = 0;
     }
 }
+
+// a free sequence slot (flag clear, no first task): 32..63 for a mission, else 0..31; -1 if none
+// 0x655200
+int FindFreeSequence_655200(char missionCleanup) {
+    int i = missionCleanup ? 0x20 : 0, end = missionCleanup ? 0x40 : 0x20;
+    for (; i < end; i++)
+        if (!gFlags_ca50c0[i] && !*(int*)(gRecords_ca5114[i] + 4))
+            return i;
+    return -1;
+}

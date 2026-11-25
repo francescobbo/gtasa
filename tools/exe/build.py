@@ -61,17 +61,20 @@ CRT_MANUAL = {0x8573b4: "_fread", 0x8534bd: "??3@YAXPAX@Z", 0x8533b5: "??_V@YAXP
               0x85b709: "__CItanh", 0x85b71a: "__CIfmod", 0x85be70: "_strlen"}
 
 # Run milestones (test only): the first call of each function logs its label (runtime.c, int3 patch).
-MARKS = {0x56b890: "FIRST_FRAME"}
+MARKS = {0x56b890: "FIRST_FRAME",  # first in-game world render (0x54ecc0, fade not full)
+         0x637290: "FIRST_PRESENT@FIRST_FRAME#2"}  # frame-end present; its 2nd call after FIRST_FRAME = first present done; counts frames
 
 # Temporary shims (not decompilation; never in src/): address -> (callee-popped arg bytes, return
 # kind 'v' void / 'i' eax = value / 'f' fldz, value, reason). Each logs "SHIM <addr>" on its first call.
 # SHIMS entries that apply even though src defines the function (force_shims patches our code).
-FORCED_SHIMS = set()  # e.g. {0x513970}: the audio service was forced off while 0x4e9d60 crashed
+FORCED_SHIMS = {0x59c440}  # the HUD draw: ~15 of its sub-draws are unwritten; not needed to reach / show the intro
 SHIMS = {
     0x590490: (0, "v", 0, "menu settings save: would write gta_sa.set into the game prefix, which runs must not touch"),
     0x5985a0: (0, "v", 0, "HUD: script texts (+0x469980 script rectangles), not needed to load"),
     0x598790: (0, "v", 0, "HUD: subtitles / big messages, not needed to load"),
     0x5998d0: (0, "v", 0, "HUD: help box, not needed to load"),
+    0x59c440: (0, "v", 0, "TEMPORARY, FORCED over our definition: the HUD draw (radar, texts, help, subtitles...); 15 of its sub-draws are unwritten (0x595890 0x596520 0x5966f0 0x597240 0x597560 0x597b40 0x598c10 0x59a0f0 0x59a7f0 0x59b2f0 0x59f6f0 0x5a2f10 0x444250 0x5512e0)"),
+    0x597b40: (0, "v", 0, "HUD: help message box (text 0xc358c8, 2616 b; from the after-fade HUD 0x59c440), like the other HUD sub-draws not needed to reach the intro"),
     0x5992a0: (0, "v", 0, "HUD: main HUD (radar, weapon, money), not needed to load"),
     0x4e1900: (4, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
     0x4e0f40: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),

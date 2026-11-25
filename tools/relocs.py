@@ -167,7 +167,20 @@ def _scan(path, out, lo, hi):
             while text.count("(") < text.count(")") and j > 0:
                 j -= 1
                 text = re.sub(r"//.*", "", lines[j]) + " " + text
-            m = re.search(r"([~\w:]+)\s*\(", text) or re.search(r"([\w:]+)\s*(?:\[[^\]]*\]\s*)*(?:=[^;]*)?;", text)
+            if "(" not in text and re.search(r"[\w\]]\s*,\s*\**\s*\w", re.sub(r"\{[^}]*\}|\[[^\]]*\]", "", text)) \
+                    and not re.match(r"\s*(?:class|struct|union|enum)\b", text):
+                # several declarators (`extern int a, b, c; // 0x.. 0x.. 0x..`): pair them in order with the
+                # comment's addresses; on a count mismatch none (the last name used to get the first address)
+                body = re.sub(r"\{[^}]*\}|\[[^\]]*\]|=[^,;]*", "", text).rstrip().rstrip(";")
+                names = [re.findall(r"(\w+)\s*$", part)[0] for part in body.split(",") if re.findall(r"(\w+)\s*$", part)]
+                addrs = [int(a, 16) for a in re.findall(r"0x([0-9a-fA-F]{6,8})", line.split("//", 1)[1])]
+                if len(names) == len(addrs):
+                    for n_, a in zip(names, addrs):
+                        if lo <= a < hi:
+                            out[(tuple(c for c, _ in stack), n_)].add(a)
+                m = None
+            else:
+                m = re.search(r"([~\w:]+)\s*\(", text) or re.search(r"([\w:]+)\s*(?:\[[^\]]*\]\s*)*(?:=[^;]*)?;", text)
             if m and not re.match(r"\s*(?:class|struct|union|enum)\b", text):
                 parts = m.group(1).split("::")
                 scopes = tuple(c for c, _ in stack) + tuple(parts[:-1])

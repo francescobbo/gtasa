@@ -105,8 +105,10 @@ def main():
             print("  called from " + sym(int(f[1], 16)))
         elif f[0] == "FRAME":
             print("    " + sym(int(f[1], 16)))
-        elif f[0] == "FIRST_FRAME":  # build.py MARKS
-            print(f"MILESTONE {f[0]} (first call of {sym(int(f[1], 16))})")
+        elif f[0].startswith("FIRST_"):  # build.py MARKS: label addr ms
+            print(f"MILESTONE {f[0]} at {f[2] if len(f) > 2 else '?'} ms (call of {sym(int(f[1], 16))})")
+        elif f[0] == "MARKCOUNT":
+            print(f"  {f[1]} counted {f[2]} (frames) by {f[3]} ms")
     if skipped:
         print(f"{len(skipped)} original static initializers skipped (not implemented), first {skipped[0]}")
     return 0

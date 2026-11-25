@@ -137,6 +137,42 @@ struct CTask656_d18 {
     void Func_656ee0(char* ped); // 0x656ee0
 };
 struct CTaskMgr_d18 { CTask* FindTaskByTypeInSlot(int slot, int type); }; // 0x6ad990
+struct CUnk_c019a8_lb8 {
+    bool Func_567bf0(int a0, int a1, int a2); // 0x567bf0 (always false)
+};
+extern CUnk_c019a8_lb8 g_c019a8_lb8;         // 0xc019a8
+extern const char gUsedInScript_8a3808_lb8[]; // 0x8a3808 "Used in script..."
+struct CVehPool_lb8 {
+    char* GetAt(int i); // 0x41dae0 (0 when the slot is free)
+    char* objects;
+    signed char* flags;
+    int size;
+};
+extern CVehPool_lb8* gVehPool_lb8; // 0xc018ac
+struct CVehicle_lb8 {
+    int Func_70b040();    // 0x70b040 vehicle kind
+    char CanBeDeleted();  // 0x70b150
+};
+struct CVector_lb8 {
+    float x, y, z;
+    float Magnitude(); // 0x408600
+};
+void Func_43cde0_lb8(char* ped);              // 0x43cde0
+void Func_43d3e0_lb8(int a);                  // 0x43d3e0
+bool Func_43d630_lb8(const char* name, char* ped); // 0x43d630
+struct CUnk_c019a8b_lb8 {
+    bool Func_567c00(int a0, int a1, int a2); // 0x567c00 (always false)
+};
+extern CUnk_c019a8b_lb8 g_c019a8b_lb8;        // 0xc019a8
+struct CVehPoolH_lb8 { char* AtHandle(int h); }; // 0x4049b0
+extern CVehPoolH_lb8* gVehPoolH_lb8;          // 0xc018ac
+void Func_4a1850_lb8(const char* name);       // 0x4a1850
+void Func_4a1b80_lb8(const char* name);       // 0x4a1b80
+extern int g_b12038_lb8;                      // 0xb12038
+extern int g_b11b60_lb8[];                    // 0xb11b60
+int  Func_4a0cd0_lb8(int a);                  // 0x4a0cd0
+struct CTask6c16e0_lb8 { void Func_6c16e0(char* ped, char flag); }; // 0x6c16e0
+struct CPedIntel_lb8 { CTask6c16e0_lb8* Func_61d390(char a); }; // 0x61d390
 // commands 1800-1899; written lazily: a command not written yet stops at its original case label
 // 0x472860
 char CRunningScript::ProcessCommands1800To1899(int command) {
@@ -156,6 +192,108 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         0x474606, 0x474606, 0x47456c, 0x4745bd,
     };
     switch (command) {
+    case 0x736: // condition: 0x567bf0 (model, 1, "Used in script") -- always false
+        CollectParameters(1);
+        UpdateCompareFlag(g_c019a8_lb8.Func_567bf0((unsigned short)gScriptParams[0], 1, (int)gUsedInScript_8a3808_lb8));
+        return 0;
+    case 0x73e: { // random car in sphere, no save (x, y, z, radius, model; <0 any deletable) -> nearest handle or -1
+        CollectParameters(5);
+        float px = *(float*)&gScriptParams[0], py = *(float*)&gScriptParams[1], pz = *(float*)&gScriptParams[2];
+        float r = *(float*)&gScriptParams[3];
+        float best = 9999.900390625f;
+        int found = -1;
+        CVehPool_lb8* pool = gVehPool_lb8;
+        for (int i = pool->size; i;) {
+            i--;
+            char* v = pool->GetAt(i);
+            if (!v)
+                continue;
+            int k = ((CVehicle_lb8*)v)->Func_70b040();
+            if (k != 1 && k != 2)
+                continue;
+            if (*(unsigned char*)(v + 0x428) & 1)
+                continue;
+            if (*(short*)(v + 0x22) != gScriptParams[4]
+                && (gScriptParams[4] >= 0 || !((CVehicle_lb8*)v)->CanBeDeleted()))
+                continue;
+            float* p = *(float**)(v + 0x14) ? *(float**)(v + 0x14) + 12 : (float*)(v + 4);
+            CVector_lb8 d = {p[0] - px, p[1] - py, p[2] - pz};
+            float dist = d.Magnitude();
+            if (r > dist && best > dist) {
+                best = dist;
+                found = ((v - pool->objects) / 0xa18 << 8) + (unsigned char)pool->flags[(v - pool->objects) / 0xa18];
+            }
+        }
+        gScriptParams[0] = found;
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x70a: // (0x470360)
+        Func_470360(command);
+        return 0;
+    case 0x70b: { // ped (handle): its 0x61d390(0) task gets 0x6c16e0(ped, param 1 != 0)
+        CollectParameters(2);
+        char* ped = gPedPool_d18->AtHandle(gScriptParams[0]);
+        char f = gScriptParams[1] != 0;
+        if (((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0))
+            ((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0)->Func_6c16e0(ped, f);
+        return 0;
+    }
+    case 0x717: // 0x43cde0 (ped handle)
+        CollectParameters(1);
+        Func_43cde0_lb8(gPedPool_d18->AtHandle(gScriptParams[0]));
+        return 0;
+    case 0x719: // 0x43d3e0 (0)
+        Func_43d3e0_lb8(0);
+        return 0;
+    case 0x71a: { // condition: 0x43d630 (label, ped handle)
+        CollectParameters(1);
+        char* ped = gPedPool_d18->AtHandle(gScriptParams[0]);
+        char s[8];
+        ReadTextLabel(s, 8);
+        UpdateCompareFlag(Func_43d630_lb8(s, ped));
+        return 0;
+    }
+    case 0x72d: // (0x48df60)
+        Func_48df60(command);
+        return 0;
+    case 0x735: // condition: 0x567c00 (model, 1, "Used in script") -- always false
+        CollectParameters(1);
+        UpdateCompareFlag(g_c019a8b_lb8.Func_567c00((unsigned short)gScriptParams[0], 1, (int)gUsedInScript_8a3808_lb8));
+        return 0;
+    case 0x73b: { // vehicle (handle) +0x3db bit 6 = !param
+        CollectParameters(2);
+        char* v = gVehPoolH_lb8->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1])
+            v[0x3db] &= 0xbf;
+        else
+            v[0x3db] |= 0x40;
+        return 0;
+    }
+    case 0x75d: case 0x75e: { // 0x4a1850 / 0x4a1b80 (16-char label)
+        char s[0x10];
+        ReadTextLabel(s, 0x10);
+        if (command == 0x75d)
+            Func_4a1850_lb8(s);
+        else
+            Func_4a1b80_lb8(s);
+        return 0;
+    }
+    case 0x75f: // -> 0xb12038
+        gScriptParams[0] = g_b12038_lb8;
+        StoreParameters(1);
+        return 0;
+    case 0x760: // 0xb11b60[param]
+        CollectParameters(1);
+        gScriptParams[0] = g_b11b60_lb8[gScriptParams[0]];
+        StoreParameters(1);
+        return 0;
+    case 0x761: // 0x4a0cd0 (param) -> value
+        CollectParameters(1);
+        gScriptParams[0] = Func_4a0cd0_lb8(gScriptParams[0]);
+        StoreParameters(1);
+        return 0;
+    case 0x749: // as 0x708
     case 0x708: { // (decision maker, a): 0x6209c0
         CollectParameters(2);
         int i = GetScriptThingIndex_d18(gScriptParams[0], 7);

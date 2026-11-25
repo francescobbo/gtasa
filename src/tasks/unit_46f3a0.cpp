@@ -482,6 +482,74 @@ CNamePair_697::CNamePair_697() {
     name2[0] = 0;
 }
 
+struct CPoolT_4703 { char* objects; signed char* flags; };
+extern CPoolT_4703* gPedPoolT_4703;    // 0xc018a8
+extern CPoolT_4703* gObjectPoolT_4703; // 0xc018b4
+static char* AtHandle_4703(CPoolT_4703* p, int h, int size) {
+    return p->flags[h >> 8] == (char)h ? p->objects + (h >> 8) * size : 0;
+}
+void* TaskNew_4703(unsigned size);     // 0x639c00
+struct CTaskHold_4703 {
+    void Ctor(void* e, CVector* offset, char bone, char flags, int animId, int animGroup, bool b); // 0x6bf5a0 CTaskSimpleHoldEntity
+};
+struct CTaskPickUp_4703 {
+    void Ctor(void* e, CVector* offset, char bone, char flags, const char* anim, const char* block, int animFlags); // 0x6bf670
+};
+struct CTaskAffect_4703 {
+    void Ctor(char a0, int a1, int a2); // 0x6bf460 CTaskSimpleAffectSecondaryBehaviour
+};
+struct CTaskMgr_4703 {
+    void SetTaskSecondary(void* t, int slot); // 0x6adda0
+};
+int  GetScriptedTaskSlot_4703();                    // 0x624ec0
+struct CScriptedTasks_4703 {
+    void Func_624d60(char* ped, int command, void* task); // 0x624d60
+};
+extern char gScriptedTasks_c98580_4703[][0x14];     // 0xc98580
+struct CSequence_4703 {
+    bool AddTask(void* t); // 0x6550a0
+};
+extern char gSequences_ca5108_4703[][0x40];         // 0xca5108
+extern int gOpenSequence_946bb8_4703;               // 0x946bb8
+// the hold / pick-up object task commands (0x70a, 0x9a0): ped (-1: the open sequence), object, offset, bone,
+// flags, anim / block ("NULL" either: a plain hold), animated pick-up when param 0 of the last read; 0x70a
+// as a secondary task (slot 4)
+// 0x470360
+void CRunningScript::Func_470360(int command) {
+    CollectParameters(7);
+    int pedHandle = gScriptParams[0];
+    char* obj = AtHandle_4703(gObjectPoolT_4703, gScriptParams[1], 0x19c);
+    CVector off = {*(float*)&gScriptParams[2], *(float*)&gScriptParams[3], *(float*)&gScriptParams[4]};
+    char bone = (char)gScriptParams[5];
+    char flags = (char)gScriptParams[6];
+    char anim[0x18];
+    ReadTextLabel(anim, 0x18);
+    char block[0x10];
+    ReadTextLabel(block, 0x10);
+    bool hold = !strcmp(anim, "NULL") || !strcmp(block, "NULL");
+    CollectParameters(1);
+    int animFlags = gScriptParams[0] ? 0x10 : 0x18;
+    void* t = TaskNew_4703(0x3c);
+    if (t) {
+        if (hold)
+            ((CTaskHold_4703*)t)->Ctor(obj, &off, bone, flags, 0xbf, 0, 0);
+        else
+            ((CTaskPickUp_4703*)t)->Ctor(obj, &off, bone, flags, anim, block, animFlags);
+    }
+    if (pedHandle != -1) {
+        char* ped = AtHandle_4703(gPedPoolT_4703, pedHandle, 0x7c4);
+        ((CTaskMgr_4703*)(*(char**)(ped + 0x47c) + 4))->SetTaskSecondary(t, command == 0x70a ? 4 : 0);
+        ((CScriptedTasks_4703*)gScriptedTasks_c98580_4703[GetScriptedTaskSlot_4703()])->Func_624d60(ped, command, t);
+        return;
+    }
+    if (command != 0x70a)
+        return;
+    void* s = TaskNew_4703(0x14);
+    if (s)
+        ((CTaskAffect_4703*)s)->Ctor(1, 4, (int)t);
+    ((CSequence_4703*)gSequences_ca5108_4703[gOpenSequence_946bb8_4703])->AddTask(s);
+}
+
 // 0x4706a0
 CUnk_46f3a0* CUnk_46f3a0::Func_4706a0() { Func_46f930(); return this; }
 
@@ -562,6 +630,46 @@ extern char gString_b12020_470[];                // 0xb12020
 void StrUpper_470(char* s);                      // 0x735d70 (a-z upper-cased in place)
 void Func_45e650_470(int number);                // 0x45e650 car recording requested
 bool Func_45e690_470(int number);                // 0x45e690 car recording loaded
+struct CObject_lb9 {
+    void Func_5b6280(float f); // 0x5b6280
+    char* Func_5b62a0();       // 0x5b62a0 an entity of the object
+    void Func_5b62c0();        // 0x5b62c0
+};
+struct CObjectPool_lb9 {
+    char* AtHandle(int h); // 0x46a0d0
+};
+extern CObjectPool_lb9* gObjectPool_lb9; // 0xc018b4
+struct CPoolRaw_lb9 {
+    char* objects;
+    signed char* flags;
+};
+extern CPoolRaw_lb9* gVehPool_lb9;    // 0xc018ac
+extern CPoolRaw_lb9* gPedPool_lb9;    // 0xc018a8
+extern CPoolRaw_lb9* gObjPoolRaw_lb9; // 0xc018b4
+struct CAudio_lb9 {
+    char* Func_513350(); // 0x513350
+};
+extern CAudio_lb9 gAudio_lb9;          // 0x93c998
+char* GetPad_lb9(int i);               // 0x550530
+int  Func_586840_lb9(const char* name, int type); // 0x586840 navigation zone index by name
+extern char gZones_lb9[][0x20];        // 0xc309bc (+0: zone info index, word)
+extern unsigned char gZoneInfos_lb9[][0x11]; // 0xc2eff8
+struct CWeaponInfo_lb9 { int f0, f4, f8, fc, f10, slot; }; // +0xc, +0x14 read here
+CWeaponInfo_lb9* GetWeaponInfo_lb9(int type, char skill); // 0x7771e0
+int  Func_4a0d60_lb9(int a, int b);    // 0x4a0d60
+struct CPlayerData_lb9 { void Func_5bbec0(int tex, int model, int slot); }; // 0x5bbec0
+extern char gPlayerInfos_lb9[][0x190]; // 0xc100d0
+char* Func_4a0d20_lb9(int i);          // 0x4a0d20
+void Func_4a1fe0_lb9(int a, int b);    // 0x4a1fe0
+void Func_4a11d0_lb9();                // 0x4a11d0
+struct CObjectF_lb9 { float Func_5b6260(); }; // 0x5b6260
+extern int g_c09ad8_lb9;               // 0xc09ad8
+extern char g_94bd45_lb9;              // 0x94bd45
+void* TaskNew_lb9(unsigned size);      // 0x639c00
+struct CTask6c32b0_lb9 { void Ctor_6c32b0(void* e, float a, float b); }; // 0x6c32b0
+struct CTaskKill_lb9 { void* KillPedOnFoot(char* target, int time, int a, int b, int c, int d); }; // 0x640c70
+struct CPedPoolH_lb9 { char* AtHandle(int h); }; // 0x4049e0
+extern CPedPoolH_lb9* gPedPoolH_lb9;   // 0xc018a8
 // commands 1900-1999; written lazily: a command not written yet stops at its original case label
 // 0x4708b0
 char CRunningScript::ProcessCommands1900To1999(int command) {
@@ -581,6 +689,149 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         0x471e33, 0x471e78, 0x470949, 0x470949,
     };
     switch (command) {
+    case 0x76d: { // zone (label) info byte (param) -> value
+        char name[8];
+        ReadTextLabel(name, 8);
+        CollectParameters(1);
+        short z = (short)Func_586840_lb9(name, 2);
+        unsigned short zi = *(unsigned short*)gZones_lb9[z];
+        gScriptParams[0] = gZoneInfos_lb9[zi][gScriptParams[0]];
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x781: case 0x782: { // weapon info (type) +0xc / slot (+0x14)
+        CollectParameters(1);
+        CWeaponInfo_lb9* w = GetWeaponInfo_lb9(gScriptParams[0], 1);
+        gScriptParams[0] = command == 0x781 ? w->fc : w->slot;
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x783: // 0x4a0d60 (a, b) -> value
+        CollectParameters(2);
+        gScriptParams[0] = Func_4a0d60_lb9(gScriptParams[0], gScriptParams[1]);
+        StoreParameters(1);
+        return 0;
+    case 0x784: // player (index) data +8: 0x5bbec0 (texture, model, slot)
+        CollectParameters(4);
+        (*(CPlayerData_lb9**)(gPlayerInfos_lb9[gScriptParams[0]] + 8))->Func_5bbec0(gScriptParams[1], gScriptParams[2], gScriptParams[3]);
+        return 0;
+    case 0x78c: { // string var = 0x4a0d20 (param) (8 chars)
+        CollectParameters(1);
+        char* s = Func_4a0d20_lb9(gScriptParams[0]);
+        int* v = GetPointerToScriptVariable(2);
+        strncpy((char*)v, s, 8);
+        return 0;
+    }
+    case 0x790: // 0x4a1fe0 (param, 0)
+        CollectParameters(1);
+        Func_4a1fe0_lb9(gScriptParams[0], 0);
+        return 0;
+    case 0x794: // 0x4a11d0
+        Func_4a11d0_lb9();
+        return 0;
+    case 0x796: // object (handle) 0x5b6260 -> float
+        CollectParameters(1);
+        *(float*)&gScriptParams[0] = ((CObjectF_lb9*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->Func_5b6260();
+        StoreParameters(1);
+        return 0;
+    case 0x79d: case 0x79e: case 0x79f: // 0xc09ad8 = 1 / 2 / 0, 0x94bd45 = 0 / 0 / 1
+        g_c09ad8_lb9 = command == 0x79d ? 1 : command == 0x79e ? 2 : 0;
+        g_94bd45_lb9 = command == 0x79f;
+        return 0;
+    case 0x7a3: { // task 0x6c32b0 (ped, target ped, a, b)
+        CollectParameters(4);
+        int ped = gScriptParams[0];
+        float a = *(float*)&gScriptParams[2], b = *(float*)&gScriptParams[3];
+        char* other = gPedPoolH_lb9->AtHandle(gScriptParams[1]);
+        void* t = TaskNew_lb9(0x18);
+        if (t)
+            ((CTask6c32b0_lb9*)t)->Ctor_6c32b0(other, a, b);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x7a5: { // task kill char on foot (ped, target, time)
+        CollectParameters(3);
+        int ped = gScriptParams[0];
+        char* other = gPedPoolH_lb9->AtHandle(gScriptParams[1]);
+        void* t = TaskNew_lb9(0x38);
+        if (t)
+            ((CTaskKill_lb9*)t)->KillPedOnFoot(other, gScriptParams[2], 0, 0, 0, 1);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x7cb: { // ped (handle) +0x474 bit 5 = !param
+        CollectParameters(2);
+        char* ped = gPedPoolH_lb9->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1])
+            *(unsigned*)(ped + 0x474) &= ~0x20u;
+        else
+            *(unsigned*)(ped + 0x474) |= 0x20;
+        return 0;
+    }
+    case 0x797: // object (handle) 0x5b6280 (float)
+        CollectParameters(2);
+        ((CObject_lb9*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->Func_5b6280(*(float*)&gScriptParams[1]);
+        return 0;
+    case 0x798: { // object (handle): the entity 0x5b62a0 -> its handle as vehicle, ped or object (others -1)
+        CollectParameters(1);
+        char* e = ((CObject_lb9*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->Func_5b62a0();
+        gScriptParams[0] = gScriptParams[1] = gScriptParams[2] = -1;
+        if (e) {
+            switch (e[0x36] & 7) {
+            case 2: {
+                int i = (e - gVehPool_lb9->objects) / 0xa18;
+                gScriptParams[0] = (i << 8) + (unsigned char)gVehPool_lb9->flags[i];
+                break;
+            }
+            case 3: {
+                int i = (e - gPedPool_lb9->objects) / 0x7c4;
+                gScriptParams[1] = (i << 8) + (unsigned char)gPedPool_lb9->flags[i];
+                break;
+            }
+            case 4: {
+                int i = (e - gObjPoolRaw_lb9->objects) / 0x19c;
+                gScriptParams[2] = (i << 8) + (unsigned char)gObjPoolRaw_lb9->flags[i];
+                break;
+            }
+            }
+        }
+        StoreParameters(3);
+        return 0;
+    }
+    case 0x799: // object (handle) 0x5b62c0
+        CollectParameters(1);
+        ((CObject_lb9*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->Func_5b62c0();
+        return 0;
+    case 0x7b1: { // audio 0x513350 record (param <0, >0 or 0) -> 3 values (-1 when none)
+        CollectParameters(1);
+        int p = gScriptParams[0];
+        char* c = gAudio_lb9.Func_513350();
+        if (!*(int*)(c + 0xa0)) {
+            gScriptParams[0] = gScriptParams[1] = gScriptParams[2] = -1;
+        } else if (p != 0) {
+            int k = p < 0 ? p + 10 : p + 9;
+            gScriptParams[0] = *(int*)(c + k * 8);
+            gScriptParams[1] = *(int*)(c + k * 8 + 4);
+            gScriptParams[2] = *(int*)(c + 0xa8);
+        } else {
+            int e = *(int*)(c + 0x50), a = *(int*)(c + 0x48);
+            if (e && *(int*)(c + 0xa8) && !((e < 0 ? -e : e) > (a < 0 ? -a : a))) {
+                gScriptParams[0] = e;
+                gScriptParams[1] = *(int*)(c + 0x54);
+                gScriptParams[2] = *(int*)(c + 0xa8);
+            } else {
+                gScriptParams[0] = a;
+                gScriptParams[1] = *(int*)(c + 0x4c);
+                gScriptParams[2] = *(int*)(c + 0xa8) - 1;
+            }
+        }
+        StoreParameters(3);
+        return 0;
+    }
+    case 0x7cc: // pad (index) +0x119 = !param
+        CollectParameters(2);
+        GetPad_lb9(gScriptParams[0])[0x119] = gScriptParams[1] ? 0 : 1;
+        return 0;
     case 0x7af: // get player group (player) -> group handle
         CollectParameters(1);
         gScriptParams[0] = GetScriptHandle_470(*(int*)(*(char**)(*(char**)gPlayers_470[gScriptParams[0]] + 0x480) + 0x38), 8);

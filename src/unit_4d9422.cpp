@@ -195,6 +195,10 @@ CUnk_4d9422_3* CUnk_4d9422_3::Func_4db970(CUnk_4d9422_3* p0) {
     return this;
 }
 
+// the default anim association callback: does nothing
+// 0x4db9e0
+void DefaultAnimCB_4db9e0(void*, void*) {}
+
 extern int g_bd6f4c_4db; // 0xbd6f4c: rw plugin offset of the clump's anim blend data
 bool Func_4e0670(void* clump); // 0x4e0670
 // the clump's first anim association (its list link is at +0x4), 0 without

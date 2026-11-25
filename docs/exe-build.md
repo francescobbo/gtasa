@@ -105,14 +105,17 @@ is `push rec; call _gta_shim; add esp,4; [mov eax,v | fldz]; ret n`; `gta_shim` 
 is overridden by it (build warning). Current shims: the settings save 0x590490 (it writes
 `gta_sa.set` under the prefix, and runs must not change files there).
 The HUD sub-draws of
-0x599b80 (0x5985a0, 0x598790, 0x5998d0, 0x5992a0) are shimmed too: they draw nothing needed to load. Entries marked TEMPORARY stand in for audio runtime functions the audio agent is writing; each definition overrides its shim. The audio engine wrappers (events, radio) are written now, so their shims were dropped. `FORCED_SHIMS` (empty now) makes a shim apply over our own definition: `force_shims` patches a copy of the defining object so the function starts with the shim's `ret` (no SHIM log line); used for the audio service 0x513970 while it crashed.
+0x599b80 (0x5985a0, 0x598790, 0x5998d0, 0x5992a0) and the help box 0x597b40 are shimmed too: they draw nothing needed to load. Entries marked TEMPORARY stand in for audio runtime functions the audio agent is writing; each definition overrides its shim. The audio engine wrappers (events, radio) are written now, so their shims were dropped. `FORCED_SHIMS` (now the HUD draw 0x59c440, whose sub-draws are mostly unwritten) makes a shim apply over our own definition: `force_shims` patches a copy of the defining object so the function starts with the shim's `ret` (no SHIM log line); used for the audio service 0x513970 while it crashed.
 
 ### Milestones (test only)
 
 `MARKS` in `build.py` maps an original address to a label (now `0x56b890: FIRST_FRAME`, the first
-in-game frame). `stubs.obj` exports `_gta_marks` ({our function or its stub, label} pairs); at
+in-game world render, and `0x637290: FIRST_PRESENT@FIRST_FRAME#2`: a dependent label only counts calls
+after its dependency fired and logs at the n-th; it stays armed (int3 restored by a single step) and its
+count is logged as `MARKCOUNT <name> <n> <ms>` with every DUMP, i.e. on a stop: the frames presented). Lines
+carry the ms since start. `stubs.obj` exports `_gta_marks` ({our function or its stub, label} pairs); at
 startup `runtime.c` replaces the first byte of each with `int3`, and a vectored handler logs
-`<label> <addr>` at the first call, puts the byte back and resumes there (behaviour unchanged).
+`<label> <addr> <ms>` at the first call, puts the byte back and resumes there (behaviour unchanged).
 `next` prints it as `MILESTONE`.
 
 ### Scripted input (test only)
@@ -152,7 +155,7 @@ our code calls the function under a mangled name, that name is an alias at the s
 ### Symbol resolution (our undefined externs)
 
 In order: defined by another unit → libraries (`libcmt`, SDK libs: their symbol tables are read)
-→ `// 0x...` declaration comments (`relocs.decl_addresses`) (also a one-line `struct X { R F(...); }; // 0x...` with exactly one method, and member `operator new` / `operator delete` / `new[]` / `delete[]`) → vtables from `build/classes.tsv`
+→ `// 0x...` declaration comments (`relocs.decl_addresses`) (also `extern T a, b, c; // 0x.. 0x.. 0x..` paired in order (before, the last name got the first address), a one-line `struct X { R F(...); }; // 0x...` with exactly one method, and member `operator new` / `operator delete` / `new[]` / `delete[]`) → vtables from `build/classes.tsv`
 → relocation analysis: for each annotated function that matches byte-for-byte, the original's
 bytes at each relocation give the target → `_<hex>` name suffix. An address that is an
 original `jmp [IAT]` thunk becomes an import (our headers declare e.g. `ov_read` without

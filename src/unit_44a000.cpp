@@ -388,6 +388,15 @@ bool Func_44ab80(short a0) { return g_9e3b0d[a0].field_0 == 5; }
 // 0x44aba0
 void SetGarageFlag2_44aba0(short i) { gGarages_9e3ac0[i][0x4e] |= 2; }
 
+// flag 2 cleared; a type 0xb garage with its door state 0 gets state 3
+// 0x44abc0
+void ClearGarageFlag2_44abc0(short i) {
+    char* g = gGarages_9e3ac0[i];
+    g[0x4e] &= 0xfd;
+    if (g[0x4c] == 0xb && g[0x4d] == 0)
+        g[0x4d] = 3;
+}
+
 // the garage's door state (+0x4d) is 1 or 4
 // 0x44abf0
 bool IsGarageDoorState1Or4_44abf0(short i) {
@@ -2383,6 +2392,72 @@ void COnscreenTimer_450::Process() {
     }
     if (secs < *(unsigned*)(b + 0x3c) && !g_bfc485_4504)
         gAudio_4504.Func_512f80(0x21, 0.0f, 1.0f);
+}
+
+// the on-screen timer / counters' script commands (0xc0fd80; layout as for 0x4503a0)
+struct COnscreenCmds_450 {
+    void Func_4505c0(int var, const char* label, bool down);
+    void Func_450610(int var, int type, const char* label, int slot);
+    void Func_4506e0(int var);
+    void Func_450700(int var);
+};
+// the timer (one) on script variable var with a text label, counting down when down; nothing if one is on
+// 0x4505c0
+void COnscreenCmds_450::Func_4505c0(int var, const char* label, bool down) {
+    char* t = (char*)this;
+    for (unsigned short i = 0; i < 1; i++, t += 0x40) {
+        if (*(int*)t)
+            continue;
+        *(int*)t = var;
+        t[0x39] = down;
+        if (label)
+            strncpy(t + 4, label, 10);
+        else
+            t[4] = 0;
+        return;
+    }
+}
+
+// counter slot (var, display type, text label) unless the slot is in use
+// 0x450610
+void COnscreenCmds_450::Func_450610(int var, int type, const char* label, int slot) {
+    char* c = (char*)this + 0x40 + (unsigned short)slot * 0x44;
+    if (*(int*)c)
+        return;
+    *(int*)c = var;
+    if (label)
+        strncpy(c + 8, label, 10);
+    else
+        c[8] = 0;
+    *(int*)(c + 4) = 0;
+    *(short*)(c + 0x12) = (short)type;
+    *(short*)(c + 0x3f) = 0x301;
+}
+
+// the timer on var cleared
+// 0x4506e0
+void COnscreenCmds_450::Func_4506e0(int var) {
+    char* t = (char*)this;
+    if (*(int*)t != var)
+        return;
+    *(int*)t = 0;
+    t[4] = 0;
+    *(short*)(t + 0x38) = 0x100;
+}
+
+// every counter on var cleared
+// 0x450700
+void COnscreenCmds_450::Func_450700(int var) {
+    char* c = (char*)this + 0x40;
+    for (int n = 4; n; n--, c += 0x44) {
+        if (*(int*)c != var)
+            continue;
+        *(int*)c = 0;
+        *(int*)(c + 4) = 0;
+        c[8] = 0;
+        *(short*)(c + 0x12) = 0;
+        c[0x3e] = 0;
+    }
 }
 
 // 0x450820

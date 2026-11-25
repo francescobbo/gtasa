@@ -81,7 +81,16 @@ unsigned CdStreamSync_4064e0(int ch) {
     if (gField_95bbdc) {
         if (c->count) {
             c->waiting = 1;
-            WaitForSingleObject(c->hSync, INFINITE);
+            // The original waits INFINITE. Its check-then-flag races with the reader thread's
+            // clear-then-test (count = 0, then `if (waiting)`): when the thread finishes in between,
+            // nobody releases the semaphore. Under Wine that hung LoadScene about 1 run in 4, so we
+            // re-check every 10 ms and take a late release that may still have come.
+            while (WaitForSingleObject(c->hSync, 10) == WAIT_TIMEOUT) {
+                if (!c->count) {
+                    WaitForSingleObject(c->hSync, 0);
+                    break;
+                }
+            }
         }
         c->busy = 0;
         return c->status;
@@ -136,7 +145,12 @@ void SyncAllChannels() {
         if (gField_95bbdc) {
             if (c->count) {
                 c->waiting = 1;
-                WaitForSingleObject(c->hSync, INFINITE);
+                while (WaitForSingleObject(c->hSync, 10) == WAIT_TIMEOUT) { // see CdStreamSync_4064e0
+                    if (!c->count) {
+                        WaitForSingleObject(c->hSync, 0);
+                        break;
+                    }
+                }
             }
             c->busy = 0;
         } else if (gField_95bbe0 && c->hFile) {

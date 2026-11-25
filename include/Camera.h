@@ -40,6 +40,8 @@ public:
     void Func_519b00();
     void Func_518880(void* rwCamera);
     void Func_5172f0(float time, short dir); // 0x5172f0: start a screen fade (dir 1 = to clear)
+    void GetScreenRect_517220(struct CRect* r); // 0x517220 the picture area (without the widescreen borders)
+    void DrawBorders_521770();                  // 0x521770 the black widescreen borders
     void Func_517d00();                      // 0x517d00: fade step
     void Func_517e30();                      // 0x517e30: sound fade step
     char pad_18[0x2a - 0x18];

@@ -3496,6 +3496,104 @@ void LoadingScreenStep_59d660() {
     RenderLoadingScreen_59ce60(-1);
 }
 
+// script menus (0x418 bytes each): +0x40 type, +0x41 row labels (10 chars, 12 per column of 4),
+// +0x224 / +0x2e4 per-row numbers, +0x3a4 column headers (10 each), +0x3cc title, +0x3e2 row flags,
+// +0x3ee / +0x3f2 per-column alignment / colour, +0x3f6 rows, +0x3f7 columns, +0x3f8 interactive,
+// +0x3f9, +0x3fc column widths, +0x40c / +0x410 position, +0x414 background, +0x415, +0x416
+extern char* gMenus_c36470[2];          // 0xc36470
+extern char gMenuUsed_c36478[2];        // 0xc36478
+void Func_59ea50_59f(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
+                     char j, char k, char l); // 0x59ea50 (rows enabled)
+void Func_59f170_59f(unsigned char menu); // 0x59f170
+// a menu's column (head and 12 row labels, NULL = empty); its row numbers -1; column 0 sets the row
+// count (up to the last labelled row)
+// 0x59ee90
+void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const char* r0, const char* r1,
+                 const char* r2, const char* r3, const char* r4, const char* r5, const char* r6, const char* r7,
+                 const char* r8, const char* r9, const char* r10, const char* r11) {
+    char* m = gMenus_c36470[menu];
+    if (head)
+        strcpy(m + 0x3a4 + col * 10, head);
+    else
+        m[0x3a4 + col * 10] = 0;
+    const char* rows[12] = {r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11};
+    char* lab = m + 0x41 + col * 0x78;
+    for (int r = 0; r < 12; r++) {
+        if (rows[r])
+            strcpy(lab + r * 10, rows[r]);
+        else
+            lab[r * 10] = 0;
+    }
+    for (int r = 0; r < 12; r++) {
+        *(int*)(m + 0x224 + col * 0x30 + r * 4) = -1;
+        *(int*)(m + 0x2e4 + col * 0x30 + r * 4) = -1;
+    }
+    if (col)
+        return;
+    m[0x3f6] = 0;
+    char n = 0;
+    for (int r = 0; r < 12; r++) {
+        n++;
+        if (m[0x41 + r * 10]) {
+            m[0x3f6] += n;
+            n = 0;
+        }
+    }
+}
+
+// a new script menu (id = the count 0xc3647b): type 0 a list (title, up to 4 columns of width w), type 1 a
+// grid (cols x cols, at most 8); other types only take a slot
+// 0x59f3d0
+char Func_59f3d0(char type, const char* title, float x, float y, float w, unsigned char cols, char interactive,
+                 char background, char align) {
+    unsigned char id = (unsigned char)g_c3647b_59c;
+    char* m = (char*)::operator new(0x418);
+    gMenus_c36470[id] = m;
+    gMenuUsed_c36478[id] = 1;
+    m[0x40] = type;
+    if (type == 1) {
+        *(float*)(m + 0x3fc) = w;
+        m[0x414] = background != 0;
+        m[0x3f8] = interactive;
+        m[0x3f9] = 1;
+        m[0x3f7] = cols < 8 ? cols : 8;
+        *(float*)(m + 0x40c) = x;
+        *(float*)(m + 0x410) = y;
+        m[0x416] = (char)0x9d;
+        m[0x415] = 0;
+        m[0x3f6] = (char)(m[0x3f7] * m[0x3f7]);
+        Func_59f170_59f(id);
+    } else if (type == 0) {
+        m[0x3f6] = 0;
+        m[0x3f7] = cols < 4 ? cols : 4;
+        m[0x415] = 0;
+        m[0x3f8] = interactive;
+        m[0x3f9] = 1;
+        *(float*)(m + 0x40c) = x;
+        *(float*)(m + 0x410) = y;
+        m[0x414] = background != 0;
+        if (title)
+            strcpy(m + 0x3cc, title);
+        else
+            m[0x3cc] = 0;
+        m[0x416] = (char)0x9d;
+        Func_59ea50_59f(id, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+        int k = 0;
+        for (int c = 0; c < 4; c++) {
+            *(float*)(m + 0x3fc + c * 4) = w;
+            m[0x3ee + c] = align;
+            m[0x3f2 + c] = (char)0xff;
+            m[0x3a4 + c * 10] = 0;
+            for (int r = 0; r < 12; r++, k += 10) {
+                m[0x41 + k] = 0;
+                m[0x3e2 + r] = 0;
+            }
+        }
+    }
+    g_c3647b_59c++;
+    return id;
+}
+
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).

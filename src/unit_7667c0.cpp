@@ -64,6 +64,10 @@ void* Func_766880(void* dst, int src, int) {
 // 0x7668a0
 void* Func_7668a0(void* obj, int, int) { return obj; }
 
+// the atomic's model index (plugin +0)
+// 0x7668d0
+int Func_7668d0(void* atomic) { return *(short*)((char*)atomic + gPlugin_94d87c); }
+
 void Func_767130(); // 0x767130
 
 extern float g_bfc538; // 0xbfc538: draw distance factor
@@ -343,7 +347,15 @@ static inline void CallAllBackwards_768(CLinkList_768140<CData12_768140>& l) {
 }
 // 0x768040
 void Func_768040() { CallAllBackwards_768(gSortedLists_d14068[3].list); }
-void Func_768500(); // 0x768500
+extern char* gRwEngineInstance_768; // 0xd23664 (+0x20: RwRenderStateSet)
+typedef int (*RenderStateSet_768)(int state, int value);
+// sorted list 1, the largest key first, with back-face culling off (render state 0x14 cull mode 1, then 2)
+// 0x768500
+void Func_768500() {
+    (*(RenderStateSet_768*)(gRwEngineInstance_768 + 0x20))(0x14, 1);
+    CallAllBackwards_768(gSortedLists_d14068[1].list);
+    (*(RenderStateSet_768*)(gRwEngineInstance_768 + 0x20))(0x14, 2);
+}
 // 0x768560
 void Func_768560() {
     CallAllBackwards_768(gSortedLists_d14068[2].list);

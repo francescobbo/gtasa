@@ -330,6 +330,24 @@ struct CAudio_517e30 {
     void Func_512f00(float v);  // 0x512f00
 };
 extern CAudio_517e30 gAudio_93c998_517; // 0x93c998
+extern int g_ca3db0_517; // 0xca3db0 screen width
+extern int g_ca3db4_517; // 0xca3db4 screen height
+// left 0, right the width; with the widescreen borders (+0x3d, size +0x144 in percent) bottom / top
+// move in by half the height scaled, less 22 / 14 448ths of the height; else 0 / the height
+// 0x517220
+void CCamera::GetScreenRect_517220(CRect* r) {
+    r->left = 0.0f;
+    r->right = (float)g_ca3db0_517;
+    if (!CB(0x3d)) {
+        r->bottom = 0.0f;
+        r->top = (float)g_ca3db4_517;
+        return;
+    }
+    r->bottom = (float)((g_ca3db4_517 / 2) * (CF(0x144) / 100.0) - g_ca3db4_517 / 448.0 * 22.0);
+    float h = (float)g_ca3db4_517;
+    r->top = (float)(h - (g_ca3db4_517 / 2) * (CF(0x144) / 100.0) - h / 448.0 * 14.0);
+}
+
 // 0x5172f0
 void CCamera::Func_5172f0(float time, short dir) {
     CF(0xc04) = time;
@@ -1364,6 +1382,35 @@ void CCam_51ae10::Func_51ae10() {
     gB_93ea10 = 0x1;
     gB_93ea11 = 0x2;
     gB_bfd138 = 0;
+}
+
+struct CRGBA_521 { unsigned char r, g, b, a; CRGBA_521* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
+void DrawRect_521(const CRect* r, const CRGBA_521* c); // 0x757690
+extern char* gRwEngineInstance_521; // 0xd23664 (+0x20 RwRenderStateSet)
+// black bars above and below the picture (alpha +0xa4 = 0x50 in modes +0x90 0 / 2)
+// 0x521770
+void CCamera::DrawBorders_521770() {
+    CRect r;
+    r.left = 1000000.0f;
+    r.bottom = -1000000.0f;
+    r.right = -1000000.0f;
+    r.top = 1000000.0f;
+    GetScreenRect_517220(&r);
+    if (CD(0x90) == 0 || CD(0x90) == 2)
+        CD(0xa4) = 0x50;
+    (*(int (**)(int, int))(gRwEngineInstance_521 + 0x20))(1, 0);
+    CRect b;
+    b.left = -5.0f;
+    b.bottom = -5.0f;
+    b.right = (float)(g_ca3db0_517 + 5);
+    b.top = r.bottom;
+    CRGBA_521 c;
+    DrawRect_521(&b, c.Set(0, 0, 0, 0xff));
+    b.left = -5.0f;
+    b.bottom = r.top;
+    b.right = (float)(g_ca3db0_517 + 5);
+    b.top = (float)(g_ca3db4_517 + 5);
+    DrawRect_521(&b, c.Set(0, 0, 0, 0xff));
 }
 
 // 0x521860

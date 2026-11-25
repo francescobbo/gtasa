@@ -172,6 +172,27 @@ static bool EdgeEnd_73c(int i, int j, CVector* out) {
 // when it crosses the screen; true (the occluder is not usable) when an end can not be projected or the
 // edge misses the screen with the screen centre on its outer side; true also when neither corner is on
 // screen
+// both ends of every screen line of a lie on the inner side of every line of b (no lines: true when b
+// has none either)
+// 0x73c210
+bool Func_73c210(CActiveOccluder_73b* a, CActiveOccluder_73b* b) {
+    if (!a->numLines)
+        return b->numLines == 0;
+    for (int i = 0; i < a->numLines; i++) {
+        COccluderLine_73b* la = &a->lines[i];
+        for (int j = 0; j < b->numLines; j++) {
+            COccluderLine_73b* lb = &b->lines[j];
+            if ((la->ox - lb->ox) * lb->dy - (la->oy - lb->oy) * lb->dx < 0.0f)
+                return false;
+            float ex = la->dx * la->len + la->ox;
+            float ey = la->dy * la->len + la->oy;
+            if ((ex - lb->ox) * lb->dy - (ey - lb->oy) * lb->dx < 0.0f)
+                return false;
+        }
+    }
+    return true;
+}
+
 // 0x73c2d0
 bool COccluder_73b::AddEdge(int a, int b, CActiveOccluder_73b* o) {
     if (!gCornerOnScreen_cd4290[a] && !gCornerOnScreen_cd4290[b])
