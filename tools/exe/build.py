@@ -732,6 +732,8 @@ def main():
         funcs[int(f[0], 16)] = int(f[1])
     # names other units use for a function we define under another name: thunks to ours
     thunk_alias = {a: code_alias.pop(a) - {ours[a]} for a in list(code_alias) if a in ours}
+    # names declared at a known CRT address (e.g. a class-scoped operator new at 0x8535ae ??2): thunks to libcmt
+    crt_alias = {a: code_alias.pop(a) for a in list(code_alias) if a in crt_name}
     for a in SHIMS:
         if a in ours:
             warn(f"SHIM {a:#x} is also defined in src ({ours[a]}): the src definition wins")
@@ -783,6 +785,13 @@ def main():
             off = len(text)
             text.extend(b"\xe9\0\0\0\0")  # jmp ours
             so.reloc(tsec, off + 1, ours[a], REL32)
+            text.extend(b"\xcc" * (-len(text) % 16))
+            thunks.append((nm, off))
+    for a in sorted(crt_alias):
+        for nm in sorted(crt_alias[a]):
+            off = len(text)
+            text.extend(b"\xe9\0\0\0\0")  # jmp libcmt
+            so.reloc(tsec, off + 1, crt_name[a], REL32)
             text.extend(b"\xcc" * (-len(text) % 16))
             thunks.append((nm, off))
     inits_t = []
