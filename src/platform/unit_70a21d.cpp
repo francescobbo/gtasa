@@ -417,6 +417,10 @@ float Func_737a70(const char* s, bool full, bool scriptText) {
     return w;
 }
 
+void Func_737150(); // 0x737150: render the queued text
+// 0x737b80
+void Func_737b80() { Func_737150(); }
+
 // Returns 1 (called with the main RenderWare camera by 0x518880).
 // 0x73b7c0
 int Func_73b7c0(void* cam) { return 1; }
@@ -760,6 +764,7 @@ void CSprite_7569b0::Func_7569b0(const char* name) {
 
 struct CSprite_7569f0 {
     void Func_7569f0(const char* name, const char* mask);
+    void* SetAddressing(int mode);
     void* texture; // +0x0
 };
 
@@ -778,6 +783,17 @@ extern float gSpriteRecipZ;         // 0xd0babc
 extern int   gField_d0bab0;         // 0xd0bab0
 extern int   gField_d0bab4;         // 0xd0bab4
 extern void* gp_ca3da8;             // 0xca3da8: main camera
+
+// texture address mode (u and v) in bits 8..15 of the RwTexture's filter/addressing word (+0x50)
+// 0x756a60
+void* CSprite_7569f0::SetAddressing(int mode) {
+    if (!texture)
+        return 0;
+    unsigned m = mode & 0xf;
+    unsigned* f = (unsigned*)((char*)texture + 0x50);
+    *f = (((m << 4) | m) << 8) | (*f & 0xffff00ff);
+    return texture;
+}
 
 // Per-frame values: screen z and 1 / near plane of the main camera.
 // 0x756aa0
@@ -829,6 +845,15 @@ struct CSprite_757ee0 {
     void* texture; // +0x0 (RwTexture: raster at +0)
 };
 
+// untextured rectangle with four corner colours (no alpha state change)
+// 0x757730
+void Func_757730(float* rc, void* c0, void* c1, void* c2, void* c3) {
+    SetRenderState(1, 0);
+    SetSpriteVertices(*(const CRect_757ee0*)rc, *(const CRGBA_72f340*)c0, *(const CRGBA_72f340*)c1,
+                      *(const CRGBA_72f340*)c2, *(const CRGBA_72f340*)c3);
+    Im2DRenderPrimitive(5, gSpriteVerts, 4);
+}
+
 // Textured rectangle.
 // 0x757ee0
 void CSprite_757ee0::Func_757ee0(const CRect_757ee0& rc, const CRGBA_72f340& c) {
@@ -843,6 +868,31 @@ void CSprite_757ee0::Func_757ee0(const CRect_757ee0& rc, const CRGBA_72f340& c) 
 void Func_761260() {}
 
 extern char* gRwEngineInstance; // 0xd23664
+
+// 0x761290
+void Func_761290() {}
+
+extern unsigned short gFog_c0f6ca[3]; // 0xc0f6ca: timecycle fog colour (r, g, b)
+// default render states for a frame (fog colour from the timecycle)
+// 0x7612a0
+void Func_7612a0() {
+    SetRenderState(2, 1);
+    SetRenderState(5, 1);
+    SetRenderState(6, 1);
+    SetRenderState(8, 1);
+    SetRenderState(7, 2);
+    SetRenderState(9, 2);
+    SetRenderState(0xc, 0);
+    SetRenderState(0xa, 5);
+    SetRenderState(0xb, 6);
+    SetRenderState(0xd, 0xff000000);
+    SetRenderState(0xe, 0);
+    SetRenderState(0xf, (((gFog_c0f6ca[0] | 0xffffff00) << 8 | gFog_c0f6ca[1]) << 8) | gFog_c0f6ca[2]);
+    SetRenderState(0x10, 1);
+    SetRenderState(0x14, 1);
+    SetRenderState(0x1d, 5);
+    SetRenderState(0x1e, 2);
+}
 
 // Default render states (RenderWare render state ids/values from the call sites).
 // 0x7615a0
@@ -1330,6 +1380,26 @@ struct CTxdPool_766130 : ObjectPool<CTxdDef_766560> {
 
 extern CTxdPool_766130* gTxdPool; // 0xd14018
 
+unsigned HashKeyUpper(const char* s); // 0x54d090 (unit_5483f0.cpp)
+extern int gLastTxdFound_d14020; // 0xd14020
+// slot of a named dictionary (searched outwards from the last hit), -1 if none
+// 0x765ea0
+int FindTxdSlot(const char* name) {
+    unsigned h = HashKeyUpper(name);
+    CTxdPool_766130* p = gTxdPool;
+    for (int i = gLastTxdFound_d14020; i >= 0; i--)
+        if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h) {
+            gLastTxdFound_d14020 = i;
+            return i;
+        }
+    for (int i = gLastTxdFound_d14020 + 1; i < p->size; i++)
+        if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h) {
+            gLastTxdFound_d14020 = i;
+            return i;
+        }
+    return -1;
+}
+
 // Gives the slot a new, empty dictionary.
 // 0x765fe0
 void CreateEmptyTxd(int slot) { gTxdPool->GetAt(slot)->txd = Func_827e40(); }
@@ -1487,6 +1557,35 @@ void* Func_766880(void* dst, int src, int) {
 void* Func_7668a0(void* obj, int, int) { return obj; }
 
 void Func_767130(); // 0x767130
+
+extern float g_bfc538; // 0xbfc538: draw distance factor
+extern float g_bfc53c; // 0xbfc53c
+extern void* g_d14054;            // 0xd14054: current camera
+extern char* g_d14058;            // 0xd14058: its frame's position
+extern float g_d14030; // 0xd14030
+extern float g_d14034; // 0xd14034
+extern float g_d14038; // 0xd14038
+extern float g_d1403c; // 0xd1403c
+extern float g_d14040; // 0xd14040
+extern float g_d14044; // 0xd14044
+extern float g_d14048; // 0xd14048
+extern float g_d1404c; // 0xd1404c
+// camera for the visibility checks and the squared LOD distances
+// 0x766fe0
+void Func_766fe0(void* cam) {
+    float a = g_bfc538, b = g_bfc53c;
+    g_d14054 = cam;
+    g_d14058 = *(char**)((char*)cam + 4) + 0x40;
+    g_d14034 = (float)((a * 20.0) * (a * 20.0));
+    g_d14030 = (float)((a * 50.0) * (a * 50.0));
+    g_d1404c = (float)((b * 45.0) * (b * 45.0));
+    g_d14048 = (float)((b * 70.0) * (b * 70.0));
+    float v = (float)((b * 150.0) * (b * 150.0));
+    g_d14044 = v;
+    g_d14040 = v;
+    g_d1403c = (float)((a * 60.0) * (a * 60.0));
+    g_d14038 = (float)((a * 70.0) * (a * 70.0));
+}
 
 // 0x767570
 void* Func_767570(void* obj, int, int) {
@@ -2065,6 +2164,18 @@ int  Func_822b80(void* cam, HWND wnd, int vsync); // 0x822b80 (RenderWare): came
 extern bool gField_c33984; // 0xc33984: frame limiter / vsync setting?
 extern bool gLoadingInited; // 0xc36428
 
+void* RwCameraBeginUpdate_8229a0(void* cam); // 0x8229a0 (RenderWare)
+int Func_637a10(int msg, int arg);           // 0x637a10: event dispatcher
+// begins the main camera's update (the argument is unused); on failure sends event 0x26
+// 0x7791f0
+int CameraBeginUpdate_7791f0(void* unused) {
+    if (!RwCameraBeginUpdate_8229a0(gp_ca3da8)) {
+        Func_637a10(0x26, 0);
+        return 0;
+    }
+    return 1;
+}
+
 // Shows the camera's frame in the window; flag 1 when 0xc33984 is set or the loading screens are up.
 // 0x779220
 int ShowCameraRaster(void* cam) {
@@ -2343,6 +2454,18 @@ extern bool gField_d1dc28;          // 0xd1dc28: 32-bit mode
 
 extern int gField_94db20; // 0x94db20: window active (set by the window procedure)
 extern int gField_94db24; // 0x94db24: current video mode
+void Func_82ce90(void* p);   // 0x82ce90 (RenderWare)
+extern int gField_ca3db0_779; // 0xca3db0
+extern int gField_ca3db4_779; // 0xca3db4
+// 0x779cc0
+void Func_779cc0(void* p) {
+    Func_82ce90(p);
+    Func_7437b0();
+    CCamera_763d50* cam = (CCamera_763d50*)gp_ca3da8;
+    gField_ca3db0_779 = cam->frameBuffer->width;
+    gField_ca3db4_779 = cam->frameBuffer->height;
+}
+
 // is the current video mode exclusive (fullscreen)?
 // 0x779d00
 bool Func_779d00() {

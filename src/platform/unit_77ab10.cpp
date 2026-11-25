@@ -92,6 +92,16 @@ HRESULT GetMouseState(DIMOUSESTATE2* st) {
     return gp_ca3dc0->field_1c->GetDeviceState(sizeof(*st), st);
 }
 
+// unacquires and releases the mouse device
+// 0x77ade0
+void Func_77ade0() {
+    if (!gp_ca3dc0->field_1c)
+        return;
+    gp_ca3dc0->field_1c->Unacquire();
+    gp_ca3dc0->field_1c->Release();
+    gp_ca3dc0->field_1c = 0;
+}
+
 // EnumDevices callback: the first two game controllers become pads 0 and 1 (joystick format,
 // non-exclusive foreground); stops after two.
 // 0x77aec0

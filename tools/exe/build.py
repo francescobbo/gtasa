@@ -60,6 +60,13 @@ CRT_MANUAL = {0x8573b4: "_fread", 0x8534bd: "??3@YAXPAX@Z", 0x8533b5: "??_V@YAXP
               0x854f73: "_atol", 0x854fa2: "_atoi", 0x85b6f8: "__CIsinh", 0x85b702: "__CIcosh",
               0x85b709: "__CItanh", 0x85b71a: "__CIfmod", 0x85be70: "_strlen"}
 
+# Temporary shims (not decompilation; never in src/): address -> (callee-popped arg bytes, return
+# kind 'v' void / 'i' eax = value / 'f' fldz, value, reason). Each logs "SHIM <addr>" on its first call.
+SHIMS = {
+    0x513970: (0, "v", 0, "audio engine service (whole audio runtime), not needed to draw the menu"),
+    0x512f80: (0xc, "v", 0, "front-end sound event (0x4e8030), not needed to draw the menu"),
+}
+
 
 def in_lib(a):
     return any(lo <= a < hi for lo, hi, _ in LIBCODE)
@@ -702,6 +709,9 @@ def main():
         funcs[int(f[0], 16)] = int(f[1])
     # names other units use for a function we define under another name: thunks to ours
     thunk_alias = {a: code_alias.pop(a) - {ours[a]} for a in list(code_alias) if a in ours}
+    for a in SHIMS:
+        if a in ours:
+            warn(f"SHIM {a:#x} is also defined in src ({ours[a]}): the src definition wins")
     all_stub = {a for a in funcs if not CRT[0] <= a < CRT[1] and a not in ours and not in_lib(a)} | stub_addrs | set(code_alias)
     so = Coff()
     text, recs = bytearray(), bytearray()
@@ -715,7 +725,17 @@ def main():
         label = sorted(names)[0] if names else ""
         recs.extend(struct.pack("<I", addr) + label.encode() + b"\0")
         recs.extend(b"\0" * (-len(recs) % 4))
-        if init:  # push rec; call skip; add esp,4; ret
+        if addr in SHIMS:  # push rec; call shim; add esp,4; [mov eax,v | fldz]; ret n
+            pop, kind, val = SHIMS[addr][:3]
+            text.extend(b"\x68\0\0\0\0\xe8\0\0\0\0\x83\xc4\x04")
+            so.reloc(tsec, off + 1, ("sec", rsec), DIR32)
+            so.reloc(tsec, off + 6, "_gta_shim", REL32)
+            if kind == "i":
+                text.extend(b"\xb8" + struct.pack("<I", val & 0xffffffff))
+            elif kind == "f":
+                text.extend(b"\xd9\xee")
+            text.extend(b"\xc2" + struct.pack("<H", pop) if pop else b"\xc3")
+        elif init:  # push rec; call skip; add esp,4; ret
             text.extend(b"\x68\0\0\0\0\xe8\0\0\0\0\x83\xc4\x04\xc3")
             so.reloc(tsec, off + 1, ("sec", rsec), DIR32)
             so.reloc(tsec, off + 6, "_gta_skip_init", REL32)

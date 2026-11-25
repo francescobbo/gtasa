@@ -5,6 +5,7 @@ extern CUnk_4e20f2 g_bd6f60; // 0xbd6f60
 
 class CUnk_4f321f { // placeholder: class unknown (row 0x4f321f)
 public:
+    char Func_4f38d0();
     char Func_4f3850();
     int* Func_4f38c0();
     void Func_4f37b0(char a0);
@@ -116,6 +117,13 @@ char CUnk_4f321f::Func_4f3850() { return field_6; }
 
 // 0x4f38c0
 int* CUnk_4f321f::Func_4f38c0() { return &field_18; }
+
+// current radio station (+0xe9; -1 shows as 13)
+// 0x4f38d0
+char CUnk_4f321f::Func_4f38d0() {
+    char s = *((char*)this + 0xe9);
+    return s == -1 ? 13 : s;
+}
 
 // Sets +0x4; in state 2 copies +0xea/+0xec to +0xae/+0xb0 and passes them (or 0) to 0xbd6f60.
 // 0x4f5470

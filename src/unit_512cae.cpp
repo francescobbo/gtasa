@@ -35,7 +35,7 @@ public:
     float Func_4f36d0(); // 0x4f36d0
     float Func_4f3830(); // 0x4f3830
     float Func_4f5510(); // 0x4f5510
-    float Func_4f38d0(); // 0x4f38d0
+    char Func_4f38d0(); // 0x4f38d0: current radio station
     int Func_4f37c0(int, float); // 0x4f37c0
     char Func_4f3850(); // 0x4f3850
     int* Func_4f38c0(); // 0x4f38c0
@@ -134,7 +134,7 @@ void Func_5131a0() { g_93b9e0.Func_4f38c0(); }
 float Func_5131b0() { return g_93b9e0.Func_4f5510(); }
 
 // 0x5131c0
-float Func_5131c0() { return g_93b9e0.Func_4f38d0(); }
+char Func_5131c0() { return g_93b9e0.Func_4f38d0(); }
 
 // 0x513210
 float Func_513210() { return g_91e68c.Func_4e66e0(); }

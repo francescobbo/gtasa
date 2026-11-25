@@ -385,8 +385,9 @@ public:
     void Func_587690(char lr);           // 0x587690
     void Func_58a600(int page, const char* title, const char* text); // 0x58a600: message page
     void Func_5882f0();                  // 0x5882f0
-    void Func_588190();                  // 0x588190
-    void Func_586ad0();                  // 0x586ad0
+    void Func_588190();                  // 0x588190: menu opening state
+    void Func_590350();                  // 0x590350
+    void Func_586ad0();                  // 0x586ad0: load the front-end textures
     void Func_5870c0(int dir);           // 0x5870c0
     void Func_58f230(char a, char b, char c, char d, char e); // 0x58f230
     float Func_587080(float y); // y scaled from 448 lines to the screen height
@@ -397,7 +398,18 @@ public:
     bool Func_587620();         // right pressed
     void Func_58c9c0();         // 0x58c9c0
     void Func_58a690();         // 0x58a690
-    void Func_5900c0();         // 0x5900c0
+    void Func_5900c0();         // 0x5900c0: draw the front end
+    void Func_5876e0();         // 0x5876e0
+    void Func_58f510();         // 0x58f510: draw the background and the page
+    float Func_587040(float x); // x scaled from 640 to the screen width
+    void Func_588dc0();         // 0x588dc0: map page
+    void Func_5933b0();         // 0x5933b0
+    void Func_5916e0();         // 0x5916e0
+    void Func_58d120(bool a);   // 0x58d120: standard pages
+    void Func_587c90(const char* key, int y); // 0x587c90: message box
+    void Func_590b50();         // 0x590b50
+    void Func_590b30(int a);    // 0x590b30
+    void Func_5920a0(int a);    // 0x5920a0
     char  pad_0[0x21];
     char  field_21; // +0x21
     char  pad_22[0x2];
@@ -456,6 +468,8 @@ extern CClass_c33938 gObj_c33938; // 0xc33938
 #define MW(o) (*(short*)((char*)this + (o)))
 #define MD(o) (*(int*)((char*)this + (o)))
 #define MF(o) (*(float*)((char*)this + (o)))
+#define gTime2_c0fd78 gTime2_c0fd78_top
+extern unsigned gTime2_c0fd78_top; // 0xc0fd78
 extern unsigned char gMouseCur_c007b8b[0x14]; // 0xc007b8: current mouse (bytes)
 extern unsigned char gMouseOld_c007ccb[0x14]; // 0xc007cc: previous mouse
 struct CAudioEngine_593ec0 {
@@ -691,6 +705,14 @@ void* Func_560da0(int i, bool b) {
     if (b && *(void**)(rec + 0xb0))
         return *(void**)(rec + 0xb0);
     return *(void**)(ped + 0x58c);
+}
+
+// player's ped (player -1: the current player)
+// 0x560ee0
+char* Func_560ee0(int player) {
+    if (player < 0)
+        player = gField_c100bc;
+    return *(char**)(gArr_c100d0 + player * 0x190);
 }
 
 // 0x561250
@@ -1678,6 +1700,73 @@ void Func_586ab0(float a0) { g_940130 = a0; }
 int Func_586ac0(int a0) { return g_ca3c54[a0]; }
 
 extern int gField_ca3db4_587; // 0xca3db4: screen height
+void Func_57a8b0();               // 0x57a8b0
+void Func_40f2e0(unsigned size);  // 0x40f2e0: make streaming space
+void Func_407e80();               // 0x407e80
+void Func_407e90();               // 0x407e90
+void Func_54c2f0(int a, bool flush); // 0x54c2f0
+void PushCurrentTxd();            // 0x765cd0
+void PopCurrentTxd();             // 0x765ce0
+int  FindTxdSlot(const char* name);  // 0x765ea0
+int  AddTxdSlot(const char* name);   // 0x7662c0
+bool LoadTxd(int slot, const char* file); // 0x7666f0
+void AddTxdRef(int slot);         // 0x766060
+void SetCurrentTxd(int slot);     // 0x766020
+struct CSprite_586ad0 {
+    void Func_7569f0(const char* name, const char* mask); // 0x7569f0
+    void* SetAddressing(int mode);                         // 0x756a60
+    void* texture;
+};
+struct CSpriteName_586ad0 { const char* name; const char* mask; };
+extern CSpriteName_586ad0 gFrontendSprites1_9408e0[13]; // 0x9408e0: "arrow", ... (FRONTEN1.TXD)
+extern CSpriteName_586ad0 gFrontendSpritesPc_940998[2]; // 0x940998: "mouse", ... (FRONTEN_pc.TXD)
+extern CSpriteName_586ad0 gFrontendSprites2_940948[8];  // 0x940948: "back2", ... (FRONTEN2.TXD)
+static void LoadSprites_586ad0(const char* slotName, const char* file, CSpriteName_586ad0* names, int n, CSprite_586ad0* sprites) {
+    PushCurrentTxd();
+    int slot = FindTxdSlot(slotName);
+    if (slot == -1)
+        slot = AddTxdSlot(slotName);
+    LoadTxd(slot, file);
+    AddTxdRef(slot);
+    SetCurrentTxd(slot);
+    for (int i = 0; i < n; i++) {
+        sprites[i].Func_7569f0(names[i].name, names[i].mask);
+        sprites[i].SetAddressing(3);
+    }
+    PopCurrentTxd();
+}
+// sprites at +0xf4: 13 from frontend1, 8 from frontend2 (+0x128), 2 from frontend_pc (+0x150)
+// 0x586ad0
+void CClass_c33938::Func_586ad0() {
+    if (MB(0x158))
+        return;
+    Func_57a8b0();
+    Func_40f2e0(0x21000);
+    Func_407e80();
+    Func_54c2f0(0, true);
+    LoadSprites_586ad0("frontend1", "MODELS\\FRONTEN1.TXD", gFrontendSprites1_9408e0, 13, (CSprite_586ad0*)((char*)this + 0xf4));
+    Func_407e90();
+    Func_40f2e0(0x3000);
+    Func_407e80();
+    Func_54c2f0(0, true);
+    LoadSprites_586ad0("frontend_pc", "MODELS/FRONTEN_pc.TXD", gFrontendSpritesPc_940998, 2, (CSprite_586ad0*)((char*)this + 0x150));
+    Func_407e90();
+    Func_40f2e0(0x4c000);
+    Func_407e80();
+    LoadSprites_586ad0("frontend2", "MODELS\\FRONTEN2.TXD", gFrontendSprites2_940948, 8, (CSprite_586ad0*)((char*)this + 0x128));
+    Func_407e90();
+    MB(0x158) = 1;
+    Func_57a920();
+}
+
+extern int gScreenW_ca3db0_587; // 0xca3db0
+// 0x587040
+float CClass_c33938::Func_587040(float x) {
+    if (gScreenW_ca3db0_587 == 640)
+        return x;
+    return (float)(x / 640.0) * gScreenW_ca3db0_587;
+}
+
 // 0x587080
 float CClass_c33938::Func_587080(float y) {
     if (gField_ca3db4_587 == 448)
@@ -1737,6 +1826,21 @@ bool CClass_c33938::Func_587620() {
     if (GetPad_5874d0(MB(0xe6))->Func_551410())
         return true;
     return PADJUST(GetPad_5874d0(MB(0xe6)), 0x16);
+}
+
+
+// front-end render states
+// 0x5876e0
+void CClass_c33938::Func_5876e0() {
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(6, 0);
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(8, 0);
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(0xe, 0);
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(10, 5);
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(0xb, 6);
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(0xc, 1);
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(9, 2);
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(2, 3);
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(1, 0);
 }
 
 // Defaults for one group of settings (menu page ids 3, 4/0x1b, 0x24, from the callers).
@@ -1924,6 +2028,58 @@ extern char g_bfc485_58a;             // 0xbfc485
 extern char g_9e0cb4;                 // 0x9e0cb4
 extern int g_c0fd74_58a;              // 0xc0fd74
 #define PADD(p, o) (*(int*)((p)->data + (o)))
+void RwRasterDestroy_82d2e0(void* r);  // 0x82d2e0 (RenderWare)
+void Func_779cc0(void* p);             // 0x779cc0
+void Func_5a2e50();                    // 0x5a2e50
+void Func_552b40();                    // 0x552b40
+struct CAudioEngine_588190 { unsigned char Func_5131c0(); }; // 0x5131c0
+extern CAudioEngine_588190 gAudio_93c998_588; // 0x93c998
+void SetWorkDir_588(const char* dir);  // 0x548760
+void Func_636f30(); // 0x636f30: scan the save slots
+void Func_57a900();                    // 0x57a900: pause the timer
+// state on opening the menu: selection reset, map view kept on screen, start page 0x2a
+// 0x588190
+void CClass_c33938::Func_588190() {
+    MB(0xe6) = 0;
+    MD(0x1b18) = 0;
+    MD(0x54) = 0;
+    MB(0x15b) = 0;
+    if (MB(0x1ada)) {
+        RwRasterDestroy_82d2e0((void*)MD(0xc4));
+        Func_779cc0((void*)MD(0xd0));
+        MB(0x1ada) = 0;
+    }
+    Func_590350();
+    MF(0x64) = 1100.0f;
+    MB(0xb4) = 0;
+    MB(8) = 3;
+    float r = (float)1100.0;
+    float top = MF(0x6c) - r, bottom = MF(0x6c) + r;
+    float left = MF(0x68) - r, right = r + MF(0x68);
+    if (left > 0.0f)
+        MF(0x68) = MF(0x68) - left;
+    if (right < 640.0f)
+        MF(0x68) = (float)(640.0 - right) + MF(0x68);
+    if (top > 0.0f)
+        MF(0x6c) = MF(0x6c) - top;
+    if (bottom < 448.0)
+        MF(0x6c) = (float)(448.0 - bottom) + MF(0x6c);
+    Func_5a2e50();
+    Func_552b40();
+    if (!MB(0xf0)) {
+        MB(0x159) = 0x2a;
+        MB(0x78) = 1;
+        MD(0x1af4) = 0;
+        MD(0x1af8) = 0;
+        MB(0xb4) = 0;
+    }
+    MB(0x52) = gAudio_93c998_588.Func_5131c0();
+    MB(0x30) = 0x9d;
+    SetWorkDir_588("");
+    Func_636f30();
+    Func_57a900();
+}
+
 // opens / closes the menu (escape or start, or the requests +0x32 close, +0x33 open, +0x5f start)
 // 0x58a690
 void CClass_c33938::Func_58a690() {
@@ -2409,6 +2565,219 @@ void CClass_c33938::Func_58f230(char down, char up, char enter, char back, char 
     }
 }
 
+void Func_736da0_590(float a); // 0x736da0
+void Sprite2dInitPerFrame_590(); // 0x756aa0
+void Func_737110_590();        // 0x737110
+void Func_7615a0_590();        // 0x7615a0
+struct CAudioEngine_5900c0 { bool Func_513170(); }; // 0x513170
+extern CAudioEngine_5900c0 gAudio_93c998_590;      // 0x93c998
+extern unsigned char g_c3548c;        // 0xc3548c: background sprite of the page
+extern unsigned g_c35488;             // 0xc35488
+extern unsigned g_c35484; // 0xc35484
+extern unsigned g_c3547c_m; // 0xc3547c
+extern char g_c35480;                 // 0xc35480
+extern int g_9409cc; // 0x9409cc
+extern int g_9409c8; // 0x9409c8
+extern char g_9409c6;                 // 0x9409c6
+extern int gFrameCounter_c0fd40;      // 0xc0fd40
+extern int gUserTrackState_bfaf44;    // 0xbfaf44
+int  Func_6372a0_58f(void* cam);      // 0x6372a0
+void Func_7569a0_58f();               // 0x7569a0
+void Func_737150_58f();               // 0x737150: render the text buffer
+struct CPad_58f510 { bool Func_5869a0(); }; // 0x5869a0: escape just pressed
+CPad_58f510* GetPad_58f510(int i);    // 0x550530
+struct CUserTracks_58f510 {
+    bool Func_500470();               // 0x500470: scanning user tracks
+    void Func_4ffa00();               // 0x4ffa00
+};
+extern CUserTracks_58f510 gUserTracks_bfaf34; // 0xbfaf34
+#define SPR(off) ((CSprite_757ee0*)((char*)this + (off)))
+// background (black, then the page's sprite), the page, error boxes, the user-track scan box, the cursor
+// 0x58f510
+void CClass_c33938::Func_58f510() {
+    int w = gScreenW_ca3db0_587;
+    if (!MB(0x158))
+        return;
+    switch (MB(0x159)) {
+    case 5: case 0x26: g_c3548c = 0; break;
+    case 2: case 9: case 10: case 0x10: g_c3548c = 0xd; break;
+    case 1: case 0x1a: case 0x21: g_c3548c = 0xe; break;
+    case 0: case 0x1c: case 0x23: g_c3548c = 0xf; break;
+    case 0x24: case 0x27: g_c3548c = 0x11; break;
+    case 3: g_c3548c = 0x10; break;
+    case 4: case 0x1b: g_c3548c = 0x12; break;
+    default: g_c3548c = 0x13; break;
+    }
+    CRect_757ee0 bg = {1000000.0f, -1000000.0f, -1000000.0f, 1000000.0f};
+    if (g_c3548c) {
+        float fw = (float)w;
+        if (g_c3548c == 0x10) {
+            float half = (float)(w / 2);
+            float hw = Func_587040(128.0f);
+            bg.left = half - hw;
+            bg.right = hw + half;
+            bg.top = 0.0f;
+            bg.bottom = Func_587080(256.0f);
+        } else if (g_c3548c == 0x13) {
+            bg.left = (float)(fw - Func_587040(300.0f));
+            bg.top = 0.0f;
+            bg.right = fw;
+            bg.bottom = Func_587080(200.0f);
+        } else {
+            bg.left = (float)(fw - Func_587040(256.0f));
+            bg.top = 0.0f;
+            bg.right = fw;
+            bg.bottom = Func_587080(256.0f);
+        }
+    }
+    CRect_757ee0 r = {-5.0f, (float)(gField_ca3db4_587 + 5), (float)(w + 5), -5.0f};
+    Func_757690(r, CRGBA_72f340(0, 0, 0, 0xff));
+    if (g_c3548c)
+        SPR(0xf4 + g_c3548c * 4)->Func_757ee0(bg, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+    if (MB(0x159) == 5) {
+        float z = MF(0x64), x = MF(0x68), y = MF(0x6c);
+        Func_588dc0();
+        MF(0x64) = z;
+        MF(0x68) = x;
+        MF(0x6c) = y;
+    }
+    if (MB(0x159) == 0x26)
+        Func_5933b0();
+    else if (MB(0x159) == 0x2b)
+        Func_5916e0();
+    else
+        Func_58d120(true);
+    char err = MB(0x1ae6);
+    if (err) {
+        if (!(g_c35488 & 1)) {
+            g_c35488 |= 1;
+            g_c35484 = gTime2_c0fd78;
+        }
+        if (g_c35480) {
+            g_c35484 = gTime2_c0fd78;
+            g_c35480 = 0;
+        }
+        if (Func_6372a0_58f(gp_ca3da8)) {
+            Func_7569a0_58f();
+            Sprite2dInitPerFrame_590();
+            Func_737110_590();
+            Func_7615a0_590();
+            CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
+            Func_587c90(err == 1 ? "FEC_ER3" : err == 2 ? "FEC_ER2" : "FEC_ERI", -99);
+            Func_737150_58f();
+        }
+        Func_737150_58f();
+        if (gTime2_c0fd78 - g_c35484 < 7001 &&
+            ((GetPad_593ec0(MB(0xe6)), !gKeyCur_c00530w[0x218 / 2] || gKeyOld_c002c0w[0x218 / 2]) ||
+             gTime2_c0fd78 - g_c35484 < 1001))
+            return;
+        g_c35480 = 1;
+        MB(0x1ae6) = 0;
+        return;
+    }
+    if (!MB(0x1ae7)) {
+        if (!MB(0xb4))
+            return;
+        Func_737150_58f();
+        int y0 = (int)Func_587080(40.0f);
+        int y1 = (int)Func_587080(80.0f);
+        int x0 = (int)Func_587040(60.0f);
+        int x1 = (int)((float)gScreenW_ca3db0_587 - Func_587040(60.0f));
+        bool drag = MB(0x159) == 5 && (GetPad_593ec0(MB(0xe6)), gMouseCur_c007b8b[0]) &&
+                    y0 < MD(0xbc) && MD(0xbc) < (int)((float)gField_ca3db4_587 - y1 + 0) && x0 < MD(0xb8) && MD(0xb8) < x1;
+        int spr = drag ? 0x154 : 0x150;
+        float mx = (float)MD(0xb8), my = (float)MD(0xbc);
+        CRect_757ee0 sh = {Func_587040(6.0f) + mx, Func_587080(21.0f) + my, Func_587040(24.0f) + mx, Func_587080(3.0f) + my};
+        SPR(spr)->Func_757ee0(sh, CRGBA_72f340(100, 100, 100, 0x32));
+        CRect_757ee0 cur = {mx, Func_587080(18.0f) + my, Func_587040(18.0f) + mx, my};
+        SPR(spr)->Func_757ee0(cur, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+        return;
+    }
+    if (!(g_c35488 & 2)) {
+        g_c35488 |= 2;
+        g_c3547c_m = gTime2_c0fd78;
+    }
+    if (Func_6372a0_58f(gp_ca3da8)) {
+        Func_7569a0_58f();
+        Sprite2dInitPerFrame_590();
+        Func_737110_590();
+        Func_7615a0_590();
+        CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
+        Func_587c90("FEA_SMP", -99);
+        Func_737150_58f();
+    }
+    if (gFrameCounter_c0fd40 & 4) {
+        g_9409cc -= g_9409c8;
+        if (g_9409cc > 0x171)
+            g_9409c8 = 1;
+        if (g_9409cc < 0x10f)
+            g_9409c8 = -1;
+    }
+    int h = gField_ca3db4_587;
+    CRect_757ee0 box;
+    box.bottom = h != 448 ? (float)(h * 0.5580357313156128) : 250.0f;
+    box.right = w != 640 ? (float)(w * 0.5859375) : 375.0f;
+    box.top = h != 448 ? (float)(h * 0.546875) : 245.0f;
+    box.left = w != 640 ? (float)(w * 0.421875) : 270.0f;
+    Func_757690(box, CRGBA_72f340(0x32, 0x32, 0x32, 0xff));
+    CRect_757ee0 bar;
+    bar.bottom = h == 448 ? 250.0f : (float)(h * 0.5580357313156128);
+    bar.top = h == 448 ? 245.0f : (float)(h * 0.546875);
+    bar.left = Func_587040((float)g_9409cc);
+    bar.right = Func_587040((float)(g_9409cc + 5));
+    Func_757690(bar, CRGBA_72f340(0xe1, 0xe1, 0xe1, 0xff));
+    Func_737150_58f();
+    Func_590b50();
+    if (g_9409c6) {
+        g_c3547c_m = gTime2_c0fd78;
+        g_9409c6 = 0;
+    }
+    if (!gUserTracks_bfaf34.Func_500470()) {
+        GetPad_593ec0(MB(0xe6));
+        if (!gKeyCur_c00530w[0x218 / 2] || gKeyOld_c002c0w[0x218 / 2])
+            return;
+    }
+    if (gTime2_c0fd78 - g_c3547c_m < 3001 && !GetPad_58f510(MB(0xe6))->Func_5869a0())
+        return;
+    int st = gUserTrackState_bfaf44, ev;
+    if (st >= 2 && st < 4)
+        gUserTrackState_bfaf44 = 0;
+    if (st == 2 && !GetPad_58f510(MB(0xe6))->Func_5869a0()) {
+        gUserTracks_bfaf34.Func_4ffa00();
+        ev = 5;
+    } else {
+        st = gUserTrackState_bfaf44;
+        if (st != 3 && !GetPad_58f510(MB(0xe6))->Func_5869a0()) {
+            Func_5920a0(0);
+            return;
+        }
+        ev = 4;
+    }
+    MB(0x1ae7) = 0;
+    g_9409c6 = 1;
+    Func_590b30(ev);
+    Func_5920a0(0);
+}
+
+// 0x5900c0
+void CClass_c33938::Func_5900c0() {
+    if (MB(0x32))
+        return;
+    Func_736da0_590(*(float*)0x8a32dc);
+    Sprite2dInitPerFrame_590();
+    Func_737110_590();
+    Func_7615a0_590();
+    Func_5876e0();
+    MB(0x1ae5) = 1;
+    if (gAudio_93c998_590.Func_513170())
+        MB(0x1ae5) = 0;
+    if (MB(0x159) == 0x2a)
+        MB(0x159) = MB(0xe5) ? 0x22 : 0x29;
+    if (!MD(0x54) && gMenuPages_940a32[(signed char)MB(0x159) * 0xe2] == 1)
+        MD(0x54) = 1;
+    Func_58f510();
+}
+
 // 0x590230
 bool Func_590230() {
     if (g_c007bb && !g_c007cf) {
@@ -2447,6 +2816,23 @@ bool CUnk_56061a::Func_590320(int a0, int a1, int a2, int a3) {
         return true;
     }
     return false;
+}
+
+struct CWindowState_590350 { HWND hwnd; int pad[2]; float mouseX, mouseY; }; // *0xca3dc0 (+0xc, +0x10)
+extern CWindowState_590350* gpWindow_ca3dc0; // 0xca3dc0
+extern int gScreenW_ca3db0;                  // 0xca3db0
+// centres the mouse cursor in the window
+// 0x590350
+void CClass_c33938::Func_590350() {
+    float x = (float)(gScreenW_ca3db0 * 0.5);
+    float y = (float)(0.5 * gField_ca3db4_587);
+    if (x == 0.0f || y == 0.0f)
+        return;
+    POINT p = {gScreenW_ca3db0 / 2, gField_ca3db4_587 / 2};
+    ClientToScreen(gpWindow_ca3dc0->hwnd, &p);
+    SetCursorPos(p.x, p.y);
+    gpWindow_ca3dc0->mouseX = (float)(gScreenW_ca3db0 / 2);
+    gpWindow_ca3dc0->mouseY = (float)(gField_ca3db4_587 / 2);
 }
 
 // Loads gta_sa.set from the user files directory: a 0x1d-byte header that must not be
@@ -3082,6 +3468,40 @@ void Func_59d2b0(int unused) {
         RenderLoadingFrame();
     }
     gField_c3642e = true;
+}
+
+void Func_5a2c80();                             // 0x5a2c80
+float* Func_5610d0(float* out, int player);     // 0x5610d0: player position
+void Func_5a06c0(float* radar, float* world);   // 0x5a06c0: world -> radar
+float Func_5a0420(float* v);                    // 0x5a0420
+extern char g_c33991;                           // 0xc33991
+extern char g_abbe21; // 0xabbe21
+extern char g_abbe24; // 0xabbe24
+extern float g_c339a8; // 0xc339a8
+extern float g_c339ac; // 0xc339ac
+extern float g_c3399c; // 0xc3399c
+extern float g_c339a0; // 0xc339a0
+extern float g_c339a4; // 0xc339a4
+// map page: centres the map on the player
+// 0x5a2e50
+void Func_5a2e50() {
+    if (!Func_560ee0(-1))
+        return;
+    g_c33991 = 1;
+    Func_5a2c80();
+    float pos[3];
+    Func_5610d0(pos, 0);
+    if (g_abbe21 || g_abbe24)
+        pos[1] = pos[0] = 0.0f;
+    float w[2] = {pos[0], pos[1]};
+    float r[2];
+    Func_5a06c0(r, w);
+    Func_5a0420(r);
+    g_c339a8 = pos[0];
+    g_c33991 = 0;
+    g_c339ac = pos[1];
+    g_c339a0 = (float)(*(double*)0x8b0130 - g_c3399c * r[0]);
+    g_c339a4 = (float)(g_c3399c * r[1] + *(double*)0x8b0128);
 }
 
 // 0x5a6520

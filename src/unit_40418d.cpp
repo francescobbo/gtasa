@@ -242,6 +242,29 @@ struct CBox_40ffa0 {
     void Set(const CVector_40ffa0& mn, const CVector_40ffa0& mx);
     CVector_40ffa0 min, max; // +0x0, +0xc
 };
+// 0x407e80
+void Func_407e80() {}
+
+// 0x407e90
+void Func_407e90() {}
+
+extern unsigned gStreamMemAvail_914074; // 0x914074
+extern unsigned gStreamMemUsed_95c898;  // 0x95c898
+bool Func_40e1a0(int flags);            // 0x40e1a0: remove a least-used model
+void Func_40e940(unsigned limit);       // 0x40e940: delete objects behind the camera
+// frees streaming memory until `size` more bytes fit
+// 0x40f2e0
+void Func_40f2e0(unsigned size) {
+    if (gStreamMemUsed_95c898 < gStreamMemAvail_914074 - size)
+        return;
+    do {
+        if (!Func_40e1a0(0x20)) {
+            Func_40e940(gStreamMemAvail_914074 - size);
+            return;
+        }
+    } while (gStreamMemUsed_95c898 >= gStreamMemAvail_914074 - size);
+}
+
 // 0x40ffa0
 void CBox_40ffa0::Set(const CVector_40ffa0& mn, const CVector_40ffa0& mx) { min = mn; max = mx; }
 

@@ -1,5 +1,6 @@
 /* Runtime support for our gta-sa-decomp.exe (see docs/exe-build.md):
    - gta_missing: every stub of an unimplemented function jumps here; logs and exits.
+   - gta_shim: first call of each temporary shim (build.py SHIMS) is logged; the stub returns.
    - gta_skip_init: stubs of unimplemented original static initializers; logs and returns.
    - a crash handler that logs the faulting address and an EBP stack walk.
    Log: <exe name>.log next to the exe. Lines are parsed by tools/exe/next.py. */
@@ -58,6 +59,20 @@ __declspec(noreturn) void __cdecl gta_missing(void *caller)
     sprintf(buf, "SKIPPED_INITS %d\n", g_skipped);
     out(buf);
     ExitProcess(0x4d);
+}
+
+/* Temporary shims (build.py SHIMS): log the first call of each, then the stub returns. */
+void __cdecl gta_shim(Rec *r)
+{
+    static Rec *seen[256];
+    static int nseen;
+    char buf[96];
+    int i;
+    for (i = 0; i < nseen; i++)
+        if (seen[i] == r) return;
+    if (nseen < 256) seen[nseen++] = r;
+    sprintf(buf, "SHIM %08x %s\n", r->addr, r->name);
+    out(buf);
 }
 
 void __cdecl gta_skip_init(Rec *r)

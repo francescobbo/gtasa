@@ -154,6 +154,17 @@ void Func_54b9c0() {
         gField_c3396b = 1;
 }
 
+char* Func_560ee0_54c(int player);   // 0x560ee0
+void Func_7646e0_54c(int n);         // 0x7646e0
+void Func_764920_54c(int n);         // 0x764920
+// 0x54c2f0
+void Func_54c2f0(int unused, bool flush) {
+    if (Func_560ee0_54c(0) && flush) {
+        Func_7646e0_54c(100);
+        Func_764920_54c(200);
+    }
+}
+
 // Case-insensitive CRC-32 of a string (initial ~0, no final xor): the GXT key hash.
 // 0x54d090
 unsigned HashKeyUpper(const char* s) {
@@ -634,6 +645,9 @@ void CStruct_c007e8::Update(int index) {
     if (data[0x117])
         data[0x117]--;
 }
+
+// 0x552b40
+void Func_552b40() {}
 
 // Both pads Clear(true, true) (inlined in the original), then two flags. Behaviourally equal.
 // 0x552b60

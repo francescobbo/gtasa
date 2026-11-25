@@ -88,6 +88,16 @@ Functions that belong to a file another agent owns are written to
 compiles them into the exe (objects `pending_*.obj`) and scans them (and their `.h` files) for
 annotations and `// 0x...` declaration comments; `./match` ignores them. Merge them into the unit file once it is free.
 
+### Temporary shims
+
+`SHIMS` in `build.py` lists original functions replaced by a no-op so a later part of the run can be
+reached; they are not decompilation and stay out of `src/`. Each entry gives the callee-popped
+argument bytes, the return kind (`v` none, `i` eax = value, `f` fldz) and a one-line reason. The stub
+is `push rec; call _gta_shim; add esp,4; [mov eax,v | fldz]; ret n`; `gta_shim` (runtime.c) logs
+`SHIM <addr> <name>` on the first call of each. A shim whose address gets a definition in `src/`
+is overridden by it (build warning). Current shims: the audio engine service 0x513970 and the
+front-end sound event 0x512f80 (the audio runtime below them is not needed to draw the menu).
+
 ### Duplicate definitions
 
 If the only link errors are LNK2005/LNK1169 (the same symbol defined in two objects, e.g. a
