@@ -61,8 +61,38 @@ def split_top(s):
     return parts + [cur.strip()] if cur.strip() else parts
 
 
+# sizes of structs passed or returned by value (MSVC: a struct of 1/2/4/8 bytes comes back in eax/edx:eax, any
+# other through a hidden result pointer). Defaults, plus every `X_size_check[sizeof(X) == n` in include/ and src/.
+STRUCT_SIZES = {"CVector": 12, "CVector2D": 8, "CRGBA": 4, "CSphere": 16, "CSimpleTransform": 16, "CMatrix": 0x48,
+                "CRect": 16}
+_sizes_loaded = []
+
+
+def struct_size(name):
+    """byte size of a struct type name, or None; per-file copies (CVector_54b, CRGBA_72f340) take the base's."""
+    if not _sizes_loaded:
+        _sizes_loaded.append(1)
+        pat = re.compile(r"_size_check\[sizeof\((\w+)\)\s*==\s*(0x[0-9a-fA-F]+|\d+)")
+        for top in ("include", "src"):
+            for dp, _, fs in os.walk(os.path.join(ROOT, top)):
+                for f in fs:
+                    if f.endswith((".h", ".hpp", ".cpp", ".c")):
+                        for m in pat.finditer(open(os.path.join(dp, f), errors="replace").read()):
+                            STRUCT_SIZES.setdefault(m.group(1), int(m.group(2), 0))
+    for n in (name, re.sub(r"_[0-9a-fA-F]+$", "", name)):
+        if n in STRUCT_SIZES:
+            return STRUCT_SIZES[n]
+    return None
+
+
+def hidden_return(t):
+    """a by-value struct return passed back through a hidden result pointer (true for unknown sizes too)."""
+    a = tinfo(t)
+    return a[0] == "struct" and a[1] not in (1, 2, 4, 8)
+
+
 def tinfo(t):
-    """type text -> (kind, size, signed, name): kind int/float/void/ptr/struct."""
+    """type text -> (kind, size, signed, name): kind int/float/void/ptr/struct (size None: unknown)."""
     t = re.sub(r"\b(const|volatile|__ptr64)\b", "", t).strip()
     t = re.sub(r"\s+", " ", t)
     if t.endswith(("*", "&")) or "(" in t:
@@ -71,7 +101,8 @@ def tinfo(t):
         return ("int", 4, True, t)
     if t in SCALAR:
         return SCALAR[t] + (t,)
-    return ("struct", None, False, re.sub(r"^(class|struct|union) ", "", t))
+    name = re.sub(r"^(class|struct|union) ", "", t)
+    return ("struct", struct_size(name), False, name)
 
 
 def pointee(t):
@@ -112,8 +143,20 @@ def parse(text):
 
 
 def abi(f):
-    """([(location, tinfo)] per argument, bytes the callee pops) of a parsed function."""
-    args = ([("ptr", 4, False, "this")] if f["this"] else []) + [tinfo(p) for p in f["params"] if p != "..."]
+    """([(location, tinfo)] per argument slot, bytes the callee pops) of a parsed function. A by-value struct of
+    known size takes one 'blob' slot per dword (so CVector == three floats); a struct returned through a hidden
+    pointer gets that pointer as the first stack argument (after this)."""
+    args = [("ptr", 4, False, "this")] if f["this"] else []
+    if hidden_return(f["ret"]):
+        args.append(("ptr", 4, False, tinfo(f["ret"])[3] + " * (hidden result)"))
+    for p in f["params"]:
+        if p == "...":
+            continue
+        a = tinfo(p)
+        if a[0] == "struct" and a[1]:
+            args += [("blob", 4, False, f"{a[3]}[{k}]") for k in range((a[1] + 3) // 4)]
+        else:
+            args.append(a)
     regs, stack, out = 0, 0, []
     for k, a in enumerate(args):
         if f["cc"] == "__thiscall" and k == 0 and f["this"]:
@@ -132,6 +175,10 @@ def compare_ret(d, x):
     a, b = tinfo(d), tinfo(x)
     if b[0] == "void" or a[3] == b[3]:
         return None, None
+    if hidden_return(d) or hidden_return(x):  # eax holds the result pointer either way
+        a, b = [("ptr", 4, False, t[3]) if hidden_return(t[3]) else t for t in (a, b)]
+        if a[0] == b[0] == "ptr":
+            return "harmless", f"return {d} vs {x} (result pointer)"
     if a[0] == "void":
         return "return", f"definition returns nothing, caller reads {x}"
     if a[0] == "struct" or b[0] == "struct":
@@ -165,6 +212,9 @@ def compare(d, x):
         out.append(("harmless", f"caller passes {len(ax)} argument(s), callee takes {len(ad)}"))
     for k, ((_, a), (_, b)) in enumerate(zip(ad, ax)):
         if a[3] == b[3]:
+            continue
+        if "blob" in (a[0], b[0]) and a[1] == b[1] == 4 or a[0] == b[0] == "ptr":
+            out.append(("harmless", f"argument {k + 1}: callee {a[3]}, caller {b[3]}"))
             continue
         if (a[0] == "float") != (b[0] == "float") or (a[0] == "struct") != (b[0] == "struct") or \
                 a[1] and b[1] and b[1] < a[1]:
@@ -255,6 +305,17 @@ def selftest():
     assert compare(f("public: __thiscall C::C(void)"), f("public: void * __thiscall D::f(void)")) == [("harmless", "name only")]
     assert compare_data("short", "unsigned int")[0][0] == "data" and compare_data("int *", "char *")[0][0] == "harmless"
     assert not f("void (__cdecl* g)(void)")["func"]
+    # by-value structs: CVector is 12 bytes on the stack (three floats), and a by-value struct return through the
+    # hidden result pointer equals an explicit leading out pointer (0x553ca0)
+    byval = f("public: struct CVector __thiscall C::f(struct CVector)")
+    outptr = f("public: struct CVector * __thiscall C::f(struct CVector *,struct CVector)")
+    assert abi(byval)[1] == abi(outptr)[1] == 16
+    assert all(c == "harmless" for c, _ in compare(outptr, byval)) and all(c == "harmless" for c, _ in compare(byval, outptr))
+    floats = f("public: void __thiscall C::g(float,float,float)")
+    assert all(c == "harmless" for c, _ in compare(floats, f("public: void __thiscall C::g(struct CVector_54b)")))
+    assert "params" in {c for c, _ in compare(floats, f("public: void __thiscall C::g(struct CVector2D)"))}
+    small = f("struct CRGBA __cdecl h(void)")  # 4 bytes: in eax, no hidden pointer
+    assert abi(small)[0] == [] and compare(small, f("int __cdecl h(void)"))[0][0] != "callconv"
 
 
 def main():
