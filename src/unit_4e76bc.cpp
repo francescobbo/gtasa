@@ -12,6 +12,9 @@ public:
     int Func_4e8000();
     void Func_4e7a70();
     char Func_4e8010();
+    void Func_4e7c20(int, int); // 0x4e7c20
+    void Func_4e7dd0(int, int); // 0x4e7dd0
+    void Func_4e7f50(int a0, int a1);
     char pad_0[0x20];
     float field_20; // +0x20
     char pad_24[0x58];
@@ -51,6 +54,34 @@ void CUnk_4e76bc::Func_4e7a50(int a0) { field_84 = a0; field_7c = 0; field_80 = 
 
 // 0x4e7a70
 void CUnk_4e76bc::Func_4e7a70() { g_bf2278.Func_4fbc00(this, 1); field_84 = 0; }
+
+// 0x4e7f50
+void CUnk_4e76bc::Func_4e7f50(int a0, int a1) {
+    if (a0 != 137) {
+        if (a0 > 137) {
+            if (a0 > 140) {
+                if (field_84 && !field_7c) {
+                    Func_4e7c20(a0, a1);
+                    return;
+                }
+                return;
+            } else {
+                return;
+            }
+        }
+        if (field_84 && !field_7c) {
+            Func_4e7c20(a0, a1);
+            return;
+        }
+        return;
+    } else {
+        if (field_84 && !field_7c && !field_80) {
+            Func_4e7dd0(137, a1);
+            return;
+        }
+        return;
+    }
+}
 
 // 0x4e7fd0
 int CUnk_4e76bc_2::Func_4e7fd0() {

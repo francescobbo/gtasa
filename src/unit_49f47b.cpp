@@ -73,6 +73,7 @@ public:
     int Func_4b12e0(int, int); // 0x4b12e0
     int Func_4b1080(int, float); // 0x4b1080
     void Func_4b1020(); // 0x4b1020
+    void Func_4b0db0(int); // 0x4b0db0
 };
 
 class CUnk_49f47b_2 { // placeholder: class unknown (row 0x49f47b)
@@ -88,6 +89,28 @@ public:
     void Func_4a27c0(int a0, char a1);
     char pad_0[0x4];
     PoolFlags* field_4; // +0x4
+};
+
+class CUnk_49f47b_5 { // placeholder: class unknown (row 0x49f47b)
+public:
+    void Func_4a4df0();
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
+    int field_1c; // +0x1c
+    int field_20; // +0x20
+    int field_24; // +0x24
+    int field_28; // +0x28
+    int field_2c; // +0x2c
+    int field_30; // +0x30
+    int field_34; // +0x34
+    int field_38; // +0x38
+    int field_3c; // +0x3c
+    int field_40; // +0x40
 };
 
 // 0x49f480
@@ -162,6 +185,27 @@ CUnk_49f47b* CUnk_49f47b::Func_4a4ba0(CUnk_49f47b* p0) { field_0 = p0->field_0; 
 
 // 0x4a4be0
 int CUnk_49f47b::Func_4a4be0(int a0, float a1) { return g_b12650.Func_4b1080(a0, a1); }
+
+// 0x4a4df0
+void CUnk_49f47b_5::Func_4a4df0() {
+    g_b12650.Func_4b0db0(field_0);
+    g_b12650.Func_4b0db0(field_4);
+    g_b12650.Func_4b0db0(field_8);
+    g_b12650.Func_4b0db0(field_c);
+    g_b12650.Func_4b0db0(field_10);
+    g_b12650.Func_4b0db0(field_14);
+    g_b12650.Func_4b0db0(field_18);
+    g_b12650.Func_4b0db0(field_1c);
+    g_b12650.Func_4b0db0(field_20);
+    g_b12650.Func_4b0db0(field_24);
+    g_b12650.Func_4b0db0(field_28);
+    g_b12650.Func_4b0db0(field_2c);
+    g_b12650.Func_4b0db0(field_30);
+    g_b12650.Func_4b0db0(field_34);
+    g_b12650.Func_4b0db0(field_38);
+    g_b12650.Func_4b0db0(field_3c);
+    g_b12650.Func_4b0db0(field_40);
+}
 
 // 0x4a4fe0
 void CUnk_49f47b::Func_4a4fe0(int a0) { field_54 = a0; }

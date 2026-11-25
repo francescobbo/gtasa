@@ -163,6 +163,12 @@ pattern was proven.
   it, loads the fields before the base ctor call (right-to-left argument order) and adds the EH frame
   for `new` (`0x4986e0`). The class must declare every pure slot it overrides or `new` won't compile.
 
+- **Counted loop with a separate down-counter** (`mov eax,offset arr; mov ecx,N; ... add eax,S; dec ecx; jne`) came from a
+  pointer walk `T* p = arr; for (int i = 0; i < N; i++, p++)`; `arr[i]` indexing gives `[eax+arr]` with `cmp eax,N*S`
+  instead (`0x46f800`). Small constant loops written as `arr[i]` get fully unrolled by this compiler where the original
+  kept the loop (`0x479fe0`, unresolved).
+- **Loop guard `je` instead of `jle`** before a down-counted loop = unsigned counter/bound (`0x44bb30`).
+
 ## Idioms seen in this codebase
 
 - COM release: `if (p) p->Release(); p = NULL;` (NULL store outside the if).

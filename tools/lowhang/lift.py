@@ -108,6 +108,46 @@ def ann_decl(t):
 class Run:
     pass
 
+def lin(v):
+    """v as an affine sum: ({repr(atom): (atom, coeff)}, const)."""
+    if v[0] == "imm": return {}, v[1]
+    if v[0] == "lea" and v[1][0] in ("this", "arg"): return {repr(v[1]): (v[1], 1)}, v[2]
+    if v[0] == "bin" and v[1] in ("+", "-"):
+        a, ca = lin(v[2]); b, cb = lin(v[3]); sg = 1 if v[1] == "+" else -1
+        out = dict(a)
+        for k, (x, c) in b.items(): out[k] = (x, out.get(k, (x, 0))[1] + sg * c)
+        return {k: xc for k, xc in out.items() if xc[1]}, ca + sg * cb
+    if v[0] == "bin" and v[1] in ("*", "<<"):
+        x, n = (v[2], v[3]) if v[3][0] == "imm" else (v[3], v[2])
+        if n[0] == "imm":
+            m = n[1] if v[1] == "*" else (1 << n[1] if v[3][0] == "imm" else None)
+            if m is not None:
+                a, c = lin(x); return {k: (y, q * m) for k, (y, q) in a.items()}, c * m
+    return {repr(v): (v, 1)}, 0
+
+def isptrval(x):
+    return x[0] in ("this", "arg") or (x[0] == "mem" and x[2] == 4 and x[1][0] in ("field", "glob"))
+
+def addr_loc(terms, const):
+    """An address from its affine form: a global, or an element field of a struct array (`sarr`)."""
+    const &= 0xffffffff
+    terms = dict(terms.values())  # atom -> coeff (atoms compared by value, they hold no dicts here)
+    ptrs = [k for k, c in terms.items() if c == 1 and isptrval(k)]
+    if len(ptrs) > 1: ptrs = [k for k in ptrs if k[0] == "this"] or ptrs
+    idx = [(k, c) for k, c in terms.items() if k not in ptrs[:1]]
+    if not terms:
+        sec = section(const)
+        if sec in (".data", ".rdata"): return ("const" if sec == ".rdata" else "glob", const)
+        raise Unsupported("base value imm")
+    if len(idx) != 1 or len(ptrs) > 1 or idx[0][1] <= 0: raise Unsupported("base value bin")
+    (ix, S), = idx
+    if ix[0] in ("phi", "conflict"): raise Unsupported("base value phi")
+    if not ptrs:
+        if section(const) != ".data": raise Unsupported("base value bin")
+        return ("sarr", "g", None, const, ix, S)
+    if const >= 0x80000000: raise Unsupported("neg off")
+    return ("sarr", "o", ptrs[0], const, ix, S)
+
 class State:
     def __init__(self):
         self.regs, self.width, self.saved, self.st, self.stack, self.locals_, self.flags = {"ecx": ("this",)}, {}, set(), [], [], {}, None
@@ -135,14 +175,39 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
         if i0 < len(texts) and texts[i0] == "push ecx": nlocal, i0 = 4, i0 + 1
         elif i0 < len(texts) and (m := re.fullmatch(r"sub esp,0x([0-9a-f]+)", texts[i0])): nlocal, i0 = int(m.group(1), 16), i0 + 1
     # successors for the join search (forward jumps only)
+    back = {}  # loop header index -> index of its back edge (a jump to the header from below)
+    for i, x in enumerate(texts):
+        m = re.fullmatch(r"j(\w+) 0x([0-9a-f]+)", x)
+        if m and int(m.group(2), 16) in index and index[int(m.group(2), 16)] <= i:
+            h = index[int(m.group(2), 16)]
+            if h in back or h == i: raise Unsupported("loop shape")
+            back[h] = i
+    for h1, j1 in back.items():
+        for h2, j2 in back.items():
+            if h1 < h2 <= j1 < j2: raise Unsupported("overlapping loops")
+    tables = {}  # index of `jmp [r*4+T]` -> [target index per case value]
+    for i, x in enumerate(texts):
+        m = re.fullmatch(r"jmp DWORD PTR \[(\w+)\*4\+0x([0-9a-f]+)\]", x)
+        if not m: continue
+        mc = re.fullmatch(rf"cmp {m.group(1)},0x([0-9a-f]+)", texts[i - 2]) if i >= 2 else None
+        if not (mc and re.fullmatch(r"ja 0x[0-9a-f]+", texts[i - 1])): raise Unsupported("jump table shape")
+        n = int(mc.group(1), 16) + 1
+        if n > 64: raise Unsupported("jump table size")
+        raw = match.exe_bytes(EXE, int(m.group(2), 16), 4 * n)
+        ts = [struct.unpack_from("<I", raw, 4 * q)[0] for q in range(n)]
+        if not all(t in index and index[t] > i for t in ts): raise Unsupported("jump table target")
+        tables[i] = [index[t] for t in ts]
     def succ(i):
+        if i in tables: return sorted(set(tables[i]))
+        return [y for y in succ0(i) if y < len(texts)]
+    def succ0(i):
         x = texts[i]
         if re.fullmatch(r"ret(?: 0x[0-9a-f]+)?", x): return []
         m = re.fullmatch(r"j(\w+) 0x([0-9a-f]+)", x)
         if m:
             t = int(m.group(2), 16)
             if t not in index: return [] if m.group(1) == "mp" else [i + 1]
-            if index[t] <= i: raise Unsupported("backward jump")
+            if index[t] <= i: return [] if m.group(1) == "mp" else [i + 1]  # back edge: only the loop exit
             return [index[t]] if m.group(1) == "mp" else [i + 1, index[t]]
         return [i + 1] if i + 1 < len(texts) else []
     _reach = {}
@@ -161,11 +226,100 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
     argsz, argzx = {}, set()
     R = Run()
 
+    active, loops, nloop = set(), [], [0]
+    WR = re.compile(r"(?:mov|movzx|movsx|lea|add|sub|and|or|xor|imul|shl|shr|sar|inc|dec|neg|not|pop|set\w+|sbb|adc|cdq|cwde) (\w+)")
+    def doloop(h, S, out):
+        """A loop at header h with its back edge at back[h]: induction registers (one unconditional
+        inc/dec/add/sub imm per iteration) become expressions of the loop counter `i`; other registers
+        written in the body are temporaries. Returns (state after the loop, index to continue at)."""
+        j = back[h]
+        body = range(h, j + 1)
+        writes = {}
+        for q in body:
+            mm = WR.match(texts[q])
+            if mm and mm.group(1) in R32: writes.setdefault(R32[mm.group(1)], []).append(q)
+            if texts[q].startswith("call"):
+                for r in ("eax", "ecx", "edx"): writes.setdefault(r, []).append(q)
+        def on_all_paths(q):  # every path h -> j passes q
+            seen, todo = set(), [h]
+            while todo:
+                x = todo.pop()
+                if x in seen or x == q or not (h <= x <= j): continue
+                if x == j: return False
+                seen.add(x); todo += [y for y in succ(x) if h <= y <= j]
+            return True
+        ivs = {}
+        for r, qs in writes.items():
+            if len(qs) != 1: continue
+            mm = re.fullmatch(r"(inc|dec) (\w+)|(add|sub) (\w+),0x([0-9a-f]+)|lea (\w+),\[(\w+)\+0x([0-9a-f]+)\]", texts[qs[0]])
+            if not mm: continue
+            if mm.group(1) and W[mm.group(2)] == 4: st = 1 if mm.group(1) == "inc" else -1
+            elif mm.group(3) and W.get(mm.group(4)) == 4: st = int(mm.group(5), 16) * (1 if mm.group(3) == "add" else -1)
+            elif mm.group(6) and mm.group(6) == mm.group(7) and W.get(mm.group(6)) == 4: st = int(mm.group(8), 16)
+            else: continue
+            if r not in S.regs or S.regs[r][0] in ("conflict", "loopvar") or not on_all_paths(qs[0]): continue
+            ivs[r] = (S.regs[r], st)
+        nloop[0] += 1
+        L = ("loopi", nloop[0])
+        prim = next((r for r, (iv, st) in ivs.items() if st == 1 and iv[0] == "imm"), None)
+        c0 = ivs[prim][0][1] if prim else 0
+        S2 = S.copy(); S2.flags = None
+        for r in writes:
+            if r in ivs:
+                init, st = ivs[r]
+                if r == prim: S2.regs[r] = L
+                else:
+                    e = ("bin", "*", L, ("imm", st)) if st != 1 else L
+                    if c0: e = ("bin", "-", e, ("imm", c0 * st))
+                    S2.regs[r] = e if init == ("imm", 0) else ("bin", "+", init, e)
+            else: S2.regs[r] = ("loopvar", r)
+        entry = dict(S2.regs)
+        bodyout = []
+        active.add(h); loops.append((h, j))
+        try: Se = walk(h, j, S2, bodyout)
+        finally: active.discard(h); loops.pop()
+        if Se is None: raise Unsupported("loop body never loops")
+        x = texts[j]
+        mj = re.fullmatch(r"j(\w+) 0x([0-9a-f]+)", x)
+        if mj.group(1) == "mp": cond = None
+        else:
+            f = Se.flags
+            if not f or mj.group(1) not in CC: raise Unsupported("loop condition")
+            l, r = (f[1], f[2]) if f[0] == "cmp" else (f[1], ("imm", 0))
+            cond = ("cmpv", CC[mj.group(1)], l, r)
+        if Se.stack != S.stack or Se.st != S.st: raise Unsupported("loop stack")
+        # state after the loop: induction registers as at the body entry (i has been incremented), temporaries dead
+        Sp = Se.copy(); Sp.flags = None
+        for r in writes: Sp.regs[r] = entry[r] if r in ivs else ("conflict",)
+        # exits: to the loop's fall-through = break; to a block that ends the function = inlined there
+        post = j + 1
+        def fix(stmts):
+            res = []
+            for st_ in stmts:
+                if st_[0] == "exit":
+                    _, t, Sx = st_
+                    if t == post:
+                        for r in ivs:
+                            if Sx.regs.get(r) != entry[r]: Sp.regs[r] = ("conflict",)
+                        res.append(("break",)); continue
+                    if t in reach(post): raise Unsupported("loop exit into the code after it")
+                    xo = []
+                    if walk(t, None, Sx.copy(), xo) is not None: raise Unsupported("loop exit falls through")
+                    res += xo; continue
+                if st_[0] == "if": res.append(("if", st_[1], fix(st_[2]), fix(st_[3]))); continue
+                res.append(st_)
+            return res
+        bodyout = fix(bodyout)
+        out.append(("loop", L, c0, cond, bodyout, prim is not None))
+        if post >= len(texts): return Sp, None
+        return Sp, post
+
     def walk(i, stop, S, out, probe=False):
         def reg(o):
             v = S.regs.get(R32[o])
             if v is None: raise Unsupported("undef reg " + o)
             if v[0] == "conflict": raise Unsupported("join conflict")
+            if v[0] == "loopvar": raise Unsupported("loop-carried " + o)
             if v[0] == "this": used_this[0] = True
             if v[0] == "callret":
                 v[1]["used"] = max(v[1].get("used", 0), W[o]); v[1]["usedw"] = max(v[1].get("usedw", 0), W[o])
@@ -191,22 +345,33 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                 return ("argslot", (off - 8) // 4), size
             if base == "esp" and not idx:
                 if off == 0 and S.stack: return ("stacktop",), size
+                if off % 4 == 0 and off // 4 < len(S.stack): return ("stackslot", off // 4), size  # an outgoing arg (after `sub esp,N`)
                 if frame or off < 4 or off % 4 or S.stack: raise Unsupported("esp slot")
                 return ("argslot", (off - 4) // 4), size
             if base not in R32: raise Unsupported("base " + base)
             v = reg(base)
+            def computed():
+                t, c = lin(v)
+                if idx:
+                    t2, c2 = lin(reg(idx)); sc = int(scale)
+                    for kk, (x, cc) in t2.items(): t[kk] = (x, t.get(kk, (x, 0))[1] + cc * sc)
+                    c += c2 * sc
+                if any("{" in kk for kk in t): raise Unsupported("call result address")
+                return addr_loc({kk: xc for kk, xc in t.items() if xc[1]}, c + off), size
+            if idx and not (v[0] == "this" or isptrval(v) or isptrval(reg(idx))): return computed()
             if idx:
                 iv = reg(idx)
                 isptr = lambda x: x[0] == "mem" and x[2] == 4 and x[1][0] in ("field", "glob")
                 if v[0] == "this": return ("farr", v, off, iv, int(scale)), size
                 if isptr(v) and not isptr(iv): return ("parr", v, off, iv, int(scale)), size
                 if scale == "1" and isptr(iv) and not isptr(v): return ("parr", iv, off, v, 1), size
-                raise Unsupported("indexed base")
+                return computed()
             if v[0] in ("this", "arg") or (v[0] == "mem" and v[2] == 4 and v[1][0] in ("field", "glob", "parr", "farr", "garr")) or v[0] == "callret":
                 if off < 0: raise Unsupported("neg off")
                 return ("field", v, off), size
             if v[0] == "lea" and v[1][0] in ("this", "arg"):
                 return ("field", v[1], v[2] + off), size
+            if v[0] in ("bin", "imm"): return computed()
             raise Unsupported("base value " + v[0])
         def val(o, size=None):
             if o in W: return reg(o)
@@ -219,7 +384,7 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
             if l[0] == "local":
                 if l[1] not in S.locals_: raise Unsupported("undef local")
                 return S.locals_[l[1]]
-            if l[0] == "stacktop": raise Unsupported("read stacktop")
+            if l[0] in ("stacktop", "stackslot"): raise Unsupported("read stacktop")
             if l[0] == "field" and l[1][0] == "this": used_this[0] = True
             return ("mem", l, s or size, "int")
         def setreg(r, v, w):
@@ -232,6 +397,9 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
             if l[0] == "argslot": S.locals_[("a", l[1])] = ("localv", v, sz or s, kind); return  # a dead parameter slot reused as a temporary
             if l[0] == "local": S.locals_[l[1]] = ("localv", v, sz or s, kind); return
             if l[0] == "stacktop": S.stack[-1] = v; return
+            if l[0] == "stackslot":
+                if (sz or s or 4) != 4: raise Unsupported("wide stack arg")
+                S.stack[-1 - l[1]] = v; return
             if l[0] == "field" and l[1][0] == "this": used_this[0] = True
             if ctor and l == ("field", ("this",), 0) and v == ("imm", ctor["vt"]): out.append(("vtstore",)); return
             out.append(("store", l, sz or s, v, kind))
@@ -243,8 +411,13 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
         k = i
         while k < len(texts):
             if stop is not None and k == stop: return S
+            if k in back and k not in active and not probe:
+                S, k = doloop(k, S, out)
+                if k is None: return None
+                continue
             x = texts[k]; k += 1
             op, _, rest = x.partition(" ")
+            if re.fullmatch(r"lea (\w+),\[\1\+0x0\]|mov (\w+),\2|nop.*|xchg ax,ax", x): continue  # alignment padding
             a = rest.split(",") if rest else []
             if probe:
                 if re.fullmatch(r"j(?!mp)\w+ 0x[0-9a-f]+", x): return ("probe", k - 1, S)
@@ -305,6 +478,9 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
             m = re.fullmatch(r"j(\w+) 0x([0-9a-f]+)", x)
             if m and m.group(1) == "mp":
                 t = int(m.group(2), 16)
+                if t in index and loops and not (loops[-1][0] <= index[t] <= loops[-1][1]):
+                    out.append(("exit", index[t], S.copy())); return None
+                if t in index and any(h < index[t] <= jj and not h <= k - 1 <= jj for h, jj in back.items()): raise Unsupported("jump into a loop")
                 if t in index:
                     if index[t] < k: raise Unsupported("backward jump")
                     if stop is not None and index[t] == stop: return S
@@ -317,12 +493,44 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
             if m:
                 cc, t = m.group(1), int(m.group(2), 16)
                 if cc not in CC and cc not in ("s", "ns"): raise Unsupported("j" + cc)
-                if t not in index or index[t] < k: raise Unsupported("branch target")
+                if t not in index: raise Unsupported("branch target")
                 f = S.flags
                 if not f: raise Unsupported("branch flags")
                 l, r = (f[1], f[2]) if f[0] == "cmp" else (f[1], ("imm", 0))
                 if cc in ("s", "ns"): taken = ("cmpv", "<" if cc == "s" else ">=", l, ("imm", 0))
                 else: taken = ("cmpv", CC[cc], l, r)
+                if cc == "a" and k in tables and f[0] == "cmp" and f[2][0] == "imm":  # switch: bounds check + jump table
+                    tgt = tables[k]; dflt = index[t]
+                    allt = sorted(set(tgt) | {dflt})
+                    common = set.intersection(*[reach(x) for x in allt])
+                    common = {x for x in common if not epilogue(x)}
+                    if stop is not None: common = {x for x in common if x <= stop} | ({stop} if all(stop in reach(x) for x in allt) else set())
+                    J = min(common) if common else None
+                    cases, ends = [], []
+                    for x in allt:
+                        vals = [v for v, y in enumerate(tgt) if y == x]
+                        if x == J and (x != dflt or not vals): continue
+                        b = []
+                        Sx = walk(x, J, S.copy(), b) if x != J else S.copy()
+                        if Sx is not None: Sx.flags = None; ends.append(Sx)
+                        cases.append((vals, x == dflt, b, Sx is not None))
+                    out.append(("switch", l, cases))
+                    if J is None:
+                        if ends: raise Unsupported("open switch")
+                        return None
+                    if not ends: return None
+                    M = ends[0].copy()
+                    for E2 in ends[1:]:
+                        if E2.st != M.st or E2.stack != M.stack: raise Unsupported("join stack")
+                        for rr in set(M.regs) | set(E2.regs):
+                            if M.regs.get(rr) != E2.regs.get(rr): M.regs[rr] = ("conflict",)
+                    if J not in [x for x in allt] and len(ends) < len(cases) + (0 if dflt in allt else 1): pass
+                    S = M; k = J
+                    if stop is not None and k == stop: return S
+                    continue
+                if loops and not (loops[-1][0] <= index[t] <= loops[-1][1]):  # leaves the innermost loop
+                    out.append(("if", taken, [("exit", index[t], S.copy())], [])); S.flags = None; continue
+                if index[t] < k: raise Unsupported("branch target")
                 fi, ti = k, index[t]
                 conds, Sc = [taken], S
                 while True:  # || chain: following tests that jump to the same target
@@ -369,6 +577,8 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                 k = J
                 if stop is not None and k == stop: return S
                 continue
+            if op == "sub" and a[0] == "esp" and re.fullmatch(r"0x[0-9a-f]+", a[1]) and int(a[1], 16) % 4 == 0:
+                S.stack += [("junk",)] * (int(a[1], 16) // 4); continue  # room for outgoing args, filled by fstp/mov [esp+K]
             if op == "add" and a[0] == "esp" and re.fullmatch(r"0x[0-9a-f]+", a[1]):
                 n = int(a[1], 16) // 4
                 if n > getattr(S, "unclean", 0): raise Unsupported("add esp")
@@ -425,7 +635,7 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                     S.flags = ("test0", S.regs[R32[a[0]]]) if op in ("and", "or", "xor", "sub", "add") else None
                 else:
                     loc = mem(a[0])
-                    if loc is None or loc[0][0] not in ("field", "glob", "farr", "garr", "parr"): raise Unsupported("rmw dst")
+                    if loc is None or loc[0][0] not in ("field", "glob", "farr", "garr", "parr", "sarr"): raise Unsupported("rmw dst")
                     v = val(a[1])
                     if loc[0][0] == "field" and loc[0][1][0] == "this": used_this[0] = True
                     out.append(("rmw", loc[0], loc[1] or W.get(a[1]), sym, v)); S.flags = None
@@ -433,9 +643,10 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                 if a[0] in W:
                     v = reg(a[0])
                     setreg(a[0], {"neg": ("un", "-", v), "not": ("un", "~", v), "inc": ("bin", "+", v, ("imm", 1)), "dec": ("bin", "-", v, ("imm", 1))}[op], W[a[0]])
+                    if op in ("inc", "dec"): S.flags = ("test0", S.regs[R32[a[0]]]); continue
                 else:
                     loc = mem(a[0])
-                    if loc is None or loc[0][0] not in ("field", "glob"): raise Unsupported("rmw1 dst")
+                    if loc is None or loc[0][0] not in ("field", "glob", "sarr"): raise Unsupported("rmw1 dst")
                     if loc[0][0] == "field" and loc[0][1][0] == "this": used_this[0] = True
                     if op in ("inc", "dec"): out.append(("rmw", loc[0], loc[1], "+" if op == "inc" else "-", ("imm", 1)))
                     else: raise Unsupported("neg mem")
@@ -499,8 +710,11 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
 def flat(stmts):
     for s in stmts:
         yield s
+        if s[0] == "switch":
+            for c in s[2]: yield from flat(c[2])
         if s[0] == "if":
             yield from flat(s[2]); yield from flat(s[3])
+        if s[0] == "loop": yield from flat(s[4])
 
 
 def docall(t, regs, stack, ann, ins, k, used_this, tail=False):
@@ -582,6 +796,9 @@ class Emit:
         self.ownmore = []  # decls for self.cls
         self.ext = []
         self.vars = []
+        self.ptrs = {}  # p variant: (loop counter, array) -> (name, element type, array text, counter)
+        self.sgroups = {}  # struct arrays: (kind, owner, index, stride) -> lowest offset seen
+        self.xfields, self.xinfo = {}, {}  # element classes: {cls: {off: type}}, {cls: stride}
         if fixed:  # an override of a header-declared virtual slot: signature and inherited fields are given
             for i, t in enumerate(fixed["types"]): self.argt[i] = t
             self.fields.update(fixed["known"])
@@ -592,6 +809,9 @@ class Emit:
                 self.argt[i] = ("unsigned char" if zx else "char") if sz == 1 else ("unsigned short" if zx else "short")
     def prescan(self, v):
         """args/fields/globals that are dereferenced are pointers to the class (decided before any use)."""
+        if isinstance(v, tuple) and len(v) == 6 and v[0] == "sarr":
+            k = (v[1], v[2], v[4], v[5])
+            self.sgroups.setdefault(k, set()).add(v[3])
         if isinstance(v, (list, tuple)):
             if isinstance(v, tuple) and len(v) == 3 and v[0] == "field" and isinstance(v[1], tuple):
                 o = v[1]
@@ -653,6 +873,7 @@ class Emit:
                 return fmt_float(v, size == 8), t
             self.globs[l[1]] = t
             return f"g_{l[1]:x}", t
+        if l[0] == "sarr": return self.sarr(l, t)
         if l[0] == "parr":
             pv, off, iv, sc = l[1], l[2], l[3], l[4]
             if off: raise Unsupported("parr off")
@@ -675,6 +896,43 @@ class Emit:
             ix, _ = self.expr(iv)
             return f"{nm}[{ix}]", t
         raise Unsupported("loc " + l[0])
+    def sarr(self, l, t):
+        """g_<base>[i].field_<off> / this->field_<base>[i].field_<off> / ptr[i].field_<off>: element class of size stride."""
+        _, kind, owner, const, iv, S = l
+        offs = self.sgroups.get((kind, owner, iv, S), {const})
+        ptrown = owner is not None and owner[0] == "mem"
+        base = 0 if ptrown else min(offs)
+        off = const - base
+        if not 0 <= off < S or (ptrown and max(offs) >= S) or max(offs) - base >= S: raise Unsupported("element offset")
+        ix, _ = self.expr(iv)
+        plain = len(offs) == 1 and off == 0 and S == SIZE.get(t, 4) and not t.endswith("]")
+        if kind == "g":
+            if plain: et = t
+            else: et = f"SUnk_{base:x}"
+            old = self.globs.get(base)
+            if old and old != et + "[]": raise Unsupported("glob clash")
+            self.globs[base] = et + "[]"; arr = f"g_{base:x}"
+        elif ptrown:
+            nm = {"field": lambda o: f"{self.cls}_p{o[1][2]:x}x{S:x}", "glob": lambda o: f"SUnk_p{o[1][1]:x}"}.get(owner[1][0])
+            if nm is None or (owner[1][0] == "field" and owner[1][1] != ("this",)): raise Unsupported("element pointer owner")
+            et = t if plain else nm(owner)
+            arr, _ = self.loc(owner[1], 4, "int", ptr=et + "*")
+        else:
+            if owner[0] not in ("this", "arg"): raise Unsupported("element owner")
+            et = t if plain else f"{self.cls}_e{base:x}x{S:x}"
+            if not plain: self.xinfo[et] = S
+            arr = self.field(owner, base, et + "[1]")
+        pv = None
+        if "p" in flags(self.mode) and iv[0] == "loopi":  # a pointer walking the array: `E* p = arr; ...; p++`
+            key = (iv, kind, repr(owner), S, base)
+            if key not in self.ptrs: self.ptrs[key] = ("pqsuvw"[len(self.ptrs)] if len(self.ptrs) < 6 else f"p{len(self.ptrs)}", et, arr, iv)
+            pv = self.ptrs[key][0]
+        if plain: return (f"*{pv}" if pv else f"{arr}[{ix}]"), t
+        self.xinfo[et] = S
+        f = self.xfields.setdefault(et, {})
+        if f.get(off, t) != t: raise Unsupported("element field clash")
+        f[off] = t
+        return (f"{pv}->field_{off:x}" if pv else f"{arr}[{ix}].field_{off:x}"), t
     def bitfield(self, l, size, lo, w):
         """Name of the bitfield [lo, lo+w) in the size-byte unit at loc l (a field of this / an arg / a pointer)."""
         if l[0] == "parr" and size == 1 and (lo, w) in ((0, 7), (7, 1)) and not l[2] and l[4] == 1:
@@ -715,6 +973,7 @@ class Emit:
         """(text, type, precedence)"""
         k = v[0]
         if k == "this": return "this", f"{self.cls}*", 0
+        if k == "loopi": return "ijkmn"[v[1] - 1] if v[1] <= 5 else f"i{v[1]}", "unsigned" if "u" in flags(self.mode) else "int", 0
         if k in ("arg", "argi"):
             t = self.argt.get(v[1]) or (want if want and want not in ("bool",) else None) or "int"
             self.argt.setdefault(v[1], t)
@@ -965,6 +1224,55 @@ class Emit:
             return t if op == "!=" else f"!{t}"
         return self.ex(c)[0]
 
+    def after_use(self, s):
+        """the loop counter is read by a statement after this loop (or outside it)."""
+        L = s[1]
+        def walk(stmts):
+            for x in stmts:
+                if x is s: continue
+                if x[0] == "loop":
+                    if repr(L) in repr((x[3],)) or walk(x[4]): return True
+                elif x[0] == "if":
+                    if repr(L) in repr(x[1]) or walk(x[2]) or walk(x[3]): return True
+                elif repr(L) in repr(x): return True
+            return False
+        return walk(self.r.stmts)
+    def loopcond(self, L, cond):
+        """The for-condition in terms of the incremented counter (the back edge tests the next iteration)."""
+        if cond is None: return ""
+        op = cond[1]
+        if repr(L) not in repr(cond): return self.cond(cond)
+        tl, cl = lin(cond[2]); tr, cr = lin(cond[3])
+        terms = {k: (x, c) for k, (x, c) in tl.items()}
+        for k, (x, c) in tr.items(): terms[k] = (x, terms.get(k, (x, 0))[1] - c)
+        terms = {k: xc for k, xc in terms.items() if xc[1]}
+        const = cl - cr
+        a = terms.pop(repr(L), (L, 0))[1]
+        if not a or op.endswith("u") and False: raise Unsupported("loop condition shape")
+        const -= a  # in terms of i + 1
+        if op.endswith("u"): raise Unsupported("unsigned loop condition")
+        if a < 0:
+            a, const = -a, -const; terms = {k: (x, -c) for k, (x, c) in terms.items()}
+            op = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "==": "==", "!=": "!="}[op]
+        if a != 1 or any(abs(c) != 1 for x, c in terms.values()): raise Unsupported("loop condition scale")
+        # i + R + const op 0  ->  i op -(R + const)
+        parts = []
+        for x, c in terms.values():
+            if repr(x).count("loopi"): raise Unsupported("loop condition atom")
+            t = self.ex(x)
+            parts.append(("-" if c > 0 else "+", t[0] if t[2] <= 6 else f"({t[0]})"))
+        if not parts:
+            b = -const
+            if op == "!=" and b > 0: op = "<"
+            return f"{self.ex(L)[0]} {op} {b}"
+        txt = ""
+        for sg, t in parts:
+            txt = (t if sg == "+" else f"-{t}") if not txt else f"{txt} {sg} {t}"
+        if txt.startswith("-"): raise Unsupported("loop bound sign")
+        if const: txt += f" - {const}" if const > 0 else f" + {-const}"
+        if op == "!=": op = "<"
+        return f"{self.ex(L)[0]} {op} {txt}"
+
     def wrapc(self, t):
         return f"({t})" if (" && " in t or " || " in t) else t
 
@@ -988,12 +1296,50 @@ class Emit:
                 out.append(pad + txt + ";")
         for n, s in enumerate(stmts):
             if s[0] in ("basector", "vtstore"): continue
+            if s[0] == "break": flush(); out.append(f"{pad}break;"); continue
+            if s[0] == "switch":
+                us = [u for u in repr_uses(("x", s[1])) if not u.get("var")]
+                if us and not (pending[0] is not None and all(u is pending[0] for u in us)): raise Unsupported("call result used later")
+                if pending[0] is not None and pending[0] in us: pending[0]["used"] = 0; pending[0] = None
+                else: flush()
+                x = s[1]; sh = 0
+                sg = lambda n: n - (1 << 32) if n >= 0x80000000 else n
+                if x[0] == "bin" and x[1] in ("+", "-") and x[3][0] == "imm": sh = -sg(x[3][1]) if x[1] == "+" else sg(x[3][1]); x = x[2]
+                elif x[0] == "lea": sh = -sg(x[2] & 0xffffffff); x = x[1]
+                xt = self.ex(x)[0]
+                out.append(f"{pad}switch ({xt}) {{")
+                for vals, isdef, b, falls in s[2]:
+                    for v in vals: out.append(f"{pad}case {v + sh}:")
+                    if isdef: out.append(f"{pad}default:")
+                    out += self.block(b, ind + 1)
+                    if falls: out.append(f"{pad}    break;")
+                out.append(f"{pad}}}"); continue
+            if s[0] == "loop":
+                flush()
+                _, L, c0, cond, body, prim = s
+                iv = self.ex(L)[0]
+                ct = self.loopcond(L, cond)
+                rest = [x for x in self.r.stmts if x is not s]
+                hoist = repr(L) in repr(rest) or self.after_use(s)
+                ty = "unsigned" if "u" in flags(self.mode) else "int"
+                bl = self.block(body, ind + 1)
+                ps = [x for x in self.ptrs.values() if x[3] == L]
+                if c0 and ps: raise Unsupported("pointer loop from a nonzero counter")
+                for nm, et, arr, _ in ps: out.append(f"{pad}{et}* {nm} = {arr};")
+                if hoist: out.append(f"{pad}{ty} {iv};")
+                inc = ", ".join([f"{iv}++"] + [f"{nm}++" for nm, *_ in ps])
+                out.append(f"{pad}for ({'' if hoist else ty + ' '}{iv} = {c0}; {ct}; {inc}) {{")
+                out += bl
+                out.append(f"{pad}}}"); continue
             if s[0] == "ret" and self.fixed and self.fixed.get("ctor"):
                 if not (top and n == len(stmts) - 1): raise Unsupported("ctor early return")
                 flush(); continue
             if s[0] == "call":
                 flush(); pending[0] = s[1]; continue
-            uses = [u for u in repr_uses(s) if not u.get("var")]
+            if s[0] == "ret":  # only the returned register is a use (eax of a void function is not)
+                rv = None if self.rt == "void" or (self.fixed and self.fixed.get("ctor")) else s[3] if self.rt in ("float", "double") else s[1]
+                uses = [u for u in repr_uses(("ret", rv)) if not u.get("var")]
+            else: uses = [u for u in repr_uses(s) if not u.get("var")]
             if uses and not (pending[0] is not None and all(u is pending[0] for u in uses)): raise Unsupported("call result used later")
             if pending[0] is not None and pending[0] in uses: pending[0]["used"] = 0; pending[0] = None
             else: flush()
@@ -1171,6 +1517,7 @@ def variants(r):
     fl = any(s[0] == "store" and s[3][0] == "imm" and s[2] == 4 and nice_float(s[3][1]) is not None for s in flat(r.stmts))
     inv = any(s[0] == "if" and ends_ret(s[2]) and ends_ret(s[3]) for s in r.stmts)
     tmp = any(c.get("used") for c in r.calls)
+    uloop = any(s[0] == "loop" and s[3] is not None for s in flat(r.stmts))
     for m in out:
         if fl: res.append(m + "f")
         if bits: res.append(m + "b")
@@ -1178,6 +1525,8 @@ def variants(r):
         if swap: res.append(m + "x")
         if inv: res.append(m + "i"); bits and res.append(m + "bi")
         if tmp: res.append(m + "t")
+        if uloop: res.append(m + "u")
+        if any(s[0] == "loop" for s in flat(r.stmts)): res += [m + "p"] + ([m + "pu"] if uloop else [])
     return res
 
 def lift(a, ins, ann, ctor=None):

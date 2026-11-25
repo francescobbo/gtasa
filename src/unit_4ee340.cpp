@@ -17,6 +17,9 @@ public:
     void Func_4eee00();
     void Func_4eee20();
     char Func_4eede0();
+    void Func_4eee40(); // 0x4eee40
+    void Func_4f06f0(short a0);
+    void Func_4f0720(short a0);
     char pad_0[0x90];
     char field_90; // +0x90
     char pad_91[0x7];
@@ -50,6 +53,34 @@ void CUnk_4ee340::Func_4eee00() {
 void CUnk_4ee340::Func_4eee20() {
     if (field_90) {
         field_9a = 0;
+    }
+}
+
+// 0x4f06f0
+void CUnk_4ee340::Func_4f06f0(short a0) {
+    if (field_90) {
+        field_99 = 1;
+        if (a0) {
+            Func_4eee40();
+            return;
+        }
+        return;
+    } else {
+        return;
+    }
+}
+
+// 0x4f0720
+void CUnk_4ee340::Func_4f0720(short a0) {
+    if (field_90) {
+        field_9a = 1;
+        if (a0) {
+            Func_4eee40();
+            return;
+        }
+        return;
+    } else {
+        return;
     }
 }
 

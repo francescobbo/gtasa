@@ -21,6 +21,11 @@ public:
     int Func_605ed0(int a0);
     int Func_605f20(int a0);
     int Func_605f70(int a0);
+    void Func_606030(int a0, int a1);
+    void Func_606090(int a0, int a1);
+    void Func_6060f0(int a0, int a1);
+    void Func_606150(int a0, int a1);
+    void Func_6061a0(int a0, int a1);
     int field_0; // +0x0
     int field_4; // +0x4
 };
@@ -126,6 +131,21 @@ int CUnk_605a20::Func_605f70(int a0) {
     }
     return 0;
 }
+
+// 0x606030
+void CUnk_605a20::Func_606030(int a0, int a1) { operator delete((void*)a0); }
+
+// 0x606090
+void CUnk_605a20::Func_606090(int a0, int a1) { operator delete((void*)a0); }
+
+// 0x6060f0
+void CUnk_605a20::Func_6060f0(int a0, int a1) { operator delete((void*)a0); }
+
+// 0x606150
+void CUnk_605a20::Func_606150(int a0, int a1) { operator delete((void*)a0); }
+
+// 0x6061a0
+void CUnk_605a20::Func_6061a0(int a0, int a1) { operator delete((void*)a0); }
 
 // 0x6061d0
 CUnk_605a20* CUnk_605a20::Func_6061d0(int a0, int a1) { field_0 = a0; return this; }

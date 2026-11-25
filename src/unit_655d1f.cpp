@@ -5,9 +5,26 @@ class CUnk_655d1f { // placeholder: class unknown (row 0x655d1f)
 public:
     int Func_655df0(int a0);
     char Func_655dd0(int a0);
+    int Func_655d70(int a0, int a1);
     char pad_0[0x8];
     int field_8[1]; // +0x8
 };
+
+// 0x655d70
+int CUnk_655d1f::Func_655d70(int a0, int a1) {
+    if (a1 < 0) {
+        int i;
+        for (i = 0; i < 4; i++) {
+            if (!field_8[i]) {
+                field_8[i] = a0;
+                return i;
+            }
+        }
+        return 0;
+    }
+    field_8[a1] = a0;
+    return a1;
+}
 
 // 0x655dd0
 char CUnk_655d1f::Func_655dd0(int a0) { return field_8[a0] == 0; }

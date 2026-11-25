@@ -4,6 +4,7 @@
 #include "EventEditableResponse.h"
 #include "Referenced.h"
 #include "Pool.h"
+char Func_4c5610(CEvent*); // 0x4c5610
 class CUnk_4ba135;
 extern CUnk_4ba135* g_c018c4; // 0xc018c4
 void Func_4b3a70(); // 0x4b3a70
@@ -51,6 +52,7 @@ public:
     int Vfunc1();
     int Vfunc2();
     int Vfunc3();
+    bool Vfunc11(CEvent*);
     char pad_c[0x8];
     CReferenced* field_14; // +0x14
 };
@@ -174,6 +176,7 @@ public:
     int Vfunc2();
     int Vfunc3();
     void* Vfunc10();
+    bool Vfunc11(CEvent*);
     char pad_14[0xc];
     CReferenced* field_20; // +0x20
 };
@@ -524,6 +527,9 @@ public:
     unsigned char* field_4; // +0x4
 };
 
+// 0x4b3370
+bool CEvent::Vfunc11(CEvent* p0) { int r0 = p0->Vfunc2(); return Vfunc2() >= r0; }
+
 // 0x4b33e0
 int CUnk_4b3370_2::Func_4b33e0() {
     if (field_40 && field_c) {
@@ -603,6 +609,15 @@ int CEventPedCollisionWithPed::Vfunc2() { return 60; }
 
 // 0x4b42a0
 CEventPedCollisionWithPed::~CEventPedCollisionWithPed() { if (field_14) field_14->RemoveReference(&field_14); }
+
+// 0x4b4300
+bool CEventPedCollisionWithPed::Vfunc11(CEvent* p0) {
+    if (Func_4c5610(p0)) {
+        return true;
+    }
+    int r0 = p0->Vfunc2();
+    return Vfunc2() >= r0;
+}
 
 // 0x4b45a0
 int CEventObjectCollision::Vfunc1() { return 5; }
@@ -800,6 +815,15 @@ int CEventPotentialWalkIntoPed::Vfunc2() { return 28; }
 
 // 0x4b5ff0
 CEventPotentialWalkIntoPed::~CEventPotentialWalkIntoPed() { if (field_20) field_20->RemoveReference(&field_20); }
+
+// 0x4b61a0
+bool CEventPotentialWalkIntoPed::Vfunc11(CEvent* p0) {
+    if (Func_4c5610(p0)) {
+        return true;
+    }
+    int r0 = p0->Vfunc2();
+    return Vfunc2() >= r0;
+}
 
 // 0x4b6250
 int CEventVehicleHitAndRun::Vfunc1() { return 14; }

@@ -2,6 +2,14 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "BaseModelInfo.h"
 #include "Pool.h"
+class CUnk_4d1810_3;
+int Func_763c00(int); // 0x763c00
+#include <string.h>
+void Func_766fb0(CUnk_4d1810_3*, int); // 0x766fb0
+extern int g_bc5b2c; // 0xbc5b2c
+extern char g_bc5dc1; // 0xbc5dc1
+extern int g_bc5df4; // 0xbc5df4
+void Func_828060(int); // 0x828060
 int Func_846970(int); // 0x846970
 void Func_8255d0(int, int, int); // 0x8255d0
 void Func_825a10(int, int, int); // 0x825a10
@@ -75,6 +83,21 @@ int CVehicleModelInfo::Vfunc14() { return field_304; }
 // 0x4d1980
 int Func_4d1980(int a0, int a1) { Func_780710(a0, a1); return a0; }
 
+// 0x4d1d20
+CUnk_4d1810_3* Func_4d1d20(CUnk_4d1810_3* p0) {
+    int r0 = Func_763c00(p0->field_4);
+    if (!strncmp((const char*)r0, (const char*)0x8a5b1c, 8)) {
+        Func_766fb0(p0, 0x768720);
+        return p0;
+    }
+    if (!strncmp((const char*)r0, (const char*)0x8a61e4, 9)) {
+        Func_766fb0(p0, 0x7687e0);
+    } else {
+        Func_766fb0(p0, 0);
+    }
+    return p0;
+}
+
 // 0x4d1e10
 int CUnk_4d1810::Func_4d1e10() {
     if (field_3c == 6) {
@@ -119,6 +142,17 @@ int Func_4d2a30(int a0, int a1) { return g_bc5b38[(a0 << 4) - a0 + a1]; }
 
 // 0x4d2a50
 void Func_4d2a50() {}
+
+// 0x4d2ab0
+void Func_4d2ab0() {
+    g_bc5dc1 = 0;
+    Func_828060(g_bc5b2c);
+    g_bc5b2c = 0;
+    if (g_bc5df4) {
+        Func_824db0(g_bc5df4);
+    }
+    g_bc5df4 = 0;
+}
 
 // 0x4d2af0
 int Func_4d2af0(int a0, CUnk_4d1810_2* p1) {

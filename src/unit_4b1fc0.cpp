@@ -1,4 +1,7 @@
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
+int Func_761890(int); // 0x761890
+int Func_7f99a0(int, int); // 0x7f99a0
+int Func_7f9920(int); // 0x7f9920
 int Func_778660(int, int); // 0x778660
 class CUnk_4b02b2;
 extern CUnk_4b02b2 g_b126fc; // 0xb126fc
@@ -57,6 +60,15 @@ public:
     float field_48; // +0x48
 };
 
+class CUnk_4b155f_3 { // placeholder: class unknown (row 0x4b155f)
+public:
+    void Func_4b1a50(CUnk_4b155f_3* p0, int a1);
+    char pad_0[0xc];
+    int field_c; // +0xc
+    char pad_10[0x8];
+    int field_18; // +0x18
+};
+
 // 0x4b1560
 void CUnk_4b155f::Func_4b1560(char a0) { field_c = a0; }
 
@@ -78,6 +90,13 @@ float CUnk_4b155f_2::Func_4b1640(CUnk_4b155f_2* p0) {
 
 // 0x4b1720
 int Func_4b1720(int a0) { return g_b126fc.Func_4b12e0(a0, 4); }
+
+// 0x4b1a50
+void CUnk_4b155f_3::Func_4b1a50(CUnk_4b155f_3* p0, int a1) {
+    int r0 = Func_761890(p0->field_18);
+    int r1 = Func_7f99a0(r0, a1);
+    field_c = Func_7f9920(r0) + (r1 << 6);
+}
 
 // 0x4b1ca0
 int CUnk_4b155f_2::Func_4b1ca0(CUnk_4b155f_2* p0) {

@@ -2,8 +2,25 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "BugstarInterface.h"
 
+class CUnk_515120 { // placeholder: class unknown (row 0x515120)
+public:
+    void Func_515470();
+    int field_0; // +0x0
+    int field_4; // +0x4
+};
+
 // 0x515150
 void CBugstarInterface::Vfunc1() {}
 
 // 0x515160
 void CBugstarInterface::Vfunc2() {}
+
+// 0x515470
+void CUnk_515120::Func_515470() {
+    if (field_0) {
+        operator delete((void*)field_0);
+        field_0 = 0;
+        field_4 = 0;
+        return;
+    }
+}

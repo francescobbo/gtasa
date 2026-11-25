@@ -104,6 +104,10 @@ def merge(path, decls, fields, defs, basesz, classinfo=None, externs=()):
     placeholder class without base, vtable = comment text). externs: declaration lines put after the #includes."""
     lines = open(path).read().split("\n")
     new_ext = [e for e in dict.fromkeys(externs) if e not in lines]
+    # an array of a class defined in this file needs the complete class: declared after the class blocks
+    filecls = set(decls) | set(fields) | set(re.findall(r"^class (\w+) ", "\n".join(lines), re.M))
+    late = [e for e in new_ext if (m := re.match(r"extern (\w+) \w+\[\];", e)) and m.group(1) in filecls]
+    new_ext = [e for e in new_ext if e not in late]
     if new_ext:
         at = max([i + 1 for i, l in enumerate(lines) if l.startswith("#include")] or
                  [next(i for i, l in enumerate(lines) if not l.startswith("//"))])
@@ -121,6 +125,8 @@ def merge(path, decls, fields, defs, basesz, classinfo=None, externs=()):
             at = first_def  # above the comment lines that belong to the first definition
             while at > 0 and lines[at - 1].startswith("//") and not re.match(r"// 0x[0-9a-f]+", lines[at - 1]): at -= 1
             if at > 0 and lines[at - 1].startswith("#"): at = first_def  # file header comment: keep below it
+            if "struct array element" in str(vt):  # embedded by value in other classes: goes first
+                at = next((i for i, l in enumerate(lines) if re.match(r"class \w+ [:{]", l)), at)
             lines[at:at] = new; start = at; first_def += len(new)
         end = next(i for i in range(start, len(lines)) if lines[i] == "};")
         blk = lines[start + 2:end]
@@ -140,6 +146,7 @@ def merge(path, decls, fields, defs, basesz, classinfo=None, externs=()):
             if off not in fl or fl[off][0] == "void*": fl[off] = tc  # a known type beats void*
         m = re.match(rf"class {c} : public (\w+)", lines[start])
         pos, out = (basesz.get(m.group(1)) if m else 0), []
+        csz = {k: int(v, 16) for k, v in re.findall(r"^class (\w+) [^\n]*size 0x([0-9a-f]+)", "\n".join(lines), re.M)}
         for off, (t, cm) in sorted(fl.items()):
             if pos is None: out.append("    // FIXME base size unknown"); pos = off
             if off > pos: out.append(f"    char pad_{pos:x}[0x{off - pos:x}];")
@@ -148,10 +155,18 @@ def merge(path, decls, fields, defs, basesz, classinfo=None, externs=()):
             arr = re.match(r"(.*?)(\[\w*\])$", t)
             t0, dim = (arr.group(1), arr.group(2)) if arr else (t, "")
             out.append(f"    {t0} field_{off:x}{dim}; // +0x{off:x}" + (f", {cm}" if cm else ""))
-            n = 4 if t0.endswith("*") else SIZES.get(t0, 4); pos = off + n
+            n = 4 if t0.endswith("*") else csz.get(t0) or SIZES.get(t0, 4)
+            if dim and t0 in csz: n *= int(dim[1:-1] or 1)
+            pos = off + n
             pos += -pos % min(n, 4)  # natural alignment of whatever follows
+        sm = re.search(r"size 0x([0-9a-f]+)", lines[start])
+        if sm and pos is not None and pos < int(sm.group(1), 16): out.append(f"    char pad_{pos:x}[0x{int(sm.group(1), 16) - pos:x}];")
         lines[start + 2:end] = meth + out
         first_def += len(meth) + len(out) - len(blk)
+    if late:
+        at = next(i for i, l in enumerate(lines) if re.match(r"// 0x[0-9a-f]+", l))
+        while at > 0 and lines[at - 1].startswith("//") and not re.match(r"// 0x[0-9a-f]+", lines[at - 1]): at -= 1
+        lines[at:at] = late
     for a, text in sorted(defs):
         idx = [(int(m.group(1), 16), i) for i, l in enumerate(lines) if (m := re.match(r"// 0x([0-9a-f]+)", l))]
         at = next((i for x, i in idx if x > a), None)
@@ -166,19 +181,23 @@ def merge(path, decls, fields, defs, basesz, classinfo=None, externs=()):
 # --- shared by the harvest generators (leaf.py, ...) ---
 CLAIMS = "build/claims.txt"
 NOEDIT = {"src/platform/unit_77c230.cpp", "src/audio/AEWMADecoder.cpp"}
+NOEDIT |= set(os.environ.get("HARVEST_SKIP", "").split())  # files handed over to another agent mid-run
 
-def claim(path, me="harvest"):
+ME = os.environ.get("HARVEST_ME", "harvest2")
+MINE = {"harvest", ME}  # files of the earlier harvest run are ours to extend
+
+def claim(path, me=ME):
     """True if we may edit path (claims it if unclaimed); False if another owner has it."""
     if path in NOEDIT: return False
     owners = [l.split()[0] for l in open(CLAIMS) if len(l.split()) == 2 and l.split()[1] == path] if os.path.exists(CLAIMS) else []
-    if owners: return all(o == me for o in owners)
+    if owners: return all(o in MINE for o in owners)
     with open(CLAIMS, "a") as f: f.write(f"{me} {path}\n")
     return True
 
-def claimed_by_other(path, me="harvest"):
+def claimed_by_other(path, me=ME):
     if path in NOEDIT: return True
     if not os.path.exists(CLAIMS): return False
-    return any(len(l.split()) == 2 and l.split()[1] == path and l.split()[0] != me for l in open(CLAIMS))
+    return any(len(l.split()) == 2 and l.split()[1] == path and l.split()[0] not in MINE for l in open(CLAIMS))
 
 def rowfile(a, area="", rows=None):
     """The unit file for address a: an existing src/**/unit_<rowstart>.cpp, the units.txt name if it is a
@@ -228,6 +247,10 @@ def verify_and_merge(path, row, items, basesz=None, includes=(), what="trivial f
                 # a callee defined here already has its own declaration in the class
                 decls[mc] += [d for d in mdecls if not (re.search(r"// 0x([0-9a-f]+)$", d) and int(re.search(r"// 0x([0-9a-f]+)$", d).group(1), 16) in defined)]
                 if not re.search(rf"^class {mc} ", open(tmp).read(), re.M): info.setdefault(mc, (None, it.get("morecomment", {}).get(mc, "placeholder: class unknown")))
+            for mc, xf in it.get("xfields", {}).items():  # struct array element classes
+                for off, tc in xf.items(): fields[mc].setdefault(off, tc)
+                if not re.search(rf"^class {mc} ", open(tmp).read(), re.M):
+                    info.setdefault(mc, (None, f"placeholder: struct array element, size 0x{it['xinfo'][mc]:x}"))
             c = it.get("cls")
             if c:
                 if it.get("decl"): decls[c].append(it["decl"])

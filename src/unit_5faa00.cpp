@@ -3,6 +3,8 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "Placeable.h"
+class CUnk_5faa00;
+CUnk_5faa00* Func_7771e0(int, int); // 0x7771e0
 extern int g_c0fd74; // 0xc0fd74
 extern int g_c98f84; // 0xc98f84
 extern float g_c0f744; // 0xc0f744
@@ -21,9 +23,12 @@ public:
     int Func_5fbea0();
     bool Func_5fb100();
     bool Func_5fb160();
+    int Func_5fb2d0(int a0);
     char pad_0[0x4];
     unsigned char* field_4; // +0x4
-    char pad_8[0x18];
+    char pad_8[0xc];
+    int field_14; // +0x14
+    char pad_18[0x8];
     float field_20; // +0x20
     char pad_24[0x30];
     float field_54; // +0x54
@@ -115,6 +120,9 @@ bool CUnk_5faa00::Func_5fb160() {
     }
     return true;
 }
+
+// 0x5fb2d0
+int CUnk_5faa00::Func_5fb2d0(int a0) { return Func_7771e0(a0, 1)->field_14; }
 
 // 0x5fb980
 void CUnk_5faa00::Func_5fb980(int a0) {

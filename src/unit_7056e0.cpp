@@ -7,6 +7,15 @@ class CTrain : public CVehicle { // vtable 0x8bd524
 public:
     void Vfunc18();
     bool Vfunc45(int a0, int a1);
+    void Func_7104f0(); // 0x7104f0
+    void Func_71be90(int, int); // 0x71be90
+    void Vfunc17();
+    char pad_4[0x10];
+    int field_14; // +0x14
+    char pad_18[0xa];
+    short field_22; // +0x22
+    char pad_24[0x594];
+    char field_5b8; // +0x5b8
 };
 
 // 0x705740
@@ -20,6 +29,25 @@ bool CVehicle::Vfunc26(int a0) { return false; }
 
 // 0x705770
 void CVehicle::Vfunc41(int a0, int a1) {}
+
+// 0x7057e0
+void CTrain::Vfunc17() {
+    Func_7104f0();
+    if ((field_5b8 & 8)) {
+        if (field_22 == 449) {
+            Func_71be90(field_14, 5);
+            return;
+        }
+        Func_71be90(field_14, 37);
+        return;
+    } else {
+        if ((field_5b8 & 16)) {
+            Func_71be90(field_14, 21);
+            return;
+        }
+        return;
+    }
+}
 
 // 0x705830
 void CTrain::Vfunc18() { CVehicle::Vfunc18(); }

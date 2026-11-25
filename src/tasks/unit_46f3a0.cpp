@@ -2,6 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "EntitySeekPosCalculator.h"
+class CUnk_46f3a0_3_e3x14;
 extern int g_abc2b0; // 0xabc2b0
 extern int g_abc2b4; // 0xabc2b4
 extern int g_abc2b8; // 0xabc2b8
@@ -64,6 +65,13 @@ extern int g_abc2a8; // 0xabc2a8
 extern int g_abc2ac; // 0xabc2ac
 extern int g_b11b60[]; // 0xb11b60
 extern char g_94bd45; // 0x94bd45
+
+class CUnk_46f3a0_3_e3x14 { // placeholder: struct array element, size 0x14
+public:
+    char field_0; // +0x0
+    char field_1; // +0x1
+    char pad_2[0x12];
+};
 
 class CTaskSimpleSetCharDecisionMaker : public CTaskSimple { // vtable 0x8a3720
 public:
@@ -130,6 +138,13 @@ public:
 class CTaskSimpleCarDriveTimed : public CTaskSimpleCarDrive { // vtable 0x8a37b8
 public:
     int Vfunc4();
+};
+
+class CUnk_46f3a0_3 { // placeholder: class unknown (row 0x46f3a0)
+public:
+    void Func_46f970(char a0, char a1);
+    char pad_0[0x3];
+    CUnk_46f3a0_3_e3x14 field_3[1]; // +0x3
 };
 
 // 0x46f3a0
@@ -210,6 +225,17 @@ int Func_46f730() {
     return -1;
 }
 
+// 0x46f800
+void Func_46f800(int a0) {
+    int* p = (&g_abc2b0);
+    int i;
+    for (i = 0; i < 40; i++, p++) {
+        if (*p == a0) {
+            *p = -1;
+        }
+    }
+}
+
 // 0x46f860
 int Func_46f860() {
     g_abc260 = -1;
@@ -233,6 +259,30 @@ int Func_46f860() {
     g_abc2a8 = -1;
     g_abc2ac = -1;
     return -1;
+}
+
+// 0x46f8d0
+void Func_46f8d0(int a0) {
+    int* p = (&g_abc260);
+    int i;
+    for (i = 0; i < 20; i++, p++) {
+        if (*p == a0) {
+            *p = -1;
+        }
+    }
+}
+
+// 0x46f970
+void CUnk_46f3a0_3::Func_46f970(char a0, char a1) {
+    if (a0 >= 0) {
+        int i;
+        for (i = 0; i < 70; i++) {
+            if (field_3[i].field_0 == a0) {
+                field_3[i].field_1 = a1;
+            }
+        }
+        return;
+    }
 }
 
 // 0x46fe50

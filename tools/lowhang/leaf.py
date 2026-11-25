@@ -51,10 +51,13 @@ def emit(a, r, var, cls, ri=None):
         ext.append(f"extern {m.group(1)} g_{g:x}[]; // 0x{g:x}" if m else f"extern {t} g_{g:x}; // 0x{g:x}")
     ext += E.ext
     text = defn + " ".join(ext) + " ".join(t for t in E.fields.values()) + " ".join(E.more)
-    fwd = sorted({c for c in re.findall(r"\b(CUnk_\w+)", text) if c != cls} | set(E.more))
+    fwd = sorted({c for c in re.findall(r"\b((?:CUnk|SUnk)_\w+)", text) if c != cls} | set(E.more))
     if member and any(c in text for c in [cls + "*", cls + " "]) and not member: pass
-    it = dict(addr=a, defn=defn, externs=[f"class {c};" for c in fwd] + ([f"class {cls};"] if f"{cls} g_" in " ".join(ext) or f"{cls}* g_" in " ".join(ext) else []) + ext,
+    it = dict(addr=a, defn=defn, externs=[f"class {c};" for c in fwd] + ([f"class {cls};"] if re.search(rf"\b{cls}\b", " ".join(ext)) else []) + ext,
               more={c: d for c, d in E.more.items()})
+    if E.xfields:
+        it["xfields"] = {c: {o: (t, "") for o, t in f.items()} for c, f in E.xfields.items()}
+        it["xinfo"] = dict(E.xinfo)
     if ri:
         it["includes"] = [ri["header"]]
         if ri.get("extra"): it["classes"] = ri["extra"]
@@ -169,13 +172,13 @@ def main():
                 if (r.retn or 0) != 4 * len(ri["types"]) and r.retn is not None: raise Unsupported("slot arg count")
                 if not vs: raise Unsupported("slot return kind")
         except Unsupported as e:
-            unsup[str(e).split()[0]] += 1; continue
+            unsup[str(e)[:40]] += 1; continue
         path, row = rowfile(a, "", rows)
         if claimed_by_other(path):
             if not dry: log_skip(a, int(p[1]), "-", "claimed (" + path + ")")
             continue
         perfile[path].append((a, r, vs, row, ri))
-    print("unsupported:", unsup.most_common(15), file=sys.stderr)
+    print("unsupported:", unsup.most_common(60), file=sys.stderr)
     print(f"{sum(len(v) for v in perfile.values())} liftable in {len(perfile)} files", file=sys.stderr)
     if dry:
         for path, fs in sorted(perfile.items()):
@@ -196,7 +199,7 @@ def main():
                 if level >= len(vs): results.setdefault(a, "no variant"); del todo[a]; continue
                 if ri:
                     try: it = emit(a, r, vs[level], ri["cls"], ri)
-                    except Unsupported as e: results[a] = str(e); del todo[a]; continue
+                    except Unsupported as e: results[a] = str(e); continue
                     have = existing_fields(path, ri["cls"])
                     f = it.get("fields", {})
                     if ri["inhdr"] and f: results[a] = "header class field"; del todo[a]; continue
@@ -207,19 +210,24 @@ def main():
                 for k in range(1, 6):  # first placeholder class whose field types agree
                     cls = f"CUnk_{rw[0]:x}" + (f"_{k}" if k > 1 else "")
                     try: it = emit(a, r, vs[level], cls)
-                    except Unsupported as e: it = str(e); break
+                    except Unsupported as e: it = ("next", str(e)); break  # this variant only: later ones (t, i, ..) may emit
                     have = existing_fields(path, cls)
                     f = it.get("fields", {})
-                    if fields_fit({**have, **clsfields[cls]}, f) and not (it.get("more", {}).get(cls) and k > 1) and externs_fit(path, gl, it):
+                    xok = all(fields_fit({**existing_fields(path, xc), **clsfields[xc]}, xf) for xc, xf in it.get("xfields", {}).items())
+                    if xok and fields_fit({**have, **clsfields[cls]}, f) and not (it.get("more", {}).get(cls) and k > 1) and externs_fit(path, gl, it):
                         merge_fields(clsfields[cls], f)
+                        for xc, xf in it.get("xfields", {}).items(): merge_fields(clsfields[xc], xf)
                         if "cls" in it and not has_class(path, cls): it["classinfo"] = (None, f"placeholder: class unknown (row 0x{rw[0]:x})")
                         break
                 else:
                     it = "class clash"
+                if isinstance(it, tuple): results[a] = it[1]; continue
                 if isinstance(it, str): results[a] = it; del todo[a]; continue
                 items.append(it)
             if not items: level += 1; continue
             res = verify_and_merge(path, row, items, BASESZ)
+            if os.environ.get("LEAFDBG"):
+                for it in items: print(f"{it['addr']:x} level {level}: {res.get(it['addr'])}\n{it['defn']}", file=sys.stderr)
             for it in items:
                 v = res.get(it["addr"])
                 if v == "MATCH": matched += 1; del todo[it["addr"]]; results[it["addr"]] = v
@@ -270,7 +278,10 @@ def fields_fit(have, new):
     from lowhang import SIZES
     sz = lambda t: 4 if t.endswith("*") else SIZES.get(t, 4)
     from lowhang import bits_union
-    sz = lambda t: int(t[4]) if t.startswith("bits") else (4 if t.endswith("*") else SIZES.get(t, 4))
+    def sz(t):
+        m = re.search(r"_e[0-9a-f]+x([0-9a-f]+)\[1\]$", t)  # struct array element class (lift.py names it with its stride)
+        if m: return int(m.group(1), 16)
+        return int(t[4]) if t.startswith("bits") else (4 if t.endswith("*") else SIZES.get(t.split("[")[0], 4))
     for o, (t, _) in new.items():
         if o in have:
             if have[o][0] != t and not bits_union(have[o][0], t): return False
@@ -288,6 +299,15 @@ def externs_fit(path, gl, it):
             m = re.search(r"\b((?:g|Func)_[0-9a-f]+)\b", l)
             if m and l.rstrip().endswith(m.group(1)[m.group(1).index("_") + 1:]) and ("extern" in l or "Func_" in l) and "//" in l: gl[m.group(1)] = l
         gl["__loaded"] = 1
+    exts = it.get("externs", [])
+    for n, l in enumerate(exts):  # a global the file declares as a scalar used as an array here, or the reverse
+        m = re.fullmatch(r"extern (.+?) (g_[0-9a-f]+)(\[\])?; // (0x[0-9a-f]+)", l)
+        if not m or m.group(2) not in gl: continue
+        t, g, arr = m.group(1), m.group(2), m.group(3)
+        if arr and gl[g].strip() == f"extern {t} {g}; // {m.group(4)}":
+            it["defn"] = re.sub(rf"\b{g}\b", f"(&{g})", it["defn"]); exts[n] = gl[g].strip()
+        elif not arr and gl[g].strip() == f"extern {t} {g}[]; // {m.group(4)}":
+            it["defn"] = re.sub(rf"\b{g}\b(?!\[)", f"{g}[0]", it["defn"]); exts[n] = gl[g].strip()
     new = {}
     for l in it.get("externs", []) + [d.strip() for ds in it.get("more", {}).values() for d in ds]:
         m = re.search(r"\b((?:g|Func)_[0-9a-f]+)\b", l)
@@ -305,7 +325,7 @@ def existing_fields(path, cls):
     s = open(path).read()
     m = re.search(rf"^class {cls} [^\n]*\n(.*?)^}};", s, re.M | re.S)
     if not m: return {}
-    out = {int(o, 16): (t.strip(), "") for t, o in re.findall(r"^    (.+?)\s*\bfield_([0-9a-f]+);", m.group(1), re.M)}
+    out = {int(o, 16): (t.strip() + d, "") for t, o, d in re.findall(r"^    (.+?)\s*\bfield_([0-9a-f]+)(\[\w*\])?;", m.group(1), re.M)}
     from lowhang import BITF, UNIT, bits_union
     for l in m.group(1).split("\n"):
         b = BITF.match(l)

@@ -5,6 +5,7 @@ class CUnk_4e4c3b { // placeholder: class unknown (row 0x4e4c3b)
 public:
     char Func_4e6720();
     void Func_4e5230(unsigned char a0, short a1);
+    char Func_4e6730();
     char pad_0[0x8];
     int field_8; // +0x8
     char pad_c[0x70];
@@ -16,3 +17,23 @@ void CUnk_4e4c3b::Func_4e5230(unsigned char a0, short a1) { field_7c[a0] = a1; }
 
 // 0x4e6720
 char CUnk_4e4c3b::Func_4e6720() { return field_8 != 8; }
+
+// 0x4e6730
+char CUnk_4e4c3b::Func_4e6730() {
+    switch (field_8) {
+    case 0:
+    case 1:
+        return 1;
+    case 2:
+        return 2;
+    case 3:
+        return 3;
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+        return 4;
+    default:
+        return 0;
+    }
+}

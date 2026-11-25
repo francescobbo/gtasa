@@ -6,6 +6,23 @@ class CMonsterTruck : public CAutomobile { // vtable 0x8bcf44
 public:
     bool Vfunc43(int a0);
     bool Vfunc44(int a0, int a1);
+    void Func_6d06e0(); // 0x6d06e0
+    void Vfunc67();
+    char pad_4[0x834];
+    float field_838; // +0x838
+    float field_83c; // +0x83c
+    float field_840; // +0x840
+    float field_844; // +0x844
+    char pad_848[0x40];
+    float field_888; // +0x888
+    float field_88c; // +0x88c
+    float field_890; // +0x890
+    float field_894; // +0x894
+    char pad_898[0xf0];
+    float field_988; // +0x988
+    float field_98c; // +0x98c
+    float field_990; // +0x990
+    float field_994; // +0x994
 };
 
 // 0x6fc670
@@ -13,3 +30,16 @@ bool CMonsterTruck::Vfunc43(int a0) { return false; }
 
 // 0x6fc680
 bool CMonsterTruck::Vfunc44(int a0, int a1) { return false; }
+
+// 0x6fc690
+void CMonsterTruck::Vfunc67() {
+    Func_6d06e0();
+    field_838 = field_888;
+    field_988 = 1.0f;
+    field_83c = field_88c;
+    field_98c = 1.0f;
+    field_840 = field_890;
+    field_990 = 1.0f;
+    field_844 = field_894;
+    field_994 = 1.0f;
+}

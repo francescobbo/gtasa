@@ -21,7 +21,9 @@ public:
 class CUnk_6ac4b8_2 { // placeholder: class unknown (row 0x6ac4b8)
 public:
     int Func_6ad9d0(int a0);
-    char pad_0[0x14];
+    int Func_6ad8d0();
+    int field_0[1]; // +0x0
+    char pad_4[0x10];
     int field_14[1]; // +0x14
 };
 
@@ -40,6 +42,16 @@ CUnk_6ac4b8* CUnk_6ac4b8::Func_6ad840(int a0) {
     field_24 = 0;
     field_28 = 0;
     return this;
+}
+
+// 0x6ad8d0
+int CUnk_6ac4b8_2::Func_6ad8d0() {
+    for (int i = 0; i < 5; i++) {
+        if (field_0[i]) {
+            return field_0[i];
+        }
+    }
+    return 0;
 }
 
 // 0x6ad9d0

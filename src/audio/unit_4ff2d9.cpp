@@ -32,6 +32,7 @@ public:
     int Func_4ff800(int a0);
     bool Func_5005a0();
     float Func_500510(unsigned char a0);
+    void Func_4ff880(int a0, int a1);
     int field_0; // +0x0
     int field_4; // +0x4
     float field_8[1]; // +0x8
@@ -79,6 +80,15 @@ public:
     float field_0[1]; // +0x0
 };
 
+class CUnk_4ff2d9_4 { // placeholder: class unknown (row 0x4ff2d9)
+public:
+    void Func_4ffe00();
+    void Func_4ffeb0();
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+};
+
 // State 0: CreateThread(ThreadProc_5002f0, this) and state 1. Returns true only in states 2 and 3.
 // 0x4ff350
 int Func_4ff350(int a0, int a1) { return a1; }
@@ -106,6 +116,9 @@ int CUnk_4ff2d9::Func_4ff800(int a0) {
     }
     return 0;
 }
+
+// 0x4ff880
+void CUnk_4ff2d9::Func_4ff880(int a0, int a1) { operator delete((void*)a0); }
 
 // 0x4ff8b0
 int Func_4ff8b0(int a0) { return a0; }
@@ -154,6 +167,26 @@ CUnk_4ff2d9* Func_4ffdb0(int a0, CUnk_4ff2d9* p1, CUnk_4ff2d9* p2) {
         p1->field_0 = p2->field_0;
     }
     return p1;
+}
+
+// 0x4ffe00
+void CUnk_4ff2d9_4::Func_4ffe00() {
+    if (field_0) {
+        operator delete((void*)field_0);
+    }
+    field_0 = 0;
+    field_4 = 0;
+    field_8 = 0;
+}
+
+// 0x4ffeb0
+void CUnk_4ff2d9_4::Func_4ffeb0() {
+    if (field_0) {
+        operator delete((void*)field_0);
+    }
+    field_0 = 0;
+    field_4 = 0;
+    field_8 = 0;
 }
 
 // 0x500470

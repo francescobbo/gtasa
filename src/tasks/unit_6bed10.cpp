@@ -121,6 +121,29 @@ CUnk_6bed10* Func_6bee00(int a0, CUnk_6bed10* p1) { p1->field_c = 0; p1->field_8
 // 0x6bee50
 int CTaskSimpleFacial::Vfunc4() { return 303; }
 
+// 0x6bee70
+int Func_6bee70(int a0) {
+    switch (a0) {
+    case 0:
+        return 154;
+    case 1:
+        return 155;
+    case 2:
+    case 4:
+        return 156;
+    case 3:
+    case 5:
+        return 157;
+    case 7:
+        return 160;
+    case 8:
+        return 161;
+    case 6:
+    default:
+        return -1;
+    }
+}
+
 // 0x6bef40
 int CTaskComplexFacial::Vfunc4() { return 305; }
 
