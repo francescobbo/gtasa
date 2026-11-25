@@ -69,6 +69,13 @@ pattern was proven.
 
 ## Statement order and locals
 
+- **Nested call arguments:** loading them into separate locals in the original's order reproduces its
+  register assignment (two frame-name callbacks).
+- **Float fields copied with integer moves** come from a fixed-size `memcpy` (or struct copy), not
+  float assignments: it keeps the raw bits (`StoreColBounds_5cd400`).
+- **A call the original keeps but ours inlines:** the callee is defined earlier in the same file;
+  call it through an external declaration instead (`0x54b9e0`).
+
 - **Member store order** mostly follows the source. When only store order differs, brute-force the
   permutations with a script against `./match` (ctor `0x50e300`). Ctors often match with a
   member-initialiser list in declaration order (`0x4e7030`, `0x4e7100`).
