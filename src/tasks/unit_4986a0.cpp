@@ -232,6 +232,12 @@ void RemoveDecisionMaker_49a(int i);                  // 0x624030
 struct CMissionEntities_49a { void Remove(int handle, char type); }; // 0x46a570
 extern CMissionEntities_49a gMissionEntities_49a;     // 0xb081a8
 struct CPedIntel_49a { void Func_61d810(bool primary, bool secondary); }; // 0x61d810 clears the tasks (script)
+extern char gSequences_lb6[0x40][0x40]; // 0xca5108
+extern int  gOpenSequence_lb6;          // 0x946bb8
+extern char* gModelInfos_lb6[];         // 0xb12818
+struct CVehMI_lb6 {
+    void Func_4d2c70(const char* name); // 0x4d2c70 number plate text
+};
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // 0x499ad0
 char CRunningScript::ProcessCommands1600To1699(int command) {
@@ -251,6 +257,35 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         0x499b97, 0x499b97, 0x49b77e, 0x49b7e7,
     };
     switch (command) {
+    case 0x643: { // set sequence to repeat (handle, flag): stored on the open sequence, as in the original
+        CollectParameters(2);
+        unsigned i = GetScriptThingIndex_49a(gScriptParams[0], 4);
+        if (i <= 0x3f)
+            *(int*)(gSequences_lb6[gOpenSequence_lb6] + 0x30) = gScriptParams[1];
+        return 0;
+    }
+    case 0x663: { // (debug: label, value; ignored)
+        char s[0x28];
+        ReadTextLabel(s, 0x28);
+        CollectParameters(1);
+        return 0;
+    }
+    case 0x674: { // set car model number plate (model, plate; '_' -> ' ')
+        CollectParameters(1);
+        char plate[9];
+        ReadTextLabel(plate, 9);
+        for (int i = 0; i < 8; i++)
+            if (plate[i] == '_' || plate[i] == 0)
+                plate[i] = ' ';
+        char* mi = gModelInfos_lb6[gScriptParams[0]];
+        plate[8] = 0;
+        if (!mi)
+            return 0;
+        typedef char(__thiscall * GetType)(char*);
+        if ((*(GetType*)(*(char**)mi + 0x10))(mi) == 6 && *(int*)(mi + 0x24))
+            ((CVehMI_lb6*)mi)->Func_4d2c70(plate);
+        return 0;
+    }
     case 0x652: // get int stat
         CollectParameters(1);
         gScriptParams[0] = (int)GetStatValue_49a((unsigned short)gScriptParams[0]);

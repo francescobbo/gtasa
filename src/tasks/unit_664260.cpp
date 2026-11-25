@@ -45,6 +45,112 @@ void* EventNew_665(int size);                               // 0x4bd3d0 CEvent o
 struct CEventEditableInit_665 { void Ctor_4b3c50(); };      // 0x4b3c50 CEventEditableResponse ctor
 extern void* gLeaderExitedCarAsDriverVtbl_8a53ec[];         // 0x8a53ec CEventLeaderExitedCarAsDriver vtable
 
+// aborting: urgently (2) the subtask is aborted, a ped in the car closes the door and is set out
+// (+0x18 warp), and the door use undone; on an event (1) only for some subtasks: the get-out
+// (0xd4, unless the subtask is 0x2cf), a damage event (9, 0x4b33e0) on 0x329 / 0xce, 0x2cf; the
+// 0x32e jump-out on events 0x21 / 0x42 blends anim 0x7d (8 or 16) instead of aborting
+struct CCloseDoorRaw_665 {
+    void* Func_66b500(void* veh, int door, void* a); // 0x66b500 CTaskSimpleCarCloseDoorFromOutside (0x1c)
+    bool Func_670970(void* ped, int prio, void* ev); // 0x670970 its Vfunc6
+    void Func_66b580();                              // 0x66b580 its dtor
+};
+struct CEventV_665 { bool Func_4b33e0(); };          // 0x4b33e0
+struct CVecMag_665 { float Magnitude(); };           // 0x408600
+int Func_675820_6652(void* veh, CPed* ped);          // 0x675820 the ped's door
+bool ProcessVerticalLine_665(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
+                             bool b3, bool b4, bool b5, int* b6); // 0x5807f0
+void* BlendAnimation_665(void* clump, int group, int id, float delta); // 0x4de870
+extern float g_8a8e60_665; // 0x8a8e60 -10
+extern float g_8a2230_665; // 0x8a2230 -0.3
+// 0x6652b0
+bool CTaskComplexLeaveCar::Vfunc6(void* pp, int prio, void* ev) {
+    CPed* ped = (CPed*)pp;
+    if (!field_c)
+        return true;
+    CTask* sub = (CTask*)field_8;
+    if (prio == 2) {
+        sub->Vfunc6(ped, 2, ev);
+        if (ped->field_46c & 0x100) {
+            if (!field_10)
+                field_10 = Func_675820_6652((void*)field_c, ped);
+            char close[0x1c];
+            ((CCloseDoorRaw_665*)close)->Func_66b500((void*)field_c, field_10, 0);
+            ((CCloseDoorRaw_665*)close)->Func_670970(ped, 2, ev);
+            {
+                CTaskSimpleCarSetPedOut out((CReferenced*)field_c, field_10, field_18 != 0);
+                out.Vfunc7(ped);
+            }
+            ((CCloseDoorRaw_665*)close)->Func_66b580();
+        }
+        ((CVehicleV_665*)field_c)->Func_70d1f0(field_20);
+        field_20 = 0;
+        *((char*)field_c + 0x485) -= field_21;
+        field_21 = 0;
+        return true;
+    }
+    if (prio != 1)
+        return false;
+    CEvent* e = (CEvent*)ev;
+    bool abort;
+    if (sub->GetTaskType() == 0xd4) {
+        if (sub->GetTaskType() == 0x2cf)
+            return false;
+        abort = true;
+    } else
+        abort = (sub->GetTaskType() == 0x329 && e && e->GetEventType() == 9 && ((CEventV_665*)e)->Func_4b33e0())
+             || (sub->GetTaskType() == 0xce && e && e->GetEventType() == 9 && ((CEventV_665*)e)->Func_4b33e0());
+    if (abort) {
+        bool r = sub->Vfunc6(ped, 1, e);
+        if (r) {
+            ((CVehicleV_665*)field_c)->Func_70d1f0(field_20);
+            field_20 = 0;
+            *((char*)field_c + 0x485) -= field_21;
+            field_21 = 0;
+        }
+        return r;
+    }
+    if (sub->GetTaskType() == 0x32e) {
+        if (!e)
+            return false;
+        if (e->GetEventType() == 0x21 || e->GetEventType() == 0x42) {
+            if (e->GetEventType() == 0x21)
+                field_30 = 1;
+            if (!sub->Vfunc6(ped, 1, e))
+                return false;
+            float delta;
+            char* slot = (char*)ped + 0x5a0 + *((char*)ped + 0x718) * 0x1c;
+            if (*(int*)slot == 0x2e && e->GetEventType() == 0x21) {
+                typedef int (__thiscall *Slot55)(void*);
+                if ((*(Slot55**)field_c)[55]((void*)field_c))
+                    goto other;
+                char* veh = (char*)field_c;
+                if (!(*(int*)(veh + 0x594) == 4 && ((CVecMag_665*)(veh + 0x44))->Magnitude() > 0.2)) {
+                    if (!ped->IsPlayer())
+                        return false;
+                    CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+                    char cp[0x2c];
+                    CEntity* hit;
+                    if (ProcessVerticalLine_665(pos, g_8a8e60_665, cp, &hit, true, false, false, false, true, false, 0))
+                        return false;
+                }
+                delta = 8.0f;
+            } else {
+            other:
+                if (e->GetEventType() != 0x42 || !(g_8a2230_665 > *(float*)((char*)ped + 0x4c)))
+                    return false;
+                delta = 16.0f;
+            }
+            BlendAnimation_665(*(void**)((char*)ped + 0x18), 0, 0x7d, delta);
+            return false;
+        }
+    }
+    if (!e)
+        return false;
+    if (sub->GetTaskType() != 0x2cf)
+        return false;
+    return sub->Vfunc6(ped, 1, e);
+}
+
 // 0x665650
 void* CTaskComplexLeaveCar::Func_665650(int type, CPed* ped) {
     switch (type) {

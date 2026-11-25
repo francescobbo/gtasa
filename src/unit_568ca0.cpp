@@ -2471,7 +2471,7 @@ void Func_572980() {
 void InitStats_572b60() {
     for (int i = 0; i < 0x52; i++)
         gStats_c0c5a8_572[i] = 0;
-    gStats_c0c5a8_572[24] = 569.0f; // 0xc0c608 max health; through the array: as the separate gStat_c0c608 the compiler moved the store before the clear (no alias)
+    gStats_c0c5a8_572[24] = 569.0f; // max health (c0c608); through the array: as the separate gStat_c0c608 the compiler moved the store before the clear (no alias)
     gStatMessageShown_c0c6fc = 0;
     g_c0fd74_572 = 0;
     for (int i = 0; i < 0xdf; i++)

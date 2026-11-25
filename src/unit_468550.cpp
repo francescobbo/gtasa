@@ -281,6 +281,25 @@ void CRunningScript::ReadParametersForNewScript(CRunningScript* s) {
     }
 }
 
+// the script-space offset of a global variable operand (type 2) or global array element (type 7,
+// index from a global or local variable); other types are not expected (the original returns garbage)
+// 0x469630
+unsigned short CRunningScript::GetIndexOfGlobalVariable() {
+    char t = *ip++;
+    if (t == 2) {
+        unsigned short o = *(unsigned short*)ip;
+        ip += 2;
+        return o;
+    }
+    if (t == 7) {
+        unsigned short* p = (unsigned short*)ip;
+        ip += 6;
+        int idx = (p[2] & 0x8000) ? *(int*)(gScriptSpace + p[1]) : *GetLocalVariable(p[1]);
+        return (unsigned short)(p[0] + idx * 4);
+    }
+    return 0;
+}
+
 // the variable a parameter names (global, local, or array element; types 10+ / 16+ are the string
 // variants with 8 / 16 byte elements)
 // 0x4696d0

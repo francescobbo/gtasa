@@ -166,6 +166,65 @@ void ClearStreamedScriptFlag_4758c0(int script) { ClearModelFlag4_4758(script + 
 // 0x475910
 void CUnk_4756df::Func_475910(CUnk_4756df* p0) { field_14 = p0->field_0; field_18 = p0->field_4; field_1c = p0->field_8; }
 
+extern int gScriptParams_4759[32]; // 0xabb610
+extern int gOpenSequence_946bb8;   // 0x946bb8 (the sequence being built, -1 none)
+void* TaskNew_4759(unsigned size); // 0x639c00
+struct CTaskRunNamedAnim_4759 {
+    void Ctor(const char* anim, const char* block, int flags, float blend, int time, bool b1, bool b4, bool b5,
+              bool b2); // 0x63a060 CTaskSimpleRunNamedAnim
+};
+struct CTaskAffectSecondary_4759 {
+    void Ctor(char a0, int a1, int a2); // 0x6bf460 CTaskSimpleAffectSecondaryBehaviour
+};
+// the named-anim task commands (0x605, 0x812, 0x88a, 0xa1a): ped, anim, block, then blend, loop, lock x,
+// lock y, lock final frame, time (0x88a: two more flags); 0xa1a wraps it as a secondary task (slot 4)
+// 0x475930
+void CRunningScript::Func_475930(int command) {
+    char b5 = 0;
+    char b1off = 1;
+    CollectParameters(1);
+    int ped = gScriptParams_4759[0];
+    char anim[0x18];
+    ReadTextLabel(anim, 0x18);
+    char block[0x10];
+    ReadTextLabel(block, 0x10);
+    if (command == 0x88a) {
+        CollectParameters(8);
+        b1off = gScriptParams_4759[6] != 0;
+        b5 = gScriptParams_4759[7] != 0;
+    } else if (command == 0x605 || command == 0xa1a) {
+        CollectParameters(6);
+    } else if (command == 0x812) {
+        b1off = 0;
+        CollectParameters(6);
+    }
+    float blend = *(float*)&gScriptParams_4759[0];
+    int time = gScriptParams_4759[5];
+    int lockF = gScriptParams_4759[4];
+    int flags = 0x10;
+    if (gScriptParams_4759[1] || (time > 0 && !lockF))
+        flags = 0x12;
+    if (gScriptParams_4759[2])
+        flags |= 0x40;
+    if (gScriptParams_4759[3])
+        flags |= 0x80;
+    if (!lockF)
+        flags |= 8;
+    if (command == 0xa1a)
+        flags |= 0x400;
+    char seq = gOpenSequence_946bb8 >= 0;
+    void* t = TaskNew_4759(0x64);
+    if (t)
+        ((CTaskRunNamedAnim_4759*)t)->Ctor(anim, block, flags, blend, time > 0 ? time : -1, !b1off, seq, b5 != 0, 0);
+    if (command == 0xa1a) {
+        void* s = TaskNew_4759(0x14);
+        if (s)
+            ((CTaskAffectSecondary_4759*)s)->Ctor(1, 4, (int)t);
+        t = s;
+    }
+    Func_46ad60(ped, t, command);
+}
+
 // 0x475b50
 void Func_475b50() { g_abb8f4 = 0; g_abb8f0 = 0; g_abb8ea = 0; g_abb8ec = 0; g_abb8e8 = 0; }
 
@@ -617,6 +676,32 @@ void SetEntryExitFlag4000ByName_477(const char* name, char on); // 0x4425a0
 struct CBlock18_477 { int v[6]; };
 struct CBlockC_477 { int v[3]; };
 int  Func_4a2f50_477(CBlock18_477* a, CBlock18_477* b, CBlockC_477* c, int d); // 0x4a2f50
+struct CPoolL_478 { char* objects; signed char* flags; int size; };
+struct CVehPoolL_478 { char* AtHandle(int h); }; // 0x4049b0
+extern CVehPoolL_478* gVehPoolL_478;            // 0xc018ac
+extern CPoolL_478* gVehPoolRaw_478;             // 0xc018ac
+struct CPedPoolL_478 { char* AtHandle(int h); }; // 0x4049e0
+extern CPedPoolL_478* gPedPoolL_478;            // 0xc018a8
+struct CObjectL_478 {
+    CVector* Func_542c80(CVector* out, int i); // 0x542c80 (an object's i-th 2d effect position)
+};
+struct CTaskMgrL_478 {
+    char* FindTaskByType(int type); // 0x6ad8f0
+};
+struct CVehicleL_478 {
+    char Func_719630(); // 0x719630
+};
+struct CRGBAL_478 {
+    CRGBAL_478* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+    unsigned char c[4];
+};
+extern unsigned short gTextLine_abc4d8_478;    // 0xabc4d8 (current script text line)
+extern char gTextLines_b08d18_478[][0x44];     // 0xb08d18 (colour at +0x45, +0x4a byte)
+extern float gVehVals_cb9248_478[][10];        // 0xcb9248
+static int VehHandle_478(char* v) {
+    int i = (int)(v - gVehPoolRaw_478->objects) / 0xa18;
+    return (i << 8) + (unsigned char)gVehPoolRaw_478->flags[i];
+}
 // commands 2000-2099; written lazily: a command not written yet stops at its original case label
 // 0x477b70
 char CRunningScript::ProcessCommands2000To2099(int command) {

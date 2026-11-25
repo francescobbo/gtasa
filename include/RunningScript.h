@@ -53,7 +53,11 @@ struct CRunningScript {
     void LocateCharObjectCommand(int command);            // 0x48cd30
     void Func_48d370(int command);                        // 0x48d370 commands 0x4e5 / 0x4e6
     void LocateCharCharCommand(int command);              // 0x48c680
+    void LocateCharCarCommand(int command);               // 0x48c9f0
+    void LocateCarCommand(int command);                   // 0x48d070
+    unsigned short GetIndexOfGlobalVariable();            // 0x469630 global (array element) operand -> its offset
     void Func_46ad60(int pedHandle, void* task, int command); // 0x46ad60 gives a ped (-1: the open sequence) a script task
+    void Func_475930(int command);                        // 0x475930 commands 0x605 / 0x812 / 0x88a / 0xa1a (play a named anim)
     char ProcessCommands0To99(int command);               // 0x46af70
     char ProcessCommands2600To2699(int command);
     char ProcessCommands2500To2599(int command);

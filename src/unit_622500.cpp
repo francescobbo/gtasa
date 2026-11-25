@@ -60,11 +60,11 @@ extern char* gModelInfos_622[];                       // 0xb12818
 extern unsigned g_c0fd74_622;                          // 0xc0fd74 game time (ms)
 bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len); // 0x610fd0
 bool Func_60ed80(CVector* a, CVector* b, CEntity* e);  // 0x60ed80
-// CEventPotentialWalkIntoObject built on the stack (ctor and dtor by address; 0x18 bytes)
+// CEventPotentialWalkIntoObject built on the stack (ctor and dtor by address; 0x1c bytes)
 struct CEventWalkIntoObjectRaw_622 {
     void Ctor_4b5e10(CEntity* obj, int moveState); // 0x4b5e10
     void Dtor_4b5ec0();                            // 0x4b5ec0 ~CEventPotentialWalkIntoObject
-    char data[0x18];
+    char data[0x1c];
 };
 // 0x622570
 CScanner_622* CScanner_622::InitObjectScanner() {

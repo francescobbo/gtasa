@@ -232,11 +232,11 @@ extern float g_8a2444_6a8;                      // 0x8a2444 1000
 char* GetPad_6a8(int i);                        // 0x550530
 void* Func_4e09a0_6a8(void* clump, int flags);  // 0x4e09a0 first anim association with the flags
 void Func_6a3770(CUnk_4d8050* assoc, CTaskSimpleGetUp* t); // 0x6a3770 (unit_6a35d0.cpp)
-struct CPedDamageCalc_6a8 {                     // 0x10 at most (ebp-0x24)
+struct CPedDamageCalc_6a8 {                     // the ctor 0x4b4bf0 writes up to +0x10
     void* Ctor_4b4bf0(CEntity* by, float dmg, int weapon, int piece, char b); // 0x4b4bf0
     void Func_4bdb30(CEntity* target, void* resp, bool b); // 0x4bdb30
     void Dtor_4b4c20();                         // 0x4b4c20
-    char data[0xc];
+    char data[0x14];
 };
 struct CEventDamage_6a8 {                       // CEventDamage (0x44), response at +0x38
     void* Ctor_4b5070(CEntity* by, unsigned time, int weapon, int piece, char a, char b, char c); // 0x4b5070
