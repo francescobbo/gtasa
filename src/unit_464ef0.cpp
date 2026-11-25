@@ -66,3 +66,10 @@ void Func_465120(int a0, int a1, int a2) { g_ababf8 = 1; g_abadcc = a0; g_abadd0
 
 // 0x465150
 void Func_465150() { g_ababf8 = 0; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_914ad4; // 0x914ad4
+// 0x899560 target: ??__Eg_abaa58@@YAXXZ
+float g_abaa58 = g_914ad4 * 10.0; // 0xabaa58

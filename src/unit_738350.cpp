@@ -83,3 +83,17 @@ void LoadGridRefs_73b050() {
     }
     FileClose_73b(f);
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94d0fc; // 0x94d0fc
+// 0x89cb60 target: ??__Eg_cd2174@@YAXXZ
+float g_cd2174 = g_94d0fc * 10.0; // 0xcd2174
+
+#include "StaticObjects.h"
+// 0x738330
+CStatic_738330::CStatic_738330() { field_40 = 0; field_44 = 0; }
+// 0x89cb80 target: ??__Eg_cd2178@@YAXXZ
+// 0x89e020 target: ??__Fg_cd2178@@YAXXZ
+CStatic_738330 g_cd2178[45]; // 0xcd2178

@@ -1160,3 +1160,43 @@ bool SetProcObjFlag_5f7390(char* mi) {
 
 // 0x5f9690
 bool Func_5f9690() { return true; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_943fe0; // 0x943fe0
+// 0x89b8c0 target: ??__Eg_c8fb34@@YAXXZ
+float g_c8fb34 = g_943fe0 * 10.0; // 0xc8fb34
+extern float g_944078; // 0x944078
+// 0x89b8e0 target: ??__Eg_c8fd24@@YAXXZ
+float g_c8fd24 = g_944078 * 10.0; // 0xc8fd24
+extern float g_9440c4; // 0x9440c4
+// 0x89b9a0 target: ??__Eg_c960c8@@YAXXZ
+float g_c960c8 = g_9440c4 * 10.0; // 0xc960c8
+extern float g_9440e8; // 0x9440e8
+// 0x89b9c0 target: ??__Eg_c960cc@@YAXXZ
+float g_c960cc = g_9440e8 * 10.0; // 0xc960cc
+
+#include "StaticObjects.h"
+// the object is not identifiable: its dtor is empty
+// 0x89b900 target: ??__EgStatic_89b900@@YAXXZ
+// 0x89daa0 target: ??__FgStatic_89b900@@YAXXZ
+CStaticE_89b900 gStatic_89b900;
+// 0x5f6f70
+CStatic_5f6f70::CStatic_5f6f70() {}
+// 0x89b940 target: ??__Eg_c90998@@YAXXZ
+// 0x89dac0 target: ??__Fg_c90998@@YAXXZ
+CStatic_5f6f70 g_c90998[256]; // 0xc90998
+// 0x5f6f50
+CStatic_5f6f50::CStatic_5f6f50() {}
+// 0x89b970 target: ??__Eg_c95d98@@YAXXZ
+// 0x89dae0 target: ??__Fg_c95d98@@YAXXZ
+CStatic_5f6f50 g_c95d98[40]; // 0xc95d98
+
+#include "Rgba_72f340.h"
+// the colour object's class has an empty dtor (atexit of a `ret`, 0x89dab0), which the shared CRGBA_72f340
+// does not declare: a derived placeholder gives the same code (unidiomatic, only to match)
+struct CRGBA_c90990 : CRGBA_72f340 { CRGBA_c90990(unsigned char r, unsigned char g, unsigned char b, unsigned char a) : CRGBA_72f340(r, g, b, a) {} ~CRGBA_c90990() {} };
+// 0x89b910 target: ??__Eg_c90990@@YAXXZ
+// 0x89dab0 target: ??__Fg_c90990@@YAXXZ
+CRGBA_c90990 g_c90990(255, 255, 255, 255); // 0xc90990

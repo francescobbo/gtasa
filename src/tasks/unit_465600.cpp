@@ -35,3 +35,12 @@ void InitRoadBlocks_465b10() {
 extern float g_914b34; // 0x914b34
 // 0x8995a0 target: ??__Eg_abaf28@@YAXXZ
 float g_abaf28 = g_914b34 * 10.0; // 0xabaf28
+
+// static initializer: 325 elements whose inline ctor sets a short to -1 (the road block nodes)
+struct SUnk_abaf30 { // placeholder: 4-byte element whose ctor sets the first short to -1
+    SUnk_abaf30() { field_0 = 0xffff; }
+    unsigned short field_0; // +0x0
+    short field_2; // +0x2
+};
+// 0x8995c0 target: ??__EgS_abaf30@@YAXXZ
+SUnk_abaf30 gS_abaf30[325]; // 0xabaf30

@@ -612,3 +612,10 @@ bool LoadIpl_406140(int slot, char* data, int size) {
     return true;
 }
 void RequestModel_408b00(int id, int flags); // 0x408b00
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_914058; // 0x914058
+// 0x898fa0 target: ??__Eg_95bb00@@YAXXZ
+float g_95bb00 = g_914058 * 10.0; // 0x95bb00

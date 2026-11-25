@@ -231,3 +231,20 @@ void InitCheckpoints_752ff0() {
     g_ce9500_752 = 0; // written in this order so MSVC emits the original store order
     g_ce9400_752 = 0;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94d3d0; // 0x94d3d0
+// 0x89cdb0 target: ??__Eg_ce688c@@YAXXZ
+float g_ce688c = g_94d3d0 * 10.0; // 0xce688c
+extern float g_94d49c; // 0x94d49c
+// 0x89cdd0 target: ??__Eg_ce9508@@YAXXZ
+float g_ce9508 = g_94d49c * 10.0; // 0xce9508
+
+#include "StaticObjects.h"
+// 0x74d320
+CStatic_74d320::CStatic_74d320() { field_40 = 0; field_44 = 0; }
+// 0x89cdf0 target: ??__Eg_ceab20@@YAXXZ
+// 0x89e070 target: ??__Fg_ceab20@@YAXXZ
+CStatic_74d320 g_ceab20[32]; // 0xceab20

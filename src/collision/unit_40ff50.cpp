@@ -85,3 +85,10 @@ void ColDataFreePlanes_414ab0(CColData_414* d) {
     gPlanesFreeNext_9dd4b4 = n;
     d->RemoveTrianglePlanes();
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_914130; // 0x914130
+// 0x899000 target: ??__Eg_9dd160@@YAXXZ
+float g_9dd160 = g_914130 * 10.0; // 0x9dd160

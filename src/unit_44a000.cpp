@@ -392,3 +392,35 @@ float CUnk_4437ab_2::Func_458dc0() { return field_12 * 0.125; }
 
 // 0x458de0
 float CUnk_4437ab_2::Func_458de0() { return field_14 * 0.125; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9147b8; // 0x9147b8
+// 0x899360 target: ??__Eg_9e2644@@YAXXZ
+float g_9e2644 = g_9147b8 * 10.0; // 0x9e2644
+extern float g_914810; // 0x914810
+// 0x899380 target: ??__Eg_9e3abc@@YAXXZ
+float g_9e3abc = g_914810 * 10.0; // 0x9e3abc
+extern float g_914824; // 0x914824
+// 0x8993d0 target: ??__Eg_9e64f4@@YAXXZ
+float g_9e64f4 = g_914824 * 10.0; // 0x9e64f4
+extern float g_914838; // 0x914838
+// 0x8993f0 target: ??__Eg_9e6a8c@@YAXXZ
+float g_9e6a8c = g_914838 * 10.0; // 0x9e6a8c
+extern float g_914850; // 0x914850
+// 0x899490 target: ??__Eg_9ef5e0@@YAXXZ
+float g_9ef5e0 = g_914850 * 10.0; // 0x9ef5e0
+
+// static initializers: arrays whose element ctor (inline) sets a short to -1
+struct SUnk_9ea710 { // placeholder: 4-byte element whose ctor sets the first short to -1
+    SUnk_9ea710() { field_0 = 0xffff; }
+    unsigned short field_0; // +0x0
+    short field_2; // +0x2
+};
+// 0x899410 target: ??__Eg_9ea710@@YAXXZ
+SUnk_9ea710 g_9ea710[5000]; // 0x9ea710
+// 0x899430 target: ??__Eg_9ef530@@YAXXZ
+SUnk_9ea710 g_9ef530[32]; // 0x9ef530
+// 0x899450 target: ??__EgS_9ef5bc@@YAXXZ
+SUnk_9ea710 gS_9ef5bc[8]; // 0x9ef5bc

@@ -146,3 +146,18 @@ int Func_449f70(int a0) { return a0 * 4 + (int)g_lit_bc5bc0; }
 
 // 0x449f80
 void Func_449f80(char a0, char a1) { g_916448 = a0; g_916449 = a1; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_914698; // 0x914698
+// 0x8992f0 target: ??__Eg_9e22bc@@YAXXZ
+float g_9e22bc = g_914698 * 10.0; // 0x9e22bc
+extern float g_9146b8; // 0x9146b8
+// 0x899310 target: ??__Eg_9e2370@@YAXXZ
+float g_9e2370 = g_9146b8 * 10.0; // 0x9e2370
+
+#include "StaticObjects.h"
+// 0x899330 target: ??__Eg_9e2458@@YAXXZ
+// 0x89d260 target: ??__Fg_9e2458@@YAXXZ
+CStatic_444ba0 g_9e2458[13]; // 0x9e2458

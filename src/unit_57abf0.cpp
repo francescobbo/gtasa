@@ -106,3 +106,10 @@ void CUnk_56061a::Func_57b510() { Func_57b490(); }
 
 // 0x57b520
 int CUnk_56061a::Func_57b520(int a0, int a1, int a2, int a3) { return Func_57b160(a0, a2, a1, 0, a3); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_940878; // 0x940878
+// 0x89ae00 target: ??__Eg_c0fed4@@YAXXZ
+float g_c0fed4 = g_940878 * 10.0; // 0xc0fed4

@@ -354,3 +354,42 @@ void InitShadows_746420() {
     for (int i = 0; i < (0xce65e2 - 0xce5b62) / 0x38; i++)
         gPermShadows_ce5b60[i][2] = 0;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94d184; // 0x94d184
+// 0x89cbd0 target: ??__Eg_cd8bd4@@YAXXZ
+float g_cd8bd4 = g_94d184 * 10.0; // 0xcd8bd4
+extern float g_94d334; // 0x94d334
+// 0x89cbf0 target: ??__Eg_cdb218@@YAXXZ
+float g_cdb218 = g_94d334 * 10.0; // 0xcdb218
+extern float g_94d1e0; // 0x94d1e0
+// 0x89cc10 target: ??__Eg_cdb21c@@YAXXZ
+float g_cdb21c = g_94d1e0; // 0xcdb21c
+extern int g_ca3db0; // 0xca3db0
+// 0x89cc20 target: ??__Eg_cdb220@@YAXXZ
+int g_cdb220 = g_ca3db0 / 640.0 * 24.0; // 0xcdb220
+extern int g_ca3db4; // 0xca3db4
+// 0x89cc40 target: ??__Eg_cdb224@@YAXXZ
+int g_cdb224 = g_ca3db4 / 448.0 * 24.0; // 0xcdb224
+// 0x89cc60 target: ??__Eg_cdb228@@YAXXZ
+int g_cdb228 = g_ca3db0 / 640.0 * 24.0; // 0xcdb228
+// 0x89cc80 target: ??__Eg_cdb22c@@YAXXZ
+int g_cdb22c = g_ca3db4 / 448.0 * 24.0; // 0xcdb22c
+extern int g_94d224; // 0x94d224
+// 0x89cca0 target: ??__Eg_cdb230@@YAXXZ
+int g_cdb230 = g_94d224; // 0xcdb230
+// 0x89ccb0 target: ??__Eg_cdb234@@YAXXZ
+int g_cdb234 = g_ca3db0; // 0xcdb234
+// 0x89ccc0 target: ??__Eg_cdb238@@YAXXZ
+int g_cdb238 = g_ca3db4; // 0xcdb238
+extern float g_94d358; // 0x94d358
+// 0x89ccd0 target: ??__Eg_cdb258@@YAXXZ
+float g_cdb258 = g_94d358 * 10.0; // 0xcdb258
+extern float g_94d374; // 0x94d374
+// 0x89cd60 target: ??__Eg_cdb2b4@@YAXXZ
+float g_cdb2b4 = g_94d374 * 10.0; // 0xcdb2b4
+extern float g_94d3ac; // 0x94d3ac
+// 0x89cd80 target: ??__Eg_cdb328@@YAXXZ
+float g_cdb328 = g_94d3ac * 10.0; // 0xcdb328

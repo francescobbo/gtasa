@@ -154,3 +154,24 @@ int Func_637b20(int hWnd) {
     Func_827970();
     return 0;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9463c4; // 0x9463c4
+// 0x89be70 target: ??__Eg_ca3d9c@@YAXXZ
+float g_ca3d9c = g_9463c4 * 10.0; // 0xca3d9c
+extern float g_946614; // 0x946614
+// 0x89be90 target: ??__Eg_ca3e00@@YAXXZ
+float g_ca3e00 = g_946614 * 10.0; // 0xca3e00
+extern float g_946628; // 0x946628
+// 0x89bec0 target: ??__Eg_ca48fc@@YAXXZ
+float g_ca48fc = g_946628 * 10.0; // 0xca48fc
+extern float g_94663c; // 0x94663c
+// 0x89bee0 target: ??__Eg_ca4900@@YAXXZ
+float g_ca4900 = g_94663c * 10.0; // 0xca4900
+
+#include "StaticObjects.h"
+// 0x89beb0 target: ??__Eg_ca3e04@@YAXXZ
+// 0x89dd30 target: ??__Fg_ca3e04@@YAXXZ
+CStatic_d567f20 g_ca3e04; // 0xca3e04

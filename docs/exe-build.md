@@ -197,6 +197,16 @@ Every `.reloc` site inside the data blob:
 - else → section-relative relocation into the blob (keeps the original layout; blob sections
   are 4096-aligned, so page offsets equal the original's).
 
+### Pinned data (our definitions at original addresses)
+
+A data definition of ours with a known original address (decl comment or `_<hex>` suffix, not
+COMDAT: vtables and strings keep their own) is *pinned*: `build.py` links a patched copy of the object
+(`build/exe/pinned/`) in which that symbol is an undefined external, so it resolves to the label in
+the data blob like any extern. Every unit, whatever name or type it declares for the address, and
+every blob pointer then sees one object in the original layout, and our dynamic initializers fill
+the original storage (`pinned_data` in the build stats). The object's static initial value comes from
+the blob (the original's), not from our source.
+
 ### Excluded data ranges (zeroed in the blob, their relocations dropped)
 
 | Range | What | Why |
@@ -211,8 +221,10 @@ The original `.CRT$XCU` table (`0x8a03b0–0x8a0ad0`, 456 entries, all in
 `0x898fa0–0x89d130`, i.e. `.text$yc` after the EH funclets) is re-emitted as `.CRT$XCU` in `data.obj`, so libcmt's `_cinit`
 runs them in the original order. Entries we haven't implemented point to `Init_<addr>` stubs
 that log `SKIPINIT` and **return** (they are `void f(void)`), so the run reaches `WinMain`.
-Our own units' initializers (compiler-generated `??__E…`) run too, before the original ones
-(link order), and they stop at missing functions like any other code. An initializer written by
+Our own units' initializers (compiler-generated `??__E…`, static symbols) run from our objects'
+`.CRT$XCU`, before the original ones (link order), and stop at missing functions like any other
+code; an annotated `??__E` takes its slot out of the re-emitted table (no `Init_` stub, not counted
+as skipped). An initializer written by
 hand as a plain annotated function (not `??__E…`, e.g. the HUD colours `0x89b1a0`) is put into the
 re-emitted table at its original slot (it used to be dropped and never ran).
 

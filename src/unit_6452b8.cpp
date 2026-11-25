@@ -16,3 +16,9 @@ void* CTaskComplexReactToAttack::Vfunc8(void* p0) {
 extern float g_946768; // 0x946768
 // 0x89bf20 target: ??__Eg_ca4ff0@@YAXXZ
 float g_ca4ff0 = g_946768 * 10.0; // 0xca4ff0
+
+// global collision models (static initializers)
+#include "ColModel_41a.h"
+// 0x89bf40 target: ??__EgColModel_ca505c@@YAXXZ
+// 0x89dd40 target: ??__FgColModel_ca505c@@YAXXZ
+CColModel_41a gColModel_ca505c; // 0xca505c

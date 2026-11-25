@@ -503,3 +503,8 @@ float g_b1270c = g_915838 * 10.0; // 0xb1270c
 // 0x899950 target: ??__Eg_b12624@@YAXXZ
 // 0x89d330 target: ??__Fg_b12624@@YAXXZ
 CStatic_4b02e0 g_b12624; // 0xb12624
+
+// static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
+struct SUnk_b0d068 { SUnk_b0d068() { field_1c = 0; field_0 = 0; } int field_0; char pad_4[0x18]; char field_1c; char pad_1d[3]; };
+// 0x899880 target: ??__Eg_b0d068@@YAXXZ
+SUnk_b0d068 g_b0d068[210]; // 0xb0d068

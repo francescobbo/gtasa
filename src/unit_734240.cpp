@@ -1072,3 +1072,26 @@ void PrintString_738180(float x, float y, const char* s) {
     }
     ProcessString_737b90(1, x, y, s);
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94cf64; // 0x94cf64
+// 0x89ca90 target: ??__Eg_ccef48@@YAXXZ
+float g_ccef48 = g_94cf64 * 10.0; // 0xccef48
+
+#include "StaticObjects.h"
+// the object is not identifiable: its dtor is empty
+// 0x89cae0 target: ??__EgStatic_89cae0@@YAXXZ
+// 0x89e000 target: ??__FgStatic_89cae0@@YAXXZ
+CStaticE_89cae0 gStatic_89cae0;
+// the object is not identifiable: its dtor is empty
+// 0x89caf0 target: ??__EgStatic_89caf0@@YAXXZ
+// 0x89e010 target: ??__FgStatic_89caf0@@YAXXZ
+CStaticE_89caf0 gStatic_89caf0;
+// 0x89cb00 target: ??__Eg_cd20a8@@YAXXZ
+// 0x89dfc0 target: ??__Fg_cd20a8@@YAXXZ
+CStatic_756970 g_cd20a8[2]; // 0xcd20a8
+// 0x89cb30 target: ??__Eg_cd1ffc@@YAXXZ
+// 0x89dfe0 target: ??__Fg_cd1ffc@@YAXXZ
+CStatic_756970 g_cd1ffc[15]; // 0xcd1ffc

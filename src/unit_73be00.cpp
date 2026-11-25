@@ -93,3 +93,10 @@ void AddOccluder_73be40(float x, float y, float z, float w, float l, float h, fl
     gOccluderListHead_94d168 = (short)gNumOccluders_cd4578;
     gNumOccluders_cd4578++;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94d110; // 0x94d110
+// 0x89cbb0 target: ??__Eg_cd41b4@@YAXXZ
+float g_cd41b4 = g_94d110 * 10.0; // 0xcd41b4

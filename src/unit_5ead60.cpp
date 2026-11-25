@@ -64,3 +64,16 @@ bool Func_5ef910() { Func_5ecd30((int)g_lit_b0d05c, 4); Func_5ecd30((int)g_lit_b
 
 // 0x5f1800
 int CUnk_5cd0de::Func_5f1800(int a0) { return field_230[a0]; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_943fa4; // 0x943fa4
+// 0x89b860 target: ??__Eg_c5d10c@@YAXXZ
+float g_c5d10c = g_943fa4 * 10.0; // 0xc5d10c
+extern float g_943fb8; // 0x943fb8
+// 0x89b880 target: ??__Eg_c8fb2c@@YAXXZ
+float g_c8fb2c = g_943fb8 * 10.0; // 0xc8fb2c
+extern float g_943fcc; // 0x943fcc
+// 0x89b8a0 target: ??__Eg_c8fb30@@YAXXZ
+float g_c8fb30 = g_943fcc * 10.0; // 0xc8fb30

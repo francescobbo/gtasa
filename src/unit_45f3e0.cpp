@@ -103,3 +103,10 @@ void Func_462c70() {
             *(vehs->objects + i * 0xa18 + 0x42b) &= ~4;
     }
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_914abc; // 0x914abc
+// 0x899540 target: ??__Eg_9f7038@@YAXXZ
+float g_9f7038 = g_914abc * 10.0; // 0x9f7038

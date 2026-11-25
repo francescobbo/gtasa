@@ -52,3 +52,14 @@ void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
         }
     }
 }
+
+#include "StaticObjects.h"
+// 0x762fc0
+CStatic_762fc0::CStatic_762fc0() { field_0 = 0; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94d808; // 0x94d808
+// 0x89cef0 target: ??__Eg_d13788@@YAXXZ
+float g_d13788 = g_94d808 * 10.0; // 0xd13788

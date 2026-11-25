@@ -1301,3 +1301,10 @@ float g_bfeb14 = g_93f6c0 * 10.0; // 0xbfeb14
 // 0x89a960 target: ??__Eg_bfd1c0@@YAXXZ
 // 0x89d640 target: ??__Fg_bfd1c0@@YAXXZ
 CStatic_d5b1130 g_bfd1c0; // 0xbfd1c0
+
+// static initializer: pointer to element [g_93eb11] of a 0x18-byte table
+struct SUnk_93ef60 { char b[0x18]; };
+extern unsigned char g_93eb11; // 0x93eb11
+extern SUnk_93ef60 g_93ef60[]; // 0x93ef60
+// 0x89a970 target: ??__Eg_bfc444@@YAXXZ
+SUnk_93ef60* g_bfc444 = &g_93ef60[g_93eb11]; // 0xbfc444

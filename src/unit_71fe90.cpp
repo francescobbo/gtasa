@@ -290,3 +290,13 @@ void WaterLevelInitialise_7254a0() {
     gWaterWakeRaster_cbef48 = *(void**)gWaterWakeTex_cbef4c;
     PopCurrentTxd_725t();
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94bd38; // 0x94bd38
+// 0x89c900 target: ??__Eg_cba5c0@@YAXXZ
+float g_cba5c0 = g_94bd38 * 10.0; // 0xcba5c0
+extern float g_94be88; // 0x94be88
+// 0x89c990 target: ??__Eg_cbef80@@YAXXZ
+float g_cbef80 = g_94be88 * 10.0; // 0xcbef80

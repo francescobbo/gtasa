@@ -214,3 +214,23 @@ void Func_45e7f0() {
         gEntries_9f5284[i].field_8 = 0;
     }
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_914864; // 0x914864
+// 0x8994b0 target: ??__Eg_9ef5f8@@YAXXZ
+float g_9ef5f8 = g_914864 * 10.0; // 0x9ef5f8
+extern float g_914a94; // 0x914a94
+// 0x899500 target: ??__Eg_9f5060@@YAXXZ
+float g_9f5060 = g_914a94 * 10.0; // 0x9f5060
+extern float g_914aa8; // 0x914aa8
+// 0x899520 target: ??__Eg_9f7034@@YAXXZ
+float g_9f7034 = g_914aa8 * 10.0; // 0x9f7034
+
+#include "StaticObjects.h"
+// 0x4582c0
+CStatic_4582c0::CStatic_4582c0() {}
+// 0x8994d0 target: ??__Eg_9ef608@@YAXXZ
+// 0x89d2a0 target: ??__Fg_9ef608@@YAXXZ
+CStatic_4582c0 g_9ef608[50]; // 0x9ef608

@@ -336,3 +336,27 @@ CColModel_41a gColModel_9e057c; // 0x9e057c: clump (hier) models' col model (0x5
 // 0x8990d0 target: ??__EgColModel_9e0970@@YAXXZ
 // 0x89d1b0 target: ??__FgColModel_9e0970@@YAXXZ
 CColModel_41a gColModel_9e0970; // 0x9e0970: ped models' col model (0x5d1e20)
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_91414c; // 0x91414c
+// 0x899020 target: ??__Eg_9e054c@@YAXXZ
+float g_9e054c = g_91414c * 10.0; // 0x9e054c
+extern float g_914160; // 0x914160
+// 0x899040 target: ??__Eg_9e0564@@YAXXZ
+float g_9e0564 = g_914160 * 10.0; // 0x9e0564
+extern float g_914170; // 0x914170
+// 0x899060 target: ??__Eg_9e0578@@YAXXZ
+float g_9e0578 = g_914170 * 10.0; // 0x9e0578
+extern float g_914188; // 0x914188
+// 0x899230 target: ??__Eg_9e0ba8@@YAXXZ
+float g_9e0ba8 = g_914188 * 10.0; // 0x9e0ba8
+
+// global collision models (static initializers)
+// 0x8990f0 target: ??__EgColModel_9e09a0@@YAXXZ
+// 0x89d1c0 target: ??__FgColModel_9e09a0@@YAXXZ
+CColModel_41a gColModel_9e09a0; // 0x9e09a0
+// 0x8990a0 target: ??__EgColModel_9e05b0@@YAXXZ
+// 0x89d190 target: ??__FgColModel_9e05b0@@YAXXZ
+CColModel_41a gColModel_9e05b0[20]; // 0x9e05b0

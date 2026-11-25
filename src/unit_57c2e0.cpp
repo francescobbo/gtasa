@@ -101,3 +101,31 @@ void ClearScanCodes_57c660() {
 
 // 0x585a00
 int CUnk_56061a::Func_585a00() { return g_949960.Func_6cda20(&field_8); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_940894; // 0x940894
+// 0x89ae20 target: ??__Eg_c0fee8@@YAXXZ
+float g_c0fee8 = g_940894 * 10.0; // 0xc0fee8
+extern float g_9408b0; // 0x9408b0
+// 0x89ae40 target: ??__Eg_c100c8@@YAXXZ
+float g_c100c8 = g_9408b0 * 10.0; // 0xc100c8
+
+#include "StaticObjects.h"
+// 0x57d240
+CStatic_57d240::CStatic_57d240() { field_0 = 0; field_4 = 0; }
+// 0x89ae90 target: ??__Eg_c103f0@@YAXXZ
+// 0x89d790 target: ??__Fg_c103f0@@YAXXZ
+CStatic_57d240 g_c103f0[14400]; // 0xc103f0
+// 0x440de0
+CStatic_440de0::CStatic_440de0() { field_0 = 0; }
+// 0x89aef0 target: ??__Eg_c2d1f0@@YAXXZ
+// 0x89d730 target: ??__Fg_c2d1f0@@YAXXZ
+CStatic_440de0 g_c2d1f0[900]; // 0xc2d1f0
+// 0x89af20 target: ??__Eg_c100cc@@YAXXZ
+// 0x89d750 target: ??__Fg_c100cc@@YAXXZ
+CStatic_d567f20 g_c100cc; // 0xc100cc
+// 0x89af30 target: ??__Eg_c2e000@@YAXXZ
+// 0x89d760 target: ??__Fg_c2e000@@YAXXZ
+CStatic_d567f20 g_c2e000; // 0xc2e000

@@ -70,3 +70,25 @@ int FindWeaponType_7772a0(const char* name) {
             return i;
     return 0;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94da18; // 0x94da18
+// 0x89d020 target: ??__Eg_d16274@@YAXXZ
+float g_d16274 = g_94da18 * 10.0; // 0xd16274
+extern float g_94daf0; // 0x94daf0
+// 0x89d070 target: ??__Eg_d164e0@@YAXXZ
+float g_d164e0 = g_94daf0 * 10.0; // 0xd164e0
+
+#include "StaticObjects.h"
+// 0x775d80
+CStatic_775d80::CStatic_775d80() {}
+// 0x89d040 target: ??__Eg_d16278@@YAXXZ
+// 0x89e120 target: ??__Fg_d16278@@YAXXZ
+CStatic_775d80 g_d16278[2]; // 0xd16278
+// 0x7771b0
+CStatic_7771b0::CStatic_7771b0() {}
+// 0x89d090 target: ??__Eg_d164e8@@YAXXZ
+// 0x89e140 target: ??__Fg_d164e8@@YAXXZ
+CStatic_7771b0 g_d164e8[80]; // 0xd164e8

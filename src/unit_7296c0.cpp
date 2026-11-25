@@ -383,3 +383,31 @@ extern float g_94cc04_734; // 0x94cc04
 // 0x734230
 void Func_734230(float f) { g_94cc04_734 = f; }
 void* Func_828300(const char* name, const char* mask); // 0x828300 (RenderWare): texture read
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94bebc; // 0x94bebc
+// 0x89c9b0 target: ??__Eg_cc60d4@@YAXXZ
+float g_cc60d4 = g_94bebc * 10.0; // 0xcc60d4
+extern float g_94c410; // 0x94c410
+// 0x89ca30 target: ??__Eg_cca0b4@@YAXXZ
+float g_cca0b4 = g_94c410 * 10.0; // 0xcca0b4
+extern float g_94cbec; // 0x94cbec
+// 0x89ca70 target: ??__Eg_ccdfd4@@YAXXZ
+float g_ccdfd4 = g_94cbec * 10.0; // 0xccdfd4
+
+#include "StaticObjects.h"
+// 0x729e20
+CStatic_729e20::CStatic_729e20() { field_0 = -1; field_10 = -1; field_4 = -1; field_14 = -1; field_8 = -1; field_18 = -1; field_c = -1; field_1c = -1; field_20 = 0; }
+// 0x89c9d0 target: ??__Eg_cc60d8@@YAXXZ
+// 0x89df40 target: ??__Fg_cc60d8@@YAXXZ
+CStatic_729e20 g_cc60d8[64]; // 0xcc60d8
+// the object is not identifiable: its dtor is empty
+// 0x89ca50 target: ??__EgStatic_89ca50@@YAXXZ
+// 0x89df80 target: ??__FgStatic_89ca50@@YAXXZ
+CStaticE_89ca50 gStatic_89ca50;
+// the object is not identifiable: its dtor is empty
+// 0x89ca60 target: ??__EgStatic_89ca60@@YAXXZ
+// 0x89df90 target: ??__FgStatic_89ca60@@YAXXZ
+CStaticE_89ca60 gStatic_89ca60;

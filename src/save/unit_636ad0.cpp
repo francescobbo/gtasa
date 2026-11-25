@@ -91,3 +91,10 @@ int Func_6372a0(void* cam) { return CameraBeginUpdate_7791f0(cam); }
 
 // 0x6372f0
 void Func_6372f0(CVector2_7793e0* v) { SetMousePosition(v); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_946394; // 0x946394
+// 0x89be50 target: ??__Eg_ca3c94@@YAXXZ
+float g_ca3c94 = g_946394 * 10.0; // 0xca3c94

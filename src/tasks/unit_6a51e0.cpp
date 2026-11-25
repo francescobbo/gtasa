@@ -108,3 +108,18 @@ float g_ca66ac = g_948dd4 * 10.0; // 0xca66ac
 extern float g_948e74; // 0x948e74
 // 0x89c190 target: ??__Eg_ca66b8@@YAXXZ
 float g_ca66b8 = g_948e74 * 10.0; // 0xca66b8
+
+// global collision models (static initializers)
+#include "ColModel_41a.h"
+// 0x89c1b0 target: ??__EgColModel_ca6c40@@YAXXZ
+// 0x89ddc0 target: ??__FgColModel_ca6c40@@YAXXZ
+CColModel_41a gColModel_ca6c40; // 0xca6c40
+// 0x89c1d0 target: ??__EgColModel_ca6c70@@YAXXZ
+// 0x89ddd0 target: ??__FgColModel_ca6c70@@YAXXZ
+CColModel_41a gColModel_ca6c70; // 0xca6c70
+// 0x89c1f0 target: ??__EgColModel_ca6ca0@@YAXXZ
+// 0x89dde0 target: ??__FgColModel_ca6ca0@@YAXXZ
+CColModel_41a gColModel_ca6ca0; // 0xca6ca0
+// 0x89c210 target: ??__EgColModel_ca6cd0@@YAXXZ
+// 0x89ddf0 target: ??__FgColModel_ca6cd0@@YAXXZ
+CColModel_41a gColModel_ca6cd0; // 0xca6cd0

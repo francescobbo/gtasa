@@ -117,6 +117,6 @@ float g_c51078 = g_943bb4 * 10.0; // 0xc51078
 // 0x89b750 target: ??__Eg_c4ed14@@YAXXZ
 // 0x89da20 target: ??__Fg_c4ed14@@YAXXZ
 CStatic_541ba0 g_c4ed14; // 0xc4ed14
-// 0x89b7a0 target: ??__Eg_c5107c@@YAXXZ
-// 0x89da90 target: ??__Fg_c5107c@@YAXXZ
-CStatic_4d7f70 g_c5107c; // 0xc5107c
+// 0x89b7a0 target: ??__EgS_c5107c@@YAXXZ
+// 0x89da90 target: ??__FgS_c5107c@@YAXXZ
+CStatic_4d7f70 gS_c5107c; // 0xc5107c

@@ -173,3 +173,28 @@ void CWeapon::Initialise(int t, int ammo, CPed* ped) {
     field_18 = 0;
     field_15 = 0;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94d8e8; // 0x94d8e8
+// 0x89cf50 target: ??__Eg_d14250@@YAXXZ
+float g_d14250 = g_94d8e8 * 10.0; // 0xd14250
+extern float g_94d8fc; // 0x94d8fc
+// 0x89cf70 target: ??__Eg_d143d0@@YAXXZ
+float g_d143d0 = g_94d8fc * 10.0; // 0xd143d0
+extern float g_94d99c; // 0x94d99c
+// 0x89cfa0 target: ??__Eg_d14c18@@YAXXZ
+float g_d14c18 = g_94d99c * 10.0; // 0xd14c18
+extern float g_94d9b0; // 0x94d9b0
+// 0x89cfc0 target: ??__Eg_d150f0@@YAXXZ
+float g_d150f0 = g_94d9b0 * 10.0; // 0xd150f0
+extern float g_94d9f8; // 0x94d9f8
+// 0x89cfe0 target: ??__Eg_d1622c@@YAXXZ
+float g_d1622c = g_94d9f8 * 10.0; // 0xd1622c
+
+// global collision models (static initializers)
+#include "ColModel_41a.h"
+// 0x89d000 target: ??__EgColModel_d16230@@YAXXZ
+// 0x89e110 target: ??__FgColModel_d16230@@YAXXZ
+CColModel_41a gColModel_d16230; // 0xd16230

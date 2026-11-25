@@ -376,3 +376,10 @@ void CUnk_5cd0de::Func_5cdd70(short a0) { field_42 = a0; }
 
 // 0x5cdd80
 void Func_5cdd80(int a0) { g_9dd090 = a0; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_943c00; // 0x943c00
+// 0x89b7c0 target: ??__Eg_c510b8@@YAXXZ
+float g_c510b8 = g_943c00 * 10.0; // 0xc510b8

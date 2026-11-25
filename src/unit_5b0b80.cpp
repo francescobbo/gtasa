@@ -343,3 +343,13 @@ void CVector::Normalise() {
 
 // 0x5b34b0
 int Func_5b34b0(unsigned char a0) { return g_943410[a0]; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_943408; // 0x943408
+// 0x89b510 target: ??__Eg_c40eec@@YAXXZ
+float g_c40eec = g_943408 * 10.0; // 0xc40eec
+extern float g_9434d0; // 0x9434d0
+// 0x89b530 target: ??__Eg_c412f0@@YAXXZ
+float g_c412f0 = g_9434d0 * 10.0; // 0xc412f0

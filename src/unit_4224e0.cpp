@@ -93,3 +93,10 @@ bool CUnk_422467_2::Func_4259a0(int a0) { return field_4[a0].free; }
 
 // 0x425a40
 int Func_425a40(int a0) { return g_b12818[a0]->field_14; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_91419c; // 0x91419c
+// 0x899250 target: ??__Eg_9e0bac@@YAXXZ
+float g_9e0bac = g_91419c * 10.0; // 0x9e0bac

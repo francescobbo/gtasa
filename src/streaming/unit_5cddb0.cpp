@@ -2057,3 +2057,13 @@ void LoadLevel_5d3d30(const char* file) {
         Func_41bbb0();
     }
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_943c1c; // 0x943c1c
+// 0x89b7e0 target: ??__Eg_c510e8@@YAXXZ
+float g_c510e8 = g_943c1c * 10.0; // 0xc510e8
+extern float g_943c30; // 0x943c30
+// 0x89b800 target: ??__Eg_c5d0f8@@YAXXZ
+float g_c5d0f8 = g_943c30 * 10.0; // 0xc5d0f8

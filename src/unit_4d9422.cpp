@@ -1722,3 +1722,8 @@ float g_bc611c = g_917820 * 10.0; // 0xbc611c
 extern float g_91c200; // 0x91c200
 // 0x899db0 target: ??__Eg_bd6f48@@YAXXZ
 float g_bd6f48 = g_91c200 * 10.0; // 0xbd6f48
+
+// static initializer of the 180 animation blocks: the inline ctor clears the name and +0x12
+struct SUnk_bd4b90 { SUnk_bd4b90() { field_0 = 0; field_12 = 0; } char field_0; char pad_1[0x11]; short field_12; char pad_14[0xc]; };
+// 0x899d90 target: ??__EgS_bd4b90@@YAXXZ
+SUnk_bd4b90 gS_bd4b90[180]; // 0xbd4b90

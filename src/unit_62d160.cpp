@@ -116,3 +116,13 @@ int CIdList_62f::Count() {
         n++;
     return n;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_945bac; // 0x945bac
+// 0x89bcf0 target: ??__Eg_c98f9c@@YAXXZ
+float g_c98f9c = g_945bac * 10.0; // 0xc98f9c
+extern float g_945ca4; // 0x945ca4
+// 0x89bd10 target: ??__Eg_c9bcec@@YAXXZ
+float g_c9bcec = g_945ca4 * 10.0; // 0xc9bcec

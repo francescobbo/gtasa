@@ -309,3 +309,10 @@ bool LoadTxd(int slot, const char* path) {
     GetLastError();
     return ok;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94d85c; // 0x94d85c
+// 0x89cf10 target: ??__Eg_d13c64@@YAXXZ
+float g_d13c64 = g_94d85c * 10.0; // 0xd13c64

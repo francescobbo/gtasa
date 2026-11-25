@@ -381,6 +381,55 @@ def write_res(orig, path):
 # ---------------------------------------------------------------- symbol resolution
 
 
+def pin_data(objs, info, address_of, orig, defined, undefined):
+    """Our data definitions with a known original address live at that address: a patched copy of the
+    object turns each into an undefined external, which resolves to the label in the data blob like
+    any other extern. So every unit (whatever name or type it uses for the address) and every blob
+    pointer sees one object in the original layout, and our dynamic initializers fill the original
+    storage. COMDAT data (vtables, strings, selectany) keeps its own definition."""
+    blob = [(v[0], v[0] + v[1]) for k, v in orig.sections.items() if k in (".rdata", ".data")]
+    out, pinned = [], set()
+    os.makedirs(os.path.join(B, "pinned"), exist_ok=True)
+    for src, obj in objs:
+        data, secs, syms = info[obj]
+        flags = relocs.sec_flags(data)
+        hits = []
+        for i, s in syms.items():
+            if s["cls"] != 2 or s["sec"] <= 0 or s["func"] or flags[s["sec"] - 1] & 0x1000:
+                continue
+            a, _ = address_of(s["name"])
+            if a is not None and not is_code(a) and any(l <= a < h for l, h in blob):
+                hits.append(i)
+        if not hits:
+            out.append((src, obj))
+            continue
+        buf = bytearray(data)
+        symptr = struct.unpack_from("<I", buf, 8)[0]
+        for i in hits:
+            struct.pack_into("<Ih", buf, symptr + i * 18 + 8, 0, 0)  # value 0, section UNDEF
+            name = syms[i]["name"]
+            defined.discard(name)
+            undefined[name].add(obj)
+            pinned.add(name)
+        p = os.path.join(B, "pinned", os.path.basename(obj))
+        open(p, "wb").write(buf)
+        info[p] = obj_info(p)
+        out.append((src, p))
+    return out, pinned
+
+
+def our_initializers(objs, info):
+    """original addresses of annotated compiler-generated initializers (??__E, static symbols): they
+    run from our objects' own .CRT$XCU, so the re-emitted table leaves their slot out."""
+    out = set()
+    for addr, src, target, prefix in annotations():
+        obj = dict(objs).get(src)
+        if obj and target and target.startswith("??__E") and any(
+                s["name"] == target and s["func"] and s["sec"] > 0 for s in info[obj][2].values()):
+            out.add(addr)
+    return out
+
+
 def our_functions(objs, info):
     """original address -> our external symbol, for annotated functions."""
     out, by_name = {}, {}
@@ -502,7 +551,9 @@ def main():
     libsyms = set().union(*libs.values())
 
     ours, ours_by_name = our_functions(objs, info)
+    our_inits = our_initializers(objs, info)
     address_of = resolver(objs, info, orig)
+    objs, pinned = pin_data(objs, info, address_of, orig, defined, undefined)
     libcmt_hits = relocs.load_libcmt()
 
     # imports our code needs that no SDK lib has -> generated import libs
@@ -720,6 +771,8 @@ def main():
         f = orig.u32(a)
         if not f or CRT[0] <= f < CRT[1]:
             continue
+        if f in our_inits:
+            continue
         if f not in ours:
             inits.append(f)
             xcu_names.append(f"Init_{f:x}")
@@ -848,7 +901,7 @@ def main():
     with open(os.path.join(B, "ours.tsv"), "w") as f:
         f.write("".join(f"{a:x}\t{n}\n" for a, n in sorted(ours.items())))
     stats = dict(ours=len(ours), units=len(objs), stubs=len(table), named_stubs=sum(1 for t in table if t[2]),
-                 init_stubs=len(inits_t), data_relocs=sum(nrel.values()), **{f"rel {k}": v for k, v in nrel.items()},
+                 init_stubs=len(inits_t), pinned_data=len(pinned), data_relocs=sum(nrel.values()), **{f"rel {k}": v for k, v in nrel.items()},
                  **{f"sym {k}": v for k, v in how.items()}, placeholders=len(nameonly_data))
 
     print("link", flush=True)

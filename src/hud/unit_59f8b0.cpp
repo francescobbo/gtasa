@@ -124,3 +124,35 @@ void InitRadar_5a5800() {
         gRadarTxdSlots_c365f8[i] = FindTxdSlot_59f(name);
     }
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94310c; // 0x94310c
+// 0x89b2b0 target: ??__Eg_c3647c@@YAXXZ
+float g_c3647c = g_94310c * 10.0; // 0xc3647c
+extern float g_943364; // 0x943364
+// 0x89b2d0 target: ??__Eg_c3683c@@YAXXZ
+float g_c3683c = g_943364 * 10.0; // 0xc3683c
+extern float g_94338c; // 0x94338c
+// 0x89b430 target: ??__Eg_c3c770@@YAXXZ
+float g_c3c770 = g_94338c * 10.0; // 0xc3c770
+extern float g_9433a0; // 0x9433a0
+// 0x89b450 target: ??__Eg_c3c774@@YAXXZ
+float g_c3c774 = g_9433a0 * 10.0; // 0xc3c774
+extern float g_9433b4; // 0x9433b4
+// 0x89b470 target: ??__Eg_c3c778@@YAXXZ
+float g_c3c778 = g_9433b4 * 10.0; // 0xc3c778
+extern float g_9433c8; // 0x9433c8
+// 0x89b490 target: ??__Eg_c3c77c@@YAXXZ
+float g_c3c77c = g_9433c8 * 10.0; // 0xc3c77c
+
+#include "StaticObjects.h"
+// 0x468200
+CStatic_468200::CStatic_468200() {}
+// 0x89b2f0 target: ??__Eg_c36840@@YAXXZ
+// 0x89d890 target: ??__Fg_c36840@@YAXXZ
+CStatic_468200 g_c36840[6]; // 0xc36840
+// 0x89b320 target: ??__Eg_c383b8@@YAXXZ
+// 0x89d8b0 target: ??__Fg_c383b8@@YAXXZ
+CStatic_756970 g_c383b8[64]; // 0xc383b8

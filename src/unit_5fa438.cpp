@@ -142,6 +142,6 @@ float g_c960d4 = g_94415c * 10.0; // 0xc960d4
 #include "StaticObjects.h"
 // 0x5fa520
 CStatic_5fa520::CStatic_5fa520() { field_0 = -1; field_4 = 0; field_8 = 0; field_c = 0; }
-// 0x89ba20 target: ??__Eg_c960e8@@YAXXZ
-// 0x89db00 target: ??__Fg_c960e8@@YAXXZ
-CStatic_5fa520 g_c960e8[10]; // 0xc960e8
+// 0x89ba20 target: ??__EgS_c960e8@@YAXXZ
+// 0x89db00 target: ??__FgS_c960e8@@YAXXZ
+CStatic_5fa520 gS_c960e8[10]; // 0xc960e8

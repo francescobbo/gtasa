@@ -628,3 +628,25 @@ void ReleaseMovieObjects() {
     if (gMovie_d1dc34) gMovie_d1dc34->Release();
     gMovie_d1dc34 = 0;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94db04; // 0x94db04
+// 0x89d0c0 target: ??__Eg_d187fc@@YAXXZ
+float g_d187fc = g_94db04 * 10.0; // 0xd187fc
+extern float g_94db70; // 0x94db70
+// 0x89d110 target: ??__Eg_d1dc7c@@YAXXZ
+float g_d1dc7c = g_94db70 * 10.0; // 0xd1dc7c
+
+#include "StaticObjects.h"
+// 0x89d0e0 target: ??__Eg_d189a8@@YAXXZ
+CStatic_762fc0 g_d189a8; // 0xd189a8
+// 0x89d0f0 target: ??__Eg_d189f0@@YAXXZ
+CStatic_762fc0 g_d189f0; // 0xd189f0
+// 0x89d100 target: ??__Eg_d18a38@@YAXXZ
+CStatic_762fc0 g_d18a38; // 0xd18a38
+// the object is not identifiable: its dtor is empty
+// 0x89d130 target: ??__EgStatic_89d130@@YAXXZ
+// 0x89e160 target: ??__FgStatic_89d130@@YAXXZ
+CStaticE_89d130 gStatic_89d130;

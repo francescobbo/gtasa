@@ -193,3 +193,23 @@ void AddCullZone_760aa0(const CVector* c, float ax, float ay, float zb, float bx
         z->flags = (unsigned short)flags;
     }
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94d4c0; // 0x94d4c0
+// 0x89ce20 target: ??__Eg_d0bbb4@@YAXXZ
+float g_d0bbb4 = g_94d4c0 * 10.0; // 0xd0bbb4
+extern float g_94d508; // 0x94d508
+// 0x89ce70 target: ??__Eg_d0c494@@YAXXZ
+float g_d0c494 = g_94d508 * 10.0; // 0xd0c494
+extern float g_94d6bc; // 0x94d6bc
+// 0x89cec0 target: ??__Eg_d0d094@@YAXXZ
+float g_d0d094 = g_94d6bc * 10.0; // 0xd0d094
+
+#include "StaticObjects.h"
+// 0x7586c0
+CStatic_7586c0::CStatic_7586c0() {}
+// 0x89ce40 target: ??__Eg_d0bbb8@@YAXXZ
+// 0x89e090 target: ??__Fg_d0bbb8@@YAXXZ
+CStatic_7586c0 g_d0bbb8[64]; // 0xd0bbb8

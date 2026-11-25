@@ -15,3 +15,13 @@ bool CClass_ca21e0::Func_635e00() {
         ((CList_4b0300*)(self + 0xb0c))->AddToFront((CListNode_4b0300*)(self + i * 0x58));
     return true;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_945e58; // 0x945e58
+// 0x89bd30 target: ??__Eg_c9d018@@YAXXZ
+float g_c9d018 = g_945e58 * 10.0; // 0xc9d018
+extern float g_946370; // 0x946370
+// 0x89bdc0 target: ??__Eg_ca21d8@@YAXXZ
+float g_ca21d8 = g_946370 * 10.0; // 0xca21d8

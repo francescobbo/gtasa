@@ -899,3 +899,8 @@ CStatic_756970::CStatic_756970() { field_0 = 0; }
 // 0x8996b0 target: ??__Eg_b0c4c0@@YAXXZ
 // 0x89d2d0 target: ??__Fg_b0c4c0@@YAXXZ
 CStatic_756970 g_b0c4c0[128]; // 0xb0c4c0
+
+// static initializer: 75 elements of 8 bytes, the inline ctor clears both fields
+struct SUnk_b081a8 { SUnk_b081a8() { field_0 = 0; field_4 = 0; } char field_0; int field_4; };
+// 0x899620 target: ??__Eg_b081a8@@YAXXZ
+SUnk_b081a8 g_b081a8[75]; // 0xb081a8

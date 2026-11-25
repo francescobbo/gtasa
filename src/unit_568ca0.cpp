@@ -843,3 +843,45 @@ void Func_578940(char a0) {
         g_c0d054 = 0.0f;
     }
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_940114; // 0x940114
+// 0x89ace0 target: ??__Eg_c019ac@@YAXXZ
+float g_c019ac = g_940114 * 10.0; // 0xc019ac
+extern float g_940128; // 0x940128
+// 0x89ad00 target: ??__Eg_c0777c@@YAXXZ
+float g_c0777c = g_940128 * 10.0; // 0xc0777c
+extern float g_940150; // 0x940150
+// 0x89ad20 target: ??__Eg_c09aa8@@YAXXZ
+float g_c09aa8 = g_940150 * 10.0; // 0xc09aa8
+extern float g_9401ec; // 0x9401ec
+// 0x89ad40 target: ??__Eg_c09adc@@YAXXZ
+float g_c09adc = g_9401ec * 10.0; // 0xc09adc
+extern float g_9407c4; // 0x9407c4
+// 0x89ad60 target: ??__Eg_c0c740@@YAXXZ
+float g_c0c740 = g_9407c4 * 10.0; // 0xc0c740
+extern float g_940858; // 0x940858
+// 0x89ad90 target: ??__Eg_c0f698@@YAXXZ
+float g_c0f698 = g_940858 * 10.0; // 0xc0f698
+extern short g_d0d070; // 0xd0d070
+// 0x89ade0 target: ??__Eg_c0fd18@@YAXXZ
+short g_c0fd18 = g_d0d070; // 0xc0fd18
+extern short g_d0d06c; // 0xd0d06c
+// 0x89adf0 target: ??__Eg_c0fd1c@@YAXXZ
+short g_c0fd1c = g_d0d06c; // 0xc0fd1c
+
+#include "StaticObjects.h"
+// the object is not identifiable: its dtor is empty
+// 0x89ad80 target: ??__EgStatic_89ad80@@YAXXZ
+// 0x89d710 target: ??__FgStatic_89ad80@@YAXXZ
+CStaticE_89ad80 gStatic_89ad80;
+
+#include "Rgba_72f340.h"
+// the colour object's class has an empty dtor (atexit of a `ret`, 0x89d720), which the shared CRGBA_72f340
+// does not declare: a derived placeholder gives the same code (unidiomatic, only to match)
+struct CRGBA_c0f69c : CRGBA_72f340 { CRGBA_c0f69c(unsigned char r, unsigned char g, unsigned char b, unsigned char a) : CRGBA_72f340(r, g, b, a) {} ~CRGBA_c0f69c() {} };
+// 0x89adb0 target: ??__Eg_c0f69c@@YAXXZ
+// 0x89d720 target: ??__Fg_c0f69c@@YAXXZ
+CRGBA_c0f69c g_c0f69c(70, 70, 70, 255); // 0xc0f69c

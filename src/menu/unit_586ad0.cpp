@@ -3289,3 +3289,27 @@ void LoadingScreenStep_59d660() {
     }
     RenderLoadingScreen_59ce60(-1);
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9409b4; // 0x9409b4
+// 0x89af40 target: ??__Eg_c3392c@@YAXXZ
+float g_c3392c = g_9409b4 * 10.0; // 0xc3392c
+extern float g_9409e0; // 0x9409e0
+// 0x89b130 target: ??__Eg_c354b4@@YAXXZ
+float g_c354b4 = g_9409e0 * 10.0; // 0xc354b4
+extern float g_9409fc; // 0x9409fc
+// 0x89b150 target: ??__Eg_c36308@@YAXXZ
+float g_c36308 = g_9409fc * 10.0; // 0xc36308
+extern float g_940a1c; // 0x940a1c
+// 0x89b260 target: ??__Eg_c36450@@YAXXZ
+float g_c36450 = g_940a1c * 10.0; // 0xc36450
+
+#include "StaticObjects.h"
+// 0x89b170 target: ??__Eg_c3630c@@YAXXZ
+// 0x89d830 target: ??__Fg_c3630c@@YAXXZ
+CStatic_756970 g_c3630c[6]; // 0xc3630c
+// 0x89b280 target: ??__Eg_c36454@@YAXXZ
+// 0x89d870 target: ??__Fg_c36454@@YAXXZ
+CStatic_756970 g_c36454[7]; // 0xc36454
