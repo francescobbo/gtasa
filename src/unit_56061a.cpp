@@ -2584,14 +2584,15 @@ extern unsigned short gNumLevelZones_c2eb08;  // 0xc2eb08
 extern char gLevelZones_c2eb20[][0x20];       // 0xc2eb20: shorts x1 y1 z1 x2 y2 z2, level +0xf
 // the map level (country / LS / SF / LV) of pos: the first level zone containing it, else zone 0's
 // 0x585c80
-char GetLevelFromPosition_585c80(float* pos) {
+// returns the level zero-extended (movzx eax): callers use all of eax
+int GetLevelFromPosition_585c80(float* pos) {
     for (unsigned short i = 1; i < gNumLevelZones_c2eb08; i++) {
         short* z = (short*)gLevelZones_c2eb20[i];
         if ((float)z[0] <= pos[0] && pos[0] <= (float)z[3] && (float)z[1] <= pos[1] && pos[1] <= (float)z[4]
             && (float)z[2] <= pos[2] && pos[2] <= (float)z[5])
-            return gLevelZones_c2eb20[i][0xf];
+            return (unsigned char)gLevelZones_c2eb20[i][0xf];
     }
-    return gLevelZones_c2eb20[0][0xf];
+    return (unsigned char)gLevelZones_c2eb20[0][0xf];
 }
 
 extern unsigned short gNumNavigZones_c30934;  // 0xc30934
@@ -5723,8 +5724,8 @@ void Func_5a2e50() {
     g_c339a8 = pos[0];
     g_c33991 = 0;
     g_c339ac = pos[1];
-    g_c339a0 = (float)(*(double*)0x8b0130 - g_c3399c * r[0]);
-    g_c339a4 = (float)(g_c3399c * r[1] + *(double*)0x8b0128);
+    g_c339a0 = (float)(320.0 - g_c3399c * r[0]);
+    g_c339a4 = (float)(g_c3399c * r[1] + 224.0);
 }
 
 extern char gRadarBlips_c3686c[0xaf][0x28]; // 0xc3686c (blip 0x28 each)
