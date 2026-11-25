@@ -92,3 +92,51 @@ callers inside located libcmt functions (2026-11 harvest3; also in `tools/lowhan
 ## Not found yet
 
 - Real file names (no `__FILE__` strings); unit names are inferred from classes.
+
+## Object boundaries
+
+`python3 -I tools/objmap.py [--eval] [--alpha]` (3 s) → `build/objmap.tsv` (one row per proposed object:
+start, end, nfuncs, confidence of its start, evidence, RTTI class rows inside) and `build/units_proposed.txt`
+(anonymous `?`/`unit_` rows of `units.txt` split at medium/high boundaries, units.txt format; nfuncs there
+counts Ghidra's functions plus starts after int3 padding, so it is higher than units.txt's).
+`--eval` checks the known units, `--alpha` the file-name order. Tunables at the top (`SPAN`, `YSPAN`).
+
+Every section group is laid out in object (link) order, each object's part contiguous. What follows from it:
+
+- **Works – bridges:** an item referenced only from code within `SPAN` (0x6000) bytes belongs to one object, so no
+  boundary lies inside that stretch. Items: `.data`/`.bss`/`.rdata` targets of the relocations in each function,
+  callees (+ the callee itself), and each vtable's slots + ctors (main cluster only). String literals are merged
+  COMDATs that two objects can share (`MODELS\GTA3.IMG` at `0x406c40` and `0x408720`): they count half.
+  Gaps no bridge covers are candidate boundaries; a run of them is one boundary, placed by which side the
+  floating functions share items with, else at an RTTI class row start, else at the run end (low).
+  SPAN sweep: 0x1000 → ~440 runs, 0x6000 → ~250, 0x10000 → ~120; 0x6000 keeps apart all class rows that look
+  like different files and merges only same-file families (`CTaskComplexEnterCar*`, `CTaskSimpleHitByGun*`).
+- **Works – data order:** `.data` and `.bss` are each monotone in link order. Shown by the `.CRT$XCU` initializers
+  (table `0x8a03b0–0x8a0ad0`, 456 entries, bodies in `.text$yc` `0x898fa0–`, atexit dtors `.text$yd` `0x89d1xx–`):
+  in table order the `.bss` global each writes rises `0x95bb00 → 0x9dd0b4 → … → 0xcca0b4`, and the `.data` it reads
+  too. `.data` ends at `0x95bacb`; `.bss` follows. Two private items of one lane within `YSPAN` of each other
+  whose address order is the reverse of their code order are in the same object (an "inversion" bridge).
+- **Works – EH init funclets:** `.text$x` funclets are one COMDAT per function (2,611 int3-padded groups, mostly one
+  `__ehhandler` each), so their order equals code order. But the funclets of the 8 initializers/atexit dtors with
+  EH sit between the funclets of two game functions, i.e. at their object's place, after its last function:
+  `0x5a6770|0x5a67e0`, `0x5bb170|0x5bb500` are exact uncovered gaps; 7 of 8 agree with the bridges.
+- **Doesn't work – padding:** every function is 16-aligned with int3 fill, the same between objects (padding-length
+  histogram at high-confidence boundaries = inside objects). `.text$x` padding separates functions, not objects.
+- **Doesn't work (yet) – `.rdata` first-use order:** merged `__real@`/string COMDATs sit in the first object that
+  uses them, but few items are new per object; init→object mapping through "most users of the global" is noisy
+  (17 of 130 go backwards, mostly globals like `0xbd6f60` used by many audio objects).
+- **Known units (`--eval`):** CBuilding, AEDataStream, AEQTDecoder, AEStreamingDecoder, AEVorbis/Wave/WMADecoder
+  starts are all proposed boundaries (QT, StreamingDecoder, WMA exact and high from data alone; WMA's end exact
+  too); the CEvent block `0x4b3370–0x4b9905` has no uncovered inner gap. Ends are usually inside a run of
+  data-less functions (the real end is uncertain there). **The WinMain file does not start at `0x77c230`:**
+  41 bridges (`.bss` `0xd1dcxx`, shared with `0x779xxx–0x77b5d0`) cross it; the object starts at or before
+  `0x778fa0` (low).
+- **Alphabetical file order:** holds within a directory, not across. Audio: CAEAudioChannel … CAEWeatherAudioEntity
+  is 20 RTTI rows in case-insensitive order (dropping the leading `C`), also CHeli < CMonsterTruck < CPlane <
+  CQuadBike < CTrailer < CTrain, CDummyObject < CHandObject < CObject, CCopPed < CEmergencyPed < … < CPed.
+  Overall 55/80 adjacent class rows in order; breaks are directory changes and rows named after inline virtuals.
+  A class row in the middle of a floating run is cut as its own object on that basis (low).
+- Result (2026-11): 262 objects in game code, start confidence 39 high / 49 medium / 173 low. Example:
+  `0x40418d–0x422040` → `0x40418d|0x4045f0 (low)|0x4063e0 (high)|0x4071e0 (low)|0x40ff50 (low)|0x419b40 (medium)|
+  0x41b0f0 (low)|0x422040`. Expect ~450+ objects: low rows and long floating runs (data-less trivial functions)
+  likely hold several objects each.
