@@ -150,11 +150,18 @@ def _scan(path, out, lo, hi):
             pending = m.group(1)
         d = DECL.match(re.sub(r"\b(new|delete)\s*\[\]", r"\1_arr", line))
         # one-line `struct X { R F(...); }; // 0x...` with exactly one method: the address is F's
-        one = d and re.match(r"\s*(?:class|struct)\s+(\w+)\s*\{(?:\s*public:)?([^{}]*)\}\s*;\s*$", code)
+        one = d and re.match(r"\s*(?:class|struct)\s+(\w+)\s*(?::[^{;]*)?\{(?:\s*public:)?([^{}]*)\}\s*;\s*$", code)
         if one and one.group(2).count("(") == 1 and lo <= int(d.group(2), 16) < hi:
             f = re.search(r"([~\w]+)\s*\(", one.group(2))
             if f:
                 out[(tuple(c for c, _ in stack) + (one.group(1),), f.group(1))].add(int(d.group(2), 16))
+        elif one:  # several methods: pair them in order with the addresses listed in the comment
+            fs = re.findall(r"([~\w]+)\s*\(", one.group(2))
+            addrs = [int(a, 16) for a in re.findall(r"0x([0-9a-fA-F]{6,8})", line.split("//", 1)[1])]
+            if len(fs) == len(addrs):
+                for f, a in zip(fs, addrs):
+                    if lo <= a < hi:
+                        out[(tuple(c for c, _ in stack) + (one.group(1),), f)].add(a)
         if d and d.group(1).strip() and lo <= int(d.group(2), 16) < hi:
             text, j = d.group(1), i  # join continuation lines of a multi-line declaration
             while text.count("(") < text.count(")") and j > 0:
