@@ -173,7 +173,33 @@ def extract(addr, parsed, target, prefix, exe):
                 masked.add(k)
     for k in masked:
         mine[k] = theirs[k]  # reloc slots: take the original's address so diff lines line up
+    fn = dict(fn, relstarts={va - start for va, _, _ in sec["rels"]})
     return mine, theirs, masked, fn
+
+
+_BASERELOCS = None
+
+
+def base_relocs(data):
+    """Absolute addresses of the original's HIGHLOW base relocations (.reloc)."""
+    global _BASERELOCS
+    if _BASERELOCS is None:
+        pe = struct.unpack_from("<I", data, 0x3C)[0]
+        base = struct.unpack_from("<I", data, pe + 24 + 28)[0]
+        rva, size = struct.unpack_from("<II", data, pe + 24 + 96 + 5 * 8)  # data directory 5
+        blob = exe_bytes(data, base + rva, size)
+        out, o = set(), 0
+        while o + 8 <= len(blob):
+            page, bsize = struct.unpack_from("<II", blob, o)
+            if bsize < 8:
+                break
+            for j in range(8, bsize, 2):
+                e = struct.unpack_from("<H", blob, o + j)[0]
+                if e >> 12 == 3:
+                    out.add(base + page + (e & 0xFFF))
+            o += bsize
+        _BASERELOCS = out
+    return _BASERELOCS
 
 
 _STARTS = None
@@ -207,6 +233,10 @@ def compare(addr, src, target, prefix, flags, exe, verbose):
         nxt = exe_bytes(exe, addr + len(mine), 1)
         if nxt not in (b"\xcc", b"") and (addr + len(mine)) not in _starts():
             return False, f"{addr:#x}  PREFIX  {name}: ours ends but the original continues"
+        # an address the original relocates must be a symbol in ours, not a literal (and vice versa for DIR32)
+        lit = [k for k in range(len(mine)) if addr + k in base_relocs(exe) and k not in fn["relstarts"]]
+        if lit:
+            return False, f"{addr:#x}  LITERAL {name}: original relocates +{lit[0]:#x}, ours has a constant there"
         return True, f"{addr:#x}  MATCH   {name}"
     line = f"{addr:#x}  {100 * same / len(mine):5.1f}%  {name}"
     if verbose:
