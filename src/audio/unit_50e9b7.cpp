@@ -44,3 +44,24 @@ void CUnk_50e9b7::Func_50ea50() {
         return;
     }
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_93c628; // 0x93c628
+// 0x89a780 target: ??__Eg_bfb078@@YAXXZ
+float g_bfb078 = g_93c628 * 10.0; // 0xbfb078
+extern float g_93c6ac; // 0x93c6ac
+// 0x89a7a0 target: ??__Eg_bfb084@@YAXXZ
+float g_bfb084 = g_93c6ac * 10.0; // 0xbfb084
+extern float g_93c98c; // 0x93c98c
+// 0x89a7e0 target: ??__Eg_bfb0a0@@YAXXZ
+float g_bfb0a0 = g_93c98c * 10.0; // 0xbfb0a0
+
+#include "StaticObjects.h"
+// 0x89a7c0 target: ??__Eg_93c6b8@@YAXXZ
+// 0x89d5e0 target: ??__Fg_93c6b8@@YAXXZ
+CStatic_d4fefa0 g_93c6b8; // 0x93c6b8
+// 0x89a7d0 target: ??__Eg_93c760@@YAXXZ
+// 0x89d5f0 target: ??__Fg_93c760@@YAXXZ
+CStatic_d4fefa0 g_93c760; // 0x93c760

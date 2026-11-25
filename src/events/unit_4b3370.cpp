@@ -947,3 +947,25 @@ void CUnk_4ba135::Func_4c0e60(int a0) { field_0 = a0; }
 
 // 0x4c1060
 void CUnk_4ba135::Func_4c1060(int a0, int a1, float a2, float a3) { field_30 = a2; field_28 = a0; field_34 = a3; field_2c = a1; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9158bc; // 0x9158bc
+// 0x899a50 target: ??__Eg_b12720@@YAXXZ
+float g_b12720 = g_9158bc * 10.0; // 0xb12720
+extern float g_915f00; // 0x915f00
+// 0x899ad0 target: ??__Eg_b12808@@YAXXZ
+float g_b12808 = g_915f00 * 10.0; // 0xb12808
+
+#include "StaticObjects.h"
+// 0x4b3850
+CStatic_4b3850::CStatic_4b3850() { field_0 = 0; field_4 = 0; field_8 = -1; }
+// 0x899a70 target: ??__Eg_b12728@@YAXXZ
+// 0x89d3b0 target: ??__Fg_b12728@@YAXXZ
+CStatic_4b3850 g_b12728[8]; // 0xb12728
+// 0x4b3b40
+CStatic_4b3b40::CStatic_4b3b40() { field_0 = 0; field_8 = 0; field_c = -1; }
+// 0x899aa0 target: ??__Eg_b12788@@YAXXZ
+// 0x89d3d0 target: ??__Fg_b12788@@YAXXZ
+CStatic_4b3b40 g_b12788[8]; // 0xb12788

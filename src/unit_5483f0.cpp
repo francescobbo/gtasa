@@ -992,3 +992,34 @@ void Func_552d70() {
     gObj_c00530 = gObj_c00050;
 }
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_93f80c; // 0x93f80c
+// 0x89aaf0 target: ??__Eg_bfed38@@YAXXZ
+float g_bfed38 = g_93f80c * 10.0; // 0xbfed38
+extern float g_93f824; // 0x93f824
+// 0x89ab10 target: ??__Eg_bff248@@YAXXZ
+float g_bff248 = g_93f824 * 10.0; // 0xbff248
+extern float g_93f8a4; // 0x93f8a4
+// 0x89ab60 target: ??__Eg_bffbf8@@YAXXZ
+float g_bffbf8 = g_93f8a4 * 10.0; // 0xbffbf8
+extern float g_93fccc; // 0x93fccc
+// 0x89ab80 target: ??__Eg_bffc20@@YAXXZ
+float g_bffc20 = g_93fccc * 10.0; // 0xbffc20
+extern float g_93fd50; // 0x93fd50
+// 0x89abc0 target: ??__Eg_bfff3c@@YAXXZ
+float g_bfff3c = g_93fd50 * 10.0; // 0xbfff3c
+extern float g_940024; // 0x940024
+// 0x89ac00 target: ??__Eg_c007e0@@YAXXZ
+float g_c007e0 = g_940024 * 10.0; // 0xc007e0
+
+#include "StaticObjects.h"
+// the object is not identifiable: its dtor is empty
+// 0x89abe0 target: ??__EgStatic_89abe0@@YAXXZ
+// 0x89d6b0 target: ??__FgStatic_89abe0@@YAXXZ
+CStaticE_89abe0 gStatic_89abe0;
+// the object is not identifiable: its dtor is empty
+// 0x89abf0 target: ??__EgStatic_89abf0@@YAXXZ
+// 0x89d6c0 target: ??__FgStatic_89abf0@@YAXXZ
+CStaticE_89abf0 gStatic_89abf0;

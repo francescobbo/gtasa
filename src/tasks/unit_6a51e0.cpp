@@ -98,3 +98,13 @@ void* CTaskComplexFallAndStayDown::Vfunc8(void* p0) { field_8->GetTaskType(); re
 // 0x6a96b0 target: ??_GCTaskComplexJump@@UAEPAXI@Z
 
 // 0x6aba00 target: ??_GCTaskComplexStuckInAir@@UAEPAXI@Z
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_948dd4; // 0x948dd4
+// 0x89c170 target: ??__Eg_ca66ac@@YAXXZ
+float g_ca66ac = g_948dd4 * 10.0; // 0xca66ac
+extern float g_948e74; // 0x948e74
+// 0x89c190 target: ??__Eg_ca66b8@@YAXXZ
+float g_ca66b8 = g_948e74 * 10.0; // 0xca66b8

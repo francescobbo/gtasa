@@ -1,0 +1,126 @@
+#include "Vector.h"
+#include <windows.h>
+#include "Placeable.h"
+#include "Pool.h"
+#include <stdio.h>
+#include <new>
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+
+// Unit 0x59f8b0-0x5a6240 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): radar.
+extern char          gArr_c100d0[];  // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
+extern unsigned char gField_c100bc;  // 0xc100bc: current player index
+extern char gArr_c100d0[];      // 0xc100d0: player records (0x190 bytes)
+extern unsigned char gField_c100bc; // 0xc100bc
+char* Func_560ee0(int player);  // (unit_56061a.cpp)
+char* Func_560ee0(int player);        // 0x560ee0: player ped
+
+void Func_5a2c80();                             // 0x5a2c80
+float* Func_5610d0(float* out, int player);     // 0x5610d0: player position
+void Func_5a06c0(float* radar, float* world);   // 0x5a06c0: world -> radar
+float Func_5a0420(float* v);                    // 0x5a0420
+extern char g_c33991;                           // 0xc33991
+extern char g_abbe21; // 0xabbe21
+extern char g_abbe24; // 0xabbe24
+extern float g_c339a8; // 0xc339a8
+extern float g_c339ac; // 0xc339ac
+extern float g_c3399c; // 0xc3399c
+extern float g_c339a0; // 0xc339a0
+extern float g_c339a4; // 0xc339a4
+
+struct CSprite2d_59f {
+    void SetTexture(const char* name); // 0x7569b0
+    void* tex;
+};
+struct CRadarTexName_59f { const char* name; const char* mask; };
+extern CRadarTexName_59f gRadarBlipNames_943158[64]; // 0x943158
+extern CSprite2d_59f gRadarBlipSprites_c383b8[64];   // 0xc383b8
+int  FindTxdSlot_59f(const char* name);   // 0x765ea0
+void PushCurrentTxd_59f();                // 0x765cd0
+void SetCurrentTxd_59f(int slot);         // 0x766020
+void PopCurrentTxd_59f();                 // 0x765ce0
+// the radar blip sprites from the "hud" dictionary
+// 0x59f8b0
+void LoadRadarTextures_59f8b0() {
+    PushCurrentTxd_59f();
+    SetCurrentTxd_59f(FindTxdSlot_59f("hud"));
+    for (int i = 0; i < 64; i++)
+        gRadarBlipSprites_c383b8[i].SetTexture(gRadarBlipNames_943158[i].name);
+    PopCurrentTxd_59f();
+}
+
+extern int gRadarTxds_c365f8[12 * 12];   // 0xc365f8: txd slot per radar section (y * 12 + x)
+void RemoveModel_5a1(int id);            // 0x408cd0
+void RequestModel_5a1(int id, int flags); // 0x408b00
+// radar textures: the 3x3 sections around (x, y) requested, the others removed
+// 0x5a1f10
+void StreamRadarSections_5a1f10(int x, int y) {
+    for (int i = 0; i < 12; i++)
+        for (int j = 0; j < 12; j++) {
+            int id = gRadarTxds_c365f8[i + j * 12];
+            if (i < x - 1 || x + 1 < i || j < y - 1 || y + 1 < j) {
+                if (id != -1)
+                    RemoveModel_5a1(id + 20000);
+            } else if (id != -1)
+                RequestModel_5a1(id + 20000, 10);
+        }
+}
+extern char gIplLoadingDisabled_5a2; // 0x95c796
+// 0x5a2b80
+void RadarStreamAround_5a2b80(float* pos) {
+    float x = (float)((pos[0] + 3000.0) / 500.0);
+    float y = (float)ceil((float)(11.0 - (3000.0 + pos[1]) / 500.0));
+    int iy = (int)y;
+    if (!gIplLoadingDisabled_5a2)
+        StreamRadarSections_5a1f10((int)(float)floor(x), iy);
+}
+
+// map page: centres the map on the player
+// 0x5a2e50
+void Func_5a2e50() {
+    if (!Func_560ee0(-1))
+        return;
+    g_c33991 = 1;
+    Func_5a2c80();
+    float pos[3];
+    Func_5610d0(pos, 0);
+    if (g_abbe21 || g_abbe24)
+        pos[1] = pos[0] = 0.0f;
+    float w[2] = {pos[0], pos[1]};
+    float r[2];
+    Func_5a06c0(r, w);
+    Func_5a0420(r);
+    g_c339a8 = pos[0];
+    g_c33991 = 0;
+    g_c339ac = pos[1];
+    g_c339a0 = (float)(320.0 - g_c3399c * r[0]);
+    g_c339a4 = (float)(g_c3399c * r[1] + 224.0);
+}
+
+extern char gRadarBlips_c3686c[0xaf][0x28]; // 0xc3686c (blip 0x28 each)
+extern int  g_c36480_5a5;                  // 0xc36480
+extern int  g_c36484_5a5;                  // 0xc36484
+extern float gRadarRange_c36494;           // 0xc36494
+extern int  gRadarTxdSlots_c365f8[0x90];   // 0xc365f8
+// radar init: blips cleared, the radar tile dictionaries ("radarNN")
+// 0x5a5800
+void InitRadar_5a5800() {
+    g_c36484_5a5 = 0;
+    g_c36480_5a5 = 0;
+    for (int i = 0; i < 0xaf; i++) {
+        char* b = gRadarBlips_c3686c[i];
+        b[0x12] &= 0xc0;
+        *(float*)(b + 4) = 1.0f;
+        *(short*)(b + 8) = 1;
+        *(int*)(b + 0xc) = 0;
+        *(short*)(b + 0x10) = 0x100;
+        *(short*)b = 1;
+    }
+    gRadarRange_c36494 = 350.0f;
+    char name[16];
+    for (int i = 0; i < 0x90; i++) {
+        sprintf(name, "radar%02d", i);
+        gRadarTxdSlots_c365f8[i] = FindTxdSlot_59f(name);
+    }
+}

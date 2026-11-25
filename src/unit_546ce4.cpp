@@ -337,3 +337,9 @@ void AddCarGenerator_547920(CFileCarGenerator_547* c, int ipl) {
         gCarGenerators_547[(unsigned short)i].SwitchOn();
 }
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_93f7d8; // 0x93f7d8
+// 0x89aad0 target: ??__Eg_bfeb28@@YAXXZ
+float g_bfeb28 = g_93f7d8 * 10.0; // 0xbfeb28

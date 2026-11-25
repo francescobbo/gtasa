@@ -732,3 +732,10 @@ int CPedParkAttractor::Vfunc0() { return 8; }
 
 // 0x60a5b0
 int CPedStepAttractor::Vfunc0() { return 9; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94522c; // 0x94522c
+// 0x89ba90 target: ??__Eg_c96718@@YAXXZ
+float g_c96718 = g_94522c * 10.0; // 0xc96718

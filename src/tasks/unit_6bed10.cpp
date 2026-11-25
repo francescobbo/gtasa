@@ -168,3 +168,16 @@ CTask* CTaskSimpleShakeFist::Clone() { return new CTaskSimpleShakeFist(); }
 
 // 0x6c0bf0
 CTask* CTaskComplexFacial::Clone() { return new CTaskComplexFacial(); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_949398; // 0x949398
+// 0x89c2b0 target: ??__Eg_ca6d90@@YAXXZ
+float g_ca6d90 = g_949398 * 10.0; // 0xca6d90
+extern float g_949650; // 0x949650
+// 0x89c2d0 target: ??__Eg_ca6d98@@YAXXZ
+float g_ca6d98 = g_949650 * 10.0; // 0xca6d98
+extern float g_949714; // 0x949714
+// 0x89c310 target: ??__Eg_ca6e24@@YAXXZ
+float g_ca6e24 = g_949714 * 10.0; // 0xca6e24

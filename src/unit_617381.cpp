@@ -113,3 +113,16 @@ void CPedGroupIntel_616::SetDefaultTaskAllocatorType(int t) {
     }
     SetDefaultTaskAllocator(a);
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_945324; // 0x945324
+// 0x89bb10 target: ??__Eg_c96750@@YAXXZ
+float g_c96750 = g_945324 * 10.0; // 0xc96750
+extern float g_945644; // 0x945644
+// 0x89bb30 target: ??__Eg_c96778@@YAXXZ
+float g_c96778 = g_945644 * 10.0; // 0xc96778
+extern float g_945710; // 0x945710
+// 0x89bbe0 target: ??__Eg_c97e24@@YAXXZ
+float g_c97e24 = g_945710 * 10.0; // 0xc97e24

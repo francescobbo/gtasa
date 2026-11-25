@@ -70,3 +70,13 @@ void Func_6f9070() {}
 
 // 0x6f9120
 void Func_6f9120(char a0) { g_94b360 = a0; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94b354; // 0x94b354
+// 0x89c710 target: ??__Eg_caca0c@@YAXXZ
+float g_caca0c = g_94b354 * 10.0; // 0xcaca0c
+extern float g_94b374; // 0x94b374
+// 0x89c770 target: ??__Eg_cb904c@@YAXXZ
+float g_cb904c = g_94b374 * 10.0; // 0xcb904c

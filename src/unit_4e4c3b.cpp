@@ -60,3 +60,22 @@ char CUnk_4e4c3b::Func_4e6730() {
 int CUnk_4e4c3b_2::Func_4e67d0() {
     return g_bd6f60.Func_4e2d70(field_4, 0, (!g_c0fd3a && !g_c0fd39 && !field_1) ? 1.0f : 0.0f);
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_91da0c; // 0x91da0c
+// 0x899e60 target: ??__Eg_bd8938@@YAXXZ
+float g_bd8938 = g_91da0c * 10.0; // 0xbd8938
+extern float g_91e654; // 0x91e654
+// 0x899e80 target: ??__Eg_bd893c@@YAXXZ
+float g_bd893c = g_91e654 * 10.0; // 0xbd893c
+extern float g_91e684; // 0x91e684
+// 0x899ea0 target: ??__Eg_bd8940@@YAXXZ
+float g_bd8940 = g_91e684 * 10.0; // 0xbd8940
+
+#include "StaticObjects.h"
+// the object is not identifiable: its dtor is empty
+// 0x899ec0 target: ??__EgStatic_899ec0@@YAXXZ
+// 0x89d560 target: ??__FgStatic_899ec0@@YAXXZ
+CStaticE_899ec0 gStatic_899ec0;

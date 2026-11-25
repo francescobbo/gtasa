@@ -583,3 +583,13 @@ CUnk_6cb669* CUnk_6cb669::Func_6cdf70(CUnk_6cb669* p0, CUnk_6cb669* p1, CUnk_6cb
     p3->field_0 = field_10;
     return p2;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9497fc; // 0x9497fc
+// 0x89c500 target: ??__Eg_ca70b8@@YAXXZ
+float g_ca70b8 = g_9497fc * 10.0; // 0xca70b8
+extern float g_949954; // 0x949954
+// 0x89c520 target: ??__Eg_ca7e70@@YAXXZ
+float g_ca7e70 = g_949954 * 10.0; // 0xca7e70

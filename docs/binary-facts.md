@@ -140,3 +140,6 @@ Every section group is laid out in object (link) order, each object's part conti
   `0x40418d–0x422040` → `0x40418d|0x4045f0 (low)|0x4063e0 (high)|0x4071e0 (low)|0x40ff50 (low)|0x419b40 (medium)|
   0x41b0f0 (low)|0x422040`. Expect ~450+ objects: low rows and long floating runs (data-less trivial functions)
   likely hold several objects each.
+
+- `0x778f60` (EnsureDirectoryExists) is inlined into `0x778fa0`, so both are one object: objmap's
+  boundary at `0x778fa0` is wrong; the WinMain-side unit starts at or before `0x778f60`.

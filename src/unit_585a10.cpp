@@ -1,0 +1,231 @@
+#include "Vector.h"
+#include <windows.h>
+#include "Placeable.h"
+#include "Pool.h"
+#include <stdio.h>
+#include <new>
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+#include "Unk_56061a.h"
+
+// Unit 0x585a10-0x586ad0 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): zones.
+extern short g_c004d8; // 0xc004d8
+extern short g_c00748; // 0xc00748
+extern char g_c007b9; // 0xc007b9
+extern char g_c007cd; // 0xc007cd
+class CUnk_56061a;
+extern int g_ca3c54[]; // 0xca3c54
+extern float g_940130; // 0x940130
+
+// Zones (0x20): name +0, text label +8, box as shorts +0x10 (x1 y1 z1 x2 y2 z2), +0x1c, type +0x1e.
+struct CZone_586 {
+    char  name[8];
+    char  label[8];
+    short x1, y1, z1, x2, y2, z2;
+    short field_1c;
+    char  type;   // +0x1e
+    char  level;  // +0x1f
+};
+struct CZoneInfo_586 { char b[0xf]; unsigned char flags0f; unsigned char flags10; }; // 0x11 bytes
+extern CZone_586     gNavZones_c309a0[380];  // 0xc309a0
+extern CZoneInfo_586 gZoneInfo_c2eff8[380];  // 0xc2eff8
+extern CZone_586     gMapZones_c2eb10[39];   // 0xc2eb10
+extern short g_c30934_586;  // 0xc30934: nav zones in use
+extern short g_c2eff0_586;  // 0xc2eff0: zone infos in use
+extern int   g_c2eff4_586;  // 0xc2eff4
+extern char  g_c30938_586[100]; // 0xc30938
+extern int   g_c3099c_586;  // 0xc3099c
+extern short g_c2eb08_586;  // 0xc2eb08: map zones in use
+// the zone's info index (+0x1c): shared with an earlier zone of the same name, else a new one
+// 0x585ae0
+void AssignZoneInfo_585ae0(unsigned short z) {
+    for (unsigned short i = 0; i < (unsigned short)g_c30934_586; i++) {
+        if (i == z)
+            continue;
+        if (*(int*)gNavZones_c309a0[i].name == *(int*)gNavZones_c309a0[z].name &&
+            *(int*)(gNavZones_c309a0[i].name + 4) == *(int*)(gNavZones_c309a0[z].name + 4)) {
+            gNavZones_c309a0[z].field_1c = gNavZones_c309a0[i].field_1c;
+            return;
+        }
+    }
+    gNavZones_c309a0[z].field_1c = g_c2eff0_586++;
+}
+
+// 0x585b90
+bool Func_585b90(CUnk_56061a* p0, CUnk_56061a* p1) {
+    if (p0->field_10 >= p1->field_10 && p0->field_16 <= p1->field_16 && p0->field_12 >= p1->field_12 && p0->field_18 <= p1->field_18 && p0->field_14 >= p1->field_14 && p0->field_1a <= p1->field_1a) {
+        return true;
+    }
+    return false;
+}
+
+extern char g_lit_c2eb10[]; // 0xc2eb10
+extern unsigned short gNumLevelZones_c2eb08;  // 0xc2eb08
+extern char gLevelZones_c2eb20[][0x20];       // 0xc2eb20: shorts x1 y1 z1 x2 y2 z2, level +0xf
+// the map level (country / LS / SF / LV) of pos: the first level zone containing it, else zone 0's
+// 0x585c80
+// returns the level zero-extended (movzx eax): callers use all of eax
+int GetLevelFromPosition_585c80(float* pos) {
+    for (unsigned short i = 1; i < gNumLevelZones_c2eb08; i++) {
+        short* z = (short*)gLevelZones_c2eb20[i];
+        if ((float)z[0] <= pos[0] && pos[0] <= (float)z[3] && (float)z[1] <= pos[1] && pos[1] <= (float)z[4]
+            && (float)z[2] <= pos[2] && pos[2] <= (float)z[5])
+            return (unsigned char)gLevelZones_c2eb20[i][0xf];
+    }
+    return (unsigned char)gLevelZones_c2eb20[0][0xf];
+}
+
+extern unsigned short gNumNavigZones_c30934;  // 0xc30934
+extern char gNavigZones_c309a0[][0x20];       // 0xc309a0: shorts x1 y1 z1 x2 y2 z2 at +0x10, flag +0x1e
+// the smallest navigation zone containing pos (zone 0 if none); skipFlagged ignores flagged zones
+// 0x585d70
+char* FindSmallestZone_585d70(float* pos, char skipFlagged) {
+    short* z0 = (short*)(gNavigZones_c309a0[0] + 0x10);
+    unsigned best = z0[3] - z0[0] - z0[1] + z0[4];
+    char* res = gNavigZones_c309a0[0];
+    for (unsigned i = 1; i < gNumNavigZones_c30934; i++) {
+        char* r = gNavigZones_c309a0[i];
+        short* z = (short*)(r + 0x10);
+        if ((!skipFlagged || !r[0x1e]) && (float)z[0] <= pos[0] && pos[0] <= (float)z[3] && (float)z[1] <= pos[1]
+            && pos[1] <= (float)z[4] && (float)z[2] <= pos[2] && pos[2] <= (float)z[5]) {
+            unsigned size = z[4] - z[1] - z[0] + z[3];
+            if (size < best) {
+                res = r;
+                best = size;
+            }
+        }
+    }
+    return res;
+}
+extern char gZoneInfos_c2eff8[][0x11];         // 0xc2eff8
+// the zone info of pos (and the zone)
+// 0x585e90
+char* GetZoneInfo_585e90(float* pos, char** zone) {
+    char* z = FindSmallestZone_585d70(pos, 0);
+    if (z) {
+        if (zone)
+            *zone = z;
+        return gZoneInfos_c2eff8[*(unsigned short*)(z + 0x1c)];
+    }
+    if (zone)
+        *zone = gNavigZones_c309a0[0];
+    return gZoneInfos_c2eff8[0];
+}
+
+// 0x586120
+int Func_586120(unsigned short a0) { return (a0 << 5) + (int)g_lit_c2eb10; }
+
+static void ClearZone_586(CZone_586& z, char type) {
+    memset(z.name, 0, 16);
+    z.x1 = z.y1 = z.z1 = z.x2 = z.y2 = z.z2 = 0;
+    z.type = type;
+    z.field_1c = 0;
+}
+static void SetWholeMap_586(CZone_586& z, const char* name) {
+    strcpy(z.name, name);
+    strcpy(z.label, name);
+    z.x1 = -3000;
+    z.y1 = -3000;
+    z.z1 = -2000;
+    z.x2 = 3000;
+    z.y2 = 3000;
+    z.z2 = 2000;
+}
+// zones: clears the tables; zone 0 of each list covers the whole map
+// 0x586200
+void Func_586200() {
+    for (int i = 0; i < 380; i++)
+        ClearZone_586(gNavZones_c309a0[i], 0);
+    for (int i = 0; i < 380; i++) {
+        CZoneInfo_586& z = gZoneInfo_c2eff8[i];
+        z.flags10 |= 0xf;
+        z.flags0f = (z.flags0f & 0xe5) | 5;
+        z.b[0xa] = 0;
+        memset(z.b, 0, 10);
+        z.flags0f &= 0x1f;
+    }
+    g_c30934_586 = 1;
+    g_c2eff0_586 = 1;
+    g_c2eff4_586 = 0;
+    memset(g_c30938_586, 0, 100);
+    SetWholeMap_586(gNavZones_c309a0[0], "SAN_AND");
+    *(short*)&gNavZones_c309a0[0].type = 0;
+    g_c3099c_586 = 0;
+    for (int i = 0; i < 39; i++)
+        ClearZone_586(gMapZones_c2eb10[i], 3);
+    g_c2eb08_586 = 1;
+    gMapZones_c2eb10[0].level = 0;
+    SetWholeMap_586(gMapZones_c2eb10[0], "THEMAP");
+}
+
+static void UpperZoneName_586(char* s) {
+    for (unsigned short n = (unsigned short)strlen(s); n; n--, s++)
+        if ((unsigned char)*s > 0x60 && (unsigned char)*s < 0x7b)
+            *s -= 0x20;
+}
+// a zone from an IPL zone line: types 0/1 are navigation zones, 3 map zones (names upper-cased, 7 chars)
+// 0x5864d0
+void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
+                       char level, char* text) {
+    char n[8], t[8];
+    UpperZoneName_586(name);
+    strncpy(n, name, 7);
+    n[7] = 0;
+    UpperZoneName_586(text);
+    strncpy(t, text, 7);
+    t[7] = 0;
+    CZone_586* z;
+    if (type < 0)
+        return;
+    if (type < 2) {
+        unsigned short i = (unsigned short)g_c30934_586;
+        z = &gNavZones_c309a0[i];
+        strcpy(z->name, n);
+        strcpy(z->label, t);
+        z->type = (char)type;
+        z->x1 = (short)x1; z->y1 = (short)y1; z->z1 = (short)z1;
+        z->x2 = (short)x2; z->y2 = (short)y2; z->z2 = (short)z2;
+        z->level = level;
+        AssignZoneInfo_585ae0(i);
+        g_c30934_586 = i + 1;
+    } else if (type == 3) {
+        z = &gMapZones_c2eb10[g_c2eb08_586];
+        strcpy(z->name, n);
+        strcpy(z->label, t);
+        z->type = 3;
+        z->x1 = (short)x1; z->y1 = (short)y1; z->z1 = (short)z1;
+        z->x2 = (short)x2; z->y2 = (short)y2;
+        g_c2eb08_586++;
+        z->z2 = (short)z2;
+        z->level = level;
+    }
+}
+
+// 0x586780
+void Func_586780() {}
+
+// 0x586990
+void CUnk_56061a::Func_586990(char a0) { field_1 = a0; }
+
+// 0x5869a0
+bool Func_5869a0() {
+    if (g_c00748 && !g_c004d8) {
+        return true;
+    }
+    return false;
+}
+
+// 0x586a90
+bool Func_586a90() {
+    if (g_c007b9 && !g_c007cd) {
+        return true;
+    }
+    return false;
+}
+
+// 0x586ab0
+void Func_586ab0(float a0) { g_940130 = a0; }
+
+// 0x586ac0
+int Func_586ac0(int a0) { return g_ca3c54[a0]; }

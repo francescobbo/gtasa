@@ -12,3 +12,13 @@ public:
 
 // 0x687f30
 void CUnk_687f22::Func_687f30(int a0, int a1, int a2) { field_10 = a0; field_14 = a1; field_18 = a2; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9484c0; // 0x9484c0
+// 0x89c0c0 target: ??__Eg_ca646c@@YAXXZ
+float g_ca646c = g_9484c0 * 10.0; // 0xca646c
+extern float g_9484e8; // 0x9484e8
+// 0x89c0e0 target: ??__Eg_ca6488@@YAXXZ
+float g_ca6488 = g_9484e8 * 10.0; // 0xca6488

@@ -1275,3 +1275,29 @@ void CArray32b_541::Add(const CDirEntry_541* e) {
     printf("Too many objects without modelinfo structures\n");
 }
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_93e9a0; // 0x93e9a0
+// 0x89a870 target: ??__Eg_bfc044@@YAXXZ
+float g_bfc044 = g_93e9a0 * 10.0; // 0xbfc044
+extern float g_93f2c4; // 0x93f2c4
+// 0x89a890 target: ??__Eg_bfc0bc@@YAXXZ
+float g_bfc0bc = g_93f2c4 * 10.0; // 0xbfc0bc
+extern float g_93f684; // 0x93f684
+// 0x89a9c0 target: ??__Eg_bfd4d4@@YAXXZ
+float g_bfd4d4 = g_93f684 * 10.0; // 0xbfd4d4
+extern float g_93f698; // 0x93f698
+// 0x89a9e0 target: ??__Eg_bfd4dc@@YAXXZ
+float g_bfd4dc = g_93f698 * 10.0; // 0xbfd4dc
+extern float g_93f6ac; // 0x93f6ac
+// 0x89aa50 target: ??__Eg_bfe840@@YAXXZ
+float g_bfe840 = g_93f6ac * 10.0; // 0xbfe840
+extern float g_93f6c0; // 0x93f6c0
+// 0x89aa70 target: ??__Eg_bfeb14@@YAXXZ
+float g_bfeb14 = g_93f6c0 * 10.0; // 0xbfeb14
+
+#include "StaticObjects.h"
+// 0x89a960 target: ??__Eg_bfd1c0@@YAXXZ
+// 0x89d640 target: ??__Fg_bfd1c0@@YAXXZ
+CStatic_d5b1130 g_bfd1c0; // 0xbfd1c0

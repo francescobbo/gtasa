@@ -90,3 +90,10 @@ void CUnk_4ec0a8::Func_4ee2b0(char a0) { field_19 = a0; }
 
 // 0x4ee2d0
 void CUnk_4ec0a8::Func_4ee2d0(char a0) { field_1a = a0; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_91e7b8; // 0x91e7b8
+// 0x899f10 target: ??__Eg_bf09d4@@YAXXZ
+float g_bf09d4 = g_91e7b8 * 10.0; // 0xbf09d4

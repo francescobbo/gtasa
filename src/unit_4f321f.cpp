@@ -146,3 +146,19 @@ void CUnk_4f321f::Func_4f5d70() { g_bd6f60.Func_4e3a60(field_64, 0, 55); g_bd6f6
 
 // 0x4f7890
 void CUnk_4f321f::Func_4f7890(short a0) { field_5c = a0; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_938dd8; // 0x938dd8
+// 0x89a130 target: ??__Eg_bf1364@@YAXXZ
+float g_bf1364 = g_938dd8 * 10.0; // 0xbf1364
+extern float g_93b9d0; // 0x93b9d0
+// 0x89a150 target: ??__Eg_bf226c@@YAXXZ
+float g_bf226c = g_93b9d0 * 10.0; // 0xbf226c
+
+#include "StaticObjects.h"
+// the object is not identifiable: its dtor is empty
+// 0x89a170 target: ??__EgStatic_89a170@@YAXXZ
+// 0x89d5a0 target: ??__FgStatic_89a170@@YAXXZ
+CStaticE_89a170 gStatic_89a170;

@@ -82,3 +82,10 @@ void* CVehicle::Vfunc47() { return 0; }
 
 // 0x6d4190
 void CVehicle::Vfunc21() {}
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94a438; // 0x94a438
+// 0x89c580 target: ??__Eg_ca8084@@YAXXZ
+float g_ca8084 = g_94a438 * 10.0; // 0xca8084

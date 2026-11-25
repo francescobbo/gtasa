@@ -1,0 +1,356 @@
+#include "Placeable.h"
+#include "Vector.h"
+#include <windows.h>
+#include <mmsystem.h>
+#include <ddraw.h>
+#include <dsound.h>
+#include <d3d9.h>
+#include "Pool.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <math.h>
+
+// Unit 0x73eab0-0x74c880 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): shadows and more.
+int   FindTxdSlot_725t(const char* name);                    // 0x765ea0
+void  PushCurrentTxd_725t();                                 // 0x765cd0
+void  SetCurrentTxd_725t(int slot);                          // 0x766020
+void  PopCurrentTxd_725t();                                  // 0x765ce0
+char* RwTextureRead_725t(const char* name, const char* mask); // 0x828300
+
+// ---- Post-effect screen quad set-up (placeholder names). Transcribed with symbolic x87
+// tracking; behaviour, not matched.
+extern int gD_ca3da8; // 0xca3da8
+extern int gD_ca3db0; // 0xca3db0
+extern int gD_ca3db4; // 0xca3db4
+extern float gF_cdb008; // 0xcdb008
+extern float gF_cdb00c; // 0xcdb00c
+extern float gF_cdb010; // 0xcdb010
+extern float gF_cdb014; // 0xcdb014
+extern float gF_cdb01c; // 0xcdb01c
+extern float gF_cdb020; // 0xcdb020
+extern float gF_cdb024; // 0xcdb024
+extern float gF_cdb028; // 0xcdb028
+extern float gF_cdb02c; // 0xcdb02c
+extern float gF_cdb030; // 0xcdb030
+extern float gF_cdb038; // 0xcdb038
+extern float gF_cdb03c; // 0xcdb03c
+extern float gF_cdb040; // 0xcdb040
+extern float gF_cdb044; // 0xcdb044
+extern float gF_cdb048; // 0xcdb048
+extern float gF_cdb04c; // 0xcdb04c
+extern float gF_cdb054; // 0xcdb054
+extern float gF_cdb058; // 0xcdb058
+extern float gF_cdb05c; // 0xcdb05c
+extern float gF_cdb060; // 0xcdb060
+extern float gF_cdb064; // 0xcdb064
+extern float gF_cdb068; // 0xcdb068
+extern float gF_cdb070; // 0xcdb070
+extern float gF_cdb074; // 0xcdb074
+extern float gF_cdb080; // 0xcdb080
+extern float gF_cdb084; // 0xcdb084
+extern int gD_cdb088; // 0xcdb088
+extern int gD_cdb08c; // 0xcdb08c
+extern int gD_cdb090; // 0xcdb090
+extern float gF_cdb094; // 0xcdb094
+extern float gF_cdb098; // 0xcdb098
+extern float gF_cdb09c; // 0xcdb09c
+extern float gF_cdb0a0; // 0xcdb0a0
+extern float gF_cdb0a4; // 0xcdb0a4
+extern float gF_cdb0a8; // 0xcdb0a8
+extern float gF_cdb0ac; // 0xcdb0ac
+extern float gF_cdb0b0; // 0xcdb0b0
+extern float gF_cdb0b8; // 0xcdb0b8
+extern float gF_cdb0bc; // 0xcdb0bc
+extern float gF_cdb0c0; // 0xcdb0c0
+extern float gF_cdb0c4; // 0xcdb0c4
+extern float gF_cdb0c8; // 0xcdb0c8
+extern float gF_cdb0cc; // 0xcdb0cc
+extern float gF_cdb0d4; // 0xcdb0d4
+extern float gF_cdb0d8; // 0xcdb0d8
+extern float gF_cdb0dc; // 0xcdb0dc
+extern float gF_cdb0e0; // 0xcdb0e0
+extern float gF_cdb0e4; // 0xcdb0e4
+extern float gF_cdb0e8; // 0xcdb0e8
+extern float gF_cdb0f0; // 0xcdb0f0
+extern float gF_cdb0f4; // 0xcdb0f4
+extern float gF_cdb0f8; // 0xcdb0f8
+extern float gF_cdb0fc; // 0xcdb0fc
+extern float gF_cdb100; // 0xcdb100
+extern float gF_cdb104; // 0xcdb104
+extern float gF_cdb108; // 0xcdb108
+extern float gF_cdb10c; // 0xcdb10c
+extern float gF_cdb110; // 0xcdb110
+extern float gF_cdb114; // 0xcdb114
+extern int gD_cdb118; // 0xcdb118
+extern float gF_cdb11c; // 0xcdb11c
+extern float gF_cdb120; // 0xcdb120
+extern float gF_cdb124; // 0xcdb124
+extern float gF_cdb128; // 0xcdb128
+extern float gF_cdb12c; // 0xcdb12c
+extern float gF_cdb130; // 0xcdb130
+extern int gD_cdb134; // 0xcdb134
+extern float gF_cdb138; // 0xcdb138
+extern float gF_cdb13c; // 0xcdb13c
+extern float gF_cdb140; // 0xcdb140
+extern float gF_cdb144; // 0xcdb144
+extern float gF_cdb148; // 0xcdb148
+extern float gF_cdb14c; // 0xcdb14c
+extern int gD_cdb150; // 0xcdb150
+extern float gF_cdb154; // 0xcdb154
+extern float gF_cdb158; // 0xcdb158
+extern float gF_cdb15c; // 0xcdb15c
+extern float gF_cdb160; // 0xcdb160
+extern float gF_cdb164; // 0xcdb164
+extern float gF_cdb168; // 0xcdb168
+extern int gD_cdb16c; // 0xcdb16c
+extern float gF_cdb170; // 0xcdb170
+extern float gF_cdb174; // 0xcdb174
+extern int gD_cdb208; // 0xcdb208
+extern int gD_d23664; // 0xd23664
+#define RD(p, o) (*(int*)((char*)(p) + (o)))
+#define RF(p, o) (*(float*)((char*)(p) + (o)))
+void* Func_82fa80(int w, int h, int depth, unsigned flags); // 0x82fa80 (RenderWare): raster create
+void  Func_82f870(void* r);                                 // 0x82f870 (RenderWare): raster destroy
+void  Func_742fd0(); // 0x742fd0 (below)
+void  Func_740610(); // 0x740610 (above)
+
+extern int   g_cda00c_73e;               // 0xcda00c
+extern int   gTable_cd9f88[32];          // 0xcd9f88 (to 0xcda004)
+extern float gTriples_cda610[32][3];     // 0xcda610 (to 0xcda790)
+// 0x73eab0
+void ClearSomething_73eab0() {
+    g_cda00c_73e = 0;
+    for (int i = 0; i < 32; i++)
+        gTable_cd9f88[i] = 0;
+    for (int i = 0; i < 32; i++)
+        gTriples_cda610[i][0] = gTriples_cda610[i][1] = gTriples_cda610[i][2] = 0.0f;
+}
+
+// x to the integer power n (square and multiply, in floats; negative n gives 1 / x^-n).
+// 0x73fd80
+float IntPow(float x, int n) {
+    unsigned k = n < 0 ? -n : n;
+    float r = 1.0f;
+    for (;;) {
+        if (k & 1)
+            r = r * x;
+        k >>= 1;
+        if (!k)
+            break;
+        x = x * x;
+    }
+    if (n < 0)
+        r = 1.0f / r;
+    return r;
+}
+
+extern int gD_cdb1ec;     // 0xcdb1ec: quality mode 0..4
+extern int gD_94d214;     // 0x94d214: mode the values below were made for
+extern int gD_94d218;     // 0x94d218
+extern int gD_94d21c;     // 0x94d21c: lower bound of the third random value
+extern int gD_94d220;     // 0x94d220: upper bound
+extern int gD_cdb1f0;     // 0xcdb1f0
+extern int gD_cdb220[4];  // 0xcdb220: sizes scaled to the window (640x448 reference)
+extern int gD_cdad38[180]; // 0xcdad38
+extern int gD_cdaa68[180]; // 0xcdaa68
+extern int gD_cda798[180]; // 0xcda798
+
+static int RandPos(int range) {
+    float f = (float)(rand() & 0xffff) * 3.0517578125e-05;
+    return (int)(f * range);
+}
+
+// Per quality mode (when it changed): sizes scaled from a 640x448 screen and 180 random positions
+// inside the raster at 0xcdb208 plus 180 random values in [0x94d21c, 0x94d220).
+// 0x740610
+void Func_740610() {
+    int mode = gD_cdb1ec;
+    if (mode == gD_94d214)
+        return;
+    double sx = gD_ca3db0 / 640.0, sy = gD_ca3db4 / 448.0;
+    switch (mode) {
+    case 0:
+        gD_94d218 = 0x50; gD_cdb1f0 = 0; gD_94d21c = 0xc; gD_94d220 = 0x12;
+        gD_cdb220[0] = (int)(sx * 47.0); gD_cdb220[1] = (int)(47.0 * sy);
+        gD_cdb220[2] = (int)(sx * 50.0); gD_cdb220[3] = (int)(50.0 * sy);
+        break;
+    case 1:
+        gD_94d218 = 0x20; gD_cdb1f0 = 0; gD_94d21c = 6; gD_94d220 = 0xa;
+        gD_cdb220[0] = (int)(sx * 100.0); gD_cdb220[1] = (int)(52.0 * sy);
+        gD_cdb220[2] = gD_cdb220[0]; gD_cdb220[3] = (int)(sy * 60.0);
+        break;
+    case 2:
+        gD_94d218 = 0x20; gD_cdb1f0 = 0; gD_94d21c = 4; gD_94d220 = 8;
+        gD_cdb220[0] = (int)(sx * 70.0); gD_cdb220[1] = (int)(70.0 * sy);
+        gD_cdb220[2] = (int)(sx * 80.0); gD_cdb220[3] = (int)(80.0 * sy);
+        break;
+    case 3:
+    case 4:
+        gD_cdb1f0 = mode == 4;
+        gD_94d220 = 8; gD_94d21c = 5; gD_94d218 = 0x96;
+        gD_cdb220[0] = (int)(60.0 * sx); gD_cdb220[1] = (int)(sy * 24.0);
+        gD_cdb220[2] = (int)(sx * 62.0); gD_cdb220[3] = gD_cdb220[1];
+        break;
+    }
+    gD_94d214 = mode;
+    for (int i = 0; i < 180; i++) {
+        gD_cdad38[i] = RandPos(RD(gD_cdb208, 0xc) - gD_cdb220[0]);
+        gD_cdaa68[i] = RandPos(RD(gD_cdb208, 0x10) - gD_cdb220[1]);
+        int lo = gD_94d21c;
+        gD_cda798[i] = RandPos(gD_94d220 - lo) + lo;
+    }
+}
+
+// Second set of screen vertices at 0xcdb080.. for the raster at 0xcdb208 and the scale factors
+// window / power-of-two raster size.
+// 0x742fd0
+void Func_742fd0() {
+    gF_cdb080 = RF(gD_d23664, 0x18);
+    gD_cdb088 = gD_cdb208;
+    gF_cdb084 = (1.0f / RF(gD_ca3da8, 0x80));
+    gF_cdb0f8 = 0.0f;
+    gF_cdb0fc = 2.0f;
+    gF_cdb104 = 2.0f;
+    gF_cdb100 = 0.0f;
+    gD_cdb08c = RD(gD_cdb208, 0xc);
+    gF_cdb0a4 = 0.0f;
+    gF_cdb0a8 = 0.0f;
+    gD_cdb090 = RD(gD_cdb208, 0x10);
+    gF_cdb0ac = gF_cdb080;
+    gD_cdb118 = 0xff00c800;
+    gD_cdb134 = 0xff00c800;
+    gF_cdb0b8 = 0.0f;
+    gD_cdb150 = 0xff00c800;
+    gF_cdb0bc = 0.0f;
+    gF_cdb0b0 = gF_cdb084;
+    gF_cdb0c0 = ((float)gD_cdb08c * 2.0);
+    gF_cdb0c4 = 0.0f;
+    gF_cdb0d8 = 0.0f;
+    gF_cdb0dc = 0.0f;
+    gF_cdb0c8 = gF_cdb080;
+    gF_cdb0d4 = 2.0f;
+    gF_cdb0cc = gF_cdb084;
+    gF_cdb0e0 = (2.0 * (float)gD_cdb090);
+    gF_cdb0e4 = gF_cdb080;
+    gF_cdb110 = gF_cdb080;
+    gF_cdb0f0 = 0.0f;
+    gF_cdb108 = 0.0f;
+    gF_cdb10c = 0.0f;
+    gF_cdb0f4 = 2.0f;
+    gF_cdb0e8 = gF_cdb084;
+    gF_cdb114 = gF_cdb084;
+    gF_cdb124 = 0.0f;
+    gF_cdb128 = 0.0f;
+    gF_cdb12c = gF_cdb080;
+    gF_cdb130 = gF_cdb084;
+    gF_cdb140 = 0.0f;
+    gF_cdb144 = 0.0f;
+    gF_cdb148 = gF_cdb080;
+    gF_cdb14c = gF_cdb084;
+    gF_cdb15c = 0.0f;
+    gF_cdb160 = 0.0f;
+    gD_cdb16c = 0xff00c800;
+    gF_cdb164 = gF_cdb080;
+    gF_cdb168 = gF_cdb084;
+    gF_cdb11c = 0.0f;
+    gF_cdb120 = 0.0f;
+    gF_cdb138 = 1.0f;
+    gF_cdb158 = 1.0f;
+    gF_cdb170 = 1.0f;
+    gF_cdb174 = 1.0f;
+    gF_cdb13c = 0.0f;
+    gF_cdb154 = 0.0f;
+    gF_cdb094 = 0.0f;
+    int pw = (int)IntPow(2.0f, (int)(log((double)RD(RD(gD_ca3da8, 0x60), 0xc)) / log(2.0)) + 1);
+    gF_cdb09c = (float)gD_ca3db0 / (float)pw;
+    gF_cdb098 = 0.0f;
+    int ph = (int)IntPow(2.0f, (int)(log((double)RD(RD(gD_ca3da8, 0x60), 0x10)) / log(2.0)) + 1);
+    gF_cdb0a0 = (float)gD_ca3db4 / (float)ph;
+}
+
+// Raster of the next power-of-two size above the frame buffer (camera texture, 0xcdb208) and
+// its screen quad.
+// 0x7437b0
+void Func_7437b0() {
+    float lw2 = (float)log(2.0);
+    int w = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(gD_ca3da8, 0x60), 0xc)) / lw2) + 1);
+    int h = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(gD_ca3da8, 0x60), 0x10)) / lw2) + 1);
+    if (gD_cdb208 && (w != RD(gD_cdb208, 0xc) || h != RD(gD_cdb208, 0x10))) {
+        Func_82f870((void*)gD_cdb208);
+        gD_cdb208 = 0;
+    }
+    if (!gD_cdb208) {
+        gD_cdb208 = (int)Func_82fa80(w, h, RD(RD(gD_ca3da8, 0x60), 0x14), 5);
+        if (!gD_cdb208) {
+            printf("Error subrastering\n");
+            Func_82f870((void*)gD_cdb208); // sic: NULL
+            gD_cdb208 = 0;
+        }
+    }
+    float fw = (float)w, fh = (float)h;
+    float z = RF(gD_d23664, 0x18), rhw = 1.0f / RF(gD_ca3da8, 0x80);
+    // four screen vertices (x, y, z, rhw, colour, u, v), 0x1c bytes each, at 0xcdb008
+    gF_cdb008 = 0.0f; gF_cdb00c = 0.0f; gF_cdb010 = z; gF_cdb014 = rhw; gF_cdb01c = 0.5f / fw; gF_cdb020 = 0.5f / fh;
+    gF_cdb024 = 0.0f; gF_cdb028 = fh; gF_cdb02c = z; gF_cdb030 = rhw; gF_cdb038 = 0.5f / fw; gF_cdb03c = (fh + 0.5f) / fh;
+    gF_cdb040 = fw; gF_cdb044 = fh; gF_cdb048 = z; gF_cdb04c = rhw; gF_cdb054 = (fw + 0.5f) / fw; gF_cdb058 = (fh + 0.5f) / fh;
+    gF_cdb05c = fw; gF_cdb060 = 0.0f; gF_cdb064 = z; gF_cdb068 = rhw; gF_cdb070 = (fw + 0.5f) / fw; gF_cdb074 = 0.5f / fh;
+    if (gD_cdb208) {
+        Func_742fd0();
+        Func_740610();
+    }
+}
+
+void* Func_82fb20(void* r, int level, int mode); // 0x82fb20 (RenderWare): raster lock
+void  Func_82f710(void* r);                       // 0x82f710 (RenderWare): raster unlock
+extern int gD_cdb1e0; // 0xcdb1e0: 256x256 noise texture
+
+// The quad above, then a 256x256 32-bit texture of grey noise (srand(10), one rand() per pixel).
+// 0x743a50
+void Func_743a50() {
+    Func_7437b0();
+    gD_cdb1e0 = (int)Func_82fa80(0x100, 0x100, 0x20, 0x504);
+    if (!gD_cdb1e0)
+        return;
+    unsigned char* px = (unsigned char*)Func_82fb20((void*)gD_cdb1e0, 0, 1);
+    srand(10);
+    for (int i = 0; i < 0x10000; i++, px += 4) {
+        unsigned char c = (unsigned char)rand();
+        px[3] = c;
+        px[2] = c;
+        px[1] = c;
+        px[0] = c;
+    }
+    Func_82f710((void*)gD_cdb1e0);
+}
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
+extern int   gShadowIndices_cdb2b8[12];  // 0xcdb2b8
+extern char  gStaticShadows_ce4f30[][0x40]; // 0xce4f30 (to 0xce5b30)
+extern char* gShadowPolyFree_cdb2e8;     // 0xcdb2e8
+extern char  gShadowPolys_cdbcf0[][0x68]; // 0xcdbcf0 (to 0xce4f1c + 0x14)
+extern char  gPermShadows_ce5b60[][0x38]; // 0xce5b60 (to 0xce65e0)
+// shadow textures; index table; empty shadows; the shadow polygon free list
+// 0x746420
+void InitShadows_746420() {
+    static const char* const names[12] = {"shad_car", "shad_ped", "shad_heli", "shad_bike", "shad_rcbaron",
+        "shad_exp", "headlight", "headlight1", "bloodpool_64", "handman", "wincrack_32", "lamp_shad_64"};
+    PushCurrentTxd_725t();
+    SetCurrentTxd_725t(FindTxdSlot_725t("particle"));
+    for (int i = 0; i < 12; i++)
+        gShadowTextures_cdb2f0[i] = RwTextureRead_725t(names[i], 0);
+    PopCurrentTxd_725t();
+    static const int idx[12] = {0x20000, 1, 0x20003, 0x40000, 3, 0x40005, 0x60000, 5, 0x60007, 0x80000, 7, 0x80009};
+    for (int i = 0; i < 12; i++)
+        gShadowIndices_cdb2b8[i] = idx[i];
+    for (int i = 0; i < (0xce5b34 - 0xce4f34) / 0x40; i++) {
+        *(int*)(gStaticShadows_ce4f30[i]) = 0;
+        *(int*)(gStaticShadows_ce4f30[i] + 4) = 0;
+    }
+    gShadowPolyFree_cdb2e8 = gShadowPolys_cdbcf0[0];
+    int n = (0xce4f1c - 0xcdbd44) / 0x68;
+    for (int i = 0; i < n; i++)
+        *(char**)(gShadowPolys_cdbcf0[i] + 0x54) = gShadowPolys_cdbcf0[i + 1];
+    *(int*)(gShadowPolys_cdbcf0[0] + (0xce4f1c - 0xcdbcf0)) = 0;
+    for (int i = 0; i < (0xce65e2 - 0xce5b62) / 0x38; i++)
+        gPermShadows_ce5b60[i][2] = 0;
+}

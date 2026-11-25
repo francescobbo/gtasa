@@ -195,3 +195,12 @@ void InitTrains_7077a0() {
     }
 }
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94b508; // 0x94b508
+// 0x89c7f0 target: ??__Eg_cb919c@@YAXXZ
+float g_cb919c = g_94b508 * 10.0; // 0xcb919c
+extern float g_94b934; // 0x94b934
+// 0x89c810 target: ??__Eg_cb9200@@YAXXZ
+float g_cb9200 = g_94b934 * 10.0; // 0xcb9200

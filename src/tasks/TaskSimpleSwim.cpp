@@ -25,3 +25,16 @@ void CUnk_6b5690::Func_6b7ac0() {
 
 // 0x6b8200
 CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim(&field_14, field_20); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9491f0; // 0x9491f0
+// 0x89c250 target: ??__Eg_ca6d60@@YAXXZ
+float g_ca6d60 = g_9491f0 * 10.0; // 0xca6d60
+extern float g_949258; // 0x949258
+// 0x89c270 target: ??__Eg_ca6d88@@YAXXZ
+float g_ca6d88 = g_949258 * 10.0; // 0xca6d88
+extern float g_94937c; // 0x94937c
+// 0x89c290 target: ??__Eg_ca6d8c@@YAXXZ
+float g_ca6d8c = g_94937c * 10.0; // 0xca6d8c

@@ -243,3 +243,10 @@ CTask* CTaskComplexDestroyCarArmed::Clone() { return new CTaskComplexDestroyCarA
 
 // 0x643880
 CTask* CTaskComplexKillAllThreats::Clone() { return new CTaskComplexKillAllThreats(field_c, field_10, field_14); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_946654; // 0x946654
+// 0x89bf00 target: ??__Eg_ca4904@@YAXXZ
+float g_ca4904 = g_946654 * 10.0; // 0xca4904

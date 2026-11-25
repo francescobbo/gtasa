@@ -95,3 +95,15 @@ void CPlaceable::AllocateMatrix() {
 }
 
 // 0x5605e0 target: ??_GCPlaceable@@UAEPAXI@Z
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_940078; // 0x940078
+// 0x89ac50 target: ??__Eg_c015ac@@YAXXZ
+float g_c015ac = g_940078 * 10.0; // 0xc015ac
+
+#include "StaticObjects.h"
+// 0x89ac90 target: ??__Eg_c01600@@YAXXZ
+// 0x89d700 target: ??__Fg_c01600@@YAXXZ
+CStatic_d55f9b0 g_c01600; // 0xc01600

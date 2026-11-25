@@ -187,3 +187,63 @@ int CAEPedlessSpeechAudioEntity::Vfunc6() { return -1; }
 
 // 0x4f12e0
 bool CAEPedlessSpeechAudioEntity::Vfunc7() { return false; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_91e884; // 0x91e884
+// 0x899f30 target: ??__Eg_bf09e0@@YAXXZ
+float g_bf09e0 = g_91e884 * 10.0; // 0xbf09e0
+extern float g_91e7c4; // 0x91e7c4
+extern float g_91e7c0; // 0x91e7c0
+// 0x899f50 target: ??__Eg_bf09e4@@YAXXZ
+float g_bf09e4 = g_91e7c4 - g_91e7c0; // 0xbf09e4
+extern float g_91e7cc; // 0x91e7cc
+extern float g_91e7c8; // 0x91e7c8
+// 0x899f70 target: ??__Eg_bf09e8@@YAXXZ
+float g_bf09e8 = g_91e7cc - g_91e7c8; // 0xbf09e8
+extern float g_91e7d4; // 0x91e7d4
+extern float g_91e7d0; // 0x91e7d0
+// 0x899f90 target: ??__Eg_bf09ec@@YAXXZ
+float g_bf09ec = g_91e7d4 - g_91e7d0; // 0xbf09ec
+extern float g_91e7dc; // 0x91e7dc
+extern float g_91e7d8; // 0x91e7d8
+// 0x899fb0 target: ??__Eg_bf09f0@@YAXXZ
+float g_bf09f0 = g_91e7dc - g_91e7d8; // 0xbf09f0
+extern float g_91e7e4; // 0x91e7e4
+extern float g_91e7e0; // 0x91e7e0
+// 0x899fd0 target: ??__Eg_bf09f4@@YAXXZ
+float g_bf09f4 = g_91e7e4 - g_91e7e0; // 0xbf09f4
+extern float g_91e7ec; // 0x91e7ec
+extern float g_91e7e8; // 0x91e7e8
+// 0x89a000 target: ??__Eg_bf09f8@@YAXXZ
+float g_bf09f8 = g_91e7ec - g_91e7e8; // 0xbf09f8
+extern float g_91e82c; // 0x91e82c
+extern float g_91e828; // 0x91e828
+// 0x89a020 target: ??__Eg_bf09fc@@YAXXZ
+float g_bf09fc = g_91e82c - g_91e828; // 0xbf09fc
+extern float g_91e83c; // 0x91e83c
+extern float g_91e838; // 0x91e838
+// 0x89a040 target: ??__Eg_bf0a00@@YAXXZ
+float g_bf0a00 = g_91e83c - g_91e838; // 0xbf0a00
+extern float g_91e850; // 0x91e850
+extern float g_91e84c; // 0x91e84c
+// 0x89a060 target: ??__Eg_bf0a04@@YAXXZ
+float g_bf0a04 = g_91e850 - g_91e84c; // 0xbf0a04
+extern float g_91e860; // 0x91e860
+extern float g_91e85c; // 0x91e85c
+// 0x89a080 target: ??__Eg_bf0a08@@YAXXZ
+float g_bf0a08 = g_91e860 - g_91e85c; // 0xbf0a08
+extern float g_91e86c; // 0x91e86c
+// 0x89a0a0 target: ??__Eg_bf0a0c@@YAXXZ
+float g_bf0a0c = 1.0f - g_91e86c; // 0xbf0a0c
+extern float g_938318; // 0x938318
+// 0x89a0c0 target: ??__Eg_bf1254@@YAXXZ
+float g_bf1254 = g_938318 * 10.0; // 0xbf1254
+
+#include "StaticObjects.h"
+// 0x4ee150
+CStatic_4ee150::CStatic_4ee150() {}
+// 0x89a0e0 target: ??__Eg_bf1258@@YAXXZ
+// 0x89d580 target: ??__Fg_bf1258@@YAXXZ
+CStatic_4ee150 g_bf1258[6]; // 0xbf1258

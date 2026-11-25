@@ -839,3 +839,63 @@ float Func_493610(float a0) { return acos(a0); }
 
 // 0x493630
 float Func_493630(float a0) { return acos(a0); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_914b48; // 0x914b48
+// 0x8995e0 target: ??__Eg_abb608@@YAXXZ
+float g_abb608 = g_914b48 * 10.0; // 0xabb608
+extern float g_914b60; // 0x914b60
+// 0x899600 target: ??__Eg_b081a0@@YAXXZ
+float g_b081a0 = g_914b60 * 10.0; // 0xb081a0
+extern float g_914d8c; // 0x914d8c
+// 0x8996e0 target: ??__Eg_b0caa0@@YAXXZ
+float g_b0caa0 = g_914d8c * 10.0; // 0xb0caa0
+extern float g_914da0; // 0x914da0
+// 0x899700 target: ??__Eg_b0caa4@@YAXXZ
+float g_b0caa4 = g_914da0 * 10.0; // 0xb0caa4
+extern float g_914dec; // 0x914dec
+// 0x899720 target: ??__Eg_b0caa8@@YAXXZ
+float g_b0caa8 = g_914dec * 10.0; // 0xb0caa8
+extern float g_914e00; // 0x914e00
+// 0x899740 target: ??__Eg_b0cab0@@YAXXZ
+float g_b0cab0 = g_914e00 * 10.0; // 0xb0cab0
+extern float g_914e14; // 0x914e14
+// 0x899760 target: ??__Eg_b0cab4@@YAXXZ
+float g_b0cab4 = g_914e14 * 10.0; // 0xb0cab4
+extern float g_914e28; // 0x914e28
+// 0x899780 target: ??__Eg_b0cab8@@YAXXZ
+float g_b0cab8 = g_914e28 * 10.0; // 0xb0cab8
+extern float g_914e3c; // 0x914e3c
+// 0x8997a0 target: ??__Eg_b0cabc@@YAXXZ
+float g_b0cabc = g_914e3c * 10.0; // 0xb0cabc
+extern float g_914e54; // 0x914e54
+// 0x8997c0 target: ??__Eg_b0d044@@YAXXZ
+float g_b0d044 = g_914e54 * 10.0; // 0xb0d044
+extern float g_914e68; // 0x914e68
+// 0x8997e0 target: ??__Eg_b0d048@@YAXXZ
+float g_b0d048 = g_914e68 * 10.0; // 0xb0d048
+extern float g_914e7c; // 0x914e7c
+// 0x899800 target: ??__Eg_b0d04c@@YAXXZ
+float g_b0d04c = g_914e7c * 10.0; // 0xb0d04c
+extern float g_915074; // 0x915074
+// 0x899820 target: ??__Eg_b0d050@@YAXXZ
+float g_b0d050 = g_915074 * 10.0; // 0xb0d050
+
+#include "StaticObjects.h"
+// 0x468670
+CStatic_468670::CStatic_468670() {}
+// 0x899650 target: ??__Eg_b08d40@@YAXXZ
+// 0x89d2f0 target: ??__Fg_b08d40@@YAXXZ
+CStatic_468670 g_b08d40[96]; // 0xb08d40
+// 0x468690
+CStatic_468690::CStatic_468690() {}
+// 0x899680 target: ??__Eg_b0a6c0@@YAXXZ
+// 0x89d310 target: ??__Fg_b0a6c0@@YAXXZ
+CStatic_468690 g_b0a6c0[128]; // 0xb0a6c0
+// 0x756970
+CStatic_756970::CStatic_756970() { field_0 = 0; }
+// 0x8996b0 target: ??__Eg_b0c4c0@@YAXXZ
+// 0x89d2d0 target: ??__Fg_b0c4c0@@YAXXZ
+CStatic_756970 g_b0c4c0[128]; // 0xb0c4c0

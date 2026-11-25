@@ -1,0 +1,377 @@
+#include "Placeable.h"
+#include "Vector.h"
+#include <windows.h>
+#include <mmsystem.h>
+#include <ddraw.h>
+#include <dsound.h>
+#include <d3d9.h>
+#include "Pool.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <math.h>
+#include "Camera_763d50.h"
+#include "Unk_70a21d.h"
+
+// Unit 0x763c20-0x7650c0 (split from platform/unit_70a21d.cpp; start: high objmap boundary): pipeline ids, camera
+// size, texture pool.
+int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x780590
+int Func_7805f0(unsigned id, void* read, void* write, void* getSize);               // 0x7805f0
+void* Func_763c20(void*, int, int); // 0x763c20
+void* Func_763c40(void*, int, int); // 0x763c40
+void  Func_763c60();                // 0x763c60
+void  Func_763c90();                // 0x763c90
+extern int gPlugin_94d868; // 0x94d868
+
+// 0x763c20
+void* Func_763c20(void* obj, int, int) {
+    if (gPlugin_94d868 > 0)
+        *(int*)((char*)obj + gPlugin_94d868) = 0;
+    return obj;
+}
+// 0x763c40
+void* Func_763c40(void* dst, const void* src, int, int) {
+    *(int*)((char*)dst + gPlugin_94d868) = *(const int*)((const char*)src + gPlugin_94d868);
+    return dst;
+}
+
+int RwStreamRead_763(void* s, void* buf, int len); // 0x8211e0
+// atomic pipeline id read (plugin 0x94d868)
+// 0x763c60
+void* ReadPipelineId_763c60(void* s, int len, char* atomic) {
+    RwStreamRead_763(s, gPlugin_94d868 + atomic, len);
+    return s;
+}
+
+// Plugin 0x253f2f3 (4 bytes) with stream callbacks; -1 if the stream registration fails.
+// 0x763ca0
+int Func_763ca0() {
+    gPlugin_94d868 = Func_780590(4, 0x253f2f3, Func_763c20, 0, Func_763c40);
+    if (gPlugin_94d868 != -1 && Func_7805f0(0x253f2f3, Func_763c60, 0, Func_763c90) < 0)
+        gPlugin_94d868 = -1;
+    return gPlugin_94d868 != -1;
+}
+
+struct CRect_763d50 { int x, y, w, h; };
+int  Func_827560();                                // 0x827560 (RenderWare): current video mode
+void Func_827530(CVideoMode_763d50* vm, int i);    // 0x827530 (RenderWare): video mode info
+void Func_822c20(void* cam, float* viewWindow);    // 0x822c20 (RenderWare): set view window
+extern int gField_ca3db0; // 0xca3db0: width
+extern int gField_ca3db4; // 0xca3db4: height
+
+// atomic pipeline id (plugin at 0x94d868)
+// 0x763d10
+int GetPipelineId_763d10(char* atomic) { return *(int*)(gPlugin_94d868 + atomic); }
+// 0x763d30
+void SetPipelineId_763d30(char* atomic, int id) { *(int*)(gPlugin_94d868 + atomic) = id; }
+
+// Resizes the camera's frame and z buffers to rect (default: the fullscreen mode's size, or the
+// frame buffer's), sets the view window (aspect fixed in fullscreen, else from the rect) and
+// stores the size as the window size.
+// 0x763d50
+void CameraSize(CCamera_763d50* cam, CRect_763d50* rect, float viewWindow, float aspect) {
+    if (!cam)
+        return;
+    CVideoMode_763d50 vm;
+    Func_827530(&vm, Func_827560());
+    int w = cam->frameBuffer->width, h = cam->frameBuffer->height;
+    CRect_763d50 r;
+    if (!rect) {
+        if (vm.flags & 1) {
+            r.w = vm.width;
+            r.h = vm.height;
+        } else {
+            r.w = cam->frameBuffer->width;
+            r.h = cam->frameBuffer->height;
+        }
+        r.y = 0;
+        r.x = 0;
+        rect = &r;
+    }
+    if (w != rect->w || h != rect->h) {
+        cam->zBuffer->width = cam->frameBuffer->width = rect->w;
+        cam->zBuffer->height = cam->frameBuffer->height = rect->h;
+    }
+    float vw[2];
+    if (vm.flags & 1) {
+        vw[0] = viewWindow;
+        vw[1] = viewWindow / aspect;
+    } else if (rect->w > rect->h) {
+        vw[0] = viewWindow;
+        vw[1] = viewWindow * rect->h / rect->w;
+    } else {
+        vw[0] = rect->w * viewWindow / rect->h;
+        vw[1] = viewWindow;
+    }
+    Func_822c20(cam, vw);
+    gField_ca3db0 = rect->w;
+    gField_ca3db4 = rect->h;
+}
+
+// Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released
+// square textures by (format, size, levels) for reuse. Layout from 0x764610 and 0x764a50.
+struct CList_764a50 {
+    int  capacity; // +0x0
+    int  field_4;  // +0x4
+    int  count;    // +0x8
+    int* data;     // +0xc
+};
+struct CTexPool_d13c78 {
+    void* Func_764030(D3DFORMAT fmt, int w, int h, int levels); // 0x764030
+    void Init(D3DFORMAT fmt, int size, int levels, int capacity); // 0x763f40
+    void Resize(int capacity);                                  // 0x7640f0
+    bool Push(IDirect3DTexture9* t);                            // 0x764d50
+    D3DFORMAT    fmt;    // +0x0
+    int          size;   // +0x4
+    int          levels; // +0x8
+    CList_764a50 list;   // +0xc
+};
+extern int             gNumTexPools; // 0xd13c70
+extern CTexPool_d13c78 gTexPools[];  // 0xd13c78
+extern IDirect3DDevice9* gDevice;    // 0xd23768
+
+// 0x763f40
+void CTexPool_d13c78::Init(D3DFORMAT f, int sz, int lv, int cap) {
+    fmt = f;
+    size = sz;
+    levels = lv;
+    list.data = new int[cap];
+    list.capacity = cap;
+    list.count = 0;
+    list.field_4 = 0;
+}
+
+// Takes a released texture of this format and size (one level, or a full chain) out of the list.
+// 0x764030
+void* CTexPool_d13c78::Func_764030(D3DFORMAT f, int w, int h, int lv) {
+    int i = list.count;
+    while (i) {
+        IDirect3DTexture9* t = (IDirect3DTexture9*)list.data[--i];
+        if ((t->GetLevelCount() == 1) == lv) {
+            D3DSURFACE_DESC d;
+            t->GetLevelDesc(0, &d);
+            if (d.Format == f && d.Width == (UINT)w && d.Height == (UINT)h) {
+                list.count--;
+                if (list.count > 0 && list.count != i)
+                    list.data[i] = list.data[list.count];
+                return t;
+            }
+        }
+    }
+    return 0;
+}
+
+// new capacity; textures beyond it are released
+// 0x7640f0
+void CTexPool_d13c78::Resize(int cap) {
+    if (cap == list.capacity)
+        return;
+    int* d = new int[cap];
+    for (int i = 0; i < list.count && i < cap; i++)
+        d[i] = list.data[i];
+    if (cap < list.count) {
+        int i = cap;
+        do {
+            ((IUnknown*)list.data[i])->Release();
+            ++i;
+        } while (i < list.count);
+    }
+    delete list.data;
+    list.data = d;
+    list.capacity = cap;
+}
+
+// Texture for a raster: a pooled one when the size is square and a pool fits, else entry 0's
+// allocator, else a managed IDirect3DDevice9::CreateTexture. Levels > 1 means a full chain (0).
+// 0x764610
+HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out) {
+    if (levels > 1)
+        levels = 0;
+    if (w == h && gNumTexPools > 1) {
+        float fw = (float)w;
+        for (int i = 1; i < gNumTexPools; i++) {
+            CTexPool_d13c78* p = &gTexPools[i];
+            if ((float)p->size == fw && levels == p->levels && fmt == p->fmt) {
+                void* tex = 0;
+                if (p->list.count) {
+                    p->list.field_4--;
+                    tex = (void*)p->list.data[--p->list.count];
+                }
+                *out = tex;
+                if (tex)
+                    return S_OK;
+                goto create;
+            }
+        }
+    }
+    *out = gTexPools[0].Func_764030(fmt, w, h, levels);
+    if (*out)
+        return S_OK;
+create:
+    return gDevice->CreateTexture(w, h, levels, 0, fmt, D3DPOOL_MANAGED, (IDirect3DTexture9**)out, NULL);
+}
+
+// Growable lists (CList_764a50 above), starting with room for 16 ints.
+struct CEntry_d13e58 {
+    int          field_0; // +0x0: 0x65
+    int          field_4; // +0x4: 100 * (index + 1); 0 for the last
+    CList_764a50 list;    // +0x8
+};
+extern int           gField_d13c70;      // 0xd13c70
+extern char          gField_94d86c;      // 0x94d86c
+extern int           gField_d13c78;      // 0xd13c78
+extern int           gField_d13c7c;      // 0xd13c7c
+extern int           gField_d13c80;      // 0xd13c80
+extern CList_764a50  gList_d13c84;       // 0xd13c84
+extern CEntry_d13e58 gEntries_d13e58[17]; // 0xd13e58
+
+extern int gTexPoolCursor_d13ff0; // 0xd13ff0
+// releases up to n pooled textures, round robin over the pools
+// 0x7646e0
+void Func_7646e0(int n) {
+    int misses = 0;
+    int i = gTexPoolCursor_d13ff0;
+    while (n && misses < gNumTexPools) {
+        CList_764a50& l = gTexPools[i].list;
+        if (l.count) {
+            gTexPoolCursor_d13ff0 = i;
+            l.field_4--;
+            IUnknown* p = (IUnknown*)l.data[--l.count];
+            if (p) {
+                p->Release();
+                misses = 0;
+                n--;
+                i = gTexPoolCursor_d13ff0;
+            } else
+                misses++;
+        } else
+            misses++;
+        i = (i + 1) % gNumTexPools;
+    }
+    gTexPoolCursor_d13ff0 = i;
+}
+
+extern int gPoolCursor_d13ff4; // 0xd13ff4
+// releases up to n pooled resources: the last list first, then the 16 others round robin
+// 0x764920
+void Func_764920(int n) {
+    int misses = 0;
+    if (!n)
+        return;
+    CList_764a50& first = gEntries_d13e58[16].list;
+    while (first.count) {
+        first.field_4--;
+        IUnknown* p = (IUnknown*)first.data[--first.count];
+        if (!p)
+            break;
+        p->Release();
+        if (!--n)
+            return;
+    }
+    while (n && misses < 16) {
+        CList_764a50& l = gEntries_d13e58[gPoolCursor_d13ff4].list;
+        if (l.count) {
+            l.field_4--;
+            IUnknown* p = (IUnknown*)l.data[--l.count];
+            if (p) {
+                p->Release();
+                misses = 0;
+                n--;
+            } else
+                misses++;
+        } else
+            misses++;
+        gPoolCursor_d13ff4 = (gPoolCursor_d13ff4 + 1) % 16;
+    }
+}
+
+// Resets the lists: one at 0xd13c84 and 17 entries (ids 100, 200, ... 1600, then 0).
+// 0x764a50
+void Func_764a50() {
+    gField_d13c70 = 1;
+    gField_94d86c = 1;
+    gField_d13c78 = 0;
+    gField_d13c7c = 0;
+    gField_d13c80 = -1;
+    gList_d13c84.data = new int[16];
+    gList_d13c84.capacity = 0x10;
+    gList_d13c84.count = 0;
+    gList_d13c84.field_4 = 0;
+    int v = 100;
+    for (int i = 0; i < 16; i++, v += 100) {
+        gEntries_d13e58[i].field_0 = 0x65;
+        gEntries_d13e58[i].field_4 = v;
+        gEntries_d13e58[i].list.data = new int[16];
+        gEntries_d13e58[i].list.capacity = 0x10;
+        gEntries_d13e58[i].list.count = 0;
+        gEntries_d13e58[i].list.field_4 = 0;
+    }
+    gEntries_d13e58[16].field_0 = 0x65;
+    gEntries_d13e58[16].field_4 = 0;
+    gEntries_d13e58[16].list.data = new int[16];
+    gEntries_d13e58[16].list.count = 0;
+    gEntries_d13e58[16].list.field_4 = 0;
+    gEntries_d13e58[16].list.capacity = 0x10;
+}
+
+extern char gField_94d86c_764; // 0x94d86c: texture pooling on
+// 0x764d40
+void Func_764d40(char on) { gField_94d86c_764 = on; }
+
+// 0x764d50
+bool CTexPool_d13c78::Push(IDirect3DTexture9* t) {
+    if (list.count >= list.capacity)
+        return false;
+    list.data[list.count++] = (int)t;
+    return true;
+}
+
+// a raster's texture is done with: kept in a pool by (format, size, levels) for reuse, else released
+// 0x764df0
+void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
+    int lv = 1;
+    if (gField_94d86c_764) {
+        if (t->GetLevelCount() > 1)
+            lv = 0;
+        D3DSURFACE_DESC d;
+        t->GetLevelDesc(0, &d);
+        if (d.Width == d.Height && gNumTexPools > 1) {
+            float fw = (float)d.Width;
+            for (int i = 1; i < gNumTexPools; i++) {
+                CTexPool_d13c78* p = &gTexPools[i];
+                if ((float)p->size == fw && d.Format == p->fmt && lv == p->levels) {
+                    p->list.field_4++;
+                    if (p->list.count < p->list.capacity) {
+                        p->list.data[p->list.count++] = (int)t;
+                        return;
+                    }
+                    p->Resize(p->list.capacity * 2);
+                    p->Push(t);
+                    return;
+                }
+            }
+        }
+        if (gNumTexPools < 0x11 && d.Width == d.Height && d.Width >= 0x20) {
+            if (d.Width <= 0x100) {
+                CTexPool_d13c78* p = &gTexPools[gNumTexPools];
+                p->Init(d.Format, d.Width, lv, 0x10);
+                p->list.field_4++;
+                if (p->list.count < p->list.capacity)
+                    p->list.data[p->list.count++] = (int)t;
+                gNumTexPools++;
+                return;
+            }
+        } else if (d.Width <= 0x100 && d.Height <= 0x100) {
+            CTexPool_d13c78* p = &gTexPools[0];
+            p->list.field_4++;
+            if (p->list.count >= p->list.capacity) {
+                p->Resize(p->list.capacity * 2);
+                if (p->list.count >= p->list.capacity)
+                    return;
+            }
+            p->list.data[p->list.count++] = (int)t;
+            return;
+        }
+    }
+    t->Release();
+}

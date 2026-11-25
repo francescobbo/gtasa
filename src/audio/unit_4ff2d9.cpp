@@ -335,3 +335,174 @@ void CUnk_4ff2d9_2::Func_501d40(CUnk_4ff2d9_2* p0, CUnk_4ff2d9_2* p1, CUnk_4ff2d
     }
     p0->field_0 = 0;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_93bd5c; // 0x93bd5c
+// 0x89a180 target: ??__Eg_bf2270@@YAXXZ
+float g_bf2270 = g_93bd5c * 10.0; // 0xbf2270
+extern float g_93c41c; // 0x93c41c
+// 0x89a1e0 target: ??__Eg_bfafb8@@YAXXZ
+float g_bfafb8 = g_93c41c * 10.0; // 0xbfafb8
+extern float g_93bf58; // 0x93bf58
+extern float g_93bf54; // 0x93bf54
+// 0x89a200 target: ??__Eg_bfafbc@@YAXXZ
+float g_bfafbc = g_93bf58 - g_93bf54; // 0xbfafbc
+extern float g_93bf60; // 0x93bf60
+extern float g_93bf5c; // 0x93bf5c
+// 0x89a220 target: ??__Eg_bfafc0@@YAXXZ
+float g_bfafc0 = g_93bf60 - g_93bf5c; // 0xbfafc0
+extern float g_93bf70; // 0x93bf70
+extern float g_93bf6c; // 0x93bf6c
+// 0x89a240 target: ??__Eg_bfafc4@@YAXXZ
+float g_bfafc4 = g_93bf70 - g_93bf6c; // 0xbfafc4
+extern float g_bfaf90; // 0xbfaf90
+extern float g_93bf74; // 0x93bf74
+// 0x89a260 target: ??__Eg_bfafc8@@YAXXZ
+float g_bfafc8 = g_bfaf90 - g_93bf74; // 0xbfafc8
+extern int g_93bfb8; // 0x93bfb8
+extern int g_93bfb4; // 0x93bfb4
+// 0x89a280 target: ??__Eg_bfafcc@@YAXXZ
+short g_bfafcc = g_93bfb8 - g_93bfb4; // 0xbfafcc
+extern float g_93bfc4; // 0x93bfc4
+extern float g_93bfc0; // 0x93bfc0
+// 0x89a2e0 target: ??__Eg_bfafd4@@YAXXZ
+float g_bfafd4 = g_93bfc4 - g_93bfc0; // 0xbfafd4
+extern float g_93bfcc; // 0x93bfcc
+extern float g_93bfc8; // 0x93bfc8
+// 0x89a300 target: ??__Eg_bfafd8@@YAXXZ
+float g_bfafd8 = g_93bfcc - g_93bfc8; // 0xbfafd8
+// 0x89a320 target: ??__Eg_bfafdc@@YAXXZ
+float g_bfafdc = g_bfafd8 / 5.0; // 0xbfafdc
+// 0x89a340 target: ??__Eg_bfafe0@@YAXXZ
+float g_bfafe0 = g_93bfc8; // 0xbfafe0
+extern float g_93bfd8; // 0x93bfd8
+extern float g_93bfd4; // 0x93bfd4
+// 0x89a350 target: ??__Eg_bfafe4@@YAXXZ
+float g_bfafe4 = g_93bfd8 - g_93bfd4; // 0xbfafe4
+extern float g_93bfe0; // 0x93bfe0
+extern float g_93bfdc; // 0x93bfdc
+// 0x89a370 target: ??__Eg_bfafe8@@YAXXZ
+float g_bfafe8 = g_93bfe0 - g_93bfdc; // 0xbfafe8
+extern float g_93bfe8; // 0x93bfe8
+extern float g_93bfe4; // 0x93bfe4
+// 0x89a390 target: ??__Eg_bfafec@@YAXXZ
+float g_bfafec = g_93bfe8 - g_93bfe4; // 0xbfafec
+extern float g_93bff0; // 0x93bff0
+extern float g_93bfec; // 0x93bfec
+// 0x89a3b0 target: ??__Eg_bfaff0@@YAXXZ
+float g_bfaff0 = g_93bff0 - g_93bfec; // 0xbfaff0
+extern float g_93bfd0; // 0x93bfd0
+// 0x89a430 target: ??__Eg_bfaffc@@YAXXZ
+float g_bfaffc = g_93bfd0; // 0xbfaffc
+extern float g_93c000; // 0x93c000
+extern float g_93bffc; // 0x93bffc
+// 0x89a440 target: ??__Eg_bfb000@@YAXXZ
+float g_bfb000 = g_93c000 - g_93bffc; // 0xbfb000
+extern float g_93c008; // 0x93c008
+extern float g_93c004; // 0x93c004
+// 0x89a460 target: ??__Eg_bfb004@@YAXXZ
+float g_bfb004 = g_93c008 - g_93c004; // 0xbfb004
+extern float g_93c014; // 0x93c014
+extern float g_93c010; // 0x93c010
+// 0x89a480 target: ??__Eg_bfb008@@YAXXZ
+float g_bfb008 = g_93c014 - g_93c010; // 0xbfb008
+extern float g_93c020; // 0x93c020
+extern float g_93c01c; // 0x93c01c
+// 0x89a4a0 target: ??__Eg_bfb00c@@YAXXZ
+float g_bfb00c = g_93c020 - g_93c01c; // 0xbfb00c
+extern float g_93c0c8; // 0x93c0c8
+extern float g_93c0c4; // 0x93c0c4
+// 0x89a4c0 target: ??__Eg_bfb010@@YAXXZ
+float g_bfb010 = g_93c0c8 - g_93c0c4; // 0xbfb010
+extern float g_93c0d4; // 0x93c0d4
+extern float g_93c0d0; // 0x93c0d0
+// 0x89a4e0 target: ??__Eg_bfb014@@YAXXZ
+float g_bfb014 = g_93c0d4 - g_93c0d0; // 0xbfb014
+extern float g_93c23c; // 0x93c23c
+// 0x89a500 target: ??__Eg_bfb018@@YAXXZ
+float g_bfb018 = g_93c23c - 0.6000000238418579; // 0xbfb018
+extern float g_93c270; // 0x93c270
+extern float g_93c274; // 0x93c274
+// 0x89a520 target: ??__Eg_bfb01c@@YAXXZ
+float g_bfb01c = g_93c270 - g_93c274; // 0xbfb01c
+extern float g_93c278; // 0x93c278
+extern float g_bfafb0; // 0xbfafb0
+// 0x89a540 target: ??__Eg_bfb020@@YAXXZ
+float g_bfb020 = g_93c278 - g_bfafb0; // 0xbfb020
+extern float g_93c28c; // 0x93c28c
+extern float g_93c290; // 0x93c290
+// 0x89a560 target: ??__Eg_bfb024@@YAXXZ
+float g_bfb024 = g_93c28c - g_93c290; // 0xbfb024
+extern float g_93c294; // 0x93c294
+extern float g_93c298; // 0x93c298
+// 0x89a580 target: ??__Eg_bfb028@@YAXXZ
+float g_bfb028 = g_93c294 - g_93c298; // 0xbfb028
+extern float g_93c2b4; // 0x93c2b4
+extern float g_93c2b0; // 0x93c2b0
+// 0x89a5a0 target: ??__Eg_bfb02c@@YAXXZ
+float g_bfb02c = g_93c2b4 - g_93c2b0; // 0xbfb02c
+extern float g_93c2e4; // 0x93c2e4
+extern float g_93c2e0; // 0x93c2e0
+// 0x89a5c0 target: ??__Eg_bfb030@@YAXXZ
+float g_bfb030 = g_93c2e4 - g_93c2e0; // 0xbfb030
+extern float g_93c31c; // 0x93c31c
+extern float g_93c318; // 0x93c318
+// 0x89a600 target: ??__Eg_bfb034@@YAXXZ
+float g_bfb034 = g_93c31c - g_93c318; // 0xbfb034
+extern float g_93c324; // 0x93c324
+extern float g_93c320; // 0x93c320
+// 0x89a620 target: ??__Eg_bfb038@@YAXXZ
+float g_bfb038 = g_93c324 - g_93c320; // 0xbfb038
+extern float g_93c338; // 0x93c338
+extern float g_93c334; // 0x93c334
+// 0x89a640 target: ??__Eg_bfb03c@@YAXXZ
+float g_bfb03c = g_93c338 - g_93c334; // 0xbfb03c
+extern float g_93c340; // 0x93c340
+extern float g_93c33c; // 0x93c33c
+// 0x89a660 target: ??__Eg_bfb040@@YAXXZ
+float g_bfb040 = g_93c340 - g_93c33c; // 0xbfb040
+extern float g_93c368; // 0x93c368
+extern float g_93c364; // 0x93c364
+// 0x89a680 target: ??__Eg_bfb044@@YAXXZ
+float g_bfb044 = g_93c368 - g_93c364; // 0xbfb044
+extern float g_93c370; // 0x93c370
+extern float g_93c36c; // 0x93c36c
+// 0x89a6a0 target: ??__Eg_bfb048@@YAXXZ
+float g_bfb048 = g_93c370 - g_93c36c; // 0xbfb048
+extern float g_93c37c; // 0x93c37c
+extern float g_93c378; // 0x93c378
+// 0x89a6c0 target: ??__Eg_bfb04c@@YAXXZ
+float g_bfb04c = g_93c37c - g_93c378; // 0xbfb04c
+extern float g_93c384; // 0x93c384
+extern float g_93c380; // 0x93c380
+// 0x89a6e0 target: ??__Eg_bfb050@@YAXXZ
+float g_bfb050 = g_93c384 - g_93c380; // 0xbfb050
+extern float g_93c390; // 0x93c390
+extern float g_93c38c; // 0x93c38c
+// 0x89a700 target: ??__Eg_bfb054@@YAXXZ
+float g_bfb054 = g_93c390 - g_93c38c; // 0xbfb054
+extern float g_93c398; // 0x93c398
+extern float g_93c394; // 0x93c394
+// 0x89a720 target: ??__Eg_bfb058@@YAXXZ
+float g_bfb058 = g_93c398 - g_93c394; // 0xbfb058
+extern float g_93c3a0; // 0x93c3a0
+extern float g_93c39c; // 0x93c39c
+// 0x89a740 target: ??__Eg_bfb05c@@YAXXZ
+float g_bfb05c = g_93c3a0 - g_93c39c; // 0xbfb05c
+extern float g_93c3a8; // 0x93c3a8
+extern float g_93c3a4; // 0x93c3a4
+// 0x89a760 target: ??__Eg_bfb060@@YAXXZ
+float g_bfb060 = g_93c3a8 - g_93c3a4; // 0xbfb060
+
+#include "StaticObjects.h"
+// 0x449ec0
+CStatic_449ec0::CStatic_449ec0() { field_8 = 0; }
+// 0x89a1a0 target: ??__Eg_bf227c@@YAXXZ
+// 0x89d5b0 target: ??__Fg_bf227c@@YAXXZ
+CStatic_449ec0 g_bf227c[300]; // 0xbf227c
+// the object is not identifiable: its dtor is empty
+// 0x89a1d0 target: ??__EgStatic_89a1d0@@YAXXZ
+// 0x89d5d0 target: ??__FgStatic_89a1d0@@YAXXZ
+CStaticE_89a1d0 gStatic_89a1d0;

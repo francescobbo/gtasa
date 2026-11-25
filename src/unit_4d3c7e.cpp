@@ -1206,3 +1206,10 @@ CUnk_4d3c7e_2* CUnk_4d3c7e_2::Func_4d7f70() { field_0 = 0; field_4 = 0; field_8 
 
 // 0x4d8030
 int Func_4d8030(int a0) { g_b26098 = 0; return Func_4cf9a0(a0, 0); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9177b8; // 0x9177b8
+// 0x899d20 target: ??__Eg_bc5e7c@@YAXXZ
+float g_bc5e7c = g_9177b8 * 10.0; // 0xbc5e7c

@@ -23,3 +23,13 @@ void CUnk_6c7ba2_2::Func_6c7e20(int a0) {
         field_0++;
     }
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_949728; // 0x949728
+// 0x89c330 target: ??__Eg_ca6e28@@YAXXZ
+float g_ca6e28 = g_949728 * 10.0; // 0xca6e28
+extern float g_94973c; // 0x94973c
+// 0x89c350 target: ??__Eg_ca6e70@@YAXXZ
+float g_ca6e70 = g_94973c * 10.0; // 0xca6e70

@@ -1,0 +1,148 @@
+#include "Placeable.h"
+#include <math.h>
+#include <string.h>
+#include <stdio.h>
+#include "Unk_4437ab.h"
+
+// Unit 0x443e60-0x44a000 (split from unit_44ac20.cpp; start: low objmap boundary, behaviour agrees): game-logic
+// state (0x4441f0) and more.
+extern int g_c100d0; // 0xc100d0
+extern int g_c10260; // 0xc10260
+extern char g_916448; // 0x916448
+extern char g_916449; // 0x916449
+extern int g_9e25ec; // 0x9e25ec
+extern float g_9e25fc; // 0x9e25fc
+extern int g_9e2604; // 0x9e2604
+extern char g_9e2630; // 0x9e2630
+extern int g_9e2634; // 0x9e2634
+extern char g_9e2640; // 0x9e2640
+extern char g_9e2306; // 0x9e2306
+extern char g_9e2307; // 0x9e2307
+extern int g_9e230c; // 0x9e230c
+extern int g_9e2358; // 0x9e2358
+extern int g_9e2360; // 0x9e2360
+extern char g_9e2364; // 0x9e2364
+extern int g_9e2368; // 0x9e2368
+extern int g_9e236c; // 0x9e236c
+
+// 0x443e60
+void Func_443e60() {
+    g_9e2364 = 1;
+    g_9e2358 = 0;
+    g_9e230c = 0;
+    g_9e2307 = 0;
+    g_9e2360 = 0;
+    g_9e2368 = 0;
+    g_9e236c = 0;
+    g_9e2306 = 0;
+}
+
+// 0x444000
+int Func_444000() {
+    if (g_c100d0 && g_c10260) {
+        return 1;
+    }
+    return 0;
+}
+
+struct CCamera_444 {
+    void RestoreWithJumpCut(int a, int b, int c); // 0x518690
+    void Fade(float seconds, short direction);    // 0x5172f0
+};
+extern CCamera_444 gCamera_444;  // 0xbfc448
+extern int gGameLogicState_9e2358; // 0x9e2358
+extern const float gHalf_8a1e20;     // 0x8a1e20 (0.5; a separate constant from the 0.5 at 0x8bae28)
+char* GetPad_444(int i);           // 0x550530
+// leaves the game-logic state (2: restores the camera with a fade-in) unless keep and state 4
+// 0x4441f0
+void ResetGameLogicState_4441f0(char keep) {
+    if (keep && gGameLogicState_9e2358 == 4)
+        return;
+    if (gGameLogicState_9e2358 == 2) {
+        gCamera_444.RestoreWithJumpCut(0, 0, 0);
+        gCamera_444.Fade(gHalf_8a1e20, 1);
+    }
+    gGameLogicState_9e2358 = 0;
+    *(unsigned short*)(GetPad_444(0) + 0x10e) &= 0xfeff;
+}
+
+// 0x444340
+bool Func_444340() {
+    if (g_9e2358 == 5) {
+        g_9e2358 = 0;
+        return true;
+    }
+    return false;
+}
+
+// 0x444b70
+CUnk_4437ab* CUnk_4437ab::Func_444b70(CUnk_4437ab* p0) {
+    field_0 = p0->field_0;
+    field_4 = p0->field_4;
+    field_8 = p0->field_8;
+    field_c = p0->field_c;
+    field_10 = p0->field_10;
+    return this;
+}
+
+// 0x444ba0
+CWeapon::CWeapon() {
+    field_14 = 0;
+    field_18 = 0;
+}
+
+// 0x446750
+void CUnk_4437ab::Func_446750(char a0) { field_71a = a0; }
+
+// 0x446760
+void CUnk_4437ab::Func_446760(float a0) { field_55c = a0; }
+
+// 0x446770
+void CUnk_4437ab::Func_446770(float a0) { field_558 = a0; }
+
+// 0x446780
+void Func_446780() { g_9e25fc = 0.0f; g_9e2630 = 0; g_9e2604 = 0; g_9e25ec = 0; g_9e2634 = 0; g_9e2640 = 0; }
+
+// 0x446840
+bool Func_446840() { return g_9e2604 != 0; }
+
+// 0x446930
+int Func_446930() {
+    if (!g_9e2604 && !g_9e25ec) {
+        return 0;
+    }
+    return 1;
+}
+
+// 0x446950
+int Func_446950() {
+    if (!g_9e2604 && g_9e25ec != 2) {
+        return 0;
+    }
+    return 1;
+}
+
+// the rw frame matrix from the entity's matrix (or placement)
+// 0x449e50
+void CEntity::UpdateRW() {
+    if (!m_rwObject)
+        return;
+    float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+    if (m_matrix)
+        m_matrix->UpdateRwMatrix(rw);
+    else
+        m_placement.UpdateRwMatrix(rw);
+}
+
+// 0x449ea0
+int CUnk_4437ab::Func_449ea0(unsigned char a0) { return a0 * 224 + (int)this + 20; }
+
+// 0x449f40
+void CUnk_4437ab::Func_449f40(char a0) { field_4d = a0; }
+
+extern char g_lit_bc5bc0[]; // 0xbc5bc0
+// 0x449f70
+int Func_449f70(int a0) { return a0 * 4 + (int)g_lit_bc5bc0; }
+
+// 0x449f80
+void Func_449f80(char a0, char a1) { g_916448 = a0; g_916449 = a1; }

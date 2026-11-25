@@ -128,3 +128,20 @@ void CUnk_5fa438::Func_5fa8b0(float a0) { field_14 = a0; }
 
 // 0x5fa8c0
 void CUnk_5fa438::Func_5fa8c0(float a0) { field_18 = a0; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94412c; // 0x94412c
+// 0x89b9e0 target: ??__Eg_c960d0@@YAXXZ
+float g_c960d0 = g_94412c * 10.0; // 0xc960d0
+extern float g_94415c; // 0x94415c
+// 0x89ba00 target: ??__Eg_c960d4@@YAXXZ
+float g_c960d4 = g_94415c * 10.0; // 0xc960d4
+
+#include "StaticObjects.h"
+// 0x5fa520
+CStatic_5fa520::CStatic_5fa520() { field_0 = -1; field_4 = 0; field_8 = 0; field_c = 0; }
+// 0x89ba20 target: ??__Eg_c960e8@@YAXXZ
+// 0x89db00 target: ??__Fg_c960e8@@YAXXZ
+CStatic_5fa520 g_c960e8[10]; // 0xc960e8

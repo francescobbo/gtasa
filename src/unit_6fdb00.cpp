@@ -43,3 +43,10 @@ void CPlane::Vfunc51() { field_42a &= 0xfe; }
 
 // 0x6ffb30
 void Func_6ffb30() { g_cb9188 = 0; g_cb918c = 0; g_94b3e8 = 1; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94b428; // 0x94b428
+// 0x89c7b0 target: ??__Eg_cb9190@@YAXXZ
+float g_cb9190 = g_94b428 * 10.0; // 0xcb9190

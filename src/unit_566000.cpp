@@ -1,0 +1,162 @@
+#include "Vector.h"
+#include <windows.h>
+#include "Placeable.h"
+#include "Pool.h"
+#include <stdio.h>
+#include <new>
+#include <string.h>
+#include <stdlib.h>
+#include <math.h>
+#include "Unk_56061a.h"
+
+// Unit 0x566000-0x567fe0 (split from unit_56061a.cpp; start: low objmap boundary): pools, ptr node pools.
+class CUnk_56061a;
+extern CPoolRaw_566000* gPools_c0189c[17]; // 0xc0189c: ptr nodes, double nodes, entry info, peds, vehicles,
+                                           // buildings, objects, dummies, col models, tasks, events, point
+                                           // routes, patrol routes, node routes, task allocators, ped
+                                           // intelligence, ped attractors
+static CPoolRaw_566000* NewPool_566000(int n, int elemSize) {
+    CPoolRaw_566000* p = new CPoolRaw_566000;
+    if (!p)
+        return 0;
+    p->objects = new char[n * elemSize];
+    p->flags = new unsigned char[n];
+    p->ownsArrays = true;
+    p->size = n;
+    p->firstFree = -1;
+    for (int i = 0; i < n; i++) {
+        p->flags[i] |= 0x80;
+        p->flags[i] &= 0x80;
+    }
+    return p;
+}
+// creates the entity / task / event pools
+// 0x566000
+void Func_566000() {
+    static const int def[17][2] = {
+        {70000, 8}, {3200, 12}, {500, 20}, {140, 0x7c4}, {110, 0xa18}, {13500, 0x38}, {350, 0x19c},
+        {2550, 0x38}, {10150, 0x30}, {500, 0x80}, {200, 0x44}, {64, 100}, {32, 0x1a4}, {64, 0x24},
+        {16, 0x20}, {140, 0x294}, {64, 0xc4}};
+    for (int i = 0; i < 17; i++)
+        gPools_c0189c[i] = NewPool_566000(def[i][0], def[i][1]);
+}
+
+// 0x567bf0
+bool CUnk_56061a::Func_567bf0(int a0, int a1, int a2) { return false; }
+
+// 0x567c00
+bool CUnk_56061a::Func_567c00(int a0, int a1, int a2) { return false; }
+
+// 0x567ce0
+unsigned char CUnk_56061a_4::Func_567ce0(int a0) { return field_4[a0] & 127; }
+
+// 0x567d00
+unsigned char CUnk_56061a_4::Func_567d00(int a0) { return field_4[a0] & 127; }
+
+struct CPtrNodePool_567 {
+    void* New();
+    char* objects;
+    unsigned char* flags;
+    int size;
+    int firstFree;
+};
+extern CPtrNodePool_567* gPtrNodeSinglePool_c0189c; // 0xc0189c
+// pool New for 8-byte list nodes (see include/Pool.h)
+// 0x567d20
+void* CPtrNodePool_567::New() {
+    struct Slot { char data[8]; };
+    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
+    bool wrapped = false;
+    do {
+        if (++firstFree == size) {
+            firstFree = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!PoolIsFree(pool, firstFree));
+    PoolSetFree(pool, firstFree, false);
+    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
+    return objects + firstFree * 8;
+}
+
+struct CPtrNodeDoublePool_567 {
+    void* New();
+    char* objects;
+    unsigned char* flags;
+    int size;
+    int firstFree;
+};
+extern CPtrNodeDoublePool_567* gPtrNodeDoublePool_c018a0; // 0xc018a0
+// pool New for 12-byte list nodes (see include/Pool.h)
+// 0x567da0
+void* CPtrNodeDoublePool_567::New() {
+    struct Slot { char data[12]; };
+    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
+    bool wrapped = false;
+    do {
+        if (++firstFree == size) {
+            firstFree = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!PoolIsFree(pool, firstFree));
+    PoolSetFree(pool, firstFree, false);
+    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
+    return objects + firstFree * 12;
+}
+
+// single-linked list node allocation (operator new in the original)
+// 0x567e30
+void* PtrNodeSingleAlloc_567e30(size_t) { return gPtrNodeSinglePool_c0189c->New(); }
+
+// single-linked list node free (operator delete in the original)
+// 0x567e40
+void PtrNodeSingleFree_567e40(void* p) {
+    CPtrNodePool_567* pool = gPtrNodeSinglePool_c0189c;
+    int i = (int)((char*)p - pool->objects) >> 3;
+    pool->flags[i] |= 0x80;
+    if (i < pool->firstFree)
+        pool->firstFree = i;
+}
+
+// double-linked list node allocation (operator new in the original)
+// 0x567e70
+void* PtrNodeDoubleAlloc_567e70(size_t) { return gPtrNodeDoublePool_c018a0->New(); }
+
+// double-linked list node free (operator delete in the original)
+// 0x567e80
+void PtrNodeDoubleFree_567e80(void* p) {
+    CPtrNodeDoublePool_567* pool = gPtrNodeDoublePool_c018a0;
+    int i = (int)((char*)p - pool->objects) / 12;
+    pool->flags[i] |= 0x80;
+    if (i < pool->firstFree)
+        pool->firstFree = i;
+}
+
+struct CPtrNodeDouble_567 { void* item; CPtrNodeDouble_567* next; CPtrNodeDouble_567* prev; };
+struct CPtrListDouble_567 {
+    void Flush(); // 0x567f20
+    CPtrNodeDouble_567* head;
+};
+// unlinks every node and returns it to the double-node pool
+// 0x567f20
+void CPtrListDouble_567::Flush() {
+    CPtrNodeDouble_567* n = head;
+    while (n) {
+        CPtrNodeDouble_567* next = n->next;
+        if (head == n)
+            head = next;
+        if (n->prev)
+            n->prev->next = n->next;
+        if (n->next)
+            n->next->prev = n->prev;
+        CPoolRaw_566000* pool = gPools_c0189c[1];
+        int i = (int)(n - (CPtrNodeDouble_567*)pool->objects);
+        pool->flags[i] |= 0x80;
+        if (i < pool->firstFree)
+            pool->firstFree = i;
+        n = next;
+    }
+}

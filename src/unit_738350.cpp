@@ -1,0 +1,85 @@
+#include "Placeable.h"
+#include "Vector.h"
+#include <windows.h>
+#include <mmsystem.h>
+#include <ddraw.h>
+#include <dsound.h>
+#include <d3d9.h>
+#include "Pool.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <math.h>
+
+// Unit 0x738350-0x73b280 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): lights.
+extern char  gPointLights_cd21e0[][0x70];   // 0xcd21e0 (to 0xcd3590)
+extern float gLightCentres_cd20c8[10];      // 0xcd20c8
+extern float gLc_94d078; // 0x94d078
+extern float gLc_94d07c; // 0x94d07c
+extern float gLc_94d080; // 0x94d080
+extern float gLc_94d084; // 0x94d084
+extern float gLc_94d088; // 0x94d088
+extern float gLc_94d08c; // 0x94d08c
+extern float gLc_94d090; // 0x94d090
+extern float gLc_94d094; // 0x94d094
+extern float gLc_94d098; // 0x94d098
+extern float gLc_94d09c; // 0x94d09c
+extern float gLc_94d0a0; // 0x94d0a0
+extern float gLc_94d0a4; // 0x94d0a4
+extern float gLc_94d0a8; // 0x94d0a8
+extern float gLc_94d0ac; // 0x94d0ac
+extern float gLc_94d0b0; // 0x94d0b0
+extern float gLc_94d0b4; // 0x94d0b4
+extern float gLc_94d0b8; // 0x94d0b8
+extern float gLc_94d0bc; // 0x94d0bc
+extern float gLc_94d0c0; // 0x94d0c0
+extern float gLc_94d0c4; // 0x94d0c4
+extern float gLc_94d0c8; // 0x94d0c8
+extern float gLc_94d0cc; // 0x94d0cc
+extern float gLc_94d0d0; // 0x94d0d0
+extern float gLc_94d0d4; // 0x94d0d4
+extern float gLc_94d0d8; // 0x94d0d8
+extern float gLc_94d0dc; // 0x94d0dc
+extern float gLc_94d0e0; // 0x94d0e0
+extern float gLc_94d0e4; // 0x94d0e4
+extern float gLc_94d0e8; // 0x94d0e8
+extern float gLc_94d0ec; // 0x94d0ec
+// light records cleared; the averages of the three corner points of five light shapes
+// 0x738350
+void InitLights_738350() {
+    for (int i = 0; i < (0xcd3595 - 0xcd21e5) / 0x70; i++)
+        gPointLights_cd21e0[i][5] = 0;
+    float k = 3.0f;
+    gLightCentres_cd20c8[0] = (gLc_94d080 + gLc_94d078 + gLc_94d088) / k;
+    gLightCentres_cd20c8[1] = (gLc_94d084 + gLc_94d07c + gLc_94d08c) / k;
+    gLightCentres_cd20c8[2] = (gLc_94d090 + gLc_94d098 + gLc_94d0a0) / k;
+    gLightCentres_cd20c8[3] = (gLc_94d094 + gLc_94d09c + gLc_94d0a4) / k;
+    gLightCentres_cd20c8[4] = (gLc_94d0a8 + gLc_94d0b0 + gLc_94d0b8) / k;
+    gLightCentres_cd20c8[5] = (gLc_94d0ac + gLc_94d0b4 + gLc_94d0bc) / k;
+    gLightCentres_cd20c8[6] = (gLc_94d0c0 + gLc_94d0c8 + gLc_94d0d0) / k;
+    gLightCentres_cd20c8[7] = (gLc_94d0c4 + gLc_94d0cc + gLc_94d0d4) / k;
+    gLightCentres_cd20c8[8] = (gLc_94d0d8 + gLc_94d0e0 + gLc_94d0e8) / k;
+    gLightCentres_cd20c8[9] = (gLc_94d0dc + gLc_94d0e4 + gLc_94d0ec) / k;
+}
+
+void  SetDirMyDocs_73b(const char* dir);              // 0x548760
+FILE* FileOpen_73b(const char* name, const char* mode); // 0x5488a0
+char* LoadLine_73b(FILE* f);                          // 0x547000
+int   FileClose_73b(FILE* f);                         // 0x548970
+extern char gGridRefNames_cd3530[][0x20];             // 0xcd3530
+// DATA\GRIDREF.DAT: "<letter><number> name" grid square names (lower case)
+// 0x73b050
+void LoadGridRefs_73b050() {
+    char c = 0;
+    int n = 0;
+    char name[0x20];
+    SetDirMyDocs_73b("");
+    FILE* f = FileOpen_73b("DATA\\GRIDREF.DAT", "rb");
+    for (char* l = LoadLine_73b(f); l; l = LoadLine_73b(f)) {
+        if (*l == '#' || !*l)
+            continue;
+        sscanf(l, "%c%d %s", &c, &n, name);
+        strcpy(gGridRefNames_cd3530[(unsigned char)c * 10 + n - 0x28b], _strlwr(name));
+    }
+    FileClose_73b(f);
+}

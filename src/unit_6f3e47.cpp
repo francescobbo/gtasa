@@ -317,3 +317,33 @@ void* CHandlingMgr_6f8470::Func_6f8920(int index) {
 
 // 0x6f89f0
 bool Func_6f89f0(short a0) { return a0 == 19; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94a640; // 0x94a640
+// 0x89c620 target: ??__Eg_ca8964@@YAXXZ
+float g_ca8964 = g_94a640 * 10.0; // 0xca8964
+extern float g_94a624; // 0x94a624
+// 0x89c640 target: ??__Eg_ca8968@@YAXXZ
+float g_ca8968 = 1.2000000476837158 / g_94a624; // 0xca8968
+extern float g_94a668; // 0x94a668
+// 0x89c660 target: ??__Eg_cac8f0@@YAXXZ
+float g_cac8f0 = g_94a668 * 10.0; // 0xcac8f0
+extern float g_94a67c; // 0x94a67c
+// 0x89c680 target: ??__Eg_cac904@@YAXXZ
+float g_cac904 = g_94a67c * 10.0; // 0xcac904
+extern float g_94a6ac; // 0x94a6ac
+// 0x89c6a0 target: ??__Eg_cac908@@YAXXZ
+float g_cac908 = g_94a6ac * 10.0; // 0xcac908
+extern float g_94a6d8; // 0x94a6d8
+// 0x89c6c0 target: ??__Eg_cac90c@@YAXXZ
+float g_cac90c = g_94a6d8 * 10.0; // 0xcac90c
+extern float g_94a7b8; // 0x94a7b8
+// 0x89c6e0 target: ??__Eg_cac930@@YAXXZ
+float g_cac930 = g_94a7b8 * 10.0; // 0xcac930
+
+#include "StaticObjects.h"
+// 0x89c700 target: ??__Eg_cac944@@YAXXZ
+// 0x89de70 target: ??__Fg_cac944@@YAXXZ
+CStatic_d5b1130 g_cac944; // 0xcac944

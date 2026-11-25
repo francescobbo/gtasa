@@ -66,3 +66,13 @@ int Func_60f530(float a0, int a1, int a2) { return Func_60ddc0(a0, a1, a2); }
 
 // 0x60f590
 int Func_60f590(float a0, int a1, int a2, int a3) { return Func_60e980(a0, a1, a2, a3); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_945240; // 0x945240
+// 0x89bad0 target: ??__Eg_c9673c@@YAXXZ
+float g_c9673c = g_945240 * 10.0; // 0xc9673c
+extern float g_9452fc; // 0x9452fc
+// 0x89baf0 target: ??__Eg_c96748@@YAXXZ
+float g_c96748 = g_9452fc * 10.0; // 0xc96748

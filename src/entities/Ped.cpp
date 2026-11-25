@@ -422,3 +422,12 @@ CPed::CPed(int pedType) : m_member50c(this) {
     }
 }
 
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9441c0; // 0x9441c0
+// 0x89ba50 target: ??__Eg_c96188@@YAXXZ
+float g_c96188 = g_9441c0 * 10.0; // 0xc96188
+extern float g_9450a0; // 0x9450a0
+// 0x89ba70 target: ??__Eg_c96710@@YAXXZ
+float g_c96710 = g_9450a0 * 10.0; // 0xc96710

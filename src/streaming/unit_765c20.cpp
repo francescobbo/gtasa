@@ -1,0 +1,311 @@
+#include "Placeable.h"
+#include "Vector.h"
+#include <windows.h>
+#include <mmsystem.h>
+#include <ddraw.h>
+#include <dsound.h>
+#include <d3d9.h>
+#include "Pool.h"
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+#include <math.h>
+#include "Unk_70a21d.h"
+
+// Unit 0x765c20-0x7667c0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): txd store.
+int Func_828450(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x828450
+void* Func_765c20(void*, int, int); // 0x765c20
+void* Func_765c40(void*, int, int); // 0x765c40
+void* Func_765c50(void*, int, int); // 0x765c50
+extern int gPlugin_d14024; // 0xd14024
+void RwTextureDestroy_828060(void* tex); // 0x828060 (RenderWare)
+// ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
+// 0x8211e0 read, 0x827e40 / 0x827ee0 dictionary create / destroy, 0x827f70 for all textures,
+// 0x8281c0 add texture, engine table +0xb0 native texture read (shapes from memory, unverified).
+int   Func_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0
+void* Func_827e40();                                   // 0x827e40
+void  Func_827ee0(void* txd);                          // 0x827ee0
+void  Func_827f70(void* txd, void* cb, void* data);    // 0x827f70
+void* ReadTxdFromStream(void* stream);  // (unit_7650c0.cpp)
+void* ReadTxdFirstHalf_765410(char* stream);  // (unit_7650c0.cpp)
+void* ReadTxdSecondHalf_765620(char* stream, void* txd);  // (unit_7650c0.cpp)
+
+// Plugin 0x253f2f5 ctor: clears the int.
+// 0x765c20
+void* Func_765c20(void* obj, int, int) {
+    *(int*)((char*)obj + gPlugin_d14024) = 0;
+    return obj;
+}
+
+// dtor: nothing.
+// 0x765c40
+void* Func_765c40(void* obj, int, int) { return obj; }
+
+// copy (dst, src): the int.
+// 0x765c50
+void* Func_765c50(void* dst, int src, int) {
+    *(int*)((char*)dst + gPlugin_d14024) = *(int*)((char*)src + gPlugin_d14024);
+    return dst;
+}
+
+// Plugin 0x253f2f5 (4 bytes).
+// 0x765c70
+bool Func_765c70() {
+    gPlugin_d14024 = Func_828450(4, 0x253f2f5, Func_765c20, Func_765c40, Func_765c50);
+    return gPlugin_d14024 != -1;
+}
+
+void* Func_8282d0();         // 0x8282d0 (RenderWare): current texture dictionary
+void  Func_8282b0(void* txd); // 0x8282b0 (RenderWare): set current texture dictionary
+extern void* gSavedTxd;       // 0xd1401c
+
+void RwTexDictionaryRemove_828200(void* tex); // 0x828200 (RenderWare)
+// texture-dictionary destroy callback: drops textures still referenced elsewhere from the dictionary
+// 0x765ca0
+void* Func_765ca0(void* tex, void*) {
+    if (*(int*)((char*)tex + 0x54) > 1) {
+        RwTextureDestroy_828060(tex);
+        RwTexDictionaryRemove_828200(tex);
+    }
+    return tex;
+}
+
+// Remembers the current texture dictionary.
+// 0x765cd0
+void PushCurrentTxd() { gSavedTxd = Func_8282d0(); }
+
+// Restores it.
+// 0x765ce0
+void PopCurrentTxd() {
+    Func_8282b0(gSavedTxd);
+    gSavedTxd = 0;
+}
+
+extern short gTxdSlots[4]; // 0xd14010: four slots named "*"
+
+// 0x765d00
+int GetStarTxdSlot(int i) { return gTxdSlots[i]; }
+
+// Parent pointer of a texture dictionary (plugin 0x253f2f5).
+// 0x765d10
+void SetTxdParentPtr(void* txd, void* parent) { *(void**)((char*)txd + gPlugin_d14024) = parent; }
+
+// 0x765d30
+void* GetTxdParentPtr(void* txd) { return *(void**)((char*)txd + gPlugin_d14024); }
+
+// Texture read callback: nothing.
+// 0x765d50
+void* Func_765d50() { return 0; }
+
+void* Func_828230(void* txd, const char* name); // 0x828230 (RenderWare): find named texture
+
+// Texture find callback: the current dictionary, then its parents.
+// 0x765d60
+void* FindTextureInTxdChain(const char* name) {
+    for (void* txd = Func_8282d0(); txd; txd = GetTxdParentPtr(txd)) {
+        void* t = Func_828230(txd, name);
+        if (t)
+            return t;
+    }
+    return 0;
+}
+
+// Texture dictionary slots ("TexDictionary" pool, 0x766560), 12 bytes.
+struct CTxdDef_766560 {
+    void*    txd;      // +0x0
+    short    field_4;  // +0x4
+    short    parent;   // +0x6, -1 = none
+    unsigned hash;     // +0x8, HashKeyUpper of the name
+};
+struct CTxdPool_766130 : ObjectPool<CTxdDef_766560> {
+    CTxdPool_766130(int n, const char* name);
+    bool ownsMemory; // +0x10
+};
+
+extern CTxdPool_766130* gTxdPool; // 0xd14018
+
+unsigned HashKeyUpper(const char* s); // 0x54d090 (unit_5483f0.cpp)
+extern int gLastTxdFound_d14020; // 0xd14020
+// slot of a named dictionary (searched outwards from the last hit), -1 if none
+// 0x765ea0
+int FindTxdSlot(const char* name) {
+    unsigned h = HashKeyUpper(name);
+    CTxdPool_766130* p = gTxdPool;
+    for (int i = gLastTxdFound_d14020; i >= 0; i--)
+        if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h) {
+            gLastTxdFound_d14020 = i;
+            return i;
+        }
+    for (int i = gLastTxdFound_d14020 + 1; i < p->size; i++)
+        if (!p->flags[i].free && &p->objects[i] && p->objects[i].hash == h) {
+            gLastTxdFound_d14020 = i;
+            return i;
+        }
+    return -1;
+}
+
+// big dictionary, part 1 (the slot keeps the half-read dictionary)
+// 0x765f80
+bool StartLoadTxd_765f80(int slot, char* stream) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    if (Func_821ae0(stream, 0x16, 0, 0)) {
+        d->txd = ReadTxdFirstHalf_765410(stream);
+        return d->txd != 0;
+    }
+    return false;
+}
+
+// Gives the slot a new, empty dictionary.
+// 0x765fe0
+void CreateEmptyTxd(int slot) { gTxdPool->GetAt(slot)->txd = Func_827e40(); }
+
+// Makes the slot's dictionary current (a free slot reads through NULL, sic).
+// 0x766020
+void SetCurrentTxd(int slot) { Func_8282b0(gTxdPool->GetAt(slot)->txd); }
+
+// 0x766060
+void AddTxdRef(int slot) { gTxdPool->GetAt(slot)->field_4++; }
+
+void RemoveModel_7660(int id); // 0x408cd0
+// one user less; the dictionary is removed when nobody uses it
+// 0x766090
+void RemoveTxdRef_766090(int slot) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    if (--d->field_4 <= 0)
+        RemoveModel_7660(slot + 20000);
+}
+
+// one user less (the dictionary stays loaded)
+// 0x7660d0
+void RemoveTxdRefWithoutDelete_7660d0(int slot) { gTxdPool->GetAt(slot)->field_4--; }
+
+// Pool constructor for 12-byte slots (all free); the name is unused.
+// 0x766130
+CTxdPool_766130::CTxdPool_766130(int n, const char* name) {
+    objects = (CTxdDef_766560*)operator new(n * sizeof(CTxdDef_766560));
+    flags = (PoolFlags*)operator new(n);
+    ownsMemory = true;
+    size = n;
+    firstFree = -1;
+    for (int i = 0; i < n; i++) {
+        flags[i].free = 1;
+        flags[i].id = 0;
+    }
+}
+
+unsigned HashKeyUpper(const char* s);   // 0x54d090 (unit_5483f0.cpp)
+void Func_827d10(void* cb);             // 0x827d10 (RenderWare)
+void Func_827d40(void* cb);             // 0x827d40 (RenderWare)
+void* FindTextureInTxdChain(const char* name); // 0x765d60
+void* Func_765d50();                    // 0x765d50
+
+// Out-of-line ObjectPool<CTxdDef_766560>::New (Pool.h) for the TexDictionary pool.
+// 0x7661d0 target: ?New@?$ObjectPool@UCTxdDef_766560@@@@QAEPAUCTxdDef_766560@@XZ
+
+// New slot named name (empty, no parent); returns its index.
+// 0x7662c0
+int AddTxdSlot(const char* name) {
+    CTxdDef_766560* d = gTxdPool->New();
+    d->txd = 0;
+    d->field_4 = 0;
+    d->parent = -1;
+    d->hash = HashKeyUpper(name);
+    return d - gTxdPool->objects;
+}
+
+extern int gPlugin_d14024; // 0xd14024: texture dictionary parent pointer plugin
+
+// Links the slot's dictionary to its parent slot's (plugin 0x253f2f5) and references the parent.
+// 0x766390
+void SetTxdParent(int slot) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    if (d->parent == -1)
+        return;
+    *(void**)((char*)d->txd + gPlugin_d14024) = gTxdPool->GetAt(d->parent)->txd;
+    gTxdPool->GetAt(d->parent)->field_4++;
+}
+
+// Reads the stream's texture dictionary into the slot.
+// 0x766410
+bool ReadTxdIntoSlot(int slot, void* stream) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    if (Func_821ae0(stream, 0x16, 0, 0)) {
+        d->txd = ReadTxdFromStream(stream);
+        if (d->txd)
+            SetTxdParent(slot);
+        return d->txd != 0;
+    }
+    return false;
+}
+
+void RemoveModel_408cd0(int id); // 0x408cd0 (streaming)
+// big dictionary, part 2, then linked to its parent
+// 0x766480
+bool FinishLoadTxd_766480(int slot, char* stream) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    d->txd = ReadTxdSecondHalf_765620(stream, d->txd);
+    if (d->txd)
+        SetTxdParent(slot);
+    return d->txd != 0;
+}
+
+// releases the slot's dictionary and one reference on its parent (which is unloaded at zero)
+// 0x7664d0
+void RemoveTxd_7664d0(int slot) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    if (d->txd) {
+        Func_827f70(d->txd, (void*)Func_765ca0, 0);
+        Func_827ee0(d->txd);
+    }
+    if (d->parent != -1) {
+        int parent = d->parent;
+        CTxdDef_766560* p = gTxdPool->GetAt(parent);
+        if (--p->field_4 < 1)
+            RemoveModel_408cd0(parent + 20000);
+    }
+    d->txd = 0;
+}
+
+// Creates the "TexDictionary" pool (5000) once, four "*" slots, and two RenderWare callbacks.
+// 0x766560
+void Func_766560() {
+    if (!gTxdPool)
+        gTxdPool = new CTxdPool_766130(5000, "TexDictionary");
+    for (short* p = gTxdSlots; p < gTxdSlots + 4; p++) {
+        CTxdDef_766560* d = gTxdPool->New();
+        d->txd = 0;
+        d->field_4 = 0;
+        d->parent = -1;
+        d->hash = HashKeyUpper("*");
+        *p = (short)(d - gTxdPool->objects);
+    }
+    Func_827d10(FindTextureInTxdChain);
+    Func_827d40(Func_765d50);
+}
+
+void* Func_821700(int type, int access, const void* data); // 0x821700 (RenderWare): stream open
+void  Func_821630(void* stream, void* data);               // 0x821630 (RenderWare): stream close
+
+// Opens path (up to 11 tries) and reads the texture dictionary into the slot.
+// 0x7666f0
+bool LoadTxd(int slot, const char* path) {
+    char buf[0x104];
+    bool ok = false;
+    int tries = 0;
+    sprintf(buf, "%s", path);
+    SetLastError(0);
+    void* stream;
+    for (;;) {
+        stream = Func_821700(2, 1, buf);
+        if (stream)
+            break;
+        if (tries++ >= 10) {
+            GetLastError();
+            return ok;
+        }
+    }
+    ok = ReadTxdIntoSlot(slot, stream);
+    Func_821630(stream, 0);
+    GetLastError();
+    return ok;
+}

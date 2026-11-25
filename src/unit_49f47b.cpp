@@ -470,3 +470,36 @@ void Func_4a7ec0() {
 
 // 0x4a81c0
 int Func_4a81c0(int a0) { return g_b126fc.Func_4b12e0(a0, 4); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9151b0; // 0x9151b0
+// 0x899840 target: ??__Eg_b0d054@@YAXXZ
+float g_b0d054 = g_9151b0 * 10.0; // 0xb0d054
+extern float g_9151e8; // 0x9151e8
+// 0x899860 target: ??__Eg_b0d060@@YAXXZ
+float g_b0d060 = g_9151e8 * 10.0; // 0xb0d060
+extern float g_915238; // 0x915238
+// 0x8998a0 target: ??__Eg_b1203c@@YAXXZ
+float g_b1203c = g_915238 * 10.0; // 0xb1203c
+extern float g_91524c; // 0x91524c
+// 0x8998d0 target: ??__Eg_b120d4@@YAXXZ
+float g_b120d4 = g_91524c * 10.0; // 0xb120d4
+extern float g_915264; // 0x915264
+// 0x8998f0 target: ??__Eg_b12594@@YAXXZ
+float g_b12594 = g_915264 * 10.0; // 0xb12594
+extern float g_915280; // 0x915280
+// 0x899910 target: ??__Eg_b1259c@@YAXXZ
+float g_b1259c = g_915280 * 10.0; // 0xb1259c
+extern float g_9152a8; // 0x9152a8
+// 0x899930 target: ??__Eg_b125d8@@YAXXZ
+float g_b125d8 = g_9152a8 * 10.0; // 0xb125d8
+extern float g_915838; // 0x915838
+// 0x8999f0 target: ??__Eg_b1270c@@YAXXZ
+float g_b1270c = g_915838 * 10.0; // 0xb1270c
+
+#include "StaticObjects.h"
+// 0x899950 target: ??__Eg_b12624@@YAXXZ
+// 0x89d330 target: ??__Fg_b12624@@YAXXZ
+CStatic_4b02e0 g_b12624; // 0xb12624

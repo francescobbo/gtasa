@@ -1135,3 +1135,10 @@ void* GetFrameFromName_4cf460(char* clump, const char* name) {
     RwFrameForAllChildren_4cf(*(void**)(clump + 4), FindFrameByNameAnyCB_4cf300, d);
     return d[1];
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_916104; // 0x916104
+// 0x899af0 target: ??__Eg_b1280c@@YAXXZ
+float g_b1280c = g_916104 * 10.0; // 0xb1280c

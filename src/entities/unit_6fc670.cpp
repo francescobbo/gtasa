@@ -43,3 +43,10 @@ void CMonsterTruck::Vfunc67() {
     field_844 = field_894;
     field_994 = 1.0f;
 }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_94b3b8; // 0x94b3b8
+// 0x89c790 target: ??__Eg_cb9180@@YAXXZ
+float g_cb9180 = g_94b3b8 * 10.0; // 0xcb9180

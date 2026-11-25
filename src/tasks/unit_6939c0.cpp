@@ -200,3 +200,16 @@ void CUnk_6939c0::Func_69dd20(CUnk_6939c0* p0) { field_44 = p0->field_4; field_4
 
 // 0x69fb70
 void* CTaskComplexWanderProstitute::Vfunc9(void* p0) { return Func_69f0e0(p0); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_948824; // 0x948824
+// 0x89c100 target: ??__Eg_ca6498@@YAXXZ
+float g_ca6498 = g_948824 * 10.0; // 0xca6498
+
+#include "StaticObjects.h"
+// the object is not identifiable: its dtor is empty
+// 0x89c140 target: ??__EgStatic_89c140@@YAXXZ
+// 0x89dd90 target: ??__FgStatic_89c140@@YAXXZ
+CStaticE_89c140 gStatic_89c140;

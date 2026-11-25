@@ -571,3 +571,13 @@ float CEntity::GetDistanceFromCentreOfMassToBase() {
 
 
 // 0x546c70 target: ??_GCEntity@@UAEPAXI@Z
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_93f6ec; // 0x93f6ec
+// 0x89aa90 target: ??__Eg_bfeb18@@YAXXZ
+float g_bfeb18 = g_93f6ec * 10.0; // 0xbfeb18
+extern float g_93f7c4; // 0x93f7c4
+// 0x89aab0 target: ??__Eg_bfeb24@@YAXXZ
+float g_bfeb24 = g_93f7c4 * 10.0; // 0xbfeb24

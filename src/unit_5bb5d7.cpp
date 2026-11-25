@@ -272,3 +272,10 @@ char* CopyTexture_5be1e0(void** tex) {
 
 // 0x5beac0
 int Func_5beac0(int a0) { return g_c4ece4.Func_5c0020(a0); }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9435f8; // 0x9435f8
+// 0x89b600 target: ??__Eg_c44d18@@YAXXZ
+float g_c44d18 = g_9435f8 * 10.0; // 0xc44d18

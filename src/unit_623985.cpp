@@ -278,3 +278,23 @@ void CUnk_623985::Func_6259e0(int a0) { field_598 = a0; }
 
 // 0x6259f0
 void CUnk_623985::Func_6259f0(float a0) { field_560 = a0; }
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_945a30; // 0x945a30
+// 0x89bc40 target: ??__Eg_c97fe8@@YAXXZ
+float g_c97fe8 = g_945a30 * 10.0; // 0xc97fe8
+extern float g_945a44; // 0x945a44
+// 0x89bc60 target: ??__Eg_c98570@@YAXXZ
+float g_c98570 = g_945a44 * 10.0; // 0xc98570
+extern float g_945a58; // 0x945a58
+// 0x89bc80 target: ??__Eg_c98578@@YAXXZ
+float g_c98578 = g_945a58 * 10.0; // 0xc98578
+
+#include "StaticObjects.h"
+// 0x624cb0
+CStatic_624cb0::CStatic_624cb0() { field_0 = -1; field_4 = 0; field_8 = 0; field_c = 0; field_10 = 3; }
+// 0x89bca0 target: ??__Eg_c98580@@YAXXZ
+// 0x89dc50 target: ??__Fg_c98580@@YAXXZ
+CStatic_624cb0 g_c98580[128]; // 0xc98580

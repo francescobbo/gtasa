@@ -80,3 +80,20 @@ bool Func_5b5110() { return true; }
 
 // 0x5b5120
 void Func_5b5120() {}
+
+// static initializers (.text$yc 0x898fa0-) and the globals they set
+// Every unit that includes a certain header gets its own copy of this float, dynamically initialised
+// as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
+extern float g_9434e4; // 0x9434e4
+// 0x89b550 target: ??__Eg_c412f4@@YAXXZ
+float g_c412f4 = g_9434e4 * 10.0; // 0xc412f4
+extern float g_94356c; // 0x94356c
+// 0x89b5a0 target: ??__Eg_c41b08@@YAXXZ
+float g_c41b08 = g_94356c * 10.0; // 0xc41b08
+
+#include "StaticObjects.h"
+// 0x5b3c50
+CStatic_5b3c50::CStatic_5b3c50() { field_0 = 0; field_8 = 0; }
+// 0x89b570 target: ??__Eg_c41308@@YAXXZ
+// 0x89d990 target: ??__Fg_c41308@@YAXXZ
+CStatic_5b3c50 g_c41308[64]; // 0xc41308
