@@ -2283,6 +2283,17 @@ void Func_57adb0() { g_c0fed8.Func_57ac30(); g_c0fd80.Func_4504d0(); g_c0fee0.Fu
 // 0x57add0
 void Func_57add0() { g_940880 = 6; g_940884 = 9200; g_c0fee4 = 0; }
 
+extern int gMaxWantedLevel_940880;   // 0x940880
+extern int gMaxChaos_940884;         // 0x940884
+// 0x57afc0
+void SetMaxWantedLevel_57afc0(int level) {
+    static const int chaos[7] = {0, 0x73, 0x16d, 0x36b, 0x708, 0xdac, 0x1af4};
+    if ((unsigned)level <= 6) {
+        gMaxWantedLevel_940880 = level;
+        gMaxChaos_940884 = chaos[level];
+    }
+}
+
 // 0x57b0a0
 int CUnk_56061a::Func_57b0a0() {
     if (field_2c != 4 && !(field_1e & 8)) {
@@ -3794,10 +3805,10 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
                 if (E[0x10] == 1)
                     highlightX = (unsigned short)(int)((double)ex * ((double)SW / 640.0) - Func_587040(40.0f));
                 else if (E[0x10] == 2)
-                    highlightX = (unsigned short)(int)((float)ex - Func_587040(40.0f));
+                    highlightX = (unsigned short)(int)(Func_587040(40.0f) + (double)SW / 640.0 * ex);
                 else
                     highlightX = (unsigned short)(int)(((double)ex * ((double)SW / 640.0) - Func_587040(40.0f)) -
-                                                       Func_737a70(text, true, false));
+                                                       Func_737a70(text, true, false) * 0.5);
             }
             if (MB(0x78) && page != 0xd && page != 0xe && page != 0x12) {
                 CRect_757ee0 hl;
