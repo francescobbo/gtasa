@@ -84,6 +84,7 @@ void __cdecl gta_skip_init(Rec *r)
     out(buf);
 }
 
+static void dump(void);
 static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
 {
     char buf[256];
@@ -95,6 +96,7 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
             e->ContextRecord->Eax, e->ContextRecord->Ecx, e->ContextRecord->Edx, e->ContextRecord->Esp);
     out(buf);
     walk((void **)e->ContextRecord->Ebp);
+    dump();
     sprintf(buf, "SKIPPED_INITS %d\n", g_skipped);
     out(buf);
     ExitProcess(0xc5);
@@ -105,7 +107,7 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
    EBP walk are logged as HANG, so a hang (endless loop, modal dialog) shows where it is. */
 static HANDLE g_main;
 
-/* GTA_DUMP="c33994,d19020" (hex addresses, test only): their dwords are logged as DUMP on a HANG */
+/* GTA_DUMP="c33994,d19020" (hex addresses, test only): their dwords are logged as DUMP on a HANG or CRASH */
 static void dump(void)
 {
     char v[256], buf[64], *t, *ctx;
@@ -204,6 +206,33 @@ static DWORD WINAPI autokeys(void *unused)
     return 0;
 }
 
+/* GTA_WATCH="9e0cb0" (hex address in our exe, test only): its page is made read-only; every write to
+   the dword is logged as WATCH with the writing EIP and the EBP walk (first 16), other writes to the
+   page go through (the page is unprotected for one single step). */
+static unsigned g_watch, g_watch_n;
+static LONG WINAPI on_watch(EXCEPTION_POINTERS *e)
+{
+    char buf[128];
+    DWORD old;
+    EXCEPTION_RECORD *x = e->ExceptionRecord;
+    void *page = (void *)(g_watch & ~0xfff);
+    if (x->ExceptionCode == EXCEPTION_SINGLE_STEP) {
+        VirtualProtect(page, 0x1000, PAGE_READONLY, &old);
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    if (x->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || x->NumberParameters < 2 || x->ExceptionInformation[0] != 1 ||
+        (x->ExceptionInformation[1] & ~0xfff) != (ULONG_PTR)page)
+        return EXCEPTION_CONTINUE_SEARCH;
+    if ((x->ExceptionInformation[1] & ~3) == g_watch && g_watch_n++ < 16) {
+        sprintf(buf, "WATCH write by %08x\n", e->ContextRecord->Eip);
+        out(buf);
+        walk((void **)e->ContextRecord->Ebp);
+    }
+    VirtualProtect(page, 0x1000, PAGE_READWRITE, &old);
+    e->ContextRecord->EFlags |= 0x100;
+    return EXCEPTION_CONTINUE_EXECUTION;
+}
+
 static int __cdecl rt_init(void)
 {
     char v[16];
@@ -214,6 +243,12 @@ static int __cdecl rt_init(void)
         DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_main, 0, FALSE,
                         DUPLICATE_SAME_ACCESS);
         CreateThread(NULL, 0, watchdog, (void *)(size_t)atoi(v), 0, NULL);
+    }
+    if (GetEnvironmentVariableA("GTA_WATCH", v, sizeof v)) {
+        DWORD old;
+        g_watch = strtoul(v, NULL, 16) & ~3;
+        AddVectoredExceptionHandler(1, on_watch);
+        VirtualProtect((void *)(g_watch & ~0xfff), 0x1000, PAGE_READONLY, &old);
     }
     if (GetEnvironmentVariableA("GTA_AUTOKEYS", g_keys, sizeof g_keys))
         CreateThread(NULL, 0, autokeys, NULL, 0, NULL);

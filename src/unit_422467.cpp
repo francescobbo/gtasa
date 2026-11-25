@@ -208,9 +208,10 @@ void CUnk_422467_2::Func_43a7b0(float a0, float a1, float a2) { field_30 = a0 + 
 // 0x43a7f0
 void Func_43a7f0(float a0) { g_c0fd58 = a0; }
 
+extern char g_9e0c58[0x5c]; // 0x9e0c58
 // 0x43a850
 void Func_43a850() {
-    memset((void*)0x9e0c58, 0, 92);
+    memset(g_9e0c58, 0, sizeof g_9e0c58);
     Func_75cb70();
     g_c0fd58 = 1.0f;
     g_9e0c38 = 0;

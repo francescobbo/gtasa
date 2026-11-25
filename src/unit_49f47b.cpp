@@ -226,6 +226,16 @@ CUnk_49f47b* CUnk_49f47b::Func_4a2ea0(char a0) {
 // 0x4a3090
 void Func_4a3090() { g_b12588 = 0; g_b1258c = 0; }
 
+struct CPreRenderEntry_4a3 { void* entity; int value; };
+extern CPreRenderEntry_4a3 gPreRenderList_b120d8[]; // 0xb120d8
+extern int gPreRenderCount_b12588;                 // 0xb12588
+// 0x4a30d0
+void AddPreRenderEntity_4a30d0(void* e) {
+    gPreRenderList_b120d8[gPreRenderCount_b12588].entity = e;
+    gPreRenderList_b120d8[gPreRenderCount_b12588].value = 0;
+    gPreRenderCount_b12588++;
+}
+
 // 0x4a31b0
 void Func_4a31b0(int a0) { Func_766a40(a0); }
 

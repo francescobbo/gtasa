@@ -232,6 +232,19 @@ int Func_4cef70(int a0) {
     return a0;
 }
 
+struct CModelVirt_4cf1 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10();
+    virtual char* CreateInstance(); }; // slot 11 (+0x2c)
+// a new instance of the clump with its frame matrix (+0x10 of the frame) set from m (0 without a clump)
+// 0x4cf160
+void* CClumpModelInfo::Vfunc10(int m) {
+    if (!*(void**)((char*)this + 0x1c))
+        return 0;
+    char* c = ((CModelVirt_4cf1*)this)->CreateInstance();
+    memcpy(*(char**)(c + 4) + 0x10, (void*)m, 0x40);
+    return c;
+}
+
 // CClumpModelInfo::SetAnimFile: keeps a copy of the name (+0x20) unless it is "null"
 // 0x4cf260
 void CClumpModelInfo::Vfunc12(int a0) {
@@ -382,6 +395,8 @@ struct CModelInfoSlot_4cea20 {
     void SetColModel(void* col, bool owns);     // 0x4cebb0
     void Add2dEffect(void* fx);                 // 0x4ced30
     void SetupVehicleUpgradeFlags(const char* name); // 0x4ce530
+    char* Get2dEffect(int i);                  // 0x4cec80
+    void DeleteCollision();                    // 0x4cec50
     void* const* vtbl; // +0x0
     int   field_4;
     short field_8;     // +0x8: 0
@@ -457,7 +472,9 @@ CPedModelInfoSlot::CPedModelInfoSlot() {
 // 0x4cf980
 CVehicleModelInfoSlot::~CVehicleModelInfoSlot() { vtbl = gVtbl_CBaseModelInfo_8a5714; }
 
-struct CColModel_4d0 { ~CColModel_4d0(); };       // 0x41a480
+struct CColModel_4d0 {
+    ~CColModel_4d0(); // 0x41a480
+};
 void ColModelDelete_41a9c0(void* p);              // 0x41a9c0: CColModel operator delete (pool)
 // frees the hit col model (+0x34)
 // 0x4d0490
@@ -743,3 +760,47 @@ void CClumpModelInfo::Vfunc13() {
     operator delete(f);
     *(int*)&f = i;
 }
+
+extern char* g_cc60d0_4ce;           // 0xcc60d0: rw plugin offset of the 2d effects in a geometry
+void* GetFirstAtomic_7616f0(void* clump); // 0x7616f0
+// 2d effect i of the model: first the geometry's own (from the rw object), then the store's
+// 0x4cec80
+char* CModelInfoSlot_4cea20::Get2dEffect(int i) {
+    CBaseModelInfo* m = (CBaseModelInfo*)this;
+    unsigned n = *((unsigned char*)this + 0xd);
+    int geo = 0;
+    char* rw = *(char**)((char*)this + 0x1c);
+    void* atomic = 0;
+    if ((m->Vfunc9() == 1 && (atomic = rw) != 0) ||
+        (m->Vfunc9() == 2 && rw && (atomic = GetFirstAtomic_7616f0(rw)) != 0)) {
+        geo = *(int*)((char*)atomic + 0x18);
+        if (*(int**)(g_cc60d0_4ce + geo))
+            n -= **(int**)(g_cc60d0_4ce + geo);
+    }
+    if (i < (int)n)
+        return (char*)Func_4cfac0() + (*(short*)((char*)this + 0xe) + i) * 0x40 + 4;
+    return (i - n) * 0x40 + 4 + *(char**)(g_cc60d0_4ce + geo);
+}
+
+struct CColModel_4ce {
+    ~CColModel_4ce(); // 0x41a480
+    char b[0x30];
+};
+void ColModelDelete_4ce(void* p); // 0x41a9c0
+// frees the col model if this model info owns it (flag 0x80)
+// 0x4cec50
+void CModelInfoSlot_4cea20::DeleteCollision() {
+    CColModel_4ce* c = *(CColModel_4ce**)((char*)this + 0x14);
+    if (c && (*((unsigned char*)this + 0x12) & 0x80)) {
+        c->~CColModel_4ce();
+        ColModelDelete_4ce(c);
+    }
+    *(void**)((char*)this + 0x14) = 0;
+}
+
+// 0x4cf770
+int CClumpModelInfo::Vfunc15() { return *(int*)((char*)this + 0x14); }
+
+// anim file index (+0x20)
+// 0x4cf7a0
+int CClumpModelInfo::Vfunc14() { return *(int*)((char*)this + 0x20); }

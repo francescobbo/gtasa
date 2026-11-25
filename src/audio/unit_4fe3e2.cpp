@@ -51,7 +51,10 @@ public:
     bool Func_4eb8f0();         // 0x4eb8f0
     CAEDataStream* Func_4eb9c0(int track); // 0x4eb9c0: open a track's data stream
 };
-struct CClass_bfaf34_4fe820 { CAEStreamingDecoder* Func_4ffa40(int track); }; // 0x4ffa40: user track decoder
+// user track decoder
+struct CClass_bfaf34_4fe820 {
+    CAEStreamingDecoder* Func_4ffa40(int track); // 0x4ffa40
+};
 extern CClass_bfaf34_4fe820 gObj_bfaf34_4fe820; // 0xbfaf34
 struct CStreamChannelExtra_4fe820 {              // CAEStreamingChannel members used here
     void Func_4fd7e0(CAEStreamingDecoder* next); // 0x4fd7e0

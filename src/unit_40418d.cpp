@@ -62,6 +62,39 @@ struct CIplPool_405a00 : ObjectPool<CIplDef_405> {
     bool ownsArrays; // +0x10
 };
 extern CIplPool_405a00* gIplPool_95bbbc_404; // 0x95bbbc
+// grows this rect (left, bottom, right, top) by r
+struct CRect_404 {
+    CRect_404* Include(const CRect_404* r);
+    float left, bottom, right, top;
+};
+// 0x404200
+CRect_404* CRect_404::Include(const CRect_404* r) {
+    if (r->left < left)
+        left = r->left;
+    if (right < r->right)
+        right = r->right;
+    if (r->top < top)
+        top = r->top;
+    if (bottom < r->bottom)
+        bottom = r->bottom;
+    return this;
+}
+
+extern void** gLodArrays_95bb18[]; // 0x95bb18
+extern int gNumLodArrays_95bb10;   // 0x95bb10
+// a new array of n entity pointers; returns its index
+// 0x404810
+int NewLodArray_404810(int n) {
+    void** a = new void*[n];
+    int i = gNumLodArrays_95bb10;
+    gLodArrays_95bb18[i] = a;
+    gNumLodArrays_95bb10 = i + 1;
+    return i;
+}
+
+// 0x404850
+void** GetLodArray_404850(int i) { return gLodArrays_95bb18[i]; }
+
 // IPL slot by name (-1 if none)
 // 0x404ba0
 int FindIplSlot_404ba0(const char* name) {
@@ -82,6 +115,76 @@ struct CQuadTreeNode_404 {
 };
 extern CQuadTreeNode_404* gIplQuadTree_404;  // 0x95bbb8
 extern void** gIplEntityEnd_95bb0c;          // 0x95bb0c: where the streamed IPLs append entities
+struct CEntityPoolBase_404 { char* objects; };
+extern CEntityPoolBase_404* gBuildingPool_404; // 0xc018b0
+extern CEntityPoolBase_404* gDummyPool_404;    // 0xc018b8
+struct CEntityPoolFull_404 {
+    char* objects;
+    unsigned char* flags;
+    int size;
+    int firstFree;
+};
+extern CEntityPoolFull_404* gBuildingPoolF_404; // 0xc018b0
+extern CEntityPoolFull_404* gObjectPoolF_404;   // 0xc018b4
+extern CEntityPoolFull_404* gDummyPoolF_404;    // 0xc018b8
+struct CEntityDel_404 { virtual void* DeletingDtor(unsigned flags); };
+void WorldRemove_404(void* e);                  // 0x57c480
+void WorldAdd_404(void* e);                     // 0x57c410
+void RemoveCarGeneratorsForIpl_404(unsigned char ipl); // 0x6f4570
+// deletes the IPL slot's buildings, objects (their dummies go back into the world) and dummies
+// 0x404c00
+void RemoveIpl_404c00(int slot) {
+    CEntityPoolFull_404* bp = gBuildingPoolF_404;
+    CEntityPoolFull_404* op = gObjectPoolF_404;
+    CEntityPoolFull_404* dp = gDummyPoolF_404;
+    CIplDef_405* d = gIplPool_95bbbc_404->flags[slot].free ? 0 : &gIplPool_95bbbc_404->objects[slot];
+    *((char*)d + 0x2d) = 0;
+    for (int i = d->minBuilding; i <= d->maxBuilding; i++) {
+        char* e = (bp->flags[i] & 0x80) ? 0 : bp->objects + i * 0x38;
+        if (e && (unsigned char)e[0x2e] == (unsigned)slot) {
+            WorldRemove_404(e);
+            ((CEntityDel_404*)e)->DeletingDtor(1);
+        }
+    }
+    for (int i = 0; i < op->size; i++) {
+        char* e = (op->flags[i] & 0x80) ? 0 : op->objects + i * 0x19c;
+        if (e && (unsigned char)e[0x2e] == (unsigned)slot) {
+            if (*(void**)(e + 0x170))
+                WorldAdd_404(*(void**)(e + 0x170));
+            WorldRemove_404(e);
+            ((CEntityDel_404*)e)->DeletingDtor(1);
+        }
+    }
+    for (int i = d->minDummy; i <= d->maxDummy; i++) {
+        char* e = (dp->flags[i] & 0x80) ? 0 : dp->objects + i * 0x38;
+        if (e && (unsigned char)e[0x2e] == (unsigned)slot) {
+            WorldRemove_404(e);
+            ((CEntityDel_404*)e)->DeletingDtor(1);
+        }
+    }
+    RemoveCarGeneratorsForIpl_404((unsigned char)slot);
+}
+
+// widens the IPL slot's building / dummy pool index range by the entity
+// 0x404da0
+void AddEntityToIplRange_404da0(int slot, char* e) {
+    CIplDef_405* d = gIplPool_95bbbc_404->flags[slot].free ? 0 : &gIplPool_95bbbc_404->objects[slot];
+    unsigned char type = e[0x36] & 7;
+    if (type == 1) {
+        int i = (int)(e - gBuildingPool_404->objects) / 0x38;
+        if (i < d->minBuilding)
+            d->minBuilding = (short)i;
+        if (d->maxBuilding < i)
+            d->maxBuilding = (short)i;
+    } else if (type == 5) {
+        int i = (int)(e - gDummyPool_404->objects) / 0x38;
+        if (i < d->minDummy)
+            d->minDummy = (short)i;
+        if (d->maxDummy < i)
+            d->maxDummy = (short)i;
+    }
+}
+
 // the binary <name>_streamN IPLs of a text IPL: given its lod array and interior flag, then loaded
 // now (or their bounds taken from the cache and put in the quad tree); returns how many entities
 // were appended after end
@@ -155,6 +258,31 @@ void RemoveRelatedIpls_405210(int lodArray) {
             RemoveModel_408cd0(i + 0x62a7);
 }
 
+void RemoveModel_4058(int id); // 0x408cd0
+// IPL slots 1..255 without bounds yet: loaded once (and removed again) to compute them, or their
+// bounds taken from the cache; then put in the quad tree
+// 0x405870
+void LoadMissingIplBounds_405870() {
+    for (int i = 1; i < 0x100; i++) {
+        if (gIplPool_95bbbc_404->flags[i].free)
+            continue;
+        CIplDef_405* d = &gIplPool_95bbbc_404->objects[i];
+        if (!d || !(d->right < d->left || d->bottom < d->top))
+            continue;
+        if (!ColAccelIsCached_404()) {
+            RequestModel_408b00(i + 0x62a7, 0x18);
+            LoadAllRequestedModels_40fc00(true);
+            RemoveModel_4058(i + 0x62a7);
+        } else {
+            CIplDefCopy_404 c;
+            CIplDefCopy_404 t = *GetCachedIplDef_5cd520(&c, i);
+            *(CIplDefCopy_404*)d = t;
+            *((char*)d + 0x2d) = 0;
+            gIplQuadTree_404->AddItem(d, d);
+        }
+    }
+}
+
 // 0x405a00
 CIplPool_405a00::CIplPool_405a00(int n, const char*) {
     objects = (CIplDef_405*)operator new[](n * 0x34);
@@ -203,6 +331,84 @@ extern char g_95bb14_405;                      // 0x95bb14
 extern CQuadTreeNode_405* gIplQuadTree_95bbb8; // 0x95bbb8
 extern int g_95bb10_405; // 0x95bb10
 extern int g_95bb0c_405; // 0x95bb0c
+struct CFileObjectInstance_405;
+struct CEntityVirt_405 { virtual void v0(); virtual void v1(); virtual void Add(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual CRect_404* GetBoundRect(CRect_404* r); }; // Add: slot 2 (+8), GetBoundRect: slot 9 (+0x24)
+char* CreateEntityForInstance_405(CFileObjectInstance_405* inst, const char* name); // 0x548020
+void* LoadObjectInstance_405(const char* line);                                  // 0x548620
+char* ReadLineFromBuffer_547070(char** buf, int* size);                          // 0x547070
+extern char* gModelInfos_405[20000]; // 0xb12818
+// lod pointer from the slot's lod array (the entity is counted as one of the lod's children)
+static void LinkLod_405(char* e, char** lods) {
+    if (*(int*)(e + 0x30) == -1)
+        *(int*)(e + 0x30) = 0;
+    else {
+        char* lod = lods[*(int*)(e + 0x30)];
+        *(char**)(e + 0x30) = lod;
+        lod[0x34]++;
+        if (gIplEntityEnd_95bb0c)
+            *gIplEntityEnd_95bb0c++ = e;
+    }
+}
+// first load of a streamed IPL: entities created and added, and the slot's bounds computed
+// 0x405cc0
+bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
+    CIplDef_405* d = gIplPool_95bbbc_404->flags[slot].free ? 0 : &gIplPool_95bbbc_404->objects[slot];
+    bool inInst = false;
+    char** lods = 0;
+    if (d->field_2a != -1)
+        lods = (char**)gLodArrays_95bb18[d->field_2a];
+    if (!strncmp(data, "bnry", 4)) {
+        short n = *(short*)(data + 4);
+        if (n > 0) {
+            *(char**)(data + 0x1c) = data + *(int*)(data + 0x1c);
+            for (unsigned i = 0; i < (unsigned)n; i++) {
+                char* e = CreateEntityForInstance_405((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0);
+                e[0x2e] = (char)slot;
+                LinkLod_405(e, lods);
+                if (*(float*)(gModelInfos_405[*(short*)(e + 0x22)] + 0x18) > 150.0f)
+                    d->field_31 = 1;
+                ((CEntityVirt_405*)e)->Add();
+                AddEntityToIplRange_404da0(slot, e);
+                CRect_404 r;
+                CRect_404* b = ((CEntityVirt_405*)e)->GetBoundRect(&r);
+                if (b->left < d->left)
+                    d->left = b->left;
+                if (d->right < b->right)
+                    d->right = b->right;
+                if (b->top < d->top)
+                    d->top = b->top;
+                if (d->bottom < b->bottom)
+                    d->bottom = b->bottom;
+            }
+            return true;
+        }
+    } else {
+        for (char* l = ReadLineFromBuffer_547070(&data, &size); l; l = ReadLineFromBuffer_547070(&data, &size)) {
+            if (!*l || *l == '#')
+                continue;
+            if (inInst) {
+                if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
+                    inInst = false;
+                else {
+                    char* e = (char*)LoadObjectInstance_405(l);
+                    e[0x2e] = (char)slot;
+                    LinkLod_405(e, lods);
+                    if (*(float*)(gModelInfos_405[*(short*)(e + 0x22)] + 0x18) > 150.0f)
+                        d->field_31 = 1;
+                    ((CEntityVirt_405*)e)->Add();
+                    AddEntityToIplRange_404da0(slot, e);
+                    CRect_404 r;
+                    ((CRect_404*)d)->Include(((CEntityVirt_405*)e)->GetBoundRect(&r));
+                }
+            } else if (l[0] == 'i' && l[1] == 'n' && l[2] == 's' && l[3] == 't')
+                inInst = true;
+        }
+    }
+    return true;
+}
+
 // IPL store: the slot pool, the "generic" slot, and a 3-level quad tree over the map
 // 0x405f90
 void Func_405f90() {
@@ -221,6 +427,82 @@ void Func_405f90() {
     g_95bb10_405 = 0;
     g_95bb0c_405 = 0;
     gIplQuadTree_95bbb8 = n;
+}
+
+struct CFileCarGenerator_405;
+void AddCarGenerator_547920(CFileCarGenerator_405* c, int slot); // 0x547920
+void StoreIplBounds_5cd500(int slot, CIplDefCopy_404 def); // 0x5cd500
+// a streamed IPL: entities created, linked to their lods and added; parked car generators added.
+// The first time (no bounds yet) the bounds are computed, grown, cached and put in the quad tree.
+// 0x406140
+bool LoadIpl_406140(int slot, char* data, int size) {
+    CIplDef_405* d = gIplPool_95bbbc_404->flags[slot].free ? 0 : &gIplPool_95bbbc_404->objects[slot];
+    if (!(d->left <= d->right && d->top <= d->bottom)) {
+        bool ok = LoadIplAndBounds_405cc0(slot, data, size);
+        if (ok) {
+            float m = d->field_31 ? 350.0f : 200.0f;
+            d->left -= m;
+            d->right += m;
+            d->top -= m;
+            d->bottom += m;
+            StoreIplBounds_5cd500(slot, *(CIplDefCopy_404*)d);
+            gIplQuadTree_404->AddItem(d, d);
+        }
+        *((char*)d + 0x2d) = 1;
+        return ok;
+    }
+    bool inInst = false;
+    char** lods = 0;
+    if (d->field_2a != -1)
+        lods = (char**)gLodArrays_95bb18[d->field_2a];
+    if (!strncmp(data, "bnry", 4)) {
+        if (*(short*)(data + 4) > 0) {
+            *(char**)(data + 0x1c) = data + *(int*)(data + 0x1c);
+            for (unsigned i = 0; i < (unsigned)*(short*)(data + 4); i++) {
+                char* e = CreateEntityForInstance_405((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0);
+                e[0x2e] = (char)slot;
+                if (*(int*)(e + 0x30) == -1)
+                    *(int*)(e + 0x30) = 0;
+                else {
+                    char* lod = lods[*(int*)(e + 0x30)];
+                    *(char**)(e + 0x30) = lod;
+                    lod[0x34]++;
+                }
+                ((CEntityVirt_405*)e)->Add();
+                AddEntityToIplRange_404da0(slot, e);
+            }
+        }
+        if (*(short*)(data + 0x14) > 0) {
+            *(char**)(data + 0x3c) = data + *(int*)(data + 0x3c);
+            for (unsigned i = 0; i < (unsigned)*(short*)(data + 0x14); i++)
+                AddCarGenerator_547920((CFileCarGenerator_405*)(*(char**)(data + 0x3c) + i * 0x30), slot);
+        }
+    } else {
+        for (char* l = ReadLineFromBuffer_547070(&data, &size); l; l = ReadLineFromBuffer_547070(&data, &size)) {
+            if (!*l || *l == '#')
+                continue;
+            if (inInst) {
+                if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
+                    inInst = false;
+                else {
+                    char* e = (char*)LoadObjectInstance_405(l);
+                    e[0x2e] = (char)slot;
+                    if (*(int*)(e + 0x30) == -1)
+                        *(int*)(e + 0x30) = 0;
+                    else {
+                        char* lod = lods[*(int*)(e + 0x30)];
+                        *(char**)(e + 0x30) = lod;
+                        lod[0x34]++;
+                    }
+                    ((CEntityVirt_405*)e)->Add();
+                    AddEntityToIplRange_404da0(slot, e);
+                }
+            } else if (l[0] == 'i' && l[1] == 'n' && l[2] == 's' && l[3] == 't')
+                inInst = true;
+        }
+    }
+    *((char*)d + 0x2d) = 1;
+    return true;
 }
 
 // GetFileSize of the handle in slot 0.
@@ -494,6 +776,13 @@ void RequestTxd_4072a0(int slot, int flags) { RequestModel_408b00(slot + 20000, 
 // 0x4072c0
 void RequestAnim_4072c0(int block, int flags) { RequestModel_408b00(block + 0x63e7, flags); }
 
+// random int in [lo, hi) from rand()
+// 0x407320
+int RandomRange_407320(int lo, int hi) {
+    float r = (rand() & 0xffff) * 3.0517578125e-05;
+    return (int)(r * (hi - lo)) + lo;
+}
+
 // 0x407630
 void CStreamingInfo_407::Init() {
     prev = -1;
@@ -662,6 +951,9 @@ static int AddImage_408720(const char* name) {
 struct CTxdDef_408 { void* txd; short refs; short parent; unsigned hash; };
 struct CTxdPool_408 { CTxdDef_408* objects; unsigned char* flags; };
 extern CTxdPool_408* gTxdPool_408; // 0xd14018
+// 0x408200
+void Func_408200() {}
+
 // a txd's parent slot (a free slot reads through NULL, sic)
 // 0x4086d0
 int GetTxdParent_4086d0(int slot) {
@@ -1010,6 +1302,86 @@ void  Func_4dde40();                                      // 0x4dde40
 void  LoadCarRecording_45ef00(void* stream, int id, int size); // 0x45ef00
 void  LoadStreamedScript_476040(void* stream, int id);    // 0x476040
 extern char gAnimBlockLoaded_bd4ba0[][0x20];              // 0xbd4ba0: +0 of each 0x20-byte anim block (+0x10 of the record)
+// the model may be removed again: off the "keep" flag (2); already loaded ones go back on the
+// loaded list, others are removed unless still wanted (8)
+// 0x40a060
+void SetModelIsDeletable_40a060(int id) {
+    CStreamingInfo_407& s = gStreamingInfo_408[id];
+    s.flags &= 0xfd;
+    if (s.flags & 4)
+        return;
+    if (s.loadState == 1) {
+        if (s.next == -1)
+            s.AddToList(gLoadedList_95c848);
+    } else if (!(s.flags & 8))
+        RemoveModel_408cd0(id);
+}
+
+extern char* gModelInfos_40a[20000]; // 0xb12818
+// the same for the model's txd
+// 0x40a0c0
+void SetModelTxdIsDeletable_40a0c0(int id) {
+    int t = *(short*)(gModelInfos_40a[id] + 10) + 20000;
+    CStreamingInfo_407& s = gStreamingInfo_408[t];
+    s.flags &= 0xfd;
+    if (s.flags & 4)
+        return;
+    if (s.loadState == 1) {
+        if (s.next == -1)
+            s.AddToList(gLoadedList_95c848);
+    } else if (!(s.flags & 8))
+        RemoveModel_408cd0(t);
+}
+
+// 0x40a5b0
+void Func_40a5b0() {
+    RequestModel_408b00(0x15a, 2);
+    RequestModel_408b00(0x14e, 2);
+    RequestModel_408b00(0x159, 2);
+}
+
+extern int gCopCars_914080[5];   // 0x914080
+extern int gCopPeds_914094[5];   // 0x914094
+extern int g_bffbe4_40a;         // 0xbffbe4
+extern char g_9dd09a_40a;        // 0x9dd09a
+extern char g_9dd09b_40a;        // 0x9dd09b
+extern unsigned g_9dd09c_40a;    // 0x9dd09c
+extern unsigned gTimeInMs_40a;   // 0xc0fd74
+char* FindPlayerPed_40a(int i);  // 0x560f00
+// keeps the cop ped and car of the level loaded (with wanted level <= 2 the level switches to the
+// country-cop set 4 now and then), the other levels' ones may go
+// 0x40a5e0
+void StreamCopModels_40a5e0(int level) {
+    if (g_bffbe4_40a)
+        return;
+    if (!FindPlayerPed_40a(-1) || *(int*)(FindPlayerPed_40a(-1) + 0x2c) > 2 || !level || g_9dd09b_40a)
+        g_9dd09a_40a = 0;
+    else {
+        unsigned t = gTimeInMs_40a;
+        if (g_9dd09c_40a < gTimeInMs_40a) {
+            g_9dd09a_40a = !g_9dd09a_40a;
+            g_9dd09c_40a = RandomRange_407320(30000, 50000) + t;
+        }
+        if (g_9dd09a_40a)
+            level = 4;
+    }
+    if (gStreamingInfo_408[gCopPeds_914094[level]].loadState == 1 &&
+        gStreamingInfo_408[gCopCars_914080[level]].loadState == 1) {
+        for (int i = 0; i < 4; i++) {
+            if (i == level)
+                continue;
+            if (level != 4) {
+                SetModelIsDeletable_40a060(gCopPeds_914094[i]);
+                SetModelTxdIsDeletable_40a0c0(gCopPeds_914094[i]);
+            }
+            SetModelIsDeletable_40a060(gCopCars_914080[i]);
+            SetModelTxdIsDeletable_40a0c0(gCopCars_914080[i]);
+        }
+    }
+    RequestModel_408b00(gCopPeds_914094[level], 2);
+    RequestModel_408b00(gCopCars_914080[level], 2);
+}
+
 // turns a read buffer into the model / txd / col / ipl / nodes / anim / carrec / script it holds
 // 0x40d890
 bool ConvertBufferToObject_40d890(char* buf, int id) {
@@ -1223,6 +1595,12 @@ void RequestModelStream_40dd60(int ch) {
     c.retries = 0;
     if (g_9dd0a0_40d)
         g_9dd0a0_40d = 0;
+}
+
+// 0x40e580
+void Func_40e580() {
+    RequestModel_408b00(7, 2);
+    StreamCopModels_40a5e0(1);
 }
 
 // frees streaming memory until `size` more bytes fit
@@ -1722,6 +2100,9 @@ void RemoveCol_41b4c0(int slot) {
     }
 }
 
+// 0x41b590
+CColDef_41b* GetColDef_41b590(int slot) { return gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot]; }
+
 // widens the col slot's model id range by id
 // 0x41b5b0
 void IncludeModelIndex_41b5b0(int slot, int id) {
@@ -1730,6 +2111,19 @@ void IncludeModelIndex_41b5b0(int slot, int id) {
         d->minId = (short)id;
     if (d->maxId < id)
         d->maxId = (short)id;
+}
+
+extern CStreamingInfo_407 gStreamingInfo_41bb[26316]; // 0x95c8a0
+// removes every col file that is not kept (streaming flags 2 / 4)
+// 0x41bbb0
+void RemoveUnusedCollision_41bbb0() {
+    CColPool_41bd30* p = gColPool_9e055c;
+    for (int i = 1; i < 0xff; i++) {
+        if (!p->flags[i].free && &p->objects[i] && !(gStreamingInfo_41bb[i + 25000].flags & 6)) {
+            RemoveModel_408cd0(i + 25000);
+            p = gColPool_9e055c;
+        }
+    }
 }
 
 // loads every collision file once (request, load, remove), so the col models get their bounds
@@ -1742,6 +2136,36 @@ void LoadAllCollision_41bc10() {
             LoadAllRequestedModels_40fc00(false);
             RemoveModel_408cd0(i + 25000);
         }
+    }
+}
+
+void StoreColBounds_41b(CColDef_41b d);  // 0x5cd400
+void LoadColBounds_41b(CColDef_41b* d);  // 0x5cd490
+struct CQuadTreeNode_41b {
+    void AddItem(void* item, const void* rect); // 0x5688b0
+};
+extern CQuadTreeNode_41b* gColQuadTree_41b; // 0x9e0558
+// col slots 1..254: bounds grown by 120 and cached (or taken from the cache), then put in the quad tree
+// 0x41bc70
+void SetupColBounds_41bc70() {
+    CColPool_41bd30* p = gColPool_9e055c;
+    for (int i = 1; i < 0xff; i++) {
+        if (p->flags[i].free)
+            continue;
+        CColDef_41b* d = &p->objects[i];
+        if (!d)
+            continue;
+        if (ColAccelIsCached_404())
+            LoadColBounds_41b(d);
+        else {
+            d->left -= 120.0f;
+            d->right += 120.0f;
+            d->top -= 120.0f;
+            d->bottom += 120.0f;
+            StoreColBounds_41b(*d);
+        }
+        gColQuadTree_41b->AddItem(d, d);
+        p = gColPool_9e055c;
     }
 }
 

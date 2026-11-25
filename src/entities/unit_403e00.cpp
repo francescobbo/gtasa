@@ -7,11 +7,13 @@ extern CUnk_403e00* g_c018b0; // 0xc018b0
 
 class CUnk_403e00 { // placeholder: class unknown (row 0x403e00)
 public:
-    void Func_403fd0(); // 0x403fd0
+    void* Func_403fd0(); // pool New (0x38-byte objects)
     bool Func_403f40(int a0);
     void Func_403fb0(int a0, char a1);
-    char pad_0[0x4];
+    char* field_0;      // +0x0 objects
     PoolFlags* field_4; // +0x4
+    int field_8;        // +0x8 size
+    int field_c;        // +0xc first free
 };
 
 class CUnk_403e00_2 { // placeholder: class unknown (row 0x403e00)
@@ -31,6 +33,23 @@ public:
     char pad_4[0x14];
     int field_18; // +0x18
 };
+
+extern void* const gVtbl_CBuilding_8a176c[]; // 0x8a176c
+struct CEntity_403 {
+    CEntity_403(); // 0x5423e0
+    char b[0x38];
+};
+struct CBuilding_403 : CEntity_403 {
+    CBuilding_403();
+};
+// CBuilding: an entity of type 1 that uses collision
+// 0x403e00
+CBuilding_403::CBuilding_403() {
+    unsigned char t = b[0x36];
+    *(unsigned*)(b + 0x1c) |= 1;
+    b[0x36] = (t & 0xf9) | 1;
+    *(void* const**)b = gVtbl_CBuilding_8a176c;
+}
 
 // 0x403e40
 void CEntity::Vfunc10() {}
@@ -84,5 +103,61 @@ void CUnk_403e00_2::Func_403f80(int a0, char a1) {
 // 0x403fb0
 void CUnk_403e00::Func_403fb0(int a0, char a1) { field_4[a0].id = a1; }
 
+// next free slot after the last one handed out, wrapping once; 0 when full (see include/Pool.h)
+// 0x403fd0
+void* CUnk_403e00::Func_403fd0() {
+    bool wrapped = false;
+    do {
+        if (++field_c == field_8) {
+            field_c = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!field_4[field_c].free);
+    field_4[field_c].free = 0;
+    field_4[field_c].id++;
+    return field_0 + field_c * 0x38;
+}
+
+// operator new of the pooled class (returns the slot)
 // 0x4040a0
-void Func_4040a0() { g_c018b0->Func_403fd0(); }
+void* Func_4040a0(size_t) { return g_c018b0->Func_403fd0(); }
+
+struct CBuildingDtor_404 {
+    void* DeletingDtor(unsigned flags);
+};
+struct CEntityDtor_404 {
+    void Destroy(); // 0x545c80 (~CEntity)
+};
+struct CBuildingPool_404 {
+    char* objects;
+    unsigned char* flags;
+    int size;
+    int firstFree;
+};
+extern CBuildingPool_404* gBuildingPool_4041; // 0xc018b0
+// CBuilding operator delete: back to the building pool
+// 0x4040b0
+void BuildingDelete_4040b0(void* e) {
+    CBuildingPool_404* p = gBuildingPool_4041;
+    int i = (int)((char*)e - p->objects) / 0x38;
+    p->flags[i] |= 0x80;
+    if (i < p->firstFree)
+        p->firstFree = i;
+}
+
+// CBuilding scalar deleting destructor (back to the building pool)
+// 0x404140
+void* CBuildingDtor_404::DeletingDtor(unsigned flags) {
+    ((CEntityDtor_404*)this)->Destroy();
+    if (flags & 1) {
+        CBuildingPool_404* p = gBuildingPool_4041;
+        int i = (int)((char*)this - p->objects) / 0x38;
+        p->flags[i] |= 0x80;
+        if (i < p->firstFree)
+            p->firstFree = i;
+    }
+    return this;
+}
+

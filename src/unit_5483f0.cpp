@@ -7,6 +7,7 @@
 #include <windows.h>
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
+extern const float g_flt_8a32dc; // 0x8a32dc
 
 // 0x54fbe0 clears one of these (0x270 bytes, a hole at +0x23c it doesn't touch); three globals.
 class CClass_c00050 {
@@ -148,6 +149,18 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
     return true;
 }
 
+struct CFileObjectInstance_54862 { float pos[3]; float rot[4]; int model; unsigned flags; int lod; };
+char* CreateEntityForInstance_548020(CFileObjectInstance_54862* inst, const char* name); // 0x548020
+// inst line: "id model area x y z qx qy qz qw lod"
+// 0x548620
+void* LoadObjectInstance_548620(const char* l) {
+    CFileObjectInstance_54862 inst;
+    char name[24];
+    sscanf(l, "%d %s %d %f %f %f %f %f %f %f %d", &inst.model, name, &inst.flags, &inst.pos[0], &inst.pos[1],
+           &inst.pos[2], &inst.rot[0], &inst.rot[1], &inst.rot[2], &inst.rot[3], &inst.lod);
+    return CreateEntityForInstance_548020(&inst, name);
+}
+
 // Current directory with a trailing backslash.
 // noinline: the original calls it from 0x54b8c0, so it probably sits in another object of this range.
 // 0x548680 target: ?Func_548680@@YAXXZ
@@ -175,11 +188,35 @@ void SetUserFilesWorkDir() {
     _chdir(gWorkDir);
 }
 
+// whole file into buf (null-terminated); its size or -1
+// 0x548830
+int FileLoad(const char* name, char* buf, int unused, const char* mode) {
+    FILE* f = fopen(name, mode);
+    if (!f)
+        return -1;
+    int n = 0, r;
+    do {
+        r = (int)fread(buf + n, 1, 0x4000, f);
+        if (r < 0)
+            return -1;
+        n += r;
+    } while (r == 0x4000);
+    buf[n] = 0;
+    fclose(f);
+    return n;
+}
+
 // 0x5488a0
 FILE* FileOpen(const char* name, const char* mode) { return fopen(name, mode); }
 
+// 0x5488b0
+FILE* FileOpenWrite(const char* name) { return fopen(name, "wb"); }
+
 // 0x5488f0
 int FileRead(FILE* f, void* buf, int size) { return fread(buf, 1, size, f); }
+
+// 0x548910
+int FileWrite(FILE* f, const void* buf, int size) { return (int)fwrite(buf, 1, size, f); }
 
 // fseek; true on failure.
 // 0x548930
@@ -355,7 +392,7 @@ extern int gField_ca3db4_54d;                  // 0xca3db4
 // 0x54da10
 bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a) {
     Func_734240();
-    Func_736da0(*(float*)0x8a32dc);
+    Func_736da0(g_flt_8a32dc);
     unsigned char clear[4] = {(unsigned char)r, (unsigned char)g, (unsigned char)b, (unsigned char)a};
     unsigned char fill[4] = {(unsigned char)r2, (unsigned char)g2, (unsigned char)b2, (unsigned char)a};
     float t = (float)tan(gField_94cc04 * 0.008726646192371845);
@@ -577,6 +614,9 @@ struct CControllerState_550010 {
     bool HasInput();
     short w[24];
 };
+// 0x54f140
+void Func_54f140() {}
+
 // any stick, button or d-pad input?
 // 0x54fb40
 bool CControllerState_550010::HasInput() {

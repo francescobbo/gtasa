@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "Pool.h"
+#include <new>
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 void Func_8326c0(int, int); // 0x8326c0
 void Func_830b90(int, int, int); // 0x830b90
@@ -466,14 +467,14 @@ template <class P, class T> static void InitPool(P* p, int n) {
 bool Func_5cd100() { return g_c510cc == 2; }
 
 struct CRect_5cd { float left, bottom, right, top; CRect_5cd() { left = top = 1000000.0f; bottom = right = -1000000.0f; } };
-struct CColDefCopy_5cd { CRect_5cd r; char rest[0x24]; }; // 0x34 bytes
-struct CIplDefCopy_5cd { CRect_5cd r; char rest[0x8]; };  // 0x18 bytes
+struct CIplBounds_5cd { CRect_5cd r; char rest[0x24]; }; // 0x34 bytes
+struct CColBounds_5cd { CRect_5cd r; char rest[0x8]; };  // 0x18 bytes
 struct CPoolRaw_5cd { void* objects; unsigned char* flags; int size; int firstFree; };
 extern CPoolRaw_5cd* gColModelPool_5cd;   // 0xc018bc
 extern int g_c510c8_5cd;                  // 0xc510c8: col model pool size
 extern void* g_c510c4_5cd;                // 0xc510c4: 0x100 bytes
-extern CColDefCopy_5cd* g_c510c0_5cd;     // 0xc510c0: 256 entries
-extern CIplDefCopy_5cd* g_c510bc_5cd;     // 0xc510bc: 256 entries
+extern CIplBounds_5cd* g_c510c0_5cd;     // 0xc510c0: 256 entries
+extern CColBounds_5cd* g_c510bc_5cd;     // 0xc510bc: 256 entries
 
 struct CColAccelEntry_5cd { int data[10]; int colSlot; char slot; char flag; char pad[2]; }; // 0x30
 extern CColAccelEntry_5cd* gColAccel_c510d0; // 0xc510d0
@@ -503,6 +504,87 @@ struct CModelInfo_5cd5 {
     void DeleteCollision();                  // 0x4cec50
     void SetColModel(void* col, bool owns);  // 0x4cebb0
 };
+// col def as copied into the level cache (0x2c by value; rect, model id range, flags)
+struct CColDefCopy_5cd4 {
+    float left, bottom, right, top;
+    char  pad_10[0x12];
+    short minId, maxId;
+    short pad_26, pad_28;
+    char  procedural, interior;
+};
+struct CColBoundsRec_5cd4 { float left, bottom, right, top; short minId, maxId; char procedural, interior; short pad; };
+extern CColBoundsRec_5cd4* gColBoundsCache_5cd4; // 0xc510bc
+extern int gColBoundsIndex_c510e4;               // 0xc510e4
+// records the next col slot's bounds in the level cache
+// 0x5cd400
+void StoreColBounds_5cd400(CColDefCopy_5cd4 d) {
+    CColBoundsRec_5cd4* r = &gColBoundsCache_5cd4[gColBoundsIndex_c510e4];
+    r->left = d.left;
+    r->bottom = d.bottom;
+    r->right = d.right;
+    r->top = d.top;
+    gColBoundsCache_5cd4[gColBoundsIndex_c510e4].minId = d.minId;
+    gColBoundsCache_5cd4[gColBoundsIndex_c510e4].maxId = d.maxId;
+    gColBoundsCache_5cd4[gColBoundsIndex_c510e4].procedural = d.procedural;
+    gColBoundsCache_5cd4[gColBoundsIndex_c510e4].interior = d.interior;
+    gColBoundsIndex_c510e4++;
+}
+
+// the next col slot's bounds from the level cache
+// 0x5cd490
+void LoadColBounds_5cd490(CColDefCopy_5cd4* d) {
+    CColBoundsRec_5cd4* r = &gColBoundsCache_5cd4[gColBoundsIndex_c510e4];
+    d->left = r->left;
+    d->bottom = r->bottom;
+    d->right = r->right;
+    d->minId = r->minId;
+    d->procedural = r->procedural;
+    d->top = r->top;
+    d->maxId = r->maxId;
+    d->interior = r->interior;
+    gColBoundsIndex_c510e4++;
+}
+
+FILE* FileOpenWrite_5cd(const char* name);                 // 0x5488b0
+int   FileWrite_5cd(FILE* f, const void* buf, int size);   // 0x548910
+int   FileClose_5cd(FILE* f);                              // 0x548970
+extern const char* gColAccelFile_943c08;                   // 0x943c08: "MODELS\CINFO.BIN"
+// end of the level-load cache: written out when it was being built (state 1), then freed
+// 0x5cd110
+void EndColAccelCache_5cd110() {
+    if (g_c510cc == 1) {
+        FILE* f = FileOpenWrite_5cd(gColAccelFile_943c08);
+        FileWrite_5cd(f, &gColAccelCount_c510d4, 4);
+        FileWrite_5cd(f, gColAccel_c510d0, gColAccelCount_c510d4 * 0x30);
+        FileWrite_5cd(f, &gColAccelIplFile_c510e0, 4);
+        FileWrite_5cd(f, gColAccelIplEnds_c510c4, gColAccelIplFile_c510e0 * 4);
+        FileWrite_5cd(f, g_c510c0_5cd, 0x3400);
+        FileWrite_5cd(f, &gColBoundsIndex_c510e4, 4);
+        FileWrite_5cd(f, g_c510bc_5cd, gColBoundsIndex_c510e4 * 0x18);
+        FileWrite_5cd(f, &gColAccelIplCount_c510dc, 4);
+        FileWrite_5cd(f, gColAccelIpl_c510d8, gColAccelIplCount_c510dc * 0x14);
+        FileClose_5cd(f);
+    }
+    if (gColAccelIpl_c510d8) {
+        operator delete[](gColAccelIpl_c510d8);
+        gColAccelIpl_c510d8 = 0;
+    }
+    if (gColAccel_c510d0) {
+        operator delete[](gColAccel_c510d0);
+        gColAccel_c510d0 = 0;
+    }
+    operator delete[](gColAccelIplEnds_c510c4);
+    gColAccelIplEnds_c510c4 = 0;
+    operator delete[](g_c510c0_5cd);
+    g_c510c0_5cd = 0;
+    operator delete[](g_c510bc_5cd);
+    g_c510bc_5cd = 0;
+    g_c510cc = 0;
+}
+
+// 0x5cd500
+void StoreIplBounds_5cd500(int slot, CIplBounds_5cd def) { g_c510c0_5cd[slot] = def; }
+
 // end of an IPL file for the col accel cache: replays its records (cached) or records where they end
 // 0x5cd550
 void ColAccelFinish_5cd550(void** ents, int) {
@@ -572,13 +654,13 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
     }
 }
 
-// level-load caches: 256 col-file and 256 IPL-file bound records (empty rects) and 0x100 bytes
+// level-load caches: 256 IPL-file (0x34) and 256 col-file (0x18) bound records (empty rects) and 0x100 bytes
 // 0x5cd7d0
 void Func_5cd7d0() {
     g_c510c8_5cd = gColModelPool_5cd->size;
     g_c510c4_5cd = operator new[](0x100);
-    g_c510c0_5cd = new CColDefCopy_5cd[256];
-    g_c510bc_5cd = new CIplDefCopy_5cd[256];
+    g_c510c0_5cd = new CIplBounds_5cd[256];
+    g_c510bc_5cd = new CColBounds_5cd[256];
 }
 
 // 0x5cd8a0
@@ -1015,6 +1097,81 @@ void LoadCollisionModelVer4_547ab0(char* buf, int size, CColModel_5cf* col, cons
 extern char gColBuffer_c510f0[];        // 0xc510f0
 void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
                        char level, char* text); // 0x5864d0
+unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2, float x3, float y3, float ztop,
+                                char type, int, const char* name, unsigned char flags); // 0x44a0c0
+// grge line: "x1 y1 z1 x2 y2 x3 y3 ztop flags type name"
+// 0x5cebe0
+void LoadGarage_5cebe0(const char* l) {
+    float x1, y1, z1, x2, y2, x3, y3, zt;
+    int flags, type;
+    char name[24];
+    if (sscanf(l, "%f %f %f %f %f %f %f %f %d %d %s", &x1, &y1, &z1, &x2, &y2, &x3, &y3, &zt, &flags, &type,
+               name) == 11)
+        AddGarage_44a0c0(x1, y1, z1, x2, y2, x3, y3, zt, (char)type, 0, name, (unsigned char)flags);
+}
+
+int GenerateNewPickup_5ce(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
+                          bool forced, const char* name); // 0x45b650
+// pickup line: "weapon x y z" (weapon ids to their pickup models; type 2: on a timer)
+// 0x5cee20
+void LoadPickup_5cee20(const char* l) {
+    int w;
+    float x, y, z;
+    if (sscanf(l, "%d %f %f %f", &w, &x, &y, &z) != 4)
+        return;
+    int m;
+    switch (w) {
+    case 4: m = 0x14b; break;
+    case 5: m = 0x14e; break;
+    case 6: m = 0x14f; break;
+    case 9: m = 0x14d; break;
+    case 10: m = 0x150; break;
+    case 0xb: m = 0x151; break;
+    case 0xc: m = 0x152; break;
+    case 0xd: m = 0x153; break;
+    case 0xe: m = 0x155; break;
+    case 0xf: m = 0x158; break;
+    case 0x10: m = 0x156; break;
+    case 0x11: m = 0x16b; break;
+    case 0x12: m = 0x15a; break;
+    case 0x13: m = 0x15b; break;
+    case 0x14: m = 0x15c; break;
+    case 0x15: m = 0x15d; break;
+    case 0x16: case 0x2d: m = 0x15f; break;
+    case 0x17: m = 0x174; break;
+    case 0x18: m = 0x160; break;
+    case 0x19: m = 0x161; break;
+    case 0x1a: m = 0x163; break;
+    case 0x1b: m = 0x164; break;
+    case 0x1c: m = 0x165; break;
+    case 0x1d: m = 0x166; break;
+    case 0x1f: m = 0x169; break;
+    case 0x20: case 0x2c: m = 0x16a; break;
+    case 0x21: m = 0x141; break;
+    case 0x22: m = 0x142; break;
+    case 0x23: m = 0x143; break;
+    case 0x24: m = 0x144; break;
+    case 0x25: m = 0x145; break;
+    case 0x26: m = 0x146; break;
+    case 0x27: m = 0x147; break;
+    case 0x28: m = 0x148; break;
+    case 0x29: m = 0x14a; break;
+    case 0x2b: m = 0x157; break;
+    case 0x2e: m = 0x167; break;
+    case 0x2f: m = 0x168; break;
+    case 0x30: m = 0x16c; break;
+    case 0x31: m = 0x16d; break;
+    case 0x32: m = 0x16e; break;
+    case 0x33: m = 0x16f; break;
+    case 0x34: m = 0x170; break;
+    case 0x35: m = 0x171; break;
+    case 0x36: m = 0x172; break;
+    case 0x37: m = 0x173; break;
+    default: return;
+    }
+    GenerateNewPickup_5ce(x, y, z, (short)m, 2, 0, 0, false, 0);
+}
+
 // zone line: "name type x1 y1 z1 x2 y2 z2 level text"
 // 0x5cf110
 void LoadZone_5cf110(const char* l) {
@@ -1023,6 +1180,60 @@ void LoadZone_5cf110(const char* l) {
     float x1, y1, z1, x2, y2, z2;
     if (sscanf(l, "%s %d %f %f %f %f %f %f %d %s", name, &type, &x1, &y1, &z1, &x2, &y2, &z2, &level, text) == 10)
         CreateZone_5864d0(name, type, x1, y1, z1, x2, y2, z2, (char)level, text);
+}
+
+struct CVector_5cf1 { float x, y, z; };
+void AddMirrorZone_5cf1(const CVector_5cf1* c, float ax, float ay, float zb, float bx, float by, float zt,
+                        unsigned char flags, float mirrorV, float nx, float ny, float nz); // 0x760730
+void AddCullZone_5cf1(const CVector_5cf1* c, float ax, float ay, float zb, float bx, float by, float zt,
+                      unsigned flags); // 0x760aa0
+// cull line: "cx cy cz ax ay zb bx by zt flags [nx ny nz mirrorV]" (14 values: a mirror zone)
+// 0x5cf1a0
+void LoadCullZone_5cf1a0(const char* l) {
+    CVector_5cf1 c;
+    float ax, ay, zb, bx, by, zt, nx, ny, nz, mv;
+    int flags, unused = 0;
+    if (sscanf(l, "%f %f %f %f %f %f %f %f %f %d %f %f %f %f", &c.x, &c.y, &c.z, &ax, &ay, &zb, &bx, &by, &zt,
+               &flags, &nx, &ny, &nz, &mv) == 14) {
+        AddMirrorZone_5cf1(&c, ax, ay, zb, bx, by, zt, (unsigned char)flags, mv, nx, ny, nz);
+        return;
+    }
+    sscanf(l, "%f %f %f %f %f %f %f %f %f %d %d", &c.x, &c.y, &c.z, &ax, &ay, &zb, &bx, &by, &zt, &flags, &unused);
+    AddCullZone_5cf1(&c, ax, ay, zb, bx, by, zt, flags);
+}
+
+void AddOccluder_5cf2(float x, float y, float z, float w, float l, float h, float rz, float ry, float rx,
+                      int flags, bool interior); // 0x73be40
+// occl line: "x y z w l h rotZ [rotY rotX flags]" (z given at the bottom); interior IPLs ("...int?.ipl")
+// get interior occluders
+// 0x5cf2e0
+void LoadOcclusionVolume_5cf2e0(const char* l, const char* file) {
+    float x, y, z, w, len, h, rz, ry = 0.0f, rx = 0.0f;
+    int flags = 0;
+    sscanf(l, "%f %f %f %f %f %f %f %f %f %d ", &x, &y, &z, &w, &len, &h, &rz, &ry, &rx, &flags);
+    bool interior = false;
+    z = 0.5f * h + z;
+    int n = (int)strlen(file);
+    if (file[n - 7] == 'i' && file[n - 6] == 'n' && file[n - 5] == 't')
+        interior = true;
+    AddOccluder_5cf2(x, y, z, w, len, h, rz, ry, rx, flags, interior);
+}
+
+void RegisterAudioSphere_5cf3(const char* name, short id, bool on, float x, float y, float z, float r); // 0x5144e0
+void RegisterAudioBox_5cf3(const char* name, short id, bool on, float x1, float y1, float z1, float x2,
+                           float y2, float z2); // 0x514570
+// auzo line: "name id on x1 y1 z1 x2 y2 z2" (box) or "name id on x y z radius" (sphere)
+// 0x5cf3d0
+void LoadAudioZone_5cf3d0(const char* l) {
+    char name[16];
+    int id, on;
+    float a, b, c, d, e, f;
+    if (sscanf(l, "%s %d %d %f %f %f %f %f %f", name, &id, &on, &a, &b, &c, &d, &e, &f) == 9) {
+        RegisterAudioBox_5cf3(name, (short)id, on != 0, a, b, c, d, e, f);
+        return;
+    }
+    sscanf(l, "%s %d %d %f %f %f %f", name, &id, &on, &a, &b, &c, &d);
+    RegisterAudioSphere_5cf3(name, (short)id, on != 0, a, b, c, d);
 }
 
 // a .col file: entries "COLL"/"COL2"/"COL3"/"COL4", size, name; each goes to the named model's own col
@@ -2097,6 +2308,59 @@ int  FindIplSlot_404ba0(const char* name);  // 0x404ba0
 int  AddIplSlot_405b90(const char* name);   // 0x405b90
 int  RegisterAnimBlock_4ddfe0(const char* name); // 0x4ddfe0
 int  RegisterCarRecording_45e5b0(const char* name); // 0x45e5b0
+int AddEntryExit_442610(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
+                        float ez, float eangle, char area, unsigned flags, char c1, char c2, char c3, char c4,
+                        const char* name); // 0x442610
+struct CEntryExitPool_5d2 {
+    char* objects;
+    unsigned char* flags;
+};
+extern CEntryExitPool_5d2* gEntryExits_5d2; // 0x9e22b0
+// enex line: "x y z angle w h unused ex ey ez eangle area flags "name" c1 c2 c3 c4"
+// 0x5d2980
+void LoadEntryExit_5d2980(const char* l) {
+    float x, y, z, angle, w, h, unused, ex, ey, ez, eangle;
+    int area, c1, c2 = 0, c3 = 0x18, c4 = 2;
+    unsigned flags;
+    char name[80];
+    sscanf(l, "%f %f %f %f %f %f %f %f %f %f %f %d %d %s %d %d %d %d", &x, &y, &z, &angle, &w, &h, &unused, &ex,
+           &ey, &ez, &eangle, &area, &flags, name, &c1, &c4, &c2, &c3);
+    char* q = strrchr(name, '"');
+    const char* n = 0;
+    if (q) {
+        *q = 0;
+        n = name + 1;
+    }
+    int i = AddEntryExit_442610(x, y, z, angle, w, h, unused, ex, ey, ez, eangle, (char)area, flags, (char)c1,
+                                (char)c2, (char)c3, (char)c4, n);
+    char* e = (gEntryExits_5d2->flags[i] & 0x80) ? 0 : gEntryExits_5d2->objects + i * 0x3c;
+    for (unsigned bit = 1; bit <= 0x80; bit <<= 1)
+        if (flags & bit)
+            *(unsigned short*)(e + 0x30) |= bit;
+}
+
+struct CVector_5d2b { float x, y, z; };
+struct CBox_5d2b {
+    void Set(const CVector_5d2b& mn, const CVector_5d2b& mx); // 0x40ffa0
+    CVector_5d2b min, max;
+};
+void AddTimeCycleBox_5d2b(const CBox_5d2b* box, short farClip, int extraColour, float strength, float falloff,
+                          float lodDistMult); // 0x578960
+// tcyc line: "x1 y1 z1 x2 y2 z2 farclip extracolour strength falloff [unused lodmult]"
+// 0x5d2b10
+void LoadTimeCycleModifier_5d2b10(const char* l) {
+    CVector_5d2b a, b;
+    int farClip, extra;
+    float strength, falloff = 100.0f, unused = 1.0f, lodMult = 1.0f;
+    CBox_5d2b box;
+    if (sscanf(l, "%f %f %f %f %f %f %d %d %f %f %f %f", &a.x, &a.y, &a.z, &b.x, &b.y, &b.z, &farClip, &extra,
+               &strength, &falloff, &unused, &lodMult) < 12)
+        lodMult = unused;
+    CVector_5d2b mx = b, mn = a;
+    box.Set(mn, mx);
+    AddTimeCycleBox_5d2b(&box, (short)farClip, extra, strength, falloff, lodMult);
+}
+
 // reads the directories of the not-player images: each entry becomes the streaming info of its
 // model / txd / col / ipl / dat / ifp / rrr / scm id (entries of unknown dffs are kept apart)
 // 0x5d2be0
@@ -3074,6 +3338,143 @@ bool Func_5d7580() {
     if (!Func_5f1840() || !Func_5f9690() || !Func_5f3990())
         return false;
     Func_57a5b0();
+    return true;
+}
+
+void LoadingScreen_5d7(const char* a, const char* b, const char* c); // 0x54e240
+void AddParticles_586780();       // 0x586780 (placeholder names from the loading-screen captions)
+void Func_441b50_5d7();           // 0x441b50
+struct CPathFind_5d7 {
+    void Init();                  // 0x4509d0
+};
+extern CPathFind_5d7 gPaths_9e6a90; // 0x9e6a90
+struct CPlayerInfo_5d7 {
+    void Clear();                 // 0x562170
+    void LoadPlayerSkin();        // 0x5625d0
+    char b[0x190];
+};
+extern CPlayerInfo_5d7 gPlayers_c100d0[2]; // 0xc100d0
+extern char gPlayerIndex_c100bc;            // 0xc100bc
+extern char g_cceee0_5d7;                   // 0xcceee0
+extern float g_ccef24_5d7;                  // 0xccef24
+void Func_54f140_5d7();  // 0x54f140
+void Func_5bbf40_5d7();  // 0x5bbf40
+void Func_7254a0_5d7();  // 0x7254a0
+void Func_734230_5d7(float f); // 0x734230
+bool Func_732200_5d7();  // 0x732200
+void Func_408200_5d7();  // 0x408200
+void Func_40e580_5d7();  // 0x40e580
+void LoadAllRequestedModels_5d7(bool onlyPriority); // 0x40fc00
+void Func_4df6c0_5d7();  // 0x4df6c0
+void Func_40a5b0_5d7();  // 0x40a5b0
+void Func_5fac50_5d7();  // 0x5fac50
+void Func_5691f0_5d7();  // 0x5691f0
+void Func_5a5800_5d7();  // 0x5a5800
+void Func_59f8b0_5d7();  // 0x59f8b0
+void Func_76d610_5d7();  // 0x76d610
+void Func_465b10_5d7();  // 0x465b10
+void Func_62e7d0_5d7();  // 0x62e7d0
+void Func_72f420_5d7();  // 0x72f420
+void Func_746420_5d7();  // 0x746420
+void Func_775da0_5d7();  // 0x775da0
+void Func_74c880_5d7();  // 0x74c880
+void Func_738350_5d7();  // 0x738350
+void Func_44bb60_5d7();  // 0x44bb60
+void Func_46dbb0_5d7();  // 0x46dbb0
+void Func_5fa680_5d7();  // 0x5fa680
+void Func_53ae90_5d7(int n); // 0x53ae90
+void Func_6f8e10_5d7();  // 0x6f8e10
+void Func_6f52c0_5d7();  // 0x6f52c0
+void Func_735310_5d7();  // 0x735310
+void Func_43f6f0_5d7();  // 0x43f6f0
+void Func_73b050_5d7();  // 0x73b050
+void Func_572b60_5d7();  // 0x572b60
+void Func_72bbe0_5d7();  // 0x72bbe0
+void Func_752ff0_5d7();  // 0x752ff0
+void Func_56bed0_5d7();  // 0x56bed0
+void Func_75b090_5d7();  // 0x75b090
+void Func_41cac0_5d7();  // 0x41cac0
+void Func_6174c0_5d7();  // 0x6174c0
+void Func_4ba430_5d7();  // 0x4ba430
+void Func_4ba560_5d7();  // 0x4ba560
+void Func_462c70_5d7();  // 0x462c70
+void Func_4a2350_5d7();  // 0x4a2350
+// game initialise, step 2: particles, paths, players, water, streaming, animations, peds, scripts and
+// the remaining subsystems (captions from the loading screen)
+// 0x5d75c0
+bool Func_5d75c0(const char*) {
+    LoadingScreen_5d7("Loading the Game", "Add Particles", 0);
+    AddParticles_586780();
+    Func_441b50_5d7();
+    LoadingScreen_5d7("Loading the Game", "Setup paths", 0);
+    gPaths_9e6a90.Init();
+    for (CPlayerInfo_5d7* p = gPlayers_c100d0; p < gPlayers_c100d0 + 2; p++)
+        p->Clear();
+    gPlayers_c100d0[0].LoadPlayerSkin();
+    Func_54f140_5d7();
+    LoadingScreen_5d7("Loading the Game", "Setup water", 0);
+    Func_5bbf40_5d7();
+    Func_7254a0_5d7();
+    Func_734230_5d7(120.0f);
+    g_ccef24_5d7 = 500.0f;
+    if (!Func_732200_5d7())
+        return false;
+    LoadingScreen_5d7("Loading the Game", "Setup streaming", 0);
+    Func_408200_5d7();
+    Func_40e580_5d7();
+    LoadAllRequestedModels_5d7(false);
+    LoadingScreen_5d7("Loading the Game", "Load animations", 0);
+    Func_4df6c0_5d7();
+    LoadingScreen_5d7("Loading the Game", "Setup streaming", 0);
+    Func_40a5b0_5d7();
+    LoadAllRequestedModels_5d7(false);
+    LoadingScreen_5d7("Loading the Game", "Ped Init", 0);
+    Func_5fac50_5d7();
+    Func_5691f0_5d7();
+    LoadingScreen_5d7("Loading the Game", "Setup game variables", 0);
+    Func_5a5800_5d7();
+    Func_59f8b0_5d7();
+    LoadingScreen_5d7(0, 0, 0);
+    Func_76d610_5d7();
+    Func_465b10_5d7();
+    LoadingScreen_5d7(0, 0, 0);
+    Func_62e7d0_5d7();
+    LoadingScreen_5d7(0, 0, 0);
+    gPlayerIndex_c100bc = 0;
+    Func_72f420_5d7();
+    Func_746420_5d7();
+    LoadingScreen_5d7(0, 0, 0);
+    Func_775da0_5d7();
+    Func_74c880_5d7();
+    Func_738350_5d7();
+    Func_44bb60_5d7();
+    LoadingScreen_5d7("Loading the Game", "Load scripts", 0);
+    Func_46dbb0_5d7();
+    Func_5fa680_5d7();
+    LoadingScreen_5d7("Loading the Game", "Setup game variables", 0);
+    Func_53ae90_5d7(1000);
+    Func_6f8e10_5d7();
+    Func_6f52c0_5d7();
+    LoadingScreen_5d7(0, 0, 0);
+    Func_735310_5d7();
+    Func_43f6f0_5d7();
+    LoadingScreen_5d7(0, 0, 0);
+    Func_73b050_5d7();
+    Func_572b60_5d7();
+    Func_72bbe0_5d7();
+    Func_752ff0_5d7();
+    LoadingScreen_5d7(0, 0, 0);
+    Func_56bed0_5d7();
+    Func_75b090_5d7();
+    Func_41cac0_5d7();
+    Func_6174c0_5d7();
+    Func_4ba430_5d7();
+    Func_4ba560_5d7();
+    LoadingScreen_5d7(0, 0, 0);
+    g_cceee0_5d7 = 0;
+    Func_462c70_5d7();
+    Func_4a2350_5d7();
+    LoadingScreen_5d7(0, 0, 0);
     return true;
 }
 

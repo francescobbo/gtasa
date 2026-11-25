@@ -7,6 +7,11 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+extern const char g_str_8a2a60[]; // 0x8a2a60
+extern const char g_str_8b0190[]; // 0x8b0190
+extern const char g_str_8b024c[]; // 0x8b024c
+extern const float g_flt_8a32dc; // 0x8a32dc
+extern const float g_flt_8b1340; // 0x8b1340
 extern int g_c0bef0[]; // 0xc0bef0
 extern int g_943410[]; // 0x943410
 extern int g_c0c048[]; // 0xc0c048
@@ -25,8 +30,6 @@ extern char g_c007be; // 0xc007be
 extern char g_c007d2; // 0xc007d2
 extern int g_c3559c; // 0xc3559c
 class CUnk_56061a;
-extern CUnk_56061a* g_c0189c; // 0xc0189c
-extern CUnk_56061a* g_c018a0; // 0xc018a0
 extern CUnk_56061a* g_c019b0; // 0xc019b0
 extern int g_c50f88[]; // 0xc50f88
 extern int g_ca3c54[]; // 0xca3c54
@@ -114,8 +117,6 @@ public:
     void Func_5adfe0(char a0);
     void Func_590b30(int a0);
     void Func_5b13d0(float a0, float a1, float a2);
-    void Func_567d20(); // 0x567d20
-    void Func_567da0(); // 0x567da0
     void Func_568750(); // 0x568750
     int Func_576d40(int a0);
     int Func_577070(int a0);
@@ -244,6 +245,10 @@ public:
     void Func_5b1320(float a0);
     void Func_5b1350(float a0, float a1, float a2);
     void Func_5b1390(float a0, float a1, float a2);
+    void SetRotateZOnly(float heading);          // 0x5b1f00
+    void SetRotateZ(float heading);              // 0x5b2040
+    void SetRotate(const float* quat);           // 0x5b21c0
+    void UpdateRwMatrix(float* rw);              // 0x5b11d0
     CUnk_56061a_2* Func_5b1180(CUnk_56061a_2* p0);
     CUnk_56061a_2* Func_568a90(float a0, float a1, float a2, float a3);
     CUnk_56061a_2* Func_587900(CUnk_56061a_2* p0, CUnk_56061a_2* p1, CUnk_56061a_2* p2, CUnk_56061a_2* p3);
@@ -794,6 +799,16 @@ char* Func_560ee0(int player) {
     return *(char**)(gArr_c100d0 + player * 0x190);
 }
 
+extern char gPlayerIndex_560f[];        // 0xc100bc
+extern char gPlayerInfos_560f[][400];   // 0xc100d0
+// ped (+4) of player i (current if < 0)
+// 0x560f00
+char* FindPlayerPed_560f00(int i) {
+    if (i < 0)
+        i = (unsigned char)gPlayerIndex_560f[0];
+    return *(char**)(gPlayerInfos_560f[i] + 4);
+}
+
 // 0x561250
 char CUnk_56061a::Func_561250() { return field_dc == 1; }
 
@@ -802,6 +817,90 @@ char CUnk_56061a::Func_561260() { return field_dc == 2; }
 
 // 0x561580
 void CUnk_56061a::Func_561580(int a0) {}
+
+extern int gTimeInMs_562;                 // 0xc0fd74
+extern char gPlayerIndex_562;             // 0xc100bc
+extern char gPlayerInfos_562[][400];      // 0xc100d0
+void Func_444000_562();                   // 0x444000
+void RemoveModel_562(int id);             // 0x40a060
+struct CPlayerInfo_562 {
+    void Clear();
+    void LoadPlayerSkin();
+    int d[100];
+};
+// resets the player info (ped, vehicle, money, stats, timers); a loaded parachute model goes away
+// 0x562170
+void CPlayerInfo_562::Clear() {
+    d[0] = 0;
+    d[0x2c] = 0;
+    if (d[0x2d]) {
+        *(unsigned*)(d[0x2d] + 0x40) &= 0xfbffffff;
+        d[0x2d] = 0;
+    }
+    *(float*)&d[0x4d] = 1.0f;
+    d[0x2f] = 0;
+    d[0x2e] = 0;
+    *(short*)&d[0x4c] = 0;
+    d[0x37] = 0;
+    *(short*)&d[0x35] = 0;
+    d[0x33] = 0;
+    d[0x3f] = 0;
+    d[0x42] = 0;
+    d[0x34] = gTimeInMs_562;
+    d[0x44] = 0;
+    d[0x30] = 0;
+    d[0x47] = 0;
+    d[0x31] = 3;
+    d[0x49] = 0;
+    d[0x39] = 0;
+    d[0x4b] = 0;
+    d[0x3a] = 0;
+    d[0x3b] = 0;
+    d[0x3d] = 0;
+    d[0x3c] = 0;
+    d[0x3e] = 0;
+    d[0x40] = 0;
+    d[0x41] = 0;
+    d[0x43] = 0;
+    d[0x45] = 0;
+    d[0x46] = 0;
+    d[0x48] = 0;
+    d[0x4a] = 0;
+    *(short*)&d[0x53] = 0;
+    *((char*)this + 0x14e) = 0;
+    *(int*)((char*)this + 0x14f) = 0x6464;
+    *((char*)this + 0x153) = 1;
+    d[0x4e] = 0;
+    d[0x4f] = 0;
+    d[0x50] = 0;
+    *(short*)(gPlayerInfos_562[(unsigned char)gPlayerIndex_562] + 0x144) = 0;
+    d[0x52] = 0;
+    *(short*)((char*)this + 0x156) = 1;
+    *(char*)&d[0x55] = 0;
+    *(char*)&d[0x56] = 0;
+    d[99] = 0;
+    if (*(char*)&d[0x62]) {
+        Func_444000_562();
+        if (*(char*)&d[0x62]) {
+            RemoveModel_562(0x173);
+            *(char*)&d[0x62] = 0;
+            d[99] = 0;
+        }
+    }
+}
+
+void  RwTextureDestroy_562(void* t);         // 0x828060
+void* GetPlayerSkinTexture_562(const char* name); // 0x73e970
+// the player skin texture from the skin name (+0x164)
+// 0x5625d0
+void CPlayerInfo_562::LoadPlayerSkin() {
+    void*& t = *(void**)((char*)this + 0x184);
+    if (t) {
+        RwTextureDestroy_562(t);
+        t = 0;
+    }
+    t = GetPlayerSkinTexture_562((char*)this + 0x164);
+}
 
 // 0x564930
 bool CUnk_56061a::Func_564930(int a0) { return field_4[a0].free; }
@@ -985,11 +1084,83 @@ unsigned char CUnk_56061a_4::Func_567ce0(int a0) { return field_4[a0] & 127; }
 // 0x567d00
 unsigned char CUnk_56061a_4::Func_567d00(int a0) { return field_4[a0] & 127; }
 
-// 0x567e30
-void Func_567e30() { g_c0189c->Func_567d20(); }
+struct CPtrNodePool_567 {
+    void* New();
+    char* objects;
+    unsigned char* flags;
+    int size;
+    int firstFree;
+};
+extern CPtrNodePool_567* gPtrNodeSinglePool_c0189c; // 0xc0189c
+// pool New for 8-byte list nodes (see include/Pool.h)
+// 0x567d20
+void* CPtrNodePool_567::New() {
+    bool wrapped = false;
+    do {
+        if (++firstFree == size) {
+            firstFree = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!(flags[firstFree] & 0x80));
+    flags[firstFree] &= 0x7f;
+    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    return objects + firstFree * 8;
+}
 
+struct CPtrNodeDoublePool_567 {
+    void* New();
+    char* objects;
+    unsigned char* flags;
+    int size;
+    int firstFree;
+};
+extern CPtrNodeDoublePool_567* gPtrNodeDoublePool_c018a0; // 0xc018a0
+// pool New for 12-byte list nodes (see include/Pool.h)
+// 0x567da0
+void* CPtrNodeDoublePool_567::New() {
+    bool wrapped = false;
+    do {
+        if (++firstFree == size) {
+            firstFree = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!(flags[firstFree] & 0x80));
+    flags[firstFree] &= 0x7f;
+    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    return objects + firstFree * 12;
+}
+
+// single-linked list node allocation (operator new in the original)
+// 0x567e30
+void* PtrNodeSingleAlloc_567e30(size_t) { return gPtrNodeSinglePool_c0189c->New(); }
+
+// single-linked list node free (operator delete in the original)
+// 0x567e40
+void PtrNodeSingleFree_567e40(void* p) {
+    CPtrNodePool_567* pool = gPtrNodeSinglePool_c0189c;
+    int i = (int)((char*)p - pool->objects) >> 3;
+    pool->flags[i] |= 0x80;
+    if (i < pool->firstFree)
+        pool->firstFree = i;
+}
+
+// double-linked list node allocation (operator new in the original)
 // 0x567e70
-void Func_567e70() { g_c018a0->Func_567da0(); }
+void* PtrNodeDoubleAlloc_567e70(size_t) { return gPtrNodeDoublePool_c018a0->New(); }
+
+// double-linked list node free (operator delete in the original)
+// 0x567e80
+void PtrNodeDoubleFree_567e80(void* p) {
+    CPtrNodeDoublePool_567* pool = gPtrNodeDoublePool_c018a0;
+    int i = (int)((char*)p - pool->objects) / 12;
+    pool->flags[i] |= 0x80;
+    if (i < pool->firstFree)
+        pool->firstFree = i;
+}
 
 struct CPtrNodeDouble_567 { void* item; CPtrNodeDouble_567* next; CPtrNodeDouble_567* prev; };
 struct CPtrListDouble_567 {
@@ -1059,11 +1230,34 @@ struct CRect_568 { float left, bottom, right, top; };
 struct CQuadTreeNode_568 {
     CQuadTreeNode_568(const CRect_568& r, int depth); // 0x568320
     static void* operator new(size_t size);
+    bool InSector(const CRect_568& r, int sector);
+    void AddItem(void* item, const CRect_568& r);
     CRect_568 rect;
     void* items;
     void* children[4];
     int   depth;
 };
+
+struct CPtrNode_568 { void* item; CPtrNode_568* next; };
+void* PtrNodeSingleAlloc_567e30(size_t); // 0x567e30
+// sector rect: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
+static void SectorRect_568(CRect_568& q, int sector) {
+    switch (sector) {
+    case 0: q.right = (q.left + q.right) * 0.5f; q.top = (q.top + q.bottom) * 0.5f; break;
+    case 1: q.left = (q.left + q.right) * 0.5f; q.top = (q.top + q.bottom) * 0.5f; break;
+    case 2: q.right = (q.left + q.right) * 0.5f; q.bottom = (q.top + q.bottom) * 0.5f; break;
+    case 3: q.left = (q.left + q.right) * 0.5f; q.bottom = (q.top + q.bottom) * 0.5f; break;
+    }
+}
+// (leaves have no sectors)
+// 0x568180
+bool CQuadTreeNode_568::InSector(const CRect_568& r, int sector) {
+    CRect_568 q = rect;
+    if (depth == 0)
+        return false;
+    SectorRect_568(q, sector);
+    return r.right >= q.left && r.left <= q.right && r.bottom >= q.top && r.top <= q.bottom;
+}
 
 // 0x5686f0
 CQuadTreePool_5686f0::CQuadTreePool_5686f0(int n, const char*) {
@@ -1105,6 +1299,37 @@ void Func_5687e0() {
 // 0x568860 target: ??2CQuadTreeNode_568@@SAPAXI@Z
 void* CQuadTreeNode_568::operator new(size_t) { return gQuadTreePool_c019b0->New(); }
 
+// leaves keep the items; inner nodes pass them to every child sector the rect touches
+// 0x5688b0
+void CQuadTreeNode_568::AddItem(void* item, const CRect_568& r) {
+    if (depth == 0) {
+        CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc_567e30(8);
+        if (n)
+            n->item = item;
+        n->next = (CPtrNode_568*)items;
+        items = n;
+        return;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (!InSector(r, i))
+            continue;
+        if (!children[i]) {
+            CRect_568 q = rect;
+            SectorRect_568(q, i);
+            CQuadTreeNode_568* c = (CQuadTreeNode_568*)operator new(0x28);
+            if (c) {
+                int d = depth;
+                c->rect = q;
+                c->items = 0;
+                c->depth = d - 1;
+                c->children[0] = c->children[1] = c->children[2] = c->children[3] = 0;
+            }
+            children[i] = c;
+        }
+        ((CQuadTreeNode_568*)children[i])->AddItem(item, r);
+    }
+}
+
 // 0x568a90
 CUnk_56061a_2* CUnk_56061a_2::Func_568a90(float a0, float a1, float a2, float a3) { field_0 = a0; field_4 = a1; field_8 = a2; field_c = a3; return this; }
 
@@ -1123,6 +1348,33 @@ void Func_568ca0() {
         n++;
     }
     g_c07770 = 0;
+}
+
+// References (0xc019b8 nodes, free list 0xc07778): each holds the address of a pointer to the entity
+struct CReference_568 { CReference_568* next; void** ptr; };
+extern CReference_568* gFreeReferences_568; // 0xc07778
+struct CEntityRefs_568 {
+    void ResolveReferences();
+    char b[0x24];
+    CReference_568* refs; // +0x24
+};
+// clears every pointer registered to this entity and gives the reference nodes back
+// 0x568d30
+void CEntityRefs_568::ResolveReferences() {
+    for (CReference_568* r = refs; r; r = r->next)
+        if (*r->ptr == this)
+            *r->ptr = 0;
+    CReference_568* r = refs;
+    if (r) {
+        r->ptr = 0;
+        while (r->next) {
+            r = r->next;
+            r->ptr = 0;
+        }
+        r->next = gFreeReferences_568;
+        gFreeReferences_568 = refs;
+        refs = 0;
+    }
 }
 
 // 0x569110
@@ -1661,6 +1913,35 @@ void Func_578940(char a0) {
     }
 }
 
+// Time cycle boxes (0x28 each at 0xc0f758, count 0xc0f690): box, far clip +0x18 (short), lod
+// distance multiplier byte +0x1a, extra colour +0x1c, strength +0x20, falloff +0x24. Fields by offset.
+struct CTimeCycleBox_578 {
+    float box[6];
+    short farClip;
+    unsigned char lodDistMult;
+    char pad_1b;
+    int extraColour;
+    float strength;
+    float falloff;
+};
+extern CTimeCycleBox_578 gTimeCycleBoxes_c0f758[]; // 0xc0f758
+extern int gNumTimeCycleBoxes_c0f690;               // 0xc0f690
+// 0x578960
+void AddTimeCycleBox_578960(const float* box, short farClip, int extraColour, float strength, float falloff,
+                            float lodDistMult) {
+    CTimeCycleBox_578* t = &gTimeCycleBoxes_c0f758[gNumTimeCycleBoxes_c0f690];
+    for (int i = 0; i < 6; i++)
+        t->box[i] = box[i];
+    t->farClip = farClip;
+    t->extraColour = extraColour;
+    t->strength = strength * 0.0099999998f;
+    t->falloff = falloff;
+    if (lodDistMult > 4.0f)
+        lodDistMult = 4.0f;
+    gNumTimeCycleBoxes_c0f690++;
+    t->lodDistMult = (unsigned char)(int)(lodDistMult * 32.0);
+}
+
 // 0x578c70
 void Func_578c70() {}
 
@@ -1895,6 +2176,49 @@ void Func_57c3d0() {
     g_c100b4 = 0;
     g_c100b0 = 0;
     Func_405f90();
+}
+
+struct CMatrix_57c {
+    void UpdateRwMatrix(float* rw); // 0x5b11d0
+};
+struct CSimpleTransform_57c {
+    void UpdateRwMatrix(float* rw); // 0x560070
+};
+struct CEntity_57c {
+    void UpdateRwFrame();      // 0x542460
+    void AddToMovingList();    // 0x5537f0
+};
+struct CEntityVirt_57c { virtual void v0(); virtual void v1(); virtual void Add(); }; // slot 2 (+8)
+// CWorld add: rw matrix brought up to date, the entity put in its sectors; moving entities (not
+// buildings / dummies, not static, not flag 0x40000) also go into the moving list
+// 0x57c410
+void WorldAdd_57c410(char* e) {
+    char* rw = *(char**)(e + 0x18);
+    if (rw) {
+        float* m = (float*)(*(char**)(rw + 4) + 0x10);
+        if (*(void**)(e + 0x14))
+            (*(CMatrix_57c**)(e + 0x14))->UpdateRwMatrix(m);
+        else
+            ((CSimpleTransform_57c*)(e + 4))->UpdateRwMatrix(m);
+    }
+    ((CEntity_57c*)e)->UpdateRwFrame();
+    ((CEntityVirt_57c*)e)->Add();
+    unsigned char t = e[0x36] & 7;
+    if (t != 1 && t != 5 && !(*(unsigned*)(e + 0x1c) & 4) && !(*(unsigned*)(e + 0x1c) & 0x40000))
+        ((CEntity_57c*)e)->AddToMovingList();
+}
+
+struct CEntityVirt_57c4 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void Remove(); }; // +0xc
+struct CPhysical_57c {
+    void RemoveFromMovingList(); // 0x553850
+};
+// CWorld remove: out of its sectors; vehicles, peds and objects also out of the moving list
+// 0x57c480
+void WorldRemove_57c480(char* e) {
+    ((CEntityVirt_57c4*)e)->Remove();
+    unsigned char t = e[0x36] & 7;
+    if (t > 1 && t < 5)
+        ((CPhysical_57c*)e)->RemoveFromMovingList();
 }
 
 // 0x585a00
@@ -3170,7 +3494,7 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
                 GxtStrcpy_735c40(g_bfe9b0_58d, g_ca7c48);
                 text = g_ca7c48;
                 if (GxtStrlen_735ce0(g_ca7c48) > 0xfd) {
-                    GxtStrcpy_735c40((const char*)0x8b024c, g_ca7a20);
+                    GxtStrcpy_735c40(g_str_8b024c, g_ca7a20);
                     GxtStrcat_735c70(g_ca7c48, g_ca7a20);
                 }
                 value = SaveSlotDate_636ae0(n);
@@ -3224,7 +3548,7 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
                 value = gText_949960.Get("FEM_OFF");
                 MemFree_778680(tmp);
             } else {
-                (*(int (**)(char*, const char*, ...))(gRwEngineInstance + 0xf0))(tmp, (const char*)0x8a2a60, MD(200) - 1);
+                (*(int (**)(char*, const char*, ...))(gRwEngineInstance + 0xf0))(tmp, g_str_8a2a60, MD(200) - 1);
                 GxtStrcpy_735c40(tmp, buf);
                 value = buf;
                 MemFree_778680(tmp);
@@ -3331,13 +3655,13 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
         const char* cur = (const char*)P + MD(0x54) * 0x12 + 1;
         if (MD(0xd4) == MD(0xd0) && !strcmp(cur, "FED_RES") && MD(0x1b14) == 1)
             Func_590b50();
-        if (MD(200) == MD(0xc4) && !strcmp(cur, (const char*)0x8b0190) && MD(0x1b14) == 1)
+        if (MD(200) == MD(0xc4) && !strcmp(cur, g_str_8b0190) && MD(0x1b14) == 1)
             Func_590b50();
         if (MD(0xd4) != MD(0xd0) && !strcmp(cur, "FED_RES"))
             Func_590b30(1);
-        if (MD(200) != MD(0xc4) && !strcmp(cur, (const char*)0x8b0190))
+        if (MD(200) != MD(0xc4) && !strcmp(cur, g_str_8b0190))
             Func_590b30(1);
-        if (MD(200) != MD(0xc4) && strcmp(cur, (const char*)0x8b0190) && (page == 4 || page == 0x1b)) {
+        if (MD(200) != MD(0xc4) && strcmp(cur, g_str_8b0190) && (page == 4 || page == 0x1b)) {
             MD(200) = MD(0xc4);
             Func_590b30(3);
         }
@@ -3674,7 +3998,7 @@ void CClass_c33938::Func_58f510() {
 void CClass_c33938::Func_5900c0() {
     if (MB(0x32))
         return;
-    Func_736da0_590(*(float*)0x8a32dc);
+    Func_736da0_590(g_flt_8a32dc);
     Sprite2dInitPerFrame_590();
     Func_737110_590();
     Func_7615a0_590();
@@ -4257,7 +4581,7 @@ void CClass_c33938::Func_593ec0() {
         GetPad_593ec0(0);
         if (!gMouseCur_c007b8b[0] && gMouseOld_c007ccb[0] && MD(0x1afc) == 2) {
             if (MB(0x159) == 5) {
-                if (Func_587080(*(float*)0x8b1340) < (double)MD(0xbc))
+                if (Func_587080(g_flt_8b1340) < (double)MD(0xbc))
                     enter = 1;
             } else if (MB(0xb4))
                 enter = 1;
@@ -5018,6 +5342,25 @@ CUnk_56061a_2* CUnk_56061a_2::Func_5b1180(CUnk_56061a_2* p0) {
     return p0;
 }
 
+void RwMatrixUpdate_5b1(float* m); // 0x8260c0
+// copies right / up / at / pos into the rw matrix
+// 0x5b11d0
+void CUnk_56061a_2::UpdateRwMatrix(float* rw) {
+    rw[0] = field_0;
+    rw[1] = field_4;
+    rw[2] = field_8;
+    rw[4] = field_10;
+    rw[5] = field_14;
+    rw[6] = field_18;
+    rw[8] = field_20;
+    rw[9] = field_24;
+    rw[10] = field_28;
+    rw[12] = field_30;
+    rw[13] = field_34;
+    rw[14] = field_38;
+    RwMatrixUpdate_5b1(rw);
+}
+
 // 0x5b1250
 CUnk_56061a_2* CUnk_56061a_2::Func_5b1250(CUnk_56061a_2* p0) {
     field_0 = field_0 + p0->field_0;
@@ -5115,6 +5458,57 @@ void CUnk_56061a_2::Func_5b1390(float a0, float a1, float a2) {
 // 0x5b13d0
 void CUnk_56061a::Func_5b13d0(float a0, float a1, float a2) { field_30 = a0; field_34 = a1; field_38 = a2; }
 
+// rotation about z only (the translation is kept)
+// 0x5b1f00
+void CUnk_56061a_2::SetRotateZOnly(float h) {
+    float c = cosf(h), s = sinf(h);
+    field_0 = c;
+    field_4 = s;
+    field_8 = 0.0f;
+    field_10 = -s;
+    field_14 = c;
+    field_18 = 0.0f;
+    field_20 = 0.0f;
+    field_24 = 0.0f;
+    field_28 = 1.0f;
+}
+
+// rotation about z, translation cleared
+// 0x5b2040
+void CUnk_56061a_2::SetRotateZ(float h) {
+    float c = cosf(h), s = sinf(h);
+    field_0 = c;
+    field_4 = s;
+    field_8 = 0.0f;
+    field_10 = -s;
+    field_14 = c;
+    field_18 = 0.0f;
+    field_20 = 0.0f;
+    field_24 = 0.0f;
+    field_28 = 1.0f;
+    field_30 = 0.0f;
+    field_34 = 0.0f;
+    field_38 = 0.0f;
+}
+
+// rotation from a quaternion (x, y, z, w)
+// 0x5b21c0
+void CUnk_56061a_2::SetRotate(const float* q) {
+    float x = q[0], y = q[1], z = q[2], w = q[3];
+    float y2 = y + y, z2 = z + z;
+    float xx2 = (x + x) * x;
+    float wx2 = w * (x + x);
+    field_0 = 1.0f - (y2 * y + z2 * z);
+    field_4 = y2 * x + w * z2;
+    field_8 = z2 * x - w * y2;
+    field_10 = y2 * x - w * z2;
+    field_14 = 1.0f - (xx2 + z2 * z);
+    field_18 = z2 * y + wx2;
+    field_20 = w * y2 + z2 * x;
+    field_24 = z2 * y - wx2;
+    field_28 = 1.0f - (y2 * y + xx2);
+}
+
 // Attaches to a RenderWare matrix (destroying an owned previous one) and copies its rows.
 // 0x5b2470
 void CMatrix_5b2470::Func_5b2470(float* rw, bool o) {
@@ -5142,6 +5536,15 @@ void CUnk_56061a_2::Func_5b31c0(CUnk_56061a_2* p0, CUnk_56061a_2* p1) {
     field_0 = p0->field_10 * p1->field_4 + p0->field_0 * p1->field_0 + p0->field_20 * p1->field_8;
     field_4 = p0->field_4 * p1->field_0 + p0->field_14 * p1->field_4 + p0->field_24 * p1->field_8;
     field_8 = p0->field_8 * p1->field_0 + p0->field_18 * p1->field_4 + p0->field_28 * p1->field_8;
+}
+
+struct CVector_5b3 { float x, y, z; };
+// 0x5b3220
+CVector_5b3* CrossProduct_5b3220(CVector_5b3* out, const CVector_5b3* a, const CVector_5b3* b) {
+    out->x = a->y * b->z - a->z * b->y;
+    out->y = a->z * b->x - a->x * b->z;
+    out->z = b->y * a->x - b->x * a->y;
+    return out;
 }
 
 // 0x5b3260

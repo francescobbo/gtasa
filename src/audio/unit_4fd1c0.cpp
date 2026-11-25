@@ -12,7 +12,9 @@
 extern const GUID g_8a29ec; // 0x8a29ec: 3D algorithm GUID
 #include "AEStreamingDecoder.h"
 unsigned __int64 Func_4e44e0(); // 0x4e44e0: milliseconds
-struct CClass_bd7f78_4e1ee0 { bool Func_4fa620(void* buffer, float volume, int step, int a3); }; // 0x4fa620
+struct CClass_bd7f78_4e1ee0 {
+    bool Func_4fa620(void* buffer, float volume, int step, int a3); // 0x4fa620
+};
 extern CClass_bd7f78_4e1ee0 gObj_bd7f78_4e1ee0; // 0xbd7f78
 #define DSB(o) ((IDirectSoundBuffer*)CD(o))
 #define DEC ((CAEStreamingDecoder*)CD(0x6006c))

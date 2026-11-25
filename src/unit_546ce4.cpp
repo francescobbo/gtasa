@@ -121,6 +121,34 @@ struct CColData_547 {
     char* shadowVertices;
     unsigned short* shadowFaces;
 };
+extern char gLineBuffer_d19c28[]; // 0xd19c28
+// next line of a text buffer (commas and control characters become spaces); null at the end
+// 0x547070
+char* ReadLineFromBuffer_547070(char** buf, int* size) {
+    unsigned char* p = (unsigned char*)*buf;
+    char* out = gLineBuffer_d19c28;
+    if (*size < 1 || !*p)
+        return 0;
+    while (*p != '\n' && *p) {
+        *out = (*p < 0x20 || *p == ',') ? ' ' : *p;
+        (*size)--;
+        out++;
+        p++;
+        if (*size <= 0)
+            break;
+    }
+    *buf = (char*)p + 1;
+    *out = 0;
+    char* l = gLineBuffer_d19c28;
+    if ((unsigned char)*l <= 0x20)
+        while (*l) {
+            l++;
+            if ((unsigned char)*l > 0x20)
+                return l;
+        }
+    return l;
+}
+
 // number of shadow vertices: the largest index in the shadow faces, plus one
 // 0x5475b0
 unsigned CColData_547::CountShadowVertices() {
@@ -135,5 +163,26 @@ unsigned CColData_547::CountShadowVertices() {
         if (m < f[2]) m = f[2];
     }
     return m + 1;
+}
+
+
+// IPL "cars" entry (0x30): position, angle (radians), model, colours, flags, alarm, lock, delays
+struct CFileCarGenerator_547 { float x, y, z, angle; int model, c1, c2, flags, alarm, lock, minDelay, maxDelay; };
+struct CCarGenerator_547 {
+    void SwitchOn(); // 0x6f4630
+    char b[0x20];
+};
+extern CCarGenerator_547 gCarGenerators_547[500]; // 0xca8a70
+int AddCarGenerator_6f4420(float x, float y, float z, float angle, int model, short c1, short c2,
+                           unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
+                           unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
+// 0x547920
+void AddCarGenerator_547920(CFileCarGenerator_547* c, int ipl) {
+    int i = AddCarGenerator_6f4420(c->x, c->y, c->z, c->angle * 180.0f / 3.1415927f, c->model, (short)c->c1,
+                                   (short)c->c2, c->flags & 1, (unsigned char)c->alarm, (unsigned char)c->lock,
+                                   (unsigned short)c->minDelay, (unsigned short)c->maxDelay, (unsigned char)ipl,
+                                   c->flags & 2);
+    if (i >= 0)
+        gCarGenerators_547[i].SwitchOn();
 }
 

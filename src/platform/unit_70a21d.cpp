@@ -91,6 +91,283 @@ void CTransmission_70a230::InitGears() {
 }
 #undef TF
 
+// Water (data\water.dat): vertices (0x14 at 0xcbef90, count 0xcbef1c: x, y as shorts + render
+// params), quads (0xa at 0xcbe320, count 0xcbef18: four vertices, flags), triangles (8 at 0xcbeee4,
+// count 0xcbef14), and a 12 x 12 grid of 500-unit blocks (0xcbe200) holding one entry
+// (type << 14 | index) or 0xc000 | offset of a 0-terminated list in 0xcbdc88 (count 0xcbdbf4).
+struct CRenPar_71f {
+    float z, bigWaves, smallWaves;
+    signed char flowX, flowY;
+    short pad;
+};
+struct CWaterVertex_71f {
+    short x, y;
+    CRenPar_71f p;
+};
+struct CWaterQuad_71f { short v[4]; unsigned short flags; };
+struct CWaterTriangle_71f { short v[3]; unsigned short flags; };
+extern CWaterVertex_71f gWaterVertices_cbef90[];  // 0xcbef90
+extern int gNumWaterVertices_cbef1c;              // 0xcbef1c
+extern CWaterQuad_71f gWaterQuads_cbe320[];       // 0xcbe320
+extern int gNumWaterQuads_cbef18;                 // 0xcbef18
+extern CWaterTriangle_71f gWaterTriangles_cbeee4[]; // 0xcbeee4
+extern int gNumWaterTriangles_cbef14;             // 0xcbef14
+extern unsigned short gWaterBlocks_cbe200[12 * 12]; // 0xcbe200
+extern unsigned short gWaterBlockLists_cbdc88[];  // 0xcbdc88
+extern int gNumWaterBlockList_cbdbf4;             // 0xcbdbf4
+// 0x71fe90
+void AddWaterToBlock_71fe90(int bx, int by, unsigned short index, int type) {
+    unsigned short& b = gWaterBlocks_cbe200[by + bx * 12];
+    unsigned short e = (unsigned short)(type << 14) | index;
+    if (!(b >> 14)) {
+        b = e;
+        return;
+    }
+    if (b >> 14 != 2 && b >> 14 != 1) {
+        gWaterBlockLists_cbdc88[gNumWaterBlockList_cbdbf4 - 1] = e;
+        gWaterBlockLists_cbdc88[gNumWaterBlockList_cbdbf4] = 0;
+        gNumWaterBlockList_cbdbf4++;
+        return;
+    }
+    int n = gNumWaterBlockList_cbdbf4;
+    gWaterBlockLists_cbdc88[n] = b;
+    gWaterBlockLists_cbdc88[n + 1] = e;
+    gWaterBlockLists_cbdc88[n + 2] = 0;
+    gNumWaterBlockList_cbdbf4 = n + 3;
+    b = (unsigned short)n | 0xc000;
+}
+
+// the vertex index (an equal one is reused); outside +-3000 the vertex is clamped to the edge, flat
+// 0x720170
+int AddWaterVertex_720170(int x, int y, CRenPar_71f p) {
+    int n = gNumWaterVertices_cbef1c;
+    if ((float)x <= -3000.0f) {
+        p.z = 0.0f;
+        x = -3000;
+        p.smallWaves = 0.0f;
+        p.flowX = p.flowY = 0;
+        p.bigWaves = 1.0f;
+    }
+    if ((float)x >= 3000.0f) {
+        x = 3000;
+        p.z = 0.0f;
+        p.flowX = p.flowY = 0;
+        p.smallWaves = 0.0f;
+        p.bigWaves = 1.0f;
+    }
+    if ((float)y <= -3000.0f) {
+        p.z = 0.0f;
+        y = -3000;
+        p.smallWaves = 0.0f;
+        p.flowX = p.flowY = 0;
+        p.bigWaves = 1.0f;
+    }
+    if ((float)y >= 3000.0f) {
+        p.z = 0.0f;
+        y = 3000;
+        p.smallWaves = 0.0f;
+        p.flowX = p.flowY = 0;
+        p.bigWaves = 1.0f;
+    }
+    for (int i = 0; i < gNumWaterVertices_cbef1c; i++)
+        if (gWaterVertices_cbef90[i].x == x && gWaterVertices_cbef90[i].y == y && p.z == gWaterVertices_cbef90[i].p.z)
+            return i;
+    CWaterVertex_71f* v = &gWaterVertices_cbef90[gNumWaterVertices_cbef1c];
+    v->x = (short)x;
+    v->y = (short)y;
+    v->p = p;
+    gNumWaterVertices_cbef1c++;
+    return n;
+}
+
+// puts every quad and triangle into the blocks its x / y range touches
+// 0x7221e0
+void FillWaterBlocks_7221e0() {
+    for (int bx = 0; bx < 12; bx++) {
+        float x0 = bx * 500 - 3000.0f, x1 = x0 + 500.0f;
+        for (int by = 0; by < 12; by++) {
+            float y0 = by * 500 - 3000.0f, y1 = y0 + 500.0f;
+            for (int i = 0; i < gNumWaterQuads_cbef18; i++) {
+                CWaterQuad_71f& q = gWaterQuads_cbe320[i];
+                if (x0 < gWaterVertices_cbef90[q.v[1]].x && gWaterVertices_cbef90[q.v[0]].x < x1 &&
+                    y0 < gWaterVertices_cbef90[q.v[2]].y && gWaterVertices_cbef90[q.v[0]].y < y1)
+                    AddWaterToBlock_71fe90(bx, by, (unsigned short)i, 1);
+            }
+            int n = gNumWaterTriangles_cbef14;
+            for (int i = 0; i < n; i++) {
+                CWaterTriangle_71f& t = gWaterTriangles_cbeee4[i];
+                short ya = gWaterVertices_cbef90[t.v[0]].y, yc = gWaterVertices_cbef90[t.v[2]].y;
+                short lo = yc <= ya ? yc : ya, hi = ya <= yc ? yc : ya;
+                if (x0 < gWaterVertices_cbef90[t.v[1]].x && gWaterVertices_cbef90[t.v[0]].x < x1 && y0 < hi && lo < y1)
+                    AddWaterToBlock_71fe90(bx, by, (unsigned short)i, 2);
+            }
+        }
+    }
+}
+
+static unsigned short WaterFlags_722(unsigned short old, unsigned char f) {
+    old &= 0xfffe;
+    old = (f & 1) ? (old & 0xfffd) : (old | 2);
+    return (f & 2) ? (old | 4) : (old & 0xfffb);
+}
+// a triangle: the two vertices on the shared y first (by x), then the third
+// 0x7223f0
+void AddWaterTriangle_7223f0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRenPar_71f p2, int x3, int y3,
+                             CRenPar_71f p3, unsigned char flags) {
+    if (x1 == x2 && x1 == x3)
+        return;
+    if (y1 == y2 && y1 == y3)
+        return;
+    int a = AddWaterVertex_720170(x1, y1, p1);
+    int b = AddWaterVertex_720170(x2, y2, p2);
+    int c = AddWaterVertex_720170(x3, y3, p3);
+    CWaterVertex_71f* v = gWaterVertices_cbef90;
+    int t0, t1, t2;
+    if (v[a].y == v[b].y) {
+        t2 = c;
+        if (v[b].x <= v[a].x) { t0 = b; t1 = a; } else { t0 = a; t1 = b; }
+    } else if (v[a].y == v[c].y) {
+        t2 = b;
+        if (v[a].x < v[c].x) { t0 = a; t1 = c; } else { t0 = c; t1 = a; }
+    } else {
+        t2 = a;
+        if (v[b].x < v[c].x) { t0 = b; t1 = c; } else { t0 = c; t1 = b; }
+    }
+    CWaterTriangle_71f& t = gWaterTriangles_cbeee4[gNumWaterTriangles_cbef14];
+    t.v[0] = (short)t0;
+    t.v[1] = (short)t1;
+    t.v[2] = (short)t2;
+    t.flags = WaterFlags_722(t.flags, flags);
+    gNumWaterTriangles_cbef14++;
+}
+
+// a quad: the two vertices on the lowest y first, then the other two, each pair by x
+// 0x7225a0
+void AddWaterQuad_7225a0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRenPar_71f p2, int x3, int y3,
+                         CRenPar_71f p3, int x4, int y4, CRenPar_71f p4, unsigned char flags) {
+    if ((x1 == x2 && x1 == x3 && x1 == x4) || (y1 == y2 && y1 == y3 && y1 == y4))
+        return;
+    int id[4] = {AddWaterVertex_720170(x1, y1, p1), AddWaterVertex_720170(x2, y2, p2),
+                 AddWaterVertex_720170(x3, y3, p3), AddWaterVertex_720170(x4, y4, p4)};
+    CWaterVertex_71f* v = gWaterVertices_cbef90;
+    short m = v[id[0]].y;
+    for (int i = 1; i < 4; i++)
+        if (v[id[i]].y < m)
+            m = v[id[i]].y;
+    int lo[2], hi[2], nl = 0, nh = 0;
+    for (int i = 0; i < 4; i++) {
+        if (v[id[i]].y == m) {
+            if (nl < 2)
+                lo[nl++] = id[i];
+        } else if (nh < 2)
+            hi[nh++] = id[i];
+    }
+    if (v[lo[1]].x < v[lo[0]].x) { int t = lo[0]; lo[0] = lo[1]; lo[1] = t; }
+    if (v[hi[1]].x < v[hi[0]].x) { int t = hi[0]; hi[0] = hi[1]; hi[1] = t; }
+    CWaterQuad_71f& q = gWaterQuads_cbe320[gNumWaterQuads_cbef18];
+    q.v[0] = (short)lo[0];
+    q.v[1] = (short)lo[1];
+    q.v[2] = (short)hi[0];
+    q.v[3] = (short)hi[1];
+    q.flags = WaterFlags_722(q.flags, flags);
+    gNumWaterQuads_cbef18++;
+}
+
+int   FindTxdSlot_725t(const char* name);                    // 0x765ea0
+void  PushCurrentTxd_725t();                                 // 0x765cd0
+void  SetCurrentTxd_725t(int slot);                          // 0x766020
+void  PopCurrentTxd_725t();                                  // 0x765ce0
+char* RwTextureRead_725t(const char* name, const char* mask); // 0x828300
+FILE* FileOpen_725(const char* name, const char* mode); // 0x5488a0
+char* LoadLine_725(FILE* f);                            // 0x547000
+int   FileClose_725(FILE* f);                           // 0x548970
+extern int gWaterFile_cbef30;                           // 0xcbef30: 0 water.dat, 1 water1.dat
+extern char* gWaterClearTex_cbef3c;  // 0xcbef3c
+extern void* gWaterClearRaster_cbef38; // 0xcbef38
+extern char* gSeabedTex_cbef44;      // 0xcbef44
+extern void* gSeabedRaster_cbef40;   // 0xcbef40
+extern char* gWaterWakeTex_cbef4c;   // 0xcbef4c
+extern void* gWaterWakeRaster_cbef48; // 0xcbef48
+struct CWaterFileVertex_725 { float x, y, z, flowX, flowY, bigWaves, smallWaves; };
+static void ToRenPar_725(CRenPar_71f& p, const CWaterFileVertex_725& v) {
+    p.z = v.z;
+    p.bigWaves = v.bigWaves;
+    p.smallWaves = v.smallWaves;
+    p.flowX = (signed char)(int)(v.flowX * 64.0);
+    p.flowY = (signed char)(int)(v.flowY * 64.0);
+}
+// water init: data\water.dat quads ("x y z flowx flowy big small" x 4 [flags]) and triangles (x 3),
+// the block grid, and the water textures from the particle dictionary
+// 0x7254a0
+void WaterLevelInitialise_7254a0() {
+    for (int i = 0; i < 12 * 12; i += 2)
+        *(int*)&gWaterBlocks_cbe200[i] = 0;
+    gNumWaterTriangles_cbef14 = 0;
+    gNumWaterQuads_cbef18 = 0;
+    gNumWaterVertices_cbef1c = 0;
+    gNumWaterBlockList_cbdbf4 = 0;
+    char name[16];
+    if (gWaterFile_cbef30 == 0)
+        strcpy(name, "DATA\\water.dat");
+    else if (gWaterFile_cbef30 == 1)
+        strcpy(name, "DATA\\water1.dat");
+    FILE* f;
+    do
+        f = FileOpen_725(name, "rb");
+    while ((int)f < 0);
+    gNumWaterTriangles_cbef14 = 0;
+    gNumWaterQuads_cbef18 = 0;
+    gNumWaterVertices_cbef1c = 0;
+    for (char* l = LoadLine_725(f); l; l = LoadLine_725(f)) {
+        if (*l == ';' || !*l || *l == '*' || *l == 'p')
+            continue;
+        CWaterFileVertex_725 v[4];
+        int flags = 1;
+        int n = sscanf(l, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d",
+                       &v[0].x, &v[0].y, &v[0].z, &v[0].flowX, &v[0].flowY, &v[0].bigWaves, &v[0].smallWaves,
+                       &v[1].x, &v[1].y, &v[1].z, &v[1].flowX, &v[1].flowY, &v[1].bigWaves, &v[1].smallWaves,
+                       &v[2].x, &v[2].y, &v[2].z, &v[2].flowX, &v[2].flowY, &v[2].bigWaves, &v[2].smallWaves,
+                       &v[3].x, &v[3].y, &v[3].z, &v[3].flowX, &v[3].flowY, &v[3].bigWaves, &v[3].smallWaves,
+                       &flags);
+        if (n == 29 ||
+            sscanf(l, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f",
+                   &v[0].x, &v[0].y, &v[0].z, &v[0].flowX, &v[0].flowY, &v[0].bigWaves, &v[0].smallWaves,
+                   &v[1].x, &v[1].y, &v[1].z, &v[1].flowX, &v[1].flowY, &v[1].bigWaves, &v[1].smallWaves,
+                   &v[2].x, &v[2].y, &v[2].z, &v[2].flowX, &v[2].flowY, &v[2].bigWaves, &v[2].smallWaves,
+                   &v[3].x, &v[3].y, &v[3].z, &v[3].flowX, &v[3].flowY, &v[3].bigWaves, &v[3].smallWaves) == 28) {
+            CRenPar_71f p[4];
+            for (int i = 0; i < 4; i++)
+                ToRenPar_725(p[i], v[i]);
+            AddWaterQuad_7225a0((int)v[0].x, (int)v[0].y, p[0], (int)v[1].x, (int)v[1].y, p[1], (int)v[2].x,
+                                (int)v[2].y, p[2], (int)v[3].x, (int)v[3].y, p[3], (unsigned char)flags);
+        } else {
+            sscanf(l, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %d", &v[0].x, &v[0].y,
+                   &v[0].z, &v[0].flowX, &v[0].flowY, &v[0].bigWaves, &v[0].smallWaves, &v[1].x, &v[1].y, &v[1].z,
+                   &v[1].flowX, &v[1].flowY, &v[1].bigWaves, &v[1].smallWaves, &v[2].x, &v[2].y, &v[2].z,
+                   &v[2].flowX, &v[2].flowY, &v[2].bigWaves, &v[2].smallWaves, &flags);
+            CRenPar_71f p[3];
+            for (int i = 0; i < 3; i++)
+                ToRenPar_725(p[i], v[i]);
+            AddWaterTriangle_7223f0((int)v[0].x, (int)v[0].y, p[0], (int)v[1].x, (int)v[1].y, p[1], (int)v[2].x,
+                                    (int)v[2].y, p[2], (unsigned char)flags);
+        }
+    }
+    FileClose_725(f);
+    FillWaterBlocks_7221e0();
+    PushCurrentTxd_725t();
+    SetCurrentTxd_725t(FindTxdSlot_725t("particle"));
+    if (!gWaterClearTex_cbef3c)
+        gWaterClearTex_cbef3c = RwTextureRead_725t("waterclear256", 0);
+    gWaterClearRaster_cbef38 = *(void**)gWaterClearTex_cbef3c;
+    if (!gSeabedTex_cbef44)
+        gSeabedTex_cbef44 = RwTextureRead_725t("seabd32", 0);
+    gSeabedRaster_cbef40 = *(void**)gSeabedTex_cbef44;
+    if (!gWaterWakeTex_cbef4c)
+        gWaterWakeTex_cbef4c = RwTextureRead_725t("waterwake", 0);
+    gWaterWakeRaster_cbef48 = *(void**)gWaterWakeTex_cbef4c;
+    PopCurrentTxd_725t();
+}
+
 // Plugin 0x253f2f8 (4 bytes) with stream callbacks.
 // 0x72a160
 bool Func_72a160() {
@@ -141,6 +418,36 @@ void* Func_828300(const char* name, const char* mask); // 0x828300 (RenderWare):
 void* Func_82fb20(void* r, int level, int mode);       // 0x82fb20 (RenderWare): raster lock
 extern void* gRoadSignFont_ccef0c;     // 0xccef0c: "roadsignfont" texture (particle txd)
 extern void* gRoadSignFontPixels_ccef10; // 0xccef10: its raster, locked for reading
+int   FindTxdSlot_732(const char* name);              // 0x765ea0
+void  PushCurrentTxd_732();                           // 0x765cd0
+void  SetCurrentTxd_732(int slot);                    // 0x766020
+void  PopCurrentTxd_732();                            // 0x765ce0
+char* RwTextureRead_732(const char* name, const char* mask); // 0x828300
+void* RwRasterLock_732(void* raster, int level, int flags);  // 0x82fb20
+extern char* gPlateCharset_cceee4;  // 0xcceee4
+extern char* gPlateBack1_cceee8;    // 0xcceee8
+extern char* gPlateBack2_cceeec;    // 0xcceeec
+extern char* gPlateBack3_cceef0;    // 0xcceef0
+extern void* gPlateCharsetPixels_ccef00; // 0xccef00
+// number plate textures from the "vehicle" dictionary; the charset raster stays locked for reading
+// 0x732200
+bool InitPlateTextures_732200() {
+    int slot = FindTxdSlot_732("vehicle");
+    PushCurrentTxd_732();
+    SetCurrentTxd_732(slot);
+    gPlateCharset_cceee4 = RwTextureRead_732("platecharset", 0);
+    *(unsigned short*)(gPlateCharset_cceee4 + 0x50) = 0x3301;
+    gPlateBack1_cceee8 = RwTextureRead_732("plateback1", 0);
+    *(unsigned short*)(gPlateBack1_cceee8 + 0x50) = 0x3302;
+    gPlateBack2_cceeec = RwTextureRead_732("plateback2", 0);
+    *(unsigned short*)(gPlateBack2_cceeec + 0x50) = 0x3302;
+    gPlateBack3_cceef0 = RwTextureRead_732("plateback3", 0);
+    *(unsigned short*)(gPlateBack3_cceef0 + 0x50) = 0x3302;
+    PopCurrentTxd_732();
+    gPlateCharsetPixels_ccef00 = RwRasterLock_732(*(void**)gPlateCharset_cceee4, 0, 2);
+    return gPlateCharsetPixels_ccef00 != 0;
+}
+
 // 0x732ea0
 bool Func_732ea0() {
     int slot = FindTxdSlot("particle");
@@ -152,6 +459,10 @@ bool Func_732ea0() {
     gRoadSignFontPixels_ccef10 = Func_82fb20(*(void**)gRoadSignFont_ccef0c, 0, 2);
     return true;
 }
+
+extern float g_94cc04_734; // 0x94cc04
+// 0x734230
+void Func_734230(float f) { g_94cc04_734 = f; }
 
 // 0x734240
 float Func_734240() {
@@ -1125,6 +1436,75 @@ void Func_73be00() {
     g_94d168_73b[3] = 0xffff;
 }
 
+// Occlusion volumes (0x12): centre * 4, length / width / height * 4 (shorts), angles (bytes, 256 per
+// turn), and (outside volumes only) flags bit 15 + link to the previous one. 1000 outside at 0xcd4580
+// (count 0xcd4578), 40 interior at 0xcd42a8 (count 0xcd42a4). Fields by offset.
+struct COccluder_73b {
+    short x, y, z, length, width, height;
+    unsigned char rotZ, rotY, rotX, pad;
+    unsigned short flagsAndNext;
+};
+extern COccluder_73b gOccluders_cd4580[1000];         // 0xcd4580
+extern int gNumOccluders_cd4578;                       // 0xcd4578
+extern COccluder_73b gInteriorOccluders_cd42a8[40];    // 0xcd42a8
+extern int gNumInteriorOccluders_cd42a4;               // 0xcd42a4
+extern short gOccluderListHead_94d168;                 // 0x94d168
+static float WrapAngle_73b(float a) {
+    while (a < 0.0f)
+        a += 360.0;
+    while (a > 360.0f)
+        a -= 360.0;
+    return a;
+}
+// adds an occlusion volume (needs at least two non-zero sizes)
+// 0x73be40
+void AddOccluder_73be40(float x, float y, float z, float w, float l, float h, float rz, float ry, float rx,
+                        int flags, bool interior) {
+    int il = (int)fabsf(l), iw = (int)fabsf(w), ih = (int)fabsf(h);
+    int zeros = 0;
+    if (!il)
+        zeros = 1;
+    if (!iw)
+        zeros++;
+    if (!ih)
+        zeros++;
+    if (zeros > 1)
+        return;
+    rz = WrapAngle_73b(rz) * 0.017453292384743690f;
+    ry = WrapAngle_73b(ry) * 0.017453292384743690f;
+    rx = WrapAngle_73b(rx) * 0.017453292384743690f;
+    COccluder_73b* o;
+    if (!interior) {
+        if (gNumOccluders_cd4578 >= 1000)
+            return;
+        o = &gOccluders_cd4580[gNumOccluders_cd4578];
+    } else {
+        if (gNumInteriorOccluders_cd42a4 >= 40)
+            return;
+        o = &gInteriorOccluders_cd42a8[gNumInteriorOccluders_cd42a4];
+    }
+    o->x = (short)(x * 4.0);
+    o->y = (short)(y * 4.0);
+    o->z = (short)(z * 4.0);
+    o->length = (short)(il * 4.0);
+    o->width = (short)(iw * 4.0);
+    o->height = (short)(ih * 4.0);
+    o->rotX = (unsigned char)(int)(rx * 40.743663787841797);
+    o->rotY = (unsigned char)(int)(ry * 40.743663787841797);
+    o->rotZ = (unsigned char)(int)(rz * 40.743663787841797);
+    if (interior) {
+        gNumInteriorOccluders_cd42a4++;
+        return;
+    }
+    if (flags)
+        o->flagsAndNext |= 0x8000;
+    else
+        o->flagsAndNext &= 0x7fff;
+    o->flagsAndNext ^= (o->flagsAndNext ^ gOccluderListHead_94d168) & 0x7fff;
+    gOccluderListHead_94d168 = (short)gNumOccluders_cd4578;
+    gNumOccluders_cd4578++;
+}
+
 // An empty "skin" texture dictionary slot, referenced.
 // 0x73e810
 void CreateSkinTxd() {
@@ -1229,6 +1609,53 @@ void* Func_82fa80(int w, int h, int depth, unsigned flags); // 0x82fa80 (RenderW
 void  Func_82f870(void* r);                                 // 0x82f870 (RenderWare): raster destroy
 void  Func_742fd0(); // 0x742fd0 (below)
 void  Func_740610(); // 0x740610 (above)
+
+extern int gPlayerTxdSlot_cd9f78;    // 0xcd9f78
+struct CTxdPool_73e {
+    char* objects;
+    unsigned char* flags;
+};
+extern CTxdPool_73e* gTxdPool_73e;   // 0xd14018 (0xc-byte slots, dictionary +0)
+extern char gLineBuf_73e[];          // 0xbfe9b0
+void* RtBMPImageRead_73e(const char* name);                              // 0x802770
+void  RwImageFindRasterFormat_73e(void* img, int type, int* w, int* h, int* d, int* f); // 0x838b10
+void* RwRasterCreate_73e(int w, int h, int d, int f);                    // 0x82fa80
+void  RwRasterSetFromImage_73e(void* raster, void* img);                 // 0x838ae0
+char* RwTextureCreate_73e(void* raster);                                 // 0x828000
+void  RwTextureSetName_73e(void* tex, const char* name);                 // 0x8280e0
+void  RwTexDictionaryAddTexture_73e(void* dict, void* tex);              // 0x8281c0
+void  RwImageDestroy_73e(void* img);                                     // 0x836f90
+// the skin texture from the player dictionary, else skins\<name>.bmp (or the default player.bmp for
+// "$$\"\"" / an empty name) read and added to the player dictionary
+// 0x73e970
+char* GetPlayerSkinTexture_73e970(const char* name) {
+    PushCurrentTxd_732();
+    SetCurrentTxd_732(gPlayerTxdSlot_cd9f78);
+    char* t = RwTextureRead_732(name, 0);
+    PopCurrentTxd_732();
+    if (t)
+        return t;
+    if (strcmp(name, "$$\"\"") && *name)
+        sprintf(gLineBuf_73e, "skins\\%s.bmp", name);
+    else
+        sprintf(gLineBuf_73e, "models\\generic\\player.bmp", name);
+    void* img = RtBMPImageRead_73e(gLineBuf_73e);
+    t = 0;
+    if (img) {
+        int w, h, d, f;
+        RwImageFindRasterFormat_73e(img, 4, &w, &h, &d, &f);
+        void* r = RwRasterCreate_73e(w, h, d, f);
+        RwRasterSetFromImage_73e(r, img);
+        t = RwTextureCreate_73e(r);
+        RwTextureSetName_73e(t, name);
+        t[0x50] = 2;
+        char* slot = (gTxdPool_73e->flags[gPlayerTxdSlot_cd9f78] & 0x80) ? 0
+                                                                        : gTxdPool_73e->objects + gPlayerTxdSlot_cd9f78 * 0xc;
+        RwTexDictionaryAddTexture_73e(*(void**)slot, t);
+        RwImageDestroy_73e(img);
+    }
+    return t;
+}
 
 // x to the integer power n (square and multiply, in floats; negative n gives 1 / x^-n).
 // 0x73fd80
@@ -1751,6 +2178,74 @@ void Func_75fe80() {
     g_d13780 = 0;
     g_d13770 = 0;
     g_d13774 = 0;
+}
+
+// Cull zones: a parallelogram (corner, two edge vectors * 2 as shorts), z range and flags.
+// Plain zones (0x12) at 0xd0dc08 (count 0xd13780), tunnel / mirror-attribute zones (0x12) at 0xd0d938
+// (count 0xd13778), mirror zones (0x18) at 0xd0d278 (count 0xd1377c). Fields by offset.
+struct CCullZone_760 {
+    short x, y, ax, ay, bx, by, zBottom, zTop;
+    unsigned short flags;
+};
+struct CMirrorZone_760 {
+    short x, y, ax, ay, bx, by, zBottom, zTop;
+    float mirrorV;
+    signed char nx, ny, nz;
+    unsigned char flags;
+};
+struct CVector_760 { float x, y, z; };
+extern CCullZone_760 gCullZones_d0dc08[];       // 0xd0dc08
+extern int gNumCullZones_d13780;                // 0xd13780
+extern CCullZone_760 gAttribZones_d0d938[];     // 0xd0d938
+extern int gNumAttribZones_d13778;              // 0xd13778
+extern CMirrorZone_760 gMirrorZones_d0d278[];   // 0xd0d278
+extern int gNumMirrorZones_d1377c;              // 0xd1377c
+static void SetZone_760(CCullZone_760* z, const CVector_760* c, float ax, float ay, float zb, float bx,
+                        float by, float zt) {
+    z->x = (short)(c->x - ax - bx);
+    z->y = (short)(c->y - ay - by);
+    z->ax = (short)(ax * 2.0);
+    z->ay = (short)(ay * 2.0);
+    z->zBottom = (short)zb;
+    z->bx = (short)(bx * 2.0);
+    z->by = (short)(by * 2.0);
+    z->zTop = (short)zt;
+}
+// 0x760660
+void AddAttribZone_760660(const CVector_760* c, float ax, float ay, float zb, float bx, float by, float zt,
+                          unsigned short flags) {
+    CCullZone_760* z = &gAttribZones_d0d938[gNumAttribZones_d13778++];
+    SetZone_760(z, c, ax, ay, zb, bx, by, zt);
+    z->flags = flags;
+}
+
+// 0x760730
+void AddMirrorZone_760730(const CVector_760* c, float ax, float ay, float zb, float bx, float by, float zt,
+                          unsigned char flags, float mirrorV, float nx, float ny, float nz) {
+    CMirrorZone_760* z = &gMirrorZones_d0d278[gNumMirrorZones_d1377c];
+    SetZone_760((CCullZone_760*)z, c, ax, ay, zb, bx, by, zt);
+    z->flags = flags;
+    z->mirrorV = mirrorV;
+    z->nx = (signed char)(nx * 100.0);
+    z->ny = (signed char)(ny * 100.0);
+    gNumMirrorZones_d1377c++;
+    z->nz = (signed char)(nz * 100.0);
+}
+
+// flags 0x80 / 0x800 also make an attribute zone (and are taken off this one)
+// 0x760aa0
+void AddCullZone_760aa0(const CVector_760* c, float ax, float ay, float zb, float bx, float by, float zt,
+                        unsigned flags) {
+    if ((signed char)flags < 0 || (flags & 0x800)) {
+        AddAttribZone_760660(c, ax, ay, zb, bx, by, zt, (unsigned short)flags);
+        flags &= 0xf77f;
+    }
+    if ((short)flags) {
+        CCullZone_760* z = &gCullZones_d0dc08[gNumCullZones_d13780];
+        SetZone_760(z, c, ax, ay, zb, bx, by, zt);
+        gNumCullZones_d13780++;
+        z->flags = (unsigned short)flags;
+    }
 }
 
 // Empty.

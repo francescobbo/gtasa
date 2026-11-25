@@ -228,7 +228,10 @@ public:
     void Func_517e30();                      // 0x517e30: sound fade step
 };
 
-struct CMatrix_5b2470 { void Func_5b2470(void* rwMatrix, bool a); }; // 0x5b2470: matrix from a RW matrix
+// matrix from a RW matrix
+struct CMatrix_5b2470 {
+    void Func_5b2470(void* rwMatrix, bool a); // 0x5b2470
+};
 void Func_73b7c0(void* cam); // 0x73b7c0
 
 

@@ -6,11 +6,13 @@ extern CUnk_541e50* g_c018b8; // 0xc018b8
 
 class CUnk_541e50 { // placeholder: class unknown (row 0x541e50)
 public:
-    void Func_541f50(); // 0x541f50
+    void* Func_541f50(); // pool New (0x38-byte objects)
     bool Func_541e80(int a0);
     void Func_541ef0(int a0, char a1);
-    char pad_0[0x4];
+    char* field_0;      // +0x0 objects
     PoolFlags* field_4; // +0x4
+    int field_8;        // +0x8 size
+    int field_c;        // +0xc first free
 };
 
 class CUnk_541e50_2 { // placeholder: class unknown (row 0x541e50)
@@ -20,6 +22,35 @@ public:
     char pad_0[0x4];
     unsigned char* field_4; // +0x4
 };
+
+extern void* const gVtbl_CDummy_8ae44c[]; // 0x8ae44c
+struct CEntity_541 {
+    CEntity_541(); // 0x5423e0
+    char b[0x38];
+};
+struct CDummy_541 : CEntity_541 {
+    CDummy_541();
+};
+// CDummy: an entity of type 5
+// 0x541e50
+CDummy_541::CDummy_541() {
+    b[0x36] = (b[0x36] & 0xfd) | 5;
+    *(void* const**)b = gVtbl_CDummy_8ae44c;
+}
+
+struct CEntityDtor_541 {
+    void Destroy(); // 0x545c80 (~CEntity)
+};
+struct CDummyDtor_541 {
+    void Destroy();
+    void* const* vtbl;
+};
+// ~CDummy
+// 0x541e70
+void CDummyDtor_541::Destroy() {
+    vtbl = gVtbl_CDummy_8ae44c;
+    ((CEntityDtor_541*)this)->Destroy();
+}
 
 // 0x541e80
 bool CUnk_541e50::Func_541e80(int a0) { return field_4[a0].free; }
@@ -39,5 +70,34 @@ void CUnk_541e50_2::Func_541ec0(int a0, char a1) {
 // 0x541ef0
 void CUnk_541e50::Func_541ef0(int a0, char a1) { field_4[a0].id = a1; }
 
+// next free slot after the last one handed out, wrapping once; 0 when full (see include/Pool.h)
+// 0x541f50
+void* CUnk_541e50::Func_541f50() {
+    bool wrapped = false;
+    do {
+        if (++field_c == field_8) {
+            field_c = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!field_4[field_c].free);
+    field_4[field_c].free = 0;
+    field_4[field_c].id++;
+    return field_0 + field_c * 0x38;
+}
+
+// operator new of the pooled class (returns the slot)
 // 0x541fe0
-void Func_541fe0() { g_c018b8->Func_541f50(); }
+void* Func_541fe0(size_t) { return g_c018b8->Func_541f50(); }
+
+// operator delete of the pooled class (frees the slot)
+// 0x541ff0
+void Func_541ff0(void* p) {
+    CUnk_541e50* pool = g_c018b8;
+    int i = (int)((char*)p - pool->field_0) / 0x38;
+    pool->field_4[i].free = 1;
+    if (i < pool->field_c)
+        pool->field_c = i;
+}
+

@@ -190,6 +190,20 @@ CTask* CTaskComplexClimb::Vfunc1() { return new CTaskComplexClimb(); }
 // 0x46f610
 int CTaskComplexClimb::Vfunc4() { return 267; }
 
+struct CModelVirt_46f { virtual void v0(); virtual char* AsAtomic(); };
+extern CModelVirt_46f* gModelInfos_46f[20000]; // 0xb12818
+// an object (type 4) whose atomic model is a glass model (part flags 0x2000 / 0x2800)
+// 0x46f6c0
+bool IsGlassModel_46f6c0(char* e) {
+    if ((e[0x36] & 7) != 4)
+        return false;
+    char* a = gModelInfos_46f[*(short*)(e + 0x22)]->AsAtomic();
+    if (!a)
+        return false;
+    unsigned short k = *(unsigned short*)(a + 0x12) & 0x7800;
+    return k == 0x2000 || k == 0x2800;
+}
+
 // 0x46f720
 void Func_46f720(char a0) { g_94bd45 = a0; }
 

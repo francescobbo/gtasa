@@ -113,6 +113,15 @@ keyboard state; nothing in the game is set directly. Each key is logged as `AUTO
 `GTA_AUTOKEYS="wait:8000,enter,wait:1500,enter" ./next` (main menu → Start Game → New Game, which
 starts directly from the main menu; keys sent before the menu has opened, about 5 s in, are lost).
 
+### Memory dumps and write watch (test only)
+
+`GTA_DUMP="9e0cb0,9e0cb4"` (hex addresses in our exe, see the `.map`) logs each dword as
+`DUMP <addr> <value>` on a HANG or CRASH. `GTA_WATCH="9e0cb0"` makes that address's page read-only
+from startup; every write to the dword is logged as `WATCH write by <eip>` plus an EBP walk (first
+16), other writes to the page are let through by unprotecting it for one single step. (Hardware
+debug registers did not fire under Wine, hence the page trick.) Found the stray `memset` of a literal
+original address that cleared the pool pointers (`0x43a850`).
+
 ### Duplicate definitions
 
 If the only link errors are LNK2005/LNK1169 (the same symbol defined in two objects, e.g. a

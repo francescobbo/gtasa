@@ -8,6 +8,8 @@ int Func_763c00(int); // 0x763c00
 #include <ctype.h>
 int Func_4ddac0(int); // 0x4ddac0
 #include <new>
+extern const char g_str_8a5b1c[]; // 0x8a5b1c
+extern const char g_str_8a61e4[]; // 0x8a61e4
 void Func_766fb0(CUnk_4d1810_3*, int); // 0x766fb0
 extern int g_bc5b2c; // 0xbc5b2c
 extern char g_bc5dc1; // 0xbc5dc1
@@ -115,11 +117,11 @@ int Func_4d1980(int a0, int a1) { Func_780710(a0, a1); return a0; }
 // 0x4d1d20
 CUnk_4d1810_3* Func_4d1d20(CUnk_4d1810_3* p0) {
     int r0 = Func_763c00(p0->field_4);
-    if (!strncmp((const char*)r0, (const char*)0x8a5b1c, 8)) {
+    if (!strncmp((const char*)r0, g_str_8a5b1c, 8)) {
         Func_766fb0(p0, 0x768720);
         return p0;
     }
-    if (!strncmp((const char*)r0, (const char*)0x8a61e4, 9)) {
+    if (!strncmp((const char*)r0, g_str_8a61e4, 9)) {
         Func_766fb0(p0, 0x7687e0);
     } else {
         Func_766fb0(p0, 0);

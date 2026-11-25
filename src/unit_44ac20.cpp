@@ -1,3 +1,5 @@
+#include <math.h>
+#include <string.h>
 #include <stdio.h>
 // Unit around 0x44ac20. is byte +0x4d of entry i (216-byte records at 0x9e3ac0) zero?
 // Note: `return f == 0;` does NOT match (MSVC emits xor/cmp reg); if/return does.
@@ -321,6 +323,48 @@ void Func_44a000() {
             *(short*)&g_9e267a_44a[i][j * 0x40] = 0;
 }
 
+// Garages (0xd8 each at 0x9e3ac0, count 0x9e3ab4): base corner, two edge directions (normalised)
+// and lengths, top z, xy bounds, name, type, flags. Fields by offset.
+extern char gGarages_9e3ac0[][0xd8]; // 0x9e3ac0
+extern unsigned gNumGarages_9e3ab4;  // 0x9e3ab4
+static float Min4_44a(float a, float b, float c, float d) { float m = a < b ? a : b; m = m < c ? m : c; return m < d ? m : d; }
+static float Max4_44a(float a, float b, float c, float d) { float m = a > b ? a : b; m = m > c ? m : c; return m > d ? m : d; }
+// adds a garage (corner p1, neighbours p2 and p3, top z); returns its index
+// 0x44a0c0
+unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2, float x3, float y3, float ztop,
+                                char type, int, const char* name, unsigned char flags) {
+    unsigned n = gNumGarages_9e3ab4;
+    char* g = gGarages_9e3ac0[n];
+    float* f = (float*)g;
+    f[10] = Min4_44a(x1, x2, x3, x2 + x3 - x1);
+    f[11] = Max4_44a(x1, x2, x3, x2 + x3 - x1);
+    f[12] = Min4_44a(y1, y2, y3, y2 + y3 - y1);
+    f[13] = Max4_44a(y1, y2, y3, y2 + y3 - y1);
+    f[0] = x1;
+    f[1] = y1;
+    f[2] = z1;
+    f[3] = x2 - x1;
+    f[4] = y2 - y1;
+    f[5] = x3 - x1;
+    f[6] = y3 - y1;
+    f[7] = ztop;
+    f[8] = sqrtf(f[3] * f[3] + f[4] * f[4]);
+    f[3] /= f[8];
+    f[4] /= f[8];
+    f[9] = sqrtf(f[5] * f[5] + f[6] * f[6]);
+    f[5] /= f[9];
+    f[6] /= f[9];
+    g[0x4c] = type;
+    g[0x4f] = type;
+    strncpy(g + 0x44, name, 7);
+    unsigned char& b = *(unsigned char*)(g + 0x4e);
+    if (flags & 1) b |= 8; else b &= 0xf7;
+    if (flags & 2) b |= 0x10; else b &= 0xef;
+    if (flags & 4) b |= 0x20; else b &= 0xdf;
+    gNumGarages_9e3ab4 = n + 1;
+    return (unsigned short)n;
+}
+
 // 0x44ab80
 bool Func_44ab80(short a0) { return g_9e3b0d[a0].field_0 == 5; }
 
@@ -545,6 +589,116 @@ void Func_458e20() {
 
 // 0x459680
 int Func_459680(int a0) { return g_9f02f2[a0].field_0 << 16 | a0; }
+
+// Pickups (0x20 each at 0x9f02d8, 620): +0 ?, object +4, ammo +8, timer +0xc, position * 8 +0x10..
+// +0x14, money +0x16, model +0x18, reference +0x1a, type +0x1c, flags +0x1d. Fields by offset.
+struct CPickup_459 {
+    bool IsVisible();
+    void GiveUsAPickUpObject(void** obj, int slot); // 0x45af10
+    int   field_0;
+    void* object;
+    int   ammo;
+    int   timer;
+    short x, y, z;
+    short money;
+    short model;
+    unsigned short ref;
+    unsigned char type;
+    unsigned char flags;
+    short pad_1e;
+};
+extern CPickup_459 gPickups_9f02d8[620]; // 0x9f02d8
+extern char gCameraPlaceable_bfc448[];  // 0xbfc448 (camera placeable: position +4, matrix +0x14)
+// within 100 units (2d) of the camera
+// 0x459b80
+bool CPickup_459::IsVisible() {
+    float px = x * 0.125f, py = y * 0.125f;
+    char* m = *(char**)(gCameraPlaceable_bfc448 + 0x14);
+    float* c = m ? (float*)(m + 0x30) : (float*)(gCameraPlaceable_bfc448 + 4);
+    float dx = c[0] - px, dy = c[1] - py;
+    return sqrtf(dx * dx + dy * dy) < 100.0;
+}
+
+struct CEntityDel_45b { virtual void* DeletingDtor(unsigned flags); };
+void WorldRemove_45b(void* e); // 0x57c480
+void WorldAdd_45b(void* e);    // 0x57c410
+extern int gTimeInMs_45b;      // 0xc0fd74
+// a new pickup in a free slot (types 0xb / 0xd and forced ones from the top); replaces the oldest
+// type 8, then type 4 / 5 one when full. Returns the handle (reference << 16 | slot) or -1.
+// 0x45b650
+int GenerateNewPickup_45b650(float px, float py, float pz, short model, unsigned char type, int ammo,
+                             short money, bool forced, const char* name) {
+    int i;
+    if (type == 0xd || type == 0xb || forced) {
+        for (i = 619; i >= 0; i--)
+            if (!gPickups_9f02d8[i].type)
+                goto found;
+    }
+    for (i = 0; i < 620; i++)
+        if (!gPickups_9f02d8[i].type)
+            goto found;
+    for (i = 0; i < 620; i++)
+        if (gPickups_9f02d8[i].type == 8)
+            goto replace;
+    for (i = 0; i < 620; i++)
+        if (gPickups_9f02d8[i].type == 4 || gPickups_9f02d8[i].type == 5)
+            goto replace;
+    return -1;
+replace:
+    if (gPickups_9f02d8[i].object) {
+        WorldRemove_45b(gPickups_9f02d8[i].object);
+        if (gPickups_9f02d8[i].object)
+            ((CEntityDel_45b*)gPickups_9f02d8[i].object)->DeletingDtor(1);
+        gPickups_9f02d8[i].object = 0;
+    }
+found:
+    {
+        CPickup_459* p = &gPickups_9f02d8[i];
+        p->type = type;
+        p->field_0 = 0;
+        p->ammo = ammo;
+        p->money = money;
+        int t = gTimeInMs_45b;
+        p->timer = t;
+        p->flags = (unsigned char)((forced & 1) * 2) | (p->flags & 0xf8);
+        if (type == 4)
+            p->timer = t + 20000;
+        else if (type == 5)
+            p->timer = t + 120000;
+        else if (type == 8)
+            p->timer = t + 30000;
+        else {
+            if (type == 9 || type == 10) {
+                p->type = 9;
+                p->timer = t + 1500;
+            }
+            if (type == 0xb || type == 0xc) {
+                p->type = 0xb;
+                p->timer = t + 1500;
+            }
+        }
+        p->model = model;
+        int prop = !name ? 0 : !_stricmp("PROP_3", name) ? 1 : _stricmp("PROP_4", name) ? 0 : 2;
+        p->flags ^= ((prop << 4) ^ p->flags) & 0x70;
+        p->x = (short)(px * 8.0);
+        p->y = (short)(py * 8.0);
+        p->z = (short)(pz * 8.0);
+        bool vis = p->IsVisible();
+        p->object = 0;
+        p->flags ^= ((vis << 3) ^ p->flags) & 8;
+        if (p->flags & 8) {
+            p->GiveUsAPickUpObject(&p->object, -1);
+            if (p->object)
+                WorldAdd_45b(p->object);
+        }
+        if (p->ref < 0xfffe) {
+            p->ref++;
+            return (p->ref << 16) | i;
+        }
+        p->ref = 1;
+        return i | 0x10000;
+    }
+}
 
 // 0x45db60
 float CUnk_4437ab_2::Func_45db60() { return field_8 / 16383.5; }

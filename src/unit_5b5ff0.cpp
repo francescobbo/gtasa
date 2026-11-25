@@ -33,6 +33,24 @@ public:
 // 0x5b5ff0
 void CObject::Vfunc7() { CPhysical::Vfunc7(); }
 
+#include <math.h>
+struct CVector_5b6 { float x, y, z; };
+CVector_5b6* CrossProduct_5b6(CVector_5b6* out, const CVector_5b6* a, const CVector_5b6* b); // 0x5b3220
+// tilts the matrix (right +0, up +0x10, at +0x20) by angle about its right axis, from upright
+// 0x5b60d0
+void SetTilt_5b60d0(char* m, float angle) {
+    CVector_5b6 z = {0.0f, 0.0f, 1.0f}, fwd, at;
+    CrossProduct_5b6(&fwd, &z, (CVector_5b6*)m);
+    float c = cosf(angle);
+    CVector_5b6 f = {c * fwd.x, fwd.y * c, c * fwd.z};
+    float s = sinf(angle);
+    float k = 0.0f * s;
+    CVector_5b6 up = {k + f.x, k + f.y, s + f.z};
+    CrossProduct_5b6(&at, (CVector_5b6*)m, &up);
+    *(CVector_5b6*)(m + 0x20) = at;
+    *(CVector_5b6*)(m + 0x10) = up;
+}
+
 // 0x5b61e0
 void CUnk_5b5ff0_2::Func_5b61e0(unsigned char a0) { field_140_b9 = a0; }
 

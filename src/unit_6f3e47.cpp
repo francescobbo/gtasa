@@ -78,6 +78,71 @@ extern char g_ca8970_6f4; // 0xca8970
 extern int  g_ca8a68_6f4; // 0xca8a68
 extern CRec_ca8978 gRecs_ca8978[15];  // 0xca8978
 extern CRec_ca8a80 gRecs_ca8a80[500]; // 0xca8a80
+// Car generators (0x20 each at 0xca8a70, 500): model +0, colours +2/+3, position * 8 +4..+8, angle
+// byte +0xa, alarm +0xb, door lock +0xc, flags +0xd, delays +0xe/+0x10, timer +0x14, vehicle +0x18,
+// count +0x1a, ipl +0x1c, in use +0x1d. Fields by offset.
+struct CCarGenerator_6f4 {
+    short model;
+    unsigned char colour1, colour2;
+    short x, y, z;
+    unsigned char angle, alarm, doorLock, flags;
+    unsigned short minDelay, maxDelay;
+    short pad_12;
+    int timer;
+    short vehicle;
+    short count;
+    unsigned char ipl, inUse;
+    short pad_1e;
+    void SwitchOn();
+};
+extern CCarGenerator_6f4 gCarGenerators_ca8a70[500]; // 0xca8a70
+extern int gNumCarGenerators_ca8974;                 // 0xca8974
+extern int gTimeInMs_6f4;                            // 0xc0fd74
+// a parked car generator in the first free slot (angle in degrees); its index or -1
+// 0x6f4420
+int AddCarGenerator_6f4420(float x, float y, float z, float angle, int model, short c1, short c2,
+                           unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
+                           unsigned short maxDelay, unsigned char ipl, unsigned char flag2) {
+    if (model != -1 && (model < 400 || model > 0x276))
+        return -1;
+    for (int i = 0; i < 500; i++) {
+        CCarGenerator_6f4* g = &gCarGenerators_ca8a70[i];
+        if (g->inUse)
+            continue;
+        g->x = (short)(x * 8.0);
+        g->y = (short)(y * 8.0);
+        g->z = (short)(z * 8.0);
+        g->model = (short)model;
+        g->angle = (unsigned char)(int)(angle * 0.017453292384743690 * 40.743663787841797);
+        g->colour1 = c1 == -1 ? 0xff : (unsigned char)c1;
+        g->colour2 = c2 == -1 ? 0xff : (unsigned char)c2;
+        g->doorLock = lock;
+        g->vehicle = -1;
+        g->minDelay = minDelay;
+        g->alarm = alarm;
+        g->maxDelay = maxDelay;
+        g->timer = gTimeInMs_6f4 + 1;
+        g->count = 0;
+        gNumCarGenerators_ca8974++;
+        g->flags = (unsigned char)((((flag2 & 1) * 8) | (force & 1)) * 2) | (g->flags & 0xe4);
+        g->ipl = ipl;
+        g->inUse = 1;
+        return i;
+    }
+    return -1;
+}
+
+// frees every car generator that came from the IPL slot
+// 0x6f4570
+void RemoveCarGeneratorsForIpl_6f4570(unsigned char ipl) {
+    for (int i = 0; i < 500; i++)
+        if (gCarGenerators_ca8a70[i].ipl == ipl) {
+            gCarGenerators_ca8a70[i].inUse = 0;
+            gCarGenerators_ca8a70[i].ipl = 0;
+            gNumCarGenerators_ca8974--;
+        }
+}
+
 // 0x6f45e0
 void Func_6f45e0() {
     g_ca8974_6f4 = 0;
@@ -90,6 +155,12 @@ void Func_6f45e0() {
     }
     for (int i = 0; i < 500; i++)
         gRecs_ca8a80[i].used = 0;
+}
+
+// 0x6f4630
+void CCarGenerator_6f4::SwitchOn() {
+    count = -1;
+    timer = gTimeInMs_6f4 + 4;
 }
 
 // 0x6f52c0
@@ -132,7 +203,10 @@ bool CUnk_6f3e47_5::Func_6f5750(unsigned char a0) {
 // ---- Handling data set-up (called from the HANDLING.CFG reader 0x5daeb0). Layouts by offset.
 #include <string.h>
 #include <math.h>
-struct CTransmission_70a230 { void InitGears(); }; // 0x70a230 (unit_70a21d)
+// (unit_70a21d)
+struct CTransmission_70a230 {
+    void InitGears(); // 0x70a230
+};
 struct CHandlingMgr_6f8470 {
     int   Func_6f8470(const char* word, const char* names, int len, int count);
     void  Func_6f85b0(void* car);
