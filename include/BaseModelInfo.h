@@ -16,7 +16,7 @@ public:
     virtual void Vfunc8() = 0;
     virtual int Vfunc9() = 0;
     virtual void* Vfunc10(int a0) = 0; // CreateInstance(matrix): the new rw object
-    virtual void Vfunc11() = 0;
+    virtual char* Vfunc11() = 0; // CreateInstance
     virtual void Vfunc12(int a0); // 0x4cea90
     virtual void Vfunc13(); // 0x4ceaa0
     virtual int Vfunc14(); // 0x4ceab0
@@ -31,7 +31,7 @@ public:
     virtual void Vfunc8(); // 0x4ce3e0
     virtual int Vfunc9(); // 0x4cf5b0
     virtual void* Vfunc10(int a0); // 0x4ce490
-    virtual void Vfunc11(); // 0x4ce4f0
+    virtual char* Vfunc11(); // 0x4ce4f0
     virtual void Vfunc15(int a0); // 0x4ce300
 };
 
@@ -44,7 +44,7 @@ public:
     virtual void Vfunc8(); // 0x4ceea0
     virtual int Vfunc9(); // 0x4cf790
     virtual void* Vfunc10(int a0); // 0x4cf160
-    virtual void Vfunc11(); // 0x4cf190
+    virtual char* Vfunc11(); // 0x4cf190: CreateInstance
     virtual void Vfunc12(int a0); // 0x4cf260
     virtual void Vfunc13(); // 0x4cf2b0
     virtual int Vfunc14(); // 0x4cf7a0

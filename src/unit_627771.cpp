@@ -47,6 +47,34 @@ struct CIdList_62f590 {
     short last;
 };
 #pragma pack(pop)
+extern float gPopulationScale_945cb0;    // 0x945cb0
+extern int   gPopulationCounts_c9bf7c[20]; // 0xc9bf7c: counters, cleared
+extern char  g_c9bd1e_62e;               // 0xc9bd1e
+extern char  g_c9bd1f_62e;               // 0xc9bd1f
+extern int   g_945cb4_62e;               // 0x945cb4
+extern int   g_945cb8_62e;               // 0x945cb8
+extern int   g_945cbc_62e;               // 0x945cbc
+extern char  g_c9d00a_62e[5];            // 0xc9d00a
+void LoadPedGroups_62e();                // 0x5da5e0
+void LoadCarGroups_62e();                // 0x5da7b0
+// population init: counters cleared, the ped and car groups
+// 0x62e7d0
+void InitPopulation_62e7d0() {
+    gPopulationScale_945cb0 = 1.0f;
+    for (int i = 0; i < 20; i++)
+        if (i != 5) // 0xc9bf90 is not one of them
+            gPopulationCounts_c9bf7c[i] = 0;
+    g_c9bd1f_62e = 5;
+    g_c9bd1e_62e = 0;
+    g_945cb4_62e = -1;
+    g_945cb8_62e = 0x19;
+    g_945cbc_62e = 0x28;
+    for (int i = 0; i < 5; i++)
+        g_c9d00a_62e[i] = 0;
+    LoadPedGroups_62e();
+    LoadCarGroups_62e();
+}
+
 // 0x62f590
 void CIdList_62f590::Clear() {
     ids[0] = -1; ids[1] = -1; ids[2] = -1; ids[3] = -1; ids[4] = -1; ids[5] = -1;

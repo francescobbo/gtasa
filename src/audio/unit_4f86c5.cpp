@@ -271,3 +271,32 @@ void CUnk_4f86c5_2::Func_4fb190(CUnk_4f86c5_2* p0) {
 
 // 0x4fb380
 void CUnk_4f86c5::Func_4fb380(char a0) { field_8cb5 = a0; }
+
+struct CEntityRefs_4fb {
+    void CleanUpOldReference(void** ptr); // 0x568cf0
+};
+// sound manager (0xbf2278): 300 sounds of 0x74 from +8 (owner +8, entity +0xc, flags +0x5a,
+// used +0x5c, cancel +0x6c). Fields by offset.
+struct CAESoundManager_4fb {
+    void CancelSoundsOwnedByAudioEntity(void* owner, bool stopNow);
+};
+// sounds of the audio entity: cancelled (and detached with stopNow); entity references dropped
+// 0x4fbc00
+void CAESoundManager_4fb::CancelSoundsOwnedByAudioEntity(void* owner, bool stopNow) {
+    char* s = (char*)this + 8;
+    for (int i = 0; i < 300; i++, s += 0x74) {
+        if (!*(short*)(s + 0x54) || *(void**)s != owner)
+            continue;
+        if (stopNow) {
+            *(unsigned short*)(s + 0x52) &= 0xfffb;
+            *(short*)(s + 0x64) = 1;
+            *(void**)s = 0;
+        } else
+            *(short*)(s + 0x64) = 1;
+        void** ent = (void**)(s + 4);
+        if (*ent) {
+            ((CEntityRefs_4fb*)*ent)->CleanUpOldReference(ent);
+            *ent = 0;
+        }
+    }
+}

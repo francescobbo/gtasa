@@ -169,6 +169,22 @@ __declspec(noinline) void Func_548680() {
     strcat(gCurrentDir, "\\");
 }
 
+extern char gRootDir_bfedc0[]; // 0xbfedc0: the game's start directory
+// changes into dir: a leading '\' starts from the root directory, otherwise relative to the current one
+// 0x5486c0
+void SetDir(const char* dir) {
+    if (*dir == '\\') {
+        strcpy(gWorkDir, gRootDir_bfedc0);
+        dir++;
+    }
+    if (*dir) {
+        strcat(gWorkDir, dir);
+        if (dir[strlen(dir) - 1] != '\\')
+            strcat(gWorkDir, "\\");
+    }
+    _chdir(gWorkDir);
+}
+
 // chdir to gCurrentDir + dir (with a trailing backslash); "" = back to gCurrentDir.
 // 0x548760
 void SetWorkDir(const char* dir) {

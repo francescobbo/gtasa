@@ -1355,9 +1355,24 @@ struct CReference_568 { CReference_568* next; void** ptr; };
 extern CReference_568* gFreeReferences_568; // 0xc07778
 struct CEntityRefs_568 {
     void ResolveReferences();
+    void CleanUpOldReference(void** ptr);
     char b[0x24];
     CReference_568* refs; // +0x24
 };
+// unregisters the reference at ptr (node back to the free list)
+// 0x568cf0
+void CEntityRefs_568::CleanUpOldReference(void** ptr) {
+    CReference_568** link = &refs;
+    for (CReference_568* r = refs; r; link = &r->next, r = r->next)
+        if (r->ptr == ptr) {
+            *link = r->next;
+            r->next = gFreeReferences_568;
+            gFreeReferences_568 = r;
+            r->ptr = 0;
+            return;
+        }
+}
+
 // clears every pointer registered to this entity and gives the reference nodes back
 // 0x568d30
 void CEntityRefs_568::ResolveReferences() {
@@ -5272,6 +5287,27 @@ void LoadingScreenStep_59d660() {
     RenderLoadingScreen_59ce60(-1);
 }
 
+struct CSprite2d_59f {
+    void SetTexture(const char* name); // 0x7569b0
+    void* tex;
+};
+struct CRadarTexName_59f { const char* name; const char* mask; };
+extern CRadarTexName_59f gRadarBlipNames_943158[64]; // 0x943158
+extern CSprite2d_59f gRadarBlipSprites_c383b8[64];   // 0xc383b8
+int  FindTxdSlot_59f(const char* name);   // 0x765ea0
+void PushCurrentTxd_59f();                // 0x765cd0
+void SetCurrentTxd_59f(int slot);         // 0x766020
+void PopCurrentTxd_59f();                 // 0x765ce0
+// the radar blip sprites from the "hud" dictionary
+// 0x59f8b0
+void LoadRadarTextures_59f8b0() {
+    PushCurrentTxd_59f();
+    SetCurrentTxd_59f(FindTxdSlot_59f("hud"));
+    for (int i = 0; i < 64; i++)
+        gRadarBlipSprites_c383b8[i].SetTexture(gRadarBlipNames_943158[i].name);
+    PopCurrentTxd_59f();
+}
+
 // map page: centres the map on the player
 // 0x5a2e50
 void Func_5a2e50() {
@@ -5292,6 +5328,33 @@ void Func_5a2e50() {
     g_c339ac = pos[1];
     g_c339a0 = (float)(*(double*)0x8b0130 - g_c3399c * r[0]);
     g_c339a4 = (float)(g_c3399c * r[1] + *(double*)0x8b0128);
+}
+
+extern char gRadarBlips_c3686c[0xaf][0x28]; // 0xc3686c (blip 0x28 each)
+extern int  g_c36480_5a5;                  // 0xc36480
+extern int  g_c36484_5a5;                  // 0xc36484
+extern float gRadarRange_c36494;           // 0xc36494
+extern int  gRadarTxdSlots_c365f8[0x90];   // 0xc365f8
+// radar init: blips cleared, the radar tile dictionaries ("radarNN")
+// 0x5a5800
+void InitRadar_5a5800() {
+    g_c36484_5a5 = 0;
+    g_c36480_5a5 = 0;
+    for (int i = 0; i < 0xaf; i++) {
+        char* b = gRadarBlips_c3686c[i];
+        b[0x12] &= 0xc0;
+        *(float*)(b + 4) = 1.0f;
+        *(short*)(b + 8) = 1;
+        *(int*)(b + 0xc) = 0;
+        *(short*)(b + 0x10) = 0x100;
+        *(short*)b = 1;
+    }
+    gRadarRange_c36494 = 350.0f;
+    char name[16];
+    for (int i = 0; i < 0x90; i++) {
+        sprintf(name, "radar%02d", i);
+        gRadarTxdSlots_c365f8[i] = FindTxdSlot_59f(name);
+    }
 }
 
 // 0x5a6520

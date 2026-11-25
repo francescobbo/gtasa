@@ -416,6 +416,38 @@ void Func_44bb30(char a0) {
     }
 }
 
+struct CAEDoorAudio_44b {
+    void Initialise(); // 0x4e7150
+};
+extern char g_9e3a75_44b;        // 0x9e3a75
+extern short gGarageCars_9e267a[]; // 0x9e267a: 4 x 20 stored cars (0x100 apart, groups 0x40 apart)
+// garages back to their initial state (types 2-5 start closed with a full door)
+// 0x44bb60
+void InitGarages_44bb60() {
+    for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
+        char* g = gGarages_9e3ac0[i];
+        g[0x4c] = g[0x4f];
+        g[0x4d] = 0;
+        *(int*)(g + 0x3c) = 0;
+        g[0x4e] = (g[0x4e] & 0x39) | 0x40;
+        unsigned char t = (unsigned char)g[0x4c];
+        if (t >= 1 && t <= 0x2d && t != 0xd) {
+            if (t >= 2 && t <= 5) {
+                g[0x4d] = 1;
+                *(float*)(g + 0x38) = 1.0f;
+            } else {
+                g[0x4d] = 0;
+                *(float*)(g + 0x38) = 0.0f;
+            }
+        }
+        ((CAEDoorAudio_44b*)(g + 0x50))->Initialise();
+    }
+    g_9e3a75_44b = 0;
+    for (int k = 0; k < 4; k++)
+        for (int j = 0; j < 0x14; j++)
+            gGarageCars_9e267a[k * 0x20 + j * 0x80] = 0;
+}
+
 // 0x450270
 void CUnk_4437ab::Func_450270(char a0) { field_40 = a0; }
 

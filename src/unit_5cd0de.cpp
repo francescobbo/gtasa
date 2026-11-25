@@ -4821,6 +4821,111 @@ void Func_5da210() {
 // 0x5da460
 void CUnk_5cd0de::Func_5da460(int a0) { field_24 = a0; }
 
+// weapon fire type by name (instant hit if unknown)
+// 0x5da470
+int GetWeaponFireType_5da470(const char* s) {
+    if (!strcmp(s, "MELEE")) return 0;
+    if (!strcmp(s, "INSTANT_HIT")) return 1;
+    if (!strcmp(s, "PROJECTILE")) return 2;
+    if (!strcmp(s, "AREA_EFFECT")) return 3;
+    if (!strcmp(s, "CAMERA")) return 4;
+    if (!strcmp(s, "USE")) return 5;
+    return 1;
+}
+
+void  SetDir_5da(const char* dir);                      // 0x5486c0
+FILE* FileOpen_5da(const char* name, const char* mode);  // 0x5488a0
+int   FileClose_5da(FILE* f);                            // 0x548970
+bool  FileReadLine_5da(FILE* f, char* buf, int size);   // 0x548950
+void* GetModelInfoByName_5da(const char* name, int* id); // 0x4cf9a0
+// the next whitespace-separated token of l from *pos (0 at the end / a comment)
+static bool NextToken_5da(const char* l, int* pos, char* out) {
+    int i = *pos;
+    while ((unsigned char)l[i] < 0x21 && l[i])
+        i++;
+    if (l[i] == '#' || (unsigned char)l[i] < 0x21)
+        return false;
+    int e = i + 1;
+    while ((unsigned char)l[e] > 0x20)
+        e++;
+    strncpy(out, l + i, e - i);
+    out[e - i] = 0;
+    *pos = e;
+    return true;
+}
+static void CleanLine_5da(char* l) {
+    int i = 0;
+    while (l[i] != '\n') {
+        if (l[i] == ',' || l[i] == '\r')
+            l[i] = ' ';
+        i++;
+    }
+    l[i] = 0;
+}
+extern short gPedGroupCountsPed_c9c018[];   // 0xc9c018
+extern short gPedGroupModels_c9c6b0[];      // 0xc9c6b0 (21 per group)
+// DATA\PEDGRP.DAT: up to 21 ped models per line (one group per line with any token)
+// 0x5da5e0
+void LoadPedGroups_5da5e0() {
+    SetDir_5da("\\DATA\\");
+    FILE* f = FileOpen_5da("PEDGRP.DAT", "r");
+    SetDir_5da("\\");
+    char l[0x400];
+    int g = 0;
+    if (FileReadLine_5da(f, l, 0x400)) {
+        do {
+            CleanLine_5da(l);
+            int pos = 0, n = 0;
+            bool any = false;
+            char tok[256];
+            for (int k = 0; k < 0x15 && NextToken_5da(l, &pos, tok); k++) {
+                int id;
+                if (GetModelInfoByName_5da(tok, &id))
+                    gPedGroupModels_c9c6b0[g * 0x15 + n++] = (short)id;
+                any = true;
+            }
+            if (any) {
+                gPedGroupCountsPed_c9c018[g] = (short)n;
+                for (int k = n; k < 0x15; k++)
+                    gPedGroupModels_c9c6b0[g * 0x15 + k] = 2000;
+                g++;
+            }
+        } while (FileReadLine_5da(f, l, 0x400));
+    }
+    FileClose_5da(f);
+}
+
+extern short gCarGroupCounts_c9bfd0[];  // 0xc9bfd0
+extern short gCarGroupModels_c9c090[];  // 0xc9c090 (23 per group)
+// DATA\CARGRP.DAT: up to 23 vehicle models per line (lines without a known model are skipped)
+// 0x5da7b0
+void LoadCarGroups_5da7b0() {
+    SetDir_5da("\\DATA\\");
+    FILE* f = FileOpen_5da("CARGRP.DAT", "r");
+    SetDir_5da("\\");
+    char l[0x400];
+    int g = 0;
+    if (FileReadLine_5da(f, l, 0x400)) {
+        do {
+            CleanLine_5da(l);
+            int pos = 0, n = 0;
+            char tok[256];
+            for (int k = 0; k < 0x17 && NextToken_5da(l, &pos, tok); k++) {
+                int id;
+                if (GetModelInfoByName_5da(tok, &id))
+                    gCarGroupModels_c9c090[g * 0x17 + n++] = (short)id;
+            }
+            if (n > 0) {
+                gCarGroupCounts_c9bfd0[g] = (short)n;
+                for (int k = n; k < 0x17; k++)
+                    gCarGroupModels_c9c090[g * 0x17 + k] = 2000;
+                g++;
+            }
+        } while (FileReadLine_5da(f, l, 0x400));
+    }
+    FileClose_5da(f);
+}
+
 // melee hit level letter: H 0, L 1, G 2, B 3; the two-letter codes are compared against the first
 // byte only (sic), so anything else gives 7
 // 0x5da970
@@ -5105,6 +5210,168 @@ const char* AnimGroupName_4ddb70(int i);        // 0x4ddb70
 char  MeleeHitLevel_5da970(const char* s);      // 0x5da970
 short MeleeAnimId_5da9c0(int v);                // 0x5da9c0
 extern int g_bc6120_5dc;                        // 0xbc6120: anim groups in use
+extern char gWeaponInfos_d164e8[80][0x70]; // 0xd164e8: weapon infos
+extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
+FILE* FileOpen_5db(const char* name, const char* mode); // 0x5488a0
+char* LoadLine_5db(FILE* f);                            // 0x547000
+int   FileClose_5db(FILE* f);                           // 0x548970
+int   FindWeaponType_5db(const char* name);             // 0x7772a0
+int   GetWeaponFireType_5db(const char* s);             // 0x5da470
+int   GetMeleeSkill_5db(const char* s);                 // 0x63d510
+const char* AnimGroupName_5db(int i);                   // 0x4ddb70
+extern int   gNumAnimGroups_5db;                        // 0xbc6120
+extern char* gModelInfos_5db[20000];                    // 0xb12818
+static int FindAnimGroup_5db(const char* n) {
+    for (int i = 0; i < gNumAnimGroups_5db; i++)
+        if (!strcmp(n, AnimGroupName_5db(i)))
+            return i;
+    return -1;
+}
+// DATA\WEAPON.DAT: "£" melee lines, "$" gun lines (per skill level for the pistol..sniper range),
+// "%" aim offsets per anim group, up to ENDWEAPONDATA. Weapon infos are 0x70 at 0xd164e8.
+// 0x5dbd50
+void LoadWeaponData_5dbd50() {
+    FILE* f = FileOpen_5db("DATA\\WEAPON.DAT", "rb");
+    for (char* l = LoadLine_5db(f); l; l = LoadLine_5db(f)) {
+        if (!*l || *l == '#')
+            continue;
+        char tag[8], name[32], fire[32], skillName[32], group[32];
+        float targetRange, weaponRange;
+        int model1, model2, slot, tagByte;
+        unsigned flags;
+        name[0] = 0;
+        fire[0] = 0;
+        skillName[0] = 0;
+        group[0] = 0;
+        int type = -1;
+        int model = 0;
+        if (*l == (char)0xa3) {
+            sscanf(l, "%s %s %s %f %f %d %d %d %s %d %x %s", tag, name, fire, &targetRange, &weaponRange, &model1,
+                   &model2, &slot, skillName, &tagByte, &flags, group);
+            type = FindWeaponType_5db(name);
+            char* w = gWeaponInfos_d164e8[type];
+            *(int*)w = GetWeaponFireType_5db(fire);
+            *(float*)(w + 4) = targetRange;
+            *(int*)(w + 0x10) = model2;
+            *(float*)(w + 8) = weaponRange;
+            *(int*)(w + 0xc) = model1;
+            *(int*)(w + 0x14) = slot;
+            w[0x6f] = (char)tagByte;
+            w[0x6e] = (char)GetMeleeSkill_5db(skillName);
+            *(unsigned*)(w + 0x18) = flags;
+            if (strncmp(group, "null", 4)) {
+                int g = FindAnimGroup_5db(group);
+                if (g >= 0)
+                    *(int*)(w + 0x1c) = g;
+            }
+            model = model1;
+        } else if (*l == '$') {
+            int ammo, damage, skill, reqStat, loopStart, loopEnd, fireT, loop2Start, loop2End, fire2, breakout;
+            float off[3], accuracy, moveSpeed, speed = 0, radius = 0, life = 0, spread = 0;
+            sscanf(l, "%s %s %s %f %f %d %d %d %s %d %d %f %f %f %d %d %f %f %d %d %d %d %d %d %d %x %f %f %f %f",
+                   tag, name, fire, &targetRange, &weaponRange, &model1, &model2, &slot, group, &ammo, &damage,
+                   &off[0], &off[1], &off[2], &skill, &reqStat, &accuracy, &moveSpeed, &loopStart, &loopEnd,
+                   &fireT, &loop2Start, &loop2End, &fire2, &breakout, &flags, &speed, &radius, &life, &spread);
+            int wt = FindWeaponType_5db(name);
+            int idx;
+            if ((unsigned)(wt - 0x16) < 0xb) {
+                idx = wt;
+                if (skill == 0) idx = wt + 0x19;
+                else if (skill == 2) idx = wt + 0x24;
+                else if (skill == 3) idx = wt + 0x2f;
+            } else {
+                idx = wt;
+                skill = 1;
+            }
+            char* w = gWeaponInfos_d164e8[(short)idx];
+            const float k = 0.03333333507180214f;
+            *(float*)(w + 4) = targetRange;
+            *(int*)w = GetWeaponFireType_5db(fire);
+            *(float*)(w + 8) = weaponRange;
+            *(int*)(w + 0xc) = model1;
+            *(float*)(w + 0x38) = accuracy;
+            *(int*)(w + 0x10) = model2;
+            *(float*)(w + 0x3c) = moveSpeed;
+            *(int*)(w + 0x14) = slot;
+            *(short*)(w + 0x20) = (short)ammo;
+            *(short*)(w + 0x22) = (short)damage;
+            *(float*)(w + 0x24) = off[0];
+            *(float*)(w + 0x28) = off[1];
+            float ls = loopStart * k;
+            *(float*)(w + 0x40) = ls;
+            *(float*)(w + 0x2c) = off[2];
+            *(int*)(w + 0x30) = skill;
+            *(int*)(w + 0x34) = reqStat;
+            *(float*)(w + 0x44) = loopEnd * k;
+            float ft = fireT * k;
+            *(float*)(w + 0x48) = ft;
+            float l2 = loop2Start * k;
+            *(float*)(w + 0x4c) = l2;
+            *(float*)(w + 0x50) = loop2End * k;
+            float f2 = fire2 * k;
+            *(float*)(w + 0x54) = f2;
+            if (ft == ls)
+                *(float*)(w + 0x48) = (float)(ft + 0.0010000000474974513);
+            if (f2 == l2)
+                *(float*)(w + 0x54) = (float)(f2 + 0.0010000000474974513);
+            *(unsigned*)(w + 0x18) = flags;
+            *(float*)(w + 0x58) = k * breakout;
+            *(float*)(w + 0x5c) = speed;
+            *(float*)(w + 0x60) = radius;
+            *(float*)(w + 0x64) = life;
+            *(float*)(w + 0x68) = spread;
+            if (strncmp(group, "null", 4)) {
+                int g = FindAnimGroup_5db(group);
+                if (g >= 0)
+                    *(int*)(w + 0x1c) = g;
+            }
+            int g = *(int*)(w + 0x1c);
+            if (g >= 0xb && g <= 0x1f)
+                *(short*)(w + 0x6c) = (short)(g - 0xb);
+            bool setModel = skill == 1 && wt != 0x28;
+            float t = (float)((*(float*)(w + 0x44) - *(float*)(w + 0x40)) / 0.019999999552965164 + 0.10000000149011612);
+            t = (float)floor(t);
+            t = (float)(t * 0.019999999552965164);
+            t = (float)(t - 0.006000000104308123);
+            *(float*)(w + 0x44) = t + *(float*)(w + 0x40);
+            t = (float)((*(float*)(w + 0x50) - *(float*)(w + 0x4c)) / 0.019999999552965164 + 0.10000000149011612);
+            t = (float)floor(t);
+            t = (float)(t * 0.019999999552965164);
+            t = (float)(t - 0.006000000104308123);
+            *(float*)(w + 0x50) = t + *(float*)(w + 0x4c);
+            if (!setModel)
+                continue;
+            type = wt;
+            model = model1;
+        } else if (*l == '%') {
+            float a, b, c, d;
+            int s1, s2, s3, s4;
+            sscanf(l, "%s %s %f %f %f %f %d %d %d %d", tag, group, &a, &b, &c, &d, &s1, &s2, &s3, &s4);
+            int g = 0;
+            while (g < gNumAnimGroups_5db && strcmp(group, AnimGroupName_5db(g)))
+                g++;
+            char* r = gWeaponEffects_d162e8[0] + (g - 11) * 0x18;
+            *(short*)(r + 0x10) = (short)s1;
+            *(float*)r = a;
+            *(float*)(r + 4) = b;
+            *(short*)(r + 0x12) = (short)s2;
+            *(float*)(r + 8) = c;
+            *(float*)(r + 0xc) = d;
+            *(short*)(r + 0x14) = (short)s3;
+            *(short*)(r + 0x16) = (short)s4;
+            continue;
+        } else {
+            sscanf(l, "%s", name);
+            if (!strncmp(name, "ENDWEAPONDATA", 0xd))
+                break;
+            continue;
+        }
+        if (model > 0)
+            *(int*)(gModelInfos_5db[model] + 0x24) = type;
+    }
+    FileClose_5db(f);
+}
+
 // DATA\melee.dat: combos (START_COMBO .. END_COMBO, nine lines each) and START_LEVELS
 // 0x5dc450
 void Func_5dc450() {
@@ -5365,6 +5632,56 @@ extern int  g_bffbb8_5dd;          // 0xbffbb8: "generic" dictionary slot
 extern int g_bc6120_5dd; // 0xbc6120
 extern int g_bc6124_5dd; // 0xbc6124
 extern int g_bc6128_5dd; // 0xbc6128
+extern char gWeaponInfos_d164e8[80][0x70]; // 0xd164e8: weapon infos
+extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
+void LoadWeaponData_5dbd50();              // 0x5dbd50
+// weapon info init: defaults, then DATA\WEAPON.DAT
+// 0x5dcf10
+void InitWeaponInfo_5dcf10() {
+    for (int i = 0; i < 80; i++) {
+        int* p = (int*)(gWeaponInfos_d164e8[i] + 4);
+        p[0] = 0;
+        *(short*)(p + 7) = 0;
+        p[1] = 0;
+        *(short*)((char*)p + 0x1e) = 0;
+        *(float*)&p[0xd] = 1.0f;
+        p[8] = 0;
+        *(float*)&p[0xe] = 1.0f;
+        p[9] = 0;
+        p[-1] = 0;
+        p[0xf] = 0;
+        p[2] = -1;
+        p[0x10] = 0;
+        p[3] = -1;
+        p[0x11] = 0;
+        p[4] = -1;
+        p[0x12] = 0;
+        p[6] = 0;
+        p[0x13] = 0;
+        p[10] = 0;
+        p[0x14] = 0;
+        p[0xb] = 1;
+        p[0x15] = 0;
+        p[0xc] = 0;
+        p[0x16] = 0;
+        p[5] = 0;
+        p[0x17] = 0;
+        p[0x1a] = 0x1040000;
+        p[0x18] = 0;
+        p[0x19] = 0;
+    }
+    for (int i = 0; i < 21; i++) {
+        int* p = (int*)(gWeaponEffects_d162e8[i] + 4);
+        p[-1] = 0;
+        p[0] = 0;
+        p[3] = 0;
+        p[1] = 0;
+        p[4] = 0;
+        p[2] = 0;
+    }
+    LoadWeaponData_5dbd50();
+}
+
 // game initialise, step 1: dictionaries "generic" / "particle", pools, world and the subsystems
 // 0x5dd000
 bool Func_5dd000(const char* dat) {

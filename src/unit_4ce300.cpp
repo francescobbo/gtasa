@@ -994,3 +994,56 @@ void* FindFrameByIdCB_4cf3b0(void* frame, void* data) {
     RwFrameForAllChildren_4cf(frame, FindFrameByIdCB_4cf3b0, data);
     return d[1] ? 0 : frame;
 }
+
+void* RpClumpClone_4cf1(void* c);                     // 0x77e760
+void* CreateRtAnimation_4cf1(void* hanim);            // 0x4e0290
+void  RtAnimInterpolatorSetCurrentAnim_4cf1(void* interp, void* anim); // 0x801db0
+void  InitClumpAnimData_4cf1(void* clump);            // 0x4e0da0
+struct CAnimBlock_4cf1;
+void* GetAnimationByHash_4cf1(unsigned hash, CAnimBlock_4cf1* b); // 0x4ddb30
+void  BlendAnimation_4cf1(void* clump, void* hier, int flags, float blend); // 0x4de620
+extern char gAnimBlocks_4cf1[][0x20];                 // 0xbd4b90
+// a clone of the clump: skinned ones get their own hierarchy and RW animation; animated models
+// (flag 0x100) start their anim
+// 0x4cf190
+char* CClumpModelInfo::Vfunc11() {
+    char* self = (char*)this;
+    if (!*(void**)(self + 0x1c))
+        return 0;
+    ((CUnk_4ce300*)this)->Func_4ceb90();
+    char* c = (char*)RpClumpClone_4cf1(*(void**)(self + 0x1c));
+    char* a = (char*)GetFirstAtomic_4cef(c);
+    if (a && RpSkinGeometryGetSkin_4cef(*(void**)(a + 0x18)) && !(*(unsigned short*)(self + 0x12) & 0x200)) {
+        int* h = (int*)GetAnimHierarchyFromClump_4cef(c);
+        RpClumpForAllAtomics_4cef(c, SetAtomicHierarchyCB_4cef30, h);
+        RtAnimInterpolatorSetCurrentAnim_4cf1((void*)h[8], CreateRtAnimation_4cf1(h));
+        *h = 0x3000;
+    }
+    if (*(unsigned short*)(self + 0x12) & 0x100) {
+        InitClumpAnimData_4cf1(c);
+        void* an = GetAnimationByHash_4cf1(*(unsigned*)(self + 4),
+                                           (CAnimBlock_4cf1*)gAnimBlocks_4cf1[*(int*)(self + 0x20)]);
+        if (an)
+            BlendAnimation_4cf1(c, an, 2, 1.0f);
+    }
+    ((CUnk_4ce300*)this)->Func_4ceba0();
+    return c;
+}
+
+// finds the frame named data[0] (case-insensitive), stored in data[1]
+// 0x4cf300
+void* FindFrameByNameAnyCB_4cf300(void* frame, void* data) {
+    void** d = (void**)data;
+    if (!_stricmp((const char*)d[0], GetFrameNodeName_4cf(frame))) {
+        d[1] = frame;
+        return 0;
+    }
+    RwFrameForAllChildren_4cf(frame, FindFrameByNameAnyCB_4cf300, data);
+    return d[1] ? 0 : frame;
+}
+// 0x4cf460
+void* GetFrameFromName_4cf460(char* clump, const char* name) {
+    void* d[2] = {(void*)name, 0};
+    RwFrameForAllChildren_4cf(*(void**)(clump + 4), FindFrameByNameAnyCB_4cf300, d);
+    return d[1];
+}

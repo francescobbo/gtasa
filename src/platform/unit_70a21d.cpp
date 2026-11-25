@@ -115,6 +115,20 @@ extern int gNumWaterTriangles_cbef14;             // 0xcbef14
 extern unsigned short gWaterBlocks_cbe200[12 * 12]; // 0xcbe200
 extern unsigned short gWaterBlockLists_cbdc88[];  // 0xcbdc88
 extern int gNumWaterBlockList_cbdbf4;             // 0xcbdbf4
+// 0x70cae0
+char* SetMaterialAlphaCB_70cae0(char* mat, void* alpha) {
+    mat[7] = (char)(int)alpha;
+    return mat;
+}
+void RpGeometryForAllMaterials_70c(void* geo, char* (*cb)(char*, void*), void* data); // 0x780f80
+// every material of the atomic to alpha (geometry flag 0x40: modulate material colour)
+// 0x70caf0
+void SetAtomicAlpha_70caf0(char* atomic, int alpha) {
+    char* geo = *(char**)(atomic + 0x18);
+    *(unsigned*)(geo + 8) |= 0x40;
+    RpGeometryForAllMaterials_70c(geo, SetMaterialAlphaCB_70cae0, (void*)alpha);
+}
+
 // 0x71fe90
 void AddWaterToBlock_71fe90(int bx, int by, unsigned short index, int type) {
     unsigned short& b = gWaterBlocks_cbe200[by + bx * 12];
@@ -441,6 +455,25 @@ extern char* gPlateBack1_cceee8;    // 0xcceee8
 extern char* gPlateBack2_cceeec;    // 0xcceeec
 extern char* gPlateBack3_cceef0;    // 0xcceef0
 extern void* gPlateCharsetPixels_ccef00; // 0xccef00
+extern char  gCoronaTexNames_94c510[10][0x1a]; // 0x94c510
+extern char  gCoronaTexMasks_94c618[10][0x1a]; // 0x94c618
+extern void* gCoronaTextures_ccdf98[10];       // 0xccdf98
+extern int   g_ccdfd0_72f;                     // 0xccdfd0
+extern char  gCoronas_ccdfe0[0x40][0x3c];      // 0xccdfe0
+// corona textures from the particle dictionary; every corona slot free
+// 0x72f420
+void InitCoronas_72f420() {
+    PushCurrentTxd_725t();
+    SetCurrentTxd_725t(FindTxdSlot_725t("particle"));
+    for (int i = 0; i < 10; i++)
+        if (!gCoronaTextures_ccdf98[i] && gCoronaTexNames_94c510[i][0])
+            gCoronaTextures_ccdf98[i] = RwTextureRead_725t(gCoronaTexNames_94c510[i], gCoronaTexMasks_94c618[i]);
+    PopCurrentTxd_725t();
+    for (int i = 0; i < 0x40; i++)
+        *(int*)(gCoronas_ccdfe0[i] + 4) = 0;
+    g_ccdfd0_72f = 0;
+}
+
 // number plate textures from the "vehicle" dictionary; the charset raster stays locked for reading
 // 0x732200
 bool InitPlateTextures_732200() {
@@ -1567,6 +1600,56 @@ void PrintString_738180(float x, float y, const char* s) {
     ProcessString_737b90(1, x, y, s);
 }
 
+extern char  gPointLights_cd21e0[][0x70];   // 0xcd21e0 (to 0xcd3590)
+extern float gLightCentres_cd20c8[10];      // 0xcd20c8
+extern float gLc_94d078; // 0x94d078
+extern float gLc_94d07c; // 0x94d07c
+extern float gLc_94d080; // 0x94d080
+extern float gLc_94d084; // 0x94d084
+extern float gLc_94d088; // 0x94d088
+extern float gLc_94d08c; // 0x94d08c
+extern float gLc_94d090; // 0x94d090
+extern float gLc_94d094; // 0x94d094
+extern float gLc_94d098; // 0x94d098
+extern float gLc_94d09c; // 0x94d09c
+extern float gLc_94d0a0; // 0x94d0a0
+extern float gLc_94d0a4; // 0x94d0a4
+extern float gLc_94d0a8; // 0x94d0a8
+extern float gLc_94d0ac; // 0x94d0ac
+extern float gLc_94d0b0; // 0x94d0b0
+extern float gLc_94d0b4; // 0x94d0b4
+extern float gLc_94d0b8; // 0x94d0b8
+extern float gLc_94d0bc; // 0x94d0bc
+extern float gLc_94d0c0; // 0x94d0c0
+extern float gLc_94d0c4; // 0x94d0c4
+extern float gLc_94d0c8; // 0x94d0c8
+extern float gLc_94d0cc; // 0x94d0cc
+extern float gLc_94d0d0; // 0x94d0d0
+extern float gLc_94d0d4; // 0x94d0d4
+extern float gLc_94d0d8; // 0x94d0d8
+extern float gLc_94d0dc; // 0x94d0dc
+extern float gLc_94d0e0; // 0x94d0e0
+extern float gLc_94d0e4; // 0x94d0e4
+extern float gLc_94d0e8; // 0x94d0e8
+extern float gLc_94d0ec; // 0x94d0ec
+// light records cleared; the averages of the three corner points of five light shapes
+// 0x738350
+void InitLights_738350() {
+    for (int i = 0; i < (0xcd3595 - 0xcd21e5) / 0x70; i++)
+        gPointLights_cd21e0[i][5] = 0;
+    float k = 3.0f;
+    gLightCentres_cd20c8[0] = (gLc_94d080 + gLc_94d078 + gLc_94d088) / k;
+    gLightCentres_cd20c8[1] = (gLc_94d084 + gLc_94d07c + gLc_94d08c) / k;
+    gLightCentres_cd20c8[2] = (gLc_94d090 + gLc_94d098 + gLc_94d0a0) / k;
+    gLightCentres_cd20c8[3] = (gLc_94d094 + gLc_94d09c + gLc_94d0a4) / k;
+    gLightCentres_cd20c8[4] = (gLc_94d0a8 + gLc_94d0b0 + gLc_94d0b8) / k;
+    gLightCentres_cd20c8[5] = (gLc_94d0ac + gLc_94d0b4 + gLc_94d0bc) / k;
+    gLightCentres_cd20c8[6] = (gLc_94d0c0 + gLc_94d0c8 + gLc_94d0d0) / k;
+    gLightCentres_cd20c8[7] = (gLc_94d0c4 + gLc_94d0cc + gLc_94d0d4) / k;
+    gLightCentres_cd20c8[8] = (gLc_94d0d8 + gLc_94d0e0 + gLc_94d0e8) / k;
+    gLightCentres_cd20c8[9] = (gLc_94d0dc + gLc_94d0e4 + gLc_94d0ec) / k;
+}
+
 // Returns 1 (called with the main RenderWare camera by 0x518880).
 // 0x73b7c0
 int Func_73b7c0(void* cam) { return 1; }
@@ -2022,6 +2105,62 @@ extern int gBatchFlag_d0baac;   // 0xd0baac
 extern CIm2DVertex gQuadVerts_d012a8[]; // 0xd012a8
 extern unsigned short gQuadIdx_ced2a8[];   // 0xced2a8
 int Func_761d10(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
+extern void* gSkidTexture_ce6888;       // 0xce6888
+extern char  gSkidmarks_ce69e0[][0x158]; // 0xce69e0 (to 0xce94e0)
+extern short gSkidIndices_ce67c8[];      // 0xce67c8 (to 0xce6888)
+extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
+extern int   gShadowIndices_cdb2b8[12];  // 0xcdb2b8
+extern char  gStaticShadows_ce4f30[][0x40]; // 0xce4f30 (to 0xce5b30)
+extern char* gShadowPolyFree_cdb2e8;     // 0xcdb2e8
+extern char  gShadowPolys_cdbcf0[][0x68]; // 0xcdbcf0 (to 0xce4f1c + 0x14)
+extern char  gPermShadows_ce5b60[][0x38]; // 0xce5b60 (to 0xce65e0)
+// shadow textures; index table; empty shadows; the shadow polygon free list
+// 0x746420
+void InitShadows_746420() {
+    static const char* const names[12] = {"shad_car", "shad_ped", "shad_heli", "shad_bike", "shad_rcbaron",
+        "shad_exp", "headlight", "headlight1", "bloodpool_64", "handman", "wincrack_32", "lamp_shad_64"};
+    PushCurrentTxd_725t();
+    SetCurrentTxd_725t(FindTxdSlot_725t("particle"));
+    for (int i = 0; i < 12; i++)
+        gShadowTextures_cdb2f0[i] = RwTextureRead_725t(names[i], 0);
+    PopCurrentTxd_725t();
+    static const int idx[12] = {0x20000, 1, 0x20003, 0x40000, 3, 0x40005, 0x60000, 5, 0x60007, 0x80000, 7, 0x80009};
+    for (int i = 0; i < 12; i++)
+        gShadowIndices_cdb2b8[i] = idx[i];
+    for (int i = 0; i < (0xce5b34 - 0xce4f34) / 0x40; i++) {
+        *(int*)(gStaticShadows_ce4f30[i]) = 0;
+        *(int*)(gStaticShadows_ce4f30[i] + 4) = 0;
+    }
+    gShadowPolyFree_cdb2e8 = gShadowPolys_cdbcf0[0];
+    int n = (0xce4f1c - 0xcdbd44) / 0x68;
+    for (int i = 0; i < n; i++)
+        *(char**)(gShadowPolys_cdbcf0[i] + 0x54) = gShadowPolys_cdbcf0[i + 1];
+    *(int*)(gShadowPolys_cdbcf0[0] + (0xce4f1c - 0xcdbcf0)) = 0;
+    for (int i = 0; i < (0xce65e2 - 0xce5b62) / 0x38; i++)
+        gPermShadows_ce5b60[i][2] = 0;
+}
+
+// skidmark texture, no skids, the strip index list
+// 0x74c880
+void InitSkidmarks_74c880() {
+    PushCurrentTxd_725t();
+    SetCurrentTxd_725t(FindTxdSlot_725t("particle"));
+    gSkidTexture_ce6888 = RwTextureRead_725t("particleskid", 0);
+    PopCurrentTxd_725t();
+    for (int i = 0; i < (0xce94e7 - 0xce69e7) / 0x158; i++)
+        *(short*)(gSkidmarks_ce69e0[i] + 6) = 0;
+    for (short k = 0; k < (0xce688a - 0xce67ca) / 0xc; k++) {
+        short* p = gSkidIndices_ce67c8 + k * 6;
+        short b = k * 2;
+        p[0] = b;
+        p[1] = b + 2;
+        p[2] = b + 1;
+        p[3] = b + 1;
+        p[4] = b + 2;
+        p[5] = b + 3;
+    }
+}
+
 // 0x753ae0
 void FlushSpriteBatch_753ae0() {
     if (gBatchCount_d0baa8 <= 0)
@@ -2590,6 +2729,59 @@ public:
     void* Func_763530(unsigned size); // 0x763530
     void  Func_763960(void* mem, unsigned size, int a); // 0x763960
 };
+void* RpSkinGeometryGetSkin_762(void* geo);  // 0x7fbd60
+int   RpSkinGetNumBones_762(void* skin);     // 0x7fbff0
+char* RpSkinGetSkinToBoneMatrices_762(void* skin); // 0x7fc020
+void  RwMatrixInvert_762(float* out, const float* m); // 0x826890
+void  RwV3dTransformPoints_762(float* out, const float* in, int n, const float* m); // 0x8225a0
+// bind-pose bone positions relative to their parents (hierarchy push / pop flags give the parents)
+// 0x7621d0
+void GetSkinBonePositions_7621d0(void* clump, float* out) {
+    if (!out)
+        return;
+    char* atomic = 0;
+    RpClumpForAllAtomics_761(clump, GetFirstAtomicCB_761680, &atomic);
+    void* skin = RpSkinGeometryGetSkin_762(*(void**)(atomic + 0x18));
+    char* h = 0;
+    RpClumpForAllAtomics_761(clump, GetSkinHierarchyCB_761870, &h);
+    out[0] = out[1] = out[2] = 0.0f;
+    int parent = 0;
+    int n = RpSkinGetNumBones_762(skin);
+    int stack[32];
+    int* sp = stack;
+    for (int i = 1; i < n; i++) {
+        float m[16], inv[16], pm[16];
+        memcpy(m, RpSkinGetSkinToBoneMatrices_762(skin) + i * 0x40, 0x40);
+        RwMatrixInvert_762(inv, m);
+        memcpy(pm, RpSkinGetSkinToBoneMatrices_762(skin) + parent * 0x40, 0x40);
+        RwV3dTransformPoints_762(out + i * 3, inv + 12, 1, pm);
+        unsigned f = *(unsigned*)(*(char**)(h + 0x10) + i * 0x10 + 8);
+        if (f & 2)
+            *++sp = parent;
+        if (f & 1)
+            parent = *sp--;
+        else
+            parent = i;
+    }
+}
+
+void* RpSkinAtomicGetHAnimHierarchy_7623(void* atomic); // 0x7fbd50
+void  RtAnimAnimationDestroy_7623(void* anim);          // 0x801720
+// destroys the current RW animation of a skinned atomic's hierarchy
+// 0x762330
+void* AtomicRemoveAnimFromSkin_762330(char* atomic, void*) {
+    if (RpSkinGeometryGetSkin_762(*(void**)(atomic + 0x18))) {
+        char* h = (char*)RpSkinAtomicGetHAnimHierarchy_7623(atomic);
+        if (h) {
+            void** anim = *(void***)(h + 0x20);
+            if (*anim)
+                RtAnimAnimationDestroy_7623(*anim);
+            *anim = 0;
+        }
+    }
+    return atomic;
+}
+
 // heap init over mem: one free block spanning it, an end marker block, the free list between the
 // sentinel nodes at +0x8 / +0x20; with lists, 0x40 size-class lists of 0x3c-byte heads (+0x38)
 // 0x763960
@@ -3661,6 +3853,144 @@ int PadHandler(int event, void* param);          // 0x7780b0
 void* GetPad(int i);              // 0x550530
 extern char gKeyNew[0x270];       // 0xc00050: new keyboard state
 extern char gField_c007a0_777;    // 0xc007a0: debug pad on the keyboard
+// 8 records of 0x2c at 0xd14260: type +0 = 0x16, +4 / +8 / +0xc cleared (placeholder)
+extern char gFxRecords_d14260[8][0x2c]; // 0xd14260
+// 0x768cb0
+void InitFxRecords_768cb0() {
+    for (int i = 0; i < 8; i++) {
+        *(int*)(gFxRecords_d14260[i] + 8) = 0;
+        *(int*)gFxRecords_d14260[i] = 0x16;
+        *(int*)(gFxRecords_d14260[i] + 4) = 0;
+        *(int*)(gFxRecords_d14260[i] + 0xc) = 0;
+    }
+}
+
+// 16 records of 0x7c at 0xd143d8
+extern char gFxRecords_d143d8[16][0x7c]; // 0xd143d8
+// 0x769590
+void InitFxRecords_769590() {
+    for (int i = 0; i < 16; i++) {
+        int* p = (int*)(gFxRecords_d143d8[i] + 4);
+        *(float*)&p[3] = 1.0f;
+        p[0] = 0;
+        p[1] = 0;
+        p[0xc] = 0;
+        p[-1] = 0;
+        p[4] = 0;
+        p[2] = 0;
+        p[0xd] = 0;
+        p[5] = 0;
+        p[7] = 0;
+        p[6] = 0;
+        p[10] = 0;
+        *(char*)(p + 9) = 0;
+        *((char*)p + 0x26) = 1;
+        p[0xe] = 0;
+    }
+    // the original also clears these dwords on every pass
+    static const int extra[] = {0x40, 0x44, 0x48, 0x64, 0x70, 0xc8, 0xcc, 0xd0, 0xe4, 0xf0, 0x150, 0x154,
+                                0x158, 0x164, 0x170};
+    for (int k = 0; k < 15; k++)
+        *(float*)(gFxRecords_d143d8[0] + extra[k]) = 0.0f;
+}
+
+extern int  gFxState_d14b98[32];          // 0xd14b98
+extern char gFxRecords_d14c20[][0x24];    // 0xd14c20 (to 0xd150a0)
+// 0x769930
+void InitFxRecordsThunk_769930() { InitFxRecords_769590(); }
+
+// 0x76acc0
+void InitFxRecords_76acc0() {
+    for (int i = 0; i < 32; i++)
+        gFxState_d14b98[i] = 0;
+    for (int i = 0; i < (0xd150a0 - 0xd14c20) / 0x24; i++) {
+        int* p = (int*)(gFxRecords_d14c20[i] + 4);
+        p[-1] = 0x10;
+        p[0] = 0;
+        p[2] = 0;
+        *(char*)(p + 3) = 0;
+        p[7] = 0;
+    }
+}
+
+extern char  gFxRecords_d150f0[][0x2c];   // 0xd150f0 (to 0xd16220)
+extern float gFxTable_d150a0[20];         // 0xd150a0
+// 0x76ce20
+void InitFxRecords_76ce20() {
+    for (int i = 0; i < (0xd16220 - 0xd150f0) / 0x2c; i++) {
+        char* r = gFxRecords_d150f0[i];
+        *(float*)(r + 0x20) = 1.0f;
+        *(int*)(r + 0x14) = 0;
+        *(int*)(r + 0x28) = 0;
+        *(int*)(r + 0x18) = 0;
+        *(int*)(r + 8) = 0;
+        *(int*)(r + 0xc) = 0;
+        *(short*)(r + 0x2c) = 0;
+        *(int*)(r + 4) = 0x16;
+        *(int*)(r + 0x10) = 0;
+        *(int*)(r + 0x1c) = 0;
+        *(int*)(r + 0x24) = 0;
+    }
+    float v = -0.05f;
+    for (int i = 0; i < 20; i++) {
+        gFxTable_d150a0[i] = v;
+        v = (float)(v + 0.004999999888241291);
+    }
+}
+
+void InitWeaponInfo_76d(); // 0x5dcf10
+void InitFxRecords_769930_76d(); // 0x769930 (jmp to 0x769590)
+extern char g_d16228_76d; // 0xd16228
+extern char g_d16229_76d; // 0xd16229
+// 0x76d610
+void Func_76d610() {
+    InitWeaponInfo_76d();
+    InitFxRecords_76ce20();
+    InitFxRecords_769930_76d();
+    InitFxRecords_76acc0();
+    InitFxRecords_768cb0();
+    g_d16228_76d = 0;
+    g_d16229_76d = 0;
+}
+
+extern const char* gWeaponNames_94da20[0x31]; // 0x94da20: "UNARMED", ...
+extern int   gWeaponTargets_d16278[2][11]; // 0xd16278: two crosshair records (0x2c)
+extern void* gTargetTex_d16270;            // 0xd16270
+extern void* gLockonTex_d16268;            // 0xd16268
+extern void* gLockonFireTex_d1626c;        // 0xd1626c
+// the two lock-on records reset (size 1, colour 0x7f0000ff), crosshair textures
+// 0x775da0
+void InitWeaponEffects_775da0() {
+    for (int r = 0; r < 2; r++) {
+        int* p = gWeaponTargets_d16278[r];
+        p[0] = 0;
+        p[1] = 0;
+        p[2] = 0;
+        p[3] = 0;
+        p[4] = 0;
+        p[5] = 0x7f0000ff;
+        *(float*)&p[6] = 1.0f;
+        p[7] = 0;
+        p[9] = 0;
+        p[10] = 0;
+    }
+    PushCurrentTxd_725t();
+    SetCurrentTxd_725t(FindTxdSlot_725t("particle"));
+    gTargetTex_d16270 = RwTextureRead_725t("target256", "target256m");
+    gLockonTex_d16268 = RwTextureRead_725t("lockon", "lockonA");
+    gLockonFireTex_d1626c = RwTextureRead_725t("lockonFire", "lockonFireA");
+    PopCurrentTxd_725t();
+}
+
+// weapon type by name (0 if unknown)
+// 0x7772a0
+int FindWeaponType_7772a0(const char* name) {
+    for (int i = 0; i < 0x31; i++)
+        if (!_stricmp(name, gWeaponNames_94da20[i]))
+            return i;
+    return 0;
+}
+
 // keyboard down event: sets the key's word in the new keyboard state 0xc00050 (F keys at +0,
 // characters at +0x18, the rest by the table); with the debug flag 0xc007a0, keys also drive pad 2.
 // 0x7773a0

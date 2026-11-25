@@ -123,12 +123,37 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
 struct CWeaponModelInfo_4d3 {
     void Init();
     void ClumpInit(); // 0x4cee70
+    void SetClump(void* clump);
+    void ClumpSetClump(void* clump); // 0x4cefb0
 };
 // CWeaponModelInfo init: clump init, then no weapon info (+0x24)
 // 0x4d3c80
 void CWeaponModelInfo_4d3::Init() {
     ClumpInit();
     *(int*)((char*)this + 0x24) = 0;
+}
+
+void  RpClumpForAllAtomics_4d3(void* c, int (*cb)(int, int), int data); // 0x77e360
+int   SetAtomicRenderCB_4d3c(int atomic, int cb);  // 0x4cf2e0
+void  RenderWeaponCB_767e90();                     // 0x767e90
+void* GetFrameFromName_4d3(void* clump, const char* name); // 0x4cf460
+char* GetFirstObject_4d3c(void* frame);            // 0x761730
+void  SetAtomicAlpha_4d3(void* atomic, int alpha); // 0x70caf0
+extern float gGunflashRadius_8a1f5c;               // 0x8a1f5c
+// weapon SetClump: weapon render callback; the gun flash starts invisible
+// 0x4d3ca0
+void CWeaponModelInfo_4d3::SetClump(void* clump) {
+    ClumpSetClump(clump);
+    RpClumpForAllAtomics_4d3(clump, SetAtomicRenderCB_4d3c, (int)RenderWeaponCB_767e90);
+    void* f = GetFrameFromName_4d3(clump, "gunflash");
+    if (!f)
+        return;
+    char* a = GetFirstObject_4d3c(f);
+    if (!a)
+        return;
+    SetAtomicAlpha_4d3(a, 0);
+    a[2] = 0;
+    *(float*)(**(char***)(*(char**)(a + 0x18) + 0x20) + 0xc) = gGunflashRadius_8a1f5c;
 }
 
 // Plugin constructor: clears the COM pointer at +0x1c of the plugin data.

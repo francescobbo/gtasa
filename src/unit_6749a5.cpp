@@ -52,5 +52,62 @@ int Func_675600(CUnk_6749a5* p0) {
     return 0;
 }
 
+int   GetAnimBlockIndex_675(const char* name);        // 0x4ddac0
+void  RequestModel_675(int id, int flags);             // 0x408b00
+void  LoadAllRequestedModels_675(bool onlyPriority);   // 0x40fc00
+void  AddAnimBlockRef_675(int i);                      // 0x4de140
+void  RemoveAnimBlockRefWithoutDelete_675(int i);      // 0x4de160
+char* GetAnimAssociation_675(int group, int id);       // 0x4ddbd0
+void  UncompressAnimation_675(void* hier);             // 0x4de380
+extern char  gSeatOffsetsDone_ca6410;                 // 0xca6410
+extern float gSeatOffset_ca6418[3];                   // 0xca6418
+extern float gSitOffset_ca6424[3];                    // 0xca6424
+extern float gAnimOffsets_ca6430[4][3];               // 0xca6430
+// root translation of an anim: last frame minus first
+static void AnimDelta_675(int group, int id, float* out) {
+    char* h = *(char**)(GetAnimAssociation_675(group, id) + 0x10);
+    char* seq = *(char**)(h + 4);
+    UncompressAnimation_675(h);
+    if (*(short*)(seq + 6) > 0) {
+        char* f = *(char**)(seq + 8);
+        int last = *(short*)(seq + 6) - 1;
+        char* l = f + last * ((*(unsigned char*)(seq + 4) >> 1 & 1) ? 0x20 : 0x14);
+        for (int k = 0; k < 3; k++)
+            out[k] = *(float*)(l + 0x14 + k * 4) - *(float*)(f + 0x14 + k * 4);
+    }
+}
+// interior anim offsets (sitting, desks), once: from the int_house / int_office anims
+// 0x675fc0
+void InitInteriorAnimOffsets_675fc0() {
+    if (gSeatOffsetsDone_ca6410)
+        return;
+    int house = GetAnimBlockIndex_675("int_house");
+    int office = GetAnimBlockIndex_675("int_office");
+    RequestModel_675(office + 0x63e7, 8);
+    RequestModel_675(house + 0x63e7, 8);
+    LoadAllRequestedModels_675(false);
+    AddAnimBlockRef_675(office);
+    AddAnimBlockRef_675(house);
+    char* h = *(char**)(GetAnimAssociation_675(0, 0x70) + 0x10);
+    char* seq = *(char**)(h + 4);
+    UncompressAnimation_675(h);
+    if (*(short*)(seq + 6) > 0) {
+        char* f = *(char**)(seq + 8);
+        gSeatOffset_ca6418[0] = *(float*)(f + 0x14);
+        gSeatOffset_ca6418[1] = *(float*)(f + 0x18);
+        gSeatOffset_ca6418[2] = *(float*)(f + 0x1c);
+    }
+    gSitOffset_ca6424[0] = -1.8417969942092896f;
+    gSitOffset_ca6424[1] = -0.3261719048023224f;
+    gSitOffset_ca6424[2] = -0.012695309706032276f;
+    AnimDelta_675(0x54, 0x151, gAnimOffsets_ca6430[0]);
+    AnimDelta_675(0x54, 0x154, gAnimOffsets_ca6430[1]);
+    AnimDelta_675(0x55, 0x148, gAnimOffsets_ca6430[2]);
+    AnimDelta_675(0x54, 0x157, gAnimOffsets_ca6430[3]);
+    RemoveAnimBlockRefWithoutDelete_675(house);
+    RemoveAnimBlockRefWithoutDelete_675(office);
+    gSeatOffsetsDone_ca6410 = 1;
+}
+
 // 0x676340
 void Func_676340() {}
