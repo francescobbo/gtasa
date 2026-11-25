@@ -18,7 +18,7 @@ int CTaskComplexGangLeader::Vfunc4() { return 1201; }
 // 0x686550
 CTaskComplexGangLeader::~CTaskComplexGangLeader() {
     if (field_34) {
-        int r0 = Func_4ddac0(0x8baa88);
+        int r0 = Func_4ddac0((int)"gangs");
         Func_4de160(r0);
         field_34 = 0;
         return;

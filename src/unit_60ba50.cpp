@@ -38,7 +38,7 @@ CUnk_60ba50* Func_60bd80(CUnk_60ba50* p0, int a1) {
 }
 
 // 0x60bda0
-int Func_60bda0(int a0, int a1) { Func_825a10(a0, 0x60bd80, a1); Func_8255d0(a0, 0x60bda0, 0); return a0; }
+int Func_60bda0(int a0, int a1) { Func_825a10(a0, (int)Func_60bd80, a1); Func_8255d0(a0, (int)Func_60bda0, 0); return a0; }
 
 // 0x60bdd0
 int Func_60bdd0(int a0, int a1) {

@@ -6,6 +6,9 @@ extern CUnk_6f3e47 g_ca8978; // 0xca8978
 extern int g_c51090; // 0xc51090
 extern int g_c51094; // 0xc51094
 extern int g_c51098; // 0xc51098
+struct CUnk_ca8a70 { char pad_0[0x20]; }; // 0x20-byte records (car generators per unit_6f3e47.cpp)
+extern CUnk_ca8a70 g_ca8a70[]; // 0xca8a70
+extern char g_9e0c58[]; // 0x9e0c58
 
 class CUnk_47a1b1 { // placeholder: class unknown (row 0x47a1b1)
 public:
@@ -32,8 +35,6 @@ public:
     unsigned int : 21;
     unsigned int field_46c_b21 : 1; // +0x46c
     unsigned int : 10;
-    char pad_470[0x9e07e8];
-    char field_9e0c58; // +0x9e0c58
 };
 
 class CUnk_47a1b1_2 { // placeholder: class unknown (row 0x47a1b1)
@@ -63,13 +64,13 @@ void CUnk_47a1b1::Func_47f3e0(float a0) { field_10 = a0; }
 void CUnk_47a1b1_2::Func_47f400(char a0) { field_d_b3 = a0; }
 
 // 0x47f420
-int Func_47f420(unsigned short a0) { return (a0 << 5) + 0xca8a70; }
+int Func_47f420(unsigned short a0) { return (int)&g_ca8a70[a0]; }
 
 // 0x47f440
 int Func_47f440(int a0, int a1) { return g_ca8978.Func_6f4000(a0, a1); }
 
 // 0x47f460
-CUnk_47a1b1* Func_47f460(CUnk_47a1b1* p0) { p0->field_9e0c58 = 0; return p0; }
+int Func_47f460(int a0) { g_9e0c58[a0] = 0; return a0; }
 
 // 0x483720
 char CUnk_47a1b1::Func_483720() { return field_23; }
