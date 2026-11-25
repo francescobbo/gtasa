@@ -124,6 +124,10 @@ pattern was proven.
   is inline and empty (`virtual ~CEvent() {}`); the derived vtable store is dead and dropped. Proven on
   the CEvent row: 43 dtors + their `??_G`. The inline base dtor's own out-of-line copy (`0x4b3770`)
   is emitted by any TU that emits a derived vtable; annotate it with `target:`.
+- **Pool `New` goes through the pool's own accessors** (`IsFree(i)`, `SetFree(i,0)`, `SetId(i, GetId(i)+1)`
+  as separate inline member functions), not direct bitfield writes: inlining them gives the original's
+  extra register copies and the in-memory id increment (`0x403fd0`, 60% → MATCH). `GetId` must return `int`.
+  Likely also fixes `0x639b80`/`0x405aa0` (Pool.h).
 - **Class-specific `operator delete` into a pool:** `??_G` that ends in `sub ptr,[pool]; imul magic`
   (or `sar 7`) / `or byte [flags+i],0x80` / `cmp firstFree` is an inline
   `static void operator delete(void* p) { pool->Delete((Slot*)p); }` with `Slot` the slot size

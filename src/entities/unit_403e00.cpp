@@ -5,23 +5,21 @@
 class CUnk_403e00;
 extern CUnk_403e00* g_c018b0; // 0xc018b0
 
-class CUnk_403e00 { // placeholder: class unknown (row 0x403e00)
-public:
-    void* Func_403fd0(); // pool New (0x38-byte objects)
-    bool Func_403f40(int a0);
-    void Func_403fb0(int a0, char a1);
-    char* field_0;      // +0x0 objects
-    PoolFlags* field_4; // +0x4
-    int field_8;        // +0x8 size
-    int field_c;        // +0xc first free
-};
+struct CPoolSlot_403 { char b[0x38]; }; // slot size from the 0x38 divide/multiply below
 
-class CUnk_403e00_2 { // placeholder: class unknown (row 0x403e00)
+class CUnk_403e00 { // placeholder: pool of 0x38-byte slots (layout as include/Pool.h); g_c018b0 is used by CBuilding new/delete
 public:
-    unsigned char Func_403f60(int a0);
+    bool Func_403f40(int a0);
+    int Func_403f60(int a0);
     void Func_403f80(int a0, char a1);
-    char pad_0[0x4];
-    unsigned char* field_4; // +0x4
+    void Func_403fb0(int a0, char a1);
+    void* Func_403fd0(); // New
+    void Func_404030(CPoolSlot_403* p); // Delete
+    bool Func_404060(CPoolSlot_403* p);
+    CPoolSlot_403* field_0; // +0x0 objects
+    PoolFlags* field_4;     // +0x4
+    int field_8;            // +0x8 size
+    int field_c;            // +0xc first free
 };
 
 class CAnimatedBuilding : public CBuilding { // vtable 0x8ae574
@@ -51,6 +49,15 @@ CBuilding_403::CBuilding_403() {
     *(void* const**)b = gVtbl_CBuilding_8a176c;
 }
 
+struct CEntityFlags_403 { // placeholder: the dword at CEntity+0x1c, as bits
+    unsigned bit0 : 1;
+    unsigned bit1 : 1;
+    unsigned bit2 : 1;
+};
+// sets flag bit 2 at +0x1c; the argument is a byte (movzx), Placeable.h declares it int
+// 0x403e20
+void CEntity::Vfunc4(int a0) { ((CEntityFlags_403*)((char*)this + 0x1c))->bit2 = (unsigned char)a0; }
+
 // 0x403e40
 void CEntity::Vfunc10() {}
 
@@ -75,6 +82,37 @@ bool CEntity::Vfunc16(int a0, int a1) { return true; }
 // 0x403eb0
 void CEntity::Vfunc21() {}
 
+struct CEntityDtor_404 {
+    void Destroy(); // 0x545c80 (~CEntity)
+};
+struct CBuildingDtor_404 {
+    void* DeletingDtor(unsigned flags);
+    void Dtor_403ec0();
+};
+// only tail-calls ~CEntity; not referenced anywhere (likely CBuilding's own dtor, unproven)
+// 0x403ec0
+void CBuildingDtor_404::Dtor_403ec0() { ((CEntityDtor_404*)this)->Destroy(); }
+
+struct CModelInfo_403 { // placeholder: entry of the table at 0xb12818
+    char pad_0[0x8];
+    short field_8; // +0x8
+};
+extern CModelInfo_403* g_b12818[]; // 0xb12818
+void Func_408cd0(int a0);          // 0x408cd0
+struct CEntity_403ed0 : CEntity {  // placeholder: CEntity fields this function uses
+    void Func_403ed0(short a0);
+    char pad_4[0x1e];
+    short field_22; // +0x22 index into g_b12818
+};
+// calls Vfunc8, calls Func_408cd0 on the old index if its entry's field_8 is 0, stores the new index
+// 0x403ed0
+void CEntity_403ed0::Func_403ed0(short a0) {
+    Vfunc8();
+    if (g_b12818[field_22]->field_8 == 0)
+        Func_408cd0(field_22);
+    field_22 = a0;
+}
+
 // 0x403f20
 void CAnimatedBuilding::Vfunc17() {
     if (!field_18) {
@@ -89,15 +127,15 @@ void CAnimatedBuilding::Vfunc17() {
 bool CUnk_403e00::Func_403f40(int a0) { return field_4[a0].free; }
 
 // 0x403f60
-unsigned char CUnk_403e00_2::Func_403f60(int a0) { return field_4[a0] & 127; }
+int CUnk_403e00::Func_403f60(int a0) { return field_4[a0].id; }
 
 // 0x403f80
-void CUnk_403e00_2::Func_403f80(int a0, char a1) {
+void CUnk_403e00::Func_403f80(int a0, char a1) {
     if (a1) {
-        field_4[a0] |= 128;
+        field_4[a0].free = 1;
         return;
     }
-    field_4[a0] &= 127;
+    field_4[a0].free = 0;
 }
 
 // 0x403fb0
@@ -114,22 +152,45 @@ void* CUnk_403e00::Func_403fd0() {
                 return 0;
             wrapped = true;
         }
-    } while (!field_4[field_c].free);
-    field_4[field_c].free = 0;
-    field_4[field_c].id++;
-    return field_0 + field_c * 0x38;
+    } while (!Func_403f40(field_c));
+    // via the accessors: the inlined copies give the original's register moves and memory operands
+    Func_403f80(field_c, 0);
+    Func_403fb0(field_c, Func_403f60(field_c) + 1);
+    return &field_0[field_c];
+}
+
+// 0x404030
+void CUnk_403e00::Func_404030(CPoolSlot_403* p) {
+    int i = p - field_0;
+    Func_403f80(i, 1);
+    if (i < field_c)
+        field_c = i;
+}
+
+// true if p is a slot of this pool in use
+// 0x404060
+bool CUnk_403e00::Func_404060(CPoolSlot_403* p) {
+    int i = p - field_0;
+    if (i >= 0 && i < field_8)
+        return Func_403f40(i) ? false : true; // the ternary gives the original's not/and; `!` does not
+    return false;
 }
 
 // operator new of the pooled class (returns the slot)
 // 0x4040a0
 void* Func_4040a0(size_t) { return g_c018b0->Func_403fd0(); }
 
-struct CBuildingDtor_404 {
-    void* DeletingDtor(unsigned flags);
-};
-struct CEntityDtor_404 {
-    void Destroy(); // 0x545c80 (~CEntity)
-};
+// true if p is a building-pool slot in use (null-safe)
+// 0x4040f0
+bool Func_4040f0(CPoolSlot_403* p) {
+    if (!p)
+        return false;
+    int i = p - g_c018b0->field_0;
+    if (i >= 0 && i < g_c018b0->field_8 && !g_c018b0->Func_403f40(i)) // not via Func_404060: different code
+        return true;
+    return false;
+}
+
 struct CBuildingPool_404 {
     char* objects;
     unsigned char* flags;
