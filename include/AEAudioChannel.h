@@ -1,7 +1,6 @@
 #pragma once
 // Class family CAEAudioChannel (RTTI; build/classes.tsv). Slot names describe behaviour seen in
-// CAEStreamingChannel/CAEStaticChannel (names inferred); Vfunc<i> where unclear. Vfunc8 is the volume
-// setter (dB, 0x4e1ee0) but keeps its placeholder name: src/unit_4e1ae0.cpp and unit_4e20f2.cpp use it.
+// CAEStreamingChannel/CAEStaticChannel (names inferred); Vfunc<i> where unclear.
 // Field offsets from the matched code; sizes checked at the end.
 #include <windows.h>
 #include <mmsystem.h> // WAVEFORMATEX is packed (pshpack1), so it sits unaligned at +0x47
@@ -20,7 +19,7 @@ public:
     virtual void Play(int a0, int a1, float a2) = 0; // slot 5: rewinds, Play(DSBPLAY_LOOPING) (0x4fd740)
     virtual void Vfunc6() = 0;
     virtual void Stop() = 0;        // slot 7: fade to -100 dB, then IDirectSoundBuffer::Stop
-    virtual void Vfunc8(float volume); // 0x4e1ee0: set volume (dB), large jumps faded
+    virtual void SetVolume(float volume); // slot 8, 0x4e1ee0: dB; jumps over 60 dB on a playing buffer are faded
     virtual void Vfunc9(int a0); // 0x4e1fa0
     void SetFrequency(unsigned short freq); // 0x4e1cf0
     bool IsPlaying(); // 0x4e1c00: m_nBufferStatus & DSBSTATUS_PLAYING

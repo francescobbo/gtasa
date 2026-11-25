@@ -372,7 +372,7 @@ bool CUnk_4e20f2::Func_4e3f40() {
         ((CAEStaticChannel**)((char*)this + 0xe68))[i - 1] = new CAEStaticChannel(*ds, (short)i, HB(4) != 0, 44100, 16);
     }
     HD(0xe64) = HD(0xe10);
-    ((CAEAudioChannel*)HD(0xe10))->Vfunc8(-100.0f);
+    ((CAEAudioChannel*)HD(0xe10))->SetVolume(-100.0f);
     HW(6) = 0x37;
     if (g_c339f9) {
         gObj_bfaf34.Func_500470();

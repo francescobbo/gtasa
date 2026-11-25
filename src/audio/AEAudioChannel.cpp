@@ -5,51 +5,41 @@
 #include <dsound.h>
 #include "AEAudioChannel.h"
 #include <math.h>
-#define CB(o) (*(unsigned char*)((char*)this + (o)))
-#define CW(o) (*(short*)((char*)this + (o)))
-#define CD(o) (*(int*)((char*)this + (o)))
-#define CF(o) (*(float*)((char*)this + (o)))
-
-class CUnk_4e1ae0 { // placeholder: class unknown (row 0x4e1ae0)
-public:
-    int Func_4e1c00();
-    char pad_0[0x5c];
-    int field_5c; // +0x5c
-};
 
 // 0x4e1ae0
 CAEAudioChannel::CAEAudioChannel(IDirectSound8* ds, short index, int rate, unsigned short bits) {
-    CF(0x34) = -100.0f;
-    CW(0x57) = 0;      // WAVEFORMATEX.cbSize
-    CW(0x53) = 2;      // nBlockAlign
-    CW(0x49) = 1;      // nChannels
-    CW(0x55) = bits;   // wBitsPerSample
-    CD(4) = (int)ds;
-    CW(0x3a) = index;
-    CD(0x3c) = rate;
-    CD(0x4b) = rate;   // nSamplesPerSec
-    CD(0x40) = rate;
-    CD(0x4f) = (bits >> 3) * rate; // nAvgBytesPerSec
-    CD(0x28) = 0;
-    CD(0x5c) = 0;
-    CW(0x47) = 1;      // WAVE_FORMAT_PCM
-    CD(8) = 0;
-    CD(0xc) = 0;
-    CB(0x38) = 0;
-    CW(0x44) = 0;
+    field_28 = 0;
+    m_fVolume = -100.0f;
+    m_format.cbSize = 0;
+    m_format.nBlockAlign = 2;
+    m_format.nChannels = 1;
+    m_format.wBitsPerSample = bits;
+    m_pDirectSound = ds;
+    m_nChannelId = index;
+    m_nBufferFrequency = rate;
+    m_format.nSamplesPerSec = rate;
+    m_nFrequency = rate;
+    m_format.nAvgBytesPerSec = (bits / 8) * rate;
+    m_nBufferStatus = 0;
+    m_format.wFormatTag = WAVE_FORMAT_PCM;
+    m_pBuffer = NULL;
+    field_c = NULL;
+    field_38 = 0;
+    field_44 = 0;
+    field_45 = 0;
 }
 
 // 0x4e1c00
-int CUnk_4e1ae0::Func_4e1c00() { return field_5c & 1; }
+bool CAEAudioChannel::IsPlaying() { return m_nBufferStatus & DSBSTATUS_PLAYING; }
 
 // 0x4e1cf0
 void CAEAudioChannel::SetFrequency(unsigned short freq) {
-    if (CD(0x3c) != freq) {
-        CD(0x3c) = freq;
-        if (CD(8))
-            ((IDirectSoundBuffer*)CD(8))->SetFrequency(freq);
+    if (m_nBufferFrequency != freq) {
+        m_nBufferFrequency = freq;
+        if (m_pBuffer)
+            m_pBuffer->SetFrequency(freq);
     }
-    CD(0x40) = freq;
+    m_nFrequency = freq;
 }
 
 
@@ -61,25 +51,25 @@ extern CClass_bd7f78_4e1ee0 gObj_bd7f78_4e1ee0; // 0xbd7f78
 // buffer status into +0x5c; a lost buffer is restored
 // 0x4e1e50
 void CAEAudioChannel::UpdateStatus() {
-    ((IDirectSoundBuffer*)CD(8))->GetStatus((DWORD*)((char*)this + 0x5c));
-    if (CD(0x5c) & DSBSTATUS_BUFFERLOST)
+    m_pBuffer->GetStatus(&m_nBufferStatus);
+    if (m_nBufferStatus & DSBSTATUS_BUFFERLOST)
         RestoreBuffer();
 }
 
 // volume in dB; with flag 1, jumps over 60 dB fade (up: step -2, down: step -1)
 // 0x4e1ee0
-void CAEAudioChannel::Vfunc8(float volume) {
-    void* buf = (void*)CD(8);
+void CAEAudioChannel::SetVolume(float volume) {
+    void* buf = m_pBuffer;
     if (!buf)
         return;
-    if ((CD(0x5c) & 1) && fabsf(volume - CF(0x34)) > 60.0) {
-        if (CF(0x34) < volume) {
+    if ((m_nBufferStatus & DSBSTATUS_PLAYING) && fabsf(volume - m_fVolume) > 60.0) {
+        if (m_fVolume < volume) {
             if (!gObj_bd7f78_4e1ee0.Func_4fa620(buf, volume, -2, 0))
                 gObj_bd7f78_4e1ee0.Func_4fa860(buf, volume);
         } else if (!gObj_bd7f78_4e1ee0.Func_4fa620(buf, volume, -1, 0))
-            gObj_bd7f78_4e1ee0.Func_4fa860((void*)CD(8), volume);
+            gObj_bd7f78_4e1ee0.Func_4fa860(m_pBuffer, volume);
     } else
         gObj_bd7f78_4e1ee0.Func_4fa860(buf, volume);
-    CF(0x34) = volume;
+    m_fVolume = volume;
 }
 
