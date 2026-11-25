@@ -5,6 +5,9 @@
 #include <dsound.h>
 #include "AEAudioChannel.h"
 #include <math.h>
+#include "Vector.h"
+int Func_4e4540(int bytes, int rate, int channels); // 0x4e4540
+int Func_4e45a0(int ms, int rate, int channels);    // 0x4e45a0
 
 // 0x4e1ae0
 CAEAudioChannel::CAEAudioChannel(IDirectSound8* ds, short index, int rate, unsigned short bits) {
@@ -29,8 +32,42 @@ CAEAudioChannel::CAEAudioChannel(IDirectSound8* ds, short index, int rate, unsig
     field_45 = 0;
 }
 
+// 0x4e1bb0
+void CAEAudioChannel::SetPosition(CVector* pos) {
+    if (m_pBuffer && field_c)
+        ((IDirectSound3DBuffer*)field_c)->SetPosition(pos->x, pos->y, pos->z, DS3D_DEFERRED);
+}
+
 // 0x4e1c00
 bool CAEAudioChannel::IsPlaying() { return m_nBufferStatus & DSBSTATUS_PLAYING; }
+
+// 0x4e1c10
+DWORD CAEAudioChannel::GetCurrentPosition() {
+    DWORD pos = 0;
+    if (m_pBuffer)
+        m_pBuffer->GetCurrentPosition(&pos, NULL);
+    return pos;
+}
+
+// 0x4e1c40
+int CAEAudioChannel::Func_4e1c40(int bytes) {
+    return Func_4e4540(bytes, m_format.nSamplesPerSec, m_format.nChannels);
+}
+
+// 0x4e1c60
+int CAEAudioChannel::Func_4e1c60(int ms) {
+    return Func_4e45a0(ms, m_format.nSamplesPerSec, m_format.nChannels);
+}
+
+// sets the buffer frequency unless it already is freq
+// 0x4e1cc0
+void CAEAudioChannel::Func_4e1cc0(unsigned short freq) {
+    if (m_nBufferFrequency != freq) {
+        m_nBufferFrequency = freq;
+        if (m_pBuffer)
+            m_pBuffer->SetFrequency(freq);
+    }
+}
 
 // 0x4e1cf0
 void CAEAudioChannel::SetFrequency(unsigned short freq) {

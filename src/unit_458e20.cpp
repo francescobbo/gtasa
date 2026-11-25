@@ -35,6 +35,18 @@ void Func_458e20() {
     g_914870_458 = 10;
 }
 
+extern int gList_9f0040[20]; // 0x9f0040
+// clears the first entry equal to v
+// 0x458f50
+bool RemoveFromList_458f50(int v) {
+    for (unsigned i = 0; i < 20; i++)
+        if (gList_9f0040[i] == v) {
+            gList_9f0040[i] = 0;
+            return true;
+        }
+    return false;
+}
+
 // 0x459680
 int Func_459680(int a0) { return g_9f02f2[a0].field_0 << 16 | a0; }
 
@@ -43,6 +55,7 @@ int Func_459680(int a0) { return g_9f02f2[a0].field_0 << 16 | a0; }
 struct CPickup_459 {
     bool IsVisible();
     void GiveUsAPickUpObject(void** obj, int slot); // 0x45af10
+    void Remove();                                  // 0x459b20
     int   field_0;
     void* object;
     int   ammo;
@@ -57,6 +70,34 @@ struct CPickup_459 {
 };
 extern CPickup_459 gPickups_9f02d8[620]; // 0x9f02d8
 extern char gCameraPlaceable_bfc448[];  // 0xbfc448 (camera placeable: position +4, matrix +0x14)
+extern short gPickupIds_9f02f2[][0x10]; // 0x9f02f2: +0x12 of each 0x20-byte pickup at 0x9f02e0
+// pickup index of a handle (index | id << 16), -1 when stale
+// 0x4596a0
+int GetActualPickupIndex_4596a0(int handle) {
+    int i;
+    if (handle == -1 || (i = handle & 0xffff, (short)((unsigned)handle >> 16) != gPickupIds_9f02f2[i][0]))
+        i = -1;
+    return i;
+}
+
+void ClearBlipForEntity_459(int type, int handle); // 0x5a52d0
+struct CEntityV_459 { virtual void DeletingDtor(int flags); };
+void WorldRemove_459(void* e);                     // 0x57c480
+// its radar blip and its object (removed from the world and deleted) go; marked removed (flags bit 0)
+// 0x459b20
+void CPickup_459::Remove() {
+    unsigned i = (unsigned)(this - gPickups_9f02d8);
+    ClearBlipForEntity_459(7, ref << 16 | i);
+    if (object) {
+        WorldRemove_459(object);
+        if (object)
+            ((CEntityV_459*)object)->DeletingDtor(1);
+        object = 0;
+    }
+    flags |= 1;
+    type = 0;
+}
+
 // within 100 units (2d) of the camera
 // 0x459b80
 bool CPickup_459::IsVisible() {
@@ -146,6 +187,14 @@ found:
         p->ref = 1;
         return i | 0x10000;
     }
+}
+
+// removes the pickup of a live handle
+// 0x45ba60
+void RemovePickup_45ba60(int handle) {
+    if (handle != -1 && (short)((unsigned)handle >> 16) == (short)gPickups_9f02d8[handle & 0xffff].ref
+        && (handle & 0xffff) != -1)
+        gPickups_9f02d8[handle & 0xffff].Remove();
 }
 
 // 0x45db60

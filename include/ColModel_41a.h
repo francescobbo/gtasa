@@ -4,6 +4,7 @@
 // collision line / disk copy (0x1b bytes used of 0x1c)
 struct CColLine_410 {
     CColLine_410* Assign(const CColLine_410* o);
+    void Set(const CVector& mn, const CVector& mx, unsigned char m, unsigned char p, unsigned char l); // 0x410040
     int d[6];
     short s;
     char c;
@@ -16,6 +17,9 @@ struct CColData_414 {
     CLinkNode_414* GetPlanesLink(); // 0x41a460
     void RemoveTrianglePlanes();    // 0x41a420
     void RemoveVolumes();           // 0x419dc0
+    int Func_410340();              // 0x410340
+    void CalculateTrianglePlanes(); // 0x41a320
+    void SetLinkPtr(CLinkNode_414* n); // 0x41a440
     char b[0x30];
 };
 // Collision model (0x30): bounding box +0 (min, max), sphere +0x18 (centre, radius), +0x28 col slot,

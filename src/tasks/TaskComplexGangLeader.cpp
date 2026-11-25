@@ -2,8 +2,41 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Placeable.h"
+#include "PedGroup.h"
+#include <stdlib.h>
+extern unsigned gTimeMs_c0fd74_686; // 0xc0fd74
+extern float g_8a251c_686; // 0x8a251c
+extern float g_8badf4_686; // 0x8badf4
+extern float g_8badf8_686; // 0x8badf8
+extern float g_8a3244_686; // 0x8a3244
+struct CUnk_6120c0_686 { CPed* Func_6120c0(int i); }; // 0x6120c0 the group membership's member i
+struct CTaskCtor_686 {
+    CTask* StandStill(int time, bool a, bool b, float r);          // 0x651550 CTaskSimpleStandStill (0x20)
+    CTask* TurnToFace(CPed* e, float a, float b);                  // 0x695120 CTaskComplexTurnToFaceEntityOrCoord (0x28)
+    CTask* WanderGang(int a, unsigned char dir, int time, bool b, float r); // 0x699640 CTaskComplexWanderGang (0x38)
+};
+static float Rand01_686() { return (float)(unsigned short)rand() * (1.0 / 32768.0); }
 int Func_4ddac0(int); // 0x4ddac0
 void Func_4de160(int); // 0x4de160
+
+// 0x6864f0
+CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup* g) {
+    field_10 = 0;
+    field_14 = 0;
+    field_18 = 0;
+    field_19 = 0;
+    field_1c = 0;
+    field_20 = 0;
+    field_24 = 0;
+    field_25 = 0;
+    field_28 = 0;
+    field_2c = 0;
+    field_30 = 0;
+    field_31 = 0;
+    field_34 = 0;
+    field_c = g;
+}
 
 // 0x686540
 int CTaskComplexGangLeader::GetTaskType() { return 1201; }
@@ -17,3 +50,50 @@ CTaskComplexGangLeader::~CTaskComplexGangLeader() {
         return;
     }
 }
+
+// 0x6865c0
+bool CTaskComplexGangLeader::Vfunc6(void* ped, int priority, void* ev) {
+    if (field_8) {
+        if (field_8->Vfunc6(ped, priority, ev)) {
+            ((CPed*)ped)->field_474 &= ~0x400000u;
+            return true;
+        }
+        return false;
+    }
+    ((CPed*)ped)->field_474 &= ~0x400000u;
+    return true;
+}
+
+// 0x686610
+void* CTaskComplexGangLeader::Vfunc8(void* p) {
+    int n = field_c->membership.CountMembers();
+    if (field_8 && (field_8->GetTaskType() == 203 || field_8->GetTaskType() == 426)) {
+        float f = Rand01_686();
+        CPed* m = ((CUnk_6120c0_686*)&field_c->membership)->Func_6120c0((int)(n * f));
+        if (m) {
+            void* t = CTask::operator new(0x28);
+            return t ? ((CTaskCtor_686*)t)->TurnToFace(m, g_8badf4_686, g_8badf8_686) : 0;
+        }
+    }
+    float f = Rand01_686();
+    int r = (int)(f * 100.0);
+    if (n >= 3 && r <= 95) {
+        void* t = CTask::operator new(0x20);
+        return t ? ((CTaskCtor_686*)t)->StandStill(5000, 0, 0, g_8a251c_686) : 0;
+    }
+    f = Rand01_686();
+    field_10 = gTimeMs_c0fd74_686;
+    field_14 = 15000 - (int)(f * -15000.0);
+    field_18 = 1;
+    void* t = CTask::operator new(0x38);
+    if (!t)
+        return 0;
+    f = Rand01_686();
+    return ((CTaskCtor_686*)t)->WanderGang(4, (unsigned char)(f * 8.0), 5000, 1, g_8a3244_686);
+}
+
+// 0x686850
+void* CTaskComplexGangLeader::Vfunc9(void* p) { return Vfunc8(p); }
+
+
+// 0x68ad50 target: ??_GCTaskComplexGangLeader@@UAEPAXI@Z

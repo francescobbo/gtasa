@@ -126,3 +126,28 @@ void CUnk_5bfb00_3::Func_5c0050() {
         return;
     }
 }
+
+// RTTI COctTreeBase (vtable 0x8b20b8; slots from build/classes.tsv); fields from its ctor
+class COctTreeBase {
+public:
+    COctTreeBase();                         // 0x5c0300
+    virtual bool Vfunc0(int a0, int a1, int a2); // 0x5c04a0
+    virtual int Vfunc1(int a0);             // 0x5c0020
+    int field_4;            // +0x4
+    unsigned char field_8;  // +0x8
+    char pad_9;
+    short field_a[8];       // +0xa (-1)
+    int field_1c;           // +0x1c
+    int field_20;           // +0x20
+    int field_24;           // +0x24
+};
+// 0x5c0300
+COctTreeBase::COctTreeBase() {
+    field_4 = 0;
+    field_1c = 0;
+    field_20 = 0;
+    field_24 = 0;
+    for (int i = 0; i < 8; i++)
+        field_a[i] = -1;
+    field_8 = 0;
+}

@@ -58,6 +58,33 @@ void Func_464ef0() {
     g_ababf8_464 = 0;
 }
 
+extern unsigned short gNumListA_abac14, gNumListB_abac10; // 0xabac14, 0xabac10
+extern CVector gListAPos_abacb8[];  // 0xabacb8
+extern float gListARadius_abac90[]; // 0xabac90
+extern int gListAValue_abac68[];    // 0xabac68
+extern CVector gListBPos_abad30[];  // 0xabad30
+extern float gListBRadius_abac40[]; // 0xabac40
+extern int gListBValue_abac18[];    // 0xabac18
+// appends a position, a float and a value to list A (count 0xabac14)
+// 0x465030
+void AddToListA_465030(const CVector* pos, float r, int v) {
+    unsigned short n = gNumListA_abac14;
+    gListAPos_abacb8[n] = *pos;
+    gNumListA_abac14 = n + 1;
+    gListARadius_abac90[n] = r;
+    gListAValue_abac68[n] = v;
+}
+
+// the same for list B (count 0xabac10)
+// 0x465080
+void AddToListB_465080(const CVector* pos, float r, int v) {
+    unsigned short n = gNumListB_abac10;
+    gListBPos_abad30[n] = *pos;
+    gNumListB_abac10 = n + 1;
+    gListBRadius_abac40[n] = r;
+    gListBValue_abac18[n] = v;
+}
+
 // 0x465110
 void Func_465110() { g_ababfb = 0; }
 

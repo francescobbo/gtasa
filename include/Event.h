@@ -15,6 +15,8 @@ public:
     virtual ~CEvent() {}
     // Class-specific delete into the event pool, inlined into every ??_G (0x4c0bb0).
     static void operator delete(void* p) { g_eventPool->Delete((CEventPoolSlot*)p); }
+    // Clones allocate from the same pool (`mov ecx,[0xc018c4]; call 0x4bd340`, e.g. 0x4c0460).
+    static void* operator new(unsigned int size) { return g_eventPool->New(); }
     // Slots 1..15 in vtable order (0x8a4584). Vfunc<N> placeholders except these, named from
     // behaviour (all overrides in build/classes.tsv):
     //   1 GetEventType:      74 overrides, each returns a constant unique per class

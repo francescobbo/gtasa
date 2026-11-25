@@ -56,6 +56,12 @@ public:
     int Func_585a00();
     void Func_57ac30(); // 0x57ac30
     void Func_57ad50(); // 0x57ad50
+    int Func_57b100(); // 0x57b100
+    void Func_57adf0(); // 0x57adf0
+    void Func_57b140(); // 0x57b140
+    void Func_57b240(int type, float* pos, unsigned char b); // 0x57b240
+    void Func_57b8c0(); // 0x57b8c0
+    void Func_57beb0(); // 0x57beb0
     int Func_57b160(int, int, int, int, int); // 0x57b160
     int Func_57b520(int a0, int a1, int a2, int a3);
     void Func_57b490(); // 0x57b490
@@ -137,6 +143,8 @@ public:
     CUnk_56061a_2* Func_568a90(float a0, float a1, float a2, float a3);
     CUnk_56061a_2* Func_587900(CUnk_56061a_2* p0, CUnk_56061a_2* p1, CUnk_56061a_2* p2, CUnk_56061a_2* p3);
     void Func_56c140();
+    void Func_56c180(); // 0x56c180
+    void Func_56da80(); // 0x56da80
     float field_0; // +0x0
     float field_4; // +0x4
     float field_8; // +0x8

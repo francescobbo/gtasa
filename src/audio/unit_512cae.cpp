@@ -244,3 +244,28 @@ void RegisterAudioBox_514570(const char* name, short id, bool on, float x1, floa
     gNumAudioBoxes_bfb104++;
 }
 
+
+// static initializer of the audio engine object 0x93c998. The compiler initialised most of it
+// statically (vtables in the original data); dynamically only its pedless speech entity (+0x1e38)
+// and the door entity's (+0x1f50) fields, then the dtor 0x512cb0 is registered (through 0x89d600).
+// Hand-written: the engine class layout isn't reconstructed.
+struct CPedlessSpeech_89a { CPedlessSpeech_89a* Ctor(); }; // 0x4f1230 (CAEPedlessSpeechAudioEntity ctor)
+extern CPedlessSpeech_89a gPedlessSpeech_93e7d0; // 0x93e7d0
+extern void* gDoorEntityVtbl_93e8e8;   // 0x93e8e8 (CAEDoorAudioEntity at +0x1f50)
+extern void* gVtbl_CAEDoorAudioEntity_8a3178[]; // 0x8a3178
+extern int g_93e8f8;   // 0x93e8f8
+extern int g_93e964;   // 0x93e964
+extern int g_93e968;   // 0x93e968
+extern float g_93e96c; // 0x93e96c
+void Func_89d600();    // 0x89d600 (calls the engine dtor 0x512cb0)
+extern "C" int __cdecl atexit(void (__cdecl*)(void));
+// 0x89a800
+void Init_89a800() {
+    gPedlessSpeech_93e7d0.Ctor();
+    g_93e96c = 0.0f;
+    g_93e8f8 = 0;
+    gDoorEntityVtbl_93e8e8 = gVtbl_CAEDoorAudioEntity_8a3178;
+    g_93e964 = 0;
+    g_93e968 = 0;
+    atexit(Func_89d600);
+}

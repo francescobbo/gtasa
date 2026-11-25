@@ -69,6 +69,29 @@ void Func_43d0e0() {
     g_9e0cc4_43d = 0;
 }
 
+struct CUnk_512cae_43e { char Func_513440(int a); void Func_513450(int a); char Func_513460(int a); }; // 0x513440, 0x513450, 0x513460
+extern CUnk_512cae_43e g_93c998_43e; // 0x93c998
+struct CRecUpdate_43e { void Update(); char b[0x1c]; }; // 0x43e860 (the 0x1c records at 0x9e0ce0)
+extern CRecUpdate_43e gRecs_43e[14]; // 0x9e0ce0
+// state 1 waits for 0x513440 (then 0x513450, state 2), state 2 for 0x513460; otherwise every record updates
+// 0x43ec60
+void UpdateRecords_43ec60() {
+    if (g_9e0cd4 == 1) {
+        if (g_93c998_43e.Func_513440(0) == 1) {
+            g_93c998_43e.Func_513450(0);
+            g_9e0cd4 = 2;
+        }
+        return;
+    }
+    if (g_9e0cd4 == 2) {
+        if (!g_93c998_43e.Func_513460(0))
+            return;
+        g_9e0cd4 = 0;
+    }
+    for (CRecUpdate_43e* r = gRecs_43e; r < gRecs_43e + 14; r++)
+        r->Update();
+}
+
 // 0x43ece0
 float Func_43ece0(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7) {
     if ((float)(a2 * a7 - a3 * a6) == 0.0f) {

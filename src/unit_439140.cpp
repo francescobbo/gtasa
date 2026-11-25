@@ -35,5 +35,71 @@ void Func_43a850() {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_9141bc; // 0x9141bc
+// rotation from x, y, z (keeping the position), or only the heading without a matrix
+// 0x43bee0
+void CPlaceable::SetOrientation(float x, float y, float z) {
+    if (m_matrix) {
+        CVector p = m_matrix->pos;
+        m_matrix->SetRotateXYZ(x, y, z);
+        m_matrix->pos.x += p.x;
+        m_matrix->pos.y += p.y;
+        m_matrix->pos.z += p.z;
+        return;
+    }
+    m_placement.heading = z;
+}
+
+extern int  gKeysNew_c00548[256];   // 0xc00548: key down this frame
+extern int  gKeysOld_c002d8[256];   // 0xc002d8: key down last frame
+extern char g_bd6f3d_43b;           // 0xbd6f3d
+extern char gCheatString_9e0c38[30]; // 0x9e0c38: typed keys, newest first
+extern unsigned gCheatHashes_914448[0x5c]; // 0x914448
+extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8
+extern char gCheatActive_9e0c58[0x5c];     // 0x9e0c58
+extern char gCheatUsed_9e0cb4;             // 0x9e0cb4
+unsigned GetUppercaseKey_43b(const char* s); // 0x54d060
+struct CText_43b { char* Get(const char* key); }; // 0x6cda20
+extern CText_43b gText_43b;                 // 0x949960
+void SetHelpMessage_43b(const char* text, int a, int b, int c); // 0x594cb0
+void IncrementStat_43b(unsigned short stat, float v);           // 0x572cd0
+// keys pressed this frame go to the front of the cheat string; every suffix (6 keys or more) of it is
+// hashed against the cheat list: a hit shows CHEAT1 / CHEAT8, counts the stat 0x89 and runs (or toggles)
+// the cheat
+// 0x43bf50
+void DoCheats_43bf50() {
+    for (int k = 0; k < 256; k++) {
+        if (!gKeysNew_c00548[k] || gKeysOld_c002d8[k] || g_bd6f3d_43b)
+            continue;
+        for (int i = 0x1c; i >= 0; i--)
+            gCheatString_9e0c38[i + 1] = gCheatString_9e0c38[i];
+        gCheatString_9e0c38[0] = (char)k;
+        gCheatString_9e0c38[0x1d] = 0;
+        int len = (int)strlen(gCheatString_9e0c38);
+        if (len < 6)
+            continue;
+        char s[32];
+        strcpy(s, gCheatString_9e0c38);
+        for (; len >= 6; len--) {
+            unsigned h = GetUppercaseKey_43b(s);
+            int i;
+            for (i = 0; i < 0x5c; i++)
+                if (gCheatHashes_914448[i] == h)
+                    break;
+            if (i < 0x5c) {
+                SetHelpMessage_43b(gText_43b.Get(gCheatActive_9e0c58[i] ? "CHEAT8" : "CHEAT1"), 1, 0, 0);
+                IncrementStat_43b(0x89, 1.0f);
+                gCheatUsed_9e0cb4 = 1;
+                if (gCheatFuncs_9142d8[i])
+                    gCheatFuncs_9142d8[i]();
+                else
+                    gCheatActive_9e0c58[i] = !gCheatActive_9e0c58[i];
+                gCheatString_9e0c38[0] = 0;
+                break;
+            }
+            s[len - 1] = 0;
+        }
+    }
+}
+
 // 0x899270 target: ??__Eg_9e0c0c@@YAXXZ
 float g_9e0c0c = g_9141bc * 10.0; // 0x9e0c0c

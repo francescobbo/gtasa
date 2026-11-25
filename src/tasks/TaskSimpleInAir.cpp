@@ -5,6 +5,26 @@ void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 
+extern int g_c0fd74; // 0xc0fd74
+
+// 0x6a4440
+CTaskSimpleInAir::CTaskSimpleInAir(unsigned char a0, unsigned char a1, unsigned char a2) {
+    field_20 = 0.0f;
+    field_24_b0 = a0;
+    field_24_b1 = a1;
+    field_24_b2 = a2;
+    field_1c = 0;
+    field_28 = 0;
+    field_2c = 0;
+    field_30 = 0;
+    field_34 = 0;
+    field_35 = 0;
+    field_38 = 0;
+    field_2c = g_c0fd74;
+    field_30 = 500;
+    field_34 = 1;
+}
+
 // 0x6a44b0
 int CTaskSimpleInAir::GetTaskType() { return 241; }
 
@@ -18,3 +38,5 @@ CTaskSimpleInAir::~CTaskSimpleInAir() {
         return;
     }
 }
+
+// 0x6a8f90 target: ??_GCTaskSimpleInAir@@UAEPAXI@Z

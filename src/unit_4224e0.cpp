@@ -49,6 +49,22 @@ void Func_4224e0() {
     gIdList_c9bcf0.Clear();
 }
 
+extern short gGroupCounts_4229[];            // 0xc9bfd0
+extern unsigned short gGroupModels_4229[][23]; // 0xc9c090
+extern char gStreamingLoaded_4229[][0x14];   // 0x95c8b0
+// a random model of the car group that is not loaded yet (16 tries), else -1
+// 0x422ae0
+int ChooseCarModelFromGroup_422ae0(int group) {
+    for (int i = 0; i < 16; i++) {
+        int n = gGroupCounts_4229[group];
+        float r = (rand() & 0xffff) * 3.0517578125e-05;
+        int m = gGroupModels_4229[group][(int)(n * r)];
+        if (gStreamingLoaded_4229[m][0] != 1)
+            return m;
+    }
+    return -1;
+}
+
 // 0x422c70
 void Func_422c70(int a0) { Func_632290(a0); }
 
@@ -75,6 +91,25 @@ void Func_424fb0(CUnk_422467* p0) {
 // 0x4256c0
 void Func_4256c0() { g_9e0bc4 = 0; g_9e0bc8 = 0; }
 
+extern unsigned gFrameCounter_4256; // 0xc0fd40
+extern unsigned gTimeInMs_4256;     // 0xc0fd74
+extern int g_9e0bc4_4256, g_9e0bc8_4256; // 0x9e0bc4, 0x9e0bc8
+extern unsigned g_9e0bbc_4256, g_9e0bc0_4256; // 0x9e0bbc, 0x9e0bc0: their start times
+CVector* FindPlayerCoors_4256(CVector* out, int player); // 0x560ce0
+// every 64 frames, with the player below 950 m, the two flags expire 3 minutes after they were set
+// 0x4256d0
+void Update_4256d0() {
+    if ((gFrameCounter_4256 & 0x3f) != 0x13)
+        return;
+    CVector t;
+    if (!(FindPlayerCoors_4256(&t, -1)->z < 950.0))
+        return;
+    if (g_9e0bc4_4256 && g_9e0bbc_4256 + 180000 < gTimeInMs_4256)
+        g_9e0bc4_4256 = 0;
+    if (g_9e0bc8_4256 && g_9e0bc0_4256 + 180000 < gTimeInMs_4256)
+        g_9e0bc8_4256 = 0;
+}
+
 // 0x425790
 CUnk_422467* Func_425790(CUnk_422467* p0) {
     p0->field_36 = p0->field_36 & 7 | 24;
@@ -90,6 +125,20 @@ bool Func_4258f0() { return false; }
 
 // 0x4259a0
 bool CUnk_422467_2::Func_4259a0(int a0) { return field_4[a0].free; }
+
+// 0x4259e0
+void CPlaceable::SetPosnV(CVector* v) {
+    float y = v->y, z = v->z;
+    if (m_matrix) {
+        m_matrix->pos.x = v->x;
+        m_matrix->pos.y = y;
+        m_matrix->pos.z = z;
+        return;
+    }
+    m_placement.x = v->x;
+    m_placement.y = y;
+    m_placement.z = z;
+}
 
 // 0x425a40
 int Func_425a40(int a0) { return g_b12818[a0]->field_14; }

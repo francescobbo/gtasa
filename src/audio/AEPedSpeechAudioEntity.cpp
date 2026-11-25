@@ -6,6 +6,7 @@ extern char g_bf0a16; // 0xbf0a16
 
 class CAEPedlessSpeechAudioEntity : public CAEPedSpeechAudioEntity { // vtable 0x8a8fc4
 public:
+    CAEPedlessSpeechAudioEntity(); // 0x4f1230
     void Vfunc1(int a0, int a1, int a2, int a3, int a4);
     bool Vfunc5(int a0);
     int Vfunc6();
@@ -172,6 +173,9 @@ void CUnk_4ee340::Func_4f0720(short a0) {
         return;
     }
 }
+
+// 0x4f1230
+CAEPedlessSpeechAudioEntity::CAEPedlessSpeechAudioEntity() {}
 
 // 0x4f12a0
 void CAEPedlessSpeechAudioEntity::Vfunc1(int a0, int a1, int a2, int a3, int a4) {}

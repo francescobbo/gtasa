@@ -4,6 +4,12 @@
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 
+// 0x4b9dc0
+CEventPlayerCommandToGroup::CEventPlayerCommandToGroup(int cmd, CReferenced* target) : field_14(cmd), field_18(target) {
+    if (field_18)
+        field_18->AddReference(&field_18);
+}
+
 // 0x4b9e30
 int CEventPlayerCommandToGroup::Vfunc3() { return 0; }
 
@@ -12,6 +18,12 @@ bool CEventPlayerCommandToGroup::Vfunc5(void* p) { return false; }
 
 // 0x4b9e50
 void* CEventPlayerCommandToGroup::Vfunc10() { return field_18; }
+
+// 0x4b9e60
+CEventPlayerCommandToGroup::~CEventPlayerCommandToGroup() {
+    if (field_18)
+        field_18->RemoveReference(&field_18);
+}
 
 // 0x4b9f20
 bool CEventPlayerCommandToGroup::TakesPriorityOver(CEvent* other) { return true; }

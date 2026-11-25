@@ -71,6 +71,18 @@ extern char g_9f74ad_462;   // 0x9f74ad
 extern char g_9f7047_462;   // 0x9f7047
 extern int  g_9f749c_462;   // 0x9f749c
 extern char g_914ac4_462;   // 0x914ac4
+// a record of type 0x13: 0x70 bytes of the source copied to +4, then two floats (+0x70, +0x74) as shorts
+// 0x460db0
+void MakeRecord13_460db0(const int* src, char* out) {
+    out[0] = 0x13;
+    for (int i = 0; i < 10; i++)
+        ((int*)(out + 4))[i] = src[i];
+    for (int i = 0; i < 0x12; i++)
+        ((int*)(out + 0x2c))[i] = src[10 + i];
+    *(short*)(out + 0x74) = (short)*(const float*)(src + 0x1c);
+    *(short*)(out + 0x76) = (short)*(const float*)(src + 0x1d);
+}
+
 // cutscene / replay-ish state reset; clears a ped flag (0x2000 at +0x470) and a vehicle flag (4 at +0x42b)
 // 0x462c70
 void Func_462c70() {

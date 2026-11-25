@@ -1,0 +1,28 @@
+#pragma once
+// The 60-record object at 0xbff250 (static initializer 0x89ab30: vector ctor of the records, then
+// Init 0x548b80; atexit: vector dtor). Class names are placeholders; 0x549300 (called with a
+// position and radius) acts on the records near a point.
+#include "Vector.h"
+struct CUnk_549a70 { // 0x28 bytes
+    CUnk_549a70();  // 0x549a70
+    ~CUnk_549a70(); // 0x548b60 (empty; defined out of line in unit_5483f0.cpp)
+    unsigned char flags; // +0x0 bits 2, 4 set by the ctor; 0, 1, 3 cleared
+    char pad_1;
+    short field_2;       // +0x2 1
+    CVector pos;         // +0x4
+    int field_10;        // +0x10
+    int field_14;        // +0x14
+    int field_18;        // +0x18
+    float field_1c;      // +0x1c 1.0
+    short field_20;      // +0x20 0x3c64
+    short pad_22;
+    int field_24;        // +0x24
+};
+typedef char CUnk_549a70_size_check[sizeof(CUnk_549a70) == 0x28 ? 1 : -1];
+class CUnk_bff250 {
+public:
+    CUnk_bff250() { Init(); }
+    void Init(); // 0x548b80: every record reset, field_960 = 999999
+    CUnk_549a70 records[60]; // +0x0
+    int field_960;           // +0x960
+};

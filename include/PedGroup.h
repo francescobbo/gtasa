@@ -1,0 +1,97 @@
+#pragma once
+// Ped groups: 8 records of 0x2d4 at 0xc96780, in-use flags at 0xc96768 (0x613a50 maps a record to
+// its index, 0x6139f0 finds the record holding a ped). Names inferred: the record's intelligence
+// (+0x30) owns the RTTI CPedGroupDefaultTaskAllocator* object (+0x28c, 0x616e80) and the group
+// tasks (CTaskComplexGangFollower ctor 0x6871a0 takes the record and the leader).
+// Older units still view these through local placeholder structs (gPedGroups_c96780 etc.).
+class CPed;
+class CTask;
+class CEvent;
+class CPedGroup;
+class CPedGroupDefaultTaskAllocator;
+
+// one ped/task pair (0x14); ctor 0x605a20, also inlined into the intelligence ctor 0x6129f0
+struct CPedTaskPair {
+    CPedTaskPair() : ped(0), task(0), field_8(-1), field_c(0), field_10(0) {}
+    void SetTask(CTask* t); // 0x605a90 deletes the old task
+    void Flush();           // 0x605ac0
+    CPed* ped;     // +0x0
+    CTask* task;   // +0x4 owned
+    int field_8;   // +0x8 -1 when clear
+    int field_c;   // +0xc
+    char field_10; // +0x10
+};
+typedef char CPedTaskPair_size_check[sizeof(CPedTaskPair) == 0x14 ? 1 : -1];
+
+class CPedGroupMembership { // group + 0x8
+public:
+    int Func_6120d0(CPed* p);   // 0x6120d0 p is the leader
+    bool IsFollower(CPed* p);   // 0x6120f0
+    int IsMember(CPed* p);      // 0x612120
+    int CountMembers();         // 0x612160 followers and leader
+    int CountFollowers();       // 0x6121a0
+    void SetMember(CPed* p, int i); // 0x6121e0
+    void AddFollower(CPed* p);  // 0x613c10
+    void Flush();               // 0x616bd0
+    void PromoteFollower();     // 0x616e00 the first follower becomes leader when there is none
+    void SetLeader(CPed* p);    // 0x617570
+    void Process();             // 0x617600 drops dead / far followers
+    void RemoveMember(int i);   // 0x613d10
+    void Func_616d30(CPed* p);  // 0x616d30 (removes a follower)
+    CPedGroup* group;  // +0x0
+    CPed* members[7];  // +0x4 followers
+    CPed* leader;      // +0x20
+    float field_24;    // +0x24 followers farther than this from the leader are dropped (0x617600)
+};
+
+class CPedGroupIntelligence { // group + 0x30
+public:
+    CPedGroupIntelligence();        // 0x6129f0
+    void Flush();                   // 0x612da0
+    int AddEvent(CEvent* e);        // 0x612ef0
+    void Func_6132f0();             // 0x6132f0
+    CTask* Func_6141e0(CPed* p);    // 0x6141e0 p's task (+0x14c, else +0xc, else default pairs)
+    CTask* Func_614270(CPed* p);    // 0x614270 p's task in the +0xac pairs
+    int Func_6142b0(CPed* p);       // 0x6142b0 field_8 of p's +0xac pair (-1)
+    void Func_6144b0();             // 0x6144b0
+    bool Func_613240();             // 0x613240 any +0xc or +0xac pair with a ped and a task
+    bool Func_613280();             // 0x613280
+    class CTaskAllocator* Func_618090(); // 0x618090
+    void Process();                 // 0x618100
+    void SetDefaultTaskAllocator(CPedGroupDefaultTaskAllocator* a); // 0x616e80
+    CPedGroup* group;               // +0x0
+    CEvent* field_4;                // +0x4 owned
+    CEvent* field_8;                // +0x8 owned
+    CPedTaskPair pairs_c[8];        // +0xc
+    CPedTaskPair pairs_ac[8];       // +0xac
+    CPedTaskPair pairs_14c[8];      // +0x14c
+    CPedTaskPair pairs_1ec[8];      // +0x1ec default tasks
+    CPedGroupDefaultTaskAllocator* defaultAllocator; // +0x28c
+    class CTaskAllocator* field_290; // +0x290 owned
+    class CTaskAllocator* field_294; // +0x294 owned (made by 0x618090 for the event)
+    int field_298;                  // +0x298
+    int field_29c;                  // +0x29c
+};
+typedef char CPedGroupIntelligence_size_check[sizeof(CPedGroupIntelligence) == 0x2a0 ? 1 : -1];
+
+class CPedGroup {
+public:
+    bool Func_613910(class CVehicle* v); // 0x613910
+    int field_0;                    // +0x0
+    char field_4;                   // +0x4
+    char pad_5[3];
+    CPedGroupMembership membership; // +0x8
+    CPedGroupIntelligence intel;    // +0x30
+    char field_2d0;                 // +0x2d0
+    char pad_2d1[3];
+    void Process();                 // 0x618480 membership, then intelligence
+};
+typedef char CPedGroup_size_check[sizeof(CPedGroup) == 0x2d4 ? 1 : -1];
+
+extern CPedGroup gPedGroups[8];      // 0xc96780
+extern char gPedGroupActive[8];      // 0xc96768
+
+CPedGroup* FindPedGroupOf(CPed* p);  // 0x6139f0
+int GetPedGroupIndex(CPedGroup* g);  // 0x613a50
+bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
+int AddPedGroup();                   // 0x6173e0 a free group (flushed), -1 when all in use

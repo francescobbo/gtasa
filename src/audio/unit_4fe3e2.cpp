@@ -22,6 +22,12 @@ unsigned __int64 Func_4e44e0();                  // 0x4e44e0: milliseconds
 // hardware object 0xbd6f60). No RTTI: placeholder-style name from behaviour.
 class CStreamThread {
 public:
+    CStreamThread();                                 // 0x4fe3f0
+    ~CStreamThread();                                // 0x4fe400
+    int   GetPlayTime();                             // 0x4fe760 (-8 while idle)
+    int   GetLength();                               // 0x4fe780
+    int   GetActiveStreamID();                       // 0x4fe7a0
+    void  Stop();                                    // 0x4fe7b0
     void  Resume();                                  // 0x4fe410
     DWORD Wait();                                    // 0x4fe440
     bool  Initialise(CAEStreamingChannel* channel);  // 0x4feb60
@@ -53,6 +59,12 @@ public:
 };
 static_assert(sizeof(CStreamThread) == 0x50, "CStreamThread fields up to +0x50");
 
+// 0x4fe3f0
+CStreamThread::CStreamThread() {}
+
+// 0x4fe400
+CStreamThread::~CStreamThread() { DeleteCriticalSection(&m_lock); }
+
 // ResumeThread, marking it running.
 // 0x4fe410
 void CStreamThread::Resume() {
@@ -75,6 +87,26 @@ inline void CStreamThread::CacheStatus() {
     m_nPlayTime = m_pChannel->GetPlayTime();
     m_nStreamID = m_pChannel->GetStreamID();
     m_nLength = m_pChannel->GetLength();
+}
+
+// the channel's play time, -8 while idle
+// 0x4fe760
+int CStreamThread::GetPlayTime() {
+    if (!m_bIdle)
+        return m_pChannel->GetPlayTime();
+    return -8;
+}
+
+// 0x4fe780
+int CStreamThread::GetLength() { return m_nLength; }
+
+// 0x4fe7a0
+int CStreamThread::GetActiveStreamID() { return m_nActiveStreamID; }
+
+// 0x4fe7b0
+void CStreamThread::Stop() {
+    m_pChannel->Stop();
+    m_bStopRequest = true;
 }
 
 // 0x4fe820

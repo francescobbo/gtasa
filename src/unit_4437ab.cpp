@@ -13,6 +13,13 @@ int CUnk_4437ab::Func_443d40() {
     return 0;
 }
 
+// 0x443d90
+void CPhysical::SetMoveSpeed(float x, float y, float z) {
+    m_moveSpeed[0] = x;
+    m_moveSpeed[1] = y;
+    m_moveSpeed[2] = z;
+}
+
 // 0x443dc0
 void CUnk_4437ab::Func_443dc0(CUnk_4437ab* p0) {
     field_0 = p0->field_0;

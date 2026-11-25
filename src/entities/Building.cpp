@@ -52,7 +52,7 @@ void CEntity::Vfunc14(int a0, int a1, int a2, int a3) {}
 void CEntity::Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5) {}
 
 // 0x403ea0
-bool CEntity::Vfunc16(int a0, int a1) { return true; }
+unsigned char CEntity::Vfunc16(int a0, int a1) { return 1; }
 
 // 0x403eb0
 void CEntity::Vfunc21() {}

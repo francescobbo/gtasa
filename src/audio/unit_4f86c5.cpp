@@ -68,6 +68,9 @@ CVolumeFader::CVolumeFader() {
     field_818 = 0;
 }
 
+// 0x4fa5b0
+CVolumeFader::~CVolumeFader() {}
+
 // 0x4fa5e0
 void CVolumeFader::Start() {
     m_bRunning = true;
@@ -250,3 +253,4 @@ void CAESoundManager_4fb::CancelSoundsOwnedByAudioEntity(void* owner, bool stopN
         }
     }
 }
+

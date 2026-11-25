@@ -67,6 +67,30 @@ extern SUnk_c960e8 g_c960e8[]; // 0xc960e8
 // 0x5fa580
 void Func_5fa580(short a0, char a1) { g_c960e8[a0].field_0 = a1; }
 
+extern unsigned char gPedGroupRecs_c960e8[][16];   // 0xc960e8 (byte 0: 0xff when unset)
+extern int gPedTypeGroups_945d98[];                // 0x945d98 3 per entry, the third index offset by 0xc9d014
+extern int g_c9d014_5fa;                           // 0xc9d014
+extern short gGroupCounts_c9c018_5fa[];            // 0xc9c018
+extern unsigned short gModelGroups_c9c6b0_5fa[][21]; // 0xc9c6b0
+extern unsigned char gStreamingInfos_8eb_5fa[][0x14];  // 0x95c8b0 (byte 0 == 1 tested)
+void Func_422900_5fa(int n);                       // 0x422900 shuffles 0..n-1
+int  Func_422930_5fa(int i);                       // 0x422930 the i-th shuffled index
+// the first model of the entry's group whose streaming byte is 1, in shuffled order (-1 when none);
+// for a set record directly the first model of its group
+// 0x5fa5a0
+int Func_5fa5a0(short type) {
+    int t = type;
+    if (gPedGroupRecs_c960e8[t][0] != 0xff)
+        return gModelGroups_c9c6b0_5fa[gPedTypeGroups_945d98[g_c9d014_5fa + t * 3]][0];
+    Func_422900_5fa(gGroupCounts_c9c018_5fa[gPedTypeGroups_945d98[t * 3]]);
+    for (int i = 0; i < gGroupCounts_c9c018_5fa[gPedTypeGroups_945d98[t * 3]]; i++) {
+        int k = Func_422930_5fa(i);
+        if (gStreamingInfos_8eb_5fa[gModelGroups_c9c6b0_5fa[gPedTypeGroups_945d98[t * 3 + g_c9d014_5fa]][k]][0] == 1)
+            return gModelGroups_c9c6b0_5fa[gPedTypeGroups_945d98[t * 3 + g_c9d014_5fa]][k];
+    }
+    return -1;
+}
+
 // 0x5fa680
 int Func_5fa680() {
     g_c960ec = 22;

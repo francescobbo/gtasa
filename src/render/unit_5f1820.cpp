@@ -307,6 +307,32 @@ void* CreatePipeline_5f24d0() {
 // 0x5f25b0
 void Func_5f25b0(int a0) { g_c8fb78 = g_c8fb78 + 1 & 15; g_c8fb7c = a0; }
 
+void* RpGeometryLock_5f2(void* geometry, int lockMode); // 0x780fc0
+void* RpGeometryUnlock_5f2(void* geometry);             // 0x780ff0
+// prelit colours = night * balance + day * (1 - balance), balance clamped to 0..1
+// 0x5f25d0
+void Func_5f25d0(char* atomic, float balance) {
+    char* geo = *(char**)(atomic + 0x18);
+    *(float*)(gPlugin_943fec + geo + 8) = balance;
+    unsigned char* night = *(unsigned char**)(gPlugin_943fec + geo);
+    unsigned char* pre = *(unsigned char**)(geo + 0x30);
+    unsigned char* day = *(unsigned char**)(gPlugin_943fec + 4 + geo);
+    int nv = *(int*)(geo + 0x14);
+    void* g = RpGeometryLock_5f2(geo, 8);
+    if (balance < 0.0f)
+        balance = 0.0f;
+    else if (balance > 1.0f)
+        balance = 1.0f;
+    float inv = 1.0f - balance;
+    for (int i = 0; i < nv; i++) {
+        pre[i * 4 + 0] = (unsigned char)(night[i * 4 + 0] * balance + day[i * 4 + 0] * inv);
+        pre[i * 4 + 2] = (unsigned char)(night[i * 4 + 2] * balance + day[i * 4 + 2] * inv);
+        pre[i * 4 + 1] = (unsigned char)(night[i * 4 + 1] * balance + day[i * 4 + 1] * inv);
+        pre[i * 4 + 3] = (unsigned char)(night[i * 4 + 3] * balance + day[i * 4 + 3] * inv);
+    }
+    RpGeometryUnlock_5f2(g);
+}
+
 // 0x5f27a0
 void* Func_5f27a0(void* obj, int, int) {
     if (gPlugin_943fec > 0) {
@@ -345,6 +371,22 @@ void  SetEnvMapTexture_5f5d90(char* mat, int tex);
 
 void* RwMalloc_5f28(int size, int hint);   // 0x778660
 int   RwStreamRead_5f28(void* s, void* buf, int len); // 0x8211e0
+void RwFree_5f2(void* p); // 0x778680
+// frees the night and day colours
+// 0x5f27c0
+void* Func_5f27c0(char* geo) {
+    if (*(void**)(gPlugin_943fec + geo)) {
+        RwFree_5f2(*(void**)(gPlugin_943fec + geo));
+        *(void**)(gPlugin_943fec + geo) = 0;
+    }
+    void* day = *(void**)(gPlugin_943fec + 4 + geo);
+    if (day) {
+        RwFree_5f2(day);
+        *(void**)(gPlugin_943fec + 4 + geo) = 0;
+    }
+    return geo;
+}
+
 // extra vertex colours read: a flag, then the night colours; the day colours start as the prelit ones
 // 0x5f2880
 void* ReadExtraColours_5f2880(void* s, int, char* geo) {
@@ -419,6 +461,23 @@ char* SetVcolPipeline_5f2c90(char* atomic) {
     *(int*)(atomic + 0x6c) = gPipeVcol_c8fb80;
     SetPipelineId_5f(atomic, 0x53f20098);
     return atomic;
+}
+
+// re-blends an atomic of the vertex-colour pipeline when the balance moved by more than 0.01: at once
+// in its 1/16 frame slot (by address), when every atomic is due, when forced, or when it moved > 0.3
+// 0x5f2cd0
+void Func_5f2cd0(char* atomic, int force) {
+    if (!atomic || g_c8fb80 != *(int*)(atomic + 0x6c))
+        return;
+    float d = fabs(*(float*)(*(char**)(atomic + 0x18) + 8 + g_943fec) - g_943ff0);
+    if (!(d > 0.01f) && !force)
+        return;
+    if (((unsigned)atomic / 0x70 & 0xf) == (unsigned)g_c8fb78 || g_c8fb7c || force) {
+        Func_5f25d0(atomic, g_943ff0);
+        return;
+    }
+    if (d > 0.3f)
+        Func_5f25d0(atomic, g_943ff0);
 }
 
 // 0x5f2da0
@@ -511,6 +570,34 @@ void Func_5f39b0() { Func_5f2e80(); Func_5f1d60(); }
 
 // 0x5f39c0
 int Func_5f39c0() { return Func_5f2de0() != 0; }
+
+extern unsigned short g_bfd4c4_5f3; // 0xbfd4c4 clock seconds
+extern unsigned char g_bfd4c6_5f3;  // 0xbfd4c6 clock minutes
+extern unsigned char g_bfd4c7_5f3;  // 0xbfd4c7 clock hours
+// day/night balance from the clock: 1 before 6:00, fading to 0 by 7:00, 0 until 20:00, back to 1 by 21:00
+// an inline helper returning float gives the original's rounding through a stack slot
+static __forceinline float DayNightBalance_5f3() {
+    float t = g_bfd4c6_5f3 + ((g_bfd4c7_5f3 << 4) - g_bfd4c7_5f3) * 4 + g_bfd4c4_5f3 / 60.0;
+    if (360.0f <= t) {
+        if (t < 420.0)
+            return (420.0 - t) / 60.0;
+        if (t < 1200.0f)
+            return 0.0f;
+        if (t < 1260.0f)
+            return 1.0 - (1260.0 - t) / 60.0;
+    }
+    return 1.0f;
+}
+// 0x5f3a60
+void Func_5f3a60() { g_943ff0 = DayNightBalance_5f3(); }
+
+void Func_5f3a60_alias();      // 0x5f3a60 (alias: the definition above would be inlined)
+void Func_5f25b0_alias(int a0); // 0x5f25b0 (alias)
+// 0x5f3b40
+void Func_5f3b40() {
+    Func_5f3a60_alias();
+    Func_5f25b0_alias(0);
+}
 
 // 0x5f3b50
 int Func_5f3b50(CUnk_5cd0de_2* p0) { return p0->field_10; }
@@ -1137,6 +1224,182 @@ struct CSurfaceInfos_5f7 {
     int IsProcObjSurface2(int surface); // 0x577190
 };
 extern CSurfaceInfos_5f7 gSurfaceInfos_c0c750; // 0xc0c750
+// ---- Procedural plants, per-frame part. Two kinds of records, each in free/used lists linked by
+// next/prev: 0x54-byte triangle records (free list 0xc908d4, used lists per plant type 0xc908d8) and
+// 0x14-byte entity records (free 0xc908e8, used 0xc908ec) holding one triangle record per col triangle.
+struct CPlantRec54_5f9 {
+    float field_0[12];       // +0x0 corners, then the centre (+0x24)
+    float m_radius;          // +0x30
+    float field_34;          // +0x34 random 0..1
+    float field_38;          // +0x38 random 0..1
+    float field_3c;          // +0x3c random 0..1
+    short field_40;          // +0x40
+    short field_42;          // +0x42
+    short field_44;          // +0x44
+    unsigned char m_surface; // +0x46 (0xfe / 0xff when released)
+    unsigned char pad_47;    // +0x47 (lighting byte)
+    unsigned char m_flags;   // +0x48 bits 0-2
+    char pad_49[3];
+    CPlantRec54_5f9* m_next; // +0x4c
+    CPlantRec54_5f9* m_prev; // +0x50
+    void Func_5f7440();      // 0x5f7440 back to the free list
+    CPlantRec54_5f9* Func_5f80e0(CVector* v0, CVector* v1, CVector* v2, unsigned char surface, unsigned char lighting, unsigned char flag0, unsigned char flag1); // 0x5f80e0
+};
+typedef char CPlantRec54_5f9_size_check[sizeof(CPlantRec54_5f9) == 0x54 ? 1 : -1];
+struct CPlantRec14_5f9 {
+    CEntity* m_entity;        // +0x0 (registered reference)
+    CPlantRec54_5f9** m_tris; // +0x4
+    unsigned short m_numTris; // +0x8
+    char pad_a[2];
+    CPlantRec14_5f9* m_next;  // +0xc
+    CPlantRec14_5f9* m_prev;  // +0x10
+    CPlantRec14_5f9* Func_5f7540(CEntity* e); // 0x5f7540 takes it for e (0 without col triangles)
+    void Func_5f7610();       // 0x5f7610 back to the free list
+};
+extern CPlantRec54_5f9* gPlantFree54_c908d4;     // 0xc908d4
+extern CPlantRec54_5f9* gPlantLists_c908d8[4];   // 0xc908d8
+extern CPlantRec54_5f9* gPlantList3_c908e4;      // 0xc908e4 (gPlantLists_c908d8[3])
+extern CPlantRec14_5f9* gPlantFree14_c908e8;     // 0xc908e8
+extern CPlantRec14_5f9* gPlantUsed14_c908ec;     // 0xc908ec
+extern CPlantRec54_5f9 gPlantRecs54_c90998[256]; // 0xc90998
+extern CPlantRec14_5f9 gPlantRecs14_c95d98[40];  // 0xc95d98
+struct CPlantSurf_5f9;
+CPlantSurf_5f9* Func_729660_5f7(unsigned short surface); // 0x729660
+struct CUnk_c44d20_5f7 {
+    bool Func_5bb3e0(CPlantRec54_5f9* r); // 0x5bb3e0
+    void Func_5bb430(CPlantRec54_5f9* r); // 0x5bb430
+};
+extern CUnk_c44d20_5f7 gObj_c44d20_5f7; // 0xc44d20
+void  RwFree_5f7(void* p);               // 0x778680
+void* RwMalloc_5f7(int size, int hint);  // 0x778660
+struct CEntityCol_5f7 { char* GetColModel(); }; // 0x545010
+
+// unlink r from (head, prev/next) and put it at the front of to
+template <class T> static __forceinline void MoveRec_5f7(T*& from, T*& to, T* r) {
+    if (!r->m_prev) {
+        from = r->m_next;
+        if (from)
+            from->m_prev = 0;
+    } else if (!r->m_next) {
+        r->m_prev->m_next = 0;
+    } else {
+        r->m_next->m_prev = r->m_prev;
+        r->m_prev->m_next = r->m_next;
+    }
+    r->m_next = to;
+    r->m_prev = 0;
+    to = r;
+    if (r->m_next)
+        r->m_next->m_prev = r;
+}
+
+// the plant colours from the time cycle's ambient colour (x 2.5 x 255 + 64, at most 255)
+extern unsigned char gPlantColour_c90990[3]; // 0xc90990
+float Func_578d80_5f6(); // 0x578d80
+float Func_578da0_5f6(); // 0x578da0
+float Func_578dc0_5f6(); // 0x578dc0
+// 0x5f6fd0
+void Func_5f6fd0() {
+    CVector c;
+    c.x = Func_578d80_5f6();
+    c.y = Func_578da0_5f6();
+    c.z = Func_578dc0_5f6();
+    c.x *= 2.5;
+    c.y *= 2.5;
+    c.z *= 2.5;
+    unsigned short r = (unsigned short)(c.x * 255.0) + 0x40;
+    unsigned short g = (unsigned short)(c.y * 255.0) + 0x40;
+    unsigned short b = (unsigned short)(c.z * 255.0) + 0x40;
+    if (r > 0xff)
+        r = 0xff;
+    if (g > 0xff)
+        g = 0xff;
+    if (b > 0xff)
+        b = 0xff;
+    gPlantColour_c90990[0] = (unsigned char)r;
+    gPlantColour_c90990[1] = (unsigned char)g;
+    gPlantColour_c90990[2] = (unsigned char)b;
+}
+
+extern float gWind_d0d040;          // 0xd0d040
+extern unsigned gTimeMs_c0fd74_5f7; // 0xc0fd74
+extern float gWindTable_93f6f8[16]; // 0x93f6f8
+// the plants' wind bending: an interpolated table walk in strong wind, a slow sine otherwise
+// 0x5f70c0
+float Func_5f70c0() {
+    static unsigned s_offset = rand();
+    if (gWind_d0d040 >= 0.5f) {
+        unsigned u = s_offset + gTimeMs_c0fd74_5f7 * 8 & 0xffff;
+        unsigned k = (u >> 12 & 0xf) + 1;
+        float f = (float)((u & 0xfff) * (1.0 / 4096));
+        float w = (1.0f - f) * gWindTable_93f6f8[k - 1] + 1.0f + f * gWindTable_93f6f8[k & 0xf];
+        return w * 0.015 * gWind_d0d040;
+    }
+    if (gWind_d0d040 >= 0.2)
+        return sin((float)((gTimeMs_c0fd74_5f7 & 0xfff) * 0.0015332)) * 0.008;
+    return sin((float)((gTimeMs_c0fd74_5f7 & 0xfff) * 0.0015332)) * 0.005;
+}
+
+// 0x5f72d0
+void Func_5f72d0(CPlantRec54_5f9** from, CPlantRec54_5f9** to, CPlantRec54_5f9* r) {
+    MoveRec_5f7(*from, *to, r);
+}
+
+// 0x5f7440
+void CPlantRec54_5f9::Func_5f7440() {
+    field_40 = 0;
+    field_42 = 0;
+    field_44 = 0;
+    if (m_flags & 4)
+        gObj_c44d20_5f7.Func_5bb430(this);
+    if ((m_flags & 2) && !(m_flags & 1)) {
+        MoveRec_5f7(gPlantList3_c908e4, gPlantFree54_c908d4, this);
+        m_flags &= 0xf8;
+        m_surface = 0xfe;
+        return;
+    }
+    unsigned short* s = (unsigned short*)Func_729660_5f7(m_surface);
+    MoveRec_5f7(gPlantLists_c908d8[*s], gPlantFree54_c908d4, this);
+    m_flags &= 0xf8;
+    m_surface = 0xff;
+}
+
+// 0x5f7540
+CPlantRec14_5f9* CPlantRec14_5f9::Func_5f7540(CEntity* e) {
+    m_entity = e;
+    e->Func_568e60((void**)this);
+    char* tris = *(char**)(((CEntityCol_5f7*)e)->GetColModel() + 0x2c);
+    if (!tris)
+        return 0;
+    short n = *(short*)(tris + 4);
+    if (n <= 0)
+        return 0;
+    int count = n;
+    m_numTris = n;
+    m_tris = (CPlantRec54_5f9**)RwMalloc_5f7(count * 4, 0);
+    for (int i = 0; i < count; i++)
+        m_tris[i] = 0;
+    MoveRec_5f7(gPlantFree14_c908e8, gPlantUsed14_c908ec, this);
+    return this;
+}
+
+// 0x5f7610
+void CPlantRec14_5f9::Func_5f7610() {
+    if (m_tris) {
+        for (int i = 0; i < m_numTris; i++)
+            if (m_tris[i])
+                m_tris[i]->Func_5f7440();
+        RwFree_5f7(m_tris);
+        m_tris = 0;
+        m_numTris = 0;
+    }
+    if (m_entity) {
+        m_entity->CleanUpOldReference((void**)this);
+        m_entity = 0;
+    }
+    MoveRec_5f7(gPlantUsed14_c908ec, gPlantFree14_c908e8, this);
+}
+
 // flag 0x200 (+0x12) when a collision face has a surface with procedural objects
 // 0x5f7390
 bool SetProcObjFlag_5f7390(char* mi) {
@@ -1156,6 +1419,700 @@ bool SetProcObjFlag_5f7390(char* mi) {
         }
     }
     return false;
+}
+
+// ---- Procedural plants (PLANTS.DAT, models\grass): the init path 0x5f9030-0x5f9b40. RenderWare
+// calls by address (placeholder names; the comments give the RW API the arguments fit).
+void  Func_7823b0_5f9(void* material, void* texture);      // 0x7823b0 (RpMaterialSetTexture)
+void* Func_781280_5f9(int numVerts, int numTris, int flags); // 0x781280 (RpGeometryCreate)
+void* Func_780f50_5f9(void* geometry, void* triangle);    // 0x780f50 (triangle's material)
+void  Func_780eb0_5f9(void* geometry, void* triangle, void* material); // 0x780eb0
+void* Func_780fc0_5f9(void* geometry, int lockMode);      // 0x780fc0 (RpGeometryLock)
+void* Func_780ff0_5f9(void* geometry);                    // 0x780ff0 (RpGeometryUnlock)
+void  Func_77e530_5f9(void* atomic, void* geometry, int assumeSame); // 0x77e530 (RpAtomicSetGeometry)
+void* RwStreamOpen_5f9(int type, int access, const void* data); // 0x821700
+int   Func_821ae0_5f9(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0 (RwStreamFindChunk)
+void* RpClumpStreamRead_5f9(void* s);                     // 0x77fc10
+void  RwStreamClose_5f9(void* s, void* data);             // 0x821630
+void* GetFirstAtomic_5f9(void* clump);                    // 0x761690
+void  Func_761be0_5f9(void* atomic, int a1);              // 0x761be0
+void  Func_780f80_5f9(void* geometry, void* (*cb)(void*, void*), void* data); // 0x780f80 (for all materials)
+void* RpAtomicClone_5f9(void* a);                         // 0x77e650
+void  RpClumpDestroy_5f9(void* c);                        // 0x77eb00
+void* RwFrameCreate_5f9();                                // 0x824c20
+void  Func_780710_5f9(void* atomic, void* frame);         // 0x780710 (RpAtomicSetFrame)
+void* RwTextureRead_5f9(const char* name, const char* mask); // 0x828300
+void  Func_40f2e0_5f9(unsigned size);                     // 0x40f2e0: make streaming space
+void  Func_407e80_5f9();                                  // 0x407e80
+void  Func_407e90_5f9();                                  // 0x407e90
+void  PushCurrentTxd_5f9();                               // 0x765cd0
+void  PopCurrentTxd_5f9();                                // 0x765ce0
+int   FindTxdSlot_5f9(const char* name);                  // 0x765ea0
+int   AddTxdSlot_5f9(const char* name);                   // 0x7662c0
+bool  LoadTxd_5f9(int slot, const char* path);            // 0x7666f0
+void  AddTxdRef_5f9(int slot);                            // 0x766060
+void  SetCurrentTxd_5f9(int slot);                        // 0x766020
+void  SetWorkDir_5f9(const char* dir);                    // 0x548760
+FILE* FileOpen_5f9(const char* name, const char* mode);   // 0x5488a0
+char* LoadLine_5f9(FILE* f);                              // 0x547000
+int   FileClose_5f9(FILE* f);                             // 0x548970
+struct CSurfaceInfos_5f9 { int GetSurfaceIdFromName(const char* name); }; // 0x574070
+extern CSurfaceInfos_5f9 gSurfaceInfos2_c0c750;           // 0xc0c750
+struct CRGBA_5f9 {
+    CRGBA_5f9(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+    unsigned char r, g, b, a;
+};
+
+// one plant kind of a surface (0x28 bytes); PLANTS.DAT columns 3-17
+struct CPlantSurfEntry_5f9 {
+    unsigned short field_0; // +0x0 (col 3)
+    unsigned short field_2; // +0x2 (col 4)
+    CRGBA_5f9 m_colour;     // +0x4 (cols 5, 6, 7, 10)
+    unsigned char field_8;  // +0x8 (col 8)
+    unsigned char field_9;  // +0x9 (col 9)
+    float field_c;          // +0xc (col 11)
+    float field_10;         // +0x10 (col 12)
+    float field_14;         // +0x14 (col 13)
+    float field_18;         // +0x18 (col 14)
+    float field_1c;         // +0x1c (col 17)
+    float field_20;         // +0x20 (col 15)
+    float field_24;         // +0x24 (col 16)
+};
+struct CPlantSurf_5f9 {
+    short field_0;              // +0x0 (col 2)
+    char pad_2[2];
+    CPlantSurfEntry_5f9 m_e[3]; // +0x4 (col 1 picks one)
+};
+typedef char CPlantSurf_5f9_size_check[sizeof(CPlantSurf_5f9) == 0x7c ? 1 : -1];
+extern CPlantSurf_5f9* gPlantSurfBySurface_cc3f68[0xb2]; // 0xcc3f68
+extern CPlantSurf_5f9 gPlantSurfs_cc4230[57];            // 0xcc4230
+extern int gNumPlantSurfs_cc5dcc;                        // 0xcc5dcc
+extern void* gGrassTex_c908f0[8];                        // 0xc908f0 txgrass0_0..txgrass1_3
+extern void** gGrassTexSets_c90930[4];                   // 0xc90930
+extern void* gGrassAtomics0_c90940[4];                   // 0xc90940
+extern void* gGrassAtomics1_c90950[4];                   // 0xc90950
+extern void** gGrassAtomicSets_c90980[4];                // 0xc90980
+extern void* gGrassShadowTex_c960c4;                     // 0xc960c4 gras07Si
+bool Func_5f6890(int a0, int a1);                        // 0x5f6890
+void Func_5f67a0(float a0, float a1);                    // 0x5f67a0
+CPlantSurf_5f9* Func_729660_5f9(unsigned short surface); // 0x729660 (0 past 0xb2)
+
+// squared distance from p to the entity's bounding sphere surface (to its centre when inside); the
+// original passes the entity in eax and p in ebx
+// 0x5f7be0
+float Func_5f7be0(CEntity* e, CVector* p) {
+    char* col = ((CEntityCol_5f7*)e)->GetColModel();
+    CVector c;
+    if (e->m_matrix) {
+        CVector local = *(CVector*)(col + 0x18);
+        CVector tmp;
+        c = *Func_5b3320(&tmp, (CMatrix*)e->m_matrix, &local);
+    } else {
+        TransformSimple_55fe30(&c.x, (float*)&e->m_placement, (float*)(col + 0x18));
+    }
+    CVector d;
+    d.x = p->x - c.x;
+    d.y = p->y - c.y;
+    d.z = p->z - c.z;
+    float r = *(float*)(col + 0x24);
+    float dist = sqrtf(d.z * d.z + d.y * d.y + d.x * d.x);
+    if (r < dist)
+        return (dist - r) * (dist - r);
+    return dist * dist;
+}
+
+static __forceinline float DistSqr_5f7(const CVector* a, float x, float y, float z) {
+    float dx = a->x - x, dy = a->y - y, dz = a->z - z;
+    return dz * dz + dy * dy + dx * dx;
+}
+// releases the triangle records of first..last (in frame slot a2, or all for 0xfafafafa) whose corners,
+// centre and edge midpoints are all at least 100 from cam; flags pending object records first
+// 0x5f7d40
+void Func_5f7d40(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last) {
+    ((CEntityCol_5f7*)r->m_entity)->GetColModel();
+    for (int i = first; i <= last; i++) {
+        CPlantRec54_5f9* t = r->m_tris[i];
+        if (t && (t->m_flags & 2) && !(t->m_flags & 4) && gObj_c44d20_5f7.Func_5bb3e0(t))
+            t->m_flags |= 4;
+        if ((a2 != 0xfafafafa && a2 != (i & 7)) || !r->m_tris[i])
+            continue;
+        float* p = r->m_tris[i]->field_0;
+        CVector d0, d1, d2;
+        d0.x = cam->x - p[0]; d0.y = cam->y - p[1]; d0.z = cam->z - p[2];
+        d1.x = cam->x - p[3]; d1.y = cam->y - p[4]; d1.z = cam->z - p[5];
+        d2.x = cam->x - p[6]; d2.y = cam->y - p[7]; d2.z = cam->z - p[8];
+        CVector m01, m12, m20;
+        m01.x = (d0.x + d1.x) * 0.5f; m01.y = (d0.y + d1.y) * 0.5f; m01.z = (d0.z + d1.z) * 0.5f;
+        m12.x = (d2.x + d1.x) * 0.5f; m12.y = (d2.y + d1.y) * 0.5f; m12.z = (d2.z + d1.z) * 0.5f;
+        m20.x = (d2.x + d0.x) * 0.5f; m20.y = (d2.y + d0.y) * 0.5f; m20.z = (d2.z + d0.z) * 0.5f;
+        if (DistSqr_5f7(&d0, 0, 0, 0) >= 10000.0f && DistSqr_5f7(&d1, 0, 0, 0) >= 10000.0f &&
+            DistSqr_5f7(&d2, 0, 0, 0) >= 10000.0f && DistSqr_5f7(cam, p[9], p[10], p[11]) >= 10000.0f &&
+            DistSqr_5f7(&m01, 0, 0, 0) >= 10000.0f && DistSqr_5f7(&m12, 0, 0, 0) >= 10000.0f &&
+            DistSqr_5f7(&m20, 0, 0, 0) >= 10000.0f) {
+            r->m_tris[i]->Func_5f7440();
+            r->m_tris[i] = 0;
+        }
+    }
+}
+
+// triangle area; the original passes the record in eax
+// 0x5f8050
+float Func_5f8050(CPlantRec54_5f9* r) {
+    CVector a, b, n;
+    a.x = r->field_0[3] - r->field_0[0];
+    a.y = r->field_0[4] - r->field_0[1];
+    a.z = r->field_0[5] - r->field_0[2];
+    b.x = r->field_0[6] - r->field_0[0];
+    b.y = r->field_0[7] - r->field_0[1];
+    b.z = r->field_0[8] - r->field_0[2];
+    CrossProduct_5b3220(&n, &a, &b);
+    return sqrtf(n.z * n.z + n.x * n.x + n.y * n.y) * 0.5;
+}
+
+// fills a triangle record (corners, centre, radius, plant counts from area x density per kind) and moves
+// it from the free list to its type's list (or list 3); 0 when no plant would grow there
+// 0x5f80e0
+CPlantRec54_5f9* CPlantRec54_5f9::Func_5f80e0(CVector* v0, CVector* v1, CVector* v2, unsigned char surface, unsigned char lighting, unsigned char flag0, unsigned char flag1) {
+    *(CVector*)&field_0[0] = *v0;
+    *(CVector*)&field_0[3] = *v1;
+    *(CVector*)&field_0[6] = *v2;
+    m_surface = surface;
+    pad_47 = lighting;
+    m_flags = (flag1 & 1) * 2 | m_flags & 0xf8 | flag0 & 1;
+    CVector* c = (CVector*)&field_0[9];
+    c->x = v1->x + v0->x + v2->x;
+    c->y = v2->y + v1->y + v0->y;
+    c->z = v2->z + v0->z + v1->z;
+    c->x *= 0.333333;
+    c->y *= 0.333333;
+    c->z *= 0.333333;
+    CVector d;
+    d.x = c->x - field_0[0];
+    d.y = c->y - field_0[1];
+    d.z = c->z - field_0[2];
+    m_radius = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z) * 1.75;
+    if (!(m_flags & 2) || (m_flags & 1)) {
+        char* s = (char*)Func_729660_5f7(surface);
+        float area = Func_5f8050(this);
+        unsigned short n0 = (unsigned short)(area * *(float*)(s + 0x20));
+        unsigned short n1 = (unsigned short)(area * *(float*)(s + 0x48));
+        unsigned short n2 = (unsigned short)(area * *(float*)(s + 0x70));
+        if (n2 + n1 + n0 > 0) {
+            double k = 1.0 - 0.0;
+            field_34 = (float)(rand() / 32767.0) * k + 0.0;
+            field_38 = (float)(rand() / 32767.0) * k + 0.0;
+            float f = (float)(rand() / 32767.0);
+            field_42 = n1;
+            field_40 = n0;
+            field_44 = n2;
+            field_3c = f * k + 0.0;
+            Func_5f72d0(&gPlantFree54_c908d4, &gPlantLists_c908d8[*(unsigned short*)s], this);
+            return this;
+        }
+        if (!(m_flags & 2))
+            return 0;
+        m_flags &= 0xfe;
+    }
+    Func_5f72d0(&gPlantFree54_c908d4, &gPlantList3_c908e4, this);
+    return this;
+}
+
+extern unsigned short gScanCode_c100c0_5f8; // 0xc100c0
+void ClearScanCodes_5f8();                  // 0x57c660
+extern int gCurrArea_bffbe4_5f8;            // 0xbffbe4
+struct CPtrNode_5f8 { CEntity* item; CPtrNode_5f8* next; };
+extern CPtrNode_5f8* gRepeatSectors_c103f0[120 * 120][2]; // 0xc103f0 (first list: buildings)
+class CModelInfoVirt_5f8 {
+public:
+    virtual void V0(); virtual void V1(); virtual void V2(); virtual void V3();
+    virtual char GetModelType(); // slot 4 (1 = atomic)
+};
+extern CModelInfoVirt_5f8* gModelInfos_b12818_5f8[20000]; // 0xb12818
+// keeps the entity records of the buildings within 340 of cam (in the current area or area 13) whose
+// model has flag 0x200 and drops the others (all when unloadAll); false when the records ran out
+// 0x5f83d0
+bool Func_5f83d0(CVector* cam, char unloadAll) {
+    if (unloadAll) {
+        for (CPlantRec14_5f9* r = gPlantUsed14_c908ec; r;) {
+            CPlantRec14_5f9* next = r->m_next;
+            if (!r->m_entity)
+                r->Func_5f7610();
+            r = next;
+        }
+        return true;
+    }
+    for (CPlantRec14_5f9* r = gPlantUsed14_c908ec; r;) {
+        CPlantRec14_5f9* next = r->m_next;
+        if (!r->m_entity || Func_5f7be0(r->m_entity, cam) > 115600.0 ||
+            (*(unsigned char*)((char*)r->m_entity + 0x2f) != gCurrArea_bffbe4_5f8 && *(unsigned char*)((char*)r->m_entity + 0x2f) != 13))
+            r->Func_5f7610();
+        r = next;
+    }
+    if (!gPlantFree14_c908e8)
+        return true;
+    float x = cam->x, y = cam->y;
+    int x0 = (int)(float)floor((float)((x - 340.0) / 50.0 + 60.0));
+    if (x0 <= 0)
+        x0 = 0;
+    int y0 = (int)(float)floor((float)((y - 340.0) / 50.0 + 60.0));
+    if (y0 <= 0)
+        y0 = 0;
+    int x1 = (int)(float)floor((float)((x + 340.0) / 50.0 + 60.0));
+    if (x1 >= 119)
+        x1 = 119;
+    int y1 = (int)(float)floor((float)((y + 340.0) / 50.0 + 60.0));
+    if (y1 >= 119)
+        y1 = 119;
+    if (gScanCode_c100c0_5f8 < 0xffff)
+        gScanCode_c100c0_5f8++;
+    else {
+        ClearScanCodes_5f8();
+        gScanCode_c100c0_5f8 = 1;
+    }
+    for (int sy = y0; sy <= y1; sy++) {
+        for (int sx = x0; sx <= x1; sx++) {
+            int cx = sx <= 0 ? 0 : sx;
+            if (cx >= 119)
+                cx = 119;
+            int cy = sy <= 0 ? 0 : sy;
+            if (cy >= 119)
+                cy = 119;
+            for (CPtrNode_5f8* n = gRepeatSectors_c103f0[cy * 120 + cx][0]; n;) {
+                CEntity* e = n->item;
+                n = n->next;
+                if (e->m_flags & 0x4000000)
+                    continue;
+                if (*(unsigned short*)((char*)e + 0x2c) == gScanCode_c100c0_5f8)
+                    continue;
+                *(unsigned short*)((char*)e + 0x2c) = gScanCode_c100c0_5f8;
+                unsigned char area = *(unsigned char*)((char*)e + 0x2f);
+                if (area != gCurrArea_bffbe4_5f8 && area != 13)
+                    continue;
+                CModelInfoVirt_5f8* mi = gModelInfos_b12818_5f8[e->m_modelIndex];
+                if (mi->GetModelType() != 1 || !(*(unsigned short*)((char*)mi + 0x12) & 0x200))
+                    continue;
+                CPlantRec14_5f9* r;
+                for (r = gPlantUsed14_c908ec; r; r = r->m_next)
+                    if (r->m_entity == e)
+                        break;
+                if (r)
+                    continue;
+                if (Func_5f7be0(e, cam) <= 115600.0) {
+                    if (!gPlantFree14_c908e8)
+                        return false;
+                    gPlantFree14_c908e8->Func_5f7540(e);
+                    if (!gPlantFree14_c908e8)
+                        return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+
+void Func_55fb20_5f8(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20 n points through m
+struct CBox_5f8 {
+    void Set(const CVector& mn, const CVector& mx); // 0x40ffa0
+    void Recalc();                                  // 0x40ffd0 min/max sorted per axis
+    CVector mn, mx;
+};
+struct CSphere_5f8 {
+    void Set(float r, const CVector& c); // 0x41aa60
+    CVector c;
+    float r;
+};
+bool TestSphereBox_5f8(CSphere_5f8* s, CBox_5f8* b); // 0x4109f0
+void Func_5f7d40(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last); // 0x5f7d40
+void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last); // 0x5f86e0
+struct CColData_5f8 { void GetVertex(CVector* out, unsigned short i); }; // 0x41a380
+// takes triangle records for first..last (frame slot a2, or all for 0xfafafafa) that have none, when a
+// corner, the centre or an edge midpoint is within 100 of cam and the surface grows plants or objects
+// 0x5f86e0
+void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last) {
+    CEntity* e = r->m_entity;
+    char* data = *(char**)(((CEntityCol_5f7*)e)->GetColModel() + 0x2c);
+    if (!data)
+        return;
+    for (int i = first; i <= last; i++) {
+        if ((a2 != 0xfafafafa && a2 != (i & 7)) || r->m_tris[i] || !gPlantFree54_c908d4)
+            continue;
+        unsigned short* tri = (unsigned short*)(*(char**)(data + 0x18) + i * 8);
+        CVector in[3];
+        ((CColData_5f8*)data)->GetVertex(&in[0], tri[0]);
+        ((CColData_5f8*)data)->GetVertex(&in[1], tri[1]);
+        ((CColData_5f8*)data)->GetVertex(&in[2], tri[2]);
+        if (!e->m_matrix) {
+            e->AllocateMatrix();
+            e->m_placement.UpdateMatrix(e->m_matrix);
+        }
+        CVector v[3];
+        Func_55fb20_5f8(v, 3, e->m_matrix, in);
+        CVector c;
+        c.x = (v[2].x + v[0].x + v[1].x) * 0.333333;
+        c.y = (v[2].y + v[0].y + v[1].y) * 0.333333;
+        c.z = (v[2].z + v[0].z + v[1].z) * 0.333333;
+        CVector d0, d1, d2, dc;
+        d0.x = cam->x - v[0].x; d0.y = cam->y - v[0].y; d0.z = cam->z - v[0].z;
+        d1.x = cam->x - v[1].x; d1.y = cam->y - v[1].y; d1.z = cam->z - v[1].z;
+        d2.x = cam->x - v[2].x; d2.y = cam->y - v[2].y; d2.z = cam->z - v[2].z;
+        dc.x = cam->x - c.x; dc.y = cam->y - c.y; dc.z = cam->z - c.z;
+        CVector m01, m12, m20;
+        m01.x = (d0.x + d1.x) * 0.5f; m01.y = (d0.y + d1.y) * 0.5f; m01.z = (d0.z + d1.z) * 0.5f;
+        m12.x = (d2.x + d1.x) * 0.5f; m12.y = (d2.y + d1.y) * 0.5f; m12.z = (d2.z + d1.z) * 0.5f;
+        m20.x = (d2.x + d0.x) * 0.5f; m20.y = (d2.y + d0.y) * 0.5f; m20.z = (d2.z + d0.z) * 0.5f;
+        if (!(DistSqr_5f7(&d0, 0, 0, 0) < 10000.0f || DistSqr_5f7(&d1, 0, 0, 0) < 10000.0f ||
+              DistSqr_5f7(&d2, 0, 0, 0) < 10000.0f || DistSqr_5f7(&dc, 0, 0, 0) < 10000.0f ||
+              DistSqr_5f7(&m01, 0, 0, 0) < 10000.0f || DistSqr_5f7(&m12, 0, 0, 0) < 10000.0f ||
+              DistSqr_5f7(&m20, 0, 0, 0) < 10000.0f))
+            continue;
+        unsigned char surface = ((unsigned char*)tri)[6];
+        unsigned char plants = (unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface1(surface);
+        unsigned char objects = (unsigned char)gSurfaceInfos_c0c750.IsProcObjSurface2(surface);
+        CPlantRec54_5f9* t = gPlantFree54_c908d4;
+        if (!plants && !objects)
+            continue;
+        if (!t->Func_5f80e0(&v[0], &v[1], &v[2], surface, ((unsigned char*)tri)[7], plants, objects))
+            continue;
+        r->m_tris[i] = t;
+        if (!(t->m_flags & 2))
+            continue;
+        if (gObj_c44d20_5f7.Func_5bb3e0(t))
+            t->m_flags |= 4;
+        else if (!(t->m_flags & 1)) {
+            t->Func_5f7440();
+            r->m_tris[i] = 0;
+        }
+    }
+}
+
+// per entity record: all its col triangles, or for col models with bounding boxes of triangle ranges
+// (flag 2 of +7) only the ranges whose box is within 100 of cam
+// 0x5f8d20
+bool Func_5f8d20(CVector* cam, int a2) {
+    for (CPlantRec14_5f9* r = gPlantUsed14_c908ec; r; r = r->m_next) {
+        CEntity* e = r->m_entity;
+        char* data = *(char**)(((CEntityCol_5f7*)e)->GetColModel() + 0x2c);
+        if (!data || *(short*)(data + 4) != r->m_numTris)
+            continue;
+        int last = r->m_numTris - 1;
+        Func_5f7d40(r, cam, a2, 0, last);
+        if (!(data[7] & 2)) {
+            Func_5f86e0(r, cam, a2, 0, last);
+            continue;
+        }
+        int n = *(int*)(*(char**)(data + 0x18) - 4);
+        for (int off = 0; n > 0; n--, off += 0x1c) {
+            char* g = *(char**)(data + 0x18) - off;
+            CVector pts[2];
+            memcpy(pts, g - 0x20, sizeof(pts));
+            if (!e->m_matrix) {
+                e->AllocateMatrix();
+                e->m_placement.UpdateMatrix(e->m_matrix);
+            }
+            CVector out[2];
+            Func_55fb20_5f8(out, 2, e->m_matrix, pts);
+            CBox_5f8 box;
+            box.Set(out[0], out[1]);
+            box.Recalc();
+            CSphere_5f8 s;
+            s.Set(100.0f, *cam);
+            if (TestSphereBox_5f8(&s, &box))
+                Func_5f86e0(r, cam, a2, *(short*)(g - 8), *(short*)(g - 6));
+        }
+    }
+    return true;
+}
+
+extern unsigned short gPlantFrame_c908d0; // 0xc908d0
+extern unsigned char g_c960c0;            // 0xc960c0
+extern unsigned char g_c960c1;            // 0xc960c1
+struct CUnk_5cd0de_4;
+void Func_5f6760(short a0);               // 0x5f6760
+void Func_5f6770(CUnk_5cd0de_4* p0);      // 0x5f6770
+void Func_5f67c0(float a0);               // 0x5f67c0
+// 0x5f8ea0
+bool Func_5f8ea0(CVector* cam) {
+    Func_5f6760(++gPlantFrame_c908d0);
+    Func_5f6770((CUnk_5cd0de_4*)cam);
+    Func_5f6fd0();
+    Func_5f67c0(Func_5f70c0());
+    Func_5f83d0(cam, 0);
+    Func_5f8d20(cam, 0xfafafafa);
+    return true;
+}
+
+// the plant manager update: entity records every 32nd frame, the triangles of one frame slot in 8
+// 0x5f8f00
+bool Func_5f8f00(CVector* cam) {
+    Func_5f6760(++gPlantFrame_c908d0);
+    Func_5f6770((CUnk_5cd0de_4*)cam);
+    Func_5f6fd0();
+    Func_5f67c0(Func_5f70c0());
+    if ((++g_c960c1 & 0x1f) == 0) {
+        Func_5f83d0(cam, 0);
+    } else {
+        for (CPlantRec14_5f9* r = gPlantUsed14_c908ec; r;) {
+            CPlantRec14_5f9* next = r->m_next;
+            if (!r->m_entity)
+                r->Func_5f7610();
+            r = next;
+        }
+    }
+    Func_5f8d20(cam, g_c960c0++ & 7);
+    return true;
+}
+
+// material callback: colour from *data, texture gras07Si
+// 0x5f9030
+void* Func_5f9030(void* material, void* data) {
+    void* tex = gGrassShadowTex_c960c4;
+    *(CRGBA_5f9*)((char*)material + 4) = *(CRGBA_5f9*)data;
+    Func_7823b0_5f9(material, tex);
+    return material;
+}
+
+// a non-native geometry is replaced by a copy (vertices, texcoords, triangles, materials)
+// 0x5f9080
+void* Func_5f9080(void* atomic) {
+    char* g = *(char**)((char*)atomic + 0x18);
+    if (*(unsigned char*)(g + 8) & 8)
+        return atomic; // sic: the original returns whatever eax holds here; callers ignore it
+    char* morph = *(char**)(g + 0x5c);
+    int numVerts = *(int*)(g + 0x14);
+    int numTris = *(int*)(g + 0x10);
+    char* ng = (char*)Func_781280_5f9(numVerts, numTris, 0xd);
+    void* tc = *(void**)(g + 0x34);
+    void* ntc = *(void**)(ng + 0x34);
+    memcpy(*(void**)(*(char**)(ng + 0x5c) + 0x14), *(void**)(morph + 0x14), numVerts * 0xc);
+    memcpy(ntc, tc, numVerts * 8);
+    char* tri = *(char**)(g + 0x2c);
+    char* ntri = *(char**)(ng + 0x2c);
+    memcpy(ntri, tri, numTris * 8);
+    for (int i = 0; i < numTris; i++, tri += 8)
+        Func_780eb0_5f9(ng, ntri + (tri - *(char**)(g + 0x2c)), Func_780f50_5f9(g, tri));
+    Func_780ff0_5f9(ng);
+    *(unsigned*)(ng + 8) |= 2;
+    Func_77e530_5f9(atomic, ng, 1);
+    return atomic;
+}
+
+// loads the four grass models of names into out
+// 0x5f91b0
+bool Func_5f91b0(void** out, const char** names) {
+    char path[132];
+    int colour = 0x32000000;
+    for (int n = 4; n != 0; n--) {
+        sprintf(path, "models\\grass\\%s", *names++);
+        void* clump = 0;
+        SetLastError(0);
+        void* s = RwStreamOpen_5f9(2, 1, path);
+        if (s && Func_821ae0_5f9(s, 0x10, 0, 0))
+            clump = RpClumpStreamRead_5f9(s);
+        RwStreamClose_5f9(s, 0);
+        void* a = GetFirstAtomic_5f9(clump);
+        Func_761be0_5f9(a, 4);
+        Func_5f9080(a);
+        char* g = *(char**)((char*)a + 0x18);
+        Func_780fc0_5f9(g, 0xfff);
+        *(unsigned*)(g + 8) = *(unsigned*)(g + 8) & ~0x30 | 0x40;
+        Func_780ff0_5f9(g);
+        int white = *(int*)&CRGBA_5f9(0xff, 0xff, 0xff, 0xff);
+        if (*(unsigned char*)(g + 8) & 8) {
+            Func_780fc0_5f9(g, 0xfff);
+            int* prelit = *(int**)(g + 0x30);
+            if (prelit) {
+                int k = *(int*)(g + 0x14);
+                if (k > 0)
+                    while (k--)
+                        *prelit++ = white;
+            }
+            Func_780ff0_5f9(g);
+        }
+        white = colour;
+        Func_780f80_5f9(*(void**)((char*)a + 0x18), Func_5f9030, &white);
+        void* c = RpAtomicClone_5f9(a);
+        RpClumpDestroy_5f9(clump);
+        Func_761be0_5f9(c, 2);
+        Func_780710_5f9(c, RwFrameCreate_5f9());
+        *out++ = c;
+    }
+    return true;
+}
+
+// PLANTS.DAT: one line per surface and plant kind, 18 columns, until ";the end"
+// 0x5f9370
+bool Func_5f9370(const char* name) {
+    char msg[128];
+    SetWorkDir_5f9("DATA");
+    FILE* f = FileOpen_5f9(name, "r");
+    SetWorkDir_5f9("");
+    int lineNo = 0;
+    for (char* line = LoadLine_5f9(f); line; line = LoadLine_5f9(f)) {
+        CPlantSurfEntry_5f9* e = 0;
+        lineNo++;
+        if (strcmp(line, ";the end") == 0)
+            break;
+        if (*line == ';')
+            continue;
+        unsigned col = 0;
+        char delims[3] = " \t";
+        char* tok = strtok(line, delims);
+        CPlantSurf_5f9* surf = 0;
+        do {
+            switch (col) {
+            case 0: {
+                unsigned short id = (unsigned short)gSurfaceInfos2_c0c750.GetSurfaceIdFromName(tok);
+                if (!id) {
+                    sprintf(msg, "Unknown surface name '%s' in 'Plants.dat' (line %d)! See Andrzej to fix this.", tok, lineNo);
+                    return false;
+                }
+                surf = Func_729660_5f9(id);
+                if (!surf) {
+                    if (gNumPlantSurfs_cc5dcc > 0x38)
+                        return false;
+                    surf = &gPlantSurfs_cc4230[gNumPlantSurfs_cc5dcc++];
+                    gPlantSurfBySurface_cc3f68[id] = surf;
+                    if (!surf)
+                        return false;
+                }
+                break;
+            }
+            case 1: {
+                unsigned k = atoi(tok) & 0xffff;
+                if (k > 2)
+                    k = 0;
+                e = &surf->m_e[k];
+                break;
+            }
+            case 2: surf->field_0 = (short)atoi(tok); break;
+            case 3: e->field_0 = (unsigned short)atoi(tok); break;
+            case 4: e->field_2 = (unsigned short)atoi(tok); break;
+            case 5: e->m_colour.r = (unsigned char)atoi(tok); break;
+            case 6: e->m_colour.g = (unsigned char)atoi(tok); break;
+            case 7: e->m_colour.b = (unsigned char)atoi(tok); break;
+            case 8: e->field_8 = (unsigned char)atoi(tok); break;
+            case 9: e->field_9 = (unsigned char)atoi(tok); break;
+            case 10: e->m_colour.a = (unsigned char)atoi(tok); break;
+            case 11: e->field_c = (float)atof(tok); break;
+            case 12: e->field_10 = (float)atof(tok); break;
+            case 13: e->field_14 = (float)atof(tok); break;
+            case 14: e->field_18 = (float)atof(tok); break;
+            case 15: e->field_20 = (float)atof(tok); break;
+            case 16: e->field_24 = (float)atof(tok); break;
+            case 17: e->field_1c = (float)atof(tok); break;
+            }
+            tok = strtok(0, delims);
+            col++;
+        } while (tok);
+        if (col < 18)
+            return false;
+    }
+    FileClose_5f9(f);
+    return true;
+}
+
+// 0x5f96a0
+bool Func_5f96a0() {
+    gNumPlantSurfs_cc5dcc = 0;
+    memset(gPlantSurfBySurface_cc3f68, 0, sizeof(gPlantSurfBySurface_cc3f68));
+    for (CPlantSurf_5f9* s = gPlantSurfs_cc4230; s < (CPlantSurf_5f9*)&gNumPlantSurfs_cc5dcc; s++) {
+        s->field_0 = 0;
+        for (int k = 0; k < 3; k++) {
+            CPlantSurfEntry_5f9* e = &s->m_e[k];
+            e->field_0 = 0xffff;
+            e->field_2 = 0;
+            e->m_colour = CRGBA_5f9(0xff, 0xff, 0xff, 0xff);
+            e->field_8 = 0xff;
+            e->field_9 = 0;
+            e->field_c = 1.0f;
+            e->field_10 = 1.0f;
+            e->field_14 = 0.0f;
+            e->field_18 = 0.0f;
+            e->field_1c = 0.0f;
+            e->field_20 = 0.0f;
+            e->field_24 = 0.0f;
+        }
+    }
+    return Func_5f9370("PLANTS.DAT") != false;
+}
+
+// 0x5f9750
+bool Func_5f9750() {
+    if (!Func_5f96a0())
+        return false;
+    gPlantLists_c908d8[0] = 0;
+    gPlantLists_c908d8[1] = 0;
+    gPlantLists_c908d8[2] = 0;
+    gPlantLists_c908d8[3] = 0;
+    gPlantFree54_c908d4 = gPlantRecs54_c90998;
+    for (int i = 0; i < 256; i++) {
+        CPlantRec54_5f9* r = &gPlantRecs54_c90998[i];
+        for (int k = 0; k < 12; k++)
+            r->field_0[k] = 0.0f;
+        r->m_surface = 0;
+        r->field_40 = 0;
+        r->field_42 = 0;
+        r->field_44 = 0;
+        r->m_prev = i == 0 ? 0 : &gPlantRecs54_c90998[i - 1];
+        r->m_next = i == 255 ? 0 : &gPlantRecs54_c90998[i + 1];
+    }
+    gPlantUsed14_c908ec = 0;
+    gPlantFree14_c908e8 = gPlantRecs14_c95d98;
+    for (int i = 0; i < 40; i++) {
+        CPlantRec14_5f9* r = &gPlantRecs14_c95d98[i];
+        r->m_entity = 0;
+        r->m_tris = 0;
+        r->m_numTris = 0;
+        r->m_prev = i == 0 ? 0 : &gPlantRecs14_c95d98[i - 1];
+        r->m_next = i == 39 ? 0 : &gPlantRecs14_c95d98[i + 1];
+    }
+    return true;
+}
+
+// the plant manager init: lists, PLANTS.DAT, the grass txd and textures, the 2x4 grass models
+// 0x5f9900
+bool Func_5f9900() {
+    if (!Func_5f9750())
+        return false;
+    Func_40f2e0_5f9(0x8800);
+    Func_407e80_5f9();
+    PushCurrentTxd_5f9();
+    int slot = FindTxdSlot_5f9("grass_pc");
+    if (slot == -1)
+        slot = AddTxdSlot_5f9("grass_pc");
+    LoadTxd_5f9(slot, "models\\grass\\plant1.txd");
+    AddTxdRef_5f9(slot);
+    SetCurrentTxd_5f9(slot);
+    static const char* const tex[8] = {"txgrass0_0", "txgrass0_1", "txgrass0_2", "txgrass0_3",
+                                       "txgrass1_0", "txgrass1_1", "txgrass1_2", "txgrass1_3"};
+    for (int i = 0; i < 8; i++) {
+        gGrassTex_c908f0[i] = RwTextureRead_5f9(tex[i], 0);
+        *(short*)((char*)gGrassTex_c908f0[i] + 0x50) = 0x1102;
+    }
+    gGrassShadowTex_c960c4 = RwTextureRead_5f9("gras07Si", 0);
+    *(short*)((char*)gGrassShadowTex_c960c4 + 0x50) = 0x1102;
+    PopCurrentTxd_5f9();
+    Func_407e90_5f9();
+    gGrassTexSets_c90930[0] = &gGrassTex_c908f0[0];
+    gGrassTexSets_c90930[1] = &gGrassTex_c908f0[4];
+    gGrassTexSets_c90930[2] = &gGrassTex_c908f0[0];
+    gGrassTexSets_c90930[3] = &gGrassTex_c908f0[4];
+    const char* names0[4] = {"grass0_1.dff", "grass0_2.dff", "grass0_3.dff", "grass0_4.dff"};
+    if (!Func_5f91b0(gGrassAtomics0_c90940, names0))
+        return false;
+    const char* names1[4] = {"grass1_1.dff", "grass1_2.dff", "grass1_3.dff", "grass1_4.dff"};
+    if (!Func_5f91b0(gGrassAtomics1_c90950, names1))
+        return false;
+    gGrassAtomicSets_c90980[0] = gGrassAtomics0_c90940;
+    gGrassAtomicSets_c90980[1] = gGrassAtomics1_c90950;
+    gGrassAtomicSets_c90980[2] = gGrassAtomics0_c90940;
+    gGrassAtomicSets_c90980[3] = gGrassAtomics1_c90950;
+    Func_5f6890(0, (int)gGrassAtomics0_c90940);
+    Func_5f6890(1, (int)gGrassAtomicSets_c90980[0]);
+    Func_5f6890(2, (int)gGrassAtomicSets_c90980[0]);
+    Func_5f6890(3, (int)gGrassAtomicSets_c90980[0]);
+    Func_5f67a0(3.0f, 60.0f);
+    return true;
 }
 
 // 0x5f9690

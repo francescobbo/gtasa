@@ -61,6 +61,64 @@ void InitLights_738350() {
     gLightCentres_cd20c8[8] = (gLc_94d0d8 + gLc_94d0e0 + gLc_94d0e8) / k;
     gLightCentres_cd20c8[9] = (gLc_94d0dc + gLc_94d0e4 + gLc_94d0ec) / k;
 }
+extern char gPieces_cd2178[45][0x70];   // 0xcd2178 (byte view of g_cd2178 below: matrix +0, velocity
+                                         // +0x48, spin +0x54, start time +0x60, ground z +0x64, active +0x6d, flag +0x6f)
+extern unsigned gTimeMs_738;             // 0xc0fd74
+extern float gTimeStep_738;              // 0xc0fd50
+CVector* CrossProduct_738(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
+struct CAudio_738 { void Func_513040(int ev, CVector* pos); }; // 0x513040
+extern CAudio_738 gAudio_93c998;          // 0x93c998
+struct CFx_738 { void Func_4a6020(CVector* pos, unsigned* color, float size, int a); }; // 0x4a6020
+extern CFx_738 gFx_b125e0;                // 0xb125e0
+#define PF_738(p, o) (*(float*)((p) + (o)))
+// moves and spins the active pieces (gravity; flag 0x6f: slowed); on reaching the ground: a sound and,
+// without the flag, four small particles
+// 0x738ba0
+void UpdatePieces_738ba0() {
+    for (int i = 0; i < 45; i++) {
+        char* p = gPieces_cd2178[i];
+        if (!p[0x6d] || gTimeMs_738 < *(unsigned*)(p + 0x60))
+            continue;
+        float ts = gTimeStep_738;
+        if (p[0x6f]) {
+            PF_738(p, 0x30) = ts * PF_738(p, 0x48) * 0.35 + PF_738(p, 0x30);
+            PF_738(p, 0x34) = PF_738(p, 0x4c) * ts * 0.35 + PF_738(p, 0x34);
+            PF_738(p, 0x38) = PF_738(p, 0x38) + PF_738(p, 0x50) * ts * 0.35;
+            PF_738(p, 0x50) = PF_738(p, 0x50) - ts * 0.01;
+        } else {
+            PF_738(p, 0x30) = ts * PF_738(p, 0x48) + PF_738(p, 0x30);
+            PF_738(p, 0x34) = PF_738(p, 0x4c) * ts + PF_738(p, 0x34);
+            PF_738(p, 0x38) = PF_738(p, 0x50) * ts + PF_738(p, 0x38);
+            PF_738(p, 0x50) = PF_738(p, 0x50) - ts * 0.02;
+        }
+        CVector* spin = (CVector*)(p + 0x54);
+        for (int r = 0; r < 3; r++) {
+            CVector* row = (CVector*)(p + r * 0x10);
+            CVector t;
+            CVector d = *CrossProduct_738(&t, spin, row);
+            row->x = row->x + d.x;
+            row->y = d.y + row->y;
+            row->z = row->z + d.z;
+        }
+        if (PF_738(p, 0x38) < PF_738(p, 0x64)) {
+            CVector at;
+            at.x = PF_738(p, 0x30);
+            at.y = PF_738(p, 0x34);
+            at.z = PF_738(p, 0x64);
+            p[0x6d] = 0;
+            gAudio_93c998.Func_513040(0x7f, &at);
+            if (!p[0x6f]) {
+                unsigned color = 0x20ffffff;
+                for (int k = 0; k < 4; k++) {
+                    float size = (float)(rand() / 32767.0);
+                    size = (float)(size * 0.04 + 0.02);
+                    gFx_b125e0.Func_4a6020(&at, &color, size, 1);
+                }
+            }
+        }
+    }
+}
+
 
 void  SetDirMyDocs_73b(const char* dir);              // 0x548760
 FILE* FileOpen_73b(const char* name, const char* mode); // 0x5488a0

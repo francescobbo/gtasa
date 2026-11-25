@@ -193,6 +193,17 @@ CUnk_4d9422_3* CUnk_4d9422_3::Func_4db970(CUnk_4d9422_3* p0) {
     return this;
 }
 
+extern int g_bd6f4c_4db; // 0xbd6f4c: rw plugin offset of the clump's anim blend data
+bool Func_4e0670(void* clump); // 0x4e0670
+// the clump's first anim association (its list link is at +0x4), 0 without
+// 0x4dbc50
+void* Func_4dbc50(void* clump) {
+    char** data = *(char***)((char*)clump + g_bd6f4c_4db);
+    if (Func_4e0670(clump) && *data)
+        return *data - 4;
+    return 0;
+}
+
 // 0x4dd8b0
 void CUnk_4d9422::Func_4dd8b0(int a0) { field_10 = a0; }
 
@@ -381,6 +392,18 @@ bool IsSkipPressed_4dfea0() {
     return !IsAppActive_4dfe();
 }
 
+void Func_5cac20();      // 0x5cac20
+void Func_40a130(int a); // 0x40a130
+void Func_4dfda0();      // 0x4dfda0
+extern char g_bd6f42;    // 0xbd6f42
+// 0x4e0060
+void Func_4e0060() {
+    Func_5cac20();
+    Func_40a130(1);
+    if (g_bd6f42)
+        Func_4dfda0();
+}
+
 // 0x4e0080
 void Func_4e0080(int a0) { Func_763c00(a0); }
 
@@ -444,6 +467,16 @@ void CUnk_4d9422::Func_4e03c0(int a0) { Func_4d9490(a0); }
 // 0x4e0560
 CUnk_4d9422* Func_4e0560(CUnk_4d9422* p0) { p0->field_0 = 0; return p0; }
 
+// the clump's first association with any of the flags (+0x2e)
+// 0x4e09a0
+void* Func_4e09a0(void* clump, int flags) {
+    for (char* l = **(char***)((char*)clump + g_bd6f4c_4db); l; l = *(char**)l) {
+        if (*(unsigned short*)(l + 0x2a) & flags)
+            return l - 4;
+    }
+    return 0;
+}
+
 // 0x4e09e0
 int Func_4e09e0(CUnk_4d9422* p0) {
     if (p0->field_4) {
@@ -452,11 +485,52 @@ int Func_4e09e0(CUnk_4d9422* p0) {
     return 0;
 }
 
+// unlinks the whole association list, returning its first association
+// 0x4e0b10
+void* Func_4e0b10(void* clump) {
+    char** data = *(char***)((char*)clump + g_bd6f4c_4db);
+    char* l = *data;
+    *data = 0;
+    *(int*)(l + 4) = 0;
+    return l - 4;
+}
+
 // 0x4e0b40
 int Func_4e0b40(CUnk_4d9422* p0) { return Func_7fbd60(p0->field_18); }
 
 // 0x4e0b60
 void Func_4e0b60(int a0) { Func_761890(a0); }
+
+// placeholder: 0x18-byte record (init 0x4e0e80, reset 0x4e0ea0)
+struct CRecord_4e0e80 {
+    void Init();
+    void Reset();
+    short field_0;
+    char field_2;
+    char field_3;
+    int field_4;
+    int field_8;
+    int field_c;
+    int field_10;
+    int field_14;
+};
+// 0x4e0e80
+void CRecord_4e0e80::Init() {
+    field_c = -1;
+    field_0 = 0;
+    field_10 = -1;
+    field_14 = 0;
+    field_2 = 0;
+    field_3 = -1;
+}
+
+// 0x4e0ea0
+void CRecord_4e0e80::Reset() {
+    if (field_8 == 0 || field_8 == 1 || field_8 == 2 || field_8 == 3)
+        field_8 = 4;
+    field_0 = 0;
+    field_2 = 0;
+}
 
 // 0x4e0ed0
 char CUnk_4d9422_2::Func_4e0ed0() { return field_8 != 8; }
@@ -1628,6 +1702,14 @@ void KeyFrameToMatrix_4e0150(float* m, const float* f) {
     m[12] = f[4];
     m[13] = f[5];
     m[14] = f[6];
+}
+
+// does the clump have anim blend data with an association list (+0x8)?
+// 0x4e0670
+bool Func_4e0670(void* clump) {
+    if (*(char**)((char*)clump + g_bd6f4c_4db) && *(int*)(*(char**)((char*)clump + g_bd6f4c_4db) + 8))
+        return true;
+    return false;
 }
 
 // the clump's association with the anim id (0 if none)

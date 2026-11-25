@@ -21,6 +21,7 @@ class CAEPedSpeechAudioEntity : public CAEAudioEntity { // vtable 0x8a8fa0
 public:
     CAEPedSpeechAudioEntity(); // 0x4efed0 (no sounds, voice slots -1)
     void Initialise(CPed* ped); // 0x4f1af0
+    int Func_4f1760(int a0, short a1, int a2, float a3, char a4, char a5, char a6); // 0x4f1760 (-1: nothing said)
     virtual void Vfunc0(int a0, int a1); // 0x4ee340
     virtual void Vfunc1(int a0, int a1, int a2, int a3, int a4); // 0x4eff40
     virtual void Vfunc2(); // 0x4f0680

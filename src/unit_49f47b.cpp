@@ -365,6 +365,28 @@ void AddPreRenderEntity_4a30d0(void* e) {
     gPreRenderCount_b12588++;
 }
 
+// model info view: slot 1 (0x4cea50 / atomic 0x4cf590) returns the atomic info, slot 9 the type (1 atomic), flags at +0x12
+struct CModelInfo_4a31 {
+    virtual void V0();
+    virtual CModelInfo_4a31* V1();
+    virtual void V2(); virtual void V3(); virtual void V4(); virtual void V5(); virtual void V6(); virtual void V7(); virtual void V8();
+    virtual int V9();
+    char pad[0xe];
+    unsigned short flags; // +0x12
+};
+extern CModelInfo_4a31* gModelInfos_4a31[]; // 0xb12818
+// atomic model with flag bits 11-14 == 6 and without bit 15 (on the atomic info)
+// 0x4a3130
+bool IsGlassBreakable_543(void* e) {
+    CModelInfo_4a31* mi = gModelInfos_4a31[*(short*)((char*)e + 0x22)];
+    if (mi->V9() == 1) {
+        if ((mi->flags & 0x7800) == 0x3000 && !(mi->V1()->flags & 0x8000))
+            return true;
+        return false;
+    }
+    return false;
+}
+
 // 0x4a31b0
 void Func_4a31b0(int a0) { Func_766a40(a0); }
 

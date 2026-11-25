@@ -20,6 +20,7 @@ struct tVolumeFade {              // 0x20 bytes
 class CVolumeFader {
 public:
     CVolumeFader();                    // 0x4fa580
+    ~CVolumeFader();                   // 0x4fa5b0 (empty)
     bool Initialise();                 // 0x4faca0: creates the thread suspended
     void Start();                      // 0x4fa5e0: ResumeThread
     void Shutdown();                   // 0x4fa600: lets the thread loop end

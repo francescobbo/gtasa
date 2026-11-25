@@ -69,8 +69,8 @@ SHIMS = {
     0x5130f0: (8, "v", 0, "audio: stop radio (jumps to 0x4f4ec0 on 0x93b9e0), not needed to load"),
     0x513640: (0, "v", 0, "audio: front-end event 0x32 + stream stop before game init, not needed to load"),
     0x512df0: (0, "v", 0, "audio: radio reset (0x4fb380) after game init, not needed to load"),
-    0x5f9900: (0, "i", 1, "procedural plants/grass init (txds, plant lists); returns success; not needed to load"),
     0x4a5030: (0, "i", 1, "FX system init (models\\effects.fxp particle systems); returns success; not needed to load"),
+    0x4a7a70: (0x10, "v", 0, "FX: entity particle system from a 2d effect (0x4b1200 on 0xb12650); no blueprints are loaded while 0x4a5030 is shimmed"),
     0x513ae0: (4, "v", 0, "audio: loading screen music volume fade, not needed to load"),
     0x590490: (0, "v", 0, "menu settings save: would write gta_sa.set into the game prefix, which runs must not touch"),
     0x5985a0: (0, "v", 0, "HUD: script texts (+0x469980 script rectangles), not needed to load"),
@@ -150,8 +150,16 @@ def annotations():
                 yield int(m.group(1), 16), src, m.group(2), match.mangled_prefix(nxt)
 
 
+_lock = None
+
+
 def compile_units(verbose):
+    global _lock
     os.makedirs(OBJ, exist_ok=True)
+    if _lock is None:  # concurrent build.py / declcheck runs share build/exe/obj: one at a time, held until exit
+        import fcntl
+        _lock = open(os.path.join(OBJ, ".lock"), "w")
+        fcntl.flock(_lock, fcntl.LOCK_EX)
     srcs = sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True)) + pending_sources()
     srcs = [s for s in srcs if s.endswith((".c", ".cpp"))]
     hdr = max([os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "include", "**", "*"), recursive=True)] + [0])

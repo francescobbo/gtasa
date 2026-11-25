@@ -22,6 +22,11 @@ public:
     virtual void SetVolume(float volume); // slot 8, 0x4e1ee0: dB; jumps over 60 dB on a playing buffer are faded
     virtual void Vfunc9(int a0); // 0x4e1fa0
     void SetFrequency(unsigned short freq); // 0x4e1cf0
+    void SetPosition(struct CVector* pos);  // 0x4e1bb0 IDirectSound3DBuffer::SetPosition (deferred)
+    DWORD GetCurrentPosition();             // 0x4e1c10 IDirectSoundBuffer::GetCurrentPosition (play cursor)
+    int Func_4e1c40(int bytes);             // 0x4e1c40 0x4e4540(bytes, rate, channels)
+    int Func_4e1c60(int ms);                // 0x4e1c60 0x4e45a0(ms, rate, channels)
+    void Func_4e1cc0(unsigned short freq);  // 0x4e1cc0 buffer frequency unless already set
     bool IsPlaying(); // 0x4e1c00: m_nBufferStatus & DSBSTATUS_PLAYING
     void RestoreBuffer(); // 0x4e1c80
     void UpdateStatus(); // 0x4e1e50: GetStatus into m_nBufferStatus, restores a lost buffer

@@ -26,7 +26,18 @@ class CUnk_4d8050 { // placeholder: class unknown
 public:
     void Func_4d8df0(int, int); // 0x4d8df0
     void Func_4d8e10(int, int); // 0x4d8e10
+    void Func_4d8c70(float t);  // 0x4d8c70 (SetCurrentTime elsewhere)
+    // fields as the land anim queries read them (0x6a4720, 0x6a4760; an anim association?)
+    char pad_0[0x1c];
+    float field_1c; // +0x1c
+    float field_20; // +0x20 current time
+    float field_24; // +0x24 speed
+    float field_28; // +0x28 last time step
+    short field_2c; // +0x2c anim id
+    unsigned short field_2e; // +0x2e flags
 };
+CUnk_4d8050* Func_4de870(void* clump, int group, int id, float delta); // 0x4de870 blend in an anim
+CUnk_4d8050* Func_4e07c0(void* clump, int id);                         // 0x4e07c0 the clump's anim by id
 
 class CUnk_6749a5 { // placeholder: class unknown
 public:

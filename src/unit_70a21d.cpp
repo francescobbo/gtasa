@@ -16,8 +16,12 @@
 // Car transmission (handling +0x2c): 6 gears of 12 bytes {velocity, f4, f8}, gear count at
 // +0x4a, max velocity at +0x58, value at +0x60. Gear speeds spread over the range.
 struct CTransmission_70a230 {
+    CTransmission_70a230();
     void InitGears();
+    void CalcGear(float speed, unsigned char& gear);
 };
+// 0x70a220
+CTransmission_70a230::CTransmission_70a230() {}
 extern float* gGearCur_cb9210;  // 0xcb9210
 extern float* gGearPrev_cb920c; // 0xcb920c
 #define TF(o) (*(float*)(self + (o)))
@@ -47,5 +51,34 @@ void CTransmission_70a230::InitGears() {
     TF(0x4) = -0.01f;
     TF(0x8) = TF(0x60);
     TF(0x14) = -0.01f;
+}
+
+// the gear for `speed` (stored at +0x64): one up above the gear's +4 speed (at most the gear count),
+// one down below its +8 speed (at least 0)
+// 0x70a320
+void CTransmission_70a230::CalcGear(float speed, unsigned char& gear) {
+    char* self = (char*)this;
+    TF(0x64) = speed;
+    float* g = (float*)(self + gear * 12);
+    if (g[1] < speed) {
+        int n = (unsigned char)self[0x4a];
+        gear = gear + 1 <= n ? gear + 1 : n;
+    } else if (g[2] > speed) {
+        int d = gear - 1;
+        gear = d < 0 ? 0 : d;
+    }
+}
+
+struct CVehicleColours_70a { void Func_70ab00(unsigned char a); void Func_70ab20(); }; // placeholder view of CVehicle
+// 0x70ab00
+void CVehicleColours_70a::Func_70ab00(unsigned char a) { *(int*)((char*)this + 0x574) = a * 0x1010101; }
+// +0x574..+0x577 from the bytes at +0x544 and +0x570
+// 0x70ab20
+void CVehicleColours_70a::Func_70ab20() {
+    char* v = (char*)this;
+    v[0x574] = v[0x544];
+    v[0x575] = v[0x544];
+    v[0x576] = v[0x570];
+    v[0x577] = v[0x570];
 }
 #undef TF

@@ -71,11 +71,16 @@ struct CQuadTreePool_5686f0 : CPoolRaw_566000 {
     void* New();
 };
 // Quad tree node (0x28): bounds, four lists of entries (+0x10), children (+0x14..+0x20), depth +0x24.
+struct CPtrNode_568;
+typedef CPtrNode_568 CPtrNode_568_fwd;
 struct CQuadTreeNode_568 {
     CQuadTreeNode_568(const CRect& r, int depth); // 0x568320
     static void* operator new(size_t size);
     bool InSector(const CRect& r, int sector);
     void AddItem(void* item, const CRect& r);
+    void GetAllMatching(const CRect& r, CPtrNode_568_fwd** out);  // 0x5683c0
+    void GetAllMatchingPos(float* pos, CPtrNode_568_fwd** out);   // 0x568440
+    void DeleteItem(void* item);                                  // 0x568630
     CRect rect;
     void* items;
     void* children[4];
@@ -103,6 +108,44 @@ bool CQuadTreeNode_568::InSector(const CRect& r, int sector) {
     return r.right >= q.left && r.left <= q.right && r.bottom >= q.top && r.top <= q.bottom;
 }
 
+// every item of the nodes whose sectors overlap r, pushed onto *out
+// 0x5683c0
+void CQuadTreeNode_568::GetAllMatching(const CRect& r, CPtrNode_568** out) {
+    for (CPtrNode_568* l = (CPtrNode_568*)items; l; l = l->next) {
+        void* item = l->item;
+        CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc_567e30(8);
+        if (n)
+            n->item = item;
+        else
+            n = 0;
+        n->next = *out;
+        *out = n;
+    }
+    for (int i = 0; i < 4; i++)
+        if (children[i] && InSector(r, i))
+            ((CQuadTreeNode_568*)children[i])->GetAllMatching(r, out);
+}
+
+// every item down the path of nodes containing pos, pushed onto *out
+// 0x568440
+void CQuadTreeNode_568::GetAllMatchingPos(float* pos, CPtrNode_568** out) {
+    CQuadTreeNode_568* q = this;
+    int s;
+    do {
+        for (CPtrNode_568* l = (CPtrNode_568*)q->items; l; l = l->next) {
+            void* item = l->item;
+            CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc_567e30(8);
+            if (n)
+                n->item = item;
+            else
+                n = 0;
+            n->next = *out;
+            *out = n;
+        }
+        s = ((CQuadTreeSearch_568*)q)->FindSector(pos);
+    } while (s != -1 && (q = (CQuadTreeNode_568*)q->children[s]) != 0);
+}
+
 // the callback for every item down the path of nodes containing pos
 // 0x5685e0
 void CQuadTreeSearch_568::ForAllMatching(float* pos, void (*cb)(float*, void*)) {
@@ -113,6 +156,20 @@ void CQuadTreeSearch_568::ForAllMatching(float* pos, void (*cb)(float*, void*)) 
             cb(pos, l[0]);
         s = n->FindSector(pos);
     } while (s != -1 && (n = n->child[s]) != 0);
+}
+
+struct CPtrList_568 { void DeleteItem(void* item); }; // 0x542f00
+// removes item from this node's list (first hit) and from every child
+// 0x568630
+void CQuadTreeNode_568::DeleteItem(void* item) {
+    for (CPtrNode_568* l = (CPtrNode_568*)items; l; l = l->next)
+        if (l->item == item) {
+            ((CPtrList_568*)&items)->DeleteItem(item);
+            break;
+        }
+    for (int i = 0; i < 4; i++)
+        if (children[i])
+            ((CQuadTreeNode_568*)children[i])->DeleteItem(item);
 }
 
 // 0x5686f0

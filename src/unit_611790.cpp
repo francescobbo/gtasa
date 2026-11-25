@@ -5,6 +5,24 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "TaskAllocator.h"
 #include "PedGroupDefaultTaskAllocator.h"
+#include "EventEditableResponse.h"
+#include "PedGroup.h"
+#include "PedIntelligence.h"
+#include "Placeable.h"
+#include <stdlib.h>
+#include <new>
+extern short gModelId_93ffb4; // 0x93ffb4 CJ_CIGGY
+extern short gModelId_93ffb0; // 0x93ffb0 CJ_BEAR_BOTTLE
+extern float gGangFollowerOffsets_ca6da0[7][2]; // 0xca6da0 x, y per follower slot
+// shortcut: stand-ins for the gang task ctors (classes in tasks/TaskComplexClasses.h are still
+// abstract there, so `new` of them does not compile); switch to the real classes once declared
+struct CGangFollowerInit_612 {
+    CGangFollowerInit_612(CPedGroup* g, CPed* leader, int slot, CVector offset, float r); // 0x6871a0 CTaskComplexGangFollower ctor
+    void Func_687570(bool b); // 0x687570 sets flag 4 of +0x3d
+};
+struct CGangLeaderInit_612 {
+    CGangLeaderInit_612(CPedGroup* g); // 0x6864f0 CTaskComplexGangLeader ctor
+};
 extern char g_c96770; // 0xc96770
 extern int g_c96774; // 0xc96774
 
@@ -46,6 +64,7 @@ public:
 
 class CPedGroupDefaultTaskAllocatorRandom : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7420
 public:
+    void Vfunc0(int a0, int a1);
     int Vfunc1();
 };
 
@@ -56,8 +75,10 @@ public:
 
 class CPedGroupDefaultTaskAllocatorStandStill : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7408
 public:
+    void Vfunc0(int a0, int a1); // 0x612520
     int Vfunc1();
 };
+extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
 
 // 0x611860
 int CEventCreatePartnerTask::GetEventType() { return 70; }
@@ -124,6 +145,18 @@ void CTaskAllocator::Vfunc4() {}
 // 0x611fe0
 int CTaskAllocatorKillThreatsBasicRandomGroup::Vfunc5() { return 10; }
 
+// a random held object for a new group member: cigarette, bottle or none (-1)
+// 0x612050
+int Func_612050() {
+    float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
+    int n = (int)(r * 100.0);
+    if (n < 33)
+        return (unsigned short)gModelId_93ffb4;
+    if (n < 66)
+        return (unsigned short)gModelId_93ffb0;
+    return -1;
+}
+
 // 0x6120b0
 int CUnk_611790::Func_6120b0() { return field_20; }
 
@@ -138,8 +171,241 @@ int CUnk_611790::Func_6120d0(int a0) {
     return 0;
 }
 
+// 0x6120f0
+bool CPedGroupMembership::IsFollower(CPed* p) {
+    bool r = false;
+    if (p) {
+        for (int i = 0; i < 7; i++)
+            if (members[i] == p) {
+                r = true;
+                break;
+            }
+    }
+    return r;
+}
+
+// 0x612120
+int CPedGroupMembership::IsMember(CPed* p) {
+    if (p) {
+        for (int i = 0; i < 7; i++)
+            if (members[i] == p)
+                return 1;
+        if (leader == p)
+            return 1;
+    }
+    return 0;
+}
+
+// 0x612160
+int CPedGroupMembership::CountMembers() {
+    int n = 0;
+    if (members[0]) n = 1;
+    if (members[1]) n++;
+    if (members[2]) n++;
+    if (members[3]) n++;
+    if (members[4]) n++;
+    if (members[5]) n++;
+    if (members[6]) n++;
+    if (leader) n++;
+    return n;
+}
+
+// 0x6121a0
+int CPedGroupMembership::CountFollowers() {
+    int n = 0;
+    if (members[0]) n = 1;
+    if (members[1]) n++;
+    if (members[2]) n++;
+    if (members[3]) n++;
+    if (members[4]) n++;
+    if (members[5]) n++;
+    if (members[6]) n++;
+    return n;
+}
+
+// 0x6121e0
+void CPedGroupMembership::SetMember(CPed* p, int i) {
+    CPed** slot = &members[i];
+    *slot = p;
+    p->Func_568e60((void**)slot);
+    if (this != &gPedGroups[0].membership && p) {
+        // sic: a search of group 0's followers whose result is not used
+        for (CPed** q = gPedGroups[0].membership.members; q < gPedGroups[0].membership.members + 7; q++)
+            if (*q == p)
+                break;
+    }
+    if (!(*slot)->IsPlayer())
+        ((CUnk_61bb76*)(*slot)->m_intelligence)->Func_61ce70(0);
+}
+
+// one gang follower task per follower (all, or only ped's), and a gang leader task for the leader
+// 0x612610
+void CPedGroupDefaultTaskAllocatorRandom::Vfunc0(int a0, int a1) {
+    CPedGroup* g = (CPedGroup*)a0;
+    CPed* ped = (CPed*)a1;
+    CPedTaskPair* pair = g->intel.pairs_1ec;
+    for (int i = 0; i < 7; i++, pair++) {
+        if (pair->ped && (!ped || pair->ped == ped)) {
+            void* t = CTask::operator new(0x4c);
+            CTask* task = 0;
+            if (t) {
+                CVector off;
+                off.x = gGangFollowerOffsets_ca6da0[i][0];
+                off.y = gGangFollowerOffsets_ca6da0[i][1];
+                off.z = 0.0f;
+                task = (CTask*)new (t) CGangFollowerInit_612(g, g->membership.leader, i, off, 10.0f);
+            }
+            pair->SetTask(task);
+            ((CGangFollowerInit_612*)pair->task)->Func_687570(g->field_4 ? true : false);
+        }
+    }
+    CPedTaskPair* lead = &g->intel.pairs_1ec[7];
+    if (lead->ped && (!ped || lead->ped == ped)) {
+        void* t = CTask::operator new(0x38);
+        CTask* task = t ? (CTask*)new (t) CGangLeaderInit_612(g) : 0;
+        lead->SetTask(task);
+    }
+}
+
+// 0x6129f0
+CPedGroupIntelligence::CPedGroupIntelligence() {
+    for (int i = 0; i < 8; i++) {
+        pairs_c[i].ped = 0; pairs_c[i].task = 0;
+        pairs_ac[i].ped = 0; pairs_ac[i].task = 0;
+        pairs_14c[i].ped = 0; pairs_14c[i].task = 0;
+        pairs_1ec[i].ped = 0; pairs_1ec[i].task = 0;
+    }
+    defaultAllocator = &gPedGroupAllocStandStill_945654;
+    field_290 = 0;
+    field_294 = 0;
+}
+
 // 0x612d90
 void CUnk_611790::Func_612d90(int a0) { field_298 = a0; }
+
+// 0x612da0
+void CPedGroupIntelligence::Flush() {
+    for (int i = 0; i < 8; i++) {
+        pairs_c[i].Flush();
+        pairs_ac[i].Flush();
+        pairs_1ec[i].Flush();
+        pairs_14c[i].Flush();
+    }
+    if (field_8 == field_4) {
+        if (field_8)
+            delete field_8;
+        field_4 = 0;
+    } else {
+        if (field_4)
+            delete field_4;
+        field_4 = 0;
+        if (field_8)
+            delete field_8;
+    }
+    field_8 = 0;
+    if (field_290)
+        delete field_290;
+    field_290 = 0;
+    if (field_294)
+        delete field_294;
+    field_294 = 0;
+    field_298 = -1;
+    field_29c = -1;
+}
+
+// a group event (type 0x2f) for this group, kept (as a clone) when it beats the current one
+// 0x612ef0
+int CPedGroupIntelligence::AddEvent(CEvent* e) {
+    if (e->GetEventType() != 0x2f)
+        return false;
+    if (!e->Vfunc6(group))
+        return false;
+    CEvent* inner = (CEvent*)((CEventGroupEvent*)e)->field_10;
+    if (!inner->Vfunc6(group))
+        return false;
+    CEntity* src = (CEntity*)inner->Vfunc10();
+    if (src && src->m_type == 3 && group->membership.IsMember((CPed*)src))
+        return false;
+    CEvent* in = (CEvent*)((CEventGroupEvent*)e)->field_10;
+    if (in->Vfunc9()) {
+        ((CEventEditableResponse*)in)->Func_4bd620(group);
+        if (!((CEventEditableResponse*)in)->Func_4b3c90())
+            return false;
+    }
+    if (!field_8) {
+        field_8 = e->Clone();
+        return true;
+    }
+    if (!((CEventGroupEvent*)e)->Func_4b5930(field_8))
+        return false;
+    if (field_8)
+        delete field_8;
+    field_8 = e->Clone();
+    return true;
+}
+
+// the pairs at +0x14c re-ordered to the membership (followers, then the leader); tasks of
+// peds no longer listed are deleted
+// 0x613240
+bool CPedGroupIntelligence::Func_613240() {
+    for (int i = 0; i < 8; i++) {
+        if (pairs_c[i].ped && pairs_c[i].task)
+            return true;
+        if (pairs_ac[i].ped && pairs_ac[i].task)
+            return true;
+    }
+    return false;
+}
+
+// false when the group event (type 0x47) comes from one of the group's own members
+// 0x613280
+bool CPedGroupIntelligence::Func_613280() {
+    if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->field_10)->GetEventType() == 0x47) {
+        CEvent* in = (CEvent*)((CEventGroupEvent*)field_4)->field_10;
+        if (in->Vfunc10() && ((CEntity*)in->Vfunc10())->m_type == 3
+            && group->membership.IsMember((CPed*)in->Vfunc10()))
+            return false;
+    }
+    return true;
+}
+
+// 0x6132f0
+void CPedGroupIntelligence::Func_6132f0() {
+    CPed** members = group->membership.members;
+    CPedTaskPair tmp[8];
+    for (int i = 0; i < 8; i++) {
+        CPed* m = members[i];
+        tmp[i].ped = pairs_14c[i].ped;
+        tmp[i].task = pairs_14c[i].task;
+        if (m != pairs_14c[i].ped) {
+            tmp[i].ped = m;
+            CTask* t = 0;
+            for (int j = 0; j < 8; j++)
+                if (pairs_14c[j].ped == m) {
+                    t = pairs_14c[j].task;
+                    break;
+                }
+            tmp[i].task = t;
+        }
+    }
+    for (int j = 0; j < 8; j++) {
+        if (!pairs_14c[j].task)
+            continue;
+        int k;
+        for (k = 0; k < 8; k++)
+            if (tmp[k].ped == pairs_14c[j].ped)
+                break;
+        if (k < 8 && tmp[k].task)
+            continue;
+        delete pairs_14c[j].task;
+        pairs_14c[j].ped = 0;
+        pairs_14c[j].task = 0;
+    }
+    for (int i = 0; i < 8; i++) {
+        pairs_14c[i].ped = tmp[i].ped;
+        pairs_14c[i].task = tmp[i].task;
+    }
+}
 
 // 0x6139a0
 void Func_6139a0() {
@@ -147,3 +413,67 @@ void Func_6139a0() {
         g_c96774++;
     }
 }
+// 0x6139f0
+CPedGroup* FindPedGroupOf(CPed* p) {
+    for (int i = 0; i < 8; i++) {
+        if (gPedGroupActive[i] && gPedGroups[i].membership.IsMember(p))
+            return &gPedGroups[i];
+    }
+    return 0;
+}
+
+// 0x613a50
+int GetPedGroupIndex(CPedGroup* g) {
+    for (int i = 0; i < 8; i++)
+        if (&gPedGroups[i] == g)
+            return i;
+    return -1;
+}
+
+// 0x613ac0
+bool PedsInSameGroup(CPed* a, CPed* b) {
+    if (!a || !b)
+        return false;
+    for (int i = 0; i < 8; i++) {
+        if (gPedGroupActive[i] && gPedGroups[i].membership.IsMember(a) && gPedGroups[i].membership.IsMember(b))
+            return true;
+    }
+    return false;
+}
+
+// 0x613c10
+void CPedGroupMembership::AddFollower(CPed* p) {
+    p->field_474 &= ~0x2000000;
+    if (leader && leader->m_playerData)
+        p->field_470 &= ~0x100000;
+    for (int i = 0; i < 7; i++)
+        if (members[i] == p)
+            return;
+    if (leader == p)
+        return;
+    int i;
+    for (i = 0; i < 7; i++)
+        if (!members[i])
+            break;
+    if (i == 7)
+        return;
+    if (i == -1)
+        return;
+    CPed** slot = &members[i];
+    *slot = p;
+    p->Func_568e60((void**)slot);
+    if (this != &gPedGroups[0].membership) {
+        // sic: a search of group 0's followers whose result is not used
+        for (CPed** q = gPedGroups[0].membership.members; q < gPedGroups[0].membership.members + 7; q++)
+            if (*q == p)
+                break;
+    }
+    if (!(*slot)->IsPlayer())
+        ((CUnk_61bb76*)(*slot)->m_intelligence)->Func_61ce70(0);
+    if (!group->field_2d0 && p->m_weapons[p->m_currentWeaponSlot].type == 0) {
+        int model = Func_612050();
+        if (model != -1)
+            p->Func_6005e0(model, 1);
+    }
+}
+

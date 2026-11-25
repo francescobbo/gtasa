@@ -127,11 +127,63 @@ int CUnk_4756df_3::Func_475840(int a0) { return field_0[a0].field_0; }
 // 0x475850
 void CUnk_4756df::Func_475850(unsigned char a0) { field_46c_b22 = a0; }
 
+void ClearModelFlag4_4758(int id); // 0x40a130
+// 0x4758c0
+void ClearStreamedScriptFlag_4758c0(int script) { ClearModelFlag4_4758(script + 0x6676); }
+
 // 0x475910
 void CUnk_4756df::Func_475910(CUnk_4756df* p0) { field_14 = p0->field_0; field_18 = p0->field_4; field_1c = p0->field_8; }
 
 // 0x475b50
 void Func_475b50() { g_abb8f4 = 0; g_abb8f0 = 0; g_abb8ea = 0; g_abb8ec = 0; g_abb8e8 = 0; }
+
+extern int gPairs_abb690[][2];        // 0xabb690
+extern unsigned short gNumPairs_abb8e8; // 0xabb8e8
+// 0x475b80
+void AddPair_475b80(int a, int b) {
+    unsigned short n = gNumPairs_abb8e8;
+    gPairs_abb690[n][0] = a;
+    gPairs_abb690[n][1] = b;
+    gNumPairs_abb8e8 = n + 1;
+}
+
+extern int gSwitchValue_abb8f0;            // 0xabb8f0
+extern int gSwitchDefault_abb8ec;          // 0xabb8ec
+extern char gSwitchFlag_abb8ea;            // 0xabb8ea
+extern unsigned short gSwitchField_abb8f4; // 0xabb8f4
+// the script switch: the target of the value among the sorted (key, target) pairs (binary search), else
+// the default; the switch state is reset
+// 0x475bb0
+void GetSwitchTarget_475bb0(int* out) {
+    *out = 0;
+    unsigned char hi = (unsigned char)gNumPairs_abb8e8 - 1;
+    int v = gSwitchValue_abb8f0;
+    unsigned char lo = 0;
+    while (hi - lo > 1) {
+        unsigned char mid = (unsigned char)((hi + lo) / 2);
+        int key = gPairs_abb690[mid][0];
+        if (v == key) {
+            *out = gPairs_abb690[mid][1];
+            goto done;
+        }
+        if (v > key)
+            lo = mid;
+        else
+            hi = mid;
+    }
+    if (v == gPairs_abb690[hi][0])
+        *out = gPairs_abb690[hi][1];
+    else if (v == gPairs_abb690[lo][0])
+        *out = gPairs_abb690[lo][1];
+    else
+        *out = gSwitchDefault_abb8ec;
+done:
+    gSwitchField_abb8f4 = 0;
+    gSwitchValue_abb8f0 = 0;
+    gSwitchFlag_abb8ea = 0;
+    gSwitchDefault_abb8ec = 0;
+    gNumPairs_abb8e8 = 0;
+}
 
 // 0x475c80
 void CUnk_4756df_4::Func_475c80() {
@@ -220,6 +272,17 @@ void CStreamedScripts_4759::ReadStreamedScriptData() {
     (void)n;
 }
 
+// 0x52 entries of 0x20 bytes with an id short at +6 (streamed scripts?); placeholder
+struct CUnk_476010 { int Find(short id); }; // 0x476010
+// index of the entry with this id, -1 if none
+// 0x476010
+int CUnk_476010::Find(short id) {
+    for (short i = 0; i < 0x52; i++)
+        if (*(short*)((char*)this + i * 0x20 + 6) == id)
+            return i;
+    return -1;
+}
+
 // 0x476110
 int CUnk_4756df::Func_476110(unsigned short a0) { return (a0 << 5) + (int)this + 8; }
 
@@ -251,6 +314,45 @@ void InitScriptPairs_476180() {
     }
 }
 
+
+struct CObjPool_4762 { char* objects; unsigned char* flags; };
+extern CObjPool_4762* gObjectPool_4762;  // 0xc018b4 (0x19c per object)
+extern int gObjectPairs_abc170[10][2]; // 0xabc170: object handle pairs, -1 free
+// remembers the pair of objects (as handles) unless already there
+// 0x4761a0
+void AddObjectPair_4761a0(char* a, char* b) {
+    int i = (int)(a - gObjectPool_4762->objects) / 0x19c;
+    int ha = gObjectPool_4762->flags[i] + i * 0x100;
+    i = (int)(b - gObjectPool_4762->objects) / 0x19c;
+    int fr = -1;
+    int hb = gObjectPool_4762->flags[i] + i * 0x100;
+    for (int k = 0; k < 10; k++) {
+        if (gObjectPairs_abc170[k][0] == ha && gObjectPairs_abc170[k][1] == hb)
+            return;
+        if (gObjectPairs_abc170[k][0] == -1)
+            fr = k;
+    }
+    if (fr != -1) {
+        gObjectPairs_abc170[fr][0] = ha;
+        gObjectPairs_abc170[fr][1] = hb;
+    }
+}
+
+struct CEntity_4762 { void Func_542a40(); }; // 0x542a40
+void WorldRemove_4762(char* e);       // 0x57c480
+void WorldAdd_4762(char* e);          // 0x57c410
+// object b becomes the lod (+0x30) of object a (by handles; stale handles read through NULL, sic), b
+// counts it (+0x34) and is re-added to the world
+// 0x476250
+void SetObjectLod_476250(int a, int b) {
+    char* ea = (char)gObjectPool_4762->flags[a >> 8] == (char)a ? gObjectPool_4762->objects + (a >> 8) * 0x19c : 0;
+    char* eb = (char)gObjectPool_4762->flags[b >> 8] == (char)b ? gObjectPool_4762->objects + (b >> 8) * 0x19c : 0;
+    *(char**)(ea + 0x30) = eb;
+    eb[0x34]++;
+    WorldRemove_4762(eb);
+    ((CEntity_4762*)eb)->Func_542a40();
+    WorldAdd_4762(eb);
+}
 
 // commands 2100-2199; written lazily: a command not written yet stops at its original case label
 // 0x4762c0

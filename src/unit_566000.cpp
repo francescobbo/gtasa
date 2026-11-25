@@ -47,6 +47,20 @@ bool CUnk_56061a::Func_567bf0(int a0, int a1, int a2) { return false; }
 // 0x567c00
 bool CUnk_56061a::Func_567c00(int a0, int a1, int a2) { return false; }
 
+struct CPtrNode_567 { void* item; CPtrNode_567* next; };
+struct CPtrList_567 {
+    bool IsMember(void* item); // 0x567cb0
+    void Flush();              // 0x567ec0
+    CPtrNode_567* head;
+};
+// 0x567cb0
+bool CPtrList_567::IsMember(void* item) {
+    for (CPtrNode_567* n = head; n; n = n->next)
+        if (n->item == item)
+            return true;
+    return false;
+}
+
 // 0x567ce0
 unsigned char CUnk_56061a_4::Func_567ce0(int a0) { return field_4[a0] & 127; }
 
@@ -133,6 +147,28 @@ void PtrNodeDoubleFree_567e80(void* p) {
     pool->flags[i] |= 0x80;
     if (i < pool->firstFree)
         pool->firstFree = i;
+}
+
+// unlinks and frees every node
+// 0x567ec0
+void CPtrList_567::Flush() {
+    for (CPtrNode_567* n = head; n;) {
+        CPtrNode_567* next = n->next;
+        if (head == n)
+            head = next;
+        else
+            for (CPtrNode_567* p = head; p; p = p->next)
+                if (p->next == n) {
+                    p->next = next;
+                    break;
+                }
+        CPtrNodePool_567* pool = gPtrNodeSinglePool_c0189c;
+        int i = (int)((char*)n - pool->objects) >> 3;
+        pool->flags[i] |= 0x80;
+        if (i < pool->firstFree)
+            pool->firstFree = i;
+        n = next;
+    }
 }
 
 struct CPtrNodeDouble_567 { void* item; CPtrNodeDouble_567* next; CPtrNodeDouble_567* prev; };

@@ -3,5 +3,17 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 
+// 0x691390
+CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(int moveState, CVector* target, float radius, bool a3, bool a4)
+    : CTaskSimpleGoTo(moveState, target, radius) {
+    bit0 = a3;
+    bit1 = 0;
+    bit2 = 0;
+    bit3 = a4;
+    bit4 = 0;
+}
+
 // 0x6913f0
 int CTaskSimpleGoToPoint::GetTaskType() { return 900; }
+
+// 0x697290 target: ??_GCTaskSimpleGoToPoint@@UAEPAXI@Z

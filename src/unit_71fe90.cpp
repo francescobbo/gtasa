@@ -59,6 +59,44 @@ void AddWaterToBlock_71fe90(int bx, int by, unsigned short index, int type) {
     gNumWaterBlockList_cbdbf4 = n + 3;
     b = (unsigned short)n | 0xc000;
 }
+// marks (flag 1) the block's quads / triangles not flagged 2 whose first vertex lies above 950
+// exactly when `interior`
+// 0x71ff40
+void MarkWaterBlockVisible_71ff40(int bx, int by, bool interior) {
+    unsigned e = gWaterBlocks_cbe200[by + bx * 12];
+    int i;
+    switch (e >> 14) {
+    case 0:
+        return;
+    case 1:
+        e &= 0x3fff;
+        if (!(gWaterQuads_cbe320[e].flags & 2) && interior == (950.0 < gWaterVertices_cbef90[gWaterQuads_cbe320[e].v[0]].p.z))
+            gWaterQuads_cbe320[e].flags |= 1;
+        return;
+    case 2:
+        e &= 0x3fff;
+        if (!(gWaterTriangles_cbeee4[e].flags & 2) &&
+            interior == (950.0 < gWaterVertices_cbef90[gWaterTriangles_cbeee4[e].v[0]].p.z))
+            gWaterTriangles_cbeee4[e].flags |= 1;
+        return;
+    case 3:
+        i = e & 0x3fff;
+        break;
+    }
+    for (e = gWaterBlockLists_cbdc88[i]; e & 0xc000; e = gWaterBlockLists_cbdc88[++i]) {
+        if (e >> 14 == 1) {
+            unsigned k = e & 0x3fff;
+            if (!(gWaterQuads_cbe320[k].flags & 2) && interior == (950.0 < gWaterVertices_cbef90[gWaterQuads_cbe320[k].v[0]].p.z))
+                gWaterQuads_cbe320[k].flags |= 1;
+        } else if (e >> 14 == 2) {
+            unsigned k = e & 0x3fff;
+            if (!(gWaterTriangles_cbeee4[k].flags & 2) &&
+                interior == (950.0 < gWaterVertices_cbef90[gWaterTriangles_cbeee4[k].v[0]].p.z))
+                gWaterTriangles_cbeee4[k].flags |= 1;
+        }
+    }
+}
+
 
 // the vertex index (an equal one is reused); outside +-3000 the vertex is clamped to the edge, flat
 // 0x720170
@@ -102,6 +140,145 @@ int AddWaterVertex_720170(int x, int y, CRenPar_71f p) {
     gNumWaterVertices_cbef1c++;
     return n;
 }
+
+
+#define WV_71f(i) gWaterVertices_cbef90[i]
+// interpolated water level (and wave params a, b) of the quad at x, y (v0 min corner, v1 +x, v2 +y,
+// v3 opposite); false outside it, or when z is far below (flag 4: also far above) the level
+// 0x7202c0
+bool GetWaterLevelInQuad_7202c0(CWaterQuad_71f* q, float x, float y, float z, float* level, float* a, float* b) {
+    if (x < WV_71f(q->v[0]).x || WV_71f(q->v[1]).x < x)
+        return false;
+    if (y < WV_71f(q->v[0]).y || WV_71f(q->v[2]).y < y)
+        return false;
+    float fx = (x - WV_71f(q->v[0]).x) / (WV_71f(q->v[1]).x - WV_71f(q->v[0]).x);
+    float fy = (y - WV_71f(q->v[0]).y) / (WV_71f(q->v[2]).y - WV_71f(q->v[0]).y);
+    if (!(1.0 < fx + fy)) {
+        CRenPar_71f& p0 = WV_71f(q->v[0]).p;
+        *level = (WV_71f(q->v[1]).p.z - p0.z) * fx + p0.z + (WV_71f(q->v[2]).p.z - p0.z) * fy;
+        if (a == 0)
+            return true;
+        *a = (WV_71f(q->v[1]).p.bigWaves - WV_71f(q->v[0]).p.bigWaves) * fx + WV_71f(q->v[0]).p.bigWaves +
+             (WV_71f(q->v[2]).p.bigWaves - WV_71f(q->v[0]).p.bigWaves) * fy;
+        *b = (WV_71f(q->v[1]).p.smallWaves - WV_71f(q->v[0]).p.smallWaves) * fx + WV_71f(q->v[0]).p.smallWaves +
+             (WV_71f(q->v[2]).p.smallWaves - WV_71f(q->v[0]).p.smallWaves) * fy;
+    } else {
+        fx = 1.0 - fx;
+        fy = 1.0 - fy;
+        CRenPar_71f& p3 = WV_71f(q->v[3]).p;
+        *level = (WV_71f(q->v[2]).p.z - p3.z) * fx + p3.z + (WV_71f(q->v[1]).p.z - p3.z) * fy;
+        if (a == 0)
+            return true;
+        *a = (WV_71f(q->v[2]).p.bigWaves - WV_71f(q->v[3]).p.bigWaves) * fx + WV_71f(q->v[3]).p.bigWaves +
+             (WV_71f(q->v[1]).p.bigWaves - WV_71f(q->v[3]).p.bigWaves) * fy;
+        *b = (WV_71f(q->v[2]).p.smallWaves - WV_71f(q->v[3]).p.smallWaves) * fx + WV_71f(q->v[3]).p.smallWaves +
+             (WV_71f(q->v[1]).p.smallWaves - WV_71f(q->v[3]).p.smallWaves) * fy;
+    }
+    if (*level - 6.0 > z && (q->flags & 4))
+        return false;
+    if (*level + 20.0 < z)
+        return false;
+    return true;
+}
+
+// the same for a triangle (v0, v1 along x, v2 along y; v0.x == v2.x: right angle at v0, else at v1)
+// 0x7205b0
+bool GetWaterLevelInTriangle_7205b0(CWaterTriangle_71f* t, float x, float y, float z, float* level, float* a, float* b) {
+    if (x < WV_71f(t->v[0]).x || WV_71f(t->v[1]).x < x)
+        return false;
+    int y0 = WV_71f(t->v[0]).y;
+    int lo, hi;
+    if (WV_71f(t->v[0]).y < WV_71f(t->v[2]).y) {
+        hi = WV_71f(t->v[2]).y;
+        lo = y0;
+    } else {
+        lo = WV_71f(t->v[2]).y;
+        hi = y0;
+    }
+    if (!((float)lo <= y) || (float)hi < y)
+        return false;
+    float fx = (x - WV_71f(t->v[0]).x) / (WV_71f(t->v[1]).x - WV_71f(t->v[0]).x);
+    float fy = (y - y0) / (WV_71f(t->v[2]).y - y0);
+    if (WV_71f(t->v[0]).x == WV_71f(t->v[2]).x) {
+        if (!(fx + fy <= 1.0))
+            return false;
+        CRenPar_71f& p0 = WV_71f(t->v[0]).p;
+        *level = (WV_71f(t->v[1]).p.z - p0.z) * fx + p0.z + (WV_71f(t->v[2]).p.z - p0.z) * fy;
+        if (a) {
+            *a = (WV_71f(t->v[1]).p.bigWaves - WV_71f(t->v[0]).p.bigWaves) * fx + WV_71f(t->v[0]).p.bigWaves +
+                 (WV_71f(t->v[2]).p.bigWaves - WV_71f(t->v[0]).p.bigWaves) * fy;
+            *b = (WV_71f(t->v[1]).p.smallWaves - WV_71f(t->v[0]).p.smallWaves) * fx + WV_71f(t->v[0]).p.smallWaves +
+                 (WV_71f(t->v[2]).p.smallWaves - WV_71f(t->v[0]).p.smallWaves) * fy;
+        }
+    } else {
+        if (!(fy <= fx))
+            return false;
+        fx = 1.0 - fx;
+        CRenPar_71f& p1 = WV_71f(t->v[1]).p;
+        *level = (WV_71f(t->v[0]).p.z - p1.z) * fx + p1.z + (WV_71f(t->v[2]).p.z - p1.z) * fy;
+        if (a) {
+            *a = (WV_71f(t->v[0]).p.bigWaves - WV_71f(t->v[1]).p.bigWaves) * fx + WV_71f(t->v[1]).p.bigWaves +
+                 (WV_71f(t->v[2]).p.bigWaves - WV_71f(t->v[1]).p.bigWaves) * fy;
+            *b = (WV_71f(t->v[0]).p.smallWaves - WV_71f(t->v[1]).p.smallWaves) * fx + WV_71f(t->v[1]).p.smallWaves +
+                 (WV_71f(t->v[2]).p.smallWaves - WV_71f(t->v[1]).p.smallWaves) * fy;
+        }
+    }
+    if (*level - 6.0 > z && (t->flags & 4))
+        return false;
+    if (*level + 20.0 < z)
+        return false;
+    return true;
+}
+extern int gCurrArea_721;                // 0xbffbe4
+extern int gNumEdgeBlocks_cbd81c;        // 0xcbd81c
+extern short gEdgeBlocksX_cbdbf8[70];    // 0xcbdbf8
+extern short gEdgeBlocksY_cbdb68[70];    // 0xcbdb68
+// scan callback: marks the block's water and remembers blocks on or outside the grid edge
+// 0x721310
+void WaterBlockCB_721310(int bx, int by) {
+    if (bx >= 0 && by >= 0 && bx < 12 && by < 12)
+        MarkWaterBlockVisible_71ff40(bx, by, gCurrArea_721 != 0);
+    if ((bx < 1 || by < 1 || bx > 10 || by > 10) && gNumEdgeBlocks_cbd81c < 70) {
+        gEdgeBlocksX_cbdbf8[gNumEdgeBlocks_cbd81c] = (short)bx;
+        gEdgeBlocksY_cbdb68[gNumEdgeBlocks_cbd81c] = (short)by;
+        gNumEdgeBlocks_cbd81c++;
+    }
+}
+
+extern char* gRwCamera_bfcd9c;           // 0xbfcd9c (RwCamera: +0x68 view window, +0x84 far plane)
+void RwV3dTransformPoints_721(CVector* out, CVector* in, int n, void* m); // 0x8225a0
+void ScanPolygon_75f180(float* pts, int n, void (*cb)(int, int)); // 0x75f180
+// the view frustum (far corners and the eye) in block coordinates, every covered block to 0x721310
+// 0x721380
+void MarkVisibleWater_721380() {
+    gNumEdgeBlocks_cbd81c = 0;
+    char* cam = gRwCamera_bfcd9c;
+    float f = *(float*)(cam + 0x84);
+    CVector p[5];
+    p[0].x = -*(float*)(cam + 0x68) * f;
+    p[0].y = *(float*)(cam + 0x6c) * f;
+    p[0].z = f;
+    p[1].x = *(float*)(cam + 0x68) * f;
+    p[1].y = *(float*)(cam + 0x6c) * f;
+    p[1].z = f;
+    p[2].x = *(float*)(cam + 0x68) * f;
+    p[2].y = -*(float*)(cam + 0x6c) * f;
+    p[2].z = f;
+    p[3].x = -*(float*)(cam + 0x68) * f;
+    p[3].y = -*(float*)(cam + 0x6c) * f;
+    p[3].z = f;
+    p[4].x = 0.0f;
+    p[4].y = 0.0f;
+    p[4].z = 0.0f;
+    RwV3dTransformPoints_721(p, p, 5, *(char**)(cam + 4) + 0x10);
+    float b[10];
+    for (int i = 0; i < 5; i++) {
+        b[i * 2] = p[i].x / 500.0 + 6.0;
+        b[i * 2 + 1] = p[i].y / 500.0 + 6.0;
+    }
+    ScanPolygon_75f180(b, 5, WaterBlockCB_721310);
+}
+
 
 // puts every quad and triangle into the blocks its x / y range touches
 // 0x7221e0
@@ -195,6 +372,59 @@ void AddWaterQuad_7225a0(int x1, int y1, CRenPar_71f p1, int x2, int y2, CRenPar
     q.flags = WaterFlags_722(q.flags, flags);
     gNumWaterQuads_cbef18++;
 }
+
+// water level at x, y from the block grid's quads / triangles; outside the grid: level 0, a = 1, b = 0
+// 0x722bc0
+bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b) {
+    unsigned bx = (int)floor((float)(x / 500.0 + 6.0));
+    unsigned by = (int)floor((float)(y / 500.0 + 6.0));
+    if (bx > 11 || by > 11) {
+        *level = 0.0f;
+        if (a)
+            *a = 1.0f;
+        if (b)
+            *b = 0.0f;
+        return true;
+    }
+    unsigned e = gWaterBlocks_cbe200[bx * 12 + by];
+    int i;
+    switch (e >> 14) {
+    case 0:
+        return false;
+    case 1:
+        return GetWaterLevelInQuad_7202c0(&gWaterQuads_cbe320[e & 0x3fff], x, y, z, level, a, b) != 0;
+    case 2:
+        return GetWaterLevelInTriangle_7205b0(&gWaterTriangles_cbeee4[e & 0x3fff], x, y, z, level, a, b) != 0;
+    case 3:
+        i = e & 0x3fff;
+        break;
+    }
+    for (e = gWaterBlockLists_cbdc88[i]; e & 0xc000; e = gWaterBlockLists_cbdc88[++i]) {
+        if (e >> 14 == 1) {
+            if (GetWaterLevelInQuad_7202c0(&gWaterQuads_cbe320[e & 0x3fff], x, y, z, level, a, b))
+                return true;
+        } else if (e >> 14 == 2) {
+            if (GetWaterLevelInTriangle_7205b0(&gWaterTriangles_cbeee4[e & 0x3fff], x, y, z, level, a, b))
+                return true;
+        }
+    }
+    return false;
+}
+
+extern unsigned gStaticGuard_cc3f64;     // 0xcc3f64
+extern CVector gFirstPlayerPos_cc3f58;   // 0xcc3f58
+char* FindPlayerPed_725(int player);     // 0x560ee0
+// a function-local static: the player position the first time this runs
+// 0x7251b0
+void Func_7251b0() {
+    char* ped = FindPlayerPed_725(-1);
+    CVector* p = *(char**)(ped + 0x14) ? (CVector*)(*(char**)(ped + 0x14) + 0x30) : (CVector*)(ped + 4);
+    if (!(gStaticGuard_cc3f64 & 1)) {
+        gStaticGuard_cc3f64 |= 1;
+        gFirstPlayerPos_cc3f58 = *p;
+    }
+}
+
 
 int   FindTxdSlot_725t(const char* name);                    // 0x765ea0
 void  PushCurrentTxd_725t();                                 // 0x765cd0
@@ -290,6 +520,63 @@ void WaterLevelInitialise_7254a0() {
     gWaterWakeRaster_cbef48 = *(void**)gWaterWakeTex_cbef4c;
     PopCurrentTxd_725t();
 }
+
+void AddWaves_722820(float x, float y, float* level, float a, float b, CVector* normal); // 0x722820
+// GetWaterLevelNoWaves plus the waves; without `waves`, a level more than 3 above z counts as none
+// 0x725b30
+bool GetWaterLevel_725b30(float x, float y, float z, float* level, bool waves, CVector* normal) {
+    float a, b;
+    if (!GetWaterLevelNoWaves_722bc0(x, y, z, level, &a, &b))
+        return false;
+    if (!waves && *level - z > 3.0) {
+        *level = 0.0f;
+        return false;
+    }
+    AddWaves_722820(x, y, level, a, b, normal);
+    return true;
+}
+
+bool Func_54c260();                 // 0x54c260
+void Func_724300();                 // 0x724300
+extern unsigned gFrameCounter_725;  // 0xc0fd40
+extern float gTimeStep_725;         // 0xc0fd50
+extern float gWaterBlend_cbef20[2]; // 0xcbef20 (current), 0xcbef28 target pairs
+extern float gWaterBlendTarget_cbef28[2]; // 0xcbef28
+// water per frame: visible blocks, every 32 frames 0x724300, two values eased towards their targets
+// (0.001 per time step), then 0x7251b0
+// 0x725bc0
+void UpdateWater_725bc0() {
+    if (!Func_54c260())
+        return;
+    MarkVisibleWater_721380();
+    if ((gFrameCounter_725 & 0x1f) == 0x1d)
+        Func_724300();
+    float step = gTimeStep_725 * 0.001;
+    for (int i = 0; i < 2; i++) {
+        float d = gWaterBlendTarget_cbef28[i] - gWaterBlend_cbef20[i];
+        float a = d;
+        if (a < 0.0f)
+            a = -a;
+        if (a < step)
+            gWaterBlend_cbef20[i] = gWaterBlendTarget_cbef28[i];
+        else if (d < 0.0f)
+            gWaterBlend_cbef20[i] = gWaterBlend_cbef20[i] - step;
+        else
+            gWaterBlend_cbef20[i] = step + gWaterBlend_cbef20[i];
+    }
+    Func_7251b0();
+}
+
+
+extern void* gSurfaceProps_cc3f68[0xb2]; // 0xcc3f68
+// per-surface plant / properties entry (0 past 0xb2)
+// 0x729660
+void* GetSurfaceEntry_729660(unsigned short surface) {
+    if (surface < 0xb2)
+        return gSurfaceProps_cc3f68[surface];
+    return 0;
+}
+
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

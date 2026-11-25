@@ -118,6 +118,21 @@ void RemoveCol_41b4c0(int slot) {
     }
 }
 
+extern ObjectPool<CColDef_41b>* gColPool_41b5; // 0x9e055c
+// one more reference to the col slot (a free slot reads through NULL, sic)
+// 0x41b530
+void AddColRef_41b530(int slot) {
+    CColDef_41b* d = gColPool_41b5->flags[slot].free ? 0 : &gColPool_41b5->objects[slot];
+    d->field_26++;
+}
+
+// one reference less on the col slot (a free slot writes through NULL, sic)
+// 0x41b560
+void RemoveColRef_41b560(int slot) {
+    CColDef_41b* d = gColPool_41b5->flags[slot].free ? 0 : &gColPool_41b5->objects[slot];
+    d->field_26--;
+}
+
 // 0x41b590
 CColDef_41b* GetColDef_41b590(int slot) { return gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot]; }
 
@@ -138,6 +153,135 @@ struct CColPool_41b {
 };
 extern CColPool_41b* gColPool_41b9;    // 0x9e055c
 void RequestModel_41b(int id, int flags); // 0x408b00
+
+extern char gIplLoadingDisabled_41b5;              // 0x95c796
+extern int  gCurrArea_41b5;                        // 0xbffbe4
+extern char g_9e0554_41b5;                         // 0x9e0554: extra position pending
+extern float gColExtraPos_9e0568[3];               // 0x9e0568
+extern char gMissionEntities_41b5[0x4b][8];        // 0xb081a8: type (1 vehicle, 2 ped), handle
+struct CPool_41b5 { char* objects; signed char* flags; };
+extern CPool_41b5* gVehiclePool_41b5;              // 0xc018ac (0xa18)
+extern CPool_41b5* gPedPool_41b5;                  // 0xc018a8 (0x7c4)
+char* FindPlayerVehicle_41b5(int player, bool remote); // 0x560da0
+void RequestModel_41b5(int id, int flags);          // 0x408b00 (alias)
+void RemoveModel_41b5(int id);                      // 0x408cd0 (alias)
+struct CStreamingInfo_41b5 { char d[0x10]; unsigned char loadState; char pad[3]; };
+extern CStreamingInfo_41b5 gStreamingInfo_41b5[];   // 0x95c8a0
+static CVector* PosOf_41b5(char* e) {
+    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+}
+// collision slots around pos (20 s ahead of the player's vehicle unless noLookAhead), the pending extra
+// position and the live mission entities are required; required ones are requested, the rest removed
+// unless referenced or procedural
+// 0x41b5f0
+void LoadCollisionAt_41b5f0(CVector pos, char noLookAhead) {
+    if (gIplLoadingDisabled_41b5)
+        return;
+    if (FindPlayerPed_41b(-1) && !noLookAhead) {
+        char* v = FindPlayerVehicle_41b5(-1, false);
+        if (v) {
+            pos.x = pos.x + *(float*)(v + 0x44) * 20.0;
+            pos.y = 20.0 * *(float*)(v + 0x48) + pos.y;
+        }
+    }
+    char* p = FindPlayerPed_41b(-1);
+    void (*cb)(float*, void*);
+    if (!p) {
+        cb = SetIfCollisionIsRequired_41b120;
+        gColRequestArea_9e0550 = gCurrArea_41b5;
+    } else {
+        gColRequestArea_9e0550 = (unsigned char)p[0x2f];
+        cb = gColRequestArea_9e0550 == gCurrArea_41b5 ? SetIfCollisionIsRequired_41b120 : SetIfCollisionIsRequiredReducedBB_41b1d0;
+    }
+    float v2[2] = {pos.x, pos.y};
+    gColQuadTree_41b2->ForAllMatching(v2, cb);
+    if (g_9e0554_41b5)
+        SetCollisionRequired_41b250(gColExtraPos_9e0568, gCurrArea_41b5);
+    for (int k = 0; k < 0x4b; k++) {
+        char* m = gMissionEntities_41b5[k];
+        int h = *(int*)(m + 4);
+        char* e;
+        if (m[0] == 1) {
+            if (gVehiclePool_41b5->flags[h >> 8] != (char)h)
+                continue;
+            e = gVehiclePool_41b5->objects + (h >> 8) * 0xa18;
+            if (!e || (e[0x36] & 0xf8) == 0x28)
+                continue;
+        } else if (m[0] == 2) {
+            if (gPedPool_41b5->flags[h >> 8] != (char)h)
+                continue; // the original goes on with a null entity, which the next test drops
+            e = gPedPool_41b5->objects + (h >> 8) * 0x7c4;
+            if (!e || *(int*)(e + 0x530) == 0x36 || *(int*)(e + 0x530) == 0x37)
+                continue;
+        } else
+            continue;
+        if (*(unsigned*)(e + 0x40) & 0x6000)
+            continue;
+        gColRequestArea_9e0550 = (unsigned char)e[0x2f];
+        CVector* ep = PosOf_41b5(e);
+        float w[2] = {ep->x, ep->y};
+        gColQuadTree_41b2->ForAllMatching(w, SetIfCollisionIsRequiredReducedBB_41b1d0);
+    }
+    for (int i = 1; i < 0xff; i++) {
+        CColDef_41b* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
+        if (!d)
+            continue;
+        char* b = (char*)d;
+        if (!b[0x29] && !b[0x2a] && d->field_26 < 1) {
+            if (b[0x28])
+                RemoveModel_41b5(i + 25000);
+        } else {
+            if (!b[0x28])
+                RequestModel_41b5(i + 25000, 0x18);
+            b[0x29] = 0;
+        }
+    }
+    if (!noLookAhead)
+        g_9e0554_41b5 = 0;
+}
+
+struct CCamera_41b8 { int Func_517530(); };       // 0x517530
+extern CCamera_41b8 gCamera_41b8;                // 0xbfc448
+struct CMenuMgr_41b8 { void ShowMessage(const char* key, int a, int b); }; // 0x58cfd0
+extern CMenuMgr_41b8 gMenu_41b8;                 // 0xc33938
+void SuspendCounter_41b8();                      // 0x57a7e0
+void ResumeCounter_41b8();                       // 0x57a810
+void LoadAllRequestedModels_41b8(bool onlyPriority); // 0x40fc00 (alias)
+// required collision slots around pos (110 m inside their bounds) that are not loaded are loaded now
+// 0x41b840
+void LoadCollisionNow_41b840(CVector* pos) {
+    if (gIplLoadingDisabled_41b5)
+        return;
+    if (FindPlayerPed_41b(-1) && (unsigned char)FindPlayerPed_41b(-1)[0x2f] != gCurrArea_41b5)
+        return;
+    char* p = FindPlayerPed_41b(-1);
+    void (*cb)(float*, void*);
+    if (!p) {
+        cb = SetIfCollisionIsRequired_41b120;
+        gColRequestArea_9e0550 = gCurrArea_41b5;
+    } else {
+        gColRequestArea_9e0550 = (unsigned char)p[0x2f];
+        cb = gColRequestArea_9e0550 == gCurrArea_41b5 ? SetIfCollisionIsRequired_41b120 : SetIfCollisionIsRequiredReducedBB_41b1d0;
+    }
+    float v2[2] = {pos->x, pos->y};
+    gColQuadTree_41b2->ForAllMatching(v2, cb);
+    for (int i = 1; i < 0xff; i++) {
+        CColDef_41b* d = gColPool_9e055c->flags[i].free ? 0 : &gColPool_9e055c->objects[i];
+        char* b = (char*)d;
+        if (!d || !b[0x29])
+            continue;
+        float w[2] = {pos->x, pos->y};
+        if (((CRect*)d)->IsPointInside(w, -110.0f) && gStreamingInfo_41b5[i + 25000].loadState != 1) {
+            RequestModel_41b5(i + 25000, 0x18);
+            if (!gCamera_41b8.Func_517530())
+                gMenu_41b8.ShowMessage("LOADCOL", 0, 0);
+            SuspendCounter_41b8();
+            LoadAllRequestedModels_41b8(true);
+            ResumeCounter_41b8();
+        }
+        b[0x29] = 0;
+    }
+}
 
 // requests every collision slot (1..0xfe) marked required that contains pos (110 m margin)
 // 0x41b9c0
@@ -286,13 +430,102 @@ void Func_41c180() {
     gColQuadTree_9e0558 = n;
 }
 
+// triangle plane (10 bytes), CColData_414 +0x1c
+struct CColTrianglePlane_41c {
+    void Set(const char* verts, const char* tri); // 0x41c350
+    short normal[3]; // +0x0, 1/4096
+    short dist;      // +0x6, 1/128
+    unsigned char axis, pad; // +0x8
+};
+// the triangle's plane: normal (shorts of 1/4096) of (c - a) x (b - a), distance (short of 1/128) and the
+// projection axis for the 2D inside tests (0/1 x, 2/3 y, 4/5 z by the largest component and its sign)
+// 0x41c350
+void CColTrianglePlane_41c::Set(const char* verts, const char* tri_) {
+    const unsigned short* tri = (const unsigned short*)tri_;
+    const short* va = (const short*)(verts + tri[0] * 6);
+    const short* vb = (const short*)(verts + tri[1] * 6);
+    const short* vc = (const short*)(verts + tri[2] * 6);
+    float s = 0.0078125;
+    CVector a, b, c;
+    a.x = va[0] * s;
+    a.y = va[1] * s;
+    a.z = va[2] * s;
+    b.x = vb[0] * s;
+    b.y = vb[1] * s;
+    b.z = vb[2] * s;
+    c.x = vc[0] * s;
+    c.y = vc[1] * s;
+    c.z = vc[2] * s;
+    CVector ab, ac;
+    ab.x = b.x - a.x;
+    ab.y = b.y - a.y;
+    ab.z = b.z - a.z;
+    ac.x = c.x - a.x;
+    ac.y = c.y - a.y;
+    ac.z = c.z - a.z;
+    CVector t, n;
+    n = *CrossProduct_5b3220(&t, &ac, &ab);
+    n.Normalise();
+    normal[0] = (short)(n.x * 4096.0);
+    normal[1] = (short)(n.y * 4096.0);
+    normal[2] = (short)(n.z * 4096.0);
+    n.x = normal[0] * 0.000244140625;
+    n.y = normal[1] * 0.000244140625;
+    n.z = normal[2] * 0.000244140625;
+    float d = a.z * n.z + a.y * n.y + a.x * n.x;
+    dist = (short)(d * 128.0);
+    float ax = fabs(n.x), ay = fabs(n.y), az = fabs(n.z);
+    if (ay < ax && az < ax)
+        axis = n.x <= 0.0f ? 1 : 0;
+    else if (ay <= az)
+        axis = n.z <= 0.0f ? 5 : 4;
+    else
+        axis = n.y <= 0.0f ? 3 : 2;
+}
+
 // empty in the shipped game
 // 0x41cac0
 void Func_41cac0() {}
 
+// 0x41cad0
+void Func_41cad0() {}
+
+// out-of-line copies of inline accessors used by unoptimised code; classes unknown
+struct CUnk_41cba0 { char* Func_41cba0(); int Func_41cc30(); };
+// 0x41cba0
+char* CUnk_41cba0::Func_41cba0() { return (char*)this + 0x10; }
+
+extern float gTimeStep_41cc; // 0xc0fd50
+// 0x41cc20
+float GetTimeStep_41cc20() { return gTimeStep_41cc; }
+
+// 0x41cc30
+int CUnk_41cba0::Func_41cc30() { return *(int*)((char*)this + 0x14); }
+
+// the matrix's right vector, or (cos, sin, 0) of the placement's heading
+// 0x41db90
+CVector CPlaceable::GetRight() {
+    if (m_matrix)
+        return m_matrix->right;
+    CVector r;
+    r.x = cos(m_placement.heading);
+    r.y = sin(m_placement.heading);
+    r.z = 0.0f;
+    return r;
+}
+
 // Empty: a debug printf compiled out (callers pass format strings and arguments).
 // 0x421900
 void Func_421900(const char* fmt, ...) {}
+
+// two shorts compared (a node address: area, node?); class unknown
+struct CShortPair_421 { short a, b; int IsEqual(const CShortPair_421* o); };
+// 0x421a90
+int CShortPair_421::IsEqual(const CShortPair_421* o) {
+    if (a == o->a && b == o->b)
+        return 1;
+    return 0;
+}
 
 // 0x421d10
 void CPlaceable::SetPosn(float x, float y, float z) {
@@ -300,6 +533,29 @@ void CPlaceable::SetPosn(float x, float y, float z) {
     p[0] = x;
     p[1] = y;
     p[2] = z;
+}
+
+struct CCamera_421 { bool IsSphereVisible(const CVector* c, float r, const void* m); }; // 0x421df0 (the camera at 0xbfc448)
+void RwV3dTransformPoints_421(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
+extern float gClipNear_ccef28, gClipFar_ccef2c; // 0xccef28, 0xccef2c: y range of the view
+// the sphere (centre in world, transformed by the rw matrix into view space) is inside the view
+// frustum: y range, then the four side planes (normals at +0xb24.. of the camera)
+// 0x421df0
+bool CCamera_421::IsSphereVisible(const CVector* c, float r, const void* m) {
+    CVector p = *c;
+    RwV3dTransformPoints_421(&p, &p, 1, m);
+    if (!(gClipFar_ccef2c <= p.y + r) || !(gClipNear_ccef28 >= p.y - r))
+        return false;
+    float* n = (float*)((char*)this + 0xb24);
+    if (n[1] * p.y + p.x * n[0] > r)
+        return false;
+    if (!(n[4] * p.y + p.x * n[3] <= r))
+        return false;
+    if (n[7] * p.y + p.z * n[8] > r)
+        return false;
+    if (!(r >= p.z * n[11] + n[10] * p.y))
+        return false;
+    return true;
 }
 
 // Eight global collision models (used by CModelInfo::Initialise 0x4d0a90 for the generic models).

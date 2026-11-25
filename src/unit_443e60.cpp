@@ -75,6 +75,37 @@ bool Func_444340() {
     return false;
 }
 
+extern int  gCurrArea_4449;  // 0xbffbe4
+extern char g_9e0c9d_4449;   // 0x9e0c9d
+extern char g_bffc14_4449;   // 0xbffc14
+CVector* FindPlayerCoors_4449(CVector* out, int player); // 0x560ce0
+// the player is outside, not above 950 m, and either 0x9e0c9d is set or (with 0xbffc14) he is in one of
+// two rectangles (1620..2824 x -2178..-1067, 157..1630 x -1950..-1192)
+// 0x4449a0
+bool IsPlayerInSpecialArea_4449a0() {
+    CVector t;
+    if (!(FindPlayerCoors_4449(&t, -1)->z <= 950.0) || gCurrArea_4449)
+        return false;
+    if (g_9e0c9d_4449)
+        return true;
+    if (!g_bffc14_4449)
+        return false;
+    CVector p;
+    FindPlayerCoors_4449(&p, -1);
+    if (1620.0 < p.x && p.x < 2824.0f && -2178.0f < p.y && p.y < -1067.0f)
+        return true;
+    if (157.0f < p.x && p.x < 1630.0 && p.y > -1950.0 && p.y < -1192.0f)
+        return true;
+    return false;
+}
+
+// 0x444b40
+float CPlaceable::GetHeading() {
+    if (m_matrix)
+        return atan2(-m_matrix->up.x, m_matrix->up.y);
+    return m_placement.heading;
+}
+
 // 0x444b70
 CUnk_4437ab* CUnk_4437ab::Func_444b70(CUnk_4437ab* p0) {
     field_0 = p0->field_0;
@@ -120,6 +151,59 @@ int Func_446950() {
         return 0;
     }
     return 1;
+}
+
+extern float g_9e2654_446, g_9e2658_446; // 0x9e2654, 0x9e2658: a position (x, y)
+extern int   g_9e2624_446;              // 0x9e2624: a gang index
+CVector* FindPlayerCoors_446(CVector* out, int player); // 0x560ce0
+// with 0x9e25ec set and the player within 150 m (2D) of 0x9e2654, the gang 0x9e2624 joins the mask
+// 0x446c00
+void AddGangNearPosition_446c00(unsigned* mask) {
+    if (!g_9e25ec)
+        return;
+    CVector t;
+    CVector* p = FindPlayerCoors_446(&t, -1);
+    float dx = p->x - g_9e2654_446;
+    float dy = p->y - g_9e2658_446;
+    if (sqrt(dy * dy + dx * dx) < 150.0f)
+        *mask |= 1 << (g_9e2624_446 & 0x1f);
+}
+
+struct CPool_4489 { char* objects; signed char* flags; int size; };
+extern CPool_4489* gVehiclePool_4489; // 0xc018ac (0xa18)
+struct CVehicle_4489 { void Func_70ffe0(int a); }; // 0x70ffe0
+extern char g_9e2631_446;          // 0x9e2631
+extern int  g_9147a8_446;          // 0x9147a8
+extern char gZoneInfos_c2eff8[][0x11]; // 0xc2eff8
+extern int  g_9e2634_446;          // 0x9e2634: count
+extern int  g_9e2608_446[];        // 0x9e2608: zone indices
+extern char gZones_c309bc[][0x20]; // 0xc309bc (+0: zone info index, word)
+// the zone info is one of the listed zones' (or the single one at 0x9147a8 with 0x9e2631); true when none
+// is listed
+// 0x446e80
+bool IsZoneInfoListed_446e80(char* zi) {
+    if (g_9e2631_446)
+        return zi == gZoneInfos_c2eff8[g_9147a8_446];
+    if (!g_9e2634_446)
+        return true;
+    for (int i = 0; i < g_9e2634_446; i++)
+        if (zi == gZoneInfos_c2eff8[*(unsigned short*)gZones_c309bc[g_9e2608_446[i]]])
+            return true;
+    return false;
+}
+
+// every vehicle with flag 8 of +0x42d loses it and gets 0x70ffe0(1)
+// 0x448d10
+void Func_448d10() {
+    CPool_4489* p = gVehiclePool_4489;
+    for (int i = p->size; i;) {
+        i--;
+        char* v = p->objects + i * 0xa18;
+        if (!(p->flags[i] & 0x80) && v && (v[0x42d] & 8)) {
+            v[0x42d] &= 0xf7;
+            ((CVehicle_4489*)v)->Func_70ffe0(1);
+        }
+    }
 }
 
 // the rw frame matrix from the entity's matrix (or placement)

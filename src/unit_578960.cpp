@@ -7,6 +7,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+#include "ColourSet_577.h"
 
 // Unit 0x578960-0x57a570 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): time cycle boxes.
 extern float g_93f8ac; // 0x93f8ac
@@ -51,6 +52,84 @@ void AddTimeCycleBox_578960(const float* box, short farClip, int extraColour, fl
     t->lodDistMult = (unsigned char)(int)(lodDistMult * 32.0);
 }
 
+// what's in the box list for the point: the box with the highest strength (1 inside the box, else falling
+// off over its falloff margin; a third of it vertically); skipping boxes with lod byte 32 (when noLod),
+// with no far clip (when needFarClip) and `skip`
+// 0x578a30
+void FindTimeCycleBox_578a30(float x, float y, float z, CTimeCycleBox_578** best, float* strength, bool noLod,
+                             bool needFarClip, CTimeCycleBox_578* skip) {
+    *strength = 0;
+    *best = 0;
+    for (int i = 0; i < gNumTimeCycleBoxes_c0f690; i++) {
+        CTimeCycleBox_578* b = &gTimeCycleBoxes_c0f758[i];
+        if (noLod && b->lodDistMult == 32.0)
+            continue;
+        if (needFarClip && !b->farClip)
+            continue;
+        if (b == skip)
+            continue;
+        float f = b->falloff;
+        if (x >= b->box[0] - f && y >= b->box[1] - f && z >= b->box[2] - f / 3.0 && x <= b->box[3] + f
+            && y <= b->box[4] + f && z <= f / 3.0 + b->box[5]) {
+            float dx = x > b->box[3] ? x - b->box[3] : (x < b->box[0] ? b->box[0] - x : 0);
+            float dy = y > b->box[4] ? y - b->box[4] : (y < b->box[1] ? b->box[1] - y : 0);
+            float dz = z > b->box[5] ? z - b->box[5] : (z < b->box[2] ? b->box[2] - z : 0);
+            dz = dz * 3.0;
+            float d = sqrtf(dx * dx + dy * dy + dz * dz);
+            if (d > 0) {
+                float s = 1.0f - d / f;
+                if (s > *strength) {
+                    *strength = s;
+                    *best = b;
+                }
+            } else {
+                *best = b;
+                *strength = 1.0f;
+            }
+        }
+    }
+}
+
+extern CColourSet_577 gCurColours_c0f6a0; // 0xc0f6a0
+extern char gOverrideA_cdb1e6;            // 0xcdb1e6
+extern char gOverrideB_cdb1e7;            // 0xcdb1e7
+bool Func_742760();                       // 0x742760
+// fixed colour overrides (two debug switches) when 0x742760 allows them
+// 0x578ca0
+void Func_578ca0() {
+    if (!Func_742760())
+        return;
+    if (gOverrideA_cdb1e6) {
+        gCurColours_c0f6a0.field_0 = 0;
+        gCurColours_c0f6a0.field_4 = 0.4f;
+        *(int*)&gCurColours_c0f6a0.field_48 = 0;
+        gCurColours_c0f6a0.field_10 = 0.4f;
+        gCurColours_c0f6a0.field_4c = 0;
+        *(int*)&gCurColours_c0f6a0.field_24 = 0x800000;
+        gCurColours_c0f6a0.field_8 = 0;
+        *(int*)&gCurColours_c0f6a0.field_28 = 0;
+        gCurColours_c0f6a0.field_c = 0;
+        *(int*)&gCurColours_c0f6a0.field_2c = 0x80;
+        gCurColours_c0f6a0.field_14 = 0;
+    }
+    if (gOverrideB_cdb1e7) {
+        gCurColours_c0f6a0.field_58 = 0;
+        gCurColours_c0f6a0.field_0 = 0;
+        gCurColours_c0f6a0.field_4 = 0;
+        *(int*)&gCurColours_c0f6a0.field_48 = 0;
+        gCurColours_c0f6a0.field_8 = 1.0f;
+        gCurColours_c0f6a0.field_4c = 0;
+        gCurColours_c0f6a0.field_14 = 1.0f;
+        gCurColours_c0f6a0.field_9c = 0;
+        gCurColours_c0f6a0.field_a0 = 0;
+        *(int*)&gCurColours_c0f6a0.field_24 = 0;
+        gCurColours_c0f6a0.field_c = 0;
+        *(int*)&gCurColours_c0f6a0.field_28 = 0x80;
+        gCurColours_c0f6a0.field_10 = 0;
+        *(int*)&gCurColours_c0f6a0.field_2c = 0x800000;
+    }
+}
+
 // 0x578c70
 void Func_578c70() {}
 
@@ -83,3 +162,385 @@ float Func_578e30() { return g_c0f6bc * g_93f8ac; }
 
 // 0x578e50
 float Func_578e50() { return g_c0f6c0 * g_93f8ac; }
+
+extern unsigned char gClockHours_578e, gClockMinutes_578e; // 0xbfd4c7 0xbfd4c6
+extern unsigned short gClockSeconds_578e;                    // 0xbfd4c4 (read as a byte and as a word)
+extern unsigned char gTimeCycleHours_940840[];               // 0x940840 the hours of the 8 time-cycle entries
+extern unsigned char gTable_940860[];                        // 0x940860 one byte per entry, interpolated into 0xc0f69c..e
+extern int g_940868;                                         // 0x940868 entry (low 3 bits) and weather (>> 3, + 21)
+extern short gOldWeather_d0d070, gNewWeather_d0d06c;         // 0xd0d070 0xd0d06c
+extern short gOldWeather_c0fd18, gNewWeather_c0fd1c;         // 0xc0fd18 0xc0fd1c
+extern float gWeatherInterp_d0d05c;                          // 0xd0d05c
+extern float g_d0d07c, g_d0d084;                             // 0xd0d07c 0xd0d084
+extern float gF_94c614;                                      // 0x94c614
+extern int g_c0d060, gTimeCycleIndex_578e;                   // 0xc0d060 0xc0d064
+extern float gSunDirs_c0fc58[16][3];                         // 0xc0fc58
+extern float gArr_c0d068[16], gArr_c0d0a8[16], gArr_c0d0e8[16], gArr_c0d128[16], gArr_c0d168[16], gArr_c0d1a8[16]; // 0xc0d068 0xc0d0a8 0xc0d0e8 0xc0d128 0xc0d168 0xc0d1a8
+extern float g_c0d048, g_c0d04c, g_c0d050, g_c0d054_578e;    // 0xc0d048 0xc0d04c 0xc0d050 0xc0d054
+extern int g_c0d058, g_c0d05c, g_c0f694_578e;                // 0xc0d058 0xc0d05c 0xc0f694
+extern unsigned char g_c0f69c, g_c0f69d, g_c0f69e;           // 0xc0f69c 0xc0f69d 0xc0f69e
+extern int g_c33974;                                         // 0xc33974
+extern float g_bfcdd4;                                       // 0xbfcdd4
+extern char g_d0d000, g_bd6f3d_578e;                         // 0xd0d000 0xbd6f3d
+extern float gTimeStep_578e;                                 // 0xc0fd50
+extern CPlaceable gCamera_578e;                              // 0xbfc448 (its position)
+extern unsigned char gTcTable_c0f188[], gTcTable_c0f0d0[], gTcTable_c0f018[], gTcTable_c0ef60[], gTcTable_c0eea8[],
+    gTcTable_c0edf0[], gTcTable_c0dcb0[], gTcTable_c0dbf8[], gTcTable_c0db40[], gTcTable_c0da88[], gTcTable_c0f5d8[],
+    gTcTable_c0f520[], gTcTable_c0f468[], gTcTable_c0f3b0[], gTcTable_c0f2f8[], gTcTable_c0f240[], gTcTable_c0d9d0[],
+    gTcTable_c0d918[], gTcTable_c0d860[], gTcTable_c0d7a8[], gTcTable_c0d6f0[], gTcTable_c0d638[], gTcTable_c0d580[],
+    gTcTable_c0d4c8[]; // 0xc0f188 0xc0f0d0 0xc0f018 0xc0ef60 0xc0eea8 0xc0edf0 0xc0dcb0 0xc0dbf8 0xc0db40 0xc0da88 0xc0f5d8 0xc0f520 0xc0f468 0xc0f3b0 0xc0f2f8 0xc0f240 0xc0d9d0 0xc0d918 0xc0d860 0xc0d7a8 0xc0d6f0 0xc0d638 0xc0d580 0xc0d4c8
+extern short gTcTable_c0e3e0[], gTcTable_c0e270[];           // 0xc0e3e0 0xc0e270
+void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5); // 0x746e20
+bool Func_7608e0();                                          // 0x7608e0
+bool Func_7608d0();                                          // 0x7608d0
+
+static inline CVector* PlaceablePos_578e(CPlaceable* p) {
+    return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+}
+static inline unsigned short Mix16_578e(unsigned char t, float s, unsigned short v, float inv) {
+    return (unsigned short)(int)((float)(t * s) + (float)(v * inv));
+}
+static inline bool NoAmbient_578e(int i) { return !gTcTable_c0f188[i] && !gTcTable_c0f0d0[i] && !gTcTable_c0f018[i]; }
+
+// the colours for the point (x, y, z): the two hour entries of the old and new weather (blended
+// towards weathers 0 / 1 above 20 m for weathers 2 / 3), the extra-colour and far-clip boxes, the fades
+// (0xc0d054, 0xd0d07c, 0xd0d084), the sun direction, then 0x578ca0
+// 0x578e80
+void CalcColoursForPoint_578e80(float x, float y, float z, CColourSet_577* out) {
+    CTimeCycleBox_578 *lodBox, *fc1, *fc2, *extra;
+    float lodStr, fcStr1, fcStr2, extraStr;
+    FindTimeCycleBox_578a30(x, y, z, &lodBox, &lodStr, true, false, 0);
+    FindTimeCycleBox_578a30(x, y, z, &fc1, &fcStr1, false, true, 0);
+    if (fc1) {
+        FindTimeCycleBox_578a30(x, y, z, &fc2, &fcStr2, false, true, fc1);
+        if (fc2 && fc1->box[3] - fc1->box[0] < fc2->box[3] - fc2->box[0]) {
+            CTimeCycleBox_578* t = fc1;
+            fc1 = fc2;
+            fc2 = t;
+            float f = fcStr1;
+            fcStr1 = fcStr2;
+            fcStr2 = f;
+        }
+    } else
+        fc2 = 0;
+    FindTimeCycleBox_578a30(x, y, z, &extra, &extraStr, false, false, 0);
+
+    float time = (float)gClockHours_578e + (float)(gClockMinutes_578e / 60.0) + (float)((unsigned char)gClockSeconds_578e / 3600.0);
+    if (!(time < 23.999f))
+        time = 23.999f;
+    int cur = 0;
+    while ((float)gTimeCycleHours_940840[cur + 1] <= time)
+        cur++;
+    int next = (cur + 1) % 8;
+    gOldWeather_c0fd18 = gOldWeather_d0d070;
+    gNewWeather_c0fd1c = gNewWeather_d0d06c;
+    float hb = (float)((time - gTimeCycleHours_940840[cur]) / (gTimeCycleHours_940840[cur + 1] - gTimeCycleHours_940840[cur]));
+    float ha = 1.0f - hb;
+    float wb = gWeatherInterp_d0d05c;
+    int exType = 0, exHour = 0;
+    if (extra) {
+        exType = (extra->extraColour >= 8) + 21;
+        exHour = extra->extraColour % 8;
+    }
+    float wa = 1.0f - wb;
+    int oldW = gOldWeather_d0d070;
+    CColourSet_577 curOld(cur, oldW);
+    CColourSet_577 nextOld(next, oldW);
+    int newW = gNewWeather_d0d06c;
+    CColourSet_577 curNew(cur, newW);
+    CColourSet_577 nextNew(next, newW);
+
+    float hf = (float)((PlaceablePos_578e(&gCamera_578e)->z - 20.0) / 200.0);
+    if (hf < 0.0)
+        hf = 0.0f;
+    float hg;
+    bool blend = true;
+    if (1.0f < hf)
+        hg = 1.0f;
+    else {
+        hg = hf;
+        if (!(0.0f < hf))
+            blend = false;
+    }
+    if (blend) {
+        float hh = 1.0f - hg;
+        if (oldW == 2) {
+            CColourSet_577 a(cur, 0);
+            curOld.Interpolate(&curOld, &a, hh, hg, false);
+            CColourSet_577 b(next, 0);
+            nextOld.Interpolate(&nextOld, &b, hh, hg, false);
+        } else if (oldW == 3) {
+            CColourSet_577 a(cur, 1);
+            curOld.Interpolate(&curOld, &a, hh, hg, false);
+            CColourSet_577 b(next, 1);
+            nextOld.Interpolate(&nextOld, &b, hh, hg, false);
+        }
+        if (newW == 2) {
+            CColourSet_577 a(cur, 0);
+            curNew.Interpolate(&curNew, &a, hh, hg, false);
+            CColourSet_577 b(next, 0);
+            nextNew.Interpolate(&nextNew, &b, hh, hg, false);
+        } else if (newW == 3) {
+            CColourSet_577 a(cur, 1);
+            curNew.Interpolate(&curNew, &a, hh, hg, false);
+            CColourSet_577 b(next, 1);
+            nextNew.Interpolate(&nextNew, &b, hh, hg, false);
+        }
+    }
+    CColourSet_577 oldMix(0, 0), newMix(0, 0); // the original builds these without a ctor; filled entirely below
+    oldMix.Interpolate(&curOld, &nextOld, ha, hb, false);
+    newMix.Interpolate(&curNew, &nextNew, ha, hb, false);
+    out->Interpolate(&oldMix, &newMix, wa, wb, false);
+
+    float bright = (float)((1.0f / gF_94c614 + 3.0) * 0.25);
+    unsigned short a24 = (unsigned short)(int)(out->field_24 * bright);
+    out->field_24 = a24;
+    unsigned short a26 = (unsigned short)(int)(out->field_26 * bright);
+    out->field_26 = a26;
+    unsigned short a28 = (unsigned short)(int)(out->field_28 * bright);
+    out->field_28 = a28;
+    unsigned short a2a = (unsigned short)(int)(out->field_2a * bright);
+    out->field_2a = a2a;
+    unsigned short a2c = (unsigned short)(int)(out->field_2c * bright);
+    out->field_2c = a2c;
+    unsigned short a2e = (unsigned short)(int)(out->field_2e * bright);
+    out->field_2e = a2e;
+    out->field_24 = a24 < 0xff ? a24 : 0xff;
+    out->field_26 = a26 < 0xff ? a26 : 0xff;
+    out->field_28 = a28 < 0xff ? a28 : 0xff;
+    out->field_2a = a2a < 0xff ? a2a : 0xff;
+    out->field_2c = a2c < 0xff ? a2c : 0xff;
+    out->field_2e = a2e < 0xff ? a2e : 0xff;
+    if (g_c0d060) {
+        float f50 = out->field_50;
+        float v = (float)(g_c0d060 * 10.15625);
+        out->field_50 = v < f50 ? f50 : v;
+    }
+
+    gTimeCycleIndex_578e = (gTimeCycleIndex_578e + 1) & 15;
+    {
+        float t = (float)(gClockHours_578e * 60 + gClockMinutes_578e) + (float)(gClockSeconds_578e / 60.0);
+        t = (float)(t * 0.004363323096185923);
+        float* sun = gSunDirs_c0fc58[gTimeCycleIndex_578e];
+        sun[0] = (float)(sinf(t) + 0.7);
+        sun[1] = -0.7f;
+        sun[2] = (float)(0.2 - cosf(t));
+        ((CVector*)sun)->Normalise();
+    }
+
+    float one = 1.0f;
+    if (extra && extra->extraColour >= 0) {
+        float s = extra->strength * extraStr;
+        float inv = one - s;
+        int i = exHour * 23 + exType;
+        // sic: the bytes are compared with -1 after zero extension, so every block below always runs
+        if ((int)gTcTable_c0f188[i] != -1) {
+            out->field_24 = Mix16_578e(gTcTable_c0f188[i], s, out->field_24, inv);
+            out->field_26 = Mix16_578e(gTcTable_c0f0d0[i], s, out->field_26, inv);
+            out->field_28 = Mix16_578e(gTcTable_c0f018[i], s, out->field_28, inv);
+        }
+        if ((int)gTcTable_c0ef60[i] != -1) {
+            out->field_2a = Mix16_578e(gTcTable_c0ef60[i], s, out->field_2a, inv);
+            out->field_2c = Mix16_578e(gTcTable_c0eea8[i], s, out->field_2c, inv);
+            out->field_2e = Mix16_578e(gTcTable_c0edf0[i], s, out->field_2e, inv);
+        }
+        if ((int)gTcTable_c0dcb0[i] != -1) {
+            out->field_68 = (float)(out->field_68 * inv) + (float)(gTcTable_c0dcb0[i] * s);
+            out->field_6c = (float)(gTcTable_c0dbf8[i] * s) + (float)(out->field_6c * inv);
+            out->field_70 = (float)(gTcTable_c0db40[i] * s) + (float)(inv * out->field_70);
+            out->field_74 = (float)(gTcTable_c0da88[i] * s) + (float)(out->field_74 * inv);
+        }
+        if ((int)gTcTable_c0f5d8[i] != -1) {
+            out->field_0 = (float)(gTcTable_c0f5d8[i] * s) + (float)(inv * out->field_0);
+            out->field_4 = (float)(gTcTable_c0f520[i] * s) + (float)(out->field_4 * inv);
+            out->field_8 = (float)(gTcTable_c0f468[i] * s) + (float)(inv * out->field_8);
+        }
+        if ((int)gTcTable_c0f3b0[i] != -1) {
+            out->field_c = (float)(gTcTable_c0f3b0[i] * s) + (float)(inv * out->field_c);
+            out->field_10 = (float)(gTcTable_c0f2f8[i] * s) + (float)(out->field_10 * inv);
+            out->field_14 = (float)(gTcTable_c0f240[i] * s) + (float)(out->field_14 * inv);
+        }
+        short fc = gTcTable_c0e3e0[i];
+        if (fc != -1) {
+            float v = out->field_50 <= (float)fc ? out->field_50 : (float)fc;
+            out->field_50 = (float)(v * s) + (float)(out->field_50 * inv);
+        }
+        short fs = gTcTable_c0e270[i];
+        if (fs != -1)
+            out->field_54 = (float)(fs * s) + (float)(out->field_54 * inv);
+        if ((int)gTcTable_c0d9d0[i] != -1) {
+            out->field_78 = (float)(gTcTable_c0d9d0[i] * s) + (float)(out->field_78 * inv);
+            out->field_7c = (float)(gTcTable_c0d918[i] * s) + (float)(out->field_7c * inv);
+            out->field_80 = (float)(gTcTable_c0d860[i] * s) + (float)(out->field_80 * inv);
+            out->field_84 = (float)(gTcTable_c0d7a8[i] * s) + (float)(inv * out->field_84);
+        }
+        if ((int)gTcTable_c0d6f0[i] != -1) {
+            out->field_88 = (float)(inv * out->field_88) + (float)(gTcTable_c0d6f0[i] * s);
+            out->field_8c = (float)(gTcTable_c0d638[i] * s) + (float)(out->field_8c * inv);
+            out->field_90 = (float)(gTcTable_c0d580[i] * s) + (float)(out->field_90 * inv);
+            out->field_94 = (float)(gTcTable_c0d4c8[i] * s) + (float)(out->field_94 * inv);
+        }
+    }
+    if (lodBox) {
+        float k = (float)(lodBox->lodDistMult * 0.03125);
+        out->field_a8 = (float)(k * lodStr) + (float)((one - lodStr) * out->field_a8);
+    }
+    if (fc1) {
+        float v = out->field_50 <= (float)fc1->farClip ? out->field_50 : (float)fc1->farClip;
+        out->field_50 = (float)((one - fcStr1) * out->field_50) + (float)(v * fcStr1);
+    }
+    if (fc2) {
+        float v = out->field_50 <= (float)fc2->farClip ? out->field_50 : (float)fc2->farClip;
+        out->field_50 = (float)((one - fcStr2) * out->field_50) + (float)(v * fcStr2);
+    }
+
+    bool fade;
+    if (g_c0f694_578e) {
+        float t = (float)(gTimeStep_578e / 120.0) + g_c0d054_578e;
+        if (t <= one) {
+            g_c0d054_578e = t;
+            fade = 0.0f < g_c0d054_578e;
+        } else {
+            g_c0d054_578e = 1.0f;
+            fade = true;
+        }
+    } else {
+        float t = g_c0d054_578e - (float)(gTimeStep_578e / 120.0);
+        if (t < 0.0) {
+            g_c0d054_578e = 0.0f;
+            fade = false;
+        } else {
+            g_c0d054_578e = t;
+            fade = 0.0f < g_c0d054_578e;
+        }
+    }
+    if (fade) {
+        float inv = one - g_c0d054_578e;
+        CColourSet_577 c(g_c0d05c, g_c0d058);
+        bool flag = NoAmbient_578e(g_c0d05c * 23 + g_c0d058);
+        out->Interpolate(out, &c, inv, g_c0d054_578e, flag);
+    }
+    if (0.0f < g_d0d07c) {
+        CColourSet_577 a(cur, 20);
+        CColourSet_577 b(next, 20);
+        CColourSet_577 mix(0, 0); // filled by the interpolation
+        mix.Interpolate(&a, &b, ha, hb, false);
+        out->Interpolate(out, &mix, one - g_d0d07c, g_d0d07c, false);
+    }
+    if (0.0f < g_d0d084) {
+        float inv = one - g_d0d084;
+        int h = g_940868 % 8;
+        int w = g_940868 / 8 + 21;
+        CColourSet_577 c(h, w);
+        bool flag = NoAmbient_578e(h * 23 + w);
+        out->Interpolate(out, &c, inv, g_d0d084, flag);
+    }
+    out->field_0 = (int)out->field_0 * 0.003921568859368563;
+    out->field_4 = (int)out->field_4 * 0.003921568859368563;
+    out->field_8 = (int)out->field_8 * 0.003921568859368563;
+    out->field_c = (int)out->field_c * 0.003921568859368563;
+    out->field_10 = (int)out->field_10 * 0.003921568859368563;
+    out->field_14 = (int)out->field_14 * 0.003921568859368563;
+    {
+        int i = gTimeCycleIndex_578e;
+        Func_746e20(gSunDirs_c0fc58[i][0], gSunDirs_c0fc58[i][1], gSunDirs_c0fc58[i][2], &gArr_c0d1a8[i], &gArr_c0d168[i],
+                    &gArr_c0d128[i], &gArr_c0d0e8[i], &gArr_c0d0a8[i], &gArr_c0d068[i]);
+    }
+    if (!(g_bfcdd4 < -0.9) && (g_d0d000 || (!Func_7608e0() && !Func_7608d0() && !g_bd6f3d_578e))) {
+        int v = g_c0d060 - 1;
+        g_c0d060 = v <= 0 ? 0 : v;
+    } else if (++g_c0d060 >= 0x40)
+        g_c0d060 = 0x40;
+    {
+        float cz = PlaceablePos_578e(&gCamera_578e)->z;
+        if (cz >= 200.0) {
+            if (cz > 500.0) {
+                if (!(out->field_50 < 1000.0))
+                    out->field_50 = 1000.0f;
+            } else if (out->field_50 > 1000.0) {
+                float t = (float)((cz - 200.0) / 300.0);
+                out->field_50 = out->field_50 * (one - t) + t * 1000.0;
+            }
+        }
+    }
+    {
+        unsigned char b = (unsigned char)(int)((float)(gTable_940860[cur] * ha) + (float)(gTable_940860[next] * hb));
+        float inv = one - g_d0d07c;
+        float a = b * inv;
+        g_c0f69c = (unsigned char)(int)((float)(gCurColours_c0f6a0.field_2a * g_d0d07c) + a);
+        g_c0f69d = (unsigned char)(int)((float)(gCurColours_c0f6a0.field_2c * g_d0d07c) + a);
+        g_c0f69e = (unsigned char)(int)(a + (float)(gCurColours_c0f6a0.field_2e * g_d0d07c));
+    }
+    out->field_18[0] = out->field_0;
+    out->field_18[1] = out->field_4;
+    out->field_18[2] = out->field_8;
+    {
+        float g = (float)g_c33974;
+        float t;
+        if (g < 256.0f) {
+            t = (float)(g * 0.00390625 * 0.8 + 0.2);
+            out->field_0 *= t;
+            out->field_4 *= t;
+            out->field_8 *= t;
+        } else {
+            t = (float)((g - 256.0) * 2.0 * 0.00390625 + one);
+            float m = out->field_0;
+            if (m < out->field_4)
+                m = out->field_4;
+            if (m < out->field_8)
+                m = out->field_8;
+            float add = m * t - m;
+            out->field_0 += add;
+            out->field_4 += add;
+            out->field_8 += add;
+        }
+        if (1.0f < t) {
+            float lim = (float)((t - one) * 0.12 * 0.5);
+            float m = out->field_0;
+            if (m < out->field_4)
+                m = out->field_4;
+            if (m < out->field_8)
+                m = out->field_8;
+            float o0 = out->field_0, o4 = out->field_4, o8 = out->field_8;
+            if (m == 0.0f) {
+                out->field_8 = out->field_4 = out->field_0 = 0.001f;
+                m = 0.001f;
+            }
+            if (m < lim) {
+                float k = lim / m;
+                out->field_0 *= k;
+                out->field_4 *= k;
+                out->field_8 *= k;
+            }
+            g_c0d050 = out->field_0 - o0;
+            g_c0d04c = out->field_4 - o4;
+            g_c0d048 = out->field_8 - o8;
+        }
+    }
+    {
+        float u = 0.0f;
+        if (x < -3000.0f)
+            u = -(x + 3000.0);
+        else if (3000.0f < x)
+            u = (float)(x - 3000.0 + 0.0);
+        if (y < -3000.0f)
+            u = u - (y + 3000.0);
+        else if (3000.0f < y)
+            u = (float)(y - 3000.0 + u);
+        if (u >= 1000.0)
+            out->field_a8 *= 2.0;
+        else if (!(u < 0.0f))
+            out->field_a8 *= one + u / 1000.0;
+    }
+    Func_578ca0();
+}
+
+struct CCamPos_57a { void* vtbl; CVector placementPos; float heading; CMatrix* matrix; };
+extern CCamPos_57a gCamera_57a; // 0xbfc448
+void CalcColoursForPoint_578e80(CVector p, CColourSet_577* out); // 0x578e80
+// the current colours at the camera
+// 0x57a530
+void Func_57a530() {
+    CVector* p = gCamera_57a.matrix ? &gCamera_57a.matrix->pos : &gCamera_57a.placementPos;
+    CalcColoursForPoint_578e80(*p, &gCurColours_c0f6a0);
+}

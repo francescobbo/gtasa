@@ -213,6 +213,15 @@ int AddTxdSlot(const char* name) {
     return d - gTxdPool->objects;
 }
 
+// Destroys the slot's dictionary (if loaded) and frees the slot.
+// 0x766310
+void RemoveTxdSlot(int slot) {
+    void* txd = gTxdPool->GetAt(slot)->txd;
+    if (txd)
+        Func_827ee0(txd);
+    gTxdPool->Delete(gTxdPool->GetAt(slot));
+}
+
 extern int gPlugin_d14024; // 0xd14024: texture dictionary parent pointer plugin
 
 // Links the slot's dictionary to its parent slot's (plugin 0x253f2f5) and references the parent.

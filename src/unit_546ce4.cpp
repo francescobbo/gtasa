@@ -70,8 +70,18 @@ void CUnk_546ce4_3::Func_546d80(int a0, char a1) {
 // 0x546db0
 void CUnk_546ce4_2::Func_546db0(int a0, char a1) { field_4[a0].id = a1; }
 
+// the entry info node pool (0x14-byte slots, pool pointer 0xc018a4)
+struct CEntryInfoSlot_546 { char data[0x14]; };
+template struct ObjectPool<CEntryInfoSlot_546>;
+// 0x546dd0 target: ?New@?$ObjectPool@UCEntryInfoSlot_546@@@@QAEPAUCEntryInfoSlot_546@@XZ
+extern ObjectPool<CEntryInfoSlot_546>* gEntryInfoPool_546; // 0xc018a4
+
 // 0x546e60
 void Func_546e60() { g_c018a4->Func_546dd0(); }
+
+// the node back to the pool (operator delete)
+// 0x546e70
+void Func_546e70(void* p) { gEntryInfoPool_546->Delete((CEntryInfoSlot_546*)p); }
 
 // 0x546f60
 void CUnk_546ce4::Func_546f60(char a0) { field_28 = a0; }

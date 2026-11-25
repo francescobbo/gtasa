@@ -47,7 +47,15 @@ public:
     void AllocateStaticMatrix(); // 0x5604d0
     void AllocateMatrix();      // 0x560570
     void SetPosn(float x, float y, float z); // 0x421d10 matrix position (or the placement's)
+    void SetPosnV(CVector* v);  // 0x4259e0 matrix position (or the placement's) from v
     void SetHeading(float h);   // 0x440a80 (the matrix's SetRotateZOnly once it has one)
+    CVector* GetPosition();     // 0x404b30
+    CMatrixLink* GetMatrix();   // 0x410120 allocated (from the placement) on first use the matrix's position, else the placement's
+    float GetHeading();         // 0x444b40 from the matrix (atan2(-up.x, up.y)) or the placement
+    CVector GetRight();         // 0x41db90 matrix right, or (cos, sin, 0) of the heading
+    void SetOrientation(float x, float y, float z); // 0x43bee0
+    bool IsWithinArea_5601c0(float x1, float y1, float x2, float y2); // 0x5601c0 position inside the 2d box (corners in any order)
+    void SetMatrix_560620(CMatrix* m); // 0x560620 the placement when m is upright (at.z 1) and there's no matrix yet, else the matrix
     CSimpleTransform m_placement; // +0x4
     CMatrixLink* m_matrix;        // +0x14 (0 until allocated)
 };
@@ -89,13 +97,17 @@ public:
     virtual bool Vfunc13(int a0); // 0x403e70
     virtual void Vfunc14(int a0, int a1, int a2, int a3); // 0x403e80
     virtual void Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5); // 0x403e90
-    virtual bool Vfunc16(int a0, int a1); // 0x403ea0
+    virtual unsigned char Vfunc16(int a0, int a1); // 0x403ea0 collision sub-steps for this frame (a count, 1 by default)
     virtual void Vfunc17(); // 0x545dc0
     virtual void Vfunc18(); // 0x543e20
-    virtual void Vfunc19(); // 0x569ea0
+    virtual bool Vfunc19(); // 0x569ea0
     virtual void Vfunc20(int a0); // 0x5693b0
     virtual void Vfunc21(); // 0x403eb0
     void Func_403ed0(short a0); // 0x403ed0
+    CVector* Func_543d50(CVector* out); // 0x543d50 (0x55de60: centre for the 0x544060 test)
+    bool Func_544060(CVector* centre, float radius); // 0x544060
+    bool Func_5426b0();            // 0x5426b0
+    int Func_468240();             // 0x468240 (tests m_flags 4 / 0x40000)
     bool HasPreRenderEffects();   // 0x5424d0
     void UpdateRwFrame();         // 0x542460 0x825120 on the rw object's frame (+4)
     void UpdateRW();              // 0x449e50 the rw frame's matrix from m_matrix (or the placement)
@@ -107,7 +119,14 @@ public:
     bool Func_546c10();           // 0x546c10
     void CleanUpOldReference(void** ptr); // 0x568cf0 unregisters ptr (node back to the free list)
     void ResolveReferences();             // 0x568d30 clears every registered pointer, frees the nodes
+    void PruneReferences();               // 0x568d80 drops references whose pointer no longer points here
     void Func_568e60(void** ptr);         // 0x568e60 registers ptr as a reference to this entity
+    int GetStatus();     // 0x4043f0 m_status
+    int GetModelIndex(); // 0x404430 m_modelIndex (sign-extended)
+    bool IsInCurrentArea(); // 0x4071a0 area byte +0x2f is the current area or 13
+    CVector* GetBoundCentre(CVector* out); // 0x543cd0 (name as in unit_468550.cpp)
+    void GetOffset_542de0(CVector* out, CVector* v);     // 0x542de0 matrix (or simple transform) * v
+    CVector* GetOffset_542e50(CVector* out, CVector* v); // 0x542e50 the same, returning out
     float GetDistanceFromCentreOfMassToBase(); // 0x546c30 deletes the rw object, drops an unused model (0x408cd0), sets the index
     void* m_rwObject; // +0x18 RpAtomic (type byte 1) or RpClump (2), from the model's CreateInstance
     union {
@@ -150,6 +169,7 @@ public:
 class CDummyObject : public CDummy { // vtable 0x8b1cf4
 public:
     CDummyObject(); // 0x5b58f0
+    class CObject* Func_5b59b0(); // 0x5b59b0 the real object for this dummy (0 when none), takes over the lod
     ~CDummyObject() {} // declared: ??_GCDummyObject (0x5b5a30) stores the vtable before ~CDummy
 };
 
@@ -167,8 +187,30 @@ public:
     CPhysical();           // 0x5531f0
     virtual ~CPhysical();  // 0x553420 (slot 0: 0x5558a0)
     void ApplyMoveSpeed(); // 0x553d70 position += move speed * time step (0xc0fd50)
+    void SetMoveSpeed(float x, float y, float z); // 0x443d90
     void AddToMovingList();      // 0x5537f0 (node in field_b4)
     void RemoveFromMovingList(); // 0x553850
+    // collision against the sector lists (unit_5596f8.cpp)
+    bool Func_559700(CEntity* other, void* colPoint, float* a, float* b); // 0x559700
+    bool Func_55c9d0(int x, int y);  // 0x55c9d0 one sector
+    bool Func_55de60(void* lists);   // 0x55de60 a sector's two entity lists
+    bool Func_55e750();              // 0x55e750 every sector under the bound rect
+    bool Func_55e910();              // 0x55e910 the entities on field_b0's list
+    void Func_5538b0(float a, CEntity* other, void* colPoint, float b); // 0x5538b0
+    bool Func_5568e0(CEntity* other, float f, void* colPoint); // 0x5568e0
+    void Func_553530();              // 0x553530 (end of 0x55e970 / 0x55ee80)
+    bool Func_5575f0(int x, int y);  // 0x5575f0 one sector (0x55e970's first pass)
+    void Func_558b70();              // 0x558b70 (moves by the speeds and the time step)
+    bool Func_5547c0(CEntity* other, void* colPoint, float* a); // 0x5547c0
+    bool Func_555cd0(CEntity* other, void* colPoint, float* a, CVector* moveOut, CVector* turnOut); // 0x555cd0
+    bool Func_5563b0(float f, void* colPoint); // 0x5563b0
+    void Func_55b230(CEntity* other, void* colPoint, float* a, float* b); // 0x55b230
+    void Func_5539e0(CVector f);     // 0x5539e0 (a move impulse)
+    void Func_553b20(CVector f, CVector point, bool turn); // 0x553b20 (an impulse at a point)
+    CVector* Func_553ca0(CVector* out, CVector point); // 0x553ca0 the speed at a point (by value in the original)
+    void Func_554180(CVector f, CVector point); // 0x554180
+    bool Func_5544e0(CEntity* other, void* colPoint, float* a); // 0x5544e0
+    void Func_5593d0();              // 0x5593d0
     virtual void Add(); // 0x555980
     virtual void Remove(); // 0x553490
     virtual CRect* GetBoundRect(CRect* rect); // 0x555920
@@ -176,7 +218,7 @@ public:
     virtual void Vfunc11(); // 0x55ee80
     virtual void Vfunc12(); // 0x55e970
     virtual bool Vfunc13(int a0); // 0x55eda0
-    virtual void Vfunc22(int a0, int a1); // 0x557c30
+    virtual int Vfunc22(int a0, int a1); // 0x557c30 (returns a count of col points, see 0x55de60)
     float field_38;         // +0x38 100.0 in the ctor
     int field_3c;           // +0x3c
     unsigned field_40;      // +0x40 flags (2 in the ctor; 0x20 / 0x2000 stop ApplyMoveSpeed)
@@ -214,25 +256,67 @@ public:
     int field_134;          // +0x134
 };
 
+class CDummyObject;
+// fields from 0x5b6740 (the ctors' common init) and ~CObject (0x5b6510); pool slots are 0x19c (larger subclasses)
 class CObject : public CPhysical { // vtable 0x8b1ddc
 public:
-    virtual ~CObject();
+    void Func_5b7ee0(float f, void* colPoint, void* normal, CEntity* by, int type); // 0x5b7ee0 (hit by a vehicle: 0x32, 0x37 from 0x55c9d0)
+    CObject();                       // 0x5b8ee0
+    CObject(int model, bool b); // 0x5b8f40 (b: SetModelIndex, else SetModelIndexNoCreate)
+    CObject(CDummyObject* d);        // 0x5b8fb0 from a dummy: its model, matrix or rw object
+    static void* operator new(unsigned int size); // 0x5b90b0 a slot of the object pool (0xc018b4)
+    static void operator delete(void* p);         // 0x5b9120 back to the object pool
+    bool Func_5b6000();              // 0x5b6000 false for object types 2, 4, 5, 6
+    void Func_5b6040(CEntity* e);    // 0x5b6040 field_170 = e, registered as a reference to e
+    void Func_5b6740();              // 0x5b6740 the ctors' common init
+    bool Func_5b8cf0();              // 0x5b8cf0
+    void Func_5b7840();              // 0x5b7840
+    void Func_5b7c30();              // 0x5b7c30
+    void Func_5b9b90();              // 0x5b9b90 per-model setup (chains, scripts)
+    void Func_5b6a70();              // 0x5b6a70 (while field_174 is a time ahead)
+    virtual ~CObject();              // 0x5b6510 (slot 0: 0x5b9dc0)
     virtual void Vfunc4(int a0); // 0x5b77d0
     virtual void CreateRwObject(); // 0x5b5ff0
     virtual void Vfunc10(); // 0x5b9320
     virtual void Vfunc14(int a0, int a1, int a2, int a3); // 0x5b88f0
     virtual void Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5); // 0x5b6e30
-    virtual bool Vfunc16(int a0, int a1); // 0x5b7220
+    virtual unsigned char Vfunc16(int a0, int a1); // 0x5b7220
     virtual void Vfunc17(); // 0x5b6c80
     virtual void Vfunc18(); // 0x5b6060
-    virtual void Vfunc19(); // 0x56b180
+    virtual bool Vfunc19(); // 0x56b180
     virtual void Vfunc20(int a0); // 0x569f00
+    void* m_listNode;          // +0x138 node {object, next, prev} in the list at 0xc2e000 (some models)
+    unsigned char m_objectType; // +0x13c 1 after init (3: counted in 0xc41b10)
+    unsigned char field_13d;   // +0x13d
+    unsigned short field_13e;  // +0x13e
+    unsigned field_140;        // +0x140 flags
+    unsigned short field_144;  // +0x144
+    char pad_146;
+    unsigned char field_147;   // +0x147 (0xff, set with +0x148 as one word)
+    unsigned char field_148;   // +0x148
+    unsigned char field_149;   // +0x149 0x48 after init
+    short field_14a;           // +0x14a a model index (-1: none)
+    unsigned char field_14c[4]; // +0x14c
+    int field_150;             // +0x150
+    float field_154;           // +0x154 1000.0 after init
+    float field_158;           // +0x158 -1001.0 after init
+    float field_15c;           // +0x15c 1.0 after init
+    void* field_160;           // +0x160 0xc41b18 after init
+    void* field_164;           // +0x164
+    short field_168;           // +0x168 script brain index (-1: none)
+    short field_16a;           // +0x16a (-1: none)
+    int field_16c;             // +0x16c
+    CEntity* field_170;        // +0x170
+    int field_174;             // +0x174
+    char pad_178[0x4];         // (size 0x17c: new CObject in 0x56c180)
 };
+typedef char CObject_size_check[sizeof(CObject) == 0x17c ? 1 : -1];
 
 class CPed;
 // the ped type's acquaintance bits (5 relations), copied from 0x625370 in the CPed ctor
 struct CPedAcquaintance {
     void SetAsAcquaintance(int how, unsigned bits); // 0x625800
+    int GetAcquaintances(int how);                  // 0x625320 bits[how]
     unsigned bits[5]; // +0x0
 };
 // CPed member at +0x50c (name unknown): the ped and 7 values cleared by its ctor
@@ -253,19 +337,20 @@ typedef char CPedMember_50c_size_check[sizeof(CPedMember_50c) == 0x20 ? 1 : -1];
 class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
     CPed(int pedType); // 0x6044a0
+    static void operator delete(void* p); // 0x600a00 back to the ped pool (0xc018a8)
     virtual ~CPed(); // 0x604a80 (stores the CPed and CAEPedAudioEntity vtables; slot 0: 0x6051b0)
     virtual void SetModelIndex(int id); // 0x600b20
     virtual void DeleteRwObject(); // 0x5fac90
     virtual void Vfunc10(); // 0x605200
     virtual void Vfunc14(int a0, int a1, int a2, int a3); // 0x5fff30
     virtual void Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5); // 0x5ff960
-    virtual bool Vfunc16(int a0, int a1); // 0x5ffbd0
+    virtual unsigned char Vfunc16(int a0, int a1); // 0x5ffbd0
     virtual void Vfunc17(); // 0x604f20
     virtual void Vfunc18(); // 0x603ae0
-    virtual void Vfunc19(); // 0x56a000
+    virtual bool Vfunc19(); // 0x56a000
     virtual void Vfunc20(int a0); // 0x5693f0
     virtual void Vfunc21(); // 0x603fc0
-    virtual void Vfunc22(int a0, int a1); // 0x5fe210
+    virtual int Vfunc22(int a0, int a1); // 0x5fe210 (returns a count of col points, see 0x55de60)
     virtual void Vfunc23(); // 0x600cb0
     virtual void Vfunc24(); // 0x5f1450
     virtual void Vfunc25(); // 0x5f0350
@@ -273,6 +358,18 @@ public:
     void Func_5fafd0();               // 0x5fafd0 clears flag 0x10 (sets 0x20)
     void Func_5fd600();               // 0x5fd600 clears flag 4 (sets 8) with a timer
     bool Func_5ff670();               // 0x5ff670
+    bool Func_5fb9a0();               // 0x5fb9a0
+    void Func_60c060(CEntity* by, float f, int a); // 0x60c060 (hit by a vehicle, from 0x55c9d0)
+    void Func_5fbed0();               // 0x5fbed0
+    void Func_5facb0(char* out);      // 0x5facb0 out+0x24 from field_518 (clamped to +-0.3)
+    void Func_5fadb0();               // 0x5fadb0
+    bool Func_5fb1d0();               // 0x5fb1d0
+    void Func_5fbe50();               // 0x5fbe50
+    void Func_602760(int a0);         // 0x602760
+    void Func_604e10();               // 0x604e10 gives the pending weapon (+0x710/+0x714) once its models are in
+    void Func_604eb0(int type, int ammo); // 0x604eb0 sets the pending weapon
+    void Func_5fc090(int a0);         // 0x5fc090
+    CObject* Func_6005e0(int model, char replace); // 0x6005e0 a new object held by the ped
     unsigned char GetWeaponSkill(int type); // 0x5ff890 (name from use: the skill argument of 0x7771e0)
     void Func_5ff940(int a0, char a1); // 0x5ff940
     void Func_5ff6a0(int model);      // 0x5ff6a0
@@ -286,6 +383,10 @@ public:
     int Func_602910();                // 0x602910
     unsigned char Func_602970();      // 0x602970 the current weapon's skill
     void Func_603e00(float a0);       // 0x603e00
+    void Func_6005e0(int model, bool a1); // 0x6005e0 (a held object model)
+    bool Func_5fbea0();               // 0x5fbea0 (members failing it leave their group)
+    bool IsPlayer();                  // 0x5fb9a0 m_pedType 0 or 1 (name from behaviour)
+    int Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138
     CAEPedSpeechAudioEntity m_speechAudio; // +0x294
@@ -388,18 +489,29 @@ public:
     CPlayerPed(int playerIndex, bool groupMember); // 0x62aad0
     virtual void Vfunc23(); // 0x626010
     void SetInitialState(bool groupMember); // 0x629e50
+    void Func_626cd0();                     // 0x626cd0
+    char* Func_6260e0();                    // 0x6260e0 the player's pad
+    void Func_626880();                     // 0x626880
 };
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
+    void Func_70b3a0(CPed* p);          // 0x70b3a0
+    void Func_70b4e0(CPed* p, int seat); // 0x70b4e0
+    void Func_70d1d0(unsigned char n);   // 0x70d1d0
+    void Func_70b6c0(CPed* p);          // 0x70b6c0
+    bool Func_70c4c0();                 // 0x70c4c0
+    bool Func_70f710();                 // 0x70f710
+    bool Func_70be30();                 // 0x70be30
+    bool Func_70be70();                 // 0x70be70
     virtual ~CVehicle();
     virtual void SetModelIndex(int id); // 0x710b50
     virtual void DeleteRwObject(); // 0x7104a0
     virtual void Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5); // 0x7106a0
-    virtual bool Vfunc16(int a0, int a1); // 0x70ad60
+    virtual unsigned char Vfunc16(int a0, int a1); // 0x70ad60
     virtual void Vfunc17(); // 0x7104f0
     virtual void Vfunc18(); // 0x70ad10
-    virtual void Vfunc19(); // 0x56a020
+    virtual bool Vfunc19(); // 0x56a020
     virtual void Vfunc20(int a0); // 0x569410
     virtual void Vfunc21(); // 0x6d4190
     virtual void Vfunc23(int a0); // 0x6f1060
@@ -455,7 +567,7 @@ public:
     virtual void Vfunc14(int a0, int a1, int a2, int a3); // 0x6d7e60
     virtual void Vfunc17(); // 0x6d8e40
     virtual void Vfunc18(); // 0x6d0760
-    virtual void Vfunc22(int a0, int a1); // 0x6db560
+    virtual int Vfunc22(int a0, int a1); // 0x6db560 (returns a count of col points, see 0x55de60)
     virtual void Vfunc23(int a0); // 0x6d05d0
     virtual void Vfunc24(int a0); // 0x6dbd20
     virtual void Vfunc25(int a0, int a1); // 0x6cfe00
@@ -509,7 +621,7 @@ public:
     virtual void Vfunc14(int a0, int a1, int a2, int a3); // 0x6ebac0
     virtual void Vfunc17(); // 0x6ebbd0
     virtual void Vfunc18(); // 0x6eca70
-    virtual void Vfunc22(int a0, int a1); // 0x6ecb00
+    virtual int Vfunc22(int a0, int a1); // 0x6ecb00 (returns a count of col points, see 0x55de60)
     virtual void Vfunc23(int a0); // 0x6e4d40
     virtual void Vfunc24(int a0); // 0x6ecef0
     virtual void Vfunc25(int a0, int a1); // 0x6e40f0

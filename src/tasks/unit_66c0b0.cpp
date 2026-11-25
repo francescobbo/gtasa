@@ -6,6 +6,38 @@ void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
+#include "Placeable.h"
+#include "PedGroup.h"
+
+// the ped intelligence's task manager (+0x4) as used here (placeholder; unit_6ac4b8.cpp)
+struct CTaskManager_66c {
+    CTask* Func_6ad8f0(int type);               // 0x6ad8f0 a task of that type, or null
+    void SetTask(CTask* t, int slot, int b);    // 0x6add10
+};
+CPed* FindPlayerPed_66c(int player);            // 0x560ee0
+void Func_541920(int a0, CVehicle* v, CPed* p); // 0x541920
+int Func_675900(CVehicle* v, int a1);           // 0x675900 seat index or -1
+int Func_675820(CVehicle* v, CPed* p);          // 0x675820
+void Func_675e30(CPed* p);                      // 0x675e30
+void Func_675e70(CVehicle* v, CPed* p, int a2); // 0x675e70
+void* EventNew_66c(int size);                   // 0x4bd3d0 CEvent operator new (event pool)
+struct CEventLeaderEnteredCarAsDriver_66c {     // CEventLeaderEnteredCarAsDriver (0x18)
+    CEvent* Construct(CVehicle* v);             // 0x493a30
+};
+struct CEventGroupEvent_66c {                   // CEventGroupEvent (0x14)
+    void Construct(CPed* p, CEvent* e);         // 0x4b5800
+    void Destruct();                            // 0x4b58a0
+    char b[0x14];
+};
+struct CEventCopCarBeingStolen_66c {            // CEventCopCarBeingStolen (0x18)
+    void Construct(CPed* p, CVehicle* v);       // 0x4b9060
+    void Destruct();                            // 0x4b9110
+    char b[0x18];
+};
+struct CEventGroup_66c {
+    void Add(void* ev, int b);                  // 0x4b2b30
+};
+CEventGroup_66c* GetEventGlobalGroup_66c();     // 0x4b31c0
 
 class CUnk_66c0b0 { // placeholder: class unknown (row 0x66c0b0)
 public:
@@ -17,6 +49,13 @@ public:
     char pad_14[0x4];
     int field_18; // +0x18
 };
+
+// 0x66c0b0
+CTaskSimpleCarSetPedInAsPassenger::CTaskSimpleCarSetPedInAsPassenger(CReferenced* veh, int a1, int a2)
+    : field_8(0), field_c(0), field_10(veh), field_14(a1), field_18(a2), field_1c(0), field_1d(0), field_1e(0) {
+    if (field_10)
+        field_10->AddReference(&field_10);
+}
 
 // 0x66c120
 int CTaskSimpleCarSetPedInAsPassenger::GetTaskType() { return 811; }
@@ -30,6 +69,13 @@ CTaskSimpleCarSetPedInAsPassenger::~CTaskSimpleCarSetPedInAsPassenger() {
         field_10->RemoveReference(&field_10);
         return;
     }
+}
+
+// 0x66c1a0
+CTaskSimpleCarSetPedInAsDriver::CTaskSimpleCarSetPedInAsDriver(CReferenced* veh, int a1)
+    : field_8(0), field_c(0), field_10(veh), field_14(a1), field_18(0), field_19(0), field_1a(0) {
+    if (field_10)
+        field_10->AddReference(&field_10);
 }
 
 // 0x66c210
@@ -309,6 +355,193 @@ CTask* CTaskSimpleCarWaitForDoorNotToBeInUse::Clone() { return new CTaskSimpleCa
 
 // 0x66f600
 CTask* CTaskComplexCarSlowBeDraggedOut::Clone() { return new CTaskComplexCarSlowBeDraggedOut(field_c, field_10, field_14); }
+
+// 0x6710e0 target: ??_GCTaskSimpleCarSetPedInAsPassenger@@UAEPAXI@Z
+
+// 0x671150
+bool CTaskSimpleCarSetPedInAsPassenger::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if ((ped->field_46c & 0x100) && parent)
+        parent->GetTaskType();
+    CEntity** veh = (CEntity**)&ped->field_58c;
+    if (*veh)
+        (*veh)->CleanUpOldReference((void**)veh);
+    *veh = (CEntity*)field_10;
+    ((CEntity*)field_10)->Func_568e60((void**)veh);
+    ped->field_46c |= 0x100;
+    float h = ped->field_558;
+    ped->field_55c = h;
+    if (ped->Func_5fb9a0()) {
+        ped->m_playerData[0x8d] = 1;
+        ((CPlayerPed*)ped)->Func_626cd0();
+    }
+    char* v = (char*)field_10;
+    if (ped->Func_5fb9a0() && !(v[0x42a] & 2)) {
+        v[0x42a] |= 2;
+        Func_541920(6, (CVehicle*)field_10, FindPlayerPed_66c(-1));
+    }
+    int seat;
+    if (((char*)field_10)[0x429] & 2) {
+        seat = -1;
+    } else {
+        seat = Func_675900((CVehicle*)field_10, field_14);
+        if (seat != -1) {
+            CPed* other = *(CPed**)((char*)field_10 + 0x464 + seat * 4);
+            if (other != ped && other
+                && !((CTaskManager_66c*)((char*)other->m_intelligence + 4))->Func_6ad8f0(704)
+                && !((CTaskManager_66c*)((char*)(*(CPed**)((char*)field_10 + 0x464 + seat * 4))->m_intelligence + 4))->Func_6ad8f0(824)
+                && !((CTaskManager_66c*)((char*)(*(CPed**)((char*)field_10 + 0x464 + seat * 4))->m_intelligence + 4))->Func_6ad8f0(705)
+                && !((CTaskManager_66c*)((char*)(*(CPed**)((char*)field_10 + 0x464 + seat * 4))->m_intelligence + 4))->Func_6ad8f0(826)) {
+                CTaskSimpleCarSetPedOut out(field_10, Func_675820((CVehicle*)field_10, *(CPed**)((char*)field_10 + 0x464 + seat * 4)), true);
+                out.field_11 = 1;
+                out.Vfunc7(*(CPed**)((char*)field_10 + 0x464 + seat * 4));
+            }
+        }
+    }
+    if (field_1c) {
+        CEntity* e = (CEntity*)field_10;
+        CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+        float x = pos->x, y = pos->y, z = pos->z;
+        if (ped->m_matrix) {
+            ped->m_matrix->pos.x = x;
+            ped->m_matrix->pos.y = y;
+            ped->m_matrix->pos.z = z;
+        } else {
+            ped->m_placement.x = x;
+            ped->m_placement.y = y;
+            ped->m_placement.z = z;
+        }
+    }
+    if (seat != -1)
+        ((CVehicle*)field_10)->Func_70b4e0(ped, seat);
+    else
+        ((CVehicle*)field_10)->Func_70b3a0(ped);
+    ped->Func_5fbed0();
+    ped->Func_5faca0(0);
+    ped->Vfunc23();
+    ped->m_flags &= ~1u;
+    if (*(short*)((char*)field_10 + 0x45c) == -1)
+        *(short*)((char*)field_10 + 0x45c) = 15000;
+    ped->SetPedState(50);
+    if (field_1d)
+        ((CVehicle*)field_10)->Func_70d1d0(field_1d);
+    if (field_1e)
+        ((char*)field_10)[0x485] -= field_1e;
+    ped->Func_602760(0);
+    if (((char*)field_10)[0x429] & 2)
+        ped->field_46c &= ~0x2000u;
+    else
+        ped->field_46c |= 0x2000;
+    Func_675e30(ped);
+    Func_675e70((CVehicle*)field_10, ped, 0);
+    if (!field_1c)
+        ((CUnk_6749a5*)field_18)->Func_677940(ped, (int)field_10, 0);
+    ((CTaskManager_66c*)((char*)ped->m_intelligence + 4))->SetTask(new CTaskSimpleCarDrive(field_10, field_18, 0), 4, 0);
+    return true;
+}
+
+// 0x6714c0 target: ??_GCTaskSimpleCarSetPedInAsDriver@@UAEPAXI@Z
+
+// 0x671530
+bool CTaskSimpleCarSetPedInAsDriver::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    CEntity** veh = (CEntity**)&ped->field_58c;
+    if (*veh)
+        (*veh)->CleanUpOldReference((void**)veh);
+    *veh = (CEntity*)field_10;
+    ((CEntity*)field_10)->Func_568e60((void**)veh);
+    CPed* driver = *(CPed**)((char*)field_10 + 0x460);
+    if (driver != ped && driver
+        && !((CTaskManager_66c*)((char*)driver->m_intelligence + 4))->Func_6ad8f0(704)
+        && !((CTaskManager_66c*)((char*)(*(CPed**)((char*)field_10 + 0x460))->m_intelligence + 4))->Func_6ad8f0(824)
+        && !((CTaskManager_66c*)((char*)(*(CPed**)((char*)field_10 + 0x460))->m_intelligence + 4))->Func_6ad8f0(705)
+        && !((CTaskManager_66c*)((char*)(*(CPed**)((char*)field_10 + 0x460))->m_intelligence + 4))->Func_6ad8f0(826)) {
+        CTaskSimpleCarSetPedOut out(field_10, Func_675820((CVehicle*)field_10, *(CPed**)((char*)field_10 + 0x460)), true);
+        out.field_11 = 1;
+        out.Vfunc7(*(CPed**)((char*)field_10 + 0x460));
+    }
+    float h = ped->field_558;
+    ped->field_55c = h;
+    if (field_18) {
+        CEntity* e = (CEntity*)field_10;
+        CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+        float x = pos->x, y = pos->y, z = pos->z;
+        if (ped->m_matrix) {
+            ped->m_matrix->pos.x = x;
+            ped->m_matrix->pos.y = y;
+            ped->m_matrix->pos.z = z;
+        } else {
+            ped->m_placement.x = x;
+            ped->m_placement.y = y;
+            ped->m_placement.z = z;
+        }
+    }
+    CPedGroup* g = FindPedGroupOf(ped);
+    if (g && g->membership.Func_6120d0(ped) && !g->intel.field_4) {
+        void* m = EventNew_66c(0x18);
+        CEvent* lev = m ? ((CEventLeaderEnteredCarAsDriver_66c*)m)->Construct((CVehicle*)field_10) : 0;
+        CEventGroupEvent_66c ge;
+        ge.Construct(ped, lev);
+        g->intel.AddEvent((CEvent*)&ge);
+        ge.Destruct();
+    }
+    ((CVehicle*)field_10)->Func_70b6c0(ped);
+    ped->field_46c |= 0x100;
+    if (ped->Func_5fb9a0()) {
+        ped->m_playerData[0x8d] = 1;
+        ((CPlayerPed*)ped)->Func_626cd0();
+    }
+    char* v = (char*)field_10;
+    if (ped->Func_5fb9a0() && !(v[0x42a] & 2)) {
+        v[0x42a] |= 2;
+        Func_541920(6, (CVehicle*)field_10, FindPlayerPed_66c(-1));
+    }
+    ped->Func_5fbed0();
+    ped->Func_5faca0(0);
+    ped->Vfunc23();
+    ped->m_flags &= ~1u;
+    if (*(short*)((char*)field_10 + 0x45c) == -1)
+        *(short*)((char*)field_10 + 0x45c) = 15000;
+    v = (char*)field_10;
+    if (!(v[0x42d] & 2))
+        v[0x428] |= 0x10;
+    else
+        v[0x428] &= ~0x10;
+    ped->SetPedState(50);
+    CEntity* ve = (CEntity*)field_10;
+    if (ped->Func_5fb9a0()) {
+        ve->m_status = 0;
+    } else if ((ve->m_typeStatus & 0xf8) != 0x10 || ped->m_createdBy == 2) {
+        if (*(int*)((char*)ve + 0x594) == 6)
+            ve->m_status = 7;
+        else
+            ve->m_status = 3;
+    }
+    if (field_19)
+        ((CVehicle*)field_10)->Func_70d1d0(field_19);
+    if (field_1a)
+        ((char*)field_10)[0x485] -= field_1a;
+    Func_675e30(ped);
+    Func_675e70((CVehicle*)field_10, ped, 1);
+    ped->Func_602760(0);
+    if (!(((char*)field_10)[0x429] & 2) || ((CEntity*)field_10)->m_modelIndex == 431)
+        ped->field_46c |= 0x2000;
+    else
+        ped->field_46c &= ~0x2000u;
+    CTask* drive;
+    if (!field_18)
+        drive = new CTaskSimpleCarDrive(field_10, field_14, 0);
+    else
+        drive = new CTaskSimpleCarDrive(field_10, 0, 0);
+    ((CTaskManager_66c*)((char*)ped->m_intelligence + 4))->SetTask(drive, 4, 0);
+    if (ped->Func_5fb9a0() && field_10 && ((CVehicle*)field_10)->Func_70c4c0()) {
+        CEventCopCarBeingStolen_66c ev;
+        ev.Construct(ped, (CVehicle*)field_10);
+        GetEventGlobalGroup_66c()->Add(&ev, 0);
+        ev.Destruct();
+    }
+    return true;
+}
 
 // 0x673540
 CTask* CTaskSimpleCarJumpOut::Clone() { return new CTaskSimpleCarJumpOut(field_10, field_18, field_20); }

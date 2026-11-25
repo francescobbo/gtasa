@@ -85,6 +85,17 @@ void SetAtomicModelId_7668b0(char* atomic, short id) {
     *(short*)(atomic + gAtomicIdOffset_94d87c) = id;
 }
 
+extern void* gModelInfos_766[]; // 0xb12818
+// the atomic's model info (plugin 0x253f200 model index), 0 without one
+// 0x7668f0
+void* GetAtomicModelInfo_7668f0(char* atomic) {
+    unsigned short id = *(unsigned short*)(atomic + gPlugin_94d87c);
+    if (id == 0xffff)
+        return 0;
+    return gModelInfos_766[(short)id];
+}
+
+
 // sets atomic flags
 // 0x766940
 void SetAtomicFlag_766940(char* atomic, unsigned short flag) { *(unsigned short*)(gPlugin_94d87c + atomic + 2) |= flag; }
@@ -135,12 +146,21 @@ void Func_766fe0(void* cam) {
     g_d1403c = (float)((a * 60.0) * (a * 60.0));
     g_d14038 = (float)((a * 70.0) * (a * 70.0));
 }
+// the hierarchy id of the atomic's frame
+// 0x7671c0
+int GetAtomicHierarchyId_7671c0(char* atomic) { return *(int*)(gPlugin_94d880 + *(char**)(atomic + 4)); }
+
 
 // frame hierarchy id (frame plugin at 0x94d880)
 // 0x7670f0
 void SetFrameHierarchyId_7670f0(char* frame, int id) { *(int*)(gPlugin_94d880 + frame) = id; }
 // 0x767110
 int GetFrameHierarchyId_767110(char* frame) { return *(int*)(gPlugin_94d880 + frame); }
+// the second int of plugin 0x253f201 (0xff after the ctor 0x767570)
+// 0x767200
+void SetClumpPluginInt_767200(char* obj, int v) { *(int*)(obj + gPlugin_94d884 + 4) = v; }
+// 0x767220
+int GetClumpPluginInt_767220(char* obj) { return *(int*)(obj + gPlugin_94d884 + 4); }
 
 // 0x767570
 void* Func_767570(void* obj, int, int) {

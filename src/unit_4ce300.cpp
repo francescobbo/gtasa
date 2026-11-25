@@ -36,6 +36,8 @@ public:
     void Func_4ceb70();
     void Func_4ceb90();
     void Func_4ceba0();
+    void Func_4ceb80(); // 0x4ceb80
+    void Func_4d1510(); // 0x4d1510
     void Func_4d0db0();
     int Func_4ce460(float a0);
     int field_0; // +0x0
@@ -74,6 +76,7 @@ public:
     void Func_4cf4c0(int); // 0x4cf4c0
     void Func_4d1040(int); // 0x4d1040
     void Vfunc16(int);
+    void Vfunc8(); // 0x4d0ef0
     char pad_4[0x18];
     int field_1c; // +0x1c
     char pad_20[0x14];
@@ -280,16 +283,20 @@ __declspec(noinline) void CBaseModelInfo::Vfunc6() { // kept out of line: 0x4ce3
     *(short*)(p + 0x12) = 0xc0;
 }
 
+void RemoveTxdRef_4ceb(int slot); // 0x766090
 // 0x4ceb60
 void CUnk_4ce300::Func_4ceb60() { field_a = -1; }
 
 // 0x4ceb70
 void CUnk_4ce300::Func_4ceb70() { AddTxdRef(field_a); }
 
+// one user less of the texture dictionary
+// 0x4ceb80
+void CUnk_4ce300::Func_4ceb80() { RemoveTxdRef_4ceb(field_a); }
+
 // 0x4ceb90
 void CUnk_4ce300::Func_4ceb90() { field_8++; AddTxdRef(field_a); }
 
-void RemoveTxdRef_4ceb(int slot); // 0x766090
 // one user less of the model and its dictionary
 // 0x4ceba0
 void CUnk_4ce300::Func_4ceba0() { field_8--; RemoveTxdRef_4ceb(field_a); }
@@ -404,6 +411,23 @@ extern char g_lit_bc3a20[]; // 0xbc3a20
 // 0x4cfac0
 int Func_4cfac0() { return (int)g_lit_bc3a20; }
 
+struct CModelVirt_4cfa { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual char GetModelType(); };
+extern CModelVirt_4cfa* gModelInfos_4cfa[20000]; // 0xb12818
+// vehicle model (type 6) of vehicle class 5 / 0
+// 0x4cfad0
+bool Func_4cfad0(int id) {
+    if (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && *(int*)((char*)gModelInfos_4cfa[id] + 0x3c) == 5)
+        return true;
+    return false;
+}
+
+// 0x4cfb10
+bool Func_4cfb10(int id) {
+    if (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && *(int*)((char*)gModelInfos_4cfa[id] + 0x3c) == 0)
+        return true;
+    return false;
+}
+
 // 0x4cfe20
 void CUnk_4ce300::Func_4cfe20(int a0) { field_0 = a0; }
 
@@ -437,6 +461,23 @@ void CUnk_4ce300::Func_4d0130(int a0) { field_0 = a0; }
 // 0x4d0db0
 void CUnk_4ce300::Func_4d0db0() { operator delete((void*)field_0); field_0 = 0; }
 
+struct CColModel_4d0ef0 {
+    ~CColModel_4d0ef0(); // 0x41a480
+    char b[0x30];
+};
+void ColModelDelete_4d0ef0(void* p); // 0x41a9c0
+// the clump's, then the hit col model (+0x34)
+// 0x4d0ef0
+void CPedModelInfo::Vfunc8() {
+    CClumpModelInfo::Vfunc8();
+    CColModel_4d0ef0* c = *(CColModel_4d0ef0**)&field_34;
+    if (c) {
+        c->~CColModel_4d0ef0();
+        ColModelDelete_4d0ef0(c);
+    }
+    field_34 = 0;
+}
+
 // 0x4d0f90
 int Func_4d0f90(int a0, CUnk_4ce300* p1) { p1->field_0++; return a0; }
 
@@ -452,6 +493,23 @@ int Func_4d1010(CUnk_4ce300_2* p0, CUnk_4ce300_2* p1) {
 extern char g_lit_916250[]; // 0x916250
 void Fn_lit_4cf2e0(); // 0x4cf2e0
 void Fn_lit_767db0(); // 0x767db0
+// steps the index +0x42 through [+0x3e, +0x40] (wrapping); -1 when the range is unset
+// 0x4d1510
+void CUnk_4ce300::Func_4d1510() {
+    short& cur = *(short*)((char*)this + 0x42);
+    short lo = *(short*)((char*)this + 0x3e);
+    if (lo >= 0) {
+        short hi = *(short*)((char*)this + 0x40);
+        if (hi >= 0) {
+            short i = ++cur;
+            if (i > hi || i < lo)
+                cur = lo;
+            return;
+        }
+    }
+    cur = -1;
+}
+
 // 0x4d1550
 void CPedModelInfo::Vfunc16(int a0) {
     Func_4cefb0(a0);
@@ -901,6 +959,36 @@ int CClumpModelInfo::Vfunc14() { return *(int*)((char*)this + 0x20); }
 
 void  RpSkinAtomicSetHAnimHierarchy_4cef(void* atomic, void* h);    // 0x7fbd30
 void* GetAnimHierarchyFromFrame_4cef(void* frame);                  // 0x761900
+void* GetFirstAtomic_4ceea0(void* clump); // 0x7616f0 (the atomic carrying the 2d effects)
+void  RpClumpDestroy_4ceea0(void* c);     // 0x77eb00
+void  RemoveAnimBlockRef_4ceea0(int i);   // 0x4de160
+struct CModelInfo_4ceea0 {
+    void Func_4ceb80();     // 0x4ceb80
+    void DeleteCollision(); // 0x4cec50
+};
+extern char* g_cc60d0_4ceea0; // 0xcc60d0: rw plugin offset of the 2d effects in a geometry
+// destroys the clump (its 2d effects leave the count +0xd), drops the txd / anim block refs and,
+// with flag 0x800, the collision
+// 0x4ceea0
+void CClumpModelInfo::Vfunc8() {
+    char* self = (char*)this;
+    void*& clump = *(void**)(self + 0x1c);
+    if (!clump)
+        return;
+    char* a = (char*)GetFirstAtomic_4ceea0(clump);
+    if (a) {
+        int* fx = *(int**)(g_cc60d0_4ceea0 + *(int*)(a + 0x18));
+        *(unsigned char*)(self + 0xd) -= fx ? *fx : 0;
+    }
+    RpClumpDestroy_4ceea0(clump);
+    clump = 0;
+    ((CModelInfo_4ceea0*)this)->Func_4ceb80();
+    if (Vfunc14() != -1)
+        RemoveAnimBlockRef_4ceea0(Vfunc14());
+    if (*(unsigned short*)(self + 0x12) & 0x800)
+        ((CModelInfo_4ceea0*)this)->DeleteCollision();
+}
+
 // gives every skinned atomic the hierarchy h (or its own frame's); stops after the first given one
 // 0x4cef30
 void* SetAtomicHierarchyCB_4cef30(char* atomic, void* h) {
@@ -1129,6 +1217,17 @@ void* FindFrameByNameAnyCB_4cf300(void* frame, void* data) {
     RwFrameForAllChildren_4cf(frame, FindFrameByNameAnyCB_4cf300, data);
     return d[1] ? 0 : frame;
 }
+struct CFrameSearch_4cf420 { int id; void* found; };
+// the frame with id under the clump's frame (callback 0x4cf3b0)
+// 0x4cf420
+void* Func_4cf420(void* clump, int id) {
+    CFrameSearch_4cf420 s;
+    s.id = id;
+    s.found = 0;
+    RwFrameForAllChildren_4cf(*(void**)((char*)clump + 4), FindFrameByIdCB_4cf3b0, &s);
+    return s.found;
+}
+
 // 0x4cf460
 void* GetFrameFromName_4cf460(char* clump, const char* name) {
     void* d[2] = {(void*)name, 0};

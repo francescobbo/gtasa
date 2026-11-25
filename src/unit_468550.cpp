@@ -33,6 +33,25 @@ int CTaskSimpleFinishBrain::GetTaskType() { return 1801; }
 void Func_468620(char a0) { g_9e2212 = a0; }
 
 extern char g_lit_ac02d0[]; // 0xac02d0
+// 75 entries of (type byte, handle) and a count byte at +600 (the mission entities at 0xb081a8)
+struct CMissionEntities_4687 {
+    void Add(int handle, char type); // 0x468700
+    void Remove(int handle, char type); // 0x46a570
+    struct { char type; char pad[3]; int handle; } e[0x4b];
+    unsigned char count; // +0x258
+};
+// first free entry
+// 0x468700
+void CMissionEntities_4687::Add(int handle, char type) {
+    for (unsigned short i = 0; i < 0x4b; i++)
+        if (!e[i].type) {
+            e[i].handle = handle;
+            e[i].type = type;
+            count++;
+            return;
+        }
+}
+
 // 0x468b90
 int CUnk_468550::Func_468b90(int a0) {
     if (field_dc) {
@@ -146,6 +165,50 @@ void CRunningScript::CollectParameters(short count) {
             *out = v;
         out++;
     }
+}
+
+// the next parameter's integer value without moving the instruction pointer (-1 for other types)
+// 0x469150
+int CRunningScript::PeekIntParam() {
+    char* p = ip;
+    unsigned char type = *p;
+    int v = -1;
+    ip = p + 1;
+    unsigned short a = *(unsigned short*)(p + 1);
+    switch (type) {
+    case 1:
+    case 6:
+        v = *(int*)(p + 1);
+        break;
+    case 2:
+        v = *(int*)(gScriptSpace + a);
+        break;
+    case 3:
+        v = isMission ? gMissionLocals[a] : locals[a];
+        break;
+    case 4:
+        v = (char)p[1];
+        break;
+    case 5:
+        v = (short)a;
+        break;
+    case 7:
+    case 8: {
+        unsigned short iv = *(unsigned short*)(p + 3);
+        int idx;
+        if (*(unsigned short*)(p + 5) & 0x8000)
+            idx = *(int*)(gScriptSpace + iv);
+        else
+            idx = isMission ? gMissionLocals[iv] : locals[iv];
+        if (type == 7)
+            v = *(int*)(gScriptSpace + idx * 4 + a);
+        else
+            v = *GetLocalArrayElement(a, idx, 1);
+        break;
+    }
+    }
+    ip = p;
+    return v;
 }
 
 // gScriptParams out to the next count variable parameters
@@ -361,6 +424,14 @@ extern unsigned char g_c97e28[20]; // 0xc97e28
 extern short g_c97e3c[20];         // 0xc97e3c
 extern unsigned char g_c97e64[20]; // 0xc97e64
 
+struct CObjectPool_46a { char* AtHandle(int h); char* objects; signed char* flags; }; // 0x19c per object
+// 0x46a0d0
+char* CObjectPool_46a::AtHandle(int h) {
+    if (flags[h >> 8] == (char)h)
+        return objects + (h >> 8) * 0x19c;
+    return 0;
+}
+
 // 0x46a130
 CDecisionMaker_46a130::CDecisionMaker_46a130() {
     for (int i = 0; i < 41; i++)
@@ -458,6 +529,41 @@ struct CUpsideDownCarCheck_46a {
     void UpdateTimers();
     char b[0x30];
 };
+
+struct CPool_46a5 { char* objects; signed char* flags; };
+extern CPool_46a5* gVehiclePool_46a5; // 0xc018ac
+extern CPool_46a5* gPedPool_46a5;     // 0xc018a8
+extern CPool_46a5* gObjectPool_46a5;  // 0xc018b4
+struct CPhysical_46a5 { char Func_468240(); void AddToMovingList(); }; // 0x468240, 0x5537f0
+// removes the entry (handle, type); a live entity loses its mission flag 0x40000 and goes back on the
+// moving list unless 0x468240 says no
+// 0x46a570
+void CMissionEntities_4687::Remove(int handle, char type) {
+    for (int i = 0; i < 0x4b; i++) {
+        if (e[i].type != type || e[i].handle != handle)
+            continue;
+        char* ent = 0;
+        int k = handle >> 8;
+        if (type == 1) {
+            if (gVehiclePool_46a5->flags[k] == (char)handle)
+                ent = gVehiclePool_46a5->objects + k * 0xa18;
+        } else if (type == 2) {
+            if (gPedPool_46a5->flags[k] == (char)handle)
+                ent = gPedPool_46a5->objects + k * 0x7c4;
+        } else if (type == 3) {
+            if (gObjectPool_46a5->flags[k] == (char)handle)
+                ent = gObjectPool_46a5->objects + k * 0x19c;
+        }
+        if (type && ent && (*(unsigned*)(ent + 0x1c) & 0x40000)) {
+            *(unsigned*)(ent + 0x1c) &= ~0x40000u;
+            if (!((CPhysical_46a5*)ent)->Func_468240())
+                ((CPhysical_46a5*)ent)->AddToMovingList();
+        }
+        e[i].handle = 0;
+        e[i].type = 0;
+        count--;
+    }
+}
 
 // upside-down car check (6 slots {vehicle handle, ms}): timer runs while the car is upside down
 // 0x46a690

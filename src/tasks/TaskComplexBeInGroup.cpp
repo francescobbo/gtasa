@@ -16,3 +16,6 @@ CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {
 
 // 0x655290
 int CTaskComplexBeInGroup::GetTaskType() { return 243; }
+
+// emitted with the vtable in this unit (outside the row)
+// 0x65bb90 target: ??_GCTaskComplexBeInGroup@@UAEPAXI@Z

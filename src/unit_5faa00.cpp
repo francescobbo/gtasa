@@ -68,6 +68,14 @@ public:
     void Func_638830(CUnk_5faa00*); // 0x638830
 };
 
+// 0x5faa00
+CEventSoundQuiet::~CEventSoundQuiet() {
+    if (field_14)
+        ((CReferenced*)field_14)->RemoveReference((CReferenced**)&field_14);
+}
+
+// 0x5faab0 target: ??_GCEventSoundQuiet@@UAEPAXI@Z
+
 // 0x5faa60
 int CEventSoundQuiet::GetEventType() { return 62; }
 
@@ -107,6 +115,33 @@ void CPed::DeleteRwObject() { CPhysical::DeleteRwObject(); }
 // 0x5faca0
 void CUnk_5faa00::Func_5faca0(int a0) { field_534 = a0; }
 
+// out+0x24 = field_518 clamped to -0.3..0.3, plus 1.0 for mission peds (created by 2), else plus 1.2
+// less 0.4 x the random seed / 32767
+// 0x5facb0
+void CPed::Func_5facb0(char* out) {
+    float v = *(float*)((char*)this + 0x518);
+    float c = v <= 0.3 ? v : 0.3f;
+    if (c >= -0.3)
+        c = v <= 0.3 ? v : 0.3f;
+    else
+        c = -0.3f;
+    if (m_createdBy == 2)
+        *(float*)(out + 0x24) = c + 1.0;
+    else
+        *(float*)(out + 0x24) = c + 1.2 - (unsigned short)m_randomSeed * 0.4 / 32767.0;
+}
+
+struct CAnimBlend_5fa { void* Next(); };                  // (0x4e09e0 below)
+char* GetFirstAnim_5fa(void* clump);                      // 0x4dbc50
+char* GetNextAnim_5fa(char* a);                           // 0x4e09e0
+// clears flag 1 (+0x2e) of the clump's anims that lack flag 0x10
+// 0x5fadb0
+void CPed::Func_5fadb0() {
+    for (char* a = GetFirstAnim_5fa(m_rwObject); a; a = GetNextAnim_5fa(a))
+        if (!(*(unsigned short*)(a + 0x2e) >> 4 & 1))
+            *(unsigned short*)(a + 0x2e) &= 0xfffe;
+}
+
 // 0x5fae60
 void CUnk_5faa00::Func_5fae60(float a0, int a1, char a2) {
     if ((unsigned)field_748 >= g_c0fd74 && !a2) {
@@ -143,6 +178,50 @@ bool CUnk_5faa00::Func_5fb160() {
     return true;
 }
 
+CPed* FindPlayerPed_5fb(int player);                       // 0x560ee0
+struct CPedGroupMembership_5fb { bool IsFollower(CPed* p); }; // 0x6120f0
+extern char gPedGroups_c96788[][0x2d4];                    // 0xc96788 (membership at +0)
+// false in a vehicle (flag 0x100), for a follower of the player's group and for peds created by 2 or 3
+// 0x5fb1d0
+bool CPed::Func_5fb1d0() {
+    if (field_46c & 0x100)
+        return false;
+    CPed* player = FindPlayerPed_5fb(-1);
+    if (((CPedGroupMembership_5fb*)gPedGroups_c96788[*(int*)(player->m_playerData + 0x38)])->IsFollower(this))
+        return false;
+    switch (m_createdBy) {
+    case 2:
+    case 3:
+        return false;
+    }
+    return true;
+}
+
+struct CModelInfoRefs_5fb { void RemoveRef(); };           // 0x4ceba0
+CModelInfoRefs_5fb* Func_7671c0_5fb(void* clump);          // 0x7671c0 the clump's model info
+void* GetFirstAtomic_5fb(void* clump);                     // 0x761690
+int   Func_7fbd60_5fb(void* geometry);                     // 0x7fbd60 (skin)
+void  RpClumpForAllAtomics_5fb(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
+void* AtomicRemoveAnimFromSkin_5fb(void* a, void* d);      // 0x762330
+void  RpClumpDestroy_5fb(void* c);                         // 0x77eb00
+// destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
+// 0x5fb240
+void CPed::Func_5fb240() {
+    void* clump = (void*)field_4f4[2];
+    if (!clump)
+        return;
+    Func_7671c0_5fb(clump)->RemoveRef();
+    void* a = GetFirstAtomic_5fb((void*)field_4f4[2]);
+    if (a && Func_7fbd60_5fb(*(void**)((char*)a + 0x18)) != 0)
+        RpClumpForAllAtomics_5fb((void*)field_4f4[2], AtomicRemoveAnimFromSkin_5fb, 0);
+    RpClumpDestroy_5fb((void*)field_4f4[2]);
+    field_4f4[2] = 0;
+    if (field_4f4[3]) {
+        *(char*)field_4f4[3] = 0;
+        field_4f4[3] = 0;
+    }
+}
+
 // 0x5fb2d0
 int CUnk_5faa00::Func_5fb2d0(int a0) { return Func_7771e0(a0, 1)->field_14; }
 
@@ -167,6 +246,40 @@ void CUnk_5faa00::Func_5fba40() { field_560 = field_59c->field_20; }
 
 // 0x5fba50
 CUnk_5faa00* Func_5fba50(int a0, CUnk_5faa00* p1) { p1->field_560 = p1->field_59c->field_20; return p1; }
+
+void WorldAdd_5fb(void* e); // 0x57c410
+// re-sets the model (index -1 first, so it is set up again), state 1 unless 50, re-adds to the world
+// 0x5fbe50
+void CPed::Func_5fbe50() {
+    short model = m_modelIndex;
+    m_modelIndex = -1;
+    SetModelIndex(model);
+    if (m_pedState != 0x32)
+        m_pedState = 1;
+    WorldAdd_5fb(this);
+    field_560 = *(float*)(m_pedStats + 0x20);
+}
+
+struct CTaskManager_5fc { void* FindTaskByType(int type); }; // 0x6ad8f0
+// a task's target: +8 of task 0x133/0x134/0x135, else +0xc of task 0x136 (0 without)
+struct CPedTasks_5fc { void* Func_5fc010(); }; // this: the ped
+// 0x5fc010
+void* CPedTasks_5fc::Func_5fc010() {
+    CPed* ped = (CPed*)this;
+    CTaskManager_5fc* tm = (CTaskManager_5fc*)((char*)ped->m_intelligence + 4);
+    char* t = (char*)tm->FindTaskByType(0x133);
+    if (!t) {
+        t = (char*)((CTaskManager_5fc*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x134);
+        if (!t)
+            t = (char*)((CTaskManager_5fc*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x135);
+    }
+    if (t)
+        return *(void**)(t + 8);
+    t = (char*)((CTaskManager_5fc*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x136);
+    if (t)
+        return *(void**)(t + 0xc);
+    return 0;
+}
 
 // 0x5fbea0
 int CUnk_5faa00::Func_5fbea0() {
@@ -193,3 +306,23 @@ void CUnk_5faa00::Func_5fbfa0() {
 
 // 0x5fc260
 unsigned char CUnk_5faa00::Func_5fc260(int a0) { return field_4[a0] & 127; }
+
+// position from the entity (its matrix, else the placement) when time is -1, time then now
+// 0x5fc2f0
+CEventSoundQuiet::CEventSoundQuiet(void* entity, float level, int time, CVector* pos) {
+    field_18 = level;
+    field_1c = time;
+    field_14 = entity;
+    field_20 = *pos;
+    if (entity)
+        ((CReferenced*)field_14)->AddReference((CReferenced**)&field_14);
+    if (field_1c == -1) {
+        field_1c = g_c0fd74;
+        CPlaceable* e = (CPlaceable*)field_14;
+        CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+        field_20 = *p;
+    }
+}
+
+// 0x5fc3a0
+CEvent* CEventSoundQuiet::CloneEditable() { return new CEventSoundQuiet(field_14, field_18, field_1c, &field_20); }

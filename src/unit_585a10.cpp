@@ -37,6 +37,27 @@ extern int   g_c2eff4_586;  // 0xc2eff4
 extern char  g_c30938_586[100]; // 0xc30938
 extern int   g_c3099c_586;  // 0xc3099c
 extern short g_c2eb08_586;  // 0xc2eb08: map zones in use
+// zone infos reset: flag bits +0xf (bits 0, 2 set; 3, 4 cleared; 5-7 cleared), +0x10 low nibble set,
+// gang densities +0..+9 and +0xa cleared
+// 0x585a10
+void Func_585a10() {
+    for (char* b = (char*)gZoneInfo_c2eff8; b < (char*)(gZoneInfo_c2eff8 + 380); b += 0x11) {
+        b[0x10] |= 0xf;
+        b[0xf] = b[0xf] & 0xe5 | 5;
+        b[0xa] = 0;
+        *(int*)b = 0;
+        *(int*)(b + 4) = 0;
+        *(short*)(b + 8) = 0;
+        b[0xf] &= 0x1f;
+    }
+}
+
+// whether the 600-unit map square of (x, y) has been visited (0xc30938, 10x10, rows from the top)
+// 0x585a70
+bool Func_585a70(float x, float y) {
+    return g_c30938_586[(unsigned char)((x + 3000.0) / 600.0) * 10 - (unsigned char)((3000.0 + y) / 600.0) + 9] != 0;
+}
+
 // the zone's info index (+0x1c): shared with an earlier zone of the same name, else a new one
 // 0x585ae0
 void AssignZoneInfo_585ae0(unsigned short z) {
@@ -113,6 +134,48 @@ char* GetZoneInfo_585e90(float* pos, char** zone) {
     return gZoneInfos_c2eff8[0];
 }
 
+
+extern unsigned char gGangColR_586[12]; // 0x944164
+extern unsigned char gGangColG_586[12]; // 0x944170
+extern unsigned char gGangColB_586[12]; // 0x94417c
+bool Func_446e80(char* info); // 0x446e80
+// zone infos' radar colour from their gang densities (the first three gangs): weighted average colour
+// (+0xb..+0xd), alpha +0xe = 3 * total clamped to 55..120, flag bit 5 of +0xf when shown
+// 0x585ee0
+void Func_585ee0(bool off) {
+    for (int k = 0; k < (unsigned short)g_c2eff0_586; k++) {
+        unsigned char* info = (unsigned char*)&gZoneInfo_c2eff8[k];
+        int r = 0, g = 0, b = 0, total = 0;
+        for (int i = 0; i < 10; i++)
+            if (i == 1 || i == 0 || i == 2) {
+                unsigned u = info[i];
+                r += gGangColR_586[i] * u;
+                g += gGangColG_586[i] * u;
+                total += u;
+                b += gGangColB_586[i] * u;
+            }
+        if (total && !off && Func_446e80((char*)info))
+            info[0xf] = info[0xf] & 0xbf | 0x20;
+        else
+            info[0xf] &= 0x9f;
+        int a = total * 3;
+        if (a > 120)
+            a = 120;
+        info[0xe] = (unsigned char)a;
+        if (total) {
+            unsigned char c = (unsigned char)a;
+            if (c <= 0x37)
+                c = 0x37;
+            info[0xe] = c;
+        }
+        if (total <= 1)
+            total = 1;
+        info[0xb] = (unsigned char)(r / total);
+        info[0xc] = (unsigned char)(g / total);
+        info[0xd] = (unsigned char)(b / total);
+    }
+}
+
 // 0x586120
 int Func_586120(unsigned short a0) { return (a0 << 5) + (int)g_lit_c2eb10; }
 
@@ -165,6 +228,26 @@ static void UpperZoneName_586(char* s) {
             *s -= 0x20;
 }
 // a zone from an IPL zone line: types 0/1 are navigation zones, 3 map zones (names upper-cased, 7 chars)
+float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
+extern char g_abbe24_586;   // 0xabbe24
+extern int gCurrArea_586;   // 0xbffbe4
+// the player's level (0xc3099c); outside interiors the map square under the player becomes visited
+// 0x5863a0
+void Func_5863a0() {
+    float pos[3];
+    FindPlayerCoors_560ce0(pos, -1);
+    g_c3099c_586 = GetLevelFromPosition_585c80(pos);
+    if (g_abbe24_586 || gCurrArea_586 || Func_585a70(pos[0], pos[1]))
+        return;
+    float x = pos[0] < 2999.0f ? pos[0] : 2999.0f;
+    float y = pos[1] < 2999.0f ? pos[1] : 2999.0f;
+    x = x > -2999.0f ? x : -2999.0f;
+    y = y > -2999.0f ? y : -2999.0f;
+    char row = (char)((y + 3000.0) / 600.0);
+    g_c2eff4_586++;
+    g_c30938_586[(unsigned char)((3000.0 + x) / 600.0) * 10 + (unsigned char)(9 - row)] = 1;
+}
+
 // 0x5864d0
 void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
                        char level, char* text) {
@@ -204,6 +287,33 @@ void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float
 
 // 0x586780
 void Func_586780() {}
+
+// index of the navigation zone named name (only for type 2), -1 otherwise
+// 0x586840
+int Func_586840(const char* name, int type) {
+    int key[2] = {0, 0};
+    strcpy((char*)key, name);
+    if (type == 2)
+        for (unsigned short i = 0; i < gNumNavigZones_c30934; i++)
+            if (*(int*)gNavigZones_c309a0[i] == key[0] && *(int*)(gNavigZones_c309a0[i] + 4) == key[1])
+                return i;
+    return -1;
+}
+
+extern unsigned gTimeMs_586; // 0xc0fd74
+// every 5 s outside interiors: 0x5863a0
+// 0x586900
+void Func_586900() {
+    static unsigned last = gTimeMs_586 - 5000;
+    if (gCurrArea_586) {
+        last = gTimeMs_586;
+        return;
+    }
+    if (gTimeMs_586 - last > 5000) {
+        Func_5863a0();
+        last = gTimeMs_586;
+    }
+}
 
 // 0x586990
 void CUnk_56061a::Func_586990(char a0) { field_1 = a0; }

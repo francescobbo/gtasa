@@ -4,10 +4,16 @@
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Placeable.h"
+struct CPathFind_699 {
+    CVector* Func_454540(CVector* out, int node, unsigned short seed); // 0x454540 a point at the node
+};
+extern CPathFind_699 gPaths_699; // 0x9e6a90
+extern unsigned gTimeMs_699; // 0xc0fd74
 void Func_4680f0(int); // 0x4680f0
 void Func_468190(int); // 0x468190
 extern int g_c0fd74; // 0xc0fd74
-int Func_60d670(int, int, int*, int*, int*, int*); // 0x60d670
+bool Func_60d670(int, int, int*, int*, int*, int*); // 0x60d670
 
 class CUnk_6939c0 { // placeholder: class unknown (row 0x6939c0)
 public:
@@ -47,7 +53,7 @@ public:
 
 class CUnk_6939c0_2 { // placeholder: class unknown (row 0x6939c0)
 public:
-    int Func_694580(int a0, int a1);
+    bool Func_694580(int a0, int a1);
     char pad_0[0x14];
     int field_14; // +0x14
     char pad_18[0x8];
@@ -81,7 +87,7 @@ CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity() {
 }
 
 // 0x694580
-int CUnk_6939c0_2::Func_694580(int a0, int a1) { return Func_60d670(a0, a1, &field_14, &field_20, &field_38, &field_2c); }
+bool CUnk_6939c0_2::Func_694580(int a0, int a1) { return Func_60d670(a0, a1, &field_14, &field_20, &field_38, &field_2c); }
 
 // 0x694980
 void CUnk_6939c0::Func_694980(int a0) { field_34 = a0; }
@@ -186,6 +192,33 @@ CTaskComplexFollowNodeRoute::~CTaskComplexFollowNodeRoute() {
     }
 }
 
+// 0x699480
+CTaskComplexWander::CTaskComplexWander(int moveState, char dir, char b, float r) {
+    char* p = (char*)this;
+    *(float*)(p + 0x14) = r;
+    *(int*)(p + 0xc) = moveState;
+    p[0x10] = dir;
+    *(unsigned short*)(p + 0x18) = 0xffff;
+    *(unsigned short*)(p + 0x1c) = 0xffff;
+    *(int*)(p + 0x20) = 0;
+    p[0x24] = (p[0x24] & 0xf0) | (b & 1);
+}
+
+// 0x699640
+CTaskComplexWanderGang::CTaskComplexWanderGang(int moveState, unsigned char dir, int time, bool b, float r)
+    : CTaskComplexWander(moveState, dir, b, r) {
+    field_28 = 0;
+    field_2c = 0;
+    field_30 = 0;
+    field_31 = 0;
+    field_34 = time;
+    field_2c = time;
+    field_28 = gTimeMs_699;
+    field_30 = 1;
+}
+
+// 0x6996e0 target: ??_GCTaskComplexWanderGang@@UAEPAXI@Z
+
 // 0x69ab60
 int CTaskComplexFollowPatrolRoute::GetTaskType() { return 931; }
 
@@ -197,6 +230,20 @@ void CUnk_6939c0::Func_69db40(int a0) { field_64 = g_c0fd74; field_68 = -1; fiel
 
 // 0x69dd20
 void CUnk_6939c0::Func_69dd20(CUnk_6939c0* p0) { field_44 = p0->field_4; field_48 = p0->field_8; field_4c = p0->field_c; }
+
+// 0x69f0e0
+void* CTaskComplexWander::Vfunc9(void* p) {
+    CPed* ped = (CPed*)p;
+    if (ped->field_46c & 0x100)
+        return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+    char* b = (char*)this;
+    Vfunc13(ped);
+    Vfunc14(ped, b[0x10], (int*)(b + 0x18), (int*)(b + 0x1c), (unsigned char*)(b + 0x10));
+    CVector tmp;
+    CVector pt = *gPaths_699.Func_454540(&tmp, *(int*)(b + 0x1c), ped->m_randomSeed);
+    pt.z = pt.z + 1.0;
+    return new CTaskSimpleGoToPoint(*(int*)(b + 0xc), &pt, *(float*)(b + 0x14), 0, 0);
+}
 
 // 0x69fb70
 void* CTaskComplexWanderProstitute::Vfunc9(void* p0) { return Func_69f0e0(p0); }

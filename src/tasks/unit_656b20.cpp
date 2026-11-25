@@ -101,8 +101,28 @@ bool CTaskSimpleStandUp::Vfunc7(void* p0) {
     return false;
 }
 
+// 0x65bad0
+CTaskComplexSequence::~CTaskComplexSequence() {
+    for (int i = 0; i < 8; i++) {
+        if (tasks[i])
+            delete tasks[i];
+        tasks[i] = 0;
+    }
+    field_c = 0;
+    field_30 = 0;
+    field_34 = 0;
+}
+
 // 0x65bb50
 void* CTaskComplexSequence::Vfunc8(void* p0) { return Func_654fe0(p0, &field_c, &field_34); }
+
+// 0x65bb70
+void* CTaskComplexSequence::Vfunc9(void* p) {
+    CTask** t = &tasks[field_c];
+    if (!*t)
+        return 0;
+    return (*t)->Clone();
+}
 
 // 0x65bbc0
 void* CTaskComplexBeInGroup::Vfunc10(void* p0) { Func_6554d0(p0); return Func_655420(p0); }
@@ -145,6 +165,8 @@ bool CTaskSimpleSitDown::Vfunc7(void* p0) {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_946bc8; // 0x946bc8
+// 0x65d3d0 target: ??_GCTaskComplexSequence@@UAEPAXI@Z
+
 // 0x89bf70 target: ??__Eg_ca5100@@YAXXZ
 float g_ca5100 = g_946bc8 * 10.0; // 0xca5100
 extern float g_94759c; // 0x94759c

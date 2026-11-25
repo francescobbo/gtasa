@@ -22,6 +22,119 @@ void Func_827260(void* m); // 0x827260 (RenderWare): matrix destroy
 void RwMatrixDestroy_827260(void* m); // 0x827260 (RenderWare)
 
 extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
+// Euler angles in the rotation order coded by `order` (bit 0 frame, bit 1 repetition, bit 2 parity,
+// bits 3-4 the first axis: K. Shoemake's encoding, Graphics Gems IV; the tables give the axis sequence)
+extern unsigned char gEulSafe_8b1c00[4]; // 0x8b1c00 {0, 1, 2, 0}
+extern unsigned char gEulNext_8b1bf8[4]; // 0x8b1bf8 {1, 2, 0, 1}
+// angles from the rotation part
+// 0x5b0b80
+void CMatrix::Func_5b0b80(float* x, float* y, float* z, unsigned order) {
+    float M[3][3];
+    M[0][0] = right.x;
+    M[0][1] = right.y;
+    M[0][2] = right.z;
+    M[1][0] = up.x;
+    M[1][1] = up.y;
+    M[1][2] = up.z;
+    M[2][0] = at.x;
+    M[2][1] = at.y;
+    M[2][2] = at.z;
+    unsigned f = order & 1;
+    unsigned s = (order >> 1) & 1;
+    unsigned n = (order >> 2) & 1;
+    unsigned i = gEulSafe_8b1c00[(order >> 3) & 3];
+    unsigned j = gEulNext_8b1bf8[i + n];
+    unsigned k = gEulNext_8b1bf8[i + 1 - n];
+    if (s == 1) {
+        float sy = sqrtf(M[i][j] * M[i][j] + M[i][k] * M[i][k]);
+        if (sy > 1.9073486328125e-06f) {
+            *x = atan2f(M[i][j], M[i][k]);
+            *y = atan2f(sy, M[i][i]);
+            *z = atan2f(M[j][i], -M[k][i]);
+        } else {
+            *x = atan2f(-M[j][k], M[j][j]);
+            *y = atan2f(sy, M[i][i]);
+            *z = 0.0f;
+        }
+    } else {
+        float cy = sqrtf(M[i][i] * M[i][i] + M[j][i] * M[j][i]);
+        if (cy > 1.9073486328125e-06f) {
+            *x = atan2f(M[k][j], M[k][k]);
+            *y = atan2f(-M[k][i], cy);
+            *z = atan2f(M[j][i], M[i][i]);
+        } else {
+            *x = atan2f(-M[j][k], M[j][j]);
+            *y = atan2f(-M[k][i], cy);
+            *z = 0.0f;
+        }
+    }
+    if (n == 1) {
+        *x = -*x;
+        *y = -*y;
+        *z = -*z;
+    }
+    if (f == 1) {
+        float t = *x;
+        *x = *z;
+        *z = t;
+    }
+}
+
+// rotation part from angles (inverse of 0x5b0b80)
+// 0x5b0e10
+void CMatrix::Func_5b0e10(float x, float y, float z, unsigned order) {
+    float M[3][3];
+    unsigned f = order & 1;
+    unsigned s = (order >> 1) & 1;
+    unsigned n = (order >> 2) & 1;
+    unsigned i = gEulSafe_8b1c00[(order >> 3) & 3];
+    unsigned j = gEulNext_8b1bf8[i + n];
+    unsigned k = gEulNext_8b1bf8[i + 1 - n];
+    if (f == 1) {
+        float t = x;
+        x = z;
+        z = t;
+    }
+    if (n == 1) {
+        x = -x;
+        y = -y;
+        z = -z;
+    }
+    float ci = cosf(x), cj = cosf(y), ch = cosf(z);
+    float si = sinf(x), sj = sinf(y), sh = sinf(z);
+    float cc = ci * ch, cs = ci * sh, sc = si * ch, ss = si * sh;
+    if (s == 1) {
+        M[i][i] = cj;
+        M[i][j] = sj * si;
+        M[i][k] = sj * ci;
+        M[j][i] = sj * sh;
+        M[j][j] = -cj * ss + cc;
+        M[j][k] = -cj * cs - sc;
+        M[k][i] = -sj * ch;
+        M[k][j] = cj * sc + cs;
+        M[k][k] = cj * cc - ss;
+    } else {
+        M[i][i] = cj * ch;
+        M[i][j] = sj * sc - cs;
+        M[i][k] = sj * cc + ss;
+        M[j][i] = cj * sh;
+        M[j][j] = sj * ss + cc;
+        M[j][k] = sj * cs - sc;
+        M[k][i] = -sj;
+        M[k][j] = cj * si;
+        M[k][k] = cj * ci;
+    }
+    right.x = M[0][0];
+    right.y = M[0][1];
+    right.z = M[0][2];
+    up.x = M[1][0];
+    up.y = M[1][1];
+    up.z = M[1][2];
+    at.x = M[2][0];
+    at.y = M[2][1];
+    at.z = M[2][2];
+}
+
 // 0x5b10e0
 void Func_5b10e0() {
     for (int i = 0; i < 0x100; i++) {
@@ -71,6 +184,10 @@ void CMatrix::UpdateRwMatrix(float* rw) {
     rw[14] = pos.z;
     RwMatrixUpdate_5b1(rw);
 }
+
+// copies the rows and the two words after them (0x40 bytes)
+// 0x5b1230
+void CMatrix::Func_5b1230(CMatrix* m) { memcpy(this, m, 0x40); }
 
 // 0x5b1250
 CMatrix* CMatrix::Func_5b1250(CMatrix* p0) {
@@ -169,6 +286,118 @@ void CMatrix::SetTranslate(float a0, float a1, float a2) {
 // 0x5b13d0
 void CMatrix::SetTranslateOnly(float a0, float a1, float a2) { pos.x = a0; pos.y = a1; pos.z = a2; }
 
+// re-orthonormalises the rotation: at = |right x up|, right = |up x at|, up = at x right
+// 0x5b1920
+void CMatrix::Func_5b1920() {
+    float ax = up.z * right.y - up.y * right.z;
+    float ay = right.z * up.x - right.x * up.z;
+    float az = up.y * right.x - up.x * right.y;
+    float k = 1.0f / sqrtf(ay * ay + ax * ax + az * az);
+    ax *= k;
+    ay *= k;
+    az *= k;
+    float rx = up.y * az - ay * up.z;
+    float ry = ax * up.z - up.x * az;
+    float rz = up.x * ay - ax * up.y;
+    k = 1.0f / sqrtf(ry * ry + rx * rx + rz * rz);
+    rx *= k;
+    ry *= k;
+    rz *= k;
+    right.x = rx;
+    right.y = ry;
+    right.z = rz;
+    up.x = ay * rz - az * ry;
+    up.y = az * rx - ax * rz;
+    up.z = ax * ry - ay * rx;
+    at.x = ax;
+    at.y = ay;
+    at.z = az;
+}
+
+// out = inverse of the rigid transform m (transposed rotation, -R^T pos); returns out
+// 0x5b1b70
+CMatrix* Func_5b1b70(CMatrix* m, CMatrix* out) {
+    out->pos.x = 0.0f;
+    out->pos.y = 0.0f;
+    out->pos.z = 0.0f;
+    out->right.x = m->right.x;
+    out->right.y = m->up.x;
+    out->right.z = m->at.x;
+    out->up.x = m->right.y;
+    out->up.y = m->up.y;
+    out->up.z = m->at.y;
+    out->at.x = m->right.z;
+    out->at.y = m->up.z;
+    out->at.z = m->at.z;
+    out->pos.x += m->pos.x * out->right.x;
+    out->pos.y += out->right.y * m->pos.x;
+    out->pos.z += out->right.z * m->pos.x;
+    out->pos.x += m->pos.y * out->up.x;
+    out->pos.y += m->pos.y * out->up.y;
+    out->pos.z += m->pos.y * out->up.z;
+    out->pos.x += out->at.x * m->pos.z;
+    out->pos.y += m->pos.z * out->at.y;
+    out->pos.z += m->pos.z * out->at.z;
+    out->pos.x *= -1.0;
+    out->pos.y *= -1.0;
+    out->pos.z *= -1.0;
+    return out;
+}
+
+// position plus the right and up rows scaled to signed bytes (* 127)
+struct CCompressedMatrix_5b1 {
+    void Compress(CMatrix* m);   // 0x5b1d30
+    CVector pos;                 // +0x0
+    signed char right[3];        // +0xc
+    signed char up[3];           // +0xf
+};
+// 0x5b1d30
+void CCompressedMatrix_5b1::Compress(CMatrix* m) {
+    right[0] = (signed char)(m->right.x * 127.0);
+    right[1] = (signed char)(m->right.y * 127.0);
+    right[2] = (signed char)(m->right.z * 127.0);
+    up[0] = (signed char)(m->up.x * 127.0);
+    up[1] = (signed char)(m->up.y * 127.0);
+    up[2] = (signed char)(m->up.z * 127.0);
+    pos.x = m->pos.x;
+    pos.y = m->pos.y;
+    pos.z = m->pos.z;
+}
+
+// rows back from the attached rw matrix
+// 0x5b1db0
+void CMatrix::Func_5b1db0() {
+    float* rw = m_attached;
+    right.x = rw[0];
+    right.y = rw[1];
+    right.z = rw[2];
+    up.x = rw[4];
+    up.y = rw[5];
+    up.z = rw[6];
+    at.x = rw[8];
+    at.y = rw[9];
+    at.z = rw[10];
+    pos.x = rw[12];
+    pos.y = rw[13];
+    pos.z = rw[14];
+}
+
+// the attached rw matrix from the rows (when there is one)
+// 0x5b1e00
+void CMatrix::Func_5b1e00() {
+    if (m_attached)
+        UpdateRwMatrix(m_attached);
+}
+
+// assignment: rows plus the two words after them, then the attached rw matrix updated
+// 0x5b1e10
+CMatrix* CMatrix::Func_5b1e10(CMatrix* m) {
+    memcpy(this, m, 0x40);
+    if (m_attached)
+        UpdateRwMatrix(m_attached);
+    return this;
+}
+
 // rotation about z only (the translation is kept)
 // 0x5b1f00
 void CMatrix::SetRotateZOnly(float h) {
@@ -184,6 +413,42 @@ void CMatrix::SetRotateZOnly(float h) {
     at.z = 1.0f;
 }
 
+// rotation about x, translation cleared
+// 0x5b1f60
+void CMatrix::SetRotateX(float a) {
+    float c = cosf(a), s = sinf(a);
+    right.x = 1.0f;
+    right.y = 0.0f;
+    right.z = 0.0f;
+    up.x = 0.0f;
+    up.y = c;
+    up.z = s;
+    at.x = 0.0f;
+    at.y = -s;
+    at.z = c;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+}
+
+// rotation about y, translation cleared
+// 0x5b1fd0
+void CMatrix::SetRotateY(float a) {
+    float c = cosf(a), s = sinf(a);
+    right.x = c;
+    right.y = 0.0f;
+    right.z = -s;
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    at.x = s;
+    at.y = 0.0f;
+    at.z = c;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+}
+
 // rotation about z, translation cleared
 // 0x5b2040
 void CMatrix::SetRotateZ(float h) {
@@ -197,6 +462,26 @@ void CMatrix::SetRotateZ(float h) {
     at.x = 0.0f;
     at.y = 0.0f;
     at.z = 1.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+}
+
+// rotation from angles about x, y and z, translation cleared
+// 0x5b20b0
+void CMatrix::SetRotateXYZ(float x, float y, float z) {
+    float cx = cosf(x), sx = sinf(x);
+    float cy = cosf(y), sy = sinf(y);
+    float cz = cosf(z), sz = sinf(z);
+    right.x = cy * cz - sy * sx * sz;
+    right.y = sz * cy + cz * sx * sy;
+    right.z = -cx * sy;
+    up.x = -sz * cx;
+    up.y = cz * cx;
+    up.z = sx;
+    at.x = sx * sz * cy + sy * cz;
+    at.y = sy * sz - cz * sx * cy;
+    at.z = cx * cy;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
@@ -220,6 +505,27 @@ void CMatrix::SetRotate(const float* q) {
     at.z = 1.0f - (y2 * y + xx2);
 }
 
+// rows into the rw matrix, then RwMatrixUpdate; returns rw
+// 0x5b23e0
+float* CMatrix::Func_5b23e0(float* rw) {
+    *(CVector*)&rw[0] = right;
+    *(CVector*)&rw[4] = up;
+    *(CVector*)&rw[8] = at;
+    CVector* p = &pos;
+    *(CVector*)&rw[12] = *p;
+    RwMatrixUpdate_5b1(rw);
+    return rw;
+}
+
+// the copy ctor's body: nothing attached, rows plus the two words after them
+// 0x5b2440
+CMatrix* CMatrix::Func_5b2440(CMatrix* m) {
+    m_attached = 0;
+    m_ownsAttached = 0;
+    memcpy(this, m, 0x40);
+    return this;
+}
+
 // Attaches to a RenderWare matrix (destroying an owned previous one) and copies its rows.
 // 0x5b2470
 void CMatrix::Attach(float* rw, bool o) {
@@ -232,6 +538,41 @@ void CMatrix::Attach(float* rw, bool o) {
             (&right.x)[r * 4 + c] = rw[r * 4 + c];
 }
 
+// out = the inverse of m (through a local built by 0x5b1b70), returned by value
+// 0x5b2530
+CMatrix* Func_5b2530(CMatrix* out, CMatrix* m) {
+    CMatrix t;
+    t.m_attached = 0;
+    t.m_ownsAttached = 0;
+    CMatrix* r = Func_5b1b70(m, &t);
+    out->m_attached = 0;
+    out->m_ownsAttached = 0;
+    memcpy(out, r, 0x40);
+    if (t.m_ownsAttached && t.m_attached)
+        RwMatrixDestroy_827260(t.m_attached);
+    return out;
+}
+
+// out = a * b (b's rows and position through a), returned by value
+// 0x5b2590
+CMatrix* Func_5b2590(CMatrix* out, CMatrix* a, CMatrix* b) {
+    out->m_attached = 0;
+    out->m_ownsAttached = 0;
+    out->right.x = a->right.x * b->right.x + a->up.x * b->right.y + a->at.x * b->right.z;
+    out->right.y = a->right.y * b->right.x + a->up.y * b->right.y + b->right.z * a->at.y;
+    out->right.z = a->right.z * b->right.x + a->up.z * b->right.y + b->right.z * a->at.z;
+    out->up.x = b->up.y * a->up.x + b->up.x * a->right.x + a->at.x * b->up.z;
+    out->up.y = b->up.x * a->right.y + a->up.y * b->up.y + a->at.y * b->up.z;
+    out->up.z = b->up.x * a->right.z + a->up.z * b->up.y + a->at.z * b->up.z;
+    out->at.x = b->at.y * a->up.x + b->at.x * a->right.x + a->at.x * b->at.z;
+    out->at.y = b->at.x * a->right.y + a->up.y * b->at.y + a->at.y * b->at.z;
+    out->at.z = b->at.x * a->right.z + a->up.z * b->at.y + a->at.z * b->at.z;
+    out->pos.x = b->pos.y * a->up.x + b->pos.x * a->right.x + a->at.x * b->pos.z + a->pos.x;
+    out->pos.y = b->pos.x * a->right.y + a->up.y * b->pos.y + a->at.y * b->pos.z + a->pos.y;
+    out->pos.z = b->pos.x * a->right.z + b->pos.y * a->up.z + a->at.z * b->pos.z + a->pos.z;
+    return out;
+}
+
 // 0x5b2770 target: ??0CMatrix@@QAE@PAM_N@Z
 CMatrix::CMatrix(float* rw, bool owns) {
     m_attached = 0;
@@ -241,8 +582,27 @@ CMatrix::CMatrix(float* rw, bool owns) {
 // quaternion (x, y, z, w) from the rotation part of a matrix (m[0..10], rows of 4)
 struct CQuaternion_5b2 {
     void Set(const float* m);
+    void Get(float* m); // 0x5b27a0
+    void Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float theta, float invSinTheta, float t); // 0x5b2ff0
     float x, y, z, w;
 };
+// the rotation part of the rw matrix from the quaternion (columns first)
+// 0x5b27a0
+void CQuaternion_5b2::Get(float* m) {
+    float x2 = x + x, y2 = y + y, z2 = z + z;
+    float xx2 = x2 * x;
+    float wx2 = w * x2;
+    m[0] = 1.0f - (y * y2 + z * z2);
+    m[4] = y2 * x - z2 * w;
+    m[8] = y2 * w + z2 * x;
+    m[1] = z2 * w + y2 * x;
+    m[5] = 1.0f - (xx2 + z * z2);
+    m[9] = y * z2 - wx2;
+    m[2] = z2 * x - y2 * w;
+    m[6] = y * z2 + wx2;
+    m[10] = 1.0f - (y * y2 + xx2);
+}
+
 // 0x5b2b10
 void CQuaternion_5b2::Set(const float* m) {
     float t = m[10] + (m[0] + m[5]);
@@ -281,6 +641,32 @@ void CQuaternion_5b2::Set(const float* m) {
     w = k * (m[1] - m[4]);
     x = (m[8] + m[2]) * k;
     y = (m[9] + m[6]) * k;
+}
+
+// spherical interpolation from a to b by t (theta = their angle, 1/sin(theta) given); b when theta is 0,
+// the shorter way round past pi/2
+// 0x5b2ff0
+void CQuaternion_5b2::Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float theta, float invSinTheta, float t) {
+    if (theta == 0.0f) {
+        x = b->x;
+        y = b->y;
+        z = b->z;
+        w = b->w;
+        return;
+    }
+    float wa, wb;
+    if (theta > 1.5707963705062866) {
+        theta = (float)(3.1415927410125732 - theta);
+        wa = sinf((1.0f - t) * theta) * invSinTheta;
+        wb = -sinf(theta * t) * invSinTheta;
+    } else {
+        wa = sinf((1.0f - t) * theta) * invSinTheta;
+        wb = sinf(theta * t) * invSinTheta;
+    }
+    x = a->x * wa + b->x * wb;
+    y = b->y * wb + a->y * wa;
+    z = b->z * wb + a->z * wa;
+    w = b->w * wb + a->w * wa;
 }
 
 // 0x5b3160
@@ -339,6 +725,21 @@ void CVector::Normalise() {
         z *= inv;
     } else
         x = 1.0f;
+}
+
+// to unit length, returning the old length (x = 1 and 1 when zero)
+// 0x5b33f0
+float CVector::NormaliseAndMag() {
+    float lenSq = y * y + x * x + z * z;
+    if (lenSq > 0.0f) {
+        float inv = 1.0f / sqrtf(lenSq);
+        x *= inv;
+        y *= inv;
+        z *= inv;
+        return 1.0f / inv;
+    }
+    x = 1.0f;
+    return 1.0f;
 }
 
 // 0x5b34b0

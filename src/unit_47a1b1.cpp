@@ -456,6 +456,42 @@ struct CCamera_488 {
     void SetCameraDirectlyBehindForFollowPed(); // 0x518480
 };
 extern CCamera_488 gCamera_488;                 // 0xbfc448
+extern char* gObjects_abc350[20]; // 0xabc350
+// adds (or with remove, takes out) an object (+0x2e clear) in the list
+// 0x486690
+void UpdateObjectList_486690(char* obj, char remove) {
+    if (obj[0x2e])
+        return;
+    bool found = false;
+    unsigned short i = 0;
+    do {
+        if (found)
+            break;
+        if (gObjects_abc350[i] == obj)
+            found = true;
+        else
+            i++;
+    } while (i < 20);
+    if (found) {
+        if (remove)
+            gObjects_abc350[i] = 0;
+        return;
+    }
+    if (remove)
+        return;
+    i = 0;
+    do {
+        if (found)
+            break;
+        if (!gObjects_abc350[i])
+            found = true;
+        else
+            i++;
+    } while (i < 20);
+    if (found)
+        gObjects_abc350[i] = obj;
+}
+
 // commands 800-899; written lazily: a command not written yet stops at its original case label
 // 0x4867a0
 char CRunningScript::ProcessCommands800To899(int command) {

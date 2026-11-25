@@ -2,18 +2,350 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
 
 int GetAnimBlockIndex_6b2(const char* name); // 0x4ddac0
 extern unsigned gTimeMs_6b2;                 // 0xc0fd40 (previous frame time)
 // 0x6b23a0
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
-    char* b = (char*)this;
-    *(int*)(b + 0x14) = 0;
-    *(int*)(b + 8) = GetAnimBlockIndex_6b2("playidles");
-    *(unsigned*)(b + 0xc) = gTimeMs_6b2;
-    *(int*)(b + 0x10) = 0;
-    *(int*)(b + 0x18) = 0;
+    field_14 = 0.0f;
+    field_8 = GetAnimBlockIndex_6b2("playidles");
+    field_c = gTimeMs_6b2;
+    field_10 = 0;
+    field_18 = 0;
 }
 
 // 0x6b2410
 int CTaskSimplePlayerOnFoot::GetTaskType() { return 0; }
+
+#include "Placeable.h"
+#include "tasks/TaskPlaceholders.h"
+#include "Event.h"
+#include <math.h>
+extern float g_8a2444; // 0x8a2444
+void Func_775fa0(int pedType); // 0x775fa0
+struct CCameraView_6b2 {
+    bool Func_518770(); // 0x518770
+    void Func_5171e0(); // 0x5171e0
+};
+extern CCameraView_6b2 gCamera_6b2; // 0xbfc448
+// the ped's task manager (intelligence + 4): the secondary task in a slot
+struct CTaskManagerView_6b2 {
+    int Func_6ad9d0(int slot); // 0x6ad9d0
+};
+struct CPedIntelligenceView_6b2 {
+    char* Func_61d2d0(); // 0x61d2d0 a task of the ped (its +0x25 byte is read)
+    char* Func_61d310(); // 0x61d310 a task of the ped (its +0x30 entity is read)
+};
+struct CPadView_6b3 {
+    void Func_54fce0();  // 0x54fce0 +0x120 = now (last touched)
+    int Func_54fcf0();   // 0x54fcf0 now - +0x120
+    short Func_550650(); // 0x550650 left stick x
+    short Func_550700(); // 0x550700 left stick y
+    bool Func_5511d0();  // 0x5511d0
+    bool Func_551150();  // 0x551150
+    bool Func_5511a0();  // 0x5511a0
+    bool Func_5510a0();  // 0x5510a0
+    char pad_0[0x2a];
+    short field_2a;      // +0x2a
+    char pad_2c[0x10e - 0x2c];
+    short field_10e;     // +0x10e
+};
+struct CPlayerPedView_6b2 {
+    CPadView_6b3* Func_6260e0(); // 0x6260e0 the player's pad
+};
+struct CPedIntelligenceView_6b3 {
+    void* Func_61d390(int a0); // 0x61d390
+    void Func_61d5d0(int a0);  // 0x61d5d0
+};
+struct CPlayerPedView_6b5 {
+    float Func_6272f0(int type); // 0x6272f0
+    void Func_627780();          // 0x627780
+    void Func_626880();          // 0x626880
+};
+struct CAnimGroupView_6b5 {
+    char* Func_4d8190(int id); // 0x4d8190 the group's anim (its +0x10 is compared)
+    char pad[0x14];
+};
+extern CAnimGroupView_6b5* g_bc612c; // 0xbc612c the anim groups
+struct CSurfaceInfosView_6b5 {
+    bool Func_577010(int surface); // 0x577010
+};
+extern CSurfaceInfosView_6b5 gSurfaceInfos_6b5; // 0xc0c750
+struct CTaskManagerView_6b5 {
+    CTask* Func_6ad8d0(); // 0x6ad8d0 the first primary task
+    void Func_6add10(CTask* t, int slot, int unused); // 0x6add10 SetTask
+};
+struct CWeaponInfoView_6b5 {
+    char pad[0x18];
+    unsigned flags; // +0x18
+};
+CWeaponInfoView_6b5* Func_7771e0(int type, int skill); // 0x7771e0 the weapon info
+float Func_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float Func_54ca40(float a);                                // 0x54ca40 limit the angle
+bool Func_444bb0(CPed* ped, CVector dir, float f);         // 0x444bb0
+bool Func_6c0940(CPed* ped);                               // 0x6c0940
+extern float g_bfc598;  // 0xbfc598 camera orientation
+extern float g_c0fd50;  // 0xc0fd50 time step
+extern float g_8a1dcc;  // 0x8a1dcc
+extern unsigned char g_bfc4a1; // 0xbfc4a1 the active camera
+extern char g_bfc5c8[]; // 0xbfc5c8 camera mode (short), 0x238 per camera
+// anim blocks (0x20 each from 0xbd4b90): +0x10 loaded, +0x14 first anim, +0x18 count
+struct CAnimBlock_6b3 {
+    char pad_0[0x10];
+    char loaded;  // +0x10
+    char pad_11[3];
+    int first;    // +0x14
+    int count;    // +0x18
+    int pad_1c;
+};
+extern CAnimBlock_6b3 gAnimBlocks_bd4b90[]; // 0xbd4b90
+extern char gAnims_bc6130[][0x18];          // 0xbc6130 the anim hierarchies
+extern int g_c100d0;    // 0xc100d0
+extern int g_c10260;    // 0xc10260
+extern char g_bfc485;   // 0xbfc485
+extern int g_949288;    // 0x949288 the last idle anim
+extern int g_ca6d64;    // 0xca6d64 time of the last idle anim
+extern float g_8a3ed4;  // 0x8a3ed4
+extern float g_8a251c;  // 0x8a251c
+extern float g_8a23c4;  // 0x8a23c4
+extern unsigned g_c0fd74; // 0xc0fd74
+CUnk_4d8050* Func_4dbc50(void* clump);      // 0x4dbc50 the clump's first anim
+CUnk_4d8050* Func_4e09e0(CUnk_4d8050* a);   // 0x4e09e0 the next one
+void Func_40a060(int id);                  // 0x40a060
+void Func_408b00(int id, int flags);       // 0x408b00
+int Func_407320(int lo, int hi);           // 0x407320 random int in [lo, hi)
+float Func_56f540(unsigned short stat);    // 0x56f540
+
+static inline CTask* Secondary_6b2(CPed* ped) {
+    return (CTask*)((CTaskManagerView_6b2*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(0);
+}
+
+// 0x6b2430
+bool CTaskSimplePlayerOnFoot::Vfunc6(void* p, int priority, void* e) {
+    CPed* ped = (CPed*)p;
+    CEvent* ev = (CEvent*)e;
+    bool r = false;
+    if (priority == 2) {
+        *(float*)(ped->m_playerData + 0x14) = 0.0f;
+        Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, g_8a2444);
+        r = true;
+    } else if (priority == 1) {
+        if (!Secondary_6b2(ped)) {
+            r = true;
+        } else {
+            if (ev) {
+                if (ev->GetEventPriority() < 0x3d)
+                    return false;
+                if (ev->GetEventType() == 9) {
+                    if (Secondary_6b2(ped)->GetTaskType() == 0x3fa || (((char*)ev)[0x25] & 2))
+                        Secondary_6b2(ped)->Vfunc6(ped, 1, ev);
+                    r = true;
+                    goto tail;
+                }
+            }
+            if (!Secondary_6b2(ped)) {
+                r = true;
+            } else {
+                r = Secondary_6b2(ped)->Vfunc6(ped, 1, ev);
+                if (r != true)
+                    return r;
+            }
+        }
+    } else {
+        return false;
+    }
+tail:
+    if (!ped->field_71c && !(ped->m_playerData[0x34] & 8) && !gCamera_6b2.Func_518770())
+        return r;
+    if (!ev || (ev->GetEventType() != 9 && ev->GetEventType() != 0x42))
+        return r;
+    if (ev->GetEventType() == 9 && !(((char*)ev)[0x40] && ((char*)ev)[0xc])) {
+        if (ped->field_fc)
+            return r;
+        if (!(((char*)ev)[0x25] & 2)) {
+            int w = *(int*)((char*)ev + 0x1c);
+            if (w <= 0x2f || w == 0x34)
+                return r;
+        }
+    }
+    gCamera_6b2.Func_5171e0();
+    Func_775fa0(ped->m_pedType);
+    if (ped->field_71c)
+        ((CEntity*)ped->field_71c)->CleanUpOldReference((void**)&ped->field_71c);
+    ped->field_71c = 0;
+    return r;
+}
+
+// idle anims: after 10 s without input one of 4 random "playidles" anims (block streamed in)
+// 0x6b3ee0
+void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
+    CPed* ped = (CPed*)p;
+    CPadView_6b3* pad = ((CPlayerPedView_6b2*)ped)->Func_6260e0();
+    if (g_c100d0 && g_c10260)
+        return;
+    if (g_bfc485 || (ped->field_46c & 0x4000000) || (ped->field_478 & 2)
+        || ((CPedIntelligenceView_6b3*)ped->m_intelligence)->Func_61d390(0) || pad->field_10e
+        || ped->field_534 > 1 || (ped->m_animGroup != 0x36 && ped->m_animGroup != 0x37 && ped->m_animGroup != 0x38))
+        pad->Func_54fce0();
+    CAnimBlock_6b3* block = &gAnimBlocks_bd4b90[field_8];
+    int anims[8];
+    anims[0] = 0x105;
+    anims[1] = 0x31;
+    anims[2] = 0x106;
+    anims[3] = 0x31;
+    anims[4] = 0x107;
+    anims[5] = 0x31;
+    anims[6] = 0x108;
+    anims[7] = 0x31;
+    int idle = pad->Func_54fcf0();
+    if (idle <= 10000) {
+        if (block->loaded) {
+            Func_40a060(field_8 + 0x63e7);
+            for (CUnk_4d8050* a = Func_4dbc50(ped->m_rwObject); a; a = Func_4e09e0(a))
+                if ((a->field_2e >> 9) & 1)
+                    a->field_1c = g_8a3ed4;
+        }
+        g_ca6d64 = 0;
+        return;
+    }
+    Func_408b00(field_8 + 0x63e7, 2);
+    if (!block->loaded)
+        return;
+    for (CUnk_4d8050* a = Func_4dbc50(ped->m_rwObject); a; a = Func_4e09e0(a)) {
+        int i = (*(char**)((char*)a + 0x14) - gAnims_bc6130[0]) / 0x18;
+        if (i >= block->first && i < block->count + block->first)
+            return;
+    }
+    if (ped->field_46c & 0xc)
+        return;
+    if (idle - g_ca6d64 <= 20000)
+        return;
+    int n;
+    do
+        n = Func_407320(0, 4);
+    while (g_949288 == n);
+    CUnk_4d8050* a = Func_4de870(ped->m_rwObject, anims[n * 2 + 1], anims[n * 2], g_8a251c);
+    a->field_2e |= 0x200;
+    g_ca6d64 = idle;
+    g_949288 = n;
+    if (0.0f != Func_56f540(0x12f) && g_c0fd74 > 1200000)
+        ped->Func_60bd00(0x150, 0, g_8a23c4, 0, 0, 0);
+}
+
+// the walk control from the stick (move blend, heading from the camera), sprint/jump states
+// 0x6b50f0
+void CTaskSimplePlayerOnFoot::Func_6b50f0(void* p, char noJump) {
+    CPed* ped = (CPed*)p;
+    float camHeading = g_bfc598;
+    char* pd = ped->m_playerData;
+    *(float*)(pd + 0xc) = 0.0f;
+    *(float*)(pd + 0x10) = 0.0f;
+    CPadView_6b3* pad = ((CPlayerPedView_6b2*)ped)->Func_6260e0();
+    float x = (float)pad->Func_550650();
+    float y = (float)pad->Func_550700();
+    float len = (float)sqrt(y * y + x * x);
+    float speed = len / 60.0;
+    if (ped->field_fc)
+        speed = 0.0f;
+    if (pad->field_2a && speed > 1.0f) {
+        speed = 1.0f;
+    } else if (!(speed > 0.0f)) {
+        *(float*)(ped->m_playerData + 0x14) = 0.0f;
+        goto weapon;
+    }
+    {
+        float h = Func_54cae0(0.0f, 0.0f, -x, y) - camHeading;
+        h = Func_54ca40(h);
+        ped->field_55c = h;
+        float c = (float)cos(h);
+        float sn = (float)sin(h);
+        CVector dir;
+        dir.x = -sn;
+        dir.y = c;
+        dir.z = 0.0f;
+        if (!Func_444bb0(ped, dir, 0.0f)) {
+            *(float*)(ped->m_playerData + 0x14) = 0.0f;
+            goto weapon;
+        }
+        float step = g_c0fd50 * 0.07f;
+        float* blend = (float*)(ped->m_playerData + 0x14);
+        if (speed - *blend > step)
+            *blend = step + *blend;
+        else if (-step > speed - *blend)
+            *blend = *blend - step;
+        else
+            *blend = speed;
+    }
+weapon:
+    if (!((Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)) {
+        int v = ped->field_568;
+        if (!v || !(*(unsigned*)(v + 0x40) & 4) || (*(unsigned*)(v + 0x40) & 8)) {
+            CPedIntelligenceView_6b3* in = (CPedIntelligenceView_6b3*)ped->m_intelligence;
+            if (!in->Func_61d390(0) || !*(int*)((char*)in->Func_61d390(0) + 0x38)) {
+                CAnimGroupView_6b5* g = &g_bc612c[ped->m_animGroup];
+                if (!ped->m_playerData[0x84] && !gSurfaceInfos_6b5.Func_577010(((unsigned char*)ped)[0xba])
+                    && *(int*)(g->Func_4d8190(1) + 0x10) != *(int*)(g->Func_4d8190(2) + 0x10)) {
+                    if (((CPlayerPedView_6b5*)ped)->Func_6272f0(0) >= g_8a1dcc)
+                        ped->field_534 = 7;
+                } else if (pad->Func_5511d0()) {
+                    ped->field_534 = 6;
+                }
+            }
+        }
+    }
+    ((CPlayerPedView_6b5*)ped)->Func_627780();
+    Func_4e07c0(ped->m_rwObject, 0xb);
+    Func_4e07c0(ped->m_rwObject, 0xc);
+    if (pad->Func_551150() && Func_6c0940(ped)) {
+        if (noJump)
+            goto idle;
+        ((CPedIntelligenceView_6b3*)ped->m_intelligence)->Func_61d5d0(0);
+    } else if (noJump) {
+        goto idle;
+    }
+    if (!(ped->field_46c & 0x200) && !((Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)
+        && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->field_fc) {
+        unsigned short mode = *(unsigned short*)(g_bfc5c8 + g_bfc4a1 * 0x238);
+        if (mode != 7 && mode != 8 && mode != 0x33 && mode != 0x22 && mode != 0x2d && mode != 0x2e) {
+            ((CPlayerPedView_6b5*)ped)->Func_626880();
+            CTaskManagerView_6b5* tm = (CTaskManagerView_6b5*)((char*)ped->m_intelligence + 4);
+            if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0xd3)
+                tm->Func_6add10(new CTaskComplexJump(0), 3, 0);
+        }
+    }
+idle:
+    Func_6b3ee0(ped);
+    *(unsigned*)((char*)ped + 0x528) |= 8;
+}
+
+// 0x6b5570
+bool CTaskSimplePlayerOnFoot::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!((CPlayerPedView_6b2*)ped)->Func_6260e0()) {
+        field_c = gTimeMs_6b2;
+        return false;
+    }
+    bool b = ped->field_534 >= 4;
+    if (ped->m_weapons[ped->m_currentWeaponSlot].type == 9) {
+        CPedIntelligenceView_6b2* in = (CPedIntelligenceView_6b2*)ped->m_intelligence;
+        if (in->Func_61d2d0() && in->Func_61d2d0()[0x25] == 4)
+            b = true;
+    }
+    ped->Func_5faca0(1);
+    CPedIntelligenceView_6b2* in = (CPedIntelligenceView_6b2*)ped->m_intelligence;
+    if (ped->field_46c & 0x4000000)
+        Func_6b4c50(ped);
+    else if (in->Func_61d2d0() && !b)
+        Func_6b4150(ped);
+    else if (in->Func_61d310() && *(int*)(in->Func_61d310() + 0x30)
+             && !((*(unsigned*)(*(char**)(in->Func_61d310() + 0x30) + 0x18) >> 1) & 1))
+        Func_6b4900(ped);
+    else
+        Func_6b50f0(ped, 0);
+    Func_6b2610(ped);
+    field_c = gTimeMs_6b2;
+    return false;
+}
+
+// 0x6b8270 target: ??_GCTaskSimplePlayerOnFoot@@UAEPAXI@Z

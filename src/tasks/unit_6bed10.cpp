@@ -7,6 +7,8 @@ void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
 extern int g_c0fd74; // 0xc0fd74
+#include <stdlib.h>
+#include "Placeable.h"
 
 class CUnk_6bed10 { // placeholder: class unknown (row 0x6bed10)
 public:
@@ -72,6 +74,8 @@ CTaskSimpleShakeFist::~CTaskSimpleShakeFist() {
 // 0x6bee00
 CUnk_6bed10* Func_6bee00(int a0, CUnk_6bed10* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }
 
+// 0x6bee20 target: ??0CTaskSimpleFacial@@QAE@HH@Z
+
 // 0x6bee50
 int CTaskSimpleFacial::GetTaskType() { return 303; }
 
@@ -98,8 +102,57 @@ int Func_6bee70(int a0) {
     }
 }
 
+// 0x6beee0
+CTaskComplexFacial::CTaskComplexFacial() {
+    field_10 = -1;
+    field_18 = -1;
+    field_c = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 100.0) > 70;
+    *(short*)&field_d = 0;
+}
+
 // 0x6bef40
 int CTaskComplexFacial::GetTaskType() { return 305; }
+
+// 0x6bf1d0
+void* CTaskComplexFacial::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!ped->Func_5fbea0() && field_8->Vfunc6(ped, 2, 0))
+        return new CTaskSimplePause(5000);
+    if (field_e && field_8->Vfunc6(ped, 1, 0)) {
+        *(short*)&field_d = 0;
+        return new CTaskSimplePause(5000);
+    }
+    if (!Func_4e07c0(ped->m_rwObject, 0xc)) {
+        if (field_d && field_8->Vfunc6(ped, 1, 0)) {
+            field_d = 0;
+            return new CTaskSimplePause(5000);
+        }
+        if (field_10 != -1) {
+            bool replace;
+            if (field_8->GetTaskType() == 0x12f && ((CTaskSimpleFacial*)field_8)->field_14 == field_10) {
+                CTaskSimpleFacial* f = (CTaskSimpleFacial*)field_8;
+                int d = field_14;
+                f->field_8 = g_c0fd74;
+                f->field_c = d;
+                *(char*)&f->field_10 = 1;
+                replace = false;
+            } else {
+                replace = true;
+            }
+            int type = field_10;
+            field_10 = -1;
+            if (replace)
+                return new CTaskSimpleFacial(type, field_14);
+        }
+    } else {
+        CUnk_4d8050* a = Func_4e07c0(ped->m_rwObject, 0xa0);
+        field_18 = -1;
+        field_d = 1;
+        if (!a)
+            return new CTaskSimpleFacial(7, 0);
+    }
+    return field_8;
+}
 
 // 0x6bf420
 int CUnk_6bed10::Func_6bf420(int a0, int a1, int a2, int a3) { field_10 = a0; field_14 = a1; field_18 = a2; field_1c = a3; return a2; }
@@ -168,6 +221,10 @@ CTask* CTaskSimpleShakeFist::Clone() { return new CTaskSimpleShakeFist(); }
 
 // 0x6c0bf0
 CTask* CTaskComplexFacial::Clone() { return new CTaskComplexFacial(); }
+
+// 0x6c1290 target: ??_GCTaskSimpleFacial@@UAEPAXI@Z
+
+// 0x6c1500 target: ??_GCTaskComplexFacial@@UAEPAXI@Z
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

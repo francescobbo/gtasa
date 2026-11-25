@@ -4,6 +4,7 @@
 // (tools/lowhang). Members are only what matched code proves; slot names: see the base headers.
 #include "EventEditableResponse.h"
 #include "Referenced.h"
+#include "Vector.h"
 class COwned;
 // Three floats copied as a unit (ctor arguments by reference); placeholder name.
 struct Vec3 {
@@ -12,7 +13,11 @@ struct Vec3 {
 
 class CEventAcquaintancePed : public CEventEditableResponse { // vtable 0x8a4d34
 public:
+    CEventAcquaintancePed(CReferenced* ped); // 0x4b7090
     ~CEventAcquaintancePed();
+    bool Vfunc5(void* ped);                  // 0x4b72b0
+    bool Vfunc6(void* group);                // 0x4b71e0
+    bool TakesPriorityOver(CEvent* other);   // 0x4b7160
     int Vfunc3();
     void* Vfunc10();
     bool Vfunc15();
@@ -21,8 +26,13 @@ public:
 
 class CEventAcquaintancePedDislike : public CEventAcquaintancePed { // vtable 0x8b77cc
 public:
+    CEventAcquaintancePedDislike(CReferenced* ped) : CEventAcquaintancePed(ped) {}
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
+    ~CEventAcquaintancePedDislike() {}
     int GetEventType();
     int GetEventPriority();
+    CEvent* CloneEditable();
 };
 
 class CEventAcquaintancePedHate : public CEventAcquaintancePed { // vtable 0x8a2194
@@ -40,8 +50,13 @@ public:
 
 class CEventAcquaintancePedLike : public CEventAcquaintancePed { // vtable 0x8b7784
 public:
+    CEventAcquaintancePedLike(CReferenced* ped) : CEventAcquaintancePed(ped) {}
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
+    ~CEventAcquaintancePedLike() {}
     int GetEventType();
     int GetEventPriority();
+    CEvent* CloneEditable();
 };
 
 class CEventAcquaintancePedRespect : public CEventAcquaintancePed { // vtable 0x8b773c
@@ -60,12 +75,16 @@ public:
 
 class CEventAttractor : public CEventEditableResponse { // vtable 0x8a4c94
 public:
+    CEventAttractor(char* effect, CReferenced* entity, bool b); // 0x4b6bc0
     ~CEventAttractor();
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
-    char pad_14[0x4];
-    CReferenced* field_18; // +0x18
+    bool Vfunc5(void* ped);         // 0x4b6d20
+    CEvent* CloneEditable();        // 0x4c0170
+    char* field_14;        // +0x14 the attractor's 2d effect (type byte +0x34, position at +0)
+    CReferenced* field_18; // +0x18 the entity holding it
+    bool field_1c;         // +0x1c
 };
 
 class CEventBuildingCollision : public CEvent { // vtable 0x8a4754
@@ -201,12 +220,16 @@ public:
 
 class CEventGroupEvent : public CEvent { // vtable 0x8a48ec
 public:
+    CEventGroupEvent(CReferenced* ped, COwned* ev); // 0x4b5800
     ~CEventGroupEvent();
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
     bool Vfunc5(void* p);
+    CEvent* Clone();        // 0x4bfa70
+    bool Vfunc6(void* group); // 0x4b5910
     float Vfunc12();
+    bool Func_4b5930(CEvent* other); // 0x4b5930 (inner event type checks)
     CReferenced* field_c; // +0xc
     COwned* field_10; // +0x10, deleted in the dtor
 };
@@ -281,6 +304,8 @@ public:
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    CEvent* Clone();        // 0x4c0460
+    bool Vfunc5(void* ped); // 0x4b84f0
 };
 
 class CEventInWater : public CEvent { // vtable 0x8a4fcc
@@ -404,13 +429,21 @@ public:
 
 class CEventPedCollisionWithPed : public CEvent { // vtable 0x8a46bc
 public:
+    CEventPedCollisionWithPed(short a, float b, CReferenced* ped, CVector* v1, CVector* v2, short c, short d); // 0x4b41c0
     ~CEventPedCollisionWithPed();
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    CEvent* Clone();        // 0x4bf7b0
+    bool Vfunc5(void* ped); // 0x4b4340
     bool TakesPriorityOver(CEvent*);
-    char pad_c[0x8];
-    CReferenced* field_14; // +0x14
+    short field_c;         // +0xc
+    float field_10;        // +0x10
+    CReferenced* field_14; // +0x14 the other ped
+    CVector field_18;      // +0x18
+    CVector field_24;      // +0x24
+    short field_30;        // +0x30
+    short field_32;        // +0x32
 };
 
 class CEventPedCollisionWithPlayer : public CEventPedCollisionWithPed { // vtable 0x8b7664
@@ -455,12 +488,15 @@ public:
 
 class CEventPlayerCommandToGroup : public CEventEditableResponse { // vtable 0x8a532c
 public:
+    CEventPlayerCommandToGroup(int cmd, CReferenced* target); // 0x4b9dc0
+    ~CEventPlayerCommandToGroup();                            // 0x4b9e60
     int Vfunc3();
     bool Vfunc5(void* p);
+    bool Vfunc6(void* group); // 0x4b9ec0
     void* Vfunc10();
     bool TakesPriorityOver(CEvent* other);
-    char pad_14[0x4];
-    void* field_18; // +0x18
+    int field_14;          // +0x14 the command
+    CReferenced* field_18; // +0x18
 };
 
 class CEventPlayerCommandToGroupAttack : public CEventPlayerCommandToGroup { // vtable 0x8b739c
@@ -514,10 +550,14 @@ public:
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    CEventPotentialWalkIntoPed(CReferenced* ped, CVector* pos, int moveState); // 0x4b5f30
+    bool Vfunc5(void* ped);         // 0x4b6050
+    CEvent* CloneEditable();        // 0x4bfcd0
     void* Vfunc10();
     bool TakesPriorityOver(CEvent*);
-    char pad_14[0xc];
+    CVector field_14;      // +0x14
     CReferenced* field_20; // +0x20
+    int field_24;          // +0x24 (1: the event never applies, 0x4b6050)
 };
 
 class CEventPotentialWalkIntoVehicle : public CEventEditableResponse { // vtable 0x8a497c
@@ -539,13 +579,22 @@ public:
     int Vfunc3();
 };
 
+class CTask;
 class CEventScriptCommand : public CEvent { // vtable 0x8a4e64
 public:
+    CEventScriptCommand(int a, CTask* task, bool b); // 0x4b82d0
     ~CEventScriptCommand();
     int GetEventType();
+    int GetEventPriority();                // 0x4b8400
     int Vfunc3();
-    char pad_c[0x4];
-    COwned* field_10; // +0x10, deleted in the dtor
+    CEvent* Clone();                       // 0x4bec10
+    bool Vfunc5(void* ped);                // 0x4b83d0
+    bool TakesPriorityOver(CEvent* other); // 0x4b8490
+    int Vfunc14(void* p);                  // 0x4b8390
+    virtual CTask* Vfunc16();              // 0x4b8370 slot 16: a copy of the task (or 0)
+    int field_c;      // +0xc
+    COwned* field_10; // +0x10 the task, deleted in the dtor
+    bool field_14;    // +0x14
 };
 
 class CEventScriptedAttractor : public CEventAttractor { // vtable 0x8b76f4
@@ -693,12 +742,20 @@ public:
 
 class CEventSoundQuiet : public CEventEditableResponse { // vtable 0x8b6ea4
 public:
+    CEventSoundQuiet(void* entity, float level, int time, CVector* pos); // 0x5fc2f0
+    ~CEventSoundQuiet();                          // 0x5faa00
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
+    CEvent* CloneEditable();                      // 0x5fc3a0
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    bool Vfunc5(void* ped); // 0x4bcf60
     void* Vfunc10();
     bool Vfunc15();
     float Vfunc12();
     void* field_14; // +0x14
     float field_18; // +0x18
+    int field_1c;   // +0x1c time
+    CVector field_20; // +0x20 position
 };

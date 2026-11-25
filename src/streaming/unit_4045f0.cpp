@@ -33,6 +33,17 @@ extern CIplPool_405a00* gIplPool_95bbbc_404; // 0x95bbbc
 extern void** gLodArrays_95bb18[]; // 0x95bb18
 extern int gNumLodArrays_95bb10;   // 0x95bb10
 
+extern CVector gIplExtraPosV_95bbc8;    // 0x95bbc8
+extern bool gIplExtraPosPendingB_95bb14; // 0x95bb14
+// an extra position whose IPLs are kept required (0x405270)
+// 0x4045f0
+void SetIplExtraPos_4045f0(const CVector* pos) {
+    gIplExtraPosV_95bbc8 = *pos;
+    gIplExtraPosPendingB_95bb14 = true;
+}
+// 0x404620
+void ClearIplExtraPos_404620() { gIplExtraPosPendingB_95bb14 = false; }
+
 // IPL def (0x34): rect +0, interior +0x2c, loaded +0x2d, required +0x2e, ignore +0x2f, ignore when
 // deleted +0x30
 extern int gIplRequestArea_95bb08; // 0x95bb08
@@ -119,6 +130,9 @@ char* CPedPool_404::AtHandle(int h) {
         return objects + (h >> 8) * 0x7c4;
     return 0;
 }
+
+// 0x404b30
+CVector* CPlaceable::GetPosition() { return m_matrix ? &m_matrix->pos : (CVector*)&m_placement; }
 
 // IPL slot by name (-1 if none)
 // 0x404ba0
@@ -370,6 +384,41 @@ void LoadIpls_405270(float x, float y, float z, char noLookAhead) {
         gIplExtraPosPending_95bb14 = 0;
 }
 
+struct CCamera_4054 { int Func_517530(); };       // 0x517530
+extern CCamera_4054 gCamera_4054;                // 0xbfc448
+struct CMenuMgr_4054 { void ShowMessage(const char* key, int a, int b); }; // 0x58cfd0
+extern CMenuMgr_4054 gMenu_4054;                 // 0xc33938
+void SuspendCounter_4054();                      // 0x57a7e0
+void ResumeCounter_4054();                       // 0x57a810
+extern float gIplLoadMargin_8a1be0;              // 0x8a1be0
+struct CStreamingInfo_4054 { char d[0x10]; unsigned char loadState; char pad[3]; };
+extern CStreamingInfo_4054 gStreamingInfo_4054[]; // 0x95c8a0
+// IPLs around pos (in the player's area) that are required and not loaded are loaded right away
+// 0x4054f0
+void LoadIplsNow_4054f0(float* pos) {
+    if (gIplLoadingDisabled_95c796)
+        return;
+    if (FindPlayerPed_404(-1) && (unsigned char)FindPlayerPed_404(-1)[0x2f] != gCurrArea_404)
+        return;
+    SetIplsRequired_404760(pos, -1);
+    for (int i = 1; i < 0x100; i++) {
+        CIplDef_405* d = gIplPool_95bbbc_404->flags[i].free ? 0 : &gIplPool_95bbbc_404->objects[i];
+        char* b = (char*)d;
+        if (!d || b[0x2f] || !b[0x2e])
+            continue;
+        float v[2] = {pos[0], pos[1]};
+        if (((CRect*)d)->IsPointInside(v, gIplLoadMargin_8a1be0) && gStreamingInfo_4054[i + 0x62a7].loadState != 1) {
+            RequestModel_405(i + 0x62a7, 0x18);
+            if (!gCamera_4054.Func_517530())
+                gMenu_4054.ShowMessage("LOADCOL", 0, 0);
+            SuspendCounter_4054();
+            LoadAllRequestedModels_40fc00(true);
+            ResumeCounter_4054();
+        }
+        b[0x2e] = 0;
+    }
+}
+
 // IPL slots 1..255 without bounds yet: loaded once (and removed again) to compute them, or their
 // bounds taken from the cache; then put in the quad tree
 // 0x405870
@@ -392,6 +441,15 @@ void LoadMissingIplBounds_405870() {
             gIplQuadTree_404->AddItem(d, d);
         }
     }
+}
+
+// the slot's IPL requested (as a mission file) and marked ignored by the automatic loading
+// 0x405950
+void RequestIplAndIgnore_405950(int slot) {
+    CIplDef_405* d = gIplPool_95bbbc_404->flags[slot].free ? 0 : &gIplPool_95bbbc_404->objects[slot];
+    RequestModel_405(slot + 0x62a7, 8);
+    d->field_2f = 1;
+    d->field_30 = 0;
 }
 
 // 0x405a00

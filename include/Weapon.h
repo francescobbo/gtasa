@@ -1,6 +1,8 @@
 #pragma once
 // Weapons (names ours unless noted). Fields only as far as matched code proves them.
 class CPed;
+class CEntity;
+struct CVector;
 
 // weapon info record: 80 of 0x70 at 0xd164e8 (GetWeaponInfo_7771e0)
 struct CWeaponInfo {
@@ -20,6 +22,8 @@ CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
 class CWeapon {
 public:
     CWeapon();       // 0x444ba0 (fx fields cleared)
+    CWeapon(int type, int ammo); // 0x76df20
+    bool Func_772e30(CEntity* owner, CVector* a, CVector* b, CEntity* target, CVector* c, CVector* d, bool p6, bool p7); // 0x772e30 (fires)
     void Shutdown(); // 0x76d690 drops the weapon: model refs released, slot cleared
     void Reload(CPed* ped); // 0x76dc60 fills the clip from the total (clip size at the ped's skill)
     void Initialise(int type, int ammo, CPed* ped); // 0x76df90

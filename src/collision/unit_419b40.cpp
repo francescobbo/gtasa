@@ -114,6 +114,27 @@ extern void* g_9e0548_419; // 0x9e0548: model info whose collision is being read
 // 0x419d40
 void Func_419d40(void* mi) { g_9e0548_419 = mi; }
 
+// CColData_414 seen with its (out-of-line) default ctor: everything cleared, flags bits 0-2 too
+struct CColDataCtor_419 { CColDataCtor_419(); char b[0x30]; };
+// 0x419d90
+CColDataCtor_419::CColDataCtor_419() {
+    b[7] &= 0xf8;
+    *(int*)b = 0;
+    *(short*)(b + 4) = 0;
+    b[6] = 0;
+    int* p = (int*)b;
+    p[2] = 0;
+    p[3] = 0;
+    p[4] = 0;
+    p[5] = 0;
+    p[6] = 0;
+    p[7] = 0;
+    p[8] = 0;
+    p[9] = 0;
+    p[10] = 0;
+    p[11] = 0;
+}
+
 // frees the arrays of separately allocated collision data
 // 0x419dc0
 void CColData_414::RemoveVolumes() {
@@ -250,6 +271,27 @@ CColDataFull_419* CColDataFull_419::Copy(const CColDataFull_419* o) {
     return this;
 }
 
+struct CColTrianglePlane_41a { void Set(const char* verts, const char* tri); }; // 0x41c350 (10 bytes)
+// a plane per triangle, in one block with room for the planes' link pointer after them (0x41a440)
+// 0x41a320
+void CColData_414::CalculateTrianglePlanes() {
+    char* planes = (char*)MemAlloc((*(short*)(b + 4) * 5 + 5) * 2, 0);
+    *(char**)(b + 0x1c) = planes;
+    for (int i = 0; i < *(short*)(b + 4); i++)
+        ((CColTrianglePlane_41a*)(*(char**)(b + 0x1c) + i * 10))->Set(*(char**)(b + 0x14), *(char**)(b + 0x18) + i * 8);
+}
+
+// the planes' link pointer, in the 4-aligned slot after the last plane
+// 0x41a440
+void CColData_414::SetLinkPtr(CLinkNode_414* n) {
+    *(CLinkNode_414**)((unsigned)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u) = n;
+}
+
+// 0x41a460
+CLinkNode_414* CColData_414::GetPlanesLink() {
+    return *(CLinkNode_414**)((unsigned)(*(char**)(b + 0x1c) + *(short*)(b + 4) * 10 + 3) & ~3u);
+}
+
 // 0x41a480
 CColModel_41a::~CColModel_41a() {
     if (!(flags & 4) || !data)
@@ -342,6 +384,18 @@ void CColModel_41a::RemoveCollisionVolumes() {
     data = 0;
 }
 
+// six floats: 1, 1, 1, -1, -1, -1 (an empty box: min above max); class unknown (ctors at 0x5475f0..)
+struct CUnk_41a870 { CUnk_41a870(); float v[6]; };
+// 0x41a870
+CUnk_41a870::CUnk_41a870() {
+    v[0] = 1.0f;
+    v[1] = 1.0f;
+    v[3] = -1.0f;
+    v[2] = 1.0f;
+    v[4] = -1.0f;
+    v[5] = -1.0f;
+}
+
 // 0x41a8c0
 CColModel_41a::CColModel_41a() {
     boxMin[0] = 1.0f;
@@ -395,6 +449,24 @@ void ColModelDelete_41a9c0(void* p) {
     pool->flags[i] |= 0x80;
     if (i < pool->firstFree)
         pool->firstFree = i;
+}
+
+// col point copy: position, normal, surface / piece / light of both sides, depth
+struct CColPoint_41a { CColPoint_41a& operator=(const CColPoint_41a& o); float d[11]; };
+// 0x41aa00 target: ??4CColPoint_41a@@QAEAAU0@ABU0@@Z
+CColPoint_41a& CColPoint_41a::operator=(const CColPoint_41a& o) {
+    d[0] = o.d[0];
+    d[1] = o.d[1];
+    d[2] = o.d[2];
+    d[4] = o.d[4];
+    d[5] = o.d[5];
+    d[6] = o.d[6];
+    *(short*)&d[8] = *(const short*)&o.d[8];
+    ((char*)this)[0x22] = ((const char*)&o)[0x22];
+    *(short*)((char*)this + 0x23) = *(const short*)((const char*)&o + 0x23);
+    ((char*)this)[0x25] = ((const char*)&o)[0x25];
+    d[10] = o.d[10];
+    return *this;
 }
 
 // 0x41aa60 target: ?Set@CColSphere_41aa60@@QAEXMABUCVector@@@Z

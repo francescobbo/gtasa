@@ -18,9 +18,8 @@
 int Func_781560(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x781560
 int Func_781590(unsigned id, void* read, void* write, void* getSize);               // 0x781590
 void* Func_729820(void*, int, int); // 0x729820
-void* Func_72a070(void*, int, int); // 0x72a070
 void* Func_729840(void*, int, int); // 0x729840
-void Func_729860(); // 0x729860
+void* Func_729860(void* stream, int len, void* obj, int offset, int size); // 0x729860
 void Func_729d60(); // 0x729d60
 void Func_729d70(); // 0x729d70
 extern int gPlugin_cc60d0; // 0xcc60d0
@@ -31,6 +30,22 @@ void  PopCurrentTxd_725t();                                  // 0x765ce0
 char* RwTextureRead_725t(const char* name, const char* mask); // 0x828300
 
 extern int gPlugin2dfx_729; // 0xcc60d0
+// four blocks of 0x24 after an int; placeholder (0x94 bytes)
+struct CRecB_729740 {
+    struct Sub { int a, b, c, d, e, f, pad_18, h; char flag; char pad_21[3]; };
+    int field_0;  // +0x0
+    Sub sub[4];   // +0x4
+    CRecB_729740();
+};
+// 0x729740
+CRecB_729740::CRecB_729740() {
+    for (int i = 0; i < 4; i++) {
+        sub[i].a = sub[i].b = sub[i].c = sub[i].d = sub[i].e = sub[i].f = sub[i].h = -1;
+        sub[i].flag = 0;
+    }
+    field_0 = 0;
+}
+
 // 0x729820
 void* Func_729820(void* obj, int, int) {
     *(int*)((char*)obj + gPlugin2dfx_729) = 0;
@@ -40,6 +55,169 @@ void* Func_729820(void* obj, int, int) {
 void* Func_729840(void* obj, int, int) {
     *(int*)((char*)obj + gPlugin2dfx_729) = 0;
     return obj;
+}
+
+// One 0x40-byte entry of the geometry plugin 0x253f2f8 (txd slot named "particle"; layout from the reader below).
+struct C2dfxEntry_729 {
+    float pos[3];      // +0x0
+    char  type;        // +0xc
+    char  pad_d[3];
+    union {            // +0x10
+        struct { int color; float f[4]; short flags; char b26, b27, b28, b29, b2a, b2b, b2c, b2d; int tex0; int tex1; } t0;
+        struct { char name[24]; } t1;
+        struct { float f[8]; float f30; char b34, b35, b36, b37; char name[8]; } t3;
+        struct { float f[7]; short w2c; char b2e, b2f; char name[8]; char b38, b39, b3a; } t6;
+        struct { float f[5]; short w24; short pad; void* data; int i2c; } t7;
+        struct { int i; } t8;
+        struct { float f[2]; char b; } t9;
+        struct { float f[8]; float f30; char b34; } t10;
+    } u;
+};
+typedef char C2dfxEntry_729_size_check[sizeof(C2dfxEntry_729) == 0x40 ? 1 : -1];
+struct C2dfxBlock_729 { unsigned count; C2dfxEntry_729 e[1]; };
+
+int   RwStreamRead_729(void* s, void* buf, unsigned len); // 0x8211e0
+void  RwStreamSkip_729(void* s, unsigned len);            // 0x821510
+void* MemAlloc_729(unsigned size, int hint);              // 0x778660
+extern int g2dfxTxd_94beac; // 0x94beac (-1 until looked up)
+
+// Stream read callback of plugin 0x253f2f8: count, then per entry position, type byte, size, type data.
+// 0x729860
+void* Func_729860(void* stream, int, void* obj, int, int) {
+    if (g2dfxTxd_94beac == -1)
+        g2dfxTxd_94beac = FindTxdSlot_725t("particle");
+    unsigned count;
+    RwStreamRead_729(stream, &count, 4);
+    if (count != 0) {
+        C2dfxBlock_729* block = (C2dfxBlock_729*)MemAlloc_729(count * 0x40 + 4, 0);
+        C2dfxEntry_729* entries = block->e;
+        for (unsigned i = 0; i < count; i++) {
+            C2dfxEntry_729* e = &entries[i];
+            RwStreamRead_729(stream, e->pos, 0xc);
+            int type;
+            RwStreamRead_729(stream, &type, 4);
+            e->type = (char)type;
+            unsigned size;
+            RwStreamRead_729(stream, &size, 4);
+            char t = e->type;
+            if (t == 0) {
+                struct { int color; float f[4]; char b14, b15, b16, b17, lo; char tex0[24]; char tex1[24]; char b49, hi, b4b, b4c, b4d; char pad[2]; } d; // 0x50 bytes; the 0x4c form ends after hi
+                if (size == 0x50) {
+                    RwStreamRead_729(stream, &d, size);
+                    e->u.t0.f[0] = d.f[0]; e->u.t0.f[1] = d.f[1]; e->u.t0.f[2] = d.f[2]; e->u.t0.f[3] = d.f[3];
+                    e->u.t0.color = d.color;
+                    e->u.t0.b27 = d.b15; e->u.t0.b28 = d.b16; e->u.t0.b26 = d.b14; e->u.t0.b29 = d.b17;
+                    e->u.t0.flags = (unsigned char)d.hi * 0x100 + (unsigned char)d.lo;
+                    e->u.t0.b2a = d.b49; e->u.t0.b2b = d.b4b; e->u.t0.b2c = d.b4c; e->u.t0.b2d = d.b4d;
+                    PushCurrentTxd_725t();
+                    SetCurrentTxd_725t(g2dfxTxd_94beac);
+                    e->u.t0.tex0 = (int)RwTextureRead_725t(d.tex0, 0);
+                    e->u.t0.tex1 = (int)RwTextureRead_725t(d.tex1, 0);
+                    PopCurrentTxd_725t();
+                } else if (size == 0x4c) {
+                    RwStreamRead_729(stream, &d, size);
+                    e->u.t0.f[0] = d.f[0]; e->u.t0.f[1] = d.f[1]; e->u.t0.f[2] = d.f[2]; e->u.t0.f[3] = d.f[3];
+                    e->u.t0.b27 = d.b15;
+                    e->u.t0.color = d.color;
+                    e->u.t0.b28 = d.b16; e->u.t0.b26 = d.b14; e->u.t0.b29 = d.b17;
+                    e->u.t0.flags = (unsigned char)d.hi * 0x100 + (unsigned char)d.lo;
+                    e->u.t0.b2a = d.b49;
+                    e->u.t0.b2b = 0; e->u.t0.b2c = 0;
+                    e->u.t0.b2d = 100;
+                    PushCurrentTxd_725t();
+                    SetCurrentTxd_725t(g2dfxTxd_94beac);
+                    e->u.t0.tex0 = (int)RwTextureRead_725t(d.tex0, 0);
+                    e->u.t0.tex1 = (int)RwTextureRead_725t(d.tex1, 0);
+                    PopCurrentTxd_725t();
+                } else
+                    goto skip;
+            } else if (t == 1) {
+                if (size != 0x18) goto skip;
+                {
+                    char name[24];
+                    RwStreamRead_729(stream, name, size);
+                    strcpy(e->u.t1.name, name);
+                }
+            } else if (t == 7) {
+                if (size != 0x58) goto skip;
+                {
+                    struct { float f[5]; short w; char data[0x40]; char pad[2]; } d;
+                    RwStreamRead_729(stream, &d, size);
+                    e->u.t7.f[0] = d.f[0]; e->u.t7.f[1] = d.f[1];
+                    e->u.t7.f[2] = d.f[2];
+                    e->u.t7.w24 = d.w;
+                    e->u.t7.i2c = 0;
+                    e->u.t7.f[3] = d.f[3]; e->u.t7.f[4] = d.f[4];
+                    e->u.t7.data = MemAlloc_729(0x40, 0);
+                    memcpy(e->u.t7.data, d.data, 0x40);
+                }
+            } else if (t == 6) {
+                {
+                    struct { float f[7]; short w; char b1e, b1f; char name[8]; char b28, b29, b2a, pad; } d;
+                    d.b28 = 0; d.b29 = 0x18; // default when the 0x28-byte form omits them
+                    if (size != 0x2c && size != 0x28) goto skip;
+                    RwStreamRead_729(stream, &d, size);
+                    e->u.t6.f[0] = d.f[0]; e->u.t6.f[1] = d.f[1];
+                    e->u.t6.w2c = d.w;
+                    e->u.t6.f[2] = d.f[2]; e->u.t6.f[3] = d.f[3]; e->u.t6.f[4] = d.f[4];
+                    e->u.t6.b2e = d.b1e; e->u.t6.b2f = d.b1f;
+                    e->u.t6.f[5] = d.f[5]; e->u.t6.f[6] = d.f[6];
+                    strncpy(e->u.t6.name, d.name, 8);
+                    e->u.t6.b38 = d.b28; e->u.t6.b39 = d.b29; e->u.t6.b3a = d.b2a;
+                }
+            } else if (t == 9) {
+                if (size != 0xc) goto skip;
+                {
+                    struct { float f[2]; char b; } d;
+                    RwStreamRead_729(stream, &d, size);
+                    e->u.t9.f[0] = d.f[0]; e->u.t9.f[1] = d.f[1];
+                    e->u.t9.b = d.b;
+                }
+            } else if (t == 4) {
+            } else if (t == 8) {
+                if (size != 4) goto skip;
+                {
+                    int v;
+                    RwStreamRead_729(stream, &v, size);
+                    e->u.t8.i = v;
+                }
+            } else if (t == 10) {
+                if (size != 0x28) goto skip;
+                {
+                    struct { float f[9]; char b; } d;
+                    RwStreamRead_729(stream, &d, size);
+                    e->u.t10.f[0] = d.f[0]; e->u.t10.f[1] = d.f[1];
+                    e->u.t10.b34 = d.b;
+                    for (int k = 2; k < 8; k++) e->u.t10.f[k] = d.f[k];
+                    e->u.t10.f30 = d.f[8];
+                }
+            } else if (t == 3) {
+                if (size != 0x38) goto skip;
+                {
+                    struct { char b0; float f[9]; char name[8]; char b30, p31[3], b34, p35, b36, p37; } d;
+                    RwStreamRead_729(stream, &d, size);
+                    e->u.t3.f[0] = d.f[0]; e->u.t3.f[1] = d.f[1];
+                    e->u.t3.b35 = d.b30;
+                    e->u.t3.f[2] = d.f[2];
+                    e->u.t3.b34 = d.b0;
+                    e->u.t3.f[3] = d.f[3]; e->u.t3.f[4] = d.f[4]; e->u.t3.f[5] = d.f[5];
+                    e->u.t3.b36 = d.b34;
+                    e->u.t3.f[6] = d.f[6]; e->u.t3.f[7] = d.f[7];
+                    e->u.t3.b37 = d.b36;
+                    e->u.t3.f30 = d.f[8];
+                    strncpy(e->u.t3.name, d.name, 8);
+                }
+            }
+            continue;
+        skip: // unknown type or size: skip the data and reuse this entry
+            RwStreamSkip_729(stream, size);
+            i--;
+            count--;
+        }
+        block->count = count;
+        *(C2dfxBlock_729**)((char*)obj + gPlugin2dfx_729) = block;
+    }
+    return stream;
 }
 
 extern float gScrPos_cc5dd0[0x40];   // 0xcc5dd0
@@ -80,6 +258,48 @@ void InitScriptEffects_729e50() {
     }
 }
 
+int Func_4ce2e0_72a(void* obj);                 // 0x4ce2e0 number of entries of the 2dfx plugin
+void RwTextureDestroy_72a(void* t);             // 0x828060
+void MemFree_72a(void* p);                      // 0x778680
+void* RpAtomicSetFrame_72a(void* a, void* f);   // 0x780710
+int RwFrameDestroy_72a(void* f);                // 0x824db0
+int RpAtomicDestroy_72a(void* a);               // 0x77e5b0
+// plugin 0x253f2f8 dtor: textures of type 0 entries, data and atomic of type 7 ones, the block
+// 0x72a070
+void* Func_72a070(void* obj, int, int) {
+    for (unsigned i = 0; i < (unsigned)Func_4ce2e0_72a(obj); i++) {
+        C2dfxEntry_729* e = &(*(C2dfxBlock_729**)((char*)obj + gPlugin2dfx_729))->e[i];
+        if (e->type == 0) {
+            if (e->u.t0.tex0) {
+                RwTextureDestroy_72a((void*)e->u.t0.tex0);
+                e->u.t0.tex0 = 0;
+            }
+            if (e->u.t0.tex1) {
+                RwTextureDestroy_72a((void*)e->u.t0.tex1);
+                e->u.t0.tex1 = 0;
+            }
+        } else if (e->type == 7) {
+            if (e->u.t7.data) {
+                MemFree_72a(e->u.t7.data);
+                e->u.t7.data = 0;
+            }
+            void* atomic = (void*)e->u.t7.i2c;
+            if (atomic) {
+                void* frame = *(void**)((char*)atomic + 4);
+                if (frame) {
+                    RpAtomicSetFrame_72a(atomic, 0);
+                    RwFrameDestroy_72a(frame);
+                }
+                RpAtomicDestroy_72a(atomic);
+                e->u.t7.i2c = 0;
+            }
+        }
+    }
+    if (*(void**)((char*)obj + gPlugin2dfx_729))
+        MemFree_72a(*(void**)((char*)obj + gPlugin2dfx_729));
+    return obj;
+}
+
 // Plugin 0x253f2f8 (4 bytes) with stream callbacks.
 // 0x72a160
 bool Func_72a160() {
@@ -97,6 +317,19 @@ void Func_72a1c0() {
         gRecs_cc9edc[i].used = 0;
     *(int*)gRecs_cc9edc = 0;
     g_cc9ed8_72a = 0;
+}
+
+extern float gWindDir_bfc598;   // 0xbfc598 (camera heading used for the clouds)
+extern float gWind_d0d040;      // 0xd0d040 (weather wind, 0x75df20)
+extern float gTimeStep_72b;     // 0xc0fd50
+extern float gCloudShift_cca0a0; // 0xcca0a0
+extern unsigned gCloudRot_cca09c; // 0xcca09c
+// cloud drift with the wind
+// 0x72b400
+void Func_72b400() {
+    float c = cosf((float)(gWindDir_bfc598 - 0.85f));
+    gCloudShift_cca0a0 = c * 0.001f * gWind_d0d040 + gCloudShift_cca0a0;
+    gCloudRot_cca09c = (unsigned)((gWind_d0d040 * gTimeStep_72b * 0.5 + 0.3f) * 60.0 + gCloudRot_cca09c);
 }
 
 extern float gCloudGeometry_ccb5ec[99]; // 0xccb5ec: cloud / sky vertex data
@@ -204,6 +437,302 @@ void InitCoronas_72f420() {
         *(int*)(gCoronas_ccdfe0[i] + 4) = 0;
     g_ccdfd0_72f = 0;
 }
+struct CCorona_731 {
+    CVector pos;            // +0x0
+    unsigned id;            // +0xc
+    void* texture;          // +0x10
+    float size;             // +0x14
+    float angle;            // +0x18
+    float farClip;          // +0x1c
+    float nearClip;         // +0x20
+    char pad_24[4];
+    float fadeSpeed;        // +0x28
+    unsigned char r, g, b, a; // +0x2c
+    unsigned char fadeAlpha; // +0x30
+    char registered;        // +0x31
+    char flare;             // +0x32
+    char reflection;        // +0x33
+    unsigned char flags34;  // +0x34 bit 0 obstacle check, bit 1 new
+    char justCreated;       // +0x35
+    unsigned char flags36;  // +0x36 bit 0 long distance, 1 only from below, 3 reflection delay, 4 attached
+    char pad_37;
+    char* entity;           // +0x38
+    void Update();
+};
+typedef char CCorona_731_size_check[sizeof(CCorona_731) == 0x3c ? 1 : -1];
+extern int gNumCoronas_ccdfd0;           // 0xccdfd0
+struct CEntityRef_730 { void RegisterReference(char** ref); void AllocateMatrix(); }; // 0x568e60, 0x560570
+struct CSimpleTransform_730 { void UpdateMatrix(void* m); }; // 0x5600f0
+CVector* MulMatVec_730(CVector* out, void* m, CVector* v); // 0x5b3320
+extern CCorona_731 gCoronas_ccdfd8[64];  // 0xccdfd8
+extern CPlaceable gCamera_731;           // 0xbfc448
+extern float gTimeStep_72f;              // 0xc0fd50
+extern float gSunBlocked_94c614;         // 0x94c614 (screen flare strength)
+extern char g_ccdfc8_72f;                // 0xccdfc8
+extern int gCamChangedFrames_ccdfcc;     // 0xccdfcc
+extern unsigned gCamState_cceed8;        // 0xcceed8
+extern unsigned char gActiveCam_bfc4a1;  // 0xbfc4a1
+extern char gCams_bfc5bc[3][0x238];      // 0xbfc5bc (the camera's cams, +7..+9 flags)
+struct CCamera_72f { int Func_5175b0(); }; // 0x5175b0
+extern CCamera_72f gCameraObj_72f;       // 0xbfc448
+bool GetIsLineOfSightClear_72f(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects,
+                               bool dummies, bool seeThrough, bool camIgnore); // 0x583820
+// fades the corona's alpha towards its target (out when occluded, below the camera with flag 1, or
+// new); the sun (id 2) dims the flare strength; frees it once faded and not re-registered
+// 0x72f5a0
+void CCorona_731::Update() {
+    if (!registered)
+        a = 0;
+    if ((flags36 & 0x10) && entity == 0) {
+        id = 0;
+        gNumCoronas_ccdfd0--;
+        return;
+    }
+    bool fadeOut = false;
+    if (flags34 & 1) {
+        if (!g_ccdfc8_72f || id != 2) {
+            CVector* c = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
+            CVector cp = *c;
+            if (!GetIsLineOfSightClear_72f(&pos, &cp, true, false, false, false, false, false, false))
+                fadeOut = true;
+        } else
+            fadeOut = true;
+    }
+    if (!fadeOut && (flags34 & 2))
+        fadeOut = true;
+    if (!fadeOut && (flags36 & 2)) {
+        CVector* c = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
+        if (pos.z < c->z)
+            fadeOut = true;
+    }
+    if (fadeOut) {
+        float f = fadeAlpha - fadeSpeed * gTimeStep_72f;
+        if (f < 0.0f)
+            f = 0.0f;
+        fadeAlpha = (unsigned char)f;
+    } else {
+        unsigned char target = a, cur = fadeAlpha;
+        if (cur < target) {
+            float f = cur + fadeSpeed * gTimeStep_72f;
+            if ((float)target < f)
+                f = target;
+            fadeAlpha = (unsigned char)f;
+            if (gCamChangedFrames_ccdfcc)
+                fadeAlpha = target;
+        } else if (target < cur) {
+            float f = cur - fadeSpeed * gTimeStep_72f;
+            if (f < (float)target)
+                f = target;
+            fadeAlpha = (unsigned char)f;
+            if (gCamChangedFrames_ccdfcc)
+                fadeAlpha = target;
+        }
+        if (id == 2) {
+            gSunBlocked_94c614 = gSunBlocked_94c614 - gTimeStep_72f * 0.06;
+            if (0.6 > gSunBlocked_94c614)
+                gSunBlocked_94c614 = 0.6;
+        }
+    }
+    if (fadeAlpha == 0 && !justCreated) {
+        id = 0;
+        gNumCoronas_ccdfd0--;
+    }
+    justCreated = 0;
+    registered = 0;
+}
+
+// flare strength recovers; a camera mode change (flags of the active cam, look direction) makes the
+// coronas jump to their alpha for 3 frames; every used corona updated
+// 0x72f7f0
+void UpdateCoronas_72f7f0() {
+    float f = gTimeStep_72f * 0.03 + gSunBlocked_94c614;
+    if (1.0f < f)
+        f = 1.0f;
+    gSunBlocked_94c614 = f;
+    char* cam = gCams_bfc5bc[gActiveCam_bfc4a1];
+    unsigned state = cam[8] ? 1 : 0;
+    if (cam[9])
+        state |= 2;
+    if (cam[7])
+        state |= 4;
+    if (gCameraObj_72f.Func_5175b0() == 0)
+        state |= 8;
+    if (state == gCamState_cceed8) {
+        int n = gCamChangedFrames_ccdfcc - 1;
+        gCamChangedFrames_ccdfcc = n < 0 ? 0 : n;
+    } else
+        gCamChangedFrames_ccdfcc = 3;
+    gCamState_cceed8 = state;
+    for (int i = 0; i < 64; i++)
+        if (gCoronas_ccdfd8[i].id)
+            gCoronas_ccdfd8[i].Update();
+}
+
+void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                           CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
+                           char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                           char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x730ca0
+// registers (or refreshes) corona `id` at pos (relative to entity if given) unless beyond farClip from the
+// camera; long-distance ones closer than 35 are skipped and fade out below 50; alpha 0 frees it
+// 0x730ca0
+void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                           CVector* pos, float size, float farClip, void* texture, char flare, char reflection,
+                           char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                           char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay) {
+    CVector* at = pos;
+    CVector tmp;
+    char* e = (char*)entity;
+    if (e) {
+        if (*(void**)(e + 0x14) == 0) {
+            ((CEntityRef_730*)e)->AllocateMatrix();
+            ((CSimpleTransform_730*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+        }
+        at = MulMatVec_730(&tmp, *(void**)(e + 0x14), pos);
+    }
+    CVector p = *at;
+    CVector* c = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
+    if ((c->y - p.y) * (c->y - p.y) + (c->x - p.x) * (c->x - p.x) > farClip * farClip)
+        return;
+    if (longDistance) {
+        CVector d;
+        d.x = c->x - p.x;
+        d.y = c->y - p.y;
+        d.z = c->z - p.z;
+        float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+        if (dist < 35.0f)
+            return;
+        if (dist < 50.0)
+            a = (unsigned char)(int)(a * ((dist - 35.0) / 15.0));
+    }
+    unsigned short i;
+    for (i = 0; i < 64; i++)
+        if (gCoronas_ccdfd8[i].id == id)
+            break;
+    CCorona_731* k;
+    if (i == 64) {
+        if (a == 0)
+            return;
+        for (i = 0; i < 64; i++)
+            if (gCoronas_ccdfd8[i].id == 0)
+                break;
+        if (i == 64)
+            return;
+        k = &gCoronas_ccdfd8[i];
+        k->fadeAlpha = fadeState ? 0xff : 0;
+        k->flags34 |= 2;
+        k->flags36 &= ~4;
+        gNumCoronas_ccdfd0++;
+        k->justCreated = 1;
+        k->id = id;
+    } else {
+        k = &gCoronas_ccdfd8[i];
+        if (k->fadeAlpha == 0 && a == 0) {
+            gNumCoronas_ccdfd0--;
+            k->id = 0;
+            return;
+        }
+    }
+    k->r = r;
+    k->g = g;
+    k->b = b;
+    k->a = a;
+    k->pos = *pos;
+    k->size = size;
+    k->angle = angle;
+    k->texture = texture;
+    k->farClip = farClip;
+    k->flare = flare;
+    k->nearClip = nearClip;
+    k->reflection = reflection;
+    k->fadeSpeed = fadeSpeed;
+    k->registered = 1;
+    k->flags34 ^= (k->flags34 ^ checkObstacles) & 1;
+    unsigned char f = (unsigned char)(((reflectionDelay & 1) * 4 | (onlyFromBelow & 1)) * 2) | (k->flags36 & 0xf4) | (longDistance & 1);
+    k->flags36 = f;
+    if (e) {
+        k->flags36 = f | 0x10;
+        k->entity = e;
+        ((CEntityRef_730*)e)->RegisterReference(&k->entity);
+        return;
+    }
+    k->flags36 = f & ~0x10;
+    k->entity = 0;
+}
+
+// moves the registered corona `id` (if any) to pos, unless pos is beyond farClip (x / y) from the camera
+// 0x731010
+void UpdateCoronaCoors_731010(unsigned id, CVector* pos, float farClip, float angle) {
+    CVector* c = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
+    if ((c->y - pos->y) * (c->y - pos->y) + (c->x - pos->x) * (c->x - pos->x) > farClip * farClip)
+        return;
+    unsigned short i;
+    for (i = 0; i < 64; i++)
+        if (gCoronas_ccdfd8[i].id == id)
+            break;
+    if (i == 64)
+        return;
+    gCoronas_ccdfd8[i].pos = *pos;
+    gCoronas_ccdfd8[i].angle = angle;
+}
+
+// the same with one of the corona textures by index
+// 0x7310c0
+void RegisterCorona_7310c0(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                           CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                           char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                           char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay) {
+    RegisterCorona_730ca0(id, entity, r, g, b, a, pos, size, farClip, gCoronaTextures_ccdf98[texture], flare, reflection,
+                          checkObstacles, unk, angle, longDistance, nearClip, fadeState, fadeSpeed, onlyFromBelow,
+                          reflectionDelay);
+}
+
+extern float gFarClip_731;               // 0xccef28
+extern float gSunPositions_c0fc58[][3];  // 0xc0fc58 (sun direction per time-cycle index)
+extern int gTimeCycleIndex_c0d064;       // 0xc0d064
+extern short gSunCore_c0f6d0[3];         // 0xc0f6d0 (rgb)
+extern short gSunCorona_c0f6d6[3];       // 0xc0f6d6 (rgb)
+extern float gSunSize_c0f6dc;            // 0xc0f6dc
+extern int gCurrArea_731;                // 0xbffbe4
+extern float gSunScreenX_ccdfc0;         // 0xccdfc0
+extern float gSunScreenY_ccdfc4;         // 0xccdfc4
+bool Func_54c250();                      // 0x54c250
+bool CalcScreenCoors_7539f0(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
+// the sun: core (id 1) and corona (id 2, outdoors) coronas when it is up, and its screen position
+// (1e6 when off screen)
+// 0x731140
+void Func_731140() {
+    float d = gFarClip_731 * 0.95;
+    CVector* c = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
+    float* sun = gSunPositions_c0fc58[gTimeCycleIndex_c0d064];
+    CVector p;
+    p.x = d * sun[0] + c->x;
+    p.y = c->y + sun[1] * d;
+    p.z = c->z + d * sun[2];
+    if (!Func_54c250())
+        return;
+    if (-0.1 < gSunPositions_c0fc58[gTimeCycleIndex_c0d064][2]) {
+        float size = (float)(gSunSize_c0f6dc / 10.0 * 27.334999084472656);
+        RegisterCorona_730ca0(1, 0, (unsigned char)gSunCore_c0f6d0[0], (unsigned char)gSunCore_c0f6d0[1],
+                              (unsigned char)gSunCore_c0f6d0[2], 0xff, &p, size, 999999.9f, gCoronaTextures_ccdf98[0], 0, 0,
+                              0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+        if (0.0f < gSunPositions_c0fc58[gTimeCycleIndex_c0d064][2] && gCurrArea_731 == 0) {
+            size = (float)(gSunSize_c0f6dc / 10.0 * 60.0);
+            RegisterCorona_730ca0(2, 0, (unsigned char)gSunCorona_c0f6d6[0], (unsigned char)gSunCorona_c0f6d6[1],
+                                  (unsigned char)gSunCorona_c0f6d6[2], 0xff, &p, size, 999999.9f, gCoronaTextures_ccdf98[0],
+                                  1, 0, 1, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+        }
+    }
+    CVector screen;
+    float w, h;
+    if (CalcScreenCoors_7539f0(&p, &screen, &w, &h, true, true)) {
+        gSunScreenX_ccdfc0 = screen.x;
+        gSunScreenY_ccdfc4 = screen.y;
+        return;
+    }
+    gSunScreenY_ccdfc4 = 1000000.0f;
+    gSunScreenX_ccdfc0 = 1000000.0f;
+}
+
 
 // number plate textures from the "vehicle" dictionary; the charset raster stays locked for reading
 // 0x732200

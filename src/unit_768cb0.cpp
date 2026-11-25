@@ -11,6 +11,13 @@
 #include <stdio.h>
 #include <math.h>
 
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
+struct CPedAlive_76 { bool Func_600030(); }; // 0x600030 (a ped's alive test)
+// clears an owner reference (ped, type 3) once that ped is no longer alive
+static inline void ForgetDeadOwner_76(char*& owner) {
+    if (owner && (*(unsigned char*)(owner + 0x36) & 7) == 3 && !((CPedAlive_76*)owner)->Func_600030())
+        owner = 0;
+}
 // Unit 0x768cb0-0x775da0 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): fx records, CWeapon
 // and more; likely several objects.
 // 8 records of 0x2c at 0xd14260: type +0 = 0x16, +4 / +8 / +0xc cleared (placeholder)
@@ -24,6 +31,19 @@ void InitFxRecords_768cb0() {
         *(int*)(gFxRecords_d14260[i] + 0xc) = 0;
     }
 }
+struct CFxRec8_768 { char pad_0[4]; char* owner; float endTime; char active; char pad_d[0x1f]; }; // 0x2c
+extern CFxRec8_768 gFxRecs8_d14260[8]; // 0xd14260 (gFxRecords_d14260's records)
+// per record: forget a dead owner; active records are not written yet
+// 0x768e40
+void Func_768e40() {
+    for (int i = 0; i < 8; i++) {
+        CFxRec8_768* r = &gFxRecs8_d14260[i];
+        ForgetDeadOwner_76(r->owner);
+        if (r->active)
+            gta_missing_at(0x768e80, "active 0xd14260 record update");
+    }
+}
+
 
 // 16 records of 0x7c at 0xd143d8
 extern char gFxRecords_d143d8[16][0x7c]; // 0xd143d8
@@ -58,6 +78,16 @@ extern int  gFxState_d14b98[32];          // 0xd14b98
 extern char gFxRecords_d14c20[][0x24];    // 0xd14c20 (to 0xd150a0)
 // 0x769930
 void InitFxRecordsThunk_769930() { InitFxRecords_769590(); }
+struct CExplosionRec_76a { int type; char pad_4[0x24]; char active; char pad_29[0x53]; }; // 0x7c
+extern CExplosionRec_76a gExplosionRecs_d143d8[16]; // 0xd143d8
+// active records are not written yet
+// 0x76a6d0
+void Func_76a6d0() {
+    for (int i = 0; i < 16; i++)
+        if (gExplosionRecs_d143d8[i].active)
+            gta_missing_at(0x76a6ef, "active 0xd143d8 record update");
+}
+
 
 // 0x76acc0
 void InitFxRecords_76acc0() {
@@ -72,6 +102,20 @@ void InitFxRecords_76acc0() {
         p[7] = 0;
     }
 }
+struct CProjectileRec_76b { int type; char* owner; char pad_8[8]; char active; char pad_11[0x13]; }; // 0x24
+extern CProjectileRec_76b gProjectileRecs_d14c20[32]; // 0xd14c20
+extern char* gProjectileObjects_d14b98[32];           // 0xd14b98
+extern char gScriptsOff_76b;                          // 0xabaa48
+// active records are not written yet
+// 0x76bc90
+void Func_76bc90() {
+    if (gScriptsOff_76b == 1)
+        return;
+    for (int i = 0; i < 32; i++)
+        if (gProjectileRecs_d14c20[i].active)
+            gta_missing_at(0x76bccf, "active 0xd14c20 record update");
+}
+
 
 extern char  gFxRecords_d150f0[][0x2c];   // 0xd150f0 (to 0xd16220)
 extern float gFxTable_d150a0[20];         // 0xd150a0
@@ -97,6 +141,19 @@ void InitFxRecords_76ce20() {
         v = (float)(v + 0.004999999888241291);
     }
 }
+struct CFxRec100_76d { int type; float pos[3]; char pad_10[0x10]; char* owner; float endTime; char active; char flag; char pad_2a[2]; }; // 0x2c
+extern CFxRec100_76d gFxRecs100_d150f8[100]; // 0xd150f8
+// per record: forget a dead owner; active records are not written yet
+// 0x76d130
+void Func_76d130() {
+    for (int i = 0; i < 100; i++) {
+        CFxRec100_76d* r = &gFxRecs100_d150f8[i];
+        ForgetDeadOwner_76(r->owner);
+        if (r->active)
+            gta_missing_at(0x76d16f, "active 0xd150f8 record update");
+    }
+}
+
 
 void InitWeaponInfo_76d(); // 0x5dcf10
 void InitFxRecords_769930_76d(); // 0x769930 (jmp to 0x769590)
@@ -112,6 +169,14 @@ void Func_76d610() {
     g_d16228_76d = 0;
     g_d16229_76d = 0;
 }
+// 0x76d670
+void Func_76d670() {
+    Func_76d130();
+    Func_76a6d0();
+    Func_76bc90();
+    Func_768e40();
+}
+
 
 struct CModelRef_76d {
     void AddRef();    // 0x4ceb90

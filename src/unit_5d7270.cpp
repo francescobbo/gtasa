@@ -433,6 +433,32 @@ bool Func_5d75c0(const char*) {
     return true;
 }
 
+void Func_764d40(int a);                           // 0x764d40
+struct CPad_5d7 { void Clear(bool a, bool b); }; // 0x5524d0 (the pad records of unit_5483f0)
+CPad_5d7* GetPad_5d7(int i);                       // 0x550530
+struct CInteriorMgr_5d7 { bool Func_5de7d0(); };   // 0x5de7d0 (below)
+extern CInteriorMgr_5d7 gInteriorMgr_c3c788;       // 0xc3c788
+struct CUnk_c44d20_5d7 { bool Func_5bb1f0(); };     // 0x5bb1f0
+extern CUnk_c44d20_5d7 gObj_c44d20_5d7;            // 0xc44d20
+struct CUnk_cba5c8_5d7 { bool Func_71e6d0(); };     // 0x71e6d0
+extern CUnk_cba5c8_5d7 gObj_cba5c8_5d7;            // 0xcba5c8
+struct CUnk_cdb260_5d7 { void Func_745ea0(); };    // 0x745ea0
+extern CUnk_cdb260_5d7 gObj_cdb260_5d7;            // 0xcdb260
+// "Load scene": both pads cleared, then the procedural interiors and three more inits
+// 0x5d7830
+bool Func_5d7830() {
+    LoadingScreen_5d7("Loading the Game", "Load scene", 0);
+    GetPad_5d7(0)->Clear(true, true);
+    GetPad_5d7(1)->Clear(true, true);
+    Func_764d40(1);
+    LoadingScreen_5d7("Loading the Game", "Procedural Interiors", 0);
+    gInteriorMgr_c3c788.Func_5de7d0();
+    gObj_c44d20_5d7.Func_5bb1f0();
+    gObj_cba5c8_5d7.Func_71e6d0();
+    gObj_cdb260_5d7.Func_745ea0();
+    return true;
+}
+
 // Scene lights: ambient (0.25, 0.25, 0.2), a directional (1, 0.85, 0.45) rotated 160 degrees about
 // (1, 1, 0), and six more (1, 0.5, 0) with flags 0; all added to the world. Returns the world.
 // 0x5d7950
@@ -2739,6 +2765,211 @@ bool Func_5dd290() {
     if (!gObj_93c998_b.Func_5d4b60() || !gObj_c41308.Func_5b5110() || !gObj_c9d5c8.Func_635000())
         return false;
     return !gObj_ca21e0.Func_635e00();
+}
+
+// ---- Procedural interior furniture (data\furnitur.dat): GROUP / SUBGROUP / ITEM lines. The
+// furniture manager at 0xc384f8 holds 9 groups of 0xc bytes; items are 0x14-byte records at 0xc3b370.
+#include "List_4b0300.h"
+struct CFurnGroup_5de {
+    bool Func_5a6560(int sub, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7); // 0x5a6560
+    bool Func_5de170(int sub, short model, short a2, char a3, char a4, char a5); // 0x5de170
+    char* m_first; // +0x0 first subgroup record (next at +4)
+    char pad_4[0x8];
+};
+struct CFurnitureMgr_5de {
+    int Func_5dd340(const char* name); // 0x5dd340 group index of a GROUP name
+    int Func_5dd4d0(const char* name); // 0x5dd4d0 subgroup index of a SUBGROUP name
+    void Func_5de2f0();                // 0x5de2f0 reads data\furnitur.dat
+    CFurnGroup_5de m_groups[9];        // +0x0
+};
+extern CFurnitureMgr_5de gFurnitureMgr_c384f8;  // 0xc384f8
+extern unsigned short gNumFurnItems_c384f0;     // 0xc384f0
+extern unsigned short gNumFurnSubgroups_c384f4; // 0xc384f4
+extern char gFurnItems_c3b370[256][0x14];       // 0xc3b370
+extern char gFurnNodes_c38564[0x200][0x10];     // 0xc38564
+extern CList_4b0300 gFurnFreeList_c3a564;       // 0xc3a564
+int Func_5a6520();                              // 0x5a6520 (returns 1)
+char* LoadLine_5de(FILE* f);                    // 0x547000
+void* GetModelInfoByName_5de(const char* name, int* id); // 0x4cf9a0
+
+// 0x5dd340
+int CFurnitureMgr_5de::Func_5dd340(const char* name) {
+    if (strcmp(name, "IT_SHOP") == 0) return 0;
+    if (strcmp(name, "IT_OFFICE") == 0) return 1;
+    if (strcmp(name, "IT_LOUNGE") == 0) return 2;
+    if (strcmp(name, "IT_BEDROOM") == 0) return 3;
+    if (strcmp(name, "IT_KITCHEN") == 0) return 4;
+    return strcmp(name, "IT_MISC") == 0 ? 8 : -1;
+}
+
+// 0x5dd4d0
+int CFurnitureMgr_5de::Func_5dd4d0(const char* name) {
+    if (strcmp(name, "SHOP_UNIT1_L") == 0) return 0;
+    if (strcmp(name, "SHOP_UNIT1_R") == 0) return 1;
+    if (strcmp(name, "SHOP_UNIT1_M") == 0) return 2;
+    if (strcmp(name, "SHOP_UNIT2_L") == 0) return 3;
+    if (strcmp(name, "SHOP_UNIT2_R") == 0) return 4;
+    if (strcmp(name, "SHOP_UNIT2_M") == 0) return 5;
+    if (strcmp(name, "SHOP_UNIT3_L") == 0) return 6;
+    if (strcmp(name, "SHOP_UNIT3_R") == 0) return 7;
+    if (strcmp(name, "SHOP_UNIT3_M") == 0) return 8;
+    if (strcmp(name, "SHOP_UNIT4_L") == 0) return 9;
+    if (strcmp(name, "SHOP_UNIT4_R") == 0) return 10;
+    if (strcmp(name, "SHOP_UNIT4_M") == 0) return 11;
+    if (strcmp(name, "SHOP_CHECKOUTS") == 0) return 12;
+    if (strcmp(name, "SHOP_BASKETS") == 0) return 13;
+    if (strcmp(name, "SHOP_LIGHTS") == 0) return 14;
+    if (strcmp(name, "OFFICE_DESKS") == 0) return 0;
+    if (strcmp(name, "OFFICE_CHAIRS") == 0) return 1;
+    if (strcmp(name, "OFFICE_WATERCOOLERS") == 0) return 2;
+    if (strcmp(name, "OFFICE_FILINGCABS") == 0) return 3;
+    if (strcmp(name, "LOUNGE_SOFAS") == 0) return 0;
+    if (strcmp(name, "LOUNGE_CHAIRS") == 0) return 1;
+    if (strcmp(name, "LOUNGE_TVSTANDS") == 0) return 2;
+    if (strcmp(name, "LOUNGE_TVS") == 0) return 3;
+    if (strcmp(name, "LOUNGE_TABLES") == 0) return 4;
+    if (strcmp(name, "LOUNGE_LAMPS") == 0) return 5;
+    if (strcmp(name, "LOUNGE_HIFI_TABLES") == 0) return 6;
+    if (strcmp(name, "LOUNGE_VIDEOS") == 0) return 7;
+    if (strcmp(name, "LOUNGE_HIFIS") == 0) return 8;
+    if (strcmp(name, "LOUNGE_CONSOLES") == 0) return 9;
+    if (strcmp(name, "BEDROOM_BEDS") == 0) return 0;
+    if (strcmp(name, "BEDROOM_TABLES") == 0) return 1;
+    if (strcmp(name, "BEDROOM_DRAWERS") == 0) return 2;
+    if (strcmp(name, "BEDROOM_WARDROBES") == 0) return 3;
+    if (strcmp(name, "KITCHEN_UNIT_L") == 0) return 0;
+    if (strcmp(name, "KITCHEN_UNIT_M") == 0) return 1;
+    if (strcmp(name, "KITCHEN_UNIT_R") == 0) return 2;
+    if (strcmp(name, "KITCHEN_UNIT_SINKS") == 0) return 3;
+    if (strcmp(name, "KITCHEN_UNIT_FRIDGES") == 0) return 4;
+    if (strcmp(name, "KITCHEN_UNIT_OVENS") == 0) return 5;
+    if (strcmp(name, "KITCHEN_UNIT_WASHERS") == 0) return 6;
+    if (strcmp(name, "KITCHEN_UNIT_CORNERS") == 0) return 7;
+    if (strcmp(name, "KITCHEN_MICROWAVES") == 0) return 8;
+    if (strcmp(name, "KITCHEN_TOASTERS") == 0) return 9;
+    if (strcmp(name, "KITCHEN_TVS") == 0) return 10;
+    if (strcmp(name, "MISC_PLANTS") == 0) return 0;
+    if (strcmp(name, "MISC_LIGHTS") == 0) return 1;
+    if (strcmp(name, "MISC_RUGS") == 0) return 2;
+    if (strcmp(name, "MISC_PLATES") == 0) return 3;
+    if (strcmp(name, "MISC_FOOD") == 0) return 4;
+    if (strcmp(name, "MISC_MAGAZINES") == 0) return 5;
+    return strcmp(name, "MISC_CLOTHES") == 0 ? 6 : -1;
+}
+
+// adds an item of the model to every record of subgroup sub (at most 256 items); its size in whole
+// units (rounded up past 0.02) from the model's bounding box, plus 0.5 when the record's +0x1a is 0
+// 0x5de170
+bool CFurnGroup_5de::Func_5de170(int sub, short model, short a2, char a3, char a4, char a5) {
+    extern char* gModelInfos_5db[20000]; // 0xb12818
+    for (char* r = m_first; r; r = *(char**)(r + 4)) {
+        if (*(int*)(r + 8) != sub || gNumFurnItems_c384f0 >= 0x100)
+            continue;
+        char* it = gFurnItems_c3b370[gNumFurnItems_c384f0++];
+        *(short*)(it + 8) = model;
+        *(short*)(it + 0xa) = a2;
+        float* box = *(float**)(gModelInfos_5db[(unsigned short)model] + 0x14);
+        float w, d;
+        if (r[0x1a]) {
+            w = box[3] - box[0];
+            d = box[4] - box[1];
+        } else {
+            w = box[3] + 0.5;
+            d = box[4] + 0.5;
+        }
+        int n = (int)w;
+        char c = (char)n;
+        if (w - n >= 0.02)
+            c++;
+        it[0xc] = c;
+        n = (int)d;
+        c = (char)n;
+        if (d - n >= 0.02)
+            c++;
+        it[0xd] = c;
+        it[0xf] = a4;
+        it[0xe] = a3;
+        it[0x13] = a5;
+        it[0x10] = r[0x18];
+        it[0x11] = r[0x19];
+        it[0x12] = r[0x1a];
+        ((CList_4b0300*)(r + 0xc))->AddToFront((CListNode_4b0300*)it);
+    }
+    return true;
+}
+
+// 0x5de2f0
+void CFurnitureMgr_5de::Func_5de2f0() {
+    char msg[128];
+    char name[64];
+    char word[32];
+    int v[7];
+    int model;
+    FILE* f = FileOpen("data\\furnitur.dat", "rb");
+    int group = -1;
+    int sub = -1;
+    for (char* line = LoadLine_5de(f); line; line = LoadLine_5de(f)) {
+        if (*line == '#' || *line == '\0')
+            continue;
+        sscanf(line, "%s", word);
+        if (strcmp(word, "GROUP:") == 0) {
+            sscanf(line, "%s %s", word, name);
+            group = Func_5dd340(name);
+        } else if (strcmp(word, "SUBGROUP:") == 0) {
+            sscanf(line, "%s %s %d %d %d %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6]);
+            sub = Func_5dd4d0(name);
+            m_groups[group].Func_5a6560(sub, v[0], v[1], v[2], v[3], (unsigned char)v[4], (unsigned char)v[5], (unsigned char)v[6]);
+        } else if (strcmp(word, "ITEM:") == 0) {
+            sscanf(line, "%s %s %d %d %d %d", word, name, &v[0], &v[1], &v[2], &v[3]);
+            if (GetModelInfoByName_5de(name, &model))
+                m_groups[group].Func_5de170(sub, (short)model, (short)v[0], (char)v[1], (char)v[2], (char)v[3]);
+            else
+                sprintf(msg, "Cannot find model %s", name);
+        }
+    }
+    FileClose(f);
+}
+
+// the interior manager at 0xc3c788 (8 interiors of 0x794 bytes, then 8 records of 0xbc at +0x3cac)
+struct CInteriorMgr2_5de {
+    void Func_5ae460(CListNode_4b0300* node); // 0x5ae460 onto the list at +0x3ca0
+};
+extern CInteriorMgr2_5de gInteriorMgr2_c3c788; // 0xc3c788
+// called through an alias: the definition above would be inlined
+struct CFurnitureMgrAlias_5de { void Func_5de2f0(); }; // 0x5de2f0
+extern CFurnitureMgrAlias_5de gFurnitureMgrAlias_c384f8; // 0xc384f8
+// 0x5de7d0
+bool CInteriorMgr_5d7::Func_5de7d0() {
+    char* self = (char*)this;
+    *(short*)(self + 0x4750) = 0x100;
+    self[0x4752] = 1;
+    char* p = self;
+    for (int i = 8; i != 0; i--) {
+        gInteriorMgr2_c3c788.Func_5ae460((CListNode_4b0300*)p);
+        p += 0x794;
+    }
+    p = self + 0x3cac;
+    for (int i = 0; i < 8; i++) {
+        p[0xc] = (char)i;
+        ((CList_4b0300*)(self + 0x4298))->AddToFront((CListNode_4b0300*)p);
+        p += 0xbc;
+    }
+    gNumFurnSubgroups_c384f4 = 0;
+    gNumFurnItems_c384f0 = 0;
+    for (char* n = gFurnNodes_c38564[0]; n < (char*)&gFurnFreeList_c3a564; n += 0x10)
+        gFurnFreeList_c3a564.AddToFront((CListNode_4b0300*)n);
+    for (CFurnGroup_5de* g = gFurnitureMgr_c384f8.m_groups; g < (CFurnGroup_5de*)gFurnNodes_c38564; g++)
+        Func_5a6520();
+    gFurnitureMgrAlias_c384f8.Func_5de2f0();
+    *(int*)(self + 0x473c) = 0;
+    *(int*)(self + 0x42a4) = 0;
+    *(int*)(self + 0x43a8) = 0;
+    *(int*)(self + 0x472c) = 0x1010101;
+    *(int*)(self + 0x4730) = 0x1010101;
+    *(int*)(self + 0x4734) = 0x1010101;
+    *(int*)(self + 0x4738) = 0x1010101;
+    *(int*)(self + 0x4754) = 0xfffd40e0;
+    return true;
 }
 
 // 0x5de990

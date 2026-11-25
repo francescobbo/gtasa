@@ -39,6 +39,7 @@ struct CRunningScript {
     int* GetLocalVariable(int index) { return isMission ? &gMissionLocals_h()[index] : &locals[index]; } // as 0x468b90
     void ReadTextLabel(char* out, unsigned char size);    // 0x468c50
     int* GetLocalArrayElement(unsigned short base, int index, unsigned char size); // 0x468bc0
+    int PeekIntParam();                                   // 0x469150 next parameter as int, ip kept
     void UpdatePC(int target);                            // 0x469e30
     void ReadParametersForNewScript(CRunningScript* s);   // 0x469450
     void RemoveFromList(CRunningScript** head);           // 0x469c60

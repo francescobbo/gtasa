@@ -53,7 +53,7 @@ bool IsInTaskPool(void* p) {
     return false;
 }
 
-// 0x639b80 (New) not matched yet, see include/Pool.h
+// 0x639b80 target: ?New@?$ObjectPool@UCTaskPoolSlot@@@@QAEPAUCTaskPoolSlot@@XZ
 // 0x639be0 target: ?Delete@?$ObjectPool@UCTaskPoolSlot@@@@QAEXPAUCTaskPoolSlot@@@Z
 
 // 0x639c00 target: ??2CTask@@SAPAXI@Z

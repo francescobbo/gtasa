@@ -95,6 +95,16 @@ void Func_44a000() {
 // and lengths, top z, xy bounds, name, type, flags. Fields by offset.
 extern char gGarages_9e3ac0[][0xd8]; // 0x9e3ac0
 extern unsigned gNumGarages_9e3ab4;  // 0x9e3ab4
+// garage fields used here (float index): base 0..1, bottom z 2, edge directions 3..4 / 5..6, top z 7,
+// edge lengths 8, 9; type byte +0x4c
+struct CGarage_44b {
+    bool IsPointInsideGarage(float x, float y, float z, float margin); // 0x44b6a0
+    bool IsVehicleAccepted(char* v); // 0x44a5f0
+    float CalcDistToGarageRectangleSquared(float x, float y); // 0x44ac70
+    bool IsEntityEntirelyOutside(CEntity* e, float margin);   // 0x44bd90
+    bool IsPlayerOutsideGarage(float margin);                 // 0x44bee0
+    float f[0x36];
+};
 static float Min4_44a(float a, float b, float c, float d) { float m = a < b ? a : b; m = m < c ? m : c; return m < d ? m : d; }
 static float Max4_44a(float a, float b, float c, float d) { float m = a > b ? a : b; m = m > c ? m : c; return m > d ? m : d; }
 // adds a garage (corner p1, neighbours p2 and p3, top z); returns its index
@@ -133,8 +143,70 @@ unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2
     return (unsigned short)n;
 }
 
+// garage by name (+0x44), -1 if none
+// 0x44a550
+short FindGarageIndex_44a550(const char* name) {
+    for (short i = 0; (unsigned)i < gNumGarages_9e3ab4; i++)
+        if (!_stricmp(name, gGarages_9e3ac0[i] + 0x44))
+            return i;
+    return -1;
+}
+
+// garage type (+0x4c); types 2..5 open (door +0x4d, door position +0x38 = 1), 0x2b keeps the door
+// 0x44a5a0
+void SetGarageType_44a5a0(short i, unsigned char type) {
+    char* g = gGarages_9e3ac0[i];
+    g[0x4c] = type;
+    if (type > 1) {
+        if (type < 6) {
+            if (g[0x4d])
+                return;
+            g[0x4d] = 1;
+            *(float*)(g + 0x38) = 1.0f;
+            return;
+        }
+        if (type == 0x2b)
+            return;
+    }
+    g[0x4d] = 0;
+    *(float*)(g + 0x38) = 0.0f;
+}
+
+extern char* gModelInfos_44a5[20000]; // 0xb12818 (+0x4a: handling index)
+extern char gHandling_caca24[][0xe0]; // 0xcaca24 (+0xd0: flags)
+// a respray garage ('$' / '%' / '&' types) takes the vehicle by its handling flags (0x2000000, 0x4000000,
+// neither)
+// 0x44a5f0
+bool CGarage_44b::IsVehicleAccepted(char* v) {
+    if (!v)
+        return false;
+    char t = ((char*)this)[0x4c];
+    unsigned f = *(unsigned*)(gHandling_caca24[(unsigned char)gModelInfos_44a5[*(short*)(v + 0x22)][0x4a]] + 0xd0);
+    if (t == '$') {
+        if (f & 0x2000000)
+            return true;
+    } else if (t == '%') {
+        if (f & 0x4000000)
+            return true;
+    } else if (t == '&' && !(f & 0x6000000))
+        return true;
+    return false;
+}
+
 // 0x44ab80
 bool Func_44ab80(short a0) { return g_9e3b0d[a0].field_0 == 5; }
+
+// 0x44aba0
+void SetGarageFlag2_44aba0(short i) { gGarages_9e3ac0[i][0x4e] |= 2; }
+
+// the garage's door state (+0x4d) is 1 or 4
+// 0x44abf0
+bool IsGarageDoorState1Or4_44abf0(short i) {
+    char s = gGarages_9e3ac0[i][0x4d];
+    if (s != 1 && s != 4)
+        return false;
+    return true;
+}
 
 // 0x44ac20
 bool IsField4dZero(short i) {
@@ -167,8 +239,51 @@ void CUnk_4437ab::Func_44ac60() {
     field_4d = 2;
 }
 
+// squared 2D distance from the garage's xy bounds (+0x28..+0x34)
+// 0x44ac70
+float CGarage_44b::CalcDistToGarageRectangleSquared(float x, float y) {
+    float dx, dy = 0.0f;
+    if (x < f[10])
+        dx = x - f[10];
+    else if (x <= f[11])
+        dx = 0.0f;
+    else
+        dx = x - f[11];
+    if (y < f[12])
+        dy = y - f[12];
+    else if (f[13] < y)
+        dy = y - f[13];
+    return dx * dx + dy * dy;
+}
+
 // 0x44b520
 char Func_44b520() { return g_9e3a74; }
+
+// the point is inside the garage box, grown by margin
+// 0x44b6a0
+bool CGarage_44b::IsPointInsideGarage(float x, float y, float z, float margin) {
+    if (!(f[2] - margin <= z) || !(f[7] + margin >= z))
+        return false;
+    float a = f[4] * (y - f[1]) + f[3] * (x - f[0]);
+    float m = -margin;
+    if (!(m <= a) || f[8] + margin < a)
+        return false;
+    a = f[5] * (x - f[0]) + f[6] * (y - f[1]);
+    if (!(a >= m) || !(a <= f[9] + margin))
+        return false;
+    return true;
+}
+
+struct CModelInfo_44b { virtual void v0(); virtual char* AsAtomic(); };
+extern CModelInfo_44b* gModelInfos_44b[20000]; // 0xb12818
+// an atomic model whose flags (+0x12) say 0x3800 in bits 11-14 (garage door object)
+// 0x44bae0
+bool IsModelGarageDoor_44bae0(int id) {
+    CModelInfo_44b* mi;
+    if (id >= 0 && (mi = gModelInfos_44b[id]) && mi->AsAtomic() && (*(unsigned short*)(mi->AsAtomic() + 0x12) & 0x7800) == 0x3800)
+        return true;
+    return false;
+}
 
 // 0x44bb30
 void Func_44bb30(char a0) {
@@ -215,6 +330,60 @@ void InitGarages_44bb60() {
             gGarageCars_9e267a[k * 0x20 + j * 0x80] = 0;
 }
 
+static inline CVector* PosOf_44b(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+struct CEntityCol_44b { char* GetColModel(); }; // 0x545010
+// the entity is outside the garage: its position outside the xy bounds and none of its col spheres
+// inside the garage (both grown by margin)
+// 0x44bd90
+bool CGarage_44b::IsEntityEntirelyOutside(CEntity* e, float margin) {
+    if (f[10] - margin < PosOf_44b(e)->x && PosOf_44b(e)->x < f[11] + margin
+        && f[12] - margin < PosOf_44b(e)->y && PosOf_44b(e)->y < f[13] + margin)
+        return false;
+    char* data = *(char**)(((CEntityCol_44b*)e)->GetColModel() + 0x2c);
+    if (data)
+        for (short i = 0; i < *(short*)data; i++) {
+            char* s = *(char**)(data + 8);
+            CVector t;
+            CVector* p = Func_5b3320(&t, e->GetMatrix(), (CVector*)(s + i * 0x14));
+            if (IsPointInsideGarage(p->x, p->y, p->z, *(float*)(*(char**)(data + 8) + 0xc + i * 0x14) + margin))
+                return false;
+        }
+    return true;
+}
+
+char* FindPlayerVehicle_44b(int player, bool remote); // 0x560da0
+CEntity* FindPlayerPed_44b(int player);                // 0x560ee0
+// the player (his vehicle if any) is outside the garage
+// 0x44bee0
+bool CGarage_44b::IsPlayerOutsideGarage(float margin) {
+    if (FindPlayerVehicle_44b(-1, false))
+        return IsEntityEntirelyOutside((CEntity*)FindPlayerVehicle_44b(-1, false), margin);
+    return IsEntityEntirelyOutside(FindPlayerPed_44b(-1), margin);
+}
+
+// the point is inside a garage: types 8, 9, 10 and 0x16 with fixed half-metre margins inlined, type 0
+// ignored, the rest through 0x44b6a0 (margin 0.5)
+// 0x44cc60
+bool IsPointInsideAnyGarage_44cc60(float x, float y, float z) {
+    for (CGarage_44b* g = (CGarage_44b*)gGarages_9e3ac0[0]; g < (CGarage_44b*)gGarages_9e3ac0[50]; g++) {
+        unsigned char t = ((unsigned char*)g)[0x4c];
+        if (t == 0)
+            continue;
+        if (t == 8 || t == 9 || t == 10 || t == 0x16) {
+            if (g->f[2] - 0.5 <= z && z <= g->f[7] + 0.5) {
+                float a = g->f[4] * (y - g->f[1]) + g->f[3] * (x - g->f[0]);
+                if (-0.5f <= a && a <= g->f[8] + 0.5) {
+                    a = (x - g->f[0]) * g->f[5] + g->f[6] * (y - g->f[1]);
+                    if (-0.5f <= a && a <= g->f[9] + 0.5)
+                        return true;
+                }
+            }
+        } else if (g->IsPointInsideGarage(x, y, z, 0.5f))
+            return true;
+    }
+    return false;
+}
+
 // 0x450270
 void CUnk_4437ab::Func_450270(char a0) { field_40 = a0; }
 
@@ -247,6 +416,42 @@ void CObj_c0fd80::Func_450350() {
     field_c = 0;
     field_38 = 0x100;
     field_3c = 0xc;
+}
+
+extern char  g_abaa48_4504;      // 0xabaa48
+extern float gTimeStep_4504;     // 0xc0fd50
+extern char  g_bfc485_4504;      // 0xbfc485
+extern char  gScriptSpace_ac12d0[]; // 0xac12d0: script globals (the timer's variable at offset +0)
+struct CFrontEndAudio_4504 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
+extern CFrontEndAudio_4504 gAudio_4504; // 0x93c998
+// an on-screen script timer (+0 variable offset, +0x39 counts down, +0x3c beep below n seconds, +0x151
+// paused): the variable moves by the frame time in ms; a countdown stops at 0 and beeps near its end
+struct COnscreenTimer_450 { void Process(); };
+// 0x4504d0
+void COnscreenTimer_450::Process() {
+    char* b = (char*)this;
+    if (g_abaa48_4504 == 1 || b[0x151])
+        return;
+    int off = *(int*)b;
+    if (!off)
+        return;
+    int old = *(int*)(gScriptSpace_ac12d0 + off);
+    int dt = (int)(__int64)(gTimeStep_4504 / 50.0 * 1000.0);
+    unsigned secs = old / 1000;
+    if (!b[0x39]) {
+        *(int*)(gScriptSpace_ac12d0 + off) = old + dt;
+        return;
+    }
+    *(int*)(gScriptSpace_ac12d0 + off) = old - dt;
+    if (*(int*)(gScriptSpace_ac12d0 + *(int*)b) < 0) {
+        *(int*)(gScriptSpace_ac12d0 + *(int*)b) = 0;
+        *(int*)b = 0;
+        b[4] = 0;
+        b[0x38] = 0;
+        return;
+    }
+    if (secs < *(unsigned*)(b + 0x3c) && !g_bfc485_4504)
+        gAudio_4504.Func_512f80(0x21, 0.0f, 1.0f);
 }
 
 // 0x450820
@@ -320,6 +525,28 @@ float CUnk_4437ab::Func_451250(int a0) { return a0 * 750.0 - 3000.0; }
 // 0x451270
 float CUnk_4437ab::Func_451270(int a0) { return a0 * 750.0 - 3000.0; }
 
+extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
+static int PathAreaD_4514(double v) {
+    int a = (int)v;
+    a = a > 0 ? a : 0;
+    return a >= 7 ? 7 : a;
+}
+// marks the path node areas (750 m squares from -3000) within r of (x, y)
+// 0x4514f0
+void MarkRegionsForCoors_4514f0(float x, float y, float, float r) {
+    float t = x - r;
+    int x0 = PathAreaD_4514((t - -3000.0) / 750.0);
+    t = x + r;
+    int x1 = PathAreaD_4514((t - -3000.0) / 750.0);
+    t = y - r;
+    int y0 = PathAreaD_4514((t - -3000.0) / 750.0);
+    t = y + r;
+    int y1 = PathAreaD_4514((t - -3000.0) / 750.0);
+    for (int i = x0; i <= x1; i++)
+        if (y0 <= y1)
+            memset(&gPathAreaRequested_9e6a28[i][y0], 1, y1 - y0 + 1);
+}
+
 // 0x451650
 void CUnk_4437ab::Func_451650(CUnk_4437ab* p0) { g_9ef5b0 = p0->field_0; g_9ef5b4 = p0->field_4; g_9ef5b8 = p0->field_8; g_9e6a6f = 1; }
 
@@ -357,6 +584,123 @@ void CUnk_4437ab::Func_4519e0(int a0, int a1) { g_9e64f8[g_9e6518] = a0; g_9ef5b
 
 // 0x451fa0
 void CUnk_4437ab::Func_451fa0() { field_3c6c = 0; field_3568 = 0; }
+
+// The path finder at 0x9e6a90 (fields by offset, per area 0..63: nodes +0x804, +0x924, +0xa44, +0xb64,
+// +0xc84, +0xda4; counts: nodes +0xfa4, vehicle nodes +0x10c4, +0x11e4, +0x1304, links +0x1424).
+// Node: 0x1c bytes, compressed position (shorts, 1/8 m) at +8, flags +0x18 (bit 5) / +0x19 (bit 0).
+struct CPathNode_456 { CVector* GetPosition(CVector* out); }; // 0x421b80
+struct CPathFind_456 {
+    void SwitchNodesInBox(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int area, int c); // 0x4565b0
+    void LoadNodes(void* stream, int area);                                // 0x456780
+    bool Func_450ce0(char* node);                                          // 0x450ce0
+    void Func_455ef0(char* node, char** next1, char** next2, int off, int c); // 0x455ef0
+    char* NodesOf(int area) { return *(char**)((char*)this + 0x804 + area * 4); }
+    int& Count(int off, int area) { return *(int*)((char*)this + off + area * 4); }
+};
+void* RwMalloc_456(int size, int hint);                     // 0x778660
+unsigned RwStreamRead_456(void* stream, void* buf, unsigned len); // 0x8211e0 (RenderWare)
+// the nodes of the area (vehicle nodes or the rest) inside the box are switched on / off (bit 5 of +0x18
+// against off; with c, against bit 0 of +0x19), with the nodes 0x455ef0 links them to
+// 0x4565b0
+void CPathFind_456::SwitchNodesInBox(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int area, int c) {
+    if (!NodesOf(area))
+        return;
+    char offv = (char)off; // off and vehicleNodes are reused below as the out slots of 0x455ef0
+    int i, end;
+    if ((char)vehicleNodes) {
+        end = Count(0x10c4, area);
+        i = 0;
+    } else {
+        i = Count(0x10c4, area);
+        end = Count(0xfa4, area);
+    }
+    for (; i < end; i++) {
+        char* n = NodesOf(area) + i * 0x1c;
+        float x = (float)(*(short*)(n + 8) * 0.125);
+        if (!(x0 <= x) || x1 < x)
+            continue;
+        float y = (float)(*(short*)(n + 0xa) * 0.125);
+        if (!(y0 <= y) || y1 < y)
+            continue;
+        float z = (float)(*(short*)(n + 0xc) * 0.125);
+        if (!(z0 <= z))
+            continue;
+        CVector p;
+        if (z1 < ((CPathNode_456*)n)->GetPosition(&p)->z || !Func_450ce0(n))
+            continue;
+        bool same;
+        if ((char)c)
+            same = !(((n[0x18] >> 5) ^ n[0x19]) & 1);
+        else
+            same = ((n[0x18] >> 5) & 1) == offv;
+        if (same)
+            continue;
+        Func_455ef0(n, (char**)&vehicleNodes, (char**)&off, offv, c);
+        while (vehicleNodes)
+            Func_455ef0((char*)vehicleNodes, (char**)&vehicleNodes, 0, offv, c);
+        while (off)
+            Func_455ef0((char*)off, (char**)&off, 0, offv, c);
+    }
+}
+
+// reads the node area file (counts, nodes, navi nodes, links and link data), resets the per-node flag, and
+// applies the stored switch boxes (+0x356c, 0x1c each, count +0x3568) to the area
+// 0x456780
+void CPathFind_456::LoadNodes(void* stream, int area) {
+    RwStreamRead_456(stream, &Count(0xfa4, area), 4);
+    RwStreamRead_456(stream, &Count(0x10c4, area), 4);
+    RwStreamRead_456(stream, &Count(0x11e4, area), 4);
+    RwStreamRead_456(stream, &Count(0x1304, area), 4);
+    RwStreamRead_456(stream, &Count(0x1424, area), 4);
+    char** nodes = (char**)((char*)this + 0x804 + area * 4);
+    if (Count(0xfa4, area)) {
+        *nodes = (char*)RwMalloc_456(Count(0xfa4, area) * 0x1c, 0);
+        RwStreamRead_456(stream, *nodes, Count(0xfa4, area) * 0x1c);
+    } else
+        *nodes = (char*)RwMalloc_456(0x1c, 0);
+    void** navi = (void**)((char*)this + 0x924 + area * 4);
+    if (Count(0x1304, area)) {
+        *navi = RwMalloc_456(Count(0x1304, area) * 0xe, 0);
+        RwStreamRead_456(stream, *navi, Count(0x1304, area) * 0xe);
+    } else
+        *navi = 0;
+    void** links = (void**)((char*)this + 0xa44 + area * 4);
+    void** l2 = (void**)((char*)this + 0xda4 + area * 4);
+    void** l3 = (void**)((char*)this + 0xb64 + area * 4);
+    void** l4 = (void**)((char*)this + 0xc84 + area * 4);
+    int nl = Count(0x1424, area);
+    if (nl) {
+        *links = RwMalloc_456(nl * 4 + 0x300, 0);
+        *l2 = RwMalloc_456(Count(0x1424, area) * 2, 0);
+        *l3 = RwMalloc_456(Count(0x1424, area) + 0xc0, 0);
+        *l4 = RwMalloc_456(Count(0x1424, area) + 0xc0, 0);
+        RwStreamRead_456(stream, *links, Count(0x1424, area) * 4 + 0x300);
+        RwStreamRead_456(stream, *l2, Count(0x1424, area) * 2);
+        RwStreamRead_456(stream, *l3, Count(0x1424, area) + 0xc0);
+        RwStreamRead_456(stream, *l4, Count(0x1424, area) + 0xc0);
+    } else {
+        *links = 0;
+        *l2 = 0;
+        *l3 = 0;
+        *l4 = 0;
+    }
+    for (int i = 0; i < Count(0xfa4, area); i++) {
+        char* n = NodesOf(area) + i * 0x1c;
+        n[0x19] ^= ((n[0x18] >> 5) ^ n[0x19]) & 1;
+    }
+
+    for (int i = 0; i < *(int*)((char*)this + 0x3568); i++) {
+        float* b = (float*)((char*)this + 0x356c + i * 0x1c);
+        unsigned char* f = (unsigned char*)(b + 6);
+        SwitchNodesInBox(b[0], b[1], b[2], b[3], b[4], b[5], f[0], f[1], area, 0);
+    }
+
+    int* p = (int*)((char*)this + 0x1544 + area * 0x40);
+    for (int i = 0; i < 16; i++, p++) {
+        p[0x400] = -1;
+        *p = -1;
+    }
+}
 
 // 0x456ce0
 int CUnk_4437ab::Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7) { return Func_456a60(a0, a1, a2, a3, a4, a5, a6, 0, a7); }

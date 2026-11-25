@@ -7,6 +7,8 @@ class CMatrix {
 public:
     CMatrix() {}
     CMatrix(float* rw, bool owns);             // 0x5b2770 (attached = 0, then Attach)
+    void Func_5b0b80(float* x, float* y, float* z, unsigned order); // 0x5b0b80 Euler angles (Shoemake order code)
+    void Func_5b0e10(float x, float y, float z, unsigned order);    // 0x5b0e10 rotation from Euler angles
     CMatrix* Func_5b1180(CMatrix* m);          // 0x5b1180 copies m's rows, returns m
     void UpdateRwMatrix(float* rw);            // 0x5b11d0 rows into the rw matrix
     CMatrix* Func_5b1250(CMatrix* m);          // 0x5b1250 adds m's rows
@@ -16,11 +18,21 @@ public:
     void Func_5b1350(float x, float y, float z); // 0x5b1350 scale per axis, translation cleared
     void SetTranslate(float x, float y, float z); // 0x5b1390 identity rotation plus translation
     void SetTranslateOnly(float x, float y, float z); // 0x5b13d0 translation only
+    void Func_5b1db0();                        // 0x5b1db0 rows back from the attached rw matrix
+    void Func_5b1e00();                        // 0x5b1e00 0x5b11d0 into the attached rw matrix, if any
+    void SetRotateX(float a);                  // 0x5b1f60 (translation cleared)
+    void SetRotateY(float a);                  // 0x5b1fd0 (translation cleared)
     void SetRotateZOnly(float heading);        // 0x5b1f00 (translation kept)
     void SetRotateZ(float heading);            // 0x5b2040 (translation cleared)
     void SetRotateXYZ(float x, float y, float z); // 0x5b20b0 (own name: an overload of SetRotate would leave build.py without its address)
     void SetRotate(const float* quat);         // 0x5b21c0 (x, y, z, w)
     void Attach(float* rw, bool owns);         // 0x5b2470 (destroys an owned previous one), copies its rows
+    float* Func_5b23e0(float* rw);             // 0x5b23e0 rows into rw, then 0x8260c0 on it; returns rw
+    void Func_5b1130();                        // 0x5b1130 the dtor's body (frees an owned attached rw matrix), called by hand on locals built with Func_5b2440
+    void Func_5b1920();                        // 0x5b1920 (two sqrt: re-orthonormalises the rows)
+    CMatrix* Func_5b1e10(CMatrix* m);          // 0x5b1e10 copies m (assignment), then 0x5b11d0; returns this
+    void Func_5b1230(CMatrix* m);              // 0x5b1230 copies the first 0x40 bytes
+    CMatrix* Func_5b2440(CMatrix* m);           // 0x5b2440 the copy ctor (attached 0), called as a member on a local
     CVector right;     // +0x0
     unsigned field_c;  // +0xc
     CVector up;        // +0x10
@@ -38,3 +50,6 @@ typedef char CMatrix_size_check[sizeof(CMatrix) == 0x48 ? 1 : -1];
 CVector* Func_5b3260(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 CVector* Func_5b32c0(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0 transposed rotation
 CVector* Func_5b3320(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
+CMatrix* Func_5b1b70(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of the rigid transform m
+CMatrix* Func_5b2530(CMatrix* out, CMatrix* m);
+CMatrix* Func_5b2590(CMatrix* out, CMatrix* a, CMatrix* b); // 0x5b2590 out = a * b, returned by value // 0x5b2530 the inverse returned by value

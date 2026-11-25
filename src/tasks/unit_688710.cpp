@@ -158,6 +158,9 @@ void CUnk_688710::Func_68a6a0(int a0) { field_50 = a0; }
 // 0x68a6b0
 void CUnk_688710::Func_68a6b0(float a0) { field_20 = a0; }
 
+// 0x68a910
+CTask* CTaskComplexGangLeader::Clone() { return new CTaskComplexGangLeader(field_c); }
+
 // 0x68acf0
 CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstituteSolicit(field_c); }
 

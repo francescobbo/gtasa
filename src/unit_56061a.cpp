@@ -44,6 +44,23 @@ void CMatrixLinkList::Init(int n) {
 // 0x5603b0
 void Func_5603b0() { gMatrixLinks.Init(900); }
 
+// 0x560620
+void CPlaceable::SetMatrix_560620(CMatrix* m) {
+    if (!m_matrix) {
+        if (m->at.z == 1.0f) {
+            CVector pos = m->pos;
+            float h = atan2f(-m->up.x, m->up.y);
+            m_placement.x = pos.x;
+            m_placement.y = pos.y;
+            m_placement.z = pos.z;
+            m_placement.heading = h;
+            return;
+        }
+        AllocateMatrix();
+    }
+    m_matrix->Func_5b1e10(m);
+}
+
 // QueryPerformanceCounter, returned as a 64-bit value.
 // 0x560710
 void CUnk_56061a_3::Func_560710(CUnk_56061a_3* p0, int a1) { field_14 = p0->field_0; field_18 = p0->field_4; field_1c = p0->field_8; field_58 = a1; }
@@ -78,6 +95,17 @@ float* FindPlayerCoors_560ce0(float* out, int player) {
     return out;
 }
 
+// the player's move speed (its vehicle's when in one)
+// 0x560d60
+CVector* FindPlayerSpeed_560d60(int player) {
+    if (player < 0)
+        player = gField_c100bc;
+    char* p = *(char**)(gArr_c100d0 + player * 0x190);
+    if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
+        return (CVector*)(*(char**)(p + 0x58c) + 0x44);
+    return (CVector*)(p + 0x44);
+}
+
 // The vehicle of player i (current if < 0): ped (+0) whose flags +0x46c has 0x100 (in a vehicle)
 // give its +0x58c; with b set the record's +0xb0 is preferred. NULL otherwise. Names from behaviour
 // would need more evidence: placeholders.
@@ -92,6 +120,24 @@ void* Func_560da0(int i, bool b) {
     if (b && *(void**)(rec + 0xb0))
         return *(void**)(rec + 0xb0);
     return *(void**)(ped + 0x58c);
+}
+
+// the player's vehicle when its +0x590 type is 6, else 0
+// 0x560e30
+char* Func_560e30(int player) {
+    if (player < 0)
+        player = gField_c100bc;
+    char* p = *(char**)(gArr_c100d0 + (player < 0 ? gField_c100bc : player) * 0x190);
+    if (p && (*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c)) {
+        p = *(char**)(gArr_c100d0 + (player < 0 ? gField_c100bc : player) * 0x190);
+        char* v = p && (*(unsigned*)(p + 0x46c) & 0x100) ? *(char**)(p + 0x58c) : 0;
+        if (*(int*)(v + 0x590) == 6) {
+            p = *(char**)(gArr_c100d0 + (player < 0 ? gField_c100bc : player) * 0x190);
+            if (p && (*(unsigned*)(p + 0x46c) & 0x100))
+                return *(char**)(p + 0x58c);
+        }
+    }
+    return 0;
 }
 
 // player's ped (player -1: the current player)
@@ -111,3 +157,32 @@ char* FindPlayerPed_560f00(int i) {
         i = (unsigned char)gPlayerIndex_560f[0];
     return *(char**)(gPlayerInfos_560f[i] + 4);
 }
+
+extern char g_9e0c01_560f;       // 0x9e0c01
+extern CPlaceable gPlaceable_bfc448; // 0xbfc448 (its position: used while 0x9e0c01 is set)
+// the vehicle of the current player (inline FindPlayerVehicle(-1) pattern)
+static inline char* CurrentPlayerVehicle_560f() {
+    char* p = *(char**)(gArr_c100d0 + gField_c100bc * 0x190);
+    return p && (*(unsigned*)(p + 0x46c) & 0x100) ? *(char**)(p + 0x58c) : 0;
+}
+static inline CVector* PosOf_560f(char* e) {
+    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+}
+// position of the record's +0xb0 entity, else the current player's vehicle, else player's ped
+// 0x560f20
+CVector* Func_560f20(int player) {
+    if (player < 0)
+        player = gField_c100bc;
+    if (g_9e0c01_560f) {
+        CPlaceable* o = &gPlaceable_bfc448;
+        return o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
+    }
+    char* e = *(char**)(gArr_c100d0 + player * 0x190 + 0xb0);
+    if (e)
+        return PosOf_560f(e);
+    char* p = *(char**)(gArr_c100d0 + gField_c100bc * 0x190);
+    if (p && (*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
+        return PosOf_560f(CurrentPlayerVehicle_560f());
+    return PosOf_560f(*(char**)(gArr_c100d0 + player * 0x190));
+}
+

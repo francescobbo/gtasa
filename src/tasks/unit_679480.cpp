@@ -47,6 +47,13 @@ public:
     bool Func_5fb9a0(); // 0x5fb9a0
 };
 
+#include "Placeable.h"
+extern float g_8a2590; // 0x8a2590
+extern float g_8a1f38; // 0x8a1f38
+extern float g_8badf8; // 0x8badf8
+extern float g_8a251c; // 0x8a251c
+float GetRadianAngleBetweenPoints_679(float x1, float y1, float x2, float y2); // 0x54cae0
+
 // 0x679480
 CTask* CTaskSimpleHitWall::Clone() { return new CTaskSimpleHitWall(); }
 
@@ -83,6 +90,23 @@ CTaskSimpleEvasiveStep::~CTaskSimpleEvasiveStep() {
     }
 }
 
+// anim finish callback: the step anim ended
+// 0x679770
+void Func_679770(CUnk_4d8050* assoc, void* data) {
+    CTaskSimpleEvasiveStep* t = (CTaskSimpleEvasiveStep*)data;
+    t->field_10->field_2e |= 4;
+    if (t->field_10->field_1c >= 0.0f)
+        t->field_10->field_1c = g_8a2590;
+    t->field_c = 1;
+    t->field_10 = 0;
+}
+
+// 0x6797b0
+CTaskComplexEvasiveStep::CTaskComplexEvasiveStep(CReferenced* e, CVector* pos) : field_c(*pos), field_18(e) {
+    if (field_18)
+        field_18->AddReference(&field_18);
+}
+
 // 0x679820
 int CTaskComplexEvasiveStep::GetTaskType() { return 502; }
 
@@ -92,6 +116,36 @@ CTaskComplexEvasiveStep::~CTaskComplexEvasiveStep() {
         field_18->RemoveReference(&field_18);
         return;
     }
+}
+
+// 0x6798c0
+CTask* CTaskComplexEvasiveStep::CreateSubTask(int type) {
+    switch (type) {
+    case 501:
+        return new CTaskSimpleEvasiveStep(field_18);
+    case 902:
+        return new CTaskSimpleAchieveHeading(GetRadianAngleBetweenPoints_679(-field_c.x, -field_c.y, 0.0f, 0.0f), g_8a1f38, g_8badf8);
+    case 1302:
+        return 0;
+    }
+    return 0;
+}
+
+// 0x6799f0
+void* CTaskComplexEvasiveStep::Vfunc8(void* p) {
+    CTask* r = 0;
+    switch (field_8->GetTaskType()) {
+    case 501:
+        return 0;
+    case 902:
+        return CreateSubTask(501);
+    }
+    return r;
+}
+
+// 0x679a30
+void* CTaskComplexEvasiveStep::Vfunc9(void* p) {
+    return new CTaskSimpleAchieveHeading(GetRadianAngleBetweenPoints_679(-field_c.x, -field_c.y, 0.0f, 0.0f), g_8a1f38, g_8badf8);
 }
 
 // 0x679ad0
@@ -261,6 +315,10 @@ CTask* CTaskComplexWalkRoundObject::Clone() { return new CTaskComplexWalkRoundOb
 // 0x67c520
 CTask* CTaskComplexMoveBackAndJump::Clone() { return new CTaskComplexMoveBackAndJump(); }
 
+// 0x67c7e0 target: ??_GCTaskSimpleEvasiveStep@@UAEPAXI@Z
+
+// 0x67c8b0 target: ??_GCTaskComplexEvasiveStep@@UAEPAXI@Z
+
 // 0x67d940
 CTaskComplexWalkRoundCar::~CTaskComplexWalkRoundCar() {
     if (field_1c) {
@@ -273,6 +331,21 @@ CTaskComplexWalkRoundCar::~CTaskComplexWalkRoundCar() {
 }
 
 // 0x67e6e0 target: ??_GCTaskComplexMoveBackAndJump@@UAEPAXI@Z
+
+// 0x67eb00
+bool CTaskSimpleEvasiveStep::Vfunc7(void* p) {
+    if (field_c || !field_8)
+        return true;
+    if (!field_10) {
+        CPed* ped = (CPed*)p;
+        if ((((CEntity*)field_8)->m_typeStatus & 7) == 2)
+            ped->Func_60bd00(0x4a, 0, 1.0f, 0, 0, 0);
+        field_10 = Func_4de870(ped->m_rwObject, 0, 0x7e, g_8a251c);
+        field_10->field_2e &= ~4;
+        field_10->Func_4d8e10((int)Func_679770, (int)this);
+    }
+    return false;
+}
 
 // 0x67eb80
 bool CTaskSimpleEvasiveDive::Vfunc7(void* p0) {

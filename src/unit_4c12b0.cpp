@@ -136,6 +136,90 @@ int CUnk_4c12b0::Func_4c1cf0() {
     return field_8;
 }
 
+// placeholders for the ped intelligence (ped +0x47c) and its task manager (+0x4)
+struct CTaskMgr_4c {
+    CTask* GetTaskPrimary(int i);            // 0x6ad9d0
+    void SetTask(CTask* t, int slot, int b); // 0x6add10
+    void SetTaskSecondary(CTask* t, int slot); // 0x6adda0
+    void Func_6ade20();                      // 0x6ade20
+};
+struct CEventGroup_4c {
+    CEvent* Add(CEvent* e, int b); // 0x4b2b30
+};
+struct CIntel_4c {
+    char pad_0[4];
+    CTaskMgr_4c taskMgr;  // +0x4
+    char pad_[0x10 - 4 - sizeof(CTaskMgr_4c)];
+    CTask* field_10;      // +0x10
+    CTask* field_14;      // +0x14
+    char pad_18[0x68 - 0x18];
+    CEventGroup_4c events; // +0x68
+    void Func_61d160(CTask* t, int b); // 0x61d160
+    void Func_61d180(CTask* t, int b); // 0x61d180
+    void Func_61d1a0(CTask* t, int b); // 0x61d1a0
+};
+struct CScriptedEventLink_4c { // found for a script event by 0x624ef0
+    void Func_624e80(CEvent* e); // 0x624e80
+    void Func_624ea0(CTask* t);  // 0x624ea0
+};
+CScriptedEventLink_4c* Func_624ef0(CEvent* e); // 0x624ef0
+// placeholder for the event handler (its ped at +0x0, response tasks +0x20..+0x30)
+class CEventHandler_4c {
+public:
+    void Func_4c3890(CEventScriptCommand* e, int a, int b);
+    void Func_4c5910(CEventEditableResponse* e);
+    char* ped;       // +0x0
+    char pad_4[0x1c];
+    CTask* field_20; // +0x20
+    CTask* field_24; // +0x24
+    CTask* field_28; // +0x28
+    CTask* field_2c; // +0x2c
+    CTask* field_30; // +0x30
+};
+#define INTEL_4C(p) (*(CIntel_4c**)((p) + 0x47c))
+// a script command event: its task becomes the ped's primary task in slot field_c (3 or 4) if the
+// task there can be aborted, else the event is queued in the ped's event group
+// 0x4c3890
+void CEventHandler_4c::Func_4c3890(CEventScriptCommand* e, int a, int b) {
+    CIntel_4c* intel = INTEL_4C(ped);
+    CTask* t;
+    int slot;
+    if (e->field_c == 3) {
+        t = intel->field_10;
+        if (t && !t->Vfunc6(ped, 1, e))
+            goto queue;
+        slot = 3;
+    } else {
+        t = intel->field_14;
+        if (t && !t->Vfunc6(ped, 1, e)) {
+queue:
+            t->Vfunc6(ped, 0, e);
+            CEvent* added = INTEL_4C(ped)->events.Add(e, 0);
+            CScriptedEventLink_4c* l = Func_624ef0(e);
+            if (l)
+                l->Func_624e80(added);
+            return;
+        }
+        slot = 4;
+    }
+    CTask* task = e->Vfunc16();
+    INTEL_4C(ped)->taskMgr.Func_6ade20();
+    INTEL_4C(ped)->taskMgr.SetTask(task, slot, 1);
+    CScriptedEventLink_4c* l = Func_624ef0(e);
+    if (l)
+        l->Func_624ea0(task);
+}
+
+// event types after which a temporary event (0x4c5770) is stored separately
+// 0x4c5610
+char Func_4c5610(CEvent* e) {
+    int t = e->GetEventType();
+    if (t == 1 || t == 2 || t == 3 || t == 4 || t == 5 || t == 6 || t == 0x21 || t == 0x38 || t == 0x3c
+        || t == 0x2c || t == 0xd || t == 0x2e || t == 0x43 || t == 0x5d || t == 0xc || t == 0x4a || t == 0x3b)
+        return 1;
+    return 0;
+}
+
 // 0x4c5720
 void CUnk_4c12b0_2::Func_4c5720(float a0) {
     if (a0 != field_18) {
@@ -146,3 +230,86 @@ void CUnk_4c12b0_2::Func_4c5720(float a0) {
         return;
     }
 }
+
+// placeholder for the event history (+0x4 the event being responded to, +0x8 a temporary one,
+// +0xc the stored previous one with its time / duration)
+class CEventHistory_4c {
+public:
+    void Func_4c5770(int unused, CEvent* e);
+    bool Func_4c5880(CEvent* e);
+    int field_0;
+    CEvent* field_4;  // +0x4
+    CEvent* field_8;  // +0x8
+    CEvent* field_c;  // +0xc
+    int field_10;     // +0x10 time stored
+    int field_14;     // +0x14 2000
+    bool field_18;    // +0x18
+};
+// 0x4c5770
+void CEventHistory_4c::Func_4c5770(int unused, CEvent* e) {
+    if (e->GetEventType() == 0x20)
+        return;
+    if (!Func_4c5610(e)) {
+        delete field_4;
+        field_4 = e->Clone();
+        delete field_c;
+        field_c = 0;
+        delete field_8;
+        field_8 = 0;
+    } else {
+        if (field_4) {
+            delete field_c;
+            field_c = field_4;
+            field_10 = g_c0fd74;
+            field_14 = 2000;
+            field_18 = true;
+            field_4 = 0;
+        }
+        delete field_8;
+        field_8 = e->Clone();
+    }
+}
+
+// 0x4c5880
+bool CEventHistory_4c::Func_4c5880(CEvent* e) {
+    if (field_4)
+        return e->TakesPriorityOver(field_4);
+    if (!field_8)
+        return true;
+    if (Func_4c5610(e))
+        return e->TakesPriorityOver(field_8);
+    if (!e->TakesPriorityOver(field_8))
+        return false;
+    if (field_c && !e->TakesPriorityOver(field_c))
+        return false;
+    return true;
+}
+
+struct CTask_4c5 { void Func_6bf420(int a, int b, int c, int d); }; // 0x6bf420
+// starts the response tasks (+0x20..+0x30) the handler chose for the event
+// 0x4c5910
+void CEventHandler_4c::Func_4c5910(CEventEditableResponse* e) {
+    CIntel_4c* intel = INTEL_4C(ped);
+    if (field_20)
+        intel->Func_61d160(field_20, 1);
+    if (field_24) {
+        if (Func_4c5610(e))
+            intel->Func_61d180(field_24, 0);
+        else {
+            intel->Func_61d180(0, 0);
+            intel->Func_61d1a0(field_24, 0);
+        }
+    }
+    if (field_28) {
+        if (intel->taskMgr.GetTaskPrimary(0))
+            intel->taskMgr.GetTaskPrimary(0)->Vfunc6(ped, 1, 0);
+        intel->taskMgr.SetTaskSecondary(field_28, 0);
+    }
+    if (field_2c)
+        intel->taskMgr.SetTaskSecondary(field_2c, 2);
+    if (field_30)
+        intel->taskMgr.SetTaskSecondary(field_30, 4);
+    if (e->Vfunc9() && INTEL_4C(ped)->taskMgr.GetTaskPrimary(3) && e->field_10 != -1)
+        ((CTask_4c5*)INTEL_4C(ped)->taskMgr.GetTaskPrimary(3))->Func_6bf420(e->field_10, 10000, -1, 0);
+}
+

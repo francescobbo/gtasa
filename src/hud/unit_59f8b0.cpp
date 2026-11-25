@@ -16,6 +16,11 @@ extern unsigned char gField_c100bc; // 0xc100bc
 char* Func_560ee0(int player);  // (unit_56061a.cpp)
 char* Func_560ee0(int player);        // 0x560ee0: player ped
 
+// radar blips (175 of 0x28 at 0xc36858; names ours): +0 colour, +4 entity handle, +8 position,
+// +0x14 generation (ushort), +0x18 scale, +0x1c short, +0x20, +0x24 byte, +0x25 flags (bit 1 in use,
+// bit 2 short range), +0x26 display (bits 0-1) and type (bits 2-5)
+extern char gBlips_c36858[175][0x28]; // 0xc36858
+
 void Func_5a2c80();                             // 0x5a2c80
 float* Func_5610d0(float* out, int player);     // 0x5610d0: player position
 void Func_5a06c0(float* radar, float* world);   // 0x5a06c0: world -> radar
@@ -48,6 +53,74 @@ void LoadRadarTextures_59f8b0() {
     for (int i = 0; i < 64; i++)
         gRadarBlipSprites_c383b8[i].SetTexture(gRadarBlipNames_943158[i].name);
     PopCurrentTxd_59f();
+}
+
+// a blip handle (generation << 16 | index) to its index, -1 when stale or free
+// 0x59f940
+int Func_59f940(int handle) {
+    if (handle == -1)
+        return -1;
+    int i = handle & 0xffff;
+    if ((short)((unsigned)handle >> 16) != *(short*)(gBlips_c36858[i] + 0x14) || !(gBlips_c36858[i][0x25] & 2))
+        return -1;
+    return i;
+}
+
+// a coordinate blip in the first free slot; its handle, -1 when all are used
+// 0x5a09f0
+int Func_5a09f0(unsigned char type, CVector pos, int unused, unsigned char display) {
+    unsigned i = 0;
+    if (gBlips_c36858[0][0x25] & 2) {
+        do {
+            if (i * 0x28 >= 7000)
+                return -1;
+            i++;
+        } while (gBlips_c36858[i][0x25] & 2);
+        if (i >= 175)
+            return -1;
+    }
+    char* b = gBlips_c36858[i];
+    *(float*)(b + 0x18) = 1.0f;
+    b[0x25] = b[0x25] & 0xf3 | 3;
+    *(CVector*)(b + 8) = pos;
+    b[0x25] &= 0xf;
+    *(short*)(b + 0x1c) = 1;
+    b[0x26] = (type & 0xf) * 4 | b[0x26] & 0xc0 | display & 3;
+    unsigned short gen = *(unsigned short*)(b + 0x14);
+    *(int*)(b + 4) = 0;
+    b[0x24] = 0;
+    *(int*)(b + 0x20) = 0;
+    *(int*)b = 8;
+    if (gen < 0xfffe)
+        gen++;
+    else
+        gen = 1;
+    *(unsigned short*)(b + 0x14) = gen;
+    return gen << 16 | i;
+}
+
+// the same, marked short range (sic: with a stale handle it marks index -1)
+// 0x5a0af0
+int Func_5a0af0(unsigned char type, CVector pos, int unused, unsigned char display, int a5) {
+    int h = Func_5a09f0(type, pos, unused, display);
+    if (h == -1)
+        return -1;
+    gBlips_c36858[Func_59f940(h)][0x25] |= 4;
+    return h;
+}
+
+// 0x5a0f00
+void Func_5a0f00(int handle, unsigned char display) {
+    int i = Func_59f940(handle);
+    if (i != -1)
+        gBlips_c36858[i][0x26] ^= (gBlips_c36858[i][0x26] ^ display) & 3;
+}
+
+// 0x5a0f50
+void Func_5a0f50(int handle, char v) {
+    int i = Func_59f940(handle);
+    if (i != -1)
+        gBlips_c36858[i][0x24] = v;
 }
 
 extern int gRadarTxds_c365f8[12 * 12];   // 0xc365f8: txd slot per radar section (y * 12 + x)
@@ -96,6 +169,21 @@ void Func_5a2e50() {
     g_c339ac = pos[1];
     g_c339a0 = (float)(320.0 - g_c3399c * r[0]);
     g_c339a4 = (float)(g_c3399c * r[1] + 224.0);
+}
+
+// blips of a type and entity handle reset (scale 1, defaults, display and type cleared)
+// 0x5a52d0
+void Func_5a52d0(unsigned type, int entity) {
+    for (int i = 0; i < 175; i++) {
+        char* b = gBlips_c36858[i];
+        if ((((unsigned char)b[0x26] >> 2 & 0xf) == type) && *(int*)(b + 4) == entity) {
+            *(float*)(b + 0x18) = 1.0f;
+            *(short*)(b + 0x1c) = 1;
+            *(int*)(b + 0x20) = 0;
+            *(short*)(b + 0x24) = 0x100;
+            b[0x26] &= 0xc0;
+        }
+    }
 }
 
 extern char gRadarBlips_c3686c[0xaf][0x28]; // 0xc3686c (blip 0x28 each)

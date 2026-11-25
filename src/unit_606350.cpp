@@ -2,6 +2,34 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "PedAttractor.h"
 #include <string.h>
+#include "Placeable.h"
+
+// a ped attractor 2d effect (fields read here only; the effect's position is at +0)
+struct C2dEffectAttractor_606 {
+    CVector pos;            // +0x0
+    char pad_c[0x28 - 0xc];
+    CVector dir;            // +0x28
+    unsigned char type;     // +0x34 attractor type 0..9 (manager list index)
+};
+// a list of attractors as the manager and the attractors keep them: first, last, end, allocator
+struct CAttractorList_606 {
+    CPedAttractor** first; // +0x0
+    CPedAttractor** last;  // +0x4
+    CPedAttractor** end;   // +0x8
+    int alval;             // +0xc
+};
+// the attractor manager (0xa0: 10 lists by attractor type; ctor 0x608bb0, instance 0xc96714)
+class CPedAttractorManager_606 {
+public:
+    CPedAttractor* FindAttractor(C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list); // 0x606eb0
+    bool HasSpace(C2dEffectAttractor_606* fx, CEntity* e); // 0x607dd0
+    CAttractorList_606 lists[10];
+};
+extern CPedAttractorManager_606* gPedAttractorManager; // 0xc96714
+bool Func_583820(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
+int Func_60edf0(CVector* a, CVector* b, float r, int d); // 0x60edf0
+extern float g_8b7194; // 0x8b7194
+extern float g_8a1f38; // 0x8a1f38
 
 class CUnk_606350 { // placeholder: class unknown (row 0x606350)
 public:
@@ -299,6 +327,47 @@ int Func_606930(int a0) { return a0; }
 // 0x606940
 int Func_606940(int a0) { return a0; }
 
+// 0x606eb0
+CPedAttractor* CPedAttractorManager_606::FindAttractor(C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list) {
+    int n = list->last - list->first;
+    for (int i = 0; i < n; i++) {
+        CPedAttractor* a = list->first[i];
+        if (a->field_4 == fx && a->field_8 == e)
+            return a;
+    }
+    return 0;
+}
+
+// 0x606ff0
+bool Func_606ff0(C2dEffectAttractor_606* fx, CMatrix* m, int unused, CEntity* ped) {
+    CVector fxPos;
+    if (fx->type == 4) {
+        fxPos.Func_5b3160(m, &fx->pos);
+        CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+        return Func_583820(pp, &fxPos, 1, 0, 0, 0, 0, 0, 0);
+    }
+    CVector tmp;
+    fxPos = fx->dir;
+    CVector dir = *Func_5b3260(&tmp, m, &fxPos);
+    CVector pos;
+    pos.Func_5b3160(m, &fx->pos);
+    float t = dir.z * pos.z + dir.y * pos.y + dir.x * pos.x;
+    float d = -t;
+    CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float side = pp->y * dir.y + pp->x * dir.x + pp->z * dir.z;
+    side = side + d;
+    if (side > 0.0f) {
+        fxPos.x = pp->x - pos.x;
+        fxPos.y = pp->y - pos.y;
+        fxPos.z = 0.0f;
+        fxPos.Normalise();
+        float dot = fxPos.y * dir.y + fxPos.x * dir.x + dir.z * fxPos.z;
+        if (g_8b7194 < dot && Func_60edf0(pp, &pos, g_8a1f38, 0) == 4)
+            return true;
+    }
+    return false;
+}
+
 // 0x607490
 CUnk_606350* CUnk_606350::Func_607490(int a0, int a1) { field_0 = a0; return this; }
 
@@ -447,6 +516,30 @@ CUnk_606350* CUnk_606350::Func_607c50(CUnk_606350* p0, CUnk_606350* p1) {
         p0->field_8 = p1->field_8;
     }
     return p0;
+}
+
+// 0x607dd0
+bool CPedAttractorManager_606::HasSpace(C2dEffectAttractor_606* fx, CEntity* e) {
+    if (!fx || ((char*)fx)[0xc] != 3)
+        return false;
+    CAttractorList_606* list;
+    switch (fx->type) {
+    case 0: list = &lists[1]; break;
+    case 1: list = &lists[0]; break;
+    case 2: list = &lists[2]; break;
+    case 3: list = &lists[3]; break;
+    case 4: list = &lists[4]; break;
+    case 5: list = &lists[5]; break;
+    case 6: list = &lists[6]; break;
+    case 7: list = &lists[7]; break;
+    case 8: list = &lists[8]; break;
+    case 9: list = &lists[9]; break;
+    default: return true;
+    }
+    CPedAttractor* a = FindAttractor(fx, e, list);
+    if (!a)
+        return true;
+    return (a->field_10 - a->field_c) + (a->field_20 - a->field_1c) < a->field_3c;
 }
 
 // 0x608370
@@ -658,6 +751,15 @@ CUnk_606350* CUnk_606350::Func_608bb0() {
     field_94 = 0;
     field_98 = 0;
     return this;
+}
+
+// 0x608cd0
+CPedAttractorManager_606* GetPedAttractorManager() {
+    if (!gPedAttractorManager) {
+        void* p = operator new(0xa0);
+        gPedAttractorManager = p ? (CPedAttractorManager_606*)((CUnk_606350*)p)->Func_608bb0() : 0;
+    }
+    return gPedAttractorManager;
 }
 
 // 0x609240

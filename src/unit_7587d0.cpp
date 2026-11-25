@@ -32,6 +32,7 @@ extern short g_d0d068;                                // 0xd0d068
 
 struct CAudioEntity_75b {
     void Init(void* owner); // 0x50e570
+    void Service();         // 0x50e5f0
 };
 extern char gScriptSounds_d0c498[3][0x3cc]; // 0xd0c498
 extern int  g_c0fd74_75b;                    // 0xc0fd74
@@ -71,6 +72,48 @@ bool Func_7587d0() {
     }
     return true;
 }
+extern CVector gDir_94d4c8; // 0x94d4c8
+// 0x759800
+bool SetNormalisedDir_759800(CVector* v) {
+    CVector t = *v;
+    t.Normalise();
+    gDir_94d4c8 = t;
+    return true;
+}
+
+struct CListRec_759 { int id; char pad_4[0x10]; CListRec_759* next; }; // next at +0x14
+extern CListRec_759* gRecList_d0bba4; // 0xd0bba4
+// the record with that id in the 0xd0bba4 list, else 0
+// 0x759850
+CListRec_759* FindRec_759850(int id) {
+    for (CListRec_759* r = gRecList_d0bba4; r; r = r->next)
+        if (r->id == id)
+            return r;
+    return 0;
+}
+
+// moves rec from the list *from to the front of *to (links next +0x14, prev +0x18)
+// 0x759870
+void MoveRec_759870(CListRec_759** from, CListRec_759** to, CListRec_759* rec) {
+    CListRec_759** prevOf = (CListRec_759**)((char*)rec + 0x18);
+    CListRec_759* prev = *prevOf;
+    if (prev == 0) {
+        *from = rec->next;
+        if (rec->next)
+            *(CListRec_759**)((char*)rec->next + 0x18) = 0;
+    } else if (rec->next == 0) {
+        prev->next = 0;
+    } else {
+        *(CListRec_759**)((char*)rec->next + 0x18) = prev;
+        (*prevOf)->next = rec->next;
+    }
+    rec->next = *to;
+    *prevOf = 0;
+    *to = rec;
+    if (rec->next)
+        *(CListRec_759**)((char*)rec->next + 0x18) = rec;
+}
+
 
 // three scripted sound records (0x3cc) reset, each with its audio entity at +0x32c
 // 0x75b090
@@ -94,6 +137,52 @@ void InitScriptSounds_75b090() {
         ((CAudioEntity_75b*)(r + 0x32c))->Init(r);
     }
 }
+struct CFireMgr_75c { void Func_549300(CVector p, float r, float a); }; // 0x549300
+extern CFireMgr_75c gFireManager_bff250; // 0xbff250
+extern float gTimeStep_75c;              // 0xc0fd50
+extern unsigned gFrameCounter_75c;       // 0xc0fd40
+struct CWaterJet_75c { void Func_75ba00(); }; // 0x75ba00
+// the three 0xd0c498 records (0x3cc): audio service; when active (+0) their 32 particles (pos +0xc,
+// velocity +0x18c, alive +0x30c; one more dies every 150 ms) fall and move, put out fires, and the
+// record goes inactive once none is alive
+// 0x75c8c0
+void Func_75c8c0() {
+    for (int i = 0; i < 3; i++) {
+        char* r = gScriptSounds_d0c498[i];
+        ((CAudioEntity_75b*)(r + 0x32c))->Service();
+        if (*(int*)r == 0)
+            continue;
+        if ((unsigned)g_c0fd74_75b > *(unsigned*)(r + 8) + 150) {
+            short& k = *(short*)(r + 4);
+            k = (k + 1) % 32;
+            r[0x30c + k] = 0;
+        }
+        float ts = gTimeStep_75c;
+        for (int k = 0; k < 32; k++) {
+            if (!r[0x30c + k])
+                continue;
+            CVector* pos = (CVector*)(r + 0xc + k * 12);
+            CVector* vel = (CVector*)(r + 0x18c + k * 12);
+            vel->z = vel->z - ts * 0.004;
+            float dx = vel->x * ts, dy = vel->y * ts, dz = vel->z * ts;
+            pos->x = pos->x + dx;
+            pos->y = pos->y + dy;
+            pos->z = pos->z + dz;
+        }
+        for (int k = 0; k < 32; k++)
+            if (r[0x30c + k])
+                gFireManager_bff250.Func_549300(*(CVector*)(r + 0xc + k * 12), 2.0f, 0.5f);
+        if (!((i + gFrameCounter_75c) & 3))
+            ((CWaterJet_75c*)r)->Func_75ba00();
+        short k;
+        for (k = 0; k < 32; k++)
+            if (r[0x30c + k])
+                break;
+        if (k == 32)
+            *(int*)r = 0;
+    }
+}
+
 
 // 0x75cad0
 void Func_75cad0() {
@@ -114,8 +203,492 @@ void Func_75cad0() {
     g_94d56c = 0;
 }
 
+// forces weather type t now (forced, old and new)
+// 0x75cb50
+void ForceWeatherNow_75cb50(short t) {
+    extern short g_d0d070_75c; // 0xd0d070
+    extern short g_d0d06c_75c; // 0xd0d06c
+    g_d0d068 = t;
+    g_d0d070_75c = t;
+    g_d0d06c_75c = t;
+}
+
 // 0x75cb70
 void Func_75cb70() { g_d0d068 = -1; }
+
+
+// ---- Weather state update (0x75d000, 0x75dcf0, 0x75df20). Globals by address; placeholder names.
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
+extern unsigned gFrameCounter_75d;     // 0xc0fd40
+extern unsigned gTimeMs_75d;           // 0xc0fd74
+extern float gTimeStep_75d;            // 0xc0fd50
+extern char gScriptsOff_75d;           // 0xabaa48
+extern unsigned short gClockSeconds_75d; // 0xbfd4c4 (read as a byte below)
+extern unsigned char gClockMinutes_75d; // 0xbfd4c6
+extern unsigned char gClockHours_75d;   // 0xbfd4c7
+extern int gCurrArea_75d;              // 0xbffbe4
+extern char g_bd6f3d_75d;              // 0xbd6f3d
+extern char g_ce94eb_75d;              // 0xce94eb
+extern CPlaceable gCamera_75d;         // 0xbfc448
+extern short gOldWeather_d0d070;       // 0xd0d070
+extern short gNewWeather_d0d06c;       // 0xd0d06c
+extern short gForcedWeather_d0d068;    // 0xd0d068
+extern int gWeatherCycleIndex_d0d060;  // 0xd0d060
+extern float gInterp_d0d05c;           // 0xd0d05c
+extern unsigned char gLightningFlash_d0d001;   // 0xd0d001
+extern unsigned char gLightningBurst_d0d002;   // 0xd0d002
+extern unsigned gLightningStartTime_d0d010;    // 0xd0d010
+extern unsigned gLightningFlashLength_d0d018;  // 0xd0d018 (int view)
+extern unsigned gLightningStartFrame_d0d01c;   // 0xd0d01c
+extern unsigned gThunderTime_d0d014;           // 0xd0d014
+extern float g_d0cffc, g_d0d020, g_d0d028, g_d0d02c, g_d0d030, g_d0d034, g_d0d038, g_d0d03c, g_d0d040; // see below
+extern float g_d0d044, g_d0d048, g_d0d04c, g_d0d050, g_d0d054, g_d0d058, g_d0d074, g_d0d07c, g_d0d084;
+extern float g_d0d088, g_d0d0c8, g_d0d0fc, g_d0d100;
+extern char g_d0d0f8;
+extern int g_d0d078;                   // 0xd0d078
+extern int g_94d56c;                   // 0x94d56c
+extern float gWindX_d0d098, gWindY_d0d09c, gWindZ_d0d0a0;
+extern float gWindPerType_94d510[];    // 0x94d510
+extern float gWindTable_94d7b0[16];    // 0x94d7b0
+extern float gWindScaleTable_94d770[16]; // 0x94d770
+extern int gSandHourFrom_94d204;       // 0x94d204
+extern int gSandHourTo_94d208;         // 0x94d208
+extern float gSandIn_94d20c;           // 0x94d20c
+extern float gSandOut_94d210;          // 0x94d210
+extern unsigned gLastMinute_94d7f0;    // 0x94d7f0
+extern int gHeat_c0f740;               // 0xc0f740
+extern int gWindIndex_c0d064;          // 0xc0d064
+extern float gWindSpeeds_c0fc60[][3];  // 0xc0fc60
+extern int gUnderWaterFlags_75d;       // 0xd13774 (cull-zone attribute bits, word view)
+extern unsigned g_d0d0f4;              // 0xd0d0f4 (static guards)
+extern CVector gStaticA_d0d0e8;        // 0xd0d0e8
+extern CVector gStaticB_d0d0dc;        // 0xd0d0dc
+struct CAudioEntity_75d { void Func_511fc0(int ev); void Func_510a00(); }; // 0x511fc0, 0x510a00
+extern CAudioEntity_75d gWeatherAudio_94d6c8; // 0x94d6c8
+struct CPad_75d { void StartShake(int time, unsigned char freq, int a); }; // 0x550480
+CPad_75d* GetPad_75d(int n);           // 0x550530
+char* FindPlayerPed_75d(int n);        // 0x560ee0
+char* FindPlayerVehicle_75d(int n, bool b); // 0x560da0
+struct CVeh_75d { bool Func_70c730(); }; // 0x70c730
+struct CCam_75d { bool Func_517580(); void GetForward(CVector* out); }; // 0x517580, 0x41dbf0
+extern CCam_75d gCameraObj_75d;        // 0xbfc448
+struct CTask_75d { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual int GetTaskType(); };
+struct CTaskMgr_75d { CTask_75d* Func_6adb90(); }; // 0x6adb90
+void SetWeatherRegion_75cc60(CVector* p); // 0x75cc60
+signed char* Func_75cb80();            // 0x75cb80 the weather cycle of the current region
+void Func_75ce50();                    // 0x75ce50
+float DistToLine_75d(CVector* a, CVector* b, CVector* p); // 0x415cd0
+bool Func_7608d0();                    // 0x7608d0 (above)
+bool Func_7608e0();                    // 0x7608e0 (above)
+static inline CVector* CamPos_75d() { return gCamera_75d.m_matrix ? &gCamera_75d.m_matrix->pos : (CVector*)&gCamera_75d.m_placement; }
+extern short gWeatherRegion_d0d064; // 0xd0d064
+// the weather region of the camera's (or the given) x / y: 3, 4, 2, 1 or 0 (by the boxes below)
+// 0x75cc60
+void SetWeatherRegion_75cc60(CVector* p) {
+    CVector* c = CamPos_75d();
+    float x = c->x, y = c->y;
+    if (p) {
+        x = p->x;
+        y = p->y;
+    }
+    if (x > 1000.0 && y > 910.0) {
+        gWeatherRegion_d0d064 = 3;
+        return;
+    }
+    if (x > -850.0 && x < 1000.0 && y > 1280.0f) {
+        gWeatherRegion_d0d064 = 4;
+        return;
+    }
+    if (x < -1430.0f && y > -580.0f && y < 1430.0f) {
+        gWeatherRegion_d0d064 = 2;
+        return;
+    }
+    if (x > 250.0 && x < 3000.0f && y > -3000.0f && y < -850.0) {
+        gWeatherRegion_d0d064 = 1;
+        return;
+    }
+    gWeatherRegion_d0d064 = 0;
+}
+
+
+// rain splashes and lightning around the camera when it rains outdoors (state part; the particle
+// part is not written yet)
+// 0x75d000
+void Func_75d000() {
+    if (Func_7608d0() || Func_7608e0() || !(0.0f >= g_d0d07c) || gCurrArea_75d != 0)
+        return;
+    if (FindPlayerPed_75d(-1) && FindPlayerPed_75d(-1)[0x2f])
+        return;
+    if (CamPos_75d()->z > 900.0)
+        return;
+    if (gCameraObj_75d.Func_517580()) {
+        char* v = FindPlayerVehicle_75d(-1, false);
+        if (v && ((CVeh_75d*)v)->Func_70c730())
+            return;
+    }
+    if (g_d0d074 > 0.0f) {
+        g_d0d078 = 1;
+        g_94d56c = 800;
+    } else if (g_d0d078) {
+        if (g_94d56c > 0)
+            g_94d56c--;
+        else {
+            g_d0d078 = 0;
+            g_94d56c = 800;
+        }
+    }
+    if (1.01f < g_d0d040 && !Func_7608d0() && !Func_7608e0() && !(0.0f < g_d0d07c))
+        Func_75ce50();
+    if (!(g_d0d074 > 0.1) && g_d0d0c8 == 0.0f)
+        return;
+    gta_missing_at(0x75d16b, "rain splash particles");
+}
+
+// fades +0xd0d084 towards how close the camera looks at one of two points (cull-zone bit 13 only)
+// 0x75dcf0
+void Func_75dcf0() {
+    float target = 0.0f;
+    if (gUnderWaterFlags_75d & 0x2000) {
+        target = 1.0f;
+        float d = 100.0f;
+        CVector pos = *CamPos_75d();
+        pos.z = 0.0f;
+        CVector fwd;
+        gCameraObj_75d.GetForward(&fwd);
+        fwd.z = 0.0f;
+        fwd.Normalise();
+        CVector ahead;
+        ahead.x = fwd.x * 100.0;
+        ahead.y = fwd.y * 100.0;
+        ahead.z = fwd.z * 100.0;
+        ahead.x = pos.x + ahead.x;
+        ahead.y = pos.y + ahead.y;
+        ahead.z = ahead.z + pos.z;
+        if (!(g_d0d0f4 & 1)) {
+            g_d0d0f4 |= 1;
+            gStaticA_d0d0e8.x = 85.0f;
+            gStaticA_d0d0e8.y = -1020.0f;
+            gStaticA_d0d0e8.z = 0.0f;
+        }
+        if (!(g_d0d0f4 & 2)) {
+            g_d0d0f4 |= 2;
+            gStaticB_d0d0dc.x = 1683.0f;
+            gStaticB_d0d0dc.y = -1956.0f;
+            gStaticB_d0d0dc.z = 0.0f;
+        }
+        float d1 = DistToLine_75d(&pos, &ahead, &gStaticA_d0d0e8);
+        if (!(d1 > 100.0))
+            d = d1;
+        float d2 = DistToLine_75d(&pos, &ahead, &gStaticB_d0d0dc);
+        if (!(d2 > d))
+            d = d2;
+        float f = d / 100.0;
+        if (!(f > 1.0))
+            target = f;
+    }
+    float diff = target - g_d0d084;
+    float step = gTimeStep_75d * 0.01;
+    if (step > fabsf(diff))
+        g_d0d084 = target;
+    else if (0.0f < diff)
+        g_d0d084 += step;
+    else
+        g_d0d084 -= step;
+}
+
+static inline bool IsType_75d(short t, int a, int b) { return t == a || t == b; }
+// rain types: 1 3 14 5 10 18 0 2 13 6 11 17 (the "sunny"/"clear" family of the draft's lists)
+static inline bool IsSunnyish_75d(short t) {
+    return t == 1 || t == 3 || t == 14 || t == 5 || t == 10 || t == 18 || t == 0 || t == 2 || t == 13 || t == 6 ||
+           t == 11 || t == 17;
+}
+static inline bool IsGroup0_75d(short t) { return t == 0 || t == 2 || t == 13 || t == 6 || t == 11 || t == 17; }
+static inline bool IsGroup1_75d(short t) { return t == 1 || t == 3 || t == 14 || t == 5 || t == 10 || t == 18; }
+static inline float MoveTowards_75d(float cur, float target, float step) {
+    float diff = target - cur;
+    if (step > fabsf(diff))
+        return target;
+    if (0.0f < diff)
+        return cur + step;
+    return cur - step;
+}
+
+// per-frame weather: hour change picks the next type, lightning, rain / fog / cloud / sandstorm /
+// wind / sunniness blends, then rain effects, 0x75dcf0 and the weather audio
+// 0x75df20
+void UpdateWeather_75df20() {
+    if (!(gFrameCounter_75d & 0xf))
+        SetWeatherRegion_75cc60(0);
+    if (gScriptsOff_75d != 1) {
+        float interp = (float)((gClockMinutes_75d + (unsigned char)gClockSeconds_75d / 60.0) / 60.0);
+        if (gInterp_d0d05c > interp) {
+            SetWeatherRegion_75cc60(0);
+            gOldWeather_d0d070 = gNewWeather_d0d06c;
+            if (gForcedWeather_d0d068 < 0) {
+                if (CamPos_75d()->z < 950.0) {
+                    gWeatherCycleIndex_d0d060 = (gWeatherCycleIndex_d0d060 + 1) % 64;
+                    gNewWeather_d0d06c = Func_75cb80()[gWeatherCycleIndex_d0d060];
+                }
+            } else
+                gNewWeather_d0d06c = gForcedWeather_d0d068;
+        }
+        gInterp_d0d05c = interp;
+    }
+    short oldT = gOldWeather_d0d070, newT = gNewWeather_d0d06c;
+    float interp = gInterp_d0d05c;
+
+    // lightning
+    if (IsType_75d(newT, 16, 8) && IsType_75d(oldT, 16, 8) && !Func_7608d0() && !Func_7608e0() && !(0.0f < g_d0d07c) &&
+        gCurrArea_75d == 0) {
+        if (gLightningBurst_d0d002) {
+            if ((rand() & 0xff) < 24) {
+                unsigned n = gFrameCounter_75d - gLightningStartFrame_d0d01c;
+                gLightningBurst_d0d002 = 0;
+                unsigned len = 20;
+                if (n <= 20)
+                    len = n;
+                gLightningFlashLength_d0d018 = len;
+                gThunderTime_d0d014 = (20 - len) * 150 + gTimeMs_75d;
+                gLightningFlash_d0d001 = 0;
+            } else if (gTimeMs_75d - gLightningStartTime_d0d010 > 50) {
+                unsigned char old = gLightningFlash_d0d001;
+                gLightningFlash_d0d001 = rand() & 1;
+                if (old != gLightningFlash_d0d001)
+                    gLightningStartTime_d0d010 = gTimeMs_75d;
+            }
+        } else if ((rand() & 0xffff) < 200) {
+            gLightningBurst_d0d002 = 1;
+            gLightningStartFrame_d0d01c = gFrameCounter_75d;
+            gLightningFlash_d0d001 = 1;
+            gLightningStartTime_d0d010 = gTimeMs_75d;
+        } else
+            gLightningFlash_d0d001 = 0;
+    } else {
+        gLightningFlash_d0d001 = 0;
+        gLightningBurst_d0d002 = 0;
+    }
+    if (gThunderTime_d0d014 && gTimeMs_75d > gThunderTime_d0d014) {
+        gWeatherAudio_94d6c8.Func_511fc0(0x8d);
+        GetPad_75d(0)->StartShake(gLightningFlashLength_d0d018 * 40 + 100, (unsigned char)((gLightningFlashLength_d0d018 + 40) * 2), 0);
+        gThunderTime_d0d014 = 0;
+    }
+
+    // rain (8, 16) and the 0x13 type, moved towards with a frame-rate step
+    if (IsType_75d(oldT, 16, 8))
+        g_d0d058 = IsType_75d(newT, 16, 8) ? 1.0f : 1.0f - interp;
+    else
+        g_d0d058 = IsType_75d(newT, 16, 8) ? interp : 0.0f;
+    float t = 0.0f;
+    if (IsType_75d(newT, 16, 8))
+        t = interp;
+    if (IsType_75d(oldT, 16, 8))
+        t = 1.0f - interp + t;
+    float wobble = (float)((gTimeMs_75d >> 13 & 3) * 0.1 + 0.7);
+    t = t * wobble;
+    float step = (float)(gTimeStep_75d * 0.005);
+    g_d0d074 = MoveTowards_75d(g_d0d074, t, step);
+    t = 0.0f;
+    if (newT == 0x13)
+        t = interp;
+    if (oldT == 0x13)
+        t = 1.0f - interp + t;
+    t = t * wobble;
+    g_d0d044 = MoveTowards_75d(g_d0d044, t, step);
+
+    g_d0d054 = IsSunnyish_75d(oldT) ? 0.0f : 1.0f - interp;
+    if (!IsSunnyish_75d(newT))
+        g_d0d054 += interp;
+    g_d0d050 = IsType_75d(oldT, 9, 0x13) ? 1.0f - interp : 0.0f;
+    if (IsType_75d(newT, 9, 0x13))
+        g_d0d050 += interp;
+    g_d0d04c = oldT == 9 ? 1.0f - interp : 0.0f;
+    if (newT == 9)
+        g_d0d04c += interp;
+    g_d0d048 = IsGroup0_75d(oldT) ? 1.0f - interp : 0.0f;
+    if (IsGroup0_75d(newT))
+        g_d0d048 += interp;
+    if ((oldT == 4 || oldT == 15 || oldT == 12 || oldT == 7) && IsGroup1_75d(newT) && interp < 0.5f &&
+        (unsigned char)(gClockHours_75d - 7) <= 13) {
+        float a = interp - 0.25;
+        if (a < 0.0f)
+            a = -a;
+        g_d0d034 = 1.0f - a * 4.0;
+    } else
+        g_d0d034 = 0.0f;
+    g_d0d030 = IsSunnyish_75d(oldT) ? 1.0f - interp : 0.0f;
+    if (IsSunnyish_75d(newT))
+        g_d0d030 += interp;
+    if (0.0f < g_d0d030) {
+        float w = gWindSpeeds_c0fc60[gWindIndex_c0d064][0];
+        float f = w * 7.0;
+        if (1.0 < w * 7.0)
+            f = 1.0f;
+        g_d0d030 = f * g_d0d030;
+        float c = g_d0d030 < 0.0f ? 0.0f : g_d0d030;
+        if (c > 1.0f)
+            g_d0d030 = 1.0f;
+        else if (g_d0d030 < 0.0f)
+            g_d0d030 = 0.0f;
+        if (!g_ce94eb_75d)
+            g_d0d030 = g_d0d030 * (1.0f - (rand() & 0x1f) * 0.007);
+    }
+
+    // sandstorm (types 18 17 11 0) fading in during the configured hours
+    if (oldT == 0x12 || oldT == 0x11 || oldT == 0xb || oldT == 0)
+        g_d0d02c = 1.0f - interp;
+    else
+        g_d0d02c = 0.0f;
+    if (newT == 0x12 || newT == 0x11 || newT == 0xb || newT == 0)
+        g_d0d02c += interp;
+    if (0.0f < g_d0d02c) {
+        unsigned minute = gClockMinutes_75d;
+        int hour = gClockHours_75d;
+        bool minuteChanged = minute != gLastMinute_94d7f0;
+        g_d0d028 = 0.0f;
+        float amount = gSandIn_94d20c;
+        bool fadeIn = hour >= gSandHourFrom_94d204 && hour < gSandHourTo_94d208;
+        bool out = hour >= gSandHourTo_94d208;
+        if (gCurrArea_75d == 0) {
+            g_d0d028 = 0.0f;
+            char* ped = FindPlayerPed_75d(-1);
+            if (ped[0x2f] || Func_7608d0() || Func_7608e0()) {
+                amount = gSandOut_94d210;
+                out = true;
+            } else {
+                if (fadeIn) {
+                    if (minuteChanged)
+                        g_d0d100 += gSandIn_94d20c;
+                    if (1.0f < g_d0d100)
+                        g_d0d100 = 1.0f;
+                    g_d0d028 = g_d0d100;
+                }
+            }
+        } else {
+            amount = gSandOut_94d210;
+            out = true;
+        }
+        if (out) {
+            if (minuteChanged)
+                g_d0d100 -= amount;
+            if (g_d0d100 < 0.0f)
+                g_d0d100 = 0.0f;
+            g_d0d028 = g_d0d100;
+        }
+        g_d0d028 = g_d0d028 * g_d0d02c;
+        gLastMinute_94d7f0 = minute;
+    }
+
+    // heat haze from 0xc0f740 (percent), latched above 94 until it falls to 0
+    g_d0d088 = 0.0f;
+    float heat = gHeat_c0f740 / 100.0;
+    if (gHeat_c0f740 == 0 || gHeat_c0f740 < 0x5f) {
+        if (gHeat_c0f740 == 0)
+            g_d0d0fc = 0.0f;
+        if (!g_d0d0f8) {
+            if (g_d0d0fc < heat)
+                g_d0d0fc = heat;
+            goto heatDone;
+        }
+    } else
+        g_d0d0f8 = 1;
+    if (heat < g_d0d0fc)
+        g_d0d0fc = heat;
+    if (g_d0d0fc <= 0.0f)
+        g_d0d0f8 = 0;
+heatDone:
+    {
+        float h = g_d0d0fc * 1.4;
+        if (0.0f <= h) {
+            g_d0d088 = h;
+            if (1.0f < h)
+                g_d0d088 = 1.0f;
+        }
+    }
+
+    // wind
+    g_d0d040 = (1.0f - interp) * gWindPerType_94d510[oldT] + gWindPerType_94d510[newT] * interp;
+    g_d0d03c = g_d0d040;
+    if (1.0f < g_d0d040)
+        g_d0d03c = 1.0f;
+    unsigned time = gTimeMs_75d;
+    gWindX_d0d098 = (float)(g_d0d03c * 0.7);
+    gWindY_d0d09c = gWindX_d0d098;
+    {
+        unsigned i = time >> 10 & 0xf;
+        float x = (float)((time & 0x3ff) * 0.0009765625);
+        x = (float)(x * 3.1415927410125732);
+        float c = cosf(x);
+        float f = (float)(0.5 - c * 0.5);
+        float g = 1.0f - f;
+        float s = (float)(g_d0d03c * 0.4);
+        gWindX_d0d098 = (gWindTable_94d7b0[i] * g + gWindTable_94d7b0[(i + 1) & 0xf] * f) * s + gWindX_d0d098;
+        gWindY_d0d09c = gWindY_d0d09c + (gWindTable_94d7b0[(i + 3) & 0xf] * g + gWindTable_94d7b0[(i + 4) & 0xf] * f) * s;
+        gWindZ_d0d0a0 = (float)(0.2 * g_d0d03c * (gWindTable_94d7b0[(i + 7) & 0xf] * f + gWindTable_94d7b0[(i + 6) & 0xf] * g) + 0.0);
+        float strong = (float)(0.4 * (g_d0d03c - 0.5));
+        if (0.0f < strong) {
+            unsigned j = time >> 8 & 0xf;
+            float a = (float)((time & 0xff) * 0.00390625);
+            float b = 1.0f - a;
+            gWindX_d0d098 = (gWindTable_94d7b0[j] * b + gWindTable_94d7b0[(j + 1) & 0xf] * a) * strong + gWindX_d0d098;
+            gWindY_d0d09c = (gWindTable_94d7b0[(j + 3) & 0xf] * b + gWindTable_94d7b0[(j + 4) & 0xf] * a) * strong + gWindY_d0d09c;
+            gWindZ_d0d0a0 = (b * gWindTable_94d7b0[(j + 6) & 0xf] + gWindTable_94d7b0[(j + 7) & 0xf] * a) * strong + gWindZ_d0d0a0;
+        }
+        unsigned k = time >> 11 & 0xf;
+        float y = (float)((time & 0x7ff) * 0.00048828125);
+        y = (float)(y * 3.1415927410125732);
+        float c2 = cosf(y);
+        float f2 = (float)(0.5 - c2 * 0.5);
+        float m = (1.0f - f2) * gWindScaleTable_94d770[k] + gWindScaleTable_94d770[(k + 1) & 0xf] * f2;
+        gWindX_d0d098 = m * gWindX_d0d098;
+        gWindY_d0d09c = m * gWindY_d0d09c;
+        gWindZ_d0d0a0 = m * gWindZ_d0d0a0;
+    }
+    g_d0d038 = (float)(g_d0d03c + 0.3);
+    if (1.0f < g_d0d038)
+        g_d0d038 = 1.0f;
+    {
+        float lim = 1.0f - g_d0d07c;
+        if (g_d0d074 < lim)
+            lim = g_d0d074;
+        g_d0d074 = lim;
+    }
+
+    // darkness by the hour (dusk 20:00-21:00, dawn 6:00-7:00)
+    unsigned char hr = gClockHours_75d;
+    if (hr <= 20 && hr > 19)
+        g_d0cffc = (float)(gClockMinutes_75d / 60.0);
+    else if (hr <= 20 && hr > 6)
+        g_d0cffc = 0.0f;
+    else if (hr <= 20 && hr > 5)
+        g_d0cffc = (float)(1.0 - gClockMinutes_75d / 60.0);
+    else
+        g_d0cffc = 1.0f;
+    {
+        float m = g_d0d074;
+        if (g_d0d074 < g_d0d050)
+            m = g_d0d050;
+        if (!(m <= 1.0f))
+            g_d0d020 = 1.0f;
+        else
+            g_d0d020 = g_d0d074 < g_d0d050 ? g_d0d050 : g_d0d074;
+    }
+    if (!(g_d0d058 < g_d0cffc))
+        g_d0cffc = g_d0d058;
+    if (!(g_d0d050 < g_d0cffc))
+        g_d0cffc = g_d0d050;
+    if (!(g_d0d074 < g_d0cffc))
+        g_d0cffc = g_d0d074;
+
+    Func_75d000();
+    bool sheltered = false;
+    if (((CTaskMgr_75d*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->Func_6adb90() &&
+        ((CTaskMgr_75d*)(*(char**)(FindPlayerPed_75d(-1) + 0x47c) + 4))->Func_6adb90()->GetTaskType() == 0xfe)
+        sheltered = true;
+    if (IsSunnyish_75d(gNewWeather_d0d06c) && gCurrArea_75d == 0 && g_bd6f3d_75d == 0 && !(gFrameCounter_75d & 7) && sheltered)
+        FindPlayerPed_75d(-1); // sic: result unused
+    Func_75dcf0();
+    gWeatherAudio_94d6c8.Func_510a00();
+}
 
 extern int g_d13780; // 0xd13780
 extern int g_d13770; // 0xd13770
@@ -146,6 +719,28 @@ extern CCullZone_760 gAttribZones_d0d938[];     // 0xd0d938
 extern int gNumAttribZones_d13778;              // 0xd13778
 extern CMirrorZone_760 gMirrorZones_d0d278[];   // 0xd0d278
 extern int gNumMirrorZones_d1377c;              // 0xd1377c
+// the attribute bits of every plain cull zone containing p (z strictly inside, x / y within the
+// parallelogram)
+// 0x760130
+int Func_760130(CVector p) {
+    int bits = 0;
+    for (int i = 0; i < gNumCullZones_d13780; i++) {
+        CCullZone_760* z = &gCullZones_d0dc08[i];
+        if (!(z->zBottom < p.z) || !(p.z < z->zTop))
+            continue;
+        int ax = z->ax, ay = z->ay;
+        float d = (p.x - z->x) * ax + (p.y - z->y) * ay;
+        if (d < 0.0f || (float)(ax * ax + ay * ay) < d)
+            continue;
+        int bx = z->bx, by = z->by;
+        d = (p.x - z->x) * bx + by * (p.y - z->y);
+        if (d < 0.0f || (float)(bx * bx + by * by) < d)
+            continue;
+        bits |= (short)z->flags;
+    }
+    return bits;
+}
+
 static void SetZone_760(CCullZone_760* z, const CVector* c, float ax, float ay, float zb, float bx,
                         float by, float zt) {
     z->x = (short)(c->x - ax - bx);
@@ -177,6 +772,82 @@ void AddMirrorZone_760730(const CVector* c, float ax, float ay, float zb, float 
     gNumMirrorZones_d1377c++;
     z->nz = (signed char)(nz * 100.0);
 }
+
+// The cull-zone attribute bits in effect at the player / camera (0xd13770, 0xd13774; cleared by
+// 0x75fe80 through int views), one accessor per bit.
+struct CCullBits_760 {
+    unsigned b0 : 1;
+    unsigned b1 : 1;
+    unsigned b2 : 1;
+    unsigned b3 : 1;
+    unsigned b4 : 1;
+    unsigned b5 : 1;
+    unsigned b6 : 1;
+    unsigned b7 : 1;
+    unsigned b8 : 1;
+    unsigned b9 : 1;
+    unsigned b10 : 1;
+    unsigned b11 : 1;
+    unsigned b12 : 1;
+    unsigned b13 : 1;
+    unsigned b14 : 1;
+    unsigned b15 : 1;
+    unsigned b16 : 1;
+    unsigned b17 : 1;
+    unsigned b18 : 1;
+    unsigned b19 : 1;
+    unsigned b20 : 1;
+    unsigned b21 : 1;
+    unsigned b22 : 1;
+    unsigned b23 : 1;
+    unsigned b24 : 1;
+    unsigned b25 : 1;
+    unsigned b26 : 1;
+    unsigned b27 : 1;
+    unsigned b28 : 1;
+    unsigned b29 : 1;
+    unsigned b30 : 1;
+    unsigned b31 : 1;
+};
+extern CCullBits_760 gCullBitsA_760; // 0xd13770
+extern CCullBits_760 gCullBitsB_760; // 0xd13774
+// 0x760840
+bool Func_760840() { return gCullBitsA_760.b0; }
+// 0x760850
+bool Func_760850() { return gCullBitsA_760.b1; }
+// 0x7608a0
+bool Func_7608a0() { return gCullBitsA_760.b15; }
+// 0x7608b0
+bool Func_7608b0() { return gCullBitsA_760.b10; }
+// 0x7608d0
+bool Func_7608d0() { return gCullBitsB_760.b3; }
+// 0x7608e0
+bool Func_7608e0() { return gCullBitsA_760.b3; }
+// 0x7608f0
+bool Func_7608f0() { return gCullBitsA_760.b14; }
+int Func_760130(CVector p);                // 0x760130 the cull-zone attribute bits at p
+extern char g_d13785_760;                  // 0xd13785
+struct CPedCull_760 { bool Func_5fbea0(); void Func_626b60(int a); }; // 0x5fbea0, 0x626b60
+struct CCamCull_760 { CVector* GetPosition(); };                     // 0x517570
+extern CCamCull_760 gCamera_760;           // 0xbfc448
+float* FindPlayerCoors_760(float* out, int player); // 0x560ce0
+CPedCull_760* FindPlayerPed_760(int player); // 0x560ee0
+// every 8 frames: camera bits (frame 2) and player bits (frame 6, bit 12 makes the player do 5)
+// 0x7609e0
+void Func_7609e0() {
+    float tmp[3];
+    switch (gFrameCounter_75c & 7) {
+    case 2:
+        *(int*)&gCullBitsB_760 = Func_760130(*gCamera_760.GetPosition());
+        break;
+    case 6:
+        *(int*)&gCullBitsA_760 = Func_760130(*(CVector*)FindPlayerCoors_760(tmp, -1));
+        if (!g_d13785_760 && (*(int*)&gCullBitsA_760 & 0x1000) && FindPlayerPed_760(-1)->Func_5fbea0())
+            FindPlayerPed_760(-1)->Func_626b60(5);
+        break;
+    }
+}
+
 
 // flags 0x80 / 0x800 also make an attribute zone (and are taken off this one)
 // 0x760aa0

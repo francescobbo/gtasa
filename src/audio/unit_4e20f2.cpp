@@ -7,10 +7,24 @@
 #include <stdlib.h>
 #include "AEAudioEntity.h"
 #include "AEAudioChannel.h"
+#include "AEVolumeFader.h"
 class CUnk_4e9ad7;
 
-class CUnk_4e20f2 { // placeholder: class unknown (row 0x4e20f2)
+
+// the streaming thread object (CStreamThread, unit_4fe3e2.cpp) at +0xe14 of the sound hardware object
+struct CStreamThread_4e3 {
+    CStreamThread_4e3();     // 0x4fe3f0
+    ~CStreamThread_4e3();    // 0x4fe400
+    void PlayTrack(int a0, int a1, int a2, char a3, int a4, int a5); // 0x4fe450
+    int GetPlayTime();       // 0x4fe760
+    int GetLength();         // 0x4fe780
+    int GetActiveStreamID(); // 0x4fe7a0
+    void Stop();             // 0x4fe7b0
+    char data[0x50];
+};
+class CUnk_4e20f2 { // placeholder: class unknown (row 0x4e20f2); the sound hardware object 0xbd6f60
 public:
+    CUnk_4e20f2(); // 0x4e27a0
     void Func_4e32b0();
     void Func_4e32c0();
     float Func_4e3ad0();
@@ -19,6 +33,13 @@ public:
     void Func_4e2710(int a0);
     short Func_4e2bf0();
     void Func_4e33b0();
+    void Func_4e3300(void* out); // 0x4e3300 copies 0x96 dwords from +0xb38
+    void Func_4e3320(void* out); // 0x4e3320 copies 0x96 dwords from +0x8e0
+    void Func_4e3380(int a0, int a1, int a2, char a3, int a4, int a5); // 0x4e3380
+    void Func_4e33c0(); // 0x4e33c0
+    int Func_4e33e0();  // 0x4e33e0
+    int Func_4e33f0();  // 0x4e33f0
+    int Func_4e3410();  // 0x4e3410
     void Func_4e46f0(float a0);
     void Func_4e4710(float a0);
     void Func_4e4720(short a0);
@@ -78,7 +99,9 @@ public:
     char pad_81c[0x57c];
     CUnk_4e9ad7* field_d98; // +0xd98
     CUnk_4e20f2* field_d9c; // +0xd9c
-    char pad_da0[0x271];
+    char pad_da0[0xe14 - 0xda0];
+    CStreamThread_4e3 m_streamThread; // +0xe14
+    char pad_e64[0x1011 - 0xe64];
     char field_1011; // +0x1011
 };
 
@@ -129,6 +152,32 @@ extern const GUID gIID_DSoundBuffer8_8a27ac; // 0x8a27ac
 extern const GUID gIID_KsPropertySet_8a27fc; // 0x8a27fc
 extern const GUID g_8a8af4;                 // 0x8a8af4: EAX property set
 extern const GUID g_8a8b04;                 // 0x8a8b04: EAX property set
+// 0x4e27a0
+CUnk_4e20f2::CUnk_4e20f2() {
+    char* self = (char*)this;
+    for (int i = 0; i < 64; i++) {
+        ((short*)(self + 0x90))[i] = 0;
+        ((float*)(self + 0x110))[i] = -1000.0f;
+        ((short*)(self + 0x6))[i] = 0;
+        ((float*)(self + 0x310))[i] = 1.0f;
+    }
+    for (int i = 0; i < 300; i++) {
+        field_430[i] = -1;
+        field_688[i] = -1;
+    }
+    field_410 = 1.0f;
+    field_414 = 1.0f;
+    field_8c = 0;
+    field_418 = 1.0f;
+    field_41c = 1.0f;
+    self[0xda8] = 0;
+    field_420 = 1.0f;
+    self[5] = (char)0xff;
+    field_424 = 1.0f;
+    *(int*)(self + 0x88) = -10000;
+    *(short*)self = 0;
+}
+
 // 0x4e2860
 void CUnk_4e20f2::Func_4e2860() {
     IDirectSound8* ds = *(IDirectSound8**)((char*)this + 0xda0);
@@ -214,6 +263,12 @@ void CUnk_4e20f2::Func_4e32d0(unsigned short a0, short a1, short a2) {
     }
 }
 
+// 0x4e3300
+void CUnk_4e20f2::Func_4e3300(void* out) { memcpy(out, (char*)this + 0xb38, 0x96 * 4); }
+
+// 0x4e3320
+void CUnk_4e20f2::Func_4e3320(void* out) { memcpy(out, (char*)this + 0x8e0, 0x96 * 4); }
+
 // 0x4e3340
 void CUnk_4e20f2::Func_4e3340(int a0, int a1, int a2) {
     if (!field_1) {
@@ -228,8 +283,30 @@ void CUnk_4e20f2::Func_4e3360(int a0, int a1, int a2) { field_d98->Func_4eb080(a
 // 0x4e3370
 void CUnk_4e20f2::Func_4e3370(int a0, int a1, int a2) { field_d98->Func_4eb0d0(a0, a1, a2); }
 
+#define STREAM_THREAD (&m_streamThread)
+// 0x4e3380
+void CUnk_4e20f2::Func_4e3380(int a0, int a1, int a2, char a3, int a4, int a5) {
+    *((char*)this + 0x1010) = a3;
+    STREAM_THREAD->PlayTrack(a0, a1, a2, a3, a4, a5);
+}
+
 // 0x4e33b0
 void CUnk_4e20f2::Func_4e33b0() { field_1011 = 1; }
+
+// 0x4e33c0
+void CUnk_4e20f2::Func_4e33c0() {
+    field_1011 = 0;
+    STREAM_THREAD->Stop();
+}
+
+// 0x4e33e0
+int CUnk_4e20f2::Func_4e33e0() { return STREAM_THREAD->GetPlayTime(); }
+
+// 0x4e33f0
+int CUnk_4e20f2::Func_4e33f0() { return STREAM_THREAD->GetLength(); }
+
+// 0x4e3410
+int CUnk_4e20f2::Func_4e3410() { return STREAM_THREAD->GetActiveStreamID(); }
 
 // 0x4e3a90
 void CUnk_4e20f2::Func_4e3a90(float a0) { field_410 = a0; }
@@ -450,3 +527,13 @@ float g_bd6f5c = g_91d97c * 10.0; // 0xbd6f5c
 // 0x899df0 target: ??__EgStatic_899df0@@YAXXZ
 // 0x89d530 target: ??__FgStatic_899df0@@YAXXZ
 CStaticE_899df0 gStatic_899df0;
+
+// the sound hardware object; its dtor (implicit) only destroys the stream thread (0x4fe400)
+// 0x899e20 target: ??__Eg_bd6f60@@YAXXZ
+// 0x89d540 target: ??__Fg_bd6f60@@YAXXZ
+CUnk_4e20f2 g_bd6f60; // 0xbd6f60
+
+// the volume fader (its ctor and empty dtor are in unit_4f86c5.cpp)
+// 0x899e40 target: ??__EgVolumeFader_bd7f78@@YAXXZ
+// 0x89d550 target: ??__FgVolumeFader_bd7f78@@YAXXZ
+CVolumeFader gVolumeFader_bd7f78; // 0xbd7f78

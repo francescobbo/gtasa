@@ -59,6 +59,27 @@ int CTaskSimplePause::GetTaskType() { return 202; }
 // 0x494120
 bool CTaskSimplePause::Vfunc6(void* p0, int a1, void* p2) { field_8 = g_c0fd74; field_c = -1; field_10 = 1; return true; }
 
+extern unsigned gTimeInMs_4941; // 0xc0fd74
+// a task's timer (+8 start, +0xc interval, +0x10 started, +0x11 reset) started on first use with the
+// interval at +0x14; true once it ran out; class unknown
+struct CUnk_494140 { bool IsOutOfTime(); };
+// 0x494140
+bool CUnk_494140::IsOutOfTime() {
+    char* b = (char*)this;
+    if (!b[0x10]) {
+        *(unsigned*)(b + 8) = gTimeInMs_4941;
+        *(int*)(b + 0xc) = *(int*)(b + 0x14);
+        b[0x10] = 1;
+        if (!b[0x10])
+            return false;
+    }
+    if (b[0x11]) {
+        *(unsigned*)(b + 8) = gTimeInMs_4941;
+        b[0x11] = 0;
+    }
+    return *(unsigned*)(b + 0xc) + *(unsigned*)(b + 8) <= gTimeInMs_4941;
+}
+
 // 0x4941c0
 void CUnk_4936b0::Func_4941c0(int a0) { field_14 = a0; }
 

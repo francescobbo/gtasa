@@ -29,18 +29,22 @@ public:
 // 0x30-byte records, 7 groups of 4 at 0xca74c0 and 8 more at 0xca7340; +0x0 and +0x28 are cleared.
 struct CStruct_ca74c0 {
     char* field_0;          // +0x0: GXT text
-    char  pad_4[0xc];
+    short field_4;          // +0x4
+    char  pad_6[2];
+    unsigned field_8;       // +0x8 duration (ms)
+    unsigned field_c;       // +0xc start time
     int   num[6];           // +0x10: numbers for ~1~
     char* field_28;         // +0x28: string for ~a~
-    int   pad_2c;
+    char  field_2c;         // +0x2c also added to the brief list
+    char  pad_2d[3];
 };
 extern CStruct_ca74c0 gArr_ca74c0[7][4]; // 0xca74c0
 extern CStruct_ca74c0 gArr_ca7340[8];    // 0xca7340
 // 0x20-byte records, 0x14 of them at 0xca70c0; +0x0 and +0x1c are cleared.
 struct CStruct_ca70c0 {
-    int  field_0;   // +0x0
-    char pad_4[0x18];
-    int  field_1c;  // +0x1c
+    int  field_0;   // +0x0 text
+    int  num[6];    // +0x4
+    int  field_1c;  // +0x1c string
 };
 extern CStruct_ca70c0 gArr_ca70c0[0x14]; // 0xca70c0
 
@@ -58,6 +62,12 @@ unsigned HashKeyUpper(const char* s);                // 0x54d090 (unit_5483f0.cp
 extern char gGxtAnsiBuf[256];       // 0xca7e78
 extern char gMissingText[0x19];     // 0xca7a00: returned for unknown keys
 extern unsigned char gField_bffbe0; // 0xbffbe0
+extern unsigned gTimeMs_6cc;        // 0xc0fd74
+void  Func_6cc5e0(char* text);      // 0x6cc5e0
+void  Func_6cb890(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
+void  ExpandKeyTokens(char* s);     // 0x6cbc50
+extern float g_c3550c[7];           // 0xc3550c per message group
+extern char g_c35de8[7][0x80];      // 0xc35de8 per message group
 extern char gLanguage;              // 0xc339bc: 0 English, 1 French, 2 German, 3 Italian, 4 Spanish
 
 // TKEY: 8-byte entries (offset into TDAT, made absolute after loading; hash).
@@ -123,6 +133,21 @@ int GxtStrlen(const char* s) {
     return n;
 }
 
+// copies at most n - 1 chars of src (none when NULL) and terminates
+// 0x6cb690
+void Func_6cb690(char* dst, const char* src, unsigned short n) {
+    unsigned short i = 0;
+    if (!src) {
+        for (; i < n - 1; i++)
+            dst[i] = 0;
+        dst[i] = 0;
+        return;
+    }
+    for (; i < n - 1 && src[i]; i++)
+        dst[i] = src[i];
+    dst[i] = 0;
+}
+
 // first n characters equal (both strings at least n long, or of equal length)?
 // 0x6cb700
 bool GxtStrncmp(const char* a, const char* b, unsigned short n) {
@@ -176,6 +201,38 @@ void ClearScriptTimers_6cb870() {
 }
 
 // copies s into out, replacing each ~1~ with the next number (n0 first)
+// the brief list (0xca70c0, newest first): text with its numbers and string, unless already there
+// 0x6cb890
+void Func_6cb890(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* str) {
+    CStruct_ca70c0* a = gArr_ca70c0;
+    unsigned short i = 0;
+    if (a[0].field_0) {
+        do {
+            if (i > 0x13)
+                break;
+            if (a[i].num[0] == n1 && a[i].num[1] == n2 && a[i].num[2] == n3 && a[i].num[3] == n4
+                && a[i].num[4] == n5 && a[i].num[5] == n6 && a[i].field_0 == (int)text && a[i].field_1c == (int)str)
+                return;
+            i++;
+        } while (a[i].field_0);
+        if (i) {
+            short j = i - 1;
+            if (i == 0x14)
+                j = 0x12;
+            for (; j >= 0; j--)
+                a[j + 1] = a[j];
+        }
+    }
+    a[0].field_1c = (int)str;
+    a[0].num[5] = n6;
+    a[0].num[4] = n5;
+    a[0].num[3] = n4;
+    a[0].num[2] = n3;
+    a[0].num[1] = n2;
+    a[0].num[0] = n1;
+    a[0].field_0 = (int)text;
+}
+
 // 0x6cb9c0
 void InsertNumbers_6cb9c0(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out) {
     if (!s) {
@@ -296,6 +353,15 @@ void ExpandKeyTokens(char* s) {
     memset(s + n, 0, 400 - n);
 }
 
+// clears message group g (its first text goes through 0x6cc5e0)
+// 0x6cc760
+void Func_6cc760(int g) {
+    if (gArr_ca74c0[g][0].field_0)
+        Func_6cc5e0(gArr_ca74c0[g][0].field_0);
+    g_c3550c[g] = 0.0f;
+    g_c35de8[g][0] = 0;
+}
+
 // 0x6cc7a0
 void Func_6cc7a0(bool keep) {
     Func_6cb810(keep);
@@ -328,6 +394,41 @@ void Func_6cc7e0() {
 }
 
 // expands the current big messages (when `all`) and the first queued one into the HUD buffers
+// expired messages: each group's queue and the brief queue move up one record
+// 0x6cc840
+void Func_6cc840() {
+    CStruct_ca74c0* all = &gArr_ca74c0[0][0];
+    short k = 0;
+    for (int g = 0; g < 7; g++) {
+        CStruct_ca74c0* head = &all[g * 4];
+        if (head->field_0 && gTimeMs_6cc > head->field_8 + head->field_c) {
+            head->field_0 = 0;
+            for (; k < 3; k++) {
+                if (!all[k + g * 4 + 1].field_0)
+                    break;
+                all[k + g * 4] = all[k + g * 4 + 1];
+            }
+            all[k + g * 4].field_0 = 0;
+            k = 0;
+            head->field_c = gTimeMs_6cc;
+        }
+    }
+    if (gArr_ca7340[0].field_0 && gTimeMs_6cc > gArr_ca7340[0].field_8 + gArr_ca7340[0].field_c) {
+        unsigned now = gTimeMs_6cc;
+        gArr_ca7340[0].field_0 = 0;
+        for (; k < 7; k++) {
+            if (!gArr_ca7340[k + 1].field_0)
+                break;
+            gArr_ca7340[k] = gArr_ca7340[k + 1];
+        }
+        gArr_ca7340[k].field_0 = 0;
+        gArr_ca7340[0].field_c = now;
+        if (gArr_ca7340[0].field_0 && gArr_ca7340[0].field_2c)
+            Func_6cb890(gArr_ca7340[0].field_0, gArr_ca7340[0].num[0], gArr_ca7340[0].num[1], gArr_ca7340[0].num[2],
+                        gArr_ca7340[0].num[3], gArr_ca7340[0].num[4], gArr_ca7340[0].num[5], gArr_ca7340[0].field_28);
+    }
+}
+
 // 0x6cc9a0
 void Func_6cc9a0(char all) {
     char s[400];
@@ -350,6 +451,30 @@ void Func_6cc9a0(char all) {
 }
 
 // Reads size bytes into a new array; with skipRead set nothing is read (sic: bytes stay garbage).
+// shows text now in the brief slot (0xca7340): duration, flag, optionally also in the brief list
+// 0x6ccbd0
+void Func_6ccbd0(char* text, unsigned duration, short flag, char addToBrief) {
+    char buf[0x320];
+    Func_6cb690(buf, text, 400);
+    ExpandKeyTokens(buf);
+    for (char* c = buf; *c; c++)
+        ;
+    gArr_ca7340[0].field_c = gTimeMs_6cc;
+    gArr_ca7340[0].field_8 = duration;
+    gArr_ca7340[0].field_0 = text;
+    gArr_ca7340[0].field_4 = flag;
+    gArr_ca7340[0].num[0] = -1;
+    gArr_ca7340[0].num[1] = -1;
+    gArr_ca7340[0].num[2] = -1;
+    gArr_ca7340[0].num[3] = -1;
+    gArr_ca7340[0].num[4] = -1;
+    gArr_ca7340[0].num[5] = -1;
+    gArr_ca7340[0].field_28 = 0;
+    gArr_ca7340[0].field_2c = addToBrief;
+    if (addToBrief)
+        Func_6cb890(text, -1, -1, -1, -1, -1, -1, 0);
+}
+
 // 0x6cce50
 bool CTable_6cce50::Func_6cce50(unsigned size, FILE* f, int* offset, bool skipRead) {
     nKeys = size / 8;
@@ -478,6 +603,18 @@ void CClass_949960::Func_6cd8f0(bool keepSecond) {
 }
 
 // Text for a key: main table, then (if loaded) the second table; else an empty string.
+// the mission text: key lookup in the second table
+// 0x6cd9d0
+char* CTable_6cd9d0::Func_6cd9d0(const char* key, bool* found) {
+    CTable_6cce50::Key* k = keys.Func_6ccf30(HashKeyUpper(key), keys.keys, 0, (unsigned short)(keys.nKeys - 1));
+    if (!k) {
+        *found = false;
+        return 0;
+    }
+    *found = true;
+    return (char*)k->offset;
+}
+
 // 0x6cda20
 char* CClass_949960::Func_6cda20(const char* key) {
     char tmp[28];
@@ -568,6 +705,20 @@ void CClass_949960::Func_6cdba0(bool keepSecond) {
 
 // 0x6cde20
 int CUnk_6cb669_2::Func_6cde20(int a0) { return field_10 + (a0 + a0 * 8) * 4; }
+
+// 0xe0-byte records from +0x88 (first byte 'R' / 'F'); callers 0x6d2cc0.. (CAutomobile)
+struct CUnk_6cde50 {
+    bool Func_6cde50(unsigned char i);
+    bool Func_6cde70(unsigned char i);
+    char pad_0[0x88];
+    struct Rec { char kind; char pad[0xdf]; } recs[1]; // +0x88
+};
+
+// 0x6cde50
+bool CUnk_6cde50::Func_6cde50(unsigned char i) { return recs[i].kind != 'R'; }
+
+// 0x6cde70
+bool CUnk_6cde50::Func_6cde70(unsigned char i) { return recs[i].kind != 'F'; }
 
 // 0x6cdef0
 void CUnk_6cb669::Func_6cdef0(float a0, float a1, unsigned char a2, char a3, short a4) { field_0 = a0; field_4 = a1; field_a = a3; field_8 = a2 + a4; }

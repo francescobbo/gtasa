@@ -6,5 +6,15 @@ struct CVector {
     void Func_5b3160(CMatrix* m, CVector* v); // 0x5b3160 m * v plus m's translation
     void Func_5b31c0(CMatrix* m, CVector* v); // 0x5b31c0 m * v, rotation only
     void Normalise();                         // 0x5b3380 to unit length (1, 0, 0 when zero)
+    float NormaliseAndMag();                  // 0x5b33f0 the same, returning the old length (1 when zero)
+    float Magnitude2D();                      // 0x406ec0 sqrt(x*x + y*y)
+    CVector& operator-=(const CVector& v);    // 0x406f00
+    float MagnitudeSqr();                     // 0x406f30
+    float Magnitude();                        // 0x408600
+    float MagnitudeSqrInline() const { return x * x + y * y + z * z; } // MagnitudeSqr (0x406f30) where the original inlines it
 };
+float DotProduct(const CVector& a, const CVector& b);     // 0x410150
+CVector operator+(const CVector& a, const CVector& b);    // 0x410200
+CVector operator-(const CVector& a, const CVector& b);    // 0x410240
+CVector operator*(float f, const CVector& v);             // 0x410280
 CVector* CrossProduct_5b3220(CVector* out, const CVector* a, const CVector* b); // 0x5b3220

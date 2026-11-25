@@ -3,8 +3,41 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 
+// 0x654f40
+CTaskComplexSequence::CTaskComplexSequence() {
+    field_c = 0;
+    field_30 = 0;
+    field_34 = 0;
+    field_38 = 0;
+    field_3c = 0;
+    for (int i = 0; i < 8; i++)
+        tasks[i] = 0;
+}
+
+// 0x654f80
+bool CTaskComplexSequence::Vfunc6(void* a, int b, void* c) { return field_8->Vfunc6(a, b, c); }
+
 // 0x654fd0
 int CTaskComplexSequence::GetTaskType() { return 244; }
+
+// 0x654fe0
+void* CTaskComplexSequence::Func_654fe0(void* ped, int* progress, int* repeats) {
+    ++*progress;
+    if (field_30 == 0) {
+        if (*progress == 8 || !tasks[*progress])
+            return 0;
+        return tasks[*progress]->Clone();
+    }
+    if (*progress == 8 || !tasks[*progress]) {
+        *progress = 0;
+        ++*repeats;
+    }
+    if (field_30 == 1)
+        return tasks[*progress]->Clone();
+    if (*repeats == field_30)
+        return 0;
+    return tasks[*progress]->Clone();
+}
 
 // 0x655090
 void* CTaskComplexSequence::Vfunc10(void* p) { return field_8; }

@@ -1,0 +1,64 @@
+#pragma once
+// The ped's intelligence (CPed +0x47c, 0x294 bytes, pool at 0xc018d8; ctor 0x6236b0). Kept under
+// its placeholder name: no RTTI. Task manager at +0x4 (unit_6ac4b8.cpp), see unit_61bb76.cpp.
+class CTask;
+class CPed;
+
+// the task manager at CPedIntelligence +0x4 (unit_6ac4b8.cpp)
+class CUnk_6ac4b8_2 {
+public:
+    int Func_6ad8d0();       // 0x6ad8d0 the first non-null primary task
+    int Func_6ad9d0(int a0); // 0x6ad9d0 field_14[a0]
+    CTask* Func_6adb90();    // 0x6adb90 the innermost sub task of the first primary task
+    void SetTask(CTask* t, int slot, int a); // 0x6add10 primary slot
+    CTask* FindTaskByTypeInSlot(int slot, int type); // 0x6ad990
+};
+
+class CUnk_61bb76 { // placeholder: class unknown (row 0x61bb76)
+public:
+    int Func_61c120();
+    int Func_61c160();
+    int Func_61dcb0();
+    void Func_61ced0(int a0);
+    void Func_61cf00(float a0);
+    void Func_61cf10(float a0);
+    void Func_61dcc0(int a0);
+    void Func_61c7d0(int a0);
+    void Func_61cee0();
+    void Func_61ce70(int a0);
+    bool Func_61e490(int a0);
+    CTask* Func_61d410(); // 0x61d410 the active simple task if it has type 0x518
+    CTask* Func_61d4b0(); // 0x61d4b0 the same with type 0x517, players only
+    void Func_61bc40(int a0, CPed* p);    // 0x61bc40
+    void Func_61c170(CPed* p);            // 0x61c170
+    void Func_61d180(CTask* t, int a);    // 0x61d180 primary slot 1
+    void Func_61d1a0(CTask* t, int a);    // 0x61d1a0 primary slot 2
+    CTask* Func_61d280(int type);         // 0x61d280 in primary slots 4, 3, 1, 2
+    CTask* Func_61d2d0();                 // 0x61d2d0 primary slot 0 if type 0x3f8
+    CTask* Func_61d310();                 // 0x61d310 primary slot 0 if type 0x3f9
+    CTask* Func_61d390(char a);           // 0x61d390
+    CTask* Func_61d440(char a);           // 0x61d440
+    CTask* Func_61d520();                 // 0x61d520 the active simple task if type 0xfe
+    int Func_61e170();                    // 0x61e170
+    void Func_61e440(int a, int b);       // 0x61e440
+    void Func_61c0a0(CPed* p);            // 0x61c0a0
+    bool Func_61d550();                   // 0x61d550 the ped holds a parachute with a parachute anim playing
+    int Func_61dfb0(CPed* p);             // 0x61dfb0 respects / likes p (or same ped type)
+    int Func_61e020(CPed* p);             // 0x61e020 dislikes / hates p
+    int field_0; // +0x0
+    int field_4; // +0x4
+    char field_8; // +0x8
+    char pad_9[0x43];
+    int field_4c; // +0x4c
+    char pad_50[0x64];
+    int field_b4; // +0xb4
+    int field_b8; // +0xb8
+    float field_bc; // +0xbc
+    float field_c0; // +0xc0
+    int field_c4; // +0xc4
+    float field_c8; // +0xc8
+    char pad_cc[0xec];
+    int field_1b8; // +0x1b8
+    char pad_1bc[0xcc];
+    int field_288[1]; // +0x288
+};

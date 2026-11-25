@@ -1,4 +1,18 @@
 // units.txt row 0x655096-0x655250 (exe bring-up). Placeholder names; fields by offset.
+#include "Task.h"
+#include "tasks/TaskComplexClasses.h"
+
+// 0x6550a0
+bool CTaskComplexSequence::AddTask(CTask* t) {
+    for (int i = 0; i < 8; i++) {
+        if (!tasks[i]) {
+            tasks[i] = t;
+            return true;
+        }
+    }
+    delete t;
+    return false;
+}
 
 struct CDeletable_655 {
     virtual void DeletingDtor(unsigned flags);

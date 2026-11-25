@@ -23,3 +23,11 @@ CRect* CRect::Include(const CRect* r) {
 bool CRect::IsPointInside(float* p, float margin) {
     return left - margin <= p[0] && p[0] <= right + margin && top - margin <= p[1] && p[1] <= bottom + margin;
 }
+// empty default ctor of a local in vehicle code (0x6d2ee6, three in a row); class unknown
+struct CUnk_404370 { CUnk_404370(); };
+// 0x404370
+CUnk_404370::CUnk_404370() {}
+// 0x4043f0
+int CEntity::GetStatus() { return m_status; }
+// 0x404430
+int CEntity::GetModelIndex() { return m_modelIndex; }

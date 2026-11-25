@@ -1,4 +1,5 @@
 #include "Rect.h"
+#include "Unk_548b80.h"
 // Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
 #include <math.h>
 #include <string.h>
@@ -45,6 +46,21 @@ struct CStruct_c007e8 {
     void UpdateMouse();            // 0x54fe60
     void Update(int index);        // 0x552920
     short Func_550650();           // left stick x unless disabled
+    short Func_550700();           // 0x550700 left stick y unless disabled
+    bool Func_5508a0();            // 0x5508a0
+    bool Func_550ec0();            // 0x550ec0
+    bool Func_550f20();            // 0x550f20
+    bool Func_550f60();            // 0x550f60
+    bool Func_551040();            // 0x551040
+    bool Func_551070();            // 0x551070
+    bool Func_5510a0();            // 0x5510a0
+    bool Func_551150();            // 0x551150
+    bool Func_5511a0();            // 0x5511a0
+    bool Func_5511d0();            // 0x5511d0
+    bool Func_551bf0();            // 0x551bf0
+    bool Func_551c10();            // 0x551c10
+    short Func_551a80(void* ped);  // 0x551a80
+    short Func_551b10(void* ped);  // 0x551b10
     bool Func_551380();            // stick up just pushed
     bool Func_5513b0();            // stick down just pushed
     bool Func_5513e0();            // stick left just pushed
@@ -256,6 +272,44 @@ int FileGetSize(FILE* f) {
     return size;
 }
 
+// 0x548b60
+CUnk_549a70::~CUnk_549a70() {}
+
+// 0x548b80
+void CUnk_bff250::Init() {
+    for (int i = 0; i < 60; i++) {
+        CUnk_549a70* r = &records[i];
+        r->pos.x = 0.0f;
+        r->pos.y = 0.0f;
+        r->pos.z = 0.0f;
+        r->field_18 = 0;
+        r->field_10 = 0;
+        r->field_14 = 0;
+        r->field_24 = 0;
+        r->field_20 = 0x3c64;
+        r->field_2 = 1;
+        r->flags = (r->flags & 0xfc) | 0x14;
+        r->field_1c = 1.0f;
+        r->flags &= 0xf7;
+    }
+    field_960 = 999999;
+}
+
+// 0x549a70
+CUnk_549a70::CUnk_549a70() {
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    field_2 = 1;
+    field_1c = 1.0f;
+    flags = (flags & 0xf4) | 0x14;
+    field_18 = 0;
+    field_10 = 0;
+    field_14 = 0;
+    field_24 = 0;
+    field_20 = 0x3c64;
+}
+
 // 0x54b8c0
 bool Func_54b8c0() {
     Func_7785f0();
@@ -378,6 +432,78 @@ unsigned HashKeyUpper(const char* s) {
 extern char gFlag_bffed8; // 0xbffed8
 extern char gFlag_bffed9; // 0xbffed9
 extern char gFlag_bffeda; // 0xbffeda
+
+int Func_57a890(); // 0x57a890 (a time stamp)
+extern int g_c0fd74; // 0xc0fd74
+// placeholder: the object at 0xbffc28 (timing brackets: start times +0x2c[4], sums +0x3c[4])
+class CUnk_bffc28 {
+public:
+    CUnk_bffc28();             // 0x54d100
+    ~CUnk_bffc28() {}
+    void Func_54d1a0();        // 0x54d1a0
+    void Func_54d1c0(int i);   // 0x54d1c0
+    void Func_54d1e0(int i);   // 0x54d1e0
+    int field_0;               // +0x0
+    int field_4;               // +0x4
+    int pad_8;
+    int field_c;               // +0xc
+    int field_10;              // +0x10
+    int field_14;              // +0x14
+    int pad_18;
+    unsigned char field_1c;    // +0x1c
+    char pad_1d[3];
+    int field_20;              // +0x20
+    int field_24;              // +0x24
+    int field_28;              // +0x28
+    int field_2c[4];           // +0x2c
+    int field_3c[4];           // +0x3c
+    int field_4c[4];           // +0x4c
+    char pad_5c[0x10];
+    float field_6c;            // +0x6c
+    float field_70;            // +0x70
+    float field_74;            // +0x74
+    float field_78;            // +0x78
+    char pad_7c[0x10];
+    float field_8c[4];         // +0x8c
+    int field_9c[4][8];        // +0x9c
+};
+// 0x54d100
+CUnk_bffc28::CUnk_bffc28() {
+    field_4 = 1;
+    field_1c = 1;
+    field_0 = 0;
+    field_14 = 0;
+    field_20 = g_c0fd74;
+    field_24 = 0;
+    field_28 = 0;
+    for (int i = 0; i < 4; i++) {
+        field_8c[i] = 0.0f;
+        field_4c[i] = 0;
+        for (int j = 0; j < 8; j++)
+            field_9c[i][j] = 0;
+    }
+    field_c = 0;
+    field_6c = 15.0f;
+    field_10 = 0;
+    field_70 = 20.0f;
+    field_74 = 10.0f;
+    field_78 = 50.0f;
+}
+
+// 0x54d1a0
+void CUnk_bffc28::Func_54d1a0() {
+    field_3c[0] = 0;
+    field_3c[1] = 0;
+    field_3c[2] = 0;
+    field_3c[3] = 0;
+    field_0 = 1;
+}
+
+// 0x54d1c0
+void CUnk_bffc28::Func_54d1c0(int i) { field_2c[i] = Func_57a890(); }
+
+// 0x54d1e0
+void CUnk_bffc28::Func_54d1e0(int i) { field_3c[i] += Func_57a890() - field_2c[i]; }
 
 // 0x54d6a0
 void Func_54d6a0() { gFlag_bffed8 = 1; gFlag_bffed9 = 0; gFlag_bffeda = 0; }
@@ -839,6 +965,119 @@ extern short g_c00a80; // 0xc00a80
 extern short g_c00a84; // 0xc00a84
 extern short g_c00a88; // 0xc00a88
 extern short g_c00a8c; // 0xc00a8c
+// pad state words: new state +0x0, old +0x30 (shorts), mode +0x10a, disabled +0x10e
+#define PW(o) (*(short*)(data + (o)))
+#define PMODE (*(unsigned short*)(data + 0x10a))
+#define PDISABLED (*(short*)(data + 0x10e))
+// 0x550700
+short CStruct_c007e8::Func_550700() {
+    if (PDISABLED)
+        return 0;
+    switch (PMODE) {
+    case 0: case 1: case 2: case 3:
+        return PW(0x2);
+    }
+    return 0;
+}
+
+// 0x5508a0
+bool CStruct_c007e8::Func_5508a0() {
+    if (PDISABLED)
+        return false;
+    return PW(0x26) ? true : false;
+}
+
+// just pressed: +0x1a (mode 1: +0x10)
+// 0x550ec0
+bool CStruct_c007e8::Func_550ec0() {
+    switch (PMODE) {
+    case 0: case 2: case 3:
+        return PW(0x1a) && !PW(0x4a);
+    case 1:
+        return PW(0x10) && !PW(0x40);
+    }
+    return false;
+}
+
+// just pressed: +0x12 in mode 1
+// 0x550f20
+bool CStruct_c007e8::Func_550f20() {
+    switch (PMODE) {
+    case 0: case 2: case 3:
+        return false;
+    case 1:
+        return PW(0x12) && !PW(0x42);
+    }
+    return false;
+}
+
+// either of the two above
+// 0x550f60
+bool CStruct_c007e8::Func_550f60() {
+    return Func_550ec0() || Func_550f20();
+}
+
+// 0x551040
+bool CStruct_c007e8::Func_551040() {
+    if (PDISABLED)
+        return false;
+    if (data[0x11d])
+        return false;
+    return PW(0xa) && !PW(0x3a);
+}
+
+// 0x551070
+bool CStruct_c007e8::Func_551070() {
+    if (PDISABLED)
+        return false;
+    if (data[0x11d])
+        return false;
+    return PW(0xe) && !PW(0x3e);
+}
+
+// 0x5510a0
+bool CStruct_c007e8::Func_5510a0() {
+    if (PDISABLED)
+        return false;
+    int m = PMODE;
+    if (m <= 2)
+        return PW(0xc) ? true : false;
+    if (m == 3)
+        return PW(0x8) ? true : false;
+    return false;
+}
+
+// 0x551150
+bool CStruct_c007e8::Func_551150() {
+    if (PDISABLED)
+        return false;
+    if (data[0x11a])
+        return false;
+    return PW(0x24) && !PW(0x54);
+}
+
+// 0x5511a0
+bool CStruct_c007e8::Func_5511a0() {
+    if (PDISABLED)
+        return false;
+    if (data[0x11e])
+        return false;
+    return PW(0x1c) && !PW(0x4c);
+}
+
+// 0x5511d0
+bool CStruct_c007e8::Func_5511d0() {
+    if (PDISABLED)
+        return false;
+    switch (PMODE) {
+    case 0: case 1: case 3:
+        return PW(0x20) ? true : false;
+    case 2:
+        return PW(0x22) ? true : false;
+    }
+    return false;
+}
+
 // edge detectors on pad 1's left stick (past +-15 after being within +-5); `this` is unused
 // 0x551380
 bool CStruct_c007e8::Func_551380() {
@@ -889,6 +1128,57 @@ bool CPadA_551::Func_551510() {
         return *(short*)(p + 0x22) != 0;
     }
     return false;
+}
+
+extern char g_bfc063_551; // 0xbfc063
+extern char g_c007a2_551; // 0xc007a2 (invert)
+// a ped on foot or a vehicle passenger also steers with the left stick when it is deflected more
+static bool UsesBothSticks_551(char* ped) {
+    if (g_bfc063_551 || !ped)
+        return false;
+    if (*(int*)(ped + 0xfc))
+        return true;
+    if (!(*(unsigned*)(ped + 0x46c) & 0x100))
+        return false;
+    char* veh = *(char**)(ped + 0x58c);
+    return veh && *(char**)(veh + 0x460) != ped;
+}
+// right stick x (+0x4), or the left one (+0x0) when larger for such a ped
+// 0x551a80
+short CStruct_c007e8::Func_551a80(void* ped) {
+    if (PDISABLED)
+        return 0;
+    short r = PW(0x4), l = PW(0x0);
+    if (UsesBothSticks_551((char*)ped) && fabs((float)r) <= fabs((float)l))
+        r = l;
+    return r;
+}
+
+// right stick y (+0x6) the same way (+0x2), negated with 0xc007a2
+// 0x551b10
+short CStruct_c007e8::Func_551b10(void* ped) {
+    if (PDISABLED)
+        return 0;
+    short r = PW(0x6), l = PW(0x2);
+    if (UsesBothSticks_551((char*)ped) && fabs((float)r) <= fabs((float)l))
+        r = l;
+    if (g_c007a2_551)
+        r = -r;
+    return r;
+}
+
+// 0x551bf0
+bool CStruct_c007e8::Func_551bf0() {
+    if (PDISABLED)
+        return false;
+    return PW(0x10) ? true : false;
+}
+
+// 0x551c10
+bool CStruct_c007e8::Func_551c10() {
+    if (PDISABLED)
+        return false;
+    return PW(0x12) ? true : false;
 }
 
 // Pad reset: zeroes the record (field by field in the original) except +0x108 (only with b),
@@ -1023,3 +1313,10 @@ CStaticE_89abe0 gStatic_89abe0;
 // 0x89abf0 target: ??__EgStatic_89abf0@@YAXXZ
 // 0x89d6c0 target: ??__FgStatic_89abf0@@YAXXZ
 CStaticE_89abf0 gStatic_89abf0;
+// 0x89ab30 target: ??__Eg_bff250@@YAXXZ
+// 0x89d680 target: ??__Fg_bff250@@YAXXZ
+CUnk_bff250 g_bff250; // 0xbff250
+
+// 0x89aba0 target: ??__Eg_bffc28@@YAXXZ
+// 0x89d6a0 target: ??__Fg_bffc28@@YAXXZ
+CUnk_bffc28 g_bffc28; // 0xbffc28

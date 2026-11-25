@@ -11,4 +11,16 @@ public:
     virtual void Vfunc3(int a0, int a1); // 0x6069e0
     virtual void Vfunc4(int a0, int a1); // 0x606b00
     virtual void Vfunc5(int a0); // 0x60aee0
+    void* field_4;              // +0x4 the 2d effect (0x606eb0)
+    class CEntity* field_8;     // +0x8 its entity
+    class CPed** field_c; // +0xc a ped list (first, last, end, allocator)
+    class CPed** field_10;  // +0x10
+    class CPed** field_14;   // +0x14
+    int field_18;          // +0x18
+    class CPed** field_1c;   // +0x1c a second ped list
+    class CPed** field_20;    // +0x20
+    class CPed** field_24;     // +0x24
+    int field_28;            // +0x28
+    char pad_2c[0x3c - 0x2c];
+    int field_3c;               // +0x3c compared with both lists' sizes (0x607dd0)
 };

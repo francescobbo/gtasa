@@ -201,6 +201,12 @@ void Func_740610() {
         gD_cda798[i] = RandPos(gD_94d220 - lo) + lo;
     }
 }
+extern char g_cdb1e5_742; // 0xcdb1e5
+extern char g_cdb1e6_742; // 0xcdb1e6
+extern char g_cdb1e7_742; // 0xcdb1e7
+// 0x742760
+bool Func_742760() { return !g_cdb1e5_742 && (g_cdb1e6_742 || g_cdb1e7_742); }
+
 
 // Second set of screen vertices at 0xcdb080.. for the raster at 0xcdb208 and the scale factors
 // window / power-of-two raster size.
@@ -323,6 +329,204 @@ void Func_743a50() {
     }
     Func_82f710((void*)gD_cdb1e0);
 }
+
+extern char g_cdb1ff_743;   // 0xcdb1ff
+extern float gRain_743;     // 0xd0d074 (weather rain, 0x75df20)
+// flag 0xcdb1ff = raining; the camera raster made once
+// 0x743ac0
+void Func_743ac0() {
+    g_cdb1ff_743 = 1;
+    if (!(0.0f < gRain_743))
+        g_cdb1ff_743 = 0;
+    if (gD_cdb208 == 0)
+        Func_7437b0();
+}
+
+extern char* gRwEngineInstance; // 0xd23664
+// ---- Shadow cameras (an RW camera rendering into its own raster / texture) and the real-time
+// shadows that own two of them; layouts from the code below, names are placeholders.
+void* RwCameraCreate_745();                         // 0x822d00
+void* RwFrameCreate_745();                          // 0x824c20
+void  RwObjectSetFrame_745(void* obj, void* frame); // 0x839740
+void* RwTextureCreate_745(void* raster);            // 0x828000
+void* RwCameraSetProjection_745(void* cam, int p);  // 0x822bb0
+void* RwCameraBeginUpdate_745(void* cam);           // 0x8229a0
+void* RwCameraEndUpdate_745(void* cam);             // 0x822990
+void* RwMatrixUpdate_745(void* m);                  // 0x8260c0
+void* RwFrameUpdateObjects_745(void* frame);        // 0x825120
+void* RpLightCreate_745(int type);                  // 0x786900
+void* RpLightSetColor_745(void* light, const float* rgba); // 0x786280
+int   Func_761d30(void* verts, int n, int v1, int v2); // 0x761d30 (unit_760c90): Im2D line
+extern int gShadowGradientFrom_94d360; // 0x94d360
+extern int gShadowGradientTo_94d364;   // 0x94d364
+struct CV3_745 { float x, y, z; };
+struct CShadowCamera_745 {
+    void Destroy();               // 0x744ae0
+    void* SetFrameFrom(void* obj);
+    void* Create(int log2Size);
+    void* MakeGradientRaster();
+    char* camera;  // +0x0 RwCamera
+    char* texture; // +0x4 RwTexture
+    CShadowCamera_745() : camera(0), texture(0) {}
+};
+// the camera frame's orientation from the object's frame (position untouched); the camera
+// 0x744c00
+void* CShadowCamera_745::SetFrameFrom(void* obj) {
+    char* frame = *(char**)(camera + 4);
+    char* src = *(char**)((char*)obj + 4);
+    CV3_745* m = (CV3_745*)(frame + 0x10);
+    *(CV3_745*)((char*)m + 0x0) = *(CV3_745*)(src + 0x10);
+    *(CV3_745*)((char*)m + 0x10) = *(CV3_745*)(src + 0x20);
+    *(CV3_745*)((char*)m + 0x20) = *(CV3_745*)(src + 0x30);
+    RwMatrixUpdate_745(m);
+    RwFrameUpdateObjects_745(frame);
+    return camera;
+}
+
+// a parallel-projection camera with a framed 2^n x 2^n raster and a texture on it; 0 (destroyed) on failure
+// 0x7451d0
+void* CShadowCamera_745::Create(int log2Size) {
+    int size = 1 << log2Size;
+    camera = (char*)RwCameraCreate_745();
+    if (camera) {
+        RwObjectSetFrame_745(camera, RwFrameCreate_745());
+        if (*(void**)(camera + 4)) {
+            void* raster = Func_82fa80(size, size, 0, 5);
+            if (raster) {
+                *(void**)(camera + 0x60) = raster;
+                texture = (char*)RwTextureCreate_745(raster);
+                if (texture) {
+                    texture[0x51] = 0x33;
+                    texture[0x50] = 2;
+                    RwCameraSetProjection_745(camera, 2);
+                    return camera;
+                }
+            }
+        }
+    }
+    Destroy();
+    return 0;
+}
+
+// draws the raster as horizontal lines whose grey (and alpha) runs from 0x94d360 to 0x94d364; the raster
+// 0x745380
+void* CShadowCamera_745::MakeGradientRaster() {
+    if (camera == 0)
+        return 0;
+    float rhw = 1.0f / *(float*)(camera + 0x80);
+    char* raster = *(char**)(camera + 0x60);
+    int w = *(int*)(raster + 0xc);
+    int h = *(int*)(raster + 0x10);
+    float z = *(float*)(gRwEngineInstance + 0x18);
+    if (h < 1)
+        return 0;
+    if (RwCameraBeginUpdate_745(camera)) {
+        typedef void (*RS)(int, int);
+        (*(RS*)(gRwEngineInstance + 0x20))(1, 0);
+        (*(RS*)(gRwEngineInstance + 0x20))(6, 0);
+        (*(RS*)(gRwEngineInstance + 0x20))(0xc, 0);
+        (*(RS*)(gRwEngineInstance + 0x20))(0xb, 1);
+        (*(RS*)(gRwEngineInstance + 0x20))(10, 10);
+        (*(RS*)(gRwEngineInstance + 0x20))(7, 1);
+        float step = (float)(gShadowGradientTo_94d364 - gShadowGradientFrom_94d360) / h;
+        float c = (float)gShadowGradientFrom_94d360;
+        for (int i = 0; i < h; i++) {
+            struct { float x, y, z, rhw; unsigned color; float u, v; } v[2];
+            unsigned g = (int)c;
+            v[0].x = 0.0f;
+            float y = (float)i;
+            v[0].y = y;
+            v[0].z = z;
+            v[0].rhw = rhw;
+            v[0].color = ((g << 8 | g) << 8 | g) << 8 | g;
+            v[1].x = (float)(w - 1);
+            v[1].color = v[0].color;
+            v[1].y = y;
+            v[1].z = z;
+            v[1].rhw = rhw;
+            Func_761d30(v, 2, 0, 1);
+            c += step;
+        }
+        (*(RS*)(gRwEngineInstance + 0x20))(6, 1);
+        (*(RS*)(gRwEngineInstance + 0x20))(0xb, 6);
+        (*(RS*)(gRwEngineInstance + 0x20))(10, 5);
+        (*(RS*)(gRwEngineInstance + 0x20))(7, 2);
+        RwCameraEndUpdate_745(camera);
+    }
+    return raster;
+}
+
+struct CRealTimeShadow_745 {
+    void Destroy(); // 0x745040
+    bool Create(bool blur, int blurPasses, bool extraBlur);
+    CRealTimeShadow_745() {
+        owner = 0;
+        field_24 = -1;
+        light = 0;
+        blurPasses = 0;
+        blur = 0;
+        extraBlur = 0;
+        field_4 = 0;
+    }
+    void* owner;              // +0x0
+    short field_4;            // +0x4
+    CShadowCamera_745 cam;    // +0x8
+    char blur;                // +0x10
+    CShadowCamera_745 blurCam; // +0x14
+    int blurPasses;           // +0x1c
+    char extraBlur;           // +0x20
+    int field_24;             // +0x24
+    char* light;              // +0x28 RpLight
+    char pad_2c[0x20];
+};
+typedef char CRealTimeShadow_745_size_check[sizeof(CRealTimeShadow_745) == 0x4c ? 1 : -1];
+
+// a directional light (grey 0.8) on its own frame, the 128 camera and, with blur, the 64 one
+// 0x745b50
+bool CRealTimeShadow_745::Create(bool blur_, int blurPasses_, bool extraBlur_) {
+    light = (char*)RpLightCreate_745(1);
+    if (light == 0)
+        return false;
+    float col[4];
+    col[0] = col[1] = col[2] = 0.8f;
+    col[3] = 0.0f;
+    RpLightSetColor_745(light, col);
+    RwObjectSetFrame_745(light, RwFrameCreate_745());
+    if (cam.Create(7)) {
+        blurPasses = blurPasses_;
+        blur = blur_;
+        extraBlur = extraBlur_;
+        if (!blur_ || blurCam.Create(6)) {
+            cam.SetFrameFrom(light);
+            return true;
+        }
+    }
+    Destroy();
+    return false;
+}
+
+struct CRealTimeShadowManager_745 {
+    void Init();
+    char initialised;                // +0x0
+    CRealTimeShadow_745* shadows[16]; // +0x4
+    CShadowCamera_745 camA;          // +0x44
+    CShadowCamera_745 camB;          // +0x4c
+};
+// 16 shadows (blurred, 4 passes), two 64 cameras, the second with the gradient raster; once
+// 0x745ea0
+void CRealTimeShadowManager_745::Init() {
+    if (initialised)
+        return;
+    for (int i = 0; i < 16; i++) {
+        shadows[i] = new CRealTimeShadow_745;
+        shadows[i]->Create(true, 4, true);
+    }
+    camA.Create(6);
+    camB.Create(6);
+    camB.MakeGradientRaster();
+    initialised = 1;
+}
+
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
 extern int   gShadowIndices_cdb2b8[12];  // 0xcdb2b8
 extern char  gStaticShadows_ce4f30[][0x40]; // 0xce4f30 (to 0xce5b30)
@@ -353,6 +557,30 @@ void InitShadows_746420() {
     *(int*)(gShadowPolys_cdbcf0[0] + (0xce4f1c - 0xcdbcf0)) = 0;
     for (int i = 0; i < (0xce65e2 - 0xce5b62) / 0x38; i++)
         gPermShadows_ce5b60[i][2] = 0;
+}
+
+// from a 2D direction (x, y): the negated direction scaled by (1 + len) / len, the plain one / len and
+// the negated one, all halved (a is unused)
+// 0x746e20
+void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, float* o3, float* o4, float* o5) {
+    float nx = -x;
+    *o0 = nx;
+    float ny = -y;
+    *o1 = ny;
+    float len = sqrtf(ny * ny + *o0 * *o0);
+    float k = (1.0 + len) / len;
+    *o0 = *o0 * k;
+    *o1 = k * *o1;
+    *o2 = ny / len;
+    *o3 = x / len;
+    *o4 = nx;
+    *o5 = ny;
+    *o0 = *o0 * 0.5;
+    *o1 = *o1 * 0.5;
+    *o2 = *o2 * 0.5;
+    *o3 = *o3 * 0.5;
+    *o4 = *o4 * 0.5;
+    *o5 = *o5 * 0.5;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

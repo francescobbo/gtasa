@@ -5,6 +5,51 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
+#include "Placeable.h"
+extern float g_948e1c; // 0x948e1c
+extern float g_8a24c8; // 0x8a24c8
+extern float g_8a1f38; // 0x8a1f38
+void Func_6a4720(CUnk_4d8050* anim, char* data); // 0x6a4720
+float Func_570260(int which); // 0x570260
+struct CPad_6a9 {
+    bool Func_5511d0(); // 0x5511d0
+};
+struct CPadView_6a8 {
+    short Func_550650(); // 0x550650
+    short Func_550700(); // 0x550700
+};
+struct CWantedView_6a8 {
+    bool Func_5bb690(); // 0x5bb690
+};
+struct CPlayerDataView_6a8 {
+    char pad_0[4];
+    CWantedView_6a8* field_4; // +0x4
+    char pad_8[0xc];
+    float field_14;           // +0x14
+};
+struct CPedAudioView_6a8 {
+    void Func_4ed9e0(int ev, float a, float b, int c, int d, int e, int f); // 0x4ed9e0
+};
+// the CEventSoundQuiet (RTTI) built on the stack: ctor and dtor only
+struct CSoundQuiet_6a8 {
+    CSoundQuiet_6a8(void* entity, float volume, int time, CVector* pos); // 0x5fc2f0
+    ~CSoundQuiet_6a8(); // 0x5faa00
+    char data[0x2c];
+};
+struct CEventGroupView_6a8 {
+    void Add(void* ev, int b); // 0x4b2b30
+};
+CEventGroupView_6a8* Func_4b31c0(); // 0x4b31c0 the global event group
+extern float g_8a3ed4; // 0x8a3ed4
+extern float g_8a2000; // 0x8a2000
+extern float g_8a24f0; // 0x8a24f0
+extern float g_8ae620; // 0x8ae620
+extern float g_8a4850; // 0x8a4850
+extern float g_8a1ff0; // 0x8a1ff0
+void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
+struct CPlayerPedView_6a9 {
+    CPad_6a9* Func_6260e0(); // 0x6260e0 the player's pad
+};
 class CUnk_40418d;
 extern CUnk_40418d g_ca6c40; // 0xca6c40
 extern CUnk_40418d g_ca6c70; // 0xca6c70
@@ -94,6 +139,150 @@ CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
 // 0x6a88b0
 void* CTaskComplexFallAndStayDown::Vfunc8(void* p0) { field_8->GetTaskType(); return 0; }
+
+// 0x6a8970
+void* CTaskComplexInAirAndLand::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    CTask* t = 0;
+    switch (field_8->GetTaskType()) {
+    case 207:
+        t = new CTaskSimpleGetUp();
+        break;
+    case 241: {
+        CTaskSimpleInAir* air = (CTaskSimpleInAir*)field_8;
+        if (field_d) {
+            if (air->field_1c) {
+                air->field_1c->field_2e |= 4;
+                air->field_1c->field_1c = g_8a3ed4;
+                air->field_1c->Func_4d8df0((int)Func_4db9e0, 0);
+                ((CTaskSimpleInAir*)field_8)->field_1c = 0;
+            }
+            if (ped->m_moveSpeed[2] < -0.1f)
+                return new CTaskSimpleLand(0x1a);
+            return new CTaskSimpleLand(-1);
+        }
+        if (air->field_1c && air->field_1c->field_2c == 0x78) {
+            if (air->field_20 < -0.4f)
+                t = new CTaskSimpleFall(0x1a, 0, 700);
+            else
+                t = new CTaskSimpleLand(0x7b);
+            ((CPedAudioView_6a8*)&ped->m_audio)->Func_4ed9e0(0x3b, 0.0f, 1.0f, 0, 0, 0, 0);
+            CPlayerDataView_6a8* pd = (CPlayerDataView_6a8*)ped->m_playerData;
+            if (pd) {
+                float v = g_8a24f0;
+                if (pd->field_4->Func_5bb690())
+                    v = g_8ae620;
+                CVector zero;
+                zero.x = 0.0f;
+                zero.y = 0.0f;
+                zero.z = 0.0f;
+                CSoundQuiet_6a8 ev(ped, v, -1, &zero);
+                Func_4b31c0()->Add(&ev, 0);
+            }
+            break;
+        }
+        if (!ped->IsPlayer()) {
+            t = new CTaskSimpleLand(0x7a);
+        } else {
+            CPadView_6a8* pad = (CPadView_6a8*)((CPlayerPedView_6a9*)ped)->Func_6260e0();
+            CUnk_4d8050* anim = ((CTaskSimpleInAir*)field_8)->field_1c;
+            if (anim && anim->field_2c == 9)
+                t = new CTaskSimpleLand(10);
+            else if (g_8a2000 < ((CPlayerDataView_6a8*)ped->m_playerData)->field_14 && pad
+                     && (0.0f != (float)pad->Func_550650() || 0.0f != (float)pad->Func_550700()))
+                t = new CTaskSimpleLand(0x77);
+            else
+                t = new CTaskSimpleLand(0x7a);
+        }
+        ((CPedAudioView_6a8*)&ped->m_audio)->Func_4ed9e0(0x3a, 0.0f, 1.0f, 0, 0, 0, 0);
+        CPlayerDataView_6a8* pd = (CPlayerDataView_6a8*)ped->m_playerData;
+        if (pd) {
+            float v = g_8a4850;
+            if (pd->field_4->Func_5bb690())
+                v = g_8a1ff0;
+            CVector zero;
+            zero.x = 0.0f;
+            zero.y = 0.0f;
+            zero.z = 0.0f;
+            CSoundQuiet_6a8 ev(ped, v, -1, &zero);
+            Func_4b31c0()->Add(&ev, 0);
+        }
+        break;
+    }
+    }
+    return t;
+}
+
+// 0x6a88f0
+void* CTaskComplexInAirAndLand::Vfunc9(void* ped) {
+    return new CTaskSimpleInAir(field_c != 0, field_d != 0, 0);
+}
+
+// 0x6a8e70
+void* CTaskComplexInAirAndLand::Vfunc10(void* p) {
+    CTask* sub = field_8;
+    if (field_d || !sub || sub->GetTaskType() != 241)
+        return sub;
+    CTaskSimpleInAir* air = (CTaskSimpleInAir*)field_8;
+    if (field_e || !air->field_38)
+        return sub;
+    CPed* ped = (CPed*)p;
+    unsigned char how = 1;
+    CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    if (air->field_10 - pos->z < g_948e1c - 0.3f)
+        how = 2;
+    return new CTaskSimpleClimb((int)air->field_38, (int*)&air->field_8, air->field_14, air->field_18, how, 0);
+}
+
+// 0x6a9080
+bool CTaskSimpleLand::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (field_10 & 1) {
+        ped->field_46c &= ~0x400;
+        if (!(field_10 & 2)) {
+            int ids[3];
+            ids[0] = 0;
+            ids[1] = 1;
+            ids[2] = 2;
+            for (int i = 0; i < 3; i++) {
+                field_8 = Func_4e07c0(ped->m_rwObject, ids[i]);
+                if (field_8)
+                    field_8->Func_4d8c70(0.0f);
+            }
+            field_8 = 0;
+        }
+        return true;
+    }
+    if (!field_8 && !(field_10 & 2)) {
+        field_8 = Func_4de870(ped->m_rwObject, 0, field_c, g_8a24c8);
+        field_8->Func_4d8e10((int)Func_6a4720, (int)this);
+    }
+    if (field_10 & 4) {
+        if (ped->m_matrix->at.z != 1.0f || ped->field_50[0] != 0.0f || ped->field_50[1] != 0.0f || ped->field_50[2] != 0.0f) {
+            CVector zero;
+            zero.x = 0.0f;
+            zero.y = 0.0f;
+            zero.z = 0.0f;
+            *(CVector*)ped->field_50 = zero;
+            if (ped->m_matrix)
+                ped->m_matrix->SetRotateZOnly(ped->field_558);
+            else
+                ped->m_placement.heading = ped->field_558;
+        }
+        ped->field_46c |= 0x400;
+        if (ped->IsPlayer()) {
+            CPad_6a9* pad = ((CPlayerPedView_6a9*)ped)->Func_6260e0();
+            if (ped->field_534 == 7 && pad->Func_5511d0())
+                field_8->field_24 = g_8a1f38;
+            if (field_c != 10)
+                field_8->field_24 = Func_570260(2) * field_8->field_24;
+        }
+        field_10 &= ~4;
+        if (field_10 & 2)
+            field_10 |= 1;
+    }
+    return false;
+}
 
 // 0x6a96b0 target: ??_GCTaskComplexJump@@UAEPAXI@Z
 

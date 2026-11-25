@@ -42,6 +42,8 @@ public:
     void SetupComponents_4d31e0(); // 0x4d31e0
     void SetupMaterials_4d2ed0();  // 0x4d2ed0
     void SetComponentFlags_4d1f10(void* frame, unsigned f);
+    char* Func_4d2c60();                 // 0x4d2c60
+    void Func_4d2c70(const char* name);  // 0x4d2c70
     char pad_4[0x38];
     int field_3c; // +0x3c
     char pad_40[0x8];
@@ -430,6 +432,21 @@ void CVehicleModelInfo::SetupPipelinesAndMirror() {
 struct CMaterialList_4d2 { void** materials; int num; int space; };
 unsigned GetAtomicFlags_4d2(void* atomic);                         // 0x766a00
 int  RpMaterialListAppendMaterial_4d2(CMaterialList_4d2* l, void* m); // 0x782b40 (RenderWare)
+// the 8-char name at +0x28 (0 when empty)
+// 0x4d2c60
+char* CVehicleModelInfo::Func_4d2c60() {
+    char* n = (char*)this + 0x28;
+    return *n ? n : 0;
+}
+
+// 0x4d2c70
+void CVehicleModelInfo::Func_4d2c70(const char* name) {
+    if (name)
+        strncpy((char*)this + 0x28, name, 8);
+    else
+        *((char*)this + 0x28) = 0;
+}
+
 // appends the materials of the atomic's meshes (atomics with flag 0x2000 excluded)
 // 0x4d2e50
 void* CollectMaterialsCB_4d2e50(char* atomic, void* list) {

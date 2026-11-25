@@ -2,8 +2,34 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "tasks/TaskComplexClasses.h"
 class CUnk_70a21d;
+#include "Placeable.h"
+void* Func_4e09a0(void* clump, int flags);          // 0x4e09a0 first anim association with the flags
+void* Func_4e0a00(void* assoc, int flags);          // 0x4e0a00 next one
+#include "tasks/TaskSimpleClasses.h"
+extern float g_8a2478; // 0x8a2478
+unsigned GetPedTypeBit_676(int pedType);            // 0x6251d0
+#include "PedGroup.h"
+struct CUnk_468750 {                                // a 0x30-byte local of 0x6776b0
+    bool Func_468750(CVehicle* v);                  // 0x468750
+    char b[0x30];
+};
+struct CPedIntelligence_677 {
+    bool Func_61dfb0(CPed* p);                      // 0x61dfb0
+};
+extern float g_8a24d4; // 0x8a24d4
+struct CTaskManager_676 {
+    void SetTask(CTask* t, int slot, int b);        // 0x6add10
+};
+struct CTaskCarDriveCtor_676 {                      // CTaskComplexCarDrive / ...Wander ctors (0x24)
+    CTask* Construct_660310(CVehicle* v, int style, float speed); // 0x660310 CTaskComplexCarDriveWander
+    CTask* Construct_6601d0(CVehicle* v);           // 0x6601d0 CTaskComplexCarDrive
+};
+extern float g_8a2444; // 0x8a2444
+extern char* gModelInfos_677[]; // 0xb12818
+bool Func_584a90(CVector* a, CVector* b, void* colPoint, CEntity** hit, bool b1, bool b2, bool b3,
+                 bool b4, bool b5, bool b6, bool b7, bool b8); // 0x584a90 line of sight
 
-class CUnk_6749a5 { // placeholder: class unknown (row 0x6749a5)
+class CUnk_6749a5_1 { // placeholder: class unknown (row 0x6749a5)
 public:
     void Func_674d20(char a0);
     char pad_0[0x1c];
@@ -29,16 +55,16 @@ void* CTaskComplexGoToBoatSteeringWheel::Vfunc8(void* p0) {
 }
 
 // 0x674d20
-void CUnk_6749a5::Func_674d20(char a0) { field_1c = a0; }
+void CUnk_6749a5_1::Func_674d20(char a0) { field_1c = a0; }
 
 // 0x675570
 char Func_675570(CUnk_70a21d* p0, int a1, int a2) { return p0->Func_70bec0(a2) != 0; }
 
 // 0x6755e0
-bool Func_6755e0(CUnk_6749a5* p0) { return (p0->field_36 & 248) != 40; }
+bool Func_6755e0(CUnk_6749a5_1* p0) { return (p0->field_36 & 248) != 40; }
 
 // 0x675600
-int Func_675600(CUnk_6749a5* p0) {
+int Func_675600(CUnk_6749a5_1* p0) {
     if (p0->field_540 > 0.0f) {
         return 1;
     }
@@ -70,6 +96,85 @@ static void AnimDelta_675(int group, int id, float* out) {
     }
 }
 // interior anim offsets (sitting, desks), once: from the int_house / int_office anims
+// 0x6758b0
+int Func_6758b0(CVehicle* veh, int i) {
+    char* v = (char*)veh;
+    int r = -1;
+    if (v[0x429] & 2) {
+        r = 8;
+    } else {
+        switch (i) {
+        case 0:
+            if (*(int*)(v + 0x590) == 9 || ((*(unsigned*)(*(char**)(v + 0x384) + 0xcc) >> 9) & 1))
+                r = 11;
+            else
+                r = 8;
+            break;
+        case 1:
+            r = 11;
+            break;
+        case 2:
+            r = 9;
+            break;
+        }
+    }
+    return r;
+}
+
+// 0x675900
+int Func_675900(CVehicle* veh, int door) {
+    char* v = (char*)veh;
+    if (*(int*)(v + 0x590) == 9 || ((*(unsigned*)(*(char**)(v + 0x384) + 0xcc) >> 9) & 1)) {
+        switch (door) {
+        case 9:
+        case 11:
+            return 0;
+        }
+    } else {
+        switch (door) {
+        case 8: return 0;
+        case 9: return 2;
+        case 11: return 1;
+        }
+    }
+    return -1;
+}
+
+// 0x675e30
+void Func_675e30(CPed* ped) {
+    for (char* a = (char*)Func_4e09a0(ped->m_rwObject, 0x10); a; a = (char*)Func_4e0a00(a, 0x10)) {
+        *(unsigned short*)(a + 0x2e) |= 4;
+        *(float*)(a + 0x1c) = g_8a2478;
+    }
+}
+
+// 0x675e70
+void Func_675e70(CVehicle* veh, CPed* ped, bool inside) {
+    char* v = (char*)veh;
+    if (inside) {
+        if (veh->Vfunc47()) {
+            Func_4de870(ped->m_rwObject, *(int*)veh->Vfunc47(), 0xc2, g_8a2444);
+        } else if (*(int*)(v + 0x590) == 5) {
+            if (*(unsigned*)(*(char**)(v + 0x384) + 0xcc) & 0x400)
+                Func_4de870(ped->m_rwObject, 0, 0x3c, g_8a2444);
+            else
+                Func_4de870(ped->m_rwObject, 0, 0x51, g_8a2444);
+        } else if (v[0x429] & 8) {
+            Func_4de870(ped->m_rwObject, 0, 0x3d, g_8a2444);
+        } else {
+            Func_4de870(ped->m_rwObject, 0, 0x3c, g_8a2444);
+        }
+    } else {
+        if (veh->Vfunc47())
+            Func_4de870(ped->m_rwObject, *(int*)veh->Vfunc47(), 0xc2, g_8a2444);
+        else if (v[0x429] & 8)
+            Func_4de870(ped->m_rwObject, 0, 0x41, g_8a2444);
+        else
+            Func_4de870(ped->m_rwObject, 0, 0x40, g_8a2444);
+    }
+    ped->Func_5fadb0();
+}
+
 // 0x675fc0
 void InitInteriorAnimOffsets_675fc0() {
     if (gSeatOffsetsDone_ca6410)
@@ -109,6 +214,103 @@ void Func_676340() {}
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_9479c0; // 0x9479c0
+// puts the ped straight into the vehicle (as driver, or into the door's seat), with its drive task
+// 0x676970
+bool Func_676970(CPed* ped, CVehicle* veh, int door, bool driver) {
+    char* v = (char*)veh;
+    CTaskManager_676* tm = (CTaskManager_676*)((char*)ped->m_intelligence + 4);
+    if (driver) {
+        CTaskSimpleCarSetPedInAsDriver t((CReferenced*)veh, 0);
+        t.field_18 = 1;
+        t.Vfunc7(ped);
+        void* m = CTask::operator new(0x24);
+        CTask* d = m ? ((CTaskCarDriveCtor_676*)m)->Construct_660310(veh, v[0x3b9], (float)*(unsigned char*)(v + 0x3d0)) : 0;
+        ((char*)d)[0x1c] = 1;
+        tm->SetTask(d, 3, 0);
+        return true;
+    }
+    int n = Func_675900(veh, door);
+    CTaskSimpleCarSetPedInAsPassenger t((CReferenced*)veh, door, 0);
+    t.field_1c = 1;
+    t.Vfunc7(ped);
+    if (*(int*)(v + 0x590) == 9) {
+        void* m = CTask::operator new(0x24);
+        CTask* d = m ? ((CTaskCarDriveCtor_676*)m)->Construct_6601d0(veh) : 0;
+        ((char*)d)[0x1c] = 0;
+        tm->SetTask(d, 3, 0);
+    }
+    CPed* drv = *(CPed**)(v + 0x460);
+    if (drv && ped->m_createdBy != 2)
+        ped->m_acquaintance.SetAsAcquaintance(0, GetPedTypeBit_676(drv->m_pedType));
+    drv = *(CPed**)(v + 0x460);
+    if (drv && drv->m_createdBy != 2)
+        (*(CPed**)(v + 0x460))->m_acquaintance.SetAsAcquaintance(0, GetPedTypeBit_676(ped->m_pedType));
+    CPed** pp = (CPed**)(v + 0x464);
+    for (int i = n; i > 0; i--, pp++) { // sic: as many passenger slots as the seat index
+        CPed* o = *pp;
+        if (o) {
+            if (ped->m_createdBy != 2)
+                ped->m_acquaintance.SetAsAcquaintance(0, GetPedTypeBit_676(o->m_pedType));
+            if (o->m_createdBy != 2)
+                o->m_acquaintance.SetAsAcquaintance(0, GetPedTypeBit_676(ped->m_pedType));
+        }
+    }
+    return true;
+}
+
+// 0x677030
+bool Func_677030(CVehicle* veh) {
+    char* col = *(char**)(gModelInfos_677[veh->m_modelIndex] + 0x14);
+    float len = *(float*)(col + 0x10) - *(float*)(col + 0x4);
+    CMatrixLink* m = veh->m_matrix;
+    CVector* pos = m ? &m->pos : (CVector*)&veh->m_placement;
+    len = len * 0.5 + 1.5;
+    CVector d;
+    d.x = len * m->up.x;
+    d.y = len * m->up.y;
+    d.z = len * m->up.z;
+    CVector end;
+    end.x = pos->x + d.x;
+    end.y = pos->y + d.y;
+    end.z = pos->z + d.z;
+    char colPoint[0x2c];
+    CEntity* hit = 0;
+    if (Func_584a90(&end, pos, colPoint, &hit, 1, 1, 0, 0, 0, 1, 1, 0) && hit != veh)
+        return false;
+    return true;
+}
+
+// 0x6776b0
+bool Func_6776b0(CVehicle* veh, CPed* ped) {
+    char* v = (char*)veh;
+    int t = *(int*)(v + 0x594);
+    if (t == 4 || t == 3)
+        return false;
+    int k = *(int*)(v + 0x590);
+    if (k != 0 && k != 9)
+        return false;
+    char st = v[0x4a4];
+    if (st != 1 && st != 3 && (CVehicle*)ped->field_58c != veh)
+        return false;
+    CUnk_468750 tmp;
+    if (tmp.Func_468750(veh) || !veh->Func_70f710() || veh->Func_70c4c0())
+        return false;
+    CPed* drv = *(CPed**)(v + 0x460);
+    if (drv) {
+        if (drv->m_createdBy == 2 || drv->Func_5fb9a0()
+            || ((CPedIntelligence_677*)ped->m_intelligence)->Func_61dfb0(*(CPed**)(v + 0x460))
+            || PedsInSameGroup(ped, *(CPed**)(v + 0x460)))
+            return false;
+    }
+    CPedGroup* g = FindPedGroupOf(ped);
+    if (g && g->Func_613910(veh))
+        return false;
+    if (*(int*)(v + 0x490) == 0 && *(float*)(v + 0x4c0) > g_8a24d4 && !veh->Func_70be30()
+        && !veh->Func_70be70() && Func_677030(veh))
+        return true;
+    return false;
+}
+
 // 0x89c020 target: ??__Eg_ca640c@@YAXXZ
 float g_ca640c = g_9479c0 * 10.0; // 0xca640c
 extern float g_947f50; // 0x947f50

@@ -9,3 +9,53 @@ public:
 
 // 0x6c2ef0
 int CUnk_6c2d2b::Func_6c2ef0(int a0, int a1, int a2) { return Func_60f9f0(a0, a1, a2); }
+
+// x, y offsets of the gang follower slots (16 pairs, unit_611790.cpp reads the first 7) and their
+// spacing (+0x80); one global at 0xca6da0, built by its static initializer
+struct CGangFollowerOffsets_6c2 {
+    CGangFollowerOffsets_6c2();
+    ~CGangFollowerOffsets_6c2() {} // the atexit dtor 0x89de10 is a plain ret
+    float xy[32];  // +0x0
+    float spacing; // +0x80
+};
+
+// 0x6c2f30
+CGangFollowerOffsets_6c2::CGangFollowerOffsets_6c2() {
+    spacing = 1.0f;
+    xy[0] = -1.0f;
+    xy[1] = 1.0f;
+    xy[2] = 1.0f;
+    xy[3] = 1.0f;
+    xy[4] = 0.0f;
+    xy[5] = spacing;
+    xy[6] = -spacing;
+    xy[7] = 0.0f;
+    xy[8] = spacing;
+    xy[9] = 0.0f;
+    xy[10] = -spacing;
+    xy[11] = -spacing;
+    xy[12] = 0.0f;
+    xy[13] = -spacing;
+    xy[14] = spacing;
+    xy[15] = -spacing;
+    xy[16] = -spacing;
+    xy[17] = 0.0f;
+    xy[18] = spacing;
+    xy[19] = 0.0f;
+    xy[20] = 0.0f;
+    xy[21] = -(spacing + 0.25);
+    xy[22] = -(spacing + 0.25);
+    xy[23] = -(spacing + 0.25);
+    xy[24] = spacing + 0.25;
+    xy[25] = -(spacing + 0.25);
+    xy[26] = 0.0f;
+    xy[27] = (spacing + 0.25) * -2.0;
+    xy[28] = -spacing;
+    xy[29] = (spacing + 0.25) * -2.0;
+    xy[30] = spacing;
+    xy[31] = (spacing + 0.25) * -2.0;
+}
+
+// 0x89c2f0 target: ??__Eg_ca6da0@@YAXXZ
+// 0x89de10 target: ??__Fg_ca6da0@@YAXXZ
+CGangFollowerOffsets_6c2 g_ca6da0; // 0xca6da0

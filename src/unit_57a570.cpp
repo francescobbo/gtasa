@@ -154,6 +154,10 @@ void Func_57a8b0() {
     g_c0fd5c = g_c0fd70;
 }
 
+// time scale below 1 (slow motion)
+// 0x57a8e0
+bool Func_57a8e0() { return gF_c0fd58 < 1.0f; }
+
 // 0x57a900
 void Func_57a900() { g_c0fd3a = 1; }
 

@@ -139,6 +139,21 @@ void* GetAnimHierarchyFromSkinClump_761890(void* clump) {
     RpClumpForAllAtomics_761(clump, GetSkinHierarchyCB_761870, &h);
     return h;
 }
+// texture callback: keeps the texture, stops the walk
+// 0x7617a0
+void* Func_7617a0(void* tex, void* data) {
+    *(void**)data = tex;
+    return 0;
+}
+void Func_827f70_761(void* txd, void* (*cb)(void*, void*), void* data); // 0x827f70 (RenderWare): for all textures
+// the dictionary's first texture
+// 0x7617b0
+void* Func_7617b0(void* txd) {
+    void* t = 0;
+    Func_827f70_761(txd, Func_7617a0, &t);
+    return t;
+}
+
 
 // depth-first search for the frame hierarchy
 // 0x7618c0
@@ -168,11 +183,33 @@ void* GetAnimHierarchyFromFrame_761900(void* frame) {
 void* GetAnimHierarchyFromClump_761960(char* clump) {
     return GetAnimHierarchyFromFrame_761900(*(void**)(clump + 4));
 }
+// material callback: the texture's filter mode (+0x50) to the data's low byte
+// 0x761bc0
+void* Func_761bc0(void* mat, void* data) {
+    char* tex = *(char**)mat;
+    if (tex)
+        tex[0x50] = (char)(int)data;
+    return mat;
+}
+void RpGeometryForAllMaterials_761(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
+// every material texture of the atomic's geometry to that filter mode
+// 0x761be0
+bool Func_761be0(void* atomic, int filter) {
+    RpGeometryForAllMaterials_761(*(void**)((char*)atomic + 0x18), Func_761bc0, (void*)filter);
+    return true;
+}
+
 
 // RwIm2DRenderPrimitive through the engine table (+0x30).
 // 0x761d00
 int Im2DRenderPrimitive(int type, void* verts, int n) {
     return (*(int (**)(int, void*, int))(gRwEngineInstance + 0x30))(type, verts, n);
+}
+
+// RwIm2DRenderLine through the engine table (+0x28): verts, count, the two vertex indices
+// 0x761d30
+int Func_761d30(void* verts, int n, int v1, int v2) {
+    return (*(int (**)(void*, int, int, int))(gRwEngineInstance + 0x28))(verts, n, v1, v2);
 }
 
 extern DWORD g_lastPhysUsed; // 0xd137ac, previous result of GetPhysMemoryUsedDelta
@@ -245,4 +282,62 @@ void* AtomicRemoveAnimFromSkin_762330(char* atomic, void*) {
         }
     }
     return atomic;
+}
+
+extern void* gAmbientLight_762;   // 0xd13c40
+extern void* gDirLight_762;       // 0xd13c44
+extern float gAmbientCol_d13c2c[4]; // 0xd13c2c
+extern float gAmbientCol2_d13c1c[4]; // 0xd13c1c
+extern float gDirCol_d13c0c[4];     // 0xd13c0c
+extern float gLightMult_94c614;   // 0x94c614
+extern unsigned char gLightningFlash_762; // 0xd0d001
+extern float gDirLightPower_c0f744;   // 0xc0f744
+extern CVector gDirLightDir_c0f74c;   // 0xc0f74c
+float Func_578d80(); float Func_578da0(); float Func_578dc0(); // 0x578d80 0x578da0 0x578dc0
+float Func_578de0(); float Func_578df0(); float Func_578e00(); // 0x578de0 0x578df0 0x578e00
+void RpLightSetColor_762(void* light, float* rgba);  // 0x786280
+CVector* CrossProduct_762(CVector* out, CVector* a, CVector* b); // 0x5b3220
+void* RwFrameTransform_762(void* frame, void* m, int combine); // 0x825780
+// the ambient light colours from the time cycle (white while lightning flashes) and the directional
+// light's colour and orientation
+// 0x762380
+void SetLightsFromTimeCycle_762380() {
+    if (gAmbientLight_762) {
+        float f;
+        f = Func_578d80(); gAmbientCol_d13c2c[0] = f * gLightMult_94c614;
+        f = Func_578da0(); gAmbientCol_d13c2c[1] = f * gLightMult_94c614;
+        f = Func_578dc0(); gAmbientCol_d13c2c[2] = f * gLightMult_94c614;
+        f = Func_578de0(); gAmbientCol2_d13c1c[0] = f * gLightMult_94c614;
+        f = Func_578df0(); gAmbientCol2_d13c1c[1] = f * gLightMult_94c614;
+        f = Func_578e00(); gAmbientCol2_d13c1c[2] = f * gLightMult_94c614;
+        if (gLightningFlash_762) {
+            gAmbientCol_d13c2c[2] = gAmbientCol_d13c2c[1] = gAmbientCol_d13c2c[0] = 1.0f;
+            gAmbientCol2_d13c1c[2] = gAmbientCol2_d13c1c[1] = gAmbientCol2_d13c1c[0] = 1.0f;
+        }
+        RpLightSetColor_762(gAmbientLight_762, gAmbientCol_d13c2c);
+    }
+    if (gDirLight_762) {
+        float c = (float)(gDirLightPower_c0f744 * 255.0 * 0.00390625);
+        c = c * gLightMult_94c614;
+        gDirCol_d13c0c[0] = c;
+        gDirCol_d13c0c[1] = c;
+        gDirCol_d13c0c[2] = c;
+        RpLightSetColor_762(gDirLight_762, gDirCol_d13c0c);
+        CVector dir = gDirLightDir_c0f74c;
+        CVector z;
+        z.x = 0.0f;
+        z.y = 0.0f;
+        z.z = 1.0f;
+        CVector t;
+        CVector right = *CrossProduct_762(&t, &z, &dir);
+        right.Normalise();
+        CVector up = *CrossProduct_762(&t, &right, &dir);
+        struct { CVector right; int flags; CVector up; int pad1; CVector at; int pad2; CVector pos; int pad3; } m;
+        m.at.x = -dir.x;
+        m.at.y = -dir.y;
+        m.at.z = -dir.z;
+        m.right = up;
+        m.up = right;
+        RwFrameTransform_762(*(void**)((char*)gDirLight_762 + 4), &m, 0);
+    }
 }

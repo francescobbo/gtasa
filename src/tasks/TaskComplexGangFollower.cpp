@@ -2,6 +2,70 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Placeable.h"
+CReferenced* FindPlayerPed_687(int player); // 0x560ee0
+int GetAnimBlockIndex_687(const char* name); // 0x4ddac0
+void RemoveAnimBlockRef_687(int i);          // 0x4de160
+
+// 0x6871a0
+CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* g, CReferenced* leader, unsigned char i, CVector offset, float r) {
+    field_40 = 0;
+    field_44 = 0;
+    field_48 = 0;
+    field_49 = 0;
+    field_38 = r;
+    bit2 = 1;
+    bit4 = 1;
+    field_c = g;
+    field_3c = i;
+    field_2c = offset;
+    field_20 = offset;
+    field_10 = leader;
+    if (field_10) {
+        field_10->AddReference(&field_10);
+        CEntity* e = (CEntity*)field_10;
+        field_14 = e->m_matrix ? e->m_matrix->pos : *(CVector*)&e->m_placement;
+    }
+    bit0 = 0;
+    bit1 = 0;
+    bit3 = field_10 == FindPlayerPed_687(0);
+}
 
 // 0x687290
 int CTaskComplexGangFollower::GetTaskType() { return 1207; }
+
+// releases the "gangs" anim block it may hold
+// 0x6872a0
+CTaskComplexGangFollower::~CTaskComplexGangFollower() {
+    if (field_10)
+        field_10->RemoveReference(&field_10);
+    if (bit0) {
+        RemoveAnimBlockRef_687(GetAnimBlockIndex_687("gangs"));
+        bit0 = 0;
+    }
+}
+
+// 0x687320
+bool CTaskComplexGangFollower::Vfunc6(void* ped, int priority, void* ev) {
+    if (field_8) {
+        if (field_8->Vfunc6(ped, priority, ev)) {
+            ((CPed*)ped)->field_478 &= ~0x10000u;
+            ((CPed*)ped)->field_474 &= ~0x400000u;
+            return true;
+        }
+        return false;
+    }
+    ((CPed*)ped)->field_478 &= ~0x10000u;
+    ((CPed*)ped)->field_474 &= ~0x400000u;
+    return true;
+}
+
+// 0x687390
+CTask* CTaskComplexGangFollower::Clone() {
+    CTaskComplexGangFollower* t = new CTaskComplexGangFollower(field_c, field_10, field_3c, field_20, field_38);
+    t->bit2 = bit2;
+    return t;
+}
+
+
+// 0x68b450 target: ??_GCTaskComplexGangFollower@@UAEPAXI@Z

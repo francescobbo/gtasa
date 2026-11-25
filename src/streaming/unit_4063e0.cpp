@@ -294,3 +294,26 @@ bool IsModelInGroup_4070f0(int group, unsigned model) {
             return true;
     return false;
 }
+
+// 0x406ec0
+float CVector::Magnitude2D() { return sqrt(x * x + y * y); }
+
+// 0x406f00 target: ??ZCVector@@QAEAAU0@ABU0@@Z
+CVector& CVector::operator-=(const CVector& v) {
+    x -= v.x;
+    y -= v.y;
+    z -= v.z;
+    return *this;
+}
+
+// 0x406f30
+float CVector::MagnitudeSqr() { return x * x + y * y + z * z; }
+
+extern int gCurrArea_4071; // 0xbffbe4
+// the entity's area (+0x2f) is the current one or 13
+// 0x4071a0
+bool CEntity::IsInCurrentArea() {
+    if (((unsigned char*)this)[0x2f] != gCurrArea_4071 && ((unsigned char*)this)[0x2f] != 13)
+        return false;
+    return true;
+}

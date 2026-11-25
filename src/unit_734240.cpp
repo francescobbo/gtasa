@@ -43,6 +43,82 @@ float Func_734240() {
     g_ccef30 = 1.2121211f;
     return static_cast<const volatile float&>(g_ccef30);
 }
+// the last 16 positions of something moving (one every 2 s) and their times; 0x100 bytes
+struct CPosHistory_734 {
+    void Add(CVector p);
+    CVector pos[16];     // +0x0
+    unsigned time[16];   // +0xc0
+};
+extern unsigned gTimeMs_734; // 0xc0fd74
+// 0x7344b0
+void CPosHistory_734::Add(CVector p) {
+    bool shifted = false;
+    if (time[0] && gTimeMs_734 - time[0] > 2000) {
+        shifted = true;
+        for (int i = 15; i > 0; i--) {
+            pos[i] = pos[i - 1];
+            time[i] = time[i - 1];
+        }
+    }
+    pos[0] = p;
+    if (shifted || time[0] == 0)
+        time[0] = gTimeMs_734;
+}
+
+extern CPosHistory_734 gPlaneTrails_cd1950[3]; // 0xcd1950
+extern unsigned char gClockHours_734;          // 0xbfd4c7
+void UpdateCoronaCoors_731010(unsigned id, CVector* pos, float farClip, float angle); // 0x731010
+void RegisterCorona_7310c0(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                           CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                           char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                           char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+// three lights circling in the sky (positions from the time), with trails; at night their coronas
+// blink (registered every 0x200 ms phase, else only moved)
+// 0x7346d0
+void Func_7346d0() {
+    unsigned t = gTimeMs_734;
+    float a = (float)((t & 0x1ffff) * 4.793690095539205e-05);
+    CVector p;
+    p.x = (float)(sinf(a) * 2590.0);
+    p.y = (float)(cosf(a) * 2200.0);
+    p.z = 550.0f;
+    gPlaneTrails_cd1950[0].Add(p);
+    unsigned char h = gClockHours_734;
+    if (h > 22 || h < 7) {
+        if (t & 0x200)
+            RegisterCorona_7310c0(0x65, 0, 0xff, 0, 0, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+        else
+            UpdateCoronaCoors_731010(0x65, &p, 2000.0f, 0.0f);
+        h = gClockHours_734;
+        t = gTimeMs_734;
+    }
+    a = (float)((t & 0x1ffff) * 4.793690095539205e-05);
+    p.x = (float)(sinf(a) * 2000.0);
+    p.y = (float)(cosf(a) * -2600.0);
+    p.z = 500.0f;
+    gPlaneTrails_cd1950[1].Add(p);
+    if (h > 21 || h < 7) {
+        if ((t + 350) & 0x200)
+            RegisterCorona_7310c0(0x66, 0, 0xff, 0xff, 0x80, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+        else
+            UpdateCoronaCoors_731010(0x66, &p, 2000.0f, 0.0f);
+        h = gClockHours_734;
+        t = gTimeMs_734;
+    }
+    a = (float)((t & 0x1ffff) * 4.793690095539205e-05);
+    p.x = (float)(cosf(a) * 2100.0);
+    p.y = (float)(sinf(a) * 1300.0);
+    p.z = 600.0f;
+    gPlaneTrails_cd1950[2].Add(p);
+    if (h > 20 || h < 6) {
+        if ((t + 200) & 0x200)
+            RegisterCorona_7310c0(0x67, 0, 0xff, 0xff, 0xff, 0xff, &p, 5.0f, 2000.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+        else
+            UpdateCoronaCoors_731010(0x67, &p, 2000.0f, 0.0f);
+    }
+}
+
+
 
 extern int gRoadsignRecords_cd1a10[3][0x40]; // 0xcd1a10 (0x100 each, first 0x40 bytes cleared)
 // 0x734540
@@ -77,6 +153,48 @@ void CObjGroup_734::Remove() {
     }
     b[0x79] = 0;
 }
+
+// 32 records of 0x150 at 0xccef50: active +0x78, objects created +0x79, three object counts
+// +0x7c..+0x84, id +0xa4, the objects from +0xa8
+struct CUnk_ccef50 {
+    void Func_735340(); // 0x735340
+    char pad[0x78];
+    char active;        // +0x78
+    char created;       // +0x79
+    char pad_7a[2];
+    int count[3];       // +0x7c
+    char pad_88[0x1c];
+    int id;             // +0xa4
+    char* objects[42];  // +0xa8
+};
+typedef char CUnk_ccef50_size_check[sizeof(CUnk_ccef50) == 0x150 ? 1 : -1];
+extern CUnk_ccef50 gRecs_ccef50[32]; // 0xccef50
+extern char g_ccef44_734;            // 0xccef44 (set while deleting)
+void WorldRemove_734(char* e);       // 0x57c480
+struct CDeletable_734 { virtual void Delete(int flags); };
+// deactivates the record(s) with that id, deleting their objects
+// 0x734b90
+void Func_734b90(int id) {
+    for (int i = 0; i < 32; i++) {
+        CUnk_ccef50* r = &gRecs_ccef50[i];
+        if (!r->active || r->id != id)
+            continue;
+        if (r->created) {
+            for (int k = 0; k < r->count[2] + r->count[0] + r->count[1]; k++) {
+                if (r->objects[k]) {
+                    WorldRemove_734(r->objects[k]);
+                    g_ccef44_734 = 1;
+                    if (r->objects[k])
+                        ((CDeletable_734*)r->objects[k])->Delete(1);
+                    g_ccef44_734 = 0;
+                    r->objects[k] = 0;
+                }
+            }
+            r->created = 0;
+        }
+        r->active = 0;
+    }
+}
 extern CObjGroup_734 gObjGroups_ccef50[32]; // 0xccef50
 // the same for every group (also clearing +0x78)
 // 0x734c30
@@ -109,6 +227,17 @@ void InitObjGroups_735310() {
     for (int g = 0; g < 32; g++)
         gObjGroups_ccef50[g].Remove();
 }
+extern char gScriptsOff_735;         // 0xabaa48
+// 0x735bc0
+void Func_735bc0() {
+    Func_7346d0();
+    if (gScriptsOff_735 == 1)
+        return;
+    for (int i = 0; i < 32; i++)
+        if (gRecs_ccef50[i].active)
+            gRecs_ccef50[i].Func_735340();
+}
+
 
 // GXT (8-bit) string copy
 // 0x735c40

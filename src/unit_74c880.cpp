@@ -43,6 +43,69 @@ void InitSkidmarks_74c880() {
     }
 }
 
+// the 32 skidmarks as seen from this function: 0x158 each from 0xce69d8 (fade times before the
+// count/state of gSkidmarks_ce69e0's view)
+struct CSkidmark_74c {
+    unsigned fadeStart;  // +0x0
+    unsigned fadeEnd;    // +0x4
+    char pad_8[4];
+    short count;         // +0xc
+    unsigned char state; // +0xe 1 active, 2 fading, 0 free
+    bool updated;        // +0xf set by this frame's skids
+    char pad_10[0x148];
+};
+extern CSkidmark_74c gSkidmarkFades_ce69d8[32]; // 0xce69d8
+extern unsigned gTimeMs_74c;                   // 0xc0fd74
+// marks not continued this frame start fading (longer ones fade later); faded ones are freed
+// 0x74c970
+void UpdateSkidmarks_74c970() {
+    unsigned t = gTimeMs_74c;
+    for (int i = 0; i < 32; i++) {
+        CSkidmark_74c* m = &gSkidmarkFades_ce69d8[i];
+        switch (m->state) {
+        case 1:
+            if (!m->updated) {
+                m->state = 2;
+                if (m->count < 4) {
+                    m->fadeStart = t + 2500;
+                    m->fadeEnd = t + 5000;
+                } else if (m->count < 9) {
+                    m->fadeStart = t + 5000;
+                    m->fadeEnd = t + 10000;
+                } else {
+                    m->fadeStart = t + 10000;
+                    m->fadeEnd = t + 20000;
+                }
+            }
+            break;
+        case 2:
+            if (t > m->fadeEnd)
+                m->state = 0;
+            break;
+        }
+        m->updated = false;
+    }
+}
+extern float gTimeStep_74e;       // 0xc0fd50
+extern float gMarkerPhase_ce94e4; // 0xce94e4 (g_ce94e4_751)
+extern char gMarkerObjs_ceab20[32][0xa0]; // 0xceab20 (matrix +0, rw object +0x48, visible +0x52, updated +0x53)
+struct CMatrix_74e { void UpdateRW(); }; // 0x5b1e00
+void* RwFrameUpdateObjects_74e(void* frame); // 0x825120
+// advances the marker phase; the visible markers' frames from their matrices
+// 0x74ebb0
+void Func_74ebb0() {
+    gMarkerPhase_ce94e4 = gTimeStep_74e * 5.0 + gMarkerPhase_ce94e4;
+    for (int i = 0; i < 32; i++) {
+        char* m = gMarkerObjs_ceab20[i];
+        if (!m[0x52])
+            continue;
+        ((CMatrix_74e*)m)->UpdateRW();
+        RwFrameUpdateObjects_74e(*(void**)(*(char**)(m + 0x48) + 4));
+        m[0x53] = 1;
+    }
+}
+
+
 extern char  gMarkerRecs_cebf20[32][0x38]; // 0xcebf20
 extern int   g_ce94b8_74e;                 // 0xce94b8
 // 32 marker records (0x38) reset
@@ -72,6 +135,116 @@ void InitMarkerRecs_74ec80() {
     }
     g_ce94b8_74e = 0;
 }
+// 32 moving markers (0x38 from 0xcebf20): type short +0, direction flag +3, position +0x10, vector
+// +0x1c (normalised), radius +0x2c, speed +0x34. Types 5/6 bob, 7 bobs near the player and turns into
+// 8 when the player gets inside, 8 sinks / returns to 7 when the player leaves
+struct CMovingMarker_74e { short type; char pad_2; char up; char pad_4[0xc]; CVector pos; CVector dir; char pad_28[4];
+                           float radius; char pad_30[4]; float speed; };
+typedef char CMovingMarker_74e_size_check[sizeof(CMovingMarker_74e) == 0x38 ? 1 : -1];
+extern CMovingMarker_74e gMovingMarkers_cebf20[32]; // 0xcebf20
+float* FindPlayerCoors_74e(float* out, int player); // 0x560ce0
+extern "C" int __cdecl printf(const char*, ...);
+// 0x74ee20
+void UpdateMovingMarkers_74ee20() {
+    CVector pp;
+    FindPlayerCoors_74e(&pp.x, -1);
+    for (int i = 0; i < 32; i++) {
+        CMovingMarker_74e* m = &gMovingMarkers_cebf20[i];
+        if (m->type == 5) {
+            if (0.5f < m->speed && m->up)
+                m->up = 0;
+            if (-0.5f > m->speed && !m->up)
+                m->up = 1;
+            m->speed = m->up ? 0.1f : -0.1f;
+            m->dir.x = m->dir.x + m->speed;
+            m->dir.y = m->dir.y + m->speed;
+            m->dir.z = m->dir.z + m->speed;
+            m->dir.Normalise();
+        }
+        if (m->type == 6) {
+            if (0.75f < m->speed && m->up)
+                m->up = 0;
+            if (0.0f > m->speed && !m->up)
+                m->up = 1;
+            m->speed = m->up ? m->speed + 0.01 : m->speed - 0.01;
+            if (0.0f > m->speed)
+                m->type = 0x101;
+        }
+        if (m->type == 7) {
+            float dx = pp.x - m->pos.x;
+            float dy = pp.y - m->pos.y;
+            if (dx < 0.0f)
+                dx = dx * -1.0;
+            if (dy < 0.0f)
+                dy = dy * -1.0;
+            if (m->radius * m->radius < dx * dx + dy * dy) {
+                if (m->speed > 0.2 && m->up)
+                    m->up = 0;
+                if (m->speed < -0.2 && !m->up)
+                    m->up = 1;
+                m->speed = m->up ? m->speed + 0.02 : m->speed - 0.02;
+                m->pos.z = m->speed + m->pos.z;
+            } else {
+                m->speed = -0.1f;
+                m->type = 8;
+            }
+        }
+        if (m->type == 8) {
+            float dx = pp.x - m->pos.x;
+            float dy = pp.y - m->pos.y;
+            if (dx < 0.0f)
+                dx = dx * -1.0;
+            if (dy < 0.0f)
+                dy = dy * -1.0;
+            if (m->radius * m->radius < dx * dx + dy * dy) {
+                m->speed = 0.02f;
+                m->type = 7;
+                m->up = 1;
+            }
+            if (pp.z - 0.75 < m->pos.z)
+                m->pos.z = m->speed + m->pos.z;
+            else
+                printf("Done");
+        }
+    }
+}
+
+struct CTimedFlag_750 { char active; char pad[3]; unsigned start; unsigned duration; char pad_c[0x20]; }; // 0x2c
+extern CTimedFlag_750 gTimedFlags_ce9528[16]; // 0xce9528 (gCheckpoints_ce9528's records)
+extern unsigned gTimeMs_750;                  // 0xc0fd74
+// clears the records whose time ran out
+// 0x750390
+void Func_750390() {
+    unsigned t = gTimeMs_750;
+    for (int i = 0; i < 16; i++)
+        if (gTimedFlags_ce9528[i].active && t - gTimedFlags_ce9528[i].start >= gTimedFlags_ce9528[i].duration)
+            gTimedFlags_ce9528[i].active = 0;
+}
+
+// four 0x54 records at 0xce97d0 keeping this / last / previous frame's two vectors and flags; a record
+// not set (+0x50) this frame or the last one is dropped
+struct CFrameRec_750 { int used; char pad_4[4]; CVector a0, a1, a2; CVector b0, b1, b2; char set, set1, set2, pad_53; };
+typedef char CFrameRec_750_size_check[sizeof(CFrameRec_750) == 0x54 ? 1 : -1];
+extern CFrameRec_750 gFrameRecs_ce97d0[4]; // 0xce97d0
+// 0x750400
+void Func_750400() {
+    for (int i = 0; i < 4; i++) {
+        CFrameRec_750* r = &gFrameRecs_ce97d0[i];
+        if (r->used == 0)
+            continue;
+        r->a2 = r->a1;
+        r->b2 = r->b1;
+        r->set2 = r->set1;
+        r->a1 = r->a0;
+        r->b1 = r->b0;
+        r->set1 = r->set;
+        bool keep = r->set2 != 0 || r->set1 != 0;
+        r->set = 0;
+        if (!keep)
+            r->used = 0;
+    }
+}
+
 
 extern char gMarkers3d_ceab68[32][0xa0]; // 0xceab68
 extern void* gMarkerCylinder_ce94c4;     // 0xce94c4
@@ -230,6 +403,44 @@ void InitCheckpoints_752ff0() {
     }
     g_ce9500_752 = 0; // written in this order so MSVC emits the original store order
     g_ce9400_752 = 0;
+}
+
+// 0x753180
+void Func_753180() {
+    Func_750400();
+    Func_750390();
+    UpdateMovingMarkers_74ee20();
+    Func_74ebb0();
+}
+
+struct CMatrix_753;
+CVector* MulMatVec_753(CVector* out, CMatrix_753* m, CVector* v); // 0x5b3320
+extern CMatrix_753 gViewMatrix_bfce4c; // 0xbfce4c (camera view matrix)
+extern float gFarClip_ccef28;          // 0xccef28
+extern float gNearClip_ccef2c;         // 0xccef2c
+extern int gScreenWidth_753;           // 0xca3db0
+extern int gScreenHeight_753;          // 0xca3db4
+extern float gFov_94cc04;              // 0x94cc04
+// world point to screen (out.z = depth) and the screen size of a unit at that depth; false when
+// in front of the near plane (+1) or beyond the far one, if asked to check
+// 0x7539f0
+bool CalcScreenCoors_7539f0(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear) {
+    float nearZ = gNearClip_ccef2c;
+    float farZ = gFarClip_ccef28;
+    CVector t;
+    *out = *MulMatVec_753(&t, &gViewMatrix_bfce4c, in);
+    if (!(out->z > nearZ + 1.0f) && checkNear)
+        return false;
+    if (!(farZ > out->z) && checkFar)
+        return false;
+    float recip = 1.0f / out->z;
+    out->x = gScreenWidth_753 * recip * out->x;
+    out->y = gScreenHeight_753 * recip * out->y;
+    *w = gScreenWidth_753 * recip;
+    *h = recip * gScreenHeight_753;
+    *w = 70.0 / gFov_94cc04 * *w;
+    *h = 70.0 / gFov_94cc04 * *h;
+    return true;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

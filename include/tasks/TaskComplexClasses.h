@@ -4,6 +4,7 @@
 // (tools/lowhang). Members are only what matched code proves; slot names: see the base headers.
 #include "Task.h"
 #include "Referenced.h"
+#include "Vector.h"
 
 class CTaskComplexArrestPed : public CTaskComplex { // vtable 0x8bbc9c
 public:
@@ -54,11 +55,16 @@ public:
 class CTaskComplexWander : public CTaskComplex { // vtable 0x8bb02c
 public:
     CTaskComplexWander(int, char, char, float); // 0x699480
+    ~CTaskComplexWander();                      // 0x693530
     int GetTaskType();
     CTask* Clone();
     void* Vfunc8(void*);
     void* Vfunc9(void*);
     void* Vfunc10(void*);
+    virtual int Vfunc11() = 0;                  // a per-class constant (WanderFlee 0x682f00: 6)
+    virtual void Vfunc12(void* ped) = 0;
+    virtual void Vfunc13(void* ped);            // 0x6935b0 may turn the wander direction at a node
+    virtual void Vfunc14(void* ped, unsigned char dir, int* prevNode, int* curNode, unsigned char* outDir); // 0x6936e0
 };
 
 class CTaskComplexWanderCop : public CTaskComplexWander { // vtable 0x8a3584
@@ -411,10 +417,15 @@ public:
 
 class CTaskComplexEvasiveStep : public CTaskComplex { // vtable 0x8ba30c
 public:
+    CTaskComplexEvasiveStep(CReferenced* e, CVector* pos); // 0x6797b0
     ~CTaskComplexEvasiveStep();
+    CTask* CreateSubTask(int type); // 0x6798c0
+    CTask* Clone();         // 0x67c020
     int GetTaskType();
+    void* Vfunc8(void* p);  // 0x6799f0
+    void* Vfunc9(void* p);  // 0x679a30
     void* Vfunc10(void* p);
-    char pad_c[0xc];
+    CVector field_c;       // +0xc
     CReferenced* field_18; // +0x18
 };
 
@@ -439,13 +450,21 @@ public:
 class CTaskComplexFacial : public CTaskComplex { // vtable 0x8bbde8
 public:
     CTaskComplexFacial(); // 0x6beee0
+    ~CTaskComplexFacial() {}
     int GetTaskType();
     CTask* Clone();
     bool Vfunc6(void*, int, void*);
     void* Vfunc8(void*);
     void* Vfunc9(void*);
     void* Vfunc10(void*);
-    char pad_c[0x13];
+    char field_c;  // +0xc
+    char field_d;  // +0xd
+    char field_e;  // +0xe
+    char pad_f;
+    int field_10;  // +0x10 a requested facial type (-1: none)
+    int field_14;  // +0x14 its duration
+    int field_18;  // +0x18
+    char pad_1c[0x3];
     char field_1f; // +0x1f
 };
 
@@ -496,9 +515,27 @@ public:
 
 class CTaskComplexSmartFleeEntity : public CTaskComplex { // vtable 0x8ba8c8
 public:
+    CTaskComplexSmartFleeEntity(CReferenced* e, bool a1, float a2, int a3, int a4, float a5); // 0x6842c0
     ~CTaskComplexSmartFleeEntity();
+    CTask* Clone();         // 0x684ec0
     int GetTaskType();
-    CReferenced* field_c; // +0xc
+    void* Vfunc8(void* p);  // 0x684510
+    void* Vfunc9(void* p);  // 0x684570
+    void* Vfunc10(void* p); // 0x684610
+    CTask* CreateSubTask(int type); // 0x6843c0
+    CReferenced* field_c; // +0xc the entity fled from (referenced)
+    CVector field_10;     // +0x10 its position when last checked
+    int field_1c;         // +0x1c
+    float field_20;       // +0x20
+    char field_24;        // +0x24
+    char pad_25[3];
+    int field_28;         // +0x28 timer interval (ms)
+    float field_2c;       // +0x2c
+    int field_30;         // +0x30 7 in the ctor
+    int field_34;         // +0x34 timer start
+    int field_38;         // +0x38 timer interval
+    char field_3c;        // +0x3c timer started
+    char field_3d;        // +0x3d timer to restart
 };
 
 class CTaskComplexFleeAnyMeans : public CTaskComplexSmartFleeEntity { // vtable 0x8ba93c
@@ -583,7 +620,33 @@ public:
 
 class CTaskComplexGangFollower : public CTaskComplex { // vtable 0x8baa9c
 public:
+    CTaskComplexGangFollower(class CPedGroup* g, CReferenced* leader, unsigned char i, CVector offset, float r); // 0x6871a0
+    ~CTaskComplexGangFollower(); // 0x6872a0
+    CTask* Clone();         // 0x687390
     int GetTaskType();
+    CVector Func_687420();  // 0x687420 the follow offset (world space)
+    bool Vfunc6(void* a, int b, void* c); // 0x687320
+    void* Vfunc8(void* p);  // 0x68f230
+    void* Vfunc9(void* p);  // 0x68f5e0
+    void* Vfunc10(void* p); // 0x68b4e0
+    class CPedGroup* field_c; // +0xc
+    CReferenced* field_10; // +0x10 the leader (referenced)
+    CVector field_14;     // +0x14 the leader's position
+    CVector field_20;     // +0x20 offset
+    CVector field_2c;     // +0x2c offset (copy)
+    float field_38;       // +0x38
+    unsigned char field_3c; // +0x3c index in the group
+    unsigned char bit0 : 1; // +0x3d
+    unsigned char bit1 : 1;
+    unsigned char bit2 : 1;
+    unsigned char bit3 : 1; // the leader is the player
+    unsigned char bit4 : 1;
+    unsigned char : 3;
+    char pad_3e[2];
+    int field_40;         // +0x40 timer start
+    int field_44;         // +0x44 timer interval
+    char field_48;        // +0x48 timer started
+    char field_49;        // +0x49
 };
 
 class CTaskComplexGangJoinRespond : public CTaskComplex { // vtable 0x8baccc
@@ -598,9 +661,31 @@ public:
 
 class CTaskComplexGangLeader : public CTaskComplex { // vtable 0x8baa58
 public:
+    CTaskComplexGangLeader(class CPedGroup* g); // 0x6864f0
     ~CTaskComplexGangLeader();
+    CTask* Clone();         // 0x68a910
     int GetTaskType();
-    char pad_c[0x28];
+    bool Vfunc6(void* a, int b, void* c); // 0x6865c0
+    void* Vfunc8(void* p);  // 0x686610
+    void* Vfunc9(void* p);  // 0x686850
+    void* Vfunc10(void* p); // 0x68add0
+    virtual void Vfunc11(void* ped); // 0x686860
+    class CPedGroup* field_c; // +0xc
+    int field_10;         // +0x10 timer start
+    int field_14;         // +0x14 timer interval
+    char field_18;        // +0x18 timer started
+    char field_19;        // +0x19 timer to restart
+    char pad_1a[2];
+    int field_1c;         // +0x1c second timer
+    int field_20;         // +0x20
+    char field_24;        // +0x24
+    char field_25;        // +0x25
+    char pad_26[2];
+    int field_28;         // +0x28 third timer
+    int field_2c;         // +0x2c
+    char field_30;        // +0x30
+    char field_31;        // +0x31
+    char pad_32[2];
     char field_34; // +0x34
 };
 
@@ -764,6 +849,9 @@ public:
     ~CTaskComplexInAirAndLand() {}
     CTaskComplexInAirAndLand(char, char);
     int GetTaskType();
+    void* Vfunc8(void* ped);  // 0x6a8970
+    void* Vfunc9(void* ped);  // 0x6a88f0
+    void* Vfunc10(void* ped); // 0x6a8e70
     char field_c; // +0xc
     char field_d; // +0xd
     char field_e; // +0xe
@@ -1133,13 +1221,21 @@ public:
 
 class CTaskComplexSequence : public CTaskComplex { // vtable 0x8b9164
 public:
+    CTaskComplexSequence(); // 0x654f40
+    ~CTaskComplexSequence(); // 0x65bad0 deletes the tasks
+    bool AddTask(CTask* t); // 0x6550a0 into the first free slot (else deleted)
+    void* Vfunc9(void* p); // 0x65bb70 clone of the current task
     int GetTaskType();
     void* Vfunc10(void* p);
-    void* Func_654fe0(void*, int*, int*); // 0x654fe0
+    bool Vfunc6(void* a, int b, void* c); // 0x654f80 forwards to the sub task
+    void* Func_654fe0(void*, int*, int*); // 0x654fe0 clone of the next task (wraps per field_30)
     void* Vfunc8(void*);
-    int field_c; // +0xc
-    char pad_10[0x24];
+    int field_c; // +0xc current index
+    CTask* tasks[8]; // +0x10
+    int field_30; // +0x30 0: once, 1: forever, else repeat count
     int field_34; // +0x34
+    char field_38; // +0x38
+    int field_3c; // +0x3c
 };
 
 class CTaskComplexShuffleSeats : public CTaskComplex { // vtable 0x8b9a5c
@@ -1173,7 +1269,30 @@ public:
 
 class CTaskComplexSmartFleePoint : public CTaskComplex { // vtable 0x8ba884
 public:
+    CTaskComplexSmartFleePoint(CVector* pos, bool a1, float a2, int a3); // 0x683930
+    ~CTaskComplexSmartFleePoint() {} // ??_G 0x685450 stores the vtable
+    CTask* Clone();         // 0x684e50
     int GetTaskType();
+    bool Vfunc6(void* a, int b, void* c); // 0x6839c0
+    void* Vfunc8(void* p);  // 0x683cc0
+    void* Vfunc9(void* p);  // 0x683dd0
+    void* Vfunc10(void* p); // 0x683f20
+    void Func_683a00(void* ped); // 0x683a00
+    void Func_684240(CVector* pos, float a1, bool a2); // 0x684240
+    CVector field_c;      // +0xc the ped's position at the start
+    CVector field_18;     // +0x18 the point fled from
+    char field_24;        // +0x24
+    char pad_25[3];
+    int field_28;         // +0x28 timer interval (ms), -1: none
+    float field_2c;       // +0x2c
+    int field_30;         // +0x30 7 in the ctor
+    int field_34;         // +0x34 timer start
+    int field_38;         // +0x38 timer interval
+    char field_3c;        // +0x3c timer started
+    char field_3d;        // +0x3d timer to restart
+    char pad_3e[2];
+    unsigned char field_40; // +0x40 wander direction
+    char field_41;        // +0x41
 };
 
 class CTaskComplexStareAtPed : public CTaskComplex { // vtable 0x8bab84
@@ -1500,6 +1619,9 @@ public:
 class CTaskComplexWanderFlee : public CTaskComplexWander { // vtable 0x8ba7c4
 public:
     CTaskComplexWanderFlee(int a0, unsigned char a1) : CTaskComplexWander(a0, a1, 0, 0.5f) {} // inline: rebuilt from the copy in Vfunc1
+    ~CTaskComplexWanderFlee() {} // ??_G 0x6850b0 stores the vtable
+    int Vfunc11();               // 0x682f00
+    void Vfunc12(void* ped);     // 0x682f10
     void* Func_69feb0(void*); // 0x69feb0
     void* Vfunc10(void*);
     CTask* Clone();
@@ -1507,6 +1629,21 @@ public:
     unsigned char field_10; // +0x10
     char pad_11[0x16];
     char field_27; // +0x27
+};
+
+class CTaskComplexWanderGang : public CTaskComplexWander { // vtable 0x8bb2bc
+public:
+    CTaskComplexWanderGang(int moveState, unsigned char dir, int time, bool b, float r); // 0x699640
+    CTask* Clone();             // 0x69bbf0
+    int Vfunc11();              // 0x6996b0
+    void Vfunc12(void* ped);    // 0x6996c0
+    char pad_c[0x28 - 0xc];     // CTaskComplexWander's data (declared by no one yet)
+    int field_28;               // +0x28 timer start
+    int field_2c;               // +0x2c timer interval
+    char field_30;              // +0x30 timer started
+    char field_31;              // +0x31
+    char pad_32[2];
+    int field_34;               // +0x34
 };
 
 class CTaskComplexWanderStandard : public CTaskComplexWander { // vtable 0x8a3ab4

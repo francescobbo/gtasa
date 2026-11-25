@@ -10,8 +10,18 @@ int CEventAcquaintancePedRespect::GetEventType() { return 39; }
 // 0x61b2d0
 int CEventAcquaintancePedLike::GetEventType() { return 38; }
 
+// 0x61b2e0
+CEvent* CEventAcquaintancePedLike::CloneEditable() { return new CEventAcquaintancePedLike(field_14); }
+
+// 0x61b340 target: ??_GCEventAcquaintancePedLike@@UAEPAXI@Z
+
 // 0x61b3a0
 int CEventAcquaintancePedDislike::GetEventType() { return 37; }
+
+// 0x61b3b0
+CEvent* CEventAcquaintancePedDislike::CloneEditable() { return new CEventAcquaintancePedDislike(field_14); }
+
+// 0x61b410 target: ??_GCEventAcquaintancePedDislike@@UAEPAXI@Z
 
 // 0x61b4c0
 int CEventAcquaintancePedHateBadlyLit::GetEventType() { return 63; }
