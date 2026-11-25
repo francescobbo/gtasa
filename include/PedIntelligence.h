@@ -12,6 +12,7 @@ public:
     CTask* Func_6adb90();    // 0x6adb90 the innermost sub task of the first primary task
     void SetTask(CTask* t, int slot, int a); // 0x6add10 primary slot
     CTask* FindTaskByTypeInSlot(int slot, int type); // 0x6ad990
+    CTask* Func_6adbc0(int slot); // 0x6adbc0 the simplest task in a primary slot
 };
 
 class CUnk_61bb76 { // placeholder: class unknown (row 0x61bb76)
@@ -42,6 +43,9 @@ public:
     int Func_61e170();                    // 0x61e170
     void Func_61e440(int a, int b);       // 0x61e440
     void Func_61c0a0(CPed* p);            // 0x61c0a0
+    void Func_621bd0();                   // 0x621bd0 stuck check
+    void Func_61dcd0();                   // 0x61dcd0 the active simple task's Vfunc8
+    void Func_61e4c0();                   // 0x61e4c0 looks at interesting entities
     bool Func_61d550();                   // 0x61d550 the ped holds a parachute with a parachute anim playing
     int Func_61dfb0(CPed* p);             // 0x61dfb0 respects / likes p (or same ped type)
     int Func_61e020(CPed* p);             // 0x61e020 dislikes / hates p

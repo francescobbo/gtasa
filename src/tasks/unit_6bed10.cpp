@@ -166,8 +166,49 @@ int CTaskSimpleAffectSecondaryBehaviour::GetTaskType() { return 306; }
 // 0x6bf4a0
 bool CTaskSimpleAffectSecondaryBehaviour::Vfunc6(void* a, int b, void* c) { return false; }
 
+// 0x6bf5a0
+CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char bone, char flags, int animId, int animGroup, bool b) {
+    field_8 = e;
+    field_c = field_10 = field_14 = 0.0f;
+    field_18 = bone;
+    field_19 = flags;
+    field_20 = animId;
+    field_24 = animGroup;
+    field_36 = b;
+    field_2c = 0;
+    field_30 = 0;
+    field_34 = 0;
+    field_35 = 1;
+    field_38 = 0;
+    if (offset) {
+        field_c = offset->x;
+        field_10 = offset->y;
+        field_14 = offset->z;
+    }
+    if (field_8) {
+        field_8->m_flags |= 0x400;
+        field_8->Func_568e60((void**)&field_8);
+    }
+}
+
 // 0x6bf660
 int CTaskSimpleHoldEntity::GetTaskType() { return 307; }
+
+void RemoveAnimBlockRefWithoutDelete_4de160(int i); // 0x4de160
+extern char gAnimBlocks_6bf[][0x20]; // 0xbd4b90
+// 0x6bf820
+CTaskSimpleHoldEntity::~CTaskSimpleHoldEntity() {
+    if (!field_35 && field_8) {
+        field_8->m_flags &= ~0x400;
+        field_8->CleanUpOldReference((void**)&field_8);
+        field_8->m_flags |= 0x800;
+        field_8 = 0;
+    }
+    if (field_38)
+        field_38->Func_4d8e10((int)Func_4db9e0, 0);
+    if (field_2c)
+        RemoveAnimBlockRefWithoutDelete_4de160((field_2c - gAnimBlocks_6bf[0]) >> 5);
+}
 
 // 0x6bf8d0
 void CUnk_6bed10_4::Func_6bf8d0() {
@@ -230,6 +271,8 @@ CTask* CTaskComplexFacial::Clone() { return new CTaskComplexFacial(); }
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_949398; // 0x949398
+// 0x6c15a0 target: ??_GCTaskSimpleHoldEntity@@UAEPAXI@Z
+
 // 0x89c2b0 target: ??__Eg_ca6d90@@YAXXZ
 float g_ca6d90 = g_949398 * 10.0; // 0xca6d90
 extern float g_949650; // 0x949650

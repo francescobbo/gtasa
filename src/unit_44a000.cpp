@@ -93,6 +93,31 @@ void Func_44a000() {
 
 // Garages (0xd8 each at 0x9e3ac0, count 0x9e3ab4): base corner, two edge directions (normalised)
 // and lengths, top z, xy bounds, name, type, flags. Fields by offset.
+// The path finder at 0x9e6a90 (fields by offset, per area 0..63: nodes +0x804, +0x924, +0xa44, +0xb64,
+// +0xc84, +0xda4; counts: nodes +0xfa4, vehicle nodes +0x10c4, +0x11e4, +0x1304, links +0x1424).
+// Node: 0x1c bytes, compressed position (shorts, 1/8 m) at +8, flags +0x18 (bit 5) / +0x19 (bit 0).
+struct CPathNode_456 { CVector GetPos(); }; // 0x421b80 (out of line in the pending 421b80.cpp: CPathNode_421)
+// a node address (area, node index); returned through a hidden pointer, so not POD (user ctor)
+struct CNodeAddress_456 {
+    CNodeAddress_456() {}
+    unsigned short area, node;
+};
+struct CPathFind_456 {
+    void SwitchNodesInBox(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int area, int c); // 0x4565b0
+    void LoadNodes(void* stream, int area);                                // 0x456780
+    void UpdateStreaming(char force);                                      // 0x454630
+    void AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, float* y); // 0x451390
+    CVector* GetNodePositionWithLane(CVector* out, unsigned addr, short lanes);  // 0x454540
+    float DistToNodeLinks(const char* node, CVector pos);                        // 0x452d50
+    void FindNodeClosestInArea(unsigned short* out, unsigned short area, CVector pos, unsigned char type, float* best, char a, char b, unsigned char c, int unused); // 0x452e80
+    CNodeAddress_456 FindNodeClosestToCoors(CVector pos, unsigned char type, float maxDist, bool a, bool unused, bool b, bool c, bool noInteriors); // 0x453020
+    void FindNthNodesClosestToCoors(CVector pos, unsigned char type, int n, unsigned* out, float maxDist, char a, int unused, unsigned char c, char noInteriors); // 0x453540
+    void SwitchRoadsInArea(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int c); // 0x456a60
+    bool Func_450ce0(char* node);                                          // 0x450ce0
+    void Func_455ef0(char* node, char** next1, char** next2, int off, int c); // 0x455ef0
+    char* NodesOf(int area) { return *(char**)((char*)this + 0x804 + area * 4); }
+    int& Count(int off, int area) { return *(int*)((char*)this + off + area * 4); }
+};
 extern char gGarages_9e3ac0[][0xd8]; // 0x9e3ac0
 extern unsigned gNumGarages_9e3ab4;  // 0x9e3ab4
 // garage fields used here (float index): base 0..1, bottom z 2, edge directions 3..4 / 5..6, top z 7,
@@ -103,8 +128,14 @@ struct CGarage_44b {
     float CalcDistToGarageRectangleSquared(float x, float y); // 0x44ac70
     bool IsEntityEntirelyOutside(CEntity* e, float margin);   // 0x44bd90
     bool IsPlayerOutsideGarage(float margin);                 // 0x44bee0
+    bool IsEntityEntirelyInside3D(CEntity* e, float margin);  // 0x44bc40
+    bool IsStaticPlayerCarEntirelyInside();                   // 0x44dbe0
     float f[0x36];
 };
+static inline CVector* PosOf_44b(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+struct CEntityCol_44b { char* GetColModel(); }; // 0x545010
+char* FindPlayerVehicle_44b(int player, bool remote); // 0x560da0
+CEntity* FindPlayerPed_44b(int player);                // 0x560ee0
 static float Min4_44a(float a, float b, float c, float d) { float m = a < b ? a : b; m = m < c ? m : c; return m < d ? m : d; }
 static float Max4_44a(float a, float b, float c, float d) { float m = a > b ? a : b; m = m > c ? m : c; return m > d ? m : d; }
 // adds a garage (corner p1, neighbours p2 and p3, top z); returns its index
@@ -330,8 +361,25 @@ void InitGarages_44bb60() {
             gGarageCars_9e267a[k * 0x20 + j * 0x80] = 0;
 }
 
-static inline CVector* PosOf_44b(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-struct CEntityCol_44b { char* GetColModel(); }; // 0x545010
+// the entity's position is inside the garage's bounds (xy rect, z bottom..top) and every col sphere is
+// inside the garage shrunk by its radius (all grown by margin)
+// 0x44bc40
+bool CGarage_44b::IsEntityEntirelyInside3D(CEntity* e, float margin) {
+    if (!(f[10] - margin <= PosOf_44b(e)->x) || !(PosOf_44b(e)->x <= f[11] + margin)
+        || !(f[12] - margin <= PosOf_44b(e)->y) || !(PosOf_44b(e)->y <= f[13] + margin)
+        || !(f[2] - margin <= PosOf_44b(e)->z) || !(PosOf_44b(e)->z <= f[7] + margin))
+        return false;
+    char* data = *(char**)(((CEntityCol_44b*)e)->GetColModel() + 0x2c);
+    if (data)
+        for (short i = 0; i < *(short*)data; i++) {
+            CVector t;
+            CVector* p = Func_5b3320(&t, e->GetMatrix(), (CVector*)(*(char**)(data + 8) + i * 0x14));
+            if (!IsPointInsideGarage(p->x, p->y, p->z, margin - *(float*)(*(char**)(data + 8) + 0xc + i * 0x14)))
+                return false;
+        }
+    return true;
+}
+
 // the entity is outside the garage: its position outside the xy bounds and none of its col spheres
 // inside the garage (both grown by margin)
 // 0x44bd90
@@ -351,8 +399,6 @@ bool CGarage_44b::IsEntityEntirelyOutside(CEntity* e, float margin) {
     return true;
 }
 
-char* FindPlayerVehicle_44b(int player, bool remote); // 0x560da0
-CEntity* FindPlayerPed_44b(int player);                // 0x560ee0
 // the player (his vehicle if any) is outside the garage
 // 0x44bee0
 bool CGarage_44b::IsPlayerOutsideGarage(float margin) {
@@ -382,6 +428,37 @@ bool IsPointInsideAnyGarage_44cc60(float x, float y, float z) {
             return true;
     }
     return false;
+}
+
+struct CTaskManager_44d { void* FindActiveTaskByType(int type); }; // 0x6ad8f0
+// the player's car (automobile or bike type 9), with no task 0x2c0 running, is in the garage's xy bounds,
+// nearly still (each speed component and the squared speed small) and entirely inside
+// 0x44dbe0
+bool CGarage_44b::IsStaticPlayerCarEntirelyInside() {
+    if (!FindPlayerVehicle_44b(-1, false))
+        return false;
+    if (*(int*)(FindPlayerVehicle_44b(-1, false) + 0x590) != 0 && *(int*)(FindPlayerVehicle_44b(-1, false) + 0x590) != 9)
+        return false;
+    char* ped = (char*)FindPlayerPed_44b(-1);
+    if (((CTaskManager_44d*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2c0))
+        return false;
+    CEntity* v = (CEntity*)FindPlayerVehicle_44b(-1, false);
+    CVector* p = PosOf_44b(v);
+    if (!(f[10] <= p->x) || !(f[11] >= p->x) || !(f[12] <= p->y) || !(f[13] >= p->y))
+        return false;
+    float* sp = (float*)((char*)v + 0x44);
+    float sx = fabs(sp[0]);
+    if (!(sx <= 0.01f))
+        return false;
+    float sy = fabs(sp[1]);
+    if (sy > 0.01f)
+        return false;
+    float sz = fabs(sp[2]);
+    if (sz > 0.01f)
+        return false;
+    if (!(sx * sx + sy * sy + sz * sz <= 0.0001))
+        return false;
+    return IsEntityEntirelyInside3D(v, 0.0f);
 }
 
 // 0x450270
@@ -531,6 +608,32 @@ static int PathAreaD_4514(double v) {
     a = a > 0 ? a : 0;
     return a >= 7 ? 7 : a;
 }
+// moves (x, y) sideways by the lane offsets packed in `lanes` (low / high nibble - 7), scaled by the
+// narrower width (+0x16) of the two nodes (addresses: area | node << 16)
+// 0x451390
+void CPathFind_456::AddLaneOffset(unsigned a, unsigned b, short lanes, float* x, float* y) {
+    if ((short)a == -1 || !NodesOf(a & 0xffff) || (short)b == -1 || !NodesOf(b & 0xffff))
+        return;
+    unsigned char* na = (unsigned char*)NodesOf(a & 0xffff) + (a >> 16) * 0x1c;
+    unsigned char* nb = (unsigned char*)NodesOf(b & 0xffff) + (b >> 16) * 0x1c;
+    unsigned char w = na[0x16] < nb[0x16] ? na[0x16] : nb[0x16];
+    *x = *x + (int)(((lanes & 0xfu) - 7) * w) * 0.00775f;
+    w = nb[0x16] <= na[0x16] ? nb[0x16] : na[0x16];
+    *y = 0.00775f * (int)((((lanes >> 4) & 0xfu) - 7) * w) + *y;
+}
+
+// a car path link's lane width from its lane counts (+0xb bits 0-2 / 3-5) or its width byte (+0xa)
+struct CCarPathLink_451 { float GetLaneOffset(); };
+// 0x451470
+float CCarPathLink_451::GetLaneOffset() {
+    unsigned char f = ((unsigned char*)this)[0xb];
+    if (!(f & 7))
+        return 0.5 - ((f >> 3) & 7) * 0.5;
+    if (!(f & 0x38))
+        return 0.5 - (f & 7) * 0.5;
+    return ((unsigned char*)this)[0xa] / 86.4000015258789 + 0.5;
+}
+
 // marks the path node areas (750 m squares from -3000) within r of (x, y)
 // 0x4514f0
 void MarkRegionsForCoors_4514f0(float x, float y, float, float r) {
@@ -582,23 +685,293 @@ void CPathFind_451::LoadSceneForPathNodes(float x, float y, float) {
 // 0x4519e0
 void CUnk_4437ab::Func_4519e0(int a0, int a1) { g_9e64f8[g_9e6518] = a0; g_9ef5bc[g_9e6518] = a1; g_9e6518 = g_9e6518 + 1; }
 
+struct CVector2D_451 { float x, y; void Normalise(); }; // (unit_5fc40e.cpp calls it CVector2D_5fd)
+// to unit length; (1, y) when zero
+// 0x451f20
+void CVector2D_451::Normalise() {
+    float sq = x * x + y * y;
+    if (sq <= 0.0f) {
+        x = 1.0f;
+        return;
+    }
+    float inv = 1.0f / sqrt(sq);
+    x = x * inv;
+    y = inv * y;
+}
+
 // 0x451fa0
 void CUnk_4437ab::Func_451fa0() { field_3c6c = 0; field_3568 = 0; }
 
-// The path finder at 0x9e6a90 (fields by offset, per area 0..63: nodes +0x804, +0x924, +0xa44, +0xb64,
-// +0xc84, +0xda4; counts: nodes +0xfa4, vehicle nodes +0x10c4, +0x11e4, +0x1304, links +0x1424).
-// Node: 0x1c bytes, compressed position (shorts, 1/8 m) at +8, flags +0x18 (bit 5) / +0x19 (bit 0).
-struct CPathNode_456 { CVector* GetPosition(CVector* out); }; // 0x421b80
-struct CPathFind_456 {
-    void SwitchNodesInBox(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int area, int c); // 0x4565b0
-    void LoadNodes(void* stream, int area);                                // 0x456780
-    bool Func_450ce0(char* node);                                          // 0x450ce0
-    void Func_455ef0(char* node, char** next1, char** next2, int off, int c); // 0x455ef0
-    char* NodesOf(int area) { return *(char**)((char*)this + 0x804 + area * 4); }
-    int& Count(int off, int area) { return *(int*)((char*)this + off + area * 4); }
-};
 void* RwMalloc_456(int size, int hint);                     // 0x778660
 unsigned RwStreamRead_456(void* stream, void* buf, unsigned len); // 0x8211e0 (RenderWare)
+extern char gPathAreaPriority_9e69e8[8][8]; // 0x9e69e8
+extern char g_9e6a6f_454;                   // 0x9e6a6f: extra position pending
+extern float gPathExtraPos_9ef5b0[3];       // 0x9ef5b0
+extern unsigned gPrevTimeInMs_c0fd6c, gTimeInMs_454; // 0xc0fd6c, 0xc0fd74
+struct CPool_454 { char* objects; signed char* flags; int size; };
+extern CPool_454* gVehiclePool_454;          // 0xc018ac
+char* FindPlayerPed_454(int player);         // 0x560ee0
+CVector* FindPlayerCoors_454(CVector* out, int player); // 0x560ce0
+void RequestModel_454(int id, int flags);    // 0x408b00
+void RemoveModel_454(int id);                // 0x408cd0
+float DistSqPointSegment_4528(const CVector& a, const CVector& b, const CVector& p); // 0x411230
+// distance of pos from the nearest of the node's links (segments to the linked nodes, link addresses at
+// +0xa44[area] from index +0x10, count +0x18 bits 0-3); links into unloaded areas are skipped
+// 0x452d50
+float CPathFind_456::DistToNodeLinks(const char* node, CVector pos) {
+    float best = 999999.875f;
+    for (int i = 0; i < (node[0x18] & 0xf); i++) {
+        unsigned l = (*(unsigned**)((char*)this + 0xa44 + *(unsigned short*)(node + 0x12) * 4))[*(short*)(node + 0x10) + i];
+        if (!NodesOf(l & 0xffff))
+            continue;
+        const char* n2 = NodesOf(l & 0xffff) + (l >> 16) * 0x1c;
+        CVector a, b;
+        a.x = *(short*)(node + 8) * 0.125f;
+        a.y = *(short*)(node + 0xa) * 0.125f;
+        a.z = *(short*)(node + 0xc) * 0.125f;
+        b.y = *(short*)(n2 + 0xa) * 0.125f;
+        b.z = *(short*)(n2 + 0xc) * 0.125f;
+        b.x = *(short*)(n2 + 8) * 0.125f;
+        float d = DistSqPointSegment_4528(a, b, pos);
+        if (d <= best)
+            best = d;
+    }
+    return sqrt(best);
+}
+
+// the area's nodes of the type (0 vehicle, 1 ped) are scored by distance (z counts 3 times; scaled 0.3) plus
+// 0.2 * their distance to their links; the best under *best goes to out. a skips switched-off nodes
+// (+0x18 bit 5), b nodes marked by 0x453540 (+0x19 bit 1), c must equal +0x18 bit 7
+// 0x452e80
+void CPathFind_456::FindNodeClosestInArea(unsigned short* out, unsigned short area, CVector pos, unsigned char type, float* best, char a, char b, unsigned char c, int) {
+    if (!NodesOf(area))
+        return;
+    int i, end;
+    if (type == 0) {
+        end = Count(0x10c4, area);
+        i = 0;
+    } else if (type == 1) {
+        i = Count(0x10c4, area);
+        end = Count(0xfa4, area);
+    } else
+        i = end = type;
+    for (; i < end; i++) {
+        unsigned char* n = (unsigned char*)NodesOf(area) + i * 0x1c;
+        if (a && (n[0x18] & 0x20))
+            continue;
+        if (b && (n[0x19] & 2))
+            continue;
+        if (c != n[0x18] >> 7)
+            continue;
+        float dy = (float)fabs((float)(*(short*)(n + 0xa) * 0.125) - pos.y);
+        float dx = (float)fabs((float)(*(short*)(n + 8) * 0.125) - pos.x);
+        float dz = (float)fabs((float)(*(short*)(n + 0xc) * 0.125) - pos.z);
+        float s = (float)((dy + dx + dz * 3.0) * 0.3);
+        if (!(*best > s))
+            continue;
+        float t = (float)(DistToNodeLinks((char*)n, pos) * 0.2 + s);
+        if (*best > t) {
+            *best = t;
+            out[0] = area;
+            out[1] = (unsigned short)i;
+        }
+    }
+}
+
+// the nearest node of the type to pos within maxDist: its own area, then rings of areas around it while
+// they could be nearer (up to 4 rings), then (unless noInteriors) the interior areas 0x40..0x47
+// 0x453020
+CNodeAddress_456 CPathFind_456::FindNodeClosestToCoors(CVector pos, unsigned char type, float maxDist, bool a, bool, bool b, bool c, bool noInteriors) {
+    CNodeAddress_456 r;
+    unsigned short* out = &r.area;
+    float best = maxDist;
+    out[0] = 0xffff;
+    int ax = PathAreaD_4514((pos.x - -3000.0) / 750.0);
+    int ay = PathAreaD_4514((pos.y - -3000.0) / 750.0);
+    float x0 = (float)(ax * 750.0 - 3000.0);
+    float x1 = (float)((ax + 1) * 750.0 - 3000.0);
+    float y0 = (float)(ay * 750.0 - 3000.0);
+    float y1 = (float)((ay + 1) * 750.0 - 3000.0);
+    float edge = x1 - pos.x;
+    if (pos.x - x0 < edge)
+        edge = pos.x - x0;
+    if (pos.y - y0 < edge)
+        edge = pos.y - y0;
+    if (y1 - pos.y < edge)
+        edge = y1 - pos.y;
+    FindNodeClosestInArea(out, (unsigned short)(ax + ay * 8), pos, (unsigned char)type, &best, a, b, c, noInteriors);
+    if (edge < best) {
+        int x = ax, y = ay, xe = ax + 1, top = ay + 1;
+        for (int ring = 1; ring < 5; ring++) {
+            y--;
+            if ((unsigned)(x - 1) < 8)
+                for (int r = y; r <= top; r++)
+                    if ((unsigned)r < 8)
+                        FindNodeClosestInArea(out, (unsigned short)(x - 1 + r * 8), pos, (unsigned char)type, &best, a, b, c, noInteriors);
+            if ((unsigned)xe < 8)
+                for (int r = y; r <= top; r++)
+                    if ((unsigned)r < 8)
+                        FindNodeClosestInArea(out, (unsigned short)(xe + r * 8), pos, (unsigned char)type, &best, a, b, c, noInteriors);
+            if ((unsigned)y < 8)
+                for (int k = x; k < xe; k++)
+                    if ((unsigned)k < 8)
+                        FindNodeClosestInArea(out, (unsigned short)(k + y * 8), pos, (unsigned char)type, &best, a, b, c, noInteriors);
+            if ((unsigned)top < 8)
+                for (int k = x; k < xe; k++)
+                    if ((unsigned)k < 8)
+                        FindNodeClosestInArea(out, (unsigned short)(k + top * 8), pos, (unsigned char)type, &best, a, b, c, noInteriors);
+            edge += 750.0f;
+            if (best < edge)
+                break;
+            x--;
+            xe++;
+            top++;
+        }
+    }
+    if (!noInteriors)
+        for (unsigned short ar = 0x40; ar < 0x48; ar++)
+            FindNodeClosestInArea(out, ar, pos, (unsigned char)type, &best, a, b, c, 0);
+    return r;
+}
+
+// the n nearest nodes of the type into out (marking each found node so the next search skips it)
+// 0x453540
+void CPathFind_456::FindNthNodesClosestToCoors(CVector pos, unsigned char type, int n, unsigned* out, float maxDist, char a, int unused, unsigned char c, char noInteriors) {
+    for (int ar = 0; ar < 0x48; ar++) {
+        if (!NodesOf(ar))
+            continue;
+        int i = 0, end = type;
+        if (type == 0)
+            end = Count(0x10c4, ar);
+        else if (type == 1) {
+            i = Count(0x10c4, ar);
+            end = Count(0xfa4, ar);
+        }
+        for (; i < end; i++)
+            NodesOf(ar)[i * 0x1c + 0x19] &= 0xfd;
+    }
+    for (; n > 0; n--) {
+        CNodeAddress_456 r = FindNodeClosestToCoors(pos, type, maxDist, a != 0, unused != 0, true, c != 0, noInteriors != 0);
+        unsigned short addr[2] = {r.area, r.node};
+        if (addr[0] == 0xffff)
+            return;
+        unsigned v = addr[0] | addr[1] << 16;
+        NodesOf(addr[0])[addr[1] * 0x1c + 0x19] |= 2;
+        *out++ = v;
+    }
+}
+
+
+// the node's position (1/8 units) moved sideways by the lane offsets packed in `lanes`, scaled by its
+// width (+0x16); 0 for no node
+// 0x454540
+CVector* CPathFind_456::GetNodePositionWithLane(CVector* out, unsigned addr, short lanes) {
+    if ((short)addr != -1 && NodesOf(addr & 0xffff)) {
+        char* n = NodesOf(addr & 0xffff) + (addr >> 16) * 0x1c;
+        unsigned char w = (unsigned char)n[0x16];
+        out->x = *(short*)(n + 8) * 0.125f + (int)(((lanes & 0xfu) - 7) * w) * 0.00775f;
+        out->y = 0.00775f * (int)((((lanes >> 4) & 0xfu) - 7) * w) + *(short*)(n + 0xa) * 0.125f;
+        out->z = *(short*)(n + 0xc) * 0.125f;
+        return out;
+    }
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    return out;
+}
+
+// (forced, on an extra position, or every 512 ms) the path node areas around the player (350 m), the extra
+// position and AI-driven vehicles (300 m) are requested; the forced box (+0x3c6c, rect +0x3c70) gets
+// priority; areas no longer needed are removed
+// 0x454630
+void CPathFind_456::UpdateStreaming(char force) {
+    if (!force && !g_9e6a6f_454 && !((gPrevTimeInMs_c0fd6c ^ gTimeInMs_454) & ~0x1ffu))
+        return;
+    memset(gPathAreaRequested_9e6a28, 0, 0x40);
+    memset(gPathAreaPriority_9e69e8, 0, 0x40);
+    if (FindPlayerPed_454(-1)) {
+        CVector t;
+        CVector* p = FindPlayerCoors_454(&t, -1);
+        MarkRegionsForCoors_4514f0(p->x, p->y, p->z, 350.0f);
+    }
+    if (g_9e6a6f_454) {
+        MarkRegionsForCoors_4514f0(gPathExtraPos_9ef5b0[0], gPathExtraPos_9ef5b0[1], gPathExtraPos_9ef5b0[2], 300.0f);
+        g_9e6a6f_454 = 0;
+    }
+    CPool_454* vp = gVehiclePool_454;
+    for (int i = vp->size; i;) {
+        i--;
+        char* v = vp->objects + i * 0xa18;
+        if (vp->flags[i] & 0x80 || !v)
+            continue;
+        int t = *(int*)(v + 0x594);
+        if (t == 3 || t == 4 || t == 5 || t == 6 || t == 8 || v[0x4a4] != 2)
+            continue;
+        CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+        MarkRegionsForCoors_4514f0(p->x, p->y, p->z, 300.0f);
+    }
+    char* b = (char*)this;
+    if (b[0x3c6c]) {
+        float* r = (float*)(b + 0x3c70);
+        int x0 = PathAreaD_4514((r[0] - -3000.0) / 750.0);
+        int x1 = PathAreaD_4514((r[1] - -3000.0) / 750.0);
+        int y0 = PathAreaD_4514((r[2] - -3000.0) / 750.0);
+        int y1 = PathAreaD_4514((r[3] - -3000.0) / 750.0);
+        for (int x = x0; x <= x1; x++)
+            if (y0 <= y1) {
+                memset(&gPathAreaPriority_9e69e8[x][y0], 1, y1 - y0 + 1);
+                memset(&gPathAreaRequested_9e6a28[x][y0], 1, y1 - y0 + 1);
+            }
+    }
+    for (int x = 0; x < 8; x++)
+        for (int y = 0; y < 8; y++) {
+            int id = 0x63a7 + x + y * 8;
+            if (!gPathAreaRequested_9e6a28[x][y]) {
+                if (NodesOf(x + y * 8))
+                    RemoveModel_454(id);
+            } else if (!NodesOf(x + y * 8))
+                RequestModel_454(id, gPathAreaPriority_9e69e8[x][y] ? 4 : 8);
+        }
+}
+
+extern CPathFind_456 gPaths_455; // 0x9e6a90
+// the vehicle node nearest pos and a second one of the 3 next nearest that is not linked to it
+// (0xffff for none)
+// 0x455dc0
+void FindNodePairClosestToCoors_455dc0(float x, float y, float z, unsigned* first, unsigned* second, char a) {
+    unsigned n[4];
+    *(unsigned short*)&n[0] = 0xffff;
+    *(unsigned short*)&n[2] = 0xffff;
+    *(unsigned short*)&n[1] = 0xffff;
+    *(unsigned short*)&n[3] = 0xffff;
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    gPaths_455.FindNthNodesClosestToCoors(pos, 0, 4, n, 999999.875f, a, 0, 0, 1);
+    if ((short)n[0] == -1) {
+        *(unsigned short*)first = 0xffff;
+        *(unsigned short*)second = 0xffff;
+        return;
+    }
+    *first = n[0];
+    for (int k = 1; k < 4; k++) {
+        if ((short)n[k] == -1)
+            continue;
+        unsigned char* n0 = (unsigned char*)gPaths_455.NodesOf(n[0] & 0xffff) + (n[0] >> 16) * 0x1c;
+        int cnt = n0[0x18] & 0xf;
+        short* l = (short*)(*(char**)((char*)&gPaths_455 + 0xa44 + (n[0] & 0xffff) * 4) + *(short*)(n0 + 0x10) * 4);
+        int i;
+        for (i = 0; i < cnt; i++, l += 2)
+            if (l[0] == (short)n[k] && l[1] == (short)(n[k] >> 16))
+                break;
+        if (i >= cnt) {
+            *second = n[k];
+            return;
+        }
+    }
+}
+
 // the nodes of the area (vehicle nodes or the rest) inside the box are switched on / off (bit 5 of +0x18
 // against off; with c, against bit 0 of +0x19), with the nodes 0x455ef0 links them to
 // 0x4565b0
@@ -626,7 +999,7 @@ void CPathFind_456::SwitchNodesInBox(float x0, float x1, float y0, float y1, flo
         if (!(z0 <= z))
             continue;
         CVector p;
-        if (z1 < ((CPathNode_456*)n)->GetPosition(&p)->z || !Func_450ce0(n))
+        if (z1 < ((CPathNode_456*)n)->GetPos().z || !Func_450ce0(n))
             continue;
         bool same;
         if ((char)c)
@@ -702,8 +1075,37 @@ void CPathFind_456::LoadNodes(void* stream, int area) {
     }
 }
 
+// switches nodes in the box in all 64 areas; stored boxes inside it are dropped (sic: only the next
+// record moves down, the original's copy loop does not advance), and unless c the box is stored (64 max)
+// for areas loaded later (0x456780)
+// 0x456a60
+void CPathFind_456::SwitchRoadsInArea(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int c) {
+    for (int a = 0; a < 0x40; a++)
+        SwitchNodesInBox(x0, x1, y0, y1, z0, z1, off, vehicleNodes, a, c);
+    int& n = *(int*)((char*)this + 0x3568);
+    float (*r)[7] = (float (*)[7])((char*)this + 0x356c);
+    for (int i = 0; i < n; i++)
+        if (x0 <= r[i][0] && y0 <= r[i][2] && z0 <= r[i][4] && r[i][1] <= x1 && r[i][3] <= y1 && r[i][5] <= z1) {
+            for (int k = i; k < n - 1; k++)
+                memcpy(r[i], r[i + 1], 0x1c); // sic
+            n--;
+            i--;
+        }
+    if ((char)c || n >= 0x40)
+        return;
+    r[n][0] = x0;
+    r[n][1] = x1;
+    r[n][2] = y0;
+    r[n][3] = y1;
+    r[n][4] = z0;
+    r[n][5] = z1;
+    ((char*)r[n])[0x18] = (char)off;
+    ((char*)r[n])[0x19] = (char)vehicleNodes;
+    n++;
+}
+
 // 0x456ce0
-int CUnk_4437ab::Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7) { return Func_456a60(a0, a1, a2, a3, a4, a5, a6, 0, a7); }
+void CUnk_4437ab::Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7) { Func_456a60(a0, a1, a2, a3, a4, a5, a6, 0, a7); }
 
 // 0x458120
 unsigned short CUnk_4437ab::Func_458120(unsigned short a0) { field_2e |= a0; return a0; }

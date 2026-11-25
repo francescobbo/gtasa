@@ -109,7 +109,10 @@ public:
 
 class CEventChatPartner : public CEvent { // vtable 0x8a4b2c
 public:
+    CEventChatPartner(bool leader, CReferenced* partner); // 0x4b6540
     ~CEventChatPartner();
+    CEvent* Clone();      // 0x4bfed0
+    bool Vfunc5(void* p); // 0x4b6630
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
@@ -629,7 +632,10 @@ public:
 
 class CEventSexyVehicle : public CEvent { // vtable 0x8a4bbc
 public:
+    CEventSexyVehicle(class CVehicle* v); // 0x4b6880
     ~CEventSexyVehicle();
+    CEvent* Clone();         // 0x4bfff0
+    bool Vfunc5(void* p);    // 0x4b6970
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
@@ -725,7 +731,10 @@ public:
 
 class CEventVehicleToSteal : public CEvent { // vtable 0x8a4cec
 public:
+    CEventVehicleToSteal(class CVehicle* v); // 0x4b6ee0
     ~CEventVehicleToSteal();
+    CEvent* Clone();      // 0x4c0220
+    bool Vfunc5(void* p); // 0x4b6fd0
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();

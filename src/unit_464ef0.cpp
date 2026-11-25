@@ -58,12 +58,12 @@ void Func_464ef0() {
     g_ababf8_464 = 0;
 }
 
-extern unsigned short gNumListA_abac14, gNumListB_abac10; // 0xabac14, 0xabac10
+extern unsigned short gNumListA_abac14, gNumListB_abac10; // 0xabac14, 0xabac10 (declcheck-ok: Func_464ef0 clears 0xabac14 as an int, 0x465030 counts it as a word)
 extern CVector gListAPos_abacb8[];  // 0xabacb8
-extern float gListARadius_abac90[]; // 0xabac90
+extern float gListARadius_abac90[]; // 0xabac90 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
 extern int gListAValue_abac68[];    // 0xabac68
 extern CVector gListBPos_abad30[];  // 0xabad30
-extern float gListBRadius_abac40[]; // 0xabac40
+extern float gListBRadius_abac40[]; // 0xabac40 (declcheck-ok: Func_464ef0 zeroes the floats as ints)
 extern int gListBValue_abac18[];    // 0xabac18
 // appends a position, a float and a value to list A (count 0xabac14)
 // 0x465030

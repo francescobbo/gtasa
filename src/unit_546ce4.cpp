@@ -77,11 +77,33 @@ template struct ObjectPool<CEntryInfoSlot_546>;
 extern ObjectPool<CEntryInfoSlot_546>* gEntryInfoPool_546; // 0xc018a4
 
 // 0x546e60
-void Func_546e60() { g_c018a4->Func_546dd0(); }
+void* Func_546e60(unsigned size) { return gEntryInfoPool_546->New(); } // operator new of the entry info nodes
 
 // the node back to the pool (operator delete)
 // 0x546e70
 void Func_546e70(void* p) { gEntryInfoPool_546->Delete((CEntryInfoSlot_546*)p); }
+
+// the entry info list (+0x0 first node; node +0xc prev, +0x10 next): every node freed
+struct CEntryInfoNode_546 { char pad[0xc]; CEntryInfoNode_546* prev; CEntryInfoNode_546* next; };
+struct CEntryInfoList_546 {
+    void Flush();
+    CEntryInfoNode_546* first;
+};
+// 0x546eb0
+void CEntryInfoList_546::Flush() {
+    CEntryInfoNode_546* n = first;
+    while (n) {
+        CEntryInfoNode_546* next = n->next;
+        if (first == n)
+            first = next;
+        if (n->prev)
+            n->prev->next = n->next;
+        if (n->next)
+            n->next->prev = n->prev;
+        gEntryInfoPool_546->Delete((CEntryInfoSlot_546*)n);
+        n = next;
+    }
+}
 
 // 0x546f60
 void CUnk_546ce4::Func_546f60(char a0) { field_28 = a0; }

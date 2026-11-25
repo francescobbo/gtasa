@@ -403,6 +403,18 @@ void CUnk_46f3a0::Func_470190(float a0) { field_20 = a0; }
 // 0x4701e0
 CUnk_46f3a0* CUnk_46f3a0::Func_4701e0(float a0, float a1, float a2, float a3) { field_0 = a0; field_4 = a1; field_8 = a2; field_c = a3; return this; }
 
+// two names (0x18 + 0x10 chars); same class as in tasks/unit_6939c0.cpp
+struct CNamePair_697 {
+    CNamePair_697();  // 0x470240 both names cleared
+    char name[0x18];  // +0x0
+    char name2[0x10]; // +0x18
+};
+// 0x470240
+CNamePair_697::CNamePair_697() {
+    name[0] = 0;
+    name2[0] = 0;
+}
+
 // 0x4706a0
 CUnk_46f3a0* CUnk_46f3a0::Func_4706a0() { Func_46f930(); return this; }
 

@@ -10,7 +10,9 @@ struct CWeaponInfo {
     int model;      // +0xc  (-1: none)
     int model2;     // +0x10 (-1: none)
     int slot;       // +0x14 the ped weapon slot (CPed::m_weapons)
-    char pad_18[8];
+    unsigned flags; // +0x18
+    int animGroup;  // +0x1c
+    int Func_6b2350(); // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0
     short clipSize; // +0x20
     char pad_22[0x70 - 0x22];
 };
@@ -27,6 +29,7 @@ public:
     void Shutdown(); // 0x76d690 drops the weapon: model refs released, slot cleared
     void Reload(CPed* ped); // 0x76dc60 fills the clip from the total (clip size at the ped's skill)
     void Initialise(int type, int ammo, CPed* ped); // 0x76df90
+    void Update(CPed* owner); // 0x770c00 fire / reload state, reload sounds, the effect
     int type;      // +0x0
     int state;     // +0x4 (3: out of ammo, see CPed::GiveWeapon)
     int inClip;    // +0x8

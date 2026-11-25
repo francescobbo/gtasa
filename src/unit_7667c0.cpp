@@ -203,6 +203,36 @@ template <class T> struct CLinkList_768140 {
             freeHead.next = p;
         }
     }
+    // a free node with a copy of d, before the first used node whose key is not below d's; 0 if none free
+    __declspec(noinline) CLinkNode_768140<T>* InsertSorted(T* d) {
+        CLinkNode_768140<T>* n = usedHead.next;
+        while (n != &usedTail && !(d->key <= n->data.key))
+            n = n->next;
+        CLinkNode_768140<T>* f = freeHead.next;
+        if (f == &freeTail)
+            return 0;
+        f->data = *d;
+        f->next->prev = f->prev;
+        f->prev->next = f->next;
+        n = n->prev;
+        f->next = n->next;
+        n->next->prev = f;
+        f->prev = n;
+        n->next = f;
+        return f;
+    }
+    // every used node back onto the free list
+    __declspec(noinline) void RemoveAll() {
+        while (usedHead.next != &usedTail) {
+            CLinkNode_768140<T>* n = usedHead.next;
+            n->next->prev = n->prev;
+            n->prev->next = n->next;
+            n->next = freeHead.next;
+            freeHead.next->prev = n;
+            n->prev = &freeHead;
+            freeHead.next = n;
+        }
+    }
 };
 struct CData12_768140 { int a, b; float key; };
 struct CSortedList_d14068 { CLinkList_768140<CData12_768140> list; int pad; }; // 0x58 bytes
@@ -230,6 +260,9 @@ void SetClumpModelInfo_767fb0(char* clump, CModelVirt_767* mi) {
 
 // 0x768140 target: ?Init@?$CLinkList_768140@UCData12_768140@@@@QAEXH@Z
 // 0x768240 target: ?Init@?$CLinkList_768140@H@@QAEXH@Z
+// 0x7681c0 target: ?InsertSorted@?$CLinkList_768140@UCData12_768140@@@@QAEPAU?$CLinkNode_768140@UCData12_768140@@@@PAUCData12_768140@@@Z
+// 0x7685a0 target: ?RemoveAll@?$CLinkList_768140@UCData12_768140@@@@QAEXXZ
+template CLinkNode_768140<CData12_768140>* CLinkList_768140<CData12_768140>::InsertSorted(CData12_768140*);
 
 // Five sorted lists (20, 20, 200, 100, 50 nodes) with key range 0..1e8, one plain list (100).
 // 0x768300
@@ -241,6 +274,54 @@ void Func_768300() {
         gSortedLists_d14068[i].list.usedTail.data.key = 100000000.0f;
     }
     gList_d1421c.Init(100);
+}
+
+// calls each entry's function (data.b) with its data.a and key, the largest key first, for sorted
+// list 3 / 2 (the latter then 0x768500)
+typedef void (*SortedCB_768)(int a, float key);
+static inline void CallAllBackwards_768(CLinkList_768140<CData12_768140>& l) {
+    for (CLinkNode_768140<CData12_768140>* n = l.usedTail.prev; n != &l.usedHead; n = n->prev)
+        ((SortedCB_768)n->data.b)(n->data.a, n->data.key);
+}
+// 0x768040
+void Func_768040() { CallAllBackwards_768(gSortedLists_d14068[3].list); }
+void Func_768500(); // 0x768500
+// 0x768560
+void Func_768560() {
+    CallAllBackwards_768(gSortedLists_d14068[2].list);
+    Func_768500();
+}
+
+// empties sorted lists 2, 1, 3 and 4
+// 0x768be0
+void Func_768be0() {
+    gSortedLists_d14068[2].list.RemoveAll();
+    gSortedLists_d14068[1].list.RemoveAll();
+    gSortedLists_d14068[3].list.RemoveAll();
+    gSortedLists_d14068[4].list.RemoveAll();
+}
+
+extern short gSpecialModel_93ff7c; // 0x93ff7c
+void Func_767260();                // 0x767260 the default entity render callback
+// queues the entity (with the default render callback and its distance) on sorted list 4 if it
+// is model 0x93ff7c, else list 3 (entity flag 0x100000) or 2; whether queued
+// 0x768c10
+bool AddToRenderList_768c10(char* e, float dist) {
+    CData12_768140 d;
+    d.a = (int)e;
+    d.b = (int)Func_767260;
+    d.key = dist;
+    if (*(short*)(e + 0x22) == gSpecialModel_93ff7c) {
+        CData12_768140 d4;
+        d4.a = (int)e;
+        d4.b = (int)Func_767260;
+        d4.key = dist;
+        if (gSortedLists_d14068[4].list.InsertSorted(&d4))
+            return true;
+    }
+    if (*(unsigned*)(e + 0x1c) & 0x100000)
+        return gSortedLists_d14068[3].list.InsertSorted(&d) != 0;
+    return gSortedLists_d14068[2].list.InsertSorted(&d) != 0;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

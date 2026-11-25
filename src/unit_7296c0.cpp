@@ -319,6 +319,139 @@ void Func_72a1c0() {
     g_cc9ed8_72a = 0;
 }
 
+// birds (6 records of 0x44 at 0xcc9ee0; their count 0xcc9edc), layout from the code below
+struct CBird_72a {
+    CVector pos;     // +0x0
+    CVector vel;     // +0xc
+    CVector target;  // +0x18 wanted velocity
+    float angle;     // +0x24
+    unsigned time;   // +0x28 start
+    char pad_2c[8];
+    float radius;    // +0x34 removed beyond this from the camera
+    char flag;       // +0x38
+    char pad_39[6];
+    char active;     // +0x3f
+    char circling;   // +0x40
+    char pad_41[3];
+};
+typedef char CBird_72a_size_check[sizeof(CBird_72a) == 0x44 ? 1 : -1];
+extern CBird_72a gBirds_cc9ee0[6];       // 0xcc9ee0
+extern int gNumBirds_cc9edc;             // 0xcc9edc
+extern CPlaceable gCamera_72a;           // 0xbfc448
+extern int gCurrArea_72a;                // 0xbffbe4
+extern unsigned char gClockHours_72a;    // 0xbfd4c7
+extern unsigned gFrameCounter_72a;       // 0xc0fd40
+extern unsigned gTimeMs_72a;             // 0xc0fd74
+extern float gTimeStep_72a;              // 0xc0fd50
+extern float g_bfc52c_72a;               // 0xbfc52c
+extern short gWeatherRegion_72a;         // 0xd0d064
+extern CVector gCameraFront_bfcdcc;      // 0xbfcdcc
+int RandomRange_72a(int lo, int hi);     // 0x407320
+float RandomFloat_72a(float lo, float hi); // 0x41cc40
+bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool b); // 0x72a1f0
+// now and then (daytime, outdoors, fewer than 6) a flock ahead of or around the camera, not above
+// water; drops one far bird per frame; moves the started ones towards their wanted velocity
+// 0x72a630
+void UpdateBirds_72a630() {
+    CVector cam = *(gCamera_72a.m_matrix ? &gCamera_72a.m_matrix->pos : (CVector*)&gCamera_72a.m_placement);
+    if (gCurrArea_72a == 0 && gNumBirds_cc9edc < 6 && (unsigned char)(gClockHours_72a - 6) <= 15 &&
+        (gFrameCounter_72a & 0x1ff) == 6) {
+        int n = RandomRange_72a(1, 7 - gNumBirds_cc9edc);
+        int type;
+        if (g_bfc52c_72a < 30.0)
+            type = 0;
+        else if (gWeatherRegion_72a == 4) {
+            type = 1;
+            if (!(n < 3 - gNumBirds_cc9edc))
+                n = 3 - gNumBirds_cc9edc;
+        } else
+            type = 2;
+        if (n > 0) {
+            rand();
+            rand();
+            float h, dist;
+            if (type == 0) {
+                h = RandomFloat_72a(4.0f, 13.0f);
+                dist = 45.0f;
+            } else if (type == 1) {
+                h = RandomFloat_72a(15.0f, 25.0f);
+                dist = 80.0f;
+            } else {
+                h = RandomFloat_72a(2.0f, 10.0f);
+                dist = 40.0f;
+            }
+            float z = cam.z + h;
+            if (5.0f < z) {
+                float a;
+                if (rand() & 1) {
+                    a = (float)((rand() & 0xff) * 0.024531250819563866);
+                } else {
+                    CVector d = gCameraFront_bfcdcc;
+                    d.z = 0.0f;
+                    if (d.x == 0.0f)
+                        d.x = 0.01f;
+                    d.Normalise();
+                    double off = ((rand() & 0xff) - 0x80) * 0.00390625;
+                    float at = (float)atan2(d.x, d.y);
+                    a = (float)(at + off);
+                }
+                CVector p;
+                p.x = sinf(a) * dist + cam.x;
+                p.y = cosf(a) * dist + cam.y;
+                p.z = z;
+                float lvl;
+                if (!GetWaterLevelNoWaves_722bc0(p.x, p.y, p.z, &lvl, 0, 0) || z > lvl + 4.0) {
+                    CVector d = gCameraFront_bfcdcc;
+                    d.z = 0.0f;
+                    d.Normalise();
+                    CVector t;
+                    t.x = (float)(d.x * 8.0) + cam.x;
+                    t.y = cam.y + (float)(d.y * 8.0);
+                    t.z = z;
+                    CreateBirds_72a1f0(p, t, n, type, true);
+                }
+            }
+        }
+    }
+    CBird_72a* b = &gBirds_cc9ee0[gFrameCounter_72a % 6];
+    if (b->active == 1) {
+        float dy = b->pos.y - cam.y;
+        float dx = b->pos.x - cam.x;
+        if (b->radius * b->radius < dx * dx + dy * dy) {
+            gNumBirds_cc9edc--;
+            b->active = 0;
+        }
+    }
+    unsigned now = gTimeMs_72a;
+    for (int i = 0; i < 6; i++) {
+        CBird_72a* r = &gBirds_cc9ee0[i];
+        if (r->active != 1 || r->flag != 1 || now <= r->time)
+            continue;
+        if (r->circling) {
+            float ang = (float)(gTimeStep_72a * 0.0020000000949949026);
+            float v1 = r->target.x, v2 = r->target.y;
+            float c = cosf(ang);
+            float s = sinf(ang);
+            r->target.x = c * v1 + s * v2;
+            r->target.y = c * v2 - s * v1;
+        }
+        CVector T = r->target;
+        float t = (float)(gTimeStep_72a / 50.0);
+        float f = (float)(0.5 * t);
+        if (1.0f < f)
+            f = 1.0f;
+        float g = 1.0f - f;
+        r->vel.x = r->vel.x * g + T.x * f;
+        r->vel.y = r->vel.y * g + T.y * f;
+        r->vel.z = r->vel.z * g + T.z * f;
+        r->pos.x = r->vel.x * t + r->pos.x;
+        r->pos.y = r->vel.y * t + r->pos.y;
+        r->pos.z = r->vel.z * t + r->pos.z;
+        r->angle = (float)atan2(T.x, T.y);
+    }
+}
+
 extern float gWindDir_bfc598;   // 0xbfc598 (camera heading used for the clouds)
 extern float gWind_d0d040;      // 0xd0d040 (weather wind, 0x75df20)
 extern float gTimeStep_72b;     // 0xc0fd50
@@ -476,7 +609,7 @@ extern char gCams_bfc5bc[3][0x238];      // 0xbfc5bc (the camera's cams, +7..+9 
 struct CCamera_72f { int Func_5175b0(); }; // 0x5175b0
 extern CCamera_72f gCameraObj_72f;       // 0xbfc448
 bool GetIsLineOfSightClear_72f(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects,
-                               bool dummies, bool seeThrough, bool camIgnore); // 0x583820
+                               bool dummies, void* ignore, bool camIgnore); // 0x583820
 // fades the corona's alpha towards its target (out when occluded, below the camera with flag 1, or
 // new); the sun (id 2) dims the flare strength; frees it once faded and not re-registered
 // 0x72f5a0
@@ -493,7 +626,7 @@ void CCorona_731::Update() {
         if (!g_ccdfc8_72f || id != 2) {
             CVector* c = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
             CVector cp = *c;
-            if (!GetIsLineOfSightClear_72f(&pos, &cp, true, false, false, false, false, false, false))
+            if (!GetIsLineOfSightClear_72f(&pos, &cp, true, false, false, false, false, 0, false))
                 fadeOut = true;
         } else
             fadeOut = true;

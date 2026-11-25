@@ -55,7 +55,7 @@ public:
 
 class CUnk_6f3e47 { // placeholder: class unknown
 public:
-    int Func_6f4000(int, int); // 0x6f4000
+    void Func_6f4000(int, int); // 0x6f4000
 };
 
 
@@ -157,7 +157,7 @@ void CUnk_47a1b1_2::Func_47f400(char a0) { field_d_b3 = a0; }
 int Func_47f420(unsigned short a0) { return (int)&g_ca8a70[a0]; }
 
 // 0x47f440
-int Func_47f440(int a0, int a1) { return g_ca8978.Func_6f4000(a0, a1); }
+void Func_47f440(int a0, int a1) { g_ca8978.Func_6f4000(a0, a1); }
 
 // 0x47f460
 int Func_47f460(int a0) { g_9e0c58[a0] = 0; return a0; }
@@ -673,6 +673,99 @@ void ReadMissionInfo_48bcd0() {
 
 // 0x48bfc0
 void Func_48bfc0() {}
+
+extern char* gModelInfos_48b[20000]; // 0xb12818
+extern int gColPointsGuard_b0d040;  // 0xb0d040: init guard of the function static below
+extern char gColPoints_b0cac0[];    // 0xb0cac0: static col points (32 x 0x2c)
+void FindObjectsInRange_48b(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
+                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
+struct CEntityCol_48b { char* GetColModel(); };                // 0x545010
+int ProcessColModels_48b(const CMatrix* m1, char* cm1, const CMatrix* m2, char* cm2, char* points, int a, int b, int c); // 0x417140
+struct CVehicle_48b { char CanBeDeleted(); void RemovePassenger(char* ped); }; // 0x70b150, 0x70b630
+struct CPed_48b { char IsPlayer(); char CanBeDeleted(); };     // 0x5fb9a0, 0x5fb1d0
+void RemovePed_48b(char* ped);                                 // 0x62e8f0
+void Func_425690_48b(char* v);                                 // 0x425690
+void WorldRemove_48b(void* e);                                 // 0x57c480
+struct CEntityV_48b { virtual void DeletingDtor(int flags); };
+static inline CVector* PosOf_48b(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+// the entity is moved to pos for the test: every deletable vehicle (with its driver and passengers) and
+// deletable non-player ped (within the entity's bounding radius) that collides with it is removed; then
+// the entity goes back
+// 0x48bfe0
+void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
+    if (!(gColPointsGuard_b0d040 & 1))
+        gColPointsGuard_b0d040 |= 1;
+    float r = *(float*)(*(char**)(gModelInfos_48b[e->m_modelIndex] + 0x14) + 0x24);
+    short n = 0;
+    CEntity* found[16];
+    FindObjectsInRange_48b(pos, r, false, &n, 16, found, false, true, true, false, false);
+    if (n <= 0)
+        return;
+    for (unsigned short i = 0; i < n; i++) {
+        CEntity* o = found[i];
+        if (o != e && (o->m_typeStatus & 7) == 3 && (*(unsigned*)((char*)o + 0x46c) & 0x100))
+            found[i] = 0;
+    }
+    CVector old = *PosOf_48b(e);
+    CVector np = *pos;
+    if (e->m_matrix)
+        e->m_matrix->pos = np;
+    else {
+        e->m_placement.x = np.x;
+        e->m_placement.y = np.y;
+        e->m_placement.z = np.z;
+    }
+    for (unsigned short i = 0; i < n; i++) {
+        CEntity* o = found[i];
+        if (o == e || !o)
+            continue;
+        char* cm = ((CEntityCol_48b*)e)->GetColModel();
+        char* data = *(char**)(cm + 0x2c);
+        if (!data)
+            continue;
+        float lines = (float)data[6];
+        if (data[6] > 0)
+            data[6] = 0;
+        CMatrix* mo = o->GetMatrix();
+        CMatrix* me = e->GetMatrix();
+        int hits = ProcessColModels_48b(me, cm, mo, ((CEntityCol_48b*)o)->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
+        if (lines > 0.0f)
+            data[6] = (char)(int)lines;
+        if (hits <= 0)
+            continue;
+        char* b = (char*)o;
+        int type = o->m_typeStatus & 7;
+        if (type == 2) {
+            if ((b[0x428] & 8) || !((CVehicle_48b*)o)->CanBeDeleted())
+                continue;
+            char** driver = (char**)(b + 0x460);
+            if (*driver) {
+                RemovePed_48b(*driver);
+                if (*driver)
+                    o->CleanUpOldReference((void**)driver);
+                *driver = 0;
+            }
+            for (int k = 0; k < (unsigned char)b[0x488]; k++) {
+                char* p = ((char**)(b + 0x464))[k];
+                if (p) {
+                    ((CVehicle_48b*)o)->RemovePassenger(p);
+                    RemovePed_48b(p);
+                }
+            }
+            Func_425690_48b(b);
+            WorldRemove_48b(o);
+            ((CEntityV_48b*)o)->DeletingDtor(1);
+        } else if (type == 3 && !((CPed_48b*)o)->IsPlayer() && ((CPed_48b*)o)->CanBeDeleted())
+            RemovePed_48b(b);
+    }
+    if (e->m_matrix) {
+        e->m_matrix->pos = old;
+        return;
+    }
+    e->m_placement.x = old.x;
+    e->m_placement.y = old.y;
+    e->m_placement.z = old.z;
+}
 
 // 0x48ecd0
 void CUnk_47a1b1::Func_48ecd0(char a0) { field_25 = a0; }

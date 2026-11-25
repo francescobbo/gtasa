@@ -159,7 +159,8 @@ bool ProcessLoadingChannel_40f330(int ch);       // 0x40f330
 void Func_552b40();                              // 0x552b40
 void Func_59cbe0();                              // 0x59cbe0
 void Func_59cbf0();                              // 0x59cbf0
-void ShowMessage_58cfd0(const char* key, int a, int b); // 0x58cfd0
+struct CMenuMgr_407 { void ShowMessage(const char* key, int a, int b); }; // 0x58cfd0 (thiscall on 0xc33938)
+extern CMenuMgr_407 gMenu_407; // 0xc33938
 extern char gStreamingFlag_4078;  // 0xc07783
 extern int  gNumRequests_4078;    // 0x95c89c
 // 0x4078a0
@@ -177,7 +178,7 @@ void RetryLoadFile_4078c0(int ch) {
         Func_59cbe0();
         CStreamingChannel_40& c = gChannels_95c650[ch];
         while (gChannelError_95c780 != -1) {
-            ShowMessage_58cfd0("CDERROR", 1, 0);
+            gMenu_407.ShowMessage("CDERROR", 1, 0);
             switch (c.state) {
             case 0:
                 goto retry;

@@ -411,6 +411,78 @@ bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float*
     return false;
 }
 
+extern CPlaceable gCamera_724;          // 0xbfc448
+extern float gDistToWavyWater_bfc52c;  // 0xbfc52c
+extern float gWavyWaterLevel_bfc530;   // 0xbfc530
+extern float gWaterBlendTarget_cbef28[2]; // 0xcbef28
+// over all quads, from the camera's x / y: the 2D distance to the nearest one with waves (and its
+// level) and the flow at the nearest corner of the nearest one (zeros outside +-3000)
+// 0x724300
+void Func_724300() {
+    CVector* c = gCamera_724.m_matrix ? &gCamera_724.m_matrix->pos : (CVector*)&gCamera_724.m_placement;
+    float cx = c->x;
+    float cy = (gCamera_724.m_matrix ? &gCamera_724.m_matrix->pos : (CVector*)&gCamera_724.m_placement)->y;
+    float bestWavy = 10000000.0f, best = 10000000.0f;
+    float level = 0.0f;
+    if (!(cx > -3000.0f) || !(3000.0f > cx) || !(cy > -3000.0f) || !(3000.0f > cy)) {
+        gDistToWavyWater_bfc52c = 0.0f;
+        gWavyWaterLevel_bfc530 = 0.0f;
+        gWaterBlendTarget_cbef28[1] = 0.0f;
+        gWaterBlendTarget_cbef28[0] = 0.0f;
+        return;
+    }
+    for (int i = 0; i < gNumWaterQuads_cbef18; i++) {
+        CWaterQuad_71f* q = &gWaterQuads_cbe320[i];
+        CWaterVertex_71f* v0 = &WV_71f(q->v[0]);
+        float dx, dy;
+        if ((float)v0->x > cx)
+            dx = v0->x - cx;
+        else if ((float)WV_71f(q->v[1]).x < cx)
+            dx = cx - WV_71f(q->v[1]).x;
+        else
+            dx = 0.0f;
+        if ((float)v0->y > cy)
+            dy = v0->y - cy;
+        else if ((float)WV_71f(q->v[2]).y < cy)
+            dy = cy - WV_71f(q->v[2]).y;
+        else
+            dy = 0.0f;
+        float d = sqrtf(dx * dx + dy * dy);
+        if (bestWavy > d) {
+            bool waves = false;
+            for (int k = 0; k < 4; k++)
+                if (WV_71f(q->v[k]).p.bigWaves != 0.0f || WV_71f(q->v[k]).p.smallWaves != 0.0f)
+                    waves = true;
+            if (waves) {
+                level = v0->p.z;
+                bestWavy = d;
+            }
+        }
+        if (d < best) {
+            float d2[4];
+            for (int k = 0; k < 4; k++) {
+                float ex = cx - WV_71f(q->v[k]).x, ey = cy - WV_71f(q->v[k]).y;
+                d2[k] = ex * ex + ey * ey;
+            }
+            best = d;
+            int n;
+            if (!(d2[1] <= d2[0]) && !(d2[2] <= d2[0]) && !(d2[3] <= d2[0]))
+                n = 0;
+            else if (!(d2[2] <= d2[1]) && !(d2[3] <= d2[1]))
+                n = 1;
+            else if (d2[3] <= d2[2])
+                n = 3;
+            else
+                n = 2;
+            CRenPar_71f& p = WV_71f(q->v[n]).p;
+            gWaterBlendTarget_cbef28[0] = (float)(p.flowX * 0.015625);
+            gWaterBlendTarget_cbef28[1] = (float)(p.flowY * 0.015625);
+        }
+    }
+    gDistToWavyWater_bfc52c = bestWavy;
+    gWavyWaterLevel_bfc530 = level;
+}
+
 extern unsigned gStaticGuard_cc3f64;     // 0xcc3f64
 extern CVector gFirstPlayerPos_cc3f58;   // 0xcc3f58
 char* FindPlayerPed_725(int player);     // 0x560ee0
@@ -551,7 +623,7 @@ void UpdateWater_725bc0() {
     MarkVisibleWater_721380();
     if ((gFrameCounter_725 & 0x1f) == 0x1d)
         Func_724300();
-    float step = gTimeStep_725 * 0.001;
+    float step = gTimeStep_725 * 0.001f;
     for (int i = 0; i < 2; i++) {
         float d = gWaterBlendTarget_cbef28[i] - gWaterBlend_cbef20[i];
         float a = d;

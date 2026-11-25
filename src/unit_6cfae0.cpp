@@ -8,6 +8,60 @@ void Func_828060(int); // 0x828060
 void Func_8464b0(int, int); // 0x8464b0
 extern char g_ca8078; // 0xca8078
 
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include "Matrix.h"
+void gta_missing_at(unsigned addr, const char* what); // runtime.c
+
+// CAutomobile's ctor and dtor, written on raw offsets: CVehicle / CAutomobile declare no fields yet.
+// (fields named only by offset; the classes' layout is unknown beyond these stores)
+#define AF(T, off) (*(T*)((char*)this + (off)))
+extern void* gCAutomobileVtbl_8bc49c[]; // 0x8bc49c
+extern short gModelId_93fff8;           // 0x93fff8
+extern char* gModelInfos_6df[];         // 0xb12818
+extern char gHandling_caca24[][0xe0];   // 0xcaca24 handling records (+0xcc model flags, +0xd0 handling flags)
+struct CHandlingMgr_6df {
+    void* Func_6f88f0(unsigned char id); // 0x6f88f0
+    void* Func_6f8920(int index);        // 0x6f8920 flying handling
+};
+extern CHandlingMgr_6df gHandlingMgr_caca10; // 0xcaca10
+void* GetFirstObject_761730(void* frame); // 0x761730
+struct CDamageMgr_6df {
+    void Reset();                            // 0x6f53d0
+    void Func_6f54c0(int a0, char a1);       // 0x6f54c0
+    int Func_6f54b0(int wheel);              // 0x6f54b0
+    int Func_6f5420(int wheel);              // 0x6f5420 wheel state
+    unsigned Func_6f5470(int part);          // 0x6f5470 part state
+    void Func_6f57d0(CAutomobile* v, int component, float imp, float mult); // 0x6f57d0
+    void Func_6f55a0(int state);             // 0x6f55a0 engine state (capped at 250)
+    int Func_6f55c0();                       // 0x6f55c0 engine state
+};
+struct CPanel_6df { void Func_6f6470(int a0, int a1, float a2); }; // 0x6f6470
+struct CVehModel_6df { void Func_4d2800(char* a, char* b, char* c, char* d, int e); }; // 0x4d2800 colours
+struct CVehAudio_6df {
+    void Func_503200(void* veh); // 0x503200
+    void Func_50de40();          // 0x50de40
+    short Func_5008f0();         // 0x5008f0
+    void Func_501ec0(int ev, float a); // 0x501ec0
+    void Dtor_507550();          // 0x507550
+};
+struct CFx_6df { void Func_4b1a10(); }; // 0x4b1a10
+struct CVehView_6ce140 { void Func_6ce140(); }; // 0x6ce140 (unit_6ce0a7.cpp)
+void VehicleDelete_71d2e0(void* p); // 0x71d2e0 vehicle pool delete
+class CAutomobile_6df {
+public:
+    CAutomobile_6df* Ctor(int model, unsigned char createdBy, bool setupSuspension); // 0x6def80
+    void Dtor();                                     // 0x6d40e0
+    CAutomobile_6df* DeletingDtor(unsigned char f);  // 0x6df890
+    void VehicleCtor_710170(unsigned char createdBy); // 0x710170 CVehicle ctor
+    void VehicleSetModelIndex_710b50(int id);         // 0x710b50 CVehicle::SetModelIndex
+    void Func_71d740(int model);                      // 0x71d740
+    void Func_6d44d0();                               // 0x6d44d0 slot 48
+    bool Func_70c4c0();                               // 0x70c4c0
+    void VehicleDtor_71cff0();                        // 0x71cff0 CVehicle dtor
+};
+
 class CUnk_6cfae0 { // placeholder: class unknown (row 0x6cfae0)
 public:
     void Func_6d0060();
@@ -33,6 +87,155 @@ public:
     void Func_4b1a10(); // 0x4b1a10
 };
 
+// --- ProcessControl (0x6dfe40) and its callees ---
+extern float gTimeStep_6df;          // 0xc0fd50
+extern char gCheat_9e0cb3;           // 0x9e0cb3
+extern char gCheat_9e0c8d;           // 0x9e0c8d
+extern char gCheat_9e0c74;           // 0x9e0c74
+extern char gCheat_9e0c7a;           // 0x9e0c7a
+extern char g_c100b6;                // 0xc100b6
+extern unsigned gFrameCounter_6df;   // 0xc0fd40
+extern unsigned gTimeInMs_6df;       // 0xc0fd74
+extern float g_ca8084;               // 0xca8084 (dynamically initialised at the end of this file)
+extern float g_94a538;               // 0x94a538
+extern float g_94a53c;               // 0x94a53c
+extern float g_94a540;               // 0x94a540
+extern float g_94b9d8;               // 0x94b9d8
+extern float g_94b9dc;               // 0x94b9dc
+extern float g_94b9e0;               // 0x94b9e0
+extern float g_94b9e4;               // 0x94b9e4
+extern float g_d0d090;               // 0xd0d090
+extern float g_cb9248[][10];         // 0xcb9248 (+0x28 per entry, indexed by the byte at vehicle +0x48b)
+extern CPlaceable gCamera_6df;       // 0xbfc448 the camera (position only)
+extern unsigned char gActiveCam_6df; // 0xbfc4a1
+extern char gCams_6df[];             // 0xbfc5c8 (+0x238 per cam, word: mode)
+struct CSurfaceInfos_6df {
+    int Func_576dd0(int surface);    // 0x576dd0
+    int Func_576fb0(int surface);    // 0x576fb0
+    int Func_576d40(int surface);    // 0x576d40
+    bool Func_576eb0(int surface);   // 0x576eb0
+    float Func_576d90(int surface);  // 0x576d90 (a per-surface factor / 100)
+    float Func_5772f0(void* colPoint); // 0x5772f0
+};
+extern CSurfaceInfos_6df gSurfaceInfos_6df; // 0xc0c750
+struct CTransmission_6df { // handling +0x2c
+    void Func_70a320(float speed, unsigned char& gear); // 0x70a320 (CalcGear)
+    float Func_70a3d0(float* gas, float* a, float* b, float* speed, float* c, float* d, unsigned char wheels, unsigned char state); // 0x70a3d0
+};
+struct CPad_6df {
+    void Func_550480(int time, unsigned char freq, int a); // 0x550480 (a pad shake)
+    short Func_5505d0();             // 0x5505d0
+    short Func_550610();             // 0x550610
+    short Func_5509f0();             // 0x5509f0
+};
+CPad_6df* GetPad_6df(int i);          // 0x550530
+void* FindPlayerVehicle_6df(int i, bool b); // 0x560da0
+CEntity* FindPlayerPed_6df(int i);    // 0x560ee0
+bool Func_4258f0(float x, float y);   // 0x4258f0
+unsigned Func_41cbe0();               // 0x41cbe0
+void Func_44aa80(const char* key, int a, int time, int b); // 0x44aa80
+void Func_41e650(CVehicle* v);        // 0x41e650
+void Func_42ecb0(CVehicle* v);        // 0x42ecb0
+CVector* Func_5b3260_6df(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
+struct CVehOther_6df { // calls on this (or another vehicle) whose class is not known yet
+    void Func_75bf90(int a0);         // 0x75bf90
+    void Func_715e30(void* flyingHandling, float* a, int b, int c); // 0x715e30
+    void Func_71ab90(int a0);         // 0x71ab90
+    void Func_719ed0(int a0, int a1); // 0x719ed0
+    void Func_71a2c0(int a0, int a1); // 0x71a2c0
+    void Func_70b320();               // 0x70b320
+};
+
+
+// --- slot 66 (0x6e2e00), called first by ProcessControl ---
+extern char g_9f50c0[];               // 0x9f50c0 (indexed by the signed byte at vehicle +0x424)
+extern char g_cb92d0;                 // 0xcb92d0
+extern char g_cb92d1;                 // 0xcb92d1
+extern char g_bfc063;                 // 0xbfc063
+extern float g_c007c4;                // 0xc007c4
+extern float g_c007c8;                // 0xc007c8
+extern float g_d0d058;                // 0xd0d058
+extern float g_94a3f0;                // 0x94a3f0
+extern unsigned char gPlayerIndex_6e2; // 0xc100bc
+extern char gPlayerInfos_6e2[];       // 0xc10180 (+0x190 per player: +0 vehicle, +0x50 a time)
+CVector* FindPlayerSpeed_6e2(int player);               // 0x560d60
+CVector* FindPlayerCoors_6e2(CVector* out, int player); // 0x560ce0
+float GetStatModifier_6e2(int which);                   // 0x570260
+bool Func_584a90_6e2(CVector* a, CVector* b, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7,
+                     bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight
+void Func_41e2d0(CVehicle* v, CVector* p);              // 0x41e2d0
+void Func_45f3e0(int a0);                               // 0x45f3e0
+int Func_57d1d0(CVehicle* v);                           // 0x57d1d0
+void Func_41ea40(CVehicle* v);                          // 0x41ea40
+void Func_43a050(CVehicle* v);                          // 0x43a050
+void Func_431b80(CVehicle* v);                          // 0x431b80
+void Func_438c50(CVehicle* v);                          // 0x438c50
+struct CTaskManager_6e2 { void* FindTaskByType(int type); }; // 0x6ad8f0
+struct CPad2_6e2 {
+    short Func_550550();             // 0x550550
+    short Func_550590();             // 0x550590
+    short Func_550a50();             // 0x550a50
+    short Func_550e10();             // 0x550e10
+};
+struct CVehOther_6e2 {
+    float Func_70b200(int type, CVector* a, CVector* b, float c); // 0x70b200
+    void Func_775260();               // 0x775260
+    bool Func_5005e0();               // 0x5005e0
+};
+
+
+// --- slot 22 (0x6db560): collision with another entity ---
+struct CColPoint_6db { char data[0x2c]; CColPoint_6db* Assign(CColPoint_6db* o); }; // 0x41aa00 (operator=)
+extern CColPoint_6db gWheelColPoints_6db[4]; // 0xca8088 the suspension lines' col points
+extern float g_ca82a4;                // 0xca82a4
+struct CSimpleTransform_6db { void UpdateMatrix(void* m); }; // 0x5600f0
+int ProcessColModels_6db(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* lineCps, float* ratios, bool c); // 0x417140
+// --- 0x6d2c90: one axle ---
+struct CVehWheel_6d2 { // CVehicle member
+    void Func_710d00(CVector* fwd, CVector* right, CVector* speed, CVector* point, int wheelsOnGround, float thrust,
+                     float brake, float adhesion, int wheel, float* wheelSpeed, int* state, int damaged); // 0x710d00 one wheel
+};
+// --- 0x6d6d70: buoyancy ---
+float Func_578de0();                  // 0x578de0
+float Func_578df0();                  // 0x578df0
+float Func_578e00();                  // 0x578e00
+struct CBuoyancy_6d6 { bool Func_6f8240(CEntity* e, float f, CVector* point, CVector* force); }; // 0x6f8240
+extern CBuoyancy_6d6 gBuoyancy_6d6;   // 0xcac938
+// --- slot 70 (0x6de250): suspension springs ---
+extern char gScriptsOff_6de;          // 0xabaa48
+extern float g_94a428;                // 0x94a428
+CVector* CrossProduct_6de(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
+struct CPhysSpring_6de { // CPhysical members (unit 0x5531f0)
+    void Func_554ba0(float force, CVector* dir, CVector* point, float ratio, float bias, float* out); // 0x554ba0 spring collision
+    void Func_554c70(float force, CVector* dir, CVector* point, float ratio, float bias, CVector* normal, float* out); // 0x554c70 (with the contact normal)
+    void Func_554da0(float damping, float spring, CVector* dir, CVector* point, CVector* speed); // 0x554da0 spring dampening
+};
+// --- slot 56 (0x6d5600): collision damage ---
+extern char gCheat_9e0c8c;            // 0x9e0c8c
+extern int g_bffbe4;                  // 0xbffbe4
+extern float g_94a408;                // 0x94a408
+extern float g_94a40c;                // 0x94a40c
+extern float g_94a410;                // 0x94a410
+extern float g_94a4f0;                // 0x94a4f0
+extern float g_94a4f4;                // 0x94a4f4
+extern void* gCEventVehicleDamageCollisionVtbl_6d5[]; // 0x8bc434
+bool Func_6e4170(CAutomobile* v, float imp, int piece, CEntity* by, CVector* pos, CVector* normal); // 0x6e4170
+float Func_56f8c0();                  // 0x56f8c0
+struct CEvVehDamage_6d5 {             // CEventVehicleDamage(Collision) as raw storage, see 0x4b91f0 / 0x4b92b0
+    void Ctor_4b91f0(CVehicle* v, CVehicle* by, int weapon); // 0x4b91f0
+    void Dtor_4b92b0();               // 0x4b92b0
+    char data[0x20];
+};
+struct CEventGroup_6d5 { void* Add(void* e, bool unused); }; // 0x4b2b30
+struct CSpeech_6d5 { void Func_61e970(int a, void* veh); }; // 0x61e970
+extern CSpeech_6d5 g_c97e88;          // 0xc97e88
+struct CVehOther_6d5 {
+    bool Func_70b260(CEntity* by, int weapon, char* out); // 0x70b260
+    CPed* Func_70cbb0();              // 0x70cbb0 a ped of this vehicle (driver or passenger) or null
+    void Func_70f7b0(CPed* p);        // 0x70f7b0
+};
+
+
 // 0x6d0050
 void CUnk_6cfae0::Func_6d0050(float a0) { field_954 = a0; }
 
@@ -41,6 +244,37 @@ void CUnk_6cfae0::Func_6d0060() { field_954 = -1.0f; }
 
 // 0x6d0590
 int Func_6d0590(int a0) { Func_8464b0(a0, 0); return a0; }
+
+// the vehicle pushed out of collisions (up to 5 steps back along its move) or only tested
+// 0x6d05d0
+void CAutomobile::Vfunc23(int a0) {
+    CMatrix saved;
+    saved.Func_5b2440(m_matrix);
+    m_flags &= ~0x10;
+    Func_5542f0();
+    field_40 &= 0xffff6fff;
+    *(float*)((char*)this + 0xd4) = 0.0f;
+    float* f = (float*)((char*)this + 0x7d4);
+    f[0] = f[1] = f[2] = f[3] = 1.0f;
+    if ((char)a0) {
+        ApplyMoveSpeed();
+        Func_553dd0();
+        for (unsigned short i = 0; Func_55e750(); ) {
+            if (i++ >= 5)
+                break;
+            m_matrix->Func_5b1e10(&saved);
+            ApplyMoveSpeed();
+            Func_553dd0();
+        }
+    } else {
+        unsigned b = m_flags & 1;
+        m_flags &= ~1;
+        Func_55e750();
+        m_flags = (m_flags & ~1) | b;
+    }
+    m_flags = (m_flags & ~0x10) | 0x20;
+    saved.Func_5b1130();
+}
 
 // 0x6d0b80
 void CUnk_6cfae0::Func_6d0b80(CUnk_6cfae0* p0) {
@@ -57,6 +291,12 @@ void CUnk_6cfae0::Func_6d14b0(char a0) { field_868_b0 = a0; }
 
 // 0x6d14d0
 void Func_6d14d0(char a0) { g_ca8078 = a0; }
+
+// 0x6d15a0
+void CAutomobile::Func_6d15a0() {
+    if ((*((unsigned char*)this + 0x3db) & 3) && !Func_450e40())
+        Vfunc54();
+}
 
 // 0x6d15d0
 bool CAutomobile::Vfunc45(int a0, int a1) { return true; }
@@ -77,11 +317,2178 @@ void CUnk_6cfae0::Func_6d1be0() {
 // 0x6d2200
 int CUnk_6cfae0::Func_6d2200(int a0, int a1, int a2) { return a2; }
 
+// one axle (front: wheels 0 and 2, rear: 1 and 3): drive, brake and steering forces through 0x710d00 per wheel on the
+// ground, the handbrake, and the spin of wheels in the air
+// 0x6d2c90
+void CAutomobile::Func_6d2c90(int w1, int w2, float steer, CVector* speeds, CVector* points, float traction,
+                              float accel, float brake, char front) {
+    unsigned char hid = *(unsigned char*)AF(char*, 0x384);
+    char driven = 0;
+    // 0x6cde50 / 0x6cde70 on the handling manager: drive type not 'R' / not 'F'
+    if (front && gHandling_caca24[hid][0x74] != 'R')
+        driven = 1;
+    else if (!front && gHandling_caca24[hid][0x74] != 'F')
+        driven = 1;
+    float bias = *(float*)(AF(char*, 0x384) + 0xc0) * 2.0;
+    if (!front)
+        bias = 2.0 - bias;
+    if (!front) {
+        if (((AF(unsigned char, 0x428) >> 5) & 1) && !(AF(unsigned, 0x38c) & 0x40)) {
+            brake = 20000.0f;
+        } else if (driven && AF(unsigned short, 0x86a)) {
+            brake = 0.0f;
+            traction = 0.0f;
+            double f = -0.002f * field_90;
+            float q = (float)(3000.0 / field_90);
+            float s = (float)((1.0f <= q ? 1.0f : q) * f);
+            CVector force = (AF(float, 0x494) * s) * m_matrix->right;
+            Func_553a40(points[w1], force); // sic: argument order as the original
+        } else if (!(AF(unsigned, 0x38c) & 0x80000) && gHandling_caca24[*(unsigned char*)AF(char*, 0x384)][0x74] != 'F') {
+            traction = traction * AF(float, 0x8a4);
+        }
+    }
+    if (AF(float, 0x7f4 + 4 * w1) > 0.0 || AF(float, 0x7f4 + 4 * w2) > 0.0) {
+        char haveSteer = 0;
+        float sn = 0.0f, cs = 0.0f;
+        if (steer > -100.0) {
+            haveSteer = 1;
+            sn = sinf(steer);
+            cs = cosf(steer);
+        }
+        unsigned char st = m_typeStatus >> 3;
+        char fixed = st != 0 && st != 8 && (AF(unsigned, 0x38c) & 8);
+        char* hd = AF(char*, 0x384);
+        float brakeBias, tracBias;
+        if (front) {
+            brakeBias = fixed ? 1.0 : *(float*)(hd + 0x98) * 2.0;
+            tracBias = fixed ? 1.0 : *(float*)(hd + 0xa8) * 2.0;
+        } else {
+            brakeBias = fixed ? 1.0 : 2.0 - *(float*)(hd + 0x98) * 2.0;
+            tracBias = fixed ? 1.0 : 2.0 - *(float*)(hd + 0xa8) * 2.0;
+        }
+        for (int k = 0; k < 2; k++) {
+            int w = k == 0 ? w1 : w2;
+            if (!(AF(float, 0x7f4 + 4 * w) > 0.0))
+                continue;
+            float thrust = driven ? accel : 0.0f;
+            CColPoint_6db* cp = &AF(CColPoint_6db, 0x724 + 0x2c * w);
+            CVector* n = (CVector*)(cp->data + 0x10);
+            CVector fwd = m_matrix->up;
+            float d = DotProduct(fwd, *n);
+            fwd -= d * *n;
+            fwd.Normalise();
+            CVector right, tmp;
+            right = *CrossProduct_6de(&tmp, &fwd, n);
+            right.Normalise();
+            if (haveSteer && (k == 1 || m_modelIndex != 0x208)) {
+                CVector nf = cs * fwd - sn * right;
+                right = sn * fwd + cs * right;
+                fwd = nf;
+            }
+            cp->data[0x20] = 0x3c;
+            float adh = gSurfaceInfos_6df.Func_5772f0(cp) * traction;
+            if (!(m_typeStatus & 0xf8)) {
+                unsigned char sb = cp->data[0x23];
+                adh = gSurfaceInfos_6df.Func_576d90(sb) * adh;
+                float c = (1.0f - AF(float, 0x7d4 + 4 * w)) * 4.0 * *(float*)(AF(char*, 0x384) + 0xac) * bias;
+                adh = (c <= 2.0f ? c : 2.0f) * adh;
+                if ((AF(unsigned, 0x38c) & 0x200000) && gSurfaceInfos_6df.Func_576d40(sb) > 2)
+                    adh = adh * 1.399999976158142;
+                else if ((AF(unsigned, 0x38c) & 0x100000) && gSurfaceInfos_6df.Func_576d40(sb) > 2)
+                    adh = adh * 1.149999976158142;
+            }
+            int state = AF(int, 0x968 + 4 * w);
+            CVehWheel_6d2* vw = (CVehWheel_6d2*)this;
+            if (((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f54b0(w) == 1)
+                vw->Func_710d00(&fwd, &right, &speeds[w], &points[w], AF(unsigned char, 0x960), thrust, brake * brakeBias,
+                                adh * AF(float, 0x5a0) * tracBias, (unsigned char)w, &AF(float, 0x858 + 4 * w), &state, 1);
+            else
+                vw->Func_710d00(&fwd, &right, &speeds[w], &points[w], AF(unsigned char, 0x960), thrust, brake * brakeBias,
+                                adh * tracBias, (unsigned char)w, &AF(float, 0x858 + 4 * w), &state, 0);
+            if (!driven || 0.0 <= AF(float, 0x49c) || state != 1)
+                AF(int, 0x968 + 4 * w) = state;
+            else
+                AF(int, 0x968 + 4 * w) = 0;
+        }
+    }
+    if (!front && !(AF(unsigned, 0x38c) & 0x80000)) {
+        if (AF(unsigned short, 0x86a) && driven && (AF(int, 0x96c) == 1 || AF(int, 0x974) == 1)) {
+            AF(float, 0x8a4) = gTimeStep_6df * 0.0010000000474974513 + AF(float, 0x8a4);
+            if (3.0 < AF(float, 0x8a4))
+                AF(float, 0x8a4) = 3.0f;
+        } else if (1.0 < AF(float, 0x8a4)) {
+            float h = AF(float, 0x8a4);
+            AF(float, 0x8a4) = (float)(1.0 + powf(0.995f, gTimeStep_6df) * (h - 1.0));
+        }
+    }
+    if (!(*(unsigned*)(AF(char*, 0x384) + 0xcc) & 0x2000000)) {
+        for (int k = 0; k < 2; k++) {
+            int w = k == 0 ? w1 : w2;
+            if (!(AF(float, 0x7f4 + 4 * w) <= 0.0))
+                continue;
+            float* spin = &AF(float, 0x848 + 4 * w);
+            if (!driven || accel == 0.0f) {
+                *spin = *spin * 0.949999988079071;
+            } else if (accel <= 0.0) {
+                if (-1.0 < *spin)
+                    *spin = *spin + 0.05000000074505806;
+            } else if (*spin < 1.0) {
+                *spin = *spin - 0.10000000149011612;
+            }
+            AF(float, 0x828 + 4 * w) = gTimeStep_6df * *spin + AF(float, 0x828 + 4 * w);
+        }
+    }
+}
+
+// the effects at +0x57c, +0x978, +0x97c killed, the audio entity destroyed, then ~CVehicle
+// 0x6d40e0
+void CAutomobile_6df::Dtor() {
+    *(void***)this = gCAutomobileVtbl_8bc49c;
+    if (AF(CFx_6df*, 0x57c)) {
+        AF(CFx_6df*, 0x57c)->Func_4b1a10();
+        AF(CFx_6df*, 0x57c) = 0;
+    }
+    if (AF(CFx_6df*, 0x978)) {
+        AF(CFx_6df*, 0x978)->Func_4b1a10();
+        AF(CFx_6df*, 0x978) = 0;
+    }
+    if (AF(CFx_6df*, 0x97c)) {
+        AF(CFx_6df*, 0x97c)->Func_4b1a10();
+        AF(CFx_6df*, 0x97c) = 0;
+    }
+    ((CVehAudio_6df*)((char*)this + 0x138))->Dtor_507550();
+    VehicleDtor_71cff0();
+}
+
 // 0x6d4180
 void* CVehicle::Vfunc47() { return 0; }
 
 // 0x6d4190
 void CVehicle::Vfunc21() {}
+
+// 0x6d41b0
+float CAutomobile::Vfunc53() { return *(float*)((char*)this + 0x898); }
+
+void* RwMalloc_6d4(int size, int hint); // 0x778660
+struct CVehModelInfo_6d4 { void GetWheelPosn(int i, CVector* out, bool local); }; // 0x4d2040
+// a col line (suspension): two points, padded to 0x10 each
+struct CColLine_6d4 { CVector p0; float pad0; CVector p1; float pad1; };
+// the suspension lines of the col model (allocated here the first time), their lengths and the
+// ride height (+0x898 / +0x89c); the bounding sphere grown to cover the box; low spheres lifted
+// 0x6d44d0
+void CAutomobile::Vfunc48() {
+    char* mi = gModelInfos_6df[m_modelIndex];
+    char* col = GetColModel();
+    char* data = *(char**)(col + 0x2c);
+    bool allocated = false;
+    if (!*(CColLine_6d4**)(data + 0x10)) {
+        data[6] = m_modelIndex == 0x1b0 ? 12 : 4;
+        *(void**)(data + 0x10) = RwMalloc_6d4((signed char)data[6] << 5, 0);
+        allocated = true;
+    }
+    char* hd = *(char**)((char*)this + 0x384);
+    for (short i = 0; i < 4; i++) {
+        CVector pos;
+        ((CVehModelInfo_6d4*)mi)->GetWheelPosn(i, &pos, 0);
+        if (*(int*)((char*)this + 0x594) == 2) {
+            if (pos.x > 0.0f)
+                pos.x = (float)(pos.x + 0.15000000596046448);
+            else
+                pos.x = (float)(pos.x - 0.15000000596046448);
+        }
+        *(float*)((char*)this + 0x838 + 4 * i) = pos.z;
+        hd = *(char**)((char*)this + 0x384);
+        pos.z = pos.z + *(float*)(hd + 0xb8);
+        CColLine_6d4* l = *(CColLine_6d4**)(data + 0x10) + i;
+        l->p0 = pos;
+        float scale = (i == 0 || i == 2) ? *(float*)(mi + 0x40) : *(float*)(mi + 0x44);
+        hd = *(char**)((char*)this + 0x384);
+        pos.z = (*(float*)(hd + 0xbc) - *(float*)(hd + 0xb8)) - scale * 0.5 + pos.z;
+        l->p1 = pos;
+        hd = *(char**)((char*)this + 0x384);
+        *(float*)((char*)this + 0x878 + 4 * i) = *(float*)(hd + 0xb8) - *(float*)(hd + 0xbc);
+        *(float*)((char*)this + 0x888 + 4 * i) = l->p0.z - l->p1.z;
+    }
+    if (Func_70b040() != 5)
+        Func_70b040(); // sic: both results unused
+    CColLine_6d4* lines = *(CColLine_6d4**)(data + 0x10);
+    hd = *(char**)((char*)this + 0x384);
+    float bias = *(float*)(hd + 0xac) * 4.0;
+    float x = (1.0f - 1.0f / bias) * *(float*)((char*)this + 0x878);
+    float s40 = *(float*)(mi + 0x40);
+    *(float*)((char*)this + 0x898) = (x - lines[0].p0.z) + s40 * 0.5;
+    float y = (1.0f - 1.0f / (*(float*)(hd + 0xac) * 4.0)) * *(float*)((char*)this + 0x884);
+    float s44 = *(float*)(mi + 0x44);
+    *(float*)((char*)this + 0x89c) = (y - lines[3].p0.z) + s44 * 0.5;
+    for (short i = 0; i < 4; i++) {
+        float sc = (i == 0 || i == 2) ? *(float*)(mi + 0x40) : *(float*)(mi + 0x44);
+        *(float*)((char*)this + 0x838 + 4 * i) = sc * 0.5 - *(float*)((char*)this + 0x898);
+    }
+    CVector* mn = (CVector*)col;
+    CVector* mx = (CVector*)(col + 0xc);
+    if (mn->z > lines[0].p1.z)
+        mn->z = lines[0].p1.z;
+    float r1 = sqrtf(mn->x * mn->x + mn->y * mn->y + mn->z * mn->z);
+    float r2 = sqrtf(mx->x * mx->x + mx->y * mx->y + mx->z * mx->z);
+    float r = r2 < r1 ? r1 : sqrtf(mx->x * mx->x + mx->y * mx->y + mx->z * mx->z);
+    if (r > *(float*)(col + 0x24))
+        *(float*)(col + 0x24) = r;
+    if (m_modelIndex == 0x1b9) {
+        *(float*)(col + 0x24) = 2.0f;
+        for (short i = 0; i < *(short*)data; i++)
+            *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc) = 0.3f;
+    }
+    if ((*(unsigned*)(*(char**)((char*)this + 0x384) + 0xcc) & 0x40000000) && allocated) {
+        float t = m_modelIndex == 0x23b ? 0.12f : 0.25f;
+        float d = t - *(float*)((char*)this + 0x898);
+        for (int i = 0; i < *(short*)data; i++) {
+            char* sp = *(char**)(data + 8) + i * 0x14;
+            float* sz = (float*)(sp + 8);
+            float* sr = (float*)(sp + 0xc);
+            if (!(*sz - *sr < d))
+                continue;
+            if (*sr > 0.4000000059604645) {
+                float v = *sz - d;
+                *sr = v < 0.4000000059604645 ? 0.4f : v;
+            }
+            *sz = *sr + d;
+        }
+    }
+    if (m_modelIndex == 0x1b0) {
+        int k = 0;
+        for (int base = 0; base < 4; base += 2) {
+            for (int n = 1; n <= 4; n++) {
+                float b = (float)n * 0.20000000298023224;
+                float a = 1.0f - b;
+                CColLine_6d4* L = *(CColLine_6d4**)(data + 0x10);
+                k++;
+                CColLine_6d4* o = &L[3 + k];
+                o->p0.x = L[base].p0.x * a + L[base + 1].p0.x * b;
+                o->p0.y = L[base].p0.y * a + L[base + 1].p0.y * b;
+                o->p0.z = L[base].p0.z * a + L[base + 1].p0.z * b;
+                L = *(CColLine_6d4**)(data + 0x10);
+                o = &L[3 + k];
+                o->p1.x = L[base].p1.x * a + L[base + 1].p1.x * b;
+                o->p1.y = L[base].p1.y * a + L[base + 1].p1.y * b;
+                o->p1.z = L[base].p1.z * a + L[base + 1].p1.z * b;
+            }
+        }
+    }
+}
+
+// the engine fire below health 250 (not written yet), a damaged engine losing health, then 0x70b320
+// 0x6d5000
+void CAutomobile::Func_6d5000(char a0) {
+    CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
+    unsigned char engine = (unsigned char)dm->Func_6f55c0();
+    if (AF(float, 0x4c0) < 250.0 && (m_typeStatus & 0xf8) != 0x28 && !(AF(unsigned char, 0x42b) & 0x40)) {
+        gta_missing_at(0x6d505f, "CAutomobile 0x6d5000: engine fire (health < 250)");
+    } else {
+        AF(float, 0x8e4) = 0.0f;
+        if (AF(CFx_6df*, 0x57c)) {
+            AF(CFx_6df*, 0x57c)->Func_4b1a10();
+            AF(CFx_6df*, 0x57c) = 0;
+        }
+    }
+    if (engine > 0xe1 && AF(float, 0x4c0) > 250.0)
+        AF(float, 0x4c0) = AF(float, 0x4c0) - 2.0;
+    ((CVehOther_6df*)this)->Func_70b320();
+}
+
+// 0x6d5600
+void CAutomobile::Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5) {
+    // the arguments: impulse (float), piece (word), damager, position, normal, weapon type
+    float imp = *(float*)&a0;
+    unsigned short piece = (unsigned short)a1;
+    CEntity* by = (CEntity*)a2;
+    CVector* pos = (CVector*)a3;
+    CVector* normal = (CVector*)a4;
+    int weapon = a5;
+    float scale = 0.333f;
+    float minImpulse = 25.0f;
+    if (!(AF(unsigned char, 0x42a) & 0x20))
+        return;
+    if (imp == 0.0f) {
+        // the collision of this physics step
+        imp = AF(float, 0xd8);
+        piece = AF(unsigned short, 0xf8);
+        by = AF(CEntity*, 0xdc);
+        scale = 1.0f;
+        pos = &AF(CVector, 0xec);
+        normal = &AF(CVector, 0xe0);
+        minImpulse = field_8c / 1500.0 * 25.0;
+        if (m_matrix->at.z < 0.0f && FindPlayerVehicle_6df(-1, 0) != this) {
+            if (AF(unsigned char, 0x868) & 8)
+                return;
+            unsigned char st = m_typeStatus >> 3;
+            if (st == 8)
+                return;
+            if (field_40 & 0x100)
+                return;
+            if (st != 5) {
+                float h = AF(float, 0x4c0) - gTimeStep_6df * 4.0;
+                if (!(0.0f <= h))
+                    h = 0.0f;
+                AF(float, 0x4c0) = h;
+            }
+        }
+        if (imp == 0.0f)
+            return;
+        if (field_40 & 0x100000)
+            return;
+        if (AF(int, 0x594) == 2 &&
+            Func_6e4170(this, AF(float, 0xd8), AF(unsigned short, 0xf8), AF(CEntity*, 0xdc), pos, normal))
+            return;
+        float d = DotProduct(*normal, m_matrix->up);
+        float lim = g_94a4f4;
+        if ((m_typeStatus & 0xf8) == 0x18 && AF(char, 0x4a4) != 2 && d < -lim && g_94a4f0 < imp / field_8c) {
+            AF(char, 0x3bb) = 0x13;
+            AF(unsigned, 0x3bc) = gTimeInMs_6df + 4000;
+        }
+        if (g_bffbe4) {
+            float ad = fabsf(d);
+            if (ad > lim) {
+                if (!by)
+                    goto notBuilding;
+                if ((by->m_typeStatus & 7) == 2)
+                    imp = imp * 0.3330000042915344;
+            }
+        }
+        if (!by)
+            goto notBuilding;
+        if ((by->m_typeStatus & 7) == 3 && (*(unsigned char*)((char*)by + 0x46c) & 1)) {
+            // a ped pushing: its own push along its forward axis
+            CMatrix* bm = ((CPlaceable*)by)->m_matrix;
+            float k = *(float*)((char*)by + 0x4dc);
+            CVector v;
+            v.x = bm->up.x * k;
+            v.y = bm->up.y * k;
+            v.z = bm->up.z * k;
+            float dd = DotProduct(v, *normal);
+            if (dd < 0.0f) {
+                float n = dd * ((CPhysical*)by)->field_8c + imp;
+                imp = 0.0f <= n ? n : 0.0f;
+            }
+        }
+    } else {
+        char out = 0;
+        if (!((CVehOther_6d5*)this)->Func_70b260(by, weapon, &out))
+            return;
+    }
+    if (by && (by->m_typeStatus & 7) == 1) {
+        CMatrix* m = m_matrix;
+        float dd = m->at.y * normal->y + normal->x * m->at.x + m->at.z * normal->z;
+        if (dd > 0.6f)
+            return;
+    }
+notBuilding:
+    if (m_typeStatus & 0xf8) {
+        if ((field_40 & 0x400000) && by && by != FindPlayerPed_6df(-1) && by != FindPlayerVehicle_6df(-1, 0))
+            return;
+    }
+    if (!(m_typeStatus & 0xf8)) {
+        if (!(Func_56f8c0() < 100.0))
+            imp = imp * 0.5;
+    }
+    if (by && (by == AF(CEntity*, 0x4c4) || by == AF(CEntity*, 0x4c8)))
+        return;
+    if (minImpulse < imp && (m_typeStatus & 0xf8) != 0x28) {
+        if ((AF(unsigned char, 0x428) & 1) && FindPlayerVehicle_6df(-1, 0) && by == FindPlayerVehicle_6df(-1, 0) &&
+            (m_typeStatus & 0xf8) != 0x20) {
+            CPhysical* pv = (CPhysical*)FindPlayerVehicle_6df(-1, 0);
+            float a = ((CVector*)m_moveSpeed)->Magnitude();
+            if (a <= ((CVector*)pv->m_moveSpeed)->Magnitude() &&
+                ((CVector*)((CPhysical*)FindPlayerVehicle_6df(-1, 0))->m_moveSpeed)->Magnitude() > 0.1)
+                ((CPlayerPed*)FindPlayerPed_6df(-1))->Func_626b60(1);
+        }
+        if (!(m_typeStatus & 0xf8) && imp > 50.0) {
+            float f = imp * 0.4 * 2000.0 / field_8c + 100.0;
+            if (250.0 < f)
+                f = 250.0;
+            unsigned char freq = (unsigned char)(int)f;
+            GetPad_6df(0)->Func_550480((unsigned short)(40000 / freq), freq, 2000);
+        }
+        if (by && (by->m_typeStatus & 7) == 2) {
+            AF(char, 0x508) = 0x31;
+            AF(CEntity*, 0x50c) = by;
+            by->Func_568e60((void**)((char*)this + 0x50c));
+        }
+        CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
+        int wheels[4];
+        for (int i = 0; i < 4; i++)
+            wheels[i] = dm->Func_6f5420(i);
+        if (!(m_typeStatus & 0xf8))
+            *(unsigned*)(gPlayerInfos_6e2 + gPlayerIndex_6e2 * 0x190 + 0x20) = gTimeInMs_6df;
+        float sq = ((CVector*)m_moveSpeed)->MagnitudeSqrInline();
+        if (sq > 0.00039999998989515007)
+            Func_6d4cc0(pos, scale * imp, weapon);
+        if (0.0f < m_matrix->at.z || 0.3f < sq) {
+            float mult = *(float*)(AF(char*, 0x384) + 0xc8);
+            unsigned flags = 0;
+            switch (piece) {
+            case 1:
+                dm->Func_6f57d0(this, 5, (float)(imp * 4.0), mult);
+                break;
+            case 2:
+                dm->Func_6f57d0(this, 6, (float)(imp * 4.0), mult);
+                break;
+            case 3: {
+                dm->Func_6f57d0(this, 0x10, (float)(imp * 4.0), mult);
+                CMatrix* m = m_matrix;
+                float dn = DotProduct(*normal, m->right);
+                CVector* p = m ? &m->pos : (CVector*)&m_placement;
+                CVector rel;
+                rel.x = pos->x - p->x;
+                rel.y = pos->y - p->y;
+                rel.z = pos->z - p->z;
+                float q = DotProduct(rel, m->right);
+                q = q / *(float*)(GetColModel() + 0xc);
+                if (q > 0.7f || (q > 0.5f && dn < -0.5f && field_8c * g_94a410 < imp))
+                    flags = 8;
+                else if (q < -0.7f || (q < -0.5f && dn > 0.5f && imp > field_8c * g_94a410))
+                    flags = 4;
+                if (dm->Func_6f5470(5) >= 1 && (field_8c * g_94a408 < imp || (weapon < 0x2f && !(rand() & 3))))
+                    flags |= 1;
+                if (dm->Func_6f5470(5) >= 2 && field_8c * g_94a40c < imp)
+                    flags |= 2;
+                if (flags & 1)
+                    dm->Func_6f57d0(this, 5, (float)(imp * 4.0), *(float*)(AF(char*, 0x384) + 0xc8));
+                if (flags & 4)
+                    dm->Func_6f57d0(this, 0xb, (float)(imp * 4.0), *(float*)(AF(char*, 0x384) + 0xc8));
+                if (flags & 8)
+                    dm->Func_6f57d0(this, 0xc, (float)(imp * 4.0), *(float*)(AF(char*, 0x384) + 0xc8));
+                if (flags & 2)
+                    dm->Func_6f57d0(this, 0xf, (float)(imp * 4.0), *(float*)(AF(char*, 0x384) + 0xc8));
+                break;
+            }
+            case 4: {
+                dm->Func_6f57d0(this, 0x11, (float)(imp * 4.0), mult);
+                CMatrix* m = m_matrix;
+                CVector* p = m ? &m->pos : (CVector*)&m_placement;
+                CVector rel;
+                rel.x = pos->x - p->x;
+                rel.y = pos->y - p->y;
+                rel.z = pos->z - p->z;
+                float q = DotProduct(rel, m->right);
+                q = q / *(float*)(GetColModel() + 0xc);
+                bool c = AF(unsigned char, 0x429) & 1;
+                if (c && q > 0.1 && field_8c * g_94a410 < imp)
+                    flags = 0x40;
+                else if (c && q < -0.1 && imp > field_8c * g_94a410)
+                    flags = 0x20;
+                if (dm->Func_6f5470(6) < 2)
+                    flags |= 0x10;
+                if (flags & 0x10)
+                    dm->Func_6f57d0(this, 6, (float)(imp * 4.0), *(float*)(AF(char*, 0x384) + 0xc8));
+                if (flags & 0x20)
+                    dm->Func_6f57d0(this, 9, (float)(imp * 4.0), *(float*)(AF(char*, 0x384) + 0xc8));
+                if (flags & 0x40)
+                    dm->Func_6f57d0(this, 10, (float)(imp * 4.0), *(float*)(AF(char*, 0x384) + 0xc8));
+                break;
+            }
+            case 5:
+                dm->Func_6f57d0(this, 7, (float)(imp * 4.0), mult);
+                break;
+            case 6:
+                dm->Func_6f57d0(this, 8, (float)(imp * 4.0), mult);
+                break;
+            case 7:
+                dm->Func_6f57d0(this, 9, (float)(imp * 4.0), mult);
+                break;
+            case 8:
+                dm->Func_6f57d0(this, 10, (float)(imp * 4.0), mult);
+                break;
+            case 9:
+                dm->Func_6f57d0(this, 0xb, (float)(imp * 4.0), mult);
+                break;
+            case 10:
+                dm->Func_6f57d0(this, 0xc, (float)(imp * 4.0), mult);
+                break;
+            case 19:
+                dm->Func_6f57d0(this, 0xf, (float)(imp * 4.0), mult);
+                break;
+            }
+        }
+        // the damage to the health
+        imp = imp - minImpulse;
+        imp = imp * *(float*)(AF(char*, 0x384) + 0xc8);
+        imp = imp * 0.6000000238418579;
+        imp = imp * scale;
+        short m = m_modelIndex;
+        if (m == 0x1ac && AF(CEntity*, 0xdc) && !(AF(CEntity*, 0xdc)->m_typeStatus & 0xf8))
+            imp = imp * 7.0;
+        if (m == 0x1d1 || m == 0x1f5 || m == 0x234)
+            imp = imp * 30.0;
+        CAutomobile* other = AF(CAutomobile*, 0xdc);
+        if (other && other->m_modelIndex == 0x1b0)
+            imp = imp * 15.0;
+        if (0.0f < imp) {
+            if (other && (other->m_typeStatus & 7) == 2 && *(CPed**)((char*)other + 0x460) && AF(CPed*, 0x460) &&
+                imp > 5.0f) {
+                CVehicle* a = other;
+                CVehicle* b = this;
+                CVector rel;
+                rel.x = other->m_moveSpeed[0] - m_moveSpeed[0];
+                rel.y = other->m_moveSpeed[1] - m_moveSpeed[1];
+                rel.z = other->m_moveSpeed[2] - m_moveSpeed[2];
+                if (DotProduct(AF(CVector, 0xe0), rel) < 0.0f) {
+                    a = this;
+                    b = other;
+                }
+                CEvVehDamage_6d5 ev;
+                ev.Ctor_4b91f0(a, b, 0x31);
+                *(void***)&ev = gCEventVehicleDamageCollisionVtbl_6d5;
+                char* intel = *(char**)(*(char**)((char*)a + 0x460) + 0x47c);
+                ((CEventGroup_6d5*)(intel + 0x68))->Add(&ev, 0);
+                ((CVehOther_6d5*)this)->Func_70f7b0(*(CPed**)((char*)a + 0x460));
+                *(void***)&ev = gCEventVehicleDamageCollisionVtbl_6d5;
+                ev.Dtor_4b92b0();
+            }
+            if (imp > 5.0f) {
+                CEntity* o = AF(CEntity*, 0xdc);
+                if (AF(CPed*, 0x460) && o && (o->m_typeStatus & 7) == 2 &&
+                    (FindPlayerVehicle_6df(-1, 0) != this || *((char*)o + 0x4a4) != 2) && *(CPed**)((char*)o + 0x460)) {
+                    short s = ((CVehAudio_6df*)((char*)this + 0x138))->Func_5008f0();
+                    AF(CPed*, 0x460)->Func_60bd00(s == 0 ? 0x43 : s == 1 ? 0x42 : 0x44, 0, 0.66f, 0, 0, 0);
+                }
+                if (FindPlayerVehicle_6df(-1, 0) == this && o) {
+                    CPed* p = ((CVehOther_6d5*)this)->Func_70cbb0();
+                    if (p)
+                        p->Func_60bd00((o->m_typeStatus & 7) == 3 ? 0x24 : 0x1d, 0, 1.0f, 0, 0, 0);
+                }
+                g_c97e88.Func_61e970(0x11, this);
+            }
+            short oldHealth = (short)AF(float, 0x4c0);
+            float h = AF(float, 0x4c0);
+            if (FindPlayerVehicle_6df(-1, 0) == this) {
+                if (AF(unsigned char, 0x429) & 0x80)
+                    h = h - imp / 6.0;
+                else
+                    h = h - imp * 0.5;
+            } else if (!(AF(unsigned char, 0x429) & 0x80)) {
+                CEntity* o = AF(CEntity*, 0xdc);
+                if (o && o == FindPlayerVehicle_6df(-1, 0))
+                    h = h - imp / 1.5;
+                else
+                    h = h - imp * 0.25;
+            } else {
+                h = h - imp / 12.0;
+            }
+            AF(float, 0x4c0) = h;
+            CEntity* o = AF(CEntity*, 0xdc);
+            if (gCheat_9e0c8c && o && o == FindPlayerVehicle_6df(-1, 0)) {
+                Vfunc41((int)AF(CEntity*, 0xdc), 0);
+            } else if (AF(float, 0x4c0) <= 0.0f && oldHealth > 0) {
+                AF(float, 0x4c0) = 1.0f;
+                o = AF(CEntity*, 0xdc);
+                if (o && o->m_modelIndex == 0x1b0 && FindPlayerVehicle_6df(-1, 0) != this)
+                    Vfunc41((int)AF(CEntity*, 0xdc), 0);
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            if (wheels[i] != 1 && dm->Func_6f5420(i) == 1) {
+                ((CVehAudio_6df*)((char*)this + 0x138))->Func_501ec0(0x5c, 0.0f); // a tyre burst
+                break;
+            }
+        }
+    }
+    CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
+    float h = AF(float, 0x4c0);
+    if (h < 250.0) {
+        if (dm->Func_6f55c0() < 0xe1) {
+            dm->Func_6f55a0(0xe1);
+            AF(float, 0x8e4) = 0.0f;
+            CEntity* o = AF(CEntity*, 0xdc);
+            AF(CEntity*, 0x928) = o;
+            if (o)
+                o->Func_568e60((void**)((char*)this + 0x928));
+            CPed* p = ((CVehOther_6d5*)this)->Func_70cbb0();
+            if (p)
+                p->Func_60bd00(0x21, 0x5dc, 1.0f, 0, 0, 0);
+        }
+    } else if (m_modelIndex == 0x1a8) {
+        if (h < 400.0)
+            dm->Func_6f55a0(200);
+        else if (h < 600.0f)
+            dm->Func_6f55a0(100);
+    }
+}
+
+extern char g_9e0c88;        // 0x9e0c88
+extern float gTimeStep_6d6;  // 0xc0fd50
+// 0x6d65d0
+void CAutomobile::Vfunc68() {
+    unsigned char st = m_typeStatus >> 3;
+    if (st != 0 && st != 8 && st != 3)
+        return;
+    if (!g_9e0c88)
+        return;
+    float sp = sqrtf(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
+    if (!(0.0f < sp))
+        return;
+    if (!(0.0f < gTimeStep_6d6))
+        return;
+    Func_712740(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
+}
+
+// in water: buoyancy, damage to the occupants (not written yet); out of it: the turn resistance back
+// 0x6d6d70
+void CAutomobile::Func_6d6d70() {
+    Func_578de0(); // sic: the three results and the rand() are unused
+    Func_578df0();
+    Func_578e00();
+    rand();
+    CVector point, force;
+    if (gBuoyancy_6d6.Func_6f8240(this, *(float*)&field_a0, &point, &force)) {
+        gta_missing_at(0x6d6dd2, "CAutomobile 0x6d6d70: in water");
+        return;
+    }
+    AF(unsigned char, 0x42b) &= 0xbf;
+    field_40 &= 0xf7fffeff;
+    *(float*)&field_a0 = *(float*)(AF(char*, 0x384) + 0x24);
+    for (int i = 0; i < 4; i++) {
+        if (AF(float, 0x7d4 + 4 * i) < 1.0f && gSurfaceInfos_6df.Func_576eb0(AF(unsigned char, 0x747 + 0x2c * i))) {
+            CMatrix* m = m_matrix;
+            CVector* cp = &AF(CVector, 0x724 + 0x2c * i);
+            CVector up, p, tmp;
+            up.x = m->at.x * 0.3;
+            up.y = m->at.y * 0.3;
+            up.z = m->at.z * 0.3;
+            p.x = cp->x + up.x;
+            p.y = cp->y + up.y;
+            p.z = up.z + cp->z;
+            CVector* pos = GetPosition();
+            CVector rel;
+            rel.x = p.x - pos->x;
+            rel.y = p.y - pos->y;
+            rel.z = p.z - pos->z;
+            Func_553ca0(&tmp, rel); // sic: unused
+        }
+    }
+}
+
+// 0x6db560
+int CAutomobile::Vfunc22(int a0, int a1) {
+    CEntity* other = (CEntity*)a0;
+    CColPoint_6db* cps = (CColPoint_6db*)a1;
+    if ((m_typeStatus & 0xf8) != 0x10)
+        AF(unsigned char, 0x42b) |= 1;
+    char* col = GetColModel();
+    char* data = *(char**)(col + 0x2c);
+    signed char numLines = data[6];
+    int wheelHits = 0;
+    float ratios[4], oldRatios[4];
+    for (int i = 0; i < 4; i++) {
+        ratios[i] = AF(float, 0x7d4 + 4 * i);
+        oldRatios[i] = AF(float, 0x7d4 + 4 * i);
+    }
+    static const short doorOffs[8] = {0x618, 0x61c, 0x624, 0x628, 0x630, 0x634, 0x63c, 0x640};
+    float doors[8], oldDoors[8];
+    short m = m_modelIndex;
+    if (m == 0x1b0) {
+        for (int k = 0; k < 8; k++)
+            doors[k] = AF(float, doorOffs[k]);
+        for (int k = 0; k < 8; k++)
+            oldDoors[k] = doors[k];
+    }
+    if ((field_40 & 0x9000) || (other->m_typeStatus & 7) == 3 ||
+        ((unsigned short)m == 0xfffe && (other->m_typeStatus & 7) == 2))
+        data[6] = 0; // no suspension lines against this one
+    int savedThis = -1, savedOther = -1;
+    if (AF(CEntity*, 0x4c4) == other || AF(CEntity*, 0x4c8) == other) {
+        // towing: no spheres between the two
+        savedThis = *(short*)(data + 4);
+        *(short*)(data + 4) = 0;
+        savedOther = *(short*)(*(char**)(other->GetColModel() + 0x2c) + 4);
+        *(short*)(*(char**)(other->GetColModel() + 0x2c) + 4) = 0;
+    }
+    int n;
+    if ((m_typeStatus & 0xf8) != 0x60) {
+        if (!other->m_matrix) {
+            other->AllocateMatrix();
+            ((CSimpleTransform_6db*)&other->m_placement)->UpdateMatrix(other->m_matrix);
+        }
+        n = ProcessColModels_6db(m_matrix, col, other->m_matrix, other->GetColModel(), cps, gWheelColPoints_6db, ratios, 0);
+    } else {
+        n = 0;
+    }
+    if (savedOther >= 0)
+        *(short*)(*(char**)(other->GetColModel() + 0x2c) + 4) = (short)savedOther;
+    if (savedThis >= 0)
+        *(short*)(data + 4) = (short)savedThis;
+    if (!data[6]) {
+        data[6] = numLines;
+    } else {
+        for (int i = 0; i < 4; i++) {
+            if (ratios[i] < 1.0f && ratios[i] < AF(float, 0x7d4 + 4 * i)) {
+                AF(float, 0x7d4 + 4 * i) = ratios[i];
+                CColPoint_6db* cp = &AF(CColPoint_6db, 0x724 + 0x2c * i);
+                cp->Assign(&gWheelColPoints_6db[i]);
+                AF(char, 0x574 + i) = cp->data[0x25];
+                wheelHits++;
+                unsigned char t = other->m_typeStatus & 7;
+                if (t == 2 || t == 4) {
+                    AF(CEntity*, 0x8e8 + 4 * i) = other;
+                    other->Func_568e60((void**)((char*)this + 0x8e8 + 4 * i));
+                    CVector* op = other->GetPosition();
+                    CVector* p = (CVector*)cp->data;
+                    CVector* d = &AF(CVector, 0x8f8 + 12 * i);
+                    d->x = p->x - op->x;
+                    d->y = p->y - op->y;
+                    d->z = p->z - op->z;
+                    if ((other->m_typeStatus & 7) == 2)
+                        AF(char, 0x574 + i) = *((char*)other + 0x574 + i);
+                }
+                AF(char, 0xba) = cp->data[0x23];
+                if ((other->m_typeStatus & 7) == 1) {
+                    AF(CEntity*, 0x48c) = other;
+                    m_flags = (m_flags & ~0x40000000) | (other->m_flags & 0x40000000);
+                    m_flags = (m_flags & 0x7fffffff) | (other->m_flags & 0x80000000);
+                }
+            }
+        }
+        if (m_modelIndex == 0x1b0) {
+            for (int k = 0; k < 8; k++)
+                AF(float, doorOffs[k]) = oldDoors[k] <= doors[k] ? oldDoors[k] : doors[k];
+        }
+    }
+    // the combine harvester (0x212) drops col points of surface 0x41 against objects while it does not move
+    if (m_modelIndex == 0x212 && n > 0 && (other->m_typeStatus & 7) == 4 && !AF(short, 0x86c) && !AF(short, 0x86e)) {
+        for (int i = 0; i < n; i++) {
+            if ((unsigned char)cps[i].data[0x20] == 0x41) {
+                if (i < n - 1) {
+                    for (int j = i; j < n - 1; j++)
+                        cps[j].Assign(&cps[j + 1]);
+                    i--;
+                }
+                n--;
+            }
+        }
+    }
+    if (n <= 0 && wheelHits <= 0)
+        return n;
+    Func_5543a0(other);
+    if ((other->m_typeStatus & 7) != 1)
+        ((CPhysical*)other)->Func_5543a0(this);
+    if (n > 0) {
+        unsigned char t = other->m_typeStatus & 7;
+        if (t == 1 || (t == 4 && (*(unsigned char*)&((CPhysical*)other)->field_40 & 4)))
+            m_flags |= 0x1000;
+    }
+    if (wheelHits > 0 && (other->m_typeStatus & 7) == 1 && 0.0f < *(float*)(AF(char*, 0x384) + 0xb4)) {
+        // wheels pushed in hard against a building: extra col points (suspension damage)
+        CColPoint_6db* out = &cps[n];
+        for (int i = 0; i < 4; i++) {
+            float k = 1.0f - AF(float, 0x878 + 4 * i) / AF(float, 0x888 + 4 * i);
+            float adj = (1.0f - k) * AF(float, 0x7e4 + 4 * i) + k;
+            if (!(adj <= oldRatios[i]))
+                adj = oldRatios[i];
+            if (!(0.1f < (adj - AF(float, 0x7d4 + 4 * i)) * AF(float, 0x888 + 4 * i)))
+                continue;
+            if (((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f54b0(i))
+                continue;
+            if (gSurfaceInfos_6df.Func_576d40(AF(unsigned char, 0x747 + 0x2c * i)) == 4)
+                continue;
+            if (AF(unsigned char, 0x747 + 0x2c * i) == 0xb2)
+                continue;
+            out->Assign(&AF(CColPoint_6db, 0x724 + 0x2c * i));
+            float d = (adj - AF(float, 0x7d4 + 4 * i)) * AF(float, 0x888 + 4 * i) - g_ca82a4;
+            if (0.2f < d)
+                d = 0.2f;
+            CMatrix* mt = m_matrix;
+            float fs = fabsf(mt->up.y * m_moveSpeed[1] + m_moveSpeed[0] * mt->up.x + mt->up.z * m_moveSpeed[2]);
+            if (0.3 < fs)
+                fs = 0.3f;
+            CVector* nrm = (CVector*)(out->data + 0x10);
+            float nd = fabsf(mt->at.y * nrm->y + nrm->x * mt->at.x + mt->at.z * nrm->z);
+            float depth = nd * fs / 0.3 * d;
+            *(float*)(out->data + 0x28) = depth * *(float*)(AF(char*, 0x384) + 0xb4);
+            out->data[0x21] = i == 0 ? 0xd : i == 1 ? 0xf : i == 2 ? 0xe : 0x10;
+            out->data[0x20] = 0x3c;
+            out->data[0x23] = 0x3c;
+            if (n < 0x1f) {
+                n++;
+                out++;
+            }
+        }
+    }
+    return n;
+}
+
+// the suspension: spring and damping forces per wheel (the bulldozer-like model 0x1b0 runs it for its extra lines);
+// a torque that rights the car when it stands on two wheels of one side
+// 0x6de250
+void CAutomobile::Vfunc70() {
+    float spring[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+    int passes = 1;
+    float r[4];
+    for (int i = 0; i < 4; i++)
+        r[i] = AF(float, 0x7d4 + 4 * i);
+    CMatrix* m = m_matrix;
+    float fwd = fabsf(m_moveSpeed[1] * m->up.y + m_moveSpeed[0] * m->up.x + m_moveSpeed[2] * m->up.z);
+    if (m_modelIndex == 0x1b0 && gScriptsOff_6de != 1)
+        passes = 3;
+    CVector dirs[4], pts[4], speeds[4];
+    CPhysSpring_6de* ph = (CPhysSpring_6de*)this;
+    do {
+        for (int i = 0; i < 4; i++) {
+            CVector* at = &m_matrix->at;
+            dirs[i].x = at->x * -1.0;
+            dirs[i].y = at->y * -1.0;
+            dirs[i].z = at->z * -1.0;
+            if (r[i] < 1.0f) {
+                CVector* pos = GetPosition();
+                CVector* cp = &AF(CVector, 0x724 + 0x2c * i);
+                pts[i].x = cp->x - pos->x;
+                pts[i].y = cp->y - pos->y;
+                pts[i].z = cp->z - pos->z;
+            } else {
+                pts[i].x = pts[i].y = pts[i].z = 0.0f;
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            if (!(r[i] < 1.0f))
+                continue;
+            char* hd = AF(char*, 0x384);
+            float bias = *(float*)(hd + 0xc0);
+            if (i == 1 || i == 3)
+                bias = 1.0f - bias;
+            unsigned f = AF(unsigned, 0x38c);
+            if ((f & 0x10000) && (f & 0x20000) && (f & 8) && (m_typeStatus & 0xf8) == 0x18)
+                bias = 0.5f;
+            float force = *(float*)(AF(char*, 0x384) + 0xac);
+            if ((f & 0x20000) && fabsf(fwd) < 0.15f) {
+                if (f & 0x10000)
+                    force = force * 1.5;
+            } else if (m_modelIndex == 0x21b) {
+                force = (fabsf(AF(float, 0x994)) * 0.25 + 1.0) * force;
+            }
+            if (!gCheat_9e0c7a && m_modelIndex != 0x21b)
+                ph->Func_554c70(force, &dirs[i], &pts[i], r[i], bias, &AF(CVector, 0x734 + 0x2c * i), &spring[i]);
+            else
+                ph->Func_554ba0(force, &dirs[i], &pts[i], r[i], bias, &spring[i]);
+        }
+        for (int i = 0; i < 4; i++) {
+            CVector tmp;
+            speeds[i] = *Func_553ca0(&tmp, pts[i]);
+            CPhysical* other = AF(CPhysical*, 0x8e8 + 4 * i);
+            if (other) {
+                CVector* s = other->Func_553ca0(&tmp, AF(CVector, 0x8f8 + 12 * i));
+                speeds[i].x = speeds[i].x - s->x;
+                speeds[i].y = speeds[i].y - s->y;
+                speeds[i].z = speeds[i].z - s->z;
+            }
+            CVector* n = &AF(CVector, 0x734 + 0x2c * i);
+            if (AF(float, 0x7d4 + 4 * i) < 1.0f && 0.35f < n->z) {
+                dirs[i].x = -n->x;
+                dirs[i].y = -n->y;
+                dirs[i].z = -n->z;
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            float damp = *(float*)(AF(char*, 0x384) + 0xb0);
+            if ((AF(unsigned, 0x38c) & 0x20000) && damp > 0.1 && fabsf(fwd) < 0.15f)
+                damp = 0.1f;
+            if (r[i] < 0.9999899864196777 && !(AF(unsigned char, 0x868) & 0x80))
+                ph->Func_554da0(damp, spring[i], &dirs[i], &pts[i], &speeds[i]);
+        }
+        passes--;
+        if (m_modelIndex == 0x1b0 && passes > 0) {
+            char* data = *(char**)(GetColModel() + 0x2c);
+            int line[4] = {4, 7, 8, 0xb};
+            if (passes == 2) {
+                r[0] = AF(float, 0x618);
+                r[1] = AF(float, 0x628);
+                r[2] = AF(float, 0x630);
+                r[3] = AF(float, 0x640);
+            } else if (passes == 1) {
+                line[0] = 5;
+                line[1] = 6;
+                line[2] = 9;
+                line[3] = 0xa;
+                r[0] = AF(float, 0x61c);
+                r[1] = AF(float, 0x624);
+                r[2] = AF(float, 0x634);
+                r[3] = AF(float, 0x63c);
+            } else {
+                continue;
+            }
+            for (int k = 0; k < 4; k++) {
+                float len = -r[k] * AF(float, 0x888 + 4 * k);
+                CVector* p0 = (CVector*)(*(char**)(data + 0x10) + line[k] * 0x20);
+                CVector p, tmp;
+                p.x = p0->x + 0.0f;
+                p.y = p0->y + 0.0f;
+                p.z = p0->z + len;
+                pts[k] = p;
+                pts[k] = *Func_5b3260_6df(&tmp, m_matrix, &pts[k]); // sic: overwritten by the next pass
+                float q = 1.0f - AF(float, 0x878 + 4 * k) / AF(float, 0x888 + 4 * k);
+                r[k] = (r[k] - q) / (1.0f - q);
+            }
+        }
+    } while (passes > 0);
+    // standing on the two wheels of one side: a righting torque
+    float side = -1111.1f;
+    float lim = 0.02f;
+    float k = g_94a428;
+    unsigned char st = m_typeStatus >> 3;
+    if (st != 0 && st != 8) {
+        lim = 0.04f;
+        k = k + k;
+    }
+    if (fwd < lim && AF(float, 0x7d4) == 1.0f && AF(float, 0x7d8) == 1.0f && (AF(float, 0x7dc) < 1.0f || AF(float, 0x7e0) < 1.0f))
+        side = 1.0f;
+    else if (fwd < lim && AF(float, 0x7dc) == 1.0f && AF(float, 0x7e0) == 1.0f && (AF(float, 0x7d4) < 1.0f || AF(float, 0x7d8) < 1.0f))
+        side = -1.0f;
+    if (!(side > -1000.0))
+        return;
+    CVector z, c;
+    z.x = 0.0f;
+    z.y = 0.0f;
+    z.z = 1.0f;
+    CrossProduct_6de(&c, &m_matrix->up, &z);
+    CMatrix* mt = m_matrix;
+    float d = fabsf(mt->right.y * c.y + mt->right.x * c.x + mt->right.z * c.z);
+    if (!(d < 0.6f))
+        return;
+    double kk = k * side;
+    float t = kk * field_90;
+    CVector force, point;
+    force.x = t * mt->at.x;
+    force.y = mt->at.y * t;
+    force.z = t * mt->at.z;
+    float w = *(float*)(*(char**)(gModelInfos_6df[m_modelIndex] + 0x14) + 0xc);
+    point.x = w * mt->right.x;
+    point.y = mt->right.y * w;
+    point.z = w * mt->right.z;
+    Func_553a40(force, point);
+    CVector z2, c2;
+    z2.x = 0.0f;
+    z2.y = 0.0f;
+    z2.z = 1.0f;
+    CVector* cr = CrossProduct_6de(&c2, &z2, &m_matrix->up);
+    float u = field_8c * kk;
+    CVector push;
+    push.x = u * cr->x;
+    push.y = cr->y * u;
+    push.z = u * cr->z;
+    Func_5539e0(push);
+}
+
+// 0x6def80
+CAutomobile_6df* CAutomobile_6df::Ctor(int model, unsigned char createdBy, bool setupSuspension) {
+    VehicleCtor_710170(createdBy);
+    *(void***)this = gCAutomobileVtbl_8bc49c;
+    ((CDamageMgr_6df*)((char*)this + 0x5a0))->Reset();
+    AF(float, 0x5a0) = 0.5f;
+    memset((char*)this + 0x5b8, 0, 0x90);
+    AF(short, 0x6ac) = -1;
+    AF(short, 0x6ec) = -1;
+    AF(short, 0x6cc) = -1;
+    for (int o = 0x70c; o <= 0x720; o += 4)
+        AF(int, o) = 0;
+    char* mi = gModelInfos_6df[model];
+    int handlingId = *(short*)(mi + 0x4a);
+    AF(float, 0x8e4) = 0.0f;
+    AF(int, 0x594) = 0;
+    AF(int, 0x590) = 0;
+    AF(short, 0x86a) = 0;
+    if (g_ca8078)
+        AF(unsigned char, 0x868) |= 1;
+    else
+        AF(unsigned char, 0x868) &= ~1;
+    AF(unsigned char, 0x868) = (AF(unsigned char, 0x868) & 1) | 0x30;
+    VehicleSetModelIndex_710b50(model);
+    ((CVehView_6ce140*)this)->Func_6ce140();
+    char* h = gHandling_caca24[(unsigned char)handlingId];
+    AF(char*, 0x384) = h;
+    AF(unsigned, 0x38c) = *(unsigned*)(h + 0xd0);
+    if ((*(unsigned*)(h + 0xd0) & 0x10000) && !(rand() & 3))
+        Func_71d740((unsigned short)gModelId_93fff8);
+    void* fh = gHandlingMgr_caca10.Func_6f88f0((unsigned char)handlingId);
+    AF(float, 0x804) = 20.0f;
+    AF(float, 0x964) = 0.0f;
+    AF(float, 0x808) = 0.0f;
+    AF(void*, 0x388) = fh;
+    AF(float, 0x80c) = 0.0f;
+    ((CVehModel_6df*)mi)->Func_4d2800((char*)this + 0x434, (char*)this + 0x435, (char*)this + 0x436, (char*)this + 0x437, 1);
+    // door / panel setup (angles from the model flags at handling +0xcc)
+    AF(unsigned char, 0x429) &= 0xf0;
+    unsigned mf = *(unsigned*)(AF(char*, 0x384) + 0xcc);
+    if (mf & 1) AF(unsigned char, 0x429) |= 1;
+    if (mf & 8) AF(unsigned char, 0x429) |= 4;
+    if (mf & 2) AF(unsigned char, 0x429) |= 2;
+    if (mf & 4) AF(unsigned char, 0x429) |= 8;
+    const float A = -1.2566371f, B = 1.2566371f, C = -1.5707964f, D = 1.5707964f;
+    const float E = -0.94247788f, F = 0.94247788f;
+    AF(char, 0x5f2) = 2;
+    bool wide = (AF(unsigned char, 0x429) & 2) != 0;
+    AF(float, 0x5e8) = wide ? C : A;
+    AF(short, 0x5f0) = 0x14;
+    AF(float, 0x5ec) = 0.0f;
+    AF(short, 0x608) = 0x14;
+    AF(float, 0x600) = wide ? D : B;
+    AF(float, 0x604) = 0.0f;
+    AF(char, 0x60a) = 2;
+    if (AF(short, 0x22) == 0x1b0) {
+        AF(float, 0x618) = 1.0f; AF(float, 0x61c) = 1.0f;
+        AF(float, 0x624) = 1.0f; AF(float, 0x628) = 1.0f;
+        AF(float, 0x630) = 1.0f; AF(float, 0x634) = 1.0f;
+        AF(float, 0x63c) = 1.0f; AF(float, 0x640) = 1.0f;
+        ((char*)GetFirstObject_761730(AF(void*, 0x660)))[2] = 0;
+        ((char*)GetFirstObject_761730(AF(void*, 0x654)))[2] = 0;
+    } else {
+        AF(char, 0x622) = 2;
+        if (AF(unsigned char, 0x429) & 1) {
+            AF(float, 0x618) = C;
+            AF(short, 0x620) = 0x10;
+            AF(short, 0x638) = 0x13;
+            AF(float, 0x61c) = 0.0f;
+            AF(float, 0x630) = D;
+        } else {
+            AF(short, 0x620) = 0x14;
+            AF(float, 0x618) = A;
+            AF(float, 0x61c) = 0.0f;
+            AF(short, 0x638) = 0x14;
+            AF(float, 0x630) = B;
+        }
+        AF(char, 0x63a) = 2;
+        AF(float, 0x634) = 0.0f;
+    }
+    mf = *(unsigned*)(AF(char*, 0x384) + 0xcc);
+    AF(char, 0x5c2) = 0;
+    if (mf & 0x10) {
+        AF(float, 0x5b8) = E;
+        AF(short, 0x5c0) = 0x24;
+    } else {
+        AF(float, 0x5b8) = F;
+        AF(short, 0x5c0) = 0x21;
+    }
+    AF(float, 0x5bc) = 0.0f;
+    mf = *(unsigned*)(AF(char*, 0x384) + 0xcc);
+    if (mf & 0x20) {
+        AF(short, 0x5d8) = 0x15;
+        AF(float, 0x5d0) = A;
+    } else if (mf & 0x40) {
+        AF(short, 0x5d8) = 0x12;
+        AF(float, 0x5d0) = D;
+    } else {
+        AF(short, 0x5d8) = 0x14;
+        AF(float, 0x5d0) = E;
+    }
+    AF(char, 0x5da) = 0;
+    AF(float, 0x5d4) = 0.0f;
+    if (*(unsigned*)(AF(char*, 0x384) + 0xcc) & 0x100) {
+        CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
+        dm->Func_6f54c0(2, 4);
+        dm->Func_6f54c0(3, 4);
+        dm->Func_6f54c0(4, 4);
+        dm->Func_6f54c0(5, 4);
+    }
+    float* r = &AF(float, 0x8cc);
+    for (int n = 6; n; n--, r++) {
+        float f = (float)(rand() / 32767.0);
+        *r = (float)(f * 0.30000001192092896 - 0.15000000596046448);
+    }
+    short m = AF(short, 0x22);
+    if (m == 0x20d && AF(int, 0x69c)) {
+        if (AF(short, 0x6ac) == -1)
+            ((CPanel_6df*)((char*)this + 0x6ac))->Func_6f6470(0x15, 2, 1.0f);
+    } else if (m == 0x213 && AF(int, 0x68c)) {
+        if (AF(short, 0x6ac) == -1)
+            ((CPanel_6df*)((char*)this + 0x6ac))->Func_6f6470(0x11, 1, 1.0f);
+    }
+    if (AF(unsigned, 0x38c) & 0x10000000) {
+        float v = 0.02f;
+        AF(char, 0x717) = 1;
+        m = AF(short, 0x22);
+        if (m == 0x256 || m == 0x1a3)
+            v = 0.03f;
+        else if (m == 0x199)
+            v = 0.01f;
+        AF(char, 0x716) = 2;
+        AF(short, 0x714) = 0xc4;
+        AF(float, 0x70c) = (float)(v * 3.1415927410125732);
+        AF(float, 0x710) = (float)(-v * 3.1415927410125732);
+    } else if (AF(short, 0x22) == 0x220) {
+        AF(float, 0x70c) = 0.31415927f;
+        AF(int, 0x714) = 0x1020184;
+        AF(float, 0x710) = -0.31415927f;
+    }
+    for (int o = 0x8b4; o <= 0x8c8; o += 4)
+        AF(float, o) = 0.0f;
+    char* hd = AF(char*, 0x384);
+    AF(float, 0x8c) = *(float*)(hd + 0x4);
+    AF(float, 0x90) = *(float*)(hd + 0xc);
+    AF(int, 0xa4) = *(int*)(hd + 0x14);
+    AF(int, 0xa8) = *(int*)(hd + 0x18);
+    AF(float, 0x9c) = 0.05f;
+    AF(int, 0xac) = *(int*)(hd + 0x1c);
+    AF(float, 0xa0) = *(float*)(hd + 0x24);
+    if (0.01f < *(float*)(hd + 0x10))
+        AF(float, 0x98) = (float)(*(float*)(hd + 0x10) * 0.5 / 1000.0);
+    else
+        AF(float, 0x98) = *(float*)(hd + 0x10);
+    AF(int, 0x86c) = 0;
+    AF(float, 0x8ac) = 0.0f;
+    AF(int, 0x870) = 0;
+    AF(float, 0x8a8) = 0.0f;
+    AF(int, 0x874) = 0;
+    AF(float, 0x494) = 0.0f;
+    AF(int, 0x928) = 0;
+    AF(float, 0x49c) = 0.0f;
+    AF(float, 0x4a0) = 0.0f;
+    AF(float, 0x964) = 0.0f;
+    AF(float, 0x8b0) = 0.0f;
+    for (int i = 0; i < 4; i++) {
+        AF(int, 0x8e8 + 4 * i) = 0;
+        AF(float, 0x8f8 + 12 * i) = 0.0f;
+        AF(float, 0x8fc + 12 * i) = 0.0f;
+        AF(float, 0x900 + 12 * i) = 0.0f;
+        AF(float, 0x7d4 + 4 * i) = 1.0f;
+        AF(float, 0x7e4 + 4 * i) = 1.0f;
+        AF(int, 0x968 + 4 * i) = 0;
+        AF(int, 0x810 + 4 * i) = 0;
+        AF(float, 0x7f4 + 4 * i) = 0.0f;
+        AF(float, 0x828 + 4 * i) = 0.0f;
+        AF(float, 0x848 + 4 * i) = 0.0f;
+        AF(float, 0x858 + 4 * i) = 0.0f;
+        AF(char, 0x820 + i) = 0;
+    }
+    AF(float, 0x898) = 0.0f;
+    AF(short, 0x960) = 0;
+    AF(float, 0x89c) = 0.0f;
+    AF(char, 0x962) = 0;
+    AF(float, 0x8a0) = 1.0f;
+    AF(float, 0x8a4) = 1.0f;
+    if (setupSuspension)
+        Func_6d44d0();
+    AF(unsigned char, 0x36) = (AF(unsigned char, 0x36) & 7) | 0x10;
+    AF(char, 0x484) = 0;
+    if (AF(int, 0x4f8) == 1 && Func_70c4c0())
+        AF(int, 0x4f8) = 5;
+    m = AF(short, 0x22);
+    AF(float, 0x94c) = 0.0f;
+    AF(char, 0x980) = 0;
+    AF(float, 0x950) = 0.05f;
+    AF(float, 0x958) = 0.0f;
+    AF(float, 0x954) = -1.0f;
+    AF(float, 0x948) = 0.0f;
+    AF(float, 0x944) = 0.0f;
+    if ((unsigned short)m == 0xfffe)
+        gta_missing_at(0x6df77b, "CAutomobile ctor: model 0xfffe frame setup");
+    else if (m == 0x1b0)
+        AF(unsigned, 0x40) |= 0x840000;
+    AF(void*, 0x978) = 0;
+    AF(void*, 0x97c) = 0;
+    ((CVehAudio_6df*)((char*)this + 0x138))->Func_503200(this);
+    AF(float, 0x984) = 0.0f;
+    AF(char, 0x981) = 0;
+    return this;
+}
+
+// 0x6df890
+CAutomobile_6df* CAutomobile_6df::DeletingDtor(unsigned char f) {
+    Dtor();
+    if (f & 1)
+        VehicleDelete_71d2e0(this);
+    return this;
+}
+
+// 0x6dfe40
+void CAutomobile::Vfunc10() {
+    char extraHandbrake = 0; // [ebp-0x24] for 0x6d5000
+    int flags = 0;
+    if (AF(unsigned char, 0x42f) & 2)
+        flags = 1;
+    char* colData = *(char**)(GetColModel() + 0x2c);
+    AF(unsigned char, 0x868) &= 0xbf;
+    AF(unsigned char, 0x42c) &= 0xfd;
+    AF(short, 0x86a) = 0;
+    AF(unsigned char, 0x429) &= 0xdf;
+    ((CVehAudio_6df*)((char*)this + 0x138))->Func_50de40();
+    int type = AF(int, 0x594);
+    if (type == 4 || type == 3) {
+        char c = AF(char, 0x3ba);
+        if ((c == 0x39 || c == 0x3a ||
+             ((m_typeStatus & 0xf8) == 0 && AF(float, 0x4c0) < 250.0 && AF(char, 0x981) == 2)) &&
+            (m_typeStatus & 0xf8) != 0x28 &&
+            ((0.0f < AF(float, 0xd8) && 0.0f < AF(float, 0xe8)) || !Func_6d4060()) &&
+            (0.0f <= m_moveSpeed[2] || (field_40 & 0x100)))
+            extraHandbrake = 1;
+    }
+    if (gCheat_9e0cb3 && (m_typeStatus & 0xf8) == 0 && (m_modelIndex == 0x1a4 || m_modelIndex == 0x1b6))
+        flags += 0x10;
+    if (gCheat_9e0c8d || (flags & 0x10)) {
+        AF(unsigned, 0x38c) |= 0x80000;
+        AF(char, 0x48a) = 0x65;
+    }
+    if (AF(unsigned char, 0x429) & 2)
+        Func_6d1620();
+    Func_70c310();
+    Func_70cb20();
+    Func_70cb80();
+    if (AF(void*, 0x460)) {
+        if (!(AF(unsigned char, 0x42c) & 0x20) && (AF(unsigned char, 0x4a8) & 7) == 5) {
+            AF(short, 0x4de) = 1000;
+            CEntity* e = AF(CEntity*, 0x4cc);
+            AF(CEntity*, 0x4e0) = e;
+            if (e)
+                e->Func_568e60((void**)((char*)this + 0x4e0));
+        }
+        AF(unsigned char, 0x42c) |= 0x20;
+    } else {
+        AF(unsigned char, 0x42c) &= 0xdf;
+    }
+    if (AF(unsigned char, 0x484) && Func_70be30())
+        Func_70bf30();
+    char stopped = Vfunc66(&flags);
+    if (stopped)
+        return;
+
+    unsigned char status = m_typeStatus >> 3;
+    if (status == 4 || status == 5) {
+        char forceStop = 0;
+        if (!(AF(unsigned char, 0x42b) & 1) && m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f &&
+            m_moveSpeed[2] == 0.0f &&
+            // sic: the same wheel (+0x7f0) four times
+            (AF(float, 0x7f0) != 1.0f || AF(float, 0x7f0) != 1.0f || AF(float, 0x7f0) != 1.0f || AF(float, 0x7f0) != 1.0f))
+            forceStop = 1;
+        float moveLimit, turnLimit, forceLimit;
+        if (AF(int, 0x594) == 4) {
+            CEntity* g = AF(CEntity*, 0xdc);
+            if (0.0f < AF(float, 0xd8) && g && (g->m_typeStatus & 7) == 2)
+                moveLimit = 0.003f;
+            else
+                moveLimit = 0.009f;
+            turnLimit = 0.003f;
+            forceLimit = 0.1f;
+        } else if (status == 5) {
+            moveLimit = 0.006f;
+            turnLimit = 0.0015f;
+            forceLimit = 0.015f;
+        } else {
+            moveLimit = 0.003f;
+            turnLimit = 0.0009f;
+            forceLimit = 0.005f;
+        }
+        float* avgMove = &AF(float, 0x74);
+        float* avgTurn = &AF(float, 0x80);
+        float* turn = &AF(float, 0x50);
+        CVector t;
+        t.x = avgMove[0] + m_moveSpeed[0];
+        t.y = m_moveSpeed[1] + avgMove[1];
+        t.z = m_moveSpeed[2] + avgMove[2];
+        avgMove[0] = t.x * 0.5;
+        avgMove[1] = t.y * 0.5;
+        avgMove[2] = t.z * 0.5;
+        t.x = turn[0] + avgTurn[0];
+        t.y = turn[1] + avgTurn[1];
+        t.z = turn[2] + avgTurn[2];
+        avgTurn[0] = t.x * 0.5;
+        avgTurn[1] = t.y * 0.5;
+        avgTurn[2] = t.z * 0.5;
+        bool still = false;
+        float ml = gTimeStep_6df * moveLimit;
+        float tl = gTimeStep_6df * turnLimit;
+        if (!(ml * ml < avgMove[0] * avgMove[0] + avgMove[1] * avgMove[1] + avgMove[2] * avgMove[2]) &&
+            !(tl * tl < avgTurn[0] * avgTurn[0] + avgTurn[1] * avgTurn[1] + avgTurn[2] * avgTurn[2]) &&
+            AF(float, 0xd4) < forceLimit) {
+            CEntity* g = AF(CEntity*, 0xdc);
+            if (!(0.0f < AF(float, 0xd8) && g && (g->m_typeStatus & 7) == 3)) {
+                still = true;
+                if (field_40 & 0x100) {
+                    CVector* cam = gCamera_6df.m_matrix ? &gCamera_6df.m_matrix->pos : (CVector*)&gCamera_6df.m_placement;
+                    CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+                    CVector d;
+                    d.x = pos->x - cam->x;
+                    d.y = pos->y - cam->y;
+                    d.z = pos->z - cam->z;
+                    if (d.MagnitudeSqr() < 2500.0f)
+                        still = false;
+                }
+            }
+        }
+        if (still || forceStop) {
+            AF(unsigned char, 0xb8)++;
+            if (AF(unsigned char, 0xb8) > 10 || forceStop) {
+                CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+                if (!Func_4258f0(pos->x, pos->y)) {
+                    if (!forceStop || AF(unsigned char, 0xb8) > 10)
+                        AF(unsigned char, 0xb8) = 10;
+                    stopped = 1;
+                    m_moveSpeed[0] = m_moveSpeed[1] = m_moveSpeed[2] = 0.0f;
+                    turn[0] = turn[1] = turn[2] = 0.0f;
+                }
+            }
+        } else {
+            AF(unsigned char, 0xb8) = 0;
+        }
+        short m = m_modelIndex;
+        if ((*(unsigned*)(AF(char*, 0x384) + 0xcc) & 0x2000000) && 0.0f < AF(float, 0x84c)) {
+            stopped = 0;
+            AF(unsigned char, 0xb8) = 0;
+        } else if ((m == 0x1bf || m == 0x1a1) && !AF(char, 0x960) && !(0.0f < AF(float, 0xd8))) {
+            stopped = 0;
+            AF(unsigned char, 0xb8) = 0;
+        } else if (m == 0x21b) {
+            stopped = 0;
+            AF(unsigned char, 0xb8) = 0;
+        } else if (gCheat_9e0c7a) {
+            if ((AF(float, 0x7d4) < 1.0f && AF(char, 0x747) == 0x27) ||
+                (AF(float, 0x7d8) < 1.0f && AF(char, 0x773) == 0x27) ||
+                (AF(float, 0x7dc) < 1.0f && AF(char, 0x79f) == 0x27) ||
+                (AF(float, 0x7e0) < 1.0f && AF(char, 0x7cb) == 0x27)) {
+                stopped = 0;
+                AF(unsigned char, 0xb8) = 0;
+            }
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        CEntity* e = AF(CEntity*, 0x8e8 + 4 * i);
+        if (e) {
+            AF(unsigned char, 0x42c) |= 2;
+            if (!g_c100b6 && (e->m_flags >> 5 & 1)) {
+                m_flags |= 0x40;
+                return;
+            }
+        }
+    }
+    if (AF(unsigned char, 0x42c) & 2) {
+        stopped = 0;
+        AF(unsigned char, 0xb8) = 0;
+    }
+    float zero = 0.0f;
+    Vfunc56(*(int*)&zero, 0, 0, 0, 0, 0x31); // the first argument is a float
+    status = m_typeStatus >> 3;
+    short m = m_modelIndex;
+    if (status == 0 && (m == 0x197 || m == 0x259)) {
+        ((CVehOther_6df*)this)->Func_75bf90(0);
+    } else if (m == 0x1b0 || m == 0x234) {
+        Func_6dcef0();
+    } else if (m == 0x1bb || m == 0x1e6 || m == 0x196 || m == 0x20c || m == 0x250 || m == 0x212) {
+        if (Func_6cef60(-1.0f))
+            stopped = 0;
+    } else if (m == 0x20d || m == 0x213) {
+        Func_6d1ea0();
+    } else if (AF(unsigned, 0x38c) & 0x20000) {
+        Func_6ce1a0();
+    } else if ((gCheat_9e0c74 || (flags & 0x10)) && status == 0 &&
+               ((CVector*)m_moveSpeed)->MagnitudeSqr() > 0.04f) {
+        Func_6d17f0();
+    }
+    if (AF(unsigned, 0x38c) & 0x80000) {
+        Func_6d1c20(0);
+    } else {
+        if (AF(CFx_6df*, 0x978)) {
+            AF(CFx_6df*, 0x978)->Func_4b1a10();
+            AF(CFx_6df*, 0x978) = 0;
+        }
+        if (AF(CFx_6df*, 0x97c)) {
+            AF(CFx_6df*, 0x97c)->Func_4b1a10();
+            AF(CFx_6df*, 0x97c) = 0;
+        }
+    }
+    if (FindPlayerVehicle_6df(-1, 0) == this && GetPad_6df(0)->Func_5509f0()) {
+        unsigned char b = AF(unsigned char, 0x4a8);
+        if ((b & 7) == 1) {
+            AF(unsigned char, 0x4a8) = (b & 0xfc) | 4;
+            AF(short, 0x4de) = 7000;
+            AF(CEntity*, 0x4e0) = FindPlayerPed_6df(-1);
+            Func_44aa80("GA_12", -1, 3000, -1);
+        } else if ((b & 7) == 2) {
+            AF(unsigned char, 0x4a8) = (b & 0xfd) | 5;
+            Func_44aa80("GA_12", -1, 3000, -1);
+        }
+    }
+
+    if (stopped) {
+        Func_5542f0();
+        AF(unsigned char, 0x42b) &= 0xde;
+        AF(float, 0x8a4) = 1.0f;
+    } else {
+        if (!(AF(unsigned char, 0x42b) & 1))
+            Vfunc23(1);
+        bool wasCollided = (field_40 >> 8) & 1;
+        char flag1c = (m_flags >> 12) & 1;
+        char onGround = 0;
+        if (0.0f < AF(float, 0xd8) && AF(float, 0xe8) > 0.1)
+            onGround = 1;
+        CPhysical::Vfunc10();
+        if (m_modelIndex == 0x1cc) {
+            void* fh = gHandlingMgr_caca10.Func_6f8920(*(short*)(gModelInfos_6df[0x1cc] + 0x4a));
+            ((CVehOther_6df*)this)->Func_715e30(fh, &AF(float, 0x94c), flag1c, onGround);
+            if (field_40 & 0x100)
+                field_40 |= 0x8000000;
+            else
+                field_40 &= ~0x8000000;
+        } else {
+            Func_6d6d70();
+        }
+        if (!wasCollided && (field_40 & 0x100)) {
+            CPed* driver = AF(CPed*, 0x460);
+            if (driver && driver->IsPlayer()) {
+                ((CPlayerPed*)AF(CPed*, 0x460))->Func_6275f0();
+            } else {
+                for (int i = 0; i < AF(unsigned char, 0x488); i++) {
+                    CPed* p = AF(CPed*, 0x464 + 4 * i);
+                    if (p && p->IsPlayer())
+                        ((CPlayerPed*)AF(CPed*, 0x464 + 4 * i))->Func_6275f0();
+                }
+            }
+        }
+        if (m_modelIndex == 0x1d0)
+            Vfunc68();
+        if (!(AF(unsigned char, 0x868) & 0x80)) {
+            for (int i = 0; i < 4; i++) {
+                float k = 1.0f - AF(float, 0x878 + 4 * i) / AF(float, 0x888 + 4 * i);
+                AF(float, 0x7d4 + 4 * i) = (AF(float, 0x7d4 + 4 * i) - k) / (1.0f - k);
+            }
+        }
+        Vfunc70();
+        // the wheel contact points (offsets from the centre) and their speeds
+        CVector pts[4], speeds[4];
+        for (int i = 0; i < 4; i++) {
+            if (AF(float, 0x7d4 + 4 * i) < 1.0f) {
+                AF(char, 0x824 + i) = 0;
+                int s = gSurfaceInfos_6df.Func_576dd0(AF(unsigned char, 0x747 + 0x2c * i));
+                AF(int, 0x810 + 4 * i) = s;
+                if (s == 2)
+                    AF(char, 0x824 + i) = 1;
+                CVector* pos = GetPosition();
+                CVector* cp = &AF(CVector, 0x724 + 0x2c * i);
+                pts[i].x = cp->x - pos->x;
+                pts[i].y = cp->y - pos->y;
+                pts[i].z = cp->z - pos->z;
+            } else {
+                CVector tmp;
+                if (colData[7] & 1) {
+                    float* d = (float*)(*(char**)(colData + 0x10) + i * 0x24);
+                    pts[i].x = d[0];
+                    pts[i].y = d[1];
+                    pts[i].z = d[2];
+                    pts[i].z = pts[i].z - d[3];
+                    pts[i] = *Func_5b3260_6df(&tmp, m_matrix, &pts[i]);
+                } else {
+                    CVector* p1 = (CVector*)(*(char**)(colData + 0x10) + i * 0x20 + 0x10);
+                    pts[i] = *Func_5b3260_6df(&tmp, m_matrix, p1);
+                }
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            CVector tmp;
+            speeds[i] = *Func_553ca0(&tmp, pts[i]);
+            CPhysical* other = AF(CPhysical*, 0x8e8 + 4 * i);
+            if (other) {
+                CVector* s = other->Func_553ca0(&tmp, AF(CVector, 0x8f8 + 12 * i));
+                speeds[i].x = speeds[i].x - s->x;
+                speeds[i].y = speeds[i].y - s->y;
+                speeds[i].z = speeds[i].z - s->z;
+                AF(CPhysical*, 0x8e8 + 4 * i) = 0;
+            }
+        }
+        CMatrix* mat = m_matrix;
+        float fwdSpeed = *(float*)((char*)mat + 0x14) * m_moveSpeed[1] + m_moveSpeed[0] * *(float*)((char*)mat + 0x10) +
+                         *(float*)((char*)mat + 0x18) * m_moveSpeed[2];
+        if ((AF(unsigned char, 0x42b) & 0x20) && AF(float, 0x49c) > 0.4 && AF(float, 0x4a0) < 0.1 &&
+            0.15f < fwdSpeed && FindPlayerVehicle_6df(-1, 0) == this &&
+            *(short*)(gCams_6df + gActiveCam_6df * 0x238) != 0x10) {
+            if ((m_typeStatus & 0xf8) == 0 && !(*(unsigned char*)(AF(char*, 0x384) + 0xcc) & 2)) {
+                unsigned t = AF(unsigned, 0x870);
+                if (t) {
+                    if (t > (unsigned)(gTimeStep_6df / 50.0 * 1000.0))
+                        AF(unsigned, 0x870) = t - Func_41cbe0();
+                    else
+                        AF(unsigned, 0x870) = 0;
+                } else {
+                    AF(unsigned, 0x870) = 1000;
+                }
+            }
+            if ((AF(float, 0x7d4) < 1.0f || AF(float, 0x7dc) < 1.0f) && (AF(float, 0x7d8) < 1.0f || AF(float, 0x7e0) < 1.0f)) {
+                float* fwd = (float*)((char*)mat + 0x10);
+                float* up = (float*)((char*)mat + 0x20);
+                CVector point, force;
+                point.x = fwd[0] * -1.0;
+                point.y = fwd[1] * -1.0;
+                point.z = fwd[2] * -1.0;
+                float k = field_90;
+                if (!(k < 2500.0f))
+                    k = 2500.0f;
+                k = k * -0.008;
+                force.x = up[0] * k;
+                force.y = up[1] * k;
+                force.z = up[2] * k;
+                Func_553a40(force, point);
+            }
+        }
+        float brakeForce = *(float*)(AF(char*, 0x384) + 0x94) * AF(float, 0x4a0) * gTimeStep_6df;
+        AF(char, 0x962) = AF(char, 0x961);
+        AF(short, 0x960) = 0;
+        for (int i = 0; i < 4; i++) {
+            float* timer = &AF(float, 0x7f4 + 4 * i);
+            bool count;
+            if (1.0f <= AF(float, 0x7d4 + 4 * i)) {
+                float f = *timer - gTimeStep_6df;
+                if (!(f > 0.0f))
+                    f = 0.0f;
+                *timer = f;
+                count = 0.0f < f;
+            } else {
+                *timer = 4.0f;
+                count = true;
+            }
+            if (count) {
+                AF(char, 0x960)++;
+                char drive = *(char*)(AF(char*, 0x384) + 0x74);
+                if (drive == '4' || (drive == 'F' && (i == 0 || i == 2)) || (drive == 'R' && (i == 1 || i == 3)))
+                    AF(char, 0x961)++;
+            }
+        }
+        unsigned char gearState = 0;
+        if ((AF(unsigned, 0x38c) & 0x80000) && AF(float, 0x8a4) < 0.0f)
+            gearState = 2;
+        else if ((flags & 1) || gCheat_9e0c74)
+            gearState = 1;
+        float accel = 0.0f;
+        if ((AF(unsigned char, 0x428) & 0x10) && !(*(unsigned*)(AF(char*, 0x384) + 0xcc) & 0x6000000)) {
+            accel = ((CTransmission_6df*)(AF(char*, 0x384) + 0x2c))->Func_70a3d0(
+                &AF(float, 0x49c), &AF(float, 0x4b4), &AF(float, 0x4b8), &fwdSpeed, &AF(float, 0x808),
+                &AF(float, 0x80c), AF(unsigned char, 0x961), gearState);
+            accel = accel / field_94;
+        }
+        float traction;
+        if ((m_typeStatus & 0xf8) == 0x18)
+            traction = AF(float, 0x8a0) * g_ca8084 * *(float*)(AF(char*, 0x384) + 0x28);
+        else
+            traction = *(float*)(AF(char*, 0x384) + 0x28) * g_ca8084;
+        traction = traction * 0.25;
+        traction = traction / field_94;
+        if (gCheat_9e0c74)
+            traction = 4.0 * traction;
+        else if (m_modelIndex == 0x21b && AF(float, 0x994) == 0.0f)
+            traction = 4.0 * traction;
+        if (FindPlayerVehicle_6df(-1, 0) != this && ((flags & 1) || gCheat_9e0c74)) {
+            traction = traction * 1.2;
+            accel = accel * 1.4;
+            if ((flags & 2) || gCheat_9e0c74) {
+                traction = traction * 1.3;
+                accel = 1.4 * accel;
+            }
+        }
+        if (0.0f < g_94a540) {
+            float factor = 1.0f;
+            if (0.01f < fwdSpeed && (0.0f < AF(float, 0x7f4) || 0.0f < AF(float, 0x7f8)) && (m_typeStatus & 0xf8) == 0) {
+                struct { char pad[0x20]; unsigned char surfaceA, pieceA, lightA, surfaceB; char pad2[8]; } cp;
+                cp.surfaceA = 0x3c;
+                cp.surfaceB = 1;
+                float sideSpeed = mat->right.y * m_moveSpeed[1] + m_moveSpeed[0] * mat->right.x + mat->right.z * m_moveSpeed[2];
+                float adh = gSurfaceInfos_6df.Func_5772f0(&cp);
+                float q = g_94a540 * 4.0 * traction * adh;
+                q = q / (fwdSpeed * fwdSpeed);
+                if (!(q <= 1.0))
+                    q = 1.0f;
+                float a = asin(q);
+                factor = a / (*(float*)(AF(char*, 0x384) + 0xa0) * 3.1415927410125732 / 180.0);
+                float steer = AF(float, 0x494);
+                if ((steer < 0.0f && sideSpeed > 0.05) || (0.0f < steer && sideSpeed < -0.05) || (AF(unsigned char, 0x428) & 0x20))
+                    factor = 1.0f;
+                if (!(factor <= 1.0))
+                    factor = 1.0f;
+            }
+            AF(float, 0x494) = factor * AF(float, 0x494);
+        }
+        bool rearFirst = (AF(unsigned, 0x38c) >> 23) & 1;
+        if (!rearFirst) {
+            float steer = (AF(unsigned, 0x38c) & 0x20) ? -999.0f : AF(float, 0x494);
+            Func_6d2c90(0, 2, steer, speeds, pts, traction, accel, brakeForce, 1);
+        }
+        float steer2;
+        if (AF(unsigned, 0x38c) & 0x20)
+            steer2 = -AF(float, 0x494);
+        else if (AF(unsigned, 0x38c) & 0x40)
+            steer2 = AF(float, 0x498);
+        else
+            steer2 = -999.0f;
+        Func_6d2c90(1, 3, steer2, speeds, pts, traction, accel, brakeForce, 0);
+        if (rearFirst) {
+            float steer = (AF(unsigned char, 0x38c) & 0x20) ? -999.0f : AF(float, 0x494);
+            Func_6d2c90(0, 2, steer, speeds, pts, traction, accel, brakeForce, 1);
+        }
+        status = m_typeStatus >> 3;
+        if (status == 0) {
+            if (!(AF(unsigned, 0x38c) & 0x20000) && !gCheat_9e0c74 && !(flags & 0x10))
+                ((CVehOther_6df*)this)->Func_71ab90(1);
+            else
+                ((CVehOther_6df*)this)->Func_71ab90(0);
+        } else {
+            unsigned short w = AF(unsigned short, 0x45c);
+            if ((w == 0 || w == 0xffff || status == 5) && AF(int, 0x514))
+                AF(int, 0x514)--;
+        }
+        if (m_modelIndex != 0x1d0)
+            Vfunc68();
+    }
+    Func_6d5000(extraHandbrake);
+    if ((AF(unsigned char, 0x42d) & 0x80) && (char)(gFrameCounter_6df & 7) == 5 && Func_7124a0() &&
+        m_modelIndex != 0x1a7 && FindPlayerVehicle_6df(-1, 0) == this)
+        Func_41e650(this);
+
+    // wheel compression and skid effects (pad shake), the averaged wheel spin
+    float maxCompress = 0.0f, maxSkid = 0.0f, spin = 0.0f;
+    float speedSq = m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2];
+    for (int i = 0; i < 4; i++) {
+        float* ratio = &AF(float, 0x7d4 + 4 * i);
+        float d = ratio[4] - ratio[0];
+        if (0.3f < d && !(flags & 8) && 0.04f < speedSq) {
+            ((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f54b0(i); // sic: result unused
+            if (maxCompress < d)
+                maxCompress = d;
+        }
+        if (ratio[0] < 1.0f && (m_typeStatus & 0xf8) == 0) {
+            float s = (float)gSurfaceInfos_6df.Func_576fb0(AF(unsigned char, 0x747 + 0x2c * i)) * 0.1;
+            if (!(s < maxSkid))
+                maxSkid = s;
+        }
+        unsigned char hid = *(unsigned char*)AF(char*, 0x384);
+        if (ratio[8] <= 0.0f && (0.5f < AF(float, 0x49c) || -0.5f > AF(float, 0x49c)) &&
+            (((i == 0 || i == 2) && gHandling_caca24[hid][0x74] != 'R') ||
+             ((i == 1 || i == 3) && gHandling_caca24[hid][0x74] != 'F')))
+            spin = spin + g_94b9dc;
+        else if (*(int*)&ratio[0x65] == 1) // +0x968
+            spin = spin + g_94b9d8;
+        ratio[4] = ratio[0];
+        ratio[0] = 1.0f;
+    }
+    if (*(char*)(AF(char*, 0x384) + 0x74) == '4')
+        spin = spin * 0.25;
+    else
+        spin = spin * 0.5;
+    float r;
+    if (AF(float, 0x4bc) <= spin)
+        r = (float)pow(g_94b9e0, gTimeStep_6df);
+    else
+        r = (float)pow(g_94b9e4, gTimeStep_6df);
+    AF(float, 0x4bc) = (1.0f - r) * spin + AF(float, 0x4bc) * r;
+    if ((gTimeInMs_6df & 0x7ff) > 800) {
+        if (!(0.29f > maxSkid))
+            maxCompress = 0.0f;
+        maxSkid = 0.0f;
+    }
+    if (!(flags & 8) && (0.0f < maxCompress || 0.0f < maxSkid) && (m_typeStatus & 0xf8) == 0) {
+        float s = m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2];
+        if (s > 0.01f) {
+            s = sqrtf(s);
+            if (!(maxCompress <= 0.0f)) {
+                float f = maxCompress * 200.0 * s * 2000.0 / field_8c + 100.0;
+                if (250.0 < f)
+                    f = 250.0;
+                unsigned char freq = (unsigned char)(int)f;
+                unsigned short time = (unsigned short)(int)(gTimeStep_6df * 20000.0 / (int)freq);
+                GetPad_6df(0)->Func_550480(time, freq, 0);
+            } else {
+                float f = maxSkid * 200.0 * s * 2000.0 / field_8c + 40.0;
+                if (150.0 < f)
+                    f = 150.0;
+                unsigned char freq = (unsigned char)(int)f;
+                unsigned short time = (unsigned short)(int)(gTimeStep_6df * 5000.0 / (int)freq);
+                GetPad_6df(0)->Func_550480(time, freq, 0);
+            }
+        }
+    }
+    AF(unsigned char, 0x42b) &= 0xde;
+    if (!(AF(unsigned char, 0x429) & 0x20))
+        Func_42ecb0(this);
+
+    // 0x20000 handling flag: self-righting torque when slow (remote / player steering hard)
+    if (AF(unsigned, 0x38c) & 0x20000) {
+        float sp = sqrtf(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
+        if (sp < 0.2) {
+            unsigned char st = m_typeStatus >> 3;
+            bool apply = false;
+            if (st == 3) {
+                float* rc = g_cb9248[AF(signed char, 0x48b)];
+                if ((0.5f < rc[0] && 0.5f < rc[1]) || (0.5f < rc[2] && 0.5f < rc[3]))
+                    apply = true;
+            }
+            if (!apply && st == 0) {
+                CPed* driver = AF(CPed*, 0x460);
+                if (driver && driver->IsPlayer()) {
+                    CPad_6df* pad = (CPad_6df*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
+                    if (fabsf((float)pad->Func_550610()) > 50.0 && fabsf((float)pad->Func_5505d0()) < 50.0)
+                        apply = true;
+                }
+            }
+            if (apply) {
+                CMatrix* mt = m_matrix;
+                float* fwd = (float*)((char*)mt + 0x10);
+                float* up = (float*)((char*)mt + 0x20);
+                float* turn = &AF(float, 0x50);
+                float t = turn[1] * fwd[1] + turn[0] * fwd[0] + turn[2] * fwd[2];
+                float p = (float)pow(g_94a53c, gTimeStep_6df);
+                p = p / (t * g_94a538 * t + 1.0);
+                p = (float)pow(p, gTimeStep_6df);
+                float d = t * p - t;
+                CVector n, force, point, tmp;
+                n.x = up[0] * -1.0;
+                n.y = up[1] * -1.0;
+                n.z = up[2] * -1.0;
+                CVector v;
+                v.x = d * n.x;
+                v.y = n.y * d;
+                v.z = d * n.z;
+                float k = field_90;
+                force.x = v.x * k;
+                force.y = v.y * k;
+                force.z = k * v.z;
+                CVector* com = Func_5b3260_6df(&tmp, mt, (CVector*)&field_a4);
+                point.x = com->x + mt->pos.x;
+                point.y = com->y + mt->pos.y;
+                point.z = com->z + mt->pos.z;
+                Func_553a40(force, point);
+            }
+        }
+    }
+
+    // towing: the vehicle at +0x4c4 tows this one / the one at +0x4c8 is towed
+    CPhysical* tower = AF(CPhysical*, 0x4c4);
+    if (tower) {
+        if ((m_typeStatus & 0xf8) == 0x50) {
+            bool moving = false;
+            if (tower->m_moveSpeed[0] != 0.0f || tower->m_moveSpeed[1] != 0.0f || tower->m_moveSpeed[2] != 0.0f ||
+                m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2] > 0.01f) {
+                moving = true;
+                ((CVehOther_6df*)tower)->Func_71a2c0(0, 0);
+            }
+            ((CVehOther_6df*)this)->Func_719ed0(0, 0);
+            if (AF(CPhysical*, 0x4c4) && (m_typeStatus & 0xf8) == 0x50) {
+                if (moving)
+                    ((CVehOther_6df*)AF(CPhysical*, 0x4c4))->Func_71a2c0(0, 1);
+                ((CVehOther_6df*)this)->Func_719ed0(0, 1);
+            }
+        } else {
+            Vfunc62();
+        }
+    } else {
+        CEntity* towed = AF(CEntity*, 0x4c8);
+        if (towed) {
+            if ((towed->m_typeStatus & 0xf8) != 0x50) {
+                towed->CleanUpOldReference((void**)((char*)this + 0x4c8));
+                AF(CEntity*, 0x4c8) = 0;
+            } else if (*(CAutomobile**)((char*)towed + 0x4c4) == this) {
+                RemoveFromMovingList();
+                AddToMovingList();
+            }
+        }
+    }
+
+    if ((field_40 & 4) && (field_40 & 8)) {
+        m_moveSpeed[0] = m_moveSpeed[1] = m_moveSpeed[2] = 0.0f;
+        for (int i = 0; i < 9; i++) // +0x50..+0x70
+            field_50[i] = 0.0f;
+    } else if (!stopped && (AF(float, 0x49c) == 0.0f || (m_typeStatus & 0xf8) == 0x28) &&
+               fabsf(m_moveSpeed[0]) < 0.005f && fabsf(m_moveSpeed[1]) < 0.005f && fabsf(m_moveSpeed[2]) < 0.005f &&
+               !(0.0f < AF(float, 0xd8) && AF(CEntity*, 0xdc) == FindPlayerPed_6df(-1)) &&
+               !(AF(int, 0x594) == 4 && AF(float, 0x994) != 0.0f) &&
+               !(AF(int, 0x594) == 3 && AF(float, 0x998) != 0.0f) &&
+               ((float)AF(unsigned short, 0x86c) == 0.0f || AF(unsigned short, 0x86c) == AF(unsigned short, 0x86e)) &&
+               !(field_40 & 0x100) &&
+               (!AF(CPhysical*, 0x4c4) || (AF(CPhysical*, 0x4c4)->m_moveSpeed[0] == 0.0f &&
+                                          AF(CPhysical*, 0x4c4)->m_moveSpeed[1] == 0.0f &&
+                                          AF(CPhysical*, 0x4c4)->m_moveSpeed[2] == 0.0f)) &&
+               (AF(float, 0x7e4) < 1.0f || AF(float, 0x7e8) < 1.0f || AF(float, 0x7ec) < 1.0f || AF(float, 0x7f0) < 1.0f)) {
+        if (m_modelIndex == 0x21b ||
+            (gCheat_9e0c7a && ((AF(float, 0x7e4) < 1.0f && AF(char, 0x747) == 0x27) ||
+                               (AF(float, 0x7e8) < 1.0f && AF(char, 0x773) == 0x27) ||
+                               (AF(float, 0x7ec) < 1.0f && AF(char, 0x79f) == 0x27) ||
+                               (AF(float, 0x7f0) < 1.0f && AF(char, 0x7cb) == 0x27)))) {
+            AF(unsigned char, 0xb8) = 0;
+        } else {
+            m_moveSpeed[0] = m_moveSpeed[1] = m_moveSpeed[2] = 0.0f;
+            AF(float, 0x58) = 0.0f;
+        }
+    }
+    if (0.0f < g_d0d090) {
+        CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+        CVector pos = *p;
+        float hi = g_d0d090 * 0.5;
+        float rr = (float)(rand() / 32767.0);
+        float dz = (hi - 0.0f) * rr + 0.0f;
+        pos.z = dz + pos.z;
+        if (m_matrix) {
+            m_matrix->pos.x = pos.x;
+            m_matrix->pos.y = pos.y;
+            m_matrix->pos.z = pos.z;
+        } else {
+            *(CVector*)&m_placement = pos;
+        }
+    }
+    if (m_modelIndex == 0x214)
+        Func_6d77c0();
+    if (m_modelIndex == 0x1b0 && (m_moveSpeed[0] != 0.0f || m_moveSpeed[1] != 0.0f || m_moveSpeed[2] != 0.0f ||
+                                  AF(float, 0x50) != 0.0f || AF(float, 0x54) != 0.0f || AF(float, 0x58) != 0.0f)) {
+        AF(float, 0x618) = 1.0f;
+        AF(float, 0x61c) = 1.0f;
+        AF(float, 0x624) = 1.0f;
+        AF(float, 0x628) = 1.0f;
+        AF(float, 0x630) = 1.0f;
+        AF(float, 0x634) = 1.0f;
+        AF(float, 0x63c) = 1.0f;
+        AF(float, 0x640) = 1.0f;
+    }
+}
+// 0x6e2e00
+bool CAutomobile::Vfunc66(int* flags) {
+    char* col = GetColModel();
+    AF(unsigned char, 0x3db) &= 0xfc;
+    signed char area = AF(signed char, 0x424);
+    if (area >= 0 && !g_9f50c0[area])
+        return false;
+    if (FindPlayerVehicle_6df(-1, 0) && FindPlayerVehicle_6df(-1, 0) != this) {
+        int** wp = *(int***)((char*)FindPlayerPed_6df(-1) + 0x480);
+        int* wanted = wp ? *wp : 0;
+        char c = AF(char, 0x3ba);
+        if (wanted[0x2c / 4] > 3 && (c == 2 || c == 4 || c == 3 || c == 5) &&
+            sqrtf(FindPlayerSpeed_6e2(-1)->MagnitudeSqrInline()) > 0.3f) {
+            *flags |= 1;
+            if (FindPlayerSpeed_6e2(-1)->Magnitude() > 0.4 && ((CVector*)m_moveSpeed)->Magnitude() < 0.3f) {
+                *flags |= 2;
+            } else {
+                CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+                CVector tmp;
+                CVector* pc = FindPlayerCoors_6e2(&tmp, -1);
+                CVector d;
+                d.x = pos->x - pc->x;
+                d.y = pos->y - pc->y;
+                d.z = pos->z - pc->z;
+                if (d.Magnitude() > 50.0)
+                    *flags |= 2;
+            }
+            goto flagsDone;
+        }
+    }
+    if (m_modelIndex == 0x1b9 && (m_typeStatus & 0xf8) != 0x40)
+        *flags |= 1;
+flagsDone:
+    {
+        char* hd = AF(char*, 0x384);
+        if (!(*flags & 1) && !gCheat_9e0c74) {
+            if ((m_typeStatus & 0xf8) == 0x18) {
+                unsigned f = AF(unsigned, 0x38c);
+                if (f & 0x10000) {
+                    char* data = *(char**)(col + 0x2c);
+                    if (AF(char, 0x3ba) && data && (signed char)data[6] > 0) {
+                        char* l = *(char**)(data + 0x10);
+                        f |= 8;
+                        field_a8 = (*(float*)(l + 0x24) + *(float*)(l + 4)) * 0.5;
+                    } else {
+                        hd = AF(char*, 0x384);
+                        *(int*)&field_a4 = *(int*)(hd + 0x14);
+                        *(int*)&field_a8 = *(int*)(hd + 0x18);
+                        *(int*)&field_ac = *(int*)(hd + 0x1c);
+                        f &= ~8;
+                    }
+                    AF(unsigned, 0x38c) = f;
+                }
+                if (AF(unsigned char, 0x38c) & 4) {
+                    hd = AF(char*, 0x384);
+                    field_ac = (*(float*)(col + 8) - *(float*)(hd + 0x1c)) * 0.4 + *(float*)(hd + 0x1c);
+                }
+            } else {
+                hd = AF(char*, 0x384);
+                *(int*)&field_a4 = *(int*)(hd + 0x14);
+                *(int*)&field_a8 = *(int*)(hd + 0x18);
+                *(int*)&field_ac = *(int*)(hd + 0x1c);
+            }
+        } else {
+            field_ac = AF(float, 0x878) * 0.3 - AF(float, 0x898);
+        }
+    }
+    unsigned char st = m_typeStatus >> 3;
+    if (st != 4 && st != 5 && st != 0 && st != 8 && st != 9 && (AF(unsigned char, 0x428) & 1))
+        Func_6dc660();
+    if ((AF(unsigned char, 0x42c) & 8) && !(AF(unsigned char, 0x42c) & 4) && AF(char, 0x4a4) != 2 && AF(char, 0x3ba) == 1 &&
+        !((AF(unsigned short, 0x20) + gFrameCounter_6df) & 0xf) && m_modelIndex != 0x1a4 && m_modelIndex != 0x1b6) {
+        CMatrix* m = m_matrix;
+        CVector* pos = m ? &m->pos : (CVector*)&m_placement;
+        CVector side, up, a, b;
+        side.x = m->right.x * 3.0;
+        side.y = m->right.y * 3.0;
+        side.z = m->right.z * 3.0;
+        up.x = m->up.x * 10.0;
+        up.y = m->up.y * 10.0;
+        up.z = m->up.z * 10.0;
+        CEntity* hit = 0;
+        a.x = pos->x + up.x;
+        a.y = pos->y + up.y;
+        a.z = pos->z + up.z;
+        b.x = a.x + side.x;
+        b.y = a.y + side.y;
+        b.z = a.z + side.z;
+        char cp[0x2c];
+        if (!Func_584a90_6e2(pos, &b, cp, &hit, 1, 1, 1, 0, 0, 0, 0, 0) || hit == this)
+            Func_41e2d0(this, &b);
+    }
+    bool remote = false;
+    switch (m_typeStatus >> 3) {
+    case 8:
+        if (GetPad_6df(0)->Func_5509f0() && !g_cb92d0) {
+            Vfunc41((int)FindPlayerPed_6df(-1), 0);
+            Func_45f3e0(1);
+        }
+        if (m_modelIndex == 0x1b9 && !g_cb92d1) {
+            CVector tmp;
+            FindPlayerCoors_6e2(&tmp, -1); // sic: unused
+            if (Func_6e2c30() || (field_40 & 0x100)) {
+                Func_45f3e0(1);
+                Vfunc41((int)FindPlayerPed_6df(-1), 0);
+            }
+        }
+        if (*(CAutomobile**)(gPlayerInfos_6e2 + gPlayerIndex_6e2 * 0x190) == this) {
+            remote = true;
+            goto control;
+        }
+        // fall through
+    case 0: {
+        CPed* d = AF(CPed*, 0x460);
+        if (!d)
+            return false;
+        int s = *(int*)((char*)d + 0x530);
+        if (s == 0x3d || s == 0x3a || s == 0x3f)
+            return false;
+    }
+    control: {
+        CPad2_6e2* pad = 0;
+        if (AF(CPed*, 0x460))
+            pad = (CPad2_6e2*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
+        PruneReferences();
+        int mode;
+        if (remote) {
+            mode = Func_57d1d0(this);
+            if (mode >= 0)
+                Vfunc24(mode);
+        } else {
+            mode = *(int*)((char*)AF(CPed*, 0x460) + 0x598);
+            if (mode == 0 || mode == 1)
+                Vfunc24(mode);
+        }
+        short m = m_modelIndex;
+        int type = AF(int, 0x594);
+        if ((m_typeStatus & 0xf8) == 0 && type != 3 && (m == 0x21b || type != 4) && m != 0x259 && m != 0x1b0)
+            ((CVehOther_6e2*)this)->Func_775260();
+        // centre of mass height: shifted by the pad after a while in the air
+        unsigned airTime = *(unsigned*)(gPlayerInfos_6e2 + gPlayerIndex_6e2 * 0x190 + 0x50);
+        char* hd = AF(char*, 0x384);
+        if (airTime > 500 && AF(int, 0x594) != 3 && AF(int, 0x594) != 4) {
+            unsigned u = airTime - 500;
+            if (u >= 1000)
+                u = 1000;
+            float f = (float)u / 500.0;
+            if (m_matrix->at.z > -0.4 && pad) {
+                if (!(0.0f < m_matrix->right.z))
+                    f = f * -1.0;
+                short sx = pad->Func_550550();
+                hd = AF(char*, 0x384);
+                field_ac = sx * 0.0078125 * (g_94a3f0 * f) * *(float*)(col + 0x14) + *(float*)(hd + 0x1c);
+            } else {
+                hd = AF(char*, 0x384);
+                field_ac = *(float*)(hd + 0x1c) - g_94a3f0 * 0.5 * *(float*)(col + 0x14);
+            }
+        } else {
+            field_ac = *(float*)(hd + 0x1c);
+        }
+        if (!AF(char, 0x960) && pad && AF(int, 0x594) != 3 && AF(int, 0x594) != 4) {
+            // in-air control
+            float k;
+            if (AF(int, 0x594) == 1)
+                k = 0.0025f;
+            else
+                k = GetStatModifier_6e2(0xe) * 0.000699999975040555;
+            float q = 3000.0 / field_90;
+            if (!(q <= 1.0))
+                q = 1.0f;
+            float c = field_90 * q * k;
+            float sx = pad->Func_550550() * 0.0078125;
+            float sy = pad->Func_550590() * 0.0078125;
+            if (g_bfc063 && fabsf(sx) < 0.05 && fabsf(sy) < 0.05) {
+                float v = g_c007c4 * 0.019999999552965164;
+                if (v < -1.5)
+                    v = -1.5f;
+                sx = v > 1.5 ? 1.5f : v;
+                v = g_c007c8 * 0.019999999552965164;
+                if (v < -1.5)
+                    v = -1.5f;
+                sy = v > 1.5 ? 1.5f : v;
+            }
+            CMatrix* mt = m_matrix;
+            CVector* turn = (CVector*)&field_50[0];
+            if (pad->Func_550a50()) {
+                float d = DotProduct(*turn, mt->at);
+                if ((d < 0.02f && sx < 0.0f) || (-0.02f < d && 0.0f < sx)) {
+                    CVector point, force;
+                    point.x = mt->up.x + field_a4;
+                    point.y = field_a8 + mt->up.y;
+                    point.z = field_ac + mt->up.z;
+                    float t = sx * gTimeStep_6df * c;
+                    force.x = mt->right.x * t;
+                    force.y = mt->right.y * t;
+                    force.z = mt->right.z * t;
+                    Func_553a40(force, point);
+                }
+            } else if (!pad->Func_550e10()) {
+                float d = DotProduct(*turn, mt->up);
+                if ((d < 0.02f && sx < 0.0f) || (-0.02f < d && 0.0f < sx)) {
+                    CVector point, force;
+                    point.x = mt->at.x + field_a4;
+                    point.y = field_a8 + mt->at.y;
+                    point.z = field_ac + mt->at.z;
+                    float t = sx * gTimeStep_6df * c;
+                    force.x = mt->right.x * t;
+                    force.y = mt->right.y * t;
+                    force.z = mt->right.z * t;
+                    Func_553a40(force, point);
+                }
+            }
+            if (!pad->Func_550e10()) {
+                mt = m_matrix;
+                float d = DotProduct(*turn, mt->right);
+                if ((d < 0.02f && sy < 0.0f) || (-0.02f < d && 0.0f < sy)) {
+                    CVector point, force;
+                    point.x = mt->up.x + field_a4;
+                    point.y = field_a8 + mt->up.y;
+                    point.z = field_ac + mt->up.z;
+                    float t = sy * gTimeStep_6df * c;
+                    force.x = t * mt->at.x;
+                    force.y = mt->at.y * t;
+                    force.z = t * mt->at.z;
+                    Func_553a40(force, point);
+                }
+            }
+        }
+        Func_6d2890(flags);
+        return false;
+    }
+    case 2: {
+        Func_41ea40(this);
+        CPhysical::Vfunc10();
+        Func_438c50(this);
+        float speed = AF(float, 0x3c8) / 50.0;
+        AF(char, 0x962) = AF(char, 0x961);
+        AF(short, 0x960) = 0x404;
+        ((CTransmission_6df*)(AF(char*, 0x384) + 0x2c))->Func_70a320(speed, AF(unsigned char, 0x4b4));
+        float v = ((CVehOther_6e2*)this)->Func_70b200(0, &m_matrix->up, (CVector*)m_moveSpeed, 0.35f);
+        AF(float, 0x828) = v + AF(float, 0x828);
+        AF(float, 0x82c) = v + AF(float, 0x82c);
+        AF(float, 0x830) = v + AF(float, 0x830);
+        AF(float, 0x834) = v + AF(float, 0x834);
+        Func_6d15a0();
+        if (AF(int, 0x514))
+            AF(int, 0x514)--;
+        AF(unsigned char, 0x42b) &= 0xde;
+        return true;
+    }
+    case 3:
+    case 12: {
+        Func_41ea40(this);
+        Func_43a050(this);
+        Func_431b80(this);
+        Func_6d15a0();
+        if (AF(unsigned char, 0x42a) & 8) {
+            AF(unsigned char, 0x428) |= 0x20;
+            AF(float, 0x49c) = 0.0f;
+            AF(float, 0x4a0) = 1.0f;
+        }
+        if ((AF(float, 0x7d4) < 1.0f && gSurfaceInfos_6df.Func_576d40(AF(unsigned char, 0x747)) == 4) ||
+            (AF(float, 0x7d8) < 1.0f && gSurfaceInfos_6df.Func_576d40(AF(unsigned char, 0x773)) == 4) ||
+            (AF(float, 0x7dc) < 1.0f && gSurfaceInfos_6df.Func_576d40(AF(unsigned char, 0x79f)) == 4) ||
+            (AF(float, 0x7e0) < 1.0f && gSurfaceInfos_6df.Func_576d40(AF(unsigned char, 0x7cb)) == 4)) {
+            short m = m_modelIndex;
+            if (m == 0x1b9 || m == 0x1ef || m == 0x1a8)
+                return false;
+            AF(unsigned char, 0x868) |= 0x40;
+            float k;
+            if (0.0f < g_d0d058)
+                k = (1.0f - g_d0d058) * -0.004999999888241291 * field_8c * gTimeStep_6df;
+            else
+                k = field_8c * -0.004999999888241291 * gTimeStep_6df;
+            CVector f;
+            f.x = m_moveSpeed[0] * k;
+            f.y = m_moveSpeed[1] * k;
+            f.z = m_moveSpeed[2] * k;
+            Func_5539e0(f);
+        }
+        return false;
+    }
+    case 4: {
+        for (int i = 0; i < 4; i++)
+            if (AF(void*, 0x8e8 + 4 * i))
+                AF(unsigned char, 0x42c) |= 2;
+        int type = AF(int, 0x594);
+        if (type == 3 || (type == 4 && ((CVector*)m_moveSpeed)->MagnitudeSqrInline() < 0.1))
+            AF(float, 0x4a0) = 1.0f;
+        if (AF(unsigned char, 0x42c) & 2)
+            AF(float, 0x4a0) = 0.5f;
+        else if (((CVector*)m_moveSpeed)->MagnitudeSqrInline() < 0.01f)
+            AF(float, 0x4a0) = 0.2f;
+        else
+            AF(float, 0x4a0) = 0.0f;
+        unsigned short w = AF(unsigned short, 0x45c);
+        AF(float, 0x494) = 0.0f;
+        AF(unsigned char, 0x428) &= 0xdf;
+        AF(float, 0x49c) = 0.0f;
+        if (w == 0 || w == 0xffff || (m_typeStatus & 0xf8) == 0x28)
+            AF(int, 0x514) = 0;
+        if (AF(unsigned char, 0x42a) & 8) {
+            AF(float, 0x49c) = 0.0f;
+            AF(unsigned char, 0x428) |= 0x20;
+            AF(float, 0x4a0) = 1.0f;
+        }
+        return false;
+    }
+    case 9: {
+        bool brake = false;
+        if (((CVector*)m_moveSpeed)->MagnitudeSqrInline() < 0.01f) {
+            brake = true;
+        } else {
+            CPed* d = AF(CPed*, 0x460);
+            if (d && d->IsPlayer()) {
+                char* dd = (char*)AF(CPed*, 0x460);
+                CTaskManager_6e2* tm = (CTaskManager_6e2*)(*(char**)(dd + 0x47c) + 4);
+                if (*(int*)(dd + 0x530) == 0x3f || tm->FindTaskByType(0x337) ||
+                    ((CTaskManager_6e2*)(*(char**)((char*)AF(CPed*, 0x460) + 0x47c) + 4))->FindTaskByType(0x339) ||
+                    ((CTaskManager_6e2*)(*(char**)((char*)AF(CPed*, 0x460) + 0x47c) + 4))->FindTaskByType(0x329))
+                    brake = true;
+            }
+        }
+        if (brake) {
+            AF(float, 0x4a0) = 1.0f;
+            AF(float, 0x49c) = 0.0f;
+            AF(unsigned char, 0x428) |= 0x20;
+        } else {
+            AF(unsigned char, 0x428) &= 0xdf;
+            AF(float, 0x4a0) = 0.0f;
+        }
+        goto stopInputs;
+    }
+    case 5:
+        AF(float, 0x4a0) = 0.05f;
+        AF(unsigned char, 0x428) |= 0x20;
+    stopInputs:
+        AF(float, 0x494) = 0.0f;
+        AF(float, 0x49c) = 0.0f;
+        if (!((CVehOther_6e2*)this)->Func_5005e0())
+            AF(int, 0x514) = 0;
+        return false;
+    case 10:
+        AF(unsigned char, 0x428) &= 0xdf;
+        AF(float, 0x4a0) = 0.0f;
+        AF(float, 0x494) = 0.0f;
+        AF(float, 0x49c) = 0.0f;
+        if (!AF(void*, 0x4c4))
+            Vfunc62();
+        return false;
+    }
+    return false;
+}
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

@@ -530,6 +530,60 @@ CVector* CEntity::GetBoundCentre(CVector* out) {
     return out;
 }
 
+// the bound centre into out (the original leaves eax undefined; out returned here)
+// 0x543d50
+CVector* CEntity::Func_543d50(CVector* out) {
+    CVector* v = (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18);
+    if (m_matrix) {
+        CVector tmp, c = *v;
+        *out = *Func_5b3320(&tmp, m_matrix, &c);
+    } else
+        TransformSimple_55fe30((float*)out, (const float*)&m_placement, (const float*)v);
+    return out;
+}
+
+// does the bounding sphere, grown by r, contain p?
+// 0x544060
+bool CEntity::Func_544060(CVector* p, float r) {
+    CVector c;
+    CVector* v = (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18);
+    if (m_matrix) {
+        CVector tmp, cc = *v;
+        c = *Func_5b3320(&tmp, m_matrix, &cc);
+    } else
+        TransformSimple_55fe30((float*)&c, (const float*)&m_placement, (const float*)v);
+    float rr = *(float*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x24) + r;
+    CVector d = { c.x - p->x, c.y - p->y, c.z - p->z };
+    float d2 = d.y * d.y + d.x * d.x + d.z * d.z;
+    if (d2 < rr * rr)
+        return true;
+    return false;
+}
+
+// is the bounding sphere visible to the camera (0xbfc448), with its first matrix (0xbfce94) or,
+// while 0xbfcdb8 is set, the second (0xbfcedc)?
+struct CCamera_544 { bool IsSphereVisible(const CVector* c, float r, const void* m); }; // 0x421df0
+extern CCamera_544 gCamera_544;     // 0xbfc448
+extern char gCamMatrix1_544[];      // 0xbfce94
+extern char gCamMatrix2_544[];      // 0xbfcedc
+extern char gCamHasMirror_544;      // 0xbfcdb8
+// 0x544140
+bool CEntity::Func_544140() {
+    CVector c;
+    CVector* v = (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18);
+    if (m_matrix) {
+        CVector tmp, cc = *v;
+        c = *Func_5b3320(&tmp, m_matrix, &cc);
+    } else
+        TransformSimple_55fe30((float*)&c, (const float*)&m_placement, (const float*)v);
+    float r = *(float*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x24);
+    if (gCamera_544.IsSphereVisible(&c, r, gCamMatrix1_544))
+        return true;
+    if (gCamHasMirror_544)
+        return gCamera_544.IsSphereVisible(&c, r, gCamMatrix2_544);
+    return false;
+}
+
 // the entity goes into the list of every sector (or lod sector, flag 0x100) its rect covers
 // 0x544450
 void CEntity::AddToSectors(const CRect* rect) {
@@ -649,6 +703,18 @@ void CEntity::Remove() {
         }
 }
 
+extern char gVehicleColModels_cb9338[][0x30]; // 0xcb9338: per-vehicle col models (index at vehicle +0x48b)
+// the entity's col model: a vehicle's own one, else its model's (+0x14)
+// 0x545010
+char* CEntity::GetColModel() {
+    if (m_type == 2) {
+        signed char i = *((signed char*)this + 0x48b);
+        if (i > -1)
+            return gVehicleColModels_cb9338[i];
+    }
+    return *(char**)(gModelInfos_542[m_modelIndex] + 0x14);
+}
+
 // ~CEntity: the lod loses a child, the rw object goes, references are cleared
 // 0x545c80
 CEntity::~CEntity() {
@@ -656,6 +722,26 @@ CEntity::~CEntity() {
         m_lod->m_numLodChildren--;
     DeleteRwObject();
     ResolveReferences();
+}
+
+void* GetAnimHierarchy_545(void* clump); // 0x4dbc50 (the clump's first anim association)
+void UpdateClumpAnim_545(void* clump, float step, bool onScreen); // 0x4dd630
+extern float gTimeStepNonClipped_545; // 0xc0fd4c
+extern float gTimeStep_545;           // 0xc0fd50
+// animates the clump: objects of type 4 at +0x13c with 0xc0fd4c, else with the time step and
+// whether the entity is on screen (flag 0x20000: offscreen, set here unless forced)
+// 0x545cf0
+void CEntity::Func_545cf0() {
+    m_flags &= 0xff7fffff;
+    if (!m_rwObject || *(char*)m_rwObject != 2 || !GetAnimHierarchy_545(m_rwObject))
+        return;
+    if (m_type == 4 && *((unsigned char*)this + 0x13c) == 4) {
+        UpdateClumpAnim_545(m_rwObject, (float)(gTimeStepNonClipped_545 / 50.0), true);
+        return;
+    }
+    if (!(m_flags & 0x20000))
+        m_flags ^= ((Func_544140() ? 0 : 1) << 17 ^ m_flags) & 0x20000;
+    UpdateClumpAnim_545(m_rwObject, (float)(gTimeStep_545 / 50.0), !((m_flags >> 17) & 1));
 }
 
 // 0x546c10

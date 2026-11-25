@@ -502,6 +502,13 @@ float GetTimeStep_41cc20() { return gTimeStep_41cc; }
 // 0x41cc30
 int CUnk_41cba0::Func_41cc30() { return *(int*)((char*)this + 0x14); }
 
+// a random float in [lo, hi) from rand() / 32767 (the ecx argument is unused); class unknown
+// 0x41cc40
+float GetRandomNumberInRange_41cc40(float lo, float hi) {
+    float r = rand() / 32767.0;
+    return (hi - lo) * r + lo;
+}
+
 // the matrix's right vector, or (cos, sin, 0) of the placement's heading
 // 0x41db90
 CVector CPlaceable::GetRight() {
@@ -519,12 +526,29 @@ CVector CPlaceable::GetRight() {
 void Func_421900(const char* fmt, ...) {}
 
 // two shorts compared (a node address: area, node?); class unknown
-struct CShortPair_421 { short a, b; int IsEqual(const CShortPair_421* o); };
+struct CShortPair_421 { short a, b; int IsEqual(const CShortPair_421* o); int IsLess(const CShortPair_421* o); CVector* ToVector(CVector* out); };
 // 0x421a90
 int CShortPair_421::IsEqual(const CShortPair_421* o) {
     if (a == o->a && b == o->b)
         return 1;
     return 0;
+}
+
+// lexicographic less-than on the two unsigned shorts
+// 0x421af0
+int CShortPair_421::IsLess(const CShortPair_421* o) {
+    if ((unsigned short)a >= (unsigned short)o->a && ((unsigned short)a != (unsigned short)o->a || (unsigned short)b >= (unsigned short)o->b))
+        return 0;
+    return 1;
+}
+
+// the pair as a position (1/8 units), z 0
+// 0x421bd0
+CVector* CShortPair_421::ToVector(CVector* out) {
+    out->x = a * 0.125;
+    out->y = b * 0.125;
+    out->z = 0.0f;
+    return out;
 }
 
 // 0x421d10
@@ -535,7 +559,7 @@ void CPlaceable::SetPosn(float x, float y, float z) {
     p[2] = z;
 }
 
-struct CCamera_421 { bool IsSphereVisible(const CVector* c, float r, const void* m); }; // 0x421df0 (the camera at 0xbfc448)
+struct CCamera_421 { bool IsSphereVisible(const CVector* c, float r, const void* m); bool IsSphereVisibleEither(const CVector* c, float r); }; // 0x421df0, 0x421f00 (the camera at 0xbfc448)
 void RwV3dTransformPoints_421(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
 extern float gClipNear_ccef28, gClipFar_ccef2c; // 0xccef28, 0xccef2c: y range of the view
 // the sphere (centre in world, transformed by the rw matrix into view space) is inside the view
@@ -556,6 +580,17 @@ bool CCamera_421::IsSphereVisible(const CVector* c, float r, const void* m) {
     if (!(r >= p.z * n[11] + n[10] * p.y))
         return false;
     return true;
+}
+
+// the sphere is visible through the camera's main view matrix (+0xa4c) or, when +0x970 is set, the
+// second one (+0xa94)
+// 0x421f00
+bool CCamera_421::IsSphereVisibleEither(const CVector* c, float r) {
+    if (IsSphereVisible(c, r, (char*)this + 0xa4c))
+        return true;
+    if (((char*)this)[0x970])
+        return IsSphereVisible(c, r, (char*)this + 0xa94);
+    return false;
 }
 
 // Eight global collision models (used by CModelInfo::Initialise 0x4d0a90 for the generic models).

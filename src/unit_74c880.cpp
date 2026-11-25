@@ -413,6 +413,24 @@ void Func_753180() {
     Func_74ebb0();
 }
 
+extern char* gRwEngine_753; // 0xd23664
+
+void Func_750490_753(); void Func_74fff0_753(); void Func_750700_753(); void Func_750ec0_753(); void Func_751780_753(); // 0x750490 0x74fff0 0x750700 0x750ec0 0x751780
+struct CMovingMarkerR_753 { void Func_7522c0(); }; // 0x7522c0
+// marker rendering: the five passes, the visible moving markers, then render state 0x14 = 2
+// 0x7531a0
+void Func_7531a0() {
+    Func_750490_753();
+    Func_74fff0_753();
+    Func_750700_753();
+    Func_750ec0_753();
+    Func_751780_753();
+    for (int i = 0; i < 32; i++)
+        if (((char*)&gMovingMarkers_cebf20[i])[2])
+            ((CMovingMarkerR_753*)&gMovingMarkers_cebf20[i])->Func_7522c0();
+    (*(void (**)(int, int))(gRwEngine_753 + 0x20))(0x14, 2);
+}
+
 struct CMatrix_753;
 CVector* MulMatVec_753(CVector* out, CMatrix_753* m, CVector* v); // 0x5b3320
 extern CMatrix_753 gViewMatrix_bfce4c; // 0xbfce4c (camera view matrix)

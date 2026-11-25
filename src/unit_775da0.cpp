@@ -46,6 +46,13 @@ void InitWeaponEffects_775da0() {
     gLockonFireTex_d1626c = RwTextureRead_725t("lockonFire", "lockonFireA");
     PopCurrentTxd_725t();
 }
+struct CRec_d16260_775 { char pad_0[0x1c]; unsigned time; char pad_20[0xc]; }; // 0x2c
+extern CRec_d16260_775 gRecs_d16260_775[]; // 0xd16260 (time +0x1c)
+extern unsigned gTimeMs_775;              // 0xc0fd74
+// the record's time to 400 ms from now
+// 0x775fa0
+void Func_775fa0(int i) { gRecs_d16260_775[i].time = gTimeMs_775 + 400; }
+
 
 extern CWeaponInfo gWeaponInfos_d164e8_777[80]; // 0xd164e8: weapon infos
 // weapon info of a type for a skill level: 0 type+25, 1 type, 2 type+36, 3 type+47

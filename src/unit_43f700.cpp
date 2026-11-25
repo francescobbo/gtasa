@@ -72,6 +72,70 @@ bool Func_43fbd0(CUnk_422467* p0) {
 // 0x43ff70
 short Func_43ff70(int a0, int a1) { return g_9e1540[a1 + a0 * 2]; }
 
+extern short    gState_9e21f4_440;   // 0x9e21f4
+extern unsigned gStart_9e21d0_440;   // 0x9e21d0
+extern int      gDuration_9e21d8_440; // 0x9e21d8
+extern int      gSecs_9e21d4_440;    // 0x9e21d4
+extern int      g_9e21dc_440;        // 0x9e21dc
+extern char     g_9e2307_440;        // 0x9e2307
+extern unsigned g_9e2360_440;        // 0x9e2360
+extern int      g_945cb4_440;        // 0x945cb4
+extern int      g_c10260_440;        // 0xc10260
+extern char     g_9e1538_440;        // 0x9e1538
+extern unsigned gTimeInMs_440;       // 0xc0fd74
+struct CFrontEndAudio_440 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
+extern CFrontEndAudio_440 gAudio_440; // 0x93c998
+void IncrementStat_440(unsigned short stat, float v); // 0x572cd0
+struct CPed_440 { void Func_626b30(int a); };         // 0x626b30
+CPed_440* FindPlayerPed_440(int player);              // 0x560ee0
+// the running timer (states 1 / 4): ticks the seconds (beeps under 12), runs out into state 3; then, unless
+// 0x9e21dc is positive, state 2 (stat 0xa8 with 0x9e1538, 0x626b30(0) on the player)
+// 0x440380
+void UpdateTimer_440380() {
+    short st = gState_9e21f4_440;
+    if (st != 1 && st != 4)
+        return;
+    unsigned now = gTimeInMs_440;
+    int remain = gStart_9e21d0_440 - now + gDuration_9e21d8_440;
+    if ((remain <= 0 && gDuration_9e21d8_440 >= 0) || (st == 4 && !g_c10260_440)) {
+        if (st == 4) {
+            g_9e2307_440 = 3;
+            g_9e2360_440 = now;
+        }
+        gState_9e21f4_440 = 3;
+        g_945cb4_440 = -1;
+        gStart_9e21d0_440 = now;
+        Func_440040();
+        st = gState_9e21f4_440;
+        now = gTimeInMs_440;
+    } else {
+        int secs = remain / 1000;
+        if (secs != gSecs_9e21d4_440) {
+            if (gSecs_9e21d4_440 < 12) {
+                gAudio_440.Func_512f80(0x21, 0.0f, 1.0f);
+                st = gState_9e21f4_440;
+                now = gTimeInMs_440;
+            }
+            gSecs_9e21d4_440 = secs;
+        }
+    }
+    if (g_9e21dc_440 > 0)
+        return;
+    if (st == 4) {
+        g_9e2307_440 = (char)st;
+        g_9e2360_440 = now;
+    }
+    gState_9e21f4_440 = 2;
+    g_945cb4_440 = -1;
+    if (g_9e1538_440) {
+        IncrementStat_440(0xa8, 1.0f);
+        now = gTimeInMs_440;
+    }
+    gStart_9e21d0_440 = now;
+    FindPlayerPed_440(-1)->Func_626b30(0);
+    Func_440040();
+}
+
 // 0x4404e0
 void Func_4404e0() {
     Func_594cb0(0, 1, 0, 0);

@@ -76,6 +76,8 @@ typedef char CPedGroupIntelligence_size_check[sizeof(CPedGroupIntelligence) == 0
 
 class CPedGroup {
 public:
+    CPedGroup();                    // 0x617db0
+    ~CPedGroup();                   // 0x617e00
     bool Func_613910(class CVehicle* v); // 0x613910
     int field_0;                    // +0x0
     char field_4;                   // +0x4

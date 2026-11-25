@@ -4,6 +4,17 @@
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+extern float g_8a1e20_691; // 0x8a1e20 0.5
+#include "Placeable.h"
+extern float g_8b1bd8_691; // 0x8b1bd8 1e8
+extern float g_8a1f80_691; // 0x8a1f80 10.0
+#include <new>
+extern float g_c0fd50_691; // 0xc0fd50 time step
+float DotProduct(const CVector& a, const CVector& b); // 0x410150
+// shortcut: placement stand-ins for ctors of classes still abstract in the task headers; use `new X` once they declare their slots
+struct CStandStillInit_691 { CStandStillInit_691(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
+struct CLeaveCarInit_691 { CLeaveCarInit_691(CEntity* veh, int a, int b, char c, char d); }; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
+struct CPauseInit_691 { CPauseInit_691(int duration); }; // 0x494050 CTaskSimplePause (0x18)
 
 // 0x6914d0
 CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(float a0, float a1, float a2) { field_14 &= 254; field_8 = a0; field_c = a1; field_10 = a2; }
@@ -11,8 +22,126 @@ CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(float a0, float a1, float a
 // 0x691500
 int CTaskSimpleAchieveHeading::GetTaskType() { return 902; }
 
+// +0x10 target, +0x1c radius, +0x20 slow-down radius, +0x24 flags (bit0 a, bit1 b, bit2 new target);
+// with bit1 the radius is at least 1 (running) or 0.5 and there is no slow-down
+// 0x691820
+CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(int moveState, int* p, float r, float r2, unsigned char a, unsigned char b) {
+    char* q = (char*)this;
+    CVector* target = (CVector*)(q + 0x10);
+    unsigned char& fl = *(unsigned char*)(q + 0x24);
+    CVector* np = (CVector*)p;
+    field_c = moveState;
+    fl = (fl & 0xe4) | ((b & 1) << 1) | (a & 1);
+    if (target->x != np->x || target->y != np->y || target->z != np->z || field_1c != r || field_20 != r2) {
+        *target = *np;
+        field_1c = r;
+        field_20 = r2;
+        fl |= 4;
+    }
+    if (fl & 2) {
+        fl &= ~1;
+        float rr;
+        if (moveState > 4)
+            rr = field_1c < 1.0 ? 1.0f : field_1c;
+        else
+            rr = field_1c < 0.5 ? g_8a1e20_691 : field_1c;
+        field_1c = rr;
+        field_20 = 0.0f;
+    }
+}
+
 // 0x691950
 int CTaskComplexGoToPointAndStandStill::GetTaskType() { return 903; }
+
+// walk (4) within r, run (6) within r2, else sprint (7)
+// 0x691970
+void CTaskComplexGoToPointAndStandStill::Func_691970(CTaskSimpleGoToPoint* t, void* p, float r, float r2) {
+    CPed* ped = (CPed*)p;
+    CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float dx = q->x - t->field_c.x;
+    float dy = q->y - t->field_c.y;
+    float d2 = dy * dy + dx * dx + 0.0f;
+    if (d2 < r * r) {
+        t->field_8 = 4;
+        return;
+    }
+    if (r2 * r2 > d2)
+        t->field_8 = 6;
+    else
+        t->field_8 = 7;
+}
+
+// 0xcb: stand still (with flag 2 after a go-to: for as long as stopping from the ped's speed takes,
+// at most 16); 0xca: pause; 0x2c0: leave the car; 0x384: go to the point
+// 0x691a00
+CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, void* p) {
+    CPed* ped = (CPed*)p;
+    unsigned char fl = *((unsigned char*)this + 0x24);
+    if (type == 0xcb) {
+        if ((fl & 2) && field_8 && field_8->GetTaskType() == 0x384) {
+            CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            CVector* target = (CVector*)((char*)this + 0x10);
+            CVector d;
+            d.x = target->x - q->x;
+            d.y = target->y - q->y;
+            d.z = target->z - q->z;
+            float dot = DotProduct(d, ped->m_matrix->up);
+            float speed = *(float*)((char*)ped + 0x4dc);
+            float t;
+            if (0.01f > speed) {
+                t = 8.0f;
+            } else if (!(dot > 0.01f)) {
+                t = 16.0f;
+            } else {
+                t = (float)(dot / (speed * 0.5));
+                t = (float)(50.0 / ((t - 1.0) * g_c0fd50_691));
+                if (16.0f < t)
+                    t = 16.0f;
+            }
+            void* m = CTask::operator new(0x20);
+            return m ? (CTask*)new (m) CStandStillInit_691(2000, 0, 1, t) : 0;
+        }
+        void* m = CTask::operator new(0x20);
+        return m ? (CTask*)new (m) CStandStillInit_691(1, 0, 0, 8.0f) : 0;
+    }
+    if (type == 0xca) {
+        void* m = CTask::operator new(0x18);
+        return m ? (CTask*)new (m) CPauseInit_691(1) : 0;
+    }
+    if (type == 0x2c0) {
+        void* m = CTask::operator new(0x34);
+        return m ? (CTask*)new (m) CLeaveCarInit_691((CEntity*)ped->field_58c, 0, 0, 1, 0) : 0;
+    }
+    if (type == 0x384) {
+        CTaskSimpleGoToPoint* t = new CTaskSimpleGoToPoint(field_c, (CVector*)((char*)this + 0x10), field_1c, 0, fl & 1);
+        if (fl & 8)
+            *((unsigned char*)t + 0x20) |= 0x10;
+        if (field_c == 6)
+            Func_691970(t, ped, field_20, g_8b1bd8_691);
+        else if (field_c == 7)
+            Func_691970(t, ped, field_20, g_8a1f80_691);
+        return t;
+    }
+    return 0;
+}
+
+// a new target restarts the subtask; a running / sprinting go-to adjusts its move state
+// 0x691d00
+void* CTaskComplexGoToPointAndStandStill::Vfunc10(void* ped) {
+    unsigned char fl = *((unsigned char*)this + 0x24);
+    if (fl & 4) {
+        if (field_8->Vfunc6(ped, 1, 0))
+            return Vfunc9(ped);
+        return field_8;
+    }
+    if (field_8->GetTaskType() == 0x384) {
+        if (field_c == 6)
+            Func_691970((CTaskSimpleGoToPoint*)field_8, ped, field_20, g_8b1bd8_691);
+        else if (field_c == 7)
+            Func_691970((CTaskSimpleGoToPoint*)field_8, ped, field_20, g_8a1f80_691);
+    }
+    return field_8;
+}
 
 // 0x692050
 int CTaskComplexGoToPointAiming::GetTaskType() { return 924; }
@@ -30,3 +159,6 @@ int CTaskComplexGoToPointShooting::GetTaskType() { return 901; }
 
 // 0x6925b0
 int CTaskComplexGoToPointAndStandStillAndAchieveHeading::GetTaskType() { return 904; }
+
+// emitted here with the vtable (the ctor 0x691820 is in this file)
+// 0x697770 target: ??_GCTaskComplexGoToPointAndStandStill@@UAEPAXI@Z

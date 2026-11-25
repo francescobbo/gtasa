@@ -19,7 +19,7 @@ int Func_60e980(float, int, int, int); // 0x60e980
 struct CVector;
 bool Func_583820(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 #include "Vector.h"
-bool Func_5807f0(CVector* pos, float zMin, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x5807f0 vertical line test
+bool Func_5807f0(CVector* pos, float zMin, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0 vertical line test
 CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
 
 // a sphere: centre and radius (0x41a... units)
@@ -433,7 +433,7 @@ int Func_60edf0(CVector* a, CVector* b, float maxDz, int maxSteps) {
     dir.y = b->y - a->y;
     dir.z = b->z - a->z;
     float len = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
-    float c = (float)ceil(len);
+    float c = (float)floor(len);
     int n = (int)c;
     if (n > maxSteps)
         n = maxSteps;

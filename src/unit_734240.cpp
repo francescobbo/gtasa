@@ -43,6 +43,9 @@ float Func_734240() {
     g_ccef30 = 1.2121211f;
     return static_cast<const volatile float&>(g_ccef30);
 }
+
+// 0x7342d0
+void Func_7342d0() {}
 // the last 16 positions of something moving (one every 2 s) and their times; 0x100 bytes
 struct CPosHistory_734 {
     void Add(CVector p);
@@ -153,6 +156,10 @@ void CObjGroup_734::Remove() {
     }
     b[0x79] = 0;
 }
+
+void Func_734590_734b(); // 0x734590
+// 0x734b80
+void Func_734b80() { Func_734590_734b(); }
 
 // 32 records of 0x150 at 0xccef50: active +0x78, objects created +0x79, three object counts
 // +0x7c..+0x84, id +0xa4, the objects from +0xa8

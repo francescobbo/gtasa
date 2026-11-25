@@ -2,11 +2,11 @@
 // temporary home, to be merged into the unit's file. Also CEventGlobalGroup (RTTI, vtable 0x8a4508).
 
 // CEventGroup is defined out of line in events/CEventGroup.cpp (0x4b2a30); this unit inlines its
-// ctor and dtor (0x4b31c0, 0x4b3230), so the class is repeated here with inline bodies.
+// ctor (0x4b31c0), so the class is repeated here; the dtor stays out of line (one definition).
 class CEventGroup {
 public:
     CEventGroup() {} // own default ctor: the (ped) one is out of line in CEventGroup.cpp
-    virtual ~CEventGroup() { Flush(false); }
+    virtual ~CEventGroup(); // defined in events/CEventGroup.cpp (its body, Flush(false), is inlined into 0x4b3190 / 0x4b3230 in the original)
     void Flush(bool keepScriptCommand); // 0x4b2a80
     void* field_4;     // +0x4: the owning ped
     int field_8;       // +0x8: event count

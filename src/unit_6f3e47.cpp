@@ -316,6 +316,270 @@ bool CCarGenerator_6f4::Func_6f4650(int modelId) {
     return false;
 }
 
+// ---- 0x6f4810: creates the generator's vehicle (callees by address, layouts by offset)
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
+float* FindPlayerCoorsV_6f4(float* out, int player); // 0x560ce0
+extern int gTimeMs_6f4; // 0xc0fd74
+extern ObjectPool<char[0xa18]>* gVehiclePool_6f5; // 0xc018ac
+extern unsigned char gStreamInfos_6f4[][0x14];  // 0x95c8b0 (+0 == 1: loaded)
+extern unsigned char gClockHours_6f4;           // 0xbfd4c7
+extern int gNumParkedCars_9e0be0;               // 0x9e0be0
+extern char g_95d5d0_6f4;                       // 0x95d5d0
+extern CIdNameList_6f3 gGenPlateNames_ca8978;   // 0xca8978
+struct CModelInfoV_6f4 { char pad[0x14]; float* col; char pad_18[0xc]; void* txd; char pad_28[0x14]; int vehType; char pad_40[0xd]; char cls; }; // +0x14 +0x24 +0x3c +0x4d
+extern CModelInfoV_6f4* gModelInfosV_6f4[];      // 0xb12818
+struct CPopCycle_6f4 { int ChooseCarModel(int a, int b); }; // 0x62f680
+extern CPopCycle_6f4 gPopCycle_c9bd50;          // 0xc9bd50
+int Func_585e90_6f4(CVector* p, int a);         // 0x585e90
+void RequestModel_6f4(int id, int flags);       // 0x408b00
+bool Func_4cfad0_6f4(int model);                // 0x4cfad0
+bool ProcessVerticalLine_6f4(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
+                             bool o, bool d, bool a9, int* a10); // 0x5807f0
+struct CVehMI_6f4 { void SetPlateText(const char* t); }; // 0x4d2c70
+void* VehicleNew_6f4(unsigned size);            // 0x71d270
+struct CVehCtor_6f4 {
+    char* Ctor_6fd7a0(int model, int createdBy); // 0x6fd7a0
+    char* Ctor_7032e0(int model, int createdBy); // 0x7032e0
+    char* Ctor_6f8a10(int model, int createdBy); // 0x6f8a10
+    char* Ctor_6fdb00(int model, int createdBy); // 0x6fdb00
+    char* Ctor_6ee0a0(int model, int createdBy); // 0x6ee0a0
+    char* Ctor_6ee540(int model, int createdBy); // 0x6ee540
+    char* Ctor_7054c0(int model, int createdBy); // 0x7054c0
+    char* Ctor_706300(int model, int createdBy); // 0x706300
+    char* Ctor_6def80(int model, int createdBy, bool a); // 0x6def80
+    char* Ctor_6f3a90(int model, int createdBy); // 0x6f3a90
+};
+struct CVehMisc_6f4 {
+    float Func_546c30();                         // 0x546c30
+    void Func_70ab00(unsigned char a);           // 0x70ab00
+    void SetPosn(float x, float y, float z);     // 0x421d10
+    void SetOrientation(float x, float y, float z); // 0x43bee0
+    void Func_70ffe0(int a);                     // 0x70ffe0
+};
+float Func_5829f0_6f4(float x, float y);        // 0x5829f0
+struct CNodeAddr_6f4 { CNodeAddr_6f4() {} unsigned short area, node; }; // returned through a hidden pointer
+struct CPaths_6f4 { CNodeAddr_6f4 FindNodeClosestToCoors(CVector p, unsigned char type, float r, bool a, bool b, bool c, bool d, bool e); }; // 0x453020
+extern CPaths_6f4 gPaths_9e6a90;                // 0x9e6a90
+extern char* gPathNodes_9e7294[];               // 0x9e7294 (0x1c per node: +0x10 first link, +0x18 link count bits)
+extern CNodeAddr_6f4* gPathLinks_9e74d4[];      // 0x9e74d4
+void WorldAdd_6f4(char* e);                     // 0x57c410
+void Func_422980_6f4(char* veh, int a, int b, int c, int d, int e); // 0x422980
+char* AddPed_6f4(int type, int model, CVector* p, int a); // 0x6301e0
+struct CPedAttach_6f4 { void Func_6040f0(char* veh, CVector offs, int a, float b, int c); }; // 0x6040f0
+struct CObj_b08648_6f4 { void Func_4756e0(char* ped, char a, int unused); }; // 0x4756e0 (third argument not read)
+extern CObj_b08648_6f4 gObj_b08648_6f4;         // 0xb08648
+extern unsigned gStaticGuard_cac900;            // 0xcac900
+extern CVector gStaticOffs_cac8f4;              // 0xcac8f4
+int RandomRange_6f4(int lo, int hi);            // 0x407320
+void SetClumpAlpha_6f4(void* clump, int a);     // 0x767200
+
+// 0x6f4810
+void CCarGenerator_6f4::Func_6f4810() {
+    bool night = gClockHours_6f4 > 21 || gClockHours_6f4 < 7;
+    if (!(flags & 0x10) && (night ? gNumParkedCars_9e0be0 >= 10 : gNumParkedCars_9e0be0 >= 5))
+        return;
+    int mi;
+    if (model < 0) {
+        if (model != -1 && gStreamInfos_6f4[-model][0] == 1) {
+            mi = -model;
+        } else {
+            CVector pp;
+            FindPlayerCoorsV_6f4(&pp.x, -1);
+            Func_585e90_6f4(&pp, 0);
+            mi = gPopCycle_c9bd50.ChooseCarModel(1, 1);
+            if (mi < 0)
+                return;
+            if (gModelInfosV_6f4[mi]->cls == 5)
+                return;
+            float* col = gModelInfosV_6f4[mi]->col;
+            if (col) {
+                float len = col[4] - col[1];
+                if (8.0f < len)
+                    return;
+            }
+            model = (short)-mi;
+            colour1 = colour2 = 0xff;
+        }
+        if (Func_6f4650(mi)) {
+            timer += 4;
+            return;
+        }
+    } else {
+        if (Func_6f4650(model)) {
+            timer += 4;
+            return;
+        }
+        RequestModel_6f4(model, 8);
+        mi = model;
+        if (model == 0x24c)
+            RequestModel_6f4(0xa8, 8);
+    }
+    if (gStreamInfos_6f4[mi][0] != 1)
+        return;
+    if (mi == 0x24c && model == 0x24c && g_95d5d0_6f4 != 1)
+        return;
+    char* v;
+    float z;
+    if (Func_4cfad0_6f4(mi) || mi == 0x1cc || mi == 0x1bf || mi == 0x1a1) {
+        char* mem;
+        switch (gModelInfosV_6f4[mi]->vehType) {
+        case 3:
+            mem = (char*)VehicleNew_6f4(0xa18);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6f8a10(mi, 3) : 0;
+            break;
+        case 4:
+            mem = (char*)VehicleNew_6f4(0xa04);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6fdb00(mi, 3) : 0;
+            break;
+        case 5:
+            mem = (char*)VehicleNew_6f4(0x7e8);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6f3a90(mi, 3) : 0;
+            break;
+        default:
+            gta_missing_at(0x6f4d30, "car generator: boat-path vehicle of another type (uninitialised in the original)");
+        }
+        z = (float)(this->z * 0.125);
+        if (z <= -100.0)
+            z = Func_5829f0_6f4((float)(x * 0.125), (float)(y * 0.125));
+        *(short*)(v + 0x4a6) = 0xff;
+    } else {
+        CVector pt;
+        float top = (float)(this->z * 0.125);
+        pt.x = x * 0.125;
+        pt.y = y * 0.125;
+        pt.z = top <= -100.0 ? 1000.0f : (float)(top + 1.0);
+        char cp[0x2c];
+        char* hit;
+        if (!ProcessVerticalLine_6f4(&pt, -1000.0f, cp, &hit, true, false, false, false, false, false, 0))
+            return;
+        z = *(float*)(cp + 8);
+        char name[12];
+        gGenPlateNames_ca8978.Find(this - gCarGenerators_ca8a70, name);
+        if (name[0] && gModelInfosV_6f4[mi]->txd)
+            ((CVehMI_6f4*)gModelInfosV_6f4[mi])->SetPlateText(name);
+        char* mem;
+        switch (gModelInfosV_6f4[mi]->vehType) {
+        case 1:
+            mem = (char*)VehicleNew_6f4(0x99c);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6fd7a0(mi, 3) : 0;
+            break;
+        case 2:
+            mem = (char*)VehicleNew_6f4(0x9bc);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_7032e0(mi, 3) : 0;
+            break;
+        case 3:
+            mem = (char*)VehicleNew_6f4(0xa18);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6f8a10(mi, 3) : 0;
+            break;
+        case 4:
+            mem = (char*)VehicleNew_6f4(0xa04);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6fdb00(mi, 3) : 0;
+            break;
+        case 6:
+            mem = (char*)VehicleNew_6f4(0x6ac);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_706300(mi, 3) : 0;
+            break;
+        case 9:
+            mem = (char*)VehicleNew_6f4(0x814);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6ee0a0(mi, 3) : 0;
+            v[0x614] |= 0x10; // sic: also when the pool was full
+            break;
+        case 10:
+            mem = (char*)VehicleNew_6f4(0x838);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6ee540(mi, 3) : 0;
+            v[0x614] |= 0x10; // sic
+            break;
+        case 11:
+            mem = (char*)VehicleNew_6f4(0x9f4);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_7054c0(mi, 3) : 0;
+            break;
+        default:
+            mem = (char*)VehicleNew_6f4(0x988);
+            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6def80(mi, 3, true) : 0;
+            break;
+        }
+        ((CVehMisc_6f4*)v)->Func_546c30();
+        v[0x4a8] &= 0xe7;
+        v[0x428] &= 0xbf;
+        ((CVehMisc_6f4*)v)->Func_70ab00(cp[0x25]);
+    }
+    (*(void (__thiscall**)(void*, int))(*(char**)v + 0x10))(v, 0);
+    v[0x428] &= 0xef;
+    float h = ((CVehMisc_6f4*)v)->Func_546c30();
+    h = h + z;
+    ((CVehMisc_6f4*)v)->SetPosn((float)(x * 0.125), (float)(y * 0.125), h);
+    ((CVehMisc_6f4*)v)->SetOrientation(0.0f, 0.0f, (float)(angle * 0.02454369328916073));
+    v[0x36] = (v[0x36] & 7) | 0x20;
+    *(int*)(v + 0x4f8) = 1;
+    v[0x42a] ^= ((flags >> 2) ^ v[0x42a]) & 2;
+    int join = -1;
+    if (!night && (*(short*)(v + 0x22) == 0x213 || *(short*)(v + 0x22) == 0x214)) {
+        CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+        CNodeAddr_6f4 n = gPaths_9e6a90.FindNodeClosestToCoors(*p, 0, 20.0f, false, false, false, false, true);
+        if (n.area != 0xffff) {
+            char* node = gPathNodes_9e7294[n.area] + n.node * 0x1c;
+            if (node[0x18] & 0xf) {
+                CNodeAddr_6f4 link = gPathLinks_9e74d4[n.area][*(short*)(node + 0x10)];
+                if (gPathNodes_9e7294[link.area]) {
+                    ((CVehMisc_6f4*)v)->Func_70ffe0(1);
+                    v[0x42c] |= 0x40;
+                    v[0x3d0] = 7;
+                    v[0x3ba] = 1;
+                    v[0x36] = (v[0x36] & 7) | 0x18;
+                    *(CNodeAddr_6f4*)(v + 0x390) = n;
+                    *(CNodeAddr_6f4*)(v + 0x394) = link;
+                    *(short*)(v + 0x4a6) = 0xff;
+                    flags |= 1;
+                    join = 4;
+                }
+            }
+        }
+    }
+    WorldAdd_6f4(v);
+    if (join != -1)
+        Func_422980_6f4(v, join, 0, 0, 0, 99);
+    if (mi == 0x24c && model == 0x24c && g_95d5d0_6f4 == 1) {
+        float* m = *(float**)(v + 0x14);
+        CVector r;
+        r.x = m[0] * 3.0;
+        r.y = m[1] * 3.0;
+        r.z = 3.0 * m[2];
+        CVector* p = m ? (CVector*)(m + 12) : (CVector*)(v + 4);
+        CVector at;
+        at.y = p->y - r.y;
+        at.z = p->z - r.z;
+        at.x = p->x - r.x;
+        char* ped = AddPed_6f4(4, 0xa8, &at, 0);
+        if (ped) {
+            if (!(gStaticGuard_cac900 & 1)) {
+                gStaticGuard_cac900 |= 1;
+                gStaticOffs_cac8f4.x = 0.0f;
+                gStaticOffs_cac8f4.y = 0.0f;
+                gStaticOffs_cac8f4.z = 0.6f;
+            }
+            ((CPedAttach_6f4*)ped)->Func_6040f0(v, gStaticOffs_cac8f4, 3, 0.0f, 0);
+            gObj_b08648_6f4.Func_4756e0(ped, 0, 0);
+        }
+    }
+    if (RandomRange_6f4(0, 100) < alarm)
+        *(short*)(v + 0x45c) = -1;
+    if (RandomRange_6f4(0, 100) < doorLock)
+        *(int*)(v + 0x4f8) = 2;
+    if (colour1 != 0xff && colour2 != 0xff) {
+        v[0x434] = colour1;
+        v[0x435] = colour2;
+    } else if (model < -1) {
+        colour1 = v[0x434];
+        colour2 = v[0x435];
+    }
+    SetClumpAlpha_6f4(*(void**)(v + 0x18), 0);
+    int idx = (char(*)[0xa18])v - gVehiclePool_6f5->objects;
+    vehicle = (short)(*(unsigned char*)&gVehiclePool_6f5->flags[idx] + (idx << 8));
+    if (count < -1) // sic: count is unsigned, never true
+        count--;
+    timer = gTimeMs_6f4 + 4;
+}
+
 
 
 extern ObjectPool<char[0xa18]>* gVehiclePool_6f5; // 0xc018ac
@@ -432,6 +696,68 @@ struct CHandlingMgr_6f8470 {
     void* Func_6f88f0(unsigned char index);
 };
 #define HF(p, o) (*(float*)((char*)(p) + (o)))
+
+// ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
+bool GetWaterLevel_6f8(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
+struct CMatrixCopy_6f8 { void Copy(void* m); };            // 0x5b1e10
+struct CEntityFwd_6f8 { CVector* Func_41dbf0(CVector* out); void* GetColModel(); }; // 0x41dbf0, 0x545010
+struct CFloat_6f8 {
+    void Func_6f6fe0(char* e, float buoyancy);              // 0x6f6fe0
+    void Func_6f78a0(char* e, CVector p, CVector n, int a); // 0x6f78a0
+    void Func_6f7eb0(char* e);                              // 0x6f7eb0
+    bool Func_6f6b60(char* e, CVector* force, CVector* torque); // 0x6f6b60
+    bool Process(char* e, float buoyancy, CVector* force, CVector* torque);
+};
+// the water level under the entity, then the forces: peds by their submerged fraction (+0xbc of
+// 1.9 units), others through 0x6f7eb0; true when in water (+0xba) or 0x6f6b60 says so
+// 0x6f8240
+bool CFloat_6f8::Process(char* e, float buoyancy, CVector* force, CVector* torque) {
+    char* b = (char*)this;
+    CVector* ep = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+    CVector pos = *ep;
+    float* level = (float*)(b + 0x64);
+    if (!GetWaterLevel_6f8(pos.x, pos.y, pos.z, level, (*(unsigned*)(e + 0x40) >> 27) & 1, 0))
+        return false;
+    ((CMatrixCopy_6f8*)(b + 0xc))->Copy(*(void**)(e + 0x14));
+    Func_6f6fe0(e, buoyancy);
+    if ((e[0x36] & 7) == 3) {
+        ((CEntityFwd_6f8*)e)->GetColModel();
+        CVector* p2 = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+        b[0x98] = 1;
+        float t = (float)(*level - p2->z - -1.0);
+        float* sub = (float*)(b + 0xbc);
+        *sub = (float)(t / 1.899999976158142);
+        if (1.0f < *sub)
+            *sub = 1.0f;
+        else if (0.0f > *sub) {
+            *sub = 0.0f;
+            b[0x98] = 0;
+        }
+        *(float*)(b + 0xc0) = 0.0f;
+        *(float*)(b + 0xc4) = 0.0f;
+        *(float*)(b + 0xc8) = 0.0f;
+        if (0.0f < *sub && 1.0f > *sub) {
+            CVector* p3 = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+            CVector at;
+            at.x = 0.0f;
+            at.y = 0.0f;
+            at.z = *level - p3->z;
+            CVector tmp;
+            CVector* f = ((CEntityFwd_6f8*)e)->Func_41dbf0(&tmp);
+            CVector n;
+            n.x = -f->x;
+            n.y = -f->y;
+            n.z = -f->z;
+            Func_6f78a0(e, at, n, 1);
+        }
+    } else
+        Func_6f7eb0(e);
+    float r = (float)(unsigned char)Func_6f6b60(e, force, torque);
+    if (b[0xba])
+        return true;
+    return r != 0.0f;
+}
+
 
 // index of `word` in a table of `count` fixed-width names (count if absent)
 // 0x6f8470

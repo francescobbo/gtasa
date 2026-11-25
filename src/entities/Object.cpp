@@ -256,7 +256,7 @@ extern float g_9435d8;      // 0x9435d8 0.5
 struct CObjCheck_5b6 { bool Func_468240(); }; // 0x468240
 extern unsigned g_c0fd74; // 0xc0fd74
 bool Func_5807f0_5b6(CVector* pos, float zMin, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7,
-                     bool a8, bool a9, bool a10); // 0x5807f0 vertical line test
+                     bool a8, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer) vertical line test
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
 int GetClumpPluginInt_5b6(char* obj);          // 0x767220 (the clump's alpha)
 void SetClumpPluginInt_5b6(char* obj, int v);  // 0x767200

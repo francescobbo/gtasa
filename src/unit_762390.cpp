@@ -12,6 +12,34 @@
 #include <math.h>
 #include "Pool_763530.h"
 
+extern char* gAmbientLight_76b;   // 0xd13c40
+extern char* gDirLight_76b;       // 0xd13c44
+extern float gAmbientCol_76b[4];  // 0xd13c2c
+extern char* gPointLights_d13c48[6]; // 0xd13c48
+extern int gNumPointLights_d13c60;   // 0xd13c60
+void RpLightSetColor_76b(void* light, const float* rgba); // 0x786280
+// the six point lights off
+// 0x762880
+void Func_762880() {
+    for (int i = 0; i < 6; i++)
+        gPointLights_d13c48[i][2] = 0;
+    gNumPointLights_d13c60 = 0;
+}
+
+// directional light flags off / on
+// 0x762b10
+void Func_762b10() { gDirLight_76b[2] = 0; }
+// 0x762b20
+void Func_762b20() { gDirLight_76b[2] = 1; }
+
+// the ambient light back to the time-cycle colour
+// 0x762be0
+void Func_762be0() { RpLightSetColor_76b(gAmbientLight_76b, gAmbientCol_76b); }
+// 0x762c00
+void SetAmbientColour_762c00(const float* rgba) { RpLightSetColor_76b(gAmbientLight_76b, rgba); }
+// 0x762c20
+void SetDirectionalColour_762c20(const float* rgba) { RpLightSetColor_76b(gDirLight_76b, rgba); }
+
 // Unit 0x762390-0x763a90 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
 // heap init over mem: one free block spanning it, an end marker block, the free list between the
 // sentinel nodes at +0x8 / +0x20; with lists, 0x40 size-class lists of 0x3c-byte heads (+0x38)

@@ -125,6 +125,8 @@ public:
     int GetModelIndex(); // 0x404430 m_modelIndex (sign-extended)
     bool IsInCurrentArea(); // 0x4071a0 area byte +0x2f is the current area or 13
     CVector* GetBoundCentre(CVector* out); // 0x543cd0 (name as in unit_468550.cpp)
+    char* GetColModel(); // 0x545010 a vehicle's own (0xcb9338) or the model's (+0x14)
+    void Func_545cf0();                       // 0x545cf0 clump animation step
     void GetOffset_542de0(CVector* out, CVector* v);     // 0x542de0 matrix (or simple transform) * v
     CVector* GetOffset_542e50(CVector* out, CVector* v); // 0x542e50 the same, returning out
     float GetDistanceFromCentreOfMassToBase(); // 0x546c30 deletes the rw object, drops an unused model (0x408cd0), sets the index
@@ -211,6 +213,16 @@ public:
     void Func_554180(CVector f, CVector point); // 0x554180
     bool Func_5544e0(CEntity* other, void* colPoint, float* a); // 0x5544e0
     void Func_5593d0();              // 0x5593d0
+    void Func_553f70();              // 0x553f70 gravity
+    float Func_5556a0(bool interior); // 0x5556a0 lighting from the collision and the time cycle
+    float Func_555750();             // 0x555750 that, interior by area / player, plus +0x130
+    void Func_559450();              // 0x559450
+    void Func_555b90();              // 0x555b90 air resistance
+    void Func_5543a0(CEntity* e);    // 0x5543a0 remembers a collided entity
+    void Func_5542f0();              // 0x5542f0 (instead of the physics step when standing still)
+    void Func_553a40(CVector f, CVector point); // 0x553a40 (a turn impulse at a point)
+    void Func_685fd0(CVector f, CVector point); // 0x685fd0 0x553a40 with copies of both (unit_685fca.cpp)
+    void Func_553dd0();              // 0x553dd0
     virtual void Add(); // 0x555980
     virtual void Remove(); // 0x553490
     virtual CRect* GetBoundRect(CRect* rect); // 0x555920
@@ -312,6 +324,23 @@ public:
 };
 typedef char CObject_size_check[sizeof(CObject) == 0x17c ? 1 : -1];
 
+// fields from the ctor (0x5cca20) and 0x5ccbf0 / 0x5cce80 (src/unit_5cca20.cpp); 0x19c, CObject pool slot
+class CCutsceneObject : public CObject { // vtable 0x8b3924
+public:
+    CCutsceneObject();                  // 0x5cca20
+    ~CCutsceneObject() {}               // ??_G at 0x5cce50
+    virtual void SetModelIndex(int id); // 0x5ccb80
+    virtual void Vfunc10();             // 0x5ccbf0 (follows its attachment, else moves by its speed)
+    virtual void Vfunc17();             // 0x5cce80
+    virtual bool Vfunc19();             // 0x56a040
+    virtual void Vfunc20(int a0);       // 0x569430
+    int m_attachBone;                   // +0x17c bone index (with +0x180) or an rw frame (alone)
+    CObject* m_attachTo;                // +0x180
+    CVector m_offset;                   // +0x184
+    CVector m_moved;                    // +0x190 integrated move speed
+};
+typedef char CCutsceneObject_size_check[sizeof(CCutsceneObject) == 0x19c ? 1 : -1];
+
 class CPed;
 // the ped type's acquaintance bits (5 relations), copied from 0x625370 in the CPed ctor
 struct CPedAcquaintance {
@@ -369,7 +398,16 @@ public:
     void Func_604e10();               // 0x604e10 gives the pending weapon (+0x710/+0x714) once its models are in
     void Func_604eb0(int type, int ammo); // 0x604eb0 sets the pending weapon
     void Func_5fc090(int a0);         // 0x5fc090
+    int Func_5fb010(float* dir);      // 0x5fb010 the quadrant (0 front .. 3) of the 2d direction relative to the heading
+    void Func_600090();               // 0x600090 the ped's matrix and heading from its vehicle seat
     CObject* Func_6005e0(int model, char replace); // 0x6005e0 a new object held by the ped
+    void Func_5fd7b0();               // 0x5fd7b0 move speed towards the wanted one (+0x550)
+    void Func_5fdc70();               // 0x5fdc70 in water (buoyancy, in-water event)
+    void Func_5fbef0(CVector* pos, int bone, bool b); // 0x5fbef0 (a bone position, pos in/out)
+    void Func_601ba0();               // 0x601ba0
+    void Func_600f10();               // 0x600f10
+    void Func_601700(int foot, int a); // 0x601700 (a footstep: 1 left / 0 right)
+    CVector* GetBonePosition_600510(CVector* out, int bone, bool update); // 0x600510
     unsigned char GetWeaponSkill(int type); // 0x5ff890 (name from use: the skill argument of 0x7771e0)
     void Func_5ff940(int a0, char a1); // 0x5ff940
     void Func_5ff6a0(int model);      // 0x5ff6a0
@@ -383,9 +421,9 @@ public:
     int Func_602910();                // 0x602910
     unsigned char Func_602970();      // 0x602970 the current weapon's skill
     void Func_603e00(float a0);       // 0x603e00
-    void Func_6005e0(int model, bool a1); // 0x6005e0 (a held object model)
     bool Func_5fbea0();               // 0x5fbea0 (members failing it leave their group)
     bool IsPlayer();                  // 0x5fb9a0 m_pedType 0 or 1 (name from behaviour)
+    void Func_604310();               // 0x604310 (when +0xfc is set, 0x68eae0)
     int Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138
@@ -492,10 +530,13 @@ public:
     void Func_626cd0();                     // 0x626cd0
     char* Func_6260e0();                    // 0x6260e0 the player's pad
     void Func_626880();                     // 0x626880
+    void Func_6275f0();                     // 0x6275f0
+    void Func_626b60(int a0);               // 0x626b60
 };
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
+    CVehicle(unsigned char createdBy); // 0x710170
     void Func_70b3a0(CPed* p);          // 0x70b3a0
     void Func_70b4e0(CPed* p, int seat); // 0x70b4e0
     void Func_70d1d0(unsigned char n);   // 0x70d1d0
@@ -503,7 +544,15 @@ public:
     bool Func_70c4c0();                 // 0x70c4c0
     bool Func_70f710();                 // 0x70f710
     bool Func_70be30();                 // 0x70be30
+    void Func_70bf30();                 // 0x70bf30
+    void Func_70c310();                 // 0x70c310
+    void Func_70cb20();                 // 0x70cb20
+    void Func_70cb80();                 // 0x70cb80
+    bool Func_7124a0();                 // 0x7124a0
     bool Func_70be70();                 // 0x70be70
+    bool Func_450e40();                 // 0x450e40
+    int Func_70b040();                  // 0x70b040
+    void Func_712740(int a0, float a1, float a2, float a3, float a4); // 0x712740
     virtual ~CVehicle();
     virtual void SetModelIndex(int id); // 0x710b50
     virtual void DeleteRwObject(); // 0x7104a0
@@ -606,11 +655,30 @@ public:
     virtual float Vfunc63(int a0); // 0x6d3f50
     virtual void Vfunc64(); // 0x5f04e0
     virtual void Vfunc65(); // 0x5ee450
-    virtual void Vfunc66(int a0); // 0x6e2e00
+    virtual bool Vfunc66(int* flags); // 0x6e2e00 (ProcessControl returns when it does)
     virtual void Vfunc67(); // 0x6d06e0
     virtual void Vfunc68(); // 0x6d65d0
     virtual void Vfunc69(); // 0x6d2340
     virtual void Vfunc70(); // 0x6de250
+    void Func_6d15a0();     // 0x6d15a0 slot 54 when +0x3db & 3 and not 0x450e40
+    // called from ProcessControl (0x6dfe40)
+    void Func_6ce1a0();     // 0x6ce1a0
+    bool Func_6cef60(float a0); // 0x6cef60
+    void Func_6d1620();     // 0x6d1620
+    void Func_6d17f0();     // 0x6d17f0
+    void Func_6d1c20(int a0); // 0x6d1c20
+    void Func_6d1ea0();     // 0x6d1ea0
+    void Func_6d2c90(int a0, int a1, float steer, CVector* speeds, CVector* points, float traction, float accel, float brake, char a8); // 0x6d2c90 one axle
+    bool Func_6d4060();     // 0x6d4060
+    void Func_6d4cc0(CVector* pos, float imp, int weapon); // 0x6d4cc0
+    void Func_6d5000(char a0); // 0x6d5000
+    void Func_6d6d70();     // 0x6d6d70
+    void Func_6d77c0();     // 0x6d77c0
+    void Func_6dcef0();     // 0x6dcef0
+    // called from slot 66 (0x6e2e00)
+    void Func_6d2890(int* flags); // 0x6d2890
+    void Func_6dc660();     // 0x6dc660
+    short Func_6e2c30();    // 0x6e2c30
 };
 
 class CBike : public CVehicle { // vtable 0x8bc76c

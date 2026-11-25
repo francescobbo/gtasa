@@ -104,7 +104,7 @@ is `push rec; call _gta_shim; add esp,4; [mov eax,v | fldz]; ret n`; `gta_shim` 
 `SHIM <addr> <name>` on the first call of each. A shim whose address gets a definition in `src/`
 is overridden by it (build warning). Current shims: the audio engine service 0x513970 and the
 front-end sound event 0x512f80 (the audio runtime below them is not needed to draw the menu), and
-the front-end radio/stream stop 0x513cf0 and radio stop 0x5130f0 and the pre-init audio event 0x513640 / radio reset 0x512df0 called when a game starts, the loading-screen music fade 0x513ae0, and the settings save 0x590490 (it writes
+the front-end radio/stream stop 0x513cf0 and radio stop 0x5130f0 and the pre-init audio event 0x513640 / radio reset 0x512df0 called when a game starts, the loading-screen music fade 0x513ae0 and the game audio start 0x513b50 (WinMain state 9), the ped speech init 0x4f1af0 (temporary), and the settings save 0x590490 (it writes
 `gta_sa.set` under the prefix, and runs must not change files there). The HUD sub-draws of
 0x599b80 (0x5985a0, 0x598790, 0x5998d0, 0x5992a0) are shimmed too: they draw nothing needed to load. The FX system init 0x4a5030 is shimmed, and with it the entity particle effect 0x4a7a70 (2d effect type 1)
 (models\effects.fxp particle systems).

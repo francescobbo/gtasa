@@ -44,6 +44,44 @@ void CPlane::Vfunc51() { field_42a &= 0xfe; }
 // 0x6ffb30
 void Func_6ffb30() { g_cb9188 = 0; g_cb918c = 0; g_94b3e8 = 1; }
 
+#include "Pool.h"
+#include <math.h>
+extern ObjectPool<char[0xa18]>* gVehiclePool_701; // 0xc018ac
+// the number of vehicles of subclass type 3 or 4 (+0x594: helicopters and planes)
+// 0x7018c0
+int CountAircraft_7018c0() {
+    int n = 0;
+    for (int i = gVehiclePool_701->size; i != 0;) {
+        i--;
+        char* v = (char*)gVehiclePool_701->GetAt(i);
+        if (v) {
+            int t = *(int*)(v + 0x594);
+            if (t == 3 || t == 4)
+                n++;
+        }
+    }
+    return n;
+}
+
+extern CPlaceable gCamera_701; // 0xbfc448
+// whether the camera is within 200 of (-1073, -675, 50) or inside one of two x / y boxes
+// 0x701910
+bool Func_701910() {
+    CVector c = *(gCamera_701.m_matrix ? &gCamera_701.m_matrix->pos : (CVector*)&gCamera_701.m_placement);
+    CVector d;
+    d.x = (float)(c.x - -1073.0);
+    d.y = (float)(c.y - -675.0);
+    d.z = (float)(c.z - 50.0);
+    float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    if (dist < 200.0)
+        return true;
+    if (c.x > -2743.0f && c.x < -2626.0f && c.y > 1300.0f && c.y < 2200.0f)
+        return true;
+    if (c.x > -1668.0 && c.x < -1122.0f && c.y > 541.0f && c.y < 1118.0f)
+        return true;
+    return false;
+}
+
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).

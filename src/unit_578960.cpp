@@ -206,7 +206,8 @@ static inline bool NoAmbient_578e(int i) { return !gTcTable_c0f188[i] && !gTcTab
 // towards weathers 0 / 1 above 20 m for weathers 2 / 3), the extra-colour and far-clip boxes, the fades
 // (0xc0d054, 0xd0d07c, 0xd0d084), the sun direction, then 0x578ca0
 // 0x578e80
-void CalcColoursForPoint_578e80(float x, float y, float z, CColourSet_577* out) {
+void CalcColoursForPoint_578e80(CVector pos, CColourSet_577* out) {
+    float x = pos.x, y = pos.y, z = pos.z;
     CTimeCycleBox_578 *lodBox, *fc1, *fc2, *extra;
     float lodStr, fcStr1, fcStr2, extraStr;
     FindTimeCycleBox_578a30(x, y, z, &lodBox, &lodStr, true, false, 0);

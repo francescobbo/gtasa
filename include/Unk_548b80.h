@@ -5,6 +5,7 @@
 #include "Vector.h"
 struct CUnk_549a70 { // 0x28 bytes
     CUnk_549a70();  // 0x549a70
+    void Func_54a290(); // 0x54a290 per-frame update of an active record (flags bit 0)
     ~CUnk_549a70(); // 0x548b60 (empty; defined out of line in unit_5483f0.cpp)
     unsigned char flags; // +0x0 bits 2, 4 set by the ctor; 0, 1, 3 cleared
     char pad_1;
@@ -23,6 +24,8 @@ class CUnk_bff250 {
 public:
     CUnk_bff250() { Init(); }
     void Init(); // 0x548b80: every record reset, field_960 = 999999
+    void Func_54ac90(); // 0x54ac90 per-frame update (partly written, see unit_5483f0.cpp)
     CUnk_549a70 records[60]; // +0x0
     int field_960;           // +0x960
 };
+extern CUnk_bff250 g_bff250; // 0xbff250 (defined in unit_5483f0.cpp)

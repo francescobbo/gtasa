@@ -223,3 +223,11 @@ pattern was proven.
   declare plain `extern "C"`, not `dllimport`.
 - Windows API: real SDK headers (`dllimport` → `call [iat]`), as the original.
 - QuickTime: cdecl glue stubs (`mov eax,selector; jmp [dispatcher]`), declared in `include/qtml_min.h`.
+- **Early-out guards as separate `if`s; bool returns as `x ? true : false`.** Pad button readers
+  (0x5508a0, 0x551040, 0x551bf0: `cmp; je; xor al,al; ret; cmp; ...`) match only with one
+  `if (cond) return false;` per guard (not `a || b`), and `return w ? true : false;` gives the
+  `cmp word,0; setne al` form, where `return w != 0;` gives `xor eax,eax; cmp ax; setne`.
+- **Nothrow inference needs the callees in the same TU.** A static initializer (or ctor) whose callees
+  are defined earlier in the same file gets no EH frame / fewer unwind states (0x89ab30 matched only
+  with the global next to the record ctor/dtor and `Init`; an empty out-of-line dtor in the same TU
+  also drops the atexit registration, 0x899e40 needed the global in another file).

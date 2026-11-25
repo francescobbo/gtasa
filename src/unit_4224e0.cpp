@@ -1,3 +1,4 @@
+#include <math.h>
 #include "Pool.h"
 #include "Placeable.h"
 #include <string.h>
@@ -52,6 +53,65 @@ void Func_4224e0() {
 extern short gGroupCounts_4229[];            // 0xc9bfd0
 extern unsigned short gGroupModels_4229[][23]; // 0xc9c090
 extern char gStreamingLoaded_4229[][0x14];   // 0x95c8b0
+void* VehicleNew_4226(unsigned size); // 0x71d270 (vehicle pool operator new)
+// vehicle class ctors by model type (model info +0x3c); thiscall on the new memory
+struct CVehCtor_4226 {
+    char* Ctor1(int model, int createdBy);         // 0x6fd7a0
+    char* Ctor2(int model, int createdBy);         // 0x7032e0
+    char* Ctor3(int model, int createdBy);         // 0x6f8a10
+    char* Ctor4(int model, int createdBy);         // 0x6fdb00
+    char* Ctor5(int model, int createdBy);         // 0x6f3a90
+    char* Ctor6(int model, int createdBy);         // 0x706300
+    char* Ctor9(int model, int createdBy);         // 0x6ee0a0
+    char* Ctor10(int model, int createdBy);        // 0x6ee540
+    char* Ctor11(int model, int createdBy);        // 0x7054c0
+    char* CtorDefault(int model, int createdBy, int a); // 0x6def80
+};
+extern char* gModelInfos_4226[20000]; // 0xb12818
+// a new vehicle of the model's vehicle type (+0x3c), or 0 when the pool is full (types 9 and 10 get flag
+// 0x10 of +0x614, also through NULL then, sic)
+// 0x422640
+char* CreateVehicleForModel_422640(int model, int createdBy) {
+    void* m;
+    char* v;
+    switch (*(int*)(gModelInfos_4226[model] + 0x3c)) {
+    case 1:
+        m = VehicleNew_4226(0x99c);
+        return m ? ((CVehCtor_4226*)m)->Ctor1(model, createdBy) : 0;
+    case 2:
+        m = VehicleNew_4226(0x9bc);
+        return m ? ((CVehCtor_4226*)m)->Ctor2(model, createdBy) : 0;
+    case 3:
+        m = VehicleNew_4226(0xa18);
+        return m ? ((CVehCtor_4226*)m)->Ctor3(model, createdBy) : 0;
+    case 4:
+        m = VehicleNew_4226(0xa04);
+        return m ? ((CVehCtor_4226*)m)->Ctor4(model, createdBy) : 0;
+    case 5:
+        m = VehicleNew_4226(0x7e8);
+        return m ? ((CVehCtor_4226*)m)->Ctor5(model, createdBy) : 0;
+    case 6:
+        m = VehicleNew_4226(0x6ac);
+        return m ? ((CVehCtor_4226*)m)->Ctor6(model, createdBy) : 0;
+    case 9:
+        m = VehicleNew_4226(0x814);
+        v = m ? ((CVehCtor_4226*)m)->Ctor9(model, createdBy) : 0;
+        v[0x614] |= 0x10;
+        return v;
+    case 10:
+        m = VehicleNew_4226(0x838);
+        v = m ? ((CVehCtor_4226*)m)->Ctor10(model, createdBy) : 0;
+        v[0x614] |= 0x10;
+        return v;
+    case 11:
+        m = VehicleNew_4226(0x9f4);
+        return m ? ((CVehCtor_4226*)m)->Ctor11(model, createdBy) : 0;
+    default:
+        m = VehicleNew_4226(0x988);
+        return m ? ((CVehCtor_4226*)m)->CtorDefault(model, createdBy, 1) : 0;
+    }
+}
+
 // a random model of the car group that is not loaded yet (16 tries), else -1
 // 0x422ae0
 int ChooseCarModelFromGroup_422ae0(int group) {
@@ -63,6 +123,32 @@ int ChooseCarModelFromGroup_422ae0(int group) {
             return m;
     }
     return -1;
+}
+
+struct CWanted_422 {
+    int Func_57b0a0(); // 0x57b0a0 level 4 or flag 8
+    int Func_57b0c0(); // 0x57b0c0 level 5 or flag 0x10
+    int Func_57b0e0(); // 0x57b0e0 level 6 or flag 0x20
+};
+CWanted_422* FindPlayerWanted_422(int i); // 0x560f00
+extern char g_95ea0c_422, g_95def4_422, g_95eef8_422, g_95df08_422, g_95ea70_422, g_95ea84_422, g_95df1c_422;
+// 0x95ea0c, 0x95def4, 0x95eef8, 0x95df08, 0x95ea70, 0x95ea84, 0x95df1c: load states of the models below
+int GetLoadedCopCar_422(int noFifth); // 0x407ef0
+// the police car model for the wanted level: 0x1ab (1 in 3) at 4 stars, 0x1ea at 5, 0x1b0 / 0x1b1 at 6
+// when loaded, else a normal cop car
+// 0x422b70
+int ChoosePoliceCarModel_422b70(int noFifth) {
+    if (FindPlayerWanted_422(-1)->Func_57b0a0() && g_95ea0c_422 == 1 && g_95def4_422 == 1) {
+        float r = (rand() & 0xffff) * 3.0517578125e-05;
+        if ((int)(r * 3.0) == 2)
+            return 0x1ab;
+        return GetLoadedCopCar_422(noFifth);
+    }
+    if (FindPlayerWanted_422(-1)->Func_57b0c0() && g_95eef8_422 == 1 && g_95df08_422 == 1)
+        return 0x1ea;
+    if (FindPlayerWanted_422(-1)->Func_57b0e0() && g_95ea70_422 == 1 && g_95ea84_422 == 1 && g_95df1c_422 == 1)
+        return (rand() < 0x3fff) + 0x1b0;
+    return GetLoadedCopCar_422(noFifth);
 }
 
 // 0x422c70
@@ -120,8 +206,71 @@ CUnk_422467* Func_425790(CUnk_422467* p0) {
     return p0;
 }
 
+extern int g_9e0bd4_425, g_9e0bd8_425, g_9e0bdc_425, g_9e0be0_425, g_9e0be4_425; // 0x9e0bd4..0x9e0be4
+// counts per vehicle status (+0x4a4: 1..4; +0x428 bit 0 a sub-count of status 1), added or (remove) taken
+// off with a floor of 0
+// 0x4257d0
+void UpdateCarCount_4257d0(char* v, char remove) {
+    int t = (unsigned char)v[0x4a4] - 1;
+    if (!remove) {
+        switch (t) {
+        case 0:
+            if (v[0x428] & 1)
+                g_9e0bd8_425++;
+            g_9e0bd4_425++;
+            return;
+        case 1:
+            if (v[0x428] & 1) {
+                v[0x428] &= 0xfe;
+                g_9e0bd8_425--;
+            }
+            g_9e0bdc_425++;
+            return;
+        case 2:
+            g_9e0be0_425++;
+            return;
+        case 3:
+            g_9e0be4_425++;
+            return;
+        }
+        return;
+    }
+    switch (t) {
+    case 0:
+        if ((v[0x428] & 1) && --g_9e0bd8_425 < 0)
+            g_9e0bd8_425 = 0;
+        if (--g_9e0bd4_425 < 0)
+            g_9e0bd4_425 = 0;
+        break;
+    case 1:
+        if (--g_9e0bdc_425 < 0)
+            g_9e0bdc_425 = 0;
+        break;
+    case 2:
+        if (--g_9e0be0_425 < 0)
+            g_9e0be0_425 = 0;
+        break;
+    case 3:
+        if (--g_9e0be4_425 < 0)
+            g_9e0be4_425 = 0;
+        break;
+    }
+}
+
 // 0x4258f0
 bool Func_4258f0() { return false; }
+
+// a factor per value: -1 0.5, 0 0.65, 2 2.3, else 1
+// 0x425920
+float GetFactor_425920(char v) {
+    if (v == -1)
+        return 0.5f;
+    if (v == 0)
+        return 0.65f;
+    if (v != 2)
+        return 1.0f;
+    return 2.3f;
+}
 
 // 0x4259a0
 bool CUnk_422467_2::Func_4259a0(int a0) { return field_4[a0].free; }
@@ -147,5 +296,190 @@ int Func_425a40(int a0) { return g_b12818[a0]->field_14; }
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_91419c; // 0x91419c
+extern float g_c98fa0_426, g_c98fa4_426, g_c98fa8_426, g_c98fac_426; // 0xc98fa0..0xc98fac: car type weights
+extern char g_9e0ca2_426, g_9e0c83_426, g_c9d00a_426, g_c9d00c_426;    // 0x9e0ca2, 0x9e0c83, 0xc9d00a, 0xc9d00c
+extern unsigned short g_c9c598_426;  // 0xc9c598: a car model
+extern int g_abbe10_426;             // 0xabbe10: a forced car model (-1 none)
+extern unsigned char* gCurrentZoneInfo_426; // 0xc98fd8 (bytes 0..9: gang densities)
+extern unsigned short gGangCarModels_426[][23]; // 0xc9c3cc
+extern char gStreamingLoaded_426[][0x14];  // 0x95c8b0
+struct CIdList_426 { int ChooseModel(int a, int b); }; // 0x62f680
+extern CIdList_426 gAppropriateCars_426;    // 0xc9bd50
+char Func_446950_426();                     // 0x446950
+int  Func_632290_426(int gang);             // 0x632290
+int  ChoosePoliceCarModel_426(int noFifth); // 0x422b70
+static float Rand01_426() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
+// picks the model of the next random car by the type weights: a special one (0xc9c598, type 0x19), a gang
+// car of a gang present in the zone (type 0xe + gang), a cop car (type 0xd) or a normal one (type 0); -1
+// when nothing fits
+// 0x4266d0
+int ChooseCarModelToLoad_4266d0(int* type) {
+    int total = (int)(g_c98fa8_426 + g_c98fac_426 + g_c98fa4_426 + g_c98fa0_426);
+    if (total < 1)
+        return -1;
+    if (g_9e0ca2_426 && (int)(Rand01_426() * 100.0) != 0)
+        return -1;
+    float f = (float)(rand() / 32767.0 * 1.0 + 0.0);
+    float t = (float)total;
+    if (!(g_c98fac_426 / t <= f) && !g_9e0c83_426) {
+        *type = 0x19;
+        int m = g_c9c598_426;
+        if (gStreamingLoaded_426[m][0] != 1)
+            return -1;
+        return m;
+    }
+    if (f < (g_c98fa8_426 + g_c98fac_426) / t || g_9e0c83_426) {
+        unsigned char* z = gCurrentZoneInfo_426;
+        if (g_c9d00a_426)
+            return -1;
+        int sum = 0;
+        for (int i = 0; i < 10; i++)
+            sum += z[i];
+        if (!sum)
+            return -1;
+        int gang = 0;
+        int r = (int)(Rand01_426() * sum);
+        while ((int)z[gang] < r) {
+            r -= z[gang];
+            gang++;
+        }
+        if (g_9e0c83_426)
+            gang = (int)(Rand01_426() * 9.0);
+        *type = gang + 0xe;
+        if (Func_632290_426(gang) < 0)
+            return -1;
+        for (int k = 0; k < 10; k++) {
+            int i;
+            do
+                i = (int)(Rand01_426() * 23.0);
+            while (gGangCarModels_426[gang][i] == 2000);
+            if (gStreamingLoaded_426[gGangCarModels_426[gang][i]][0] == 1)
+                return gGangCarModels_426[gang][i];
+        }
+        return -1;
+    }
+    if ((g_c98fa8_426 + g_c98fac_426 + g_c98fa4_426) / t <= f) {
+        *type = 0;
+        if (g_abbe10_426 != -1)
+            return g_abbe10_426;
+        return gAppropriateCars_426.ChooseModel(1, 0);
+    }
+    if (!Func_446950_426() && !g_c9d00c_426) {
+        *type = 0xd;
+        return ChoosePoliceCarModel_426(0);
+    }
+    return -1;
+}
+
+extern unsigned char gCurrentPlayer_4269; // 0xc100bc
+extern unsigned gTimeInMs_4269;           // 0xc0fd74
+extern unsigned char gActiveCam_bfc4a1;   // 0xbfc4a1
+extern char gCams_bfc5c3[][0x238];        // 0xbfc5c3 (+0, +1, +2 of each camera: flags)
+extern float gLodMult_bfc53c;             // 0xbfc53c
+extern float g_bfcdd4_4269;               // 0xbfcdd4
+CVector* FindPlayerCentreOfWorld_4269(int player); // 0x560f20
+struct CEntity_4269 { char Func_544140(); };       // 0x544140 (visible?)
+struct CCamera_4269 { int Func_5175b0(); };        // 0x5175b0
+extern CCamera_4269 gCamera_4269;                  // 0xbfc448
+struct CVehicle_4269 { char CanBeDeleted(); };     // 0x70b150
+char Func_6f5300_4269(char* v);                   // 0x6f5300
+int  Func_767220_4269(void* rw);                   // 0x767220
+char IsPointInsideAnyGarage_4269(const CVector* p); // 0x44b7e0
+char Func_425660_4269(char* v);                    // 0x425660
+char Func_4a3b60_4269(char* v, int a);             // 0x4a3b60
+char Func_4a38e0_4269(char* v);                    // 0x4a38e0
+void WorldRemove_4269(void* e);                    // 0x57c480
+struct CEntityV_4269 { virtual void DeletingDtor(int flags); };
+static inline CVector* PosOf_4269(char* e) { return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4); }
+static void Delete_4269(char* v) {
+    WorldRemove_4269(v);
+    ((CEntityV_4269*)v)->DeletingDtor(1);
+}
+// removes a random car when it is too far from the player (45 m, or the lod distance when visible / in
+// special camera modes, 70 with 0xbfcdd4 low; scaled by its size +0x4a6), upside down, stuck or long wrecked,
+// unless it is in a garage
+// 0x426990
+void RemoveDistantCar_426990(char* v) {
+    if (v[0x485] || ((v[0x42b] & 8) && *(int*)(v + 0x41c)))
+        return;
+    if (!(v[0x428] & 8) && ((CVehicle_4269*)v)->CanBeDeleted() && !Func_6f5300_4269(v)) {
+        if ((v[0x42a] & 4) && !Func_767220_4269(*(void**)(v + 0x18))) {
+            Delete_4269(v);
+            return;
+        }
+        CVector c = *FindPlayerCentreOfWorld_4269(gCurrentPlayer_4269);
+        float dx = PosOf_4269(v)->x - c.x, dy = PosOf_4269(v)->y - c.y;
+        float dist = (float)sqrt(dy * dy + dx * dx);
+        float range;
+        char* cam = gCams_bfc5c3[gActiveCam_bfc4a1];
+        if (((CEntity_4269*)v)->Func_544140() || cam[1] || cam[2] || cam[0] || !gCamera_4269.Func_5175b0()
+            || v[0x4a4] == 3 || *(short*)(v + 0x22) == 0x1a0 || *(short*)(v + 0x22) == 0x197 || (v[0x428] & 1)
+            || (v[0x42b] & 2) || gTimeInMs_4269 < *(unsigned*)(v + 0x4d0) || (v[0x42c] & 0x40))
+            range = gLodMult_bfc53c * 170.0f;
+        else
+            range = 45.0f;
+        if (g_bfcdd4_4269 < -0.9f)
+            range = 70.0f;
+        float size = 170.0f;
+        if (size < *(short*)(v + 0x4a6))
+            size = *(short*)(v + 0x4a6);
+        if (size / 170.0f * range < dist && v[0x3ba] != 0x3b) {
+            CVector p = *PosOf_4269(v);
+            if (!IsPointInsideAnyGarage_4269(&p)) {
+                if (Func_425660_4269(v)) {
+                    v[0xb8] = 10;
+                    return;
+                }
+                if (((CEntity_4269*)v)->Func_544140()) {
+                    v[0x42a] |= 4;
+                    return;
+                }
+                Delete_4269(v);
+                return;
+            }
+        }
+        unsigned char st = (unsigned char)v[0x36] >> 3;
+        if (st == 2 && fabs(*(float*)(*(char**)(v + 0x14) + 0x28)) < 0.74f) {
+            Delete_4269(v);
+            return;
+        }
+        if ((st == 3 || st == 5) && (*(int*)(v + 0x594) == 4 || *(int*)(v + 0x594) == 3) && (*(unsigned*)(v + 0x1c) >> 4 & 1)) {
+            Delete_4269(v);
+            return;
+        }
+    }
+    unsigned char st = (unsigned char)v[0x36] >> 3;
+    // the original reuses the centre read above (stale when that block was skipped); read here again
+    CVector c = *FindPlayerCentreOfWorld_4269(gCurrentPlayer_4269);
+    if (*(int*)(v + 0x594) != 3 && *(int*)(v + 0x594) != 4 && v[0x3bb] != 0xc
+        && (st == 2 || (st == 3 && (v[0x3b9] == 0 || v[0x3b9] == 4))) && gTimeInMs_4269 - *(unsigned*)(v + 0x3b0) > 5000
+        && *(int*)(v + 0x4d0) == 0 && gTimeInMs_4269 && !((CEntity_4269*)v)->Func_544140()) {
+        CVector d;
+        d.x = PosOf_4269(v)->x - c.x;
+        d.y = PosOf_4269(v)->y - c.y;
+        d.z = PosOf_4269(v)->z - c.z;
+        if (22.0f < d.Magnitude2D() && !Func_425660_4269(v) && !(v[0x428] & 8) && ((CVehicle_4269*)v)->CanBeDeleted()
+            && !Func_4a3b60_4269(v, 1) && !Func_4a38e0_4269(v)) {
+            CVector p = *PosOf_4269(v);
+            if (!IsPointInsideAnyGarage_4269(&p)) {
+                Delete_4269(v);
+                return;
+            }
+        }
+    }
+    if (((unsigned char)v[0x36] & 0xf8) == 0x28 && *(unsigned*)(v + 0x4d8) && *(unsigned*)(v + 0x4d8) + 60000 < gTimeInMs_4269
+        && *(unsigned*)(v + 0x4d0) < gTimeInMs_4269 && !((CEntity_4269*)v)->Func_544140()) {
+        CVector d;
+        d.x = PosOf_4269(v)->x - c.x;
+        d.y = PosOf_4269(v)->y - c.y;
+        d.z = PosOf_4269(v)->z - c.z;
+        if (42.25f < d.MagnitudeSqr()) {
+            CVector p = *PosOf_4269(v);
+            if (!IsPointInsideAnyGarage_4269(&p))
+                Delete_4269(v);
+        }
+    }
+}
+
 // 0x899250 target: ??__Eg_9e0bac@@YAXXZ
 float g_9e0bac = g_91419c * 10.0; // 0x9e0bac

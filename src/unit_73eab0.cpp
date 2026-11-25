@@ -126,6 +126,11 @@ void ClearSomething_73eab0() {
     for (int i = 0; i < 32; i++)
         gTriples_cda610[i][0] = gTriples_cda610[i][1] = gTriples_cda610[i][2] = 0.0f;
 }
+extern void* g_ca3da4_73f;          // 0xca3da4
+void Func_762880_73f(void* a);      // 0x762880 (takes nothing; the caller passes one)
+// 0x73f080
+void Func_73f080() { Func_762880_73f(g_ca3da4_73f); }
+
 
 // x to the integer power n (square and multiply, in floats; negative n gives 1 / x^-n).
 // 0x73fd80
@@ -362,6 +367,8 @@ extern int gShadowGradientTo_94d364;   // 0x94d364
 struct CV3_745 { float x, y, z; };
 struct CShadowCamera_745 {
     void Destroy();               // 0x744ae0
+    void* Func_744e70(int a);     // 0x744e70
+    void* SetSize(float size);
     void* SetFrameFrom(void* obj);
     void* Create(int log2Size);
     void* MakeGradientRaster();
@@ -369,6 +376,35 @@ struct CShadowCamera_745 {
     char* texture; // +0x4 RwTexture
     CShadowCamera_745() : camera(0), texture(0) {}
 };
+void* RwCameraSetFarClipPlane_744(void* cam, float f);  // 0x822ab0
+void* RwCameraSetNearClipPlane_744(void* cam, float f); // 0x8229e0
+void* RwCameraSetViewWindow_744(void* cam, float* vw);  // 0x822c20
+// far plane 2 * size, near plane size / 1000, view window size x size; the camera
+// 0x744ba0
+void* CShadowCamera_745::SetSize(float size) {
+    RwCameraSetFarClipPlane_744(camera, (float)(size + size));
+    RwCameraSetNearClipPlane_744(camera, (float)(size * 0.001f));
+    float vw[2];
+    vw[0] = size;
+    vw[1] = size;
+    RwCameraSetViewWindow_744(camera, vw);
+    return camera;
+}
+
+void* AtomicDefaultRenderCB_744(void* atomic); // 0x77d9b0
+// renders the atomic with the default callback, keeping its own
+// 0x744d00
+void* Func_744d00(char* atomic) {
+    typedef void* (*CB)(void*);
+    CB cb = *(CB*)(atomic + 0x48);
+    *(CB*)(atomic + 0x48) = AtomicDefaultRenderCB_744;
+    AtomicDefaultRenderCB_744(atomic);
+    *(CB*)(atomic + 0x48) = cb;
+    if (!cb)
+        *(CB*)(atomic + 0x48) = AtomicDefaultRenderCB_744;
+    return atomic;
+}
+
 // the camera frame's orientation from the object's frame (position untouched); the camera
 // 0x744c00
 void* CShadowCamera_745::SetFrameFrom(void* obj) {
@@ -458,6 +494,9 @@ void* CShadowCamera_745::MakeGradientRaster() {
 
 struct CRealTimeShadow_745 {
     void Destroy(); // 0x745040
+    CShadowCamera_745* GetCam();
+    char* GetTexture();
+    void* Func_7450b0(int a);
     bool Create(bool blur, int blurPasses, bool extraBlur);
     CRealTimeShadow_745() {
         owner = 0;
@@ -480,6 +519,19 @@ struct CRealTimeShadow_745 {
     char pad_2c[0x20];
 };
 typedef char CRealTimeShadow_745_size_check[sizeof(CRealTimeShadow_745) == 0x4c ? 1 : -1];
+
+// 0x745090
+CShadowCamera_745* CRealTimeShadow_745::GetCam() { return &cam; }
+// the shadow texture: the blurred camera's with blur
+// 0x7450a0
+char* CRealTimeShadow_745::GetTexture() { return blur ? blurCam.texture : cam.texture; }
+
+// 0x7450b0
+void* CRealTimeShadow_745::Func_7450b0(int a) {
+    if (blur)
+        return blurCam.Func_744e70(a);
+    return cam.Func_744e70(a);
+}
 
 // a directional light (grey 0.8) on its own frame, the 128 camera and, with blur, the 64 one
 // 0x745b50
@@ -505,8 +557,11 @@ bool CRealTimeShadow_745::Create(bool blur_, int blurPasses_, bool extraBlur_) {
     return false;
 }
 
+
 struct CRealTimeShadowManager_745 {
     void Init();
+    void Func_746070(char* e); // 0x746070
+    void DoShadowThisFrame(char* e);
     char initialised;                // +0x0
     CRealTimeShadow_745* shadows[16]; // +0x4
     CShadowCamera_745 camA;          // +0x44
@@ -526,6 +581,28 @@ void CRealTimeShadowManager_745::Init() {
     camB.MakeGradientRaster();
     initialised = 1;
 }
+
+struct CFxSettings_746 { int GetQuality(); }; // 0x4a4ff0
+extern CFxSettings_746 gFx_b125e0_746;        // 0xb125e0
+// with shadow quality 3 (or 2 for the player ped): marks the entity's real-time shadow (+0x134)
+// for this frame, or gets it one
+// 0x7462e0
+void CRealTimeShadowManager_745::DoShadowThisFrame(char* e) {
+    bool player = false;
+    if ((e[0x36] & 7) == 3)
+        player = *(int*)(e + 0x598) == 0;
+    if (gFx_b125e0_746.GetQuality() == 3 || (gFx_b125e0_746.GetQuality() == 2 && player)) {
+        char* sh = *(char**)(e + 0x134);
+        if (sh) {
+            sh[4] = 1;
+            return;
+        }
+        Func_746070(e);
+    }
+}
+// 0x746350
+void Func_746350() {}
+
 
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
 extern int   gShadowIndices_cdb2b8[12];  // 0xcdb2b8
@@ -581,6 +658,117 @@ void Func_746e20(float x, float y, float a, float* o0, float* o1, float* o2, flo
     *o3 = *o3 * 0.5;
     *o4 = *o4 * 0.5;
     *o5 = *o5 * 0.5;
+}
+
+// permanent shadows (48 of 0x38 at 0xce5b30; gPermShadows_ce5b60 views them from +0x30)
+struct CPermShadow_74c {
+    CVector pos;        // +0x0
+    float fx, fy;       // +0xc front
+    float sx, sy;       // +0x14 side
+    float zDist;        // +0x1c
+    char pad_20[4];
+    unsigned start;     // +0x24
+    unsigned life;      // +0x28
+    void* texture;      // +0x2c
+    short intensity;    // +0x30
+    unsigned char type; // +0x32 4 / 8 petrol, 5 lit, 6 burning, 7 catching
+    unsigned char r, g, b; // +0x33
+    char pad_36[2];
+};
+typedef char CPermShadow_74c_size_check[sizeof(CPermShadow_74c) == 0x38 ? 1 : -1];
+extern CPermShadow_74c gPermShadows_ce5b30[48]; // 0xce5b30
+extern unsigned gTimeMs_74c2;      // 0xc0fd74
+extern unsigned gFrameCounter_74c; // 0xc0fd40
+bool StoreShadowToBeRendered_74c(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
+                                 float sy, short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist,
+                                 float scale, float drawDist, int a, float c); // 0x74b1d0
+struct CFireManager_74c { void StartFire(CVector p, float size, int a, int b, int time, int c, int d); }; // 0x549c30
+extern CFireManager_74c gFireManager_74c; // 0xbff250
+// draws the live ones (fading over their last quarter), drops expired ones; every 4 frames a lit
+// petrol shadow sets the nearest petrol shadow within 3 alight, and the nearest on its far side
+// 0x74c2a0
+void UpdatePermanentShadows_74c2a0() {
+    for (int i = 0; i < 48; i++) {
+        CPermShadow_74c* p = &gPermShadows_ce5b30[i];
+        unsigned char t = p->type;
+        if (!t)
+            continue;
+        unsigned age = gTimeMs_74c2 - p->start;
+        if (!(age < p->life)) {
+            p->type = 0;
+            continue;
+        }
+        bool ok;
+        unsigned q = p->life * 3 >> 2;
+        if (age < q)
+            ok = StoreShadowToBeRendered_74c(p, t, p->texture, &p->pos, p->fx, p->fy, p->sx, p->sy, p->intensity, p->r, p->g,
+                                             p->b, p->zDist, 1.0f, 40.0f, 0, 0.0f);
+        else {
+            float f = 1.0f - (float)(age - q) / (float)(p->life >> 2);
+            ok = StoreShadowToBeRendered_74c(p, t, p->texture, &p->pos, p->fx, p->fy, p->sx, p->sy,
+                                             (unsigned short)(int)(p->intensity * f), (unsigned char)(int)(p->r * f),
+                                             (unsigned char)(int)(p->g * f), (unsigned char)(int)(f * p->b), p->zDist, 1.0f,
+                                             40.0f, 0, 0.0f);
+        }
+        if (!ok && p->type != 8)
+            p->type = 0;
+    }
+    if (gFrameCounter_74c & 3)
+        return;
+    for (int i = 0; i < 48; i++) {
+        CPermShadow_74c* s = &gPermShadows_ce5b30[i];
+        if (s->type != 5)
+            continue;
+        s->type = 6;
+        s->start = gTimeMs_74c2;
+        s->life = 2000;
+        int best = -1;
+        float bd = 3.0f;
+        for (int k = 0; k < 48; k++) {
+            CPermShadow_74c* c = &gPermShadows_ce5b30[k];
+            if (c->type != 4 && c->type != 8)
+                continue;
+            CVector d;
+            d.x = s->pos.x - c->pos.x;
+            d.y = s->pos.y - c->pos.y;
+            d.z = s->pos.z - c->pos.z;
+            float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+            if (bd > dist) {
+                best = k;
+                bd = dist;
+            }
+        }
+        if (best < 0)
+            continue;
+        CPermShadow_74c* f = &gPermShadows_ce5b30[best];
+        f->type = 7;
+        gFireManager_74c.StartFire(f->pos, 1.8f, 0, 0, 2000, 0, 1);
+        float ox = f->pos.x - s->pos.x;
+        float oy = f->pos.y - s->pos.y;
+        best = -1;
+        bd = 3.0f;
+        for (int k = 0; k < 48; k++) {
+            CPermShadow_74c* c = &gPermShadows_ce5b30[k];
+            if (c->type != 4 && c->type != 8)
+                continue;
+            CVector d;
+            d.x = s->pos.x - c->pos.x;
+            d.y = s->pos.y - c->pos.y;
+            d.z = s->pos.z - c->pos.z;
+            float dist = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+            if (bd > dist && (c->pos.y - s->pos.y) * oy + (c->pos.x - s->pos.x) * ox < 0.0) {
+                best = k;
+                bd = dist;
+            }
+        }
+        if (best >= 0) {
+            gPermShadows_ce5b30[best].type = 7;
+            gFireManager_74c.StartFire(gPermShadows_ce5b30[best].pos, 1.8f, 0, 0, 2000, 0, 1);
+        }
+    }
+    for (int i = 0; i < 48; i++)
+        if (gPermShadows_ce5b30[i].type == 7)
+            gPermShadows_ce5b30[i].type = 5;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

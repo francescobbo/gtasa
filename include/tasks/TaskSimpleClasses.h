@@ -691,6 +691,9 @@ public:
         field_1c &= 0xc0;
     } // inline (out-of-line copy 0x691060)
     ~CTaskSimpleGoTo() {}
+    bool HasCircledTarget(class CPed* ped);   // 0x6910b0 flags 1|2|4|8 once on both sides in x and y
+    void Func_691170(class CPed* ped);        // 0x691170 the ped looks at a point beyond the target
+    void Func_691350(class CPed* ped);        // 0x691350 that look aborted
     int field_8;           // +0x8 move state
     CVector field_c;       // +0xc target
     float field_18;        // +0x18 radius
@@ -712,7 +715,9 @@ public:
     unsigned char bit4 : 1;
     unsigned char : 3;
     char pad_21[3];
+    CVector field_24;       // +0x24 the ped's position at the last step (0x6972c0)
 };
+typedef char CTaskSimpleGoToPoint_size_check[sizeof(CTaskSimpleGoToPoint) == 0x30 ? 1 : -1]; // new 0x30 (0x6156ba)
 
 class CTaskSimpleGoToPointFine : public CTaskSimpleGoTo { // vtable 0x8baacc
 public:
@@ -832,7 +837,28 @@ public:
 
 class CTaskSimpleHoldEntity : public CTaskSimple { // vtable 0x8bbe40
 public:
+    CTaskSimpleHoldEntity(class CEntity* e, struct CVector* offset, char bone, char flags, int animId, int animGroup, bool b); // 0x6bf5a0
+    ~CTaskSimpleHoldEntity(); // 0x6bf820
+    CTask* Clone();           // 0x6c0cf0
     int GetTaskType();
+    bool Vfunc6(void* a, int b, void* c); // 0x6c2220
+    bool Vfunc7(void* p);     // 0x6c2290
+    bool Vfunc8(void* p);     // 0x6c2720
+    class CEntity* field_8;   // +0x8 the held entity (flag 0x400 on its +0x1c while held)
+    float field_c, field_10, field_14; // +0xc offset
+    char field_18;            // +0x18 bone
+    char field_19;            // +0x19
+    char pad_1a[6];
+    int field_20;             // +0x20 anim id
+    int field_24;             // +0x24 anim group
+    int pad_28;
+    char* field_2c;           // +0x2c anim block (0x20 records at 0xbd4b90)
+    int field_30;             // +0x30
+    char field_34;            // +0x34
+    char field_35;            // +0x35 (1 from the ctor; 0: entity released by the dtor)
+    char field_36;            // +0x36
+    char pad_37;
+    class CUnk_4d8050* field_38; // +0x38 anim association
 };
 
 class CTaskSimpleHurtPedWithCar : public CTaskSimple { // vtable 0x8ba3ec

@@ -38,8 +38,8 @@ public:
     float Func_451270(int a0);
     int Func_449ea0(unsigned char a0);
     void Func_450cb0();
-    int Func_456a60(float, float, float, float, float, float, int, int, int); // 0x456a60
-    int Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7);
+    void Func_456a60(float, float, float, float, float, float, int, int, int); // 0x456a60
+    void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7);
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8

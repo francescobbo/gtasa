@@ -1,3 +1,5 @@
+
+
 #include "Placeable.h"
 #include "Vector.h"
 #include <windows.h>
@@ -11,6 +13,49 @@
 #include <stdio.h>
 #include <math.h>
 #include "List_4b0300.h"
+struct CEntityCol_70a { float* GetColModel(); }; // 0x545010 (bounding box min +0, max +0xc)
+extern float gTimeStep_70a; // 0xc0fd50
+// collision sub-steps for this frame from the distance moved (bike type 9 finer); *a0 when even the
+// widest axis moves less than its size, *a1 when between 1 and 2 sizes
+// 0x70ad60
+unsigned char CVehicle::Vfunc16(int a0, int a1) {
+    char* v = (char*)this;
+    unsigned char n = 1;
+    if (v[0x40] & 4)
+        return 1;
+    float* sp = m_moveSpeed;
+    float s2 = gTimeStep_70a * gTimeStep_70a * (sp[2] * sp[2] + sp[0] * sp[0] + sp[1] * sp[1]);
+    if (!(0.16f <= s2))
+        return n;
+    float d = sqrtf(s2);
+    if ((v[0x36] & 0xf8) == 0) {
+        if (*(int*)(v + 0x590) == 9)
+            n = (unsigned char)ceil(d / 0.15000000596046448);
+        else
+            n = (unsigned char)ceil(d / 0.20000000298023224);
+    } else if (s2 <= 0.32f)
+        n = (unsigned char)ceil(d / 0.4000000059604645);
+    else
+        n = (unsigned char)ceil(d / 0.30000001192092896);
+    float* box = ((CEntityCol_70a*)this)->GetColModel();
+    float* m = *(float**)(v + 0x14);
+    float f = gTimeStep_70a * fabsf(m[6] * sp[2] + m[4] * sp[0] + m[5] * sp[1]) / (box[4] - box[1]);
+    float g = fabsf(m[2] * sp[2] + sp[0] * m[0] + m[1] * sp[1]) * gTimeStep_70a / (box[3] - box[0]);
+    if (f <= g)
+        f = g;
+    g = fabsf(m[10] * sp[2] + sp[0] * m[8] + m[9] * sp[1]) * gTimeStep_70a / (box[5] - box[2]);
+    if (f <= g)
+        f = g;
+    if (*(int*)(v + 0x590) == 9)
+        f = f * 1.5;
+    if (1.0f <= f) {
+        if (f < 2.0f)
+            *(bool*)a1 = true;
+    } else
+        *(bool*)a0 = true;
+    return n;
+}
+
 // CVehicle placeholder views (this = vehicle); offsets from the code
 struct CVehicle_70b {
     int Func_70b040();
@@ -97,6 +142,120 @@ void CVehicle_70b3::Func_70b320() {
         (*(void (__thiscall**)(void*, int, int))(*(char**)v + 0xa4))(v, *(int*)(v + 0x4e0), 0);
 }
 
+struct CPhysForce_70b { void Func_553a40(CVector f, CVector p); void Func_685fd0(CVector f, CVector p); }; // 0x553a40, 0x685fd0
+struct CEntityRef_70b { void RegisterReference(char** ref); };                                    // 0x568e60
+struct CVehicle_70b4 { bool Func_70b3a0(char* ped); bool Func_70b4e0(char* ped, unsigned char seat); }; // 0x70b3a0
+// puts ped into passenger seat `seat` (if free) with a push on the vehicle (bikes: along their axes);
+// vehicles with flag 2 at +0x429 go through 0x70b3a0
+// 0x70b4e0
+bool CVehicle_70b4::Func_70b4e0(char* ped, unsigned char seat) {
+    char* v = (char*)this;
+    if (v[0x429] & 2)
+        return Func_70b3a0(ped);
+    float* m = *(float**)(v + 0x14);
+    if (*(int*)(v + 0x590) == 9) {
+        CVector p;
+        p.x = m[4] * -0.1;
+        p.y = m[5] * -0.1;
+        p.z = -0.1 * m[6];
+        float k = (float)(*(float*)(ped + 0x8c) * -0.019999999552965164);
+        CVector f;
+        f.x = m[8] * k;
+        f.y = m[9] * k;
+        f.z = k * m[10];
+        ((CPhysForce_70b*)v)->Func_553a40(f, p);
+    } else {
+        float* pm = *(float**)(ped + 0x14);
+        CVector p;
+        p.z = 0.0f;
+        p.y = pm[13] - m[13];
+        p.x = pm[12] - m[12];
+        CVector f;
+        f.z = (float)(*(float*)(ped + 0x8c) * -0.20000000298023224);
+        f.x = f.y = 0.0f;
+        ((CPhysForce_70b*)v)->Func_685fd0(f, p);
+    }
+    if (seat < (unsigned char)v[0x488] && ((char**)(v + 0x464))[seat] == 0) {
+        char** slot = &((char**)(v + 0x464))[seat];
+        *slot = ped;
+        ((CEntityRef_70b*)ped)->RegisterReference(slot);
+        v[0x484]++;
+        return true;
+    }
+    return false;
+}
+
+
+struct CEntityRefC_70b { void CleanUpOldReference(char** ref); }; // 0x568cf0
+struct CPlayerInfo_70b { void Func_561860(int a); char pad[0x190]; }; // 0x561860
+extern CPlayerInfo_70b gPlayers_c100d0[2];  // 0xc100d0 (+0xb8 money, +0x150 max armour)
+extern unsigned char gCurPlayer_70b;        // 0xc100bc
+char* FindPlayerPed_70b(int n);             // 0x560ee0
+void RequestModel_70b(int id, int flags);   // 0x408b00
+void Func_572cd0_70b(int a, float b);       // 0x572cd0
+struct CPedQ_70b { bool Func_5fb9a0(); bool Func_6262a0(int a, int b); }; // 0x5fb9a0, 0x6262a0
+struct CPhysMove_70b { void Func_5539e0(CVector f); };                   // 0x5539e0
+struct CVehicle_70b6 { void SetDriver_70b6c0(char* ped); };
+// the driver (+0x460, referenced); with flag 0x80 at +0x428 and the player entering: the vehicle's
+// one-time reward (health, money, armour, weapons by model); then the push of the ped getting in
+// 0x70b6c0
+void CVehicle_70b6::SetDriver_70b6c0(char* ped) {
+    char* v = (char*)this;
+    char** drv = (char**)(v + 0x460);
+    if (*drv)
+        ((CEntityRefC_70b*)*drv)->CleanUpOldReference(drv);
+    *drv = ped;
+    ((CEntityRef_70b*)ped)->RegisterReference(drv);
+    if ((v[0x428] & 0x80) && ped == FindPlayerPed_70b(-1)) {
+        v[0x428] &= 0x7f;
+        switch (*(short*)(v + 0x22)) {
+        case 0x1a0:
+            gPlayers_c100d0[0].Func_561860(20);
+            break;
+        case 0x1a4: case 0x1b6:
+            *(int*)(gPlayers_c100d0[gCurPlayer_70b].pad + 0xb8) += 12;
+            break;
+        case 0x1ab: {
+            unsigned char mx = *(unsigned char*)(gPlayers_c100d0[0].pad + 0x150);
+            float a = *(float*)(ped + 0x548);
+            *(float*)(ped + 0x548) = a < (float)mx ? (float)mx : a;
+            break;
+        }
+        case 0x1c9:
+            if (!((CPedQ_70b*)ped)->Func_5fb9a0() || ((CPedQ_70b*)ped)->Func_6262a0(2, 1))
+                RequestModel_70b(0x14d, 2);
+            break;
+        case 0x24c:
+            Func_572cd0_70b(0xf5, 40.0f);
+            break;
+        case 0x254: case 0x255: case 0x256: case 0x257:
+            RequestModel_70b(0x15d, 2);
+            v[0x428] |= 0x80;
+            break;
+        }
+    }
+    float* m = *(float**)(v + 0x14);
+    if (*(int*)(v + 0x590) == 9) {
+        float k = (float)(*(float*)(ped + 0x8c) * -0.019999999552965164);
+        CVector f;
+        f.x = k * m[8];
+        f.y = m[9] * k;
+        f.z = k * m[10];
+        ((CPhysMove_70b*)v)->Func_5539e0(f);
+        return;
+    }
+    float* pm = *(float**)(ped + 0x14);
+    CVector p;
+    p.z = 0.0f;
+    p.y = pm[13] - m[13];
+    p.x = pm[12] - m[12];
+    CVector f;
+    f.z = (float)(*(float*)(ped + 0x8c) * -0.019999999552965164);
+    f.x = f.y = 0.0f;
+    ((CPhysForce_70b*)v)->Func_553a40(f, p);
+}
+
+
 // the driver (+0x460); without one and with +0x4a4 == 1, one created first
 // 0x70bab0
 char* CVehicle_70bb::Func_70bab0(int a, int b, int c) {
@@ -108,6 +267,50 @@ char* CVehicle_70bb::Func_70bab0(int a, int b, int c) {
     Func_631570_70b(v, 1, a, 0, b, c);
     return *(char**)(v + 0x460);
 }
+
+char* Func_631570_70bb(char* veh, int a, int b, int seat, int c, int d); // 0x631570
+struct CVehicle_70bb2 { void Func_70b630(char* ped); char* Func_70bb00(int seat, int a, int b, int c); }; // 0x70b630
+void Func_62e8f0_70b(char* ped); // 0x62e8f0
+// the passenger in `seat`, else a new one (0x631570); not for seat 0 of models 420 438 409 (removes
+// passenger 0 instead), and a new ped of the driver's or an earlier passenger's model is removed again
+// (unless of ped types 6-16, 18, 19, or 20 with a in 14..23)
+// 0x70bb00
+char* CVehicle_70bb2::Func_70bb00(int seat, int a, int b, int c) {
+    char* v = (char*)this;
+    char* p = ((char**)(v + 0x464))[seat];
+    if (p)
+        return p;
+    bool special = false;
+    short m = *(short*)(v + 0x22);
+    if (m == 0x1a4 || m == 0x1b6)
+        special = true;
+    if ((special || m == 0x199) && seat == 0) {
+        Func_70b630(*(char**)(v + 0x464));
+        return 0;
+    }
+    char* ped;
+    ped = Func_631570_70bb(v, 0, a, seat, b, c);
+    int model = *(short*)(ped + 0x22);
+    int type = *(int*)(ped + 0x598);
+    if (type == 0x12 || type == 0x13 || type == 6 || (type >= 7 && type <= 0x10) || (type == 0x14 && a >= 0xe && a <= 0x17))
+        return ped;
+    char* drv = *(char**)(v + 0x460);
+    if (drv && *(short*)(drv + 0x22) == model) {
+        Func_70b630(ped);
+        Func_62e8f0_70b(ped);
+        return 0;
+    }
+    for (int i = 0; i < seat; i++) {
+        char* q = ((char**)(v + 0x464))[i];
+        if (q && ped && q != ped && *(short*)(q + 0x22) == model) {
+            Func_70b630(ped);
+            Func_62e8f0_70b(ped);
+            ped = 0;
+        }
+    }
+    return ped;
+}
+
 
 // whether ped is one of the 8 passengers (+0x464)
 // 0x70bc60
@@ -290,6 +493,98 @@ CVehicleSub_710090::CVehicleSub_710090() {
 #undef AI
 #undef AF
 
+#include <new>
+struct CAEVehicleAudio_710 { CAEVehicleAudio_710(); char d[0x258]; }; // 0x501e80 (the vehicle's audio entity at +0x138)
+void Func_4257d0_710(CVehicle* v, int a); // 0x4257d0
+// member objects at +0x138 (audio) and +0x390 (0x710090), then the fields (layout by offset)
+// 0x710170
+CVehicle::CVehicle(unsigned char createdBy) {
+    char* v = (char*)this;
+    new (v + 0x138) CAEVehicleAudio_710;
+    new (v + 0x390) CVehicleSub_710090;
+    *(float*)(v + 0x58c) = 0.0f;
+    *(float*)(v + 0x494) = 0.0f;
+    *(unsigned*)(v + 0x1c) |= 0x200000;
+    *(float*)(v + 0x498) = 0.0f;
+    v[0x42c] &= 0xf8;
+    *(float*)(v + 0x4b8) = 0.0f;
+    *(float*)(v + 0x4bc) = 0.0f;
+    v[0x4b4] = 1;
+    v[0x36] = (v[0x36] & 0xfa) | 2;
+    v[0x4a4] = createdBy;
+    *(short*)(v + 0x45e) = 0;
+    *(int*)(v + 0x428) = 0x2000b0;
+    float r = (float)(rand() / 32767.0);
+    r = (float)((1.0 - 0.0) * r + 0.0);
+    bool b = r < 0.0f;
+    v[0x42f] &= 0xf0;
+    v[0x42c] = (unsigned char)(b << 3) | (v[0x42c] & 7);
+    *(short*)(v + 0x42d) = 0x6450;
+    Func_4257d0_710(this, 0);
+    *(float*)(v + 0x4c0) = 1000.0f;
+    *(short*)(v + 0x4a6) = 0;
+    *(int*)(v + 0x460) = 0;
+    *(int*)(v + 0x484) = 0;
+    v[0x488] = 8;
+    for (int i = 0; i < (unsigned char)v[0x488]; i++)
+        ((int*)(v + 0x464))[i] = 0;
+    v[0x4a8] &= 0xe0;
+    v[0x4a9] &= 0xf0;
+    *(int*)(v + 0x4e8) = 0;
+    *(unsigned*)(v + 0x40) |= 0x10000000;
+    *(int*)(v + 0x4e4) = 0;
+    *(int*)(v + 0x4dc) = 0;
+    *(int*)(v + 0x4e0) = 0;
+    v[0x4ac] = 0;
+    *(int*)(v + 0x4d8) = 0;
+    *(int*)(v + 0x490) = 0;
+    *(int*)(v + 0x4d4) = 0;
+    v[0x4aa] = 0;
+    *(int*)(v + 0x514) = 0;
+    *(short*)(v + 0x518) = 0;
+    v[0x4ec] = 0;
+    *(int*)(v + 0x4c4) = 0;
+    *(int*)(v + 0x4c8) = 0;
+    *(int*)(v + 0x4cc) = 0;
+    *(int*)(v + 0x4d0) = 0;
+    *(int*)(v + 0x4f8) = 1;
+    *(int*)(v + 0x4fc) = 0;
+    *(int*)(v + 0x500) = 0;
+    *(int*)(v + 0x504) = 0;
+    *(int*)(v + 0x50c) = 0;
+    *(int*)(v + 0x48c) = 0;
+    *(short*)(v + 0x511) = 0;
+    v[0x51a] = 0;
+    v[0x540] = 0;
+    v[0x56c] = 0;
+    *(int*)(v + 0x384) = 0;
+    *(int*)(v + 0x38c) = 0;
+    *(short*)(v + 0x3ba) = 0;
+    v[0x508] = (char)0xff;
+    v[0x48b] = (char)0xff;
+    *(short*)(v + 0x45c) = 0;
+    v[0x42c] &= 0x9f;
+    v[0x3db] &= 0xfb;
+    *(int*)(v + 0x3ac) = gTimeMs_710;
+    *(short*)(v + 0x59a) = -1;
+    *(short*)(v + 0x598) = -1;
+    *(int*)(v + 0x59c) = 0;
+    *(int*)(v + 0x578) = 0;
+    *(int*)(v + 0x57c) = 0;
+    *(int*)(v + 0x580) = 0;
+    *(int*)(v + 0x588) = 0;
+    for (int i = 0; i < 15; i++)
+        ((short*)(v + 0x43a))[i] = -1;
+    v[0x4a8] &= 0x9f;
+    *(float*)(v + 0x458) = 1.0f;
+    *(short*)(v + 0x489) = 0;
+    v[0x51b] = 0;
+    v[0x513] = 0;
+    *(float*)(v + 0x4b0) = (float)(rand() % 15);
+    *(unsigned*)(v + 0x430) = gTimeMs_710;
+    *(int*)(v + 0x574) = 0x48484848;
+}
+
 extern void* gModelInfos_710[];   // 0xb12818
 extern char g_bc5b34_710;         // 0xbc5b34
 extern char g_bc5b35_710;         // 0xbc5b35
@@ -345,6 +640,92 @@ struct CVehicleSlot_71c { char d[0xa18]; };
 // 0x71cf20 target: ?New@?$ObjectPool@UCVehicleSlot_71c@@@@QAEPAUCVehicleSlot_71c@@XZ
 template CVehicleSlot_71c* ObjectPool<CVehicleSlot_71c>::New();
 extern ObjectPool<CVehicleSlot_71c>* gVehiclePool_71d; // 0xc018ac
+
+// ---- CVehicle dtor (callees by address, layout by offset)
+void Func_4633e0_71c(CVehicle* v);             // 0x4633e0
+void Func_766090_71c(int slot);                // 0x766090
+struct CEntityDel_71c { void Func_543910(); }; // 0x543910
+void Func_5a52d0_71c(int type, int handle);    // 0x5a52d0
+struct CFire_71c { void Func_549220(); };      // 0x549220
+struct CFxManager_71c { void DestroyFx(void* fx); }; // 0x4b0db0
+extern CFxManager_71c gFxManager_71c;          // 0xb12650
+void RwTextureDestroy_71c(void* t);            // 0x828060
+int Func_56c110_71c(void* p);                  // 0x56c110
+struct CRec_c09ae0_71c { void Func_56c930(); char pad[0x328]; }; // 0x56c930
+extern CRec_c09ae0_71c gRecs_c09ae0_71c[];     // 0xc09ae0
+void Func_4408d0_71c(CVehicle* v, int a);      // 0x4408d0
+extern int g_9e0be8_71c;                       // 0x9e0be8
+extern int g_9e0bec_71c;                       // 0x9e0bec
+extern int g_cb92d8_71c[];                     // 0xcb92d8
+extern char gVtbl_CAEVehicleAudioEntity_8ad618[]; // 0x8ad618
+extern char gVtbl_CAEAudioEntity_8a3170[];        // 0x8a3170
+struct CAEVehAudio_71c { void Func_507550(); };   // 0x507550
+struct CAESound_71c { void Func_4fefa0(); };      // 0x4fefa0 (dtor of the member at +0x184)
+struct CAEBase_71c { void Func_4fb500(); };       // 0x4fb500 (dtor of the member at +0x8)
+// 0x71cff0
+CVehicle::~CVehicle() {
+    char* v = (char*)this;
+    Func_4633e0_71c(this);
+    *(short*)(v + 0x45c) = 0;
+    if (*(short*)(v + 0x598) != -1) {
+        *(int*)(v + 0x59c) = 0;
+        Func_766090_71c(*(short*)(v + 0x598));
+        *(short*)(v + 0x598) = -1;
+        *(short*)(v + 0x59a) = -1;
+    }
+    ((CVehicle_70b3*)this)->Func_70dcb0();
+    ((CEntityDel_71c*)this)->Func_543910();
+    int idx = (char(*)[0xa18])v - (char(*)[0xa18])gVehiclePool_71d->objects;
+    Func_5a52d0_71c(1, *(unsigned char*)&gVehiclePool_71d->flags[idx] + (idx << 8));
+    typedef void (__thiscall* VF)(void*);
+    char* drv = *(char**)(v + 0x460);
+    if (drv)
+        (*(VF*)(*(char**)drv + 0x54))(drv);
+    for (unsigned short i = 0; i < (unsigned char)v[0x488]; i++) {
+        char* p = ((char**)(v + 0x464))[i];
+        if (p)
+            (*(VF*)(*(char**)p + 0x54))(p);
+    }
+    if (*(char**)(v + 0x490)) {
+        ((CFire_71c*)*(char**)(v + 0x490))->Func_549220();
+        *(char**)(v + 0x490) = 0;
+    }
+    Func_4257d0_710(this, 1);
+    if (v[0x428] & 2) {
+        g_9e0be8_71c -= 1;
+        v[0x428] &= 0xfd;
+    }
+    if (v[0x428] & 4) {
+        g_9e0bec_71c -= 1;
+        v[0x428] &= 0xfb;
+    }
+    if (v[0x48b] > -1) {
+        g_cb92d8_71c[v[0x48b]] = 0;
+        v[0x48b] = (char)0xff;
+    }
+    for (int k = 0; k < 3; k++)
+        if (((void**)(v + 0x578))[k]) {
+            gFxManager_71c.DestroyFx(((void**)(v + 0x578))[k]);
+            ((void**)(v + 0x578))[k] = 0;
+        }
+    if (*(void**)(v + 0x588)) {
+        RwTextureDestroy_71c(*(void**)(v + 0x588));
+        *(void**)(v + 0x588) = 0;
+    }
+    int r = Func_56c110_71c(v + 0x1d);
+    if (r >= 0)
+        gRecs_c09ae0_71c[r].Func_56c930();
+    if (!(*(unsigned*)(v + 0x40) & 0x20000000) && *(float*)(v + 0x4c0) < 250.0)
+        Func_4408d0_71c(this, 0);
+    // the audio entity member (+0x138): its inline dtor
+    char* a = v + 0x138;
+    *(char**)a = gVtbl_CAEVehicleAudioEntity_8ad618;
+    if (a[0xa4])
+        ((CAEVehAudio_71c*)a)->Func_507550();
+    ((CAESound_71c*)(a + 0x184))->Func_4fefa0();
+    *(char**)a = gVtbl_CAEAudioEntity_8a3170;
+    ((CAEBase_71c*)(a + 8))->Func_4fb500();
+}
 // CVehicle's operator new: a vehicle pool slot
 // 0x71d270
 void* VehicleNew_71d270(unsigned size) { return gVehiclePool_71d->New(); }
@@ -354,6 +735,18 @@ void* VehicleNew_71d270(unsigned size) { return gVehiclePool_71d->New(); }
 struct CNode_71e570 : CPair_4b02c0 {
     CNode_71e570();
 };
+
+// whether p is a live vehicle of the pool that is a train (type 8) or has +0xb0 set
+// 0x71df70
+bool IsValidVehicle_71df70(char* p) {
+    int i = (char(*)[0xa18])p - (char(*)[0xa18])gVehiclePool_71d->objects;
+    if (i < 0 || i >= gVehiclePool_71d->size || gVehiclePool_71d->flags[i].free)
+        return false;
+    if (*(int*)(p + 0x590) == 8 || *(int*)(p + 0xb0) != 0)
+        return true;
+    return false;
+}
+
 
 // CVehicle's operator delete: back into the vehicle pool
 // 0x71d2e0

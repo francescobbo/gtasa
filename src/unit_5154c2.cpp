@@ -20,6 +20,7 @@ extern char g_bfc063; // 0xbfc063
 float Func_516610(float, int); // 0x516610
 extern float g_ccef2c; // 0xccef2c
 extern float g_ccef28; // 0xccef28
+extern char g_bfc472_516; // 0xbfc472: camera +0x2a (a cut this frame)
 
 class CUnk_5154c2 { // placeholder: class unknown (row 0x5154c2)
 public:
@@ -29,6 +30,7 @@ public:
     bool Func_516ee0();
     void Func_516200(); // 0x516200
     void Func_516290(); // 0x516290
+    void Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov); // 0x516380
     void Func_515ef0(char a0);
     float field_0; // +0x0
     float field_4; // +0x4
@@ -110,6 +112,15 @@ void Func_516050(float target, float* cur, float* speed, float accel, float damp
     *cur += *speed * step;
 }
 
+// *a back into [-pi, pi)
+// 0x516190
+void Func_516190(float* a) {
+    while (*a >= 3.1415927f)
+        *a -= 2 * 3.1415927f;
+    while (*a < -3.1415927f)
+        *a += 2 * 3.1415927f;
+}
+
 // the angle +0xbc back into [-pi, pi]
 // 0x516200
 void CUnk_5154c2::Func_516200() {
@@ -139,6 +150,44 @@ void CUnk_5154c2::Func_516290() {
     CVector right = *CrossProduct_516(&tmp, &front, &up);
     right.Normalise();
     up = *CrossProduct_516(&tmp, &right, &front);
+}
+
+// per-frame deltas against the previous call (function statics, latched on first use and reset on a
+// cut, camera +0x2a): position +0x124, target +0x130, up +0x13c, fov +0x74, heading +0x44, elev +0x40
+// 0x516380
+void CUnk_5154c2::Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov) {
+    char* this_ = (char*)this;
+    static CVector prevPos = *pos;
+    static CVector prevTarget = *target;
+    static CVector prevUp = *up;
+    static float prevHeading = *heading;
+    static float prevElev = *elev;
+    static float prevFov = *fov;
+    if (g_bfc472_516) {
+        prevPos = *pos;
+        prevTarget = *target;
+        prevUp = *up;
+    }
+    F(0x124) = pos->x - prevPos.x;
+    F(0x128) = pos->y - prevPos.y;
+    F(0x12c) = pos->z - prevPos.z;
+    F(0x130) = target->x - prevTarget.x;
+    F(0x134) = target->y - prevTarget.y;
+    F(0x138) = target->z - prevTarget.z;
+    F(0x13c) = up->x - prevUp.x;
+    F(0x140) = up->y - prevUp.y;
+    F(0x144) = up->z - prevUp.z;
+    F(0x74) = *fov - prevFov;
+    F(0x44) = *heading - prevHeading;
+    Func_516190((float*)(this_ + 0x44));
+    F(0x40) = *elev - prevElev;
+    Func_516190((float*)(this_ + 0x40));
+    prevPos = *pos;
+    prevTarget = *target;
+    prevUp = *up;
+    prevHeading = *heading;
+    prevElev = *elev;
+    prevFov = *fov;
 }
 
 // x rounded at n decimals (half away from zero at digit n + 1)
@@ -189,6 +238,20 @@ void CClass_93f2d0::Func_516700(bool a) {
     F(0x24) = 1.0f;
     if (a)
         *(int*)(GetPad(0) + 0x120) = gField_c0fd74;
+}
+
+extern float gTimeStep_5167; // 0xc0fd50
+struct CUnk_5167b0 { void Func_5167b0(); }; // placeholder: class unknown
+// +0x94 counts the ms since pad 0's +0x120 stamp last changed (latched in +0x90)
+// 0x5167b0
+void CUnk_5167b0::Func_5167b0() {
+    char* this_ = (char*)this;
+    if (D(0x90) == *(int*)(GetPad(0) + 0x120)) {
+        D(0x94) += (int)(gTimeStep_5167 / 50.0 * 1000.0);
+        return;
+    }
+    D(0x90) = *(int*)(GetPad(0) + 0x120);
+    D(0x94) = 0;
 }
 
 // 0x516ee0

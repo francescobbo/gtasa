@@ -154,6 +154,31 @@ void* Func_7617b0(void* txd) {
     return t;
 }
 
+extern char g_94d814_761;                               // 0x94d814
+void* RpAtomicResyncSphere_761(void* atomic);           // 0x77d9e0
+void* RwFrameGetLTM_761(void* frame);                   // 0x8251a0
+void* RwV3dTransformPoints_761(CVector* out, CVector* in, int n, void* m); // 0x8225a0
+// atomic callback: adds the atomic's bounding-sphere centre (world: LTM or modelling matrix of the
+// clump's frame) to *sum
+// 0x7617e0
+void* Func_7617e0(char* atomic, CVector* sum) {
+    char* clump = *(char**)(atomic + 0x3c);
+    CVector c;
+    if (g_94d814_761) {
+        if (atomic[0x4c] & 2)
+            RpAtomicResyncSphere_761(atomic);
+        RwV3dTransformPoints_761(&c, (CVector*)(atomic + 0x1c), 1, RwFrameGetLTM_761(*(void**)(clump + 4)));
+    } else {
+        if (atomic[0x4c] & 2)
+            RpAtomicResyncSphere_761(atomic);
+        RwV3dTransformPoints_761(&c, (CVector*)(atomic + 0x1c), 1, *(char**)(clump + 4) + 0x10);
+    }
+    sum->x = sum->x + c.x;
+    sum->y = c.y + sum->y;
+    sum->z = sum->z + c.z;
+    return atomic;
+}
+
 
 // depth-first search for the frame hierarchy
 // 0x7618c0

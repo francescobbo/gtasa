@@ -65,6 +65,16 @@ void* PtrNodeDoubleNew_553(unsigned size); // 0x567e70
 void PtrNodeDoubleDelete_553(void* p);     // 0x567e80
 void EntryInfoNodeDelete_553(void* p);     // 0x546e70
 extern CPtrNodeDouble_553* gMovingList_c100cc; // 0xc100cc
+struct CObj_cdb260_553 { void Func_745190(int a); }; // 0x745190
+extern CObj_cdb260_553 gObj_cdb260_553; // 0xcdb260
+struct CEntryInfoList_553 { void Flush(); }; // 0x546eb0
+// 0x553420
+CPhysical::~CPhysical() {
+    if (field_134)
+        gObj_cdb260_553.Func_745190(field_134);
+    ((CEntryInfoList_553*)&field_b0)->Flush();
+}
+
 // off every sector list (field_b0's nodes); with flag 0x100 the entity's own Remove
 // 0x553490
 void CPhysical::Remove() {
@@ -78,6 +88,96 @@ void CPhysical::Remove() {
         CPtrNodeDouble_553* n = e->node;
         if (l->first == n)
             l->first = n->next;
+        if (n->prev)
+            n->prev->next = n->next;
+        if (n->next)
+            n->next->prev = n->prev;
+        PtrNodeDoubleDelete_553(n);
+        CEntryInfoNode_553* next = e->next;
+        if ((CEntryInfoNode_553*)field_b0 == e)
+            field_b0 = (int)next;
+        if (e->prev)
+            e->prev->next = e->next;
+        if (e->next)
+            e->next->prev = e->prev;
+        EntryInfoNodeDelete_553(e);
+        e = next;
+    }
+}
+
+void* EntryInfoNodeNew_553(unsigned size); // 0x546e60
+extern CPtrNodeDouble_553* gRepeatSectors_553[16 * 16][3]; // 0xc2c5f0
+// moves the entity to the sector lists of its current bound rect, reusing its entry nodes
+// (new ones as needed, leftovers freed); with flag 0x100 the entity's own Remove and Add
+// 0x553530
+void CPhysical::Func_553530() {
+    if (m_flags & 0x100) {
+        CEntity::Remove();
+        CEntity::Add();
+        return;
+    }
+    CEntryInfoNode_553* e = (CEntryInfoNode_553*)field_b0;
+    CRect r;
+    GetBoundRect(&r);
+    int x0 = (int)(float)floor((float)(r.left / 50.0 + 60.0));
+    int x1 = (int)(float)floor((float)(r.right / 50.0 + 60.0));
+    int y1 = (int)(float)floor((float)(r.bottom / 50.0 + 60.0));
+    int y0 = (int)(float)floor((float)(r.top / 50.0 + 60.0));
+    CPtrNodeDouble_553** list = 0;
+    for (int y = y0; y <= y1; y++) {
+        for (int x = x0; x <= x1; x++) {
+            CPtrNodeDouble_553** sector = gRepeatSectors_553[(y & 15) * 16 + (x & 15)];
+            switch (m_type) {
+            case 2: list = &sector[0]; break;
+            case 3: list = &sector[1]; break;
+            case 4: list = &sector[2]; break;
+            }
+            if (!e) {
+                CPtrNodeDouble_553* n = (CPtrNodeDouble_553*)PtrNodeDoubleNew_553(0xc);
+                if (n)
+                    n->item = this;
+                else
+                    n = 0;
+                n->prev = 0;
+                n->next = *list;
+                if (*list)
+                    (*list)->prev = n;
+                *list = n;
+                CEntryInfoNode_553* ne = (CEntryInfoNode_553*)EntryInfoNodeNew_553(0x14);
+                if (ne) {
+                    ne->sector = sector;
+                    ne->list = (CPtrListDouble_553*)list;
+                    ne->node = n;
+                } else
+                    ne = 0;
+                ne->prev = 0;
+                ne->next = (CEntryInfoNode_553*)field_b0;
+                if (field_b0)
+                    ((CEntryInfoNode_553*)field_b0)->prev = ne;
+                field_b0 = (int)ne;
+            } else {
+                CPtrNodeDouble_553* n = e->node;
+                if (e->list->first == n)
+                    e->list->first = n->next;
+                if (n->prev)
+                    n->prev->next = n->next;
+                if (n->next)
+                    n->next->prev = n->prev;
+                n->prev = 0;
+                n->next = *list;
+                if (*list)
+                    (*list)->prev = n;
+                *list = n;
+                e->sector = sector;
+                e->list = (CPtrListDouble_553*)list;
+                e = e->next;
+            }
+        }
+    }
+    while (e) {
+        CPtrNodeDouble_553* n = e->node;
+        if (e->list->first == n)
+            e->list->first = n->next;
         if (n->prev)
             n->prev->next = n->next;
         if (n->next)
@@ -127,6 +227,22 @@ void CPhysical::RemoveFromMovingList() {
     field_b4 = 0;
 }
 
+// a move impulse divided by the mass (+0x8c); none with flags 0x60, no z with flag 0x80
+// 0x5539e0
+void CPhysical::Func_5539e0(CVector f) {
+    if (field_40 & 0x60)
+        return;
+    if (field_40 & 0x80)
+        f.z = 0.0f;
+    float inv = 1.0f / field_8c;
+    f.x *= inv;
+    f.y *= inv;
+    f.z *= inv;
+    m_moveSpeed[0] += f.x;
+    m_moveSpeed[1] += f.y;
+    m_moveSpeed[2] += f.z;
+}
+
 // 0x553d70
 void CPhysical::ApplyMoveSpeed() {
     if (!(field_40 & 8192) && !(field_40 & 32)) {
@@ -140,6 +256,121 @@ void CPhysical::ApplyMoveSpeed() {
     m_moveSpeed[0] = 0.0f;
 }
 extern char* gModelInfos_555[20000]; // 0xb12818
+float Func_578e10_555(); // 0x578e10
+float Func_578e30_555(); // 0x578e30
+float Func_578e50_555(); // 0x578e50
+extern float g_c0f718_555, g_c0f71c_555, g_c0f720_555; // 0xc0f718 0xc0f71c 0xc0f720
+extern float g_c0f728_555, g_c0f72c_555, g_c0f730_555; // 0xc0f728 0xc0f72c 0xc0f730
+extern float g_940060_555; // 0x940060
+extern int g_bffbe4_555; // 0xbffbe4
+CVector* Func_5b3260_553(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
+CVector* CrossProduct_553(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
+// rotates the matrix by the turn speed (+0x50) times the time step (zeroed with flag 0x2000),
+// about the centre of mass (+0xa4) unless flags 0x60
+// 0x553dd0
+void CPhysical::Func_553dd0() {
+    if (field_40 & 0x2000) {
+        field_50[2] = 0.0f;
+        field_50[1] = 0.0f;
+        field_50[0] = 0.0f;
+        return;
+    }
+    CVector w = { field_50[0] * g_c0fd50, field_50[1] * g_c0fd50, g_c0fd50 * field_50[2] };
+    CVector r, t;
+    CrossProduct_553(&r, &w, (CVector*)m_matrix);
+    m_matrix->right.x += r.x;
+    m_matrix->right.y += r.y;
+    m_matrix->right.z += r.z;
+    r = *CrossProduct_553(&t, &w, &m_matrix->up);
+    m_matrix->up.x += r.x;
+    m_matrix->up.y += r.y;
+    m_matrix->up.z += r.z;
+    r = *CrossProduct_553(&t, &w, &m_matrix->at);
+    m_matrix->at.x += r.x;
+    m_matrix->at.y += r.y;
+    m_matrix->at.z += r.z;
+    if (!(field_40 & 0x60)) {
+        CVector com = { -field_a4, -field_a8, -field_ac };
+        CVector rc, t2;
+        r = *CrossProduct_553(&t2, &w, Func_5b3260_553(&rc, m_matrix, &com));
+        m_matrix->pos.x += r.x;
+        m_matrix->pos.y += r.y;
+        m_matrix->pos.z += r.z;
+    }
+}
+
+// gravity: as a force at the (rotated) centre of mass (+0xa4) with flag 0x40, else straight on
+// the move speed z
+// 0x553f70
+void CPhysical::Func_553f70() {
+    if (!(field_40 & 2) || (field_40 & 0x20))
+        return;
+    if (field_40 & 0x40) {
+        CVector f = { 0.0f, 0.0f, (float)(g_c0fd50 * -0.008f * field_8c) };
+        CVector tmp;
+        CVector p = *Func_5b3260_553(&tmp, m_matrix, (CVector*)&field_a4);
+        Func_553b20(f, p, true);
+    } else if (m_flags & 1)
+        m_moveSpeed[2] -= g_c0fd50 * 0.008f;
+}
+
+extern int g_c0fd74_554; // 0xc0fd74
+// a collision with e: flag 0x200 and the time (+0x3c); vehicles hitting each other get +0x45c
+// 15000 if unset; with flag 0x10000000, e joins the list of up to 6 collided entities (+0xbc)
+// 0x5543a0
+void CPhysical::Func_5543a0(CEntity* e) {
+    field_40 |= 0x200;
+    field_3c = g_c0fd74_554;
+    if (m_type == 2 && e->m_type == 2) {
+        if (*(unsigned short*)((char*)this + 0x45c) == 0xffff)
+            *(unsigned short*)((char*)this + 0x45c) = 15000;
+        if (*(unsigned short*)((char*)e + 0x45c) == 0xffff)
+            *(unsigned short*)((char*)e + 0x45c) = 15000;
+    }
+    if (!((field_40 >> 28) & 1))
+        return;
+    unsigned char n = *((unsigned char*)this + 0xb9);
+    for (int i = 0; i < *((unsigned char*)this + 0xb9); i++)
+        if (field_bc[i] == (int)e)
+            return;
+    if (n < 6) {
+        field_bc[n] = (int)e;
+        (*((unsigned char*)this + 0xb9))++;
+    }
+}
+
+// the lighting from the collision (+0x12c) plus a third of the three time-cycle values; outside
+// (not interior) blended by 0x940060 with the two colour sums / 765
+// 0x5556a0
+float CPhysical::Func_5556a0(bool interior) {
+    float l = field_12c;
+    double s = Func_578e10_555();
+    s += Func_578e30_555();
+    float a = (float)((Func_578e50_555() + s) * 0.33333298563957214);
+    l += a;
+    if (!interior) {
+        float c1 = (float)((g_c0f71c_555 + g_c0f718_555 + g_c0f720_555) / 765.0);
+        float f = g_940060_555;
+        l = (f * c1 + (1.0f - f)) * l;
+        float c2 = (float)((g_c0f72c_555 + g_c0f728_555 + g_c0f730_555) / 765.0);
+        l = f * c2 + l;
+    }
+    return l;
+}
+
+// 0x555750
+float CPhysical::Func_555750() {
+    bool interior = false;
+    if (*((char*)this + 0x2f)) // area
+        interior = true;
+    else if (m_type == 3) {
+        char* pd = *(char**)((char*)this + 0x480);
+        if (pd && (g_bffbe4_555 || pd[0x86]))
+            interior = true;
+    }
+    return Func_5556a0(interior) + field_130;
+}
+
 // the square around the bounding sphere (col model radius +0x24)
 // 0x555920
 CRect* CPhysical::GetBoundRect(CRect* rect) {
@@ -201,6 +432,284 @@ void CPhysical::Add() {
                 ((CEntryInfoNode_553*)field_b0)->prev = e;
             field_b0 = (int)e;
         }
+    }
+}
+
+struct CEntityRef_559 { void CleanUpOldReference(void** ref); }; // 0x568cf0
+int ProcessColModels_557(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
+bool Func_7608f0_555(); // 0x7608f0
+extern float g_94b9e8_555; // 0x94b9e8
+// air resistance on the move (+0x44) and turn (+0x50) speeds with the coefficient +0x98: above
+// 0.1 (and not a vehicle) a plain decay, else by the speed (2.5x for some vehicles while 0x7608f0)
+// 0x555b90
+void CPhysical::Func_555b90() {
+    if (field_98 > 0.1 && m_type != 2) {
+        float f = (float)pow(field_98, g_c0fd50);
+        m_moveSpeed[0] *= f;
+        m_moveSpeed[1] *= f;
+        m_moveSpeed[2] *= f;
+        field_50[0] *= f;
+        field_50[1] *= f;
+        field_50[2] *= f;
+        return;
+    }
+    float s = (float)sqrt(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
+    s *= field_98;
+    if (Func_7608f0_555() && m_type == 2) {
+        int t = *(int*)((char*)this + 0x594);
+        if (t == 0 || t == 9)
+            s = g_94b9e8_555 * s;
+    }
+    s = 1.0f - s;
+    float f = (float)pow(s, g_c0fd50);
+    m_moveSpeed[0] *= f;
+    m_moveSpeed[1] *= f;
+    m_moveSpeed[2] *= f;
+    field_50[0] *= 0.99f;
+    field_50[1] *= 0.99f;
+    field_50[2] *= 0.99f;
+}
+
+// collision points against another entity (its matrix made if missing); both remember the hit,
+// and a building / fixed entity marks this one (0x1000)
+// 0x557c30
+int CPhysical::Vfunc22(int a0, int a1) {
+    CEntity* other = (CEntity*)a0;
+    if (!other->m_matrix) {
+        other->AllocateMatrix();
+        other->m_placement.UpdateMatrix(other->m_matrix);
+    }
+    void* col = *(char**)(gModelInfos_555[m_modelIndex] + 0x14);
+    int n = ProcessColModels_557(m_matrix, col, other->m_matrix, other->GetColModel(), (void*)a1, 0, 0, false);
+    if (n > 0) {
+        Func_5543a0(other);
+        if (other->m_type != 1)
+            ((CPhysical*)other)->Func_5543a0(this);
+        if (other->m_type == 1 || (other->m_flags & 4) || (other->m_flags & 0x40000))
+            m_flags |= 0x1000;
+    }
+    return n;
+}
+
+// a collision point (point, normal) as far as 0x5563b0 reads it here
+struct CColPoint_559 { CVector point; float pad_c; CVector normal; char rest[0x2c - 0x1c]; };
+extern float g_9400b8_558, g_9400bc_558; // 0x9400b8 0x9400bc (swing limit, rebound)
+extern float g_9408b8_558, g_9408bc_558, g_9408c4_558, g_9408c8_558, g_9408cc_558; // 0x9408b8 0x9408bc 0x9408c4 0x9408c8 0x9408cc
+void Func_552fc0_558(float step); // 0x552fc0 sets the time step (at least 1e-5)
+struct CAudio_558 { void Func_5134f0(int ev, void* entity); }; // 0x5134f0
+extern CAudio_558 gAudio_93c998_558; // 0x93c998
+// moves by the speeds over the time step. A swinging object (flag 0x20, type 4, +0x158 the rest
+// heading) stops at +-1.885 rad from it (turn speed * -0.2 on the bounce); flag 0x80 confines the
+// entity to the box 0x9408b8.. (x, y; floor z 0x9408cc), bouncing off its walls.
+// The bounded path follows the decompiler draft closely; its compares were not all re-checked.
+// 0x558b70
+void CPhysical::Func_558b70() {
+    float step = g_c0fd50;
+    unsigned f = field_40;
+    if (!(f & 0x80)) {
+        if ((f & 0x20) && m_type == 4 && *(float*)((char*)this + 0x158) > -1000.0) {
+            float rest = *(float*)((char*)this + 0x158);
+            float h = GetHeading();
+            if (h > rest + 3.1415927f)
+                h -= 2 * 3.1415927f;
+            else if (h < rest - 3.1415927f)
+                h += 2 * 3.1415927f;
+            float t = -1000.0f;
+            if (field_50[2] > 0.0f && g_c0fd50 * field_50[2] + h > g_9400bc_558 + rest)
+                t = (g_9400bc_558 + rest - h) / field_50[2];
+            else if (field_50[2] < 0.0f && g_c0fd50 * field_50[2] + h < rest - g_9400bc_558)
+                t = (rest - g_9400bc_558 - h) / field_50[2];
+            if (-g_c0fd50 < t) {
+                Func_552fc0_558(t);
+                Func_553dd0();
+                field_50[2] = g_9400b8_558 * field_50[2];
+                Func_552fc0_558(step - t);
+                field_40 |= 0x40000000;
+            }
+            ApplyMoveSpeed();
+            Func_553dd0();
+            Func_552fc0_558(step);
+            if (*(unsigned*)((char*)this + 0x140) & 0x4000) {
+                float h2 = GetHeading();
+                if (rest > h2 + 3.1415927f)
+                    h2 += 2 * 3.1415927f;
+                else if (rest < h2 - 3.1415927f)
+                    h2 -= 2 * 3.1415927f;
+                float d1 = h - rest, d2 = h2 - rest;
+                if (fabs(d1) < 0.001f)
+                    d1 = 0.0f;
+                if (fabs(d2) < 0.001f)
+                    d2 = 0.0f;
+                if (d2 * d1 < 0.0)
+                    field_50[2] = 0.0f;
+            }
+            return;
+        }
+    } else {
+        CMatrix* m = m_matrix;
+        if (f & 2) {
+            if (m_moveSpeed[2] * g_c0fd50 + m->pos.z < g_9408cc_558) {
+                m->pos.z = g_9408cc_558;
+                m_moveSpeed[0] = m_moveSpeed[1] = m_moveSpeed[2] = 0.0f;
+                field_50[0] = field_50[1] = field_50[2] = 0.0f;
+            }
+        } else {
+            float tx = 1000.0f, ty = 1000.0f;
+            float nx = m_moveSpeed[0] * g_c0fd50 + m->pos.x;
+            if (nx > g_9408b8_558 && m_moveSpeed[0] > 0.0f)
+                tx = (g_9408b8_558 - m->pos.x) / m_moveSpeed[0];
+            else if (nx < g_9408c4_558 && m_moveSpeed[0] < 0.0f)
+                tx = (g_9408c4_558 - m->pos.x) / m_moveSpeed[0];
+            float ny = m_moveSpeed[1] * g_c0fd50 + m->pos.y;
+            if (ny > g_9408bc_558 && m_moveSpeed[1] > 0.0f)
+                ty = (g_9408bc_558 - m->pos.y) / m_moveSpeed[1];
+            else if (ny < g_9408c8_558 && m_moveSpeed[1] < 0.0f)
+                ty = (g_9408c8_558 - m->pos.y) / m_moveSpeed[1];
+            float sy = g_9408bc_558 - g_9408c8_558;
+            float sx = g_9408b8_558 - g_9408c4_558;
+            CVector n = { 0.0f, 0.0f, 0.0f };
+            float impact = 0.0f, rem;
+            if (tx < ty && tx < 1000.0) {
+                impact = (float)fabs(m_moveSpeed[0]);
+                n.x = m_moveSpeed[0] <= 0.0f ? 1.0f : -1.0f;
+                Func_552fc0_558(tx);
+                ApplyMoveSpeed();
+                Func_553dd0();
+                m = m_matrix;
+                if (g_9408bc_558 - 0.06f < m->pos.y || m->pos.y < g_9408c8_558 + 0.06f
+                    || (sy < sx && m->pos.y > (g_9408c8_558 + g_9408bc_558) * 0.5f - 0.06f
+                        && m->pos.y < (g_9408c8_558 + g_9408bc_558) * 0.5f + 0.06f)) {
+                    field_40 |= 2;
+                    float v = step * m_moveSpeed[0];
+                    if (v > 0.03f)
+                        m_moveSpeed[0] = 0.03f / step;
+                    else if (v < -0.03f)
+                        m_moveSpeed[0] = -0.03f / step;
+                } else
+                    m_moveSpeed[0] *= -1.0f;
+                rem = step - tx;
+            } else {
+                if (ty >= 1000.0)
+                    goto common;
+                impact = (float)fabs(m_moveSpeed[1]);
+                n.y = m_moveSpeed[1] <= 0.0f ? 1.0f : -1.0f;
+                Func_552fc0_558(ty);
+                ApplyMoveSpeed();
+                Func_553dd0();
+                m = m_matrix;
+                if (g_9408b8_558 - 0.06f < m->pos.x || m->pos.x < g_9408c4_558 + 0.06f
+                    || (sx < sy && m->pos.x > (g_9408c4_558 + g_9408b8_558) * 0.5f - 0.06f
+                        && m->pos.x < (g_9408c4_558 + g_9408b8_558) * 0.5f + 0.06f)) {
+                    field_40 |= 2;
+                    float v = step * m_moveSpeed[1];
+                    if (v > 0.03f)
+                        m_moveSpeed[1] = 0.03f / step;
+                    else if (v < -0.03f)
+                        m_moveSpeed[1] = -0.03f / step;
+                } else
+                    m_moveSpeed[1] *= -1.0f;
+                rem = step - ty;
+            }
+            Func_552fc0_558(rem);
+            if (impact > 0.0f) {
+                float r = *(float*)(*(char**)(gModelInfos_555[m_modelIndex] + 0x14) + 0x24);
+                CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+                CColPoint_559 cp;
+                cp.point.x = p->x - r * n.x;
+                cp.point.y = p->y - r * n.y;
+                cp.point.z = p->z - (float)(r * 0.0);
+                cp.normal = n;
+                Func_5563b0(impact * 10.0f, &cp);
+                if (m_type == 4) {
+                    gAudio_93c998_558.Func_5134f0(0x3f8, this);
+                    unsigned char& b = *((unsigned char*)this + 0x148);
+                    b = (b == 0xff) * 4 + 0x32;
+                }
+            }
+        }
+    }
+common:
+    if (!(field_40 & 0x2000) && !(field_40 & 0x20)) {
+        m_matrix->pos.x = g_c0fd50 * m_moveSpeed[0] + m_matrix->pos.x;
+        m_matrix->pos.y = m_moveSpeed[1] * g_c0fd50 + m_matrix->pos.y;
+        m_matrix->pos.z = m_moveSpeed[2] * g_c0fd50 + m_matrix->pos.z;
+    } else {
+        m_moveSpeed[2] = 0.0f;
+        m_moveSpeed[1] = 0.0f;
+        m_moveSpeed[0] = 0.0f;
+    }
+    Func_553dd0();
+    if (step <= 0.00001f)
+        g_c0fd50 = 0.00001f;
+    else
+        g_c0fd50 = step;
+}
+
+// per-frame reset and the physics step: flags cleared, the touched entity (+0xdc) dropped,
+// 0x559450, then gravity (0x553f70) and 0x555b90 unless sitting on something without flag 0x40
+extern float g_9400c0_559; // 0x9400c0
+extern float g_9400c4_559; // 0x9400c4
+extern float g_9400c8_559; // 0x9400c8
+// with flag 0x80 friction against the ground under the centre (0x5563b0) and the z turn decayed;
+// then the accumulated move / turn pushes (+0x5c, +0x68) applied and cleared; a still, upright
+// vehicle of kind 9 in status 4 slows down by 0x9400c0
+// 0x559450
+void CPhysical::Func_559450() {
+    if (field_40 & 0x80) {
+        float r = *(float*)(*(char**)(gModelInfos_555[m_modelIndex] + 0x14) + 0x24);
+        float o = (float)(r * 0.0);
+        CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+        CColPoint_559 cp;
+        cp.point.x = pos->x - o;
+        cp.point.y = pos->y - o;
+        cp.point.z = pos->z - o;
+        cp.normal.x = 0.0f;
+        cp.normal.y = 0.0f;
+        cp.normal.z = 1.0f;
+        Func_5563b0((float)(g_c0fd50 * 0.001), &cp);
+        field_50[2] *= (float)pow(0.98, (double)g_c0fd50);
+    }
+    m_moveSpeed[0] += field_50[3];
+    m_moveSpeed[1] += field_50[4];
+    m_moveSpeed[2] += field_50[5];
+    field_50[0] += field_50[6];
+    field_50[1] += field_50[7];
+    field_50[2] += field_50[8];
+    for (int i = 3; i < 9; i++)
+        field_50[i] = 0.0f;
+    if (m_type == 2 && *(int*)((char*)this + 0x590) == 9 && !(field_40 & 0x80000000) && (m_typeStatus & 0xf8) == 0x20
+        && fabs(m_matrix->at.z) < 0.707f) {
+        double a = g_9400c8_559;
+        if (a * a > ((CVector*)m_moveSpeed)->MagnitudeSqr()) {
+            double b = g_9400c4_559;
+            if (b * b > ((CVector*)field_50)->MagnitudeSqr()) {
+                float f = (float)pow((double)g_9400c0_559, (double)g_c0fd50);
+                m_moveSpeed[0] *= f;
+                m_moveSpeed[1] *= f;
+                m_moveSpeed[2] *= f;
+            }
+        }
+    }
+}
+
+// 0x559670
+void CPhysical::Vfunc10() {
+    if (m_type != 3)
+        field_40 &= ~0x100u;
+    m_flags &= 0xffffef97;
+    if ((m_typeStatus & 0xf8) == 0x10)
+        return;
+    field_40 &= 0xbffffdff;
+    field_d8 = 0.0f;
+    *((unsigned char*)this + 0xb9) = 0;
+    field_f8 = 0;
+    if (field_dc)
+        ((CEntityRef_559*)field_dc)->CleanUpOldReference((void**)&field_dc);
+    field_dc = 0;
+    Func_559450();
+    if (!field_fc || (field_40 & 0x40)) {
+        Func_553f70();
+        Func_555b90();
     }
 }
 

@@ -33,6 +33,7 @@ extern short g_d0d068;                                // 0xd0d068
 struct CAudioEntity_75b {
     void Init(void* owner); // 0x50e570
     void Service();         // 0x50e5f0
+    void Func_50e410();     // 0x50e410
 };
 extern char gScriptSounds_d0c498[3][0x3cc]; // 0xd0c498
 extern int  g_c0fd74_75b;                    // 0xc0fd74
@@ -81,7 +82,22 @@ bool SetNormalisedDir_759800(CVector* v) {
     return true;
 }
 
-struct CListRec_759 { int id; char pad_4[0x10]; CListRec_759* next; }; // next at +0x14
+// a stencil-shadow record (0x1c, lists 0xd0bba4 in use / 0xd0bba0 free): entity +0 (referenced),
+// triangle count +4, kind +6 (1 vehicle, 2 object/other), +8 = 9 * triangles, +0xc, edge / vertex
+// data +0x10 (0x6c per triangle), links next +0x14 / prev +0x18. Names are placeholders.
+struct CListRec_759 {
+    int id;               // +0x0 the entity
+    short numTris;        // +0x4
+    char kind;            // +0x6
+    char pad_7;
+    int f8;               // +0x8
+    int fc;               // +0xc
+    char* data;           // +0x10
+    CListRec_759* next;   // +0x14
+    CListRec_759* prev;   // +0x18
+    void Release();
+};
+typedef char CListRec_759_size_check[sizeof(CListRec_759) == 0x1c ? 1 : -1];
 extern CListRec_759* gRecList_d0bba4; // 0xd0bba4
 // the record with that id in the 0xd0bba4 list, else 0
 // 0x759850
@@ -114,6 +130,202 @@ void MoveRec_759870(CListRec_759** from, CListRec_759** to, CListRec_759* rec) {
         *(CListRec_759**)((char*)rec->next + 0x18) = rec;
 }
 
+struct CEntityRefC_75a { void CleanUpOldReference(char** ref); }; // 0x568cf0
+void MemFree_75a(void* p);                                       // 0x778680
+extern CListRec_759* gFreeRecs_d0bba0;                           // 0xd0bba0
+// releases the record (entity reference, data at +0x10) and moves it to the free list
+// 0x75a020
+void CListRec_759::Release() {
+    CListRec_759* r = this;
+    int* f = (int*)r;
+    if (f[0])
+        ((CEntityRefC_75a*)f[0])->CleanUpOldReference((char**)r);
+    f[0] = 0;
+    ((char*)r)[6] = 0;
+    f[3] = 0;
+    f[2] = 0;
+    if (f[4]) {
+        MemFree_75a((void*)f[4]);
+        f[4] = 0;
+    }
+    MoveRec_759870(&gRecList_d0bba4, &gFreeRecs_d0bba0, r);
+}
+
+
+
+// ---- stencil shadows (0x759db0 .. 0x75ad60)
+static inline int Fl_75a(float v) { return (int)floorf(v); }
+struct CColModelS_75 { char pad[0x18]; CVector centre; float radius; char pad_28[4]; char* shadowData; }; // +0x18 +0x24 +0x2c
+struct CEntityS_75 { CColModelS_75* GetColModel(); void RegisterReference(char** ref); }; // 0x545010, 0x568e60
+CVector* MulMatVec_75(CVector* out, void* m, CVector* v);   // 0x5b3320
+void TransformSimple_75(CVector* out, void* t, CVector* v); // 0x55fe30
+// signed squared distance from p to the entity's bounding sphere (negative inside)
+static float SphereDist_75(char* e, CVector* p) {
+    CColModelS_75* col = ((CEntityS_75*)e)->GetColModel();
+    CVector c;
+    if (*(void**)(e + 0x14)) {
+        CVector l = col->centre;
+        CVector t;
+        c = *MulMatVec_75(&t, *(void**)(e + 0x14), &l);
+    } else
+        TransformSimple_75(&c, e + 4, &col->centre);
+    CVector d;
+    d.x = p->x - c.x;
+    d.y = p->y - c.y;
+    d.z = p->z - c.z;
+    float r = col->radius;
+    float len = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    float sign = 1.0f;
+    if (r > len)
+        sign = -1.0f;
+    float k = len - r;
+    return k * k * sign;
+}
+// the original has this function twice (0x759db0 for world objects, 0x759ea0 for vehicles); the entity
+// comes in eax there, here the same-file static convention
+// 0x759db0
+static float SphereDistObj_759db0(char* e, CVector* p) { return SphereDist_75(e, p); }
+// 0x759ea0
+static float SphereDistVeh_759ea0(char* e, CVector* p) { return SphereDist_75(e, p); }
+
+extern ObjectPool<char[0xa18]>* gVehiclePool_75a; // 0xc018ac
+extern int gCurrArea_75a;                         // 0xbffbe4
+extern unsigned short gScanCode_c100c0;           // 0xc100c0
+void ClearScanCodes_75a();                        // 0x57c660
+struct CPtrNode_75a { char* item; CPtrNode_75a* next; };
+extern CPtrNode_75a* gSectors_c103f0[120 * 120][2]; // 0xc103f0 (first list per sector)
+extern CPtrNode_75a* gRepeatSectors_c2c5f8[16 * 16][3]; // 0xc2c5f8
+struct CModelType_75a { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual char GetModelType(); };
+extern CModelType_75a* gModelInfos_75a[];         // 0xb12818
+void* MemAlloc_75a(unsigned size, int hint);      // 0x778660
+static inline bool EntityGone_75a(char* e) {
+    return (e[0x36] & 7) == 4 && (!((*(unsigned*)(e + 0x1c) >> 7) & 1) || ((*(unsigned*)(e + 0x140) >> 6) & 1) ||
+                                  ((*(unsigned*)(e + 0x140) >> 10) & 1));
+}
+// a free record for the entity (kind 1 world object, 2 vehicle) with room for its shadow triangles
+static void TakeRec_75a(char* e, char kind) {
+    CListRec_759* r = gFreeRecs_d0bba0;
+    char* sd = ((CEntityS_75*)e)->GetColModel()->shadowData;
+    if (sd && (sd[7] & 4)) {
+        int n = *(int*)(sd + 0x20);
+        if (n > 0) {
+            r->numTris = (short)n;
+            r->id = (int)e;
+            r->kind = kind;
+            r->fc = 0;
+            r->f8 = n * 9;
+            r->data = (char*)MemAlloc_75a(n * 9 * 12, 0);
+            ((CEntityS_75*)r->id)->RegisterReference((char**)&r->id);
+            MoveRec_759870(&gFreeRecs_d0bba0, &gRecList_d0bba4, r);
+        }
+    }
+}
+static inline bool HasShadow_75a(char* e) {
+    CColModelS_75* col = ((CEntityS_75*)e)->GetColModel();
+    return col && col->shadowData && (col->shadowData[7] & 4);
+}
+// keeps the records of entities within 50 (2500 squared) of p, drops gone or far ones, and adds
+// vehicles and world objects (model type 1, this area) near p; false when out of records. With
+// `purge` only records of gone entities are dropped.
+// 0x75a600
+bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
+    if (purge) {
+        for (CListRec_759* r = gRecList_d0bba4; r;) {
+            CListRec_759* next = r->next;
+            char* e = (char*)r->id;
+            if (!e || EntityGone_75a(e))
+                r->Release();
+            r = next;
+        }
+        return true;
+    }
+    for (CListRec_759* r = gRecList_d0bba4; r;) {
+        CListRec_759* next = r->next;
+        char* e = (char*)r->id;
+        if (!e || EntityGone_75a(e))
+            r->Release();
+        else if (r->kind == 1) {
+            if (SphereDistObj_759db0(e, p) > 2500.0f || (e[0x2f] != gCurrArea_75a && e[0x2f] != 0xd))
+                r->Release();
+        } else if (r->kind == 2) {
+            if (SphereDistVeh_759ea0(e, p) > 2500.0f)
+                r->Release();
+        }
+        r = next;
+    }
+    if (!gFreeRecs_d0bba0)
+        return true;
+    ObjectPool<char[0xa18]>* pool = gVehiclePool_75a;
+    int size = pool->size;
+    for (int i = 0; i < size; i++) {
+        char* v = (char*)pool->GetAt(i);
+        if (!v || !HasShadow_75a(v) || *(int*)(v + 0xb0) == 0 || FindRec_759850((int)v))
+            continue;
+        if (!(SphereDistVeh_759ea0(v, p) <= 2500.0f))
+            continue;
+        if (!gFreeRecs_d0bba0)
+            return false;
+        TakeRec_75a(v, 2);
+        if (!gFreeRecs_d0bba0)
+            return false;
+        pool = gVehiclePool_75a;
+    }
+    if (!gFreeRecs_d0bba0)
+        return true;
+    int xs = Fl_75a((float)((p->x - 50.0) / 50.0 + 60.0));
+    xs = xs > 0 ? xs : 0;
+    int ys = Fl_75a((float)((p->y - 50.0) / 50.0 + 60.0));
+    ys = ys > 0 ? ys : 0;
+    int xe = Fl_75a((float)((p->x + 50.0) / 50.0 + 60.0));
+    if (xe >= 0x77)
+        xe = 0x77;
+    int ye = Fl_75a((float)((p->y + 50.0) / 50.0 + 60.0));
+    if (ye >= 0x77)
+        ye = 0x77;
+    if (gScanCode_c100c0 < 0xffff)
+        gScanCode_c100c0++;
+    else {
+        ClearScanCodes_75a();
+        gScanCode_c100c0 = 1;
+    }
+    for (int y = ys; y <= ye; y++)
+        for (int x = xs; x <= xe; x++) {
+            int cx = x > 0 ? x : 0;
+            if (cx >= 0x77)
+                cx = 0x77;
+            int cy = y > 0 ? y : 0;
+            if (cy >= 0x77)
+                cy = 0x77;
+            for (int l = 0; l < 2; l++) {
+                CPtrNode_75a* n = l == 0 ? gSectors_c103f0[cx + cy * 120][0] : gRepeatSectors_c2c5f8[(y & 0xf) * 16 + (x & 0xf)][0];
+                while (n) {
+                    char* e = n->item;
+                    n = n->next;
+                    if ((*(unsigned*)(e + 0x1c) & 0x4000000) || EntityGone_75a(e) || !HasShadow_75a(e) ||
+                        *(unsigned short*)(e + 0x2c) == gScanCode_c100c0)
+                        continue;
+                    *(unsigned short*)(e + 0x2c) = gScanCode_c100c0;
+                    if (((unsigned char)e[0x2f] != gCurrArea_75a && e[0x2f] != 0xd) ||
+                        gModelInfos_75a[*(short*)(e + 0x22)]->GetModelType() != 1)
+                        continue;
+                    CListRec_759* r;
+                    for (r = gRecList_d0bba4; r; r = r->next)
+                        if ((char*)r->id == e)
+                            break;
+                    if (r)
+                        continue;
+                    if (!(SphereDistObj_759db0(e, p) <= 2500.0f))
+                        continue;
+                    if (!gFreeRecs_d0bba0)
+                        return false;
+                    TakeRec_75a(e, 1);
+                    if (!gFreeRecs_d0bba0)
+                        return false;
+                }
+            }
+        }
+    return true;
+}
 
 // three scripted sound records (0x3cc) reset, each with its audio entity at +0x32c
 // 0x75b090
@@ -137,6 +349,18 @@ void InitScriptSounds_75b090() {
         ((CAudioEntity_75b*)(r + 0x32c))->Init(r);
     }
 }
+struct CWaterJet2_75b { void Func_75b290(); }; // 0x75b290
+// the three 0xd0c498 records: audio update, then the active ones
+// 0x75bf50
+void Func_75bf50() {
+    for (int i = 0; i < 3; i++) {
+        char* r = gScriptSounds_d0c498[i];
+        ((CAudioEntity_75b*)(r + 0x32c))->Func_50e410();
+        if (*(int*)r)
+            ((CWaterJet2_75b*)r)->Func_75b290();
+    }
+}
+
 struct CFireMgr_75c { void Func_549300(CVector p, float r, float a); }; // 0x549300
 extern CFireMgr_75c gFireManager_bff250; // 0xbff250
 extern float gTimeStep_75c;              // 0xc0fd50
@@ -688,6 +912,209 @@ heatDone:
         FindPlayerPed_75d(-1); // sic: result unused
     Func_75dcf0();
     gWeatherAudio_94d6c8.Func_510a00();
+}
+
+// ---- 0x75f180: every grid cell covered by the convex hull of n points (x, y pairs), row by row,
+// passed to cb(x, y); cells queued in 0xd0d250/0xd0d260 that the scan did not reach are passed at
+// the end. Gift-wrapping hull (at most 5 points), then a scan between the left and right edges.
+float GetATanOfXY_75f(float x, float y);  // 0x54cbd0
+extern int gExtraCellsY_d0d250[4];        // 0xd0d250
+extern int gExtraCellsX_d0d260[4];        // 0xd0d260
+extern int gNumExtraCells_d0d270;         // 0xd0d270
+static inline int Fl_75f(float v) { return (int)floorf(v); }
+// 0x75f180
+void ScanPolygon_75f180(float* pts, int n, void (*cb)(int, int)) {
+    char used[5];
+    *(int*)used = 0;
+    used[4] = 0;
+    // drop duplicate points
+    for (int i = 0; i < n - 1; i++)
+        for (int j = i + 1; j < n; j++)
+            if (pts[j * 2] == pts[i * 2] && pts[j * 2 + 1] == pts[i * 2 + 1]) {
+                for (int k = j; k < n - 1; k++) {
+                    pts[k * 2] = pts[k * 2 + 2];
+                    pts[k * 2 + 1] = pts[k * 2 + 3];
+                }
+                n--;
+                j--;
+            }
+    // hull, starting at the lowest y
+    int cur = 0;
+    float minY = pts[1];
+    for (int i = 1; i < n; i++)
+        if (minY > pts[i * 2 + 1]) {
+            minY = pts[i * 2 + 1];
+            cur = i;
+        }
+    float h[10];
+    h[0] = pts[cur * 2];
+    h[1] = pts[cur * 2 + 1];
+    int nh = 1;
+    used[cur] = 1;
+    float ang = 0.0f;
+    int best = 0;
+    for (;;) {
+        float bestA = 99999.9f;
+        for (int i = 0; i < n; i++) {
+            if (i == cur)
+                continue;
+            float a = GetATanOfXY_75f(pts[i * 2] - pts[cur * 2], pts[i * 2 + 1] - pts[cur * 2 + 1]) - ang;
+            while (a < 0.0f)
+                a = (float)(a + 6.2831854820251465);
+            while (!(a < 6.2831854820251465))
+                a = (float)(a - 6.2831854820251465);
+            if (bestA > a) {
+                bestA = a;
+                best = i;
+            }
+        }
+        if (used[best])
+            break;
+        h[nh * 2] = pts[best * 2];
+        h[nh * 2 + 1] = pts[best * 2 + 1];
+        nh++;
+        used[best] = 1;
+        cur = best;
+        ang = bestA + ang;
+    }
+    if (nh < 3)
+        return;
+    // y range
+    int lo = 0;
+    float yMin = h[1], yMax = h[1];
+    for (int i = 1; i < nh; i++) {
+        if (yMin > h[i * 2 + 1]) {
+            yMin = h[i * 2 + 1];
+            lo = i;
+        } else if (yMax < h[i * 2 + 1])
+            yMax = h[i * 2 + 1];
+    }
+    int y = Fl_75f(yMin);
+    int yEnd = Fl_75f(yMax);
+    int xMin = 9999, xMax = -9999;
+    // left edge (walking backwards) and right edge (forwards) from the lowest point
+    int lc, lp = lo, k = 0;
+    do {
+        k++;
+        lc = lp;
+        lp = lc - 1;
+        if (lp < 0)
+            lp = nh - 1;
+        if ((float)xMin > h[lc * 2])
+            xMin = Fl_75f(h[lc * 2]);
+    } while (Fl_75f(h[lc * 2 + 1]) == Fl_75f(h[lp * 2 + 1]) && k < nh);
+    int rc, rn = lo;
+    k = 0;
+    do {
+        k++;
+        rc = rn;
+        rn = rc + 1;
+        if (rn == nh)
+            rn = 0;
+        if ((float)xMax < h[rc * 2])
+            xMax = Fl_75f(h[rc * 2]);
+    } while (Fl_75f(h[rc * 2 + 1]) == Fl_75f(h[rn * 2 + 1]) && k < nh);
+    float dR = (h[rn * 2] - h[rc * 2]) / (h[rn * 2 + 1] - h[rc * 2 + 1]);
+    float t = ceilf(h[rc * 2 + 1]) - h[rc * 2 + 1];
+    float xR = t * dR + h[rc * 2];
+    float dL = (h[lp * 2] - h[lc * 2]) / (h[lp * 2 + 1] - h[lc * 2 + 1]);
+    t = ceilf(h[lc * 2 + 1]) - h[lc * 2 + 1];
+    float xL = t * dL + h[lc * 2];
+    if (y != yEnd) {
+        if (0.0f > dL && xMin > Fl_75f(xL))
+            xMin = Fl_75f(xL);
+        if (0.0f <= dR && xMax < Fl_75f(xR))
+            xMax = Fl_75f(xR);
+    }
+    for (; y <= yEnd;) {
+        for (int x = xMin; x <= xMax; x++) {
+            cb(x, y);
+            for (int i = 0; i < gNumExtraCells_d0d270; i++)
+                if (x == gExtraCellsX_d0d260[i] && y == gExtraCellsY_d0d250[i]) {
+                    int last = gNumExtraCells_d0d270 - 1;
+                    if (i < last) {
+                        memmove(&gExtraCellsY_d0d250[i], &gExtraCellsY_d0d250[i + 1], (last - i) * 4);
+                        memmove(&gExtraCellsX_d0d260[i], &gExtraCellsX_d0d260[i + 1], (last - i) * 4);
+                    }
+                    gNumExtraCells_d0d270--;
+                    i = 4; // sic: ends the search
+                }
+        }
+        y++;
+        xR = dR + xR;
+        xL = dL + xL;
+        // left edge
+        if (y == Fl_75f(h[lp * 2 + 1])) {
+            if (y == yEnd) {
+                if (!(dL < 0.0f))
+                    xMin = Fl_75f(xL - dL);
+                else {
+                    do {
+                        xMin = Fl_75f(h[lp * 2]);
+                        if (--lp < 0)
+                            lp = nh - 1;
+                    } while (xMin > Fl_75f(h[lp * 2]));
+                }
+            } else {
+                int m = dL < 0.0f ? Fl_75f(h[lp * 2]) : Fl_75f(xL - dL);
+                int v;
+                do {
+                    lc = lp;
+                    lp = lc - 1;
+                    if (lp < 0)
+                        lp = nh - 1;
+                    xL = h[lc * 2];
+                    if (m > Fl_75f(xL))
+                        m = Fl_75f(xL);
+                    v = Fl_75f(h[lp * 2 + 1]);
+                } while (y == v);
+                xMin = m;
+                dL = (h[lp * 2] - h[lc * 2]) / (h[lp * 2 + 1] - h[lc * 2 + 1]);
+                t = ceilf(h[lc * 2 + 1]) - h[lc * 2 + 1];
+                xL = t * dL + xL;
+                if (0.0f > dL && m > Fl_75f(xL))
+                    xMin = Fl_75f(xL);
+            }
+        } else
+            xMin = dL < 0.0f ? Fl_75f(xL) : Fl_75f(xL - dL);
+        // right edge
+        if (y == Fl_75f(h[rn * 2 + 1])) {
+            if (y == yEnd) {
+                if (dR < 0.0f)
+                    xMax = Fl_75f(xR - dR);
+                else {
+                    do {
+                        xMax = Fl_75f(h[rn * 2]);
+                        if (++rn == nh)
+                            rn = 0;
+                    } while (xMax < Fl_75f(h[rn * 2]));
+                }
+            } else {
+                int m = dR < 0.0f ? Fl_75f(xR - dR) : Fl_75f(h[rn * 2]);
+                int v;
+                do {
+                    rc = rn;
+                    rn = rc + 1;
+                    if (rn == nh)
+                        rn = 0;
+                    xR = h[rc * 2];
+                    if (m < Fl_75f(xR))
+                        m = Fl_75f(xR);
+                    v = Fl_75f(h[rn * 2 + 1]);
+                } while (y == v);
+                xMax = m;
+                dR = (h[rn * 2] - h[rc * 2]) / (h[rn * 2 + 1] - h[rc * 2 + 1]);
+                t = ceilf(h[rc * 2 + 1]) - h[rc * 2 + 1];
+                xR = t * dR + xR;
+                if (0.0f <= dR && m < Fl_75f(xR))
+                    xMax = Fl_75f(xR);
+            }
+        } else
+            xMax = dR < 0.0f ? Fl_75f(xR - dR) : Fl_75f(xR);
+    }
+    for (int i = 0; i < gNumExtraCells_d0d270; i++)
+        cb(gExtraCellsX_d0d260[i], gExtraCellsY_d0d250[i]);
+    gNumExtraCells_d0d270 = 0;
 }
 
 extern int g_d13780; // 0xd13780

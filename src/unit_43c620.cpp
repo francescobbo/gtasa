@@ -1,3 +1,4 @@
+#include <math.h>
 #include "Pool.h"
 #include "Placeable.h"
 #include <string.h>
@@ -98,6 +99,74 @@ float Func_43ece0(float a0, float a1, float a2, float a3, float a4, float a5, fl
         return -1.0f;
     }
     return (float)(-(float)(a7 * (a0 - a4) - a6 * (a1 - a5)) / (float)(a2 * a7 - a3 * a6));
+}
+
+// an eased progress along a period: out = (1 - cos(pi t / T)) / 2; returns the position mixing a linear
+// ramp and a sine (weight w); T below 1e-5 gives out 0.5 and 0
+// 0x43ed50
+float EasedProgress_43ed50(float t, float T, float w, float* out) {
+    if (T < 9.999999747378752e-06f) {
+        *out = 0.5f;
+        return 0.0f;
+    }
+    float c = cos((float)(t / T * 3.1415927410125732));
+    *out = 0.5 - c * 0.5;
+    float s = sin((float)(t * 6.2831854820251465 / T));
+    float lin = (float)(((1.0f - (w + w)) + 1.0f) * 0.5);
+    lin = lin * t;
+    return T / 6.2831854820251465 * w * s + lin;
+}
+
+float DistToLine2D_43e(float px, float py, float dx, float dy, float qx, float qy); // 0x411460
+// a closeness score of q to the ray from p along d (2D): 1/3 behind, by the off-line distance relative
+// to |q - p| above 0.7 alignment, else from the alignment
+// 0x43ee00
+float Func_43ee00(const float* q, const float* p, float ax, float ay, float dx, float dy) {
+    float dot = dx * ax + dy * ay;
+    if (dot <= 0.0f)
+        return 0.33333331f;
+    if (0.7f < dot) {
+        float off = DistToLine2D_43e(p[0], p[1], dx, dy, q[0], q[1]);
+        float ex = q[0] - p[0], ey = q[1] - p[1];
+        float len = sqrt(ey * ey + ex * ex);
+        return off / len * 0.3333333134651184;
+    }
+    return (1.0 - dot / 0.699999988079071) * 0.3333333134651184;
+}
+
+// the length of a path from p (direction a) to q (direction d): with both ray crossing parameters positive
+// the two legs plus twice their shorter part (at most 5); else the straight distance stretched by the
+// closeness score of 0x43ee00
+// 0x43ef00
+float PathLengthEstimate_43ef00(const float* p, const float* q, float ax, float ay, float dx, float dy) {
+    float score = Func_43ee00(p, q, ax, ay, dx, dy);
+    float den = dy * ax - dx * ay;
+    float t1 = -1.0f;
+    if (den != 0.0f)
+        t1 = -((p[0] - q[0]) * dy - (p[1] - q[1]) * dx) / den;
+    den = -dx * ay - -dy * ax;
+    float t2 = -1.0f;
+    if (den != 0.0f)
+        t2 = -((q[0] - p[0]) * ay - (q[1] - p[1]) * ax) / den;
+    float a, b, c;
+    if (t1 <= 0.0f || t2 <= 0.0f) {
+        a = 0.0f;
+        b = 0.0f;
+        float ex = q[0] - p[0], ey = q[1] - p[1];
+        float len = sqrt(ey * ey + ex * ex);
+        c = len / (1.0f - score);
+    } else {
+        float m = t2;
+        if (t1 < t2)
+            m = t1;
+        c = m;
+        if (5.0 < m)
+            c = 5.0f;
+        b = t1 - c;
+        a = t2 - c;
+        c = c + c;
+    }
+    return a + b + c;
 }
 
 // 0x43f6f0

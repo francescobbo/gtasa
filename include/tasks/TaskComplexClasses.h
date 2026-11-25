@@ -764,6 +764,9 @@ public:
 class CTaskComplexGoToPointAndStandStill : public CTaskComplex { // vtable 0x8baf3c
 public:
     CTaskComplexGoToPointAndStandStill(int, int*, float, float, unsigned char, unsigned char); // 0x691820
+    ~CTaskComplexGoToPointAndStandStill() {}
+    void Func_691970(class CTaskSimpleGoToPoint* t, void* ped, float r, float r2); // 0x691970 the go-to's move state by distance
+    CTask* CreateSubTask(int type, void* ped); // 0x691a00
     int GetTaskType();
     CTask* Clone();
     void* Vfunc8(void*);

@@ -415,6 +415,236 @@ int RasterUnlock(void* unused, CRaster* r, int flags) {
     return 0;
 }
 
+static IDirect3DSurface9* RasterSurface_4d4(CRaster* top) {
+    CRasterExt* ext = (CRasterExt*)((char*)top + gRasterExtOffset);
+    IDirect3DSurface9* s;
+    if (top->type == 2)
+        return ext->field_1c ? (IDirect3DSurface9*)ext->texture : gBackBuffer;
+    if (!(ext->cube & 0xf))
+        ((IDirect3DTexture9*)ext->texture)->GetSurfaceLevel(0, &s);
+    else
+        ((IDirect3DCubeTexture9*)ext->texture)->GetCubeMapSurface((D3DCUBEMAP_FACES)(ext->cube >> 4), 0, &s);
+    return s;
+}
+// ---- raster-to-raster copies (the game's replacements called from RenderWare through 0x82bcbd).
+// The original passes the source raster / rect in esi / ebx (0x4d4780) and in ecx/edx/eax
+// (0x4d4ee0); here they are static functions with ordinary arguments.
+struct CRwRect_4d4 { int x, y, w, h; };
+extern CRaster* gDestRaster_bc60f4;   // 0xbc60f4 the destination raster (camera or texture)
+extern DWORD gCaps_d284b4;            // 0xd284b4 StretchRect filter caps
+extern char gQuadVerts_bc5e80[4 * 0x1c]; // 0xbc5e80 x, y, z, rhw, colour, u, v
+int   SetRenderTargetRaster_82e6e0(int i, CRaster* r);  // 0x82e6e0
+void  SetRenderTarget_82a760(int i, void* surface);     // 0x82a760
+void  SetDepthStencil_82a730(void* surface);            // 0x82a730
+int   BeginScene_82cb50();                              // 0x82cb50
+void  GetSamplerState_832060(int state, int* v);        // 0x832060
+void  SetSamplerState_832c70(int state, int v);         // 0x832c70
+void  GetRenderState_830b70(int state, int* v);         // 0x830b70
+void  SetRenderState_830b20(int state, unsigned v);     // 0x830b20
+void  SetAlpha_8328f0(int on);                          // 0x8328f0
+void  SetSrcBlend_832480(int v);                        // 0x832480
+void  SetDestBlend_8324d0(int v);                       // 0x8324d0
+void  DrawPrimitiveUP_830350(int type, void* verts, int count); // 0x830350
+int   RwD3D9SetTexture_832520(void* raster, unsigned stage); // 0x832520 (RenderWare)
+static CRaster* TopRaster_4d4(CRaster* r) {
+    while (r->parent != r)
+        r = r->parent;
+    return r;
+}
+static void SetVertex_4d4(int i, float x, float y, float u, float v) {
+    float* p = (float*)(gQuadVerts_bc5e80 + i * 0x1c);
+    p[0] = x;
+    p[1] = y;
+    p[2] = 0.0f;
+    p[3] = 1.0f;
+    *(int*)&p[4] = -1;
+    p[5] = u;
+    p[6] = v;
+}
+// draws the source raster as a textured quad into the destination (the rect's size with scaled,
+// else the source's), or StretchRect's it when the destination isn't a camera raster
+// 0x4d4780
+static void RasterRenderQuad_4d4780(CRaster* src, CRwRect_4d4* rect, int scaled, int alpha) {
+    int target = 0;
+    CRaster* top = TopRaster_4d4(src);
+    CRasterExt* ext = (CRasterExt*)((char*)top + gRasterExtOffset);
+    if (gDestRaster_bc60f4->type == 2 || !(target = SetRenderTargetRaster_82e6e0(0, gDestRaster_bc60f4)))
+        SetRenderTarget_82a760(0, gBackBuffer);
+    SetDepthStencil_82a730(0);
+    D3DVIEWPORT9 vp;
+    vp.X = gDestRaster_bc60f4->offX;
+    vp.Y = gDestRaster_bc60f4->offY;
+    vp.Width = gDestRaster_bc60f4->width;
+    vp.Height = gDestRaster_bc60f4->height;
+    vp.MinZ = 0.0f;
+    vp.MaxZ = 1.0f;
+    gDevice->SetViewport(&vp);
+    if (BeginScene_82cb50()) {
+        int x1, y1;
+        if (scaled) {
+            x1 = rect->x + rect->w;
+            y1 = rect->h + rect->y;
+        } else {
+            x1 = rect->x + src->width;
+            y1 = rect->y + src->height;
+        }
+        float pw = (float)top->width, ph = (float)top->height;
+        SetVertex_4d4(0, (float)rect->x, (float)rect->y, src->offX / (float)top->width, src->offY / (float)top->height);
+        SetVertex_4d4(1, (float)rect->x, (float)y1, src->offX / (float)top->width, (src->offY + src->height) / (float)top->height);
+        SetVertex_4d4(2, (float)x1, (float)rect->y, (src->offX + src->width) / (float)top->width, src->offY / (float)top->height);
+        SetVertex_4d4(3, (float)x1, (float)y1, (src->offX + src->width) / (float)top->width, (src->offY + src->height) / (float)top->height);
+        (void)pw;
+        (void)ph;
+        int s10, s11, s12, s14, s9, s3, s4, s1, r7, r22;
+        GetSamplerState_832060(10, &s10);
+        GetSamplerState_832060(0xb, &s11);
+        GetSamplerState_832060(0xc, &s12);
+        GetSamplerState_832060(0xe, &s14);
+        GetSamplerState_832060(9, &s9);
+        GetSamplerState_832060(3, &s3);
+        GetSamplerState_832060(4, &s4);
+        GetSamplerState_832060(1, &s1);
+        GetRenderState_830b70(7, &r7);
+        GetRenderState_830b70(0x16, &r22);
+        RwD3D9SetTexture_832520(top, 0);
+        if (!alpha || !ext->alpha)
+            SetAlpha_8328f0(0);
+        else {
+            SetAlpha_8328f0(1);
+            SetSrcBlend_832480(5);
+            SetDestBlend_8324d0(6);
+        }
+        SetSamplerState_832c70(0xe, 0);
+        SetSamplerState_832c70(9, (scaled != 0) + 1);
+        SetSamplerState_832c70(2, 3);
+        SetRenderState_830b20(7, 0);
+        SetRenderState_830b20(0x16, 1);
+        DrawPrimitiveUP_830350(4, gQuadVerts_bc5e80, 4);
+        SetRenderState_830b20(7, r7);
+        SetRenderState_830b20(0x16, r22);
+        SetSamplerState_832c70(10, s10);
+        SetSamplerState_832c70(0xb, s11);
+        SetSamplerState_832c70(0xc, s12);
+        SetSamplerState_832c70(0xe, s14);
+        SetSamplerState_832c70(9, s9);
+        RwD3D9SetTexture_832520((void*)s1, 0);
+        SetSamplerState_832c70(3, s3);
+        SetSamplerState_832c70(4, s4);
+    }
+    if (gDestRaster_bc60f4->type == 2)
+        return;
+    if (!target) {
+        IDirect3DSurface9* surf;
+        IUnknown* tex = (IUnknown*)ext->texture;
+        if (!(ext->cube & 0xf))
+            ((IDirect3DTexture9*)tex)->GetSurfaceLevel(0, &surf);
+        else
+            ((IDirect3DCubeTexture9*)tex)->GetCubeMapSurface((D3DCUBEMAP_FACES)(ext->cube >> 4), 0, &surf);
+        RECT d = { gDestRaster_bc60f4->offX, gDestRaster_bc60f4->offY,
+                   gDestRaster_bc60f4->width + gDestRaster_bc60f4->offX, gDestRaster_bc60f4->height + gDestRaster_bc60f4->offY };
+        RECT s = { src->offX, src->offY, src->width + src->offX, src->height + src->offY };
+        D3DTEXTUREFILTERTYPE f = D3DTEXF_NONE;
+        if (!scaled) {
+            if (gCaps_d284b4 & 0x1000100)
+                f = D3DTEXF_POINT;
+        } else if (gCaps_d284b4 & 0x2000200)
+            f = D3DTEXF_LINEAR;
+        gDevice->StretchRect(gBackBuffer, &d, surf, &s, f);
+        surf->Release();
+        return;
+    }
+    SetRenderTarget_82a760(0, gBackBuffer);
+    SetDepthStencil_82a730(gDefaultDepthSurface);
+}
+
+// copies the source raster to the destination 0xbc60f4 with the D3D device: StretchRect between
+// render targets (types 2 / 5), else UpdateSurface / UpdateTexture
+// 0x4d4c50
+static bool RasterCopy_4d4c50(CRaster* src, CRwRect_4d4* rect, int scaled) {
+    CRaster* st = TopRaster_4d4(src);
+    IDirect3DSurface9* ss = RasterSurface_4d4(st);
+    CRaster* dt = TopRaster_4d4(gDestRaster_bc60f4);
+    IDirect3DSurface9* ds = RasterSurface_4d4(dt);
+    RECT sr = { src->offX, src->offY, src->width + src->offX, src->height + src->offY };
+    RECT dr;
+    dr.left = gDestRaster_bc60f4->offX + rect->x;
+    dr.top = gDestRaster_bc60f4->offY + rect->y;
+    if (!scaled) {
+        dr.right = src->width + dr.left;
+        dr.bottom = src->height + dr.top;
+    } else {
+        dr.right = rect->w + dr.left;
+        dr.bottom = rect->h + dr.top;
+    }
+    HRESULT hr;
+    POINT pt = { sr.left, sr.top };
+    if (dt->type == 2 || dt->type == 5) {
+        if (st->type == 2 || st->type == 5) {
+            D3DTEXTUREFILTERTYPE f = D3DTEXF_NONE;
+            if (!scaled) {
+                if (gCaps_d284b4 & 0x1000100)
+                    f = D3DTEXF_POINT;
+            } else if (gCaps_d284b4 & 0x2000200)
+                f = D3DTEXF_LINEAR;
+            hr = gDevice->StretchRect(ss, &sr, ds, &dr, f);
+        } else {
+            pt.x = sr.left;
+            pt.y = sr.top;
+            hr = gDevice->UpdateSurface(ss, &sr, ds, &pt);
+        }
+    } else if (st->type == 2 || st->type == 5)
+        hr = gDevice->UpdateTexture((IDirect3DBaseTexture9*)ss, (IDirect3DBaseTexture9*)ds);
+    else {
+        pt.x = sr.left;
+        pt.y = sr.top;
+        hr = gDevice->UpdateSurface(ss, &sr, ds, &pt);
+    }
+    if (dt->type != 2)
+        ds->Release();
+    if (st->type != 2)
+        ss->Release();
+    return hr >= 0;
+}
+
+// raster render: by destination type (0, 4: copy for source types 0, 2, 4, 5; 2, 5: quad for
+// source types 0, 4, 5, copy for 2) - source type 1 fails, 3 is a no-op
+// 0x4d4ee0
+static int RasterRender_4d4ee0(int scaled, CRaster* src, CRwRect_4d4* rect, int alpha) {
+    if (!src)
+        return 0;
+    switch (gDestRaster_bc60f4->type) {
+    case 0: case 4:
+        switch (src->type) {
+        case 0: case 2: case 4: case 5:
+            return RasterCopy_4d4c50(src, rect, scaled) ? 1 : 0;
+        case 1:
+            return 0;
+        }
+        return 1;
+    case 2: case 5:
+        switch (src->type) {
+        case 0: case 4: case 5:
+            RasterRenderQuad_4d4780(src, rect, scaled, alpha);
+            return 1;
+        case 1:
+            return 0;
+        case 2:
+            return RasterCopy_4d4c50(src, rect, scaled) ? 1 : 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// 0x4d4fa0
+int RasterRender_4d4fa0(CRaster* src, CRwRect_4d4* rect) { return RasterRender_4d4ee0(0, src, rect, 1); }
+
+// 0x4d4fc0
+int RasterRenderFast_4d4fc0(CRaster* src, CRwRect_4d4* rect) { return RasterRender_4d4ee0(0, src, rect, 0); }
+
+// 0x4d4fe0
+int RasterRenderScaled_4d4fe0(CRaster* src, CRwRect_4d4* rect) { return RasterRender_4d4ee0(1, src, rect, 1); }
+
 // 0x4d5540
 int Func_4d5540(int a0, int a1) { g_bc60f4 = a1; return 1; }
 

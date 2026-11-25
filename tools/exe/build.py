@@ -77,6 +77,8 @@ SHIMS = {
     0x598790: (0, "v", 0, "HUD: subtitles / big messages, not needed to load"),
     0x5998d0: (0, "v", 0, "HUD: help box, not needed to load"),
     0x5992a0: (0, "v", 0, "HUD: main HUD (radar, weapon, money), not needed to load"),
+    0x4f1af0: (4, "v", 0, "TEMPORARY until slice 2 writes it: ped speech audio entity init (CPlayerPed ctor); audio runtime is shimmed"),
+    0x513b50: (0, "v", 0, "audio: start of game audio after the first load (WinMain state 9: events, streams 0x4e2cd0, 0x4e3e40); audio runtime is shimmed"),
     0x512dd0: (0, "i", 1, "audio: front-end event 0x32 query (0x4e8000 -> 0x4fb3f0); nonzero skips sound bank requests, audio runtime is shimmed"),
 }
 

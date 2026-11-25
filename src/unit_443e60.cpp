@@ -79,6 +79,63 @@ extern int  gCurrArea_4449;  // 0xbffbe4
 extern char g_9e0c9d_4449;   // 0x9e0c9d
 extern char g_bffc14_4449;   // 0xbffc14
 CVector* FindPlayerCoors_4449(CVector* out, int player); // 0x560ce0
+bool TestSegments2D_444(float px, float py, float dx, float dy, float qx, float qy, float ex, float ey); // 0x412340
+// the 2D point is inside the polygon (n vertices of 3 floats): odd number of crossings of a ray along x
+// 0x444360
+int IsPointInPolygon_444360(const float* v, int n, float x, float y, float) {
+    int hits = 0;
+    for (int i = 0, k = 1; i < n; i++, k++) {
+        const float* a = v + i * 3;
+        const float* b = v + (k % n) * 3;
+        float dy = b[1] - a[1];
+        float dx = b[0] - a[0];
+        if (TestSegments2D_444(x, y, 1000000.0f, 0.0f, a[0], a[1], dx, dy))
+            hits++;
+    }
+    return hits & 1;
+}
+
+extern unsigned gFrameCounter_4444; // 0xc0fd40
+struct CPedIntelligence_4444 { int Func_61d410(); };  // 0x61d410
+struct CPed_4444 { void Func_626b30(int level); };    // 0x626b30
+float GetStatValue_4444(unsigned short stat);          // 0x56f540
+char* FindPlayerPed_4444(int player);                  // 0x560ee0
+char* FindPlayerWanted_4444(int player);               // 0x560f00
+extern float gArea1_914730[10][3]; // 0x914730
+extern float gArea2_9146c0[9][3];  // 0x9146c0
+// (forced, or every 32 frames) a player below 950 m, not busy (0x61d410) and with a wanted level under 4
+// gets wanted level 4 inside polygon 0x914730 while stat 0xb5 < 1, inside 0x9146c0 while it is <= 0
+// 0x444410
+void CheckRestrictedAreas_444410(char force) {
+    if (!force && (gFrameCounter_4444 & 0x1f) != 0x12)
+        return;
+    CVector t;
+    if (!(FindPlayerCoors_4449(&t, -1)->z <= 950.0))
+        return;
+    if (((CPedIntelligence_4444*)*(char**)(FindPlayerPed_4444(-1) + 0x47c))->Func_61d410())
+        return;
+    char* pd = FindPlayerPed_4444(-1);
+    char* w = *(char***)(pd + 0x480) ? **(char***)(pd + 0x480) : 0;
+    if (*(int*)(w + 0x2c) >= 4)
+        return;
+    if (GetStatValue_4444(0xb5) < 1.0f) {
+        CVector* p = FindPlayerCoors_4449(&t, -1);
+        if (IsPointInPolygon_444360(&gArea1_914730[0][0], 10, p->x, p->y, p->z)) {
+            ((CPed_4444*)FindPlayerPed_4444(-1))->Func_626b30(4);
+            if (force)
+                *(int*)(FindPlayerWanted_4444(-1) + 0xc) = 0;
+        }
+    }
+    if (GetStatValue_4444(0xb5) <= 0.0f) {
+        CVector* p = FindPlayerCoors_4449(&t, -1);
+        if (IsPointInPolygon_444360(&gArea2_9146c0[0][0], 9, p->x, p->y, p->z)) {
+            ((CPed_4444*)FindPlayerPed_4444(-1))->Func_626b30(4);
+            if (force)
+                *(int*)(FindPlayerWanted_4444(-1) + 0xc) = 0;
+        }
+    }
+}
+
 // the player is outside, not above 950 m, and either 0x9e0c9d is set or (with 0xbffc14) he is in one of
 // two rectangles (1620..2824 x -2178..-1067, 157..1630 x -1950..-1192)
 // 0x4449a0
@@ -204,6 +261,29 @@ void Func_448d10() {
             ((CVehicle_4489*)v)->Func_70ffe0(1);
         }
     }
+}
+
+extern int   g_9e2604_449;  // 0x9e2604
+extern float g_9e25e8_449;  // 0x9e25e8
+extern float g_9e25fc_449;  // 0x9e25fc
+unsigned Func_446c80_449(); // 0x446c80
+int  Func_448b40_449(char a, char b); // 0x448b40 (count of peds cleared)
+void Func_448ed0_449(int gang, int amount); // 0x448ed0
+void Func_585ee0_449(int a);  // 0x585ee0
+// ends the 0x9e25ec state: an active one stores 0x446c80 as a float and gives gang 0x9e2624
+// three times the cleared count; then the war peds / vehicles are released (0x448b40, 0x448d10)
+// 0x4493d0
+void Func_4493d0(char b) {
+    g_9e2604_449 = 0;
+    if (g_9e25ec) {
+        g_9e25ec = 0;
+        g_9e25e8_449 = (float)Func_446c80_449();
+        Func_448ed0_449(g_9e2624_446, Func_448b40_449(1, 0) * 3);
+    }
+    g_9e25fc_449 = 0.0f;
+    Func_585ee0_449(0);
+    Func_448b40_449(1, b);
+    Func_448d10();
 }
 
 // the rw frame matrix from the entity's matrix (or placement)
