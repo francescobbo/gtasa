@@ -177,6 +177,7 @@ void RemoveIpl_404c00(int slot) {
     RemoveCarGeneratorsForIpl_404((unsigned char)slot);
 }
 
+
 // widens the IPL slot's building / dummy pool index range by the entity
 // 0x404da0
 void AddEntityToIplRange_404da0(int slot, char* e) {
@@ -1350,6 +1351,59 @@ int GetNextFileOnCd_4091c0(unsigned pos, bool onlyPriority) {
     return lowestId;
 }
 
+struct CEntityV_409 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void DeleteRwObject(); // +0x20
+};
+struct CPtrNode_409 {
+    CEntityV_409* item;
+    CPtrNode_409* next;
+};
+extern CPtrNode_409* gSectors_c103f0[120 * 120][2];       // 0xc103f0: buildings, dummies
+extern CPtrNode_409* gRepeatSectors_c2c5f8[16 * 16][3];   // 0xc2c5f8
+static void DeleteRwObjects_409(CPtrNode_409* n) {
+    while (n) {
+        CEntityV_409* e = n->item;
+        n = n->next;
+        if (!(*(unsigned*)((char*)e + 0x1c) & 0x2400))
+            e->DeleteRwObject();
+    }
+}
+// every streamed entity of the world drops its rw object (not flagged 0x2400: kept / big buildings)
+// 0x409450
+void DeleteAllRwObjects_409450() {
+    for (int y = 0; y < 120; y++)
+        for (int x = 0; x < 120; x++) {
+            int cx = x < 0 ? 0 : x > 0x76 ? 0x77 : x;
+            int cy = y < 0 ? 0 : y > 0x76 ? 0x77 : y;
+            DeleteRwObjects_409(gSectors_c103f0[cy + cx * 120][0]);
+            DeleteRwObjects_409(gRepeatSectors_c2c5f8[(x & 0xf) * 0x10 + (y & 0xf)][0]);
+            DeleteRwObjects_409(gSectors_c103f0[cy + cx * 120][1]);
+        }
+}
+struct CPool_409 {
+    char* objects;
+    signed char* flags;
+    int size;
+};
+extern CPool_409* gDummyPool_c018b0;   // 0xc018b0 (0x38 per dummy)
+extern char* gCamera_bfcd9c;           // 0xbfcd9c (+0x84: the streaming area)
+bool IsEntityInRange_409(char* e, float* pos, float range); // 0x56b070
+void RequestModel_409(int id, int flags);               // 0x408b00
+// requests the models of dummies flagged 0x100 that are in range of pos
+// 0x4097e0
+void RequestDummyModelsNear_4097e0(float* pos) {
+    CPool_409* p = gDummyPool_c018b0;
+    float range = *(float*)(gCamera_bfcd9c + 0x84);
+    for (int i = p->size; i;) {
+        i--;
+        char* d = p->objects + i * 0x38;
+        if (!(p->flags[i] & 0x80) && d && (*(unsigned*)(d + 0x1c) & 0x100) && IsEntityInRange_409(d, pos, range))
+            RequestModel_409(*(short*)(d + 0x22), 0);
+    }
+}
+
 // is the txd still needed by a requested (or channel-loading) model or txd?
 // 0x409ef0
 bool IsTxdUsedByRequests_409ef0(int txd) {
@@ -1423,27 +1477,7 @@ void SetModelIsDeletable_40a060(int id) {
         RemoveModel_408cd0(id);
 }
 
-void SetCollisionRequired_41b250(float* pos, int area); // 0x41b250
-struct CColPool_41b {
-    char* objects;
-    unsigned char* flags;
-};
-extern CColPool_41b* gColPool_41b9;    // 0x9e055c
-void RequestModel_41b(int id, int flags); // 0x408b00
-// requests every collision slot (1..0xfe) marked required that contains pos (110 m margin)
-// 0x41b9c0
-void RequestCollision_41b9c0(float* pos, int area) {
-    SetCollisionRequired_41b250(pos, area);
-    for (int i = 1, o = 0x2c; o < 0x2bd4; i++, o += 0x2c) {
-        CColPool_41b* pool = gColPool_41b9;
-        float* d = (float*)(pool->objects + o);
-        if ((pool->flags[i] & 0x80) || !d || !((char*)d)[0x29])
-            continue;
-        if (d[0] - -110.0 <= pos[0] && pos[0] <= d[2] - 110.0 && d[3] - -110.0 <= pos[1] && pos[1] <= d[1] - 110.0)
-            RequestModel_41b(i + 25000, 0x18);
-        ((char*)d)[0x29] = 0;
-    }
-}
+
 
 extern char* gModelInfos_40a[20000]; // 0xb12818
 // the same for the model's txd
@@ -1880,6 +1914,94 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority) {
     }
     FlushChannels_40f660();
     gLoadingAll_9dd100 = 0;
+}
+
+struct CStreamingInfo_40f {
+    short prev;        // +0
+    short next;        // +2 (index in the info array)
+    short pad;
+    unsigned char flags; // +6
+    char rest[0xd];
+};
+extern CStreamingInfo_40f* gReqListStart_95c83c;  // 0x95c83c (requested list head node)
+extern CStreamingInfo_40f* gReqListEnd_95c840;    // 0x95c840
+extern CStreamingInfo_40f* gInfoBase_9dd090;      // 0x9dd090 (array the next indices refer to)
+extern CStreamingInfo_40f gStreamingInfo_95c8a0[]; // 0x95c8a0 (model infos, 0x14 each)
+extern char gLoadingScene_9dd099;                 // 0x9dd099
+extern char gStreamingFlag_c07783;                // 0xc07783
+extern int  gPlayer0Ped_c100d0;                   // 0xc100d0
+extern int  gCurrArea_40f;                        // 0xbffbe4
+extern char gPopulationEnabled_91407c;            // 0x91407c
+extern int  gPopCycleZone_c98fd8;                 // 0xc98fd8
+int   GetLevelFromPosition_40f(float* pos);       // 0x585c80
+float* FindPlayerCoors_40f(float* out, int player); // 0x560ce0
+void  RemoveModel_40f(int id);                    // 0x408cd0
+void  DeleteAllRwObjects_40f();                   // 0x409450
+void  RemoveBuildingsNotInArea_40f(float* pos);   // 0x4097e0
+void  IplLoadScene_40f(float x, float y, float z, int a); // 0x405270
+void  LoadAllRequestedModels_40f(bool priority);  // 0x40fc00
+void  AddModelsToRequestList_40f(float* pos, int flags); // 0x40e5a0
+void  RadarStreamAround_40f(float* pos);          // 0x5a2b80
+struct CPathFind_40f {
+    void LoadSceneForPathNodes(float x, float y, float z); // 0x451780
+};
+extern CPathFind_40f gPaths_40f;                  // 0x9e6a90
+int   GetZoneInfo_40f(float* pos, int a);         // 0x585e90 (zone of pos)
+int   ChooseCarModel_40f();                       // 0x62ddf0
+int   GetCarModelIndex_40f(int m);                // 0x422ae0
+void  RequestModel_40f(int id, int flags);        // 0x408b00
+void  StreamZoneModels_40f(int level);            // 0x40a5e0
+void  StreamBigBuildings_40f(float* pos);         // 0x408890
+void  CreatePopulationAround_40f();               // 0x633fc0
+// load everything around pos now: drop requests not needed, buildings / IPLs, models, paths, cars of
+// a new zone, then the population
+// 0x40fd60
+void LoadScene_40fd60(float* pos) {
+    int level = GetLevelFromPosition_40f(pos);
+    float player[3] = {0, 0, 0};
+    gLoadingScene_9dd099 = 1;
+    if (gPlayer0Ped_c100d0) {
+        float t[3];
+        float* p = FindPlayerCoors_40f(t, -1);
+        player[0] = p[0];
+        player[1] = p[1];
+        player[2] = p[2];
+    }
+    CStreamingInfo_40f* i = gReqListStart_95c83c->next == -1 ? 0 : &gInfoBase_9dd090[gReqListStart_95c83c->next];
+    while (i != gReqListEnd_95c840) {
+        int id = (int)(i - gStreamingInfo_95c8a0);
+        CStreamingInfo_40f* n = i->next == -1 ? 0 : &gInfoBase_9dd090[i->next];
+        if (!(i->flags & 0x3e))
+            RemoveModel_40f(id);
+        i = n;
+    }
+    gStreamingFlag_c07783 = 0;
+    DeleteAllRwObjects_40f();
+    RemoveBuildingsNotInArea_40f(pos);
+    IplLoadScene_40f(pos[0], pos[1], pos[2], 1);
+    LoadAllRequestedModels_40f(false);
+    AddModelsToRequestList_40f(pos, 0x20);
+    RadarStreamAround_40f(pos);
+    gPaths_40f.LoadSceneForPathNodes(pos[0], pos[1], pos[2]);
+    if (gCurrArea_40f == 0) {
+        if (gPopulationEnabled_91407c && GetZoneInfo_40f(pos, 0) != GetZoneInfo_40f(player, 0)) {
+            for (int k = 5; k; k--)
+                if (gPopCycleZone_c98fd8) {
+                    GetZoneInfo_40f(pos, 0);
+                    int m = GetCarModelIndex_40f(ChooseCarModel_40f());
+                    if (m >= 0)
+                        RequestModel_40f(m, 8);
+                }
+        }
+        StreamZoneModels_40f(level);
+    }
+    LoadAllRequestedModels_40f(false);
+    StreamBigBuildings_40f(pos);
+    for (int k = 0; k < (0x9dd096 - 0x95c8a6) / 0x14; k++) // every model's streaming info
+        gStreamingInfo_95c8a0[k].flags &= 0xdf;
+    gLoadingScene_9dd099 = 0;
+    if (gPlayer0Ped_c100d0)
+        CreatePopulationAround_40f();
 }
 
 // 0x40ffa0
@@ -2409,32 +2531,55 @@ void RemoveModel_408cd0(int id);              // 0x408cd0
 bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot); // 0x5cf6a0
 bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot); // 0x5483f0
 char* FindPlayerPed_41b(int player);                         // 0x560ee0
-void  ColStoreQuadTreeForAll_41b(float* pos, void (*cb)(void*)); // 0x5685e0
-void  SetIfCollisionIsRequired_41b120(void* def);            // 0x41b120
-void  SetIfCollisionIsRequiredReducedBB_41b1d0(void* def);   // 0x41b1d0
+struct CQuadTreeSearch_41b {
+    void ForAllMatching(float* pos, void (*cb)(float*, void*)); // 0x5685e0
+};
+extern CQuadTreeSearch_41b* gColQuadTree_41b2; // 0x9e0558
 extern int gColRequestArea_9e0550;                           // 0x9e0550
+// a collision slot (rect +0, required +0x29, interior +0x2b) is required if pos is inside it
+// 0x41b120
+void SetIfCollisionIsRequired_41b120(float* pos, void* item) {
+    float* d = (float*)item;
+    if ((gColRequestArea_9e0550 || !((char*)d)[0x2b]) && d[0] <= pos[0] && pos[0] <= d[2] && d[3] <= pos[1]
+        && pos[1] <= d[1])
+        ((char*)d)[0x29] = 1;
+}
+// the same with an 80 m margin, interiors only in an interior area
+// 0x41b1d0
+void SetIfCollisionIsRequiredReducedBB_41b1d0(float* pos, void* item) {
+    float* d = (float*)item;
+    if (d[0] - -80.0f <= pos[0] && pos[0] <= d[2] - 80.0f && d[3] - -80.0f <= pos[1] && pos[1] <= d[1] - 80.0f) {
+        if (gColRequestArea_9e0550 == 0) {
+            if (((char*)d)[0x2b])
+                return;
+        } else if (!((char*)d)[0x2b])
+            return;
+        ((char*)d)[0x29] = 1;
+    }
+}
 extern int gCurrArea_41b;                                    // 0xbffbe4
 // marks the collision slots around pos as required (area -1: the player's)
 // 0x41b250
 void SetCollisionRequired_41b250(float* pos, int area) {
-    void (*cb)(void*);
+    void (*cb)(float*, void*);
     if (area == -1) {
         char* p = FindPlayerPed_41b(-1);
         if (!p) {
             gColRequestArea_9e0550 = gCurrArea_41b;
-            cb = (void (*)(void*))SetIfCollisionIsRequired_41b120;
+            cb = SetIfCollisionIsRequired_41b120;
             float v[2] = {pos[0], pos[1]};
-            ColStoreQuadTreeForAll_41b(v, cb);
+            gColQuadTree_41b2->ForAllMatching(v, cb);
             return;
         }
         area = (unsigned char)p[0x2f];
     }
     gColRequestArea_9e0550 = area;
-    cb = area == gCurrArea_41b ? (void (*)(void*))SetIfCollisionIsRequired_41b120
-                               : (void (*)(void*))SetIfCollisionIsRequiredReducedBB_41b1d0;
+    cb = area == gCurrArea_41b ? SetIfCollisionIsRequired_41b120
+                               : SetIfCollisionIsRequiredReducedBB_41b1d0;
     float v[2] = {pos[0], pos[1]};
-    ColStoreQuadTreeForAll_41b(v, cb);
+    gColQuadTree_41b2->ForAllMatching(v, cb);
 }
+
 
 // a streamed .col: the first time it also sets the slot's model id range; marks the slot loaded
 // 0x41b460
@@ -2447,6 +2592,7 @@ bool LoadCol_41b460(int slot, char* buf, int size) {
     *(char*)&d->field_28 = 1;
     return true;
 }
+
 
 extern char* gModelInfos_41b[20000]; // 0xb12818
 // unloads a col slot: the col data of the owned col models that came from it
@@ -2475,6 +2621,29 @@ void IncludeModelIndex_41b5b0(int slot, int id) {
         d->minId = (short)id;
     if (d->maxId < id)
         d->maxId = (short)id;
+}
+
+void SetCollisionRequired_41b250(float* pos, int area); // 0x41b250
+struct CColPool_41b {
+    char* objects;
+    unsigned char* flags;
+};
+extern CColPool_41b* gColPool_41b9;    // 0x9e055c
+void RequestModel_41b(int id, int flags); // 0x408b00
+
+// requests every collision slot (1..0xfe) marked required that contains pos (110 m margin)
+// 0x41b9c0
+void RequestCollision_41b9c0(float* pos, int area) {
+    SetCollisionRequired_41b250(pos, area);
+    for (int i = 1, o = 0x2c; o < 0x2bd4; i++, o += 0x2c) {
+        CColPool_41b* pool = gColPool_41b9;
+        float* d = (float*)(pool->objects + o);
+        if ((pool->flags[i] & 0x80) || !d || !((char*)d)[0x29])
+            continue;
+        if (d[0] - -110.0 <= pos[0] && pos[0] <= d[2] - 110.0 && d[3] - -110.0 <= pos[1] && pos[1] <= d[1] - 110.0)
+            RequestModel_41b(i + 25000, 0x18);
+        ((char*)d)[0x29] = 0;
+    }
 }
 
 extern CStreamingInfo_407 gStreamingInfo_41bb[26316]; // 0x95c8a0

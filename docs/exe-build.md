@@ -116,6 +116,8 @@ to return success (game init 0x5dd000 requires it), and so is the FX system init
 `esc`, `space`, `up`, `down`, `left`, `right`). A thread posts `WM_KEYDOWN`, then after 100 ms
 `WM_KEYUP`, to the game's visible window, so the keys go through the real window procedure and
 keyboard state; nothing in the game is set directly. Each key is logged as `AUTOKEYS <key>`.
+While it runs, the cursor is parked at the window's top-left corner every 50 ms (`SetCursorPos`), so
+mouse hover cannot change the menu selection the keys act on (it moves the real cursor during a run).
 `next.py` passes the environment through, e.g. to start a new game from the front end:
 `GTA_AUTOKEYS="wait:8000,enter,wait:1500,enter" ./next` (main menu → Start Game → New Game, which
 starts directly from the main menu; keys sent before the menu has opened, about 5 s in, are lost).

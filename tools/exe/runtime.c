@@ -184,6 +184,22 @@ static BOOL CALLBACK find_wnd(HWND h, LPARAM p)
     return FALSE;
 }
 
+/* While GTA_AUTOKEYS runs, the cursor is parked at the top-left corner of the game window every
+   50 ms, so hovering (the person's mouse, or where the window opened) cannot move the menu selection
+   that the keys then act on. */
+static DWORD WINAPI park_cursor(void *unused)
+{
+    HWND w = NULL;
+    for (;;) {
+        POINT p = {0, 0};
+        if (!w)
+            EnumWindows(find_wnd, (LPARAM)&w);
+        if (w && ClientToScreen(w, &p))
+            SetCursorPos(p.x, p.y);
+        Sleep(50);
+    }
+}
+
 static DWORD WINAPI autokeys(void *unused)
 {
     static const struct { const char *name; UINT vk; int ext; } names[] = {
@@ -265,8 +281,10 @@ static int __cdecl rt_init(void)
         AddVectoredExceptionHandler(1, on_watch);
         VirtualProtect((void *)(g_watch & ~0xfff), 0x1000, PAGE_READONLY, &old);
     }
-    if (GetEnvironmentVariableA("GTA_AUTOKEYS", g_keys, sizeof g_keys))
+    if (GetEnvironmentVariableA("GTA_AUTOKEYS", g_keys, sizeof g_keys)) {
         CreateThread(NULL, 0, autokeys, NULL, 0, NULL);
+        CreateThread(NULL, 0, park_cursor, NULL, 0, NULL);
+    }
     return 0;
 }
 
