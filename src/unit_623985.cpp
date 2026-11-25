@@ -30,11 +30,11 @@ public:
 
 class CUnk_61bb76 { // placeholder: class unknown
 public:
-    void Func_622420(); // 0x622420
+    char* Func_622420(); // 0x622420 (intelligence pool New, 0x294 per slot)
 };
 
 // 0x623a90
-void Func_623a90() { g_c018d8->Func_622420(); }
+char* Func_623a90() { return g_c018d8->Func_622420(); }
 
 // ---- decision files (data\\decision\\allowed\\*.ped / *.grp)
 #include <string.h>

@@ -204,3 +204,28 @@ void CDecisionMakers_5dcab0::Remove(int i) {
     field_0--;
 }
 
+
+struct CIntelPool_622 {
+    char* objects;
+    unsigned char* flags;
+    int size;
+    int first;
+    char* New();
+};
+// the next free CPedIntelligence slot (0x294), marked used with a new generation
+// 0x622420
+char* CIntelPool_622::New() {
+    bool wrapped = false;
+    do {
+        if (++first == size) {
+            first = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!(flags[first] & 0x80));
+    flags[first] &= 0x7f;
+    flags[first] = (flags[first] & 0x80) | ((flags[first] + 1) & 0x7f);
+    return objects + first * 0x294;
+}
+

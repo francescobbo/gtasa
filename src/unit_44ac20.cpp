@@ -266,6 +266,18 @@ CUnk_4437ab* CUnk_4437ab::Func_444b70(CUnk_4437ab* p0) {
     return this;
 }
 
+struct CWeaponCtor_444 {
+    CWeaponCtor_444* Construct();
+    char b[0x1c];
+};
+// CWeapon ctor (0x1c): fx +0x14 and +0x18 cleared
+// 0x444ba0
+CWeaponCtor_444* CWeaponCtor_444::Construct() {
+    *(short*)(b + 0x14) = 0;
+    *(int*)(b + 0x18) = 0;
+    return this;
+}
+
 // 0x446750
 void CUnk_4437ab::Func_446750(char a0) { field_71a = a0; }
 

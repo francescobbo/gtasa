@@ -3704,6 +3704,18 @@ char** GetVideoModeNames_779b40();                 // 0x779b40
 void* MemCalloc_7786b0(unsigned n, unsigned size, int hint); // 0x7786b0
 void  MemFree_778680(void* p);                     // 0x778680
 extern CHudColours_c3633c gHudColours_c3633c;      // 0xc3633c
+extern unsigned gHudColourTable_c3633c[15];        // 0xc3633c (the CHudColours object)
+// static initializer of the HUD colours (red, green, dark blue, light blue, light grey, black, gold,
+// purple, dark grey, dark red, dark green, cream, nightvision green, blue, yellow; 0xAABBGGRR)
+// shortcut: the atexit registration of the trivial dtor 0x89d850 is left out, upgrade if exit cleanup is written
+// 0x89b1a0
+void HudColoursInit_89b1a0() {
+    static const unsigned c[15] = {0xff1d19b4, 0xff2c6836, 0xff7f3c32, 0xfff1cbac, 0xffe1e1e1,
+                                   0xff000000, 0xff106290, 0xfffc6ea8, 0xff969696, 0xff110f68,
+                                   0xff1f4726, 0xff63c0e2, 0xff6b5a4a, 0xffc81914, 0xff00ffff};
+    for (int i = 0; i < 15; i++)
+        gHudColourTable_c3633c[i] = c[i];
+}
 struct CFxQuality_58d120 {
     int Func_4a4ff0(); // 0x4a4ff0
 };

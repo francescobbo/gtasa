@@ -128,6 +128,29 @@ void CClass_4efd50::Func_4efd50() {
     *((char*)this + 0x90) = 1;
 }
 
+extern void* gPedSpeechVtbl_8a8fa0[]; // 0x8a8fa0: CAEPedSpeechAudioEntity vtable
+struct CPedSpeechCtor_4ef {
+    void Construct();
+    char b[0xb4];
+};
+// CAEPedSpeechAudioEntity ctor (no sounds, voice slots -1)
+// 0x4efed0
+void CPedSpeechCtor_4ef::Construct() {
+    *(int*)(b + 0x10) = 0;
+    *(float*)(b + 0xac) = -100.0f;
+    b[0x90] = 0;
+    *(short*)(b + 0x98) = 0;
+    b[0x9a] = 0;
+    *(int*)(b + 4) = 0;
+    *(int*)(b + 0xa0) = 0;
+    *(short*)(b + 0x92) = 0;
+    *(short*)(b + 0xa4) = -1;
+    *(short*)(b + 0xa6) = -1;
+    *(void***)b = gPedSpeechVtbl_8a8fa0;
+    *(short*)(b + 0xa8) = -1;
+    *(short*)(b + 0xb0) = -1;
+}
+
 // 0x4f06f0
 void CUnk_4ee340::Func_4f06f0(short a0) {
     if (field_90) {

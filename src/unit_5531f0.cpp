@@ -18,6 +18,61 @@ public:
     float field_4c; // +0x4c
 };
 
+struct CEntityCtor_553 {
+    void Construct();               // 0x5423e0 (CEntity ctor)
+};
+struct CPlaceableM_553 {
+    void AllocateMatrix();          // 0x5604d0
+};
+struct CMatrixU_553 {
+    void SetUnity();                // 0x5b12d0
+};
+extern void* gPhysicalVtbl_8ae7c4[]; // 0x8ae7c4: CPhysical vtable
+struct CPhysicalCtor_553 {
+    void Construct();
+    char b[0x138];
+};
+// CPhysical ctor: entity base, a unit matrix, mass / turn mass 1, zero velocities and forces
+// 0x5531f0
+void CPhysicalCtor_553::Construct() {
+    ((CEntityCtor_553*)this)->Construct();
+    *(void***)b = gPhysicalVtbl_8ae7c4;
+    *(int*)(b + 0xb0) = 0;
+    ((CPlaceableM_553*)this)->AllocateMatrix();
+    (*(CMatrixU_553**)(b + 0x14))->SetUnity();
+    *(float*)(b + 0x8c) = 1.0f;
+    *(int*)(b + 0xb4) = 0;
+    *(float*)(b + 0x90) = 1.0f;
+    *(short*)(b + 0xb8) = 0;
+    *(float*)(b + 0x94) = 1.0f;
+    *(float*)(b + 0x98) = 0.1f;
+    for (int o = 0x44; o <= 0x88; o += 4)
+        *(float*)(b + o) = 0;
+    for (int o = 0xbc; o <= 0xd0; o += 4)
+        *(int*)(b + o) = 0;
+    *(float*)(b + 0xd8) = 0;
+    *(unsigned*)(b + 0x1c) |= 1;
+    *(short*)(b + 0xf8) = 0;
+    for (int o = 0xe0; o <= 0xf4; o += 4)
+        *(float*)(b + o) = 0;
+    *(float*)(b + 0x38) = 100.0f;
+    *(float*)(b + 0xd4) = 0;
+    *(float*)(b + 0x124) = 0;
+    *(float*)(b + 0x118) = 0;
+    *(float*)(b + 0x11c) = 0;
+    *(float*)(b + 0x120) = 0;
+    *(float*)(b + 0x130) = 0;
+    *(float*)(b + 0xa4) = 0;
+    *(float*)(b + 0x12c) = 1.0f;
+    *(float*)(b + 0xa8) = 0;
+    *(float*)(b + 0xac) = 0;
+    *(int*)(b + 0xdc) = 0;
+    *(int*)(b + 0xfc) = 0;
+    *(int*)(b + 0x128) = 0;
+    *(int*)(b + 0x134) = 0;
+    *(int*)(b + 0x40) = 2;
+}
+
 // 0x553d70
 void CUnk_5531f0::Func_553d70() {
     if (!(field_40 & 8192) && !(field_40 & 32)) {

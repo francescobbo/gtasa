@@ -15,6 +15,20 @@ public:
     int field_a4; // +0xa4
 };
 
+struct CAudioEntityInit_4f1 {
+    void InitialiseBase();       // 0x50e9c0
+};
+struct CPedWeaponAudio_4f1 {
+    void Initialise(void* ped);
+    char b[0xa8];
+};
+// 0x4f1d20
+void CPedWeaponAudio_4f1::Initialise(void* ped) {
+    *(void**)(b + 0xa4) = ped;
+    ((CAudioEntityInit_4f1*)this)->InitialiseBase();
+    b[0xa0] = 1;
+}
+
 // 0x4f1d40
 void CUnk_4f1760::Func_4f1d40() { field_a0 = 0; field_a4 = 0; Func_50e9f0(); }
 

@@ -56,3 +56,101 @@ int CUnk_6ac4b8_2::Func_6ad8d0() {
 
 // 0x6ad9d0
 int CUnk_6ac4b8_2::Func_6ad9d0(int a0) { return field_14[a0]; }
+
+// task virtuals as used by the task manager: +0 deleting dtor, +8 sub task, +0xc is simple,
+// +0x1c set sub task, +0x20 create next sub task (ped), +0x24 create first sub task (ped)
+struct CTaskV_6ad {
+    virtual void DeletingDtor(unsigned flags);
+    virtual void v1();
+    virtual CTaskV_6ad* GetSubTask();
+    virtual bool IsSimple();
+    virtual void v4(); virtual void v5(); virtual void v6();
+    virtual void SetSubTask(CTaskV_6ad* t);
+    virtual CTaskV_6ad* CreateNextSubTask(void* ped);
+    virtual CTaskV_6ad* CreateFirstSubTask(void* ped);
+    CTaskV_6ad* parent; // +4
+};
+// task manager: primary tasks +0 (5), secondary +0x14, ped +0x2c
+struct CTaskManager_6ad {
+    void ParentTaskUpdated(CTaskV_6ad* t);
+    void AddSubTasks(CTaskV_6ad* t);
+    void SetTask(CTaskV_6ad* t, int slot, int unused);
+    void SetTaskSecondary(CTaskV_6ad* t, int slot);
+    CTaskV_6ad* primary[5];
+    CTaskV_6ad* secondary[6];
+    void* ped;
+};
+// a finished sub task: the next one of the nearest parent that has one
+// 0x6adae0
+void CTaskManager_6ad::ParentTaskUpdated(CTaskV_6ad* t) {
+    for (; t; t = t->parent) {
+        CTaskV_6ad* n = t->CreateNextSubTask(ped);
+        if (n) {
+            t->SetSubTask(n);
+            AddSubTasks(n);
+            return;
+        }
+        t->SetSubTask(0);
+    }
+}
+// the chain of first sub tasks down to a simple task
+// 0x6adbf0
+void CTaskManager_6ad::AddSubTasks(CTaskV_6ad* t) {
+    while (t && !t->IsSimple()) {
+        CTaskV_6ad* s = t->CreateFirstSubTask(ped);
+        if (s) {
+            t->SetSubTask(s);
+            t = s;
+            continue;
+        }
+        CTaskV_6ad* p = t->parent;
+        t = 0;
+        if (p) {
+            CTaskV_6ad* n = p->CreateNextSubTask(ped);
+            if (!n) {
+                p->SetSubTask(0);
+                ParentTaskUpdated(p->parent);
+            } else {
+                p->SetSubTask(n);
+                AddSubTasks(n);
+            }
+        }
+    }
+}
+// 0x6add10
+void CTaskManager_6ad::SetTask(CTaskV_6ad* t, int slot, int) {
+    if (!t) {
+        if (primary[slot])
+            primary[slot]->DeletingDtor(1);
+        primary[slot] = 0;
+        return;
+    }
+    if (primary[slot] == t)
+        return;
+    if (primary[slot])
+        primary[slot]->DeletingDtor(1);
+    primary[slot] = t;
+    AddSubTasks(t);
+    CTaskV_6ad* c = primary[slot];
+    if (c && !c->GetSubTask() && !c->IsSimple()) {
+        if (primary[slot])
+            primary[slot]->DeletingDtor(1);
+        primary[slot] = 0;
+    }
+}
+// 0x6adda0
+void CTaskManager_6ad::SetTaskSecondary(CTaskV_6ad* t, int slot) {
+    if (secondary[slot] == t)
+        return;
+    if (secondary[slot])
+        secondary[slot]->DeletingDtor(1);
+    secondary[slot] = t;
+    AddSubTasks(t);
+    CTaskV_6ad* c = secondary[slot];
+    if (c && !c->GetSubTask() && !c->IsSimple()) {
+        if (secondary[slot])
+            secondary[slot]->DeletingDtor(1);
+        secondary[slot] = 0;
+    }
+}
+

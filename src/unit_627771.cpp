@@ -59,13 +59,88 @@ void LoadPedGroups_62e();                // 0x5da5e0
 void LoadCarGroups_62e();                // 0x5da7b0
 char* PedPoolNew_62a();                               // 0x600990 (CPed::operator new: a ped pool slot)
 struct CPlayerPedCtor_62a {
-    void Construct(int playerIndex, bool groupMember); // 0x62aad0 (CPlayerPed ctor)
+    void Construct(int playerIndex, bool groupMember);
 };
 struct CMatrix_62a {
     void SetRotate(float x, float y, float z);       // 0x5b20b0
 };
 void WorldAdd_62a(void* e);                           // 0x57c410
 extern char gPlayers_62a[2][0x190];                   // 0xc100d0
+struct CPedCtor_62a {
+    void Construct(int pedType);                 // 0x6044a0 (CPed ctor)
+};
+struct CPlayerDataCtor_62a {
+    void Construct();                            // 0x564830 (CPlayerPedData, player info + 4)
+};
+struct CPedM_62a {
+    void SetModelIndex(int id);                  // 0x600b20
+    void SetInitialState(bool group);            // 0x629e50
+    void SetPedState(int s);                     // 0x600740
+};
+struct CEntityRef_62a {
+    void CleanUpOldReference(void** slot);       // 0x568cf0
+};
+struct CPedGroupMembers_62a {
+    void SetLeader(void* ped);                   // 0x617570 (group + 8)
+};
+struct CPedGroupIntel_62a {
+    void SetDefaultTaskAllocatorType(int t);     // 0x617720 (group + 0x30)
+};
+struct CPedGroup_62a {
+    void Process();                              // 0x618480
+};
+struct CPedSound_62a {
+    void Init(void* ped);                        // 0x4f1af0 (ped + 0x294)
+};
+extern void* gPlayerPedVtbl_8b7eb4[];            // 0x8b7eb4: CPlayerPed vtable
+extern char gPlayersD_62a[2][0x190];             // 0xc100d0
+extern char gPedGroups_c96780[8][0x2d4];         // 0xc96780
+extern int  gPlayerIdleAnimBlock_c98f94;         // 0xc98f94
+int   GetAnimBlockIndex_62a(const char* name);   // 0x4ddac0
+int   CreatePedGroup_62a();                      // 0x6173e0
+float GetPlayerMaxHealth_62a(int stat);          // 0x570260 (from stat 9)
+// CPlayerPed ctor: player data, model 0, initial state; a non-group player gets its own ped group
+// (led by it); health from the stats
+// 0x62aad0
+void CPlayerPedCtor_62a::Construct(int idx, bool groupMember) {
+    char* b = (char*)this;
+    ((CPedCtor_62a*)this)->Construct(0);
+    *(void***)b = gPlayerPedVtbl_8b7eb4;
+    *(char**)(b + 0x480) = gPlayersD_62a[idx] + 4;
+    ((CPlayerDataCtor_62a*)(gPlayersD_62a[idx] + 4))->Construct();
+    ((CPedM_62a*)this)->SetModelIndex(0);
+    ((CPedM_62a*)this)->SetInitialState(groupMember);
+    void** ref = (void**)(b + 0x71c);
+    if (*ref)
+        ((CEntityRef_62a*)*ref)->CleanUpOldReference(ref);
+    *ref = 0;
+    ((CPedM_62a*)this)->SetPedState(1);
+    gPlayerIdleAnimBlock_c98f94 = GetAnimBlockIndex_62a("playidles");
+    if (!groupMember) {
+        char* data = *(char**)(b + 0x480);
+        *(int*)(data + 0x38) = CreatePedGroup_62a();
+        int g = *(int*)(*(char**)(b + 0x480) + 0x38);
+        ((CPedGroupIntel_62a*)(gPedGroups_c96780[g] + 0x30))->SetDefaultTaskAllocatorType(5);
+        gPedGroups_c96780[*(int*)(*(char**)(b + 0x480) + 0x38)][0x2d0] = 1;
+        ((CPedGroupMembers_62a*)(gPedGroups_c96780[*(int*)(*(char**)(b + 0x480) + 0x38)] + 8))->SetLeader(this);
+        ((CPedGroup_62a*)gPedGroups_c96780[*(int*)(*(char**)(b + 0x480) + 0x38)])->Process();
+        *(unsigned*)(*(char**)(b + 0x480) + 0x34) &= 0xfffffeff;
+        *(unsigned*)(*(char**)(b + 0x480) + 0x34) &= 0xfffffdff;
+        *(unsigned*)(*(char**)(b + 0x480) + 0x34) &= 0xfffffbff;
+    }
+    float h = GetPlayerMaxHealth_62a(9);
+    *(float*)(b + 0x544) = h;
+    *(float*)(b + 0x540) = h;
+    *(unsigned short*)(b + 0x72d) = 0xf0f;
+    *(int*)(b + 0x79c) = 0;
+    *(int*)(b + 0x7a0) = 0;
+    ((CPedSound_62a*)(b + 0x294))->Init(this);
+    char* in = *(char**)(b + 0x47c);
+    *(float*)(in + 0xc8) = 30.0f;
+    *(int*)(in + 0xc4) = 2;
+    *(unsigned*)(b + 0x478) ^= ((unsigned)(unsigned char)groupMember << 0x15 ^ *(unsigned*)(b + 0x478)) & 0x200000;
+}
+
 // player ped idx created (index 1: the second player's ped type) and added to the world
 // 0x62aca0
 void SetupPlayerPed_62aca0(int idx) {
