@@ -1397,7 +1397,7 @@ void Load2dEffect_5d2050(const char* l) {
     }
     case 6: { // enter / exit
         int s60, c5c, i2c;
-        char name[16];
+        char name[20]; // the original has 0x14 bytes (ebp-0x70..-0x5c) for this %s
         sscanf(l, "%d %f %f %f %d %f %f %f %f %f %f %f %d %d %s %d", &id, &x, &y, &z, &type, (float*)(fx + 0x10),
                (float*)(fx + 0x14), (float*)(fx + 0x18), (float*)(fx + 0x1c), (float*)(fx + 0x20),
                (float*)(fx + 0x24), (float*)(fx + 0x28), &s60, &c5c, name, &i2c);

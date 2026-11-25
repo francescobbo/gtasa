@@ -2789,7 +2789,7 @@ void UpdateClumpAnimations_4dd630(void* clump, float ts, bool onScreen) {
     if (!link)
         return;
     float totalLength = 0.0f, totalBlend = 0.0f;
-    CAnimBlendNode_4da* list[12];
+    CAnimBlendNode_4da* list[16]; // 0x40 bytes as in the original: nodes[n] = 0 below can reach list[12]
     int n = 0;
     list[0] = 0;
     CAnimBlendNode_4da** nodes = list + 1;
