@@ -57,6 +57,44 @@ extern int   g_945cbc_62e;               // 0x945cbc
 extern char  g_c9d00a_62e[5];            // 0xc9d00a
 void LoadPedGroups_62e();                // 0x5da5e0
 void LoadCarGroups_62e();                // 0x5da7b0
+char* PedPoolNew_62a();                               // 0x600990 (CPed::operator new: a ped pool slot)
+struct CPlayerPedCtor_62a {
+    void Construct(int playerIndex, bool groupMember); // 0x62aad0 (CPlayerPed ctor)
+};
+struct CMatrix_62a {
+    void SetRotate(float x, float y, float z);       // 0x5b20b0
+};
+void WorldAdd_62a(void* e);                           // 0x57c410
+extern char gPlayers_62a[2][0x190];                   // 0xc100d0
+// player ped idx created (index 1: the second player's ped type) and added to the world
+// 0x62aca0
+void SetupPlayerPed_62aca0(int idx) {
+    void* m = PedPoolNew_62a();
+    char* p = 0;
+    if (m) {
+        ((CPlayerPedCtor_62a*)m)->Construct(idx, false);
+        p = (char*)m;
+    }
+    *(char**)gPlayers_62a[idx] = p;
+    if (idx == 1)
+        *(int*)(p + 0x598) = 1;
+    p = *(char**)gPlayers_62a[idx];
+    char* mat = *(char**)(p + 0x14);
+    if (!mat)
+        *(float*)(p + 0x10) = 0.0f;
+    else {
+        float x = *(float*)(mat + 0x30), y = *(float*)(mat + 0x34), z = *(float*)(mat + 0x38);
+        ((CMatrix_62a*)mat)->SetRotate(0, 0, 0);
+        char* m2 = *(char**)(p + 0x14);
+        *(float*)(m2 + 0x30) += x;
+        *(float*)(m2 + 0x34) += y;
+        *(float*)(m2 + 0x38) = z + *(float*)(m2 + 0x38);
+    }
+    WorldAdd_62a(*(char**)gPlayers_62a[idx]);
+    (*(char**)gPlayers_62a[idx])[0x71a] = 100;
+    gPlayers_62a[idx][0xdc] = 0;
+}
+
 // population init: counters cleared, the ped and car groups
 // 0x62e7d0
 void InitPopulation_62e7d0() {

@@ -1664,6 +1664,53 @@ void SetStatValue_570900(unsigned short stat, float v) {
     CheckStatMessages_56fed0();
 }
 
+bool  IsStatCapped_572(unsigned short stat);        // 0x56fd40
+float GetStatValue_572(unsigned short stat);        // 0x56f540
+char* FindPlayerPed_572(int player);                // 0x560ee0
+unsigned long long GetFatAndMuscle_572();           // 0x5701b0 (value, player data in the high dword)
+void  ShowStatChange_572(int how, int stat, float value, float max); // 0x594e20
+// the HUD's "stat increased" message for a changed stat (with the stat's display maximum)
+// 0x572370
+void DisplayStatUpdate_572370(int how, unsigned stat, float value) {
+    if (GetPad_56f(0)[0x117] || !g_940296_56f || g_bfc485_56f || Func_594c10() || gStatMessageShown_c0c6fc
+        || g_c3647b_56f) {
+        gStatMessageShown_c0c6fc = 0;
+        return;
+    }
+    if (IsStatCapped_572((unsigned short)stat) && !(GetStatValue_572((unsigned short)stat) < 1000.0))
+        return;
+    if (stat > 0x150)
+        return;
+    if (stat == 0x150) {
+        if (FindPlayerPed_572(-1)) {
+            FindPlayerPed_572(-1);
+            unsigned long long r = GetFatAndMuscle_572();
+            unsigned v = (unsigned)r;
+            if ((int)*(unsigned char*)((char*)(unsigned)(r >> 32) + 0x43) <= (int)v)
+                v = *(unsigned char*)(*(char**)(FindPlayerPed_572(-1) + 0x480) + 0x43);
+            ShowStatChange_572(how, 0x150, value, (float)(int)v);
+        }
+        return;
+    }
+    switch (stat) {
+    case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x45: case 0x46: case 0x47: case 0x48:
+    case 0x49: case 0x4a: case 0x4b: case 0x4c: case 0x4d: case 0x4e: case 0x4f: case 0x51: case 0xa0:
+    case 0xa4: case 0xa5: case 0xdf: case 0xe1: case 0xe5: case 0xe6: case 0xe9:
+        if (value > 1.0f)
+            ShowStatChange_572(how, stat, value, 1000.0f);
+        return;
+    case 0x40:
+        ShowStatChange_572(how, stat, value, 1000.0f);
+        return;
+    case 0xd2:
+        ShowStatChange_572(how, stat, value, 10.0f);
+        return;
+    case 0xfc: case 0xfd: case 0xfe: case 0xff: case 0x100: case 0x101:
+        ShowStatChange_572(how, stat, value, 100.0f);
+        return;
+    }
+}
+
 // with reset: both rating values to the "unset" value, else recomputes the rating from the stats
 // 0x572640
 void Func_572640(int reset) {
@@ -2468,6 +2515,25 @@ void WorldRemove_57c480(char* e) {
     unsigned char t = e[0x36] & 7;
     if (t > 1 && t < 5)
         ((CPhysical_57c*)e)->RemoveFromMovingList();
+}
+
+struct CPtrNode_57c {
+    char* item;
+    CPtrNode_57c* next;
+};
+extern CPtrNode_57c* gSectors_57c[120 * 120][2];      // 0xc103f0
+extern CPtrNode_57c* gRepeatSectors_57c[16 * 16][3];  // 0xc2c5f0
+// every entity's scan code cleared (before the 16-bit scan code wraps)
+// 0x57c660
+void ClearScanCodes_57c660() {
+    for (int i = 0; i < 120 * 120; i++)
+        for (int k = 0; k < 2; k++)
+            for (CPtrNode_57c* n = gSectors_57c[i][k]; n; n = n->next)
+                *(short*)(n->item + 0x2c) = 0;
+    for (int i = 0; i < 16 * 16; i++)
+        for (int k = 0; k < 3; k++)
+            for (CPtrNode_57c* n = gRepeatSectors_57c[i][k]; n; n = n->next)
+                *(short*)(n->item + 0x2c) = 0;
 }
 
 // 0x585a00
@@ -5590,6 +5656,32 @@ void LoadRadarTextures_59f8b0() {
     for (int i = 0; i < 64; i++)
         gRadarBlipSprites_c383b8[i].SetTexture(gRadarBlipNames_943158[i].name);
     PopCurrentTxd_59f();
+}
+
+extern int gRadarTxds_c365f8[12 * 12];   // 0xc365f8: txd slot per radar section (y * 12 + x)
+void RemoveModel_5a1(int id);            // 0x408cd0
+void RequestModel_5a1(int id, int flags); // 0x408b00
+// radar textures: the 3x3 sections around (x, y) requested, the others removed
+// 0x5a1f10
+void StreamRadarSections_5a1f10(int x, int y) {
+    for (int i = 0; i < 12; i++)
+        for (int j = 0; j < 12; j++) {
+            int id = gRadarTxds_c365f8[i + j * 12];
+            if (i < x - 1 || x + 1 < i || j < y - 1 || y + 1 < j) {
+                if (id != -1)
+                    RemoveModel_5a1(id + 20000);
+            } else if (id != -1)
+                RequestModel_5a1(id + 20000, 10);
+        }
+}
+extern char gIplLoadingDisabled_5a2; // 0x95c796
+// 0x5a2b80
+void RadarStreamAround_5a2b80(float* pos) {
+    float x = (float)((pos[0] + 3000.0) / 500.0);
+    float y = (float)ceil((float)(11.0 - (3000.0 + pos[1]) / 500.0));
+    int iy = (int)y;
+    if (!gIplLoadingDisabled_5a2)
+        StreamRadarSections_5a1f10((int)(float)floor(x), iy);
 }
 
 // map page: centres the map on the player

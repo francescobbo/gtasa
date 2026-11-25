@@ -602,6 +602,32 @@ void CUnk_4437ab::Func_451650(CUnk_4437ab* p0) { g_9ef5b0 = p0->field_0; g_9ef5b
 // 0x451680
 void CUnk_4437ab::Func_451680() { field_3c6c = 0; }
 
+extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
+void RequestModel_451(int id, int flags);    // 0x408b00
+static int PathArea_451(float v) {
+    int a = (int)v;
+    return a < 0 ? 0 : a > 6 ? 7 : a;
+}
+struct CPathFind_451 {
+    void LoadSceneForPathNodes(float x, float y, float z);
+};
+// requests the path node areas (750 m squares) within 350 m of the position
+// 0x451780
+void CPathFind_451::LoadSceneForPathNodes(float x, float y, float) {
+    memset(gPathAreaRequested_9e6a28, 0, 0x40);
+    int x0 = PathArea_451((float)((x - 350.0 - -3000.0) / 750.0));
+    int x1 = PathArea_451((float)((x + 350.0 - -3000.0) / 750.0));
+    int y0 = PathArea_451((float)((y - 350.0 - -3000.0) / 750.0));
+    int y1 = PathArea_451((float)((y + 350.0 - -3000.0) / 750.0));
+    for (int i = x0; i <= x1; i++)
+        if (y0 <= y1)
+            memset(&gPathAreaRequested_9e6a28[i][y0], 1, y1 - y0 + 1);
+    for (int i = 0; i < 8; i++)
+        for (int j = 0; j < 8; j++)
+            if (gPathAreaRequested_9e6a28[i][j])
+                RequestModel_451(0x63a7 + i + j * 8, 0);
+}
+
 // 0x4519e0
 void CUnk_4437ab::Func_4519e0(int a0, int a1) { g_9e64f8[g_9e6518] = a0; g_9ef5bc[g_9e6518] = a1; g_9e6518 = g_9e6518 + 1; }
 

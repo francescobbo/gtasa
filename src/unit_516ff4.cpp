@@ -675,6 +675,17 @@ void NormaliseGameClock_53aee0() {
         gClockMonth_bfd4c9 = 1;
 }
 
+// is the clock hour within [on, off) (wrapping past midnight)
+// 0x53aff0
+bool GetIsTimeInRange_53aff0(unsigned char on, unsigned char off) {
+    if (off < on) {
+        if (on <= gClockHours_bfd4c7)
+            return true;
+    } else if (gClockHours_bfd4c7 < on)
+        return false;
+    return gClockHours_bfd4c7 < off;
+}
+
 // 0x53b180
 void Func_53b180() {
     g_bfd4c9 = g_bfd4c2;

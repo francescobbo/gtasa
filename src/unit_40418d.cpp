@@ -1,3 +1,4 @@
+#include <math.h>
 // Unit row 0x40418d-0x422040 (no RTTI; boundaries not determined): file-handle table wrappers.
 #include <windows.h>
 #include <string.h>
@@ -82,6 +83,74 @@ CRect_404* CRect_404::Include(const CRect_404* r) {
 
 extern void** gLodArrays_95bb18[]; // 0x95bb18
 extern int gNumLodArrays_95bb10;   // 0x95bb10
+// rect: left +0, top +4, right +8, bottom +0xc
+struct CRectI_404 {
+    float left, top, right, bottom;
+    bool IsPointInside(float* p, float margin);
+};
+// 0x4042e0
+bool CRectI_404::IsPointInside(float* p, float margin) {
+    return left - margin <= p[0] && p[0] <= right + margin && bottom - margin <= p[1] && p[1] <= top + margin;
+}
+
+// IPL def (0x34): rect +0, interior +0x2c, loaded +0x2d, required +0x2e, ignore +0x2f, ignore when
+// deleted +0x30
+extern int gIplRequestArea_95bb08; // 0x95bb08
+// 0x404630
+void SetIfIplIsRequired_404630(float* pos, void* item) {
+    CRectI_404* d = (CRectI_404*)item;
+    if (!((char*)d)[0x2c]) {
+        if (d->left <= pos[0] && pos[0] <= d->right && d->bottom <= pos[1] && pos[1] <= d->top)
+            ((char*)d)[0x2e] = 1;
+    } else if (gIplRequestArea_95bb08 && d->IsPointInside(pos, -140.0f))
+        ((char*)d)[0x2e] = 1;
+}
+// interiors only, shrunk by 140
+// 0x4046b0
+void SetIfInteriorIplIsRequired_4046b0(float* pos, void* item) {
+    CRectI_404* d = (CRectI_404*)item;
+    if (((char*)d)[0x2c] && d->IsPointInside(pos, -140.0f))
+        ((char*)d)[0x2e] = 1;
+}
+// 160 m margin, interiors only in an interior area
+// 0x4046e0
+void SetIfIplIsRequiredReducedBB_4046e0(float* pos, void* item) {
+    CRectI_404* d = (CRectI_404*)item;
+    if (d->left - -160.0f <= pos[0] && pos[0] <= d->right - 160.0f && d->bottom - -160.0f <= pos[1]
+        && pos[1] <= d->top - 160.0f) {
+        if (gIplRequestArea_95bb08 == 0) {
+            if (((char*)d)[0x2c])
+                return;
+        } else if (!((char*)d)[0x2c])
+            return;
+        ((char*)d)[0x2e] = 1;
+    }
+}
+struct CQuadTreeSearch_404 {
+    void ForAllMatching(float* pos, void (*cb)(float*, void*)); // 0x5685e0
+};
+extern CQuadTreeSearch_404* gIplQT_404; // 0x95bbb8
+char* FindPlayerPed_404(int player);              // 0x560ee0
+extern int gCurrArea_404;                         // 0xbffbe4
+// marks the IPLs around pos as required (area -1: the player's)
+// 0x404760
+void SetIplsRequired_404760(float* pos, int area) {
+    if (area == -1) {
+        char* p = FindPlayerPed_404(-1);
+        area = gCurrArea_404;
+        if (p)
+            area = (unsigned char)p[0x2f];
+    }
+    gIplRequestArea_95bb08 = area;
+    float v[2] = {pos[0], pos[1]};
+    if (area && 900.0f <= pos[2])
+        gIplQT_404->ForAllMatching(v, SetIfInteriorIplIsRequired_4046b0);
+    else if (area != gCurrArea_404)
+        gIplQT_404->ForAllMatching(v, SetIfIplIsRequiredReducedBB_4046e0);
+    else
+        gIplQT_404->ForAllMatching(v, SetIfIplIsRequired_404630);
+}
+
 // a new array of n entity pointers; returns its index
 // 0x404810
 int NewLodArray_404810(int n) {
@@ -272,6 +341,91 @@ void RemoveRelatedIpls_405210(int lodArray) {
 }
 
 void RemoveModel_4058(int id); // 0x408cd0
+char* FindPlayerVehicle_405(int player, bool remote); // 0x560da0
+void  RemoveModel_405(int id);                        // 0x408cd0
+void  RequestModel_405(int id, int flags);            // 0x408b00
+extern char gIplLoadingDisabled_95c796;               // 0x95c796
+extern char gIplExtraPosPending_95bb14;               // 0x95bb14
+extern float gIplExtraPos_95bbc8[3];                  // 0x95bbc8
+extern char gMissionEntities_b081a8[0x4b][8];         // 0xb081a8: type (1 vehicle, 2 ped), handle
+struct CPool_405 {
+    char* objects;
+    signed char* flags;
+};
+extern CPool_405* gVehiclePool_405;                   // 0xc018ac
+extern CPool_405* gPedPool_405;                       // 0xc018a8
+// IPLs: those around pos (ahead of the player's vehicle), the pending extra position and every mission
+// entity are required; required ones are requested, unrequired loaded ones removed
+// 0x405270
+void LoadIpls_405270(float x, float y, float z, char noLookAhead) {
+    if (gIplLoadingDisabled_95c796)
+        return;
+    if (FindPlayerPed_404(-1) && !noLookAhead) {
+        char* v = FindPlayerVehicle_405(-1, false);
+        if (v) {
+            float d = (float)(*(float*)(v + 0x44) * 80.0);
+            if (40.0 < d)
+                d = 40.0f;
+            x = d + x;
+            d = (float)(*(float*)(v + 0x48) * 80.0);
+            if (40.0 < d)
+                d = 40.0f;
+            y = d + y;
+        }
+    }
+    float pos[3] = {x, y, z};
+    SetIplsRequired_404760(pos, -1);
+    if (gIplExtraPosPending_95bb14)
+        SetIplsRequired_404760(gIplExtraPos_95bbc8, gCurrArea_404);
+    for (int k = 0; k < 0x4b; k++) {
+        char* m = gMissionEntities_b081a8[k];
+        int h = *(int*)(m + 4);
+        char* e = 0;
+        if (m[0] == 1) {
+            if (gVehiclePool_405->flags[h >> 8] != (char)h)
+                continue;
+            e = gVehiclePool_405->objects + (h >> 8) * 0xa18;
+            if (!e || *(int*)(e + 0xfc))
+                continue;
+            unsigned char st = (unsigned char)e[0x36] >> 3;
+            if (st != 3 && st != 2 && st != 4)
+                continue;
+        } else if (m[0] == 2) {
+            if (gPedPool_405->flags[h >> 8] != (char)h)
+                continue;
+            e = gPedPool_405->objects + (h >> 8) * 0x7c4;
+            if (!e || *(int*)(e + 0xfc) || *(int*)(e + 0x530) == 0x36 || *(int*)(e + 0x530) == 0x37)
+                continue;
+        } else
+            continue;
+        if (*(unsigned*)(e + 0x40) & 0x6000)
+            continue;
+        gIplRequestArea_95bb08 = (unsigned char)e[0x2f];
+        float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+        float v[2] = {p[0], p[1]};
+        gIplQT_404->ForAllMatching(v, SetIfIplIsRequiredReducedBB_4046e0);
+    }
+    for (int i = 1; i < 0x100; i++) {
+        CIplDef_405* d = gIplPool_95bbbc_404->flags[i].free ? 0 : &gIplPool_95bbbc_404->objects[i];
+        char* b = (char*)d;
+        if (!d || b[0x2f])
+            continue;
+        if (!b[0x2e]) {
+            if (b[0x2d]) {
+                RemoveModel_405(i + 0x62a7);
+                if (b[0x30])
+                    b[0x2f] = 1;
+            }
+        } else {
+            if (!b[0x2d])
+                RequestModel_405(i + 0x62a7, 0x18);
+            b[0x2e] = 0;
+        }
+    }
+    if (!noLookAhead)
+        gIplExtraPosPending_95bb14 = 0;
+}
+
 // IPL slots 1..255 without bounds yet: loaded once (and removed again) to compute them, or their
 // bounds taken from the cache; then put in the quad tree
 // 0x405870
@@ -1089,6 +1243,49 @@ struct CModelVirt_408 { virtual void v0(); virtual void v1(); virtual void v2();
     virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
     virtual int GetAnimFileIndex(); }; // slots 4 (+0x10) and 14 (+0x38)
 extern CModelVirt_408* gModelInfos_408[20000];     // 0xb12818
+struct CEntityV_408 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6();
+    virtual void CreateRwObject(); // +0x1c
+};
+struct CPtrNode_408 {
+    CEntityV_408* item;
+    CPtrNode_408* next;
+};
+extern CPtrNode_408* gSectors_408[120 * 120][2];      // 0xc103f0
+extern CPtrNode_408* gRepeatSectors_408[16 * 16][3];  // 0xc2c5f0
+extern int gCurrArea_408;                             // 0xbffbe4
+static void Instance_408(CPtrNode_408* n) {
+    for (; n; n = n->next) {
+        char* e = (char*)n->item;
+        if (((unsigned char)e[0x2f] == gCurrArea_408 || (unsigned char)e[0x2f] == 0xd) && !*(int*)(e + 0x18))
+            n->item->CreateRwObject();
+    }
+}
+// rw objects for the loaded entities of this area in the streaming square around pos
+// 0x408890
+void InstanceLoadedModels_408890(float* pos) {
+    float r = gCurrArea_408 ? 40.0f : 80.0f;
+    float x = pos[0], y = pos[1];
+    int x0 = (int)(float)floor((float)((x - r) / 50.0 + 60.0));
+    if (x0 < 0) x0 = 0;
+    int y0 = (int)(float)floor((float)((y - r) / 50.0 + 60.0));
+    if (y0 < 0) y0 = 0;
+    int x1 = (int)(float)floor((float)((x + r) / 50.0 + 60.0));
+    if (x1 > 0x76) x1 = 0x77;
+    int y1 = (int)(float)floor((float)((r + y) / 50.0 + 60.0));
+    if (y1 > 0x76) y1 = 0x77;
+    for (int j = y0; j <= y1; j++)
+        for (int i = x0; i <= x1; i++) {
+            int sx = i < 0 ? 0 : i > 0x76 ? 0x77 : i;
+            int sy = j < 0 ? 0 : j > 0x76 ? 0x77 : j;
+            int s = sx + sy * 120;
+            Instance_408(gSectors_408[s][0]);
+            Instance_408(gRepeatSectors_408[(i & 0xf) + (j & 0xf) * 0x10][2]);
+            Instance_408(gSectors_408[s][1]);
+        }
+}
+
 // requests a model id (model, txd, col, ipl, ...): flag 0x10 = priority; a not-loaded one goes on the
 // requested list with its txd / anim block, a loaded one moves to the front of the loaded list
 // 0x408b00
@@ -1495,6 +1692,110 @@ void SetModelTxdIsDeletable_40a0c0(int id) {
         RemoveModel_408cd0(t);
 }
 
+struct CDirectory_40a {
+    bool FindItem(const char* name, unsigned* offset, unsigned* size); // 0x541db0
+};
+extern CDirectory_40a* gStreamingDir_95c4c8;   // 0x95c4c8
+struct CModelInfoS_40a {
+    void ClearTexDictionary();               // 0x4ceb60
+    void SetTexDictionary(const char* name); // 0x4ceb30
+};
+struct CPedS_40a {
+    bool IsPlayer();                         // 0x5fb9a0
+    bool CanBeDeleted();                     // 0x5fb220
+};
+struct CObjectS_40a {
+    bool CanBeDeleted();                     // 0x5b6000
+};
+struct CObjectV_40a {
+    virtual void DeletingDtor(unsigned flags);
+};
+struct CPool_40a {
+    char* objects;
+    signed char* flags;
+    int size;
+};
+extern CPool_40a* gPedPool_40a;              // 0xc018a8
+extern CPool_40a* gObjectPool_40a;           // 0xc018b4
+struct CTxdPool_40a {
+    char* objects;
+    signed char* flags;
+};
+extern CTxdPool_40a* gTxdPool_40a;           // 0xd14018
+extern char gStreamingInfo_40a[][0x14];      // 0x95c8a0
+unsigned HashKey_40a(const char* s);          // 0x54d090
+void RemovePed_40a(char* ped);               // 0x48b780
+void WorldRemove_40a(void* e);               // 0x57c480
+void WorldRemoveReferencesToDeletedObject_40a(void* e); // 0x57e7e0
+void AddTxdRef_40a(int slot);                // 0x766060
+void RemoveTxdRef_40a(int slot);             // 0x7660d0
+int  FindTxdSlot_40a(const char* name);      // 0x765ea0
+char* RequestModel_40a(int id, int flags);   // 0x408b00
+void  RemoveModel_40a(int id);               // 0x408cd0
+// a special model (player / cutscene peds, objects) streamed from its own cd image entry under the
+// given name: users of the old model removed, the txd of that name (or "generic") used
+// 0x40a1a0
+char* RequestSpecialModel_40a1a0(int id, const char* name, int flags) {
+    char* mi = gModelInfos_40a[id];
+    unsigned key = *(unsigned*)(mi + 4);
+    char* si = gStreamingInfo_40a[id];
+    if (HashKey_40a(name) == key && *(int*)(si + 0xc)) {
+        RequestModel_40a(id, flags);
+        si[6] |= 0x80;
+        return si + 6;
+    }
+    if (*(short*)(mi + 8) > 0) {
+        for (int i = gPedPool_40a->size; i;) {
+            i--;
+            if (*(short*)(mi + 8) < 1)
+                break;
+            char* p = gPedPool_40a->objects + i * 0x7c4;
+            if (!(gPedPool_40a->flags[i] & 0x80) && p && *(short*)(p + 0x22) == id && !((CPedS_40a*)p)->IsPlayer()
+                && ((CPedS_40a*)p)->CanBeDeleted())
+                RemovePed_40a(p);
+        }
+        for (int i = gObjectPool_40a->size; i;) {
+            i--;
+            if (*(short*)(mi + 8) < 1)
+                break;
+            char* o = gObjectPool_40a->objects + i * 0x19c;
+            if (!(gObjectPool_40a->flags[i] & 0x80) && o && *(short*)(o + 0x22) == id
+                && ((CObjectS_40a*)o)->CanBeDeleted()) {
+                WorldRemove_40a(o);
+                WorldRemoveReferencesToDeletedObject_40a(o);
+                ((CObjectV_40a*)o)->DeletingDtor(1);
+            }
+        }
+    }
+    unsigned oldKey = *(unsigned*)(mi + 4);
+    *(unsigned*)(mi + 4) = HashKey_40a(name);
+    char* other = 0;
+    for (int i = 0; i < 20000; i++) {
+        char* m = gModelInfos_40a[i];
+        if (m && *(unsigned*)(m + 4) == oldKey)
+            other = m;
+    }
+    int txd;
+    if (other && (txd = *(short*)(other + 10)) != -1
+        && *(int*)(!(gTxdPool_40a->flags[txd] & 0x80) ? gTxdPool_40a->objects + txd * 0xc : 0)) {
+        AddTxdRef_40a(txd);
+        RemoveModel_40a(id);
+        RemoveTxdRef_40a(txd);
+    } else
+        RemoveModel_40a(id);
+    unsigned offset, size;
+    gStreamingDir_95c4c8->FindItem(name, &offset, &size);
+    ((CModelInfoS_40a*)mi)->ClearTexDictionary();
+    ((CModelInfoS_40a*)mi)->SetTexDictionary(FindTxdSlot_40a(name) == -1 ? "generic" : name);
+    *(unsigned*)(si + 8) = offset & 0xffffff;
+    *(unsigned*)(si + 0xc) = size;
+    si[7] = (char)(offset >> 24);
+    *(unsigned short*)(si + 4) = 0xffff;
+    char* r = RequestModel_40a(id, flags);
+    si[6] |= 0x80;
+    return r;
+}
+
 // 0x40a5b0
 void Func_40a5b0() {
     RequestModel_408b00(0x15a, 2);
@@ -1542,6 +1843,80 @@ void StreamCopModels_40a5e0(int level) {
     }
     RequestModel_408b00(gCopPeds_914094[level], 2);
     RequestModel_408b00(gCopCars_914080[level], 2);
+}
+
+struct CEntityV_40d {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6();
+    virtual void CreateRwObject(); // +0x1c
+};
+struct CModelInfoT_40d {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual unsigned char* GetTimeInfo(); // +0x14
+};
+struct CPtrNode_40d {
+    char* item;
+    CPtrNode_40d* next;
+};
+extern unsigned short gScanCode_c100c0;      // 0xc100c0
+extern char gStreamingLoaded_95c8b0[][0x14]; // 0x95c8b0: load state (1 = loaded) per model
+extern CModelInfoT_40d* gModelInfos_40d[];   // 0xb12818
+extern int gCurrArea_40d;                    // 0xbffbe4
+extern float gLodMultiplier_40d;             // 0xbfc538
+bool GetIsTimeInRange_40d(unsigned char on, unsigned char off); // 0x53aff0
+void RequestModel_40d(int id, int flags);    // 0x408b00
+// an entity of a sector list wanted now (not yet loaded, streamed, this area, visible at this hour)
+static CModelInfoT_40d* WantedModel_40d(char* e) {
+    if (*(unsigned short*)(e + 0x2c) == gScanCode_c100c0)
+        return 0;
+    *(short*)(e + 0x2c) = gScanCode_c100c0;
+    unsigned f = *(unsigned*)(e + 0x1c);
+    if (gStreamingLoaded_95c8b0[*(short*)(e + 0x22)][0] == 1 || (f & 0x400)
+        || ((unsigned char)e[0x2f] != gCurrArea_40d && (unsigned char)e[0x2f] != 0xd) || (f & 0x80000)
+        || !((char)f < 0))
+        return 0;
+    CModelInfoT_40d* mi = gModelInfos_40d[*(short*)(e + 0x22)];
+    unsigned char* t = mi->GetTimeInfo();
+    if (t && !GetIsTimeInRange_40d(t[0], t[1]))
+        return 0;
+    return mi;
+}
+static void RequestEntityModel_40d(char* e, CModelInfoT_40d* mi, int flags) {
+    if (*(int*)((char*)mi + 0x1c) && !*(int*)(e + 0x18))
+        ((CEntityV_40d*)e)->CreateRwObject();
+    RequestModel_40d(*(short*)(e + 0x22), flags);
+}
+// the entities of a sector list inside the rect and within their lod distance (at most radius) of
+// (x, y): their models requested
+// 0x40d470
+void ProcessEntitiesInSectorList_40d470(CPtrNode_40d** list, float x, float y, float minX, float minY,
+                                        float maxX, float maxY, float radius, int flags) {
+    for (CPtrNode_40d* n = *list; n;) {
+        char* e = n->item;
+        n = n->next;
+        CModelInfoT_40d* mi = WantedModel_40d(e);
+        if (!mi)
+            continue;
+        float lod = *(float*)((char*)mi + 0x18) * gLodMultiplier_40d;
+        float d2max = lod * lod;
+        if (radius * radius < d2max)
+            d2max = radius * radius;
+        float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+        if (minX < p[0] && p[0] < maxX && minY < p[1] && p[1] < maxY
+            && (x - p[0]) * (x - p[0]) + (y - p[1]) * (y - p[1]) < d2max)
+            RequestEntityModel_40d(e, mi, flags);
+    }
+}
+// the same for every entity of the list
+// 0x40d660
+void ProcessAllEntitiesInSectorList_40d660(CPtrNode_40d** list, int flags) {
+    for (CPtrNode_40d* n = *list; n;) {
+        char* e = n->item;
+        n = n->next;
+        CModelInfoT_40d* mi = WantedModel_40d(e);
+        if (mi)
+            RequestEntityModel_40d(e, mi, flags);
+    }
 }
 
 // turns a read buffer into the model / txd / col / ipl / nodes / anim / carrec / script it holds
@@ -1763,6 +2138,52 @@ void RequestModelStream_40dd60(int ch) {
 void Func_40e580() {
     RequestModel_408b00(7, 2);
     StreamCopModels_40a5e0(1);
+}
+
+void ClearScanCodes_40e();                                // 0x57c660
+extern CPtrNode_40d* gSectors_40e[120 * 120][2];          // 0xc103f0
+extern CPtrNode_40d* gRepeatSectors_40e[16 * 16][3];      // 0xc2c5f0
+// requests the models of the world around pos: sectors inside the streaming radius completely,
+// those on its rim by distance
+// 0x40e5a0
+void AddModelsToRequestList_40e5a0(float* pos, int flags) {
+    float r = gCurrArea_40d ? 40.0f : 80.0f;
+    float minX = pos[0] - r, maxX = pos[0] + r, minY = pos[1] - r, maxY = pos[1] + r;
+    int cells = (int)(r / 50.0);
+    int cx = (int)(float)floor((float)(pos[0] / 50.0 + 60.0));
+    int cy = (int)(float)floor((float)(pos[1] / 50.0 + 60.0));
+    int x0 = (int)(float)floor((float)(minX / 50.0 + 60.0));
+    if (x0 < 0) x0 = 0;
+    int y0 = (int)(float)floor((float)(minY / 50.0 + 60.0));
+    if (y0 < 0) y0 = 0;
+    int x1 = (int)(float)floor((float)(maxX / 50.0 + 60.0));
+    if (x1 > 0x76) x1 = 0x77;
+    int y1 = (int)(float)floor((float)(maxY / 50.0 + 60.0));
+    if (y1 > 0x76) y1 = 0x77;
+    if (gScanCode_c100c0 < 0xffff)
+        gScanCode_c100c0++;
+    else {
+        ClearScanCodes_40e();
+        gScanCode_c100c0 = 1;
+    }
+    for (int y = y0; y <= y1; y++)
+        for (int x = x0; x <= x1; x++) {
+            int sx = x < 0 ? 0 : x > 0x76 ? 0x77 : x;
+            int sy = y < 0 ? 0 : y > 0x76 ? 0x77 : y;
+            int s = sx + sy * 120, rs = (x & 0xf) + (y & 0xf) * 0x10;
+            int dx = x - cx, dy = y - cy, d2 = dx * dx + dy * dy;
+            if ((cells - 1) * (cells - 1) < d2) {
+                if (d2 <= (cells + 2) * (cells + 2)) {
+                    ProcessEntitiesInSectorList_40d470(&gSectors_40e[s][0], pos[0], pos[1], minX, minY, maxX, maxY, r, flags);
+                    ProcessEntitiesInSectorList_40d470(&gRepeatSectors_40e[rs][2], pos[0], pos[1], minX, minY, maxX, maxY, r, flags);
+                    ProcessEntitiesInSectorList_40d470(&gSectors_40e[s][1], pos[0], pos[1], minX, minY, maxX, maxY, r, flags);
+                }
+            } else {
+                ProcessAllEntitiesInSectorList_40d660(&gSectors_40e[s][0], flags);
+                ProcessAllEntitiesInSectorList_40d660(&gRepeatSectors_40e[rs][2], flags);
+                ProcessAllEntitiesInSectorList_40d660(&gSectors_40e[s][1], flags);
+            }
+        }
 }
 
 // frees streaming memory until `size` more bytes fit

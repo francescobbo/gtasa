@@ -7,7 +7,7 @@ extern CUnk_5fe210* g_c018a8; // 0xc018a8
 
 class CUnk_5fe210 { // placeholder: class unknown (row 0x5fe210)
 public:
-    void Func_600870(); // 0x600870
+    char* Func_600870();
     int Func_5ff890(int); // 0x5ff890
     int Func_602970();
     int Func_6025c0(int); // 0x6025c0
@@ -59,8 +59,29 @@ void CUnk_5fe210::Func_5ff940(int a0, char a1) {
     }
 }
 
+// the ped pool's next free slot after the last one (wrapping once), marked used with a new generation
+// 0x600870
+char* CUnk_5fe210::Func_600870() {
+    char** objects = (char**)this;
+    unsigned char* flags = *(unsigned char**)((char*)this + 4);
+    int size = *(int*)((char*)this + 8);
+    int& first = *(int*)((char*)this + 0xc);
+    bool wrapped = false;
+    do {
+        if (++first == size) {
+            first = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!(flags[first] & 0x80));
+    flags[first] &= 0x7f;
+    flags[first] = (flags[first] & 0x80) | ((flags[first] + 1) & 0x7f);
+    return *objects + first * 0x7c4;
+}
+
 // 0x600990
-void Func_600990() { g_c018a8->Func_600870(); }
+char* Func_600990() { return g_c018a8->Func_600870(); }
 
 struct CPedIntel_600 {
     void SetDecisionMaker(int dm);       // 0x61ce70
