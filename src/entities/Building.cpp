@@ -85,7 +85,7 @@ void CAnimatedBuilding::Vfunc17() {
         return;
     }
     CEntity::Vfunc17();
-    Func_542460();
+    UpdateRwFrame();
     UpdateRpHAnim();
 }
 

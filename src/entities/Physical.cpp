@@ -4,15 +4,12 @@ extern float g_c0fd50; // 0xc0fd50
 
 #include "Placeable.h"
 
-struct CMatrixU_553 {
-    void SetUnity();                // 0x5b12d0
-};
 // CPhysical ctor: entity base, a unit matrix, mass / turn mass 1, zero velocities and forces
 // 0x5531f0
 CPhysical::CPhysical() {
     field_b0 = 0;
     AllocateMatrix();
-    ((CMatrixU_553*)m_matrix)->SetUnity();
+    m_matrix->SetUnity();
     field_8c = 1.0f;
     field_b4 = 0;
     field_90 = 1.0f;
@@ -51,9 +48,9 @@ CPhysical::CPhysical() {
 // 0x553d70
 void CPhysical::ApplyMoveSpeed() {
     if (!(field_40 & 8192) && !(field_40 & 32)) {
-        m_matrix->m[12] = m_moveSpeed[0] * g_c0fd50 + m_matrix->m[12];
-        m_matrix->m[13] = m_moveSpeed[1] * g_c0fd50 + m_matrix->m[13];
-        m_matrix->m[14] = m_moveSpeed[2] * g_c0fd50 + m_matrix->m[14];
+        m_matrix->pos.x = m_moveSpeed[0] * g_c0fd50 + m_matrix->pos.x;
+        m_matrix->pos.y = m_moveSpeed[1] * g_c0fd50 + m_matrix->pos.y;
+        m_matrix->pos.z = m_moveSpeed[2] * g_c0fd50 + m_matrix->pos.z;
         return;
     }
     m_moveSpeed[2] = 0.0f;

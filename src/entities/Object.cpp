@@ -35,20 +35,19 @@ public:
 void CObject::CreateRwObject() { CPhysical::CreateRwObject(); }
 
 #include <math.h>
-CVector* CrossProduct_5b6(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
-// tilts the matrix (right +0, up +0x10, at +0x20) by angle about its right axis, from upright
+// tilts the matrix by angle about its right axis, from upright
 // 0x5b60d0
-void SetTilt_5b60d0(char* m, float angle) {
+void SetTilt_5b60d0(CMatrix* m, float angle) {
     CVector z = {0.0f, 0.0f, 1.0f}, fwd, at;
-    CrossProduct_5b6(&fwd, &z, (CVector*)m);
+    CrossProduct_5b3220(&fwd, &z, &m->right);
     float c = cosf(angle);
     CVector f = {c * fwd.x, fwd.y * c, c * fwd.z};
     float s = sinf(angle);
     float k = 0.0f * s;
     CVector up = {k + f.x, k + f.y, s + f.z};
-    CrossProduct_5b6(&at, (CVector*)m, &up);
-    *(CVector*)(m + 0x20) = at;
-    *(CVector*)(m + 0x10) = up;
+    CrossProduct_5b3220(&at, &m->right, &up);
+    m->at = at;
+    m->up = up;
 }
 
 // 0x5b61e0

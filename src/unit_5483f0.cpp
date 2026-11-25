@@ -1,3 +1,4 @@
+#include "Rect.h"
 // Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
 #include <math.h>
 #include <string.h>
@@ -506,8 +507,7 @@ struct CClass_bfc448_54e {
     void Func_518690(char a, char b, char c); // 0x518690
 };
 extern CClass_bfc448_54e gCamera_54e; // 0xbfc448
-struct CRect_54e { float left, bottom, right, top; };
-void DrawRect_54e(const CRect_54e& r, const unsigned char* c); // 0x757690
+void DrawRect_54e(const CRect& r, const unsigned char* c); // 0x757690
 extern char g_c0fd3a_54e; // 0xc0fd3a
 extern char g_c0fd39_54e; // 0xc0fd39
 extern unsigned g_c0fd74_54e;                // 0xc0fd74: time (ms)
@@ -579,7 +579,7 @@ void Func_54e9a0() {
         c[2] = (unsigned char)((int)(g_ccef34_54e[2] * a) / (int)a);
         c[3] = (unsigned char)a;
     }
-    CRect_54e r;
+    CRect r;
     r.left = -5.0f;
     r.bottom = -5.0f;
     r.right = (float)(g_ca3db0_54e + 5);

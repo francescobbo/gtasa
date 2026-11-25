@@ -1,3 +1,4 @@
+#include "Placeable.h"
 #include "Vector.h"
 // Unit row 0x70a21d-0x77aab0 (no RTTI; boundaries not determined): small Windows API wrappers.
 // Names from the API semantics (comment on each); the rest of the row is not reconstructed yet.
@@ -442,7 +443,6 @@ bool Func_72a160() {
 }
 
 struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); };
-struct CRect_757ee0 { float left, bottom, right, top; };
 struct CIm2DVertex { float x, y, z, rhw; unsigned color; float u, v; };
 
 struct CRec_cc9edc { char pad[0x43]; char used; }; // 0x44 bytes, flag at +0x43
@@ -879,7 +879,7 @@ struct CFontRun {                 // 0x30 bytes
 };
 struct CFontSprite_737150 {
     void SetRenderState();                                         // 0x757660
-    void Draw(const CRect_757ee0& rc, const CRGBA_72f340& c);      // 0x757ee0
+    void Draw(const CRect& rc, const CRGBA_72f340& c);      // 0x757ee0
     void* texture;
 };
 extern CFontRun gRunState_cd2078;            // 0xcd2078: run being drawn
@@ -908,7 +908,7 @@ struct CHudColours_736 {
 };
 extern CHudColours_736 gHudColours_736;      // 0xc3633c
 int Func_761d10(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
-void SetSpriteQuad_757d90(const CRect_757ee0& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
+void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
                           float u2, float v2, float u3, float v3); // 0x757d90
 void FlushSpriteBuffer_756b20(); // 0x756b20
 void FlushSpriteBatch_753ae0(); // 0x753ae0
@@ -917,7 +917,7 @@ float FontCharWidth(unsigned char c); // 0x737050
 float Func_737a70(const char* s, bool full, bool scriptText); // 0x737a70
 void PrintStringPart_737440(float x, float y, const char* start, const char* end, float spacing); // 0x737440
 void RenderFontBuffer_737150(); // 0x737150
-void DrawRect(const CRect_757ee0& rc, const CRGBA_72f340& c); // 0x757690
+void DrawRect(const CRect& rc, const CRGBA_72f340& c); // 0x757690
 extern int gField_ca3db0; // 0xca3db0
 extern int gField_ca3db4; // 0xca3db4
 
@@ -1000,7 +1000,7 @@ void PrintChar_736170(float x, float y, unsigned char c) {
     if (y < 0.0f || (float)gField_ca3db4 < y || x < 0.0f || (float)gField_ca3db0 < x)
         return;
     if (gFontToken_cd1c54) {
-        CRect_757ee0 rc;
+        CRect rc;
         rc.left = x;
         rc.top = r.scaleY + r.scaleY + y;
         rc.right = (float)17.0 * r.scaleY + x;
@@ -1018,7 +1018,7 @@ void PrintChar_736170(float x, float y, unsigned char c) {
     if (r.charSet == 1 && b == 0xd0)
         b = 0;
     float u = (float)(b & 0xf) * (float)0.0625;
-    CRect_757ee0 rc;
+    CRect rc;
     float u1, v0, v1, v2, u3, v3, ub, vb;
     if (r.style == 0 || r.style == 1) {
         float v = (float)((b >> 4) / 12.8);
@@ -1754,7 +1754,7 @@ extern unsigned char gFontCentre_cd2051;    // 0xcd2051 (= gFont_cd2051[0])
 extern unsigned char gFontRight_cd2052;     // 0xcd2052 (= gFont_cd2051[1])
 // bounding rect of a string drawn at (x, y)
 // 0x7380b0
-void GetTextRect_7380b0(CRect_757ee0* r, float x, float y, const char* s) {
+void GetTextRect_7380b0(CRect* r, float x, float y, const char* s) {
     unsigned char n = (unsigned char)ProcessString_737b90(0, x, y, s);
     if (gFontCentre_cd2051) {
         r->left = x - (gFont_cd2064 * 0.5f + 4.0f);
@@ -1774,7 +1774,7 @@ void GetTextRect_7380b0(CRect_757ee0* r, float x, float y, const char* s) {
 
 extern unsigned char gRunBgColor_cd208c[4]; // 0xcd208c
 struct CMenu_738180 {
-    void DrawWindow_587b40(CRect_757ee0* r, const char* title, int a, CRGBA_72f340 c, int b, bool d); // 0x587b40
+    void DrawWindow_587b40(CRect* r, const char* title, int a, CRGBA_72f340 c, int b, bool d); // 0x587b40
 };
 extern CMenu_738180 gMenu_c33938; // 0xc33938 (the front end menu, a thiscall target)
 // 0x738180
@@ -1782,7 +1782,7 @@ void PrintString_738180(float x, float y, const char* s) {
     if (*s == '*' || !*s)
         return;
     if (gFont_cd2053) {
-        CRect_757ee0 r = {1000000.0f, -1000000.0f, -1000000.0f, 1000000.0f};
+        CRect r = {1000000.0f, -1000000.0f, -1000000.0f, 1000000.0f};
         gRunBgColor_cd208c[0] = gFontColor[0];
         gRunBgColor_cd208c[1] = gFontColor[1];
         gRunBgColor_cd208c[2] = gFontColor[2];
@@ -2697,7 +2697,7 @@ __declspec(noinline) void FlushSpriteBuffer_756b20() { // 0x757d90 jumps here
 // The quad's vertices for a rectangle; colours per corner (top left, top right, bottom right,
 // bottom left order of the arguments as used by the callers: c3 = top left).
 // 0x756b70
-void SetSpriteVertices(const CRect_757ee0& rc, const CRGBA_72f340& bl, const CRGBA_72f340& br,
+void SetSpriteVertices(const CRect& rc, const CRGBA_72f340& bl, const CRGBA_72f340& br,
                        const CRGBA_72f340& tl, const CRGBA_72f340& tr) {
     float z = gSpriteNearZ, rhw = gSpriteRecipZ;
     CIm2DVertex* v = gSpriteVerts;
@@ -2715,9 +2715,9 @@ int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00 (below)
 static void SetRenderState(int s, unsigned v) { (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(s, v); }
 
 // quad vertices with explicit texture coordinates (corners tl, tr, br, bl)
-// 0x757520 target: ?SetQuadVertices_757520@@YAXPAUCIm2DVertex@@ABUCRect_757ee0@@PBE222MMMMMMMM@Z
+// 0x757520 target: ?SetQuadVertices_757520@@YAXPAUCIm2DVertex@@ABUCRect@@PBE222MMMMMMMM@Z
 // kept out of line: 0x757d90 calls it
-__declspec(noinline) void SetQuadVertices_757520(CIm2DVertex* v, const CRect_757ee0& rc, const unsigned char* bl, const unsigned char* br,
+__declspec(noinline) void SetQuadVertices_757520(CIm2DVertex* v, const CRect& rc, const unsigned char* bl, const unsigned char* br,
                             const unsigned char* tl, const unsigned char* tr, float u0, float v0, float u1, float v1,
                             float u3, float v3, float u2, float v2) {
     float z = gSpriteNearZ;
@@ -2738,7 +2738,7 @@ void CFontSprite_737150::SetRenderState() {
 
 // Untextured rectangle (vertex alpha on unless opaque).
 // 0x757690
-void DrawRect(const CRect_757ee0& rc, const CRGBA_72f340& c) {
+void DrawRect(const CRect& rc, const CRGBA_72f340& c) {
     SetRenderState(1, 0);
     SetSpriteVertices(rc, c, c, c, c);
     SetRenderState(0xc, ((const unsigned char*)&c)[3] != 0xff);
@@ -2747,7 +2747,7 @@ void DrawRect(const CRect_757ee0& rc, const CRGBA_72f340& c) {
 }
 
 struct CSprite_757ee0 {
-    void Func_757ee0(const CRect_757ee0& rc, const CRGBA_72f340& c);
+    void Func_757ee0(const CRect& rc, const CRGBA_72f340& c);
     void* texture; // +0x0 (RwTexture: raster at +0)
 };
 
@@ -2755,14 +2755,14 @@ struct CSprite_757ee0 {
 // 0x757730
 void Func_757730(float* rc, void* c0, void* c1, void* c2, void* c3) {
     SetRenderState(1, 0);
-    SetSpriteVertices(*(const CRect_757ee0*)rc, *(const CRGBA_72f340*)c0, *(const CRGBA_72f340*)c1,
+    SetSpriteVertices(*(const CRect*)rc, *(const CRGBA_72f340*)c0, *(const CRGBA_72f340*)c1,
                       *(const CRGBA_72f340*)c2, *(const CRGBA_72f340*)c3);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
 }
 
 // queues a textured quad (two triangles) for 0x756b20
 // 0x757d90
-void SetSpriteQuad_757d90(const CRect_757ee0& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
+void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
                           float u2, float v2, float u3, float v3) {
     int b = gField_d0bab4;
     SetQuadVertices_757520(&gQuadVerts_d012a8[b], rc, c, c, c, c, u0, v0, u1, v1, u2, v2, u3, v3);
@@ -2781,7 +2781,7 @@ void SetSpriteQuad_757d90(const CRect_757ee0& rc, const unsigned char* c, float 
 
 // Textured rectangle.
 // 0x757ee0
-void CSprite_757ee0::Func_757ee0(const CRect_757ee0& rc, const CRGBA_72f340& c) {
+void CSprite_757ee0::Func_757ee0(const CRect& rc, const CRGBA_72f340& c) {
     SetSpriteVertices(rc, c, c, c, c);
     SetRenderState(1, texture ? *(unsigned*)texture : 0);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
@@ -2818,7 +2818,7 @@ void DrawBarChart_758200(float x, float y, unsigned short width, unsigned char h
     float end = x + (float)width;
     float bottom = (float)height + y;
     float cut = fill < end ? fill : end;
-    CRect_757ee0 r;
+    CRect r;
     r.left = x;
     r.top = y;
     r.bottom = bottom;
@@ -4462,40 +4462,16 @@ void Func_76d610() {
     g_d16229_76d = 0;
 }
 
-struct CWeaponInfo_76d { // 0x70 record at 0xd164e8 (GetWeaponInfo 0x7771e0)
-    char pad_0[0xc];
-    int model;      // +0xc
-    int model2;     // +0x10
-    char pad_14[0xc];
-    short clipSize; // +0x20
-};
-CWeaponInfo_76d* GetWeaponInfo_76d(int type, unsigned char skill); // 0x7771e0
 struct CModelRef_76d {
     void AddRef();    // 0x4ceb90
     void RemoveRef(); // 0x4ceba0
 };
 extern CModelRef_76d* gModelInfos_b12818_76d[]; // 0xb12818
-struct CPed_76d {
-    unsigned char GetWeaponSkill(int type); // 0x5ff890 (name from use: the skill argument of 0x7771e0)
-};
-struct CWeapon_76d { // 0x1c (ctor 0x444ba0)
-    int type;      // +0
-    int state;     // +4
-    int inClip;    // +8
-    int total;     // +0xc
-    int field_10;  // +0x10
-    char pad_14;
-    char field_15; // +0x15
-    char pad_16[2];
-    int field_18;  // +0x18
-    void Shutdown();
-    void Reload(CPed_76d* ped);
-    void Initialise(int type, int ammo, CPed_76d* ped);
-};
-
-// drops the weapon: model refs released, slot cleared
+// alias of GetWeaponInfo_7771e0 (defined below): the original calls it across objects; called by its own
+// name here it would be inlined or merged (this unit's boundaries are not known)
+CWeaponInfo* GetWeaponInfo_76d(int type, char skill); // 0x7771e0
 // 0x76d690
-void CWeapon_76d::Shutdown() {
+void CWeapon::Shutdown() {
     int m = GetWeaponInfo_76d(type, 1)->model;
     if (m != -1)
         gModelInfos_b12818_76d[m]->RemoveRef();
@@ -4509,9 +4485,8 @@ void CWeapon_76d::Shutdown() {
     field_10 = 0;
 }
 
-// fills the clip from the total (clip size at the ped's skill)
 // 0x76dc60
-void CWeapon_76d::Reload(CPed_76d* ped) {
+void CWeapon::Reload(CPed* ped) {
     if (!total)
         return;
     int clip = (ped ? GetWeaponInfo_76d(type, ped->GetWeaponSkill(type)) : GetWeaponInfo_76d(type, 1))->clipSize;
@@ -4522,7 +4497,7 @@ void CWeapon_76d::Reload(CPed_76d* ped) {
 }
 
 // 0x76df90
-void CWeapon_76d::Initialise(int t, int ammo, CPed_76d* ped) {
+void CWeapon::Initialise(int t, int ammo, CPed* ped) {
     type = t;
     state = 0;
     total = ammo;
@@ -4577,18 +4552,18 @@ void InitWeaponEffects_775da0() {
     PopCurrentTxd_725t();
 }
 
-extern char gWeaponInfos_d164e8_777[80][0x70]; // 0xd164e8: weapon infos
+extern CWeaponInfo gWeaponInfos_d164e8_777[80]; // 0xd164e8: weapon infos
 // weapon info of a type for a skill level: 0 type+25, 1 type, 2 type+36, 3 type+47
 // 0x7771e0
-char* GetWeaponInfo_7771e0(int type, char skill) {
+CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) {
     if (skill == 0)
-        return gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 25)];
+        return &gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 25)];
     if (skill == 1)
-        return gWeaponInfos_d164e8_777[(short)(unsigned short)type];
+        return &gWeaponInfos_d164e8_777[(short)(unsigned short)type];
     if (skill == 2)
-        return gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 36)];
+        return &gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 36)];
     if (skill == 3)
-        return gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 47)];
+        return &gWeaponInfos_d164e8_777[(short)(unsigned short)(type + 47)];
     return 0; // the original indexes with an unset register here
 }
 

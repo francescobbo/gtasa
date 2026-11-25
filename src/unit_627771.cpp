@@ -3,6 +3,8 @@
 // WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
 #include <string.h>
 #include <stdio.h>
+#include "Placeable.h"
+#include <new>
 
 int  Func_54f000(int msg, int arg);   // 0x54f000: game-side handler, 2 = not handled
 int  Func_77a220();                  // 0x77a220
@@ -59,28 +61,10 @@ extern char  g_c9d00a_62e[5];            // 0xc9d00a
 void LoadPedGroups_62e();                // 0x5da5e0
 void LoadCarGroups_62e();                // 0x5da7b0
 char* PedPoolNew_62a();                               // 0x600990 (CPed::operator new: a ped pool slot)
-struct CPlayerPedCtor_62a {
-    void Construct(int playerIndex, bool groupMember);
-};
-struct CMatrix_62a {
-    void SetRotate(float x, float y, float z);       // 0x5b20b0
-};
 void WorldAdd_62a(void* e);                           // 0x57c410
 extern char gPlayers_62a[2][0x190];                   // 0xc100d0
-struct CPedCtor_62a {
-    void Construct(int pedType);                 // 0x6044a0 (CPed ctor)
-};
 struct CPlayerDataCtor_62a {
     void Construct();                            // 0x564830 (CPlayerPedData, player info + 4)
-};
-struct CPedM_62a {
-    void SetModelIndex(int id);                  // 0x600b20
-    void SetInitialState(bool group);            // 0x629e50
-    void Func_629e50(bool groupMember);
-    void SetPedState(int s);                     // 0x600740
-};
-struct CEntityRef_62a {
-    void CleanUpOldReference(void** slot);       // 0x568cf0
 };
 struct CPedGroupMembers_62a {
     void SetLeader(void* ped);                   // 0x617570 (group + 8)
@@ -91,10 +75,6 @@ struct CPedGroupIntel_62a {
 struct CPedGroup_62a {
     void Process();                              // 0x618480
 };
-struct CPedSound_62a {
-    void Init(void* ped);                        // 0x4f1af0 (ped + 0x294)
-};
-extern void* gPlayerPedVtbl_8b7eb4[];            // 0x8b7eb4: CPlayerPed vtable
 extern char gPlayersD_62a[2][0x190];             // 0xc100d0
 extern char gPedGroups_c96780[8][0x2d4];         // 0xc96780
 extern int  gPlayerIdleAnimBlock_c98f94;         // 0xc98f94
@@ -185,13 +165,6 @@ void CPlayerPedP_627::Func_627780() {
     }
 }
 
-struct CPed_629e {
-    void Func_5fafd0();               // 0x5fafd0
-    void Func_5fd600();               // 0x5fd600
-    void SetPedState(int s);          // 0x600740
-    void Func_5faca0(int a);          // 0x5faca0
-    void Func_627780();               // 0x627780 (player move anims)
-};
 struct CUnk730_629e {
     void Func_549220(); // 0x549220 (ped +0x730)
 };
@@ -239,9 +212,9 @@ extern char gGroupUsed_c96784[];                       // 0xc96784 (stride 0x2d4
 // a group member, no flag 0x400) its ped group made active with a gather command.
 // behavioural (the original has an EH frame)
 // 0x629e50
-void CPedM_62a::Func_629e50(bool groupMember) {
+void CPlayerPed::SetInitialState(bool groupMember) {
     char* b = (char*)this;
-    CPed_629e* p = (CPed_629e*)this;
+    CPlayerPed* p = this;
     Func_73b830_629e();
     g_c0fd58_629e = 1.0f;
     *(unsigned*)(b + 0x1c) |= 1;
@@ -265,7 +238,7 @@ void CPedM_62a::Func_629e50(bool groupMember) {
     *(int*)(b + 0x4d4) = 0x36;
     if (data)
         *(unsigned*)(data + 0x34) &= ~2u;
-    p->Func_627780();
+    ((CPlayerPedP_627*)this)->Func_627780();
     (*(char**)(b + 0x59c))[0x25] = 0x32;
     if (*(int*)(b + 0xfc) && !(*(unsigned*)(b + 0x1c) & 1))
         *(unsigned*)(b + 0x1c) |= 1;
@@ -306,43 +279,41 @@ void CPedM_62a::Func_629e50(bool groupMember) {
 // CPlayerPed ctor: player data, model 0, initial state; a non-group player gets its own ped group
 // (led by it); health from the stats
 // 0x62aad0
-void CPlayerPedCtor_62a::Construct(int idx, bool groupMember) {
-    char* b = (char*)this;
-    ((CPedCtor_62a*)this)->Construct(0);
-    *(void***)b = gPlayerPedVtbl_8b7eb4;
-    *(char**)(b + 0x480) = gPlayersD_62a[idx] + 4;
+CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
+    m_playerData = gPlayersD_62a[idx] + 4;
     ((CPlayerDataCtor_62a*)(gPlayersD_62a[idx] + 4))->Construct();
-    ((CPedM_62a*)this)->SetModelIndex(0);
-    ((CPedM_62a*)this)->SetInitialState(groupMember);
-    void** ref = (void**)(b + 0x71c);
+    SetModelIndex(0);
+    SetInitialState(groupMember);
+    void** ref = (void**)&field_71c;
     if (*ref)
-        ((CEntityRef_62a*)*ref)->CleanUpOldReference(ref);
+        ((CEntity*)*ref)->CleanUpOldReference(ref);
     *ref = 0;
-    ((CPedM_62a*)this)->SetPedState(1);
+    SetPedState(1);
     gPlayerIdleAnimBlock_c98f94 = GetAnimBlockIndex_62a("playidles");
     if (!groupMember) {
-        char* data = *(char**)(b + 0x480);
+        char* data = m_playerData;
         *(int*)(data + 0x38) = CreatePedGroup_62a();
-        int g = *(int*)(*(char**)(b + 0x480) + 0x38);
+        int g = *(int*)(m_playerData + 0x38);
         ((CPedGroupIntel_62a*)(gPedGroups_c96780[g] + 0x30))->SetDefaultTaskAllocatorType(5);
-        gPedGroups_c96780[*(int*)(*(char**)(b + 0x480) + 0x38)][0x2d0] = 1;
-        ((CPedGroupMembers_62a*)(gPedGroups_c96780[*(int*)(*(char**)(b + 0x480) + 0x38)] + 8))->SetLeader(this);
-        ((CPedGroup_62a*)gPedGroups_c96780[*(int*)(*(char**)(b + 0x480) + 0x38)])->Process();
-        *(unsigned*)(*(char**)(b + 0x480) + 0x34) &= 0xfffffeff;
-        *(unsigned*)(*(char**)(b + 0x480) + 0x34) &= 0xfffffdff;
-        *(unsigned*)(*(char**)(b + 0x480) + 0x34) &= 0xfffffbff;
+        gPedGroups_c96780[*(int*)(m_playerData + 0x38)][0x2d0] = 1;
+        ((CPedGroupMembers_62a*)(gPedGroups_c96780[*(int*)(m_playerData + 0x38)] + 8))->SetLeader(this);
+        ((CPedGroup_62a*)gPedGroups_c96780[*(int*)(m_playerData + 0x38)])->Process();
+        *(unsigned*)(m_playerData + 0x34) &= 0xfffffeff;
+        *(unsigned*)(m_playerData + 0x34) &= 0xfffffdff;
+        *(unsigned*)(m_playerData + 0x34) &= 0xfffffbff;
     }
     float h = GetPlayerMaxHealth_62a(9);
-    *(float*)(b + 0x544) = h;
-    *(float*)(b + 0x540) = h;
-    *(unsigned short*)(b + 0x72d) = 0xf0f;
-    *(int*)(b + 0x79c) = 0;
-    *(int*)(b + 0x7a0) = 0;
-    ((CPedSound_62a*)(b + 0x294))->Init(this);
-    char* in = *(char**)(b + 0x47c);
+    field_544 = h;
+    field_540 = h;
+    field_72d = 0xf; // the original stores the short 0xf0f over +0x72d / +0x72e
+    field_72e = 0xf;
+    field_79c = 0;
+    field_7a0 = 0;
+    m_speechAudio.Initialise(this);
+    char* in = (char*)m_intelligence;
     *(float*)(in + 0xc8) = 30.0f;
     *(int*)(in + 0xc4) = 2;
-    *(unsigned*)(b + 0x478) ^= ((unsigned)(unsigned char)groupMember << 0x15 ^ *(unsigned*)(b + 0x478)) & 0x200000;
+    field_478 ^= ((unsigned)(unsigned char)groupMember << 0x15 ^ field_478) & 0x200000;
 }
 
 // player ped idx created (index 1: the second player's ped type) and added to the world
@@ -350,10 +321,8 @@ void CPlayerPedCtor_62a::Construct(int idx, bool groupMember) {
 void SetupPlayerPed_62aca0(int idx) {
     void* m = PedPoolNew_62a();
     char* p = 0;
-    if (m) {
-        ((CPlayerPedCtor_62a*)m)->Construct(idx, false);
-        p = (char*)m;
-    }
+    if (m)
+        p = (char*)new (m) CPlayerPed(idx, false);
     *(char**)gPlayers_62a[idx] = p;
     if (idx == 1)
         *(int*)(p + 0x598) = 1;
@@ -363,7 +332,7 @@ void SetupPlayerPed_62aca0(int idx) {
         *(float*)(p + 0x10) = 0.0f;
     else {
         float x = *(float*)(mat + 0x30), y = *(float*)(mat + 0x34), z = *(float*)(mat + 0x38);
-        ((CMatrix_62a*)mat)->SetRotate(0, 0, 0);
+        ((CMatrix*)mat)->SetRotateXYZ(0, 0, 0);
         char* m2 = *(char**)(p + 0x14);
         *(float*)(m2 + 0x30) += x;
         *(float*)(m2 + 0x34) += y;

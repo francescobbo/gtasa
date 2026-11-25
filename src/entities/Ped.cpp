@@ -94,7 +94,7 @@ void CPed::Func_5fafd0() {
     unsigned f = field_46c;
     if (f & 0x10) {
         field_46c = (f & ~0x10u) | 0x20;
-        field_528 &= ~4u;
+        m_member50c.m_flags &= ~4u;
         field_748 = 0;
     }
     char* pd = m_playerData;
@@ -112,7 +112,7 @@ void CPed::Func_5fd600() {
         field_46c = f;
         int st = m_pedState;
         if (st != 0x32 && st != 0x3a && !(f & 0x4000000))
-            field_528 &= ~2u;
+            m_member50c.m_flags &= ~2u;
         int t = m_pedType;
         field_748 = g_c0fd74_5fd + ((t == 0 || t == 1) ? 2000 : 4000);
         st = m_pedState;
@@ -190,37 +190,20 @@ void CPed::SetModelIndex(int id) {
     Func_4ddc10_600(m_rwObject, *(int*)(mi + 0x24), 3);
     int st = m_pedState;
     if (st == 0x32 || st == 0x3a || (field_46c & 0x4000000))
-        field_528 |= 2;
+        m_member50c.m_flags |= 2;
     *(char**)(*(char**)(gClumpAnimPlugin_bd6f4c + (char*)m_rwObject) + 0xc) = (char*)this + 0x4d8;
     if (!*(int*)(mi + 0x34))
         ((CPedModelInfo_600b*)mi)->Func_4d1040(m_rwObject);
     UpdateRpHAnim();
 }
 
-struct CWeaponInfo_602 { // weapon info record (0x7771e0 returns it for a weapon type)
-    char pad_0[0xc];
-    int model; // +0xc
-    char pad_10[4];
-    int slot;  // +0x14
-};
-CWeaponInfo_602* Func_7771e0_602(int type, int skill); // 0x7771e0
-struct CWeapon_602 { // ped weapon slot (0x1c, CWeapon ctor 0x444ba0)
-    int type;      // +0
-    int state;     // +4
-    int inClip;    // +8
-    int total;     // +0xc
-    char pad_10[0xc];
-    void Func_76dc60(void* ped);                    // 0x76dc60
-    void Func_76d690();                             // 0x76d690
-    void Func_76df90(int type, int ammo, void* ped); // 0x76df90
-};
 
 // gives the ped a weapon: same type adds ammo (max 99999), else the slot's old weapon is replaced
 // (ammo kept for slots 3-5); returns the slot
 // 0x602450
 int CPed::GiveWeapon(int type, int ammo, int unused) {
-#define W ((CWeapon_602*)m_weapons)
-    int slot = Func_7771e0_602(type, 1)->slot;
+#define W m_weapons
+    int slot = GetWeaponInfo_7771e0(type, 1)->slot;
     if (W[slot].type == type) {
         if (slot == 10)
             return 10;
@@ -229,22 +212,22 @@ int CPed::GiveWeapon(int type, int ammo, int unused) {
         if (t >= 99999)
             t = 99999;
         W[slot].total = t;
-        W[slot].Func_76dc60(this);
+        W[slot].Reload(this);
         if (W[slot].state == 3 && W[slot].total > 0)
             W[slot].state = 0;
     } else {
         if (W[slot].type) {
             if (slot == 3 || slot == 4 || slot == 5)
                 ammo += W[slot].total;
-            Func_5ff6a0(Func_7771e0_602(W[slot].type, 1)->model);
-            int newSlot = Func_7771e0_602(type, 1)->slot;
-            if (newSlot == Func_7771e0_602(0x2d, 1)->slot)
+            Func_5ff6a0(GetWeaponInfo_7771e0(W[slot].type, 1)->model);
+            int newSlot = GetWeaponInfo_7771e0(type, 1)->slot;
+            if (newSlot == GetWeaponInfo_7771e0(0x2d, 1)->slot)
                 Func_5fb240();
-            W[slot].Func_76d690();
+            W[slot].Shutdown();
         }
-        W[slot].Func_76df90(type, ammo, this);
+        W[slot].Initialise(type, ammo, this);
         if (slot == m_currentWeaponSlot && !(field_46c & 0x100))
-            Func_602290(Func_7771e0_602(W[m_currentWeaponSlot].type, 1)->model);
+            Func_602290(GetWeaponInfo_7771e0(W[m_currentWeaponSlot].type, 1)->model);
     }
     if (W[slot].state != 3)
         W[slot].state = 0;
@@ -253,10 +236,10 @@ int CPed::GiveWeapon(int type, int ammo, int unused) {
 }
 
 // 0x602910
-int CPed::Func_602910() { field_70c = m_weapons[m_currentWeaponSlot * 8 - m_currentWeaponSlot]; return Func_6025c0(0); }
+int CPed::Func_602910() { field_70c = m_weapons[m_currentWeaponSlot].type; return Func_6025c0(0); }
 
 // 0x602970
-int CPed::Func_602970() { return Func_5ff890(m_weapons[m_currentWeaponSlot * 8 - m_currentWeaponSlot]); }
+unsigned char CPed::Func_602970() { return GetWeaponSkill(m_weapons[m_currentWeaponSlot].type); }
 
 // 0x603e00
 void CPed::Func_603e00(float a0) {
@@ -271,7 +254,7 @@ void CPed::Func_603e00(float a0) {
             field_738 = 0;
             field_748 = 0;
             if (m_pedState != 50 && m_pedState != 58 && !(field_46c & 0x4000000)) {
-                field_528 &= 0xfffffffd;
+                m_member50c.m_flags &= 0xfffffffd;
             }
             return;
         } else {
@@ -282,25 +265,6 @@ void CPed::Func_603e00(float a0) {
     }
 }
 
-struct CPhysicalCtor_604 {
-    void Construct();                               // 0x5531f0 (CPhysical ctor)
-};
-struct CSoundCtor_604 {
-    void Construct();                               // 0x4efed0 (the sound at +0x294)
-};
-struct CPedAudioInit_604 {
-    void Initialise(void* ped);                     // 0x4f1d20 (weapon audio, +0x394)
-    void InitialisePed(void* ped);                  // 0x4ebb80 (ped audio, +0x138)
-};
-struct CPedIK_604 {
-    void Construct(void* ped);                      // 0x6197d0 (+0x50c)
-};
-struct CWeaponCtor_604 {
-    void Construct();                               // 0x444ba0 (CWeapon, 0x1c)
-};
-struct CIntelCtor_604 {
-    void Construct(void* ped);                      // 0x6236b0 (CPedIntelligence ctor)
-};
 struct CTaskCtorA_604 {
     void Construct();                               // 0x6beee0
 };
@@ -311,9 +275,6 @@ struct CTaskMgr_604 {
     void SetTaskSecondary(void* t, int slot);       // 0x6adda0
     void SetTask(void* t, int slot, int b);         // 0x6add10
 };
-struct CAcq_604 {
-    void SetAsAcquaintance(int how, unsigned bits); // 0x625800
-};
 struct CEventGroup_604 {
     void Add(void* ev, int b);                      // 0x4b2b30
 };
@@ -322,10 +283,6 @@ struct CEventAcqPed_604 {
     void Destruct();                                // 0x4b7100
     char b[0x18];
 };
-extern void* gPedVtbl_8b6fbc[];          // 0x8b6fbc: CPed vtable
-extern void* gPedAudioVtbl_8b6e90[];     // 0x8b6e90: CAEPedAudioEntity
-extern void* gTwinLoopVtbl_8a912c[];     // 0x8a912c: CAETwinLoopSoundEntity
-extern void* gPedWeaponAudioVtbl_8b6e98[]; // 0x8b6e98: CAEPedWeaponAudioEntity
 extern void* gEventAcqPedHateVtbl_8a2194[]; // 0x8a2194: CEventAcquaintancePedHate
 extern char gPedHatePlayer_9e0c67;       // 0x9e0c67
 char* IntelPoolNew_604();                // 0x623a90 (CPedIntelligence::operator new)
@@ -333,167 +290,135 @@ void* PedTypeAcquaintances_604(int type); // 0x625370
 void  PedStatsInit_604(void* ped, int a); // 0x62ef40
 int   GetPedTypeBit_604(int type);        // 0x6251d0
 char* FindPlayerPed_604(int player);      // 0x560ee0
-struct CPedCtor_604 {
-    void Construct(int pedType);
-    char b[0x7c4];
+struct CIntelCtor_604 {
+    void Construct(void* ped);                      // 0x6236b0 (CPedIntelligence ctor)
 };
 // CPed ctor: physical base, audio entities, weapons, flags, ped type's acquaintances, intelligence
-// and its default tasks (non-player peds hate the player when 0x9e0c67)
+// and its default tasks (non-player peds hate the player when 0x9e0c67). The member objects
+// (audio entities, +0x50c, weapons) are constructed before the body, in offset order as in the original.
 // 0x6044a0
-void CPedCtor_604::Construct(int pedType) {
-#define D(o) (*(int*)(b + (o)))
-#define F(o) (*(float*)(b + (o)))
-    ((CPhysicalCtor_604*)this)->Construct();
-    *(void***)b = gPedVtbl_8b6fbc;
-    D(0x148) = 0;
-    *(void***)(b + 0x138) = gPedAudioVtbl_8b6e90;
-    D(0x1f0) = 0;
-    *(void***)(b + 0x1e0) = gTwinLoopVtbl_8a912c;
-    D(0x280) = 0;
-    D(0x284) = 0;
-    *(short*)(b + 0x268) = 0;
-    D(0x1cc) = 0;
-    b[0x1b4] = 0;
-    D(0x1d4) = 0;
-    D(0x1d8) = 0;
-    D(0x1dc) = 0;
-    ((CSoundCtor_604*)(b + 0x294))->Construct();
-    D(0x3a4) = 0;
-    D(0x418) = 0;
-    D(0x41c) = 0;
-    D(0x420) = 0;
-    D(0x430) = 0;
-    b[0x412] = 0;
-    D(0x424) = 0;
-    *(short*)(b + 0x410) = 0;
-    D(0x428) = 0;
-    D(0x42c) = 0;
-    *(void***)(b + 0x394) = gPedWeaponAudioVtbl_8b6e98;
-    D(0x438) = 0;
-    b[0x434] = 0;
-    F(0x4d8) = 0;
-    F(0x4dc) = 0;
-    for (int o = 0x4e0; o <= 0x4f0; o += 4)
-        D(o) = 0;
-    ((CPedIK_604*)(b + 0x50c))->Construct(this);
-    F(0x540) = 100.0f;
-    F(0x544) = 100.0f;
-    F(0x548) = 0;
-    D(0x598) = pedType;
-    for (int i = 0; i < 13; i++)
-        ((CWeaponCtor_604*)(b + 0x5a0 + i * 0x1c))->Construct();
-    D(0x40) |= 0x10000010;
-    b[0x36] = (b[0x36] & 0xfb) | 3;
-    b[0x484] = 1;
-    D(0x58c) = 0;
-    D(0x52c) = 0;
-    D(0x744) = 0;
-    D(0x74c) = 0;
-    D(0x748) = 0;
-    D(0x750) = 0;
-    D(0x550) = 0;
-    D(0x554) = 0;
-    D(0x558) = 0;
-    D(0x568) = 0;
-    b[0x719] = 0x28;
-    F(0x560) = 15.0f;
-    D(0x594) = 0;
-    D(0x128) = 0;
-    F(0x564) = 0.1f;
-    D(0x538) = 0;
-    D(0x730) = 0;
-    D(0x71c) = 0;
-    D(0x55c) = 0;
-    D(0x738) = 0;
-    D(0x56c) = 0;
-    D(0x578) = 0;
-    F(0x734) = 1.0f;
-    D(0x570) = 0;
-    D(0x574) = 0;
-    D(0x73c) = 0;
-    D(0x57c) = 0;
-    F(0x588) = 99999.9921875f;
-    F(0x580) = 1.0f;
-    F(0x8c) = 70.0f;
-    F(0x90) = 100.0f;
-    D(0x530) = 1;
-    D(0x534) = 1;
-    F(0x98) = 0.0057142856530845165f;
-    D(0x584) = 0;
-    b[0x754] = (char)0xff;
-    F(0x9c) = 0.05f;
-    D(0x46c) = (D(0x46c) & 0xfffe2000) | 0x2000;
-    int r = rand();
-    D(0x474) = (D(0x474) & 0x20000000) | 0x4000000;
-    D(0x46c) = (((r & 3) == 0 | 0xffffc000) << 0x11) | (D(0x46c) & 0x1ffff);
-    D(0x470) = 0x6100000;
-    D(0x478) = (D(0x478) & 0xffc21020) | 0x21000;
-    ((CPedAudioInit_604*)(b + 0x394))->Initialise(this);
-    ((CPedAudioInit_604*)(b + 0x138))->InitialisePed(this);
-    int* acq = (int*)PedTypeAcquaintances_604(D(0x598));
+CPed::CPed(int pedType) : m_member50c(this) {
+    field_4d8 = 0;
+    field_4dc = 0;
     for (int k = 0; k < 5; k++)
-        D(0x4e0 + k * 4) = acq[k];
-    D(0x70c) = 0x37;
-    D(0x710) = 0x37;
-    b[0x718] = 0;
+        m_acquaintance.bits[k] = 0;
+    field_540 = 100.0f;
+    field_544 = 100.0f;
+    field_548 = 0;
+    m_pedType = pedType;
+    field_40 |= 0x10000010;
+    m_typeStatus = (m_typeStatus & 0xfb) | 3;
+    m_createdBy = 1;
+    field_58c = 0;
+    field_52c = 0;
+    field_744 = 0;
+    field_74c = 0;
+    field_748 = 0;
+    field_750 = 0;
+    field_550 = 0;
+    field_554 = 0;
+    field_558 = 0;
+    field_568 = 0;
+    field_719 = 0x28;
+    field_560 = 15.0f;
+    field_594 = 0;
+    field_128 = 0;
+    field_564 = 0.1f;
+    field_538 = 0;
+    field_730 = 0;
+    field_71c = 0;
+    field_55c = 0;
+    field_738 = 0;
+    field_56c = 0;
+    field_578 = 0;
+    field_734 = 1.0f;
+    field_570 = 0;
+    field_574 = 0;
+    field_73c = 0;
+    field_57c = 0;
+    field_588 = 99999.9921875f;
+    field_580 = 1.0f;
+    field_8c = 70.0f;
+    field_90 = 100.0f;
+    m_pedState = 1;
+    field_534 = 1;
+    field_98 = 0.0057142856530845165f;
+    field_584 = 0;
+    field_754 = (char)0xff;
+    field_9c = 0.05f;
+    field_46c = (field_46c & 0xfffe2000) | 0x2000;
+    int r = rand();
+    field_474 = (field_474 & 0x20000000) | 0x4000000;
+    field_46c = (((r & 3) == 0 | 0xffffc000) << 0x11) | (field_46c & 0x1ffff);
+    field_470 = 0x6100000;
+    field_478 = (field_478 & 0xffc21020) | 0x21000;
+    m_weaponAudio.Initialise(this);
+    m_audio.Initialise(this);
+    int* acq = (int*)PedTypeAcquaintances_604(m_pedType);
+    for (int k = 0; k < 5; k++)
+        m_acquaintance.bits[k] = acq[k];
+    field_70c = 0x37;
+    field_710 = 0x37;
+    m_currentWeaponSlot = 0;
     for (int i = 0; i < 13; i++) {
-        char* w = b + 0x5a0 + i * 0x1c;
-        for (int k = 0; k < 5; k++)
-            *(int*)(w + k * 4) = 0;
+        m_weapons[i].type = 0;
+        m_weapons[i].state = 0;
+        m_weapons[i].inClip = 0;
+        m_weapons[i].total = 0;
+        m_weapons[i].field_10 = 0;
     }
-    *(short*)(b + 0x72c) = 0x401;
-    b[0x72e] = 0;
-    ((CPed*)this)->GiveWeapon(0, 0, 1);
-    D(0x468) = 0;
-    b[0x71a] = 0x3c;
-    b[0x760] = (char)0xff;
-    D(0x764) = 0;
-    D(0x768) = 0;
-    D(0xfc) = 0;
-    D(0x784) = 0;
-    b[0x460] = 0;
-    D(0x740) = -1;
-    *(short*)(b + 0x756) = 0;
-    b[0x72f] = 0;
-    D(0x54c) = 0;
-    D(0x590) = 0;
-    for (int o = 0x4f4; o <= 0x508; o += 4)
-        D(o) = 0;
-    D(0x788) = 0;
-    D(0x78c) = 0;
-    D(0x798) = -1;
+    field_72c = 1; // the original stores the short 0x401 over +0x72c / +0x72d
+    field_72d = 4;
+    field_72e = 0;
+    GiveWeapon(0, 0, 1);
+    field_468 = 0;
+    field_71a = 0x3c;
+    field_760 = (char)0xff;
+    field_764 = 0;
+    field_768 = 0;
+    field_fc = 0;
+    field_784 = 0;
+    field_460 = 0;
+    field_740 = -1;
+    field_756 = 0;
+    field_72f = 0;
+    field_54c = 0;
+    field_590 = 0;
+    for (int k = 0; k < 6; k++)
+        field_4f4[k] = 0;
+    field_788 = 0;
+    field_78c = 0;
+    field_798 = -1;
     char* in = IntelPoolNew_604();
     if (in)
         ((CIntelCtor_604*)in)->Construct(this);
-    D(0x47c) = (int)in;
-    D(0x480) = 0;
-    if (D(0x598) != 0 && D(0x598) != 1) {
+    m_intelligence = in;
+    m_playerData = 0;
+    if (m_pedType != 0 && m_pedType != 1) {
         void* t = CTask::operator new(0x20);
         if (t)
             ((CTaskCtorA_604*)t)->Construct();
-        ((CTaskMgr_604*)(*(char**)(b + 0x47c) + 4))->SetTaskSecondary(t, 3);
+        ((CTaskMgr_604*)((char*)m_intelligence + 4))->SetTaskSecondary(t, 3);
     }
     void* t = CTask::operator new(0x20);
     if (t)
         ((CTaskCtorB_604*)t)->Construct(0, 1, 0, 8.0f);
-    ((CTaskMgr_604*)(*(char**)(b + 0x47c) + 4))->SetTask(t, 4, 0);
-    F(0x758) = 0;
-    F(0x790) = 1.0f;
-    *(short*)(b + 0x794) = -1;
+    ((CTaskMgr_604*)((char*)m_intelligence + 4))->SetTask(t, 4, 0);
+    field_758 = 0;
+    field_790 = 1.0f;
+    field_794 = -1;
     PedStatsInit_604(this, 0);
-    D(0x474) &= 0xdfffffff;
-    D(0x478) &= 0xffffffdf;
-    if (gPedHatePlayer_9e0c67 && D(0x598) != 0 && D(0x598) != 1) {
-        ((CAcq_604*)(b + 0x4e0))->SetAsAcquaintance(4, GetPedTypeBit_604(0));
+    field_474 &= 0xdfffffff;
+    field_478 &= 0xffffffdf;
+    if (gPedHatePlayer_9e0c67 && m_pedType != 0 && m_pedType != 1) {
+        m_acquaintance.SetAsAcquaintance(4, GetPedTypeBit_604(0));
         CEventAcqPed_604 ev;
         ev.Construct(FindPlayerPed_604(-1));
         *(void***)ev.b = gEventAcqPedHateVtbl_8a2194;
         *(short*)(ev.b + 0xe) = 1000;
-        ((CEventGroup_604*)(*(char**)(b + 0x47c) + 0x68))->Add(&ev, 0);
+        ((CEventGroup_604*)((char*)m_intelligence + 0x68))->Add(&ev, 0);
         *(void***)ev.b = gEventAcqPedHateVtbl_8a2194;
         ev.Destruct();
     }
-#undef D
-#undef F
 }
 

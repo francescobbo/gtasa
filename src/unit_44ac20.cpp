@@ -1,3 +1,4 @@
+#include "Placeable.h"
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
@@ -266,16 +267,10 @@ CUnk_4437ab* CUnk_4437ab::Func_444b70(CUnk_4437ab* p0) {
     return this;
 }
 
-struct CWeaponCtor_444 {
-    CWeaponCtor_444* Construct();
-    char b[0x1c];
-};
-// CWeapon ctor (0x1c): fx +0x14 and +0x18 cleared
 // 0x444ba0
-CWeaponCtor_444* CWeaponCtor_444::Construct() {
-    *(short*)(b + 0x14) = 0;
-    *(int*)(b + 0x18) = 0;
-    return this;
+CWeapon::CWeapon() {
+    field_14 = 0;
+    field_18 = 0;
 }
 
 // 0x446750
@@ -309,26 +304,16 @@ int Func_446950() {
     return 1;
 }
 
-struct CMatrix_449 {
-    void UpdateRwMatrix(float* rw); // 0x5b11d0
-};
-struct CPlaceable_449 {
-    void UpdateRwMatrix(float* rw); // 0x560070
-};
-struct CEntity_449 {
-    void UpdateRW();
-    char b[0x20];
-};
 // the rw frame matrix from the entity's matrix (or placement)
 // 0x449e50
-void CEntity_449::UpdateRW() {
-    if (!*(char**)(b + 0x18))
+void CEntity::UpdateRW() {
+    if (!m_rwObject)
         return;
-    float* rw = (float*)(*(char**)(*(char**)(b + 0x18) + 4) + 0x10);
-    if (*(char**)(b + 0x14))
-        (*(CMatrix_449**)(b + 0x14))->UpdateRwMatrix(rw);
+    float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+    if (m_matrix)
+        m_matrix->UpdateRwMatrix(rw);
     else
-        ((CPlaceable_449*)(b + 4))->UpdateRwMatrix(rw);
+        m_placement.UpdateRwMatrix(rw);
 }
 
 // 0x449ea0

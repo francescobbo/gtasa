@@ -1,0 +1,40 @@
+#pragma once
+// Weapons (names ours unless noted). Fields only as far as matched code proves them.
+class CPed;
+
+// weapon info record: 80 of 0x70 at 0xd164e8 (GetWeaponInfo_7771e0)
+struct CWeaponInfo {
+    char pad_0[0xc];
+    int model;      // +0xc  (-1: none)
+    int model2;     // +0x10 (-1: none)
+    int slot;       // +0x14 the ped weapon slot (CPed::m_weapons)
+    char pad_18[8];
+    short clipSize; // +0x20
+    char pad_22[0x70 - 0x22];
+};
+typedef char CWeaponInfo_size_check[sizeof(CWeaponInfo) == 0x70 ? 1 : -1];
+// skill 0..3 picks record type + 25 / type / type + 36 / type + 47
+CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
+
+// a ped's weapon slot (CPed +0x5a0, 13 of them)
+class CWeapon {
+public:
+    CWeapon();       // 0x444ba0 (fx fields cleared)
+    void Shutdown(); // 0x76d690 drops the weapon: model refs released, slot cleared
+    void Reload(CPed* ped); // 0x76dc60 fills the clip from the total (clip size at the ped's skill)
+    void Initialise(int type, int ammo, CPed* ped); // 0x76df90
+    int type;      // +0x0
+    int state;     // +0x4 (3: out of ammo, see CPed::GiveWeapon)
+    int inClip;    // +0x8
+    int total;     // +0xc
+    int field_10;  // +0x10
+    union {
+        short field_14; // +0x14 (cleared as a short by the ctor)
+        struct {
+            char field_14b; // +0x14
+            char field_15;  // +0x15
+        };
+    };
+    int field_18;  // +0x18
+};
+typedef char CWeapon_size_check[sizeof(CWeapon) == 0x1c ? 1 : -1];

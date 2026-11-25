@@ -4,6 +4,7 @@
 #include <string.h>
 #include <windows.h>
 #include <dinput.h>
+#include "Matrix.h"
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 extern char g_c007a4; // 0xc007a4
 extern char g_c007a5; // 0xc007a5
@@ -228,10 +229,6 @@ public:
     void Func_517e30();                      // 0x517e30: sound fade step
 };
 
-// matrix from a RW matrix
-struct CMatrix_5b2470 {
-    void Func_5b2470(void* rwMatrix, bool a); // 0x5b2470
-};
 void Func_73b7c0(void* cam); // 0x73b7c0
 
 
@@ -440,7 +437,7 @@ short CUnk_516ff4::Func_518740(short a0, short a1, short a2) { field_834 = 0.0f;
 void CClass_bfc448::Func_518880(void* rwCamera) {
     char* this_ = (char*)this;
     D(0x954) = (int)rwCamera;
-    ((CMatrix_5b2470*)(this_ + 0xa04))->Func_5b2470((char*)rwCamera + 0x20, false);
+    ((CMatrix*)(this_ + 0xa04))->Attach((float*)((char*)rwCamera + 0x20), false);
     Func_73b7c0((void*)D(0x954));
 }
 

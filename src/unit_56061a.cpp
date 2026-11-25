@@ -117,7 +117,6 @@ public:
     void Func_5adfd0(char a0);
     void Func_5adfe0(char a0);
     void Func_590b30(int a0);
-    void Func_5b13d0(float a0, float a1, float a2);
     void Func_568750(); // 0x568750
     int Func_576d40(int a0);
     int Func_577070(int a0);
@@ -163,8 +162,6 @@ public:
     void Func_57ad50(); // 0x57ad50
     int Func_57b160(int, int, int, int, int); // 0x57b160
     int Func_57b520(int a0, int a1, int a2, int a3);
-    void Func_5b2470(int, int); // 0x5b2470
-    CUnk_56061a* Func_5b2770(int a0, int a1);
     void Func_57b490(); // 0x57b490
     void Func_57b510();
     bool Func_587940();
@@ -241,22 +238,9 @@ public:
 
 class CUnk_56061a_2 { // placeholder: class unknown (row 0x56061a)
 public:
-    void Func_5b1300();
-    void Func_5b12d0();
-    void Func_5b1320(float a0);
-    void Func_5b1350(float a0, float a1, float a2);
-    void Func_5b1390(float a0, float a1, float a2);
-    void SetRotateZOnly(float heading);          // 0x5b1f00
-    void SetRotateZ(float heading);              // 0x5b2040
-    void SetRotate(const float* quat);           // 0x5b21c0
-    void UpdateRwMatrix(float* rw);              // 0x5b11d0
-    CUnk_56061a_2* Func_5b1180(CUnk_56061a_2* p0);
     CUnk_56061a_2* Func_568a90(float a0, float a1, float a2, float a3);
     CUnk_56061a_2* Func_587900(CUnk_56061a_2* p0, CUnk_56061a_2* p1, CUnk_56061a_2* p2, CUnk_56061a_2* p3);
     void Func_56c140();
-    void Func_5b31c0(CUnk_56061a_2* p0, CUnk_56061a_2* p1);
-    void Func_5b3160(CUnk_56061a_2* p0, CUnk_56061a_2* p1);
-    CUnk_56061a_2* Func_5b1250(CUnk_56061a_2* p0);
     float field_0; // +0x0
     float field_4; // +0x4
     float field_8; // +0x8
@@ -642,7 +626,6 @@ extern int gField_c35578; // 0xc35578
 extern float gArr_c3550c[7];                                       // 0xc3550c
 extern char  gArr_c35de8[7][0x80];                                 // 0xc35de8
 
-struct CRect_757ee0 { float left, bottom, right, top; };
 struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); };
 struct CHudColours_c3633c {
     CRGBA_72f340* Get(CRGBA_72f340* out, unsigned char i);
@@ -650,13 +633,13 @@ struct CHudColours_c3633c {
 };
 // CSprite2d-like: texture pointer; 0x757ee0 draws, 0x7569b0 sets the texture by name.
 struct CSprite_757ee0 {
-    void Func_757ee0(const CRect_757ee0& rc, const CRGBA_72f340& c); // 0x757ee0
+    void Func_757ee0(const CRect& rc, const CRGBA_72f340& c); // 0x757ee0
     void Func_7569b0(const char* name);                               // 0x7569b0
     void Delete();                                                    // 0x756980
     void* texture;
 };
 void Func_756aa0();                                                 // 0x756aa0
-void Func_757690(const CRect_757ee0& rc, const CRGBA_72f340& c);    // 0x757690: draw a filled rect
+void Func_757690(const CRect& rc, const CRGBA_72f340& c);    // 0x757690: draw a filled rect
 extern CSprite_757ee0 gLoadingSprites[7];  // 0xc36454
 extern char*  gRwEngineInstance;           // 0xd23664
 extern int    gField_ca3db0;               // 0xca3db0
@@ -709,12 +692,6 @@ static void RenderLoadingFrame() {
 void Func_827260(void* m); // 0x827260 (RenderWare): matrix destroy
 
 // 0x48-byte matrix: four 3-float rows (stride 0x10) and an attached RenderWare matrix.
-struct CMatrix_5b2470 {
-    void Func_5b2470(float* rw, bool owns);
-    float rows[4][4];  // +0x0
-    float* attached;   // +0x40
-    int    owns;       // +0x44
-};
 
 // Matrix links (0x54 bytes: a CMatrix of 0x48 with the RW matrix at +0x40 and "owns it" at +0x44,
 // then owner +0x48, prev +0x4c, next +0x50) and the list object at 0xc01600: used head/tail at
@@ -723,8 +700,8 @@ struct CMatrix_5b2470 {
 void RwMatrixDestroy_827260(void* m); // 0x827260 (RenderWare)
 // 0x55fcb0
 CMatrixLink::CMatrixLink() {
-    rwMatrix = 0;
-    ownsRw = 0;
+    m_attached = 0;
+    m_ownsAttached = 0;
 }
 
 // n links, all on the free list
@@ -1289,14 +1266,13 @@ struct CQuadTreePool_5686f0 : CPoolRaw_566000 {
     CQuadTreePool_5686f0(int n, const char* name); // 0x5686f0: 0x28-byte quad tree nodes
     void* New();
 };
-struct CRect_568 { float left, bottom, right, top; };
 // Quad tree node (0x28): bounds, four lists of entries (+0x10), children (+0x14..+0x20), depth +0x24.
 struct CQuadTreeNode_568 {
-    CQuadTreeNode_568(const CRect_568& r, int depth); // 0x568320
+    CQuadTreeNode_568(const CRect& r, int depth); // 0x568320
     static void* operator new(size_t size);
-    bool InSector(const CRect_568& r, int sector);
-    void AddItem(void* item, const CRect_568& r);
-    CRect_568 rect;
+    bool InSector(const CRect& r, int sector);
+    void AddItem(void* item, const CRect& r);
+    CRect rect;
     void* items;
     void* children[4];
     int   depth;
@@ -1305,7 +1281,7 @@ struct CQuadTreeNode_568 {
 struct CPtrNode_568 { void* item; CPtrNode_568* next; };
 void* PtrNodeSingleAlloc_567e30(size_t); // 0x567e30
 // sector rect: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
-static void SectorRect_568(CRect_568& q, int sector) {
+static void SectorRect_568(CRect& q, int sector) {
     switch (sector) {
     case 0: q.right = (q.left + q.right) * 0.5f; q.top = (q.top + q.bottom) * 0.5f; break;
     case 1: q.left = (q.left + q.right) * 0.5f; q.top = (q.top + q.bottom) * 0.5f; break;
@@ -1315,8 +1291,8 @@ static void SectorRect_568(CRect_568& q, int sector) {
 }
 // (leaves have no sectors)
 // 0x568180
-bool CQuadTreeNode_568::InSector(const CRect_568& r, int sector) {
-    CRect_568 q = rect;
+bool CQuadTreeNode_568::InSector(const CRect& r, int sector) {
+    CRect q = rect;
     if (depth == 0)
         return false;
     SectorRect_568(q, sector);
@@ -1379,7 +1355,7 @@ void* CQuadTreeNode_568::operator new(size_t) { return gQuadTreePool_c019b0->New
 
 // leaves keep the items; inner nodes pass them to every child sector the rect touches
 // 0x5688b0
-void CQuadTreeNode_568::AddItem(void* item, const CRect_568& r) {
+void CQuadTreeNode_568::AddItem(void* item, const CRect& r) {
     if (depth == 0) {
         CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc_567e30(8);
         if (n)
@@ -1392,7 +1368,7 @@ void CQuadTreeNode_568::AddItem(void* item, const CRect_568& r) {
         if (!InSector(r, i))
             continue;
         if (!children[i]) {
-            CRect_568 q = rect;
+            CRect q = rect;
             SectorRect_568(q, i);
             CQuadTreeNode_568* c = (CQuadTreeNode_568*)operator new(0x28);
             if (c) {
@@ -1428,20 +1404,13 @@ void Func_568ca0() {
     g_c07770 = 0;
 }
 
-// References (0xc019b8 nodes, free list 0xc07778): each holds the address of a pointer to the entity
-struct CReference_568 { CReference_568* next; void** ptr; };
-extern CReference_568* gFreeReferences_568; // 0xc07778
-struct CEntityRefs_568 {
-    void ResolveReferences();
-    void CleanUpOldReference(void** ptr);
-    char b[0x24];
-    CReference_568* refs; // +0x24
-};
+// References (CReference, Placeable.h): nodes at 0xc019b8, free list 0xc07778
+extern CReference* gFreeReferences_568; // 0xc07778
 // unregisters the reference at ptr (node back to the free list)
 // 0x568cf0
-void CEntityRefs_568::CleanUpOldReference(void** ptr) {
-    CReference_568** link = &refs;
-    for (CReference_568* r = refs; r; link = &r->next, r = r->next)
+void CEntity::CleanUpOldReference(void** ptr) {
+    CReference** link = &m_references;
+    for (CReference* r = m_references; r; link = &r->next, r = r->next)
         if (r->ptr == ptr) {
             *link = r->next;
             r->next = gFreeReferences_568;
@@ -1453,11 +1422,11 @@ void CEntityRefs_568::CleanUpOldReference(void** ptr) {
 
 // clears every pointer registered to this entity and gives the reference nodes back
 // 0x568d30
-void CEntityRefs_568::ResolveReferences() {
-    for (CReference_568* r = refs; r; r = r->next)
+void CEntity::ResolveReferences() {
+    for (CReference* r = m_references; r; r = r->next)
         if (*r->ptr == this)
             *r->ptr = 0;
-    CReference_568* r = refs;
+    CReference* r = m_references;
     if (r) {
         r->ptr = 0;
         while (r->next) {
@@ -1465,8 +1434,8 @@ void CEntityRefs_568::ResolveReferences() {
             r->ptr = 0;
         }
         r->next = gFreeReferences_568;
-        gFreeReferences_568 = refs;
-        refs = 0;
+        gFreeReferences_568 = m_references;
+        m_references = 0;
     }
 }
 
@@ -2518,47 +2487,32 @@ void Func_57c3d0() {
     Func_405f90();
 }
 
-struct CMatrix_57c {
-    void UpdateRwMatrix(float* rw); // 0x5b11d0
-};
-struct CSimpleTransform_57c {
-    void UpdateRwMatrix(float* rw); // 0x560070
-};
-struct CEntity_57c {
-    void UpdateRwFrame();      // 0x542460
-    void AddToMovingList();    // 0x5537f0
-};
-struct CEntityVirt_57c { virtual void v0(); virtual void v1(); virtual void Add(); }; // slot 2 (+8)
 // CWorld add: rw matrix brought up to date, the entity put in its sectors; moving entities (not
 // buildings / dummies, not static, not flag 0x40000) also go into the moving list
 // 0x57c410
-void WorldAdd_57c410(char* e) {
-    char* rw = *(char**)(e + 0x18);
+void WorldAdd_57c410(CEntity* e) {
+    char* rw = (char*)e->m_rwObject;
     if (rw) {
         float* m = (float*)(*(char**)(rw + 4) + 0x10);
-        if (*(void**)(e + 0x14))
-            (*(CMatrix_57c**)(e + 0x14))->UpdateRwMatrix(m);
+        if (e->m_matrix)
+            e->m_matrix->UpdateRwMatrix(m);
         else
-            ((CSimpleTransform_57c*)(e + 4))->UpdateRwMatrix(m);
+            e->m_placement.UpdateRwMatrix(m);
     }
-    ((CEntity_57c*)e)->UpdateRwFrame();
-    ((CEntityVirt_57c*)e)->Add();
-    unsigned char t = e[0x36] & 7;
-    if (t != 1 && t != 5 && !(*(unsigned*)(e + 0x1c) & 4) && !(*(unsigned*)(e + 0x1c) & 0x40000))
-        ((CEntity_57c*)e)->AddToMovingList();
+    e->UpdateRwFrame();
+    e->Add();
+    unsigned char t = e->m_typeStatus & 7;
+    if (t != 1 && t != 5 && !(e->m_flags & 4) && !(e->m_flags & 0x40000))
+        ((CPhysical*)e)->AddToMovingList();
 }
 
-struct CEntityVirt_57c4 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void Remove(); }; // +0xc
-struct CPhysical_57c {
-    void RemoveFromMovingList(); // 0x553850
-};
 // CWorld remove: out of its sectors; vehicles, peds and objects also out of the moving list
 // 0x57c480
-void WorldRemove_57c480(char* e) {
-    ((CEntityVirt_57c4*)e)->Remove();
-    unsigned char t = e[0x36] & 7;
+void WorldRemove_57c480(CEntity* e) {
+    e->Remove();
+    unsigned char t = e->m_typeStatus & 7;
     if (t > 1 && t < 5)
-        ((CPhysical_57c*)e)->RemoveFromMovingList();
+        ((CPhysical*)e)->RemoveFromMovingList();
 }
 
 struct CPtrNode_57c {
@@ -4066,7 +4020,7 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
                                                        Func_737a70(text, true, false) * 0.5);
             }
             if (MB(0x78) && page != 0xd && page != 0xe && page != 0x12) {
-                CRect_757ee0 hl;
+                CRect hl;
                 double y = (double)SH / 448.0 * ey;
                 hl.left = (float)highlightX;
                 hl.top = (float)(y - Func_587040(5.0f));
@@ -4266,7 +4220,7 @@ void CClass_c33938::Func_58f510() {
     case 4: case 0x1b: g_c3548c = 0x12; break;
     default: g_c3548c = 0x13; break;
     }
-    CRect_757ee0 bg = {1000000.0f, -1000000.0f, -1000000.0f, 1000000.0f};
+    CRect bg = {1000000.0f, -1000000.0f, -1000000.0f, 1000000.0f};
     if (g_c3548c) {
         float fw = (float)w;
         if (g_c3548c == 0x10) {
@@ -4288,7 +4242,7 @@ void CClass_c33938::Func_58f510() {
             bg.bottom = Func_587080(256.0f);
         }
     }
-    CRect_757ee0 r = {-5.0f, (float)(gField_ca3db4_587 + 5), (float)(w + 5), -5.0f};
+    CRect r = {-5.0f, (float)(gField_ca3db4_587 + 5), (float)(w + 5), -5.0f};
     Func_757690(r, CRGBA_72f340(0, 0, 0, 0xff));
     if (g_c3548c)
         SPR(0xf4 + g_c3548c * 4)->Func_757ee0(bg, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
@@ -4345,9 +4299,9 @@ void CClass_c33938::Func_58f510() {
                     y0 < MD(0xbc) && MD(0xbc) < (int)((float)gField_ca3db4_587 - y1 + 0) && x0 < MD(0xb8) && MD(0xb8) < x1;
         int spr = drag ? 0x154 : 0x150;
         float mx = (float)MD(0xb8), my = (float)MD(0xbc);
-        CRect_757ee0 sh = {Func_587040(6.0f) + mx, Func_587080(21.0f) + my, Func_587040(24.0f) + mx, Func_587080(3.0f) + my};
+        CRect sh = {Func_587040(6.0f) + mx, Func_587080(21.0f) + my, Func_587040(24.0f) + mx, Func_587080(3.0f) + my};
         SPR(spr)->Func_757ee0(sh, CRGBA_72f340(100, 100, 100, 0x32));
-        CRect_757ee0 cur = {mx, Func_587080(18.0f) + my, Func_587040(18.0f) + mx, my};
+        CRect cur = {mx, Func_587080(18.0f) + my, Func_587040(18.0f) + mx, my};
         SPR(spr)->Func_757ee0(cur, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
         return;
     }
@@ -4372,13 +4326,13 @@ void CClass_c33938::Func_58f510() {
             g_9409c8 = -1;
     }
     int h = gField_ca3db4_587;
-    CRect_757ee0 box;
+    CRect box;
     box.bottom = h != 448 ? (float)(h * 0.5580357313156128) : 250.0f;
     box.right = w != 640 ? (float)(w * 0.5859375) : 375.0f;
     box.top = h != 448 ? (float)(h * 0.546875) : 245.0f;
     box.left = w != 640 ? (float)(w * 0.421875) : 270.0f;
     Func_757690(box, CRGBA_72f340(0x32, 0x32, 0x32, 0xff));
-    CRect_757ee0 bar;
+    CRect bar;
     bar.bottom = h == 448 ? 250.0f : (float)(h * 0.5580357313156128);
     bar.top = h == 448 ? 245.0f : (float)(h * 0.546875);
     bar.left = Func_587040((float)g_9409cc);
@@ -5429,7 +5383,7 @@ CRGBA_72f340* CHudColours_c3633c::GetRGB(CRGBA_72f340* out, unsigned char i, uns
 // 0x59c870
 void Func_59c870() {
     Func_756aa0();
-    CRect_757ee0 rc;
+    CRect rc;
     rc.left = -5.0f;
     rc.top = -5.0f;
     rc.right = (float)(gField_ca3db0 + 5);
@@ -5829,208 +5783,211 @@ void Func_5b10e0() {
 
 // 0x5b1130
 CMatrixLink::~CMatrixLink() {
-    if (ownsRw && rwMatrix)
-        RwMatrixDestroy_827260(rwMatrix);
+    if (m_ownsAttached && m_attached)
+        RwMatrixDestroy_827260(m_attached);
 }
 
 // 0x5b1180
-CUnk_56061a_2* CUnk_56061a_2::Func_5b1180(CUnk_56061a_2* p0) {
-    field_0 = p0->field_0;
-    field_4 = p0->field_4;
-    field_8 = p0->field_8;
-    field_10 = p0->field_10;
-    field_14 = p0->field_14;
-    field_18 = p0->field_18;
-    field_20 = p0->field_20;
-    field_24 = p0->field_24;
-    field_28 = p0->field_28;
-    field_30 = p0->field_30;
-    field_34 = p0->field_34;
-    field_38 = p0->field_38;
+CMatrix* CMatrix::Func_5b1180(CMatrix* p0) {
+    right.x = p0->right.x;
+    right.y = p0->right.y;
+    right.z = p0->right.z;
+    up.x = p0->up.x;
+    up.y = p0->up.y;
+    up.z = p0->up.z;
+    at.x = p0->at.x;
+    at.y = p0->at.y;
+    at.z = p0->at.z;
+    pos.x = p0->pos.x;
+    pos.y = p0->pos.y;
+    pos.z = p0->pos.z;
     return p0;
 }
 
 void RwMatrixUpdate_5b1(float* m); // 0x8260c0
 // copies right / up / at / pos into the rw matrix
 // 0x5b11d0
-void CUnk_56061a_2::UpdateRwMatrix(float* rw) {
-    rw[0] = field_0;
-    rw[1] = field_4;
-    rw[2] = field_8;
-    rw[4] = field_10;
-    rw[5] = field_14;
-    rw[6] = field_18;
-    rw[8] = field_20;
-    rw[9] = field_24;
-    rw[10] = field_28;
-    rw[12] = field_30;
-    rw[13] = field_34;
-    rw[14] = field_38;
+void CMatrix::UpdateRwMatrix(float* rw) {
+    rw[0] = right.x;
+    rw[1] = right.y;
+    rw[2] = right.z;
+    rw[4] = up.x;
+    rw[5] = up.y;
+    rw[6] = up.z;
+    rw[8] = at.x;
+    rw[9] = at.y;
+    rw[10] = at.z;
+    rw[12] = pos.x;
+    rw[13] = pos.y;
+    rw[14] = pos.z;
     RwMatrixUpdate_5b1(rw);
 }
 
 // 0x5b1250
-CUnk_56061a_2* CUnk_56061a_2::Func_5b1250(CUnk_56061a_2* p0) {
-    field_0 = field_0 + p0->field_0;
-    field_10 = field_10 + p0->field_10;
-    field_20 = field_20 + p0->field_20;
-    field_4 = field_4 + p0->field_4;
-    field_14 = field_14 + p0->field_14;
-    field_24 = field_24 + p0->field_24;
-    field_8 = field_8 + p0->field_8;
-    field_18 = field_18 + p0->field_18;
-    field_28 = field_28 + p0->field_28;
-    field_30 = field_30 + p0->field_30;
-    field_34 = field_34 + p0->field_34;
-    field_38 = field_38 + p0->field_38;
+CMatrix* CMatrix::Func_5b1250(CMatrix* p0) {
+    right.x = right.x + p0->right.x;
+    up.x = up.x + p0->up.x;
+    at.x = at.x + p0->at.x;
+    right.y = right.y + p0->right.y;
+    up.y = up.y + p0->up.y;
+    at.y = at.y + p0->at.y;
+    right.z = right.z + p0->right.z;
+    up.z = up.z + p0->up.z;
+    at.z = at.z + p0->at.z;
+    pos.x = pos.x + p0->pos.x;
+    pos.y = pos.y + p0->pos.y;
+    pos.z = pos.z + p0->pos.z;
     return this;
 }
 
 // 0x5b12d0
-void CUnk_56061a_2::Func_5b12d0() {
-    field_0 = 1.0f;
-    field_4 = 0.0f;
-    field_8 = 0.0f;
-    field_10 = 0.0f;
-    field_18 = 0.0f;
-    field_20 = 0.0f;
-    field_24 = 0.0f;
-    field_30 = 0.0f;
-    field_34 = 0.0f;
-    field_38 = 0.0f;
-    field_14 = 1.0f;
-    field_28 = 1.0f;
+void CMatrix::SetUnity() {
+    right.x = 1.0f;
+    right.y = 0.0f;
+    right.z = 0.0f;
+    up.x = 0.0f;
+    up.z = 0.0f;
+    at.x = 0.0f;
+    at.y = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    up.y = 1.0f;
+    at.z = 1.0f;
 }
 
 // 0x5b1300
-void CUnk_56061a_2::Func_5b1300() {
-    field_0 = 1.0f;
-    field_4 = 0.0f;
-    field_8 = 0.0f;
-    field_10 = 0.0f;
-    field_18 = 0.0f;
-    field_20 = 0.0f;
-    field_24 = 0.0f;
-    field_14 = 1.0f;
-    field_28 = 1.0f;
+void CMatrix::Func_5b1300() {
+    right.x = 1.0f;
+    right.y = 0.0f;
+    right.z = 0.0f;
+    up.x = 0.0f;
+    up.z = 0.0f;
+    at.x = 0.0f;
+    at.y = 0.0f;
+    up.y = 1.0f;
+    at.z = 1.0f;
 }
 
 // 0x5b1320
-void CUnk_56061a_2::Func_5b1320(float a0) {
-    field_0 = a0;
-    field_4 = 0.0f;
-    field_8 = 0.0f;
-    field_10 = 0.0f;
-    field_18 = 0.0f;
-    field_20 = 0.0f;
-    field_24 = 0.0f;
-    field_30 = 0.0f;
-    field_34 = 0.0f;
-    field_38 = 0.0f;
-    field_14 = a0;
-    field_28 = a0;
+void CMatrix::Func_5b1320(float a0) {
+    right.x = a0;
+    right.y = 0.0f;
+    right.z = 0.0f;
+    up.x = 0.0f;
+    up.z = 0.0f;
+    at.x = 0.0f;
+    at.y = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    up.y = a0;
+    at.z = a0;
 }
 
 // 0x5b1350
-void CUnk_56061a_2::Func_5b1350(float a0, float a1, float a2) {
-    field_0 = a0;
-    field_4 = 0.0f;
-    field_8 = 0.0f;
-    field_10 = 0.0f;
-    field_14 = a1;
-    field_18 = 0.0f;
-    field_20 = 0.0f;
-    field_24 = 0.0f;
-    field_28 = a2;
-    field_30 = 0.0f;
-    field_34 = 0.0f;
-    field_38 = 0.0f;
+void CMatrix::Func_5b1350(float a0, float a1, float a2) {
+    right.x = a0;
+    right.y = 0.0f;
+    right.z = 0.0f;
+    up.x = 0.0f;
+    up.y = a1;
+    up.z = 0.0f;
+    at.x = 0.0f;
+    at.y = 0.0f;
+    at.z = a2;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
 }
 
 // 0x5b1390
-void CUnk_56061a_2::Func_5b1390(float a0, float a1, float a2) {
-    field_0 = 1.0f;
-    field_4 = 0.0f;
-    field_8 = 0.0f;
-    field_10 = 0.0f;
-    field_18 = 0.0f;
-    field_20 = 0.0f;
-    field_24 = 0.0f;
-    field_14 = 1.0f;
-    field_28 = 1.0f;
-    field_30 = a0;
-    field_34 = a1;
-    field_38 = a2;
+void CMatrix::SetTranslate(float a0, float a1, float a2) {
+    right.x = 1.0f;
+    right.y = 0.0f;
+    right.z = 0.0f;
+    up.x = 0.0f;
+    up.z = 0.0f;
+    at.x = 0.0f;
+    at.y = 0.0f;
+    up.y = 1.0f;
+    at.z = 1.0f;
+    pos.x = a0;
+    pos.y = a1;
+    pos.z = a2;
 }
 
 // 0x5b13d0
-void CUnk_56061a::Func_5b13d0(float a0, float a1, float a2) { field_30 = a0; field_34 = a1; field_38 = a2; }
+void CMatrix::SetTranslateOnly(float a0, float a1, float a2) { pos.x = a0; pos.y = a1; pos.z = a2; }
 
 // rotation about z only (the translation is kept)
 // 0x5b1f00
-void CUnk_56061a_2::SetRotateZOnly(float h) {
+void CMatrix::SetRotateZOnly(float h) {
     float c = cosf(h), s = sinf(h);
-    field_0 = c;
-    field_4 = s;
-    field_8 = 0.0f;
-    field_10 = -s;
-    field_14 = c;
-    field_18 = 0.0f;
-    field_20 = 0.0f;
-    field_24 = 0.0f;
-    field_28 = 1.0f;
+    right.x = c;
+    right.y = s;
+    right.z = 0.0f;
+    up.x = -s;
+    up.y = c;
+    up.z = 0.0f;
+    at.x = 0.0f;
+    at.y = 0.0f;
+    at.z = 1.0f;
 }
 
 // rotation about z, translation cleared
 // 0x5b2040
-void CUnk_56061a_2::SetRotateZ(float h) {
+void CMatrix::SetRotateZ(float h) {
     float c = cosf(h), s = sinf(h);
-    field_0 = c;
-    field_4 = s;
-    field_8 = 0.0f;
-    field_10 = -s;
-    field_14 = c;
-    field_18 = 0.0f;
-    field_20 = 0.0f;
-    field_24 = 0.0f;
-    field_28 = 1.0f;
-    field_30 = 0.0f;
-    field_34 = 0.0f;
-    field_38 = 0.0f;
+    right.x = c;
+    right.y = s;
+    right.z = 0.0f;
+    up.x = -s;
+    up.y = c;
+    up.z = 0.0f;
+    at.x = 0.0f;
+    at.y = 0.0f;
+    at.z = 1.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
 }
 
 // rotation from a quaternion (x, y, z, w)
 // 0x5b21c0
-void CUnk_56061a_2::SetRotate(const float* q) {
+void CMatrix::SetRotate(const float* q) {
     float x = q[0], y = q[1], z = q[2], w = q[3];
     float y2 = y + y, z2 = z + z;
     float xx2 = (x + x) * x;
     float wx2 = w * (x + x);
-    field_0 = 1.0f - (y2 * y + z2 * z);
-    field_4 = y2 * x + w * z2;
-    field_8 = z2 * x - w * y2;
-    field_10 = y2 * x - w * z2;
-    field_14 = 1.0f - (xx2 + z2 * z);
-    field_18 = z2 * y + wx2;
-    field_20 = w * y2 + z2 * x;
-    field_24 = z2 * y - wx2;
-    field_28 = 1.0f - (y2 * y + xx2);
+    right.x = 1.0f - (y2 * y + z2 * z);
+    right.y = y2 * x + w * z2;
+    right.z = z2 * x - w * y2;
+    up.x = y2 * x - w * z2;
+    up.y = 1.0f - (xx2 + z2 * z);
+    up.z = z2 * y + wx2;
+    at.x = w * y2 + z2 * x;
+    at.y = z2 * y - wx2;
+    at.z = 1.0f - (y2 * y + xx2);
 }
 
 // Attaches to a RenderWare matrix (destroying an owned previous one) and copies its rows.
 // 0x5b2470
-void CMatrix_5b2470::Func_5b2470(float* rw, bool o) {
-    if (attached && owns)
-        Func_827260(attached);
-    attached = rw;
-    owns = o;
+void CMatrix::Attach(float* rw, bool o) {
+    if (m_attached && m_ownsAttached)
+        Func_827260(m_attached);
+    m_attached = rw;
+    m_ownsAttached = o;
     for (int r = 0; r < 4; r++)
         for (int c = 0; c < 3; c++)
-            rows[r][c] = rw[r * 4 + c];
+            (&right.x)[r * 4 + c] = rw[r * 4 + c];
 }
 
-// 0x5b2770
-CUnk_56061a* CUnk_56061a::Func_5b2770(int a0, int a1) { field_40 = 0; Func_5b2470(a0, a1); return this; }
+// 0x5b2770 target: ??0CMatrix@@QAE@PAM_N@Z
+CMatrix::CMatrix(float* rw, bool owns) {
+    m_attached = 0;
+    Attach(rw, owns);
+}
 
 // quaternion (x, y, z, w) from the rotation part of a matrix (m[0..10], rows of 4)
 struct CQuaternion_5b2 {
@@ -6078,17 +6035,17 @@ void CQuaternion_5b2::Set(const float* m) {
 }
 
 // 0x5b3160
-void CUnk_56061a_2::Func_5b3160(CUnk_56061a_2* p0, CUnk_56061a_2* p1) {
-    field_0 = p0->field_0 * p1->field_0 + p0->field_30 + p0->field_10 * p1->field_4 + p0->field_20 * p1->field_8;
-    field_4 = p0->field_4 * p1->field_0 + p0->field_34 + p0->field_14 * p1->field_4 + p0->field_24 * p1->field_8;
-    field_8 = p0->field_8 * p1->field_0 + p0->field_38 + p0->field_18 * p1->field_4 + p0->field_28 * p1->field_8;
+void CVector::Func_5b3160(CMatrix* p0, CVector* p1) {
+    x = p0->right.x * p1->x + p0->pos.x + p0->up.x * p1->y + p0->at.x * p1->z;
+    y = p0->right.y * p1->x + p0->pos.y + p0->up.y * p1->y + p0->at.y * p1->z;
+    z = p0->right.z * p1->x + p0->pos.z + p0->up.z * p1->y + p0->at.z * p1->z;
 }
 
 // 0x5b31c0
-void CUnk_56061a_2::Func_5b31c0(CUnk_56061a_2* p0, CUnk_56061a_2* p1) {
-    field_0 = p0->field_10 * p1->field_4 + p0->field_0 * p1->field_0 + p0->field_20 * p1->field_8;
-    field_4 = p0->field_4 * p1->field_0 + p0->field_14 * p1->field_4 + p0->field_24 * p1->field_8;
-    field_8 = p0->field_8 * p1->field_0 + p0->field_18 * p1->field_4 + p0->field_28 * p1->field_8;
+void CVector::Func_5b31c0(CMatrix* p0, CVector* p1) {
+    x = p0->up.x * p1->y + p0->right.x * p1->x + p0->at.x * p1->z;
+    y = p0->right.y * p1->x + p0->up.y * p1->y + p0->at.y * p1->z;
+    z = p0->right.z * p1->x + p0->up.z * p1->y + p0->at.z * p1->z;
 }
 
 // 0x5b3220
@@ -6100,35 +6057,31 @@ CVector* CrossProduct_5b3220(CVector* out, const CVector* a, const CVector* b) {
 }
 
 // 0x5b3260
-CUnk_56061a_2* Func_5b3260(CUnk_56061a_2* p0, CUnk_56061a_2* p1, CUnk_56061a_2* p2) {
-    p0->field_0 = p2->field_4 * p1->field_10 + p2->field_0 * p1->field_0 + p2->field_8 * p1->field_20;
-    p0->field_4 = p2->field_0 * p1->field_4 + p2->field_4 * p1->field_14 + p2->field_8 * p1->field_24;
-    p0->field_8 = p2->field_0 * p1->field_8 + p2->field_4 * p1->field_18 + p2->field_8 * p1->field_28;
+CVector* Func_5b3260(CVector* p0, CMatrix* p1, CVector* p2) {
+    p0->x = p2->y * p1->up.x + p2->x * p1->right.x + p2->z * p1->at.x;
+    p0->y = p2->x * p1->right.y + p2->y * p1->up.y + p2->z * p1->at.y;
+    p0->z = p2->x * p1->right.z + p2->y * p1->up.z + p2->z * p1->at.z;
     return p0;
 }
 
 // 0x5b32c0
-CUnk_56061a_2* Func_5b32c0(CUnk_56061a_2* p0, CUnk_56061a_2* p1, CUnk_56061a_2* p2) {
-    p0->field_0 = p1->field_4 * p2->field_4 + p2->field_0 * p1->field_0 + p1->field_8 * p2->field_8;
-    p0->field_4 = p1->field_0 * p2->field_10 + p1->field_4 * p2->field_14 + p1->field_8 * p2->field_18;
-    p0->field_8 = p1->field_0 * p2->field_20 + p1->field_4 * p2->field_24 + p1->field_8 * p2->field_28;
+CVector* Func_5b32c0(CVector* p0, CVector* p1, CMatrix* p2) {
+    p0->x = p1->y * p2->right.y + p2->right.x * p1->x + p1->z * p2->right.z;
+    p0->y = p1->x * p2->up.x + p1->y * p2->up.y + p1->z * p2->up.z;
+    p0->z = p1->x * p2->at.x + p1->y * p2->at.y + p1->z * p2->at.z;
     return p0;
 }
 
 // 0x5b3320
-CUnk_56061a_2* Func_5b3320(CUnk_56061a_2* p0, CUnk_56061a_2* p1, CUnk_56061a_2* p2) {
-    p0->field_0 = p2->field_4 * p1->field_10 + p2->field_0 * p1->field_0 + p2->field_8 * p1->field_20 + p1->field_30;
-    p0->field_4 = p2->field_0 * p1->field_4 + p2->field_4 * p1->field_14 + p2->field_8 * p1->field_24 + p1->field_34;
-    p0->field_8 = p2->field_0 * p1->field_8 + p2->field_4 * p1->field_18 + p2->field_8 * p1->field_28 + p1->field_38;
+CVector* Func_5b3320(CVector* p0, CMatrix* p1, CVector* p2) {
+    p0->x = p2->y * p1->up.x + p2->x * p1->right.x + p2->z * p1->at.x + p1->pos.x;
+    p0->y = p2->x * p1->right.y + p2->y * p1->up.y + p2->z * p1->at.y + p1->pos.y;
+    p0->z = p2->x * p1->right.z + p2->y * p1->up.z + p2->z * p1->at.z + p1->pos.z;
     return p0;
 }
 
-struct CVector_5b3380 {
-    void Normalise();
-    float x, y, z;
-};
 // 0x5b3380
-void CVector_5b3380::Normalise() {
+void CVector::Normalise() {
     float lenSq = x * x + y * y + z * z;
     if (lenSq > 0.0f) {
         float inv = 1.0f / (float)sqrt(lenSq);

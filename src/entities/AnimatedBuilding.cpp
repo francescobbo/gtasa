@@ -104,23 +104,13 @@ void LoadCollisionModelVer2_547e90(const char* buf, int size, char* col, const c
 struct CFileObjectInstance_548 { float pos[3]; float rot[4]; int model; unsigned flags; int lod; };
 struct CModelVirt_548 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual char GetModelType(); };
-struct CSimpleTransform_548 {
-    void UpdateMatrix(void* m); // 0x5600f0
-};
-struct CMatrix_548 {
-    void SetRotate(const float* q);   // 0x5b21c0
-    void SetRotateZOnly(float h);     // 0x5b1f00
-};
-struct CRect_548 {
-    void Include(const float* r); // 0x404200
-};
 bool  IsGlassModel_548(void* e);    // 0x46f6c0
-void  Func_5b60d0(void* matrix, float a); // 0x5b60d0
-CRect_548* GetColDef_41b590(int slot);    // 0x41b590
+void  SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)
+CRect* GetColDef_41b590(int slot);    // 0x41b590
 extern char* gModelInfos_548b[20000];     // 0xb12818
 extern unsigned gModelId_93ff3c_548;      // 0x93ff3c
 static inline float* GetPosition_548(CEntity* e) {
-    return e->m_matrix ? &e->m_matrix->m[12] : &e->m_placement.x;
+    return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
 }
 // a building / animated building (no object data) or a dummy object for an IPL instance, placed and
 // flagged; its col slot's bounds grow by the entity's rect
@@ -158,15 +148,15 @@ placed:
         float q[4] = {inst->rot[0], inst->rot[1], inst->rot[2], inst->rot[3]};
         if (!e->m_matrix) {
             e->AllocateMatrix();
-            ((CSimpleTransform_548*)&e->m_placement)->UpdateMatrix(e->m_matrix);
+            e->m_placement.UpdateMatrix(e->m_matrix);
         }
-        ((CMatrix_548*)e->m_matrix)->SetRotate(q);
+        e->m_matrix->SetRotate(q);
     } else {
         float h = inst->rot[2] >= 0.0f ? (float)acos(inst->rot[3]) * -2.0f : (float)acos(inst->rot[3]) * 2.0f;
         if (!e->m_matrix)
             e->m_placement.heading = h;
         else
-            ((CMatrix_548*)e->m_matrix)->SetRotateZOnly(h);
+            e->m_matrix->SetRotateZOnly(h);
     }
     float* p = GetPosition_548(e);
     p[0] = inst->pos[0];
@@ -182,14 +172,14 @@ placed:
     if ((unsigned)inst->model == gModelId_93ff3c_548) {
         if (!e->m_matrix) {
             e->AllocateMatrix();
-            ((CSimpleTransform_548*)&e->m_placement)->UpdateMatrix(e->m_matrix);
+            e->m_placement.UpdateMatrix(e->m_matrix);
         }
         e->AllocateStaticMatrix();
         if (!e->m_matrix) {
             e->AllocateMatrix();
-            ((CSimpleTransform_548*)&e->m_placement)->UpdateMatrix(e->m_matrix);
+            e->m_placement.UpdateMatrix(e->m_matrix);
         }
-        Func_5b60d0(e->m_matrix, 1.3508849143981934f);
+        SetTilt_5b60d0(e->m_matrix, 1.3508849143981934f);
     }
     char* emi = gModelInfos_548b[e->m_modelIndex];
     char* col = *(char**)(emi + 0x14);
@@ -199,9 +189,8 @@ placed:
         else {
             unsigned char slot = (unsigned char)col[0x28];
             if (slot) {
-                float r[4];
-                float* rr = e->GetBoundRect(r);
-                GetColDef_41b590(slot)->Include(rr);
+                CRect r;
+                GetColDef_41b590(slot)->Include(e->GetBoundRect(&r));
             }
         }
         float* q = GetPosition_548(e);

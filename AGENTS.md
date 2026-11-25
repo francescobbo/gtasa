@@ -55,8 +55,9 @@ details in `docs/binary-facts.md`.
   comment). Otherwise `field_<offset>` / placeholders. Never fill in names from memory.
 - **Layouts come from the binary:** declare only what matched code proves; comment offsets (`// +0xc`).
   One shared header per class or family (`include/Placeable.h` for the entity hierarchy,
-  `include/tasks/`, `include/events/`, `include/AE*.h`) with a size check
+  `Matrix.h`, `Vector.h`, `Rect.h`, `Weapon.h`, `include/tasks/`, `include/events/`, `include/AE*.h`) with a size check
   (`typedef char X_size_check[sizeof(X) == 0x38 ? 1 : -1];`). No per-file copies of a class.
+- `tools/exe/build.py` resolves addresses by name: overloaded functions need distinct names.
 - Prefer real ctors/dtors (+ `// 0x… target: ??_GX@@…` for the deleting dtor) over hand-written vtable stores.
 - **Unit files** are named after their class once it's clear (`AEWaveDecoder.cpp`, "name inferred"
   comment unless a string proves it). `wip` until every function in the range matches, then `done`.

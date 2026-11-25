@@ -3,13 +3,24 @@
 // slots are placeholders Vfunc<i>; arg counts from `ret imm`, return types from trivial overrides
 // (void where no trivial override shows one). Args are `int` placeholders. No fields known yet.
 
+class CPed;
+
+// fields: only the sizes and what the CPed ctor (0x6044a0) and 0x4efed0 store; the members at +0x8 are
+// probably a 0x74-byte sound (the sound manager's records are 0x74), not typed yet
 class CAEAudioEntity { // vtable 0x8a3170
 public:
+    CAEAudioEntity() { field_10 = 0; } // inlined into every derived ctor seen (+0x10 cleared)
     virtual void Vfunc0(int a0, int a1); // 0x4e2100
+    void* field_4;              // +0x4 (0 in 0x4efed0)
+    char pad_8[8];
+    int field_10;               // +0x10
+    char pad_14[0x7c - 0x14];
 };
 
 class CAEPedSpeechAudioEntity : public CAEAudioEntity { // vtable 0x8a8fa0
 public:
+    CAEPedSpeechAudioEntity(); // 0x4efed0 (no sounds, voice slots -1)
+    void Initialise(CPed* ped); // 0x4f1af0
     virtual void Vfunc0(int a0, int a1); // 0x4ee340
     virtual void Vfunc1(int a0, int a1, int a2, int a3, int a4); // 0x4eff40
     virtual void Vfunc2(); // 0x4f0680
@@ -18,9 +29,66 @@ public:
     virtual bool Vfunc5(int a0); // 0x4f0820
     virtual int Vfunc6(); // 0x4eeff0
     virtual bool Vfunc7(); // 0x4ef010
+    char field_7c[0x100 - 0x7c]; // +0x7c (stores by offset in AEPedSpeechAudioEntity.cpp)
 };
 
+// fields +0x7c..+0xa4 from the CPed ctor; which of them are CAEWeaponAudioEntity's and which
+// CAEPedWeaponAudioEntity's is not known (all declared here)
 class CAEWeaponAudioEntity : public CAEAudioEntity { // vtable 0x8ad83c
 public:
     virtual void Vfunc0(int a0, int a1); // 0x5101a0
+    short field_7c;   // +0x7c
+    char field_7e;    // +0x7e
+    char pad_7f;
+    int field_80;     // +0x80
+    int field_84[6];  // +0x84..+0x98
+    int field_9c;     // +0x9c
+    char field_a0;    // +0xa0
+    char pad_a1[3];
+    CPed* m_ped;      // +0xa4 (set by 0x4f1d20)
 };
+
+class CAEPedWeaponAudioEntity : public CAEWeaponAudioEntity { // vtable 0x8b6e98
+public:
+    CAEPedWeaponAudioEntity() { // inlined in the CPed ctor
+        field_7c = 0; field_7e = 0;
+        for (int i = 0; i < 6; i++) field_84[i] = 0;
+        field_9c = 0;
+        field_a0 = 0; m_ped = 0;
+    }
+    void Initialise(CPed* ped); // 0x4f1d20 (stores the ped, base init, sound bank request)
+};
+
+class CAETwinLoopSoundEntity : public CAEAudioEntity { // vtable 0x8a912c
+public:
+    CAETwinLoopSoundEntity() { field_88 = 0; field_a0 = 0; field_a4 = 0; } // as inlined in the CPed ctor
+    char pad_7c[0xc];
+    short field_88;   // +0x88
+    char pad_8a[0x16];
+    int field_a0;     // +0xa0
+    int field_a4;     // +0xa4
+};
+
+// the ped's audio entity (CPed +0x138), fields as the CPed ctor and 0x4ebb80 (unit_4e9ad7.cpp) store them
+class CAEPedAudioEntity : public CAEAudioEntity { // vtable 0x8b6e90
+public:
+    CAEPedAudioEntity() { // inlined in the CPed ctor
+        field_7c = 0; field_94 = 0; field_9c = 0; field_a0 = 0; field_a4 = 0;
+    }
+    void Initialise(CPed* ped); // 0x4ebb80 (sets m_ped at +0x94)
+    char field_7c;    // +0x7c
+    char pad_7d[0x94 - 0x7d];
+    int field_94;     // +0x94 the ped (0x4ebb80)
+    char pad_98[4];
+    int field_9c;     // +0x9c
+    int field_a0;     // +0xa0
+    int field_a4;     // +0xa4
+    CAETwinLoopSoundEntity m_twinLoop; // +0xa8
+    char pad_150[0x15c - 0x150];
+};
+
+typedef char CAEAudioEntity_size_check[sizeof(CAEAudioEntity) == 0x7c ? 1 : -1];
+typedef char CAEPedSpeechAudioEntity_size_check[sizeof(CAEPedSpeechAudioEntity) == 0x100 ? 1 : -1];
+typedef char CAEPedWeaponAudioEntity_size_check[sizeof(CAEPedWeaponAudioEntity) == 0xa8 ? 1 : -1];
+typedef char CAETwinLoopSoundEntity_size_check[sizeof(CAETwinLoopSoundEntity) == 0xa8 ? 1 : -1];
+typedef char CAEPedAudioEntity_size_check[sizeof(CAEPedAudioEntity) == 0x15c ? 1 : -1];

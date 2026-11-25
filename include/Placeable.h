@@ -4,21 +4,26 @@
 // (void where no trivial override shows one). Args are `int` placeholders.
 // Fields: only what matched/behavioural code proves (offsets commented); sizes asserted below.
 
+#include "Matrix.h"
+#include "Rect.h"
+#include "Weapon.h"
+#include "AEAudioEntity.h"
+
 // position + heading, used until the placeable gets a matrix (0x5600f0, 0x55fe30, 0x5603c0)
 struct CSimpleTransform { // 0x10
+    void UpdateMatrix(CMatrix* m);  // 0x5600f0 translation, then rotation about z
+    void UpdateRwMatrix(float* rw); // 0x560070 the same into a RenderWare matrix
     float x, y, z; // +0x0
     float heading; // +0xc
 };
+// point v transformed by a simple transform t (rotation about z by heading, then translation)
+void TransformSimple_55fe30(float* out, const float* t, const float* v); // 0x55fe30
 
 class CPlaceable;
-// a 0x48-byte matrix (rows right/up/at/pos, stride 0x10, plus an attached RenderWare matrix) in
-// the list at 0xc01600, with its owner and list links (unit_56061a.cpp 0x55fcb0, 0x55fcc0)
-struct CMatrixLink {
+// a CMatrix in the list at 0xc01600, with its owner and list links (unit_56061a.cpp 0x55fcb0, 0x55fcc0)
+struct CMatrixLink : CMatrix {
     CMatrixLink();       // 0x55fcb0
     ~CMatrixLink();      // 0x5b1130 (destroys the attached rw matrix it owns)
-    float m[16];         // +0x0 (translation at +0x30)
-    void* rwMatrix;      // +0x40
-    int ownsRw;          // +0x44
     CPlaceable* owner;   // +0x48
     CMatrixLink* prev;   // +0x4c
     CMatrixLink* next;   // +0x50
@@ -41,8 +46,16 @@ public:
     void FreeMatrix();          // 0x5603c0
     void AllocateStaticMatrix(); // 0x5604d0
     void AllocateMatrix();      // 0x560570
+    void SetPosn(float x, float y, float z); // 0x421d10 matrix position (or the placement's)
+    void SetHeading(float h);   // 0x440a80 (the matrix's SetRotateZOnly once it has one)
     CSimpleTransform m_placement; // +0x4
     CMatrixLink* m_matrix;        // +0x14 (0 until allocated)
+};
+
+// a registered pointer to an entity (nodes at 0xc019b8, free list 0xc07778); cleared when the entity goes
+struct CReference {
+    CReference* next; // +0x0
+    void** ptr;       // +0x4 the address of a pointer to the entity
 };
 
 // the dword at CEntity+0x1c, as bits (single-bit accessors compile to bitfield code)
@@ -56,12 +69,12 @@ struct CEntityFlags {
     unsigned : 26;
 };
 
-// slot names from behaviour (Entity.cpp); the rect is (left, bottom, right, top)
+// slot names from behaviour (Entity.cpp)
 class CEntity : public CPlaceable { // vtable 0x8ae4b4
 public:
     CEntity();                                    // 0x5423e0
     virtual ~CEntity();                           // 0x545c80 (slot 0: 0x546c70)
-    virtual void AddToSectors(const float* rect); // 0x544450 the world sectors the rect covers
+    virtual void AddToSectors(const CRect* rect); // 0x544450 the world sectors the rect covers
     virtual void Add();                           // 0x542970 AddToSectors(GetBoundRect())
     virtual void Remove();                        // 0x5447d0 out of the sectors again
     virtual void Vfunc4(int a0); // 0x403e20
@@ -69,7 +82,7 @@ public:
     virtual void SetModelIndexNoCreate(int id);   // 0x543000
     virtual void CreateRwObject();                // 0x543600
     virtual void DeleteRwObject();                // 0x543910
-    virtual float* GetBoundRect(float* rect);     // 0x543a00 world rect of the col model's box
+    virtual CRect* GetBoundRect(CRect* rect);     // 0x543a00 world rect of the col model's box
     virtual void Vfunc10(); // 0x403e40
     virtual void Vfunc11(); // 0x403e50
     virtual void Vfunc12(); // 0x403e60
@@ -84,13 +97,17 @@ public:
     virtual void Vfunc21(); // 0x403eb0
     void Func_403ed0(short a0); // 0x403ed0
     bool HasPreRenderEffects();   // 0x5424d0
-    void Func_542460();           // 0x542460
+    void UpdateRwFrame();         // 0x542460 0x825120 on the rw object's frame (+4)
+    void UpdateRW();              // 0x449e50 the rw frame's matrix from m_matrix (or the placement)
     void Func_5479d0(unsigned char a0); // 0x5479d0 sets flag bit 5
     void UpdateRpHAnim();         // 0x542480
     void Func_542a40();           // 0x542a40
     void Process2dEffects();      // 0x5430a0
     bool Func_544140();           // 0x544140
     bool Func_546c10();           // 0x546c10
+    void CleanUpOldReference(void** ptr); // 0x568cf0 unregisters ptr (node back to the free list)
+    void ResolveReferences();             // 0x568d30 clears every registered pointer, frees the nodes
+    void Func_568e60(void** ptr);         // 0x568e60 registers ptr as a reference to this entity
     float GetDistanceFromCentreOfMassToBase(); // 0x546c30 deletes the rw object, drops an unused model (0x408cd0), sets the index
     void* m_rwObject; // +0x18 RpAtomic (type byte 1) or RpClump (2), from the model's CreateInstance
     union {
@@ -99,7 +116,7 @@ public:
     };
     short m_randomSeed;           // +0x20 rand() in the ctor
     short m_modelIndex;           // +0x22 index into the model infos at 0xb12818
-    int field_24;                 // +0x24
+    CReference* m_references;     // +0x24
     int field_28;                 // +0x28 from 0x409a30 in CreateRwObject, released through 0x409b50
     int field_2c;                 // +0x2c
     CEntity* m_lod;               // +0x30
@@ -150,9 +167,11 @@ public:
     CPhysical();           // 0x5531f0
     virtual ~CPhysical();  // 0x553420 (slot 0: 0x5558a0)
     void ApplyMoveSpeed(); // 0x553d70 position += move speed * time step (0xc0fd50)
+    void AddToMovingList();      // 0x5537f0 (node in field_b4)
+    void RemoveFromMovingList(); // 0x553850
     virtual void Add(); // 0x555980
     virtual void Remove(); // 0x553490
-    virtual float* GetBoundRect(float* rect); // 0x555920
+    virtual CRect* GetBoundRect(CRect* rect); // 0x555920
     virtual void Vfunc10(); // 0x559670
     virtual void Vfunc11(); // 0x55ee80
     virtual void Vfunc12(); // 0x55e970
@@ -167,7 +186,7 @@ public:
     float field_90;         // +0x90 1.0
     float field_94;         // +0x94 1.0
     float field_98;         // +0x98 0.1
-    int field_9c;           // +0x9c
+    float field_9c;         // +0x9c (0.05 in the CPed ctor)
     int field_a0;           // +0xa0
     float field_a4;         // +0xa4
     float field_a8;         // +0xa8
@@ -210,9 +229,31 @@ public:
     virtual void Vfunc20(int a0); // 0x569f00
 };
 
+class CPed;
+// the ped type's acquaintance bits (5 relations), copied from 0x625370 in the CPed ctor
+struct CPedAcquaintance {
+    void SetAsAcquaintance(int how, unsigned bits); // 0x625800
+    unsigned bits[5]; // +0x0
+};
+// CPed member at +0x50c (name unknown): the ped and 7 values cleared by its ctor
+class CPedMember_50c {
+public:
+    CPedMember_50c(CPed* ped); // 0x6197d0 (unit_617381.cpp)
+    CPed* m_ped;      // +0x0
+    float field_4;    // +0x4
+    float field_8;    // +0x8
+    float field_c;    // +0xc
+    float field_10;   // +0x10
+    float field_14;   // +0x14
+    float field_18;   // +0x18
+    unsigned m_flags; // +0x1c (bits 1 and 2 cleared / set in Ped.cpp)
+};
+typedef char CPedMember_50c_size_check[sizeof(CPedMember_50c) == 0x20 ? 1 : -1];
+
 class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
-    virtual ~CPed();
+    CPed(int pedType); // 0x6044a0
+    virtual ~CPed(); // 0x604a80 (stores the CPed and CAEPedAudioEntity vtables; slot 0: 0x6051b0)
     virtual void SetModelIndex(int id); // 0x600b20
     virtual void DeleteRwObject(); // 0x5fac90
     virtual void Vfunc10(); // 0x605200
@@ -232,61 +273,121 @@ public:
     void Func_5fafd0();               // 0x5fafd0 clears flag 0x10 (sets 0x20)
     void Func_5fd600();               // 0x5fd600 clears flag 4 (sets 8) with a timer
     bool Func_5ff670();               // 0x5ff670
-    int Func_5ff890(int a0);          // 0x5ff890
+    unsigned char GetWeaponSkill(int type); // 0x5ff890 (name from use: the skill argument of 0x7771e0)
     void Func_5ff940(int a0, char a1); // 0x5ff940
     void Func_5ff6a0(int model);      // 0x5ff6a0
     void Func_5fb240();               // 0x5fb240
     void SetPedState(int s);          // 0x600740
+    void Func_5faca0(int a);          // 0x5faca0 sets field_534
     void SetCharCreatedBy(char by);   // 0x600a80
     void Func_602290(int model);      // 0x602290
     int GiveWeapon(int type, int ammo, int unused); // 0x602450 returns the weapon slot
     int Func_6025c0(int a0);          // 0x6025c0
     int Func_602910();                // 0x602910
-    int Func_602970();                // 0x602970
+    unsigned char Func_602970();      // 0x602970 the current weapon's skill
     void Func_603e00(float a0);       // 0x603e00
-    // fields: offsets proven by Ped.cpp; member objects at +0x138 (ped audio entity),
-    // +0x294 (sound), +0x394 (weapon audio), +0x50c (IK) are not typed yet
-    char pad_138[0x46c - 0x138];
+    // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
+    CAEPedAudioEntity m_audio;             // +0x138
+    CAEPedSpeechAudioEntity m_speechAudio; // +0x294
+    CAEPedWeaponAudioEntity m_weaponAudio; // +0x394
+    char pad_43c[0x460 - 0x43c];
+    char field_460;         // +0x460
+    char pad_461[7];
+    int field_468;          // +0x468
     unsigned field_46c;     // +0x46c flags (0x100 in a vehicle, see FindPlayerCoors 0x560ce0)
     unsigned field_470;     // +0x470 flags
     unsigned field_474;     // +0x474 flags (0x2000: has a blip)
-    int field_478;          // +0x478
+    unsigned field_478;     // +0x478 flags
     void* m_intelligence;   // +0x47c CPedIntelligence (ctor 0x6236b0)
     char* m_playerData;     // +0x480
     char m_createdBy;       // +0x484 1 random, 2 mission
     char pad_485[3];
     char field_488[0x4d4 - 0x488]; // +0x488 bone frames (0x4e0c50)
     int m_animGroup;        // +0x4d4 from the model info (+0x24)
-    char pad_4d8[0x528 - 0x4d8];
-    unsigned field_528;     // +0x528
+    float field_4d8;        // +0x4d8
+    float field_4dc;        // +0x4dc
+    CPedAcquaintance m_acquaintance; // +0x4e0 from the ped type (0x625370)
+    int field_4f4[6];       // +0x4f4..+0x508
+    CPedMember_50c m_member50c; // +0x50c
     int field_52c;          // +0x52c
     int m_pedState;         // +0x530
-    char pad_534[0x560 - 0x534];
-    float field_560;        // +0x560 from the ped stats (+0x20)
-    char pad_564[0x598 - 0x564];
+    int field_534;          // +0x534 (1 in the ctor, like m_pedState)
+    int field_538;          // +0x538
+    char pad_53c[4];
+    float field_540;        // +0x540 100 in the ctor
+    float field_544;        // +0x544 100 in the ctor
+    float field_548;        // +0x548
+    int field_54c;          // +0x54c
+    int field_550;          // +0x550
+    int field_554;          // +0x554
+    float field_558;        // +0x558 (heading, see 0x481890 command 0x173)
+    float field_55c;        // +0x55c (heading, likewise)
+    float field_560;        // +0x560 from the ped stats (+0x20); 15 in the ctor
+    float field_564;        // +0x564 0.1 in the ctor
+    int field_568;          // +0x568
+    int field_56c;          // +0x56c
+    int field_570;          // +0x570
+    int field_574;          // +0x574
+    int field_578;          // +0x578
+    int field_57c;          // +0x57c
+    float field_580;        // +0x580 1 in the ctor
+    int field_584;          // +0x584
+    float field_588;        // +0x588 99999.99 in the ctor
+    int field_58c;          // +0x58c (the vehicle while flag 0x100, see 0x481890)
+    int field_590;          // +0x590
+    int field_594;          // +0x594
     int m_pedType;          // +0x598 0 and 1: players
     char* m_pedStats;       // +0x59c 0x34-byte record at 0xc98f84
-    int m_weapons[0x70c / 4 - 0x5a0 / 4]; // +0x5a0 0x1c-byte weapon slots (CWeapon ctor 0x444ba0)
+    CWeapon m_weapons[13];  // +0x5a0
     int field_70c;          // +0x70c
-    char pad_710[8];
+    int field_710;          // +0x710
+    char pad_714[4];
     char m_currentWeaponSlot; // +0x718
-    char pad_719[0x72c - 0x719];
-    char field_72c;         // +0x72c
-    char pad_72d[0x738 - 0x72d];
+    char field_719;         // +0x719 0x28 in the ctor
+    char field_71a;         // +0x71a 0x3c in the ctor
+    char pad_71b;
+    int field_71c;          // +0x71c
+    char pad_720[0xc];
+    char field_72c;         // +0x72c (the ctor stores 0x401 as a short over +0x72c / +0x72d)
+    char field_72d;         // +0x72d
+    char field_72e;         // +0x72e
+    char field_72f;         // +0x72f
+    int field_730;          // +0x730
+    float field_734;        // +0x734 1 in the ctor
     class CReferenced* field_738; // +0x738
     float field_73c;        // +0x73c
-    char pad_740[8];
+    int field_740;          // +0x740 -1 in the ctor
+    int field_744;          // +0x744
     int field_748;          // +0x748 game time (ms) of a timer
-    char pad_74c[0x756 - 0x74c];
+    int field_74c;          // +0x74c
+    int field_750;          // +0x750
+    char field_754;         // +0x754 -1 in the ctor
+    char pad_755;
     short field_756;        // +0x756 random shock value
-    char pad_758[0x788 - 0x758];
+    float field_758;        // +0x758
+    char pad_75c[4];
+    char field_760;         // +0x760 -1 in the ctor
+    char pad_761[3];
+    int field_764;          // +0x764
+    int field_768;          // +0x768
+    char pad_76c[0x784 - 0x76c];
+    int field_784;          // +0x784
     void* field_788;        // +0x788 (0x638830 on death)
-    char pad_78c[0x7c4 - 0x78c];
+    int field_78c;          // +0x78c
+    float field_790;        // +0x790 1 in the ctor
+    short field_794;        // +0x794 -1 in the ctor
+    char pad_796[2];
+    int field_798;          // +0x798 -1 in the ctor
+    int field_79c;          // +0x79c (0 in the CPlayerPed ctor)
+    int field_7a0;          // +0x7a0 (0 in the CPlayerPed ctor)
+    char pad_7a4[0x7c4 - 0x7a4];
 };
 
 class CPlayerPed : public CPed { // vtable 0x8b7eb4
 public:
+    CPlayerPed(int playerIndex, bool groupMember); // 0x62aad0
     virtual void Vfunc23(); // 0x626010
+    void SetInitialState(bool groupMember); // 0x629e50
 };
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c

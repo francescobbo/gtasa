@@ -1,3 +1,4 @@
+#include "Placeable.h"
 #include "Vector.h"
 #include <windows.h>
 #include <math.h>
@@ -341,14 +342,6 @@ public:
 struct CCam_51ae10 {
     void Func_51ae10(); // 0x51ae10
 };
-// (+0x974)
-struct CClass_5b1320 {
-    void Func_5b1320(float f); // 0x5b1320
-};
-// registers a reference to itself
-struct CEntity_568e60 {
-    void Func_568e60(void** ref); // 0x568e60
-};
 void* Func_560da0(int i, bool b); // 0x560da0
 extern CClass_bfc448 gObj_bfc448; // 0xbfc448
 extern char gArr_c100d0[];        // 0xc100d0: 0x190-byte records, +0 an entity pointer
@@ -480,9 +473,9 @@ template <class P, class T> static void InitPool(P* p, int n) {
 // 0x5cd100
 bool Func_5cd100() { return g_c510cc == 2; }
 
-struct CRect_5cd { float left, bottom, right, top; CRect_5cd() { top = left = 1000000.0f; bottom = right = -1000000.0f; } };
-struct CIplBounds_5cd { CRect_5cd r; char rest[0x24]; }; // 0x34 bytes
-struct CColBounds_5cd { CRect_5cd r; char rest[0x8]; };  // 0x18 bytes
+// both start as empty rects (in the original probably CRect's default ctor; CRect has none here, see Rect.h)
+struct CIplBounds_5cd { CRect r; char rest[0x24]; CIplBounds_5cd() { r.top = r.left = 1000000.0f; r.bottom = r.right = -1000000.0f; } }; // 0x34 bytes
+struct CColBounds_5cd { CRect r; char rest[0x8]; CColBounds_5cd() { r.top = r.left = 1000000.0f; r.bottom = r.right = -1000000.0f; } };  // 0x18 bytes
 struct CPoolRaw_5cd { void* objects; unsigned char* flags; int size; int firstFree; };
 extern CPoolRaw_5cd* gColModelPool_5cd;   // 0xc018bc
 extern int g_c510c8_5cd;                  // 0xc510c8: col model pool size
@@ -1534,9 +1527,6 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
     return true;
 }
 
-struct CEntity_5cf {
-    void SetupBigBuilding(); // 0x542a40
-};
 struct CModelInfo_5cf8 {
     void DeleteCollision();  // 0x4cec50
     void SetColModel(void* col, bool owns); // 0x4cebb0
@@ -1575,7 +1565,7 @@ void Func_5cf8a0(void* extra) {
         }
         char* e = (char*)gInstances_5cf[i];
         if (e[0x34] || *(float*)((char*)gModelInfos_5cf[*(short*)(e + 0x22)] + 0x18) * gLodDistScale_bfc538 > 300.0f)
-            ((CEntity_5cf*)e)->SetupBigBuilding();
+            ((CEntity*)e)->Func_542a40(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances_5cf;
         char* l = *(char**)(e + 0x30);
         if (l) {
@@ -4228,10 +4218,6 @@ extern unsigned char gTimeCyc_c0d1e8[8][23]; // 0xc0d1e8
 extern float gTimeCycVec_c0f74c[3]; // 0xc0f74c: direction from the two angles below, normalised
 extern int g_c0d060;                // 0xc0d060
 extern int g_c0f694;                // 0xc0f694
-struct CVector_5b3380 {
-    void Normalise(); // 0x5b3380
-    float x, y, z;
-};
 
 // 0x5d8f70
 void Func_5d8f70(int) {
@@ -4303,7 +4289,7 @@ void Func_5d8f70(int) {
     gTimeCycVec_c0f74c[0] = (float)cos(-2.356194496154785) * c;
     gTimeCycVec_c0f74c[1] = (float)sin(-2.356194496154785) * c;
     gTimeCycVec_c0f74c[2] = (float)sin(0.7853981852531433);
-    ((CVector_5b3380*)gTimeCycVec_c0f74c)->Normalise();
+    ((CVector*)gTimeCycVec_c0f74c)->Normalise();
     g_c0d060 = 0;
     g_c0f694 = 0;
 }
@@ -4452,7 +4438,7 @@ void CClass_bfc448::Func_5d99d0() {
     else
         D(0x958) = (int)Func_560da0(-1, 0);
     if (D(0x958))
-        ((CEntity_568e60*)D(0x958))->Func_568e60((void**)(this_ + 0x958));
+        ((CEntity*)D(0x958))->Func_568e60((void**)(this_ + 0x958));
     B(0x23) = 0;
     F(0x144) = 0.0f;
     W(0x3c) = 0;
@@ -4480,7 +4466,7 @@ void CClass_bfc448::Func_5d99d0() {
     W(0xc38) = 0x4;
     B(0x2a) = 0;
     D(0x36) = 0;
-    ((CClass_5b1320*)(this_ + 0x974))->Func_5b1320(1.0f);
+    ((CMatrix*)(this_ + 0x974))->Func_5b1320(1.0f);
     B(0x34) = 0;
     B(0x24) = 0;
     D(0x64) = 0x1388;

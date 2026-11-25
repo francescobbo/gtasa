@@ -1,3 +1,4 @@
+#include "Placeable.h"
 // Unit row 0x4f86c5-0x4fcb00 (no RTTI; between audio classes): the volume fader (CVolumeFader, AEVolumeFader.h), setters of an unknown class, sound-manager cancel.
 #include <windows.h>
 #include <mmsystem.h>
@@ -224,9 +225,6 @@ void CUnk_4f86c5_2::Func_4fb190(CUnk_4f86c5_2* p0) {
 // 0x4fb380
 void CUnk_4f86c5::Func_4fb380(char a0) { field_8cb5 = a0; }
 
-struct CEntityRefs_4fb {
-    void CleanUpOldReference(void** ptr); // 0x568cf0
-};
 // sound manager (0xbf2278): 300 sounds of 0x74 from +8 (owner +8, entity +0xc, flags +0x5a,
 // used +0x5c, cancel +0x6c). Fields by offset.
 struct CAESoundManager_4fb {
@@ -247,7 +245,7 @@ void CAESoundManager_4fb::CancelSoundsOwnedByAudioEntity(void* owner, bool stopN
             *(short*)(s + 0x64) = 1;
         void** ent = (void**)(s + 4);
         if (*ent) {
-            ((CEntityRefs_4fb*)*ent)->CleanUpOldReference(ent);
+            ((CEntity*)*ent)->CleanUpOldReference(ent);
             *ent = 0;
         }
     }

@@ -28,8 +28,8 @@ static void LinkAfter_560(CMatrixLink* l, CMatrixLink* head) {
 // 0x5603c0
 void CPlaceable::FreeMatrix() {
     CMatrixLink* l = m_matrix;
-    float px = l->m[12], py = l->m[13], pz = l->m[14];
-    float h = (float)atan2(-l->m[4], l->m[5]);
+    float px = l->pos.x, py = l->pos.y, pz = l->pos.z;
+    float h = (float)atan2(-l->up.x, l->up.y);
     m_placement.x = px;
     m_placement.y = py;
     m_placement.z = pz;

@@ -18,22 +18,13 @@ CMatrixLink* CMatrixLinkList::AddToList() {
     return l;
 }
 
-struct CMatrix_559 {
-    void SetTranslate(float x, float y, float z); // 0x5b1390
-    void SetRotateZOnly(float heading);           // 0x5b1f00
-};
-struct CSimpleTransform_559 {
-    void UpdateMatrix(CMatrix_559* m);
-    float x, y, z, heading;
-};
 // 0x5600f0
-void CSimpleTransform_559::UpdateMatrix(CMatrix_559* m) {
+void CSimpleTransform::UpdateMatrix(CMatrix* m) {
     m->SetTranslate(x, y, z);
     m->SetRotateZOnly(heading);
 }
 
 #include <math.h>
-// point v transformed by a simple transform (rotation about z by heading, then translation)
 // 0x55fe30
 void TransformSimple_55fe30(float* out, const float* t, const float* v) {
     float c = cosf(t[3]), s = sinf(t[3]);
@@ -43,13 +34,9 @@ void TransformSimple_55fe30(float* out, const float* t, const float* v) {
 }
 
 void RwMatrixUpdate_560(float* m); // 0x8260c0
-struct CSimpleTransform2_560 {
-    void UpdateRwMatrix(float* rw);
-    float x, y, z, heading;
-};
 // rotation about z by heading plus the position, into the rw matrix
 // 0x560070
-void CSimpleTransform2_560::UpdateRwMatrix(float* rw) {
+void CSimpleTransform::UpdateRwMatrix(float* rw) {
     float c = cosf(heading);
     float s = sinf(heading);
     rw[0] = c;

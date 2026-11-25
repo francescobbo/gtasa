@@ -1,3 +1,4 @@
+#include "Placeable.h"
 #include "Vector.h"
 #include <math.h>
 // Unit row 0x40418d-0x422040 (no RTTI; boundaries not determined): file-handle table wrappers.
@@ -64,13 +65,8 @@ struct CIplPool_405a00 : ObjectPool<CIplDef_405> {
     bool ownsArrays; // +0x10
 };
 extern CIplPool_405a00* gIplPool_95bbbc_404; // 0x95bbbc
-// grows this rect (left, bottom, right, top) by r
-struct CRect_404 {
-    CRect_404* Include(const CRect_404* r);
-    float left, bottom, right, top;
-};
 // 0x404200
-CRect_404* CRect_404::Include(const CRect_404* r) {
+CRect* CRect::Include(const CRect* r) {
     if (r->left < left)
         left = r->left;
     if (r->right > right)
@@ -84,14 +80,9 @@ CRect_404* CRect_404::Include(const CRect_404* r) {
 
 extern void** gLodArrays_95bb18[]; // 0x95bb18
 extern int gNumLodArrays_95bb10;   // 0x95bb10
-// rect: left +0, top +4, right +8, bottom +0xc
-struct CRectI_404 {
-    float left, top, right, bottom;
-    bool IsPointInside(float* p, float margin);
-};
 // 0x4042e0
-bool CRectI_404::IsPointInside(float* p, float margin) {
-    return left - margin <= p[0] && p[0] <= right + margin && bottom - margin <= p[1] && p[1] <= top + margin;
+bool CRect::IsPointInside(float* p, float margin) {
+    return left - margin <= p[0] && p[0] <= right + margin && top - margin <= p[1] && p[1] <= bottom + margin;
 }
 
 // IPL def (0x34): rect +0, interior +0x2c, loaded +0x2d, required +0x2e, ignore +0x2f, ignore when
@@ -99,9 +90,9 @@ bool CRectI_404::IsPointInside(float* p, float margin) {
 extern int gIplRequestArea_95bb08; // 0x95bb08
 // 0x404630
 void SetIfIplIsRequired_404630(float* pos, void* item) {
-    CRectI_404* d = (CRectI_404*)item;
+    CRect* d = (CRect*)item;
     if (!((char*)d)[0x2c]) {
-        if (d->left <= pos[0] && pos[0] <= d->right && d->bottom <= pos[1] && pos[1] <= d->top)
+        if (d->left <= pos[0] && pos[0] <= d->right && d->top <= pos[1] && pos[1] <= d->bottom)
             ((char*)d)[0x2e] = 1;
     } else if (gIplRequestArea_95bb08 && d->IsPointInside(pos, -140.0f))
         ((char*)d)[0x2e] = 1;
@@ -109,16 +100,16 @@ void SetIfIplIsRequired_404630(float* pos, void* item) {
 // interiors only, shrunk by 140
 // 0x4046b0
 void SetIfInteriorIplIsRequired_4046b0(float* pos, void* item) {
-    CRectI_404* d = (CRectI_404*)item;
+    CRect* d = (CRect*)item;
     if (((char*)d)[0x2c] && d->IsPointInside(pos, -140.0f))
         ((char*)d)[0x2e] = 1;
 }
 // 160 m margin, interiors only in an interior area
 // 0x4046e0
 void SetIfIplIsRequiredReducedBB_4046e0(float* pos, void* item) {
-    CRectI_404* d = (CRectI_404*)item;
-    if (d->left - -160.0f <= pos[0] && pos[0] <= d->right - 160.0f && d->bottom - -160.0f <= pos[1]
-        && pos[1] <= d->top - 160.0f) {
+    CRect* d = (CRect*)item;
+    if (d->left - -160.0f <= pos[0] && pos[0] <= d->right - 160.0f && d->top - -160.0f <= pos[1]
+        && pos[1] <= d->bottom - 160.0f) {
         if (gIplRequestArea_95bb08 == 0) {
             if (((char*)d)[0x2c])
                 return;
@@ -494,9 +485,8 @@ int AddIplSlot_405b90(const char* name) {
     return (int)(d - gIplPool_95bbbc->objects);
 }
 
-struct CRect_405 { float left, bottom, right, top; };
 struct CQuadTreeNode_405 {
-    CQuadTreeNode_405(const CRect_405& r, int depth); // 0x568320
+    CQuadTreeNode_405(const CRect& r, int depth); // 0x568320
 };
 void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
 extern char g_95bb14_405;                      // 0x95bb14
@@ -504,9 +494,6 @@ extern CQuadTreeNode_405* gIplQuadTree_95bbb8; // 0x95bbb8
 extern int g_95bb10_405; // 0x95bb10
 extern int g_95bb0c_405; // 0x95bb0c
 struct CFileObjectInstance_405;
-struct CEntityVirt_405 { virtual void v0(); virtual void v1(); virtual void Add(); virtual void v3();
-    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
-    virtual CRect_404* GetBoundRect(CRect_404* r); }; // Add: slot 2 (+8), GetBoundRect: slot 9 (+0x24)
 char* CreateEntityForInstance_405(CFileObjectInstance_405* inst, const char* name); // 0x548020
 void* LoadObjectInstance_405(const char* line);                                  // 0x548620
 char* ReadLineFromBuffer_547070(char** buf, int* size);                          // 0x547070
@@ -541,10 +528,10 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                 LinkLod_405(e, lods);
                 if (*(float*)(gModelInfos_405[*(short*)(e + 0x22)] + 0x18) > 150.0f)
                     d->field_31 = 1;
-                ((CEntityVirt_405*)e)->Add();
+                ((CEntity*)e)->Add();
                 AddEntityToIplRange_404da0(slot, e);
-                CRect_404 r;
-                CRect_404* b = ((CEntityVirt_405*)e)->GetBoundRect(&r);
+                CRect r;
+                CRect* b = ((CEntity*)e)->GetBoundRect(&r);
                 if (b->left < d->left)
                     d->left = b->left;
                 if (d->right < b->right)
@@ -569,10 +556,10 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                     LinkLod_405(e, lods);
                     if (*(float*)(gModelInfos_405[*(short*)(e + 0x22)] + 0x18) > 150.0f)
                         d->field_31 = 1;
-                    ((CEntityVirt_405*)e)->Add();
+                    ((CEntity*)e)->Add();
                     AddEntityToIplRange_404da0(slot, e);
-                    CRect_404 r;
-                    ((CRect_404*)d)->Include(((CEntityVirt_405*)e)->GetBoundRect(&r));
+                    CRect r;
+                    ((CRect*)d)->Include(((CEntity*)e)->GetBoundRect(&r));
                 }
             } else if (l[0] == 'i' && l[1] == 'n' && l[2] == 's' && l[3] == 't')
                 inInst = true;
@@ -584,7 +571,7 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
 // IPL store: the slot pool, the "generic" slot, and a 3-level quad tree over the map
 // 0x405f90
 void Func_405f90() {
-    CRect_405 r;
+    CRect r;
     r.left = -3000.0f;
     r.top = -3000.0f;
     g_95bb14_405 = 0;
@@ -640,7 +627,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                     *(char**)(e + 0x30) = lod;
                     lod[0x34]++;
                 }
-                ((CEntityVirt_405*)e)->Add();
+                ((CEntity*)e)->Add();
                 AddEntityToIplRange_404da0(slot, e);
             }
         }
@@ -666,7 +653,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                         *(char**)(e + 0x30) = lod;
                         lod[0x34]++;
                     }
-                    ((CEntityVirt_405*)e)->Add();
+                    ((CEntity*)e)->Add();
                     AddEntityToIplRange_404da0(slot, e);
                 }
             } else if (l[0] == 'i' && l[1] == 'n' && l[2] == 's' && l[3] == 't')
@@ -3225,9 +3212,8 @@ int AddColSlot_41bed0(const char* name) {
     return (int)(d - gColPool_9e055c->objects);
 }
 
-struct CRect_41c { float left, bottom, right, top; };
 struct CQuadTreeNode_41c {
-    CQuadTreeNode_41c(const CRect_41c& r, int depth); // 0x568320
+    CQuadTreeNode_41c(const CRect& r, int depth); // 0x568320
 };
 // quad tree node pool allocation (operator new in the original)
 void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
@@ -3247,7 +3233,7 @@ void Func_41c160() {
 // collision store: the slot pool, the "generic" slot, and a 3-level quad tree over the map
 // 0x41c180
 void Func_41c180() {
-    CRect_41c r;
+    CRect r;
     r.left = -3000.0f;
     g_9e0554_41c = 0;
     r.top = -3000.0f;
@@ -3270,13 +3256,9 @@ void Func_41cac0() {}
 // 0x421900
 void Func_421900(const char* fmt, ...) {}
 
-struct CPlaceable_421 {
-    void SetPosn(float x, float y, float z);
-    char b[0x18];
-};
 // 0x421d10
-void CPlaceable_421::SetPosn(float x, float y, float z) {
-    float* p = *(char**)(b + 0x14) ? (float*)(*(char**)(b + 0x14) + 0x30) : (float*)(b + 4);
+void CPlaceable::SetPosn(float x, float y, float z) {
+    float* p = m_matrix ? &m_matrix->pos.x : &m_placement.x;
     p[0] = x;
     p[1] = y;
     p[2] = z;

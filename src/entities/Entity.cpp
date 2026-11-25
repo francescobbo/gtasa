@@ -64,7 +64,7 @@ CEntity::CEntity() {
     m_rwObject = 0;
     field_2c = 0;
     m_randomSeed = (short)rand();
-    field_24 = 0;
+    m_references = 0;
     field_28 = 0;
     m_numLodChildren = 0;
     field_35 = 0;
@@ -75,7 +75,7 @@ CEntity::CEntity() {
 void CEntity::SetModelIndex(int a0) { SetModelIndexNoCreate(a0); CreateRwObject(); }
 
 // 0x542460
-void CEntity::Func_542460() {
+void CEntity::UpdateRwFrame() {
     if (m_rwObject) {
         Func_825120(((RwObject_5423*)m_rwObject)->field_4);
         return;
@@ -152,9 +152,9 @@ bool CEntity::HasPreRenderEffects() {
 // adds the entity to the world sectors its bounding rect covers
 // 0x542970
 void CEntity::Add() {
-    float r[4];
-    GetBoundRect(r);
-    AddToSectors(r);
+    CRect r;
+    GetBoundRect(&r);
+    AddToSectors(&r);
 }
 
 // 0x542a40
@@ -244,25 +244,22 @@ void CEntity::Process2dEffects() {
     }
 }
 
-struct CMatrix_543 { char b[0x48]; };
-float* TransformPoint_5b3320(float* out, CMatrix_543* m, const float* v); // 0x5b3320
-void TransformSimple_55fe30(float* out, const float* transform, const float* v); // 0x55fe30
-static void Corner_543(CEntity* e, float* r, float x, float y, float z) {
+static void Corner_543(CEntity* e, CRect* r, float x, float y, float z) {
     float v[3] = {x, y, z}, p[3];
-    CMatrix_543* m = (CMatrix_543*)e->m_matrix;
+    CMatrix* m = e->m_matrix;
     if (!m)
         TransformSimple_55fe30(p, (const float*)&e->m_placement, v);
     else {
         float tmp[3];
-        float* q = TransformPoint_5b3320(tmp, m, v);
+        float* q = &Func_5b3320((CVector*)tmp, m, (CVector*)v)->x;
         p[0] = q[0];
         p[1] = q[1];
         p[2] = q[2];
     }
-    if (p[0] < r[0]) r[0] = p[0];
-    if (r[2] < p[0]) r[2] = p[0];
-    if (p[1] < r[3]) r[3] = p[1];
-    if (r[1] < p[1]) r[1] = p[1];
+    if (p[0] < r->left) r->left = p[0];
+    if (r->right < p[0]) r->right = p[0];
+    if (p[1] < r->top) r->top = p[1];
+    if (r->bottom < p[1]) r->bottom = p[1];
 }
 void  RpAtomicDestroy_543(void* a);            // 0x77e5b0
 void  RwFrameDestroy_543(void* f);             // 0x824db0
@@ -292,15 +289,6 @@ struct CModelInfoV_543 {
     virtual void v10();
     virtual char* CreateInstance(); // +0x2c
     void AddRef();                   // 0x4ceb90
-};
-struct CMatrixRw_543 {
-    void UpdateRwMatrix(float* rw); // 0x5b11d0
-};
-struct CPlaceableRw_543 {
-    void UpdateRwMatrix(float* rw); // 0x560070
-};
-struct CPhysical_543 {
-    void AddToMovingList();         // 0x5537f0
 };
 struct CPtrListD_543 {
     void AddItem(void* node);       // 0x5422e0
@@ -340,9 +328,9 @@ void CEntity::CreateRwObject() {
         gNumBuildingRwObjects_bfeb1c++;
     float* frameM = (float*)(*(char**)(rw + 4) + 0x10);
     if (!m_matrix)
-        ((CPlaceableRw_543*)&m_placement)->UpdateRwMatrix(frameM);
+        m_placement.UpdateRwMatrix(frameM);
     else
-        ((CMatrixRw_543*)m_matrix)->UpdateRwMatrix(frameM);
+        m_matrix->UpdateRwMatrix(frameM);
     if (*rw == 1) {
         if (IsGlassBreakable_543(this))
             SetupBreakableGlass_543(this);
@@ -350,8 +338,8 @@ void CEntity::CreateRwObject() {
             SetupAtomicPipeline_543(rw, 1);
     } else if (*rw == 2 && (*(unsigned short*)((char*)mi + 0x12) & 0x100)) {
         if ((m_typeStatus & 7) == 4) {
-            if (!*(int*)((char*)this + 0xb4)) // +0xb4: a CPhysical field
-                ((CPhysical_543*)this)->AddToMovingList();
+            if (!((CPhysical*)this)->field_b4)
+                ((CPhysical*)this)->AddToMovingList();
             Vfunc4(false);
         } else {
             void** n = (void**)PtrNodeDoubleAlloc_543(0xc);
@@ -408,13 +396,13 @@ void CEntity::DeleteRwObject() {
 
 // world rect (left, bottom, right, top) of the col model's box corners
 // 0x543a00
-float* CEntity::GetBoundRect(float* r) {
-    r[0] = 1000000.0f;
-    r[3] = 1000000.0f;
+CRect* CEntity::GetBoundRect(CRect* r) {
+    r->left = 1000000.0f;
+    r->top = 1000000.0f;
     char* mi = gModelInfos_542[m_modelIndex];
-    r[2] = -1000000.0f;
+    r->right = -1000000.0f;
     float* box = *(float**)(mi + 0x14);
-    r[1] = -1000000.0f;
+    r->bottom = -1000000.0f;
     float mn[3] = {box[0], box[1], box[2]}, mx[3] = {box[3], box[4], box[5]};
     Corner_543(this, r, mn[0], mn[1], mn[2]);
     Corner_543(this, r, mx[0], mx[1], mx[2]);
@@ -430,8 +418,8 @@ static int ClampSector_544(int i) {
 }
 // the entity goes into the list of every sector (or lod sector, flag 0x100) its rect covers
 // 0x544450
-void CEntity::AddToSectors(const float* rect) {
-    float left = rect[0], bottom = rect[1], right = rect[2], top = rect[3];
+void CEntity::AddToSectors(const CRect* rect) {
+    float left = rect->left, bottom = rect->bottom, right = rect->right, top = rect->top;
     if (left < -3000.0f)
         left = -3000.0f;
     if (right >= 3000.0f)
@@ -488,9 +476,9 @@ void PtrNodeDoubleFree_544(void* n); // 0x567e80
 // takes the entity out of every sector (or lod sector) list its rect covers
 // 0x5447d0
 void CEntity::Remove() {
-    float r[4];
-    GetBoundRect(r);
-    float left = r[0], bottom = r[1], right = r[2], top = r[3];
+    CRect r;
+    GetBoundRect(&r);
+    float left = r.left, bottom = r.bottom, right = r.right, top = r.top;
     if (left < -3000.0f)
         left = -3000.0f;
     if (right >= 3000.0f)
@@ -547,16 +535,13 @@ void CEntity::Remove() {
         }
 }
 
-struct CEntityRefs_545 {
-    void ResolveReferences(); // 0x568d30
-};
 // ~CEntity: the lod loses a child, the rw object goes, references are cleared
 // 0x545c80
 CEntity::~CEntity() {
     if (m_lod)
         m_lod->m_numLodChildren--;
     DeleteRwObject();
-    ((CEntityRefs_545*)this)->ResolveReferences();
+    ResolveReferences();
 }
 
 // 0x546c10

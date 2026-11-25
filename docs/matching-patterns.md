@@ -79,6 +79,8 @@ pattern was proven.
   original's order, reproduces its addressing and scheduling (`0x5d4ad0`).
 - **A constant global vs a literal:** reading `16.0f` from an extern instead of the literal changes
   scheduling; relocs.py tells which one the original used (`0x4d3ca0`).
+- **Same-TU callee inlined or merged even with `__declspec(noinline)`:** call it through a separate alias
+  declaration (extern with the same address comment) so the compiler can't see the body (`0x7771e0`).
 - **A call the original keeps but ours inlines:** the callee is defined earlier in the same file;
   call it through an external declaration instead (`0x54b9e0`).
 
