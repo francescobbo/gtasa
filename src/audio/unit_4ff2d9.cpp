@@ -1,5 +1,7 @@
 // Unit row 0x4ff2d9-0x507360 (no RTTI; among audio classes): CreateThread wrapper of an unknown class.
 #include <windows.h>
+#include <string.h>
+#include <stdio.h>
 extern int g_c339e0; // 0xc339e0
 extern int g_c0fd74; // 0xc0fd74
 extern char g_c339e4; // 0xc339e4
@@ -33,6 +35,7 @@ public:
     bool Func_5005a0();
     float Func_500510(unsigned char a0);
     void Func_4ff880(int a0, int a1);
+    int Func_4ffdd0(int* p0, int* p1, int a2);
     int field_0; // +0x0
     int field_4; // +0x4
     float field_8[1]; // +0x8
@@ -89,12 +92,52 @@ public:
     int field_8; // +0x8
 };
 
+
+// ---- merged from the exe bring-up (build/exe/pending) ----
+// decoder availability on the object at 0xbfaf34. Fields by offset.
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+int   FileRead(FILE* f, void* buf, int size);       // 0x5488f0
+int   FileClose(FILE* f);                           // 0x548970
+int   FileGetSize(FILE* f);                         // 0x548980
+void  SetWorkDir(const char* dir);                  // 0x548760
+void  SetUserFilesWorkDir();                        // 0x548800
+void* MemAlloc(unsigned size, int hint);            // 0x778660
+bool  Func_512720();                                // 0x512720: WMA decoder library loads
+bool  Func_4f2fb0();                                // 0x4f2fb0: QuickTime starts
+extern int g_93beb4;                                // 0x93beb4
+
+struct CClass_bfaf34 {
+    bool LoadUserTracks();
+    void Func_4ffa00();
+};
+#define UB(o) (*(unsigned char*)((char*)this + (o)))
+
 // State 0: CreateThread(ThreadProc_5002f0, this) and state 1. Returns true only in states 2 and 3.
 // 0x4ff350
 int Func_4ff350(int a0, int a1) { return a1; }
 
 // 0x4ff380
 void CUnk_4ff2d9::Func_4ff380(int a0) { field_10 = a0; }
+
+// sa-utrax.dat in the user files folder: 12-byte entries
+// 0x4ff3f0
+bool CClass_bfaf34::LoadUserTracks() {
+    SetUserFilesWorkDir();
+    FILE* f = FileOpen("sa-utrax.dat", "rb");
+    SetWorkDir("");
+    if ((int)f <= 0)
+        return false;
+    int size = FileGetSize(f);
+    if (!size) {
+        FileClose(f);
+        return false;
+    }
+    *(short*)((char*)this + 0x1a) = (short)(size / 12);
+    *(void**)((char*)this + 0x14) = MemAlloc(size, 0);
+    FileRead(f, *(void**)((char*)this + 0x14), size);
+    FileClose(f);
+    return true;
+}
 
 // 0x4ff7b0
 char Func_4ff7b0() { return g_c339e4; }
@@ -145,6 +188,23 @@ CUnk_4ff2d9* Func_4ff9a0(CUnk_4ff2d9* p0, CUnk_4ff2d9* p1) {
     return p0;
 }
 
+// 0x4ff9d0
+int Func_4ff9d0(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+
+// 0x4ffa00
+void CClass_bfaf34::Func_4ffa00() {
+    unsigned char ok = LoadUserTracks();
+    UB(0x19) = ok;
+    UB(0x18) = ok;
+    *(int*)this = 0;
+    UB(4) = 0;
+    *(short*)((char*)this + 1) = 0x101;
+    UB(3) = Func_512720();
+    UB(4) = Func_4f2fb0();
+    if (!UB(4))
+        g_93beb4 = 3;
+}
+
 // 0x4ffd10
 CUnk_4ff2d9* Func_4ffd10(int a0, CUnk_4ff2d9* p1, CUnk_4ff2d9* p2) {
     if (p1) {
@@ -161,6 +221,9 @@ CUnk_4ff2d9* CUnk_4ff2d9::Func_4ffd40(CUnk_4ff2d9* p0, CUnk_4ff2d9* p1) {
     return p0;
 }
 
+// 0x4ffd60
+int Func_4ffd60(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
+
 // 0x4ffdb0
 CUnk_4ff2d9* Func_4ffdb0(int a0, CUnk_4ff2d9* p1, CUnk_4ff2d9* p2) {
     if (p1) {
@@ -168,6 +231,9 @@ CUnk_4ff2d9* Func_4ffdb0(int a0, CUnk_4ff2d9* p1, CUnk_4ff2d9* p2) {
     }
     return p1;
 }
+
+// 0x4ffdd0
+int CUnk_4ff2d9::Func_4ffdd0(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x4ffe00
 void CUnk_4ff2d9_4::Func_4ffe00() {

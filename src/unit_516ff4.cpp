@@ -167,6 +167,8 @@ public:
 
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
+struct CPad_540600 { unsigned char data[0x134]; };
+CPad_540600* GetPad(int i);                    // 0x550530
 // 0xbfd4e0: control bindings? (layout from 0x53d8d0, 0x53eb60, 0x53ebf0 only).
 struct CBinding_bfd4e0 { int key; int priority; }; // 8 bytes; priority 1..4, 0 = unused
 class CClass_bfd4e0 {
@@ -179,6 +181,18 @@ public:
     void Func_53ff90(int buttons); // 0x53ff90
     void Func_53eb60();
     bool Func_53ebf0(FILE* f);
+    void Func_53bfb0();
+    bool Func_53bfd0(int key);   // 0x53bfd0: keyboard key down
+    bool Func_53d1b0(int key);   // 0x53d1b0: mouse button down
+    bool Func_53d2a0(int key);   // 0x53d2a0: mouse button released?
+    void Func_53dcf0(int key, int slot, void* state); // 0x53dcf0
+    void Func_53df90(int key, int slot, void* state); // 0x53df90
+    void Func_53dfe0(int key, int slot, void* state); // 0x53dfe0
+    void Func_53e090(int key, int slot, void* state); // 0x53e090
+    void Func_53e2d0(int key, int slot, void* state); // 0x53e2d0
+    void ApplyKey_540600(int key, int slot, int stateOffset);
+    void Func_540600();
+    void Func_540990();
     char            pad_0[0xb78];
     CBinding_bfd4e0 field_b78[0x3b][4];  // +0xb78
     char            field_12d8[4][4];    // +0x12d8, cleared by 0x53ed00
@@ -553,6 +567,90 @@ void CUnk_516ff4::Func_53bb30(int a0, char a1) {
     }
 }
 
+// 0x53bfb0
+void CClass_bfd4e0::Func_53bfb0() { memset(field_12d8, 0, sizeof(field_12d8)); }
+
+// offset of a key's word in a keyboard state (layout of 0xc00050 / 0xc00530; see 0x7773a0), or -1
+static int KeyStateOffset_53bfd0(int key) {
+    if (key < 0xff)
+        return 0x18 + key * 2;
+    if (key >= 0x3e9 && key <= 0x3f4)
+        return (key - 0x3e9) * 2;
+    switch (key) {
+    case 0x3e8: return 0x218;
+    case 0x3f5: return 0x21a;
+    case 0x3f6: return 0x21c;
+    case 0x3f7: return 0x21e;
+    case 0x3f8: return 0x220;
+    case 0x3f9: return 0x222;
+    case 0x3fa: return 0x224;
+    case 0x3fb: return 0x226;
+    case 0x3fc: return 0x228;
+    case 0x3fd: return 0x22a;
+    case 0x3fe: return 0x22c;
+    case 0x3ff: return 0x234;
+    case 0x400: return 0x236;
+    case 0x401: return 0x23a;
+    case 0x402: return 0x238;
+    case 0x403: return 0x23e;
+    case 0x404: return 0x240;
+    case 0x405: return 0x242;
+    case 0x406: return 0x244;
+    case 0x407: return 0x246;
+    case 0x408: return 0x248;
+    case 0x409: return 0x232;
+    case 0x40a: return 0x24a;
+    case 0x40b: return 0x24c;
+    case 0x40c: return 0x24e;
+    case 0x40d: return 0x250;
+    case 0x40e: return 0x252;
+    case 0x40f: return 0x23c;
+    case 0x410: return 0x22e;
+    case 0x411: return 0x230;
+    case 0x412: return 0x254;
+    case 0x413: return 0x256;
+    case 0x414: return 0x258;
+    case 0x415: return 0x25a;
+    case 0x416: return 0x25c;
+    case 0x417: return 0x25e;
+    case 0x418: return 0x260;
+    case 0x419: return 0x262;
+    case 0x41a: return 0x264;
+    case 0x41b: return 0x266;
+    case 0x41c: return 0x268;
+    case 0x41d: return 0x26a;
+    case 0x41e: return 0x26c;
+    case 0x41f: return 0x26e;
+    }
+    return -1;
+}
+extern char gKeyCur_c00530[0x270]; // 0xc00530: current keyboard state
+// 0x53bfd0
+bool CClass_bfd4e0::Func_53bfd0(int key) {
+    GetPad(0);
+    int off = KeyStateOffset_53bfd0(key);
+    return off >= 0 && *(short*)(gKeyCur_c00530 + off) != 0;
+}
+
+extern unsigned char gMouseCur_c007b8[7]; // 0xc007b8: current mouse buttons (l, r, m, wheel up/down, x1, x2)
+// mouse binding 1..7 = left, middle, right, wheel up, wheel down, x1, x2 -> byte in the mouse state
+static const unsigned char kMouseButton_53d1b0[7] = {0, 2, 1, 3, 4, 5, 6};
+// 0x53d1b0
+bool CClass_bfd4e0::Func_53d1b0(int key) {
+    if ((unsigned)(key - 1) > 6)
+        return false;
+    GetPad(0);
+    return gMouseCur_c007b8[kMouseButton_53d1b0[key - 1]] != 0;
+}
+
+// 0x53d2a0
+bool CClass_bfd4e0::Func_53d2a0(int key) {
+    if ((unsigned)(key - 1) > 6)
+        return false;
+    GetPad(0);
+    return gMouseCur_c007b8[kMouseButton_53d1b0[key - 1]] == 0;
+}
+
 // 0x53d810
 char CUnk_516ff4::Func_53d810(int a0) { return 0; }
 
@@ -786,6 +884,99 @@ void CClass_bfd4e0::Func_53ed00() {
         field_12d8[1][i] = 0;
         field_12d8[2][i] = 0;
         field_12d8[3][i] = 0;
+    }
+}
+
+void* Func_560da0(int player, int a);          // 0x560da0: player's vehicle?
+char* Func_560ee0(int player);                 // 0x560ee0: player ped?
+void Func_77bd20(void* out, int a);            // 0x77bd20
+extern char gField_c007a0;                     // 0xc007a0
+extern char gField_c33994_540600;              // 0xc33994
+extern unsigned char g_bfc4a1;                 // 0xbfc4a1: current camera index
+extern unsigned char g_bfc5c8[];               // 0xbfc5c8: cameras (0x238 bytes), +0 mode (word)
+#define PADW(p, o) (*(short*)((char*)(p) + (o)))
+
+// one bound key (slot 0/1 keyboard, 2 mouse) is down: feed the pad state at stateOffset
+void CClass_bfd4e0::ApplyKey_540600(int key, int slot, int stateOffset) {
+    CPad_540600* pad = GetPad(0);
+    bool inCar = false, special = false;
+    if (Func_560da0(-1, 0)) {
+        char* ped = Func_560ee0(-1);
+        if (ped && *(int*)(ped + 0x530) == 0x32) {
+            inCar = true;
+            if (PADW(pad, 0x10e))
+                inCar = false;
+        }
+    }
+    unsigned short mode = *(unsigned short*)(g_bfc5c8 + g_bfc4a1 * 0x238);
+    if (mode == 0x10 || mode == 7 || mode == 8 || mode == 0x33 || mode == 0x22 || mode == 0x2e)
+        special = true;
+    void* st = (char*)GetPad(0) + stateOffset;
+    if (!pad)
+        return;
+    if (inCar) {
+        Func_53dcf0(key, slot, st);
+        if (field_b78[10][slot].key == key)
+            PADW(st, 0x1e) = 0xff;
+    } else {
+        Func_53e090(key, slot, st);
+        if (special)
+            Func_53df90(key, slot, st);
+        else {
+            Func_53dfe0(key, slot, st);
+            if (field_b78[10][slot].key == key)
+                PADW(st, 0x1e) = 0xff;
+        }
+    }
+    Func_53e2d0(key, slot, st);
+}
+
+// keyboard -> pad for each of the 0x3b actions (both keyboard slots); keys 0x420 = none
+// 0x540600
+void CClass_bfd4e0::Func_540600() {
+    char kb[0x18];
+    Func_77bd20(kb, 0);
+    bool enabled = !gField_c007a0 && !gField_c33994_540600;
+    for (int i = 0; i < 0x3b; i++) {
+        int k1 = field_b78[i][0].key;
+        if (Func_53bfd0(k1) && enabled && k1 != 0x420)
+            ApplyKey_540600(k1, 0, 0x78);
+        int k2 = field_b78[i][1].key;
+        if (Func_53bfd0(k2) && enabled && k2 != 0x420)
+            ApplyKey_540600(k2, 1, 0x78);
+        int k = Func_53bfd0(k1) ? k2 : k1;
+        int a = Func_53bfd0(k1) ? 1 : 0;
+        if (a && Func_53bfd0(k2))
+            continue;
+        if (k == 0x420)
+            continue;
+        CPad_540600* pad = GetPad(0);
+        if (GetPad(0) && !gField_c33994_540600) {
+            if (field_b78[0x2e][a].key == k)
+                PADW(pad, 0xa0) = 0;
+            if (field_b78[0x25][a].key == k)
+                PADW(pad, 0xa4) = 0;
+        }
+    }
+}
+
+// mouse -> pad (slot 2), state at +0xd8
+// 0x540990
+void CClass_bfd4e0::Func_540990() {
+    bool enabled = !gField_c007a0 && !gField_c33994_540600;
+    for (int i = 0; i < 0x3b; i++) {
+        int k = field_b78[i][2].key;
+        if (Func_53d1b0(k) && enabled && k)
+            ApplyKey_540600(k, 2, 0xd8);
+        if (Func_53d2a0(k)) {
+            CPad_540600* pad = GetPad(0);
+            if (k && GetPad(0) && !gField_c33994_540600) {
+                if (field_b78[0x2e][2].key == k)
+                    PADW(pad, 0x100) = 0;
+                if (field_b78[0x25][2].key == k)
+                    PADW(pad, 0x104) = 0;
+            }
+        }
     }
 }
 

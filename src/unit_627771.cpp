@@ -104,6 +104,14 @@ static int Func_637380(const char* arg) {
     return 0;
 }
 
+// sends a keyboard event to the keyboard handler (2 = not handled)
+// 0x6373c0
+int SendKeyboardEvent(int msg, void* arg) {
+    if (gField_ca3dc8)
+        return gField_ca3dcc(msg, arg);
+    return 2;
+}
+
 // 0x637440
 void Func_637440() {
     Func_827660();

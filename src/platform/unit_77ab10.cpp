@@ -78,6 +78,20 @@ int SetPadAxisRanges(IDirectInputDevice8A* dev, int pad) {
 
 extern int gPadCount; // 0xd1dfb0
 
+// mouse state (DIMOUSESTATE2); reacquires while the device reports E_ACCESSDENIED... (0x8007001e)
+// 0x77ad30
+HRESULT GetMouseState(DIMOUSESTATE2* st) {
+    if (!gp_ca3dc0->field_1c)
+        return 1;
+    memset(st, 0, sizeof(*st));
+    if (SUCCEEDED(gp_ca3dc0->field_1c->GetDeviceState(sizeof(*st), st)))
+        return 0;
+    while (gp_ca3dc0->field_1c->Acquire() == (HRESULT)0x8007001e)
+        ;
+    memset(st, 0, sizeof(*st));
+    return gp_ca3dc0->field_1c->GetDeviceState(sizeof(*st), st);
+}
+
 // EnumDevices callback: the first two game controllers become pads 0 and 1 (joystick format,
 // non-exclusive foreground); stops after two.
 // 0x77aec0
@@ -296,3 +310,34 @@ HRESULT InitPads() {
         SetPadAxisRanges(gp_ca3dc0->field_24, 1);
     return 0;
 }
+
+int SendKeyboardEvent(int msg, void* arg); // 0x6373c0
+extern int g_d18ac8;                       // 0xd18ac8
+// left/right shift down (0x1c) and up (0x1d) events; *key is the key code (0x416/0x417, 0x420 none)
+// 0x77bd20
+void Func_77bd20(LPARAM* key, int down) {
+    if (g_d18ac8 == 1)
+        return;
+    *key = 0x420;
+    if (GetKeyState(VK_LSHIFT) & 0x8000)
+        *key = 0x416;
+    if (*key != 0x420)
+        SendKeyboardEvent(0x1c, key);
+    *key = 0x420;
+    if (GetKeyState(VK_RSHIFT) & 0x8000)
+        *key = 0x417;
+    if (*key != 0x420)
+        SendKeyboardEvent(0x1c, key);
+    *key = 0x420;
+    if (!(GetKeyState(VK_LSHIFT) & 0x8000))
+        *key = 0x416;
+    if (*key != 0x420)
+        SendKeyboardEvent(0x1d, key);
+    *key = 0x420;
+    if (!(GetKeyState(VK_RSHIFT) & 0x8000)) {
+        *key = 0x417;
+        SendKeyboardEvent(0x1d, key);
+    } else if (*key != 0x420)
+        SendKeyboardEvent(0x1d, key);
+}
+

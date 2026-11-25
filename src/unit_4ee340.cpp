@@ -28,6 +28,24 @@ public:
     char field_9a; // +0x9a
 };
 
+
+// ---- merged from the exe bring-up (build/exe/pending) ----
+int Func_4e4240(int lo, int hi); // 0x4e4240: random in [lo, hi]
+extern int g_c0fd74;             // 0xc0fd74
+extern int g_bf0ca8[0x168];      // 0xbf0ca8
+extern int g_bf0a20;             // 0xbf0a20
+
+struct CClass_4efd50 { void Func_4efd50(); };
+#define ED(o) (*(int*)((char*)this + (o)))
+
+// 0x168 timers, each 3..7 s from now
+// 0x4ee5f0
+void Func_4ee5f0() {
+    for (int i = 0; i < 0x168; i++)
+        g_bf0ca8[i] = g_c0fd74 + Func_4e4240(3000, 7000);
+    g_bf0a20 = 0;
+}
+
 // 0x4eed40
 void Func_4eed40() { g_bf0a16 = 1; }
 
@@ -54,6 +72,22 @@ void CUnk_4ee340::Func_4eee20() {
     if (field_90) {
         field_9a = 0;
     }
+}
+
+// 0x4efd50
+void CClass_4efd50::Func_4efd50() {
+    ED(4) = 0;
+    *(float*)((char*)this + 0xac) = -100.0f;
+    ED(0x114) = 0;
+    ED(0xa0) = 0;
+    *(short*)((char*)this + 0xb0) = -1;
+    for (int o = 0xb4; o <= 0xfc; o += 4)
+        ED(o) = 0;
+    ED(0x98) = 0;
+    *((char*)this + 0x9c) = 0;
+    *(short*)((char*)this + 0x92) = 4;
+    *(short*)((char*)this + 0x96) = 0;
+    *((char*)this + 0x90) = 1;
 }
 
 // 0x4f06f0

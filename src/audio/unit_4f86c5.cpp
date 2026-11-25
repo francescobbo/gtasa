@@ -1,5 +1,8 @@
 // Unit row 0x4f86c5-0x4fcb00 (no RTTI; between audio classes): thread wrappers of an unknown class.
 #include <windows.h>
+#include <mmsystem.h>
+#include <dsound.h>
+#include <math.h>
 class CUnk_4f86c5_2;
 void Func_4e2400(CUnk_4f86c5_2*, int*); // 0x4e2400
 
@@ -67,6 +70,31 @@ public:
     int field_818; // +0x818
 };
 
+
+// ---- merged from the exe bring-up (build/exe/pending) ----
+// 64 volume fades of 0x20 bytes from +0x8 {buffer, ..., +0x10 target, +0x14 byte, +0x18 state}.
+struct CClass_bd7f78_4e1ee0 {
+    bool Func_4fa620(void* buffer, float volume, int step, int a3); // 0x4fa620
+    void Func_4fa860(void* buffer, float volume);
+};
+
+// volumes (dB, logarithmic in amplitude) and releases each buffer when its fade ends.
+struct CVolumeFade_4faab0 {          // 0x20 bytes, 64 of them at +0x8
+    IDirectSoundBuffer* buffer;      // +0x0
+    float start;                     // +0x4 (dB)
+    float target;                    // +0x8
+    float delta;                     // +0xc
+    float current;                   // +0x10
+    unsigned char stopAtEnd;         // +0x14
+    char pad_15;
+    unsigned short duration;         // +0x16 (ms)
+    int state;                       // +0x18: 1 running, 2 cancelled
+    unsigned startTime;              // +0x1c
+};
+unsigned __int64 Func_4e44e0();      // 0x4e44e0: milliseconds
+extern int g_bd6f58;                 // 0xbd6f58: buffers held by fades
+#define FB(o) (*(unsigned char*)((char*)self + (o)))
+
 // ResumeThread on the handle at +0, marking +0x809.
 // 0x4fa4e0
 int CUnk_4f86c5::Func_4fa4e0(int a0, int a1) { return Func_4f86d0(a0, a1, 0, 0.0f, 1.0f); }
@@ -94,6 +122,111 @@ void CUnk_4f86c5::Func_4fa600() { field_809 = 0; }
 
 // 0x4fa610
 DWORD CThreadOwner_4fa5e0::Wait() { return WaitForSingleObject(hThread, INFINITE); }
+
+// sets a buffer's volume (dB) now; cancels a running fade on it unless the target is (nearly) the same
+// 0x4fa860
+void CClass_bd7f78_4e1ee0::Func_4fa860(void* buffer, float volume) {
+    char* self = (char*)this;
+    if (!self[0x814]) {
+        for (int i = 0; i < 0x40; i++) {
+            char* e = self + i * 0x20;
+            if (*(int*)(e + 0x20) == 1 && *(void**)(e + 8) == buffer) {
+                if (e[0x1c])
+                    return;
+                if (volume == *(float*)(e + 0x10))
+                    return;
+                float d = *(float*)(e + 0x10) - volume;
+                d = fabsf(d);
+                if (d < 0.01f)
+                    return;
+                *(int*)(e + 0x20) = 2;
+                break;
+            }
+        }
+    }
+    ((IDirectSoundBuffer*)buffer)->SetVolume((LONG)(volume * 100.0));
+}
+
+// 0x4faab0
+DWORD WINAPI VolumeFadeThread_4faab0(void* param) {
+    char* self = (char*)param;
+    while (FB(0x809)) {
+        LONG vol = 0;
+        unsigned now = (unsigned)Func_4e44e0();
+        *(unsigned*)(self + 0x810) = now;
+        CVolumeFade_4faab0* f = (CVolumeFade_4faab0*)(self + 8);
+        for (int i = 0; i < 0x40; i++, f++) {
+            if (f->state == 1 && f->buffer) {
+                now = *(unsigned*)(self + 0x810);
+                if (now < f->startTime)
+                    continue;
+                unsigned elapsed = now - f->startTime;
+                if (elapsed >= f->duration) {
+                    f->buffer->GetVolume(&vol);
+                    float v = (float)(vol / 100.0);
+                    bool set = true;
+                    if (!f->stopAtEnd && v != f->current) {
+                        float d = v - f->current;
+                        d = fabsf(d);
+                        if (d >= 0.01f)
+                            set = false; // changed by someone else: leave it
+                    }
+                    if (set) {
+                        f->buffer->SetVolume((LONG)(100.0 * f->target));
+                        if (f->stopAtEnd)
+                            f->buffer->Stop();
+                    }
+                    g_bd6f58--;
+                    if (f->buffer)
+                        f->buffer->Release();
+                    f->state = 0;
+                    f->buffer = 0;
+                } else {
+                    float e = (float)(f->delta / 20.0);
+                    float p = (float)pow(10.0, (double)e);
+                    p = (float)(p - 1.0);
+                    float r = (float)(p * ((double)elapsed / f->duration));
+                    r = (float)(1.0 + r);
+                    r = (float)log10(r);
+                    r = (float)(r * 20.0 + f->start);
+                    f->current = r;
+                    f->buffer->SetVolume((LONG)(r * 100.0));
+                }
+            } else if (f->state == 2) {
+                g_bd6f58--;
+                if (f->buffer)
+                    f->buffer->Release();
+                f->state = 0;
+                f->buffer = 0;
+            }
+        }
+        Sleep(1);
+    }
+    return 0;
+}
+
+struct CClass_bd7f78 { bool Func_4faca0(); };
+
+// creates the fade thread (suspended; 0x4fa5e0 resumes it)
+// 0x4faca0
+bool CClass_bd7f78::Func_4faca0() {
+    char* self = (char*)this;
+    CVolumeFade_4faab0* f = (CVolumeFade_4faab0*)(self + 8);
+    for (int i = 0; i < 0x40; i++) {
+        f[i].state = 0;
+        f[i].buffer = 0;
+    }
+    HANDLE h = CreateThread(0, 0, VolumeFadeThread_4faab0, this, CREATE_SUSPENDED, (DWORD*)(self + 4));
+    *(HANDLE*)self = h;
+    if (h == INVALID_HANDLE_VALUE) {
+        FB(0x808) = 0;
+        return false;
+    }
+    SetThreadPriority(h, THREAD_PRIORITY_NORMAL);
+    FB(0x814) = 0;
+    FB(0x808) = 1;
+    return true;
+}
 
 // 0x4fad70
 void CUnk_4f86c5::Func_4fad70(char a0) { field_54 = a0; }

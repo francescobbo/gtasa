@@ -367,6 +367,37 @@ public:
     void Func_590720();
     void Func_586e80(int a);    // 0x586e80
     void Func_587770(char page);
+    void Func_587960(bool b);   // radar map tiles for the map page
+    void Func_58f1f0();         // menu process
+    void Func_593ec0();         // 0x593ec0: user input
+    void Func_592ff0(char* a, char* b);  // 0x592ff0
+    void Func_58b040(char* a, char* b);  // 0x58b040
+    void MapPageInput_58b040(char* a, char* b); // rest of 0x58b040 (map page); not written yet
+    void Func_591c50();                  // 0x591c50
+    bool Func_592560();                  // 0x592560: redefining a control (waits for a key)
+    void Func_591980(int kind);          // 0x591980
+    void Func_58ac40(char lr, char* back, char enter); // 0x58ac40
+    void Func_587310(int page);          // 0x587310: switch page
+    bool Func_590b70(char lr, char enter); // 0x590b70
+    void Func_5913b0();                  // 0x5913b0
+    void Func_586f50();                  // 0x586f50
+    void Func_590490();                  // 0x590490: save settings
+    void Func_587690(char lr);           // 0x587690
+    void Func_58a600(int page, const char* title, const char* text); // 0x58a600: message page
+    void Func_5882f0();                  // 0x5882f0
+    void Func_588190();                  // 0x588190
+    void Func_586ad0();                  // 0x586ad0
+    void Func_5870c0(int dir);           // 0x5870c0
+    void Func_58f230(char a, char b, char c, char d, char e); // 0x58f230
+    float Func_587080(float y); // y scaled from 448 lines to the screen height
+    unsigned char Func_587ad0(); // entries on the page
+    bool Func_5874d0();         // up pressed
+    bool Func_587540();         // down pressed
+    bool Func_5875b0();         // left pressed
+    bool Func_587620();         // right pressed
+    void Func_58c9c0();         // 0x58c9c0
+    void Func_58a690();         // 0x58a690
+    void Func_5900c0();         // 0x5900c0
     char  pad_0[0x21];
     char  field_21; // +0x21
     char  pad_22[0x2];
@@ -421,6 +452,16 @@ public:
     char  field_1ada; // +0x1ada
 };
 extern CClass_c33938 gObj_c33938; // 0xc33938
+#define MB(o) (*(unsigned char*)((char*)this + (o)))
+#define MW(o) (*(short*)((char*)this + (o)))
+#define MD(o) (*(int*)((char*)this + (o)))
+#define MF(o) (*(float*)((char*)this + (o)))
+extern unsigned char gMouseCur_c007b8b[0x14]; // 0xc007b8: current mouse (bytes)
+extern unsigned char gMouseOld_c007ccb[0x14]; // 0xc007cc: previous mouse
+struct CAudioEngine_593ec0 {
+    void Func_512f80(int ev, float a, float b); // 0x512f80: front-end sound
+};
+extern CAudioEngine_593ec0 gAudio_93c998_593;                          // 0x93c998
 extern char          gArr_c100d0[];  // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
 extern unsigned char gField_c100bc;  // 0xc100bc: current player index
 
@@ -1452,6 +1493,27 @@ void Func_57a5b0() {
 // 0x57a690
 void Func_57a690() { g_c0fd38 = 0; }
 
+extern float gTimeStep_c0fd4c;    // 0xc0fd4c: frame time / 20 ms
+extern char  g_ce94eb;            // 0xce94eb
+// advances the game clock by `ticks` counter ticks; time step clamped to [0.01, 3] (1e-5 floor on the copy)
+// 0x57a6a0
+void Func_57a6a0(float ticks) {
+    float ms = ticks / gCounterPerMs;
+    gD_c0fd70 = (int)(__int64)(ms + (unsigned)gD_c0fd70);
+    gTimeStep_c0fd4c = (float)(ms / 20.0);
+    unsigned step = (unsigned)(__int64)ms;
+    if (step > 300)
+        step = 300;
+    gD_c0fd74 += step;
+    if (gTimeStep_c0fd4c < 0.01f && !gB_c0fd3a && !gB_c0fd39 && !g_ce94eb)
+        gTimeStep_c0fd4c = 0.01f;
+    float v = gTimeStep_c0fd4c;
+    gF_c0fd48 = gF_c0fd50;
+    if (v >= 3.0f)
+        v = 3.0f;
+    gF_c0fd50 = v > 1e-5f ? v : 1e-5f;
+}
+
 // 0x57a7e0
 void SuspendCounter() {
     if (g_counterSuspendEnabled && ++g_counterSuspendDepth <= 1)
@@ -1491,6 +1553,30 @@ void Func_57a900() { g_c0fd3a = 1; }
 
 // 0x57a910
 void Func_57a910() { g_c0fd3a = 0; }
+
+// per-frame timer update: frame rate, time history, then the clock (scaled unless paused)
+// 0x57a920
+void Func_57a920() {
+    if (!g_pfnReadCounter)
+        return;
+    g_counterSuspendEnabled = true;
+    gF_c0fd44 = (float)(1000.0 / (unsigned)(gD_c0fd70 - gD_c0fd5c));
+    gD_c0fd60 = gD_c0fd64;
+    gD_c0fd64 = gD_c0fd68;
+    gD_c0fd68 = gD_c0fd6c;
+    gD_c0fd6c = gD_c0fd74;
+    gD_c0fd5c = gD_c0fd70;
+    __int64 now = g_pfnReadCounter();
+    float delta = (float)(unsigned __int64)(now - gCounterStart);
+    if (!gB_c0fd3a && !gB_c0fd39)
+        delta = gF_c0fd58 * delta;
+    gCounterStart = now;
+    gD_c0fd78 = (int)(__int64)((double)delta / gCounterPerMs + (unsigned)gD_c0fd78);
+    if (gB_c0fd3a || gB_c0fd39)
+        delta = 0.0f;
+    Func_57a6a0(delta);
+    gD_c0fd40++;
+}
 
 // 0x57adb0
 void Func_57adb0() { g_c0fed8.Func_57ac30(); g_c0fd80.Func_4504d0(); g_c0fee0.Func_57ad50(); }
@@ -1591,6 +1677,68 @@ void Func_586ab0(float a0) { g_940130 = a0; }
 // 0x586ac0
 int Func_586ac0(int a0) { return g_ca3c54[a0]; }
 
+extern int gField_ca3db4_587; // 0xca3db4: screen height
+// 0x587080
+float CClass_c33938::Func_587080(float y) {
+    if (gField_ca3db4_587 == 448)
+        return y;
+    y = (float)(y / 448.0);
+    return y * gField_ca3db4_587;
+}
+
+struct CPad_5874d0 {
+    bool Func_551380(); // 0x551380
+    bool Func_5513b0(); // 0x5513b0
+    bool Func_5513e0(); // 0x5513e0
+    bool Func_551410(); // 0x551410
+    unsigned char data[0x134];
+};
+CPad_5874d0* GetPad_5874d0(int i); // 0x550530
+extern short gKeyCur_c00530w[0x138]; // 0xc00530: current keyboard state (words)
+extern short gKeyOld_c002c0w[0x138]; // 0xc002c0: previous keyboard state
+#define KEYJUST(o) (gKeyCur_c00530w[(o) / 2] && !gKeyOld_c002c0w[(o) / 2])
+#define PADJUST(p, o) (*(short*)((p)->data + (o)) && !*(short*)((p)->data + 0x30 + (o)))
+// menu navigation: key (just pressed), stick edge, or d-pad (just pressed) on the menu's pad (+0xe6)
+// 0x5874d0
+bool CClass_c33938::Func_5874d0() {
+    GetPad_5874d0(MB(0xe6));
+    if (KEYJUST(0x226))
+        return true;
+    if (GetPad_5874d0(MB(0xe6))->Func_551380())
+        return true;
+    return PADJUST(GetPad_5874d0(MB(0xe6)), 0x10);
+}
+
+// 0x587540
+bool CClass_c33938::Func_587540() {
+    GetPad_5874d0(MB(0xe6));
+    if (KEYJUST(0x228))
+        return true;
+    if (GetPad_5874d0(MB(0xe6))->Func_5513b0())
+        return true;
+    return PADJUST(GetPad_5874d0(MB(0xe6)), 0x12);
+}
+
+// 0x5875b0
+bool CClass_c33938::Func_5875b0() {
+    GetPad_5874d0(MB(0xe6));
+    if (KEYJUST(0x22a))
+        return true;
+    if (GetPad_5874d0(MB(0xe6))->Func_5513e0())
+        return true;
+    return PADJUST(GetPad_5874d0(MB(0xe6)), 0x14);
+}
+
+// 0x587620
+bool CClass_c33938::Func_587620() {
+    GetPad_5874d0(MB(0xe6));
+    if (KEYJUST(0x22c))
+        return true;
+    if (GetPad_5874d0(MB(0xe6))->Func_551410())
+        return true;
+    return PADJUST(GetPad_5874d0(MB(0xe6)), 0x16);
+}
+
 // Defaults for one group of settings (menu page ids 3, 4/0x1b, 0x24, from the callers).
 // 0x587770
 void CClass_c33938::Func_587770(char page) {
@@ -1666,6 +1814,599 @@ bool CUnk_56061a::Func_587940() {
         return true;
     }
     return false;
+}
+
+void Func_5a1e20(int x, int y); // 0x5a1e20: request radar tile
+void Func_5a1e70(int x, int y); // 0x5a1e70: remove radar tile
+void Func_40f5b0();             // 0x40f5b0
+void Func_40fc00(int a);        // 0x40fc00
+// map page (5): requests the 12x12 radar tiles that are on screen, removes the others
+// 0x587960
+void CClass_c33938::Func_587960(bool b) {
+    if (!MB(0x5c) || MB(0x159) != 5 || !MB(0x78) || MB(0x5a))
+        return;
+    float size = (float)(MF(0x64) / 6.0);
+    float ox = MF(0x68) - MF(0x64);
+    float oy = MF(0x6c) - MF(0x64);
+    double s3 = size * 3.0;
+    double lim = 60.0 - s3;
+    for (int x = 0; x < 12; x++) {
+        double px = x * size + ox;
+        for (int y = 0; y < 12; y++) {
+            if (lim < px && 40.0 - s3 < y * size + oy && s3 + 580.0 > (x + 1) * size + ox &&
+                s3 + 368.0 > (y + 1) * size + oy)
+                Func_5a1e20(x, y);
+            else
+                Func_5a1e70(x, y);
+        }
+    }
+    if (!b)
+        Func_40f5b0();
+    else {
+        Func_40fc00(0);
+        MB(0x5b) = 0;
+    }
+}
+
+void Func_764920(int a); // 0x764920
+void Func_7646e0(int a); // 0x7646e0
+extern int g_9409bc;             // 0x9409bc: page counted last time
+extern unsigned char g_c35455;   // 0xc35455: its entry count
+extern unsigned char gMenuPages_940a32[]; // 0x940a32: pages of 0xe2 bytes, 12 entries of 0x12 (+0 action)
+// selectable entries on the current page (2 for the map and the stats pages); cached
+// 0x587ad0
+unsigned char CClass_c33938::Func_587ad0() {
+    signed char page = MB(0x159);
+    if (page == 5 || page == 2)
+        return 2;
+    if (g_9409bc == page)
+        return g_c35455;
+    unsigned char n = 0;
+    g_c35455 = 0;
+    for (unsigned char i = 0; i < 12; i++) {
+        unsigned char a = gMenuPages_940a32[page * 0xe2 + i * 0x12];
+        if (!a)
+            break;
+        if (a != 1 && a != 0x14)
+            n++;
+    }
+    g_9409bc = page;
+    g_c35455 = n;
+    return n;
+}
+
+struct CPad_593ec0;
+CPad_593ec0* GetPad_593ec0(int i); // 0x550530
+extern short gKeyCur_c00530w[0x138]; // 0xc00530
+extern short gKeyOld_c002c0w[0x138]; // 0xc002c0
+extern int gBriefs_ca70e0[][8]; // 0xca70e0: 0x20-byte brief records, +0 nonzero = used
+struct CAudioEngine_58ac40 {
+    void Func_513100(bool on); // 0x513100
+    void Func_513110(bool on); // 0x513110
+};
+extern CAudioEngine_58ac40 gAudio_93c998_58a; // 0x93c998
+extern unsigned char g_bffbe0;    // 0xbffbe0
+extern char g_c007a2;             // 0xc007a2
+extern char gSaveSlotState_ca3c54[]; // 0xca3c54
+struct CAudioEngine_58a690 {
+    bool Func_513170();               // 0x513170
+    void Func_513970();               // 0x513970
+    void Func_5130f0(int a, int b);   // 0x5130f0
+};
+extern CAudioEngine_58a690 gAudio_93c998_58a690; // 0x93c998
+struct CPad_58a690 {
+    void Clear(bool a, bool b);       // 0x5524d0
+    unsigned char data[0x134];
+};
+CPad_58a690* GetPad_58a690(int i);    // 0x550530
+void Func_54fcc0();                   // 0x54fcc0: clear keyboard states
+void Func_5526e0();                   // 0x5526e0: clear mouse states
+bool Func_779d00();                   // 0x779d00: exclusive video mode
+void Func_77ade0();                   // 0x77ade0: release the mouse device
+long CreateMouseDevice_58a(bool exclusive); // 0x77ab60
+void Func_59d750(unsigned char i);    // 0x59d750
+void Func_57a910();                   // 0x57a910
+void Func_57a920();                   // 0x57a920: timer update
+char* Func_560ee0(int player);        // 0x560ee0: player ped
+struct CCamera_58a690 {
+    void Func_518690(int a, int b, int c); // 0x518690
+    void Func_5172f0(float a, int b);      // 0x5172f0
+    void Func_517d00();                    // 0x517d00
+};
+extern CCamera_58a690 gCamera_bfc448;      // 0xbfc448
+bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a); // 0x54da10: begin a cleared frame
+void Func_54dbc0();                   // 0x54dbc0: end the frame
+extern unsigned g_c35470;             // 0xc35470
+extern short g_c3546c;                // 0xc3546c
+extern char g_c35468;                 // 0xc35468
+extern char g_abaa48;                 // 0xabaa48
+extern char g_bfc485_58a;             // 0xbfc485
+extern char g_9e0cb4;                 // 0x9e0cb4
+extern int g_c0fd74_58a;              // 0xc0fd74
+#define PADD(p, o) (*(int*)((p)->data + (o)))
+// opens / closes the menu (escape or start, or the requests +0x32 close, +0x33 open, +0x5f start)
+// 0x58a690
+void CClass_c33938::Func_58a690() {
+    if (!(g_c35470 & 1)) {
+        g_c35470 |= 1;
+        g_c3546c = *(short*)(GetPad_58a690(MB(0xe6))->data + 0x10e);
+    }
+    char page;
+    bool toggle = false;
+    if (!MB(0x5c) || (page = MB(0x159)) == 0x29 || page == 0x10 || page == 0x16) {
+        GetPad_58a690(MB(0xe6));
+        if (!gKeyCur_c00530w[0x218 / 2] || gKeyOld_c002c0w[0x218 / 2] || g_abaa48 == 1 ||
+            (g_bfc485_58a && !MB(0x34)))
+            goto check_requests;
+        goto check_audio;
+    }
+check_requests:
+    if (MB(0x32) || MB(0x33))
+        goto check_audio;
+    goto check_start;
+check_audio:
+    if (!gAudio_93c998_58a690.Func_513170()) {
+        toggle = true;
+        goto do_toggle;
+    }
+check_start:
+    if (!MB(0x5c) || ((page = MB(0x159)) != 0x29 && page != 0x10 && page != 0x16))
+        goto start;
+    {
+        CPad_58a690* p = GetPad_58a690(MB(0xe6));
+        if (!*(short*)(p->data + 0x22) || *(short*)(p->data + 0x52))
+            goto start;
+    }
+do_toggle:
+    if (MB(0x159) == 0x12 || MB(0x159) == 0x0e) {
+        MB(0x32) = 0;
+        return;
+    }
+    if ((!MB(0x35) || !MB(0x33)) && !MB(0x60)) {
+        gAudio_93c998_593.Func_512f80(0, 0.0f, 1.0f);
+        gAudio_93c998_58a690.Func_513970();
+    }
+    MB(0x5c) = !MB(0x5c);
+    if (MB(0x32))
+        MB(0x5c) = 0;
+    if (MB(0x33))
+        MB(0x5c) = 1;
+    if (!MB(0x5c)) {
+        gAudio_93c998_58a690.Func_5130f0(0, 0);
+        gAudio_93c998_593.Func_512f80(0x23, 0.0f, 1.0f);
+        if ((signed char)MB(0x30) >= 0) {
+            Func_59d750(MB(0x30));
+            MB(0x30) = 0x9d;
+        }
+        GetPad_58a690(MB(0xe6))->Clear(false, true);
+        GetPad_58a690(MB(0xe6));
+        Func_54fcc0();
+        GetPad_58a690(MB(0xe6));
+        Func_5526e0();
+        if (Func_779d00()) {
+            Func_77ade0();
+            CreateMouseDevice_58a(true);
+        }
+        MF(4) = 150.0f;
+        Func_590490();
+        MD(0xec) = 0;
+        MD(0xe8) = 0;
+        MB(0x1ae4) = 0;
+        MW(0x32) = 0;
+        MB(0x1b05) = 0;
+        MB(0x5f) = 0;
+        Func_5882f0();
+        Func_57a910();
+        Func_57a920();
+        GetPad_58a690(MB(0xe6))->data[0x117] = 1;
+        PADD(GetPad_58a690(MB(0xe6)), 0x120) = 0;
+        PADD(GetPad_58a690(1), 0x120) = 0;
+        gObj_d1dc80.Func_77b0b0((float)(MD(0x3c) * 0.001953125), 1);
+        if (MB(0xf0)) {
+            char* ped = Func_560ee0(-1);
+            signed char t = *(signed char*)(ped + 0x718);
+            if (*(int*)(ped + 0x5a0 + t * 0x1c) != 0x2b || *(unsigned*)(ped + (t + 0x34) * 0x1c) <= (unsigned)g_c0fd74_58a) {
+                gCamera_bfc448.Func_518690(0, 0, 0);
+                gCamera_bfc448.Func_5172f0(0.0f, 0);
+                gCamera_bfc448.Func_517d00();
+                gCamera_bfc448.Func_5172f0(0.2f, 1);
+            }
+        }
+        MB(0xf0) = 0;
+        if (g_c35468) {
+            *(short*)(GetPad_58a690(MB(0xe6))->data + 0x10e) = g_c3546c;
+            g_c35468 = 0;
+        }
+    } else if (!MB(0xf0)) {
+        Func_54da10(0, 0, 0, 0, 0, 0, 0xff);
+        Func_54dbc0();
+        Func_54da10(0, 0, 0, 0, 0, 0, 0xff);
+        Func_54dbc0();
+        GetPad_58a690(MB(0xe6))->Clear(false, true);
+        GetPad_58a690(MB(0xe6));
+        Func_54fcc0();
+        GetPad_58a690(MB(0xe6));
+        Func_5526e0();
+        if (Func_779d00()) {
+            Func_77ade0();
+            CreateMouseDevice_58a(false);
+        }
+        Func_588190();
+        Func_586ad0();
+        gObj_d1dc80.Func_77b0b0((float)(MD(0x3c) * 0.001953125), 1);
+    }
+start:
+    if (MB(0x5f)) {
+        Func_54da10(0, 0, 0, 0, 0, 0, 0xff);
+        Func_54dbc0();
+        Func_54da10(0, 0, 0, 0, 0, 0, 0xff);
+        Func_54dbc0();
+        gAudio_93c998_593.Func_512f80(0, 0.0f, 1.0f);
+        gAudio_93c998_58a690.Func_513970();
+        g_c3546c = *(short*)(GetPad_58a690(MB(0xe6))->data + 0x10e);
+        *(short*)(GetPad_58a690(MB(0xe6))->data + 0x10e) = 1;
+        g_c35468 = 1;
+        MB(0x5f) = 0;
+        MB(0x5c) = 1;
+        MB(0xf0) = 1;
+        if (Func_779d00()) {
+            Func_77ade0();
+            CreateMouseDevice_58a(false);
+        }
+        Func_588190();
+        Func_586ad0();
+        bool b = g_9e0cb4 != 0;
+        MD(0x54) = 0;
+        if (b) {
+            MW(0x32) = 0;
+            MB(0x159) = 0x16;
+            return;
+        }
+        MB(0x159) = 0x10;
+    }
+    MW(0x32) = 0;
+}
+
+// acts on the selected entry (enter, or left/right with lr = +-1)
+// 0x58ac40
+void CClass_c33938::Func_58ac40(char lr, char* back, char enter) {
+    if (Func_590b70(lr, enter))
+        return;
+    signed char page = (signed char)MB(0x159);
+    int sel = MD(0x54);
+    unsigned char* e = &gMenuPages_940a32[page * 0xe2 + sel * 0x12];
+    switch (e[0]) {
+    case 2:
+        *back = 1;
+        return;
+    case 3: case 4: case 5:
+        Func_587310((signed char)e[10]);
+        return;
+    case 10:
+        Func_5913b0();
+        return;
+    case 0xb:
+        MB(0x15c) = *((unsigned char*)this + sel * 0x105 - 0xad);
+        Func_587310(8);
+        return;
+    case 0xc:
+        g_bffbe0 = MB(0x15c);
+        Func_586f50();
+        return;
+    case 0xd:
+        if ((signed char)e[9] > 0 && (signed char)e[9] < 9) {
+            signed char slot = (signed char)(MB(0x54) - 1);
+            MB(0x15b) = slot;
+            if (page == 9) {
+                if (gSaveSlotState_ca3c54[slot] != 1 && gSaveSlotState_ca3c54[slot] != 2) {
+                    Func_587310(0xb);
+                    return;
+                }
+            } else if (page == 10 && gSaveSlotState_ca3c54[slot] != 1) {
+                Func_587310(0xc);
+                return;
+            }
+        }
+        break;
+    case 0xe:
+        g_bffbe0 = 0;
+        Func_586f50();
+        // fall through
+    case 0xf:
+        MB(0x32) = 1;
+        break;
+    case 0x12:
+        if ((signed char)e[9] > 0 && (signed char)e[9] < 9) {
+            MB(0x15b) = MB(0x54) - 1;
+            Func_587310(0x11);
+            return;
+        }
+        break;
+    case 0x15: {
+        float f = MF(4);
+        if (lr != 1) {
+            if (!MB(0)) {
+                if (f == 0.0f) {
+                    MF(4) = 150.0f;
+                    MB(0) = 0;
+                    return;
+                }
+                if (150.0f == MF(4))
+                    MF(4) = 20.0f;
+            } else {
+                if (f == 0.0f) {
+                    MF(4) = 150.0f;
+                    MB(0) = 0;
+                    return;
+                }
+                MF(4) = 0.0f;
+            }
+            MB(0) = 0;
+            return;
+        }
+        if (!MB(0)) {
+            if (f == 0.0f) {
+                MF(4) = 150.0f;
+                MB(0) = 1;
+                return;
+            }
+            MF(4) = 0.0f;
+        } else {
+            if (f == 0.0f) {
+                MF(4) = 150.0f;
+                MB(0) = 1;
+                return;
+            }
+            if (150.0f == MF(4))
+                MF(4) = 20.0f;
+        }
+        MB(0) = 1;
+        return;
+    }
+    case 0x16:
+        g_c007a2 = !g_c007a2;
+        return;
+    case 0x17:
+        MB(0x31) = !MB(0x31);
+        return;
+    case 0x19:
+        MB(0x44) = !MB(0x44);
+        Func_590490();
+        return;
+    case 0x1a:
+        MB(0x4b) = !MB(0x4b);
+        Func_590490();
+        return;
+    case 0x1e:
+        MB(0x51) = !MB(0x51);
+        gAudio_93c998_58a.Func_513110(MB(0x51) != 0);
+        Func_590490();
+        return;
+    case 0x1f:
+        MB(0x4d) = !MB(0x4d);
+        gAudio_93c998_58a.Func_513100(MB(0x4d) != 0);
+        Func_590490();
+        return;
+    case 0x20:
+        Func_587690(lr);
+        return;
+    case 0x21:
+        MB(0x4a) = !MB(0x4a);
+        return;
+    case 0x22:
+        MD(0x24) += lr;
+        if (MD(0x24) < 0)
+            MD(0x24) = 2;
+        if (MD(0x24) > 2)
+            MD(0x24) = 0;
+        Func_590490();
+        return;
+    case 0x23:
+        MB(0x21) = !MB(0x21);
+        Func_590490();
+        return;
+    case 0x24:
+        MB(0x85) = 0x9d;
+        MB(0x84) = (unsigned char)((MB(0x84) != 0) - 1) & 4;
+        MB(0xe7) = 1;
+        Func_586e80(0);
+        Func_590490();
+        return;
+    }
+}
+
+// extra input for page 0 (pause stats: accept), 2 (briefs: scroll) and 5 (map)
+// 0x58b040
+void CClass_c33938::Func_58b040(char* up, char* down) {
+    char page = MB(0x159);
+    if (page == 0) {
+        GetPad_593ec0(MB(0xe6));
+        if ((gKeyCur_c00530w[0xbe / 2] && (GetPad_593ec0(MB(0xe6)), !gKeyOld_c002c0w[0xbe / 2])) ||
+            (GetPad_593ec0(MB(0xe6)), gKeyCur_c00530w[0xfe / 2] && (GetPad_593ec0(MB(0xe6)), !gKeyOld_c002c0w[0xfe / 2])))
+            Func_591c50();
+        return;
+    }
+    if (page == 2) {
+        if (Func_5874d0()) {
+            unsigned char i = MB(8);
+            if (i < 0x13 && gBriefs_ca70e0[i][0]) {
+                MB(8) = i + 1;
+                *up = 1;
+            }
+        }
+        if (!Func_587540() || MB(8) < 4)
+            return;
+        MB(8)--;
+        *down = 1;
+        return;
+    }
+    if (page != 5 || MB(0x5b))
+        return;
+    MapPageInput_58b040(up, down);
+}
+
+bool Func_5ecdb0(int slot);        // 0x5ecdb0: load slot
+bool Func_636ec0(unsigned char s); // 0x636ec0: delete slot
+void Func_636f30();                // 0x636f30
+bool Func_636e50(unsigned char s); // 0x636e50: save slot
+void SetUserFilesWorkDir_58c();    // 0x548800
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+int  FileClose(FILE* f);           // 0x548970
+extern char g_c35478; // 0xc35478
+extern char g_c35479; // 0xc35479
+extern char g_c3547a; // 0xc3547a
+extern char g_bfe9b0[];            // 0xbfe9b0
+// page 13 load / 14 delete / 18 save: the action runs on the frame after the page shows
+// 0x58c9c0
+void CClass_c33938::Func_58c9c0() {
+    char page = MB(0x159);
+    if (page == 0xd) {
+        if (!g_c35478) {
+            g_c35478 = 1;
+            return;
+        }
+        if (!Func_5ecdb0((signed char)MB(0x15b))) {
+            Func_58a600(0x14, "FET_LG", "FES_LCE");
+            g_c35478 = 0;
+            return;
+        }
+        if (!MB(0xe5))
+            Func_586f50();
+        MB(0x32) = 1;
+        g_bffbe0 = 0;
+        MB(0x60) = 1;
+        g_c35478 = 0;
+        return;
+    }
+    if (page == 0xe) {
+        if (g_c35479 != 2) {
+            g_c35479 = 2;
+            return;
+        }
+        if (!Func_636ec0(MB(0x15b))) {
+            Func_58a600(0x14, "FES_DEL", "FES_DEE");
+            g_c35479 = 0;
+            return;
+        }
+        Func_636f30();
+        Func_587310(0xf);
+        MD(0x54) = 1;
+        g_c35479 = 0;
+        return;
+    }
+    if (page != 0x12)
+        return;
+    if (g_c3547a != 2) {
+        g_c3547a = 2;
+        return;
+    }
+    bool a = true, b;
+    if (g_bffbe0) {
+        SetUserFilesWorkDir_58c();
+        sprintf(g_bfe9b0, "MPACK//MPACK%d//SCR.SCM", (unsigned)g_bffbe0);
+        FILE* f = FileOpen(g_bfe9b0, "rb");
+        if ((int)f > 0)
+            FileClose(f);
+        else {
+            a = false;
+            b = false;
+            if (g_bffbe0)
+                goto msg_check;
+        }
+    }
+    {
+        bool ok = Func_636e50(MB(0x15b));
+        Func_636f30();
+        b = a;
+        if (ok)
+            goto msg_check;
+        if (a || (a = false, !g_bffbe0)) {
+            Func_587310(0x13);
+            g_c3547a = 0;
+            return;
+        }
+        goto msg;
+    }
+msg_check:
+    a = !g_bffbe0;
+msg:
+    Func_58a600(0x15, "FET_SG", a || b ? "FES_CMP" : "FES_NIM");
+    g_c3547a = 0;
+}
+
+// 0x58f1f0
+void CClass_c33938::Func_58f1f0() {
+    if (MB(0x5c)) {
+        Func_587960(MB(0x5b) != 0);
+        Func_593ec0();
+        Func_58c9c0();
+        Func_764920(1);
+        Func_7646e0(1);
+    }
+    Func_58a690();
+}
+
+extern int gSaveSlots_ca3c50[]; // 0xca3c50
+// moves the selection (down/up, skipping 0x14 separators, wrapping), then enter / back / left-right
+// 0x58f230
+void CClass_c33938::Func_58f230(char down, char up, char enter, char back, char lr) {
+    if (MB(0x159) == 0x2b || Func_592560())
+        return;
+    if (Func_587ad0() > 1 && down) {
+        if (MB(0x159) != 5)
+            gAudio_93c998_593.Func_512f80(3, 0.0f, 1.0f);
+        MD(0x54)++;
+        int base = (signed char)MB(0x159) * 0xe2;
+        int i = MD(0x54);
+        while (gMenuPages_940a32[i * 0x12 + base] == 0x14)
+            MD(0x54) = ++i;
+        if (i > 11 || !gMenuPages_940a32[i * 0x12 + base])
+            MD(0x54) = gMenuPages_940a32[base] == 1;
+    }
+    if (Func_587ad0() > 1 && up) {
+        if (MB(0x159) != 5)
+            gAudio_93c998_593.Func_512f80(3, 0.0f, 1.0f);
+        int i = MD(0x54);
+        int base = (signed char)MB(0x159) * 0xe2;
+        if ((int)(gMenuPages_940a32[base] == 1) < i) {
+            MD(0x54) = --i;
+            while (gMenuPages_940a32[i * 0x12 + base] == 0x14)
+                MD(0x54) = --i;
+        } else {
+            while (i < 11 && gMenuPages_940a32[MD(0x54) * 0x12 + base + 0x12])
+                i = ++MD(0x54);
+            i = MD(0x54);
+            while (gMenuPages_940a32[i * 0x12 + base] == 0x14)
+                MD(0x54) = --i;
+        }
+    }
+    if (enter) {
+        if (MB(0x159) == 0x26) {
+            MW(0x1b04) = 0x101;
+            MD(0xec) = (int)((char*)this + 0x38);
+            MD(0x1afc) = 0x10;
+        }
+        Func_58ac40(0, &back, enter);
+        if (!back) {
+            signed char target = (signed char)gMenuPages_940a32[MD(0x54) * 0x12 + (signed char)MB(0x159) * 0xe2 + 9];
+            int ev = 1;
+            if (!MB(0xf0) && target >= 1 && target <= 8 && gSaveSlots_ca3c50[MD(0x54)])
+                ev = 4;
+            gAudio_93c998_593.Func_512f80(ev, 0.0f, 1.0f);
+        }
+    }
+    if (lr && gMenuPages_940a32[MD(0x54) * 0x12 + (signed char)MB(0x159) * 0xe2 + 9] == 0xc) {
+        Func_58ac40(lr, &back, 0);
+        Func_5870c0(lr);
+    }
+    if (back) {
+        if (MB(0x1ae5)) {
+            gAudio_93c998_593.Func_512f80(2, 0.0f, 1.0f);
+            Func_587310(-2);
+            return;
+        }
+        gAudio_93c998_593.Func_512f80(4, 0.0f, 1.0f);
+    }
 }
 
 // 0x590230
@@ -1810,6 +2551,293 @@ void CUnk_56061a::Func_590b30(int a0) { field_1b14 = a0; field_1ae8 = 300; }
 
 // 0x590b50
 void CUnk_56061a::Func_590b50() { field_1b14 = 0; field_1ae8 = 300; }
+
+struct CText_593ec0 {
+    const char* Get(const char* key); // 0x6cda20
+};
+extern CText_593ec0 gText_949960;                                      // 0x949960
+float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
+struct CPad_593ec0 {
+    bool Func_443d40();   // 0x443d40
+    short Func_550650();  // 0x550650
+    bool Func_5513e0();   // 0x5513e0
+    bool Func_551410();   // 0x551410
+    bool Func_590230();   // 0x590230
+    bool Func_590250();   // 0x590250
+    unsigned char data[0x134];
+};
+CPad_593ec0* GetPad_593ec0(int i); // 0x550530
+extern char g_9409d0;      // 0x9409d0
+extern char g_9409d1;      // 0x9409d1
+extern unsigned g_c354b0;  // 0xc354b0
+extern int g_c354ac;       // 0xc354ac
+extern unsigned g_c354a8;  // 0xc354a8
+extern unsigned g_c354a4;  // 0xc354a4
+extern unsigned gTime2_c0fd78; // 0xc0fd78
+extern int gScreenW_ca3db0;    // 0xca3db0
+#define PG(i) gMenuPages_940a32[(signed char)MB(0x159) * 0xe2 + (i) * 0x12]
+#define PW(p, o) (*(short*)((p)->data + (o)))
+static bool IsSliderAction_593ec0(unsigned char a) {
+    return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
+}
+int* Func_551ef0(int* key, int a);     // 0x551ef0: keyboard key pressed now
+struct CPad_592560 {
+    bool Func_590230();   // 0x590230
+    bool Func_590250();   // 0x590250
+    bool Func_590270();   // 0x590270
+    bool Func_590290();   // 0x590290
+};
+CPad_592560* GetPad_592560(int i);       // 0x550530
+struct CControls_592560 { int Func_53b320(); }; // 0x53b320: joystick button pressed
+extern CControls_592560 gControls_592560; // 0xbfd4e0
+extern char g_bfd70c;                     // 0xbfd70c
+// 0x592560
+bool CClass_c33938::Func_592560() {
+    if (MB(0x1b05)) {
+        if (MB(0x1b04))
+            MB(0x1b04) = 0;
+        else {
+            MD(0xec) = (int)Func_551ef0((int*)MD(0xec), 1);
+            MD(0x1adc) = 0;
+            MD(0x1ae0) = 0;
+            GetPad_592560(0);
+            if (gMouseCur_c007b8b[0] && !gMouseOld_c007ccb[0])
+                MD(0x1adc) = 1;
+            else if (GetPad_592560(0), gMouseCur_c007b8b[1] && !gMouseOld_c007ccb[1])
+                MD(0x1adc) = 3;
+            else if (GetPad_592560(0), gMouseCur_c007b8b[2] && !gMouseOld_c007ccb[2])
+                MD(0x1adc) = 2;
+            else if (GetPad_592560(0)->Func_590230())
+                MD(0x1adc) = 4;
+            else if (GetPad_592560(0)->Func_590250())
+                MD(0x1adc) = 5;
+            else if (GetPad_592560(0)->Func_590270())
+                MD(0x1adc) = 6;
+            else if (GetPad_592560(0)->Func_590290())
+                MD(0x1adc) = 7;
+            int joy = gControls_592560.Func_53b320();
+            MD(0x1ae0) = joy;
+            if (g_bfd70c && joy == 0xc) {
+                MD(0xec) = 0;
+                MD(0x38) = -1;
+                MW(0x1b04) = 0;
+                return false;
+            }
+            int kind = 3;
+            if (!joy)
+                kind = (int)this; // the original reads an uninitialised local here (it holds `this`)
+            if (MD(0x1adc))
+                kind = 2;
+            if (*(int*)MD(0xec) != 0x420)
+                kind = 0;
+            if (!MB(0x1b10)) {
+                MD(0xec) = 0;
+                MD(0x38) = -1;
+                MW(0x1b04) = 0;
+            } else if (MB(0x1b06)) {
+                gAudio_93c998_593.Func_512f80(1, 0.0f, 1.0f);
+                MB(0x1b10) = 0;
+                MW(0x1b06) = 0x100;
+            } else {
+                if (*(int*)MD(0xec) != 0x420 || MD(0x1adc) || joy)
+                    Func_591980(kind);
+                MB(0x1b11) = 1;
+            }
+        }
+    }
+    return MD(0xe8) || MD(0xec);
+}
+
+// menu input: mouse hover over entries, then keys / pad / mouse into the five flags for 0x58f230
+// 0x593ec0
+void CClass_c33938::Func_593ec0() {
+    if (MB(0x1ae7) || MB(0x1ae6))
+        return;
+    char goBack = 0, enter = 0, up = 0, down = 0;
+    if (!MB(0xb4) && MD(0x1af4) && MD(0x1af8) && (MD(0x1af4) != MD(0xb8) || MD(0x1af8) != MD(0xbc)))
+        MB(0xb4) = 1;
+    g_9409d1 = (char)MD(0x54);
+    for (signed char i = 0; i < 12; i++) {
+        unsigned char a = PG(i);
+        if (!a || a == 1)
+            continue;
+        Func_737a70(gText_949960.Get((const char*)&PG(i) + 1), true, false);
+        short y = *(short*)(&PG(i) + 0xe);
+        if (Func_587080((float)y) < (double)MD(0xbc) && (double)MD(0xbc) < Func_587080((float)(y + 0x1a))) {
+            if (!(g_c354b0 & 1)) {
+                g_c354b0 |= 1;
+                g_c354ac = (signed char)MB(0x159);
+            }
+            g_9409d0 = (char)MD(0x1b00);
+            MD(0x1b00) = i;
+            if (MD(0x1af4) && MD(0x1af8) && (MD(0x1af4) != MD(0xb8) || MD(0x1af8) != MD(0xbc))) {
+                MD(0x54) = i;
+                MB(0xb4) = 1;
+            }
+            unsigned char b = PG(i);
+            if (!(b == 0x1b || b == 0x1c || b == 0x1d || b == 0x3d || b == 0x3e))
+                MD(0x1afc) = 2;
+            break;
+        }
+        if (MB(0xb4)) {
+            MD(0x1b00) = g_9409d1;
+            MD(0x54) = g_9409d1;
+        }
+    }
+    if (MB(0xb4) && g_9409d1 != MD(0x54)) {
+        if (PG(MD(0x54)) == 1) {
+            MD(0x1b00)++;
+            MD(0x54)++;
+        }
+        gAudio_93c998_593.Func_512f80(3, 0.0f, 1.0f);
+    }
+    MD(0x1af8) = MD(0xbc);
+    MD(0x1af4) = MD(0xb8);
+    MD(0xb8) = MD(0xdc);
+    MD(0xbc) = MD(0xe0);
+    if (MD(0xdc) < 0)
+        MD(0xb8) = 0;
+    if (gScreenW_ca3db0 < MD(0xb8))
+        MD(0xb8) = gScreenW_ca3db0;
+    if (MD(0xe0) < 0)
+        MD(0xbc) = 0;
+    if (gField_ca3db4_587 < MD(0xbc))
+        MD(0xbc) = gField_ca3db4_587;
+    char lr = 0;
+    if (MB(0x159) == 0x26) {
+        if (!MB(0x1ae6))
+            Func_592ff0(&enter, &goBack);
+    } else {
+        if (Func_587ad0() > 1) {
+            Func_58b040(&up, &down);
+            if (Func_587540())
+                down = 1, MB(0xb4) = 0;
+            else if (Func_5874d0())
+                up = 1, MB(0xb4) = 0;
+        }
+        if (MD(0x54) == 0 && MB(0x159) == 0x29) {
+            GetPad_593ec0(0);
+            if ((((!gKeyCur_c00530w[0x23c / 2] && gKeyOld_c002c0w[0x23c / 2]) ||
+                  (!gKeyCur_c00530w[0x25a / 2] && gKeyOld_c002c0w[0x25a / 2])) && (signed char)MB(0x30) < 0) ||
+                (!PW(GetPad_593ec0(0), 0x20) && PW(GetPad_593ec0(0), 0x50)))
+                enter = 1, MB(0xb4) = 0;
+        } else {
+            GetPad_593ec0(0);
+            if ((((gKeyCur_c00530w[0x23c / 2] && !gKeyOld_c002c0w[0x23c / 2]) ||
+                  (gKeyCur_c00530w[0x25a / 2] && !gKeyOld_c002c0w[0x25a / 2])) && (signed char)MB(0x30) < 0) ||
+                (PW(GetPad_593ec0(0), 0x20) && !PW(GetPad_593ec0(0), 0x50)))
+                enter = 1, MB(0xb4) = 0;
+        }
+        GetPad_593ec0(0);
+        if (!gMouseCur_c007b8b[0] && gMouseOld_c007ccb[0] && MD(0x1afc) == 2) {
+            if (MB(0x159) == 5) {
+                if (Func_587080(*(float*)0x8b1340) < (double)MD(0xbc))
+                    enter = 1;
+            } else if (MB(0xb4))
+                enter = 1;
+        }
+        GetPad_593ec0(0);
+        if (gMouseCur_c007b8b[0]) {
+            int t = MD(0x1afc);
+            if (t == 6 || t == 8 || t == 10 || t == 12 || t == 14)
+                Func_5870c0(1);
+            else if (t == 7 || t == 9 || t == 11 || t == 13 || t == 15)
+                Func_5870c0(-1);
+        }
+        GetPad_593ec0(0);
+        bool sound = false;
+        if ((gMouseCur_c007b8b[0] && !gMouseOld_c007ccb[0]) ||
+            (GetPad_593ec0(0), gKeyCur_c00530w[0x22a / 2] && !gKeyOld_c002c0w[0x22a / 2]) ||
+            (GetPad_593ec0(0), gKeyCur_c00530w[0x22c / 2] && !gKeyOld_c002c0w[0x22c / 2]))
+            sound = true;
+        else {
+            CPad_593ec0* p = GetPad_593ec0(0);
+            if (PW(p, 0x14) && !PW(p, 0x44))
+                sound = true;
+            else if (GetPad_593ec0(0)->Func_443d40() || GetPad_593ec0(0)->Func_5513e0() ||
+                     GetPad_593ec0(0)->Func_551410() || GetPad_593ec0(0)->Func_590230() ||
+                     GetPad_593ec0(0)->Func_590250())
+                sound = true;
+        }
+        if (sound) {
+            switch (PG(MD(0x54))) {
+            case 0x1b: case 0x1c: case 0x3d: case 0x3e:
+                gAudio_93c998_593.Func_512f80(1, 0.0f, 1.0f);
+                break;
+            case 0x1d:
+                gAudio_93c998_593.Func_512f80(5, 0.0f, 1.0f);
+                break;
+            }
+        }
+        CPad_593ec0* p = GetPad_593ec0(0);
+        if (((PW(p, 0x1e) && !PW(p, 0x4e)) ||
+             (p = GetPad_593ec0(0), PW(p, 0x22) && !PW(p, 0x52)) ||
+             (GetPad_593ec0(0), gKeyCur_c00530w[0x218 / 2] && !gKeyOld_c002c0w[0x218 / 2]))) {
+            char pg = MB(0x159);
+            if (pg != 0x22 && pg != 0x29 && pg != 0x10 && pg != 0x16 && pg != 0x12 && pg != 0x0e && pg != 0x2b) {
+                MB(0xb4) = 0;
+                goBack = 1;
+            }
+        }
+        if (down || up || enter)
+            goBack = 0;
+    }
+    GetPad_593ec0(0);
+    bool left = false;
+    if (!gKeyCur_c00530w[0x22a / 2]) {
+        GetPad_593ec0(0);
+        GetPad_593ec0(0);
+        if (GetPad_593ec0(0)->Func_550650() < 0 || PW(GetPad_593ec0(0), 0x14))
+            left = true;
+        else {
+            GetPad_593ec0(0);
+            if (gKeyCur_c00530w[0x22c / 2] || (GetPad_593ec0(0), GetPad_593ec0(0)->Func_550650() > 0) ||
+                PW(GetPad_593ec0(0), 0x16)) {
+                if (200 < gTime2_c0fd78 - g_c354a8) {
+                    if (IsSliderAction_593ec0(PG(MD(0x54))))
+                        lr = 1;
+                    g_c354a8 = gTime2_c0fd78;
+                }
+            }
+        }
+    } else
+        left = true;
+    if (left && 200 < gTime2_c0fd78 - g_c354a4) {
+        if (IsSliderAction_593ec0(PG(MD(0x54))))
+            lr = -1;
+        g_c354a4 = gTime2_c0fd78;
+    }
+    GetPad_593ec0(0);
+    char wheel = 0;
+    if (!gMouseCur_c007b8b[3] || gMouseOld_c007ccb[3]) {
+        GetPad_593ec0(0);
+        if (gMouseCur_c007b8b[4] && !gMouseOld_c007ccb[4] && MB(0x159) != 5)
+            wheel = -1, lr = -1;
+    } else if (MB(0x159) != 5)
+        wheel = 1, lr = 1;
+    if (Func_587620()) {
+        MB(0xb4) = 0;
+        lr = 1;
+    } else if (Func_5875b0()) {
+        MB(0xb4) = 0;
+        lr = -1;
+    } else if (!lr && !wheel)
+        goto done;
+    {
+        char pg = MB(0x159);
+        if (pg == 3 || pg == 0x1a || pg == 4 || pg == 0x1b || pg == 0x24 || pg == 0x27) {
+            switch (gMenuPages_940a32[MD(0x54) * 0x12 + pg * 0xe2]) {
+            case 2: case 5: case 7: case 8: case 9: case 0x1b: case 0x1c: case 0x1d:
+            case 0x20: case 0x39: case 0x3d: case 0x3e:
+                break;
+            default:
+                gAudio_93c998_593.Func_512f80(1, 0.0f, 1.0f);
+            }
+        }
+    }
+done:
+    Func_58f230(down, up, enter, goBack, lr);
+}
 
 // Resets the block of globals around 0xc35500 (the same family as 0x594b00) and copies two fields
 // of the current player record (+0xe4, +0xbc).

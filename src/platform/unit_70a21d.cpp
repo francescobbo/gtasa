@@ -117,6 +117,18 @@ void  SetWorkDir(const char* dir);                  // 0x548760
 char* LoadLine(FILE* f);                            // 0x547000
 extern unsigned char gFontProps[2][0xd2];           // 0xcd1e58
 
+extern char  g_c33983;  // 0xc33983: widescreen
+extern char  g_bfc485;  // 0xbfc485
+extern float g_ccef30;  // 0xccef30: aspect ratio used for the camera
+// 0x734240
+float Func_734240() {
+    if (g_c33983)
+        return g_ccef30 = 1.6161615f;
+    if (g_bfc485)
+        return g_ccef30 = 1.1363636f;
+    return g_ccef30 = 1.2121211f;
+}
+
 // 0x735e20
 bool LoadFontValues() {
     for (int i = 0; i < 2; i++) {
@@ -178,6 +190,30 @@ extern float gFont_cd2068;            // 0xcd2068
 extern unsigned char gFont_cd206c[2]; // 0xcd206c
 extern unsigned char gFont_cd206e;    // 0xcd206e
 extern unsigned char gFont_cd2073[2]; // 0xcd2073
+
+// character code -> glyph index for the alternative character sets (mode 1: extra remaps)
+// 0x736b30
+unsigned char FontMapChar(unsigned char c, char mode) {
+    if (mode == 1) {
+        if (c == 0x1a) return 0x9a;
+        if ((unsigned char)(c - 8) < 2) return c + 0x56;
+        if (c == 4) return 0x5d;
+        if (c == 7) return 0xce;
+        if (c == 0xe) return 0xcf;
+        if (c == 1) return 0xd0;
+    }
+    if (c == 0x8f) return 0xcd;
+    if (c == 0x1f) return 0x5b;
+    if (c == 6) return 0xa;
+    if (c == 0x3e) return 0x20;
+    if ((unsigned char)(c - 0x10) < 10) return c - 0x80;
+    if ((unsigned char)(c - 0x21) < 0x1a) return c + 0x7a;
+    if ((unsigned char)(c + 0xbf) < 0x1a) return c + 0x5a;
+    if ((unsigned char)(c + 0xa0) < 0x17) return c + 0x55;
+    if ((unsigned char)(c + 0x89) < 0x16) return c + 0x3e;
+    if ((unsigned char)(c + 0x73) < 2) c = 0xcc;
+    return c;
+}
 
 // 0x736c00
 void Func_736c00(float x, float y) { gFontScaleX = x; gFontScaleY = y; }
@@ -258,6 +294,128 @@ void Func_736ef0(unsigned char a) {
     }
 }
 
+
+extern unsigned char g_cd206e; // 0xcd206e
+extern unsigned char g_cd1c55; // 0xcd1c55
+extern unsigned char g_cd1c54; // 0xcd1c54
+extern short g_cd2073;            // 0xcd2073
+extern short g_cd20a4;            // 0xcd20a4
+extern char* g_cd1c50;            // 0xcd1c50: write pointer into the buffer at 0xcd1c58
+extern char  g_cd1c58[];          // 0xcd1c58
+void Func_753b70();               // 0x753b70
+struct CScriptText_736f50 {       // 0x44 bytes at 0xb08d40 (script text lines)
+    float scale;                  // +0x0
+    char pad_4[0x18];
+    unsigned char proportional;   // +0x1c
+    char pad_1d[5];
+    signed char edge;             // +0x22
+    char pad_23[5];
+    int style;                    // +0x28
+    char pad_2c[0x18];
+};
+extern CScriptText_736f50 gScriptText_b08d40[]; // 0xb08d40
+extern unsigned short gScriptTextIndex_abc4d8;  // 0xabc4d8
+// glyph width of a script-text character (current script text line's style)
+// 0x736f50
+float ScriptTextCharWidth(unsigned char c) {
+    if (c == '?')
+        c = 0;
+    CScriptText_736f50& t = gScriptText_b08d40[gScriptTextIndex_abc4d8];
+    unsigned char prop = t.proportional;
+    signed char edge = t.edge;
+    float scale = t.scale;
+    unsigned style;
+    unsigned idx;
+    if (t.style == 2) {
+        style = 0;
+        idx = FontMapChar(c, 2);
+    } else if (t.style == 3) {
+        style = 1;
+        idx = FontMapChar(c, 1);
+    } else {
+        style = (unsigned char)t.style;
+        idx = c;
+        if (c == 0x91)
+            idx = 0x40;
+        else if (c > 0x9b)
+            idx = 0;
+    }
+    if (prop)
+        return ((float)edge + gFontProps[style][idx & 0xff]) * scale;
+    return ((float)edge + gFontProps[style][0xd1]) * scale;
+}
+
+// glyph width of a character in the current font settings
+// 0x737050
+float FontCharWidth(unsigned char c) {
+    if (c == 0x3f)
+        c = 0;
+    unsigned idx = c;
+    if (!gFont_cd206c[1]) {
+        if (c == 0x91)
+            idx = 0x40;
+        else if (c > 0x9b)
+            idx = 0;
+    } else
+        idx = FontMapChar(c, gFont_cd206c[1]);
+    if (gFont_cd2055)
+        return ((float)(signed char)gFont_cd2073[0] + gFontProps[gFont_cd206c[0]][idx & 0xff]) * gFontScaleX;
+    return ((float)(signed char)gFont_cd2073[0] + gFontProps[gFont_cd206c[0]][0xd1]) * gFontScaleX;
+}
+
+// per-frame reset of the text state (0xcd1c50 buffer), then the screen z range
+// 0x737110
+void Func_737110() {
+    g_cd206e = 0;
+    g_cd1c55 = 0;
+    g_cd1c54 = 0;
+    g_cd2073 = 0;
+    g_cd20a4 = -1;
+    g_cd1c50 = g_cd1c58;
+    Func_753b70();
+}
+
+int  GxtStrlen(const char* s);   // 0x6cb670
+void ExpandKeyTokens(char* s);   // 0x6cbc50
+// width of a string up to the first space (whole string with `full`); ~x~ tokens are skipped
+// 0x737a70
+float Func_737a70(const char* s, bool full, bool scriptText) {
+    float w = 0.0f;
+    bool token = false, any = false;
+    char buf[400];
+    int len = GxtStrlen(s);
+    int i;
+    for (i = 0; i < (len > 399 ? 399 : len); i++)
+        buf[i] = s[i];
+    buf[i] = 0;
+    ExpandKeyTokens(buf);
+    const char* p = buf;
+    for (;;) {
+        char c = *p;
+        if (c == ' ' && !full)
+            break;
+        if (!c)
+            break;
+        if (c == '~') {
+            if (!full && (token || any))
+                break;
+            p++;
+            while (*p != '~')
+                p++;
+            p++;
+            if (any || *p == '~')
+                token = true;
+            continue;
+        }
+        if (!full && c == ' ' && token)
+            break;
+        c -= 0x20;
+        w += scriptText ? ScriptTextCharWidth((unsigned char)c) : FontCharWidth((unsigned char)c);
+        p++;
+        any = true;
+    }
+    return w;
+}
 
 // Returns 1 (called with the main RenderWare camera by 0x518880).
 // 0x73b7c0
@@ -576,6 +734,18 @@ struct CSprite_7569b0 {
     void Func_7569b0(const char* name);
     void* texture; // +0x0
 };
+
+extern float g_ced228; // 0xced228
+extern float g_ced224; // 0xced224
+// near / far screen z from the RenderWare engine (+0x18, +0x1c)
+// 0x753b70
+void Func_753b70() {
+    g_ced228 = *(float*)(gRwEngineInstance + 0x18);
+    g_ced224 = *(float*)(gRwEngineInstance + 0x1c);
+}
+
+// 0x7569a0
+void Func_7569a0() {}
 
 // Sprite texture by name (no mask), destroying the previous one.
 // 0x7569b0
@@ -917,6 +1087,66 @@ extern int           gField_d13c7c;      // 0xd13c7c
 extern int           gField_d13c80;      // 0xd13c80
 extern CList_764a50  gList_d13c84;       // 0xd13c84
 extern CEntry_d13e58 gEntries_d13e58[17]; // 0xd13e58
+
+extern int gTexPoolCursor_d13ff0; // 0xd13ff0
+// releases up to n pooled textures, round robin over the pools
+// 0x7646e0
+void Func_7646e0(int n) {
+    int misses = 0;
+    int i = gTexPoolCursor_d13ff0;
+    while (n && misses < gNumTexPools) {
+        CList_764a50& l = gTexPools[i].list;
+        if (l.count) {
+            gTexPoolCursor_d13ff0 = i;
+            l.field_4--;
+            IUnknown* p = (IUnknown*)l.data[--l.count];
+            if (p) {
+                p->Release();
+                misses = 0;
+                n--;
+                i = gTexPoolCursor_d13ff0;
+            } else
+                misses++;
+        } else
+            misses++;
+        i = (i + 1) % gNumTexPools;
+    }
+    gTexPoolCursor_d13ff0 = i;
+}
+
+extern int gPoolCursor_d13ff4; // 0xd13ff4
+// releases up to n pooled resources: the last list first, then the 16 others round robin
+// 0x764920
+void Func_764920(int n) {
+    int misses = 0;
+    if (!n)
+        return;
+    CList_764a50& first = gEntries_d13e58[16].list;
+    while (first.count) {
+        first.field_4--;
+        IUnknown* p = (IUnknown*)first.data[--first.count];
+        if (!p)
+            break;
+        p->Release();
+        if (!--n)
+            return;
+    }
+    while (n && misses < 16) {
+        CList_764a50& l = gEntries_d13e58[gPoolCursor_d13ff4].list;
+        if (l.count) {
+            l.field_4--;
+            IUnknown* p = (IUnknown*)l.data[--l.count];
+            if (p) {
+                p->Release();
+                misses = 0;
+                n--;
+            } else
+                misses++;
+        } else
+            misses++;
+        gPoolCursor_d13ff4 = (gPoolCursor_d13ff4 + 1) % 16;
+    }
+}
 
 // Resets the lists: one at 0xd13c84 and 17 entries (ids 100, 200, ... 1600, then 0).
 // 0x764a50
@@ -1324,6 +1554,378 @@ typedef int (*InputHandler)(int event, void* param);
 int SetInputHandler(int device, InputHandler h); // 0x637310 (unit_627771.cpp)
 int KeyboardHandler(int event, void* param);     // 0x777f30
 int PadHandler(int event, void* param);          // 0x7780b0
+
+void* GetPad(int i);              // 0x550530
+extern char gKeyNew[0x270];       // 0xc00050: new keyboard state
+extern char gField_c007a0_777;    // 0xc007a0: debug pad on the keyboard
+// keyboard down event: sets the key's word in the new keyboard state 0xc00050 (F keys at +0,
+// characters at +0x18, the rest by the table); with the debug flag 0xc007a0, keys also drive pad 2.
+// 0x7773a0
+int KeyboardDown_7773a0(int* event) {
+    GetPad(0);
+    char* pad1 = (char*)GetPad(1);
+    int key = *event;
+    if (key == 0x420)
+        return 1;
+    switch (key) {
+    case 0x3e9: case 0x3ea: case 0x3eb: case 0x3ec: case 0x3ed: case 0x3ee:
+    case 0x3ef: case 0x3f0: case 0x3f1: case 0x3f2: case 0x3f3: case 0x3f4:
+        *(short*)(gKeyNew + (key - 0x3e9) * 2) = 255;
+        break;
+    case 0x3e8:
+        *(short*)(gKeyNew + 0x218) = 255;
+        break;
+    case 0x3f5:
+        *(short*)(gKeyNew + 0x21a) = 255;
+        break;
+    case 0x3f6:
+        *(short*)(gKeyNew + 0x21c) = 255;
+        break;
+    case 0x3f7:
+        *(short*)(gKeyNew + 0x21e) = 255;
+        break;
+    case 0x3f8:
+        *(short*)(gKeyNew + 0x220) = 255;
+        break;
+    case 0x3f9:
+        *(short*)(gKeyNew + 0x222) = 255;
+        break;
+    case 0x3fa:
+        *(short*)(gKeyNew + 0x224) = 255;
+        break;
+    case 0x3fb:
+        *(short*)(gKeyNew + 0x226) = 255;
+        break;
+    case 0x3fc:
+        *(short*)(gKeyNew + 0x228) = 255;
+        break;
+    case 0x3fd:
+        *(short*)(gKeyNew + 0x22a) = 255;
+        break;
+    case 0x3fe:
+        *(short*)(gKeyNew + 0x22c) = 255;
+        break;
+    case 0x3ff:
+        *(short*)(gKeyNew + 0x234) = 255;
+        break;
+    case 0x400:
+        *(short*)(gKeyNew + 0x236) = 255;
+        break;
+    case 0x401:
+        *(short*)(gKeyNew + 0x23a) = 255;
+        break;
+    case 0x402:
+        *(short*)(gKeyNew + 0x238) = 255;
+        break;
+    case 0x403:
+        *(short*)(gKeyNew + 0x23e) = 255;
+        break;
+    case 0x404:
+        *(short*)(gKeyNew + 0x240) = 255;
+        break;
+    case 0x405:
+        *(short*)(gKeyNew + 0x242) = 255;
+        break;
+    case 0x406:
+        *(short*)(gKeyNew + 0x244) = 255;
+        break;
+    case 0x407:
+        *(short*)(gKeyNew + 0x246) = 255;
+        break;
+    case 0x408:
+        *(short*)(gKeyNew + 0x248) = 255;
+        break;
+    case 0x409:
+        *(short*)(gKeyNew + 0x232) = 255;
+        break;
+    case 0x40a:
+        *(short*)(gKeyNew + 0x24a) = 255;
+        break;
+    case 0x40b:
+        *(short*)(gKeyNew + 0x24c) = 255;
+        break;
+    case 0x40c:
+        *(short*)(gKeyNew + 0x24e) = 255;
+        break;
+    case 0x40d:
+        *(short*)(gKeyNew + 0x250) = 255;
+        break;
+    case 0x40e:
+        *(short*)(gKeyNew + 0x252) = 255;
+        break;
+    case 0x40f:
+        *(short*)(gKeyNew + 0x23c) = 255;
+        break;
+    case 0x410:
+        *(short*)(gKeyNew + 0x22e) = 255;
+        break;
+    case 0x411:
+        *(short*)(gKeyNew + 0x230) = 255;
+        break;
+    case 0x412:
+        *(short*)(gKeyNew + 0x254) = 255;
+        break;
+    case 0x413:
+        *(short*)(gKeyNew + 0x256) = 255;
+        break;
+    case 0x414:
+        *(short*)(gKeyNew + 0x258) = 255;
+        break;
+    case 0x415:
+        *(short*)(gKeyNew + 0x25a) = 255;
+        break;
+    case 0x416:
+        *(short*)(gKeyNew + 0x25c) = 255;
+        break;
+    case 0x417:
+        *(short*)(gKeyNew + 0x25e) = 255;
+        break;
+    case 0x418:
+        *(short*)(gKeyNew + 0x260) = 255;
+        break;
+    case 0x419:
+        *(short*)(gKeyNew + 0x262) = 255;
+        break;
+    case 0x41a:
+        *(short*)(gKeyNew + 0x264) = 255;
+        break;
+    case 0x41b:
+        *(short*)(gKeyNew + 0x266) = 255;
+        break;
+    case 0x41c:
+        *(short*)(gKeyNew + 0x268) = 255;
+        break;
+    case 0x41d:
+        *(short*)(gKeyNew + 0x26a) = 255;
+        break;
+    case 0x41e:
+        *(short*)(gKeyNew + 0x26c) = 255;
+        break;
+    case 0x41f:
+        *(short*)(gKeyNew + 0x26e) = 255;
+        break;
+    default:
+        if (key < 0xff)
+            *(short*)(gKeyNew + 0x18 + key * 2) = 255;
+        break;
+    }
+    if (gField_c007a0_777) {
+        if (key == 0x44) { *(short*)((char*)pad1 + 0x78) = 128; return 1; }
+        if (key == 0x41) { *(short*)((char*)pad1 + 0x78) = -128; return 1; }
+        if (key == 0x57) { *(short*)((char*)pad1 + 0x7a) = 128; return 1; }
+        if (key == 0x53) { *(short*)((char*)pad1 + 0x7a) = -128; return 1; }
+        if (key == 0x4a) { *(short*)((char*)pad1 + 0x7c) = 128; return 1; }
+        if (key == 0x47) { *(short*)((char*)pad1 + 0x7c) = -128; return 1; }
+        if (key == 0x59) { *(short*)((char*)pad1 + 0x7e) = 128; return 1; }
+        if (key == 0x48) { *(short*)((char*)pad1 + 0x7e) = -128; return 1; }
+        if (key == 0x5a) { *(short*)((char*)pad1 + 0x80) = 255; return 1; }
+        if (key == 0x58) { *(short*)((char*)pad1 + 0x82) = 255; return 1; }
+        if (key == 0x43) { *(short*)((char*)pad1 + 0x84) = 255; return 1; }
+        if (key == 0x56) { *(short*)((char*)pad1 + 0x86) = 255; return 1; }
+        if (key == 0x4f) { *(short*)((char*)pad1 + 0x88) = 255; return 1; }
+        if (key == 0x4c) { *(short*)((char*)pad1 + 0x8a) = 255; return 1; }
+        if (key == 0x4b) { *(short*)((char*)pad1 + 0x8c) = 255; return 1; }
+        if (key == 0x3b) { *(short*)((char*)pad1 + 0x8e) = 255; return 1; }
+        if (key == 0x42) { *(short*)((char*)pad1 + 0x90) = 255; return 1; }
+        if (key == 0x4e) { *(short*)((char*)pad1 + 0x92) = 255; return 1; }
+        if (key == 0x4d) { *(short*)((char*)pad1 + 0x94) = 255; return 1; }
+        if (key == 0x2c) { *(short*)((char*)pad1 + 0x96) = 255; return 1; }
+        if (key == 0x2e) { *(short*)((char*)pad1 + 0x98) = 255; return 1; }
+        if (key == 0x2f) { *(short*)((char*)pad1 + 0x9a) = 255; return 1; }
+        if (key == 0x417) { *(short*)((char*)pad1 + 0x9c) = 255; return 1; }
+        if (key == 0x41a) { *(short*)((char*)pad1 + 0x9e) = 255; return 1; }
+    }
+    return 1;
+}
+
+// keyboard up event: sets the key's word in the new keyboard state 0xc00050 (F keys at +0,
+// characters at +0x18, the rest by the table); with the debug flag 0xc007a0, keys also drive pad 2.
+// 0x7779e0
+int KeyboardUp_7779e0(int* event) {
+    GetPad(0);
+    char* pad1 = (char*)GetPad(1);
+    int key = *event;
+    if (key == 0x420)
+        return 1;
+    switch (key) {
+    case 0x3e9: case 0x3ea: case 0x3eb: case 0x3ec: case 0x3ed: case 0x3ee:
+    case 0x3ef: case 0x3f0: case 0x3f1: case 0x3f2: case 0x3f3: case 0x3f4:
+        *(short*)(gKeyNew + (key - 0x3e9) * 2) = 0;
+        break;
+    case 0x3e8:
+        *(short*)(gKeyNew + 0x218) = 0;
+        break;
+    case 0x3f5:
+        *(short*)(gKeyNew + 0x21a) = 0;
+        break;
+    case 0x3f6:
+        *(short*)(gKeyNew + 0x21c) = 0;
+        break;
+    case 0x3f7:
+        *(short*)(gKeyNew + 0x21e) = 0;
+        break;
+    case 0x3f8:
+        *(short*)(gKeyNew + 0x220) = 0;
+        break;
+    case 0x3f9:
+        *(short*)(gKeyNew + 0x222) = 0;
+        break;
+    case 0x3fa:
+        *(short*)(gKeyNew + 0x224) = 0;
+        break;
+    case 0x3fb:
+        *(short*)(gKeyNew + 0x226) = 0;
+        break;
+    case 0x3fc:
+        *(short*)(gKeyNew + 0x228) = 0;
+        break;
+    case 0x3fd:
+        *(short*)(gKeyNew + 0x22a) = 0;
+        break;
+    case 0x3fe:
+        *(short*)(gKeyNew + 0x22c) = 0;
+        break;
+    case 0x3ff:
+        *(short*)(gKeyNew + 0x234) = 0;
+        break;
+    case 0x400:
+        *(short*)(gKeyNew + 0x236) = 0;
+        break;
+    case 0x401:
+        *(short*)(gKeyNew + 0x23a) = 0;
+        break;
+    case 0x402:
+        *(short*)(gKeyNew + 0x238) = 0;
+        break;
+    case 0x403:
+        *(short*)(gKeyNew + 0x23e) = 0;
+        break;
+    case 0x404:
+        *(short*)(gKeyNew + 0x240) = 0;
+        break;
+    case 0x405:
+        *(short*)(gKeyNew + 0x242) = 0;
+        break;
+    case 0x406:
+        *(short*)(gKeyNew + 0x244) = 0;
+        break;
+    case 0x407:
+        *(short*)(gKeyNew + 0x246) = 0;
+        break;
+    case 0x408:
+        *(short*)(gKeyNew + 0x248) = 0;
+        break;
+    case 0x409:
+        *(short*)(gKeyNew + 0x232) = 0;
+        break;
+    case 0x40a:
+        *(short*)(gKeyNew + 0x24a) = 0;
+        break;
+    case 0x40b:
+        *(short*)(gKeyNew + 0x24c) = 0;
+        break;
+    case 0x40c:
+        *(short*)(gKeyNew + 0x24e) = 0;
+        break;
+    case 0x40d:
+        *(short*)(gKeyNew + 0x250) = 0;
+        break;
+    case 0x40e:
+        *(short*)(gKeyNew + 0x252) = 0;
+        break;
+    case 0x40f:
+        *(short*)(gKeyNew + 0x23c) = 0;
+        break;
+    case 0x410:
+        *(short*)(gKeyNew + 0x22e) = 0;
+        break;
+    case 0x411:
+        *(short*)(gKeyNew + 0x230) = 0;
+        break;
+    case 0x412:
+        *(short*)(gKeyNew + 0x254) = 0;
+        break;
+    case 0x413:
+        *(short*)(gKeyNew + 0x256) = 0;
+        break;
+    case 0x414:
+        *(short*)(gKeyNew + 0x258) = 0;
+        break;
+    case 0x415:
+        *(short*)(gKeyNew + 0x25a) = 0;
+        break;
+    case 0x416:
+        *(short*)(gKeyNew + 0x25c) = 0;
+        break;
+    case 0x417:
+        *(short*)(gKeyNew + 0x25e) = 0;
+        break;
+    case 0x418:
+        *(short*)(gKeyNew + 0x260) = 0;
+        break;
+    case 0x419:
+        *(short*)(gKeyNew + 0x262) = 0;
+        break;
+    case 0x41a:
+        *(short*)(gKeyNew + 0x264) = 0;
+        break;
+    case 0x41b:
+        *(short*)(gKeyNew + 0x266) = 0;
+        break;
+    case 0x41c:
+        *(short*)(gKeyNew + 0x268) = 0;
+        break;
+    case 0x41d:
+        *(short*)(gKeyNew + 0x26a) = 0;
+        break;
+    case 0x41e:
+        *(short*)(gKeyNew + 0x26c) = 0;
+        break;
+    case 0x41f:
+        *(short*)(gKeyNew + 0x26e) = 0;
+        break;
+    default:
+        if (key < 0xff)
+            *(short*)(gKeyNew + 0x18 + key * 2) = 0;
+        break;
+    }
+    if (gField_c007a0_777) {
+        if (key == 0x44) { *(short*)((char*)pad1 + 0x78) = 0; return 1; }
+        if (key == 0x41) { *(short*)((char*)pad1 + 0x78) = 0; return 1; }
+        if (key == 0x57) { *(short*)((char*)pad1 + 0x7a) = 0; return 1; }
+        if (key == 0x53) { *(short*)((char*)pad1 + 0x7a) = 0; return 1; }
+        if (key == 0x4a) { *(short*)((char*)pad1 + 0x7c) = 0; return 1; }
+        if (key == 0x47) { *(short*)((char*)pad1 + 0x7c) = 0; return 1; }
+        if (key == 0x59) { *(short*)((char*)pad1 + 0x7e) = 0; return 1; }
+        if (key == 0x48) { *(short*)((char*)pad1 + 0x7e) = 0; return 1; }
+        if (key == 0x5a) { *(short*)((char*)pad1 + 0x80) = 0; return 1; }
+        if (key == 0x58) { *(short*)((char*)pad1 + 0x82) = 0; return 1; }
+        if (key == 0x43) { *(short*)((char*)pad1 + 0x84) = 0; return 1; }
+        if (key == 0x56) { *(short*)((char*)pad1 + 0x86) = 0; return 1; }
+        if (key == 0x4f) { *(short*)((char*)pad1 + 0x88) = 0; return 1; }
+        if (key == 0x4c) { *(short*)((char*)pad1 + 0x8a) = 0; return 1; }
+        if (key == 0x4b) { *(short*)((char*)pad1 + 0x8c) = 0; return 1; }
+        if (key == 0x3b) { *(short*)((char*)pad1 + 0x8e) = 0; return 1; }
+        if (key == 0x42) { *(short*)((char*)pad1 + 0x90) = 0; return 1; }
+        if (key == 0x4e) { *(short*)((char*)pad1 + 0x92) = 0; return 1; }
+        if (key == 0x4d) { *(short*)((char*)pad1 + 0x94) = 0; return 1; }
+        if (key == 0x2c) { *(short*)((char*)pad1 + 0x96) = 0; return 1; }
+        if (key == 0x2e) { *(short*)((char*)pad1 + 0x98) = 0; return 1; }
+        if (key == 0x2f) { *(short*)((char*)pad1 + 0x9a) = 0; return 1; }
+        if (key == 0x417) { *(short*)((char*)pad1 + 0x9c) = 0; return 1; }
+        if (key == 0x41a) { *(short*)((char*)pad1 + 0x9e) = 0; return 1; }
+    }
+    return 1;
+}
+
+// 0x777f30
+int KeyboardHandler(int msg, void* param) {
+    if (msg == 0x1c)
+        return KeyboardDown_7773a0((int*)param);
+    if (msg == 0x1d)
+        return KeyboardUp_7779e0((int*)param);
+    return 2;
+}
 
 // Event 4: keyboard and pad input handlers.
 // 0x7780e0
@@ -1740,6 +2342,15 @@ extern int  gField_c339fc;          // 0xc339fc
 extern bool gField_d1dc28;          // 0xd1dc28: 32-bit mode
 
 extern int gField_94db20; // 0x94db20: window active (set by the window procedure)
+extern int gField_94db24; // 0x94db24: current video mode
+// is the current video mode exclusive (fullscreen)?
+// 0x779d00
+bool Func_779d00() {
+    CVideoMode_763d50 vm;
+    Func_827530(&vm, gField_94db24);
+    return (vm.flags & 1) != 0;
+}
+
 // 0x77a0f0
 bool Func_77a0f0() { return gField_94db20 != 0; }
 

@@ -98,6 +98,8 @@ void CClass_93c998::Func_512e80(char v) { gObj_bd6f60.Func_4e3a90(v * 0.015625);
 void CClass_93c998::Func_512eb0(char v) { gObj_bd6f60.Func_4e3aa0(v * 0.015625); }
 
 struct CClass_93c998_5d4b60 { void Func_512f00(float v); }; // 0x93c998 (same object as CClass_93c998)
+struct CFrontendAudio_4e8010 { bool Func_4e8010(); }; // 0x4e8010: +0xb4 of the audio engine
+struct CAudioEngine_513170 { bool Func_513170(); };
 // 0x512f00
 void CClass_93c998_5d4b60::Func_512f00(float v) { gObj_bd6f60.Func_4e3ac0(v); }
 
@@ -121,6 +123,9 @@ float Func_513150() { return g_93b9e0.Func_4f3830(); }
 
 // 0x513160
 void Func_513160() { g_93b9e0.Func_4f3850(); }
+
+// 0x513170
+bool CAudioEngine_513170::Func_513170() { return ((CFrontendAudio_4e8010*)((char*)this + 0xb4))->Func_4e8010(); }
 
 // 0x5131a0
 void Func_5131a0() { g_93b9e0.Func_4f38c0(); }

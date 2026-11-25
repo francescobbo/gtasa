@@ -112,6 +112,35 @@ public:
     CTable_6cd030 tabl;     // +0x12c
 };
 
+// 0x6cb670
+int GxtStrlen(const char* s) {
+    int n = 0;
+    while (*s) {
+        s++;
+        n++;
+    }
+    return n;
+}
+
+// first n characters equal (both strings at least n long, or of equal length)?
+// 0x6cb700
+bool GxtStrncmp(const char* a, const char* b, unsigned short n) {
+    unsigned short la = 0, lb = 0, i = 0;
+    for (const char* p = a; *p; p++)
+        la++;
+    for (const char* p = b; *p; p++)
+        lb++;
+    if (la == lb || (n <= la && n <= lb)) {
+        for (char c = *a; c && i < n; c = a[i]) {
+            if (a[i] != b[i])
+                return false;
+            i++;
+        }
+        return true;
+    }
+    return false;
+}
+
 // With keep set, groups 1 and 4 are left alone.
 // 0x6cb810
 void Func_6cb810(bool keep) {
@@ -127,6 +156,52 @@ void Func_6cb810(bool keep) {
         gArr_ca7340[i].field_0 = 0;
         gArr_ca7340[i].field_28 = 0;
     }
+}
+
+struct CControls_6cbc50 { void Func_53ea30(unsigned short action, char* out, int size); }; // 0x53ea30: key name
+extern CControls_6cbc50 gControls_6cbc50;  // 0xbfd4e0
+extern char gActionNames_bfd70d[0x3b][0x28]; // 0xbfd70d
+// replaces ~k~~<action>~ tokens with the bound key's name (in place, 400 bytes)
+// 0x6cbc50
+void ExpandKeyTokens(char* s) {
+    if (!s)
+        return;
+    int len = GxtStrlen(s);
+    char keyName[400], out[400];
+    memset(keyName, 0, 400);
+    unsigned short i = 0, o = 0;
+    while (i < (unsigned short)len) {
+        if (s[i] == '~' && s[i + 1] == 'k' && s[i + 2] == '~') {
+            i += 4;
+            bool found = false;
+            for (unsigned short a = 0; a < 0x3b && !found; a++) {
+                const char* name = gActionNames_bfd70d[a];
+                unsigned short n = 0;
+                for (const char* p = name; *p; p++)
+                    n++;
+                if (n && GxtStrncmp(s + i, name, n) && s[n + i] == '~') {
+                    found = true;
+                    gControls_6cbc50.Func_53ea30(a, keyName, 400);
+                    i += 1 + n;
+                    for (char* p = keyName; *p; p++) {
+                        out[o++] = *p;
+                        *p = 0;
+                    }
+                }
+            }
+        } else
+            out[o++] = s[i++];
+    }
+    out[o] = 0;
+    unsigned short n = 0;
+    for (char* p = out; *p; p++)
+        n++;
+    if (n) {
+        memcpy(s, out, n);
+        if (n > 399)
+            return;
+    }
+    memset(s + n, 0, 400 - n);
 }
 
 // 0x6cc7a0

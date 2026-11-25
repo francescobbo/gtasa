@@ -40,6 +40,14 @@ HRESULT CreateMouseDevice(bool exclusive); // 0x77ab60 (platform/unit_77ab10.cpp
 // 0x134-byte records, two of them at 0xc007e8, cleared by 0x552b60 (every byte but padding).
 struct CStruct_c007e8 {
     void Clear(bool a, bool b);
+    void UpdateMouse();            // 0x54fe60
+    void Update(int index);        // 0x552920
+    short Func_550650();           // left stick x unless disabled
+    bool Func_551380();            // stick up just pushed
+    bool Func_5513b0();            // stick down just pushed
+    bool Func_5513e0();            // stick left just pushed
+    bool Func_551410();            // stick right just pushed
+    struct CControllerState_550010* Reconcile(struct CControllerState_550010* out, struct CControllerState_550010* a, struct CControllerState_550010* b); // 0x550010
     unsigned char data[0x134];
 };
 extern CStruct_c007e8 gArr_c007e8[2]; // 0xc007e8
@@ -62,7 +70,6 @@ bool Func_54b8c0();                                    // 0x54b8c0
 void Func_54b990();                                    // 0x54b990
 int  AttachPlugins();                                  // 0x54dbf0
 void Func_54dc90();                                    // 0x54dc90
-void Func_54eaf0();                                    // 0x54eaf0
 void Func_54ecc0(int arg);                             // 0x54ecc0
 int  Func_5dca20(int arg);                             // 0x5dca20
 void Func_763d50(void* p, int arg, float f, float aspect); // 0x763d50
@@ -194,6 +201,49 @@ bool Func_419d00();  // 0x419d00
 bool Func_72a160();  // 0x72a160
 int  Func_763ca0();  // 0x763ca0
 
+void Func_736da0(float a);                    // 0x736da0
+float Func_734240();                          // 0x734240
+extern float g_ccef30;                        // 0xccef30
+void Func_766fe0(void* cam);                  // 0x766fe0
+void* RwCameraClear_822b50(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
+void* RwCameraEndUpdate_822990(void* cam);    // 0x822990 (RenderWare)
+int  Func_6372a0(void* cam);                  // 0x6372a0
+void Sprite2dInitPerFrame();                  // 0x756aa0
+void Func_541b70();                           // 0x541b70
+void Func_761290();                           // 0x761290
+int  Func_637290(void* cam);                  // 0x637290
+void Func_757730(float* rect, void* c0, void* c1, void* c2, void* c3); // 0x757730: draw a filled rect
+extern int gField_ca3db0_54d;                  // 0xca3db0
+extern int gField_ca3db4_54d;                  // 0xca3db4
+// begins a frame cleared to (r, g, b) and, with alpha, covered by a rectangle of (r2, g2, b2, a)
+// 0x54da10
+bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a) {
+    Func_734240();
+    Func_736da0(*(float*)0x8a32dc);
+    unsigned char clear[4] = {(unsigned char)r, (unsigned char)g, (unsigned char)b, (unsigned char)a};
+    unsigned char fill[4] = {(unsigned char)r2, (unsigned char)g2, (unsigned char)b2, (unsigned char)a};
+    float t = (float)tan(gField_94cc04 * 0.008726646192371845);
+    Func_763d50(gp_ca3da8, 0, t, g_ccef30);
+    Func_766fe0(gp_ca3da8);
+    RwCameraClear_822b50(gp_ca3da8, clear, 2);
+    if (!Func_6372a0(gp_ca3da8))
+        return false;
+    Sprite2dInitPerFrame();
+    if (a) {
+        float rect[4] = {0.0f, (float)gField_ca3db4_54d, (float)gField_ca3db0_54d, 0.0f};
+        Func_757730(rect, fill, fill, clear, clear);
+    }
+    return true;
+}
+
+// 0x54dbc0
+void Func_54dbc0() {
+    Func_541b70();
+    Func_761290();
+    RwCameraEndUpdate_822990(gp_ca3da8);
+    Func_637290(gp_ca3da8);
+}
+
 // 0x54dbf0
 int AttachPlugins() {
     if (!Func_784590() || !Func_7fb030() || !Func_8014b0() || !Func_7f8e00() || !Func_763b80() || !Func_7675a0()
@@ -203,6 +253,74 @@ int AttachPlugins() {
     if (!Func_5b3be0() || !Func_419d00() || !Func_72a160())
         return 0;
     return Func_763ca0() != 0;
+}
+
+float Func_734240();      // 0x734240
+void Func_57a920();       // 0x57a920
+void Func_7569a0();       // 0x7569a0
+void Sprite2dInitPerFrame(); // 0x756aa0
+void Func_737110();       // 0x737110
+void Func_552d70();       // 0x552d70
+struct CClass_c33938 { void Func_58f1f0(); void Func_5900c0(); }; // 0x58f1f0 0x5900c0
+extern CClass_c33938 gObj_c33938; // 0xc33938: front-end menu manager
+struct CAudioEngine_54eaf0 { void Func_513970(); }; // 0x513970
+extern CAudioEngine_54eaf0 gAudioEngine_93c998; // 0x93c998
+void Func_766fe0(void* cam);                     // 0x766fe0
+void* RwCameraClear_822b50(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
+void* RwCameraEndUpdate_822990(void* cam);       // 0x822990 (RenderWare)
+int  Func_6372a0(void* cam);                     // 0x6372a0: begin frame
+void Func_7612a0();                              // 0x7612a0
+void Func_7782d0();                              // 0x7782d0
+void Func_54e9a0();                              // 0x54e9a0
+void Func_599b80();                              // 0x599b80
+void Func_6cc9a0(int a);                         // 0x6cc9a0
+void Func_737b80();                              // 0x737b80
+void Func_5c0870();                              // 0x5c0870
+void Func_541b70();                              // 0x541b70
+void Func_761290();                              // 0x761290
+int  Func_637290(void* cam);                     // 0x637290: show raster
+extern char gField_c3396b;   // 0xc3396b
+extern int  g_ca3dbc;        // 0xca3dbc
+extern float g_ccef30;       // 0xccef30: aspect ratio
+extern char g_bfff40[4];     // 0xbfff40: clear colour
+extern char g_cceee0;        // 0xcceee0
+
+// Front-end frame (dispatcher event 0x1b): update the menu, then draw it.
+// 0x54eaf0
+void Func_54eaf0() {
+    Func_734240();
+    Func_57a920();
+    Func_7569a0();
+    Sprite2dInitPerFrame();
+    Func_737110();
+    Func_552d70();
+    if (gField_c3396b)
+        gField_c33994 = 1;
+    gObj_c33938.Func_58f1f0();
+    if (g_ca3dbc)
+        return;
+    gAudioEngine_93c998.Func_513970();
+    float t = (float)tan(gField_94cc04 * 0.008726646192371845);
+    Func_763d50(gp_ca3da8, 0, t, g_ccef30);
+    Func_766fe0(gp_ca3da8);
+    RwCameraClear_822b50(gp_ca3da8, g_bfff40, 2);
+    if (!Func_6372a0(gp_ca3da8))
+        return;
+    Func_7612a0();
+    if (gField_c33994)
+        gObj_c33938.Func_5900c0();
+    Func_7782d0();
+    Func_54e9a0();
+    Func_599b80();
+    Func_6cc9a0(0);
+    Func_737b80();
+    if (g_cceee0 && !gField_c33994)
+        Func_5c0870();
+    Func_737b80();
+    Func_541b70();
+    Func_761290();
+    RwCameraEndUpdate_822990(gp_ca3da8);
+    Func_637290(gp_ca3da8);
 }
 
 // Game-side event handler, called first by the dispatcher 0x637a10; returns 2 for events it leaves.
@@ -228,12 +346,53 @@ int Func_54f000(int msg, int arg) {
     return 2;
 }
 
+// pad controller state: 24 words (sticks at 0..3, shoulders 4..7, d-pad 8..11, buttons 12..23)
+struct CControllerState_550010 {
+    bool HasInput();
+    short w[24];
+};
+// any stick, button or d-pad input?
+// 0x54fb40
+bool CControllerState_550010::HasInput() {
+    static const unsigned char idx[] = {2, 3, 0, 1, 8, 9, 10, 11, 15, 16, 17, 14, 12, 13, 4, 5, 6, 7, 18, 19};
+    for (int i = 0; i < sizeof(idx); i++)
+        if (w[idx[i]])
+            return true;
+    return false;
+}
+
 // Zeroes the object; the original writes fields one by one (word-pattern fills, rep stos for
 // 0x18..0x218), skipping +0x23c..+0x23d. Behaviourally equal, not matched.
 // 0x54fbe0
 void CClass_c00050::Clear() {
     memset(data, 0, 0x23c);
     memset(data + 0x23e, 0, 0x270 - 0x23e);
+}
+
+// Mouse state: buttons (left, right, middle, wheel up, wheel down, x1, x2), then wheel, x, y.
+struct CMouseState_54fd40 {
+    bool HasInput();
+    unsigned char lmb, rmb, mmb, wheelUp, wheelDown, x1, x2;
+    char pad_7;
+    float z, x, y;
+};
+extern CMouseState_54fd40 gMouseNew_c007a4; // 0xc007a4
+extern CMouseState_54fd40 gMouseCur_c007b8; // 0xc007b8
+extern CMouseState_54fd40 gMouseOld_c007cc; // 0xc007cc
+// 0x54fcc0
+void Func_54fcc0() {
+    gObj_c00530.Clear();
+    gObj_c002c0.Clear();
+    gObj_c00050.Clear();
+}
+
+// 0x54fd40
+bool CMouseState_54fd40::HasInput() {
+    if (lmb || rmb || mmb || wheelUp || wheelDown || x1 || x2)
+        return true;
+    if (x != 0.0f || y != 0.0f)
+        return true;
+    return false;
 }
 
 // Mouse capabilities (creating the mouse device first if needed, exclusive in a fullscreen mode
@@ -273,9 +432,140 @@ CStruct_54fd90 CClass_c33930::Func_54fd90() {
     return r;
 }
 
+bool Func_77a0f0();                            // 0x77a0f0: window active
+extern IDirectInputDevice8A* gMouseDevice_d18b04; // 0xd18b04 (= window state +0x1c)
+HRESULT GetMouseState(DIMOUSESTATE2* st);      // 0x77ad30
+extern unsigned char gMouseInvert_c33930[2];   // 0xc33930: invert x, invert y
+extern int g_c0fd74;                           // 0xc0fd74: time (ms)
+// reads the mouse into 0xc007a4 and shifts the current/old states; +0x120: time of last mouse input
+// 0x54fe60
+void CStruct_c007e8::UpdateMouse() {
+    if (!Func_77a0f0())
+        return;
+    if (!gMouseDevice_d18b04) {
+        bool exclusive = false;
+        if (!gField_c33994 && Func_779d00())
+            exclusive = true;
+        CreateMouseDevice(exclusive);
+        if (!gMouseDevice_d18b04)
+            return;
+    }
+    DIMOUSESTATE2 st;
+    if (FAILED(GetMouseState(&st)))
+        return;
+    int sx = 1, sy = 1;
+    if (!gField_c33994) {
+        if (gMouseInvert_c33930[1])
+            sy = -1;
+        if (gMouseInvert_c33930[0])
+            sx = -1;
+    }
+    gMouseNew_c007a4.x = (float)(st.lX * sx);
+    gMouseNew_c007a4.y = (float)(st.lY * sy);
+    gMouseNew_c007a4.z = (float)st.lZ;
+    gMouseNew_c007a4.lmb = st.rgbButtons[0] & 0x80;
+    gMouseNew_c007a4.rmb = st.rgbButtons[1] & 0x80;
+    gMouseNew_c007a4.mmb = st.rgbButtons[2] & 0x80;
+    gMouseNew_c007a4.wheelUp = 0;
+    gMouseNew_c007a4.wheelDown = 0;
+    gMouseNew_c007a4.x1 = st.rgbButtons[3] & 0x80;
+    gMouseNew_c007a4.x2 = st.rgbButtons[4] & 0x80;
+    if (st.lZ > 0)
+        gMouseNew_c007a4.wheelUp = 1;
+    else if (st.lZ < 0)
+        gMouseNew_c007a4.wheelDown = 1;
+    gMouseOld_c007cc = gMouseCur_c007b8;
+    gMouseCur_c007b8 = gMouseNew_c007a4;
+    if (gMouseCur_c007b8.HasInput())
+        *(int*)(data + 0x120) = g_c0fd74;
+}
+
+extern CControllerState_550010 gReconciled_c00a50; // 0xc00a50
+static short CombineAxis_550010(short a, short b) {
+    short r = 0;
+    if (a >= 0 && b >= 0)
+        r = a > b ? a : b;
+    if (a <= 0 && b <= 0)
+        r = a < b ? a : b;
+    if ((a > 0 && b < 0) || (a < 0 && b > 0))
+        r = 0;
+    return r;
+}
+// merges two controller states: buttons or'ed (0xff), sticks by the larger deflection (0 if opposed);
+// a d-pad direction against the stick cancels both
+// 0x550010
+CControllerState_550010* CStruct_c007e8::Reconcile(CControllerState_550010* out, CControllerState_550010* a, CControllerState_550010* b) {
+    CControllerState_550010& r = gReconciled_c00a50;
+    memset(&r, 0, sizeof(r));
+    static const unsigned char btn[] = {4, 5, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 22};
+    for (int i = 0; i < sizeof(btn); i++)
+        if (a->w[btn[i]] || b->w[btn[i]])
+            r.w[btn[i]] = 0xff;
+    for (int i = 0; i < 4; i++)
+        r.w[i] = CombineAxis_550010(a->w[i], b->w[i]);
+    for (int i = 8; i < 12; i++)
+        if (a->w[i] || b->w[i])
+            r.w[i] = 0xff;
+    if ((r.w[8] || r.w[1] < 0) && (r.w[9] || r.w[1] > 0)) {
+        r.w[8] = r.w[9] = 0;
+        r.w[1] = 0;
+    }
+    if ((r.w[10] || r.w[0] < 0) && (r.w[11] || r.w[0] > 0)) {
+        r.w[10] = r.w[11] = 0;
+        r.w[0] = 0;
+    }
+    *out = r;
+    return out;
+}
+
 // &gArr_c007e8[i] (pads, by the WinMain unit's use).
 // 0x550530
 CStruct_c007e8* GetPad(int i) { return &gArr_c007e8[i]; }
+
+// 0x550650
+short CStruct_c007e8::Func_550650() {
+    if (*(short*)(data + 0x10e) || *(unsigned short*)(data + 0x10a) > 3)
+        return 0;
+    return *(short*)data;
+}
+
+extern short gPad0Stick_c007e8[2]; // 0xc007e8: pad 1 left stick x, y
+extern short g_c00a80; // 0xc00a80
+extern short g_c00a84; // 0xc00a84
+extern short g_c00a88; // 0xc00a88
+extern short g_c00a8c; // 0xc00a8c
+// edge detectors on pad 1's left stick (past +-15 after being within +-5); `this` is unused
+// 0x551380
+bool CStruct_c007e8::Func_551380() {
+    short v = gPad0Stick_c007e8[1];
+    bool r = v < -15 && g_c00a80 >= -5;
+    g_c00a80 = v;
+    return r;
+}
+
+// 0x5513b0
+bool CStruct_c007e8::Func_5513b0() {
+    short v = gPad0Stick_c007e8[1];
+    bool r = v > 15 && g_c00a84 <= 5;
+    g_c00a84 = v;
+    return r;
+}
+
+// 0x5513e0
+bool CStruct_c007e8::Func_5513e0() {
+    short v = gPad0Stick_c007e8[0];
+    bool r = v < -15 && g_c00a88 >= -5;
+    g_c00a88 = v;
+    return r;
+}
+
+// 0x551410
+bool CStruct_c007e8::Func_551410() {
+    short v = gPad0Stick_c007e8[0];
+    bool r = v > 15 && g_c00a8c <= 5;
+    g_c00a8c = v;
+    return r;
+}
 
 // Pad reset: zeroes the record (field by field in the original) except +0x108 (only with b),
 // +0x10e and +0x119..+0x11f (only with a); also the three CClass_c00050 globals and 7-byte groups.
@@ -302,6 +592,49 @@ void CStruct_c007e8::Clear(bool a, bool b) {
     data[0x130] = 0;
 }
 
+// mouse states (new, current, old): buttons cleared, axes kept
+// 0x5526e0
+void Func_5526e0() {
+    *(int*)&gMouseNew_c007a4.lmb = 0;
+    *(short*)&gMouseNew_c007a4.wheelDown = 0;
+    gMouseNew_c007a4.x2 = 0;
+    *(int*)&gMouseCur_c007b8.lmb = 0;
+    *(short*)&gMouseCur_c007b8.wheelDown = 0;
+    gMouseCur_c007b8.x2 = 0;
+    *(int*)&gMouseOld_c007cc.lmb = 0;
+    *(short*)&gMouseOld_c007cc.wheelDown = 0;
+    gMouseOld_c007cc.x2 = 0;
+}
+
+// per-frame pad update: old = new; new = keyboard + joystick + mouse temp states (then cleared);
+// input time, a 5-frame history of a button chosen by the mode (+0x10a), stick history +0x60..+0x72
+// 0x552920
+void CStruct_c007e8::Update(int index) {
+    CControllerState_550010* st = (CControllerState_550010*)data;
+    memcpy(data + 0x30, data, 0x30);
+    CControllerState_550010 tmp;
+    *st = *Reconcile(&tmp, (CControllerState_550010*)(data + 0x78), (CControllerState_550010*)(data + 0xa8));
+    *st = *Reconcile(&tmp, (CControllerState_550010*)(data + 0xd8), st);
+    memset(data + 0x78, 0, 0x90);
+    if (st->HasInput())
+        *(int*)(data + 0x120) = g_c0fd74;
+    if (++data[0x116] >= 5)
+        data[0x116] = 0;
+    bool b = false;
+    if (!*(short*)(data + 0x10e)) {
+        switch (*(unsigned short*)(data + 0x10a)) {
+        case 0: case 3: b = st->w[0x12] != 0; break;
+        case 1: b = st->w[4] != 0; break;
+        case 2: b = st->w[6] != 0; break;
+        }
+    }
+    data[0x111 + data[0x116]] = b;
+    for (int i = 9; i > 0; i--)
+        *(short*)(data + 0x60 + i * 2) = *(short*)(data + 0x60 + (i - 1) * 2);
+    if (data[0x117])
+        data[0x117]--;
+}
+
 // Both pads Clear(true, true) (inlined in the original), then two flags. Behaviourally equal.
 // 0x552b60
 void Func_552b60() {
@@ -310,3 +643,25 @@ void Func_552b60() {
     gField_c007a0 = 0;
     gField_c007a1 = 0;
 }
+
+HRESULT Func_77c950(int pad);                  // 0x77c950: poll joystick
+struct CClass_bfd4e0 {              // 0xbfd4e0: controller configuration
+    void Func_53bfb0();                        // 0x53bfb0
+    void Func_540600();                        // 0x540600
+    void Func_540990();                        // 0x540990
+};
+extern CClass_bfd4e0 gControls_bfd4e0; // 0xbfd4e0
+// per-frame pad update: mouse, joystick, controller config, both pads; keyboard states shift
+// 0x552d70
+void Func_552d70() {
+    gArr_c007e8[0].UpdateMouse();
+    Func_77c950(0);
+    gControls_bfd4e0.Func_53bfb0();
+    gControls_bfd4e0.Func_540600();
+    gControls_bfd4e0.Func_540990();
+    gArr_c007e8[0].Update(0);
+    gArr_c007e8[1].Update(1);
+    gObj_c002c0 = gObj_c00530;
+    gObj_c00530 = gObj_c00050;
+}
+
