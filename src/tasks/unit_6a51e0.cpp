@@ -13,6 +13,7 @@ void Func_6a4720(CUnk_4d8050* anim, char* data); // 0x6a4720
 float Func_570260(int which); // 0x570260
 struct CPad_6a9 {
     bool Func_5511d0(); // 0x5511d0
+    bool Func_5511a0(); // 0x5511a0 (jump)
 };
 struct CPadView_6a8 {
     short Func_550650(); // 0x550650
@@ -118,6 +119,88 @@ CTaskComplexStuckInAir::CTaskComplexStuckInAir() {}
 
 // 0x6a7330
 int CTaskComplexStuckInAir::GetTaskType() { return 515; }
+
+#include <new>
+#include <math.h>
+struct CStandStillInit_6a7 { CStandStillInit_6a7(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
+float Func_54cae0_6a7(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float LimitAngle_6a7(float a);                                 // 0x54ca40
+extern float g_bfc598_6a7;                                     // 0xbfc598 the camera heading
+// 0x6a7830
+void* CTaskComplexStuckInAir::Vfunc9(void* p) {
+    CPed* ped = (CPed*)p;
+    char* in = (char*)ped->m_intelligence;
+    if (*(short*)(in + 0x272) == 2) {
+        *(int*)(in + 0x270) = 0;
+        return new CTaskComplexFallAndGetUp(26, 0, 1000);
+    }
+    ped->field_46c |= 1;
+    void* m = CTask::operator new(0x20);
+    return m ? (void*)new (m) CStandStillInit_6a7(5000, 0, 0, 8.0f) : 0;
+}
+
+// 0x6a7910
+void* CTaskComplexStuckInAir::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    CTask* ret = field_8;
+    void* m;
+    switch (field_8->GetTaskType()) {
+    case 0xd0:
+        if (field_8->GetSubTask() && field_8->GetSubTask()->GetTaskType() == 0xcf
+            && *((char*)field_8->GetSubTask() + 8) && *(short*)((char*)ped->m_intelligence + 0x272))
+            ped->field_46c |= 1;
+        break;
+    case 0xcb:
+        if (!*(short*)((char*)ped->m_intelligence + 0x272)) {
+            ret = 0;
+            break;
+        }
+        if (ped->m_playerData) {
+            CPad_6a9* pad = ((CPlayerPedView_6a9*)ped)->Func_6260e0();
+            float x = (float)((CPadView_6a8*)pad)->Func_550650();
+            float y = (float)((CPadView_6a8*)pad)->Func_550700();
+            if (fabsf(x) > 0.0f || fabsf(y) > 0.0f) {
+                float a = Func_54cae0_6a7(0.0f, 0.0f, -x, y) - g_bfc598_6a7;
+                ped->field_55c = LimitAngle_6a7(a);
+            }
+            if (pad->Func_5511a0()) {
+                ped->field_46c |= 1;
+                *(int*)((char*)ped->m_intelligence + 0x270) = 0;
+                ret = new CTaskComplexJump(-1);
+            }
+        }
+        ped->field_46c = (ped->field_46c & ~0x200) | 1;
+        for (int id = 0x74; id <= 0x79; id++) {
+            CUnk_4d8050* a = Func_4e07c0(ped->m_rwObject, id);
+            if (a && a->field_18 > 0.0f && a->field_1c >= 0.0f)
+                a->field_1c = -8.0f;
+        }
+        break;
+    case 0xd3:
+        if (*(short*)((char*)ped->m_intelligence + 0x272) && field_8->GetSubTask()) {
+            if (field_8->GetSubTask()->GetTaskType() != 0xf1) {
+                if (!field_8->GetSubTask()->GetSubTask())
+                    break;
+                if (field_8->GetSubTask()->GetSubTask()->GetTaskType() != 0xf1)
+                    break;
+            }
+            ped->field_46c |= 1;
+            m = CTask::operator new(0x20);
+            ret = m ? (CTask*)new (m) CStandStillInit_6a7(5000, 0, 0, 8.0f) : 0;
+        }
+        break;
+    case 0x38c:
+        if (*(short*)((char*)ped->m_intelligence + 0x272)) {
+            ped->field_46c |= 1;
+            m = CTask::operator new(0x20);
+            ret = m ? (CTask*)new (m) CStandStillInit_6a7(5000, 0, 0, 8.0f) : 0;
+        }
+        break;
+    }
+    if (ret != field_8)
+        field_8->Vfunc6(ped, 1, 0);
+    return ret;
+}
 
 // 0x6a7d60
 CTask* CTaskSimpleFall::Clone() { return new CTaskSimpleFall(field_c, field_18, field_10); }
@@ -287,6 +370,29 @@ bool CTaskSimpleLand::Vfunc7(void* p) {
 // 0x6a96b0 target: ??_GCTaskComplexJump@@UAEPAXI@Z
 
 // 0x6aba00 target: ??_GCTaskComplexStuckInAir@@UAEPAXI@Z
+
+// 0x6aba30
+bool CTaskSimpleGetUp::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    *(unsigned*)((char*)ped + 0x528) |= 8;
+    if (((char*)this)[9])
+        return true;
+    if (!field_c) {
+        Func_6a8370(ped);
+        if (!field_c)
+            goto flag;
+    }
+    *(unsigned*)((char*)ped + 0x478) &= ~8u;
+    if (field_c) {
+        CUnk_4d8050* a = (CUnk_4d8050*)field_c;
+        if (a->field_14->field_10 * 0.75 > a->field_20)
+            goto flag;
+        return false;
+    }
+flag:
+    ped->field_474 |= 0x100000;
+    return false;
+}
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

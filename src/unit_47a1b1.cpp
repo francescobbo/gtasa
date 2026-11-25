@@ -61,6 +61,24 @@ public:
 
 
 
+struct CStreamedScripts_47a { int Find(short id); };  // 0x476010
+extern CStreamedScripts_47a gStreamedScripts_47a;      // 0xabf4d0
+extern char gStreamedScriptInfo_47a[][0x14];          // 0x9dc9e8 (+0: load state)
+void Func_46f4b0_47a(int index, int flags);           // 0x46f4b0 streamed script requested
+void Func_585a10_47a();                                // 0x585a10
+extern char gByte_9146a0_47a;                          // 0x9146a0
+extern char gByte_9146a1_47a;                          // 0x9146a1
+extern char gByte_940296_47a;                          // 0x940296
+extern float gPos_abadb4_47a[3];                       // 0xabadb4
+extern float gPos_abadc0_47a[3];                       // 0xabadc0
+extern int gFloat_abac08_47a;                          // 0xabac08
+extern float gFloat_abac04_47a;                        // 0xabac04
+extern int gFloat_abac00_47a;                          // 0xabac00
+extern float gFloat_ababfc_47a;                        // 0xababfc
+extern int gInt_b1258c_47a;                            // 0xb1258c
+extern char gUsedObjects_47a[][0x1c];                  // 0xabc4e0: name (0x18), model id
+bool SetModelAnimFile_47a(int model, const char* name); // 0x47a0a0
+void AddModelAnim_47a(int model, const char* name);    // 0x47a000
 // commands 2200-2299; written lazily: a command not written yet stops at its original case label
 // 0x47a1c0
 char CRunningScript::ProcessCommands2200To2299(int command) {
@@ -80,13 +98,135 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
         0x47b967, 0x47b985, 0x47b9c7, 0x47b9cb,
     };
     switch (command) {
+    case 0x8a9: // streamed script (id) requested (streaming flags 4)
+        CollectParameters(1);
+        gScriptParams[0] = (short)gStreamedScripts_47a.Find((short)gScriptParams[0]);
+        Func_46f4b0_47a(gScriptParams[0], 4);
+        return 0;
+    case 0x8ab: // has streamed script (id) loaded
+        CollectParameters(1);
+        gScriptParams[0] = (short)gStreamedScripts_47a.Find((short)gScriptParams[0]);
+        UpdateCompareFlag(gStreamedScriptInfo_47a[gScriptParams[0]][0] == 1);
+        return 0;
+    case 0x8b4: case 0x8b5: case 0x8b6: case 0x8b7: case 0x8b8: case 0x8b9: // is bit (param 2) of param 1 set
+        CollectParameters(2);
+        UpdateCompareFlag((gScriptParams[0] & 1 << gScriptParams[1]) != 0);
+        return 0;
+    case 0x8ba: case 0x8bb: case 0x8bc: case 0x8bd: case 0x8be: case 0x8bf: { // set bit (param) of variable
+        int* v = GetPointerToScriptVariable(2);
+        CollectParameters(1);
+        *v |= 1 << gScriptParams[0];
+        return 0;
+    }
+    case 0x8c0: case 0x8c1: case 0x8c2: case 0x8c3: case 0x8c4: case 0x8c5: { // clear bit (param) of variable
+        int* v = GetPointerToScriptVariable(2);
+        CollectParameters(1);
+        *v &= ~(1 << gScriptParams[0]);
+        return 0;
+    }
+    case 0x8ca: // 0x585a10
+        Func_585a10_47a();
+        return 0;
+    case 0x8dd: // byte 0x9146a0 = param != 0
+        CollectParameters(1);
+        gByte_9146a0_47a = gScriptParams[0] != 0;
+        return 0;
+    case 0x8de: // byte 0x9146a1 = param != 0
+        CollectParameters(1);
+        gByte_9146a1_47a = gScriptParams[0] != 0;
+        return 0;
+    case 0x8df: // position (x, y, z) 0xabadb4 and floats 0xabac08 / 0xabac04
+        CollectParameters(5);
+        gPos_abadb4_47a[0] = *(float*)&gScriptParams[0];
+        gPos_abadb4_47a[1] = *(float*)&gScriptParams[1];
+        gPos_abadb4_47a[2] = *(float*)&gScriptParams[2];
+        gFloat_abac08_47a = gScriptParams[3]; // a float
+        gFloat_abac04_47a = *(float*)&gScriptParams[4];
+        return 0;
+    case 0x8e0: // position (x, y, z) 0xabadc0 and floats 0xabac00 / 0xababfc
+        CollectParameters(5);
+        gPos_abadc0_47a[0] = *(float*)&gScriptParams[0];
+        gPos_abadc0_47a[1] = *(float*)&gScriptParams[1];
+        gPos_abadc0_47a[2] = *(float*)&gScriptParams[2];
+        gFloat_abac00_47a = gScriptParams[3]; // a float
+        gFloat_ababfc_47a = *(float*)&gScriptParams[4];
+        return 0;
+    case 0x8e1: // -> 0xb1258c
+        gScriptParams[0] = gInt_b1258c_47a;
+        StoreParameters(1);
+        return 0;
+    case 0x8e8: { // model (or used object) anim file (name)
+        CollectParameters(1);
+        int model = gScriptParams[0];
+        char name[8];
+        ReadTextLabel(name, 8);
+        if (model < 0)
+            model = *(int*)(gUsedObjects_47a[-model] + 0x18);
+        SetModelAnimFile_47a(model, name);
+        AddModelAnim_47a(model, name);
+        return 0;
+    }
+    case 0x8f8: // byte 0x940296 = param != 0
+        CollectParameters(1);
+        gByte_940296_47a = gScriptParams[0] != 0;
+        return 0;
+    case 0x8f9: case 0x8fa: { // text label (16) variable == text label
+        char* v = (char*)GetPointerToScriptVariable(command == 0x8f9 ? 2 : 1);
+        char s[16];
+        ReadTextLabel(s, 0x10);
+        UpdateCompareFlag(strncmp(v, s, 0x10) == 0);
+        return 0;
+    }
     }
     unsigned label = kCases_47a1c0[command - 2200];
+    if (label == 0x47a234) // commands that do nothing
+        return 0;
     if (label != 0x47b9ef)
         gta_missing_at(label, "ProcessCommands2200To2299 case");
     return -1;
 }
 
+char Func_594c10_47b();                                  // 0x594c10
+void ClearStreamedScriptFlag_47b(int script);            // 0x4758c0
+struct CStreamedScripts_47b { CRunningScript* StartNewStreamedScript(int index); }; // 0x476090
+extern char gStreamedScriptEntries_47b[][0x20];          // 0xabf4d0 (+4: users)
+struct CUnk_9e6a90_47b { void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7); }; // 0x456ce0
+extern CUnk_9e6a90_47b g_9e6a90_47b;                     // 0x9e6a90
+struct CCamera_47b {
+    void Func_5199e0(CVector* end, CVector* start, float dur, bool smooth); // 0x5199e0
+    void Func_519960(CVector* end, CVector* start, float dur, bool smooth); // 0x519960
+    void Func_519b00();                                                     // 0x519b00
+};
+extern CCamera_47b gCamera_47b;                          // 0xbfc448
+struct CBrains_47b { void Add(short id, short a, short b, char c, char d, float t); }; // 0x46f9a0
+extern CBrains_47b gBrains_47b;                          // 0xb08648
+extern char gByte_bfd137_47b;                            // 0xbfd137
+extern char gByte_bfd136_47b;                            // 0xbfd136
+short FindGarageIndex_47b(const char* name);             // 0x44a550
+extern char gGarages_47b[][0xd8];                        // 0x9e3ac0
+struct CAudio_47b {
+    void Func_5134b0(unsigned char slot, char* ped);     // 0x5134b0
+    void Func_514250(int track);                         // 0x514250
+    void Func_513320(char a);                            // 0x513320
+    int  Func_513340();                                  // 0x513340
+};
+extern CAudio_47b gAudio_47b;                            // 0x93c998
+char Func_513310_47b();                                  // 0x513310
+struct CPedPool_47b { char* AtHandle(int h); };          // 0x4049e0
+extern CPedPool_47b* gPedPool_47b;                       // 0xc018a8
+struct CPed_47b {
+    char Func_60bc70();                                  // 0x60bc70
+    void Func_60bc80(int a);                             // 0x60bc80
+    void Func_60bc90();                                  // 0x60bc90
+};
+unsigned long long GetFatAndMuscle_47b();                // 0x5701b0 (value, player data in the high dword)
+extern unsigned short gPickupModel_93fe60_47b;           // 0x93fe60
+extern unsigned short gPickupModel_93ffe0_47b;           // 0x93ffe0
+extern unsigned short gPickupModel_93ffdc_47b;           // 0x93ffdc
+void IncrementStat_47b(unsigned short stat, float v);    // 0x572cd0
+float FindGroundZFor2DCoord_47b(float x, float y);       // 0x5829f0
+int GenerateNewPickup_47b(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
+                          bool forced, const char* name); // 0x45b650
 // commands 2300-2399; written lazily: a command not written yet stops at its original case label
 // 0x47bbc0
 char CRunningScript::ProcessCommands2300To2399(int command) {
@@ -106,8 +246,166 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
         0x47d1c6, 0x47d29f, 0x47d2d9, 0x47d38f,
     };
     switch (command) {
+    case 0x8fe: // 0x594c10
+        UpdateCompareFlag(Func_594c10_47b());
+        return 0;
+    case 0x90f: // streamed script (id) flag cleared (0x4758c0)
+        CollectParameters(1);
+        gScriptParams[0] = (short)gStreamedScripts_47a.Find((short)gScriptParams[0]);
+        ClearStreamedScriptFlag_47b(gScriptParams[0]);
+        return 0;
+    case 0x913: { // start streamed script (id) with parameters
+        CollectParameters(1);
+        gScriptParams[0] = (short)gStreamedScripts_47a.Find((short)gScriptParams[0]);
+        ReadParametersForNewScript(((CStreamedScripts_47b*)&gStreamedScripts_47a)->StartNewStreamedScript(gScriptParams[0]));
+        return 0;
+    }
+    case 0x914: // (1 ignored)
+        CollectParameters(1);
+        return 0;
+    case 0x91e: { // box (two corners, sorted per axis) passed to 0x456ce0 of 0x9e6a90
+        CollectParameters(6);
+        float* p = (float*)gScriptParams;
+        float lo[3], hi[3];
+        for (int i = 0; i < 3; i++) {
+            lo[i] = p[i];
+            hi[i] = p[i + 3];
+            if (hi[i] < lo[i]) {
+                float t = lo[i];
+                lo[i] = hi[i];
+                hi[i] = t;
+            }
+        }
+        g_9e6a90_47b.Func_456ce0(lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], 0, 1);
+        return 0;
+    }
+    case 0x920: case 0x936: { // camera (0x5199e0 / 0x519960): to (x2, y2, z2) from (x1, y1, z1) in ms, smooth
+        CollectParameters(8);
+        CVector a, b;
+        b.x = *(float*)&gScriptParams[0];
+        b.y = *(float*)&gScriptParams[1];
+        b.z = *(float*)&gScriptParams[2];
+        a.x = *(float*)&gScriptParams[3];
+        a.y = *(float*)&gScriptParams[4];
+        a.z = *(float*)&gScriptParams[5];
+        if (command == 0x920)
+            gCamera_47b.Func_5199e0(&a, &b, (float)gScriptParams[6], gScriptParams[7] != 0);
+        else
+            gCamera_47b.Func_519960(&a, &b, (float)gScriptParams[6], gScriptParams[7] != 0);
+        return 0;
+    }
+    case 0x925: // camera 0x519b00
+        gCamera_47b.Func_519b00();
+        return 0;
+    case 0x926: // streamed script (id) -> its users count (+4 of the entry)
+        CollectParameters(1);
+        gScriptParams[0] = gStreamedScriptEntries_47b[(short)gStreamedScripts_47a.Find((short)gScriptParams[0])][4];
+        StoreParameters(1);
+        return 0;
+    case 0x928: // streamed script (id) brain for ped model (param 2), priority (param 3)
+        CollectParameters(3);
+        gScriptParams[0] = (short)gStreamedScripts_47a.Find((short)gScriptParams[0]);
+        gBrains_47b.Add((short)gScriptParams[0], (short)gScriptParams[1], (short)gScriptParams[2], 0, -1, -1.0f);
+        return 0;
+    case 0x929: { // streamed script (id) brain for object model (or used object), priority, radius, type
+        CollectParameters(5);
+        gScriptParams[0] = (short)gStreamedScripts_47a.Find((short)gScriptParams[0]);
+        int model = gScriptParams[1];
+        if (model < 0)
+            model = *(int*)(gUsedObjects_47a[-model] + 0x18);
+        gBrains_47b.Add((short)gScriptParams[0], (short)model, (short)gScriptParams[2], 1, (char)gScriptParams[4],
+                        *(float*)&gScriptParams[3]);
+        return 0;
+    }
+    case 0x92f: // byte 0xbfd137 = param != 0
+        CollectParameters(1);
+        gByte_bfd137_47b = gScriptParams[0] != 0;
+        return 0;
+    case 0x930: // byte 0xbfd136 = param != 0
+        CollectParameters(1);
+        gByte_bfd136_47b = gScriptParams[0] != 0;
+        return 0;
+    case 0x93a: { // garage (name) flag bit 7 at +0x4e
+        char name[8];
+        ReadTextLabel(name, 8);
+        CollectParameters(1);
+        int g = FindGarageIndex_47b(name);
+        if (g < 0)
+            return 0;
+        char* f = gGarages_47b[g] + 0x4e;
+        *f = (char)(gScriptParams[0] != 0) << 7 | *f & 0x7f;
+        return 0;
+    }
+    case 0x949: // audio 0x5134b0 (slot - 1, ped)
+        CollectParameters(2);
+        gAudio_47b.Func_5134b0((unsigned char)(gScriptParams[0] - 1), gPedPool_47b->AtHandle(gScriptParams[1]));
+        return 0;
+    case 0x94b: { // ped (handle) name (+0x78c) -> text label variable ("" when none)
+        CollectParameters(1);
+        char* ped = gPedPool_47b->AtHandle(gScriptParams[0]);
+        char* v = (char*)GetPointerToScriptVariable(2);
+        if (*(char**)(ped + 0x78c))
+            strcpy(v, *(char**)(ped + 0x78c));
+        else
+            *v = 0;
+        return 0;
+    }
+    case 0x94d: // ped (handle) 0x60bc70
+        CollectParameters(1);
+        UpdateCompareFlag(((CPed_47b*)gPedPool_47b->AtHandle(gScriptParams[0]))->Func_60bc70());
+        return 0;
+    case 0x94e: // ped (handle) 0x60bc80 (param 2)
+        CollectParameters(2);
+        ((CPed_47b*)gPedPool_47b->AtHandle(gScriptParams[0]))->Func_60bc80((unsigned short)gScriptParams[1]);
+        return 0;
+    case 0x94f: // ped (handle) 0x60bc90
+        CollectParameters(1);
+        ((CPed_47b*)gPedPool_47b->AtHandle(gScriptParams[0]))->Func_60bc90();
+        return 0;
+    case 0x952: // audio 0x514250 (track)
+        CollectParameters(1);
+        gAudio_47b.Func_514250((unsigned short)gScriptParams[0]);
+        return 0;
+    case 0x953: // -> audio 0x513310
+        gScriptParams[0] = Func_513310_47b();
+        StoreParameters(1);
+        return 0;
+    case 0x954: // audio 0x513320 (0)
+        gAudio_47b.Func_513320(0);
+        return 0;
+    case 0x955: // audio 0x513340
+        gAudio_47b.Func_513340();
+        return 0;
+    case 0x956: // -> 0x5701b0 (low dword)
+        gScriptParams[0] = (int)GetFatAndMuscle_47b();
+        StoreParameters(1);
+        return 0;
+    case 0x958: case 0x959: case 0x95a: { // collectable pickup at (x, y, z) (three kinds), counts a stat -> handle
+        CollectParameters(3);
+        float x = *(float*)&gScriptParams[0], y = *(float*)&gScriptParams[1], z = *(float*)&gScriptParams[2];
+        unsigned short model;
+        unsigned char type = 3;
+        if (command == 0x958) {
+            model = gPickupModel_93fe60_47b;
+            type = 0x14;
+            IncrementStat_47b(0xe8, 1.0f);
+        } else if (command == 0x959) {
+            model = gPickupModel_93ffe0_47b;
+            IncrementStat_47b(0xf2, 1.0f);
+        } else {
+            model = gPickupModel_93ffdc_47b;
+            IncrementStat_47b(0xf4, 1.0f);
+        }
+        if (z <= -100.0)
+            z = FindGroundZFor2DCoord_47b(x, y) + 0.5;
+        gScriptParams[0] = GenerateNewPickup_47b(x, y, z, model, type, 0, 0, false, 0);
+        StoreParameters(1);
+        return 0;
+    }
     }
     unsigned label = kCases_47bbc0[command - 2300];
+    if (label == 0x47bbe7) // commands that do nothing
+        return 0;
     if (label != 0x47d3f7)
         gta_missing_at(label, "ProcessCommands2300To2399 case");
     return -1;
@@ -116,6 +414,55 @@ int  FindNearestEntryExit_47e(const float* pos, float r, int area); // 0x441ff0
 void SetEntryExitFlag_47e(int i, unsigned short flag, char on);    // 0x441a40
 
 void SetStatValue_47d(unsigned short stat, float v); // 0x570900
+extern char gFlag_c354bb_f; // 0xc354bb
+int Func_586840_f(const char* name, int type);   // 0x586840 navigation zone index by name
+extern char gZones_f[][0x20];                    // 0xc309bc (+0: zone info index, word)
+extern char gZoneInfos_f[][0x11];                // 0xc2eff8
+struct CIdList_f { int Func_62f680(char lowWanted, char filtered); }; // 0x62f680
+extern CIdList_f gIdList_c9bd50_f;               // 0xc9bd50
+extern char* gModelInfos_f[];                    // 0xb12818
+struct CVehPool_f { char* AtHandle(int h); };    // 0x4049b0
+extern CVehPool_f* gVehiclePool_f;               // 0xc018ac
+struct CCamera_f { void Func_519a60(float dur, int a, float target); }; // 0x519a60
+extern CCamera_f gCamera_f;                      // 0xbfc448
+extern char gFlag_abbe28_f;                      // 0xabbe28
+struct CPedPool_f { char* AtHandle(int h); };    // 0x4049e0
+extern CPedPool_f* gPedPool_f;                   // 0xc018a8
+struct CPedIntel_f { void* Func_61d410(); };     // 0x61d410
+struct CAudio_f { void Func_5134e0(unsigned short sfx, float* pos); }; // 0x5134e0
+extern CAudio_f gAudio_f;                        // 0x93c998
+struct CObjectPool_f2 { char* AtHandle(int h); }; // 0x46a0d0
+extern CObjectPool_f2* gObjectPool_f2;           // 0xc018b4
+extern char gB_abb8f6_f;                         // 0xabb8f6
+int  Func_74d390_f(float x, float y, float z, int a); // 0x74d390
+void Func_74d450_f(int a);                       // 0x74d450
+void Func_68a630_f();                            // 0x68a630
+struct CText_f { char* Get(const char* key); };  // 0x6cda20
+extern CText_f gText_f;                          // 0x949960
+char Func_594c10_f();                            // 0x594c10
+void GxtStrncpy_f(char* dst, const char* src, unsigned short n); // 0x6cb690
+void ExpandKeyTokens_f(char* s);                 // 0x6cbc50
+int  GxtStrlen_f(const char* s);                 // 0x6cb670
+bool GxtStrncmp_f(const char* a, const char* b, unsigned short n); // 0x6cb700
+extern char gText_c355a8_f[];                    // 0xc355a8
+struct CPed_f { int Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5); }; // 0x60bd00
+struct CVehicle_f { CPed_f* Func_70cbb0(); };   // 0x70cbb0 a ped of this vehicle or null
+struct CAudio2_f { void Func_5134f0(int ev, void* entity); }; // 0x5134f0
+extern CAudio2_f gAudio2_f;                      // 0x93c998
+int  GetScriptThingIndex_f(int handle, unsigned char type); // 0x488d00
+int  GetScriptThingHandle_f(int index, unsigned char type); // 0x488ad0
+struct CDecisionMakers_f { int Func_623650(int a0, int a1, int a2); }; // 0x623650
+CDecisionMakers_f* GetDecisionMakers_f();        // 0x46d320
+struct CMissionEntities_f { void Add(int handle, char type); }; // 0x468700
+extern CMissionEntities_f gMissionEntities_f;    // 0xb081a8
+struct CScriptModelList_f { void Add(int model, unsigned short id, int a); }; // 0x475cb0
+extern CScriptModelList_f gScriptModelList_f;    // 0xabff18
+struct CTask_f {
+    void Func_6bf440();                               // 0x6bf440
+    int Func_6bf420(int a0, int a1, int a2, int a3);  // 0x6bf420
+};
+struct CTaskMgr_f { CTask_f* Func_6ad9d0(int slot); }; // 0x6ad9d0 secondary task
+extern unsigned gArr_cacaf4_f[];                 // 0xcacaf4 (0xe0-byte records)
 // commands 2400-2499; written lazily: a command not written yet stops at its original case label
 // 0x47d870
 char CRunningScript::ProcessCommands2400To2499(int command) {
@@ -139,6 +486,123 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         CollectParameters(1);
         SetStatValue_47d(0xe4, (float)gScriptParams[0]);
         return 0;
+    case 0x9b7: { // zone (label) info +0xf bit 7 = param
+        char name[8];
+        ReadTextLabel(name, 8);
+        CollectParameters(1);
+        short z = (short)Func_586840_f(name, 2);
+        if (z < 0)
+            return 0;
+        char* info = gZoneInfos_f[*(unsigned short*)gZones_f[z]];
+        info[0xf] = (char)(gScriptParams[0] << 7) | info[0xf] & 0x7f;
+        return 0;
+    }
+    case 0x9b2: { // choose a car model (param != 0: filtered) -> model, its model info +0x4d (or -1)
+        CollectParameters(1);
+        gScriptParams[0] = gIdList_c9bd50_f.Func_62f680(0, gScriptParams[0] != 0);
+        if (gScriptParams[0] == -1)
+            gScriptParams[1] = -1;
+        else
+            gScriptParams[1] = *(signed char*)(gModelInfos_f[gScriptParams[0]] + 0x4d);
+        StoreParameters(2);
+        return 0;
+    }
+    case 0x99a: { // vehicle (handle): +0x1c bit 0 and +0x40 bit 1 = param 1
+        CollectParameters(2);
+        char* v = gVehiclePool_f->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1]) {
+            *(unsigned*)(v + 0x1c) |= 1;
+            *(unsigned*)(v + 0x40) |= 2;
+        } else {
+            *(unsigned*)(v + 0x1c) &= ~1u;
+            *(unsigned*)(v + 0x40) &= ~2u;
+        }
+        return 0;
+    }
+    case 0x99c: // camera 0x519a60 (param 1, param 0, param 2)
+        CollectParameters(3);
+        gCamera_f.Func_519a60(*(float*)&gScriptParams[1], gScriptParams[0], *(float*)&gScriptParams[2]);
+        return 0;
+    case 0x9be: // condition: flag 0xabbe28
+        UpdateCompareFlag(gFlag_abbe28_f);
+        return 0;
+    case 0x981: // condition: vehicle (handle) +0x5b9 bit 0
+        CollectParameters(1);
+        UpdateCompareFlag(gVehiclePool_f->AtHandle(gScriptParams[0])[0x5b9] & 1);
+        return 0;
+    case 0x965: // condition: ped (handle) intelligence 0x61d410 non-null
+        CollectParameters(1);
+        UpdateCompareFlag(((CPedIntel_f*)*(char**)(gPedPool_f->AtHandle(gScriptParams[0]) + 0x47c))->Func_61d410() != 0);
+        return 0;
+    case 0x97a: { // audio 0x5134e0 (sound param 3 at x, y, z)
+        CollectParameters(4);
+        float pos[3] = {*(float*)&gScriptParams[0], *(float*)&gScriptParams[1], *(float*)&gScriptParams[2]};
+        gAudio_f.Func_5134e0((unsigned short)gScriptParams[3], pos);
+        return 0;
+    }
+    case 0x9ae: // condition: ped (handle) in a vehicle (+0x46c bit 8) whose +0x590 is 6
+        CollectParameters(1);
+        {
+            char* p = gPedPool_f->AtHandle(gScriptParams[0]);
+            bool r = false;
+            if ((*(unsigned*)(p + 0x46c) & 0x100) && *(int*)(*(char**)(p + 0x58c) + 0x590) == 6)
+                r = true;
+            UpdateCompareFlag(r);
+        }
+        return 0;
+    case 0x9ab: { // vehicle (handle): its ped 0x70cbb0, if any, gets 0x60bd00 (param 1, 0, 1.0, 0, 0, 0)
+        CollectParameters(2);
+        CPed_f* p = ((CVehicle_f*)gVehiclePool_f->AtHandle(gScriptParams[0]))->Func_70cbb0();
+        if (p)
+            p->Func_60bd00((short)gScriptParams[1], 0, 1.0f, 0, 0, 0);
+        return 0;
+    }
+    case 0x97b: // audio 0x5134f0 (sound param 1, object handle param 0)
+        CollectParameters(2);
+        gAudio2_f.Func_5134f0((unsigned short)gScriptParams[1], gObjectPool_f2->AtHandle(gScriptParams[0]));
+        return 0;
+    case 0x978: { // decision maker (type 7) copied from one (or -1) -> handle, kept when the variable already holds a live one
+        CollectParameters(1);
+        int from = -1;
+        if (gScriptParams[0] != -1)
+            from = GetScriptThingIndex_f(gScriptParams[0], 7);
+        int old = PeekIntParam();
+        if (GetScriptThingIndex_f(old, 7) != -1) {
+            gScriptParams[0] = old;
+        } else {
+            int h = GetDecisionMakers_f()->Func_623650(from, 0, missionCleanup);
+            gScriptParams[0] = GetScriptThingHandle_f(h, 7);
+            if (missionCleanup) {
+                gMissionEntities_f.Add(gScriptParams[0], 9);
+                gScriptModelList_f.Add(gScriptParams[0], 3, (int)this);
+            }
+        }
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x968: { // ped (handle): secondary task 3 -> 0x6bf440
+        CollectParameters(1);
+        char* p = gPedPool_f->AtHandle(gScriptParams[0]);
+        ((CTaskMgr_f*)(*(char**)(p + 0x47c) + 4))->Func_6ad9d0(3)->Func_6bf440();
+        return 0;
+    }
+    case 0x967: { // ped (handle): secondary task 3 -> 0x6bf420 (7, param 1, -1, 0)
+        CollectParameters(2);
+        char* p = gPedPool_f->AtHandle(gScriptParams[0]);
+        ((CTaskMgr_f*)(*(char**)(p + 0x47c) + 4))->Func_6ad9d0(3)->Func_6bf420(7, gScriptParams[1], -1, 0);
+        return 0;
+    }
+    case 0x96e: { // condition: vehicle (handle) model info +0x4a record bit 25 of 0xcacaf4
+        CollectParameters(1);
+        char* v = gVehiclePool_f->AtHandle(gScriptParams[0]);
+        unsigned char k = *(unsigned char*)(gModelInfos_f[*(short*)(v + 0x22)] + 0x4a);
+        UpdateCompareFlag(gArr_cacaf4_f[k * 0x38] >> 25 & 1);
+        return 0;
+    }
+    case 0x9ba: // flag 0xc354bb = (param == 0)
+        CollectParameters(1);
+        gFlag_c354bb_f = gScriptParams[0] == 0;
+        return 0;
     case 0x9b4: { // flag bits (param 4) of the entry exit nearest (x, y) within r, set when param 5
         CollectParameters(5);
         float xy[2] = {*(float*)&gScriptParams[0], *(float*)&gScriptParams[1]};
@@ -148,6 +612,8 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
     }
     }
     unsigned label = kCases_47d870[command - 2400];
+    if (label == 0x47d8fc) // commands that do nothing
+        return 0;
     if (label != 0x47f19c)
         gta_missing_at(label, "ProcessCommands2400To2499 case");
     return -1;
@@ -192,13 +658,75 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
         0x47fe31, 0x47fe31, 0x47fe31, 0x47fe31,
     };
     switch (command) {
+    case 0xa40: { // 0x74d390 (x, y, z, param 3) -> result
+        CollectParameters(4);
+        float x = *(float*)&gScriptParams[0], y = *(float*)&gScriptParams[1], z = *(float*)&gScriptParams[2];
+        gScriptParams[0] = Func_74d390_f(x, y, z, gScriptParams[3]);
+        StoreParameters(1);
+        return 0;
+    }
+    case 0xa41: // 0x74d450 (param)
+        CollectParameters(1);
+        Func_74d450_f(gScriptParams[0]);
+        return 0;
+    case 0xa43: // 0x68a630
+        Func_68a630_f();
+        return 0;
+    case 0xa2a: { // condition: (0x594c10 set) the text of a key equals the one at 0xc355a8 after key-token expansion
+        char key[8];
+        ReadTextLabel(key, 8);
+        char* t = gText_f.Get(key);
+        bool eq = false;
+        if (Func_594c10_f()) {
+            char buf[0x190];
+            GxtStrncpy_f(buf, t, 0x190);
+            ExpandKeyTokens_f(buf);
+            eq = GxtStrncmp_f(buf, gText_c355a8_f, (unsigned short)GxtStrlen_f(buf));
+        }
+        UpdateCompareFlag(eq);
+        return 0;
+    }
+    case 0xa2d: // byte 0xabb8f6 = param
+        CollectParameters(1);
+        gB_abb8f6_f = (char)gScriptParams[0];
+        return 0;
     }
     unsigned label = kCases_47f470[command - 2600];
+    if (label == 0x47f4f2) // commands that do nothing
+        return 0;
     if (label != 0x47fe31)
         gta_missing_at(label, "ProcessCommands2600To2699 case");
     return -1;
 }
 
+extern signed char gLanguage_f; // 0xc339bc
+struct CObjectPool_f { char* AtHandle(int h); }; // 0x46a0d0
+extern CObjectPool_f* gObjectPool_f;            // 0xc018b4
+extern char gCarGenerators_f[][0x20];          // 0xca8a70
+int AddCarGenerator_f(float x, float y, float z, float angle, int model, short c1, short c2,
+                      unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
+                      unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
+void StreamingDisableTimer_f(); // 0x57a8b0
+void Func_56be00_f(CVector* pos, float heading); // 0x56be00
+void LoadScene_f(float* pos);   // 0x40fd60
+void Func_57a920_f();           // 0x57a920
+extern char gFlag_c3397c_f;     // 0xc3397c
+char* GetPad_f(int i);          // 0x550530 (the 0x134-byte pad record)
+void Func_4eed40_f();           // 0x4eed40
+void Func_4eed50_f();           // 0x4eed50
+int  GetScriptThingIndex_f2(int handle, unsigned char type); // 0x488d00
+struct CDecisionMakers_f2;
+CDecisionMakers_f2* GetDecisionMakers_f2();      // 0x46d320
+extern unsigned char gDecisionMakerUsed_f[20];   // 0xc97e64: slot used
+int  Func_446950_f();                            // 0x446950
+struct CPedIntel2_f { void* Func_61d4b0(); };    // 0x61d4b0
+extern char gPlayers_f[2][0x190];                // 0xc100d0
+struct CPed2_f {
+    void Func_60bca0(int a); // 0x60bca0
+    void Func_60bcb0();      // 0x60bcb0
+};
+struct CPedPool_f2 { char* AtHandle(int h); };   // 0x4049e0
+extern CPedPool_f2* gPedPool_f2;                 // 0xc018a8
 // commands 2500-2599; written lazily: a command not written yet stops at its original case label
 // 0x47fef0
 char CRunningScript::ProcessCommands2500To2599(int command) {
@@ -218,8 +746,113 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         0x481534, 0x481550, 0x481672, 0x481687,
     };
     switch (command) {
+    case 0x9fb: // get current language
+        gScriptParams[0] = gLanguage_f;
+        StoreParameters(1);
+        return 0;
+    case 0x9ca: { // object (handle) flag bits 18, 19, 23, 20, 21 of +0x40 from params 1..5
+        CollectParameters(6);
+        unsigned* f = (unsigned*)(gObjectPool_f->AtHandle(gScriptParams[0]) + 0x40);
+        *f = *f & ~0x40000u | (gScriptParams[1] << 18 & 0x40000);
+        *f = *f & ~0x80000u | (gScriptParams[2] << 19 & 0x80000);
+        *f = *f & ~0x800000u | (gScriptParams[3] << 23 & 0x800000);
+        *f = *f & ~0x100000u | (gScriptParams[4] << 20 & 0x100000);
+        *f = *f & ~0x200000u | (gScriptParams[5] << 21 & 0x200000);
+        return 0;
+    }
+    case 0x9e2: { // create car generator with a number plate (12 params, plate label '_' -> ' '); stores its index
+        CollectParameters(12);
+        float x = *(float*)&gScriptParams[0], y = *(float*)&gScriptParams[1], z = *(float*)&gScriptParams[2];
+        if (z > -100.0)
+            z += 0.014999999664723873;
+        int g = AddCarGenerator_f(x, y, z, *(float*)&gScriptParams[3], gScriptParams[4], (short)gScriptParams[5],
+                                  (short)gScriptParams[6], (unsigned char)gScriptParams[7], (unsigned char)gScriptParams[8],
+                                  (unsigned char)gScriptParams[9], (unsigned short)gScriptParams[10],
+                                  (unsigned short)gScriptParams[11], 0, 1);
+        char plate[9];
+        ReadTextLabel(plate, 9);
+        for (int i = 0; i < 8; i++)
+            if (plate[i] == '_' || plate[i] == 0)
+                plate[i] = ' ';
+        plate[8] = 0;
+        g_ca8978.Func_6f4000(g, (int)plate);
+        gScriptParams[0] = g;
+        StoreParameters(1);
+        return 0;
+    }
+    case 0xa0b: { // load scene at (x, y, z) facing heading (degrees), with the streaming timer disabled
+        CollectParameters(4);
+        CVector pos;
+        pos.x = *(float*)&gScriptParams[0];
+        pos.y = *(float*)&gScriptParams[1];
+        pos.z = *(float*)&gScriptParams[2];
+        float h = *(float*)&gScriptParams[3];
+        StreamingDisableTimer_f();
+        h = (float)(h * 3.1415927410125732 / 180.0);
+        Func_56be00_f(&pos, h);
+        LoadScene_f(&pos.x);
+        Func_57a920_f();
+        return 0;
+    }
+    case 0x9c8: // condition: flag 0xc3397c
+        UpdateCompareFlag(gFlag_c3397c_f);
+        return 0;
+    case 0x9e8: // ped (handle) byte +0x2f
+        CollectParameters(1);
+        gScriptParams[0] = *(unsigned char*)(gPedPool_f->AtHandle(gScriptParams[0]) + 0x2f);
+        StoreParameters(1);
+        return 0;
+    case 0x9e7: // condition: pad (param) +0x10e bit 5 clear
+        CollectParameters(1);
+        UpdateCompareFlag(~(GetPad_f(gScriptParams[0])[0x10e] >> 5) & 1);
+        return 0;
+    case 0x9f5: // param ? 0x4eed40 : 0x4eed50
+        CollectParameters(1);
+        if (gScriptParams[0])
+            Func_4eed40_f();
+        else
+            Func_4eed50_f();
+        return 0;
+    case 0x9f2: { // condition: decision maker (handle, type 7) index < 20 with its slot used
+        CollectParameters(1);
+        char r = 0;
+        unsigned i = GetScriptThingIndex_f2(gScriptParams[0], 7);
+        if (i <= 0x13) {
+            GetDecisionMakers_f2();
+            if (gDecisionMakerUsed_f[i])
+                r = 1;
+        }
+        UpdateCompareFlag(r);
+        return 0;
+    }
+    case 0xa03: // condition: 0x446950
+        UpdateCompareFlag((char)Func_446950_f() != 0);
+        return 0;
+    case 0xa0c: // condition: player (index) ped intelligence 0x61d4b0 non-null
+        CollectParameters(1);
+        UpdateCompareFlag(((CPedIntel2_f*)*(char**)(*(char**)gPlayers_f[gScriptParams[0]] + 0x47c))->Func_61d4b0() != 0);
+        return 0;
+    case 0xa09: { // ped (handle): param 1 ? 0x60bca0(0) : 0x60bcb0
+        CollectParameters(2);
+        CPed2_f* p = (CPed2_f*)gPedPool_f2->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1]) {
+            if (p)
+                p->Func_60bca0(0);
+        } else if (p) {
+            p->Func_60bcb0();
+        }
+        return 0;
+    }
+    case 0xa17: { // car generator (index) +0xd bit 3 = param 1 != 0
+        CollectParameters(2);
+        char* g = gCarGenerators_f[(unsigned short)gScriptParams[0]];
+        g[0xd] = g[0xd] & ~8 | (gScriptParams[1] != 0) << 3;
+        return 0;
+    }
     }
     unsigned label = kCases_47fef0[command - 2500];
+    if (label == 0x47ff63) // commands that do nothing
+        return 0;
     if (label != 0x4816c7)
         gta_missing_at(label, "ProcessCommands2500To2599 case");
     return -1;
@@ -228,7 +861,89 @@ void Func_5a0f00_482(int handle, unsigned char display); // 0x5a0f00
 
 struct CCamera_481 {
     void Fade(float seconds, short direction); // 0x5172f0
+    char Func_5174f0();                        // 0x5174f0 fading
+    void Func_518690(char a0, char a1, char a2); // 0x518690 fade colour
+    void Func_5188c0();                        // 0x5188c0
+    void Func_5188d0();                        // 0x5188d0
+    void Func_5180a0();                        // 0x5180a0
+    void Func_518640(CVector* p0, CVector* p1); // 0x518640
+    void Func_519060(CVector* v, short a, int mode); // 0x519060
 };
+// pools and callees of commands 300-699 (placeholder names unless the codebase names them)
+struct CPool_b3 { char* objects; unsigned char* flags; int size; };
+struct CPedPool_b3 : CPool_b3 { char* AtHandle(int h); }; // 0x4049e0
+struct CVehPool_b3 : CPool_b3 { char* AtHandle(int h); }; // 0x4049b0
+struct CObjPool_b3 : CPool_b3 { char* AtHandle(int h); }; // 0x46a0d0
+extern CPedPool_b3* gPedPool_b3; // 0xc018a8 (0x7c4 each)
+extern CVehPool_b3* gVehPool_b3; // 0xc018ac (0xa18 each)
+extern CObjPool_b3* gObjPool_b3; // 0xc018b4 (0x19c each)
+struct CMissionCleanup_b3 {
+    void Add(int handle, char type);    // 0x468700
+    void Remove(int handle, char type); // 0x46a570
+};
+extern CMissionCleanup_b3 gMissionCleanup_b3; // 0xb081a8
+extern char gUsedObjects_b3[][0x1c];          // 0xabc4e0: name (0x18), model id
+extern char* gModelInfos_b3[];                // 0xb12818
+extern char gPlayers_b3[2][0x190];            // 0xc100d0
+extern unsigned gTimeInMs_b3;                 // 0xc0fd74
+extern int gOnMissionFlagVar_b3;              // 0xabf01c (global variable offset)
+float FindGroundZFor2DCoord_b3(float x, float y); // 0x5829f0
+void  ForceWeatherNow_b3(short t);                // 0x75cb50
+void  Func_75cb70_b3();                           // 0x75cb70 release weather
+struct CPlayerInfo_b3 { void Func_561590(char on, float radius); }; // 0x561590 (MakePlayerSafe-like: on = safe)
+int   AddCarGenerator_b3(float x, float y, float z, float angle, int model, short c1, short c2,
+                         unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
+                         unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
+struct CCarGenerator_b3 {
+    char pad_0[0x1a];
+    unsigned short count; // +0x1a
+    char pad_1c[4];
+    void Func_6f40a0(); // 0x6f40a0 count 0
+    void SwitchOn();    // 0x6f4630
+};
+extern CCarGenerator_b3 gCarGenerators_b3[500]; // 0xca8a70
+void  AddToListA_b3(const CVector* pos, float r, int v); // 0x465030
+void  AddToListB_b3(const CVector* pos, float r, int v); // 0x465080
+CEntity* CreateObject_b3(int model, bool b);            // 0x5b9160
+void  ClearSpaceForMissionEntity_b3(const CVector* pos, CEntity* e); // 0x48bfe0
+void  WorldAdd_b3(void* e);                              // 0x57c410
+void  WorldRemove_b3(char* e);                           // 0x57c480
+struct CPathFind_b3 {
+    void SwitchRoadsInArea(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int c); // 0x456a60
+};
+extern CPathFind_b3 gPaths_b3; // 0x9e6a90
+void  Func_48b840_b3(char* ped);  // 0x48b840 char no longer needed
+void  Func_48bba0_b3(char* veh);  // 0x48bba0 car no longer needed
+void  Func_5a5520_b3(int blip);   // 0x5a5520 remove blip
+int   Func_59f940_b3(int handle); // 0x59f940 (result unused here, as in the original)
+int   Func_5a09f0_b3(unsigned char type, CVector pos, int unused, unsigned char display); // 0x5a09f0 (the original pushes a 5th: the script name)
+int   Func_5a0b70_b3(int type, int handle, int colour, int display, const char* name); // 0x5a0b70 blip for an entity
+void  Func_5a0ea0_b3(int blip, int scale);  // 0x5a0ea0
+void  Func_5a0f50_b3(int handle, char sprite); // 0x5a0f50
+static inline CVector* EntityPos_b3(char* e) { // matrix position or the placement's
+    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+}
+static inline int ModelParam_b3(int m) { return m < 0 ? *(int*)(gUsedObjects_b3[-m] + 0x18) : m; }
+static inline float GroundZ_b3(float x, float y, float z) { return z <= -100.0 ? FindGroundZFor2DCoord_b3(x, y) : z; }
+static inline float HeadingDeg_b3(float rad) { // radians to 0..360 degrees
+    float d = (float)(rad * 180.0 / 3.1415927410125732);
+    if (d < 0.0f)
+        d = (float)(d + 360.0);
+    if (360.0f < d)
+        d = (float)(d - 360.0);
+    return d;
+}
+static inline float HeadingRad_b3(float d) { // 0..360 degrees to radians
+    if (d < 0.0f)
+        d = (float)(d + 360.0);
+    if (360.0f < d)
+        d = (float)(d - 360.0);
+    return (float)(d * 3.1415927410125732 / 180.0);
+}
+template <class P> static inline int Handle_b3(P* pool, char* e, int size) {
+    int i = (e - pool->objects) / size;
+    return (i << 8) + pool->flags[i];
+}
 extern CCamera_481 gCamera_481;      // 0xbfc448
 extern char gFadeInAfterMission_abb8f7; // 0xabb8f7
 struct CPedPool_482 {
@@ -281,14 +996,174 @@ char CRunningScript::ProcessCommands300To399(int command) {
         CollectParameters(2);
         Func_5a0f00_482(gScriptParams[0], (unsigned char)gScriptParams[1]);
         return 0;
+    case 0x14b: { // create car generator (x, y, z, angle, model, colours, force, alarm, lock, delays) -> index
+        CollectParameters(12);
+        float x = *(float*)&gScriptParams[0], y = *(float*)&gScriptParams[1], z = *(float*)&gScriptParams[2];
+        if (!(z <= -100.0))
+            z = (float)(z + 0.014999999664723873);
+        gScriptParams[0] = AddCarGenerator_b3(x, y, z, *(float*)&gScriptParams[3], gScriptParams[4],
+                                              (unsigned short)gScriptParams[5], (unsigned short)gScriptParams[6],
+                                              (unsigned char)gScriptParams[7], (unsigned char)gScriptParams[8],
+                                              (unsigned char)gScriptParams[9], (unsigned short)gScriptParams[10],
+                                              (unsigned short)gScriptParams[11], 0, 1);
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x14c: { // switch car generator (index, count: 0 off, > 100 unlimited)
+        CollectParameters(2);
+        CCarGenerator_b3* g = &gCarGenerators_b3[(unsigned short)gScriptParams[0]];
+        int n = gScriptParams[1];
+        if (n == 0) {
+            g->Func_6f40a0();
+        } else if (n > 100) {
+            g->SwitchOn();
+        } else {
+            g->SwitchOn();
+            g->count = (unsigned short)n;
+        }
+        return 0;
+    }
+    case 0x15a: // restore camera
+        gCamera_481.Func_5180a0();
+        return 0;
+    case 0x15f: { // set fixed camera position (pos, rotation)
+        CollectParameters(6);
+        CVector pos, rot;
+        rot.x = *(float*)&gScriptParams[3];
+        rot.y = *(float*)&gScriptParams[4];
+        rot.z = *(float*)&gScriptParams[5];
+        pos.x = *(float*)&gScriptParams[0];
+        pos.y = *(float*)&gScriptParams[1];
+        pos.z = *(float*)&gScriptParams[2];
+        gCamera_481.Func_518640(&pos, &rot);
+        return 0;
+    }
+    case 0x160: { // point camera at point (x, y, z, mode)
+        CollectParameters(4);
+        CVector v;
+        v.x = *(float*)&gScriptParams[0];
+        v.y = *(float*)&gScriptParams[1];
+        v.z = GroundZ_b3(v.x, v.y, *(float*)&gScriptParams[2]);
+        gCamera_481.Func_519060(&v, (short)gScriptParams[3], 1);
+        return 0;
+    }
+    case 0x164: // remove blip
+        CollectParameters(1);
+        Func_5a5520_b3(gScriptParams[0]);
+        return 0;
+    case 0x169: // set fading colour (r, g, b)
+        CollectParameters(3);
+        gCamera_481.Func_518690((char)gScriptParams[0], (char)gScriptParams[1], (char)gScriptParams[2]);
+        return 0;
+    case 0x16b: // is fading
+        UpdateCompareFlag(gCamera_481.Func_5174f0() != 0);
+        return 0;
+    case 0x16c: case 0x16d: { // add restart point (x, y, z, heading, area): 0x16c list A, 0x16d list B
+        CollectParameters(5);
+        CVector v;
+        v.x = *(float*)&gScriptParams[0];
+        v.y = *(float*)&gScriptParams[1];
+        v.z = GroundZ_b3(v.x, v.y, *(float*)&gScriptParams[2]);
+        if (command == 0x16c)
+            AddToListA_b3(&v, *(float*)&gScriptParams[3], gScriptParams[4]);
+        else
+            AddToListB_b3(&v, *(float*)&gScriptParams[3], gScriptParams[4]);
+        return 0;
+    }
+    case 0x174: // get car heading -> degrees
+        CollectParameters(1);
+        *(float*)&gScriptParams[0] = HeadingDeg_b3(((CPlaceable*)gVehPool_b3->AtHandle(gScriptParams[0]))->GetHeading());
+        StoreParameters(1);
+        return 0;
+    case 0x175: { // set car heading (car, degrees)
+        CollectParameters(2);
+        char* veh = gVehPool_b3->AtHandle(gScriptParams[0]);
+        ((CPlaceable*)veh)->SetHeading(HeadingRad_b3(*(float*)&gScriptParams[1]));
+        ((CEntity*)veh)->UpdateRW();
+        return 0;
+    }
+    case 0x176: // get object heading -> degrees
+        CollectParameters(1);
+        *(float*)&gScriptParams[0] = HeadingDeg_b3(((CPlaceable*)gObjPool_b3->AtHandle(gScriptParams[0]))->GetHeading());
+        StoreParameters(1);
+        return 0;
+    case 0x177: { // set object heading (object, degrees), taken out of the world meanwhile
+        CollectParameters(2);
+        char* obj = gObjPool_b3->AtHandle(gScriptParams[0]);
+        WorldRemove_b3(obj);
+        ((CPlaceable*)obj)->SetHeading(HeadingRad_b3(*(float*)&gScriptParams[1]));
+        ((CEntity*)obj)->UpdateRW();
+        ((CEntity*)obj)->UpdateRwFrame();
+        WorldAdd_b3(obj);
+        return 0;
+    }
+    case 0x180: // set on-mission flag variable (a global variable's offset, read inline)
+        ip++;
+        gOnMissionFlagVar_b3 = *(unsigned short*)ip;
+        ip += 2;
+        return 0;
+    case 0x186: case 0x18a: { // 0x186: blip for car (handle); 0x18a: checkpoint blip at (x, y, z) -> blip
+        int blip;
+        if (command == 0x186) {
+            CollectParameters(1);
+            Func_59f940_b3(PeekIntParam());
+            blip = Func_5a0b70_b3(1, gScriptParams[0], 0, 3, name);
+        } else {
+            CollectParameters(3);
+            CVector v;
+            v.x = *(float*)&gScriptParams[0];
+            v.y = *(float*)&gScriptParams[1];
+            v.z = GroundZ_b3(v.x, v.y, *(float*)&gScriptParams[2]);
+            Func_59f940_b3(PeekIntParam());
+            blip = Func_5a09f0_b3(4, v, 5, 3);
+        }
+        Func_5a0ea0_b3(blip, 3);
+        gScriptParams[0] = blip;
+        StoreParameters(1);
+        return 0;
+    }
     }
     unsigned label = kCases_481890[command - 300];
+    if (label == 0x4818ed) // commands that do nothing
+        return 0;
     if (label != 0x4828b2)
         gta_missing_at(label, "ProcessCommands300To399 case");
     return -1;
 }
 
 void SetMaxWantedLevel_482(int level); // 0x57afc0
+struct CScriptHelp_b3 { void Func_469fd0(int pedType, int* model); }; // 0x469fd0 (on the script)
+struct CPedInit_b3 {
+    void* Func_5f9b50(int type, int model); // 0x5f9b50 CCivilianPed ctor
+    void* Func_5f9c50(int model);           // 0x5f9c50 CCopPed ctor
+    void* Func_5fa300(int type, int model); // 0x5fa300 (emergency ped ctor)
+};
+char* PedPoolNew_b3(unsigned size);         // 0x600990 CPed::operator new
+extern int gPopulationCounts_b3[];          // 0xc9bf7c
+int Func_6758b0_b3(char* veh, int seat);    // 0x6758b0
+struct CTaskSetPedInAsPassenger_b3 { // CTaskSimpleCarSetPedInAsPassenger (0x20 bytes)
+    CTaskSetPedInAsPassenger_b3(void* veh, int seat, int a2); // 0x66c0b0
+    ~CTaskSetPedInAsPassenger_b3();                           // 0x66c140
+    bool Vfunc7(void* ped);                                   // 0x671150 (ProcessPed)
+    char pad_0[0x1c];
+    char field_1c; // +0x1c
+    char pad_1d[3];
+};
+char* GetWeaponInfo_b3(int type, char skill); // 0x7771e0
+struct CPlayerPedW_b3 { int GetWantedLevel(); }; // 0x41cd20
+extern float gCarDensity_b3;                  // 0x9141a4
+struct CText_b3 { char* Get(const char* key); }; // 0x6cda20
+extern CText_b3 gText_b3;                        // 0x949960
+extern char gPrevBrief_b3;                       // 0xabb9fa
+void Func_6cbe50_b3(const char* text, int n1, unsigned short time, int flag, int n2, int n3, int n4, int n5, int n6,
+                    bool prev); // 0x6cbe50 (cdecl)
+// the current weapon of a ped set to slot (players: their chosen weapon)
+static void SetCurrentWeapon_b3(CPed* ped, int slot) {
+    if (ped->IsPlayer())
+        *(char*)(*(char**)((char*)ped + 0x480) + 0x20) = (char)slot;
+    else
+        ped->Func_6025c0(slot);
+}
 // commands 400-499; written lazily: a command not written yet stops at its original case label
 // 0x4829e0
 char CRunningScript::ProcessCommands400To499(int command) {
@@ -312,6 +1187,164 @@ char CRunningScript::ProcessCommands400To499(int command) {
         CollectParameters(1);
         SetMaxWantedLevel_482(gScriptParams[0]);
         return 0;
+    case 0x1b2: { // give char weapon (ped, type, ammo)
+        CollectParameters(3);
+        CPed* ped = (CPed*)gPedPool_b3->AtHandle(gScriptParams[0]);
+        int slot = ped->GiveWeapon(gScriptParams[1], gScriptParams[2], 1);
+        if (ped->IsPlayer()) {
+            *(char*)(*(char**)((char*)ped + 0x480) + 0x20) = (char)slot;
+            return 0;
+        }
+        ped->Func_6025c0(slot);
+        char* p = (char*)ped;
+        if ((*(unsigned*)(p + 0x46c) & 0x100) && *(int*)(p + 0x58c)) {
+            char* wi = GetWeaponInfo_b3(*(int*)(p + 0x5a0 + *(char*)(p + 0x718) * 0x1c), 1);
+            ped->Func_5ff6a0(*(int*)(wi + 0xc));
+        }
+        return 0;
+    }
+    case 0x1b4: // set player control (player, on): makes the player safe when off
+        CollectParameters(2);
+        ((CPlayerInfo_b3*)gPlayers_b3[gScriptParams[0]])->Func_561590(gScriptParams[1] ? 0 : 1, 10.0f);
+        return 0;
+    case 0x1b6: // force weather now
+        CollectParameters(1);
+        ForceWeatherNow_b3((short)(unsigned short)gScriptParams[0]);
+        return 0;
+    case 0x1b7: // release weather
+        Func_75cb70_b3();
+        return 0;
+    case 0x1b9: { // set current char weapon (ped, type; 0 unarmed)
+        CollectParameters(2);
+        CPed* ped = (CPed*)gPedPool_b3->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1] == 0) {
+            SetCurrentWeapon_b3(ped, 0);
+            return 0;
+        }
+        for (int i = 0; i < 13; i++)
+            if (*(int*)((char*)ped + 0x5a0 + i * 0x1c) == gScriptParams[1])
+                SetCurrentWeapon_b3(ped, i);
+        return 0;
+    }
+    case 0x1bb: { // get object coordinates
+        CollectParameters(1);
+        CVector* v = EntityPos_b3(gObjPool_b3->AtHandle(gScriptParams[0]));
+        *(CVector*)gScriptParams = *v;
+        StoreParameters(3);
+        return 0;
+    }
+    case 0x1bc: { // set object coordinates (object, x, y, z)
+        CollectParameters(4);
+        CEntity* obj = (CEntity*)gObjPool_b3->AtHandle(gScriptParams[0]);
+        CVector v;
+        v.x = *(float*)&gScriptParams[1];
+        v.y = *(float*)&gScriptParams[2];
+        v.z = GroundZ_b3(v.x, v.y, *(float*)&gScriptParams[3]);
+        obj->Vfunc14(*(int*)&v.x, *(int*)&v.y, *(int*)&v.z, 0); // slot 14: teleport (pos by value, 0)
+        ClearSpaceForMissionEntity_b3(&v, obj);
+        return 0;
+    }
+    case 0x1bd: // get game timer
+        gScriptParams[0] = gTimeInMs_b3;
+        StoreParameters(1);
+        return 0;
+    case 0x1c0: // store wanted level (player)
+        CollectParameters(1);
+        gScriptParams[0] = (*(CPlayerPedW_b3**)gPlayers_b3[gScriptParams[0]])->GetWantedLevel();
+        StoreParameters(1);
+        return 0;
+    case 0x1c2: // mark char as no longer needed
+        CollectParameters(1);
+        Func_48b840_b3(gPedPool_b3->AtHandle(gScriptParams[0]));
+        if (missionCleanup)
+            gMissionCleanup_b3.Remove(gScriptParams[0], 2);
+        return 0;
+    case 0x1c3: // mark car as no longer needed
+        CollectParameters(1);
+        Func_48bba0_b3(gVehPool_b3->AtHandle(gScriptParams[0]));
+        if (missionCleanup)
+            gMissionCleanup_b3.Remove(gScriptParams[0], 1);
+        return 0;
+    case 0x1c5: // don't remove char (out of the mission cleanup)
+        CollectParameters(1);
+        gMissionCleanup_b3.Remove(gScriptParams[0], 2);
+        return 0;
+    case 0x1c7: // don't remove object
+        CollectParameters(1);
+        gMissionCleanup_b3.Remove(gScriptParams[0], 3);
+        return 0;
+    case 0x1c8: { // create char as passenger (car, ped type, model, seat; < 0 any) -> ped handle
+        CollectParameters(4);
+        char* veh = gVehPool_b3->AtHandle(gScriptParams[0]);
+        ((CScriptHelp_b3*)this)->Func_469fd0(gScriptParams[1], &gScriptParams[2]);
+        int type = gScriptParams[1];
+        char* m;
+        char* ped;
+        if (type == 6) {
+            m = PedPoolNew_b3(0x7c4);
+            ped = m ? (char*)((CPedInit_b3*)m)->Func_5f9c50(gScriptParams[2]) : 0;
+        } else if (type == 0x12 || type == 0x13) {
+            m = PedPoolNew_b3(0x79c);
+            ped = m ? (char*)((CPedInit_b3*)m)->Func_5fa300(type, gScriptParams[2]) : 0;
+        } else {
+            m = PedPoolNew_b3(0x79c);
+            ped = m ? (char*)((CPedInit_b3*)m)->Func_5f9b50(type, gScriptParams[2]) : 0;
+        }
+        ((CPed*)ped)->SetCharCreatedBy(2);
+        *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
+        if (*(unsigned char*)(veh + 0x429) & 2)
+            *(unsigned*)(ped + 0x46c) &= 0xffffdfff;
+        int seat = 0;
+        if (gScriptParams[3] >= 0)
+            seat = Func_6758b0_b3(veh, gScriptParams[3]);
+        {
+            CTaskSetPedInAsPassenger_b3 t(veh, seat, 0);
+            t.field_1c = 1;
+            t.Vfunc7(ped);
+        }
+        gPopulationCounts_b3[0]++;
+        WorldAdd_b3(ped);
+        gScriptParams[0] = Handle_b3(gPedPool_b3, ped, 0x7c4);
+        StoreParameters(1);
+        if (missionCleanup)
+            gMissionCleanup_b3.Add(gScriptParams[0], 2);
+        return 0;
+    }
+    case 0x1e4: { // print with number now (text label, number, time, flag)
+        char label[8];
+        ReadTextLabel(label, 8);
+        char* text = gText_b3.Get(label);
+        CollectParameters(3);
+        Func_6cbe50_b3(text, gScriptParams[1], (unsigned short)gScriptParams[2], gScriptParams[0], -1, -1, -1, -1, -1,
+                       gPrevBrief_b3 != 0);
+        gPrevBrief_b3 = 1;
+        return 0;
+    }
+    case 0x1e8: { // switch roads back to original in box (x1, y1, z1, x2, y2, z2)
+        CollectParameters(6);
+        float x1 = *(float*)&gScriptParams[0], y1 = *(float*)&gScriptParams[1], z1 = *(float*)&gScriptParams[2];
+        float x2 = *(float*)&gScriptParams[3], y2 = *(float*)&gScriptParams[4], z2 = *(float*)&gScriptParams[5];
+        if (x2 < x1) { float t = x1; x1 = x2; x2 = t; }
+        if (y2 < y1) { float t = y1; y1 = y2; y2 = t; }
+        if (z2 < z1) { float t = z1; z1 = z2; z2 = t; }
+        gPaths_b3.SwitchRoadsInArea(x1, x2, y1, y2, z1, z2, 1, 1, 0);
+        return 0;
+    }
+    case 0x1eb: // set car density multiplier
+        CollectParameters(1);
+        gCarDensity_b3 = *(float*)&gScriptParams[0];
+        return 0;
+    case 0x1f3: { // is car in air proper: no contact with a building or vehicle
+        CollectParameters(1);
+        char* veh = gVehPool_b3->AtHandle(gScriptParams[0]);
+        char inAir = 1;
+        unsigned char n = *(unsigned char*)(veh + 0xb9);
+        for (char** e = (char**)(veh + 0xbc); n; n--, e++)
+            if (*e && ((*(unsigned char*)(*e + 0x36) & 7) == 1 || (*(unsigned char*)(*e + 0x36) & 7) == 2))
+                inAir = 0;
+        UpdateCompareFlag(inAir);
+        return 0;
+    }
     }
     unsigned label = kCases_4829e0[command - 400];
     if (label != 0x483612)
@@ -340,6 +1373,32 @@ int GetActualPickupIndex_492(int handle);          // 0x4596a0 (result unused he
 int GenerateNewPickup_492(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
                           bool forced, const char* name); // 0x45b650
 extern char gPlayers_483[2][0x190]; // 0xc100d0
+struct CScriptModels_b3 {
+    void Add(int model, unsigned short id, int a);       // 0x475cb0
+    bool Func_475d10(int model, int id, int a); // 0x475d10 removed from the script's list (and unused)
+};
+extern CScriptModels_b3 gScriptModels_b3;     // 0xabff18
+void RequestModel_b3(int id, int flags);      // 0x408b00
+void ClearModelFlag4_b3(int id);              // 0x40a130
+extern char gModelLoadState_b3[];             // 0x95c8b0 (0x14 per model: CStreamingInfo load state)
+void Func_40c3c0_b3(int slot, const char* name, int flags); // 0x40c3c0 request special model (slot + 0x122)
+char Func_4081e0_b3(int slot);                // 0x4081e0 special model loaded
+float GetRandomNumberInRange_b3(float lo, float hi); // 0x41cc40
+int  RandomRange_b3(int lo, int hi);          // 0x407320
+bool RemoveFromList_b3(int v);                // 0x458f50 pickup collected (the handle's)
+void RemovePickup_b3(int handle);             // 0x45ba60
+void Func_5fa550_b3(unsigned short a0, int a1, int a2, int a3); // 0x5fa550 (cdecl)
+struct CPathFind2_b3 { void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7); }; // 0x456ce0 ped roads in area
+extern CPathFind2_b3 gPaths2_b3; // 0x9e6a90
+void* TaskNew_b3(unsigned size); // 0x639c00
+struct CTaskDie_b3 { void* Ctor(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); }; // 0x652310 CTaskComplexDie ctor
+struct CEventScriptCommand_b3 { // on the stack
+    CEventScriptCommand_b3(int a, void* task, bool b); // 0x4b82d0
+    ~CEventScriptCommand_b3();                        // 0x4b8320
+    char pad_0[0x18];
+};
+struct CEventGroup_b3 { void* Add(void* e, bool b); }; // 0x4b2b30
+int Func_57d1a0_b3(CPed* ped); // 0x57d1a0 the player index
 // commands 500-599; written lazily: a command not written yet stops at its original case label
 // 0x483770
 char CRunningScript::ProcessCommands500To599(int command) {
@@ -379,13 +1438,116 @@ char CRunningScript::ProcessCommands500To599(int command) {
         StoreParameters(1);
         return 0;
     }
+    case 0x208: // generate random float in range (lo, hi)
+        CollectParameters(2);
+        *(float*)&gScriptParams[0] = GetRandomNumberInRange_b3(*(float*)&gScriptParams[0], *(float*)&gScriptParams[1]);
+        StoreParameters(1);
+        return 0;
+    case 0x209: // generate random int in range (lo, hi)
+        CollectParameters(2);
+        gScriptParams[0] = RandomRange_b3(gScriptParams[0], gScriptParams[1]);
+        StoreParameters(1);
+        return 0;
+    case 0x20d: { // car up vector z >= 0 (as the original tests it)
+        CollectParameters(1);
+        float z = *(float*)(*(char**)(gVehPool_b3->AtHandle(gScriptParams[0]) + 0x14) + 0x28);
+        UpdateCompareFlag(0.0f < z || 0.0f == z);
+        return 0;
+    }
+    case 0x214: // has pickup been collected
+        CollectParameters(1);
+        UpdateCompareFlag(RemoveFromList_b3(gScriptParams[0]) != 0);
+        return 0;
+    case 0x215: // remove pickup
+        CollectParameters(1);
+        RemovePickup_b3(gScriptParams[0]);
+        return 0;
+    case 0x223: { // set char health (ped, health; 0 kills)
+        CollectParameters(2);
+        char* ped = gPedPool_b3->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1] == 0) {
+            void* m = TaskNew_b3(0x28);
+            void* t = m ? ((CTaskDie_b3*)m)->Ctor(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0) : 0;
+            CEventScriptCommand_b3 ev(3, t, false);
+            ((CEventGroup_b3*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, false);
+            return 0;
+        }
+        if (((CPed*)ped)->IsPlayer()) {
+            int h = *(unsigned char*)(gPlayers_b3[Func_57d1a0_b3((CPed*)ped)] + 0x14f);
+            if (h >= gScriptParams[1])
+                h = gScriptParams[1];
+            *(float*)(ped + 0x540) = (float)h;
+            return 0;
+        }
+        *(float*)(ped + 0x540) = (float)gScriptParams[1];
+        if (*(float*)(ped + 0x544) == 100.0)
+            *(float*)(ped + 0x544) = (float)gScriptParams[1];
+        return 0;
+    }
+    case 0x22b: { // switch ped roads back to original in box (x1, y1, z1, x2, y2, z2)
+        CollectParameters(6);
+        float x1 = *(float*)&gScriptParams[0], y1 = *(float*)&gScriptParams[1], z1 = *(float*)&gScriptParams[2];
+        float x2 = *(float*)&gScriptParams[3], y2 = *(float*)&gScriptParams[4], z2 = *(float*)&gScriptParams[5];
+        if (x2 < x1) { float t = x1; x1 = x2; x2 = t; }
+        if (y2 < y1) { float t = y1; y1 = y2; y2 = t; }
+        if (z2 < z1) { float t = z1; z1 = z2; z2 = t; }
+        gPaths2_b3.Func_456ce0(x1, x2, y1, y2, z1, z2, 1, 0);
+        return 0;
+    }
+    case 0x237: // (u16, 3 ints) to 0x5fa550 (gang weapons / models)
+        CollectParameters(4);
+        Func_5fa550_b3((unsigned short)gScriptParams[0], gScriptParams[1], gScriptParams[2], gScriptParams[3]);
+        return 0;
+    case 0x23c: { // load special character (slot, name, lower-cased)
+        CollectParameters(1);
+        gScriptParams[0]--;
+        char name[8];
+        ReadTextLabel(name, 8);
+        for (int i = 0; i < 8; i++)
+            if (name[i] >= 'A' && name[i] <= 'Z')
+                name[i] += 0x20;
+        Func_40c3c0_b3(gScriptParams[0], name, 0xc);
+        gScriptModels_b3.Add(gScriptParams[0] + 0x122, 2, (int)this);
+        return 0;
+    }
+    case 0x23d: // has special character loaded (slot)
+        CollectParameters(1);
+        gScriptParams[0]--;
+        UpdateCompareFlag(Func_4081e0_b3(gScriptParams[0]) != 0);
+        return 0;
+    case 0x247: { // request model
+        CollectParameters(1);
+        int m = ModelParam_b3(gScriptParams[0]);
+        RequestModel_b3(m, 0xc);
+        gScriptModels_b3.Add(m, 2, (int)this);
+        return 0;
+    }
+    case 0x248: // has model loaded
+        CollectParameters(1);
+        UpdateCompareFlag(gModelLoadState_b3[ModelParam_b3(gScriptParams[0]) * 0x14] == 1);
+        return 0;
+    case 0x249: { // mark model as no longer needed
+        CollectParameters(1);
+        int m = ModelParam_b3(gScriptParams[0]);
+        if (gScriptModels_b3.Func_475d10(m, 2, (int)this))
+            ClearModelFlag4_b3(m);
+        return 0;
+    }
+    case 0x256: // is player playing (player)
+        CollectParameters(1);
+        UpdateCompareFlag(gPlayers_b3[gScriptParams[0]][0xdc] == 0);
+        return 0;
     }
     unsigned label = kCases_483770[command - 500];
+    if (label == 0x483803) // commands that do nothing
+        return 0;
     if (label != 0x484651)
         gta_missing_at(label, "ProcessCommands500To599 case");
     return -1;
 }
 short FindGarageIndex_485(const char* name); // 0x44a550
+void Func_40c440_b3(int slot); // 0x40c440 special model released
+typedef void* (__thiscall* ModelInfoVfunc_b3)(char* mi);
 void  SetGarageFlag2_485(short i);           // 0x44aba0
 
 // commands 600-699; written lazily: a command not written yet stops at its original case label
@@ -415,14 +1577,180 @@ char CRunningScript::ProcessCommands600To699(int command) {
             SetGarageFlag2_485(g);
         return 0;
     }
+    case 0x296: // unload special character (slot)
+        CollectParameters(1);
+        gScriptParams[0]--;
+        if (gScriptModels_b3.Func_475d10(gScriptParams[0] + 0x122, 2, (int)this))
+            Func_40c440_b3(gScriptParams[0]);
+        return 0;
+    case 0x29b: { // create object no offset (model, x, y, z) -> object handle
+        CollectParameters(4);
+        int model = ModelParam_b3(gScriptParams[0]);
+        char* mi = gModelInfos_b3[model];
+        mi[0xc] = (char)0xff;
+        char* obj = (char*)CreateObject_b3(model, false);
+        obj[0x13c] = !external && brainType == 0xff ? 2 : 6;
+        CVector v;
+        v.x = *(float*)&gScriptParams[1];
+        v.y = *(float*)&gScriptParams[2];
+        v.z = GroundZ_b3(v.x, v.y, *(float*)&gScriptParams[3]);
+        ((CPlaceable*)obj)->SetPosn(v.x, v.y, v.z);
+        ((CPlaceable*)obj)->SetOrientation(0.0f, 0.0f, 0.0f);
+        ((CEntity*)obj)->UpdateRW();
+        ((CEntity*)obj)->UpdateRwFrame();
+        if (((ModelInfoVfunc_b3)(*(void***)mi)[3])(mi))
+            ((CEntity*)obj)->Func_542a40();
+        ClearSpaceForMissionEntity_b3(&v, (CEntity*)obj);
+        WorldAdd_b3(obj);
+        gScriptParams[0] = Handle_b3(gObjPool_b3, obj, 0x19c);
+        StoreParameters(1);
+        if (missionCleanup)
+            gMissionCleanup_b3.Add(gScriptParams[0], 3);
+        return 0;
+    }
+    case 0x2a3: // widescreen (on / off)
+        CollectParameters(1);
+        if (gScriptParams[0])
+            gCamera_481.Func_5188c0();
+        else
+            gCamera_481.Func_5188d0();
+        return 0;
+    case 0x2a7: case 0x2a8: { // sprite blip for contact point / short range sprite blip (x, y, z, sprite) -> blip
+        CollectParameters(4);
+        CVector v;
+        v.x = *(float*)&gScriptParams[0];
+        v.y = *(float*)&gScriptParams[1];
+        v.z = GroundZ_b3(v.x, v.y, *(float*)&gScriptParams[2]);
+        Func_59f940_b3(PeekIntParam());
+        int blip = command == 0x2a7 ? Func_5a09f0_b3(5, v, 2, 3) : Func_5a09f0_b3(4, v, 5, 3);
+        Func_5a0f50_b3(blip, (char)gScriptParams[3]);
+        gScriptParams[0] = blip;
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x2a9: { // set char only damaged by player (ped, on): flag 0x400000 at +0x40
+        CollectParameters(2);
+        unsigned* f = (unsigned*)(gPedPool_b3->AtHandle(gScriptParams[0]) + 0x40);
+        if (gScriptParams[1])
+            *f |= 0x400000;
+        else
+            *f &= 0xffbfffff;
+        return 0;
+    }
+    case 0x2ab: { // set char proofs (ped, bullet, fire, explosion, collision, melee): flags at +0x40
+        CollectParameters(6);
+        unsigned* f = (unsigned*)(gPedPool_b3->AtHandle(gScriptParams[0]) + 0x40);
+        static const unsigned bits[5] = {0x40000, 0x80000, 0x800000, 0x100000, 0x200000};
+        for (int i = 0; i < 5; i++)
+            if (gScriptParams[1 + i])
+                *f |= bits[i];
+            else
+                *f &= ~bits[i];
+        return 0;
+    }
     }
     unsigned label = kCases_484790[command - 600];
+    if (label == 0x4847cb) // commands that do nothing
+        return 0;
     if (label != 0x484de7)
         gta_missing_at(label, "ProcessCommands600To699 case");
     return -1;
 }
 
 void SetStatValue_485(unsigned short stat, float v); // 0x570900
+// pools and callees of commands 700-999 (placeholder names unless the codebase names them)
+struct CPedPool_c7 { char* AtHandle(int h); };     // 0x4049e0
+struct CVehPool_c7 { char* AtHandle(int h); char* objects; unsigned char* flags; }; // 0x4049b0
+struct CObjPool_c7 { char* AtHandle(int h); };     // 0x46a0d0
+extern CPedPool_c7* gPedPool_c7;                   // 0xc018a8 (0x7c4 each)
+extern CVehPool_c7* gVehPool_c7;                   // 0xc018ac (0xa18 each)
+extern CObjPool_c7* gObjPool_c7;                   // 0xc018b4 (0x19c each)
+extern char gUsedObjects_c7[][0x1c];               // 0xabc4e0: name (0x18), model id
+float FindGroundZFor2DCoord_c7(float x, float y);  // 0x5829f0
+short FindGarageIndex_c7(const char* name);        // 0x44a550
+bool  IsGarageDoorState1Or4_c7(short i);           // 0x44abf0
+void  UpdateObjectList_c7(char* obj, char remove); // 0x486690
+void  SetGarageType_c7(short i, unsigned char type); // 0x44a5a0 (the original pushes a third 0)
+struct CText_c7 { char* Get(const char* key); };    // 0x6cda20
+extern CText_c7 gText_c7;                           // 0x949960
+void  Func_594cb0_c7(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0 help message
+void  Func_6cb890_c7(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
+void  Func_6cc460_c7(const char* text);            // 0x6cc460
+void  Func_583470_c7(CVector* centre, float radius, bool a3); // 0x583470 clear area
+struct CCamera_c7 { void Func_518230(); };          // 0x518230
+extern CCamera_c7 gCamera_c7;                       // 0xbfc448
+extern char gHelpFlag_abbe27_c7;                    // 0xabbe27
+extern char gHelpFlag_abbe28_c7;                    // 0xabbe28
+extern char gHelpFlag_abb9fa_c7;                    // 0xabb9fa
+extern unsigned short gScriptTextIndex_c7;          // 0xabc4d8
+extern char gScriptText_c7[][0x44];                 // 0xb08d40 (script text lines)
+extern char gPlayers_c7[2][0x190];                  // 0xc100d0
+extern float gPopulationScale_c7;                   // 0x945cb0
+void Func_4e0010_c7(const char* name);              // 0x4e0010 (load cutscene)
+void Func_5cc460_c7();                              // 0x5cc460
+bool Func_5cb480_c7();                              // 0x5cb480
+void Func_4e0060_c7();                              // 0x4e0060
+struct CPedIntel_c7 { void Func_61da30(bool setDefault); }; // 0x61da30 flushes tasks and events at once
+void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
+char* FindPlayerPed_c7(int player);                 // 0x560ee0 (-1: the current player)
+struct CSurfaceInfos_c7 { int Func_576ed0(int s); }; // 0x576ed0 (flag bit 0 of surface s)
+extern CSurfaceInfos_c7 gSurfaceInfos_c7;           // 0xc0c750
+struct CWeapon_c7 { bool Func_76dcb0(); };          // 0x76dcb0
+extern char gField_c33994_c7;                       // 0xc33994
+extern char gField_c33997_c7;                       // 0xc33997
+extern short gFlashHudObject_c7;                    // 0xc36300
+void Func_6cbe50_c7(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6,
+                    bool flag);                     // 0x6cbe50 (print with numbers, big)
+void IncrementStat_c7(unsigned short stat, float v); // 0x572cd0
+struct CAudio_c7 {
+    void Func_514250(int track);  // 0x514250
+    void Func_513320(char a);     // 0x513320
+    void Func_513430(int slot, int id); // 0x513430
+    char Func_513440(int slot);   // 0x513440
+    void Func_513450(int slot);   // 0x513450
+    bool Func_513460(int slot);   // 0x513460
+};
+void SuspendCounter_c7();                           // 0x57a7e0
+void ResumeCounter_c7();                            // 0x57a810
+void LoadAllRequestedModels_c7(bool onlyPriority);  // 0x40fc00
+void Func_57fea0_c7();                              // 0x57fea0
+extern CAudio_c7 gAudio_c7;                         // 0x93c998
+int  FindTxdSlot_c7(const char* name);              // 0x765ea0
+int  AddTxdSlot_c7(const char* name);               // 0x7662c0
+bool LoadTxd_c7(int slot, const char* path);        // 0x7666f0
+void AddTxdRef_c7(int slot);                        // 0x766060
+void PushCurrentTxd_c7();                           // 0x765cd0
+void SetCurrentTxd_c7(int slot);                    // 0x766020
+void PopCurrentTxd_c7();                            // 0x765ce0
+void Func_46ab90_c7();                              // 0x46ab90 (the script txd released)
+struct CMissionEntities_c7 {
+    void Add(int handle, char type);    // 0x468700
+    void Remove(int handle, char type); // 0x46a570
+};
+extern CMissionEntities_c7 gMissionEntities_c7;     // 0xb081a8
+struct CSprite_c7 { void Func_7569b0(const char* name); void* texture; }; // 0x7569b0 set texture
+extern CSprite_c7 gScriptSprites_c7[];              // 0xb0c4bc
+struct CGarage_c7 { void Func_44ac60(); char b[0xd8]; }; // 0x44ac60
+extern CGarage_c7 gGarages_c7[];                    // 0x9e3ac0
+void RemovePed_c7(char* ped);                       // 0x48b780
+char* FindPedGroupOf_c7(CPed* ped);                 // 0x6139f0
+struct CGroupMembers_c7 { // (group + 8)
+    bool IsFollower(CPed* p);  // 0x6120f0
+    void Func_616d30(CPed* p); // 0x616d30
+};
+void RemoveReferencesToDeletedObject_c7(CEntity* e); // 0x57e7e0
+extern int gPopulationCounts_c7[];                  // 0xc9bf7c
+extern int gScreenWidth_c7;                         // 0xca3db0
+extern int gScreenHeight_c7;                        // 0xca3db4
+extern unsigned short gScriptRectIndex_c7;          // 0xabc4cc
+extern char gScriptRects_c7[][0x3c];                // 0xb0a6c0 (script drawn rectangles / sprites)
+void  Func_57def0_c7(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
+                     bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57def0
+void  Func_57e170_c7(int model, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out); // 0x57e170
+static inline CVector* EntityPos_c7(char* e) { // matrix position or the placement's
+    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+}
+static inline int ModelParam_c7(int m) { return m < 0 ? *(int*)(gUsedObjects_c7[-m] + 0x18) : m; }
 // commands 700-799; written lazily: a command not written yet stops at its original case label
 // 0x484e70
 char CRunningScript::ProcessCommands700To799(int command) {
@@ -446,8 +1774,101 @@ char CRunningScript::ProcessCommands700To799(int command) {
         CollectParameters(1);
         SetStatValue_485(1, (float)gScriptParams[0]);
         return 0;
+    case 0x2fa: { // change garage type (name, type)
+        char name[8];
+        ReadTextLabel(name, 8);
+        short g = FindGarageIndex_c7(name);
+        CollectParameters(1);
+        if (g >= 0)
+            SetGarageType_c7(g, (unsigned char)gScriptParams[0]);
+        return 0;
+    }
+    case 0x2bf: { // car (handle) +0x40 flag 0x100, or model 0x21b with +0x7d4 below 1 on a surface with flag bit 0
+        CollectParameters(1);
+        char* v = gVehPool_c7->AtHandle(gScriptParams[0]);
+        char r = 0;
+        if (v) {
+            if (*(unsigned*)(v + 0x40) & 0x100)
+                r = 1;
+            else if (*(short*)(v + 0x22) == 0x21b && 1.0f > *(float*)(v + 0x7d4) &&
+                     (char)gSurfaceInfos_c7.Func_576ed0(*(unsigned char*)(v + 0x747)))
+                r = 1;
+        }
+        UpdateCompareFlag(r);
+        return 0;
+    }
+    case 0x2d8: { // char (handle) current weapon is (type); 0x38 also when the slot's 0x76dcb0 holds
+        CollectParameters(2);
+        char* ped = gPedPool_c7->AtHandle(gScriptParams[0]);
+        char* w = ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c;
+        char r = 0;
+        if (gScriptParams[1] == 0x38 && ((CWeapon_c7*)w)->Func_76dcb0())
+            r = 1;
+        else if (*(int*)w == gScriptParams[1])
+            r = 1;
+        UpdateCompareFlag(r);
+        return 0;
+    }
+    case 0x2ff: case 0x302: case 0x308: { // print big with 3 / 4 / 6 numbers (key, numbers.., time, style)
+        char key[8];
+        ReadTextLabel(key, 8);
+        char* text = gText_c7.Get(key);
+        int n = command == 0x2ff ? 3 : command == 0x302 ? 4 : 6;
+        CollectParameters((short)(n + 2));
+        int v[6] = {-1, -1, -1, -1, -1, -1};
+        for (int k = 0; k < n; k++)
+            v[k] = gScriptParams[k];
+        Func_6cbe50_c7(text, gScriptParams[n], (unsigned short)gScriptParams[n + 1], v[0], v[1], v[2], v[3], v[4], v[5],
+                       gHelpFlag_abb9fa_c7 != 0);
+        gHelpFlag_abb9fa_c7 = 1;
+        return 0;
+    }
+    case 0x30c: // increment stat 0 by (int)
+        CollectParameters(1);
+        IncrementStat_c7(0, (float)gScriptParams[0]);
+        return 0;
+    case 0x2f6: case 0x2f7: { // sin / cos of degrees
+        CollectParameters(1);
+        float a = (float)(*(float*)&gScriptParams[0] * 3.1415927410125732 / 180.0);
+        *(float*)&gScriptParams[0] = (float)(command == 0x2f6 ? sin(a) : cos(a));
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x317: // increment stat 0x92 by 1
+        IncrementStat_c7(0x92, 1.0f);
+        return 0;
+    case 0x2e0: { // char (handle) flag +0x46e bit 0
+        CollectParameters(1);
+        char* ped = gPedPool_c7->AtHandle(gScriptParams[0]);
+        UpdateCompareFlag((ped[0x46e] & 1) != 0);
+        return 0;
+    }
+    case 0x2e2: // char (handle) byte +0x71a
+        CollectParameters(2);
+        gPedPool_c7->AtHandle(gScriptParams[0])[0x71a] = (char)gScriptParams[1];
+        return 0;
+    case 0x2eb: // camera 0x518230 (restore jumpcut)
+        gCamera_c7.Func_518230();
+        return 0;
+    case 0x2e4: { // load cutscene (name)
+        char name[8];
+        ReadTextLabel(name, 8);
+        Func_4e0010_c7(name);
+        return 0;
+    }
+    case 0x2e7: // 0x5cc460 (cutscene)
+        Func_5cc460_c7();
+        return 0;
+    case 0x2e9: // 0x5cb480 (cutscene)
+        UpdateCompareFlag(Func_5cb480_c7());
+        return 0;
+    case 0x2ea: // 0x4e0060 (cutscene)
+        Func_4e0060_c7();
+        return 0;
     }
     unsigned label = kCases_484e70[command - 700];
+    if (label == 0x484f0d) // commands that do nothing
+        return 0;
     if (label != 0x486393)
         gta_missing_at(label, "ProcessCommands700To799 case");
     return -1;
@@ -556,6 +1977,210 @@ char CRunningScript::ProcessCommands800To899(int command) {
     case 0x373: // camera directly behind the player
         gCamera_488.SetCameraDirectlyBehindForFollowPed();
         return 0;
+    case 0x32b: { // create pickup with ammo (model, type, ammo, x, y, z) -> handle
+        CollectParameters(6);
+        int model = ModelParam_c7(gScriptParams[0]);
+        float x = *(float*)&gScriptParams[3], y = *(float*)&gScriptParams[4], z = *(float*)&gScriptParams[5];
+        if (z <= -100.0)
+            z = FindGroundZFor2DCoord_c7(x, y) + 0.5;
+        GetActualPickupIndex_492(PeekIntParam());
+        gScriptParams[0] = GenerateNewPickup_492(x, y, z, (short)model, (unsigned char)gScriptParams[1], gScriptParams[2], 0, false, 0);
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x34d: { // rotate object (object, target heading, step, collision check): true once at the target
+        CollectParameters(4);
+        CEntity* obj = (CEntity*)gObjPool_c7->AtHandle(gScriptParams[0]);
+        float h = (float)(obj->GetHeading() * 180.0 / 3.1415927410125732);
+        if (h < 0.0f)
+            h = (float)(h + 360.0);
+        float target = *(float*)&gScriptParams[1], step = *(float*)&gScriptParams[2];
+        if (target == h) {
+            UpdateCompareFlag(1);
+            return 0;
+        }
+        float cw = target - h;
+        if (cw < 0.0f)
+            cw = (float)(cw + 360.0);
+        float ccw = h - target;
+        if (ccw < 0.0f)
+            ccw = (float)(ccw + 360.0);
+        float nh;
+        if (cw < ccw)
+            nh = step > cw ? target : h + step;
+        else
+            nh = step > ccw ? target : h - step;
+        if (gScriptParams[3])
+            gta_missing_at(0x4872ab, "rotate object: collision check");
+        obj->SetHeading((float)(nh * 3.1415927410125732 / 180.0));
+        obj->UpdateRW();
+        obj->UpdateRwFrame();
+        UpdateCompareFlag(nh == target);
+        return 0;
+    }
+    case 0x363: { // object of a model nearest (x, y, z) within r: visible on / off (param 6)
+        CollectParameters(6);
+        CVector p;
+        p.x = *(float*)&gScriptParams[0];
+        p.y = *(float*)&gScriptParams[1];
+        p.z = *(float*)&gScriptParams[2];
+        if (p.z <= -100.0)
+            p.z = FindGroundZFor2DCoord_c7(p.x, p.y);
+        float r = *(float*)&gScriptParams[3];
+        float best = r + r;
+        char* nearest = 0;
+        int model = ModelParam_c7(gScriptParams[4]);
+        short n;
+        CEntity* found[16];
+        CVector q = p;
+        Func_57def0_c7(model, &q, r, true, &n, 16, found, true, false, false, true, true);
+        if (n == 0) {
+            CVector q2 = p;
+            Func_57e170_c7(model, &q2, r, true, &n, 16, found);
+        }
+        for (unsigned short i = 0; i < n; i++) {
+            char* e = (char*)found[i];
+            CVector d = *EntityPos_c7(e);
+            d.x -= p.x;
+            d.y -= p.y;
+            d.z -= p.z;
+            float dist = d.Magnitude();
+            if (best > dist) {
+                best = dist;
+                nearest = e;
+            }
+        }
+        if (!nearest)
+            return 0;
+        if (gScriptParams[5]) {
+            *(unsigned*)(nearest + 0x1c) |= 0x81;
+            UpdateObjectList_c7(nearest, 1);
+        } else {
+            *(unsigned*)(nearest + 0x1c) &= ~0x81u;
+            UpdateObjectList_c7(nearest, 0);
+        }
+        return 0;
+    }
+    case 0x381: { // object move speed (object, x, y, z per second / 50)
+        CollectParameters(4);
+        CPhysical* obj = (CPhysical*)gObjPool_c7->AtHandle(gScriptParams[0]);
+        obj->SetMoveSpeed((float)(*(float*)&gScriptParams[1] / 50.0), (float)(*(float*)&gScriptParams[2] / 50.0),
+                          (float)(*(float*)&gScriptParams[3] / 50.0));
+        return 0;
+    }
+    // script text lines (0x44 each at 0xb08d40; gScriptTextIndex_c7 is the next one)
+    case 0x33f: { // text scale (x, y)
+        CollectParameters(2);
+        char* t = gScriptText_c7[gScriptTextIndex_c7];
+        *(float*)t = *(float*)&gScriptParams[0];
+        *(float*)(t + 4) = *(float*)&gScriptParams[1];
+        return 0;
+    }
+    case 0x340: { // text colour (r, g, b, a)
+        CollectParameters(4);
+        char* t = gScriptText_c7[gScriptTextIndex_c7];
+        t[8] = (char)gScriptParams[0];
+        t[9] = (char)gScriptParams[1];
+        t[10] = (char)gScriptParams[2];
+        t[11] = (char)gScriptParams[3];
+        return 0;
+    }
+    case 0x341: case 0x342: case 0x345: case 0x348: { // text flags +0xc / +0xd / +0xe / +0x1c
+        CollectParameters(1);
+        int off = command == 0x341 ? 0xc : command == 0x342 ? 0xd : command == 0x345 ? 0xe : 0x1c;
+        gScriptText_c7[gScriptTextIndex_c7][off] = gScriptParams[0] != 0;
+        return 0;
+    }
+    case 0x343: // text float +0x10
+        CollectParameters(1);
+        *(float*)(gScriptText_c7[gScriptTextIndex_c7] + 0x10) = *(float*)&gScriptParams[0];
+        return 0;
+    case 0x349: // text int +0x28 (style)
+        CollectParameters(1);
+        *(int*)(gScriptText_c7[gScriptTextIndex_c7] + 0x28) = gScriptParams[0];
+        return 0;
+    case 0x33e: { // display text (x, y, key): fills the current line and moves to the next
+        CollectParameters(2);
+        char key[8];
+        ReadTextLabel(key, 8);
+        gText_c7.Get(key);
+        char* t = gScriptText_c7[gScriptTextIndex_c7];
+        *(float*)(t + 0x2c) = *(float*)&gScriptParams[0];
+        *(float*)(t + 0x30) = *(float*)&gScriptParams[1];
+        strncpy(t + 0x34, key, 8);
+        t = gScriptText_c7[gScriptTextIndex_c7];
+        *(int*)(t + 0x3c) = -1;
+        *(int*)(t + 0x40) = -1;
+        gScriptTextIndex_c7++;
+        return 0;
+    }
+    case 0x362: { // warp char from car to (x, y, z)
+        CollectParameters(4);
+        CPed* ped = (CPed*)gPedPool_c7->AtHandle(gScriptParams[0]);
+        float x = *(float*)&gScriptParams[1], y = *(float*)&gScriptParams[2], z = *(float*)&gScriptParams[3];
+        if (z <= -100.0)
+            z = FindGroundZFor2DCoord_c7(x, y);
+        ((CPedIntel_c7*)ped->m_intelligence)->Func_61da30(true);
+        z += ped->GetDistanceFromCentreOfMassToBase();
+        CVector p;
+        p.x = x;
+        p.y = y;
+        p.z = z;
+        ped->Vfunc14(*(int*)&p.x, *(int*)&p.y, *(int*)&p.z, 0); // teleport (pos by value, 0)
+        CVector q = p;
+        ClearSpaceForMissionEntity_48bfe0(&q, ped);
+        return 0;
+    }
+    case 0x382: { // object (handle) flag bit 0 (+0x1c) on / off
+        CollectParameters(2);
+        char* obj = gObjPool_c7->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1])
+            *(unsigned*)(obj + 0x1c) |= 1;
+        else
+            *(unsigned*)(obj + 0x1c) &= ~1u;
+        return 0;
+    }
+    case 0x361: { // garage (name): 0x44ac60
+        char name[8];
+        ReadTextLabel(name, 8);
+        short g = FindGarageIndex_c7(name);
+        if (g >= 0)
+            gGarages_c7[g].Func_44ac60();
+        return 0;
+    }
+    case 0x34f: { // char (handle) created by script (+0x484 2): released to random (left in its car as is)
+        CollectParameters(1);
+        char* ped = gPedPool_c7->AtHandle(gScriptParams[0]);
+        if (ped && ped[0x484] == 2) {
+            if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(int*)(ped + 0x58c)) {
+                RemovePed_c7(ped);
+            } else {
+                ((CPed*)ped)->SetCharCreatedBy(1);
+                char* grp = FindPedGroupOf_c7((CPed*)ped);
+                if (grp && ((CGroupMembers_c7*)(grp + 8))->IsFollower((CPed*)ped))
+                    ((CGroupMembers_c7*)(grp + 8))->Func_616d30((CPed*)ped);
+                gPopulationCounts_c7[0]--;
+                *(unsigned*)(ped + 0x470) |= 8;
+                RemoveReferencesToDeletedObject_c7((CEntity*)ped);
+            }
+        }
+        if (missionCleanup)
+            gMissionEntities_c7.Remove(gScriptParams[0], 2);
+        return 0;
+    }
+    case 0x350: { // char (handle) flag 0x200000 (+0x46c) on / off
+        CollectParameters(2);
+        char* ped = gPedPool_c7->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1])
+            *(unsigned*)(ped + 0x46c) |= 0x200000;
+        else
+            *(unsigned*)(ped + 0x46c) &= ~0x200000u;
+        return 0;
+    }
+    case 0x330: // player (index) info +0x14c flag
+        CollectParameters(2);
+        gPlayers_c7[gScriptParams[0]][0x14c] = gScriptParams[1] != 0;
+        return 0;
     }
     unsigned label = kCases_4867a0[command - 800];
     if (label != 0x488989)
@@ -603,8 +2228,213 @@ char CRunningScript::ProcessCommands900To999(int command) {
         strncpy(name, n, 8);
         return 0;
     }
+    case 0x392: { // object dynamic (object, on): in / out of the moving list unless flag 4 (static) says it already is
+        CollectParameters(2);
+        CPhysical* obj = (CPhysical*)gObjPool_c7->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1]) {
+            if (obj->m_flags & 4) {
+                obj->Vfunc4(0);
+                obj->AddToMovingList();
+            }
+        } else if (!(obj->m_flags & 4)) {
+            obj->Vfunc4(1);
+            obj->RemoveFromMovingList();
+        }
+        return 0;
+    }
+    case 0x3b0: { // garage (name) door state 1 or 4
+        char name[8];
+        ReadTextLabel(name, 8);
+        short g = FindGarageIndex_c7(name);
+        char r = 0;
+        if (g >= 0 && IsGarageDoorState1Or4_c7(g))
+            r = 1;
+        UpdateCompareFlag(r);
+        return 0;
+    }
+    case 0x3e5: { // print help (key); also to the brief once a help was shown before
+        char key[8];
+        ReadTextLabel(key, 8);
+        char* text = gText_c7.Get(key);
+        if (gHelpFlag_abbe27_c7 || field_c8 || !gHelpFlag_abbe28_c7) {
+            Func_594cb0_c7(text, 0, false, false);
+            if (gHelpFlag_abb9fa_c7)
+                Func_6cb890_c7(text, -1, -1, -1, -1, -1, -1, 0);
+        }
+        gHelpFlag_abb9fa_c7 = 1;
+        return 0;
+    }
+    case 0x3e6: // clear help
+        Func_594cb0_c7(0, 1, false, false);
+        return 0;
+    case 0x3d5: { // clear this print (key)
+        char key[8];
+        ReadTextLabel(key, 8);
+        Func_6cc460_c7(gText_c7.Get(key));
+        return 0;
+    }
+    case 0x395: { // clear area (x, y, z, radius, flag)
+        CollectParameters(5);
+        CVector p;
+        p.x = *(float*)&gScriptParams[0];
+        p.y = *(float*)&gScriptParams[1];
+        p.z = *(float*)&gScriptParams[2];
+        if (p.z <= -100.0)
+            p.z = FindGroundZFor2DCoord_c7(p.x, p.y);
+        CVector q = p;
+        Func_583470_c7(&q, *(float*)&gScriptParams[3], (unsigned char)gScriptParams[4] != 0);
+        return 0;
+    }
+    case 0x3e0: case 0x3e4: // current script text line: flag +0x23 / +0x24 (param)
+        CollectParameters(1);
+        gScriptText_c7[gScriptTextIndex_c7][command == 0x3e0 ? 0x23 : 0x24] = gScriptParams[0] != 0;
+        return 0;
+    case 0x3c0: { // vehicle handle of the char's car (no save; garbage handle when not in one, as the original)
+        CollectParameters(1);
+        char* ped = gPedPool_c7->AtHandle(gScriptParams[0]);
+        char* v = (*(unsigned*)(ped + 0x46c) & 0x100) ? *(char**)(ped + 0x58c) : 0;
+        int i = (int)(v - gVehPool_c7->objects) / 0xa18;
+        gScriptParams[0] = (i << 8) + gVehPool_c7->flags[i];
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x3d8: { // player ped (not in a car): stopped (move / turn speed 0), 0xc33997 set
+        if (!FindPlayerPed_c7(-1))
+            return 0;
+        if (*(unsigned*)(FindPlayerPed_c7(-1) + 0x46c) & 0x100)
+            return 0;
+        gField_c33997_c7 = 1;
+        char* p = FindPlayerPed_c7(-1);
+        *(float*)(p + 0x44) = 0.0f;
+        *(float*)(p + 0x48) = 0.0f;
+        *(float*)(p + 0x4c) = 0.0f;
+        p = FindPlayerPed_c7(-1);
+        *(float*)(p + 0x50) = 0.0f;
+        *(float*)(p + 0x54) = 0.0f;
+        *(float*)(p + 0x58) = 0.0f;
+        return 0;
+    }
+    case 0x3d9: // neither 0xc33994 nor 0xc33997 set
+        UpdateCompareFlag(!gField_c33994_c7 && !gField_c33997_c7);
+        return 0;
+    case 0x394: // audio track 1 / 2 (+10), then 0x513320(1)
+        CollectParameters(1);
+        if (gScriptParams[0] == 1 || gScriptParams[0] == 2) {
+            gAudio_c7.Func_514250(gScriptParams[0] + 10);
+            gAudio_c7.Func_513320(1);
+        }
+        return 0;
+    case 0x38f: { // load sprite (slot, name) from the "script" txd
+        CollectParameters(1);
+        char n[16];
+        ReadTextLabel(n, 0xf);
+        for (int k = 0; k < 0xf; k++)
+            if (n[k] >= 'A' && n[k] <= 'Z')
+                n[k] += 0x20;
+        int slot = FindTxdSlot_c7("script");
+        PushCurrentTxd_c7();
+        SetCurrentTxd_c7(slot);
+        gScriptSprites_c7[gScriptParams[0]].Func_7569b0(n);
+        PopCurrentTxd_c7();
+        return 0;
+    }
+    case 0x390: { // load texture dictionary (name) into the "script" txd slot
+        char n[8];
+        ReadTextLabel(n, 8);
+        char path[0x100];
+        strcpy(path, "models\\txd\\");
+        strncpy(path + 11, n, 8);
+        strcat(path, ".txd");
+        int slot = FindTxdSlot_c7("script");
+        if (slot == -1)
+            slot = AddTxdSlot_c7("script");
+        LoadTxd_c7(slot, path);
+        AddTxdRef_c7(slot);
+        if (missionCleanup)
+            gMissionEntities_c7.Add(1, 0xd);
+        return 0;
+    }
+    case 0x391: // remove texture dictionary
+        Func_46ab90_c7();
+        if (missionCleanup)
+            gMissionEntities_c7.Remove(1, 0xd);
+        return 0;
+    case 0x3cf: // audio slot (1-based) load (id)
+        CollectParameters(2);
+        gAudio_c7.Func_513430((unsigned char)(gScriptParams[0] - 1), gScriptParams[1]);
+        return 0;
+    case 0x3d0: // audio slot (1-based) state is 1
+        CollectParameters(1);
+        UpdateCompareFlag(gAudio_c7.Func_513440((unsigned char)(gScriptParams[0] - 1)) == 1);
+        return 0;
+    case 0x38d: case 0x38e: { // draw sprite (slot, ...) / rect: (centre x, y, w, h, r, g, b, a) in 640x448 units
+        int k = command == 0x38d;
+        CollectParameters((short)(8 + k));
+        int* q = gScriptParams + k;
+        float x = *(float*)&q[0], y = *(float*)&q[1];
+        char* e = gScriptRects_c7[gScriptRectIndex_c7];
+        *(int*)e = k ? 4 : 3;
+        *(short*)(e + 6) = (short)(k ? gScriptParams[0] - 1 : -1);
+        float w2 = (float)(*(float*)&q[2] * 0.5), h2 = (float)(*(float*)&q[3] * 0.5);
+        double sx = gScreenWidth_c7 / 640.0, sy = gScreenHeight_c7 / 448.0;
+        float t = x - w2;
+        *(float*)(e + 8) = (float)(t * sx);
+        t = y - h2;
+        *(float*)(e + 0xc) = (float)(t * sy);
+        t = x + w2;
+        *(float*)(e + 0x10) = (float)(t * sx);
+        t = y + h2;
+        *(float*)(e + 0x14) = (float)(t * sy);
+        *(float*)(e + 0x18) = 0.0f;
+        e[0x1c] = (char)q[4];
+        e[0x1d] = (char)q[5];
+        e[0x1e] = (char)q[6];
+        e[0x1f] = (char)q[7];
+        e[0x20] = 0;
+        gScriptRectIndex_c7++;
+        return 0;
+    }
+    case 0x38b: // load all requested models (counter suspended)
+        SuspendCounter_c7();
+        LoadAllRequestedModels_c7(false);
+        ResumeCounter_c7();
+        return 0;
+    case 0x3bf: { // player (index) ped +0x480 -> entity flag +0x1e bit 2 on (then 0x57fea0) / off
+        CollectParameters(2);
+        char* q = *(char**)(*(char**)gPlayers_c7[gScriptParams[0]] + 0x480);
+        char* e = q ? *(char**)q : 0; // a null deref in the original when there is none
+        if (gScriptParams[1]) {
+            e[0x1e] |= 4;
+            Func_57fea0_c7();
+        } else {
+            e[0x1e] &= 0xfb;
+        }
+        return 0;
+    }
+    case 0x3d1: // audio slot (1-based) 0x513450
+        CollectParameters(1);
+        gAudio_c7.Func_513450((unsigned char)(gScriptParams[0] - 1));
+        return 0;
+    case 0x3d2: // audio slot (1-based) 0x513460
+        CollectParameters(1);
+        UpdateCompareFlag(gAudio_c7.Func_513460((unsigned char)(gScriptParams[0] - 1)));
+        return 0;
+    case 0x3ca: // object (handle) exists
+        CollectParameters(1);
+        UpdateCompareFlag(gObjPool_c7->AtHandle(gScriptParams[0]) != 0);
+        return 0;
+    case 0x3e7: // flash hud object
+        CollectParameters(1);
+        gFlashHudObject_c7 = (short)gScriptParams[0];
+        return 0;
+    case 0x3de: // population density multiplier
+        CollectParameters(1);
+        gPopulationScale_c7 = *(float*)&gScriptParams[0];
+        return 0;
     }
     unsigned label = kCases_488f60[command - 900];
+    if (label == 0x489013) // commands that do nothing
+        return 0;
     if (label != 0x48abdb)
         gta_missing_at(label, "ProcessCommands900To999 case");
     return -1;
@@ -738,8 +2568,14 @@ void FindObjectsInRange_48b(const CVector* pos, float range, bool b2d, short* co
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 struct CEntityCol_48b { char* GetColModel(); };                // 0x545010
 int ProcessColModels_48b(const CMatrix* m1, char* cm1, const CMatrix* m2, char* cm2, char* points, char* linePoints, float* lineDists, bool split); // 0x417140
-struct CVehicle_48b { char CanBeDeleted(); void RemovePassenger(char* ped); }; // 0x70b150, 0x70b630
-struct CPed_48b { char IsPlayer(); char CanBeDeleted(); };     // 0x5fb9a0, 0x5fb1d0
+struct CVehicle_48b {
+    char CanBeDeleted();             // 0x70b150
+    void RemovePassenger(char* ped); // 0x70b630
+};
+struct CPed_48b {
+    char IsPlayer();     // 0x5fb9a0
+    char CanBeDeleted(); // 0x5fb1d0
+};
 void RemovePed_48b(char* ped);                                 // 0x62e8f0
 void Func_425690_48b(char* v);                                 // 0x425690
 void WorldRemove_48b(void* e);                                 // 0x57c480
@@ -984,6 +2820,80 @@ static void StartMission_48f() {
     gMissionActive_48f = 1;
     Func_4441f0_48f(0);
 }
+// callees of commands 1000-1399 (fork D)
+CVector* Func_5b3260_d10(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
+void WorldRemove_d10(void* e);                    // 0x57c480
+void WorldAdd_d10(void* e);                       // 0x57c410
+void DeleteRwObjectsNotInArea_d10(int area);      // 0x409870
+extern int gCurrArea_d10;                         // 0xbffbe4
+extern char gMiscAbbe3a_d10;                      // 0xabbe3a
+extern CRunningScript* gActiveScripts_d10;        // 0xb02d98
+extern CRunningScript* gIdleScripts_d10;          // 0xac02cc
+void Func_49f490_d10(char a0, float x1, float y1, float x2, float y2, float ax, float ay, float bx, float by,
+                     float cx, float cy, float dx, float dy); // 0x49f490
+extern int gCutsceneState_d10;                    // 0xbd6f38 (2 running)
+extern char g_bd6f40_d10;                         // 0xbd6f40
+struct CAudio_d10 { void Func_513490(int slot); };   // 0x513490
+extern CAudio_d10 gAudio_d10;                        // 0x93c998
+struct CCamera_d10 { void Func_518720(float a0); };  // 0x518720
+extern CCamera_d10 gCamera_d10;                      // 0xbfc448
+struct CPed_d10 {
+    void Func_602710();               // 0x602710 (all weapons removed)
+    void SetCharCreatedBy(int by);    // 0x600a80
+};
+struct CPedIntelligence_d10 { void Func_61da30(bool setDefault); }; // 0x61da30
+struct CTaskMgr_d10 { void SetTask(void* task, int slot, int b); };  // 0x6add10
+int Func_6758b0_d10(char* veh, int seat);                           // 0x6758b0
+char* Func_631570_d10(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
+extern int gPopulationCounts_d10[];                                 // 0xc9bf7c
+struct CPlayerPed_d10 { bool Func_626110(); };       // 0x626110
+bool Func_54d740_d10();                              // 0x54d740 language byte 0xc339bc != 0
+extern char gCheat_9e0c74_d10;                       // 0x9e0c74
+extern char gCheat_9e0c7a_d10;                       // 0x9e0c7a
+extern char gCheat_9e0c7b_d10;                       // 0x9e0c7b
+struct CVehicleK_d10 {
+    int Func_70b040();  // 0x70b040 vehicle kind
+    bool Func_70c4c0(); // 0x70c4c0
+};
+struct CVector2D_d10 {
+    float Magnitude(); // 0x4219e0
+    float x, y;
+};
+struct CText_d10 { char* Get(const char* key); };   // 0x6cda20
+extern CText_d10 gText_d10;                          // 0x949960
+void Func_594cb0_d10(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0 help message
+void Func_6cb890_d10(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890 add to brief
+extern char gHelpFlag_abbe27_d10;                    // 0xabbe27
+extern char gHelpFlag_abbe28_d10;                    // 0xabbe28
+extern char gHelpFlag_abb9fa_d10;                    // 0xabb9fa
+extern char gPlayers_d10[2][0x190];                  // 0xc100d0
+struct CTaskMgrF_d10 { void* FindActiveTaskByType(int t); }; // 0x6ad8f0
+struct CPedW_d10 {
+    void Func_60bc80(int a); // 0x60bc80
+    void Func_60bc90();      // 0x60bc90
+};
+int  GetAnimBlockIndex_d10(const char* name);        // 0x4ddac0
+void RequestAnim_d10(int block, int flags);          // 0x4072c0
+void RemoveModel_d10(int id);                        // 0x40a130
+unsigned HashKeyUpper_d10(const char* s);            // 0x54d090
+struct CScriptModelList_d10 {
+    void Add(int model, unsigned short id, int a);       // 0x475cb0
+    bool Func_475d10(int model, int id, int a); // 0x475d10 removes the entry (true when it was there)
+};
+extern CScriptModelList_d10 gScriptModelList_d10;    // 0xabff18
+void Func_490ed0(int block);                         // 0x490ed0
+char* GetPad_d11(int i);                             // 0x550530
+struct CTaskSetPedInAsPassenger_d10 { // CTaskSimpleCarSetPedInAsPassenger (0x20 bytes)
+    CTaskSetPedInAsPassenger_d10(void* veh, int seat, int a2); // 0x66c0b0
+    ~CTaskSetPedInAsPassenger_d10();                           // 0x66c140
+    bool Vfunc7(void* ped);                                    // 0x671150 (ProcessPed)
+    char pad_0[0x1c];
+    char field_1c; // +0x1c
+    char pad_1d[3];
+};
+int  Func_59f940_493(int handle); // 0x59f940 (result unused here, as in the original)
+int  Func_5a0af0_493(unsigned char type, CVector pos, int colour, unsigned char display, int scriptName); // 0x5a0af0 a radar blip at pos (handle)
+void Func_5a0f50_493(int handle, char sprite); // 0x5a0f50
 // commands 1000-1099; written lazily: a command not written yet stops at its original case label
 // 0x48ee20
 char CRunningScript::ProcessCommands1000To1099(int command) {
@@ -1041,12 +2951,102 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
         ResumeCounter_48f();
         return 0;
     }
+    case 0x3ee: // (player ped 0x626110) (player)
+        CollectParameters(1);
+        UpdateCompareFlag((*(CPlayerPed_d10**)gPlayers_d10[gScriptParams[0]])->Func_626110() != 0);
+        return 0;
+    case 0x3fe: { // (ped flag 0x20000 at +0x470, short +0x756 = param) (ped, value)
+        CollectParameters(2);
+        char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+        *(unsigned*)(ped + 0x470) |= 0x20000;
+        *(short*)(ped + 0x756) = (short)gScriptParams[1];
+        return 0;
+    }
+    case 0x424: // (language byte 0xc339bc != 0)
+        UpdateCompareFlag(Func_54d740_d10());
+        return 0;
+    case 0x425: // V = metres to feet (float, / 0.3)
+        CollectParameters(1);
+        *(float*)gScriptParams = (float)(*(float*)gScriptParams / 0.30000001192092896);
+        StoreParameters(1);
+        return 0;
+    case 0x42d: // V = metres to feet (int, / 0.3)
+        CollectParameters(1);
+        gScriptParams[0] = (int)(gScriptParams[0] / 0.30000001192092896);
+        StoreParameters(1);
+        return 0;
+    case 0x44b: { // char on foot (ped): not in a vehicle, no task 0x2bc / 0x2bd
+        CollectParameters(1);
+        char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+        char r = 1;
+        CTaskMgrF_d10* tm = (CTaskMgrF_d10*)(*(char**)(ped + 0x47c) + 4);
+        if ((*(unsigned*)(ped + 0x46c) & 0x100) || tm->FindActiveTaskByType(0x2bc)
+            || ((CTaskMgrF_d10*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2bd))
+            r = 0;
+        UpdateCompareFlag(r);
+        return 0;
+    }
+    case 0x446: { // (ped flag 0x1000 at +0x470 cleared when on) (ped, on)
+        CollectParameters(2);
+        char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1])
+            *(unsigned*)(ped + 0x470) &= ~0x1000u;
+        else
+            *(unsigned*)(ped + 0x470) |= 0x1000;
+        return 0;
+    }
+    case 0x445: // any of the cheats 0x9e0c74 / 0x9e0c7a / 0x9e0c7b on
+        UpdateCompareFlag(gCheat_9e0c74_d10 || gCheat_9e0c7a_d10 || gCheat_9e0c7b_d10);
+        return 0;
+    case 0x3f0: // (flag at 0xabbe3a: 1 off, 2 on)
+        CollectParameters(1);
+        gMiscAbbe3a_d10 = (gScriptParams[0] != 0) + 1;
+        return 0;
+    case 0x40d: // (audio 0x513490 with param - 1)
+        CollectParameters(1);
+        gAudio_d10.Func_513490((unsigned char)(gScriptParams[0] - 1));
+        return 0;
+    case 0x41d: // (camera 0x518720 with a float)
+        CollectParameters(1);
+        gCamera_d10.Func_518720(*(float*)gScriptParams);
+        return 0;
+    case 0x430: { // warp char into car as passenger (ped, vehicle, seat; seat < 0: any)
+        CollectParameters(3);
+        char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+        char* veh = gVehiclePool_f->AtHandle(gScriptParams[1]);
+        int seat = 0;
+        if (gScriptParams[2] >= 0)
+            seat = Func_6758b0_d10(veh, gScriptParams[2]);
+        (*(CPedIntelligence_d10**)(ped + 0x47c))->Func_61da30(false);
+        CTaskSetPedInAsPassenger_d10 task(veh, seat, 0);
+        task.field_1c = 1;
+        task.Vfunc7(ped);
+        return 0;
+    }
+    case 0x400: { // get offset from object in world coords (object, dx, dy, dz) -> x, y, z
+        CollectParameters(4);
+        CPlaceable* obj = (CPlaceable*)gObjectPool_f->AtHandle(gScriptParams[0]);
+        CVector off;
+        off.x = *(float*)&gScriptParams[1];
+        off.y = *(float*)&gScriptParams[2];
+        off.z = *(float*)&gScriptParams[3];
+        CVector r;
+        r = *Func_5b3260_d10(&r, obj->m_matrix, &off);
+        float* pos = obj->m_matrix ? (float*)((char*)obj->m_matrix + 0x30) : &obj->m_placement.x;
+        *(float*)&gScriptParams[0] = r.x + pos[0];
+        *(float*)&gScriptParams[1] = r.y + pos[1];
+        *(float*)&gScriptParams[2] = r.z + pos[2];
+        StoreParameters(3);
+        return 0;
+    }
     case 0x42c: // set total number of missions (stat 0x94)
         CollectParameters(1);
         SetStatValue_48f(0x94, (float)gScriptParams[0]);
         return 0;
     }
     unsigned label = kCases_48ee20[command - 1000];
+    if (label == 0x48ee5f) // commands that do nothing
+        return 0;
     if (label != 0x48fb5c)
         gta_missing_at(label, "ProcessCommands1000To1099 case");
     return -1;
@@ -1071,12 +3071,121 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
         0x490d6b, 0x490ccf, 0x490d1d, 0x490d44,
     };
     switch (command) {
+    case 0x459: { // terminate all scripts with this name (lowercased)
+        char name[8];
+        ReadTextLabel(name, 8);
+        for (int i = 0; i < 8; i++)
+            if (name[i] >= 'A' && name[i] <= 'Z')
+                name[i] += 0x20;
+        CRunningScript* s = gActiveScripts_d10;
+        while (s) {
+            CRunningScript* next = s->next;
+            if (!strcmp(s->name, name)) {
+                s->RemoveFromList(&gActiveScripts_d10);
+                s->AddToList(&gIdleScripts_d10);
+                s->Shutdown();
+            }
+            s = next;
+        }
+        return 0;
+    }
+    case 0x47a: case 0x4a7: { // char in vehicle of kind 2 (0x47a) / 4 (0x4a7) (ped)
+        CollectParameters(1);
+        char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+        char r = 0;
+        if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)
+            && (*(CVehicleK_d10**)(ped + 0x58c))->Func_70b040() == (command == 0x47a ? 2 : 4))
+            r = 1;
+        UpdateCompareFlag(r);
+        return 0;
+    }
+    case 0x489: { // (ped 0x60bc80(0) when on, else 0x60bc90) (ped, on)
+        CollectParameters(2);
+        CPedW_d10* ped = (CPedW_d10*)gPedPool_482->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1]) {
+            if (ped)
+                ped->Func_60bc80(0);
+        } else if (ped)
+            ped->Func_60bc90();
+        return 0;
+    }
+    case 0x494: { // get joystick (pad) -> the 4 shorts at the pad record (the last negated)
+        CollectParameters(1);
+        short* s = (short*)GetPad_d11(gScriptParams[0]);
+        gScriptParams[0] = s[0];
+        gScriptParams[1] = s[1];
+        gScriptParams[2] = s[2];
+        gScriptParams[3] = -s[3];
+        StoreParameters(4);
+        return 0;
+    }
+    case 0x4a4: { // V == N (int, local)
+        int* v = GetPointerToScriptVariable(1);
+        CollectParameters(1);
+        UpdateCompareFlag(*v == gScriptParams[0]);
+        return 0;
+    }
+    case 0x4ad: { // (ped exists with flag 0x100 at +0x40) (ped)
+        CollectParameters(1);
+        char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+        UpdateCompareFlag(ped && (*(unsigned*)(ped + 0x40) & 0x100));
+        return 0;
+    }
+    case 0x48f: // remove all char weapons (ped)
+        CollectParameters(1);
+        ((CPed_d10*)gPedPool_482->AtHandle(gScriptParams[0]))->Func_602710();
+        return 0;
+    case 0x4af: { // V = N (int, local)
+        int* v = GetPointerToScriptVariable(1);
+        CollectParameters(1);
+        *v = gScriptParams[0];
+        return 0;
+    }
+    case 0x4ae: { // V = N (int)
+        int* v = GetPointerToScriptVariable(2);
+        CollectParameters(1);
+        *v = gScriptParams[0];
+        return 0;
+    }
+    case 0x4a3: { // V == N (int)
+        int* v = GetPointerToScriptVariable(2);
+        CollectParameters(1);
+        UpdateCompareFlag(*v == gScriptParams[0]);
+        return 0;
+    }
+    case 0x491: { // char has got weapon (ped, type): any of the 13 weapon slots
+        CollectParameters(2);
+        char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+        char has = 0;
+        for (unsigned i = 0; i < 13; i++)
+            if (*(int*)(ped + 0x5a0 + i * 0x1c) == gScriptParams[1]) {
+                has = 1;
+                break;
+            }
+        UpdateCompareFlag(has);
+        return 0;
+    }
+    case 0x453: { // set object rotation (object, x, y, z degrees)
+        CollectParameters(4);
+        CEntity* obj = (CEntity*)gObjectPool_f->AtHandle(gScriptParams[0]);
+        WorldRemove_d10(obj);
+        float z = (float)(*(float*)&gScriptParams[3] * 3.1415927410125732 / 180.0);
+        float y = (float)(*(float*)&gScriptParams[2] * 3.1415927410125732 / 180.0);
+        float x = (float)(*(float*)&gScriptParams[1] * 3.1415927410125732 / 180.0);
+        obj->SetOrientation(x, y, z);
+        obj->UpdateRW();
+        obj->UpdateRwFrame();
+        WorldAdd_d10(obj);
+        return 0;
+    }
     }
     unsigned label = kCases_48fc90[command - 1100];
     if (label == 0x490489) { // LOCATE_CHAR_*_OBJECT_2D / 3D
         LocateCharObjectCommand(command);
         return 0;
     }
+    if (label == 0x48fcbb) // commands that do nothing
+        return 0;
     if (label != 0x490d6b)
         gta_missing_at(label, "ProcessCommands1100To1199 case");
     return -1;
@@ -1084,6 +3193,10 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
 
 // 0x490ea0
 void CUnk_47a1b1::Func_490ea0(unsigned char a0) { field_40_b28 = a0; }
+
+// an anim block's streaming entry released (0x40a130)
+// 0x490ed0
+void Func_490ed0(int block) { RemoveModel_d10(block + 0x63e7); }
 
 
 
@@ -1108,6 +3221,105 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         0x49244a, 0x49244a, 0x492379, 0x4923ec,
     };
     switch (command) {
+    case 0x4b5: { // V >= N (int, local)
+        int* v = GetPointerToScriptVariable(1);
+        CollectParameters(1);
+        UpdateCompareFlag(*v >= gScriptParams[0]);
+        return 0;
+    }
+    case 0x4ed: { // request animation (block name)
+        char name[16];
+        ReadTextLabel(name, 0x10);
+        int b = GetAnimBlockIndex_d10(name);
+        RequestAnim_d10(b, 4);
+        gScriptModelList_d10.Add(b, 1, (int)this);
+        return 0;
+    }
+    case 0x4ef: { // remove animation (block name)
+        char name[16];
+        ReadTextLabel(name, 0x10);
+        int b = GetAnimBlockIndex_d10(name);
+        if (b != -1 && gScriptModelList_d10.Func_475d10(b, 1, (int)this))
+            Func_490ed0(b);
+        return 0;
+    }
+    case 0x500: { // (player, slot): the hash at player info +8 -> +0x28 + 4 * slot == hash of the label
+        CollectParameters(2);
+        int h = *(int*)(*(char**)(gPlayers_d10[gScriptParams[0]] + 8) + 0x28 + gScriptParams[1] * 4);
+        char name[16];
+        ReadTextLabel(name, 0x10);
+        UpdateCompareFlag(h == (int)HashKeyUpper_d10(name));
+        return 0;
+    }
+    case 0x4c8: { // char in vehicle of kind 5 or 3 (ped)
+        CollectParameters(1);
+        char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+        char r = 0;
+        if (*(unsigned*)(ped + 0x46c) & 0x100) {
+            CVehicleK_d10* v = *(CVehicleK_d10**)(ped + 0x58c);
+            if (v->Func_70b040() == 5 || v->Func_70b040() == 3)
+                r = 1;
+        }
+        UpdateCompareFlag(r);
+        return 0;
+    }
+    case 0x4fc: { // (player): the 6 dwords at player info +0x118, then cleared
+        CollectParameters(1);
+        int* p = (int*)(gPlayers_d10[gScriptParams[0]] + 0x118);
+        for (int i = 0; i < 6; i++)
+            gScriptParams[i] = p[i];
+        StoreParameters(6);
+        for (int i = 0; i < 6; i++)
+            *(float*)&p[i] = 0.0f;
+        return 0;
+    }
+    case 0x509: { // get distance between coords 2d (x1, y1, x2, y2) -> distance
+        CollectParameters(4);
+        CVector2D_d10 d;
+        d.x = *(float*)&gScriptParams[0] - *(float*)&gScriptParams[2];
+        d.y = *(float*)&gScriptParams[1] - *(float*)&gScriptParams[3];
+        *(float*)gScriptParams = d.Magnitude();
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x512: { // print help forever (text label); also added to the brief once help was shown before
+        char label[8];
+        ReadTextLabel(label, 8);
+        char* text = gText_d10.Get(label);
+        if (gHelpFlag_abbe27_d10 || field_c8 || !gHelpFlag_abbe28_d10) {
+            Func_594cb0_d10(text, 0, 1, 0);
+            if (gHelpFlag_abb9fa_d10)
+                Func_6cb890_d10(text, -1, -1, -1, -1, -1, -1, 0);
+        }
+        gHelpFlag_abb9fa_d10 = 1;
+        return 0;
+    }
+    case 0x4f8: { // (0x49f490 entry: byte, then 12 floats)
+        CollectParameters(13);
+        float* f = (float*)gScriptParams;
+        Func_49f490_d10((char)gScriptParams[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], f[9], f[10], f[11], f[12]);
+        return 0;
+    }
+    case 0x4bb: // set area visible (area): current area, rw objects outside it deleted
+        CollectParameters(1);
+        gCurrArea_d10 = gScriptParams[0];
+        DeleteRwObjectsNotInArea_d10(gScriptParams[0]);
+        return 0;
+    case 0x4ce: { // add short range sprite blip for coord (x, y, z, sprite) -> blip
+        CollectParameters(4);
+        CVector pos;
+        pos.x = *(float*)&gScriptParams[0];
+        pos.y = *(float*)&gScriptParams[1];
+        pos.z = *(float*)&gScriptParams[2];
+        if (pos.z <= -100.0)
+            pos.z = FindGroundZFor2DCoord_492(pos.x, pos.y);
+        Func_59f940_493(PeekIntParam());
+        int blip = Func_5a0af0_493(4, pos, 5, 3, (int)((char*)this + 8));
+        Func_5a0f50_493(blip, (char)gScriptParams[3]);
+        gScriptParams[0] = blip;
+        StoreParameters(1);
+        return 0;
+    }
     case 0x4e4: { // request collision at (x, y)
         CollectParameters(2);
         float p[3] = {*(float*)&gScriptParams[0], *(float*)&gScriptParams[1], 0.0f};
@@ -1116,13 +3328,22 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
     }
     }
     unsigned label = kCases_490ef0[command - 1200];
+    if (label == 0x491b29) { // 0x4e5 / 0x4e6
+        Func_48d370(command);
+        return 0;
+    }
+    if (label == 0x490f6c) // commands that do nothing
+        return 0;
     if (label != 0x49244a)
         gta_missing_at(label, "ProcessCommands1200To1299 case");
     return -1;
 }
 
 float FindGroundZFor2DCoord_492(float x, float y); // 0x5829f0
-struct CText_492 { char* Get(const char* key); };  // 0x6cda20
+struct CText_492 {
+    char* Get(const char* key);              // 0x6cda20
+    void  LoadMissionText(const char* name); // 0x6cd5a0
+};
 extern CText_492 gText_949960_492;                 // 0x949960
 int GetActualPickupIndex_492(int handle);          // 0x4596a0 (result unused here, as in the original)
 int GenerateNewPickup_492(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
@@ -1151,6 +3372,79 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         0x49344e, 0x4934bf, 0x4934fe, 0x4934fe,
     };
     switch (command) {
+    case 0x54c: { // load mission text (table name)
+        char name[8];
+        ReadTextLabel(name, 8);
+        gText_949960_492.LoadMissionText(name);
+        return 0;
+    }
+    case 0x56a: // (byte 0xbd6f40 set)
+        UpdateCompareFlag(g_bd6f40_d10 != 0);
+        return 0;
+    case 0x51a: { // (ped, ped): ped 1's entity +0x764 is ped 2 or ped 2's vehicle
+        CollectParameters(2);
+        char* a = gPedPool_482->AtHandle(gScriptParams[0]);
+        char* b = gPedPool_482->AtHandle(gScriptParams[1]);
+        char r = 0;
+        char* e;
+        if (a && (e = *(char**)(a + 0x764)) != 0) {
+            if (e == b)
+                r = 1;
+            if ((*(unsigned*)(b + 0x46c) & 0x100) && e == *(char**)(b + 0x58c))
+                r = 1;
+        }
+        UpdateCompareFlag(r);
+        return 0;
+    }
+    case 0x568: { // (ped flag 0x10000000 at +0x470) (ped, on)
+        CollectParameters(2);
+        char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1])
+            *(unsigned*)(ped + 0x470) |= 0x10000000;
+        else
+            *(unsigned*)(ped + 0x470) &= ~0x10000000u;
+        return 0;
+    }
+    case 0x56d: // does char exist (ped)
+        CollectParameters(1);
+        UpdateCompareFlag(gPedPool_482->AtHandle(gScriptParams[0]) != 0);
+        return 0;
+    case 0x56c: { // char in a vehicle passing 0x70c4c0, not model 430 (ped)
+        CollectParameters(1);
+        char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+        char r = 0;
+        if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)
+            && (*(CVehicleK_d10**)(ped + 0x58c))->Func_70c4c0() && *(short*)(*(char**)(ped + 0x58c) + 0x22) != 0x1ae)
+            r = 1;
+        UpdateCompareFlag(r);
+        return 0;
+    }
+    case 0x560: { // create random char as driver (vehicle) -> ped handle
+        CollectParameters(1);
+        char* veh = gVehiclePool_f->AtHandle(gScriptParams[0]);
+        char* ped = Func_631570_d10(veh, 1, -1, 0, 0, 0);
+        ((CPed_d10*)ped)->SetCharCreatedBy(2);
+        ((CTaskMgr_d10*)(*(char**)(ped + 0x47c) + 4))->SetTask(0, 3, 0);
+        *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
+        gPopulationCounts_d10[0]++;
+        int i = (ped - gPedPool_483->objects) / 0x7c4;
+        gScriptParams[0] = (i << 8) + gPedPool_483->flags[i];
+        StoreParameters(1);
+        if (missionCleanup)
+            gMissionEntities_f.Add(gScriptParams[0], 2);
+        return 0;
+    }
+    case 0x550: // keep object in memory (object, on): flags 0x2004 at +0x40
+        CollectParameters(2);
+        if (gScriptParams[1])
+            *(unsigned*)(gObjectPool_f->AtHandle(gScriptParams[0]) + 0x40) |= 0x2004;
+        else
+            *(unsigned*)(gObjectPool_f->AtHandle(gScriptParams[0]) + 0x40) &= ~0x2004u;
+        return 0;
+    case 0x566: // link object to interior (object, area byte +0x2f)
+        CollectParameters(2);
+        gObjectPool_f->AtHandle(gScriptParams[0])[0x2f] = (char)gScriptParams[1];
+        return 0;
     case 0x517: { // pickup at (x, y, z) with a text label, type 0x11, model 0x93fe70; stores its handle
         CollectParameters(3);
         float x = *(float*)&gScriptParams[0], y = *(float*)&gScriptParams[1], z = *(float*)&gScriptParams[2];
@@ -1194,6 +3488,8 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
     }
     }
     unsigned label = kCases_4925d0[command - 1300];
+    if (label == 0x4925fa) // commands that do nothing
+        return 0;
     if (label != 0x4934fe)
         gta_missing_at(label, "ProcessCommands1300To1399 case");
     return -1;

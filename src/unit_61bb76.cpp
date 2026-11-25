@@ -501,6 +501,10 @@ bool CUnk_61bb76::Func_61d070() {
     return false;
 }
 
+struct CEventHandlerV_61d { bool Func_4c1bc0(int type); }; // 0x4c1bc0 an event of the type is current or queued (-1: any)
+// 0x61d150
+bool CUnk_61bb76::Func_61d150(int type) { return ((CEventHandlerV_61d*)((char*)this + 0x38))->Func_4c1bc0(type); }
+
 // 0x61d180
 void CUnk_61bb76::Func_61d180(CTask* t, int a) { ((CUnk_6ac4b8_2*)&field_4)->SetTask(t, 1, a); }
 
@@ -579,6 +583,14 @@ CTask* CUnk_61bb76::Func_61d4b0() {
         if (t && t->GetTaskType() == 0x517)
             return t;
     }
+    return 0;
+}
+
+// 0x61d4f0
+CTask* CUnk_61bb76::Func_61d4f0() {
+    CTask* t = ((CUnk_6ac4b8_2*)&field_4)->Func_6adb90();
+    if (t && t->GetTaskType() == 0xf1)
+        return t;
     return 0;
 }
 

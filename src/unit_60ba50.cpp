@@ -72,6 +72,87 @@ public:
     float field_8; // +0x8
 };
 
+// the attractor manager (unit_606350.cpp) as seen from here: 10 lists by attractor type
+class CPedAttractor;
+class CReferenced;
+struct CAttrList_60b { CPedAttractor** first; CPedAttractor** last; CPedAttractor** end; int alval; };
+struct CPedAttractorManager_60b {
+    bool Func_607fa0(CPed* ped);                                   // 0x607fa0
+    bool Func_608060(CPed* ped, char* fx, CEntity* e);             // 0x608060
+    bool Func_60b4f0(CPed* ped, CPedAttractor* a, CAttrList_60b* list); // 0x60b4f0
+    CPedAttractor* Func_60b760(CPed* ped, char* fx, CEntity* e, int a4, CAttrList_60b* list); // 0x60b760
+    CPedAttractor* Func_60ba50(CPed* ped, char* fx, CEntity* e, int a4);
+    bool Func_60bb30(CPed* ped, CPedAttractor* a);
+    CAttrList_60b lists[10];
+};
+struct CPedAttractorV_60b { virtual int Vfunc0(); }; // the attractor's type (slot 0)
+int Func_7297f0_60b(char* fx);                         // 0x7297f0 a script effect's index (< 0: none)
+bool Func_4b6cd0(CReferenced* entity, char* effect);   // 0x4b6cd0 one of the entity's model's effects
+// ped joins the attractor of an attractor effect (type 3 at +0xc; a script one or one of e's),
+// unless it is with it already; the list by the effect's attractor type (+0x34; 0 and 1 swapped)
+// 0x60ba50
+CPedAttractor* CPedAttractorManager_60b::Func_60ba50(CPed* ped, char* fx, CEntity* e, int a4) {
+    if (Func_7297f0_60b(fx) < 0 && !Func_4b6cd0((CReferenced*)e, fx))
+        return 0;
+    if (Func_608060(ped, fx, e))
+        return 0;
+    if (fx[0xc] != 3)
+        return 0;
+    switch (((unsigned char*)fx)[0x34]) {
+    case 1: return Func_60b760(ped, fx, e, a4, &lists[0]);
+    case 0: return Func_60b760(ped, fx, e, a4, &lists[1]);
+    case 2: return Func_60b760(ped, fx, e, a4, &lists[2]);
+    case 3: return Func_60b760(ped, fx, e, a4, &lists[3]);
+    case 4: return Func_60b760(ped, fx, e, a4, &lists[4]);
+    case 5: return Func_60b760(ped, fx, e, a4, &lists[5]);
+    case 6: return Func_60b760(ped, fx, e, a4, &lists[6]);
+    case 7: return Func_60b760(ped, fx, e, a4, &lists[7]);
+    case 8: return Func_60b760(ped, fx, e, a4, &lists[8]);
+    case 9: return Func_60b760(ped, fx, e, a4, &lists[9]);
+    }
+    return 0;
+}
+
+// the ped arrived at a: 0x60b4f0 on a's list (by its type)
+// 0x60bb30
+bool CPedAttractorManager_60b::Func_60bb30(CPed* ped, CPedAttractor* a) {
+    if (!a)
+        return false;
+    if (!Func_607fa0(ped))
+        return false;
+    switch (((CPedAttractorV_60b*)a)->Vfunc0()) {
+    case 1: return Func_60b4f0(ped, a, &lists[0]);
+    case 0: return Func_60b4f0(ped, a, &lists[1]);
+    case 2: return Func_60b4f0(ped, a, &lists[2]);
+    case 3: return Func_60b4f0(ped, a, &lists[3]);
+    case 4: return Func_60b4f0(ped, a, &lists[4]);
+    case 5: return Func_60b4f0(ped, a, &lists[5]);
+    case 6: return Func_60b4f0(ped, a, &lists[6]);
+    case 7: return Func_60b4f0(ped, a, &lists[7]);
+    case 8: return Func_60b4f0(ped, a, &lists[8]);
+    case 9: return Func_60b4f0(ped, a, &lists[9]);
+    }
+    return false;
+}
+
+// a ped's speech audio entity (+0x294) as seen from here
+struct CPedSpeechV_60b {
+    char Func_4eede0();   // 0x4eede0
+    bool Func_4f1c60();   // 0x4f1c60 the voice has sound 0xa9
+};
+// forwarders on a ped to its speech audio entity (+0x294)
+struct CPedV_60b {
+    char Func_60bc70();
+    bool Func_60bcc0();
+    char pad[0x294];
+    CPedSpeechV_60b speech; // +0x294
+};
+// 0x60bc70
+char CPedV_60b::Func_60bc70() { return speech.Func_4eede0(); }
+
+// 0x60bcc0
+bool CPedV_60b::Func_60bcc0() { return speech.Func_4f1c60(); }
+
 // 0x60bd00
 int CPed::Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5) {
     if (a0)
@@ -490,8 +571,42 @@ int Func_60f510(int a0, CUnk_60ba50* p1) { return Func_60dca0(a0, &p1->field_44)
 // 0x60f530
 bool Func_60f530(float a0, int a1, int a2) { return Func_60ddc0(a0, (CEntity*)a1, (CVector*)a2); }
 
+// edge normals and plane distances of e's outline at height z
+// 0x60f550
+void Func_60f550(float z, CEntity* e, CVector* normals, float* dists) {
+    CVector corners[4];
+    Func_60ddc0(z, e, corners);
+    Func_60d430(z, corners, normals, dists);
+}
+
 // 0x60f590
 int Func_60f590(float a0, int a1, int a2, int a3) { return Func_60e980(a0, a1, a2, a3); }
+
+// the normal of e's outline edge 1 or 3 that ped is on the outer side of (else the nearer one)
+// 0x60f5f0
+void Func_60f5f0(CEntity* ped, CEntity* e, CVector* out) {
+    CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float z = pp->z;
+    CVector corners[4];
+    Func_60ddc0(z, e, corners);
+    CVector normals[4];
+    float dists[4];
+    Func_60d430(z, corners, normals, dists);
+    pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float a = pp->y * normals[1].y + pp->x * normals[1].x + pp->z * normals[1].z;
+    a = a + dists[1];
+    pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float b = pp->y * normals[3].y + normals[3].x * pp->x + pp->z * normals[3].z;
+    b = b + dists[3];
+    if (a > 0.0f)
+        *out = normals[1];
+    else if (b > 0.0f)
+        *out = normals[3];
+    else if (a > b)
+        *out = normals[1];
+    else
+        *out = normals[3];
+}
 
 // whether p is inside e's outline (at ped's height), once within e's bounding radius
 // 0x60f700

@@ -29,6 +29,8 @@ public:
     void Func_4e3380(int a0, int a1, int a2, char a3, int a4, int a5); // 0x4e3380
     void Func_4e33c0();                                      // 0x4e33c0
     void Func_4e2cf0(short bank, unsigned short i);          // 0x4e2cf0
+    int Func_4e33e0();                                       // 0x4e33e0 (the stream state)
+    void Func_4e3e40();                                      // 0x4e3e40 per-frame service
 };
 
 class CUnk_4e4c3b_2 { // placeholder: class unknown (row 0x4e4c3b)
@@ -38,6 +40,8 @@ public:
     void Func_4e66f0();            // 0x4e66f0
     void Func_4e6780();            // 0x4e6780
     void Func_4e6820(int streamState); // 0x4e6820
+    void Func_4e6950(int track, int wait); // 0x4e6950
+    void Func_4e6af0(int id, int wait);    // 0x4e6af0
     char pad_0[0x1];
     char field_1; // +0x1
     char pad_2[0x2];
@@ -79,6 +83,7 @@ extern unsigned short gModelB_940008;                    // 0x940008
 extern unsigned short gModelC_93ff7c;                    // 0x93ff7c
 extern unsigned short gModelD_94000c;                    // 0x94000c
 extern unsigned gTimeInMs_4e6;                           // 0xc0fd74
+struct CAESound_4fb;
 struct CAECollision_4e6 {
     void Func_4e6280(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, void* cp, float* n, float impulse,
                      float vol, bool x, bool y);
@@ -88,6 +93,7 @@ struct CAECollision_4e6 {
                      bool y);                                                                      // 0x4e4d10
     void Func_4e5c00(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, float impulse, void* cp, bool y); // 0x4e5c00
     void Func_4e5250(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, void* sound, int c); // 0x4e5250
+    void Func_4e4ae0(CAESound_4fb* s, int playPos); // 0x4e4ae0 (its vtable slot 0: the sound update callback)
     char d[0x400];
 };
 // a collision sound between a and b: special surfaces by model (vehicles by type and the normal), then a new
@@ -162,6 +168,45 @@ void CAECollision_4e6::Func_4e6280(CEntity* a, CEntity* b, unsigned char sA, uns
 #include <math.h>
 extern int gCollisionTable_91da20[][4];   // 0x91da20 per surface class: +0 max play time, +4 hardness
 extern signed char* gFrontendVolumes_4e5; // 0xc5d0fc
+
+// (row 0x4e4ae0, CAECollisionAudioEntity's own) events 2, 3 and 0x80 change speed once their start time
+// (+0x10) has passed; any other but 1 frees its slot when it ends
+// 0x4e4ae0
+void CAECollision_4e6::Func_4e4ae0(CAESound_4fb* s, int playPos) {
+    int ev = s->field_c;
+    float speed;
+    switch (ev) {
+    case 1:
+        return;
+    case 2:
+        speed = 1.26f;
+        break;
+    case 3:
+        speed = 0.94f;
+        break;
+    case 0x80:
+        speed = 0.56f;
+        break;
+    default:
+        if ((short)playPos != -1)
+            return;
+        for (int i = 0; i < 300; i++) {
+            char* t = d + 0x208 + i * 0x14;
+            if (*(CAESound_4fb**)(t + 8) == s) {
+                *(int*)t = 0;
+                *(int*)(t + 4) = 0;
+                *(unsigned short*)(t + 0x11) = 0xc3c3;
+                *(int*)(t + 8) = 0;
+                t[0x10] = 0;
+                --*(int*)(d + 0x204);
+                return;
+            }
+        }
+        return;
+    }
+    if ((short)playPos >= 0 && gTimeInMs_4e6 >= (unsigned)(__int64)*(float*)((char*)s + 0x10))
+        *(float*)((char*)s + 0x1c) = speed;
+}
 
 // the speed of a scrape: vehicle against vehicle (0x3f) the relative movement, one vehicle against
 // anything but 0x3e a's own, else 0; the larger of the linear and the turn speed
@@ -485,6 +530,26 @@ void CUnk_4e4c3b_2::Func_4e6820(int streamState) {
     }
     st = 8;
 }
+
+// a new track (+0xc) from its start; wait: runs the state machine until the track is ready (state 2)
+// 0x4e6950
+void CUnk_4e4c3b_2::Func_4e6950(int track, int wait) {
+    char* d = (char*)this;
+    *(int*)(d + 0x14) = 0;
+    *(int*)(d + 0xc) = (short)track;
+    *(int*)(d + 8) = 0;
+    if (!(char)wait)
+        return;
+    do {
+        Func_4e6820(g_bd6f60.Func_4e33e0());
+        g_bd6f60.Func_4e3e40();
+    } while (*(int*)(d + 8) != 2);
+}
+
+// the same by a cutscene's id (0x91e65c maps it to the track)
+extern unsigned short gCutsceneTracks_91e65c[]; // 0x91e65c
+// 0x4e6af0
+void CUnk_4e4c3b_2::Func_4e6af0(int id, int wait) { Func_4e6950(gCutsceneTracks_91e65c[(short)id], wait); }
 
 // 0x899e60 target: ??__Eg_bd8938@@YAXXZ
 float g_bd8938 = g_91da0c * 10.0; // 0xbd8938

@@ -457,6 +457,22 @@ void SetObjectLod_476250(int a, int b) {
     WorldAdd_4762(eb);
 }
 
+extern int gScriptParams[32]; // 0xabb610
+struct CBrains_4762 {
+    void Add(short id, short a, short b, char c, char d, float t); // 0x46f9a0
+    void AddNamed(short id, const char* name, char c);             // 0x46fa20
+};
+extern CBrains_4762 gBrains_4762;                // 0xb08648
+extern CUnk_476010 gStreamedScripts_4762;        // 0xabf4d0
+extern int gCurrLevel_4762;                      // 0xc3099c
+extern char gPlayers_4762[2][0x190];             // 0xc100d0
+extern char gEmptyString_4762[];                 // 0x8a1d6c
+extern char gZones_4762[][0x20];                 // 0xc309bc (+0: zone info index, word)
+extern char gZoneInfo_4762[][0x11];              // 0xc2f008
+int Func_586840_4762(const char* name, int type); // 0x586840 zone index by name
+struct CClothes_4762 { void Func_5bbef0(const char* tex, const char* model, int slot); }; // 0x5bbef0
+unsigned HashKeyUpper_4762(const char* s);       // 0x54d090
+void Func_4a15a0_4762(int id);                   // 0x4a15a0
 // commands 2100-2199; written lazily: a command not written yet stops at its original case label
 // 0x4762c0
 char CRunningScript::ProcessCommands2100To2199(int command) {
@@ -476,13 +492,96 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         0x476331, 0x476331, 0x476331, 0x47797e,
     };
     switch (command) {
+    case 0x871: case 0x872: { // switch start (value, cases, has default, default label, 7 pairs) / continued (9 pairs)
+        unsigned char n;
+        if (command == 0x871) {
+            CollectParameters(4);
+            gSwitchValue_abb8f0 = gScriptParams[0];
+            gSwitchField_abb8f4 = (unsigned short)(gScriptParams[1] * 2);
+            gSwitchFlag_abb8ea = gScriptParams[2] != 0;
+            gSwitchDefault_abb8ec = gScriptParams[3];
+            n = 0xe;
+        } else {
+            n = 0x12;
+        }
+        CollectParameters(n);
+        if (gSwitchField_abb8f4 > n) {
+            for (unsigned i = 0; i < n; i += 2)
+                AddPair_475b80(gScriptParams[i], gScriptParams[i + 1]);
+            gSwitchField_abb8f4 -= n;
+            if (gSwitchField_abb8f4 != 0)
+                return 0;
+        } else {
+            for (unsigned i = 0; i < gSwitchField_abb8f4; i += 2)
+                AddPair_475b80(gScriptParams[i], gScriptParams[i + 1]);
+            gSwitchField_abb8f4 = 0;
+        }
+        int target;
+        GetSwitchTarget_475bb0(&target);
+        UpdatePC(target);
+        return 0;
+    }
+    case 0x842: // (1 ignored) -> the current level
+        CollectParameters(1);
+        gScriptParams[0] = gCurrLevel_4762;
+        StoreParameters(1);
+        return 0;
+    case 0x846: // is text label variable empty
+        UpdateCompareFlag(strcmp((char*)GetPointerToScriptVariable(2), gEmptyString_4762) == 0);
+        return 0;
+    case 0x874: { // zone (name) info: low nibble of its first byte = param
+        char name[8];
+        ReadTextLabel(name, 8);
+        CollectParameters(1);
+        short i = (short)Func_586840_4762(name, 2);
+        if (i < 0)
+            return 0;
+        char* z = gZoneInfo_4762[*(unsigned short*)gZones_4762[i]];
+        *z ^= (*z ^ (char)gScriptParams[0]) & 0xf;
+        return 0;
+    }
+    case 0x87b: { // player (index) clothes: texture, model, body part; the item marked as owned
+        CollectParameters(1);
+        char* player = gPlayers_4762[gScriptParams[0]];
+        char tex[16], model[16];
+        ReadTextLabel(tex, 0x10);
+        ReadTextLabel(model, 0x10);
+        CollectParameters(1);
+        (*(CClothes_4762**)(player + 8))->Func_5bbef0(tex, model, gScriptParams[0]);
+        Func_4a15a0_4762(HashKeyUpper_4762(tex));
+        return 0;
+    }
+    case 0x884: { // streamed script (id) registered by name for brain type 5
+        CollectParameters(1);
+        gScriptParams[0] = (short)gStreamedScripts_4762.Find((short)gScriptParams[0]);
+        char name[8];
+        ReadTextLabel(name, 8);
+        gBrains_4762.AddNamed((short)gScriptParams[0], name, 5);
+        return 0;
+    }
     }
     unsigned label = kCases_4762c0[command - 2100];
+    if (label == 0x476331) // commands that do nothing
+        return 0;
     if (label != 0x4779c4)
         gta_missing_at(label, "ProcessCommands2100To2199 case");
     return -1;
 }
 
+extern unsigned char gByte_bfd4c3_477;          // 0xbfd4c3
+void Func_5a10a0_477(int handle, char on);      // 0x5a10a0
+int  GetScriptThingIndex_477(int handle, unsigned char type); // 0x488d00
+int  GetScriptThingHandle_477(int index, unsigned char type); // 0x488ad0
+struct CDecisionMakers_477 { int Func_623650(int a0, int a1, int a2); }; // 0x623650
+CDecisionMakers_477* GetDecisionMakers_477();   // 0x46d320
+struct CMissionEntities_477 { void Add(int handle, char type); }; // 0x468700
+extern CMissionEntities_477 gMissionEntities_477; // 0xb081a8
+struct CObjectPool_477 { char* AtHandle(int h); }; // 0x46a0d0
+extern CObjectPool_477* gObjectPool_477;        // 0xc018b4
+void SetEntryExitFlag4000ByName_477(const char* name, char on); // 0x4425a0
+struct CBlock18_477 { int v[6]; };
+struct CBlockC_477 { int v[3]; };
+int  Func_4a2f50_477(CBlock18_477* a, CBlock18_477* b, CBlockC_477* c, int d); // 0x4a2f50
 // commands 2000-2099; written lazily: a command not written yet stops at its original case label
 // 0x477b70
 char CRunningScript::ProcessCommands2000To2099(int command) {
@@ -502,8 +601,91 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         0x479b35, 0x479bad, 0x477bc1, 0x479bbb,
     };
     switch (command) {
+    case 0x7d0: // -> byte 0xbfd4c3
+        gScriptParams[0] = gByte_bfd4c3_477;
+        StoreParameters(1);
+        return 0;
+    case 0x7d3: { // streamed script (id) registered by name for brain type 3
+        CollectParameters(1);
+        gScriptParams[0] = (short)gStreamedScripts_4762.Find((short)gScriptParams[0]);
+        char name[8];
+        ReadTextLabel(name, 8);
+        gBrains_4762.AddNamed((short)gScriptParams[0], name, 3);
+        return 0;
+    }
+    case 0x7d6: { // V == V (int)
+        int* v = GetPointerToScriptVariable(1);
+        int* w = GetPointerToScriptVariable(2);
+        UpdateCompareFlag(*w == *v);
+        return 0;
+    }
+    case 0x7e0: // radar entry (handle) flag 8
+        CollectParameters(2);
+        Func_5a10a0_477(gScriptParams[0], (char)gScriptParams[1]);
+        return 0;
+    case 0x7e5: { // new decision maker (type 7) copied from one (or -1) -> handle; mission cleanup registers it
+        CollectParameters(1);
+        int from = -1;
+        if (gScriptParams[0] != -1)
+            from = GetScriptThingIndex_477(gScriptParams[0], 7);
+        GetScriptThingIndex_477(PeekIntParam(), 7); // result unused, as in the original
+        int h = ((CDecisionMakers_477*)GetDecisionMakers_477())->Func_623650(from, 0, missionCleanup);
+        gScriptParams[0] = GetScriptThingHandle_477(h, 7);
+        StoreParameters(1);
+        if (missionCleanup)
+            gMissionEntities_477.Add(gScriptParams[0], 9);
+        return 0;
+    }
+    case 0x7f7: { // object (handle): swap the +0x144 / +0x145 bytes one way (param 2 on) or the other
+        CollectParameters(2);
+        char* o = gObjectPool_477->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1]) {
+            if (o[0x145]) {
+                o[0x144] = o[0x145];
+                o[0x145] = 0;
+            }
+        } else if (o[0x144]) {
+            o[0x145] = o[0x144];
+            o[0x144] = 0;
+        }
+        return 0;
+    }
+    case 0x7fb: { // entry exits named (name): flag 0x4000 set / cleared
+        char name[8];
+        ReadTextLabel(name, 8);
+        CollectParameters(1);
+        if (gScriptParams[0])
+            SetEntryExitFlag4000ByName_477(name, 1);
+        else
+            SetEntryExitFlag4000ByName_477(name, 0);
+        return 0;
+    }
+    case 0x814: { // two boxes (centre, half size) and a point plus a value added to the 0xb120b8 pool
+        CollectParameters(0x10);
+        float* p = (float*)gScriptParams;
+        float a[6], b[6], c[3];
+        for (int i = 0; i < 3; i++) {
+            a[i] = p[i] - p[i + 3];
+            a[i + 3] = p[i] + p[i + 3];
+            b[i] = p[i + 6] - p[i + 9];
+            b[i + 3] = p[i + 6] + p[i + 9];
+            c[i] = p[i + 12];
+        }
+        Func_4a2f50_477((CBlock18_477*)a, (CBlock18_477*)b, (CBlockC_477*)c, gScriptParams[15]);
+        return 0;
+    }
+    case 0x827: { // object b (handle) becomes the lod of object a
+        CollectParameters(2);
+        char* a = gObjectPool_477->AtHandle(gScriptParams[0]);
+        char* b = gObjectPool_477->AtHandle(gScriptParams[1]);
+        SetObjectLod_476250(gScriptParams[0], gScriptParams[1]);
+        AddObjectPair_4761a0(a, b);
+        return 0;
+    }
     }
     unsigned label = kCases_477b70[command - 2000];
+    if (label == 0x477bc1) // commands that do nothing
+        return 0;
     if (label != 0x479c0c)
         gta_missing_at(label, "ProcessCommands2000To2099 case");
     return -1;

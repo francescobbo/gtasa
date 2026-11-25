@@ -77,6 +77,13 @@ __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char *what
     ExitProcess(0x4d);
 }
 
+/* Debug output for temporary instrumentation (never left in src/): one line into the log. */
+void __cdecl gta_log(const char *s)
+{
+    out(s);
+    out("\n");
+}
+
 /* Temporary shims (build.py SHIMS): log the first call of each, then the stub returns. */
 void __cdecl gta_shim(Rec *r)
 {

@@ -4,6 +4,13 @@
 #include "tasks/TaskComplexClasses.h"
 char Func_4a38c0(); // 0x4a38c0
 
+// 0x653860
+CTaskComplexObserveTrafficLights::CTaskComplexObserveTrafficLights() {
+    field_c = 0;
+    field_10 = 0;
+    field_14 = 0;
+}
+
 // 0x653880
 int CTaskComplexObserveTrafficLights::GetTaskType() { return 224; }
 
@@ -51,8 +58,28 @@ CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLig
 // 0x653a50
 int CTaskComplexObserveTrafficLightsAndAchieveHeading::GetTaskType() { return 225; }
 
+// 0x653b80
+void* CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc8(void* p) {
+    int t = field_8->GetTaskType();
+    if (t == 0xe0)
+        return 0;
+    if (t == 0x386)
+        return new CTaskComplexObserveTrafficLights();
+    return 0;
+}
+
+#include "tasks/TaskSimpleClasses.h"
+extern float g_8badf4_653; // 0x8badf4 0.5
+extern float g_8badf8_653; // 0x8badf8 0.2
+// 0x653c10
+void* CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc9(void* p) {
+    return new CTaskSimpleAchieveHeading(field_10, g_8badf4_653, g_8badf8_653);
+}
+
 // 0x653c90
 void* CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc10(void* p) { return field_8; }
 
 // the deleting dtor (emitted with the vtable in this file)
+// 0x65ae00 target: ??_GCTaskComplexObserveTrafficLights@@UAEPAXI@Z
+
 // 0x65ae30 target: ??_GCTaskComplexObserveTrafficLightsAndAchieveHeading@@UAEPAXI@Z

@@ -1727,16 +1727,71 @@ extern float g_938dd8; // 0x938dd8
 struct CAESoundManager_4f7 {                     // 0xbf2278
     int Func_4fb3f0(short event, void* owner);   // 0x4fb3f0 sounds of this event and owner
     void Func_4fbb90(short slot, bool stopNow);  // 0x4fbb90
+    short Func_4fb390(short slot);               // 0x4fb390 (the slot's sounds)
 };
 extern CAESoundManager_4f7 gSoundManager_4f7;    // 0xbf2278
+struct CAEHw_4f7 {                               // 0xbd6f60
+    bool Func_4e2ce0(int bank, int slot);        // 0x4e2ce0 (bank loaded in the slot)
+    bool Func_4e3370(int bank, int sfx, int slot); // 0x4e3370 (that single sound loaded in the slot)
+    void Func_4e3340(int bank, int sfx, int slot); // 0x4e3340 (requests that single sound)
+};
+extern CAEHw_4f7 gAEHw_4f7;                      // 0xbd6f60
+bool Func_4e4310(int* id, int* bank, int* sfx, int slot); // 0x4e4310 (mission audio id -> bank, sound)
 // an audio entity owning 4 sound slots (0x20 each at +0x90) and an entity at +0x110 (class unknown)
+// (CAEScriptAudioEntity, vtable 0x8ad81c, inside the audio engine at +0x2a0; slot i at +0x90 + i * 0x20:
+// position, +0xc the entity, +0x10 the playing sound, +0x14 the id, +0x18 bank, +0x1c sound; bank slots 0x1a..)
 class CUnk_4f7ab0 {
 public:
+    char Func_4f78b0(int slot); // 0x4f78b0
+    bool Func_4f7930(int slot); // 0x4f7930
+    void Func_4f79a0(int slot); // 0x4f79a0
+    void Func_4f7b50(int slot, int id); // 0x4f7b50
+    void Func_4f7c30(int slot); // 0x4f7c30
+    void Func_4f80c0(int ev, float* pos, int a2, int a3, int a4, int a5, float a6, float a7, float a8); // 0x4f80c0
+    void Func_4f8340(CAESound_4fb* s, int playPos); // 0x4f8340 (its vtable slot 0: the sound update callback)
     void Func_4f7ab0(); // 0x4f7ab0
     void Func_4f82c0(); // 0x4f82c0
     void Func_4f7f30(int bank, int sfx, int a2, unsigned short event, float* pos, void* entity,
                      float a6, float a7, int a8, float a9); // 0x4f7f30
 };
+#define SLOT_4f7(i) ((char*)this + 0x90 + (i) * 0x20)
+// 0x4f78b0
+char CUnk_4f7ab0::Func_4f78b0(int slot) {
+    unsigned char i = (unsigned char)slot;
+    if (i >= 4)
+        return 1;
+    char* t = SLOT_4f7(i);
+    if (*(int*)(t + 0x18) < 0)
+        return 1;
+    if (*(int*)(t + 0x1c) >= 0)
+        return gAEHw_4f7.Func_4e3370(*(unsigned short*)(t + 0x18), *(unsigned short*)(t + 0x1c), (unsigned short)(i + 0x1a));
+    return gAEHw_4f7.Func_4e2ce0(*(unsigned short*)(t + 0x18), (unsigned short)(i + 0x1a));
+}
+
+// 0x4f7930
+bool CUnk_4f7ab0::Func_4f7930(int slot) {
+    unsigned char i = (unsigned char)slot;
+    if (i >= 4)
+        return true;
+    if (i >= 2)
+        return gSoundManager_4f7.Func_4fb390((short)(i + 0x1a)) == 0;
+    return *(int*)(SLOT_4f7(i) + 0x10) == 0;
+}
+
+// 0x4f79a0
+void CUnk_4f7ab0::Func_4f79a0(int slot) {
+    unsigned char i = (unsigned char)slot;
+    if (i >= 4)
+        return;
+    gSoundManager_4f7.Func_4fbb90((short)(i + 0x1a), true);
+    char* t = SLOT_4f7(i);
+    *(float*)(t + 0) = -1000.0f;
+    *(int*)(t + 0x10) = 0;
+    *(float*)(t + 4) = -1000.0f;
+    *(int*)(t + 0xc) = 0;
+    *(float*)(t + 8) = -1000.0f;
+}
+
 // resets the 4 sounds (bank slots 0x1a..0x1d) and the entity
 // 0x4f7ab0
 void CUnk_4f7ab0::Func_4f7ab0() {
@@ -1758,6 +1813,80 @@ void CUnk_4f7ab0::Func_4f7ab0() {
 // keeps event 0x3fb's sound (bank 0x28 sfx 0x2c) going on the entity +0x110
 extern signed char* gEventVolumes_c5d0fc;      // 0xc5d0fc per-event volume offsets
 bool Func_46fd30_4f7(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
+// 0x4f7b50
+void CUnk_4f7ab0::Func_4f7b50(int slot, int id) {
+    unsigned char i = (unsigned char)slot;
+    if (i >= 4 || !Func_4f7930(slot))
+        return;
+    char* t = SLOT_4f7(i);
+    if (!Func_4e4310(&id, (int*)(t + 0x18), (int*)(t + 0x1c), i))
+        return;
+    if (*(int*)(t + 0x1c) >= 0)
+        gAEHw_4f7.Func_4e3340(*(unsigned short*)(t + 0x18), *(unsigned short*)(t + 0x1c), (unsigned short)(i + 0x1a));
+    else
+        gAudioHardware_bd6f60.LoadSoundBank(*(unsigned short*)(t + 0x18), (unsigned short)(i + 0x1a));
+    *(int*)(t + 0x14) = id;
+    *(float*)(t + 0) = -1000.0f;
+    *(float*)(t + 4) = -1000.0f;
+    *(int*)(t + 0xc) = 0;
+    *(float*)(t + 8) = -1000.0f;
+}
+
+// slots 0 / 1 sound in the world (at the entity, else at the position, else front end), 2 / 3 front end
+// 0x4f7c30
+void CUnk_4f7ab0::Func_4f7c30(int slot) {
+    CAESound_4fb snd;
+    bool frontEnd = false, world = false;
+    unsigned char i = (unsigned char)slot;
+    if (i >= 4)
+        return;
+    char* t = SLOT_4f7(i);
+    if (*(int*)(t + 0x18) < 0 || *(int*)(t + 0x1c) < 0 || Func_4f78b0(slot) != 1)
+        return;
+    int id = *(int*)(t + 0x14);
+    float vol;
+    if (id == 0xffff)
+        vol = -100.0f;
+    else {
+        vol = (float)gEventVolumes_c5d0fc[id];
+        if (i < 2) {
+            world = true;
+            if (vol == -128.0f)
+                vol = 6.0f;
+        }
+    }
+    float x, y, z;
+    char* e = *(char**)(t + 0xc);
+    if (e) {
+        char* m = *(char**)(e + 0x14);
+        float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
+        x = p[0];
+        y = p[1];
+        z = p[2];
+    } else {
+        CVector unset, zero;
+        unset.x = unset.y = unset.z = -1000.0f;
+        zero.x = zero.y = zero.z = 0.0f;
+        if (Func_46fd30_4f7((CVector*)t, &unset) || Func_46fd30_4f7((CVector*)t, &zero)) {
+            frontEnd = true;
+            x = 0.0f;
+            y = 1.0f;
+            z = 0.0f;
+        } else {
+            x = ((float*)t)[0];
+            y = ((float*)t)[1];
+            z = ((float*)t)[2];
+        }
+    }
+    snd.Initialise((short)(i + 0x1a), *(short*)(t + 0x1c), this, x, y, z, vol, 2.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
+    snd.field_56 = 0xe;
+    snd.Func_4fb0f0(1, frontEnd);
+    snd.Func_4fb0f0(0x100, world);
+    snd.Func_4fb0f0(0x200, world);
+    snd.Func_4fb0f0(0x800, world);
+    *(CAESound_4fb**)(t + 0x10) = gSoundManager_bf2278.RequestNewSound(&snd);
+}
+
 // plays sfx (bank slot a0, bank a1) as this entity's sound at +8: at the entity, else at pos (the
 // listener when pos is unset / zero)
 // 0x4f7f30
@@ -1811,6 +1940,102 @@ void CUnk_4f7ab0::Func_4f82c0() {
     void* e = *(void**)((char*)this + 0x110);
     if (e && (short)gSoundManager_4f7.Func_4fb3f0(0x3fb, this) == 0)
         Func_4f7f30(0x28, 0x2c, 0, 0x3fb, pos, e, 0.0f, 1.0f, 0, 2.5f);
+}
+
+// the sound update callback: a slot's sound follows its entity (playPos -1: the slot's sound has ended);
+// the other script sounds by event (+0x80 their start time, +0x84 / +0x88 volume and speed, +0x8c a mode)
+extern unsigned gTimeInMs_4f8;   // 0xc0fd74
+// 0x4f8340
+void CUnk_4f7ab0::Func_4f8340(CAESound_4fb* s, int playPos) {
+    char* d = (char*)this;
+    float pos[3] = { -1000.0f, -1000.0f, -1000.0f };
+    if (!s)
+        return;
+    for (int i = 0; i < 4; i++) {
+        char* t = d + 0x9c + i * 0x20;
+        if (*(CAESound_4fb**)(t + 4) == s) {
+            if ((short)playPos == -1) {
+                *(int*)(d + (i + 5) * 0x20) = 0;
+                return;
+            }
+            char* e = *(char**)t;
+            if (e) {
+                char* m = *(char**)(e + 0x14);
+                float* p = m ? (float*)(m + 0x30) : (float*)(e + 4);
+                s->SetPosition(p[0], p[1], p[2]);
+            }
+            continue;
+        }
+        float* sv = (float*)((char*)s + 0x14);
+        float* ss = (float*)((char*)s + 0x1c);
+        unsigned now = gTimeInMs_4f8;
+        unsigned& start = *(unsigned*)(d + 0x80);
+        int ev = s->field_c;
+        switch (ev) {
+        case 0x68:
+            if (now > start + 300) {
+                s->StopSoundAndForget();
+                start = 0;
+                Func_4f7f30(0x28, 0x2c, 2, 0x3fd, (float*)((char*)s + 0x24), *(void**)((char*)s + 8), -12.0f, 1.0f, 0,
+                            2.5f);
+            } else {
+                *sv = *(float*)(d + 0x84);
+                *ss = *(float*)(d + 0x88);
+            }
+            break;
+        case 0x43e:
+            if (now > start + 4500) {
+                if (*sv > -40.0f)
+                    *sv = (float)(*sv - 0.1);
+                else {
+                    s->StopSoundAndForget();
+                    start = 0;
+                }
+                if (*ss > 0.0f) {
+                    float n = (float)(*ss - 0.001);
+                    *ss = 0.0f > n ? 0.0f : n;
+                }
+            }
+            if (now > start + 4800 && !d[0x7c]) {
+                Func_4f80c0(0x488, pos, 0, Func_4e4240_4f3(1, 3), 3, 0, 0.0f, 2.0f, 1.0f);
+                d[0x7c] = 1;
+            }
+            break;
+        case 0x459:
+        case 0x45e: {
+            float target = (float)gEventVolumes_c5d0fc[ev];
+            float mode = *(float*)(d + 0x8c);
+            if (mode == 1.0f) {
+                if (target > *sv) {
+                    float n = (float)(*sv + 0.1);
+                    *sv = target <= n ? target : n;
+                }
+            } else if (mode == 2.0f) {
+                target = target - 18.0f;
+                if (target < *sv) {
+                    float n = (float)(*sv - 0.1);
+                    *sv = target >= n ? target : n;
+                } else
+                    s->StopSoundAndForget();
+            }
+            break;
+        }
+        case 0x412:
+        case 0x48f:
+        case 0x499:
+            if (now > start + 300) {
+                s->StopSoundAndForget();
+                start = 0;
+            }
+            break;
+        case 0x47b:
+            if (now > start + 500) {
+                s->StopSoundAndForget();
+                start = 0;
+            }
+            break;
+        }
+    }
 }
 
 // 0x89a130 target: ??__Eg_bf1364@@YAXXZ

@@ -39,14 +39,90 @@ void CUnk_6ae120::Func_6ae180(int a0, int a1, int a2) { field_14 = a0; field_18 
 // 0x6ae240
 int CTaskComplexPartner::GetTaskType() { return 256; }
 
+#include "Placeable.h"
+#include <string.h>
+#include <stdlib.h>
+#include <new>
+bool Func_4f00a0_6ae(CPed* a, CPed* b); // 0x4f00a0 the two start a conversation
+struct CPedP_6ae { void Func_5fc1b0(); void Func_5fc090(int a0); }; // 0x5fc1b0, 0x5fc090
+struct CStandStillInit_6ae { CStandStillInit_6ae(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
+// 0x6ae250
+void* CTaskComplexPartner::Vfunc9(void* p) {
+    CPed* ped = (CPed*)p;
+    char* q = (char*)this;
+    if (q[0x58] && *(int*)(q + 0x34) == 0x4b4 && q[0x74]) {
+        bool r = Func_4f00a0_6ae(ped, *(CPed**)(q + 0x38));
+        if (r)
+            q[0x76] = 1;
+        else if (q[0x75] == r)
+            return 0;
+        else
+            q[0x74] = r;
+    }
+    ((CPedP_6ae*)ped)->Func_5fc1b0();
+    void* m = CTask::operator new(0x20);
+    return m ? (void*)new (m) CStandStillInit_6ae(50, 0, 0, 8.0f) : 0;
+}
+
 // 0x6ae640
 void CUnk_6ae120::Func_6ae640(CUnk_6ae120* p0) { field_40 = p0->field_0; field_44 = p0->field_4; field_48 = p0->field_8; }
+
+extern const char g_8a1d6c[];                  // 0x8a1d6c ""
+int GetAnimBlockIndex_6ae(const char* name);   // 0x4ddac0
+extern char gAnimBlocks_6ae[][0x20];           // 0xbd4b90 (+0x10 loaded)
+void RequestModel_6ae(int id, int flags);      // 0x408b00
+void AddAnimBlockRef_6ae(int i);               // 0x4de140
+// 0x6ae680
+void CTaskComplexPartner::Vfunc11() {
+    char* q = (char*)this;
+    if (q[0x6e])
+        return;
+    if (strcmp(q + 0x5e, g_8a1d6c)) {
+        int i = GetAnimBlockIndex_6ae(q + 0x5e);
+        if (gAnimBlocks_6ae[i][0x10] != 1) {
+            RequestModel_6ae(i + 0x63e7, 8);
+            return;
+        }
+        AddAnimBlockRef_6ae(i);
+    }
+    q[0x6e] = 1;
+}
+
+void RemoveAnimBlockRef_6ae(int i);            // 0x4de160
+// 0x6ae700
+void CTaskComplexPartner::Vfunc12() {
+    char* q = (char*)this;
+    if (!q[0x6e])
+        return;
+    if (strcmp(q + 0x5e, g_8a1d6c))
+        RemoveAnimBlockRef_6ae(GetAnimBlockIndex_6ae(q + 0x5e));
+    q[0x6e] = 0;
+}
 
 // 0x6ae760
 void* CTaskComplexPartnerDeal::Vfunc9(void* p0) { return Func_6ae250(p0); }
 
 // 0x6ae950
 void* CTaskComplexPartnerGreet::Vfunc9(void* p0) { return Func_6ae250(p0); }
+
+bool Func_686ed0_6ae(); // 0x686ed0 the gangs anim block is wanted
+// 0x6ae960
+void CTaskComplexPartnerGreet::Vfunc11() {
+    if (!field_6e) {
+        if (Func_686ed0_6ae()) {
+            int i = GetAnimBlockIndex_6ae(field_5e);
+            if (gAnimBlocks_6ae[i][0x10] != 1) {
+                RequestModel_6ae(i + 0x63e7, 8);
+                return;
+            }
+            AddAnimBlockRef_6ae(i);
+            field_6e = 1;
+        }
+    } else if (!Func_686ed0_6ae()) {
+        RemoveAnimBlockRef_6ae(GetAnimBlockIndex_6ae(field_5e));
+        field_6e = 0;
+    }
+}
 
 // 0x6af140
 int CTaskComplexChat::GetTaskType() { return 1218; }
@@ -62,6 +138,17 @@ CTaskComplexChat::~CTaskComplexChat() {
 // 0x6af260
 void* CTaskComplexChat::Vfunc8(void* p) { return 0; }
 
+// 0x6af6d0
+CTaskComplexWalkAlongsidePed::CTaskComplexWalkAlongsidePed(CReferenced* ped, float r) {
+    field_10 = r;
+    field_c = ped;
+    field_14.x = 0.0f;
+    field_14.y = 0.0f;
+    field_14.z = 0.0f;
+    field_c->AddReference(&field_c);
+    field_10 = r; // sic: stored twice
+}
+
 // 0x6af740
 int CTaskComplexWalkAlongsidePed::GetTaskType() { return 1208; }
 
@@ -72,6 +159,9 @@ CTaskComplexWalkAlongsidePed::~CTaskComplexWalkAlongsidePed() {
         return;
     }
 }
+
+// 0x6af7b0
+bool CTaskComplexWalkAlongsidePed::Vfunc6(void* a, int b, void* c) { return field_8->Vfunc6(a, b, c) != 0; }
 
 // 0x6af850
 int CTaskComplexWaitForPed::GetTaskType() { return 1213; }
@@ -96,6 +186,10 @@ extern char gVtbl_CTaskComplexBeInCouple_8bb9cc[]; // 0x8bb9cc
 struct CBeInCoupleView_6af {
     void Ctor_639a30();   // 0x639a30 CTaskComplex ctor
     CBeInCoupleView_6af* Init(CReferenced* partner, char a, char b, char c, float r); // 0x6afbb0
+    void Func_6afcb0(CPed* ped);  // 0x6afcb0 the IK chains 0 and 1 stopped (250 ms)
+    int Func_6afd10(CPed* ped);   // 0x6afd10 the ped's side of the partner: 1 right (or on the line), 2 left
+    void* Func_6b10c0(CPed* ped); // 0x6b10c0 slot 8
+    void* DeletingDtor_6b0f90(unsigned flags); // 0x6b0f90 slot 0
     void* vtbl;           // +0x0
     void* parent;         // +0x4
     void* sub;            // +0x8
@@ -130,4 +224,197 @@ CTaskComplexBeInCouple::~CTaskComplexBeInCouple() {
         field_10->RemoveReference(&field_10);
         return;
     }
+}
+
+// 0x6afca0
+void* CTaskComplexBeInCouple::Vfunc9(void* p) { return Vfunc8(p); }
+
+struct CIk_6af { bool Func_636060(int chain, CPed* ped); void Func_6360a0(int chain, CPed* ped, int time); }; // 0x636060, 0x6360a0
+extern CIk_6af gIk_6af; // 0xca21e0
+// 0x6afcb0
+void CBeInCoupleView_6af::Func_6afcb0(CPed* ped) {
+    if (gIk_6af.Func_636060(0, ped))
+        gIk_6af.Func_6360a0(0, ped, 250);
+    if (gIk_6af.Func_636060(1, ped))
+        gIk_6af.Func_6360a0(1, ped, 250);
+}
+
+extern float g_8a1d68_6af; // 0x8a1d68 0
+// 0x6afd10
+int CBeInCoupleView_6af::Func_6afd10(CPed* ped) {
+    CEntity* p = (CEntity*)partner;
+    CVector r = p->m_matrix->right;
+    CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+    float d = pp->y * r.y + pp->x * r.x + pp->z * r.z;
+    d = -d;
+    CVector* mp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float v = mp->y * r.y + mp->x * r.x + mp->z * r.z;
+    v = v + d;
+    return v < g_8a1d68_6af ? 2 : 1;
+}
+
+// 0x6affa0
+CTaskComplexPartner::~CTaskComplexPartner() {
+    if (field_38)
+        field_38->RemoveReference(&field_38);
+    char* q = (char*)this;
+    if (q[0x6e]) {
+        if (strcmp(q + 0x5e, g_8a1d6c))
+            RemoveAnimBlockRef_6ae(GetAnimBlockIndex_6ae(q + 0x5e));
+        q[0x6e] = 0;
+    }
+}
+
+struct CTaskMgr_6b0 { CTask* FindTaskByType(int type); }; // 0x6ad8f0
+struct CIkMgr_6b0 { bool Func_635f30(CPed* ped); void Func_636020(CPed* ped, int t); }; // 0x635f30, 0x636020
+extern CIkMgr_6b0 gIkMgr_6b0; // 0xca21e0
+// 0x6b0670
+void* CTaskComplexPartner::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    char* q = (char*)this;
+    CPed* partner = *(CPed**)(q + 0x38);
+    if (q[0x59] > 1 || !partner || q[0x5c]) {
+        CTask* t;
+        if (!partner
+            || !(t = ((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(*(int*)(q + 0x34)))
+            || *(CPed**)((char*)t + 0x38) != ped || q[0x5c]) {
+            if (field_8->Vfunc6(ped, 1, 0))
+                return 0;
+        }
+    }
+    if (field_8->GetTaskType() == 0x387) {
+        if (++*(short*)(q + 0x70) > 150 && field_8->Vfunc6(ped, 1, 0))
+            return 0;
+    }
+    ((CPedP_6ae*)ped)->Func_5fc090(1);
+    Vfunc11();
+    if (gIkMgr_6b0.Func_635f30(ped))
+        gIkMgr_6b0.Func_636020(ped, 500);
+    return field_8;
+}
+
+// 0x6b0800
+CTaskComplexPartnerGreet::CTaskComplexPartnerGreet(const char* name, CReferenced* partner, bool b58, float f3c, int a74, CVector pt)
+    : CTaskComplexPartner(name, partner, b58, f3c, 1, 1, pt) {
+    field_74 = a74;
+    field_34 = 0x4b3;
+    strcpy(field_5e, "gangs");
+}
+
+// 0x6b08c0
+CTaskComplexPartnerChat::CTaskComplexPartnerChat(const char* name, CReferenced* partner, bool b58, float f3c, char b5b, bool b74, bool b75, CVector pt)
+    : CTaskComplexPartner(name, partner, b58, f3c, b5b, 0, pt) {
+    field_34 = 0x4b4;
+    field_76 = 0;
+    field_74 = b74;
+    if (b74)
+        field_5b = 4;
+    field_75 = b75;
+    strcpy(field_14, name);
+}
+
+// 0x6b0eb0 target: ??_GCTaskComplexWalkAlongsidePed@@UAEPAXI@Z
+
+// 0x6b0f90
+void* CBeInCoupleView_6af::DeletingDtor_6b0f90(unsigned flags) {
+    vtbl = gVtbl_CTaskComplexBeInCouple_8bb9cc;
+    if (partner)
+        partner->RemoveReference(&partner);
+    ((CTaskComplex*)this)->CTaskComplex::~CTaskComplex();
+    if (flags & 1)
+        CTask::operator delete(this);
+    return this;
+}
+
+struct CWanderCtor_6b1 { CWanderCtor_6b1(int moveState, char dir, char b, float r); }; // 0x699480 CTaskComplexWander
+extern char gVtbl_CTaskComplexWanderStandard_6b1[]; // 0x8a3ab4
+extern float g_8bae28_6b1;                          // 0x8bae28
+// no partner: the IK chains stopped; else a standard wander (CTaskComplexWanderStandard's ctor
+// inlined) when +0x14, or a walk alongside the partner
+// 0x6b10c0
+void* CBeInCoupleView_6af::Func_6b10c0(CPed* ped) {
+    if (!partner) {
+        Func_6afcb0(ped);
+        return 0;
+    }
+    if (field_14) {
+        Func_6afcb0(ped);
+        void* m = CTask::operator new(0x38);
+        if (!m)
+            return 0;
+        float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+        new (m) CWanderCtor_6b1(4, (unsigned char)(int)(r * 8.0), 1, g_8bae28_6b1);
+        char* w = (char*)m;
+        *(char**)w = gVtbl_CTaskComplexWanderStandard_6b1;
+        *(int*)(w + 0x28) = 0;
+        *(int*)(w + 0x2c) = 0;
+        *(short*)(w + 0x30) = 0;
+        *(int*)(w + 0x34) = 0;
+        return w;
+    }
+    Func_6afcb0(ped);
+    return new CTaskComplexWalkAlongsidePed(partner, field_18);
+}
+
+// 0x6b1930 target: ??_GCTaskComplexPartner@@UAEPAXI@Z
+
+// 0x6b1990 target: ??_GCTaskComplexPartnerGreet@@UAEPAXI@Z
+
+// 0x6b19c0 target: ??_GCTaskComplexPartnerChat@@UAEPAXI@Z
+
+struct CSeekXYInit_6b1 { CSeekXYInit_6b1(CReferenced* e, int time, int retarget, float r1, float r2, float r3, bool b0, bool b1); }; // 0x68a6c0 CTaskComplexSeekEntity<XYOffset> (0x58)
+struct CLeaveCarInit_6b1 { CLeaveCarInit_6b1(void* veh, int a, int b, char c, char d); }; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
+extern float g_8bb8f0_6b1; // 0x8bb8f0 5.0
+extern float g_8bbb18_6b1; // 0x8bbb18 2.0
+// a seek of the ped walked with, offset by +0x14 (sic: written even when the allocation failed)
+static inline CTask* NewSeek_6b1(CTaskComplexWalkAlongsidePed* t) {
+    void* m = CTask::operator new(0x58);
+    char* s = m ? (char*)new (m) CSeekXYInit_6b1(t->field_c, 50000, 1000, 0.5f, g_8bb8f0_6b1, g_8bbb18_6b1, 0, 0) : 0;
+    *(CVector*)(s + 0x44) = t->field_14;
+    s[0x54] |= 8;
+    *(int*)(s + 0x50) = 7;
+    return (CTask*)s;
+}
+
+// 0x6b1a60
+CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, void* p) {
+    CPed* ped = (CPed*)p;
+    void* m;
+    switch (type) {
+    case 0x2c0:
+        m = CTask::operator new(0x34);
+        return m ? (CTask*)new (m) CLeaveCarInit_6b1((void*)ped->field_58c, 0, 0, 1, 0) : 0;
+    case 0x38b:
+        return NewSeek_6b1(this);
+    case 0xcb:
+        m = CTask::operator new(0x20);
+        return m ? (CTask*)new (m) CStandStillInit_6ae(10, 0, 0, 8.0f) : 0;
+    }
+    return 0;
+}
+
+// 0x6b2190
+void* CTaskComplexWalkAlongsidePed::Vfunc9(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!field_c)
+        return 0;
+    if ((ped->field_46c & 0x100) && ped->field_58c)
+        return Func_6b1a60(0x2c0, ped);
+    return NewSeek_6b1(this);
+}
+
+// 0x6b2280
+void* CTaskComplexWalkAlongsidePed::Vfunc8(void* p) {
+    if (!field_c)
+        return 0;
+    switch (field_8->GetTaskType()) {
+    case 0xcb:
+    case 0x2c0:
+        return Func_6b1a60(0x38b, p);
+    case 0x38b: {
+        void* m = CTask::operator new(0x20);
+        return m ? (void*)new (m) CStandStillInit_6ae(10, 0, 0, 8.0f) : 0;
+    }
+    }
+    return 0;
 }

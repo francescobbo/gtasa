@@ -48,6 +48,9 @@ struct CRunningScript {
     void UpdateCompareFlag(char flag);                    // 0x48af00
     void LocateCharCommand(int command);                  // 0x48c2f0
     void LocateCharObjectCommand(int command);            // 0x48cd30
+    void Func_48d370(int command);                        // 0x48d370 commands 0x4e5 / 0x4e6
+    void LocateCharCharCommand(int command);              // 0x48c680
+    void Func_46ad60(int pedHandle, void* task, int command); // 0x46ad60 gives a ped (-1: the open sequence) a script task
     char ProcessCommands0To99(int command);               // 0x46af70
     char ProcessCommands2600To2699(int command);
     char ProcessCommands2500To2599(int command);

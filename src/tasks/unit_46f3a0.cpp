@@ -540,6 +540,23 @@ bool CScriptsForBrains_472::IsWithinActivationRange(char* e, CVec_472* player) {
     return false;
 }
 
+int  Func_586840_470(const char* name, int type); // 0x586840 zone index by name
+extern char gZones_470[][0x20];                  // 0xc309bc (+0: zone info index, word)
+extern char gZoneInfo_470[][0x11];               // 0xc2f008
+extern char gOnscreenTimers_470[8][0x30];        // 0xca7340
+int  FindIplSlot_470(const char* name);          // 0x404ba0
+void RequestIplAndIgnore_470(int slot);          // 0x405950
+struct CPedPool_470 { char* AtHandle(int h); };  // 0x4049e0
+extern CPedPool_470* gPedPool_470_h;             // 0xc018a8
+struct CAcquaintance_470 { void SetAsAcquaintance(int how, unsigned bits); }; // 0x625800
+int  Func_6251d0_470(int a0);                    // 0x6251d0
+extern int gCurrArea_470;                        // 0xbffbe4
+struct CPedIntelligence_470 { void Func_61da30(bool setDefault); }; // 0x61da30
+void Func_4a1190_470();                          // 0x4a1190
+extern char gString_b12020_470[];                // 0xb12020
+void StrUpper_470(char* s);                      // 0x735d70 (a-z upper-cased in place)
+void Func_45e650_470(int number);                // 0x45e650 car recording requested
+bool Func_45e690_470(int number);                // 0x45e690 car recording loaded
 // commands 1900-1999; written lazily: a command not written yet stops at its original case label
 // 0x4708b0
 char CRunningScript::ProcessCommands1900To1999(int command) {
@@ -564,8 +581,71 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         gScriptParams[0] = GetScriptHandle_470(*(int*)(*(char**)(*(char**)gPlayers_470[gScriptParams[0]] + 0x480) + 0x38), 8);
         StoreParameters(1);
         return 0;
+    case 0x76c: { // zone (name) info byte (param 1) = param 2
+        char name[8];
+        ReadTextLabel(name, 8);
+        CollectParameters(2);
+        short i = (short)Func_586840_470(name, 2);
+        if (i >= 0)
+            gZoneInfo_470[*(unsigned short*)gZones_470[i]][gScriptParams[0] - 0x10] = (char)gScriptParams[1];
+        return 0;
+    }
+    case 0x76f: // is 0xca7340 set
+        UpdateCompareFlag(*(int*)gOnscreenTimers_470 != 0);
+        return 0;
+    case 0x776: { // ipl (name) requested
+        char name[0x12];
+        ReadTextLabel(name, 0x12);
+        RequestIplAndIgnore_470(FindIplSlot_470(name));
+        return 0;
+    }
+    case 0x77a: { // ped (handle) acquaintance (how) with ped type (param 3)
+        CollectParameters(3);
+        int how = gScriptParams[1], type = gScriptParams[2];
+        char* ped = gPedPool_470_h->AtHandle(gScriptParams[0]);
+        ((CAcquaintance_470*)(ped + 0x4e0))->SetAsAcquaintance(how, Func_6251d0_470(type));
+        return 0;
+    }
+    case 0x77e: // -> current area
+        gScriptParams[0] = gCurrArea_470;
+        StoreParameters(1);
+        return 0;
+    case 0x792: // ped (handle) intelligence reset (0x61da30 with true)
+        CollectParameters(1);
+        (*(CPedIntelligence_470**)(gPedPool_470_h->AtHandle(gScriptParams[0]) + 0x47c))->Func_61da30(true);
+        return 0;
+    case 0x793: // 0x4a1190
+        Func_4a1190_470();
+        return 0;
+    case 0x7b0: { // text label variable = the upper-cased string at 0xb12020
+        char s[8];
+        strncpy(s, gString_b12020_470, 8);
+        StrUpper_470(s);
+        strncpy((char*)GetPointerToScriptVariable(2), s, 8);
+        return 0;
+    }
+    case 0x7b4: { // player (index) group flag 0x100 at +0x34 cleared (param 2 on) / set
+        CollectParameters(2);
+        char* player = gPlayers_470[gScriptParams[0]];
+        unsigned* f = (unsigned*)(*(char**)(*(char**)player + 0x480) + 0x34);
+        if (gScriptParams[1])
+            *f &= 0xfffffeff;
+        else
+            *f |= 0x100;
+        return 0;
+    }
+    case 0x7c0: // request car recording (number)
+        CollectParameters(1);
+        Func_45e650_470(gScriptParams[0]);
+        return 0;
+    case 0x7c1: // has car recording (number) loaded
+        CollectParameters(1);
+        UpdateCompareFlag(Func_45e690_470(gScriptParams[0]));
+        return 0;
     }
     unsigned label = kCases_4708b0[command - 1900];
+    if (label == 0x470949) // commands that do nothing
+        return 0;
     if (label != 0x471fbb)
         gta_missing_at(label, "ProcessCommands1900To1999 case");
     return -1;

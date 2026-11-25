@@ -64,10 +64,10 @@ public:
     void Func_4e3b00(float a0);
     void Func_4e3b10(float a0);
     bool Func_4e2cd0(int a0, int a1); // 0x4e2cd0 is the bank loaded in the slot (0x4eaed0)
-    void Func_4e2ce0(int a0, int a1);
+    bool Func_4e2ce0(int a0, int a1);
     float Func_4e32a0(int a0, int a1); // 0x4e32a0 the bank sample's loop/volume value (0x4eae90)
     bool Func_4e3360(int a0, int a1, int a2); // 0x4e3360 (0x4eb080: is the sound loaded)
-    void Func_4e3370(int a0, int a1, int a2);
+    bool Func_4e3370(int a0, int a1, int a2);
     unsigned char Func_4e3b30();
     void Func_4e2da0(); // 0x4e2da0
     void Func_4e3ba0();
@@ -146,10 +146,10 @@ public:
 class CUnk_4e9ad7 { // placeholder: class unknown
 public:
     bool Func_4eaed0(int, int); // 0x4eaed0
-    void Func_4eaf00(int, int); // 0x4eaf00
+    bool Func_4eaf00(unsigned short, short); // 0x4eaf00
     float Func_4eae90(int, int); // 0x4eae90
     bool Func_4eb080(int, int, int); // 0x4eb080
-    void Func_4eb0d0(int, int, int); // 0x4eb0d0
+    bool Func_4eb0d0(unsigned short, unsigned short, short); // 0x4eb0d0
     bool Func_4eb860(); // 0x4eb860
     void Func_4eb3c0(int, int); // 0x4eb3c0
     void Func_4eb500(int, int, int); // 0x4eb500
@@ -479,7 +479,7 @@ void CUnk_4e20f2::Func_4e2cb0(int a0, int a1) {
 bool CUnk_4e20f2::Func_4e2cd0(int a0, int a1) { return field_d98->Func_4eaed0(a0, a1); }
 
 // 0x4e2ce0
-void CUnk_4e20f2::Func_4e2ce0(int a0, int a1) { field_d98->Func_4eaf00(a0, a1); }
+bool CUnk_4e20f2::Func_4e2ce0(int a0, int a1) { return field_d98->Func_4eaf00(a0, a1); }
 
 // 0x4e2cf0
 void CUnk_4e20f2::Func_4e2cf0(short bank, unsigned short i) {
@@ -679,7 +679,7 @@ void CUnk_4e20f2::Func_4e3340(int a0, int a1, int a2) {
 bool CUnk_4e20f2::Func_4e3360(int a0, int a1, int a2) { return field_d98->Func_4eb080(a0, a1, a2); }
 
 // 0x4e3370
-void CUnk_4e20f2::Func_4e3370(int a0, int a1, int a2) { field_d98->Func_4eb0d0(a0, a1, a2); }
+bool CUnk_4e20f2::Func_4e3370(int a0, int a1, int a2) { return field_d98->Func_4eb0d0(a0, a1, a2); }
 
 #define STREAM_THREAD (&m_streamThread)
 // 0x4e3380
@@ -948,6 +948,32 @@ bool Func_4e42c0(float p) {
         return true;
     float r = (float)(rand() / 32767.0) * (1.0f - 0.0f) + 0.0f;
     return p > r;
+}
+
+// a mission audio id: below 1800 none; 1800..1999 the bank by table (no single sound); 0xffff bank 0x123
+// (sound 0 or 2 by the slot); else bank 0x93 + (id - 2000) / 200, sound (id - 2000) % 200
+extern int gMissionAudioBanks_91bd68[];   // 0x91bd68 (indexed by the id)
+// 0x4e4310
+bool Func_4e4310(int* id, int* bank, int* sfx, int slot) {
+    if (*id < 1800)
+        return false;
+    if (*id < 2000) {
+        *bank = gMissionAudioBanks_91bd68[*id];
+        *sfx = -1;
+        return true;
+    }
+    if (*id == 0xffff) {
+        *bank = 0x123;
+        if ((unsigned)slot <= 3)
+            *sfx = slot % 2 * 2;
+        else
+            *sfx = 0;
+        return true;
+    }
+    float f = (float)((*id - 2000) / 200.0);
+    *bank = (int)(float)floor(f) + 0x93;
+    *sfx = (*id - 2000) % 200;
+    return true;
 }
 
 // piecewise linear lookup of x in n (x, y) pairs

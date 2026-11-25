@@ -41,6 +41,23 @@ bool CTaskComplexBeInGroup::Vfunc6(void* ped, int priority, void* ev) {
     return field_8->Vfunc6(ped, priority, ev);
 }
 
+// slot 8: the finished subtask handed back to the group, then the ped's next task from it
+// 0x655340
+void* CTaskComplexBeInGroup::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    CPedGroupIntelligence* intel = &gPedGroups[field_c].intel;
+    intel->Func_614370(ped, field_8);
+    CTask* t = intel->Func_6141e0(ped);
+    if (t) {
+        field_18 = (int)t;
+        field_1c = t->GetTaskType();
+        return t->Clone();
+    }
+    field_18 = 0;
+    field_1c = 200;
+    return 0;
+}
+
 // slot 9: the ped's task from the group (a clone), its type kept; none: type 200
 // 0x6553b0
 void* CTaskComplexBeInGroup::Vfunc9(void* p) {

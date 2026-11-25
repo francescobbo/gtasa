@@ -30,6 +30,26 @@ void CAETwinLoopSoundEntity::Dtor_4fefa0() {
     ((CAESound_4fb*)((char*)this + 8))->~CAESound_4fb();
 }
 
+// the other loop takes over the volume, the next switch at a random time in [+0x8e, +0x90] ms
+// 0x4ff040
+void CAETwinLoopSoundEntity::Func_4ff040() {
+    if (!field_a0 || !field_a4)
+        return;
+    float* v0 = (float*)((char*)TWIN_P(0xa0) + 0x14);
+    float* v1 = (float*)((char*)TWIN_P(0xa4) + 0x14);
+    char& which = *((char*)this + 0x98);
+    if (which) {
+        *v1 = *v0;
+        *v0 = -100.0f;
+        which = 0;
+    } else {
+        *v0 = *v1;
+        *v1 = -100.0f;
+        which = 1;
+    }
+    *(int*)((char*)this + 0x94) = gTimeInMs_c0fd78 + Func_4e4240_4ff((unsigned short)TWIN_S(0x8e), (unsigned short)TWIN_S(0x90));
+}
+
 // 0x4ff0d0
 char CAETwinLoopSoundEntity::DoSoundsSwitchThisFrame() {
     return (unsigned)gTimeInMs_c0fd78 > (unsigned)*(int*)((char*)this + 0x94);
@@ -58,4 +78,17 @@ void CAETwinLoopSoundEntity::Play(CVector pos, float volume, float a2, float a3,
     int now = gTimeInMs_c0fd78;
     *(int*)((char*)this + 0x94) = Func_4e4240_4ff(TWIN_S(0x8e), TWIN_S(0x90)) + now;
     *((unsigned char*)this + 0x98) = 1;
+}
+
+// a loop that ended is forgotten; the first one's update switches the loops when it is time
+// 0x4ff290
+void CAETwinLoopSoundEntity::Vfunc0(int sound, int playPos) {
+    if ((short)playPos == -1) {
+        if (sound == field_a0)
+            field_a0 = 0;
+        if (sound == field_a4)
+            field_a4 = 0;
+    }
+    if (sound == field_a0 && (unsigned)gTimeInMs_c0fd78 > (unsigned)*(int*)((char*)this + 0x94))
+        Func_4ff040();
 }

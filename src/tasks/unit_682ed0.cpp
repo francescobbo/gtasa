@@ -185,6 +185,19 @@ done:
     return r;
 }
 
+// a new point / radius: stored and flagged (+0x41); the +0x24 flag always
+// 0x684240
+void CTaskComplexSmartFleePoint::Func_684240(CVector* pos, float r, bool b) {
+    if (pos->x != field_18.x || pos->y != field_18.y || pos->z != field_18.z || r != field_2c) {
+        field_18 = *pos;
+        field_2c = r;
+        field_41 = 1;
+        field_24 = b;
+        return;
+    }
+    field_24 = b;
+}
+
 // 0x6842c0
 CTaskComplexSmartFleeEntity::CTaskComplexSmartFleeEntity(CReferenced* e, bool a1, float a2, int a3, int a4, float a5)
     : field_c(e) {

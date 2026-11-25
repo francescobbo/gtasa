@@ -5,3 +5,20 @@
 
 // 0x664320
 int CTaskComplexDragPedFromCar::GetTaskType() { return 703; }
+
+#include "Placeable.h"
+#include "tasks/TaskSimpleClasses.h"
+// slot 10: out of the car (and no getting-out subtask: 0x330, 0x32e, 0xce, 0xd4) a set-ped-out; a
+// 0x329 subtask is aborted unless +0x18
+// 0x666580
+void* CTaskComplexLeaveCar::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!field_c)
+        return 0;
+    if (!(ped->field_46c & 0x100) && field_8->GetTaskType() != 0x330 && field_8->GetTaskType() != 0x32e
+        && field_8->GetTaskType() != 0xce && field_8->GetTaskType() != 0xd4)
+        return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
+    if (!field_18 && field_8->GetTaskType() == 0x329)
+        field_8->Vfunc6(ped, 0, 0);
+    return field_8;
+}

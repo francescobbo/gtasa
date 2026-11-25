@@ -63,3 +63,43 @@ void* CTaskComplexWander::Vfunc10(void* ped) {
     }
     return sub;
 }
+
+// CTaskComplexWanderCop slot 10 (its fields after the wander ones)
+struct CWanderCopView_6a0 : CTaskComplexWander {
+    int Func_694990(CPed* ped);   // 0x694990 the player is wanted and this cop may chase
+    void* Func_6a0090(CPed* ped); // 0x6a0090
+    char pad_c[0x1c];
+    CTask* field_28;        // +0x28
+    char pad_2c[0x18];
+    unsigned timerStart;    // +0x44
+    unsigned timerLength;   // +0x48
+    bool timerSet;          // +0x4c
+    bool timerRestart;      // +0x4d
+};
+extern unsigned gTimeMs_6a0; // 0xc0fd74
+// a cop: a wanted player starts a pursuit (once the +0x44 timer ran out and the subtask aborts);
+// keeps a 0x44f subtask; without a +0x28 task the wander's control
+// 0x6a0090
+void* CWanderCopView_6a0::Func_6a0090(CPed* ped) {
+    CTask* sub = field_8;
+    if (ped->m_pedType != 6)
+        return CTaskComplexWander::Vfunc10(ped);
+    if (Func_694990(ped)) {
+        if (timerSet) {
+            if (timerRestart) {
+                timerStart = gTimeMs_6a0;
+                timerRestart = false;
+            }
+            if (!(timerStart + timerLength <= gTimeMs_6a0))
+                return sub;
+        }
+        if (!field_8->Vfunc6(ped, 1, 0))
+            return sub;
+        return new CTaskComplexPolicePursuit();
+    }
+    if (field_8->GetTaskType() == 0x44f)
+        return field_8;
+    if (!field_28)
+        return CTaskComplexWander::Vfunc10(ped);
+    return sub;
+}

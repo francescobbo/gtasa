@@ -557,6 +557,7 @@ public:
 
 class CEventPedToChase : public CEvent { // vtable 0x8a4c04
 public:
+    CEventPedToChase(CReferenced* ped); // 0x4b69a0
     ~CEventPedToChase();
     int GetEventType();
     int GetEventPriority();
@@ -568,6 +569,7 @@ public:
 
 class CEventPedToFlee : public CEvent { // vtable 0x8a4c4c
 public:
+    CEventPedToFlee(CReferenced* ped); // 0x4b6ab0
     ~CEventPedToFlee();
     int GetEventType();
     int GetEventPriority();

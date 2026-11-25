@@ -28,6 +28,122 @@ struct CPedWeaponAudio_4f1 {
 struct CPedModelInfo_4f1 { void Func_4d1510(); };      // 0x4d1510 next voice of the model's range
 struct CSpeech_4f1 { bool Func_4ef030(int modelKey); }; // 0x4ef030
 extern char* gModelInfos_4f1[];                         // 0xb12818
+// audio4S: what the ped says (event 0x34 only)
+extern int g_bf1248;                   // 0xbf1248 added to every delay
+extern unsigned gTimeInMs_4f1;         // 0xc0fd74
+extern signed char* gEventVolumes_4f2;  // 0xc5d0fc
+extern char g_bf0a16_4f1;              // 0xbf0a16
+extern char g_bfc485_4f1;              // 0xbfc485
+extern char g_9e2307_4f1;              // 0x9e2307
+extern unsigned gFrameCounter_4f1;     // 0xc0fd40
+extern char g_bf0a1a_4f1;              // 0xbf0a1a
+extern char g_bf0a17_4f1;              // 0xbf0a17
+extern char g_bf0a13_4f1;              // 0xbf0a13 the player is talking
+extern float gRain_4f1;                // 0xd0d07c
+extern int g_95c89c_4f1;               // 0x95c89c
+extern int g_bfaf50_4f1;               // 0xbfaf50
+extern float g_9382b8;                 // 0x9382b8 the player's extra volume (3.0)
+extern char gSpeechSlots_4f1[6 * 0x1c]; // 0xbf1258
+struct CMatrix_4f17 { char pad[0x30]; CVector pos; };
+extern CMatrix_4f17* gCamMatrix_4f17;  // 0xbfc45c
+extern CVector gCamPlacement_4f17;     // 0xbfc44c
+bool Func_4e42c0(float p);             // 0x4e42c0 (random: true with probability p)
+bool Func_4078a0_4f1();                // 0x4078a0
+char* Func_560ee0(int player);         // 0x560ee0 the player's ped
+void* Func_4e4470_50d();               // 0x4e4470 (the player's vehicle)
+struct CPedV_4f17 { bool Func_5fbea0(); }; // 0x5fbea0
+struct CSpeechOld_4f17 {
+    bool Func_4ef570(short s); // 0x4ef570
+    void Func_4eee40();        // 0x4eee40 stops what it says
+};
+static bool HighPrio_4f17(CAEPedSpeechAudioEntity* e, short s) {
+    return (unsigned short)(s - 0x154) <= 0x12 || e->Func_4ef4c0(s);
+}
+// 0x4f1760
+int CAEPedSpeechAudioEntity::Func_4f1760(int a0, short a1, int a2, float a3, char a4, char a5, char a6) {
+    char* d = (char*)this;
+    a2 += g_bf1248;
+    if (!d[0x90] || g_bf0a16_4f1 || d[0x9a])
+        return -1;
+    if (g_bfc485_4f1 && !((CSpeechOld_4f17*)this)->Func_4ef570(a1))
+        return -1;
+    if (g_9e2307_4f1 == 2)
+        return -1;
+    if (a1 == 0x2d) {
+        if ((gFrameCounter_4f1 & 0x3f) || g_bf0a1a_4f1 || g_bf0a17_4f1)
+            return -1;
+    } else if (a1 == 0x165 && 0.5f > gRain_4f1)
+        return -1;
+    if (!Func_4e42c0(a3) || a0 != 0x34)
+        return -1;
+    if (d[0x99] && !a4)
+        return -1;
+    if (!HighPrio_4f17(this, a1)) {
+        if (d[0x98])
+            return -1;
+    } else if (d[0x98]) {
+        short cur = *(short*)(gSpeechSlots_4f1 + *(short*)(d + 0xa8) * 0x1c + 0x14);
+        if (HighPrio_4f17(this, cur) && cur != 0x166)
+            return -1;
+        ((CSpeechOld_4f17*)this)->Func_4eee40();
+    }
+    char* ped = *(char**)(d + 4);
+    if (!((CPedV_4f17*)ped)->Func_5fbea0() && (unsigned short)(a1 - 0x154) > 0x12)
+        return -1;
+    if (!Func_4ef3d0(a1) && !a5 && !a6) {
+        if (Func_4078a0_4f1())
+            return -1;
+    } else if (g_95c89c_4f1 > 0xf && g_bfaf50_4f1)
+        return -1;
+    if (*(short*)(d + 0x92) == 2) {
+        if (g_bf0a13_4f1 && !d[0x98] && *(char**)(d + 4) == Func_560ee0(0))
+            return -1;
+        if (*(char**)(d + 4) != Func_560ee0(0))
+            return -1;
+    }
+    CVector* c = gCamMatrix_4f17 ? &gCamMatrix_4f17->pos : &gCamPlacement_4f17;
+    ped = *(char**)(d + 4);
+    char* m = *(char**)(ped + 0x14);
+    CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(ped + 4);
+    CVector dv;
+    dv.x = p->x - c->x;
+    dv.y = p->y - c->y;
+    dv.z = p->z - c->z;
+    if (dv.MagnitudeSqr() > 1600.0)
+        return -1;
+    unsigned short slot;
+    if (*(short*)(d + 0x92) == 2) {
+        if (gTimeInMs_4f1 < Func_4ef8f0(a1))
+            return -1;
+        slot = 5;
+    } else {
+        slot = (unsigned short)Func_4f0fb0(a1);
+        if (slot > 4)
+            return -1;
+    }
+    short snd = Func_4f0950(a1, &a4);
+    if (snd < 0)
+        return -1;
+    Func_4ef940(a1);
+    d[0x9c] = a5;
+    d[0x9b] = a6;
+    *(float*)(d + 0xac) = (float)gEventVolumes_4f2[0x34];
+    ped = *(char**)(d + 4);
+    if (*(int*)(ped + 0x58c) && (*(unsigned*)(ped + 0x46c) & 0x100)
+        && Func_4e4470_50d() == *(void**)(*(char**)(d + 4) + 0x58c) && a1 != 0x151)
+        d[0x9b] = 1;
+    if (*(short*)(d + 0x92) == 2)
+        *(float*)(d + 0xac) = *(float*)(d + 0xac) + g_9382b8;
+    *(short*)(d + 0xa8) = slot;
+    d[0x98] = 1;
+    if (*(short*)(d + 0x92) == 2)
+        g_bf0a13_4f1 = 1;
+    *(short*)(d + 0xb0) = a1;
+    *(float*)(d + 0xac) = Func_4efa00(a1) + *(float*)(d + 0xac);
+    Func_4ef710(a2);
+    return snd;
+}
+
 // the ped's voice: type (model info +0x3c: 0..4 by the model's voice range +0x42, 5 by the model's
 // name key), flag +0x96 for voice types 5 / 0x16 (model +0x28); +0x90 set when the ped can speak
 // 0x4f1af0
@@ -75,6 +191,9 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     }
     d[0x90] = 1;
 }
+
+// 0x4f1c60
+bool CAEPedSpeechAudioEntity::Func_4f1c60() { return Func_4f0750(0xa9); }
 
 // 0x4f1d20
 void CPedWeaponAudio_4f1::Initialise(void* ped) {

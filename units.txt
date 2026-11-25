@@ -91,7 +91,7 @@
 004e9a90 004e9ad7      1  class CAEGlobalWeaponAudioEntity  CAEGlobalWeaponAudioEntity
 004e9ad7 004ebea0     39  ?     unit_4e9ad7 [src/audio/unit_4e9ad7.cpp]
 004ebea0 004ec0a8      1  class CAEPedAudioEntity  CAEPedAudioEntity
-004ec0a8 004ee340     27  wip   unit_4ec0a8.cpp  (21 annotated; audio bring-up, behavioural: CAEPedAudioEntity 0x4ec0d0 Terminate (MATCH), footsteps 0x4ec150 / 0x4ec590 / 0x4ec6a0, 0x4ed480, 0x4ed570, event switch 0x4ed9e0, wind loop 0x4ed8d0 / 0x4edce0; 0x4ec820, 0x4ecaa0, 0x4ed120 declared only)
+004ec0a8 004ee340     27  wip   unit_4ec0a8.cpp  (23 annotated; audio bring-up, behavioural: CAEPedAudioEntity 0x4ec0d0 Terminate (MATCH), footsteps 0x4ec150 / 0x4ec590 / 0x4ec6a0, weapon 0x4ec820 / 0x4ed120, 0x4ed480, 0x4ed570, event switch 0x4ed9e0, wind loop 0x4ed8d0 / 0x4edce0; 0x4ecaa0 (melee hits, unhit by 40 s) declared only)
 004ee340 004f1760     64  class CAEPedSpeechAudioEntity  CAEPedSpeechAudioEntity,CAEPedlessSpeechAudioEntity [src/audio/AEPedSpeechAudioEntity.cpp]
 004f1760 004f2820     18  ?     unit_4f1760
 004f2820 004f28bf      1  class CAEPoliceScannerAudioEntity  CAEPoliceScannerAudioEntity

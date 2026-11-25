@@ -5,6 +5,43 @@ extern char gPlayers_686[][0x190];          // 0xc100d0 player infos (the ped at
 extern float g_8add80; // 0x8add80
 bool Func_4078a0(); // 0x4078a0
 
+#include <stdlib.h>
+extern unsigned short gModelId_93ffb0_686; // 0x93ffb0 CJ_BEAR_BOTTLE (see tasks/unit_688710.cpp)
+extern unsigned short gModelId_93ffb4_686; // 0x93ffb4 CJ_CIGGY
+int RandomRange_686(int lo, int hi);       // 0x407320
+// a gang chat / idle anim id for the ped holding `held` (bottle, cigarette, else none): 0x117..
+// 0x686dd0
+int Func_686dd0(CPed* ped, CEntity* held) {
+    if (held) {
+        if (held->m_modelIndex == gModelId_93ffb0_686) {
+            if (rand() < 0x3fff) {
+                switch (ped->m_modelIndex) {
+                case 0x67:
+                case 0x69:
+                    return 0x12d;
+                }
+                return 0x12b;
+            }
+            float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+            return 0x117 - (int)(r * -4.0);
+        }
+        if (held->m_modelIndex == gModelId_93ffb4_686) {
+            if (rand() < 0x3fff) {
+                switch (ped->m_modelIndex) {
+                case 0x67:
+                case 0x69:
+                    return 0x12e;
+                }
+                return 0x12c;
+            }
+            return RandomRange_686(0, 8) + 0x117;
+        }
+    }
+    float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+    return 0x117 - (int)(r * -8.0);
+}
+
+
 // false while the player drives faster than the limit, or while 0x4078a0 says so
 // 0x686ed0
 bool Func_686ed0() {
@@ -19,4 +56,17 @@ bool Func_686ed0() {
     if (Func_4078a0())
         return false;
     return true;
+}
+
+class CPedGroup;
+struct CPedGroupV_687 { CPed* Func_616970(CPed* ped, float* dist); }; // 0x616970 the nearest member
+struct CPedP_687 { bool IsPlayer(); };                                 // 0x5fb9a0
+// the nearest member of the group within 4 (0x616970), unless the ped is a player
+// 0x687150
+CPed* Func_687150(CPed* ped, CPedGroup* g) {
+    float d;
+    CPed* p = ((CPedGroupV_687*)g)->Func_616970(ped, &d);
+    if (p && 4.0f > d && !((CPedP_687*)ped)->IsPlayer())
+        return p;
+    return 0;
 }

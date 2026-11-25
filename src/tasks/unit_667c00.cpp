@@ -362,3 +362,21 @@ void* CTaskComplexCarDrive::Vfunc10(void* p) {
     return sub;
 }
 
+
+
+// 0x66a130
+bool CTaskComplexDriveToPoint::Func_66a130(void* p) {
+    CPed* ped = (CPed*)p;
+    char* q = (char*)this;
+    CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float x = pp->x - *(float*)(q + 0x24);
+    float y = pp->y - *(float*)(q + 0x28);
+    float z = pp->z - *(float*)(q + 0x2c);
+    float d2 = x * x + y * y + z * z;
+    if (d2 > 36.0f)
+        return false;
+    char* in = (char*)ped->m_intelligence;
+    if (Func_667a90(ped, (CEntity**)(in + 0x130), 16))
+        return true;
+    return Func_667a90(ped, (CEntity**)(in + 0xe0), 16) != 0;
+}

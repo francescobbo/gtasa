@@ -27,16 +27,49 @@ CTaskSimpleGetUp::~CTaskSimpleGetUp() {
     }
 }
 
+// the get-up anim's finish callback: faded out and dropped, both flags set
+// 0x6a3770
+void Func_6a3770(CUnk_4d8050* assoc, CTaskSimpleGetUp* t) {
+    char* q = (char*)t;
+    q[9] = 1;
+    ((CUnk_4d8050*)t->field_c)->field_1c = -1000.0f;
+    t->field_c = 0;
+    q[8] = 1;
+}
+
 // 0x6a37a0
 CTaskComplexGetUpAndStandStill::CTaskComplexGetUpAndStandStill() {}
 
 // 0x6a37c0
 int CTaskComplexGetUpAndStandStill::GetTaskType() { return 206; }
 
+#include <new>
+struct CStandStillInit_6a3 { CStandStillInit_6a3(int time, char a, char b, float r); }; // 0x651550 (0x20)
+// after a finished get-up (its +0x8): a stand-still
+// 0x6a38b0
+void* CTaskComplexGetUpAndStandStill::Vfunc8(void* p) {
+    switch (field_8->GetTaskType()) {
+    case 0xcb:
+        return 0;
+    case 0xcd:
+        if (((char*)field_8)[8]) {
+            void* m = CTask::operator new(0x20);
+            return m ? (void*)new (m) CStandStillInit_6a3(0, 0, 0, 8.0f) : 0;
+        }
+        return 0;
+    }
+    return 0;
+}
+
+// 0x6a3960
+void* CTaskComplexGetUpAndStandStill::Vfunc9(void* p) { return new CTaskSimpleGetUp(); }
+
 // 0x6a39d0
 void* CTaskComplexGetUpAndStandStill::Vfunc10(void* p) { return field_8; }
 
 // 0x6a5740
 CUnk_6a51e0* Func_6a5740(int a0, CUnk_6a51e0* p1) { p1->field_28 = 0; p1->field_20 = 1; return p1; }
+
+// 0x6a8300 target: ??_GCTaskSimpleGetUp@@UAEPAXI@Z
 
 // 0x6a85f0 target: ??_GCTaskComplexGetUpAndStandStill@@UAEPAXI@Z

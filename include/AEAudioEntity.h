@@ -24,6 +24,18 @@ public:
     CAEPedSpeechAudioEntity(); // 0x4efed0 (no sounds, voice slots -1)
     void Initialise(CPed* ped); // 0x4f1af0
     int Func_4f1760(int a0, short a1, int a2, float a3, char a4, char a5, char a6); // 0x4f1760 (-1: nothing said)
+    // audio4S: the voice and sound checks (fields by offset: +0x90 initialised, +0x92 voice type, +0x94 voice)
+    bool Func_4ef030(int modelKey);           // 0x4ef030 voice type / voice from the model name's hash
+    bool Func_4ef3d0(short s);                // 0x4ef3d0
+    bool Func_4ef4c0(short s);                // 0x4ef4c0
+    bool Func_4f0750(short s);                // 0x4f0750 the voice has sound s
+    bool Func_4f1c60();                       // 0x4f1c60 the voice has sound 0xa9
+    unsigned Func_4ef8f0(short s);            // 0x4ef8f0
+    short Func_4f0fb0(short s);               // 0x4f0fb0 (the speech slot)
+    short Func_4f0950(short s, char* a);      // 0x4f0950 (the sound, < 0 none)
+    void Func_4ef940(short s);                // 0x4ef940
+    float Func_4efa00(short s);               // 0x4efa00
+    void Func_4ef710(int delay);              // 0x4ef710
     virtual void Vfunc0(int a0, int a1); // 0x4ee340
     virtual void Vfunc1(int a0, int a1, int a2, int a3, int a4); // 0x4eff40
     virtual void Vfunc2(); // 0x4f0680
@@ -79,6 +91,7 @@ public:
     void StopSoundAndForget();                                      // 0x4fed70 (both sounds, bank cleared)
     void Dtor_4fefa0();                                             // 0x4fefa0 the destructor's body (see unit_4fef00.cpp)
     void Update(CVector pos, float volume, float speed);            // 0x4fedc0
+    void Func_4ff040();                                             // 0x4ff040 (swaps which loop sounds, next switch time)
     char DoSoundsSwitchThisFrame();                                 // 0x4ff0d0 (char: the original returns a seta byte)
     void Play(CVector pos, float volume, float a2, float a3, float a4, short flags); // 0x4ff0e0
     virtual void Vfunc0(int sound, int playPos); // 0x4ff290 sound update callback

@@ -4649,6 +4649,44 @@ bool CClass_bfd4e0::Func_53bfd0(int key) {
     return off >= 0 && *(short*)(gKeyCur_c00530 + off) != 0;
 }
 
+// keyboard state, 0x270 bytes: F1..F12 shorts (+0), 255 standard keys (+0x18), the special keys
+// (+0x218..); the current one at 0xc00530, the previous frame's at 0xc002c0
+extern short gNewKeys_c00530[0x138]; // 0xc00530
+extern short gOldKeys_c002c0[0x138]; // 0xc002c0
+void* GetPad_53c(int n); // 0x550530 (called per test in the original, result unused)
+struct CControllerConfig_53c { char GetIsKeyboardKeyJustDown(int key); };
+// key pressed this frame and not in the last: < 0xff a standard key, 0x3e9.. F1..F12, else the
+// special keys of 0x3e8.. (byte offsets into the state, 0: none)
+// 0x53c6a0
+char CControllerConfig_53c::GetIsKeyboardKeyJustDown(int key) {
+    static const unsigned short kSpecial[0x38] = {0x218, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x21a, 0x21c, 0x21e, 0x220, 0x222, 0x224, 0x226, 0x228, 0x22a, 0x22c, 0x234, 0x236, 0x23a, 0x238, 0x23e, 0x240, 0x242, 0x244, 0x246, 0x248, 0x232, 0x24a, 0x24c, 0x24e, 0x250, 0x252, 0x23c, 0x22e, 0x230, 0x254, 0x256, 0x258, 0x25a, 0x25c, 0x25e, 0x260, 0x262, 0x264, 0x266, 0x268, 0x26a, 0x26c, 0x26e};
+    if (key < 0xff) {
+        GetPad_53c(0);
+        if (!gNewKeys_c00530[0xc + key])
+            return 0;
+        GetPad_53c(0);
+        return !gOldKeys_c002c0[0xc + key];
+    }
+    for (int i = 0; i < 12; i++) {
+        if (key != 0x3e9 + i)
+            continue;
+        GetPad_53c(0);
+        if (!gNewKeys_c00530[i])
+            continue;
+        GetPad_53c(0);
+        if (!gOldKeys_c002c0[i])
+            return 1;
+    }
+    unsigned k = key - 0x3e8;
+    if (k > 0x37 || !kSpecial[k])
+        return 0;
+    GetPad_53c(0);
+    if (!gNewKeys_c00530[kSpecial[k] / 2])
+        return 0;
+    GetPad_53c(0);
+    return !gOldKeys_c002c0[kSpecial[k] / 2];
+}
+
 extern unsigned char gMouseCur_c007b8[7]; // 0xc007b8: current mouse buttons (l, r, m, wheel up/down, x1, x2)
 // mouse binding 1..7 = left, middle, right, wheel up, wheel down, x1, x2 -> byte in the mouse state
 static const unsigned char kMouseButton_53d1b0[7] = {0, 2, 1, 3, 4, 5, 6};

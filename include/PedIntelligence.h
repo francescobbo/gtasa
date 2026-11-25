@@ -32,6 +32,8 @@ public:
     bool Func_61e490(int a0);
     CTask* Func_61d410(); // 0x61d410 the active simple task if it has type 0x518
     CTask* Func_61d4b0(); // 0x61d4b0 the same with type 0x517, players only
+    CTask* Func_61d4f0(); // 0x61d4f0 the same with type 0xf1
+    bool Func_61d150(int type); // 0x61d150 0x4c1bc0 on the event handler (+0x38)
     void Func_61bc40(int a0, CPed* p);    // 0x61bc40
     void Func_61c170(CPed* p);            // 0x61c170
     void Func_61d180(CTask* t, int a);    // 0x61d180 primary slot 1

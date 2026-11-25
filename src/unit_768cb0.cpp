@@ -355,19 +355,19 @@ extern char  gFxRecords_d150f0[][0x2c];   // 0xd150f0 (to 0xd16220)
 extern float gFxTable_d150a0[20];         // 0xd150a0
 // 0x76ce20
 void InitFxRecords_76ce20() {
-    for (int i = 0; i < (0xd16220 - 0xd150f0) / 0x2c; i++) {
-        char* r = gFxRecords_d150f0[i];
-        *(float*)(r + 0x20) = 1.0f;
-        *(int*)(r + 0x14) = 0;
-        *(int*)(r + 0x28) = 0;
-        *(int*)(r + 0x18) = 0;
-        *(int*)(r + 8) = 0;
-        *(int*)(r + 0xc) = 0;
-        *(short*)(r + 0x2c) = 0;
-        *(int*)(r + 4) = 0x16;
+    for (int i = 0; i < 100; i++) { // the 0x2c-byte records at 0xd150f8 (CFxRec100_76d below)
+        char* r = gFxRecords_d150f0[0] + 8 + i * 0x2c;
+        *(float*)(r + 0x1c) = 1.0f;
         *(int*)(r + 0x10) = 0;
-        *(int*)(r + 0x1c) = 0;
         *(int*)(r + 0x24) = 0;
+        *(int*)(r + 0x14) = 0;
+        *(int*)(r + 4) = 0;
+        *(int*)(r + 8) = 0;
+        *(short*)(r + 0x28) = 0;
+        *(int*)r = 0x16;
+        *(int*)(r + 0xc) = 0;
+        *(int*)(r + 0x18) = 0;
+        *(int*)(r + 0x20) = 0;
     }
     float v = -0.05f;
     for (int i = 0; i < 20; i++) {

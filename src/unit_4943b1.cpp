@@ -19,6 +19,21 @@ public:
 
 
 
+#include <string.h>
+struct CPedPool_494 { char* AtHandle(int h); };       // 0x4049e0
+struct CVehPool_494 { char* AtHandle(int h); };       // 0x4049b0
+extern CPedPool_494* gPedPool_494;                    // 0xc018a8
+extern CVehPool_494* gVehPool_494;                    // 0xc018ac
+void* TaskNew_494(unsigned size);                     // 0x639c00
+float FindGroundZ_494(float x, float y);              // 0x5829f0
+float Func_56f8c0_494();                              // 0x56f8c0
+struct CTaskStandStill_494 { void* Func_651550(int time, bool a, bool b, float r); }; // 0x651550
+extern int gStandStillTime_8b89c4;                    // 0x8b89c4
+struct CTaskDriveTo_494 { void* Func_6606b0(char* veh, float* pos, float speed, int a, int model, float b, int c); }; // 0x6606b0
+struct CTaskGoToStand_494 { void* Func_691820(int moveState, float* p, float r, float r2, unsigned char a, unsigned char b); }; // 0x691820
+struct CTaskGoTo_494 { void* Func_691db0(int moveState, float* p, float r, float r2, int time); }; // 0x691db0
+extern float gGoToRadius_8badfc, gGoToRadius2_8bae00; // 0x8badfc 0x8bae00
+extern int gGoToTime_8bae04;                          // 0x8bae04
 // commands 1400-1499; written lazily: a command not written yet stops at its original case label
 // 0x4943c0
 char CRunningScript::ProcessCommands1400To1499(int command) {
@@ -38,8 +53,99 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         0x496382, 0x4963f0, 0x496481, 0x4964fa,
     };
     switch (command) {
+    case 0x58c: // get float stat 0x56f8c0 -> float
+        *(float*)&gScriptParams[0] = Func_56f8c0_494();
+        StoreParameters(1);
+        return 0;
+    case 0x596: // (condition, always false)
+        CollectParameters(1);
+        UpdateCompareFlag(0);
+        return 0;
+    case 0x5a5: { // do the two boxes (centre x, y, size x, y) overlap
+        CollectParameters(8);
+        float* f = (float*)gScriptParams;
+        float hx1 = f[2] * 0.5f, hy1 = f[3] * 0.5f, hx2 = f[6] * 0.5f, hy2 = f[7] * 0.5f;
+        char r = 1;
+        if (!(f[5] - hy2 <= f[1] + hy1))
+            r = 0;
+        if (f[5] + hy2 < f[1] - hy1)
+            r = 0;
+        if (!(f[4] - hx2 <= f[0] + hx1))
+            r = 0;
+        if (f[4] + hx2 < f[0] - hx1)
+            r = 0;
+        UpdateCompareFlag(r);
+        return 0;
+    }
+    case 0x5a9: case 0x5aa: { // string var = label (8 chars)
+        char* v = (char*)GetPointerToScriptVariable(command == 0x5a9 ? 2 : 1);
+        char label[8];
+        ReadTextLabel(label, 8);
+        strncpy(v, label, 8);
+        return 0;
+    }
+    case 0x5ad: case 0x5ae: { // string var == label (8 chars)
+        char* v = (char*)GetPointerToScriptVariable(command == 0x5ad ? 2 : 1);
+        char label[8];
+        ReadTextLabel(label, 8);
+        UpdateCompareFlag(strncmp(v, label, 8) == 0);
+        return 0;
+    }
+    case 0x5ba: { // task stand still (ped, time; -1 default, -2 forever)
+        CollectParameters(2);
+        int ped = gScriptParams[0], time = gScriptParams[1];
+        void* t = TaskNew_494(0x20);
+        if (t) {
+            if (time == -1)
+                t = ((CTaskStandStill_494*)t)->Func_651550(gStandStillTime_8b89c4, false, false, 8.0f);
+            else if (time == -2)
+                t = ((CTaskStandStill_494*)t)->Func_651550(999999, true, false, 8.0f);
+            else
+                t = ((CTaskStandStill_494*)t)->Func_651550(time, false, false, 8.0f);
+        }
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5d1: { // task car drive to coord (ped, vehicle or -1, x, y, z, speed, a, model 0: -1 / 1: 0x19f, c)
+        CollectParameters(9);
+        int ped = gScriptParams[0];
+        char* veh = gScriptParams[1] >= 0 ? gVehPool_494->AtHandle(gScriptParams[1]) : 0;
+        float pos[3] = {*(float*)&gScriptParams[2], *(float*)&gScriptParams[3], *(float*)&gScriptParams[4]};
+        if (pos[2] <= -100.0)
+            pos[2] = FindGroundZ_494(pos[0], pos[1]);
+        int model = gScriptParams[7];
+        if (model == 0)
+            model = -1;
+        else if (model == 1)
+            model = 0x19f;
+        void* t = TaskNew_494(0x3c);
+        if (t)
+            t = ((CTaskDriveTo_494*)t)->Func_6606b0(veh, pos, *(float*)&gScriptParams[5], gScriptParams[6], model, -1.0f, gScriptParams[8]);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x5d3: { // task go straight to coord (ped, x, y, z, move state, time; -2 and stand still, -1 default)
+        CollectParameters(6);
+        int ped = gScriptParams[0], ms = gScriptParams[4], time = gScriptParams[5];
+        float pos[3] = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
+        float r = gGoToRadius_8badfc, r2 = gGoToRadius2_8bae00;
+        void* t;
+        if (time == -2) {
+            t = TaskNew_494(0x28);
+            if (t)
+                t = ((CTaskGoToStand_494*)t)->Func_691820(ms, pos, r, r2, 0, 1);
+        } else {
+            t = TaskNew_494(0x38);
+            if (t)
+                t = ((CTaskGoTo_494*)t)->Func_691db0(ms, pos, r, r2, time == -1 ? gGoToTime_8bae04 : time);
+        }
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
     }
     unsigned label = kCases_4943c0[command - 1400];
+    if (label == 0x4943fc) // commands that do nothing
+        return 0;
     if (label != 0x496570)
         gta_missing_at(label, "ProcessCommands1400To1499 case");
     return -1;
@@ -47,6 +153,25 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
 
 void SetStatValue_497(unsigned short stat, float v);      // 0x570900
 void DisplayStatUpdate_497(int how, int stat, float v);   // 0x572370
+void StartPlaybackRecordedCar_497(char* veh, int path, int a, int b); // 0x45ef80
+bool IsPlaybackGoingOnForCar_497(char* veh);          // 0x45dd80
+float GetATanOfXY_497(float x, float y);              // 0x54cbd0
+int GetScriptThingIndex_497(int handle, unsigned char type); // 0x488d00
+struct CPedIntel_497 { void Func_61ce70(int dm); };   // 0x61ce70
+extern char gScrH_497[];                              // 0xb08d40: text draw settings (0x44 each)
+extern unsigned short gNumTextDraws_497;              // 0xabc4d8
+struct CTaskLeaveCar_497 { void Ctor_65f0d0(void* veh, int a, int b, char c, char d); }; // 0x65f0d0 CTaskComplexLeaveCar
+void IncrementStat_497(unsigned short stat, float v); // 0x572cd0
+void Func_570810_497(int stat, float v);              // 0x570810
+void Func_572f40_497(unsigned short stat, float v);   // 0x572f40
+extern char gGroupFlags_497[];                        // 0xc96768: in use, per group
+struct CPedGroup_497 { char* GetLeader(); };          // 0x6120b0
+extern char gPedGroups_497[][0x2d4];                  // 0xc96788
+struct CPedPlayer_497 { char Func_5fb9a0(); };        // 0x5fb9a0
+void Func_617470_497(int group);                      // 0x617470
+void Func_617430_497(int group);                      // 0x617430
+struct CMissionEntities_497 { void Remove(int handle, char type); }; // 0x46a570
+extern CMissionEntities_497 gMissionEntities_497;     // 0xb081a8
 // commands 1500-1599; written lazily: a command not written yet stops at its original case label
 // 0x496710
 char CRunningScript::ProcessCommands1500To1599(int command) {
@@ -66,6 +191,103 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         0x498444, 0x498444, 0x498444, 0x498444,
     };
     switch (command) {
+    case 0x5eb: // start playback recorded car (vehicle, path)
+        CollectParameters(2);
+        StartPlaybackRecordedCar_497(((CVehPool_494*)gVehPool_494)->AtHandle(gScriptParams[0]), gScriptParams[1], 0, 0);
+        return 0;
+    case 0x602: { // is char in taxi (vehicle model 0x1a4 or 0x1b6)
+        CollectParameters(1);
+        char* ped = gPedPool_494->AtHandle(gScriptParams[0]);
+        char r = 0;
+        if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)) {
+            short m = *(short*)(*(char**)(ped + 0x58c) + 0x22);
+            if (m == 0x1a4 || m == 0x1b6)
+                r = 1;
+        }
+        UpdateCompareFlag(r);
+        return 0;
+    }
+    case 0x604: { // get heading from vector 2d (x, y) -> degrees 0..360
+        CollectParameters(2);
+        float a = (float)(GetATanOfXY_497(*(float*)&gScriptParams[0], *(float*)&gScriptParams[1]) * 180.0 / 3.1415927410125732);
+        a = (float)(a - 90.0);
+        while (a < 0.0f)
+            a = (float)(a + 360.0);
+        *(float*)&gScriptParams[0] = a;
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x60b: { // set char decision maker (ped, decision maker or -1)
+        CollectParameters(2);
+        char* ped = gPedPool_494->AtHandle(gScriptParams[0]);
+        int dm = -1;
+        if (gScriptParams[1] != -1)
+            dm = GetScriptThingIndex_497(gScriptParams[1], 7);
+        (*(CPedIntel_497**)(ped + 0x47c))->Func_61ce70(dm);
+        return 0;
+    }
+    case 0x60d: { // text draw edge (size, r, g, b, a) of the next text draw
+        CollectParameters(5);
+        char* e = gScrH_497 + gNumTextDraws_497 * 0x44;
+        e[0x1d] = (char)gScriptParams[1];
+        e[0x1e] = (char)gScriptParams[2];
+        e[0x1f] = (char)gScriptParams[3];
+        e[0x20] = (char)gScriptParams[4];
+        e[0x21] = (char)gScriptParams[0];
+        return 0;
+    }
+    case 0x60e: // is playback going on for car
+        CollectParameters(1);
+        UpdateCompareFlag(IsPlaybackGoingOnForCar_497(((CVehPool_494*)gVehPool_494)->AtHandle(gScriptParams[0])) ? 1 : 0);
+        return 0;
+    case 0x622: { // task leave car (ped, vehicle)
+        CollectParameters(2);
+        int ped = gScriptParams[0];
+        char* veh = ((CVehPool_494*)gVehPool_494)->AtHandle(gScriptParams[1]);
+        void* t = TaskNew_494(0x34);
+        if (t)
+            ((CTaskLeaveCar_497*)t)->Ctor_65f0d0(veh, 0, 0, 0, 0);
+        Func_46ad60(ped, t, command);
+        return 0;
+    }
+    case 0x623: // increment int stat
+        CollectParameters(2);
+        IncrementStat_497((unsigned short)gScriptParams[0], (float)gScriptParams[1]);
+        DisplayStatUpdate_497(1, gScriptParams[0], (float)gScriptParams[1]);
+        return 0;
+    case 0x625: // decrement int stat
+        CollectParameters(2);
+        Func_570810_497((unsigned short)gScriptParams[0], (float)gScriptParams[1]);
+        DisplayStatUpdate_497(0, gScriptParams[0], (float)gScriptParams[1]);
+        return 0;
+    case 0x627: // stat (0x572f40) by int
+        CollectParameters(2);
+        Func_572f40_497((unsigned short)gScriptParams[0], (float)gScriptParams[1]);
+        DisplayStatUpdate_497(1, gScriptParams[0], (float)gScriptParams[1]);
+        return 0;
+    case 0x628: // stat (0x572f40) by float
+        CollectParameters(2);
+        Func_572f40_497((unsigned short)gScriptParams[0], *(float*)&gScriptParams[1]);
+        DisplayStatUpdate_497(1, gScriptParams[0], *(float*)&gScriptParams[1]);
+        return 0;
+    case 0x632: { // remove group
+        CollectParameters(1);
+        int h = gScriptParams[0];
+        int g = GetScriptThingIndex_497(h, 8);
+        if ((unsigned)g <= 7) {
+            if (gGroupFlags_497[g]) {
+                CPedGroup_497* grp = (CPedGroup_497*)gPedGroups_497[g];
+                if (grp->GetLeader() && ((CPedPlayer_497*)grp->GetLeader())->Func_5fb9a0()) {
+                    Func_617470_497(g);
+                    return 0;
+                }
+            }
+            Func_617430_497(g);
+        }
+        if (missionCleanup)
+            gMissionEntities_497.Remove(h, 5);
+        return 0;
+    }
     case 0x629: // set int stat
         CollectParameters(2);
         SetStatValue_497((unsigned short)gScriptParams[0], (float)gScriptParams[1]);
@@ -78,6 +300,8 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         return 0;
     }
     unsigned label = kCases_496710[command - 1500];
+    if (label == 0x4967c8) // commands that do nothing
+        return 0;
     if (label != 0x498444)
         gta_missing_at(label, "ProcessCommands1500To1599 case");
     return -1;

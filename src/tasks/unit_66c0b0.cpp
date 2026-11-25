@@ -123,6 +123,58 @@ CTaskSimpleCarJumpOut::~CTaskSimpleCarJumpOut() {
 // 0x66c5c0
 int CTaskSimpleCarJumpOut::GetTaskType() { return 814; }
 
+struct CPedP_66c { void Func_600090(); };    // 0x600090
+bool Func_624a40_66c(CVector* pos);           // 0x624a40
+extern int g_c100b0_66c;                      // 0xc100b0 (the vehicle ignored by 0x624a40)
+extern float g_8a1f78_66c;                    // 0x8a1f78 0.07
+extern float g_8b9f20_66c;                    // 0x8b9f20 0.27
+// in a vehicle: 0x600090; during the jump-out anims (0x180 / 0x181) the ped is raised towards a
+// free position (0x624a40) by the anim's progress
+// 0x66c660
+bool CTaskSimpleCarJumpOut::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!(ped->field_46c & 0x100))
+        return false;
+    ((CPedP_66c*)ped)->Func_600090();
+    if (field_c) {
+        CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+        CVector pos = *pp;
+        g_c100b0_66c = field_10;
+        Func_624a40_66c(&pos);
+        g_c100b0_66c = 0;
+        float k = g_8a1f78_66c;
+        if (*(int*)((char*)field_10 + 0x590) == 9 || *(int*)((char*)field_10 + 0x594) == 2)
+            k = g_8b9f20_66c;
+        CUnk_4d8050* a = field_c;
+        if (a && (a->field_2c == 0x180 || a->field_2c == 0x181)) {
+            pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            if (pp->z < pos.z) {
+                CMatrixLink* m = ped->m_matrix;
+                m->pos.z = (a->field_20 / k) * (pos.z - m->pos.z) + m->pos.z;
+            }
+        }
+    }
+    return true;
+}
+
+struct CAnimGroups_66c { int Func_71e250(int id); }; // 0x71e250 (records of 0x94 at 0xcb9468)
+extern char gVehAnimGroups_cb9468_66c[];            // 0xcb9468
+// 0x66c770
+void CTaskSimpleCarJumpOut::Func_66c770(int* group, int* anim) {
+    switch (field_18) {
+    case 8:
+    case 9:
+        *anim = 0x181;
+        break;
+    case 10:
+    case 11:
+        *anim = 0x180;
+        break;
+    }
+    unsigned char g = *(unsigned char*)(*(char**)((char*)field_10 + 0x384) + 0xde);
+    *group = ((CAnimGroups_66c*)(gVehAnimGroups_cb9468_66c + g * 0x94))->Func_71e250(*anim);
+}
+
 // 0x66c7e0
 CUnk_66c0b0* Func_66c7e0(int a0, CUnk_66c0b0* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }
 
@@ -138,6 +190,20 @@ CTaskSimpleCarForcePedOut::~CTaskSimpleCarForcePedOut() {
         field_8->RemoveReference(&field_8);
         return;
     }
+}
+
+// 0x66c9a0
+CTaskSimpleCarSetPedOut::CTaskSimpleCarSetPedOut(CReferenced* veh, int a1, bool a2) {
+    field_c = a1;
+    field_8 = veh;
+    field_10 = a2;
+    field_11 = 0;
+    field_12 = 0;
+    field_13 = 0;
+    field_14 = 0;
+    field_15 = 0;
+    if (veh)
+        veh->AddReference(&field_8);
 }
 
 // 0x66ca10
@@ -356,6 +422,8 @@ CTask* CTaskSimpleCarWaitForDoorNotToBeInUse::Clone() { return new CTaskSimpleCa
 // 0x66f600
 CTask* CTaskComplexCarSlowBeDraggedOut::Clone() { return new CTaskComplexCarSlowBeDraggedOut(field_c, field_10, field_14); }
 
+// 0x670e60 target: ??_GCTaskSimpleCarWaitToSlowDown@@UAEPAXI@Z
+
 // 0x6710e0 target: ??_GCTaskSimpleCarSetPedInAsPassenger@@UAEPAXI@Z
 
 // 0x671150
@@ -541,6 +609,49 @@ bool CTaskSimpleCarSetPedInAsDriver::Vfunc7(void* p) {
         ev.Destruct();
     }
     return true;
+}
+
+#include <math.h>
+// 0x671a70
+CTaskSimpleCarJumpOut::CTaskSimpleCarJumpOut(int veh, int door, int a3) {
+    field_14 = 0.0f;
+    field_18 = door;
+    field_8 = 0;
+    field_c = 0;
+    field_10 = veh;
+    field_1c = 0;
+    field_20 = a3;
+    if (veh) {
+        ((CReferenced*)veh)->AddReference((CReferenced**)&field_10);
+        CVector* v = (CVector*)((char*)field_10 + 0x44);
+        float m2 = v->y * v->y + v->x * v->x + v->z * v->z;
+        field_14 = sqrtf(m2);
+    }
+}
+
+// 0x671b10 target: ??_GCTaskSimpleCarJumpOut@@UAEPAXI@Z
+
+// 0x671b90
+void CTaskSimpleCarJumpOut::Func_671b90(void* p) {
+    CPed* ped = (CPed*)p;
+    int anim;
+    switch (field_18) {
+    case 8:
+    case 9:
+        anim = 0x181;
+        break;
+    case 10:
+    case 11:
+        anim = 0x180;
+        break;
+    default:
+        anim = (int)p; // sic: uninitialised in the original (its argument slot is read)
+        break;
+    }
+    unsigned char g = *(unsigned char*)(*(char**)((char*)field_10 + 0x384) + 0xde);
+    int group = ((CAnimGroups_66c*)(gVehAnimGroups_cb9468_66c + g * 0x94))->Func_71e250(anim);
+    field_c = Func_4de870(ped->m_rwObject, group, anim, 8.0f);
+    field_c->Func_4d8e10((int)Func_66c7e0, (int)this);
 }
 
 // 0x673540

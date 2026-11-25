@@ -14,3 +14,46 @@ CTaskSimpleCarWaitToSlowDown::~CTaskSimpleCarWaitToSlowDown() {
         return;
     }
 }
+
+#include "events/EventClasses.h"
+// priority 2 (and 1 for an event of type 9 with +0x40 and +0xc set) aborts; else stops (+0x10 = 2)
+// 0x66bad0
+bool CTaskSimpleCarWaitToSlowDown::Vfunc6(void* ped, int prio, void* ev) {
+    if (prio == 2)
+        return true;
+    if (prio == 1 && ev && ((CEvent*)ev)->GetEventType() == 9 && ((char*)ev)[0x40] && ((char*)ev)[0xc])
+        return true;
+    field_10 = 2;
+    return false;
+}
+
+// the vehicle's slots 57 / 58 return a bool here (tasks/Placeable.h declares them void): called
+// through the vtable with a member pointer of this shape
+struct CVehSlots_66b { bool Slot(int a0); };
+typedef bool (CVehSlots_66b::*VehSlot_66b)(int);
+static inline bool CallVehSlot_66b(void* veh, int slot, int a0) {
+    VehSlot_66b f;
+    *(void**)&f = (*(void***)veh)[slot];
+    return (((CVehSlots_66b*)veh)->*f)(a0);
+}
+struct CPedP_66b { bool IsPlayer(); }; // 0x5fb9a0
+// 0x66bb50
+bool CTaskSimpleCarWaitToSlowDown::Vfunc7(void* ped) {
+    char* v = (char*)field_8;
+    if (!v || field_10 == 2)
+        return true;
+    CPedP_66b* driver = *(CPedP_66b**)(v + 0x460);
+    if (driver && !driver->IsPlayer() && ped == *(void**)((char*)field_8 + 0x460)) {
+        ((char*)field_8)[0x3d0] = 0;
+        ((char*)field_8)[0x3ba] = 0;
+    }
+    switch (field_10) {
+    case 0:
+        if (CallVehSlot_66b(field_8, 57, 0))
+            return true;
+        return CallVehSlot_66b(field_8, 58, (int)ped) != 0;
+    case 1:
+        return CallVehSlot_66b(field_8, 57, 0);
+    }
+    return false;
+}

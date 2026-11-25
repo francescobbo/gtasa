@@ -21,8 +21,10 @@ public:
     bool Func_4eb7b0();
     bool Func_4eb8f0();
     bool Func_4eaed0(unsigned short bank, short slot);
+    bool Func_4eaf00(unsigned short bank, short slot); // 0x4eaf00 (a second copy of 0x4eaed0)
     void Func_4eb3c0(unsigned short bank, short slot);
     bool Func_4eb080(unsigned short bank, unsigned short sound, short slot);
+    bool Func_4eb0d0(unsigned short bank, unsigned short sound, short slot); // 0x4eb0d0 (a second copy of 0x4eb080)
     void Func_4eb500(unsigned short bank, unsigned short sound, short slot);
     void Func_4eaad0();                                          // 0x4eaad0 the load requests
     float Func_4eae90(unsigned short sound, short slot);         // 0x4eae90
@@ -489,6 +491,13 @@ bool CUnk_4e9ad7::Func_4eaed0(unsigned short bank, short slot) {
     return *(short*)((char*)QD(0) + slot * 0x12d4 + 0x10) == bank;
 }
 
+// 0x4eaf00
+bool CUnk_4e9ad7::Func_4eaf00(unsigned short bank, short slot) {
+    if (!QB(0x14))
+        return false;
+    return *(short*)((char*)QD(0) + slot * 0x12d4 + 0x10) == bank;
+}
+
 // the sound's data in the slot (its size in *size, its sample rate in *rate), 0 when not loaded
 // 0x4eaf40
 void* CUnk_4e9ad7::Func_4eaf40(unsigned short sound, short slot, int* size, short* rate) {
@@ -525,6 +534,15 @@ int CUnk_4e9ad7::Func_4eb050(unsigned short sound, short slot) {
 // is this single sound of the bank loaded in this slot (sound per slot at +0x66c)?
 // 0x4eb080
 bool CUnk_4e9ad7::Func_4eb080(unsigned short bank, unsigned short sound, short slot) {
+    if (!QB(0x14))
+        return false;
+    if (*(short*)((char*)QD(0) + slot * 0x12d4 + 0x10) != bank)
+        return false;
+    return *(short*)((char*)this + 0x66c + slot * 2) == sound;
+}
+
+// 0x4eb0d0
+bool CUnk_4e9ad7::Func_4eb0d0(unsigned short bank, unsigned short sound, short slot) {
     if (!QB(0x14))
         return false;
     if (*(short*)((char*)QD(0) + slot * 0x12d4 + 0x10) != bank)

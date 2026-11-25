@@ -278,6 +278,16 @@ void* CTaskComplexSequence::Vfunc9(void* p) {
 // 0x65bbc0
 void* CTaskComplexBeInGroup::Vfunc10(void* p0) { Func_6554d0(p0); return Func_655420(p0); }
 
+// raw deleting dtors (the classes declare no ctor here, so no vtable of ours is emitted)
+struct CIKManagerRaw_65c { void Dtor_655c60(); void* DeletingDtor_65c4f0(unsigned flags); }; // 0x655c60
+// 0x65c4f0
+void* CIKManagerRaw_65c::DeletingDtor_65c4f0(unsigned flags) {
+    Dtor_655c60();
+    if (flags & 1)
+        CTask::operator delete(this);
+    return this;
+}
+
 // 0x65c630
 bool CTaskSimpleIKChain::Vfunc6(void* p0, int a1, void* p2) {
     if (a1 == 2) {
@@ -291,6 +301,26 @@ bool CTaskSimpleIKChain::Vfunc6(void* p0, int a1, void* p2) {
         field_54 = 1;
     }
     return false;
+}
+
+// CTaskSimpleIKLookAt's deleting dtor with CTaskSimpleIKChain's dtor (0x655ec0) inlined
+struct CIKChainsMgr_65c { void Func_635ed0(void* chain); };     // 0x635ed0
+extern CIKChainsMgr_65c gIk_ca21e0_65c;                         // 0xca21e0
+extern char gVtbl_CTaskSimpleIKChain_65c[];                      // 0x8b89ec
+struct CTaskSimpleDtor_65c { void Destruct(); };                // 0x639a20
+struct CIKLookAtRaw_65c { void* DeletingDtor_65c670(unsigned flags); };
+// 0x65c670
+void* CIKLookAtRaw_65c::DeletingDtor_65c670(unsigned flags) {
+    char* b = (char*)this;
+    *(char**)b = gVtbl_CTaskSimpleIKChain_65c;
+    if (*(void**)(b + 0x10))
+        gIk_ca21e0_65c.Func_635ed0(*(void**)(b + 0x10));
+    if (*(CReferenced**)(b + 0x28))
+        (*(CReferenced**)(b + 0x28))->RemoveReference((CReferenced**)(b + 0x28));
+    ((CTaskSimpleDtor_65c*)b)->Destruct();
+    if (flags & 1)
+        CTask::operator delete(this);
+    return this;
 }
 
 // 0x65c7e0 target: ??_GCTaskSimpleClearLookAt@@UAEPAXI@Z

@@ -151,6 +151,18 @@ void ProcessScriptLookAts_4994b0() {
     }
 }
 
+struct CPedPool_49a { char* AtHandle(int h); };       // 0x4049e0
+struct CVehPool_49a { char* AtHandle(int h); };       // 0x4049b0
+extern CPedPool_49a* gPedPool_49a;                    // 0xc018a8
+extern CVehPool_49a* gVehPool_49a;                    // 0xc018ac
+float GetStatValue_49a(unsigned short stat);          // 0x56f540
+int GetScriptThingIndex_49a(int handle, unsigned char type); // 0x488d00
+struct CScrThings_49a { bool Func_475d10(int handle, int type, CRunningScript* s); }; // 0x475d10
+extern CScrThings_49a gScrThings_49a;                 // 0xabff18
+void RemoveDecisionMaker_49a(int i);                  // 0x624030
+struct CMissionEntities_49a { void Remove(int handle, char type); }; // 0x46a570
+extern CMissionEntities_49a gMissionEntities_49a;     // 0xb081a8
+struct CPedIntel_49a { void Func_61d810(bool primary, bool secondary); }; // 0x61d810 clears the tasks (script)
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // 0x499ad0
 char CRunningScript::ProcessCommands1600To1699(int command) {
@@ -170,8 +182,56 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         0x499b97, 0x499b97, 0x49b77e, 0x49b7e7,
     };
     switch (command) {
+    case 0x652: // get int stat
+        CollectParameters(1);
+        gScriptParams[0] = (int)GetStatValue_49a((unsigned short)gScriptParams[0]);
+        StoreParameters(1);
+        return 0;
+    case 0x653: // get float stat
+        CollectParameters(1);
+        *(float*)&gScriptParams[0] = GetStatValue_49a((unsigned short)gScriptParams[0]);
+        StoreParameters(1);
+        return 0;
+    case 0x656: { // limit angle to 0..360
+        CollectParameters(1);
+        float a = *(float*)&gScriptParams[0];
+        while (a < 0.0f)
+            a = (float)(a + 360.0);
+        while (a > 360.0f)
+            a = (float)(a - 360.0);
+        *(float*)&gScriptParams[0] = a;
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x65c: { // remove decision maker
+        CollectParameters(1);
+        int h = gScriptParams[0];
+        int i = GetScriptThingIndex_49a(h, 7);
+        if ((unsigned)i <= 0x13 && gScrThings_49a.Func_475d10(h, 3, this))
+            RemoveDecisionMaker_49a(i);
+        if (missionCleanup)
+            gMissionEntities_49a.Remove(h, 9);
+        return 0;
+    }
+    case 0x662: { // (debug text, ignored)
+        char text[0x28];
+        ReadTextLabel(text, 0x28);
+        return 0;
+    }
+    case 0x67f: { // car flag bits 3..4 at +0x4a8 (vehicle, value)
+        CollectParameters(2);
+        char* veh = gVehPool_49a->AtHandle(gScriptParams[0]);
+        veh[0x4a8] ^= ((char)(gScriptParams[1] << 3) ^ veh[0x4a8]) & 0x18;
+        return 0;
+    }
+    case 0x687: // clear char tasks
+        CollectParameters(1);
+        (*(CPedIntel_49a**)(gPedPool_49a->AtHandle(gScriptParams[0]) + 0x47c))->Func_61d810(true, true);
+        return 0;
     }
     unsigned label = kCases_499ad0[command - 1600];
+    if (label == 0x499b97) // commands that do nothing
+        return 0;
     if (label != 0x49b811)
         gta_missing_at(label, "ProcessCommands1600To1699 case");
     return -1;

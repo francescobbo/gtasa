@@ -331,6 +331,40 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
     }
     return 0;
 }
+extern char* gModelInfos_667a[]; // 0xb12818
+// 0x667a90
+bool CTaskComplexDriveToPoint::Func_667a90(void* p, CEntity** list, int count) {
+    CPed* ped = (CPed*)p;
+    char* q = (char*)this;
+    CEntity* veh = (CEntity*)ped->field_58c;
+    if (!veh)
+        return false;
+    float myR = *(float*)(*(char**)(gModelInfos_667a[veh->m_modelIndex] + 0x14) + 0x24);
+    CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
+    float x = vp->x - *(float*)(q + 0x24);
+    float y = vp->y - *(float*)(q + 0x28);
+    float z = vp->z - *(float*)(q + 0x2c);
+    float myD2 = y * y + x * x + z * z;
+    for (int i = 0; i < count; i++) {
+        CEntity* e = list[i];
+        if (!e || e == veh)
+            continue;
+        CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+        float ex = ep->x - *(float*)(q + 0x24);
+        float ey = ep->y - *(float*)(q + 0x28);
+        float ez = ep->z - *(float*)(q + 0x2c);
+        float r = *(float*)(*(char**)(gModelInfos_667a[e->m_modelIndex] + 0x14) + 0x24);
+        float e2 = ey * ey + ex * ex + ez * ez;
+        float r2 = r * r;
+        if (r2 > e2) {
+            float s = r + myR;
+            if (s * s * 1.5 > myD2)
+                return true;
+        }
+    }
+    return false;
+}
+
 // 0x6679d0
 void* CTaskComplexCarDriveWander::Vfunc12(void* ped) { return GetWanderTaskByPedType_667((CPed*)ped); }
 

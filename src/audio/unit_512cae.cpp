@@ -98,7 +98,15 @@ struct CAEFrontend_513 { void Func_4e8030(int ev, float a, float b); char Func_4
 class CEntity;
 struct CAECollision_513 { void Func_4e6280(CEntity* a, CEntity* b, unsigned char c, unsigned char d, void* e, void* f, float g, float h, bool i, bool j); // 0x4e6280
                           void Func_4e4a20(); void Func_4e4790(); void Func_4e4a90(); }; // 0x4e4a20 0x4e4790 0x4e4a90
-struct CAEEntity2a0_513 { void Func_4f82c0(); void Func_4f7ab0(); };                 // 0x4f82c0 0x4f7ab0
+struct CAEEntity2a0_513 {                    // the mission audio entity (4 slots)
+    void Func_4f82c0();                      // 0x4f82c0
+    void Func_4f7ab0();                      // 0x4f7ab0
+    void Func_4f7b50(int slot, int id);      // 0x4f7b50 (preload)
+    char Func_4f78b0(int slot);              // 0x4f78b0 (loaded)
+    void Func_4f7c30(int slot);              // 0x4f7c30 (play)
+    bool Func_4f7930(int slot);              // 0x4f7930 (finished)
+    void Func_4f79a0(int slot);              // 0x4f79a0 (clear)
+};
 struct CAEGlobalWeapon_513 { void Func_4e9d60(); void Func_4ea6f0(int ev, int a, int b); void Func_50e9c0(); void Func_50ea00(); }; // 0x4e9d60 0x4ea6f0 0x50e9c0 0x50ea00
 struct CAEHardware_513 {                    // 0xbd6f60
     int Func_4e33e0();                      // 0x4e33e0
@@ -148,6 +156,12 @@ struct CAudioEngine_513 {                    // 0x93c998
     void Func_512fb0(CEntity* a, CEntity* b, unsigned char c, unsigned char d, void* e, struct CVector* f, float g, float h, bool i, bool j);
     void Func_5130c0(int ev, int a, int b); // (passes its arguments on)
     void Func_5130f0(int a, int b);
+    void Func_513320(char a);
+    void Func_513430(int slot, int id);
+    char Func_513440(int slot);
+    void Func_513450(int slot);
+    bool Func_513460(int slot);
+    void Func_513490(int slot);
     int Func_513220(int a); // (returns whatever eax holds in the original; 0 here)
     void Func_513640();
     void Func_513970();
@@ -288,6 +302,12 @@ char Func_513300() { return g_91e68c.Func_4e6730(); }
 // 0x513310
 char Func_513310() { return g_91e68c.Func_4e6730(); }
 
+// 0x513320
+void CAudioEngine_513::Func_513320(char a) {
+    g_91e68c.Func_4e66e0();
+    b0 = a;
+}
+
 // 0x513340
 int CUnk_512cae::Func_513340() { return Func_513220(1); }
 
@@ -299,6 +319,21 @@ char CUnk_512cae::Func_513370() { g_bd6f60.Func_4e3430(&field_8); return field_a
 
 // 0x513410
 char Func_513410() { return g_91c21c; }
+
+// 0x513430
+void CAudioEngine_513::Func_513430(int slot, int id) { e2a0.Func_4f7b50(slot, id); }
+
+// 0x513440
+char CAudioEngine_513::Func_513440(int slot) { return e2a0.Func_4f78b0(slot); }
+
+// 0x513450
+void CAudioEngine_513::Func_513450(int slot) { e2a0.Func_4f7c30(slot); }
+
+// 0x513460
+bool CAudioEngine_513::Func_513460(int slot) { return e2a0.Func_4f7930(slot); }
+
+// 0x513490
+void CAudioEngine_513::Func_513490(int slot) { e2a0.Func_4f79a0(slot); }
 
 // 0x5135f0
 void CUnk_512cae::Func_5135f0(int a0, int a1) { Func_4f2420(a0, a1); }

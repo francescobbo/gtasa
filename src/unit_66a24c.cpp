@@ -35,6 +35,48 @@ public:
 };
 
 extern SUnk_cb9470 g_cb9470[]; // 0xcb9470
+#include "Task.h"
+#include "tasks/TaskComplexClasses.h"
+#include <math.h>
+float Func_41dd60(void* veh, CVector* target, int style, int a3); // 0x41dd60 (steering, one per mode)
+float Func_41df00(void* veh, CVector* target, int style, int a3); // 0x41df00
+float Func_41e040(void* veh, CVector* target, int style, int a3); // 0x41e040
+float Func_41e180(void* veh, CVector* target, int style, int a3); // 0x41e180
+// 0x66a300
+void* CTaskComplexDriveToPoint::Vfunc13(void* ped) {
+    char* q = (char*)this;
+    void* ret = field_8;
+    char* veh = *(char**)(q + 0xc);
+    CVector* vp = *(char**)(veh + 0x14) ? (CVector*)(*(char**)(veh + 0x14) + 0x30) : (CVector*)(veh + 4);
+    CVector* target = (CVector*)(q + 0x24);
+    float x = target->x - vp->x;
+    float y = target->y - vp->y;
+    float z = target->z - vp->z;
+    float dist = sqrtf(y * y + x * x + z * z);
+    if (*(float*)(q + 0x34) > dist) {
+        veh[0x3ba] = 0;
+        q[0x38] = 1;
+        return 0;
+    }
+    if (dist < 3.0f && !veh[0x3ba]) {
+        q[0x38] = 1;
+        return 0;
+    }
+    if (!veh[0x3d0])
+        veh[0x3d0] = (char)(int)*(float*)(q + 0x10);
+    if (Func_66a130(ped)) {
+        q[0x38] = 1;
+        return 0;
+    }
+    switch (*(int*)(q + 0x30)) {
+    case 0: Func_41dd60(veh, target, *(int*)(q + 0x18), 0); break;
+    case 1: Func_41df00(veh, target, *(int*)(q + 0x18), 0); break;
+    case 2: Func_41e040(veh, target, *(int*)(q + 0x18), 0); break;
+    case 3: Func_41e180(veh, target, *(int*)(q + 0x18), 0); break;
+    }
+    return ret;
+}
+
 // 0x66a4b0
 CUnk_66a24c* CUnk_66a24c::Func_66a4b0(int a0, CUnk_66a24c* p1, CUnk_66a24c* p2) { p1->field_0 = field_20[a0]; p2->field_0 = field_30[a0]; return p2; }
 

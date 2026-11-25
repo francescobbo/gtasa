@@ -514,6 +514,24 @@ void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
     field_8 = 0;
 }
 
+// priority 1 / 2: the anim faded out and released, the entity dropped (0x6c16e0); else only the fade
+// 0x6c2220
+bool CTaskSimpleHoldEntity::Vfunc6(void* ped, int prio, void* ev) {
+    if (prio == 1 || prio == 2) {
+        if (field_38) {
+            field_38->field_1c = -4.0f;
+            field_38->Func_4d8e10((int)Func_4db9e0, 0);
+            field_38 = 0;
+        }
+        Func_6c16e0((CPed*)ped, true);
+        field_34 = 1;
+        return true;
+    }
+    if (field_38)
+        field_38->field_1c = -4.0f;
+    return false;
+}
+
 // first call: a put-down (0x135) without an entity takes the one of a held entity (0x133) in the
 // attack slot; the entity gets its collision off, objects leave the world lists; done when there
 // is none. Then the anim (unless anim 0xbf without a block), and per type: hold: a player's

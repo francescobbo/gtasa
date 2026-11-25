@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Task.h"
 // units.txt row 0x4724f0-0x4747b0 (exe bring-up). Placeholder names; fields by offset.
 
 struct CVec_472 {
@@ -112,6 +113,30 @@ void ProcessWaitingForScriptBrain_472670() {
 
 int  GetPedTypeBit_472(int pedType);                           // 0x6251d0
 void SetPedRelationship_472(int how, int pedType, int otherBit); // 0x625890
+void Func_5bc1d0_d18(int ped, char keepFatMuscle); // 0x5bc1d0 rebuilds the player clump from its clothes
+void Func_462c70_d18();                           // 0x462c70
+int  Func_586840_d18(const char* name, int type); // 0x586840 navigation zone index by name (type 2), -1
+extern char gNavigZones_d18[][0x20];              // 0xc309a0: zone info index (u16) at +0x1c
+extern char gZoneInfo_d18[][0x11];                // 0xc2eff8
+struct CPedPool_d18 { char* AtHandle(int h); };     // 0x4049e0
+extern CPedPool_d18* gPedPool_d18;                  // 0xc018a8
+struct CObjectPool_d18 { char* AtHandle(int h); };  // 0x46a0d0
+extern CObjectPool_d18* gObjectPool_d18;            // 0xc018b4
+struct CPedIntelligence_d18 { bool Func_61d150(int type); }; // 0x61d150
+int  Func_59f940_d18(int handle);                   // 0x59f940 blip index of a handle, -1 when stale
+int  GetScriptThingIndex_d18(int handle, unsigned char type); // 0x488d00
+struct CDecisionMakers_d18 {
+    void Func_6209c0(int index, int a);                                  // 0x6209c0
+    void Func_620a10(int index, int a, int b, float* chances, int* tasks); // 0x620a10
+};
+CDecisionMakers_d18* GetDecisionMakers_d18();       // 0x46d320
+void* TaskNew_d18(unsigned size);                   // 0x639c00
+struct CTaskComplexDie_d18 { void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); }; // 0x652310 ctor
+struct CTask656_d18 {
+    void* Func_656d50(int a);  // 0x656d50 ctor (task type 0x640)
+    void Func_656ee0(char* ped); // 0x656ee0
+};
+struct CTaskMgr_d18 { CTask* FindTaskByTypeInSlot(int slot, int type); }; // 0x6ad990
 // commands 1800-1899; written lazily: a command not written yet stops at its original case label
 // 0x472860
 char CRunningScript::ProcessCommands1800To1899(int command) {
@@ -131,12 +156,91 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         0x474606, 0x474606, 0x47456c, 0x4745bd,
     };
     switch (command) {
+    case 0x708: { // (decision maker, a): 0x6209c0
+        CollectParameters(2);
+        int i = GetScriptThingIndex_d18(gScriptParams[0], 7);
+        if (i <= 0x13)
+            GetDecisionMakers_d18()->Func_6209c0(i, gScriptParams[1]);
+        return 0;
+    }
+    case 0x709: { // add decision maker event response (decision maker, event, task, 4 chances, 2 flags)
+        CollectParameters(9);
+        int i = GetScriptThingIndex_d18(gScriptParams[0], 7);
+        float* f = (float*)gScriptParams;
+        float chances[4] = {f[6], f[5], f[3], f[4]}; // the original's stack order
+        int tasks[2] = {gScriptParams[8], gScriptParams[7]};
+        if (i <= 0x13)
+            GetDecisionMakers_d18()->Func_620a10(i, gScriptParams[1], gScriptParams[2], chances, tasks);
+        return 0;
+    }
+    case 0x729: { // (ped, on): on gives task 0x640, off ends a running one (0x656ee0)
+        CollectParameters(2);
+        int h = gScriptParams[0];
+        if (gScriptParams[1] > 0) {
+            void* t = TaskNew_d18(0x20);
+            if (t)
+                t = ((CTask656_d18*)t)->Func_656d50(-1);
+            Func_46ad60(h, t, command);
+        } else {
+            char* ped = gPedPool_d18->AtHandle(h);
+            CTask* t = ((CTaskMgr_d18*)(*(char**)(ped + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);
+            if (t && t->GetTaskType() == 0x640)
+                ((CTask656_d18*)t)->Func_656ee0(ped);
+        }
+        return 0;
+    }
+    case 0x74f: // (ped, type): intelligence 0x61d150
+        CollectParameters(2);
+        UpdateCompareFlag((*(CPedIntelligence_d18**)(gPedPool_d18->AtHandle(gScriptParams[0]) + 0x47c))->Func_61d150(gScriptParams[1]));
+        return 0;
+    case 0x750: { // (object flag 0x80 at +0x1c) (object, on)
+        CollectParameters(2);
+        char* o = gObjectPool_d18->AtHandle(gScriptParams[0]);
+        if (gScriptParams[1])
+            *(unsigned*)(o + 0x1c) |= 0x80;
+        else
+            *(unsigned*)(o + 0x1c) &= ~0x80u;
+        return 0;
+    }
+    case 0x75c: // does blip exist (handle)
+        CollectParameters(1);
+        UpdateCompareFlag(Func_59f940_d18(gScriptParams[0]) != -1);
+        return 0;
+    case 0x762: { // task die (ped)
+        CollectParameters(1);
+        void* t = TaskNew_d18(0x28);
+        if (t)
+            t = ((CTaskComplexDie_d18*)t)->Func_652310(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
+        Func_46ad60(gScriptParams[0], t, command);
+        return 0;
+    }
+    case 0x70d: // rebuild player (player): clump from its clothes description
+        CollectParameters(1);
+        Func_5bc1d0_d18(*(int*)gPlayers_c100d0[gScriptParams[0]], 0);
+        Func_462c70_d18();
+        return 0;
+    case 0x767: case 0x76a: { // zone info of a navigation zone (name, value): 0x767 flags +0xf low 5 bits, 0x76a byte +0xa
+        char name[8];
+        ReadTextLabel(name, 8);
+        CollectParameters(1);
+        short z = (short)Func_586840_d18(name, 2);
+        if (z < 0)
+            return 0;
+        char* info = gZoneInfo_d18[*(unsigned short*)(gNavigZones_d18[z] + 0x1c)];
+        if (command == 0x767)
+            info[0xf] ^= (info[0xf] ^ (char)gScriptParams[0]) & 0x1f;
+        else
+            info[0xa] = (char)gScriptParams[0];
+        return 0;
+    }
     case 0x746: // set relationship (how, of ped type, to ped type)
         CollectParameters(3);
         SetPedRelationship_472(gScriptParams[0], gScriptParams[1], GetPedTypeBit_472(gScriptParams[2]));
         return 0;
     }
     unsigned label = kCases_472860[command - 1800];
+    if (label == 0x4728cc) // commands that do nothing
+        return 0;
     if (label != 0x474606)
         gta_missing_at(label, "ProcessCommands1800To1899 case");
     return -1;

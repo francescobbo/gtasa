@@ -324,17 +324,21 @@ class CTaskSimpleCarJumpOut : public CTaskSimple { // vtable 0x8b9efc
 public:
     ~CTaskSimpleCarJumpOut();
     CTaskSimpleCarJumpOut(int, int, int); // 0x671a70
+    void Func_66c770(int* group, int* anim); // 0x66c770 the jump-out anim (by +0x18) in the vehicle's anim group
+    void Func_671b90(void* ped);             // 0x671b90 starts the jump-out anim (finish callback 0x66c7e0)
     int GetTaskType();
-    CTask* Clone();
-    bool Vfunc6(void*, int, void*);
-    bool Vfunc7(void*);
-    bool Vfunc8(void*);
-    char pad_8[0x4];
+    CTask* Clone();                 // 0x673540
+    bool Vfunc6(void*, int, void*); // 0x66c5d0
+    bool Vfunc7(void*);             // 0x6743e0
+    bool Vfunc8(void*);             // 0x66c660
+    char field_8;  // +0x8
+    char pad_9[3];
     CUnk_4d8050* field_c; // +0xc
-    int field_10; // +0x10
-    char pad_14[0x4];
-    int field_18; // +0x18
-    char pad_1c[0x4];
+    int field_10; // +0x10 the vehicle (referenced)
+    float field_14; // +0x14 the vehicle's speed at the start
+    int field_18; // +0x18 door
+    short field_1c; // +0x1c
+    char pad_1e[2];
     int field_20; // +0x20
 };
 
@@ -498,9 +502,9 @@ public:
     CTaskSimpleCarWaitToSlowDown(CReferenced* a0, int a1) { field_10 = a1; field_8 = a0; if (field_8) field_8->AddReference(&field_8); } // inline: rebuilt from the copy in Vfunc1
     int GetTaskType();
     CTask* Clone();
-    bool Vfunc6(void*, int, void*);
-    bool Vfunc7(void*);
-    bool Vfunc8(void*);
+    bool Vfunc6(void*, int, void*); // 0x66bad0
+    bool Vfunc7(void*);             // 0x66bb50
+    bool Vfunc8(void*);             // 0x66bb30
     CReferenced* field_8; // +0x8
     char pad_c[0x4];
     int field_10; // +0x10
@@ -740,7 +744,8 @@ public:
     CTask* Clone();                 // 0x6a7ca0
     bool Vfunc6(void*, int, void*); // 0x6a3660
     bool Vfunc7(void*);             // 0x6aba30
-    short field_8; // +0x8
+    void Func_6a8370(void* ped);    // 0x6a8370 starts the get-up anim (+0xc)
+    short field_8; // +0x8 (two flags: +0x8, +0x9 the anim finished)
     char pad_a[0x2];
     int field_c; // +0xc
 };

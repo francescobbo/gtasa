@@ -208,6 +208,72 @@ void CUnk_4ee340::Func_4eee40() {
     *(short*)(d + 0xa8) = -1;
 }
 
+// 0x4eefe0
+short CAEPedSpeechAudioEntity::Vfunc4() { return *(short*)((char*)this + 0x94); }
+
+unsigned HashKeyUpper_4ef(const char* s);   // 0x54d090
+extern char gSpeechModelNames_936798[0x2d][0x14]; // 0x936798 model names with a fixed voice
+struct CSpeechModelVoice_4ef { unsigned short voice, type; unsigned char b; char pad; };
+extern CSpeechModelVoice_4ef gSpeechModelVoices_936b28[0x2d]; // 0x936b28
+// the model's fixed voice (by name hash): voice type +0x92, voice +0x94, +0x96
+// 0x4ef030
+bool CAEPedSpeechAudioEntity::Func_4ef030(int modelKey) {
+    short i;
+    for (i = 0; i < 0x2d; i++)
+        if (HashKeyUpper_4ef(gSpeechModelNames_936798[i]) == (unsigned)modelKey)
+            break;
+    if (i == 0x2d)
+        return false;
+    CSpeechModelVoice_4ef& v = gSpeechModelVoices_936b28[i];
+    if (v.voice == 0xffff || v.type == 0xffff)
+        return false;
+    char* d = (char*)this;
+    *(unsigned short*)(d + 0x92) = v.type;
+    *(unsigned short*)(d + 0x94) = v.voice;
+    *(unsigned short*)(d + 0x96) = v.b;
+    return true;
+}
+
+// records of 8 shorts: the sound (0xffff ends), then its row per voice type
+extern unsigned short gSpeechRows_936c38[][8]; // 0x936c38
+// the sound's row in the voice type's table, -1 for none
+// 0x4ef330
+short __stdcall Func_4ef330(unsigned short s, unsigned short type) {
+    if (s > 0x167 || type > 5)
+        return -1;
+    short i = 0;
+    while (gSpeechRows_936c38[i][0] != 0xffff && gSpeechRows_936c38[i][0] != s)
+        i++;
+    if (gSpeechRows_936c38[i][0] == 0xffff)
+        return -1;
+    return (short)gSpeechRows_936c38[i][1 + (short)type];
+}
+
+// 0x4ef3d0
+bool CAEPedSpeechAudioEntity::Func_4ef3d0(short s) {
+    unsigned short v = *(unsigned short*)((char*)this + 0x92);
+    if (v == 4 || v == 2)
+        return true;
+    switch (s) {
+    case 13: case 15:
+    case 48: case 49: case 50: case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59:
+    case 60: case 61: case 62: case 63: case 64:
+    case 125: case 126: case 127:
+    case 161: case 162: case 163: case 164: case 165: case 166: case 167: case 168: case 169: case 170: case 171:
+        return true;
+    }
+    return false;
+}
+
+// 0x4ef4c0
+bool CAEPedSpeechAudioEntity::Func_4ef4c0(short s) {
+    switch (s) {
+    case 13: case 15: case 125: case 126: case 127:
+        return true;
+    }
+    return false;
+}
+
 // can this voice say sound `s` here (the player voices 2 and 4 always; others only 0xd, 0xf, 0x74)?
 // 0x4ef570
 bool CUnk_4ee340::Func_4ef570(short s) {
@@ -318,6 +384,59 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity() {
     *(short*)(b + 0xb0) = -1;
 }
 
+extern char g_bf0a1a;                       // 0xbf0a1a a conversation is on
+extern char g_bf0a17;                       // 0xbf0a17
+extern void* g_bf0a48;                      // 0xbf0a48 the conversation's two peds
+extern void* g_bf0a44;                      // 0xbf0a44
+struct CMatrix_4f0 { char pad[0x30]; CVector pos; };
+extern CMatrix_4f0* gCamMatrix_4f0;         // 0xbfc45c
+extern CVector gCamPlacement_4f0;           // 0xbfc44c
+struct CPed_4f0 {
+    bool Func_60bcc0(); // 0x60bcc0 its voice has sound 0xa9
+    bool Func_60bc70(); // 0x60bc70 it is talking
+};
+bool Func_4ee630(); // 0x4ee630 claims two free speech slots
+void Func_4ee880(); // 0x4ee880 picks the conversation's lines
+static float CamDistSq_4f0(char* e) {
+    CVector* c = gCamMatrix_4f0 ? &gCamMatrix_4f0->pos : &gCamPlacement_4f0;
+    char* m = *(char**)(e + 0x14);
+    CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
+    CVector d;
+    d.x = p->x - c->x;
+    d.y = p->y - c->y;
+    d.z = p->z - c->z;
+    return d.MagnitudeSqr();
+}
+// two peds with different voices, both able and not talking, both within 40 of the camera, start a
+// conversation
+// 0x4f00a0
+bool Func_4f00a0(char* a, char* b) {
+    if (g_bf0a16)
+        return false;
+    if (a[0x32e] || a[0x32d])
+        return false;
+    if (b[0x32e] || b[0x32d] || g_bf0a1a || g_bf0a17)
+        return false;
+    short vb = ((CAEPedSpeechAudioEntity*)(b + 0x294))->Vfunc4();
+    if (((CAEPedSpeechAudioEntity*)(a + 0x294))->Vfunc4() == vb)
+        return false;
+    if (!((CPed_4f0*)a)->Func_60bcc0() || !((CPed_4f0*)b)->Func_60bcc0())
+        return false;
+    if (((CPed_4f0*)a)->Func_60bc70() || ((CPed_4f0*)b)->Func_60bc70())
+        return false;
+    if (CamDistSq_4f0(a) > 1600.0)
+        return false;
+    if (CamDistSq_4f0(b) > 1600.0)
+        return false;
+    if (!Func_4ee630())
+        return false;
+    g_bf0a1a = 1;
+    g_bf0a48 = a;
+    g_bf0a44 = b;
+    Func_4ee880();
+    return true;
+}
+
 // the entity's speech stopped and its voice cleared (vtable slot 2)
 // 0x4f0680
 void CAEPedSpeechAudioEntity::Vfunc2() {
@@ -362,6 +481,33 @@ void CUnk_4ee340::Func_4f0720(short a0) {
     } else {
         return;
     }
+}
+
+extern unsigned char g_91fab0[]; // 0x91fab0 voice type 0's sounds (0xd1 voices a row, 2 bytes each)
+extern unsigned short g_92a710[]; // 0x92a710 type 1's (0x2e a row, 4 bytes each)
+extern unsigned short g_92c138[]; // 0x92c138 type 2's (0x14 a row)
+extern unsigned short g_92e860[]; // 0x92e860 type 3's (0x34 a row)
+// 0x4f0750
+bool CAEPedSpeechAudioEntity::Func_4f0750(short s) {
+    char* d = (char*)this;
+    if (!d[0x90])
+        return false;
+    short type = *(short*)(d + 0x92);
+    short row = Func_4ef330(s, type);
+    if (row < 0)
+        return false;
+    int v = *(short*)(d + 0x94);
+    switch (type) {
+    case 0:
+        return g_91fab0[(row * 0xd1 + v) * 2] != 0xff;
+    case 1:
+        return g_92a710[(row * 0x2e + v) * 2] != 0xffff;
+    case 2:
+        return g_92c138[(row * 0x14 + v) * 2] != 0xffff;
+    case 3:
+        return g_92e860[(row * 0x34 + v) * 2] != 0xffff;
+    }
+    return false;
 }
 
 // 0x4f1230
