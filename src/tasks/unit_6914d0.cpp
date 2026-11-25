@@ -9,7 +9,18 @@ extern float g_8a1e20_691; // 0x8a1e20 0.5
 extern float g_8b1bd8_691; // 0x8b1bd8 1e8
 extern float g_8a1f80_691; // 0x8a1f80 10.0
 #include <new>
+#include <math.h>
 extern float g_c0fd50_691; // 0xc0fd50 time step
+struct CIkMgr_691 {
+    bool Func_635f30(CPed* ped); // 0x635f30
+    int Func_635f70(CPed* ped);  // 0x635f70
+    void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9, int a10, char force); // 0x636750
+    void Func_636020(CPed* ped, int t); // 0x636020
+};
+extern CIkMgr_691 gIkMgr_691;    // 0xca21e0
+char* GetPad_691(int i);         // 0x550530 the pad (+0x10e: touched)
+char* Func_560ee0_691(int player); // 0x560ee0 the player's ped
+float LimitAngle_691(float a);   // 0x54ca40
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers; use `new X` once they declare their slots
 struct CStandStillInit_691 { CStandStillInit_691(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
@@ -24,6 +35,69 @@ int CTaskSimpleAchieveHeading::GetTaskType() { return 902; }
 
 // +0x10 target, +0x1c radius, +0x20 slow-down radius, +0x24 flags (bit0 a, bit1 b, bit2 new target);
 // with bit1 the radius is at least 1 (running) or 0.5 and there is no slow-down
+// 0x691560
+bool CTaskSimpleAchieveHeading::Vfunc6(void* p, int priority, void* ev) {
+    CPed* ped = (CPed*)p;
+    if ((field_14 & 1) && gIkMgr_691.Func_635f30(ped))
+        gIkMgr_691.Func_636020(ped, 250);
+    if (priority == 2) {
+        ped->field_55c = ped->field_558;
+        ped->Func_5fba40();
+        return true;
+    }
+    field_10 = 6.2831855f;
+    ped->field_55c = ped->field_558;
+    return false;
+}
+
+// a look 2 ahead in the wanted heading (not while the player's pad is idle, an IK look runs,
+// slot 5 has a task or the parent is 0x395 / 0x3ab)
+// 0x6915d0
+void CTaskSimpleAchieveHeading::Func_6915d0(void* p) {
+    CPed* ped = (CPed*)p;
+    char* pad = GetPad_691(0);
+    if ((char*)ped == Func_560ee0_691(-1) && !*(short*)(pad + 0x10e))
+        return;
+    if (!((CEntity*)ped)->Func_544140() || (field_14 & 1) || gIkMgr_691.Func_635f70(ped))
+        return;
+    if (*(int*)((char*)ped->m_intelligence + 4 + 0x14 + 5 * 4)) // the task manager's 0x6ad9d0(5)
+        return;
+    if (parent && (parent->GetTaskType() == 0x395 || parent->GetTaskType() == 0x3ab))
+        return;
+    CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector pt;
+    float sn = sinf(field_8);
+    pt.x = sn + sn + q->x;
+    float cs = cosf(field_8);
+    pt.y = cs + cs + q->y;
+    pt.z = (float)(q->z + 0.61);
+    gIkMgr_691.Func_636750((int)"TaskAchvHeading", ped, 0, 5000, -1, &pt, 0, 0.25f, 500, 3, 0);
+    field_14 |= 1;
+}
+
+// turns towards the heading; done once within field_10
+// 0x691740
+bool CTaskSimpleAchieveHeading::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (ped->field_46c & 0x100)
+        return true;
+    ped->Func_5fba40();
+    ped->field_560 = field_c * ped->field_560;
+    ped->Func_5faca0(1);
+    ped->Vfunc23();
+    ped->field_55c = field_8;
+    float diff = fabsf(LimitAngle_691(fabsf(field_8 - ped->field_558)));
+    if (!(field_10 > diff)) {
+        Func_6915d0(ped);
+        return false;
+    }
+    ped->field_55c = ped->field_558;
+    ped->Func_5fba40();
+    if ((field_14 & 1) && gIkMgr_691.Func_635f30(ped))
+        gIkMgr_691.Func_636020(ped, 250);
+    return true;
+}
+
 // 0x691820
 CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(int moveState, int* p, float r, float r2, unsigned char a, unsigned char b) {
     char* q = (char*)this;
@@ -161,4 +235,6 @@ int CTaskComplexGoToPointShooting::GetTaskType() { return 901; }
 int CTaskComplexGoToPointAndStandStillAndAchieveHeading::GetTaskType() { return 904; }
 
 // emitted here with the vtable (the ctor 0x691820 is in this file)
+// 0x697740 target: ??_GCTaskSimpleAchieveHeading@@UAEPAXI@Z
+
 // 0x697770 target: ??_GCTaskComplexGoToPointAndStandStill@@UAEPAXI@Z

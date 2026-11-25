@@ -11,6 +11,17 @@ struct CVehView_6ce140 {
     int field_648[25]; // +0x648
 };
 
+// a vehicle model info: +0x40 / +0x44 the front / rear wheel size (as CAutomobile 0x6d44d0 uses them)
+struct CVehModelInfo_6ce {
+    float Func_6ce0b0(bool front);
+    char pad_0[0x40];
+    float field_40; // +0x40
+    float field_44; // +0x44
+};
+
+// 0x6ce0b0
+float CVehModelInfo_6ce::Func_6ce0b0(bool front) { return front ? field_40 : field_44; }
+
 class CUnk_6ce0a7 { // placeholder: class unknown (row 0x6ce0a7)
 public:
     char Func_6ce0f0(int a0);
@@ -33,3 +44,257 @@ void CVehView_6ce140::Func_6ce140() {
     Func_4cf4a0(m_rwObject, p);
 }
 
+
+// --- 0x6ce1a0: hydraulics ---
+#include "Placeable.h"
+#include <math.h>
+#define AF6(T, off) (*(T*)((char*)this + (off)))
+extern char g_9e2307;                 // 0x9e2307
+extern float gHydraulics_6ce[][10];   // 0xcb9230 per hydraulics slot (vehicle +0x48b): heights up/low (normal, raised,
+                                      // lowered) then four pump values
+extern char* gHydraulicsCol_6ce[];    // 0xcb9364 (+0x30 per slot: the slot's col data)
+extern char* gModelInfos_6ce[];       // 0xb12818
+struct CMIWheel_6ce { void GetWheelPosn(int i, CVector* out, bool local); }; // 0x4d2040
+struct CVehAudio_6ce { void Func_501ec0(int ev, float a); }; // 0x501ec0
+struct CVehHyd_6ce { bool Func_719630(); }; // 0x719630
+struct CPadHyd_6ce {
+    short Func_5505d0();              // 0x5505d0
+    short Func_550610();              // 0x550610
+    bool Func_550910();               // 0x550910
+    bool Func_550980();               // 0x550980
+};
+extern float gTimeStep_6ce;           // 0xc0fd50
+extern float g_94a4a8;                // 0x94a4a8
+extern float g_94a4ac;                // 0x94a4ac
+extern float g_94a4b0;                // 0x94a4b0
+extern float g_94a4b4;                // 0x94a4b4
+
+// hydraulics: the suspension lines of the slot's col data moved between the normal, raised and per-wheel pumped
+// heights (pad: hop button / stick), with the pump sounds
+// 0x6ce1a0
+void CAutomobile::Func_6ce1a0() {
+    CMIWheel_6ce* mi = (CMIWheel_6ce*)gModelInfos_6ce[m_modelIndex];
+    float wr = *(float*)((char*)mi + 0x40) * 0.5;
+    unsigned char st = m_typeStatus >> 3;
+    if (st != 0 && (st != 3 || AF6(char, 0x4a4) != 2 || AF6(signed char, 0x48b) < 0))
+        return;
+    if (AF6(unsigned, 0x38c) & 0x40000)
+        return;
+    CPed* ped = 0;
+    if (st == 0) {
+        if (AF6(CPed*, 0x460) && AF6(CPed*, 0x460)->IsPlayer())
+            ped = AF6(CPed*, 0x460);
+        if (g_9e2307)
+            return;
+    }
+    if (!((CVehHyd_6ce*)this)->Func_719630())
+        return;
+    int idx = AF6(signed char, 0x48b);
+    char* data = *(char**)((char*)gHydraulicsCol_6ce + idx * 0x30);
+    float* H = gHydraulics_6ce[idx];
+    CVehAudio_6ce* audio = (CVehAudio_6ce*)((char*)this + 0x138);
+    float up, lo, len, rU, rL, rLen;
+    float maxD; // [ebp-8]
+    if (!(H[2] < 100.0)) {
+        // first use: the heights from the handling and the col model's spheres
+        maxD = 0.0f;
+        short ns = *(short*)data;
+        for (int i = 0; i < ns; i++) {
+            float* sp = (float*)(*(char**)(data + 8) + i * 0x14);
+            if (!(maxD <= sp[2] - sp[3]))
+                maxD = sp[2] - sp[3];
+        }
+        CVector wp;
+        mi->GetWheelPosn(0, &wp, 0);
+        maxD = maxD - wp.z;
+        char* hd = AF6(char*, 0x384);
+        up = *(float*)(hd + 0xb8);
+        lo = *(float*)(hd + 0xbc);
+        float l = up - lo;
+        if (AF6(unsigned, 0x38c) & 0x10000)
+            l = l * 1.5;
+        len = l;
+        up = len + lo;
+        H[0] = up;
+        H[1] = lo;
+        double k = (AF6(unsigned, 0x38c) & 0x10000) ? 0.4000000059604645 : 0.20000000298023224;
+        rU = up - k;
+        rL = lo - k;
+        if (rU < maxD + 0.0)
+            rU = maxD + 0.0;
+        rLen = rU - rL;
+        H[2] = rU;
+        H[3] = rL;
+        H[4] = (float)(up - len * 0.15000000596046448);
+        H[5] = (float)(len * 0.15000000596046448 + lo);
+        maxD = maxD + wr;
+        double lim = maxD - 0.10000000149011612;
+        if (!(H[5] <= lim)) {
+            float d = (float)(H[5] - lim);
+            H[4] = H[4] - d;
+            H[5] = H[5] - d;
+        }
+    } else {
+        up = H[0];
+        lo = H[1];
+        len = up - lo;
+        rU = H[2];
+        rL = H[3];
+        rLen = rU - rL;
+    }
+    // the pump timer (+0x86c): starts with input at +0x8b0, runs down without
+    char bounce = 0;
+    unsigned short w = AF6(unsigned short, 0x86c);
+    if (w < 20 && 0.02f < AF6(float, 0x8b0) && AF6(float, 0x49c) != 0.0f) {
+        if (!w) {
+            AF6(unsigned short, 0x86c) = 20;
+            audio->Func_501ec0(0x6e, 0.0f);
+            bounce = 1;
+        } else {
+            AF6(unsigned short, 0x86c) = w + 1;
+        }
+    } else if (w && w < 0x3d && AF6(float, 0x8b0) < 0.01f) {
+        AF6(unsigned short, 0x86c) = w - 1;
+        if (!(unsigned short)(w - 1))
+            audio->Func_501ec0(0x6f, 0.0f);
+    }
+    float old[4];
+    char* lines = *(char**)(data + 0x10);
+    if (ped && ((CPadHyd_6ce*)((CPlayerPed*)ped)->Func_6260e0())->Func_550910()) {
+        // the hop button: all wheels raised (or back to normal)
+        if (AF6(unsigned short, 0x86c) < 500)
+            AF6(unsigned short, 0x86c) = 500;
+        else
+            AF6(unsigned short, 0x86c) = 60;
+        bool raise = AF6(unsigned short, 0x86c) >= 500;
+        double k = raise ? rLen + wr : len + wr;
+        float kf = (float)k;
+        for (int i = 0; i < 4; i++) {
+            float* l = (float*)(lines + i * 0x20);
+            old[i] = l[2] - AF6(float, 0x888 + 4 * i) * AF6(float, 0x7d4 + 4 * i);
+            CVector wp;
+            mi->GetWheelPosn(i, &wp, 0);
+            wp.z = (raise ? rU : up) + wp.z;
+            l[0] = wp.x;
+            l[1] = wp.y;
+            l[2] = wp.z;
+            wp.z = (float)(wp.z - k);
+            l[4] = wp.x;
+            l[5] = wp.y;
+            l[6] = wp.z;
+            AF6(float, 0x878 + 4 * i) = raise ? rLen : len;
+            AF6(float, 0x888 + 4 * i) = kf;
+            if (AF6(float, 0x7d4 + 4 * i) < 1.0f) {
+                float r = (l[2] - old[i]) / kf;
+                AF6(float, 0x7d4 + 4 * i) = r;
+                if (!(r <= 1.0f))
+                    AF6(float, 0x7d4 + 4 * i) = 1.0f;
+            }
+        }
+        audio->Func_501ec0(raise ? 0x6d : 0x6b, 0.0f);
+        if (raise)
+            bounce = 1;
+    } else {
+        float p[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+        maxD = 0.0f;
+        if ((m_typeStatus & 0xf8) == 0x18) {
+            p[0] = H[6];
+            p[1] = H[7];
+            p[2] = H[8];
+            p[3] = H[9];
+        } else if (ped) {
+            CPadHyd_6ce* pad = (CPadHyd_6ce*)((CPlayerPed*)ped)->Func_6260e0();
+            if (!pad->Func_550980()) {
+                float x = pad->Func_550610();
+                float y = pad->Func_5505d0();
+                float m = (float)(sqrtf(y * y + x * x) * 1.5 * 0.0078125);
+                float a = atan2f(x, y) + g_94a4b4;
+                float c = cosf(a) * m;
+                float s = sinf(a) * m;
+                p[0] = 0.0f <= -c ? -c : 0.0f;
+                p[1] = -s < 0.0f ? 0.0f : -s;
+                p[2] = 0.0f <= s ? s : 0.0f;
+                p[3] = 0.0f <= c ? c : 0.0f;
+            }
+        }
+        float base, dLen, baseUp, dUp;
+        if (AF6(unsigned short, 0x86c) >= 500) {
+            if (AF6(unsigned short, 0x86c) < 504)
+                AF6(unsigned short, 0x86c)++;
+            base = rLen;
+            dLen = len - rLen;
+            baseUp = rU;
+            dUp = up - rU;
+        } else {
+            if (p[0] == 0.0f && p[1] == 0.0f && p[2] == 0.0f && p[3] == 0.0f) {
+                if (!AF6(unsigned short, 0x86c)) {
+                    up = H[4];
+                    lo = H[5];
+                    len = up - lo;
+                }
+            } else {
+                if (!AF6(unsigned short, 0x86c))
+                    p[0] = p[1] = p[2] = p[3] = 0.0f;
+                AF6(unsigned short, 0x86c) = 60;
+            }
+            base = len;
+            dLen = rLen - len;
+            baseUp = up;
+            dUp = rU - up;
+        }
+        for (int i = 0; i < 4; i++) {
+            if (1.0f < p[i])
+                p[i] = 1.0f;
+            float* l = (float*)(lines + i * 0x20);
+            float q = (float)(p[i] * (double)dLen + base);
+            old[i] = l[2] - AF6(float, 0x888 + 4 * i) * AF6(float, 0x7d4 + 4 * i);
+            CVector wp;
+            mi->GetWheelPosn(i, &wp, 0);
+            float t = (float)(p[i] * (double)dUp + baseUp);
+            wp.z = t + wp.z;
+            l[0] = wp.x;
+            l[1] = wp.y;
+            l[2] = wp.z;
+            float k = q + wr;
+            wp.z = wp.z - k;
+            float dz = wp.z - l[6];
+            if (fabsf(maxD) < fabsf(dz))
+                maxD = dz;
+            l[4] = wp.x;
+            l[5] = wp.y;
+            l[6] = wp.z;
+            AF6(float, 0x878 + 4 * i) = q;
+            AF6(float, 0x888 + 4 * i) = k;
+            if (AF6(float, 0x7d4 + 4 * i) < 1.0f) {
+                float r = (l[2] - old[i]) / k;
+                AF6(float, 0x7d4 + 4 * i) = r;
+                if (!(r <= 1.0f))
+                    AF6(float, 0x7d4 + 4 * i) = 1.0f;
+            }
+        }
+        // how far the lines moved (relative to the raise height): the pump sounds and a bounce
+        float dl = rL - lo;
+        if (dl != 0.0f && !(fabsf(maxD / dl) <= 0.01)) {
+            float v = (float)((maxD + dl) * 0.5 / dl);
+            if (v < 0.0f)
+                v = 0.0f;
+            else if (!(v <= 1.0f))
+                v = 1.0f;
+            if (v < 0.4 || 0.6f < v)
+                bounce = 1;
+            if (v < 0.5 - gTimeStep_6ce * g_94a4b0)
+                audio->Func_501ec0(0x6b, 0.0f);
+            else if (0.5 + gTimeStep_6ce * g_94a4ac < v)
+                audio->Func_501ec0(0x6d, 0.0f);
+            else if (!(v <= 0.5 + gTimeStep_6ce * g_94a4a8))
+                audio->Func_501ec0(0x6b, 0.0f);
+        }
+    }
+    if (bounce) {
+        for (int i = 0; i < 4; i++) {
+            float k = 1.0f - AF6(float, 0x878 + 4 * i) / AF6(float, 0x888 + 4 * i);
+            AF6(float, 0x7e4 + 4 * i) = (AF6(float, 0x7d4 + 4 * i) - k) / (1.0f - k);
+        }
+    }
+    H[6] = H[7] = H[8] = H[9] = 0.0f;
+}

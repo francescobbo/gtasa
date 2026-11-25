@@ -144,6 +144,38 @@ void CReplayRec_462::StoreVehicle(char* v, int index) {
 // 0x4605d0
 int CUnk_4437ab::Func_4605d0(int a0, float a1) { return Func_460120(a0, a1); }
 
+extern unsigned short g_ababf0_460; // 0xababf0 blink counter
+extern int gScreenWidth_460, gScreenHeight_460; // 0xca3db0, 0xca3db4
+void FontSetScale_460(float w, float h); // 0x736c00
+void Font_736ef0_460(int a);             // 0x736ef0
+void Font_736e90_460(int a, int b);      // 0x736e90
+void Font_736d80_460(float a);           // 0x736d80
+void Font_736e80_460(int a);             // 0x736e80
+struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
+void FontSetColor_460(CRGBA_72f340 c);   // 0x736ca0
+void Font_736d30_460(int a);             // 0x736d30
+void FontPrintString_460(float x, float y, const unsigned short* s); // 0x738180
+struct CText_460 { const unsigned short* Get(const char* key); }; // 0x6cda20
+extern CText_460 gText_460; // 0x949960
+// the blinking "REPLAY" text while a replay plays
+// 0x460870
+void DisplayReplayText_460870() {
+    if (!g_abaa48)
+        return;
+    g_ababf0_460 = g_ababf0_460 + 1;
+    if (!(g_ababf0_460 & 0x20))
+        return;
+    FontSetScale_460((float)((float)gScreenWidth_460 / 640.0 * 1.5), (float)((float)gScreenHeight_460 / 448.0 * 1.5));
+    Font_736ef0_460(1);
+    Font_736e90_460(0, 0);
+    Font_736d80_460((float)(gScreenWidth_460 - 20));
+    Font_736e80_460(1);
+    FontSetColor_460(CRGBA_72f340(0xff, 0xff, 200, 200));
+    Font_736d30_460(1);
+    if (g_abaa48 == 1)
+        FontPrintString_460((float)(gScreenWidth_460 / 10), (float)(gScreenHeight_460 / 15), gText_460.Get("REPLAY"));
+}
+
 // 0x460aa0
 char Func_460aa0() { return g_abaa48 != 1; }
 
@@ -458,6 +490,20 @@ void RecordVehicleDeleted_4633e0(char* v) {
     char* b = g_9f7538_462 + g_9f7534_462;
     b[0] = 0xd;
     *(short*)(b + 2) = (short)((int)(v - gVehiclePool_462->objects) / 0xa18);
+    g_9f7534_462 += 4;
+    g_9f7538_462[g_9f7534_462] = 0;
+}
+
+// while recording, a record 0xe with the ped's pool index
+// 0x463450
+void RecordPedDeleted_463450(char* p) {
+    if (gReplayMode_abaa48 != 0)
+        return;
+    if ((unsigned)(g_9f7534_462 + 4) > 100000)
+        Func_462d80();
+    char* b = g_9f7538_462 + g_9f7534_462;
+    b[0] = 0xe;
+    *(short*)(b + 2) = (short)((int)(p - gPedPool_462->objects) / 0x7c4);
     g_9f7534_462 += 4;
     g_9f7538_462[g_9f7534_462] = 0;
 }

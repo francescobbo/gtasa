@@ -2,6 +2,10 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Placeable.h"
+struct CUpsideDownCheck_669 { bool Func_468750(CEntity* v); char b[0x30]; }; // 0x468750 (a local check object)
+extern char gVtbl_CTaskComplexEnterAnyCarAsDriver_669[]; // 0x8b9a2c
+struct CTaskComplexInit_669 { void Func_639a30(); };     // 0x639a30 CTaskComplex ctor
 void Func_4680f0(int); // 0x4680f0
 
 // 0x667cc0
@@ -17,3 +21,39 @@ CTaskComplexDrivePointRoute::~CTaskComplexDrivePointRoute() {
 
 // 0x6682d0
 CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute(field_c, field_10, field_14, field_18, field_1c, field_20, field_24); }
+// the first subtask: drive (0x2c5) when the ped sits in the task's vehicle, else get in (0x2bd as
+// driver / 0x2bc as passenger, 0x2ca to leave another vehicle), or any car as driver
+// 0x669f60
+void* CTaskComplexCarDrive::Vfunc9(void* p) {
+    CPed* ped = (CPed*)p;
+    CEntity** veh = (CEntity**)((char*)this + 0xc);
+    char asDriver = *((char*)this + 0x1c);
+    if (!*veh) {
+        CEntity* in = (CEntity*)ped->field_58c;
+        if (in && (ped->field_46c & 0x100)) {
+            *veh = in;
+            in->Func_568e60((void**)veh);
+            return Func_667710(0x2c5, ped);
+        }
+        if (!asDriver)
+            return 0;
+    } else {
+        CEntity* in = (CEntity*)ped->field_58c;
+        if (in && (ped->field_46c & 0x100))
+            return Func_667710(in == *veh ? 0x2c5 : 0x2ca, ped);
+        if (*(int*)((char*)*veh + 0x590) == 9)
+            return Func_667710(asDriver ? 0x2bd : 0x2bc, ped);
+        CUpsideDownCheck_669 chk;
+        if (!chk.Func_468750(*veh))
+            return Func_667710(asDriver ? 0x2bd : 0x2bc, ped);
+        if (!asDriver)
+            return 0;
+    }
+    void* m = CTask::operator new(0xc);
+    if (!m)
+        return 0;
+    ((CTaskComplexInit_669*)m)->Func_639a30();
+    *(void**)m = gVtbl_CTaskComplexEnterAnyCarAsDriver_669;
+    return m;
+}
+

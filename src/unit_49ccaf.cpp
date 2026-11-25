@@ -37,6 +37,8 @@ public:
 };
 
 
+extern char gFlag_bffc14_49c; // 0xbffc14 (read by 0x443e60's area test)
+extern int gScriptParams[32]; // 0xabb610
 // commands 1700-1799; written lazily: a command not written yet stops at its original case label
 // 0x49ccb0
 char CRunningScript::ProcessCommands1700To1799(int command) {
@@ -56,6 +58,10 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         0x49ec31, 0x49ed34, 0x49ed66, 0x49ed96,
     };
     switch (command) {
+    case 0x6c8: // flag 0xbffc14 = parameter != 0
+        CollectParameters(1);
+        gFlag_bffc14_49c = gScriptParams[0] != 0;
+        return 0;
     case 0x6cf: // (one parameter, no effect on PC)
         CollectParameters(1);
         return 0;

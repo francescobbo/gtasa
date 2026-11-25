@@ -281,6 +281,34 @@ void CColData_414::CalculateTrianglePlanes() {
         ((CColTrianglePlane_41a*)(*(char**)(b + 0x1c) + i * 10))->Set(*(char**)(b + 0x14), *(char**)(b + 0x18) + i * 8);
 }
 
+// vertex i (+0x14, 3 shorts of 1/128)
+// 0x41a380
+void CColData_414::GetVertex(CVector* out, int i) {
+    short* v = (short*)(*(char**)(b + 0x14) + i * 6);
+    float s = 0.0078125;
+    out->x = v[0] * s;
+    out->y = v[1] * s;
+    out->z = v[2] * s;
+}
+
+// vertex i of the second (shadow) mesh (+0x28, 3 shorts of 1/128)
+// 0x41a3d0
+void CColData_414::GetShadowVertex(CVector* out, int i) {
+    short* v = (short*)(*(char**)(b + 0x28) + i * 6);
+    float s = 0.0078125;
+    out->x = v[0] * s;
+    out->y = v[1] * s;
+    out->z = v[2] * s;
+}
+
+void Free_41a(void* p); // 0x778680
+// 0x41a420
+void CColData_414::RemoveTrianglePlanes() {
+    if (*(void**)(b + 0x1c))
+        Free_41a(*(void**)(b + 0x1c));
+    *(void**)(b + 0x1c) = 0;
+}
+
 // the planes' link pointer, in the 4-aligned slot after the last plane
 // 0x41a440
 void CColData_414::SetLinkPtr(CLinkNode_414* n) {
@@ -358,6 +386,10 @@ void CColModel_41a600::AllocateData(int spheres, int lines, int boxes, int verts
 struct CColSphere_41aa60 {
     void Set(float r, const CVector& c);
     void Set(float r, const CVector& c, unsigned char material, unsigned char flag, unsigned char light);
+    bool IntersectRay(const CVector* from, const CVector* dir, CVector* in, CVector* out); // 0x41aba0
+    bool IsPointWithin(const CVector* p);                    // 0x41acf0
+    bool IntersectSphere(const CColSphere_41aa60* o);        // 0x41ad60
+    bool IntersectLine(const CVector* a, const CVector* b, CVector* in, CVector* out); // 0x41add0
     CVector center;   // +0x0
     float radius;            // +0xc
     unsigned char material;  // +0x10
@@ -482,4 +514,78 @@ void CColSphere_41aa60::Set(float r, const CVector& c, unsigned char m, unsigned
     material = m;
     flag = f;
     light = l;
+}
+
+bool SolveQuadratic_41a(float a, float b, float c, float* t1, float* t2); // 0x54ce50
+// where the ray from + t * dir meets the sphere (both roots)
+// 0x41aba0
+bool CColSphere_41aa60::IntersectRay(const CVector* from, const CVector* dir, CVector* in, CVector* out) {
+    float dx = from->x - center.x, dy = from->y - center.y, dz = from->z - center.z;
+    float b = dy * dir->y + dx * dir->x + dz * dir->z;
+    float bb = b + b;
+    float c = (dz * dz + dx * dx + dy * dy) - radius * radius;
+    float t1, t2;
+    if (!SolveQuadratic_41a(1.0f, bb, c, &t1, &t2))
+        return false;
+    in->x = from->x + t1 * dir->x;
+    in->y = from->y + dir->y * t1;
+    in->z = from->z + t1 * dir->z;
+    out->x = from->x + t2 * dir->x;
+    out->y = from->y + dir->y * t2;
+    out->z = from->z + t2 * dir->z;
+    return true;
+}
+
+// 0x41acf0
+bool CColSphere_41aa60::IsPointWithin(const CVector* p) {
+    if ((center.z - p->z) * (center.z - p->z) + (center.y - p->y) * (center.y - p->y)
+            + (center.x - p->x) * (center.x - p->x) < radius * radius)
+        return true;
+    return false;
+}
+
+// 0x41ad60
+bool CColSphere_41aa60::IntersectSphere(const CColSphere_41aa60* o) {
+    float d = (center.z - o->center.z) * (center.z - o->center.z) + (center.y - o->center.y) * (center.y - o->center.y)
+              + (center.x - o->center.x) * (center.x - o->center.x);
+    float r = (o->radius + radius) * (o->radius + radius);
+    return r > d;
+}
+
+// where the segment a-b enters (in) and leaves (out) the sphere, clipped to the segment
+// 0x41add0
+bool CColSphere_41aa60::IntersectLine(const CVector* a, const CVector* b, CVector* in, CVector* out) {
+    float r = radius;
+    float rx = a->x - center.x, ry = a->y - center.y, rz = a->z - center.z;
+    CVector d;
+    d.x = b->x - a->x;
+    d.y = b->y - a->y;
+    d.z = b->z - a->z;
+    float len = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    d.Normalise();
+    float k = rx * d.x + ry * d.y + rz * d.z;
+    k = k + k;
+    float disc = k * k - ((ry * ry + rx * rx + rz * rz) - r * r) * 4.0f;
+    if (!(disc >= 0.0f))
+        return false;
+    float s = (float)sqrt(disc);
+    float t2 = (s - k) * 0.5f;
+    float t1 = 0.5f * (-k - s);
+    if (!(len >= t1))
+        return false;
+    if (t2 < 0.0f)
+        return false;
+    *out = *b;
+    if (t2 < len) {
+        out->x = a->x + d.x * t2;
+        out->y = a->y + t2 * d.y;
+        out->z = a->z + d.z * t2;
+    }
+    *in = *a;
+    if (!(0.0f >= t1)) {
+        in->x = a->x + d.x * t1;
+        in->y = a->y + t1 * d.y;
+        in->z = d.z * t1 + a->z;
+    }
+    return true;
 }

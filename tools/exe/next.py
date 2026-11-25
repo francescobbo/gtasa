@@ -105,6 +105,8 @@ def main():
             print("  called from " + sym(int(f[1], 16)))
         elif f[0] == "FRAME":
             print("    " + sym(int(f[1], 16)))
+        elif f[0] == "FIRST_FRAME":  # build.py MARKS
+            print(f"MILESTONE {f[0]} (first call of {sym(int(f[1], 16))})")
     if skipped:
         print(f"{len(skipped)} original static initializers skipped (not implemented), first {skipped[0]}")
     return 0

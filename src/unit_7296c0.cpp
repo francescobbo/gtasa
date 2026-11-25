@@ -465,6 +465,345 @@ void Func_72b400() {
     gCloudRot_cca09c = (unsigned)((gWind_d0d040 * gTimeStep_72b * 0.5 + 0.3f) * 60.0 + gCloudRot_cca09c);
 }
 
+struct CIm3DVertex_72b { CVector pos; CVector normal; unsigned color; float u, v; }; // 0x24
+extern CIm3DVertex_72b gTempVerts_72b[];     // 0xcef2a8
+extern short gTempIndices_72b[];            // 0xced2a8
+extern int gNumTempVerts_72b;               // 0xced22c
+extern int gNumTempIndices_72b;             // 0xced2a0
+// buffers a quad (two triangles) with colour 1 on the first two corners and colour 2 on the others
+// 0x72b4a0
+void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3,
+                    float y3, float z3, unsigned char r1, unsigned char g1, unsigned char b1, unsigned char r2,
+                    unsigned char g2, unsigned char b2) {
+    unsigned c1 = (((unsigned)r1 | 0xffffff00) << 8 | g1) << 8 | b1;
+    CIm3DVertex_72b* v = &gTempVerts_72b[gNumTempVerts_72b];
+    v[0].color = c1;
+    v[0].pos.x = x0; v[0].pos.y = y0; v[0].pos.z = z0;
+    v[0].u = 0.0f; v[0].v = 0.0f;
+    v[1].color = c1;
+    v[1].pos.x = x1; v[1].pos.y = y1; v[1].pos.z = z1;
+    v[1].u = 0.0f; v[1].v = 0.0f;
+    unsigned c2 = (((unsigned)r2 | 0xffffff00) << 8 | g2) << 8 | b2;
+    v[2].color = c2;
+    short n = (short)gNumTempVerts_72b;
+    v[2].pos.x = x2; v[2].pos.y = y2; v[2].pos.z = z2;
+    v[2].u = 0.0f; v[2].v = 0.0f;
+    v[3].color = c2;
+    v[3].pos.x = x3; v[3].pos.y = y3; v[3].pos.z = z3;
+    v[3].u = 0.0f; v[3].v = 0.0f;
+    short* i = &gTempIndices_72b[gNumTempIndices_72b];
+    i[0] = n;
+    i[1] = n + 2;
+    i[2] = n + 1;
+    i[3] = n + 1;
+    i[4] = n + 2;
+    i[5] = n + 3;
+    gNumTempIndices_72b += 6;
+    gNumTempVerts_72b += 4;
+}
+
+extern char* gRwEngineInstance_72c;          // 0xd23664
+typedef void (*RS_72c)(int, int);
+#define RENDERSTATE_72C(a, b) (*(RS_72c*)(gRwEngineInstance_72c + 0x20))(a, b)
+extern CPlaceable gCamera_72c;               // 0xbfc448
+extern float gFog_d0d050_72c;                // 0xd0d050
+extern unsigned char gFogCol_c0f69c[4];      // 0xc0f69c (r, g, b, a)
+extern unsigned short gSkyTop_c0f6c4[3];     // 0xc0f6c4 (rgb)
+extern unsigned short gSkyBot_c0f6ca[3];     // 0xc0f6ca (rgb)
+void Func_74e580_72c();                      // 0x74e580 renders the buffered triangles
+static inline void SkyVert_72c(float* out, CVector* cam, float fx, float fy, float fz) {
+    out[0] = fx * 30.0f + cam->x;
+    out[1] = cam->y + fy * 30.0f;
+    out[2] = fz * 30.0f + cam->z;
+}
+static void SkyQuad_72c(CVector* cam, float* a, float* b, float* c, float* d, unsigned char r1, unsigned char g1,
+                        unsigned char b1, unsigned char r2, unsigned char g2, unsigned char b2) {
+    float v[4][3];
+    SkyVert_72c(v[0], cam, a[0], a[1], a[2]);
+    SkyVert_72c(v[1], cam, b[0], b[1], b[2]);
+    SkyVert_72c(v[2], cam, c[0], c[1], c[2]);
+    SkyVert_72c(v[3], cam, d[0], d[1], d[2]);
+    AddQuad_72b4a0(v[0][0], v[0][1], v[0][2], v[1][0], v[1][1], v[1][2], v[2][0], v[2][1], v[2][2], v[3][0], v[3][1],
+                   v[3][2], r1, g1, b1, r2, g2, b2);
+}
+// the sky backdrop around the camera (30 units away): bands from the sky top colour down to the
+// bottom colour and a floor in the fog / bottom mix (by camera height 25..105), plus a ceiling
+// 0x72c930
+void RenderSkyBackdrop_72c930() {
+    CVector f;
+    if (gCamera_72c.m_matrix) {
+        f.x = ((float*)gCamera_72c.m_matrix)[4];
+        f.y = ((float*)gCamera_72c.m_matrix)[5];
+    } else {
+        f.x = -sinf(gCamera_72c.m_placement.heading);
+        f.y = cosf(gCamera_72c.m_placement.heading);
+    }
+    f.z = 0.0f;
+    f.Normalise();
+    float rx = f.y, ry = -f.x;
+    CVector* cp = gCamera_72c.m_matrix ? &gCamera_72c.m_matrix->pos : (CVector*)&gCamera_72c.m_placement;
+    CVector cam = *cp;
+    float t = (float)((cp->z - 25.0) / 80.0);
+    if (1.0f < t)
+        t = 1.0f;
+    if (t < 0.0)
+        t = 0.0f;
+    if (!(gFog_d0d050_72c < t))
+        t = gFog_d0d050_72c;
+    float s = 1.0f - t;
+    unsigned char mr = (unsigned char)(int)(gFogCol_c0f69c[0] * s + gSkyBot_c0f6ca[0] * t);
+    unsigned char mg = (unsigned char)(int)(gFogCol_c0f69c[1] * s + gSkyBot_c0f6ca[1] * t);
+    unsigned char mb = (unsigned char)(int)(gFogCol_c0f69c[2] * s + gSkyBot_c0f6ca[2] * t);
+    RENDERSTATE_72C(1, 0);
+    RENDERSTATE_72C(6, 0);
+    RENDERSTATE_72C(8, 0);
+    RENDERSTATE_72C(0xc, 0);
+    RENDERSTATE_72C(10, 5);
+    RENDERSTATE_72C(0xb, 6);
+    RENDERSTATE_72C(0xe, 0);
+    RENDERSTATE_72C(0x14, 1);
+    gNumTempIndices_72b = 0;
+    gNumTempVerts_72b = 0;
+    float R[3] = {(float)(rx * 1.4), (float)(ry * 1.4), 0.0f};
+    // corners: forward -/+ right, at heights +0.5, 0, -0.1, -0.3
+    float l5[3] = {f.x - R[0], f.y - R[1], 0.5f}, r5[3] = {f.x + R[0], f.y + R[1], 0.5f};
+    float l0[3] = {f.x - R[0], f.y - R[1], 0.0f}, r0[3] = {f.x + R[0], f.y + R[1], 0.0f};
+    float l1[3] = {f.x - R[0], f.y - R[1], -0.1f}, r1[3] = {f.x + R[0], f.y + R[1], -0.1f};
+    float l3[3] = {f.x - R[0], f.y - R[1], -0.3f}, r3[3] = {f.x + R[0], f.y + R[1], -0.3f};
+    unsigned char tr = (unsigned char)gSkyTop_c0f6c4[0], tg = (unsigned char)gSkyTop_c0f6c4[1],
+                  tb = (unsigned char)gSkyTop_c0f6c4[2];
+    unsigned char br = (unsigned char)gSkyBot_c0f6ca[0], bg = (unsigned char)gSkyBot_c0f6ca[1],
+                  bb = (unsigned char)gSkyBot_c0f6ca[2];
+    SkyQuad_72c(&cam, l5, r5, l0, r0, tr, tg, tb, br, bg, bb);
+    SkyQuad_72c(&cam, l0, r0, l1, r1, br, bg, bb, br, bg, bb);
+    SkyQuad_72c(&cam, l1, r1, l3, r3, br, bg, bb, mr, mg, mb);
+    // the same corners behind the camera close the ceiling and the floor
+    float bl5[3] = {-f.x - R[0], -f.y - R[1], 0.5f}, br5[3] = {-f.x + R[0], -f.y + R[1], 0.5f};
+    float bl3[3] = {-f.x - R[0], -f.y - R[1], -0.3f}, br3[3] = {-f.x + R[0], -f.y + R[1], -0.3f};
+    SkyQuad_72c(&cam, l5, r5, bl5, br5, tr, tg, tb, tr, tg, tb);
+    SkyQuad_72c(&cam, l3, r3, bl3, br3, mr, mg, mb, mr, mg, mb);
+    Func_74e580_72c();
+}
+
+void Func_753b70_72b();             // 0x753b70 sprite batch setup
+void FlushSpriteBatch_753ae0_72b(); // 0x753ae0
+void Sprite_753be0_72b(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
+                       short intensity, float rhw, unsigned char a, unsigned char f1, unsigned char f2); // 0x753be0
+void Sprite_755310_72b(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
+                       short intensity, float rhw, unsigned char a); // 0x755310
+void Sprite_755b00_72b(float x, float y, float z, float w, float h, unsigned char r, unsigned char g, unsigned char b,
+                       short intensity, float rhw, float angle, unsigned char a); // 0x755b00
+bool CalcScreenCoors_7539f0_72b(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
+bool Func_54c250_72b();                    // 0x54c250
+void* RwIm3DTransform_72b(void* verts, int n, void* ltm, int flags); // 0x823c60
+int RwIm3DRenderIndexedPrimitive_72b(int type, void* idx, int n);    // 0x823d60
+int RwIm3DEnd_72b();                                                 // 0x823d30
+extern char* gRwEngineInstance_72b;        // 0xd23664
+#define RENDERSTATE_72B(a, b) (*(RS_72c*)(gRwEngineInstance_72b + 0x20))(a, b)
+extern CPlaceable gCamera_72b;             // 0xbfc448
+extern unsigned char g_ccdfc8;             // 0xccdfc8
+extern unsigned short gClockSec_bfd4c4;    // 0xbfd4c4
+extern unsigned char gClockMin_bfd4c6;     // 0xbfd4c6
+extern unsigned char gClockHour_bfd4c7;    // 0xbfd4c7
+extern float gWeatherA_d0d050;             // 0xd0d050
+extern float gWeatherB_d0d054;             // 0xd0d054
+extern float gWeatherC_d0d048;             // 0xd0d048
+extern float gRainbow_d0d034;              // 0xd0d034
+extern short gOldWeather_d0d070;           // 0xd0d070
+extern short gNewWeather_d0d06c;           // 0xd0d06c
+extern float gFarClip_ccef28;              // 0xccef28
+extern float gMoonZOffset_94c41c;          // 0x94c41c (added to the far clip: the moon's depth)
+extern void* gCoronaTex0_72b;              // 0xccdf98 (corona texture 0)
+extern void** gMoonTex_ccdfa0;             // 0xccdfa0
+extern void** gLowCloudTex_cca0a8;         // 0xcca0a8
+extern int gMoonSize_94c71c;               // 0x94c71c
+extern float gStarX_94c12c[9];             // 0x94c12c
+extern float gStarZ_94c1e4[9];             // 0x94c1e4
+extern float gStarSize_94c29c[9];          // 0x94c29c
+extern float gLowCloudX_94c008[12];        // 0x94c008
+extern float gLowCloudY_94c038[12];        // 0x94c038
+extern float gLowCloudZ_94c068[12];        // 0x94c068
+extern unsigned char gRainbowR_94bfe8[6];  // 0x94bfe8
+extern unsigned char gRainbowG_94bff0[6];  // 0x94bff0
+extern unsigned char gRainbowB_94bff8[6];  // 0x94bff8
+extern unsigned short gLowCloudCol_c0f6fc[3]; // 0xc0f6fc (rgb)
+extern float gLowCloudAngle_cca094;        // 0xcca094
+extern short gLineIndices_94c418[2];       // 0x94c418
+static inline CVector* CamPos_72b() {
+    return gCamera_72b.m_matrix ? &gCamera_72b.m_matrix->pos : (CVector*)&gCamera_72b.m_placement;
+}
+static inline bool ClearWeather_72b(short w) { return w == 0 || w == 2 || w == 13 || w == 6 || w == 11 || w == 17; }
+// the sky objects: the moon (around 3:40), stars at night (fading at 5 and 22 h), the low clouds
+// (rolled with the camera), the rainbow and, before 5 h in clear weather, a shooting star
+// 0x72bc60
+void RenderSky_72bc60() {
+    if (!Func_54c250_72b())
+        return;
+    g_ccdfc8 = 0;
+    RENDERSTATE_72B(8, 0);
+    RENDERSTATE_72B(6, 0);
+    RENDERSTATE_72B(0xc, 1);
+    RENDERSTATE_72B(10, 2);
+    RENDERSTATE_72B(0xb, 2);
+    Func_753b70_72b();
+    CVector in, sc;
+    float w, h;
+    float mins = (float)(gClockSec_bfd4c4 / 60.0 + (gClockMin_bfd4c6 + gClockHour_bfd4c7 * 60));
+    double dd = mins - 220.0;
+    if (!(0.0 <= dd))
+        dd = -dd;
+    int d = (int)dd;
+    if (d < 0xdc) {
+        float v = gWeatherA_d0d050 < gWeatherB_d0d054 ? gWeatherB_d0d054 : gWeatherA_d0d050;
+        int a = (int)((1.0f - v) * (0xdc - d));
+        if (a > 0) {
+            CVector* c = CamPos_72b();
+            in.x = 0.0f + c->x;
+            in.y = (float)(c->y - 100.0);
+            in.z = (float)(c->z + 15.0);
+            if (CalcScreenCoors_7539f0_72b(&in, &sc, &w, &h, false, true)) {
+                float z = gFarClip_ccef28 + gMoonZOffset_94c41c;
+                RENDERSTATE_72B(10, 5);
+                RENDERSTATE_72B(0xb, 2);
+                RENDERSTATE_72B(8, 0);
+                RENDERSTATE_72B(1, *(int*)*gMoonTex_ccdfa0);
+                float size = (float)((float)(unsigned)gMoonSize_94c71c * 2 + 4.0);
+                Sprite_753be0_72b(sc.x, sc.y, z, w * size, h * size, a, a, (unsigned char)(int)(a * 0.85), 0xff,
+                                  1.0f / z, 0xff, 0, 0);
+                RENDERSTATE_72B(10, 2);
+                RENDERSTATE_72B(0xb, 2);
+            }
+        }
+    }
+    unsigned char hr = gClockHour_bfd4c7;
+    if ((unsigned char)(hr - 6) > 0xf) {
+        int a;
+        if ((unsigned char)(hr - 5) <= 0x11) {
+            a = (hr == 0x16 ? gClockMin_bfd4c6 : 0x3c - gClockMin_bfd4c6) * 0xff / 0x3c;
+            if (!a)
+                goto clouds;
+        } else
+            a = 0xff;
+        {
+            float v = gWeatherA_d0d050 < gWeatherB_d0d054 ? gWeatherB_d0d054 : gWeatherA_d0d050;
+            int b = (int)((1.0f - v) * a);
+            RENDERSTATE_72B(1, *(int*)gCoronaTex0_72b);
+            for (int i = 0; i < 11; i++) {
+                in.x = 100.0f;
+                in.y = 0.0f;
+                in.z = 10.0f;
+                if (i >= 9)
+                    in.x = -100.0f;
+                CVector* c = CamPos_72b();
+                int k = (unsigned)i % 9;
+                in.x = c->x + in.x;
+                in.y = (float)(c->y + 0.0 - gStarX_94c12c[k] * 90.0);
+                in.z = (float)(gStarZ_94c1e4[k] * 80.0 + (float)(c->z + 10.0));
+                if (CalcScreenCoors_7539f0_72b(&in, &sc, &w, &h, false, true)) {
+                    float rhw = 1.0f / sc.z;
+                    int sb = (int)((1.0 - (rand() & 0x1f) * 0.015) * b);
+                    float sz = (float)(gStarSize_94c29c[k] * 0.8);
+                    Sprite_755310_72b(sc.x, sc.y, sc.z, sz * w, h * sz, sb, sb, sb, 0xff, rhw, 0xff);
+                }
+            }
+            CVector* c = CamPos_72b();
+            in.x = (float)(c->x + 100.0);
+            in.y = (float)(c->y + -0.0);
+            in.z = (float)(c->z + 10.0);
+            in.y = (float)(in.y - 90.0);
+            in.z = (float)(in.z + 0.0);
+            int bb = (int)(((rand() & 0x7f) * 0.0015625 + 0.5) * b);
+            if (CalcScreenCoors_7539f0_72b(&in, &sc, &w, &h, false, true))
+                Sprite_753be0_72b(sc.x, sc.y, sc.z, (float)(w * 5.0), (float)(h * 5.0), bb, bb, bb, 0xff, 1.0f / sc.z, 0xff,
+                                  0, 0);
+            FlushSpriteBatch_753ae0_72b();
+        }
+    }
+clouds:
+    {
+        float v = gWeatherA_d0d050 < gWeatherB_d0d054 ? gWeatherB_d0d054 : gWeatherA_d0d050;
+        float x = v < gWeatherC_d0d048 ? gWeatherC_d0d048 : v;
+        float s = 1.0f - x;
+        unsigned char r = (unsigned char)(int)(s * gLowCloudCol_c0f6fc[0]);
+        unsigned char g = (unsigned char)(int)(gLowCloudCol_c0f6fc[1] * s);
+        unsigned char b = (unsigned char)(int)(gLowCloudCol_c0f6fc[2] * s);
+        RENDERSTATE_72B(1, *(int*)*gLowCloudTex_cca0a8);
+        float* m = (float*)gCamera_72b.m_matrix;
+        if (m) {
+            float len = sqrtf(m[0] * m[0] + m[1] * m[1]);
+            if (m[10] < 0.0f)
+                len = (float)(len * -1.0);
+            gLowCloudAngle_cca094 = atan2f(m[2], len);
+        } else
+            gLowCloudAngle_cca094 = 0.0f;
+        float farSave = gFarClip_ccef28;
+        gFarClip_ccef28 = 1000.0f;
+        for (int i = 0; i < 12; i++) {
+            CVector* c = CamPos_72b();
+            in.x = (float)(gLowCloudX_94c008[i] * 800.0 + c->x);
+            in.y = (float)(800.0 * gLowCloudY_94c038[i] + c->y);
+            in.z = (float)(gLowCloudZ_94c068[i] * 60.0 + 40.0);
+            if (CalcScreenCoors_7539f0_72b(&in, &sc, &w, &h, false, true))
+                Sprite_755b00_72b(sc.x, sc.y, sc.z, (float)(w * 320.0), (float)(h * 40.0), r, g, b, 0xff, 1.0f / sc.z,
+                                  gLowCloudAngle_cca094, 0xff);
+        }
+        FlushSpriteBatch_753ae0_72b();
+        gFarClip_ccef28 = farSave;
+    }
+    if (gRainbow_d0d034 != 0.0f) {
+        RENDERSTATE_72B(1, *(int*)gCoronaTex0_72b);
+        for (int i = 0; i < 6; i++) {
+            CVector* c = CamPos_72b();
+            in.x = c->x + (float)(i * 1.5);
+            in.y = (float)(c->y + 100.0);
+            in.z = (float)(c->z + 5.0);
+            if (CalcScreenCoors_7539f0_72b(&in, &sc, &w, &h, false, true))
+                Sprite_755310_72b(sc.x, sc.y, sc.z, w + w, (float)(h * 50.0),
+                                  (unsigned char)(int)(gRainbowR_94bfe8[i] * gRainbow_d0d034),
+                                  (unsigned char)(int)(gRainbowG_94bff0[i] * gRainbow_d0d034),
+                                  (unsigned char)(int)(gRainbow_d0d034 * gRainbowB_94bff8[i]), 0xff, 1.0f / sc.z, 0xff);
+        }
+        FlushSpriteBatch_753ae0_72b();
+    }
+    RENDERSTATE_72B(10, 5);
+    RENDERSTATE_72B(0xb, 6);
+    if (gClockHour_bfd4c7 < 5 && ClearWeather_72b(gOldWeather_d0d070) && ClearWeather_72b(gNewWeather_d0d06c)) {
+        int t = gTimeMs_72a & 0x1fff;
+        int k = (gTimeMs_72a >> 13) & 0x3f;
+        if (t < 800) {
+            CVector pos = *CamPos_72b();
+            CVector dir;
+            dir.x = (float)((k % 7 - 3) * 0.1);
+            dir.y = (float)(0.1 * (k % 8 - 4));
+            dir.z = 1.0f;
+            dir.Normalise();
+            CVector off;
+            off.x = (float)(k % 9 - 5);
+            off.y = (float)(k % 10 - 5);
+            off.z = 0.1f;
+            off.Normalise();
+            pos.x = (float)(off.x * 1000.0) + pos.x;
+            pos.y = pos.y + (float)(off.y * 1000.0);
+            pos.z = pos.z + (float)(off.z * 1000.0);
+            float a = (float)((400 - t) * 2);
+            float b = (float)(a + 50.0);
+            CIm3DVertex_72b* v = gTempVerts_72b;
+            v[0].color = 0xe1ffffff;
+            v[1].color = 0x00ffffff;
+            v[0].pos.x = dir.x * a + pos.x;
+            v[0].pos.y = dir.y * a + pos.y;
+            v[0].pos.z = dir.z * a + pos.z;
+            v[1].pos.x = dir.x * b + pos.x;
+            v[1].pos.y = dir.y * b + pos.y;
+            v[1].pos.z = dir.z * b + pos.z;
+            if (RwIm3DTransform_72b(gTempVerts_72b, 2, 0, 0x18)) {
+                RwIm3DRenderIndexedPrimitive_72b(2, gLineIndices_94c418, 2);
+                RwIm3DEnd_72b();
+            }
+        }
+    }
+}
+
 extern float gCloudGeometry_ccb5ec[99]; // 0xccb5ec: cloud / sky vertex data
 extern char gCloudFlagsA_cca0d0[0xb4]; // 0xcca0d0
 extern char gCloudFlagsB_cca184[0xb4]; // 0xcca184
@@ -487,6 +826,38 @@ void InitCloudGeometry_72b600() {
         gCloudFlagsA_cca0d0[i] = 0;
         gCloudFlagsB_cca184[i] = 0;
     }
+}
+
+extern int gNumClouds_cca08c;          // 0xcca08c
+// the first free cloud slot (flag A clear), -1 when none
+// 0x72b8b0
+int FindFreeCloud_72b8b0() {
+    for (int i = 0; i < gNumClouds_cca08c; i++)
+        if (!gCloudFlagsA_cca0d0[i])
+            return i;
+    return -1;
+}
+
+// clears cloud i's flags (index clamped to 0..0xb3)
+// 0x72b8e0
+void ClearCloud_72b8e0(int i) {
+    if (i < 0)
+        i = 0;
+    else if (i > 0xb3)
+        i = 0xb3;
+    gCloudFlagsA_cca0d0[i] = 0;
+    gCloudFlagsB_cca184[i] = 0;
+}
+
+extern char* gRwCamera_ca3da8_72b;     // 0xca3da8
+// the camera's far clip plane, at most 600
+// 0x72b920
+float GetCloudFarClip_72b920() {
+    float m = 600.0f;
+    float f = *(float*)(gRwCamera_ca3da8_72b + 0x84);
+    if (f < m)
+        m = f;
+    return m;
 }
 
 extern int   gCloudState_ccdf5c[6];   // 0xccdf5c
@@ -570,6 +941,24 @@ void InitCoronas_72f420() {
         *(int*)(gCoronas_ccdfe0[i] + 4) = 0;
     g_ccdfd0_72f = 0;
 }
+extern unsigned char gClockMinutes_72f;  // 0xbfd4c6
+extern unsigned char gClockHours_72f;    // 0xbfd4c7
+extern unsigned short gClockSeconds_72f; // 0xbfd4c4
+// night amount for the coronas: 1 at night, 0 by day, ramps 6:00-7:00 and 20:00-21:00
+// 0x72f4d0
+float Func_72f4d0() {
+    float t = (float)(gClockMinutes_72f + gClockHours_72f * 60 + gClockSeconds_72f / 60.0);
+    if (360.0f <= t) {
+        if (t < 420.0)
+            return (float)((420.0 - t) / 60.0);
+        if (t < 1200.0f)
+            return 0.0f;
+        if (t < 1260.0f)
+            return (float)(1.0 - (1260.0 - t) / 60.0);
+    }
+    return 1.0f;
+}
+
 struct CCorona_731 {
     CVector pos;            // +0x0
     unsigned id;            // +0xc
@@ -578,7 +967,7 @@ struct CCorona_731 {
     float angle;            // +0x18
     float farClip;          // +0x1c
     float nearClip;         // +0x20
-    char pad_24[4];
+    float groundDist;       // +0x24 height above the ground (flags36 bit 2: known)
     float fadeSpeed;        // +0x28
     unsigned char r, g, b, a; // +0x2c
     unsigned char fadeAlpha; // +0x30
@@ -699,6 +1088,21 @@ void UpdateCoronas_72f7f0() {
     for (int i = 0; i < 64; i++)
         if (gCoronas_ccdfd8[i].id)
             gCoronas_ccdfd8[i].Update();
+}
+
+extern CPlaceable gCameraP_730; // 0xbfc448
+// 0 within r of the camera (2D), 1 beyond r + 100, linear in between
+// 0x730510
+float FadeByCameraDist_730510(float x, float y, float unused, float r) {
+    CVector* c = gCameraP_730.m_matrix ? &gCameraP_730.m_matrix->pos : (CVector*)&gCameraP_730.m_placement;
+    float dx = c->x - x;
+    float dy = c->y - y;
+    float d = sqrtf(dy * dy + dx * dx);
+    if (!(d < r + 100.0))
+        return 1.0f;
+    if (d <= r)
+        return 0.0f;
+    return (float)((d - r) / 100.0);
 }
 
 void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
@@ -864,6 +1268,516 @@ void Func_731140() {
     }
     gSunScreenY_ccdfc4 = 1000000.0f;
     gSunScreenX_ccdfc0 = 1000000.0f;
+}
+
+// light 2d effect (type 0 at +0xc; type 4: sun glare), fields as used here
+struct CLightFx_731 {
+    CVector pos;              // +0x0 model space
+    unsigned char type;       // +0xc
+    char pad_d[3];
+    unsigned char r, g, b, a; // +0x10
+    float farClip;            // +0x14 corona far clip
+    float range;              // +0x18 point light range
+    float size;               // +0x1c corona size
+    float shadowSize;         // +0x20
+    unsigned short flags;     // +0x24
+    unsigned char flash;      // +0x26 flashing kind (0..13)
+    unsigned char reflection; // +0x27
+    unsigned char flare;      // +0x28
+    unsigned char shadowMul;  // +0x29
+    unsigned char shadowZ;    // +0x2a
+    signed char dx, dy, dz;   // +0x2b direction (flag 0x800)
+    char pad_2e[2];
+    void* coronaTex;          // +0x30
+    void* shadowTex;          // +0x34
+};
+struct CModelInfo2d_731 { CLightFx_731* Get2dEffect(int i); }; // 0x4cec80
+extern CModelInfo2d_731* gModelInfos_731[];  // 0xb12818
+extern unsigned short gLightKeys_94cbf4[8];  // 0x94cbf4
+extern float gSunGlare_d0d030;               // 0xd0d030
+extern float gWeather_d0d058;                // 0xd0d058
+extern float gRain_d0d074_731;               // 0xd0d074
+extern float gLightMult_c0f6e4;              // 0xc0f6e4
+extern unsigned gFrameCounter_731;           // 0xc0fd40
+extern unsigned gTimeMs_731;                 // 0xc0fd74
+bool Func_4449a0_731();                      // 0x4449a0
+bool Func_41cae0_731();                      // 0x41cae0 (returns false)
+void AddLight_73f180_731(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
+                         float b, char fog, char shadows, void* entity); // 0x73f180
+bool StoreStaticShadow_74b1d0_731(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx,
+                                  float sy, short intensity, unsigned char r, unsigned char g, unsigned char b,
+                                  float zDist, float scale, float drawDist, char temporary, float upDist); // 0x74b1d0
+bool ProcessVerticalLine_5807f0_730(CVector* pos, float zStop, void* colPoint, void** hit, bool buildings, bool vehicles,
+                                    bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
+extern char* gRwCamera_ca3da8_730;   // 0xca3da8
+extern float gWetRoads_d0d058_730;   // 0xd0d058
+extern void** gReflTex_ccdfa4;       // 0xccdfa4
+// corona reflections on wet roads: each reflective corona's mirror image below its ground point,
+// fading with the height above the ground and the screen depth
+// 0x730110
+void RenderCoronaReflections_730110() {
+    if (!(0.0f < gWetRoads_d0d058_730)) {
+        for (int i = 0; i < 64; i++)
+            gCoronas_ccdfd8[i].flags36 &= ~4;
+        return;
+    }
+    Func_753b70_72b();
+    RENDERSTATE_72B(0xe, 0);
+    RENDERSTATE_72B(8, 0);
+    RENDERSTATE_72B(6, 0);
+    RENDERSTATE_72B(0xc, 1);
+    RENDERSTATE_72B(10, 2);
+    RENDERSTATE_72B(0xb, 2);
+    RENDERSTATE_72B(1, *(int*)*gReflTex_ccdfa4);
+    for (int i = 0; i < 64; i++) {
+        CCorona_731* c = &gCoronas_ccdfd8[i];
+        if (!c->id || (!c->fadeAlpha && !c->a) || !c->reflection)
+            continue;
+        CVector pos;
+        char* e = c->entity;
+        if (e) {
+            if (!*(void**)(e + 0x14)) {
+                ((CEntityRef_730*)e)->AllocateMatrix();
+                ((CSimpleTransform_730*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+            }
+            CVector tmp;
+            pos = *MulMatVec_730(&tmp, *(void**)(e + 0x14), &c->pos);
+        } else
+            pos = c->pos;
+        char col[0x2c];
+        void* hit;
+        if (c->flags36 & 4) {
+            if (!((gFrameCounter_72a + i) & 0xf) &&
+                ProcessVerticalLine_5807f0_730(&pos, -1000.0f, col, &hit, true, false, false, false, true, false, 0))
+                c->groundDist = pos.z - *(float*)(col + 8);
+        } else if (ProcessVerticalLine_5807f0_730(&pos, -1000.0f, col, &hit, true, false, false, false, true, false, 0)) {
+            c->flags36 |= 4;
+            c->groundDist = pos.z - *(float*)(col + 8);
+        }
+        if (!(c->flags36 & 4))
+            continue;
+        float h = c->groundDist;
+        if (!(h < 20.0f))
+            continue;
+        CVector* cp = CamPos_72b();
+        if (!(pos.z - h <= cp->z))
+            continue;
+        CVector in, sc;
+        float w, hh;
+        in.x = pos.x;
+        in.y = pos.y;
+        in.z = pos.z - (h + h);
+        if (!CalcScreenCoors_7539f0_72b(&in, &sc, &w, &hh, true, true))
+            continue;
+        float m = (float)(c->farClip * 0.75);
+        if (55.0 < m)
+            m = 55.0f;
+        if (!(m > sc.z))
+            continue;
+        float f;
+        float half = (float)(m * 0.5);
+        if (half > sc.z)
+            f = 1.0f;
+        else {
+            f = 1.0f - (sc.z - half) / half;
+            if (f > 1.0f)
+                f = 1.0f;
+            if (f < 0.0)
+                f = 0.0f;
+        }
+        f = gWetRoads_d0d058_730 * f;
+        int in16 = (short)(int)(f * 230.0 * (20.0 - h) / 20.0);
+        float rhw = 1.0f / *(float*)(gRwCamera_ca3da8_730 + 0x80);
+        Sprite_755310_72b(sc.x, sc.y, *(float*)(gRwEngineInstance_72b + 0x18), (float)(c->size * w * 0.75), (c->size + c->size) * hh,
+                          (unsigned char)((c->r * in16) >> 8), (unsigned char)((c->g * in16) >> 8),
+                          (unsigned char)((c->b * in16) >> 8), 0x80, rhw, 0xff);
+    }
+    FlushSpriteBatch_753ae0_72b();
+    RENDERSTATE_72B(10, 5);
+    RENDERSTATE_72B(0xb, 6);
+    RENDERSTATE_72B(0xc, 0);
+    RENDERSTATE_72B(8, 1);
+    RENDERSTATE_72B(6, 1);
+}
+
+extern void** gSunReflTex_ccdfa8;    // 0xccdfa8
+// the sun's reflection on the sea: a strip from 60 to 1500 units towards the sun with wobbling
+// width, while the sun is low (best at height 0.25), clear weather, and away from five places
+// 0x7305b0
+void RenderSunReflection_7305b0() {
+    float* sun = gSunPositions_c0fc58[gTimeCycleIndex_c0d064];
+    if (!(sun[2] > -0.05))
+        return;
+    double d = sun[2] - 0.25;
+    if (!(0.0 <= d))
+        d = -d;
+    float f = (float)((0.3 - d) * 3.3329999446868896);
+    f = (1.0f - gWeatherB_d0d054) * f;
+    f = f * (1.0f - gWeatherA_d0d050);
+    f = (1.0f - gWind_d0d040) * f;
+    if (!(0.0f < f))
+        return;
+    f = FadeByCameraDist_730510(611.0f, 875.0f, 0.0f, 250.0f) * f;
+    f = FadeByCameraDist_730510(-929.0f, 2364.0f, 0.0f, 250.0f) * f;
+    f = FadeByCameraDist_730510(-1034.0f, 2640.0f, 0.0f, 250.0f) * f;
+    f = FadeByCameraDist_730510(2372.0f, -1854.0f, 0.0f, 350.0f) * f;
+    f = FadeByCameraDist_730510(-1633.0f, 106.0f, 0.0f, 250.0f) * f;
+    f = (float)(f * 0.25);
+    unsigned char r = (unsigned char)(int)(((unsigned short)gSunCore_c0f6d0[0] + (unsigned short)gSunCorona_c0f6d6[0]) * f);
+    unsigned char g = (unsigned char)(int)(((unsigned short)gSunCore_c0f6d0[1] + (unsigned short)gSunCorona_c0f6d6[1]) * f);
+    unsigned char b = (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[2] + (unsigned short)gSunCorona_c0f6d6[2]));
+    CVector* cp = CamPos_72b();
+    float px = (float)(sun[0] * 40.0) + cp->x;
+    float py = cp->y + (float)(sun[1] * 40.0);
+    CVector dir;
+    dir.x = sun[0];
+    dir.y = sun[1];
+    dir.z = 0.0f;
+    float z = (float)(gWind_d0d040 * 0.5 + 0.1);
+    dir.Normalise();
+    unsigned col = (((unsigned)r | 0xffffff00) << 8 | g) << 8 | b;
+    CIm3DVertex_72b* v = gTempVerts_72b;
+    v[0].pos.x = px + (float)(dir.y * 30.0);
+    v[0].pos.y = py - (float)(dir.x * 30.0);
+    v[0].pos.z = z;
+    v[1].pos.x = px - (float)(dir.y * 30.0);
+    v[1].pos.y = py + (float)(dir.x * 30.0);
+    v[1].pos.z = z;
+    float fx = (float)(dir.x * 60.0) + px, fy = py + (float)(dir.y * 60.0);
+    v[2].pos.x = fx + (float)(dir.y * 30.0);
+    v[2].pos.y = fy - (float)(dir.x * 30.0);
+    v[2].pos.z = z;
+    v[3].pos.x = fx - (float)(dir.y * 30.0);
+    v[3].pos.y = fy + (float)(dir.x * 30.0);
+    v[3].pos.z = z;
+    for (int i = 0; i < 4; i++)
+        v[i].color = col;
+    v[0].u = 0.0f; v[0].v = 1.0f;
+    v[1].u = 1.0f; v[1].v = 1.0f;
+    v[2].u = 0.0f; v[2].v = 0.5f;
+    v[3].u = 1.0f; v[3].v = 0.5f;
+    short* ix = gTempIndices_72b;
+    ix[0] = 2; ix[1] = 1; ix[2] = 0; ix[3] = 2; ix[4] = 3; ix[5] = 1;
+    gNumTempVerts_72b = 4;
+    int ni = 6;
+    v += 4;
+    unsigned t = gTimeMs_72a;
+    for (int a = 0, bw = 0; a < 0x7080; a += 0x5a0, bw += 0x3ca, t += 0x384) {
+        float dist = (float)(a / 20 + 0x3c);
+        float w = (float)(sinf((float)((t & 0x7ff) * 0.003067961661145091)) * 10.0 + (bw / 20 + 0x1e));
+        v[0].color = col;
+        short n = (short)gNumTempVerts_72b;
+        gNumTempVerts_72b += 2;
+        ix[ni] = n;
+        ix[ni + 1] = n - 1;
+        ix[ni + 2] = n - 2;
+        ix[ni + 3] = n;
+        ix[ni + 4] = n + 1;
+        ix[ni + 5] = n - 1;
+        ni += 6;
+        float X = dist * dir.x + px, Y = py + dir.y * dist;
+        v[0].pos.x = X + dir.y * w;
+        v[0].pos.y = Y - dir.x * w;
+        v[0].pos.z = z;
+        v[1].color = col;
+        v[1].pos.x = X - dir.y * w;
+        v[1].pos.y = Y + dir.x * w;
+        v[1].pos.z = z;
+        v[0].u = 0.0f; v[0].v = 0.5f;
+        v[1].u = 1.0f; v[1].v = 0.5f;
+        v += 2;
+    }
+    gNumTempIndices_72b = ni;
+    RENDERSTATE_72B(8, 0);
+    RENDERSTATE_72B(6, 1);
+    RENDERSTATE_72B(0xe, 0);
+    RENDERSTATE_72B(0x10, 1);
+    RENDERSTATE_72B(10, 2);
+    RENDERSTATE_72B(0xb, 2);
+    RENDERSTATE_72B(0xc, 1);
+    RENDERSTATE_72B(1, *(int*)*gSunReflTex_ccdfa8);
+    if (RwIm3DTransform_72b(gTempVerts_72b, gNumTempVerts_72b, 0, 1)) {
+        RwIm3DRenderIndexedPrimitive_72b(3, gTempIndices_72b, gNumTempIndices_72b);
+        RwIm3DEnd_72b();
+    }
+    RENDERSTATE_72B(8, 1);
+    RENDERSTATE_72B(6, 1);
+    RENDERSTATE_72B(10, 5);
+    RENDERSTATE_72B(0xb, 6);
+    RENDERSTATE_72B(0xe, 0);
+    RENDERSTATE_72B(0xc, 0);
+    gNumTempIndices_72b = 0;
+    gNumTempVerts_72b = 0;
+}
+
+struct CEntityLights_731 { void Func_731390(); };
+// the entity's light 2d effects: coronas (with flashing patterns, day/night flags), point lights and
+// static light shadows; sun-glare effects (type 4) add a sun-coloured corona when facing the sun
+// 0x731390
+void CEntityLights_731::Func_731390() {
+    CEntity* e = (CEntity*)this;
+    char* eb = (char*)this;
+    float night = Func_72f4d0();
+    unsigned f1c = *(unsigned*)(eb + 0x1c);
+    if (f1c & 0x200)
+        return;
+    if (!(f1c & 0x80))
+        return;
+    unsigned char et = eb[0x36] & 7;
+    if (et != 2 && e->m_matrix && ((float*)e->m_matrix)[10] < 0.96)
+        return;
+    if (et == 2 && (*(unsigned*)(eb + 0x40) & 0x20000000))
+        return;
+    CModelInfo2d_731* mi = gModelInfos_731[*(short*)(eb + 0x22)];
+    for (int u = 0; u < ((unsigned char*)mi)[0xd]; u++) {
+        CLightFx_731* fx = mi->Get2dEffect(u);
+        float intensity = 1.0f;
+        unsigned key = (unsigned short)(gLightKeys_94cbf4[u & 7] ^ *(unsigned short*)(eb + 0x20));
+        CVector pos;
+        if (fx->type != 0) {
+            if (fx->type == 4 && gSunGlare_d0d030 >= 0.0f) {
+                e->GetOffset_542de0(&pos, &fx->pos);
+                CVector* ep = e->GetPosition();
+                CVector dir;
+                dir.x = pos.x - ep->x;
+                dir.y = pos.y - ep->y;
+                dir.z = pos.z - ep->z;
+                dir.Normalise();
+                CVector* c = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
+                CVector tc;
+                tc.x = c->x - pos.x;
+                tc.y = c->y - pos.y;
+                tc.z = c->z - pos.z;
+                float dist = sqrtf(tc.y * tc.y + tc.x * tc.x + tc.z * tc.z);
+                float k = (float)(2.0 / dist);
+                tc.x = k * tc.x;
+                tc.y = tc.y * k;
+                tc.z = k * tc.z;
+                dir.x = tc.x + dir.x;
+                dir.y = tc.y + dir.y;
+                dir.z = tc.z + dir.z;
+                dir.Normalise();
+                float* sun = gSunPositions_c0fc58[gTimeCycleIndex_c0d064];
+                float d = -(sun[1] * dir.y + sun[0] * dir.x + sun[2] * dir.z);
+                if (d > 0.0f) {
+                    float f = sqrtf(d) * gSunGlare_d0d030;
+                    pos.x = tc.x + pos.x;
+                    pos.y = tc.y + pos.y;
+                    pos.z = tc.z + pos.z;
+                    RegisterCorona_7310c0((unsigned)(eb + u + 0x21), 0,
+                                          (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[0] + 0x1fe) / 3.0),
+                                          (unsigned char)(int)(((unsigned short)gSunCore_c0f6d0[1] + 0x1fe) * f / 3.0),
+                                          (unsigned char)(int)(f * ((unsigned short)gSunCore_c0f6d0[2] + 0x1fe) / 3.0),
+                                          0xff, &pos, (float)(sqrtf(dist) * (gSunGlare_d0d030 * 0.5)), 120.0f, 0, 0, 0,
+                                          0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+                }
+            }
+            continue;
+        }
+        e->GetOffset_542de0(&pos, &fx->pos);
+        unsigned short fl = fx->flags;
+        float bright = 1.0f;
+        bool on = false, dimFlash = false, update = false, active = false;
+        if ((fl & 0x20) && (fl & 0x40))
+            active = true;
+        else if ((fl & 0x20) && night < 1.0f) {
+            active = true;
+            bright = 1.0f - night;
+        } else if ((fl & 0x40) && 0.0f < night) {
+            bright = night;
+            active = true;
+        }
+        unsigned char fk = fx->flash;
+        if ((fk == 2 && 0.5f < gWeather_d0d058) || active) {
+            unsigned k;
+            switch (fk) {
+            case 0:
+                on = true;
+                break;
+            case 1:
+            case 2:
+                k = key;
+            pattern:
+                if ((k ^ gTimeMs_731) & 0x60)
+                    on = true;
+                else
+                    dimFlash = true;
+                if (((gTimeMs_731 >> 11) ^ key) & 3)
+                    on = true;
+                break;
+            case 3:
+                if (((u << 7) + gTimeMs_731) & 0x200)
+                    on = true;
+                else
+                    update = true;
+                break;
+            case 4:
+                if (((u << 8) + gTimeMs_731) & 0x400)
+                    on = true;
+                else
+                    update = true;
+                break;
+            case 5:
+                if (((u << 9) + gTimeMs_731) & 0x800)
+                    on = true;
+                else
+                    update = true;
+                break;
+            case 6:
+                if ((key & 0xff) > 0x10) {
+                    on = true;
+                    break;
+                }
+                k = key * 8;
+                goto pattern;
+            case 8:
+                if ((eb[0x36] & 7) == 4 && (*(unsigned*)(eb + 0x140) & 0x800)) {
+                    if (gTimeMs_731 & 0x400)
+                        on = true;
+                    if (u & 1)
+                        on = !on;
+                }
+                if (u >= 4)
+                    on = false;
+                break;
+            case 9:
+                if (Func_41cae0_731() && (gTimeMs_731 & 0x1ff) < 0x3c)
+                    on = true;
+                break;
+            case 10:
+                if (gRain_d0d074_731 > 0.0001) {
+                    intensity = gRain_d0d074_731;
+                    on = true;
+                }
+                break;
+            case 11:
+            case 12:
+            case 13: {
+                CVector* p1 = e->GetPosition();
+                CVector* p2 = e->GetPosition();
+                int a = (int)((double)(int)((fk - 11) * 0xd05 + gTimeMs_731) + p1->x * 20.0);
+                int b = (int)(p2->y * 10.0 + a);
+                int m = b % 10000;
+                int ph = m * 9 / 10000;
+                float frac = (float)((m - ph * 1111) / 1111.0);
+                on = true;
+                switch (ph) {
+                case 0: intensity = frac; break;
+                case 1:
+                case 2: intensity = 1.0f; break;
+                case 3: intensity = 1.0f - frac; break;
+                default: on = false; break;
+                }
+                break;
+            }
+            }
+        }
+        if (Func_4449a0_731()) {
+            if (!on)
+                goto off;
+            if ((eb[0x36] & 7) != 2) {
+                unsigned k = key & 3;
+                if (k == 0 || (k == 1 && ((key * 8 ^ gTimeMs_731) & 0x60))) {
+                    on = false;
+                    dimFlash = true;
+                    goto dim;
+                }
+            }
+        }
+        if (!on)
+            goto off;
+        if (fl & 0x800) {
+            CVector dl;
+            dl.x = (float)fx->dx;
+            dl.y = (float)fx->dy;
+            dl.z = (float)fx->dz;
+            if (!e->m_matrix) {
+                e->AllocateMatrix();
+                e->m_placement.UpdateMatrix(e->m_matrix);
+            }
+            CVector w;
+            Func_5b3260(&w, e->m_matrix, &dl);
+            CVector* c = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
+            CVector tc;
+            tc.x = c->x - pos.x;
+            tc.y = c->y - pos.y;
+            tc.z = c->z - pos.z;
+            float d = tc.x * w.x + w.y * tc.y + w.z * tc.z;
+            if (d < 0.0f) {
+                on = false;
+                update = true;
+                goto off;
+            }
+        }
+        {
+            if (fl & 0x80)
+                intensity = (float)((1.0 - (rand() & 0x1f) * 0.012) * intensity);
+            if ((fl & 0x200) && ((key + gFrameCounter_731) & 3))
+                intensity = 0.0f;
+            if (fl & 0x1000) {
+                unsigned k = (gFrameCounter_731 + key) & 0x3f;
+                if (k != 0) {
+                    if (k == 1)
+                        intensity = (float)(intensity * 0.5);
+                    else
+                        intensity = 0.0f;
+                }
+            }
+            float sizeMul = 1.0f;
+            if (*(short*)(eb + 0x22) == 0x1d0) {
+                intensity = (float)(intensity * 1.9);
+                sizeMul = 2.0f;
+            }
+            float lm = (float)(gLightMult_c0f6e4 / 10.0);
+            intensity = lm * intensity;
+            RegisterCorona_730ca0((unsigned)(eb + u), 0, (unsigned char)(int)(fx->r * intensity),
+                                  (unsigned char)(int)(fx->g * intensity), (unsigned char)(int)(intensity * fx->b),
+                                  (unsigned char)(int)(bright * 255.0), &pos, fx->size * sizeMul, fx->farClip,
+                                  fx->coronaTex, fx->flare, fx->reflection, fl & 1, 0, 0.0f, (fl >> 4) & 1, 0.8f, 0,
+                                  15.0f, (fl >> 8) & 1, (fl >> 10) & 1);
+            goto lights;
+        }
+    off:
+        if (dimFlash) {
+        dim:
+            RegisterCorona_730ca0((unsigned)(eb + u), 0, 0, 0, 0, 0xff, &pos, fx->size, fx->farClip, fx->coronaTex,
+                                  fx->flare, fx->reflection, fl & 1, 0, 0.0f, (fl >> 4) & 1, 1.5f, 0, 15.0f, 0, 0);
+        } else if (update)
+            UpdateCoronaCoors_731010((unsigned)(eb + u), &pos, fx->farClip, 0.0f);
+    lights:
+        if (fx->range != 0.0f && on) {
+            if (fx->r == 0 && fx->g == 0 && fx->b == 0)
+                AddLight_73f180_731(2, pos.x, pos.y, pos.z, 0.0f, 0.0f, 0.0f, fx->range, 0.0f, 0.0f, 0.0f, 0, 1, 0);
+            else {
+                float b2 = (float)(bright * intensity * 0.00390625);
+                AddLight_73f180_731(0, pos.x, pos.y, pos.z, 0.0f, 0.0f, 0.0f, fx->range, fx->r * b2, fx->g * b2,
+                                    fx->b * b2, (fx->flags >> 1) & 3, 1, 0);
+                goto shadow;
+            }
+        }
+        if (fl & 4)
+            AddLight_73f180_731(3, pos.x, pos.y, pos.z, 0.0f, 0.0f, 0.0f, 0.0f, (float)(fx->r * 0.00390625),
+                                (float)(fx->g * 0.00390625), (float)(fx->b * 0.00390625), 2, 1, 0);
+        else if ((fl & 2) && on && fx->range == 0.0f)
+            AddLight_73f180_731(4, pos.x, pos.y, pos.z, 0.0f, 0.0f, 0.0f, 0.0f, (float)(fx->r * 0.00390625),
+                                (float)(fx->g * 0.00390625), (float)(fx->b * 0.00390625), 1, 1, 0);
+    shadow:
+        if (fx->shadowSize != 0.0f) {
+            float zd = 15.0f;
+            if (fx->shadowZ)
+                zd = (float)fx->shadowZ;
+            if (on) {
+                float m = (float)fx->shadowMul;
+                StoreStaticShadow_74b1d0_731(eb + u, 2, fx->shadowTex, &pos, fx->shadowSize, 0.0f, 0.0f, -fx->shadowSize,
+                                             0x80, (unsigned char)(int)(0.00390625 * fx->r * intensity * m),
+                                             (unsigned char)(int)(fx->g * intensity * m * 0.00390625),
+                                             (unsigned char)(int)(intensity * fx->b * m * 0.00390625), zd, 1.0f, 40.0f,
+                                             0, 0.0f);
+            } else if (dimFlash)
+                StoreStaticShadow_74b1d0_731(eb + u, 2, fx->shadowTex, &pos, fx->shadowSize, 0.0f, 0.0f, -fx->shadowSize,
+                                             0, 0, 0, 0, zd, 1.0f, 40.0f, 0, 0.0f);
+        }
+    }
 }
 
 

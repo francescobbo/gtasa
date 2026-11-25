@@ -20,6 +20,8 @@ struct CColData_414 {
     int Func_410340();              // 0x410340
     void CalculateTrianglePlanes(); // 0x41a320
     void SetLinkPtr(CLinkNode_414* n); // 0x41a440
+    void GetVertex(CVector* out, int i);       // 0x41a380
+    void GetShadowVertex(CVector* out, int i); // 0x41a3d0
     char b[0x30];
 };
 // Collision model (0x30): bounding box +0 (min, max), sphere +0x18 (centre, radius), +0x28 col slot,

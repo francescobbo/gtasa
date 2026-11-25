@@ -52,6 +52,25 @@ void CMissionEntities_4687::Add(int handle, char type) {
         }
 }
 
+// the vehicle lies on its side / roof: matrix +0x28 below 0.3 with at most 3 wheels on the ground (+0x960
+// for type 0, +0x804 for type 9), or below 0, and its virtual +0xe4(0) agrees; the argument is unused
+struct CVehicle_4687 { int IsUpsideDownOrOnSide(int unused); };
+// 0x468750
+int CVehicle_4687::IsUpsideDownOrOnSide(int) {
+    char* v = (char*)this;
+    unsigned char wheels = 0;
+    if (*(int*)(v + 0x590) == 0)
+        wheels = (unsigned char)v[0x960];
+    else if (*(int*)(v + 0x590) == 9)
+        wheels = (unsigned char)v[0x804];
+    float z = *(float*)(*(char**)(v + 0x14) + 0x28);
+    if ((0.3f <= z || wheels > 3) && 0.0f <= z)
+        return 0;
+    if (!((char (__thiscall*)(char*, int))(*(void***)v)[0xe4 / 4])(v, 0))
+        return 0;
+    return 1;
+}
+
 // 0x468b90
 int CUnk_468550::Func_468b90(int a0) {
     if (field_dc) {
@@ -323,6 +342,67 @@ void CRunningScript_469::Init() {
 
 extern CRunningScript_469* gIdleScripts_ac02cc;   // 0xac02cc
 extern CRunningScript_469* gActiveScripts_b02d98; // 0xb02d98
+struct CRect_469 { float left, top, right, bottom; };
+struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
+struct CMenuManager_469 {
+    void DrawText_58cbc0(float x, float y, float z, const char* text, const char* text2, char b); // 0x58cbc0
+    void DrawWindow_587b40(CRect_469* r, const char* title, int a, CRGBA_72f340 c, int b, bool d); // 0x587b40
+};
+extern CMenuManager_469 gMenu_469;  // 0xc33938
+struct CSprite2d_469 {
+    void Draw(CRect_469* r, CRGBA_72f340* c); // 0x757ee0
+    void Draw(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, CRGBA_72f340* c); // 0x7580c0
+};
+extern CSprite2d_469 gScriptSprites_b0c4c0[]; // 0xb0c4c0
+void DrawRect_469(CRect_469* r, CRGBA_72f340* c); // 0x757690
+// script draw commands (0x80 of 0x3c at 0xb0a6c0: type +0, before-fade flag +4, sprite +6, x1 y1 x2 y2
+// +8..+0x14, angle +0x18, colour +0x1c, text +0x20 / +0x2a, flags +0x34 / +0x38) of one fade pass
+struct CScriptDraw_469 {
+    int type; char pass, pad5; short sprite;
+    float x1, y1, x2, y2, angle;
+    CRGBA_72f340 color;
+    char text[10], text2[10];
+    char b34, pad35[3], b38, pad39[3];
+};
+extern CScriptDraw_469 gScriptDraws_b0a6c0[0x80]; // 0xb0a6c0
+// 0x469980
+void DrawScriptSpritesAndRectangles_469980(char pass) {
+    CScriptDraw_469* d = gScriptDraws_b0a6c0;
+    for (int n = 0x80; n; n--, d++) {
+        if (d->pass != pass)
+            continue;
+        switch (d->type) {
+        case 1:
+            gMenu_469.DrawText_58cbc0(d->x1, d->y1, d->x2, d->text, d->text2, d->b34);
+            break;
+        case 2: {
+            CRect_469 r = { d->x1, d->y2, d->x2, d->y1 };
+            gMenu_469.DrawWindow_587b40(&r, d->text, 0, CRGBA_72f340(0, 0, 0, 0xbe), d->b38, true);
+            break;
+        }
+        case 3: {
+            CRect_469 r = { d->x1, d->y2, d->x2, d->y1 };
+            DrawRect_469(&r, &d->color);
+            break;
+        }
+        case 4: {
+            CRect_469 r = { d->x1, d->y2, d->x2, d->y1 };
+            gScriptSprites_b0c4c0[d->sprite].Draw(&r, &d->color);
+            break;
+        }
+        case 5: {
+            float cx = (d->x2 + d->x1) * 0.5, cy = (d->y2 + d->y1) * 0.5;
+            float hw = cx - d->x1, hh = cy - d->y1;
+            float c = cos(d->angle), s = sin(d->angle);
+            float a = hh * c, b = hw * s, e = c * hw, f = s * hh, g = -hw * s, h = -hw * c;
+            gScriptSprites_b0c4c0[d->sprite].Draw(cx + f + h, (g - a) + cy, f + e + cx, (b - a) + cy, (h - f) + cx,
+                                                 g + a + cy, cx + (e - f), cy + b + a, &d->color);
+            break;
+        }
+        }
+    }
+}
+
 // 0x469c40
 void ClearMissionLocals_469c40() {
     for (int i = 0; i < 0x400; i++)

@@ -115,7 +115,7 @@ public:
 
 // 0x46 records of 0x14 (type byte +2, model +0xc, chance in percent +0xe); class unknown
 struct CScriptBrains_475 {
-    void StartBrain(unsigned char index, char* entity, char type, int a); // 0x4724f0
+    void StartBrain(unsigned char index, char* entity, char type, char check); // 0x4724f0
     void CheckBrains(char* entity, char type, int unused);                // 0x4756e0
 };
 // the first record of the entity's type and model wins a percent roll and starts (0x4724f0); peds with
@@ -227,6 +227,40 @@ void CUnk_4756df_4::Func_475c80() {
     }
 }
 
+// the script-attached models (75 entries of 0xc: model +0, a +4, brain id +8 short; id 0 = free)
+struct CScriptModelList_475 {
+    void Add(int model, unsigned short id, int a); // 0x475cb0
+    bool Has(int model, unsigned short id);        // 0x475e10
+};
+// adds the entry unless already there (the last free slot)
+// 0x475cb0
+void CScriptModelList_475::Add(int model, unsigned short id, int a) {
+    char* p = (char*)this;
+    int fr = -1;
+    for (int i = 0; i < 0x4b; i++) {
+        char* e = p + i * 0xc;
+        if (*(int*)e == model && *(unsigned short*)(e + 8) == id && *(int*)(e + 4) == a)
+            return;
+        if (!*(unsigned short*)(e + 8))
+            fr = i;
+    }
+    if (fr != -1) {
+        char* e = p + fr * 0xc;
+        *(int*)e = model;
+        *(short*)(e + 8) = id;
+        *(int*)(e + 4) = a;
+    }
+}
+
+// 0x475e10
+bool CScriptModelList_475::Has(int model, unsigned short id) {
+    int* p = (int*)this;
+    for (unsigned i = 0; *p != model || *(unsigned short*)(p + 2) != id; p += 3)
+        if (++i > 0x4a)
+            return false;
+    return true;
+}
+
 // 0x475e50
 int CUnk_4756df_3::Func_475e50() {
     for (int i = 0; i < 82; i++) {
@@ -313,6 +347,43 @@ int CUnk_476010::Find(short id) {
         if (*(short*)((char*)this + i * 0x20 + 6) == id)
             return i;
     return -1;
+}
+
+// the streamed scripts (0xabf4d0, 0x20 each: code +0, users +4, size +0x1c)
+struct CStreamedScripts_476 {
+    bool LoadStreamedScript(void* stream, int index); // 0x476040
+    CRunningScript* StartNewStreamedScript(int index); // 0x476090
+};
+bool  FindChunk_476(void* stream, const char* name); // 0x46a070
+void* operator_new_476(unsigned size);               // 0x852ef2
+int   RwStreamRead_476(void* stream, void* buf, int size); // 0x8211e0
+CRunningScript* StartNewScript_476(char* ip);        // 0x469cb0
+void  Func_40a130_476(int model);                    // 0x40a130
+// 0x476040
+bool CStreamedScripts_476::LoadStreamedScript(void* stream, int index) {
+    if (!FindChunk_476(stream, "UnKown"))
+        return false;
+    char* e = (char*)this + index * 0x20;
+    void* code = operator_new_476(*(int*)(e + 0x1c));
+    *(void**)e = code;
+    RwStreamRead_476(stream, code, *(int*)(e + 0x1c));
+    return true;
+}
+
+// starts the loaded script (external) and counts a user; 0 when not loaded
+// 0x476090
+CRunningScript* CStreamedScripts_476::StartNewStreamedScript(int index) {
+    char* e = (char*)this + index * 0x20;
+    char* code = *(char**)e;
+    CRunningScript* s = 0;
+    if (code) {
+        s = StartNewScript_476(code);
+        ((char*)s)[199] = 1;
+        *(char**)((char*)s + 0x10) = code;
+        e[4]++;
+        Func_40a130_476(index + 0x6676);
+    }
+    return s;
 }
 
 // 0x476110

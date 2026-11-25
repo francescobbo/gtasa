@@ -14,7 +14,6 @@ extern int g_b1264c; // 0xb1264c
 int Func_823c60(int, int, int, int); // 0x823c60
 void Func_823ec0(int); // 0x823ec0
 void Func_823d30(); // 0x823d30
-void Func_4b02d0(); // 0x4b02d0
 extern unsigned short g_93fd7c; // 0x93fd7c
 extern unsigned short g_93fd80; // 0x93fd80
 extern unsigned short g_93fd84; // 0x93fd84
@@ -46,12 +45,7 @@ public:
     void Func_4a4fe0(int a0);
     CUnk_49f47b* Func_4a4ba0(CUnk_49f47b* p0);
     int Func_4a0930(int a0);
-    void Func_4a4c10(); // 0x4a4c10
-    void Func_4a5080();
-    int Func_4a4be0(int a0, float a1);
-    void Func_4a7b60(); // 0x4a7b60
-    void Func_4a4df0(); // 0x4a4df0
-    void Func_4a7bb0();
+    void Func_4a4be0(int a0, float a1);
     CUnk_49f47b* Func_4a7a40(char a0);
     void Func_4a27e0();
     CUnk_49f47b* Func_4a2ea0(char a0);
@@ -74,11 +68,15 @@ public:
     unsigned char* field_4; // +0x4
 };
 
+#include "Vector.h"
+#include "Placeable.h"
+extern float gWind_d0d040;    // 0xd0d040 wind strength
+extern CVector gWind_d0d098;  // 0xd0d098 wind direction
 class CUnk_4b02b2 { // placeholder: class unknown
 public:
     void Func_4b0e40(); // 0x4b0e40
     int Func_4b12e0(int, int); // 0x4b12e0
-    int Func_4b1080(int, float); // 0x4b1080
+    void Func_4b1080(int, float); // 0x4b1080
     void Func_4b1020(); // 0x4b1020
     void Func_4b0db0(int); // 0x4b0db0
 };
@@ -98,30 +96,153 @@ public:
     PoolFlags* field_4; // +0x4
 };
 
-class CUnk_49f47b_5 { // placeholder: class unknown (row 0x49f47b)
-public:
-    void Func_4a4df0();
-    int field_0; // +0x0
-    int field_4; // +0x4
-    int field_8; // +0x8
-    int field_c; // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
-    int field_1c; // +0x1c
-    int field_20; // +0x20
-    int field_24; // +0x24
-    int field_28; // +0x28
-    int field_2c; // +0x2c
-    int field_30; // +0x30
-    int field_34; // +0x34
-    int field_38; // +0x38
-    int field_3c; // +0x3c
-    int field_40; // +0x40
+#include "Fx.h"
+// an entity's particle system (0x10 bytes), kept in CFx_b125e0's list; the inline ctor/dtor
+// call the base's out of line, which gives the original's register use
+struct CFxEntityNode_49f : CFxListItem {
+    CFxEntityNode_49f() {}
+    ~CFxEntityNode_49f() {}
+    CFxSystem* system; // +0x8
+    void* entity;      // +0xc
 };
+
+struct CFxManagerLoad_49f { bool Func_5d6f00(char* name); }; // 0x5d6f00 CFxManager: loads an .fxp project (slice 3)
+
+// the particle effects front end at 0xb125e0: 17 named particle systems (prt_*), entity effects
+class CFx_b125e0 {
+public:
+    void Func_4a4c00(RwCamera_fx* camera, bool a1);
+    void Func_4a4c10();
+    void Func_4a4df0();
+    bool Func_4a5030();
+    void Func_4a5080();
+    void Func_4a7a70(void* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix);
+    void Func_4a7b10(void* entity);
+    void Func_4a7b60(); // 0x4a7b60
+    void Func_4a7bb0();
+    CFxSystem* prt_blood;            // +0x0
+    CFxSystem* prt_boatsplash;       // +0x4
+    CFxSystem* prt_bubble;           // +0x8
+    CFxSystem* prt_cardebris;        // +0xc
+    CFxSystem* prt_collisionsmoke;   // +0x10
+    CFxSystem* prt_gunshell;         // +0x14
+    CFxSystem* prt_sand;             // +0x18
+    CFxSystem* prt_sand2;            // +0x1c
+    CFxSystem* prt_smoke_huge;       // +0x20
+    CFxSystem* prt_smokeII_3_expand; // +0x24
+    CFxSystem* prt_spark;            // +0x28
+    CFxSystem* prt_spark_2;          // +0x2c
+    CFxSystem* prt_splash;           // +0x30
+    CFxSystem* prt_wake;             // +0x34
+    CFxSystem* prt_watersplash;      // +0x38
+    CFxSystem* prt_wheeldirt;        // +0x3c
+    CFxSystem* prt_glass;            // +0x40
+    CList_4b0300 m_entityFx;             // +0x44 CFxEntityNode_49f
+    int field_50;                        // +0x50
+};
+
+// 210 elements of 0x20 (0xb0d068, count at 0xb0d05c): a rectangle and three 2d points, x 4, as shorts
+struct SUnk_b0d068 {
+    SUnk_b0d068() { field_1c = 0; field_0 = 0; }
+    void Func_49f9e0();
+    int field_0;      // +0x0
+    short minX, minY; // +0x4
+    short maxX, maxY; // +0x8
+    short field_c[2]; // +0xc
+    short field_10[2]; // +0x10
+    short field_14[2]; // +0x14
+    short field_18[2]; // +0x18
+    char field_1c;    // +0x1c
+    char pad_1d[3];
+};
+extern SUnk_b0d068 g_b0d068[210]; // 0xb0d068
 
 // 0x49f480
 void Func_49f480() { g_b0d05c = 0; g_b0d058 = 0; }
+
+// adds an entry (rectangle of the two corners, then three points); ignored when the 210 are used
+// 0x49f490
+void Func_49f490(char a0, float x1, float y1, float x2, float y2, float ax, float ay, float bx, float by,
+                 float cx, float cy, float dx, float dy) {
+    int i = g_b0d05c;
+    if (i >= 210)
+        return;
+    g_b0d068[i].field_1c = a0;
+    float minY = y1 < y2 ? y1 : y2;
+    float minX = x1 < x2 ? x1 : x2;
+    g_b0d068[i].minX = (short)(minX * 4.0);
+    g_b0d068[i].minY = (short)(minY * 4.0);
+    float maxY = y1 > y2 ? y1 : y2;
+    float maxX = x1 > x2 ? x1 : x2;
+    g_b0d068[i].maxX = (short)(maxX * 4.0);
+    g_b0d068[i].maxY = (short)(maxY * 4.0);
+    g_b0d068[i].field_c[0] = (short)(ax * 4.0);
+    g_b0d068[i].field_c[1] = (short)(ay * 4.0);
+    g_b0d068[i].field_14[0] = (short)(bx * 4.0);
+    g_b0d068[i].field_14[1] = (short)(by * 4.0);
+    g_b0d068[i].field_10[0] = (short)(cx * 4.0);
+    g_b0d068[i].field_10[1] = (short)(cy * 4.0);
+    g_b0d068[i].field_18[0] = (short)(dx * 4.0);
+    g_b0d068[i].field_18[1] = (short)(dy * 4.0);
+    g_b0d05c = i + 1;
+}
+
+// called through a declaration: the same-TU definition would be inlined (the original calls it)
+struct SUnk_b0d068_alias { void Func_49f9e0(); }; // 0x49f9e0
+extern unsigned gFrameCounter_c0fd40; // 0xc0fd40
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+float* FindPlayerCoors_49f(float* out, int player); // 0x560ce0
+char* FindPlayerPed_49f(int player);                 // 0x560ee0
+void* FindPlayerVehicle_49f(int player, bool b);     // 0x560da0
+struct CPedWanted_49f { int Func_41cd20(); };        // 0x41cd20 (a level of the player ped)
+extern unsigned gTimeInMs_c0fd74_49f; // 0xc0fd74
+// when the player is inside the entry's rectangle (and it hasn't fired in the last 40 s), creates
+// the entry's roadblock / cops by its type (+0x1c, 1-8)
+// shortcut: only the checks before the type switch are written; each case stops at gta_missing_at
+// (the original never enters one in the first 40 s: its helpers 0x49f600-0x49f810 never run)
+// 0x49f9e0
+void SUnk_b0d068::Func_49f9e0() {
+    if (field_0 && gTimeInMs_c0fd74_49f <= (unsigned)field_0 + 40000)
+        return;
+    float pos[3];
+    FindPlayerCoors_49f(pos, -1);
+    if ((float)(minX * 0.25) > pos[0])
+        return;
+    if ((float)(maxX * 0.25) < pos[0])
+        return;
+    if ((float)(minY * 0.25) > pos[1])
+        return;
+    if ((float)(maxY * 0.25) < pos[1])
+        return;
+    // every case starts with 0x41cd20 on the player ped (at least 1 or 2) and the player on foot / in a vehicle
+    int minLevel = 2;
+    bool inVehicle = true;
+    unsigned label;
+    switch (field_1c) {
+    case 1:
+    case 8: label = 0x49facb; minLevel = 1; inVehicle = false; break;
+    case 2: label = 0x49fce3; break;
+    case 3: label = 0x49fde5; break;
+    case 4: label = 0x49fedb; minLevel = 1; inVehicle = false; break;
+    case 5: label = 0x4a0036; minLevel = 1; inVehicle = false; break;
+    case 6: label = 0x4a031b; break;
+    case 7: label = 0x4a0568; break;
+    default: return;
+    }
+    if (((CPedWanted_49f*)FindPlayerPed_49f(-1))->Func_41cd20() < minLevel)
+        return;
+    if ((FindPlayerVehicle_49f(-1, false) != 0) != inVehicle)
+        return;
+    gta_missing_at(label, "Func_49f9e0 type case");
+}
+
+// updates an eighth of the entries per frame
+// 0x4a0890
+void Func_4a0890() {
+    int k = gFrameCounter_c0fd40 & 7;
+    for (int i = g_b0d05c * k / 8; i < g_b0d05c * (k + 1) / 8; i++)
+        ((SUnk_b0d068_alias*)&g_b0d068[i])->Func_49f9e0();
+}
 
 // 0x4a0900
 int Func_4a0900(int a0) { return g_9151f0[a0]; }
@@ -194,6 +315,32 @@ char* NextShopSection_4a0e90(FILE* f) {
 // 0x4a1180
 void Func_4a1180(int a0) { g_b0eae4 = a0; }
 
+extern char g_b0eac1_4a2;                               // 0xb0eac1
+extern int  gShopItemIds_b0f5d8[0x230];                 // 0xb0f5d8
+extern char gShopItemFlags_b0eae8[0x230];               // 0xb0eae8
+struct CBlock78_4a1 { int v[30]; };
+extern char* gPlayerPeds_c100d0[]; // 0xc100d0 (player infos, 0x190 bytes each; the ped first)
+extern unsigned char gCurrentPlayer_c100bc; // 0xc100bc
+extern CBlock78_4a1 g_b12040; // 0xb12040
+// saves a 0x78-byte block of the current player's ped (+0x480, its +0x4) and sets the flag 0xb0eac1
+// 0x4a1190
+void Func_4a1190() {
+    char* ped = gPlayerPeds_c100d0[gCurrentPlayer_c100bc * 100];
+    char* p = *(char**)(ped + 0x480);
+    g_b12040 = **(CBlock78_4a1**)(p + 4);
+    g_b0eac1_4a2 = 1;
+}
+
+// marks the shop item with that id (the original writes the flag before the array when unknown, sic)
+static inline int FindShopItem_4a1(int id) {
+    for (int i = 0; i < 0x230; i++)
+        if (gShopItemIds_b0f5d8[i] == id)
+            return i;
+    return -1;
+}
+// 0x4a15a0
+void Func_4a15a0(int id) { gShopItemFlags_b0eae8[FindShopItem_4a1(id)] = true; }
+
 FILE* FileOpen_4a2(const char* name, const char* mode); // 0x5488a0
 int   FileClose_4a2(FILE* f);                           // 0x548970
 unsigned HashKeyUpper_4a2(const char* s);               // 0x54d090
@@ -203,9 +350,6 @@ extern const char* gShopTypeNames_9151f0[11];           // 0x9151f0: None, CarMo
 extern int  g_b12014_4a2;                               // 0xb12014
 extern int  g_b12018_4a2;                               // 0xb12018
 extern int  gNumShopPrices_b11b58;                      // 0xb11b58
-extern char g_b0eac1_4a2;                               // 0xb0eac1
-extern int  gShopItemIds_b0f5d8[0x230];                 // 0xb0f5d8
-extern char gShopItemFlags_b0eae8[0x230];               // 0xb0eae8
 extern signed char gShopItemStats_b0ed18[0x230][4];     // 0xb0ed18: stat, value, stat, value
 // data\shopping.dat "prices" section: per item type (section name) the item key / model / weapon,
 // and two stat modifiers
@@ -269,6 +413,29 @@ void LoadShopPrices_4a2350() {
     FileClose_4a2(f);
 }
 
+// a stunt jump (0x44-byte slot of the 0xb120b8 pool, filled by 0x4a2f50): start and landing
+// boxes, camera position, reward, done / found flags (the "USJ" texts in 0x4a2820)
+struct CBox_4a2 {
+    bool IsPointInside(CVector* p); // 0x4a2670
+    CVector min, max;
+};
+struct CPoolSlot_4a2 {
+    int a[6];     // +0x0 start box
+    int b[6];     // +0x18 landing box
+    int c[3];     // +0x30 camera position
+    int d;        // +0x3c reward
+    char e;       // +0x40 done
+    char f;       // +0x41 found
+    char pad_42[2];
+};
+
+// 0x4a2670
+bool CBox_4a2::IsPointInside(CVector* p) {
+    if (p->x >= min.x && p->y >= min.y && p->z >= min.z && p->x <= max.x && p->y <= max.y && p->z <= max.z)
+        return true;
+    return false;
+}
+
 // 0x4a26f0
 void Func_4a26f0(char a0) { g_b120c0 = a0; }
 
@@ -313,6 +480,148 @@ void CUnk_49f47b::Func_4a27e0() {
     }
 }
 
+extern char gUSJActive_abaa48;            // 0xabaa48 (1: skip)
+extern char gUSJEnabled_b120c0_4a2;       // 0xb120c0
+extern char gUSJLanded_b120c1;            // 0xb120c1
+extern int gUSJState_b120c8;              // 0xb120c8: 0 idle, 1 in the air, 2 finished
+extern CPoolSlot_4a2* gUSJCurrent_b120bc; // 0xb120bc
+extern int gUSJTimer_b120c4;              // 0xb120c4 ms
+extern int gUSJDone_b120d0;               // 0xb120d0
+extern int gUSJCount_b120cc;              // 0xb120cc
+extern float gTimeScale_c0fd58;           // 0xc0fd58
+extern char gPlayerInfos_c100d0_4a2[];    // 0xc100d0 (0x190 each)
+extern ObjectPool<CPoolSlot_4a2>* gPool_b120b8_2; // 0xb120b8
+char* FindPlayerPed_4a2(int player);                 // 0x560ee0
+char* FindPlayerVehicle_4a2(int player, bool b);     // 0x560da0
+unsigned GetFrameTimeMs_4a2();                       // 0x41cbe0
+void IncrementStat_4a2(unsigned short stat, float v); // 0x572cd0
+void Func_594cb0_4a2(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
+void Func_6ccd40_4a2(const char* text, int time, unsigned short style); // 0x6ccd40
+void Func_6cc080_4a2(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6); // 0x6cc080
+struct CText_4a2 { char* Get(const char* key); };          // 0x6cda20
+extern CText_4a2 gText_949960;                              // 0x949960
+struct CFrontEndAudio_4a2 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
+extern CFrontEndAudio_4a2 gFrontEndAudio_93c998;            // 0x93c998
+struct CCamera_4a2 {
+    void Func_518230();                                    // 0x518230
+    void Func_518640(void* pos, void* zero);               // 0x518640
+    void Func_518f70(void* entity, short mode, int a2, int a3); // 0x518f70
+};
+extern CCamera_4a2 gCamera_bfc448;                         // 0xbfc448
+struct CVecMag_4a2 { float Magnitude(); };                 // 0x408600
+struct CPedSay_4a2 { int Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5); }; // 0x60bd00
+struct CVehUSJ_4a2 {
+    int Func_70b040();       // 0x70b040
+    CPedSay_4a2* Func_70cbb0(); // 0x70cbb0 a ped of this vehicle or null
+};
+struct CEntPos_4a2 { CVector* GetPosition(); }; // 0x404b30
+
+// unique stunt jumps: start when the player's vehicle is fast in a start box, slow motion and a
+// jump camera; reward when it lands in the landing box
+// 0x4a2820
+void Func_4a2820() {
+    if (!gPool_b120b8_2 || gUSJActive_abaa48 == 1)
+        return;
+    char* ped = FindPlayerPed_4a2(-1);
+    char* info = gPlayerInfos_c100d0_4a2 + gCurrentPlayer_c100bc * 0x190;
+    char* veh = *(char**)(ped + 0x58c);
+    switch (gUSJState_b120c8) {
+    case 0: {
+        if (!gUSJEnabled_b120c0_4a2 || info[0xdc] || !(*(unsigned*)(ped + 0x46c) & 0x100) || !veh)
+            return;
+        CVehUSJ_4a2* v = (CVehUSJ_4a2*)veh;
+        if (v->Func_70b040() == 4 || *(char**)(veh + 0x460) != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
+            veh[0xb9])
+            return;
+        float speed = ((CVecMag_4a2*)(veh + 0x44))->Magnitude() * 50.0;
+        if (speed < 20.0f)
+            return;
+        ObjectPool<CPoolSlot_4a2>* pool = gPool_b120b8_2;
+        for (int i = 0; i < 0x100; i++) {
+            if (pool->flags[i].free)
+                continue;
+            CPoolSlot_4a2* j = (CPoolSlot_4a2*)((CUnk_49f47b_2*)pool)->Func_4a2740(i);
+            if (((CBox_4a2*)j->a)->IsPointInside(((CEntPos_4a2*)veh)->GetPosition())) {
+                gUSJState_b120c8 = 1;
+                gUSJCurrent_b120bc = j;
+                gUSJTimer_b120c4 = 0;
+                gUSJLanded_b120c1 = 0;
+                if (!j->f) {
+                    j->f = 1;
+                    IncrementStat_4a2(0x90, 1.0f);
+                }
+                gTimeScale_c0fd58 = 0.3f;
+                CVector zero;
+                zero.x = zero.y = zero.z = 0.0f;
+                gCamera_bfc448.Func_518640(gUSJCurrent_b120bc->c, &zero);
+                gCamera_bfc448.Func_518f70(veh, 0xf, 2, 1);
+                pool = gPool_b120b8_2;
+            }
+        }
+        return;
+    }
+    case 1: {
+        if (!gUSJCurrent_b120bc) {
+            gUSJState_b120c8 = 0;
+            return;
+        }
+        bool end = false;
+        int before;
+        if (veh[0xb9] && gUSJTimer_b120c4 >= 100) {
+            gUSJState_b120c8 = 2;
+            before = 0;
+        } else {
+            if (info[0xdc])
+                end = true;
+            if (!(*(unsigned*)(ped + 0x46c) & 0x100))
+                end = true;
+            if ((veh[0x36] & 0xf8) == 0x28 || (veh[0x42b] & 0x40) || (*(unsigned*)(veh + 0x40) & 0x100))
+                end = true;
+            if (((CBox_4a2*)gUSJCurrent_b120bc->b)->IsPointInside(((CEntPos_4a2*)veh)->GetPosition()))
+                gUSJLanded_b120c1 = 1;
+            if (end) {
+                gUSJState_b120c8 = 2;
+                before = 0;
+            } else
+                before = gUSJTimer_b120c4;
+        }
+        gUSJTimer_b120c4 = before + GetFrameTimeMs_4a2();
+        if (gUSJTimer_b120c4 > 1000 && before <= 1000 && FindPlayerVehicle_4a2(-1, false)) {
+            CPedSay_4a2* p = ((CVehUSJ_4a2*)FindPlayerVehicle_4a2(-1, false))->Func_70cbb0();
+            if (p)
+                p->Func_60bd00(0x25, 0, 1.0f, 0, 0, 0);
+        }
+        return;
+    }
+    case 2: {
+        gUSJTimer_b120c4 += GetFrameTimeMs_4a2();
+        if (gUSJTimer_b120c4 < 300)
+            return;
+        gTimeScale_c0fd58 = 1.0f;
+        gCamera_bfc448.Func_518230();
+        if (gUSJLanded_b120c1 && !gUSJCurrent_b120bc->e) {
+            gUSJCurrent_b120bc->e = 1;
+            gUSJDone_b120d0++;
+            IncrementStat_4a2(0x91, 1.0f);
+            int reward = gUSJDone_b120d0 == gUSJCount_b120cc ? 10000 : gUSJCurrent_b120bc->d;
+            *(int*)(info + 0xb8) += reward;
+            gFrontEndAudio_93c998.Func_512f80(0x2b, 0.0f, 1.0f);
+            char* t = gText_949960.Get("USJ");
+            if (t)
+                Func_6ccd40_4a2(t, 5000, 4);
+            if (gUSJDone_b120d0 == gUSJCount_b120cc && (t = gText_949960.Get("USJ_ALL")) != 0)
+                Func_594cb0_4a2(t, 0, 0, 0);
+            t = gText_949960.Get("REWARD");
+            if (t)
+                Func_6cc080_4a2(t, 6000, 5, reward, -1, -1, -1, -1, -1);
+        }
+        gUSJState_b120c8 = 0;
+        gUSJCurrent_b120bc = 0;
+        return;
+    }
+    }
+}
+
 struct CPoolRaw_4a2 { void* objects; unsigned char* flags; int size; int firstFree; bool ownsArrays; };
 extern CPoolRaw_4a2* gPool_b120b8; // 0xb120b8: 256 slots of 0x44 bytes
 extern char g_b120c0_4a2;          // 0xb120c0
@@ -332,6 +641,30 @@ void Func_4a2d80() {
     }
     gPool_b120b8 = p;
     g_b120c0_4a2 = 1;
+}
+
+// 0x4a2d20 target: ?New@?$ObjectPool@UCPoolSlot_4a2@@@@QAEPAUCPoolSlot_4a2@@XZ
+template CPoolSlot_4a2* ObjectPool<CPoolSlot_4a2>::New();
+
+extern int g_b120cc; // 0xb120cc
+struct CBlock18_4a2 { int v[6]; };
+struct CBlockC_4a2 { int v[3]; };
+// adds an entry to the 0xb120b8 pool; its index, -1 when there is no pool or it is full
+// 0x4a2f50
+int Func_4a2f50(CBlock18_4a2* a, CBlock18_4a2* b, CBlockC_4a2* c, int d) {
+    if (!gPool_b120b8_2)
+        return -1;
+    CPoolSlot_4a2* p = gPool_b120b8_2->New();
+    if (!p)
+        return -1;
+    *(CBlock18_4a2*)p->a = *a;
+    *(CBlock18_4a2*)p->b = *b;
+    *(CBlockC_4a2*)p->c = *c;
+    p->d = d;
+    p->e = 0;
+    p->f = 0;
+    g_b120cc++;
+    return p - gPool_b120b8_2->objects;
 }
 
 // 0x4a2ea0
@@ -390,6 +723,24 @@ bool IsGlassBreakable_543(void* e) {
 // 0x4a31b0
 void Func_4a31b0(int a0) { Func_766a40(a0); }
 
+void SetAtomicFlags_4a31(void* atomic, short flags); // 0x766a20
+static inline CPreRenderEntry_4a3* FindPreRender_4a31(void* e) {
+    for (int i = gPreRenderCount_b12588; i;) {
+        i--;
+        if (gPreRenderList_b120d8[i].entity == e)
+            return &gPreRenderList_b120d8[i];
+    }
+    return 0;
+}
+// the entity's atomic gets the flags saved for it in the pre-render list
+// 0x4a31c0
+void Func_4a31c0(void* e) {
+    void* atomic = *(void**)((char*)e + 0x18);
+    if (!atomic)
+        return;
+    SetAtomicFlags_4a31(atomic, FindPreRender_4a31(e)->value); // sic: null when the entity isn't listed
+}
+
 // 0x4a3220
 int Func_4a3220() { return (int)((float)(unsigned)g_b1258c / (float)(unsigned)g_b12588 * 100.0); }
 
@@ -413,12 +764,331 @@ float Func_4a36a0() { return g_c0f6e4 / 10.0; }
 // 0x4a36c0
 float Func_4a36c0() { return g_c0f6f8 / 10.0; }
 
+bool IsPlayerInSpecialArea_4a3(); // 0x4449a0
+extern unsigned gTimeInMs_c0fd74; // 0xc0fd74
+extern char g_9e0c76; // 0x9e0c76
+// light state by time (0 off/green, 1, 2), 0 in the special area; same-unit helper of 0x4a3b60
+// 0x4a3790
+char Func_4a3790() {
+    if (IsPlayerInSpecialArea_4a3())
+        return 0;
+    if (g_9e0c76)
+        return 0;
+    unsigned t = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    if (t < 5000)
+        return 0;
+    if (t < 6000)
+        return 1;
+    return 2;
+}
+
+// the other direction's light state (2 until 6000, 0, 1, 2)
+// 0x4a37d0
+char Func_4a37d0() {
+    if (IsPlayerInSpecialArea_4a3())
+        return 0;
+    if (g_9e0c76)
+        return 0;
+    unsigned t = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    if (t < 6000)
+        return 2;
+    if (t < 11000)
+        return 0;
+    if (t < 12000)
+        return 1;
+    return 2;
+}
+
+// a blink phase: 1/3 alternating while the player is in the special area, else 0/1/2 by time
+// 0x4a3810
+char Func_4a3810() {
+    if (IsPlayerInSpecialArea_4a3()) { // byte ops on a char local: needed to match
+        char r = (char)(gTimeInMs_c0fd74 >> 9);
+        r &= 2;
+        r |= 1;
+        return r;
+    }
+    if (IsPlayerInSpecialArea_4a3()) // sic: called twice
+        return 0;
+    if (g_9e0c76)
+        return 0;
+    unsigned t = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    if (t < 5000)
+        return 0;
+    if (t < 6000)
+        return 1;
+    return 2;
+}
+
+// 0x4a3860
+char Func_4a3860() {
+    if (IsPlayerInSpecialArea_4a3()) { // byte ops on a char local: needed to match
+        char r = (char)(gTimeInMs_c0fd74 >> 9);
+        r &= 2;
+        r |= 1;
+        return r;
+    }
+    if (IsPlayerInSpecialArea_4a3()) // sic: called twice
+        return 0;
+    if (g_9e0c76)
+        return 0;
+    unsigned t = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    if (t < 6000)
+        return 2;
+    if (t < 11000)
+        return 0;
+    if (t < 12000)
+        return 1;
+    return 2;
+}
+
+struct CVehT_4a3 { int Func_70b040(); }; // 0x70b040
+extern char* gPathNodes_9e7294[];        // 0x9e7294
+struct CNodeAddr_4a3 {
+    int IsEqual(const CNodeAddr_4a3* o);    // 0x421a90
+    int IsNotEqual(const CNodeAddr_4a3* o); // 0x421ac0
+    short area, node;
+};
+struct CCarPathLink_4a3 { // 0xe bytes
+    short x, y;          // +0x0 (x 8)
+    CNodeAddr_4a3 node;  // +0x4
+    signed char dirX;    // +0x8 (x 100)
+    signed char dirY;    // +0x9
+    char pad_a;
+    unsigned char field_b; // +0xb bit 6: the light faces the link's node
+    unsigned char flags;   // +0xc bits 0-1: light kind (1 / 2: which of 0x4a3790 / 0x4a37d0)
+    char pad_d;
+};
+extern CCarPathLink_4a3* gCarPathLinks_9e73b4[]; // 0x9e73b4
+// whether the vehicle's link at +0x3a6 has flag 4 and the one at +0x3a4 hasn't (not vehicle kinds 3/5)
+// 0x4a38e0
+char Func_4a38e0(char* v) {
+    if (((CVehT_4a3*)v)->Func_70b040() == 3 || ((CVehT_4a3*)v)->Func_70b040() == 5)
+        return false;
+    unsigned short a = *(unsigned short*)(v + 0x3a6);
+    if (a == 0xffff || !gPathNodes_9e7294[a >> 10])
+        return false;
+    unsigned short b = *(unsigned short*)(v + 0x3a4);
+    if (b == 0xffff || !gPathNodes_9e7294[b >> 10])
+        return false;
+    if ((gCarPathLinks_9e73b4[a >> 10][a & 0x3ff].flags & 4) && !(gCarPathLinks_9e73b4[b >> 10][b & 0x3ff].flags & 4))
+        return true;
+    return false;
+}
+
+// one of the vehicle's links: 0 not at a light (or no stop), 1 stop, 2 the light is not red (don't stop)
+static inline int StopAtLink_4a3(char* v, unsigned short addr, int nodeOff, int dirOff, float limit, char force, bool needCar) {
+    if (addr == 0xffff || !gPathNodes_9e7294[addr >> 10])
+        return needCar ? 2 : 0;
+    CCarPathLink_4a3* link = &gCarPathLinks_9e73b4[addr >> 10][addr & 0x3ff];
+    if (needCar && (*(unsigned char*)(v + 0x36) & 0xf8) != 0x18)
+        return 2;
+    unsigned char kind = link->flags & 3;
+    if (!kind)
+        return needCar ? 2 : 0;
+    unsigned char faces = link->field_b >> 6 & 1;
+    if (faces && !link->node.IsEqual((CNodeAddr_4a3*)(v + nodeOff)))
+        return needCar ? 2 : 0;
+    if (!faces && !link->node.IsNotEqual((CNodeAddr_4a3*)(v + nodeOff)))
+        return needCar ? 2 : 0;
+    if (!force && !(kind == 1 && Func_4a3790()) && !((link->flags & 3) == 2 && Func_4a37d0()))
+        return 2;
+    CPlaceable* e = (CPlaceable*)v;
+    CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
+    float d = (pos->y - (float)(link->y * 0.125)) * (link->dirY * 0.01) + (pos->x - (float)(link->x * 0.125)) * (link->dirX * 0.01);
+    if (*(signed char*)(v + dirOff) == -1) {
+        if (d > 0.0f && d < limit)
+            return 1;
+    } else if (d < 0.0f && d > -limit)
+        return 1;
+    return needCar ? 2 : 0;
+}
+// whether the vehicle must stop for a traffic light on its current, next or old link
+// (behavioural: the original repeats the block three times; vehicle kinds 3/5 never stop)
+// 0x4a3b60
+char Func_4a3b60(char* v, char force) {
+    if (((CVehT_4a3*)v)->Func_70b040() == 3 || ((CVehT_4a3*)v)->Func_70b040() == 5)
+        return false;
+    int r = StopAtLink_4a3(v, *(unsigned short*)(v + 0x3a4), 0x390, 0x3b5, 12.0f, force, false);
+    if (!r)
+        r = StopAtLink_4a3(v, *(unsigned short*)(v + 0x3a6), 0x394, 0x3b6, 12.0f, force, false);
+    if (!r)
+        r = StopAtLink_4a3(v, *(unsigned short*)(v + 0x3a8), 0x398, 0x3b4, 6.0f, force, true);
+    return r == 1;
+}
+
+float GetATanOfXY_4a3(float x, float y); // 0x54cbd0
+static inline CMatrixLink* GetMatrix_4a3(CPlaceable* e) {
+    if (!e->m_matrix) {
+        e->AllocateMatrix();
+        e->m_placement.UpdateMatrix(e->m_matrix);
+    }
+    return e->m_matrix;
+}
+// heading of the matrix's up vector, degrees
+// 0x4a3a00
+float Func_4a3a00(CPlaceable* e) { return GetATanOfXY_4a3(GetMatrix_4a3(e)->up.x, GetMatrix_4a3(e)->up.y) * 57.29578f; }
+
+// 1 when the heading is within (60, 150) or (240, 330), else 2
+// 0x4a3a70
+int Func_4a3a70(CPlaceable* e) {
+    float h = Func_4a3a00(e);
+    if (h > 60.0 && h < 150.0f || h > 240.0 && h < 330.0f)
+        return 1;
+    return 2;
+}
+
 // 0x4a3ae0
 bool Func_4a3ae0(int a0) {
     if (a0 != g_93fd7c && a0 != g_93fd80 && a0 != g_93fd84 && a0 != g_93fd88 && a0 != g_93fd8c && a0 != g_93fd90 && a0 != g_93fd94 && a0 != g_93fd9c && a0 != g_93fd98) {
         return false;
     }
     return true;
+}
+
+struct C2dEffect_4a4 {     // a model's 2d effect (light)
+    CVector pos;           // +0x0
+    unsigned char type;    // +0xc (0 light)
+    char pad_d[3];
+    unsigned char r, g;    // +0x10, +0x11
+};
+struct CModelInfoFx_4a4 {
+    C2dEffect_4a4* Get2dEffect(int i); // 0x4cec80
+    char pad_0[0xd];
+    unsigned char num2dEffects; // +0xd
+};
+extern CModelInfoFx_4a4* gModelInfos_b12818_4a4[]; // 0xb12818
+extern CVector gCamFront_bfcdcc;                   // 0xbfcdcc
+extern float g_d0cffc;                             // 0xd0cffc
+extern void* gTex_cdb304;                          // 0xcdb304
+extern unsigned char gLightR_91526c[];             // 0x91526c by light state (green, amber, red)
+extern unsigned char gLightG_915270[];             // 0x915270
+extern unsigned char gLightB_b12598[];             // 0xb12598
+CVector* Func_5b3320_4a4(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v plus the position
+void RegisterCorona_7310c0(unsigned id, void* entity, unsigned char r, unsigned char g, unsigned char b, unsigned char a,
+                           CVector* pos, float size, float farClip, unsigned char texture, char flare, char reflection,
+                           char checkObstacles, char unk, float angle, char longDistance, float nearClip,
+                           char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz, float ux, float uy, float uz,
+                        float wx, float wy, float wz, unsigned char type, unsigned char b35, unsigned char b36,
+                        unsigned char b37); // 0x750d70
+void AddLight_73f180(char type, float x, float y, float z, float dx, float dy, float dz, float range, float r, float g,
+                     float b, char fog, char shadows, void* entity); // 0x73f180
+bool StoreStaticShadow_74b1d0(void* id, unsigned char type, void* tex, CVector* pos, float fx, float fy, float sx, float sy,
+                              short intensity, unsigned char r, unsigned char g, unsigned char b, float zDist, float scale,
+                              float drawDist, char temporary, float upDist); // 0x74b1d0
+void QueueQuad_7511e0(CVector p0, CVector p1, CVector p2, CVector p3, float u0, float v0, float u1, float v1, float u2,
+                      float v2, float u3, float v3, unsigned char type, unsigned char r, unsigned char g,
+                      unsigned char b, float maxDist); // 0x7511e0
+
+static inline CVector V_4a4(float x, float y, float z) {
+    CVector v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return v;
+}
+// a traffic light object: coronas and markers for its light effects facing the camera, a point light
+// and a shadow at their centre, and the pedestrian light quad of the pedestrian-light models
+// (behavioural; the original keeps the ped light corners in function statics b125a0-b125d0)
+// 0x4a4050
+void Func_4a4050(CPlaceable* e) {
+    unsigned char markerBase = 1;
+    CMatrix* m = GetMatrix_4a3(e);
+    if (m->at.z < 0.96 || (*(unsigned*)((char*)e + 0x1c) & 0x200))
+        return;
+    int model = *(short*)((char*)e + 0x22);
+    if (model == g_93fd90 || model == g_93fd94 || model == g_93fd98 || model == g_93fd9c || model == g_93fd84)
+        markerBase = 13;
+    unsigned state = Func_4a3a70(e) == 1 ? (unsigned char)Func_4a3810() : (unsigned char)Func_4a3860();
+    CModelInfoFx_4a4* mi = gModelInfos_b12818_4a4[model];
+    m = GetMatrix_4a3(e);
+    float d = m->up.y * gCamFront_bfcdcc.y + gCamFront_bfcdcc.x * m->up.x + m->up.z * gCamFront_bfcdcc.z;
+    bool facing = 0.0f < d;
+    CVector sum;
+    sum.x = sum.y = sum.z = 0.0f;
+    int n = mi->num2dEffects;
+    for (int i = 0; i < n; i++) {
+        C2dEffect_4a4* fx = mi->Get2dEffect(i);
+        if (fx->type)
+            continue;
+        CVector lp;
+        Func_5b3320_4a4(&lp, GetMatrix_4a3(e), &fx->pos);
+        sum.x += lp.x;
+        sum.y += lp.y;
+        sum.z += lp.z;
+        unsigned c = fx->r > 200 ? (fx->g > 100 ? 1 : 2) : 0;
+        if ((0.0f < fx->pos.y) == facing || c != state)
+            continue;
+        float k = (float)(g_c0f6e4 / 10.0) * 0.7;
+        RegisterCorona_7310c0((unsigned)e + i, 0, (unsigned char)(int)(gLightR_91526c[c] * k), (unsigned char)(int)(gLightG_915270[c] * k),
+                              (unsigned char)(int)(gLightB_b12598[c] * k), 0xff, &lp, (float)((float)(g_c0f6e0 / 10.0) * 1.75), 50.0f, 0, 0,
+                              1, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+        CVector zero;
+        zero.x = zero.y = zero.z = 0.0f;
+        CMatrix* m1 = GetMatrix_4a3(e);
+        CMatrix* m2 = GetMatrix_4a3(e);
+        QueueMarker_750d70(lp.x, lp.y, lp.z, m2->at.x, m2->at.y, m2->at.z, m1->right.x, m1->right.y, m1->right.z, zero.x,
+                           zero.y, zero.z, (unsigned char)(markerBase + state), 0, 0, 0);
+    }
+    if (n) {
+        float inv = 1.0f / n;
+        sum.x *= inv;
+        sum.y *= inv;
+        sum.z *= inv;
+        if (state < 3) {
+            if (g_d0cffc > 0.5f) {
+                int b = gLightB_b12598[state] < 50 ? 50 : gLightB_b12598[state];
+                int g = gLightG_915270[state] < 50 ? 50 : gLightG_915270[state];
+                int r = gLightR_91526c[state] < 50 ? 50 : gLightR_91526c[state];
+                AddLight_73f180(0, sum.x, sum.y, sum.z, 0.0f, 0.0f, 0.0f, 14.0f, (float)(0.0015686275f * r),
+                                (float)(0.0015686275f * g), (float)(0.0015686275f * b), 1, 1, 0);
+            }
+            if (g_d0cffc > 0.05) {
+                float k = (float)(g_c0f6f8 / 10.0);
+                StoreStaticShadow_74b1d0(e, 2, gTex_cdb304, &sum, 8.0f, 0.0f, 0.0f, -8.0f, 0x80,
+                                         (unsigned char)(int)(gLightR_91526c[state] * g_d0cffc * k * 0.125),
+                                         (unsigned char)(int)(gLightG_915270[state] * g_d0cffc * k * 0.125),
+                                         (unsigned char)(int)(gLightB_b12598[state] * g_d0cffc * k * 0.125), 12.0f, 1.0f,
+                                         40.0f, 0, 0.0f);
+            }
+        }
+    }
+    CVector a, b;
+    if (model == g_93fd94 || model == g_93fd9c) {
+        a = V_4a4(-0.141f, -0.157f, 1.607f);
+        b = V_4a4(0.189f, -0.157f, 1.848f);
+    } else if (model == g_93fd98) {
+        a = V_4a4(-0.044f, -0.261f, 1.561f);
+        b = V_4a4(0.222f, -0.261f, 1.867f);
+    } else if (model == g_93fd7c) {
+        a = V_4a4(2.673f, 1.262f, -0.539f);
+        b = V_4a4(2.673f, 0.713f, -0.127f);
+    } else
+        return;
+    unsigned t = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    int ped = t < 12000 ? 2 : t >= 15384;
+    float mx = (float)((b.x + a.x) * 0.5);
+    float my = (float)((b.y + a.y) * 0.5);
+    CVector p0, p1, p2, p3;
+    CMatrix* mat = GetMatrix_4a3(e);
+    if (ped == 2) {
+        CVector v1 = V_4a4(mx, my, a.z), v2 = a, v3 = V_4a4(mx, my, b.z), v4 = V_4a4(a.x, a.y, b.z);
+        Func_5b3320_4a4(&p3, mat, &v1);
+        Func_5b3320_4a4(&p2, mat, &v2);
+        Func_5b3320_4a4(&p1, mat, &v3);
+        Func_5b3320_4a4(&p0, mat, &v4);
+        QueueQuad_7511e0(p0, p1, p2, p3, 0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 1.0f, 0.0f, 1.0f, 1, 0xff, 0, 0, 60.0f);
+    } else {
+        if (ped && !(gTimeInMs_c0fd74 & 0x100))
+            return;
+        CVector v1 = V_4a4(b.x, b.y, a.z), v2 = V_4a4(mx, my, a.z), v3 = b, v4 = V_4a4(mx, my, b.z);
+        Func_5b3320_4a4(&p3, mat, &v1);
+        Func_5b3320_4a4(&p2, mat, &v2);
+        Func_5b3320_4a4(&p1, mat, &v3);
+        Func_5b3320_4a4(&p0, mat, &v4);
+        QueueQuad_7511e0(p0, p1, p2, p3, 1.0f, 0.0f, 0.5f, 0.0f, 1.0f, 1.0f, 0.5f, 1.0f, 1, 0xff, 0xff, 0xff, 60.0f);
+    }
 }
 
 // 0x4a4b90
@@ -428,27 +1098,55 @@ int CUnk_49f47b::Func_4a4b90(CUnk_49f47b* p0) { return p0->field_4; }
 CUnk_49f47b* CUnk_49f47b::Func_4a4ba0(CUnk_49f47b* p0) { field_0 = p0->field_0; field_4 = p0->field_4; field_8 = p0->field_8; return this; }
 
 // 0x4a4be0
-int CUnk_49f47b::Func_4a4be0(int a0, float a1) { return g_b12650.Func_4b1080(a0, a1); }
+void CUnk_49f47b::Func_4a4be0(int a0, float a1) { g_b12650.Func_4b1080(a0, a1); }
+
+// 0x4a4c00
+void CFx_b125e0::Func_4a4c00(RwCamera_fx* camera, bool a1) { gFxManager.Render(camera, a1); }
+
+// 0x4a4c10
+void CFx_b125e0::Func_4a4c10() {
+    CVector zero;
+    zero.x = 0.0f;
+    zero.y = 0.0f;
+    zero.z = 0.0f;
+    prt_blood = gFxManager.CreateFxSystemByName("prt_blood", &zero, 0, true);
+    prt_boatsplash = gFxManager.CreateFxSystemByName("prt_boatsplash", &zero, 0, true);
+    prt_bubble = gFxManager.CreateFxSystemByName("prt_bubble", &zero, 0, true);
+    prt_cardebris = gFxManager.CreateFxSystemByName("prt_cardebris", &zero, 0, true);
+    prt_collisionsmoke = gFxManager.CreateFxSystemByName("prt_collisionsmoke", &zero, 0, true);
+    prt_gunshell = gFxManager.CreateFxSystemByName("prt_gunshell", &zero, 0, true);
+    prt_sand = gFxManager.CreateFxSystemByName("prt_sand", &zero, 0, true);
+    prt_sand2 = gFxManager.CreateFxSystemByName("prt_sand2", &zero, 0, true);
+    prt_smoke_huge = gFxManager.CreateFxSystemByName("prt_smoke_huge", &zero, 0, true);
+    prt_smokeII_3_expand = gFxManager.CreateFxSystemByName("prt_smokeII_3_expand", &zero, 0, true);
+    prt_spark = gFxManager.CreateFxSystemByName("prt_spark", &zero, 0, true);
+    prt_spark_2 = gFxManager.CreateFxSystemByName("prt_spark_2", &zero, 0, true);
+    prt_splash = gFxManager.CreateFxSystemByName("prt_splash", &zero, 0, true);
+    prt_wake = gFxManager.CreateFxSystemByName("prt_wake", &zero, 0, true);
+    prt_watersplash = gFxManager.CreateFxSystemByName("prt_watersplash", &zero, 0, true);
+    prt_wheeldirt = gFxManager.CreateFxSystemByName("prt_wheeldirt", &zero, 0, true);
+    prt_glass = gFxManager.CreateFxSystemByName("prt_glass", &zero, 0, true);
+}
 
 // 0x4a4df0
-void CUnk_49f47b_5::Func_4a4df0() {
-    g_b12650.Func_4b0db0(field_0);
-    g_b12650.Func_4b0db0(field_4);
-    g_b12650.Func_4b0db0(field_8);
-    g_b12650.Func_4b0db0(field_c);
-    g_b12650.Func_4b0db0(field_10);
-    g_b12650.Func_4b0db0(field_14);
-    g_b12650.Func_4b0db0(field_18);
-    g_b12650.Func_4b0db0(field_1c);
-    g_b12650.Func_4b0db0(field_20);
-    g_b12650.Func_4b0db0(field_24);
-    g_b12650.Func_4b0db0(field_28);
-    g_b12650.Func_4b0db0(field_2c);
-    g_b12650.Func_4b0db0(field_30);
-    g_b12650.Func_4b0db0(field_34);
-    g_b12650.Func_4b0db0(field_38);
-    g_b12650.Func_4b0db0(field_3c);
-    g_b12650.Func_4b0db0(field_40);
+void CFx_b125e0::Func_4a4df0() {
+    gFxManager.DestroyFxSystem(prt_blood);
+    gFxManager.DestroyFxSystem(prt_boatsplash);
+    gFxManager.DestroyFxSystem(prt_bubble);
+    gFxManager.DestroyFxSystem(prt_cardebris);
+    gFxManager.DestroyFxSystem(prt_collisionsmoke);
+    gFxManager.DestroyFxSystem(prt_gunshell);
+    gFxManager.DestroyFxSystem(prt_sand);
+    gFxManager.DestroyFxSystem(prt_sand2);
+    gFxManager.DestroyFxSystem(prt_smoke_huge);
+    gFxManager.DestroyFxSystem(prt_smokeII_3_expand);
+    gFxManager.DestroyFxSystem(prt_spark);
+    gFxManager.DestroyFxSystem(prt_spark_2);
+    gFxManager.DestroyFxSystem(prt_splash);
+    gFxManager.DestroyFxSystem(prt_wake);
+    gFxManager.DestroyFxSystem(prt_watersplash);
+    gFxManager.DestroyFxSystem(prt_wheeldirt);
+    gFxManager.DestroyFxSystem(prt_glass);
 }
 
 // 0x4a4fe0
@@ -457,20 +1155,58 @@ void CUnk_49f47b::Func_4a4fe0(int a0) { field_54 = a0; }
 // 0x4a4ff0
 int CUnk_49f47b::Func_4a4ff0() { return field_54; }
 
+// loads models\\effects.fxp, then creates the named particle systems
+// 0x4a5030
+bool CFx_b125e0::Func_4a5030() {
+    gFxManager.Init();
+    ((CFxManagerLoad_49f*)&gFxManager)->Func_5d6f00("models\\effects.fxp");
+    gFxManager.SetWindData(&gWind_d0d098, &gWind_d0d040);
+    Func_4a4c10();
+    field_50 = 0;
+    return true;
+}
+
 // 0x4a5080
-void CUnk_49f47b::Func_4a5080() { g_b12650.Func_4b0e40(); Func_4a4c10(); }
+void CFx_b125e0::Func_4a5080() { g_b12650.Func_4b0e40(); Func_4a4c10(); }
 
 // 0x4a7a40
 CUnk_49f47b* CUnk_49f47b::Func_4a7a40(char a0) {
-    Func_4b02d0();
+    ((CFxListItem*)this)->~CFxListItem();
     if ((a0 & 1)) {
         operator delete(this);
     }
     return this;
 }
 
+// a particle system for an entity (2d effect), kept in the entity list and played
+// 0x4a7a70
+void CFx_b125e0::Func_4a7a70(void* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix) {
+    CFxSystem* sys = gFxManager.CreateFxSystemByName(name, offset, rwMatrix, true);
+    if (!sys)
+        return;
+    CFxEntityNode_49f* node = new CFxEntityNode_49f;
+    node->system = sys;
+    node->entity = entity;
+    m_entityFx.AddToFront((CListNode_4b0300*)node);
+    node->system->Play();
+}
+
+// kills and frees every particle system of that entity
+// 0x4a7b10
+void CFx_b125e0::Func_4a7b10(void* entity) {
+    CFxEntityNode_49f* next;
+    for (CFxEntityNode_49f* n = (CFxEntityNode_49f*)m_entityFx.head; n; n = next) {
+        next = (CFxEntityNode_49f*)n->next;
+        if (n->entity == entity) {
+            m_entityFx.Remove((CListNode_4b0300*)n);
+            n->system->Func_4b1a10();
+            delete n;
+        }
+    }
+}
+
 // 0x4a7bb0
-void CUnk_49f47b::Func_4a7bb0() { Func_4a7b60(); Func_4a4df0(); g_b12650.Func_4b1020(); }
+void CFx_b125e0::Func_4a7bb0() { Func_4a7b60(); Func_4a4df0(); g_b12650.Func_4b1020(); }
 
 // 0x4a7be0
 float Func_4a7be0(float a0) { return sqrt(a0); }
@@ -527,6 +1263,5 @@ float g_b1270c = g_915838 * 10.0; // 0xb1270c
 CStatic_4b02e0 g_b12624; // 0xb12624
 
 // static initializer: 210 elements of 0x20, the inline ctor clears +0x1c and +0
-struct SUnk_b0d068 { SUnk_b0d068() { field_1c = 0; field_0 = 0; } int field_0; char pad_4[0x18]; char field_1c; char pad_1d[3]; };
 // 0x899880 target: ??__Eg_b0d068@@YAXXZ
 SUnk_b0d068 g_b0d068[210]; // 0xb0d068

@@ -3,6 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+struct CTaskStandStillInit_658 { char* Construct(int time, char looped, char a2, float blend); }; // 0x651550 (staged in build/exe/pending)
 void Func_657d30(int); // 0x657d30
 extern int g_c0fd74; // 0xc0fd74
 
@@ -67,6 +68,14 @@ CTaskComplexUseScriptedBrain::~CTaskComplexUseScriptedBrain() {
         field_18 = 0;
         return;
     }
+}
+
+// 0x658270
+CTask* CTaskSimpleStandStill::Clone() {
+    void* m = CTask::operator new(0x20);
+    if (!m)
+        return 0;
+    return (CTask*)((CTaskStandStillInit_658*)m)->Construct(field_8, field_18, field_19, field_1c);
 }
 
 // 0x658c80

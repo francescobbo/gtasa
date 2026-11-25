@@ -181,6 +181,30 @@ struct CPtrList_542 {
     CPtrNode_544* head;
 };
 void PtrNodeSingleFree_542(void* n); // 0x567e40
+struct CPedAttractorManager_542 { bool HasSpace(char* fx, CEntity* e); }; // 0x607dd0
+CPedAttractorManager_542* GetPedAttractorManager_542(); // 0x608cd0
+// a random one of the model's 2d effects of the type (at most 32 considered); with check, only
+// effects the attractor manager has space for
+// 0x542d10
+char* CEntity::Func_542d10(unsigned type, bool check) {
+    char* mi = gModelInfos_542[m_modelIndex];
+    char* found[32];
+    int n = 0;
+    for (int i = 0; i < *(unsigned char*)(mi + 0xd); i++) {
+        char* fx = ((CModelInfo2dfx_542*)mi)->Get2dEffect(i);
+        if (*(unsigned char*)(fx + 0xc) != type)
+            continue;
+        if (check && !GetPedAttractorManager_542()->HasSpace(fx, this))
+            continue;
+        if (n < 32)
+            found[n++] = fx;
+    }
+    if (!n)
+        return 0;
+    float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+    return found[(int)(r * n)];
+}
+
 // the point at offset v from the entity (its matrix, else its simple transform)
 // 0x542de0
 void CEntity::GetOffset_542de0(CVector* out, CVector* v) {
@@ -376,9 +400,6 @@ struct CMovingList_543 {
     void Remove(void* e); // 0x542fa0
 };
 extern CMovingList_543 gAnimatedBuildings_c100cc; // 0xc100cc
-struct CEntity2_543 {
-    void RemoveEscalatorsOrLights(); // 0x5434c0
-};
 void  Func_734b90_543(void* e);                // 0x734b90
 struct CModelVirt_5439 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual char GetModelType(); };
@@ -407,6 +428,60 @@ struct CAnimTime_543 {
 int   GetLodIndex_543(void* e);            // 0x409a30
 char* GetFirstAtomic_543(char* clump);     // 0x761690
 int   IsBuildingAtomic_543(char* atomic);  // 0x5f3a10
+struct CEscalatorsR_543 { void Func_46fb40(void* data); }; // 0x46fb40
+extern CEscalatorsR_543 gEscalatorsR_b08648_543;            // 0xb08648
+struct CFxR_543 { void Func_4a7b10(void* entity); };        // 0x4a7b10
+extern CFxR_543 gFxR_b125e0_543;                            // 0xb125e0
+void  RpAtomicSetFrame_5434(void* a, void* f);              // 0x780710
+int   FindEntryExit_441ff0(float* pos2d, float radius, int a); // 0x441ff0
+void  RemoveEntryExit_4428b0(int i);                        // 0x4428b0
+// undoes 0x5430a0 for the model's 2d effects: escalators (3, kind 5), fx systems (1), road-sign
+// atomics (7) and entry/exits near the effect (6; marked 0x8000 instead when flagged 0x2000)
+// 0x5434c0
+void CEntity::Func_5434c0() {
+    char* mi = gModelInfos_542[m_modelIndex];
+    int n = *(unsigned char*)(mi + 0xd);
+    for (int i = 0; i < n; i++) {
+        char* fx = ((CModelInfo2dfx_542*)mi)->Get2dEffect(i);
+        switch (fx[0xc]) {
+        case 3:
+            if (fx[0x34] == 5)
+                gEscalatorsR_b08648_543.Func_46fb40(fx + 0x38);
+            break;
+        case 1:
+            gFxR_b125e0_543.Func_4a7b10(this);
+            break;
+        case 7: {
+            char* atomic = *(char**)(fx + 0x2c);
+            if (atomic) {
+                void* frame = *(void**)(atomic + 4);
+                if (frame) {
+                    RpAtomicSetFrame_5434(atomic, 0);
+                    RwFrameDestroy_543(frame);
+                }
+                RpAtomicDestroy_543(atomic);
+                *(char**)(fx + 0x2c) = 0;
+            }
+            break;
+        }
+        case 6: {
+            CVector p;
+            GetOffset_542de0(&p, (CVector*)fx);
+            float p2[2] = { p.x, p.y };
+            int idx = FindEntryExit_441ff0(p2, 1.5f, -1);
+            if (idx != -1) {
+                char* e = (gEntryExits_543->flags[idx] & 0x80) ? 0 : gEntryExits_543->objects + idx * 0x3c;
+                if (!(*(unsigned short*)(e + 0x30) & 0x2000))
+                    RemoveEntryExit_4428b0(idx);
+                else
+                    *(unsigned short*)(e + 0x30) |= 0x8000;
+            }
+            break;
+        }
+        }
+    }
+}
+
 // the entity's rw object (atomic or clump) from its model: frame from the matrix, atomic / animated
 // clump setup, model ref and lod
 // 0x543600
@@ -466,6 +541,56 @@ void CEntity::CreateRwObject() {
         flags |= 0x10000000;
 }
 
+// takes rw as the entity's rw object (when the entity uses one, flag 0x80): matrix from its frame,
+// animated clump setup, model ref, lod, 2d effects
+// 0x5437b0
+void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
+    if (!((char)m_flags < 0))
+        return;
+    m_rwObject = rw;
+    if (!rw)
+        return;
+    if (updateMatrix) {
+        if (!m_matrix) {
+            AllocateMatrix();
+            m_placement.UpdateMatrix(m_matrix);
+        }
+        m_matrix->Func_5b1180((CMatrix*)(*(char**)((char*)m_rwObject + 4) + 0x10));
+    }
+    char* r = (char*)m_rwObject;
+    if (*r != 1 && *r == 2 && (*(unsigned short*)((char*)gModelInfos_543[m_modelIndex] + 0x12) & 0x100)) {
+        if ((m_typeStatus & 7) == 4) {
+            if (!((CPhysical*)this)->field_b4)
+                ((CPhysical*)this)->AddToMovingList();
+            Vfunc4(false);
+        } else {
+            void** n = (void**)PtrNodeDoubleAlloc_543(0xc);
+            if (n)
+                *n = this;
+            gAnimatedBuildings_543.AddItem(n);
+        }
+    }
+    gModelInfos_543[m_modelIndex]->AddRef();
+    field_28 = GetLodIndex_543(this);
+    Process2dEffects();
+}
+
+// drops the rw object without destroying it (model ref, lod, animated list, 2d effects)
+// 0x543890
+void CEntity::DetachFromRwObject() {
+    if (m_rwObject) {
+        ((CModelInfoRef_543*)gModelInfos_542[m_modelIndex])->RemoveRef();
+        RemoveTxdRef_543(field_28);
+        field_28 = 0;
+        char* mi = gModelInfos_542[m_modelIndex];
+        if (((CModelVirt_5439*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
+            (m_typeStatus & 7) != 4)
+            gAnimatedBuildings_c100cc.Remove(this);
+        Func_5434c0();
+    }
+    m_rwObject = 0;
+}
+
 // destroys the rw atomic (1) or clump (2) and drops the model's reference
 // 0x543910
 void CEntity::DeleteRwObject() {
@@ -492,7 +617,7 @@ void CEntity::DeleteRwObject() {
     if (((CModelVirt_5439*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
         (m_typeStatus & 7) != 4)
         gAnimatedBuildings_c100cc.Remove(this);
-    ((CEntity2_543*)this)->RemoveEscalatorsOrLights();
+    Func_5434c0();
     Func_734b90_543(this);
 }
 

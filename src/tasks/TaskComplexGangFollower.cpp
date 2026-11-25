@@ -68,4 +68,268 @@ CTask* CTaskComplexGangFollower::Clone() {
 }
 
 
+// ---- for 0x68b4e0
+#include "PedGroup.h"
+#include <new>
+void* Func_4e07c0_687(void* clump, int id); // 0x4e07c0 the clump's association
+struct CTaskMgrView_687 {
+    CTask* FindTaskByType(int type); // 0x6ad8f0
+    CTask* Func_6ad9d0(int slot);    // 0x6ad9d0
+    void Func_6adda0(CTask* t, int slot); // 0x6adda0 secondary
+};
+struct CIntelView_687 { int Func_61e170(); }; // 0x61e170
+struct CGoToPointView_687 { void Func_66a600(CVector* p, float r, bool force); }; // 0x66a600
+bool Func_4fa550(float a, float b, float eps); // 0x4fa550
+bool Func_686ed0();                       // 0x686ed0
+void RequestModel_408b00_687(int id, int flags); // 0x408b00
+void AddAnimBlockRef_4de140_687(int i);   // 0x4de140
+struct CAnimBlockView_687 { char pad[0x10]; char loaded; char pad_11[0xf]; }; // 0x20
+extern CAnimBlockView_687 gAnimBlocks_687[]; // 0xbd4b90
+extern unsigned g_c0fd74_687;             // 0xc0fd74 time (ms)
+struct CFxSystem_687 { void Func_4b1a50(CPed* ped, int bone); void Func_4b19f0(); }; // 0x4b1a50 attach, 0x4b19f0 play and kill
+struct CFxManager_687 { CFxSystem_687* Func_4b1200(const char* name, CVector* pos, void* matrix, bool a); }; // 0x4b1200
+extern CFxManager_687 gFxManager_b12650;  // 0xb12650
+int RandomRange_407320_687(int lo, int hi); // 0x407320
+struct CIkMgr_687 {
+    bool Func_635f30(CPed* ped);
+    void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9, int a10, char force); // 0x636750
+    void Func_636020(CPed* ped, int t); // 0x636020
+}; // 0x635f30
+extern CIkMgr_687 gIkMgr_687;             // 0xca21e0
+struct CPedView_687 {
+    CEntity* Func_5fc010(); // 0x5fc010 the held entity
+    bool Func_5fc190();     // 0x5fc190
+};
+CPed* Func_687150(CPed* ped, CPedGroup* g); // 0x687150 a partner in the group
+int Func_686dd0(CPed* ped, CEntity* held);  // 0x686dd0
+extern unsigned short gModelId_93ffb0_687;  // 0x93ffb0 CJ_BEAR_BOTTLE
+extern unsigned short gModelId_93ffb4_687;  // 0x93ffb4 CJ_CIGGY
+struct CEventRaw_687 { void* Func_686230(CPed* ped, int a); void Func_6862b0(); }; // 0x686230 ctor, 0x6862b0 dtor (an event offering a share)
+struct CEventGroupView_687 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
+struct CHandSignalView_687 { void Func_6bf910(int a0, int a1); }; // 0x6bf910
+// shortcut: placement stand-ins for ctors of classes still abstract in the task headers
+struct CStandStillInit_687 { CStandStillInit_687(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
+struct CShareInit_687 { CShareInit_687(CPed* partner, char a); };                     // 0x689a60 (0x30)
+struct CHandSignalAnimInit_687 { CHandSignalAnimInit_687(int a, int b, float c, int d); }; // 0x639f80 (0x20)
+struct CPlayHandSignalInit_687 { CPlayHandSignalInit_687(int a, float b); };          // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
+
+static inline CVector* Pos_687(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+static void Chat_687(CPed* ped, int r) {
+    static const short ids[] = { 0x2d, 0x2d, 0x2d, 0xa6, 0xa6, 0xa6, 0xa6, 0xa6, 0x18, 0xc9 };
+    if ((unsigned)r <= 9)
+        ped->Func_60bd00(ids[r], 0, 1.0f, 0, 0, 0);
+}
+
+// following the leader: keeps the follow-the-leader subtask's offset / target and anim speed in
+// step, streams the "gangs" anims, and now and then looks at, chats with or shares with others
+// 0x68b4e0
+void* CTaskComplexGangFollower::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    ped->field_474 &= ~0x400000u;
+    if (!field_10) {
+        if (field_8->Vfunc6(ped, 1, 0)) {
+            ped->field_478 &= ~0x10000u;
+            return 0;
+        }
+        return field_8;
+    }
+    if (field_8->GetTaskType() == 0x2c5)
+        return field_8;
+    char* walk = (char*)Func_4e07c0_687(ped->m_rwObject, 0);
+    CPed* leader = (CPed*)field_10;
+    int m = ((CIntelView_687*)leader->m_intelligence)->Func_61e170();
+    bool running = m == 4 || m == 6 || m == 7;
+    field_20 = Func_687420();
+    CVector* lp = Pos_687(leader);
+    CVector* pp = Pos_687(ped);
+    CVector d;
+    d.x = lp->x - pp->x;
+    d.y = lp->y - pp->y;
+    d.z = 0.0f;
+    float dist2 = d.y * d.y + d.x * d.x + 0.0f * 0.0f;
+    bool sync = false;
+    CTaskMgrView_687* tm = (CTaskMgrView_687*)((char*)ped->m_intelligence + 4);
+    if (field_8->GetTaskType() == 0x38b) {
+        bool stuck = *(int*)((char*)ped->m_intelligence + 0x274) > 8;
+        if (bit2) {
+            *(CVector*)((char*)field_8 + 0x44) = field_20;
+            *(float*)((char*)field_8 + 0x20) = 2.0f;
+            CTask* go = tm->FindTaskByType(0x384);
+            CTask* other = tm->FindTaskByType(0x38a);
+            if (go && !other) {
+                CVector* l = Pos_687((CEntity*)field_10);
+                CVector target;
+                target.x = l->x + field_20.x;
+                target.y = field_20.y + l->y;
+                target.z = field_20.z + l->z;
+                CVector* q = Pos_687(ped);
+                CVector rel;
+                rel.x = target.x - q->x;
+                rel.y = target.y - q->y;
+                rel.z = 0.0f;
+                if (running) {
+                    CMatrixLink* lm = ((CEntity*)field_10)->m_matrix;
+                    float s = -DotProduct(target, lm->up);
+                    s = DotProduct(*Pos_687(ped), lm->up) + s;
+                    if (0.0f > s) {
+                        float rm = rel.MagnitudeSqr();
+                        float r = *(float*)((char*)go + 0x18);
+                        if (!((r + 1.0f) * (r + 1.0f) < rm)) {
+                            target.x = lm->up.x * 2.0 + target.x;
+                            target.y = lm->up.y * 2.0 + target.y;
+                            target.z = lm->up.z * 2.0 + target.z;
+                            if (walk) {
+                                float sp = (float)(*(float*)(walk + 0x24) - 0.0125);
+                                if (sp < 0.85)
+                                    sp = 0.85f;
+                                *(float*)(walk + 0x24) = sp;
+                                sync = true;
+                            }
+                        } else if (walk) {
+                            float sp = *(float*)(walk + 0x24);
+                            ped->Func_5facb0(walk);
+                            float want = *(float*)(walk + 0x24);
+                            if (!Func_4fa550(sp, want, 0.013f)) {
+                                if (want < sp)
+                                    sp = (float)(sp - 0.0125);
+                                else
+                                    sp = (float)(sp + 0.0125);
+                            }
+                            *(float*)(walk + 0x24) = sp;
+                            sync = true;
+                        }
+                    }
+                }
+                ((CGoToPointView_687*)go)->Func_66a600(&target, 0.5f, 0);
+            }
+            if (stuck && 64.0f > dist2 && field_8->Vfunc6(ped, 1, 0)) {
+                field_20 = d;
+                void* mm = CTask::operator new(0x20);
+                return mm ? (CTask*)new (mm) CStandStillInit_687(500, 0, 0, 8.0f) : 0;
+            }
+        }
+    }
+    ped->field_478 = (ped->field_478 & ~0x10000u) | ((unsigned)sync << 16);
+    if (!bit0) {
+        if (Func_686ed0()) {
+            int i = GetAnimBlockIndex_687("gangs");
+            if (gAnimBlocks_687[i].loaded != 1) {
+                RequestModel_408b00_687(i + 0x63e7, 8);
+            } else {
+                AddAnimBlockRef_4de140_687(i);
+                bit0 = 1;
+            }
+        }
+    } else if (!Func_686ed0()) {
+        RemoveAnimBlockRef_687(GetAnimBlockIndex_687("gangs"));
+        bit0 = 0;
+    }
+    if (!field_c->field_2d0 && !bit3 && field_c->membership.CountMembers() > 3 && RandomRange_407320_687(0, 2000) == 500)
+        bit1 = 1;
+    if (field_48) {
+        if (field_49) {
+            field_40 = g_c0fd74_687;
+            field_49 = 0;
+        }
+        if ((unsigned)(field_44 + field_40) <= g_c0fd74_687 && ped->m_rwObject) {
+            void* mat = *(char**)((char*)ped->m_rwObject + 4) + 0x10;
+            if (mat) {
+                CVector v;
+                v.x = 0.0f;
+                v.y = 0.1f;
+                v.z = 0.0f;
+                CFxSystem_687* fx = gFxManager_b12650.Func_4b1200("exhale", &v, mat, 0);
+                if (fx) {
+                    fx->Func_4b1a50(ped, 5);
+                    fx->Func_4b19f0();
+                }
+                field_48 = 0;
+            }
+        }
+    }
+    if (!((CEntity*)ped)->Func_546c10())
+        return field_8;
+    if (!gIkMgr_687.Func_635f30(ped) && RandomRange_407320_687(0, 100) > 0x5f) {
+        float t = (float)RandomRange_407320_687(3000, 5000);
+        float fi = (float)RandomRange_407320_687(0, 8);
+        CPed* who = field_c->membership.members[(int)fi]; // 0x6120c0 inlined: index 7 is the leader
+        if (who == ped)
+            who = (CPed*)field_10;
+        if (who)
+            gIkMgr_687.Func_636750((int)"TaskGangFollower", ped, (int)who, (int)t, 5, 0, 1, 0.15f, 500, 3, 0);
+    }
+    if (!bit0 || ped->field_534 >= 6)
+        return field_8;
+    CEntity* held = ((CPedView_687*)ped)->Func_5fc010();
+    if (held) {
+        char* a1 = (char*)Func_4e07c0_687(ped->m_rwObject, 0x12b);
+        char* a2 = (char*)Func_4e07c0_687(ped->m_rwObject, 0x12c);
+        char* a3 = (char*)Func_4e07c0_687(ped->m_rwObject, 0x12d);
+        char* a4 = (char*)Func_4e07c0_687(ped->m_rwObject, 0x12e);
+        bool anim = a1 || a2 || a3 || a4;
+        if (anim) {
+            if (gIkMgr_687.Func_635f30(ped))
+                gIkMgr_687.Func_636020(ped, 250);
+            ped->field_474 |= 0x400000;
+            if ((a2 && 0.5f > *(float*)(a2 + 0x20)) || (!(a2 && 0.5f > *(float*)(a2 + 0x20)) && a4 && 0.5f > *(float*)(a4 + 0x20))) {
+                if (!field_48) {
+                    field_40 = g_c0fd74_687;
+                    field_44 = 0xa8c;
+                    field_48 = 1;
+                }
+            }
+        }
+        if (tm->FindTaskByType(0x4bb))
+            return field_8;
+        if (RandomRange_407320_687(0, 500) == 200) {
+            if (anim)
+                return field_8;
+            CPed* partner = Func_687150(ped, field_c);
+            if (!partner || ((CPedView_687*)partner)->Func_5fc010() || partner->m_weapons[partner->m_currentWeaponSlot].type)
+                return field_8;
+            int model = held->m_modelIndex;
+            if (model == gModelId_93ffb0_687) {
+                if (RandomRange_407320_687(0, 500) < 250)
+                    partner->Func_60bd00(0x18, 0, 1.0f, 0, 0, 0);
+                else
+                    ped->Func_60bd00(0x17, 0x5dc, 1.0f, 0, 0, 0);
+            } else if (model == gModelId_93ffb4_687) {
+                if (RandomRange_407320_687(0, 500) < 250)
+                    partner->Func_60bd00(0xc9, 0, 1.0f, 0, 0, 0);
+                else
+                    ped->Func_60bd00(0xc8, 0x5dc, 1.0f, 0, 0, 0);
+            }
+            char ev[0x40];
+            ((CEventRaw_687*)ev)->Func_686230(ped, 0);
+            ((CEventGroupView_687*)((char*)partner->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+            void* mm = CTask::operator new(0x30);
+            CTask* t = mm ? (CTask*)new (mm) CShareInit_687(partner, 1) : 0;
+            ((CEventRaw_687*)ev)->Func_6862b0();
+            return t;
+        }
+        if (RandomRange_407320_687(0, 100) == 50) {
+            CTask* hs = tm->FindTaskByType(0x133);
+            if (hs)
+                ((CHandSignalView_687*)hs)->Func_6bf910(Func_686dd0(ped, held), 0x34);
+        }
+        return field_8;
+    }
+    if (((CPedView_687*)ped)->Func_5fc190() || tm->Func_6ad9d0(4))
+        return field_8;
+    int r = RandomRange_407320_687(0, 500);
+    if ((unsigned)(r - 0x33) <= 4) {
+        void* mm = CTask::operator new(0x20);
+        CTask* t = mm ? (CTask*)new (mm) CHandSignalAnimInit_687(0x34, Func_686dd0(ped, 0), 4.0f, 0) : 0;
+        tm->Func_6adda0(t, 4);
+        if (ped->field_534 == 1)
+            Chat_687(ped, RandomRange_407320_687(0, 10));
+    } else if (r == 100 && ped->field_534 == 1) {
+        void* mm = CTask::operator new(0x18);
+        CTask* t = mm ? (CTask*)new (mm) CPlayHandSignalInit_687(-1, 4.0f) : 0;
+        tm->Func_6adda0(t, 4);
+        Chat_687(ped, RandomRange_407320_687(0, 10));
+    }
+    return field_8;
+}
+
 // 0x68b450 target: ??_GCTaskComplexGangFollower@@UAEPAXI@Z

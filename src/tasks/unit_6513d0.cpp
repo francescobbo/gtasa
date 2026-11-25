@@ -3,6 +3,12 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Placeable.h"
+struct CIntelView_651 { void* Func_61d440(char a); }; // 0x61d440
+struct CFacialView_651 { void Func_6c06f0(float a, float b); }; // 0x6c06f0
+void* Func_4de870_651(void* clump, int group, int id, float delta); // 0x4de870 blend
+void* Func_4e07c0_651(void* clump, int id);  // 0x4e07c0
+extern unsigned g_c0fd74_651; // 0xc0fd74
 
 class CUnk_6513d0 { // placeholder: class unknown (row 0x6513d0)
 public:
@@ -36,6 +42,48 @@ int Func_651510(short a0) {
 
 // 0x651590
 int CTaskSimpleStandStill::GetTaskType() { return 203; }
+
+// on the first call the timer starts and (on foot) the idle anim (3) is blended in, or the
+// facial task told to stop; then done when the timer ran out (unless looped), or with field_19
+// once the idle anim is almost fully blended in
+// 0x6515b0
+bool CTaskSimpleStandStill::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!field_14 && field_8 >= 0) {
+        field_c = g_c0fd74_651;
+        field_10 = field_8;
+        field_14 = 1;
+        if (!(ped->field_46c & 0x100)) {
+            ped->Func_5faca0(1);
+            ped->field_538 = 1;
+            CIntelView_651* in = (CIntelView_651*)ped->m_intelligence;
+            if ((ped->field_46c & 0x4000000) && in->Func_61d440(0))
+                ((CFacialView_651*)((CIntelView_651*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
+            else
+                Func_4de870_651(ped->m_rwObject, ped->m_animGroup, 3, field_1c);
+            if (ped->m_playerData)
+                *(float*)(ped->m_playerData + 0x14) = 0.0f;
+        }
+    }
+    if ((ped->field_46c & 0x4000000) && ((CIntelView_651*)ped->m_intelligence)->Func_61d440(0))
+        ((CFacialView_651*)((CIntelView_651*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
+    else
+        ped->Func_5faca0(1);
+    if (field_19) {
+        void* a = Func_4e07c0_651(ped->m_rwObject, 3);
+        if (a && *(float*)((char*)a + 0x18) > 0.99000001f)
+            return true;
+    }
+    if (!field_18 && field_14) {
+        if (field_15) {
+            field_c = g_c0fd74_651;
+            field_15 = 0;
+        }
+        if ((unsigned)(field_10 + field_c) <= g_c0fd74_651)
+            return 1;
+    }
+    return 0;
+}
 
 // 0x6517c0
 CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(char a0) { field_8 = a0; }

@@ -19,6 +19,7 @@ extern CUnk_bd6f60_50e g_bd6f60_50e; // 0xbd6f60
 class CUnk_50e9b7 { // placeholder: class unknown (row 0x50e9b7)
 public:
     void Func_50e9c0();
+    void Func_50e9f0();
     void Func_50ea50();
     char pad_0[0x7f];
     char field_7f; // +0x7f
@@ -35,6 +36,11 @@ void CUnk_50e9b7::Func_50e9c0() {
     if (!g_93c998_50e.Func_512dd0())
         g_bd6f60_50e.Func_4e2cb0(0x8f, 5);
 }
+
+struct CAESoundManager_50e { void Func_4fbc00(void* entity, bool stopNow); }; // 0x4fbc00 (cancels the entity's sounds)
+extern CAESoundManager_50e gSoundManager_50e; // 0xbf2278
+// 0x50e9f0
+void CUnk_50e9b7::Func_50e9f0() { gSoundManager_50e.Func_4fbc00(this, 1); }
 
 // 0x50ea50
 void CUnk_50e9b7::Func_50ea50() {

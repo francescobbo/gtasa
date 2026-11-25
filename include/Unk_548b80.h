@@ -6,6 +6,7 @@
 struct CUnk_549a70 { // 0x28 bytes
     CUnk_549a70();  // 0x549a70
     void Func_54a290(); // 0x54a290 per-frame update of an active record (flags bit 0)
+    void Func_549220(); // 0x549220 puts it out: inactive, its fx stopped, unlinked from its entity
     ~CUnk_549a70(); // 0x548b60 (empty; defined out of line in unit_5483f0.cpp)
     unsigned char flags; // +0x0 bits 2, 4 set by the ctor; 0, 1, 3 cleared
     char pad_1;
@@ -25,6 +26,8 @@ public:
     CUnk_bff250() { Init(); }
     void Init(); // 0x548b80: every record reset, field_960 = 999999
     void Func_54ac90(); // 0x54ac90 per-frame update (partly written, see unit_5483f0.cpp)
+    void Func_549280(float x, float y, float z, float r); // 0x549280 puts out the records within r
+    CUnk_549a70* Func_548eb0(CVector* pos, bool skip8, bool skip2); // 0x548eb0 nearest active record in 2d (not on a ped)
     CUnk_549a70 records[60]; // +0x0
     int field_960;           // +0x960
 };

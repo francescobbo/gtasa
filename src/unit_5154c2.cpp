@@ -57,6 +57,45 @@ char* GetPad(int i);             // 0x550530 (unit_5483f0.cpp; returns the 0x134
 extern int gField_c0fd74;        // 0xc0fd74: a time (copied to pad 0 +0x120)
 class CClass_93f2d0 { public: void Func_516700(bool a); };
 
+// 8-byte entry of the 16-entry list at 0xbfc040 (ctor 0x515960, empty dtor 0x515970)
+struct CListEntry_515 {
+    CListEntry_515() { p = 0; b4 = 0; b5 = 0; }
+    ~CListEntry_515() {}
+    char* p;          // +0x0 an entity (its +0x40 flags are read)
+    unsigned char b4; // +0x4
+    unsigned char b5; // +0x5
+};
+struct CList_515 {
+    CList_515() {
+        for (int i = 0; i < 16; i++) {
+            e[i].p = 0;
+            e[i].b4 = 0;
+            e[i].b5 = 0;
+        }
+    }
+    int Func_515a70();
+    CListEntry_515 e[16];
+};
+CList_515* Func_515ab0();
+extern CList_515* g_bfc040_515; // 0xbfc040
+// entries with an entity whose +0x40 flag 0x100 is clear and both bytes 0
+// 0x515a70
+int CList_515::Func_515a70() {
+    int n = 0;
+    for (int i = 0; i < 16; i++)
+        if (e[i].p && !e[i].b4 && !e[i].b5 && !(*(unsigned*)(e[i].p + 0x40) & 0x100))
+            n++;
+    return n;
+}
+
+// the list, created on first use
+// 0x515ab0
+CList_515* Func_515ab0() {
+    if (!g_bfc040_515)
+        g_bfc040_515 = new CList_515;
+    return g_bfc040_515;
+}
+
 // 0x515c20
 int CUnk_5154c2::Func_515c20(int a0, int a1) { return Func_515b40(a0, 0, a1); }
 

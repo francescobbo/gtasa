@@ -95,6 +95,9 @@ public:
     int Vfunc3();
     bool Vfunc15();
     char pad_c[0x8];
+    CEvent* Clone(); // 0x4bf8b0
+    bool Vfunc5(void* p); // 0x4b4870
+    bool TakesPriorityOver(CEvent* other); // 0x4b4840
     CReferenced* field_14; // +0x14
 };
 
@@ -104,6 +107,8 @@ public:
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    CEvent* Clone(); // 0x4c0820
+    bool Vfunc5(void* p); // 0x4b96f0
     CReferenced* field_c; // +0xc
 };
 
@@ -126,6 +131,8 @@ public:
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    CEvent* Clone(); // 0x4c06b0
+    bool Vfunc5(void* p); // 0x4b9180
     CReferenced* field_c; // +0xc
     CReferenced* field_10; // +0x10
 };
@@ -138,6 +145,14 @@ public:
     int Vfunc3();
     float Vfunc12();
     bool Vfunc15();
+    bool Vfunc5(void* p); // 0x4bb140
+    bool Vfunc6(void* p); // 0x4bb470
+    bool Vfunc7(); // 0x4b52c0
+    void Vfunc8(void* p); // 0x4baff0
+    void* Vfunc10(); // 0x4b52a0
+    bool TakesPriorityOver(CEvent* other); // 0x4b5330
+    bool Vfunc13(void* p); // 0x4b5310
+    CEvent* CloneEditable(); // 0x4bde10
     CReferenced* field_14; // +0x14
 };
 
@@ -156,6 +171,8 @@ public:
     int Vfunc3();
     void* Vfunc10();
     float Vfunc12();
+    bool Vfunc5(void* p); // 0x4bc3b0
+    CEvent* CloneEditable(); // 0x4bf9e0
     CReferenced* field_14; // +0x14
 };
 
@@ -168,6 +185,7 @@ public:
     int GetEventPriority();
     int Vfunc3();
     bool Vfunc5(void* p);
+    CEvent* Clone(); // 0x4bf9a0
     bool field_c; // +0xc, ctor argument
     char pad_d[0x3];
     int field_10; // +0x10, ctor argument or g_c0fd74
@@ -189,6 +207,9 @@ public:
     int Vfunc3();
     void* Vfunc10();
     float Vfunc12();
+    bool Vfunc5(void* p); // 0x4b4b90
+    bool Vfunc6(void* p); // 0x4b4bc0
+    CEvent* CloneEditable(); // 0x4bf930
     CReferenced* field_14; // +0x14
     CReferenced* field_18; // +0x18
 };
@@ -208,6 +229,8 @@ public:
     int GetEventPriority();
     int Vfunc3();
     bool TakesPriorityOver(CEvent* other);
+    bool Vfunc5(void* p); // 0x4b98c0
+    CEvent* CloneEditable(); // 0x4c08d0
     Vec3 field_14; // +0x14, ctor argument
 };
 
@@ -218,6 +241,9 @@ public:
     int GetEventPriority();
     int Vfunc3();
     float Vfunc12();
+    bool Vfunc5(void* p); // 0x4b95a0
+    void* Vfunc10(); // 0x4b95e0
+    CEvent* CloneEditable(); // 0x4c0790
     CReferenced* field_14; // +0x14
 };
 
@@ -244,6 +270,11 @@ public:
     int GetEventPriority();
     int Vfunc3();
     void* Vfunc10();
+    bool Vfunc5(void* p); // 0x4bcba0
+    bool Vfunc7(); // 0x4b8280
+    void Vfunc8(void* p); // 0x4b82a0
+    bool TakesPriorityOver(CEvent* other); // 0x4b8070
+    CEvent* CloneEditable(); // 0x4c03d0
     CReferenced* field_14; // +0x14
 };
 
@@ -256,6 +287,11 @@ public:
     void Vfunc8(void* p);
     void* Vfunc10();
     bool Vfunc15();
+    bool Vfunc5(void* p); // 0x4ba880
+    bool Vfunc7(); // 0x4b4040
+    bool TakesPriorityOver(CEvent* other); // 0x4b3fa0
+    float Vfunc12(); // 0x4b3ef0
+    CEvent* CloneEditable(); // 0x4bf690
     CReferenced* field_14; // +0x14
 };
 
@@ -296,6 +332,8 @@ public:
     int GetEventPriority();
     int Vfunc3();
     float Vfunc12();
+    CEvent* Clone(); // 0x4c05a0
+    bool Vfunc5(void* p); // 0x4b8c30
     Vec3 field_c; // +0xc, ctor argument
     Vec3 field_18; // +0x18, ctor argument
 };
@@ -319,6 +357,8 @@ public:
     int GetEventPriority();
     int Vfunc3();
     bool TakesPriorityOver(CEvent*);
+    CEvent* Clone(); // 0x4c05f0
+    bool Vfunc5(void* p); // 0x4b8ce0
     float field_c; // +0xc, ctor argument
 };
 
@@ -339,6 +379,9 @@ public:
     bool Vfunc7();
     float Vfunc12();
     char pad_c[0x24];
+    CEvent* Clone(); // 0x4c0330
+    bool Vfunc5(void* p); // 0x4b77d0
+    void Vfunc8(void* p); // 0x4bcb40
     CReferenced* field_30; // +0x30
     char pad_34[0x4];
     CReferenced* field_38; // +0x38
@@ -411,6 +454,8 @@ public:
     int Vfunc3();
     bool TakesPriorityOver(CEvent* other);
     char pad_c[0x8];
+    CEvent* Clone(); // 0x4bf830
+    bool Vfunc5(void* p); // 0x4b4630
     CReferenced* field_14; // +0x14
 };
 
@@ -451,6 +496,8 @@ public:
 
 class CEventPedCollisionWithPlayer : public CEventPedCollisionWithPed { // vtable 0x8b7664
 public:
+    CEventPedCollisionWithPlayer(short a, float b, CReferenced* ped, CVector* v1, CVector* v2, short c, short d); // 0x61aec0
+    CEvent* Clone(); // 0x61af20
     int GetEventType();
 };
 
@@ -462,6 +509,8 @@ public:
     int Vfunc3();
     void* Vfunc10();
     float Vfunc12();
+    bool Vfunc5(void* p); // 0x4b6460
+    CEvent* CloneEditable(); // 0x4bfe00
     CReferenced* field_14; // +0x14
     CReferenced* field_18; // +0x18
 };
@@ -472,6 +521,8 @@ public:
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    CEvent* Clone(); // 0x4c0070
+    bool Vfunc5(void* p); // 0x4b6a90
     CReferenced* field_c; // +0xc
 };
 
@@ -481,11 +532,15 @@ public:
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    CEvent* Clone(); // 0x4c00f0
+    bool Vfunc5(void* p); // 0x4b6ba0
     CReferenced* field_c; // +0xc
 };
 
 class CEventPlayerCollisionWithPed : public CEventPedCollisionWithPed { // vtable 0x8b76ac
 public:
+    CEventPlayerCollisionWithPed(short a, float b, CReferenced* ped, CVector* v1, CVector* v2, short c, short d); // 0x61afe0
+    CEvent* Clone(); // 0x61b040
     int GetEventType();
 };
 
@@ -516,11 +571,15 @@ public:
 
 class CEventPotentialGetRunOver : public CEventEditableResponse { // vtable 0x8a4934
 public:
+    CEventPotentialGetRunOver(class CVehicle* v); // 0x4b59d0
     ~CEventPotentialGetRunOver();
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
     float Vfunc12();
+    bool Vfunc5(void* p); // 0x4b5b00
+    void* Vfunc10(); // 0x4b5a60
+    CEvent* CloneEditable(); // 0x4bfb00
     CReferenced* field_14; // +0x14
 };
 
@@ -531,6 +590,8 @@ public:
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    bool Vfunc5(void* p); // 0x4bf270
+    CEvent* CloneEditable(); // 0x4c08a0
     Vec3 field_14; // +0x14, ctor argument
     float field_20; // +0x20, ctor argument
     float field_24; // +0x24, from field_20 in 3 steps, +0.35
@@ -544,6 +605,8 @@ public:
     int GetEventPriority();
     int Vfunc3();
     bool TakesPriorityOver(CEvent* other);
+    bool Vfunc5(void* p); // 0x4bc4e0
+    CEvent* CloneEditable(); // 0x4bfc30
     CReferenced* field_14; // +0x14
 };
 
@@ -570,6 +633,8 @@ public:
     int GetEventPriority();
     int Vfunc3();
     bool TakesPriorityOver(CEvent* other);
+    bool Vfunc5(void* p); // 0x4b5c60
+    CEvent* CloneEditable(); // 0x4bfb90
     CReferenced* field_14; // +0x14
 };
 
@@ -580,6 +645,8 @@ public:
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    CEvent* Clone(); // 0x4bfea0
+    bool Vfunc5(void* p); // 0x4b6510
 };
 
 class CTask;
@@ -627,6 +694,8 @@ public:
     int GetEventPriority();
     int Vfunc3();
     void* Vfunc10();
+    bool Vfunc5(void* p); // 0x4b6770
+    CEvent* CloneEditable(); // 0x4bff60
     CReferenced* field_14; // +0x14
 };
 
@@ -656,6 +725,10 @@ public:
     int GetEventType();
     int Vfunc3();
     bool Vfunc15();
+    int   GetEventPriority(); // 0x4b8f20
+    CEvent* Clone(); // 0x4c0630
+    bool Vfunc5(void* p); // 0x4b8ea0
+    bool TakesPriorityOver(CEvent* other); // 0x4b8ed0
     CReferenced* field_c; // +0xc
 };
 
@@ -667,6 +740,8 @@ public:
     int Vfunc3();
     bool TakesPriorityOver(CEvent* other);
     char pad_c[0x8];
+    CEvent* Clone(); // 0x4bf730
+    bool Vfunc5(void* p); // 0x4baab0
     CReferenced* field_14; // +0x14
 };
 
@@ -676,6 +751,10 @@ public:
     int GetEventPriority();
     int Vfunc3();
     float Vfunc12();
+    bool Vfunc5(void* p); // 0x4b9320
+    bool Vfunc7(); // 0x4b93c0
+    void Vfunc8(void* p); // 0x4bcd90
+    void* Vfunc10(); // 0x4b93a0
     CReferenced* field_14; // +0x14
     CReferenced* field_18; // +0x18
 };
@@ -696,6 +775,8 @@ public:
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    CEvent* Clone(); // 0x4c0490
+    bool Vfunc5(void* p); // 0x4b86f0
     CReferenced* field_c; // +0xc
 };
 
@@ -706,6 +787,10 @@ public:
     int GetEventPriority();
     int Vfunc3();
     float Vfunc12();
+    CEvent* Clone(); // 0x4bfd70
+    bool Vfunc5(void* p); // 0x4b6270
+    bool Vfunc7(); // 0x4ba1d0
+    void Vfunc8(void* p); // 0x4ba200
     CReferenced* field_c; // +0xc
     CReferenced* field_10; // +0x10
 };
@@ -717,6 +802,8 @@ public:
     int GetEventPriority();
     int Vfunc3();
     float Vfunc12();
+    bool Vfunc5(void* p); // 0x4bcc90
+    CEvent* CloneEditable(); // 0x4c0510
     CReferenced* field_14; // +0x14
 };
 
@@ -726,6 +813,8 @@ public:
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
+    bool Vfunc5(void* p); // 0x4b7570
+    CEvent* CloneEditable(); // 0x4c02a0
     CReferenced* field_14; // +0x14
 };
 

@@ -2,7 +2,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 class CUnk_5420c3_2;
 extern CUnk_5420c3_2* g_b12818[]; // 0xb12818
-void Func_5f2cd0(int); // 0x5f2cd0
+void Func_5f2cd0(char* atomic, int a); // 0x5f2cd0
 void Func_5f2dc0(int); // 0x5f2dc0
 extern float g_c0fd4c; // 0xc0fd4c
 extern char g_b12810; // 0xb12810
@@ -32,7 +32,7 @@ public:
 };
 
 // 0x5420d0
-void Func_5420d0(int a0) { Func_5f2cd0(a0); }
+void Func_5420d0(char* a0, int a1) { Func_5f2cd0(a0, a1); } // both arguments passed on (tail jump)
 
 // 0x5420e0
 void Func_5420e0(int a0) { Func_5f2dc0(a0); }

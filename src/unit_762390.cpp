@@ -18,6 +18,48 @@ extern float gAmbientCol_76b[4];  // 0xd13c2c
 extern char* gPointLights_d13c48[6]; // 0xd13c48
 extern int gNumPointLights_d13c60;   // 0xd13c60
 void RpLightSetColor_76b(void* light, const float* rgba); // 0x786280
+extern int gCurrArea_762;               // 0xbffbe4
+extern float gPointLightStrength_d13bd4[6]; // 0xd13bd4
+void* RwMatrixUpdate_762(void* m);       // 0x8260c0
+void* RwFrameUpdateObjects_762(void* f); // 0x825120
+// uses one of the 4 directional extra lights (6 inside interiors) for a light from direction (dx dy dz)
+// of colour (r g b): a free one, else the weakest weaker than this one
+// 0x7626b0
+void AddDirectionalLight_7626b0(void* world, float dx, float dy, float dz, float r, float g, float b) {
+    float col[4];
+    col[0] = r;
+    col[1] = g;
+    float m = r;
+    if (!(r > g))
+        m = g;
+    float strength = m > b ? m : b;
+    int best = -1;
+    int max = gCurrArea_762 ? 6 : 4;
+    int slot = gNumPointLights_d13c60;
+    if (slot >= max) {
+        float least = strength;
+        for (int i = 0; i < max; i++)
+            if (gPointLightStrength_d13bd4[i] < least) {
+                least = gPointLightStrength_d13bd4[i];
+                best = i;
+            }
+        slot = best;
+    }
+    if (slot < 0)
+        return;
+    col[2] = b;
+    RpLightSetColor_76b(gPointLights_d13c48[slot], col);
+    char* f = *(char**)(gPointLights_d13c48[slot] + 4);
+    *(float*)(f + 0x30) = -dx;
+    *(float*)(f + 0x34) = -dy;
+    *(float*)(f + 0x38) = -dz;
+    RwMatrixUpdate_762(f + 0x10);
+    RwFrameUpdateObjects_762(f);
+    gPointLights_d13c48[slot][2] = 1;
+    gPointLightStrength_d13bd4[slot] = strength;
+    gNumPointLights_d13c60 = gNumPointLights_d13c60 + 1 < max ? gNumPointLights_d13c60 + 1 : max;
+}
+
 // the six point lights off
 // 0x762880
 void Func_762880() {
@@ -79,6 +121,27 @@ void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
             *(int*)(l + 0x30) = sz;
         }
     }
+}
+
+extern float gDirCol_d13c0c[3];    // 0xd13c0c
+extern float gAmbCol2_d13c1c[3];   // 0xd13c1c
+extern float gDirColOut_d13bec[4]; // 0xd13bec
+extern float gAmbColOut_d13bfc[4]; // 0xd13bfc
+extern float gTcAmbBase_c0d048[3]; // 0xc0d048 (b, g, r order: +0 used for blue)
+// lights scaled by f: directional = colour * f, ambient = time-cycle base + colour * f
+// 0x762c40
+void SetLightsWithScale_762c40(float f) {
+    gAmbColOut_d13bfc[0] = gAmbCol2_d13c1c[0] * f;
+    gAmbColOut_d13bfc[1] = gAmbCol2_d13c1c[1] * f;
+    gAmbColOut_d13bfc[2] = gAmbCol2_d13c1c[2] * f;
+    gDirColOut_d13bec[0] = gDirCol_d13c0c[0] * f;
+    gDirColOut_d13bec[1] = gDirCol_d13c0c[1] * f;
+    gDirColOut_d13bec[2] = f * gDirCol_d13c0c[2];
+    gAmbColOut_d13bfc[0] = gTcAmbBase_c0d048[2] + gAmbColOut_d13bfc[0];
+    gAmbColOut_d13bfc[1] = gTcAmbBase_c0d048[1] + gAmbColOut_d13bfc[1];
+    gAmbColOut_d13bfc[2] = gTcAmbBase_c0d048[0] + gAmbColOut_d13bfc[2];
+    RpLightSetColor_76b(gAmbientLight_76b, gAmbColOut_d13bfc);
+    RpLightSetColor_76b(gDirLight_76b, gDirColOut_d13bec);
 }
 
 #include "StaticObjects.h"

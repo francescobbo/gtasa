@@ -3,5 +3,64 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 
+// CTaskComplexSunbathe's ctor on a view (the class is abstract here; vtable 0x8b8fe8 stored as the original)
+#include "Referenced.h"
+extern char gVtbl_CTaskComplexSunbathe_8b8fe8[]; // 0x8b8fe8
+void* FindAnimBlock_654(const char* name);       // 0x4dda70
+int GetAnimBlockIndex_654(const char* name);     // 0x4ddac0
+struct CSunbatheView_654 {
+    void Ctor_639a30();                                       // 0x639a30 CTaskComplex ctor
+    CSunbatheView_654* Init(CReferenced* towel, unsigned char b); // 0x6542a0
+    void* vtbl;        // +0x0
+    void* parent;      // +0x4
+    void* sub;         // +0x8
+    unsigned char field_c; // +0xc
+    char field_d[4];   // +0xd (one dword cleared)
+    char pad_11[3];
+    int field_14;      // +0x14
+    int field_18;      // +0x18
+    short field_1c;    // +0x1c
+    char pad_1e[6];
+    void* beachBlock;  // +0x24
+    void* sunbatheBlock; // +0x28
+    int beachIndex;    // +0x2c
+    int sunbatheIndex; // +0x30
+    CReferenced* towel; // +0x34
+};
+// 0x6542a0
+CSunbatheView_654* CSunbatheView_654::Init(CReferenced* t, unsigned char b) {
+    Ctor_639a30();
+    field_c = b;
+    vtbl = gVtbl_CTaskComplexSunbathe_8b8fe8;
+    *(int*)field_d = 0;
+    field_14 = 0;
+    field_18 = 0;
+    field_1c = 0;
+    towel = t;
+    if (t) {
+        t->AddReference(&towel);
+        ((char*)towel)[0x13c] = 5;
+    }
+    beachBlock = FindAnimBlock_654("beach");
+    beachIndex = GetAnimBlockIndex_654("beach");
+    sunbatheBlock = FindAnimBlock_654("sunbathe");
+    sunbatheIndex = GetAnimBlockIndex_654("sunbathe");
+    return this;
+}
+
 // 0x654350
 int CTaskComplexSunbathe::GetTaskType() { return 417; }
+
+extern unsigned char gClockHours_bfd4c7_654; // 0xbfd4c7
+extern unsigned short g_d0d06c_654;          // 0xd0d06c the weather type
+int Func_651510(short w);                    // 0x651510
+// sunbathing weather: 10:00 to 17:59 and a sunny weather type
+// 0x654450
+int Func_654450() {
+    if ((unsigned char)(gClockHours_bfd4c7_654 - 10) > 7)
+        return 0;
+    unsigned short w = g_d0d06c_654;
+    if (w == 1 || w == 3 || w == 0xe || w == 5 || w == 0xa || w == 0x12 || Func_651510(w))
+        return 1;
+    return 0;
+}

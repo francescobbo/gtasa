@@ -8,6 +8,8 @@
 #include "AEVorbisDecoder.h"
 #include "StreamXorTransform.h"
 #include "AEUserTracks.h"
+#include "AEAudioEntity.h"
+#include "AESound.h"
 
 class CUnk_4e9ad7 { // stream pack / track tables (reads AUDIO\CONFIG\STRMPAKS.DAT, TRAKLKUP.DAT; 0x1fa4 bytes)
 public:
@@ -30,6 +32,7 @@ public:
     void  Stop();                                    // 0x4fe7b0
     void  Resume();                                  // 0x4fe410
     DWORD Wait();                                    // 0x4fe440
+    void  PlayTrack(int track, int next, int startMs, char flag, char user, char nextUser); // 0x4fe450
     bool  Initialise(CAEStreamingChannel* channel);  // 0x4feb60
     CAEStreamingDecoder* OpenTrack(int track, bool user);
     void  CacheStatus();
@@ -75,6 +78,25 @@ void CStreamThread::Resume() {
 // WaitForSingleObject(INFINITE) on the thread.
 // 0x4fe440
 DWORD CStreamThread::Wait() { return WaitForSingleObject(m_hThread, INFINITE); }
+
+bool Func_4f32c0(int track); // 0x4f32c0 (true: the track is not to be played)
+// queues a play request for the thread (stopping a channel that still reports -2)
+// 0x4fe450
+void CStreamThread::PlayTrack(int track, int next, int startMs, char flag, char user, char nextUser) {
+    if (Func_4f32c0(track))
+        return;
+    EnterCriticalSection(&m_lock);
+    if (m_pChannel->GetPlayTime() == -2)
+        m_pChannel->Stop();
+    m_nNextTrack = next;
+    m_nStartMs = startMs;
+    m_nTrack = track;
+    m_nPlayFlag = flag;
+    m_bUserTrack = user;
+    m_bNextUserTrack = nextUser;
+    m_bRequest = true;
+    LeaveCriticalSection(&m_lock);
+}
 
 inline CAEStreamingDecoder* CStreamThread::OpenTrack(int track, bool user) {
     if (user)
@@ -229,3 +251,56 @@ void CStreamXorTransform::Apply(void* buf, unsigned size, unsigned pos) {
     for (unsigned i = 0; i < size; i++)
         p[i] ^= m_key[(pos + i) % 16];
 }
+
+#define TWIN_B(o) (*(unsigned char*)((char*)this + (o)))
+#define TWIN_S(o) (*(short*)((char*)this + (o)))
+#define TWIN_P(o) (*(CAESound_4fb**)((char*)this + (o)))
+// 0x4fecb0
+void CAETwinLoopSoundEntity::Initialise(short bank, short sfx1, short sfx2, CAEAudioEntity* parent, short a4,
+                                        short a5, short a6, short a7) {
+    TWIN_S(0x7e) = sfx1;
+    TWIN_S(0x7c) = bank;
+    *(CAEAudioEntity**)((char*)this + 0x84) = parent;
+    TWIN_S(0x80) = sfx2;
+    TWIN_S(0x8e) = a4;
+    TWIN_S(0x90) = a5;
+    TWIN_S(0x8a) = -1;
+    field_a0 = 0;
+    field_a4 = 0;
+    TWIN_S(0x8c) = -1;
+    TWIN_S(0x9a) = a6;
+    TWIN_B(0x98) = 1;
+    TWIN_S(0x9c) = a7;
+    field_88 = 1;
+}
+
+// 0x4fed70
+void CAETwinLoopSoundEntity::StopSoundAndForget() {
+    if (field_a0) {
+        TWIN_P(0xa0)->StopSoundAndForget();
+        field_a0 = 0;
+    }
+    if (field_a4) {
+        TWIN_P(0xa4)->StopSoundAndForget();
+        field_a4 = 0;
+    }
+    field_88 = 0;
+}
+
+// the position of both sounds, the volume of the one playing, the speed of both
+// 0x4fedc0
+void CAETwinLoopSoundEntity::Update(CVector pos, float volume, float speed) {
+    if (field_a0) {
+        TWIN_P(0xa0)->SetPosition(pos.x, pos.y, pos.z);
+        if (TWIN_B(0x98))
+            *(float*)((char*)TWIN_P(0xa0) + 0x14) = volume;
+        *(float*)((char*)TWIN_P(0xa0) + 0x1c) = speed;
+    }
+    if (field_a4) {
+        TWIN_P(0xa4)->SetPosition(pos.x, pos.y, pos.z);
+        if (!TWIN_B(0x98))
+            *(float*)((char*)TWIN_P(0xa4) + 0x14) = volume;
+        *(float*)((char*)TWIN_P(0xa4) + 0x1c) = speed;
+    }
+}
+

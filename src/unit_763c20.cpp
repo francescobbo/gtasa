@@ -213,6 +213,8 @@ create:
 
 // Growable lists (CList_764a50 above), starting with room for 16 ints.
 struct CEntry_d13e58 {
+    IDirect3DIndexBuffer9* TakeBest(int n);
+    void Grow(int n); // 0x764420
     int          field_0; // +0x0: 0x65
     int          field_4; // +0x4: 100 * (index + 1); 0 for the last
     CList_764a50 list;    // +0x8
@@ -224,6 +226,31 @@ extern int           gField_d13c7c;      // 0xd13c7c
 extern int           gField_d13c80;      // 0xd13c80
 extern CList_764a50  gList_d13c84;       // 0xd13c84
 extern CEntry_d13e58 gEntries_d13e58[17]; // 0xd13e58
+
+// the pooled index buffer with the smallest size of at least n indices (removed from the pool)
+// 0x764360
+IDirect3DIndexBuffer9* CEntry_d13e58::TakeBest(int n) {
+    unsigned best = 0x7fffffff;
+    int bi = -1;
+    unsigned need = n * 2;
+    for (int i = list.count; i != 0;) {
+        IDirect3DIndexBuffer9* b = (IDirect3DIndexBuffer9*)list.data[i - 1];
+        i--;
+        D3DINDEXBUFFER_DESC d;
+        b->GetDesc(&d);
+        if (d.Size < best && d.Size >= need) {
+            best = d.Size;
+            bi = i;
+        }
+    }
+    if (bi == -1)
+        return 0;
+    IDirect3DIndexBuffer9* r = (IDirect3DIndexBuffer9*)list.data[bi];
+    int c = --list.count;
+    if (c > 0 && c != bi)
+        list.data[bi] = list.data[c];
+    return r;
+}
 
 extern int gTexPoolCursor_d13ff0; // 0xd13ff0
 // releases up to n pooled textures, round robin over the pools
@@ -250,6 +277,34 @@ void Func_7646e0(int n) {
     }
     gTexPoolCursor_d13ff0 = i;
 }
+// an index buffer for n indices: from the pool of its 100-index size class (or the best fitting big
+// one), else a new managed 16-bit one
+// 0x764880
+HRESULT CreateIndexBuffer_764880(int n, int unused, IDirect3DIndexBuffer9** out) {
+    int k = (n - 1) / 100;
+    int size = (k + 1) * 100;
+    if (k < 16) {
+        CEntry_d13e58* e = &gEntries_d13e58[k];
+        IDirect3DIndexBuffer9* b;
+        if (e->list.count) {
+            e->list.field_4--;
+            b = (IDirect3DIndexBuffer9*)e->list.data[--e->list.count];
+        } else
+            b = 0;
+        *out = b;
+        if (b) {
+            D3DINDEXBUFFER_DESC d;
+            b->GetDesc(&d);
+            return S_OK;
+        }
+    } else {
+        *out = gEntries_d13e58[16].TakeBest(size);
+        if (*out)
+            return S_OK;
+    }
+    return gDevice->CreateIndexBuffer(size * 2, D3DUSAGE_WRITEONLY, D3DFMT_INDEX16, D3DPOOL_MANAGED, out, 0);
+}
+
 
 extern int gPoolCursor_d13ff4; // 0xd13ff4
 // releases up to n pooled resources: the last list first, then the 16 others round robin
@@ -374,4 +429,38 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
         }
     }
     t->Release();
+}
+
+// gives an index buffer back to the pool of its size class (or the big one); with pooling off it is
+// released first and still pooled, as in the original
+// 0x764fd0
+void ReleaseIndexBuffer_764fd0(IDirect3DIndexBuffer9* b) {
+    if (!gField_94d86c)
+        b->Release();
+    D3DINDEXBUFFER_DESC d;
+    b->GetDesc(&d);
+    unsigned k = ((d.Size >> 1) - 1) / 100;
+    if (k < 16) {
+        CEntry_d13e58* e = &gEntries_d13e58[k];
+        int n = e->list.count;
+        e->list.field_4 += 1;
+        if (n >= e->list.capacity) {
+            e->Grow(e->list.capacity * 2);
+            n = e->list.count;
+            if (n >= e->list.capacity)
+                return;
+        }
+        e->list.data[n] = (int)b;
+        e->list.count += 1;
+    } else {
+        CEntry_d13e58* e = &gEntries_d13e58[16];
+        e->list.field_4 += 1;
+        if (e->list.count >= e->list.capacity) {
+            e->Grow(e->list.capacity * 2);
+            if (e->list.count >= e->list.capacity)
+                return;
+        }
+        e->list.data[e->list.count] = (int)b;
+        e->list.count += 1;
+    }
 }

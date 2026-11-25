@@ -1,8 +1,9 @@
 // units.txt row 0x701f84-0x702b60 (between CPlane and CQuadBike): ambient plane / helicopter generation.
 // Placeholder names; globals and layouts by offset.
 #include <stdlib.h>
+#include <math.h>
+#include "Vector.h"
 
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 extern unsigned gFrameCounter_702; // 0xc0fd40
 extern unsigned gTimeMs_702;       // 0xc0fd74
 extern char g_94b3e8_702;          // 0x94b3e8 (generation enabled)
@@ -29,6 +30,143 @@ bool Func_469de0_702();                     // 0x469de0
 bool Func_4449a0_702();                     // 0x4449a0
 void RequestModel_702(int id, int flags);   // 0x408b00
 
+// creation callees
+void FindPlaneCreationCoors_702(CVector* pos, CVector* dir, float* angle, float* speed, bool military); // 0x701f90
+void* VehicleNew_702(unsigned size);                // 0x71d270
+struct CAircraftCtor_702 { char* CtorHeli(int model, int createdBy); char* CtorPlane(int model, int createdBy); }; // 0x6f8a10, 0x6fdb00
+struct CAircraft_702 {
+    void SetPosn(CVector* p);                       // 0x4259e0
+    void Func_6f8990(float angle);                  // 0x6f8990
+    void SetMoveSpeed(float x, float y, float z);   // 0x443d90
+    void Func_41cc90(int a);                        // 0x41cc90
+    void Func_6ff9d0();                             // 0x6ff9d0
+};
+void Func_4314d0_702(char* v);                      // 0x4314d0
+void WorldAdd_702(char* e);                         // 0x57c410
+float* FindPlayerCoors_702(float* out, int n);      // 0x560ce0
+char* Func_57ff10_702(CVector a, CVector b);        // 0x57ff10
+char* Func_580060_702(CVector a, CVector b);        // 0x580060
+struct CEntityRef_702 { void RegisterReference(char** ref); }; // 0x568e60
+char* GetPedGroup_6139f0_702(char* ped);            // 0x6139f0
+struct CEvent_702 { void Ctor(char* veh, float r); void Dtor(); char d[0x1c]; }; // 0x4ba010, 0x4ba0b0
+struct CGroupEvents_702 { void Func_612ef0(CEvent_702* e); };  // 0x612ef0
+struct CEventGroup_702 { void Func_4b2b30(CEvent_702* e, int a); }; // 0x4b2b30
+struct CPedQ_702 { bool Func_5fb9a0(); };            // 0x5fb9a0
+void SetModelIsDeletable_702(int id);               // 0x40a060
+void SetModelTxdIsDeletable_702(int id);            // 0x40a0c0
+static CVector EntPos_702(char* e) { return *(*(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4)); }
+
+// the chosen aircraft created (heli 497: towards a ped or a vehicle's driver, with an event to them)
+static void CreateAircraft_702() {
+    CVector pos, dir;
+    float angle, speed;
+    if (gPlaneModel_cb9184 == 0x1f1) {
+        FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, false);
+        char* mem = (char*)VehicleNew_702(0xa18);
+        char* h = mem ? ((CAircraftCtor_702*)mem)->CtorHeli(gPlaneModel_cb9184, 1) : 0;
+        ((CAircraft_702*)h)->SetPosn(&pos);
+        ((CAircraft_702*)h)->Func_6f8990(angle);
+        Func_4314d0_702(h);
+        *(float*)(h + 0x84c) = 0.22f;
+        h[0x36] = (h[0x36] & 7) | 0x18;
+        WorldAdd_702(h);
+        *(float*)(h + 0x9b4) = angle;
+        h[0x3ba] = 0x26;
+        *(float*)(h + 0x9a8) = speed;
+        *(float*)(h + 0x9b0) = speed;
+        float sy = (float)(sinf(angle) * 0.6666666865348816);
+        float sx = (float)(cosf(angle) * 0.6666666865348816);
+        ((CAircraft_702*)h)->SetMoveSpeed(sx, sy, 0.0f);
+        h[0x42c] |= 0x40;
+        *(short*)(h + 0x4a6) = 0xff;
+        h[0x3d0] = 0x32;
+        ((CAircraft_702*)h)->Func_41cc90(1);
+        int r = rand() % 2;
+        if (r == 0) {
+            float pp[3];
+            float* q = FindPlayerCoors_702(pp, -1);
+            CVector qv;
+            qv.x = q[0];
+            qv.y = q[1];
+            qv.z = q[2];
+            char* t = Func_57ff10_702(EntPos_702(h), qv);
+            if (t) {
+                *(char**)(h + 0x41c) = t;
+                h[0x3ba] = 0x27;
+                ((CEntityRef_702*)t)->RegisterReference((char**)(h + 0x41c));
+                h[0x988] |= 2;
+                h[0x3db] |= 0xa0;
+            }
+        } else if (r == 1) {
+            float pp[3];
+            float* q = FindPlayerCoors_702(pp, -1);
+            CVector qv;
+            qv.x = q[0];
+            qv.y = q[1];
+            qv.z = q[2];
+            char* t = Func_580060_702(EntPos_702(h), qv);
+            if (t) {
+                h[0x3ba] = 0x27;
+                *(char**)(h + 0x41c) = t;
+                ((CEntityRef_702*)t)->RegisterReference((char**)(h + 0x41c));
+                h[0x988] |= 2;
+                h[0x3db] |= 0xa0;
+                char* g = GetPedGroup_6139f0_702(t);
+                if (g && g[0x2d0] != 1) {
+                    CEvent_702 ev;
+                    ev.Ctor(h, 200.0f);
+                    *(short*)(ev.d + 0xe) = 0x5e1;
+                    ((CGroupEvents_702*)(g + 0x30))->Func_612ef0(&ev);
+                    ev.Dtor();
+                } else if (!((CPedQ_702*)t)->Func_5fb9a0() && t[0x484] != 2 && *(int*)(t + 0x598) != 6) {
+                    CEvent_702 ev;
+                    ev.Ctor(h, 200.0f);
+                    *(short*)(ev.d + 0xe) = 0x38f;
+                    ((CEventGroup_702*)(*(char**)(t + 0x47c) + 0x68))->Func_4b2b30(&ev, 0);
+                    ev.Dtor();
+                }
+            }
+        }
+    } else {
+        bool mil = gPlaneModel_cb9184 == 0x241 || gPlaneModel_cb9184 == 0x250;
+        FindPlaneCreationCoors_702(&pos, &dir, &angle, &speed, mil);
+        char* mem = (char*)VehicleNew_702(0xa04);
+        char* pl = mem ? ((CAircraftCtor_702*)mem)->CtorPlane(gPlaneModel_cb9184, 1) : 0;
+        ((CAircraft_702*)pl)->SetPosn(&pos);
+        *(float*)(pl + 0x9a4) = angle;
+        ((CAircraft_702*)pl)->Func_6f8990(angle);
+        Func_4314d0_702(pl);
+        pl[0x36] = (pl[0x36] & 7) | 0x18;
+        WorldAdd_702(pl);
+        *(float*)(pl + 0x9b4) = angle;
+        *(float*)(pl + 0x9b8) = angle;
+        pl[0x3ba] = 0x24;
+        *(float*)(pl + 0x9a8) = speed;
+        *(float*)(pl + 0x9b0) = speed;
+        float sy = (float)(sinf(angle) * 0.6666666865348816);
+        float sx = (float)(cosf(angle) * 0.6666666865348816);
+        ((CAircraft_702*)pl)->SetMoveSpeed(sx, sy, 0.0f);
+        pl[0x42c] |= 0x40;
+        if (!mil && gPlaneModel_cb9184 != 0x208)
+            *(short*)(pl + 0x4a6) = 0x96;
+        else {
+            *(short*)(pl + 0x4a6) = 0x168;
+            if (mil)
+                *(unsigned*)(pl + 0x1c) &= ~1u;
+        }
+        if (gPlaneModel_cb9184 == 0x208) {
+            pl[0x3ba] = 0x3b;
+            *(short*)(pl + 0x86c) = 0;
+        }
+        ((CAircraft_702*)pl)->Func_6ff9d0();
+        ((CAircraft_702*)pl)->Func_41cc90(1);
+        SetModelIsDeletable_702(gPlaneModel_cb9184);
+        SetModelTxdIsDeletable_702(gPlaneModel_cb9184);
+    }
+    gLastPlaneTime_cb918c = gTimeMs_702;
+    gPlaneState_cb9188 = 0;
+}
+
 // player vehicle kind (0x70b040) 3 or 5
 static inline bool PlayerVehicleKind35_702() {
     if (!FindPlayerVehicle_702(-1, false))
@@ -53,7 +191,8 @@ void PlaneGeneration_702200() {
             RequestModel_702(gPlaneModel_cb9184, 8);
             return;
         }
-        gta_missing_at(0x702288, "ambient plane / police helicopter creation");
+        CreateAircraft_702();
+        return;
     }
     if (gCurrArea_702 != 0 || n >= 5 || Func_701910() || g_bd6f3e_702) {
         gLastPlaneTime_cb918c = gTimeMs_702;

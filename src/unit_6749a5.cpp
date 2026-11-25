@@ -207,6 +207,27 @@ void InitInteriorAnimOffsets_675fc0() {
     gSeatOffsetsDone_ca6410 = 1;
 }
 
+// a drive target (0x1c): position, radius -999.99 (unset), end time = now + time, two values
+struct CDriveTarget_676 {
+    CDriveTarget_676* Func_676300(CVector* pos, int time, int a, int b); // 0x676300
+    CVector pos;     // +0x0
+    float radius;    // +0xc
+    unsigned until;  // +0x10
+    int field_14;    // +0x14
+    int field_18;    // +0x18
+};
+extern float g_8ba1e0; // 0x8ba1e0 -999.99
+extern unsigned g_c0fd74_676; // 0xc0fd74
+// 0x676300
+CDriveTarget_676* CDriveTarget_676::Func_676300(CVector* p, int time, int a, int b) {
+    pos = *p;
+    radius = g_8ba1e0;
+    field_14 = a;
+    until = g_c0fd74_676 + time;
+    field_18 = b;
+    return this;
+}
+
 // 0x676340
 void Func_676340() {}
 

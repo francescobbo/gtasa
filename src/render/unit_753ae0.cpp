@@ -55,6 +55,191 @@ __declspec(noinline) void Func_753b70() { // the original jumps here from 0x7371
     g_ced224 = *(float*)(gRwEngineInstance + 0x1c);
 }
 
+extern CIm2DVertex gSpriteVerts_ced230[4]; // 0xced230
+extern float gFarClip_ccef28;              // 0xccef28
+extern float gNearClip_ccef2c;             // 0xccef2c
+extern int gScreenW_ca3db0_754;            // 0xca3db0
+extern int gScreenH_ca3db4_754;            // 0xca3db4
+int Im2DRenderPrimitive_754(int type, void* verts, int n); // 0x761d00
+static void ClipSpriteCoord_753(float& c, float& t, float half, float lim) {
+    if (c < 0.0f) {
+        t = c / half * -0.5f;
+        c = 0.0f;
+    }
+    if (lim < c) {
+        t = 1.0f - (c - lim) * 0.5f / half;
+        c = lim;
+    }
+}
+// a screen sprite (half sizes w, h) at camera depth z, optionally mirrored in u / v, clipped to the
+// screen with its texture coordinates adjusted
+// 0x753be0
+void DrawSprite_753be0(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+                               unsigned char b, short intensity, float recipz, unsigned char a, char flipU, char flipV) {
+    CIm2DVertex* v = gSpriteVerts_ced230;
+    float x0 = x - w, x1 = x - w, x2 = x + w, x3 = x + w;
+    float y0 = y - h, y1 = y + h, y2 = y + h, y3 = y - h;
+    float u0, u1, u2, u3, v0, v1, v2, v3;
+    if (!flipU) { u0 = 0.0f; u1 = 0.0f; u2 = 1.0f; u3 = 1.0f; }
+    else        { u0 = 1.0f; u1 = 1.0f; u2 = 0.0f; u3 = 0.0f; }
+    if (!flipV) { v0 = 0.0f; v3 = 0.0f; v1 = 1.0f; v2 = 1.0f; }
+    else        { v0 = 1.0f; v3 = 1.0f; v1 = 0.0f; v2 = 0.0f; }
+    float sw = (float)gScreenW_ca3db0_754;
+    float sh = (float)gScreenH_ca3db4_754;
+    ClipSpriteCoord_753(x0, u0, w, sw);
+    ClipSpriteCoord_753(y0, v0, h, sh);
+    ClipSpriteCoord_753(x1, u1, w, sw);
+    ClipSpriteCoord_753(y1, v1, h, sh);
+    ClipSpriteCoord_753(x2, u2, w, sw);
+    ClipSpriteCoord_753(y2, v2, h, sh);
+    ClipSpriteCoord_753(x3, u3, w, sw);
+    ClipSpriteCoord_753(y3, v3, h, sh);
+    float nearZ = *(float*)(gRwEngineInstance + 0x18);
+    float sz = gFarClip_ccef28 * (*(float*)(gRwEngineInstance + 0x1c) - nearZ) * (z - gNearClip_ccef2c) /
+                   ((gFarClip_ccef28 - gNearClip_ccef2c) * z) +
+               nearZ;
+    unsigned col = (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
+                   (b * intensity >> 8 & 0xff);
+    v[0].x = x0; v[0].y = y0; v[0].u = u0; v[0].v = v0;
+    v[1].x = x1; v[1].y = y1; v[1].u = u1; v[1].v = v1;
+    v[2].x = x2; v[2].y = y2; v[2].u = u2; v[2].v = v2;
+    v[3].x = x3; v[3].y = y3; v[3].u = u3; v[3].v = v3;
+    for (int i = 0; i < 4; i++) {
+        v[i].z = sz;
+        v[i].rhw = recipz;
+        v[i].color = col;
+    }
+    Im2DRenderPrimitive_754(5, gSpriteVerts_ced230, 4);
+}
+
+// a rotated screen sprite (half sizes w, h) at camera depth z, colour scaled by intensity / 256; closer
+// than 2.3 it dims, below 1.3 not drawn; skipped when wholly off screen
+// 0x754260
+void DrawSpriteRotated_754260(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+                                      unsigned char b, short intensity, float recipz, float angle, unsigned char a) {
+    if (z < 2.3f) {
+        if (z < 1.3f)
+            return;
+        int f = (int)((z - 1.3) * 255.0);
+        r = (unsigned char)(r * f >> 8);
+        g = (unsigned char)(g * f >> 8);
+        b = (unsigned char)(b * f >> 8);
+        intensity = (short)((unsigned)(intensity * f) >> 8);
+    }
+    float s = sinf(angle);
+    float c = cosf(angle);
+    float x0 = x + w * (-c - s), x1 = w * (s - c) + x, x2 = (c + s) * w + x, x3 = w * (c - s) + x;
+    float y0 = y + h * (s - c), y1 = (c + s) * h + y, y2 = y + h * (c - s), y3 = h * (-c - s) + y;
+    if (x0 < 0.0f && x1 < 0.0f && x2 < 0.0f && x3 < 0.0f)
+        return;
+    if (y0 < 0.0f && y1 < 0.0f && y2 < 0.0f && y3 < 0.0f)
+        return;
+    float sw = (float)gScreenW_ca3db0_754;
+    if (sw < x0 && sw < x1 && sw < x2 && sw < x3)
+        return;
+    float sh = (float)gScreenH_ca3db4_754;
+    if (sh < y0 && sh < y1 && sh < y2 && sh < y3)
+        return;
+    float nearZ = *(float*)(gRwEngineInstance + 0x18);
+    float sz = gFarClip_ccef28 * (*(float*)(gRwEngineInstance + 0x1c) - nearZ) * (z - gNearClip_ccef2c) /
+                   ((gFarClip_ccef28 - gNearClip_ccef2c) * z) +
+               nearZ;
+    unsigned col = (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
+                   (b * intensity >> 8 & 0xff);
+    CIm2DVertex* v = gSpriteVerts_ced230;
+    v[0].x = x0; v[0].y = y0;
+    v[1].x = x1; v[1].y = y1;
+    v[2].x = x2; v[2].y = y2;
+    v[3].x = x3; v[3].y = y3;
+    for (int i = 0; i < 4; i++) {
+        v[i].z = sz;
+        v[i].rhw = recipz;
+        v[i].color = col;
+    }
+    v[0].u = 0.0f; v[0].v = 0.0f;
+    v[1].u = 0.0f; v[1].v = 1.0f;
+    v[2].u = 1.0f; v[2].v = 1.0f;
+    v[3].u = 1.0f; v[3].v = 0.0f;
+    Im2DRenderPrimitive_754(5, gSpriteVerts_ced230, 4);
+}
+
+// appends one quad to the sprite batch at 0xd012a8 (flushed by 0x753ae0 at 384), depth from the cached
+// near / far screen z (0x753b70)
+static void AddSpriteToBatch_755(const float* x, const float* y, const float* u, const float* t, float z, float recipz,
+                                 unsigned col) {
+    int n = gBatchCount_d0baa8;
+    CIm2DVertex* v = &gQuadVerts_d012a8[n * 4];
+    float sz = g_ced228 + gFarClip_ccef28 * (g_ced224 - g_ced228) * (z - gNearClip_ccef2c) /
+                              ((gFarClip_ccef28 - gNearClip_ccef2c) * z);
+    for (int i = 0; i < 4; i++) {
+        v[i].x = x[i];
+        v[i].y = y[i];
+        v[i].z = sz;
+        v[i].rhw = recipz;
+        v[i].color = col;
+        v[i].u = u[i];
+        v[i].v = t[i];
+    }
+    short b = (short)n * 4;
+    unsigned short* ix = &gQuadIdx_ced2a8[n * 6];
+    ix[0] = b;
+    ix[1] = b + 1;
+    ix[2] = b + 2;
+    ix[3] = b + 3;
+    ix[4] = b;
+    ix[5] = b + 2;
+    gBatchCount_d0baa8 = n + 1;
+    if (gBatchCount_d0baa8 > 0x17f)
+        FlushSpriteBatch_753ae0();
+}
+static unsigned SpriteColour_755(unsigned char r, unsigned char g, unsigned char b, short intensity, unsigned char a) {
+    return (((unsigned)a << 8 | (r * intensity >> 8 & 0xff)) << 8 | (g * intensity >> 8 & 0xff)) << 8 |
+           (b * intensity >> 8 & 0xff);
+}
+// the batched form of 0x753be0 without mirroring
+// 0x755310
+void BatchSprite_755310(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+                                       unsigned char b, short intensity, float recipz, unsigned char a) {
+    gBatchFlag_d0baac = 0;
+    float px[4] = {x - w, x - w, x + w, x + w};
+    float py[4] = {y - h, y + h, y + h, y - h};
+    float u[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+    float t[4] = {0.0f, 1.0f, 1.0f, 0.0f};
+    float sw = (float)gScreenW_ca3db0_754;
+    float sh = (float)gScreenH_ca3db4_754;
+    for (int i = 0; i < 4; i++) {
+        ClipSpriteCoord_753(px[i], u[i], w, sw);
+        ClipSpriteCoord_753(py[i], t[i], h, sh);
+    }
+    AddSpriteToBatch_755(px, py, u, t, z, recipz, SpriteColour_755(r, g, b, intensity, a));
+}
+// the batched form of 0x754260 (no dimming up close)
+// 0x755b00
+void BatchSpriteRotated_755b00(float x, float y, float z, float w, float h, unsigned char r,
+                                              unsigned char g, unsigned char b, short intensity, float recipz,
+                                              float angle, unsigned char a) {
+    gBatchFlag_d0baac = 0;
+    float s = sinf(angle);
+    float c = cosf(angle);
+    float wc = w * c, hs = s * h, hc = h * c, ws = s * w;
+    float px[4] = {x - wc - hs, x - wc + hs, x + wc + hs, x + wc - hs};
+    float py[4] = {ws + (y - hc), y + hc + ws, y + hc - ws, y - hc - ws};
+    if (px[0] < 0.0f && px[1] < 0.0f && px[2] < 0.0f && px[3] < 0.0f)
+        return;
+    if (py[0] < 0.0f && py[1] < 0.0f && py[2] < 0.0f && py[3] < 0.0f)
+        return;
+    float sw = (float)gScreenW_ca3db0_754;
+    if (sw < px[0] && sw < px[1] && sw < px[2] && sw < px[3])
+        return;
+    float sh = (float)gScreenH_ca3db4_754;
+    if (sh < py[0] && sh < py[1] && sh < py[2] && sh < py[3])
+        return;
+    float u[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+    float t[4] = {0.0f, 1.0f, 1.0f, 0.0f};
+    AddSpriteToBatch_755(px, py, u, t, z, recipz, SpriteColour_755(r, g, b, intensity, a));
+}
+
+
 void RwTextureDestroy_828060(void* tex); // 0x828060 (RenderWare)
 // 0x756980
 void CSprite_7569b0::Delete() {

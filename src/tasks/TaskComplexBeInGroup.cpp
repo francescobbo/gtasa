@@ -2,6 +2,9 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
+#include "PedGroup.h"
+#include "Placeable.h"
+bool IsInTaskPool(void* p); // 0x639b30
 
 // 0x655250
 CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {
@@ -16,6 +19,43 @@ CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {
 
 // 0x655290
 int CTaskComplexBeInGroup::GetTaskType() { return 243; }
+
+// slot 6: on an abort of priority 2 the group's +0x18 / +0x20 tasks are handed back to the
+// group intelligence (when still in the task pool); then the subtask's slot 6
+// 0x6552b0
+bool CTaskComplexBeInGroup::Vfunc6(void* ped, int priority, void* ev) {
+    if (priority == 2) {
+        CPedGroupIntelligence* intel = &gPedGroups[field_c].intel;
+        if (field_18) {
+            if (IsInTaskPool((void*)field_18))
+                intel->Func_614370((CPed*)ped, (CTask*)field_18);
+            field_18 = 0;
+        }
+        if (field_20) {
+            if (IsInTaskPool((void*)field_20))
+                intel->Func_614370((CPed*)ped, (CTask*)field_20);
+            field_20 = 0;
+        }
+    }
+    return field_8->Vfunc6(ped, priority, ev);
+}
+
+// slot 9: the ped's task from the group (a clone), its type kept; none: type 200
+// 0x6553b0
+void* CTaskComplexBeInGroup::Vfunc9(void* p) {
+    CPed* ped = (CPed*)p;
+    field_14 = (int)ped;
+    ped->Func_568e60((void**)&field_14);
+    CTask* t = gPedGroups[field_c].intel.Func_6141e0(ped);
+    if (t) {
+        field_18 = (int)t;
+        field_1c = t->GetTaskType();
+        return t->Clone();
+    }
+    field_18 = 0;
+    field_1c = 200;
+    return 0;
+}
 
 // emitted with the vtable in this unit (outside the row)
 // 0x65bb90 target: ??_GCTaskComplexBeInGroup@@UAEPAXI@Z

@@ -102,7 +102,7 @@ struct CStaticAssoc_4d8 {
     CStaticAssoc_4d8();
     void Destroy();
     void Init(void* clump, CAnimHier_4d8* h);
-    virtual void DeletingDtor(unsigned flags);
+    virtual void* DeletingDtor(unsigned flags); // 0x4d8050 (vector deleting with flag 2)
     short numNodes, animId, groupId;
     unsigned short flags;
     CAnimSeq_4d8** nodes;
@@ -151,6 +151,11 @@ CAnimBlock_4d8* FindAnimBlock_4d8(const char* name);          // 0x4dda70
 CAnimHier_4d8* GetAnimation_4d8(const char* name, CAnimBlock_4d8* b); // 0x4de4f0
 struct CAssocGroup_4d8 {
     void CreateAssociations(const char* block, void* clump, char** names, int n);
+    void DestroyAssociations();                                  // 0x4d80f0
+    CStaticAssoc_4d8* GetAnimation(const char* name);            // 0x4d8140
+    struct CAnimBlendAssoc_4d8* CopyAnimation(const char* name); // 0x4d81b0
+    void CreateAssociations_4d8380(const char* block);           // 0x4d8380
+    void CreateAssociations_4d8520(const char* block, const char* anims, const char* models, int stride); // 0x4d8520
     CAnimBlock_4d8* block;
     CStaticAssoc_4d8* assocs;
     int numAssocs;
@@ -312,4 +317,149 @@ CAnimBlendAssoc_4d8* CAnimBlendAssoc_4d8::DeletingDtor(unsigned f) {
     if (f & 1)
         operator delete(this);
     return this;
+}
+
+// 0x4d8050
+void* CStaticAssoc_4d8::DeletingDtor(unsigned f) {
+    if (f & 2) {
+        int* p = (int*)this - 1;
+        for (int i = *p - 1; i >= 0; i--)
+            this[i].Destroy();
+        if (f & 1)
+            operator delete(p);
+        return p;
+    }
+    Destroy();
+    if (f & 1)
+        operator delete(this);
+    return this;
+}
+
+// 0x4d80f0
+void CAssocGroup_4d8::DestroyAssociations() {
+    if (!assocs)
+        return;
+    if (((int*)assocs)[-1] == 0)
+        operator delete((int*)assocs - 1);
+    else
+        assocs->DeletingDtor(3);
+    assocs = 0;
+    numAssocs = 0;
+}
+
+unsigned HashKeyUpper_4d8(const char* s); // 0x54d090
+// the static association whose anim has name's key
+// 0x4d8140
+CStaticAssoc_4d8* CAssocGroup_4d8::GetAnimation(const char* name) {
+    unsigned h = HashKeyUpper_4d8(name);
+    for (int i = 0; i < numAssocs; i++)
+        if (assocs[i].hier->hash == h)
+            return &assocs[i];
+    return 0;
+}
+
+// a new association for the named anim (uncompressed first), 0 if none
+// 0x4d81b0
+CAnimBlendAssoc_4d8* CAssocGroup_4d8::CopyAnimation(const char* name) {
+    CStaticAssoc_4d8* s = GetAnimation(name);
+    if (!s)
+        return 0;
+    UncompressAnimation_4d8(s->hier);
+    CAnimBlendAssoc_4d8* a = (CAnimBlendAssoc_4d8*)operator new(0x3c);
+    if (!a)
+        return 0;
+    return a->Construct(*s);
+}
+
+struct CModelInfoInst_4d8 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
+    virtual void v10();
+    virtual void* CreateInstance(); // +0x2c
+};
+extern CAnimHier_4d8 gAnimations_4d8[]; // 0xbc6130 (0x18 each)
+CModelInfoInst_4d8* GetModelInfoByKey_4d8(unsigned key, int* id);     // 0x4cfa10
+CModelInfoInst_4d8* GetModelInfoByName_4d8(const char* name, int* id); // 0x4cf9a0
+extern int g_b26098_4d8;                         // 0xb26098 the model search's start
+void  InitClumpAnimData_4d8(void* clump);        // 0x4e0da0
+void* GetFirstAtomic_4d8(void* clump);           // 0x761690
+void* RpSkinGeometryGetSkin_4d8(void* geo);      // 0x7fbd60
+void  RpClumpForAllAtomics_4d8(void* c, void* (*cb)(void*, void*), void* d); // 0x77e360
+void* AtomicRemoveAnimFromSkin_4d8(void* a, void* d); // 0x762330
+void  RpClumpDestroy_4d8(void* c);               // 0x77eb00
+static CStaticAssoc_4d8* NewAssocs_4d8(int n) {
+    int* p = (int*)operator new(n * 0x14 + 4);
+    if (!p)
+        return 0;
+    *p = n;
+    CStaticAssoc_4d8* a = (CStaticAssoc_4d8*)(p + 1);
+    for (int i = 0; i < n; i++)
+        new (&a[i]) CStaticAssoc_4d8;
+    return a;
+}
+// the association of anim h for a temporary instance of model mi
+static void InitFromModel_4d8(CStaticAssoc_4d8* a, CModelInfoInst_4d8* mi, CAnimHier_4d8* h) {
+    void* clump = mi->CreateInstance();
+    InitClumpAnimData_4d8(clump);
+    a->Init(clump, h);
+    char* at = (char*)GetFirstAtomic_4d8(clump);
+    if (at && RpSkinGeometryGetSkin_4d8(*(void**)(at + 0x18)))
+        RpClumpForAllAtomics_4d8(clump, AtomicRemoveAnimFromSkin_4d8, 0);
+    RpClumpDestroy_4d8(clump);
+}
+#define BLOCK_FIRST(b) (*(int*)((char*)(b) + 0x14))
+#define BLOCK_COUNT(b) (*(int*)((char*)(b) + 0x18))
+
+// associations for every anim of the block, each on the model keyed by the anim's name
+// 0x4d8380
+void CAssocGroup_4d8::CreateAssociations_4d8380(const char* blockName) {
+    DestroyAssociations();
+    block = FindAnimBlock_4d8(blockName);
+    int n = BLOCK_COUNT(block);
+    assocs = NewAssocs_4d8(n);
+    numAssocs = 0;
+    for (int i = 0; i < BLOCK_COUNT(block); i++) {
+        CAnimHier_4d8* h = &gAnimations_4d8[BLOCK_FIRST(block) + i];
+        CModelInfoInst_4d8* mi = GetModelInfoByKey_4d8(h->hash, 0);
+        if (mi) {
+            InitFromModel_4d8(&assocs[i], mi, h);
+            assocs[i].animId = (short)(idOffset + i);
+            assocs[i].groupId = (short)groupId;
+        }
+        numAssocs++;
+    }
+    numAssocs = BLOCK_COUNT(block);
+}
+
+// associations for the block's anims named in anims (stride apart), each on the model named at
+// the same index of models (without models: 0x4d8380)
+// 0x4d8520
+void CAssocGroup_4d8::CreateAssociations_4d8520(const char* blockName, const char* anims, const char* models, int stride) {
+    if (!models) {
+        CreateAssociations_4d8380(blockName);
+        return;
+    }
+    if (assocs)
+        DestroyAssociations();
+    block = FindAnimBlock_4d8(blockName);
+    assocs = NewAssocs_4d8(BLOCK_COUNT(block));
+    numAssocs = 0;
+    for (int i = 0; i < BLOCK_COUNT(block); i++) {
+        CAnimHier_4d8* h = &gAnimations_4d8[BLOCK_FIRST(block) + i];
+        int found = -1;
+        const char* name = anims;
+        for (int j = 0; j < BLOCK_COUNT(block); j++, name += stride)
+            if (HashKeyUpper_4d8(name) == h->hash)
+                found = j;
+        if (found == -1)
+            continue;
+        g_b26098_4d8 = 0;
+        CModelInfoInst_4d8* mi = GetModelInfoByName_4d8(models + found * stride, 0);
+        if (!mi)
+            continue;
+        InitFromModel_4d8(&assocs[numAssocs], mi, h);
+        assocs[numAssocs].animId = (short)(idOffset + i);
+        assocs[numAssocs].groupId = (short)groupId;
+        numAssocs++;
+    }
 }

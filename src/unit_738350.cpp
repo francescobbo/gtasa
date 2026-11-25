@@ -142,6 +142,75 @@ void LoadGridRefs_73b050() {
     FileClose_73b(f);
 }
 
+extern char* gRwEngineInstance_738;  // 0xd23664
+void* RwIm3DTransform_738(void* verts, int n, void* ltm, int flags); // 0x823c60
+int RwIm3DRenderIndexedPrimitive_738(int type, void* idx, int n);    // 0x823d60
+int RwIm3DEnd_738();                                                 // 0x823d30
+typedef void (*RS_738)(int, int);
+#define RENDERSTATE_738(a, b) (*(RS_738*)(gRwEngineInstance_738 + 0x20))(a, b)
+extern char gTempVerts_cef2a8[];     // 0xcef2a8
+extern short gTempIndices_ced2a8[];  // 0xced2a8
+extern int gNumVerts_cd20c0;         // 0xcd20c0
+extern int gNumIndices_cd20c4;       // 0xcd20c4
+extern int* gTex_cdb304;             // 0xcdb304
+// flushes the buffered additive triangles (from vertex 0) with the texture at 0xcdb304
+// 0x738840
+void Func_738840() {
+    if (!gNumVerts_cd20c0)
+        return;
+    RENDERSTATE_738(10, 2);
+    RENDERSTATE_738(0xb, 2);
+    RENDERSTATE_738(1, *gTex_cdb304);
+    if (RwIm3DTransform_738(gTempVerts_cef2a8, gNumVerts_cd20c0, 0, 1)) {
+        RwIm3DRenderIndexedPrimitive_738(3, gTempIndices_ced2a8, gNumIndices_cd20c4);
+        RwIm3DEnd_738();
+    }
+    gNumIndices_cd20c4 = 0;
+    gNumVerts_cd20c0 = 0;
+}
+
+extern char gTempVerts_cf82a8[];     // 0xcf82a8 (vertex 0x400 of the buffer)
+extern short gTempIndices_cee2a8[];  // 0xcee2a8 (index 0x800)
+extern int gNumVerts_cd20b8;         // 0xcd20b8
+extern int gNumIndices_cd20bc;       // 0xcd20bc
+extern int* gTex_cdb318;             // 0xcdb318
+// the same for the alpha-blended batch starting at vertex 0x400 / index 0x800
+// 0x7388d0
+void Func_7388d0() {
+    if (gNumVerts_cd20b8 == 0x400)
+        return;
+    RENDERSTATE_738(1, *gTex_cdb318);
+    RENDERSTATE_738(10, 5);
+    RENDERSTATE_738(0xb, 6);
+    if (RwIm3DTransform_738(gTempVerts_cf82a8, gNumVerts_cd20b8 - 0x400, 0, 1)) {
+        RwIm3DRenderIndexedPrimitive_738(3, gTempIndices_cee2a8, gNumIndices_cd20bc - 0x800);
+        RwIm3DEnd_738();
+    }
+    gNumVerts_cd20b8 = 0x400;
+    gNumIndices_cd20bc = 0x800;
+}
+
+extern char gTempVerts_cfcaa8[];     // 0xcfcaa8 (vertex 0x600)
+extern short gTempIndices_ceeaa8[];  // 0xceeaa8 (index 0xc00)
+extern int gNumVerts_cd20b0;         // 0xcd20b0
+extern int gNumIndices_cd20b4;       // 0xcd20b4
+extern int* gTex_cdb308;             // 0xcdb308
+// and for the batch starting at vertex 0x600 / index 0xc00
+// 0x738970
+void Func_738970() {
+    if (gNumVerts_cd20b0 == 0x600)
+        return;
+    RENDERSTATE_738(1, *gTex_cdb308);
+    RENDERSTATE_738(10, 5);
+    RENDERSTATE_738(0xb, 6);
+    if (RwIm3DTransform_738(gTempVerts_cfcaa8, gNumVerts_cd20b0 - 0x600, 0, 1)) {
+        RwIm3DRenderIndexedPrimitive_738(3, gTempIndices_ceeaa8, gNumIndices_cd20b4 - 0xc00);
+        RwIm3DEnd_738();
+    }
+    gNumVerts_cd20b0 = 0x600;
+    gNumIndices_cd20b4 = 0xc00;
+}
+
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
@@ -155,3 +224,37 @@ CStatic_738330::CStatic_738330() { field_40 = 0; field_44 = 0; }
 // 0x89cb80 target: ??__Eg_cd2178@@YAXXZ
 // 0x89e020 target: ??__Fg_cd2178@@YAXXZ
 CStatic_738330 g_cd2178[45]; // 0xcd2178
+
+struct CFire_738 { void Render(); }; // 0x738e50
+extern unsigned short gSkyR_738; // 0xc0f6ca
+extern unsigned short gSkyG_738; // 0xc0f6cc
+extern unsigned short gSkyB_738; // 0xc0f6ce
+// renders the 45 records at 0xcd2178 that are on (+0x6d), with fog in the sky colour, then the
+// three batches
+// 0x73a930
+void Func_73a930() {
+    gNumVerts_cd20c0 = 0;
+    gNumIndices_cd20c4 = 0;
+    gNumVerts_cd20b8 = 0x400;
+    gNumIndices_cd20bc = 0x800;
+    gNumVerts_cd20b0 = 0x600;
+    gNumIndices_cd20b4 = 0xc00;
+    RENDERSTATE_738(8, 0);
+    RENDERSTATE_738(9, 2);
+    RENDERSTATE_738(0xe, 1);
+    RENDERSTATE_738(0xf, (((unsigned)gSkyR_738 | 0xffffff00) << 8 | gSkyG_738) << 8 | gSkyB_738);
+    RENDERSTATE_738(10, 2);
+    RENDERSTATE_738(0xb, 2);
+    RENDERSTATE_738(0xc, 1);
+    for (int i = 0; i < 45; i++)
+        if (((char*)&g_cd2178[i])[0x6d])
+            ((CFire_738*)&g_cd2178[i])->Render();
+    Func_738840();
+    Func_7388d0();
+    Func_738970();
+    RENDERSTATE_738(8, 1);
+    RENDERSTATE_738(6, 1);
+    RENDERSTATE_738(10, 5);
+    RENDERSTATE_738(0xb, 6);
+    RENDERSTATE_738(0xe, 0);
+}

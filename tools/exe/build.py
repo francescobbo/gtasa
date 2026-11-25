@@ -60,26 +60,49 @@ CRT_MANUAL = {0x8573b4: "_fread", 0x8534bd: "??3@YAXPAX@Z", 0x8533b5: "??_V@YAXP
               0x854f73: "_atol", 0x854fa2: "_atoi", 0x85b6f8: "__CIsinh", 0x85b702: "__CIcosh",
               0x85b709: "__CItanh", 0x85b71a: "__CIfmod", 0x85be70: "_strlen"}
 
+# Run milestones (test only): the first call of each function logs its label (runtime.c, int3 patch).
+MARKS = {0x56b890: "FIRST_FRAME"}
+
 # Temporary shims (not decompilation; never in src/): address -> (callee-popped arg bytes, return
 # kind 'v' void / 'i' eax = value / 'f' fldz, value, reason). Each logs "SHIM <addr>" on its first call.
 SHIMS = {
-    0x513970: (0, "v", 0, "audio engine service (whole audio runtime), not needed to draw the menu"),
-    0x512f80: (0xc, "v", 0, "front-end sound event (0x4e8030), not needed to draw the menu"),
-    0x513cf0: (0, "v", 0, "audio: stop front-end radio/streams when starting a game, not needed to load"),
-    0x5130f0: (8, "v", 0, "audio: stop radio (jumps to 0x4f4ec0 on 0x93b9e0), not needed to load"),
-    0x513640: (0, "v", 0, "audio: front-end event 0x32 + stream stop before game init, not needed to load"),
-    0x512df0: (0, "v", 0, "audio: radio reset (0x4fb380) after game init, not needed to load"),
     0x4a5030: (0, "i", 1, "FX system init (models\\effects.fxp particle systems); returns success; not needed to load"),
     0x4a7a70: (0x10, "v", 0, "FX: entity particle system from a 2d effect (0x4b1200 on 0xb12650); no blueprints are loaded while 0x4a5030 is shimmed"),
-    0x513ae0: (4, "v", 0, "audio: loading screen music volume fade, not needed to load"),
+    0x4f32c0: (0, "i", 0, "TEMPORARY until slice 2 writes it: audio stream track query (cdecl, bool) under the stream thread PlayTrack 0x4fe450"),
     0x590490: (0, "v", 0, "menu settings save: would write gta_sa.set into the game prefix, which runs must not touch"),
     0x5985a0: (0, "v", 0, "HUD: script texts (+0x469980 script rectangles), not needed to load"),
     0x598790: (0, "v", 0, "HUD: subtitles / big messages, not needed to load"),
     0x5998d0: (0, "v", 0, "HUD: help box, not needed to load"),
     0x5992a0: (0, "v", 0, "HUD: main HUD (radar, weapon, money), not needed to load"),
-    0x4f1af0: (4, "v", 0, "TEMPORARY until slice 2 writes it: ped speech audio entity init (CPlayerPed ctor); audio runtime is shimmed"),
-    0x513b50: (0, "v", 0, "audio: start of game audio after the first load (WinMain state 9: events, streams 0x4e2cd0, 0x4e3e40); audio runtime is shimmed"),
-    0x512dd0: (0, "i", 1, "audio: front-end event 0x32 query (0x4e8000 -> 0x4fb3f0); nonzero skips sound bank requests, audio runtime is shimmed"),
+    0x4e8030: (0xc, "v", 0, "TEMPORARY until slice 2 writes it: front-end sound event (5997 b; under the audio engine wrapper 0x512f80, now written)"),
+    0x4e1900: (4, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
+    0x4e6820: (4, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
+    0x4e9d60: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
+    0x4f4ea0: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
+    0x4f6df0: (4, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
+    0x4f72e0: (4, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
+    0x4f82c0: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
+    0x4f28c0: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) tail call"),
+    0x4f4ec0: (8, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
+    0x4e0f40: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
+    0x4f33b0: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
+    0x4f7ab0: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
+    0x50ea00: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
+    0x5133b0: (4, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
+    0x4ef030: (4, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4f1f50: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4f21f0: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4e3990: (8, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4f38f0: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4f4a60: (4, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4f56e0: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4f60e0: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4ff700: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x5133a0: (0, "i", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4f7f30: (40, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4e0f80: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4e0fd0: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
+    0x4e1040: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
 }
 
 
@@ -866,6 +889,22 @@ def main():
     inits_t = []
     for f in sorted(set(inits)):
         inits_t.append((f, stub({f"Init_{f:x}"}, f, init=True)))
+    # _gta_marks: {function, label} pairs, 0-terminated; runtime.c logs the label at the first call
+    recs.extend(b"\0" * (-len(recs) % 4))
+    labels = {}
+    for a, label in MARKS.items():
+        labels[a] = len(recs)
+        recs.extend(label.encode() + b"\0")
+    recs.extend(b"\0" * (-len(recs) % 4))
+    marks_off = len(recs)
+    for a in MARKS:
+        soff = next((t[1] for t in table if t[0] == a), None)  # a stub: section-relative
+        if a not in ours and soff is None:
+            continue
+        so.reloc(rsec, len(recs), ours[a] if a in ours else ("sec", tsec), DIR32)
+        so.reloc(rsec, len(recs) + 4, ("sec", rsec), DIR32)
+        recs.extend(struct.pack("<II", 0 if a in ours else soff, labels[a]))
+    recs.extend(b"\0" * 8)
     for off, roff in patches:
         struct.pack_into("<I", text, off, roff)
     so.secs[tsec - 1].update(data=bytes(text), size=len(text))
@@ -882,6 +921,7 @@ def main():
             so.define(nm, tsec, off, func=True)
     for f, off in inits_t:
         so.define(f"Init_{f:x}", tsec, off, func=True)
+    so.define("_gta_marks", rsec, marks_off)
     if nameonly_data:
         bss = so.section(".bss", None, 0xC0400080, size=0x100 * len(nameonly_data))
         for i, nm in enumerate(sorted(nameonly_data)):

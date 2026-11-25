@@ -54,7 +54,7 @@ struct CEventGroup_622 { int Add(CEvent* ev, int b); }; // 0x4b2b30 (intelligenc
 extern char gScriptedAttractorVtbl_8b76f4[]; // 0x8b76f4 CEventScriptedAttractor vtable
 bool Func_4fa550(float a, float b, float tol);        // 0x4fa550 |a - b| within tol
 bool Func_6399d0(CTask* t);                            // 0x6399d0 type 900 or 926
-CVector* GetPosition_4701d0(CPlaceable* p);            // 0x4701d0 (inline copy)
+static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; } // as 0x4701d0 (a thiscall), inlined
 extern float g_8b7ac0;                                 // 0x8b7ac0 6.25
 extern char* gModelInfos_622[];                       // 0xb12818
 extern unsigned g_c0fd74_622;                          // 0xc0fd74 game time (ms)

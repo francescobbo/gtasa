@@ -11,7 +11,7 @@ int CTaskComplexWander::GetTaskType() { return 912; }
 FILE* FileOpen_465(const char* name, const char* mode); // 0x5488a0
 int   FileRead_465(FILE* f, void* buf, int size);       // 0x5488f0
 int   FileClose_465(FILE* f);                           // 0x548970
-extern int  gNumRoadBlocks_abaf24;      // 0xabaf24
+extern char gNumRoadBlocks_abaf24;      // 0xabaf24 (byte: road blocks active)
 extern char gRoadBlockFlags_abadd8[0x145]; // 0xabadd8
 extern int  gNumRoadBlockNodes_abaf20;  // 0xabaf20
 extern char gRoadBlockNodes_abaf30[0x514]; // 0xabaf30

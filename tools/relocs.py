@@ -114,6 +114,10 @@ def name_key(sym):
     if m:
         scopes = tuple(reversed(m.group(3).rstrip("@").split("@"))) if m.group(3) else ()
         return scopes + (m.group(2),), ("~" if m.group(1) == "1" else "") + m.group(2)
+    m = re.match(r"\?\?(2|3|_U|_V)((?:\w+@)*)@", sym)  # member operator new / delete (/ [] : `new_arr`, see _scan)
+    if m:
+        op = {"2": "new", "3": "delete", "_U": "new_arr", "_V": "delete_arr"}[m.group(1)]
+        return tuple(reversed(m.group(2).rstrip("@").split("@"))) if m.group(2) else (), op
     m = re.match(r"\?(\w+)@((?:\w+@)*)@", sym)
     if m:
         return (tuple(reversed(m.group(2).rstrip("@").split("@"))) if m.group(2) else ()), m.group(1)
@@ -144,7 +148,13 @@ def _scan(path, out, lo, hi):
         m = re.match(r"\s*(?:template\s*<.*>\s*)?(?:class|struct|union)\s+(\w+)[^;]*$", code)
         if m:
             pending = m.group(1)
-        d = DECL.match(line)
+        d = DECL.match(re.sub(r"\b(new|delete)\s*\[\]", r"\1_arr", line))
+        # one-line `struct X { R F(...); }; // 0x...` with exactly one method: the address is F's
+        one = d and re.match(r"\s*(?:class|struct)\s+(\w+)\s*\{(?:\s*public:)?([^{}]*)\}\s*;\s*$", code)
+        if one and one.group(2).count("(") == 1 and lo <= int(d.group(2), 16) < hi:
+            f = re.search(r"([~\w]+)\s*\(", one.group(2))
+            if f:
+                out[(tuple(c for c, _ in stack) + (one.group(1),), f.group(1))].add(int(d.group(2), 16))
         if d and d.group(1).strip() and lo <= int(d.group(2), 16) < hi:
             text, j = d.group(1), i  # join continuation lines of a multi-line declaration
             while text.count("(") < text.count(")") and j > 0:

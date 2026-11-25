@@ -80,6 +80,52 @@ void CAEAudioChannel::SetFrequency(unsigned short freq) {
 }
 
 
+// the EAX environment of the buffer: room (from the table at 0x91c258 by type) and a level * 100, through
+// IKsPropertySet on the 3D buffer; only with EAX (0xbd7d08 == 1)
+extern char gEaxAvailable_bd7d08;   // 0xbd7d08
+extern int gEaxRooms_91c258[];      // 0x91c258
+extern GUID gIID_IKsPropertySet_8a27fc; // 0x8a27fc
+extern GUID gEaxBufferProps_8a8b04; // 0x8a8b04
+extern GUID gEaxBufferProps_8a8b44; // 0x8a8b44
+struct IKsPropertySet_4e1 { // the COM vtable as used (QueryInterface, AddRef, Release, Get, Set)
+    virtual HRESULT __stdcall QueryInterface(const GUID& iid, void** out) = 0;
+    virtual ULONG __stdcall AddRef() = 0;
+    virtual ULONG __stdcall Release() = 0;
+    virtual HRESULT __stdcall Get(const GUID& set, ULONG id, void* inst, ULONG instLen, void* data, ULONG len, ULONG* ret) = 0;
+    virtual HRESULT __stdcall Set(const GUID& set, ULONG id, void* inst, ULONG instLen, void* data, ULONG len) = 0;
+};
+// 0x4e1d20
+bool CAEAudioChannel::Func_4e1d20(char type, int level) {
+    int lvl = level * 100;
+    bool ok = false;
+    if (m_pBuffer && field_c && gEaxAvailable_bd7d08 == 1) {
+        IKsPropertySet_4e1* ps = 0;
+        if (field_c->QueryInterface(gIID_IKsPropertySet_8a27fc, (void**)&ps) >= 0) {
+            ok = false;
+            if (ps->Set(gEaxBufferProps_8a8b04, 2, 0, 0, &gEaxRooms_91c258[type], 4) >= 0
+                && ps->Set(gEaxBufferProps_8a8b04, 5, 0, 0, &lvl, 4) >= 0)
+                ok = true;
+            if (ps)
+                ps->Release();
+        }
+    }
+    return ok;
+}
+
+// an EAX buffer property (id 7): 0 when on, -10000 when off
+// 0x4e1dd0
+void CAEAudioChannel::Func_4e1dd0(bool on) {
+    if (m_pBuffer && field_c && gEaxAvailable_bd7d08 == 1) {
+        IKsPropertySet_4e1* ps = 0;
+        if (field_c->QueryInterface(gIID_IKsPropertySet_8a27fc, (void**)&ps) == 0) {
+            int v = on ? 0 : -10000;
+            ps->Set(gEaxBufferProps_8a8b44, 7, 0, 0, &v, 4);
+            if (ps)
+                ps->Release();
+        }
+    }
+}
+
 struct CClass_bd7f78_4e1ee0 {
     bool Func_4fa620(void* buffer, float volume, int step, int a3); // 0x4fa620: fade
     void Func_4fa860(void* buffer, float volume);                    // 0x4fa860: set now
@@ -110,3 +156,33 @@ void CAEAudioChannel::SetVolume(float volume) {
     m_fVolume = volume;
 }
 
+// 0x4e1fa0
+void CAEAudioChannel::Vfunc9(float speed) {
+    if (speed == 0.0f) {
+        if (m_pBuffer && !field_38 && (m_nBufferStatus & DSBSTATUS_PLAYING)) {
+            if (!gObj_bd7f78_4e1ee0.Func_4fa620(m_pBuffer, -100.0f, -1, 1))
+                m_pBuffer->Stop();
+        }
+        field_38 = 1;
+        return;
+    }
+    unsigned short freq = (unsigned short)(int)((float)(unsigned)m_nFrequency * speed);
+    if (m_nBufferFrequency != freq) {
+        m_nBufferFrequency = freq;
+        if (m_pBuffer)
+            m_pBuffer->SetFrequency(freq);
+    }
+    if (field_38) {
+        if (m_pBuffer) {
+            DWORD play = 0;
+            m_pBuffer->GetCurrentPosition(&play, 0);
+            bool started = play > 0;
+            if (started)
+                m_pBuffer->SetVolume(-10000);
+            m_pBuffer->Play(0, 0, field_44 != 0);
+            if (started && !gObj_bd7f78_4e1ee0.Func_4fa620(m_pBuffer, m_fVolume, -2, 0))
+                m_pBuffer->SetVolume((LONG)(m_fVolume * 100.0));
+        }
+        field_38 = 0;
+    }
+}

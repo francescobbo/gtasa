@@ -73,15 +73,6 @@ bool Func_7587d0() {
     }
     return true;
 }
-extern CVector gDir_94d4c8; // 0x94d4c8
-// 0x759800
-bool SetNormalisedDir_759800(CVector* v) {
-    CVector t = *v;
-    t.Normalise();
-    gDir_94d4c8 = t;
-    return true;
-}
-
 // a stencil-shadow record (0x1c, lists 0xd0bba4 in use / 0xd0bba0 free): entity +0 (referenced),
 // triangle count +4, kind +6 (1 vehicle, 2 object/other), +8 = 9 * triangles, +0xc, edge / vertex
 // data +0x10 (0x6c per triangle), links next +0x14 / prev +0x18. Names are placeholders.
@@ -98,6 +89,165 @@ struct CListRec_759 {
     void Release();
 };
 typedef char CListRec_759_size_check[sizeof(CListRec_759) == 0x1c ? 1 : -1];
+
+// ---- stencil shadow volumes (0x758860 .. 0x759070); layouts by offset
+// toggles the edge (a, b) in the list: removed when present in either direction (the last one moves
+// into its place), else appended. A register-argument function in the original (list in ecx, count in
+// edx, a in edi); here a same-file static.
+// 0x758860
+static void ToggleEdge_758860(short* edges, unsigned short* count, short a, short b) {
+    int n = *count;
+    for (int i = 0; i < *count; i++) {
+        short e0 = edges[i * 2];
+        if ((e0 == a && edges[i * 2 + 1] == b) || (e0 == b && edges[i * 2 + 1] == a)) {
+            if (*count > 1) {
+                edges[i * 2] = edges[n * 2 - 2];
+                edges[i * 2 + 1] = edges[*count * 2 - 1];
+            }
+            (*count)--;
+            return;
+        }
+    }
+    edges[n * 2] = a;
+    edges[*count * 2 + 1] = b;
+    (*count)++;
+}
+
+struct CShadowData_758 {      // the collision model's shadow mesh (+0x2c)
+    char pad_0[7];
+    unsigned char flags;      // +0x7 (4: usable)
+    char pad_8[0x18];
+    int numTris;              // +0x20
+    int numVerts;             // +0x24
+    char pad_28[4];
+    unsigned short* tris;     // +0x2c (4 shorts per triangle)
+    void GetVertex(CVector* out, int i); // 0x41a3d0
+};
+struct CEntitySh_758 { char* GetColModel(); void AllocateMatrix(); }; // 0x545010, 0x560570
+struct CTransformSh_758 { void UpdateMatrix(void* m); };              // 0x5600f0
+struct CBikeSh_758 { void CalculateLeanMatrix(); };                   // 0x6e5920 (fills +0x5cc)
+void TransformPoints_758(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20
+extern CVector gShadowLight_94d4c8;  // 0x94d4c8 (shadow light direction, 0x759800)
+extern short* gShadowEdges_d0bba8;   // 0xd0bba8
+extern CVector* gShadowLocal_d0bbac; // 0xd0bbac
+extern CVector* gShadowWorld_d0bbb0; // 0xd0bbb0
+// the shadow volume of the record's entity (`vehicle`: bikes use their lean matrix) as triangles
+// into rec->data: lit triangles (and their silhouette edges, by toggling) at the mesh, the others
+// pushed len along the light; then each silhouette edge as a quad
+static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
+    char* e = (char*)rec->id;
+    CShadowData_758* sd = *(CShadowData_758**)(((CEntitySh_758*)e)->GetColModel() + 0x2c);
+    if (!sd || sd->numTris != rec->numTris)
+        return false;
+    if (*(void**)(e + 0x14) == 0) {
+        ((CEntitySh_758*)e)->AllocateMatrix();
+        ((CTransformSh_758*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+    }
+    CMatrix* mat = *(CMatrix**)(e + 0x14);
+    if (vehicle && (e[0x36] & 7) == 2 && *(int*)(e + 0x590) == 9) {
+        ((CBikeSh_758*)e)->CalculateLeanMatrix();
+        mat = (CMatrix*)(e + 0x5cc);
+    }
+    CMatrix inv;
+    inv.m_attached = 0;
+    inv.m_ownsAttached = 0;
+    Func_5b1b70(mat, &inv);
+    CVector o;
+    o.x = o.y = o.z = 0.0f;
+    CVector L = gShadowLight_94d4c8;
+    CVector l = L;
+    CVector t;
+    o = *Func_5b3320(&t, &inv, &o);
+    l = *Func_5b3320(&t, &inv, &l);
+    CVector dir;
+    dir.x = l.x - o.x;
+    dir.y = l.y - o.y;
+    dir.z = l.z - o.z;
+    short* edges = gShadowEdges_d0bba8;
+    int n = rec->numTris;
+    rec->fc = 0;
+    int nv = sd->numVerts;
+    unsigned short ne = 0;
+    CVector* lv = gShadowLocal_d0bbac;
+    CVector* wv = gShadowWorld_d0bbb0;
+    for (int i = 0; i < nv; i++)
+        sd->GetVertex(&lv[i], i);
+    TransformPoints_758(wv, nv, mat, lv);
+    for (int i = 0; i < n; i++) {
+        unsigned short* tri = &sd->tris[i * 4];
+        unsigned short a = tri[0], b = tri[1], c = tri[2];
+        CVector va = lv[a], vb = lv[b], vc = lv[c];
+        CVector wa = wv[a], wb = wv[b], wc = wv[c];
+        float e1x = vb.x - va.x, e1y = vb.y - va.y, e1z = vb.z - va.z;
+        float e2x = vc.x - va.x, e2y = vc.y - va.y, e2z = vc.z - va.z;
+        float nx = e1y * e2z - e1z * e2y;
+        float ny = e2x * e1z - e1x * e2z;
+        float nz = e2y * e1x - e1y * e2x;
+        float d = nx * dir.x + ny * dir.y + nz * dir.z;
+        if (!(d < 0.0f)) {
+            ToggleEdge_758860(edges, &ne, a, b);
+            ToggleEdge_758860(edges, &ne, b, c);
+            ToggleEdge_758860(edges, &ne, c, a);
+            if (rec->fc + 3 >= rec->f8)
+                break;
+            CVector* out = (CVector*)(rec->data + rec->fc * 12);
+            out[0] = wa;
+            out[1] = wc;
+            out[2] = wb;
+        } else {
+            float ox = L.x * len, oy = L.y * len, oz = L.z * len;
+            if (rec->fc + 3 >= rec->f8)
+                break;
+            CVector* out = (CVector*)(rec->data + rec->fc * 12);
+            out[0].x = ox + wa.x; out[0].y = wa.y + oy; out[0].z = wa.z + oz;
+            out[1].x = ox + wc.x; out[1].y = wc.y + oy; out[1].z = wc.z + oz;
+            out[2].x = ox + wb.x; out[2].y = wb.y + oy; out[2].z = wb.z + oz;
+        }
+        rec->fc += 3;
+    }
+    float ox = L.x * len, oy = L.y * len, oz = L.z * len;
+    for (int i = 0; i < ne; i++) {
+        CVector u = wv[(unsigned short)edges[i * 2]];
+        CVector v = wv[(unsigned short)edges[i * 2 + 1]];
+        CVector uo, vo;
+        uo.x = ox + u.x; uo.y = u.y + oy; uo.z = u.z + oz;
+        vo.x = ox + v.x; vo.y = oy + v.y; vo.z = oz + v.z;
+        if (rec->fc + 6 >= rec->f8)
+            break;
+        CVector* out = (CVector*)(rec->data + rec->fc * 12);
+        out[0] = u;
+        out[1] = v;
+        out[2] = uo;
+        out[3] = v;
+        out[4] = vo;
+        out[5] = uo;
+        rec->fc += 6;
+    }
+    inv.Func_5b1130();
+    return true;
+}
+// a vehicle's shadow volume (5 units long, 40 for helicopters and planes)
+// 0x7588e0
+bool BuildVehicleShadow_7588e0(CListRec_759* rec, CVector*) {
+    char* e = (char*)rec->id;
+    float len = 5.0f;
+    if ((e[0x36] & 7) == 2 && (*(int*)(e + 0x594) == 4 || *(int*)(e + 0x594) == 3))
+        len = 40.0f;
+    return BuildShadowVolume_758(rec, len, true);
+}
+// a world object's shadow volume (60 units long)
+// 0x759070
+bool BuildObjectShadow_759070(CListRec_759* rec, CVector*) { return BuildShadowVolume_758(rec, 60.0f, false); }
+
+extern CVector gDir_94d4c8; // 0x94d4c8
+// 0x759800
+bool SetNormalisedDir_759800(CVector* v) {
+    CVector t = *v;
+    t.Normalise();
+    gDir_94d4c8 = t;
+    return true;
+}
+
 extern CListRec_759* gRecList_d0bba4; // 0xd0bba4
 // the record with that id in the 0xd0bba4 list, else 0
 // 0x759850
@@ -128,6 +278,70 @@ void MoveRec_759870(CListRec_759** from, CListRec_759** to, CListRec_759* rec) {
     *to = rec;
     if (rec->next)
         *(CListRec_759**)((char*)rec->next + 0x18) = rec;
+}
+extern char* gRwEngine_759; // 0xd23664
+
+// the stencil-shadow Im3D batch: vertices (0x24, colour +0x18) at 0xcef2a8, indices at 0xced2a8
+struct CIm3DVertex_759 { CVector pos; float n[3]; unsigned color; float u, v; };
+extern CIm3DVertex_759 gShadowVerts_cef2a8[0x800]; // 0xcef2a8
+extern unsigned short gShadowIdx_ced2a8[0x1000];   // 0xced2a8
+extern int gShadowNumIdx_ced2a0;                    // 0xced2a0
+extern int gShadowNumVerts_ced22c;                  // 0xced22c
+void Func_551d80_759();                             // 0x551d80
+void* RwIm3DTransform_759(void* v, int n, void* m, int flags); // 0x823c60
+int RwIm3DRenderIndexedPrimitive_759(int prim, unsigned short* idx, int n); // 0x823d60
+int RwIm3DEnd_759();                                // 0x823d30
+static void DrawShadowBatch_759() {
+    (*(void (**)(int, int))(gRwEngine_759 + 0x20))(1, 0);
+    Func_551d80_759();
+    if (RwIm3DTransform_759(gShadowVerts_cef2a8, gShadowNumVerts_ced22c, 0, 0x18)) {
+        RwIm3DRenderIndexedPrimitive_759(3, gShadowIdx_ced2a8, gShadowNumIdx_ced2a0);
+        RwIm3DEnd_759();
+    }
+    gShadowNumVerts_ced22c = 0;
+    gShadowNumIdx_ced2a0 = 0;
+}
+// draws the batch first if nIdx indices / nVerts vertices would not fit
+// 0x759970
+void FlushShadowBatch_759970(int nIdx, int nVerts) {
+    if ((gShadowNumIdx_ced2a0 + nIdx >= 0x1000 || nVerts + gShadowNumVerts_ced22c >= 0x800) && gShadowNumIdx_ced2a0 &&
+        gShadowNumVerts_ced22c)
+        DrawShadowBatch_759();
+}
+
+static void AddShadowTris_759(CVector* v, int n, unsigned color) {
+    FlushShadowBatch_759970(n, n);
+    for (int i = 0; i < n; i++)
+        gShadowIdx_ced2a8[gShadowNumIdx_ced2a0 + i] = (unsigned short)(gShadowNumIdx_ced2a0 + i);
+    for (int i = 0; i < n; i++) {
+        gShadowVerts_cef2a8[gShadowNumVerts_ced22c + i].pos = v[i];
+        gShadowVerts_cef2a8[gShadowNumVerts_ced22c + i].color = color;
+    }
+    gShadowNumIdx_ced2a0 += n;
+    gShadowNumVerts_ced22c += n;
+}
+// every shadow volume (triangles in rec->data) in the colour rgba, through the batch
+// 0x759a00
+bool DrawShadowVolumes_759a00(unsigned char* rgba) {
+    unsigned color = ((rgba[3] << 8 | rgba[0]) << 8 | rgba[1]) << 8 | rgba[2];
+    gShadowNumIdx_ced2a0 = 0;
+    gShadowNumVerts_ced22c = 0;
+    CListRec_759* r = gRecList_d0bba4;
+    if (!r)
+        return true;
+    do {
+        CListRec_759* next = r->next;
+        CVector* v = (CVector*)r->data;
+        int groups = r->fc / 6;
+        for (int g = 0; g < groups; g++)
+            AddShadowTris_759(v + g * 6, 6, color);
+        if ((r->fc / 3) & 1)
+            AddShadowTris_759(v + groups * 6, 3, color);
+        r = next;
+    } while (r);
+    if (gShadowNumIdx_ced2a0 && gShadowNumVerts_ced22c)
+        DrawShadowBatch_759();
+    return true;
 }
 
 struct CEntityRefC_75a { void CleanUpOldReference(char** ref); }; // 0x568cf0
@@ -187,6 +401,49 @@ static float SphereDist_75(char* e, CVector* p) {
 static float SphereDistObj_759db0(char* e, CVector* p) { return SphereDist_75(e, p); }
 // 0x759ea0
 static float SphereDistVeh_759ea0(char* e, CVector* p) { return SphereDist_75(e, p); }
+
+#include "Rgba_72f340.h"
+#include "Rect.h"
+struct CFxQuality_75a { int GetQuality(); }; // 0x4a4ff0
+extern CFxQuality_75a gFx_b125e0_75a;      // 0xb125e0
+extern char* gRwCamera_ca3da8_75a;         // 0xca3da8
+extern int gScreenW_75a;          // 0xca3db0
+extern int gScreenH_75a;          // 0xca3db4
+extern int gShadowStrength_c0f6e8; // 0xc0f6e8
+void Func_756aa0_75a();           // 0x756aa0
+void DrawRect_75a(CRect* r, CRGBA_72f340* c); // 0x757690
+static inline void RS_75a(int s, int v) { (*(void (**)(int, int))(gRwEngine_759 + 0x20))(s, v); }
+// stencil shadows on screen: the volumes into the stencil (back faces incrementing, front faces
+// decrementing), then a screen-wide black rect (alpha 50 scaled by 0xc0f6e8) where the stencil is set
+// 0x75a140
+bool RenderStencilShadows_75a140() {
+    if (gFx_b125e0_75a.GetQuality() < 1 || *(int*)(*(char**)(gRwCamera_ca3da8_75a + 0x60) + 0x14) < 0x20)
+        return false;
+    RS_75a(8, 0); RS_75a(0x15, 1); RS_75a(7, 1); RS_75a(0xe, 0); RS_75a(1, 0); RS_75a(0xc, 1);
+    RS_75a(10, 1); RS_75a(0xb, 2); RS_75a(0x1b, -1); RS_75a(0x1c, -1); RS_75a(0x19, 8); RS_75a(0x16, 1);
+    RS_75a(0x17, 1); RS_75a(0x18, 1); RS_75a(0x1a, 0); RS_75a(6, 1); RS_75a(0x17, 7); RS_75a(0x14, 3);
+    CRGBA_72f340 black(0, 0, 0, 0xff);
+    DrawShadowVolumes_759a00(&black.r);
+    RS_75a(0x17, 8); RS_75a(0x14, 2);
+    CRGBA_72f340 black2(0, 0, 0, 0xff);
+    DrawShadowVolumes_759a00(&black2.r);
+    RS_75a(0xc, 0); RS_75a(8, 1); RS_75a(6, 1); RS_75a(0x15, 0); RS_75a(7, 2); RS_75a(0x14, 2);
+    RS_75a(8, 0); RS_75a(6, 0); RS_75a(0x15, 1); RS_75a(0xe, 0); RS_75a(0xc, 1); RS_75a(10, 5);
+    RS_75a(0xb, 6); RS_75a(7, 1); RS_75a(1, 0); RS_75a(0x14, 1); RS_75a(0x1a, 1); RS_75a(0x19, 4);
+    RS_75a(0x16, 1); RS_75a(0x17, 1); RS_75a(0x18, 1);
+    Func_756aa0_75a();
+    CRGBA_72f340 c(0, 0, 0, 0x32);
+    CRect r;
+    r.left = 0.0f;
+    r.top = 0.0f;
+    c.a = (unsigned char)((gShadowStrength_c0f6e8 * c.a) >> 8);
+    r.right = (float)gScreenW_75a;
+    r.bottom = (float)gScreenH_75a;
+    DrawRect_75a(&r, &c);
+    RS_75a(0x15, 0); RS_75a(8, 1); RS_75a(6, 1); RS_75a(0xc, 0); RS_75a(7, 2); RS_75a(0x14, 2);
+    return true;
+}
+
 
 extern ObjectPool<char[0xa18]>* gVehiclePool_75a; // 0xc018ac
 extern int gCurrArea_75a;                         // 0xbffbe4
@@ -324,6 +581,42 @@ bool UpdateShadowRecs_75a600(CVector* p, bool purge) {
                 }
             }
         }
+    return true;
+}
+
+
+extern unsigned char gShadowFrame_d0c2b9;  // 0xd0c2b9
+extern unsigned char gShadowObjTurn_d0c2b8; // 0xd0c2b8
+void MemFree_75ad(void* p);                // 0x778680
+// stencil shadows for this frame (fx quality >= 1, 32-bit frame buffer): records refreshed (fully
+// every 8th frame), vehicle volumes every frame, object volumes a quarter per frame
+// 0x75ad60
+bool UpdateStencilShadows_75ad60(CVector* p) {
+    if (gFx_b125e0_75a.GetQuality() < 1 || *(int*)(*(char**)(gRwCamera_ca3da8_75a + 0x60) + 0x14) < 0x20)
+        return false;
+    gShadowFrame_d0c2b9++;
+    UpdateShadowRecs_75a600(p, (gShadowFrame_d0c2b9 & 7) != 0);
+    gShadowEdges_d0bba8 = (short*)MemAlloc_75a(0x6000, 0);
+    gShadowLocal_d0bbac = (CVector*)MemAlloc_75a(0x6000, 0);
+    gShadowWorld_d0bbb0 = (CVector*)MemAlloc_75a(0x6000, 0);
+    unsigned char k = 0;
+    for (CListRec_759* r = gRecList_d0bba4; r;) {
+        CListRec_759* next = r->next;
+        if (r->kind == 1) {
+            if ((k & 3) == gShadowObjTurn_d0c2b8)
+                BuildObjectShadow_759070(r, p);
+            k++;
+        } else if (r->kind == 2)
+            BuildVehicleShadow_7588e0(r, p);
+        r = next;
+    }
+    gShadowObjTurn_d0c2b8 = (gShadowObjTurn_d0c2b8 + 1) & 3;
+    MemFree_75ad(gShadowEdges_d0bba8);
+    gShadowEdges_d0bba8 = 0;
+    MemFree_75ad(gShadowLocal_d0bbac);
+    gShadowLocal_d0bbac = 0;
+    MemFree_75ad(gShadowWorld_d0bbb0);
+    gShadowWorld_d0bbb0 = 0;
     return true;
 }
 
@@ -535,6 +828,17 @@ void SetWeatherRegion_75cc60(CVector* p) {
 }
 
 
+struct CFxPrt_75d { void Set(float r, float g, float b, float a, float size, float f5, float life); }; // 0x4b2990
+struct CFxSystem_75d { void AddParticle(CVector* p, CVector* vel, float t, void* prt, float f4, float f5, float f6, int f7); }; // 0x4b1a90
+float RandomFloat_75d(float lo, float hi); // 0x41cc40
+bool ProcessVerticalLine_75d(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
+                             bool o, bool d, bool a9, int* a10); // 0x5807f0
+extern float gCamHeading_75d;   // 0xbfc598
+extern float gCamFrontX_75d;    // 0xbfcdcc
+extern float gCamFrontY_75d;    // 0xbfcdd0
+extern float gWindScale_94d76c; // 0x94d76c
+extern CFxSystem_75d* gFxSplash_b12610; // 0xb12610
+extern CFxSystem_75d* gFxRain_b125fc;   // 0xb125fc
 // rain splashes and lightning around the camera when it rains outdoors (state part; the particle
 // part is not written yet)
 // 0x75d000
@@ -565,7 +869,200 @@ void Func_75d000() {
         Func_75ce50();
     if (!(g_d0d074 > 0.1) && g_d0d0c8 == 0.0f)
         return;
-    gta_missing_at(0x75d16b, "rain splash particles");
+    float rain = g_d0d074;
+    int n = (int)(rain * 5.0);
+    float r = (float)(rain * 10.0);
+    float radius = 40.0 > r ? 40.0f : r;
+    int per = 15 - (int)(rain * -2.0);
+    if (n > 0) {
+        float half = (float)(radius * 0.5);
+        float top = (float)(40.0 + 0.0);
+        for (int i = n; i != 0; i--) {
+            char prt[0x2c];
+            ((CFxPrt_75d*)prt)->Set(1.0f, 1.0f, 1.0f, 0.25f, 0.02f, 0.0f, 0.03f);
+            CVector vel;
+            vel.x = vel.y = vel.z = 0.0f;
+            float d = RandomFloat_75d(0.0f, half);
+            unsigned short rr = (unsigned short)rand();
+            float a;
+            if (rr & 1)
+                a = (float)((rand() & 0xff) * 0.024531250819563866);
+            else
+                a = (float)(((rr & 0xff) - 0x80) * 0.0062500000931322575 + gCamHeading_75d);
+            float x = sinf(a) * d + CamPos_75d()->x;
+            float y = cosf(a) * d + CamPos_75d()->y;
+            CVector pt;
+            pt.x = x + 0.0f;
+            pt.y = 0.0f + y;
+            pt.z = top;
+            char cp[0x2c];
+            char* hit;
+            if (!ProcessVerticalLine_75d(&pt, -40.0f, cp, &hit, true, false, false, false, true, false, 0))
+                continue;
+            float z = (float)(*(float*)(cp + 8) + 0.1);
+            for (int k = per; k > 0; k--) {
+                CVector p;
+                p.x = x;
+                p.y = y;
+                p.z = z;
+                float o = (float)(rand() / 32767.0);
+                o = (float)(o * 30.0 - 15.0);
+                p.x = o + p.x;
+                o = (float)(rand() / 32767.0);
+                o = (float)(o * 30.0 - 15.0);
+                p.y = o + p.y;
+                rand(); // sic: its result is not used
+                gFxSplash_b12610->AddParticle(&p, &vel, 0.0f, prt, -1.0f, 1.2f, 0.6f, 0);
+            }
+        }
+    }
+    float target = (float)(rain * 0.2);
+    if (target > g_d0d0c8)
+        g_d0d0c8 = (float)(g_d0d0c8 + 0.0024999999441206455);
+    if (target < g_d0d0c8)
+        g_d0d0c8 = (float)(g_d0d0c8 - 0.0024999999441206455);
+    if (g_d0d0c8 < 0.0)
+        g_d0d0c8 = 0.0f;
+    float m = g_d0d0c8 * gWindScale_94d76c;
+    g_d0d0c8 = 1.0f < m ? 1.0f : m;
+    char prt[0x2c];
+    ((CFxPrt_75d*)prt)->Set(0.9f, 0.9f, 1.0f, g_d0d0c8, 1.0f, 0.0f, 0.2f);
+    CVector c = *CamPos_75d();
+    CVector p;
+    p.x = (float)(gCamFrontX_75d * 10.0 + c.x);
+    p.y = (float)(gCamFrontY_75d * 10.0) + c.y;
+    p.z = c.z;
+    p.x = RandomFloat_75d(-20.0f, 20.0f) + p.x;
+    p.y = RandomFloat_75d(-20.0f, 20.0f) + p.y;
+    p.z = RandomFloat_75d(-2.0f, 5.0f) + p.z;
+    CVector vel;
+    vel.x = (float)(gWindX_d0d098 * 15.0);
+    vel.y = (float)(gWindY_d0d09c * 15.0);
+    vel.z = (float)(gWindZ_d0d0a0 * 15.0);
+    gFxRain_b125fc->AddParticle(&p, &vel, 0.0f, prt, -1.0f, 1.2f, 0.6f, 0);
+}
+
+extern char g_c0fd39_75d;          // 0xc0fd39
+extern int g_c0d060_75d;           // 0xc0d060
+extern int gNumRainStreaks_d0d004; // 0xd0d004
+extern int* gStreakX_d0d0d8;       // 0xd0d0d8
+extern int* gStreakY_d0d0d4;       // 0xd0d0d4
+extern int* gStreakZ_d0d0d0;       // 0xd0d0d0
+extern unsigned char* gStreakA_d0d0cc; // 0xd0d0cc
+extern float gCamFrontZ_75d;       // 0xbfcdd4
+void* Func_852ef2_75d(unsigned n); // 0x852ef2 (allocation)
+int RandomRange_75d(int lo, int hi); // 0x407320
+static inline float Rnd_75d() { return (float)(rand() / 32767.0); }
+// up to 32 rain streaks (integer positions near the camera, respawned when faded, too far or below 0)
+// drawn as lines blown by the wind, while it rains outdoors below 900
+// 0x75d610
+void RenderRainStreaks_75d610() {
+    if (g_c0fd39_75d)
+        return;
+    double k = (64.0 - g_c0d060_75d) * 0.015625;
+    int target = (int)(k * (int)(g_d0d074 * 110.0));
+    int n = gNumRainStreaks_d0d004;
+    if (n < target)
+        n++;
+    else if (n > target)
+        n--;
+    n = n < 0 ? 0 : n;
+    gNumRainStreaks_d0d004 = n;
+    if (n == 0 || Func_7608d0() || Func_7608e0() || 0.0f < g_d0d07c || gCurrArea_75d != 0)
+        return;
+    if (CamPos_75d()->z > 900.0)
+        return;
+    gShadowNumIdx_ced2a0 = 0;
+    gShadowNumVerts_ced22c = 0;
+    if (!gStreakX_d0d0d8) {
+        gStreakY_d0d0d4 = (int*)Func_852ef2_75d(0x80);
+        gStreakX_d0d0d8 = (int*)Func_852ef2_75d(0x80);
+        gStreakZ_d0d0d0 = (int*)Func_852ef2_75d(0x80);
+        gStreakA_d0d0cc = (unsigned char*)Func_852ef2_75d(0x20);
+        for (int i = 0; i < 32; i++) {
+            gStreakY_d0d0d4[i] = 0;
+            gStreakX_d0d0d8[i] = 0;
+            gStreakZ_d0d0d0[i] = 0;
+            gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks_d0d004 * 0.6000000238418579);
+        }
+    }
+    for (int i = 0; i < 32; i++) {
+        CVector* c = CamPos_75d();
+        CVector d;
+        d.x = (float)gStreakX_d0d0d8[i] - c->x;
+        d.y = (float)gStreakY_d0d0d4[i] - c->y;
+        float zf = (float)gStreakZ_d0d0d0[i];
+        d.z = zf - c->z;
+        if (gStreakA_d0d0cc[i] == 0 || !(0.0f < zf) || d.Magnitude() > 8.0f) {
+            c = CamPos_75d();
+            float r = Rnd_75d();
+            r = (float)(r * 5.0 - 2.5);
+            gStreakX_d0d0d8[i] = (int)(gCamFrontX_75d * 6.0 + c->x + r);
+            c = CamPos_75d();
+            r = Rnd_75d();
+            double b = gCamFrontY_75d * 6.0 + c->y;
+            r = (float)(r * 5.0 - 2.5);
+            gStreakY_d0d0d4[i] = (int)(b + r);
+            c = CamPos_75d();
+            r = Rnd_75d();
+            b = gCamFrontZ_75d * 6.0 + c->z;
+            r = (float)(r * 5.0 - 2.5);
+            gStreakZ_d0d0d0[i] = (int)(b + r);
+            gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks_d0d004 * 0.6000000238418579);
+        }
+        float f = (i & 1) ? (float)(g_d0d040 * 0.10000000149011612) : (float)(g_d0d074 * 0.10000000149011612 * g_d0d040);
+        float bx = (float)gStreakX_d0d0d8[i] - gWindX_d0d098 * f;
+        float by = (float)gStreakY_d0d0d4[i] - gWindY_d0d09c * f;
+        float bz = (float)gStreakZ_d0d0d0[i] - f * gWindZ_d0d0a0;
+        float r0 = Rnd_75d();
+        gShadowIdx_ced2a8[gShadowNumIdx_ced2a0] = (unsigned short)gShadowNumVerts_ced22c;
+        gShadowIdx_ced2a8[gShadowNumIdx_ced2a0 + 1] = (unsigned short)(gShadowNumVerts_ced22c + 1);
+        float jx = (float)(Rnd_75d() * 0.4000000059604645 - 0.20000000298023224);
+        float jy = (float)(Rnd_75d() * 0.4000000059604645 - 0.20000000298023224);
+        float jz = (float)(Rnd_75d() * 0.20000000298023224 - 0.10000000149011612);
+        CIm3DVertex_759* v = &gShadowVerts_cef2a8[gShadowNumVerts_ced22c];
+        v[0].color = gStreakA_d0d0cc[i] << 24 | 0xd2d2e6;
+        v[0].pos.x = (float)gStreakX_d0d0d8[i] + jx;
+        v[0].pos.y = (float)gStreakY_d0d0d4[i] + jy;
+        v[0].pos.z = (float)gStreakZ_d0d0d0[i] + jz;
+        v[1].color = gStreakA_d0d0cc[i] << 23 | 0xd2d2e6;
+        gShadowNumIdx_ced2a0 += 2;
+        gShadowNumVerts_ced22c += 2;
+        v[1].pos.x = jx + bx;
+        v[1].pos.y = jy + by;
+        float t = (float)(r0 * 0.3999999985098839 + 0.10000000149011612);
+        v[1].pos.z = t + bz + jz;
+        float drop = (float)(Rnd_75d() * 0.09000000171363354 + 0.009999999776482582);
+        gStreakZ_d0d0d0[i] = (int)((float)gStreakZ_d0d0d0[i] - drop);
+        int a = RandomRange_75d(2, 5);
+        if (gStreakA_d0d0cc[i] > a)
+            gStreakA_d0d0cc[i] -= (unsigned char)a;
+        else
+            gStreakA_d0d0cc[i] = 0;
+    }
+    if (gShadowNumIdx_ced2a0) {
+        typedef void (*RS)(int, int);
+        (*(RS*)(gRwEngine_759 + 0x20))(8, 0);
+        (*(RS*)(gRwEngine_759 + 0x20))(6, 1);
+        (*(RS*)(gRwEngine_759 + 0x20))(0xe, 0);
+        (*(RS*)(gRwEngine_759 + 0x20))(0x10, 1);
+        (*(RS*)(gRwEngine_759 + 0x20))(10, 5);
+        (*(RS*)(gRwEngine_759 + 0x20))(0xb, 6);
+        (*(RS*)(gRwEngine_759 + 0x20))(0xc, 1);
+        (*(RS*)(gRwEngine_759 + 0x20))(1, 0);
+        if (RwIm3DTransform_759(gShadowVerts_cef2a8, gShadowNumVerts_ced22c, 0, 8)) {
+            RwIm3DRenderIndexedPrimitive_759(1, gShadowIdx_ced2a8, gShadowNumIdx_ced2a0);
+            RwIm3DEnd_759();
+        }
+        (*(RS*)(gRwEngine_759 + 0x20))(8, 1);
+        (*(RS*)(gRwEngine_759 + 0x20))(6, 1);
+        (*(RS*)(gRwEngine_759 + 0x20))(10, 5);
+        (*(RS*)(gRwEngine_759 + 0x20))(0xb, 6);
+        (*(RS*)(gRwEngine_759 + 0x20))(0xe, 0);
+        (*(RS*)(gRwEngine_759 + 0x20))(0xc, 0);
+    }
+    gShadowNumIdx_ced2a0 = 0;
+    gShadowNumVerts_ced22c = 0;
 }
 
 // fades +0xd0d084 towards how close the camera looks at one of two points (cull-zone bit 13 only)
@@ -914,6 +1411,48 @@ heatDone:
     gWeatherAudio_94d6c8.Func_510a00();
 }
 
+struct CWindSource_75e { float x, y, z; int type; float strength; }; // 0x14
+extern CWindSource_75e gWindSources_d0d110[]; // 0xd0d110
+extern int gNumWindSources_d0d108;           // 0xd0d108
+// the push of the type-1 wind sources (within 40 vertically of z + 15, 50 around; fading from 20)
+// added to *dx / *dy with a little noise; false when none applies
+// 0x75efd0
+bool Func_75efd0(float x, float y, float z, float* dx, float* dy) {
+    float oy = 0.0f;
+    bool found = false;
+    float ox = 0.0f;
+    for (int i = 0; i < gNumWindSources_d0d108; i++) {
+        CWindSource_75e* w = &gWindSources_d0d110[i];
+        if (w->type != 1)
+            continue;
+        float v = (float)(15.0 + z - w->z);
+        if (0.0f > v)
+            v = -v;
+        float h = v;
+        if (!(h < 40.0f))
+            continue;
+        float f1 = (float)(1.0 - h / 40.0);
+        float ddx = x - w->x;
+        float ddy = y - w->y;
+        float ddz = z - w->z;
+        float dist = sqrtf(ddx * ddx + ddy * ddy + ddz * ddz);
+        if (!(dist < 50.0))
+            continue;
+        float fall = 20.0f > dist ? 1.0f : (float)(1.0 - (dist - 20.0) / 30.0);
+        found = true;
+        float sv = w->strength * fall;
+        float k = (float)(f1 * 0.2 * sv);
+        ox = k * ddx / dist;
+        oy = k * ddy / dist;
+    }
+    if (!found)
+        return false;
+    float r = (float)(((rand() & 0x1f) - 0x10) * 0.0005000000237487257 + 1.0);
+    *dx = r * ox + *dx;
+    *dy = r * oy + *dy;
+    return true;
+}
+
 // ---- 0x75f180: every grid cell covered by the convex hull of n points (x, y pairs), row by row,
 // passed to cb(x, y); cells queued in 0xd0d250/0xd0d260 that the scan did not reach are passed at
 // the end. Gift-wrapping hull (at most 5 points), then a scan between the left and right edges.
@@ -1166,6 +1705,38 @@ int Func_760130(CVector p) {
         bits |= (short)z->flags;
     }
     return bits;
+}
+
+// p inside zone z (z strictly between bottom and top, x / y within the parallelogram)
+template <class Z> static inline bool InZone_760(Z* z, CVector& p) {
+    if (!(z->zBottom < p.z) || !(p.z < z->zTop))
+        return false;
+    int ax = z->ax, ay = z->ay;
+    float d = (p.x - z->x) * ax + (p.y - z->y) * ay;
+    if (d < 0.0f || (float)(ax * ax + ay * ay) < d)
+        return false;
+    int bx = z->bx, by = z->by;
+    d = (p.x - z->x) * bx + by * (p.y - z->y);
+    return !(d < 0.0f || (float)(bx * bx + by * by) < d);
+}
+
+// the attribute bits of every tunnel / attribute zone containing p
+// 0x760270
+int Func_760270(CVector p) {
+    int bits = 0;
+    for (int i = 0; i < gNumAttribZones_d13778; i++)
+        if (InZone_760(&gAttribZones_d0d938[i], p))
+            bits |= (short)gAttribZones_d0d938[i].flags;
+    return bits;
+}
+
+// the first mirror zone containing p, else 0
+// 0x7603b0
+CMirrorZone_760* Func_7603b0(CVector p) {
+    for (int i = 0; i < gNumMirrorZones_d1377c; i++)
+        if (InZone_760(&gMirrorZones_d0d278[i], p))
+            return &gMirrorZones_d0d278[i];
+    return 0;
 }
 
 static void SetZone_760(CCullZone_760* z, const CVector* c, float ax, float ay, float zb, float bx,

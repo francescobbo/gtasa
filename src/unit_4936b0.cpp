@@ -2,6 +2,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "events/EventClasses.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
 extern int g_c0fd74; // 0xc0fd74
 
 class CUnk_4936b0 { // placeholder: class unknown (row 0x4936b0)
@@ -53,6 +54,36 @@ int CTaskSimpleSay::GetTaskType() { return 301; }
 // 0x493d20
 bool CTaskSimpleSay::Vfunc6(void* a, int b, void* c) { return true; }
 
+// 0x493dd0
+CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
+    char* p = (char*)this;
+    *(int*)(p + 0x28) = 0;
+    *(int*)(p + 0x2c) = 0;
+    *(short*)(p + 0x30) = 0;
+    *(int*)(p + 0x34) = 0;
+}
+
+// 0x493ed0 target: ??_GCTaskComplexWanderStandard@@UAEPAXI@Z
+
+// 0x493f00
+CTaskComplexWanderCriminal::CTaskComplexWanderCriminal(int a, char b, char c) : CTaskComplexWander(a, b, c, 0.5f) {
+    char* p = (char*)this;
+    *(int*)(p + 0x28) = 0;
+    *(int*)(p + 0x2c) = 0;
+    *(short*)(p + 0x30) = 0;
+    *(int*)(p + 0x34) = 0;
+}
+
+// 0x494000 target: ??_GCTaskComplexWanderCriminal@@UAEPAXI@Z
+
+// 0x494050
+CTaskSimplePause::CTaskSimplePause(int duration) {
+    field_8 = 0;
+    field_c = 0;
+    *(short*)&field_10 = 0;
+    field_14 = duration;
+}
+
 // 0x494110
 int CTaskSimplePause::GetTaskType() { return 202; }
 
@@ -79,6 +110,8 @@ bool CUnk_494140::IsOutOfTime() {
     }
     return *(unsigned*)(b + 0xc) + *(unsigned*)(b + 8) <= gTimeInMs_4941;
 }
+
+// 0x494190 target: ??_GCTaskSimplePause@@UAEPAXI@Z
 
 // 0x4941c0
 void CUnk_4936b0::Func_4941c0(int a0) { field_14 = a0; }

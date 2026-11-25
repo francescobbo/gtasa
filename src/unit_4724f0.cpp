@@ -8,6 +8,7 @@ struct CVec_472 {
 struct CScriptsForBrains_472 {
     void StartNewStreamedScriptBrain(unsigned char brain, char* entity, bool b); // 0x4706b0
     bool IsWithinActivationRange(char* entity, CVec_472* playerPos);           // 0x470800
+    void StartBrain(unsigned char brain, char* entity, char type, char check); // 0x4724f0
 };
 extern CScriptsForBrains_472 gBrains_b08648; // 0xb08648
 extern char gBrainData_b08648[][0x14];       // 0xb08648
@@ -29,6 +30,52 @@ static void StartBrain_472(char type, char* e, unsigned char brain) {
     else
         RequestModel_472(script + 0x6676, 4);
 }
+void AddToWaitingForBrain_472(char* e, short brain); // 0x46fbc0
+// starts (or, when its script is not loaded yet, requests and queues) brain `brain` for the entity; with
+// check, only active brains and entities without a running / pending brain (peds +0x474 bits 23-24,
+// objects +0x140 bits 20-21)
+// 0x4724f0
+void CScriptsForBrains_472::StartBrain(unsigned char brain, char* e, char type, char check) {
+    if (check) {
+        if (!gBrainData_b08648[brain][4])
+            return;
+        switch (type) {
+        case 0:
+        case 3:
+            if (*(unsigned*)(e + 0x474) & 0x800000)
+                return;
+            if (*(unsigned*)(e + 0x474) & 0x1000000)
+                return;
+            break;
+        case 1:
+        case 4:
+            if (*(unsigned*)(e + 0x140) & 0x300000)
+                return;
+            break;
+        }
+    }
+    if (type == 1) {
+        if (!check)
+            *(unsigned*)(e + 0x140) = (*(unsigned*)(e + 0x140) & 0xffefffff) | 0x200000;
+        else {
+            *(short*)(e + 0x168) = brain;
+            *(unsigned*)(e + 0x140) = (*(unsigned*)(e + 0x140) & 0xffdfffff) | 0x100000;
+            AddToWaitingForBrain_472(e, brain);
+        }
+    }
+    int script = *(short*)gBrainData_b08648[brain];
+    if (gStreamedScriptLoaded_9dc9e8[script][0] != 1) {
+        RequestModel_472(script + 0x6676, 4);
+        if ((type == 0 || (type > 2 && type < 5)) && check) {
+            *(unsigned*)(e + 0x474) |= 0x1000000;
+            *(short*)(e + 0x794) = brain;
+            AddToWaitingForBrain_472(e, brain);
+        }
+        return;
+    }
+    StartNewStreamedScriptBrain(brain, e, false);
+}
+
 // entities waiting for their script brain (peds: brain +0x794; objects: brain +0x168, mode in bits
 // 20-21 of +0x140: 1 = when the player is in range, 2 = always)
 // 0x472670

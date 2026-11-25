@@ -4,5 +4,9 @@
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
 
+// 0x61afe0
+CEventPlayerCollisionWithPed::CEventPlayerCollisionWithPed(short a, float b, CReferenced* ped, CVector* v1, CVector* v2, short c, short d)
+    : CEventPedCollisionWithPed(a, b, ped, v1, v2, c, d) {}
+
 // 0x61b030
 int CEventPlayerCollisionWithPed::GetEventType() { return 4; }

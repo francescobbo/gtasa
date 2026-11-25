@@ -210,6 +210,7 @@ public:
     void Func_53ff90(int buttons); // 0x53ff90
     void Func_53eb60();
     void Func_53b3d0(); // 0x53b3d0
+    void Func_53b370(FILE* f);
     bool Func_53ebf0(FILE* f);
     void Func_53bfb0();
     bool Func_53bfd0(int key);   // 0x53bfd0: keyboard key down
@@ -250,63 +251,7 @@ extern int gD_93ea18; // 0x93ea18
 extern int gD_bfc064; // 0xbfc064
 extern int gD_bfc068; // 0xbfc068
 
-// a sub-camera (three of them in the camera object, 0x238 bytes each; layout not reconstructed)
-struct CCam_51ae10 {
-    CCam_51ae10() { Func_51ae10(); } // 0x524790
-    ~CCam_51ae10() {}                // 0x515d30
-    void Func_51ae10();
-    char pad[0x238];
-};
-// 4-byte element of the camera's array at +0x960 (cleared by its ctor 0x515d10)
-struct CCamElem4_960 {
-    CCamElem4_960() { field_0 = 0; } // 0x515d10
-    ~CCamElem4_960() {}               // 0x515d20
-    int field_0;
-};
-// a CMatrix whose ctor clears the attached rw matrix and that destroys it (0x5b1130)
-struct CCamMatrix : CMatrix {
-    CCamMatrix() { m_attached = 0; m_ownsAttached = 0; }
-    ~CCamMatrix(); // 0x5b1130
-};
-// 0x10-byte element of the camera's array at +0xcf4 (defaults from its ctor 0x51adf0)
-struct CCamElem16_cf4 {
-    CCamElem16_cf4() { field_0 = -1; field_4 = 1.0f; field_8 = 1.0f; field_c = 0.0f; } // 0x51adf0
-    ~CCamElem16_cf4(); // 0x515d60
-    int field_0;
-    float field_4, field_8, field_c;
-};
-// 0xbfc448, the camera object (CCamera: RTTI; CUnk_516ff4 above is the same class; methods added
-// here by address). Fields beyond the members below are written by offset (B/W/D/F).
-class CCamera : public CPlaceable {
-public:
-    CCamera();  // 0x527ae0
-    ~CCamera(); // 0x516f00
-    void Func_519b00();
-    void Func_518880(void* rwCamera);
-    void Func_5172f0(float time, short dir); // 0x5172f0: start a screen fade (dir 1 = to clear)
-    void Func_517d00();                      // 0x517d00: fade step
-    void Func_517e30();                      // 0x517e30: sound fade step
-    char pad_18[0x53 - 0x18];
-    unsigned char field_53;           // +0x53
-    char pad_54[0x174 - 0x54];
-    CCam_51ae10 m_cams[3];            // +0x174
-    char pad_81c[0x960 - 0x81c];
-    CCamElem4_960 field_960[4];       // +0x960
-    char pad_970[4];
-    CCamMatrix field_974;             // +0x974 (the placeable's matrix)
-    CCamMatrix field_9bc;             // +0x9bc (six separate members: the ctors are unrolled)
-    CCamMatrix field_a04;             // +0xa04
-    CCamMatrix field_a4c;             // +0xa4c
-    CCamMatrix field_a94;             // +0xa94
-    CCamMatrix field_adc;             // +0xadc
-    char pad_b24[0xc54 - 0xb24];
-    float field_c54;                  // +0xc54
-    float field_c58;                  // +0xc58
-    char pad_c5c[0xca0 - 0xc5c];
-    int field_ca0;                    // +0xca0
-    char pad_ca4[0xcf4 - 0xca4];
-    CCamElem16_cf4 field_cf4[5];      // +0xcf4
-};
+#include "Camera.h"
 
 void Func_73b7c0(void* cam); // 0x73b7c0
 
@@ -403,6 +348,11 @@ struct CCamera_517s {
     bool Func_518770();
     void Func_5188c0();
     void Func_519280(short a);
+    bool Func_5175f0();
+    void Func_519960(CVector* end, CVector* start, float dur, bool smooth);
+    void Func_5199e0(CVector* end, CVector* start, float dur, bool smooth);
+    void Func_519a60(float dur, int a, float target);
+    void Func_519060(CVector* v, short a, int mode);
 };
 // +0x184 of whichever sub-camera (active first) is in mode 0x11, else 0
 // 0x5174a0
@@ -462,6 +412,16 @@ int CCamera_517s::Func_5175b0() {
     if ((mode == 0x12 || mode == 0x10 || mode == 0x16 || mode == 4) && *(int*)(c + 0x19c) != 3)
         return *(int*)(c + 0x19c);
     return 3;
+}
+
+// the active sub-camera is in mode 0x10 and not in state 3
+// 0x5175f0
+bool CCamera_517s::Func_5175f0() {
+    char* this_ = (char*)this;
+    char* c = this_ + B(0x59) * 0x238;
+    if (*(short*)(c + 0x180) == 0x10 && *(int*)(c + 0x19c) != 3)
+        return true;
+    return false;
 }
 
 // 0x5176a0
@@ -913,6 +873,21 @@ void CCamera_518b2::Func_518b30() {
         SetRef_518b(ref, FindPlayerPed_518b(-1));
 }
 
+// scripted mode 0xf (+0xc38) at v (+0x860), +0xb0 = mode (kept at 1 against a request of 2)
+// 0x519060
+void CCamera_517s::Func_519060(CVector* v, short a, int mode) {
+    char* this_ = (char*)this;
+    if (mode == 2 && D(0xb0) == 1)
+        return;
+    D(0xb0) = mode;
+    W(0xc38) = 0xf;
+    B(0x2b) = 0;
+    B(0x2c) = 1;
+    *(CVector*)(this_ + 0x860) = *v;
+    W(0xc3c) = a;
+    B(0x32) = 1;
+}
+
 // 0x519280
 void CCamera_517s::Func_519280(short a) {
     char* this_ = (char*)this;
@@ -1041,6 +1016,40 @@ void CUnk_516ff4::Func_5197b0(void* p, CVector* a, CVector* b, bool noBlend) {
         b->z += F(0xc54);
 }
 
+extern unsigned gTimeMs_5199; // 0xc0fd74
+// timed blends (see 0x5233d0/0x523440): start = now, end = now + dur, the two vectors and a smooth flag
+// 0x519960
+void CCamera_517s::Func_519960(CVector* end, CVector* start, float dur, bool smooth) {
+    char* this_ = (char*)this;
+    float now = (float)gTimeMs_5199;
+    F(0xcbc) = now;
+    F(0xcc0) = now + dur;
+    *(CVector*)(this_ + 0xcc4) = *start;
+    *(CVector*)(this_ + 0xcd0) = *end;
+    B(0xcdc) = smooth;
+}
+
+// 0x5199e0
+void CCamera_517s::Func_5199e0(CVector* end, CVector* start, float dur, bool smooth) {
+    char* this_ = (char*)this;
+    float now = (float)gTimeMs_5199;
+    F(0xc5c) = now;
+    F(0xc60) = now + dur;
+    *(CVector*)(this_ + 0xc64) = *start;
+    *(CVector*)(this_ + 0xc70) = *end;
+    B(0xc7c) = smooth;
+}
+
+// 0x519a60
+void CCamera_517s::Func_519a60(float dur, int a, float target) {
+    char* this_ = (char*)this;
+    F(0xc90) = target;
+    D(0xca0) = a;
+    float now = (float)gTimeMs_5199;
+    F(0xc94) = now;
+    F(0xc98) = now + dur;
+}
+
 // 0x519b00
 void CCamera::Func_519b00() {
     char* this_ = (char*)this;
@@ -1064,6 +1073,30 @@ void CCamera::Func_519b00() {
     F(0xcc0) = -1.0f;
 }
 
+// blend progress t of the vector blend +0xc64 -> +0xc70 into +0xc80 (eased when +0xc7c)
+// 0x519b80
+void CUnk_516ff4::Func_519b80(float t) {
+    char* this_ = (char*)this;
+    B(0xc8c) = 1;
+    if (B(0xc7c))
+        t = (float)(((float)sin((270.0 - t * 180.0) * 3.1415927410125732 / 180.0) + 1.0) * 0.5);
+    F(0xc80) = (F(0xc70) - F(0xc64)) * t + F(0xc64);
+    F(0xc84) = (F(0xc74) - F(0xc68)) * t + F(0xc68);
+    F(0xc88) = (F(0xc78) - F(0xc6c)) * t + F(0xc6c);
+}
+
+// the same for +0xcc4 -> +0xcd0 into +0xce0 (eased when +0xcdc)
+// 0x519c90
+void CUnk_516ff4::Func_519c90(float t) {
+    char* this_ = (char*)this;
+    B(0xcec) = 1;
+    if (B(0xcdc))
+        t = (float)(((float)sin((270.0 - t * 180.0) * 3.1415927410125732 / 180.0) + 1.0) * 0.5);
+    F(0xce0) = (F(0xcd0) - F(0xcc4)) * t + F(0xcc4);
+    F(0xce4) = (F(0xcd4) - F(0xcc8)) * t + F(0xcc8);
+    F(0xce8) = (F(0xcd8) - F(0xccc)) * t + F(0xccc);
+}
+
 // clears the vector at +0 and picks +0x24..+0x2c at random in [0, +0x18..+0x20]
 // 0x51a180
 void CUnk_516ff4::Func_51a180() {
@@ -1080,6 +1113,63 @@ void CUnk_516ff4::Func_51a180() {
     F(0x24) = (hx - 0.0f) * rx + 0.0f;
     F(0x28) = (hy - 0.0f) * ry + 0.0f;
     F(0x2c) = (hz - 0.0f) * rz + 0.0f;
+}
+
+extern float gTimeStepNonClipped_51a2; // 0xc0fd4c
+// a 0x94-byte entry of the table at 0xbfc0c0 (placeholder: class unknown; defaults 0x524370):
+// +0x0 angles, +0xc their limits, +0x18 random push, +0x24 angular speed, +0x30 damping,
+// +0x3c the rotation matrix, +0x84/+0x88 push scale range, +0x8c 1 in n frames a kick of +0x90
+struct CUnk_51a2 { void Func_51a240(float t); };
+// steps the angles (random pushes back towards 0, the occasional kick) and sets +0x3c to their
+// rotation scaled by t
+// 0x51a240
+void CUnk_51a2::Func_51a240(float t) {
+    char* this_ = (char*)this;
+    float k = F(0x88) - F(0x84);
+    float s[3];
+    for (int i = 0; i < 3; i++) {
+        s[i] = (float)fabs(F(i * 4) / F(0xc + i * 4)) * k + F(0x84);
+        float a = F(i * 4), v = F(0x24 + i * 4);
+        if ((0.0f < a && 0.0f < v) || (0.0f > a && 0.0f > v))
+            s[i] *= F(0x30 + i * 4); // moving away from 0: damped
+    }
+    float rz = F(0x20), fz = (float)(rand() / 32767.0);
+    float ry = F(0x1c), fy = (float)(rand() / 32767.0);
+    float rx = F(0x18), fx = (float)(rand() / 32767.0);
+    float d[3];
+    d[0] = ((rx - 0.0f) * fx + 0.0f) * s[0];
+    d[1] = ((ry - 0.0f) * fy + 0.0f) * s[1];
+    d[2] = ((rz - 0.0f) * fz + 0.0f) * s[2];
+    for (int i = 0; i < 3; i++) {
+        if (0.0f < F(i * 4))
+            d[i] *= -1.0f;
+    }
+    F(0x24) += d[0];
+    F(0x28) += d[1];
+    F(0x2c) += d[2];
+    unsigned ms = (unsigned)(int)(gTimeStepNonClipped_51a2 / 50.0 * 1000.0);
+    float frames = (float)((float)ms / 33.333332f);
+    int n = (int)(D(0x8c) * frames) - 1;
+    float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+    if ((int)(r * n) + 1 == 2) {
+        // a kick in [-+0x90, +0x90] on each axis
+        float lz = -F(0x90), hz = F(0x90), gz = (float)(rand() / 32767.0);
+        float ly = -F(0x90), hy = F(0x90), gy = (float)(rand() / 32767.0);
+        float lx = -F(0x90), hx = F(0x90), gx = (float)(rand() / 32767.0);
+        F(0x24) += (hx - lx) * gx + lx;
+        F(0x28) += (hy - ly) * gy + ly;
+        F(0x2c) += (hz - lz) * gz + lz;
+    }
+    for (int i = 0; i < 3; i++) {
+        float a = F(i * 4) + F(0x24 + i * 4) * frames;
+        F(i * 4) = a;
+        float lim = F(0xc + i * 4);
+        if (lim < a)
+            F(i * 4) = lim;
+        else if (-lim > a)
+            F(i * 4) = -lim;
+    }
+    ((CMatrix*)(this_ + 0x3c))->SetRotateXYZ(F(0x0) * t, F(0x4) * t, F(0x8) * t);
 }
 
 // defaults (0x51aaf0)
@@ -1404,6 +1494,63 @@ void CUnk_516ff4::Func_5234b0() {
         B(0xcb5) = 1;
 }
 
+extern char g_bfd3c0_5235; // 0xbfd3c0: the table below set up
+extern unsigned char gCamTable_bfc0c0_5235[]; // 0xbfc0c0: five 0x94-byte CUnk_51a2 entries (see 0x51a240)
+struct CUnk_51a2_5235 { void Func_51a240(float t); }; // 0x51a240
+CVector* Func_5b32c0_5235(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0 transposed rotation
+static void SetEntry_5235(int i, float c14, int n, float kick) {
+    char* this_ = (char*)(gCamTable_bfc0c0_5235 + i * 0x94);
+    F(0xc) = 0.02f;
+    F(0x10) = 0.02f;
+    F(0x14) = c14;
+    F(0x18) = 0.0002f;
+    F(0x1c) = 0.0002f;
+    F(0x20) = 0.0001f;
+    F(0x30) = 1.3f;
+    F(0x34) = 1.3f;
+    F(0x38) = 1.4f;
+    F(0x84) = 0.3f;
+    F(0x88) = 1.0f;
+    D(0x8c) = n;
+    F(0x90) = kick;
+}
+// steps table entry +0xca0 with the strength +0xc90 and turns the active sub-camera's front by its
+// matrix and its up by its roll (entries 1..5 get their parameters on the first call)
+// 0x523520
+void CUnk_516ff4::Func_523520(float t) {
+    char* this_ = (char*)this;
+    char* cam = this_ + 0x174 + B(0x59) * 0x238;
+    if (!g_bfd3c0_5235) {
+        g_bfd3c0_5235 = 1;
+        SetEntry_5235(1, 0.01f, 15, 0.001f);
+        SetEntry_5235(2, 0.04f, 20, 0.001f);
+        SetEntry_5235(3, 0.01f, 10, 0.0005f);
+        SetEntry_5235(4, 0.01f, 20, 0.002f);
+        SetEntry_5235(5, 0.01f, 2, 0.003f);
+    }
+    char* e = (char*)(gCamTable_bfc0c0_5235 + D(0xca0) * 0x94);
+    ((CUnk_51a2_5235*)e)->Func_51a240(F(0xc90)); // sic: t is not used
+    float roll = *(float*)(e + 0x8) * F(0xc90);
+    CVector* front = (CVector*)(cam + 0x190);
+    CVector* up = (CVector*)(cam + 0x1b4);
+    CVector tmp, side;
+    *front = *Func_5b32c0_5235(&tmp, front, (CMatrix*)(e + 0x3c));
+    front->Normalise();
+    up->x = (float)sin(roll);
+    up->y = 0.0f;
+    up->z = (float)cos(roll);
+    side = *CrossProduct_5b3220(&tmp, front, up);
+    side.Normalise();
+    *up = *CrossProduct_5b3220(&tmp, &side, front);
+    if (front->x == 0.0f && front->y == 0.0f) {
+        front->x = 0.0001f;
+        front->y = 0.0001f;
+    }
+    side = *CrossProduct_5b3220(&tmp, front, up);
+    side.Normalise();
+    *up = *CrossProduct_5b3220(&tmp, &side, front);
+}
+
 // 0x5239e0
 void CUnk_516ff4::Func_5239e0() { Func_523440(); Func_5233d0(); Func_5234b0(); }
 
@@ -1622,6 +1769,76 @@ void CUnk_516ff4::Func_527d90() {
     float now = (float)g_c0fd74_523;
     if (F(0xc98) >= now)
         Func_523520((now - F(0xc94)) / (F(0xc98) - F(0xc94)));
+}
+
+extern unsigned char gCameraBytes_52a[]; // 0xbfc448 the camera (+0x36 fov override flag, +0x130 that fov, +0x84.. colour)
+extern char g_bfc061_52a; // 0xbfc061: collision check of the fixed camera
+extern char* gp_c100b0_52a; // 0xc100b0: the vehicle ignored by 0x527c60's sweep
+extern float g_c0f708_52a[3]; // 0xc0f708: water colour (r, g, b)
+extern float g_93ee2c_52a; // 0x93ee2c: its maximum length
+extern int g_93ec84_52a; // 0x93ec84
+char* FindPlayerVehicle_52a(int player, bool remote); // 0x560da0
+bool GetWaterLevel_52a(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
+struct CCam_52a {
+    void Func_516290(); // 0x516290
+    void Func_52aac0(CVector* t, float h, float a, float s);
+};
+// mode 0xf: fixed at +0x160 looking at t, up from +0x16c; under water the screen colour is set
+// 0x52aac0
+void CCam_52a::Func_52aac0(CVector* t, float, float, float) {
+    char* this_ = (char*)this;
+    if (D(0x28) != 3)
+        D(0x28) = 3;
+    CVector* pos = (CVector*)(this_ + 0x19c);
+    *pos = *(CVector*)(this_ + 0x160);
+    CVector* front = (CVector*)(this_ + 0x190);
+    front->x = t->x - pos->x;
+    front->y = t->y - pos->y;
+    front->z = t->z - pos->z;
+    front->Normalise();
+    *(CVector*)(this_ + 0x148) = *t;
+    Func_516290();
+    CVector* up = (CVector*)(this_ + 0x1b4);
+    up->x = 0.0f;
+    up->y = 0.0f;
+    up->z = 1.0f;
+    up->x += F(0x16c);
+    up->y = F(0x170) + up->y;
+    up->z = F(0x174) + up->z;
+    up->Normalise();
+    CVector side, tmp;
+    CrossProduct_5b3220(&side, front, up);
+    side.Normalise();
+    *up = *CrossProduct_5b3220(&tmp, &side, front);
+    F(0xb4) = 70.0f;
+    if (gCameraBytes_52a[0x36] == 1)
+        F(0xb4) = *(float*)(gCameraBytes_52a + 0x130);
+    float level = 0.0f;
+    if (GetWaterLevel_52a(pos->x, pos->y, pos->z, &level, true, 0) && pos->z < level) {
+        float* c = g_c0f708_52a;
+        float len = (float)sqrt(c[2] * c[2] + c[0] * c[0] + c[1] * c[1]);
+        if (g_93ee2c_52a < len) {
+            float k = g_93ee2c_52a / len;
+            *(int*)(gCameraBytes_52a + 0x8c) = (int)(c[0] * k);
+            *(int*)(gCameraBytes_52a + 0x88) = (int)(c[1] * k);
+            *(int*)(gCameraBytes_52a + 0x84) = (int)(c[2] * k);
+        } else {
+            *(int*)(gCameraBytes_52a + 0x8c) = (int)c[0];
+            *(int*)(gCameraBytes_52a + 0x88) = (int)c[1];
+            *(int*)(gCameraBytes_52a + 0x84) = (int)c[2];
+        }
+        *(int*)(gCameraBytes_52a + 0xa0) = g_93ec84_52a;
+        *(int*)(gCameraBytes_52a + 0x90) = 2;
+    }
+    if (g_bfc061_52a) {
+        CVector target = *t, hit;
+        float frac = 1.0f;
+        char* saved = gp_c100b0_52a;
+        gp_c100b0_52a = FindPlayerVehicle_52a(-1, false);
+        if (((CUnk_516ff4*)gCameraBytes_52a)->Func_527c60(pos, &target, &hit, 2.0f, 0.1f, &frac))
+            *pos = hit;
+        gp_c100b0_52a = saved;
+    }
 }
 
 #include <math.h>
@@ -4139,6 +4356,45 @@ bool GetIsTimeInRange_53aff0(unsigned char on, unsigned char off) {
     return gClockHours_bfd4c7 < off;
 }
 
+extern char g_9e0c63_53b; // 0x9e0c63: advance a minute every frame
+extern char g_9e0c8f_53b; // 0x9e0c8f: clock stopped
+extern char g_9e0c90_53b; // 0x9e0c90: clock stopped
+extern unsigned char gDaysInMonth_93f66b[]; // 0x93f66b (indexed by month)
+void IncrementStat_53b(unsigned short stat, float v); // 0x572cd0
+// advances the game clock: a minute per 0xbfd4d0 ms (or every frame with 0x9e0c63), carrying into
+// hours, days (stat 0x86 += 1), weekday and month; then the seconds from the remainder
+// 0x53b020
+void Func_53b020() {
+    unsigned now = gTimeMs_53b;
+    if (((int)(now - gClockLastTick_bfd4cc) > g_bfd4d0 || g_9e0c63_53b) && !g_9e0c8f_53b && !g_9e0c90_53b) {
+        gClockMinutes_bfd4c6++;
+        gClockLastTick_bfd4cc += g_bfd4d0;
+        if (g_9e0c63_53b)
+            gClockLastTick_bfd4cc = now;
+        if (gClockMinutes_bfd4c6 >= 60) {
+            gClockMinutes_bfd4c6 = 0;
+            gClockHours_bfd4c7++;
+            if (gClockHours_bfd4c7 >= 24) {
+                gClockDay_bfd4c8++;
+                gClockHours_bfd4c7 = 0;
+                if (gClockDayOfWeek_bfd4c3 == 7)
+                    gClockDayOfWeek_bfd4c3 = 1;
+                else
+                    gClockDayOfWeek_bfd4c3++;
+                IncrementStat_53b(0x86, 1.0f);
+                if (gClockDay_bfd4c8 >= gDaysInMonth_93f66b[gClockMonth_bfd4c9]) {
+                    gClockDay_bfd4c8 = 1;
+                    gClockMonth_bfd4c9++;
+                    if (gClockMonth_bfd4c9 > 12)
+                        gClockMonth_bfd4c9 = 1;
+                }
+                now = gTimeMs_53b;
+            }
+        }
+    }
+    gClockSeconds_bfd4c4 = (unsigned short)((now - gClockLastTick_bfd4cc) * 60 / (unsigned)g_bfd4d0);
+}
+
 // 0x53b180
 void Func_53b180() {
     g_bfd4c9 = g_bfd4c2;
@@ -4164,6 +4420,19 @@ void SetGameClock_53b260(unsigned char hours, unsigned char minutes, char dayOfW
 void GxtStrcpy_53b(const char* src, char* dst);                    // 0x735c40
 void GxtStrncpy_53b(char* dst, const char* src, unsigned short n); // 0x6cb690
 // the action names (GXT strings of 0x28 bytes from +0x22d, index (offset - 0x22d) / 0x28)
+int FileWrite_53b(FILE* f, const void* buf, int size); // 0x548910
+// writes the bindings: for each slot 0..3, every action's index then its 8-byte binding
+// 0x53b370
+void CClass_bfd4e0::Func_53b370(FILE* f) {
+    if (!f)
+        return;
+    for (int slot = 0; slot < 4; slot++)
+        for (int i = 0; i < 0x3b; i++) {
+            FileWrite_53b(f, &i, 4);
+            FileWrite_53b(f, &field_b78[i][slot], 8);
+        }
+}
+
 // 0x53b3d0
 void CClass_bfd4e0::Func_53b3d0() {
     char buf[0x28];

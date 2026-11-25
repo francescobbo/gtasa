@@ -625,6 +625,21 @@ extern char gScriptSpace_48b[];   // 0xac12d0
 extern int  gScriptJump_ac12d3;   // 0xac12d3
 extern unsigned short gNumUsedObjects_abc4dc; // 0xabc4dc
 extern char gUsedObjects_abc4e0[][0x1c];     // 0xabc4e0: name (0x18), model id
+extern unsigned gTimeInMs_48b; // 0xc0fd74
+extern int gNumTempObjects_c41b10; // 0xc41b10
+// a mission object (created by 2 or 6) is handed back to the world as a temp object (created by 3, removed
+// after 20000 s)
+// 0x48bbe0
+void ReleaseMissionObject_48bbe0(char* o) {
+    if (!o || (o[0x13c] != 2 && o[0x13c] != 6))
+        return;
+    o[0x13c] = 3;
+    *(unsigned*)(o + 0x140) &= 0xffffff7f;
+    *(unsigned*)(o + 0x150) = gTimeInMs_48b + 20000000;
+    *(short*)(o + 0x14a) = -1;
+    gNumTempObjects_c41b10++;
+}
+
 // the used-objects segment: names of the script's object models
 // 0x48bc30
 void ReadUsedObjects_48bc30() {
@@ -680,7 +695,7 @@ extern char gColPoints_b0cac0[];    // 0xb0cac0: static col points (32 x 0x2c)
 void FindObjectsInRange_48b(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 struct CEntityCol_48b { char* GetColModel(); };                // 0x545010
-int ProcessColModels_48b(const CMatrix* m1, char* cm1, const CMatrix* m2, char* cm2, char* points, int a, int b, int c); // 0x417140
+int ProcessColModels_48b(const CMatrix* m1, char* cm1, const CMatrix* m2, char* cm2, char* points, char* linePoints, float* lineDists, bool split); // 0x417140
 struct CVehicle_48b { char CanBeDeleted(); void RemovePassenger(char* ped); }; // 0x70b150, 0x70b630
 struct CPed_48b { char IsPlayer(); char CanBeDeleted(); };     // 0x5fb9a0, 0x5fb1d0
 void RemovePed_48b(char* ped);                                 // 0x62e8f0
@@ -765,6 +780,129 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
     e->m_placement.x = old.x;
     e->m_placement.y = old.y;
     e->m_placement.z = old.z;
+}
+
+bool  IsPedStopped_48c(char* ped); // 0x48b640
+void  HighlightImportantArea_48c(int id, float x1, float y1, float x2, float y2, float z); // 0x48b370
+void  DrawDebugSquare_48c(float x1, float y1, float x2, float y2); // 0x48bd40
+extern char gDbgScriptAreas_8a3648; // 0x8a3648
+// LOCATE_CHAR_[ANY_MEANS|ON_FOOT|IN_CAR] 2D (0xec..0xf1) / 3D (0xfe..0x103), the stopped variants
+// 0xef..0xf1 / 0x101..0x103: the char (or its vehicle) within the box; optional area highlight
+// 0x48c2f0
+void CRunningScript::LocateCharCommand(int command) {
+    bool stoppedFail = false;
+    bool is3d = command >= 0xfe && command <= 0x103;
+    CollectParameters(is3d ? 8 : 6);
+    char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+    CVector* p;
+    char* v;
+    if ((*(unsigned*)(ped + 0x46c) & 0x100) && (v = *(char**)(ped + 0x58c)) != 0)
+        p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+    else
+        p = *(char**)(ped + 0x14) ? (CVector*)(*(char**)(ped + 0x14) + 0x30) : (CVector*)(ped + 4);
+    float px = p->x, py = p->y, pz = p->z;
+    char result = 0;
+    switch (command) {
+    case 0xef: case 0xf0: case 0xf1: case 0x101: case 0x102: case 0x103:
+        if (!IsPedStopped_48c(ped)) {
+            result = 0;
+            stoppedFail = true;
+        }
+        break;
+    }
+    float* f = (float*)gScriptParams;
+    float x = f[1], y = f[2], z, rx, ry, rz, marker;
+    if (is3d) {
+        z = f[3];
+        rx = f[4];
+        ry = f[5];
+        rz = f[6];
+        marker = f[7];
+    } else {
+        rx = f[3];
+        ry = f[4];
+        marker = f[5];
+    }
+    if (!stoppedFail) {
+        result = 0;
+        bool in = x - rx < px && !(rx + x < px) && y - ry < py && !(ry + y < py);
+        if (in && is3d)
+            in = z - rz < pz && !(rz + z < pz);
+        if (in) {
+            bool inCar = (*(unsigned*)(ped + 0x46c) & 0x100) != 0;
+            switch (command) {
+            case 0xed: case 0xf0: case 0xff: case 0x102:
+                if (!inCar)
+                    result = 1;
+                break;
+            case 0xec: case 0xef: case 0xfe: case 0x101:
+                result = 1;
+                break;
+            case 0xee: case 0xf1: case 0x100: case 0x103:
+                if (inCar)
+                    result = 1;
+                break;
+            }
+        }
+    }
+    UpdateCompareFlag(result);
+    if (marker != 0.0f)
+        HighlightImportantArea_48c((int)this + (int)ip, x - rx, y - ry, x + rx, y + ry, is3d ? z : -100.0f);
+    if (gDbgScriptAreas_8a3648 && !is3d)
+        DrawDebugSquare_48c(x - rx, y - ry, x + rx, y + ry);
+}
+
+struct CObjPool_48c { char* objects; signed char* flags; int size; };
+extern CObjPool_48c* gObjectPool_48c; // 0xc018b4 (0x19c)
+// LOCATE_CHAR_[ANY_MEANS|ON_FOOT|IN_CAR]_OBJECT 2D (0x471..0x473) / 3D (0x474..0x476): the char (or its
+// vehicle) within the box around the object; optional area highlight
+// 0x48cd30
+void CRunningScript::LocateCharObjectCommand(int command) {
+    bool is3d = command >= 0x474 && command <= 0x476;
+    CollectParameters(is3d ? 6 : 5);
+    float* f = (float*)gScriptParams;
+    float rx = f[2], ry = f[3];
+    char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
+    int h = gScriptParams[1];
+    char* obj = gObjectPool_48c->flags[h >> 8] == (char)h ? gObjectPool_48c->objects + (h >> 8) * 0x19c : 0;
+    bool inCar = (*(unsigned*)(ped + 0x46c) >> 8 & 1) != 0;
+    CVector* p;
+    char* v;
+    if (inCar && (v = *(char**)(ped + 0x58c)) != 0)
+        p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+    else
+        p = *(char**)(ped + 0x14) ? (CVector*)(*(char**)(ped + 0x14) + 0x30) : (CVector*)(ped + 4);
+    CVector* o = *(char**)(obj + 0x14) ? (CVector*)(*(char**)(obj + 0x14) + 0x30) : (CVector*)(obj + 4);
+    float ox = o->x, oy = o->y, oz = o->z;
+    float rz = 0.0f, marker = f[4];
+    if (is3d) {
+        rz = f[4];
+        marker = f[5];
+    }
+    char result = 0;
+    bool in = !(p->x < ox - rx) && !(ox + rx < p->x) && oy - ry < p->y && !(oy + ry < p->y);
+    if (in && is3d)
+        in = oz - rz < p->z && !(oz + rz < p->z);
+    if (in) {
+        switch (command) {
+        case 0x472: case 0x475:
+            if (!inCar)
+                result = 1;
+            break;
+        case 0x471: case 0x474:
+            result = 1;
+            break;
+        case 0x473: case 0x476:
+            if (inCar)
+                result = 1;
+            break;
+        }
+    }
+    UpdateCompareFlag(result);
+    if (marker != 0.0f)
+        HighlightImportantArea_48c((int)this + (int)ip, ox - rx, oy - ry, ox + rx, oy + ry, is3d ? oz : -100.0f);
+    if (gDbgScriptAreas_8a3648 && !is3d)
+        DrawDebugSquare_48c(ox - rx, oy - ry, ox + rx, oy + ry);
 }
 
 // 0x48ecd0
@@ -893,6 +1031,10 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
     switch (command) {
     }
     unsigned label = kCases_48fc90[command - 1100];
+    if (label == 0x490489) { // LOCATE_CHAR_*_OBJECT_2D / 3D
+        LocateCharObjectCommand(command);
+        return 0;
+    }
     if (label != 0x490d6b)
         gta_missing_at(label, "ProcessCommands1100To1199 case");
     return -1;
@@ -937,6 +1079,16 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
     return -1;
 }
 
+float FindGroundZFor2DCoord_492(float x, float y); // 0x5829f0
+struct CText_492 { char* Get(const char* key); };  // 0x6cda20
+extern CText_492 gText_949960_492;                 // 0x949960
+int GetActualPickupIndex_492(int handle);          // 0x4596a0 (result unused here, as in the original)
+int GenerateNewPickup_492(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
+                          bool forced, const char* name); // 0x45b650
+extern unsigned short gPickupModel_93fe70_492;
+int  Func_59f940_493(int handle); // 0x59f940 (result unused here, as in the original)
+int  Func_5a0af0_493(unsigned char type, CVector pos, int colour, unsigned char display, int scriptName); // 0x5a0af0 a radar blip at pos (handle)
+void Func_5a0f50_493(int handle, char sprite); // 0x5a0f50              // 0x93fe70
 // commands 1300-1399; written lazily: a command not written yet stops at its original case label
 // 0x4925d0
 char CRunningScript::ProcessCommands1300To1399(int command) {
@@ -956,6 +1108,34 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         0x49344e, 0x4934bf, 0x4934fe, 0x4934fe,
     };
     switch (command) {
+    case 0x517: { // pickup at (x, y, z) with a text label, type 0x11, model 0x93fe70; stores its handle
+        CollectParameters(3);
+        float x = *(float*)&gScriptParams[0], y = *(float*)&gScriptParams[1], z = *(float*)&gScriptParams[2];
+        if (z <= -100.0)
+            z = FindGroundZFor2DCoord_492(x, y) + 0.5;
+        char label[8];
+        ReadTextLabel(label, 8);
+        gText_949960_492.Get(label);
+        GetActualPickupIndex_492(PeekIntParam());
+        gScriptParams[0] = GenerateNewPickup_492(x, y, z, gPickupModel_93fe70_492, 0x11, 0, 0, false, label);
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x570: { // radar entry 0x5a0af0 at (x, y, z) (5, 2, 3, this script's name), then 0x5a0f50 with param 4; stores the handle
+        CollectParameters(4);
+        CVector pos;
+        pos.x = *(float*)&gScriptParams[0];
+        pos.y = *(float*)&gScriptParams[1];
+        pos.z = *(float*)&gScriptParams[2];
+        if (pos.z <= -100.0)
+            pos.z = FindGroundZFor2DCoord_492(pos.x, pos.y);
+        Func_59f940_493(PeekIntParam());
+        int blip = Func_5a0af0_493(5, pos, 2, 3, (int)((char*)this + 8));
+        Func_5a0f50_493(blip, (char)gScriptParams[3]);
+        gScriptParams[0] = blip;
+        StoreParameters(1);
+        return 0;
+    }
     }
     unsigned label = kCases_4925d0[command - 1300];
     if (label != 0x4934fe)

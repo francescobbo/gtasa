@@ -29,7 +29,7 @@ public:
 
 class CUnk_4e76bc_2 { // placeholder: class unknown (row 0x4e76bc)
 public:
-    int Func_4e7fd0();
+    void Func_4e7fd0();
     char pad_0[0x7e];
     short field_7e; // +0x7e
     short field_80; // +0x80
@@ -42,7 +42,7 @@ public:
 class CUnk_4f86c5 { // placeholder: class unknown
 public:
     int Func_4fb3f0(int, CUnk_4e76bc*); // 0x4fb3f0
-    int Func_4fbac0(int, CUnk_4e76bc_2*); // 0x4fbac0
+    void Func_4fbac0(int, CUnk_4e76bc_2*); // 0x4fbac0
     void Func_4fbc00(CUnk_4e76bc*, int); // 0x4fbc00
 };
 
@@ -84,13 +84,13 @@ void CUnk_4e76bc::Func_4e7f50(int a0, int a1) {
 }
 
 // 0x4e7fd0
-int CUnk_4e76bc_2::Func_4e7fd0() {
+void CUnk_4e76bc_2::Func_4e7fd0() {
     field_84 = 0;
     field_88 = 0;
     field_8c = 0;
     field_80 = 0;
     field_7e = -1;
-    return g_bf2278.Func_4fbac0(47, this);
+    g_bf2278.Func_4fbac0(47, this);
 }
 
 // 0x4e8000
@@ -105,4 +105,252 @@ char CUnk_4e76bc::Func_4e8010() {
         return field_1cc;
     }
     return field_1cc;
+}
+
+// ---- the front-end audio entity's event handler (audio bring-up)
+#include "Vector.h"
+struct CAESound_4e8 {               // CAESound as 0x4e8030 uses it (0x74 bytes)
+    void Initialise(short bank, short sfx, void* entity, float x, float y, float z, float vol, float a, float b,
+                    float c, bool d, unsigned short e, float f, short g); // 0x4fbd90
+    void Dtor_4fb500();             // 0x4fb500 (the dtor's body)
+    char pad_0[8];
+    int field_8;                    // +0x8
+    int m_nEvent;                   // +0xc
+    char pad_10[0xc];
+    float m_fSpeed;                 // +0x1c
+    float field_20;                 // +0x20
+    char pad_24[0x56 - 0x24];
+    unsigned short m_nFlags;        // +0x56
+    char pad_58[0x74 - 0x58];
+};
+struct CAESoundManager_4e8 {        // 0xbf2278
+    void* RequestNewSound(CAESound_4e8* s);    // 0x4fba20
+    short Func_4fb3f0(int ev, void* entity);   // 0x4fb3f0 (sounds of the event playing for the entity)
+    void Func_4fbac0(int ev, void* entity);    // 0x4fbac0 (cancels them)
+    short Func_4fb390(int slot);               // 0x4fb390
+};
+struct CAEHardware_4e8 {            // 0xbd6f60
+    bool Func_4e2cd0(int bank, int slot);      // 0x4e2cd0 (bank loaded in the slot)
+    void Func_4e2cb0(int bank, int slot);      // 0x4e2cb0 (loads it)
+    bool Func_4e3360(int a, int b, int c);     // 0x4e3360
+};
+struct CAETwinLoop_4e8 {            // CAETwinLoopSoundEntity at +0x9c / +0x144
+    void Func_4fecb0(int a, int b, int c, void* entity, int d, int e, int f, int g); // 0x4fecb0
+    void Func_4ff0e0(CVector pos, float vol, float a, float b, float c, int flags);  // 0x4ff0e0
+    void Func_4fed70();                                                               // 0x4fed70
+};
+extern CAESoundManager_4e8 gAESoundManager_4e8; // 0xbf2278
+extern CAEHardware_4e8 gAEHardware_4e8;         // 0xbd6f60
+extern signed char* gFrontendVolumes_c5d0fc;    // 0xc5d0fc (per event, dB)
+extern unsigned gFrameCounter_4e8;              // 0xc0fd40
+extern unsigned gTimeInMs_4e8;                  // 0xc0fd74
+bool Func_4e42c0(float p);                      // 0x4e42c0 (random: true with probability p)
+int Func_4e4240(int a, int b);                  // 0x4e4240 (random number in [a, b])
+
+struct CAEFrontend_4e8 {
+    void Func_4e8030(int ev, float vol, float speed);
+    char d[0x1d0];
+};
+#define FE_I(o) (*(unsigned*)(d + (o)))
+#define FE_S(o) (*(short*)(d + (o)))
+#define FE_B(o) (*(unsigned char*)(d + (o)))
+
+// a front-end sound event: the sounds for event ev (banks 0x3b / 0x3c slot 0 / 1 etc.), some at most
+// every 5 frames (+0x84, +0x88, +0x8c), the radio retune loop on the twin loops (+0x9c, +0x144)
+// 0x4e8030
+void CAEFrontend_4e8::Func_4e8030(int ev, float vol, float speed) {
+    CVector front = {0.0f, 1.0f, 0.0f}, left = {-1.0f, 0.0f, 0.0f}, right = {1.0f, 0.0f, 0.0f};
+    CVector r1 = {-0.1f, -1.0f, 0.0f}, r2 = {-0.1f, 1.0f, 0.0f}, r3 = {0.1f, -1.0f, 0.0f}, r4 = {0.1f, 1.0f, 0.0f};
+    CAESound_4e8 s;
+    s.field_8 = 0;
+    float v = (float)gFrontendVolumes_c5d0fc[ev] + vol;
+    CAESoundManager_4e8& sm = gAESoundManager_4e8;
+    CAEHardware_4e8& hw = gAEHardware_4e8;
+#define SND(bank, sfx, pos, a, b, c) s.Initialise(bank, sfx, this, (pos).x, (pos).y, (pos).z, v, a, b, c, 0, 0, 0.0f, 0)
+#define REQ(flags) (s.m_nFlags = (flags), sm.RequestNewSound(&s))
+#define REQS(flags) (s.m_fSpeed = speed, s.m_nFlags = (flags), sm.RequestNewSound(&s))
+    switch (ev) {
+    case 0:
+        if (!hw.Func_4e2cd0(0x3b, 0)) break;
+        SND(0, 0x19, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(0, 0x1a, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        break;
+    case 1: case 2: case 4: {
+        if (!hw.Func_4e2cd0(0x3c, 1)) break;
+        int a = ev == 1 ? 6 : ev == 2 ? 0 : 2;
+        SND(1, a, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(1, a + 1, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        break;
+    }
+    case 3:
+        if (!hw.Func_4e2cd0(0x3c, 1)) break;
+        SND(1, 4, left, 1.0f, 1.0f, 1.0f); REQS(0x111b);
+        SND(1, 5, right, 1.0f, 1.0f, 1.0f); REQS(0x111b);
+        break;
+    case 5:
+        if (!hw.Func_4e2cd0(0x3c, 1)) break;
+        SND(1, 8, front, 1.0f, 1.0f, 1.0f); REQS(0x11b);
+        break;
+    case 6: case 0x12: case 0x13: case 0x14: case 0x28:
+        if (hw.Func_4e2cd0(0x3b, 0) && FE_I(0x84) + 5 <= gFrameCounter_4e8) {
+            FE_I(0x84) = gFrameCounter_4e8;
+            SND(0, 0x1b, left, 1.0f, 1.0f, 1.0f); REQS(0x111b);
+            SND(0, 0x1c, right, 1.0f, 1.0f, 1.0f); REQS(0x111b);
+        }
+        break;
+    case 7: case 8: case 9: case 10:
+        if (!hw.Func_4e2cd0(0x3b, 0) || gFrameCounter_4e8 < FE_I(0x84) + 5) break;
+        FE_I(0x84) = gFrameCounter_4e8;
+        SND(0, 0x10, left, 1.0f, 1.0f, 1.0f); REQS(0x111b);
+        SND(0, 0x11, right, 1.0f, 1.0f, 1.0f); REQS(0x111b);
+        break;
+    case 0xb: case 0x20:
+        if (!hw.Func_4e2cd0(0x3b, 0)) break;
+        SND(0, 0xe, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(0, 0xf, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        break;
+    case 0xc: case 0xd: case 0x2b:
+        if (!hw.Func_4e2cd0(0x3b, 0) || gFrameCounter_4e8 < FE_I(0x88) + 5) break;
+        FE_I(0x88) = gFrameCounter_4e8;
+        SND(0, 0x12, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(0, 0x13, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        break;
+    case 0xe: case 0xf: case 0x11:
+        if (!hw.Func_4e2cd0(0x3b, 0) || gFrameCounter_4e8 < FE_I(0x84) + 5) break;
+        FE_I(0x84) = gFrameCounter_4e8;
+        SND(0, 0x1b, left, 1.0f, 0.841f, 1.0f); REQ(0x111b);
+        SND(0, 0x1c, right, 1.0f, 0.841f, 1.0f); REQ(0x111b);
+        break;
+    case 0x10:
+        if (hw.Func_4e2cd0(0x8f, 5)) {
+            float a, b;
+            if (Func_4e42c0(0.5f)) {
+                a = 1.189210057258606f;
+                b = 1.0f;
+            } else {
+                a = 1.0f;
+                b = 1.189210057258606f;
+            }
+            SND(5, 0x1c, left, 1.0f, a, 1.0f); s.m_nEvent = 0x10; REQ(0x110f);
+            SND(5, 0x1c, right, 1.0f, b, 1.0f); s.m_nEvent = 0x10; REQ(0x110f);
+            FE_I(0x90) = gTimeInMs_4e8;
+        }
+        break;
+    case 0x1b: case 0x1c: case 0x1d: case 0x1e:
+        if (!hw.Func_4e2cd0(FE_S(0x82), 0x2a) || gFrameCounter_4e8 < FE_I(0x8c) + 5) break;
+        if (FE_S(0x80) <= 10) {
+            FE_I(0x8c) = gFrameCounter_4e8;
+            CVector p = ev == 0x1b ? r1 : ev == 0x1c ? r2 : ev == 0x1d ? r3 : r4;
+            s.Initialise(0x2a, Func_4e4240(0, 2), this, p.x, p.y, p.z, v, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            s.m_nEvent = ev;
+            s.field_20 = 0.03125f;
+            REQ(7);
+            FE_S(0x80)++;
+        } else if (!sm.Func_4fb390(0x2a)) {
+            if (++FE_S(0x82) > 0x1f)
+                FE_S(0x82) = 0x1c;
+            hw.Func_4e2cb0(FE_S(0x82), 0x2a);
+            FE_S(0x80) = 0;
+        }
+        break;
+    case 0x1f:
+        if (!FE_B(0x7c) && hw.Func_4e2cd0(0x3b, 0)) {
+            SND(0, 8, front, 1.0f, 1.0f, 1.0f);
+            void* r = REQS(0x11f);
+            FE_I(0x98) = (unsigned)r;
+            FE_B(0x7c) = r != 0;
+        }
+        break;
+    case 0x21:
+        if (!sm.Func_4fb3f0(0x21, this)) {
+            if (!hw.Func_4e2cd0(0x3b, 0)) break;
+            SND(0, 4, left, 1.0f, 1.0f, 1.0f); s.m_nEvent = 0x21; REQS(0x110f);
+            SND(0, 5, right, 1.0f, 1.0f, 1.0f); s.m_nEvent = 0x21; REQS(0x110f);
+        }
+        FE_I(0x94) = gTimeInMs_4e8;
+        break;
+    case 0x22:
+        if (hw.Func_4e2cd0(0x3b, 0)) {
+            if (!g_c0fd3a && !g_c0fd39) {
+                if (!FE_S(0x124)) {
+                    ((CAETwinLoop_4e8*)(d + 0x9c))->Func_4fecb0(0, 2, 1, this, 200, 0x28a, -1, -1);
+                    ((CAETwinLoop_4e8*)(d + 0x9c))->Func_4ff0e0(front, v, 1.0f, 1.0f, 1.0f, 0x14b);
+                }
+            } else if (!FE_S(0x1cc)) {
+                ((CAETwinLoop_4e8*)(d + 0x144))->Func_4fecb0(0, 2, 1, this, 200, 0x28a, -1, -1);
+                ((CAETwinLoop_4e8*)(d + 0x144))->Func_4ff0e0(front, v, 1.0f, 1.0f, 1.0f, 0x15b);
+            }
+        }
+        break;
+    case 0x23:
+        if (!g_c0fd3a && !g_c0fd39) {
+            if (FE_S(0x124))
+                ((CAETwinLoop_4e8*)(d + 0x9c))->Func_4fed70();
+            break;
+        }
+        // falls through (as the original)
+    case 0x24:
+        if (FE_S(0x1cc))
+            ((CAETwinLoop_4e8*)(d + 0x144))->Func_4fed70();
+        break;
+    case 0x25: case 0x26:
+        if (!hw.Func_4e2cd0(0x3b, 0)) break;
+        SND(0, 0x17, front, 1.0f, ev == 0x25 ? 1.0f : 0.8909000158309937f, 1.0f); REQ(0x15b);
+        break;
+    case 0x29: case 0x2a:
+        if (!hw.Func_4e2cd0(0x3b, 0)) break;
+        SND(0, ev == 0x29 ? 10 : 0xb, front, 1.0f, 1.0f, 1.0f); REQS(3);
+        break;
+    case 0x2c: case 0x2d: {
+        if (!hw.Func_4e2cd0(0x3b, 0)) break;
+        int a = ev == 0x2c ? 6 : 0xc;
+        SND(0, a, left, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        SND(0, a + 1, right, 1.0f, 1.0f, 1.0f); REQS(0x151b);
+        break;
+    }
+    case 0x2e:
+        if (!hw.Func_4e2cd0(0x3b, 0)) break;
+        SND(0, 9, front, 1.0f, 1.0f, 1.0f);
+        s.field_20 = 0.058800000697374344f;
+        REQ(0x11b);
+        break;
+    case 0x2f: case 0x31:
+        if (!hw.Func_4e2cd0(0x3b, 0) || sm.Func_4fb3f0(ev, this)) break;
+        SND(0, ev == 0x2f ? 3 : 0x18, front, 1.0f, 1.0f, 1.0f);
+        s.m_nEvent = ev;
+        REQS(0x103);
+        break;
+    case 0x30:
+        sm.Func_4fbac0(0x2f, this);
+        break;
+    case 0x32: {
+        char k = (char)d[0x7d];
+        if (hw.Func_4e3360(0x52, k * 2, 2) && hw.Func_4e3360(0x52, k * 2 + 1, 5) && !sm.Func_4fb3f0(0x32, this)) {
+            s.Initialise(2, k * 2, this, left.x, left.y, left.z, v, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            s.m_nFlags = 0x111b;
+            s.m_fSpeed = speed;
+            s.m_nEvent = 0x32;
+            sm.RequestNewSound(&s);
+            s.Initialise(5, k * 2 + 1, this, right.x, right.y, right.z, v, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            s.m_nFlags = 0x111b;
+            s.m_fSpeed = speed;
+            s.m_nEvent = 0x32;
+            sm.RequestNewSound(&s);
+        }
+        break;
+    }
+    case 0x33:
+        sm.Func_4fbac0(0x32, this);
+        break;
+    case 0x65:
+        if (!hw.Func_4e2cd0(0x3b, 0) || sm.Func_4fb3f0(0x65, this)) break;
+        SND(0, 0xd, front, 1.0f, 1.0f, 1.0f);
+        s.m_nEvent = 0x65;
+        REQS(0x101);
+        break;
+    }
+#undef SND
+#undef REQ
+#undef REQS
+    s.Dtor_4fb500();
 }

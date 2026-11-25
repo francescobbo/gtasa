@@ -255,6 +255,70 @@ int GetPhysMemoryUsedDelta() {
     g_lastPhysUsed = used;
     return delta;
 }
+
+// atomic callback: grows the sphere (centre, radius) to hold the atomic's bounding sphere
+// 0x761d70
+void* Func_761d70(char* atomic, float* sphere) {
+    char* clump = *(char**)(atomic + 0x3c);
+    if (atomic[0x4c] & 2)
+        RpAtomicResyncSphere_761(atomic);
+    CVector c;
+    if (!g_94d814_761) {
+        if (atomic[0x4c] & 2)
+            RpAtomicResyncSphere_761(atomic);
+        RwV3dTransformPoints_761(&c, (CVector*)(atomic + 0x1c), 1, *(char**)(clump + 4) + 0x10);
+    } else {
+        if (atomic[0x4c] & 2)
+            RpAtomicResyncSphere_761(atomic);
+        RwV3dTransformPoints_761(&c, (CVector*)(atomic + 0x1c), 1, RwFrameGetLTM_761(*(void**)(clump + 4)));
+    }
+    CVector o = *(CVector*)sphere;
+    CVector d;
+    d.x = c.x - o.x;
+    d.y = c.y - o.y;
+    d.z = c.z - o.z;
+    float r = *(float*)(atomic + 0x28) + sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+    if (sphere[3] < r)
+        sphere[3] = r;
+    return atomic;
+}
+
+int RpClumpGetNumAtomics_761(void* clump);                       // 0x77e0d0
+void RpClumpForAllAtomics_761(void* clump, void* cb, void* data); // 0x77e360
+void* RwMatrixInvert_761(void* out, void* m);                     // 0x826890
+// the clump's bounding sphere (centre in the clump frame) from its atomics' (LTM or modelling
+// matrices by useLtm)
+// 0x761e80
+void CalcClumpBoundingSphere_761e80(char* clump, float* sphere, char useLtm) {
+    g_94d814_761 = useLtm;
+    if (!clump || !sphere)
+        return;
+    sphere[3] = 0.0f;
+    sphere[0] = sphere[1] = sphere[2] = 0.0f;
+    int n = RpClumpGetNumAtomics_761(clump);
+    if (!(1.0f <= (float)n))
+        return;
+    CVector sum;
+    sum.x = sum.y = sum.z = 0.0f;
+    RpClumpForAllAtomics_761(clump, (void*)Func_7617e0, &sum);
+    float k = 1.0f / (float)n;
+    float s4[4];
+    s4[0] = k * sum.x;
+    s4[1] = sum.y * k;
+    s4[2] = k * sum.z;
+    s4[3] = 0.0f;
+    RpClumpForAllAtomics_761(clump, (void*)Func_761d70, s4);
+    char inv[0x40];
+    if (!g_94d814_761)
+        RwMatrixInvert_761(inv, *(char**)(clump + 4) + 0x10);
+    else
+        RwMatrixInvert_761(inv, RwFrameGetLTM_761(*(void**)(clump + 4)));
+    RwV3dTransformPoints_761((CVector*)s4, (CVector*)s4, 1, inv);
+    sphere[3] = s4[3];
+    sphere[0] = s4[0];
+    sphere[1] = s4[1];
+    sphere[2] = s4[2];
+}
 extern char* gRwEngineInstance; // 0xd23664: +0x120 strlen
 void* RpSkinGeometryGetSkin_762(void* geo);  // 0x7fbd60
 int   RpSkinGetNumBones_762(void* skin);     // 0x7fbff0

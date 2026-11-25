@@ -7,6 +7,8 @@
 #include "Pool.h"
 #include "StreamingInfo_407.h"
 #include "ColModel_41a.h"
+#include "Task.h"
+#include "events/EventClasses.h"
 
 // Unit 0x41b0e0-0x422040 (split from unit_40418d.cpp; start: low, objmap's 0x41b0f0 moved down to
 // FindColSlot): collision store (slots, required cols, quad tree) and the global col models; the tail
@@ -492,6 +494,12 @@ void Func_41cad0() {}
 
 // out-of-line copies of inline accessors used by unoptimised code; classes unknown
 struct CUnk_41cba0 { char* Func_41cba0(); int Func_41cc30(); };
+// 0x41cb50
+float Sin_41cb50(float a) { return sin(a); }
+
+// 0x41cb70
+float Cos_41cb70(float a) { return cos(a); }
+
 // 0x41cba0
 char* CUnk_41cba0::Func_41cba0() { return (char*)this + 0x10; }
 
@@ -509,6 +517,15 @@ float GetRandomNumberInRange_41cc40(float lo, float hi) {
     return (hi - lo) * r + lo;
 }
 
+// the int at +0x2c of the object behind the ped's +0x480 pointer (the player's wanted level; reads address
+// 0x2c when there is none, sic)
+struct CPed_41cd { int Func_41cd20(); };
+// 0x41cd20
+int CPed_41cd::Func_41cd20() {
+    char** p = *(char***)((char*)this + 0x480);
+    return *(int*)((p ? *p : 0) + 0x2c);
+}
+
 // the matrix's right vector, or (cos, sin, 0) of the placement's heading
 // 0x41db90
 CVector CPlaceable::GetRight() {
@@ -520,6 +537,691 @@ CVector CPlaceable::GetRight() {
     r.z = 0.0f;
     return r;
 }
+
+// ---- the per-frame car AI of 0x41ea40 (callees and fields by offset; names are placeholders) ----
+class CVehicle;
+struct CPool_41e { char* objects; signed char* flags; int size; };
+extern CPool_41e* gPedPool_41e;          // 0xc018a8 (0x7c4)
+extern unsigned gTimeInMs_41e;           // 0xc0fd74
+extern unsigned gPrevTimeInMs_41e;       // 0xc0fd6c
+extern unsigned gFrameCounter_41e;       // 0xc0fd40
+extern float gTimeStep_41e;              // 0xc0fd50
+extern char g_9f50c0_41e[];              // 0x9f50c0 per car recording slot: AI stays on while set
+extern char g_c98fcc_41e;                // 0xc98fcc
+CVector* FindPlayerCoors_41e(CVector* out, int player); // 0x560ce0
+char* FindPlayerVehicle_41e(int player, bool remote);  // 0x560da0
+char* FindPlayerPed_41e(int player);                    // 0x560ee0
+CVector* FindPlayerSpeed_41e(int player);               // 0x560d60
+char* FindPlayerWanted_41e(int player);                 // 0x560f00
+char* Func_560df0_41e(int player);                      // 0x560df0
+float Func_41ce30_41e(char* v);                         // 0x41ce30
+void Func_41ce70_41e(char* v);                          // 0x41ce70
+void Func_41d610_41e(char* v);                          // 0x41d610
+void Func_41e360_41e(char* v);                          // 0x41e360
+void Func_41da40_41e(char* v);                          // 0x41da40
+unsigned char Func_41d940_41e(char* v);                 // 0x41d940
+unsigned char Func_41d900_41e();                        // 0x41d900
+unsigned char Func_41d880_41e();                        // 0x41d880
+unsigned Func_41cbe0_41e();                             // 0x41cbe0
+char Func_41dc50_41e(char* e, char* v);                 // 0x41dc50
+char Func_4317b0_41e(char* v, CVector* pos, int a, int b); // 0x4317b0
+void Func_4314d0_41e(char* v);                          // 0x4314d0
+float Func_429a70_41e(char* v);                         // 0x429a70 the vehicle's steer limit
+float GetFactor_41e(char v);                            // 0x425920
+char* Func_425790_41e(char* v);                         // 0x425790
+char Func_4a38e0_41e(char* v);                          // 0x4a38e0
+bool Func_760870_41e();                                 // 0x760870
+bool Func_760880_41e();                                 // 0x760880
+float GetATanOfXY_41e(float x, float y);                // 0x54cbd0
+struct CVeh_41e {
+    int  Func_70b040();               // 0x70b040 (1, 2, 4 compared: vehicle kinds)
+    bool Func_70be30();               // 0x70be30
+    bool Func_7124a0();               // 0x7124a0
+    char Func_554450(char* other);    // 0x554450
+    CVector* GetForward(CVector* out); // 0x41dbf0
+};
+struct CTaskQ_41e { char Func_41cdd0(int id); };       // 0x41cdd0
+struct CIntel_41e { int Func_61d410(); };               // 0x61d410
+struct CPedW_41e { void Func_602660(int type); };       // 0x602660
+struct CTaskSeq_41e {
+    CTaskSeq_41e* Ctor();                               // 0x654f40 (CTaskComplexSequence)
+    bool AddTask(void* t);                              // 0x6550a0
+};
+struct CTaskMem_41e {
+    void* Ctor_664120(char* vehicle);                   // 0x664120 (0x50 bytes)
+    void* Ctor_641740(char* ped, int a, float r, int b, int c, int d); // 0x641740 (0x44 bytes)
+};
+struct CEventGroup_41e { CEvent* Add(CEvent* e, bool unused); }; // 0x4b2b30
+#define B_41E(o) (*(unsigned char*)(v + (o)))
+#define C_41E(o) (*(char*)(v + (o)))
+#define I_41E(o) (*(int*)(v + (o)))
+#define U_41E(o) (*(unsigned*)(v + (o)))
+#define US_41E(o) (*(unsigned short*)(v + (o)))
+#define F_41E(o) (*(float*)(v + (o)))
+static CVector* Pos_41e(char* e) {
+    return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+}
+// the player's wanted level (through ped +0x480; reads address 0x2c without one, sic)
+static int WantedLevel_41e() {
+    char** w = *(char***)(FindPlayerPed_41e(-1) + 0x480);
+    return *(int*)((w ? *w : 0) + 0x2c);
+}
+static float PlayerDist2D_41e(char* v) {
+    CVector t;
+    CVector* p = Pos_41e(v);
+    float dy = FindPlayerCoors_41e(&t, -1)->y - p->y;
+    float dx = FindPlayerCoors_41e(&t, -1)->x - p->x;
+    return (float)sqrt(dx * dx + dy * dy);
+}
+static float Dist2D_41e(const CVector* a, const CVector* b) {
+    float dy = a->y - b->y, dx = a->x - b->x;
+    return (float)sqrt(dy * dy + dx * dx);
+}
+static float SpeedMag_41e(char* e) { return ((CVector*)(e + 0x44))->Magnitude(); }
+// stops the car: cruise speed 0, mission 0; the siren flag (+0x42d bit 7) goes below wanted level 2
+static void StopCar_41e(char* v) {
+    Func_41d610_41e(v);
+    B_41E(0x3d0) = 0;
+    B_41E(0x3ba) = 0;
+    if (WantedLevel_41e() < 2)
+        B_41E(0x42d) &= 0x7f;
+}
+
+struct CPlaceable_41d { CVector* GetForward(CVector* out); }; // 0x41dbf0
+// the matrix's forward (up row) or (-sin, cos, 0) of the placement heading
+// 0x41dbf0
+CVector* CPlaceable_41d::GetForward(CVector* out) {
+    CPlaceable* p = (CPlaceable*)this;
+    if (p->m_matrix) {
+        float* m = (float*)p->m_matrix;
+        out->x = m[4];
+        out->y = m[5];
+        out->z = m[6];
+        return out;
+    }
+    out->x = -(float)sin(p->m_placement.heading);
+    out->y = (float)cos(p->m_placement.heading);
+    out->z = 0.0f;
+    return out;
+}
+
+// Vehicle fields: +0x20 random seed, +0x22 model, +0x36 status << 3, +0x3c (a time), +0x44 move speed,
+// +0x3ac / +0x3b0 times (last moving), +0x3b9 driving style, +0x3ba mission, +0x3bb temp action, +0x3bc its
+// end time, +0x3c0 / +0x3c4 stuck time / count, +0x3d0 cruise speed, +0x3d1, +0x3d4 speed factor, +0x3dd
+// target distance, +0x3ec target coords, +0x41c target entity, +0x424 car recording slot, +0x428 bit 0,
+// +0x42c bit 2, +0x42d bit 7, +0x42e bit 3, +0x460 driver, +0x494 steer angle, +0x4a4, +0x4dc stopped
+// counter, +0x514, +0x594 (3: no AI)
+// 0x41ea40
+void Func_41ea40(CVehicle* veh) {
+    char* v = (char*)veh;
+    if (C_41E(0x424) >= 0 && !g_9f50c0_41e[C_41E(0x424)])
+        return;
+    if (I_41E(0x594) == 3)
+        return;
+    if (B_41E(0x3ba) == 0x3b && (WantedLevel_41e() < 3 || !FindPlayerVehicle_41e(-1, false))) {
+        B_41E(0x3ba) = 0x16;
+        F_41E(0x3ec) = -6000.0f;
+        F_41E(0x3f0) = 10000.0f;
+        F_41E(0x3f4) = 500.0f;
+    }
+    if (B_41E(0x428) & 1) {
+        char m = C_41E(0x3ba);
+        if (m == 4 || m == 2 || m == 5 || m == 3 || m == 0x2b || m == 0x2c || m == 0x36 || m == 0x37)
+            B_41E(0x3d0) = Func_41d940_41e(v);
+    }
+    CVector t;
+    float d;
+    char* pv;
+    switch (B_41E(0x36) >> 3) {
+    case 2:
+    case 3:
+    case 12:
+        switch (C_41E(0x3ba)) {
+        case 2:
+        case 4:
+            d = PlayerDist2D_41e(v);
+            if (!((float)B_41E(0x3dd) > d)) {
+                if (!Func_41dc50_41e(Func_560df0_41e(-1), v) || !(40.0f > d))
+                    goto think;
+            }
+            B_41E(0x3ba) = C_41E(0x3ba) == 2 ? 3 : 5;
+            goto siren;
+        case 3:
+        case 5: {
+            bool five = C_41E(0x3ba) == 5;
+            double slow = five ? 0.04f : 0.05;
+            d = PlayerDist2D_41e(v);
+            if (Func_41ce30_41e(v) < d) {
+                if (!Func_4317b0_41e(v, FindPlayerCoors_41e(&t, -1), 1, 0)) {
+                    B_41E(0x3ba) = five ? 4 : 2;
+                    I_41E(0x514) = 0;
+                    B_41E(0x42d) &= 0x7f;
+                }
+            } else {
+                if (!five && FindPlayerVehicle_41e(-1, false)
+                    && ((CVeh_41e*)v)->Func_554450(FindPlayerVehicle_41e(-1, false))
+                    && B_41E(0x3bb) != 7 && B_41E(0x3bb) != 8) {
+                    float sp = SpeedMag_41e(FindPlayerVehicle_41e(-1, false));
+                    B_41E(0x3bb) = 3;
+                    U_41E(0x3bc) = sp < 0.05 ? gTimeInMs_41e + 800 : gTimeInMs_41e + 50;
+                }
+                if (FindPlayerVehicle_41e(-1, false) && SpeedMag_41e(FindPlayerVehicle_41e(-1, false)) < slow)
+                    US_41E(0x4dc) = (unsigned short)(int)(US_41E(0x4dc) + gTimeStep_41e * 16.666666);
+                else
+                    US_41E(0x4dc) = 0;
+                pv = FindPlayerVehicle_41e(-1, false);
+                if (!pv || ((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70be30()
+                    || (SpeedMag_41e(FindPlayerVehicle_41e(-1, false)) < slow && US_41E(0x4dc) > 2500)) {
+                    if (!(B_41E(0x428) & 1))
+                        goto common;
+                    if ((*(short*)(v + 0x22) != 0x1b0 || US_41E(0x20) > 10000) && d < 10.0f)
+                        StopCar_41e(v);
+                }
+            }
+            if (!(B_41E(0x428) & 1))
+                goto common;
+            Func_41e360_41e(v);
+            Func_41ce70_41e(v);
+            break;
+        }
+        case 8:
+            if (Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v)) < (float)B_41E(0x3dd))
+                B_41E(0x3ba) = 9;
+            break;
+        case 9:
+        case 0xd: {
+            bool nine = C_41E(0x3ba) == 9;
+            d = Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v));
+            if (d < (nine ? 3.0f : 1.0f)) {
+                *(short*)(v + 0x3ba) = 0;
+                if (!nine && (B_41E(0x42c) & 4)) {
+                    Func_41d610_41e(v);
+                    B_41E(0x42c) &= 0xfb;
+                }
+            } else if ((float)B_41E(0x3dd) + 5.0 < d && (gFrameCounter_41e & 7) == 0) {
+                B_41E(0x3bb) = 0;
+                B_41E(0x3ba) = (Func_4317b0_41e(v, (CVector*)(v + 0x3ec), 1, 0) != 0) + (nine ? 8 : 0xc);
+            }
+            break;
+        }
+        case 10:
+        case 0x1b:
+        case 0x1c:
+            break;
+        case 0xc:
+            if (Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v)) < (float)B_41E(0x3dd))
+                B_41E(0x3ba) = 0xd;
+            break;
+        // near (mission + 1) / far (mission - 1) pairs on the target entity
+        case 0xf:
+        case 0x11:
+        case 0x34:
+        case 0x36:
+        case 0x3d: {
+            char* e = *(char**)(v + 0x41c);
+            if (!e)
+                goto clear;
+            if (Dist2D_41e(Pos_41e(e), Pos_41e(v)) < (float)B_41E(0x3dd)) {
+                char m = C_41E(0x3ba);
+                B_41E(0x3ba) = m == 0x3d ? 0x3c : m + 1;
+                if (m == 0x11 && ((CVeh_41e*)v)->Func_7124a0())
+                    B_41E(0x42d) |= 0x80;
+            }
+            break;
+        }
+        case 0x10: {
+            if (!*(char**)(v + 0x41c)) {
+                B_41E(0x3ba) = 1;
+                break;
+            }
+            if (*(char**)(v + 0x41c) == FindPlayerVehicle_41e(-1, false))
+                Func_41ce70_41e(v);
+            char* e = *(char**)(v + 0x41c);
+            if (Dist2D_41e(Pos_41e(e), Pos_41e(v)) > Func_41ce30_41e(v)) {
+                B_41E(0x3ba) = 0xf;
+                Func_4314d0_41e(v);
+            } else if (((CVeh_41e*)v)->Func_554450(e) && SpeedMag_41e(v) < 0.04f) {
+                B_41E(0x3bb) = 3;
+                U_41E(0x3bc) = gTimeInMs_41e + 800;
+            }
+            break;
+        }
+        case 0x12:
+        case 0x35:
+        case 0x37:
+        case 0x3c: {
+            char* e = *(char**)(v + 0x41c);
+            if (!e)
+                goto clear;
+            if (Func_41ce30_41e(v) < Dist2D_41e(Pos_41e(e), Pos_41e(v))) {
+                char m = C_41E(0x3ba);
+                if (m == 0x12) {
+                    B_41E(0x42d) &= 0x7f;
+                    B_41E(0x3ba) = 0x11;
+                    I_41E(0x514) = 0;
+                } else
+                    B_41E(0x3ba) = m == 0x3c ? 0x3d : m - 1;
+                Func_4314d0_41e(v);
+            }
+            break;
+        }
+        case 0x15:
+            if (!(B_41E(0x428) & 1))
+                goto common;
+            if (!FindPlayerVehicle_41e(-1, false))
+                B_41E(0x3ba) = 0x40;
+            Func_41da40_41e(v);
+            Func_41ce70_41e(v);
+            break;
+        case 0x18:
+            if (Dist2D_41e((CVector*)(v + 0x3ec), Pos_41e(v)) < 1.5f)
+                B_41E(0x3ba) = 0x19;
+            Func_41ce70_41e(v);
+            break;
+        case 0x19:
+            d = PlayerDist2D_41e(v);
+            if (d < 13.0) {
+                Func_41d610_41e(v);
+                B_41E(0x3d0) = 0;
+                B_41E(0x3ba) = 0xb;
+            }
+            if (d <= 70.0f && !(FindPlayerWanted_41e(-1)[0x1e] & 4)) {
+                if (!(B_41E(0x428) & 1))
+                    goto common;
+                if (WantedLevel_41e() != 0 && !(FindPlayerWanted_41e(-1)[0x1e] & 7) && !Func_760870_41e())
+                    break;
+            }
+            Func_41d610_41e(v);
+            B_41E(0x3d0) = 0;
+            B_41E(0x3ba) = 0xb;
+            break;
+        case 0x1a: {
+            CVector* p = Pos_41e(v);
+            float dx = FindPlayerCoors_41e(&t, -1)->x - p->x;
+            float dy = FindPlayerCoors_41e(&t, -1)->y - Pos_41e(v)->y;
+            float l = (float)sqrt(dy * dy + dx * dx);
+            if (l < 0.001)
+                l = 0.001f;
+            if (!FindPlayerVehicle_41e(-1, false)
+                || 0.05 < dx / l * FindPlayerSpeed_41e(-1)->x + FindPlayerSpeed_41e(-1)->y * (dy / l))
+                B_41E(0x3ba) = 5;
+            Func_41ce70_41e(v);
+            break;
+        }
+        case 0x1d:
+        case 0x1e:
+        case 0x1f:
+        case 0x20:
+            if (B_41E(0x3dd) < 0xf0) {
+                d = PlayerDist2D_41e(v);
+                if (Func_41ce30_41e(v) < d && !Func_4317b0_41e(v, FindPlayerCoors_41e(&t, -1), 1, 0))
+                    B_41E(0x3ba) += 0x24;
+            }
+            break;
+        case 0x2b:
+            d = PlayerDist2D_41e(v);
+            if (!(d < (float)B_41E(0x3dd)))
+                goto think;
+            B_41E(0x3ba) = 0x2c;
+            goto siren;
+        case 0x2c:
+            d = PlayerDist2D_41e(v);
+            if (Func_41ce30_41e(v) < d) {
+                if (!Func_4317b0_41e(v, FindPlayerCoors_41e(&t, -1), 1, 0)) {
+                    B_41E(0x42d) &= 0x7f;
+                    B_41E(0x3ba) = 0x2b;
+                    I_41E(0x514) = 0;
+                }
+            } else {
+                if (FindPlayerVehicle_41e(-1, false) && SpeedMag_41e(FindPlayerVehicle_41e(-1, false)) < 0.05)
+                    US_41E(0x4dc) += (unsigned short)Func_41cbe0_41e();
+                else
+                    US_41E(0x4dc) = 0;
+                float lim = *(short*)(v + 0x22) == 0x20b ? 20000.0f : 2500.0f;
+                if (!FindPlayerVehicle_41e(-1, false) || ((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70be30()
+                    || lim < (float)US_41E(0x4dc)) {
+                    if ((B_41E(0x428) & 1) && d < 10.0f) {
+                        StopCar_41e(v);
+                        goto done2c;
+                    }
+                }
+                char* drv = *(char**)(v + 0x460);
+                if (*(short*)(v + 0x22) == 0x20b && drv) {
+                    char* task = *(char**)(*(char**)(drv + 0x47c) + 0x10);
+                    if (!task || ((int (__thiscall*)(char*))(*(void***)task)[4])(task) != 0xf4
+                        || (!((CTaskQ_41e*)task)->Func_41cdd0(0x2bd) && !((CTaskQ_41e*)task)->Func_41cdd0(0x3fe))) {
+                        void* m = CTask::operator new(0x40);
+                        CTaskSeq_41e* seq = m ? ((CTaskSeq_41e*)m)->Ctor() : 0;
+                        m = CTask::operator new(0x50);
+                        seq->AddTask(m ? ((CTaskMem_41e*)m)->Ctor_664120(v) : 0);
+                        m = CTask::operator new(0x44);
+                        seq->AddTask(m ? ((CTaskMem_41e*)m)->Ctor_641740(FindPlayerPed_41e(-1), 0, 50.0f, 0x32, 8, 0) : 0);
+                        CEventScriptCommand ev(3, (CTask*)seq, false);
+                        ((CEventGroup_41e*)(*(char**)(*(char**)(v + 0x460) + 0x47c) + 0x68))->Add(&ev, false);
+                        ((CPedW_41e*)*(char**)(v + 0x460))->Func_602660(0x16);
+                    }
+                }
+            }
+        done2c:
+            if (B_41E(0x428) & 1)
+                Func_41e360_41e(v);
+            Func_41ce70_41e(v);
+            break;
+        case 0x40:
+            if (!(B_41E(0x428) & 1))
+                goto common;
+            if (FindPlayerVehicle_41e(-1, false))
+                B_41E(0x3ba) = 0x15;
+            B_41E(0x3d0) = 10;
+            Func_41ce70_41e(v);
+            break;
+        case 0x41:
+        case 0x42:
+        case 0x43:
+        case 0x44:
+            d = PlayerDist2D_41e(v);
+            if (d < (float)B_41E(0x3dd))
+                B_41E(0x3ba) -= 0x24;
+            break;
+        default: {
+            if (!(B_41E(0x428) & 1))
+                goto common;
+            if (WantedLevel_41e() <= 0 || Func_760870_41e())
+                break;
+            CVector* p = Pos_41e(v);
+            float a = FindPlayerCoors_41e(&t, -1)->x - p->x;
+            if (!(a >= 0.0))
+                a = -a;
+            if (a <= 10.0) {
+                p = Pos_41e(v);
+                a = FindPlayerCoors_41e(&t, -1)->y - p->y;
+                if (!(a >= 0.0))
+                    a = -a;
+                if (a <= 10.0) {
+                    if (C_41E(0x3ba) == 1) {
+                        if ((B_41E(0x36) & 0xf8) != 0x60)
+                            B_41E(0x36) = (B_41E(0x36) & 7) | 0x18;
+                        StopCar_41e(v);
+                    }
+                    break;
+                }
+            }
+            B_41E(0x3d0) = Func_41d940_41e(v);
+            if ((B_41E(0x36) & 0xf8) != 0x60)
+                B_41E(0x36) = (B_41E(0x36) & 7) | 0x18;
+            unsigned char m;
+            if (((CVeh_41e*)v)->Func_70b040() == 4)
+                m = Func_41d900_41e();
+            else if (((CVeh_41e*)v)->Func_70b040() == 2) {
+                B_41E(0x3ba) = 0x2b;
+                B_41E(0x3bb) = 0;
+                B_41E(0x3b9) = 2;
+                break;
+            } else
+                m = Func_41d880_41e();
+            B_41E(0x3ba) = m;
+            B_41E(0x3bb) = 0;
+            B_41E(0x3b9) = 2;
+            break;
+        }
+        siren:
+            if (((CVeh_41e*)v)->Func_7124a0())
+                B_41E(0x42d) |= 0x80;
+        think:
+            Func_41ce70_41e(v);
+            break;
+        }
+        break;
+    case 4:
+    case 5:
+        B_41E(0x3d0) = 0;
+    clear:
+        B_41E(0x3ba) = 0;
+        break;
+    }
+    if ((B_41E(0x428) & 1) && WantedLevel_41e() > 0 && Func_760880_41e()) {
+        Func_41d610_41e(v);
+        B_41E(0x3d0) = 0;
+        B_41E(0x3ba) = 0;
+    }
+common:
+    {
+    float sp2 = F_41E(0x44) * F_41E(0x44) + F_41E(0x48) * F_41E(0x48);
+    if (sp2 > 0.0025f) {
+        U_41E(0x3b0) = gTimeInMs_41e;
+        U_41E(0x3ac) = gTimeInMs_41e;
+    }
+    char m = C_41E(0x3ba);
+    // stuck: a reversing / turning temp action, more often when stuck again within 10 s
+    if (!B_41E(0x3bb) && m && m != 0xb && m != 6 && B_41E(0x3d0) && m != 0x1b && m != 0x1c && m != 0x1d
+        && m != 0x1e && m != 0x1f && m != 0x20 && m != 0x35) {
+        if (gTimeInMs_41e - U_41E(0x3c) > 500)
+            U_41E(0x3ac) = gTimeInMs_41e;
+        if (sp2 < 0.000144f) {
+            char style = C_41E(0x3b9);
+            int lim = 1000;
+            if (style == 0 || style == 4)
+                lim = ((US_41E(0x20) & 0xf) + 0x28) * 500;
+            if ((int)(gTimeInMs_41e - U_41E(0x3ac)) > lim) {
+                if (gTimeInMs_41e < U_41E(0x3c0) + 10000)
+                    B_41E(0x3c4) = (B_41E(0x3c4) + 1) % 4;
+                else
+                    B_41E(0x3c4) = 0;
+                U_41E(0x3c0) = gTimeInMs_41e;
+                if (m == 1 && C_41E(0x4a4) != 2 && !(B_41E(0x42e) & 8)) {
+                    U_41E(0x3bc) = gTimeInMs_41e + 700;
+                    B_41E(0x3bb) = 3;
+                } else
+                    switch (B_41E(0x3c4)) {
+                    case 0:
+                        B_41E(0x3bb) = 3;
+                        U_41E(0x3bc) = gTimeInMs_41e + 1500;
+                        break;
+                    case 1:
+                        U_41E(0x3bc) = gTimeInMs_41e + 4000;
+                        B_41E(0x3bb) = 3;
+                        break;
+                    case 2:
+                        U_41E(0x3bc) = gTimeInMs_41e + 2500;
+                        B_41E(0x3bb) = 0xd;
+                        break;
+                    case 3:
+                        B_41E(0x3bb) = 0xe;
+                        U_41E(0x3bc) = gTimeInMs_41e + 2500;
+                        break;
+                    }
+                U_41E(0x3ac) = gTimeInMs_41e;
+                if (C_41E(0x4a4) == 1 && (style == 0 || style == 1 || style == 4 || style == 6))
+                    B_41E(0x3b9) = 2;
+                if ((B_41E(0x36) & 0xf8) == 0x10)
+                    B_41E(0x36) = (B_41E(0x36) & 7) | 0x18;
+                ((void (__thiscall*)(char*))(*(void***)v)[0xd8 / 4])(v);
+            }
+        }
+    }
+    }
+    if (!(US_41E(0x20) & 7) && gTimeInMs_41e - U_41E(0x3b0) > 30000 && gPrevTimeInMs_41e - U_41E(0x3b0) <= 30000
+        && C_41E(0x3ba) == 1 && !Func_4a38e0_41e(v)) {
+        Func_425790_41e(v);
+        B_41E(0x3b9) = 2;
+        B_41E(0x3bb) = 3;
+        U_41E(0x3bc) = gTimeInMs_41e + 400;
+    }
+    if ((B_41E(0x428) & 1) && (C_41E(0x3ba) == 2 || C_41E(0x3ba) == 3) && FindPlayerVehicle_41e(-1, false)
+        && ((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 2)
+        B_41E(0x3ba) = 4;
+    if (-0.7f > (*(CMatrix**)(v + 0x14))->at.z) {
+        B_41E(0x3bb) = 1;
+        U_41E(0x3bc) = gTimeInMs_41e + 1000;
+    }
+    // chasing the player: overtaking moves while the player is faster
+    if ((!B_41E(0x3bb) || B_41E(0x3bb) == 0x17)) {
+        switch (C_41E(0x3ba)) {
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 0x2b:
+        case 0x2c: {
+            if (!FindPlayerVehicle_41e(-1, false))
+                break;
+            CMatrix* pm = *(CMatrix**)(FindPlayerVehicle_41e(-1, false) + 0x14);
+            CVector pf = pm->up;
+            pf.z = 0.0f;
+            pf.Normalise();
+            CVector vf;
+            ((CVeh_41e*)v)->GetForward(&vf);
+            vf.z = 0.0f;
+            vf.Normalise();
+            CMatrix* vm = *(CMatrix**)(v + 0x14);
+            if (FindPlayerSpeed_41e(-1)->Magnitude() > SpeedMag_41e(v) && FindPlayerSpeed_41e(-1)->Magnitude() > 0.1
+                && (*(CMatrix**)(FindPlayerVehicle_41e(-1, false) + 0x14))->up.y * vm->up.y + vm->up.x * pm->up.x > 0.0) {
+                CVector* p = Pos_41e(v);
+                double px = p->x;
+                float dx = (float)(px - FindPlayerCoors_41e(&t, -1)->x);
+                double py = Pos_41e(v)->y;
+                float dy = (float)(py - FindPlayerCoors_41e(&t, -1)->y);
+                float sx = FindPlayerSpeed_41e(-1)->x;
+                float sy = FindPlayerSpeed_41e(-1)->y;
+                double dot = dx * sx + dy * sy;
+                double half = (float)sqrt(dx * dx + dy * dy) * 0.5;
+                if ((float)sqrt((double)sx * sx + (double)sy * sy) * half < dot) {
+                    CVector* q = Pos_41e(v);
+                    CVector* c = FindPlayerCoors_41e(&t, -1);
+                    CVector diff;
+                    diff.x = c->x - q->x;
+                    diff.y = c->y - q->y;
+                    diff.z = c->z - q->z;
+                    if (diff.Magnitude() > 12.0f) {
+                        B_41E(0x3bb) = 1;
+                        U_41E(0x3bc) = gTimeInMs_41e + 250;
+                    }
+                    q = Pos_41e(v);
+                    c = FindPlayerCoors_41e(&t, -1);
+                    diff.x = c->x - q->x;
+                    diff.y = c->y - q->y;
+                    diff.z = c->z - q->z;
+                    if (diff.Magnitude() < 20.0f && vf.x * pf.x + pf.y * vf.y + vf.z * pf.z > 0.8
+                        && FindPlayerSpeed_41e(-1)->Magnitude() > 0.6f
+                        && FindPlayerSpeed_41e(-1)->Magnitude() - 0.2 > SpeedMag_41e(v)) {
+                        B_41E(0x3bb) = 0x17;
+                        U_41E(0x3bc) = gTimeInMs_41e + 250;
+                        CVector* s = FindPlayerSpeed_41e(-1);
+                        float ox = s->x * 120.0, oy = 120.0 * s->y;
+                        c = FindPlayerCoors_41e(&t, -1);
+                        float tx = ox + c->x, ty = c->y + oy;
+                        q = Pos_41e(v);
+                        double a = GetATanOfXY_41e(tx - q->x, ty - q->y);
+                        float ang = (float)(a - GetATanOfXY_41e(vm->up.x, (*(CMatrix**)(v + 0x14))->up.y));
+                        while (ang < -3.1415927410125732)
+                            ang = (float)(ang + 6.2831854820251465);
+                        while (ang > 3.1415927410125732)
+                            ang = (float)(ang - 6.2831854820251465);
+                        float lim = Func_429a70_41e(v);
+                        if (ang < -lim)
+                            ang = -lim;
+                        if (ang > lim)
+                            ang = lim;
+                        F_41E(0x494) = ang;
+                    }
+                }
+            }
+            if (vf.x * pf.x + pf.y * vf.y + vf.z * pf.z < -0.8 && FindPlayerSpeed_41e(-1)->Magnitude() > 0.3f) {
+                CVector* q = Pos_41e(v);
+                CVector* c = FindPlayerCoors_41e(&t, -1);
+                CVector diff;
+                diff.x = c->x - q->x;
+                diff.y = c->y - q->y;
+                diff.z = c->z - q->z;
+                if (diff.Magnitude() < 45.0f) {
+                    q = Pos_41e(v);
+                    c = FindPlayerCoors_41e(&t, -1);
+                    diff.x = c->x - q->x;
+                    diff.y = c->y - q->y;
+                    diff.z = c->z - q->z;
+                    float side = DotProduct(diff, ((CPlaceable*)v)->GetRight());
+                    if (SpeedMag_41e(v) > 0.5f) {
+                        if (fabs(side) < 15.0)
+                            B_41E(0x3bb) = side >= 0.0f ? 5 : 4;
+                        U_41E(0x3bc) = gTimeInMs_41e + 2000;
+                    }
+                }
+            }
+            break;
+        }
+        }
+    }
+    if ((B_41E(0x42d) & 0x80) && (unsigned char)(US_41E(0x20) ^ rand()) == 0xad)
+        I_41E(0x514) = 0x2d;
+    float target = 1.0f;
+    if (C_41E(0x3ba) == 1)
+        target = GetFactor_41e(B_41E(0x3d1));
+    float step = gTimeStep_41e * 0.01;
+    float diff = F_41E(0x3d4) - target;
+    if (diff < 0.0f)
+        diff = -diff;
+    if (step <= diff)
+        target = F_41E(0x3d4) <= target ? step + F_41E(0x3d4) : F_41E(0x3d4) - step;
+    F_41E(0x3d4) = target;
+    // braking for (or in) aircraft and boats: the player's vehicle kind against ours
+    if ((B_41E(0x428) & 1) && WantedLevel_41e() > 0) {
+        bool air = false, boat = false;
+        if (FindPlayerVehicle_41e(-1, false)) {
+            if (((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 1
+                || ((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 2)
+                air = true;
+            boat = ((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 4;
+        } else if (((CIntel_41e*)*(char**)(FindPlayerPed_41e(-1) + 0x47c))->Func_61d410())
+            boat = true;
+        else
+            air = true;
+        if (air) {
+            if (((CVeh_41e*)v)->Func_70b040() == 4) {
+                B_41E(0x3bb) = 1;
+                U_41E(0x3bc) = gTimeInMs_41e + 1000;
+            }
+        } else if (boat) {
+            if (((CVeh_41e*)v)->Func_70b040() == 1 || ((CVeh_41e*)v)->Func_70b040() == 2) {
+                B_41E(0x3bb) = 1;
+                U_41E(0x3bc) = gTimeInMs_41e + 1000;
+            }
+        }
+    }
+    // every 16 frames, random cars while wanted: cruise speed 10 less one per nearby cop / gang ped
+    if ((gFrameCounter_41e & 0xf) == 0xe && (B_41E(0x428) & 1) && ((B_41E(0x36) >> 3) == 2 || (B_41E(0x36) >> 3) == 3)
+        && C_41E(0x3ba) == 1 && I_41E(0x594) == 0 && g_c98fcc_41e) {
+        int n = 0;
+        for (int i = gPedPool_41e->size; i;) {
+            i--;
+            if (gPedPool_41e->flags[i] & 0x80)
+                continue;
+            char* p = gPedPool_41e->objects + i * 0x7c4;
+            if (!p)
+                continue;
+            int type = *(int*)(p + 0x598);
+            if (type < 7 || type > 0x11)
+                continue;
+            CVector* pp = Pos_41e(p);
+            CVector* vp = ((CPlaceable*)v)->GetPosition();
+            CVector dd;
+            dd.x = vp->x - pp->x;
+            dd.y = vp->y - pp->y;
+            dd.z = vp->z - pp->z;
+            if (dd.Magnitude() < 10.0f)
+                n++;
+        }
+        int c = 10 - n;
+        if (c < 1)
+            c = 1;
+        B_41E(0x3d0) = c;
+    }
+}
+#undef B_41E
+#undef C_41E
+#undef I_41E
+#undef U_41E
+#undef US_41E
+#undef F_41E
 
 // Empty: a debug printf compiled out (callers pass format strings and arguments).
 // 0x421900
@@ -591,6 +1293,20 @@ bool CCamera_421::IsSphereVisibleEither(const CVector* c, float r) {
     if (((char*)this)[0x970])
         return IsSphereVisible(c, r, (char*)this + 0xa94);
     return false;
+}
+
+// a timer (start +0, duration +4, running +8, restart pending +9): started now when pending; true once over
+struct CTimer_422 { bool IsOutOfTime(); unsigned start, duration; char running, restart; }; // 0x422000
+extern unsigned gTimeInMs_422; // 0xc0fd74
+// 0x422000
+bool CTimer_422::IsOutOfTime() {
+    if (!running)
+        return false;
+    if (restart) {
+        start = gTimeInMs_422;
+        restart = 0;
+    }
+    return start + duration <= gTimeInMs_422;
 }
 
 // Eight global collision models (used by CModelInfo::Initialise 0x4d0a90 for the generic models).

@@ -4,7 +4,7 @@ extern char g_bf1309; // 0xbf1309
 extern int g_bf1354; // 0xbf1354
 extern short g_bf1358; // 0xbf1358
 void Func_4f2050(int); // 0x4f2050
-void Func_50e9f0(); // 0x50e9f0
+struct CAudioEntityBase_4f1 { void Func_50e9f0(); }; // 0x50e9f0 (the weapon audio base's terminate)
 
 class CUnk_4f1760 { // placeholder: class unknown (row 0x4f1760)
 public:
@@ -20,8 +20,62 @@ struct CAudioEntityInit_4f1 {
 };
 struct CPedWeaponAudio_4f1 {
     void Initialise(void* ped);
+    void Func_4f1d60(); // 0x4f1d60
     char b[0xa8];
 };
+#include "Placeable.h"
+#include "AEAudioEntity.h"
+struct CPedModelInfo_4f1 { void Func_4d1510(); };      // 0x4d1510 next voice of the model's range
+struct CSpeech_4f1 { bool Func_4ef030(int modelKey); }; // 0x4ef030
+extern char* gModelInfos_4f1[];                         // 0xb12818
+// the ped's voice: type (model info +0x3c: 0..4 by the model's voice range +0x42, 5 by the model's
+// name key), flag +0x96 for voice types 5 / 0x16 (model +0x28); +0x90 set when the ped can speak
+// 0x4f1af0
+void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
+    char* d = (char*)this;
+    *(CPed**)(d + 4) = ped;
+    *(float*)(d + 0xac) = -100.0f;
+    *(int*)(d + 0xa0) = 0;
+    *(short*)(d + 0xb0) = -1;
+    *(short*)(d + 0x96) = 0;
+    for (int o = 0xb4; o <= 0xfc; o += 4)
+        *(int*)(d + o) = 0;
+    *(int*)(d + 0x98) = 0;
+    d[0x9c] = 0;
+    int m = ((CEntity*)ped)->m_modelIndex;
+    if (m < 0)
+        return;
+    char* mi = gModelInfos_4f1[m];
+    short type = *(short*)(mi + 0x3c);
+    *(short*)(d + 0x92) = type;
+    if (type < 0 || type >= 6)
+        return;
+    if (type == 5) {
+        if (!((CSpeech_4f1*)this)->Func_4ef030(*(int*)(mi + 4)))
+            return;
+    } else {
+        short v = *(short*)(mi + 0x42);
+        *(short*)(d + 0x94) = v;
+        if (v < 0)
+            return;
+        ((CPedModelInfo_4f1*)mi)->Func_4d1510();
+    }
+    mi = gModelInfos_4f1[m];
+    unsigned short t = *(unsigned short*)(mi + 0x3c);
+    if (t > 5)
+        return;
+    if (t != 5) {
+        int vt = *(int*)(mi + 0x28);
+        if (vt != 5 && vt != 0x16) {
+            *(short*)(d + 0x96) = 0;
+            d[0x90] = 1;
+            return;
+        }
+        *(short*)(d + 0x96) = 1;
+    }
+    d[0x90] = 1;
+}
+
 // 0x4f1d20
 void CPedWeaponAudio_4f1::Initialise(void* ped) {
     *(void**)(b + 0xa4) = ped;
@@ -30,7 +84,163 @@ void CPedWeaponAudio_4f1::Initialise(void* ped) {
 }
 
 // 0x4f1d40
-void CUnk_4f1760::Func_4f1d40() { field_a0 = 0; field_a4 = 0; Func_50e9f0(); }
+void CUnk_4f1760::Func_4f1d40() { field_a0 = 0; field_a4 = 0; ((CAudioEntityBase_4f1*)this)->Func_50e9f0(); }
+
+struct CIntel_4f1 { int Func_61d410(); };                  // 0x61d410
+struct CWeaponAudio_4f1 {
+    void Func_50ede0(CPed* ped); // 0x50ede0
+    void Func_50ea50(); // 0x50ea50
+};
+// the ped weapon audio entity's update: the chainsaw (weapon 0x25 in hand, on foot, no task) its
+// own sound, else the generic one
+// 0x4f1d60
+void CPedWeaponAudio_4f1::Func_4f1d60() {
+    char* ped = *(char**)(b + 0xa4);
+    if (ped && !(*(unsigned*)(ped + 0x46c) & 0x100) && !((CIntel_4f1*)*(void**)(ped + 0x47c))->Func_61d410()) {
+        int* w = (int*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c);
+        if (w && *w == 0x25) {
+            ((CWeaponAudio_4f1*)this)->Func_50ede0((CPed*)ped);
+            return;
+        }
+    }
+    ((CWeaponAudio_4f1*)this)->Func_50ea50();
+}
+
+struct CAudioEngineF_4f1 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
+extern CAudioEngineF_4f1 gAudioEngine_4f1; // 0x93c998
+extern float g_bf1304;                     // 0xbf1304
+extern unsigned g_bf135c;                  // 0xbf135c
+extern unsigned gTimeInMs_4f1;             // 0xc0fd74
+extern unsigned g_938388;                  // 0x938388
+extern int g_bf1320; // 0xbf1320
+extern int g_bf1324; // 0xbf1324
+extern int g_bf1328; // 0xbf1328
+extern int g_bf131c; // 0xbf131c
+extern char g_bf1308_4f1;                  // 0xbf1308
+extern short gArr_bf132c[20];              // 0xbf132c (5 records of 4 shorts)
+// resets the scripted speech (the pain voice state): front-end event 0x30, timers, the 5 records
+// 0x4f1eb0
+void Func_4f1eb0() {
+    gAudioEngine_4f1.Func_512f80(0x30, 0.0f, 1.0f);
+    g_bf1304 = 0.0f;
+    g_bf135c = gTimeInMs_4f1 + g_938388;
+    g_bf1358 = 0;
+    g_bf1320 = 0x10001;
+    g_bf1324 = 0x10001;
+    g_bf1328 = 1;
+    g_bf1354 = 0;
+    g_bf131c = 0;
+    g_bf1308_4f1 = 0;
+    for (int i = 0; i < 5; i++) {
+        gArr_bf132c[i * 2 + 11] = -1;
+        gArr_bf132c[i * 2 + 10] = -1;
+        gArr_bf132c[i * 2 + 1] = -1;
+        gArr_bf132c[i * 2] = -1;
+    }
+}
+
+struct CHardware_4f1 {                     // 0xbd6f60
+    void Func_4e3340(int a0, int a1, int slot); // 0x4e3340 (requests the sound into the bank slot)
+    bool Func_4e3360(int a0, int a1, int slot); // 0x4e3360 (is it loaded)
+};
+extern CHardware_4f1 gHardware_4f1;        // 0xbd6f60
+bool Func_4078a0_4f1();                    // 0x4078a0
+// loads the 5 report sounds (records at *0xbf131c, state per record at 0xbf1320: 0 to load,
+// 1 none, 2 loading, 3 loaded) into bank slots 0x21..0x25; state 4 once all are done
+// 0x4f1f50
+void Func_4f1f50() {
+    bool done = true;
+    if (!g_bf131c)
+        return;
+    short* state = (short*)&g_bf1320;
+    for (int i = 0; i < 5; i++) {
+        short* r = (short*)g_bf131c + i * 2;
+        if (state[i] == 0) {
+            if (r[0] < 0 || r[1] < 0)
+                state[i] = 1;
+            else {
+                if (!Func_4078a0_4f1()) {
+                    gHardware_4f1.Func_4e3340(r[0], r[1], i + 0x21);
+                    state[i] = 2;
+                }
+                done = false;
+            }
+        } else if (state[i] == 2) {
+            if (gHardware_4f1.Func_4e3360(r[0], r[1], i + 0x21))
+                state[i] = 3;
+            else
+                done = false;
+        }
+    }
+    if (done)
+        g_bf1358 = 4;
+}
+
+struct CAESound_4f21 { void Func_4fb700(); }; // 0x4fb700
+extern CAESound_4f21* g_bf130c;               // 0xbf130c
+// 0x4f2120
+void Func_4f2120() {
+    if (g_bf1358) {
+        g_bf1308_4f1 = 1;
+        if (g_bf130c) {
+            g_bf130c->Func_4fb700();
+            g_bf130c = 0;
+        }
+        Func_4f1eb0();
+    }
+    Func_4f1eb0();
+}
+
+#include "AESound.h"
+extern float g_bf1360_4f1;                 // 0xbf1360
+extern short g_bf1310;                     // 0xbf1310
+extern unsigned g_bf1314_4f1;              // 0xbf1314
+extern unsigned g_bf1318_4f1;              // 0xbf1318
+extern unsigned g_938390;                  // 0x938390
+extern signed char* gEventVolumes_4f2;     // 0xc5d0fc
+// plays the next loaded report sound (state 3 -> 5, scanner state 7); none left: the intro / outro
+// events, and on the first call the records at 0xbf132c are taken (scanner state 2), else reset
+// 0x4f21f0
+void Func_4f21f0() {
+    CAESound_4fb s;
+    short* state = (short*)&g_bf1320;
+    short i;
+    for (i = 0; i < 5; i++)
+        if (state[i] == 5)
+            break;
+    if (i == 5)
+        i = 0;
+    for (; i < 5; i++) {
+        if (state[i] != 3)
+            continue;
+        float vol = (float)gEventVolumes_4f2[0xa4] + g_bf1304;
+        int k = i;
+        // the original passes its incoming ecx (unset by the cdecl callers) as the entity
+        s.Initialise(i + 0x21, ((short*)g_bf131c)[k * 2 + 1], 0, 0.0f, 1.0f, 0.0f, vol, 1.0f, 1.0f, 1.0f, false, 0,
+                     0.0f, 0);
+        s.field_c = 0xa4;
+        *(float*)((char*)&s + 0x10) = (float)k;
+        s.field_56 = 0x107;
+        g_bf130c = (CAESound_4f21*)gSoundManager_bf2278.RequestNewSound(&s);
+        if (g_bf130c) {
+            state[k] = 5;
+            g_bf1358 = 7;
+        }
+        return;
+    }
+    gAudioEngine_4f1.Func_512f80(0x31, g_bf1360_4f1 + g_bf1304, 1.0f);
+    gAudioEngine_4f1.Func_512f80(0x30, 0.0f, 1.0f);
+    if (g_bf1310 == 0) {
+        g_bf1310 = 1;
+        g_bf131c = (int)gArr_bf132c;
+        for (int j = 0; j < 5; j++)
+            state[j] = (gArr_bf132c[j * 2] < 0 || gArr_bf132c[j * 2 + 1] < 0) ? 1 : 0;
+        g_bf1314_4f1 = gTimeInMs_4f1 + g_938390;
+        g_bf1318_4f1 = 0;
+        g_bf1358 = 2;
+    } else
+        Func_4f1eb0();
+}
 
 // 0x4f2420
 void Func_4f2420(char a0, int a1) {

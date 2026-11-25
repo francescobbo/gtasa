@@ -57,6 +57,7 @@ struct CStruct_c007e8 {
     bool Func_551150();            // 0x551150
     bool Func_5511a0();            // 0x5511a0
     bool Func_5511d0();            // 0x5511d0
+    bool Func_551220();            // 0x551220
     bool Func_551bf0();            // 0x551bf0
     bool Func_551c10();            // 0x551c10
     short Func_551a80(void* ped);  // 0x551a80
@@ -66,6 +67,10 @@ struct CStruct_c007e8 {
     bool Func_5514a0();            // 0x5514a0
     bool Func_54f930();            // 0x54f930
     bool Func_54fad0();            // 0x54fad0
+    bool Func_550c60(void* ped);   // 0x550c60
+    bool Func_4dfb60();            // 0x4dfb60
+    bool Func_54f990();            // 0x54f990
+    void Func_54fce0();            // 0x54fce0 +0x120 = now
     int Func_54fcf0();             // 0x54fcf0 now - +0x120
     short Func_551b10(void* ped);  // 0x551b10
     bool Func_551380();            // stick up just pushed
@@ -279,6 +284,10 @@ int FileGetSize(FILE* f) {
     return size;
 }
 
+// rounds up
+// 0x548aa0
+float Func_548aa0(float f) { return (float)ceil(f); }
+
 // 0x548b60
 CUnk_549a70::~CUnk_549a70() {}
 
@@ -305,6 +314,67 @@ void CUnk_bff250::Init() {
 extern unsigned g_c0fd40_549;        // 0xc0fd40 frame counter
 extern unsigned char g_bfee48_549[]; // 0xbfee48: 32 x 32 bytes
 // steps down one cell (by the frame counter) of the 32 x 32 byte map: 4 -> 0, 5 / 6 -> 4 / 5
+// the active record nearest pos in 2d, without flag 8 / flag 2 as asked, not on a ped (+0x10 type 3)
+// 0x548eb0
+CUnk_549a70* CUnk_bff250::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
+    float best = 3.402823466e+38f;
+    CUnk_549a70* r = 0;
+    for (int i = 0; i < 60; i++) {
+        CUnk_549a70* f = &records[i];
+        if (!(f->flags & 1))
+            continue;
+        if (skip2 && (f->flags & 2))
+            continue;
+        if (skip8 && (f->flags & 8))
+            continue;
+        char* e = (char*)f->field_10;
+        if (e && (e[0x36] & 7) == 3)
+            continue;
+        float d = (f->pos.y - pos->y) * (f->pos.y - pos->y) + (f->pos.x - pos->x) * (f->pos.x - pos->x) + 0.0f;
+        if (d < best) {
+            r = f;
+            best = d;
+        }
+    }
+    return r;
+}
+
+struct CFx_549 { void Func_4b1a10(); };                        // 0x4b1a10 (the fx system's kill)
+struct CEntityRef_549 { void CleanUpOldReference(void** ref); }; // 0x568cf0
+// 0x549220
+void CUnk_549a70::Func_549220() {
+    if (!(flags & 1))
+        return;
+    field_18 = 0;
+    flags = flags & 0xf6 | 0x10;
+    if (field_24) {
+        ((CFx_549*)field_24)->Func_4b1a10();
+        field_24 = 0;
+    }
+    char* e = (char*)field_10;
+    if (e) {
+        unsigned char t = e[0x36] & 7;
+        if (t == 3)
+            *(int*)(e + 0x730) = 0;
+        else if (t == 2)
+            *(int*)(e + 0x490) = 0;
+        if (field_10)
+            ((CEntityRef_549*)field_10)->CleanUpOldReference((void**)&field_10);
+        field_10 = 0;
+    }
+}
+
+// 0x549280
+void CUnk_bff250::Func_549280(float x, float y, float z, float r) {
+    for (int i = 0; i < 60; i++) {
+        CUnk_549a70* f = &records[i];
+        if ((f->flags & 1) && (z - f->pos.z) * (z - f->pos.z) + (y - f->pos.y) * (y - f->pos.y) + (x - f->pos.x) * (x - f->pos.x) < r * r) {
+            f->flags &= 0xfd;
+            f->Func_549220();
+        }
+    }
+}
+
 // 0x549960
 void Func_549960() {
     unsigned char* c = &g_bfee48_549[(g_c0fd40_549 & 0x1f) * 32 + ((g_c0fd40_549 >> 5) & 0x1f)];
@@ -619,6 +689,12 @@ static void ReadIniValue_54cf20(FILE* f, float* v) {
         *v = 3.0f;
 }
 // x clamped to [-25, 25], then wrapped into [-pi, pi)
+// 0x54c670
+void Func_54c670(int) {
+    Func_7646e0_54c(100);
+    Func_764920_54c(200);
+}
+
 // 0x54ca40
 float Func_54ca40(float x) {
     if (x < -25.0)
@@ -633,6 +709,23 @@ float Func_54ca40(float x) {
 }
 
 // the angle (0..2pi) of the direction (x, y)
+// the heading from (x1, y1) to (x2, y2) (re3: CGeneral::GetRadianAngleBetweenPoints)
+// 0x54cae0
+float GetRadianAngleBetweenPoints_54c(float x1, float y1, float x2, float y2) {
+    float x = x2 - x1;
+    float y = y2 - y1;
+    if (y == 0.0f)
+        y = 0.0001f;
+    if (x > 0.0f) {
+        if (y > 0.0f)
+            return (float)(1.5707963705062866 + (1.5707963705062866 - atanf(x / y)));
+        return (float)(1.5707963705062866 - (atanf(x / y) + 1.5707963705062866));
+    }
+    if (y > 0.0f)
+        return (float)(-1.5707963705062866 - (atanf(x / y) + 1.5707963705062866));
+    return (float)((1.5707963705062866 - atanf(x / y)) - 1.5707963705062866);
+}
+
 // 0x54cbd0
 float GetATanOfXY_54cbd0(float x, float y) {
     if (x == 0.0f && y == 0.0f)
@@ -652,6 +745,31 @@ float GetATanOfXY_54cbd0(float x, float y) {
 }
 
 // optional gta3.ini in the game folder: two scale factors
+// the node heading (0..7, 45 degree steps from north) of the direction (x, y) (re3:
+// CGeneral::GetNodeHeadingFromVector)
+// 0x54cd90
+unsigned char GetNodeHeadingFromVector_54c(float x, float y) {
+    float a = GetRadianAngleBetweenPoints_54c(x, y, 0.0f, 0.0f);
+    if (a < 0.0f)
+        a = (float)(a + 6.2831854820251465);
+    a = (float)(6.2831854820251465 - a + 0.39269909262657166);
+    if (a >= 6.2831854820251465)
+        a = (float)(a - 6.2831854820251465);
+    return (unsigned char)(short)floor((float)(a / 6.2831854820251465 * 8.0));
+}
+
+// the real roots of a x^2 + b x + c (false if none)
+// 0x54ce50
+bool SolveQuadratic_54c(float a, float b, float c, float* x1, float* x2) {
+    float d = (float)(b * b - a * 4.0 * c);
+    if (d < 0.0f)
+        return false;
+    float s = sqrtf(d);
+    *x2 = (float)((s - b) * 0.5 / a);
+    *x1 = (float)(0.5 * (-b - s) / a);
+    return true;
+}
+
 // 0x54cf20
 void Func_54cf20() {
     SetWorkDir("");
@@ -1252,6 +1370,9 @@ extern int gTime_54fcf0; // 0xc0fd74
 // 0x54faf0
 bool CStruct_c007e8::Func_54faf0() { return PW2(0x22) && !PW2(0x52); }
 
+// 0x54fce0
+void CStruct_c007e8::Func_54fce0() { *(int*)(data + 0x120) = gTime_54fcf0; }
+
 // 0x54fcf0
 int CStruct_c007e8::Func_54fcf0() { return gTime_54fcf0 - *(int*)(data + 0x120); }
 
@@ -1475,6 +1596,45 @@ bool CStruct_c007e8::Func_550b30() {
     return false;
 }
 
+struct CTask_550 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual int GetTaskType(); };
+struct CIntelPad_550 { void* Func_61d310(); }; // 0x61d310
+struct CTaskMgrPad_550 { CTask_550* GetSimplestActiveTask(); }; // 0x6adb90
+// a button by mode (0, 1: +0x22 just pressed, or with the ped aiming / using task 0x3fe / on
+// something, also 0x54f930; 2: 0x4dfb60; 3: 0x54f990); none while disabled or flagged +0x11b
+// 0x550c60
+bool CStruct_c007e8::Func_550c60(void* ped) {
+    if (PDISABLED)
+        return false;
+    if (data[0x11b])
+        return false;
+    bool alt = false;
+    if (ped) {
+        char* intel = *(char**)((char*)ped + 0x47c);
+        if (((CIntelPad_550*)intel)->Func_61d310())
+            alt = true;
+        else {
+            CTaskMgrPad_550* tm = (CTaskMgrPad_550*)(intel + 4);
+            if (tm->GetSimplestActiveTask() && tm->GetSimplestActiveTask()->GetTaskType() == 0x3fe)
+                alt = true;
+            else if (*(int*)((char*)ped + 0xfc))
+                alt = true;
+        }
+    }
+    if (data[0x11c])
+        alt = false;
+    switch (PMODE) {
+    case 0: case 1:
+        if (Func_54faf0() || (alt && Func_54f930()))
+            return true;
+        return false;
+    case 2:
+        return Func_4dfb60();
+    case 3:
+        return Func_54f990();
+    }
+    return false;
+}
+
 // 1..4 by which of four buttons was pressed (2..4 only with b), else 0
 // 0x550db0
 char CStruct_c007e8::Func_550db0(bool b) {
@@ -1580,6 +1740,20 @@ bool CStruct_c007e8::Func_5511d0() {
         return PW(0x20) ? true : false;
     case 2:
         return PW(0x22) ? true : false;
+    }
+    return false;
+}
+
+// as 0x5511d0, on the press only (not held in the old state)
+// 0x551220
+bool CStruct_c007e8::Func_551220() {
+    if (PDISABLED)
+        return false;
+    switch (PMODE) {
+    case 0: case 1: case 3:
+        return PW(0x20) && !PW(0x50);
+    case 2:
+        return PW(0x22) && !PW(0x52);
     }
     return false;
 }
@@ -1804,6 +1978,11 @@ void Func_552d70() {
 }
 
 extern float gTimeStep_552; // 0xc0fd50
+struct CEntityStatus_552 { bool Func_552ee0(); unsigned char pad[0x36]; unsigned char typeStatus; };
+// is the entity's status (+0x36 bits 3..7) 0, i.e. the player?
+// 0x552ee0
+bool CEntityStatus_552::Func_552ee0() { return (typeStatus & 0xf8) == 0; }
+
 // the time step, at least 1e-5
 // 0x552fc0
 void Func_552fc0(float step) {

@@ -3,6 +3,8 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
+#include "Vector.h"
 // Animation group descriptors (0x30): group name +0, block name +0x10, model type +0x20, count +0x24,
 // names +0x28 (count pointers to 0x18-byte strings), defs +0x2c. 0x91 of them at 0x91a640.
 struct CAnimGroupDesc_4dd {
@@ -354,6 +356,16 @@ void Func_4dfba0() {
     g_bd62b4_4df = new CArray32_4df(0x200);
 }
 
+extern char gUncompressedAnims_c4fd30[][0x20]; // 0xc4fd30 names of the anims to keep uncompressed
+extern int  gNumUncompressedAnims_c51064;      // 0xc51064
+// adds name to the list (the next entry gets an empty name)
+// 0x4dfc30
+void Func_4dfc30(const char* name) {
+    strcpy(gUncompressedAnims_c4fd30[gNumUncompressedAnims_c51064], name);
+    gNumUncompressedAnims_c51064++;
+    gUncompressedAnims_c4fd30[gNumUncompressedAnims_c51064][0] = 0;
+}
+
 // 0x4dfe90
 void Func_4dfe90() {
     if (g_bd6f38) {
@@ -390,6 +402,27 @@ bool IsSkipPressed_4dfea0() {
     if (gKeyNewC_c00588 && !gKeyOldC_c00318)
         return true;
     return !IsAppActive_4dfe();
+}
+
+char* FindPlayerPed_4e0(int player);      // 0x560ee0
+void  Func_5bc2b0_4e0(char* ped);          // 0x5bc2b0 rebuilds the player for the current stats
+void  Func_5bc170_4e0(char* ped, int model); // 0x5bc170
+void  RequestModel_4e0(int id, int flags); // 0x408b00
+void  LoadAllRequestedModels_4e0(bool priorityOnly); // 0x40fc00
+struct CDirectory_4e0 { void ReadDirFile(const char* name); int pad[2]; int numEntries; }; // 0x541c70
+extern CDirectory_4e0* gCutDir_4e0;        // 0xbd62b4
+void  Func_5cc3e0_4e0();                   // 0x5cc3e0
+// the player rebuilt and loaded for the cutscene, the cutscene directory read once
+// 0x4e0010
+void Func_4e0010() {
+    char* p = FindPlayerPed_4e0(-1);
+    Func_5bc2b0_4e0(p);
+    RequestModel_4e0(1, 0x1c);
+    LoadAllRequestedModels_4e0(true);
+    Func_5bc170_4e0(p, 1);
+    if (gCutDir_4e0->numEntries == 0)
+        gCutDir_4e0->ReadDirFile("ANIM\\CUTS.IMG");
+    Func_5cc3e0_4e0();
 }
 
 void Func_5cac20();      // 0x5cac20
@@ -501,23 +534,35 @@ int Func_4e0b40(CUnk_4d9422* p0) { return Func_7fbd60(p0->field_18); }
 // 0x4e0b60
 void Func_4e0b60(int a0) { Func_761890(a0); }
 
-// placeholder: 0x18-byte record (init 0x4e0e80, reset 0x4e0ea0)
+// placeholder: the ambience track player (0x4e1900 per frame, 0x4e1040 picks the track): state +8
+// (0 start, 1 starting, 2 ready, 3 playing, 4..7 stopping, 8 idle), script track +0xc, the track's
+// resume time +0x10 / time stamp +0x14, volume +0x18 (dB), speed +0x1c, track +0x20
 struct CRecord_4e0e80 {
     void Init();
     void Reset();
-    short field_0;
-    char field_2;
-    char field_3;
-    int field_4;
+    void Start_4e0f80();
+    void SetSpeed_4e0fd0();
+    void ChooseTrack_4e1040();
+    void Service_4e1900(int streamState);
+    char field_0;          // set from a track that wants the radio off (+1 the last value)
+    char field_1;
+    char field_2;          // the track starts at its beginning
+    signed char field_3;   // a radio station instead of a track (-1 none)
+    unsigned short field_4; // the stream bank slot
     int field_8;
     int field_c;
     int field_10;
     int field_14;
+    float field_18;
+    float field_1c;
+    int field_20;
+    int field_24;
+    char field_28;
 };
 // 0x4e0e80
 void CRecord_4e0e80::Init() {
     field_c = -1;
-    field_0 = 0;
+    *(short*)&field_0 = 0;
     field_10 = -1;
     field_14 = 0;
     field_2 = 0;
@@ -537,6 +582,354 @@ char CUnk_4d9422_2::Func_4e0ed0() { return field_8 != 8; }
 
 // 0x4e0f30
 void CUnk_4d9422::Func_4e0f30(int a0) { field_c = a0; }
+
+struct CAEStreamBank_4e1 { // 0xbd6f60 (the stream channel object, as unit_4e4c3b.cpp's)
+    void Func_4e2d70(short bank, unsigned short i, float v); // 0x4e2d70
+    void Func_4e39c0();                                      // 0x4e39c0
+    void Func_4e3a60(short bank, unsigned short i, short v); // 0x4e3a60
+    void Func_4e2c50(short bank, unsigned short i, float v, int a3); // 0x4e2c50
+    void Func_4e33b0();                                      // 0x4e33b0
+    void Func_4e3380(int a0, int a1, int a2, char a3, int a4, int a5); // 0x4e3380
+    void Func_4e33c0();                                      // 0x4e33c0
+    void Func_4e2cf0(short bank, unsigned short i);          // 0x4e2cf0
+};
+extern CAEStreamBank_4e1 gStreamBank_4e1; // 0xbd6f60
+extern char g_c0fd3a_4e1;   // 0xc0fd3a
+extern char g_c0fd39_4e1;   // 0xc0fd39
+extern char g_c33a1d_4e1;   // 0xc33a1d
+extern int  gTimeMs_4e1;    // 0xc0fd74
+int Func_4e4240_4e1(int lo, int hi); // 0x4e4240
+
+// the track starts sounding: the channel at full speed, its volume, flags 0x21
+// 0x4e0f80
+void CRecord_4e0e80::Start_4e0f80() {
+    gStreamBank_4e1.Func_4e39c0();
+    gStreamBank_4e1.Func_4e2c50(field_4, 0, field_18, 0);
+    gStreamBank_4e1.Func_4e3a60(field_4, 0, 0x21);
+    gStreamBank_4e1.Func_4e33b0();
+}
+
+// the speed (0 while paused / in the menu)
+// 0x4e0fd0
+void CRecord_4e0e80::SetSpeed_4e0fd0() {
+    float v = (!g_c0fd3a_4e1 && !g_c0fd39_4e1 && !g_c33a1d_4e1) ? field_1c : 0.0f;
+    gStreamBank_4e1.Func_4e2d70(field_4, 0, v);
+    gStreamBank_4e1.Func_4e2d70(field_4, 0, v);
+}
+
+struct CAudioEngine_4e1 { // 0x93c998
+    void Func_5130f0(int a, int b);              // 0x5130f0
+    void Func_512f80(int ev, float a, float b);  // 0x512f80
+    void Func_5140c0(unsigned char station, int a); // 0x5140c0
+};
+extern CAudioEngine_4e1 gAudioEngine_4e1; // 0x93c998
+bool Func_513150_4e1();     // 0x513150 (radio playing)
+char Func_5131c0_4e1();     // 0x5131c0 (current station)
+bool Func_5131d0_4e1();     // 0x5131d0
+bool Func_5132f0_4e1();     // 0x5132f0
+bool Func_7608e0_4e1();     // 0x7608e0
+bool Func_7608d0_4e1();     // 0x7608d0
+bool Func_4449a0_4e1();     // 0x4449a0
+char Func_56f630_4e1();     // 0x56f630
+float Func_4e2220_4e1(float x);              // 0x4e2220
+void Func_4e2400_4e1(CVector* out, CVector* p); // 0x4e2400
+extern float g_d0d044_4e1;  // 0xd0d044
+extern float g_d0d07c_4e1;  // 0xd0d07c
+extern int   g_bffbe4_4e1;  // 0xbffbe4
+extern int   g_bfb100_4e1;  // 0xbfb100 active audio boxes
+extern int   g_bfb0d4_4e1;  // 0xbfb0d4 the current box
+extern char  gAudioBoxes_bfbfe8[];   // 0xbfbfe8 (0x1c each: short id, position +4)
+extern int   g_bfb0fc_4e1;  // 0xbfb0fc active audio spheres
+extern int   g_bfb0ac_4e1;  // 0xbfb0ac the current sphere
+extern char  gAudioSpheres_bfb118[]; // 0xbfb118 (0x18 each: short id)
+extern float* gCamMatrix_4e1;        // 0xbfc45c
+extern CVector gCamPos_4e1;          // 0xbfc44c
+extern float g_bfc52c_4e1;  // 0xbfc52c
+extern float g_bfc530_4e1;  // 0xbfc530
+
+static inline float CamZ_4e1() { return gCamMatrix_4e1 ? gCamMatrix_4e1[14] : gCamPos_4e1.z; }
+
+// picks the track (script, ambient level, audio zone, or the sea / altitude one 0xae) and fades
+// its volume / speed; a zone may want a radio station instead
+// 0x4e1040
+void CRecord_4e0e80::ChooseTrack_4e1040() {
+    float vol = -6.0f;
+    float speed;
+    signed char oldStation = field_3;
+    int track = -1;
+    bool level = false;
+    field_0 = 0;
+    field_2 = 0;
+    field_3 = -1;
+    if (field_c >= 0) {
+        field_2 = 1;
+        field_0 = 1;
+        track = field_c;
+    } else if (g_d0d044_4e1 > 0.0f) {
+        if (!g_bffbe4_4e1 && !Func_7608e0_4e1() && !Func_7608d0_4e1()) {
+            track = 0xa7;
+            vol = (float)(log10(g_d0d044_4e1) * 20.0 - 6.0);
+        }
+        level = true;
+    }
+    if (track == -1) {
+        short id;
+        CVector zpos, d;
+        if (g_bfb100_4e1 > 0) {
+            char* b = gAudioBoxes_bfbfe8 + g_bfb0d4_4e1 * 0x1c;
+            zpos = *(CVector*)(b + 4);
+            id = *(short*)b;
+        } else if (g_bfb0fc_4e1 > 0) {
+            id = *(short*)(gAudioSpheres_bfb118 + g_bfb0ac_4e1 * 0x18);
+        } else
+            goto chosen;
+        if (id >= 0) {
+            switch (id) {
+            case 4: {
+                track = 0x8f;
+                float z = CamZ_4e1();
+                if (z <= 1372.0f)
+                    vol = (float)(-6.0 - (1372.0 - z) * 9.0);
+                else
+                    vol = -6.0f;
+                break;
+            }
+            case 5:
+            case 10:
+            case 13:
+                track = id == 5 ? 0x8c : id == 10 ? 0x8b : 0x9d;
+                Func_4e2400_4e1(&d, &zpos);
+                vol = (float)(Func_4e2220_4e1((float)(d.Magnitude() / 5.0)) - 6.0);
+                if (id == 13)
+                    field_0 = 1;
+                break;
+            case 8: track = 0xa5; break;
+            case 0xc: track = 0xa8; break;
+            case 0xf: track = 0xa4; break;
+            case 0x11: track = 0x92; break;
+            case 0x13: track = 0x8a; break;
+            case 0x14: track = 0x88; break;
+            case 0x15: track = 0x87; break;
+            case 0x17: track = 0x94; break;
+            case 0x18: track = 0x9f; break;
+            case 0x19: track = 0x9e; break;
+            case 0x1a: track = 0x9a; break;
+            case 0x1c:
+            case 0x1d: track = 0x93; break;
+            case 0x1e: field_3 = Func_56f630_4e1(); break;
+            case 0x22: track = 0xa2; break;
+            case 0x24: track = 0x9b; break;
+            case 0x25: track = 0x90; field_2 = 1; break;
+            case 0x27: track = 0xa3; break;
+            case 0x29: track = 0xa9; field_0 = 1; break;
+            case 0x2c: track = 0x98; break;
+            case 0x30: track = 0x89; break;
+            case 0x32: track = 0xad; break;
+            case 0x33: track = 0x9c; break;
+            case 0x34: case 0x35: case 0x36: case 0x37: case 0x38: case 0x39:
+            case 0x3a: case 0x3b: case 0x3c: case 0x3d: case 0x3e:
+                field_3 = (signed char)(id - 0x33);
+                break;
+            case 0x40: track = 0x97; break;
+            case 0x42: track = 0xaa; break;
+            case 0x43: track = 0xab; break;
+            }
+        }
+    }
+chosen:
+    if (field_3 >= 0) {
+        if (!Func_513150_4e1()) {
+            gAudioEngine_4e1.Func_5140c0(field_3, 2);
+            return;
+        }
+        if (Func_5131c0_4e1() == field_3)
+            return;
+        gAudioEngine_4e1.Func_5130f0(0, 0);
+        return;
+    }
+    bool radio = Func_513150_4e1();
+    if (oldStation >= 0) {
+        if (radio)
+            gAudioEngine_4e1.Func_5130f0(0, 0);
+        return;
+    }
+    if (radio) {
+        if (field_0) {
+            gAudioEngine_4e1.Func_5130f0(0, 1);
+            gAudioEngine_4e1.Func_512f80(0x23, 0.0f, 1.0f);
+        }
+        field_1 = field_0;
+        return;
+    }
+    if (track >= 0) {
+        if (track == field_c) {
+            if (field_8 == 8) {
+                field_20 = track;
+                field_18 = -2.0f;
+                field_8 = 0;
+                field_1c = 1.0f;
+                return;
+            }
+            if (field_20 != track)
+                Reset();
+            return;
+        }
+        if (field_8 == 8) {
+            field_20 = track;
+            field_8 = 0;
+            field_18 = -34.0f;
+            field_1c = 1.0f;
+            return;
+        }
+        if (field_20 == track) {
+            field_18 = field_18 + 1.0 < vol ? (float)(field_18 + 1.0) : vol;
+            return;
+        }
+        if (field_18 > -40.0f)
+            field_18 = (float)(field_18 - 0.4);
+        else
+            Reset();
+        return;
+    }
+    if (g_d0d07c_4e1 < 0.5f) {
+        float dz = CamZ_4e1() - g_bfc530_4e1;
+        float dist = (float)(sqrtf(dz * dz + g_bfc52c_4e1 * g_bfc52c_4e1) / 1.75);
+        vol = (float)(Func_4e2220_4e1(dist) - 12.0);
+        speed = 1.0f;
+        if (vol <= -34.0f) {
+            if (!Func_4449a0_4e1() || g_bffbe4_4e1) {
+                if (field_8 == 8)
+                    return;
+                if (field_20 == 0xae) {
+                    if (vol < -40.0f)
+                        Reset();
+                    field_18 = -100.0f;
+                    field_1c = 1.0f;
+                    return;
+                }
+                if (level && field_18 > -40.0f) {
+                    field_18 = (float)(field_18 - 0.4);
+                    field_1c = 1.0f;
+                    return;
+                }
+                Reset();
+                if (field_1 || Func_5131d0_4e1())
+                    gAudioEngine_4e1.Func_5140c0(Func_5131c0_4e1(), 0);
+                field_1c = 1.0f;
+                return;
+            }
+            if (field_8 == 8) {
+                field_20 = 0xa6;
+                field_8 = 0;
+                field_18 = -34.0f;
+                field_1c = 1.0f;
+                return;
+            }
+            if (field_20 == 0xa6) {
+                vol = -12.0f;
+                field_18 = field_18 + 1.0 < vol ? (float)(field_18 + 1.0) : vol;
+                return;
+            }
+            if (field_18 > -40.0f)
+                field_18 = (float)(field_18 - 0.4);
+            else
+                Reset();
+            return;
+        }
+    } else {
+        vol = 14.0f;
+        speed = 0.0625f;
+    }
+    if (field_8 == 8) {
+        field_20 = 0xae;
+        field_8 = 0;
+        field_18 = -34.0f;
+        field_1c = g_d0d07c_4e1 < 0.5f ? 1.0f : 0.0625f;
+    } else if (field_20 == 0xae) {
+        if (field_18 < vol) {
+            float f = (float)(field_18 + 1.0);
+            field_18 = vol <= f ? vol : f;
+        } else if (field_18 > vol) {
+            float f = (float)(field_18 - 1.0);
+            field_18 = f <= vol ? vol : f;
+        }
+    } else if (field_18 <= -40.0f)
+        Reset();
+    else
+        field_18 = (float)(field_18 - 0.4);
+    if (field_1c < speed) {
+        float f = (float)(field_1c + 0.25);
+        field_1c = speed <= f ? speed : f;
+    } else if (field_1c > speed) {
+        float f = (float)(field_1c - 0.25);
+        field_1c = f <= speed ? speed : f;
+    }
+}
+
+// per frame: chooses the track (unless the game is paused / the radio retunes), then steps the
+// stream state with the channel's state (-2 ready, -6 stopped, -7 failed)
+// 0x4e1900
+void CRecord_4e0e80::Service_4e1900(int streamState) {
+    if (!Func_5132f0_4e1() && !g_c0fd3a_4e1 && !g_c0fd39_4e1 && !g_c33a1d_4e1)
+        ChooseTrack_4e1040();
+    switch (field_8) {
+    case 0: {
+        int at;
+        if (field_2)
+            at = 0;
+        else if (field_10 < 0)
+            at = Func_4e4240_4e1(0, 600000);
+        else {
+            at = field_10;
+            if (field_14)
+                at += gTimeMs_4e1 - field_14;
+            if (at <= field_10 + 7000)
+                at = field_10 + 7000;
+        }
+        gStreamBank_4e1.Func_4e3380(field_20, -1, at, field_28, 0, 0);
+        field_8 = 1;
+        return;
+    }
+    case 1:
+        if (streamState == -2)
+            field_8 = 2;
+        break;
+    case 2:
+        Start_4e0f80();
+        field_8 = 3;
+        return;
+    case 3:
+        SetSpeed_4e0fd0();
+        gStreamBank_4e1.Func_4e2c50(field_4, 0, field_18, 0);
+        return;
+    case 4:
+        if (field_20 == field_c) {
+            field_10 = -1;
+            field_14 = 0;
+        } else {
+            field_10 = streamState;
+            field_14 = gTimeMs_4e1;
+        }
+        field_18 = -100.0f;
+        // fall through
+    case 6:
+        gStreamBank_4e1.Func_4e33c0();
+        field_8 = 7;
+        return;
+    case 5:
+        gStreamBank_4e1.Func_4e2cf0(field_4, 0);
+        field_8 = 6;
+        return;
+    case 7:
+        if (streamState == -6) {
+            field_8 = 8;
+            return;
+        }
+        if (streamState == -7 || streamState == -2)
+            gStreamBank_4e1.Func_4e33c0();
+        break;
+    }
+}
 
 // ---- animation file loading (exe bring-up). Hierarchies (0x18 at 0xbc6130): name hash +0,
 // sequences +4, count +8, compressed +0xa, +0xb, block +0xc, total time +0x10. Sequences (0xc):
@@ -1108,6 +1501,58 @@ void InitClumpAnimData_4e0da0(char* clump) {
     }
     InitClumpAnim_4e05f0(clump);
 }
+// clump association list walks: links at assoc +4, blend amount +0x18, flags +0x2e (0x10 partial)
+// the two non-partial associations with the highest blend (second and its blend optional)
+// 0x4e0820
+char* RpAnimBlendClumpGetMainAssociation_4e0(void* clump, char** second, float* blend) {
+    float best = 0.0f, next = 0.0f;
+    char* main = 0;
+    char* sec = 0;
+    for (char* l = **(char***)(gPluginAnim_4e0 + (char*)clump); l; l = *(char**)l) {
+        if (*(unsigned short*)(l + 0x2a) & 0x10)
+            continue;
+        float b = *(float*)(l + 0x14);
+        if (b > best) {
+            sec = main;
+            next = best;
+            main = l - 4;
+            best = b;
+        } else if (b > next) {
+            next = b;
+            sec = l - 4;
+        }
+    }
+    if (second)
+        *second = sec;
+    if (blend)
+        *blend = next;
+    return main;
+}
+// the partial association with the highest blend
+// 0x4e08b0
+char* RpAnimBlendClumpGetMainPartialAssociation_4e0(void* clump) {
+    float best = 0.0f;
+    char* main = 0;
+    for (char* l = **(char***)(gPluginAnim_4e0 + (char*)clump); l; l = *(char**)l)
+        if ((*(unsigned short*)(l + 0x2a) & 0x10) && *(float*)(l + 0x14) > best) {
+            best = *(float*)(l + 0x14);
+            main = l - 4;
+        }
+    return main;
+}
+// deletes the clump's associations and gives it the list headed by assoc (its link at +4)
+// 0x4e0e10
+void RpAnimBlendClumpGiveAssociations_4e0(void* clump, void* assoc) {
+    char** head = *(char***)(gPluginAnim_4e0 + (char*)clump);
+    for (char* l = *head; l;) {
+        char* a = l - 4;
+        l = *(char**)l;
+        if (a)
+            (*(void (__thiscall**)(void*, int))*(void***)a)(a, 1);
+    }
+    *head = (char*)assoc + 4;
+    *(char***)((char*)assoc + 8) = head;
+}
 
 struct CAssocGroup_4dd {
     void CreateAssociations(const char* block, void* clump, char** names, int n); // 0x4d8850
@@ -1479,6 +1924,14 @@ struct CAnimBlendNode_4da {
     bool FindKeyFrame(float t);
     void CalcDeltasCompressed();
     bool SetupKeyFrameCompressed();
+    void GetCurrentTranslation(float* out, float weight);   // 0x4da100
+    void GetEndTranslation(float* out, float weight);       // 0x4da260
+    bool NextKeyFrame();                                    // 0x4daa50
+    bool Update(float* trans, struct CQuat_4db* rot, float weight); // 0x4dac80
+    void GetCurrentTranslationCompressed(float* out, float weight); // 0x4da320
+    void GetEndTranslationCompressed(float* out, float weight);     // 0x4da500
+    bool NextKeyFrameCompressed();                                  // 0x4dab10
+    bool UpdateCompressed(float* trans, struct CQuat_4db* rot, float weight); // 0x4dae90
 };
 struct CAnimBlendAssoc_4da {
     void* vtbl;
@@ -1489,8 +1942,14 @@ struct CAnimBlendAssoc_4da {
     float blendAmount, blendDelta, currentTime, speed, timeStep;
     short animId;
     unsigned short flags;
-    void* callback;
+    int callback;             // +0x30 callback type: 1 on finish, 2 on delete
+    void (*callbackFn)(CAnimBlendAssoc_4da*, void*); // +0x34
+    void* callbackData;       // +0x38
     CAnimBlendAssoc_4da* Construct(CStaticAssoc_4da& s);
+    bool UpdateTime(float ts, float ratio);      // 0x4dba30
+    bool UpdateBlend(float ts);                  // 0x4dbb00
+    void SetDeleteCallback(void (*cb)(CAnimBlendAssoc_4da*, void*), void* data); // 0x4d8df0
+    void SetFinishCallback(void (*cb)(CAnimBlendAssoc_4da*, void*), void* data); // 0x4d8e10
     void Init(CStaticAssoc_4da& s);
     void Start(float t);                         // 0x4d8d90
     void SyncAnimation(CAnimBlendAssoc_4da* o);  // 0x4d8d40
@@ -1642,6 +2101,973 @@ bool CAnimBlendNode_4da::SetupKeyFrameCompressed() {
         timeLeft = SeqFrameC(seq, 1)[4] * (float)(1.0 / 60.0);
     CalcDeltasCompressed();
     return true;
+}
+
+// ---- per-frame blending of the associations' nodes (the anim plugin's frame update callbacks
+// 0x4dce50 / 0x4dd070, passed to the clump's frame iterator by 0x4dd7f0). The node list passed in
+// is {non-zero, node of assoc 1, node of assoc 2, ..., 0}; each callback advances every node
+// pointer by one node (0x18) so the next frame gets the next bone's nodes.
+struct CQuat_4db {
+    float x, y, z, w;
+    void Normalise(); // 0x4dbc80
+    void Slerp(const CQuat_4db* a, const CQuat_4db* b, float theta, float invSin, float t); // 0x5b2ff0
+};
+// an interpolated hierarchy frame (frame data +0x10): rotation, then translation
+struct CInterpFrame_4db { CQuat_4db q; float pos[3]; };
+// the frame update's globals (0xbc6118): +0xc the accumulated root offset (x, y) or 0
+struct CAnimGlobals_4db { char pad[0xc]; float* rootDelta; };
+extern CAnimGlobals_4db* gAnimGlobals_bc6118; // 0xbc6118
+
+static float BlendOf_4db(CAnimBlendNode_4da* n, float weight) {
+    float b = n->assoc->blendAmount;
+    if (!(n->assoc->flags & 0x10))
+        b *= weight;
+    return b;
+}
+
+// the node's translation at the current time, times its blend (the weight scales non-partial ones)
+// 0x4da100
+void CAnimBlendNode_4da::GetCurrentTranslation(float* out, float weight) {
+    out[0] = out[1] = out[2] = 0.0f;
+    float b = BlendOf_4db(this, weight);
+    if (!(b > 0.0f))
+        return;
+    float* a = SeqFrameF(seq, prevFrame);
+    float* c = SeqFrameF(seq, frame);
+    float t = 0.0f;
+    if (c[4] != 0.0f)
+        t = (c[4] - timeLeft) / c[4];
+    if (!(seq->flags & 2))
+        return;
+    out[0] = (c[5] - a[5]) * t + a[5];
+    out[1] = a[6] + (c[6] - a[6]) * t;
+    out[2] = a[7] + (c[7] - a[7]) * t;
+    out[0] *= b;
+    out[1] *= b;
+    out[2] *= b;
+}
+
+// the last key frame's translation, times the blend
+// 0x4da260
+void CAnimBlendNode_4da::GetEndTranslation(float* out, float weight) {
+    out[0] = out[1] = out[2] = 0.0f;
+    float b = BlendOf_4db(this, weight);
+    if (!(b > 0.0f))
+        return;
+    float* f = SeqFrameF(seq, seq->numFrames - 1);
+    if (!(seq->flags & 2))
+        return;
+    out[0] = f[5] * b;
+    out[1] = f[6] * b;
+    out[2] = f[7] * b;
+}
+
+// steps to the next key frame(s) once the time left runs out (true when the anim looped)
+// 0x4daa50
+bool CAnimBlendNode_4da::NextKeyFrame() {
+    if (seq->numFrames <= 1)
+        return false;
+    bool looped = false;
+    prevFrame = frame;
+    while (!(0.0f < timeLeft)) {
+        frame++;
+        if (frame >= seq->numFrames) {
+            if (!(assoc->flags & 2)) {
+                timeLeft = 0.0f;
+                frame--;
+                return false;
+            }
+            frame = 0;
+            looped = true;
+        }
+        timeLeft += SeqFrameF(seq, frame)[4];
+    }
+    prevFrame = frame - 1;
+    if (prevFrame < 0)
+        prevFrame += seq->numFrames;
+    CalcDeltas();
+    return looped;
+}
+
+// advances the node by the association's time step (while playing) and returns the blended
+// translation and rotation; true when the anim looped
+// 0x4dac80
+bool CAnimBlendNode_4da::Update(float* trans, CQuat_4db* rot, float weight) {
+    trans[0] = trans[1] = trans[2] = 0.0f;
+    rot->x = rot->y = rot->z = rot->w = 0.0f;
+    bool looped = false;
+    if (assoc->flags & 1) {
+        timeLeft -= assoc->timeStep;
+        if (!(timeLeft > 0.0f))
+            looped = NextKeyFrame();
+    }
+    float b = BlendOf_4db(this, weight);
+    if (!(b > 0.0f))
+        return looped;
+    float* a = SeqFrameF(seq, prevFrame);
+    float* c = SeqFrameF(seq, frame);
+    float t = 0.0f;
+    if (c[4] != 0.0f)
+        t = (c[4] - timeLeft) / c[4];
+    if (seq->flags & 2) {
+        trans[0] = (c[5] - a[5]) * t + a[5];
+        trans[1] = (c[6] - a[6]) * t + a[6];
+        trans[2] = (c[7] - a[7]) * t + a[7];
+        trans[0] *= b;
+        trans[1] *= b;
+        trans[2] *= b;
+    }
+    if (seq->flags & 1) {
+        CQuat_4db qc = { c[0], c[1], c[2], c[3] };
+        CQuat_4db qa = { a[0], a[1], a[2], a[3] };
+        rot->Slerp(&qa, &qc, theta, invSin, t);
+        rot->x *= b;
+        rot->y *= b;
+        rot->z *= b;
+        rot->w *= b;
+    }
+    return looped;
+}
+
+// to unit length (identity w when zero)
+// 0x4dbc80
+void CQuat_4db::Normalise() {
+    float l2 = y * y + x * x + z * z + w * w;
+    if (l2 == 0.0f) {
+        w = 1.0f;
+        return;
+    }
+    float inv = 1.0f / (float)sqrt(l2);
+    x *= inv;
+    y *= inv;
+    z *= inv;
+    w *= inv;
+}
+
+static float PartialBlend_4db(CAnimBlendNode_4da** nodes, bool skipFlag400) {
+    float sum = 0.0f;
+    if (nodes[0])
+        for (CAnimBlendNode_4da** p = nodes + 1; *p; p++) {
+            CAnimBlendNode_4da* n = *p;
+            if (n->seq && (n->assoc->flags & 0x10) && !(skipFlag400 && (n->assoc->flags & 0x400)))
+                sum += n->assoc->blendAmount;
+        }
+    return sum;
+}
+static void AddQuat_4db(CQuat_4db* acc, const CQuat_4db* q) {
+    if (q->x * acc->x + q->y * acc->y + q->z * acc->z + q->w * acc->w < 0.0f) {
+        acc->x -= q->x;
+        acc->y -= q->y;
+        acc->z -= q->z;
+        acc->w -= q->w;
+    } else {
+        acc->x += q->x;
+        acc->y += q->y;
+        acc->z += q->z;
+        acc->w += q->w;
+    }
+}
+
+// the skinned frame update with root motion: as 0x4dce50, and the x / y movement of the
+// associations moving the root (flag 0x40; x only with 0x80; not with 0x2000) goes to the root
+// offset 0xbc6118 +0xc instead of the frame (end positions added when an anim looped); the frame
+// keeps the rest, z adjusted between -0.8 and -0.4.
+// The original takes the node list in eax (static here: both callers are in this file).
+// 0x4dbd20
+static void FrameUpdateRoot_4dbd20(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+    CInterpFrame_4db* out = (CInterpFrame_4db*)frame->frame;
+    float partial = PartialBlend_4db(nodes, true);
+    float startX = 0.0f, startY = 0.0f;  // moving associations at the current time
+    float curX = 0.0f, curY = 0.0f;      // their translation after the update
+    float endX = 0.0f, endY = 0.0f;      // their end translation (looped ones)
+    float tr[3] = {0.0f, 0.0f, 0.0f};
+    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    bool looped = false;
+    CAnimBlendNode_4da** p = nodes + 1;
+    do {
+        CAnimBlendNode_4da* n = *p;
+        if (n->seq && (n->seq->flags & 2) && !(n->assoc->flags & 0x2000) && (n->assoc->flags & 0x40)) {
+            float t[3];
+            n->GetCurrentTranslation(t, 1.0f - partial);
+            startY += t[1];
+            if (n->assoc->flags & 0x80)
+                startX += t[0];
+        }
+    } while (*++p);
+    p = nodes + 1;
+    do {
+        CAnimBlendNode_4da* n = *p;
+        if (n->seq) {
+            float t[3];
+            CQuat_4db q;
+            float w = 1.0f - partial;
+            bool l = n->Update(t, &q, w);
+            AddQuat_4db(&acc, &q);
+            if ((n->seq->flags & 2) && !(n->assoc->flags & 0x2000)) {
+                tr[0] += t[0];
+                tr[1] += t[1];
+                tr[2] += t[2];
+                unsigned short fl = n->assoc->flags;
+                if (fl & 0x40) {
+                    curY += t[1];
+                    if (fl & 0x80)
+                        curX += t[0];
+                    looped |= l;
+                    if (l) {
+                        n->GetEndTranslation(t, w);
+                        endY += t[1];
+                        if (n->assoc->flags & 0x80)
+                            endX += t[0];
+                    }
+                }
+            }
+        }
+        *p = n + 1;
+    } while (*++p);
+    if (!(frame->flags & 2)) {
+        acc.Normalise();
+        out->q = acc;
+    }
+    if (frame->flags & 4)
+        return;
+    float* d = gAnimGlobals_bc6118->rootDelta;
+    d[0] = curX - startX;
+    d[1] = curY - startY;
+    if (looped) {
+        d[0] += endX;
+        d[1] += endY;
+    }
+    out->pos[0] = tr[0] - curX;
+    out->pos[1] = tr[1] - curY;
+    out->pos[2] = tr[2];
+    if (!(out->pos[2] < -0.8)) {
+        if (out->pos[2] > -0.4)
+            out->pos[2] += frame->pos[2];
+        else
+            out->pos[2] += (float)((out->pos[2] * 2.5 + 2.0) * frame->pos[2]);
+    }
+    out->pos[0] += frame->pos[0];
+    out->pos[1] += frame->pos[1];
+}
+
+// ---- compressed-sequence variants (address order kept within this block only)
+// compressed key frames: rotation shorts / 4096, time short +8 / 60, translation shorts +0xa / 1024
+static const double kCompTime_4da = 0.01666666753590107;  // 0x8a2468
+static const double kCompTrans_4da = 0.0009765625;        // 0x8a6288
+static const double kCompRot_4da = 0.000244140625;        // 0x8a1db8
+// 0x4da100 for compressed sequences
+// 0x4da320
+void CAnimBlendNode_4da::GetCurrentTranslationCompressed(float* out, float weight) {
+    out[0] = out[1] = out[2] = 0.0f;
+    float b = BlendOf_4db(this, weight);
+    if (!(b > 0.0f))
+        return;
+    short* a = SeqFrameC(seq, prevFrame);
+    short* c = SeqFrameC(seq, frame);
+    if (!(seq->flags & 2))
+        return;
+    float t = 0.0f;
+    if (c[4] != 0) {
+        float d = (float)(c[4] * kCompTime_4da);
+        t = (d - timeLeft) / d;
+    }
+    float k = (float)kCompTrans_4da;
+    float a0 = a[5] * k, a1 = a[6] * k, a2 = a[7] * k;
+    out[0] = t * (c[5] * k - a0) + a0;
+    out[1] = a1 + (c[6] * k - a1) * t;
+    out[2] = a2 + t * (c[7] * k - a2);
+    out[0] *= b;
+    out[1] *= b;
+    out[2] *= b;
+}
+
+// 0x4da260 for compressed sequences
+// 0x4da500
+void CAnimBlendNode_4da::GetEndTranslationCompressed(float* out, float weight) {
+    out[0] = out[1] = out[2] = 0.0f;
+    float b = BlendOf_4db(this, weight);
+    if (!(b > 0.0f) || !(seq->flags & 2))
+        return;
+    short* f = SeqFrameC(seq, seq->numFrames - 1);
+    float k = (float)kCompTrans_4da;
+    out[0] = f[5] * k * b;
+    out[1] = b * (f[6] * k);
+    out[2] = b * (f[7] * k);
+}
+
+// 0x4daa50 for compressed sequences
+// 0x4dab10
+bool CAnimBlendNode_4da::NextKeyFrameCompressed() {
+    short n = seq->numFrames;
+    if (n < 2)
+        return false;
+    bool looped = false;
+    short f = frame;
+    prevFrame = f;
+    while (timeLeft <= 0.0f) {
+        frame = f + 1;
+        if ((short)(f + 1) >= n) {
+            if (!(assoc->flags & 2)) {
+                timeLeft = 0.0f;
+                frame = f;
+                return false;
+            }
+            frame = 0;
+            looped = true;
+        }
+        f = frame;
+        timeLeft = (float)(SeqFrameC(seq, f)[4] * kCompTime_4da) + timeLeft;
+    }
+    prevFrame = frame - 1;
+    if (prevFrame < 0)
+        prevFrame += n;
+    CalcDeltasCompressed();
+    return looped;
+}
+
+// 0x4dac80 for compressed sequences
+// 0x4dae90
+bool CAnimBlendNode_4da::UpdateCompressed(float* trans, CQuat_4db* rot, float weight) {
+    trans[0] = trans[1] = trans[2] = 0.0f;
+    rot->x = rot->y = rot->z = rot->w = 0.0f;
+    bool looped = false;
+    if (assoc->flags & 1) {
+        timeLeft -= assoc->timeStep;
+        if (!(timeLeft > 0.0f))
+            looped = NextKeyFrameCompressed();
+    }
+    float b = BlendOf_4db(this, weight);
+    if (!(b > 0.0f))
+        return looped;
+    short* a = SeqFrameC(seq, prevFrame);
+    short* c = SeqFrameC(seq, frame);
+    float t = 0.0f;
+    if (c[4] != 0)
+        t = (float)((c[4] * kCompTime_4da - timeLeft) / (c[4] * kCompTime_4da));
+    if (seq->flags & 2) {
+        float k = (float)kCompTrans_4da;
+        trans[0] = (c[5] * k - a[5] * k) * t + a[5] * k;
+        trans[1] = a[6] * k + (c[6] * k - a[6] * k) * t;
+        trans[2] = a[7] * k + (c[7] * k - a[7] * k) * t;
+        trans[0] *= b;
+        trans[1] *= b;
+        trans[2] *= b;
+    }
+    if (seq->flags & 1) {
+        float k = (float)kCompRot_4da;
+        CQuat_4db qa = { a[0] * k, a[1] * k, a[2] * k, a[3] * k };
+        CQuat_4db qc = { c[0] * k, c[1] * k, c[2] * k, c[3] * k };
+        rot->Slerp(&qa, &qc, theta, invSin, t);
+        rot->x *= b;
+        rot->y *= b;
+        rot->z *= b;
+        rot->w *= b;
+    }
+    return looped;
+}
+
+// the root-motion frame update for compressed sequences: the moving associations' (flag 0x40)
+// translation (all three axes) goes to the root offset 0xbc6118 +0xc (end positions added when
+// an anim looped), the frame keeps the rest plus its own position. The original takes the node
+// list in eax (static here: its callers are in this file).
+// 0x4dc310
+static void FrameUpdateRootCompressed_4dc310(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+    CInterpFrame_4db* out = (CInterpFrame_4db*)frame->frame;
+    float partial = PartialBlend_4db(nodes, false);
+    float start[3] = {0.0f, 0.0f, 0.0f}, cur[3] = {0.0f, 0.0f, 0.0f}, end[3] = {0.0f, 0.0f, 0.0f};
+    float tr[3] = {0.0f, 0.0f, 0.0f};
+    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    bool looped = false;
+    CAnimBlendNode_4da** p = nodes + 1;
+    do {
+        CAnimBlendNode_4da* n = *p;
+        if (n->seq && (n->seq->flags & 2) && (n->assoc->flags & 0x40)) {
+            float t[3];
+            n->GetCurrentTranslationCompressed(t, 1.0f - partial);
+            start[0] += t[0];
+            start[1] += t[1];
+            start[2] += t[2];
+        }
+    } while (*++p);
+    p = nodes + 1;
+    do {
+        CAnimBlendNode_4da* n = *p;
+        if (n->seq) {
+            float t[3];
+            CQuat_4db q;
+            float w = 1.0f - partial;
+            bool l = n->UpdateCompressed(t, &q, w);
+            acc.x += q.x;
+            acc.y += q.y;
+            acc.z += q.z;
+            acc.w += q.w;
+            if (n->seq->flags & 2) {
+                tr[0] += t[0];
+                tr[1] += t[1];
+                tr[2] += t[2];
+                if (n->assoc->flags & 0x40) {
+                    looped |= l;
+                    cur[0] += t[0];
+                    cur[1] += t[1];
+                    cur[2] += t[2];
+                    if (l) {
+                        n->GetEndTranslationCompressed(t, w);
+                        end[0] += t[0];
+                        end[1] += t[1];
+                        end[2] += t[2];
+                    }
+                }
+            }
+        }
+        *p = n + 1;
+    } while (*++p);
+    if (!(frame->flags & 2)) {
+        acc.Normalise();
+        out->q = acc;
+    }
+    if (frame->flags & 4)
+        return;
+    float* d = gAnimGlobals_bc6118->rootDelta;
+    d[0] = cur[0] - start[0];
+    d[1] = cur[1] - start[1];
+    d[2] = cur[2] - start[2];
+    if (looped) {
+        d[0] += end[0];
+        d[1] += end[1];
+        d[2] += end[2];
+    }
+    out->pos[0] = tr[0] - cur[0] + frame->pos[0];
+    out->pos[1] = tr[1] - cur[1] + frame->pos[1];
+    out->pos[2] = tr[2] - cur[2] + frame->pos[2];
+}
+
+// 0x4dce50 for compressed sequences: root frames (flag 8 while 0xbc6118 +0xc is set) go to 0x4dc310
+// 0x4dd0a0
+void FrameUpdateCompressedCB_4dd0a0(CAnimFrame_4e0* frame, CAnimBlendNode_4da** nodes) {
+    if ((frame->flags & 8) && gAnimGlobals_bc6118->rootDelta) {
+        FrameUpdateRootCompressed_4dc310(nodes, frame);
+        return;
+    }
+    CInterpFrame_4db* out = (CInterpFrame_4db*)frame->frame;
+    float partial = PartialBlend_4db(nodes, false);
+    float tr[3] = {0.0f, 0.0f, 0.0f};
+    float transBlend = 0.0f;
+    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    CAnimBlendNode_4da** p = nodes + 1;
+    do {
+        CAnimBlendNode_4da* n = *p;
+        if (n->seq) {
+            float t[3];
+            CQuat_4db q;
+            n->UpdateCompressed(t, &q, 1.0f - partial);
+            if (n->seq->flags & 2) {
+                tr[0] += t[0];
+                tr[1] += t[1];
+                tr[2] += t[2];
+                transBlend += n->assoc->blendAmount;
+            }
+            AddQuat_4db(&acc, &q);
+        }
+        *p = n + 1;
+    } while (*++p);
+    if (!(frame->flags & 2)) {
+        acc.Normalise();
+        out->q = acc;
+    }
+    if (frame->flags & 4)
+        return;
+    out->pos[0] = transBlend * tr[0];
+    out->pos[1] = tr[1] * transBlend;
+    out->pos[2] = tr[2] * transBlend;
+    float r = 1.0f - transBlend;
+    out->pos[0] = frame->pos[0] * r + out->pos[0];
+    out->pos[1] = frame->pos[1] * r + out->pos[1];
+    out->pos[2] = r * frame->pos[2] + out->pos[2];
+}
+
+static void FrameUpdateRoot3_4dc060(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame);
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
+// the frame update callback (skinned clumps): frames with root motion (flag 8, while 0xbc6118 +0xc
+// is set) go to 0x4dbd20 / 0x4dc060 (flag 0x10); others get the blended rotation and the
+// translation blended with the frame's own position by the moving associations' total blend
+// 0x4dce50
+void FrameUpdateCB_4dce50(CAnimFrame_4e0* frame, CAnimBlendNode_4da** nodes) {
+    if ((frame->flags & 8) && gAnimGlobals_bc6118->rootDelta) {
+        if (frame->flags & 0x10)
+            FrameUpdateRoot3_4dc060(nodes, frame);
+        else
+            FrameUpdateRoot_4dbd20(nodes, frame);
+        return;
+    }
+    CInterpFrame_4db* out = (CInterpFrame_4db*)frame->frame;
+    float partial = PartialBlend_4db(nodes, false);
+    float tr[3] = {0.0f, 0.0f, 0.0f};
+    float transBlend = 0.0f;
+    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    CAnimBlendNode_4da** p = nodes + 1;
+    do {
+        CAnimBlendNode_4da* n = *p;
+        if (n->seq) {
+            float t[3];
+            CQuat_4db q;
+            n->Update(t, &q, 1.0f - partial);
+            if (n->seq->flags & 2) {
+                tr[0] += t[0];
+                tr[1] += t[1];
+                tr[2] += t[2];
+                transBlend += n->assoc->blendAmount;
+            }
+            AddQuat_4db(&acc, &q);
+        }
+        *p = n + 1;
+    } while (*++p);
+    if (!(frame->flags & 2)) {
+        acc.Normalise();
+        out->q = acc;
+    }
+    if (frame->flags & 4)
+        return;
+    out->pos[0] = tr[0] * transBlend;
+    out->pos[1] = tr[1] * transBlend;
+    out->pos[2] = tr[2] * transBlend;
+    float r = 1.0f - transBlend;
+    out->pos[0] += frame->pos[0] * r;
+    out->pos[1] += frame->pos[1] * r;
+    out->pos[2] += r * frame->pos[2];
+}
+
+// the root-motion-only callback: 0x4dbd20 for frames with flag 8 while 0xbc6118 +0xc is set
+// 0x4dd070
+void FrameUpdateRootCB_4dd070(CAnimFrame_4e0* frame, CAnimBlendNode_4da** nodes) {
+    if ((frame->flags & 8) && gAnimGlobals_bc6118->rootDelta)
+        FrameUpdateRoot_4dbd20(nodes, frame);
+}
+
+struct CVirtDel_4db { virtual void DeletingDtor(int flags); };
+void AssocDeleteCB_4db9e0(CAnimBlendAssoc_4da* a, void* data); // 0x4db9e0
+// advances the current time by the time step (+0x28) while playing (flag 1): at the end a looped
+// anim (flag 2) wraps, others stop there, start blending out with flag 8 (delta -4) and fire a
+// pending finish callback (type 1, then the delete callback 0x4db9e0 is set)
+// 0x4dba30
+bool CAnimBlendAssoc_4da::UpdateTime(float, float) {
+    if (!(flags & 1))
+        return true;
+    float total = hier->totalLength;
+    if (!(total > currentTime)) {
+        flags &= 0xfffe;
+        return true;
+    }
+    currentTime = timeStep + currentTime;
+    if (total > currentTime)
+        return true;
+    if (flags & 2) {
+        currentTime -= total;
+        return true;
+    }
+    currentTime = total;
+    if (flags & 8) {
+        blendDelta = -4.0f;
+        flags |= 4;
+    }
+    if (callback == 1) {
+        callback = 0;
+        callbackFn(this, callbackData);
+        SetFinishCallback(AssocDeleteCB_4db9e0, 0);
+    }
+    return true;
+}
+
+// blends by delta * ts into [0, 1]; fully blended out with flag 4 the association fires its
+// callback (types 1, 2) and deletes itself (false)
+// 0x4dbb00
+bool CAnimBlendAssoc_4da::UpdateBlend(float ts) {
+    blendAmount = ts * blendDelta + blendAmount;
+    if (!(0.0f < blendAmount) && !(0.0f <= blendDelta)) {
+        blendAmount = 0.0f;
+        if (blendDelta < 0.0f)
+            blendDelta = 0.0f;
+        if (flags & 4) {
+            if (callback == 2 || callback == 1) {
+                callbackFn(this, callbackData);
+                if (callback == 2)
+                    SetDeleteCallback(AssocDeleteCB_4db9e0, 0);
+                else
+                    SetFinishCallback(AssocDeleteCB_4db9e0, 0);
+            }
+            ((CVirtDel_4db*)this)->DeletingDtor(1);
+            return false;
+        }
+    }
+    if (blendAmount > 1.0f) {
+        blendAmount = 1.0f;
+        if (blendDelta > 0.0f)
+            blendDelta = 0.0f;
+    }
+    return true;
+}
+
+// every node of the associations, for frames without root motion, back to the key frame of its
+// association's current time (the original takes the node list in eax)
+// 0x4dbbe0
+static void ResetKeyFrames_4dbbe0(CAnimBlendNode_4da** list, CAnimFrame_4e0* frames, int numFrames) {
+    for (CAnimBlendNode_4da** p = list + 1; *p; p++) {
+        CAnimBlendAssoc_4da* a = (*p)->assoc;
+        for (int i = 0; i < numFrames; i++) {
+            if ((frames[i].flags & 8) && gAnimGlobals_bc6118->rootDelta)
+                continue;
+            CAnimBlendNode_4da* n = *p + i;
+            if (n->seq)
+                n->FindKeyFrame(a->currentTime);
+        }
+    }
+}
+
+void UncompressAnimation_4de380(struct CAnimHier_4de* h); // 0x4de380
+void* GetFirstAtomic_4dd(void* clump);       // 0x761690
+void* RpSkinGeometryGetSkin_4dd(void* geo);  // 0x7fbd60
+void RwFrameUpdateObjects_4dd(void* frame);  // 0x825120
+void FrameUpdateCB_4dd0a0(CAnimFrame_4e0* f, void* nodes); // 0x4dd0a0 (frames flag 0x40, skinned)
+void FrameUpdateCB_4dd470(CAnimFrame_4e0* f, void* nodes); // 0x4dd470 (frames flag 0x40)
+void FrameUpdateCB_4dd2a0(CAnimFrame_4e0* f, void* nodes); // 0x4dd2a0 (not skinned, below)
+static bool IsSkinned_4dd(void* clump) {
+    void* a = GetFirstAtomic_4dd(clump);
+    return a && RpSkinGeometryGetSkin_4dd(*(void**)((char*)a + 0x18)) != 0;
+}
+// a clump's animations for one time step: blends updated (finished ones deleted), node list built
+// (up to 11 associations), the moving associations' time steps scaled to one common speed, then
+// every frame updated by the callback for its kind (only root motion when off screen) and the
+// times advanced
+// 0x4dd630
+void UpdateClumpAnimations_4dd630(void* clump, float ts, bool onScreen) {
+    CClumpAnimData_4e0* data = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + (char*)clump);
+    gAnimGlobals_bc6118 = (CAnimGlobals_4db*)data;
+    void** link = *(void***)data;
+    if (!link)
+        return;
+    float totalLength = 0.0f, totalBlend = 0.0f;
+    CAnimBlendNode_4da* list[12];
+    int n = 0;
+    list[0] = 0;
+    CAnimBlendNode_4da** nodes = list + 1;
+    do {
+        CAnimBlendAssoc_4da* a = (CAnimBlendAssoc_4da*)((char*)link - 4);
+        void** next = (void**)*link;
+        if (a->UpdateBlend(ts) && a->hier->seqs) {
+            UncompressAnimation_4de380((CAnimHier_4de*)a->hier);
+            if (n < 11)
+                nodes[n++] = &a->nodes[0];
+            if (a->flags & 0x20) {
+                totalLength += a->hier->totalLength / a->speed * a->blendAmount;
+                totalBlend += a->blendAmount;
+            } else
+                list[0] = (CAnimBlendNode_4da*)1;
+        }
+        link = next;
+    } while (link);
+    for (link = *(void***)data; link; link = (void**)*link) {
+        CAnimBlendAssoc_4da* a = (CAnimBlendAssoc_4da*)((char*)link - 4);
+        if (!(a->flags & 1))
+            continue;
+        float s;
+        if (totalLength == 0.0f)
+            s = (a->flags & 0x20) ? a->hier->totalLength : a->speed;
+        else
+            s = (a->flags & 0x20) ? totalBlend / totalLength * a->hier->totalLength : a->speed;
+        a->timeStep = s * ts;
+    }
+    nodes[n] = 0;
+    CAnimFrame_4e0* f0 = data->frames;
+    f0->flags |= 0x80;
+    bool resetKeys = (f0->flags >> 5) & 1;
+    if (f0->flags & 0x40) {
+        if (IsSkinned_4dd(clump))
+            data->ForAllFrames(FrameUpdateCB_4dd0a0, list);
+        else
+            data->ForAllFrames(FrameUpdateCB_4dd470, list);
+    } else if (onScreen) {
+        if (resetKeys)
+            ResetKeyFrames_4dbbe0(list, f0, data->numFrames);
+        if (IsSkinned_4dd(clump))
+            data->ForAllFrames((void (*)(CAnimFrame_4e0*, void*))FrameUpdateCB_4dce50, list);
+        else
+            data->ForAllFrames(FrameUpdateCB_4dd2a0, list);
+        data->frames->flags &= 0xdf;
+    } else {
+        data->ForAllFrames((void (*)(CAnimFrame_4e0*, void*))FrameUpdateRootCB_4dd070, list);
+        data->frames->flags |= 0x20;
+    }
+    for (link = *(void***)data; link; link = (void**)*link) {
+        CAnimBlendAssoc_4da* a = (CAnimBlendAssoc_4da*)((char*)link - 4);
+        a->UpdateTime(ts, totalLength == 0.0f ? 1.0f : totalBlend / totalLength);
+    }
+    RwFrameUpdateObjects_4dd(*(void**)((char*)clump + 4));
+}
+
+struct CQuatGet_4dd { void Get(float* rwMatrix); }; // 0x5b27a0 (CQuaternion: rotation into the matrix)
+void RwMatrixUpdate_4dd(float* m);                // 0x8260c0
+// ---- root-motion variants (0x4dc060, 0x4dc5c0, 0x4dc890; they take the node list in eax in the
+// original, static here) sharing one blending core
+struct CRootSums_4dc {
+    float start[3], cur[3], end[3], tr[3];
+    CQuat_4db acc;
+    bool looped;
+};
+// xyOnly: only x / y move the root (x only with assoc flag 0x80, none with 0x2000); else all axes
+static void RootSums_4dc(CAnimBlendNode_4da** nodes, CRootSums_4dc* s, bool xyOnly, bool skip400, bool compressed = false) {
+    float partial = PartialBlend_4db(nodes, skip400);
+    for (int i = 0; i < 3; i++)
+        s->start[i] = s->cur[i] = s->end[i] = s->tr[i] = 0.0f;
+    s->acc.x = s->acc.y = s->acc.z = s->acc.w = 0.0f;
+    s->looped = false;
+    CAnimBlendNode_4da** p = nodes + 1;
+    do {
+        CAnimBlendNode_4da* n = *p;
+        if (n->seq && (n->seq->flags & 2) && !(xyOnly && (n->assoc->flags & 0x2000)) && (n->assoc->flags & 0x40)) {
+            float t[3];
+            if (compressed)
+                n->GetCurrentTranslationCompressed(t, 1.0f - partial);
+            else
+                n->GetCurrentTranslation(t, 1.0f - partial);
+            if (xyOnly) {
+                s->start[1] += t[1];
+                if (n->assoc->flags & 0x80)
+                    s->start[0] += t[0];
+            } else
+                for (int i = 0; i < 3; i++)
+                    s->start[i] += t[i];
+        }
+    } while (*++p);
+    p = nodes + 1;
+    do {
+        CAnimBlendNode_4da* n = *p;
+        if (n->seq) {
+            float t[3];
+            CQuat_4db q;
+            float w = 1.0f - partial;
+            bool l = compressed ? n->UpdateCompressed(t, &q, w) : n->Update(t, &q, w);
+            s->acc.x += q.x;
+            s->acc.y += q.y;
+            s->acc.z += q.z;
+            s->acc.w += q.w;
+            if ((n->seq->flags & 2) && !(xyOnly && (n->assoc->flags & 0x2000))) {
+                for (int i = 0; i < 3; i++)
+                    s->tr[i] += t[i];
+                if (n->assoc->flags & 0x40) {
+                    s->looped |= l;
+                    if (xyOnly) {
+                        s->cur[1] += t[1];
+                        if (n->assoc->flags & 0x80)
+                            s->cur[0] += t[0];
+                    } else
+                        for (int i = 0; i < 3; i++)
+                            s->cur[i] += t[i];
+                    if (l) {
+                        if (compressed)
+                            n->GetEndTranslationCompressed(t, w);
+                        else
+                            n->GetEndTranslation(t, w);
+                        if (xyOnly) {
+                            s->end[1] += t[1];
+                            if (n->assoc->flags & 0x80)
+                                s->end[0] += t[0];
+                        } else
+                            for (int i = 0; i < 3; i++)
+                                s->end[i] += t[i];
+                    }
+                }
+            }
+        }
+        *p = n + 1;
+    } while (*++p);
+}
+static void RootDelta_4dc(CRootSums_4dc* s, int axes) {
+    float* d = gAnimGlobals_bc6118->rootDelta;
+    for (int i = 0; i < axes; i++) {
+        d[i] = s->cur[i] - s->start[i];
+        if (s->looped)
+            d[i] += s->end[i];
+    }
+}
+// the non-skinned frame's matrix: identity, then the rotation from the quaternion
+static void SetMatrixRotation_4dc(float* m, CQuat_4db* q) {
+    *(unsigned*)&m[3] |= 0x20003;
+    m[10] = m[5] = m[0] = 1.0f;
+    m[4] = m[2] = m[1] = m[9] = m[8] = m[6] = 0.0f;
+    m[14] = m[13] = m[12] = 0.0f;
+    q->Normalise();
+    ((CQuatGet_4dd*)q)->Get(m);
+}
+
+// 0x4dbd20 with all three axes moving the root (frames flag 0x10; partial ones flagged 0x400 not
+// counted)
+// 0x4dc060
+static void FrameUpdateRoot3_4dc060(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+    CInterpFrame_4db* out = (CInterpFrame_4db*)frame->frame;
+    CRootSums_4dc s;
+    RootSums_4dc(nodes, &s, false, true);
+    if (!(frame->flags & 2)) {
+        s.acc.Normalise();
+        out->q = s.acc;
+    }
+    if (frame->flags & 4)
+        return;
+    RootDelta_4dc(&s, 3);
+    for (int i = 0; i < 3; i++)
+        out->pos[i] = s.tr[i] - s.cur[i] + frame->pos[i];
+}
+
+// the non-skinned root update (x / y): into the frame's matrix, translation without the frame's
+// own position
+// 0x4dc5c0
+static void FrameUpdateRootMatrix_4dc5c0(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+    float* m = (float*)((char*)frame->frame + 0x10);
+    CRootSums_4dc s;
+    RootSums_4dc(nodes, &s, true, false);
+    if (!(frame->flags & 2))
+        SetMatrixRotation_4dc(m, &s.acc);
+    if (!(frame->flags & 4)) {
+        RootDelta_4dc(&s, 2);
+        m[12] = s.tr[0] - s.cur[0];
+        m[13] = s.tr[1] - s.cur[1];
+        m[14] = s.tr[2];
+    }
+    RwMatrixUpdate_4dd(m);
+}
+
+// the non-skinned root update with all three axes (frames flag 0x10)
+// 0x4dc890
+static void FrameUpdateRootMatrix3_4dc890(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+    float* m = (float*)((char*)frame->frame + 0x10);
+    CRootSums_4dc s;
+    RootSums_4dc(nodes, &s, false, false);
+    if (!(frame->flags & 2))
+        SetMatrixRotation_4dc(m, &s.acc);
+    if (!(frame->flags & 4)) {
+        RootDelta_4dc(&s, 3);
+        for (int i = 0; i < 3; i++)
+            m[12 + i] = s.tr[i] - s.cur[i] + frame->pos[i];
+    }
+    RwMatrixUpdate_4dd(m);
+}
+
+// the frame update callback for non-skinned clumps: the blended rotation into the frame's matrix
+// (+0x10 of the RwFrame), the translation plus the frame's own position by the rest of the moving
+// associations' blend; root-motion frames (flag 8) stop at their variants 0x4dc5c0 / 0x4dc890
+// 0x4dd2a0
+void FrameUpdateCB_4dd2a0(CAnimFrame_4e0* frame, void* list) {
+    CAnimBlendNode_4da** nodes = (CAnimBlendNode_4da**)list;
+    if ((frame->flags & 8) && gAnimGlobals_bc6118->rootDelta) {
+        if (frame->flags & 0x10)
+            FrameUpdateRootMatrix3_4dc890(nodes, frame);
+        else
+            FrameUpdateRootMatrix_4dc5c0(nodes, frame);
+        return;
+    }
+    float* m = (float*)((char*)frame->frame + 0x10);
+    float partial = 0.0f;
+    if (nodes[0])
+        for (CAnimBlendNode_4da** p = nodes + 1; *p; p++)
+            if ((*p)->seq && ((*p)->assoc->flags & 0x10))
+                partial += (*p)->assoc->blendAmount;
+    float tr[3] = {0.0f, 0.0f, 0.0f};
+    float transBlend = 0.0f;
+    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    for (CAnimBlendNode_4da** p = nodes + 1; *p; p++) {
+        CAnimBlendNode_4da* n = *p;
+        if (n->seq) {
+            float t[3];
+            CQuat_4db q;
+            n->Update(t, &q, 1.0f - partial);
+            if (n->seq->flags & 2) {
+                tr[0] += t[0];
+                tr[1] += t[1];
+                tr[2] += t[2];
+                transBlend += n->assoc->blendAmount;
+            }
+            acc.x += q.x;
+            acc.y += q.y;
+            acc.z += q.z;
+            acc.w += q.w;
+        }
+        *p = n + 1;
+    }
+    if (!(frame->flags & 2)) {
+        *(unsigned*)&m[3] |= 0x20003;
+        m[10] = m[5] = m[0] = 1.0f;
+        m[4] = m[2] = m[1] = m[9] = m[8] = m[6] = 0.0f;
+        m[14] = m[13] = m[12] = 0.0f;
+        acc.Normalise();
+        ((CQuatGet_4dd*)&acc)->Get(m);
+    }
+    if (!(frame->flags & 4)) {
+        float r = 1.0f - transBlend;
+        m[12] = tr[0];
+        m[13] = tr[1];
+        m[14] = tr[2];
+        m[12] += frame->pos[0] * r;
+        m[13] += frame->pos[1] * r;
+        m[14] += r * frame->pos[2];
+    }
+    RwMatrixUpdate_4dd(m);
+}
+
+// the non-skinned root update on all three axes for compressed sequences (as 0x4dc890)
+// 0x4dcb70
+static void FrameUpdateRootMatrixCompressed_4dcb70(CAnimBlendNode_4da** nodes, CAnimFrame_4e0* frame) {
+    float* m = (float*)((char*)frame->frame + 0x10);
+    CRootSums_4dc s;
+    RootSums_4dc(nodes, &s, false, false, true);
+    if (!(frame->flags & 2))
+        SetMatrixRotation_4dc(m, &s.acc);
+    if (!(frame->flags & 4)) {
+        RootDelta_4dc(&s, 3);
+        for (int i = 0; i < 3; i++)
+            m[12 + i] = s.tr[i] - s.cur[i] + frame->pos[i];
+    }
+    RwMatrixUpdate_4dd(m);
+}
+
+// 0x4dd2a0 for compressed sequences (root-motion frames: 0x4dcb70)
+// 0x4dd470
+void FrameUpdateCompressedCB_4dd470(CAnimFrame_4e0* frame, void* list) {
+    CAnimBlendNode_4da** nodes = (CAnimBlendNode_4da**)list;
+    if ((frame->flags & 8) && gAnimGlobals_bc6118->rootDelta) {
+        FrameUpdateRootMatrixCompressed_4dcb70(nodes, frame);
+        return;
+    }
+    float* m = (float*)((char*)frame->frame + 0x10);
+    float partial = PartialBlend_4db(nodes, false);
+    float tr[3] = {0.0f, 0.0f, 0.0f};
+    float transBlend = 0.0f;
+    CQuat_4db acc = {0.0f, 0.0f, 0.0f, 0.0f};
+    for (CAnimBlendNode_4da** p = nodes + 1; *p; p++) {
+        CAnimBlendNode_4da* n = *p;
+        if (n->seq) {
+            float t[3];
+            CQuat_4db q;
+            n->UpdateCompressed(t, &q, 1.0f - partial);
+            if (n->seq->flags & 2) {
+                tr[0] += t[0];
+                tr[1] += t[1];
+                tr[2] += t[2];
+                transBlend += n->assoc->blendAmount;
+            }
+            acc.x += q.x;
+            acc.y += q.y;
+            acc.z += q.z;
+            acc.w += q.w;
+        }
+        *p = n + 1;
+    }
+    if (!(frame->flags & 2))
+        SetMatrixRotation_4dc(m, &acc);
+    if (!(frame->flags & 4)) {
+        float r = 1.0f - transBlend;
+        m[12] = frame->pos[0] * r + tr[0];
+        m[13] = frame->pos[1] * r + tr[1];
+        m[14] = r * frame->pos[2] + tr[2];
+    }
+    RwMatrixUpdate_4dd(m);
 }
 
 struct CAssocGroupA_4dd {

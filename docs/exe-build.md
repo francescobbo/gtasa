@@ -102,12 +102,18 @@ reached; they are not decompilation and stay out of `src/`. Each entry gives the
 argument bytes, the return kind (`v` none, `i` eax = value, `f` fldz) and a one-line reason. The stub
 is `push rec; call _gta_shim; add esp,4; [mov eax,v | fldz]; ret n`; `gta_shim` (runtime.c) logs
 `SHIM <addr> <name>` on the first call of each. A shim whose address gets a definition in `src/`
-is overridden by it (build warning). Current shims: the audio engine service 0x513970 and the
-front-end sound event 0x512f80 (the audio runtime below them is not needed to draw the menu), and
-the front-end radio/stream stop 0x513cf0 and radio stop 0x5130f0 and the pre-init audio event 0x513640 / radio reset 0x512df0 called when a game starts, the loading-screen music fade 0x513ae0 and the game audio start 0x513b50 (WinMain state 9), the ped speech init 0x4f1af0 (temporary), and the settings save 0x590490 (it writes
-`gta_sa.set` under the prefix, and runs must not change files there). The HUD sub-draws of
-0x599b80 (0x5985a0, 0x598790, 0x5998d0, 0x5992a0) are shimmed too: they draw nothing needed to load. The FX system init 0x4a5030 is shimmed, and with it the entity particle effect 0x4a7a70 (2d effect type 1)
-(models\effects.fxp particle systems).
+is overridden by it (build warning). Current shims: the settings save 0x590490 (it writes
+`gta_sa.set` under the prefix, and runs must not change files there).
+The HUD sub-draws of
+0x599b80 (0x5985a0, 0x598790, 0x5998d0, 0x5992a0) are shimmed too: they draw nothing needed to load. The FX system init 0x4a5030 (models\effects.fxp; now written, so its shim is inactive) and the entity particle effect 0x4a7a70 (2d effect type 1). Entries marked TEMPORARY stand in for audio runtime functions the audio agent is writing; each definition overrides its shim. The audio engine wrappers (service 0x513970, events, radio) are written now, so their shims were dropped.
+
+### Milestones (test only)
+
+`MARKS` in `build.py` maps an original address to a label (now `0x56b890: FIRST_FRAME`, the first
+in-game frame). `stubs.obj` exports `_gta_marks` ({our function or its stub, label} pairs); at
+startup `runtime.c` replaces the first byte of each with `int3`, and a vectored handler logs
+`<label> <addr>` at the first call, puts the byte back and resumes there (behaviour unchanged).
+`next` prints it as `MILESTONE`.
 
 ### Scripted input (test only)
 
@@ -146,7 +152,7 @@ our code calls the function under a mangled name, that name is an alias at the s
 ### Symbol resolution (our undefined externs)
 
 In order: defined by another unit → libraries (`libcmt`, SDK libs: their symbol tables are read)
-→ `// 0x...` declaration comments (`relocs.decl_addresses`) (also a one-line `struct X { R F(...); }; // 0x...` with exactly one method) → vtables from `build/classes.tsv`
+→ `// 0x...` declaration comments (`relocs.decl_addresses`) (also a one-line `struct X { R F(...); }; // 0x...` with exactly one method, and member `operator new` / `operator delete` / `new[]` / `delete[]`) → vtables from `build/classes.tsv`
 → relocation analysis: for each annotated function that matches byte-for-byte, the original's
 bytes at each relocation give the target → `_<hex>` name suffix. An address that is an
 original `jmp [IAT]` thunk becomes an import (our headers declare e.g. `ov_read` without

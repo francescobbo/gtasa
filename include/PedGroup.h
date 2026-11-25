@@ -54,6 +54,7 @@ public:
     CTask* Func_614270(CPed* p);    // 0x614270 p's task in the +0xac pairs
     int Func_6142b0(CPed* p);       // 0x6142b0 field_8 of p's +0xac pair (-1)
     void Func_6144b0();             // 0x6144b0
+    void Func_614370(CPed* p, CTask* t); // 0x614370
     bool Func_613240();             // 0x613240 any +0xc or +0xac pair with a ped and a task
     bool Func_613280();             // 0x613280
     class CTaskAllocator* Func_618090(); // 0x618090

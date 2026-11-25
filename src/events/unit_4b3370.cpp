@@ -1293,6 +1293,10 @@ bool CEventSoundQuiet::Vfunc5(void* ped) {
 // 0x4bd3d0
 void* Func_4bd3d0(int /*size*/) { return g_c018c4->Func_4bd340(); } // event operator new (pool)
 
+// event operator delete (the slot back to the pool), out of line
+// 0x4bd3e0
+void Func_4bd3e0(void* p) { g_eventPool->Delete((CEventPoolSlot*)p); }
+
 // 0x4bd420 target: ??_GCEventEditableResponse@@UAEPAXI@Z
 
 struct CDecisionMakers_4b3 {

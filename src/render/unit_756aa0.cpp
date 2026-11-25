@@ -224,3 +224,14 @@ void DrawBarChart_758200(float x, float y, unsigned short width, unsigned char h
         PrintString_738180((float)tx, y + (float)2.0, g);
     }
 }
+
+struct CFxQuality_758 { int GetQuality(); }; // 0x4a4ff0
+extern CFxQuality_758 gFxQuality_b125e0;    // 0xb125e0
+extern char* gRwCamera_ca3da8_758;           // 0xca3da8
+// effects quality above 0 and a raster of at least 32 bits depth
+// 0x7587a0
+bool Func_7587a0() {
+    if (gFxQuality_b125e0.GetQuality() < 1 || *(int*)(*(char**)(gRwCamera_ca3da8_758 + 0x60) + 0x14) < 0x20)
+        return false;
+    return true;
+}

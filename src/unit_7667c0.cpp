@@ -99,6 +99,31 @@ void* GetAtomicModelInfo_7668f0(char* atomic) {
 // sets atomic flags
 // 0x766940
 void SetAtomicFlag_766940(char* atomic, unsigned short flag) { *(unsigned short*)(gPlugin_94d87c + atomic + 2) |= flag; }
+extern float gLodMultiplier_766;  // 0xbfc538
+extern float gStreamRange_766;    // 0xc077a4
+extern float gF_940134_766;       // 0x940134 (distance scale for entities with flag 0x100 at +0x1c)
+// the alpha an entity of model mi fades to at camera distance dist: full up to its draw distance
+// (lod distance or bounding radius + stream range), then down over 20 units (more for far models)
+// 0x766bb0
+int GetObjectFadeAlpha_766bb0(char* mi, char* e, float dist) {
+    float fade = 20.0f;
+    float lod = gLodMultiplier_766 * *(float*)(mi + 0x18);
+    float r = *(float*)(*(char**)(mi + 0x14) + 0x24) + gStreamRange_766;
+    float d = r > lod ? lod : r;
+    if (!*(void**)(e + 0x30)) {
+        float raw = *(float*)(mi + 0x18);
+        float m = d > raw ? raw : d;
+        if (m > 150.0f)
+            fade = (float)(m / 15.0 + 10.0);
+        if (*(unsigned*)(e + 0x1c) & 0x100)
+            d = d * gF_940134_766;
+    }
+    float f = (float)((d + 20.0 - dist) / fade);
+    if (1.0f < f)
+        f = 1.0f;
+    return (int)((unsigned char)mi[0xc] * f);
+}
+
 
 // clears atomic flags (atomic plugin 0x94d87c, short at +2)
 // 0x7669c0
@@ -118,6 +143,39 @@ unsigned GetAtomicFlags_766a00(char* atomic) { return *(unsigned short*)(gPlugin
 // 0x766a20
 void SetAtomicFlags_766a20(char* atomic, short flags) {
     *(short*)(atomic + gAtomicIdOffset_94d87c + 2) = flags;
+}
+extern char* gRwEngineInstance_766; // 0xd23664
+
+void* AtomicDefaultRenderCB_766(char* atomic); // 0x77d9b0
+// renders the atomic with every material's alpha clamped to `alpha` (geometry modulate flag on)
+// 0x766b30
+void RenderAtomicWithAlpha_766b30(char* atomic, int alpha) {
+    char* geo = *(char**)(atomic + 0x18);
+    unsigned f = *(unsigned*)(geo + 8);
+    *(unsigned*)(geo + 8) = f | 0x40;
+    unsigned char saved[152];
+    int n = 0;
+    for (; n < *(int*)(geo + 0x24); n++) {
+        char* m = (*(char***)(geo + 0x20))[n];
+        saved[n] = m[7];
+        if (alpha < (int)(unsigned char)m[7])
+            m[7] = (char)alpha;
+    }
+    AtomicDefaultRenderCB_766(atomic);
+    for (; n != 0; n--)
+        (*(char***)(geo + 0x20))[n - 1][7] = saved[n - 1];
+    *(unsigned*)(geo + 8) = f;
+}
+
+// the same, additive (dest blend 2) for entities with flag 4 at +0x12
+// 0x766ce0
+void Func_766ce0(char* e, char* atomic, int alpha) {
+    typedef void (*RS)(int, int);
+    if (e[0x12] & 4)
+        (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 2);
+    RenderAtomicWithAlpha_766b30(atomic, alpha);
+    if (e[0x12] & 4)
+        (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 6);
 }
 
 // atomic render callback (+0x48), RW's default for 0
@@ -290,6 +348,92 @@ void Func_768500(); // 0x768500
 void Func_768560() {
     CallAllBackwards_768(gSortedLists_d14068[2].list);
     Func_768500();
+}
+
+void Func_762be0_768(); // 0x762be0
+void Func_762b10_768(); // 0x762b10
+// render states for the sorted alpha entities, then calls every entry of sorted list 4, the largest
+// key first
+// 0x768070
+void Func_768070() {
+    typedef void (*RS)(int, int);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(1, 0);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(6, 1);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(8, 1);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xc, 1);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(10, 5);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 6);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xe, 1);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(0x14, 1);
+    Func_762be0_768();
+    Func_762b10_768();
+    CallAllBackwards_768(gSortedLists_d14068[4].list);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xe, 0);
+}
+
+struct CPedW_767 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5();
+    virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17();
+    virtual void v18();
+    virtual void v19(); // +0x4c
+    unsigned char GetWeaponSkill(); // 0x602970
+};
+void* GetAnimHierarchyFromSkinClump_767(void* clump);   // 0x761890
+int RpHAnimIDGetIndex_767(void* h, int id);             // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray_767(void* h);      // 0x7f9920
+void* RwMatrixTranslate_767(void* m, const CVector* v, int op);           // 0x826c70
+void* RwMatrixRotate_767(void* m, const CVector* axis, float angle, int op); // 0x8267f0
+void Func_5fb4e0_767(char left);            // 0x5fb4e0
+void Func_5fb5d0_767();                                 // 0x5fb5d0
+void* RwFrameUpdateObjects_767(void* f);                // 0x825120
+void* RpClumpRender_767(void* clump);                   // 0x77e310
+char* GetWeaponInfo_767(int type, unsigned char skill); // 0x7771e0
+extern CVector gParachuteOffset_94d8b4;  // 0x94d8b4
+extern CVector gParachuteAxis_9456e8;    // 0x9456e8
+extern CVector gLeftGunAxis_94d8a8;      // 0x94d8a8
+extern CVector gLeftGunOffset_94d89c;    // 0x94d89c
+// renders the weapons the peds on list 0xd1421c hold: at the right hand bone (the parachute at the
+// spine, turned 90 degrees), and twin weapons (info flag 0x800) again at the left hand
+// 0x7676a0
+void RenderPedWeapons_7676a0() {
+    typedef void (*RS)(int, int);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(6, 1);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(8, 1);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xe, 1);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(10, 5);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(0xb, 6);
+    (*(RS*)(gRwEngineInstance_766 + 0x20))(0x1e, 0x14);
+    for (CLinkNode_768140<int>* n = gList_d1421c.usedTail.prev; n != &gList_d1421c.usedHead; n = n->prev) {
+        char* ped = (char*)n->data;
+        if (!ped || !*(void**)(ped + 0x4f4))
+            continue;
+        ((CPedW_767*)ped)->v19();
+        int type = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
+        char bone = type != 0x2e ? 0x18 : 3;
+        void* h = GetAnimHierarchyFromSkinClump_767(*(void**)(ped + 0x18));
+        char* src = RpHAnimHierarchyGetMatrixArray_767(h) + RpHAnimIDGetIndex_767(h, bone) * 0x40;
+        char* frame = *(char**)(*(char**)(ped + 0x4f4) + 4);
+        memcpy(frame + 0x10, src, 0x40);
+        if (*(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c) == 0x2e) {
+            RwMatrixTranslate_767(frame + 0x10, &gParachuteOffset_94d8b4, 1);
+            RwMatrixRotate_767(frame + 0x10, &gParachuteAxis_9456e8, 90.0f, 1);
+        }
+        Func_5fb4e0_767(0);
+        RwFrameUpdateObjects_767(frame);
+        RpClumpRender_767(*(void**)(ped + 0x4f4));
+        int t = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
+        if (*(unsigned*)(GetWeaponInfo_767(t, ((CPedW_767*)ped)->GetWeaponSkill()) + 0x18) >> 11 & 1) {
+            char* l = RpHAnimHierarchyGetMatrixArray_767(h) + RpHAnimIDGetIndex_767(h, 0x22) * 0x40;
+            memcpy(frame + 0x10, l, 0x40);
+            RwMatrixRotate_767(frame + 0x10, &gLeftGunAxis_94d8a8, 180.0f, 1);
+            RwMatrixTranslate_767(frame + 0x10, &gLeftGunOffset_94d89c, 1);
+            Func_5fb4e0_767(1);
+            RwFrameUpdateObjects_767(frame);
+            RpClumpRender_767(*(void**)(ped + 0x4f4));
+        }
+        Func_5fb5d0_767();
+    }
 }
 
 // empties sorted lists 2, 1, 3 and 4

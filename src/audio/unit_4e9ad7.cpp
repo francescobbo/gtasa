@@ -24,6 +24,12 @@ public:
     void Func_4eb3c0(unsigned short bank, short slot);
     bool Func_4eb080(unsigned short bank, unsigned short sound, short slot);
     void Func_4eb500(unsigned short bank, unsigned short sound, short slot);
+    void Func_4eaad0();                                          // 0x4eaad0 the load requests
+    float Func_4eae90(unsigned short sound, short slot);         // 0x4eae90
+    void* Func_4eaf40(unsigned short sound, short slot, int* size, short* rate); // 0x4eaf40
+    int Func_4eb050(unsigned short sound, short slot);           // 0x4eb050
+    void Func_4eb120(short* ids, short* lengths, short* loops);  // 0x4eb120
+    class CAEDataStream* Func_4eb9c0(unsigned track);            // 0x4eb9c0
     char field_0; // +0x0
     char pad_1[0xf];
     int field_10; // +0x10
@@ -61,6 +67,232 @@ public:
     int field_10; // +0x10
     int field_14; // +0x14
 };
+
+int Func_4e4240_4e9(int lo, int hi); // 0x4e4240
+// the global weapon audio entity (class CAEGlobalWeaponAudioEntity, RTTI); members by address
+struct CGlobalWeapon_4e9 {
+    void Func_4e9ae0(int* count, int* type, int* delay);    // 0x4e9ae0
+    void Func_4e9b60(int a0, int a1, int event);            // 0x4e9b60
+    void Func_4e9d60();                                     // 0x4e9d60
+    void Func_4ea6f0(int event, int a1, int a2);            // 0x4ea6f0
+    void Func_50ebf0(int a0, int a1, int event);            // 0x50ebf0
+    void Func_510610(int a0, int a1, int event);            // 0x510610
+};
+// a random ambient gunfire burst: 4..14 shots of type 0x1e 90..350 ms apart, or 2..4 of type 0x16
+// 500..1200 ms apart
+// 0x4e9ae0
+void CGlobalWeapon_4e9::Func_4e9ae0(int* count, int* type, int* delay) {
+    int k = Func_4e4240_4e9(0, 1);
+    if (k == 0) {
+        *count = Func_4e4240_4e9(4, 0xe);
+        *type = 0x1e;
+        *delay = Func_4e4240_4e9(0x5a, 0x15e);
+    } else if (k == 1) {
+        *count = Func_4e4240_4e9(2, 4);
+        *type = 0x16;
+        *delay = Func_4e4240_4e9(500, 0x4b0);
+    }
+}
+
+// ---- the global weapon entity's ambience (audio bring-up): distant gunfire, the gate and the plane
+#include "Placeable.h"
+#include "AESound.h"
+#include <math.h>
+struct CPlaceable_4e9 { void SetPosnV(CVector* p); };   // 0x4259e0
+struct CVecMag_4e9 { float Magnitude(); };              // 0x408600
+struct CAESoundStop_4e9 { void Func_4fafa0(); };        // 0x4fafa0
+struct CAudioEngine_4e9 { void Func_5130c0(int ev, int a, int b); }; // 0x5130c0
+extern CAudioEngine_4e9 gAudioEngine_4e9;               // 0x93c998
+float Func_41cc40(float lo, float hi);                  // 0x41cc40 (random float)
+int Func_407320(int lo, int hi);                        // 0x407320 (random int)
+CVector* FindPlayerCoors_4e9(CVector* out, int player); // 0x560ce0
+extern CPlaceable gCamera_4e9;                          // 0xbfc448 (its position)
+extern unsigned gTimeInMs_4e9;                          // 0xc0fd74
+extern unsigned gFrameCounter_4e9;                      // 0xc0fd40
+extern short gZone_d0d064;                              // 0xd0d064 (1, 3, 4: special areas)
+extern float gWind_d0d04c;                              // 0xd0d04c
+extern int gState_bf098c;                               // 0xbf098c
+extern int gCount_bf0980;                               // 0xbf0980
+extern int gType_bf0984;                                // 0xbf0984
+extern int gDelay_bf0988;                               // 0xbf0988
+extern unsigned gLastTime_bf09cc;                       // 0xbf09cc
+extern CAESound_4fb* gPlaneSounds_bf096c[3];            // 0xbf096c
+extern CAESound_4fb* gGateSound_bf0978;                 // 0xbf0978
+extern unsigned gStatic_bf09d0;                         // 0xbf09d0 (guard bits of the static points below)
+extern CVector gPt_bf09c0, gPt_bf09b4, gPt_bf09a8, gPt_bf099c, gPt_bf0990; // 0xbf09c0 0xbf09b4 0xbf09a8 0xbf099c 0xbf0990
+extern unsigned gTimes_91e778[4];                       // 0x91e778 (+0 the gate's second delay, +8 fade start, +0xc stop)
+extern float gF_91e77c;                                 // 0x91e77c (fade step)
+extern float gGate_91e79c, gGate_91e7a0, gGate_91e7a4, gGate_91e7a8, gGate_91e774; // 0x91e79c 0x91e7a0 0x91e7a4 0x91e7a8 0x91e774
+extern float gPlane_91e788, gPlane_91e78c, gPlane_91e790, gPlane_91e794, gPlane_91e798; // 0x91e788 0x91e78c 0x91e790 0x91e794 0x91e798
+static inline CVector* CamPos_4e9() {
+    CPlaceable* c = &gCamera_4e9;
+    return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
+}
+static inline CVector* PlPos_4e9(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
+static inline float Dist2_4e9(CVector* a, CVector* b) {
+    CVector d = {a->x - b->x, a->y - b->y, a->z - b->z};
+    return d.MagnitudeSqr();
+}
+// the per-frame ambience state machine at 0xbf098c (0 idle, 1 gunfire burst, 2-4 the gate sound, 5 the plane)
+// 0x4e9d60
+void CGlobalWeapon_4e9::Func_4e9d60() {
+    if (!(gStatic_bf09d0 & 1)) {
+        gStatic_bf09d0 |= 1;
+        gLastTime_bf09cc = gTimeInMs_4e9;
+    }
+    CAESound_4fb s;
+    if (!(gStatic_bf09d0 & 2)) {
+        gPt_bf09c0.x = -2683.0f; gPt_bf09c0.y = 1445.0f; gPt_bf09c0.z = 37.0f;
+        gStatic_bf09d0 |= 2;
+    }
+    if (!(gStatic_bf09d0 & 4)) {
+        gPt_bf09b4.x = -2683.0f; gPt_bf09b4.y = 1804.0f; gPt_bf09b4.z = 69.0f;
+        gStatic_bf09d0 |= 4;
+    }
+    if (!(gStatic_bf09d0 & 8)) {
+        gStatic_bf09d0 |= 8;
+        gPt_bf09a8.x = 2075.300048828125f; gPt_bf09a8.y = 1925.9000244140625f; gPt_bf09a8.z = 13.0f;
+    }
+    if (!(gStatic_bf09d0 & 0x10)) {
+        gStatic_bf09d0 |= 0x10;
+        gPt_bf099c.x = 2085.800048828125f; gPt_bf099c.y = 1905.5f; gPt_bf099c.z = 11.300000190734863f;
+    }
+    if (!(gStatic_bf09d0 & 0x20)) {
+        gStatic_bf09d0 |= 0x20;
+        gPt_bf0990.x = 2091.5f; gPt_bf0990.y = 1888.9000244140625f; gPt_bf0990.z = 11.100000381469727f;
+    }
+    CPlaceable* plane = *(CPlaceable**)((char*)this + 0xa0);
+    switch (gState_bf098c) {
+    case 0:
+        if (gZone_d0d064 == 1) {
+            if (gFrameCounter_4e9 & 0x3ff)
+                break;
+            ((CPlaceable_4e9*)plane)->SetPosnV(CamPos_4e9());
+            float a = Func_41cc40(0.0f, 6.2831854820251465f);
+            float r = Func_41cc40(40.0f, 80.0f);
+            PlPos_4e9(plane)->x = cosf(a) * r + PlPos_4e9(plane)->x;
+            PlPos_4e9(plane)->y = sinf(a) * r + PlPos_4e9(plane)->y;
+            float z = PlPos_4e9(plane)->z;
+            if (!(z < 20.0f))
+                z = 20.0f;
+            PlPos_4e9(plane)->z = z;
+            gState_bf098c = 1;
+            Func_4e9ae0(&gCount_bf0980, &gType_bf0984, &gDelay_bf0988);
+        } else if (gZone_d0d064 == 3) {
+            if (Dist2_4e9(CamPos_4e9(), &gPt_bf099c) < gPlane_91e798 && gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2)
+                && !gPlaneSounds_bf096c[0] && !gPlaneSounds_bf096c[1] && !gPlaneSounds_bf096c[2]) {
+                CVector* pts[3] = {&gPt_bf09a8, &gPt_bf099c, &gPt_bf0990};
+                float freq[3] = {gPlane_91e790, gPlane_91e788 + gPlane_91e790, gPlane_91e790 - gPlane_91e788};
+                for (int i = 0; i < 3; i++) {
+                    s.Initialise(2, 3, this, pts[i]->x, pts[i]->y, pts[i]->z, gPlane_91e794, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                    *(float*)((char*)&s + 0x1c) = freq[i];
+                    *(float*)((char*)&s + 0x18) = gPlane_91e78c;
+                    s.field_56 = 4;
+                    gPlaneSounds_bf096c[i] = gSoundManager_bf2278.RequestNewSound(&s);
+                }
+                gState_bf098c = 5;
+            }
+        } else if (gZone_d0d064 != 4 && 0.5f <= gWind_d0d04c && !(gFrameCounter_4e9 & 0x3ff)) {
+            if (Dist2_4e9(CamPos_4e9(), &gPt_bf09c0) < gGate_91e7a8 && gAudioHardware_bd6f60.IsSoundBankLoaded(0x3b, 0)
+                && !gGateSound_bf0978) {
+                s.Initialise(0x11, 0xd, this, gPt_bf09c0.x, gPt_bf09c0.y, gPt_bf09c0.z, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                *(float*)((char*)&s + 0x1c) = gGate_91e7a0;
+                *(float*)((char*)&s + 0x18) = gGate_91e79c;
+                s.field_56 = 4;
+                gGateSound_bf0978 = gSoundManager_bf2278.RequestNewSound(&s);
+                gLastTime_bf09cc = gTimeInMs_4e9;
+                gState_bf098c = 2;
+            }
+        }
+        break;
+    case 1: {
+        if (gTimeInMs_4e9 < gDelay_bf0988 + gLastTime_bf09cc)
+            break;
+        CVector pc;
+        CVector* p = FindPlayerCoors_4e9(&pc, -1);
+        CVector* q = PlPos_4e9(plane);
+        CVector d = {p->x - q->x, p->y - q->y, p->z - q->z};
+        if (24.0f < ((CVecMag_4e9*)&d)->Magnitude()) {
+            ((unsigned char*)plane)[0x36] = ((unsigned char*)plane)[0x36] & 0xfe | 6;
+            gAudioEngine_4e9.Func_5130c0(0x91, gType_bf0984, (int)plane);
+            if (--gCount_bf0980) {
+                if (gType_bf0984 == 0x16)
+                    gDelay_bf0988 = Func_4e4240_4e9(500, 0x4b0);
+                else if (gType_bf0984 == 0x1e)
+                    gDelay_bf0988 = Func_4e4240_4e9(0x5a, 0x1c2);
+                gLastTime_bf09cc = gTimeInMs_4e9;
+                break;
+            }
+            if (Func_407320(0, 100) < 0x28) {
+                Func_4e9ae0(&gCount_bf0980, &gType_bf0984, &gDelay_bf0988);
+                gLastTime_bf09cc = gTimeInMs_4e9;
+                break;
+            }
+        }
+        gState_bf098c = 0;
+        gLastTime_bf09cc = gTimeInMs_4e9;
+        break;
+    }
+    case 2:
+        if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeInMs_4e9) {
+            if (gGateSound_bf0978)
+                ((CAESoundStop_4e9*)gGateSound_bf0978)->Func_4fafa0();
+            gState_bf098c = 3;
+            break;
+        }
+        goto fade;
+    case 3:
+        if (gTimes_91e778[0] + gLastTime_bf09cc < gTimeInMs_4e9 && gAudioHardware_bd6f60.IsSoundBankLoaded(0x3b, 0)
+            && !gGateSound_bf0978) {
+            s.Initialise(0x11, 0xd, this, gPt_bf09b4.x, gPt_bf09b4.y, gPt_bf09b4.z, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            *(float*)((char*)&s + 0x1c) = gGate_91e774;
+            *(float*)((char*)&s + 0x18) = gGate_91e79c;
+            s.field_56 = 4;
+            gGateSound_bf0978 = gSoundManager_bf2278.RequestNewSound(&s);
+            gLastTime_bf09cc = gTimeInMs_4e9;
+            gState_bf098c = 4;
+        }
+        break;
+    case 4:
+        if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeInMs_4e9) {
+            if (gGateSound_bf0978)
+                ((CAESoundStop_4e9*)gGateSound_bf0978)->Func_4fafa0();
+            gState_bf098c = 0;
+            break;
+        }
+    fade:
+        if (gTimes_91e778[2] + gLastTime_bf09cc < gTimeInMs_4e9 && gGateSound_bf0978)
+            *(float*)((char*)gGateSound_bf0978 + 0x14) -= gF_91e77c;
+        break;
+    case 5:
+        if (gZone_d0d064 == 3 && !(gPlane_91e798 < Dist2_4e9(CamPos_4e9(), &gPt_bf099c)))
+            break;
+        for (int i = 0; i < 3; i++)
+            if (gPlaneSounds_bf096c[i])
+                ((CAESoundStop_4e9*)gPlaneSounds_bf096c[i])->Func_4fafa0();
+        gState_bf098c = 0;
+        break;
+    }
+}
+
+// the weapon events 0x91..0x95 to their handlers (0x91 / 0x95, 0x92 / 0x93, 0x94)
+// 0x4ea6f0
+void CGlobalWeapon_4e9::Func_4ea6f0(int event, int a1, int a2) {
+    if (!a2)
+        return;
+    switch (event) {
+    case 0x91:
+    case 0x95:
+        Func_510610(a1, a2, event);
+        return;
+    case 0x92:
+    case 0x93:
+        Func_50ebf0(a1, a2, event);
+        return;
+    case 0x94:
+        Func_4e9b60(a1, a2, event);
+    }
+}
 
 // 0x4ea760
 CUnk_4e9ad7* CUnk_4e9ad7::Func_4ea760() { field_14 = 0; field_66a = 4; return this; }
@@ -157,12 +389,134 @@ bool CUnk_4e9ad7::Func_4ea8f0() {
     return true;
 }
 
+unsigned CdStreamGetStatus_4ea(int ch);                // 0x406460
+int ReadSectors_4ea(int ch, void* buf, unsigned pos, int count); // 0x406af0
+void MemFree_4ea(void* p);                             // 0x778680
+// the bank load requests: state 1 reads the bank's header sectors (or the sound's 4 sectors),
+// state 2 copies the header (a whole bank: also its data) into the slot, state 3 (single sound)
+// copies the sound's data
+// 0x4eaad0
+void CUnk_4e9ad7::Func_4eaad0() {
+    for (int i = 0; i < 0x32; i++) {
+        char* e = (char*)this + i * 0x20;
+        int& state = *(int*)(e + 0x38);
+        short& bank = *(short*)(e + 0x3c);
+        short& slot = *(short*)(e + 0x3e);
+        short& sound = *(short*)(e + 0x40);
+        if (state == 1) {
+            if (!CdStreamGetStatus_4ea(QW(0x66a))) {
+                int sectors = sound == -1 ? ((unsigned)(*(int*)(e + 0x2c) + 0x12c4) >> 11) + 2 : 4;
+                unsigned off = *(unsigned*)(e + 0x28);
+                char* buf = (char*)MemAlloc(sectors << 11, 0);
+                *(char**)(e + 0x30) = buf + *(int*)(e + 0x28) - (off >> 11) * 0x800;
+                *(char**)(e + 0x34) = buf;
+                ReadSectors_4ea(QW(0x66a), buf, off >> 11 | ((unsigned*)QD(0x20))[*(unsigned char*)(e + 0x42)], sectors);
+                state = 2;
+            }
+        } else if (state == 2) {
+            if (!CdStreamGetStatus_4ea(QW(0x66a))) {
+                char* sl = (char*)QD(0) + slot * 0x12d4;
+                if (sound == -1) {
+                    memcpy((char*)QD(0x1c) + **(int**)(e + 0x24), *(char**)(e + 0x30) + 0x12c4, *(size_t*)(e + 0x2c));
+                    memcpy(sl + 0x14, *(char**)(e + 0x30) + 4, 0x12c0);
+                    *(short*)(sl + 0x10) = bank;
+                    *(short*)(sl + 0x12) = **(short**)(e + 0x30);
+                    *(short*)((char*)this + slot * 2 + 0x66c) = -1;
+                    MemFree_4ea(*(void**)(e + 0x34));
+                    bank = -1;
+                    slot = -1;
+                    sound = -1;
+                    *(int*)(e + 0x30) = 0;
+                    state = 0;
+                    QW(0x666)--;
+                } else {
+                    memcpy(sl + 0x14, *(char**)(e + 0x30) + 4, 0x12c0);
+                    *(short*)(sl + 0x10) = -1;
+                    *(short*)(sl + 0x12) = -1;
+                    *(short*)((char*)this + slot * 2 + 0x66c) = -1;
+                    short* hdr = *(short**)(e + 0x30);
+                    int s = sound;
+                    int end = s < hdr[0] - 1 ? *(int*)(hdr + s * 6 + 8) : *(int*)((char*)QD(4) + 8 + bank * 0xc);
+                    unsigned size = end - *(int*)(hdr + s * 6 + 2);
+                    int sectors = (size >> 11) + 2;
+                    *(unsigned*)(e + 0x2c) = size;
+                    *(int*)(e + 0x28) = *(int*)(e + 0x28) + *(int*)(hdr + s * 6 + 2) + 0x12c4;
+                    unsigned off = *(unsigned*)(e + 0x28);
+                    MemFree_4ea(*(void**)(e + 0x34));
+                    char* buf = (char*)MemAlloc(sectors * 0x800, 0);
+                    *(char**)(e + 0x30) = buf + *(int*)(e + 0x28) - (off >> 11) * 0x800;
+                    *(char**)(e + 0x34) = buf;
+                    ReadSectors_4ea(QW(0x66a), buf, off >> 11 | ((unsigned*)QD(0x20))[*(unsigned char*)(e + 0x42)], sectors);
+                    state = 3;
+                }
+            }
+        } else if (state == 3 && !CdStreamGetStatus_4ea(QW(0x66a)) && sound != -1) {
+            char* sl = (char*)QD(0) + slot * 0x12d4;
+            memcpy((char*)QD(0x1c) + **(int**)(e + 0x24), *(void**)(e + 0x30), *(size_t*)(e + 0x2c));
+            *(short*)(sl + 0x10) = bank;
+            *(int*)(sl + sound * 0xc + 0x14) = 0;
+            *(int*)(sl + ((sound + 1) % 400) * 0xc + 0x14) = *(int*)(e + 0x2c);
+            *(short*)((char*)this + slot * 2 + 0x66c) = sound;
+            MemFree_4ea(*(void**)(e + 0x34));
+            bank = -1;
+            slot = -1;
+            sound = -1;
+            *(int*)(e + 0x30) = 0;
+            state = 0;
+            QW(0x666)--;
+            if (QW(0x664) == i)
+                QW(0x664) = (short)((QW(0x664) + 1) % 0x32);
+        }
+    }
+}
+
+// the sound's volume offset (slot sound entry +0xa, a short in 1/100 dB)
+// 0x4eae90
+float CUnk_4e9ad7::Func_4eae90(unsigned short sound, short slot) {
+    if (!QB(0x14))
+        return 0.0f;
+    return (float)*(short*)((char*)QD(0) + slot * 0x12d4 + sound * 0xc + 0x1e) / 100.0f;
+}
+
 // is this bank loaded in this slot (slot +0x10)?
 // 0x4eaed0
 bool CUnk_4e9ad7::Func_4eaed0(unsigned short bank, short slot) {
     if (!QB(0x14))
         return false;
     return *(short*)((char*)QD(0) + slot * 0x12d4 + 0x10) == bank;
+}
+
+// the sound's data in the slot (its size in *size, its sample rate in *rate), 0 when not loaded
+// 0x4eaf40
+void* CUnk_4e9ad7::Func_4eaf40(unsigned short sound, short slot, int* size, short* rate) {
+    if (!QB(0x14))
+        return 0;
+    char* base = (char*)QD(0);
+    int so = slot * 0x12d4;
+    short n;
+    if (*(short*)(base + 0x10 + so) == -1)
+        return 0;
+    n = *(short*)(base + 0x12 + so);
+    if (n != -1) {
+        if ((int)n <= (int)sound)
+            return 0;
+    } else if (*(short*)((char*)this + slot * 2 + 0x66c) != (int)sound)
+        return 0;
+    int eo = so + sound * 0xc;
+    if ((sound < 400 && n == -1) || (int)sound < n - 1)
+        *size = *(int*)(base + ((sound + 1) % 400) * 0xc + 0x14 + so) - *(int*)(eo + 0x14 + base);
+    else
+        *size = *(int*)((char*)QD(4) + 8 + *(short*)(base + 0x10 + so) * 0xc) - *(int*)(eo + 0x14 + base);
+    *rate = *(short*)(eo + 0x1c + QD(0));
+    return (char*)(*(int*)(eo + 0x14 + QD(0)) + *(int*)(QD(0) + so) + QD(0x1c));
+}
+
+// the sound's loop offset (slot sound entry +8), -1 when none
+// 0x4eb050
+int CUnk_4e9ad7::Func_4eb050(unsigned short sound, short slot) {
+    if (!QB(0x14))
+        return -1;
+    return *(int*)((char*)QD(0) + slot * 0x12d4 + (sound * 3 + 6) * 4);
 }
 
 // is this single sound of the bank loaded in this slot (sound per slot at +0x66c)?
@@ -173,6 +527,38 @@ bool CUnk_4e9ad7::Func_4eb080(unsigned short bank, unsigned short sound, short s
     if (*(short*)((char*)QD(0) + slot * 0x12d4 + 0x10) != bank)
         return false;
     return *(short*)((char*)this + 0x66c + slot * 2) == sound;
+}
+
+int Func_4e4610_4eb(int bytes, int rate, unsigned short channels); // 0x4e4610
+// the lengths and loop starts (ms) of the 300 sounds whose (slot, sound) pairs are in ids (300 slots,
+// then 300 sounds)
+// 0x4eb120
+void CUnk_4e9ad7::Func_4eb120(short* ids, short* lengths, short* loops) {
+    for (int i = 0; i < 300; i++) {
+        short slot = ids[i], sound = ids[i + 300];
+        char* sl;
+        short n;
+        if (slot < 0 || sound < 0 || *(short*)((sl = (char*)QD(0) + slot * 0x12d4) + 0x10) == -1
+            || ((n = *(short*)(sl + 0x12)) <= sound && n >= 0)) {
+            lengths[i] = -1;
+            loops[i] = -1;
+            continue;
+        }
+        int size;
+        if (sound == n - 1)
+            size = *(int*)((char*)QD(4) + 8 + *(short*)(sl + 0x10) * 0xc) - *(int*)(sl + sound * 0xc + 0x14);
+        else
+            size = *(int*)(sl + sound * 0xc + 0x20) - *(int*)(sl + sound * 0xc + 0x14);
+        short len = (short)Func_4e4610_4eb(size, *(unsigned short*)(sl + sound * 0xc + 0x1c), 1);
+        short loop;
+        sl = (char*)QD(0) + slot * 0x12d4;
+        if (*(int*)(sl + (sound * 3 + 6) * 4) == -1)
+            loop = -1;
+        else
+            loop = (short)Func_4e4610_4eb(*(int*)(sl + (sound * 3 + 6) * 4) * 2, *(unsigned short*)(sl + sound * 0xc + 0x1c), 1);
+        lengths[i] = len;
+        loops[i] = loop;
+    }
 }
 
 // AUDIO\CONFIG\BANKSLOT.DAT: slot count, then 0x12d4-byte slots; allocates the bank buffer
@@ -340,6 +726,50 @@ bool CUnk_4e9ad7::Func_4eb8f0() {
     operator delete(path);
     QB(0) = 1;
     return true;
+}
+
+#include "AEDataStream.h"
+void SetWorkDir_4eb9(const char* dir); // 0x548760
+// the data stream of track `track`: its pack file (AUDIO\STREAMS\, on the CD when +0x14), its offset
+// and size from the track table, the first 0x1f84 bytes (the header) read into +0x24, rewound
+// 0x4eb9c0
+CAEDataStream* CUnk_4e9ad7::Func_4eb9c0(unsigned track) {
+    if (track >= (unsigned)QD(4))
+        return 0;
+    char* t = (char*)QD(0xc) + track * 0xc;
+    unsigned pak = (unsigned char)t[0];
+    if (pak > (unsigned)QD(8))
+        return 0;
+    const char* name = (char*)QD(0x10) + pak * 0x10;
+    int len = !QB(0x14) ? lstrlenA(name) + 0x15 : lstrlenA(name) + 0x15 + lstrlenA((char*)QD(0x18));
+    char* path = (char*)operator new(len);
+    if (!QB(0x14))
+        lstrcpyA(path, "AUDIO\\STREAMS\\");
+    else {
+        lstrcpyA(path, (char*)QD(0x18));
+        lstrcatA(path, "AUDIO\\STREAMS\\");
+    }
+    lstrcatA(path, (char*)QD(0x10) + (unsigned char)((char*)QD(0xc) + track * 0xc)[0] * 0x10);
+    CAEDataStream* s = new CAEDataStream(track, path, *(unsigned*)((char*)QD(0xc) + 4 + track * 0xc),
+                                         *(unsigned*)((char*)QD(0xc) + 8 + track * 0xc) + 0x1f84, true);
+    SetWorkDir_4eb9("");
+    if (!s->Initialise()) {
+        if (s)
+            delete s;
+        return 0;
+    }
+    void* hdr = operator new(0x1f84);
+    s->FillBuffer(hdr, 0x1f84);
+    s->field_24 = hdr;
+    unsigned start = *(unsigned*)((char*)QD(0xc) + 4 + track * 0xc) + 0x1f84;
+    s->m_nStart = start;
+    s->m_nPos = start;
+    unsigned size = *(unsigned*)((char*)QD(0xc) + 8 + track * 0xc);
+    s->m_nSize = size;
+    if (size < start)
+        s->m_nPos = size;
+    s->Seek(0, 0);
+    return s;
 }
 
 // 0x4ebb80

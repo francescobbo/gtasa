@@ -27,6 +27,7 @@ public:
     DWORD WaitForThread();             // 0x4fa610
     bool Fade(void* buffer, float volume, int a2, int a3); // 0x4fa620: false = no fade started
     void SetVolume(void* buffer, float volume);            // 0x4fa860: dB, now; cancels a fade
+    void Func_4fa800(void* buffer);                        // 0x4fa800 (drops the buffer's fades)
 
     HANDLE        m_hThread;           // +0x0
     DWORD         m_nThreadId;         // +0x4

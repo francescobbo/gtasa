@@ -4,6 +4,13 @@
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include "Vector.h"
+// a drive target (0x1c): position, a radius (0x8ba1e0), an end time and two values (unit_6749a5.cpp)
+struct CDriveTarget_65f {
+    void* Func_676300(CVector* pos, int time, int a, int b); // 0x676300
+    void Func_676340();                                     // 0x676340 (empty dtor)
+    char data[0x1c];
+};
 class CUnk_65e5f0;
 void Func_4680f0(CUnk_65e5f0*); // 0x4680f0
 int Func_675820(int, int); // 0x675820
@@ -181,14 +188,133 @@ CTaskComplexScreamInCarThenLeave::~CTaskComplexScreamInCarThenLeave() {
     }
 }
 
+// 0x65fb50
+CTaskSimpleCarDrive::CTaskSimpleCarDrive(CReferenced* veh, int a1, int a2) {
+    field_8 = veh;
+    field_c = 0;
+    field_10 = 0;
+    field_14 = 0;
+    field_18 = 0;
+    field_1c = 0;
+    field_4c = 0;
+    field_50 = 0;
+    field_54 = 0;
+    field_58 = 0;
+    field_5c = (field_5c & 0xcb) | ((((char)a2 & 1) | 2) << 2);
+    if (field_8)
+        field_8->AddReference(&field_8);
+    char* src = (char*)a1;
+    if (src) {
+        void* m = ::operator new(0x1c);
+        CVector zero;
+        zero.x = zero.y = zero.z = 0.0f;
+        field_10 = m ? ((CDriveTarget_65f*)m)->Func_676300(&zero, 0, *(int*)(src + 0x14), *(int*)(src + 0x18)) : 0;
+    }
+    field_5c &= 0xfc;
+    field_44 = 0.0f;
+    field_3c = 0.0f;
+    field_40 = 0.0f;
+    field_20 = -1;
+}
+
 // 0x65fc40
 int CTaskSimpleCarDrive::GetTaskType() { return 709; }
+
+struct CAnimAssocView_65f { void Func_4d8e10(void* cb, int data); }; // 0x4d8e10 sets an anim's finish callback
+void Func_4db9e0_65f(void* assoc, void* data);          // 0x4db9e0 (the callback)
+struct CVehicleView_65f { void Func_70d1f0(int a); };   // 0x70d1f0
+// 0x65fc50
+CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
+    if (field_8)
+        field_8->RemoveReference(&field_8);
+    CDriveTarget_65f* t = (CDriveTarget_65f*)field_10;
+    if (t) {
+        t->Func_676340();
+        ::operator delete(t);
+        field_10 = 0;
+    }
+    if (field_5c & 0x20) {
+        ((CAnimAssocView_65f*)field_c)->Func_4d8e10((void*)Func_4db9e0_65f, 0);
+        if (field_8)
+            ((CVehicleView_65f*)field_8)->Func_70d1f0(1);
+    }
+}
 
 // 0x6601c0
 int CTaskComplexCarDrive::GetTaskType() { return 725; }
 
+// the vehicle's saved driving bytes put back, its reference dropped
+// 0x660240
+CTaskComplexCarDrive::~CTaskComplexCarDrive() {
+    CTaskComplexCarDriveWander* w = (CTaskComplexCarDriveWander*)this; // the fields every car drive task has
+    if (w->field_c) {
+        if (w->field_20) {
+            ((char*)w->field_c)[0x3b9] = w->field_1d;
+            ((char*)w->field_c)[0x3ba] = w->field_1e;
+            ((char*)w->field_c)[0x3d0] = w->field_1f;
+        }
+        if (w->field_c)
+            w->field_c->RemoveReference(&w->field_c);
+    }
+}
+
+// 0x6602d0
+void* CTaskComplexCarDrive::Vfunc13(void* ped) { return field_8; }
+
+// 0x6602e0
+void CTaskComplexCarDrive::Vfunc11() {
+    CTaskComplexCarDriveWander* w = (CTaskComplexCarDriveWander*)this;
+    char* v = (char*)w->field_c;
+    w->field_1d = v[0x3b9];
+    w->field_1e = v[0x3ba];
+    w->field_1f = v[0x3d0];
+    w->field_20 = 1;
+}
+
+// 0x660310
+CTaskComplexCarDriveWander::CTaskComplexCarDriveWander(CReferenced* veh, int style, float speed) {
+    field_10 = speed;
+    field_c = veh;
+    field_14 = -1;
+    field_18 = style;
+    field_1c = 1;
+    field_20 = 0;
+    if (field_c)
+        field_c->AddReference(&field_c);
+}
+
 // 0x660390
 int CTaskComplexCarDriveWander::GetTaskType() { return 711; }
+
+extern char g_9e0c02_660;             // 0x9e0c02
+void Func_4314d0_660(void* veh);      // 0x4314d0
+extern unsigned g_c0fd74_660;         // 0xc0fd74
+// the driving bytes saved, then (unless 0x9e0c02) the vehicle set to wander: status 3, the speed,
+// the driving style; its +0x428 bit 0x10 set unless +0x42d bit 2
+// 0x6603b0
+void CTaskComplexCarDriveWander::Vfunc11() {
+    char* v = (char*)field_c;
+    field_1d = v[0x3b9];
+    field_1e = v[0x3ba];
+    field_1f = v[0x3d0];
+    field_20 = 1;
+    if (!g_9e0c02_660) {
+        Func_4314d0_660(v);
+        v = (char*)field_c;
+        v[0x36] = (v[0x36] & 7) | 0x18;
+        ((char*)field_c)[0x3ba] = 1;
+        ((char*)field_c)[0x3d0] = (char)(int)field_10;
+        v = (char*)field_c;
+        *(float*)(v + 0x3c8) = (float)*(unsigned char*)(v + 0x3d0);
+        ((char*)field_c)[0x3b9] = (char)field_18;
+    }
+    v = (char*)field_c;
+    if (!(v[0x42d] & 2))
+        v[0x428] |= 0x10;
+    else
+        v[0x428] &= ~0x10;
+    *(unsigned*)((char*)field_c + 0x3ac) = g_c0fd74_660;
+}
 
 // 0x660540
 int CTaskComplexCarDriveMission::GetTaskType() { return 724; }
@@ -232,3 +358,6 @@ CTask* CTaskComplexLeaveCar::Clone() { return new CTaskComplexLeaveCar(field_c, 
 CTask* CTaskComplexEnterAnyCarAsDriver::Clone() { return new CTaskComplexEnterAnyCarAsDriver(); }
 
 // 0x667d30 target: ??_GCTaskComplexEnterAnyCarAsDriver@@UAEPAXI@Z
+
+// 0x666e10 target: ??_GCTaskSimpleCarDrive@@UAEPAXI@Z
+// 0x6679a0 target: ??_GCTaskComplexCarDriveWander@@UAEPAXI@Z

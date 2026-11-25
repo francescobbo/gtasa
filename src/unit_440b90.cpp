@@ -1,3 +1,4 @@
+#include "Matrix.h"
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
@@ -92,6 +93,36 @@ int CUnk_440b90::Func_440dd0(int a0) { return (int)this + a0 * 8; }
 
 // 0x440df0
 char Func_440df0() { return g_9e22a4 != 0; }
+
+// entry exit area test: the rect (+8 x0, +0xc y1, +0x10 x1, +0x14 y0) rotated by +0x1c about its centre, and
+// within 1 m of z (+0x18)
+struct CEntryExit_440 { bool IsInArea(const CVector* p); }; // 0x440e50
+// 0x440e50
+bool CEntryExit_440::IsInArea(const CVector* p) {
+    float* f = (float*)this;
+    if (f[7] != 0.0f) {
+        CMatrix m;
+        m.m_attached = 0;
+        m.m_ownsAttached = 0;
+        float cx = f[2] + (f[4] - f[2]) * 0.5;
+        float cy = (f[3] - f[5]) * 0.5 + f[5];
+        CVector d;
+        d.x = p->x - cx;
+        d.y = p->y - cy;
+        d.z = p->z - 0.0;
+        m.SetRotateZ(f[7]);
+        CVector t;
+        CVector* r = Func_5b3320(&t, &m, &d);
+        CVector q;
+        q.x = r->x + cx;
+        q.y = r->y + cy;
+        q.z = r->z + 0.0;
+        return f[2] <= q.x && q.x <= f[4] && f[5] <= q.y && q.y <= f[3] && fabs(p->z - f[6]) < 1.0f;
+    }
+    if (f[2] <= p->x && p->x <= f[4] && f[5] <= p->y && p->y <= f[3] && fabs(p->z - f[6]) < 1.0f)
+        return true;
+    return false;
+}
 
 // 0x441860
 bool CUnk_440b90_4::Func_441860(int a0) { return field_4[a0].free; }
@@ -487,5 +518,19 @@ int AddEntryExit_442610(float x, float y, float z, float angle, float w, float h
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_9145ec; // 0x9145ec
+struct CEntryExit3c_442 { char b[0x3c]; };
+struct CQuadTree_4428 { void DeleteItem(void* item); }; // 0x568630
+extern CQuadTree_4428* gEntryExitTree_4428; // 0x9e22a8
+extern ObjectPool<CEntryExit3c_442>* gEntryExitPool_442; // 0x9e22b0
+// deletes entry exit i (out of the quad tree, back to the pool) when in use
+// 0x4428b0
+void DeleteEntryExit_4428b0(int i) {
+    if ((signed char)*(char*)&gEntryExitPool_442->flags[i] < 0)
+        return;
+    CEntryExit3c_442* e = &gEntryExitPool_442->objects[i];
+    gEntryExitTree_4428->DeleteItem(e);
+    gEntryExitPool_442->Delete(e);
+}
+
 // 0x8992d0 target: ??__Eg_9e21f8@@YAXXZ
 float g_9e21f8 = g_9145ec * 10.0; // 0x9e21f8

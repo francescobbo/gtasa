@@ -127,6 +127,10 @@ public:
     CVector* GetBoundCentre(CVector* out); // 0x543cd0 (name as in unit_468550.cpp)
     char* GetColModel(); // 0x545010 a vehicle's own (0xcb9338) or the model's (+0x14)
     void Func_545cf0();                       // 0x545cf0 clump animation step
+    void Func_5434c0();                       // 0x5434c0 removes what 0x5430a0 set up for the 2d effects
+    void AttachToRwObject(void* rw, bool updateMatrix); // 0x5437b0 as CreateRwObject's setup for a given rw object
+    void DetachFromRwObject();                // 0x543890
+    char* Func_542d10(unsigned type, bool check); // 0x542d10 a random 2d effect of the type
     void GetOffset_542de0(CVector* out, CVector* v);     // 0x542de0 matrix (or simple transform) * v
     CVector* GetOffset_542e50(CVector* out, CVector* v); // 0x542e50 the same, returning out
     float GetDistanceFromCentreOfMassToBase(); // 0x546c30 deletes the rw object, drops an unused model (0x408cd0), sets the index
@@ -208,8 +212,9 @@ public:
     bool Func_5563b0(float f, void* colPoint); // 0x5563b0
     void Func_55b230(CEntity* other, void* colPoint, float* a, float* b); // 0x55b230
     void Func_5539e0(CVector f);     // 0x5539e0 (a move impulse)
+    void Func_554020(CVector f);     // 0x554020 (the same into the push move speed +0x5c)
     void Func_553b20(CVector f, CVector point, bool turn); // 0x553b20 (an impulse at a point)
-    CVector* Func_553ca0(CVector* out, CVector point); // 0x553ca0 the speed at a point (by value in the original)
+    CVector* Func_553ca0(CVector* out, CVector point); // 0x553ca0 the speed at a point (by value in the original; same ABI: hidden result pointer)
     void Func_554180(CVector f, CVector point); // 0x554180
     bool Func_5544e0(CEntity* other, void* colPoint, float* a); // 0x5544e0
     void Func_5593d0();              // 0x5593d0
@@ -221,6 +226,8 @@ public:
     void Func_5543a0(CEntity* e);    // 0x5543a0 remembers a collided entity
     void Func_5542f0();              // 0x5542f0 (instead of the physics step when standing still)
     void Func_553a40(CVector f, CVector point); // 0x553a40 (a turn impulse at a point)
+    bool Func_554c70(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force); // 0x554c70 spring force
+    bool Func_554da0(float damping, float speedLimit, CVector* normal, CVector* point, CVector* springDir); // 0x554da0 spring damping
     void Func_685fd0(CVector f, CVector point); // 0x685fd0 0x553a40 with copies of both (unit_685fca.cpp)
     void Func_553dd0();              // 0x553dd0
     virtual void Add(); // 0x555980
@@ -422,6 +429,7 @@ public:
     unsigned char Func_602970();      // 0x602970 the current weapon's skill
     void Func_603e00(float a0);       // 0x603e00
     bool Func_5fbea0();               // 0x5fbea0 (members failing it leave their group)
+    void Func_5fba40();               // 0x5fba40 (after a heading change)
     bool IsPlayer();                  // 0x5fb9a0 m_pedType 0 or 1 (name from behaviour)
     void Func_604310();               // 0x604310 (when +0xfc is set, 0x68eae0)
     int Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio
@@ -525,6 +533,9 @@ public:
 class CPlayerPed : public CPed { // vtable 0x8b7eb4
 public:
     CPlayerPed(int playerIndex, bool groupMember); // 0x62aad0
+    virtual void Vfunc10(); // 0x62c1a0 (ProcessControl-like; name unproven)
+    virtual void Vfunc24(); // 0x5f1500
+    virtual void Vfunc25(); // 0x5f03f0
     virtual void Vfunc23(); // 0x626010
     void SetInitialState(bool groupMember); // 0x629e50
     void Func_626cd0();                     // 0x626cd0
@@ -532,12 +543,15 @@ public:
     void Func_626880();                     // 0x626880
     void Func_6275f0();                     // 0x6275f0
     void Func_626b60(int a0);               // 0x626b60
+    void Func_62a550(void* pad);            // 0x62a550 the group recruit / disband buttons
+    void Func_62adb0(void* pad);            // 0x62adb0 weapon switching
+    void Func_628270(int type);             // 0x628270 the change to a new weapon type
 };
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
     CVehicle(unsigned char createdBy); // 0x710170
-    void Func_70b3a0(CPed* p);          // 0x70b3a0
+    bool Func_70b3a0(CPed* p);          // 0x70b3a0
     void Func_70b4e0(CPed* p, int seat); // 0x70b4e0
     void Func_70d1d0(unsigned char n);   // 0x70d1d0
     void Func_70b6c0(CPed* p);          // 0x70b6c0
@@ -599,8 +613,8 @@ public:
     virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6f1190
     virtual void Vfunc57(int a0); // 0x70bff0
     virtual void Vfunc58(int a0); // 0x70c130
-    virtual void Vfunc59(int a0, int a1, int a2); // 0x719df0
-    virtual void Vfunc60(int a0, int a1, int a2); // 0x719e60
+    virtual bool Vfunc59(int a0, int a1, int a2); // 0x719df0 (returns al)
+    virtual bool Vfunc60(int a0, int a1, int a2); // 0x719e60 (returns al)
     virtual bool Vfunc61(int a0, int a1); // 0x6e3fc0
     virtual bool Vfunc62(); // 0x6e3fd0
     virtual float Vfunc63(int a0); // 0x70dfb0
@@ -648,8 +662,8 @@ public:
     virtual void Vfunc54(); // 0x6d14e0
     virtual int Vfunc55(); // 0x6d41a0
     virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6d5600
-    virtual void Vfunc59(int a0, int a1, int a2); // 0x6dd8f0
-    virtual void Vfunc60(int a0, int a1, int a2); // 0x6dd960
+    virtual bool Vfunc59(int a0, int a1, int a2); // 0x6dd8f0
+    virtual bool Vfunc60(int a0, int a1, int a2); // 0x6dd960
     virtual bool Vfunc61(int a0, int a1); // 0x6e2a70
     virtual bool Vfunc62(); // 0x6d2150
     virtual float Vfunc63(int a0); // 0x6d3f50
@@ -666,6 +680,7 @@ public:
     bool Func_6cef60(float a0); // 0x6cef60
     void Func_6d1620();     // 0x6d1620
     void Func_6d17f0();     // 0x6d17f0
+    void Func_6d1950(float a0); // 0x6d1950 nitro effects
     void Func_6d1c20(int a0); // 0x6d1c20
     void Func_6d1ea0();     // 0x6d1ea0
     void Func_6d2c90(int a0, int a1, float steer, CVector* speeds, CVector* points, float traction, float accel, float brake, char a8); // 0x6d2c90 one axle
@@ -673,11 +688,13 @@ public:
     void Func_6d4cc0(CVector* pos, float imp, int weapon); // 0x6d4cc0
     void Func_6d5000(char a0); // 0x6d5000
     void Func_6d6d70();     // 0x6d6d70
+    void Func_6d6d70_water(CVector* point, CVector* force); // the in-water part of 0x6d6d70 (no address of its own)
     void Func_6d77c0();     // 0x6d77c0
     void Func_6dcef0();     // 0x6dcef0
     // called from slot 66 (0x6e2e00)
     void Func_6d2890(int* flags); // 0x6d2890
     void Func_6dc660();     // 0x6dc660
+    short Func_6e2640(void* list); // 0x6e2640
     short Func_6e2c30();    // 0x6e2c30
 };
 

@@ -46,6 +46,8 @@ struct CRunningScript {
     void AddToList(CRunningScript** head);                // 0x469c90
     void Shutdown();                                      // 0x46abf0
     void UpdateCompareFlag(char flag);                    // 0x48af00
+    void LocateCharCommand(int command);                  // 0x48c2f0
+    void LocateCharObjectCommand(int command);            // 0x48cd30
     char ProcessCommands0To99(int command);               // 0x46af70
     char ProcessCommands2600To2699(int command);
     char ProcessCommands2500To2599(int command);

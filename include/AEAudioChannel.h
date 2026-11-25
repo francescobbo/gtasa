@@ -13,20 +13,22 @@ public:
     CAEAudioChannel(IDirectSound8* ds, short index, int rate, unsigned short bits); // 0x4e1ae0
     virtual ~CAEAudioChannel(); // slot 0: scalar deleting dtor 0x4e1e80
     virtual void Service() = 0;     // slot 1: per-tick update (streaming: state machine + refill)
-    virtual void Vfunc2() = 0;
+    virtual bool Vfunc2() = 0;     // slot 2: playing (or about to)
     virtual int  GetPlayTime() = 0; // slot 3: ms
     virtual int  GetLength() = 0;   // slot 4: ms
     virtual void Play(int a0, int a1, float a2) = 0; // slot 5: rewinds, Play(DSBPLAY_LOOPING) (0x4fd740)
     virtual void Vfunc6() = 0;
     virtual void Stop() = 0;        // slot 7: fade to -100 dB, then IDirectSoundBuffer::Stop
     virtual void SetVolume(float volume); // slot 8, 0x4e1ee0: dB; jumps over 60 dB on a playing buffer are faded
-    virtual void Vfunc9(int a0); // 0x4e1fa0
+    virtual void Vfunc9(float speed); // 0x4e1fa0 frequency = base * speed; 0 pauses (fade out, Stop), else resumes a paused buffer
     void SetFrequency(unsigned short freq); // 0x4e1cf0
     void SetPosition(struct CVector* pos);  // 0x4e1bb0 IDirectSound3DBuffer::SetPosition (deferred)
     DWORD GetCurrentPosition();             // 0x4e1c10 IDirectSoundBuffer::GetCurrentPosition (play cursor)
     int Func_4e1c40(int bytes);             // 0x4e1c40 0x4e4540(bytes, rate, channels)
     int Func_4e1c60(int ms);                // 0x4e1c60 0x4e45a0(ms, rate, channels)
     void Func_4e1cc0(unsigned short freq);  // 0x4e1cc0 buffer frequency unless already set
+    bool Func_4e1d20(char type, int level); // 0x4e1d20 the EAX environment
+    void Func_4e1dd0(bool on);              // 0x4e1dd0 (an EAX property on the buffer)
     bool IsPlaying(); // 0x4e1c00: m_nBufferStatus & DSBSTATUS_PLAYING
     void RestoreBuffer(); // 0x4e1c80
     void UpdateStatus(); // 0x4e1e50: GetStatus into m_nBufferStatus, restores a lost buffer
@@ -66,13 +68,13 @@ public:
     CAEStreamingChannel(IDirectSound8* ds, short index); // 0x4fd1c0
     ~CAEStreamingChannel(); // slot 0: scalar deleting dtor 0x4fe310
     void Service(); // 0x4fdff0
-    void Vfunc2(); // 0x4fda70
+    bool Vfunc2(); // 0x4fda70
     int  GetPlayTime(); // 0x4fd3e0
     int  GetLength(); // 0x4fd230
     void Play(int a0, int a1, float a2); // 0x4fd740
     void Vfunc6(); // 0x4fd220
     void Stop(); // 0x4fdc30
-    void Vfunc9(int a0); // 0x4fda90
+    void Vfunc9(float speed); // 0x4fda90
     bool Initialise(); // 0x4fdd80
     void CreateSilenceBuffer(); // 0x4fd680
     int  GetStreamID(); // 0x4fd440
@@ -80,9 +82,12 @@ public:
     int  UpdatePlayTime(); // 0x4fd250
     void SetNextStream(CAEStreamingDecoder* next); // 0x4fd7e0: deletes the previous next decoder
     void Func_4fda20(); // 0x4fda20
+    void Func_4fd960(char a0, float a1); // 0x4fd960
     void Func_4fde60(CAEStreamingDecoder* decoder, int a1, int a2); // 0x4fde60
     unsigned FillBuffer(void* buf, unsigned size); // 0x4fd830: from the decoder
     void FadeOutAndStop(); // 0x4fdbe0
+    bool Func_4fd500(); // 0x4fd500 (adds the EQ effects)
+    void Func_4fd630(); // 0x4fd630 (removes them)
 
     unsigned char        field_60;          // +0x60 set once the buffer is created
     unsigned char        field_61;          // +0x61 Play() a1 & 1
@@ -111,12 +116,13 @@ public:
     CAEStaticChannel(IDirectSound8* ds, short index, bool hw3d, int rate, unsigned short bits); // 0x4fcb00
     ~CAEStaticChannel(); // slot 0: scalar deleting dtor 0x4fd190
     void Service(); // 0x4fcfe0
-    void Vfunc2(); // 0x4fd0c0
+    bool Vfunc2(); // 0x4fd0c0
     int  GetPlayTime(); // 0x4fd0e0
     int  GetLength(); // 0x4fd110
     void Play(int a0, int a1, float a2); // 0x4fcbd0
     void Vfunc6(); // 0x4fcf50
     void Stop(); // 0x4fd120
+    bool Func_4fcc40(void* data, unsigned size, short a3, short a4, short loopStart, unsigned short rate); // 0x4fcc40 (new buffer from the sample data; loopStart -1: no loop)
 
     unsigned char field_60; // +0x60
     char          pad_61;

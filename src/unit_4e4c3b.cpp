@@ -10,6 +10,7 @@ public:
     char Func_4e6720();
     void Func_4e5230(unsigned char a0, short a1);
     char Func_4e6730();
+    unsigned short Func_4e51d0(unsigned char k); // 0x4e51d0
     char pad_0[0x8];
     int field_8; // +0x8
     char pad_c[0x70];
@@ -18,20 +19,244 @@ public:
 
 class CUnk_4e20f2 { // placeholder: class unknown
 public:
-    int Func_4e2d70(unsigned short, int, float); // 0x4e2d70
+    void Func_4e2d70(short bank, unsigned short i, float v); // 0x4e2d70
+    void Func_4e39c0();                                      // 0x4e39c0
+    void Func_4e3a60(short bank, unsigned short i, short v); // 0x4e3a60
+    void Func_4e2c50(short bank, unsigned short i, float v, int a3); // 0x4e2c50
+    void Func_4e33b0();                                      // 0x4e33b0
+    int Func_4e33f0();                                       // 0x4e33f0
+    int Func_4e3410();                                       // 0x4e3410
+    void Func_4e3380(int a0, int a1, int a2, char a3, int a4, int a5); // 0x4e3380
+    void Func_4e33c0();                                      // 0x4e33c0
+    void Func_4e2cf0(short bank, unsigned short i);          // 0x4e2cf0
 };
 
 class CUnk_4e4c3b_2 { // placeholder: class unknown (row 0x4e4c3b)
 public:
-    int Func_4e67d0();
+    void Func_4e67d0();
+    void Func_4e66e0();            // 0x4e66e0
+    void Func_4e66f0();            // 0x4e66f0
+    void Func_4e6780();            // 0x4e6780
+    void Func_4e6820(int streamState); // 0x4e6820
     char pad_0[0x1];
     char field_1; // +0x1
     char pad_2[0x2];
     unsigned short field_4; // +0x4
 };
 
+extern char gTable_91da18[]; // 0x91da18 (0x10 per entry: min / max int)
+int Func_4e4240_4e5(int lo, int hi); // 0x4e4240
+// a random sound of the range for kind k (0x91da18), not the one played last (+0x7c)
+// 0x4e51d0
+unsigned short CUnk_4e4c3b::Func_4e51d0(unsigned char k) {
+    int* r = (int*)(gTable_91da18 + k * 0x10);
+    if (r[0] == r[1])
+        return (unsigned short)r[0];
+    unsigned v;
+    do
+        v = Func_4e4240_4e5(r[0], r[1]);
+    while ((short)v == field_7c[k]);
+    return (unsigned short)v;
+}
+
 // 0x4e5230
 void CUnk_4e4c3b::Func_4e5230(unsigned char a0, short a1) { field_7c[a0] = a1; }
+
+// ---- the collision audio entity's report (audio bring-up)
+class CEntity;
+struct CSurfaces_4e6 { int Func_576df0(int surf); };    // 0x576df0 (the surface's audio class)
+extern CSurfaces_4e6 gSurfaces_4e6;                      // 0xc0c750
+struct CEntPhys_4e6 { int Func_4e4770(); };             // 0x4e4770 (vehicle, ped or object)
+struct CAEHw_4e6 { bool Func_4e2cd0(int bank, int slot); }; // 0x4e2cd0
+extern CAEHw_4e6 gAEHardware_4e6;                        // 0xbd6f60
+extern unsigned short gModelA_940000;                    // 0x940000
+extern unsigned short gModelB_940008;                    // 0x940008
+extern unsigned short gModelC_93ff7c;                    // 0x93ff7c
+extern unsigned short gModelD_94000c;                    // 0x94000c
+extern unsigned gTimeInMs_4e6;                           // 0xc0fd74
+struct CAECollision_4e6 {
+    void Func_4e6280(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, void* cp, float* n, float impulse,
+                     float vol, bool x, bool y);
+    void Func_4e5940(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, float impulse, void* cp); // 0x4e5940
+    char Func_4e50a0(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, int* slot);          // 0x4e50a0
+    void Func_4e4d10(void* sound, void* other, int c, unsigned char d, unsigned char e, float impulse, void* cp,
+                     bool y);                                                                      // 0x4e4d10
+    void Func_4e5c00(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, float impulse, void* cp, bool y); // 0x4e5c00
+    void Func_4e5250(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, void* sound, int c); // 0x4e5250
+    char d[0x400];
+};
+// a collision sound between a and b: special surfaces by model (vehicles by type and the normal), then a new
+// one-shot (0x4e5940, x), a continuing scrape / roll (0x4e50a0 finds the slot; its timeout +100 ms)
+// 0x4e6280
+void CAECollision_4e6::Func_4e6280(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, void* cp, float* n,
+                                   float impulse, float vol, bool x, bool y) {
+    if (!gAEHardware_4e6.Func_4e2cd0(0x27, 2) || *(int*)(d + 0x204) == 300 || !(0.0f < vol))
+        return;
+    for (int i = 0; i < 2; i++) {
+        char* e = (char*)(i == 0 ? a : b);
+        char* o = (char*)(i == 0 ? b : a);
+        unsigned char* mine = i == 0 ? &sA : &sB;
+        if ((e[0x36] & 7) == 2) {
+            if (o && (o[0x36] & 7) == 1 && n) {
+                float* m = *(float**)(e + 0x14);
+                if (m[9] * n[1] + n[0] * m[8] + m[10] * n[2] > 0.6f && *(int*)(e + 0x594) != 10) {
+                    if (gSurfaces_4e6.Func_576df0(i == 0 ? sB : sA) != 1) {
+                        *mine = 0x43;
+                        continue;
+                    }
+                }
+            }
+            *mine = *(int*)(e + 0x594) == 10 ? 0xbc : 0x3f;
+            continue;
+        }
+        short m = *(short*)(e + 0x22);
+        if (m == 0x158)
+            *mine = 0x2d;
+        else if (m == 0x16b)
+            *mine = 0xbe;
+        else if (m == 0x156 || m == 0x16c || m == 0x157)
+            *mine = 0xbf;
+        else if ((int)m == gModelA_940000)
+            *mine = 0xc1;
+        else if ((int)m == gModelB_940008)
+            *mine = 0xc2;
+        else if ((int)m == gModelC_93ff7c)
+            *mine = 0xaf;
+        else if ((int)m == gModelD_94000c)
+            *mine = 0x2b;
+        else if (((CEntPhys_4e6*)e)->Func_4e4770() && (e[0x40] & 0x80))
+            *mine = 0xc0;
+    }
+    if (x) {
+        Func_4e5940(a, b, sA, sB, impulse, cp);
+        return;
+    }
+    int slot;
+    char r = Func_4e50a0(a, b, sA, sB, &slot);
+    if (!y) {
+        if (r == 1) {
+            Func_4e5c00(a, b, sA, sB, impulse, cp, false);
+            return;
+        }
+        if (r != 2) {
+            Func_4e5940(a, b, sA, sB, impulse, cp);
+            return;
+        }
+    } else if (r != 2) {
+        Func_4e5c00(a, b, sA, sB, impulse, cp, y);
+        return;
+    }
+    char* t = d + slot * 0x14;
+    *(unsigned*)(t + 0x214) = gTimeInMs_4e6 + 100;
+    if (*(void**)(t + 0x210))
+        Func_4e4d10(*(void**)(t + 0x210), *(void**)(t + 0x208), *(int*)(t + 0x20c), (unsigned char)t[0x219],
+                    (unsigned char)t[0x21a], impulse, cp, y);
+}
+
+// the slot (of 300 at +0x208, 0x14 each: the two entities, the sound, a time, a state byte +0x10) for the
+// pair a / b; the state of the last slot of the pair seen (2: a playing scrape), 0 for none
+// 0x4e50a0
+char CAECollision_4e6::Func_4e50a0(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, int* slot) {
+    char r = 0;
+    int i;
+    for (i = 0; i < 300; i++) {
+        char* t = d + 0x208 + i * 0x14;
+        CEntity* e1 = *(CEntity**)t;
+        CEntity* e2 = *(CEntity**)(t + 4);
+        if ((e1 == a && e2 == b) || (e1 == b && e2 == a)) {
+            r = t[0x10];
+            if (r == 2)
+                break;
+        }
+    }
+    *slot = i;
+    return r;
+}
+
+#include "AESound.h"
+#include <math.h>
+extern int gCollisionTable_91da20[][4];   // 0x91da20 per surface class: +0 max play time, +4 hardness
+extern signed char* gFrontendVolumes_4e5; // 0xc5d0fc
+// a one-shot collision sound for each side of the pair (bank slot 2, or 0x1d for the special classes
+// 0xc0-0xc2): volume and play time from the other side's hardness and the impulse
+// 0x4e5940
+void CAECollision_4e6::Func_4e5940(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, float impulse,
+                                   void* cp) {
+    CAESound_4fb s;
+    for (int i = 0; i < 2; i++) {
+        int slotBank = 2;
+        CEntity *first, *second;
+        unsigned char me, other;
+        if (i == 0) {
+            first = a;
+            second = b;
+            me = sA;
+            other = sB;
+        } else {
+            second = a;
+            first = b;
+            me = sB;
+            other = sA;
+        }
+        if (me >= 0xc3)
+            continue;
+        if (me == 0xc0) {
+            if (other != 0xc0)
+                break;
+            slotBank = 0x1d;
+            if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x128, 0x1d))
+                break;
+            impulse = (float)(impulse * 5.0);
+        } else {
+            if (other == 0xc0)
+                break;
+            if (me == 0xc1 || me == 0xc2) {
+                slotBank = 0x1d;
+                if (!gAudioHardware_bd6f60.IsSoundBankLoaded(me == 0xc1 ? 0xa0 : 0xe2, 0x1d))
+                    break;
+            }
+        }
+        unsigned short sfx = ((CUnk_4e4c3b*)this)->Func_4e51d0(me);
+        if (sfx == 0xffff)
+            continue;
+        float v = (float)(gCollisionTable_91da20[other][1] * impulse / 100.0);
+        if (me == 0xbc && other == 0x3e)
+            v = (float)(v * 10.0);
+        short k = (short)(int)floor((double)(float)(v * 500.0));
+        if (k > 100)
+            k = 100;
+        unsigned short t = (unsigned short)(100 - k);
+        if ((short)t >= 100)
+            continue;
+        float vol = (float)((float)gFrontendVolumes_4e5[0x74] - 3.0);
+        int maxT = gCollisionTable_91da20[me][0];
+        if ((short)t > maxT) {
+            float f = (float)(100 - (short)t) / (float)(100 - maxT);
+            vol = (float)(log10f(f) * 20.0 + vol);
+            t = (unsigned short)maxT;
+        }
+        if (!(vol > -100.0))
+            continue;
+        float* p = (float*)cp;
+        s.Initialise((short)slotBank, sfx, this, p[0], p[1], p[2], vol, 2.0f, 1.0f, 1.0f, 0, 0x424, 0.02f, t);
+        CAESound_4fb* r = gSoundManager_bf2278.RequestNewSound(&s);
+        *(short*)(d + 0x7c + me * 2) = sfx;
+        if (r)
+            Func_4e5250(first, second, sA, sB, r, 1);
+    }
+}
+
+// 0x4e66e0
+void CUnk_4e4c3b_2::Func_4e66e0() { *(short*)this = 1; }
+
+// a playing (or starting) track is asked to stop (state 4)
+// 0x4e66f0
+void CUnk_4e4c3b_2::Func_4e66f0() {
+    int& st = *(int*)((char*)this + 8);
+    if (st == 0 || st == 1 || st == 2 || st == 3)
+        st = 4;
+    *(short*)this = 0;
+}
 
 // 0x4e6720
 char CUnk_4e4c3b::Func_4e6720() { return field_8 != 8; }
@@ -56,15 +281,82 @@ char CUnk_4e4c3b::Func_4e6730() {
     }
 }
 
+// the track starts sounding: the stream channel at full speed (0x4e39c0), its flags 0x27, -3 dB
+// 0x4e6780
+void CUnk_4e4c3b_2::Func_4e6780() {
+    g_bd6f60.Func_4e39c0();
+    g_bd6f60.Func_4e3a60(field_4, 0, 0x27);
+    g_bd6f60.Func_4e2c50(field_4, 0, -3.0f, 0);
+    g_bd6f60.Func_4e33b0();
+}
+
 // 0x4e67d0
-int CUnk_4e4c3b_2::Func_4e67d0() {
-    return g_bd6f60.Func_4e2d70(field_4, 0, (!g_c0fd3a && !g_c0fd39 && !field_1) ? 1.0f : 0.0f);
+void CUnk_4e4c3b_2::Func_4e67d0() {
+    g_bd6f60.Func_4e2d70(field_4, 0, (!g_c0fd3a && !g_c0fd39 && !field_1) ? 1.0f : 0.0f);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_91da0c; // 0x91da0c
+// the track's state machine (+8): 0 asks the hardware to play track +0xc (start +0x14, flag +0x1c),
+// 1 waits for the stream to report ready (-2), 2 waits for the go (+0), 3 plays (speed by pause),
+// 4 / 6 stop, 5 stops the channel, 7 waits for the stream to end (-6), 8 done; +0x28 the stream
+// state, +0x2c the active track, +0x24 the play time
+extern int g_91e6c0;  // 0x91e6c0 (the stream state of the last call)
+// 0x4e6820
+void CUnk_4e4c3b_2::Func_4e6820(int streamState) {
+    char* d = (char*)this;
+    int& st = *(int*)(d + 8);
+    g_91e6c0 = *(int*)(d + 0x28);
+    *(int*)(d + 0x28) = streamState;
+    *(int*)(d + 0x2c) = g_bd6f60.Func_4e33f0();
+    *(int*)(d + 0x24) = g_bd6f60.Func_4e3410();
+    switch (st) {
+    case 0:
+        g_bd6f60.Func_4e3380(*(int*)(d + 0xc), -1, *(int*)(d + 0x14), d[0x1c], 0, 0);
+        st = 1;
+        return;
+    case 1:
+        if (*(int*)(d + 0x28) == -2)
+            st = 2;
+        return;
+    case 2:
+        if (d[0]) {
+            Func_4e6780();
+            st = 3;
+            d[0] = 0;
+        }
+        return;
+    case 3:
+        Func_4e67d0();
+        if (*(int*)(d + 0x28) != -6)
+            return;
+        break;
+    case 4:
+    case 6:
+        g_bd6f60.Func_4e33c0();
+        st = 7;
+        return;
+    case 5:
+        g_bd6f60.Func_4e2cf0(*(short*)(d + 4), 0);
+        st = 6;
+        return;
+    case 7: {
+        int s = *(int*)(d + 0x28);
+        if (s != -6) {
+            if (s == -2 || s == -7)
+                g_bd6f60.Func_4e33c0();
+            return;
+        }
+        break;
+    }
+    default:
+        return;
+    }
+    st = 8;
+}
+
 // 0x899e60 target: ??__Eg_bd8938@@YAXXZ
 float g_bd8938 = g_91da0c * 10.0; // 0xbd8938
 extern float g_91e654; // 0x91e654

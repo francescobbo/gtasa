@@ -59,7 +59,9 @@ void Func_458e20() {
 }
 
 extern int gList_9f0040[20]; // 0x9f0040
-extern unsigned short gModel_93fe48_458, gModel_93fe50_458, gModel_93fe44_458; // 0x93fe48, 0x93fe50, 0x93fe44
+extern unsigned short gModel_93fe48_458; // 0x93fe48
+extern unsigned short gModel_93fe50_458; // 0x93fe50
+extern unsigned short gModel_93fe44_458; // 0x93fe44
 struct CModelInfoV_458 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual char GetModelType(); };
 extern CModelInfoV_458* gModelInfos_458[20000]; // 0xb12818
 // the weapon type of a pickup model: 0x30 for 0x93fe48 / 0x93fe44, 0x2f for 0x93fe50 / 0x172, a weapon
@@ -173,6 +175,65 @@ bool CPickup_459::IsHidden() {
     if (Func_444000_4590() && !Func_76dd30_4590(Func_458ee0_4590(model)))
         return true;
     return false;
+}
+
+// queued pickup texts (0x24 each at 0x9f0098, count 0x9f0090): position, scale, colour, flags (bit 1:
+// text is a key with numbers), a money value or a text
+struct CPickupText_459 { float x, y, pad8, w, h; unsigned char r, g, b, a; unsigned char flags, pad[3]; int value; const char* text; };
+extern CPickupText_459 gPickupTexts_9f0098[]; // 0x9f0098
+extern unsigned short gNumPickupTexts_9f0090; // 0x9f0090
+extern char gTextBuf_bfe9b0[];                // 0xbfe9b0
+extern unsigned short gGxtBuf_ca7c48[];       // 0xca7c48
+extern int gScreenWidth_ca3db0;               // 0xca3db0
+void InsertNumbersInString_459(const char* s, int a, int b, int c, int d, int e, int f, unsigned short* out); // 0x6cb9c0
+void AsciiToGxt_459(const char* s, unsigned short* out); // 0x735c40
+void Font_736e80(int a);           // 0x736e80
+void Font_736e90(int a, int b);    // 0x736e90
+void FontSetScale_459(float w, float h); // 0x736c00
+void Font_736ef0(int a);           // 0x736ef0
+void Font_736d80(float a);         // 0x736d80
+struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
+void FontSetColor_459(CRGBA_72f340 c); // 0x736ca0
+void Font_736d30(int a);           // 0x736d30
+void FontPrintString_459(float x, float y, const unsigned short* s); // 0x738180
+// draws and clears the queued pickup texts ("$value" for money)
+// 0x4593a0
+void RenderPickupTexts_4593a0() {
+    if (!gNumPickupTexts_9f0090)
+        return;
+    for (short i = 0; i < gNumPickupTexts_9f0090; i++) {
+        CPickupText_459* t = &gPickupTexts_9f0098[i];
+        const unsigned short* s;
+        if (t->value) {
+            sprintf(gTextBuf_bfe9b0, "$%d", t->value);
+            AsciiToGxt_459(gTextBuf_bfe9b0, gGxtBuf_ca7c48);
+            s = gGxtBuf_ca7c48;
+        } else {
+            if (!t->text)
+                continue;
+            if (t->flags & 2) {
+                InsertNumbersInString_459(t->text, 0, 0, 0, 0, 0, 0, gGxtBuf_ca7c48);
+                s = gGxtBuf_ca7c48;
+            } else
+                s = (const unsigned short*)t->text;
+        }
+        Font_736e80(1);
+        Font_736e90(0, 0);
+        float lim = (float)(gScreenWidth_ca3db0 / 640);
+        float h = t->h / 30.0;
+        if (lim < h)
+            h = lim;
+        float w = t->w / 30.0;
+        if (lim < w)
+            w = lim;
+        FontSetScale_459(w, h);
+        Font_736ef0(0);
+        Font_736d80((float)gScreenWidth_ca3db0);
+        FontSetColor_459(CRGBA_72f340(t->r, t->g, t->b, t->a));
+        Font_736d30(3);
+        FontPrintString_459(t->x, t->y, s);
+    }
+    gNumPickupTexts_9f0090 = 0;
 }
 
 // 0x459680
@@ -1042,6 +1103,90 @@ void Func_45e7f0() {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_914864; // 0x914864
+// car recording playback (16 slots): active 0x9f50f0, paused 0x9f50c0, time frozen 0x9f50d0, looped 0x9f50e0,
+// speed 0x9f5100, time 0x9f5140, buffer 0x9f5200 / size 0x9f5180 / offset 0x9f51c0, vehicle 0x9f5240;
+// frames are 0x20 bytes with the time (ms) at +0
+extern char gRecActive_9f50f0[16], gRecPaused_9f50c0[16], gRecTimeFrozen_9f50d0[16], gRecLooped_9f50e0[16];
+extern float gRecSpeed_9f5100[16], gRecTime_9f5140[16];
+extern char* gRecBuffer_9f5200[16];
+extern int gRecSize_9f5180[16], gRecOffset_9f51c0[16];
+extern char* gRecVehicle_9f5240[16];
+extern unsigned gPrevTimeInMs_45e, gTimeInMs_45e; // 0xc0fd60 (the previous frame's), 0xc0fd74
+void StopPlayback_45dd00(int slot);               // 0x45dd00
+void StopPlaybackOfVehicle_45e9c0(char* v);       // 0x45e9c0
+void RestoreFrame_45e0c0(char* v, char* frame, int a); // 0x45e0c0
+void InterpolateFrame_45e1b0(char* v, char* frame, float t); // 0x45e1b0
+struct CVehicleRec_45e {
+    void Func_706f90();       // 0x706f90 (trains)
+    void Func_553530();       // 0x553530
+    void UpdateRW();          // 0x449e50
+    void UpdateRwFrame();     // 0x542460
+};
+void Func_706960_45e(CVector pos, float r, char* v, int a); // 0x706960
+// 0x45ec20
+void UpdateCarRecordings_45ec20() {
+    if (gReplayMode_45d == 1)
+        return;
+    for (int i = 0; i < 16; i++) {
+        if (!gRecActive_9f50f0[i])
+            continue;
+        char* v = gRecVehicle_9f5240[i];
+        if (!v || (*(unsigned*)(v + 0x40) & 0x20000000)) {
+            StopPlayback_45dd00(i);
+            continue;
+        }
+        if (gRecPaused_9f50c0[i])
+            continue;
+        if (!gRecTimeFrozen_9f50d0[i]) {
+            float dt = (float)(gTimeInMs_45e - gPrevTimeInMs_45e);
+            if (500.0 < dt * gRecSpeed_9f5100[i] * 0.25)
+                printf("That's a really big step\n");
+            dt = (float)(gTimeInMs_45e - gPrevTimeInMs_45e);
+            gRecTime_9f5140[i] = dt * gRecSpeed_9f5100[i] * 0.25 + gRecTime_9f5140[i];
+        }
+        char* base = gRecBuffer_9f5200[i];
+        char* f = base + gRecOffset_9f51c0[i];
+        char* next = f + 0x20;
+        if ((float)*(unsigned*)next < gRecTime_9f5140[i])
+            do {
+                if (base + gRecSize_9f5180[i] <= next)
+                    break;
+                gRecOffset_9f51c0[i] += 0x20;
+                next += 0x20;
+                f += 0x20;
+            } while ((float)*(unsigned*)next < gRecTime_9f5140[i]);
+        if (gRecTime_9f5140[i] < (float)*(unsigned*)f)
+            do {
+                if (f <= base)
+                    break;
+                gRecOffset_9f51c0[i] -= 0x20;
+                f -= 0x20;
+                next -= 0x20;
+            } while (gRecTime_9f5140[i] < (float)*(unsigned*)f);
+        if (next < base + gRecSize_9f5180[i]) {
+            RestoreFrame_45e0c0(v, f, 0);
+            unsigned t0 = *(unsigned*)f;
+            float t = (float)((gRecTime_9f5140[i] - (float)t0) / (float)(*(unsigned*)next - t0));
+            InterpolateFrame_45e1b0(gRecVehicle_9f5240[i], next, t);
+            v = gRecVehicle_9f5240[i];
+            if (*(int*)(v + 0x594) == 6)
+                ((CVehicleRec_45e*)v)->Func_706f90();
+            ((void (__thiscall*)(char*, int))(*(void***)gRecVehicle_9f5240[i])[0x5c / 4])(gRecVehicle_9f5240[i], 0);
+            ((CVehicleRec_45e*)gRecVehicle_9f5240[i])->Func_553530();
+            ((CVehicleRec_45e*)gRecVehicle_9f5240[i])->UpdateRW();
+            ((CVehicleRec_45e*)gRecVehicle_9f5240[i])->UpdateRwFrame();
+            v = gRecVehicle_9f5240[i];
+            CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+            Func_706960_45e(*p, 5.0f, v, 1);
+        } else if (!gRecLooped_9f50e0[i])
+            StopPlaybackOfVehicle_45e9c0(gRecVehicle_9f5240[i]);
+        else {
+            gRecOffset_9f51c0[i] = 0;
+            gRecTime_9f5140[i] = 0.0f;
+        }
+    }
+}
+
 // 0x8994b0 target: ??__Eg_9ef5f8@@YAXXZ
 float g_9ef5f8 = g_914864 * 10.0; // 0x9ef5f8
 extern float g_914a94; // 0x914a94

@@ -104,7 +104,33 @@ bool CVehicle_70b::Func_70b0a0(char* mi) {
     return true;
 }
 
-void Func_631570_70b(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
+struct CVehicle_70b1 { bool Func_70b150(); };
+// whether the vehicle takes a new occupant: not while +0x485 / +0x487, the driver and passengers (when
+// any) not dead (+0x484 2) and of ped types 0x32 / 0x37, and +0x4a4 not 2 or 4
+// 0x70b150
+bool CVehicle_70b1::Func_70b150() {
+    char* v = (char*)this;
+    if (v[0x485] || v[0x487])
+        return false;
+    char* d = *(char**)(v + 0x460);
+    if (d && (d[0x484] == 2 || (*(int*)(d + 0x530) != 0x32 && *(int*)(d + 0x530) != 0x37)))
+        return false;
+    for (unsigned short i = 0; i < 8; i++) {
+        char* p = ((char**)(v + 0x464))[i];
+        if (!p)
+            continue;
+        if (p[0x484] == 2 || (*(int*)(p + 0x530) != 0x32 && *(int*)(p + 0x530) != 0x37))
+            return false;
+    }
+    switch (v[0x4a4]) {
+    case 2: case 4:
+        return false;
+    }
+    return true;
+}
+
+
+char* Func_631570_70b(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
 struct CVehicle_70bb {
     char* Func_70bab0(int a, int b, int c);
     bool Func_70bc60(char* ped);
@@ -183,6 +209,28 @@ bool CVehicle_70b4::Func_70b4e0(char* ped, unsigned char seat) {
         return true;
     }
     return false;
+}
+
+
+struct CEntityRefC_70b6 { void CleanUpOldReference(char** ref); }; // 0x568cf0
+struct CVehicle_70b63 { void Func_70b630(char* ped); };
+// takes ped out of its passenger seat (trains: all 8 seats searched)
+// 0x70b630
+void CVehicle_70b63::Func_70b630(char* ped) {
+    char* v = (char*)this;
+    if (!ped)
+        return;
+    int n = *(int*)(v + 0x590) == 6 ? 8 : (unsigned char)v[0x488];
+    for (int i = 0; i < n; i++) {
+        char** slot = &((char**)(v + 0x464))[i];
+        if (*slot == ped) {
+            if (*slot)
+                ((CEntityRefC_70b6*)*slot)->CleanUpOldReference(slot);
+            *slot = 0;
+            v[0x484]--;
+            return;
+        }
+    }
 }
 
 
@@ -330,6 +378,17 @@ bool CVehicle_70bb::Func_70be30() {
 }
 
 
+struct CVehicle_70be7 { bool Func_70be70(); };
+// whether the matrix's right vector is level enough: right.z >= 0.8 or <= -0.8 counts too (sic)
+// 0x70be70
+bool CVehicle_70be7::Func_70be70() {
+    CVector r = *(CVector*)*(char**)((char*)this + 0x14);
+    if (!(r.z < 0.8))
+        return true;
+    return r.z <= -0.8;
+}
+
+
 // models 427 430 432 433 490 523 528 596-599 601 (0x70c4c0's jump table)
 // counts the +0x45c timer (0xffff: none) down by the frame time; at 0 also clears +0x514
 // 0x70c310
@@ -445,6 +504,26 @@ void CVehicle_70b3::Func_70dcb0() {
     for (int i = 0; i < 15; i++)
         ((short*)(v + 0x43a))[i] = -1;
 }
+
+struct CVehicle_70f7 { bool Func_70f710(); };
+extern char* gModelInfos_70f[];  // 0xb12818
+// whether the model has a non-zero dummy position (+0x5c record: boats at +0, others at +0x30); never
+// for subclass 0xb, trains with +0x5c0, or flag 0x80 at +0x42c
+// 0x70f710
+bool CVehicle_70f7::Func_70f710() {
+    char* v = (char*)this;
+    int t = *(int*)(v + 0x594);
+    if (t == 0xb || (t == 6 && v[0x5c0]) || (v[0x42c] & 0x80))
+        return false;
+    char* mi = gModelInfos_70f[*(short*)(v + 0x22)];
+    float* p = *(float**)(mi + 0x5c);
+    if (*(int*)(mi + 0x3c) != 5)
+        p += 12;
+    CVector d = *(CVector*)p;
+    float l = d.y * d.y + d.x * d.x + d.z * d.z;
+    return l > 0.0f;
+}
+
 
 // 0x98-byte vehicle sub-object (from its ctor; placeholder, layout by offset)
 struct CVehicleSub_710090 { char d[0x98]; CVehicleSub_710090(); };
@@ -585,6 +664,121 @@ CVehicle::CVehicle(unsigned char createdBy) {
     *(int*)(v + 0x574) = 0x48484848;
 }
 
+CMatrix* InvertMatrix_710(CMatrix* m, CMatrix* out);                 // 0x5b1b70
+CVector* MulMatVec_710(CVector* out, CMatrix* m, CVector* v);        // 0x5b3320
+struct CEntityQ_710 { bool Func_5426b0(); bool Func_468240(); float* GetColModel(); }; // 0x5426b0, 0x468240, 0x545010
+// which collision handling the pair (this, e) gets: *skip (a2), *skipOther (a3), *a4 (e's flag 4
+// at +0x1c), *a5 (no response); a1: e counts as touchable
+// 0x7106a0
+void CVehicle::Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5) {
+    char* v = (char*)this;
+    char* e = (char*)a0;
+    char* p4 = (char*)a2;
+    char* p5 = (char*)a3;
+    char* p6 = (char*)a4;
+    char* p7 = (char*)a5;
+    if ((e[0x36] & 7) == 3 && (*(unsigned*)(e + 0x470) & 0x80000000) && *(char**)(e + 0x58c) == v) {
+        *p4 = 1;
+        return;
+    }
+    if ((v[0x43] & 1) && (unsigned char)v[0x36] >> 3 != 0 && (unsigned char)v[0x36] >> 3 != 8 &&
+        ((CEntityQ_710*)e)->Func_5426b0()) {
+        *p4 = 1;
+        return;
+    }
+    if (*(char**)(v + 0x128) == e || *(char**)(e + 0x128) == v) {
+        *p5 = 1;
+        *(unsigned*)(v + 0x40) |= 0x1000;
+        return;
+    }
+    if (*(char**)(v + 0xfc) == e) {
+        *p5 = 1;
+        return;
+    }
+    if (*(char**)(e + 0xfc) == v) {
+        *p4 = 1;
+        *(unsigned*)(v + 0x40) |= 0x1000;
+        return;
+    }
+    if ((*(unsigned*)(v + 0x40) & 4) && (e[0x40] & 4)) {
+        *p4 = 1;
+        return;
+    }
+    bool mine = (*(unsigned*)(v + 0x1c) >> 4) & 1;
+    if (mine && (e[0x36] & 7) == 2 && (*(unsigned*)(e + 0x40) & 4) && !(*(unsigned*)(e + 0x40) & 8)) {
+        *p5 = 1;
+        *(unsigned*)(v + 0x40) |= 0x1000;
+        return;
+    }
+    if (e[0x40] & 0xe0) {
+        if ((char)a1) {
+            *p5 = 1;
+            return;
+        }
+        if (mine || ((*(unsigned*)(e + 0x1c) >> 4) & 1))
+            *p7 = 1;
+        return;
+    }
+    unsigned char type = e[0x36] & 7;
+    if (type == 4) {
+        unsigned f = *(unsigned*)(e + 0x140);
+        if ((f & 0x100) && 0.66f > *(float*)(*(char**)(e + 0x14) + 0x28)) {
+            *p4 = 1;
+            *(char**)(e + 0x128) = v;
+        } else if (*(unsigned short*)(e + 0x22) >= 0x176 && *(unsigned short*)(e + 0x22) <= 0x17d) {
+            *p4 = 1;
+        } else if (e[0x13c] == 3 || (f & 0x40) || !((CEntityQ_710*)e)->Func_468240()) {
+            short m = *(short*)(v + 0x22);
+            if (m == 0x196 || m == 0x1e6 || m == 0x212) {
+                if (mine || ((*(unsigned*)(e + 0x1c) >> 4) & 1))
+                    *p7 = 1;
+            } else if ((unsigned char)e[0x144] < 0x14 && *(int*)(v + 0x590) != 9) {
+                float* box = ((CEntityQ_710*)e)->GetColModel();
+                if (1.0f > box[3] && 1.0f > box[4] && 1.0f > box[5]) {
+                    CMatrix m;
+                    m.m_attached = 0;
+                    m.m_ownsAttached = 0;
+                    CVector size;
+                    size.x = box[3] - box[0];
+                    size.y = box[4] - box[1];
+                    size.z = box[5] - box[2];
+                    CVector t;
+                    CVector w = *MulMatVec_710(&t, *(CMatrix**)(e + 0x14), &size);
+                    CVector* mp = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+                    if (w.z < mp->z)
+                        *p5 = 1;
+                    else {
+                        m.Func_5b1e10(InvertMatrix_710(*(CMatrix**)(v + 0x14), &m));
+                        if (0.0f > MulMatVec_710(&t, &m, &w)->z)
+                            *p5 = 1;
+                    }
+                    m.Func_5b1130();
+                }
+            }
+        }
+        if (*p5 || *p4 || *p7)
+            return;
+        if ((*(unsigned*)(e + 0x1c) >> 4) & 1)
+            *p6 = 1;
+        return;
+    }
+    short em = *(short*)(e + 0x22), vm = *(short*)(v + 0x22);
+    if (em == 0x1b9 || em == 0x234 || em == 0x252 ||
+        ((vm == 0x1b9 || vm == 0x234 || vm == 0x252) && (type == 2 || type == 3))) {
+        *p5 = 1;
+        *(unsigned*)(v + 0x40) |= 0x1000;
+        return;
+    }
+    if (e == *(char**)(v + 0x4c4) || e == *(char**)(v + 0x4c8)) {
+        *(unsigned*)(v + 0x40) |= 0x1000;
+        *p7 = 1;
+        return;
+    }
+    if ((*(unsigned*)(e + 0x1c) >> 4) & 1)
+        *p6 = 1;
+}
+
+
 extern void* gModelInfos_710[];   // 0xb12818
 extern char g_bc5b34_710;         // 0xbc5b34
 extern char g_bc5b35_710;         // 0xbc5b35
@@ -619,6 +813,198 @@ void CVehicle::SetModelIndex(int id) {
 }
 
 
+// ---- one wheel's friction / drive force (0x710d00); flags 0xcb9458 / 0xcb9459 / 0xcb945a are
+// static bools of the original (0xcb9458 only ever set here)
+extern char g_cb9458_710;          // 0xcb9458
+extern char g_cb9459_710;          // 0xcb9459 (driving: no brake, some thrust)
+extern char g_cb945a_710;          // 0xcb945a (braking)
+extern float gWheelSlipK_94ba04;   // 0x94ba04
+extern float gWheelSkidK_94ba00;   // 0x94ba00
+extern float gWheelRandA_94b9f4;   // 0x94b9f4
+extern float gWheelRandMax_94b9f8; // 0x94b9f8
+extern float gBrakeBase_caca14;    // 0xcaca14
+CVector* CrossProduct_710(CVector* out, CVector* a, CVector* b); // 0x5b3220
+struct CPhysF_710 { void ApplyMoveForce(CVector f); void ApplyTurnForce(CVector f, CVector p); }; // 0x5539e0, 0x553a40
+struct CVehicle_710d {
+    void Func_710d00(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels, float thrust,
+                     float brake, float adhesion, char wheel, int unused, int* state, short surface);
+};
+// 0x710d00
+void CVehicle_710d::Func_710d00(CVector* fwd, CVector* right, CVector* speed, CVector* point, int numWheels,
+                                float thrust, float brake, float adhesion, char wheel, int, int* state, short surface) {
+    char* v = (char*)this;
+    char* handling = *(char**)(v + 0x384);
+    float fwdF = 0.0f, side = 0.0f;
+    float fs = fwd->x * speed->x + fwd->y * speed->y + fwd->z * speed->z;
+    if (brake == 0.0f) {
+        g_cb945a_710 = 0;
+        g_cb9459_710 = 1;
+        if (thrust == 0.0f)
+            g_cb9459_710 = 0;
+    } else {
+        g_cb945a_710 = 1;
+        g_cb9459_710 = 0;
+    }
+    adhesion = gTimeStep_70b * adhesion;
+    if (*state != 0) {
+        g_cb9458_710 = 1;
+        adhesion = *(float*)(handling + 0xa4) * adhesion;
+        if (*state == 1 && ((unsigned char)v[0x36] >> 3 == 0 || (unsigned char)v[0x36] >> 3 == 8)) {
+            float a = fabsf(*(float*)(v + 0x49c));
+            adhesion = (1.0f - a * gWheelSlipK_94ba04) * adhesion;
+        }
+    }
+    *state = 0;
+    float rs = right->y * speed->y + right->x * speed->x + right->z * speed->z;
+    if (rs != 0.0f) {
+        side = -rs / numWheels;
+        if (surface == 1) {
+            float m = gWheelRandMax_94b9f8 > fs ? fs : gWheelRandMax_94b9f8;
+            float a = gWheelRandA_94b9f4;
+            float na = (float)(-1.0 * gWheelRandA_94b9f4);
+            float r = (float)(rand() / 32767.0);
+            r = (a - na) * r + na;
+            side = r * m + side;
+        }
+    }
+    if (g_cb9459_710) {
+        fwdF = thrust;
+        if (side > 0.0f) {
+            if (side > adhesion)
+                side = adhesion;
+        } else {
+            float na = -adhesion;
+            if (na > side)
+                side = na;
+        }
+    } else if (fs != 0.0f) {
+        fwdF = -fs / numWheels;
+        if (!g_cb945a_710) {
+            float st = fabsf(*(float*)(v + 0x49c));
+            if (st < 0.01f) {
+                if (*(int*)(v + 0x590) == 9)
+                    brake = (float)(gBrakeBase_caca14 * 0.6000000238418579 / (*(float*)(handling + 4) + 200.0));
+                else if (*(int*)(v + 0x594) == 4)
+                    brake = 0.0f;
+                else if (*(float*)(handling + 4) < 500.0)
+                    brake = (float)(gBrakeBase_caca14 * 0.10000000149011612 / *(float*)(handling + 4));
+                else {
+                    double b = gBrakeBase_caca14;
+                    if (*(short*)(v + 0x22) == 0x1b9)
+                        b = b * 0.20000000298023224;
+                    brake = (float)(b / *(float*)(handling + 4));
+                }
+            }
+        }
+        if (!(brake <= adhesion)) {
+            float a = fabsf(fs);
+            if (a > 0.005f)
+                *state = 3;
+        } else if (fwdF > 0.0f) {
+            if (fwdF > brake)
+                fwdF = brake;
+        } else {
+            float nb = -brake;
+            if (nb > fwdF)
+                fwdF = nb;
+        }
+    }
+    float f2 = fwdF * fwdF;
+    float s2 = side * side;
+    float sum = f2 + s2;
+    float a2 = adhesion * adhesion;
+    if (a2 < sum) {
+        if (*state != 3) {
+            float lim = gWheelSkidK_94ba00;
+            if (0.15f < fs && (wheel == 0 || wheel == 2))
+                lim = lim + lim;
+            if (g_cb9459_710) {
+                float af = fabsf(fwdF);
+                *state = lim * adhesion < af ? 1 : 2;
+            } else
+                *state = 2;
+        }
+        float h = *(float*)(handling + 0xa4);
+        if (g_cb9458_710)
+            h = 1.0f;
+        else if (*state == 1 && ((unsigned char)v[0x36] >> 3 == 0 || (unsigned char)v[0x36] >> 3 == 8)) {
+            float a = fabsf(*(float*)(v + 0x49c));
+            h = (1.0f - a * gWheelSlipK_94ba04) * h;
+        }
+        double ad = adhesion;
+        float len = sqrtf(sum);
+        h = (float)(ad / len * h);
+        fwdF = h * fwdF;
+        side = h * side;
+    }
+    if (fwdF == 0.0f && side == 0.0f)
+        return;
+    CVector force;
+    force.x = right->x * side + fwd->x * fwdF;
+    force.y = right->y * side + fwdF * fwd->y;
+    force.z = right->z * side + fwd->z * fwdF;
+    CVector adj = force;
+    bool adjusted = false;
+    if (0.0f < *(float*)(handling + 0xc4)) {
+        float k;
+        bool any = true;
+        if (g_cb945a_710)
+            k = *(float*)(handling + 0xc4);
+        else if (g_cb9459_710)
+            k = (float)(*(float*)(handling + 0xc4) * 0.5);
+        else
+            any = false;
+        if (any) {
+            adjusted = true;
+            adj.x = force.x - fwd->x * k * fwdF;
+            adj.y = force.y - fwd->y * k * fwdF;
+            adj.z = force.z - fwd->z * k * fwdF;
+        }
+    }
+    float len1 = sqrtf(force.x * force.x + force.y * force.y + force.z * force.z);
+    float len2 = len1;
+    if (adjusted)
+        len2 = sqrtf(adj.x * adj.x + adj.y * adj.y + adj.z * adj.z);
+    CVector dir = force;
+    if (0.0f < len1) {
+        float r = 1.0f / len1;
+        dir.x = r * force.x;
+        dir.y = force.y * r;
+        dir.z = r * force.z;
+    } else
+        dir.x = 1.0f;
+    CVector adir;
+    if (adjusted) {
+        adir = adj;
+        if (!(len2 <= 0.0f)) {
+            float r = 1.0f / len2;
+            adir.x = r * adj.x;
+            adir.y = adj.y * r;
+            adir.z = r * adj.z;
+        } else
+            adir.x = 1.0f;
+    } else
+        adir = dir;
+    float mass = *(float*)(v + 0x8c);
+    CVector c;
+    CrossProduct_710(&c, point, &adir);
+    float k = mass * len1;
+    float c2 = c.x * c.x + c.y * c.y + c.z * c.z;
+    float imp = (float)(1.0 / (c2 / *(float*)(v + 0x90) + 1.0 / *(float*)(v + 0x8c)));
+    imp = imp * len2;
+    CVector mf;
+    mf.x = k * dir.x;
+    mf.y = dir.y * k;
+    mf.z = k * dir.z;
+    CVector tf;
+    tf.x = imp * adir.x;
+    tf.y = adir.y * imp;
+    tf.z = imp * adir.z;
+    ((CPhysF_710*)this)->ApplyMoveForce(mf);
+    ((CPhysF_710*)this)->ApplyTurnForce(tf, *point);
+}
+
+
 struct CVehicleModel_712 { bool Func_7124a0(); }; // placeholder view of CVehicle
 // models 407 416 423 and those of 0x70c4c0 (427 430 433 490 523 528 596-599 601; not 432)
 // 0x7124a0
@@ -634,6 +1020,131 @@ bool CVehicleModel_712::Func_7124a0() {
     }
     return false;
 }
+
+// ---- the driver's steering / idle anims (0x719710)
+char* RpAnimBlendClumpGetAssociation_719(void* clump, int id);            // 0x4e07c0
+char* BlendAnimation_719(void* clump, int group, int id, float delta);     // 0x4de870
+float GetStatValue_719(int stat);                                         // 0x56f540
+struct CPedD_719 { bool Func_5fb9a0(); };                                 // 0x5fb9a0
+extern int gDriveAnimSets_94ba54[][4];  // 0x94ba54 (sets of 4 anim ids, 0x10 each)
+extern char gHandlingFlags_cb9470[][0x94]; // 0xcb9470 (+0 flags; indexed by handling +0xde)
+extern unsigned char gActiveCam_719;    // 0xbfc4a1
+extern char gCams_719[][0x238];         // 0xbfc5bc (+0xc mode, +0x28 int)
+// 0x719710
+void CVehicle::Vfunc46(int a0, int a1) {
+    char* v = (char*)this;
+    char* ped = (char*)a0;
+    if (*(unsigned*)(v + 0x1c) & 0x20000)
+        return;
+    if (!((CPedD_719*)ped)->Func_5fb9a0())
+        return;
+    void* clump = *(void**)(ped + 0x18);
+    char* a = RpAnimBlendClumpGetAssociation_719(clump, 0xbd);
+    if ((char)a1)
+        a = BlendAnimation_719(*(void**)(ped + 0x18), 0, 0xbd, 4.0f);
+    if (a)
+        return;
+    float sp = sqrtf(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
+    char* handling = *(char**)(v + 0x384);
+    int* set;
+    if (v[0x429] & 8)
+        set = gDriveAnimSets_94ba54[0];
+    else if (*(int*)(v + 0x590) == 5 && !(*(unsigned*)(handling + 0xcc) & 0x400))
+        set = gDriveAnimSets_94ba54[1];
+    else {
+        unsigned f = *(unsigned*)gHandlingFlags_cb9470[*(unsigned char*)(handling + 0xde)];
+        if ((f >> 2) & 1)
+            set = gDriveAnimSets_94ba54[9];
+        else if ((f >> 3) & 1)
+            set = gDriveAnimSets_94ba54[8];
+        else if (!(GetStatValue_719(0xa0) < 100.0))
+            set = sp > 0.4000000059604645 ? gDriveAnimSets_94ba54[6] : gDriveAnimSets_94ba54[7];
+        else if (GetStatValue_719(0xa0) < 50.0)
+            set = sp > 0.4000000059604645 ? gDriveAnimSets_94ba54[2] : gDriveAnimSets_94ba54[3];
+        else
+            set = sp > 0.4000000059604645 ? gDriveAnimSets_94ba54[4] : gDriveAnimSets_94ba54[5];
+    }
+    char* a0n = RpAnimBlendClumpGetAssociation_719(*(void**)(ped + 0x18), set[0]);
+    char* a1n = RpAnimBlendClumpGetAssociation_719(*(void**)(ped + 0x18), set[1]);
+    char* a2n = RpAnimBlendClumpGetAssociation_719(*(void**)(ped + 0x18), set[2]);
+    char* a3n = RpAnimBlendClumpGetAssociation_719(*(void**)(ped + 0x18), set[3]);
+    if (!a0n) {
+        if (RpAnimBlendClumpGetAssociation_719(*(void**)(ped + 0x18), 0x3c))
+            BlendAnimation_719(*(void**)(ped + 0x18), 0, set[0], 4.0f);
+        return;
+    }
+    if (1.0f > *(float*)(a0n + 0x18))
+        return;
+    char* cam = gCams_719[gActiveCam_719];
+    if (a3n && *(short*)(cam + 0xc) == 0x10 && *(int*)(cam + 0x28) == 1)
+        *(float*)(a3n + 0x1c) = -1000.0f;
+    char* look = RpAnimBlendClumpGetAssociation_719(*(void**)(ped + 0x18), 0x4a);
+    if (!look) {
+        look = RpAnimBlendClumpGetAssociation_719(*(void**)(ped + 0x18), 0x4b);
+        if (!look) {
+            look = RpAnimBlendClumpGetAssociation_719(*(void**)(ped + 0x18), 0x4c);
+            if (!look)
+                look = RpAnimBlendClumpGetAssociation_719(*(void**)(ped + 0x18), 0x4d);
+        }
+    }
+    if (!(v[0x429] & 8) && 0.0f > *(float*)(v + 0x49c) && !look &&
+        ((CVehicle_70b*)this)->Func_70b040() != 3 && ((CVehicle_70b*)this)->Func_70b040() != 5) {
+        if (*(short*)(cam + 0xc) == 0x10 && *(int*)(cam + 0x28) == 1)
+            return;
+        if (a3n) {
+            if (!(1.0f > *(float*)(a3n + 0x18)))
+                return;
+            if (0.0f < *(float*)(a3n + 0x1c))
+                return;
+        }
+        BlendAnimation_719(*(void**)(ped + 0x18), 0, set[3], 4.0f);
+        return;
+    }
+    float s = *(float*)(v + 0x494);
+    if (s == 0.0f || look) {
+        if (a1n)
+            *(float*)(a1n + 0x1c) = -4.0f;
+        if (a2n)
+            *(float*)(a2n + 0x1c) = -4.0f;
+        if (a3n)
+            *(float*)(a3n + 0x1c) = -4.0f;
+        return;
+    }
+    if (0.0f < s) {
+        float t = (float)(s / 0.6100000143051147);
+        if (t < 0.0f)
+            t = 0.0f;
+        else if (1.0f < t)
+            t = 1.0f;
+        if (a2n) {
+            *(float*)(a2n + 0x18) = 0.0f;
+            *(float*)(a2n + 0x1c) = 0.0f;
+        }
+        if (a1n) {
+            *(float*)(a1n + 0x18) = t;
+            *(float*)(a1n + 0x1c) = 0.0f;
+        } else
+            BlendAnimation_719(*(void**)(ped + 0x18), 0, set[1], 4.0f);
+    } else {
+        float t = (float)(s / -0.6100000143051147);
+        if (t < 0.0f)
+            t = 0.0f;
+        else if (1.0f < t)
+            t = 1.0f;
+        if (a1n) {
+            *(float*)(a1n + 0x18) = 0.0f;
+            *(float*)(a1n + 0x1c) = 0.0f;
+        }
+        if (a2n) {
+            *(float*)(a2n + 0x18) = t;
+            *(float*)(a2n + 0x1c) = 0.0f;
+        } else
+            BlendAnimation_719(*(void**)(ped + 0x18), 0, set[2], 4.0f);
+    }
+    if (a3n)
+        *(float*)(a3n + 0x1c) = -4.0f;
+}
+
 
 struct CVehicleSlot_71c { char d[0xa18]; };
 // Out-of-line ObjectPool<0xa18>::New (Pool.h) for the vehicle pool.
@@ -758,6 +1269,9 @@ CNode_71e570::CNode_71e570() { field_8 = 0; }
 // (object 0xcba5c8, initialised by the game init paths 0x54bbb8 / 0x5d789d)
 struct CEntryPool_71e {
     bool Init();
+    int Func_71e790();                           // 0x71e790 picks a type
+    bool Func_71ec60(int type, CVector p);       // 0x71ec60
+    void Update(float t);
     char entries[128][0x34];   // +0x0
     CList_4b0300 freeList;     // +0x1a00
     CList_4b0300 usedList;     // +0x1a0c
@@ -770,6 +1284,88 @@ bool CEntryPool_71e::Init() {
         freeList.AddToFront((CListNode_4b0300*)entries[i]);
     count = 0;
     return true;
+}
+
+struct CPoolEntry_71e { bool Func_71e8c0(int type, CVector* p, void* leader, float a, float b); void Func_71ee20(float t); }; // 0x71e8c0, 0x71ee20
+struct CListCount_71e { int GetCount(); };  // 0x4b03d0
+void WorldRemove_707_71e(char* e);          // 0x57c480
+struct CDeletable_71e { virtual void Delete(int flags); };
+struct CCamVis_71e { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
+extern CCamVis_71e gCameraVis_71e;          // 0xbfc448
+extern CPlaceable gCamera_71e;              // 0xbfc448
+extern char gEntryTypes_94bbf8[][0x2c];     // 0x94bbf8 (+4: count range, low / high byte)
+extern short g_c41b10_71e;                  // 0xc41b10
+extern CList_4b0300 gEntryFree_cbbfc8;      // 0xcbbfc8 (this pool's free list)
+extern CList_4b0300 gEntryUsed_cbbfd4;      // 0xcbbfd4 (this pool's used list)
+bool Func_724f70_71e(CVector* p, float* level, float* b, int c); // 0x724f70
+int RandomRange_71e(int lo, int hi);        // 0x407320
+// every second (player stat +0x8e above 50, free entries left): a group placed 25..40 ahead in deep
+// water out of view; every used entry updated, finished ones (+0xd) freed with their object
+// 0x71f760
+void CEntryPool_71e::Update(float t) {
+    if (*(unsigned char*)(*(char**)((char*)FindPlayerPed_70b(0) + 0x480) + 0x8e) > 0x32 &&
+        (int)(gTimeMs_710 - count) > 1000 && ((CListCount_71e*)&freeList)->GetCount() > 0) {
+        count = gTimeMs_710;
+        CVector p;
+        float r = (float)(rand() / 32767.0);
+        p.x = (float)(r + r - 1.0);
+        r = (float)(rand() / 32767.0);
+        p.y = (float)(r + r - 1.0);
+        p.z = 0.0f;
+        p.Normalise();
+        float d = (float)(rand() / 32767.0);
+        d = (float)(d * 15.0 + 25.0);
+        p.x = d * p.x;
+        p.y = d * p.y;
+        p.z = d * p.z;
+        CVector* c = gCamera_71e.m_matrix ? &gCamera_71e.m_matrix->pos : (CVector*)&gCamera_71e.m_placement;
+        p.x = c->x + p.x;
+        p.y = c->y + p.y;
+        p.z = c->z + p.z;
+        float level, b;
+        if (!gCameraVis_71e.IsSphereVisible(&p, 3.0f) && Func_724f70_71e(&p, &level, &b, 0) && 4.5f < level) {
+            int type = Func_71e790();
+            if (Func_71ec60(type, p)) {
+                char info[0x2c];
+                memcpy(info, gEntryTypes_94bbf8[type], 0x2c);
+                unsigned range = *(unsigned*)(info + 4);
+                int n = RandomRange_71e(range & 0xff, (range >> 8) & 0xff);
+                if (((CListCount_71e*)&freeList)->GetCount() < n)
+                    n = ((CListCount_71e*)&freeList)->GetCount();
+                void* leader = 0;
+                for (int i = 0; i < n; i++) {
+                    CListNode_4b0300* e = freeList.RemoveHead();
+                    if (((CPoolEntry_71e*)e)->Func_71e8c0(type, &p, leader, b, level))
+                        usedList.AddToFront(e);
+                    else {
+                        n = i;
+                        freeList.AddToFront(e);
+                    }
+                    if (!leader)
+                        leader = e;
+                }
+            }
+        }
+    }
+    for (CListNode_4b0300* e = usedList.head; e;) {
+        CListNode_4b0300* next = *(CListNode_4b0300**)((char*)e + 4);
+        ((CPoolEntry_71e*)e)->Func_71ee20(t);
+        e = next;
+    }
+    for (CListNode_4b0300* e = usedList.head; e;) {
+        CListNode_4b0300* next = *(CListNode_4b0300**)((char*)e + 4);
+        char* r = (char*)e;
+        if (r[0xd]) {
+            gEntryUsed_cbbfd4.Remove(e);
+            gEntryFree_cbbfc8.AddToFront(e);
+            WorldRemove_707_71e(*(char**)(r + 8));
+            if (*(char**)(r + 8))
+                ((CDeletable_71e*)*(char**)(r + 8))->Delete(1);
+            *(char**)(r + 8) = 0;
+            g_c41b10_71e -= 1;
+        }
+        e = next;
+    }
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

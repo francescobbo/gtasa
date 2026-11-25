@@ -47,12 +47,57 @@ float Func_734240() {
 // 0x7342d0
 void Func_7342d0() {}
 // the last 16 positions of something moving (one every 2 s) and their times; 0x100 bytes
+extern unsigned gTimeMs_734; // 0xc0fd74
 struct CPosHistory_734 {
+    void Render(float brightness);
     void Add(CVector p);
     CVector pos[16];     // +0x0
     unsigned time[16];   // +0xc0
 };
-extern unsigned gTimeMs_734; // 0xc0fd74
+struct CIm3DVertex_734 { CVector pos; CVector normal; unsigned color; float u, v; }; // 0x24
+extern CIm3DVertex_734 gTempVerts_cef2a8[];  // 0xcef2a8
+extern short gLineIndices_94cf18[];         // 0x94cf18 (0 1 1 2 2 3 ...)
+extern char* gRwEngineInstance_734;         // 0xd23664
+void* RwIm3DTransform_734(void* verts, int n, void* ltm, int flags); // 0x823c60
+int RwIm3DRenderIndexedPrimitive_734(int type, void* idx, int n);    // 0x823d60
+int RwIm3DEnd_734();                                                 // 0x823d30
+// the trail as a line strip of its recent points, fading over 30 s; points older than that cleared
+// 0x734350
+void CPosHistory_734::Render(float brightness) {
+    int n = 0;
+    int a = (int)(brightness * 110.0);
+    if (!a)
+        return;
+    CIm3DVertex_734* v = gTempVerts_cef2a8;
+    for (int i = 0; i < 16; i++) {
+        unsigned age = gTimeMs_734 - time[i];
+        if (age > 30000) {
+            time[i] = 0;
+            continue;
+        }
+        if (!time[i])
+            continue;
+        double f = (30000.0 - age) / 10000.0;
+        if (f > 1.0)
+            f = 1.0;
+        n++;
+        v->color = (int)(f * a) << 24 | 0xffffff;
+        v->pos = pos[i];
+        v++;
+    }
+    if (n > 1) {
+        typedef void (*RS)(int, int);
+        (*(RS*)(gRwEngineInstance_734 + 0x20))(0xc, 1);
+        (*(RS*)(gRwEngineInstance_734 + 0x20))(10, 5);
+        (*(RS*)(gRwEngineInstance_734 + 0x20))(0xb, 6);
+        (*(RS*)(gRwEngineInstance_734 + 0x20))(1, 0);
+        if (RwIm3DTransform_734(gTempVerts_cef2a8, n, 0, 0x18)) {
+            RwIm3DRenderIndexedPrimitive_734(1, gLineIndices_94cf18, n * 2 - 2);
+            RwIm3DEnd_734();
+        }
+    }
+}
+
 // 0x7344b0
 void CPosHistory_734::Add(CVector p) {
     bool shifted = false;
@@ -119,6 +164,36 @@ void Func_7346d0() {
         else
             UpdateCoronaCoors_731010(0x67, &p, 2000.0f, 0.0f);
     }
+}
+
+extern float gRain_734;   // 0xd0d074
+extern float gFog_734;    // 0xd0d050
+extern float gCloudy_734; // 0xd0d054
+extern unsigned short gSkyR_c0f6ca; // 0xc0f6ca
+extern unsigned short gSkyG_c0f6cc; // 0xc0f6cc
+extern unsigned short gSkyB_c0f6ce; // 0xc0f6ce
+// the three plane trails, as bright as the weather and the sky colour allow
+// 0x734590
+void RenderPlaneTrails_734590() {
+    float b = 1.0f - gCloudy_734;
+    float f2 = 1.0f - gFog_734;
+    if (b < f2)
+        f2 = b;
+    float f3 = 1.0f - gRain_734;
+    if (!(f2 < f3))
+        f2 = f3;
+    unsigned short m = gSkyR_c0f6ca > gSkyG_c0f6cc ? gSkyR_c0f6ca : gSkyG_c0f6cc;
+    if (m > gSkyB_c0f6ce)
+        m = gSkyR_c0f6ca > gSkyG_c0f6cc ? gSkyR_c0f6ca : gSkyG_c0f6cc;
+    else
+        m = gSkyB_c0f6ce;
+    float s = (float)(m * 0.00390625);
+    if (!(s > f2))
+        f2 = s;
+    if (!(f2 > 0.0001))
+        return;
+    for (int i = 0; i < 3; i++)
+        gPlaneTrails_cd1950[i].Render(f2);
 }
 
 

@@ -90,6 +90,37 @@ bool CTaskComplexWaitForPed::Vfunc6(void* a, int b, void* c) { return true; }
 // 0x6af8d0
 void* CTaskComplexWaitForPed::Vfunc8(void* p) { return 0; }
 
+// CTaskComplexBeInCouple's ctor, written on a view (the class is abstract here, and the original
+// vtable 0x8bb9cc must be the one stored)
+extern char gVtbl_CTaskComplexBeInCouple_8bb9cc[]; // 0x8bb9cc
+struct CBeInCoupleView_6af {
+    void Ctor_639a30();   // 0x639a30 CTaskComplex ctor
+    CBeInCoupleView_6af* Init(CReferenced* partner, char a, char b, char c, float r); // 0x6afbb0
+    void* vtbl;           // +0x0
+    void* parent;         // +0x4
+    void* sub;            // +0x8
+    int field_c;          // +0xc
+    CReferenced* partner; // +0x10
+    char field_14, field_15, field_16; // +0x14
+    char pad_17;
+    float field_18;       // +0x18
+    char field_1c;        // +0x1c
+};
+// 0x6afbb0
+CBeInCoupleView_6af* CBeInCoupleView_6af::Init(CReferenced* p, char a, char b, char c, float r) {
+    Ctor_639a30();
+    field_18 = r;
+    field_14 = a;
+    field_15 = b;
+    vtbl = gVtbl_CTaskComplexBeInCouple_8bb9cc;
+    partner = p;
+    field_16 = c;
+    field_1c = 0;
+    if (p)
+        p->AddReference(&partner);
+    return this;
+}
+
 // 0x6afc30
 int CTaskComplexBeInCouple::GetTaskType() { return 1215; }
 

@@ -144,10 +144,21 @@ struct CVehOther_6df { // calls on this (or another vehicle) whose class is not 
     void Func_719ed0(int a0, int a1); // 0x719ed0
     void Func_71a2c0(int a0, int a1); // 0x71a2c0
     void Func_70b320();               // 0x70b320
+    void Func_70d7d0(int a0);         // 0x70d7d0
 };
 
 
 // --- slot 66 (0x6e2e00), called first by ProcessControl ---
+extern unsigned short gScanCode_6e2;  // 0xc100c0
+extern char gRepeatSectors_6e2[];     // 0xc2c5f0 (16 x 16, 12 bytes each)
+void ClearScanCodes_6e2();            // 0x57c660
+CMatrix* Func_5b1b70_6e2(CMatrix* m, CMatrix* out); // 0x5b1b70 (the inverse into out)
+CVector* Func_5b3320_6e2(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v with the translation
+bool TestSphereBox_6e2(const float* sphere, const float* box); // 0x4109f0
+struct CVehMI_6e2 {
+    void Func_4d2040(int i, CVector* out, bool local); // 0x4d2040 a wheel position
+    float Func_6ce0b0(bool front);    // 0x6ce0b0 the front / rear wheel size
+};
 extern char g_9f50c0[];               // 0x9f50c0 (indexed by the signed byte at vehicle +0x424)
 extern char g_cb92d0;                 // 0xcb92d0
 extern char g_cb92d1;                 // 0xcb92d1
@@ -156,6 +167,7 @@ extern float g_c007c4;                // 0xc007c4
 extern float g_c007c8;                // 0xc007c8
 extern float g_d0d058;                // 0xd0d058
 extern float g_94a3f0;                // 0x94a3f0
+extern float g_94b9ec;                // 0x94b9ec
 extern unsigned char gPlayerIndex_6e2; // 0xc100bc
 extern char gPlayerInfos_6e2[];       // 0xc10180 (+0x190 per player: +0 vehicle, +0x50 a time)
 CVector* FindPlayerSpeed_6e2(int player);               // 0x560d60
@@ -184,12 +196,49 @@ struct CVehOther_6e2 {
 };
 
 
+extern char gPlayerPeds_6dc[];        // 0xc100d0 (+0x190 per player: the ped)
 // --- slot 22 (0x6db560): collision with another entity ---
 struct CColPoint_6db { char data[0x2c]; CColPoint_6db* Assign(CColPoint_6db* o); }; // 0x41aa00 (operator=)
 extern CColPoint_6db gWheelColPoints_6db[4]; // 0xca8088 the suspension lines' col points
 extern float g_ca82a4;                // 0xca82a4
 struct CSimpleTransform_6db { void UpdateMatrix(void* m); }; // 0x5600f0
 int ProcessColModels_6db(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* lineCps, float* ratios, bool c); // 0x417140
+struct CPad3_6d1 { bool Func_550910(); }; // 0x550910
+extern unsigned short g_94a3f4;       // 0x94a3f4 tow arm: fully up
+extern unsigned short g_94a3f8;       // 0x94a3f8 tow arm: lowest while towing
+void Func_57dc80_6d1(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
+                     bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
+struct CPad4_6d1 {
+    bool Func_5507b0();               // 0x5507b0
+    bool Func_5507f0();               // 0x5507f0
+    bool Func_550850();               // 0x550850
+    short Func_5509a0();              // 0x5509a0
+};
+// --- effects ---
+struct CFxPrtMult_6d4 { CFxPrtMult_6d4* Init(float r, float g, float b, float a, float size, float x, float life); char d[0x1c]; }; // 0x4b2990
+struct CFxSystem_6d4 { void AddParticle(CVector* p, CVector* vel, float t, CFxPrtMult_6d4* mult, float a, float b, float c, int d); }; // 0x4b1a90
+extern CFxSystem_6d4* gFxSmoke_6d4;   // 0xb12600 (a particle system)
+struct CFx_6d4 {
+    void AddSparks(CVector* pos, CVector* dir, float size, int n, CVector across, int a, float b, float c); // 0x4a5630
+    void Func_4a5de0(CVector* pos, unsigned char* rgba, float size, int n); // 0x4a5de0 debris in the car's colour
+};
+extern CFx_6d4 gFx_6d4;               // 0xb125e0
+extern unsigned gCarColours_6d4[];    // 0xbc5bc0 (rgba by colour index)
+struct CFxMgr_6d5 { CFx_6df* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3); }; // 0x4b1200
+extern CFxMgr_6d5 gFxMgr_6d5;         // 0xb12650
+struct CFxPlay_6d5 {
+    void Play();                      // 0x4b1910
+    void SetVelocity(CVector* v);     // 0x4b1dc0
+};
+struct CEvOnFire_6d5 {                // CEventVehicleOnFire as raw storage
+    void Ctor_4b89d0(CVehicle* v);    // 0x4b89d0
+    void Dtor_4b8a80();               // 0x4b8a80
+    char data[0x18];
+};
+void* GetEventGlobalGroup_6d5();      // 0x4b31c0
+int RandomRange_6d5(int lo, int hi);  // 0x407320
+float RandomFloat_6d5(float lo, float hi); // 0x41cc40
+void AddExplosion_6d5(int victim, int creator, int type, float x, float y, float z, int time, int a, float b, int c); // 0x769940
 // --- 0x6d2c90: one axle ---
 struct CVehWheel_6d2 { // CVehicle member
     void Func_710d00(CVector* fwd, CVector* right, CVector* speed, CVector* point, int wheelsOnGround, float thrust,
@@ -201,6 +250,25 @@ float Func_578df0();                  // 0x578df0
 float Func_578e00();                  // 0x578e00
 struct CBuoyancy_6d6 { bool Func_6f8240(CEntity* e, float f, CVector* point, CVector* force); }; // 0x6f8240
 extern CBuoyancy_6d6 gBuoyancy_6d6;   // 0xcac938
+CVector* Func_4102e0_6d6(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
+struct CDmgCalc_6d6 {                 // CPedDamageResponseCalculator as raw storage
+    void Ctor_4b4bf0(CEntity* by, float dmg, int weapon, int piece, char b); // 0x4b4bf0
+    void Compute_4bdb30(CPed* p, void* response, bool b); // 0x4bdb30
+    void Dtor_4b4c20();               // 0x4b4c20
+    char data[0x24];
+};
+struct CEvDamage_6d6 {                // CEventDamage as raw storage (+0x38 the response, +0x42 a flag)
+    void Ctor_4b5070(CEntity* by, unsigned time, int weapon, int piece, char dir, bool a, bool b); // 0x4b5070
+    bool AffectsPed_4bb140(CPed* p);  // 0x4bb140
+    void Dtor_4b5190();               // 0x4b5190
+    char data[0x48];
+};
+struct CEvInWater_6d6 {               // the event of 0x4b7600 as raw storage
+    void Ctor_4b7600(CEntity* by, CVector* speed, CVector* dir, float a, float b, int weapon, int c, int d, int e, int f, int g); // 0x4b7600
+    void Dtor_4b7760();               // 0x4b7760
+    char data[0x60];
+};
+struct CPlayerPed2_6d6 { void Func_627620(int a, float f); }; // 0x627620
 // --- slot 70 (0x6de250): suspension springs ---
 extern char gScriptsOff_6de;          // 0xabaa48
 extern float g_94a428;                // 0x94a428
@@ -301,6 +369,65 @@ void CAutomobile::Func_6d15a0() {
 // 0x6d15d0
 bool CAutomobile::Vfunc45(int a0, int a1) { return true; }
 
+// doors 2 and 3 swung shut over 500 ms after the time at +0x870 (+0x874: close them at once)
+// 0x6d1620
+void CAutomobile::Func_6d1620() {
+    unsigned t = AF(unsigned, 0x870);
+    if (t > gTimeInMs_6df) {
+        if (!t || gTimeInMs_6df <= t - 500)
+            return;
+        for (int k = 0; k < 2; k++) {
+            int door = k == 0 ? 2 : 3;
+            if (Vfunc38(door) || (AF(unsigned char, 0x486) & (k == 0 ? 1 : 4)))
+                continue;
+            float a;
+            if (!Vfunc36(door)) {
+                a = (float)(1.0 - (float)(gTimeInMs_6df - AF(unsigned, 0x870) + 500) / 500.0);
+            } else {
+                AF(unsigned, 0x870) = gTimeInMs_6df;
+                a = 0.0f;
+            }
+            Vfunc27(0, k == 0 ? 0xa : 8, door, *(int*)&a, 1); // the fourth argument is a float
+        }
+    } else if (AF(int, 0x874)) {
+        float zero = 0.0f;
+        if (!Vfunc38(2) && !(AF(unsigned char, 0x486) & 1))
+            Vfunc27(0, 0xa, 2, *(int*)&zero, 1);
+        if (!Vfunc38(3) && !(AF(unsigned char, 0x486) & 4))
+            Vfunc27(0, 8, 3, *(int*)&zero, 1);
+        AF(int, 0x874) = 0;
+        AF(unsigned, 0x870) = 0;
+    }
+}
+
+// a jump when the player's pad asks for it (0x550910) and the car stands on its wheels
+// 0x6d17f0
+void CAutomobile::Func_6d17f0() {
+    CPed* d = AF(CPed*, 0x460);
+    if (!d || !d->IsPlayer() || !((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0())
+        return;
+    if (!((CPad3_6d1*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0())->Func_550910())
+        return;
+    // sic: the same wheel four times
+    if (!(AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f))
+        return;
+    float k = field_8c * 0.15000000596046448;
+    float z = 0.0 * k;
+    CVector up;
+    up.x = z;
+    up.y = z;
+    up.z = k;
+    Func_5539e0(up);
+    CMatrix* m = m_matrix;
+    CVector point = m->up;
+    float t = field_90 * 0.009999999776482582;
+    CVector f;
+    f.x = m->at.x * t;
+    f.y = m->at.y * t;
+    f.z = m->at.z * t;
+    Func_553a40(f, point);
+}
+
 // 0x6d1be0
 void CUnk_6cfae0::Func_6d1be0() {
     if (field_978) {
@@ -314,8 +441,196 @@ void CUnk_6cfae0::Func_6d1be0() {
     }
 }
 
+// nitro: n > 0 fills it (n shots), n < 0 empties it, 0 runs it (+0x8a4: 1 ready, < 0 burning, 0..1 recharging)
+// 0x6d1c20
+void CAutomobile::Func_6d1c20(int a0) {
+    signed char n = (signed char)a0;
+    CPad4_6d1* pad = 0;
+    if (!(m_typeStatus & 0xf8) && AF(CPed*, 0x460)->IsPlayer())
+        pad = (CPad4_6d1*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
+    if (n > 0) {
+        AF(unsigned, 0x38c) |= 0x80000;
+        AF(float, 0x8a4) = 1.0f;
+        AF(signed char, 0x48a) = n;
+    } else if (n < 0) {
+        AF(unsigned, 0x38c) &= 0xfff7ffff;
+        AF(float, 0x8a4) = 1.0f;
+        AF(signed char, 0x48a) = 0;
+    } else if (AF(float, 0x8a4) == 1.0f && AF(signed char, 0x48a) > 0) {
+        if ((m_typeStatus & 0xf8) != 0x18 &&
+            (!pad || !pad->Func_5509a0() || pad->Func_5507b0() || pad->Func_5507f0() || pad->Func_550850()))
+            goto killFx;
+        {
+            signed char c = AF(signed char, 0x48a);
+            AF(float, 0x8a4) = -9.999999974752427e-07f;
+            if (c < 0x65)
+                AF(signed char, 0x48a) = c - 1;
+        }
+    } else if (AF(float, 0x8a4) < 0.0f) {
+        float v = AF(float, 0x8a4) - gTimeStep_6df * 0.0010000000474974513;
+        AF(float, 0x8a4) = v;
+        if (v < -1.0f) {
+            AF(float, 0x8a4) = 9.999999974752427e-07f;
+            if (!AF(char, 0x48a)) {
+                AF(unsigned, 0x38c) &= 0xfff7ffff;
+                ((CVehOther_6df*)this)->Func_70d7d0(0xf);
+                AF(float, 0x8a4) = 1.0f;
+            }
+        }
+        float gas = AF(float, 0x49c);
+        if (0.0f < gas)
+            Func_6d1950(fabsf(gas) * 0.5 + 0.5);
+        else
+            Func_6d1950(0.5f);
+        return;
+    } else {
+        float x = 1.0f - AF(float, 0x49c);
+        if (x < 0.25)
+            x = 0.25f;
+        float v = gTimeStep_6df * 0.0010000000474974513 * x + AF(float, 0x8a4);
+        AF(float, 0x8a4) = v;
+        if (!(v <= 1.0f))
+            AF(float, 0x8a4) = 1.0f;
+        Func_6d1950((float)((1.0f - AF(float, 0x8a4)) * 0.5));
+        return;
+    }
+killFx:
+    if (AF(CFx_6df*, 0x978)) {
+        AF(CFx_6df*, 0x978)->Func_4b1a10();
+        AF(CFx_6df*, 0x978) = 0;
+    }
+    if (AF(CFx_6df*, 0x97c)) {
+        AF(CFx_6df*, 0x97c)->Func_4b1a10();
+        AF(CFx_6df*, 0x97c) = 0;
+    }
+}
+
+
+// the tow truck's arm (+0x86c) moved by the player's pad; at the top, a vehicle whose tow bar is near the hitch
+// gets hooked (slot 61 on it)
+// 0x6d1ea0
+void CAutomobile::Func_6d1ea0() {
+    if ((m_typeStatus & 0xf8) || !AF(CPed*, 0x460) || !AF(CPed*, 0x460)->IsPlayer())
+        return;
+    CPad_6df* p = (CPad_6df*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
+    if (!p)
+        return;
+    if (fabsf((float)p->Func_5505d0()) > 10.0f) {
+        unsigned short w = AF(unsigned short, 0x86c);
+        if ((float)p->Func_5505d0() < 0.0) {
+            int lim = 0;
+            if (AF(void*, 0x4c8))
+                lim = g_94a3f8;
+            float ts = gTimeStep_6df;
+            short d = (short)(int)(p->Func_5505d0() * 2.0 * ts);
+            if (lim > (int)AF(unsigned short, 0x86c) - d)
+                AF(unsigned short, 0x86c) = (unsigned short)lim;
+            else
+                AF(unsigned short, 0x86c) = AF(unsigned short, 0x86c) - (short)(int)(p->Func_5505d0() * 2.0 * gTimeStep_6df);
+        } else if (w < g_94a3f4) {
+            int lim = g_94a3f4;
+            float ts = gTimeStep_6df;
+            short d = (short)(int)(p->Func_5505d0() * 6.0 * ts);
+            if (lim < (int)AF(unsigned short, 0x86c) - d)
+                AF(unsigned short, 0x86c) = (unsigned short)lim;
+            else
+                AF(unsigned short, 0x86c) = AF(unsigned short, 0x86c) - (short)(int)(p->Func_5505d0() * 6.0 * gTimeStep_6df);
+        }
+    }
+    if (AF(unsigned short, 0x86c) != g_94a3f4 || AF(void*, 0x4c8))
+        return;
+    CVector hitch = {0.0f, 0.0f, 0.0f}, bar = {0.0f, 0.0f, 0.0f};
+    if (!Vfunc60((int)&hitch, 0, (int)this))
+        return;
+    short n;
+    CEntity* list[16];
+    Func_57dc80_6d1(&hitch, 10.0f, 1, &n, 16, list, 0, 1, 0, 0, 0);
+    for (short i = 0; i < n; i++) {
+        CAutomobile* v = (CAutomobile*)list[i];
+        if (v == this)
+            continue;
+        if (!v->Vfunc59((int)&bar, 1, (int)this) || (*((unsigned char*)v + 0x428) & 8))
+            continue;
+        CVector d;
+        d.x = bar.x - hitch.x;
+        d.y = bar.y - hitch.y;
+        d.z = bar.z - hitch.z;
+        if (d.Magnitude2D() < 0.5f && fabsf(d.z) < 1.0f) {
+            v->Vfunc61((int)this, 0);
+            AF(unsigned short, 0x86c) += 0xff9c; // -100
+            return;
+        }
+    }
+}
+
 // 0x6d2200
 int CUnk_6cfae0::Func_6d2200(int a0, int a1, int a2) { return a2; }
+
+// drag on soft ground (surface class 4: sand, ...) or on surface 0xb2: the horizontal speed slowed
+// 0x6d2890
+void CAutomobile::Func_6d2890(int* flags) {
+    bool soft = false;
+    for (int i = 0; i < 4 && !soft; i++)
+        if (AF(float, 0x7d4 + 4 * i) < 1.0f && gSurfaceInfos_6df.Func_576d40(AF(unsigned char, 0x747 + 0x2c * i)) == 4)
+            soft = true;
+    short m = m_modelIndex;
+    if (soft) {
+        if (m == 0x1b9 || m == 0x1b0)
+            return;
+        CMatrix* mt = m_matrix;
+        float d = mt->at.y * m_moveSpeed[1] + m_moveSpeed[0] * mt->at.x + mt->at.z * m_moveSpeed[2];
+        CVector h;
+        h.x = m_moveSpeed[0] - mt->at.x * d;
+        h.y = m_moveSpeed[1] - mt->at.y * d;
+        h.z = m_moveSpeed[2] - mt->at.z * d;
+        float sq = h.x * h.x + h.y * h.y + h.z * h.z;
+        float k;
+        if (0.09f < sq) {
+            float sp = sqrtf(sq);
+            float inv = 1.0f / sp;
+            h.x = h.x * 0.3 * inv;
+            h.y = h.y * 0.3 * inv;
+            h.z = h.z * 0.3 * inv;
+            float v = 1.0f - (sp + sp);
+            k = (0.2 <= v ? v : 0.2) * 0.004999999888241291;
+        } else {
+            AF(unsigned char, 0x868) |= 0x40;
+            k = 0.005f;
+        }
+        if (AF(unsigned, 0x38c) & 0x200000)
+            k = 0.3 * k;
+        else if (AF(unsigned, 0x38c) & 0x100000)
+            k = k * 0.6000000238418579;
+        if (0.2 < g_d0d058)
+            k = (1.2000000476837158 - g_d0d058) * k;
+        k = field_8c * -k * gTimeStep_6df;
+        CVector f;
+        f.x = h.x * k;
+        f.y = h.y * k;
+        f.z = h.z * k;
+        Func_5539e0(f);
+        *flags |= 8;
+        return;
+    }
+    bool b2 = false;
+    for (int i = 0; i < 4 && !b2; i++)
+        if (AF(float, 0x7d4 + 4 * i) < 1.0f && AF(unsigned char, 0x747 + 0x2c * i) == 0xb2)
+            b2 = true;
+    if (!b2 || m == 0x1b9 || m == 0x1b0)
+        return;
+    CMatrix* mt = m_matrix;
+    float d = mt->at.y * m_moveSpeed[1] + mt->at.x * m_moveSpeed[0] + mt->at.z * m_moveSpeed[2];
+    CVector h;
+    h.x = m_moveSpeed[0] - mt->at.x * d;
+    h.y = m_moveSpeed[1] - mt->at.y * d;
+    h.z = m_moveSpeed[2] - mt->at.z * d;
+    float k = field_8c * -g_94b9ec * gTimeStep_6df;
+    CVector f;
+    f.x = h.x * k;
+    f.y = h.y * k;
+    f.z = h.z * k;
+    Func_5539e0(f);
+}
 
 // one axle (front: wheels 0 and 2, rear: 1 and 3): drive, brake and steering forces through 0x710d00 per wheel on the
 // ground, the handbrake, and the spin of wheels in the air
@@ -438,6 +753,20 @@ void CAutomobile::Func_6d2c90(int w1, int w2, float steer, CVector* speeds, CVec
             AF(float, 0x828 + 4 * w) = gTimeStep_6df * *spin + AF(float, 0x828 + 4 * w);
         }
     }
+}
+
+// in the air: no wheel touching and moving (flag 0x2000: always; 0x100: never)
+// 0x6d4060
+bool CAutomobile::Func_6d4060() {
+    if (field_40 & 0x2000)
+        return true;
+    if (field_40 & 0x100)
+        return false;
+    if (AF(float, 0x7d4) < 1.0f || AF(float, 0x7d8) < 1.0f || AF(float, 0x7dc) < 1.0f || AF(float, 0x7e0) < 1.0f)
+        return false;
+    if (m_moveSpeed[0] != 0.0f || m_moveSpeed[1] != 0.0f || m_moveSpeed[2] != 0.0f)
+        return true;
+    return false;
 }
 
 // the effects at +0x57c, +0x978, +0x97c killed, the audio entity destroyed, then ~CVehicle
@@ -576,13 +905,161 @@ void CAutomobile::Vfunc48() {
     }
 }
 
-// the engine fire below health 250 (not written yet), a damaged engine losing health, then 0x70b320
+// a hit at pos: sparks (unless weapon 0 / 0xe), smoke puffs, and debris in the car's first colour when fast
+// 0x6d4cc0
+void CAutomobile::Func_6d4cc0(CVector* pos, float imp, int weapon) {
+    if (!Func_544140())
+        return;
+    int n = (int)imp;
+    if (weapon != 0 && weapon != 0xe) {
+        CVector dir;
+        dir.x = m_moveSpeed[0];
+        dir.y = m_moveSpeed[1];
+        dir.z = m_moveSpeed[2];
+        float size = dir.NormaliseAndMag() * -10.0;
+        CVector p = *pos;
+        gFx_6d4.AddSparks(&p, &dir, size, (n / 10 + 4) & 0x3f, *(CVector*)m_moveSpeed, 1, 0.3f, 1.0f);
+    }
+    CFxPrtMult_6d4 mult;
+    mult.Init(0.4f, 0.4f, 0.4f, 0.6f, 0.4f, 1.0f, 0.1f);
+    CVector vel = {0.0f, 0.0f, 0.0f};
+    CVector* tp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+    CVector rel;
+    rel.x = pos->x - tp->x;
+    rel.y = pos->y - tp->y;
+    rel.z = pos->z - tp->z;
+    CVector off;
+    off.x = rel.x * 0.699999988079071;
+    off.y = rel.y * 0.699999988079071;
+    off.z = rel.z * 0.699999988079071;
+    tp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+    CVector p2;
+    p2.x = tp->x + off.x;
+    p2.y = tp->y + off.y;
+    p2.z = tp->z + off.z;
+    CVector step;
+    step.x = gTimeStep_6df * m_moveSpeed[0];
+    step.y = gTimeStep_6df * m_moveSpeed[1];
+    step.z = gTimeStep_6df * m_moveSpeed[2];
+    float len = sqrtf(step.x * step.x + step.y * step.y + step.z * step.z);
+    int puffs = (int)(len * 4.0);
+    if (puffs < 1)
+        puffs = 1;
+    for (int i = puffs; i > 0; i--)
+        gFxSmoke_6d4->AddParticle(&p2, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+    if (((CVector*)m_moveSpeed)->MagnitudeSqrInline() > 0.0625f) {
+        unsigned c = gCarColours_6d4[AF(unsigned char, 0x434)];
+        unsigned char rgba[4];
+        *(unsigned*)rgba = c;
+        rgba[0] = (unsigned char)(int)((c & 0xff) * field_12c);
+        rgba[1] = (unsigned char)(int)((c >> 8 & 0xff) * field_12c);
+        rgba[2] = (unsigned char)(int)((c >> 16 & 0xff) * field_12c);
+        gFx_6d4.Func_4a5de0(&p2, rgba, 0.06f, n / 100 + 1);
+    }
+}
+
+// the engine fire below health 250, a damaged engine losing health, then 0x70b320
 // 0x6d5000
 void CAutomobile::Func_6d5000(char a0) {
     CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
     unsigned char engine = (unsigned char)dm->Func_6f55c0();
     if (AF(float, 0x4c0) < 250.0 && (m_typeStatus & 0xf8) != 0x28 && !(AF(unsigned char, 0x42b) & 0x40)) {
-        gta_missing_at(0x6d505f, "CAutomobile 0x6d5000: engine fire (health < 250)");
+        int fire = 0; // 1: "fire_car", 2: "fire_large"
+        int type = AF(int, 0x594);
+        if (!AF(CFx_6df*, 0x57c) && type != 4 && type != 3)
+            fire = 1;
+        if (type != 4 && type != 3) {
+            float t = (float)Func_41cbe0() + AF(float, 0x8e4);
+            AF(float, 0x8e4) = t;
+            if (t > 5000.0f)
+                Vfunc41(AF(int, 0x928), 0);
+        } else {
+            if (!AF(char, 0x981))
+                AF(char, 0x981) = Func_6d4060() ? 2 : 1;
+            if (a0) {
+                Vfunc41(AF(int, 0x928), 0);
+            } else {
+                short m = m_modelIndex;
+                bool small = m == 0x1d0 || m == 0x1d1 || m == 0x1f5 || m == 0x1b9 || m == 0x234;
+                if (AF(char, 0x981) != 1 && !small)
+                    AF(float, 0x8e4) = (float)Func_41cbe0() * 0.2 + AF(float, 0x8e4);
+                else
+                    AF(float, 0x8e4) = (float)Func_41cbe0() + AF(float, 0x8e4);
+                if (5000.0f < AF(float, 0x8e4)) {
+                    Vfunc41(AF(int, 0x928), 0);
+                } else {
+                    CFxPrtMult_6d4 mult;
+                    mult.Init(0.0f, 0.0f, 0.0f, 0.4f, 1.0f, 1.0f, 0.3f);
+                    float hi = 0.5f;
+                    if (small) {
+                        float* md = (float*)mult.d;
+                        if ((m_typeStatus & 0xf8) == 0x40) {
+                            md[3] = 0.5f;
+                            md[4] = md[6] = 0.1f;
+                        } else {
+                            md[3] = 0.15f;
+                            md[4] = md[6] = 0.3f;
+                        }
+                    }
+                    if (!(gFrameCounter_6df & 1)) {
+                        CVector* tp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+                        CVector pos = *tp, vel;
+                        if (small) {
+                            vel.x = RandomFloat_6d5(-0.5f, hi);
+                            vel.y = RandomFloat_6d5(-0.5f, 0.5f);
+                            vel.z = RandomFloat_6d5(0.0f, 0.4f);
+                            pos.x = RandomFloat_6d5(-0.7f, 0.7f) + pos.x;
+                            pos.y = RandomFloat_6d5(-0.7f, 0.7f) + pos.y;
+                        } else {
+                            vel.x = RandomFloat_6d5(-1.5f, 1.5f);
+                            vel.y = RandomFloat_6d5(-1.5f, 1.5f);
+                            vel.z = RandomFloat_6d5(0.0f, 1.0f);
+                            pos.x = RandomFloat_6d5(-2.0f, 2.0f) + pos.x;
+                            pos.y = RandomFloat_6d5(-2.0f, 2.0f) + pos.y;
+                        }
+                        gFxSmoke_6d4->AddParticle(&pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+                    }
+                }
+                unsigned char st = m_typeStatus >> 3;
+                if (st != 0 && st != 8) {
+                    if (!small && RandomRange_6d5(0, 250) < 3) {
+                        CVector* tp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+                        AddExplosion_6d5((int)this, AF(int, 0x928), 2, tp->x, tp->y, tp->z, 0, 1, -1.0f, 0);
+                    }
+                } else if (!AF(CFx_6df*, 0x57c) && 2500.0f < AF(float, 0x8e4)) {
+                    fire = 2;
+                }
+            }
+        }
+        if (fire) {
+            float* eng = (float*)(*(char**)(gModelInfos_6df[m_modelIndex] + 0x5c) + 0x54);
+            CVector off;
+            off.x = eng[0];
+            off.y = eng[1];
+            off.z = eng[2];
+            char* rw = (char*)m_rwObject;
+            if (rw && *(char**)(rw + 4) + 0x10) {
+                void* mat = *(char**)(rw + 4) + 0x10;
+                if (fire == 1)
+                    AF(CFx_6df*, 0x57c) = gFxMgr_6d5.CreateFx("fire_car", &off, mat, 0);
+                else if (fire == 2)
+                    AF(CFx_6df*, 0x57c) = gFxMgr_6d5.CreateFx("fire_large", &off, mat, 0);
+            }
+            if (AF(CFx_6df*, 0x57c)) {
+                ((CFxPlay_6d5*)AF(CFx_6df*, 0x57c))->Play();
+                CEvOnFire_6d5 ev;
+                ev.Ctor_4b89d0(this);
+                ((CEventGroup_6d5*)GetEventGlobalGroup_6d5())->Add(&ev, 0);
+                ev.Dtor_4b8a80();
+            }
+        }
+        if (AF(CFx_6df*, 0x57c)) {
+            CVector v;
+            v.x = m_moveSpeed[0] * 50.0;
+            v.y = m_moveSpeed[1] * 50.0;
+            v.z = m_moveSpeed[2] * 50.0;
+            ((CFxPlay_6d5*)AF(CFx_6df*, 0x57c))->SetVelocity(&v);
+        }
     } else {
         AF(float, 0x8e4) = 0.0f;
         if (AF(CFx_6df*, 0x57c)) {
@@ -931,7 +1408,132 @@ void CAutomobile::Vfunc68() {
     Func_712740(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
 }
 
-// in water: buoyancy, damage to the occupants (not written yet); out of it: the turn resistance back
+// the in-water part of 0x6d6d70 (one function in the original; split here for readability)
+void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
+    if (AF(int, 0x594) == 4 && m_moveSpeed[2] < -1.0f)
+        Vfunc41((int)this, 0);
+    field_40 |= 0x8000000;
+    float k = gTimeStep_6df;
+    if (k < 0.009999999776482582)
+        k = 0.01f;
+    double a = field_8c * 0.00800000037997961;
+    float r = force->z / (k * a);
+    if (*(float*)&field_a0 < a)
+        r = a * 1.0499999523162842 / *(float*)&field_a0 * r;
+    if (field_40 & 1)
+        r = r * 1.5;
+    float d = 1.0 - r * 0.05000000074505806;
+    if (d < 0.5)
+        d = 0.5f;
+    d = powf(d, gTimeStep_6df);
+    if (m_modelIndex != 0x21b || !(0.3f < m_matrix->at.z) || (AF(unsigned char, 0x42b) & 0x40)) {
+        m_moveSpeed[0] *= d;
+        m_moveSpeed[1] *= d;
+        m_moveSpeed[2] *= d;
+        field_50[0] *= d;
+        field_50[1] *= d;
+        field_50[2] *= d;
+    }
+    bool skip = false; // bl
+    if ((*(unsigned*)(AF(char*, 0x384) + 0xcc) & 0x2000000) && 0.15f < AF(float, 0x84c)) {
+        if (m_modelIndex == 0x1bf || m_modelIndex == 0x1a1) {
+            if (3.0f < r) {
+                skip = true;
+                AF(float, 0x84c) = 0.0f;
+            }
+        } else {
+            float q = r * 8.0;
+            if (!(1.0f <= q))
+                q = 1.0f;
+            CVector v, out;
+            v.x = force->x * -2.0;
+            v.y = force->y * -2.0;
+            v.z = force->z * -2.0;
+            Func_5539e0(*Func_4102e0_6d6(&out, &v, q));
+            field_50[0] *= d;
+            field_50[1] *= d;
+            field_50[2] *= d;
+            if (!(r > 0.8999999761581421))
+                return;
+            skip = true;
+            AF(float, 0x84c) = 0.0f;
+        }
+    }
+    field_40 |= 0x8000000;
+    Func_5539e0(*force);
+    Func_553a40(*force, *point);
+    short m = m_modelIndex;
+    if ((m == 0x1bf || m == 0x1a1) && r < 3.0f && (-0.5f < m_matrix->at.z || r < 0.6f)) {
+        field_40 &= ~0x100;
+        AF(unsigned char, 0x42b) &= 0xbf;
+        return;
+    }
+    if ((gCheat_9e0c7a || m == 0x21b) && !(m_typeStatus & 0xf8) && 0.3f < m_matrix->at.z && !(AF(unsigned char, 0x42b) & 0x40)) {
+        field_40 &= ~0x100;
+        AF(unsigned char, 0x42b) &= 0xbf;
+        return;
+    }
+    if (!skip && r < 1.0f) {
+        if (r <= 0.6f || (AF(float, 0x7d4) != 1.0f && AF(float, 0x7d8) != 1.0f && AF(float, 0x7dc) != 1.0f && AF(float, 0x7e0) != 1.0f)) {
+            field_40 &= ~0x100;
+            AF(unsigned char, 0x42b) &= 0xbf;
+            return;
+        }
+    }
+    // in water
+    field_40 |= 0x100;
+    AF(unsigned char, 0x42b) |= 0x40;
+    if (m_moveSpeed[2] < -0.1)
+        m_moveSpeed[2] = -0.1f;
+    double a2 = field_8c * 0.00800000037997961;
+    if (a2 * 100.0 / 125.0 < *(float*)&field_a0)
+        *(float*)&field_a0 = *(float*)&field_a0 - field_8c * 0.0010000000474974513 * a2;
+    if (*(float*)&field_a0 < a2)
+        AF(unsigned char, 0x428) &= 0xef;
+    // the occupants: drowning damage (peds), or a hit when a bike-type vehicle lands in water
+    for (int i = -1; i < (int)AF(unsigned char, 0x488); i++) {
+        CPed* p = i < 0 ? AF(CPed*, 0x460) : AF(CPed*, 0x464 + 4 * i);
+        if (!p)
+            continue;
+        ((CPhysical*)p)->field_40 |= 0x8000000;
+        if (!p->IsPlayer() && (AF(unsigned char, 0x868) & 4))
+            continue;
+        if (AF(int, 0x594) == 2 && AF(float, 0x7d4) == 1.0f && AF(float, 0x7d8) == 1.0f && AF(float, 0x7dc) == 1.0f &&
+            AF(float, 0x7e0) == 1.0f) {
+            CVector dir;
+            dir.x = -m_moveSpeed[0];
+            dir.y = -m_moveSpeed[1];
+            dir.z = -m_moveSpeed[2];
+            dir.Normalise();
+            CEvInWater_6d6 ev;
+            ev.Ctor_4b7600(this, (CVector*)m_moveSpeed, &dir, ((CVector*)m_moveSpeed)->Magnitude() * field_8c, 0.0f, 0x35, 0, 0, 0, 0, 0);
+            char* intel = *(char**)((char*)p + 0x47c);
+            ((CEventGroup_6d5*)(intel + 0x68))->Add(&ev, 0);
+            if (p->IsPlayer())
+                ((CPlayerPed2_6d6*)p)->Func_627620(1, 1.0f);
+            if (i < 0)
+                AF(unsigned char, 0x428) &= 0xef;
+            ev.Dtor_4b7760();
+        } else if (p->IsPlayer()) {
+            ((CPlayerPed2_6d6*)p)->Func_627620(1, 1.0f);
+        } else {
+            CDmgCalc_6d6 calc;
+            calc.Ctor_4b4bf0(this, gTimeStep_6df, 0x35, 3, 0);
+            CEvDamage_6d6 ev;
+            ev.Ctor_4b5070(this, gTimeInMs_6df, 0x35, 3, 0, 0, 1);
+            if (ev.AffectsPed_4bb140(p))
+                calc.Compute_4bdb30(p, ev.data + 0x38, 1);
+            else
+                ev.data[0x42] = 1;
+            char* intel = *(char**)((char*)p + 0x47c);
+            ((CEventGroup_6d5*)(intel + 0x68))->Add(&ev, 0);
+            ev.Dtor_4b5190();
+            calc.Dtor_4b4c20();
+        }
+    }
+}
+
+// in water: buoyancy, damage to the occupants; out of it: the turn resistance back
 // 0x6d6d70
 void CAutomobile::Func_6d6d70() {
     Func_578de0(); // sic: the three results and the rand() are unused
@@ -940,7 +1542,7 @@ void CAutomobile::Func_6d6d70() {
     rand();
     CVector point, force;
     if (gBuoyancy_6d6.Func_6f8240(this, *(float*)&field_a0, &point, &force)) {
-        gta_missing_at(0x6d6dd2, "CAutomobile 0x6d6d70: in water");
+        Func_6d6d70_water(&point, &force);
         return;
     }
     AF(unsigned char, 0x42b) &= 0xbf;
@@ -1114,6 +1716,27 @@ int CAutomobile::Vfunc22(int a0, int a1) {
     }
     return n;
 }
+
+// the player's car (driven, with a siren/horn word at +0x45c, not wrecked) closer than 20: wanted level from 0x626b60
+// 0x6dc660
+void CAutomobile::Func_6dc660() {
+    if (!FindPlayerVehicle_6df(-1, 0) || *(int*)((char*)FindPlayerVehicle_6df(-1, 0) + 0x590))
+        return;
+    CAutomobile* pv = (CAutomobile*)FindPlayerVehicle_6df(-1, 0);
+    unsigned short w = *(unsigned short*)((char*)pv + 0x45c);
+    if (!w || w == 0xffff || (pv->m_typeStatus & 0xf8) == 0x28)
+        return;
+    CVector* me = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+    CPlaceable* p = (CPlaceable*)FindPlayerVehicle_6df(-1, 0);
+    CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
+    CVector d;
+    d.x = pp->x - me->x;
+    d.y = pp->y - me->y;
+    d.z = pp->z - me->z;
+    if (d.y * d.y + d.x * d.x + d.z * d.z < 400.0)
+        (*(CPlayerPed**)(gPlayerPeds_6dc + gPlayerIndex_6e2 * 0x190))->Func_626b60(1);
+}
+
 
 // the suspension: spring and damping forces per wheel (the bulldozer-like model 0x1b0 runs it for its extra lines);
 // a torque that rights the car when it stands on two wheels of one side
@@ -1475,9 +2098,21 @@ CAutomobile_6df* CAutomobile_6df::Ctor(int model, unsigned char createdBy, bool 
     AF(float, 0x954) = -1.0f;
     AF(float, 0x948) = 0.0f;
     AF(float, 0x944) = 0.0f;
-    if ((unsigned short)m == 0xfffe)
-        gta_missing_at(0x6df77b, "CAutomobile ctor: model 0xfffe frame setup");
-    else if (m == 0x1b0)
+    if ((unsigned short)m == 0xfffe) {
+        // the frames at +0x650 / +0x65c: the second hidden, the first moved next to it
+        ((char*)GetFirstObject_761730(AF(void*, 0x65c)))[2] = 0;
+        if ((unsigned short)AF(short, 0x22) == 0xfffe) { // sic: tested again
+            CMatrix a;
+            a.m_attached = 0;
+            a.m_ownsAttached = 0;
+            a.Attach((float*)(AF(char*, 0x650) + 0x10), 0);
+            CMatrix b((float*)(AF(char*, 0x65c) + 0x10), 0);
+            a.SetTranslate(b.pos.x + 0.1, 0.0f, b.pos.z);
+            a.Func_5b1e00();
+            b.Func_5b1130();
+            a.Func_5b1130();
+        }
+    } else if (m == 0x1b0)
         AF(unsigned, 0x40) |= 0x840000;
     AF(void*, 0x978) = 0;
     AF(void*, 0x97c) = 0;
@@ -2136,6 +2771,84 @@ void CAutomobile::Vfunc10() {
         AF(float, 0x640) = 1.0f;
     }
 }
+// a vehicle on the list whose wheel (touching, or any for status 2) lies inside this car's bounding box
+// 0x6e2640
+short CAutomobile::Func_6e2640(void* list) {
+    static CMatrix inv; // 0xca82b0 in the original (guarded static)
+    char* col = *(char**)(gModelInfos_6df[m_modelIndex] + 0x14);
+    for (char* node = *(char**)list; node;) {
+        CAutomobile* v = *(CAutomobile**)node;
+        node = *(char**)(node + 4);
+        if (v == this || *(int*)((char*)v + 0x590) || v->m_modelIndex == 0x1b9 || *(unsigned short*)((char*)v + 0x2c) == gScanCode_6e2)
+            continue;
+        *(unsigned short*)((char*)v + 0x2c) = gScanCode_6e2;
+        CVector* vp = v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement;
+        CVector* mp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+        float dx = mp->x - vp->x;
+        if (dx < 0.0)
+            dx = -dx;
+        if (!(dx < 10.0))
+            continue;
+        float dy = mp->y - vp->y;
+        if (dy < 0.0)
+            dy = -dy;
+        if (!(dy < 10.0))
+            continue;
+        CVehMI_6e2* mi = (CVehMI_6e2*)gModelInfos_6df[v->m_modelIndex];
+        for (int i = 0; i < 4; i++) {
+            if (!(*(float*)((char*)v + 0x7e4 + 4 * i) < 1.0f) && (v->m_typeStatus & 0xf8) != 0x10)
+                continue;
+            CVector wp, t1;
+            mi->Func_4d2040(i, &wp, 0);
+            inv.Func_5b1e10(Func_5b1b70_6e2(m_matrix, &inv));
+            float sphere[4];
+            CVector* w = Func_5b3320_6e2(&t1, v->m_matrix, &wp);
+            CVector t2;
+            CVector* l = Func_5b3320_6e2(&t2, &inv, w);
+            sphere[0] = l->x;
+            sphere[1] = l->y;
+            sphere[2] = l->z;
+            sphere[3] = (float)(mi->Func_6ce0b0(1) * 0.25);
+            if (TestSphereBox_6e2(sphere, (float*)col))
+                return 1;
+        }
+    }
+    return 0;
+}
+
+// any entity on the repeat sectors within 2 units of the car (0x6e2640 per sector list)
+// 0x6e2c30
+short CAutomobile::Func_6e2c30() {
+    CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+    float x0 = p->x - 2.0;
+    float x1 = p->x + 2.0;
+    float y0 = p->y - 2.0;
+    float y1 = p->y + 2.0;
+    int xMin = (int)(float)floor((float)(x0 / 50.0 + 60.0));
+    if (xMin <= 0)
+        xMin = 0;
+    int yMin = (int)(float)floor((float)(y0 / 50.0 + 60.0));
+    if (yMin <= 0)
+        yMin = 0;
+    int xMax = (int)(float)floor((float)(x1 / 50.0 + 60.0));
+    if (xMax >= 0x77)
+        xMax = 0x77;
+    int yMax = (int)(float)floor((float)(y1 / 50.0 + 60.0));
+    if (yMax >= 0x77)
+        yMax = 0x77;
+    if (gScanCode_6e2 < 0xffff) {
+        gScanCode_6e2++;
+    } else {
+        ClearScanCodes_6e2();
+        gScanCode_6e2 = 1;
+    }
+    for (int y = yMin; y <= yMax; y++)
+        for (int x = xMin; x <= xMax; x++)
+            if (Func_6e2640(gRepeatSectors_6e2 + ((y & 0xf) * 16 + (x & 0xf)) * 12))
+                return 1;
+    return 0;
+}
+
 // 0x6e2e00
 bool CAutomobile::Vfunc66(int* flags) {
     char* col = GetColModel();

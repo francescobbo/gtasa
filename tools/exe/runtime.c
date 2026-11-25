@@ -264,10 +264,49 @@ static LONG WINAPI on_watch(EXCEPTION_POINTERS *e)
     return EXCEPTION_CONTINUE_EXECUTION;
 }
 
+/* Milestones (build.py MARKS): the first byte of each function is an int3 until its first call,
+   which logs the label, puts the byte back and resumes there. */
+typedef struct { unsigned char *fn; const char *label; } Mark;
+extern Mark gta_marks[];
+static unsigned char g_mark_byte[16];
+static LONG WINAPI on_mark(EXCEPTION_POINTERS *e)
+{
+    char buf[96];
+    DWORD old;
+    int i;
+    if (e->ExceptionRecord->ExceptionCode != EXCEPTION_BREAKPOINT)
+        return EXCEPTION_CONTINUE_SEARCH;
+    for (i = 0; gta_marks[i].fn && i < 16; i++) {
+        unsigned char *f = gta_marks[i].fn;
+        if (f != (unsigned char *)e->ExceptionRecord->ExceptionAddress || *f != 0xcc)
+            continue;
+        VirtualProtect(f, 1, PAGE_EXECUTE_READWRITE, &old);
+        *f = g_mark_byte[i];
+        VirtualProtect(f, 1, old, &old);
+        FlushInstructionCache(GetCurrentProcess(), f, 1);
+        sprintf(buf, "%s %08x\n", gta_marks[i].label, (unsigned)f);
+        out(buf);
+        e->ContextRecord->Eip = (DWORD)f;
+        return EXCEPTION_CONTINUE_EXECUTION;
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
+}
+
 static int __cdecl rt_init(void)
 {
     char v[16];
     out("START\n");
+    {
+        int i;
+        DWORD old;
+        AddVectoredExceptionHandler(1, on_mark);
+        for (i = 0; gta_marks[i].fn && i < 16; i++) {
+            g_mark_byte[i] = *gta_marks[i].fn;
+            VirtualProtect(gta_marks[i].fn, 1, PAGE_EXECUTE_READWRITE, &old);
+            *gta_marks[i].fn = 0xcc;
+            VirtualProtect(gta_marks[i].fn, 1, old, &old);
+        }
+    }
     SetUnhandledExceptionFilter(on_crash);
     _set_invalid_parameter_handler(on_invalid_param);
     if (GetEnvironmentVariableA("GTA_WATCHDOG", v, sizeof v) && atoi(v) > 0) {

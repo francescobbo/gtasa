@@ -647,6 +647,10 @@ char CRunningScript::ProcessCommands200To299(int command) {
         return 0;
     }
     unsigned label = kCases_46e2f0[command - 200];
+    if (label == 0x46e6c5) { // LOCATE_CHAR_* 2D / 3D
+        LocateCharCommand(command);
+        return 0;
+    }
     if (label != 0x46ecd6)
         gta_missing_at(label, "ProcessCommands200To299 case");
     return -1;

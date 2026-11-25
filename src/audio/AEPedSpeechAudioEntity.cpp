@@ -7,6 +7,9 @@ extern char g_bf0a16; // 0xbf0a16
 class CAEPedlessSpeechAudioEntity : public CAEPedSpeechAudioEntity { // vtable 0x8a8fc4
 public:
     CAEPedlessSpeechAudioEntity(); // 0x4f1230
+    virtual void Vfunc0(int a0, int a1); // 0x4efc30
+    virtual void Vfunc2(); // 0x4f14f0
+    virtual void Vfunc3(); // 0x4f1570
     void Vfunc1(int a0, int a1, int a2, int a3, int a4);
     bool Vfunc5(int a0);
     int Vfunc6();
@@ -20,6 +23,7 @@ public:
     void Func_4eee20();
     char Func_4eede0();
     void Func_4eee40(); // 0x4eee40
+    bool Func_4ef570(short s); // 0x4ef570
     void Func_4f06f0(short a0);
     void Func_4f0720(short a0);
     char pad_0[0x90];
@@ -41,6 +45,44 @@ struct CClass_4efd50 { void Func_4efd50(); };
 #define ED(o) (*(int*)((char*)this + (o)))
 
 // 0x168 timers, each 3..7 s from now
+struct CHardware_4ee5 { bool Func_4e3360(int a0, int a1, int a2); }; // 0x4e3360
+extern CHardware_4ee5 gHardware_4ee5;  // 0xbd6f60
+extern char gSpeechSlots_bf1258[6 * 0x1c]; // 0xbf1258 (state +0, entity +4, sound +0xc, bank +0xe, time +0x10, a flag +0x18)
+extern unsigned gTimeInMs_4ee5;       // 0xc0fd74
+extern char g_bf0a12;                 // 0xbf0a12
+// the 6 speech slots: a requested sound (state 1) waits until its bank slot (0x14 + i) has it loaded,
+// then (state 2) until its time, when its entity (vtable +0xc) plays it; 0xbf0a12 is set while a
+// flagged slot is playing (states 3 / 5)
+// 0x4ee550
+void Func_4ee550() {
+    char any = 0;
+    for (short i = 0; i <= 5; i++) {
+        char* s = gSpeechSlots_bf1258 + i * 0x1c;
+        short& st = *(short*)s;
+        if (st == 1) {
+            if (gHardware_4ee5.Func_4e3360(*(short*)(s + 0xe), *(short*)(s + 0xc), i + 0x14)) {
+                st = 2;
+                goto due;
+            }
+        }
+        if (st == 2) {
+        due:
+            if (gTimeInMs_4ee5 >= *(unsigned*)(s + 0x10)) {
+                void* e = *(void**)(s + 4);
+                if (e) {
+                    ((void(__thiscall*)(void*))(*(void***)e)[3])(e);
+                } else {
+                    st = 0;
+                    continue;
+                }
+            }
+        }
+        if ((st == 5 || st == 3) && s[0x18])
+            any = 1;
+    }
+    g_bf0a12 = any;
+}
+
 // 0x4ee5f0
 void Func_4ee5f0() {
     for (int i = 0; i < 0x168; i++)
@@ -113,6 +155,67 @@ void CUnk_4ee340::Func_4eee20() {
     }
 }
 
+struct CTaskMgr_4eee { void* Func_6ad9d0(int k); };   // 0x6ad9d0
+struct CTask_4eee { void Func_6bf440(); };            // 0x6bf440
+struct CSlot_4eee { void Func_4ee170(); };            // 0x4ee170
+struct CAESound_4eee { void Func_4fb700(); };         // 0x4fb700
+extern char g_bf0a13;                                 // 0xbf0a13
+// stops what the ped is saying: its talk task (secondary task 3) ends, a playing slot (state 5)
+// loses its sound, the slot is released (0x4ee170) or reset
+// 0x4eee40
+void CUnk_4ee340::Func_4eee40() {
+    char* d = (char*)this;
+    if (!field_90 || !field_98)
+        return;
+    char* ped = *(char**)(d + 4);
+    if (*(char**)(ped + 0x47c)) {
+        CTaskMgr_4eee* tm = (CTaskMgr_4eee*)(*(char**)(ped + 0x47c) + 4);
+        if (tm->Func_6ad9d0(3))
+            ((CTask_4eee*)((CTaskMgr_4eee*)(*(char**)(*(char**)(d + 4) + 0x47c) + 4))->Func_6ad9d0(3))->Func_6bf440();
+    }
+    char* s = gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c;
+    if (*(short*)s == 5) {
+        if (*(CAESound_4eee**)(d + 0xa0))
+            (*(CAESound_4eee**)(d + 0xa0))->Func_4fb700();
+        *(void**)(d + 0xa0) = 0;
+    }
+    s = gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c;
+    if (!s[0x19]) {
+        if (!s[0x1a])
+            ((CSlot_4eee*)s)->Func_4ee170();
+        else {
+            ((CSlot_4eee*)s)->Func_4ee170();
+            (gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c)[0x1a] = 1;
+            *(short*)(gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c) = 4;
+        }
+    } else {
+        *(short*)s = 0;
+        *(short*)(s + 0xc) = -1;
+        *(short*)(s + 0xe) = -1;
+        *(short*)(s + 0x14) = -1;
+        *(short*)(s + 0x16) = -1;
+        *(int*)(s + 4) = 0;
+        *(int*)(s + 8) = 0;
+        *(int*)(s + 0x10) = 0;
+        *(short*)(s + 0x18) = 0;
+        (gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c)[0x19] = 1;
+        *(short*)(gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c) = 4;
+    }
+    field_98 = 0;
+    if (*(short*)(d + 0x92) == 2)
+        g_bf0a13 = 0;
+    *(short*)(d + 0xa8) = -1;
+}
+
+// can this voice say sound `s` here (the player voices 2 and 4 always; others only 0xd, 0xf, 0x74)?
+// 0x4ef570
+bool CUnk_4ee340::Func_4ef570(short s) {
+    unsigned short v = *(unsigned short*)((char*)this + 0x92);
+    if (v == 4 || v == 2)
+        return true;
+    return s == 0xd || s == 0xf || s == 0x74;
+}
+
 // 0x4efd50
 void CClass_4efd50::Func_4efd50() {
     ED(4) = 0;
@@ -144,6 +247,24 @@ CAEPedSpeechAudioEntity::CAEPedSpeechAudioEntity() {
     *(short*)(b + 0xa6) = -1;
     *(short*)(b + 0xa8) = -1;
     *(short*)(b + 0xb0) = -1;
+}
+
+// the entity's speech stopped and its voice cleared (vtable slot 2)
+// 0x4f0680
+void CAEPedSpeechAudioEntity::Vfunc2() {
+    char* d = (char*)this;
+    ((CUnk_4ee340*)this)->Func_4eee40();
+    *(float*)(d + 0xac) = -100.0f;
+    *(int*)(d + 4) = 0;
+    d[0x90] = 0;
+    *(short*)(d + 0x98) = 0;
+    d[0x9a] = 0;
+    *(int*)(d + 0xa0) = 0;
+    *(short*)(d + 0x92) = -1;
+    *(short*)(d + 0x94) = -1;
+    *(short*)(d + 0xa4) = -1;
+    *(short*)(d + 0xa6) = -1;
+    *(short*)(d + 0xa8) = -1;
 }
 
 // 0x4f06f0

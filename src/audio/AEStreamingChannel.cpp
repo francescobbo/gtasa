@@ -34,6 +34,45 @@ int CAEStreamingChannel::GetLength() {
 }
 
 // play time in ms, refreshed from the buffer position once a second
+// play time in ms from the play cursor, the half of the buffer being filled and the decoder's time;
+// never going back, at most the decoder's time
+// 0x4fd250
+int CAEStreamingChannel::UpdatePlayTime() {
+    if (m_nState == STREAM_STATE_STARTING)
+        return m_nPlayTime;
+    if (Func_4e44e0() - m_nLastPlayTimeUpdate < 1000)
+        return GetPlayTime();
+    DWORD pos;
+    m_pBuffer->GetCurrentPosition(&pos, 0);
+    float dec = (float)field_60078;
+    double bytesPerMs = (float)(unsigned)m_nBufferFrequency * 0.004;
+    float halfMs = (float)(393216.0 / bytesPerMs);
+    float posMs = (float)(pos / bytesPerMs);
+    int t;
+    if (!(unsigned char)(pos / 0x60000)) {
+        if (!m_nFilledHalf)
+            t = (int)(dec - halfMs + posMs);
+        else
+            t = (int)(posMs + dec);
+    } else {
+        float p = posMs - halfMs;
+        if (m_nFilledHalf == 1)
+            t = (int)(p + (dec - halfMs));
+        else
+            t = (int)(p + dec);
+    }
+    float ft = (float)t;
+    if (!(ft < halfMs))
+        t = (int)(ft - halfMs);
+    if (t < m_nPlayTime)
+        t = m_nPlayTime;
+    if ((float)t > dec)
+        t = (int)dec;
+    m_nPlayTime = t <= 0 ? 0 : t;
+    m_nLastPlayTimeUpdate = Func_4e44e0();
+    return m_nPlayTime;
+}
+
 // 0x4fd3e0
 int CAEStreamingChannel::GetPlayTime() {
     int st = m_nState;
@@ -84,6 +123,131 @@ void CAEStreamingChannel::CreateSilenceBuffer() {
     (*buf)->Play(0, 0, DSBPLAY_LOOPING);
 }
 
+// (re)starts the stream from the buffer start (a1 bit 0: loop the decoder)
+// 0x4fd740
+void CAEStreamingChannel::Play(int a0, int a1, float a2) {
+    if (!m_pDecoder || !m_pBuffer)
+        return;
+    if (m_nState != STREAM_STATE_STARTING)
+        field_61 = a1 & 1;
+    if (m_nBufferStatus & DSBSTATUS_PLAYING) {
+        gVolumeFader.Func_4fa800(m_pBuffer);
+        m_pBuffer->Stop();
+        m_nState = STREAM_STATE_STOPPED;
+    }
+    m_nPlayTime = 0;
+    m_nState = STREAM_STATE_PLAY_REQUESTED;
+    m_pBuffer->SetVolume((LONG)(m_fVolume * 100.0));
+    m_pBuffer->Play(0, 0, DSBPLAY_LOOPING);
+}
+
+// 0x4fd7e0
+void CAEStreamingChannel::SetNextStream(CAEStreamingDecoder* next) {
+    if (m_pNextDecoder) {
+        delete m_pNextDecoder;
+        m_pNextDecoder = 0;
+    }
+    m_pNextDecoder = next;
+}
+
+// decoded data into buf; at the end of the decoder: loops it, chains the next decoder (same sample
+// rate), or pads with silence (+0x63) / ends the stream
+// 0x4fd830
+unsigned CAEStreamingChannel::FillBuffer(void* buf, unsigned size) {
+    unsigned n = m_pDecoder->FillBuffer(buf, size);
+    if (n < size) {
+        m_nPlayTime = 0;
+        if (!field_61) {
+            CAEStreamingDecoder* next = m_pNextDecoder;
+            if (!next)
+                m_nState = STREAM_STATE_ENDED;
+            else if (m_pDecoder->GetSampleRate() == next->GetSampleRate()) {
+                if (m_pDecoder)
+                    delete m_pDecoder;
+                m_pDecoder = m_pNextDecoder;
+                m_pNextDecoder = 0;
+                n += m_pDecoder->FillBuffer((char*)buf + n, size - n);
+            } else {
+                memset((char*)buf + n, 0, size - n);
+                field_63 = 1;
+                n = size;
+            }
+        } else
+            do {
+                m_pDecoder->SetCursor(1);
+                n += m_pDecoder->FillBuffer((char*)buf + n, size - n);
+            } while (n < size);
+    }
+    if (m_pDecoder)
+        field_60078 = m_pDecoder->GetStreamPlayTimeMs();
+    return n;
+}
+
+extern GUID gGuidDsfxParamEq_8a278c;  // 0x8a278c
+extern GUID gIID_ParamEq_8a286c;      // 0x8a286c
+extern float gEqParams_93bd98[4][3];  // 0x93bd98 (centre, bandwidth, gain) per effect, off / on
+struct IDirectSoundFXParamEq_4fd {
+    virtual HRESULT __stdcall QueryInterface(const GUID& iid, void** out) = 0;
+    virtual ULONG __stdcall AddRef() = 0;
+    virtual ULONG __stdcall Release() = 0;
+    virtual HRESULT __stdcall SetAllParameters(const float* p) = 0;
+};
+// the two EQ effects on (gain scaled by a1) or removed
+// 0x4fd960
+void CAEStreamingChannel::Func_4fd960(char a0, float a1) {
+    if (!a0) {
+        if (field_65)
+            Func_4fd630();
+        return;
+    }
+    if (!field_65 && !Func_4fd500())
+        return;
+    for (int i = 0; i < 2; i++) {
+        IDirectSoundFXParamEq_4fd* fx;
+        if (((IDirectSoundBuffer8*)m_pBuffer)->GetObjectInPath(gGuidDsfxParamEq_8a278c, i, gIID_ParamEq_8a286c, (void**)&fx) >= 0) {
+            int k = i + a0 * 2;
+            float p[3] = {gEqParams_93bd98[k][0], gEqParams_93bd98[k][1], gEqParams_93bd98[k][2] * a1};
+            fx->SetAllParameters(p);
+            fx->Release();
+        }
+    }
+}
+
+// 0x4fda70
+bool CAEStreamingChannel::Vfunc2() {
+    int st = m_nState;
+    return st == STREAM_STATE_PLAYING || st == STREAM_STATE_ENDED || st == STREAM_STATE_STOPPING
+        || st == STREAM_STATE_PLAY_REQUESTED;
+}
+
+// speed: 0 pauses (fade out, state -7), else the frequency and a paused stream resumes
+// 0x4fda90
+void CAEStreamingChannel::Vfunc9(float speed) {
+    if (speed == 0.0f) {
+        if (m_pBuffer) {
+            int st = m_nState;
+            if (st != STREAM_STATE_STOPPED && st != STREAM_STATE_STOPPING && st != -2) {
+                if (IsPlaying() || m_nState == STREAM_STATE_PLAY_REQUESTED) {
+                    if (!gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
+                        m_pBuffer->Stop();
+                }
+                m_nState = STREAM_STATE_STARTING;
+            }
+        }
+        return;
+    }
+    Func_4e1cc0((unsigned short)(int)((float)(unsigned)m_nFrequency * speed));
+    if (m_nState == STREAM_STATE_STARTING) {
+        if (m_pBuffer) {
+            m_pBuffer->SetVolume(-10000);
+            m_pBuffer->Play(0, 0, field_44 != 0);
+            if (!gVolumeFader.Fade(m_pBuffer, m_fVolume, 0x23, 0))
+                m_pBuffer->SetVolume((LONG)(m_fVolume * 100.0));
+        }
+        m_nState = STREAM_STATE_PLAY_REQUESTED;
+    }
+}
+
 
 // 0x4fdbe0
 void CAEStreamingChannel::FadeOutAndStop() {
@@ -92,6 +256,15 @@ void CAEStreamingChannel::FadeOutAndStop() {
             m_pBuffer->Stop();
         m_nState = STREAM_STATE_STARTING;
     }
+}
+
+// 0x4fdc30
+void CAEStreamingChannel::Stop() {
+    if (!gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
+        m_pBuffer->Stop();
+    m_nState = STREAM_STATE_STOPPING;
+    m_nStopTicks = 0;
+    m_nPlayTime = 0;
 }
 
 // stereo 48 kHz 16-bit streaming buffer at +0x8
@@ -123,6 +296,51 @@ bool CAEStreamingChannel::Initialise() {
     }
     CreateSilenceBuffer();
     return ok;
+}
+
+// a new decoder for the stream (the old one deleted; a2: stop first); the whole buffer filled from it,
+// every sample or-ed with 1 (sic, as the original), position 0, the decoder's sample rate
+// 0x4fde60
+void CAEStreamingChannel::Func_4fde60(CAEStreamingDecoder* decoder, int a1, int a2) {
+    if (!decoder || !m_pBuffer)
+        return;
+    if ((char)a2) {
+        int st = m_nState;
+        if ((st == STREAM_STATE_PLAYING || st == STREAM_STATE_ENDED || st == STREAM_STATE_PLAY_REQUESTED)
+            && !gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
+            m_pBuffer->Stop();
+        m_nState = STREAM_STATE_STOPPED;
+    }
+    if (m_pDecoder) {
+        delete m_pDecoder;
+        m_pDecoder = 0;
+    }
+    field_61 = a1 & 1;
+    m_pDecoder = decoder;
+    void* p;
+    DWORD len;
+    if (m_pBuffer->Lock(0, 0, &p, &len, 0, 0, DSBLOCK_ENTIREBUFFER) >= 0) {
+        unsigned n = FillBuffer(p, len);
+        if (n == len)
+            field_64 = 0;
+        else {
+            memset((char*)p + n, 0, len - n);
+            field_64 = 1;
+        }
+        for (unsigned i = 0; i < len >> 2; i++)
+            ((unsigned*)p)[i] |= 0x10001;
+        m_pBuffer->Unlock(p, len, 0, 0);
+    }
+    if (m_nState != STREAM_STATE_PLAYING && m_nState != STREAM_STATE_PLAY_REQUESTED)
+        m_nState = -2;
+    m_nPlayingHalf = 0;
+    SetFrequency((unsigned short)m_pDecoder->GetSampleRate());
+    field_62 = 0;
+    field_63 = 0;
+    field_45 = 0;
+    m_pBuffer->SetCurrentPosition(0);
+    m_nPlayTime = 0;
+    SetFrequency((unsigned short)m_pDecoder->GetSampleRate());
 }
 
 
