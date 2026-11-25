@@ -8,6 +8,19 @@ struct PoolFlags {
     unsigned char free : 1;
 };
 
+// Flag accessors as free inline templates, not members: an explicit instantiation would emit
+// members out of line, and the task pool's object has no such copies (0x639ae0-0x639be0).
+template <class P> inline bool PoolIsFree(P* p, int i) { return p->flags[i].free; }
+template <class P> inline int PoolGetId(P* p, int i) { return p->flags[i].id; }
+template <class P> inline void PoolSetFree(P* p, int i, char v) {
+    if (v) {
+        p->flags[i].free = 1;
+        return;
+    }
+    p->flags[i].free = 0;
+}
+template <class P> inline void PoolSetId(P* p, int i, char id) { p->flags[i].id = id; }
+
 template <class T> struct ObjectPool {
     T*         objects;   // +0x0
     PoolFlags* flags;     // +0x4, one per slot
@@ -20,8 +33,9 @@ template <class T> struct ObjectPool {
     T* GetAt(int i) { return flags[i].free ? 0 : &objects[i]; }
     // 0x639b10 (task pool)
     int GetId(int i) { return flags[i].id; }
-    // 0x639b80 (task pool): next free slot after firstFree, wrapping once. Not matched yet (64%,
-    // register choice in the flag update; see build/lowhang/skipped.tsv).
+    // 0x639b80 (task pool), 0x405aa0 (IPL pool): next free slot after firstFree, wrapping once.
+    // Goes through the flag helpers below: their inlined copies give the original's register
+    // moves and memory-operand id increment (direct bitfield access: 64%; 0x403fd0 likewise).
     T* New() {
         bool wrapped = false;
         do {
@@ -30,9 +44,9 @@ template <class T> struct ObjectPool {
                 if (wrapped) return 0;
                 wrapped = true;
             }
-        } while (!flags[firstFree].free);
-        flags[firstFree].free = 0;
-        flags[firstFree].id++;
+        } while (!PoolIsFree(this, firstFree));
+        PoolSetFree(this, firstFree, false);
+        PoolSetId(this, firstFree, PoolGetId(this, firstFree) + 1);
         return &objects[firstFree];
     }
     // 0x639be0 (task pool)
