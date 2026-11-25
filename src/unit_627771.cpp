@@ -56,6 +56,10 @@ bool CClass_ca21e0::Func_635e00() {
     return true;
 }
 
+extern char gSaveSlotDates_ca2ed0_b[8][0x46]; // 0xca2ed0
+// 0x636ae0
+char* SaveSlotDate_636ae0(int slot) { return gSaveSlotDates_ca2ed0_b[slot]; }
+
 // 0x636e30
 void Func_636e30(const char* dir) { sprintf(gSaveFilePrefix, "%s\\%s", dir, "GTASAsf"); }
 

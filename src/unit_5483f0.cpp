@@ -296,6 +296,64 @@ extern float g_ccef30;       // 0xccef30: aspect ratio
 extern char g_bfff40[4];     // 0xbfff40: clear colour
 extern char g_cceee0;        // 0xcceee0
 
+struct CClass_bfc448_54e {
+    void Func_5172f0(float a, char b); // 0x5172f0
+    void Func_517d00();                // 0x517d00
+    void Func_517e30();                // 0x517e30
+    void Func_518690(char a, char b, char c); // 0x518690
+};
+extern CClass_bfc448_54e gCamera_54e; // 0xbfc448
+struct CRect_54e { float left, bottom, right, top; };
+void DrawRect_54e(const CRect_54e& r, const unsigned char* c); // 0x757690
+extern char g_c0fd3a_54e, g_c0fd39_54e;      // 0xc0fd3a, 0xc0fd39
+extern unsigned g_c0fd74_54e;                // 0xc0fd74: time (ms)
+extern char g_ca3c74_54e, g_ca3c75_54e;      // 0xca3c74, 0xca3c75
+extern unsigned g_ca3c78_54e;                // 0xca3c78
+extern unsigned g_946378_54e;                // 0x946378: 1750
+extern unsigned char g_ccef34_54e[4];        // 0xccef34: screen fade colour, alpha at +3
+extern char g_bfc49d_54e;                    // 0xbfc49d
+extern int g_ca3db0_54e, g_ca3db4_54e;       // 0xca3db0, 0xca3db4: screen size
+// timed camera fade, then the full-screen fade rectangle
+// 0x54e9a0
+void Func_54e9a0() {
+    if (g_c0fd3a_54e || g_c0fd39_54e)
+        return;
+    if (g_ca3c74_54e == 1) {
+        g_ca3c78_54e = g_c0fd74_54e;
+        g_ca3c74_54e = 0;
+    }
+    if (g_ca3c75_54e == 1) {
+        if (g_c0fd74_54e - g_ca3c78_54e > g_946378_54e) {
+            g_ca3c75_54e = 0;
+            gCamera_54e.Func_5172f0(3.0f, 1);
+            gCamera_54e.Func_517d00();
+            gCamera_54e.Func_517e30();
+        } else {
+            gCamera_54e.Func_518690(0, 0, 0);
+            gCamera_54e.Func_5172f0(0.0f, 0);
+            gCamera_54e.Func_517d00();
+        }
+    }
+    unsigned a = g_ccef34_54e[3];
+    if (!a)
+        return;
+    unsigned char c[4];
+    if (g_bfc49d_54e || !a)
+        *(int*)c = 0;
+    else {
+        c[0] = (unsigned char)((int)(g_ccef34_54e[0] * a) / (int)a);
+        c[1] = (unsigned char)((int)(g_ccef34_54e[1] * a) / (int)a);
+        c[2] = (unsigned char)((int)(g_ccef34_54e[2] * a) / (int)a);
+        c[3] = (unsigned char)a;
+    }
+    CRect_54e r;
+    r.left = -5.0f;
+    r.bottom = -5.0f;
+    r.right = (float)(g_ca3db0_54e + 5);
+    r.top = (float)(g_ca3db4_54e + 5);
+    DrawRect_54e(r, c);
+}
+
 // Front-end frame (dispatcher event 0x1b): update the menu, then draw it.
 // 0x54eaf0
 void Func_54eaf0() {

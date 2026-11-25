@@ -28,10 +28,11 @@ public:
 // ---- Text (GXT) tables at 0x949960 and the clear functions below (from the exe bring-up).
 // 0x30-byte records, 7 groups of 4 at 0xca74c0 and 8 more at 0xca7340; +0x0 and +0x28 are cleared.
 struct CStruct_ca74c0 {
-    int  field_0;           // +0x0
-    char pad_4[0x24];
-    int  field_28;          // +0x28
-    int  pad_2c;
+    char* field_0;          // +0x0: GXT text
+    char  pad_4[0xc];
+    int   num[6];           // +0x10: numbers for ~1~
+    char* field_28;         // +0x28: string for ~a~
+    int   pad_2c;
 };
 extern CStruct_ca74c0 gArr_ca74c0[7][4]; // 0xca74c0
 extern CStruct_ca74c0 gArr_ca7340[8];    // 0xca7340
@@ -161,6 +162,85 @@ void Func_6cb810(bool keep) {
 struct CControls_6cbc50 { void Func_53ea30(unsigned short action, char* out, int size); }; // 0x53ea30: key name
 extern CControls_6cbc50 gControls_6cbc50;  // 0xbfd4e0
 extern char gActionNames_bfd70d[0x3b][0x28]; // 0xbfd70d
+void GxtStrcpy_735c40(const char* src, char* dst); // 0x735c40
+// copies s into out, replacing each ~1~ with the next number (n0 first)
+// 0x6cb9c0
+void InsertNumbers_6cb9c0(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out) {
+    if (!s) {
+        *out = 0;
+        return;
+    }
+    char k = 0;
+    char num[12], gxt[12];
+    sprintf(num, "%d", n0);
+    size_t n = strlen(num);
+    GxtStrcpy_735c40(num, gxt);
+    unsigned len = 0;
+    while (s[len])
+        len++;
+    unsigned i = 0;
+    int o = 0;
+    while (i < len) {
+        if (s[i] == '~' && s[i + 1] == '1' && s[i + 2] == '~') {
+            i += 3;
+            if (n) {
+                memcpy(out + o, gxt, n);
+                o += n;
+            }
+            switch (++k) {
+            case 1: sprintf(num, "%d", n1); break;
+            case 2: sprintf(num, "%d", n2); break;
+            case 3: sprintf(num, "%d", n3); break;
+            case 4: sprintf(num, "%d", n4); break;
+            case 5: sprintf(num, "%d", n5); break;
+            }
+            n = strlen(num);
+            GxtStrcpy_735c40(num, gxt);
+        } else
+            out[o++] = s[i++];
+    }
+    out[o] = 0;
+}
+
+// replaces each ~a~ in s (400 bytes, in place) with str
+// 0x6cbb40
+void InsertString_6cbb40(char* s, const char* str) {
+    if (!s || !str)
+        return;
+    int a = 0;
+    unsigned b = 0;
+    while (s[a])
+        a++;
+    while (str[b])
+        b++;
+    unsigned short total = (unsigned short)(a + b);
+    char tmp[400];
+    unsigned short o = 0;
+    unsigned i = 0;
+    if (total) {
+        do {
+            const char* p = s + (unsigned short)i;
+            if (p[0] == '~' && p[1] == 'a' && p[2] == '~') {
+                i += 3;
+                for (unsigned short j = 0; j < (unsigned short)b; j++)
+                    tmp[o++] = str[j];
+            } else {
+                tmp[o++] = *p;
+                i++;
+            }
+        } while (o < total);
+    }
+    tmp[o] = 0;
+    unsigned n = 0;
+    if (total) {
+        n = total;
+        memcpy(s, tmp, n);
+        if (total > 399)
+            return;
+    }
+    memset(s + n, 0, (400 - n) & 0xffff);
+}
+
 // replaces ~k~~<action>~ tokens with the bound key's name (in place, 400 bytes)
 // 0x6cbc50
 void ExpandKeyTokens(char* s) {
@@ -212,6 +292,31 @@ void Func_6cc7a0(bool keep) {
         gArr_ca70c0[i].field_1c = 0;
     }
     Func_594b00(keep);
+}
+
+void SetBigMessage_5950f0(const char* s, int style); // 0x5950f0
+void SetHelpMessage_595090(const char* s);           // 0x595090
+extern char g_abb8eb_6cc; // 0xabb8eb
+// expands the current big messages (when `all`) and the first queued one into the HUD buffers
+// 0x6cc9a0
+void Func_6cc9a0(char all) {
+    char s[400];
+    if (all) {
+        for (unsigned short i = 0; i < 7; i++) {
+            CStruct_ca74c0& m = gArr_ca74c0[i][0];
+            InsertNumbers_6cb9c0(m.field_0, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], s);
+            InsertString_6cbb40(s, m.field_28);
+            ExpandKeyTokens(s);
+            SetBigMessage_5950f0(s, i);
+        }
+    }
+    if (all == g_abb8eb_6cc) {
+        CStruct_ca74c0& m = gArr_ca7340[0];
+        InsertNumbers_6cb9c0(m.field_0, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], s);
+        InsertString_6cbb40(s, m.field_28);
+        ExpandKeyTokens(s);
+        SetHelpMessage_595090(s);
+    }
 }
 
 // Reads size bytes into a new array; with skipRead set nothing is read (sic: bytes stay garbage).
