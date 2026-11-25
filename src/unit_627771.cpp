@@ -685,7 +685,7 @@ struct CAudioFront_62c { void Func_512f80(int ev, float a, float b); }; // 0x512
 extern CAudioFront_62c gAudioFront_93c998; // 0x93c998
 struct CCameraView_62c { bool Func_518770(); }; // 0x518770
 extern CCameraView_62c gCamera_62c; // 0xbfc448
-struct CGroupView_62c { float Func_616ae0(int a); }; // 0x616ae0
+struct CGroupView_62c { float Func_616ae0(CPed** out); }; // 0x616ae0
 struct CMembershipView_62c { int Func_6121a0(); CPed* Func_6120c0(int i); }; // 0x6121a0, 0x6120c0
 void Func_73b830();                // 0x73b830
 void Func_73b7e0(float f);         // 0x73b7e0

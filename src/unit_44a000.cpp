@@ -2706,7 +2706,7 @@ void RemoveModel_454(int id);                // 0x408cd0
 float DistSqPointSegment_4528(const CVector& a, const CVector& b, const CVector& p); // 0x411230
 struct CCamera_452 {
     bool IsSphereVisible(CVector* c, float r);           // 0x421f00
-    bool IsSphereVisible(CVector* c, float r, void* m);  // 0x421df0
+    bool IsSphereVisibleM(CVector* c, float r, void* m); // 0x421df0 (own name: overloads with two addresses resolve to neither)
 };
 extern CCamera_452 gCamera_452; // 0xbfc448
 float FindGroundZFor3DCoord_452(float x, float y, float z, bool* found, void* e); // 0x582a50
@@ -2783,7 +2783,7 @@ bool CPathFind_456::GeneratePedCreationCoors(float px, float py, float minR, flo
                 p.z = g * b.z + f * a.z;
                 float ex = p.x - px, ey = p.y - py;
                 float d = (float)sqrt(ex * ex + ey * ey);
-                bool vis = cam ? gCamera_452.IsSphereVisible(&p, 2.0f, (void*)cam) : gCamera_452.IsSphereVisible(&p, 2.0f);
+                bool vis = cam ? gCamera_452.IsSphereVisibleM(&p, 2.0f, (void*)cam) : gCamera_452.IsSphereVisible(&p, 2.0f);
                 if (vis) {
                     if (!(minR < d) || !(maxR > d))
                         continue;

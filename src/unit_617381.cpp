@@ -346,7 +346,10 @@ class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p) {
 }
 
 // the member (followers and leader, not ped) nearest to ped, its squared distance in *dist (if given)
-struct CPedGroupV_616 { CPed* Func_616970(CPed* ped, float* dist); };
+struct CPedGroupV_616 {
+    CPed* Func_616970(CPed* ped, float* dist); // 0x616970
+    float Func_616ae0(CPed** out);             // 0x616ae0
+};
 // 0x616970
 CPed* CPedGroupV_616::Func_616970(CPed* ped, float* dist) {
     float best = 100000000.0f;
@@ -368,6 +371,31 @@ CPed* CPedGroupV_616::Func_616970(CPed* ped, float* dist) {
     if (dist)
         *dist = best;
     return r;
+}
+
+// the distance from the leader to its nearest follower (1e10 without a leader or followers); *out (when
+// given) is set to the last follower looked at, not the nearest (as in the original)
+// 0x616ae0
+float CPedGroupV_616::Func_616ae0(CPed** out) {
+    CPedGroup* g = (CPedGroup*)this;
+    float best = 10000000000.0f;
+    CPed* leader = g->membership.leader;
+    if (!leader)
+        return best;
+    for (int i = 0; i < 7; i++) {
+        CPed* q = g->membership.members[i];
+        if (!q)
+            continue;
+        CVector* qp = q->m_matrix ? &q->m_matrix->pos : (CVector*)&q->m_placement;
+        CVector* lp = leader->GetPosition();
+        float dx = qp->x - lp->x, dy = qp->y - lp->y, dz = qp->z - lp->z;
+        float d = sqrtf(dy * dy + dx * dx + dz * dz);
+        if (d <= best)
+            best = d;
+        if (out)
+            *out = q;
+    }
+    return best;
 }
 
 // every member released: references dropped, a non-player's blip removed, decision maker reset

@@ -466,7 +466,7 @@ extern unsigned short* gPathNaviLinks_425[];     // 0x9e7834 (ThePaths +0xda4)
 extern char* gPathNaviNodes_425[];               // 0x9e73b4 (ThePaths +0x924, 0xe each)
 struct CCamera_425 {
     bool IsSphereVisible(CVector* c, float r);           // 0x421f00
-    bool IsSphereVisible(CVector* c, float r, void* m);  // 0x421df0
+    bool IsSphereVisibleM(CVector* c, float r, void* m); // 0x421df0 (own name: overloads with two addresses resolve to neither)
 };
 extern CCamera_425 gCamera_425;                  // 0xbfc448
 extern char gCamMatrices_bfce94[];               // 0xbfce94
@@ -584,8 +584,8 @@ char FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int fla
                 out->x = p.x * inv;
                 out->y = p.y * inv;
                 out->z = p.z * inv;
-                if (gCamera_425.IsSphereVisible(out, 5.0f, gCamMatrices_bfce94)
-                    || (g_bfcdb8_425 && gCamera_425.IsSphereVisible(out, 5.0f, gCamMatrices_bfcedc))) {
+                if (gCamera_425.IsSphereVisibleM(out, 5.0f, gCamMatrices_bfce94)
+                    || (g_bfcdb8_425 && gCamera_425.IsSphereVisibleM(out, 5.0f, gCamMatrices_bfcedc))) {
                     *t = (float)(a / sum);
                     found = true;
                 }
