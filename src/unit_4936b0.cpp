@@ -42,6 +42,80 @@ public:
     bool Vfunc6(void* a, int b, void* c);
 };
 
+class CTaskSimpleRunAnim : public CTaskSimple { // vtable 0x8b8318
+public:
+    CTaskSimpleRunAnim(int, int, float, short, const char*, char); // 0x639fd0
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+};
+
+class CTaskSimpleRunTimedAnim : public CTaskSimple { // vtable 0x8b8368
+public:
+    CTaskSimpleRunTimedAnim(int, int, float, float, int, short, const char*, char); // 0x63a2c0
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+};
+
+class CTaskSimpleCower : public CTaskSimpleRunAnim { // vtable 0x8a3968
+public:
+    CTaskSimpleCower() : CTaskSimpleRunAnim(0, 143, 4.0f, 412, "Cower", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    char pad_8[0x17];
+    char field_1f; // +0x1f
+};
+
+class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim { // vtable 0x8a3b5c
+public:
+    CTaskSimpleHandsUp(int a0) : CTaskSimpleRunTimedAnim(0, 142, 4.0f, -4.0f, a0, 413, "HandsUp", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    char pad_8[0x18];
+    int field_20; // +0x20
+    char pad_24[0xf];
+    char field_33; // +0x33
+};
+
+class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim { // vtable 0x8a3a08
+public:
+    CTaskSimpleLookAbout(int a0) : CTaskSimpleRunTimedAnim(0, 9, 4.0f, -4.0f, a0, 422, "LookAbout", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    char pad_8[0x18];
+    int field_20; // +0x20
+    char pad_24[0xf];
+    char field_33; // +0x33
+};
+
+class CTaskSimpleScratchHead : public CTaskSimpleRunAnim { // vtable 0x8a399c
+public:
+    CTaskSimpleScratchHead() : CTaskSimpleRunAnim(0, 135, 4.0f, 421, "ScratchHead", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    char pad_8[0x17];
+    char field_1f; // +0x1f
+};
+
+class CTaskSimpleUseAtm : public CTaskSimpleRunAnim { // vtable 0x8a39d4
+public:
+    CTaskSimpleUseAtm() : CTaskSimpleRunAnim(0, 151, 4.0f, 420, "UseAtm", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    char pad_8[0x17];
+    char field_1f; // +0x1f
+};
+
+// 0x4936b0
+CTask* CTaskSimpleCower::Vfunc1() { return new CTaskSimpleCower(); }
+
+// 0x493770
+CTask* CTaskSimpleScratchHead::Vfunc1() { return new CTaskSimpleScratchHead(); }
+
+// 0x493830
+CTask* CTaskSimpleUseAtm::Vfunc1() { return new CTaskSimpleUseAtm(); }
+
+// 0x493930
+CTask* CTaskSimpleLookAbout::Vfunc1() { return new CTaskSimpleLookAbout(field_20); }
+
 // 0x493af0
 int CEventLeaderEnteredCarAsDriver::Vfunc1() { return 54; }
 
@@ -77,3 +151,6 @@ void CUnk_4936b0::Func_4941c0(int a0) { field_14 = a0; }
 
 // 0x4941d0
 void CUnk_4936b0::Func_4941d0(int a0) { field_1c = a0; }
+
+// 0x4942e0
+CTask* CTaskSimpleHandsUp::Vfunc1() { return new CTaskSimpleHandsUp(field_20); }

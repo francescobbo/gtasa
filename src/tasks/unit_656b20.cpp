@@ -347,6 +347,23 @@ public:
     int field_34; // +0x34
 };
 
+class CTaskSimpleRunAnim : public CTaskSimple { // vtable 0x8b8318
+public:
+    CTaskSimpleRunAnim(int, int, float, short, const char*, char); // 0x639fd0
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+};
+
+class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim { // vtable 0x8b95ac
+public:
+    CTaskSimpleHitFromFront() : CTaskSimpleRunAnim(0, 32, 4.0f, 404, "HitFromFront", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    char pad_8[0x17];
+    char field_1f; // +0x1f
+};
+
 // 0x656b20
 CTaskSimpleClearLookAt::CTaskSimpleClearLookAt() {}
 
@@ -427,6 +444,9 @@ CTask* CTaskComplexUseGoggles::Vfunc1() { return new CTaskComplexUseGoggles(); }
 
 // 0x6599a0
 CTask* CTaskComplexInWater::Vfunc1() { return new CTaskComplexInWater(); }
+
+// 0x659c10
+CTask* CTaskSimpleHitFromFront::Vfunc1() { return new CTaskSimpleHitFromFront(); }
 
 // 0x65aad0
 bool CTaskSimpleStandUp::Vfunc7(void* p0) {

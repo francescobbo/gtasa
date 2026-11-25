@@ -3,6 +3,7 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "Placeable.h"
+#include "Referenced.h"
 class CUnk_627771;
 class CUnk_5faa00;
 CUnk_5faa00* Func_7771e0(int, int); // 0x7771e0
@@ -26,6 +27,7 @@ public:
     bool Func_5fb160();
     int Func_5fb2d0(int a0);
     void Func_5fbfa0();
+    void Func_5fae60(float a0, int a1, char a2);
     char pad_0[0x4];
     unsigned char* field_4; // +0x4
     char pad_8[0xc];
@@ -34,7 +36,11 @@ public:
     float field_20; // +0x20
     char pad_24[0x30];
     float field_54; // +0x54
-    char pad_58[0x4d8];
+    char pad_58[0x414];
+    int field_46c; // +0x46c
+    char pad_470[0xb8];
+    unsigned int field_528; // +0x528
+    char pad_52c[0x4];
     int field_530; // +0x530
     int field_534; // +0x534
     char pad_538[0x28];
@@ -42,7 +48,10 @@ public:
     char pad_564[0x34];
     int field_598; // +0x598
     CUnk_5faa00* field_59c; // +0x59c
-    char pad_5a0[0x1a8];
+    char pad_5a0[0x198];
+    CReferenced* field_738; // +0x738
+    float field_73c; // +0x73c
+    char pad_740[0x8];
     int field_748; // +0x748
     char pad_74c[0x3c];
     CUnk_627771* field_788; // +0x788
@@ -110,6 +119,23 @@ void CPed::Vfunc8() { CPhysical::Vfunc8(); }
 
 // 0x5faca0
 void CUnk_5faa00::Func_5faca0(int a0) { field_534 = a0; }
+
+// 0x5fae60
+void CUnk_5faa00::Func_5fae60(float a0, int a1, char a2) {
+    if ((unsigned)field_748 >= g_c0fd74 && !a2) {
+        return;
+    }
+    field_73c = a0;
+    field_46c = field_46c & -9 | 4;
+    if (field_738) {
+        field_738->RemoveReference(&field_738);
+    }
+    field_738 = 0;
+    field_748 = 0;
+    if (field_530 != 50 && field_530 != 58 && !(field_46c & 0x4000000)) {
+        field_528 &= 0xfffffffd;
+    }
+}
 
 // 0x5fb0a0
 char CUnk_5faa00::Func_5fb0a0() { return field_530 <= 46; }

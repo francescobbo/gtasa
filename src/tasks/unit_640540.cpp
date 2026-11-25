@@ -109,7 +109,7 @@ public:
 
 class CTaskComplexSeekCoverUntilTargetDead : public CTaskComplex { // vtable 0x8b8934
 public:
-    ~CTaskComplexSeekCoverUntilTargetDead() {}
+    ~CTaskComplexSeekCoverUntilTargetDead();
     CTaskComplexSeekCoverUntilTargetDead(int);
     int Vfunc4();
     void* Vfunc8(void*);
@@ -209,6 +209,16 @@ public:
 class CUnk_4d8050 { // placeholder: class unknown
 public:
     void Func_4d8df0(int, int); // 0x4d8df0
+};
+
+class CUnk_640540_2 { // placeholder: class unknown (row 0x640540)
+public:
+    char pad_0[0x14];
+    char field_14; // +0x14
+    char pad_15[0x3];
+    int field_18; // +0x18
+    char pad_1c[0x10];
+    unsigned short field_2c; // +0x2c
 };
 
 // 0x6405c0
@@ -368,6 +378,14 @@ CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
     }
 }
 
+// 0x642750
+void Func_642750(CUnk_640540_2* p0, CUnk_640540_2* p1) {
+    if (p0->field_2c == 348 || p0->field_2c == 350) {
+        p1->field_14 = 1;
+    }
+    p1->field_18 = 0;
+}
+
 // 0x6427f0
 int CTaskComplexKillPedFromBoat::Vfunc4() { return 1032; }
 
@@ -384,6 +402,16 @@ CTaskComplexSeekCoverUntilTargetDead::CTaskComplexSeekCoverUntilTargetDead(int a
 
 // 0x642b80
 int CTaskComplexSeekCoverUntilTargetDead::Vfunc4() { return 1034; }
+
+// 0x642bf0
+CTaskComplexSeekCoverUntilTargetDead::~CTaskComplexSeekCoverUntilTargetDead() {
+    if (field_10) {
+        ((CReferenced*)field_10)->RemoveReference((CReferenced**)&field_10);
+    }
+    if (field_14) {
+        ((CReferenced*)field_14)->RemoveReference((CReferenced**)&field_14);
+    }
+}
 
 // 0x642c60
 void* CTaskComplexSeekCoverUntilTargetDead::Vfunc8(void* p0) {

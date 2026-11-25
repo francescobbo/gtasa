@@ -124,6 +124,12 @@ public:
 
 class CTaskComplexJump : public CTaskComplex { // vtable 0x8bb7bc
 public:
+    CTaskComplexJump(int); // 0x6a5760
+    CTask* Vfunc1();
+    int Vfunc4();
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
+    void* Vfunc10(void*);
 };
 
 class CTaskSimpleCarDrive : public CTaskSimple { // vtable 0x8b9908
@@ -132,7 +138,11 @@ public:
 
 class CTaskComplexClimb : public CTaskComplexJump { // vtable 0x8a3758
 public:
+    CTaskComplexClimb() : CTaskComplexJump(1) {} // inline: rebuilt from the copy in Vfunc1
     int Vfunc4();
+    CTask* Vfunc1();
+    char pad_c[0x7];
+    char field_13; // +0x13
 };
 
 class CTaskSimpleCarDriveTimed : public CTaskSimpleCarDrive { // vtable 0x8a37b8
@@ -173,6 +183,9 @@ void CEntitySeekPosCalculator::Vfunc0(int a0, int a1, int a2) {}
 
 // 0x46f570
 void CUnk_46f3a0::Func_46f570(char a0) { field_10 = a0; }
+
+// 0x46f5b0
+CTask* CTaskComplexClimb::Vfunc1() { return new CTaskComplexClimb(); }
 
 // 0x46f610
 int CTaskComplexClimb::Vfunc4() { return 267; }
@@ -283,6 +296,19 @@ void CUnk_46f3a0_3::Func_46f970(char a0, char a1) {
         }
         return;
     }
+}
+
+// 0x46fd30
+int Func_46fd30(CUnk_46f3a0* p0, CUnk_46f3a0* p1) {
+    if (p0->field_0 == p1->field_0) {
+        if (p0->field_4 == p1->field_4) {
+            if (p0->field_8 == p1->field_8) {
+                return 1;
+            }
+            return 0;
+        }
+    }
+    return 0;
 }
 
 // 0x46fe50

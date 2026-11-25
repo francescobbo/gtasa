@@ -7,8 +7,18 @@ class CUnk_6749a5;
 
 class CTaskComplexCarSlowBeDraggedOut : public CTaskComplex { // vtable 0x8b9ffc
 public:
+    CTaskComplexCarSlowBeDraggedOut(CReferenced* a0, int a1, char a2) { field_c = a0; field_10 = a1; field_14 = a2; field_18 = 0; if (field_c) field_c->AddReference(&field_c); } // inline: rebuilt from the copy in Vfunc1
     int Vfunc4();
     void* Vfunc10(void* p);
+    CTask* Vfunc1();
+    bool Vfunc6(void*, int, void*);
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
+    CReferenced* field_c; // +0xc
+    int field_10; // +0x10
+    char field_14; // +0x14
+    char pad_15[0x3];
+    int field_18; // +0x18
 };
 
 class CTaskComplexCarSlowBeDraggedOutAndStandUp : public CTaskComplex { // vtable 0x8ba02c
@@ -215,6 +225,129 @@ public:
 class CUnk_4d8050 { // placeholder: class unknown
 public:
     void Func_4d8e10(int, int); // 0x4d8e10
+};
+
+class CTaskSimpleCarWaitToSlowDown : public CTaskSimple { // vtable 0x8b9e0c
+public:
+    CTaskSimpleCarWaitToSlowDown(CReferenced* a0, int a1) { field_10 = a1; field_8 = a0; if (field_8) field_8->AddReference(&field_8); } // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+    bool Vfunc8(void*);
+    CReferenced* field_8; // +0x8
+    char pad_c[0x4];
+    int field_10; // +0x10
+};
+
+class CTaskSimpleCarCloseDoorFromInside : public CTaskSimple { // vtable 0x8b9d6c
+public:
+    CTaskSimpleCarCloseDoorFromInside(CReferenced* a0, int a1, int a2) { field_8 = 0; field_c = 0; field_10 = a0; field_14 = a1; field_18 = a2; if (field_10) field_10->AddReference(&field_10); } // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+    bool Vfunc8(void*);
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
+    CReferenced* field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
+};
+
+class CTaskSimpleCarCloseDoorFromOutside : public CTaskSimple { // vtable 0x8b9d94
+public:
+    CTaskSimpleCarCloseDoorFromOutside(CReferenced* a0, int a1, int a2) { field_8 = 0; field_c = 0; field_10 = a0; field_14 = a1; field_18 = a2; if (field_10) field_10->AddReference(&field_10); } // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+    bool Vfunc8(void*);
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
+    CReferenced* field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
+};
+
+class CTaskSimpleCarGetIn : public CTaskSimple { // vtable 0x8b9dbc
+public:
+    CTaskSimpleCarGetIn(CReferenced* a0, int a1, int a2) { field_8 = 0; field_c = 0; field_18 = a0; field_1c = a1; field_20 = a2; if (field_18) field_18->AddReference(&field_18); } // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+    bool Vfunc8(void*);
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
+    char pad_10[0x8];
+    CReferenced* field_18; // +0x18
+    int field_1c; // +0x1c
+    int field_20; // +0x20
+};
+
+class CTaskSimpleCarOpenLockedDoorFromOutside : public CTaskSimple { // vtable 0x8b9d1c
+public:
+    CTaskSimpleCarOpenLockedDoorFromOutside(CReferenced* a0, int a1, int a2) { field_8 = 0; field_c = 0; field_10 = a0; field_14 = a1; field_18 = a2; if (field_10) field_10->AddReference(&field_10); } // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+    bool Vfunc8(void*);
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
+    CReferenced* field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
+};
+
+class CTaskSimpleCarShuffle : public CTaskSimple { // vtable 0x8b9de4
+public:
+    CTaskSimpleCarShuffle(CReferenced* a0, int a1, int a2) { field_8 = 0; field_c = 0; field_10 = a0; field_14 = a1; field_18 = a2; if (field_10) field_10->AddReference(&field_10); } // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+    bool Vfunc8(void*);
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
+    CReferenced* field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
+};
+
+class CTaskSimpleCarWaitForDoorNotToBeInUse : public CTaskSimple { // vtable 0x8b9e34
+public:
+    CTaskSimpleCarWaitForDoorNotToBeInUse(CReferenced* a0, int a1, int a2) { field_8 = a0; field_c = a1; field_10 = a2; if (field_8) field_8->AddReference(&field_8); } // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+    bool Vfunc8(void*);
+    CReferenced* field_8; // +0x8
+    int field_c; // +0xc
+    int field_10; // +0x10
+};
+
+class CTaskSimplePickUpBike : public CTaskSimple { // vtable 0x8b9d44
+public:
+    CTaskSimplePickUpBike(CReferenced* a0, int a1, int a2) { field_8 = 0; field_c = 0; field_10 = a0; field_14 = a1; field_18 = a2; if (field_10) field_10->AddReference(&field_10); } // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+    bool Vfunc8(void*);
+    char field_8; // +0x8
+    char pad_9[0x3];
+    int field_c; // +0xc
+    CReferenced* field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
 };
 
 // 0x66c120
@@ -481,6 +614,33 @@ CTaskSimpleWaitUntilPedIsInCar::~CTaskSimpleWaitUntilPedIsInCar() {
 
 // 0x66ea60
 CTask* CTaskComplexGoToCarDoorAndStandStill::Vfunc1() { return new CTaskComplexGoToCarDoorAndStandStill(field_c, field_10, field_14, field_44, field_18, field_1c, field_20, field_24); }
+
+// 0x66ec50
+CTask* CTaskSimpleCarOpenLockedDoorFromOutside::Vfunc1() { return new CTaskSimpleCarOpenLockedDoorFromOutside(field_10, field_14, field_18); }
+
+// 0x66ece0
+CTask* CTaskSimplePickUpBike::Vfunc1() { return new CTaskSimplePickUpBike(field_10, field_14, field_18); }
+
+// 0x66ed70
+CTask* CTaskSimpleCarCloseDoorFromInside::Vfunc1() { return new CTaskSimpleCarCloseDoorFromInside(field_10, field_14, field_18); }
+
+// 0x66ee00
+CTask* CTaskSimpleCarCloseDoorFromOutside::Vfunc1() { return new CTaskSimpleCarCloseDoorFromOutside(field_10, field_14, field_18); }
+
+// 0x66ee90
+CTask* CTaskSimpleCarGetIn::Vfunc1() { return new CTaskSimpleCarGetIn(field_18, field_1c, field_20); }
+
+// 0x66ef20
+CTask* CTaskSimpleCarShuffle::Vfunc1() { return new CTaskSimpleCarShuffle(field_10, field_14, field_18); }
+
+// 0x66efc0
+CTask* CTaskSimpleCarWaitToSlowDown::Vfunc1() { return new CTaskSimpleCarWaitToSlowDown(field_8, field_10); }
+
+// 0x66f040
+CTask* CTaskSimpleCarWaitForDoorNotToBeInUse::Vfunc1() { return new CTaskSimpleCarWaitForDoorNotToBeInUse(field_8, field_c, field_10); }
+
+// 0x66f600
+CTask* CTaskComplexCarSlowBeDraggedOut::Vfunc1() { return new CTaskComplexCarSlowBeDraggedOut(field_c, field_10, field_14); }
 
 // 0x673540
 CTask* CTaskSimpleCarJumpOut::Vfunc1() { return new CTaskSimpleCarJumpOut(field_10, field_18, field_20); }

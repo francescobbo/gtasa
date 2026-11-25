@@ -2,6 +2,9 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Placeable.h"
 #include "Referenced.h"
+void Func_775fa0(int); // 0x775fa0
+class SUnk_945b3c;
+extern float g_945b18; // 0x945b18
 class SUnk_c100d0;
 int Func_57c480(int); // 0x57c480
 int Func_57c410(int); // 0x57c410
@@ -9,6 +12,12 @@ class CUnk_516ff4;
 extern CUnk_516ff4 g_bfc448; // 0xbfc448
 extern float g_c0fd58; // 0xc0fd58
 int Func_550530(int); // 0x550530
+
+class SUnk_945b3c { // placeholder: struct array element, size 0x20
+public:
+    float field_0; // +0x0
+    char pad_4[0x1c];
+};
 
 class CPlayerPed : public CPed { // vtable 0x8b7eb4
 public:
@@ -21,7 +30,11 @@ public:
     void Func_626cd0();
     void Func_626c80();
     void Func_626af0();
-    char pad_0[0x34];
+    float Func_627570(int a0);
+    void Func_626880();
+    char pad_0[0x1c];
+    float field_1c; // +0x1c
+    char pad_20[0x14];
     char field_34; // +0x34
     char pad_35[0x7];
     int field_3c; // +0x3c
@@ -31,7 +44,9 @@ public:
     int field_530; // +0x530
     char pad_534[0x64];
     int field_598; // +0x598
-    char pad_59c[0x200];
+    char pad_59c[0x180];
+    CReferenced* field_71c; // +0x71c
+    char pad_720[0x7c];
     CReferenced* field_79c; // +0x79c
 };
 
@@ -47,6 +62,7 @@ public:
 };
 
 extern SUnk_c100d0 g_c100d0[]; // 0xc100d0
+extern SUnk_945b3c g_945b3c[]; // 0x945b3c
 // 0x626010
 void CPlayerPed::Vfunc23() {}
 
@@ -65,6 +81,18 @@ int CUnk_625f30::Func_6260e0() {
         return Func_550530(field_598);
     }
     return 0;
+}
+
+// 0x626880
+void CUnk_625f30::Func_626880() {
+    if (!field_598 || field_598 == 1) {
+        if (field_71c) {
+            field_71c->RemoveReference(&field_71c);
+        }
+        field_71c = 0;
+        g_bfc448.Func_5171e0();
+        Func_775fa0(field_598);
+    }
 }
 
 // 0x626af0
@@ -95,4 +123,15 @@ void CUnk_625f30::Func_626cd0() {
     } else {
         return;
     }
+}
+
+// 0x627570
+float CUnk_625f30::Func_627570(int a0) {
+    if (field_480->field_1c > g_945b18) {
+        return (float)(1.0f + g_945b3c[a0].field_0 * (0.0 > (float)(field_480->field_1c / g_945b18 - 1.0f) ? 0.0f : (float)(field_480->field_1c / g_945b18 - 1.0f)));
+    }
+    if (field_480->field_1c > 0.0f) {
+        return 1.0f;
+    }
+    return 0.0f;
 }

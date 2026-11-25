@@ -10,6 +10,8 @@ public:
     char field_1c; // +0x1c
     char pad_1d[0x19];
     char field_36; // +0x36
+    char pad_37[0x509];
+    float field_540; // +0x540
 };
 
 class CUnk_70a21d { // placeholder: class unknown
@@ -41,6 +43,14 @@ char Func_675570(CUnk_70a21d* p0, int a1, int a2) { return p0->Func_70bec0(a2) !
 
 // 0x6755e0
 bool Func_6755e0(CUnk_6749a5* p0) { return (p0->field_36 & 248) != 40; }
+
+// 0x675600
+int Func_675600(CUnk_6749a5* p0) {
+    if (p0->field_540 > 0.0f) {
+        return 1;
+    }
+    return 0;
+}
 
 // 0x676340
 void Func_676340() {}

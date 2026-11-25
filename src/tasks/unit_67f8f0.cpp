@@ -2,6 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
+class CUnk_4d8050;
 
 class CTaskComplexDriveFireTruck : public CTaskComplex { // vtable 0x8ba694
 public:
@@ -69,7 +70,7 @@ public:
 
 class CTaskSimpleGiveCPR : public CTaskSimple { // vtable 0x8ba5dc
 public:
-    ~CTaskSimpleGiveCPR() {}
+    ~CTaskSimpleGiveCPR();
     CTaskSimpleGiveCPR(int);
     int Vfunc4();
     char field_8; // +0x8
@@ -88,6 +89,31 @@ public:
     int field_10; // +0x10
 };
 
+class CTaskSimpleRunAnim : public CTaskSimple { // vtable 0x8b8318
+public:
+    CTaskSimpleRunAnim(int, int, float, short, const char*, char); // 0x639fd0
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+};
+
+class CTaskSimpleAbseil : public CTaskSimpleRunAnim { // vtable 0x8ba568
+public:
+    CTaskSimpleAbseil() : CTaskSimpleRunAnim(0, 152, 4.0f, 423, "Abseil", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    char pad_8[0x17];
+    char field_1f; // +0x1f
+};
+
+class CUnk_4d8050 { // placeholder: class unknown
+public:
+    void Func_4d8e10(int, int); // 0x4d8e10
+};
+
+// 0x67f8f0
+CTask* CTaskSimpleAbseil::Vfunc1() { return new CTaskSimpleAbseil(); }
+
 // 0x67f980
 void CUnk_67f8f0::Func_67f980(int a0) { field_c = a0; }
 
@@ -96,6 +122,13 @@ CTaskSimpleGiveCPR::CTaskSimpleGiveCPR(int a0) { field_8 = field_8 & 253 | 1; fi
 
 // 0x67fad0
 int CTaskSimpleGiveCPR::Vfunc4() { return 102; }
+
+// 0x67fae0
+CTaskSimpleGiveCPR::~CTaskSimpleGiveCPR() {
+    if (field_10) {
+        ((CUnk_4d8050*)field_10)->Func_4d8e10(0x4db9e0, 0);
+    }
+}
 
 // 0x67fbd0
 CUnk_67f8f0* Func_67fbd0(int a0, CUnk_67f8f0* p1) { p1->field_8 |= 2; p1->field_10 = 0; return p1; }

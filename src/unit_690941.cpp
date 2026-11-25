@@ -26,7 +26,12 @@ public:
 class CUnk_690941_2 { // placeholder: class unknown (row 0x690941)
 public:
     void Func_690f80(int a0);
+    void Func_690b80(float a0, float a1, float a2, char a3);
     int field_0; // +0x0
+    char pad_4[0x4];
+    float field_8; // +0x8
+    float field_c; // +0xc
+    float field_10; // +0x10
 };
 
 // 0x690950
@@ -40,6 +45,15 @@ void CUnk_690941::Func_690b30(int a0) { field_8 = a0; }
 
 // 0x690b50
 void CUnk_690941::Func_690b50(char a0) { field_1c_b0 = a0; }
+
+// 0x690b80
+void CUnk_690941_2::Func_690b80(float a0, float a1, float a2, char a3) {
+    if (a3 || field_8 != a0 || field_c != a1 || field_10 != a2) {
+        field_8 = a0;
+        field_c = a1;
+        field_10 = a2;
+    }
+}
 
 // 0x690d90
 bool CUnk_690941::Func_690d90(int a0) { return Func_690d20(a0) == 0; }

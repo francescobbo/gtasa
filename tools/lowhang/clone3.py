@@ -31,8 +31,12 @@ def parse(t):
     m = PAT.match(t + " ; ")
     if not m: return None
     size, base, args, ctor = int(m.group(1), 16), m.group(2), m.group(3), int(m.group(4), 16)
-    regs, st, pushes, resv = {}, [], [], set()
-    xs = [x.strip() for x in args.split(";") if x.strip()]
+    pushes = parse_args([x.strip() for x in args.split(";") if x.strip()], base)
+    return pushes and (size, ctor, pushes)
+
+def parse_args(xs, base, regs=None):
+    """The pushed arguments in call order (see parse), or None. regs: known register values (e.g. a zero register)."""
+    regs, st, pushes, resv = dict(regs or {}), [], [], set()
     k = 0
     while k < len(xs):
         x = xs[k]; k += 1
@@ -80,84 +84,85 @@ def parse(t):
         if x in ("fldz", "fld1"): st.append(("c", 0.0 if x == "fldz" else 1.0)); continue
         return None
     if st or ("slot",) in pushes: return None
-    return size, ctor, list(reversed(pushes))
+    return list(reversed(pushes))
 
-work = collections.defaultdict(list)
-skip = collections.Counter()
-H = slotsig.parse()
-for c, r in C.items():
-    if not re.fullmatch(r"\w+", c) or not r["bases"] or r["bases"][-1] != "CTask" or len(r["slots"]) < 2: continue
-    inh, v = r["slots"][1]
-    if inh or v in ann or c in H: continue
-    p = parse(" ; ".join(x for _, x in leaf.match_body(v)))
-    if not p: skip["shape"] += 1; continue
-    size, ctor, args = p
-    if ctor not in r["writers"]: skip["ctor not a writer"] += 1; continue
-    b = r["bases"][0]
-    if b not in H: skip["base not in a header"] += 1; continue
-    path, row = rowfile(v, "tasks", rows)
-    if claimed_by_other(path): skip["claimed"] += 1; continue
-    src = open(path).read() if os.path.exists(path) else ""
-    blk = re.search(rf"^class {c} [^\n]*\n(.*?)^}};", src, re.M | re.S)
-    blk = blk.group(1) if blk else ""
-    if re.search(rf"\b{c}\(", blk): skip["ctor declared"] += 1; continue
-    known, minoff = slotsig.fields(b), slotsig.basesize(b)
-    have = {o: t for o, (t, _) in leaf.existing_fields(path, c).items()}
-    fields, texts, types, bad = {}, [], [], False
-    def ftype(off, t):
-        global bad
-        cur = known.get(off) or have.get(off) or fields.get(off)
-        if cur: return cur
-        if off < minoff: return None
-        fields[off] = t; return t
-    for a in args:
-        if a[0] in ("f", "ff"):
-            t = ftype(a[1], "float" if a[0] == "ff" else TY[(a[2], a[3])])
-            if t is None or (a[0] == "ff") != (t == "float") or (a[0] == "f" and TSZ(t) != a[2]) or "[" in t: bad = True; break
-            texts.append(f"field_{a[1]:x}"); types.append(t)
-        elif a[0] == "bits":
-            _, off, lo, w, sh = a
-            if (lo, w) == (0, 8) or lo + w > 8: bad = True; break
-            t = f"bits1:{lo}+{w}"
-            cur = known.get(off) or have.get(off) or fields.get(off)
-            if off < minoff: bad = True; break
-            if cur:
-                t = lowhang.bits_union(cur, t)
-                if not t: bad = True; break
-            fields[off] = t
-            texts.append(f"field_{off:x}_b{lo}"); types.append("unsigned char")
-        elif a[0] == "a":
-            t = ftype(a[1], "int")
-            if t is None or "[" in t: bad = True; break
-            texts.append(f"&field_{a[1]:x}"); types.append(t + "*")
-        elif a[0] == "i":
-            n = a[1] - (1 << 32) if a[1] >= 0x80000000 else a[1]
-            texts.append(str(n)); types.append("int")
-        else:
-            texts.append(fmt(a[1])); types.append("float")
-    if bad: skip["field types"] += 1; continue
-    allf = {**{o: t for o, t in known.items()}, **have, **fields}
-    for o, t in list(allf.items()):  # overlap check of the new fields
-        if o in fields and any(o2 != o and o2 < o + TSZ(t) and o < o2 + TSZ(t2) for o2, t2 in allf.items()): bad = True
-    end = max([minoff] + [o + TSZ(t) for o, t in allf.items()])
-    if bad or end > size: skip["layout"] += 1; continue
-    if (end + 3) // 4 * 4 < size: fields[size - 1] = "char"
-    decls = [f"    {c}({', '.join(types)}); // 0x{ctor:x}"]
-    if not re.search(r"\bVfunc1\(", blk): decls.append("    CTask* Vfunc1();")
-    own = {i for i, (inh2, x) in enumerate(r["slots"]) if not inh2}
-    hdr = open("include/" + slotsig.header_of(b)).read()
-    for i, x in enumerate(slotsig.slots(b)):  # own overrides of pure slots (no abstract class for `new`)
-        if x and x[0] != "~" and i in own and i != 1 and not re.search(rf"\b{x[0]}\(", blk):
-            if re.search(rf"\b{x[0]}\([^)]*\)\s*=\s*0;", hdr): decls.append(f"    {x[1]} {x[0]}({', '.join(x[2])});")
-    defn = f"// 0x{v:x}\nCTask* {c}::Vfunc1() {{ return new {c}({', '.join(texts)}); }}"
-    work[path].append(dict(addr=v, defn=defn, cls=c, more={c: decls}, fields={o: (t, "") for o, t in fields.items()},
-                           row=row, classinfo=(b, r["vt"])))
-print("skipped:", dict(skip), file=sys.stderr)
-tot = 0
-for path, items in sorted(work.items()):
-    if dry:
-        print("==", path); [print(it["defn"], "|", " ".join(it["more"][it["cls"]]), it["fields"]) for it in items]; continue
-    res = verify_and_merge(path, min(i["row"] for i in items), items, {k: slotsig.basesize(k) for k in H}, ["Task.h"])
-    m = sum(v == "MATCH" for v in res.values()); tot += m
-    print(f"{path}: {m}/{len(items)}", *(f"{a:x} {v[:60]}" for a, v in res.items() if v != "MATCH"))
-print("matched", tot)
+if __name__ == "__main__":
+  work = collections.defaultdict(list)
+  skip = collections.Counter()
+  H = slotsig.parse()
+  for c, r in C.items():
+      if not re.fullmatch(r"\w+", c) or not r["bases"] or r["bases"][-1] != "CTask" or len(r["slots"]) < 2: continue
+      inh, v = r["slots"][1]
+      if inh or v in ann or c in H: continue
+      p = parse(" ; ".join(x for _, x in leaf.match_body(v)))
+      if not p: skip["shape"] += 1; continue
+      size, ctor, args = p
+      if ctor not in r["writers"]: skip["ctor not a writer"] += 1; continue
+      b = r["bases"][0]
+      if b not in H: skip["base not in a header"] += 1; continue
+      path, row = rowfile(v, "tasks", rows)
+      if claimed_by_other(path): skip["claimed"] += 1; continue
+      src = open(path).read() if os.path.exists(path) else ""
+      blk = re.search(rf"^class {c} [^\n]*\n(.*?)^}};", src, re.M | re.S)
+      blk = blk.group(1) if blk else ""
+      if re.search(rf"\b{c}\(", blk): skip["ctor declared"] += 1; continue
+      known, minoff = slotsig.fields(b), slotsig.basesize(b)
+      have = {o: t for o, (t, _) in leaf.existing_fields(path, c).items()}
+      fields, texts, types, bad = {}, [], [], False
+      def ftype(off, t):
+          global bad
+          cur = known.get(off) or have.get(off) or fields.get(off)
+          if cur: return cur
+          if off < minoff: return None
+          fields[off] = t; return t
+      for a in args:
+          if a[0] in ("f", "ff"):
+              t = ftype(a[1], "float" if a[0] == "ff" else TY[(a[2], a[3])])
+              if t is None or (a[0] == "ff") != (t == "float") or (a[0] == "f" and TSZ(t) != a[2]) or "[" in t: bad = True; break
+              texts.append(f"field_{a[1]:x}"); types.append(t)
+          elif a[0] == "bits":
+              _, off, lo, w, sh = a
+              if (lo, w) == (0, 8) or lo + w > 8: bad = True; break
+              t = f"bits1:{lo}+{w}"
+              cur = known.get(off) or have.get(off) or fields.get(off)
+              if off < minoff: bad = True; break
+              if cur:
+                  t = lowhang.bits_union(cur, t)
+                  if not t: bad = True; break
+              fields[off] = t
+              texts.append(f"field_{off:x}_b{lo}"); types.append("unsigned char")
+          elif a[0] == "a":
+              t = ftype(a[1], "int")
+              if t is None or "[" in t: bad = True; break
+              texts.append(f"&field_{a[1]:x}"); types.append(t + "*")
+          elif a[0] == "i":
+              n = a[1] - (1 << 32) if a[1] >= 0x80000000 else a[1]
+              texts.append(str(n)); types.append("int")
+          else:
+              texts.append(fmt(a[1])); types.append("float")
+      if bad: skip["field types"] += 1; continue
+      allf = {**{o: t for o, t in known.items()}, **have, **fields}
+      for o, t in list(allf.items()):  # overlap check of the new fields
+          if o in fields and any(o2 != o and o2 < o + TSZ(t) and o < o2 + TSZ(t2) for o2, t2 in allf.items()): bad = True
+      end = max([minoff] + [o + TSZ(t) for o, t in allf.items()])
+      if bad or end > size: skip["layout"] += 1; continue
+      if (end + 3) // 4 * 4 < size: fields[size - 1] = "char"
+      decls = [f"    {c}({', '.join(types)}); // 0x{ctor:x}"]
+      if not re.search(r"\bVfunc1\(", blk): decls.append("    CTask* Vfunc1();")
+      own = {i for i, (inh2, x) in enumerate(r["slots"]) if not inh2}
+      hdr = open("include/" + slotsig.header_of(b)).read()
+      for i, x in enumerate(slotsig.slots(b)):  # own overrides of pure slots (no abstract class for `new`)
+          if x and x[0] != "~" and i in own and i != 1 and not re.search(rf"\b{x[0]}\(", blk):
+              if re.search(rf"\b{x[0]}\([^)]*\)\s*=\s*0;", hdr): decls.append(f"    {x[1]} {x[0]}({', '.join(x[2])});")
+      defn = f"// 0x{v:x}\nCTask* {c}::Vfunc1() {{ return new {c}({', '.join(texts)}); }}"
+      work[path].append(dict(addr=v, defn=defn, cls=c, more={c: decls}, fields={o: (t, "") for o, t in fields.items()},
+                             row=row, classinfo=(b, r["vt"])))
+  print("skipped:", dict(skip), file=sys.stderr)
+  tot = 0
+  for path, items in sorted(work.items()):
+      if dry:
+          print("==", path); [print(it["defn"], "|", " ".join(it["more"][it["cls"]]), it["fields"]) for it in items]; continue
+      res = verify_and_merge(path, min(i["row"] for i in items), items, {k: slotsig.basesize(k) for k in H}, ["Task.h"])
+      m = sum(v == "MATCH" for v in res.values()); tot += m
+      print(f"{path}: {m}/{len(items)}", *(f"{a:x} {v[:60]}" for a, v in res.items() if v != "MATCH"))
+  print("matched", tot)

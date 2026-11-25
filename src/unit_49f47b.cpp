@@ -208,6 +208,9 @@ void Func_4a3090() { g_b12588 = 0; g_b1258c = 0; }
 // 0x4a31b0
 void Func_4a31b0(int a0) { Func_766a40(a0); }
 
+// 0x4a3220
+int Func_4a3220() { return (int)((float)(unsigned)g_b1258c / (float)(unsigned)g_b12588 * 100.0); }
+
 // 0x4a3680
 float Func_4a3680() { return g_c0f6e0 / 10.0; }
 

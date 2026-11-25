@@ -4,6 +4,7 @@
 #include "EventEditableResponse.h"
 #include "Referenced.h"
 #include "Pool.h"
+extern float g_d0d074; // 0xd0d074
 char Func_4c5610(CEvent*); // 0x4c5610
 class CUnk_4ba135;
 extern CUnk_4ba135* g_c018c4; // 0xc018c4
@@ -383,6 +384,7 @@ public:
     int Vfunc1();
     int Vfunc2();
     int Vfunc3();
+    bool Vfunc11(CEvent*);
     float field_c; // +0xc, ctor argument
 };
 
@@ -540,6 +542,14 @@ int CUnk_4b3370_2::Func_4b33e0() {
 
 // 0x4b3420
 float CUnk_4b3370::Func_4b3420() { return field_3c + field_38; }
+
+// 0x4b36b0
+int Func_4b36b0() {
+    if (0.20000000298023224 <= g_d0d074) {
+        return 1;
+    }
+    return 0;
+}
 
 // 0x4b3720 target: ??0CEvent@@QAE@XZ
 
@@ -1100,6 +1110,21 @@ int CEventInWater::Vfunc2() { return 62; }
 
 // 0x4b8cd0
 CEventInWater::~CEventInWater() {}
+
+// 0x4b8d40
+bool CEventInWater::Vfunc11(CEvent* p0) {
+    if (p0->Vfunc1() != 8) {
+        if (p0->Vfunc1() != 9) {
+            int r0 = p0->Vfunc1();
+            if (r0 == 93 && field_c > 1.0f) {
+                return true;
+            }
+            int r1 = p0->Vfunc2();
+            return Vfunc2() >= r1;
+        }
+    }
+    return true;
+}
 
 // 0x4b8e10
 int CEventStuckInAir::Vfunc1() { return 93; }

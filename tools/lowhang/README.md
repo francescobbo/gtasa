@@ -17,6 +17,7 @@ worth keeping.
 | `clone.py [--dry]` | CTask Clone slots (Vfunc1) `return new X(field_..)` for classes whose plain ctor (`field_K = aI;` only) is annotated **in the same file**: the ctor gets inlined and `new` brings the EH frame and `CTask::operator new` (0x4986e0, 120 bytes, first try). Declares the class's overrides of pure slots so it is not abstract. |
 | `clone2.py [--dry]` | Same for classes with no out-of-line ctor anywhere in src/: the ctor is rebuilt from the copy inlined in the clone and declared inline in the class block. |
 | `clone3.py [--dry]` | CTask Clone slots that call their own class's ctor **out of line** (`push size; call 0x639c00; ...; mov ecx,eax; call <ctor>`): `return new X(field_a, &field_b, field_c_b0, 1.0f);`, the ctor only declared (`X(int, int*, unsigned char, float); // 0x<ctor>`, placeholder types), the class padded to the pushed size with a trailing `char field_<size-1>`. Arguments: fields, field addresses, 1-7-bit fields of a byte, immediates, float fields/constants via `push ecx`/`sub esp` + `fstp [esp+K]`. |
+| `clone4.py [--dry]` | CTask Clone slots whose own ctor is **inlined** but calls a **base ctor with arguments** out of line (`X(int a0) : CBase(0, 143, 4.0f, a0, "Cower", 0) { field_K = .. }`): base block created when missing (ctor declared with `// 0x`, parameter types from the base ctor's own `[ebp+8+4i]` reads, the header root's pure slots), X padded to the pushed size; parameter-order variants. Uses `clone3.parse_args`. |
 | `slotsig.py <class>..` | Slot table / inherited fields / size of header classes, parsed from `include/*.h`. |
 | `try.py <addr> [variant]` | Debug one lift: the function's asm, every variant's source, and the `./match` diff. |
 | `drop.py <reason> <addr>..` | Remove annotated functions (definition + class declaration) and log them in skipped.tsv (e.g. after a relocs MISMATCH). |
@@ -71,4 +72,15 @@ sig file, dry-run `gen.py` without `--out`, then use `--out`. Anything that fail
 - Placeholder classes are per row (`CUnk_<rowstart>`); a function whose field types clash goes to
   `CUnk_<row>_2`.. . Field types are guesses that compile to the same bytes (char/short/int/float,
   pointers to the same placeholder); rename them when a real class is identified.
+
+## Notes from the 2026-11 harvest4 run (~71 functions)
+
+- lift.py: x87 compares (`FCC` table, variant `y` = operands swapped), x87 stack values joined by branches (`c ? a : b`,
+  `u2f` for the unsigned->float idiom), `||` chains through x87 compares and with an inverted last test (`if (a || b || c) body`),
+  common tails of both branches hoisted after the `if` (void functions also when only the ret state differs).
+- leaf.py: an fs:0 dtor whose class already has an inline `~X() {}` replaces it with `~X();` (item `replace`) and re-checks
+  `??_GX` (item `recheck`, both handled by `verify_and_merge`); a `void*` field may be retyped to a pointer type.
+- clone2.py: frame-slot spills across the base ctor call, `if (field_K) field_K->AddReference(&field_K);`, and a second
+  pass with member stores and parameters in offset order (the natural member-init order, matched where the asm order did not).
+- Most remaining x87-compare candidates sit in files the bring-up agent owns (51 of 85 liftable).
 

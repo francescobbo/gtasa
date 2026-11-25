@@ -8,7 +8,7 @@ void Func_4de160(int); // 0x4de160
 
 class CTaskComplexGangJoinRespond : public CTaskComplex { // vtable 0x8baccc
 public:
-    ~CTaskComplexGangJoinRespond() {}
+    ~CTaskComplexGangJoinRespond();
     CTaskComplexGangJoinRespond(char);
     int Vfunc4();
     bool Vfunc6(void* a, int b, void* c);
@@ -222,6 +222,15 @@ CTaskComplexGangJoinRespond::CTaskComplexGangJoinRespond(char a0) { field_c = a0
 
 // 0x689fd0
 int CTaskComplexGangJoinRespond::Vfunc4() { return 1219; }
+
+// 0x689fe0
+CTaskComplexGangJoinRespond::~CTaskComplexGangJoinRespond() {
+    if (field_d) {
+        int r0 = Func_4ddac0(0x8baa88);
+        Func_4de160(r0);
+        field_d = 0;
+    }
+}
 
 // 0x68a050
 bool CTaskComplexGangJoinRespond::Vfunc6(void* a, int b, void* c) { return true; }

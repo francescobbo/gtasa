@@ -49,8 +49,15 @@ public:
 class CUnk_4c12b0_2 { // placeholder: class unknown (row 0x4c12b0)
 public:
     char Func_4c14a0(int a0);
+    void Func_4c5720(float a0);
     char pad_0[0xa];
     unsigned short field_a; // +0xa
+    char pad_c[0xc];
+    float field_18; // +0x18
+    char pad_1c[0xc];
+    int field_28; // +0x28
+    int field_2c; // +0x2c
+    char field_30; // +0x30
 };
 
 class CTaskComplexCarDrive : public CTaskComplex { // vtable 0x8b993c
@@ -59,6 +66,16 @@ public:
 
 class CTaskComplexUseClosestFreeScriptedAttractor : public CTaskComplex { // vtable 0x8b93c0
 public:
+    CTaskComplexUseClosestFreeScriptedAttractor(int); // 0x656ba0
+    CTask* Vfunc1();
+    CTask* Vfunc2();
+    bool IsSimple();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    void Vfunc7(CTask*);
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
+    void* Vfunc10(void*);
 };
 
 class CTaskSimpleStandStill : public CTaskSimple { // vtable 0x8b8bf4
@@ -72,16 +89,32 @@ public:
 
 class CTaskComplexCarDriveMission : public CTaskComplexCarDrive { // vtable 0x8b99b4
 public:
+    CTaskComplexCarDriveMission(int, int, int, int, float); // 0x6604a0
+    CTask* Vfunc1();
+    CTask* Vfunc2();
+    bool IsSimple();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    void Vfunc7(CTask*);
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
+    void* Vfunc10(void*);
 };
 
 class CTaskComplexUseClosestFreeScriptedAttractorRun : public CTaskComplexUseClosestFreeScriptedAttractor { // vtable 0x8a5460
 public:
+    CTaskComplexUseClosestFreeScriptedAttractorRun() : CTaskComplexUseClosestFreeScriptedAttractor(0) { field_c = 6; } // inline: rebuilt from the copy in Vfunc1
     int Vfunc4();
+    CTask* Vfunc1();
+    int field_c; // +0xc
 };
 
 class CTaskComplexUseClosestFreeScriptedAttractorSprint : public CTaskComplexUseClosestFreeScriptedAttractor { // vtable 0x8a5490
 public:
+    CTaskComplexUseClosestFreeScriptedAttractorSprint() : CTaskComplexUseClosestFreeScriptedAttractor(0) { field_c = 7; } // inline: rebuilt from the copy in Vfunc1
     int Vfunc4();
+    CTask* Vfunc1();
+    int field_c; // +0xc
 };
 
 class CTaskSimpleOnEscalator : public CTaskSimpleStandStill { // vtable 0x8a5434
@@ -91,12 +124,24 @@ public:
 
 class CTaskComplexCarDriveMissionFleeScene : public CTaskComplexCarDriveMission { // vtable 0x8a54c0
 public:
+    CTaskComplexCarDriveMissionFleeScene(int a0) : CTaskComplexCarDriveMission(a0, 0, 1, 2, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
     int Vfunc4();
+    CTask* Vfunc1();
+    int field_c; // +0xc
+    char pad_10[0x1b];
+    char field_2b; // +0x2b
 };
 
 class CTaskComplexCarDriveMissionKillPed : public CTaskComplexCarDriveMission { // vtable 0x8a54fc
 public:
+    CTaskComplexCarDriveMissionKillPed(int a0, int a1) : CTaskComplexCarDriveMission(a0, a1, 54, 3, 40.0f) {} // inline: rebuilt from the copy in Vfunc1
     int Vfunc4();
+    CTask* Vfunc1();
+    int field_c; // +0xc
+    char pad_10[0x14];
+    int field_24; // +0x24
+    char pad_28[0x3];
+    char field_2b; // +0x2b
 };
 
 // 0x4c12e0
@@ -145,14 +190,26 @@ bool CTaskSimpleStandStill::Vfunc6(void* p0, int a1, void* p2) {
 // 0x4c1710
 int CTaskSimpleOnEscalator::Vfunc4() { return 1308; }
 
+// 0x4c17b0
+CTask* CTaskComplexUseClosestFreeScriptedAttractorRun::Vfunc1() { return new CTaskComplexUseClosestFreeScriptedAttractorRun(); }
+
 // 0x4c1810
 int CTaskComplexUseClosestFreeScriptedAttractorRun::Vfunc4() { return 261; }
+
+// 0x4c1880
+CTask* CTaskComplexUseClosestFreeScriptedAttractorSprint::Vfunc1() { return new CTaskComplexUseClosestFreeScriptedAttractorSprint(); }
 
 // 0x4c18e0
 int CTaskComplexUseClosestFreeScriptedAttractorSprint::Vfunc4() { return 262; }
 
+// 0x4c1970
+CTask* CTaskComplexCarDriveMissionFleeScene::Vfunc1() { return new CTaskComplexCarDriveMissionFleeScene(field_c); }
+
 // 0x4c19e0
 int CTaskComplexCarDriveMissionFleeScene::Vfunc4() { return 726; }
+
+// 0x4c1a60
+CTask* CTaskComplexCarDriveMissionKillPed::Vfunc1() { return new CTaskComplexCarDriveMissionKillPed(field_c, field_24); }
 
 // 0x4c1ad0
 int CTaskComplexCarDriveMissionKillPed::Vfunc4() { return 729; }
@@ -169,4 +226,15 @@ int CUnk_4c12b0::Func_4c1cf0() {
         return field_4;
     }
     return field_8;
+}
+
+// 0x4c5720
+void CUnk_4c12b0_2::Func_4c5720(float a0) {
+    if (a0 != field_18) {
+        field_18 = a0;
+        field_28 = g_c0fd74;
+        field_2c = 0;
+        field_30 = 1;
+        return;
+    }
 }

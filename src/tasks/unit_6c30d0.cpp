@@ -2,6 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
+extern int g_c0fd74; // 0xc0fd74
 void Func_4680f0(int); // 0x4680f0
 
 class CTaskComplexFollowLeaderAnyMeans : public CTaskComplex { // vtable 0x8bbfa0
@@ -57,6 +58,17 @@ public:
     int field_30; // +0x30
 };
 
+class CUnk_6c30d0_2 { // placeholder: class unknown (row 0x6c30d0)
+public:
+    void Func_6c3d10(float a0);
+    char pad_0[0x18];
+    float field_18; // +0x18
+    char pad_1c[0xc];
+    int field_28; // +0x28
+    int field_2c; // +0x2c
+    char field_30; // +0x30
+};
+
 // 0x6c3150
 int CTaskComplexFollowLeaderInFormation::Vfunc4() { return 913; }
 
@@ -92,6 +104,17 @@ CTaskComplexSeekEntityAiming::~CTaskComplexSeekEntityAiming() {
 
 // 0x6c3610
 int CTaskComplexFollowPedFootsteps::Vfunc4() { return 936; }
+
+// 0x6c3d10
+void CUnk_6c30d0_2::Func_6c3d10(float a0) {
+    if (a0 != field_18) {
+        field_18 = a0;
+        field_28 = g_c0fd74;
+        field_2c = 0;
+        field_30 = 1;
+        return;
+    }
+}
 
 // 0x6c40e0
 CTask* CTaskComplexFollowPedFootsteps::Vfunc1() { return new CTaskComplexFollowPedFootsteps(field_c); }

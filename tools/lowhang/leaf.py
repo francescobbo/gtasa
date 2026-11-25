@@ -246,6 +246,10 @@ def main():
                     ri["have"] = existing_fields(path, ri["cls"])
                     try: it = emit(a, r, vs[level], ri["cls"], ri)
                     except Unsupported as e: results[a] = str(e); continue
+                    if ri.get("dtor") and os.path.exists(path) and f"    ~{ri['cls']}() {{}}" in open(path).read().split("\n"):
+                        # the class has an inline `~X() {}` (from a ctor generator): move it out of line, re-check ??_GX
+                        it["replace"] = [(f"    ~{ri['cls']}() {{}}", f"    ~{ri['cls']}();")]
+                        it["recheck"] = [x for x, src, t, pre in match.annotations() if os.path.relpath(src) == path and (t or "").startswith(f"??_G{ri['cls']}@@")]
                     have = existing_fields(path, ri["cls"])
                     f = it.get("fields", {})
                     if ri["inhdr"] and f: results[a] = "header class field"; del todo[a]; continue
@@ -330,7 +334,7 @@ def fields_fit(have, new):
         return int(t[4]) if t.startswith("bits") else (4 if t.endswith("*") else SIZES.get(t.split("[")[0], 4))
     for o, (t, _) in new.items():
         if o in have:
-            if have[o][0] != t and not bits_union(have[o][0], t): return False
+            if have[o][0] != t and not bits_union(have[o][0], t) and not (have[o][0] == "void*" and t.endswith("*")): return False  # merge: a known type beats void*
             continue
         for o2, (t2, _) in have.items():
             if o2 < o + sz(t) and o < o2 + sz(t2): return False

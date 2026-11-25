@@ -20,7 +20,12 @@ public:
 
 class CUnk_5420c3_2 { // placeholder: class unknown (row 0x5420c3)
 public:
-    char pad_0[0x12];
+    CUnk_5420c3_2* Func_542100(float a0, float a1);
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+    char pad_10[0x2];
     short field_12; // +0x12
     char pad_14[0xe];
     short field_22; // +0x22
@@ -31,6 +36,23 @@ void Func_5420d0(int a0) { Func_5f2cd0(a0); }
 
 // 0x5420e0
 void Func_5420e0(int a0) { Func_5f2dc0(a0); }
+
+// 0x542100
+CUnk_5420c3_2* CUnk_5420c3_2::Func_542100(float a0, float a1) {
+    if (a0 < field_0) {
+        field_0 = a0;
+    }
+    if (a0 > field_8) {
+        field_8 = a0;
+    }
+    if (a1 < field_c) {
+        field_c = a1;
+    }
+    if (a1 > field_4) {
+        field_4 = a1;
+    }
+    return this;
+}
 
 // 0x5421e0
 float Func_5421e0() { return g_c0fd4c / 50.0; }

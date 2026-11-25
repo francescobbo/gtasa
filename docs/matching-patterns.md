@@ -182,6 +182,16 @@ pattern was proven.
   (92 CTask-family dtors, `0x686550`). Clone slots that call the class's ctor out of line are
   `return new X(field_a, &field_b);` with the ctor only declared (`0x6c0bf0`).
 
+- **x87 compares** (`fcom/fcomp/fcompp/fucompp; fnstsw ax; test ah,N; jcc`): MSVC loads the **left** operand first, so
+  `a OP b` compares st0 = b against a (fcompp: st1 = a; `fcomp mem`: mem = a). The mask + jcc give the exact (NaN-correct)
+  relation of st0 to the operand, so `a >= b` and `!(a < b)` compile differently: 0x41 je = `st0 > src`, jne = `!(st0 > src)`,
+  jp = `!(st0 <= src)`, jnp = `st0 <= src`; 0x05 jnp/jp = `st0 < src` / `!(..)`; 0x01 je/jne = `st0 >= src` / `!(..)`; 0x44 jnp/jp =
+  `==` / `!=` (fucompp). Checked with test compiles; `tools/lowhang/lift.py` `FCC` (2026-11 harvest4).
+- **`(float)u` of an unsigned** is `fild; test r,r; jns L; fadd DWORD [2^32]; L:` (a QWORD constant: `(double)u`); `0x47a110`.
+- **Clone slots whose inlined ctor calls a base ctor with arguments** (`push ..; mov ecx,esi; call <base ctor>; mov [esi],vt`):
+  `X() : CTaskSimpleRunAnim(0, 143, 4.0f, 412, "Cower", 0) {}` inline in X, the base ctor only declared with a `// 0x` comment;
+  pushed zeros come from the null-test register, string pushes are literals (`0x4936b0`, 24 such, `clone4.py`).
+
 ## Idioms seen in this codebase
 
 - COM release: `if (p) p->Release(); p = NULL;` (NULL store outside the if).

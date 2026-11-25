@@ -4,6 +4,16 @@
 extern char g_9e0c38; // 0x9e0c38
 extern char g_9e0cb4; // 0x9e0cb4
 #include <string.h>
+extern int g_9e21e0; // 0x9e21e0
+extern int g_9e21e4; // 0x9e21e4
+extern int g_9e21e8; // 0x9e21e8
+extern int g_9e21ec; // 0x9e21ec
+extern int g_945cb4; // 0x945cb4
+extern int g_9e21d0; // 0x9e21d0
+void Func_594cb0(int, int, int, int); // 0x594cb0
+void Func_440040(); // 0x440040
+extern char g_9e2307; // 0x9e2307
+extern int g_9e2360; // 0x9e2360
 class CUnk_56061a;
 void Func_75cb70(); // 0x75cb70
 class CUnk_512cae;
@@ -38,7 +48,8 @@ public:
     int field_14; // +0x14
     char pad_18[0x8];
     short field_20; // +0x20
-    char pad_22[0xd];
+    short field_22; // +0x22
+    char pad_24[0xb];
     char field_2f; // +0x2f
     unsigned short field_30; // +0x30
     char pad_32[0x4];
@@ -50,7 +61,10 @@ public:
     int field_3b0; // +0x3b0
     char pad_3b4[0x7];
     char field_3bb; // +0x3bb
-    char pad_3bc[0x5cc];
+    char pad_3bc[0x1d8];
+    int field_594; // +0x594
+    int field_598; // +0x598
+    char pad_59c[0x3ec];
     float field_988; // +0x988
     float field_98c; // +0x98c
     float field_990; // +0x990
@@ -178,6 +192,14 @@ int Func_43cc30(int a0) {
 // 0x43cdb0
 void Func_43cdb0(int a0, int a1) { g_93c998.Func_513430(0, a0); g_93c998.Func_5134b0(0, a1); g_9e0cd4 = 1; }
 
+// 0x43ece0
+float Func_43ece0(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7) {
+    if ((float)(a2 * a7 - a3 * a6) == 0.0f) {
+        return -1.0f;
+    }
+    return (float)(-(float)(a7 * (a0 - a4) - a6 * (a1 - a5)) / (float)(a2 * a7 - a3 * a6));
+}
+
 // 0x43f6f0
 void Func_43f6f0() { g_9e21f4 = 0; }
 
@@ -189,8 +211,64 @@ int Func_43fa60() {
     return 1;
 }
 
+// 0x43fb70
+bool Func_43fb70(CUnk_422467* p0) {
+    if (g_9e21f4 == 1 || g_9e21f4 == 4) {
+        if (g_9e21ec == -1 || p0->field_22 == g_9e21ec || p0->field_22 == g_9e21e8 || p0->field_22 == g_9e21e4 || p0->field_22 == g_9e21e0) {
+            if (p0->field_598 && p0->field_598 != 1) {
+                return true;
+            }
+            return false;
+        }
+    }
+    return false;
+}
+
+// 0x43fbd0
+bool Func_43fbd0(CUnk_422467* p0) {
+    if (g_9e21f4 == 1 || g_9e21f4 == 4) {
+        if (g_9e21ec != -2 && p0->field_22 != g_9e21ec && p0->field_22 != g_9e21e8 && p0->field_22 != g_9e21e4 && p0->field_22 != g_9e21e0) {
+            if (g_9e21ec == -3 && p0->field_594 == 9) {
+                return true;
+            }
+            return false;
+        } else {
+            return true;
+        }
+    }
+    return false;
+}
+
 // 0x43ff70
 short Func_43ff70(int a0, int a1) { return g_9e1540[a1 + a0 * 2]; }
+
+// 0x4404e0
+void Func_4404e0() {
+    Func_594cb0(0, 1, 0, 0);
+    if (g_9e21f4 != 1 && g_9e21f4 != 4) {
+        return;
+    }
+    g_9e21f4 = 3;
+    g_945cb4 = -1;
+    g_9e21d0 = g_c0fd74;
+    Func_440040();
+}
+
+// 0x440530
+void Func_440530() {
+    if (g_9e21f4 == 4) {
+        g_9e2307 = 3;
+        g_9e2360 = g_c0fd74;
+    }
+    Func_594cb0(0, 1, 0, 0);
+    if (g_9e21f4 != 1 && g_9e21f4 != 4) {
+        return;
+    }
+    g_9e21f4 = 3;
+    g_945cb4 = -1;
+    g_9e21d0 = g_c0fd74;
+    Func_440040();
+}
 
 // 0x4409d0
 CUnk_422467* CUnk_422467::Func_4409d0(float a0, float a1, float a2) { field_0 = a0 - a2; field_c = a1 - a2; field_8 = a0 + a2; field_4 = a1 + a2; return this; }

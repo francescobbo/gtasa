@@ -155,7 +155,8 @@ def isptrval(x):
 def addr_loc(terms, const):
     """An address from its affine form: a global, or an element field of a struct array (`sarr`)."""
     const &= 0xffffffff
-    terms = dict(terms.values())  # atom -> coeff (atoms compared by value, they hold no dicts here)
+    try: terms = dict(terms.values())  # atom -> coeff (atoms compared by value, they hold no dicts here)
+    except TypeError: raise Unsupported("base value phi")  # an atom holding a list (`||` condition)
     ptrs = [k for k, c in terms.items() if c == 1 and isptrval(k)]
     if len(ptrs) > 1: ptrs = [k for k in ptrs if k[0] == "this"] or ptrs
     idx = [(k, c) for k, c in terms.items() if k not in ptrs[:1]]
@@ -181,7 +182,26 @@ class State:
         n.unclean = getattr(self, "unclean", 0)
         return n
 
-NEG = {"==": "!=", "!=": "==", "<": ">=", ">=": "<", "<=": ">", ">": "<=", "<u": ">=u", ">=u": "<u", "<=u": ">u", ">u": "<=u"}
+# x87 compares: (test ah mask, jcc) -> relation of st0 to the compared operand; "!f<" = `!(a < b)` (NaN-exact)
+FCC = {(0x41, "e"): "f>", (0x41, "ne"): "!f>", (0x41, "p"): "!f<=", (0x41, "np"): "f<=", (0x5, "p"): "!f<", (0x5, "np"): "f<",
+       (0x1, "ne"): "!f>=", (0x1, "e"): "f>=", (0x44, "p"): "f!=", (0x44, "np"): "f=="}
+FSWAP = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "==": "==", "!=": "!="}
+def fcc_taken(f, cc):
+    """C condition of a jcc after `fcom..; fnstsw ax; test ah,N`: written `src OP st0` (MSVC loads the left operand first)."""
+    rel = FCC.get((f[1], cc))
+    if rel is None: raise Unsupported(f"fcc {f[1]:#x} j{cc}")
+    neg = rel.startswith("!"); r = rel.lstrip("!")[1:]
+    return ("cmpv", ("!f" if neg else "f") + FSWAP[r], f[3], f[2])
+def u2f(taken, a1, a2):
+    """`fild u; test r,r; jns L; fadd 2^32; L:` = (float)u (DWORD 2^32) / (double)u (QWORD): ("u2f", int value, size)."""
+    if taken[:2] != ("cmpv", ">=") or taken[3] != ("imm", 0) or a1[:3] != ("fbin", "+", a2): return None
+    c = a1[3]
+    if c[0] != "mem" or c[1][0] != "const" or a2[0] not in ("mem", "argi"): return None
+    iv = a2 if a2[0] == "argi" else ("mem", a2[1], a2[2], "int")
+    if repr(taken[2]) != repr(iv) and not (taken[2][0] == "arg" and a2[0] == "argi" and taken[2][1] == a2[1]): return None
+    return ("u2f", a2, c[2], c)
+NEG = {"==": "!=", "!=": "==", "<": ">=", ">=": "<", "<=": ">", ">": "<=", "<u": ">=u", ">=u": "<u", "<=u": ">u", ">u": "<=u",
+       **{f"f{o}": f"!f{o}" for o in ("<", "<=", ">", ">=")}, **{f"!f{o}": f"f{o}" for o in ("<", "<=", ">", ">=")}, "f==": "f!=", "f!=": "f=="}
 EPI = re.compile(r"(pop (esi|edi|ebx|ebp|ecx)|mov esp,ebp|ret(?: 0x[0-9a-f]+)?)$")
 
 def run(ins, ann=frozenset(), rowof=None, ctor=None):
@@ -411,6 +431,12 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
             if l[0] in ("stacktop", "stackslot"): raise Unsupported("read stacktop")
             if l[0] == "field" and l[1][0] == "this": used_this[0] = True
             return ("mem", l, s or size, "int")
+        def fsrc(o):  # a memory operand of an x87 op
+            v = val(o)
+            if v[0] == "arg": return ("argf", v[1], 4)
+            if v[0] == "mem": return ("mem", v[1], v[2], "float")
+            if v[0] == "localv": return ("fround", v[1]) if v[3] == "float" else v[1]
+            raise Unsupported("fop src")
         def setreg(r, v, w):
             S.regs[R32[r]] = v; S.width[R32[r]] = w
         def store(dst, v, kind, s=None):
@@ -445,7 +471,8 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
             a = rest.split(",") if rest else []
             if probe:
                 if re.fullmatch(r"j(?!mp)\w+ 0x[0-9a-f]+", x): return ("probe", k - 1, S)
-                if not (op in ("cmp", "test") or (op in ("mov", "movzx", "movsx") and a and a[0] in W)): return None
+                if not (op in ("cmp", "test") or (op in ("mov", "movzx", "movsx") and a and a[0] in W)
+                        or op in ("fld", "fldz", "fld1", "fcom", "fcomp", "fcompp", "fucom", "fucomp", "fucompp", "fnstsw")): return None
             if x in ("pop ebp", "mov esp,ebp"):
                 if not frame: raise Unsupported("pop ebp")
                 continue
@@ -523,12 +550,13 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                 return None
             if m:
                 cc, t = m.group(1), int(m.group(2), 16)
-                if cc not in CC and cc not in ("s", "ns"): raise Unsupported("j" + cc)
-                if t not in index: raise Unsupported("branch target")
                 f = S.flags
-                if not f: raise Unsupported("branch flags")
+                if cc not in CC and cc not in ("s", "ns") and not (f and f[0] == "fcc"): raise Unsupported("j" + cc)
+                if t not in index: raise Unsupported("branch target")
+                if not f or f[0] == "fcmp": raise Unsupported("branch flags")
                 l, r = (f[1], f[2]) if f[0] == "cmp" else (f[1], ("imm", 0))
-                if cc in ("s", "ns"): taken = ("cmpv", "<" if cc == "s" else ">=", l, ("imm", 0))
+                if f[0] == "fcc": taken = fcc_taken(f, cc)
+                elif cc in ("s", "ns"): taken = ("cmpv", "<" if cc == "s" else ">=", l, ("imm", 0))
                 else: taken = ("cmpv", CC[cc], l, r)
                 if cc == "a" and k in tables and f[0] == "cmp" and f[2][0] == "imm":  # switch: bounds check + jump table
                     tgt = tables[k]; dflt = index[t]
@@ -569,10 +597,21 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                     except Unsupported: pr = None
                     if not pr or (stop is not None and pr[1] >= stop): break
                     mj = re.fullmatch(r"j(\w+) 0x([0-9a-f]+)", texts[pr[1]])
-                    if int(mj.group(2), 16) != t or mj.group(1) not in CC or not pr[2].flags: break
                     f2 = pr[2].flags
-                    l2, r2 = (f2[1], f2[2]) if f2[0] == "cmp" else (f2[1], ("imm", 0))
-                    conds.append(("cmpv", CC[mj.group(1)], l2, r2)); Sc = pr[2]; fi = pr[1] + 1
+                    if not f2 or f2[0] == "fcmp" or (mj.group(1) not in CC and f2[0] != "fcc"): break
+                    t2 = int(mj.group(2), 16)
+                    # `if (a || b || c)`: the last test jumps past the body (at t) with the inverted condition
+                    lastinv = t2 != t and index.get(t) == pr[1] + 1 and t2 in index and index[t2] > index[t]
+                    if t2 != t and not lastinv: break
+                    if f2[0] == "fcc":
+                        try: c2 = fcc_taken(f2, mj.group(1))
+                        except Unsupported: break
+                    else:
+                        l2, r2 = (f2[1], f2[2]) if f2[0] == "cmp" else (f2[1], ("imm", 0))
+                        c2 = ("cmpv", CC[mj.group(1)], l2, r2)
+                    conds.append(("not", c2) if lastinv else c2)
+                    Sc = pr[2]; fi = index[t2] if lastinv else pr[1] + 1
+                    if lastinv: break
                 if len(conds) > 1:
                     taken = ("or", conds)
                     ST0 = Sc.copy()
@@ -600,7 +639,8 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                         a1, a2 = SF.regs.get(rr), ST.regs.get(rr)
                         if a1 != a2:  # a value chosen by the branch: `c ? a : b` (unusable if either side is undefined)
                             M.regs[rr] = ("phi", ("not", taken), a1, a2) if a1 is not None and a2 is not None and "conflict" not in (a1[0], a2[0]) else ("conflict",)
-                    if SF.st != ST.st or SF.stack != ST.stack: raise Unsupported("join stack")
+                    if len(SF.st) != len(ST.st) or SF.stack != ST.stack: raise Unsupported("join stack")
+                    M.st = [a1 if a1 == a2 else u2f(taken, a1, a2) or ("phi", ("not", taken), a1, a2) for a1, a2 in zip(SF.st, ST.st)]  # x87 value chosen by the branch
                     M.flags = None
                     S = M
                 else:
@@ -682,6 +722,21 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                     if op in ("inc", "dec"): out.append(("rmw", loc[0], loc[1], "+" if op == "inc" else "-", ("imm", 1)))
                     else: raise Unsupported("neg mem")
                 S.flags = None
+            elif op == "test" and a and a[0] == "ah" and S.flags and S.flags[0] == "fsw" and re.fullmatch(r"0x[0-9a-f]+", a[1]):
+                S.flags = ("fcc", int(a[1], 16), S.flags[1], S.flags[2])
+            elif x == "fnstsw ax":
+                if not S.flags or S.flags[0] != "fcmp": raise Unsupported("fnstsw flags")
+                S.flags = ("fsw",) + S.flags[1:]; S.regs.pop("eax", None)
+            elif op in ("fcom", "fcomp", "fcompp", "fucom", "fucomp", "fucompp") and len(a) <= 1:
+                if not a or re.fullmatch(r"st\(\d\)", a[0]):
+                    n = int(a[0][3]) if a else 1
+                    if len(S.st) <= n or (op.endswith("pp") and n != 1): raise Unsupported("fpu underflow")
+                    src = S.st[-1 - n]
+                else:
+                    if not S.st: raise Unsupported("fpu underflow")
+                    src = fsrc(a[0])
+                S.flags = ("fcmp", S.st[-1], src)
+                del S.st[len(S.st) - (2 if op.endswith("pp") else 1 if op.endswith("p") else 0):]
             elif op in ("cmp", "test") and len(a) == 2:
                 l = val(a[0]); r = val(a[1], W.get(a[0]))
                 if l[0] == "mem" and l[2] is None: raise Unsupported("cmp size")
@@ -724,11 +779,7 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                 if op == "fstp": S.st.pop()
             elif op in ("fadd", "fsub", "fmul", "fdiv", "fsubr", "fdivr") and len(a) == 1:
                 if not S.st: raise Unsupported("fpu underflow")
-                v = val(a[0])
-                if v[0] == "arg": v = ("argf", v[1], 4)
-                elif v[0] == "mem": v = ("mem", v[1], v[2], "float")
-                elif v[0] == "localv": v = ("fround", v[1]) if v[3] == "float" else v[1]
-                else: raise Unsupported("fop src")
+                v = fsrc(a[0])
                 sy = {"fadd": "+", "fsub": "-", "fmul": "*", "fdiv": "/", "fsubr": "-", "fdivr": "/"}[op]
                 S.st[-1] = ("fbin", sy, v, S.st[-1]) if op.endswith("r") else ("fbin", sy, S.st[-1], v)
             elif op.rstrip("p") in ("fadd", "fsub", "fmul", "fdiv", "fsubr", "fdivr") and len(a) == 2 \
@@ -1087,10 +1138,13 @@ class Emit:
             return e[0], "int", e[2]
         if k == "cmpv":
             op = v[1]; uns = op.endswith("u"); op = op.rstrip("u")
+            fneg = op.startswith("!f"); fl = op.startswith(("f", "!f")); op = op[2:] if fneg else op[1:] if fl else op
+            if fl and "y" in flags(self.mode): v = (v[0], v[1], v[3], v[2]); op = FSWAP[op]  # variant: st0 on the left
             l = self.ex(v[2]); r = self.ex(v[3], l[1])
             lt = l[0] if l[2] <= PREC[op] - 1 else f"({l[0]})"
             if uns and not l[1].startswith("unsigned"): lt = f"(unsigned){lt}" if l[2] <= 1 else f"(unsigned)({l[0]})"
             rt = r[0] if r[2] < PREC[op] else f"({r[0]})"
+            if fneg: return f"!({lt} {op} {rt})", "bool", 1
             return f"{lt} {op} {rt}", "bool", PREC[op]
         if k == "fbin":
             l = self.ex(v[2]); r = self.ex(v[3])
@@ -1106,6 +1160,9 @@ class Emit:
             es = [self.ex(x) for x in v[2]]
             self.ext.append("#include <math.h>")
             return f"{v[1]}({', '.join(e[0] for e in es)})", "double" if any(e[1] == "double" for e in es) else "float", 0
+        if k == "u2f":
+            e = self.ex(v[1])
+            return f"({'double' if v[2] == 8 else 'float'})(unsigned){self.wrap(e, 1)[0]}", "double" if v[2] == 8 else "float", 1
         if k == "ftol":
             e = self.ex(v[1]); return f"(int){self.wrap(e, 1)[0]}", "int", 1
         if k == "fneg":
@@ -1377,7 +1434,7 @@ class Emit:
         pad = "    " * ind
         out = []
         if "i" in flags(self.mode): stmts = invert(stmts)
-        stmts = tidy(stmts)
+        stmts = tidy(stmts, basemode(self.mode) == "void")
         pending = [None]
         def flush():
             if pending[0] is not None:
@@ -1546,20 +1603,22 @@ def invert(stmts):
 def ends_ret(b):
     return bool(b) and b[-1][0] in ("ret", "tail")
 
-def tidy(stmts):
+def tidy(stmts, void=False):
     """Source shape of nested ifs: a ret shared by both branches moves after the if; when the then-branch
     returns, the else-branch follows the if without `else`."""
     out = list(stmts)
     if out and out[-1][0] == "if":
         _, c, th, el = out[-1]
-        if th and el and th[-1][0] == "ret" and el[-1][0] == "ret" and th[-1] == el[-1]:
-            out[-1] = ("if", c, th[:-1], el[:-1]); out.append(th[-1])
-            return tidy(out)
+        if th and el and th[-1][0] == "ret" and el[-1][0] == "ret" and (th[-1] == el[-1] or void):
+            n = 1  # the common tail (statements + ret) of both branches moves after the if
+            while n < min(len(th), len(el)) and th[-1 - n] == el[-1 - n] and th[-1 - n][0] in ("store", "call"): n += 1
+            out[-1] = ("if", c, th[:-n], el[:-n]); out += th[-n:]
+            return tidy(out, void)
     res = []
     for s in out:
         if s[0] == "if" and not s[2] and not s[3]: continue
         if s[0] == "if" and s[3] and ends_ret(s[2]):
-            res.append(("if", s[1], s[2], [])); res += tidy(s[3]); continue
+            res.append(("if", s[1], s[2], [])); res += tidy(s[3], void); continue
         if s[0] == "if" and s[2] and not s[3] and False: pass
         res.append(s)
     return res
@@ -1615,6 +1674,7 @@ def variants(r):
     inv = any(s[0] == "if" and ends_ret(s[2]) and ends_ret(s[3]) for s in r.stmts)
     tmp = any(c.get("used") for c in r.calls)
     uloop = any(s[0] == "loop" and s[3] is not None for s in flat(r.stmts))
+    fcmp = re.search(r"'!?f[<>=!]", repr(r.stmts)) is not None
     for m in out:
         if fl: res.append(m + "f")
         if bits: res.append(m + "b")
@@ -1622,6 +1682,7 @@ def variants(r):
         if swap: res.append(m + "x")
         if inv: res.append(m + "i"); bits and res.append(m + "bi")
         if tmp: res.append(m + "t")
+        if fcmp: res.append(m + "y")
         if uloop: res.append(m + "u")
         if any(s[0] == "loop" for s in flat(r.stmts)): res += [m + "p"] + ([m + "pu"] if uloop else [])
     return res

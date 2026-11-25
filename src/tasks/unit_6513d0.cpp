@@ -59,11 +59,26 @@ public:
 
 class CTaskComplexLeaveCar : public CTaskComplex { // vtable 0x8b9818
 public:
+    CTaskComplexLeaveCar(int, int, int, char, char); // 0x65f0d0
+    CTask* Vfunc1();
+    int Vfunc4();
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
+    void* Vfunc10(void*);
 };
 
 class CTaskComplexLeaveCarAndDie : public CTaskComplexLeaveCar { // vtable 0x8b8bc4
 public:
+    CTaskComplexLeaveCarAndDie(int a0, int a1, int a2) : CTaskComplexLeaveCar(a0, a1, a2, 0, 1) { field_1a = 1; } // inline: rebuilt from the copy in Vfunc1
     int Vfunc4();
+    CTask* Vfunc1();
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
+    char pad_18[0x2];
+    char field_1a; // +0x1a
+    char pad_1b[0x18];
+    char field_33; // +0x33
 };
 
 class CTaskSimpleDieInCar : public CTaskSimpleDie { // vtable 0x8b8cbc
@@ -75,6 +90,9 @@ class CTaskSimpleDrown : public CTaskSimpleDie { // vtable 0x8b8d14
 public:
     int Vfunc4();
 };
+
+// 0x651410
+CTask* CTaskComplexLeaveCarAndDie::Vfunc1() { return new CTaskComplexLeaveCarAndDie(field_c, field_10, field_14); }
 
 // 0x651480
 int CTaskComplexLeaveCarAndDie::Vfunc4() { return 705; }

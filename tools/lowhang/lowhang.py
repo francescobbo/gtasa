@@ -184,7 +184,7 @@ NOEDIT = {"src/platform/unit_77c230.cpp", "src/audio/AEWMADecoder.cpp"}
 NOEDIT |= set(os.environ.get("HARVEST_SKIP", "").split())  # files handed over to another agent mid-run
 
 ME = os.environ.get("HARVEST_ME", "harvest2")
-MINE = {"harvest", "harvest2", ME}  # files of the earlier harvest runs are ours to extend
+MINE = {"harvest", "harvest2", "harvest3", ME}  # files of the earlier harvest runs are ours to extend
 
 def claim(path, me=ME):
     """True if we may edit path (claims it if unclaimed); False if another owner has it."""
@@ -238,6 +238,10 @@ def verify_and_merge(path, row, items, basesz=None, includes=(), what="trivial f
                     "// Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them."]
             head += [f'#include "{h}"' for h in includes]
             open(tmp, "w").write("\n".join(head) + "\n\n// 0x0\n")
+        rep = {o: n for it in sel for o, n in it.get("replace", [])}  # whole-line edits (e.g. an inline dtor moved out of line)
+        if rep:
+            ls = open(tmp).read().split("\n")
+            open(tmp, "w").write("\n".join(rep.get(l, l) for l in ls))
         decls, fields, info, ext = collections.defaultdict(list), collections.defaultdict(dict), {}, []
         defined = {it["addr"] for it in sel} | {int(x, 16) for x in re.findall(r"^// 0x([0-9a-f]+)", open(tmp).read(), re.M)}
         for it in sel:
@@ -281,6 +285,13 @@ def verify_and_merge(path, row, items, basesz=None, includes=(), what="trivial f
             if ok:
                 bad = reloc_mismatch(tmp, parsed, objdata, it["addr"], m.group(2), match.mangled_prefix(nxt), exe)
                 if bad: res[it["addr"]] = "relocs: " + bad
+            for ra in it.get("recheck", []):  # functions already in the file that the item's edits can change
+                ls = open(tmp).read().split("\n")
+                i = next((i for i, l in enumerate(ls) if re.match(rf"// 0x{ra:x}\b", l)), None)
+                mm = match.ANNOT.match(ls[i]) if i is not None else None
+                nx = next((x for x in ls[i + 1:] if x.strip() and not x.strip().startswith("//")), "") if mm else ""
+                if not mm or not match.compare(ra, tmp, mm.group(2), match.mangled_prefix(nx), match.DEFAULT_FLAGS, exe, False)[0]:
+                    res[it["addr"]] = f"recheck 0x{ra:x}"
         return res, msgs
     def run(sel):
         if not sel: return {}

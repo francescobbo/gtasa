@@ -101,6 +101,25 @@ public:
     int Vfunc4();
 };
 
+class CTaskSimpleRunTimedAnim : public CTaskSimple { // vtable 0x8b8368
+public:
+    CTaskSimpleRunTimedAnim(int, int, float, float, int, short, const char*, char); // 0x63a2c0
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+};
+
+class CTaskSimpleChat : public CTaskSimpleRunTimedAnim { // vtable 0x8b7438
+public:
+    CTaskSimpleChat(int a0) : CTaskSimpleRunTimedAnim(0, 12, 4.0f, -4.0f, a0, 416, "Chat", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    char pad_8[0x18];
+    int field_20; // +0x20
+    char pad_24[0xf];
+    char field_33; // +0x33
+};
+
 // 0x611860
 int CEventCreatePartnerTask::Vfunc1() { return 70; }
 
@@ -142,6 +161,9 @@ int CPedGroupDefaultTaskAllocatorSitInLeaderCar::Vfunc1() { return 4; }
 
 // 0x611bf0
 void CUnk_611790::Func_611bf0(int a0) { field_0 = a0; }
+
+// 0x611c70
+CTask* CTaskSimpleChat::Vfunc1() { return new CTaskSimpleChat(field_20); }
 
 // 0x611d10
 CTaskComplexBeStill::CTaskComplexBeStill() {}

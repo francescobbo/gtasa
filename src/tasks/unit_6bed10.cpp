@@ -2,6 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
+class CUnk_4d8050;
 extern int g_c0fd74; // 0xc0fd74
 
 class CTaskComplexFacial : public CTaskComplex { // vtable 0x8bbde8
@@ -51,7 +52,7 @@ public:
 
 class CTaskSimpleShakeFist : public CTaskSimple { // vtable 0x8bbd98
 public:
-    ~CTaskSimpleShakeFist() {}
+    ~CTaskSimpleShakeFist();
     CTaskSimpleShakeFist();
     int Vfunc4();
     CTask* Vfunc1();
@@ -125,11 +126,23 @@ public:
     CReferenced* field_8; // +0x8
 };
 
+class CUnk_4d8050 { // placeholder: class unknown
+public:
+    void Func_4d8e10(int, int); // 0x4d8e10
+};
+
 // 0x6bed10
 CTaskSimpleShakeFist::CTaskSimpleShakeFist() { field_8 = 0; field_c = 0; }
 
 // 0x6bed30
 int CTaskSimpleShakeFist::Vfunc4() { return 302; }
+
+// 0x6bed40
+CTaskSimpleShakeFist::~CTaskSimpleShakeFist() {
+    if (field_c) {
+        ((CUnk_4d8050*)field_c)->Func_4d8e10(0x4db9e0, 0);
+    }
+}
 
 // 0x6bee00
 CUnk_6bed10* Func_6bee00(int a0, CUnk_6bed10* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }

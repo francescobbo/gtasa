@@ -42,12 +42,24 @@ public:
 
 class CTaskComplexWander : public CTaskComplex { // vtable 0x8bb02c
 public:
+    CTaskComplexWander(int, char, char, float); // 0x699480
+    CTask* Vfunc1();
+    int Vfunc4();
+    void* Vfunc8(void*);
+    void* Vfunc9(void*);
+    void* Vfunc10(void*);
 };
 
 class CTaskComplexWanderFlee : public CTaskComplexWander { // vtable 0x8ba7c4
 public:
+    CTaskComplexWanderFlee(int a0, unsigned char a1) : CTaskComplexWander(a0, a1, 0, 0.5f) {} // inline: rebuilt from the copy in Vfunc1
     void* Func_69feb0(void*); // 0x69feb0
     void* Vfunc10(void*);
+    CTask* Vfunc1();
+    int field_c; // +0xc
+    unsigned char field_10; // +0x10
+    char pad_11[0x16];
+    char field_27; // +0x27
 };
 
 // 0x682f30
@@ -97,3 +109,6 @@ void* CTaskComplexFleeShooting::Vfunc8(void* p0) { return Func_684510(p0); }
 
 // 0x684c00
 int CTaskComplexFleeAnyMeans::Vfunc4() { return 927; }
+
+// 0x684c90
+CTask* CTaskComplexWanderFlee::Vfunc1() { return new CTaskComplexWanderFlee(field_c, field_10); }

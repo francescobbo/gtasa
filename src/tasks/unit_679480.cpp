@@ -2,6 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
+class CUnk_5faa00;
 class CUnk_4d8050;
 void Func_4680f0(int); // 0x4680f0
 
@@ -116,7 +117,7 @@ public:
 
 class CTaskSimpleHitHead : public CTaskSimple { // vtable 0x8ba2bc
 public:
-    ~CTaskSimpleHitHead() {}
+    ~CTaskSimpleHitHead();
     CTaskSimpleHitHead();
     int Vfunc4();
     CTask* Vfunc1();
@@ -149,11 +150,13 @@ public:
     void Func_67d9f0(int); // 0x67d9f0
     void Func_67ab70(int); // 0x67ab70
     void Func_67ed30(int a0);
+    bool Func_67a0f0(CUnk_5faa00* p0);
     char pad_0[0x8];
     char field_8; // +0x8
     char pad_9[0x3];
     int field_c; // +0xc
-    char pad_10[0xc];
+    float field_10; // +0x10
+    char pad_14[0x8];
     CUnk_679480* field_1c; // +0x1c
     int field_20; // +0x20
     char pad_24[0x405];
@@ -162,10 +165,16 @@ public:
 
 class CUnk_679480_2 { // placeholder: class unknown (row 0x679480)
 public:
+    bool Func_67ad10();
     char pad_0[0xc];
     char field_c; // +0xc
-    char pad_d[0x3];
+    char field_d; // +0xd
+    char pad_e[0x2];
     int field_10; // +0x10
+    char pad_14[0x8];
+    CUnk_679480_2* field_1c; // +0x1c
+    char pad_20[0x409];
+    char field_429; // +0x429
 };
 
 class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp { // vtable 0x8a3c10
@@ -178,6 +187,31 @@ public:
     void Func_4d8e10(int, int); // 0x4d8e10
 };
 
+class CUnk_5faa00 { // placeholder: class unknown
+public:
+    bool Func_5fb9a0(); // 0x5fb9a0
+};
+
+class CTaskSimpleRunAnim : public CTaskSimple { // vtable 0x8b8318
+public:
+    CTaskSimpleRunAnim(int, int, float, short, const char*, char); // 0x639fd0
+    CTask* Vfunc1();
+    int Vfunc4();
+    bool Vfunc6(void*, int, void*);
+    bool Vfunc7(void*);
+};
+
+class CTaskSimpleHitWall : public CTaskSimpleRunAnim { // vtable 0x8ba288
+public:
+    CTaskSimpleHitWall() : CTaskSimpleRunAnim(0, 38, 4.0f, 411, "HitWall", 0) {} // inline: rebuilt from the copy in Vfunc1
+    CTask* Vfunc1();
+    char pad_8[0x17];
+    char field_1f; // +0x1f
+};
+
+// 0x679480
+CTask* CTaskSimpleHitWall::Vfunc1() { return new CTaskSimpleHitWall(); }
+
 // 0x679510
 void CUnk_679480::Func_679510(int a0) { field_20 = a0; }
 
@@ -186,6 +220,13 @@ CTaskSimpleHitHead::CTaskSimpleHitHead() { field_8 = 0; field_c = 0; }
 
 // 0x679550
 int CTaskSimpleHitHead::Vfunc4() { return 500; }
+
+// 0x679560
+CTaskSimpleHitHead::~CTaskSimpleHitHead() {
+    if (field_c) {
+        ((CUnk_4d8050*)field_c)->Func_4d8e10(0x4db9e0, 0);
+    }
+}
 
 // 0x679620
 CUnk_679480* Func_679620(int a0, CUnk_679480* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }
@@ -263,6 +304,14 @@ CTaskComplexHitPedWithCar::~CTaskComplexHitPedWithCar() {
 // 0x67a0e0
 void* CTaskComplexHitPedWithCar::Vfunc10(void* p) { return field_8; }
 
+// 0x67a0f0
+bool CUnk_679480::Func_67a0f0(CUnk_5faa00* p0) {
+    if (field_10 > (p0->Func_5fb9a0() ? 20.0f : 12.0f)) {
+        return true;
+    }
+    return false;
+}
+
 // 0x67a2b0
 int CTaskSimpleKillPedWithCar::Vfunc4() { return 506; }
 
@@ -293,6 +342,14 @@ CTaskSimpleHurtPedWithCar::~CTaskSimpleHurtPedWithCar() {
 
 // 0x67a8b0
 int CTaskComplexWalkRoundCar::Vfunc4() { return 508; }
+
+// 0x67ad10
+bool CUnk_679480_2::Func_67ad10() {
+    if ((field_d & 1) && field_1c && (field_1c->field_429 & 4)) {
+        return true;
+    }
+    return false;
+}
 
 // 0x67ae20
 int CTaskComplexWalkRoundBuildingAttempt::Vfunc4() { return 509; }
