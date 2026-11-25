@@ -96,7 +96,21 @@ argument bytes, the return kind (`v` none, `i` eax = value, `f` fldz) and a one-
 is `push rec; call _gta_shim; add esp,4; [mov eax,v | fldz]; ret n`; `gta_shim` (runtime.c) logs
 `SHIM <addr> <name>` on the first call of each. A shim whose address gets a definition in `src/`
 is overridden by it (build warning). Current shims: the audio engine service 0x513970 and the
-front-end sound event 0x512f80 (the audio runtime below them is not needed to draw the menu).
+front-end sound event 0x512f80 (the audio runtime below them is not needed to draw the menu), and
+the front-end radio/stream stop 0x513cf0 and radio stop 0x5130f0 and the pre-init audio event 0x513640 / radio reset 0x512df0 called when a game starts, and the settings save 0x590490 (it writes
+`gta_sa.set` under the prefix, and runs must not change files there). The HUD sub-draws of
+0x599b80 (0x5985a0, 0x598790, 0x5998d0, 0x5992a0) are shimmed too: they draw nothing needed to load. The procedural plant/grass manager init 0x5f9900 is shimmed
+to return success (game init 0x5dd000 requires it).
+
+### Scripted input (test only)
+
+`GTA_AUTOKEYS` (opt-in, read by `runtime.c`) is a comma list of `wait:<ms>` and key names (`enter`,
+`esc`, `space`, `up`, `down`, `left`, `right`). A thread posts `WM_KEYDOWN`, then after 100 ms
+`WM_KEYUP`, to the game's visible window, so the keys go through the real window procedure and
+keyboard state; nothing in the game is set directly. Each key is logged as `AUTOKEYS <key>`.
+`next.py` passes the environment through, e.g. to start a new game from the front end:
+`GTA_AUTOKEYS="wait:8000,enter,wait:1500,enter" ./next` (main menu → Start Game → New Game, which
+starts directly from the main menu; keys sent before the menu has opened, about 5 s in, are lost).
 
 ### Duplicate definitions
 

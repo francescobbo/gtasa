@@ -4,6 +4,7 @@
 extern char g_9e0c38; // 0x9e0c38
 extern char g_9e0cb4; // 0x9e0cb4
 #include <string.h>
+#include <stdlib.h>
 extern int g_9e21e0; // 0x9e21e0
 extern int g_9e21e4; // 0x9e21e4
 extern int g_9e21e8; // 0x9e21e8
@@ -118,6 +119,41 @@ int CUnk_422467::Func_4224b0() {
     return 1;
 }
 
+#pragma pack(push, 2)
+struct CIdList_422 { void Clear(); char b[0x2e]; }; // 0x62f590
+#pragma pack(pop)
+extern float g_9141a4_422;      // 0x9141a4
+extern int   g_9e0bd4_422[9];   // 0x9e0bd4
+extern char  g_9141ac_422;      // 0x9141ac
+extern char  g_9e0c01_422;      // 0x9e0c01
+extern char  g_9e0c00_422;      // 0x9e0c00
+extern int   g_9e0bc4_422;      // 0x9e0bc4
+extern int   g_9e0bc8_422;      // 0x9e0bc8
+extern float g_9e0bfc_422;      // 0x9e0bfc: random 600..1200
+extern CIdList_422 gIdLists_c9bd80[11]; // 0xc9bd80
+extern CIdList_422 gIdList_c9bd50;      // 0xc9bd50
+extern CIdList_422 gIdList_c9bd20;      // 0xc9bd20
+extern CIdList_422 gIdList_c9bcf0;      // 0xc9bcf0
+// 0x4224e0
+void Func_4224e0() {
+    g_9141a4_422 = 1.0f;
+    for (int i = 0; i < 9; i++)
+        g_9e0bd4_422[i] = 0;
+    int r = rand();
+    g_9141ac_422 = 1;
+    g_9e0c01_422 = 0;
+    g_9e0c00_422 = 2;
+    float t = (float)(r / 32767.0);
+    g_9e0bc4_422 = 0;
+    g_9e0bc8_422 = 0;
+    g_9e0bfc_422 = (float)(t * 600.0 + 600.0);
+    for (int i = 0; i < 11; i++)
+        gIdLists_c9bd80[i].Clear();
+    gIdList_c9bd50.Clear();
+    gIdList_c9bd20.Clear();
+    gIdList_c9bcf0.Clear();
+}
+
 // 0x422c70
 void Func_422c70(int a0) { Func_632290(a0); }
 
@@ -189,8 +225,50 @@ int Func_43cc30(int a0) {
     return 1;
 }
 
+struct CRec_9e0ce0 { int a, b, c, d, e, pad[2]; };                       // 0x1c bytes
+struct CRec_9e1078 { char a; char pad[7]; short w8, wa; int c, d, e; }; // 0x18 bytes
+extern CRec_9e0ce0 gRecs_9e0ce0[14]; // 0x9e0ce0
+extern CRec_9e1078 gRecs_9e1078[50]; // 0x9e1078
+extern char g_9e0cc2_43c;            // 0x9e0cc2
+extern int  g_9e0cd4_43c;            // 0x9e0cd4
+// clears two record tables (ids -1, the rest 0)
+// 0x43cd50
+void Func_43cd50() {
+    for (int i = 0; i < 14; i++) {
+        gRecs_9e0ce0[i].a = -1;
+        gRecs_9e0ce0[i].b = -1;
+        gRecs_9e0ce0[i].c = 0;
+        gRecs_9e0ce0[i].e = 0;
+        gRecs_9e0ce0[i].d = 0;
+    }
+    for (int i = 0; i < 50; i++) {
+        gRecs_9e1078[i].a = 0;
+        gRecs_9e1078[i].wa = -1;
+        gRecs_9e1078[i].w8 = -1;
+        gRecs_9e1078[i].d = 0;
+        gRecs_9e1078[i].e = 0;
+        gRecs_9e1078[i].c = 0;
+    }
+    g_9e0cc2_43c = 0;
+    g_9e0cd4_43c = 0;
+}
+
 // 0x43cdb0
 void Func_43cdb0(int a0, int a1) { g_93c998.Func_513430(0, a0); g_93c998.Func_5134b0(0, a1); g_9e0cd4 = 1; }
+
+extern int g_9e1528_43d; // 0x9e1528
+extern int g_9e0cc4_43d; // 0x9e0cc4
+extern int g_9e0cd0_43d; // 0x9e0cd0
+void Func_4ee7d0(); // 0x4ee7d0
+// 0x43d0e0
+void Func_43d0e0() {
+    if (g_9e1528_43d) {
+        Func_4ee7d0();
+        g_9e1528_43d = 0;
+    }
+    g_9e0cd0_43d = 0;
+    g_9e0cc4_43d = 0;
+}
 
 // 0x43ece0
 float Func_43ece0(float a0, float a1, float a2, float a3, float a4, float a5, float a6, float a7) {

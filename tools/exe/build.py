@@ -65,6 +65,16 @@ CRT_MANUAL = {0x8573b4: "_fread", 0x8534bd: "??3@YAXPAX@Z", 0x8533b5: "??_V@YAXP
 SHIMS = {
     0x513970: (0, "v", 0, "audio engine service (whole audio runtime), not needed to draw the menu"),
     0x512f80: (0xc, "v", 0, "front-end sound event (0x4e8030), not needed to draw the menu"),
+    0x513cf0: (0, "v", 0, "audio: stop front-end radio/streams when starting a game, not needed to load"),
+    0x5130f0: (8, "v", 0, "audio: stop radio (jumps to 0x4f4ec0 on 0x93b9e0), not needed to load"),
+    0x513640: (0, "v", 0, "audio: front-end event 0x32 + stream stop before game init, not needed to load"),
+    0x512df0: (0, "v", 0, "audio: radio reset (0x4fb380) after game init, not needed to load"),
+    0x5f9900: (0, "i", 1, "procedural plants/grass init (txds, plant lists); returns success; not needed to load"),
+    0x590490: (0, "v", 0, "menu settings save: would write gta_sa.set into the game prefix, which runs must not touch"),
+    0x5985a0: (0, "v", 0, "HUD: script texts (+0x469980 script rectangles), not needed to load"),
+    0x598790: (0, "v", 0, "HUD: subtitles / big messages, not needed to load"),
+    0x5998d0: (0, "v", 0, "HUD: help box, not needed to load"),
+    0x5992a0: (0, "v", 0, "HUD: main HUD (radar, weapon, money), not needed to load"),
 }
 
 

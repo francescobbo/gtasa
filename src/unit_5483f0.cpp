@@ -157,12 +157,68 @@ void Func_54b9c0() {
 char* Func_560ee0_54c(int player);   // 0x560ee0
 void Func_7646e0_54c(int n);         // 0x7646e0
 void Func_764920_54c(int n);         // 0x764920
+void Func_5dd000(const char* dat);  // 0x5dd000
+void Func_5cd7d0();                 // 0x5cd7d0
+void LoadLevel_5d3d30(const char* dat); // 0x5d3d30: IDE / IPL / ... list file
+void Func_5cd110();                 // 0x5cd110
+void Func_5d75c0(const char* dat);  // 0x5d75c0
+void Func_7587d0();                 // 0x7587d0
+void LoadingScreen_54e240(const char* a, const char* b, const char* c); // 0x54e240
+void Func_469dd0();                 // 0x469dd0
+void Func_46ef30();                 // 0x46ef30
+void Func_5397c0();                 // 0x5397c0
+void Func_5d7830(const char* dat);  // 0x5d7830
+// new game: loads the level list (DEFAULT.DAT, then dat) and starts the scripts
+// 0x54b9e0
+bool Func_54b9e0(const char* dat) {
+    Func_5dd000(dat);
+    Func_5cd7d0();
+    LoadLevel_5d3d30("DATA\\DEFAULT.DAT");
+    LoadLevel_5d3d30(dat);
+    Func_5cd110();
+    Func_5d75c0(dat);
+    Func_7587d0();
+    LoadingScreen_54e240("Loading the Game", "Start script", 0);
+    Func_469dd0();
+    Func_46ef30();
+    Func_5397c0();
+    Func_5d7830(dat);
+    return true;
+}
+
 // 0x54c2f0
 void Func_54c2f0(int unused, bool flush) {
     if (Func_560ee0_54c(0) && flush) {
         Func_7646e0_54c(100);
         Func_764920_54c(200);
     }
+}
+
+extern char  g_bfe9b0_54c[];           // 0xbfe9b0
+extern float g_93f8b4_54c; // 0x93f8b4
+extern float g_93f8b8_54c; // 0x93f8b8
+extern int g_9141a8_54c; // 0x9141a8
+extern int g_945cb8_54c; // 0x945cb8
+static void ReadIniValue_54cf20(FILE* f, float* v) {
+    FileReadLine(f, g_bfe9b0_54c, 200);
+    sscanf(g_bfe9b0_54c, "%f", v);
+    if (*v < 0.5f)
+        *v = 0.5f;
+    if (*v > 3.0f)
+        *v = 3.0f;
+}
+// optional gta3.ini in the game folder: two scale factors
+// 0x54cf20
+void Func_54cf20() {
+    SetWorkDir("");
+    FILE* f = FileOpen("gta3.ini", "r");
+    if (f) {
+        ReadIniValue_54cf20(f, &g_93f8b4_54c);
+        ReadIniValue_54cf20(f, &g_93f8b8_54c);
+        FileClose(f);
+    }
+    g_9141a8_54c = 0xc;
+    g_945cb8_54c = 0x19;
 }
 
 // Case-insensitive CRC-32 of a string (initial ~0, no final xor): the GXT key hash.
@@ -305,14 +361,32 @@ struct CClass_bfc448_54e {
 extern CClass_bfc448_54e gCamera_54e; // 0xbfc448
 struct CRect_54e { float left, bottom, right, top; };
 void DrawRect_54e(const CRect_54e& r, const unsigned char* c); // 0x757690
-extern char g_c0fd3a_54e, g_c0fd39_54e;      // 0xc0fd3a, 0xc0fd39
+extern char g_c0fd3a_54e; // 0xc0fd3a
+extern char g_c0fd39_54e; // 0xc0fd39
 extern unsigned g_c0fd74_54e;                // 0xc0fd74: time (ms)
-extern char g_ca3c74_54e, g_ca3c75_54e;      // 0xca3c74, 0xca3c75
+extern char g_ca3c74_54e; // 0xca3c74
+extern char g_ca3c75_54e; // 0xca3c75
 extern unsigned g_ca3c78_54e;                // 0xca3c78
 extern unsigned g_946378_54e;                // 0x946378: 1750
 extern unsigned char g_ccef34_54e[4];        // 0xccef34: screen fade colour, alpha at +3
 extern char g_bfc49d_54e;                    // 0xbfc49d
-extern int g_ca3db0_54e, g_ca3db4_54e;       // 0xca3db0, 0xca3db4: screen size
+extern int g_ca3db0_54e; // 0xca3db0
+extern int g_ca3db4_54e; // 0xca3db4
+extern short g_bfff20_54e;   // 0xbfff20
+extern char  g_c33998_54e;   // 0xc33998: load a saved game
+extern char  g_c33995_54e;   // 0xc33995
+struct CAudio_54e920 { void Func_512df0(); }; // 0x512df0
+extern CAudio_54e920 gAudio_93c998_54e9; // 0x93c998
+// state 8 of WinMain: initialise the game
+// 0x54e920
+void Func_54e920() {
+    g_bfff20_54e = 0x61;
+    Func_54b9e0("DATA\\GTA.DAT");
+    gAudio_93c998_54e9.Func_512df0();
+    if (g_c33998_54e)
+        g_c33995_54e = 1;
+}
+
 // timed camera fade, then the full-screen fade rectangle
 // 0x54e9a0
 void Func_54e9a0() {

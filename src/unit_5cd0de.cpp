@@ -2118,6 +2118,272 @@ void CClass_bfc448::Func_5d99d0() {
     B(0x971) = 0x1;
 }
 
+void* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, int count, void* defs); // 0x4ddd20
+void  AddAnimToGroup_4dde00(void* desc, const char* anim); // 0x4dde00
+extern char gAnimDefs_917830[]; // 0x917830
+// DATA\ANIMGRP.DAT: "group block type count" then the animation names until "end"
+// 0x5d9dd0
+void Func_5d9dd0() {
+    bool inGroup = false;
+    char group[32], block[32], type[32], anim[32];
+    int count;
+    void* desc = 0;
+    SetWorkDir("");
+    FILE* f = FileOpen("DATA\\ANIMGRP.DAT", "rb");
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
+        if (*l == '#' || !*l)
+            continue;
+        if (!inGroup) {
+            sscanf(l, "%s %s %s %d", group, block, type, &count);
+            desc = NewAnimBlockDesc_4ddd20(group, block, 7, count, gAnimDefs_917830);
+            inGroup = true;
+        } else if (sscanf(l, "%s", anim) == 1) {
+            if (!strcmp(anim, "end"))
+                inGroup = false;
+            else
+                AddAnimToGroup_4dde00(desc, anim);
+        }
+    }
+    FileClose(f);
+}
+
+// model ids reset to -1 (0x74 shorts, in the original store order)
+extern unsigned short g_93fd7c_5d9; // 0x93fd7c
+extern unsigned short g_93fd80_5d9; // 0x93fd80
+extern unsigned short g_93fd84_5d9; // 0x93fd84
+extern unsigned short g_93fd88_5d9; // 0x93fd88
+extern unsigned short g_93fd8c_5d9; // 0x93fd8c
+extern unsigned short g_93fda0_5d9; // 0x93fda0
+extern unsigned short g_93fda4_5d9; // 0x93fda4
+extern unsigned short g_93fda8_5d9; // 0x93fda8
+extern unsigned short g_93fdac_5d9; // 0x93fdac
+extern unsigned short g_93fdb0_5d9; // 0x93fdb0
+extern unsigned short g_93fdb4_5d9; // 0x93fdb4
+extern unsigned short g_93fdb8_5d9; // 0x93fdb8
+extern unsigned short g_93fdbc_5d9; // 0x93fdbc
+extern unsigned short g_93fdc0_5d9; // 0x93fdc0
+extern unsigned short g_93fdc4_5d9; // 0x93fdc4
+extern unsigned short g_93fdc8_5d9; // 0x93fdc8
+extern unsigned short g_93fdcc_5d9; // 0x93fdcc
+extern unsigned short g_93fdd0_5d9; // 0x93fdd0
+extern unsigned short g_93fdd4_5d9; // 0x93fdd4
+extern unsigned short g_93fdd8_5d9; // 0x93fdd8
+extern unsigned short g_93fddc_5d9; // 0x93fddc
+extern unsigned short g_93fde0_5d9; // 0x93fde0
+extern unsigned short g_93fde4_5d9; // 0x93fde4
+extern unsigned short g_93fde8_5d9; // 0x93fde8
+extern unsigned short g_93fdec_5d9; // 0x93fdec
+extern unsigned short g_93fdf0_5d9; // 0x93fdf0
+extern unsigned short g_93fdf4_5d9; // 0x93fdf4
+extern unsigned short g_93fdf8_5d9; // 0x93fdf8
+extern unsigned short g_93fdfc_5d9; // 0x93fdfc
+extern unsigned short g_93fe00_5d9; // 0x93fe00
+extern unsigned short g_93fe04_5d9; // 0x93fe04
+extern unsigned short g_93fe08_5d9; // 0x93fe08
+extern unsigned short g_93fe0c_5d9; // 0x93fe0c
+extern unsigned short g_93fe10_5d9; // 0x93fe10
+extern unsigned short g_93fe14_5d9; // 0x93fe14
+extern unsigned short g_93fe18_5d9; // 0x93fe18
+extern unsigned short g_93fe1c_5d9; // 0x93fe1c
+extern unsigned short g_93fe20_5d9; // 0x93fe20
+extern unsigned short g_93fe24_5d9; // 0x93fe24
+extern unsigned short g_93fe28_5d9; // 0x93fe28
+extern unsigned short g_93fe2c_5d9; // 0x93fe2c
+extern unsigned short g_93fe30_5d9; // 0x93fe30
+extern unsigned short g_93fe34_5d9; // 0x93fe34
+extern unsigned short g_93fe38_5d9; // 0x93fe38
+extern unsigned short g_93fe3c_5d9; // 0x93fe3c
+extern unsigned short g_93fe40_5d9; // 0x93fe40
+extern unsigned short g_93fe44_5d9; // 0x93fe44
+extern unsigned short g_93fe48_5d9; // 0x93fe48
+extern unsigned short g_93fe4c_5d9; // 0x93fe4c
+extern unsigned short g_93fe50_5d9; // 0x93fe50
+extern unsigned short g_93fe70_5d9; // 0x93fe70
+extern unsigned short g_93fe74_5d9; // 0x93fe74
+extern unsigned short g_93fe54_5d9; // 0x93fe54
+extern unsigned short g_93fe58_5d9; // 0x93fe58
+extern unsigned short g_93fe5c_5d9; // 0x93fe5c
+extern unsigned short g_93fe60_5d9; // 0x93fe60
+extern unsigned short g_93fe64_5d9; // 0x93fe64
+extern unsigned short g_93fe68_5d9; // 0x93fe68
+extern unsigned short g_93fe6c_5d9; // 0x93fe6c
+extern unsigned short g_93fe78_5d9; // 0x93fe78
+extern unsigned short g_93fe7c_5d9; // 0x93fe7c
+extern unsigned short g_93fe80_5d9; // 0x93fe80
+extern unsigned short g_93fe84_5d9; // 0x93fe84
+extern unsigned short g_93ffd4_5d9; // 0x93ffd4
+extern unsigned short g_93ffdc_5d9; // 0x93ffdc
+extern unsigned short g_93ffe0_5d9; // 0x93ffe0
+extern unsigned short g_93fe98_5d9; // 0x93fe98
+extern unsigned short g_93fe9c_5d9; // 0x93fe9c
+extern unsigned short g_93fea0_5d9; // 0x93fea0
+extern unsigned short g_93fea4_5d9; // 0x93fea4
+extern unsigned short g_93fea8_5d9; // 0x93fea8
+extern unsigned short g_93feac_5d9; // 0x93feac
+extern unsigned short g_93feb0_5d9; // 0x93feb0
+extern unsigned short g_93feb4_5d9; // 0x93feb4
+extern unsigned short g_93feb8_5d9; // 0x93feb8
+extern unsigned short g_93febc_5d9; // 0x93febc
+extern unsigned short g_93fec0_5d9; // 0x93fec0
+extern unsigned short g_93fec4_5d9; // 0x93fec4
+extern unsigned short g_93fec8_5d9; // 0x93fec8
+extern unsigned short g_93fecc_5d9; // 0x93fecc
+extern unsigned short g_93fed0_5d9; // 0x93fed0
+extern unsigned short g_93fed4_5d9; // 0x93fed4
+extern unsigned short g_93fed8_5d9; // 0x93fed8
+extern unsigned short g_93fedc_5d9; // 0x93fedc
+extern unsigned short g_93fee0_5d9; // 0x93fee0
+extern unsigned short g_93fee4_5d9; // 0x93fee4
+extern unsigned short g_93fee8_5d9; // 0x93fee8
+extern unsigned short g_93feec_5d9; // 0x93feec
+extern unsigned short g_93fef0_5d9; // 0x93fef0
+extern unsigned short g_93fef4_5d9; // 0x93fef4
+extern unsigned short g_93fef8_5d9; // 0x93fef8
+extern unsigned short g_93fefc_5d9; // 0x93fefc
+extern unsigned short g_93ff00_5d9; // 0x93ff00
+extern unsigned short g_93ff04_5d9; // 0x93ff04
+extern unsigned short g_93ff08_5d9; // 0x93ff08
+extern unsigned short g_93ff0c_5d9; // 0x93ff0c
+extern unsigned short g_93ff10_5d9; // 0x93ff10
+extern unsigned short g_93ff14_5d9; // 0x93ff14
+extern unsigned short g_93ff18_5d9; // 0x93ff18
+extern unsigned short g_93ff1c_5d9; // 0x93ff1c
+extern unsigned short g_93ff20_5d9; // 0x93ff20
+extern unsigned short g_93ff24_5d9; // 0x93ff24
+extern unsigned short g_93ff28_5d9; // 0x93ff28
+extern unsigned short g_93ff2c_5d9; // 0x93ff2c
+extern unsigned short g_93ff30_5d9; // 0x93ff30
+extern unsigned short g_93fd90_5d9; // 0x93fd90
+extern unsigned short g_93fd94_5d9; // 0x93fd94
+extern unsigned short g_93fd98_5d9; // 0x93fd98
+extern unsigned short g_93fd9c_5d9; // 0x93fd9c
+extern unsigned short g_93ffd0_5d9; // 0x93ffd0
+extern unsigned short g_93fff8_5d9; // 0x93fff8
+extern unsigned short g_93fffc_5d9; // 0x93fffc
+extern unsigned short g_940000_5d9; // 0x940000
+extern unsigned short g_940004_5d9; // 0x940004
+extern unsigned short g_940008_5d9; // 0x940008
+extern unsigned short g_94000c_5d9; // 0x94000c
+// 0x5d9f00
+void Func_5d9f00() {
+    g_93fd7c_5d9 = 0xffff;
+    g_93fd80_5d9 = 0xffff;
+    g_93fd84_5d9 = 0xffff;
+    g_93fd88_5d9 = 0xffff;
+    g_93fd8c_5d9 = 0xffff;
+    g_93fda0_5d9 = 0xffff;
+    g_93fda4_5d9 = 0xffff;
+    g_93fda8_5d9 = 0xffff;
+    g_93fdac_5d9 = 0xffff;
+    g_93fdb0_5d9 = 0xffff;
+    g_93fdb4_5d9 = 0xffff;
+    g_93fdb8_5d9 = 0xffff;
+    g_93fdbc_5d9 = 0xffff;
+    g_93fdc0_5d9 = 0xffff;
+    g_93fdc4_5d9 = 0xffff;
+    g_93fdc8_5d9 = 0xffff;
+    g_93fdcc_5d9 = 0xffff;
+    g_93fdd0_5d9 = 0xffff;
+    g_93fdd4_5d9 = 0xffff;
+    g_93fdd8_5d9 = 0xffff;
+    g_93fddc_5d9 = 0xffff;
+    g_93fde0_5d9 = 0xffff;
+    g_93fde4_5d9 = 0xffff;
+    g_93fde8_5d9 = 0xffff;
+    g_93fdec_5d9 = 0xffff;
+    g_93fdf0_5d9 = 0xffff;
+    g_93fdf4_5d9 = 0xffff;
+    g_93fdf8_5d9 = 0xffff;
+    g_93fdfc_5d9 = 0xffff;
+    g_93fe00_5d9 = 0xffff;
+    g_93fe04_5d9 = 0xffff;
+    g_93fe08_5d9 = 0xffff;
+    g_93fe0c_5d9 = 0xffff;
+    g_93fe10_5d9 = 0xffff;
+    g_93fe14_5d9 = 0xffff;
+    g_93fe18_5d9 = 0xffff;
+    g_93fe1c_5d9 = 0xffff;
+    g_93fe20_5d9 = 0xffff;
+    g_93fe24_5d9 = 0xffff;
+    g_93fe28_5d9 = 0xffff;
+    g_93fe2c_5d9 = 0xffff;
+    g_93fe30_5d9 = 0xffff;
+    g_93fe34_5d9 = 0xffff;
+    g_93fe38_5d9 = 0xffff;
+    g_93fe3c_5d9 = 0xffff;
+    g_93fe40_5d9 = 0xffff;
+    g_93fe44_5d9 = 0xffff;
+    g_93fe48_5d9 = 0xffff;
+    g_93fe4c_5d9 = 0xffff;
+    g_93fe50_5d9 = 0xffff;
+    g_93fe70_5d9 = 0xffff;
+    g_93fe74_5d9 = 0xffff;
+    g_93fe54_5d9 = 0xffff;
+    g_93fe58_5d9 = 0xffff;
+    g_93fe5c_5d9 = 0xffff;
+    g_93fe60_5d9 = 0xffff;
+    g_93fe64_5d9 = 0xffff;
+    g_93fe68_5d9 = 0xffff;
+    g_93fe6c_5d9 = 0xffff;
+    g_93fe78_5d9 = 0xffff;
+    g_93fe7c_5d9 = 0xffff;
+    g_93fe80_5d9 = 0xffff;
+    g_93fe84_5d9 = 0xffff;
+    g_93ffd4_5d9 = 0xffff;
+    g_93ffdc_5d9 = 0xffff;
+    g_93ffe0_5d9 = 0xffff;
+    g_93fe98_5d9 = 0xffff;
+    g_93fe9c_5d9 = 0xffff;
+    g_93fea0_5d9 = 0xffff;
+    g_93fea4_5d9 = 0xffff;
+    g_93fea8_5d9 = 0xffff;
+    g_93feac_5d9 = 0xffff;
+    g_93feb0_5d9 = 0xffff;
+    g_93feb4_5d9 = 0xffff;
+    g_93feb8_5d9 = 0xffff;
+    g_93febc_5d9 = 0xffff;
+    g_93fec0_5d9 = 0xffff;
+    g_93fec4_5d9 = 0xffff;
+    g_93fec8_5d9 = 0xffff;
+    g_93fecc_5d9 = 0xffff;
+    g_93fed0_5d9 = 0xffff;
+    g_93fed4_5d9 = 0xffff;
+    g_93fed8_5d9 = 0xffff;
+    g_93fedc_5d9 = 0xffff;
+    g_93fee0_5d9 = 0xffff;
+    g_93fee4_5d9 = 0xffff;
+    g_93fee8_5d9 = 0xffff;
+    g_93feec_5d9 = 0xffff;
+    g_93fef0_5d9 = 0xffff;
+    g_93fef4_5d9 = 0xffff;
+    g_93fef8_5d9 = 0xffff;
+    g_93fefc_5d9 = 0xffff;
+    g_93ff00_5d9 = 0xffff;
+    g_93ff04_5d9 = 0xffff;
+    g_93ff08_5d9 = 0xffff;
+    g_93ff0c_5d9 = 0xffff;
+    g_93ff10_5d9 = 0xffff;
+    g_93ff14_5d9 = 0xffff;
+    g_93ff18_5d9 = 0xffff;
+    g_93ff1c_5d9 = 0xffff;
+    g_93ff20_5d9 = 0xffff;
+    g_93ff24_5d9 = 0xffff;
+    g_93ff28_5d9 = 0xffff;
+    g_93ff2c_5d9 = 0xffff;
+    g_93ff30_5d9 = 0xffff;
+    g_93fd90_5d9 = 0xffff;
+    g_93fd94_5d9 = 0xffff;
+    g_93fd98_5d9 = 0xffff;
+    g_93fd9c_5d9 = 0xffff;
+    g_93ffd0_5d9 = 0xffff;
+    g_93fff8_5d9 = 0xffff;
+    g_93fffc_5d9 = 0xffff;
+    g_940000_5d9 = 0xffff;
+    g_940004_5d9 = 0xffff;
+    g_940008_5d9 = 0xffff;
+    g_94000c_5d9 = 0xffff;
+}
+
 // 0x5da460
 void CUnk_5cd0de::Func_5da460(int a0) { field_24 = a0; }
 
@@ -2339,6 +2605,30 @@ void CClass_caca10::Func_5daeb0() {
     FileClose(f);
 }
 
+// Doubly linked list of 12-byte nodes (item, prev, next), as 0x414800.
+struct CLinkNode_5dc { void* item; CLinkNode_5dc* prev; CLinkNode_5dc* next; };
+struct CLinkList_5dc9a0 {
+    void Init(int n);
+    CLinkNode_5dc usedHead, usedTail, freeHead, freeTail;
+    CLinkNode_5dc* nodes; // +0x30
+};
+// 0x5dc9a0
+void CLinkList_5dc9a0::Init(int n) {
+    nodes = new CLinkNode_5dc[n];
+    freeHead.next = &freeTail;
+    usedHead.next = &usedTail;
+    usedTail.prev = &usedHead;
+    freeTail.prev = &freeHead;
+    for (int i = n - 1; i >= 0; i--) {
+        CLinkNode_5dc* p = &nodes[i];
+        p->next = freeHead.next;
+        freeHead.next->prev = p;
+        p->prev = &freeHead;
+        freeHead.next = p;
+    }
+}
+extern CLinkList_5dc9a0 gList_bd6210; // 0xbd6210
+
 // Event 0x15 (window handle): 0x637b20, then 0x5dac70.
 // 0x5dca20
 int Func_5dca20(int hWnd) {
@@ -2404,6 +2694,130 @@ void Func_5dcab0() {
     Func_6243d0("Indoors.ped", 0, 0);
     Func_6243d0("RANDOM.grp", 1, 0);
     Func_6243d0("RANDOM2.grp", 1, 0);
+}
+
+void Func_5b10e0(); // 0x5b10e0
+void Func_566000(); // 0x566000
+void Func_5603b0(); // 0x5603b0
+void Func_54cf20(); // 0x54cf20
+void Func_443e60(); // 0x443e60
+void Func_446780(); // 0x446780
+void Func_43cd50(); // 0x43cd50
+void Func_43d0e0(); // 0x43d0e0
+void Func_5687e0(); // 0x5687e0
+void Func_568ca0(); // 0x568ca0
+void Func_541b50(); // 0x541b50
+void Func_4a3090(); // 0x4a3090
+void Func_75cad0(); // 0x75cad0
+void Func_638000(); // 0x638000
+void Func_75fe80(); // 0x75fe80
+void Func_73be00(); // 0x73be00
+void Func_414940(); // 0x414940
+void Func_72a1c0(); // 0x72a1c0
+void Func_4423b0(); // 0x4423b0
+void Func_4a2d80(); // 0x4a2d80
+void Func_49f480(); // 0x49f480
+void Func_586200(); // 0x586200
+void Func_57abf0(); // 0x57abf0
+void Func_6cc7e0(); // 0x6cc7e0
+void Func_45dbd0(); // 0x45dbd0
+void Func_464ef0(); // 0x464ef0
+void Func_57c3d0(); // 0x57c3d0
+void Func_5d9dd0(); // 0x5d9dd0
+void Func_4dfba0(); // 0x4dfba0
+void Func_4224e0(); // 0x4224e0
+void Func_5d9f00(); // 0x5d9f00
+void Func_4d0a90(); // 0x4d0a90
+void Func_458e20(); // 0x458e20
+void Func_6f45e0(); // 0x6f45e0
+void Func_44a000(); // 0x44a000
+void Func_5144c0(); // 0x5144c0
+void Func_408720(); // 0x408720
+void Func_5da210(); // 0x5da210
+void Func_450940(); // 0x450940
+void Func_450b90(); // 0x450b90
+void Func_5dc450(); // 0x5dc450
+void Func_43a850(); // 0x43a850
+void Func_4a5030(); // 0x4a5030
+void Func_764d40(int a);           // 0x764d40
+bool Func_5f9900();                // 0x5f9900
+bool Func_732ea0();                // 0x732ea0
+void Func_6cc7a0(int a);           // 0x6cc7a0
+void Func_4ddfe0(const char* s);   // 0x4ddfe0
+void CreateEmptyTxd(int slot);     // 0x765fe0
+extern char g_bffbbc_5dd[];        // 0xbffbbc: level list file name
+extern int g_bffbdc_5dd; // 0xbffbdc
+extern int g_bffbe4_5dd; // 0xbffbe4
+extern int  g_bffbb8_5dd;          // 0xbffbb8: "generic" dictionary slot
+extern int g_bc6120_5dd; // 0xbc6120
+extern int g_bc6124_5dd; // 0xbc6124
+extern int g_bc6128_5dd; // 0xbc6128
+// game initialise, step 1: dictionaries "generic" / "particle", pools, world and the subsystems
+// 0x5dd000
+bool Func_5dd000(const char* dat) {
+    Func_5b10e0();
+    strcpy(g_bffbbc_5dd, dat);
+    Func_566000();
+    Func_5603b0();
+    Func_54cf20();
+    Func_764d40(0);
+    g_bffbdc_5dd = 0;
+    g_bffbe4_5dd = 0;
+    g_bffbb8_5dd = AddTxdSlot("generic");
+    CreateEmptyTxd(g_bffbb8_5dd);
+    AddTxdRef(g_bffbb8_5dd);
+    int particle = AddTxdSlot("particle");
+    LoadTxd(particle, "MODELS\\PARTICLE.TXD");
+    AddTxdRef(particle);
+    SetCurrentTxd(g_bffbb8_5dd);
+    Func_443e60();
+    Func_446780();
+    Func_43cd50();
+    Func_43d0e0();
+    Func_5687e0();
+    if (!Func_5f9900() || !Func_732ea0())
+        return false;
+    Func_568ca0();
+    Func_541b50();
+    Func_4a3090();
+    Func_75cad0();
+    Func_638000();
+    Func_75fe80();
+    Func_73be00();
+    Func_414940();
+    Func_72a1c0();
+    Func_4423b0();
+    Func_4a2d80();
+    Func_49f480();
+    Func_586200();
+    Func_57abf0();
+    Func_6cc7e0();
+    Func_6cc7a0(0);
+    Func_45dbd0();
+    Func_464ef0();
+    Func_57c3d0();
+    g_bc6124_5dd = 0;
+    g_bc6128_5dd = 0;
+    g_bc6120_5dd = 0x76;
+    gList_bd6210.Init(0x32);
+    Func_5d9dd0();
+    Func_4ddfe0("ped");
+    Func_4dfba0();
+    Func_4224e0();
+    Func_5d9f00();
+    Func_4d0a90();
+    Func_458e20();
+    Func_6f45e0();
+    Func_44a000();
+    Func_5144c0();
+    Func_408720();
+    Func_5da210();
+    Func_450940();
+    Func_450b90();
+    Func_5dc450();
+    Func_43a850();
+    Func_4a5030();
+    return true;
 }
 
 // 0x5dd1c0

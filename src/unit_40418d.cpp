@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <string.h>
 #include <stdio.h>
+#include "Pool.h"
 
 // HANDLE table indexed by (file id >> 24) (0x406980); entries are closed with CloseHandle.
 extern HANDLE g_fileHandles[];   // 0x95bc08
@@ -39,6 +40,94 @@ extern int    gField_95bc88;     // 0x95bc88
 
 void* MallocAligned(int size, int align, int unused); // 0x778710
 void  FreeAligned(void* p);                          // 0x778740
+
+// IPL file slots (0x34 bytes, from 0x405b90): bounds, name +0x10, building / dummy id ranges, flags.
+#pragma pack(push, 1)
+struct CIplDef_405 {
+    float left, bottom, right, top; // +0x0
+    char  name[0x12];               // +0x10
+    short minBuilding, maxBuilding; // +0x22
+    short minDummy, maxDummy;       // +0x26
+    short field_2a;                 // +0x2a: -1
+    char  field_2c;                 // +0x2c
+    short field_2d;                 // +0x2d
+    char  field_2f;                 // +0x2f: 1
+    char  field_30;                 // +0x30
+    char  field_31;                 // +0x31
+    short pad_32;
+};
+#pragma pack(pop)
+struct CIplPool_405a00 : ObjectPool<CIplDef_405> {
+    CIplPool_405a00(int n, const char* name); // 0x405a00
+    bool ownsArrays; // +0x10
+};
+// 0x405a00
+CIplPool_405a00::CIplPool_405a00(int n, const char*) {
+    objects = (CIplDef_405*)operator new[](n * 0x34);
+    flags = (PoolFlags*)operator new[](n);
+    ownsArrays = true;
+    size = n;
+    firstFree = -1;
+    for (int i = 0; i < n; i++) {
+        flags[i].free = 1;
+        flags[i].id = 0;
+    }
+}
+
+template struct ObjectPool<CIplDef_405>;
+// 0x405aa0 target: ?New@?$ObjectPool@UCIplDef_405@@@@QAEPAUCIplDef_405@@XZ
+
+extern CIplPool_405a00* gIplPool_95bbbc; // 0x95bbbc
+// new IPL slot named name; returns its index
+// 0x405b90
+int AddIplSlot_405b90(const char* name) {
+    CIplDef_405* d = gIplPool_95bbbc->New();
+    d->left = 1000000.0f;
+    d->top = 1000000.0f;
+    d->field_2a = -1;
+    d->right = -1000000.0f;
+    d->bottom = -1000000.0f;
+    d->field_2d = 0;
+    d->minBuilding = 0x7fff;
+    d->maxBuilding = -0x8000;
+    d->minDummy = 0x7fff;
+    d->maxDummy = -0x8000;
+    d->field_2c = 0;
+    d->field_31 = 0;
+    strcpy(d->name, name);
+    d->field_30 = 0;
+    d->field_2f = 1;
+    return (int)(d - gIplPool_95bbbc->objects);
+}
+
+struct CRect_405 { float left, bottom, right, top; };
+struct CQuadTreeNode_405 {
+    CQuadTreeNode_405(const CRect_405& r, int depth); // 0x568320
+};
+void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
+extern char g_95bb14_405;                      // 0x95bb14
+extern CQuadTreeNode_405* gIplQuadTree_95bbb8; // 0x95bbb8
+extern int g_95bb10_405; // 0x95bb10
+extern int g_95bb0c_405; // 0x95bb0c
+// IPL store: the slot pool, the "generic" slot, and a 3-level quad tree over the map
+// 0x405f90
+void Func_405f90() {
+    CRect_405 r;
+    r.left = -3000.0f;
+    r.top = -3000.0f;
+    g_95bb14_405 = 0;
+    r.right = 3000.0f;
+    r.bottom = 3000.0f;
+    if (!gIplPool_95bbbc)
+        gIplPool_95bbbc = new CIplPool_405a00(0x100, "IPL Files");
+    AddIplSlot_405b90("generic");
+    CQuadTreeNode_405* n = (CQuadTreeNode_405*)QuadTreeNodeAlloc_568860(0x28);
+    if (n)
+        n->CQuadTreeNode_405::CQuadTreeNode_405(r, 3);
+    g_95bb10_405 = 0;
+    g_95bb0c_405 = 0;
+    gIplQuadTree_95bbb8 = n;
+}
 
 // GetFileSize of the handle in slot 0.
 // 0x4063e0
@@ -288,6 +377,40 @@ void Func_419ce0(); // 0x419ce0
 void Func_419cf0(); // 0x419cf0
 extern int gPlugin_9e0544; // 0x9e0544
 
+void Func_41c180();        // 0x41c180
+extern int g_9dd14c_414;   // 0x9dd14c
+// Doubly linked list of 12-byte nodes (item, prev, next): used head/tail, free head/tail, array.
+struct CLinkNode_414800 { void* item; CLinkNode_414800* prev; CLinkNode_414800* next; };
+struct CLinkList_414800 {
+    void Init(int n); // 0x414800
+    CLinkNode_414800 usedHead, usedTail, freeHead, freeTail;
+    CLinkNode_414800* nodes; // +0x30
+};
+// n nodes, all on the free list
+// 0x414800
+void CLinkList_414800::Init(int n) {
+    nodes = new CLinkNode_414800[n];
+    freeHead.next = &freeTail;
+    usedHead.next = &usedTail;
+    usedTail.prev = &usedHead;
+    freeTail.prev = &freeHead;
+    for (int i = n - 1; i >= 0; i--) {
+        CLinkNode_414800* p = &nodes[i];
+        p->next = freeHead.next;
+        freeHead.next->prev = p;
+        p->prev = &freeHead;
+        freeHead.next = p;
+    }
+}
+
+extern CLinkList_414800 gList_9dd494; // 0x9dd494
+// 0x414940
+void Func_414940() {
+    gList_9dd494.Init(0x32);
+    g_9dd14c_414 = 0;
+    Func_41c180();
+}
+
 // Rockstar RenderWare plugin 0x253f2fa (no data) with stream callbacks.
 // 0x419d00
 bool Func_419d00() {
@@ -374,6 +497,86 @@ void CColSphere_41aa60::Set(float r, const CVector_40ffa0& c, unsigned char m, u
     material = m;
     flag = f;
     light = l;
+}
+
+// Collision file slots (0x2c bytes): bounds, model range, flags (from 0x41bed0).
+struct CColDef_41b {
+    float left, bottom, right, top; // +0x0
+    char  pad_10[0x12];
+    short minId, maxId;             // +0x22: 0x7fff / -0x8000 until models are added
+    short field_26;                 // +0x26
+    short field_28;                 // +0x28
+    char  procedural;               // +0x2a: procobj / proc_int*
+    char  interior;                 // +0x2b: interior files (int_*, gen_int*, savehous, ...)
+};
+struct CColPool_41bd30 : ObjectPool<CColDef_41b> {
+    CColPool_41bd30(int n, const char* name); // 0x41bd30
+    bool ownsArrays; // +0x10
+};
+// 0x41bd30
+CColPool_41bd30::CColPool_41bd30(int n, const char*) {
+    objects = (CColDef_41b*)operator new[](n * 0x2c);
+    flags = (PoolFlags*)operator new[](n);
+    ownsArrays = true;
+    size = n;
+    firstFree = -1;
+    for (int i = 0; i < n; i++) {
+        flags[i].free = 1;
+        flags[i].id = 0;
+    }
+}
+
+template struct ObjectPool<CColDef_41b>;
+// 0x41bdd0 target: ?New@?$ObjectPool@UCColDef_41b@@@@QAEPAUCColDef_41b@@XZ
+
+extern CColPool_41bd30* gColPool_9e055c; // 0x9e055c
+// new collision slot named name (empty bounds; flags from the name); returns its index
+// 0x41bed0
+int AddColSlot_41bed0(const char* name) {
+    CColDef_41b* d = gColPool_9e055c->New();
+    d->left = 1000000.0f;
+    d->top = 1000000.0f;
+    d->right = -1000000.0f;
+    *(int*)&d->field_28 = 0;
+    d->bottom = -1000000.0f;
+    d->minId = 0x7fff;
+    d->maxId = -0x8000;
+    d->field_26 = 0;
+    if (!_stricmp(name, "procobj") || !_stricmp(name, "proc_int") || !_stricmp(name, "proc_int2"))
+        d->procedural = 1;
+    if (!_strnicmp(name, "int_la", 6) || !_strnicmp(name, "int_sf", 6) || !_strnicmp(name, "int_veg", 7) ||
+        !_strnicmp(name, "int_cont", 8) || !_strnicmp(name, "gen_int1", 8) || !_strnicmp(name, "gen_int2", 8) ||
+        !_strnicmp(name, "gen_int3", 8) || !_strnicmp(name, "gen_int4", 8) || !_strnicmp(name, "gen_int5", 8) ||
+        !_strnicmp(name, "gen_intb", 8) || !_strnicmp(name, "savehous", 8) || !_stricmp(name, "props") ||
+        !_stricmp(name, "props2") || !_strnicmp(name, "levelmap", 8) || !_strnicmp(name, "stadint", 7))
+        d->interior = 1;
+    return (int)(d - gColPool_9e055c->objects);
+}
+
+struct CRect_41c { float left, bottom, right, top; };
+struct CQuadTreeNode_41c {
+    CQuadTreeNode_41c(const CRect_41c& r, int depth); // 0x568320
+};
+// quad tree node pool allocation (operator new in the original)
+void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
+extern char g_9e0554_41c;                // 0x9e0554
+extern CQuadTreeNode_41c* gColQuadTree_9e0558; // 0x9e0558
+// collision store: the slot pool, the "generic" slot, and a 3-level quad tree over the map
+// 0x41c180
+void Func_41c180() {
+    CRect_41c r;
+    r.left = -3000.0f;
+    g_9e0554_41c = 0;
+    r.top = -3000.0f;
+    r.right = 3000.0f;
+    r.bottom = 3000.0f;
+    if (!gColPool_9e055c)
+        gColPool_9e055c = new CColPool_41bd30(0xff, "CollisionFiles");
+    AddColSlot_41bed0("generic");
+    CQuadTreeNode_41c* n = (CQuadTreeNode_41c*)QuadTreeNodeAlloc_568860(0x28);
+    if (n)
+        n->CQuadTreeNode_41c::CQuadTreeNode_41c(r, 3);
+    gColQuadTree_9e0558 = n;
 }
 
 // Empty: a debug printf compiled out (callers pass format strings and arguments).

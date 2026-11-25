@@ -37,6 +37,21 @@ extern char gSaveFilePrefix[]; // 0xca3c98: "<user files dir>\\GTASAsf" (save fi
 struct CListNode_4b0300;
 struct CList_4b0300 { void AddToFront(CListNode_4b0300* node); }; // 0x4b0300
 struct CClass_c9d5c8 { bool Func_635000(); };
+// 0x2e bytes of ids, all -1
+#pragma pack(push, 2)
+struct CIdList_62f590 {
+    void Clear();
+    int   ids[11];
+    short last;
+};
+#pragma pack(pop)
+// 0x62f590
+void CIdList_62f590::Clear() {
+    ids[0] = -1; ids[1] = -1; ids[2] = -1; ids[3] = -1; ids[4] = -1; ids[5] = -1;
+    ids[6] = -1; ids[7] = -1; ids[8] = -1; ids[9] = -1; ids[10] = -1;
+    last = -1;
+}
+
 // puts the 128 entries (0x98 bytes) on the free list at +0x4c00
 // 0x635000
 bool CClass_c9d5c8::Func_635000() {
@@ -259,3 +274,17 @@ int Func_637b20(int hWnd) {
     Func_827970();
     return 0;
 }
+
+struct CPtrListDouble_638 { void Flush(); }; // 0x567f20
+extern int g_ca3df4_638;                     // 0xca3df4
+extern CPtrListDouble_638 gList_ca3e04_638;  // 0xca3e04
+struct CRec_ca3e08 { char used; char pad[0x1b]; };
+extern CRec_ca3e08 gRecs_ca3e08[100];         // 0xca3e08
+// 0x638000
+void Func_638000() {
+    g_ca3df4_638 = 0;
+    gList_ca3e04_638.Flush();
+    for (int i = 0; i < 100; i++)
+        gRecs_ca3e08[i].used = 0;
+}
+

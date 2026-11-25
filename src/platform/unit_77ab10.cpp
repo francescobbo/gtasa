@@ -323,6 +323,68 @@ HRESULT InitPads() {
 
 int SendKeyboardEvent(int msg, void* arg); // 0x6373c0
 extern int g_d18ac8;                       // 0xd18ac8
+extern int g_d18ac8_77b; // 0xd18ac8: 1 = shift reported as one key
+// Windows virtual key (+ lParam extended bit) to the engine's key code (0x420 = none)
+// 0x77b850
+bool Func_77b850(long* key, long lParam, unsigned vk) {
+    bool ext = (lParam & 0x1000000) != 0;
+    *key = 0x420;
+    if (vk >= 0x70 && vk <= 0x7b) { // F1..F12
+        *key = 0x3e9 + (vk - 0x70);
+        return true;
+    }
+    switch (vk) {
+    case VK_BACK: *key = 0x412; return true;
+    case VK_TAB: *key = 0x413; return true;
+    case VK_RETURN: *key = ext ? 0x40f : 0x415; return true;
+    case VK_SHIFT:
+        if (g_d18ac8_77b == 1) {
+            *key = 0x418;
+            return true;
+        }
+        return false;
+    case VK_CONTROL: *key = 0x419 + ext; return true;
+    case VK_MENU: *key = 0x41b + ext; return true;
+    case VK_PAUSE: *key = 0x411; return true;
+    case VK_CAPITAL: *key = 0x414; return true;
+    case VK_ESCAPE: *key = 1000; return true;
+    case VK_PRIOR: *key = ext ? 0x3f9 : 0x40d; return true;
+    case VK_NEXT: *key = ext ? 0x3fa : 0x406; return true;
+    case VK_END: *key = ext ? 0x3f8 : 0x404; return true;
+    case VK_HOME: *key = ext ? 0x3f7 : 0x40b; return true;
+    case VK_LEFT: *key = ext ? 0x3fd : 0x407; return true;
+    case VK_UP: *key = ext ? 0x3fb : 0x40c; return true;
+    case VK_RIGHT: *key = ext ? 0x3fe : 0x40a; return true;
+    case VK_DOWN: *key = ext ? 0x3fc : 0x405; return true;
+    case VK_INSERT: *key = ext ? 0x3f5 : 0x40e; return true;
+    case VK_DELETE: *key = ext ? 0x3f6 : 0x403; return true;
+    case VK_LWIN: *key = 0x41d; return true;
+    case VK_RWIN: *key = 0x41e; return true;
+    case VK_APPS: *key = 0x41f; return true;
+    case VK_NUMPAD0: *key = 0x40e; return true;
+    case VK_NUMPAD1: *key = 0x404; return true;
+    case VK_NUMPAD2: *key = 0x405; return true;
+    case VK_NUMPAD3: *key = 0x406; return true;
+    case VK_NUMPAD4: *key = 0x407; return true;
+    case VK_NUMPAD5: *key = 0x408; return true;
+    case VK_NUMPAD6: *key = 0x40a; return true;
+    case VK_NUMPAD7: *key = 0x40b; return true;
+    case VK_NUMPAD8: *key = 0x40c; return true;
+    case VK_NUMPAD9: *key = 0x40d; return true;
+    case VK_MULTIPLY: *key = 0x400; return true;
+    case VK_ADD: *key = 0x401; return true;
+    case VK_SUBTRACT: *key = 0x402; return true;
+    case VK_DECIMAL: *key = 0x403; return true;
+    case VK_DIVIDE: *key = 0x3ff; return true;
+    case VK_NUMLOCK: *key = 0x409; return true;
+    case VK_SCROLL: *key = 0x410; return true;
+    }
+    unsigned c = MapVirtualKeyA(vk, 2) & 0xffff;
+    if (c < 0xff)
+        *key = c;
+    return *key != 0x420;
+}
+
 // left/right shift down (0x1c) and up (0x1d) events; *key is the key code (0x416/0x417, 0x420 none)
 // 0x77bd20
 void Func_77bd20(LPARAM* key, int down) {

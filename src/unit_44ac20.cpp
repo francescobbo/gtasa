@@ -338,6 +338,37 @@ void Func_44bb30(char a0) {
 // 0x450270
 void CUnk_4437ab::Func_450270(char a0) { field_40 = a0; }
 
+// The object at 0xc0fd80 (fields by offset; four 0x44-byte entries at +0x40).
+struct CObj_c0fd80 {
+    void Func_450350();
+    int   field_0, field_4, field_8;
+    short field_c;
+    char  pad_e[0x2a];
+    short field_38;
+    int   field_3c;
+    struct Entry { int a, b, c, d, e; char pad[0x2a]; short f3e; int pad_40; } entries[4];
+    char  pad_150;
+    char  field_151;
+};
+// 0x450350
+void CObj_c0fd80::Func_450350() {
+    field_151 = 0;
+    for (int i = 0; i < 4; i++) {
+        entries[i].a = 0;
+        entries[i].b = 0;
+        entries[i].c = 0;
+        entries[i].d = 0;
+        entries[i].e = 0;
+        entries[i].f3e = 0x100;
+    }
+    field_0 = 0;
+    field_4 = 0;
+    field_8 = 0;
+    field_c = 0;
+    field_38 = 0x100;
+    field_3c = 0xc;
+}
+
 // 0x450820
 int CUnk_4437ab::Func_450820(int a0) { return a0 & 511; }
 
@@ -445,6 +476,25 @@ int Func_459680(int a0) { return g_9f02f2[a0].field_0 << 16 | a0; }
 // 0x45db60
 float CUnk_4437ab_2::Func_45db60() { return field_8 / 16383.5; }
 
+extern int g_9f50d0_45d[4]; // 0x9f50d0
+extern int g_9f50f0_45d[4]; // 0x9f50f0
+extern int g_9f5200_45d[32]; // 0x9f5200
+struct CRec_9f5284 { int a; int pad; char b; char pad2[7]; };
+extern CRec_9f5284 gRecs_9f5284[475]; // 0x9f5284
+// 0x45dbd0
+void Func_45dbd0() {
+    for (int i = 0; i < 4; i++)
+        g_9f50d0_45d[i] = 0;
+    for (int i = 0; i < 4; i++)
+        g_9f50f0_45d[i] = 0;
+    for (int i = 0; i < 32; i++)
+        g_9f5200_45d[i] = 0;
+    for (int i = 0; i < 475; i++) {
+        gRecs_9f5284[i].a = 0;
+        gRecs_9f5284[i].b = 0;
+    }
+}
+
 // 0x45e5a0
 void Func_45e5a0() {}
 
@@ -514,6 +564,53 @@ bool Func_460ad0(int a0) { return g_9f7210[a0] >= 0; }
 
 // 0x460af0
 bool Func_460af0(int a0) { return g_9f7058[a0] >= 0; }
+
+struct CVec_464 { float x, y, z; };
+extern int      g_abac90_464[10]; // 0xabac90
+extern CVec_464 g_abacb8_464[10]; // 0xabacb8
+extern int      g_abac40_464[10]; // 0xabac40
+extern CVec_464 g_abad30_464[10]; // 0xabad30
+extern int  g_abac0c_464; // 0xabac0c
+extern int  g_abac14_464; // 0xabac14
+extern int  g_abac10_464; // 0xabac10
+extern int  g_abac08_464; // 0xabac08
+extern int  g_abac00_464; // 0xabac00
+extern char g_ababfb_464; // 0xababfb
+extern int  g_abada8_464; // 0xabada8
+extern int  g_abadac_464; // 0xabadac
+extern int  g_abadb0_464; // 0xabadb0
+extern char g_ababfa_464; // 0xababfa
+extern char g_ababf9_464; // 0xababf9
+extern char g_ababf8_464; // 0xababf8
+// 0x464ef0
+void Func_464ef0() {
+    for (int i = 0; i < 10; i++)
+        g_abac90_464[i] = 0;
+    for (int i = 0; i < 10; i++) {
+        g_abacb8_464[i].x = 0.0f;
+        g_abacb8_464[i].y = 0.0f;
+        g_abacb8_464[i].z = 0.0f;
+    }
+    for (int i = 0; i < 10; i++)
+        g_abac40_464[i] = 0;
+    for (int i = 0; i < 10; i++) {
+        g_abad30_464[i].x = 0.0f;
+        g_abad30_464[i].y = 0.0f;
+        g_abad30_464[i].z = 0.0f;
+    }
+    g_abac0c_464 = 0;
+    g_abac14_464 = 0;
+    g_abac10_464 = 0;
+    g_abac08_464 = 0;
+    g_abac00_464 = 0;
+    g_ababfb_464 = 0;
+    g_abada8_464 = 0;
+    g_abadac_464 = 0;
+    g_abadb0_464 = 0;
+    g_ababfa_464 = 1;
+    g_ababf9_464 = 1;
+    g_ababf8_464 = 0;
+}
 
 // 0x465110
 void Func_465110() { g_ababfb = 0; }

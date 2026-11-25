@@ -223,6 +223,9 @@ class CClass_bfc448 {
 public:
     void Func_519b00();
     void Func_518880(void* rwCamera);
+    void Func_5172f0(float time, short dir); // 0x5172f0: start a screen fade (dir 1 = to clear)
+    void Func_517d00();                      // 0x517d00: fade step
+    void Func_517e30();                      // 0x517e30: sound fade step
 };
 
 struct CMatrix_5b2470 { void Func_5b2470(void* rwMatrix, bool a); }; // 0x5b2470: matrix from a RW matrix
@@ -265,6 +268,44 @@ extern CStruct_ca3dc0* gp_ca3dc0;  // 0xca3dc0
 // 0x5171e0
 void CUnk_516ff4::Func_5171e0() { field_830 = 0; field_834 = 0.0f; field_83a = 1; field_838 = -1; }
 
+#define CB(o) (*(unsigned char*)((char*)this + (o)))
+#define CS(o) (*(short*)((char*)this + (o)))
+#define CD(o) (*(int*)((char*)this + (o)))
+#define CF(o) (*(float*)((char*)this + (o)))
+extern float g_c0fd50_517; // 0xc0fd50: frame time step (50 = 1 s)
+extern unsigned char g_ccef37_517; // 0xccef37: fade alpha
+struct CAudio_517e30 {
+    char Func_512dd0();         // 0x512dd0
+    void Func_512ee0(float v);  // 0x512ee0
+    void Func_512f00(float v);  // 0x512f00
+};
+extern CAudio_517e30 gAudio_93c998_517; // 0x93c998
+// 0x5172f0
+void CClass_bfc448::Func_5172f0(float time, short dir) {
+    CF(0xc04) = time;
+    CB(0x51) = 1;
+    CS(0xc30) = dir;
+    CD(0xc40) = g_c0fd74;
+    if (CB(0x25) && dir != 1)
+        return;
+    CB(0x52) = 1;
+    CS(0xc3a) = dir;
+    float scaled = time * 0.3f;
+    float lo = 0.3f < scaled ? scaled : 0.3f;
+    float t = time;
+    if (lo < time)
+        t = lo;
+    CF(0xc08) = t;
+    if (dir) {
+        CF(0xc0c) = 0.0f;
+        CD(0xc44) = g_c0fd74;
+        return;
+    }
+    CF(0xc0c) = time - t;
+    CF(0xc08) = t - 0.1f <= 0.0f ? 0.0f : t - 0.1f;
+    CD(0xc44) = g_c0fd74;
+}
+
 // 0x5174f0
 char CUnk_516ff4::Func_5174f0() { return field_51; }
 
@@ -284,6 +325,55 @@ int* CUnk_516ff4::Func_517570() { return &field_908; }
 
 // 0x5176a0
 float CUnk_516ff4::Func_5176a0() { return field_140; }
+
+// 0x517d00
+void CClass_bfc448::Func_517d00() {
+    if (CB(0x51) != 1)
+        return;
+    float step = g_c0fd50_517 / 50.0f * 255.0f;
+    if (CS(0xc30) == 1) {
+        CF(0xbfc) = CF(0xc04) == 0.0f ? 0.0f : CF(0xbfc) - step / CF(0xc04);
+        if (CF(0xbfc) <= 0.0f) {
+            CB(0x51) = 0;
+            CF(0xbfc) = 0.0f;
+        }
+    } else if (CS(0xc30) == 0) {
+        if (CF(0xbfc) >= 255.0f)
+            CB(0x51) = 0;
+        CF(0xbfc) = CF(0xc04) == 0.0f ? 255.0f : step / CF(0xc04) + CF(0xbfc);
+        if (CF(0xbfc) >= 255.0f)
+            CF(0xbfc) = 255.0f;
+    }
+    g_ccef37_517 = (unsigned char)(int)CF(0xbfc);
+}
+
+// 0x517e30
+void CClass_bfc448::Func_517e30() {
+    if (!CB(0x52))
+        return;
+    float step = g_c0fd50_517 / 50.0f;
+    if (CF(0xc0c) > 0.0f)
+        CF(0xc0c) = CF(0xc0c) - step;
+    else if (CS(0xc3a) == 1) {
+        CF(0xc00) = CF(0xc08) > 0.0f ? step / CF(0xc08) + CF(0xc00) : 1.0f;
+        if (CF(0xc00) >= 1.0f) {
+            CF(0xc00) = 1.0f;
+            CS(0x52) = 0;
+        }
+    } else if (CS(0xc30) == 0) {
+        if (CF(0xc00) <= 0.0f) {
+            CF(0xc00) = 0.0f;
+            CS(0x52) = 0x100;
+        }
+        CF(0xc00) = CF(0xc08) > 0.0f ? CF(0xc00) - step / CF(0xc08) : 0.0f;
+        if (CF(0xc00) <= 0.0f)
+            CF(0xc00) = 0.0f;
+    }
+    if (!gAudio_93c998_517.Func_512dd0()) {
+        gAudio_93c998_517.Func_512ee0(CF(0xc00));
+        gAudio_93c998_517.Func_512f00(CF(0xc00));
+    }
+}
 
 // 0x518450
 void CUnk_516ff4::Func_518450(CUnk_516ff4* p0) { field_884 = p0->field_0; field_888 = p0->field_4; field_88c = p0->field_8; }
@@ -1070,3 +1160,20 @@ void Func_541b70() {}
 
 // 0x541ba0
 CUnk_516ff4* CUnk_516ff4::Func_541ba0() { field_8 = 0; field_4 = 0; field_0 = 0; return this; }
+
+// growable array of 0x20-byte records: data, capacity, count, owns
+struct CArray32_541bb0 {
+    CArray32_541bb0(int capacity);
+    void* data;
+    int   capacity;
+    int   count;
+    bool  owns;
+};
+// 0x541bb0
+CArray32_541bb0::CArray32_541bb0(int cap) {
+    capacity = cap;
+    count = 0;
+    data = operator new(cap * 0x20);
+    owns = true;
+}
+

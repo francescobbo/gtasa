@@ -297,6 +297,24 @@ void Func_6cc7a0(bool keep) {
 void SetBigMessage_5950f0(const char* s, int style); // 0x5950f0
 void SetHelpMessage_595090(const char* s);           // 0x595090
 extern char g_abb8eb_6cc; // 0xabb8eb
+// clears every message slot
+// 0x6cc7e0
+void Func_6cc7e0() {
+    for (int g = 0; g < 7; g++)
+        for (int i = 0; i < 4; i++) {
+            gArr_ca74c0[g][i].field_0 = 0;
+            gArr_ca74c0[g][i].field_28 = 0;
+        }
+    for (int i = 0; i < 8; i++) {
+        gArr_ca7340[i].field_0 = 0;
+        gArr_ca7340[i].field_28 = 0;
+    }
+    for (int i = 0; i < 0x14; i++) {
+        gArr_ca70c0[i].field_0 = 0;
+        gArr_ca70c0[i].field_1c = 0;
+    }
+}
+
 // expands the current big messages (when `all`) and the first queued one into the HUD buffers
 // 0x6cc9a0
 void Func_6cc9a0(char all) {

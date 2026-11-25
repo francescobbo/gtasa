@@ -175,6 +175,58 @@ void CUnk_440b90_3::Func_4422e0() {
     }
 }
 
+struct CRect_442 { float left, bottom, right, top; };
+struct CQuadTreeNode_442 {
+    CQuadTreeNode_442(const CRect_442& r, int depth); // 0x568320
+};
+// quad tree node pool allocation (operator new in the original)
+void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
+struct CEntryExitPool_442 {
+    void*          objects;
+    unsigned char* flags;
+    int            size;
+    int            firstFree;
+    bool           ownsArrays; // +0x10
+    bool           field_11;   // +0x11
+};
+extern CQuadTreeNode_442*  gEntryExitTree_9e22a8; // 0x9e22a8
+extern CEntryExitPool_442* gEntryExitPool_9e22b0; // 0x9e22b0
+extern int  g_9e22a4_442; // 0x9e22a4
+extern char g_9e2212_442; // 0x9e2212
+extern int  g_9e22a0_442; // 0x9e22a0
+extern char g_9e2210_442; // 0x9e2210
+// entry/exit manager: a 4-level quad tree over the map and a pool of 400 entry/exits (0x3c bytes)
+// 0x4423b0
+void Func_4423b0() {
+    CRect_442 r;
+    r.left = -3000.0f;
+    r.top = -3000.0f;
+    r.right = 3000.0f;
+    r.bottom = 3000.0f;
+    CQuadTreeNode_442* n = (CQuadTreeNode_442*)QuadTreeNodeAlloc_568860(0x28);
+    if (n)
+        n->CQuadTreeNode_442::CQuadTreeNode_442(r, 4);
+    gEntryExitTree_9e22a8 = n;
+    g_9e22a4_442 = 0;
+    g_9e2212_442 = 0;
+    g_9e22a0_442 = 0;
+    g_9e2210_442 = 0;
+    CEntryExitPool_442* p = new CEntryExitPool_442;
+    if (p) {
+        p->objects = new char[400 * 0x3c];
+        p->flags = new unsigned char[400];
+        p->ownsArrays = true;
+        p->size = 400;
+        p->firstFree = -1;
+        for (int i = 0; i < 400; i++) {
+            p->flags[i] |= 0x80;
+            p->flags[i] &= 0x80;
+        }
+    }
+    gEntryExitPool_9e22b0 = p;
+    p->field_11 = 1;
+}
+
 // 0x442540
 CUnk_440b90_3* CUnk_440b90_3::Func_442540(char a0) {
     if (field_8 > 0) {

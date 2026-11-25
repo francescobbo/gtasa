@@ -391,6 +391,27 @@ void AddRasterToList(CRaster* r) {
     gRasterList = n;
 }
 
+// Drops the raster from the list (the original passes it in esi).
+// 0x4d55a0
+void RemoveRasterFromList(CRaster* r) {
+    CListNode* prev = 0;
+    CListNode* n = gRasterList;
+    if (!n)
+        return;
+    while (n->raster != r) {
+        prev = n;
+        n = n->next;
+        if (!n)
+            return;
+    }
+    if (!prev) {
+        if (gRasterList == n)
+            gRasterList = n->next;
+    } else
+        prev->next = n->next;
+    (*(void (**)(void*, void*))(gRwEngineInstance + 0x148))(gRasterNodeList, n);
+}
+
 // Device lost: releases the D3D resources of the listed top-level rasters that live in
 // D3DPOOL_DEFAULT (depth textures, camera textures, z buffers other than the device's own, and
 // camera rasters' +0x1c object).
@@ -533,6 +554,62 @@ int CreateCameraTextureRaster(CRaster* r, CRasterExt* ext) {
         return 0;
     r->format = gDisplayFormatInfo[gDisplayFormat][3];
     r->depth = gDisplayDepth;
+    return 1;
+}
+
+void* RwD3D9GetStoredTexture_8326a0(unsigned stage);        // 0x8326a0 (RenderWare)
+int   RwD3D9SetTexture_832520(void* raster, unsigned stage); // 0x832520 (RenderWare)
+void  ReleasePooledTexture_764df0(void* tex);                // 0x764df0 (platform/unit_70a21d.cpp)
+// Raster destroy: unbinds it, then frees its D3D resources by type (sub-rasters own nothing).
+// 0x4d5b90
+int DestroyRaster_4d5b90(void* unused, CRaster* r) {
+    CRasterExt* ext = EXT(r);
+    for (unsigned i = 0; i < 8; i++)
+        if (RwD3D9GetStoredTexture_8326a0(i) == r)
+            RwD3D9SetTexture_832520(0, i);
+    if (r->parent != r) {
+        if (r->type == 2)
+            RemoveRasterFromList(r);
+        return 1;
+    }
+    switch (r->type) {
+    case 0:
+    case 4:
+        if (r->flags & 0x80)
+            return 1;
+        if (ext->palette) {
+            RemoveRasterFromList(r);
+            FreePaletteId((unsigned short)*(unsigned*)((char*)ext->palette + 0x400));
+            (*(void (**)(void*, void*))(gRwEngineInstance + 0x148))(gPaletteFreeList, ext->palette);
+            ext->palette = 0;
+        } else if (ext->d3dFormat >= 0x46 && ext->d3dFormat <= 0x50)
+            RemoveRasterFromList(r);
+        if (r->type == 4) {
+            if (ext->texture)
+                ReleasePooledTexture_764df0(ext->texture);
+            return 1;
+        }
+        break;
+    case 1:
+        if (r->flags & 0x80)
+            return 1;
+        RemoveRasterFromList(r);
+        if (ext->texture == gDefaultDepthSurface)
+            return 1;
+        break;
+    case 2:
+        RemoveRasterFromList(r);
+        return 1;
+    case 5:
+        if (r->flags & 0x80)
+            return 1;
+        RemoveRasterFromList(r);
+        break;
+    default:
+        return 0;
+    }
+    if (ext->texture)
+        ((IUnknown*)ext->texture)->Release();
     return 1;
 }
 

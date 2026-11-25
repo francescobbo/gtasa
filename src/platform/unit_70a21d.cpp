@@ -103,6 +103,17 @@ struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, un
 struct CRect_757ee0 { float left, bottom, right, top; };
 struct CIm2DVertex { float x, y, z, rhw; unsigned color; float u, v; };
 
+struct CRec_cc9edc { char pad[0x43]; char used; }; // 0x44 bytes, flag at +0x43
+extern CRec_cc9edc gRecs_cc9edc[6];  // 0xcc9edc
+extern int g_cc9ed8_72a;             // 0xcc9ed8
+// 0x72a1c0
+void Func_72a1c0() {
+    for (int i = 0; i < 6; i++)
+        gRecs_cc9edc[i].used = 0;
+    *(int*)gRecs_cc9edc = 0;
+    g_cc9ed8_72a = 0;
+}
+
 // 0x72f340
 CRGBA_72f340::CRGBA_72f340(unsigned char r_, unsigned char g_, unsigned char b_, unsigned char a_) {
     r = r_;
@@ -122,6 +133,26 @@ extern unsigned char gFontProps[2][0xd2];           // 0xcd1e58
 extern char  g_c33983;  // 0xc33983: widescreen
 extern char  g_bfc485;  // 0xbfc485
 extern float g_ccef30;  // 0xccef30: aspect ratio used for the camera
+int   FindTxdSlot(const char* name);  // 0x765ea0
+void  PushCurrentTxd();                // 0x765cd0
+void  PopCurrentTxd();                 // 0x765ce0
+void  SetCurrentTxd(int slot);         // 0x766020
+void* Func_828300(const char* name, const char* mask); // 0x828300 (RenderWare): texture read
+void* Func_82fb20(void* r, int level, int mode);       // 0x82fb20 (RenderWare): raster lock
+extern void* gRoadSignFont_ccef0c;     // 0xccef0c: "roadsignfont" texture (particle txd)
+extern void* gRoadSignFontPixels_ccef10; // 0xccef10: its raster, locked for reading
+// 0x732ea0
+bool Func_732ea0() {
+    int slot = FindTxdSlot("particle");
+    PushCurrentTxd();
+    SetCurrentTxd(slot);
+    gRoadSignFont_ccef0c = Func_828300("roadsignfont", 0);
+    *(short*)((char*)gRoadSignFont_ccef0c + 0x50) = 0x3301;
+    PopCurrentTxd();
+    gRoadSignFontPixels_ccef10 = Func_82fb20(*(void**)gRoadSignFont_ccef0c, 0, 2);
+    return true;
+}
+
 // 0x734240
 float Func_734240() {
     if (g_c33983)
@@ -195,7 +226,8 @@ extern unsigned char gFontNewLine_cd1c55;    // 0xcd1c55
 extern unsigned char gFontIsShadow_cd2056;   // 0xcd2056
 extern unsigned char gFontDropColor[4];      // 0xcd206f
 extern unsigned char gFontColor[4];          // 0xcd2038
-extern float gFontScaleX, gFontScaleY;       // 0xcd203c
+extern float gFontScaleX; // 0xcd203c
+extern float gFontScaleY; // 0xcd2040
 extern float gFont_cd2044, gFont_cd2048, gFont_cd204c; // slant
 extern float gFont_cd2060, gFont_cd2064, gFont_cd2068; // wrap x, centre size, right wrap
 extern unsigned char gFont_cd2050, gFont_cd2051[2], gFont_cd2053, gFont_cd2054, gFont_cd2055;
@@ -1078,6 +1110,19 @@ void CreateEmptyTxd(int slot);     // 0x765fe0 (below)
 void AddTxdRef(int slot);          // 0x766060 (below)
 extern int gSkinTxdSlot;           // 0xcd9f78
 
+extern int g_cd4578_73b; // 0xcd4578
+extern int g_cd42a4_73b; // 0xcd42a4
+extern int g_94d168_73b[4];             // 0x94d168
+// 0x73be00
+void Func_73be00() {
+    g_cd4578_73b = 0;
+    g_cd42a4_73b = 0;
+    g_94d168_73b[0] = 0xffff;
+    g_94d168_73b[1] = 0xffff;
+    g_94d168_73b[2] = 0xffff;
+    g_94d168_73b[3] = 0xffff;
+}
+
 // An empty "skin" texture dictionary slot, referenced.
 // 0x73e810
 void CreateSkinTxd() {
@@ -1384,6 +1429,7 @@ void  Func_828060(void* tex); // 0x828060 (RenderWare): texture destroy
 void* Func_828300(const char* name, const char* mask); // 0x828300 (RenderWare): texture read
 struct CSprite_7569b0 {
     void Func_7569b0(const char* name);
+    void Delete();  // 0x756980
     void* texture; // +0x0
 };
 
@@ -1414,6 +1460,15 @@ void FlushSpriteBatch_753ae0() {
 void Func_753b70() {
     g_ced228 = *(float*)(gRwEngineInstance + 0x18);
     g_ced224 = *(float*)(gRwEngineInstance + 0x1c);
+}
+
+void RwTextureDestroy_828060(void* tex); // 0x828060 (RenderWare)
+// 0x756980
+void CSprite_7569b0::Delete() {
+    if (texture) {
+        RwTextureDestroy_828060(texture);
+        texture = 0;
+    }
 }
 
 // 0x7569a0
@@ -1579,6 +1634,54 @@ void CSprite_757ee0::Func_757ee0(const CRect_757ee0& rc, const CRGBA_72f340& c) 
     SetRenderState(1, texture ? *(unsigned*)texture : 0);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     SetRenderState(1, 0);
+}
+
+extern short g_d0d068; // 0xd0d068
+extern float g_d0d05c; // 0xd0d05c
+extern float g_d0d074; // 0xd0d074
+extern float g_d0d044; // 0xd0d044
+extern float g_d0d084; // 0xd0d084
+extern short g_d0d070; // 0xd0d070
+extern short g_d0d06c; // 0xd0d06c
+extern short g_d0d064; // 0xd0d064
+extern int g_d0d060; // 0xd0d060
+extern int g_d0d014; // 0xd0d014
+extern int g_d0d004; // 0xd0d004
+extern int g_d0d00c; // 0xd0d00c
+extern int g_d0d008; // 0xd0d008
+extern int g_94d56c; // 0x94d56c
+extern char  g_d0d000;                                // 0xd0d000
+extern short g_d0d068;                                // 0xd0d068
+// 0x75cad0
+void Func_75cad0() {
+    g_d0d05c = 0.0f;
+    g_d0d074 = 0.0f;
+    g_d0d06c = 0;
+    g_d0d044 = 0.0f;
+    g_d0d084 = 0.0f;
+    g_d0d070 = 0;
+    g_d0d064 = 0;
+    g_d0d060 = 0;
+    g_d0d068 = -1;
+    g_d0d014 = 0;
+    g_d0d000 = 0;
+    g_d0d004 = 0;
+    g_d0d00c = 0;
+    g_d0d008 = 0;
+    g_94d56c = 0;
+}
+
+// 0x75cb70
+void Func_75cb70() { g_d0d068 = -1; }
+
+extern int g_d13780; // 0xd13780
+extern int g_d13770; // 0xd13770
+extern int g_d13774; // 0xd13774
+// 0x75fe80
+void Func_75fe80() {
+    g_d13780 = 0;
+    g_d13770 = 0;
+    g_d13774 = 0;
 }
 
 // Empty.
@@ -1789,6 +1892,9 @@ struct CList_764a50 {
 };
 struct CTexPool_d13c78 {
     void* Func_764030(D3DFORMAT fmt, int w, int h, int levels); // 0x764030
+    void Init(D3DFORMAT fmt, int size, int levels, int capacity); // 0x763f40
+    void Resize(int capacity);                                  // 0x7640f0
+    bool Push(IDirect3DTexture9* t);                            // 0x764d50
     D3DFORMAT    fmt;    // +0x0
     int          size;   // +0x4
     int          levels; // +0x8
@@ -1797,6 +1903,17 @@ struct CTexPool_d13c78 {
 extern int             gNumTexPools; // 0xd13c70
 extern CTexPool_d13c78 gTexPools[];  // 0xd13c78
 extern IDirect3DDevice9* gDevice;    // 0xd23768
+
+// 0x763f40
+void CTexPool_d13c78::Init(D3DFORMAT f, int sz, int lv, int cap) {
+    size = sz;
+    fmt = f;
+    levels = lv;
+    list.data = new int[cap];
+    list.capacity = cap;
+    list.count = 0;
+    list.field_4 = 0;
+}
 
 // Takes a released texture of this format and size (one level, or a full chain) out of the list.
 // 0x764030
@@ -1816,6 +1933,21 @@ void* CTexPool_d13c78::Func_764030(D3DFORMAT f, int w, int h, int lv) {
         }
     }
     return 0;
+}
+
+// new capacity; textures beyond it are released
+// 0x7640f0
+void CTexPool_d13c78::Resize(int cap) {
+    if (cap == list.capacity)
+        return;
+    int* d = new int[cap];
+    for (int i = 0; i < list.count && i < cap; i++)
+        d[i] = list.data[i];
+    for (int i = cap; i < list.count; i++)
+        ((IUnknown*)list.data[i])->Release();
+    delete list.data;
+    list.data = d;
+    list.capacity = cap;
 }
 
 // Texture for a raster: a pooled one when the size is square and a pool fits, else entry 0's
@@ -1972,6 +2104,68 @@ extern int   gTexReadCount;        // 0xd14000
 extern float gTexReadAvg;          // 0xd13ffc: average seconds per texture (state 8 only)
 extern bool  gField_d1400c;        // 0xd1400c: anisotropic filtering wanted
 
+extern char gField_94d86c_764; // 0x94d86c: texture pooling on
+// 0x764d40
+void Func_764d40(char on) { gField_94d86c_764 = on; }
+
+// 0x764d50
+bool CTexPool_d13c78::Push(IDirect3DTexture9* t) {
+    if (list.count >= list.capacity)
+        return false;
+    list.data[list.count++] = (int)t;
+    return true;
+}
+
+// a raster's texture is done with: kept in a pool by (format, size, levels) for reuse, else released
+// 0x764df0
+void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
+    int lv = 1;
+    if (gField_94d86c_764) {
+        if (t->GetLevelCount() > 1)
+            lv = 0;
+        D3DSURFACE_DESC d;
+        t->GetLevelDesc(0, &d);
+        if (d.Width == d.Height && gNumTexPools > 1) {
+            float fw = (float)d.Width;
+            for (int i = 1; i < gNumTexPools; i++) {
+                CTexPool_d13c78* p = &gTexPools[i];
+                if ((float)p->size == fw && d.Format == p->fmt && lv == p->levels) {
+                    p->list.field_4++;
+                    if (p->list.count < p->list.capacity) {
+                        p->list.data[p->list.count++] = (int)t;
+                        return;
+                    }
+                    p->Resize(p->list.capacity * 2);
+                    p->Push(t);
+                    return;
+                }
+            }
+        }
+        if (gNumTexPools < 0x11 && d.Width == d.Height && d.Width >= 0x20) {
+            if (d.Width <= 0x100) {
+                CTexPool_d13c78* p = &gTexPools[gNumTexPools];
+                p->Init(d.Format, d.Width, lv, 0x10);
+                p->list.field_4++;
+                if (p->list.count < p->list.capacity)
+                    p->list.data[p->list.count++] = (int)t;
+                gNumTexPools++;
+                return;
+            }
+        } else if (d.Width <= 0x100 && d.Height <= 0x100) {
+            CTexPool_d13c78* p = &gTexPools[0];
+            p->list.field_4++;
+            if (p->list.count >= p->list.capacity) {
+                p->Resize(p->list.capacity * 2);
+                if (p->list.count >= p->list.capacity)
+                    return;
+            }
+            p->list.data[p->list.count++] = (int)t;
+            return;
+        }
+    }
+    t->Release();
+}
+
 // Reads a texture dictionary chunk: textures one by one, filter modes 1 -> 2 and 3 -> 4, optional
 // anisotropy; times the reads in state 8. NULL (dictionary destroyed) on error.
 // 0x765230
@@ -2049,6 +2243,17 @@ bool Func_765c70() {
 void* Func_8282d0();         // 0x8282d0 (RenderWare): current texture dictionary
 void  Func_8282b0(void* txd); // 0x8282b0 (RenderWare): set current texture dictionary
 extern void* gSavedTxd;       // 0xd1401c
+
+void RwTexDictionaryRemove_828200(void* tex); // 0x828200 (RenderWare)
+// texture-dictionary destroy callback: drops textures still referenced elsewhere from the dictionary
+// 0x765ca0
+void* Func_765ca0(void* tex, void*) {
+    if (*(int*)((char*)tex + 0x54) > 1) {
+        RwTextureDestroy_828060(tex);
+        RwTexDictionaryRemove_828200(tex);
+    }
+    return tex;
+}
 
 // Remembers the current texture dictionary.
 // 0x765cd0
@@ -2191,6 +2396,24 @@ bool ReadTxdIntoSlot(int slot, void* stream) {
     if (d->txd)
         SetTxdParent(slot);
     return d->txd != 0;
+}
+
+void RemoveModel_408cd0(int id); // 0x408cd0 (streaming)
+// releases the slot's dictionary and one reference on its parent (which is unloaded at zero)
+// 0x7664d0
+void RemoveTxd_7664d0(int slot) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    if (d->txd) {
+        Func_827f70(d->txd, (void*)Func_765ca0, 0);
+        Func_827ee0(d->txd);
+    }
+    if (d->parent != -1) {
+        int parent = d->parent;
+        CTxdDef_766560* p = gTxdPool->GetAt(parent);
+        if (--p->field_4 < 1)
+            RemoveModel_408cd0(parent + 20000);
+    }
+    d->txd = 0;
 }
 
 // Creates the "TexDictionary" pool (5000) once, four "*" slots, and two RenderWare callbacks.

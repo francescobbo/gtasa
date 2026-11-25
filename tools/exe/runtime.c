@@ -9,6 +9,7 @@ void *_ReturnAddress(void);
 #pragma intrinsic(_ReturnAddress)
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 /* GUID definitions our code references (what dxguid.lib would provide; SDK 7.1 has none) */
 #include <initguid.h>
 #define DIRECTINPUT_VERSION 0x0800
@@ -104,6 +105,19 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
    EBP walk are logged as HANG, so a hang (endless loop, modal dialog) shows where it is. */
 static HANDLE g_main;
 
+/* GTA_DUMP="c33994,d19020" (hex addresses, test only): their dwords are logged as DUMP on a HANG */
+static void dump(void)
+{
+    char v[256], buf[64], *t, *ctx;
+    if (!GetEnvironmentVariableA("GTA_DUMP", v, sizeof v))
+        return;
+    for (t = strtok_s(v, ",", &ctx); t; t = strtok_s(NULL, ",", &ctx)) {
+        unsigned a = strtoul(t, NULL, 16);
+        sprintf(buf, "DUMP %08x %08x\n", a, IsBadReadPtr((void *)a, 4) ? 0xdeadbeef : *(unsigned *)a);
+        out(buf);
+    }
+}
+
 static DWORD WINAPI watchdog(void *secs)
 {
     char buf[128];
@@ -115,6 +129,7 @@ static DWORD WINAPI watchdog(void *secs)
     sprintf(buf, "HANG at %08x eax=%08x ecx=%08x esp=%08x\n", c.Eip, c.Eax, c.Ecx, c.Esp);
     out(buf);
     walk((void **)c.Ebp);
+    dump();
     sprintf(buf, "SKIPPED_INITS %d\n", g_skipped);
     out(buf);
     ExitProcess(0x48);
@@ -136,6 +151,59 @@ static void __cdecl on_invalid_param(const wchar_t *e, const wchar_t *f, const w
     ExitProcess(0xc5);
 }
 
+
+/* Test-only input driver (opt-in): GTA_AUTOKEYS="wait:3000,enter,wait:500,down,enter" posts
+   WM_KEYDOWN/WM_KEYUP to the game window, so the keys go through the real window procedure and
+   keyboard state, nothing is set directly. wait:N is in ms; a key is held for 100 ms. */
+static char g_keys[512];
+
+static BOOL CALLBACK find_wnd(HWND h, LPARAM p)
+{
+    DWORD pid;
+    GetWindowThreadProcessId(h, &pid);
+    if (pid != GetCurrentProcessId() || !IsWindowVisible(h))
+        return TRUE;
+    *(HWND *)p = h;
+    return FALSE;
+}
+
+static DWORD WINAPI autokeys(void *unused)
+{
+    static const struct { const char *name; UINT vk; int ext; } names[] = {
+        {"enter", VK_RETURN, 0}, {"esc", VK_ESCAPE, 0}, {"space", VK_SPACE, 0}, {"up", VK_UP, 1},
+        {"down", VK_DOWN, 1}, {"left", VK_LEFT, 1}, {"right", VK_RIGHT, 1}};
+    char *t, *ctx, buf[64];
+    HWND w = NULL;
+    for (t = strtok_s(g_keys, ",", &ctx); t; t = strtok_s(NULL, ",", &ctx)) {
+        int i;
+        if (!strncmp(t, "wait:", 5)) {
+            Sleep(atoi(t + 5));
+            continue;
+        }
+        for (i = 0; i < sizeof names / sizeof *names && strcmp(t, names[i].name); i++)
+            ;
+        if (i == sizeof names / sizeof *names) {
+            sprintf(buf, "AUTOKEYS unknown key %s\n", t);
+            out(buf);
+            continue;
+        }
+        while (!w) {
+            EnumWindows(find_wnd, (LPARAM)&w);
+            if (!w)
+                Sleep(100);
+        }
+        {
+            LPARAM l = 1 | (MapVirtualKeyA(names[i].vk, 0) << 16) | (names[i].ext << 24);
+            sprintf(buf, "AUTOKEYS %s\n", t);
+            out(buf);
+            PostMessageA(w, WM_KEYDOWN, names[i].vk, l);
+            Sleep(100);
+            PostMessageA(w, WM_KEYUP, names[i].vk, l | 0xc0000000);
+        }
+    }
+    return 0;
+}
+
 static int __cdecl rt_init(void)
 {
     char v[16];
@@ -147,6 +215,8 @@ static int __cdecl rt_init(void)
                         DUPLICATE_SAME_ACCESS);
         CreateThread(NULL, 0, watchdog, (void *)(size_t)atoi(v), 0, NULL);
     }
+    if (GetEnvironmentVariableA("GTA_AUTOKEYS", g_keys, sizeof g_keys))
+        CreateThread(NULL, 0, autokeys, NULL, 0, NULL);
     return 0;
 }
 

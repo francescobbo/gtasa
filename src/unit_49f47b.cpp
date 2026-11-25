@@ -184,6 +184,27 @@ void CUnk_49f47b::Func_4a27e0() {
     }
 }
 
+struct CPoolRaw_4a2 { void* objects; unsigned char* flags; int size; int firstFree; bool ownsArrays; };
+extern CPoolRaw_4a2* gPool_b120b8; // 0xb120b8: 256 slots of 0x44 bytes
+extern char g_b120c0_4a2;          // 0xb120c0
+// 0x4a2d80
+void Func_4a2d80() {
+    CPoolRaw_4a2* p = new CPoolRaw_4a2;
+    if (p) {
+        p->objects = new char[0x100 * 0x44];
+        p->flags = new unsigned char[0x100];
+        p->ownsArrays = true;
+        p->size = 0x100;
+        p->firstFree = -1;
+        for (int i = 0; i < 0x100; i++) {
+            p->flags[i] |= 0x80;
+            p->flags[i] &= 0x80;
+        }
+    }
+    gPool_b120b8 = p;
+    g_b120c0_4a2 = 1;
+}
+
 // 0x4a2ea0
 CUnk_49f47b* CUnk_49f47b::Func_4a2ea0(char a0) {
     if (field_8 > 0) {
