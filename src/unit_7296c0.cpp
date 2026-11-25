@@ -46,6 +46,16 @@ CRecB_729740::CRecB_729740() {
     field_0 = 0;
 }
 
+extern char gScriptAttractors_cc69d8_729[64][0x40]; // 0xcc69d8 (script-created 2d effects)
+// the index of a 2d effect among the 64 script ones, -1 when it is not one of them
+// 0x7297f0
+int Func_7297f0(char* fx) {
+    for (int i = 0; i < 64; i++)
+        if (fx == gScriptAttractors_cc69d8_729[i])
+            return i;
+    return -1;
+}
+
 // 0x729820
 void* Func_729820(void* obj, int, int) {
     *(int*)((char*)obj + gPlugin2dfx_729) = 0;

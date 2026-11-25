@@ -373,7 +373,6 @@ void CIntelTimer_623::Func_624470(CPed* ped, void* list, int n) {
 }
 
 // the intelligence's +0x18c scanner set: runs the sub-scanners and raises the events found
-extern "C" void __cdecl gta_log(const char*); // DEBUG integrator, remove
 // 0x624510
 void CIntel18c_623::Func_624510(CPed* pped) {
     char* self = (char*)this;
@@ -454,7 +453,6 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         }
     }
     if (0.0f >= *(float*)(ped + 0x540) && ((CPedV_623*)ped)->Func_5fbea0() && g_c0fd74_623b > g_c97e80_623) {
-        { char t_[120]; sprintf(t_, "DBGH ped %p player %d health %f max %f model %d", ped, (int)((CPedRaw_623*)ped)->IsPlayer(), *(float*)(ped + 0x540), *(float*)(ped + 0x544), *(short*)(ped + 0x22)); gta_log(t_); } // DEBUG integrator, remove
         char ev[0x44];
         ((CEventRaw_623*)ev)->Ctor_4b5070(0, 0, 0x37, 3, 0, 0, 0);
         if (!((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Func_4b2d00(ev)) {
@@ -767,6 +765,19 @@ int CUnk_623985::Func_625350(int a0) { field_0[a0] = 0; return a0; }
 
 // 0x625370
 int Func_625370(int a0) { return g_c98f80 + (a0 + a0 * 4) * 4; }
+
+extern unsigned (*gPedRelations_c98f80)[5]; // 0xc98f80
+// the ped type's relationship `how` loses the bits (when it has any of them)
+// 0x6253b0
+void Func_6253b0(int how, int pedType, unsigned bits) {
+    unsigned* r = gPedRelations_c98f80[pedType];
+    if (bits & r[how])
+        r[how] &= ~bits;
+}
+
+// the ped type's relationship `how` cleared
+// 0x6253e0
+void Func_6253e0(int how, int pedType) { gPedRelations_c98f80[pedType][how] = 0; }
 
 // 0x625400
 int Func_625400(int a0) {

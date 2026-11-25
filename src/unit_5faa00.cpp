@@ -241,6 +241,57 @@ void CPed::Func_5fb240() {
 // 0x5fb2d0
 int CUnk_5faa00::Func_5fb2d0(int a0) { return Func_7771e0(a0, 1)->field_14; }
 
+char* GetFirstObject_5fb4(void* frame);             // 0x761730
+void  SetAtomicAlpha_5fb4(void* atomic, int alpha); // 0x70caf0
+extern unsigned short g_944198_5fb4; // 0x944198 flash duration
+extern int g_94507c_5fb4;            // 0x94507c flash alpha scale
+struct CPedFlash_5fb {               // the ped (thiscall in the original), raw offsets
+    void Func_5fb4e0(char left);
+    void Func_5fb5d0();
+};
+// the muzzle flash atomic (+0x4f8) for the left (+0x508) or right (+0x504) hand: alpha from the time
+// left (scaled, at most 255; 0 when none), render flag 4; a used-up time (0) becomes -1
+// 0x5fb4e0
+void CPedFlash_5fb::Func_5fb4e0(char left) {
+    char* p = (char*)this;
+    short t = left ? *(short*)(p + 0x508) : *(short*)(p + 0x504);
+    void* fr = *(void**)(p + 0x4f8);
+    if (!fr)
+        return;
+    if (*(short*)(p + 0x504) < 0 && *(short*)(p + 0x508) < 0)
+        return;
+    char* a = GetFirstObject_5fb4(fr);
+    if (a) {
+        float v = (float)(t * g_94507c_5fb4 / (int)g_944198_5fb4);
+        if (v > 255.0)
+            v = 255.0f;
+        int alpha = (int)v;
+        if (t <= 0)
+            alpha = 0;
+        SetAtomicAlpha_5fb4(a, alpha);
+        a[2] = 4;
+    }
+    if (!left) {
+        if (*(short*)(p + 0x504) == 0)
+            *(short*)(p + 0x504) = -1;
+    } else if (*(short*)(p + 0x508) == 0) {
+        *(short*)(p + 0x508) = -1;
+    }
+}
+
+// the muzzle flash atomic hidden again (render flags 0, alpha 0)
+// 0x5fb5d0
+void CPedFlash_5fb::Func_5fb5d0() {
+    void* fr = *(void**)((char*)this + 0x4f8);
+    if (!fr)
+        return;
+    char* a = GetFirstObject_5fb4(fr);
+    if (!a)
+        return;
+    a[2] = 0;
+    SetAtomicAlpha_5fb4(a, 0);
+}
+
 void* GetAnimHierarchyFromSkinClump_5fb(void* clump); // 0x761890
 int RpHAnimIDGetIndex_5fb(void* hier, int tag);        // 0x7f99a0
 char* Func_7f9920_5fb(void* hier);                     // 0x7f9920 (the hierarchy's matrices)

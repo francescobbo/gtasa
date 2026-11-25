@@ -37,6 +37,7 @@ public:
     void Func_6261d0();               // 0x6261d0
     bool Func_5ff670();               // 0x5ff670 (CPed)
     bool Func_5fbea0();               // 0x5fbea0 (CPed)
+    void Func_627140();               // 0x627140
     char pad_0[0x1c];
     float field_1c; // +0x1c
     char pad_20[0x14];
@@ -322,6 +323,24 @@ void CUnk_625f30::Func_626cd0() {
         return;
     } else {
         return;
+    }
+}
+
+struct CPedGroupMembers_627 { CPed* Func_6120c0(int i); }; // 0x6120c0 member i (group + 8)
+extern char gPedGroups_627[8][0x2d4];          // 0xc96780
+extern unsigned char g_c98f8c_627[8];          // 0xc98f8c (one byte per group member slot)
+// the player group's members (not mission peds): flags +0x1c 0x80 (and 1 on foot), +0x474 bit 0x4000
+// from the slot's byte
+// 0x627140
+void CUnk_625f30::Func_627140() {
+    for (int i = 0; i < 8; i++) {
+        CPed* m = ((CPedGroupMembers_627*)(gPedGroups_627[*(int*)((char*)field_480 + 0x38)] + 8))->Func_6120c0(i);
+        if (m && m->m_createdBy != 2) {
+            *(unsigned*)((char*)m + 0x1c) |= 0x80;
+            if (!(m->field_46c & 0x100))
+                *(unsigned*)((char*)m + 0x1c) |= 1;
+            m->field_474 ^= ((unsigned)g_c98f8c_627[i] << 14 ^ m->field_474) & 0x4000;
+        }
     }
 }
 

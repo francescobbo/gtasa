@@ -449,6 +449,45 @@ static int RandPos(int range) {
     return (int)(f * range);
 }
 
+extern char g_cdb1e7_7404;   // 0xcdb1e7 infrared on
+extern char g_cdb1e5_7404;   // 0xcdb1e5
+extern float g_94d1ec_7404[4]; // 0x94d1ec infrared light colour (rgba)
+extern unsigned gTimeMs_7404; // 0xc0fd74
+void Func_762d30_7404();      // 0x762d30 lights to the infrared colour
+void Func_762db0_7404();      // 0x762db0 lights back
+// with infrared on: the lights for this ped in the infrared colour; a ped in state 0x37 (dying) cools
+// down (red less, green 0, blue more by |now - ped +0x750| / 10000), the colour kept unchanged afterwards
+// 0x7404e0
+void Func_7404e0(char* ped) {
+    if (!g_cdb1e7_7404 || g_cdb1e5_7404)
+        return;
+    float r = g_94d1ec_7404[0], g = g_94d1ec_7404[1], b = g_94d1ec_7404[2], a = g_94d1ec_7404[3];
+    if (*(int*)(ped + 0x530) == 0x37) {
+        int t = gTimeMs_7404 - *(int*)(ped + 0x750);
+        if (t < 0)
+            t = -t;
+        float d = (float)(t / 10000.0);
+        g_94d1ec_7404[0] = g_94d1ec_7404[0] - d;
+        if (!(0.0f <= g_94d1ec_7404[0]))
+            g_94d1ec_7404[0] = 0.0f;
+        g_94d1ec_7404[1] = 0.0f;
+        g_94d1ec_7404[2] = d + g_94d1ec_7404[2];
+        if (1.0f < g_94d1ec_7404[2])
+            g_94d1ec_7404[2] = 1.0f;
+    }
+    Func_762d30_7404();
+    g_94d1ec_7404[1] = g;
+    g_94d1ec_7404[0] = r;
+    g_94d1ec_7404[2] = b;
+    g_94d1ec_7404[3] = a;
+}
+
+// 0x7405d0
+void Func_7405d0() {
+    if (g_cdb1e7_7404 && !g_cdb1e5_7404)
+        Func_762db0_7404();
+}
+
 // Per quality mode (when it changed): sizes scaled from a 640x448 screen and 180 random positions
 // inside the raster at 0xcdb208 plus 180 random values in [0x94d21c, 0x94d220).
 // 0x740610

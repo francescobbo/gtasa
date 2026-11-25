@@ -34,9 +34,10 @@ MEM = re.compile(r"(?:(\w+) PTR )?(?:ds:)?\[(\w+)(?:\+(0x[0-9a-f]+))?\]")
 
 
 def strip_comments(text):
-    """Blank // and /* */ comments (keep line structure)."""
-    text = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
-    return re.sub(r"//[^\n]*", "", text)
+    """Blank // and /* */ comments and string literals (keep line structure)."""
+    text = re.sub(r'//[^\n]*|/\*.*?\*/|"(?:[^"\\\n]|\\.)*"',
+                  lambda m: re.sub(r"[^\n]", " ", m.group(0)) if m.group(0)[0] != '"' else '""', text, flags=re.S)
+    return text
 
 
 def structs(path, text):
@@ -68,15 +69,17 @@ def by_value(name, texts):
     """First (file, line) using name by value, or None."""
     short = name.split("::")[-1]
     pat = re.compile(r"(?<![\w:~])" + short + r"\b(?!\s*(?:[*&]|::|;|\{|<))")
-    for path, code in texts:
+    for path, code, rawtext in texts:
+        rawl = rawtext.splitlines()
         for i, l in enumerate(code.splitlines()):
+            raw = rawl[i] if i < len(rawl) else l
             for m in pat.finditer(l):
                 before = l[:m.start()]
                 if re.search(r"\b(struct|class|union|friend|sizeof\s*\(|typedef char)\s*$", before):
                     continue
-                if re.match(r"\s*extern\b", l):  # a global: the original's data, not an allocation
-                    continue
-                if re.search(r"\bnew\s*\([^)]*\)\s*$", before):  # placement new into the caller's memory
+                if re.match(r"\s*extern\b", l) or re.search(r";\s*//\s*0x[0-9a-fA-F]+", raw) and "(" not in l:
+                    continue  # a global at an original address (build.py links it there), not an allocation
+                if re.search(r"\bnew\s*\(.*\)\s*$", before):  # placement new into the caller's memory
                     continue
                 if re.match(r"\s*\(", l[m.end():]) and re.search(r"(^|[{;:]|\bexplicit)\s*$", before):
                     continue  # constructor declaration
@@ -163,12 +166,15 @@ def selftest():
     assert s == {"A::B": (3, [0x401000]), "A": (1, [0x72f340]), "C": (6, [])}, s
     one = {n: a for n, _, a in structs("x", "struct D { D* Set(int); }; // 0x72f340\n")}
     assert one == {"D": [0x72f340]}, one
-    assert by_value("E", [("f", "extern E gE; // 0x1\nstruct E { E(int); };\nvoid* p = new (m) E(1);")]) is None
-    assert by_value("E", [("f", "void* p = new E(1);")]) == ("f", 1)
-    texts = [("f", "void g() { A a; A* p; A::B q; sizeof(A); }\n")]
+    assert by_value("E", [("f", "extern E gE; // 0x1\nstruct E { E(int); };\nvoid* p = new (m) E(1);", "extern E gE; // 0x1\nstruct E { E(int); };\nvoid* p = new (m) E(1);")]) is None
+    assert by_value("E", [("f", "void* p = new E(1);", "void* p = new E(1);")]) == ("f", 1)
+    assert by_value("E", [("f", "E gE;", "E gE; // 0xb6f028")]) is None
+    assert by_value("E", [("f", "return new (CTask::operator new(0x20)) E(1);", "")]) is None
+    assert [l.rstrip() for l in strip_comments('a("X x;"); // X y;\nb').splitlines()] == ['a("");', 'b']
+    texts = [("f", "void g() { A a; A* p; A::B q; sizeof(A); }\n", "void g() { A a; A* p; A::B q; sizeof(A); }\n")]
     assert by_value("A", texts) == ("f", 1)
-    assert by_value("C", texts) is None and by_value("A::B", [("f", "A* p; A::B* q;")]) is None
-    assert by_value("C", [("f", "C* f(C v);")]) == ("f", 1)
+    assert by_value("C", texts) is None and by_value("A::B", [("f", "A* p; A::B* q;", "A* p; A::B* q;")]) is None
+    assert by_value("C", [("f", "C* f(C v);", "C* f(C v);")]) == ("f", 1)
     print("selftest ok")
 
 
@@ -182,7 +188,7 @@ def main():
     files = sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True)
                    + glob.glob(os.path.join(ROOT, "include", "**", "*.h"), recursive=True))
     texts = {f: open(f, errors="replace").read() for f in files}
-    code = [(f, strip_comments(t)) for f, t in texts.items()]
+    code = [(f, strip_comments(t), t) for f, t in texts.items()]
 
     defs = collections.defaultdict(list)  # short name -> [(qualified, file, line, addrs)]
     for f in files:
@@ -243,7 +249,10 @@ def main():
         ours = sizes.get((f, q))
         if ours is None or ours >= need:
             continue
-        bv = by_value(q, code)
+        # a src/ struct is visible in its own file; a header's everywhere but in files defining their own
+        own_def = {d[1] for d in defs[q.split("::")[-1]] if "/src/" in d[1]}
+        scope = [c for c in code if c[0] == f] if "/src/" in f else [c for c in code if c[0] not in own_def]
+        bv = by_value(q, scope)
         ms = min((hits[a] for a in addrs if a in hits), default=None)
         kind = "TOO SMALL" if bv and wneed > ours else "reads" if bv else "ptr-only"
         owner = file_owner.get(f, "shared header" if "/include/" in f else "?")

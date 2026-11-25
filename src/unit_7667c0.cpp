@@ -384,8 +384,10 @@ int RpHAnimIDGetIndex_767(void* h, int id);             // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray_767(void* h);      // 0x7f9920
 void* RwMatrixTranslate_767(void* m, const CVector* v, int op);           // 0x826c70
 void* RwMatrixRotate_767(void* m, const CVector* axis, float angle, int op); // 0x8267f0
-void Func_5fb4e0_767(char left);            // 0x5fb4e0
-void Func_5fb5d0_767();                                 // 0x5fb5d0
+struct CPedWR_767 { // methods of the ped (thiscall, ecx = the ped in the original)
+    void Func_5fb4e0(char left); // 0x5fb4e0
+    void Func_5fb5d0();          // 0x5fb5d0
+};
 void* RwFrameUpdateObjects_767(void* f);                // 0x825120
 void* RpClumpRender_767(void* clump);                   // 0x77e310
 char* GetWeaponInfo_767(int type, unsigned char skill); // 0x7771e0
@@ -419,7 +421,7 @@ void RenderPedWeapons_7676a0() {
             RwMatrixTranslate_767(frame + 0x10, &gParachuteOffset_94d8b4, 1);
             RwMatrixRotate_767(frame + 0x10, &gParachuteAxis_9456e8, 90.0f, 1);
         }
-        Func_5fb4e0_767(0);
+        ((CPedWR_767*)ped)->Func_5fb4e0(0);
         RwFrameUpdateObjects_767(frame);
         RpClumpRender_767(*(void**)(ped + 0x4f4));
         int t = *(int*)(ped + 0x5a0 + (signed char)ped[0x718] * 0x1c);
@@ -428,11 +430,11 @@ void RenderPedWeapons_7676a0() {
             memcpy(frame + 0x10, l, 0x40);
             RwMatrixRotate_767(frame + 0x10, &gLeftGunAxis_94d8a8, 180.0f, 1);
             RwMatrixTranslate_767(frame + 0x10, &gLeftGunOffset_94d89c, 1);
-            Func_5fb4e0_767(1);
+            ((CPedWR_767*)ped)->Func_5fb4e0(1);
             RwFrameUpdateObjects_767(frame);
             RpClumpRender_767(*(void**)(ped + 0x4f4));
         }
-        Func_5fb5d0_767();
+        ((CPedWR_767*)ped)->Func_5fb5d0();
     }
 }
 

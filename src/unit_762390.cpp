@@ -162,6 +162,27 @@ void SetLightsWithScale_762c40(float f) {
     RpLightSetColor_76b(gDirLight_76b, gDirColOut_d13bec);
 }
 
+extern float gSavedDirCol_d13bb4[4]; // 0xd13bb4 (for 0x762db0)
+extern float gSavedAmbCol_d13bc4[4]; // 0xd13bc4
+extern float gInfraredCol_94d1ec[4]; // 0x94d1ec
+// the current light colours saved, both lights set to the infrared colour
+// 0x762d30
+void Func_762d30() {
+    for (int i = 0; i < 4; i++) {
+        gSavedDirCol_d13bb4[i] = gDirColOut_d13bec[i];
+        gSavedAmbCol_d13bc4[i] = gAmbColOut_d13bfc[i];
+    }
+    RpLightSetColor_76b(gAmbientLight_76b, gInfraredCol_94d1ec);
+    RpLightSetColor_76b(gDirLight_76b, gInfraredCol_94d1ec);
+}
+
+// the saved light colours back
+// 0x762db0
+void Func_762db0() {
+    RpLightSetColor_76b(gAmbientLight_76b, gSavedAmbCol_d13bc4);
+    RpLightSetColor_76b(gDirLight_76b, gSavedDirCol_d13bb4);
+}
+
 #include "StaticObjects.h"
 // 0x762fc0
 CStatic_762fc0::CStatic_762fc0() { field_0 = 0; }

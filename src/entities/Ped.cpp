@@ -626,6 +626,31 @@ char* CUnk_5fe210::Func_600870() {
     return *objects + first * 0x7c4;
 }
 
+struct CLinkNode_6009 {
+    CPed* data;
+    CLinkNode_6009* prev;
+    CLinkNode_6009* next;
+};
+struct CLinkList_6009 {
+    CLinkNode_6009 usedHead, usedTail, freeHead, freeTail;
+};
+extern CLinkList_6009 gPedList_d1421c_6009; // 0xd1421c (peds whose weapons are rendered, see unit_7667c0)
+// ped added at the front of the list 0xd1421c (nothing when no node is free)
+// 0x600940
+void Func_600940(CPed* ped) {
+    CLinkList_6009& l = gPedList_d1421c_6009;
+    CLinkNode_6009* n = l.freeHead.next;
+    if (n == &l.freeTail)
+        return;
+    n->data = ped;
+    n->next->prev = n->prev;
+    n->prev->next = n->next;
+    n->next = l.usedHead.next;
+    l.usedHead.next->prev = n;
+    n->prev = &l.usedHead;
+    l.usedHead.next = n;
+}
+
 // 0x600990
 char* Func_600990() { return g_c018a8->Func_600870(); }
 
@@ -1597,6 +1622,342 @@ int CPed::Func_602910() { field_70c = m_weapons[m_currentWeaponSlot].type; retur
 
 // 0x602970
 unsigned char CPed::Func_602970() { return GetWeaponSkill(m_weapons[m_currentWeaponSlot].type); }
+
+struct CTask_6029 {
+    void Func_6b7940(CPed* ped); // 0x6b7940
+    void Func_6a6fd0(CPed* ped); // 0x6a6fd0
+    void Func_6a45f0(int ped);   // 0x6a45f0
+};
+struct CPedIntel_6029 {
+    CTask_6029* Func_61d410(); // 0x61d410
+    CTask_6029* Func_61d4b0(); // 0x61d4b0
+    CTask_6029* Func_61d4f0(); // 0x61d4f0
+};
+struct CTaskMgr_6029 {
+    void* FindTaskByType(int type); // 0x6ad8f0
+};
+struct CPedMember50c_6029 {
+    void Func_61a140(); // 0x61a140
+};
+struct CFxQuality_6029 {
+    int GetFxQuality();                                         // 0x4a4ff0
+    void AddBlood(CVector* pos, CVector* dir, int n, float light); // 0x4a50a0
+};
+extern CFxQuality_6029 gFx_6029; // 0xb125e0
+struct CRealTimeShadows_6029 {
+    void DoShadowThisFrame(char* e); // 0x7462e0
+};
+extern CRealTimeShadows_6029 gRealTimeShadows_6029; // 0xcdb260
+struct CPedModelInfo_6029 {
+    int Func_4d13b0(int clump); // 0x4d13b0
+};
+struct CFxPrtMult_6029 {
+    float r, g, b, a, size, f5, life;
+    CFxPrtMult_6029* Init(float r, float g, float b, float a, float size, float f5, float life); // 0x4b2990
+};
+struct CFxSystem_6029 {
+    void AddParticle(CVector* p, CVector* vel, float t, CFxPrtMult_6029* mult, float rot, float bright, float maxBright, bool local); // 0x4b1a90
+};
+extern CFxSystem_6029* gFxSys_b12610_6029; // 0xb12610
+extern CFxSystem_6029* gFxSys_b12618_6029; // 0xb12618
+void* GetFrameByName_6029(void* clump, const char* name);             // 0x4cf460
+void* RwMatrixRotate_6029(void* m, const CVector* axis, float angle, int combine); // 0x8267f0
+void* RwMatrixScale_6029(void* m, const CVector* scale, int combine);  // 0x826ae0
+void* GetAnimHierarchyFromSkinClump_6029(void* clump);                // 0x761890
+int RpHAnimIDGetIndex_6029(void* hier, int tag);                       // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray_6029(void* h);                    // 0x7f9920
+void Func_747290_6029(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
+void Func_5fb660_6029(void* clump);                                    // 0x5fb660
+bool Func_75efd0_6029(float x, float y, float z, float* dx, float* dy); // 0x75efd0
+bool Func_7608e0_6029();                                               // 0x7608e0
+bool Func_7608d0_6029();                                               // 0x7608d0
+unsigned HashKeyUpper_6029(const char* s);                             // 0x54d090
+CVector* FindPlayerSpeed_6029(int player);                             // 0x560d60
+float GetRandomNumberInRange_6029(float lo, float hi);                 // 0x41cc40
+void* GetAnimAssoc_6029(void* clump, int id);                          // 0x4e07c0
+struct CPedP_6029 {
+    char Func_60bfd0(float a); // 0x60bfd0
+};
+extern char gB_c0fd7d_6029;          // 0xc0fd7d
+extern float gTimeStep_6029;         // 0xc0fd50
+extern short gW_c0f6e8_6029;         // 0xc0f6e8
+extern float gF_cdb32c_6029;         // 0xcdb32c
+extern int gI_c0d064_6029;           // 0xc0d064
+extern float gF_c0d068_6029[];       // 0xc0d068
+extern float gF_c0d0a8_6029[];       // 0xc0d0a8
+extern float gF_c0d0e8_6029[];       // 0xc0d0e8
+extern float gF_c0d128_6029[];       // 0xc0d128
+extern float gF_c0d168_6029[];       // 0xc0d168
+extern float gF_c0d1a8_6029[];       // 0xc0d1a8
+extern float gF_9441a0_6029;         // 0x9441a0
+extern float gF_9441a4_6029;         // 0x9441a4
+extern float gF_9441a8_6029;         // 0x9441a8
+extern float gF_945090_6029;         // 0x945090
+extern float gF_d0d090_6029;         // 0xd0d090
+extern unsigned gFrameCounter_6029;  // 0xc0fd40
+extern float gF_d0d074_6029;         // 0xd0d074
+extern float gF_bfc5a0_6029;         // 0xbfc5a0
+extern int gI_bffbe4_6029;           // 0xbffbe4
+extern CVector gAxisX_9456dc_6029;   // 0x9456dc (1, 0, 0)
+extern char* gModelInfos_6029[];     // 0xb12818
+extern CPlaceable gCamera_6029;      // 0xbfc448 (the camera's placeable part)
+
+static CVector* Pos_6029(CPlaceable* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+static float RandAround_6029(float k, float c) { // in [1 - k c, 1 + k c]
+    float lo = 1.0f - k * c, hi = k * c + 1.0f;
+    float r = (float)(rand() / 32767.0);
+    return (hi - lo) * r + lo;
+}
+static void ScaleBone_6029(void* hier, int bone, CVector* s) {
+    int i = RpHAnimIDGetIndex_6029(hier, bone);
+    RwMatrixScale_6029(RpHAnimHierarchyGetMatrixArray_6029(hier) + i * 0x40, s, 1);
+}
+static void RotateBone_6029(void* hier, int bone, CVector* axis, float a, int combine) {
+    int i = RpHAnimIDGetIndex_6029(hier, bone);
+    RwMatrixRotate_6029(RpHAnimHierarchyGetMatrixArray_6029(hier) + i * 0x40, axis, a, combine);
+}
+// per-frame pre-render: the attractor / script tasks' pre-render hooks, the head look-at (0x61a140),
+// the anim hierarchy, the minigun barrel spin, real-time or static shadow, wobble scales of the
+// skeleton when shaken by a nearby explosion or a moving boat, the body armour vest's flattening, the
+// hit recoil (+0x758) and the camera shake twitch, blood from a wounded head, water splashes from the
+// player's collision spheres when standing in shallow water, a fire's smoke and the car's lighting
+// 0x602990
+void CPed::Func_602990() {
+    char* p = (char*)this;
+    CPedIntel_6029* intel = (CPedIntel_6029*)m_intelligence;
+    if (intel->Func_61d410()) {
+        ((CPedIntel_6029*)m_intelligence)->Func_61d410()->Func_6b7940(this);
+        *(unsigned*)(p + 0x528) &= ~8u;
+    } else if (((CPedIntel_6029*)m_intelligence)->Func_61d4b0()) {
+        ((CPedIntel_6029*)m_intelligence)->Func_61d4b0()->Func_6a6fd0(this);
+        *(unsigned*)(p + 0x528) &= ~8u;
+    }
+    if (((CPedIntel_6029*)m_intelligence)->Func_61d4f0()) {
+        ((CPedIntel_6029*)m_intelligence)->Func_61d4f0()->Func_6a45f0((int)this);
+        *(unsigned*)(p + 0x528) &= ~8u;
+    } else if ((*(unsigned*)(p + 0x528) >> 3 & 1)
+               || (*(int*)(p + 0x598) != 0 && *(int*)(p + 0x598) != 1 && *(float*)(p + 0x518) != 0.0f)) {
+        ((CPedMember50c_6029*)(p + 0x50c))->Func_61a140();
+    }
+    *(unsigned*)(p + 0x474) |= 0x400;
+    UpdateRpHAnim();
+    void* clump4f4 = *(void**)(p + 0x4f4);
+    if (!gB_c0fd7d_6029 && clump4f4 && m_playerData && m_weapons[m_currentWeaponSlot].type == 0x26) {
+        char* f = (char*)GetFrameByName_6029(clump4f4, "minigun2");
+        if (f) {
+            float a = (float)(*(float*)(m_playerData + 0x64) * gTimeStep_6029 * 180.0 / 3.1415927410125732);
+            RwMatrixRotate_6029(f + 0x10, &gAxisX_9456dc_6029, a, 1);
+        }
+    }
+    if ((m_flags & 0x80) && gW_c0f6e8_6029) {
+        char task2bd = 0, inCarTask = 0;
+        char* t2bd = 0;
+        CTaskMgr_6029* tm = (CTaskMgr_6029*)((char*)m_intelligence + 4);
+        if (*(unsigned*)(p + 0x46c) & 0x100) {
+            if (tm->FindTaskByType(0x2c0))
+                inCarTask = 1;
+            else if (((CTaskMgr_6029*)((char*)m_intelligence + 4))->FindTaskByType(0x2bf))
+                inCarTask = 1;
+        } else {
+            t2bd = (char*)tm->FindTaskByType(0x2bd);
+            if (t2bd)
+                task2bd = 1;
+        }
+        bool realTime = gFx_6029.GetFxQuality() == 3 || (gFx_6029.GetFxQuality() == 2 && *(int*)(p + 0x598) == 0);
+        bool doStatic = true;
+        if (realTime) {
+            CVector b;
+            GetBonePosition_600510(&b, 0, false);
+            CVector* c = Pos_6029(&gCamera_6029);
+            float d2 = (b.y - c->y) * (b.y - c->y) + (b.x - c->x) * (b.x - c->x);
+            if (gF_cdb32c_6029 < d2 || (field_40 & 0x100)) {
+                doStatic = false;
+            } else {
+                char bl = 1;
+                if (*(unsigned*)(p + 0x46c) & 0x100) {
+                    bl = 0;
+                    char* v = *(char**)(p + 0x58c);
+                    if (v) {
+                        int k = *(int*)(v + 0x594);
+                        if (k == 10 || k == 9 || k == 2)
+                            bl = 1;
+                    }
+                }
+                if (task2bd) {
+                    bl = 0;
+                    char* v = *(char**)(t2bd + 0xc);
+                    if (v) {
+                        int k = *(int*)(v + 0x594);
+                        if (k == 10 || k == 9 || k == 2)
+                            bl = 1;
+                    }
+                }
+                GetBonePosition_600510(&b, 3, false);
+                bool sel;
+                if (Func_5fbea0() && !(Pos_6029(this)->z - 0.20000000298023224 > b.z))
+                    sel = bl != 0;
+                else
+                    sel = (*(unsigned*)(p + 0x46c) & 0x4000000) != 0;
+                if (!sel) {
+                    doStatic = false;
+                } else {
+                    gRealTimeShadows_6029.DoShadowThisFrame(p);
+                    if (field_134)
+                        doStatic = false;
+                }
+            }
+        }
+        if (doStatic && (!(*(unsigned*)(p + 0x46c) & 0x100) || inCarTask)) {
+            int i = gI_c0d064_6029;
+            Func_747290_6029((CEntity*)this, gF_c0d0a8_6029[i], gF_c0d068_6029[i], gF_c0d1a8_6029[i], gF_c0d168_6029[i],
+                             gF_c0d128_6029[i], gF_c0d0e8_6029[i]);
+        }
+    }
+    if (*(short*)(p + 0x22) == 0) {
+        Func_5fb660_6029(m_rwObject);
+        m_flags |= 0x800000;
+    }
+    void* hier = GetAnimHierarchyFromSkinClump_6029(m_rwObject);
+    float wobble = 1.0f;
+    char nearBlast = 0, onBoat = 0;
+    if (*(int*)(p + 0x598) == 0 || *(int*)(p + 0x598) == 1) {
+        CVector pos = *Pos_6029(this);
+        if (Func_75efd0_6029(pos.x, pos.y, pos.z, &wobble, &wobble) && !Func_7608e0_6029())
+            nearBlast = 1;
+    }
+    if (m_pedState == 0x32) {
+        char* v = *(char**)(p + 0x58c);
+        if (v) {
+            typedef char(__thiscall * Slot39)(char*);
+            if (*(int*)(v + 0x590) == 9 || (*(int*)(v + 0x590) == 0 && (*(Slot39*)(*(char**)v + 0x9c))(v)))
+                onBoat = 1;
+        }
+    }
+    bool vest = false;
+    if (m_playerData) {
+        unsigned a = **(unsigned**)(m_playerData + 4);
+        if (a == HashKeyUpper_6029("vest"))
+            vest = true;
+        else if (**(unsigned**)(m_playerData + 4) == HashKeyUpper_6029("torso"))
+            vest = true;
+    }
+    if (!vest && (nearBlast || onBoat)) {
+        float c = 0.0f;
+        if (onBoat) {
+            char* v = *(char**)(p + 0x58c);
+            float* m = *(float**)(v + 0x14);
+            c = *(float*)(v + 0x48) * m[5] + *(float*)(v + 0x44) * m[4] + *(float*)(v + 0x4c) * m[6];
+        }
+        if (nearBlast) {
+            float d = (float)fabs(wobble - 1.0f);
+            if (c < d)
+                c = d;
+        }
+        CVector s;
+        s.x = RandAround_6029(gF_9441a0_6029, c);
+        s.y = RandAround_6029(gF_9441a0_6029, c);
+        s.z = RandAround_6029(gF_9441a0_6029, c);
+        ScaleBone_6029(hier, 4, &s);
+        s.x = RandAround_6029(gF_9441a4_6029, c);
+        s.y = RandAround_6029(gF_9441a4_6029, c);
+        s.z = RandAround_6029(gF_9441a4_6029, c);
+        ScaleBone_6029(hier, 0x1f, &s);
+        ScaleBone_6029(hier, 0x15, &s);
+        if (onBoat || !((CPedIntel_6029*)m_intelligence)->Func_61d4b0())
+            ScaleBone_6029(hier, 3, &s);
+        s.x = RandAround_6029(gF_9441a8_6029, c);
+        s.y = RandAround_6029(gF_9441a8_6029, c);
+        s.z = RandAround_6029(gF_9441a8_6029, c);
+        ScaleBone_6029(hier, 0x20, &s);
+        ScaleBone_6029(hier, 0x16, &s);
+    }
+    if ((*(unsigned*)(p + 0x46c) & 0x8000) && field_754 == 2) {
+        CVector z0 = {0.0f, 0.0f, 0.0f};
+        ScaleBone_6029(hier, 5, &z0);
+        ScaleBone_6029(hier, 8, &z0);
+        ScaleBone_6029(hier, 6, &z0);
+        ScaleBone_6029(hier, 7, &z0);
+    }
+    CVector axisZ = {0.0f, 0.0f, 1.0f};
+    if (0.0f < field_758) {
+        float a = -(float)sin(field_758) * gF_945090_6029;
+        field_758 = field_758 - *(float*)(p + 0x75c) * gTimeStep_6029;
+        if (*(int*)(p + 0x598) != 0 && *(int*)(p + 0x598) != 1) {
+            RotateBone_6029(hier, 0x12e, &axisZ, a, 1);
+            RotateBone_6029(hier, 0x12d, &axisZ, a, 1);
+        }
+        RotateBone_6029(hier, 0xc9, &axisZ, a, 1);
+    }
+    if (0.0f < gF_d0d090_6029) {
+        float lo = -gF_d0d090_6029, hi = gF_d0d090_6029;
+        float r = (float)(rand() / 32767.0);
+        float a = (float)((float)((hi - lo) * r + lo) * 0.0024999999441206455);
+        static const int bones[] = {0x2a, 0x34, 0x21, 0x17, 0x20, 0x16, 0x2b, 0x35, 0x22, 0x18, 5};
+        for (int k = 0; k < 11; k++)
+            RotateBone_6029(hier, bones[k], &axisZ, a, 2);
+    }
+    if ((*(unsigned*)(p + 0x46c) & 0x8000) && field_754 == 2 && m_pedState != 0x37 && !(field_478 & 0x20)
+        && (gFrameCounter_6029 & 7) > 3) {
+        void* h = GetAnimHierarchyFromSkinClump_6029(m_rwObject);
+        int i = RpHAnimIDGetIndex_6029(h, 5);
+        float* bm = (float*)(RpHAnimHierarchyGetMatrixArray_6029(h) + i * 0x40);
+        CVector bp = {bm[12], bm[13], bm[14]};
+        float* m = (float*)m_matrix;
+        CVector dir;
+        dir.y = (float)(m[9] * 0.6000000238418579);
+        dir.z = (float)(m[10] * 0.6000000238418579);
+        dir.x = (float)(0.6000000238418579 * m[8]);
+        gFx_6029.AddBlood(&bp, &dir, 0x10, field_12c);
+    }
+    if (0.30000001192092896 < gF_d0d074_6029 && gF_bfc5a0_6029 > 15.0 && !(*(unsigned*)(p + 0x46c) & 0x100)
+        && !gI_bffbe4_6029 && Pos_6029(this)->z < 900.0 && !Func_7608d0_6029()) {
+        CVector* c = Pos_6029(&gCamera_6029);
+        CVector* me = Pos_6029(this);
+        CVector d = {c->x - me->x, c->y - me->y, c->z - me->z};
+        if (d.Magnitude() < 25.0) {
+            char* mi = gModelInfos_6029[*(short*)(p + 0x22)];
+            ((CPedModelInfo_6029*)mi)->Func_4d13b0((int)m_rwObject);
+            char* col = *(char**)(mi + 0x34);
+            bool still = true;
+            CVector sp = *FindPlayerSpeed_6029(-1);
+            if (fabs(sp.x) > 0.05000000074505806 || fabs(sp.y) > 0.05000000074505806 || m_pedState == 0x2a
+                || m_pedState == 0x36 || m_pedState == 0x37 || m_pedState == 0x10 || m_pedState == 0x11
+                || !((CPedP_6029*)this)->Func_60bfd0(0.3f) || GetAnimAssoc_6029(m_rwObject, 10))
+                still = false;
+            short* cd = *(short**)(col + 0x2c);
+            if (still && *cd > 0) {
+                int n = *cd;
+                for (int k = 0; k < n; k++) {
+                    char* sph = *(char**)(cd + 4) + k * 0x14;
+                    unsigned char piece = (unsigned char)sph[0x11];
+                    if (piece < 5 || (piece > 6 && piece != 9))
+                        continue;
+                    CFxPrtMult_6029 mult;
+                    mult.Init(1.0f, 1.0f, 1.0f, 0.35f, 0.01f, 0.0f, 0.03f);
+                    CVector pp = {*(float*)sph, *(float*)(sph + 4), *(float*)(sph + 8)};
+                    pp.x = GetRandomNumberInRange_6029(-0.08f, 0.08f) + pp.x;
+                    pp.y = GetRandomNumberInRange_6029(-0.08f, 0.08f) + pp.y;
+                    pp.z = (float)(*(float*)(sph + 0xc) * 0.75 + pp.z);
+                    CVector vel = {(float)(sp.x * 50.0), (float)(sp.y * 50.0), (float)(50.0 * sp.z)};
+                    gFxSys_b12610_6029->AddParticle(&pp, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+                }
+            }
+        }
+    }
+    if (m_playerData && m_playerData[0x8c] > 0 && (unsigned char)m_playerData[0x8e] < 0x1e) {
+        CFxPrtMult_6029 mult;
+        mult.Init(1.0f, 1.0f, 1.0f, 0.2f, 0.15f, 0.0f, 0.1f);
+        CVector pp = *Pos_6029(this);
+        pp.x = (float)((float)(rand() / 32767.0) * 0.6000000238418579 - 0.30000001192092896) + pp.x;
+        pp.y = (float)((float)(rand() / 32767.0) * 0.6000000238418579 - 0.30000001192092896) + pp.y;
+        pp.z = (float)((float)(rand() / 32767.0) * 1.0000000149011612 - 0.800000011920929) + pp.z;
+        CVector vel = {0.0f, 0.0f, 0.0f};
+        mult.a = (float)(m_playerData[0x8c] / 100.0 * mult.a);
+        gFxSys_b12618_6029->AddParticle(&pp, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+    }
+    if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
+        field_12c = *(float*)(*(char**)(p + 0x58c) + 0x12c);
+}
 
 struct CRwEngine_603 {
     char pad_0[0x20];

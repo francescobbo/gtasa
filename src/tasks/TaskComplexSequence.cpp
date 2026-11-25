@@ -17,6 +17,18 @@ CTaskComplexSequence::CTaskComplexSequence() {
 // 0x654f80
 bool CTaskComplexSequence::Vfunc6(void* a, int b, void* c) { return field_8->Vfunc6(a, b, c); }
 
+// 0x654f90
+void CTaskComplexSequence::Func_654f90() {
+    for (int i = 0; i < 8; i++) {
+        if (tasks[i])
+            delete tasks[i];
+        tasks[i] = 0;
+    }
+    field_c = 0;
+    field_30 = 0;
+    field_34 = 0;
+}
+
 // 0x654fd0
 int CTaskComplexSequence::GetTaskType() { return 244; }
 

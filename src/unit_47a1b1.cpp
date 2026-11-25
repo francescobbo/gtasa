@@ -1265,6 +1265,12 @@ char CRunningScript::ProcessCommands400To499(int command) {
         if (missionCleanup)
             gMissionCleanup_b3.Remove(gScriptParams[0], 1);
         return 0;
+    case 0x1c4: // mark object as no longer needed
+        CollectParameters(1);
+        ReleaseMissionObject_1c4(gObjPool_b3->AtHandle(gScriptParams[0]));
+        if (missionCleanup)
+            gMissionCleanup_b3.Remove(gScriptParams[0], 3);
+        return 0;
     case 0x1c5: // don't remove char (out of the mission cleanup)
         CollectParameters(1);
         gMissionCleanup_b3.Remove(gScriptParams[0], 2);

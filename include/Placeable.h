@@ -432,6 +432,7 @@ public:
     int Func_6025c0(int a0);          // 0x6025c0
     void Func_602660(int type);       // 0x602660 makes the weapon type's slot current
     void Func_602710();               // 0x602710 all weapons removed
+    void Func_602990();               // 0x602990 per-frame pre-render (slot 17's body)
     int Func_602910();                // 0x602910
     unsigned char Func_602970();      // 0x602970 the current weapon's skill
     void Func_603e00(float a0);       // 0x603e00

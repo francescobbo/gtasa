@@ -453,6 +453,109 @@ bool CTaskSimpleLand::Vfunc7(void* p) {
 
 // 0x6a96b0 target: ??_GCTaskComplexJump@@UAEPAXI@Z
 
+void* GetAnimHierarchyFromSkinClump_6ab(void* clump);   // 0x761890
+char* RpHAnimHierarchyGetMatrixArray_6ab(void* h);      // 0x7f9920
+void* RwMatrixTranslate_6ab(void* m, const CVector* v, int op);           // 0x826c70
+void* RwMatrixRotate_6ab(void* m, const CVector* axis, float angle, int op); // 0x8267f0
+void* RwFrameUpdateObjects_6ab(void* f);                // 0x825120
+void* RpClumpRender_6ab(void* clump);                   // 0x77e310
+void* GetFrameFromName_6ab(void* clump, const char* name); // 0x4cf460
+struct CFx_6ab { void Func_4b1a10(); };                 // 0x4b1a10 (the fx system's kill)
+extern CVector g_948e50_6ab;                            // 0x948e50 jet pack offset from the bone
+extern CVector g_948e5c_6ab;                            // 0x948e5c its rotation axis
+extern CVector g_9456dc_6ab;                            // 0x9456dc an axis
+extern CVector g_9456e8_6ab;                            // 0x9456e8 an axis
+extern char g_str_jetball1_8bb860[];                    // 0x8bb860 "jetball1"
+extern char g_str_jetball2_8bb854[];                    // 0x8bb854 "jetball2"
+extern float g_949064_6ab;                              // 0x949064 0.2
+extern float g_949060_6ab;                              // 0x949060 10
+extern float g_94905c_6ab;                              // 0x94905c 79.58
+extern unsigned g_c0fd74_6ab;                           // 0xc0fd74 game time (ms)
+struct CJetPackRender_6ab {                             // CTaskSimpleJetPack as rendered (raw offsets)
+    void Func_6a70c0(CPed* ped);                        // 0x6a70c0
+    void Func_6ab620(CPed* ped);
+};
+// one jet ball frame turned: idle (+0xd) by the time's sine / cosine, else by +0x14 (degrees, plus or
+// minus the lean) clamped to +-90 and +0x10 * 45 clamped to one side of 0; its position kept
+static void JetBall_6ab(char* t, void* clump, const char* name, float lean, bool second) {
+    char* f = (char*)GetFrameFromName_6ab(clump, name);
+    if (!f)
+        return;
+    char* m = f + 0x10;
+    int px = *(int*)(m + 0x30), py = *(int*)(m + 0x34), pz = *(int*)(m + 0x38);
+    float a, b;
+    if (t[0xd]) {
+        float tm = (float)g_c0fd74_6ab / g_94905c_6ab;
+        a = (float)sin(tm);
+        a = (float)(a * (second ? -45.0 : 45.0));
+        b = (float)cos(tm);
+        b = (float)(b * 45.0);
+    } else {
+        float x = second ? (float)(*(float*)(t + 0x14) * 180.0 / 3.1415927410125732 - lean)
+                         : (float)(*(float*)(t + 0x14) * 180.0 / 3.1415927410125732 + lean);
+        if (x > 90.0)
+            x = 90.0f;
+        if (x < -90.0)
+            x = -90.0f;
+        a = x;
+        float y = (float)(*(float*)(t + 0x10) * 45.0);
+        if (second ? y > 0.0 : y < 0.0)
+            y = 0.0f;
+        b = y;
+    }
+    RwMatrixRotate_6ab(m, &g_9456dc_6ab, a, 0);
+    RwMatrixRotate_6ab(m, &g_9456e8_6ab, b, 1);
+    *(int*)(m + 0x30) = px;
+    *(int*)(m + 0x34) = py;
+    *(int*)(m + 0x38) = pz;
+}
+// the jet pack clump (+0x40) at the ped's bone 3 (offset, turned 90 degrees), its jet balls leaning by the
+// heading change (clamped to 0.2 rad, scaled by 10), rendered; then 0x6a70c0; without a clump or when
+// finished (+0x8) the two fx systems (+0x64, +0x68) are killed; +0x3c keeps the heading
+// behavioural (the original inlines both jet balls)
+// 0x6ab620
+void CJetPackRender_6ab::Func_6ab620(CPed* ped) {
+    char* t = (char*)this;
+    void* clump = *(void**)(t + 0x40);
+    if (!clump || t[8]) {
+        if (*(CFx_6ab**)(t + 0x64)) {
+            (*(CFx_6ab**)(t + 0x64))->Func_4b1a10();
+            *(void**)(t + 0x64) = 0;
+        }
+        if (*(CFx_6ab**)(t + 0x68)) {
+            (*(CFx_6ab**)(t + 0x68))->Func_4b1a10();
+            *(void**)(t + 0x68) = 0;
+        }
+        *(float*)(t + 0x3c) = ped->field_558;
+        return;
+    }
+    void* h = GetAnimHierarchyFromSkinClump_6ab(ped->m_rwObject);
+    char* mats = RpHAnimHierarchyGetMatrixArray_6ab(h);
+    char* frame = *(char**)((char*)clump + 4);
+    memcpy(frame + 0x10, mats + 0xc0, 0x40);
+    RwMatrixTranslate_6ab(frame + 0x10, &g_948e50_6ab, 1);
+    RwMatrixRotate_6ab(frame + 0x10, &g_948e5c_6ab, 90.0f, 1);
+    float cur = *(float*)(t + 0x3c);
+    float hd = ped->field_55c;
+    if (hd > cur + 3.1415927410125732)
+        hd = (float)(hd - 6.2831854820251465);
+    else if (hd < cur - 3.1415927410125732)
+        hd = (float)(hd + 6.2831854820251465);
+    float d = hd - cur;
+    float lim = g_949064_6ab;
+    if (d > lim)
+        d = lim;
+    else if (d < -lim)
+        d = -lim;
+    float lean = (float)(d * 180.0 / 3.1415927410125732 * g_949060_6ab);
+    JetBall_6ab(t, clump, g_str_jetball1_8bb860, lean, false);
+    JetBall_6ab(t, *(void**)(t + 0x40), g_str_jetball2_8bb854, lean, true);
+    RwFrameUpdateObjects_6ab(frame);
+    RpClumpRender_6ab(*(void**)(t + 0x40));
+    Func_6a70c0(ped);
+    *(float*)(t + 0x3c) = ped->field_558;
+}
+
 // 0x6aba00 target: ??_GCTaskComplexStuckInAir@@UAEPAXI@Z
 
 // 0x6aba30

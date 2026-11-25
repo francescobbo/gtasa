@@ -50,6 +50,8 @@ struct CPlayerPedP_627 {
     float Func_627570(int a);                // 0x627570
     void Func_627780();
     void Func_629410(CVector* target);
+    void Func_629740(bool on);
+    void Func_6298c0(bool on);
 };
 extern unsigned g_c0fd74_627;                // 0xc0fd74: game time (ms)
 extern char  g_9e0c9f_627;                   // 0x9e0c9f
@@ -219,6 +221,56 @@ extern float g_c0fd58_629e;                            // 0xc0fd58
 extern void* gVtbl_CEventPlayerCommandToGroupAttack_8b739c[]; // 0x8b739c
 extern void* gVtbl_CEventPlayerCommandToGroupGather_8b7e6c[]; // 0x8b7e6c
 extern char gGroupUsed_c96784[];                       // 0xc96784 (stride 0x2d4)
+// player data +0x34 flag 0x200 set / cleared; set (without 0x400) makes the player's group active
+// (allocator 5) with a gather command when the attack command test (0x4b3c90) allows it
+// behavioural (the original has an EH frame)
+// 0x629740
+void CPlayerPedP_627::Func_629740(bool on) {
+    char* b = (char*)this;
+    if (!on) {
+        *(unsigned*)(*(char**)(b + 0x480) + 0x34) &= ~0x200u;
+        return;
+    }
+    *(unsigned*)(*(char**)(b + 0x480) + 0x34) |= 0x200;
+    char* data = *(char**)(b + 0x480);
+    if (*(unsigned*)(data + 0x34) & 0x400)
+        return;
+    gGroupUsed_c96784[*(int*)(data + 0x38) * 0x2d4] = 1;
+    ((CPedGroupIntel_629e*)(gPedGroups_c96780[*(int*)(*(char**)(b + 0x480) + 0x38)] + 0x30))->SetDefaultTaskAllocatorType(5);
+    CEventCmd_629e ev;
+    ev.Construct(0, 0);
+    *(void***)ev.b = gVtbl_CEventPlayerCommandToGroupAttack_8b739c;
+    ev.Func_4bd620(gPedGroups_c96780[*(int*)(*(char**)(b + 0x480) + 0x38)]);
+    if (ev.Func_4b3c90()) {
+        CEventCmd_629e* e = (CEventCmd_629e*)EventNew_629e(0x1c);
+        if (e) {
+            e->Construct(2, 0);
+            *(void***)e->b = gVtbl_CEventPlayerCommandToGroupGather_8b7e6c;
+        }
+        *(short*)(e->b + 0xe) = *(short*)(ev.b + 0xe);
+        CEventGroupEv_629e ge;
+        ge.Construct(this, e);
+        ((CPedGroupEv_629e*)(gPedGroups_c96780[*(int*)(*(char**)(b + 0x480) + 0x38)] + 0x30))->Func_612ef0(&ge);
+        ge.Destruct();
+    }
+    *(void***)ev.b = gVtbl_CEventPlayerCommandToGroupAttack_8b739c;
+    ev.Destruct();
+}
+
+// player data +0x34 flag 0x400 set / cleared; set (without 0x200) makes the player's group inactive
+// 0x6298c0
+void CPlayerPedP_627::Func_6298c0(bool on) {
+    CPlayerPed* p = (CPlayerPed*)this;
+    if (on) {
+        *(unsigned*)(p->m_playerData + 0x34) |= 0x400;
+        if (!(*(unsigned*)(p->m_playerData + 0x34) & 0x200)) {
+            gGroupUsed_c96784[*(int*)(p->m_playerData + 0x38) * 0x2d4] = 0;
+            ((CPedGroupIntel_629e*)(gPedGroups_c96780[*(int*)(p->m_playerData + 0x38)] + 0x30))->SetDefaultTaskAllocatorType(5);
+        }
+    } else
+        *(unsigned*)(p->m_playerData + 0x34) &= ~0x400u;
+}
+
 // player ped initial state: flags, ped state 1, player on-foot task, secondary task 3, and (not
 // a group member, no flag 0x400) its ped group made active with a gather command.
 // behavioural (the original has an EH frame)

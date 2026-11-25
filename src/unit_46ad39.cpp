@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Vector.h"
 #include "Task.h"
 #include <stdio.h>
 #include <string.h>
@@ -90,6 +91,7 @@ struct CSprite2d_46d {
 };
 struct CRGBA_46d {
     CRGBA_46d* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
+    unsigned char r, g, b, a; // Set writes all four: without them the object was 1 byte and Set overran the stack
 };
 struct CStoredScripts_46d {
     CStoredScripts_46d(); // 0x46a180
@@ -431,7 +433,7 @@ struct CEntity_46e2 {
     bool IsWithinArea(float x1, float y1, float x2, float y2);                     // 0x5601c0
     bool IsWithinArea3D(float x1, float y1, float z1, float x2, float y2, float z2); // 0x560290
 };
-struct CVec_46e2 { float x, y, z; };
+typedef CVector CVec_46e2;
 struct CText_46e2 { char* Get(const char* key); };   // 0x6cda20
 extern CText_46e2 gText_46e2;                         // 0x949960
 void PrintNow_46e2(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
@@ -743,6 +745,437 @@ char CRunningScript::ProcessCommands100To199(int command) {
     if (label != 0x46d17d)
         gta_missing_at(label, "ProcessCommands100To199 case");
     return -1;
+}
+
+struct CDecisionMakers_46d {
+    CDecisionMakers_46d(); // 0x46a180
+    char d[0xf1c0];
+};
+extern CDecisionMakers_46d* gDecisionMakers_c97e78; // 0xc97e78
+// the decision makers, created on first use
+// 0x46d320
+CDecisionMakers_46d* GetDecisionMakers_46d320() {
+    if (!gDecisionMakers_c97e78)
+        gDecisionMakers_c97e78 = new CDecisionMakers_46d;
+    return gDecisionMakers_c97e78;
+}
+
+// mission cleanup (0x4b entries of type, handle): the game state a mission may have changed reset
+// (fade back in, wanted / traffic / camera / hud / pad / player state), then every registered
+// entity released by type, and the ped-type relationships 24..31 cleared
+struct CMissionCleanup_46d {
+    struct Entry {
+        char type;
+        int handle;
+    } e[0x4b];
+    void Process();
+    void Remove(int handle, char type); // 0x46a570
+};
+struct CCamera_46d3 {
+    void Fade(float seconds, short direction); // 0x5172f0
+    void Func_5188d0();                        // 0x5188d0
+    void Func_519b00();                        // 0x519b00
+    void Func_519710(void* ped);               // 0x519710
+    void Func_5180a0();                        // 0x5180a0
+};
+extern CCamera_46d3 gCamera_46d3;  // 0xbfc448
+struct CPaths_46d3 {
+    void Func_451680(); // 0x451680
+    void Func_450d00(); // 0x450d00
+    void Func_450cb0(); // 0x450cb0
+};
+extern CPaths_46d3 gPaths_46d3; // 0x9e6a90
+struct CAudio_46d3 {
+    void Func_513490(int slot); // 0x513490
+};
+extern CAudio_46d3 gAudio_46d3; // 0x93c998
+struct CGroup_46d3 {
+    void SetDefaultTaskAllocatorType(int t); // 0x617720
+    void Func_612d90(int a);                 // 0x612d90
+};
+struct CPed_46d3 {
+    void Func_629740(int a); // 0x629740
+    void Func_6298c0(int a); // 0x6298c0
+    void Func_627140();      // 0x627140
+    void Func_60bc90();      // 0x60bc90
+    void Func_60bcb0();      // 0x60bcb0
+};
+struct CPad_46d3 {
+    void Func_550470(int a); // 0x550470
+};
+struct CTask_46d3 {
+    void Func_656ee0(char* ped); // 0x656ee0
+};
+struct CTaskMgr_46d3 {
+    char* Func_6ad990(int a, int b); // 0x6ad990
+};
+struct CUnk_bff250_46d3 {
+    void Func_5495e0(); // 0x5495e0
+};
+extern CUnk_bff250_46d3 g_bff250_46d3; // 0xbff250
+struct CPlayerInfo_46d3 {
+    void Func_561590(char on, float radius); // 0x561590
+};
+extern CPlayerInfo_46d3 gPlayers_46d3; // 0xc100d0
+struct CFx_46d3 {
+    void Func_4b1a10(); // 0x4b1a10
+};
+struct CSequence_46d3 {
+    void Func_654f90(); // 0x654f90
+};
+char* GetPad_46d3(int i);                 // 0x550530
+void Func_706060_46d3(char a0);           // 0x706060
+void Func_706e20_46d3();                  // 0x706e20
+void Func_701af0_46d3(char on);           // 0x701af0
+void Func_585ee0_46d3(bool off);          // 0x585ee0
+void Func_446f00_46d3();                  // 0x446f00
+void Func_44bb30_46d3(char a0);           // 0x44bb30
+char* FindPlayerWanted_46d3(int i);       // 0x560f00
+void Func_45b550_46d3();                  // 0x45b550
+void Func_4658a0_46d3();                  // 0x4658a0
+void Func_407fb0_46d3(char a0);           // 0x407fb0
+void Func_45e7a0_46d3();                  // 0x45e7a0
+void Func_740290_46d3();                  // 0x740290
+void Func_578940_46d3(char a0);           // 0x578940
+void Func_75cb70_46d3();                  // 0x75cb70
+void Func_40c440_46d3(int slot);          // 0x40c440
+int  Func_46f730_46d3();                  // 0x46f730
+void Func_74ec70_46d3(char a0);           // 0x74ec70
+void ResetGameLogicState_46d3(char keep); // 0x4441f0
+char* FindPlayerPed_46d3(int player);     // 0x560ee0
+void Func_465150_46d3();                  // 0x465150
+void Func_594cb0_46d3(const char* text, int a, int b, int c); // 0x594cb0
+void Func_48bba0_46d3(char* veh);         // 0x48bba0
+void Func_48b840_46d3(char* ped);         // 0x48b840
+void Func_48bbe0_46d3(char* o);           // 0x48bbe0
+int  GetScriptThingIndex_46d3(int handle, unsigned char type); // 0x488d00
+void Func_498980_46d3(int h);             // 0x498980
+void Func_624030_46d3(int i);             // 0x624030
+void Func_617430_46d3(int group);         // 0x617430
+void Func_498b20_46d3(int h);             // 0x498b20
+void Func_4990c0_46d3(int h);             // 0x4990c0
+void Func_46ab90_46d3();                  // 0x46ab90
+int  Func_6251d0_46d3(int a0);            // 0x6251d0
+void Func_6253b0_46d3(int a, int b, int c); // 0x6253b0
+void Func_6253e0_46d3(int a, int b);      // 0x6253e0
+struct CPool_46d3 { char* objects; signed char* flags; };
+extern CPool_46d3* gPedPool_46d3;         // 0xc018a8
+extern CPool_46d3* gVehiclePool_46d3;     // 0xc018ac
+extern CPool_46d3* gObjectPool_46d3;      // 0xc018b4
+extern char g_abb8f7_46d3;  // 0xabb8f7
+extern char g_c101ac_46d3;  // 0xc101ac
+extern char g_9e2631_46d3;  // 0x9e2631
+extern char g_9e2630_46d3;  // 0x9e2630
+extern char g_9e2633_46d3;  // 0x9e2633
+extern float g_945cb0_46d3; // 0x945cb0
+extern float g_9141a4_46d3; // 0x9141a4
+extern int g_945cb4_46d3;   // 0x945cb4
+extern char g_c9d00a_46d3;  // 0xc9d00a
+extern char g_c9d00b_46d3;  // 0xc9d00b
+extern char g_c9d00c_46d3;  // 0xc9d00c
+extern char g_9e3a75_46d3;  // 0x9e3a75
+extern char g_d13785_46d3;  // 0xd13785
+extern char g_bffc44_46d3;  // 0xbffc44
+extern char g_c41b12_46d3;  // 0xc41b12
+extern char g_9435be_46d3;  // 0x9435be
+extern int g_bfc48e_46d3;   // 0xbfc48e
+extern int g_bfc492_46d3;   // 0xbfc492
+extern char g_bfc48d_46d3;  // 0xbfc48d
+extern char g_bfd138_46d3;  // 0xbfd138
+extern float g_93f200_46d3; // 0x93f200
+extern char g_bfc061_46d3;  // 0xbfc061
+extern char g_9e2306_46d3;  // 0x9e2306
+extern int g_abbe14_46d3;   // 0xabbe14
+extern char g_ce94e9_46d3;  // 0xce94e9
+extern char g_ce94ea_46d3;  // 0xce94ea
+extern char g_9e2212_46d3;  // 0x9e2212
+extern int g_bffbe4_46d3;   // 0xbffbe4
+extern int g_bffbb0_46d3;   // 0xbffbb0
+extern int g_abbe10_46d3;   // 0xabbe10
+extern char g_95c796_46d3;  // 0x95c796
+extern short g_c36300_46d3; // 0xc36300
+extern char g_c35528_46d3;  // 0xc35528
+extern char g_c354d2_46d3;  // 0xc354d2
+extern char g_c354bb_46d3;  // 0xc354bb
+extern char g_c354d3_46d3;  // 0xc354d3
+extern char g_c3396c_46d3;  // 0xc3396c
+extern char g_abbe23_46d3;  // 0xabbe23
+extern char g_abbe22_46d3;  // 0xabbe22
+extern char g_abbe21_46d3;  // 0xabbe21
+extern float g_abbe1c_46d3; // 0xabbe1c
+extern float g_abbe18_46d3; // 0xabbe18
+extern short g_abc4d0_46d3; // 0xabc4d0
+extern char g_abbe20_46d3;  // 0xabbe20
+extern char g_abb9ff_46d3;  // 0xabb9ff
+extern char g_abb9fe_46d3;  // 0xabb9fe
+extern char g_abb9fb_46d3;  // 0xabb9fb
+extern char g_c0fed1_46d3;  // 0xc0fed1
+extern char g_abbe37_46d3;  // 0xabbe37
+extern short g_abc4d4_46d3; // 0xabc4d4
+extern char g_abb8f6_46d3;  // 0xabb8f6
+extern char g_abb8eb_46d3;  // 0xabb8eb
+extern char* gPlayerPed_c100d0_46d3;      // 0xc100d0 (player 0's ped)
+extern float g_c967ac_46d3;               // 0xc967ac (+ group * 0x2d4)
+extern char gGroups_c967b0_46d3[][0x2d4]; // 0xc967b0
+extern short g_c10115_46d3; // 0xc10115
+extern char g_c10223_46d3;  // 0xc10223
+extern char g_cb92d0_46d3;  // 0xcb92d0
+extern char g_cb92d1_46d3;  // 0xcb92d1
+extern char g_9e2307_46d3;  // 0x9e2307
+extern char g_abbe25_46d3;  // 0xabbe25
+extern int g_abbe44_46d3;   // 0xabbe44
+extern char g_abbe36_46d3;  // 0xabbe36
+extern int g_ac029c_46d3[6][2];      // 0xac029c
+extern char g_b08408_46d3[16][0x24]; // 0xb08408
+extern char g_940296_46d3;  // 0x940296
+extern float g_9158a4_46d3; // 0x9158a4
+extern char g_cb92e8_46d3;  // 0xcb92e8
+extern float g_9409e8_46d3; // 0x9409e8
+extern char g_abbe28_46d3;  // 0xabbe28
+extern unsigned char gCurrentPlayer_46d3;   // 0xc100bc
+extern char gPlayerInfos_46d3[][0x190];     // 0xc100d0
+extern char* gScriptFx_abbaa4_46d3[][2];    // 0xabbaa4 (8-byte records, the fx system first)
+extern char gSequences_ca5108_46d3[][0x40]; // 0xca5108
+extern char g_ca50c0_46d3[];    // 0xca50c0
+extern char g_abb8f8_46d3[][4]; // 0xabb8f8
+extern char g_cc6090_46d3[];    // 0xcc6090
+static char* AtHandle_46d3(CPool_46d3* pool, int h, int size) {
+    int i = h >> 8;
+    if (pool->flags[i] != (char)h)
+        return 0;
+    return pool->objects + i * size;
+}
+// 0x46d390
+void CMissionCleanup_46d::Process() {
+    if (g_abb8f7_46d3) {
+        char s = g_c101ac_46d3;
+        g_abb8f7_46d3 = 0;
+        if (s != 2 && s != 1)
+            gCamera_46d3.Fade(0.5f, 1);
+    }
+    *(unsigned short*)(GetPad_46d3(0) + 0x10e) &= 0xffdf;
+    Func_706060_46d3(0);
+    Func_706e20_46d3();
+    Func_701af0_46d3(1);
+    g_945cb0_46d3 = 1.0f;
+    g_9141a4_46d3 = 1.0f;
+    if (g_9e2631_46d3) {
+        g_9e2631_46d3 = 0;
+        Func_585ee0_46d3(g_9e2630_46d3 == 0);
+    }
+    g_945cb4_46d3 = -1;
+    g_9e2633_46d3 = 0;
+    Func_446f00_46d3();
+    g_c9d00a_46d3 = 0;
+    g_c9d00b_46d3 = 0;
+    g_c9d00c_46d3 = 0;
+    g_9e3a75_46d3 = 0;
+    Func_44bb30_46d3(1);
+    g_d13785_46d3 = 0;
+    *(float*)(FindPlayerWanted_46d3(-1) + 0x14) = 1.0f;
+    Func_45b550_46d3();
+    Func_4658a0_46d3();
+    Func_407fb0_46d3(0);
+    g_bffc44_46d3 = 1;
+    g_c41b12_46d3 = 0;
+    g_9435be_46d3 = 1;
+    gPaths_46d3.Func_451680();
+    gPaths_46d3.Func_450d00();
+    gPaths_46d3.Func_450cb0();
+    Func_45e7a0_46d3();
+    gCamera_46d3.Func_5188d0();
+    g_bfc48e_46d3 = 0x310032;
+    g_bfc492_46d3 = 0x300003;
+    g_bfc48d_46d3 = 0;
+    g_bfd138_46d3 = 0;
+    gCamera_46d3.Func_519b00();
+    gCamera_46d3.Func_519710(0);
+    g_93f200_46d3 = 1.0f;
+    g_bfc061_46d3 = 0;
+    g_9e2306_46d3 = 0;
+    g_abbe14_46d3 = 0;
+    g_ce94e9_46d3 = 0;
+    g_ce94ea_46d3 = 0;
+    Func_740290_46d3();
+    g_9e2212_46d3 = 0;
+    if (!g_bffbe4_46d3)
+        Func_578940_46d3(0);
+    for (unsigned short i = 0; i < 4; i++)
+        gAudio_46d3.Func_513490(i);
+    Func_75cb70_46d3();
+    g_bffbb0_46d3 = 99999;
+    for (int i = 0; i < 10; i++)
+        Func_40c440_46d3(i);
+    Func_46f730_46d3();
+    g_abbe10_46d3 = -1;
+    g_95c796_46d3 = 0;
+    g_c36300_46d3 = -1;
+    g_c35528_46d3 = 0;
+    g_c354d2_46d3 = 0;
+    g_c354bb_46d3 = 0;
+    g_c354d3_46d3 = 0;
+    g_c3396c_46d3 = 0;
+    g_abbe23_46d3 = 0;
+    g_abbe22_46d3 = 0;
+    g_abbe21_46d3 = 0;
+    Func_74ec70_46d3(0);
+    g_abbe1c_46d3 = 0.0f;
+    g_abbe18_46d3 = 0.0f;
+    g_abc4d0_46d3 = 0;
+    g_abbe20_46d3 = 1;
+    g_abb9ff_46d3 = 1;
+    g_abb9fe_46d3 = 1;
+    g_abb9fb_46d3 = 1;
+    g_c0fed1_46d3 = 0;
+    g_abbe37_46d3 = 0;
+    g_abc4d4_46d3 = 0;
+    g_abb8f6_46d3 = 1;
+    g_abb8eb_46d3 = 1;
+    int grp = *(int*)(*(char**)(gPlayerPed_c100d0_46d3 + 0x480) + 0x38);
+    ((CGroup_46d3*)gGroups_c967b0_46d3[grp])->SetDefaultTaskAllocatorType(1);
+    ((CGroup_46d3*)gGroups_c967b0_46d3[grp])->Func_612d90(-1);
+    *(float*)((char*)&g_c967ac_46d3 + grp * 0x2d4) = 120.0f;
+    *(unsigned*)(*(char**)(gPlayerPed_c100d0_46d3 + 0x480) + 0x34) &= ~0x100u;
+    ((CPed_46d3*)gPlayerPed_c100d0_46d3)->Func_629740(0);
+    ((CPed_46d3*)gPlayerPed_c100d0_46d3)->Func_6298c0(0);
+    ((CPed_46d3*)gPlayerPed_c100d0_46d3)->Func_627140();
+    (*(char**)(gPlayerPed_c100d0_46d3 + 0x480))[0x43] = 0x63;
+    *(float*)(gPlayerPed_c100d0_46d3 + 0x734) = 1.0f;
+    g_c10115_46d3 = 1;
+    ((CPed_46d3*)gPlayerPed_c100d0_46d3)->Func_60bc90();
+    ((CPed_46d3*)gPlayerPed_c100d0_46d3)->Func_60bcb0();
+    ((CPad_46d3*)GetPad_46d3(0))->Func_550470(0);
+    for (int k = 0x118; k <= 0x11f; k++)
+        GetPad_46d3(0)[k] = 0;
+    g_c10223_46d3 = 1;
+    char* t = ((CTaskMgr_46d3*)(*(char**)(gPlayerPed_c100d0_46d3 + 0x47c) + 4))->Func_6ad990(3, 0x640);
+    if (t) {
+        typedef int(__thiscall * GetTaskType)(char*);
+        if ((*(GetTaskType*)(*(char**)t + 0x10))(t) == 0x640)
+            ((CTask_46d3*)t)->Func_656ee0(gPlayerPed_c100d0_46d3);
+    }
+    g_cb92d0_46d3 = 0;
+    g_cb92d1_46d3 = 0;
+    ResetGameLogicState_46d3(1);
+    char s2 = g_9e2307_46d3;
+    if (s2 != 2 && s2 != 1 && *(int*)(FindPlayerPed_46d3(-1) + 0x530) != 0x37
+        && *(int*)(FindPlayerPed_46d3(-1) + 0x530) != 0x36)
+        Func_465150_46d3();
+    g_abbe25_46d3 = 0;
+    g_bff250_46d3.Func_5495e0();
+    g_abbe44_46d3 = -1;
+    g_abbe36_46d3 = 1;
+    for (int i = 0; i < 6; i++) {
+        g_ac029c_46d3[i][0] = -1;
+        g_ac029c_46d3[i][1] = 0;
+    }
+    for (int i = 0; i < 16; i++) {
+        char* r = g_b08408_46d3[i];
+        *(int*)r = -1;
+        *(float*)(r + 4) = -5000.0f;
+        *(float*)(r + 8) = -5000.0f;
+        *(float*)(r + 0xc) = -5000.0f;
+        *(int*)(r + 0x10) = -1;
+        *(float*)(r + 0x14) = 0.0f;
+        *(int*)(r + 0x18) = 0;
+        *(int*)(r + 0x1c) = 0;
+        *(short*)(r + 0x20) = 0;
+    }
+    g_940296_46d3 = 1;
+    g_cb92e8_46d3 = 0;
+    g_9158a4_46d3 = -1.0f;
+    g_9409e8_46d3 = 200.0f;
+    if (!g_abbe28_46d3) {
+        if (!*(int*)(gPlayerInfos_46d3[gCurrentPlayer_46d3] + 0xb0))
+            gCamera_46d3.Func_5180a0();
+        char* pd = *(char**)(gPlayerPed_c100d0_46d3 + 0x480);
+        (pd ? *(char**)pd : 0)[0x1e] &= 0xfe;
+        pd = *(char**)(gPlayerPed_c100d0_46d3 + 0x480);
+        (pd ? *(char**)pd : 0)[0x1e] &= 0xfb;
+        gPlayers_46d3.Func_561590(0, 10000.0f);
+        Func_594cb0_46d3(0, 1, 0, 0);
+    }
+    for (int n = 0; n < 0x4b; n++) {
+        Entry* en = &e[n];
+        if (!en->type)
+            continue;
+        int i;
+        switch (en->type) {
+        case 1: {
+            char* v = AtHandle_46d3(gVehiclePool_46d3, en->handle, 0xa18);
+            if (v)
+                Func_48bba0_46d3(v);
+            break;
+        }
+        case 2: {
+            char* p = AtHandle_46d3(gPedPool_46d3, en->handle, 0x7c4);
+            if (p)
+                Func_48b840_46d3(p);
+            break;
+        }
+        case 3: {
+            char* o = AtHandle_46d3(gObjectPool_46d3, en->handle, 0x19c);
+            if (o)
+                Func_48bbe0_46d3(o);
+            break;
+        }
+        case 4: // script fx: killed and freed
+            i = GetScriptThingIndex_46d3(en->handle, 1);
+            if (i >= 0 && gScriptFx_abbaa4_46d3[i][0]) {
+                ((CFx_46d3*)gScriptFx_abbaa4_46d3[i][0])->Func_4b1a10();
+                Func_498980_46d3(en->handle);
+            }
+            break;
+        case 5: // group
+            i = GetScriptThingIndex_46d3(en->handle, 8);
+            if (i >= 0)
+                Func_617430_46d3(i);
+            break;
+        case 7:
+            i = GetScriptThingIndex_46d3(en->handle, 6);
+            if (i >= 0)
+                g_cc6090_46d3[i] = 0;
+            break;
+        case 8: // task sequence: freed now unless in use (then on completion)
+            i = GetScriptThingIndex_46d3(en->handle, 4);
+            if (i >= 0) {
+                char* sq = gSequences_ca5108_46d3[i];
+                if (!*(int*)(sq + 0x3c)) {
+                    sq[0x38] = 0;
+                    ((CSequence_46d3*)sq)->Func_654f90();
+                } else {
+                    sq[0x38] = 1;
+                }
+                g_ca50c0_46d3[i] = 0;
+                g_abb8f8_46d3[i][0] = 0;
+            }
+            break;
+        case 9: // decision maker
+            i = GetScriptThingIndex_46d3(en->handle, 7);
+            if (i >= 0)
+                Func_624030_46d3(i);
+            break;
+        case 11:
+            if (GetScriptThingIndex_46d3(en->handle, 2) >= 0)
+                Func_498b20_46d3(en->handle);
+            break;
+        case 12:
+            if (GetScriptThingIndex_46d3(en->handle, 3) >= 0)
+                Func_4990c0_46d3(en->handle);
+            break;
+        case 13:
+            Func_46ab90_46d3();
+            break;
+        }
+        Remove(en->handle, en->type);
+    }
+    for (int k = 0; k < 24; k++)
+        for (int t2 = 0x18; t2 <= 0x1f; t2++)
+            for (int j = 0; j < 5; j++)
+                Func_6253b0_46d3(j, k, Func_6251d0_46d3(t2));
+    for (int t2 = 0x18; t2 <= 0x1f; t2++)
+        for (int j = 0; j < 5; j++)
+            Func_6253e0_46d3(j, t2);
 }
 
 // CTheScripts::Init: the script space and running scripts reset, main.scm (or the mission pack's

@@ -375,6 +375,17 @@ void CUnk_bff250::Func_549280(float x, float y, float z, float r) {
     }
 }
 
+struct CFireManager_5495 {
+    void Func_5495e0();
+    char fires[0x3c][0x28];
+};
+// every fire's +0 bit 1 cleared
+// 0x5495e0
+void CFireManager_5495::Func_5495e0() {
+    for (int i = 0; i < 0x3c; i++)
+        fires[i][0] &= 0xfd;
+}
+
 // 0x549960
 void Func_549960() {
     unsigned char* c = &g_bfee48_549[(g_c0fd40_549 & 0x1f) * 32 + ((g_c0fd40_549 >> 5) & 0x1f)];
@@ -983,6 +994,15 @@ void Func_54cf20() {
     g_945cb8_54c = 0x19;
 }
 
+// CRC-32 of a string as it is (initial ~0, no final xor); 0x54d090 is the case-insensitive one
+// 0x54d060
+unsigned GetKey_54d060(const char* str) {
+    unsigned h = 0xffffffff;
+    for (; *str; str++)
+        h = (h >> 8) ^ gCrcTable[(unsigned char)*str ^ (h & 0xff)];
+    return h;
+}
+
 // Case-insensitive CRC-32 of a string (initial ~0, no final xor): the GXT key hash.
 // 0x54d090
 unsigned HashKeyUpper(const char* s) {
@@ -1200,6 +1220,10 @@ void Func_766fe0(void* cam);                  // 0x766fe0
 void* RwCameraClear_822b50(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
 void* RwCameraEndUpdate_822990(void* cam);    // 0x822990 (RenderWare)
 int  Func_6372a0(void* cam);                  // 0x6372a0
+extern char gLanguage_54d;                    // 0xc339bc
+// 0x54d740
+bool Func_54d740() { return gLanguage_54d != 0; }
+
 void Sprite2dInitPerFrame();                  // 0x756aa0
 void Func_541b70();                           // 0x541b70
 void Func_761290();                           // 0x761290
@@ -1406,8 +1430,9 @@ void Func_54e2b0() {
         float v = *(float*)(gCams_bfc5bc_54e + gActiveCam_bfc4a1_54e * 0x238 + 0x198);
         float t = v <= 0.0f ? -v : 0.0f;
         float f = *(float*)((char*)gp_ca3da8 + 0x84);
+        float d = (f - n) * (float)((0.25 * k - k) * t + k); // rounded to float before + n (0x54e422)
         RwCameraEndUpdate_54e(gp_ca3da8);
-        RwCameraSetNearClipPlane_54e(gp_ca3da8, (f - n) * (float)((0.25 * k - k) * t + k) + n);
+        RwCameraSetNearClipPlane_54e(gp_ca3da8, d + n);
         RwCameraBeginUpdate_54e(gp_ca3da8);
         Func_7476d0();
         Func_747b60();
@@ -1457,7 +1482,7 @@ struct CFx_54e { void Func_4a4c00(void* cam, bool b); }; // 0x4a4c00
 extern CFx_54e gFx_54e; // 0xb125e0
 extern int  g_bfcd9c_54e;   // 0xbfcd9c
 extern int  g_cb9044_54e;   // 0xcb9044
-extern int  g_b02d9c_54e;   // 0xb02d9c
+extern short g_b02d9c_54e;  // 0xb02d9c (a count; word accesses, 0x54e1b1)
 extern char g_abaa48_54e;   // 0xabaa48
 char* GetPad_54e(int i);            // 0x550530
 char* FindPlayerPed_54e(int player); // 0x560ee0
@@ -1780,7 +1805,7 @@ void Func_54ecc0(int arg) {
         }
         if (menuFrame) {
             Func_734240();
-            float t = (float)tan(gField_94cc04 * 0.008726646192371845);
+            float t = (float)tan((float)(gField_94cc04 * 0.008726646192371845)); // half-angle rounded to float (0x54eef8)
             Func_763d50(gp_ca3da8, 0, t, g_ccef30);
             Func_766fe0(gp_ca3da8);
             RwCameraClear_822b50(gp_ca3da8, g_bfff40, 2);
@@ -2017,6 +2042,14 @@ CControllerState_550010* CStruct_c007e8::Reconcile(CControllerState_550010* out,
     *out = r;
     return out;
 }
+
+struct CPad_5504 {
+    void Func_550470(int a);
+    char pad_0[0x74];
+    int field_74; // +0x74
+};
+// 0x550470
+void CPad_5504::Func_550470(int a) { field_74 = a; }
 
 // &gArr_c007e8[i] (pads, by the WinMain unit's use).
 // 0x550530
