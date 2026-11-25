@@ -5,6 +5,7 @@
 #include <wmsdk.h>
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
+#include "AEWMADecoder.h"
 
 // 0x778660 / 0x778680 (other unit): thin wrappers around malloc / free (second arg unused).
 void* Malloc_778660(size_t size, int hint);
@@ -13,33 +14,6 @@ void  Free_778680(void* p);
 typedef HRESULT(STDMETHODCALLTYPE* tWMCreateSyncReader)(IUnknown*, DWORD, IWMSyncReader**);
 static HMODULE             g_hWMVCore;            // 0xbfb098
 static tWMCreateSyncReader g_pWMCreateSyncReader; // 0xbfb09c
-
-class CAEWMADecoder : public CAEStreamingDecoder {
-public:
-    CAEWMADecoder(CAEDataStream* stream);
-    bool     Initialise();
-    unsigned FillBuffer(void* buf, unsigned size);
-    int      GetStreamLengthMs();
-    int      GetStreamPlayTimeMs();
-    void     SetCursor(unsigned ms);
-    int      GetSampleRate();
-    ~CAEWMADecoder();
-    int      GetStreamID();
-
-    HRESULT     FindAudioStream(IWMProfile* pProfile);
-    static bool LoadLibrary_512720();
-    static void FreeLibrary_5127a0();
-
-    bool           m_bInitialised;         // +0x8
-    QWORD          m_sampleTime;           // +0x10 last GetNextSample time (100 ns)
-    QWORD          m_sampleDuration;       // +0x18
-    unsigned char  m_buffer[0x20000];      // +0x20 leftover sample bytes
-    unsigned       m_bufferedBytes;        // +0x20020
-    WORD           m_streamNum;            // +0x20024
-    int            m_sampleRate;           // +0x20028
-    int            m_lengthMs;             // +0x2002c
-    IWMSyncReader* m_pReader;              // +0x20030
-};
 
 // 0x512320
 CAEWMADecoder::CAEWMADecoder(CAEDataStream* stream) : CAEStreamingDecoder(stream) {

@@ -1,158 +1,154 @@
-// Unit row 0x4fe3e2-0x4fef00 (no RTTI; after CAEStreamingDecoder): thread wrappers of an unknown class.
+// Unit row 0x4fe3e2-0x4fef00 (no RTTI; after CAEStreamingDecoder): the streaming thread object and the
+// stream XOR key (CStreamXorTransform).
 #include <windows.h>
-
-class CThreadOwner_4fe410 { // placeholder name
-public:
-    void Resume();
-    DWORD Wait();
-    HANDLE hThread;   // +0x0, ResumeThread / WaitForSingleObject handle
-    char   pad_4[0xd];
-    bool   field_11;  // +0x11, set when the thread is resumed
-};
-
-// ResumeThread on the handle at +0, marking +0x11.
-// 0x4fe410
-void CThreadOwner_4fe410::Resume() {
-    field_11 = true;
-    ResumeThread(hThread);
-}
-
-// WaitForSingleObject(INFINITE) on the handle at +0.
-// 0x4fe440
-DWORD CThreadOwner_4fe410::Wait() { return WaitForSingleObject(hThread, INFINITE); }
-
-#include "StreamXorTransform.h"
-
-// ---- Stream thread object (+0xe14 of the sound hardware object 0xbd6f60). Fields by offset:
-// +0 thread, +4 id, +8 streaming channel, +0xc track tables, +0x10 ok, +0x11 running,
-// +0x12 request pending (+0x13 user track, +0x14 next is user track, +0x18 track, +0x1c start ms,
-// +0x20 next track, +0x24 flag), +0x15 idle, +0x16 stop request, +0x28..0x34 cached status,
-// +0x38 critical section.
 #include <mmsystem.h>
 #include <dsound.h>
 #include "AEAudioChannel.h"
 #include "AEStreamingDecoder.h"
-class CAEVorbisDecoder : public CAEStreamingDecoder { // see AEVorbisDecoder.cpp
-public:
-    CAEVorbisDecoder(CAEDataStream* stream, bool checkLength); // 0x50e300
-    bool     Initialise();
-    unsigned FillBuffer(void* buf, unsigned size);
-    int      GetStreamLengthMs();
-    int      GetStreamPlayTimeMs();
-    void     SetCursor(unsigned ms);
-    int      GetSampleRate();
-    ~CAEVorbisDecoder();
-    int      GetStreamID();
-    char data_8[0x24];
-};
-class CUnk_4e9ad7 {
+#include "AEVorbisDecoder.h"
+#include "StreamXorTransform.h"
+#include "AEUserTracks.h"
+
+class CUnk_4e9ad7 { // stream pack / track tables (reads AUDIO\CONFIG\STRMPAKS.DAT, TRAKLKUP.DAT; 0x1fa4 bytes)
 public:
     CUnk_4e9ad7* Func_4eb6e0(); // 0x4eb6e0
     bool Func_4eb8f0();         // 0x4eb8f0
     CAEDataStream* Func_4eb9c0(int track); // 0x4eb9c0: open a track's data stream
 };
-// user track decoder
-struct CClass_bfaf34_4fe820 {
-    CAEStreamingDecoder* Func_4ffa40(int track); // 0x4ffa40
-};
-extern CClass_bfaf34_4fe820 gObj_bfaf34_4fe820; // 0xbfaf34
-struct CStreamChannelExtra_4fe820 {              // CAEStreamingChannel members used here
-    void Func_4fd7e0(CAEStreamingDecoder* next); // 0x4fd7e0
-    void Func_4fda20();                          // 0x4fda20
-};
 bool Func_77a0f0();                              // 0x77a0f0: game window active
 unsigned __int64 Func_4e44e0();                  // 0x4e44e0: milliseconds
-struct CClass_e14 { bool Func_4feb60(void* streaming); };
-#define TB(o) (*(unsigned char*)(self + (o)))
-#define TD(o) (*(int*)(self + (o)))
-#define TCH ((CAEStreamingChannel*)TD(8))
-#define TX ((CStreamChannelExtra_4fe820*)TD(8))
 
-static CAEStreamingDecoder* OpenTrack_4fe820(char* self, int track, bool user) {
-    if (user)
-        return gObj_bfaf34_4fe820.Func_4ffa40(track);
-    return new CAEVorbisDecoder(((CUnk_4e9ad7*)TD(0xc))->Func_4eb9c0(track), false);
+// Thread that services the streaming channel and opens the requested tracks (+0xe14 of the sound
+// hardware object 0xbd6f60). No RTTI: placeholder-style name from behaviour.
+class CStreamThread {
+public:
+    void  Resume();                                  // 0x4fe410
+    DWORD Wait();                                    // 0x4fe440
+    bool  Initialise(CAEStreamingChannel* channel);  // 0x4feb60
+    CAEStreamingDecoder* OpenTrack(int track, bool user);
+    void  CacheStatus();
+
+    HANDLE               m_hThread;        // +0x0
+    DWORD                m_nThreadId;      // +0x4
+    CAEStreamingChannel* m_pChannel;       // +0x8
+    CUnk_4e9ad7*         m_pTrackTables;   // +0xc
+    bool                 m_bInitialised;   // +0x10
+    bool                 m_bRunning;       // +0x11 thread loop condition
+    bool                 m_bRequest;       // +0x12 a play request is pending (fields below)
+    bool                 m_bUserTrack;     // +0x13
+    bool                 m_bNextUserTrack; // +0x14
+    bool                 m_bIdle;          // +0x15 nothing could be opened
+    bool                 m_bStopRequest;   // +0x16
+    char                 pad_17;
+    int                  m_nTrack;         // +0x18
+    int                  m_nStartMs;       // +0x1c
+    int                  m_nNextTrack;     // +0x20 -1 = none
+    unsigned char        m_nPlayFlag;      // +0x24 passed to Func_4fde60
+    char                 pad_25[3];
+    int                  m_nPlayTime;      // +0x28 cached channel status
+    int                  m_nLength;        // +0x2c
+    int                  m_nStreamID;      // +0x30
+    int                  m_nActiveStreamID;// +0x34
+    CRITICAL_SECTION     m_lock;           // +0x38
+};
+static_assert(sizeof(CStreamThread) == 0x50, "CStreamThread fields up to +0x50");
+
+// ResumeThread, marking it running.
+// 0x4fe410
+void CStreamThread::Resume() {
+    m_bRunning = true;
+    ResumeThread(m_hThread);
 }
 
-static void CacheStatus_4fe820(char* self) {
-    TD(0x34) = TCH->GetActiveStreamID();
-    TD(0x28) = TCH->Vfunc3();
-    TD(0x30) = TCH->GetStreamID();
-    TD(0x2c) = TCH->Vfunc4();
+// WaitForSingleObject(INFINITE) on the thread.
+// 0x4fe440
+DWORD CStreamThread::Wait() { return WaitForSingleObject(m_hThread, INFINITE); }
+
+inline CAEStreamingDecoder* CStreamThread::OpenTrack(int track, bool user) {
+    if (user)
+        return gUserTracks.OpenTrack(track);
+    return new CAEVorbisDecoder(m_pTrackTables->Func_4eb9c0(track), false);
+}
+
+inline void CStreamThread::CacheStatus() {
+    m_nActiveStreamID = m_pChannel->GetActiveStreamID();
+    m_nPlayTime = m_pChannel->GetPlayTime();
+    m_nStreamID = m_pChannel->GetStreamID();
+    m_nLength = m_pChannel->GetLength();
 }
 
 // 0x4fe820
 DWORD WINAPI StreamThread_4fe820(void* param) {
-    char* self = (char*)param;
+    CStreamThread* self = (CStreamThread*)param;
     bool wasActive = true, faded = false;
-    while (TB(0x11)) {
+    while (self->m_bRunning) {
         bool active = Func_77a0f0();
         if (active) {
             if (!wasActive && faded)
-                TCH->Vfunc5(0, 0, 1.0f);
+                self->m_pChannel->Play(0, 0, 1.0f);
             unsigned t0 = (unsigned)Func_4e44e0();
-            if (TB(0x16)) {
-                TB(0x16) = 0;
-                TCH->Vfunc7();
+            if (self->m_bStopRequest) {
+                self->m_bStopRequest = false;
+                self->m_pChannel->Stop();
             }
-            if (!TB(0x12)) {
-                if (!TB(0x15))
-                    CacheStatus_4fe820(self);
+            if (!self->m_bRequest) {
+                if (!self->m_bIdle)
+                    self->CacheStatus();
             } else {
-                EnterCriticalSection((CRITICAL_SECTION*)(self + 0x38));
-                bool user = TB(0x13) != 0, nextUser = TB(0x14) != 0;
-                int track = TD(0x18), next = TD(0x20), startMs = TD(0x1c);
-                unsigned char flag = TB(0x24);
-                TB(0x12) = 0;
+                EnterCriticalSection(&self->m_lock);
+                bool user = self->m_bUserTrack, nextUser = self->m_bNextUserTrack;
+                int track = self->m_nTrack, next = self->m_nNextTrack, startMs = self->m_nStartMs;
+                unsigned char flag = self->m_nPlayFlag;
+                self->m_bRequest = false;
                 CAEStreamingDecoder* nextDec = 0;
                 bool done = false;
                 if (next != -1) {
-                    nextDec = OpenTrack_4fe820(self, next, nextUser);
+                    nextDec = self->OpenTrack(next, nextUser);
                     if (nextDec && !nextDec->Initialise()) {
                         delete nextDec;
                         nextDec = 0;
                     }
-                    if (TCH->GetActiveStreamID() == track) {
+                    if (self->m_pChannel->GetActiveStreamID() == track) {
                         if (nextDec)
-                            TX->Func_4fd7e0(nextDec);
-                        TX->Func_4fda20();
+                            self->m_pChannel->SetNextStream(nextDec);
+                        self->m_pChannel->Func_4fda20();
                         done = true;
                     }
                 } else
-                    TX->Func_4fd7e0(0);
+                    self->m_pChannel->SetNextStream(0);
                 if (!done) {
-                    CAEStreamingDecoder* dec = OpenTrack_4fe820(self, track, user);
+                    CAEStreamingDecoder* dec = self->OpenTrack(track, user);
                     if (dec && dec->Initialise()) {
                         dec->SetCursor(startMs % dec->GetStreamLengthMs());
-                        TX->Func_4fd7e0(nextDec);
-                        TCH->Func_4fde60(dec, flag, 1);
-                        TB(0x15) = 0;
+                        self->m_pChannel->SetNextStream(nextDec);
+                        self->m_pChannel->Func_4fde60(dec, flag, 1);
+                        self->m_bIdle = false;
                     } else {
                         if (dec)
                             delete dec;
-                        TX->Func_4fd7e0(0);
+                        self->m_pChannel->SetNextStream(0);
                         if (nextDec) {
-                            TCH->Func_4fde60(nextDec, flag, 1);
-                            TB(0x15) = 0;
+                            self->m_pChannel->Func_4fde60(nextDec, flag, 1);
+                            self->m_bIdle = false;
                         } else
-                            TB(0x15) = 1;
+                            self->m_bIdle = true;
                     }
                 }
-                if (!TB(0x15))
-                    CacheStatus_4fe820(self);
+                if (!self->m_bIdle)
+                    self->CacheStatus();
                 else if (next == -1)
-                    TD(0x34) = TD(0x30) = track;
+                    self->m_nActiveStreamID = self->m_nStreamID = track;
                 else
-                    TD(0x34) = TD(0x30) = next;
-                LeaveCriticalSection((CRITICAL_SECTION*)(self + 0x38));
+                    self->m_nActiveStreamID = self->m_nStreamID = next;
+                LeaveCriticalSection(&self->m_lock);
             }
-            TCH->Vfunc1();
+            self->m_pChannel->Service();
             unsigned now = (unsigned)Func_4e44e0();
             if (now - t0 < 5)
                 Sleep(t0 - now + 5);
         } else if (wasActive) {
-            if (TCH->IsPlaying()) {
-                TCH->FadeOutAndStop();
+            if (self->m_pChannel->IsPlaying()) {
+                self->m_pChannel->FadeOutAndStop();
                 faded = true;
             } else
                 faded = false;
@@ -164,25 +160,25 @@ DWORD WINAPI StreamThread_4fe820(void* param) {
 }
 
 // 0x4feb60
-bool CClass_e14::Func_4feb60(void* streaming) {
-    char* self = (char*)this;
-    CAEStreamingChannel* ch = (CAEStreamingChannel*)streaming;
-    *(short*)(self + 0x10) = 1;
-    TB(0x12) = 0;
-    *(short*)(self + 0x15) = 0;
-    TD(0x34) = ch->GetActiveStreamID();
-    TD(0x28) = ch->Vfunc3();
-    TD(0x30) = ch->GetStreamID();
-    TD(0x2c) = ch->Vfunc4();
-    HANDLE h = CreateThread(0, 0, StreamThread_4fe820, this, CREATE_SUSPENDED, (DWORD*)(self + 4));
-    TD(0) = (int)h;
+bool CStreamThread::Initialise(CAEStreamingChannel* ch) {
+    m_bInitialised = true;
+    m_bRunning = false;
+    m_bRequest = false;
+    m_bIdle = false;
+    m_bStopRequest = false;
+    m_nActiveStreamID = ch->GetActiveStreamID();
+    m_nPlayTime = ch->GetPlayTime();
+    m_nStreamID = ch->GetStreamID();
+    m_nLength = ch->GetLength();
+    HANDLE h = CreateThread(0, 0, StreamThread_4fe820, this, CREATE_SUSPENDED, &m_nThreadId);
+    m_hThread = h;
     SetThreadPriority(h, THREAD_PRIORITY_NORMAL);
-    InitializeCriticalSection((CRITICAL_SECTION*)(self + 0x38));
-    TD(8) = (int)ch;
+    InitializeCriticalSection(&m_lock);
+    m_pChannel = ch;
     void* p = operator new(0x1fa4);
-    TD(0xc) = (int)(p ? ((CUnk_4e9ad7*)p)->Func_4eb6e0() : 0);
-    ((CUnk_4e9ad7*)TD(0xc))->Func_4eb8f0();
-    return TB(0x10) != 0;
+    m_pTrackTables = p ? ((CUnk_4e9ad7*)p)->Func_4eb6e0() : 0;
+    m_pTrackTables->Func_4eb8f0();
+    return m_bInitialised;
 }
 
 // Key = a fixed 16-byte table, byte i XORed with i.

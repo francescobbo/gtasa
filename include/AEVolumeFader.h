@@ -1,0 +1,46 @@
+#pragma once
+// Volume fades on DirectSound buffers, serviced by a thread (0x4faab0). Single global at 0xbd7f78.
+// No RTTI: class and method names are inferred from behaviour, not from the binary.
+#include <windows.h>
+struct IDirectSoundBuffer;
+
+struct tVolumeFade {              // 0x20 bytes
+    IDirectSoundBuffer* buffer;   // +0x0 AddRef'd while the fade runs
+    float start;                  // +0x4 dB
+    float target;                 // +0x8
+    float delta;                  // +0xc
+    float current;                // +0x10
+    unsigned char stopAtEnd;      // +0x14
+    char pad_15;
+    unsigned short duration;      // +0x16 ms
+    int state;                    // +0x18: 0 free, 1 running, 2 cancelled
+    unsigned startTime;           // +0x1c
+};
+
+class CVolumeFader {
+public:
+    CVolumeFader();                    // 0x4fa580
+    bool Initialise();                 // 0x4faca0: creates the thread suspended
+    void Start();                      // 0x4fa5e0: ResumeThread
+    void Shutdown();                   // 0x4fa600: lets the thread loop end
+    DWORD WaitForThread();             // 0x4fa610
+    bool Fade(void* buffer, float volume, int a2, int a3); // 0x4fa620: false = no fade started
+    void SetVolume(void* buffer, float volume);            // 0x4fa860: dB, now; cancels a fade
+
+    HANDLE        m_hThread;           // +0x0
+    DWORD         m_nThreadId;         // +0x4
+    tVolumeFade   m_aFades[64];        // +0x8
+    unsigned char m_bInitialised;      // +0x808
+    unsigned char m_bRunning;          // +0x809 thread loop condition
+    unsigned char field_80a;           // +0x80a
+    unsigned char field_80b;           // +0x80b
+    short         field_80c;           // +0x80c
+    unsigned      m_nTime;             // +0x810 ms, the thread's current tick
+    unsigned char field_814;           // +0x814 set: SetVolume doesn't look for fades
+    int           field_818;           // +0x818
+};
+static_assert(sizeof(tVolumeFade) == 0x20, "tVolumeFade size");
+static_assert(sizeof(CVolumeFader) == 0x81c, "CVolumeFader size");
+
+extern CVolumeFader gVolumeFader; // 0xbd7f78
+extern int g_bd6f58;              // 0xbd6f58: buffers held by fades

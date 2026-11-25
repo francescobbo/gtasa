@@ -1,0 +1,25 @@
+#pragma once
+// User Tracks (global 0xbfaf34): reads "sa-utrax.dat" from the user files folder and opens user tracks
+// with the QuickTime / WMA / WAVE decoders. No RTTI: name inferred from the strings
+// ("sa-utrax.dat", "\User Tracks\") and behaviour. Fields up to +0x1c only.
+class CAEStreamingDecoder;
+
+class CUserTracks {
+public:
+    bool LoadUserTracks();                    // 0x4ff3f0
+    void Initialise();                        // 0x4ffa00
+    CAEStreamingDecoder* OpenTrack(int track); // 0x4ffa40: decoder for user track `track`
+
+    unsigned char  field_0;          // +0x0
+    unsigned char  field_1;          // +0x1
+    unsigned char  field_2;          // +0x2
+    unsigned char  m_bWMAAvailable;  // +0x3 CAEWMADecoder library loaded (0x512720)
+    unsigned char  m_bQTAvailable;   // +0x4 QuickTime started (0x4f2fb0)
+    char           pad_5[0xf];
+    void*          m_pTracks;        // +0x14 sa-utrax.dat, 12-byte entries
+    unsigned char  field_18;         // +0x18 = user tracks loaded
+    unsigned char  field_19;         // +0x19 = user tracks loaded
+    short          m_nTracks;        // +0x1a
+};
+
+extern CUserTracks gUserTracks; // 0xbfaf34

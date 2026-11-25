@@ -1,7 +1,8 @@
-// Unit row 0x4ff2d9-0x507360 (no RTTI; among audio classes): CreateThread wrapper of an unknown class.
+// Unit row 0x4ff2d9-0x507360 (no RTTI; among audio classes): CUserTracks (AEUserTracks.h), a thread starter, small helpers of unknown classes.
 #include <windows.h>
 #include <string.h>
 #include <stdio.h>
+#include "AEUserTracks.h"
 extern int g_c339e0; // 0xc339e0
 extern int g_c0fd74; // 0xc0fd74
 extern char g_c339e4; // 0xc339e4
@@ -94,7 +95,6 @@ public:
 
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-// decoder availability on the object at 0xbfaf34. Fields by offset.
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int   FileRead(FILE* f, void* buf, int size);       // 0x5488f0
 int   FileClose(FILE* f);                           // 0x548970
@@ -106,13 +106,7 @@ bool  Func_512720();                                // 0x512720: WMA decoder lib
 bool  Func_4f2fb0();                                // 0x4f2fb0: QuickTime starts
 extern int g_93beb4;                                // 0x93beb4
 
-struct CClass_bfaf34 {
-    bool LoadUserTracks();
-    void Func_4ffa00();
-};
-#define UB(o) (*(unsigned char*)((char*)this + (o)))
 
-// State 0: CreateThread(ThreadProc_5002f0, this) and state 1. Returns true only in states 2 and 3.
 // 0x4ff350
 int Func_4ff350(int a0, int a1) { return a1; }
 
@@ -121,7 +115,7 @@ void CUnk_4ff2d9::Func_4ff380(int a0) { field_10 = a0; }
 
 // sa-utrax.dat in the user files folder: 12-byte entries
 // 0x4ff3f0
-bool CClass_bfaf34::LoadUserTracks() {
+bool CUserTracks::LoadUserTracks() {
     SetUserFilesWorkDir();
     FILE* f = FileOpen("sa-utrax.dat", "rb");
     SetWorkDir("");
@@ -132,9 +126,9 @@ bool CClass_bfaf34::LoadUserTracks() {
         FileClose(f);
         return false;
     }
-    *(short*)((char*)this + 0x1a) = (short)(size / 12);
-    *(void**)((char*)this + 0x14) = MemAlloc(size, 0);
-    FileRead(f, *(void**)((char*)this + 0x14), size);
+    m_nTracks = (short)(size / 12);
+    m_pTracks = MemAlloc(size, 0);
+    FileRead(f, m_pTracks, size);
     FileClose(f);
     return true;
 }
@@ -192,16 +186,17 @@ CUnk_4ff2d9* Func_4ff9a0(CUnk_4ff2d9* p0, CUnk_4ff2d9* p1) {
 int Func_4ff9d0(int* p0, int* p1, int a2) { int n = p1 - p0; return (int)memmove((void*)a2, p0, n * sizeof(int)) + n * sizeof(int); }
 
 // 0x4ffa00
-void CClass_bfaf34::Func_4ffa00() {
+void CUserTracks::Initialise() {
     unsigned char ok = LoadUserTracks();
-    UB(0x19) = ok;
-    UB(0x18) = ok;
-    *(int*)this = 0;
-    UB(4) = 0;
-    *(short*)((char*)this + 1) = 0x101;
-    UB(3) = Func_512720();
-    UB(4) = Func_4f2fb0();
-    if (!UB(4))
+    field_19 = ok;
+    field_18 = ok;
+    field_0 = field_1 = field_2 = m_bWMAAvailable = 0;
+    m_bQTAvailable = 0;
+    field_1 = 1;
+    field_2 = 1;
+    m_bWMAAvailable = Func_512720();
+    m_bQTAvailable = Func_4f2fb0();
+    if (!m_bQTAvailable)
         g_93beb4 = 3;
 }
 
@@ -255,6 +250,7 @@ void CUnk_4ff2d9_4::Func_4ffeb0() {
     field_8 = 0;
 }
 
+// State 0: CreateThread(ThreadProc_5002f0, this) and state 1. Returns true only in states 2 and 3.
 // 0x500470
 bool CThreadStarter_500470::Start() {
     bool done = false;

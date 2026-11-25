@@ -2,40 +2,7 @@
 // Data: double 44.0 at 0x8ad708, right after the vtable.
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
-
-// Standard RIFF/WAVE header (44 bytes); field names from the WAV format.
-struct tWavHeader {
-    char     riff[4];        // +0x00
-    unsigned riffSize;       // +0x04
-    char     wave[4];        // +0x08
-    char     fmt[4];         // +0x0c
-    unsigned fmtSize;        // +0x10
-    short    format;         // +0x14
-    short    numChannels;    // +0x16
-    unsigned sampleRate;     // +0x18
-    unsigned byteRate;       // +0x1c
-    short    blockAlign;     // +0x20
-    short    bitsPerSample;  // +0x22
-    char     data[4];        // +0x24
-    unsigned dataSize;       // +0x28
-};
-
-class CAEWaveDecoder : public CAEStreamingDecoder {
-public:
-    CAEWaveDecoder(CAEDataStream* stream);
-    bool     Initialise();
-    unsigned FillBuffer(void* buf, unsigned size);
-    int      GetStreamLengthMs();
-    int      GetStreamPlayTimeMs();
-    void     SetCursor(unsigned ms);
-    int      GetSampleRate();
-    ~CAEWaveDecoder();
-    int      GetStreamID();
-
-    bool           field_8;  // +0x8  header valid / initialised
-    CAEDataStream* field_c;  // +0xc
-    tWavHeader     m_header; // +0x10
-};
+#include "AEWaveDecoder.h"
 
 // 0x50e7b0
 CAEWaveDecoder::CAEWaveDecoder(CAEDataStream* stream) : CAEStreamingDecoder(stream) {
