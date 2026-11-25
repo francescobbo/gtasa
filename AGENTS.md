@@ -13,7 +13,7 @@ The exe is not in the repo. Tools read `~/Projects/gta-sa/gta-sa.exe` (override:
 | `src/<area>/<Name>.cpp` | Reconstructed units, one per original object (`unit_<addr>.cpp` until the class is clear). Folders are our own grouping. |
 | `include/` | Shared headers: class layouts, minimal third-party declarations (`vorbisfile_min.h`, `qtml_min.h`). |
 | `units.txt` | **The unit map and status**: address range → unit, kind (`done`/`wip`/`class`/`?`/`lib`/`crt`/`eh`), notes. Curated by hand. |
-| `match` | `./match [addr]` – compile + byte-compare one function (diff on mismatch) or all. Exit 0 = all match. |
+| `match` | `./match [addr]` – compile + byte-compare one function (diff on mismatch) or all. Exit 0 = all match. `PREFIX` = ours is shorter; `LITERAL` = the original relocates an address that our source has as an integer constant (use an extern). |
 | `decomp` | `./decomp <addr>…` – Ghidra pseudo-C, a draft only. |
 | `next` | `./next` – build **our own exe** (src/ + stubs for every unwritten function + the original's data), run it in the game folder, report the first missing function with its call stack. See `docs/exe-build.md`. |
 | `cl` | MSVC 16.00.40219.01 + Windows SDK 7.1 under Wine. Paths must be `Z:\...`. |
