@@ -13,8 +13,8 @@ public:
     int Func_4d8aa0(int a0);
     int Func_4d8d70(int a0);
     void Func_4d8db0(float a0, float a1);
-    int Func_4d8c70(float); // 0x4d8c70
-    int Func_4d8d90(float a0);
+    void Func_4d8c70(float); // 0x4d8c70
+    void Func_4d8d90(float a0);
     char Func_4d8ad0(int a0);
     int field_0; // +0x0
     int field_4; // +0x4
@@ -63,7 +63,7 @@ char CUnk_4d8050::Func_4d8ad0(int a0) { return (a0 & field_2e) != 0; }
 int CUnk_4d8050::Func_4d8d70(int a0) { return field_10 + (a0 + a0 * 2) * 8; }
 
 // 0x4d8d90
-int CUnk_4d8050::Func_4d8d90(float a0) { field_2e |= 1; return Func_4d8c70(a0); }
+void CUnk_4d8050::Func_4d8d90(float a0) { field_2e |= 1; Func_4d8c70(a0); }
 
 // 0x4d8db0
 void CUnk_4d8050::Func_4d8db0(float a0, float a1) { field_1c = (a0 - field_18) * a1; }

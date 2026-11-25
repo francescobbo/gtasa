@@ -85,7 +85,7 @@ struct CScrObj_949960 {
     void Func_6cdba0(int a); // 0x6cdba0
 };
 struct CSprite2d_46d {
-    CSprite2d_46d(); // 0x756980
+    void Delete(); // 0x756980
 };
 struct CRGBA_46d {
     CRGBA_46d* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
@@ -528,7 +528,7 @@ loaded:
     }
     *(short*)(gScrE_abc4e0 - 0x14) = 0; // 0xabc4cc
     for (int i = 0; i < 0x80; i++)
-        new (&gScriptSprites_b0c4c0[i]) CSprite2d_46d;
+        gScriptSprites_b0c4c0[i].Delete();
     int slot = FindTxdSlot_46d("script");
     if (slot != -1) {
         char* d = (gTxdPool_46d->flags[slot] & 0x80) ? 0 : gTxdPool_46d->objects + slot * 0xc;

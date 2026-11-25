@@ -5,7 +5,7 @@ extern CUnk_4f86c5 g_bf2278; // 0xbf2278
 
 class CUnk_4e7140 { // placeholder: class unknown (row 0x4e7140)
 public:
-    int Func_4e7150();
+    void Func_4e7150();
     char pad_0[0x7c];
     int field_7c; // +0x7c
     int field_80; // +0x80
@@ -13,8 +13,8 @@ public:
 
 class CUnk_4f86c5 { // placeholder: class unknown
 public:
-    int Func_4fbc00(CUnk_4e7140*, int); // 0x4fbc00
+    void Func_4fbc00(CUnk_4e7140*, int); // 0x4fbc00
 };
 
 // 0x4e7150
-int CUnk_4e7140::Func_4e7150() { field_7c = 0; field_80 = 0; return g_bf2278.Func_4fbc00(this, 1); }
+void CUnk_4e7140::Func_4e7150() { field_7c = 0; field_80 = 0; g_bf2278.Func_4fbc00(this, 1); }

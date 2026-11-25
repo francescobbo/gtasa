@@ -421,7 +421,7 @@ int  Func_6372a0(void* cam);                  // 0x6372a0
 void Sprite2dInitPerFrame();                  // 0x756aa0
 void Func_541b70();                           // 0x541b70
 void Func_761290();                           // 0x761290
-int  Func_637290(void* cam);                  // 0x637290
+void Func_637290(void* cam);                  // 0x637290
 void Func_757730(float* rect, void* c0, void* c1, void* c2, void* c3); // 0x757730: draw a filled rect
 extern int gField_ca3db0_54d;                  // 0xca3db0
 extern int gField_ca3db4_54d;                  // 0xca3db4
@@ -493,7 +493,7 @@ void Func_737b80();                              // 0x737b80
 void Func_5c0870();                              // 0x5c0870
 void Func_541b70();                              // 0x541b70
 void Func_761290();                              // 0x761290
-int  Func_637290(void* cam);                     // 0x637290: show raster
+void Func_637290(void* cam);                     // 0x637290: show raster
 extern char gField_c3396b;   // 0xc3396b
 extern int  g_ca3dbc;        // 0xca3dbc
 extern float g_ccef30;       // 0xccef30: aspect ratio
@@ -501,7 +501,7 @@ extern char g_bfff40[4];     // 0xbfff40: clear colour
 extern char g_cceee0;        // 0xcceee0
 
 struct CClass_bfc448_54e {
-    void Func_5172f0(float a, char b); // 0x5172f0
+    void Func_5172f0(float a, short b); // 0x5172f0
     void Func_517d00();                // 0x517d00
     void Func_517e30();                // 0x517e30
     void Func_518690(char a, char b, char c); // 0x518690

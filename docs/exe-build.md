@@ -159,6 +159,31 @@ Several names for one address: when our code defines the function at an address 
 and other units call it under another name (a placeholder `Func_<addr>`, a different signature),
 those names become `jmp` thunks to our definition in `stubs.obj` instead of stubs.
 
+### Signatures across names (`tools/declcheck.py`)
+
+Because names resolve by address, the same function can be declared in several units under
+different names and signatures, and neither compiler nor linker compares them (a definition
+returning `char` called through an `int` declaration crashed the run: garbage upper bits became an
+array index). `python3 -I tools/declcheck.py [-v]` collects, from `build/exe/obj` (stale units are
+compiled first, as here), every defined and every external symbol, maps each to its original address
+with the same resolver as `build.py` (`resolver()`), demangles all names in one `undname.exe` run and
+compares every name at an address with our definition there (without one: with each other,
+reported as `undefined`, not fatal). Each line shows `file:line` and whether the uses are inside
+byte-identical functions (then the original does the same; the types are still wrong).
+
+| Class | Meaning | Fatal |
+|---|---|---|
+| `RETURN` | caller reads more than the callee sets (`char` vs `int`), other signedness, int vs float (`eax` vs `st0`), value from a `void` function | yes |
+| `PARAMS` | callee reads an argument the caller doesn't pass, a narrower or other-kind argument | yes |
+| `CALLCONV` | an argument in another place (`ecx` vs stack: member vs free function) or another number of bytes popped | yes |
+| `DATA` | one address declared as scalars (or arrays of scalars) of another size or int vs float (a `char` array counts as a byte view) | yes |
+| harmless | name only, pointer/class spellings, the caller ignores or narrows the result, extra arguments to a cdecl function, compatible conventions, functions whose address is only taken (callbacks) | no (`-v` lists them) |
+
+A deliberate second view of the same data (e.g. 4 shorts cleared as 2 ints because the original does)
+gets `declcheck-ok` and the reason in the declaration's comment. Exit 1 on any fatal difference.
+Limits: only names that reach an object file are seen (unused declarations aren't); a class
+returned by value and a struct argument are compared by name only.
+
 ### Data relocations
 
 Every `.reloc` site inside the data blob:
@@ -225,6 +250,6 @@ not start the game.
 
 ## Files
 
-`tools/exe/build.py` (everything above), `tools/exe/runtime.c`, `tools/exe/link`,
+`tools/exe/build.py` (everything above), `tools/declcheck.py` (signature check), `tools/exe/runtime.c`, `tools/exe/link`,
 `tools/exe/next.py`, `./next`. Output in `build/exe/` (safe to delete). In the game folder only
 `gta-sa-decomp.exe` and `gta-sa-decomp.log` are written.

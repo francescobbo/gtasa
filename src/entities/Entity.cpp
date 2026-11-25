@@ -97,24 +97,24 @@ void CEntity::UpdateRpHAnim() {
         RpHAnimHierarchyUpdateMatrices_5424(GetAnimHierarchyFromSkinClump_5424(m_rwObject));
 }
 
-// special model ids (from 0x5cfec0 / 0x5d9f00), read as ints (sic: they are filled as shorts)
-extern unsigned g_93fe20_542; // 0x93fe20
-extern unsigned g_93fe24_542; // 0x93fe24
-extern unsigned g_93fe28_542; // 0x93fe28
-extern unsigned g_93fe2c_542; // 0x93fe2c
-extern unsigned g_93fe34_542; // 0x93fe34
-extern unsigned g_93fec0_542; // 0x93fec0
-extern unsigned g_93ff68_542; // 0x93ff68
-extern unsigned g_93ffa4_542; // 0x93ffa4
-extern unsigned g_93ff88_542; // 0x93ff88
-extern unsigned g_93ffc8_542; // 0x93ffc8
-extern unsigned g_93ff84_542; // 0x93ff84
-extern unsigned g_93ffa0_542; // 0x93ffa0
-extern unsigned g_93ffe8_542; // 0x93ffe8
-extern unsigned g_93fda0_542; // 0x93fda0
-extern unsigned g_93fda4_542; // 0x93fda4
-extern unsigned g_93fda8_542; // 0x93fda8
-extern unsigned g_93fdac_542; // 0x93fdac
+// special model ids (from 0x5cfec0 / 0x5d9f00), 16-bit (movzx word in the original)
+extern unsigned short g_93fe20_542; // 0x93fe20
+extern unsigned short g_93fe24_542; // 0x93fe24
+extern unsigned short g_93fe28_542; // 0x93fe28
+extern unsigned short g_93fe2c_542; // 0x93fe2c
+extern unsigned short g_93fe34_542; // 0x93fe34
+extern unsigned short g_93fec0_542; // 0x93fec0
+extern unsigned short g_93ff68_542; // 0x93ff68
+extern unsigned short g_93ffa4_542; // 0x93ffa4
+extern unsigned short g_93ff88_542; // 0x93ff88
+extern unsigned short g_93ffc8_542; // 0x93ffc8
+extern unsigned short g_93ff84_542; // 0x93ff84
+extern unsigned short g_93ffa0_542; // 0x93ffa0
+extern unsigned short g_93ffe8_542; // 0x93ffe8
+extern unsigned short g_93fda0_542; // 0x93fda0
+extern unsigned short g_93fda4_542; // 0x93fda4
+extern unsigned short g_93fda8_542; // 0x93fda8
+extern unsigned short g_93fdac_542; // 0x93fdac
 // entities that need pre-render work: lights, glass, traffic lights, some special models, or a
 // model with 2d effects that are not plain lights
 // 0x5424d0
@@ -302,7 +302,9 @@ void  SetupBreakableGlass_543(void* e);    // 0x4a31c0
 void  SetupAtomicPipeline_543(char* atomic, int a); // 0x5f2cd0
 void* PtrNodeDoubleAlloc_543(unsigned size); // 0x567e70
 void* GetAnimHierarchy_543(char* clump);   // 0x4dbc50
-void  CopyAnimation_543(int anim);         // 0x4d8c70
+struct CAnimTime_543 {
+    void SetCurrentTime(float t); // 0x4d8c70 (unit_4d8050.cpp)
+};
 int   GetLodIndex_543(void* e);            // 0x409a30
 char* GetFirstAtomic_543(char* clump);     // 0x761690
 int   IsBuildingAtomic_543(char* atomic);  // 0x5f3a10
@@ -350,9 +352,10 @@ void CEntity::CreateRwObject() {
         CEntity* lod = m_lod;
         char* lodRw;
         void* h;
+        void* mine;
         if (lod && (lodRw = (char*)lod->m_rwObject) != 0 && *lodRw == 2 && (h = GetAnimHierarchy_543(lodRw)) != 0
-            && GetAnimHierarchy_543(rw))
-            CopyAnimation_543(*(int*)((char*)h + 0x20));
+            && (mine = GetAnimHierarchy_543(rw)) != 0)
+            ((CAnimTime_543*)mine)->SetCurrentTime(*(float*)((char*)h + 0x20));
     }
     mi->AddRef();
     field_28 = GetLodIndex_543(this);

@@ -1849,7 +1849,7 @@ struct CUpgradeLinks_5d0 {
 };
 extern CUpgradeLinks_5d0 gUpgradeLinks_bc5e00; // 0xbc5e00
 void AddWheelUpgrade_4d29e0(int cls, short model); // 0x4d29e0
-extern int gWheelUpgradeCounts_bc5bb0[2];          // 0xbc5bb0: 4 shorts
+extern int gWheelUpgradeCounts_bc5bb0[2];          // 0xbc5bb0: 4 shorts, cleared as 2 ints (declcheck-ok)
 static CModelInfoSlot4_5d0* ModelByName_5d0(const char* name, int* id) {
     return (CModelInfoSlot4_5d0*)GetModelInfoByName_4cf9a0(name, id);
 }

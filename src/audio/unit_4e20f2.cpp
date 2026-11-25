@@ -36,7 +36,7 @@ public:
     void Func_4e32a0(int a0, int a1);
     void Func_4e3360(int a0, int a1, int a2);
     void Func_4e3370(int a0, int a1, int a2);
-    char Func_4e3b30();
+    unsigned char Func_4e3b30();
     void Func_4e2da0(); // 0x4e2da0
     void Func_4e3ba0();
     void Func_4e2cb0(int a0, int a1);
@@ -93,7 +93,7 @@ public:
 
 class CUnk_4e20f2_3 { // placeholder: class unknown (row 0x4e20f2)
 public:
-    void Func_4e3b40();
+    bool Func_4e3b40();
     char pad_0[0xd9c];
     CUnk_4e9ad7* field_d9c; // +0xd9c
 };
@@ -105,7 +105,7 @@ public:
     void Func_4eae90(int, int); // 0x4eae90
     void Func_4eb080(int, int, int); // 0x4eb080
     void Func_4eb0d0(int, int, int); // 0x4eb0d0
-    void Func_4eb860(); // 0x4eb860
+    bool Func_4eb860(); // 0x4eb860
     void Func_4eb3c0(int, int); // 0x4eb3c0
     void Func_4eb500(int, int, int); // 0x4eb500
     CUnk_4e9ad7* Func_4ea760(); // 0x4ea760
@@ -262,10 +262,10 @@ void CUnk_4e20f2::Func_4e3b10(float a0) { field_424 = a0; }
 char CUnk_4e20f2_2::Func_4e3b20() { return field_d9c->field_14; }
 
 // 0x4e3b30
-char CUnk_4e20f2::Func_4e3b30() { return field_d9c->field_18->field_0; }
+unsigned char CUnk_4e20f2::Func_4e3b30() { return field_d9c->field_18->field_0; }
 
 // 0x4e3b40
-void CUnk_4e20f2_3::Func_4e3b40() { field_d9c->Func_4eb860(); }
+bool CUnk_4e20f2_3::Func_4e3b40() { return field_d9c->Func_4eb860(); }
 
 // 0x4e3ba0
 void CUnk_4e20f2::Func_4e3ba0() {

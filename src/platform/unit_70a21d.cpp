@@ -653,13 +653,15 @@ bool RenderPlateText_732b00(const char* text, char* charset, char* raster) {
     return true;
 }
 
-extern char g_d0d064_732;     // 0xd0d064: current level
+extern short g_d0d064_732;     // 0xd0d064: current level
 void RpMaterialSetTexture_732(void* mat, void* tex); // 0x7823b0
 // plate back texture by type (0xff: by level)
 // 0x732bd0
 void* SetPlateBack_732bd0(void* mat, unsigned char type) {
-    if (type == 0xff)
-        type = g_d0d064_732 == 1 ? 2 : (unsigned)(g_d0d064_732 - 3) < 2;
+    if (type == 0xff) {
+        int level = g_d0d064_732;
+        type = level == 1 ? 2 : (unsigned)(level - 3) <= 1;
+    }
     RpMaterialSetTexture_732(mat, (&gPlateBack1_cceee8)[type]);
     return mat;
 }

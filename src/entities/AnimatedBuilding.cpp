@@ -108,7 +108,7 @@ bool  IsGlassModel_548(void* e);    // 0x46f6c0
 void  SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)
 CRect* GetColDef_41b590(int slot);    // 0x41b590
 extern char* gModelInfos_548b[20000];     // 0xb12818
-extern unsigned gModelId_93ff3c_548;      // 0x93ff3c
+extern unsigned short gModelId_93ff3c_548;      // 0x93ff3c
 static inline float* GetPosition_548(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
 }

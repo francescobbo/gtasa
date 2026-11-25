@@ -1258,7 +1258,9 @@ extern int gNumRequests_95c89c;                    // 0x95c89c
 struct CModelVirt_408 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
     virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
-    virtual int GetAnimFileIndex(); }; // slots 4 (+0x10) and 14 (+0x38)
+    virtual int GetAnimFileIndex(); // slots 4 (+0x10) and 14 (+0x38)
+    void Func_4ceba0(); // 0x4ceba0: drops a reference and the txd's
+};
 extern CModelVirt_408* gModelInfos_408[20000];     // 0xb12818
 struct CEntityV_408 {
     virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
@@ -1447,7 +1449,6 @@ void* RwStreamInitialize_409(void* stream, int owns, int type, int access, void*
 int   RwStreamClose_409(void* s, void* data);              // 0x821630 (RenderWare)
 bool  FinishLoadClumpFile_547500(void* stream, int id);    // 0x547500
 bool  AddToLoadedVehiclesList_408300(int id);              // 0x408300
-void  Func_4ceba0();                                       // 0x4ceba0
 void  RemoveTxdRef_7660d0(int slot);                       // 0x7660d0
 void  AddTxdRef(int slot);                                 // 0x766060
 void  SetCurrentTxd(int slot);                             // 0x766020
@@ -1460,7 +1461,7 @@ bool FinishLoadingLargeFile_409050(char* buf, int id) {
     CStreamingInfo_407& s = gStreamingInfo_408[id];
     if (s.loadState != 4) {
         if (id < 20000)
-            Func_4ceba0();
+            gModelInfos_408[id]->Func_4ceba0();
         return false;
     }
     RwMemory_409 mem;
@@ -1476,7 +1477,7 @@ bool FinishLoadingLargeFile_409050(char* buf, int id) {
         ok = false;
         if (FinishLoadClumpFile_547500(st, id))
             ok = AddToLoadedVehiclesList_408300(id);
-        Func_4ceba0();
+        m->Func_4ceba0();
         RemoveTxdRef_7660d0(txd);
         if (m->GetAnimFileIndex() != -1)
             RemoveAnimBlockRef_4de180(m->GetAnimFileIndex());
@@ -1776,19 +1777,18 @@ void WorldRemoveReferencesToDeletedObject_40a(void* e); // 0x57e7e0
 void AddTxdRef_40a(int slot);                // 0x766060
 void RemoveTxdRef_40a(int slot);             // 0x7660d0
 int  FindTxdSlot_40a(const char* name);      // 0x765ea0
-char* RequestModel_40a(int id, int flags);   // 0x408b00
 void  RemoveModel_40a(int id);               // 0x408cd0
 // a special model (player / cutscene peds, objects) streamed from its own cd image entry under the
 // given name: users of the old model removed, the txd of that name (or "generic") used
 // 0x40a1a0
-char* RequestSpecialModel_40a1a0(int id, const char* name, int flags) {
+void RequestSpecialModel_40a1a0(int id, const char* name, int flags) {
     char* mi = gModelInfos_40a[id];
     unsigned key = *(unsigned*)(mi + 4);
     char* si = gStreamingInfo_40a[id];
     if (HashKey_40a(name) == key && *(int*)(si + 0xc)) {
-        RequestModel_40a(id, flags);
+        RequestModel_408b00(id, flags);
         si[6] |= 0x80;
-        return si + 6;
+        return;
     }
     if (*(short*)(mi + 8) > 0) {
         for (int i = gPedPool_40a->size; i;) {
@@ -1837,9 +1837,8 @@ char* RequestSpecialModel_40a1a0(int id, const char* name, int flags) {
     *(unsigned*)(si + 0xc) = size;
     si[7] = (char)(offset >> 24);
     *(unsigned short*)(si + 4) = 0xffff;
-    char* r = RequestModel_40a(id, flags);
+    RequestModel_408b00(id, flags);
     si[6] |= 0x80;
-    return r;
 }
 
 // 0x40a5b0

@@ -11,7 +11,7 @@ public:
     void Func_4f37b0(char a0);
     void Func_4f7890(short a0);
     void Func_4f3810(char a0);
-    int Func_4f37c0(char a0, float a1);
+    void Func_4f37c0(char a0, float a1);
     int Func_4f3260();
     bool Func_4f3830();
     void Func_4f56e0(); // 0x4f56e0
@@ -49,8 +49,7 @@ public:
 
 class CUnk_4e20f2 { // placeholder: class unknown
 public:
-    int Func_4e3990(char, float); // 0x4e3990
-    int Func_4e3990(int, float); // 0x4e3990
+    void Func_4e3990(char, float); // 0x4e3990
     void Func_4e3a60(unsigned short, int, int); // 0x4e3a60
     void Func_4e33b0(); // 0x4e33b0
 };
@@ -90,15 +89,16 @@ int CUnk_4f321f::Func_4f3260() {
 void CUnk_4f321f::Func_4f37b0(char a0) { field_7 = a0; }
 
 // 0x4f37c0
-int CUnk_4f321f::Func_4f37c0(char a0, float a1) {
+void CUnk_4f321f::Func_4f37c0(char a0, float a1) {
     field_b0 = a1;
     field_ec = a1;
     field_ae = a0;
     field_ea = a0;
     if (field_4) {
-        return g_bd6f60.Func_4e3990(a0, a1);
+        g_bd6f60.Func_4e3990(a0, a1);
+        return;
     }
-    return g_bd6f60.Func_4e3990(0, a1);
+    g_bd6f60.Func_4e3990(0, a1);
 }
 
 // 0x4f3810

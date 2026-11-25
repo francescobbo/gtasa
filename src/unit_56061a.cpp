@@ -551,8 +551,8 @@ extern int gD_c354bc; // 0xc354bc
 extern int gD_c354c0; // 0xc354c0
 extern int gD_c354c4; // 0xc354c4
 extern int gD_c3550c; // 0xc3550c
-extern int gD_c35510; // 0xc35510
-extern int gD_c35514; // 0xc35514
+extern float gD_c35510; // 0xc35510
+extern float gD_c35514; // 0xc35514
 extern int gD_c35518; // 0xc35518
 extern int gD_c3551c; // 0xc3551c
 extern int gD_c35520; // 0xc35520
@@ -1558,7 +1558,7 @@ char* LoadLine(FILE* f); // 0x547000
 
 extern float g_94083c; // 0x94083c
 extern float g_940838; // 0x940838
-void UpdateRating_572640(); // rest of 0x572640 (rating from the stats); not written yet
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 char* GetPad_56f(int i);            // 0x550530
 char Func_594c10();                 // 0x594c10
 struct CText_56f {
@@ -1710,7 +1710,7 @@ void Func_572640(int reset) {
         g_94083c = g_940838 = -99.0f;
         return;
     }
-    UpdateRating_572640();
+    gta_missing_at(0x572662, "Func_572640: rating from the stats (not written yet)");
 }
 
 extern float gStats_c0c5a8_572[0x52];  // 0xc0c5a8 (float stats)
@@ -3197,7 +3197,7 @@ void Func_779cc0(void* p);             // 0x779cc0
 void Func_5a2e50();                    // 0x5a2e50
 void Func_552b40();                    // 0x552b40
 struct CAudioEngine_588190 {
-    unsigned char Func_5131c0(); // 0x5131c0
+    char Func_5131c0(); // 0x5131c0
 };
 extern CAudioEngine_588190 gAudio_93c998_588; // 0x93c998
 void SetWorkDir_588(const char* dir);  // 0x548760
@@ -4585,6 +4585,7 @@ CPad_592560* GetPad_592560(int i);       // 0x550530
 // joystick button pressed
 struct CControls_592560 {
     int Func_53b320(); // 0x53b320
+    void Func_541470(); // 0x541470
 };
 extern CControls_592560 gControls_592560; // 0xbfd4e0
 extern char g_bfd70c;                     // 0xbfd70c
@@ -4593,7 +4594,6 @@ unsigned NumSubSystems_82cd30();      // 0x82cd30
 void SetSubSystem_82d2e0(int i);      // 0x82d2e0
 int NumVideoModes_827500();           // 0x827500
 void Func_743af0();                   // 0x743af0: apply the video mode
-void Func_541470();                   // 0x541470
 // settings actions of the selected entry (enter, or left/right with lr = +-1); false = not a setting
 // 0x590b70
 bool CClass_c33938::Func_590b70(char lr, char enter) {
@@ -4722,7 +4722,7 @@ bool CClass_c33938::Func_590b70(char lr, char enter) {
             SetSubSystem_82d2e0(MD(0xc4));
             Func_779cc0((void*)MD(0xd0));
         } else if (target == 0x24)
-            Func_541470();
+            gControls_592560.Func_541470();
         Func_590490();
         Func_587310(gMenuPages_940a32[(signed char)MB(0x159) * 0xe2 + 0x2e]);
         MD(0x1b14) = 2;
@@ -5101,8 +5101,8 @@ void Func_5948e0() {
     gF_9409ec = 150.0f;
     gD_c3550c = 0;
     gF_c354cc = 0.0f;
-    gD_c35510 = 0;
-    gD_c35514 = 0;
+    gD_c35510 = 0.0f;
+    gD_c35514 = 0.0f;
     gD_c35518 = 0;
     gD_c3551c = 0;
     gD_c35520 = 0;

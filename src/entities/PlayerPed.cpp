@@ -6,8 +6,8 @@ void Func_775fa0(int); // 0x775fa0
 class SUnk_945b3c;
 extern float g_945b18; // 0x945b18
 class SUnk_c100d0;
-int Func_57c480(int); // 0x57c480
-int Func_57c410(int); // 0x57c410
+void Func_57c480(int); // 0x57c480
+void Func_57c410(int); // 0x57c410
 class CUnk_516ff4;
 extern CUnk_516ff4 g_bfc448; // 0xbfc448
 extern float g_c0fd58; // 0xc0fd58
@@ -62,10 +62,10 @@ extern SUnk_945b3c g_945b3c[]; // 0x945b3c
 void CPlayerPed::Vfunc23() {}
 
 // 0x6260a0
-int Func_6260a0(int a0) { return Func_57c480(g_c100d0[a0].field_0); }
+void Func_6260a0(int a0) { Func_57c480(g_c100d0[a0].field_0); }
 
 // 0x6260c0
-int Func_6260c0(int a0) { return Func_57c410(g_c100d0[a0].field_0); }
+void Func_6260c0(int a0) { Func_57c410(g_c100d0[a0].field_0); }
 
 // 0x6260e0
 int CUnk_625f30::Func_6260e0() {

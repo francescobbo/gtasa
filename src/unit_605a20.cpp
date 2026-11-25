@@ -37,7 +37,7 @@ public:
 
 class CUnk_56061a { // placeholder: class unknown
 public:
-    int Func_5b3160(int, int); // 0x5b3160
+    void Func_5b3160(int, int); // 0x5b3160
 };
 
 class CUnk_605a20_3 { // placeholder: class unknown (row 0x605a20)
@@ -69,7 +69,7 @@ void CUnk_605a20_2::Func_605af0(int a0, char a1, CUnk_605a20_2* p2) {
 bool CPedShelterAttractor::Vfunc2(int a0) { return true; }
 
 // 0x605c10
-int Func_605c10(int a0, int a1, CUnk_56061a* p2) { return p2->Func_5b3160(a1, a0); }
+void Func_605c10(int a0, int a1, CUnk_56061a* p2) { p2->Func_5b3160(a1, a0); }
 
 // 0x605d30
 int CUnk_605a20::Func_605d30(int a0) { return field_0 + a0 * 4; }

@@ -428,6 +428,32 @@ def reloc_targets(objs, info, orig):
     return seen
 
 
+def resolver(objs, info, orig):
+    """address_of(name) -> (original address, how) or (None, None) for our symbol names."""
+    seen = reloc_targets(objs, info, orig)
+    lo, hi = orig.sections[".text"][0], orig.sections[".reloc"][0]
+    decl = relocs.decl_addresses(lo, hi)
+    for f in pending_sources() + glob.glob(os.path.join(PENDING, "**", "*.h"), recursive=True):
+        relocs._scan(f, decl, lo, hi)
+    vtables = relocs.load_vtables()
+
+    def address_of(name):
+        k = relocs.name_key(name)
+        if k and len(decl.get(k, ())) == 1:
+            return next(iter(decl[k])), "decl comment"
+        if name.startswith("??_7"):
+            v = vtables.get(name[4:].split("@")[0])
+            if v and len(v) == 1:
+                return next(iter(v)), "vtable"
+        if len(seen.get(name, ())) == 1:
+            return next(iter(seen[name])), "reloc analysis"
+        m = re.search(r"_([0-9a-f]{6,8})(?:@|$)", k[1] if k else name)
+        if m and orig.in_image(int(m.group(1), 16)):
+            return int(m.group(1), 16), "name suffix"
+        return None, None
+    return address_of
+
+
 def main():
     verbose = "-v" in sys.argv
     os.makedirs(B, exist_ok=True)
@@ -476,28 +502,8 @@ def main():
     libsyms = set().union(*libs.values())
 
     ours, ours_by_name = our_functions(objs, info)
-    seen = reloc_targets(objs, info, orig)
-    lo, hi = orig.sections[".text"][0], orig.sections[".reloc"][0]
-    decl = relocs.decl_addresses(lo, hi)
-    for f in pending_sources() + glob.glob(os.path.join(PENDING, "**", "*.h"), recursive=True):
-        relocs._scan(f, decl, lo, hi)
-    vtables = relocs.load_vtables()
+    address_of = resolver(objs, info, orig)
     libcmt_hits = relocs.load_libcmt()
-
-    def address_of(name):
-        k = relocs.name_key(name)
-        if k and len(decl.get(k, ())) == 1:
-            return next(iter(decl[k])), "decl comment"
-        if name.startswith("??_7"):
-            v = vtables.get(name[4:].split("@")[0])
-            if v and len(v) == 1:
-                return next(iter(v)), "vtable"
-        if len(seen.get(name, ())) == 1:
-            return next(iter(seen[name])), "reloc analysis"
-        m = re.search(r"_([0-9a-f]{6,8})(?:@|$)", k[1] if k else name)
-        if m and orig.in_image(int(m.group(1), 16)):
-            return int(m.group(1), 16), "name suffix"
-        return None, None
 
     # imports our code needs that no SDK lib has -> generated import libs
     orig_imports = {}

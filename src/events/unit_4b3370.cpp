@@ -24,7 +24,7 @@ class CUnk_4ba135 { // placeholder: class unknown (row 0x4ba135)
 public:
     void Func_4c0e60(int a0);
     void Func_4c1060(int a0, int a1, float a2, float a3);
-    void Func_4bd340(); // 0x4bd340
+    void* Func_4bd340(); // 0x4bd340: pool New (slot address)
     bool Func_4ba140(int a0);
     void Func_4ba1b0(int a0, char a1);
     int field_0; // +0x0
@@ -854,7 +854,7 @@ void Func_4ba430() { Func_4b3a70(); }
 void Func_4ba560() { Func_4b3c00(); }
 
 // 0x4bd3d0
-void Func_4bd3d0() { g_c018c4->Func_4bd340(); }
+void* Func_4bd3d0(int /*size*/) { return g_c018c4->Func_4bd340(); } // event operator new (pool)
 
 // 0x4bd420 target: ??_GCEventEditableResponse@@UAEPAXI@Z
 

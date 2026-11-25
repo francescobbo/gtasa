@@ -17,7 +17,7 @@ The exe is not in the repo. Tools read `~/Projects/gta-sa/gta-sa.exe` (override:
 | `decomp` | `./decomp <addr>…` – Ghidra pseudo-C, a draft only. |
 | `next` | `./next` – build **our own exe** (src/ + stubs for every unwritten function + the original's data), run it in the game folder, report the first missing function with its call stack. See `docs/exe-build.md`. |
 | `cl` | MSVC 16.00.40219.01 + Windows SDK 7.1 under Wine. Paths must be `Z:\...`. |
-| `tools/` | `lowhang/` (bulk generators for small functions, see its README; data in `build/lowhang/`), `match.py`, `relocs.py` (checks every relocation in matched functions points at the original's target), `permute.py` (random source permuter for one function), `classmap.py` (RTTI → `build/classes.tsv`), `unitmap.py`, `libscan.py`, `ghidra/*.java`. |
+| `tools/` | `lowhang/` (bulk generators for small functions, see its README; data in `build/lowhang/`), `match.py`, `relocs.py` (checks every relocation in matched functions points at the original's target), `declcheck.py` (every name our code uses for one address has the definition's signature: return width/signedness, arguments, calling convention, data types), `permute.py` (random source permuter for one function), `classmap.py` (RTTI → `build/classes.tsv`), `unitmap.py`, `libscan.py`, `ghidra/*.java`. |
 | `docs/` | `matching-patterns.md` (**read when stuck**), `binary-facts.md` (what's where and why we believe it), `roadmap.md`, `setup.md`, `audio-formats.md`, `exe-build.md`. |
 | `build/` | Generated: `.obj`s, `functions.tsv`, `classes.tsv`, `libcmt_hits.txt`. Safe to delete (see `docs/setup.md` to regenerate). |
 | `msvc/`, `prefix/`, `ghidra/` | Toolchain, Wine prefix, Ghidra project. Not in git, don't edit. |
@@ -46,6 +46,10 @@ details in `docs/binary-facts.md`.
 5. `./match` (all) before you finish: nothing that matched may regress. Then
    `python3 -I tools/relocs.py`: `./match` masks relocated bytes, so a wrong callee, global, string or
    float constant (`0.35` vs `0.35f`) only shows up there.
+   Then `python3 -I tools/declcheck.py`: a declaration of another unit's function (or global) under
+   another name with another signature links fine by address, but e.g. a `char` definition called
+   through an `int` declaration reads garbage upper bits. Exit 0 = no dangerous difference; fix the
+   wrong side from the original's code (callers' use of `eax`/`al`, `movzx`/`movsx`, `ret n`).
 6. Update the unit's row in `units.txt`; add general new patterns to `docs/matching-patterns.md`
    and new facts to `docs/binary-facts.md`.
 

@@ -11,12 +11,12 @@ class CUnk_5fe210;
 
 class CUnk_5fe210 { // placeholder: class unknown
 public:
-    int Func_600740(int); // 0x600740
+    void Func_600740(int); // 0x600740
 };
 
 class CUnk_65e5f0 { // placeholder: class unknown (row 0x65e5f0)
 public:
-    int Func_65f2b0(CUnk_5fe210* p0);
+    void Func_65f2b0(CUnk_5fe210* p0);
     void Func_65f2d0(int a0);
     CUnk_65e5f0* Func_660870(char a0);
     char pad_0[0xc];
@@ -109,7 +109,7 @@ CTaskComplexStealCar::~CTaskComplexStealCar() {
 int CTaskComplexLeaveCar::GetTaskType() { return 704; }
 
 // 0x65f2b0
-int CUnk_65e5f0::Func_65f2b0(CUnk_5fe210* p0) { return p0->Func_600740(0); }
+void CUnk_65e5f0::Func_65f2b0(CUnk_5fe210* p0) { p0->Func_600740(0); }
 
 // 0x65f2d0
 void CUnk_65e5f0::Func_65f2d0(int a0) {
