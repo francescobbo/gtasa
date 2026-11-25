@@ -1570,6 +1570,18 @@ void LoadStatReactions_570120() {
     FileClose(f);
 }
 
+extern float gStats_c0c5a8_570[0x52]; // 0xc0c5a8
+extern int gIntStats_c0c048[];      // 0xc0c048 (int stats from 0x52 on, indexed by stat id)
+// stats below 0x52 are floats, the rest ints
+// 0x570900
+void SetStatValue_570900(unsigned short stat, float v) {
+    if (stat < 0x52)
+        gStats_c0c5a8_570[stat] = v;
+    else
+        gIntStats_c0c048[stat] = (short)(int)v;
+    CheckStatMessages_56fed0();
+}
+
 // with reset: both rating values to the "unset" value, else recomputes the rating from the stats
 // 0x572640
 void Func_572640(int reset) {
@@ -3473,7 +3485,7 @@ void PrintString_738180(float x, float y, const char* s); // 0x738180
 short GetNumberLines_738050(float x, float y, const char* s); // 0x738050
 void GxtStrcpy_735c40(const char* src, char* dst); // 0x735c40
 int  GxtStrlen_735ce0(const char* s);              // 0x735ce0
-void GxtStrcat_735c70(char* dst, const char* s);   // 0x735c70
+char* GxtStrcat_735c70(char* dst, const char* s);  // 0x735c70
 char* GxtToAnsi_6cd190(const char* s, unsigned char skip); // 0x6cd190
 char* SaveSlotName_5ec940(int slot);               // 0x5ec940
 char* SaveSlotDate_636ae0(int slot);               // 0x636ae0

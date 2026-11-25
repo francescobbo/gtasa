@@ -827,21 +827,18 @@ void InitObjGroups_735310() {
 // GXT (8-bit) string copy
 // 0x735c40
 void GxtStrcpy_735c40(const char* src, char* dst) {
-    char c = *src;
-    char* d = dst;
-    while (c) {
-        *d = c;
-        c = src[d + 1 - dst];
-        d++;
-    }
-    *d = 0;
+    while (*src)
+        *dst++ = *src++;
+    *dst = 0;
 }
 
 // 0x735c70
-void GxtStrcat_735c70(char* dst, const char* s) {
-    while (*dst)
-        dst++;
-    GxtStrcpy_735c40(s, dst);
+char* GxtStrcat_735c70(char* dst, const char* s) {
+    char* d = dst;
+    while (*d)
+        d++;
+    GxtStrcpy_735c40(s, d);
+    return dst;
 }
 
 // 0x735ce0
@@ -1069,17 +1066,31 @@ void PrintChar_736170(float x, float y, unsigned char c) {
     SetSpriteQuad_757d90(rc, gRunColor_cd208c, u, v0, u1, v1, u, v2, ub, vb);
 }
 
-struct CFontRunCopy_7365e0 { void Copy(const CFontRun* src); }; // the run state at 0xcd2078
+struct CFontRunCopy_7365e0 { CFontRunCopy_7365e0& Copy(const CFontRun* src); }; // the run state at 0xcd2078
 // 0x7365e0
-void CFontRunCopy_7365e0::Copy(const CFontRun* src) { *(CFontRun*)this = *src; }
-
-// x87 conversion in the current rounding mode (the original uses fistp without changing it)
-static int FistpRound(float f) {
-    int r;
-    __asm fld f
-    __asm fistp r
-    return r;
+CFontRunCopy_7365e0& CFontRunCopy_7365e0::Copy(const CFontRun* src) {
+    CFontRun& d = *(CFontRun*)this; // field by field, as the original
+    d.pad_0 = src->pad_0;
+    d.x = src->x;
+    d.y = src->y;
+    d.scaleX = src->scaleX;
+    d.scaleY = src->scaleY;
+    d.color[0] = src->color[0];
+    d.color[1] = src->color[1];
+    d.color[2] = src->color[2];
+    d.color[3] = src->color[3];
+    d.spacing = src->spacing;
+    d.slant = src->slant;
+    d.slantRefX = src->slantRefX;
+    d.slantRefY = src->slantRefY;
+    d.isShadow = src->isShadow;
+    d.charSet = src->charSet;
+    d.proportional = src->proportional;
+    d.style = src->style;
+    d.edge = src->edge;
+    return *this;
 }
+
 // parses a ~x~ token at s: icon tokens set 0xcd1c54, colour tokens change *color (unless shadow);
 // returns the character after the token
 // 0x736690
@@ -1099,8 +1110,8 @@ const char* ParseToken_736690(const char* s, unsigned char* color, char isShadow
         if (!isShadow) {
             float k = (float)1.5;
             float r = color[0] * k, g = color[1] * k, b = color[2] * k;
-            CRGBA_72f340 c((unsigned char)FistpRound(r >= 255.0f ? 255.0f : r), (unsigned char)FistpRound(g >= 255.0f ? 255.0f : g),
-                           (unsigned char)FistpRound(b >= 255.0f ? 255.0f : b), color[3]);
+            CRGBA_72f340 c((unsigned char)(unsigned)(r >= 255.0f ? 255.0f : r), (unsigned char)(unsigned)(g >= 255.0f ? 255.0f : g),
+                           (unsigned char)(int)(b >= 255.0f ? 255.0f : b), color[3]); // truncating, as the original
             color[0] = c.r;
             color[1] = c.g;
             color[2] = c.b;
@@ -1147,7 +1158,7 @@ const char* ParseToken_736690(const char* s, unsigned char* color, char isShadow
 unsigned char FontMapChar(unsigned char c, char mode) {
     if (mode == 1) {
         if (c == 0x1a) return 0x9a;
-        if ((unsigned char)(c - 8) < 2) return c + 0x56;
+        if (c >= 8 && c <= 9) { c += 0x56; return c; }
         if (c == 4) return 0x5d;
         if (c == 7) return 0xce;
         if (c == 0xe) return 0xcf;
@@ -1157,12 +1168,12 @@ unsigned char FontMapChar(unsigned char c, char mode) {
     if (c == 0x1f) return 0x5b;
     if (c == 6) return 0xa;
     if (c == 0x3e) return 0x20;
-    if ((unsigned char)(c - 0x10) < 10) return c - 0x80;
-    if ((unsigned char)(c - 0x21) < 0x1a) return c + 0x7a;
-    if ((unsigned char)(c + 0xbf) < 0x1a) return c + 0x5a;
-    if ((unsigned char)(c + 0xa0) < 0x17) return c + 0x55;
-    if ((unsigned char)(c + 0x89) < 0x16) return c + 0x3e;
-    if ((unsigned char)(c + 0x73) < 2) c = 0xcc;
+    if (c >= 0x10 && c <= 0x19) { c -= 0x80; return c; }
+    if (c >= 0x21 && c <= 0x3a) { c += 0x7a; return c; }
+    if (c >= 0x41 && c <= 0x5a) { c += 0x5a; return c; }
+    if (c >= 0x60 && c <= 0x76) { c += 0x55; return c; }
+    if (c >= 0x77 && c <= 0x8c) { c += 0x3e; return c; }
+    if (c >= 0x8d && c <= 0x8e) return 0xcc;
     return c;
 }
 
@@ -1173,8 +1184,12 @@ extern signed char gLanguage_c339bc; // 0xc339bc
 // scale, x narrowed (* 0.8) for languages 1..4
 // 0x736c20
 void Func_736c20(float x, float y) {
-    if ((unsigned)(gLanguage_c339bc - 1) <= 3)
-        x = (float)(x * 0.800000011920929);
+    switch (gLanguage_c339bc) {
+    case 1: x *= 0.8f; break; // four identical cases: the original has a 4-entry jump table
+    case 2: x *= 0.8f; break;
+    case 3: x *= 0.8f; break;
+    case 4: x *= 0.8f; break;
+    }
     gFontScaleX = x;
     gFontScaleY = y;
 }
@@ -1191,19 +1206,24 @@ void Func_736ca0(CRGBA_72f340 c) {
     gFontColor[1] = c.g;
     gFontColor[2] = c.b;
     gFontColor[3] = c.a;
-    if (gFontAlphaScale < 255.0)
-        gFontColor[3] = (unsigned char)(int)((float)(gFontAlphaScale * c.a) / 255.0);
+    if (gFontAlphaScale < 255.0) {
+        float t = gFontAlphaScale * gFontColor[3];
+        gFontColor[3] = (unsigned char)(int)(t / 255.0);
+    }
 }
 
 // 0x736d30
 void Func_736d30(unsigned char a) {
-    if (a == 2) {
+    switch (a) {
+    case 2:
         gFont_cd206c[0] = 0;
         gFont_cd206c[1] = 2;
-    } else if (a == 3) {
+        break;
+    case 3:
         gFont_cd206c[0] = 1;
         gFont_cd206c[1] = 1;
-    } else {
+        break;
+    default:
         gFont_cd206c[0] = a;
         gFont_cd206c[1] = 0;
     }
@@ -1226,9 +1246,9 @@ extern unsigned char gFontDropColor[4]; // 0xcd206f
 // 0x736db0
 void Func_736db0(CRGBA_72f340 c) {
     gFontDropColor[0] = c.r;
-    gFontDropColor[3] = c.a;
     gFontDropColor[1] = c.g;
     gFontDropColor[2] = c.b;
+    gFontDropColor[3] = c.a;
     if (gFontAlphaScale < 255.0) {
         float t = gFontAlphaScale * gFontColor[3];
         gFontDropColor[3] = (unsigned char)(int)(t / 255.0);
@@ -1327,22 +1347,22 @@ float ScriptTextCharWidth(unsigned char c) {
     return ((float)edge + gFontProps[style][0xd1]) * scale;
 }
 
+extern unsigned char gFontCharSet_cd206d;   // 0xcd206d (= gFont_cd206c[1])
+extern signed char gFontEdge_cd2073;        // 0xcd2073 (= gFont_cd2073[0])
 // glyph width of a character in the current font settings
 // 0x737050
 float FontCharWidth(unsigned char c) {
     if (c == 0x3f)
         c = 0;
-    unsigned idx = c;
-    if (!gFont_cd206c[1]) {
-        if (c == 0x91)
-            idx = 0x40;
-        else if (c > 0x9b)
-            idx = 0;
-    } else
-        idx = FontMapChar(c, gFont_cd206c[1]);
+    if (gFontCharSet_cd206d)
+        c = FontMapChar(c, gFontCharSet_cd206d);
+    else if (c == 0x91)
+        c = 0x40;
+    else if (c > 0x9b)
+        c = 0;
     if (gFont_cd2055)
-        return ((float)(signed char)gFont_cd2073[0] + gFontProps[gFont_cd206c[0]][idx & 0xff]) * gFontScaleX;
-    return ((float)(signed char)gFont_cd2073[0] + gFontProps[gFont_cd206c[0]][0xd1]) * gFontScaleX;
+        return ((float)gFontProps[gFont_cd206c[0]][c] + (float)gFontEdge_cd2073) * gFontScaleX;
+    return ((float)gFontProps[gFont_cd206c[0]][0xd1] + (float)gFontEdge_cd2073) * gFontScaleX;
 }
 
 // per-frame reset of the text state (0xcd1c50 buffer), then the screen z range
@@ -1351,7 +1371,8 @@ void Func_737110() {
     g_cd206e = 0;
     g_cd1c55 = 0;
     g_cd1c54 = 0;
-    g_cd2073 = 0;
+    gFont_cd2073[0] = 0;
+    gFont_cd2073[1] = 0;
     g_cd20a4 = -1;
     g_cd1c50 = g_cd1c58;
     Func_753b70();
@@ -1561,7 +1582,7 @@ float Func_737a70(const char* s, bool full, bool scriptText) {
     float w = 0.0f;
     bool token = false, any = false;
     char buf[400];
-    int len = GxtStrlen(s);
+    int len = (unsigned short)GxtStrlen(s);
     int i;
     for (i = 0; i < (len > 399 ? 399 : len); i++)
         buf[i] = s[i];
@@ -1569,12 +1590,11 @@ float Func_737a70(const char* s, bool full, bool scriptText) {
     ExpandKeyTokens(buf);
     const char* p = buf;
     for (;;) {
-        char c = *p;
-        if (c == ' ' && !full)
+        if (*p == ' ' && !full)
             break;
-        if (!c)
+        if (!*p)
             break;
-        if (c == '~') {
+        if (*p == '~') {
             if (!full && (token || any))
                 break;
             p++;
@@ -1583,14 +1603,16 @@ float Func_737a70(const char* s, bool full, bool scriptText) {
             p++;
             if (any || *p == '~')
                 token = true;
-            continue;
+        } else {
+            if (!full && *p == ' ' && token)
+                break;
+            if (!scriptText)
+                w += FontCharWidth(*p - 0x20);
+            else
+                w += ScriptTextCharWidth(*p - 0x20);
+            p++;
+            any = true;
         }
-        if (!full && c == ' ' && token)
-            break;
-        c -= 0x20;
-        w += scriptText ? ScriptTextCharWidth((unsigned char)c) : FontCharWidth((unsigned char)c);
-        p++;
-        any = true;
     }
     return w;
 }
@@ -1719,28 +1741,35 @@ int ProcessString_737b90(char draw, float x0, float y, const char* s) {
 // 0x738050
 short GetNumberLines_738050(float x, float y, const char* s) { return (short)ProcessString_737b90(0, x, y, s); }
 
+extern unsigned char gFontCentre_cd2051;    // 0xcd2051 (= gFont_cd2051[0])
+extern unsigned char gFontRight_cd2052;     // 0xcd2052 (= gFont_cd2051[1])
+extern unsigned char gFontCentre_cd2051;    // 0xcd2051 (= gFont_cd2051[0])
+extern unsigned char gFontRight_cd2052;     // 0xcd2052 (= gFont_cd2051[1])
 // bounding rect of a string drawn at (x, y)
 // 0x7380b0
 void GetTextRect_7380b0(CRect_757ee0* r, float x, float y, const char* s) {
     unsigned char n = (unsigned char)ProcessString_737b90(0, x, y, s);
-    if (!gFont_cd2051[0]) {
-        if (!gFont_cd2051[1]) {
-            r->left = x - (float)4.0;
-            x = gFont_cd2060;
-        } else
-            r->left = gFont_cd2068 - (float)4.0;
-        x = x + (float)4.0;
+    if (gFontCentre_cd2051) {
+        r->left = x - (gFont_cd2064 * 0.5f + 4.0f);
+        r->right = gFont_cd2064 * 0.5f + 4.0f + x;
     } else {
-        r->left = x - (gFont_cd2064 * (float)0.5 + (float)4.0);
-        x = gFont_cd2064 * (float)0.5 + (float)4.0 + x;
+        if (gFontRight_cd2052) {
+            r->left = gFont_cd2068 - 4.0f;
+            r->right = x + 4.0f;
+        } else {
+            r->left = x - 4.0f;
+            r->right = gFont_cd2060 + 4.0f;
+        }
     }
-    r->right = x;
-    r->bottom = y - (float)4.0;
-    r->top = (float)4.0 + y + (float)n * (gFontScaleY + gFontScaleY + (float)32.0 * gFontScaleY * (float)0.5);
+    r->bottom = y - 4.0f;
+    r->top = 4.0f + (y + n * (gFontScaleY * 2 + 32.0f * gFontScaleY * 0.5f));
 }
 
 extern unsigned char gRunBgColor_cd208c[4]; // 0xcd208c
-void DrawWindow_587b40(CRect_757ee0* r, const char* title, int a, CRGBA_72f340 c, int b, bool d); // 0x587b40
+struct CMenu_738180 {
+    void DrawWindow_587b40(CRect_757ee0* r, const char* title, int a, CRGBA_72f340 c, int b, bool d); // 0x587b40
+};
+extern CMenu_738180 gMenu_c33938; // 0xc33938 (the front end menu, a thiscall target)
 // 0x738180
 void PrintString_738180(float x, float y, const char* s) {
     if (*s == '*' || !*s)
@@ -1751,15 +1780,14 @@ void PrintString_738180(float x, float y, const char* s) {
         gRunBgColor_cd208c[1] = gFontColor[1];
         gRunBgColor_cd208c[2] = gFontColor[2];
         GetTextRect_7380b0(&r, x, y, s);
-        if (!gFont_cd2054)
-            DrawRect(r, *(CRGBA_72f340*)gFont_cd205c);
-        else {
+        if (gFont_cd2054) {
             r.bottom -= 1.0f;
             r.top += 1.0f;
             r.left -= 1.0f;
             r.right += 1.0f;
-            DrawWindow_587b40(&r, 0, 0, *(CRGBA_72f340*)gFont_cd205c, 0, true);
-        }
+            gMenu_c33938.DrawWindow_587b40(&r, 0, 0, *(CRGBA_72f340*)gFont_cd205c, 0, true);
+        } else
+            DrawRect(r, *(CRGBA_72f340*)gFont_cd205c);
         gFont_cd2053 = 0;
     }
     ProcessString_737b90(1, x, y, s);
@@ -2565,8 +2593,8 @@ void FlushSpriteBatch_753ae0() {
 }
 
 // near / far screen z from the RenderWare engine (+0x18, +0x1c)
-// 0x753b70
-void Func_753b70() {
+// 0x753b70 target: ?Func_753b70@@YAXXZ
+__declspec(noinline) void Func_753b70() { // the original jumps here from 0x737110
     g_ced228 = *(float*)(gRwEngineInstance + 0x18);
     g_ced224 = *(float*)(gRwEngineInstance + 0x1c);
 }
@@ -2641,8 +2669,8 @@ static unsigned PackColor(const unsigned char* c) { return (c[3] << 24) | (c[0] 
 static const float kTexelBias = 0.0009765625f; // 1/1024
 
 // draws the queued glyph quads
-// 0x756b20
-void FlushSpriteBuffer_756b20() {
+// 0x756b20 target: ?FlushSpriteBuffer_756b20@@YAXXZ
+__declspec(noinline) void FlushSpriteBuffer_756b20() { // 0x757d90 jumps here
     if (gField_d0bab4 <= 0)
         return;
     (*(int (**)(int, int))(gRwEngineInstance + 0x20))(9, 2);
@@ -2672,15 +2700,16 @@ int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00 (below)
 static void SetRenderState(int s, unsigned v) { (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(s, v); }
 
 // quad vertices with explicit texture coordinates (corners tl, tr, br, bl)
-// 0x757520
-void SetQuadVertices_757520(CIm2DVertex* v, const CRect_757ee0& rc, const unsigned char* bl, const unsigned char* br,
+// 0x757520 target: ?SetQuadVertices_757520@@YAXPAUCIm2DVertex@@ABUCRect_757ee0@@PBE222MMMMMMMM@Z
+// kept out of line: 0x757d90 calls it
+__declspec(noinline) void SetQuadVertices_757520(CIm2DVertex* v, const CRect_757ee0& rc, const unsigned char* bl, const unsigned char* br,
                             const unsigned char* tl, const unsigned char* tr, float u0, float v0, float u1, float v1,
                             float u3, float v3, float u2, float v2) {
-    float z = gSpriteNearZ, rhw = gSpriteRecipZ;
-    v[0].x = rc.left; v[0].y = rc.top; v[0].z = z; v[0].rhw = rhw; v[0].u = u0; v[0].v = v0; v[0].color = PackColor(tl);
-    v[1].x = rc.right; v[1].y = rc.top; v[1].z = z; v[1].rhw = rhw; v[1].u = u1; v[1].v = v1; v[1].color = PackColor(tr);
-    v[2].x = rc.right; v[2].y = rc.bottom; v[2].z = z; v[2].rhw = rhw; v[2].u = u2; v[2].v = v2; v[2].color = PackColor(br);
-    v[3].x = rc.left; v[3].y = rc.bottom; v[3].z = z; v[3].rhw = rhw; v[3].u = u3; v[3].v = v3; v[3].color = PackColor(bl);
+    float z = gSpriteNearZ;
+    v[0].x = rc.left; v[0].y = rc.top; v[0].z = z; v[0].rhw = gSpriteRecipZ; v[0].u = u0; v[0].v = v0; v[0].color = PackColor(tl);
+    v[1].x = rc.right; v[1].y = rc.top; v[1].z = z; v[1].rhw = gSpriteRecipZ; v[1].u = u1; v[1].v = v1; v[1].color = PackColor(tr);
+    v[2].x = rc.right; v[2].y = rc.bottom; v[2].z = z; v[2].rhw = gSpriteRecipZ; v[2].u = u2; v[2].v = v2; v[2].color = PackColor(br);
+    v[3].x = rc.left; v[3].y = rc.bottom; v[3].z = z; v[3].rhw = gSpriteRecipZ; v[3].u = u3; v[3].v = v3; v[3].color = PackColor(bl);
 }
 
 // the sprite's raster as the current texture (none without a texture)
@@ -2723,17 +2752,16 @@ void SetSpriteQuad_757d90(const CRect_757ee0& rc, const unsigned char* c, float 
     int b = gField_d0bab4;
     SetQuadVertices_757520(&gQuadVerts_d012a8[b], rc, c, c, c, c, u0, v0, u1, v1, u2, v2, u3, v3);
     unsigned short* i = &gQuadIdx_ced2a8[gField_d0bab0];
-    i[1] = (unsigned short)(b + 1);
     i[0] = (unsigned short)b;
-    i[4] = (unsigned short)b;
-    gField_d0bab4 = b + 4;
+    i[1] = (unsigned short)(b + 1);
     i[2] = (unsigned short)(b + 2);
     i[3] = (unsigned short)(b + 3);
+    i[4] = (unsigned short)b;
     i[5] = (unsigned short)(b + 2);
+    gField_d0bab4 += 4;
     gField_d0bab0 += 6;
-    if (gField_d0bab4 < 0x5fd && gField_d0bab0 < 0xffb)
-        return;
-    FlushSpriteBuffer_756b20();
+    if (gField_d0bab4 > 0x5fc || gField_d0bab0 > 0xffa)
+        FlushSpriteBuffer_756b20();
 }
 
 // Textured rectangle.
@@ -3027,21 +3055,20 @@ void Func_7612a0() {
 // Default render states (RenderWare render state ids/values from the call sites).
 // 0x7615a0
 void Func_7615a0() {
-    int (*set)(int, int) = *(int (**)(int, int))(gRwEngineInstance + 0x20);
-    set(2, 1);
-    set(5, 0);
-    set(6, 0);
-    set(8, 0);
-    set(7, 2);
-    set(9, 2);
-    set(0xc, 0);
-    set(0xa, 5);
-    set(0xb, 6);
-    set(0xd, 0xff000000);
-    set(0xe, 0);
-    set(0x14, 1);
-    set(0x1d, 5);
-    set(0x1e, 2);
+    SetRenderState(2, 1);
+    SetRenderState(5, 0);
+    SetRenderState(6, 0);
+    SetRenderState(8, 0);
+    SetRenderState(7, 2);
+    SetRenderState(9, 2);
+    SetRenderState(0xc, 0);
+    SetRenderState(0xa, 5);
+    SetRenderState(0xb, 6);
+    SetRenderState(0xd, 0xff000000);
+    SetRenderState(0xe, 0);
+    SetRenderState(0x14, 1);
+    SetRenderState(0x1d, 5);
+    SetRenderState(0x1e, 2);
 }
 
 typedef void* (*AtomicCB_761)(void* atomic, void* data);
@@ -3156,8 +3183,8 @@ int Im2DRenderPrimitive(int type, void* verts, int n) {
 extern DWORD g_lastPhysUsed; // 0xd137ac, previous result of GetPhysMemoryUsedDelta
 
 // RenderWare engine table +0x34: indexed 2D primitive
-// 0x761d10
-int Func_761d10(int prim, void* verts, int nv, void* idx, int ni) {
+// 0x761d10 target: ?Func_761d10@@YAHHPAXH0H@Z
+__declspec(noinline) int Func_761d10(int prim, void* verts, int nv, void* idx, int ni) {
     return (*(int (**)(int, void*, int, void*, int))(gRwEngineInstance + 0x34))(prim, verts, nv, idx, ni);
 }
 
@@ -5307,6 +5334,10 @@ bool Func_779d00() {
 
 // 0x77a0f0
 bool Func_77a0f0() { return gField_94db20 != 0; }
+
+extern int gAppActive_d1dc4c; // 0xd1dc4c
+// 0x77a100
+bool IsAppActive_77a100() { return gAppActive_d1dc4c != 0; }
 
 // Lowest refresh rate >= 60 Hz the current adapter offers for w x h at the depth's format
 // (32: X8R8G8B8, 24: R8G8B8, else R5G6B5); 0 if one reports 0 Hz, -1 if none.
