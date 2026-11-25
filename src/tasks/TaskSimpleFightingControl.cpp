@@ -2,14 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
-
-class CTaskSimpleFightingControl : public CTaskSimple { // vtable 0x8b8514
-public:
-    ~CTaskSimpleFightingControl();
-    int Vfunc4();
-    char pad_8[0x4];
-    CReferenced* field_c; // +0xc
-};
+#include "tasks/TaskSimpleClasses.h"
 
 // 0x63d770
 int CTaskSimpleFightingControl::Vfunc4() { return 1019; }

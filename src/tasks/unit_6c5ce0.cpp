@@ -2,42 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
-
-class CTaskComplexExtinguishFires : public CTaskComplex { // vtable 0x8bc128
-public:
-    ~CTaskComplexExtinguishFires() {}
-    CTaskComplexExtinguishFires();
-    int Vfunc4();
-    CTask* Vfunc1();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-};
-
-class CTaskComplexInvestigateDeadPed : public CTaskComplex { // vtable 0x8bc088
-public:
-    ~CTaskComplexInvestigateDeadPed();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexReactToGunAimedAt : public CTaskComplex { // vtable 0x8bc0c8
-public:
-    ~CTaskComplexReactToGunAimedAt();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexWaitForBackup : public CTaskComplex { // vtable 0x8bc0f8
-public:
-    ~CTaskComplexWaitForBackup();
-    int Vfunc4();
-    void* Vfunc10(void* p);
-    char pad_c[0x4];
-    CReferenced* field_10; // +0x10
-    CReferenced* field_14; // +0x14
-};
+#include "tasks/TaskComplexClasses.h"
 
 // 0x6c5d60
 int CTaskComplexInvestigateDeadPed::Vfunc4() { return 600; }

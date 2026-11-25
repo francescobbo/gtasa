@@ -2,13 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
-
-class CTaskComplexTrackEntity : public CTaskComplex { // vtable 0x8baaf4
-public:
-    ~CTaskComplexTrackEntity();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-};
+#include "tasks/TaskComplexClasses.h"
 
 // 0x687bc0
 int CTaskComplexTrackEntity::Vfunc4() { return 925; }

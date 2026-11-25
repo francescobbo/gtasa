@@ -2,44 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
-
-class CTaskComplexBeInCouple : public CTaskComplex { // vtable 0x8bb9cc
-public:
-    ~CTaskComplexBeInCouple();
-    int Vfunc4();
-    char pad_c[0x4];
-    CReferenced* field_10; // +0x10
-};
-
-class CTaskComplexChat : public CTaskComplex { // vtable 0x8bb93c
-public:
-    ~CTaskComplexChat();
-    int Vfunc4();
-    void* Vfunc8(void* p);
-    char pad_c[0x4];
-    CReferenced* field_10; // +0x10
-};
-
-class CTaskComplexPartner : public CTaskComplex { // vtable 0x8bb8f8
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexWaitForPed : public CTaskComplex { // vtable 0x8bb99c
-public:
-    ~CTaskComplexWaitForPed();
-    int Vfunc4();
-    bool Vfunc6(void* a, int b, void* c);
-    void* Vfunc8(void* p);
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexWalkAlongsidePed : public CTaskComplex { // vtable 0x8bb96c
-public:
-    ~CTaskComplexWalkAlongsidePed();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-};
+#include "tasks/TaskComplexClasses.h"
 
 class CUnk_6ae120 { // placeholder: class unknown (row 0x6ae120)
 public:
@@ -56,30 +19,6 @@ public:
     int field_40; // +0x40
     int field_44; // +0x44
     int field_48; // +0x48
-};
-
-class CTaskComplexPartnerChat : public CTaskComplexPartner { // vtable 0x8bba78
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexPartnerDeal : public CTaskComplexPartner { // vtable 0x8bba00
-public:
-    int Vfunc4();
-    void* Func_6ae250(void*); // 0x6ae250
-    void* Vfunc9(void*);
-};
-
-class CTaskComplexPartnerGreet : public CTaskComplexPartner { // vtable 0x8bba3c
-public:
-    int Vfunc4();
-    void* Func_6ae250(void*); // 0x6ae250
-    void* Vfunc9(void*);
-};
-
-class CTaskComplexPartnerShove : public CTaskComplexPartner { // vtable 0x8bbab4
-public:
-    int Vfunc4();
 };
 
 // 0x6ae120

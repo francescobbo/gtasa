@@ -2,104 +2,12 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
 void Func_4680f0(int); // 0x4680f0
 void Func_468190(int); // 0x468190
 extern int g_c0fd74; // 0xc0fd74
 int Func_60d670(int, int, int*, int*, int*, int*); // 0x60d670
-
-class CTaskComplexAvoidEntity : public CTaskComplex { // vtable 0x8bb0b4
-public:
-    CTaskComplexAvoidEntity(int, int, int*); // 0x6941c0
-    ~CTaskComplexAvoidEntity();
-    int Vfunc4();
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    int field_10; // +0x10
-    char pad_14[0xc];
-    int field_20; // +0x20
-    char pad_24[0x2f];
-    char field_53; // +0x53
-};
-
-class CTaskComplexAvoidOtherPedWhileWandering : public CTaskComplex { // vtable 0x8bb06c
-public:
-    ~CTaskComplexAvoidOtherPedWhileWandering();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexFollowNodeRoute : public CTaskComplex { // vtable 0x8bb28c
-public:
-    ~CTaskComplexFollowNodeRoute();
-    int Vfunc4();
-    char pad_c[0x20];
-    int field_2c; // +0x2c
-    int field_30; // +0x30
-};
-
-class CTaskComplexFollowPatrolRoute : public CTaskComplex { // vtable 0x8bb2fc
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexFollowPointRoute : public CTaskComplex { // vtable 0x8bb254
-public:
-    ~CTaskComplexFollowPointRoute();
-    int Vfunc4();
-    char pad_c[0x14];
-    int field_20; // +0x20
-};
-
-class CTaskComplexGoToAttractor : public CTaskComplex { // vtable 0x8bb0f4
-public:
-    int Vfunc4();
-    void* Vfunc10(void* p);
-};
-
-class CTaskComplexGoToPointAnyMeans : public CTaskComplex { // vtable 0x8bb124
-public:
-    CTaskComplexGoToPointAnyMeans(int, int*, int, float, int); // 0x695030
-    ~CTaskComplexGoToPointAnyMeans();
-    int Vfunc4();
-    CTask* Vfunc1();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    char pad_10[0x8];
-    int field_18; // +0x18
-    float field_1c; // +0x1c
-    int field_20; // +0x20
-    int field_24; // +0x24
-    char pad_28[0xb];
-    char field_33; // +0x33
-};
-
-class CTaskComplexGotoDoorAndOpen : public CTaskComplex { // vtable 0x8bb184
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexInvestigateDisturbance : public CTaskComplex { // vtable 0x8bb1e4
-public:
-    ~CTaskComplexInvestigateDisturbance();
-    int Vfunc4();
-    void* Vfunc10(void* p);
-    char pad_c[0xc];
-    CReferenced* field_18; // +0x18
-};
-
-class CTaskComplexTurnToFaceEntityOrCoord : public CTaskComplex { // vtable 0x8bb154
-public:
-    ~CTaskComplexTurnToFaceEntityOrCoord();
-    int Vfunc4();
-    void* Vfunc8(void* p);
-    CReferenced* field_c; // +0xc
-};
 
 class CUnk_6939c0 { // placeholder: class unknown (row 0x6939c0)
 public:
@@ -148,56 +56,6 @@ public:
     int field_2c; // +0x2c
     char pad_30[0x8];
     int field_38; // +0x38
-};
-
-class CTaskSimpleAnim : public CTaskSimple { // vtable 0x8b82f0
-public:
-};
-
-class CTaskSimpleRunNamedAnim : public CTaskSimpleAnim { // vtable 0x8b8340
-public:
-};
-
-class CTaskSimpleSlideToCoord : public CTaskSimpleRunNamedAnim { // vtable 0x8bb1b4
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexGoToPointAiming : public CTaskComplex { // vtable 0x8baf9c
-public:
-    void* Vfunc8(void*);
-};
-
-class CTaskComplexWander : public CTaskComplex { // vtable 0x8bb02c
-public:
-};
-
-class CTaskComplexWanderStandard : public CTaskComplexWander { // vtable 0x8a3ab4
-public:
-};
-
-class CTaskComplexWanderProstitute : public CTaskComplexWanderStandard { // vtable 0x8bb32c
-public:
-    void* Func_69f0e0(void*); // 0x69f0e0
-    void* Vfunc9(void*);
-};
-
-class CTaskComplexGoToPointAndStandStill : public CTaskComplex { // vtable 0x8baf3c
-public:
-    CTaskComplexGoToPointAndStandStill(int, int*, float, float, unsigned char, unsigned char); // 0x691820
-    CTask* Vfunc1();
-    int Vfunc4();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    int field_10; // +0x10
-    char pad_14[0x8];
-    float field_1c; // +0x1c
-    float field_20; // +0x20
-    unsigned char field_24_b0 : 1; // +0x24
-    unsigned char field_24_b1 : 1; // +0x24
-    unsigned char : 6;
 };
 
 // 0x693a60

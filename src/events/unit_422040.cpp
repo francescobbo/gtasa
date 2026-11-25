@@ -2,20 +2,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Event.h"
 #include "EventEditableResponse.h"
-
-class CEventAcquaintancePed : public CEventEditableResponse { // vtable 0x8a4d34
-public:
-    int Vfunc3();
-    void* Vfunc10();
-    bool Vfunc15();
-    void* field_14; // +0x14
-};
-
-class CEventAcquaintancePedHate : public CEventAcquaintancePed { // vtable 0x8a2194
-public:
-    int Vfunc1();
-    int Vfunc2();
-};
+#include "events/EventClasses.h"
 
 // 0x422060
 bool CEvent::Vfunc7() { return false; }

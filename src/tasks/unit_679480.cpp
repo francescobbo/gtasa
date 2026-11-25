@@ -3,147 +3,11 @@
 #include "Task.h"
 void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskPlaceholders.h"
 class CUnk_5faa00;
-class CUnk_4d8050;
 void Func_4680f0(int); // 0x4680f0
-
-class CTaskComplexEvasiveCower : public CTaskComplex { // vtable 0x8ba4d4
-public:
-    ~CTaskComplexEvasiveCower();
-    int Vfunc4();
-    void* Vfunc10(void* p);
-    char pad_c[0xc];
-    CReferenced* field_18; // +0x18
-};
-
-class CTaskComplexEvasiveDiveAndGetUp : public CTaskComplex { // vtable 0x8ba364
-public:
-    ~CTaskComplexEvasiveDiveAndGetUp();
-    int Vfunc4();
-    void* Vfunc10(void* p);
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexEvasiveStep : public CTaskComplex { // vtable 0x8ba30c
-public:
-    ~CTaskComplexEvasiveStep();
-    int Vfunc4();
-    void* Vfunc10(void* p);
-    char pad_c[0xc];
-    CReferenced* field_18; // +0x18
-};
-
-class CTaskComplexHitPedWithCar : public CTaskComplex { // vtable 0x8ba394
-public:
-    ~CTaskComplexHitPedWithCar();
-    int Vfunc4();
-    void* Vfunc10(void* p);
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexMoveBackAndJump : public CTaskComplex { // vtable 0x8ba4a4
-public:
-    ~CTaskComplexMoveBackAndJump() {}
-    CTaskComplexMoveBackAndJump();
-    int Vfunc4();
-    void* Vfunc10(void* p);
-    CTask* Vfunc1();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-};
-
-class CTaskComplexWalkRoundBuildingAttempt : public CTaskComplex { // vtable 0x8ba444
-public:
-    ~CTaskComplexWalkRoundBuildingAttempt();
-    int Vfunc4();
-    int field_c; // +0xc
-    int field_10; // +0x10
-    char pad_14[0x24];
-    CReferenced* field_38; // +0x38
-};
-
-class CTaskComplexWalkRoundCar : public CTaskComplex { // vtable 0x8ba414
-public:
-    ~CTaskComplexWalkRoundCar();
-    int Vfunc4();
-    char pad_c[0x10];
-    CReferenced* field_1c; // +0x1c
-    int field_20; // +0x20
-};
-
-class CTaskComplexWalkRoundFire : public CTaskComplex { // vtable 0x8ba504
-public:
-    int Vfunc4();
-    void* Vfunc8(void* p);
-};
-
-class CTaskComplexWalkRoundObject : public CTaskComplex { // vtable 0x8ba474
-public:
-    CTaskComplexWalkRoundObject(int, int*, int); // 0x67b6f0
-    ~CTaskComplexWalkRoundObject();
-    int Vfunc4();
-    CTask* Vfunc1();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    int field_10; // +0x10
-    char pad_14[0x8];
-    int field_1c; // +0x1c
-    int field_20; // +0x20
-    char pad_24[0x2f];
-    char field_53; // +0x53
-};
-
-class CTaskSimpleEvasiveDive : public CTaskSimple { // vtable 0x8ba33c
-public:
-    ~CTaskSimpleEvasiveDive();
-    int Vfunc4();
-    void Func_67c9a0(void*); // 0x67c9a0
-    bool Vfunc7(void*);
-    CReferenced* field_8; // +0x8
-    char field_c; // +0xc
-    char pad_d[0x3];
-    int field_10; // +0x10
-};
-
-class CTaskSimpleEvasiveStep : public CTaskSimple { // vtable 0x8ba2e4
-public:
-    ~CTaskSimpleEvasiveStep();
-    int Vfunc4();
-    CReferenced* field_8; // +0x8
-    char pad_c[0x4];
-    CUnk_4d8050* field_10; // +0x10
-};
-
-class CTaskSimpleHitHead : public CTaskSimple { // vtable 0x8ba2bc
-public:
-    ~CTaskSimpleHitHead();
-    CTaskSimpleHitHead();
-    int Vfunc4();
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    bool Vfunc7(void*);
-    char field_8; // +0x8
-    char pad_9[0x3];
-    int field_c; // +0xc
-};
-
-class CTaskSimpleHurtPedWithCar : public CTaskSimple { // vtable 0x8ba3ec
-public:
-    ~CTaskSimpleHurtPedWithCar();
-    int Vfunc4();
-    bool Vfunc6(void* a, int b, void* c);
-    CReferenced* field_8; // +0x8
-};
-
-class CTaskSimpleKillPedWithCar : public CTaskSimple { // vtable 0x8ba3c4
-public:
-    ~CTaskSimpleKillPedWithCar();
-    int Vfunc4();
-    bool Vfunc6(void* a, int b, void* c);
-    CReferenced* field_8; // +0x8
-};
 
 class CUnk_679480 { // placeholder: class unknown (row 0x679480)
 public:
@@ -178,36 +42,9 @@ public:
     char field_429; // +0x429
 };
 
-class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp { // vtable 0x8a3c10
-public:
-    void* Vfunc10(void* p);
-};
-
-class CUnk_4d8050 { // placeholder: class unknown
-public:
-    void Func_4d8e10(int, int); // 0x4d8e10
-};
-
 class CUnk_5faa00 { // placeholder: class unknown
 public:
     bool Func_5fb9a0(); // 0x5fb9a0
-};
-
-class CTaskSimpleRunAnim : public CTaskSimple { // vtable 0x8b8318
-public:
-    CTaskSimpleRunAnim(int, int, float, short, const char*, char); // 0x639fd0
-    CTask* Vfunc1();
-    int Vfunc4();
-    bool Vfunc6(void*, int, void*);
-    bool Vfunc7(void*);
-};
-
-class CTaskSimpleHitWall : public CTaskSimpleRunAnim { // vtable 0x8ba288
-public:
-    CTaskSimpleHitWall() : CTaskSimpleRunAnim(0, 38, 4.0f, 411, "HitWall", 0) {} // inline: rebuilt from the copy in Vfunc1
-    CTask* Vfunc1();
-    char pad_8[0x17];
-    char field_1f; // +0x1f
 };
 
 // 0x679480

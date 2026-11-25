@@ -1,20 +1,7 @@
 // units.txt row 0x422340-0x422467: CTaskComplexLeaveAnyCar (RTTI). Its vtable is emitted here, which
 // also emits the inline base slots of include/Task.h (0x422370-0x4223a0).
 #include "Task.h"
-
-class CTaskComplexLeaveAnyCar : public CTaskComplex { // vtable 0x8a21e4
-public:
-    CTaskComplexLeaveAnyCar(void* p, bool a, bool b);
-    ~CTaskComplexLeaveAnyCar();
-    CTask* Vfunc1();
-    int Vfunc4();
-    void* Vfunc8(void* p);  // 0x65f4f0
-    void* Vfunc9(void* p);  // 0x65f500
-    void* Vfunc10(void* p); // 0x65f5d0
-    void* field_c; // +0xc, ctor argument
-    bool field_10; // +0x10, ctor argument
-    bool field_11; // +0x11, ctor argument
-};
+#include "tasks/TaskComplexClasses.h"
 
 // 0x422340
 CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(void* p, bool a, bool b) : field_c(p), field_10(a), field_11(b) {}

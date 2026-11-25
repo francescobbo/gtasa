@@ -2,14 +2,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Event.h"
 #include "EventEditableResponse.h"
-
-class CEventLeaderQuitEnteringCarAsDriver : public CEvent { // vtable 0x8b967c
-public:
-    int Vfunc1();
-    int Vfunc2();
-    int Vfunc3();
-    bool Vfunc5(void* p);
-};
+#include "events/EventClasses.h"
 
 // 0x65d970
 int CEventLeaderQuitEnteringCarAsDriver::Vfunc1() { return 57; }

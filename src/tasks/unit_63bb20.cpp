@@ -3,20 +3,8 @@
 #include "Task.h"
 #include "Event.h"
 #include "EventEditableResponse.h"
-
-class CTaskSimpleFight : public CTaskSimple { // vtable 0x8b848c
-public:
-    int Vfunc4();
-};
-
-class CEventVehicleDamage : public CEventEditableResponse { // vtable 0x8a50a4
-public:
-};
-
-class CEventVehicleDamageWeapon : public CEventVehicleDamage { // vtable 0x8b8444
-public:
-    int Vfunc1();
-};
+#include "tasks/TaskSimpleClasses.h"
+#include "events/EventClasses.h"
 
 // 0x63bb60
 int CEventVehicleDamageWeapon::Vfunc1() { return 41; }

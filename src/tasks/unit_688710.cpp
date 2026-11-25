@@ -3,95 +3,10 @@
 #include "Task.h"
 void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
-class CUnk_4d8050;
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
 int Func_4ddac0(int); // 0x4ddac0
 void Func_4de160(int); // 0x4de160
-
-class CTaskComplexGangJoinRespond : public CTaskComplex { // vtable 0x8baccc
-public:
-    ~CTaskComplexGangJoinRespond();
-    CTaskComplexGangJoinRespond(char);
-    int Vfunc4();
-    bool Vfunc6(void* a, int b, void* c);
-    char field_c; // +0xc
-    char field_d; // +0xd
-};
-
-class CTaskComplexPassObject : public CTaskComplex { // vtable 0x8bac84
-public:
-    ~CTaskComplexPassObject();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexProstituteSolicit : public CTaskComplex { // vtable 0x8bacfc
-public:
-    CTaskComplexProstituteSolicit(int); // 0x68a340
-    int Vfunc4();
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    char pad_10[0x1f];
-    char field_2f; // +0x2f
-};
-
-class CTaskComplexSignalAtPed : public CTaskComplex { // vtable 0x8babec
-public:
-    ~CTaskComplexSignalAtPed();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-    char pad_10[0x5];
-    char field_15; // +0x15
-};
-
-class CTaskComplexStareAtPed : public CTaskComplex { // vtable 0x8bab84
-public:
-    ~CTaskComplexStareAtPed();
-    int Vfunc4();
-    char pad_c[0x4];
-    CReferenced* field_10; // +0x10
-    char pad_14[0x11];
-    char field_25; // +0x25
-};
-
-class CTaskGangHasslePed : public CTaskComplex { // vtable 0x8bab54
-public:
-    ~CTaskGangHasslePed();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-    char pad_10[0xc];
-    char field_1c; // +0x1c
-};
-
-class CTaskGoToVehicleAndLean : public CTaskComplex { // vtable 0x8bac2c
-public:
-    ~CTaskGoToVehicleAndLean();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-    char pad_10[0x4];
-    char field_14; // +0x14
-};
-
-class CTaskLeanOnVehicle : public CTaskSimple { // vtable 0x8bac5c
-public:
-    ~CTaskLeanOnVehicle();
-    int Vfunc4();
-    CReferenced* field_8; // +0x8
-    char pad_c[0x8];
-    CUnk_4d8050* field_14; // +0x14
-};
-
-class CTaskSimpleDoHandSignal : public CTaskSimple { // vtable 0x8babc4
-public:
-    ~CTaskSimpleDoHandSignal() {}
-    CTaskSimpleDoHandSignal();
-    int Vfunc4();
-    bool Vfunc6(void* a, int b, void* c);
-    char field_8; // +0x8
-};
 
 class CUnk_688710 { // placeholder: class unknown (row 0x688710)
 public:
@@ -113,11 +28,6 @@ public:
     unsigned char : 3;
     unsigned char field_54_b3 : 1; // +0x54
     unsigned char : 4;
-};
-
-class CUnk_4d8050 { // placeholder: class unknown
-public:
-    void Func_4d8df0(int, int); // 0x4d8df0
 };
 
 // 0x688790

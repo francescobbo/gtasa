@@ -2,65 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
-
-class CTaskComplexFleeEntity : public CTaskComplex { // vtable 0x8ba844
-public:
-    ~CTaskComplexFleeEntity();
-    int Vfunc4();
-    void* Vfunc8(void*);
-    int field_c; // +0xc
-};
-
-class CTaskComplexFleePoint : public CTaskComplex { // vtable 0x8ba804
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexSmartFleeEntity : public CTaskComplex { // vtable 0x8ba8c8
-public:
-    ~CTaskComplexSmartFleeEntity();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexSmartFleePoint : public CTaskComplex { // vtable 0x8ba884
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexFleeAnyMeans : public CTaskComplexSmartFleeEntity { // vtable 0x8ba93c
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexFleeShooting : public CTaskComplexSmartFleeEntity { // vtable 0x8ba90c
-public:
-    int Vfunc4();
-    void* Func_684510(void*); // 0x684510
-    void* Vfunc8(void*);
-};
-
-class CTaskComplexWander : public CTaskComplex { // vtable 0x8bb02c
-public:
-    CTaskComplexWander(int, char, char, float); // 0x699480
-    CTask* Vfunc1();
-    int Vfunc4();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-};
-
-class CTaskComplexWanderFlee : public CTaskComplexWander { // vtable 0x8ba7c4
-public:
-    CTaskComplexWanderFlee(int a0, unsigned char a1) : CTaskComplexWander(a0, a1, 0, 0.5f) {} // inline: rebuilt from the copy in Vfunc1
-    void* Func_69feb0(void*); // 0x69feb0
-    void* Vfunc10(void*);
-    CTask* Vfunc1();
-    int field_c; // +0xc
-    unsigned char field_10; // +0x10
-    char pad_11[0x16];
-    char field_27; // +0x27
-};
+#include "tasks/TaskComplexClasses.h"
 
 // 0x682f30
 void* CTaskComplexWanderFlee::Vfunc10(void* p0) { return Func_69feb0(p0); }

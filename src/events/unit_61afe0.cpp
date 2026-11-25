@@ -2,15 +2,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Event.h"
 #include "EventEditableResponse.h"
-
-class CEventPedCollisionWithPed : public CEvent { // vtable 0x8a46bc
-public:
-};
-
-class CEventPlayerCollisionWithPed : public CEventPedCollisionWithPed { // vtable 0x8b76ac
-public:
-    int Vfunc1();
-};
+#include "events/EventClasses.h"
 
 // 0x61b030
 int CEventPlayerCollisionWithPed::Vfunc1() { return 4; }

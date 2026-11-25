@@ -3,19 +3,8 @@
 #include "RunningScript.h"
 #include "Task.h"
 #include <math.h>
-
-class CTaskSimpleTogglePedThreatScanner : public CTaskSimple { // vtable 0x8a3be8
-public:
-    ~CTaskSimpleTogglePedThreatScanner() {}
-    CTaskSimpleTogglePedThreatScanner(char, char, char);
-    int Vfunc4();
-    bool Vfunc6(void* a, int b, void* c);
-    CTask* Vfunc1();
-    bool Vfunc7(void*);
-    char field_8; // +0x8
-    char field_9; // +0x9
-    char field_a; // +0xa
-};
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
 
 class CUnk_4986a0 { // placeholder: class unknown (row 0x4986a0)
 public:
@@ -39,15 +28,6 @@ public:
     unsigned char : 4;
     char pad_51[0x285];
     short field_2d6[1]; // +0x2d6
-};
-
-class CTaskComplexEvasiveDiveAndGetUp : public CTaskComplex { // vtable 0x8ba364
-public:
-};
-
-class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp { // vtable 0x8a3c10
-public:
-    int Vfunc4();
 };
 
 // 0x4986a0
@@ -170,7 +150,6 @@ void ProcessScriptLookAts_4994b0() {
 
     }
 }
-
 
 // commands 1600-1699; written lazily: a command not written yet stops at its original case label
 // 0x499ad0

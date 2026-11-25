@@ -2,7 +2,3 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 
-class CTaskComplexWander : public CTaskComplex { // vtable 0x8bb02c
-public:
-};
-

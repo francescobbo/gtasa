@@ -15,6 +15,10 @@ public:
     virtual ~CEvent() {}
     // Class-specific delete into the event pool, inlined into every ??_G (0x4c0bb0).
     static void operator delete(void* p) { g_eventPool->Delete((CEventPoolSlot*)p); }
+    // Slot evidence (all overrides in build/classes.tsv): 1 = 74 overrides each returning a
+    // constant unique per class (an event type id); 4 = returns a new copy (a Clone); 11 returns
+    // this->Vfunc2() >= other->Vfunc2() (0x4b3370), so 2 is a priority. Names kept as Vfunc<N>
+    // until the event classes declared outside src/events can be renamed too (see Task.h).
     // Slots 1..15 in vtable order (0x8a4584). Names are slot placeholders; signatures from the
     // trivial overrides (ret imm = args, al = bool, eax = int/pointer, fld = float).
     virtual int   Vfunc1() = 0;     // a per-class constant (unique small int per event class)

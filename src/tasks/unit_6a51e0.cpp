@@ -2,78 +2,14 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
-class CUnk_4b155f;
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskPlaceholders.h"
 class CUnk_40418d;
 extern CUnk_40418d g_ca6c40; // 0xca6c40
 extern CUnk_40418d g_ca6c70; // 0xca6c70
 extern CUnk_40418d g_ca6ca0; // 0xca6ca0
 extern CUnk_40418d g_ca6cd0; // 0xca6cd0
-
-class CTaskComplexJump : public CTaskComplex { // vtable 0x8bb7bc
-public:
-    ~CTaskComplexJump() {}
-    CTaskComplexJump(int);
-    int Vfunc4();
-    void* Vfunc10(void* p);
-    int field_c; // +0xc
-    char field_10; // +0x10
-};
-
-class CTaskComplexStuckInAir : public CTaskComplex { // vtable 0x8bb878
-public:
-    ~CTaskComplexStuckInAir() {}
-    CTaskComplexStuckInAir();
-    int Vfunc4();
-    CTask* Vfunc1();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-};
-
-class CTaskSimpleClimb : public CTaskSimple { // vtable 0x8bb7ec
-public:
-    CTaskSimpleClimb(int, int*, float, unsigned char, unsigned char, unsigned char); // 0x6a5840
-    int Vfunc4();
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    bool Vfunc7(void*);
-    char pad_8[0x3];
-    unsigned char field_b; // +0xb
-    char pad_c[0x1];
-    unsigned char field_d; // +0xd
-    char pad_e[0x1];
-    unsigned char field_f; // +0xf
-    char pad_10[0x4];
-    float field_14; // +0x14
-    int field_18; // +0x18
-    char pad_1c[0x8];
-    int field_24; // +0x24
-    char pad_28[0x7];
-    char field_2f; // +0x2f
-};
-
-class CTaskSimpleJetPack : public CTaskSimple { // vtable 0x8bb830
-public:
-    CTaskSimpleJetPack(int*, float, int, int); // 0x6a6d70
-    int Vfunc4();
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    bool Vfunc7(void*);
-    char pad_8[0x40];
-    int field_48; // +0x48
-    char pad_4c[0x8];
-    float field_54; // +0x54
-    int field_58; // +0x58
-    char pad_5c[0x4];
-    int field_60; // +0x60
-    char pad_64[0xb];
-    char field_6f; // +0x6f
-};
-
-class CTaskSimpleJump : public CTaskSimple { // vtable 0x8bb784
-public:
-    int Vfunc4();
-};
 
 class CUnk_40418d { // placeholder: class unknown
 public:
@@ -88,92 +24,6 @@ public:
     char pad_30[0x34];
     CUnk_4b155f* field_64; // +0x64
     CUnk_4b155f* field_68; // +0x68
-};
-
-class CTaskComplexFallAndStayDown : public CTaskComplex { // vtable 0x8bb6a4
-public:
-    void* Vfunc8(void*);
-    int Vfunc4();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    int field_10; // +0x10
-};
-
-class CTaskComplexFallAndGetUp : public CTaskComplex { // vtable 0x8bb674
-public:
-    int Vfunc4();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-};
-
-class CTaskComplexGetUpAndStandStill : public CTaskComplex { // vtable 0x8bb614
-public:
-    int Vfunc4();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-};
-
-class CTaskComplexFallToDeath : public CTaskComplex { // vtable 0x8bb754
-public:
-    CTaskComplexFallToDeath(unsigned char, int*, unsigned char, unsigned char); // 0x6a47e0
-    CTask* Vfunc1();
-    int Vfunc4();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    char pad_10[0x10];
-    unsigned char field_20; // +0x20
-    unsigned char : 3;
-    unsigned char field_21_b3 : 1; // +0x21
-    unsigned char field_21_b4 : 1; // +0x21
-    unsigned char : 3;
-};
-
-class CTaskSimpleInAir : public CTaskSimple { // vtable 0x8bb704
-public:
-    CTaskSimpleInAir(unsigned char, unsigned char, unsigned char); // 0x6a4440
-    CTask* Vfunc1();
-    int Vfunc4();
-    bool Vfunc6(void*, int, void*);
-    bool Vfunc7(void*);
-    char pad_8[0x1c];
-    unsigned char field_24_b0 : 1; // +0x24
-    unsigned char field_24_b1 : 1; // +0x24
-    unsigned char field_24_b2 : 1; // +0x24
-    unsigned char : 5;
-    char pad_25[0x16];
-    char field_3b; // +0x3b
-};
-
-class CUnk_4b155f { // placeholder: class unknown
-public:
-    void Func_4b1a10(); // 0x4b1a10
-};
-
-class CTaskSimpleFall : public CTaskSimple { // vtable 0x8bb644
-public:
-    CTaskSimpleFall(int a0, int a1, int a2) { field_18 = a1; field_1c = a1; field_8 = 0; field_c = a0; field_10 = a2; field_14 = 0; } // inline: rebuilt from the copy in Vfunc1
-    CTask* Vfunc1();
-    int Vfunc4();
-    bool Vfunc6(void*, int, void*);
-    bool Vfunc7(void*);
-    char field_8; // +0x8
-    char pad_9[0x3];
-    int field_c; // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    int field_18; // +0x18
-    int field_1c; // +0x1c
 };
 
 // 0x6a5210

@@ -2,18 +2,8 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Task.h"
 void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
-class CUnk_4d8050;
 #include "Referenced.h"
-
-class CTaskSimpleUseGun : public CTaskSimple { // vtable 0x8b853c
-public:
-    ~CTaskSimpleUseGun();
-    int Vfunc4();
-    char pad_8[0x14];
-    CReferenced* field_1c; // +0x1c
-    char pad_20[0xc];
-    CUnk_4d8050* field_2c; // +0x2c
-};
+#include "tasks/TaskSimpleClasses.h"
 
 class CUnk_63d997 { // placeholder: class unknown (row 0x63d997)
 public:
@@ -23,11 +13,6 @@ public:
     char pad_a[0x5];
     char field_f; // +0xf
     char field_10; // +0x10
-};
-
-class CUnk_4d8050 { // placeholder: class unknown
-public:
-    void Func_4d8df0(int, int); // 0x4d8df0
 };
 
 // 0x63da50

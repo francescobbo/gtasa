@@ -2,48 +2,9 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
+#include "tasks/TaskComplexClasses.h"
 extern int g_c0fd74; // 0xc0fd74
 void Func_4680f0(int); // 0x4680f0
-
-class CTaskComplexFollowLeaderAnyMeans : public CTaskComplex { // vtable 0x8bbfa0
-public:
-    ~CTaskComplexFollowLeaderAnyMeans();
-    int Vfunc4();
-    char pad_c[0x4];
-    CReferenced* field_10; // +0x10
-};
-
-class CTaskComplexFollowLeaderInFormation : public CTaskComplex { // vtable 0x8bbf70
-public:
-    ~CTaskComplexFollowLeaderInFormation();
-    int Vfunc4();
-    char pad_c[0x4];
-    CReferenced* field_10; // +0x10
-};
-
-class CTaskComplexFollowPedFootsteps : public CTaskComplex { // vtable 0x8bc000
-public:
-    CTaskComplexFollowPedFootsteps(int); // 0x6c3560
-    ~CTaskComplexFollowPedFootsteps();
-    int Vfunc4();
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    char pad_10[0x8];
-    int field_18; // +0x18
-    char pad_1c[0x3];
-    char field_1f; // +0x1f
-};
-
-class CTaskComplexSeekEntityAiming : public CTaskComplex { // vtable 0x8bbfd0
-public:
-    ~CTaskComplexSeekEntityAiming();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-};
 
 class CUnk_6c30d0 { // placeholder: class unknown (row 0x6c30d0)
 public:

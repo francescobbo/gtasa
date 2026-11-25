@@ -2,23 +2,8 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
-class CUnk_4d8050;
 #include "Referenced.h"
-
-class CTaskSimpleInAir : public CTaskSimple { // vtable 0x8bb704
-public:
-    ~CTaskSimpleInAir();
-    int Vfunc4();
-    char pad_8[0x14];
-    CUnk_4d8050* field_1c; // +0x1c
-    char pad_20[0x18];
-    CReferenced* field_38; // +0x38
-};
-
-class CUnk_4d8050 { // placeholder: class unknown
-public:
-    void Func_4d8df0(int, int); // 0x4d8df0
-};
+#include "tasks/TaskSimpleClasses.h"
 
 // 0x6a44b0
 int CTaskSimpleInAir::Vfunc4() { return 241; }

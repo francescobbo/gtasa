@@ -3,66 +3,10 @@
 #include "Task.h"
 void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
-class CUnk_4d8050;
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskPlaceholders.h"
 extern int g_c0fd74; // 0xc0fd74
-
-class CTaskComplexFacial : public CTaskComplex { // vtable 0x8bbde8
-public:
-    CTaskComplexFacial(); // 0x6beee0
-    int Vfunc4();
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    char pad_c[0x13];
-    char field_1f; // +0x1f
-};
-
-class CTaskComplexGoPickUpEntity : public CTaskComplex { // vtable 0x8bbeb8
-public:
-    int Vfunc4();
-};
-
-class CTaskSimpleAffectSecondaryBehaviour : public CTaskSimple { // vtable 0x8bbe18
-public:
-    ~CTaskSimpleAffectSecondaryBehaviour() {}
-    CTaskSimpleAffectSecondaryBehaviour(char, int, int);
-    int Vfunc4();
-    bool Vfunc6(void* a, int b, void* c);
-    char field_8; // +0x8
-    char pad_9[0x3];
-    int field_c; // +0xc
-    int field_10; // +0x10
-};
-
-class CTaskSimpleDuck : public CTaskSimple { // vtable 0x8bbeec
-public:
-    int Vfunc4();
-};
-
-class CTaskSimpleFacial : public CTaskSimple { // vtable 0x8bbdc0
-public:
-    int Vfunc4();
-};
-
-class CTaskSimpleHoldEntity : public CTaskSimple { // vtable 0x8bbe40
-public:
-    int Vfunc4();
-};
-
-class CTaskSimpleShakeFist : public CTaskSimple { // vtable 0x8bbd98
-public:
-    ~CTaskSimpleShakeFist();
-    CTaskSimpleShakeFist();
-    int Vfunc4();
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    bool Vfunc7(void*);
-    char field_8; // +0x8
-    char pad_9[0x3];
-    int field_c; // +0xc
-};
 
 class CUnk_6bed10 { // placeholder: class unknown (row 0x6bed10)
 public:
@@ -105,31 +49,11 @@ public:
     char field_24; // +0x24
 };
 
-class CTaskSimpleDuckWhileShotsWhizzing : public CTaskSimpleDuck { // vtable 0x8bbf1c
-public:
-    int Vfunc4();
-};
-
-class CTaskSimplePickUpEntity : public CTaskSimpleHoldEntity { // vtable 0x8bbe68
-public:
-    int Vfunc4();
-};
-
-class CTaskSimplePutDownEntity : public CTaskSimpleHoldEntity { // vtable 0x8bbe90
-public:
-    int Vfunc4();
-};
-
 class CUnk_6bed10_4 { // placeholder: class unknown (row 0x6bed10)
 public:
     void Func_6bf8d0();
     char pad_0[0x8];
     CReferenced* field_8; // +0x8
-};
-
-class CUnk_4d8050 { // placeholder: class unknown
-public:
-    void Func_4d8e10(int, int); // 0x4d8e10
 };
 
 // 0x6bed10

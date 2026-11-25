@@ -3,6 +3,8 @@
 #include "RunningScript.h"
 #include "Task.h"
 #include "EntitySeekPosCalculator.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
 class CUnk_46f3a0_3_e3x14;
 extern int g_abc2b0; // 0xabc2b0
 extern int g_abc2b4; // 0xabc2b4
@@ -74,17 +76,6 @@ public:
     char pad_2[0x12];
 };
 
-class CTaskSimpleSetCharDecisionMaker : public CTaskSimple { // vtable 0x8a3720
-public:
-    ~CTaskSimpleSetCharDecisionMaker() {}
-    CTaskSimpleSetCharDecisionMaker(int);
-    int Vfunc4();
-    bool Vfunc6(void* a, int b, void* c);
-    CTask* Vfunc1();
-    bool Vfunc7(void*);
-    int field_8; // +0x8
-};
-
 class CUnk_46f3a0 { // placeholder: class unknown (row 0x46f3a0)
 public:
     void Func_46f490(char a0);
@@ -121,34 +112,6 @@ public:
     char pad_0[0x10];
     int field_10; // +0x10
     int field_14; // +0x14
-};
-
-class CTaskComplexJump : public CTaskComplex { // vtable 0x8bb7bc
-public:
-    CTaskComplexJump(int); // 0x6a5760
-    CTask* Vfunc1();
-    int Vfunc4();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-};
-
-class CTaskSimpleCarDrive : public CTaskSimple { // vtable 0x8b9908
-public:
-};
-
-class CTaskComplexClimb : public CTaskComplexJump { // vtable 0x8a3758
-public:
-    CTaskComplexClimb() : CTaskComplexJump(1) {} // inline: rebuilt from the copy in Vfunc1
-    int Vfunc4();
-    CTask* Vfunc1();
-    char pad_c[0x7];
-    char field_13; // +0x13
-};
-
-class CTaskSimpleCarDriveTimed : public CTaskSimpleCarDrive { // vtable 0x8a37b8
-public:
-    int Vfunc4();
 };
 
 class CUnk_46f3a0_3 { // placeholder: class unknown (row 0x46f3a0)
@@ -369,9 +332,6 @@ CUnk_46f3a0* CUnk_46f3a0::Func_4701e0(float a0, float a1, float a2, float a3) { 
 
 // 0x4706a0
 CUnk_46f3a0* CUnk_46f3a0::Func_4706a0() { Func_46f930(); return this; }
-
-
-
 
 int GetScriptHandle_470(int index, int type); // 0x486550
 extern char gPlayers_470[2][0x190];           // 0xc100d0

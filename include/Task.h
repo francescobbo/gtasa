@@ -1,9 +1,18 @@
 #pragma once
 // Bases of the AI task classes (RTTI: CTask, CTaskSimple, CTaskComplex). The base unit is
-// 0x6399c0-0x639d37 (src/tasks/unit_6399c0.cpp): out-of-line ctors/dtors, CTaskComplex slot 7,
+// 0x6399c0-0x639d37 (src/tasks/Task.cpp): out-of-line ctors/dtors, CTaskComplex slot 7,
 // the task pool instances and CTask::operator new/delete (derived ??_G call 0x639c10).
 // Slot names are placeholders except where behaviour names them; signatures from the trivial
 // overrides (ret imm = args, al = bool, eax = int/pointer, fld = float).
+// Slot evidence (all overrides in build/classes.tsv, 2026-11 refactor survey):
+//   1: 306 overrides, every one builds `new X(fields)` of its own class   -> a Clone
+//   2: CTaskSimple returns NULL, CTaskComplex returns its owned field_8  -> the sub task
+//   4: 283 overrides, each `mov eax,<const>; ret`, unique per class     -> the task type id
+//   CTaskComplex 7: replaces field_8 and sets the new child's field_4 = this -> SetSubTask,
+//   so field_4 is the parent task.
+// They keep their Vfunc<N> names for now: task classes are also declared in units outside
+// src/tasks (owned elsewhere), which must be renamed in the same step (see
+// build/refactor/refactor-tasks.md for the rename script).
 #include "Pool.h"
 
 struct CTaskPoolSlot { char data[0x80]; };      // index = offset >> 7 (0x639be0)

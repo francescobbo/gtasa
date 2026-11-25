@@ -2,145 +2,12 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
 class CUnk_65e5f0;
 void Func_4680f0(CUnk_65e5f0*); // 0x4680f0
 int Func_675820(int, int); // 0x675820
 class CUnk_5fe210;
-
-class CTaskComplexCarDrive : public CTaskComplex { // vtable 0x8b993c
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexDrivePointRoute : public CTaskComplex { // vtable 0x8b9c44
-public:
-    void* Vfunc10(void* p);
-};
-
-class CTaskComplexEnterAnyCarAsDriver : public CTaskComplex { // vtable 0x8b9a2c
-public:
-    ~CTaskComplexEnterAnyCarAsDriver() {}
-    CTaskComplexEnterAnyCarAsDriver();
-    int Vfunc4();
-    void* Vfunc8(void* p);
-    void* Vfunc10(void* p);
-    CTask* Vfunc1();
-    void* Vfunc9(void*);
-};
-
-class CTaskComplexEnterBoatAsDriver : public CTaskComplex { // vtable 0x8b97b8
-public:
-    ~CTaskComplexEnterBoatAsDriver();
-    int Vfunc4();
-    void* Vfunc10(void* p);
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexEnterCarAsDriverTimed : public CTaskComplex { // vtable 0x8b96f8
-public:
-    ~CTaskComplexEnterCarAsDriverTimed();
-    int Vfunc4();
-    void* Vfunc8(void* p);
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexEnterCarAsPassengerTimed : public CTaskComplex { // vtable 0x8b9728
-public:
-    ~CTaskComplexEnterCarAsPassengerTimed();
-    int Vfunc4();
-    void* Vfunc8(void* p);
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexEnterCarAsPassengerWait : public CTaskComplex { // vtable 0x8b9758
-public:
-    ~CTaskComplexEnterCarAsPassengerWait();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-    CReferenced* field_10; // +0x10
-};
-
-class CTaskComplexLeaveAnyCar : public CTaskComplex { // vtable 0x8a21e4
-public:
-    void* Vfunc8(void* p);
-    void* Vfunc10(void* p);
-};
-
-class CTaskComplexLeaveBoat : public CTaskComplex { // vtable 0x8b9848
-public:
-    ~CTaskComplexLeaveBoat();
-    int Vfunc4();
-    void* Vfunc8(void* p);
-    void* Vfunc10(void* p);
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexLeaveCar : public CTaskComplex { // vtable 0x8b9818
-public:
-    CTaskComplexLeaveCar(int, int, int, unsigned char, unsigned char); // 0x65f0d0
-    int Vfunc4();
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    unsigned char field_18; // +0x18
-    unsigned char field_19; // +0x19
-    char pad_1a[0x19];
-    char field_33; // +0x33
-};
-
-class CTaskComplexLeaveCarAndFlee : public CTaskComplex { // vtable 0x8b98a8
-public:
-    ~CTaskComplexLeaveCarAndFlee();
-    int Vfunc4();
-    void* Vfunc10(void* p);
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexLeaveCarAndWander : public CTaskComplex { // vtable 0x8b9878
-public:
-    ~CTaskComplexLeaveCarAndWander();
-    int Vfunc4();
-    void* Vfunc10(void* p);
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexLeaveCarAsPassengerWait : public CTaskComplex { // vtable 0x8b9788
-public:
-    ~CTaskComplexLeaveCarAsPassengerWait();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexScreamInCarThenLeave : public CTaskComplex { // vtable 0x8b98d8
-public:
-    ~CTaskComplexScreamInCarThenLeave();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-};
-
-class CTaskComplexShuffleSeats : public CTaskComplex { // vtable 0x8b9a5c
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexStealCar : public CTaskComplex { // vtable 0x8b97e8
-public:
-    ~CTaskComplexStealCar();
-    int Vfunc4();
-    CReferenced* field_c; // +0xc
-    char pad_10[0xc];
-    CReferenced* field_1c; // +0x1c
-};
-
-class CTaskSimpleCarDrive : public CTaskSimple { // vtable 0x8b9908
-public:
-    int Vfunc4();
-};
 
 class CUnk_5fe210 { // placeholder: class unknown
 public:
@@ -155,26 +22,6 @@ public:
     char pad_0[0xc];
     int field_c; // +0xc
     int field_10; // +0x10
-};
-
-class CTaskComplexCarDriveMission : public CTaskComplexCarDrive { // vtable 0x8b99b4
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexCarDriveWander : public CTaskComplexCarDrive { // vtable 0x8b9978
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexDriveToPoint : public CTaskComplexCarDrive { // vtable 0x8b99f0
-public:
-    int Vfunc4();
-};
-
-class CTaskSimpleCarSetTempAction : public CTaskSimpleCarDrive { // vtable 0x8b9a8c
-public:
-    int Vfunc4();
 };
 
 // 0x65e660

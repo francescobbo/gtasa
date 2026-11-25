@@ -2,31 +2,9 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
-class CUnk_4d8050;
 #include "Referenced.h"
-class CUnk_6749a5;
-
-class CTaskSimpleCarCloseDoorFromOutside : public CTaskSimple { // vtable 0x8b9d94
-public:
-    ~CTaskSimpleCarCloseDoorFromOutside();
-    int Vfunc4();
-    bool Vfunc8(void*);
-    char pad_8[0x4];
-    int field_c; // +0xc
-    int field_10; // +0x10
-    char pad_14[0x4];
-    CUnk_6749a5* field_18; // +0x18
-};
-
-class CUnk_6749a5 { // placeholder: class unknown
-public:
-    void Func_677940(void*, int, int); // 0x677940
-};
-
-class CUnk_4d8050 { // placeholder: class unknown
-public:
-    void Func_4d8e10(int, int); // 0x4d8e10
-};
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskPlaceholders.h"
 
 // 0x66b570
 int CTaskSimpleCarCloseDoorFromOutside::Vfunc4() { return 806; }
@@ -43,4 +21,4 @@ CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside() {
 }
 
 // 0x66b5f0
-bool CTaskSimpleCarCloseDoorFromOutside::Vfunc8(void* p0) { field_18->Func_677940(p0, field_10, field_c); return true; }
+bool CTaskSimpleCarCloseDoorFromOutside::Vfunc8(void* p0) { field_18->Func_677940(p0, (int)field_10, field_c); return true; }

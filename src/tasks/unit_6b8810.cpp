@@ -2,67 +2,8 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
-
-class CTaskComplexArrestPed : public CTaskComplex { // vtable 0x8bbc9c
-public:
-    ~CTaskComplexArrestPed();
-    int Vfunc4();
-    char pad_c[0x4];
-    CReferenced* field_10; // +0x10
-};
-
-class CTaskComplexCopInCar : public CTaskComplex { // vtable 0x8bbd2c
-public:
-    CTaskComplexCopInCar(int, int, int, unsigned char); // 0x6b97e0
-    ~CTaskComplexCopInCar();
-    int Vfunc4();
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    int field_10; // +0x10
-    int field_14; // +0x14
-    char pad_18[0x18];
-    unsigned char field_30_b0 : 1; // +0x30
-    unsigned char : 7;
-};
-
-class CTaskComplexKillCriminal : public CTaskComplex { // vtable 0x8bbcfc
-public:
-    CTaskComplexKillCriminal(int, int); // 0x6b9020
-    int Vfunc4();
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
-    char pad_10[0xf];
-    char field_1f; // +0x1f
-};
-
-class CTaskComplexPolicePursuit : public CTaskComplex { // vtable 0x8bbccc
-public:
-    ~CTaskComplexPolicePursuit() {}
-    CTaskComplexPolicePursuit();
-    int Vfunc4();
-    void* Vfunc8(void* p);
-    CTask* Vfunc1();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    char field_c; // +0xc
-    char pad_d[0x3];
-    int field_10; // +0x10
-    int field_14; // +0x14
-};
-
-class CTaskSimpleArrestPed : public CTaskSimple { // vtable 0x8bbc74
-public:
-    int Vfunc4();
-};
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
 
 class CUnk_6b8810 { // placeholder: class unknown (row 0x6b8810)
 public:

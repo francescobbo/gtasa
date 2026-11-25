@@ -2,40 +2,8 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "Referenced.h"
-
-class CTaskComplexGoToPointAiming : public CTaskComplex { // vtable 0x8baf9c
-public:
-    ~CTaskComplexGoToPointAiming();
-    int Vfunc4();
-    char pad_c[0x4];
-    CReferenced* field_10; // +0x10
-};
-
-class CTaskComplexGoToPointAndStandStill : public CTaskComplex { // vtable 0x8baf3c
-public:
-    int Vfunc4();
-};
-
-class CTaskComplexGoToPointAndStandStillAndAchieveHeading : public CTaskComplex { // vtable 0x8baffc
-public:
-    int Vfunc4();
-};
-
-class CTaskSimpleAchieveHeading : public CTaskSimple { // vtable 0x8baf04
-public:
-    ~CTaskSimpleAchieveHeading() {}
-    CTaskSimpleAchieveHeading(float, float, float);
-    int Vfunc4();
-    float field_8; // +0x8
-    float field_c; // +0xc
-    float field_10; // +0x10
-    unsigned char field_14; // +0x14
-};
-
-class CTaskComplexGoToPointShooting : public CTaskComplexGoToPointAiming { // vtable 0x8bafcc
-public:
-    int Vfunc4();
-};
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
 
 // 0x6914d0
 CTaskSimpleAchieveHeading::CTaskSimpleAchieveHeading(float a0, float a1, float a2) { field_14 &= 254; field_8 = a0; field_c = a1; field_10 = a2; }

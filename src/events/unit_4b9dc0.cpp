@@ -2,16 +2,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Event.h"
 #include "EventEditableResponse.h"
-
-class CEventPlayerCommandToGroup : public CEventEditableResponse { // vtable 0x8a532c
-public:
-    int Vfunc3();
-    bool Vfunc5(void* p);
-    void* Vfunc10();
-    bool Vfunc11(CEvent* other);
-    char pad_14[0x4];
-    void* field_18; // +0x18
-};
+#include "events/EventClasses.h"
 
 // 0x4b9e30
 int CEventPlayerCommandToGroup::Vfunc3() { return 0; }

@@ -16,7 +16,7 @@
 004724f0 004747b0      4  ?     unit_4724f0
 004747b0 004756df      4  class ::::VCEntitySeekPosCalculatorStandard::?$CTaskComplexSeekEntity  ::::VCEntitySeekPosCalculatorStandard::?$CTaskComplexSeekEntity
 004756df 00479eb0     45  ?     unit_4756df
-00479eb0 0047a1b1     12  wip   tasks/unit_479eb0.cpp  (2 annotated) CTaskSimpleSetCharIgnoreWeaponRangeFlag
+00479eb0 0047a1b1     12  wip   tasks/TaskSimpleSetCharIgnoreWeaponRangeFlag.cpp  (2 annotated) CTaskSimpleSetCharIgnoreWeaponRangeFlag
 0047a1b1 004936b0     79  ?     unit_47a1b1
 004936b0 004943b1     52  class CEventLeaderEnteredCarAsDriver  CEventLeaderEnteredCarAsDriver,CTaskComplexWanderCriminal,CTaskComplexWanderStandard,CTaskSimpleCower,CTaskSimpleHandsUp,CTaskSimpleLookAbout,CTaskSimplePause,CTaskSimpleSay,CTaskSimpleScratchHead,CTaskSimpleUseAtm
 004943b1 004986a0      6  ?     unit_4943b1
@@ -83,15 +83,15 @@
 004f2a20 004f321f     18  done  audio/AEQTDecoder.cpp  CAEQTDecoder  (18/18; Apple sample ConvertMovieSndTrack)
 004f321f 004f8340     55  ?     unit_4f321f
 004f8340 004f86c5      1  class CAEScriptAudioEntity  CAEScriptAudioEntity
-004f86c5 004fcb00     52  wip   audio/unit_4f86c5.cpp  (2 annotated)
-004fcb00 004fd1b1     11  class CAEStaticChannel  CAEStaticChannel
+004f86c5 004fcb00     52  wip   audio/unit_4f86c5.cpp  (19 annotated, 16 MATCH; CVolumeFader 0x4fa580-0x4faca0, AEVolumeFader.h)
+004fcb00 004fd1b1     11  wip   audio/AEStaticChannel.cpp  CAEStaticChannel (1/11: ctor; layout AEAudioChannel.h)
 004fd1b1 004fd1c0      0  ?     unit_4fd1b1
-004fd1c0 004fe331     25  class CAEStreamingChannel  CAEStreamingChannel
+004fd1c0 004fe331     25  wip   audio/AEStreamingChannel.cpp  CAEStreamingChannel (10 annotated, 5 MATCH; layout AEAudioChannel.h)
 004fe331 004fe340      0  ?     unit_4fe331
 004fe340 004fe3e2      3  done  audio/AEStreamingDecoder.cpp  CAEStreamingDecoder  (3/3 matched; file name inferred; slot 8 0x4f2a70 lives elsewhere)
-004fe3e2 004fef00     21  wip   audio/unit_4fe3e2.cpp  (4 annotated)
+004fe3e2 004fef00     21  wip   audio/unit_4fe3e2.cpp  (6 annotated, 4 MATCH; CStreamThread + CStreamXorTransform key)
 004fef00 004ff2d9      6  class CAETwinLoopSoundEntity  CAETwinLoopSoundEntity
-004ff2d9 00507360    120  wip   audio/unit_4ff2d9.cpp  (1 annotated)
+004ff2d9 00507360    120  wip   audio/unit_4ff2d9.cpp  (36 annotated, 35 MATCH; CUserTracks 0x4ff3f0/0x4ffa00, AEUserTracks.h)
 00507360 0050754c      1  class CAEVehicleAudioEntity  CAEVehicleAudioEntity
 0050754c 0050e040     35  ?     unit_50754c
 0050e040 0050e3c5     15  done  audio/AEVorbisDecoder.cpp  CAEVorbisDecoder  (15/15; Initialise via zero aggregate)
@@ -170,25 +170,25 @@
 00625eb6 00625f30      1  ?     unit_625eb6
 00625f30 00627771     37  class CPlayerPed  CPlayerPed
 00627771 006399c0    245  wip   unit_627771.cpp  (4 annotated)
-006399c0 00639d37     17  wip   tasks/unit_6399c0.cpp  (17 annotated) CTask
+006399c0 00639d37     17  wip   tasks/Task.cpp  (17 annotated) CTask
 00639d37 00639d60      0  ?     unit_639d37
 00639d60 0063b931     51  wip   tasks/unit_639d60.cpp  (2 annotated) CTaskComplexPlayHandSignalAnim,CTaskSimpleAnim,CTaskSimplePlayHandSignalAnim,CTaskSimpleRunAnim,CTaskSimpleRunAnimLoopedMiddle,CTaskSimpleRunNamedAnim,CTaskSimpleRunTimedAnim
 0063b931 0063bb20     10  ?     unit_63b931
 0063bb20 0063cd1e     17  class CEventVehicleDamageWeapon  CEventVehicleDamageWeapon,CTaskSimpleFight
 0063cd1e 0063d6f0      5  ?     unit_63cd1e
-0063d6f0 0063d997      4  wip   tasks/unit_63d6f0.cpp  (1 annotated) CTaskSimpleFightingControl
+0063d6f0 0063d997      4  wip   tasks/TaskSimpleFightingControl.cpp  (1 annotated) CTaskSimpleFightingControl
 0063d997 0063eff0     15  ?     unit_63d997
-0063eff0 0063f1d2      4  wip   tasks/unit_63eff0.cpp  (1 annotated) CTaskSimpleGunControl
+0063eff0 0063f1d2      4  wip   tasks/TaskSimpleGunControl.cpp  (1 annotated) CTaskSimpleGunControl
 0063f1d2 0063f260      1  ?     unit_63f1d2
-0063f260 0063f423      4  wip   tasks/unit_63f260.cpp  (1 annotated) CTaskSimpleThrowProjectile
+0063f260 0063f423      4  wip   tasks/TaskSimpleThrowProjectile.cpp  (1 annotated) CTaskSimpleThrowProjectile
 0063f423 0063f4d0      2  ?     unit_63f423
-0063f4d0 0063f82d      5  wip   tasks/unit_63f4d0.cpp  (1 annotated) CTaskSimpleThrowControl
+0063f4d0 0063f82d      5  wip   tasks/TaskSimpleThrowControl.cpp  (1 annotated) CTaskSimpleThrowControl
 0063f82d 0063f830      0  ?     unit_63f82d
-0063f830 0063fa54      7  wip   tasks/unit_63f830.cpp  (1 annotated) CTaskSimpleBeKickedOnGround
+0063f830 0063fa54      7  wip   tasks/TaskSimpleBeKickedOnGround.cpp  (1 annotated) CTaskSimpleBeKickedOnGround
 0063fa54 0063fa60      0  ?     unit_63fa54
-0063fa60 0063ff74      7  wip   tasks/unit_63fa60.cpp  (1 annotated) CTaskSimpleBeHitWhileMoving
+0063fa60 0063ff74      7  wip   tasks/TaskSimpleBeHitWhileMoving.cpp  (1 annotated) CTaskSimpleBeHitWhileMoving
 0063ff74 0063ff80      0  ?     unit_63ff74
-0063ff80 006403cb      6  wip   tasks/unit_63ff80.cpp  (1 annotated) CTaskSimpleChoking
+0063ff80 006403cb      6  wip   tasks/TaskSimpleChoking.cpp  (1 annotated) CTaskSimpleChoking
 006403cb 00640540      1  ?     unit_6403cb
 00640540 006452b8    119  wip   tasks/unit_640540.cpp  (17 annotated) CTaskComplexDestroyCar,CTaskComplexDestroyCarArmed,CTaskComplexDestroyCarMelee,CTaskComplexKillAllThreats,CTaskComplexKillPedFromBoat,CTaskComplexKillPedGroupOnFoot,CTaskComplexKillPedOnFoot,CTaskComplexKillPedOnFootArmed,CTaskComplexKillPedOnFootMelee,CTaskComplexReactToAttack,CTaskComplexRoadRage,CTaskComplexSeekCoverUntilTargetDead,CTaskSimpleBeHit,CTaskSimpleGangDriveBy,CTaskSimpleStealthKill,CTaskSimpleUseGun
 006452b8 0064cec0     56  ?     unit_6452b8
@@ -212,59 +212,59 @@
 006521fc 00652200      0  ?     unit_6521fc
 00652200 0065230a      4  wip   tasks/unit_652200.cpp  (3 annotated) CTaskSimpleDrownInCar
 0065230a 00652310      0  ?     unit_65230a
-00652310 00652896      7  wip   tasks/unit_652310.cpp  (2 annotated) CTaskComplexDie
+00652310 00652896      7  wip   tasks/TaskComplexDie.cpp  (2 annotated) CTaskComplexDie
 00652896 006528a0      0  ?     unit_652896
-006528a0 00652fa4      4  wip   tasks/unit_6528a0.cpp  (2 annotated) CTaskSimpleDead
+006528a0 00652fa4      4  wip   tasks/TaskSimpleDead.cpp  (2 annotated) CTaskSimpleDead
 00652fa4 00652fb0      0  ?     unit_652fa4
-00652fb0 006530c8      4  wip   tasks/unit_652fb0.cpp  (1 annotated) CTaskSimpleTired
+00652fb0 006530c8      4  wip   tasks/TaskSimpleTired.cpp  (1 annotated) CTaskSimpleTired
 006530c8 006530d0      0  ?     unit_6530c8
-006530d0 006531f0      4  wip   tasks/unit_6530d0.cpp  (1 annotated) CTaskSimpleSitDown
+006530d0 006531f0      4  wip   tasks/TaskSimpleSitDown.cpp  (1 annotated) CTaskSimpleSitDown
 006531f0 00653210      1  ?     unit_6531f0
-00653210 00653308      4  wip   tasks/unit_653210.cpp  (1 annotated) CTaskSimpleSitIdle
+00653210 00653308      4  wip   tasks/TaskSimpleSitIdle.cpp  (1 annotated) CTaskSimpleSitIdle
 00653308 006533a0      1  ?     unit_653308
 006533a0 00653855     13  wip   tasks/unit_6533a0.cpp  (2 annotated) CTaskComplexSitDownThenIdleThenStandUp,CTaskSimpleStandUp
 00653855 00653860      0  ?     unit_653855
 00653860 00653c96     13  wip   tasks/unit_653860.cpp  (4 annotated) CTaskComplexObserveTrafficLights,CTaskComplexObserveTrafficLightsAndAchieveHeading
 00653c96 00653ca0      0  ?     unit_653c96
-00653ca0 00653f36      7  wip   tasks/unit_653ca0.cpp  (2 annotated) CTaskComplexCrossRoadLookAndAchieveHeading
+00653ca0 00653f36      7  wip   tasks/TaskComplexCrossRoadLookAndAchieveHeading.cpp  (2 annotated) CTaskComplexCrossRoadLookAndAchieveHeading
 00653f36 00653f40      0  ?     unit_653f36
-00653f40 00653fdc      4  wip   tasks/unit_653f40.cpp  (2 annotated) CTaskSimpleTurn180
+00653f40 00653fdc      4  wip   tasks/TaskSimpleTurn180.cpp  (2 annotated) CTaskSimpleTurn180
 00653fdc 00654000      1  ?     unit_653fdc
-00654000 00654056      4  wip   tasks/unit_654000.cpp  (3 annotated) CTaskComplexHitResponse
+00654000 00654056      4  wip   tasks/TaskComplexHitResponse.cpp  (3 annotated) CTaskComplexHitResponse
 00654056 00654060      0  ?     unit_654056
-00654060 00654296      6  wip   tasks/unit_654060.cpp  (2 annotated) CTaskComplexHitByGunResponse
+00654060 00654296      6  wip   tasks/TaskComplexHitByGunResponse.cpp  (2 annotated) CTaskComplexHitByGunResponse
 00654296 00654510      6  ?     unit_654296
-00654510 00654917      7  wip   tasks/unit_654510.cpp  (1 annotated) CTaskComplexUseEffect
+00654510 00654917      7  wip   tasks/TaskComplexUseEffect.cpp  (1 annotated) CTaskComplexUseEffect
 00654917 00654920      0  ?     unit_654917
-00654920 00654a16      5  wip   tasks/unit_654920.cpp  (3 annotated) CTaskComplexWaitAtAttractor
+00654920 00654a16      5  wip   tasks/TaskComplexWaitAtAttractor.cpp  (3 annotated) CTaskComplexWaitAtAttractor
 00654a16 00654a20      0  ?     unit_654a16
-00654a20 00654b65      4  wip   tasks/unit_654a20.cpp  (1 annotated) CTaskComplexUseAttractor
+00654a20 00654b65      4  wip   tasks/TaskComplexUseAttractor.cpp  (1 annotated) CTaskComplexUseAttractor
 00654b65 00654b70      0  ?     unit_654b65
 00654b70 00654c76      5  wip   tasks/unit_654b70.cpp  (3 annotated) CTaskComplexWaitForDryWeather
 00654c76 00654c80      0  ?     unit_654c76
-00654c80 00654db6      4  wip   tasks/unit_654c80.cpp  (2 annotated) CTaskComplexWaitForBus
+00654c80 00654db6      4  wip   tasks/TaskComplexWaitForBus.cpp  (2 annotated) CTaskComplexWaitForBus
 00654db6 00654dc0      0  ?     unit_654db6
-00654dc0 00654e95      4  wip   tasks/unit_654dc0.cpp  (2 annotated) CTaskSimpleWaitForBus
+00654dc0 00654e95      4  wip   tasks/TaskSimpleWaitForBus.cpp  (2 annotated) CTaskSimpleWaitForBus
 00654e95 00654ea0      0  ?     unit_654e95
-00654ea0 00654f33      4  wip   tasks/unit_654ea0.cpp  (2 annotated) CTaskSimpleWaitForPizza
+00654ea0 00654f33      4  wip   tasks/TaskSimpleWaitForPizza.cpp  (2 annotated) CTaskSimpleWaitForPizza
 00654f33 00654f40      0  ?     unit_654f33
-00654f40 00655096      7  wip   tasks/unit_654f40.cpp  (2 annotated) CTaskComplexSequence
+00654f40 00655096      7  wip   tasks/TaskComplexSequence.cpp  (2 annotated) CTaskComplexSequence
 00655096 00655250      5  ?     unit_655096
-00655250 00655416      5  wip   tasks/unit_655250.cpp  (1 annotated) CTaskComplexBeInGroup
+00655250 00655416      5  wip   tasks/TaskComplexBeInGroup.cpp  (1 annotated) CTaskComplexBeInGroup
 00655416 00655680      6  ?     unit_655416
-00655680 006556e6      4  wip   tasks/unit_655680.cpp  (3 annotated) CTaskComplexAttractorPartnerWait
+00655680 006556e6      4  wip   tasks/TaskComplexAttractorPartnerWait.cpp  (3 annotated) CTaskComplexAttractorPartnerWait
 006556e6 006556f0      0  ?     unit_6556e6
-006556f0 00655756      4  wip   tasks/unit_6556f0.cpp  (3 annotated) CTaskComplexUseAttractorPartner
+006556f0 00655756      4  wip   tasks/TaskComplexUseAttractorPartner.cpp  (3 annotated) CTaskComplexUseAttractorPartner
 00655756 00655760      0  ?     unit_655756
-00655760 006557b6      4  wip   tasks/unit_655760.cpp  (3 annotated) CTaskComplexUseScriptedAttractor
+00655760 006557b6      4  wip   tasks/TaskComplexUseScriptedAttractor.cpp  (3 annotated) CTaskComplexUseScriptedAttractor
 006557b6 006559b0      4  ?     unit_6557b6
-006559b0 00655bc7      4  wip   tasks/unit_6559b0.cpp  (2 annotated) CTaskSimplePlayerOnFire
+006559b0 00655bc7      4  wip   tasks/TaskSimplePlayerOnFire.cpp  (2 annotated) CTaskSimplePlayerOnFire
 00655bc7 00655c20      2  ?     unit_655bc7
-00655c20 00655d1f      5  wip   tasks/unit_655c20.cpp  (1 annotated) CTaskSimpleIKManager
+00655c20 00655d1f      5  wip   tasks/TaskSimpleIKManager.cpp  (1 annotated) CTaskSimpleIKManager
 00655d1f 00655e00      5  ?     unit_655d1f
 00655e00 0065682d     20  class CTaskSimpleIKChain  CTaskSimpleIKChain,CTaskSimpleIKLookAt,CTaskSimpleIKPointArm
 0065682d 00656900      1  ?     unit_65682d
-00656900 00656b1f      6  wip   tasks/unit_656900.cpp  (2 annotated) CTaskSimpleTriggerLookAt
+00656900 00656b1f      6  wip   tasks/TaskSimpleTriggerLookAt.cpp  (2 annotated) CTaskSimpleTriggerLookAt
 00656b1f 00656b20      0  ?     unit_656b1f
 00656b20 0065d753    211  wip   tasks/unit_652200.cpp,tasks/unit_654b70.cpp,tasks/unit_656b20.cpp  (20 annotated) CTaskComplexDieInCar,CTaskComplexInWater,CTaskComplexOnFire,CTaskComplexSunbathe,CTaskComplexUseClosestFreeScriptedAttractor,CTaskComplexUseEffectRunning,CTaskComplexUseEffectSprinting,CTaskComplexUseGoggles,CTaskComplexUseMobilePhone,CTaskComplexUsePairedAttractor,CTaskComplexUseScriptedBrain,CTaskComplexUseSequence,CTaskSimpleClearLookAt,CTaskSimpleDieInCar,CTaskSimpleDrown,CTaskSimpleHitFromFront,CTaskSimpleWaitUntilAreaCodesMatch
 0065d753 0065d940      7  ?     unit_65d753
@@ -288,29 +288,29 @@
 0066668a 00667c00     25  ?     unit_66668a
 00667c00 0066a24c     39  wip   tasks/unit_65e5f0.cpp,tasks/unit_667c00.cpp  (2 annotated) CTaskComplexDrivePointRoute
 0066a24c 0066a6a0     11  ?     unit_66a24c
-0066a6a0 0066a7b8      3  wip   tasks/unit_66a6a0.cpp  (1 annotated) CTaskComplexGoToCarDoorAndStandStill
+0066a6a0 0066a7b8      3  wip   tasks/TaskComplexGoToCarDoorAndStandStill.cpp  (1 annotated) CTaskComplexGoToCarDoorAndStandStill
 0066a7b8 0066aab0      2  ?     unit_66a7b8
-0066aab0 0066ac2a      5  wip   tasks/unit_66aab0.cpp  (1 annotated) CTaskSimpleCarAlign
+0066aab0 0066ac2a      5  wip   tasks/TaskSimpleCarAlign.cpp  (1 annotated) CTaskSimpleCarAlign
 0066ac2a 0066ade0      2  ?     unit_66ac2a
-0066ade0 0066af1d      4  wip   tasks/unit_66ade0.cpp  (1 annotated) CTaskSimpleCarOpenDoorFromOutside
+0066ade0 0066af1d      4  wip   tasks/TaskSimpleCarOpenDoorFromOutside.cpp  (1 annotated) CTaskSimpleCarOpenDoorFromOutside
 0066af1d 0066b050      2  ?     unit_66af1d
-0066b050 0066b18d      5  wip   tasks/unit_66b050.cpp  (1 annotated) CTaskSimpleCarOpenLockedDoorFromOutside
+0066b050 0066b18d      5  wip   tasks/TaskSimpleCarOpenLockedDoorFromOutside.cpp  (1 annotated) CTaskSimpleCarOpenLockedDoorFromOutside
 0066b18d 0066b1b0      1  ?     unit_66b18d
-0066b1b0 0066b2ed      5  wip   tasks/unit_66b1b0.cpp  (1 annotated) CTaskSimplePickUpBike
+0066b1b0 0066b2ed      5  wip   tasks/TaskSimplePickUpBike.cpp  (1 annotated) CTaskSimplePickUpBike
 0066b2ed 0066b310      1  ?     unit_66b2ed
-0066b310 0066b41d      4  wip   tasks/unit_66b310.cpp  (1 annotated) CTaskSimpleCarCloseDoorFromInside
+0066b310 0066b41d      4  wip   tasks/TaskSimpleCarCloseDoorFromInside.cpp  (1 annotated) CTaskSimpleCarCloseDoorFromInside
 0066b41d 0066b500      2  ?     unit_66b41d
-0066b500 0066b60d      4  wip   tasks/unit_66b500.cpp  (1 annotated) CTaskSimpleCarCloseDoorFromOutside
+0066b500 0066b60d      4  wip   tasks/TaskSimpleCarCloseDoorFromOutside.cpp  (1 annotated) CTaskSimpleCarCloseDoorFromOutside
 0066b60d 0066b6b0      2  ?     unit_66b60d
-0066b6b0 0066b7ed      5  wip   tasks/unit_66b6b0.cpp  (1 annotated) CTaskSimpleCarGetIn
+0066b6b0 0066b7ed      5  wip   tasks/TaskSimpleCarGetIn.cpp  (1 annotated) CTaskSimpleCarGetIn
 0066b7ed 0066b860      2  ?     unit_66b7ed
-0066b860 0066b9cd      5  wip   tasks/unit_66b860.cpp  (1 annotated) CTaskSimpleCarShuffle
+0066b860 0066b9cd      5  wip   tasks/TaskSimpleCarShuffle.cpp  (1 annotated) CTaskSimpleCarShuffle
 0066b9cd 0066ba00      1  ?     unit_66b9cd
-0066ba00 0066bbf6      6  wip   tasks/unit_66ba00.cpp  (1 annotated) CTaskSimpleCarWaitToSlowDown
+0066ba00 0066bbf6      6  wip   tasks/TaskSimpleCarWaitToSlowDown.cpp  (1 annotated) CTaskSimpleCarWaitToSlowDown
 0066bbf6 0066bc00      0  ?     unit_66bbf6
-0066bc00 0066bd7c      7  wip   tasks/unit_66bc00.cpp  (2 annotated) CTaskSimpleCarWaitForDoorNotToBeInUse
+0066bc00 0066bd7c      7  wip   tasks/TaskSimpleCarWaitForDoorNotToBeInUse.cpp  (2 annotated) CTaskSimpleCarWaitForDoorNotToBeInUse
 0066bd7c 0066bef0      2  ?     unit_66bd7c
-0066bef0 0066bff5      4  wip   tasks/unit_66bef0.cpp  (2 annotated) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse
+0066bef0 0066bff5      4  wip   tasks/TaskSimpleCarGoToPointNearDoorUntilDoorNotInUse.cpp  (2 annotated) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse
 0066bff5 0066c0b0      1  ?     unit_66bff5
 0066c0b0 006749a5    215  wip   tasks/unit_66c0b0.cpp  (32 annotated) CTaskComplexCarSlowBeDraggedOut,CTaskComplexCarSlowBeDraggedOutAndStandUp,CTaskComplexGetOnBoatSeat,CTaskComplexGoToBoatSteeringWheel,CTaskSimpleBikeJacked,CTaskSimpleCarFallOut,CTaskSimpleCarForcePedOut,CTaskSimpleCarGetOut,CTaskSimpleCarJumpOut,CTaskSimpleCarSetPedInAsDriver,CTaskSimpleCarSetPedInAsPassenger,CTaskSimpleCarSetPedOut,CTaskSimpleCarSetPedSlowDraggedOut,CTaskSimpleCarSlowBeDraggedOut,CTaskSimpleCarSlowDragPedOut,CTaskSimpleCreateCarAndGetIn,CTaskSimpleSetPedAsAutoDriver,CTaskSimpleWaitUntilPedIsInCar,CTaskSimpleWaitUntilPedIsOutCar
 006749a5 006793c0     48  ?     unit_6749a5
@@ -326,13 +326,13 @@
 00686446 00686480      0  ?     unit_686446
 00686480 006864a3      1  class CEntitySeekPosCalculatorXYOffset  CEntitySeekPosCalculatorXYOffset
 006864a3 006864f0      3  ?     unit_6864a3
-006864f0 00686d86      7  wip   tasks/unit_6864f0.cpp  (1 annotated) CTaskComplexGangLeader
+006864f0 00686d86      7  wip   tasks/TaskComplexGangLeader.cpp  (1 annotated) CTaskComplexGangLeader
 00686d86 006871a0      7  ?     unit_686d86
-006871a0 00687414      5  wip   tasks/unit_6871a0.cpp  (1 annotated) CTaskComplexGangFollower
+006871a0 00687414      5  wip   tasks/TaskComplexGangFollower.cpp  (1 annotated) CTaskComplexGangFollower
 00687414 00687b20      9  ?     unit_687414
-00687b20 00687f22      7  wip   tasks/unit_687b20.cpp  (1 annotated) CTaskComplexTrackEntity
+00687b20 00687f22      7  wip   tasks/TaskComplexTrackEntity.cpp  (1 annotated) CTaskComplexTrackEntity
 00687f22 006882d0      3  ?     unit_687f22
-006882d0 0068861a      5  wip   tasks/unit_6882d0.cpp  (1 annotated) CTaskGangHassleVehicle
+006882d0 0068861a      5  wip   tasks/TaskGangHassleVehicle.cpp  (1 annotated) CTaskGangHassleVehicle
 0068861a 00688710      1  ?     unit_68861a
 00688710 00690941    113  wip   tasks/unit_688710.cpp  (11 annotated) ::::VCEntitySeekPosCalculatorXYOffset::?$CTaskComplexSeekEntity,CTaskComplexGangJoinRespond,CTaskComplexPassObject,CTaskComplexProstituteSolicit,CTaskComplexSignalAtPed,CTaskComplexStareAtPed,CTaskGangHasslePed,CTaskGoToVehicleAndLean,CTaskLeanOnVehicle,CTaskSimpleDoHandSignal,CTaskSimpleGoToPointFine
 00690941 00690ff0     22  ?     unit_690941
@@ -354,19 +354,19 @@
 006a39d6 006a39e0      0  ?     unit_6a39d6
 006a39e0 006a43e5     22  wip   tasks/unit_6a39e0.cpp  (5 annotated) CTaskComplexFallAndGetUp,CTaskComplexFallAndStayDown,CTaskSimpleFall
 006a43e5 006a4440      2  ?     unit_6a43e5
-006a4440 006a45cf      4  wip   tasks/unit_6a4440.cpp  (1 annotated) CTaskSimpleInAir
+006a4440 006a45cf      4  wip   tasks/TaskSimpleInAir.cpp  (1 annotated) CTaskSimpleInAir
 006a45cf 006a4600      2  ?     unit_6a45cf
-006a4600 006a4714      4  wip   tasks/unit_6a4600.cpp  (1 annotated) CTaskSimpleLand
+006a4600 006a4714      4  wip   tasks/TaskSimpleLand.cpp  (1 annotated) CTaskSimpleLand
 006a4714 006a47e0      3  ?     unit_6a4714
-006a47e0 006a4e46      6  wip   tasks/unit_6a47e0.cpp  (1 annotated) CTaskComplexFallToDeath
+006a47e0 006a4e46      6  wip   tasks/TaskComplexFallToDeath.cpp  (1 annotated) CTaskComplexFallToDeath
 006a4e46 006a51e0      1  ?     unit_6a4e46
 006a51e0 006ac4b8     86  wip   tasks/unit_6a35d0.cpp,tasks/unit_6a51e0.cpp  (9 annotated) CTaskComplexInAirAndLand,CTaskComplexJump,CTaskComplexStuckInAir,CTaskSimpleClimb,CTaskSimpleJetPack,CTaskSimpleJump
 006ac4b8 006ae120     26  ?     unit_6ac4b8
 006ae120 006b2336     82  wip   tasks/unit_6ae120.cpp  (8 annotated) CTaskComplexBeInCouple,CTaskComplexChat,CTaskComplexPartner,CTaskComplexPartnerChat,CTaskComplexPartnerDeal,CTaskComplexPartnerGreet,CTaskComplexPartnerShove,CTaskComplexWaitForPed,CTaskComplexWalkAlongsidePed
 006b2336 006b23a0      1  ?     unit_6b2336
-006b23a0 006b260a      3  wip   tasks/unit_6b23a0.cpp  (1 annotated) CTaskSimplePlayerOnFoot
+006b23a0 006b260a      3  wip   tasks/TaskSimplePlayerOnFoot.cpp  (1 annotated) CTaskSimplePlayerOnFoot
 006b260a 006b5690      7  ?     unit_6b260a
-006b5690 006b876a     17  wip   tasks/unit_6b5690.cpp  (1 annotated) CTaskSimpleSwim
+006b5690 006b876a     17  wip   tasks/TaskSimpleSwim.cpp  (1 annotated) CTaskSimpleSwim
 006b876a 006b8810      2  ?     unit_6b876a
 006b8810 006bd391     46  wip   tasks/unit_6b8810.cpp  (6 annotated) CTaskComplexArrestPed,CTaskComplexCopInCar,CTaskComplexKillCriminal,CTaskComplexPolicePursuit,CTaskSimpleArrestPed
 006bd391 006bed10     11  ?     unit_6bd391
