@@ -72,11 +72,11 @@ struct CRect_404 {
 CRect_404* CRect_404::Include(const CRect_404* r) {
     if (r->left < left)
         left = r->left;
-    if (right < r->right)
+    if (r->right > right)
         right = r->right;
     if (r->top < top)
         top = r->top;
-    if (bottom < r->bottom)
+    if (r->bottom > bottom)
         bottom = r->bottom;
     return this;
 }

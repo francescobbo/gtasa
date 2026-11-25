@@ -374,10 +374,10 @@ CTable_6cce50::Key* CTable_6cce50::Func_6ccf30(unsigned hash, Key* keys, short l
         unsigned short mid = (lo + hi) / 2;
         if (hash == keys[mid].hash)
             return &keys[mid];
-        if (hash > keys[mid].hash)
-            lo = mid + 1;
-        else
+        if (hash <= keys[mid].hash)
             hi = mid - 1;
+        else
+            lo = mid + 1;
     }
     return 0;
 }

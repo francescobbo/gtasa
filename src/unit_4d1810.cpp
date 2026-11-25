@@ -113,9 +113,8 @@ void CVehicleModelInfo::Vfunc12(int a0) {
         field_304 = -1;
         return;
     }
-    char* s = new char[strlen(name) + 1];
-    field_304 = (int)s;
-    strcpy(s, name);
+    field_304 = (int)new char[strlen(name) + 1];
+    strcpy((char*)field_304, name);
 }
 
 // 0x4d1950

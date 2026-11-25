@@ -73,6 +73,12 @@ pattern was proven.
   register assignment (two frame-name callbacks).
 - **Float fields copied with integer moves** come from a fixed-size `memcpy` (or struct copy), not
   float assignments: it keeps the raw bits (`StoreColBounds_5cd400`).
+- **`strcpy` into a member:** read the destination back from the object field (`strcpy(this->name, s)` after
+  storing it) to get the original's pointer-register setup (model-info SetAnimFile overrides `0x4cf260`, `0x4d18f0`).
+- **Record walks:** a base pointer starting 4 bytes into each record, with the stores spelled out in the
+  original's order, reproduces its addressing and scheduling (`0x5d4ad0`).
+- **A constant global vs a literal:** reading `16.0f` from an extern instead of the literal changes
+  scheduling; relocs.py tells which one the original used (`0x4d3ca0`).
 - **A call the original keeps but ours inlines:** the callee is defined earlier in the same file;
   call it through an external declaration instead (`0x54b9e0`).
 

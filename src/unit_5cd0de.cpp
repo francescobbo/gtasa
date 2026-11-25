@@ -3140,12 +3140,16 @@ struct CClass_5d4ad0 { void Func_5d4ad0(); };
 void CClass_5d4ad0::Func_5d4ad0() {
     char* self = (char*)this;
     AD(self, 0x204) = 0;
-    for (int i = 0; i < 300; i++) {
-        char* e = self + 0x208 + i * 0x14;
-        AD(e, 0) = AD(e, 4) = AD(e, 8) = AD(e, 0xc) = 0;
-        AB(e, 0x10) = 0;
-        AB(e, 0x11) = 0xc3;
-        AB(e, 0x12) = 0xc3;
+    // Start four bytes into each record to reproduce the target's addressing.
+    char* e = self + 0x20c;
+    for (int i = 0; i < 300; ++i, e += 0x14) {
+        AD(e, -0x4) = 0;
+        AD(e, 0x0) = 0;
+        AB(e, 0xd) = 0xc3;
+        AB(e, 0xe) = 0xc3;
+        AD(e, 0x4) = 0;
+        AB(e, 0xc) = 0;
+        AD(e, 0x8) = 0;
     }
     for (int i = 0; i < 195; i++)
         AW(self, 0x7c + i * 2) = -1;

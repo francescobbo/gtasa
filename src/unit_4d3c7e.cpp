@@ -153,7 +153,7 @@ void CWeaponModelInfo_4d3::SetClump(void* clump) {
         return;
     SetAtomicAlpha_4d3(a, 0);
     a[2] = 0;
-    *(float*)(**(char***)(*(char**)(a + 0x18) + 0x20) + 0xc) = gGunflashRadius_8a1f5c;
+    *(float*)(**(char***)(*(char**)(a + 0x18) + 0x20) + 0xc) = 16.0f;
 }
 
 // Plugin constructor: clears the COM pointer at +0x1c of the plugin data.

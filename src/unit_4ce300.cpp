@@ -340,9 +340,8 @@ void CClumpModelInfo::Vfunc12(int a0) {
     const char* name = (const char*)a0;
     if (!_stricmp(name, "null"))
         return;
-    char* s = (char*)operator new(strlen(name) + 1);
-    *(char**)((char*)this + 0x20) = s;
-    strcpy(s, name);
+    *(char**)((char*)this + 0x20) = (char*)operator new(strlen(name) + 1);
+    strcpy(*(char**)((char*)this + 0x20), name);
 }
 
 // 0x4cf2e0

@@ -2324,11 +2324,11 @@ void Func_57a5b0() {
     gD_c0fd78 = 1;
     LARGE_INTEGER f;
     if (QueryPerformanceFrequency(&f)) {
-        gCounterPerMs = f.LowPart / 1000;
         g_pfnReadCounter = GetPerformanceCounter;
+        gCounterPerMs = f.LowPart / 1000;
     } else {
-        gCounterPerMs = 1;
         g_pfnReadCounter = Func_57a590;
+        gCounterPerMs = 1;
     }
     gCounterStart = g_pfnReadCounter();
 }
