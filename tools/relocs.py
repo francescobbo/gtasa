@@ -262,7 +262,7 @@ class Checker:
         if sym["cls"] != 3 or sym["value"] or not name.startswith("."):  # named symbol, not section+addend
             self.seen[name][target].append(where)
         addrs, src = self.known_addr(name)
-        if not addrs:  # placeholder names carry their address: gField_d18b1c, sub_4b3370
+        if not addrs and not (name.startswith("__") and "$" in name):  # placeholder names carry their address: gField_d18b1c, sub_4b3370 (compiler-made EH symbols embed their parent's name)
             m = re.search(r"_([0-9a-f]{6,8})(?:@|$)", name_key(name)[1] if name_key(name) else name)
             if m and self.exe.read(int(m.group(1), 16), 1) is not None:
                 addrs, src = {int(m.group(1), 16)}, "name suffix"
