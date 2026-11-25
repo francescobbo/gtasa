@@ -70,12 +70,8 @@ void* BreakableRead_5b39c0(void* s, int, char* obj, int, int) {
 // 0x5b3be0
 int Func_5b3be0() {
     gPlugin_c41300 = Func_781560(4, 0x253f2fd, Func_5b3860, Func_5b3880, 0);
-    if (gPlugin_c41300 == -1)
-        return 0;
-    if (Func_781590(0x253f2fd, Func_5b39c0, Func_5b38e0, Func_5b3bd0) < 0) {
+    if (gPlugin_c41300 != -1 && Func_781590(0x253f2fd, Func_5b39c0, Func_5b38e0, Func_5b3bd0) < 0)
         gPlugin_c41300 = -1;
-        return 0;
-    }
     return gPlugin_c41300 != -1;
 }
 

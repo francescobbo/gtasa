@@ -305,18 +305,21 @@ struct CScrObjList_46f {
     void Init();
     char b[0x46 * 0x14];
 };
+static const float g_8a3718 = 5.0f; // Separate constant at 0x8a3718.
+
 // 0x46f930
 void CScrObjList_46f::Init() {
-    for (int i = 0; i < 0x46; i++) {
-        char* e = b + i * 0x14;
-        *(float*)(e + 8) = 5.0f;
-        *(short*)e = -1;
-        *(short*)(e + 0xc) = 0;
-        *(short*)(e + 0xe) = 0;
-        *(int*)(e + 0x10) = 0;
-        e[2] = (char)0xff;
-        e[3] = (char)0xff;
-        e[4] = 1;
+    // Start at the second short to reproduce the target's addressing.
+    char* e = b + 0xe;
+    for (int i = 0; i < 0x46; ++i, e += 0x14) {
+        *(float*)(e - 6) = g_8a3718;
+        *(short*)(e - 0xe) = -1;
+        *(short*)(e - 2) = 0;
+        *(short*)e = 0;
+        *(int*)(e + 2) = 0;
+        e[-12] = (char)0xff;
+        e[-11] = (char)0xff;
+        e[-10] = 1;
     }
 }
 

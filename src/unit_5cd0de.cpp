@@ -444,12 +444,25 @@ extern CStruct_c8fc78 gField_c8fc78; // 0xc8fc78: defaults set with plugin 0x253
 // RxPipelineCreate / Lock / AddFragment / Unlock / FindNodeByName and the D3D9 all-in-one node
 // callbacks (from memory, unverified), so they keep placeholder names.
 
-struct CEnvMatData_5f4c40 { char b[12]; };
-struct CEnvAtmData_5f4d70 { char b[12]; };
-struct CSpecMatData_5f4ea0 { char b[8]; };
-struct CPool_5f4c40 : ObjectPool<CEnvMatData_5f4c40> { CPool_5f4c40(int n, const char* name); bool owns; };
-struct CPool_5f4d70 : ObjectPool<CEnvAtmData_5f4d70> { CPool_5f4d70(int n, const char* name); bool owns; };
-struct CPool_5f4ea0 : ObjectPool<CSpecMatData_5f4ea0> { CPool_5f4ea0(int n, const char* name); bool owns; };
+struct CPoolFlagStorage_8535ae {
+    PoolFlags flag;
+    static void* operator new[](size_t size); // 0x8535ae
+};
+struct CEnvMatDataAlloc_8535ae {
+    char b[12];
+    static void* operator new[](size_t size); // 0x8535ae
+};
+struct CEnvAtmDataAlloc_8535ae {
+    char b[12];
+    static void* operator new[](size_t size); // 0x8535ae
+};
+struct CSpecMatDataAlloc_8535ae {
+    char b[8];
+    static void* operator new[](size_t size); // 0x8535ae
+};
+struct CPool_5f4c40 : ObjectPool<CEnvMatDataAlloc_8535ae> { CPool_5f4c40(int n, const char* name); bool owns; };
+struct CPool_5f4d70 : ObjectPool<CEnvAtmDataAlloc_8535ae> { CPool_5f4d70(int n, const char* name); bool owns; };
+struct CPool_5f4ea0 : ObjectPool<CSpecMatDataAlloc_8535ae> { CPool_5f4ea0(int n, const char* name); bool owns; };
 
 template <class P, class T> static void InitPool(P* p, int n) {
     p->objects = (T*)operator new(n * sizeof(T));
@@ -5505,9 +5518,9 @@ extern CLinkList_5dc9a0 gList_bd6210; // 0xbd6210
 // Event 0x15 (window handle): 0x637b20, then 0x5dac70.
 // 0x5dca20
 int Func_5dca20(int hWnd) {
-    if (!Func_637b20(hWnd))
-        return 0;
-    return Func_5dac70();
+    if (Func_637b20(hWnd))
+        return Func_5dac70();
+    return 0;
 }
 
 void Func_5d7d50();                           // 0x5d7d50 (above)
@@ -6363,11 +6376,23 @@ void CUnk_5cd0de_5::Func_5f4b30(int a0, char a1) {
 
 // Pool constructors (all slots free; the name is unused).
 // 0x5f4c40
-CPool_5f4c40::CPool_5f4c40(int n, const char* name) { InitPool<CPool_5f4c40, CEnvMatData_5f4c40>(this, n); }
+CPool_5f4c40::CPool_5f4c40(int n, const char* name) {
+    objects = new CEnvMatDataAlloc_8535ae[n];
+    flags = reinterpret_cast<PoolFlags*>(new CPoolFlagStorage_8535ae[n]);
+    owns = true;
+    size = n;
+    firstFree = -1;
+    for (int i = 0; n > i; i++) {
+        flags[i].free = 1;
+        flags[i].id = 0;
+    }
+}
 
 // pool New (see include/Pool.h)
 // 0x5f4ce0
 void* CEnvMatPool_5f4::New() {
+    struct Slot { char data[12]; };
+    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
     bool wrapped = false;
     do {
         if (++firstFree == size) {
@@ -6376,14 +6401,24 @@ void* CEnvMatPool_5f4::New() {
                 return 0;
             wrapped = true;
         }
-    } while (!(flags[firstFree] & 0x80));
-    flags[firstFree] &= 0x7f;
-    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    } while (!PoolIsFree(pool, firstFree));
+    PoolSetFree(pool, firstFree, false);
+    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
     return objects + firstFree * 12;
 }
 
 // 0x5f4d70
-CPool_5f4d70::CPool_5f4d70(int n, const char* name) { InitPool<CPool_5f4d70, CEnvAtmData_5f4d70>(this, n); }
+CPool_5f4d70::CPool_5f4d70(int n, const char* name) {
+    objects = new CEnvAtmDataAlloc_8535ae[n];
+    flags = reinterpret_cast<PoolFlags*>(new CPoolFlagStorage_8535ae[n]);
+    owns = true;
+    size = n;
+    firstFree = -1;
+    for (int i = 0; n > i; i++) {
+        flags[i].free = 1;
+        flags[i].id = 0;
+    }
+}
 
 struct CEnvAtmPool_5f4 {
     void* New();
@@ -6396,6 +6431,8 @@ extern CEnvAtmPool_5f4* gEnvAtmPool_5f4; // 0xc8fc8c
 // pool New (see include/Pool.h)
 // 0x5f4e10
 void* CEnvAtmPool_5f4::New() {
+    struct Slot { char data[12]; };
+    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
     bool wrapped = false;
     do {
         if (++firstFree == size) {
@@ -6404,14 +6441,24 @@ void* CEnvAtmPool_5f4::New() {
                 return 0;
             wrapped = true;
         }
-    } while (!(flags[firstFree] & 0x80));
-    flags[firstFree] &= 0x7f;
-    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    } while (!PoolIsFree(pool, firstFree));
+    PoolSetFree(pool, firstFree, false);
+    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
     return objects + firstFree * 12;
 }
 
 // 0x5f4ea0
-CPool_5f4ea0::CPool_5f4ea0(int n, const char* name) { InitPool<CPool_5f4ea0, CSpecMatData_5f4ea0>(this, n); }
+CPool_5f4ea0::CPool_5f4ea0(int n, const char* name) {
+    objects = new CSpecMatDataAlloc_8535ae[n];
+    flags = reinterpret_cast<PoolFlags*>(new CPoolFlagStorage_8535ae[n]);
+    owns = true;
+    size = n;
+    firstFree = -1;
+    for (int i = 0; n > i; i++) {
+        flags[i].free = 1;
+        flags[i].id = 0;
+    }
+}
 
 void* Func_83a000();                                        // 0x83a000
 void* Func_83b1e0(void* pipe);                              // 0x83b1e0
@@ -6439,6 +6486,8 @@ extern CSpecPool_5f4* gSpecPool_5f4; // 0xc8fc90
 // pool New (see include/Pool.h)
 // 0x5f4f40
 void* CSpecPool_5f4::New() {
+    struct Slot { char data[8]; };
+    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
     bool wrapped = false;
     do {
         if (++firstFree == size) {
@@ -6447,9 +6496,9 @@ void* CSpecPool_5f4::New() {
                 return 0;
             wrapped = true;
         }
-    } while (!(flags[firstFree] & 0x80));
-    flags[firstFree] &= 0x7f;
-    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    } while (!PoolIsFree(pool, firstFree));
+    PoolSetFree(pool, firstFree, false);
+    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
     return objects + firstFree * 8;
 }
 

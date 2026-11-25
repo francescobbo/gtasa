@@ -55,9 +55,11 @@ int Func_479fb0(unsigned short a0) {
 extern char gScriptRecords_abc1c0[8][0x14]; // 0xabc1c0
 // 0x479fe0
 void InitScriptRecords_479fe0() {
-    for (int i = 0; i < 8; i++) {
-        *(int*)gScriptRecords_abc1c0[i] = -1;
-        gScriptRecords_abc1c0[i][4] = 0;
+    // Start at the byte field to reproduce the target's addressing.
+    char* entry = gScriptRecords_abc1c0[0] + 4;
+    for (int i = 8; i; --i, entry += sizeof(gScriptRecords_abc1c0[0])) {
+        *reinterpret_cast<int*>(entry - 4) = -1;
+        entry[0] = 0;
     }
 }
 

@@ -83,3 +83,45 @@ void CUnk_617381::Func_61abc0(int a0) { field_10 = a0; }
 
 // 0x61ae00
 int CUnk_617381::Func_61ae00(int a0) { return field_c034[a0]; }
+
+// ---- ped group intelligence (group + 0x30): default task allocator +0x28c, 8 task slots of
+// 0x14 at +0x1f0 (task at +0), the group at +0.
+struct CTaskV_616 {
+    virtual void DeletingDtor(int flags);
+};
+struct CAllocatorV_616 {
+    virtual void AllocateDefaultTasks(void* group, void* ped);
+};
+struct CPedGroupIntel_616 {
+    void SetDefaultTaskAllocator(CAllocatorV_616* a);
+    void SetDefaultTaskAllocatorType(int t);
+};
+// the default task allocator: old default tasks deleted, new ones allocated
+// 0x616e80
+void CPedGroupIntel_616::SetDefaultTaskAllocator(CAllocatorV_616* a) {
+    char* b = (char*)this;
+    *(CAllocatorV_616**)(b + 0x28c) = a;
+    CTaskV_616** t = (CTaskV_616**)(b + 0x1f0);
+    for (int i = 0; i < 8; i++, t = (CTaskV_616**)((char*)t + 0x14)) {
+        if (*t)
+            (*t)->DeletingDtor(1);
+        *t = 0;
+    }
+    (*(CAllocatorV_616**)(b + 0x28c))->AllocateDefaultTasks(*(void**)b, 0);
+}
+
+extern CAllocatorV_616 gDefaultAllocators_94564c[6]; // 0x94564c: FollowAnyMeans, FollowLimited, ..., (by type)
+// default allocator by type 0..5 (0 for another)
+// 0x617720
+void CPedGroupIntel_616::SetDefaultTaskAllocatorType(int t) {
+    CAllocatorV_616* a = 0;
+    switch (t) {
+    case 0: a = &gDefaultAllocators_94564c[0]; break;
+    case 1: a = &gDefaultAllocators_94564c[1]; break;
+    case 2: a = &gDefaultAllocators_94564c[2]; break;
+    case 3: a = &gDefaultAllocators_94564c[3]; break;
+    case 5: a = &gDefaultAllocators_94564c[4]; break;
+    case 4: a = &gDefaultAllocators_94564c[5]; break;
+    }
+    SetDefaultTaskAllocator(a);
+}

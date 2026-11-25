@@ -751,11 +751,17 @@ void Func_734230(float f) { g_94cc04_734 = f; }
 
 // 0x734240
 float Func_734240() {
-    if (g_c33983)
-        return g_ccef30 = 1.6161615f;
-    if (g_bfc485)
-        return g_ccef30 = 1.1363636f;
-    return g_ccef30 = 1.2121211f;
+    // Force the separate x87 store and reload used by the original.
+    if (g_c33983) {
+        g_ccef30 = 1.6161615f;
+        return static_cast<const volatile float&>(g_ccef30);
+    }
+    if (g_bfc485) {
+        g_ccef30 = 1.1363636f;
+        return static_cast<const volatile float&>(g_ccef30);
+    }
+    g_ccef30 = 1.2121211f;
+    return static_cast<const volatile float&>(g_ccef30);
 }
 
 extern int gRoadsignRecords_cd1a10[3][0x40]; // 0xcd1a10 (0x100 each, first 0x40 bytes cleared)
@@ -1873,6 +1879,14 @@ int  AddTxdSlot(const char* name); // 0x7662c0 (below)
 void CreateEmptyTxd(int slot);     // 0x765fe0 (below)
 void AddTxdRef(int slot);          // 0x766060 (below)
 extern int gSkinTxdSlot;           // 0xcd9f78
+
+extern float g_c0fd58_73b; // 0xc0fd58
+extern float g_cd4240_73b; // 0xcd4240
+// 0x73b830
+void Func_73b830() {
+    g_c0fd58_73b = 1.0f;
+    g_cd4240_73b = 0.0f;
+}
 
 extern int g_cd4578_73b; // 0xcd4578
 extern int g_cd42a4_73b; // 0xcd42a4
@@ -3381,12 +3395,8 @@ void* ReadPipelineId_763c60(void* s, int len, char* atomic) {
 // 0x763ca0
 int Func_763ca0() {
     gPlugin_94d868 = Func_780590(4, 0x253f2f3, Func_763c20, 0, Func_763c40);
-    if (gPlugin_94d868 == -1)
-        return 0;
-    if (Func_7805f0(0x253f2f3, Func_763c60, 0, Func_763c90) < 0) {
+    if (gPlugin_94d868 != -1 && Func_7805f0(0x253f2f3, Func_763c60, 0, Func_763c90) < 0)
         gPlugin_94d868 = -1;
-        return 0;
-    }
     return gPlugin_94d868 != -1;
 }
 
@@ -3510,8 +3520,13 @@ void CTexPool_d13c78::Resize(int cap) {
     int* d = new int[cap];
     for (int i = 0; i < list.count && i < cap; i++)
         d[i] = list.data[i];
-    for (int i = cap; i < list.count; i++)
-        ((IUnknown*)list.data[i])->Release();
+    if (cap < list.count) {
+        int i = cap;
+        do {
+            ((IUnknown*)list.data[i])->Release();
+            ++i;
+        } while (i < list.count);
+    }
     delete list.data;
     list.data = d;
     list.capacity = cap;
@@ -3975,10 +3990,11 @@ int FindTxdSlot(const char* name) {
 // 0x765f80
 bool StartLoadTxd_765f80(int slot, char* stream) {
     CTxdDef_766560* d = gTxdPool->GetAt(slot);
-    if (!Func_821ae0(stream, 0x16, 0, 0))
-        return false;
-    d->txd = ReadTxdFirstHalf_765410(stream);
-    return d->txd != 0;
+    if (Func_821ae0(stream, 0x16, 0, 0)) {
+        d->txd = ReadTxdFirstHalf_765410(stream);
+        return d->txd != 0;
+    }
+    return false;
 }
 
 // Gives the slot a new, empty dictionary.
@@ -4055,12 +4071,13 @@ void SetTxdParent(int slot) {
 // 0x766410
 bool ReadTxdIntoSlot(int slot, void* stream) {
     CTxdDef_766560* d = gTxdPool->GetAt(slot);
-    if (!Func_821ae0(stream, 0x16, 0, 0))
-        return false;
-    d->txd = ReadTxdFromStream(stream);
-    if (d->txd)
-        SetTxdParent(slot);
-    return d->txd != 0;
+    if (Func_821ae0(stream, 0x16, 0, 0)) {
+        d->txd = ReadTxdFromStream(stream);
+        if (d->txd)
+            SetTxdParent(slot);
+        return d->txd != 0;
+    }
+    return false;
 }
 
 void RemoveModel_408cd0(int id); // 0x408cd0 (streaming)

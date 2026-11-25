@@ -114,6 +114,23 @@ void CUnk_5423e0_2::Func_542460() {
     }
 }
 
+void* GetFirstAtomic_5424(void* clump);                  // 0x761690
+void* RpSkinGeometryGetSkin_5424(void* geo);             // 0x7fbd60
+void* GetAnimHierarchyFromSkinClump_5424(void* clump);   // 0x761890
+void  RpHAnimHierarchyUpdateMatrices_5424(void* hier);   // 0x7f99d0
+static inline bool IsClumpSkinned_5424(void* clump) {
+    char* a = (char*)GetFirstAtomic_5424(clump);
+    return a && RpSkinGeometryGetSkin_5424(*(void**)(a + 0x18)) != 0;
+}
+struct CEntityAnim_5424 { void UpdateRpHAnim(); };
+// a skinned clump's bone matrices (unless flag 0x800000 at +0x1c)
+// 0x542480
+void CEntityAnim_5424::UpdateRpHAnim() {
+    char* b = (char*)this;
+    if (IsClumpSkinned_5424(*(void**)(b + 0x18)) && !(*(unsigned*)(b + 0x1c) & 0x800000))
+        RpHAnimHierarchyUpdateMatrices_5424(GetAnimHierarchyFromSkinClump_5424(*(void**)(b + 0x18)));
+}
+
 // special model ids (from 0x5cfec0 / 0x5d9f00), read as ints (sic: they are filled as shorts)
 extern unsigned g_93fe20_542; // 0x93fe20
 extern unsigned g_93fe24_542; // 0x93fe24

@@ -243,9 +243,11 @@ int Func_476160(unsigned short a0) {
 extern int gScriptPairs_abc170[10][2]; // 0xabc170
 // 0x476180
 void InitScriptPairs_476180() {
-    for (int i = 0; i < 10; i++) {
-        gScriptPairs_abc170[i][0] = -1;
-        gScriptPairs_abc170[i][1] = -1;
+    // Start at the second field to reproduce the target's addressing.
+    char* entry = reinterpret_cast<char*>(gScriptPairs_abc170) + 4;
+    for (int i = 10; i; --i, entry += 0x8) {
+        *reinterpret_cast<int*>(entry - 4) = -1;
+        *reinterpret_cast<int*>(entry) = -1;
     }
 }
 

@@ -151,14 +151,18 @@ void SetIplsRequired_404760(float* pos, int area) {
         gIplQT_404->ForAllMatching(v, SetIfIplIsRequired_404630);
 }
 
+// Keep this array allocation bound to its own CRT entry while preserving the size check.
+struct CLodArrayEntry_852ef2 {
+    void* entity;
+    static void* operator new[](size_t size); // 0x852ef2
+};
+
 // a new array of n entity pointers; returns its index
+
 // 0x404810
 int NewLodArray_404810(int n) {
-    void** a = new void*[n];
-    int i = gNumLodArrays_95bb10;
-    gLodArrays_95bb18[i] = a;
-    gNumLodArrays_95bb10 = i + 1;
-    return i;
+    gLodArrays_95bb18[gNumLodArrays_95bb10++] = reinterpret_cast<void**>(new CLodArrayEntry_852ef2[n]);
+    return gNumLodArrays_95bb10 - 1;
 }
 
 // 0x404850
@@ -963,9 +967,9 @@ int RandomRange_407320(int lo, int hi) {
 
 // 0x407630
 void CStreamingInfo_407::Init() {
-    prev = -1;
-    next = -1;
     loadState = 0;
+    next = -1;
+    prev = -1;
     nextOnCd = -1;
     img = 0;
     cdSize = 0;
@@ -2938,6 +2942,8 @@ extern CPoolRaw_41a* gColModelPool_c018bc; // 0xc018bc
 // col model pool New (see include/Pool.h)
 // 0x41a920
 void* CPoolRaw_41a::New() {
+    struct Slot { char data[0x30]; };
+    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
     bool wrapped = false;
     do {
         if (++firstFree == size) {
@@ -2946,9 +2952,9 @@ void* CPoolRaw_41a::New() {
                 return 0;
             wrapped = true;
         }
-    } while (!(flags[firstFree] & 0x80));
-    flags[firstFree] &= 0x7f;
-    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    } while (!PoolIsFree(pool, firstFree));
+    PoolSetFree(pool, firstFree, false);
+    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
     return (char*)objects + firstFree * 0x30;
 }
 

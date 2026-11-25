@@ -685,6 +685,8 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
 // pool New (see include/Pool.h)
 // 0x4d3810
 void* CVehicleStructPool_4d3::New() {
+    struct Slot { char data[0x314]; };
+    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
     bool wrapped = false;
     do {
         if (++firstFree == size) {
@@ -693,9 +695,9 @@ void* CVehicleStructPool_4d3::New() {
                 return 0;
             wrapped = true;
         }
-    } while (!(flags[firstFree] & 0x80));
-    flags[firstFree] &= 0x7f;
-    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    } while (!PoolIsFree(pool, firstFree));
+    PoolSetFree(pool, firstFree, false);
+    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
     return objects + firstFree * 0x314;
 }
 

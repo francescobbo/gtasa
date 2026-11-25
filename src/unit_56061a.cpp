@@ -1148,6 +1148,8 @@ extern CPtrNodePool_567* gPtrNodeSinglePool_c0189c; // 0xc0189c
 // pool New for 8-byte list nodes (see include/Pool.h)
 // 0x567d20
 void* CPtrNodePool_567::New() {
+    struct Slot { char data[8]; };
+    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
     bool wrapped = false;
     do {
         if (++firstFree == size) {
@@ -1156,9 +1158,9 @@ void* CPtrNodePool_567::New() {
                 return 0;
             wrapped = true;
         }
-    } while (!(flags[firstFree] & 0x80));
-    flags[firstFree] &= 0x7f;
-    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    } while (!PoolIsFree(pool, firstFree));
+    PoolSetFree(pool, firstFree, false);
+    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
     return objects + firstFree * 8;
 }
 
@@ -1173,6 +1175,8 @@ extern CPtrNodeDoublePool_567* gPtrNodeDoublePool_c018a0; // 0xc018a0
 // pool New for 12-byte list nodes (see include/Pool.h)
 // 0x567da0
 void* CPtrNodeDoublePool_567::New() {
+    struct Slot { char data[12]; };
+    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
     bool wrapped = false;
     do {
         if (++firstFree == size) {
@@ -1181,9 +1185,9 @@ void* CPtrNodeDoublePool_567::New() {
                 return 0;
             wrapped = true;
         }
-    } while (!(flags[firstFree] & 0x80));
-    flags[firstFree] &= 0x7f;
-    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    } while (!PoolIsFree(pool, firstFree));
+    PoolSetFree(pool, firstFree, false);
+    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
     return objects + firstFree * 12;
 }
 
@@ -1362,6 +1366,8 @@ extern CQuadTreePool_5686f0* gQuadTreePool_c019b0; // 0xc019b0
 // pool New (see include/Pool.h)
 // 0x568750
 void* CQuadTreePool_5686f0::New() {
+    struct Slot { char data[0x28]; };
+    ObjectPool<Slot>* pool = reinterpret_cast<ObjectPool<Slot>*>(this);
     bool wrapped = false;
     do {
         if (++firstFree == size) {
@@ -1370,9 +1376,9 @@ void* CQuadTreePool_5686f0::New() {
                 return 0;
             wrapped = true;
         }
-    } while (!(flags[firstFree] & 0x80));
-    flags[firstFree] &= 0x7f;
-    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    } while (!PoolIsFree(pool, firstFree));
+    PoolSetFree(pool, firstFree, false);
+    PoolSetId(pool, firstFree, PoolGetId(pool, firstFree) + 1);
     return (char*)objects + firstFree * 0x28;
 }
 

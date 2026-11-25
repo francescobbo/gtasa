@@ -860,11 +860,9 @@ int RegisterCarRecording_45e5b0(const char* name) {
     int n = 0x352;
     if (!sscanf(name, "carrec%d", &n))
         sscanf(name, "CARREC%d", &n);
-    int i = gNumCarRecs_9f7030;
-    gCarRecs_9f5280[i].number = n;
-    gCarRecs_9f5280[i].data = 0;
-    gNumCarRecs_9f7030 = i + 1;
-    return i;
+    gCarRecs_9f5280[gNumCarRecs_9f7030].number = n;
+    gCarRecs_9f5280[gNumCarRecs_9f7030++].data = 0;
+    return gNumCarRecs_9f7030 - 1;
 }
 
 // 0x45e7f0

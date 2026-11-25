@@ -872,6 +872,25 @@ bool CStruct_c007e8::Func_551410() {
     return r;
 }
 
+struct CPadA_551 { bool Func_551510(); };
+// a pad button by control mode (+0x10a: 0/1 +0x8, 2 +0x1e, 3 +0x22); none while disabled (+0x10e)
+// 0x551510
+bool CPadA_551::Func_551510() {
+    char* p = (char*)this;
+    if (*(short*)(p + 0x10e))
+        return false;
+    switch (*(unsigned short*)(p + 0x10a)) {
+    case 0:
+    case 1:
+        return *(short*)(p + 0x8) != 0;
+    case 2:
+        return *(short*)(p + 0x1e) != 0;
+    case 3:
+        return *(short*)(p + 0x22) != 0;
+    }
+    return false;
+}
+
 // Pad reset: zeroes the record (field by field in the original) except +0x108 (only with b),
 // +0x10e and +0x119..+0x11f (only with a); also the three CClass_c00050 globals and 7-byte groups.
 // Behaviourally equal, not matched.

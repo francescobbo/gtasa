@@ -127,7 +127,7 @@ bool CClass_bfaf34::LoadUserTracks() {
     SetWorkDir("");
     if ((int)f <= 0)
         return false;
-    int size = FileGetSize(f);
+    unsigned size = FileGetSize(f);
     if (!size) {
         FileClose(f);
         return false;

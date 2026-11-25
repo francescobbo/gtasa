@@ -41,6 +41,26 @@ public:
     unsigned char* field_4; // +0x4
 };
 
+struct CEntityRefBB_61b {
+    void CleanUpOldReference(void** slot); // 0x568cf0
+};
+struct CEntityScanner_61b { void Clear(); };
+// the scanner's 16 entities and its closest one released
+// 0x61bc00
+void CEntityScanner_61b::Clear() {
+    void** e = (void**)((char*)this + 0xc);
+    for (int i = 0; i < 16; i++, e++)
+        if (*e) {
+            ((CEntityRefBB_61b*)*e)->CleanUpOldReference(e);
+            *e = 0;
+        }
+    void** c = (void**)((char*)this + 0x4c);
+    if (*c) {
+        ((CEntityRefBB_61b*)*c)->CleanUpOldReference(c);
+        *c = 0;
+    }
+}
+
 // 0x61c120
 int CUnk_61bb76::Func_61c120() { return field_4c; }
 
@@ -231,6 +251,33 @@ void CDecisionMakers_5dcab0::Remove(int i) {
     field_0--;
 }
 
+
+struct CTaskMgr_61e {
+    void Flush(); // 0x6ada10
+};
+struct CEventHandler_61e {
+    void Flush(); // 0x4c5840
+};
+struct CEventGroup_61e {
+    void Flush(char a); // 0x4b2a80
+};
+struct CScanner_61e {
+    void Clear(); // 0x61bc00
+};
+struct CIntel_61e1a0 { void FlushImmediately(); };
+// CPedIntelligence: tasks, events, scanners and the +0x18c sub-object reset
+// 0x61e1a0
+void CIntel_61e1a0::FlushImmediately() {
+    char* b = (char*)this;
+    ((CTaskMgr_61e*)(b + 4))->Flush();
+    for (int o = 0x54; o <= 0x64; o += 4)
+        *(int*)(b + o) = 0;
+    ((CEventHandler_61e*)(b + 0x38))->Flush();
+    ((CEventGroup_61e*)(b + 0x68))->Flush(0);
+    ((CScanner_61e*)(b + 0xd4))->Clear();
+    ((CScanner_61e*)(b + 0x124))->Clear();
+    ((CUnk_61c1d0*)(b + 0x1a8))->Init();
+}
 
 extern int g_c0fd74_621;                  // 0xc0fd74: game time (ms)
 struct CUnk_6217d0 { void Construct(); }; // CPedIntelligence +0x18c sub-object

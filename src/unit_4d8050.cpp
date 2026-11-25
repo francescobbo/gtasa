@@ -89,7 +89,15 @@ void  RwFree_4d8(void* p);               // 0x778680
 char* FindFrameFromNameKey_4d8(void* clump, unsigned key); // 0x4e0be0
 char* FindFrameFromBoneId_4d8(void* clump, int bone);      // 0x4e04c0
 struct CAnimSeq_4d8 { unsigned hash; unsigned short flags; short numFrames; char* frames; };
-struct CAnimHier_4d8 { unsigned hash; CAnimSeq_4d8* seqs; short numSeqs; };
+struct CAnimHier_4d8 {
+    unsigned hash;       // +0x0
+    CAnimSeq_4d8* seqs;  // +0x4
+    short numSeqs;       // +0x8
+    char field_a;        // +0xa
+    char compressed;     // +0xb
+    int blockId;         // +0xc
+    float totalLength;   // +0x10
+};
 struct CStaticAssoc_4d8 {
     CStaticAssoc_4d8();
     void Destroy();
@@ -184,4 +192,124 @@ void CAssocGroup_4d8::CreateAssociations(const char* blockName, void* clump, cha
         numAssocs++;
     }
     numAssocs = n;
+}
+
+// ---- animation associations (exe bring-up). CAnimBlendAssociation (RTTI, vtable 0x8a6280, 0x3c):
+// list link +4/+8, node count +0xc, group +0xe, nodes +0x10 (0x18 each), hierarchy +0x14, blend
+// amount +0x18, blend delta +0x1c, current time +0x20, speed +0x24, time step +0x28, anim id +0x2c,
+// flags +0x2e (1 playing, 2 looped, 0x20 movement, 0x4000 block referenced), callback +0x30.
+// Node (0x18): theta +0, 1/sin theta +4, frame +8, previous frame +0xa, time left +0xc,
+// sequence +0x10, association +0x14.
+extern void* const gVtbl_CAnimBlendAssociation_8a6280[]; // 0x8a6280
+void* RwMallocAlign_4d8(int size, int align, int hint);   // 0x778710
+void  UncompressAnimation_4d8(CAnimHier_4d8* h);          // 0x4de380
+void  AddAnimBlockRef_4d8(int block);                     // 0x4de140
+struct CAnimBlendAssoc_4d8;
+struct CAnimBlendNode_4d8 {
+    float theta, invSin;
+    short frame, prevFrame;
+    float timeLeft;
+    CAnimSeq_4d8* seq;
+    CAnimBlendAssoc_4d8* assoc;
+    void Init();                    // 0x4da020
+    bool FindKeyFrame(float t);     // 0x4da780
+    bool SetupKeyFrameCompressed(); // 0x4dac00
+};
+struct CAnimBlendAssoc_4d8 {
+    void* vtbl;
+    void* next;
+    void* prev;
+    short numNodes, groupId;
+    CAnimBlendNode_4d8* nodes;
+    CAnimHier_4d8* hier;
+    float blendAmount, blendDelta, currentTime, speed, timeStep;
+    short animId;
+    unsigned short flags;
+    void* callback;
+    int callbackData[2];
+    CAnimBlendAssoc_4d8* Construct(CStaticAssoc_4d8& s); // 0x4d93c0
+    void Init(CStaticAssoc_4d8& s);
+    void SetCurrentTime(float t);
+    void SyncAnimation(CAnimBlendAssoc_4d8* other);
+    void Destruct();
+    CAnimBlendAssoc_4d8* DeletingDtor(unsigned flags);
+};
+struct CAssocGroupCopy_4d8 {
+    CAnimBlock_4d8* block;
+    CStaticAssoc_4d8* assocs;
+    int numAssocs;
+    int idOffset;
+    int groupId;
+    CAnimBlendAssoc_4d8* CopyAnimation(int id);
+};
+
+// a new association for the group's anim id (0 if none); the anim is uncompressed first
+// behavioural (the original has an EH frame for the new)
+// 0x4d8260
+CAnimBlendAssoc_4d8* CAssocGroupCopy_4d8::CopyAnimation(int id) {
+    CStaticAssoc_4d8* s = &assocs[id - idOffset];
+    if (!s)
+        return 0;
+    UncompressAnimation_4d8(s->hier);
+    CAnimBlendAssoc_4d8* a = (CAnimBlendAssoc_4d8*)operator new(0x3c);
+    if (!a)
+        return 0;
+    return a->Construct(*s);
+}
+
+// current time, wrapped (looped) or clamped to the length; every node finds its key frame
+// 0x4d8c70
+void CAnimBlendAssoc_4d8::SetCurrentTime(float t) {
+    currentTime = t;
+    if (hier->totalLength <= t) {
+        if (flags & 2) {
+            while (hier->totalLength <= currentTime)
+                currentTime -= hier->totalLength;
+        } else
+            currentTime = hier->totalLength;
+    }
+    UncompressAnimation_4d8(hier);
+    if (hier->compressed) {
+        for (int i = 0; i < numNodes; i++)
+            if (nodes[i].seq)
+                nodes[i].SetupKeyFrameCompressed();
+    } else {
+        for (int i = 0; i < numNodes; i++)
+            if (nodes[i].seq)
+                nodes[i].FindKeyFrame(currentTime);
+    }
+}
+
+// the same relative time as other
+// 0x4d8d40
+void CAnimBlendAssoc_4d8::SyncAnimation(CAnimBlendAssoc_4d8* other) {
+    float t = other->currentTime / other->hier->totalLength;
+    t = t * hier->totalLength;
+    SetCurrentTime(t);
+}
+
+void RwFreeAlign_4d8(void* p);                     // 0x778740
+void RemoveAnimBlockRefWithoutDelete_4d8(int b);   // 0x4de160
+// ~CAnimBlendAssociation: nodes freed, unlinked from the clump's list, block reference dropped
+// 0x4d8f40
+void CAnimBlendAssoc_4d8::Destruct() {
+    vtbl = (void*)gVtbl_CAnimBlendAssociation_8a6280;
+    if (nodes)
+        RwFreeAlign_4d8(nodes);
+    if (prev)
+        *(void**)prev = next;
+    if (next)
+        ((void**)next)[1] = prev;
+    next = 0;
+    prev = 0;
+    if (flags & 0x4000)
+        RemoveAnimBlockRefWithoutDelete_4d8(hier->blockId);
+}
+
+// 0x4d92c0
+CAnimBlendAssoc_4d8* CAnimBlendAssoc_4d8::DeletingDtor(unsigned f) {
+    Destruct();
+    if (f & 1)
+        operator delete(this);
+    return this;
 }

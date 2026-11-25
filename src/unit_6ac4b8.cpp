@@ -76,10 +76,26 @@ struct CTaskManager_6ad {
     void AddSubTasks(CTaskV_6ad* t);
     void SetTask(CTaskV_6ad* t, int slot, int unused);
     void SetTaskSecondary(CTaskV_6ad* t, int slot);
+    void Flush();
     CTaskV_6ad* primary[5];
     CTaskV_6ad* secondary[6];
     void* ped;
 };
+// deletes every primary and secondary task
+// 0x6ada10
+void CTaskManager_6ad::Flush() {
+    for (int i = 0; i < 5; i++) {
+        if (primary[i])
+            primary[i]->DeletingDtor(1);
+        primary[i] = 0;
+    }
+    for (int i = 0; i < 6; i++) {
+        if (secondary[i])
+            secondary[i]->DeletingDtor(1);
+        secondary[i] = 0;
+    }
+}
+
 // a finished sub task: the next one of the nearest parent that has one
 // 0x6adae0
 void CTaskManager_6ad::ParentTaskUpdated(CTaskV_6ad* t) {

@@ -123,6 +123,68 @@ void CPed_600::SetCharCreatedBy(char by) {
     }
 }
 
+struct CPedA_5fa {
+    void Func_5fafd0();
+    void Func_5fd600();
+    void SetPedState(int s);
+};
+// clears ped flag 0x10 (sets 0x20) with its state; the player's +0x54 value zeroed
+// 0x5fafd0
+void CPedA_5fa::Func_5fafd0() {
+    char* b = (char*)this;
+    unsigned f = *(unsigned*)(b + 0x46c);
+    if (f & 0x10) {
+        *(unsigned*)(b + 0x46c) = (f & ~0x10u) | 0x20;
+        *(unsigned*)(b + 0x528) &= ~4u;
+        *(int*)(b + 0x748) = 0;
+    }
+    char* pd = *(char**)(b + 0x480);
+    if (pd)
+        *(float*)(pd + 0x54) = 0.0f;
+}
+
+extern int g_c0fd74_5fd; // 0xc0fd74: game time (ms)
+// clears ped flag 4 (sets 8) with a 2 s (players) / 4 s timer; repeated while the state is 2 or 3
+// 0x5fd600
+void CPedA_5fa::Func_5fd600() {
+    char* b = (char*)this;
+    while (*(unsigned*)(b + 0x46c) & 4) {
+        *(unsigned*)(b + 0x470) &= ~0x800u;
+        unsigned f = (*(unsigned*)(b + 0x46c) & ~4u) | 8;
+        *(unsigned*)(b + 0x46c) = f;
+        int st = *(int*)(b + 0x530);
+        if (st != 0x32 && st != 0x3a && !(f & 0x4000000))
+            *(unsigned*)(b + 0x528) &= ~2u;
+        int t = *(int*)(b + 0x598);
+        *(int*)(b + 0x748) = g_c0fd74_5fd + ((t == 0 || t == 1) ? 2000 : 4000);
+        st = *(int*)(b + 0x530);
+        if (st != 3 && st != 2)
+            break;
+    }
+}
+
+struct CUnk788_600 {
+    void Func_638830(void* ped); // 0x638830 (ped +0x788)
+};
+void ClearBlipForEntity_600(int type, int handle);  // 0x5a52d0
+// ped state; dying / dead (0x36, 0x37) drop +0x788 and (flag 0x2000 at +0x474) the ped's blip
+// 0x600740
+void CPedA_5fa::SetPedState(int s) {
+    char* b = (char*)this;
+    if (s == 0x37 || s == 0x36) {
+        if (*(void**)(b + 0x788)) {
+            (*(CUnk788_600**)(b + 0x788))->Func_638830(this);
+            *(void**)(b + 0x788) = 0;
+        }
+        if (*(unsigned*)(b + 0x474) & 0x2000) {
+            CUnk_5fe210* pool = g_c018a8;
+            int i = (int)(b - *(char**)pool) / 0x7c4;
+            ClearBlipForEntity_600(2, (i << 8) + (*(unsigned char**)((char*)pool + 4))[i]);
+        }
+    }
+    *(int*)(b + 0x530) = s;
+}
+
 struct CEntity_600b {
     void SetModelIndexBase(int id);   // 0x542430 (CEntity part)
     void Func_542480();               // 0x542480
