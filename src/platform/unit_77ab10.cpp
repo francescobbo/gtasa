@@ -183,6 +183,34 @@ void CClass_d1dc80::Func_77b0b0(float v, bool force) {
     dev->SetGammaRamp(0, D3DSGR_CALIBRATE, &gGammaRamp);
 }
 
+// Root of the CD drive whose volume label is GTA_SAN_ANDREAS (new[]'d string), else 0.
+// 0x77b1d0
+char* FindGameCdDrive() {
+    char* found = 0;
+    char drive[8];
+    char label[0x104 + 4];
+    int k = 0;
+    SetErrorMode(SEM_FAILCRITICALERRORS);
+    DWORD n = GetLogicalDriveStringsA(0, 0);
+    char* all = new char[n];
+    DWORD len = GetLogicalDriveStringsA(n, all);
+    for (DWORD i = 0; i < len; i++) {
+        drive[k++] = all[i];
+        if (all[i])
+            continue;
+        if (GetDriveTypeA(drive) == DRIVE_CDROM &&
+            GetVolumeInformationA(drive, label, 0xff, 0, 0, 0, 0, 0) && !strcmp(label, "GTA_SAN_ANDREAS")) {
+            found = new char[lstrlenA(drive) + 0x21];
+            lstrcpyA(found, drive);
+            delete[] all;
+            return found;
+        }
+        k = 0;
+    }
+    delete[] all;
+    return found;
+}
+
 // Platform init (via 0x637460): state reset, OS version, DirectX >= 9 check, memory sizes;
 // message box and 0 on Win95, old DirectX or 0x7798b0 failing. Names from the strings.
 // 0x77b340

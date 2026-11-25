@@ -70,7 +70,7 @@ public:
 
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-class CClass_bd6f60 { public: void Func_4e3a90(float v); void Func_4e3aa0(float v); }; // 0x4e3a90 0x4e3aa0
+class CClass_bd6f60 { public: void Func_4e3a90(float v); void Func_4e3aa0(float v); void Func_4e3ac0(float v); }; // 0x4e3a90 0x4e3aa0 0x4e3ac0
 class CClass_93b9e0 { public: void Func_4f37b0(char v); void Func_4f5470(char v); void Func_4f3760(char v); }; // 0x4f37b0 0x4f5470 0x4f3760
 class CClass_91e68c { public: bool Func_4e6730(); }; // 0x4e6730
 extern CClass_bd6f60 gObj_bd6f60; // 0xbd6f60
@@ -96,6 +96,10 @@ void CClass_93c998::Func_512e80(char v) { gObj_bd6f60.Func_4e3a90(v * 0.015625);
 // v / 64 to +0x414 of 0xbd6f60.
 // 0x512eb0
 void CClass_93c998::Func_512eb0(char v) { gObj_bd6f60.Func_4e3aa0(v * 0.015625); }
+
+struct CClass_93c998_5d4b60 { void Func_512f00(float v); }; // 0x93c998 (same object as CClass_93c998)
+// 0x512f00
+void CClass_93c998_5d4b60::Func_512f00(float v) { gObj_bd6f60.Func_4e3ac0(v); }
 
 // 0x512f60
 void Func_512f60() { g_bd6f60.Func_4e32c0(); }

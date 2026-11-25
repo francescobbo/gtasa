@@ -2005,6 +2005,25 @@ void InitLoadingScreen(int unused) {
 // 0x59cbe0
 void Func_59cbe0() {}
 
+extern bool  gLoadingInited;      // 0xc36428
+extern char  g_c36429;            // 0xc36429
+extern char  g_c3642a;            // 0xc3642a
+extern float g_c36438;            // 0xc36438
+extern float g_c3643c;            // 0xc3643c
+
+// once after loading: adds the time since 0xc36438 (s) to 0xc3643c
+// 0x59cbf0
+void Func_59cbf0() {
+    if (!gLoadingInited)
+        return;
+    g_c36429 = 0;
+    if (!g_c3642a)
+        return;
+    g_c3642a = 0;
+    float t = (float)(Func_637260() / 1000.0);
+    g_c3643c = t - g_c36438 + g_c3643c;
+}
+
 // Fades the loading screen in over 50 frames (alpha 0, 5, ... 245), then one frame at 255.
 // 0x59d160
 void Func_59d160(int unused) {
@@ -2019,6 +2038,22 @@ void Func_59d160(int unused) {
     gLoadingAlpha = 0xff;
     RenderLoadingFrame();
     gLoadingFading = false;
+}
+
+// Shows the loading screen for 200 frames at full alpha, then fades it out over 51 frames.
+// 0x59d2b0
+void Func_59d2b0(int unused) {
+    gField_c3642e = true;
+    gLoadingFading = true;
+    for (int i = 200; i; i--) {
+        gLoadingAlpha = 0xff;
+        RenderLoadingFrame();
+    }
+    for (int k = 50; k >= 0; k--) {
+        gLoadingAlpha = (unsigned char)(int)(k * 5.0);
+        RenderLoadingFrame();
+    }
+    gField_c3642e = true;
 }
 
 // 0x5a6520

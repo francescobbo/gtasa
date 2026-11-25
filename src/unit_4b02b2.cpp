@@ -36,6 +36,27 @@ CUnk_4b02b2* CUnk_4b02b2::Func_4b02e0() { field_0 = 0; field_4 = 0; field_8 = 0;
 // 0x4b02f0
 void Func_4b02f0() {}
 
+// Intrusive doubly linked list {head, tail, count}; nodes start with {prev, next}.
+struct CListNode_4b0300 { CListNode_4b0300* prev; CListNode_4b0300* next; };
+struct CList_4b0300 {
+    void AddToFront(CListNode_4b0300* node);
+    CListNode_4b0300* head; // +0x0
+    CListNode_4b0300* tail; // +0x4
+    int count;              // +0x8
+};
+// 0x4b0300
+void CList_4b0300::AddToFront(CListNode_4b0300* node) {
+    CListNode_4b0300* old = head;
+    head = node;
+    node->prev = 0;
+    node->next = old;
+    if (old)
+        old->prev = node;
+    else
+        tail = node;
+    count++;
+}
+
 // 0x4b03c0
 void CUnk_4b02b2::Func_4b03c0() { field_0 = 0; field_4 = 0; field_8 = 0; }
 

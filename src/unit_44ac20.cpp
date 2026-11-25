@@ -1,5 +1,9 @@
 // Unit around 0x44ac20. is byte +0x4d of entry i (216-byte records at 0x9e3ac0) zero?
 // Note: `return f == 0;` does NOT match (MSVC emits xor/cmp reg); if/return does.
+class SUnk_9e3b0c;
+extern int g_9e3ab4; // 0x9e3ab4
+class SUnk_9e3b0d;
+class SUnk_9f02f2;
 extern int g_9ef5f0; // 0x9ef5f0
 extern int g_c100d0; // 0xc100d0
 extern int g_c10260; // 0xc10260
@@ -43,6 +47,13 @@ struct CEntry216 {
     char pad2[0xd8 - 0x4e];
 };
 extern CEntry216 g_entries216[];
+class SUnk_9e3b0c { // placeholder: struct array element, size 0xd8
+public:
+    char field_0; // +0x0
+    char field_1; // +0x1
+    char pad_2[0xd6];
+};
+
 class CUnk_4437ab { // placeholder: class unknown (row 0x4437ab)
 public:
     void Func_450ba0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16);
@@ -80,6 +91,8 @@ public:
     float Func_451270(int a0);
     int Func_449ea0(unsigned char a0);
     void Func_450cb0();
+    int Func_456a60(float, float, float, float, float, float, int, int, int); // 0x456a60
+    int Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7);
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8
@@ -152,6 +165,21 @@ public:
     char field_1a; // +0x1a
 };
 
+class SUnk_9e3b0d { // placeholder: struct array element, size 0xd8
+public:
+    char field_0; // +0x0
+    char pad_1[0xd7];
+};
+
+class SUnk_9f02f2 { // placeholder: struct array element, size 0x20
+public:
+    unsigned short field_0; // +0x0
+    char pad_2[0x1e];
+};
+
+extern SUnk_9e3b0d g_9e3b0d[]; // 0x9e3b0d
+extern SUnk_9f02f2 g_9f02f2[]; // 0x9f02f2
+extern SUnk_9e3b0c g_9e3b0c[]; // 0x9e3b0c
 // 0x443d40
 int CUnk_4437ab::Func_443d40() {
     if (field_16 && !field_46) {
@@ -257,6 +285,9 @@ int Func_449f70(int a0) { return a0 * 4 + 0xbc5bc0; }
 // 0x449f80
 void Func_449f80(char a0, char a1) { g_916448 = a0; g_916449 = a1; }
 
+// 0x44ab80
+bool Func_44ab80(short a0) { return g_9e3b0d[a0].field_0 == 5; }
+
 // 0x44ac20
 bool IsField4dZero(short i) {
     if (g_entries216[i].field4d)
@@ -290,6 +321,19 @@ void CUnk_4437ab::Func_44ac60() {
 
 // 0x44b520
 char Func_44b520() { return g_9e3a74; }
+
+// 0x44bb30
+void Func_44bb30(char a0) {
+    if (g_9e3ab4) {
+        unsigned i;
+        for (i = 0; i < g_9e3ab4; i++) {
+            if (g_9e3b0c[i].field_0 == 5) {
+                g_9e3b0c[i].field_1 = a0 != 0;
+            }
+        }
+        return;
+    }
+}
 
 // 0x450270
 void CUnk_4437ab::Func_450270(char a0) { field_40 = a0; }
@@ -360,6 +404,9 @@ void CUnk_4437ab::Func_4519e0(int a0, int a1) { g_9e64f8[g_9e6518] = a0; g_9ef5b
 // 0x451fa0
 void CUnk_4437ab::Func_451fa0() { field_3c6c = 0; field_3568 = 0; }
 
+// 0x456ce0
+int CUnk_4437ab::Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7) { return Func_456a60(a0, a1, a2, a3, a4, a5, a6, 0, a7); }
+
 // 0x458120
 unsigned short CUnk_4437ab::Func_458120(unsigned short a0) { field_2e |= a0; return a0; }
 
@@ -392,11 +439,42 @@ float CUnk_4437ab_2::Func_458dc0() { return field_12 * 0.125; }
 // 0x458de0
 float CUnk_4437ab_2::Func_458de0() { return field_14 * 0.125; }
 
+// 0x459680
+int Func_459680(int a0) { return g_9f02f2[a0].field_0 << 16 | a0; }
+
 // 0x45db60
 float CUnk_4437ab_2::Func_45db60() { return field_8 / 16383.5; }
 
 // 0x45e5a0
 void Func_45e5a0() {}
+
+// Clears tables at 0x9f50d0..0x9f703c.
+struct CEntry_45e7f0 { // 0x10 bytes, 475 entries at 0x9f5284
+    int field_0;
+    int field_4;
+    unsigned char field_8;
+    char pad_9[7];
+};
+extern CEntry_45e7f0 gEntries_9f5284[475]; // 0x9f5284
+extern int g_9f50d0[4];  // 0x9f50d0
+extern int g_9f50f0[4];  // 0x9f50f0
+extern int g_9f5200[32]; // 0x9f5200
+
+// 0x45e7f0
+void Func_45e7f0() {
+    for (int i = 0; i < 475; i++)
+        gEntries_9f5284[i].field_0 = 0;
+    for (int i = 0; i < 4; i++)
+        g_9f50d0[i] = 0;
+    for (int i = 0; i < 4; i++)
+        g_9f50f0[i] = 0;
+    for (int i = 0; i < 32; i++)
+        g_9f5200[i] = 0;
+    for (int i = 0; i < 475; i++) {
+        gEntries_9f5284[i].field_0 = 0;
+        gEntries_9f5284[i].field_8 = 0;
+    }
+}
 
 // 0x45f570
 void CUnk_4437ab::Func_45f570(float a0) { field_70 = a0; }

@@ -34,6 +34,28 @@ extern int gField_946604;         // 0x946604, cleared by the "-vms" command-lin
 
 extern char gSaveFilePrefix[]; // 0xca3c98: "<user files dir>\\GTASAsf" (save files GTASAsf<n>.b)
 
+struct CListNode_4b0300;
+struct CList_4b0300 { void AddToFront(CListNode_4b0300* node); }; // 0x4b0300
+struct CClass_c9d5c8 { bool Func_635000(); };
+// puts the 128 entries (0x98 bytes) on the free list at +0x4c00
+// 0x635000
+bool CClass_c9d5c8::Func_635000() {
+    char* self = (char*)this;
+    for (int i = 0; i < 0x80; i++)
+        ((CList_4b0300*)(self + 0x4c00))->AddToFront((CListNode_4b0300*)(self + i * 0x98));
+    return true;
+}
+
+struct CClass_ca21e0 { bool Func_635e00(); };
+// puts the 32 entries (0x58 bytes) on the free list at +0xb0c
+// 0x635e00
+bool CClass_ca21e0::Func_635e00() {
+    char* self = (char*)this;
+    for (int i = 0; i < 0x20; i++)
+        ((CList_4b0300*)(self + 0xb0c))->AddToFront((CListNode_4b0300*)(self + i * 0x58));
+    return true;
+}
+
 // 0x636e30
 void Func_636e30(const char* dir) { sprintf(gSaveFilePrefix, "%s\\%s", dir, "GTASAsf"); }
 

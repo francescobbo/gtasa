@@ -116,6 +116,16 @@ bool FileReadLine(FILE* f, char* buf, int size) { return fgets(buf, size, f) ? t
 // 0x548970
 int FileClose(FILE* f) { return fclose(f); }
 
+// size of an open file; the position is kept
+// 0x548980
+int FileGetSize(FILE* f) {
+    long pos = ftell(f);
+    fseek(f, 0, SEEK_END);
+    long size = ftell(f);
+    fseek(f, pos, SEEK_SET);
+    return size;
+}
+
 // 0x54b8c0
 bool Func_54b8c0() {
     Func_7785f0();

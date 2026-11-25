@@ -1739,6 +1739,10 @@ extern int  gField_c3398c;          // 0xc3398c
 extern int  gField_c339fc;          // 0xc339fc
 extern bool gField_d1dc28;          // 0xd1dc28: 32-bit mode
 
+extern int gField_94db20; // 0x94db20: window active (set by the window procedure)
+// 0x77a0f0
+bool Func_77a0f0() { return gField_94db20 != 0; }
+
 // Lowest refresh rate >= 60 Hz the current adapter offers for w x h at the depth's format
 // (32: X8R8G8B8, 24: R8G8B8, else R5G6B5); 0 if one reports 0 Hz, -1 if none.
 // 0x77a130
