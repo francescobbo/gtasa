@@ -127,6 +127,7 @@ struct CPathFind_456 {
     bool GeneratePedCreationCoors(float px, float py, float minR, float maxR, float minOff, float maxOff, CVector* out, int* nodeA, int* nodeB, float* t, bool anyNodes, int cam); // 0x452280
     void Func_455ef0(char* node, char** next1, char** next2, int off, int restore); // 0x455ef0
     int  Func_454000(char* node); // 0x454000
+    CNodeAddress_456 FindNodeClosestToCoorsFavourDirection(CVector pos, int type, float dirX, float dirY); // 0x4537e0
     char* NodesOf(int area) { return *(char**)((char*)this + 0x804 + area * 4); }
     int& Count(int off, int area) { return *(int*)((char*)this + off + area * 4); }
 };
@@ -2902,6 +2903,56 @@ void CPathFind_456::FindNthNodesClosestToCoors(CVector pos, unsigned char type, 
     }
 }
 
+// (name from behaviour) the node of the type nearest pos by |dx| + |dy| + 3 |dz|, less 20 * (1 - cos)
+// of the angle between (dirX, dirY) and the way to the node
+// 0x4537e0
+CNodeAddress_456 CPathFind_456::FindNodeClosestToCoorsFavourDirection(CVector pos, int type, float dirX, float dirY) {
+    CNodeAddress_456 r;
+    r.area = 0xffff;
+    float len = (float)sqrt(dirX * dirX + dirY * dirY);
+    if (len == 0.0f) {
+        dirX = 1.0f;
+    } else {
+        dirX /= len;
+        dirY /= len;
+    }
+    float best = 10000.0f;
+    r.area = 0xffff;
+    int start = 0, end = type;
+    for (int ar = 0; ar < 0x48; ar++) {
+        if (!NodesOf(ar))
+            continue;
+        if ((unsigned char)type == 0) {
+            end = Count(0x10c4, ar);
+            start = 0;
+        } else if ((unsigned char)type == 1) {
+            start = Count(0x10c4, ar);
+            end = Count(0xfa4, ar);
+        }
+        for (int i = start; i < end; i++) {
+            short* n = (short*)(NodesOf(ar) + i * 0x1c + 8);
+            float d = (float)fabs(n[0] * 0.125 - pos.x) + (float)fabs(n[1] * 0.125 - pos.y)
+                      + (float)(fabs(n[2] * 0.125 - pos.z) * 3.0);
+            if (!(d < best))
+                continue;
+            float dx = (float)(n[0] * 0.125 - pos.x), dy = (float)(n[1] * 0.125 - pos.y);
+            float l = (float)sqrt(dx * dx + dy * dy);
+            if (l == 0.0f) {
+                dx = 1.0f;
+            } else {
+                dx /= l;
+                dy /= l;
+            }
+            d = (float)(d - (dx * dirX + dy * dirY - 1.0) * 20.0);
+            if (d < best) {
+                best = d;
+                r.area = (unsigned short)ar;
+                r.node = (unsigned short)i;
+            }
+        }
+    }
+    return r;
+}
 
 // the node's loaded links to nodes whose +0x1a type (high nibble) is not 1 or 2
 // 0x454000

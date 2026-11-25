@@ -7,7 +7,7 @@ A behavioural function links by address, so a caller compiled by Rockstar meets 
 things must agree with the original even when the bytes don't (MATCHes are skipped):
   FATAL ret     the set of return forms (`ret` / `ret N`): another N = other argument count or
                 calling convention; the caller's stack (and saved registers) end up off by N-N'
-  WARN  frame   our locals (sub esp,N / push ecx / __chkstk / EH frame) are smaller than the original's
+  WARN  frame   our locals (sub esp,N / push ecx / __chkstk) are smaller than the original's
   WARN  buffer  our largest ebp-addressed local buffer is smaller than the original's (best effort:
                 a buffer is a `lea`/indexed [ebp-X], sized up to the next ebp offset referenced)
   WARN  this    the original reads ecx at entry but ours is not thiscall/fastcall, or vice versa
@@ -59,7 +59,9 @@ def target(ops):
 
 
 def reads_ecx(mn, ops):
-    if not ECX.search(ops) or mn == "push" and ops == "ecx":  # push ecx: frame or float-argument slot idiom
+    # shortcut: push ecx never counts: MSVC pushes it to reserve a local or a float-argument slot anywhere,
+    # so passing `this` on by `push ecx` goes unseen
+    if not ECX.search(ops) or mn == "push" and ops == "ecx":
         return False
     dst, _, src = ops.partition(",")
     if mn in ("xor", "sub", "sbb") and src.strip() == dst.strip() or mn == "lea" and re.fullmatch(r"ecx,\[ecx(\+0x0)?\]", ops):
@@ -82,7 +84,8 @@ def analyse(ins, lo, hi):
             n, mn, ops = ins[a]
             if not clobbered and reads_ecx(mn, ops):
                 ecx_read = True
-            if not clobbered and (mn in ("call", "cpuid") or (ECX.search(ops.partition(",")[0]) and "[" not in ops.partition(",")[0])):
+            dst = ops.partition(",")[0]
+            if mn in ("call", "cpuid") or ECX.fullmatch(dst) and mn not in ("push", "cmp", "test"):
                 clobbered = True
             if mn == "ret":
                 rets.add(int(ops, 16) if ops else 0)
@@ -102,7 +105,7 @@ def analyse(ins, lo, hi):
 
 
 def frame(ins, lo):
-    """Bytes of locals below ebp made in the prologue (+ EH registration)."""
+    """Bytes of locals below ebp made in the prologue (the EH registration record not counted)."""
     p, size, step = lo, 0, 0
     if ins.get(p, (0, ""))[1:] == ("push", "ebp"):
         p += ins[p][0]
@@ -114,12 +117,12 @@ def frame(ins, lo):
         step += 1
         if mn == "push" and ops == "ecx":
             size += 4
-        elif mn == "push" and ops.startswith("0x"):  # EH: push -1, push handler
-            size += 4
+        elif mn == "push" and ops.startswith("0x"):  # EH registration (push -1, handler, fs:0): not locals
+            pass
         elif mn == "mov" and ops.startswith("eax,fs:"):
             pending_eax = "fs"
         elif mn == "push" and ops == "eax" and pending_eax == "fs":
-            size += 4; pending_eax = None
+            pending_eax = None
         elif mn == "mov" and re.fullmatch(r"eax,0x[0-9a-f]+", ops):
             pending_eax = int(ops[4:], 16)
         elif mn == "call" and isinstance(pending_eax, int):  # __chkstk / __alloca_probe
@@ -238,6 +241,11 @@ def selftest():
     # identical shape: nothing; push ecx frame idiom is not an ecx read
     same = bytes.fromhex("558bec51" "8b4508" "8be55dc3")
     assert check(a, len(same), same, same, "?f@@YAXH@Z") == []
+    # push ecx frame, then `this` read: reads ecx; push ecx as float slot: doesn't
+    a1 = bytes.fromhex("558bec51568bf1" "5e8be55dc3")
+    assert analyse(decode(a1, a), a, a + len(a1)) == ({0}, True)
+    a2 = bytes.fromhex("558bec" "51d91c24" "e800000000" "5dc3")
+    assert analyse(decode(a2, a), a, a + len(a2)) == ({0}, False)
     # tail-call-only function: rets not compared
     assert check(a, 5, bytes.fromhex("e9fbffffff"), bytes.fromhex("e9fbffffff"), "?f@@YAXXZ") == []
     # __chkstk frame + buffer: lea [ebp-0x83c] with next ref at ebp-0x3c -> 0x800 buffer
