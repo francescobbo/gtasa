@@ -253,3 +253,42 @@ not start the game.
 `tools/exe/build.py` (everything above), `tools/declcheck.py` (signature check), `tools/exe/runtime.c`, `tools/exe/link`,
 `tools/exe/next.py`, `./next`. Output in `build/exe/` (safe to delete). In the game folder only
 `gta-sa-decomp.exe` and `gta-sa-decomp.log` are written.
+
+## Coverage tracer
+
+`tools/trace/` records which game functions the **original** `gta-sa.exe` executes, in first-hit
+order, so we know what our exe needs next (it runs the original unmodified; nothing in the game
+folder is written except through the game itself).
+
+```
+$ python3 -I tools/exe/build.py              # refreshes build/exe/ours.tsv ("ours" column)
+$ python3 -I tools/trace/run.py [--timeout 300] [--keys KEYS] [--all]
+$ python3 -I tools/trace/run.py --no-run     # redo the report from the last trace.log
+```
+
+- `tracer.exe` (built by `run.py` with `./cl` when `tracer.c` is newer) is a minimal Win32 debugger (`DEBUG_ONLY_THIS_PROCESS`, works under Wine 11; no
+  winedbg involved). On process creation it writes `int3` at every address of
+  `build/trace/addrs.txt`; on a hit it logs `addr ms thread`, restores the byte and rewinds EIP
+  (also for a second thread trapped on the same byte). Every other exception goes back to the game
+  (`DBG_EXCEPTION_NOT_HANDLED`), only the loader breakpoint is swallowed. Events are logged as
+  `#KEY`, `#THREAD`, `#EXC`, `#ODS` (OutputDebugString), `#MARK`, `#TIMEOUT`, `#EXIT`.
+  At the timeout it terminates the game; `run.py` also runs `wineserver -k` on the game prefix.
+- `run.py` takes the function starts of `build/functions.tsv` in game code (`0x401000–0x77d704`;
+  `--all` = every range), minus addresses that are `.reloc` sites (data inside code), and starts the
+  game with scripted input: `--keys` uses the `GTA_AUTOKEYS` syntax, default
+  `wait:8000,enter,wait:1500,enter` (Start Game → New Game; the menu is up ~5 s in, the movies are
+  skipped by this prefix's settings). The cursor is parked at the window corner while keys run.
+- A file `build/trace/trace.log.mark` created during a run is logged as `#MARK <its text>` and
+  splits the `game` phase (`game:<text>`), e.g. `echo cutscene > build/trace/trace.log.mark`.
+- The game window needs focus: unfocused, WinMain just sleeps. Don't run `wineserver -k` on the
+  game prefix (`./next` does) while a trace runs.
+
+Output in `build/trace/`: `trace.log` (raw), `coverage.tsv` (`addr ms thread phase size ours file
+unit` = first hit, our `src/` file if annotated or the unit's file, the `units.txt` row),
+`summary.txt` (counts per phase, a 10 s timeline, `units.txt` rows sorted by missing functions hit:
+the work list to split between agents). Phases: `boot` until the last key, `load` until the first
+call of `0x56b890` (the game-world branch of the idle handler `0x54ecc0`, which WinMain state 9
+reaches through `0x637a10` → `0x54f000`; it runs only when the menu is off), then `game`.
+
+Limits: only first hits (no counts, no callers); functions Ghidra missed are not traced (their
+callers are); timings are slowed by the traps only during the first seconds of each new code path.
