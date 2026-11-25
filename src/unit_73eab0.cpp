@@ -159,7 +159,7 @@ void DrawQuad_740070(float x, float y, float w, float h, unsigned char r, unsign
     Im2DRenderPrimitive_761d00(4, &gF_cdb108, 4);
 }
 
-extern float gF_cdb1f8;     // 0xcdb1f8
+extern float gHeatHazeAmount_cdb1f8_pfx; // 0xcdb1f8 (one name: 0x743b00 inlines 0x73fcc0's store)
 // stores f clamped to 0..1
 // 0x73fcc0
 void Func_73fcc0(float f) {
@@ -167,7 +167,7 @@ void Func_73fcc0(float f) {
         f = 0.0f;
     else if (f > 1.0f)
         f = 1.0f;
-    gF_cdb1f8 = f;
+    gHeatHazeAmount_cdb1f8_pfx = f;
 }
 
 // a full-screen quad of alpha a
@@ -1183,7 +1183,6 @@ extern char gHeatHazeForce_cdb1f5; // 0xcdb1f5
 extern char gHeatHaze1_94d1b9;     // 0x94d1b9
 extern char gHeatHaze2_94d1ba;     // 0x94d1ba
 extern char gHeatHaze3_94d1bb;     // 0x94d1bb
-extern float gHeatHazeAmount_cdb1f8_pfx; // 0xcdb1f8
 extern char gNoPfx_bd6f3d;         // 0xbd6f3d
 extern char gNoPfx2_bd6f3e;        // 0xbd6f3e
 extern char gPfxSkipVision_cdb1e5; // 0xcdb1e5
@@ -3061,10 +3060,10 @@ static int ClipPolyToEdge_747(const CVector* ip, const CVector* it, int n, CVect
 }
 
 extern CVector gShadowQuad_ce6790[4];   // 0xce6790: the shadow rectangle in entity space
-extern CVector gClipPtsA_ce66a0[20];    // 0xce66a0
-extern CVector gClipTexA_ce65b0[20];    // 0xce65b0
-extern CVector gClipPtsB_ce6718[20];    // 0xce6718
-extern CVector gClipTexB_ce6628[20];    // 0xce6628
+extern CVector gClipPtsA_ce66a0[10];    // 0xce66a0 (the four arrays are 0x78 apart: 10 points each)
+extern CVector gClipTexA_ce65b0[10];    // 0xce65b0
+extern CVector gClipPtsB_ce6718[10];    // 0xce6718
+extern CVector gClipTexB_ce6628[10];    // 0xce6628
 extern char* gShadowPolyFree_747e;      // 0xcdb2e8
 struct CColData_747 { void GetTrianglePoint(CVector* out, int i); }; // 0x41a380
 void Func_417100_747(char* col);        // 0x417100

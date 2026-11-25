@@ -1813,7 +1813,6 @@ struct CPlantRec14_5f9 {
 };
 extern CPlantRec54_5f9* gPlantFree54_c908d4;     // 0xc908d4
 extern CPlantRec54_5f9* gPlantLists_c908d8[4];   // 0xc908d8
-extern CPlantRec54_5f9* gPlantList3_c908e4;      // 0xc908e4 (gPlantLists_c908d8[3])
 extern CPlantRec14_5f9* gPlantFree14_c908e8;     // 0xc908e8
 extern CPlantRec14_5f9* gPlantUsed14_c908ec;     // 0xc908ec
 extern CPlantRec54_5f9 gPlantRecs54_c90998[256]; // 0xc90998
@@ -1908,7 +1907,7 @@ void CPlantRec54_5f9::Func_5f7440() {
     if (m_flags & 4)
         gObj_c44d20_5f7.Func_5bb430(this);
     if ((m_flags & 2) && !(m_flags & 1)) {
-        MoveRec_5f7(gPlantList3_c908e4, gPlantFree54_c908d4, this);
+        MoveRec_5f7(gPlantLists_c908d8[3], gPlantFree54_c908d4, this);
         m_flags &= 0xf8;
         m_surface = 0xfe;
         return;
@@ -2247,7 +2246,7 @@ CPlantRec54_5f9* CPlantRec54_5f9::Func_5f80e0(CVector* v0, CVector* v1, CVector*
             return 0;
         m_flags &= 0xfe;
     }
-    Func_5f72d0(&gPlantFree54_c908d4, &gPlantList3_c908e4, this);
+    Func_5f72d0(&gPlantFree54_c908d4, &gPlantLists_c908d8[3], this);
     return this;
 }
 

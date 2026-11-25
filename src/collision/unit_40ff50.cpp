@@ -1083,7 +1083,7 @@ struct CSurfaceInfos_4162 { int Func_576e50(int surface); }; // 0x576e50 see-thr
 extern CSurfaceInfos_4162 gSurfaceInfos_4162;                // 0xc0c750
 extern unsigned gStoredTriGuard_9dd590;                       // 0x9dd590: init guard of the function static below
 extern int gStoredTri_9dd564[11];                             // 0x9dd564
-extern char gStoredTriSet_9dd588;                             // 0x9dd588 (set by 0x412b10)
+#define gStoredTriSet_9dd588 (((char*)gStoredTri_9dd564)[0x24]) // 0x9dd588 (set by 0x412b10): one name with the array (no alias assumption)
 bool ProcessLineSphere_4162(const float* line, const char* sphere, char* cp, float* minT); // 0x411500 (alias)
 bool ProcessLineBox_411bd0(const float* line, const char* box, char* cp, float* minT);     // 0x411bd0
 bool ProcessLineTriangle_412b10(const float* line, const char* verts, const char* tri, const char* plane, char* cp, float* minT, int* stored); // 0x412b10

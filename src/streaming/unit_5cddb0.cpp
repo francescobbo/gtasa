@@ -1722,7 +1722,7 @@ struct CStreamedScripts2_5d3 {
 extern CStreamedScripts2_5d3 gStreamedScripts2_abf4d0; // 0xabf4d0
 extern CIdList_5d3 gIdList_95c80c;     // 0x95c80c
 struct CStreamListNode_5d3 { short ids[2]; char pad[0x10]; }; // 0x14, list sentinels
-extern short gStreamList_9dd040[4][10]; // 0x9dd040: four sentinel infos (0x14 bytes each)
+// the four list sentinels at 0x9dd040 are gStreamingInfo_95c8a0[26312..26315]: one name (no alias assumption)
 extern void* g_9dd090_5d3;              // 0x9dd090
 extern void* g_95c848_5d3;              // 0x95c848
 extern void* g_95c844_5d3;              // 0x95c844
@@ -1754,7 +1754,6 @@ extern int   g_9dd094_5d3;              // 0x9dd094
 struct CLinkNode_5d3 { void* item; CLinkNode_5d3* prev; CLinkNode_5d3* next; };
 struct CLinkList_5d3 { CLinkNode_5d3 usedHead, usedTail, freeHead, freeTail; CLinkNode_5d3* nodes; };
 extern CLinkList_5d3 gStreamLinks_9dd0b8; // 0x9dd0b8
-extern unsigned char gStreamFlags_95e5e8[8][0x14]; // 0x95e5e8 (inside the streaming info array)
 void* MallocAligned(int size, int align, int unused); // 0x778710
 void LoadCdDirectory_5d2be0();                      // 0x5d2be0
 struct CModelVirt2_5d3 { virtual void v0(); virtual char* AsAtomic(); };
@@ -1857,23 +1856,23 @@ void LoadScene_5d3370(const char* file) {
 void Func_5d3740() {
     for (int i = 0; i < 26316; i++)
         ((CStreamingInfo2_5d3*)&gStreamingInfo_95c8a0[i])->Init();
-    gStreamList_9dd040[0][1] = -1;
-    gStreamList_9dd040[0][0] = 0x66c9;
-    gStreamList_9dd040[1][1] = 0x66c8;
-    gStreamList_9dd040[1][0] = -1;
-    gStreamList_9dd040[2][1] = -1;
-    gStreamList_9dd040[2][0] = 0x66cb;
-    gStreamList_9dd040[3][1] = 0x66ca;
-    gStreamList_9dd040[3][0] = -1;
+    gStreamingInfo_95c8a0[26312 + 0].prev = -1;
+    gStreamingInfo_95c8a0[26312 + 0].next = 0x66c9;
+    gStreamingInfo_95c8a0[26312 + 1].prev = 0x66c8;
+    gStreamingInfo_95c8a0[26312 + 1].next = -1;
+    gStreamingInfo_95c8a0[26312 + 2].prev = -1;
+    gStreamingInfo_95c8a0[26312 + 2].next = 0x66cb;
+    gStreamingInfo_95c8a0[26312 + 3].prev = 0x66ca;
+    gStreamingInfo_95c8a0[26312 + 3].next = -1;
     g_9dd090_5d3 = gStreamingInfo_95c8a0;
-    g_95c848_5d3 = gStreamList_9dd040[0];
-    g_95c844_5d3 = gStreamList_9dd040[1];
-    g_95c840_5d3 = gStreamList_9dd040[2];
-    g_95c83c_5d3 = gStreamList_9dd040[3];
+    g_95c848_5d3 = &gStreamingInfo_95c8a0[26312 + 0];
+    g_95c844_5d3 = &gStreamingInfo_95c8a0[26312 + 1];
+    g_95c840_5d3 = &gStreamingInfo_95c8a0[26312 + 2];
+    g_95c83c_5d3 = &gStreamingInfo_95c8a0[26312 + 3];
     g_95c788_5d3 = 0;
     g_95c784_5d3 = 0;
     for (int i = 0; i < 8; i++)
-        gStreamFlags_95e5e8[i][0] = 1;
+        gStreamingInfo_95c8a0[374 + i].loadState = 1; // 0x95e5e8 + i*0x14: one name for the array (no alias assumption)
     gMaxEntrySize_95c88c = 0;
     g_95c796_5d3 = 0;
     g_95c898_5d3 = 0;

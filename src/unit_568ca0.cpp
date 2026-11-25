@@ -2408,7 +2408,6 @@ void Func_572640(int reset) {
 
 extern float gStats_c0c5a8_572[0x52];  // 0xc0c5a8 (float stats)
 extern float gStat_c0c608;             // 0xc0c608
-extern float gStat_c0c600;             // 0xc0c600
 extern int   gIntStats_c0c228[0xdf];   // 0xc0c228
 extern int   g_c0fd74_572;             // 0xc0fd74
 extern int   gStatsA_c0bef0[100];      // 0xc0bef0
@@ -2477,7 +2476,7 @@ void InitStats_572b60() {
     for (int i = 0; i < 0xdf; i++)
         gIntStats_c0c228[i] = 0;
     CheckStatMessages_56fed0();
-    gStat_c0c600 = 100.0f;
+    gStats_c0c5a8_572[22] = 100.0f; // c0c600, through the array for the same reason (aliasing)
     CheckStatMessages_56fed0();
     for (int i = 0; i < 100; i++)
         gStatsA_c0bef0[i] = 0;

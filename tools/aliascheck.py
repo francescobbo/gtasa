@@ -12,9 +12,12 @@ reads/writes/clears through another whose bytes overlap it, the compiler may reo
    (scalar/pointer size, struct size from `X_size_check` or the last sizecheck probe, times array extents)
 2. pairs of different names whose byte ranges overlap
 3. every annotated function (our objects: build/exe/obj read only, else compiled into build/abicheck/obj)
-   whose relocations use both names, with how each is used: write (a store), addr (address taken:
-   memset/rep stos/pointer), read
-Report: WRITE = at least one name written and the other written or address-taken (exit 1); `read` = otherwise.
+   whose relocations use both names on overlapping bytes (symbol address + the relocation's addend, the
+   operand width; an address use or an indexed access counts as the rest of the declaration), with how
+   each is used: write (a store), addr (address in a register: rep stos / inline pointer), arg (pushed or
+   passed as `this` to a call, which orders the accesses), read
+Report: WRITE = the same bytes written through one name and written or address-taken through the other
+(exit 1); `read` = otherwise. MATCHing functions are listed but harmless (the original's order).
 Sorted by first hit (build/trace/coverage.tsv); owner from build/claims.txt.
 """
 import bisect, collections, json, os, re, sys
@@ -104,18 +107,31 @@ def overlaps(a, b):
 
 
 def use_kind(ins, off):
-    """write / addr / read for the instruction covering byte off (of a relocation)."""
+    """(write / addr / read, byte width or None = unknown extent) for the instruction covering byte off."""
     starts = sorted(ins)
     i = bisect.bisect_right(starts, off) - 1
     if i < 0:
-        return "read"
+        return "read", None
     n, mn, ops = ins[starts[i]]
-    dst, _, src = ops.partition(",")
+    dst = ops.partition(",")[0]
+    w = re.search(r"\b(BYTE|WORD|DWORD|QWORD|TBYTE) PTR", ops)
+    reg = re.search(r"\b(?:([abcd][lh])|([abcd]x|[sd]i|[sb]p))\b", ops)  # `mov ds:0x10,ax` has no PTR
+    width = None if re.search(r"\[[^\]]*[a-z]{3}", ops) else {"BYTE": 1, "WORD": 2, "DWORD": 4, "QWORD": 8, "TBYTE": 10}.get(
+        w.group(1) if w else "", 1 if reg and reg.group(1) else 2 if reg and reg.group(2) else 4)  # indexed: any element
     if "PTR" in dst or "ds:" in dst:  # memory destination
-        return "read" if mn in ("cmp", "test", "push", "fld", "fild", "jmp", "call") else "write"
-    if mn == "lea" or (mn in ("push", "mov") and "PTR" not in ops and "ds:" not in ops):
-        return "addr"  # the address itself: memset / rep stos / pointer
-    return "read"
+        return ("read" if mn in ("cmp", "test", "push", "fld", "fild", "jmp", "call") else "write"), width
+    if (mn == "push" or (mn == "mov" and dst == "ecx")) and "PTR" not in ops and "ds:" not in ops:
+        return "arg", None  # passed to a call (argument / this): the call orders the accesses
+    if mn == "lea" or (mn == "mov" and "PTR" not in ops and "ds:" not in ops):
+        return "addr", None  # the address itself in a register: rep stos / inline pointer use
+    return "read", width
+
+
+def conflict(un, um):
+    """Do two names' accesses [(kind, lo, hi)] touch the same bytes with a write on one side and a write
+    or address use on the other?"""
+    return any(a[1] < b[2] and b[1] < a[2] and ((a[0] == "write" and b[0] in ("write", "addr")) or (b[0] == "write" and a[0] in ("write", "addr")))
+               for a in un for b in um)
 
 
 def selftest():
@@ -127,7 +143,12 @@ def selftest():
     assert parse_decl("void f(int x); // 0x401000", p) == [] and parse_decl("return x; // 0x401000", p) == []
     assert overlaps((0xc0c5a8, 0x148), (0xc0c608, 4)) and not overlaps((0x10, 4), (0x14, 4))
     ins = abicheck.decode(bytes.fromhex("c70508c6c00000000000" "bfa8c5c000" "f3ab" "a108c6c000"), 0)
-    assert use_kind(ins, 2) == "write" and use_kind(ins, 11) == "addr" and use_kind(ins, 18) == "read"
+    assert use_kind(ins, 2) == ("write", 4) and use_kind(ins, 11) == ("addr", None) and use_kind(abicheck.decode(bytes.fromhex("68a8c5c000"), 0), 1) == ("arg", None) and use_kind(ins, 18) == ("read", 4)
+    assert use_kind(abicheck.decode(bytes.fromhex("66a30e000000"), 0), 2) == ("write", 2)
+    # InitStats: rep stos over the array (address) + a store to a member of it; disjoint fields don't conflict
+    assert conflict([("addr", 0xc0c5a8, 0xc0c6f0)], [("write", 0xc0c608, 0xc0c60c)])
+    assert not conflict([("write", 0xbf0a38, 0xbf0a3c)], [("write", 0xbf0a28, 0xbf0a2c)])
+    assert not conflict([("read", 0x10, 0x14)], [("addr", 0x10, 0x20)])
     print("selftest ok")
 
 
@@ -193,7 +214,14 @@ def main():
                 continue
             if ins is None:
                 ins = abicheck.decode(bytes(mine), 0)
-            uses[name].add(use_kind(ins, va - lo))
+            d = decl_of(src, name)
+            if not d:
+                continue
+            kind, width = use_kind(ins, va - lo)
+            addend = int.from_bytes(sec["data"][va:va + 4], "little", signed=True) if typ == 6 else 0  # DIR32
+            a0 = d[1] + addend
+            # unknown extent (address taken, indexed): the whole declaration from the addend on
+            uses[name].add((kind, a0, a0 + width) if width else (kind, a0, d[1] + max(d[2] or 1, addend + 1)))
         for n in sorted(uses):
             for m in sorted(partners[n] & set(uses)):
                 if n >= m:
@@ -202,9 +230,14 @@ def main():
                 if not dn or not dm or not overlaps(dn[1:3], dm[1:3]):
                     continue  # this file's declarations of the two names don't overlap
                 un, um = uses[n], uses[m]
-                bad = ("write" in un and um & {"write", "addr"}) or ("write" in um and un & {"write", "addr"})
+                if not any(a[1] < b[2] and b[1] < a[2] for a in un for b in um):
+                    continue  # the bytes actually touched through the two names are disjoint
+                kn, km = {u[0] for u in un}, {u[0] for u in um}
+                bad = conflict(un, um)
+                ex = next(f"{a[0]} {a[1]:#x}-{a[2]:#x} vs {b[0]} {b[1]:#x}-{b[2]:#x}" for a in sorted(un) for b in sorted(um)
+                          if a[1] < b[2] and b[1] < a[2] and (not bad or conflict([a], [b])))
                 rows.append((hits.get(addr, 10 ** 9), "WRITE" if bad else "read", addr, src, fn["name"],
-                             (n, dn, un), (m, dm, um), mine == theirs))
+                             (n, dn, kn), (m, dm, km), mine == theirs, ex))
     def owner(src):
         lo = file_lo.get(src)
         if lo is None:
@@ -216,12 +249,12 @@ def main():
     c = collections.Counter(r[1] for r in rows)
     lines = [f"# aliascheck: {len(by_file)} pinned data declarations, {len(pairs)} overlapping name pairs; "
              f"functions using both names of a pair: WRITE {c['WRITE']}, read {c['read']}"]
-    for ms, kind, addr, src, fname, (n, dn, un), (m, dm, um), same in rows:
+    for ms, kind, addr, src, fname, (n, dn, un), (m, dm, um), same, ex in rows:
         hit = f"{ms} ms" if ms < 10 ** 9 else "not hit"
         d = lambda name, dd, u: (f"{name} [{dd[1]:#x}+{dd[2] or 0:#x}] {'/'.join(sorted(u))} "  # noqa: E731
                                  f"({os.path.relpath(dd[0], ROOT)}:{dd[3]})")
         lines.append(f"{kind:5}  {hit:>9}  {addr:#x} {fname}{' (MATCH)' if same else ''}  {os.path.relpath(src, ROOT)}"
-                     f"  owner {owner(src)}\n         {d(n, dn, un)}\n         {d(m, dm, um)}")
+                     f"  owner {owner(src)}  ({ex})\n         {d(n, dn, un)}\n         {d(m, dm, um)}")
     open(out_path, "w").write("\n".join(lines) + "\n")
     print(lines[0])
     print("written", os.path.relpath(out_path, ROOT))
