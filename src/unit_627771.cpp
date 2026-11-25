@@ -54,6 +54,30 @@ void CIdList_62f590::Clear() {
     last = -1;
 }
 
+// list of up to 23 model ids (shorts), ended by a negative one
+struct CIdList_62f {
+    int Count();
+    void Add(short id);
+    short ids[23];
+};
+// adds the model in the first free (negative) slot
+// 0x62f5d0
+void CIdList_62f::Add(short id) {
+    for (int i = 0; i < 0x17; i++)
+        if (ids[i] < 0) {
+            ids[i] = id;
+            return;
+        }
+}
+
+// 0x62f660
+int CIdList_62f::Count() {
+    int n = 0;
+    for (int i = 0; i < 0x17 && ids[i] >= 0; i++)
+        n++;
+    return n;
+}
+
 // puts the 128 entries (0x98 bytes) on the free list at +0x4c00
 // 0x635000
 bool CClass_c9d5c8::Func_635000() {

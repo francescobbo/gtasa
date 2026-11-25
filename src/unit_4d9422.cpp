@@ -254,8 +254,9 @@ int FindAnimGroup_4ddaf0(const char* block) {
 // 0x4ddb70
 const char* AnimGroupName_4ddb70(int i) { return gAnimGroups_91a640[i].group; }
 
+extern char g_lit_91a650[]; // 0x91a650
 // 0x4ddb90
-int Func_4ddb90(int a0) { return (a0 + a0 * 2 << 4) + 0x91a650; }
+int Func_4ddb90(int a0) { return (a0 + a0 * 2 << 4) + (int)g_lit_91a650; }
 
 // next free group descriptor, filled from a ANIMGRP.DAT header line
 // 0x4ddd20
@@ -303,6 +304,10 @@ int RegisterAnimBlock_4ddfe0(const char* name) {
     }
     return (int)(b - gAnimBlocks_bd4b90);
 }
+
+// one more user of anim block i (ref count, short at +0x12)
+// 0x4de140
+void AddAnimBlockRef_4de140(int i) { (*(short*)((char*)&gAnimBlocks_bd4b90[i] + 0x12))++; }
 
 // 0x4dfb60
 int CUnk_4d9422::Func_4dfb60() {
@@ -353,6 +358,13 @@ CUnk_4d9422* CUnk_4d9422::Func_4e00b0(char a0) {
         operator delete(this);
     }
     return this;
+}
+
+// anim blend plugin: constructor of the clump extension (no blend data yet)
+// 0x4e00e0
+void* Func_4e00e0(void* obj, int offset, int) {
+    *(int*)((char*)obj + offset) = 0;
+    return obj;
 }
 
 // 0x4e0270

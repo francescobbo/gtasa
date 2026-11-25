@@ -770,6 +770,17 @@ struct CStreamingInfo_407 {
 };
 extern int gImgHandles_95c4fc_407[]; // 0x95c4fc: 0x30-byte image slots, handle at +0x2c
 void RequestModel_408b00(int id, int flags); // 0x408b00
+// population model groups: counts at 0xc9bfd0, 23 model ids each at 0xc9c090
+extern short gPedGroupCounts_c9bfd0[];      // 0xc9bfd0
+extern unsigned short gPedGroups_c9c090[][23]; // 0xc9c090
+// 0x4070f0
+bool IsModelInGroup_4070f0(int group, unsigned model) {
+    for (int i = 0; i < gPedGroupCounts_c9bfd0[group]; i++)
+        if (gPedGroups_c9c090[group][i] == model)
+            return true;
+    return false;
+}
+
 // 0x4072a0
 void RequestTxd_4072a0(int slot, int flags) { RequestModel_408b00(slot + 20000, flags); }
 
@@ -951,8 +962,91 @@ static int AddImage_408720(const char* name) {
 struct CTxdDef_408 { void* txd; short refs; short parent; unsigned hash; };
 struct CTxdPool_408 { CTxdDef_408* objects; unsigned char* flags; };
 extern CTxdPool_408* gTxdPool_408; // 0xd14018
+extern char* gCurrentZoneInfo_c98fd8;   // 0xc98fd8
+extern int   gPopCycleHour_c98fe0;      // 0xc98fe0
+extern int   gPopCycleDay_c98fe4;       // 0xc98fe4
+extern unsigned char gPopCycle_c98fe8[]; // 0xc98fe8: car group weights per zone type / time
+extern char g_9e0c81_408; // 0x9e0c81
+extern char g_9e0ca3_408; // 0x9e0ca3
+extern char g_9e0c86_408; // 0x9e0c86
+extern char g_9e0c87_408; // 0x9e0c87
+extern char g_9e0c84_408; // 0x9e0c84
+extern char g_9e0c9e_408; // 0x9e0c9e
+// cars the current zone may spawn: forced groups by the special flags, else any car group with a
+// weight now (0..17), or a gang group of the zone (18..27)
+// 0x408080
+bool IsCarModelNeededInCurrentZone_408080(unsigned model) {
+    char* zone = gCurrentZoneInfo_c98fd8;
+    if (!zone)
+        return false;
+    if (g_9e0c81_408) {
+        for (int i = 0; i < gPedGroupCounts_c9bfd0[4]; i++)
+            if (gPedGroups_c9c090[4][i] == model)
+                return true;
+        return false;
+    }
+    if (g_9e0ca3_408)
+        return IsModelInGroup_4070f0(3, model);
+    if (g_9e0c86_408)
+        return IsModelInGroup_4070f0(0x1e, model);
+    if (g_9e0c87_408)
+        return IsModelInGroup_4070f0(0x1f, model);
+    if (g_9e0c84_408)
+        return IsModelInGroup_4070f0(0x20, model);
+    if (g_9e0c9e_408)
+        return IsModelInGroup_4070f0(0x21, model);
+    unsigned char* w = gPopCycle_c98fe8 + ((zone[0xf] & 0x1f) + (gPopCycleHour_c98fe0 + gPopCycleDay_c98fe4 * 2) * 0x14) * 0x12;
+    for (int g = 0; g < 0x12; g++)
+        if (w[g] && IsModelInGroup_4070f0(g, model))
+            return true;
+    for (int g = 0x12; g - 0x12 < 10; g++)
+        if (zone[g - 0x12] && IsModelInGroup_4070f0(g, model))
+            return true;
+    return false;
+}
+
 // 0x408200
 void Func_408200() {}
+
+struct CIdList_4083 {
+    void Add(short id); // 0x62f5d0
+    short ids[23];
+};
+extern CIdList_4083 gSpecialCars_c9bcf0;     // 0xc9bcf0
+extern CIdList_4083 gAppropriateCars_c9bd50; // 0xc9bd50
+extern CIdList_4083 gInappropriateCars_c9bd20; // 0xc9bd20
+extern CIdList_4083 gGangCars_c9bd80[10];    // 0xc9bd80
+extern CIdList_4083 gLoadedVehicles_4083;    // 0x95c80c
+extern char* gModelInfos_4083[20000];        // 0xb12818
+// a loaded vehicle model goes into the car lists it belongs to
+// 0x408300
+bool AddToLoadedVehiclesList_408300(int model) {
+    gModelInfos_4083[model][0x50] = 0;
+    CIdList_4083* l = 0;
+    for (int i = 0; i < gPedGroupCounts_c9bfd0[29]; i++)
+        if (gPedGroups_c9c090[29][i] == (unsigned)model) {
+            l = &gSpecialCars_c9bcf0;
+            break;
+        }
+    if (!l)
+        l = IsCarModelNeededInCurrentZone_408080(model) ? &gAppropriateCars_c9bd50 : &gInappropriateCars_c9bd20;
+    l->Add((short)model);
+    for (int g = 0; g < 10; g++)
+        for (int i = 0; i < gPedGroupCounts_c9bfd0[18 + g]; i++)
+            if (gPedGroups_c9c090[18 + g][i] == (unsigned)model) {
+                gGangCars_c9bd80[g].Add((short)model);
+                break;
+            }
+    gLoadedVehicles_4083.Add((short)model);
+    return true;
+}
+
+// the dictionary of a txd slot (sic: a free slot reads address 0)
+// 0x4086a0
+void* GetTxdOfSlot_4086a0(int slot) {
+    CTxdDef_408* s = (gTxdPool_408->flags[slot] & 0x80) ? 0 : &gTxdPool_408->objects[slot];
+    return s->txd;
+}
 
 // a txd's parent slot (a free slot reads through NULL, sic)
 // 0x4086d0
@@ -1291,9 +1385,9 @@ extern char gUVAnimSchema_956690[];                                       // 0x9
 bool  LoadAtomicFromStream_547280(void* stream, int id);  // 0x547280
 bool  LoadClumpFromStream_547360(void* stream, int id);   // 0x547360
 void  AddAnimBlockRef_4de140(int block);                  // 0x4de140
-bool  IsTxdParentLoaded_4086a0(int slot);                 // 0x4086a0
+void* GetTxdOfSlot_4086a0(int slot);                    // 0x4086a0
 bool  LoadTxd_766410(int slot, void* stream);             // 0x766410 (platform/unit_70a21d.cpp)
-bool  StartLoadTxd_765f80();                              // 0x765f80
+bool  StartLoadTxd_765f80(int slot, void* stream);        // 0x765f80
 bool  LoadCol_41b460(int slot, char* buf, int size);      // 0x41b460
 bool  LoadIpl_406140(int slot, char* buf, int size);      // 0x406140
 void  LoadNodes_456780(void* stream, int area);           // 0x456780
@@ -1435,7 +1529,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
     } else if (id < 25000) {
         int slot = id - 20000;
         int parent = GetTxdParent_4086d0(slot);
-        if (parent != -1 && !IsTxdParentLoaded_4086a0(parent))
+        if (parent != -1 && !GetTxdOfSlot_4086a0(parent))
             goto fail_rerequest;
         if (!(s.flags & 0xe) && !IsTxdUsedByRequests_409ef0(slot)) {
             RemoveModel_408cd0(id);
@@ -1445,7 +1539,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
         if (!gLoadingBigModel_95c4cc)
             ok = LoadTxd_766410(slot, st);
         else {
-            ok = StartLoadTxd_765f80();
+            ok = StartLoadTxd_765f80(slot, st);
             if (ok)
                 s.loadState = 4;
         }
@@ -1763,6 +1857,22 @@ struct CBox_4100c0 {
     float pad_c;
     CVector_40ffa0 b;  // +0x10
 };
+// collision line / disk copy (0x1b bytes used of 0x1c)
+struct CColLine_410 {
+    CColLine_410* Assign(const CColLine_410* o);
+    int d[6];
+    short s;
+    char c;
+};
+// 0x410080
+CColLine_410* CColLine_410::Assign(const CColLine_410* o) {
+    for (int i = 0; i < 6; i++)
+        d[i] = o->d[i];
+    s = o->s;
+    c = o->c;
+    return this;
+}
+
 // 0x4100c0
 void CBox_4100c0::Set(const CVector_40ffa0& a_, const CVector_40ffa0& b_) { a = a_; b = b_; }
 
@@ -1837,6 +1947,58 @@ void ColDataFreePlanes_414ab0(CColData_414* d) {
     d->RemoveTrianglePlanes();
 }
 
+// collision plugin: constructor / destructor / copy do nothing
+// 0x419b40
+void* ColPluginCtor_419b40(void* obj, int, int) { return obj; }
+// 0x419b50
+void* ColPluginDtor_419b50(void* obj, int, int) { return obj; }
+// 0x419b60
+void* ColPluginCopy_419b60(void* obj, int, int) { return obj; }
+
+extern int  gColPluginBuf_d19c28[]; // 0xd19c28: scratch buffer the chunk is read into
+extern char* gColPluginModelInfo_419; // 0x9e0548
+void Func_7786f0_419();             // 0x7786f0
+void Func_778700_419();             // 0x778700
+int  RwStreamRead_419(void* s, void* buf, int len); // 0x8211e0
+void LoadColVer1_419(const void* buf, void* col, const char* name);          // 0x547620
+void LoadColVer2_419(const void* buf, int size, void* col, const char* name); // 0x547e90
+void LoadColVer3_419(const void* buf, int size, void* col, const char* name); // 0x547ca0
+void LoadColVer4_419(const void* buf, int size, void* col, const char* name); // 0x547ab0
+struct CColModelNew_419 {
+    CColModelNew_419(); // 0x41a8c0
+    char b[0x30];
+};
+void* ColModelNew_419(size_t n); // 0x41a9b0
+struct CModelInfoCol_419 {
+    void SetColModel(void* col, bool owns); // 0x4cebb0
+};
+struct CColModelMA_419 {
+    void MakeMultipleAlloc(); // 0x41a4c0
+};
+// collision chunk in a model file (COLL / COL2 / COL3 / COL4), given to the model info being read
+// 0x419b70
+void* ReadColPlugin_419b70(void* s, int len) {
+    Func_7786f0_419();
+    RwStreamRead_419(s, gColPluginBuf_d19c28, len);
+    CColModelNew_419* col = (CColModelNew_419*)ColModelNew_419(0x30);
+    if (col)
+        col->CColModelNew_419::CColModelNew_419();
+    char* body = (char*)gColPluginBuf_d19c28 + 0x20;
+    int size = gColPluginBuf_d19c28[1] - 0x18;
+    switch (gColPluginBuf_d19c28[0]) {
+    case 0x4c4c4f43: LoadColVer1_419(body, col, 0); break;            // "COLL"
+    case 0x324c4f43: LoadColVer2_419(body, size, col, 0); break;      // "COL2"
+    case 0x334c4f43: LoadColVer3_419(body, size, col, 0); break;      // "COL3"
+    case 0x344c4f43: LoadColVer4_419(body, size, col, 0); break;      // "COL4"
+    default: LoadColVer1_419(gColPluginBuf_d19c28, col, 0); break;
+    }
+    ((CColModelMA_419*)col)->MakeMultipleAlloc();
+    ((CModelInfoCol_419*)gColPluginModelInfo_419)->SetColModel(col, true);
+    *(unsigned short*)(gColPluginModelInfo_419 + 0x12) |= 0x800;
+    Func_778700_419();
+    return s;
+}
+
 // Rockstar RenderWare plugin 0x253f2fa (no data) with stream callbacks.
 // 0x419d00
 bool Func_419d00() {
@@ -1888,6 +2050,10 @@ struct CColModel_41a {
     CColData_41a* data;    // +0x2c
 };
 void MemFree(void* p); // 0x778680
+extern void* g_9e0548_419; // 0x9e0548: model info whose collision is being read
+// 0x419d40
+void Func_419d40(void* mi) { g_9e0548_419 = mi; }
+
 // frees the arrays of separately allocated collision data
 // 0x419dc0
 void CColData_414::RemoveVolumes() {
@@ -1906,6 +2072,124 @@ void CColData_414::RemoveVolumes() {
     *(short*)(p + 1) = 0;
 }
 
+void* RwMalloc_419(int size, int hint); // 0x778660
+void  RwFree_419(void* p);              // 0x778680
+// collision data with separately allocated arrays (shadow mesh at +0x20.. when flag 4)
+struct CColDataFull_419 {
+    CColDataFull_419* Copy(const CColDataFull_419* o);
+    short numSpheres, numLines, numTris;
+    unsigned char numBoxes, flags;
+    char* spheres;      // +0x8, 0x14 each
+    char* lines;        // +0xc, 0x1c each
+    char* boxes;        // +0x10, 0x20 (0x24 with flag 1)
+    char* verts;        // +0x14, 6 each
+    char* tris;         // +0x18, 8 each
+    int   pad_1c;
+    int   numShadowTris; // +0x20
+    int   field_24;
+    char* shadowVerts;  // +0x28
+    char* shadowTris;   // +0x2c
+};
+static int MaxIndex_419(const char* tris, int n) {
+    unsigned short m = 0;
+    for (int i = 0; i < n; i++) {
+        const unsigned short* t = (const unsigned short*)(tris + i * 8);
+        if (m < t[0]) m = t[0];
+        if (m < t[1]) m = t[1];
+        if (m < t[2]) m = t[2];
+    }
+    return (unsigned short)(m + 1);
+}
+// deep copy of o (arrays reallocated when the counts differ)
+// 0x419e70
+CColDataFull_419* CColDataFull_419::Copy(const CColDataFull_419* o) {
+    if (!o->numSpheres) {
+        numSpheres = 0;
+        if (spheres) RwFree_419(spheres);
+        spheres = 0;
+    } else {
+        if (numSpheres != o->numSpheres) {
+            numSpheres = o->numSpheres;
+            if (spheres) RwFree_419(spheres);
+            spheres = (char*)RwMalloc_419(numSpheres * 0x14, 0);
+        }
+        for (int i = 0; i < numSpheres; i++)
+            memcpy(spheres + i * 0x14, o->spheres + i * 0x14, 0x14);
+    }
+    int boxSize = (o->flags & 1) ? 0x24 : 0x20;
+    if (!o->numBoxes) {
+        numBoxes = 0;
+        if (boxes) RwFree_419(boxes);
+        boxes = 0;
+    } else {
+        if (numBoxes != o->numBoxes || (flags & 1) != (o->flags & 1)) {
+            numBoxes = o->numBoxes;
+            if (boxes) RwFree_419(boxes);
+            boxes = (char*)RwMalloc_419((signed char)numBoxes * boxSize, 0);
+        }
+        for (int i = 0; i < (signed char)numBoxes; i++)
+            memcpy(boxes + i * boxSize, o->boxes + i * boxSize, boxSize);
+    }
+    flags ^= (flags ^ o->flags) & 1;
+    flags ^= (o->flags ^ flags) & 4;
+    if (!o->numLines) {
+        numLines = 0;
+        if (lines) RwFree_419(lines);
+        lines = 0;
+    } else {
+        if (numLines != o->numLines) {
+            numLines = o->numLines;
+            if (lines) RwFree_419(lines);
+            lines = (char*)RwMalloc_419(numLines * 0x1c, 0);
+        }
+        for (int i = 0; i < numLines; i++)
+            ((CColLine_410*)(lines + i * 0x1c))->Assign((const CColLine_410*)(o->lines + i * 0x1c));
+    }
+    if (!o->numTris) {
+        numTris = 0;
+        if (tris) RwFree_419(tris);
+        tris = 0;
+        if (verts) RwFree_419(verts);
+        verts = 0;
+    } else {
+        int nv = MaxIndex_419(o->tris, o->numTris);
+        if (verts) RwFree_419(verts);
+        if (nv) {
+            verts = (char*)RwMalloc_419(nv * 6, 0);
+            memcpy(verts, o->verts, nv * 6);
+        }
+        if (numTris != o->numTris) {
+            numTris = o->numTris;
+            if (tris) RwFree_419(tris);
+            tris = (char*)RwMalloc_419(numTris * 8, 0);
+        }
+        memcpy(tris, o->tris, numTris * 8);
+    }
+    if (o->numShadowTris && (o->flags & 4)) {
+        int nv = MaxIndex_419(o->shadowTris, o->numShadowTris);
+        if (shadowVerts) RwFree_419(shadowVerts);
+        if (nv) {
+            shadowVerts = (char*)RwMalloc_419(nv * 6, 0);
+            memcpy(shadowVerts, o->shadowVerts, nv * 6);
+        }
+        if (numShadowTris != o->numShadowTris) {
+            numShadowTris = o->numShadowTris;
+            if (shadowTris) RwFree_419(shadowTris);
+            shadowTris = (char*)RwMalloc_419(numShadowTris * 8, 0);
+        }
+        memcpy(shadowTris, o->shadowTris, numShadowTris * 8);
+        field_24 = o->field_24;
+        return this;
+    }
+    numShadowTris = 0;
+    field_24 = 0;
+    if (shadowTris) RwFree_419(shadowTris);
+    shadowTris = 0;
+    if (shadowVerts) RwFree_419(shadowVerts);
+    shadowVerts = 0;
+    return this;
+}
+
 // 0x41a480
 CColModel_41a::~CColModel_41a() {
     if (!(flags & 4) || !data)
@@ -1917,6 +2201,24 @@ CColModel_41a::~CColModel_41a() {
     }
     data->RemoveVolumes();
     operator delete(data);
+}
+
+// data allocated in one block (flag 2) becomes separately allocated arrays
+struct CColModelMA_41a {
+    void MakeMultipleAlloc();
+    char b[0x30];
+};
+// 0x41a4c0
+void CColModelMA_41a::MakeMultipleAlloc() {
+    if (!(b[0x29] & 2))
+        return;
+    CColDataFull_419* d = (CColDataFull_419*)operator new(0x30);
+    if (d)
+        memset(d, 0, 0x30); // sic: the original clears the fields one by one (flags too, low 3 bits)
+    d->Copy(*(CColDataFull_419**)(b + 0x2c));
+    RwFree_419(*(void**)(b + 0x2c));
+    b[0x29] &= 0xfd;
+    *(CColDataFull_419**)(b + 0x2c) = d;
 }
 
 // 0x41a600

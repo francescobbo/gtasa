@@ -747,12 +747,13 @@ bool CClass_bfd4e0::Func_53d2a0(int key) {
 // 0x53d810
 char CUnk_516ff4::Func_53d810(int a0) { return 0; }
 
+extern char g_lit_8ae2bc[]; // 0x8ae2bc
 // 0x53d820
 int CUnk_516ff4::Func_53d820(int a0) {
     if (a0 != 36) {
         return 0;
     }
-    return g_949960.Func_6cda20(0x8ae2bc);
+    return g_949960.Func_6cda20((int)g_lit_8ae2bc);
 }
 
 // Renumbers the priorities of one action's four bindings: for each rank 1..4 that no binding

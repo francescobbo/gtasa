@@ -282,8 +282,9 @@ int CUnk_4437ab::Func_449ea0(unsigned char a0) { return a0 * 224 + (int)this + 2
 // 0x449f40
 void CUnk_4437ab::Func_449f40(char a0) { field_4d = a0; }
 
+extern char g_lit_bc5bc0[]; // 0xbc5bc0
 // 0x449f70
-int Func_449f70(int a0) { return a0 * 4 + 0xbc5bc0; }
+int Func_449f70(int a0) { return a0 * 4 + (int)g_lit_bc5bc0; }
 
 // 0x449f80
 void Func_449f80(char a0, char a1) { g_916448 = a0; g_916449 = a1; }

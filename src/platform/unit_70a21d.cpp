@@ -368,6 +368,18 @@ void WaterLevelInitialise_7254a0() {
     PopCurrentTxd_725t();
 }
 
+extern int gPlugin2dfx_729; // 0xcc60d0
+// 0x729820
+void* Func_729820(void* obj, int, int) {
+    *(int*)((char*)obj + gPlugin2dfx_729) = 0;
+    return obj;
+}
+// 0x729840
+void* Func_729840(void* obj, int, int) {
+    *(int*)((char*)obj + gPlugin2dfx_729) = 0;
+    return obj;
+}
+
 // Plugin 0x253f2f8 (4 bytes) with stream callbacks.
 // 0x72a160
 bool Func_72a160() {
@@ -446,6 +458,147 @@ bool InitPlateTextures_732200() {
     PopCurrentTxd_732();
     gPlateCharsetPixels_ccef00 = RwRasterLock_732(*(void**)gPlateCharset_cceee4, 0, 2);
     return gPlateCharsetPixels_ccef00 != 0;
+}
+
+// random plate text "LLDD DLL..." (letters and digits from rand())
+// 0x7322a0
+bool GeneratePlateText_7322a0(char* s, int len) {
+    if (len < 4)
+        return false;
+    s[0] = (char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 23.0) + 'A';
+    s[1] = (char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 23.0) + 'A';
+    s[2] = (char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 9.0) + '0';
+    s[3] = (char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 9.0) + '0';
+    for (int i = 4; i < len; i += 4) {
+        s[i] = ' ';
+        s[i + 1] = (char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 9.0) + '0';
+        s[i + 2] = (char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 23.0) + 'A';
+        s[i + 3] = (char)(int)((float)((rand() & 0xffff) * 3.0517578125e-05) * 23.0) + 'A';
+    }
+    return true;
+}
+
+// cell of a plate character in the 4-wide charset: A-Z (either case), then 0-9, anything else blank
+// (the original takes the character in al)
+// 0x732560
+void GetPlateCharCell_732560(char c, int* x, int* y) {
+    int i;
+    if (c >= 'A' && c <= 'Z')
+        i = c - 'A';
+    else if (c >= 'a' && c <= 'z')
+        i = c - 'a';
+    else if (c >= '0' && c <= '9')
+        i = 26 + c - '0';
+    else
+        i = 36;
+    *x = i % 4;
+    *y = i / 4;
+}
+
+void* RwRasterLock_732b(void* r, int level, int mode); // 0x82fb20
+void  RwRasterUnlock_732b(void* r);                    // 0x82f710
+// draws the 8 plate characters (32 x 16 cells of the locked charset) into the raster
+// 0x732b00
+bool RenderPlateText_732b00(const char* text, char* charset, char* raster) {
+    unsigned char* dst = (unsigned char*)RwRasterLock_732b(raster, 0, 5);
+    if (!dst || !gPlateCharsetPixels_ccef00)
+        return false;
+    int sstride = *(int*)(charset + 0x18), dstride = *(int*)(raster + 0x18);
+    if (!sstride || !dstride)
+        return false;
+    for (int i = 0; i < 8; i++) {
+        int x = 1, y = 1;
+        GetPlateCharCell_732560(text[i], &x, &y);
+        unsigned char* src = (unsigned char*)gPlateCharsetPixels_ccef00 + (y * 0x40 + x) * 0x20;
+        unsigned char* d = dst;
+        for (int r = 0; r < 0x10; r++, src += sstride, d += dstride)
+            for (int k = 0; k < 0x20; k++)
+                d[k] = src[k];
+        dst += 0x20;
+    }
+    RwRasterUnlock_732b(raster);
+    return true;
+}
+
+extern char g_d0d064_732;     // 0xd0d064: current level
+void RpMaterialSetTexture_732(void* mat, void* tex); // 0x7823b0
+// plate back texture by type (0xff: by level)
+// 0x732bd0
+void* SetPlateBack_732bd0(void* mat, unsigned char type) {
+    if (type == 0xff)
+        type = g_d0d064_732 == 1 ? 2 : (unsigned)(g_d0d064_732 - 3) < 2;
+    RpMaterialSetTexture_732(mat, (&gPlateBack1_cceee8)[type]);
+    return mat;
+}
+
+void* RwRasterCreate_732c(int w, int h, int d, int f);   // 0x82fa80
+void  RwRasterDestroy_732c(void* r);                     // 0x82f870
+char* RwTextureCreate_732c(void* r);                     // 0x828000
+void  RwTextureSetName_732c(void* t, const char* name);  // 0x8280e0
+// a 64 x 16 plate texture with the text
+// 0x732c10
+char* CreatePlateTexture_732c10(const char* text) {
+    char* r = (char*)RwRasterCreate_732c(0x40, 0x10, 0x20, 0x604);
+    if (!r)
+        return 0;
+    if (!*(void**)gPlateCharset_cceee4) {
+        RwRasterDestroy_732c(r);
+        return 0;
+    }
+    if (!RenderPlateText_732b00(text, *(char**)gPlateCharset_cceee4, r)) {
+        RwRasterDestroy_732c(r);
+        return 0;
+    }
+    char* t = RwTextureCreate_732c(r);
+    if (!t)
+        return 0;
+    RwTextureSetName_732c(t, text);
+    t[0x50] = 1;
+    return t;
+}
+
+void RwTextureDestroy_732d(void* t); // 0x828060
+// 0x732d60
+void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type) {
+    if (!mat)
+        return 0;
+    char* t = CreatePlateTexture_732c10(text);
+    if (!t)
+        return 0;
+    RpMaterialSetTexture_732(mat, t);
+    RwTextureDestroy_732d(t);
+    return mat;
+}
+extern void* gPlateMaterial_ccef04;  // 0xccef04
+extern unsigned char gPlateType_ccef08; // 0xccef08
+// "carplate" materials get the text, "carpback" the plate back
+// 0x732db0
+void* SetupPlateMaterialCB_732db0(char** mat, void* text) {
+    if (*mat && *mat + 0x10) {
+        if (!_stricmp("carplate", *mat + 0x10)) {
+            gPlateMaterial_ccef04 = mat;
+            SetPlateTexture_732d60(mat, (const char*)text, gPlateType_ccef08);
+            return mat;
+        }
+        if (!_stricmp("carpback", *mat + 0x10))
+            SetPlateBack_732bd0(mat, gPlateType_ccef08);
+    }
+    return mat;
+}
+void RpGeometryForAllMaterials_732(void* geo, void* (*cb)(char**, void*), void* data); // 0x780f80
+// 0x732e30
+void* SetupPlateAtomicCB_732e30(char* atomic, void* text) {
+    RpGeometryForAllMaterials_732(*(void**)(atomic + 0x18), SetupPlateMaterialCB_732db0, text);
+    return atomic;
+}
+void RpClumpForAllAtomics_732(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
+// the plate material of the clump (after setting text and plate backs)
+// 0x732e60
+void* SetupClumpPlates_732e60(void* clump, const char* text, unsigned char type) {
+    gPlateType_ccef08 = type;
+    gPlateMaterial_ccef04 = 0;
+    RpClumpForAllAtomics_732(clump, SetupPlateAtomicCB_732e30, (void*)text);
+    return gPlateMaterial_ccef04;
 }
 
 // 0x732ea0
@@ -2299,6 +2452,109 @@ void Func_7615a0() {
     set(0x1e, 2);
 }
 
+typedef void* (*AtomicCB_761)(void* atomic, void* data);
+typedef void* (*FrameCB_761)(void* frame, void* data);
+void RpClumpForAllAtomics_761(void* clump, AtomicCB_761 cb, void* data); // 0x77e360
+void RwFrameForAllChildren_761(void* frame, FrameCB_761 cb, void* data); // 0x8255d0
+void* RpHAnimFrameGetHierarchy_761(void* frame);                         // 0x7f9960
+extern int gPlugin2dfx_761; // 0xcc60d0
+// 0x761680
+void* GetFirstAtomicCB_761680(void* atomic, void* data) {
+    *(void**)data = atomic;
+    return 0;
+}
+// first atomic of the clump
+// 0x761690
+void* GetFirstAtomic_761690(void* clump) {
+    void* a = 0;
+    RpClumpForAllAtomics_761(clump, GetFirstAtomicCB_761680, &a);
+    return a;
+}
+// stops at the first atomic whose geometry has 2d effects
+// 0x7616c0
+void* Get2dEffectAtomicCB_7616c0(void* atomic, void* data) {
+    int* fx = *(int**)(gPlugin2dfx_761 + *(int*)((char*)atomic + 0x18));
+    if (fx && *fx) {
+        *(void**)data = atomic;
+        return 0;
+    }
+    return atomic;
+}
+// 0x7616f0
+void* Get2dEffectAtomic_7616f0(void* clump) {
+    void* a = 0;
+    RpClumpForAllAtomics_761(clump, Get2dEffectAtomicCB_7616c0, &a);
+    return a;
+}
+void* RpSkinAtomicGetHAnimHierarchy_761(void* atomic); // 0x7fbd50
+void RwFrameForAllObjects_761(void* frame, void* (*cb)(void*, void*), void* data); // 0x825a10
+// 0x761720
+void* GetFirstObjectCB_761720(void* obj, void* data) {
+    *(void**)data = obj;
+    return 0;
+}
+// first object (atomic) attached to the frame
+// 0x761730
+void* GetFirstObject_761730(void* frame) {
+    void* o = 0;
+    RwFrameForAllObjects_761(frame, GetFirstObjectCB_761720, &o);
+    return o;
+}
+// 0x761760
+void* GetFirstChildCB_761760(void* frame, void* data) {
+    *(void**)data = frame;
+    return 0;
+}
+// first child frame
+// 0x761770
+void* GetFirstChild_761770(void* frame) {
+    void* c = 0;
+    RwFrameForAllChildren_761(frame, GetFirstChildCB_761760, &c);
+    return c;
+}
+
+// 0x761870
+void* GetSkinHierarchyCB_761870(void* atomic, void* data) {
+    *(void**)data = RpSkinAtomicGetHAnimHierarchy_761(atomic);
+    return 0;
+}
+// hierarchy of the clump's (first) skinned atomic
+// 0x761890
+void* GetAnimHierarchyFromSkinClump_761890(void* clump) {
+    void* h = 0;
+    RpClumpForAllAtomics_761(clump, GetSkinHierarchyCB_761870, &h);
+    return h;
+}
+
+// depth-first search for the frame hierarchy
+// 0x7618c0
+void* GetAnimHierarchyCB_7618c0(void* frame, void* data) {
+    void* h = RpHAnimFrameGetHierarchy_761(frame);
+    if (!h) {
+        RwFrameForAllChildren_761(frame, GetAnimHierarchyCB_7618c0, data);
+        return frame;
+    }
+    *(void**)data = h;
+    return 0;
+}
+// 0x761900
+void* GetAnimHierarchyFromFrame_761900(void* frame) {
+    void* h = 0;
+    void* r = RpHAnimFrameGetHierarchy_761(frame);
+    if (!r) {
+        RwFrameForAllChildren_761(frame, GetAnimHierarchyCB_7618c0, &h);
+        r = h;
+    }
+    h = r;
+    if (!h)
+        RwFrameForAllChildren_761(frame, GetAnimHierarchyCB_7618c0, &h);
+    return h;
+}
+// 0x761960
+void* GetAnimHierarchyFromClump_761960(char* clump) {
+    return GetAnimHierarchyFromFrame_761900(*(void**)(clump + 4));
+}
+
 // RwIm2DRenderPrimitive through the engine table (+0x30).
 // 0x761d00
 int Im2DRenderPrimitive(int type, void* verts, int n) {
@@ -2328,6 +2584,51 @@ int GetPhysMemoryUsedDelta() {
 void* Func_821340(void* stream, const void* buf, int len); // 0x821340 (RenderWare): stream write
 void* Func_8211e0(void* stream, void* buf, int len);       // 0x8211e0 (RenderWare): stream read
 extern char* gRwEngineInstance; // 0xd23664: +0x120 strlen
+
+class CPool_763530 {
+public:
+    void* Func_763530(unsigned size); // 0x763530
+    void  Func_763960(void* mem, unsigned size, int a); // 0x763960
+};
+// heap init over mem: one free block spanning it, an end marker block, the free list between the
+// sentinel nodes at +0x8 / +0x20; with lists, 0x40 size-class lists of 0x3c-byte heads (+0x38)
+// 0x763960
+void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
+    int* h = (int*)this;
+    h[0] = (int)mem;
+    char* last = (char*)mem + size - 0x10;
+    h[1] = (int)last;
+    h[0x11] = -1;
+    h[0x10] = 0;
+    *(char*)&h[0xf] = 1;
+    last[4] = 1;
+    *(short*)(h[1] + 6) = -1;
+    *(int*)h[1] = 0;
+    *(int*)(h[1] + 0xc) = h[0];
+    *(int*)h[0] = size - 0x20;
+    *(char*)(h[0] + 4) = 0;
+    *(int*)(h[0] + 0xc) = 0;
+    h[8] = 0x7fffffff;
+    h[0xd] = (int)(h + 2);
+    h[6] = (int)(h + 8);
+    int first = h[0];
+    *(int*)(first + 0x10) = h[6];
+    *(int*)(h[6] + 0x14) = first;
+    *(int**)(first + 0x14) = h + 2;
+    h[6] = first;
+    if ((char)lists) {
+        h[0xe] = 0;
+        h[0xe] = (int)Func_763530(0xf00);
+        for (int i = 0, sz = 0x10; i < 0x40; i++, sz += 0x10) {
+            char* l = (char*)h[0xe] + i * 0x3c;
+            *(char**)(l + 0x2c) = l;
+            *(int*)(l + 0x34) = 0;
+            *(int*)(l + 0x38) = 0;
+            *(char**)(l + 0x10) = l + 0x18;
+            *(int*)(l + 0x30) = sz;
+        }
+    }
+}
 
 // ctor: empty string.
 // 0x763a90
@@ -2380,6 +2681,30 @@ int Func_763b80() {
     return gPlugin_d13c6c != -1;
 }
 
+// the frame's node name (frame plugin at 0xd13c6c), 0 without the plugin
+// 0x763c00
+char* GetFrameNodeName_763c00(char* frame) { return gPlugin_d13c6c > 0 ? frame + gPlugin_d13c6c : 0; }
+
+// 0x763c20
+void* Func_763c20(void* obj, int, int) {
+    if (gPlugin_94d868 > 0)
+        *(int*)((char*)obj + gPlugin_94d868) = 0;
+    return obj;
+}
+// 0x763c40
+void* Func_763c40(void* dst, const void* src, int, int) {
+    *(int*)((char*)dst + gPlugin_94d868) = *(const int*)((const char*)src + gPlugin_94d868);
+    return dst;
+}
+
+int RwStreamRead_763(void* s, void* buf, int len); // 0x8211e0
+// atomic pipeline id read (plugin 0x94d868)
+// 0x763c60
+void* ReadPipelineId_763c60(void* s, int len, char* atomic) {
+    RwStreamRead_763(s, gPlugin_94d868 + atomic, len);
+    return s;
+}
+
 // Plugin 0x253f2f3 (4 bytes) with stream callbacks; -1 if the stream registration fails.
 // 0x763ca0
 int Func_763ca0() {
@@ -2402,6 +2727,12 @@ void Func_827530(CVideoMode_763d50* vm, int i);    // 0x827530 (RenderWare): vid
 void Func_822c20(void* cam, float* viewWindow);    // 0x822c20 (RenderWare): set view window
 extern int gField_ca3db0; // 0xca3db0: width
 extern int gField_ca3db4; // 0xca3db4: height
+
+// atomic pipeline id (plugin at 0x94d868)
+// 0x763d10
+int GetPipelineId_763d10(char* atomic) { return *(int*)(gPlugin_94d868 + atomic); }
+// 0x763d30
+void SetPipelineId_763d30(char* atomic, int id) { *(int*)(gPlugin_94d868 + atomic) = id; }
 
 // Resizes the camera's frame and z buffers to rect (default: the fullscreen mode's size, or the
 // frame buffer's), sets the view window (aspect fixed in fullscreen, else from the rect) and
@@ -2779,6 +3110,81 @@ fail:
     return 0;
 }
 
+// one texture chunk of a dictionary into txd (timed in state 8); false on error
+static bool ReadTxdTexture_765(void* stream, void* txd) {
+    unsigned size2, version2;
+    if (!Func_821ae0(stream, 0x15, &size2, &version2))
+        return false;
+    double t0 = (double)Func_57a890();
+    float start = (float)(t0 / (double)Func_57a840());
+    unsigned char* tex;
+    if (!(*(int (**)(void*, void*, unsigned))(gRwEngineInstance + 0xb0))(stream, &tex, size2))
+        return false;
+    if (gField_d19020 == 8) {
+        double t1 = (double)Func_57a890();
+        double now = t1 / (double)Func_57a840();
+        int n = gTexReadCount + 1;
+        float dt = (float)(now - start);
+        gTexReadAvg = (gTexReadCount * gTexReadAvg + dt) / n;
+        gTexReadCount = n;
+    }
+    if (!tex)
+        return false;
+    if (tex[0x50] == 1)
+        tex[0x50] = 2;
+    else if (tex[0x50] == 3)
+        tex[0x50] = 4;
+    if (gField_d1400c && Func_77d740(tex) >= 1 && gObj_b125e0.Func_4a4ff0() >= 2)
+        Func_77d720(tex, (unsigned char)Func_77d710());
+    Func_8281c0(txd, tex);
+    return true;
+}
+
+extern int  gTxdTexturesLeft_94d870; // 0x94d870
+extern int  gTxdStreamPos_d13ff8;    // 0xd13ff8
+// first half of a big dictionary: textures down to half the count; the rest and the stream position
+// are kept for 0x765620
+// 0x765410
+void* ReadTxdFirstHalf_765410(char* stream) {
+    unsigned size, version;
+    struct { unsigned short count, device; } hdr;
+    gTxdTexturesLeft_94d870 = 0;
+    if (!Func_821ae0(stream, 1, &size, &version) || (unsigned)Func_8211e0(stream, &hdr, size) != size)
+        return 0;
+    void* txd = Func_827e40();
+    if (!txd)
+        return 0;
+    gTxdTexturesLeft_94d870 = hdr.count >> 1;
+    while (gTxdTexturesLeft_94d870 < (int)hdr.count) {
+        if (!ReadTxdTexture_765(stream, txd)) {
+            Func_827f70(txd, Func_7650c0, 0);
+            Func_827ee0(txd);
+            return 0;
+        }
+        hdr.count--;
+    }
+    gTxdTexturesLeft_94d870 = hdr.count;
+    gTxdStreamPos_d13ff8 = *(int*)(stream + 0xc);
+    return txd;
+}
+
+void RwStreamSkip_765(void* s, int n); // 0x821510
+// the rest of a dictionary begun by 0x765410
+// 0x765620
+void* ReadTxdSecondHalf_765620(char* stream, void* txd) {
+    RwStreamSkip_765(stream, gTxdStreamPos_d13ff8 - *(int*)(stream + 0xc));
+    while (gTxdTexturesLeft_94d870) {
+        gTxdTexturesLeft_94d870--;
+        if (!ReadTxdTexture_765(stream, txd)) {
+            Func_827f70(txd, Func_7650c0, 0);
+            Func_827ee0(txd);
+            return 0;
+        }
+    }
+    gTxdTexturesLeft_94d870 = -1;
+    return txd;
+}
+
 // Plugin 0x253f2f5 ctor: clears the int.
 // 0x765c20
 void* Func_765c20(void* obj, int, int) {
@@ -2893,6 +3299,16 @@ int FindTxdSlot(const char* name) {
     return -1;
 }
 
+// big dictionary, part 1 (the slot keeps the half-read dictionary)
+// 0x765f80
+bool StartLoadTxd_765f80(int slot, char* stream) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    if (!Func_821ae0(stream, 0x16, 0, 0))
+        return false;
+    d->txd = ReadTxdFirstHalf_765410(stream);
+    return d->txd != 0;
+}
+
 // Gives the slot a new, empty dictionary.
 // 0x765fe0
 void CreateEmptyTxd(int slot) { gTxdPool->GetAt(slot)->txd = Func_827e40(); }
@@ -2903,6 +3319,19 @@ void SetCurrentTxd(int slot) { Func_8282b0(gTxdPool->GetAt(slot)->txd); }
 
 // 0x766060
 void AddTxdRef(int slot) { gTxdPool->GetAt(slot)->field_4++; }
+
+void RemoveModel_7660(int id); // 0x408cd0
+// one user less; the dictionary is removed when nobody uses it
+// 0x766090
+void RemoveTxdRef_766090(int slot) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    if (--d->field_4 < 1)
+        RemoveModel_7660(slot + 20000);
+}
+
+// one user less (the dictionary stays loaded)
+// 0x7660d0
+void RemoveTxdRefWithoutDelete_7660d0(int slot) { gTxdPool->GetAt(slot)->field_4--; }
 
 // Pool constructor for 12-byte slots (all free); the name is unused.
 // 0x766130
@@ -2963,6 +3392,16 @@ bool ReadTxdIntoSlot(int slot, void* stream) {
 }
 
 void RemoveModel_408cd0(int id); // 0x408cd0 (streaming)
+// big dictionary, part 2, then linked to its parent
+// 0x766480
+bool FinishLoadTxd_766480(int slot, char* stream) {
+    CTxdDef_766560* d = gTxdPool->GetAt(slot);
+    d->txd = ReadTxdSecondHalf_765620(stream, d->txd);
+    if (d->txd)
+        SetTxdParent(slot);
+    return d->txd != 0;
+}
+
 // releases the slot's dictionary and one reference on its parent (which is unloaded at zero)
 // 0x7664d0
 void RemoveTxd_7664d0(int slot) {
@@ -3081,6 +3520,35 @@ extern float g_d14040; // 0xd14040
 extern float g_d14044; // 0xd14044
 extern float g_d14048; // 0xd14048
 extern float g_d1404c; // 0xd1404c
+void AtomicDefaultRenderCB_766(); // 0x77d9b0 (RenderWare)
+// sets atomic flags
+// 0x766940
+void SetAtomicFlag_766940(char* atomic, unsigned short flag) { *(unsigned short*)(gPlugin_94d87c + atomic + 2) |= flag; }
+
+// clears atomic flags (atomic plugin 0x94d87c, short at +2)
+// 0x7669c0
+void* ClearAtomicFlagCB_7669c0(char* atomic, void* flag) {
+    *(unsigned short*)(gPlugin_94d87c + atomic + 2) &= ~(unsigned short)(int)flag;
+    return atomic;
+}
+void RpClumpForAllAtomics_766(void* clump, void* (*cb)(char*, void*), void* data); // 0x77e360
+// 0x7669e0
+void ClearClumpAtomicFlag_7669e0(void* clump, int flag) {
+    RpClumpForAllAtomics_766(clump, ClearAtomicFlagCB_7669c0, (void*)flag);
+}
+// 0x766a00
+unsigned GetAtomicFlags_766a00(char* atomic) { return *(unsigned short*)(gPlugin_94d87c + atomic + 2); }
+
+// atomic render callback (+0x48), RW's default for 0
+// 0x766fb0
+void SetAtomicRenderCB_766fb0(char* atomic, void (*cb)()) {
+    if (!cb)
+        cb = AtomicDefaultRenderCB_766;
+    *(void (**)())(atomic + 0x48) = cb;
+    if (!cb)
+        *(void (**)())(atomic + 0x48) = AtomicDefaultRenderCB_766;
+}
+
 // camera for the visibility checks and the squared LOD distances
 // 0x766fe0
 void Func_766fe0(void* cam) {
@@ -3097,6 +3565,12 @@ void Func_766fe0(void* cam) {
     g_d1403c = (float)((a * 60.0) * (a * 60.0));
     g_d14038 = (float)((a * 70.0) * (a * 70.0));
 }
+
+// frame hierarchy id (frame plugin at 0x94d880)
+// 0x7670f0
+void SetFrameHierarchyId_7670f0(char* frame, int id) { *(int*)(gPlugin_94d880 + frame) = id; }
+// 0x767110
+int GetFrameHierarchyId_767110(char* frame) { return *(int*)(gPlugin_94d880 + frame); }
 
 // 0x767570
 void* Func_767570(void* obj, int, int) {
@@ -3144,6 +3618,25 @@ struct CData12_768140 { int a, b; float key; };
 struct CSortedList_d14068 { CLinkList_768140<CData12_768140> list; int pad; }; // 0x58 bytes
 extern CSortedList_d14068 gSortedLists_d14068[5]; // 0xd14068
 extern CLinkList_768140<int> gList_d1421c;         // 0xd1421c
+
+struct CModelVirt_767 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual char GetModelType(); }; // +0x10
+void VehicleRenderCB_767f30();   // 0x767f30
+void VehicleRenderCB_7671b0();   // 0x7671b0
+// the clump's model info (frame plugin); vehicles get their render callback (boats / planes etc.
+// with vehicle type 6 / 8 the other one)
+// 0x767fb0
+void SetClumpModelInfo_767fb0(char* clump, CModelVirt_767* mi) {
+    *(CModelVirt_767**)(gPlugin_94d880 + *(char**)(clump + 4)) = mi;
+    if (mi->GetModelType() != 6)
+        return;
+    int vt = *(int*)((char*)mi + 0x3c);
+    if (vt != 6 && vt != 8) {
+        *(void (**)())(gPlugin_94d884 + clump) = VehicleRenderCB_767f30;
+        return;
+    }
+    *(void (**)())(gPlugin_94d884 + clump) = VehicleRenderCB_7671b0;
+}
 
 // 0x768140 target: ?Init@?$CLinkList_768140@UCData12_768140@@@@QAEXH@Z
 // 0x768240 target: ?Init@?$CLinkList_768140@H@@QAEXH@Z
@@ -3596,11 +4089,6 @@ struct CRange_778610 { void* lo; void* hi; };
 // 0x778610
 int PtrInRange(void* p, CRange_778610* r) { return p >= r->lo && p < r->hi; }
 
-class CPool_763530 {
-public:
-    void* Func_763530(unsigned size); // 0x763530
-    void  Func_763960(void* mem, unsigned size, int a); // 0x763960
-};
 extern CPool_763530 gPool_d189f0; // 0xd189f0: small blocks (<= 0x800)
 extern CPool_763530 gPool_d189a8; // 0xd189a8
 extern CPool_763530 gPool_d18a38; // 0xd18a38

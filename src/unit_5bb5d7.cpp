@@ -185,11 +185,13 @@ void InitClothes_5bbf40() {
     LoadClothesRules_5bb9a0();
 }
 
+extern char g_lit_8a3dd4[]; // 0x8a3dd4
+extern char g_lit_8b1ffc[]; // 0x8b1ffc
 // 0x5bc020
 void Func_5bc020() {
     int r0 = Func_5bbe40();
-    int r1 = Func_4ddac0(0x8a3dd4);
-    int r2 = Func_4ddac0(0x8b1ffc);
+    int r1 = Func_4ddac0((int)g_lit_8a3dd4);
+    int r2 = Func_4ddac0((int)g_lit_8b1ffc);
     if (r0 == 55) {
         Func_408b00(r1 + 25575, 18);
         Func_40a060(r2 + 25575);

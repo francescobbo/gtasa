@@ -34,6 +34,7 @@ public:
     void Func_4ce9c0(int a0);
     void Func_4ceb70();
     void Func_4ceb90();
+    void Func_4ceba0();
     void Func_4d0db0();
     int Func_4ce460(float a0);
     int field_0; // +0x0
@@ -204,6 +205,11 @@ void CUnk_4ce300::Func_4ceb70() { AddTxdRef(field_a); }
 // 0x4ceb90
 void CUnk_4ce300::Func_4ceb90() { field_8++; AddTxdRef(field_a); }
 
+void RemoveTxdRef_4ceb(int slot); // 0x766090
+// one user less of the model and its dictionary
+// 0x4ceba0
+void CUnk_4ce300::Func_4ceba0() { field_8--; RemoveTxdRef_4ceb(field_a); }
+
 // 0x4cee00
 void Func_4cee00(int a0) { Func_761690(a0); }
 
@@ -259,8 +265,9 @@ void CClumpModelInfo::Vfunc12(int a0) {
 // 0x4cf2e0
 int Func_4cf2e0(int a0, int a1) { Func_766fb0(a0, a1); return a0; }
 
+void Fn_lit_4cf3f0(); // 0x4cf3f0
 // 0x4cf4a0
-int Func_4cf4a0(CUnk_4ce300* p0, int a1) { return Func_8255d0(p0->field_4, 0x4cf3f0, a1); }
+int Func_4cf4a0(CUnk_4ce300* p0, int a1) { return Func_8255d0(p0->field_4, (int)Fn_lit_4cf3f0, a1); }
 
 // 0x4cf540
 void CUnk_4ce300::Func_4cf540(float a0) { field_18 = a0; }
@@ -310,8 +317,9 @@ char CWeaponModelInfo::Vfunc4() { return 4; }
 // 0x4cf820
 char CPedModelInfo::Vfunc4() { return 7; }
 
+extern char g_lit_bc3a20[]; // 0xbc3a20
 // 0x4cfac0
-int Func_4cfac0() { return 0xbc3a20; }
+int Func_4cfac0() { return (int)g_lit_bc3a20; }
 
 // 0x4cfe20
 void CUnk_4ce300::Func_4cfe20(int a0) { field_0 = a0; }
@@ -358,14 +366,17 @@ int Func_4d1010(CUnk_4ce300_2* p0, CUnk_4ce300_2* p1) {
     return 0;
 }
 
+extern char g_lit_916250[]; // 0x916250
+void Fn_lit_4cf2e0(); // 0x4cf2e0
+void Fn_lit_767db0(); // 0x767db0
 // 0x4d1550
 void CPedModelInfo::Vfunc16(int a0) {
     Func_4cefb0(a0);
-    Func_4cf4c0(0x916250);
+    Func_4cf4c0((int)g_lit_916250);
     if (!field_34) {
         Func_4d1040(a0);
     }
-    Func_77e360(field_1c, 0x4cf2e0, 0x767db0);
+    Func_77e360(field_1c, (int)Fn_lit_4cf2e0, (int)Fn_lit_767db0);
     Func_761960(a0);
 }
 
@@ -804,3 +815,182 @@ int CClumpModelInfo::Vfunc15() { return *(int*)((char*)this + 0x14); }
 // anim file index (+0x20)
 // 0x4cf7a0
 int CClumpModelInfo::Vfunc14() { return *(int*)((char*)this + 0x20); }
+
+void  RpSkinAtomicSetHAnimHierarchy_4cef(void* atomic, void* h);    // 0x7fbd30
+void* GetAnimHierarchyFromFrame_4cef(void* frame);                  // 0x761900
+// gives every skinned atomic the hierarchy h (or its own frame's); stops after the first given one
+// 0x4cef30
+void* SetAtomicHierarchyCB_4cef30(char* atomic, void* h) {
+    if (h) {
+        RpSkinAtomicSetHAnimHierarchy_4cef(atomic, h);
+        return 0;
+    }
+    RpSkinAtomicSetHAnimHierarchy_4cef(atomic, GetAnimHierarchyFromFrame_4cef(*(void**)(atomic + 4)));
+    return atomic;
+}
+
+void* Get2dEffectAtomic_4cef(void* clump);                          // 0x7616f0
+void* GetFirstAtomic_4cef(void* clump);                             // 0x761690
+void* GetAnimHierarchyFromClump_4cef(void* clump);                  // 0x761960
+void* RpSkinGeometryGetSkin_4cef(void* geo);                        // 0x7fbd60
+float* RpSkinGetVertexBoneWeights_4cef(void* skin);                 // 0x7fc000
+void  SetClumpModelInfo_4cef(void* clump, void* mi);                // 0x767fb0
+void  AddAnimBlockRef_4cef(int i);                                  // 0x4de140
+void  RpClumpForAllAtomics_4cef(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
+int   Func_4cef70(int a0);                                          // 0x4cef70
+struct CTxdRef_4cef {
+    void AddTexDictRef(); // 0x4ceb70
+};
+// takes the clump: 2d effect count follows its effect atomic, model info / txd / anim block refs,
+// atomic setup; skinned peds get one hierarchy (bounding sphere * 1.2, bone weights normalised)
+// 0x4cefb0
+void CClumpModelInfo::Vfunc16(int clumpArg) {
+    char* self = (char*)this;
+    void*& clump = *(void**)(self + 0x1c);
+    char* a;
+    if (clump && (a = (char*)Get2dEffectAtomic_4cef(clump)) != 0) {
+        int* fx = *(int**)(g_cc60d0_4ce + *(int*)(a + 0x18));
+        self[0xd] -= fx ? (char)*fx : 0;
+    }
+    clump = (void*)clumpArg;
+    if (clumpArg && (a = (char*)Get2dEffectAtomic_4cef((void*)clumpArg)) != 0) {
+        int* fx = *(int**)(g_cc60d0_4ce + *(int*)(a + 0x18));
+        self[0xd] += fx ? (char)*fx : 0;
+    }
+    SetClumpModelInfo_4cef(clump, this);
+    ((CTxdRef_4cef*)this)->AddTexDictRef();
+    if (Vfunc14() != -1)
+        AddAnimBlockRef_4cef(Vfunc14());
+    RpClumpForAllAtomics_4cef((void*)clumpArg, (void* (*)(char*, void*))Func_4cef70, this);
+    a = (char*)GetFirstAtomic_4cef((void*)clumpArg);
+    if (!a || !RpSkinGeometryGetSkin_4cef(*(void**)(a + 0x18)))
+        return;
+    if (*(unsigned short*)(self + 0x12) & 0x200) {
+        RpClumpForAllAtomics_4cef((void*)clumpArg, SetAtomicHierarchyCB_4cef30, 0);
+        return;
+    }
+    char* geo = *(char**)((char*)GetFirstAtomic_4cef((void*)clumpArg) + 0x18);
+    char* morph = *(char**)(geo + 0x5c);
+    *(float*)(morph + 0x10) = (float)(*(float*)(morph + 0x10) * 1.2000000476837158);
+    int* h = (int*)GetAnimHierarchyFromClump_4cef((void*)clumpArg);
+    RpClumpForAllAtomics_4cef((void*)clumpArg, SetAtomicHierarchyCB_4cef30, h);
+    geo = *(char**)((char*)GetFirstAtomic_4cef((void*)clumpArg) + 0x18);
+    void* skin = RpSkinGeometryGetSkin_4cef(geo);
+    for (int i = 0; i < *(int*)(geo + 0x14); i++) {
+        float* w = RpSkinGetVertexBoneWeights_4cef(skin) + i * 4;
+        float sum = w[0] + w[1] + w[2] + w[3];
+        w[0] /= sum;
+        w[1] /= sum;
+        w[2] /= sum;
+        w[3] /= sum;
+    }
+    *h = 0x3000;
+}
+
+int   GetFrameHierarchyId_4cf(void* frame);                 // 0x767110
+void  SetFrameHierarchyId_4cf(void* frame, int id);         // 0x7670f0
+const char* GetFrameNodeName_4cf(void* frame);              // 0x763c00
+void  RwFrameForAllChildren_4cf(void* f, void* (*cb)(void*, void*), void* data); // 0x8255d0
+// searches the frame tree (frames without an id yet) for the frame named data[0], stored in data[1]
+// 0x4cf350
+void* FindFrameByNameCB_4cf350(void* frame, void* data) {
+    void** d = (void**)data;
+    if (!GetFrameHierarchyId_4cf(frame) && !_stricmp((const char*)d[0], GetFrameNodeName_4cf(frame))) {
+        d[1] = frame;
+        return 0;
+    }
+    RwFrameForAllChildren_4cf(frame, FindFrameByNameCB_4cf350, data);
+    return d[1] ? 0 : frame;
+}
+// fills table[id] with every frame that has an id
+// 0x4cf3f0
+void* FillFrameArrayCB_4cf3f0(void* frame, void* table) {
+    int id = GetFrameHierarchyId_4cf(frame);
+    if (id > 0)
+        ((void**)table)[id] = frame;
+    RwFrameForAllChildren_4cf(frame, FillFrameArrayCB_4cf3f0, table);
+    return frame;
+}
+struct CFrameIdEntry_4cf { const char* name; int id; unsigned flags; };
+struct CClumpFrameIds_4cf {
+    void SetFrameIds(CFrameIdEntry_4cf* t);
+};
+// gives the named frames of the clump their ids (entries with flag 1 skipped)
+// 0x4cf4c0
+void CClumpFrameIds_4cf::SetFrameIds(CFrameIdEntry_4cf* t) {
+    for (int i = 0; t[i].name; i++) {
+        if (t[i].flags & 1)
+            continue;
+        void* d[2] = {(void*)t[i].name, 0};
+        RwFrameForAllChildren_4cf(*(void**)(*(char**)((char*)this + 0x1c) + 4), FindFrameByNameCB_4cf350, d);
+        if (d[1])
+            SetFrameHierarchyId_4cf(d[1], t[i].id);
+    }
+}
+
+// ped hit spheres: 12 bones (bone id, body piece, offset in the bone, radius) at 0x9162f4
+struct CPedHitSphere_4d1 { int bone; int piece; float x, y, z, radius; int pad; };
+extern CPedHitSphere_4d1 gPedHitSpheres_9162f4[12]; // 0x9162f4
+extern float* gTmpMatrixA_bffbf0;                   // 0xbffbf0
+extern float* gTmpMatrixB_bffbf4;                   // 0xbffbf4
+struct CVector_4d1 { float x, y, z; };
+struct CColModel_4d1 {
+    CColModel_4d1();                                                    // 0x41a8c0
+    void AllocateData(int spheres, int lines, int boxes, int verts, int tris, bool disks); // 0x41a600
+    void SetBox(const CVector_4d1& mn, const CVector_4d1& mx);         // 0x40ffa0
+    char b[0x30];
+};
+struct CColSphere_4d1 {
+    void Set(float r, const CVector_4d1& c); // 0x41aa60
+};
+void* ColModelNew_4d1(size_t n);                          // 0x41a9b0
+void* GetAnimHierarchyFromSkinClump_4d1(void* clump);     // 0x761890
+void  RwMatrixInvert_4d1(float* out, const float* m);     // 0x826890
+int   RpHAnimIDGetIndex_4d1(void* h, int id);              // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray_4d1(void* h);         // 0x7f9920
+void  RwMatrixTransform_4d1(float* m, const void* t, int combine); // 0x826dc0
+void  RwV3dTransformPoints_4d1(CVector_4d1* out, const CVector_4d1* in, int n, const float* m); // 0x8225a0
+// the ped's hit col model: one sphere per hit bone, positioned from the skinned pose of the clump
+// 0x4d1040
+void CPedModelInfo::Func_4d1040(int clump) {
+    void* h = GetAnimHierarchyFromSkinClump_4d1((void*)clump);
+    CColModel_4d1* col = (CColModel_4d1*)ColModelNew_4d1(0x30);
+    if (col)
+        col->CColModel_4d1::CColModel_4d1();
+    float* inv = gTmpMatrixA_bffbf0;
+    float* m = gTmpMatrixB_bffbf4;
+    col->AllocateData(0xc, 0, 0, 0, 0, false);
+    RwMatrixInvert_4d1(inv, (float*)(*(char**)(clump + 4) + 0x10));
+    char* s = *(char**)(*(char**)(col->b + 0x2c) + 8);
+    for (int i = 0; i < 12; i++, s += 0x14) {
+        CPedHitSphere_4d1& e = gPedHitSpheres_9162f4[i];
+        CVector_4d1 p = {e.x, e.y, e.z};
+        for (int k = 0; k < 16; k++)
+            m[k] = inv[k];
+        int idx = RpHAnimIDGetIndex_4d1(h, e.bone);
+        RwMatrixTransform_4d1(m, RpHAnimHierarchyGetMatrixArray_4d1(h) + idx * 0x40, 1);
+        RwV3dTransformPoints_4d1(&p, &p, 1, m);
+        *(CVector_4d1*)s = p;
+        *(float*)(s + 0xc) = e.radius;
+        s[0x10] = 0x3e;
+        s[0x11] = (char)e.piece;
+    }
+    CVector_4d1 c = {0.0f, 0.0f, 0.0f};
+    ((CColSphere_4d1*)(col->b + 0x18))->Set(1.5f, c);
+    CVector_4d1 mx = {0.5f, 0.5f, 1.2f}, mn = {-0.5f, -0.5f, -1.2f};
+    col->SetBox(mn, mx);
+    col->b[0x28] = 0;
+    field_34 = (int)col;
+}
+
+// searches the frame tree for the frame with hierarchy id data[0], stored in data[1]
+// 0x4cf3b0
+void* FindFrameByIdCB_4cf3b0(void* frame, void* data) {
+    void** d = (void**)data;
+    if ((int)d[0] == GetFrameHierarchyId_4cf(frame)) {
+        d[1] = frame;
+        return 0;
+    }
+    RwFrameForAllChildren_4cf(frame, FindFrameByIdCB_4cf3b0, data);
+    return d[1] ? 0 : frame;
+}

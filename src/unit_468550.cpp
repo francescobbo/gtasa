@@ -33,20 +33,23 @@ int CTaskSimpleFinishBrain::Vfunc4() { return 1801; }
 // 0x468620
 void Func_468620(char a0) { g_9e2212 = a0; }
 
+extern char g_lit_ac02d0[]; // 0xac02d0
 // 0x468b90
 int CUnk_468550::Func_468b90(int a0) {
     if (field_dc) {
-        return a0 * 4 + 0xac02d0;
+        return a0 * 4 + (int)g_lit_ac02d0;
     }
     return (int)this + a0 * 4 + 60;
 }
 
+extern char g_lit_ac12d0[]; // 0xac12d0
 // 0x469dd0
-void Func_469dd0() { Func_469cb0(0xac12d0); }
+void Func_469dd0() { Func_469cb0((int)g_lit_ac12d0); }
 
+// g_abf01c is used as a byte offset into the table at 0xac12d0
 // 0x469de0
 bool Func_469de0() {
-    if (g_abf01c && g_abf01c->field_ac12d0 == 1) {
+    if (g_abf01c && *(int*)((char*)g_abf01c + (int)g_lit_ac12d0) == 1) {
         return true;
     }
     return false;

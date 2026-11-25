@@ -313,16 +313,17 @@ void CUnk_49f47b::Func_4a7bb0() { Func_4a7b60(); Func_4a4df0(); g_b12650.Func_4b
 // 0x4a7be0
 float Func_4a7be0(float a0) { return sqrt(a0); }
 
+extern char g_lit_cef2a8[]; // 0xcef2a8
 // 0x4a7ec0
 void Func_4a7ec0() {
     if (g_b1263c) {
-        if (Func_823c60(0xcef2a8, g_b1263c + g_b1263c * 2, g_b12648, g_b12640)) {
+        if (Func_823c60((int)g_lit_cef2a8, g_b1263c + g_b1263c * 2, g_b12648, g_b12640)) {
             Func_823ec0(3);
             Func_823d30();
         }
         g_b1263c = 0;
         g_b12638 = 0;
-        g_b1264c = 0xcef2a8;
+        g_b1264c = (int)g_lit_cef2a8;
         return;
     }
 }

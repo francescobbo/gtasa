@@ -1434,8 +1434,9 @@ void Func_56f580(unsigned char a0) {
 // 0x56f5a0
 void Func_56f5a0(unsigned char a0) { g_c0bef0[a0] = -1; }
 
+extern char g_lit_c0c080[]; // 0xc0c080
 // 0x56f620
-int Func_56f620() { return 0xc0c080; }
+int Func_56f620() { return (int)g_lit_c0c080; }
 
 // 0x56fd40
 bool Func_56fd40(short a0) {
@@ -2266,8 +2267,9 @@ bool Func_585b90(CUnk_56061a* p0, CUnk_56061a* p1) {
     return false;
 }
 
+extern char g_lit_c2eb10[]; // 0xc2eb10
 // 0x586120
-int Func_586120(unsigned short a0) { return (a0 << 5) + 0xc2eb10; }
+int Func_586120(unsigned short a0) { return (a0 << 5) + (int)g_lit_c2eb10; }
 
 static void ClearZone_586(CZone_586& z, char type) {
     memset(z.name, 0, 16);
@@ -5523,6 +5525,51 @@ void CMatrix_5b2470::Func_5b2470(float* rw, bool o) {
 
 // 0x5b2770
 CUnk_56061a* CUnk_56061a::Func_5b2770(int a0, int a1) { field_40 = 0; Func_5b2470(a0, a1); return this; }
+
+// quaternion (x, y, z, w) from the rotation part of a matrix (m[0..10], rows of 4)
+struct CQuaternion_5b2 {
+    void Set(const float* m);
+    float x, y, z, w;
+};
+// 0x5b2b10
+void CQuaternion_5b2::Set(const float* m) {
+    float t = m[10] + (m[0] + m[5]);
+    if (t >= 0.0f) {
+        float s = sqrtf(t + 1.0f);
+        w = s * 0.5f;
+        float k = 0.5f / s;
+        x = k * (m[6] - m[9]);
+        y = (m[8] - m[2]) * k;
+        z = (m[1] - m[4]) * k;
+        return;
+    }
+    t = m[0] - m[5] - m[10];
+    if (t >= 0.0f) {
+        float s = sqrtf(t + 1.0f);
+        x = s * 0.5f;
+        float k = 0.5f / s;
+        y = k * (m[4] + m[1]);
+        z = (m[8] + m[2]) * k;
+        w = (m[6] - m[9]) * k;
+        return;
+    }
+    t = m[5] - m[0] - m[10];
+    if (t >= 0.0f) {
+        float s = sqrtf(t + 1.0f);
+        y = s * 0.5f;
+        float k = 0.5f / s;
+        w = k * (m[8] - m[2]);
+        x = (m[4] - m[1]) * k;
+        z = (m[9] + m[6]) * k;
+        return;
+    }
+    float s = sqrtf(m[10] - m[0] - m[5] + 1.0f);
+    z = s * 0.5f;
+    float k = 0.5f / s;
+    w = k * (m[1] - m[4]);
+    x = (m[8] + m[2]) * k;
+    y = (m[9] + m[6]) * k;
+}
 
 // 0x5b3160
 void CUnk_56061a_2::Func_5b3160(CUnk_56061a_2* p0, CUnk_56061a_2* p1) {

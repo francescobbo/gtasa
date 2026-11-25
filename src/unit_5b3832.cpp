@@ -13,6 +13,59 @@ void Func_5b38e0(); // 0x5b38e0
 void Func_5b3bd0(); // 0x5b3bd0
 extern int gPlugin_c41300; // 0xc41300
 
+// 0x5b3860
+void* Func_5b3860(void* obj, int, int) {
+    if (gPlugin_c41300 > 0)
+        *(int*)((char*)obj + gPlugin_c41300) = 0;
+    return obj;
+}
+
+int   RwStreamRead_5b3(void* s, void* buf, int len);          // 0x8211e0
+void* RwTextureRead_5b3(const char* name, const char* mask);  // 0x828300
+// breakable plugin stream read: a flag dword, then (if set) a 0x34-byte header and its arrays in one
+// block: positions (0xc), uvs (8), colours (4) per vertex, triangles (6) and material ids (2) per
+// face, per material texture / mask names (0x20 each) and colours (0xc), then the texture pointers
+// 0x5b39c0
+void* BreakableRead_5b39c0(void* s, int, char* obj, int, int) {
+    int* slot = (int*)(obj + gPlugin_c41300);
+    RwStreamRead_5b3(s, slot, 4);
+    if (!*slot)
+        return s;
+    int hdr[13];
+    RwStreamRead_5b3(s, hdr, 0x34);
+    unsigned nv = *(unsigned short*)((char*)hdr + 4), nf = *(unsigned short*)((char*)hdr + 0x14),
+             nm = *(unsigned short*)((char*)hdr + 0x20);
+    int oUv = 0x34 + nv * 0xc, oCol = 0x34 + nv * 0x14, oTri = oCol + nv * 4, oMat = oTri + nf * 6,
+        oTex = oMat + nf * 2, oMask = oTex + nm * 0x20, oMatCol = oMask + nm * 0x20, oPtr = oMatCol + nm * 0xc;
+    int* b = (int*)operator new(oPtr + nm * 4);
+    *slot = (int)b;
+    for (int i = 0; i < 13; i++)
+        b[i] = hdr[i];
+    b[2] = (int)(b + 13);
+    RwStreamRead_5b3(s, (void*)((int*)*slot)[2], nv * 0xc);
+    b[3] = (int)b + oUv;
+    RwStreamRead_5b3(s, (void*)((int*)*slot)[3], nv * 8);
+    b[4] = (int)b + oCol;
+    RwStreamRead_5b3(s, (void*)((int*)*slot)[4], nv * 4);
+    b[6] = (int)b + oTri;
+    RwStreamRead_5b3(s, (void*)((int*)*slot)[6], nf * 6);
+    b[7] = (int)b + oMat;
+    RwStreamRead_5b3(s, (void*)((int*)*slot)[7], nf * 2);
+    b[10] = (int)b + oTex;
+    RwStreamRead_5b3(s, (void*)((int*)*slot)[10], nm * 0x20);
+    b[11] = (int)b + oMask;
+    RwStreamRead_5b3(s, (void*)((int*)*slot)[11], nm * 0x20);
+    b[12] = (int)b + oMatCol;
+    RwStreamRead_5b3(s, (void*)((int*)*slot)[12], nm * 0xc);
+    b[9] = (int)b + oPtr;
+    for (int i = 0; i < *(unsigned short*)(b + 8); i++) {
+        char* mask = (char*)b[11] + i * 0x20;
+        void* t = RwTextureRead_5b3((char*)b[10] + i * 0x20, *mask ? mask : 0);
+        ((void**)b[9])[i] = t ? t : 0;
+    }
+    return s;
+}
+
 // Plugin 0x253f2fd (4 bytes) with stream callbacks.
 // 0x5b3be0
 int Func_5b3be0() {

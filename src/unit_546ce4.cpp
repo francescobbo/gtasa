@@ -149,6 +149,74 @@ char* ReadLineFromBuffer_547070(char** buf, int* size) {
     return l;
 }
 
+void* RpAtomicClone_547(void* a);                   // 0x77e650
+void  RpAtomicSetFrame_547(void* a, void* f);       // 0x780710
+void  RpClumpAddAtomic_547(void* clump, void* a);   // 0x77ec80
+// clones the atomic into the clump (data) on the frame at +0xa0 of the atomic's frame
+// 0x547320
+void* CloneAtomicToClump_547320(char* atomic, void* clump) {
+    void* c = RpAtomicClone_547(atomic);
+    RpAtomicSetFrame_547(c, *(void**)(*(char**)(atomic + 4) + 0xa0));
+    RpClumpAddAtomic_547(clump, c);
+    return atomic;
+}
+
+struct CModelVirt_5473 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
+    virtual void v14(); virtual void v15(); virtual void SetClump(void* clump); }; // +0x10, +0x40
+extern CModelVirt_5473* gModelInfos_5473[20000]; // 0xb12818
+int   RwStreamFindChunk_547(void* s, int type, int* len, int* ver); // 0x821ae0
+char* RpClumpStreamRead_547(void* s);                  // 0x77fc10
+char* RpClumpCreate_547();                             // 0x77ea80
+void* RwFrameCreate_547();                             // 0x824c20
+void* RwFrameCloneHierarchy_547(void* f);              // 0x8247c0
+void  RwFrameAddChild_547(void* parent, void* child);  // 0x825310
+void  RpClumpForAllAtomics_547(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
+void  RpClumpDestroy_547(void* c);                     // 0x77eb00
+void  SetColModelInfo_547(void* mi);                   // 0x419d40
+void  UseVehicleTextures_547();                        // 0x4d17d0
+void  StopVehicleTextures_547();                       // 0x4d17f0
+// a clump model from the stream (vehicles read with the common vehicle textures); models with flag
+// 0x200 merge every clump in the stream into one
+// 0x547360
+bool LoadClumpFromStream_547360(void* s, int id) {
+    CModelVirt_5473* mi = gModelInfos_5473[id];
+    char type = mi->GetModelType();
+    if (!(*(unsigned short*)((char*)mi + 0x12) & 0x200)) {
+        if (!RwStreamFindChunk_547(s, 0x10, 0, 0))
+            return false;
+        if (type == 6) {
+            SetColModelInfo_547(mi);
+            UseVehicleTextures_547();
+        }
+        char* c = RpClumpStreamRead_547(s);
+        if (type == 6) {
+            SetColModelInfo_547(0);
+            StopVehicleTextures_547();
+        }
+        if (!c)
+            return false;
+        mi->SetClump(c);
+        if (id == 0x1fc)
+            *((char*)mi + 0x4c) = 2;
+        return true;
+    }
+    char* clump = RpClumpCreate_547();
+    void* frame = RwFrameCreate_547();
+    *(void**)(clump + 4) = frame;
+    for (int found = RwStreamFindChunk_547(s, 0x10, 0, 0); found; found = RwStreamFindChunk_547(s, 0x10, 0, 0)) {
+        char* c = RpClumpStreamRead_547(s);
+        if (!c)
+            return false;
+        RwFrameAddChild_547(frame, RwFrameCloneHierarchy_547(*(void**)(c + 4)));
+        RpClumpForAllAtomics_547(c, CloneAtomicToClump_547320, clump);
+        RpClumpDestroy_547(c);
+    }
+    mi->SetClump(clump);
+    return true;
+}
+
 // number of shadow vertices: the largest index in the shadow faces, plus one
 // 0x5475b0
 unsigned CColData_547::CountShadowVertices() {

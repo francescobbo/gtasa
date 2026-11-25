@@ -829,8 +829,9 @@ void LoadingScreenFile_5cddb0(const char* path) {
 // 0x5cdf50
 int Func_5cdf50(int a0, int a1) { Func_8281c0(a1, a0); return a0; }
 
+void Fn_lit_5cdf50(); // 0x5cdf50
 // 0x5cdf70
-int Func_5cdf70(int a0, int a1) { return Func_827f70(a1, 0x5cdf50, a0); }
+int Func_5cdf70(int a0, int a1) { return Func_827f70(a1, (int)Fn_lit_5cdf50, a0); }
 
 // ---- Audio engine start-up (0x5d4b60 and helpers). The sound manager object at 0xbd6f60 is
 // CUnk_4e20f2 (unit_4e20f2); its channel allocator 0x5d40a0 is emitted here. Layouts by offset.
@@ -5494,8 +5495,9 @@ CUnk_5cd0de* Func_5e57c0(CUnk_5cd0de* p0) { p0->field_88 = 0; return p0; }
 // 0x5e5d80
 int Func_5e5d80(CUnk_5cd0de* p0, CUnk_5cd0de* p1, int a2, int a3, int a4) { return Func_5ec240(p1->field_0, a2, a3, 0, a4, p0->field_5c); }
 
+void Fn_lit_5e7270(); // 0x5e7270
 // 0x5e7370
-CUnk_5cd0de* Func_5e7370(CUnk_5cd0de* p0) { p0->field_190->field_0 = 0x5e7270; return p0; }
+CUnk_5cd0de* Func_5e7370(CUnk_5cd0de* p0) { p0->field_190->field_0 = (int)Fn_lit_5e7270; return p0; }
 
 // 0x5e9ca0
 CUnk_5cd0de* Func_5e9ca0(int a0, int a1, int a2, CUnk_5cd0de* p3) { p3->field_0 = a2; return p3; }
@@ -5503,17 +5505,23 @@ CUnk_5cd0de* Func_5e9ca0(int a0, int a1, int a2, CUnk_5cd0de* p3) { p3->field_0 
 // 0x5e9cb0
 CUnk_5cd0de* Func_5e9cb0(int a0, int a1, int a2, CUnk_5cd0de* p3) { p3->field_0 = 0; return p3; }
 
+void Fn_lit_5ea3b0(); // 0x5ea3b0
+void Fn_lit_5ea410(); // 0x5ea410
+void Fn_lit_5ea3d0(); // 0x5ea3d0
+void Fn_lit_5ea450(); // 0x5ea450
+void Fn_lit_5ea500(); // 0x5ea500
+extern char g_lit_8b66cc[]; // 0x8b66cc
 // 0x5ea520
 CUnk_5cd0de_4* Func_5ea520(CUnk_5cd0de_4* p0) {
-    p0->field_0 = 0x5ea3b0;
-    p0->field_4 = 0x5ea410;
-    p0->field_8 = 0x5ea3d0;
-    p0->field_c = 0x5ea450;
-    p0->field_10 = 0x5ea500;
+    p0->field_0 = (int)Fn_lit_5ea3b0;
+    p0->field_4 = (int)Fn_lit_5ea410;
+    p0->field_8 = (int)Fn_lit_5ea3d0;
+    p0->field_c = (int)Fn_lit_5ea450;
+    p0->field_10 = (int)Fn_lit_5ea500;
     p0->field_68 = 0;
     p0->field_6c = 0;
     p0->field_14 = 0;
-    p0->field_70 = 0x8b66cc;
+    p0->field_70 = (int)g_lit_8b66cc;
     p0->field_74 = 1;
     p0->field_78 = 0;
     p0->field_7c = 0;
@@ -5536,16 +5544,17 @@ int Func_5ebb70() { return 0; }
 // 0x5ebb80
 void Func_5ebb80() {}
 
+extern char g_lit_c5db20[]; // 0xc5db20
 // 0x5ebbb0
-CUnk_5cd0de_4* Func_5ebbb0(CUnk_5cd0de_4* p0) { p0->field_18->field_0 = 0xc5db20; p0->field_18->field_4 = 0x32000; return p0; }
+CUnk_5cd0de_4* Func_5ebbb0(CUnk_5cd0de_4* p0) { p0->field_18->field_0 = (int)g_lit_c5db20; p0->field_18->field_4 = 0x32000; return p0; }
 
 // 0x5ebd40
-CUnk_5cd0de_4* Func_5ebd40(CUnk_5cd0de_4* p0) { p0->field_18->field_0 = 0xc5db20; p0->field_18->field_4 = 0x32000; return p0; }
+CUnk_5cd0de_4* Func_5ebd40(CUnk_5cd0de_4* p0) { p0->field_18->field_0 = (int)g_lit_c5db20; p0->field_18->field_4 = 0x32000; return p0; }
 
 // 0x5ebd60
 bool Func_5ebd60(CUnk_5cd0de_4* p0) {
-    Func_548910(g_c5d118, 0xc5db20, 0x32000);
-    p0->field_18->field_0 = 0xc5db20;
+    Func_548910(g_c5d118, (int)g_lit_c5db20, 0x32000);
+    p0->field_18->field_0 = (int)g_lit_c5db20;
     p0->field_18->field_4 = 0x32000;
     return true;
 }
@@ -5553,14 +5562,17 @@ bool Func_5ebd60(CUnk_5cd0de_4* p0) {
 // 0x5ec2f0
 void CUnk_5cd0de::Func_5ec2f0(int a0) { field_0 = a0; }
 
+extern char g_lit_ca3100[]; // 0xca3100
 // 0x5ec940
-int Func_5ec940(int a0) { return a0 * 260 + 0xca3100; }
+int Func_5ec940(int a0) { return a0 * 260 + (int)g_lit_ca3100; }
 
+extern char g_lit_b0d05c[]; // 0xb0d05c
+extern char g_lit_b0d068[]; // 0xb0d068
 // 0x5ef8e0
-bool Func_5ef8e0() { Func_5eccb0(0xb0d05c, 4); Func_5eccb0(0xb0d068, 6720); return true; }
+bool Func_5ef8e0() { Func_5eccb0((int)g_lit_b0d05c, 4); Func_5eccb0((int)g_lit_b0d068, 6720); return true; }
 
 // 0x5ef910
-bool Func_5ef910() { Func_5ecd30(0xb0d05c, 4); Func_5ecd30(0xb0d068, 6720); return true; }
+bool Func_5ef910() { Func_5ecd30((int)g_lit_b0d05c, 4); Func_5ecd30((int)g_lit_b0d068, 6720); return true; }
 
 // 0x5f1800
 int CUnk_5cd0de::Func_5f1800(int a0) { return field_230[a0]; }
@@ -5586,8 +5598,16 @@ void Func_5f1890() { Func_5f4440(); }
 // 0x5f18a0
 void Func_5f18a0(int a0) { Func_5f61c0(a0); }
 
+void Fn_lit_5f18b0(); // 0x5f18b0
+char* SetVehiclePipeline_5f18(char* atomic); // 0x5f61c0
+// 0x5f18b0
+void* SetVehiclePipelineCB_5f18b0(char* atomic, void*) {
+    SetVehiclePipeline_5f18(atomic);
+    return atomic;
+}
+
 // 0x5f18d0
-int Func_5f18d0(int a0) { Func_77e360(a0, 0x5f18b0, 0); return a0; }
+int Func_5f18d0(int a0) { Func_77e360(a0, (int)Fn_lit_5f18b0, 0); return a0; }
 
 // 0x5f18f0
 int Func_5f18f0(int a0) { Func_5f61c0(a0); return a0; }
@@ -5630,8 +5650,9 @@ void Func_5f1950() { // returns true in the original (unused)
     PopCurrentTxd();
 }
 
+void Fn_lit_5f1ac0(); // 0x5f1ac0
 // 0x5f1b10
-CUnk_5cd0de* Func_5f1b10(CUnk_5cd0de* p0, int a1) { Func_780f80(p0->field_18, 0x5f1ac0, a1); return p0; }
+CUnk_5cd0de* Func_5f1b10(CUnk_5cd0de* p0, int a1) { Func_780f80(p0->field_18, (int)Fn_lit_5f1ac0, a1); return p0; }
 
 // 0x5f1ba0
 float Func_5f1ba0(char a0) { return a0 * 0.125; }
@@ -5720,6 +5741,76 @@ void* CreatePipeline_5f24d0() {
 // 0x5f25b0
 void Func_5f25b0(int a0) { g_c8fb78 = g_c8fb78 + 1 & 15; g_c8fb7c = a0; }
 
+// 0x5f27a0
+void* Func_5f27a0(void* obj, int, int) {
+    if (gPlugin_943fec > 0) {
+        int* p = (int*)((char*)obj + gPlugin_943fec);
+        p[0] = 0;
+        p[1] = 0;
+        p[2] = 0;
+    }
+    return obj;
+}
+
+
+// ---- custom pipelines (exe bring-up): pipeline ids 0x53f20098 (vertex colours), 0x53f2009a
+// (vehicle), 0x53f2009c (building); per-material env-map data (plugin 0x943ff8, 0xc-byte pool
+// entries, default 0xc8fc78), per-geometry extra colours (0x943fec), specular data (0x944000).
+struct CEnvMatPool_5f4 {
+    void* New();
+    char* objects;
+    unsigned char* flags;
+    int size;
+    int firstFree;
+};
+extern CEnvMatPool_5f4* gEnvMatPool_5f4;  // 0xc8fc88
+extern int gDefaultEnvMat_5f4[3];         // 0xc8fc78
+extern int gPluginMatFx_d266ac;           // 0xd266ac
+extern int gPipeVcol_c8fb80;              // 0xc8fb80
+extern int gPipeBuilding_c8fbc8;          // 0xc8fbc8
+extern int gPipeVehicle_c8fc84;           // 0xc8fc84
+int  GetPipelineId_5f(void* atomic);              // 0x763d10
+void SetPipelineId_5f(void* atomic, int id);      // 0x763d30
+int  RpMatFXMaterialGetEffects_5f(void* mat);     // 0x846970
+void RpGeometryForAllMaterials_5f(void* geo, void* (*cb)(char*, void*), void* data); // 0x780f80
+void RpGeometryLockUnlock_5f(void* geo, int flags); // 0x78d0b0
+void* DuplicateEnvMat_5f50e0(int** slot);
+void  SetEnvMapTexture_5f5d90(char* mat, int tex);
+
+void* RwMalloc_5f28(int size, int hint);   // 0x778660
+int   RwStreamRead_5f28(void* s, void* buf, int len); // 0x8211e0
+// extra vertex colours read: a flag, then the night colours; the day colours start as the prelit ones
+// 0x5f2880
+void* ReadExtraColours_5f2880(void* s, int, char* geo) {
+    int* p = (int*)(gPlugin_943fec + geo);
+    int flag;
+    RwStreamRead_5f28(s, &flag, 4);
+    if (!flag)
+        return s;
+    int nv = *(int*)(geo + 0x14);
+    p[0] = (int)RwMalloc_5f28(nv * 4, 0);
+    int day = (int)RwMalloc_5f28(nv * 4, 0);
+    *(float*)&p[2] = 1.0f;
+    p[1] = day;
+    RwStreamRead_5f28(s, (void*)p[0], nv * 4);
+    unsigned char* pre = *(unsigned char**)(geo + 0x30);
+    nv = *(int*)(geo + 0x14);
+    if (pre) {
+        unsigned char* d = *(unsigned char**)(gPlugin_943fec + 4 + geo);
+        for (int i = 0; i < nv; i++, pre += 4, d += 4) {
+            d[0] = pre[0];
+            d[2] = pre[2];
+            d[1] = pre[1];
+            d[3] = pre[3];
+        }
+    }
+    return s;
+}
+
+// extra vertex colours of the geometry (night colours)
+// 0x5f2940
+int GetExtraColours_5f2940(char* geo) { return *(int*)(gPlugin_943fec + geo); }
+
 // 0x5f2960
 int Func_5f2960(int a0) { return g_943fec + a0 + 8; }
 
@@ -5727,6 +5818,41 @@ int Func_5f2960(int a0) { return g_943fec + a0 + 8; }
 int Func_5f2bd0() {
     gField_c8fb80 = (int)CreatePipeline_5f24d0();
     return gField_c8fb80 != 0;
+}
+
+// material setup for the building pipelines: env map texture from matfx (flagged as wrap), and
+// flag 1 when the material has an env map with a non-zero coefficient
+static void SetupEnvMaterial_5f2(char* mat) {
+    *(int*)(mat + 0x10) = 0;
+    if (RpMatFXMaterialGetEffects_5f(mat) == 2) {
+        int* e = (int*)DuplicateEnvMat_5f50e0((int**)(gPlugin_943ff8 + mat));
+        if (e) {
+            int tex = *(int*)(*(char**)(gPluginMatFx_d266ac + mat) + 4);
+            e[2] = tex;
+            if (tex)
+                *(short*)(tex + 0x50) = 0x1102;
+        }
+    }
+    char* e = *(char**)(gPlugin_943ff8 + mat);
+    unsigned f = 0;
+    if (e && (unsigned char)e[4] * 0.003921568859368563f != 0.0f && *(int*)(e + 8))
+        f = 1;
+    *(unsigned*)(mat + 0x10) = (*(unsigned*)(mat + 0x10) & 0xfffffff8) | f;
+}
+// 0x5f2bf0
+void* SetupVcolMaterialCB_5f2bf0(char* mat, void*) {
+    SetupEnvMaterial_5f2(mat);
+    return mat;
+}
+
+// 0x5f2c90
+char* SetVcolPipeline_5f2c90(char* atomic) {
+    void* geo = *(void**)(atomic + 0x18);
+    RpGeometryForAllMaterials_5f(geo, SetupVcolMaterialCB_5f2bf0, 0);
+    RpGeometryLockUnlock_5f(geo, 8);
+    *(int*)(atomic + 0x6c) = gPipeVcol_c8fb80;
+    SetPipelineId_5f(atomic, 0x53f20098);
+    return atomic;
 }
 
 // 0x5f2da0
@@ -5773,6 +5899,38 @@ int Func_5f3850() {
     return gField_c8fbc8 != 0;
 }
 
+// 0x5f3870
+void* SetupBuildingMaterialCB_5f3870(char* mat, void*) {
+    SetupEnvMaterial_5f2(mat);
+    return mat;
+}
+// 0x5f3910
+char* SetBuildingPipeline_5f3910(char* atomic) {
+    RpGeometryForAllMaterials_5f(*(void**)(atomic + 0x18), SetupBuildingMaterialCB_5f3870, 0);
+    *(int*)(atomic + 0x6c) = gPipeBuilding_c8fbc8;
+    SetPipelineId_5f(atomic, 0x53f2009c);
+    return atomic;
+}
+// geometries with extra colours get the vertex-colour pipeline, others the building one
+// 0x5f39d0
+void SetupBuildingAtomic_5f39d0(char* atomic) {
+    char* geo = *(char**)(atomic + 0x18);
+    if (GetExtraColours_5f2940(geo) && *(int*)(geo + 0x30)) {
+        SetVcolPipeline_5f2c90(atomic);
+        return;
+    }
+    SetBuildingPipeline_5f3910(atomic);
+}
+// a building atomic: already on a building pipeline, or has extra colours and prelit colours
+// 0x5f3a10
+int IsBuildingAtomic_5f3a10(char* atomic) {
+    int id = GetPipelineId_5f(atomic);
+    char* geo = *(char**)(atomic + 0x18);
+    if (id == 0x53f2009c || id == 0x53f20098)
+        return 1;
+    return GetExtraColours_5f2940(geo) && *(int*)(geo + 0x30);
+}
+
 // 0x5f3950
 void Func_5f3950(float a0) { g_943ff0 = a0; }
 
@@ -5813,6 +5971,36 @@ int Func_5f4530() {
 
 // 0x5f4760
 CUnk_5cd0de* Func_5f4760(CUnk_5cd0de* p0) { p0->field_0 = 0x8080808; p0->field_4 = 255; p0->field_8 = 0; p0->field_6 = 0; return p0; }
+
+extern char gDefaultEnvMat_c8fc78[]; // 0xc8fc78
+// 0x5f4780
+void* Func_5f4780(void* obj, int offset, int) {
+    *(char**)((char*)obj + offset) = gDefaultEnvMat_c8fc78;
+    return obj;
+}
+struct CEnvMatFile_5f4 { float scaleX, scaleY, transX, transY, shininess; int texture; };
+// env-map data from the file form: scales * 8, shininess * 255, the texture
+// 0x5f47a0
+void PackEnvMat_5f47a0(const CEnvMatFile_5f4* f, unsigned char* out) {
+    out[0] = (unsigned char)(int)(f->scaleX * 8.0);
+    out[1] = (unsigned char)(int)(f->scaleY * 8.0);
+    out[2] = (unsigned char)(int)(f->transX * 8.0);
+    out[3] = (unsigned char)(int)(f->transY * 8.0);
+    out[4] = (unsigned char)(int)(f->shininess * 255.0);
+    *(int*)(out + 8) = f->texture;
+    *(short*)(out + 6) = 0;
+}
+
+// 0x5f4910
+void* Func_5f4910(void* obj, int offset, int) {
+    *(int*)((char*)obj + offset) = 0;
+    return obj;
+}
+// 0x5f4930
+void* Func_5f4930(void* obj, int, int) {
+    *(int*)((char*)obj + gPlugin_944000) = 0;
+    return obj;
+}
 
 // 0x5f48f0
 CUnk_5cd0de_3* Func_5f48f0(CUnk_5cd0de_3* p0) { p0->field_0 = 0.0f; p0->field_8 = 0.0f; p0->field_4 = 0.0f; return p0; }
@@ -5857,8 +6045,50 @@ void CUnk_5cd0de_5::Func_5f4b30(int a0, char a1) {
 // 0x5f4c40
 CPool_5f4c40::CPool_5f4c40(int n, const char* name) { InitPool<CPool_5f4c40, CEnvMatData_5f4c40>(this, n); }
 
+// pool New (see include/Pool.h)
+// 0x5f4ce0
+void* CEnvMatPool_5f4::New() {
+    bool wrapped = false;
+    do {
+        if (++firstFree == size) {
+            firstFree = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!(flags[firstFree] & 0x80));
+    flags[firstFree] &= 0x7f;
+    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    return objects + firstFree * 12;
+}
+
 // 0x5f4d70
 CPool_5f4d70::CPool_5f4d70(int n, const char* name) { InitPool<CPool_5f4d70, CEnvAtmData_5f4d70>(this, n); }
+
+struct CEnvAtmPool_5f4 {
+    void* New();
+    char* objects;
+    unsigned char* flags;
+    int size;
+    int firstFree;
+};
+extern CEnvAtmPool_5f4* gEnvAtmPool_5f4; // 0xc8fc8c
+// pool New (see include/Pool.h)
+// 0x5f4e10
+void* CEnvAtmPool_5f4::New() {
+    bool wrapped = false;
+    do {
+        if (++firstFree == size) {
+            firstFree = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!(flags[firstFree] & 0x80));
+    flags[firstFree] &= 0x7f;
+    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    return objects + firstFree * 12;
+}
 
 // 0x5f4ea0
 CPool_5f4ea0::CPool_5f4ea0(int n, const char* name) { InitPool<CPool_5f4ea0, CSpecMatData_5f4ea0>(this, n); }
@@ -5877,6 +6107,192 @@ void  Func_83a070(void* pipe);                              // 0x83a070: pipelin
 void  Func_5f3fa0();                                        // 0x5f3fa0
 void  Func_5f5490();                                        // 0x5f5490
 int   Func_5f4530();                                        // 0x5f4530: device supports the effect?
+
+struct CSpecPool_5f4 {
+    void* New();
+    char* objects;
+    unsigned char* flags;
+    int size;
+    int firstFree;
+};
+extern CSpecPool_5f4* gSpecPool_5f4; // 0xc8fc90
+// pool New (see include/Pool.h)
+// 0x5f4f40
+void* CSpecPool_5f4::New() {
+    bool wrapped = false;
+    do {
+        if (++firstFree == size) {
+            firstFree = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!(flags[firstFree] & 0x80));
+    flags[firstFree] &= 0x7f;
+    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    return objects + firstFree * 8;
+}
+
+// a private copy of the default env-map data for the material
+// 0x5f50e0
+void* DuplicateEnvMat_5f50e0(int** slot) {
+    if (*slot == gDefaultEnvMat_5f4) {
+        int* e = (int*)gEnvMatPool_5f4->New();
+        *slot = e;
+        if (!e)
+            return 0;
+        e[0] = gDefaultEnvMat_5f4[0];
+        e[1] = gDefaultEnvMat_5f4[1];
+        e[2] = gDefaultEnvMat_5f4[2];
+    }
+    return *slot;
+}
+
+// env-map material plugin destructor (the shared default stays)
+// 0x5f5130
+void* EnvMatDtor_5f5130(char* mat, int offset, int) {
+    int* e = *(int**)(mat + offset);
+    if (e != gDefaultEnvMat_5f4 && e) {
+        CEnvMatPool_5f4* p = gEnvMatPool_5f4;
+        int i = (int)((char*)e - p->objects) / 0xc;
+        p->flags[i] |= 0x80;
+        if (i < p->firstFree)
+            p->firstFree = i;
+        *(int**)(mat + offset) = 0;
+    }
+    return mat;
+}
+// copy
+// 0x5f5190
+void* EnvMatCopy_5f5190(char* dst, const char* src, int offset, int size) {
+    void* s = *(void**)(src + offset);
+    void* d = *(void**)(dst + offset);
+    if (s) {
+        if (!d) {
+            d = gEnvMatPool_5f4->New();
+            *(void**)(dst + offset) = d;
+            if (!d) {
+                *(int**)(dst + offset) = gDefaultEnvMat_5f4;
+                return dst;
+            }
+        }
+        memcpy(d, s, size);
+    }
+    return dst;
+}
+
+// env-map material read: the default data is shared, anything else gets a pool entry
+// 0x5f51f0
+void* ReadEnvMat_5f51f0(void* s, int len, char* mat, int offset) {
+    CEnvMatFile_5f4 f;
+    int e[3];
+    RwStreamRead_5f28(s, &f, len);
+    PackEnvMat_5f47a0(&f, (unsigned char*)e);
+    for (int i = 0; i < 3; i++)
+        if (e[i] != gDefaultEnvMat_5f4[i]) {
+            int* p = (int*)gEnvMatPool_5f4->New();
+            *(int**)(mat + offset) = p;
+            if (p) {
+                p[0] = e[0];
+                p[1] = e[1];
+                p[2] = e[2];
+                return s;
+            }
+            break;
+        }
+    *(int**)(mat + offset) = gDefaultEnvMat_5f4;
+    return s;
+}
+
+void* RwTextureRead_5f54(const char* name, const char* mask); // 0x828300
+// atomic env-map plugin destructor / copy
+// 0x5f52d0
+void* EnvAtmDtor_5f52d0(char* atomic, int offset, int) {
+    char* e = *(char**)(atomic + offset);
+    if (e) {
+        CEnvAtmPool_5f4* p = gEnvAtmPool_5f4;
+        int i = (int)(e - p->objects) / 0xc;
+        p->flags[i] |= 0x80;
+        if (i < p->firstFree)
+            p->firstFree = i;
+        *(void**)(atomic + offset) = 0;
+    }
+    return atomic;
+}
+// 0x5f5320
+void* EnvAtmCopy_5f5320(char* dst, const char* src, int offset, int size) {
+    void* s = *(void**)(src + offset);
+    void* d = *(void**)(dst + offset);
+    if (s) {
+        if (!d) {
+            d = gEnvAtmPool_5f4->New();
+            *(void**)(dst + offset) = d;
+            if (!d)
+                return dst;
+        }
+        memcpy(d, s, size);
+    }
+    return dst;
+}
+void RwTextureDestroy_5f53(void* t); // 0x828060
+// specular material plugin destructor / copy (the texture is shared, ref counted at +0x54)
+// 0x5f5370
+void* SpecMatDtor_5f5370(char* mat, int, int) {
+    char* e = *(char**)(gPlugin_944000 + mat);
+    if (e) {
+        if (*(void**)(e + 4)) {
+            RwTextureDestroy_5f53(*(void**)(e + 4));
+            *(void**)(e + 4) = 0;
+        }
+        CSpecPool_5f4* p = gSpecPool_5f4;
+        int i = (int)(e - p->objects) >> 3;
+        p->flags[i] |= 0x80;
+        if (i < p->firstFree)
+            p->firstFree = i;
+        *(void**)(gPlugin_944000 + mat) = 0;
+    }
+    return mat;
+}
+// 0x5f53d0
+void* SpecMatCopy_5f53d0(char* dst, const char* src, int, int) {
+    int* s = *(int**)(gPlugin_944000 + src);
+    int** pd = (int**)(gPlugin_944000 + dst);
+    int* d = *pd;
+    if (s) {
+        if (!d) {
+            d = (int*)gSpecPool_5f4->New();
+            *pd = d;
+            if (!d)
+                return dst;
+        }
+        d[0] = s[0];
+        int t = s[1];
+        d[1] = t;
+        if (t)
+            (*(int*)(t + 0x54))++;
+    }
+    return dst;
+}
+
+// specular material read: level and texture name; an entry only for a non-zero level and a texture
+// 0x5f5420
+void* ReadSpecMat_5f5420(void* s, int len, char* mat) {
+    float** p = (float**)(gPlugin_944000 + mat);
+    struct { float level; char name[24]; } f;
+    RwStreamRead_5f28(s, &f, len);
+    if (f.level != 0.0f) {
+        void* t = RwTextureRead_5f54(f.name, 0);
+        if (t) {
+            float* e = (float*)gSpecPool_5f4->New();
+            *p = e;
+            if (e) {
+                *(void**)&e[1] = t;
+                e[0] = f.level;
+            }
+        }
+    }
+    return s;
+}
 
 // The pipeline: one all-in-one node with two game callbacks; plugin id 0x53f2009a.
 // 0x5f5af0
@@ -5921,6 +6337,41 @@ int Func_5f5b90() {
 
 unsigned char* Func_82f570(); // 0x82f570 (RenderWare): the device's D3DCAPS9
 
+// the material's env-map texture (from matfx, or tex); data without a texture or coefficient goes
+// back to the default
+// 0x5f5d90
+void SetEnvMapTexture_5f5d90(char* mat, int tex) {
+    int** slot = (int**)(gPlugin_943ff8 + mat);
+    int* e = *slot;
+    if (e == gDefaultEnvMat_5f4) {
+        e = (int*)gEnvMatPool_5f4->New();
+        *slot = e;
+        if (!e)
+            return;
+        e[0] = gDefaultEnvMat_5f4[0];
+        e[1] = gDefaultEnvMat_5f4[1];
+        e[2] = gDefaultEnvMat_5f4[2];
+    }
+    if (!e)
+        return;
+    if (!tex) {
+        int t = mat ? *(int*)(*(char**)(gPluginMatFx_d266ac + mat) + 4) : 0;
+        e[2] = t;
+        CEnvMatPool_5f4* p = gEnvMatPool_5f4;
+        if (!t || *(unsigned char*)(e + 1) * 0.003921568859368563f == 0.0f) {
+            int i = (int)((char*)e - p->objects) / 0xc;
+            p->flags[i] |= 0x80;
+            if (i < p->firstFree)
+                p->firstFree = i;
+            *slot = gDefaultEnvMat_5f4;
+            e = gDefaultEnvMat_5f4;
+        }
+    } else
+        e[2] = tex;
+    if (e[2])
+        *(short*)(e[2] + 0x50) = 0x1102;
+}
+
 // Plugins 0x253f2fc, 0x253f2f4, 0x253f2f6.
 // 0x5f5ff0
 int Func_5f5ff0() {
@@ -5946,6 +6397,32 @@ int Func_5f5ff0() {
         return 0;
     }
     return 1;
+}
+
+// vehicle material: env map (flag 1, or 2 for "x..." textures), specular (flag 4)
+// 0x5f60f0
+void* SetupVehicleMaterialCB_5f60f0(char* mat, void*) {
+    *(int*)(mat + 0x10) = 0;
+    if (RpMatFXMaterialGetEffects_5f(mat) == 2)
+        SetEnvMapTexture_5f5d90(mat, 0);
+    char* e = *(char**)(gPlugin_943ff8 + mat);
+    unsigned f = 0;
+    if (e && (unsigned char)e[4] * 0.003921568859368563f != 0.0f && *(int*)(e + 8))
+        f = (*(char*)(*(int*)(e + 8) + 0x10) == 'x') + 1;
+    float* s = *(float**)(gPlugin_944000 + mat);
+    if (s && s[0] != 0.0f && s[1] != 0.0f) {
+        *(unsigned*)(mat + 0x10) = (*(unsigned*)(mat + 0x10) & 0xfffffff8) | f | 4;
+        return mat;
+    }
+    *(unsigned*)(mat + 0x10) = (*(unsigned*)(mat + 0x10) & 0xfffffff8) | f;
+    return mat;
+}
+// 0x5f61c0
+char* SetVehiclePipeline_5f61c0(char* atomic) {
+    RpGeometryForAllMaterials_5f(*(void**)(atomic + 0x18), SetupVehicleMaterialCB_5f60f0, 0);
+    *(int*)(atomic + 0x6c) = gPipeVehicle_c8fc84;
+    SetPipelineId_5f(atomic, 0x53f2009a);
+    return atomic;
 }
 
 // 0x5f6200
@@ -5983,8 +6460,10 @@ int Func_5f6260(CUnk_5cd0de_5* p0, CUnk_5cd0de_5* p1, char a2, int a3) {
     return Func_82ebb0(p0->field_c, p1->field_14, p1->field_20);
 }
 
+extern char g_lit_944054[]; // 0x944054
+extern char g_lit_944060[]; // 0x944060
 // 0x5f6650
-int Func_5f6650() { return Func_830d20(0x944054, 0x944060, 32); }
+int Func_5f6650() { return Func_830d20((int)g_lit_944054, (int)g_lit_944060, 32); }
 
 // 0x5f6750
 void Func_5f6750() {}
