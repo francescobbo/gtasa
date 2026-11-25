@@ -546,6 +546,10 @@ float Cos_41cb70(float a) { return cos(a); }
 char* CUnk_41cba0::Func_41cba0() { return (char*)this + 0x10; }
 
 extern float gTimeStep_41cc; // 0xc0fd50
+// the time step in ms
+// 0x41cbe0
+unsigned Func_41cbe0() { return (unsigned)(__int64)(gTimeStep_41cc / 50.0 * 1000.0); }
+
 // 0x41cc20
 float GetTimeStep_41cc20() { return gTimeStep_41cc; }
 

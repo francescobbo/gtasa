@@ -95,16 +95,19 @@ public:
 
 class CEventBuildingCollision : public CEvent { // vtable 0x8a4754
 public:
+    CEventBuildingCollision(short piece, float impulse, CReferenced* building, float* a, float* b, short mode); // 0x4b4700
     ~CEventBuildingCollision();
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
     bool Vfunc15();
-    char pad_c[0x8];
+    char pad_c[0x8];       // +0xc piece (short), +0xe mode (short), +0x10 impulse (float)
     CEvent* Clone(); // 0x4bf8b0
     bool Vfunc5(void* p); // 0x4b4870
     bool TakesPriorityOver(CEvent* other); // 0x4b4840
-    CReferenced* field_14; // +0x14
+    CReferenced* field_14; // +0x14 the building (a reference)
+    float field_18[3];     // +0x18 (the ctor's 4th argument, copied)
+    float field_24[3];     // +0x24 (5th)
 };
 
 class CEventCarUpsideDown : public CEvent { // vtable 0x8a517c

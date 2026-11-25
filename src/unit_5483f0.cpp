@@ -58,6 +58,7 @@ struct CStruct_c007e8 {
     bool Func_5511a0();            // 0x5511a0
     bool Func_5511d0();            // 0x5511d0
     bool Func_551220();            // 0x551220
+    short Func_5512e0(char* ped);  // 0x5512e0
     bool Func_551bf0();            // 0x551bf0
     bool Func_551c10();            // 0x551c10
     short Func_551a80(void* ped);  // 0x551a80
@@ -2292,6 +2293,31 @@ bool CStruct_c007e8::Func_551220() {
         return PW(0x22) && !PW(0x52);
     }
     return false;
+}
+
+struct CIntel_5512 { void* Func_61d310(); }; // 0x61d310
+struct CTaskMgr_5512 { void* GetSimplestActiveTask(); }; // 0x6adb90
+// the skip button (+8) held, unless the pad is disabled (+0x10e / +0x11f), in a mode above 3, or the ped
+// is busy (intelligence 0x61d310, or its simplest active task is 0x3fe)
+// 0x5512e0
+short CStruct_c007e8::Func_5512e0(char* ped) {
+    if (PDISABLED || data[0x11f])
+        return 0;
+    bool busy = false;
+    if (ped) {
+        char* intel = *(char**)(ped + 0x47c);
+        if (((CIntel_5512*)intel)->Func_61d310())
+            busy = true;
+        else if (((CTaskMgr_5512*)(intel + 4))->GetSimplestActiveTask()) {
+            char* t = (char*)((CTaskMgr_5512*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
+            typedef int(__thiscall * GetType)(char*);
+            if ((*(GetType*)(*(char**)t + 0x10))(t) == 0x3fe)
+                busy = true;
+        }
+    }
+    if (PMODE > 3 || busy)
+        return 0;
+    return PW(8) != 0;
 }
 
 // edge detectors on pad 1's left stick (past +-15 after being within +-5); `this` is unused

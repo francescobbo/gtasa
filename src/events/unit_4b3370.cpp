@@ -429,6 +429,21 @@ int CEventBuildingCollision::GetEventPriority() { return 59; }
 // 0x4b47e0
 CEventBuildingCollision::~CEventBuildingCollision() { if (field_14) field_14->RemoveReference(&field_14); }
 
+// 0x4b4700
+CEventBuildingCollision::CEventBuildingCollision(short piece, float impulse, CReferenced* building, float* a, float* b,
+                                                 short mode) {
+    *(short*)(pad_c + 0) = piece;
+    *(short*)(pad_c + 2) = mode;
+    *(float*)(pad_c + 4) = impulse;
+    field_14 = building;
+    for (int k = 0; k < 3; k++)
+        field_18[k] = a[k];
+    for (int k = 0; k < 3; k++)
+        field_24[k] = b[k];
+    if (field_14)
+        field_14->AddReference(&field_14);
+}
+
 // 0x4b4ad0
 int CEventDraggedOutCar::GetEventType() { return 7; }
 
@@ -762,6 +777,13 @@ int CEventPedToFlee::GetEventPriority() { return 2; }
 
 // 0x4b6b40
 CEventPedToFlee::~CEventPedToFlee() { if (field_c) field_c->RemoveReference(&field_c); }
+
+// 0x4b6540
+CEventChatPartner::CEventChatPartner(bool leader, CReferenced* partner) : field_10(partner) {
+    pad_c[0] = leader; // +0xc
+    if (field_10)
+        field_10->AddReference(&field_10);
+}
 
 // 0x4b6bc0
 CEventAttractor::CEventAttractor(char* effect, CReferenced* entity, bool b)

@@ -1246,6 +1246,31 @@ void* RwCameraEndUpdate_753(void* cam);   // 0x822990
 void Func_7612a0_753(); void Func_54e2b0_753(); void Func_7676a0_753(); // 0x7612a0 0x54e2b0 0x7676a0
 struct CList_d1421c_753 { void Func_54ec70(); }; // 0x54ec70
 extern CList_d1421c_753 gList_d1421c_753;      // 0xd1421c
+void PlaceMarker_751860(int id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g,
+                        unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot,
+                        float nx, float ny, float nz, bool zCheck); // 0x751860
+extern unsigned char g_94d3db_753; // 0x94d3db: marker cone alpha
+// a marker cone (type 5, or 6 without e) at pos unless within 1.6 of the camera; the alpha is the global
+// 0x94d3db and rot is unused
+// 0x753480
+void PlaceMarkerCone_753480(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
+                            unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e) {
+    char* cam = (char*)&gCameraM_753;
+    CVector* c = *(char**)(cam + 0x14) ? (CVector*)(*(char**)(cam + 0x14) + 0x30) : (CVector*)(cam + 4);
+    CVector d;
+    d.x = pos->x - c->x;
+    d.y = pos->y - c->y;
+    d.z = pos->z - c->z;
+    float m = d.x * d.x + d.y * d.y + d.z * d.z;
+    m = sqrtf(m);
+    if (m >= 1.600000023841858) {
+        a = g_94d3db_753;
+        if (e)
+            PlaceMarker_751860(id, 5, pos, size, r, g, b, a, pulse, pulseFrac, 0, 0.0f, 0.0f, 0.0f, false);
+        else
+            PlaceMarker_751860(id, 6, pos, size, r, g, b, a, pulse, pulseFrac, 0, 0.0f, 0.0f, 0.0f, false);
+    }
+}
 // renders the mirror view into the mirror rasters
 // 0x7538c0
 void RenderMirror_7538c0() {

@@ -192,7 +192,6 @@ struct CBinding_bfd4e0 { // 8 bytes; priority 1..4, 0 = unused
     int key;
     int priority;
 };
-struct CBinding2_bfd4e0 { int key; int priority; }; // the second table (+0x1b78) is not constructed
 class CClass_bfd4e0 {
 public:
     CClass_bfd4e0() {
@@ -229,8 +228,6 @@ public:
     CBinding_bfd4e0 field_b78[0x3b][4];  // +0xb78
     char            field_12d8[4][4];    // +0x12d8, cleared by 0x53ed00
     char            field_12e8;          // +0x12e8: mouse has button 1
-    char            pad_12e9[0x1b78 - 0x12e9];
-    CBinding2_bfd4e0 field_1b78[0x3b][4]; // +0x1b78
 };
 // Raw field access for objects whose layout isn't reconstructed yet: B/W/D/F = byte/short/int/float
 // at this_ + offset (this_ = (char*)this).
@@ -4927,8 +4924,8 @@ void CClass_bfd4e0::Func_53eb60() {
 }
 
 // Binding block of gta_sa.set (file positioned after the header; version >= 7): false if any of
-// the 4 x 0x3b first dwords of the 12-byte records is nonzero; else resets to defaults and reads
-// 8 bytes of each record into field_1b78. True also when there is nothing to read.
+// the 4 x 0x3b 12-byte records does not start with its action index; else resets to defaults and
+// reads the other 8 bytes of each record into the table at +0xb78. True also when there is nothing to read.
 // 0x53ebf0
 bool CClass_bfd4e0::Func_53ebf0(FILE* f) {
     char header[0x34];
@@ -4946,7 +4943,7 @@ bool CClass_bfd4e0::Func_53ebf0(FILE* f) {
     for (int slot = 0; slot < 4; slot++) {
         for (int i = 0; i < 0x3b; i++) {
             FileRead(f, &v, 4);
-            if (v != 0)
+            if (v != i) // each entry starts with its action index
                 return false;
             FileSeek(f, 8, SEEK_CUR);
         }
@@ -4956,7 +4953,7 @@ bool CClass_bfd4e0::Func_53ebf0(FILE* f) {
     for (int slot = 0; slot < 4; slot++) {
         for (int i = 0; i < 0x3b; i++) {
             FileSeek(f, 4, SEEK_CUR);
-            FileRead(f, &field_1b78[i][slot], 8);
+            FileRead(f, &field_b78[i][slot], 8); // into the table at +0xb78 (0xbfe058 + 8 * slot + 0x20 * i)
         }
     }
     return true;

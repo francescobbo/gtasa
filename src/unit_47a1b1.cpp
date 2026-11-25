@@ -109,6 +109,10 @@ char* FindSmallestZone_8f1(float* pos, char skipFlagged); // 0x585d70
 struct CPhysical_95b { int Func_468240(); };           // 0x468240
 char* GetPad_901(int i);                               // 0x550530
 struct CPedSay_947 { int Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5); }; // 0x60bd00
+void Func_59ee00_8ee(int menu, int col, int row, const char* text, int n1, int n2); // 0x59ee00 menu item text
+struct CPickupPos_9da { CVector* GetPosn(CVector* out); }; // 0x458d50
+struct CVecMag_9da { float Magnitude(); };                 // 0x408600
+extern char gPickups_9f02d8_9da[620][0x20];                // 0x9f02d8
 void Func_43d030_89c(char* ped, int a);                // 0x43d030
 void ReleaseMissionObject_9a2(char* o);                // 0x48bbe0 object no longer needed
 void RpClumpForAllAtomics_9a2(void* c, void* cb, void* data); // 0x77e360
@@ -192,6 +196,22 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
         CollectParameters(2);
         Func_43d030_89c(gPedPoolN_47a->AtHandle(gScriptParams[0]), gScriptParams[1] ? 1 : 0);
         return 0;
+    case 0x8ee: case 0x8ef: { // menu (param 0) item (column 1, row 2) = label with one / two numbers (0x59ee00)
+        CollectParameters(3);
+        int menu = gScriptParams[0], col = gScriptParams[1], row = gScriptParams[2];
+        char lab[8];
+        ReadTextLabel(lab, 8);
+        char t[0x40];
+        strcpy(t, lab);
+        if (command == 0x8ee) {
+            CollectParameters(1);
+            Func_59ee00_8ee(menu, col, row, t, gScriptParams[0], -1);
+        } else {
+            CollectParameters(2);
+            Func_59ee00_8ee(menu, col, row, t, gScriptParams[0], gScriptParams[1]);
+        }
+        return 0;
+    }
     case 0x8af: // ped (handle) +0x544 = (float)param 1
         CollectParameters(2);
         *(float*)(gPedPoolN_47a->AtHandle(gScriptParams[0]) + 0x544) = (float)gScriptParams[1];
@@ -1357,6 +1377,26 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         0x481534, 0x481550, 0x481672, 0x481687,
     };
     switch (command) {
+    case 0x9da: { // condition: a type 8 pickup within 0.5 of (x, y, z)
+        CollectParameters(3);
+        float* f = (float*)gScriptParams;
+        float x = f[0], y = f[1], z = f[2];
+        bool found = false;
+        for (int i = 0; i < 620; i++) {
+            if (found)
+                break;
+            char* p = gPickups_9f02d8_9da[i];
+            if (p[0x1c] != 8)
+                continue;
+            CVector t;
+            CVector* q = ((CPickupPos_9da*)p)->GetPosn(&t);
+            CVector d = {q->x - x, q->y - y, q->z - z};
+            if (((CVecMag_9da*)&d)->Magnitude() < 0.5f)
+                found = true;
+        }
+        UpdateCompareFlag(found);
+        return 0;
+    }
     case 0x9cc: { // condition: object (handle) model is model (param 1; negative: a used object)
         CollectParameters(2);
         char* o = gObjectPool_f2->AtHandle(gScriptParams[0]);
@@ -1840,6 +1880,17 @@ extern int gNumAnimGroups_bc6120_la;  // 0xbc6120
 void Func_57fb50_la(bool on);         // 0x57fb50
 void Func_57fba0_la(float x, float y, float z, float radius); // 0x57fba0
 CVector* FindPlayerCoors_la(CVector* out, int player);        // 0x560ce0
+int   ChooseCivilianModel_376(char a0, char a1, int a2, int a3, int a4, char a5, char a6, char a7, char* name); // 0x630b50
+void* PedNew_376(unsigned size);                              // 0x600990 (CPed::operator new)
+struct CCivilianPed_376 { void* Ctor(int type, int model); }; // 0x5f9b50 CCivilianPed ctor
+void* TaskNew_376(unsigned size);                             // 0x639c00
+struct CTaskStandStill_376 { void* Ctor(int time, char a, char b, float r); }; // 0x651550
+struct CTaskMgr_376 { void SetTask(void* t, int slot, int b); };            // 0x6add10
+struct CPed_376 {
+    void SetCharCreatedBy(int by);  // 0x600a80
+    void SetPosn(CVector* p);       // 0x4259e0
+    void SetOrientation(float x, float y, float z); // 0x43bee0
+};
 // commands 300-399; written lazily: a command not written yet stops at its original case label
 // 0x481890
 char CRunningScript::ProcessCommands300To399(int command) {
@@ -2730,12 +2781,12 @@ char CRunningScript::ProcessCommands600To699(int command) {
                 *f &= ~bits[i];
         return 0;
     }
-    case 0x299: { // garage (label) 0x44abc0; a missing garage ends the script's frame (returns -1)
+    case 0x299: { // garage (label) 0x44abc0 (nothing for a missing garage)
         char name[8];
         ReadTextLabel(name, 8);
         short g = FindGarageIndex_la(name);
         if (g < 0)
-            return -1;
+            return 0;
         Func_44abc0_la(g);
         return 0;
     }
@@ -3135,6 +3186,89 @@ char CRunningScript::ProcessCommands800To899(int command) {
         0x488989, 0x4888f0, 0x488954, 0x4868b5,
     };
     switch (command) {
+    case 0x34e: { // condition: slide object (handle) towards (x, y, z) by up to (dx, dy, dz) per axis; true when
+                  // there (or blocked: param 7, collision test, not written yet)
+        CollectParameters(8);
+        char* o = gObjPool_b3->AtHandle(gScriptParams[0]);
+        float* cur = *(char**)(o + 0x14) ? (float*)(*(char**)(o + 0x14) + 0x30) : (float*)(o + 4);
+        float* f = (float*)gScriptParams;
+        float cx = cur[0], cy = cur[1], cz = cur[2];
+        float tx = f[1], ty = f[2], tz = f[3];
+        if (tx == cx && ty == cy && tz == cz) {
+            UpdateCompareFlag(1);
+            return 0;
+        }
+        float nx = tx, ny = ty, nz = tz;
+        float d = cx - tx;
+        if (d < 0.0f) {
+            if (-d > f[4])
+                nx = f[4] + cx;
+        } else if (d > f[4]) {
+            nx = cx - f[4];
+        }
+        d = cy - ty;
+        if (d < 0.0f) {
+            if (f[5] < -d)
+                ny = f[5] + cy;
+        } else if (f[5] < d) {
+            ny = cy - f[5];
+        }
+        d = cz - tz;
+        if (d < 0.0f) {
+            if (f[6] < -d)
+                nz = f[6] + cz;
+        } else if (f[6] < d) {
+            nz = cz - f[6];
+        }
+        if (gScriptParams[7])
+            gta_missing_at(0x487952, "0x34e collision test (0x582350)");
+        typedef void(__thiscall * SetPos)(char*, float, float, float, int);
+        (*(SetPos*)(*(char**)o + 0x38))(o, nx, ny, nz, 0);
+        UpdateCompareFlag(tx == nx && ty == ny && tz == nz);
+        return 0;
+    }
+    case 0x376: { // create a random civilian (x, y, z) -> handle, standing still
+        CollectParameters(3);
+        int model = command;
+        int type = 6;
+        for (unsigned short n = 0; type != 5 && n < 5;) {
+            model = ChooseCivilianModel_376(0, 0, -1, -1, -1, 0, 0, 0, 0);
+            if (*(int*)(gModelInfos_b3[model] + 0x1c))
+                type = *(int*)(gModelInfos_b3[model] + 0x28);
+            n++;
+            if (type == 4)
+                break;
+        }
+        if (!*(int*)(gModelInfos_b3[model] + 0x1c)) {
+            type = *(int*)(gModelInfos_b3[7] + 0x28);
+            model = 7;
+        }
+        void* m = PedNew_376(0x79c);
+        char* ped = m ? (char*)((CCivilianPed_376*)m)->Ctor(type, model) : 0;
+        void* t = TaskNew_376(0x20);
+        if (t)
+            t = ((CTaskStandStill_376*)t)->Ctor(999999, 1, 0, 8.0f);
+        ((CTaskMgr_376*)(*(char**)(ped + 0x47c) + 4))->SetTask(t, 4, 0);
+        ((CPed_376*)ped)->SetCharCreatedBy(2);
+        *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
+        CVector pos;
+        pos.x = *(float*)&gScriptParams[0];
+        pos.y = *(float*)&gScriptParams[1];
+        pos.z = GroundZ_b3(pos.x, pos.y, *(float*)&gScriptParams[2]) + 1.0f;
+        ((CPed_376*)ped)->SetPosn(&pos);
+        ((CPed_376*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
+        ClearSpaceForMissionEntity_b3(&pos, (CEntity*)ped);
+        if (missionCleanup)
+            *(unsigned*)(ped + 0x1c) |= 0x40000;
+        WorldAdd_b3(ped);
+        gPopulationCounts_c7[0]++; // the mission ped count
+        int i = (int)(ped - gPedPool_b3->objects) / 0x7c4;
+        gScriptParams[0] = (i << 8) + gPedPool_b3->flags[i];
+        StoreParameters(1);
+        if (missionCleanup)
+            gMissionCleanup_b3.Add(gScriptParams[0], 2);
+        return 0;
+    }
     case 0x373: // camera directly behind the player
         gCamera_488.SetCameraDirectlyBehindForFollowPed();
         return 0;

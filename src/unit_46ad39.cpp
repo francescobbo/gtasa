@@ -425,6 +425,9 @@ struct CPedLa_46e {
     void Func_5fb2f0(int type, int ammo); // 0x5fb2f0
 };
 extern float gTimeStep_46c; // 0xc0fd50
+float FindGroundZ_c2(float x, float y); // 0x5829f0
+struct CCamera_c2 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
+extern CCamera_c2 gCamera_c2;           // 0xbfc448
 struct CPedPool_46e2 { char* AtHandle(int h); };      // 0x4049e0
 struct CVehPool_46e2 { char* AtHandle(int h); };      // 0x4049b0
 struct CEntPool_46e2 { char* objects; unsigned char* flags; int size; };
@@ -752,6 +755,17 @@ char CRunningScript::ProcessCommands100To199(int command) {
         gScriptParams[0] = GetMinutesToTimeOfDay_46e2((unsigned char)gScriptParams[0], (unsigned char)gScriptParams[1]);
         StoreParameters(1);
         return 0;
+    case 0xc2: { // condition: sphere (x, y, z (ground when <= -100), r) visible to the camera
+        CollectParameters(4);
+        CVector pos;
+        pos.x = *(float*)&gScriptParams[0];
+        pos.y = *(float*)&gScriptParams[1];
+        pos.z = *(float*)&gScriptParams[2];
+        if (pos.z <= -100.0)
+            pos.z = FindGroundZ_c2(pos.x, pos.y);
+        UpdateCompareFlag(gCamera_c2.IsSphereVisible(&pos, *(float*)&gScriptParams[3]));
+        return 0;
+    }
     case 0xc0: // set time of day
         CollectParameters(2);
         SetTimeOfDay_46d((unsigned char)gScriptParams[0], (unsigned char)gScriptParams[1], 0);

@@ -67,6 +67,34 @@ void ResetGameLogicState_4441f0(char keep) {
     *(unsigned short*)(GetPad_444(0) + 0x10e) &= 0xfeff;
 }
 
+extern int  gCurrArea_4442;          // 0xbffbe4
+extern char g_bfc499_4442;           // 0xbfc499
+extern char* gSkipVehicle_9e2350_4442; // 0x9e2350 (0: any)
+char* FindPlayerVehicle_4442(int player, bool remote); // 0x560da0
+char* FindPlayerPed_4442(int player);  // 0x560ee0
+struct CIntel_4442 { void* Func_61d410(); }; // 0x61d410
+// the "skip" prompt may show: outside, in game-logic state 1 or 4, in a car / bike / boat-like vehicle
+// (kinds 9, 0, 1, 2, 10; the given one if set), or in state 4 with the player's intelligence 0x61d410 task
+// 0x444250
+bool Func_444250() {
+    if (gCurrArea_4442 || g_bfc499_4442)
+        return false;
+    int s = gGameLogicState_9e2358;
+    if (s != 1 && s != 4)
+        return false;
+    if (FindPlayerVehicle_4442(-1, false)) {
+        int k = *(int*)(FindPlayerVehicle_4442(-1, false) + 0x594);
+        if (k == 9 || k == 0 || k == 1 || k == 2 || k == 10) {
+            if (!gSkipVehicle_9e2350_4442 || gSkipVehicle_9e2350_4442 == FindPlayerVehicle_4442(-1, false))
+                return true;
+        }
+    }
+    if (gGameLogicState_9e2358 == 4
+        && ((CIntel_4442*)*(char**)(FindPlayerPed_4442(-1) + 0x47c))->Func_61d410())
+        return true;
+    return false;
+}
+
 // 0x444340
 bool Func_444340() {
     if (g_9e2358 == 5) {

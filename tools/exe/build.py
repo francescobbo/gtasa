@@ -67,15 +67,12 @@ MARKS = {0x56b890: "FIRST_FRAME",  # first in-game world render (0x54ecc0, fade 
 # Temporary shims (not decompilation; never in src/): address -> (callee-popped arg bytes, return
 # kind 'v' void / 'i' eax = value / 'f' fldz, value, reason). Each logs "SHIM <addr>" on its first call.
 # SHIMS entries that apply even though src defines the function (force_shims patches our code).
-FORCED_SHIMS = {0x59c440}  # the HUD draw: ~15 of its sub-draws are unwritten; not needed to reach / show the intro
+FORCED_SHIMS = {0x59c440, 0x6337f0}  # the HUD draw: ~15 of its sub-draws are unwritten; not needed to reach / show the intro
 SHIMS = {
+    0x4f0fb0: (4, "i", 0xffff, "TEMPORARY: ped speech context selection (386 b, first hit 119 s in the trace); -1 = nothing said. Wandering population peds reach it early in our run"),
+    0x6337f0: (0, "i", 0, "TEMPORARY, FORCED over our definition: peds at attractors around the player (from 0x633af0 at game start); ours creates one there, the original none before ~118 s (cause not found, see integrator.md) -- the created ped pulls in post-118 s code"),
     0x590490: (0, "v", 0, "menu settings save: would write gta_sa.set into the game prefix, which runs must not touch"),
-    0x5985a0: (0, "v", 0, "HUD: script texts (+0x469980 script rectangles), not needed to load"),
-    0x598790: (0, "v", 0, "HUD: subtitles / big messages, not needed to load"),
-    0x5998d0: (0, "v", 0, "HUD: help box, not needed to load"),
     0x59c440: (0, "v", 0, "TEMPORARY, FORCED over our definition: the HUD draw (radar, texts, help, subtitles...); 15 of its sub-draws are unwritten (0x595890 0x596520 0x5966f0 0x597240 0x597560 0x597b40 0x598c10 0x59a0f0 0x59a7f0 0x59b2f0 0x59f6f0 0x5a2f10 0x444250 0x5512e0)"),
-    0x597b40: (0, "v", 0, "HUD: help message box (text 0xc358c8, 2616 b; from the after-fade HUD 0x59c440), like the other HUD sub-draws not needed to reach the intro"),
-    0x5992a0: (0, "v", 0, "HUD: main HUD (radar, weapon, money), not needed to load"),
     0x4e1900: (4, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
     0x4e0f40: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
     0x50ea00: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),

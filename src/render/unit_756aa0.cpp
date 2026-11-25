@@ -119,6 +119,8 @@ void DrawRect(const CRect& rc, const CRGBA_72f340& c) {
 
 struct CSprite_757ee0 {
     void Func_757ee0(const CRect& rc, const CRGBA_72f340& c);
+    void Func_7580c0(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                     const CRGBA_72f340& c);
     void* texture; // +0x0 (RwTexture: raster at +0)
 };
 
@@ -154,6 +156,19 @@ void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, flo
 // 0x757ee0
 void CSprite_757ee0::Func_757ee0(const CRect& rc, const CRGBA_72f340& c) {
     SetSpriteVertices(rc, c, c, c, c);
+    SetRenderState(1, texture ? *(unsigned*)texture : 0);
+    Im2DRenderPrimitive(5, gSpriteVerts, 4);
+    SetRenderState(1, 0);
+}
+// quad vertices from four corners (colours per corner)
+void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                            const CRGBA_72f340& c1, const CRGBA_72f340& c2, const CRGBA_72f340& c3,
+                            const CRGBA_72f340& c4); // 0x756d00
+// textured quad from four corners
+// 0x7580c0
+void CSprite_757ee0::Func_7580c0(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                                 const CRGBA_72f340& c) {
+    SetQuadVertices_756d00(x1, y1, x2, y2, x3, y3, x4, y4, c, c, c, c);
     SetRenderState(1, texture ? *(unsigned*)texture : 0);
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     SetRenderState(1, 0);

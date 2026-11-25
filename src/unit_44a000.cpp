@@ -3663,6 +3663,19 @@ int Func_458cd0(int a0) {
 // 0x458cf0
 void CUnk_4437ab_2::Func_458cf0(unsigned char a0) { field_40_b23 = a0; }
 
+// a pickup's position (shorts at +0x10, 1/8 units)
+struct CPickupPos_458 {
+    CVector* GetPosn(CVector* out);
+};
+// 0x458d50
+CVector* CPickupPos_458::GetPosn(CVector* out) {
+    short* p = (short*)((char*)this + 0x10);
+    out->x = (float)p[0] * 0.125f;
+    out->y = (float)p[1] * 0.125f;
+    out->z = (float)p[2] * 0.125f;
+    return out;
+}
+
 // 0x458da0
 float CUnk_4437ab_2::Func_458da0() { return field_10 * 0.125; }
 

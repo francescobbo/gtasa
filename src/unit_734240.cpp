@@ -1292,6 +1292,17 @@ void PrintString_738180(float x, float y, const char* s) {
     ProcessString_737b90(1, x, y, s);
 }
 
+// the string printed with its last line at y (y raised by the line count times the line height, and
+// for slanted text 0xcd2044 the slant at x)
+// 0x738290
+void PrintStringFromBottom_738290(float x, float y, const char* s) {
+    short n = (short)ProcessString_737b90(0, x, y, s);
+    float yy = (float)(y - n * (gFontScaleY + gFontScaleY + 32.0 * gFontScaleY * 0.5));
+    if (gFont_cd2044 != 0.0f)
+        yy = yy - ((gFont_cd2048 - x) * gFont_cd2044 + gFont_cd204c);
+    PrintString_738180(x, yy, s);
+}
+
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
