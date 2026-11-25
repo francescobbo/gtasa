@@ -334,6 +334,11 @@ struct CPool_483 {
     int size;
 };
 extern CPool_483* gPedPool_483;     // 0xc018a8
+extern char gUsedObjects_abc4e0[][0x1c];     // 0xabc4e0: name (0x18), model id
+float FindGroundZFor2DCoord_492(float x, float y); // 0x5829f0
+int GetActualPickupIndex_492(int handle);          // 0x4596a0 (result unused here, as in the original)
+int GenerateNewPickup_492(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
+                          bool forced, const char* name); // 0x45b650
 extern char gPlayers_483[2][0x190]; // 0xc100d0
 // commands 500-599; written lazily: a command not written yet stops at its original case label
 // 0x483770
@@ -358,6 +363,19 @@ char CRunningScript::ProcessCommands500To599(int command) {
         CollectParameters(1);
         int i = (*(char**)gPlayers_483[gScriptParams[0]] - gPedPool_483->objects) / 0x7c4;
         gScriptParams[0] = (i << 8) + gPedPool_483->flags[i];
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x213: { // create pickup (model, type, x, y, z); a negative model is a used object; stores its handle
+        CollectParameters(5);
+        int model = gScriptParams[0];
+        if (model < 0)
+            model = *(int*)(gUsedObjects_abc4e0[-model] + 0x18);
+        float x = *(float*)&gScriptParams[2], y = *(float*)&gScriptParams[3], z = *(float*)&gScriptParams[4];
+        if (z <= -100.0)
+            z = FindGroundZFor2DCoord_492(x, y) + 0.5;
+        GetActualPickupIndex_492(PeekIntParam());
+        gScriptParams[0] = GenerateNewPickup_492(x, y, z, (short)model, (unsigned char)gScriptParams[1], 0, 0, false, 0);
         StoreParameters(1);
         return 0;
     }

@@ -303,6 +303,78 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     gSoundManager_bf2278.RequestNewSound(TEMPSOUND);
 }
 
+// a weapon reload (bank 0x8f in slot 5): up to two sounds at a delay by event, then a bank 0 one later
+// 0x4ed120
+void CAEPedAudioEntity::Func_4ed120(int ev) {
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5)) {
+        if (gAudioEngine_4ed.Func_512dd0())
+            return;
+        gAudioHardware_bd6f60.LoadSoundBank(0x8f, 5);
+        return;
+    }
+    float vol = (float)g_c5d0fc[ev];
+    unsigned t = gTimeInMs_4ed;
+    unsigned t3 = gTimeInMs_4ed;
+    int s1 = -1, s2 = -1;
+    bool any = true;
+    switch (ev) {
+    case 69:
+        s1 = 0x3a;
+        s2 = (unsigned short)Func_4e4240(0x28, 0x2b);
+        t += 500;
+        t3 += 0x855;
+        break;
+    case 70:
+        s1 = 0x32;
+        s2 = (unsigned short)Func_4e4240(0x24, 0x27);
+        t += 0x3a5;
+        t3 += 0xa49;
+        break;
+    case 71:
+        s2 = (unsigned short)Func_4e4240(0x28, 0x2b);
+        t += 0x384;
+        t3 += 0xaf0;
+        break;
+    case 72:
+        s1 = 0x3a;
+        s2 = (unsigned short)Func_4e4240(0x28, 0x2b);
+        t += 0x21;
+        t3 += 0x16e;
+        break;
+    case 73:
+        s2 = (unsigned short)Func_4e4240(0x24, 0x27);
+        t += 0x10a;
+        t3 += 0x341;
+        break;
+    default:
+        any = false;
+    }
+    if (any) {
+        for (int i = 0; i < 2; i++) {
+            int sfx = i == 0 ? s1 : s2;
+            if (i == 0 ? sfx < 0 : (short)sfx < 0)
+                continue;
+            CVector* pos = PedPos_4ec(PED);
+            TEMPSOUND->Initialise(5, (short)sfx, this, pos->x, pos->y, pos->z, vol, 2.0f, 0.0f, 1.0f, false, 0x84,
+                                  0.0f, 0);
+            TEMPSOUND->Func_4fb6d0(PED);
+            *(int*)((char*)this + 0x14) = ev;
+            *(float*)((char*)this + 0x18) = (float)t;
+            gSoundManager_bf2278.RequestNewSound(TEMPSOUND);
+        }
+    }
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0, 0x29)) {
+        gAudioHardware_bd6f60.LoadSoundBank(0, 0x29);
+        return;
+    }
+    CVector* pos = PedPos_4ec(PED);
+    TEMPSOUND->Initialise(0x29, 0, this, pos->x, pos->y, pos->z, vol, 2.0f, 0.0f, 1.0f, false, 0x84, 0.0f, 0);
+    TEMPSOUND->Func_4fb6d0(PED);
+    *(int*)((char*)this + 0x14) = ev;
+    *(float*)((char*)this + 0x18) = (float)t3;
+    gSoundManager_bf2278.RequestNewSound(TEMPSOUND);
+}
+
 // the next of five sounds in turn (counter at +0x7e)
 // 0x4ed480
 void CAEPedAudioEntity::Func_4ed480(int ev) {

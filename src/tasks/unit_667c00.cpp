@@ -26,7 +26,7 @@ CTaskComplexDrivePointRoute::~CTaskComplexDrivePointRoute() {
 // 0x6682d0
 CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute(field_c, field_10, field_14, field_18, field_1c, field_20, field_24); }
 // ---- 0x669290 CTaskSimpleCarDrive::Vfunc7 (process)
-bool Func_513160_669();                        // 0x513160 (0x4f3850 on 0x93b9e0: its byte +6; the definition returns void, sic)
+char Func_513160_669();                        // 0x513160 (0x4f3850 on 0x93b9e0: its byte +6)
 extern CUpsideDownCheck_669 gUpsideDown_ac029c_669; // 0xac029c
 struct CIkMgr_669 { bool Func_635f30(CPed* ped); void Func_636020(CPed* ped, int t); }; // 0x635f30, 0x636020
 extern CIkMgr_669 gIkMgr_ca21e0_669;           // 0xca21e0
@@ -90,7 +90,7 @@ static bool PadIdle_669(char* pad) {
 bool CTaskSimpleCarDrive::Vfunc7(void* p) {
     CPed* ped = (CPed*)p;
     CReferenced** veh = &field_8;
-    bool audio = false;
+    char audio = 0;
     if (*veh && !*(int*)((char*)*veh + 0x594))
         audio = Func_513160_669();
     if ((field_5c & 4) && (ped->field_46c & 0x100) && ped->field_58c && (CReferenced*)ped->field_58c != *veh) {

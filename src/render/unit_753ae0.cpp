@@ -286,3 +286,49 @@ void* CSprite_7569f0::SetAddressing(int mode) {
     *f = (((m << 4) | m) << 8) | (*f & 0xffff00ff);
     return texture;
 }
+
+extern float g_ced220; // 0xced220 (screen rhw)
+static inline unsigned Rgba_754(const unsigned char* c) { return (((unsigned)c[3] << 8 | c[0]) << 8 | c[1]) << 8 | c[2]; }
+// a screen quad on rect (left, bottom, right, top) with a colour per corner (rgba bytes)
+// 0x754ff0
+void SetVertices_754ff0(CIm2DVertex* v, float* r, unsigned char* c1, unsigned char* c2, unsigned char* c3,
+                        unsigned char* c4) {
+    float z = g_ced228, rhw = g_ced220;
+    v[0].x = r[0]; v[0].y = r[3]; v[0].z = z; v[0].rhw = rhw; v[0].u = 0.0f; v[0].v = 0.0f; v[0].color = Rgba_754(c3);
+    v[1].x = r[2]; v[1].y = r[3]; v[1].z = z; v[1].rhw = rhw; v[1].u = 1.0f; v[1].v = 0.0f; v[1].color = Rgba_754(c4);
+    v[2].x = r[2]; v[2].y = r[1]; v[2].z = z; v[2].rhw = rhw; v[2].u = 1.0f; v[2].v = 1.0f; v[2].color = Rgba_754(c2);
+    v[3].x = r[0]; v[3].y = r[1]; v[3].z = z; v[3].rhw = rhw; v[3].u = 0.0f; v[3].v = 1.0f; v[3].color = Rgba_754(c1);
+}
+
+void FlushSpriteBatch_753ae0();
+// buffers a screen sprite centred on (x y), half size (w h), colour rgba scaled by intensity / 256 and
+// alpha a; the batch is rendered when 0x180 sprites are buffered
+// 0x7564f0
+void RenderBufferedSprite2D_7564f0(float x, float y, float w, float h, unsigned char* rgba, short intensity,
+                                   unsigned char a) {
+    int n = gBatchCount_d0baa8;
+    int k = intensity;
+    gBatchFlag_d0baac = 1;
+    float r[4];
+    r[0] = x - w;
+    r[3] = y - h;
+    r[2] = x + w;
+    r[1] = y + h;
+    unsigned char c[4];
+    c[0] = (unsigned char)(rgba[0] * k >> 8);
+    c[1] = (unsigned char)(rgba[1] * k >> 8);
+    c[2] = (unsigned char)(rgba[2] * k >> 8);
+    c[3] = a;
+    SetVertices_754ff0(&gQuadVerts_d012a8[n * 4], r, c, c, c, c);
+    short b = (short)n * 4;
+    unsigned short* i = &gQuadIdx_ced2a8[n * 6];
+    i[1] = b + 1;
+    i[3] = b + 3;
+    gBatchCount_d0baa8 = n + 1;
+    i[0] = b;
+    i[2] = b + 2;
+    i[4] = b;
+    i[5] = b + 2;
+    if (n + 1 > 0x17f)
+        FlushSpriteBatch_753ae0();
+}

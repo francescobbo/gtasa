@@ -1509,7 +1509,6 @@ int CPed::GiveWeapon(int type, int ammo, int unused) {
 #undef W
 }
 
-char* Func_626c50_602();  // 0x626c50 (+0x153 tested)
 // entering a vehicle (player data +0x34 |= 0x800): a player may keep a drive-by weapon (slot 4 types
 // 0x1c/0x20, 0x1d unless a0 is 1; else with a0 1 the slot 2 one); the others drop the held clump
 // 0x602760
@@ -1519,7 +1518,7 @@ void CPed::Func_602760(int a0) {
     if (field_70c != 0x37)
         return;
     int slot;
-    if ((m_pedType == 0 || m_pedType == 1) && Func_626c50_602()[0x153]) {
+    if ((m_pedType == 0 || m_pedType == 1) && ((CPlayerPed*)this)->Func_626c50()[0x153]) {
         int t = m_weapons[4].type;
         if (t == 0x1c || t == 0x20 || (a0 != 1 && t == 0x1d)) {
             if (m_weapons[4].total > 0) {

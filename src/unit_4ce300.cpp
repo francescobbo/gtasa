@@ -75,6 +75,7 @@ public:
     void Func_4cefb0(int); // 0x4cefb0
     void Func_4cf4c0(int); // 0x4cf4c0
     void Func_4d1040(int); // 0x4d1040
+    int Func_4d13b0(int clump); // 0x4d13b0
     void Vfunc16(int);
     void Vfunc8(); // 0x4d0ef0
     char pad_4[0x18];
@@ -1155,6 +1156,31 @@ void CPedModelInfo::Func_4d1040(int clump) {
     col->SetBox(mn, mx);
     col->b[0x28] = 0;
     field_34 = (int)col;
+}
+
+// the hit col model (made first if missing) moved to the clump's current skinned pose: sphere
+// centres from the bones, bound sphere and box around the spine (bone 3)
+// 0x4d13b0
+int CPedModelInfo::Func_4d13b0(int clump) {
+    if (!field_34)
+        Func_4d1040(clump);
+    char* data = *(char**)((char*)field_34 + 0x2c);
+    void* h = GetAnimHierarchyFromSkinClump_4d1((void*)clump);
+    for (int i = 0; i < 12; i++) {
+        CPedHitSphere_4d1& e = gPedHitSpheres_9162f4[i];
+        CVector p = {e.x, e.y, e.z};
+        int idx = RpHAnimIDGetIndex_4d1(h, e.bone);
+        RwV3dTransformPoints_4d1(&p, &p, 1, (float*)(RpHAnimHierarchyGetMatrixArray_4d1(h) + idx * 0x40));
+        *(CVector*)(*(char**)(data + 8) + i * 0x14) = p;
+    }
+    CVector c = {0.0f, 0.0f, 0.0f};
+    int idx = RpHAnimIDGetIndex_4d1(h, 3);
+    RwV3dTransformPoints_4d1(&c, &c, 1, (float*)(RpHAnimHierarchyGetMatrixArray_4d1(h) + idx * 0x40));
+    ((CColSphere_4d1*)((char*)field_34 + 0x18))->Set(1.5f, c);
+    CVector mx = {(float)(c.x + 1.2000000476837158), (float)(c.y + 1.2000000476837158), (float)(c.z + 1.2000000476837158)};
+    CVector mn = {(float)(c.x - 1.2000000476837158), (float)(c.y - 1.2000000476837158), (float)(c.z - 1.2000000476837158)};
+    ((CColModel_4d1*)field_34)->SetBox(mn, mx);
+    return field_34;
 }
 
 // searches the frame tree for the frame with hierarchy id data[0], stored in data[1]

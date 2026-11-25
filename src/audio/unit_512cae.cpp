@@ -235,7 +235,7 @@ void CUnk_512cae::Func_513120(int a0, float a1) { g_93b9e0.Func_4f37c0(a0, a1); 
 bool Func_513150() { return g_93b9e0.Func_4f3830(); }
 
 // 0x513160
-void Func_513160() { g_93b9e0.Func_4f3850(); }
+char Func_513160() { return g_93b9e0.Func_4f3850(); }
 
 // 0x513170
 bool CAudioEngine_513170::Func_513170() { return ((CFrontendAudio_4e8010*)((char*)this + 0xb4))->Func_4e8010(); }

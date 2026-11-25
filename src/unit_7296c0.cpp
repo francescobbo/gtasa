@@ -1636,7 +1636,7 @@ extern char* gRwEngineInstance_72f;          // 0xd23664
 bool CalcScreenCoors_72f(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
 void DrawSpriteRotated_72f(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                            unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
-void RenderBufferedSprite2D_72f(float x, float y, float w, float h, unsigned char* rgba, int intensity,
+void RenderBufferedSprite2D_72f(float x, float y, float w, float h, unsigned char* rgba, short intensity,
                                 unsigned char a); // 0x7564f0
 void FlushSpriteBatch_72f();                 // 0x753ae0
 bool ProcessLineOfSight_72f(CVector* a, CVector* b, void* cp, void** hit, bool bld, bool veh, bool peds, bool obj,

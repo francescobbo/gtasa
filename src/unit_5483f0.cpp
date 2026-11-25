@@ -1228,6 +1228,27 @@ bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a) {
     return true;
 }
 
+void Func_7612a0();                  // 0x7612a0
+struct CCamera_54db { void Func_5b1db0(); }; // 0x5b1db0
+extern CCamera_54db gCamMats_bfce4c;  // 0xbfce4c
+void Func_72c930();                  // 0x72c930
+extern char gClearColour_bfff40[4];  // 0xbfff40
+// begins the 3d frame (the colours are unused): view window from the fov, cleared to 0xbfff40
+// 0x54db10
+bool Func_54db10(char, char, char, char, char, char, short) {
+    float t = (float)(gField_94cc04 * 0.008726646192371845);
+    Func_734240();
+    Func_763d50(gp_ca3da8, 0, (float)tan(t), g_ccef30);
+    Func_766fe0(gp_ca3da8);
+    RwCameraClear_822b50(gp_ca3da8, gClearColour_bfff40, 6);
+    if (!Func_6372a0(gp_ca3da8))
+        return false;
+    Func_7612a0();
+    gCamMats_bfce4c.Func_5b1db0();
+    Func_72c930();
+    return true;
+}
+
 // 0x54dbc0
 void Func_54dbc0() {
     Func_541b70();
@@ -2333,6 +2354,10 @@ bool CStruct_c007e8::Func_551c10() {
 // Pad reset: zeroes the record (field by field in the original) except +0x108 (only with b),
 // +0x10e and +0x119..+0x11f (only with a); also the three CClass_c00050 globals and 7-byte groups.
 // Behaviourally equal, not matched.
+extern int g_c00a98_551; // 0xc00a98 a counter
+// 0x551d80
+void Func_551d80() { g_c00a98_551++; }
+
 // 0x5524d0
 void CStruct_c007e8::Clear(bool a, bool b) {
     memset(data, 0, 0x108);

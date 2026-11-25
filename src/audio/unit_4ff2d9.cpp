@@ -2610,6 +2610,54 @@ void CAEVehicleAudioEntity::Func_50bf60(char* params) {
 }
 
 
+extern float g_93c2a8; // 0x93c2a8
+extern float g_93c2b0; // 0x93c2b0
+extern float g_93c58c[]; // 0x93c58c (4-point curve)
+extern float g_bfb02c; // 0xbfb02c
+
+// the player's train brakes (engine twin loop, bank 0x28 sfx 0): by the pad's brake (accelerate when reversing)
+// while moving, while +0x5b8 bit 3 and not +0x5b9 bit 0
+// 0x50c650
+void CAEVehicleAudioEntity::Func_50c650(char* params) {
+    CPad_50c* pad = GetPad_50c(0);
+    char* v = VP(char*, 0x10);
+    float sp = (v[0x5b9] & 1) ? 0.0f : *(float*)(v + 0x5a4);
+    if (!(v[0x5b8] & 0x40))
+        sp = -sp;
+    float f = fabsf(sp);
+    if (1.0f < f)
+        f = 1.0f;
+    if (f < 0.0)
+        f = 0.0f;
+    float g = 0.0f; // sic: left unset in the original when the vehicle's status (+0x36) is not 0
+    if (((unsigned char)v[0x36] & 0xf8) == 0) {
+        if (0.001f > fabsf(sp)) {
+            g = 0.0f;
+            pad->Func_550e10();
+            pad->Func_550a90();
+        } else if (0.0f < sp) {
+            g = (float)pad->Func_550a90();
+            pad->Func_550e10();
+        } else {
+            pad->Func_550a90();
+            g = (float)pad->Func_550e10();
+        }
+    }
+    if ((v[0x5b9] & 1) || !(v[0x5b8] & 8)) {
+        Func_5062c0(-1, 1.0f, -100.0f);
+        return;
+    }
+    float speed = g_bfb02c * f + g_93c2b0;
+    float k = Func_4e43e0(f, 4, g_93c58c);
+    float x = k * (float)(g / 255.0);
+    if (x < -100.0) {
+        Func_5062c0(-1, speed, -100.0f);
+        return;
+    }
+    Func_5062c0(0, speed, (float)(Func_4e44b0(x) * 20.0 + g_93c2a8));
+}
+
+
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_93bd5c; // 0x93bd5c
