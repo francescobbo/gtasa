@@ -1177,3 +1177,20 @@ CArray32_541bb0::CArray32_541bb0(int cap) {
     owns = true;
 }
 
+
+struct CDirEntry_541 { int data[8]; };
+struct CArray32b_541 {
+    void Add(const CDirEntry_541* e);
+    CDirEntry_541* data;
+    int capacity;
+    int count;
+};
+// 0x541c30
+void CArray32b_541::Add(const CDirEntry_541* e) {
+    if (count < capacity) {
+        data[count++] = *e;
+        return;
+    }
+    printf("Too many objects without modelinfo structures\n");
+}
+

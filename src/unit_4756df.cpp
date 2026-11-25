@@ -155,12 +155,29 @@ int CUnk_4756df_3::Func_475e50() {
     return 0;
 }
 
+// Script streaming info at 0xabf4d0: 0x52 entries of 0x20 (+8 name), +0xa40, count +0xa44.
+struct CStreamedScripts_475 {
+    int  RegisterScript(const char* name);
+};
+
 // 0x475e90
 void CUnk_4756df_5::Func_475e90() {
     int i;
     for (i = 0; i < 82; i++) {
         field_4[i].field_0 = 0;
     }
+}
+
+// next script slot gets the name; returns its index
+// 0x475eb0
+int CStreamedScripts_475::RegisterScript(const char* name) {
+    char* p = (char*)this;
+    unsigned short& n = *(unsigned short*)(p + 0xa44);
+    char* d = p + n * 0x20 + 8;
+    while ((*d++ = *name++) != 0)
+        ;
+    n++;
+    return n - 1;
 }
 
 // 0x475f40

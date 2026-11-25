@@ -1,3 +1,4 @@
+#include <stdio.h>
 // Unit around 0x44ac20. is byte +0x4d of entry i (216-byte records at 0x9e3ac0) zero?
 // Note: `return f == 0;` does NOT match (MSVC emits xor/cmp reg); if/return does.
 class SUnk_9e3b0c;
@@ -581,6 +582,22 @@ extern CEntry_45e7f0 gEntries_9f5284[475]; // 0x9f5284
 extern int g_9f50d0[4];  // 0x9f50d0
 extern int g_9f50f0[4];  // 0x9f50f0
 extern int g_9f5200[32]; // 0x9f5200
+
+struct CCarRec_9f5280 { int number; int data; int pad[2]; };
+extern CCarRec_9f5280 gCarRecs_9f5280[]; // 0x9f5280
+extern int gNumCarRecs_9f7030;           // 0x9f7030
+// registers carrec<n>.rrr; returns its index
+// 0x45e5b0
+int RegisterCarRecording_45e5b0(const char* name) {
+    int n = 0x352;
+    if (!sscanf(name, "carrec%d", &n))
+        sscanf(name, "CARREC%d", &n);
+    int i = gNumCarRecs_9f7030;
+    gCarRecs_9f5280[i].number = n;
+    gCarRecs_9f5280[i].data = 0;
+    gNumCarRecs_9f7030 = i + 1;
+    return i;
+}
 
 // 0x45e7f0
 void Func_45e7f0() {

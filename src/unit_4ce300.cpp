@@ -380,6 +380,8 @@ struct CModelInfoSlot_4cea20 {
     CModelInfoSlot_4cea20();
     void SetTexDictionary(const char* name);    // 0x4ceb30
     void SetColModel(void* col, bool owns);     // 0x4cebb0
+    void Add2dEffect(void* fx);                 // 0x4ced30
+    void SetupVehicleUpgradeFlags(const char* name); // 0x4ce530
     void* const* vtbl; // +0x0
     int   field_4;
     short field_8;     // +0x8: 0
@@ -644,4 +646,88 @@ CPedModelInfoSlot* AddPedModel_4d0a10(int id) {
     ((CBaseModelInfo*)m)->Vfunc6();
     g_b12818[id] = (int)m;
     return m;
+}
+
+extern int g_b26098_4cf; // 0xb26098: last model found
+// model info by name (searched up from the last hit, then down); index in *id
+// 0x4cf9a0
+CBaseModelInfo* GetModelInfoByName_4cf9a0(const char* name, int* id) {
+    unsigned key = HashKeyUpper_4ce(name);
+    int i;
+    for (i = g_b26098_4cf; i < 20000; i++) {
+        int* m = (int*)g_b12818[i];
+        if (m && (unsigned)m[1] == key)
+            goto found;
+    }
+    for (i = g_b26098_4cf; i >= 0; i--) {
+        int* m = (int*)g_b12818[i];
+        if (m && (unsigned)m[1] == key)
+            goto found;
+    }
+    return 0;
+found:
+    if (id)
+        *id = i;
+    g_b26098_4cf = i;
+    return (CBaseModelInfo*)g_b12818[i];
+}
+
+// 2d effects are kept in one store (0xbc3a20: count, then 0x40-byte effects); a model refers to its
+// first one (+0xe) and counts them (+0xd)
+// 0x4ced30
+void CModelInfoSlot_4cea20::Add2dEffect(void* fx) {
+    if (*(short*)((char*)this + 0xe) < 0) {
+        *(short*)((char*)this + 0xe) = (short)(((char*)fx - (char*)Func_4cfac0()) - 4 >> 6);
+        *((char*)this + 0xd) = 1;
+        return;
+    }
+    (*((char*)this + 0xd))++;
+}
+
+// model id by name into *id (0 when there is no such model)
+// 0x4cfa50
+void GetModelId_4cfa50(const char* name, short* id) {
+    int i = 0;
+    GetModelInfoByName_4cf9a0(name, &i);
+    if (id)
+        *id = (short)i;
+}
+
+struct CUpgradeName_4ce { const char* prefix; int id; };
+// vehicle upgrade part flags (+0x12) from the model name prefix: 0x8000 | slot << 10 for parts, and
+// 0x8100 | slot << 10 for the second list (chassis, wheels, exhausts, bumpers, misc)
+// 0x4ce530
+void CModelInfoSlot_4cea20::SetupVehicleUpgradeFlags(const char* name) {
+    unsigned short& f = *(unsigned short*)((char*)this + 0x12);
+    if (f & 0x8000)
+        return;
+    static const CUpgradeName_4ce parts[] = {{"bnt_", 0}, {"bntl_", 1}, {"bntr_", 2}, {"spl_", 6}, {"wg_l_", 8},
+                                             {"wg_r_", 9}, {"fbb_", 10}, {"bbb_", 11}, {"lgt_", 12}, {"rf_", 14},
+                                             {"nto_", 15}, {"hydralics", 16}, {"stereo", 17}, {0, 0}};
+    static const CUpgradeName_4ce others[] = {{"chss_", 1}, {"wheel_", 2}, {"exh_", 0x13}, {"fbmp_", 12},
+                                              {"rbmp_", 13}, {"misc_a_", 0x14}, {"misc_b_", 0x15},
+                                              {"misc_c_", 0x16}, {0, 0}};
+    f &= 0xff;
+    for (int i = 0; parts[i].prefix; i++)
+        if (!strncmp(parts[i].prefix, name, strlen(parts[i].prefix))) {
+            f |= (unsigned short)((parts[i].id | 0xffe0) << 10);
+            return;
+        }
+    for (int i = 0; others[i].prefix; i++)
+        if (!strncmp(others[i].prefix, name, strlen(others[i].prefix))) {
+            f |= (unsigned short)(others[i].id << 10 | 0x8100);
+            return;
+        }
+}
+
+// model info by name within the id range [minId, maxId]
+// 0x4cfa80
+CBaseModelInfo* GetModelInfoInRange_4cfa80(const char* name, int minId, int maxId) {
+    unsigned key = HashKeyUpper_4ce(name);
+    for (int i = minId; i <= maxId; i++) {
+        int* m = (int*)g_b12818[i];
+        if (m && (unsigned)m[1] == key)
+            return (CBaseModelInfo*)m;
+    }
+    return 0;
 }

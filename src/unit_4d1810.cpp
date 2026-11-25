@@ -5,6 +5,7 @@
 class CUnk_4d1810_3;
 int Func_763c00(int); // 0x763c00
 #include <string.h>
+#include <ctype.h>
 int Func_4ddac0(int); // 0x4ddac0
 #include <new>
 void Func_766fb0(CUnk_4d1810_3*, int); // 0x766fb0
@@ -33,6 +34,7 @@ public:
     void Vfunc6();
     void Vfunc13();
     void Vfunc12(int a0);
+    void AddRemap(short txd);
     char pad_4[0x38];
     int field_3c; // +0x3c
     char pad_40[0x8];
@@ -161,6 +163,26 @@ int Func_4d1ed0(int a0, CUnk_4d1810_3* p1) {
     return a0;
 }
 
+extern short gWheelUpgradeCount_bc5bb0[4];   // 0xbc5bb0
+extern short gWheelUpgrades_bc5b38[4][15];   // 0xbc5b38
+// one of four remap txd slots (+0x2fa) of a vehicle model
+// 0x4d29b0
+void CVehicleModelInfo::AddRemap(short txd) {
+    short* r = (short*)((char*)this + 0x2fa);
+    int i;
+    for (i = 0; r[i] != -1 && i < 4; i++)
+        ;
+    r[i] = txd;
+}
+
+// adds a wheel model to an upgrade class
+// 0x4d29e0
+void AddWheelUpgrade_4d29e0(int cls, short model) {
+    short n = gWheelUpgradeCount_bc5bb0[cls];
+    gWheelUpgrades_bc5b38[cls][n] = model;
+    gWheelUpgradeCount_bc5bb0[cls] = n + 1;
+}
+
 // 0x4d2a20
 int Func_4d2a20(int a0) { return g_bc5bb0[a0]; }
 
@@ -169,6 +191,26 @@ int Func_4d2a30(int a0, int a1) { return g_bc5b38[(a0 << 4) - a0 + a1]; }
 
 // 0x4d2a50
 void Func_4d2a50() {}
+
+int   FindTxdSlot(const char* name); // 0x765ea0
+void  PushCurrentTxd();              // 0x765cd0
+void  PopCurrentTxd();               // 0x765ce0
+void  SetCurrentTxd(int slot);       // 0x766020
+void* RwTextureRead_4d2(const char* name, const char* mask); // 0x828300 (RenderWare)
+extern char* gVehicleEnvMap_bc5b2c;  // 0xbc5b2c: the "white" texture
+// the "white" texture from the particle txd (vehicle rendering)
+// 0x4d2a60
+void Func_4d2a60() {
+    int slot = FindTxdSlot("particle");
+    PushCurrentTxd();
+    SetCurrentTxd(slot);
+    if (!gVehicleEnvMap_bc5b2c) {
+        gVehicleEnvMap_bc5b2c = (char*)RwTextureRead_4d2("white", 0);
+        gVehicleEnvMap_bc5b2c[0x10] = 0x40;
+        gVehicleEnvMap_bc5b2c[0x50] = 2;
+    }
+    PopCurrentTxd();
+}
 
 // 0x4d2ab0
 void Func_4d2ab0() {
@@ -213,6 +255,26 @@ void CUnk_4d1810_4::Func_4d30a0(int a0, char a1) { field_4[a0].id = a1; }
 
 // 0x4d31a0
 int Func_4d31a0(int a0, int a1) { Func_8255d0(a0, 0x4d31a0, a1); Func_825a10(a0, 0x4d1980, a1); Func_824db0(a0); return a0; }
+
+struct CModelVirt_4d3 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual char GetModelType(); }; // slot 4 (+0x10)
+CBaseModelInfo* GetModelInfoInRange_4cfa80(const char* name, int minId, int maxId); // 0x4cfa80
+// a vehicle remap txd ("<vehicle><digits>"): registered with the vehicle model of that name
+// 0x4d36b0
+void AddVehicleRemapTxd_4d36b0(const char* txdName, int slot) {
+    int n = (int)strlen(txdName);
+    if (!isdigit((unsigned char)txdName[n - 1]))
+        return;
+    int i = n - 2;
+    while (isdigit((unsigned char)txdName[i]))
+        i--;
+    char base[24];
+    strncpy(base, txdName, i + 1);
+    base[i + 1] = 0;
+    CBaseModelInfo* m = GetModelInfoInRange_4cfa80(base, 400, 0x276);
+    if (m && ((CModelVirt_4d3*)m)->GetModelType() == 6)
+        ((CVehicleModelInfo*)m)->AddRemap((short)slot);
+}
 
 // 0x4d3750
 CUnk_4d1810* Func_4d3750(CUnk_4d1810* p0, int a1) { Func_780f80(p0->field_18, 0x4d2b20, a1); return p0; }

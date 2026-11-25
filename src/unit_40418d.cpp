@@ -61,6 +61,17 @@ struct CIplPool_405a00 : ObjectPool<CIplDef_405> {
     CIplPool_405a00(int n, const char* name); // 0x405a00
     bool ownsArrays; // +0x10
 };
+extern CIplPool_405a00* gIplPool_95bbbc_404; // 0x95bbbc
+// IPL slot by name (-1 if none)
+// 0x404ba0
+int FindIplSlot_404ba0(const char* name) {
+    CIplPool_405a00* p = gIplPool_95bbbc_404;
+    for (int i = 0; i < p->size; i++)
+        if (!p->flags[i].free && &p->objects[i] && !_stricmp(name, p->objects[i].name))
+            return i;
+    return -1;
+}
+
 // 0x405a00
 CIplPool_405a00::CIplPool_405a00(int n, const char*) {
     objects = (CIplDef_405*)operator new[](n * 0x34);
@@ -133,6 +144,25 @@ void Func_405f90() {
 // 0x4063e0
 DWORD GetFileSizeSlot0() { return GetFileSize(g_fileHandles[0], NULL); }
 
+// waits for the channel's read; returns its status (0 ok, 0xfe error)
+// 0x4064e0
+unsigned CdStreamSync_4064e0(int ch) {
+    CStreamChannel* c = &gp_95bbf4[ch];
+    if (gField_95bbdc) {
+        if (c->count) {
+            c->waiting = 1;
+            WaitForSingleObject(c->hSync, INFINITE);
+        }
+        c->busy = 0;
+        return c->status;
+    }
+    if (gField_95bbe0 && c->hFile) {
+        DWORD n;
+        return GetOverlappedResult(c->hFile, &gp_95bbf4[ch].ov, &n, TRUE) == 1 ? 0 : 0xfe;
+    }
+    return 0;
+}
+
 // Reader thread ("CdStream" semaphore, see 0x4069d0): takes queued channels off the ring and reads
 // them (overlapped + wait, or blocking), then releases the channel's sync semaphore if waited for.
 // 0x4065f0
@@ -194,6 +224,9 @@ void SyncAllChannels() {
     gField_95bc88 = 0;
 }
 
+// streaming image (IMG) list: 8 slots of 0x30 (name, flag +0x28, file handle +0x2c)
+struct CImgSlot_408 { char name[0x28]; char used; char pad[3]; int handle; };
+extern CImgSlot_408 gImgs_95c4d0[8]; // 0x95c4d0
 // Opens name (read, shared, OPEN_EXISTING, g_fileFlags | FILE_FLAG_RANDOM_ACCESS | READONLY) in
 // the first free slot, keeps a copy of the name; returns slot << 24 (the id CloseFileById takes),
 // 0 on failure. Second argument unused. No check for a full table (sic).
@@ -331,6 +364,79 @@ struct CBox_40ffa0 {
     void Set(const CVector_40ffa0& mn, const CVector_40ffa0& mx);
     CVector_40ffa0 min, max; // +0x0, +0xc
 };
+int OpenFileSlot(const char* name, int unused); // 0x4068d0
+// Streaming info (0x14 bytes per model id, 26316 at 0x95c8a0): list links next +0 / prev +2, next on cd +4,
+// flags +6, img +7, cd offset +8, cd size +0xc, load state +0x10.
+struct CStreamingInfo_407 {
+    void Init();
+    void AddToList(CStreamingInfo_407* head);  // 0x407660
+    bool GetCdPosnAndSize(int* pos, int* size); // 0x407780
+    void SetCdPosnAndSize(int pos, int size);   // 0x4077c0
+    short next, prev, nextOnCd;
+    unsigned char flags, img;
+    int cdOffset, cdSize;
+    unsigned char loadState;
+    char pad[3];
+};
+extern int gImgHandles_95c4fc_407[]; // 0x95c4fc: 0x30-byte image slots, handle at +0x2c
+void RequestModel_408b00(int id, int flags); // 0x408b00
+// 0x4072a0
+void RequestTxd_4072a0(int slot, int flags) { RequestModel_408b00(slot + 20000, flags); }
+
+// 0x4072c0
+void RequestAnim_4072c0(int block, int flags) { RequestModel_408b00(block + 0x63e7, flags); }
+
+// 0x407630
+void CStreamingInfo_407::Init() {
+    prev = -1;
+    next = -1;
+    loadState = 0;
+    nextOnCd = -1;
+    img = 0;
+    cdSize = 0;
+    cdOffset = 0;
+}
+
+extern CStreamingInfo_407* gStreamingInfoBase_9dd090; // 0x9dd090: ids count from here
+// links this info after the list head (lists: +0 next, +2 prev, by index)
+// 0x407660
+void CStreamingInfo_407::AddToList(CStreamingInfo_407* head) {
+    short self = (short)(this - gStreamingInfoBase_9dd090);
+    prev = (short)(head - gStreamingInfoBase_9dd090);
+    next = head->next;
+    head->next = self;
+    gStreamingInfoBase_9dd090[next].prev = self;
+}
+
+// position (image handle + offset, in sectors) and size; false when not in an image
+// 0x407780
+bool CStreamingInfo_407::GetCdPosnAndSize(int* pos, int* size) {
+    if (!cdSize)
+        return false;
+    *pos = gImgHandles_95c4fc_407[img * 0xc] + cdOffset;
+    *size = cdSize;
+    return true;
+}
+
+// 0x4077c0
+void CStreamingInfo_407::SetCdPosnAndSize(int pos, int size) {
+    cdOffset = pos;
+    cdSize = size;
+}
+
+// first free image slot: name, opened file and the not-player-image flag; returns the slot (0 if full)
+// 0x4077f0
+int AddImageToList_4077f0(const char* name, bool notPlayer) {
+    for (int i = 0; i < 8; i++)
+        if (!gImgs_95c4d0[i].name[0]) {
+            strcpy(gImgs_95c4d0[i].name, name);
+            gImgs_95c4d0[i].handle = OpenFileSlot(name, 0);
+            gImgs_95c4d0[i].used = notPlayer;
+            return i;
+        }
+    return 0;
+}
+
 // 0x407e80
 void Func_407e80() {}
 
@@ -341,9 +447,6 @@ extern unsigned gStreamMemAvail_914074; // 0x914074
 extern unsigned gStreamMemUsed_95c898;  // 0x95c898
 bool Func_40e1a0(int flags);            // 0x40e1a0: remove a least-used model
 void Func_40e940(unsigned limit);       // 0x40e940: delete objects behind the camera
-// streaming image (IMG) list: 8 slots of 0x30 (name, flag +0x28, file handle +0x2c)
-struct CImgSlot_408 { char name[0x28]; char used; char pad[3]; int handle; };
-extern CImgSlot_408 gImgs_95c4d0[8]; // 0x95c4d0
 extern int g_95c4a0_408;             // 0x95c4a0: GTA3.IMG slot
 extern int g_95c49c_408;             // 0x95c49c: GTA_INT.IMG slot
 static int AddImage_408720(const char* name) {
@@ -356,6 +459,16 @@ static int AddImage_408720(const char* name) {
         }
     return 0;
 }
+struct CTxdDef_408 { void* txd; short refs; short parent; unsigned hash; };
+struct CTxdPool_408 { CTxdDef_408* objects; unsigned char* flags; };
+extern CTxdPool_408* gTxdPool_408; // 0xd14018
+// a txd's parent slot (a free slot reads through NULL, sic)
+// 0x4086d0
+int GetTxdParent_4086d0(int slot) {
+    CTxdDef_408* d = (gTxdPool_408->flags[slot] & 0x80) ? 0 : &gTxdPool_408->objects[slot];
+    return d->parent;
+}
+
 // clears the image list and opens MODELS\GTA3.IMG and MODELS\GTA_INT.IMG
 // 0x408720
 void Func_408720() {
@@ -365,6 +478,71 @@ void Func_408720() {
     }
     g_95c4a0_408 = AddImage_408720("MODELS\\GTA3.IMG");
     g_95c49c_408 = AddImage_408720("MODELS\\GTA_INT.IMG");
+}
+
+extern CStreamingInfo_407 gStreamingInfo_408[26316]; // 0x95c8a0
+extern CStreamingInfo_407* gLoadedList_95c848;     // 0x95c848: head of the loaded list
+extern CStreamingInfo_407* gRequestedList_95c840;  // 0x95c840: head of the requested list
+extern int gNumPriorityRequests_95c78c;            // 0x95c78c
+extern int gNumRequests_95c89c;                    // 0x95c89c
+struct CModelVirt_408 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
+    virtual int GetAnimFileIndex(); }; // slots 4 (+0x10) and 14 (+0x38)
+extern CModelVirt_408* gModelInfos_408[20000];     // 0xb12818
+// requests a model id (model, txd, col, ipl, ...): flag 0x10 = priority; a not-loaded one goes on the
+// requested list with its txd / anim block, a loaded one moves to the front of the loaded list
+// 0x408b00
+void RequestModel_408b00(int id, int flags) {
+    CStreamingInfo_407& s = gStreamingInfo_408[id];
+    if (s.loadState == 2) {
+        if ((flags & 0x10) && !(s.flags & 0x10)) {
+            gNumPriorityRequests_95c78c++;
+            s.flags |= 0x10;
+        }
+    } else if (s.loadState)
+        flags &= ~0x10;
+    s.flags |= (unsigned char)flags;
+    switch (s.loadState) {
+    case 1:
+        if (s.next != -1) {
+            gStreamingInfoBase_9dd090[s.next].prev = s.prev;
+            gStreamingInfoBase_9dd090[s.prev].next = s.next;
+            s.next = -1;
+            s.prev = -1;
+            if ((id >= 20000 || (gModelInfos_408[id]->GetModelType() != 7 &&
+                                 gModelInfos_408[id]->GetModelType() != 6)) &&
+                !(s.flags & 6)) {
+                s.AddToList(gLoadedList_95c848);
+                return;
+            }
+        }
+        return;
+    case 2:
+    case 3:
+    case 4:
+        return;
+    case 0:
+        if (id < 20000) {
+            CModelVirt_408* m = gModelInfos_408[id];
+            RequestTxd_4072a0(*(short*)((char*)m + 0xa), flags);
+            int anim = m->GetAnimFileIndex();
+            if (anim != -1)
+                RequestAnim_4072c0(anim, 8);
+        } else if (id < 25000) {
+            int parent = GetTxdParent_4086d0(id - 20000);
+            if (parent != -1)
+                RequestTxd_4072a0(parent, flags);
+        }
+        s.AddToList(gRequestedList_95c840);
+        gNumRequests_95c89c++;
+        if (flags & 0x10)
+            gNumPriorityRequests_95c78c++;
+        break;
+    }
+    s.flags = 0;
+    s.flags |= (unsigned char)flags;
+    s.loadState = 2;
 }
 
 // frees streaming memory until `size` more bytes fit
@@ -553,8 +731,36 @@ CColModel_41a::CColModel_41a() {
     flags = (flags & 0xfc) | 4;
 }
 
-struct CPoolRaw_41a { void* objects; unsigned char* flags; int size; int firstFree; };
+struct CPoolRaw_41a {
+    void* New();
+    void* objects;
+    unsigned char* flags;
+    int size;
+    int firstFree;
+};
 extern CPoolRaw_41a* gColModelPool_c018bc; // 0xc018bc
+// col model pool New (see include/Pool.h)
+// 0x41a920
+void* CPoolRaw_41a::New() {
+    bool wrapped = false;
+    do {
+        if (++firstFree == size) {
+            firstFree = 0;
+            if (wrapped)
+                return 0;
+            wrapped = true;
+        }
+    } while (!(flags[firstFree] & 0x80));
+    flags[firstFree] &= 0x7f;
+    flags[firstFree] ^= (flags[firstFree] + 1 ^ flags[firstFree]) & 0x7f;
+    return (char*)objects + firstFree * 0x30;
+}
+
+extern CPoolRaw_41a* gColModelPool_41a; // 0xc018bc
+// CColModel operator new: from the col model pool
+// 0x41a9b0
+void* ColModelNew_41a9b0(size_t) { return gColModelPool_41a->New(); }
+
 // CColModel operator delete: back to the col model pool
 // 0x41a9c0
 void ColModelDelete_41a9c0(void* p) {
@@ -594,6 +800,27 @@ struct CColPool_41bd30 : ObjectPool<CColDef_41b> {
     CColPool_41bd30(int n, const char* name); // 0x41bd30
     bool ownsArrays; // +0x10
 };
+// col slot by name: always -1 in this build (every .col in an image gets a new slot)
+// 0x41b0e0
+int FindColSlot_41b0e0(const char*) { return -1; }
+
+extern CColPool_41bd30* gColPool_9e055c; // 0x9e055c
+void RequestModel_408b00(int id, int flags);  // 0x408b00
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void RemoveModel_408cd0(int id);              // 0x408cd0
+// loads every collision file once (request, load, remove), so the col models get their bounds
+// 0x41bc10
+void LoadAllCollision_41bc10() {
+    for (int i = 1; i < 0xff; i++) {
+        CColPool_41bd30* p = gColPool_9e055c;
+        if (!p->flags[i].free && &p->objects[i]) {
+            RequestModel_408b00(i + 25000, 0);
+            LoadAllRequestedModels_40fc00(false);
+            RemoveModel_408cd0(i + 25000);
+        }
+    }
+}
+
 // 0x41bd30
 CColPool_41bd30::CColPool_41bd30(int n, const char*) {
     objects = (CColDef_41b*)operator new[](n * 0x2c);
@@ -642,6 +869,17 @@ struct CQuadTreeNode_41c {
 void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
 extern char g_9e0554_41c;                // 0x9e0554
 extern CQuadTreeNode_41c* gColQuadTree_9e0558; // 0x9e0558
+bool ColAccelIsCached_5cd100(); // 0x5cd100
+void ColAccelLoad_5cd300();     // 0x5cd300
+// collision: from the cache when there is one, else every col file
+// 0x41c160
+void Func_41c160() {
+    if (ColAccelIsCached_5cd100())
+        ColAccelLoad_5cd300();
+    else
+        LoadAllCollision_41bc10();
+}
+
 // collision store: the slot pool, the "generic" slot, and a 3-level quad tree over the map
 // 0x41c180
 void Func_41c180() {
