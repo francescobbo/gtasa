@@ -166,9 +166,8 @@ void Func_4a7ec0(); // 0x4a7ec0
 void Func_4a7cb0(void* tex, int a1, int a2); // 0x4a7cb0
 void Func_4a7d10(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2,
                  float u0, float v0, float u1, float v1, float u2, float v2,
-                 unsigned char r0, unsigned char g0, unsigned char b0, unsigned char a0,
-                 unsigned char r1, unsigned char g1, unsigned char b1, unsigned char a1,
-                 unsigned char r2, unsigned char g2, unsigned char b2, unsigned char a2); // 0x4a7d10
+                 int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1,
+                 int r2, int g2, int b2, int a2); // 0x4a7d10 (colours read as dwords)
 // moves the pieces of every active group: gravity, spin while young, then turning towards the group's
 // normal and the ground check; a group whose pieces are all spent is finished (0x5b4850)
 // 0x5b5130

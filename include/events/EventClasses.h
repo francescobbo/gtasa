@@ -305,6 +305,12 @@ public:
 
 class CEventHealthLow : public CEventEditableResponse { // vtable 0x8b78a4
 public:
+    CEventHealthLow(); // 0x61b650
+    ~CEventHealthLow(); // 0x61b670
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0
+    CEvent* CloneEditable(); // 0x61b6a0
+    bool Vfunc5(void* ped); // 0x4b8760 (ped->Func_5fbea0() != 0)
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
@@ -312,6 +318,12 @@ public:
 
 class CEventHealthReallyLow : public CEventEditableResponse { // vtable 0x8b78ec
 public:
+    CEventHealthReallyLow(); // 0x61b720
+    ~CEventHealthReallyLow(); // 0x61b740
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0
+    CEvent* CloneEditable(); // 0x61b770
+    bool Vfunc5(void* ped); // 0x4b8780 (ped->Func_5fbea0() != 0)
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
@@ -319,6 +331,12 @@ public:
 
 class CEventHighAngerAtPlayer : public CEventEditableResponse { // vtable 0x8b797c
 public:
+    CEventHighAngerAtPlayer(); // 0x61b8c0
+    ~CEventHighAngerAtPlayer(); // 0x61b8e0
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0
+    CEvent* CloneEditable(); // 0x61b910
+    bool Vfunc5(void* ped); // 0x4b87c0 (ped->Func_5fbea0() != 0)
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
@@ -425,6 +443,14 @@ public:
 
 class CEventLeanOnVehicle : public CEvent { // vtable 0x8ba9c4
 public:
+    CEventLeanOnVehicle(class CEntity* veh, int time); // 0x686050
+    ~CEventLeanOnVehicle();                      // 0x6860b0
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0
+    CEvent* Clone();                             // 0x686130
+    int Vfunc14(void* p);                        // 0x4b8fe0
+    class CEntity* field_c; // +0xc the vehicle
+    int field_10;           // +0x10 time
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
@@ -433,6 +459,12 @@ public:
 
 class CEventLowAngerAtPlayer : public CEventEditableResponse { // vtable 0x8b7934
 public:
+    CEventLowAngerAtPlayer(); // 0x61b7f0
+    ~CEventLowAngerAtPlayer(); // 0x61b810
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0
+    CEvent* CloneEditable(); // 0x61b840
+    bool Vfunc5(void* ped); // 0x4b87a0 (ped->Func_5fbea0() != 0)
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
@@ -469,6 +501,14 @@ public:
 
 class CEventPassObject : public CEvent { // vtable 0x8baa0c
 public:
+    CEventPassObject(class CEntity* e, bool b); // 0x686230
+    ~CEventPassObject();                        // 0x6862b0
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0
+    CEvent* Clone();                            // 0x686330
+    int Vfunc14(void* p);                       // 0x4b9020
+    class CEntity* field_c; // +0xc
+    bool field_10;          // +0x10
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
@@ -832,10 +872,19 @@ public:
 
 class CEventCreatePartnerTask : public CEvent { // vtable 0x8b7354
 public:
+    CEventCreatePartnerTask(int type, class CPed* partner, bool leader, float dist); // 0x611790
+    ~CEventCreatePartnerTask();                   // 0x611800
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0
+    CEvent* Clone();                              // 0x611880
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
     bool Vfunc5(void* p);
+    int field_c;              // +0xc the partner task type
+    class CPed* field_10;     // +0x10 the partner (registered reference)
+    bool field_14;            // +0x14
+    float field_18;           // +0x18
 };
 
 class CEventSoundQuiet : public CEventEditableResponse { // vtable 0x8b6ea4

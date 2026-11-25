@@ -20,6 +20,45 @@ CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
 // 0x639f60
 CUnk_639d60* Func_639f60(int a0, CUnk_639d60* p1) { p1->field_c |= 1; p1->field_8 = 0; return p1; }
 
+// CTaskSimpleRunAnim's ctors (a CTaskSimpleAnim: +0x8 the anim, +0xc bit 2 the flag, +0x10 group,
+// +0x14 id, +0x18 blend delta, +0x1c the task type). Raw views storing the original vtable: the
+// header's class lacks the CTaskSimpleAnim base, so no vtable of ours is emitted (shortcut: the
+// header's RunAnim hierarchy is flat, rebase it on CTaskSimpleAnim when its Clone/Vfunc6/Vfunc7 exist)
+struct CTaskSimpleRaw_639 { void Construct(); }; // 0x639a10 (CTaskSimple ctor)
+extern char gTaskSimpleRunAnimVtbl_8b8318[];      // 0x8b8318
+struct CTaskSimpleRunAnimRaw_639 {
+    char* Ctor_639f80(int group, int id, float blend, char flag);                                 // 0x639f80
+    char* Ctor_639fd0(int group, int id, float blend, short type, const char* name, char flag); // 0x639fd0
+};
+// 0x639f80
+char* CTaskSimpleRunAnimRaw_639::Ctor_639f80(int group, int id, float blend, char flag) {
+    char* b = (char*)this;
+    ((CTaskSimpleRaw_639*)b)->Construct();
+    *(float*)(b + 0x18) = blend;
+    b[0xc] = (flag & 1) * 4 | (b[0xc] & 0xf8);
+    *(int*)(b + 0x14) = id;
+    *(int*)(b + 0x8) = 0;
+    *(char**)b = gTaskSimpleRunAnimVtbl_8b8318;
+    *(int*)(b + 0x10) = group;
+    *(short*)(b + 0x1c) = 0x190;
+    return b;
+}
+
+// the name is not kept
+// 0x639fd0
+char* CTaskSimpleRunAnimRaw_639::Ctor_639fd0(int group, int id, float blend, short type, const char* name, char flag) {
+    char* b = (char*)this;
+    ((CTaskSimpleRaw_639*)b)->Construct();
+    *(float*)(b + 0x18) = blend;
+    b[0xc] = (flag & 1) * 4 | (b[0xc] & 0xf8);
+    *(int*)(b + 0x14) = id;
+    *(int*)(b + 0x8) = 0;
+    *(char**)b = gTaskSimpleRunAnimVtbl_8b8318;
+    *(int*)(b + 0x10) = group;
+    *(short*)(b + 0x1c) = type;
+    return b;
+}
+
 // 0x63a170
 int CTaskSimpleRunNamedAnim::GetTaskType() { return 401; }
 

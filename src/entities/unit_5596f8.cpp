@@ -13,7 +13,7 @@ extern char* gModelInfos_55[20000];  // 0xb12818
 extern float* gTmpMatrixA_bffbf0;       // 0xbffbf0
 void RwMatrixUpdate_560(float* m);      // 0x8260c0
 void Func_8225d0(CVector* out, CVector* in, float* rw); // 0x8225d0
-void Func_822570(CVector* out, CVector* in, float* rw); // 0x822570
+void* Func_822570(CVector* out, CVector* in, float* rw); // 0x822570
 struct CPedIntelligence_55e { char* Func_61d520(); }; // 0x61d520 (a task; +0xe its type byte)
 struct CColPoint_55 { char data[0x2c]; CColPoint_55() {} }; // name ours; 0x2c bytes, empty ctor (guard 0xc015a8)
 struct CSurfaceInfos_55 { float Func_5772f0(void* colPoint); }; // 0x5772f0

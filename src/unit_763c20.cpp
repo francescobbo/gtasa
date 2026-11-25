@@ -55,7 +55,7 @@ int Func_763ca0() {
 struct CRect_763d50 { int x, y, w, h; };
 int  Func_827560();                                // 0x827560 (RenderWare): current video mode
 void Func_827530(CVideoMode_763d50* vm, int i);    // 0x827530 (RenderWare): video mode info
-void Func_822c20(void* cam, float* viewWindow);    // 0x822c20 (RenderWare): set view window
+void* Func_822c20(void* cam, float* viewWindow);    // 0x822c20 (RenderWare): set view window
 extern int gField_ca3db0; // 0xca3db0: width
 extern int gField_ca3db4; // 0xca3db4: height
 

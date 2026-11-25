@@ -363,7 +363,7 @@ extern float gLoadingStartTime;                // 0xc3644c: seconds
 // RenderWare calls (library code): 0x8229a0 camera begin update, 0x822990 end update,
 // engine table +0x20 render state set (shapes from memory, unverified).
 int  Func_8229a0(void* cam);             // 0x8229a0
-void Func_822990(void* cam);             // 0x822990
+void* Func_822990(void* cam);             // 0x822990
 void Func_7615a0();                      // 0x7615a0: default render states
 void Func_59c870();                      // 0x59c870: draws the loading screen
 void Func_59cc50();                      // 0x59cc50: loading bar

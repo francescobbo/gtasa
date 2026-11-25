@@ -64,7 +64,12 @@ void CUnk_4e4c3b::Func_4e5230(unsigned char a0, short a1) { field_7c[a0] = a1; }
 
 // ---- the collision audio entity's report (audio bring-up)
 class CEntity;
-struct CSurfaces_4e6 { int Func_576df0(int surf); };    // 0x576df0 (the surface's audio class)
+struct CSurfaces_4e6 {
+    int Func_576df0(int surf); // 0x576df0 (the surface's audio class)
+    int Func_5771f0(int s);    // 0x5771f0
+    int Func_577270(int s);    // 0x577270
+    int Func_577290(int s);    // 0x577290
+};
 extern CSurfaces_4e6 gSurfaces_4e6;                      // 0xc0c750
 struct CEntPhys_4e6 { int Func_4e4770(); };             // 0x4e4770 (vehicle, ped or object)
 struct CAEHw_4e6 { bool Func_4e2cd0(int bank, int slot); }; // 0x4e2cd0
@@ -153,6 +158,71 @@ void CAECollision_4e6::Func_4e6280(CEntity* a, CEntity* b, unsigned char sA, uns
                     (unsigned char)t[0x21a], impulse, cp, y);
 }
 
+#include "AESound.h"
+#include <math.h>
+extern int gCollisionTable_91da20[][4];   // 0x91da20 per surface class: +0 max play time, +4 hardness
+extern signed char* gFrontendVolumes_4e5; // 0xc5d0fc
+
+// the speed of a scrape: vehicle against vehicle (0x3f) the relative movement, one vehicle against
+// anything but 0x3e a's own, else 0; the larger of the linear and the turn speed
+static float ScrapeSpeed_4e5(char* a, char* b, unsigned char sA, unsigned char sB) {
+    float mv[3], tn[3];
+    if (sA == 0x3f && sB == 0x3f) {
+        for (int i = 0; i < 3; i++) {
+            mv[i] = *(float*)(a + 0x44 + i * 4) - *(float*)(b + 0x44 + i * 4);
+            tn[i] = *(float*)(a + 0x50 + i * 4) - *(float*)(b + 0x50 + i * 4);
+        }
+    } else if (sA == 0x3f && sB != 0x3e || sB == 0x3f && sA != 0x3e) {
+        for (int i = 0; i < 3; i++) {
+            mv[i] = *(float*)(a + 0x44 + i * 4);
+            tn[i] = *(float*)(a + 0x50 + i * 4);
+        }
+    } else
+        return 0.0f;
+    float m = mv[0] * mv[0] + mv[1] * mv[1] + mv[2] * mv[2];
+    float t = tn[0] * tn[0] + tn[1] * tn[1] + tn[2] * tn[2];
+    return sqrtf(t >= m ? t : m);
+}
+
+// a continuing scrape: volume and speed of its sound eased toward the new ones (1 dB, 0.1 a frame);
+// the impulse is not used
+// 0x4e4d10
+void CAECollision_4e6::Func_4e4d10(void* sound, void* other, int c, unsigned char d, unsigned char e, float impulse,
+                                   void* cp, bool y) {
+    float s = ScrapeSpeed_4e5((char*)other, (char*)c, d, e);
+    float x = (float)((float)(gCollisionTable_91da20[d][1] * gCollisionTable_91da20[e][1]) / 10000.0 * s);
+    x = (float)(x * 3.0);
+    if (!(1.0f > x))
+        x = 1.0f;
+    if (y)
+        x = (float)(x / 6.0);
+    float f = (float)(x / 0.75);
+    if (f >= 1.0f)
+        f = 1.0f;
+    float vol = (float)(log10f(f) * 20.0 + gFrontendVolumes_4e5[0x74]);
+    float speed = (float)((x > 0.75f ? x : 0.75f) * 0.8);
+    float* sv = (float*)((char*)sound + 0x14);
+    float cur = *sv;
+    if (cur < vol) {
+        float n = (float)(cur + 1.0);
+        *sv = n >= vol ? vol : n;
+    } else if (cur > vol) {
+        float n = (float)(cur - 1.0);
+        *sv = n <= vol ? vol : n;
+    }
+    float* ss = (float*)((char*)sound + 0x1c);
+    cur = *ss;
+    if (cur < speed) {
+        float n = (float)(cur + 0.1);
+        *ss = n < speed ? n : speed;
+    } else if (cur > speed) {
+        float n = (float)(cur - 0.1);
+        *ss = n <= speed ? speed : n;
+    }
+    float* p = (float*)cp;
+    ((CAESound_4fb*)sound)->SetPosition(p[0], p[1], p[2]);
+}
+
 // the slot (of 300 at +0x208, 0x14 each: the two entities, the sound, a time, a state byte +0x10) for the
 // pair a / b; the state of the last slot of the pair seen (2: a playing scrape), 0 for none
 // 0x4e50a0
@@ -173,10 +243,29 @@ char CAECollision_4e6::Func_4e50a0(CEntity* a, CEntity* b, unsigned char sA, uns
     return r;
 }
 
-#include "AESound.h"
-#include <math.h>
-extern int gCollisionTable_91da20[][4];   // 0x91da20 per surface class: +0 max play time, +4 hardness
-extern signed char* gFrontendVolumes_4e5; // 0xc5d0fc
+// a new entry in the first free slot; a scrape (c 2) times out 100 ms from now
+// 0x4e5250
+void CAECollision_4e6::Func_4e5250(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, void* sound, int c) {
+    int i;
+    for (i = 0; i < 300; i++)
+        if (*(void**)(d + 0x210 + i * 0x14) == 0)
+            break;
+    if (i >= 300)
+        return;
+    char* t = d + 0x208 + i * 0x14;
+    *(CEntity**)t = a;
+    *(CEntity**)(t + 4) = b;
+    t[0x11] = sA;
+    t[0x12] = sB;
+    *(void**)(t + 8) = sound;
+    t[0x10] = (char)c;
+    if (c == 2)
+        *(unsigned*)(t + 0xc) = gTimeInMs_4e6 + 100;
+    else
+        *(unsigned*)(t + 0xc) = 0;
+    ++*(int*)(d + 0x204);
+}
+
 // a one-shot collision sound for each side of the pair (bank slot 2, or 0x1d for the special classes
 // 0xc0-0xc2): volume and play time from the other side's hardness and the impulse
 // 0x4e5940
@@ -244,6 +333,46 @@ void CAECollision_4e6::Func_4e5940(CEntity* a, CEntity* b, unsigned char sA, uns
         if (r)
             Func_4e5250(first, second, sA, sB, r, 1);
     }
+}
+
+// a new scrape / roll sound (bank slot 2; sfx by surface: 0 for 0x5771f0, 3 for 0x577270, 2 for 0x577290,
+// else 1), entered as a scrape (0x4e5250 state 2); the impulse is not used
+// 0x4e5c00
+void CAECollision_4e6::Func_4e5c00(CEntity* a, CEntity* b, unsigned char sA, unsigned char sB, float impulse, void* cp,
+                                   bool y) {
+    CAESound_4fb snd;
+    float vol = -100.0f;
+    float fac;
+    float s = ScrapeSpeed_4e5((char*)a, (char*)b, sA, sB);
+    if (s != 0.0f) {
+        float x = (float)((float)(gCollisionTable_91da20[sA][1] * gCollisionTable_91da20[sB][1]) / 10000.0 * s);
+        x = (float)(sqrtf(x) * 3.0);
+        if (!(0.3 > x))
+            x = (float)0.3;
+        if (y)
+            x = (float)(x / 6.0);
+        float f = (float)(x / 0.75);
+        if (!(1.0f > f))
+            f = 1.0f;
+        vol = (float)(log10f(f) * 20.0 + gFrontendVolumes_4e5[0x74]);
+        fac = x > 0.75f ? x : 0.75f;
+    } else
+        fac = 0.75f;
+    fac = (float)(fac * 0.8);
+    int sfx;
+    if (gSurfaces_4e6.Func_5771f0(sA) || gSurfaces_4e6.Func_5771f0(sB))
+        sfx = 0;
+    else if (gSurfaces_4e6.Func_577270(sA) || gSurfaces_4e6.Func_577270(sB))
+        sfx = 3;
+    else if (gSurfaces_4e6.Func_577290(sA) || gSurfaces_4e6.Func_577290(sB))
+        sfx = 2;
+    else
+        sfx = 1;
+    float* p = (float*)cp;
+    snd.Initialise(2, (short)sfx, this, p[0], p[1], p[2], vol, 2.0f, fac, 1.0f, false, 4, 0.0f, 0);
+    CAESound_4fb* r = gSoundManager_bf2278.RequestNewSound(&snd);
+    if (r)
+        Func_4e5250(a, b, sA, sB, r, 2);
 }
 
 // 0x4e66e0

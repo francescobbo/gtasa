@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <new>
 #include "Fx.h"
+void RwMatrixMultiply_fx2(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
 int Func_761890(int); // 0x761890
 int Func_7f99a0(int, int); // 0x7f99a0
@@ -141,6 +142,14 @@ void CFxSystemBP::Render(RwCamera_fx* cam, float brightness, bool b) {
         m_prims[i]->Render(cam, 0, brightness, b);
 }
 
+// 0x4b17d0
+bool CFxSystemBP::FreePrtFromPrims(CFxSystem* sys) {
+    for (int i = 0; i < m_numPrims; i++)
+        if (m_prims[i]->FreeAParticle(sys))
+            return true;
+    return false;
+}
+
 // 0x4b1820
 void CFxSystemBP::SetBoundingSphere(CVector* centre, float radius) {
     if (!m_sphere && 0.0f < radius) {
@@ -206,6 +215,28 @@ void CUnk_4b155f_3::Func_4b1a50(CUnk_4b155f_3* p0, int a1) {
     int r0 = Func_761890(p0->field_18);
     int r1 = Func_7f99a0(r0, a1);
     field_c = Func_7f9920(r0) + (r1 << 6);
+}
+
+class CUnk_b125e0_4b1 { // the effects front end object at 0xb125e0 (+0x54 the quality setting)
+public:
+    int GetFxQuality(); // 0x4a4ff0
+};
+extern CUnk_b125e0_4b1 g_b125e0_4b1; // 0xb125e0
+// one particle in every enabled prim; at low quality only every other (or every fourth) one
+// 0x4b1a90
+void CFxSystem::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local) {
+    float r = (rand() & 0xffff) * (1.0 / 32768.0);
+    int pct = (int)(r * 100.0);
+    if (g_b125e0_4b1.GetFxQuality() == 0 && pct < 50)
+        return;
+    if (g_b125e0_4b1.GetFxQuality() == 1 && pct < 25)
+        return;
+    float b = 1.0f;
+    if (maxBrightness > brightness)
+        b = brightness + (1.0f - maxBrightness);
+    for (int i = 0; i < m_bp->m_numPrims; i++)
+        if (m_prims[i]->m_enabled)
+            m_prims[i]->AddParticle(pos, vel, time, mult, rotation, b, local);
 }
 
 // 0x4b1ca0
@@ -277,13 +308,20 @@ void CFxSystem::Exit() {
     m_audio.Terminate();
 }
 
+// 0x4b1f70
+void CFxSystem::GetCompositeMatrix(RwMatrix_fx* out) {
+    if (m_parent)
+        RwMatrixMultiply_fx2(out, &m_local, m_parent);
+    else
+        memcpy(out, &m_local, sizeof(RwMatrix_fx));
+}
+
 // 0x4b1fb0
 int CUnk_4b155f::Func_4b1fb0() { return field_50; }
 
 // 0x4b1fc0
 void CThing::SetBit1(bool v) { bit1 = v; }
 
-void RwMatrixMultiply_fx2(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b);   // 0x8260d0
 void RwV3dTransformPoints_fx2(CVector* out, CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
 // 0x4b21b0
 bool CFxSystem::GetBoundingSphereWld(CFxSphere* out) {

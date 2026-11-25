@@ -29,8 +29,43 @@ CTaskSimpleStandUp::~CTaskSimpleStandUp() {
     }
 }
 
+// urgent: the anim blended out fast and dropped; asked (1): dropped; else it is made to blend out
+// (-4, flag 4 at +0x2e) and the task goes on
+// 0x653440
+bool CTaskSimpleStandUp::Vfunc6(void* ped, int prio, void* e) {
+    if (prio == 2) {
+        if (field_c) {
+            ((CUnk_4d8050*)field_c)->field_1c = -1000.0f;
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+            field_c = 0;
+        }
+        return true;
+    }
+    if (prio == 1) {
+        if (field_c) {
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+            field_c = 0;
+        }
+        return true;
+    }
+    if (field_c) {
+        ((CUnk_4d8050*)field_c)->field_2e |= 4;
+        ((CUnk_4d8050*)field_c)->field_1c = -4.0f;
+    }
+    return false;
+}
+
 // 0x6534c0
 CUnk_6533a0* Func_6534c0(int a0, CUnk_6533a0* p1) { p1->field_c = 0; p1->field_9 = 1; return p1; }
+
+// the stand-up anim (0x35/0x135 with the flag, else 0/0x95) blended in at 4, 0x6534c0 when done
+// 0x6534e0
+void CTaskSimpleStandUp::Func_6534e0(void* ped) {
+    CUnk_4d8050* anim = field_8 ? Func_4de870(*(void**)((char*)ped + 0x18), 0x35, 0x135, 4.0f)
+                                : Func_4de870(*(void**)((char*)ped + 0x18), 0, 0x95, 4.0f);
+    field_c = (int)anim;
+    anim->Func_4d8e10((int)Func_6534c0, (int)this);
+}
 
 // 0x653540
 CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(int a0, char a1, char a2) { field_c = a0; field_10 = a1; field_11 = a2; field_12 = 0; }
@@ -46,3 +81,44 @@ CTaskComplexSitDownThenIdleThenStandUp::~CTaskComplexSitDownThenIdleThenStandUp(
         field_12 = 0;
     }
 }
+
+// urgent: up to the sub task; else the time ends (0) and the sub task is asked to stop, false
+// 0x6535f0
+bool CTaskComplexSitDownThenIdleThenStandUp::Vfunc6(void* ped, int prio, void* e) {
+    if (prio == 2)
+        return field_8->Vfunc6(ped, 2, e);
+    field_c = 0;
+    field_8->Vfunc6(ped, 0, e);
+    return false;
+}
+
+// a stand-still of 100 ms (blend 8) first
+struct CTaskStandStillRaw_653 { void* Func_651550(int time, bool a, bool b, float r); }; // 0x651550
+// 0x653770
+void* CTaskComplexSitDownThenIdleThenStandUp::Vfunc9(void* ped) {
+    void* m = CTask::operator new(0x20);
+    return m ? ((CTaskStandStillRaw_653*)m)->Func_651550(100, 0, 0, 8.0f) : 0;
+}
+
+// with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
+// requested (model 0x63e7 + block)
+extern char gAnimBlocks_bd4ba0_653[][0x20]; // 0xbd4ba0 (+0 loaded)
+void RequestModel_653(int id, int flags);   // 0x408b00
+void AddAnimBlockRef_653(int block);        // 0x4de140
+int GetAnimBlockIndex_653(const char* name); // 0x4ddac0
+// 0x653800
+void* CTaskComplexSitDownThenIdleThenStandUp::Vfunc10(void* ped) {
+    if (!field_12 && field_10) {
+        int i = GetAnimBlockIndex_653("attractors");
+        if (gAnimBlocks_bd4ba0_653[i][0] == 1) {
+            AddAnimBlockRef_653(i);
+            field_12 = 1;
+        } else
+            RequestModel_653(i + 0x63e7, 8);
+    }
+    return field_8;
+}
+
+// the deleting dtors (emitted with the vtables in this file)
+// 0x65aa60 target: ??_GCTaskSimpleStandUp@@UAEPAXI@Z
+// 0x65ab00 target: ??_GCTaskComplexSitDownThenIdleThenStandUp@@UAEPAXI@Z

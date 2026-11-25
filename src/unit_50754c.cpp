@@ -15,9 +15,9 @@ int Func_50e020(int a0, int a1) { return Func_778690(a0, a1, 0); }
 struct CVehBankSlot_507 { short bank; short users; };
 extern CVehBankSlot_507 gVehBankSlots_507[10]; // 0xbfaf64
 extern unsigned gTimeMs_507;                    // 0xc0fd74
-extern char gPlayerVehAudio_bfaf54;             // 0xbfaf54
-extern char g_bfaf60;                           // 0xbfaf60
-extern char g_bfaf50;                           // 0xbfaf50
+extern CPed* gPlayerPedAudio_bfaf54;            // 0xbfaf54
+extern int g_bfaf60;                            // 0xbfaf60
+extern int g_bfaf50;                            // 0xbfaf50
 extern float g_93bf3c; // 0x93bf3c
 extern float g_93bf40; // 0x93bf40
 extern float g_93bf44; // 0x93bf44
@@ -69,7 +69,7 @@ void CAEVehicleAudioEntity::Func_507550() {
     VA(char, 0xa9) = 0;
     if (VA(char, 0xa5)) {
         VA(char, 0xa5) = 0;
-        gPlayerVehAudio_bfaf54 = 0;
+        gPlayerPedAudio_bfaf54 = 0;
     } else {
         if (!VA(char, 0xa6))
             goto done;
@@ -278,7 +278,6 @@ out:
 }
 
 void Func_501890(char* vehicle, int type); // 0x501890
-extern CPed* gPlayerPedAudio_bfaf54; // 0xbfaf54
 void* Func_4e4470_50d(); // 0x4e4470 (the player's vehicle)
 
 // builds the per-frame params block and runs the sounds of the vehicle's audio type (+0x80)

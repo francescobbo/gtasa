@@ -5,6 +5,9 @@
 #include "Placeable.h"
 #include "PedGroup.h"
 #include <stdlib.h>
+#include <math.h>
+#include "events/EventClasses.h"
+#include "PedIntelligence.h"
 extern unsigned gTimeMs_c0fd74_686; // 0xc0fd74
 extern float g_8a251c_686; // 0x8a251c
 extern float g_8badf4_686; // 0x8badf4
@@ -95,5 +98,116 @@ void* CTaskComplexGangLeader::Vfunc8(void* p) {
 // 0x686850
 void* CTaskComplexGangLeader::Vfunc9(void* p) { return Vfunc8(p); }
 
+
+// ---- 0x686860
+CPed* FindPlayerPed_686(int player);            // 0x560ee0
+int RandomRange_686(int lo, int hi);            // 0x407320
+struct CBeInGroupInit_686 { void* Func_655250(int group, char a); }; // 0x655250 CTaskComplexBeInGroup (0x28)
+struct CWanderView_686 { int Func_6937d0(); };  // 0x6937d0 (task 0x390)
+struct CEventGroup_686 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
+// the leader's 10 s look-around (when the +0x1c timer ran out): 5 %: a gang member to lean on each
+// near unused automobile (a group event, then 60 s); 1 %: a random ped of the leader's ped type
+// that is in no group and not the player's group member (and not wandering in mode 4 unless
+// 0x6937d0) is recruited while the group has < 7 followers, and chats with the nearest member
+// (4..10 away)
+// 0x686860
+void CTaskComplexGangLeader::Vfunc11(void* p) {
+    CPed* ped = (CPed*)p;
+    if (field_24) {
+        if (field_25) {
+            field_1c = gTimeMs_c0fd74_686;
+            field_25 = 0;
+        }
+        if (!((unsigned)(field_20 + field_1c) <= gTimeMs_c0fd74_686))
+            return;
+    }
+    float f = (float)((unsigned short)rand() * (1.0 / 32768.0));
+    int r = (int)(f * 100.0);
+    if (r < 5) {
+        char* intel = (char*)ped->m_intelligence;
+        for (int i = 0; i < 0x10; i++) {
+            char* v = ((char**)(intel + 0xe0))[i];
+            if (!v || *(int*)(v + 0x594) || (*(unsigned char*)(v + 0x36) & 0xf8) != 0x20
+                || (*(unsigned char*)(v + 0x42e) & 1) || *(char*)(v + 0x4a4) == 2)
+                continue;
+            CEntity* ve = (CEntity*)v;
+            CVector* vp = ve->m_matrix ? &ve->m_matrix->pos : (CVector*)&ve->m_placement;
+            CVector* pp = ped->GetPosition();
+            float dx = vp->x - pp->x, dy = vp->y - pp->y, dz = vp->z - pp->z;
+            float d2 = dy * dy + dx * dx + dz * dz;
+            if (!(d2 < 300.0f))
+                continue;
+            double vz = (ve->m_matrix ? &ve->m_matrix->pos : (CVector*)&ve->m_placement)->z;
+            float h = (float)(vz - ped->GetPosition()->z);
+            if (!(fabsf(h) < 5.0f))
+                continue;
+            int time = RandomRange_686(10000, 25000);
+            CEventLeanOnVehicle* lean = new CEventLeanOnVehicle(ve, time);
+            CEventGroupEvent ge((CReferenced*)ped, (COwned*)lean);
+            field_c->intel.AddEvent(&ge);
+            field_1c = gTimeMs_c0fd74_686;
+            field_20 = 60000;
+            field_24 = 1;
+        }
+        return;
+    }
+    if (r != 0x14)
+        return;
+    char* intel = (char*)ped->m_intelligence;
+    for (int i = 0; i < 0x10; i++) {
+        CPed* o = ((CPed**)(intel + 0x130))[i];
+        if (!o || o->m_createdBy != 1 || *(int*)((char*)ped + 0x598) != *(int*)((char*)o + 0x598))
+            continue;
+        CPedGroup* og = FindPedGroupOf(o);
+        if (og == field_c || (o->field_46c & 0x100))
+            continue;
+        int pg = *(int*)(FindPlayerPed_686(-1)->m_playerData + 0x38);
+        if (gPedGroups[pg].membership.IsMember(o))
+            continue;
+        CTask* w = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x390);
+        if (w && ((CTaskComplexWander*)w)->Vfunc11() == 4 && !((CWanderView_686*)w)->Func_6937d0())
+            continue;
+        if (!og) {
+            int gi = GetPedGroupIndex(field_c);
+            if (field_c->membership.CountFollowers() < 7) {
+                void* m = CTask::operator new(0x28);
+                CTask* t = m ? (CTask*)((CBeInGroupInit_686*)m)->Func_655250(gi, 0) : 0;
+                CEventScriptCommand ev(3, t, false);
+                ((CEventGroup_686*)((char*)o->m_intelligence + 0x68))->Add(&ev, 0);
+                field_c->membership.AddFollower(o);
+                field_c->Process();
+            }
+        }
+        float best = 1e9f;
+        CPed* closest = 0;
+        for (int k = 0; k < 8; k++) {
+            CPed* m = ((CUnk_6120c0_686*)&field_c->membership)->Func_6120c0(k);
+            if (!m || m == o)
+                continue;
+            CVector* mp = m->m_matrix ? &m->m_matrix->pos : (CVector*)&m->m_placement;
+            CVector* op = o->GetPosition();
+            CVector d;
+            d.x = op->x - mp->x;
+            d.y = op->y - mp->y;
+            d.z = op->z - mp->z;
+            float dist = d.Magnitude();
+            if (best > dist) {
+                best = dist;
+                closest = m;
+            }
+        }
+        if (best <= 100.0 && !(best < 16.0f)) {
+            int type = RandomRange_686(0, 7);
+            CEventCreatePartnerTask e1(type, closest, true, 0.5f);
+            ((CEventGroup_686*)((char*)o->m_intelligence + 0x68))->Add(&e1, 0);
+            CEventCreatePartnerTask e2(type, o, false, 0.5f);
+            ((CEventGroup_686*)((char*)closest->m_intelligence + 0x68))->Add(&e2, 0);
+        }
+        field_1c = gTimeMs_c0fd74_686;
+        field_20 = 10000;
+        field_24 = 1;
+        return;
+    }
+}
 
 // 0x68ad50 target: ??_GCTaskComplexGangLeader@@UAEPAXI@Z

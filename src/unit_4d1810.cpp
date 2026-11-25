@@ -20,13 +20,13 @@ extern int g_bc5df4; // 0xbc5df4
 void Func_828060(int); // 0x828060
 int Func_846970(int); // 0x846970
 void Func_8255d0(int, int, int); // 0x8255d0
-void Func_825a10(int, int, int); // 0x825a10
-void Func_824db0(int); // 0x824db0
+void* Func_825a10(int, int, int); // 0x825a10
+int Func_824db0(int); // 0x824db0
 int Func_77e360(int, int, int); // 0x77e360
 char Func_766a00(int); // 0x766a00
 extern short g_bc5bb0[]; // 0xbc5bb0
 extern short g_bc5b38[]; // 0xbc5b38
-void Func_780710(int, int); // 0x780710
+void* Func_780710(int, int); // 0x780710
 void Func_766940(int, int); // 0x766940
 void Func_7669a0(int, int); // 0x7669a0
 void Func_780f80(int, int, int); // 0x780f80
@@ -593,9 +593,9 @@ int Func_4d2be0(int a0) { return a0; }
 
 void  SetVehicleAtomicRender_4d2(void* clump);               // 0x5f18d0
 void* RwFrameCreate_4d2();                                   // 0x824c20
-void  RwMatrixRotate_4d2(void* m, const float* axis, float angle, int combine); // 0x8267f0
+void* RwMatrixRotate_4d2(void* m, const float* axis, float angle, int combine); // 0x8267f0
 void  RwFrameUpdateObjects_4d2(void* f);                     // 0x825120
-void  RwFrameGetLTM_4d2(void* f);                            // 0x8251a0
+void* RwFrameGetLTM_4d2(void* f);                            // 0x8251a0
 // vehicle pipeline atomics; the shared wheel-mirror frame (60 degrees about x) is made once
 // 0x4d2bf0
 void CVehicleModelInfo::SetupPipelinesAndMirror() {
@@ -768,7 +768,7 @@ void* FindFrameByIdCB_4d3(void* frame, void* data);         // 0x4cf3b0
 void* GetFirstObject_4d3(void* frame);                      // 0x761730
 void* GetFirstChild_4d3(void* frame);                       // 0x761770
 int   GetFrameHierarchyId_4d3(void* frame);                 // 0x767110
-void  RpClumpRemoveAtomic_4d3(void* clump, void* a);        // 0x77ecb0
+void* RpClumpRemoveAtomic_4d3(void* clump, void* a);        // 0x77ecb0
 void  RwFrameRemoveChild_4d3(void* f);                      // 0x8254e0
 void  RwV3dTransformPoints_4d3(float* out, const float* in, int n, const void* m); // 0x8225a0
 void  RwFrameDestroy_4d3(void* f);                          // 0x824db0
@@ -782,7 +782,7 @@ void  RpAtomicSetFrame_4d3(void* a, void* f);               // 0x780710
 void  RpClumpAddAtomic_4d3(void* c, void* a);               // 0x77ec80
 void  SetAtomicRenderCB_4d3(void* a, void (*cb)());         // 0x766fb0
 void  VehicleAtomicRenderCB_766a70();                       // 0x766a70
-void  AtomicDefaultRenderCB_4d3();                          // 0x77d9b0 (RenderWare)
+void* AtomicDefaultRenderCB_4d3(void* atomic);              // 0x77d9b0 (RenderWare)
 struct CQuaternion_4d3 {
     void Set(const float* m); // 0x5b2b10
 };
@@ -868,7 +868,7 @@ void CVehicleModelInfo::SetupComponents_4d31e0() {
             if (pair[0] && pair[1]) {
                 *(void**)(pair[1] + 0x48) = *(void**)(pair[0] + 0x48);
                 if (!*(void**)(pair[1] + 0x48))
-                    *(void (**)())(pair[1] + 0x48) = AtomicDefaultRenderCB_4d3;
+                    *(void**)(pair[1] + 0x48) = (void*)AtomicDefaultRenderCB_4d3;
                 vs->field_310 |= 1 << (t[i].id & 0x1f);
             }
         }
@@ -1010,7 +1010,7 @@ void CVehicleModelInfo::Vfunc16(int clump) {
 
 void* RpAtomicClone_4d39(void* a);            // 0x77e650
 void* RwFrameCreate_4d39();                   // 0x824c20
-void  RwFrameTransform_4d39(void* f, void* m, int c); // 0x825780
+void* RwFrameTransform_4d39(void* f, void* m, int c); // 0x825780
 void  RpAtomicSetFrame_4d39(void* a, void* f); // 0x780710
 void  RpClumpAddAtomic_4d39(void* c, void* a); // 0x77ec80
 void  RwFrameAddChild_4d39(void* p, void* c); // 0x825310

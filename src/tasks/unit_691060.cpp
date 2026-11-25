@@ -95,4 +95,27 @@ CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(int moveState, CVector* target, float
 // 0x6913f0
 int CTaskSimpleGoToPoint::GetTaskType() { return 900; }
 
+// a CTaskSimpleStandStill on the stack (ctor, slot 7 and dtor called directly)
+struct CStandStillLocal_691 {
+    CStandStillLocal_691(int time, char looped, char a2, float blend); // 0x651550
+    ~CStandStillLocal_691();       // 0x6515a0
+    bool Vfunc7(CPed* ped);        // 0x6515b0
+    char b[0x20];
+};
+
+// 0x691410
+bool CTaskSimpleGoToPoint::Vfunc6(void* a, int b, void* c) {
+    CPed* ped = (CPed*)a;
+    Func_691350(ped);
+    if (b != 1) {
+        if (b != 2) {
+            bit1 = 1;
+            return false;
+        }
+        CStandStillLocal_691 s(0, 0, 0, 8.0f);
+        s.Vfunc7(ped);
+    }
+    return true;
+}
+
 // 0x697290 target: ??_GCTaskSimpleGoToPoint@@UAEPAXI@Z

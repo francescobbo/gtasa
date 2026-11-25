@@ -296,6 +296,14 @@ void CUnk_625f30::Func_626af0() {
     }
 }
 
+// 0x626c50
+char* CPlayerPed::Func_626c50() {
+    for (int i = 0; i < 2; i++)
+        if (g_c100d0[i].field_0 == (int)this)
+            return (char*)&g_c100d0[i];
+    return 0;
+}
+
 // 0x626c80
 void CUnk_625f30::Func_626c80() {
     if (field_530 == 12) {

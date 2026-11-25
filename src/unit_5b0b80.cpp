@@ -11,7 +11,7 @@
 // Unit 0x5b0b80-0x5b3620 (split from unit_56061a.cpp; start: medium objmap boundary): CMatrix / CVector / quaternion math.
 extern int g_943410[]; // 0x943410
 
-void Func_827260(void* m); // 0x827260 (RenderWare): matrix destroy
+int Func_827260(void* m); // 0x827260 (RenderWare): matrix destroy
 
 // 0x48-byte matrix: four 3-float rows (stride 0x10) and an attached RenderWare matrix.
 

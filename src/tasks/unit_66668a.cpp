@@ -4,15 +4,278 @@
 #include "tasks/TaskComplexClasses.h"
 #include "Placeable.h"
 #include <new>
+#include <stdlib.h>
+#include <math.h>
+#include "PedIntelligence.h"
+#include "tasks/TaskPlaceholders.h"
+
+// in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
+struct CVehicleView_667 {
+    void Func_70d210(int window); // 0x70d210
+    void Func_70d240(int window); // 0x70d240
+    bool Func_70ff60(CPed* ped);  // 0x70ff60
+};
+struct CDoorsView_667 { int Func_6f5550(int door); }; // 0x6f5550 (vehicle +0x5a0)
+int Func_675820_667(void* veh, CPed* ped);  // 0x675820 the ped's door
+bool Func_675530_667(void* veh, int door);  // 0x675530
+void* Func_81ffd0_667(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
+float RandomFloat_667(float lo, float hi);  // 0x41cc40
+int RandomRange_667(int lo, int hi);        // 0x407320
+CPed* FindPlayerPed_667(int player);        // 0x560ee0
+extern unsigned g_c0fd74_667;               // 0xc0fd74
+extern float gRain_667;                     // 0xd0d074
+extern char* gModelInfos_667[];             // 0xb12818
+extern char g_cb9470_667[];                 // 0xcb9470 0x94-byte records, +0 flags
+extern CPlaceable gCamera_667;              // 0xbfc448 (its position)
+extern const CVector g_8b9c00_667;          // 0x8b9c00 (0, 0, 1)
+extern const CVector g_8b9c0c_667;          // 0x8b9c0c (1, 0, 0)
+extern const CVector g_8b9c18_667;          // 0x8b9c18 (0, 0, 1)
 
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers
-struct CEnterCarInit_667 { void* Func_65da60(CReferenced* veh, char driver, char a, char b, char c); }; // 0x65da60 CTaskComplexEnterCar
+struct CEnterCarInit_667 { void* Func_65da60(CReferenced* veh, bool driver, bool a, bool b, bool c); }; // 0x65da60 CTaskComplexEnterCar
 struct CGoToInit_667 { void* Func_66e5a0(CVector* pos, int a); };     // 0x66e5a0 (0x34)
 extern char gVtbl_CTaskComplexEnterCarAsDriver_8b9acc[];    // 0x8b9acc
 extern char gVtbl_CTaskComplexEnterCarAsPassenger_8b9b00[]; // 0x8b9b00
 extern char gVtbl_CTaskComplexEnterAnyCarAsDriver_8b9a2c[]; // 0x8b9a2c
 CTask* GetWanderTaskByPedType_667(CPed* ped);              // 0x69ece0
 struct CTaskComplexInit_667 { void Func_639a30(); };       // 0x639a30 CTaskComplex ctor
+
+struct CAnimGroups_666 { int Func_71e250(int id); }; // 0x71e250 (records of 0x94 at 0xcb9468)
+extern CAnimGroups_666 gAnimGroups_cb9468_666[];     // 0xcb9468
+struct CAnimAssoc_666 { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
+CAnimAssoc_666* Func_4ddc10_666(void* clump, int group, int id); // 0x4ddc10 adds an anim
+void Func_660030(void* assoc, void* data);                     // 0x660030
+// 0x666e40
+void CTaskSimpleCarDrive::Func_666e40(CPed* ped) {
+    char* veh = (char*)ped->field_58c;
+    int group = gAnimGroups_cb9468_666[*(unsigned char*)(*(char**)(veh + 0x384) + 0xde)].Func_71e250(0x182);
+    CAnimAssoc_666* a = Func_4ddc10_666(ped->m_rwObject, group, 0x182);
+    field_c = (int)a;
+    a->SetFinishCallback(Func_660030, this);
+}
+
+// the period of the idle anims: taken from another occupant's drive task, else a new one of
+// 60..120 per minute
+// 0x666ea0
+void CTaskSimpleCarDrive::Func_666ea0(CPed* ped) {
+    int start = -1;
+    int period;
+    CPed* d = *(CPed**)((char*)ped->field_58c + 0x460);
+    if (d && d != ped) {
+        CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)((CUnk_6ac4b8_2*)((char*)d->m_intelligence + 4))->FindTaskByType(0x2c5);
+        if (t) {
+            start = t->field_20;
+            period = t->field_28;
+        }
+    }
+    if (start == -1) {
+        for (int i = 0x464; i < 0x470; i += 4) {
+            CPed* o = *(CPed**)((char*)ped->field_58c + i);
+            if (o && o != ped) {
+                CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)((CUnk_6ac4b8_2*)((char*)o->m_intelligence + 4))->FindTaskByType(0x2c5);
+                if (t) {
+                    period = t->field_28;
+                    start = t->field_20;
+                }
+                if (start != -1)
+                    break;
+            }
+        }
+    }
+    if (start != -1) {
+        field_28 = period;
+        field_20 = start;
+        int t = (int)(g_c0fd74_667 - start);
+        field_2c = (float)(t % period) / period;
+        field_30 = t / period % 2;
+        return;
+    }
+    field_20 = g_c0fd74_667;
+    float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
+    field_28 = (int)(1.0 / ((60 - (int)(r * -60.0)) / 60.0) * 1000.0);
+    field_2c = 0.0f;
+}
+
+// the head turn: now and then (0.4%) started for 3..8 degrees about one or both axes, eased in
+// and out by 0.05 a frame; applied to the head bone within 8 m of the camera
+// 0x666fe0
+void CTaskSimpleCarDrive::Func_666fe0(CPed* ped, bool a, float distSq) {
+    float target = 0.0f;
+    if (a) {
+        if (!(field_5c & 1)) {
+            if (field_44 == 0.0f) {
+                float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
+                if ((int)(r * 1000.0) > 995) {
+                    if (field_20 == -1) {
+                        Func_666ea0(ped);
+                        field_34 = field_20;
+                    } else
+                        field_34 = g_c0fd74_667;
+                    field_38 = RandomRange_667(1, 3);
+                    field_40 = RandomFloat_667(3.0f, 8.0f);
+                    field_44 = 0.0f;
+                    field_3c = 0.0f;
+                    target = 0.0f;
+                } else
+                    a = false;
+            } else
+                a = false;
+        } else {
+            target = (float)sin(field_2c * (double)3.1415927f);
+            if (g_c0fd74_667 - field_34 > 5000) {
+                float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
+                if ((int)(r * 1000.0) > 995)
+                    a = false;
+            }
+        }
+    }
+    field_5c = (field_5c & ~1) | (a & 1);
+    float x;
+    if (field_5c & 1) {
+        if (1.0f > field_44)
+            field_44 = (float)(field_44 + (double)0.05f);
+        if (1.0f < field_44)
+            field_44 = 1.0f;
+        x = (target - field_3c) * field_44;
+    } else {
+        if (0.0f < field_44)
+            field_44 = (float)(field_44 - (double)0.05f);
+        if (0.0f > field_44)
+            field_44 = 0.0f;
+        x = (target - field_3c) * (1.0f - field_44);
+    }
+    field_3c += x;
+    if (64.0f > distSq && 0.0f < field_3c) {
+        float ang = field_40 * field_3c;
+        void* frame = *(void**)(*(char**)(ped->field_488 + 8) + 0x10); // +0x490 the head bone
+        if (field_38 >= 1)
+            Func_81ffd0_667(frame, &g_8b9c0c_667, field_30 ? -ang : ang, 1);
+        Func_81ffd0_667(frame, &g_8b9c00_667, field_38 == 2 ? ang : -ang, 1);
+        ped->field_470 |= 0x4000;
+    }
+}
+
+// the in-car idle anim (0xa2, 0xa3 on the passenger side): now and then (0.4%) blended in when the
+// seat height suits it, its bone turned by the phase within 8 m of the camera, blended out after
+// 5 s (0.4%); in rain the windows are wound up and no anim plays
+// 0x667220
+void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
+    if (ped->IsPlayer())
+        return;
+    char* v = (char*)ped->field_58c;
+    if (0.0f < gRain_667) {
+        ((CVehicleView_667*)v)->Func_70d240(10);
+        ((CVehicleView_667*)ped->field_58c)->Func_70d240(8);
+        ((CVehicleView_667*)ped->field_58c)->Func_70d240(11);
+        ((CVehicleView_667*)ped->field_58c)->Func_70d240(9);
+        a = false;
+    } else if (*(CPed**)(v + 0x460) == ped)
+        ((CVehicleView_667*)v)->Func_70d210(10);
+    else if (*(CPed**)(v + 0x464) == ped)
+        ((CVehicleView_667*)v)->Func_70d210(8);
+    else if (*(CPed**)(v + 0x468) == ped)
+        ((CVehicleView_667*)v)->Func_70d210(11);
+    else if (*(CPed**)(v + 0x46c) == ped)
+        ((CVehicleView_667*)v)->Func_70d210(9);
+    int anim = 0xa2;
+    v = (char*)ped->field_58c;
+    if (*(CPed**)(v + 0x464) == ped || *(CPed**)(v + 0x46c) == ped)
+        anim = 0xa3;
+    CUnk_4d8050* assoc = Func_4e07c0(ped->m_rwObject, anim);
+    if (!a) {
+        if (assoc)
+            *(float*)((char*)assoc + 0x1c) = -4.0f;
+        field_5c &= ~2;
+        return;
+    }
+    if (!(field_5c & 2)) {
+        float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
+        if ((int)(r * 1000.0) <= 995)
+            return;
+        char* veh = (char*)field_8;
+        bool ok = true;
+        if (*(int*)(veh + 0x594) == 0) {
+            int door = Func_675820_667(veh, ped);
+            if (((CDoorsView_667*)((char*)field_8 + 0x5a0))->Func_6f5550(door) || Func_675530_667(field_8, door)
+                || !((CVehicleView_667*)field_8)->Func_70ff60(ped))
+                ok = false;
+            veh = (char*)field_8;
+            char* seats = *(char**)(gModelInfos_667[*(short*)(veh + 0x22)] + 0x5c);
+            CVector seat = *(CVector*)(seats + 0x78);
+            if (seat.x == 0.0f && seat.y == 0.0f && seat.z == 0.0f)
+                return;
+            CVector other = *(CVector*)(seats + 0x30);
+            float h = seat.z - other.z;
+            if (veh[0x429] & 8)
+                return;
+            char* rec = g_cb9470_667 + *(unsigned char*)(*(char**)(veh + 0x384) + 0xde) * 0x94;
+            if ((*(unsigned*)rec >> 3) & 1) {
+                if (h < 0.4 || h > 0.44)
+                    return;
+            } else {
+                if (h < 0.39f || h > 0.46)
+                    return;
+            }
+            if (!ok)
+                return;
+        }
+        Func_4de870(ped->m_rwObject, 0, anim, 4.0f);
+        if (field_20 == -1) {
+            Func_666ea0(ped);
+            field_5c |= 2;
+            field_48 = field_20;
+        } else {
+            field_5c |= 2;
+            field_48 = g_c0fd74_667;
+        }
+        return;
+    }
+    if (!assoc) {
+        field_5c &= ~2;
+        return;
+    }
+    if (64.0f > distSq) {
+        float ang = 0.0f;
+        if (!(0.75f > field_2c))
+            ang = (float)((field_2c - 0.75) * 45.0);
+        char* bone = anim == 0xa2 ? *(char**)(ped->field_488 + 0x14) : *(char**)(ped->field_488 + 0x18); // +0x49c / +0x4a0
+        Func_81ffd0_667(*(void**)(bone + 0x10), &g_8b9c18_667, -ang, 1);
+        ped->field_470 |= 0x4000;
+    }
+    if (g_c0fd74_667 - field_48 > 5000 && RandomRange_667(0, 1000) > 995) {
+        *(float*)((char*)assoc + 0x1c) = -4.0f;
+        field_5c &= ~2;
+    }
+}
+
+// the idle anims and head turn of a random (not mission) driver of an automobile, unless the
+// player drives it, the ped is a cop or has a 0x338 task
+// 0x6675d0
+void CTaskSimpleCarDrive::Func_6675d0(CPed* ped, bool a) {
+    CPed* player = FindPlayerPed_667(0);
+    if (*(CPed**)((char*)ped->field_58c + 0x460) == player)
+        return;
+    if (ped->m_pedType == 6)
+        return;
+    if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x338))
+        return;
+    char* v = (char*)ped->field_58c;
+    if (*(int*)(v + 0x590) != 0 || *(int*)(v + 0x594) == 2 || ped->m_createdBy == 2)
+        return;
+    if (field_20 != -1)
+        Func_660110();
+    CVector* cam = gCamera_667.m_matrix ? &gCamera_667.m_matrix->pos : (CVector*)&gCamera_667.m_placement;
+    CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector d;
+    d.x = pos->x - cam->x;
+    d.y = pos->y - cam->y;
+    d.z = pos->z - cam->z;
+    float distSq = d.MagnitudeSqr();
+    Func_666fe0(ped, a, distSq);
+    Func_667220(ped, a, distSq);
+    if (field_20 != -1 && !(field_5c & 3))
+        field_20 = -1;
+}
 
 // 0x667710
 CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
@@ -68,3 +331,6 @@ CTask* CTaskComplexCarDrive::Func_667710(int type, CPed* ped) {
     }
     return 0;
 }
+// 0x6679d0
+void* CTaskComplexCarDriveWander::Vfunc12(void* ped) { return GetWanderTaskByPedType_667((CPed*)ped); }
+

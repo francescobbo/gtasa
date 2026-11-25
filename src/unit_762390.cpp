@@ -128,6 +128,24 @@ extern float gAmbCol2_d13c1c[3];   // 0xd13c1c
 extern float gDirColOut_d13bec[4]; // 0xd13bec
 extern float gAmbColOut_d13bfc[4]; // 0xd13bfc
 extern float gTcAmbBase_c0d048[3]; // 0xc0d048 (b, g, r order: +0 used for blue)
+// fixed lights for the 3d markers: ambient 0.6 grey, directional white (the argument is not read)
+// 0x762a80
+void Func_762a80(float unused) {
+    gAmbColOut_d13bfc[0] = 0.6f;
+    gAmbColOut_d13bfc[1] = 0.6f;
+    gAmbColOut_d13bfc[2] = 0.6f;
+    gDirColOut_d13bec[0] = 1.0f;
+    gDirColOut_d13bec[1] = 1.0f;
+    gDirColOut_d13bec[2] = 1.0f;
+    RpLightSetColor_76b(gAmbientLight_76b, gAmbColOut_d13bfc);
+    RpLightSetColor_76b(gDirLight_76b, gDirColOut_d13bec);
+}
+// the ambient and directional lights back to their colours
+// 0x762ae0
+void Func_762ae0() {
+    RpLightSetColor_76b(gAmbientLight_76b, gAmbientCol_76b);
+    RpLightSetColor_76b(gDirLight_76b, gDirCol_d13c0c);
+}
 // lights scaled by f: directional = colour * f, ambient = time-cycle base + colour * f
 // 0x762c40
 void SetLightsWithScale_762c40(float f) {

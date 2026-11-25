@@ -467,7 +467,7 @@ extern float gWaterU2_723;          // 0xcbd810
 extern float gWaterV2_723;          // 0xcbd80c
 extern unsigned gWaterColour_723;   // 0xcbd800
 extern int gWaterAlpha2_723;        // 0x94bd74
-extern unsigned char gWaterAlpha_723; // 0x94bd78
+extern int gWaterAlpha_723;           // 0x94bd78 (int; read here as its low byte)
 void FlushWater_721cf0();           // 0x721cf0
 // one flat water rectangle for texture layer `pass` (0: big scroll, alpha 0x94bd74; 1: small,
 // alpha 0x94bd78), the corners' heights from the render params
@@ -492,7 +492,7 @@ void RenderFlatWaterRect_723e90(int x0, int x1, int y0, int y1, CRenPar_71f a, C
         u = fu - (float)floor(fu);
         vv = fv - (float)floor(fv);
         scale = 0.04f;
-        alpha = gWaterAlpha_723;
+        alpha = (unsigned char)gWaterAlpha_723;
     }
     alpha <<= 24;
     unsigned wc = gWaterColour_723;
@@ -672,6 +672,115 @@ void AddWaterRect_725050(int x0, int y0, int x1, int y1) {
     gWaterRectY1_cbd9c4[i] = (short)y1;
     gWaterRectZ_cbda50[i] = level;
     gNumWaterRects_cbef74 = i + 1;
+}
+
+extern char gWaterFogOn_94bd45;       // 0x94bd45
+extern int gWaterFogLayers_94bd50;    // 0x94bd50
+extern float gWaterFogDensity_d0d088; // 0xd0d088
+extern float gUnderWater_721;         // 0xd0d07c
+extern float gUnderWaterLevel_721;    // 0x94d274
+extern float gWaterFogFade_cbef78;    // 0xcbef78 (0..1, rises while the player is in a rect)
+extern float gWaterFogHold_cbef7c;    // 0xcbef7c
+extern float gWaterFogFadeRate_94bd60; // 0x94bd60
+extern unsigned gWaterFogScreenCol_94bd5c; // 0x94bd5c (rgba)
+extern unsigned gWaterFogCol_94bd58;  // 0x94bd58 (rgba)
+extern float gTimeStep_721;           // 0xc0fd50
+extern int gScreenW_721;              // 0xca3db0
+extern int gScreenH_721;              // 0xca3db4
+void SaveRenderStates_73fe40_721();    // 0x73fe40
+void SetRenderStates_73ff00_721();     // 0x73ff00
+void RestoreRenderStates_73ffa0_721(); // 0x73ffa0
+void DrawQuad_740070_721(float x, float y, float w, float h, unsigned char r, unsigned char g, unsigned char b,
+                         unsigned char a, void* raster); // 0x740070
+void RwIm3DRenderPrimitive_721(int type);                 // 0x823ec0
+void* RwIm3DTransform_721(void* verts, int n, void* ltm, int flags); // 0x823c60
+int RwIm3DEnd_721();                                      // 0x823d30
+extern char* gRwEngineInstance_721;   // 0xd23664
+// water fog over this frame's remembered water rects: stacked translucent layers above each one
+// (fewer while the player is in one), and a screen tint fading in while the player is in a rect; the
+// rect list is emptied
+// 0x721e00
+void RenderWaterFog_721e00() {
+    typedef void (*RS)(int, int);
+    if (!gWaterRectsOn_94bd44 || !gWaterFogOn_94bd45)
+        return;
+    int layers;
+    if (gUnderWaterLevel_721 <= gUnderWater_721 ||
+        (layers = (int)(gWaterFogLayers_94bd50 * gWaterFogDensity_d0d088)) == 0) {
+        gNumWaterRects_cbef74 = 0;
+        return;
+    }
+    float fl = (float)layers;
+    int n = gNumWaterRects_cbef74;
+    gNumWaterRects_cbef74 = 0;
+    float dz = gWaterRectMargin_94bd54 / fl;
+    if (gPlayerInWaterRect_cbef6e) {
+        gWaterFogFade_cbef78 = gTimeStep_721 * gWaterFogFadeRate_94bd60 + gWaterFogFade_cbef78;
+        if (1.0f < gWaterFogFade_cbef78)
+            gWaterFogFade_cbef78 = 1.0f;
+        gWaterFogHold_cbef7c = 40.0f;
+    } else {
+        gWaterFogHold_cbef7c = gWaterFogHold_cbef7c - gTimeStep_721;
+        if (!(0.0f < gWaterFogHold_cbef7c)) {
+            gWaterFogHold_cbef7c = 0.0f;
+            gWaterFogFade_cbef78 = gWaterFogFade_cbef78 - gWaterFogFadeRate_94bd60 * gTimeStep_721;
+            if (0.0f > gWaterFogFade_cbef78)
+                gWaterFogFade_cbef78 = 0.0f;
+        }
+    }
+    gPlayerInWaterRect_cbef6e = 0;
+    if (gWaterFogFade_cbef78 > 0.0f) {
+        // shortcut: the asm multiplies an empty x87 slot into this alpha; the intended value is used
+        int a = (int)(gWaterFogFade_cbef78 * (unsigned char)(gWaterFogScreenCol_94bd5c >> 24));
+        SaveRenderStates_73fe40_721();
+        SetRenderStates_73ff00_721();
+        DrawQuad_740070_721(0.0f, 0.0f, (float)gScreenW_721, (float)gScreenH_721,
+                            (unsigned char)gWaterFogScreenCol_94bd5c, (unsigned char)(gWaterFogScreenCol_94bd5c >> 8),
+                            (unsigned char)(gWaterFogScreenCol_94bd5c >> 16), (unsigned char)a, 0);
+        RestoreRenderStates_73ffa0_721();
+        if (gWaterFogFade_cbef78 == 1.0f)
+            return;
+    }
+    SaveRenderStates_73fe40_721();
+    SetRenderStates_73ff00_721();
+    (*(RS*)(gRwEngineInstance_721 + 0x20))(6, 1);
+    (*(RS*)(gRwEngineInstance_721 + 0x20))(1, 0);
+    unsigned alpha = (unsigned char)(gWaterFogCol_94bd58 >> 24);
+    int count = (int)((1.0f - gWaterFogFade_cbef78) * fl);
+    int vn = 0;
+    if (n > 0) {
+        for (int i = 0; i < n; i++) {
+            float z = gWaterRectZ_cbda50[i];
+            float x0 = (float)gWaterRectX0_cbd820[i], y0 = (float)gWaterRectY0_cbd8ac[i];
+            float x1 = (float)gWaterRectX1_cbd938[i], y1 = (float)gWaterRectY1_cbd9c4[i];
+            float xs[6] = {x0, x1, x1, x0, x1, x0};
+            float ys[6] = {y0, y0, y1, y0, y1, y1};
+            for (int l = count; l > 0; l--) {
+                for (int k = 0; k < 6; k++) {
+                    unsigned col = (((unsigned)(unsigned char)gWaterFogCol_94bd58 | alpha << 8) << 8 |
+                                    (unsigned char)(gWaterFogCol_94bd58 >> 8)) << 8 |
+                                   (unsigned char)(gWaterFogCol_94bd58 >> 16);
+                    gWaterVerts_720[vn].x = xs[k];
+                    gWaterVerts_720[vn].y = ys[k];
+                    gWaterVerts_720[vn].z = z;
+                    gWaterVerts_720[vn].color = col;
+                    if (++vn == 0x7fe) {
+                        if (RwIm3DTransform_721(gWaterVerts_720, 0x7fe, 0, 8)) {
+                            RwIm3DRenderPrimitive_721(3);
+                            RwIm3DEnd_721();
+                        }
+                        vn = 0;
+                    }
+                }
+                z += dz;
+            }
+        }
+        if (vn > 0 && RwIm3DTransform_721(gWaterVerts_720, vn, 0, 8)) {
+            RwIm3DRenderPrimitive_721(3);
+            RwIm3DEnd_721();
+        }
+    }
+    RestoreRenderStates_73ffa0_721();
 }
 
 
@@ -916,7 +1025,7 @@ int RwIm3DRenderIndexedPrimitive_728(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd_728();                                                 // 0x823d30
 bool Func_54c260_728();              // 0x54c260
 void Func_7612a0_728();              // 0x7612a0
-void Func_7271a0_728();              // 0x7271a0
+void RenderBoatWakes_7271a0();
 void Func_551d80_728();              // 0x551d80
 void RenderEdgeBlockNear_7210a0(int bx, int by, float x0, float x1, float y0, float y1); // 0x7210a0
 void RenderWaterTriangle_727c30(int x0, int y0, CRenPar_71f a, int x1, int y1, CRenPar_71f b, int x2, int y2,
@@ -1101,7 +1210,7 @@ void RenderWater_728ae0() {
                                p, p);
     }
     FlushWater_728();
-    Func_7271a0_728();
+    RenderBoatWakes_7271a0();
     Func_7612a0_728();
 }
 
@@ -1124,3 +1233,160 @@ float g_cba5c0 = g_94bd38 * 10.0; // 0xcba5c0
 extern float g_94be88; // 0x94be88
 // 0x89c990 target: ??__Eg_cbef80@@YAXXZ
 float g_cbef80 = g_94be88 * 10.0; // 0xcbef80
+
+extern float gWakeUvX_cbef64;          // 0xcbef64
+extern float gWakeUvY_cbef68;          // 0xcbef68
+extern float gWakeAlphaCurve_94be68[5]; // 0x94be68
+extern float gWind_7247;               // 0xd0d03c
+extern unsigned gTimeMs_7247;          // 0xc0fd74
+void Func_551d80_7247();               // 0x551d80
+void* RwIm3DTransform_7247(void* verts, int n, void* ltm, int flags); // 0x823c60
+int RwIm3DRenderIndexedPrimitive_7247(int type, void* idx, int n);    // 0x823d60
+int RwIm3DEnd_7247();                                                 // 0x823d30
+static inline float WakeZ_7247(float x, float y, float phase, float amp, float base) {
+    double a = (x + 3072.0) * 0.03125, b = (y + 3072.0) * 0.03125;
+    float fa = (float)(a - (float)floor(a)), fb = (float)(b - (float)floor(b));
+    return (float)(sin((float)((fb + fa) * 6.2831854820251465 + phase)) * amp + base);
+}
+// one wake segment from edge a-b (alpha a1) to edge d-c (alpha a2), as 4 quads along it, waving with
+// the wind, into the temp buffer (flushed first when nearly full)
+// 0x7247d0
+void AddWakeSegment_7247d0(float* a, float* b, float* c, float* d, float* w1, float* w2, float* a1, float* a2,
+                           float* z) {
+    float phase = (float)((gTimeMs_7247 & 0xfff) * 0.0015339355450123549);
+    for (int k = 0; k < 4; k++) {
+        if (gNumWaterIndices_720 > 0xff9 || gNumWaterVerts_720 > 0x7fb) {
+            if (gNumWaterVerts_720) {
+                Func_551d80_7247();
+                if (RwIm3DTransform_7247(gWaterVerts_720, gNumWaterVerts_720, 0, 1)) {
+                    RwIm3DRenderIndexedPrimitive_7247(3, gWaterIndices_720, gNumWaterIndices_720);
+                    RwIm3DEnd_7247();
+                }
+            }
+            gNumWaterVerts_720 = 0;
+            gNumWaterIndices_720 = 0;
+        }
+        int vi = gNumWaterVerts_720, ii = gNumWaterIndices_720;
+        CWaterIm3DVertex_720* v = &gWaterVerts_720[vi];
+        v[0].color = (int)(gWakeAlphaCurve_94be68[k] * *a1) << 24 | 0xffffff;
+        v[1].color = (int)(*a1 * gWakeAlphaCurve_94be68[k + 1]) << 24 | 0xffffff;
+        v[2].color = (int)(*a2 * gWakeAlphaCurve_94be68[k + 1]) << 24 | 0xffffff;
+        v[3].color = (int)(gWakeAlphaCurve_94be68[k] * *a2) << 24 | 0xffffff;
+        float t0 = k * 0.25f, t1 = (k + 1) * 0.25f;
+        float x0 = a[0] * (1.0f - t0) + t0 * b[0], y0 = a[1] * (1.0f - t0) + b[1] * t0;
+        float x1 = a[0] * (1.0f - t1) + t1 * b[0], y1 = a[1] * (1.0f - t1) + b[1] * t1;
+        float x2 = d[0] * (1.0f - t1) + c[0] * t1, y2 = t1 * c[1] + d[1] * (1.0f - t1);
+        float x3 = d[0] * (1.0f - t0) + c[0] * t0, y3 = (1.0f - t0) * d[1] + c[1] * t0;
+        float u0 = x0 * 0.25f + gWakeUvX_cbef64, v0 = gWakeUvY_cbef68 + y0 * 0.25f;
+        float u1 = x1 * 0.25f + gWakeUvX_cbef64, v1 = y1 * 0.25f + gWakeUvY_cbef68;
+        float u2 = x2 * 0.25f + gWakeUvX_cbef64, v2 = y2 * 0.25f + gWakeUvY_cbef68;
+        float u3 = x3 * 0.25f + gWakeUvX_cbef64, v3 = gWakeUvY_cbef68 + y3 * 0.25f;
+        float mu = u3;
+        if (u2 < mu) mu = u2;
+        if (u1 < mu) mu = u1;
+        if (u0 < mu) mu = u0;
+        mu = (float)floor(mu);
+        float mv = v3;
+        if (v2 < mv) mv = v2;
+        if (v1 < mv) mv = v1;
+        if (v0 < mv) mv = v0;
+        mv = (float)floor(mv);
+        v[0].u = u0 - mu; v[0].v = v0 - mv;
+        v[1].u = u1 - mu; v[1].v = v1 - mv;
+        v[2].u = u2 - mu; v[2].v = v2 - mv;
+        v[3].u = u3 - mu; v[3].v = v3 - mv;
+        float amp = (float)(gWind_7247 * 0.4 + 0.2);
+        v[0].x = x0; v[0].y = y0; v[0].z = WakeZ_7247(x0, y0, phase, amp, *z);
+        v[1].x = x1; v[1].y = y1; v[1].z = WakeZ_7247(x1, y1, phase, amp, *z);
+        v[2].x = x2; v[2].y = y2; v[2].z = WakeZ_7247(x2, y2, phase, amp, *z);
+        v[3].x = x3; v[3].y = y3; v[3].z = WakeZ_7247(x3, y3, phase, amp, *z);
+        short n = (short)vi;
+        short* id = &gWaterIndices_720[ii];
+        id[0] = n;
+        id[1] = n + 2;
+        id[2] = n + 1;
+        id[3] = n;
+        id[4] = n + 3;
+        id[5] = n + 2;
+        gNumWaterVerts_720 = vi + 4;
+        gNumWaterIndices_720 = ii + 6;
+    }
+}
+
+extern CVehicle* gNearBoats_ca8944_727[4]; // 0xca8944
+extern float gWakeLifetime_94a624;     // 0x94a624
+void Func_6f3810_727();                // 0x6f3810 (collects the boats)
+// the wakes of the (up to 4) boats near the camera: a strip along each boat's wake points, widening
+// and fading with age, faded out between 50 and 80 from the camera
+// 0x7271a0
+void RenderBoatWakes_7271a0() {
+    typedef void (*RS)(int, int);
+    (*(RS*)(gRwEngineInstance_728 + 0x20))(1, (int)gWaterWakeRaster_cbef48);
+    Func_6f3810_727();
+    float z = -0.03f;
+    for (short bi = 0; bi < 4; bi++) {
+        char* e = (char*)gNearBoats_ca8944_727[bi];
+        if (!e)
+            break;
+        float* m = *(float**)(e + 0x14);
+        float pdx = m[4], pdy = m[5];
+        float w0 = (float)(*(float*)(((CEntity*)e)->GetColModel() + 0xc) * 0.65);
+        if (*(short*)(e + 0x22) == 0x1cc)
+            w0 = (float)(w0 * 0.4);
+        float f = (float)((unsigned char)e[0x7c8] * 0.01);
+        float age = (gWakeLifetime_94a624 - *(float*)(e + 0x748)) / gWakeLifetime_94a624;
+        float width0 = (float)((f * 4.0 + 0.5) * w0) * age + w0;
+        float alpha0 = (float)(0.15 * 0.0 + f * 0.0);
+        CVector* c = gCamera_724.m_matrix ? &gCamera_724.m_matrix->pos : (CVector*)&gCamera_724.m_placement;
+        CVector* ep = m ? (CVector*)(m + 12) : (CVector*)(e + 4);
+        float dx0 = ep->x - c->x, dy0 = ep->y - c->y;
+        float dist = sqrtf(dy0 * dy0 + dx0 * dx0 + 0.0f * 0.0f);
+        if (dist > 50.0)
+            alpha0 *= (float)((80.0 - dist) / 30.0);
+        int count = *(unsigned short*)(e + 0x644);
+        for (short i = 1; i < count; i++) {
+            float* p = (float*)(e + 0x640 + i * 8);
+            float* q = (float*)(e + 0x648 + i * 8);
+            float dx = p[0] - q[0], dy = p[1] - q[1];
+            bool ok = true;
+            float l2 = dx * dx + dy * dy;
+            if (l2 > 9.0f) {
+                float l = sqrtf(l2);
+                float inv = 1.0f / l;
+                dx *= inv;
+                dy *= inv;
+                if (l > 13.0)
+                    ok = false;
+            }
+            float f1 = (float)((unsigned char)e[0x7c8 + i] * 0.01);
+            float age1 = (gWakeLifetime_94a624 - *(float*)(e + 0x748 + i * 4)) / gWakeLifetime_94a624;
+            float width1 = (float)((f1 * 4.0 + 0.5) * w0) * age1 + w0;
+            float q0[2] = {p[0] - width0 * pdy, p[1] + width0 * pdx};
+            float q1[2] = {p[0] + width0 * pdy, p[1] - width0 * pdx};
+            float q2[2] = {q[0] + width1 * dy, q[1] - width1 * dx};
+            float q3[2] = {q[0] - width1 * dy, q[1] + width1 * dx};
+            float alpha1 = (float)((1.0 - (float)i / (float)count) * 160.0);
+            if (i < 3)
+                alpha1 = (float)(i / 3.0 * alpha1);
+            alpha1 = (float)((f1 + 0.15) * alpha1);
+            if (dist > 50.0)
+                alpha1 *= (float)((80.0 - dist) / 30.0);
+            if (ok)
+                AddWakeSegment_7247d0(q0, q1, q2, q3, &width0, &width1, &alpha0, &alpha1, &z);
+            pdx = dx;
+            pdy = dy;
+            count = *(unsigned short*)(e + 0x644);
+            width0 = width1;
+            alpha0 = alpha1;
+        }
+    }
+    if (gNumTempVerts_728) {
+        Func_551d80_728();
+        if (RwIm3DTransform_728(gTempVerts_728, gNumTempVerts_728, 0, 1)) {
+            RwIm3DRenderIndexedPrimitive_728(3, gTempIndices_728, gNumTempIndices_728);
+            RwIm3DEnd_728();
+        }
+    }
+    gNumTempVerts_728 = 0;
+    gNumTempIndices_728 = 0;
+}

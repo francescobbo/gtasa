@@ -3,6 +3,7 @@
 // One declaration per class, unified from the per-unit declarations of the bulk lifters
 // (tools/lowhang). Members are only what matched code proves; slot names: see the base headers.
 #include "Task.h"
+class CPed;
 #include "tasks/TaskPlaceholders.h"
 #include "Referenced.h"
 #include "Vector.h"
@@ -50,6 +51,7 @@ public:
 class CTaskSimpleRunAnim : public CTaskSimple { // vtable 0x8b8318
 public:
     CTaskSimpleRunAnim(int, int, float, short, const char*, char); // 0x639fd0
+    CTaskSimpleRunAnim(int group, int id, float blend, char b); // 0x639f80
     CTask* Clone();
     int GetTaskType();
     bool Vfunc6(void*, int, void*);
@@ -223,6 +225,13 @@ public:
     bool Vfunc6(void* a, int b, void* c); // 0x65fe70
     bool Vfunc7(void* ped);               // 0x669290
     bool Vfunc8(void* p);                 // 0x65ff60
+    void Func_65fcf0(CPed* ped);          // 0x65fcf0 now and then a look at the player / the target car
+    void Func_660110();                   // 0x660110 the phase (+0x2c) and side (+0x30) of the +0x20 period
+    void Func_666e40(CPed* ped);          // 0x666e40 the start anim (0x182), finish callback 0x660030
+    void Func_666ea0(CPed* ped);          // 0x666ea0
+    void Func_666fe0(CPed* ped, bool a, float distSq); // 0x666fe0 the head turn (+0x3c..+0x44)
+    void Func_667220(CPed* ped, bool a, float distSq); // 0x667220 the in-car idle anims
+    void Func_6675d0(CPed* ped, bool a);  // 0x6675d0
     CReferenced* field_8; // +0x8 the vehicle
     int field_c;          // +0xc
     void* field_10;       // +0x10 a 0x1c object (0x676300), deleted by the dtor
@@ -231,11 +240,16 @@ public:
     short field_1c;       // +0x1c
     char pad_1e[2];
     int field_20;         // +0x20 -1 in the ctor
-    char pad_24[0x3c - 0x24];
+    char pad_24[4];
+    int field_28;         // +0x28 the period
+    float field_2c;       // +0x2c the phase in it (0..1)
+    int field_30;         // +0x30 odd period
+    unsigned field_34;    // +0x34 a time
+    int field_38;         // +0x38 1 or 2
     float field_3c;       // +0x3c
     float field_40;       // +0x40
     float field_44;       // +0x44
-    char pad_48[4];
+    unsigned field_48;    // +0x48 a time
     int field_4c;         // +0x4c
     int field_50;         // +0x50
     int field_54;         // +0x54
@@ -907,6 +921,9 @@ public:
     bool Vfunc6(void* a, int b, void* c); // 0x6c2220
     bool Vfunc7(void* p);     // 0x6c2290
     bool Vfunc8(void* p);     // 0x6c2720
+    void Func_6c15d0(CPed* ped);          // 0x6c15d0 starts the anim
+    void Func_6c16e0(CPed* ped, bool a);  // 0x6c16e0 attaches / drops the entity
+    void Func_6c1a40(CPed* ped);          // 0x6c1a40 (a put-down spot in front of the ped)
     class CEntity* field_8;   // +0x8 the held entity (flag 0x400 on its +0x1c while held)
     float field_c, field_10, field_14; // +0xc offset
     char field_18;            // +0x18 bone
@@ -958,9 +975,12 @@ public:
     int GetTaskType();
 };
 
-class CTaskSimpleIKManager : public CTaskSimple { // vtable 0x8b92dc
+class CTaskSimpleIKManager : public CTaskSimple { // vtable 0x8b92dc (0x1c)
 public:
     int GetTaskType();
+    bool Vfunc7(void* ped); // 0x655d10
+    CTask* field_8[4]; // +0x8 the IK chain tasks
+    bool field_18;     // +0x18 done
 };
 
 class CTaskSimpleIKPointArm : public CTaskSimpleIKChain { // vtable 0x8b9330

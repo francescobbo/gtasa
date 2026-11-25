@@ -13,7 +13,7 @@ extern int g_b12648; // 0xb12648
 extern int g_b1264c; // 0xb1264c
 int Func_823c60(int, int, int, int); // 0x823c60
 void Func_823ec0(int); // 0x823ec0
-void Func_823d30(); // 0x823d30
+int Func_823d30(); // 0x823d30
 extern unsigned short g_93fd7c; // 0x93fd7c
 extern unsigned short g_93fd80; // 0x93fd80
 extern unsigned short g_93fd84; // 0x93fd84
@@ -106,8 +106,6 @@ struct CFxEntityNode_49f : CFxListItem {
     void* entity;      // +0xc
 };
 
-struct CFxManagerLoad_49f { bool Func_5d6f00(char* name); }; // 0x5d6f00 CFxManager: loads an .fxp project (slice 3)
-
 // the particle effects front end at 0xb125e0: 17 named particle systems (prt_*), entity effects
 class CFx_b125e0 {
 public:
@@ -142,8 +140,18 @@ public:
 };
 
 // 210 elements of 0x20 (0xb0d068, count at 0xb0d05c): a rectangle and three 2d points, x 4, as shorts
+struct CVector2D_49f {
+    CVector2D_49f(float a, float b) : x(a), y(b) {}
+    float x, y;
+};
 struct SUnk_b0d068 {
     SUnk_b0d068() { field_1c = 0; field_0 = 0; }
+    void* Func_49f600(float x, float y);                    // 0x49f600
+    CVector2D_49f GetPointA();                              // 0x49f710
+    CVector2D_49f GetPointB();                              // 0x49f750
+    CVector2D_49f GetPointC();                              // 0x49f790
+    CVector2D_49f GetPointD();                              // 0x49f7d0
+    char* Func_49f810(float x1, float y1, float x2, float y2); // 0x49f810
     void Func_49f9e0();
     int field_0;      // +0x0
     short minX, minY; // +0x4
@@ -187,19 +195,188 @@ void Func_49f490(char a0, float x1, float y1, float x2, float y2, float ax, floa
     g_b0d05c = i + 1;
 }
 
+// world / spawn helpers used by the roadblock-style entries below (other slices; signatures from their definitions)
+bool Func_5807f0_49f(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+                     bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
+void Func_581ea0_49f(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
+                     bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0 entities around a point
+void* PedNew_49f(unsigned size);       // 0x600990 (CPed::operator new)
+struct CCopPed_49f { CCopPed_49f* Ctor(int type); }; // 0x5f9c50 (cop ped ctor)
+void WorldAdd_49f(void* e);            // 0x57c410
+void WorldRemove_49f(void* e);         // 0x57c480
+int GetLoadedCopCar_49f(int noFifth);  // 0x407ef0
+void* VehicleNew_49f(unsigned size);   // 0x71d270
+struct CAutomobile_49f {
+    CAutomobile_49f* Ctor(int model, unsigned char createdBy, bool setupSuspension); // 0x6def80
+    void Func_70c480(int a); // 0x70c480
+};
+struct CModelInfo_49f { char pad[0x14]; char* m_colModel; }; // +0x14 (col model, bound sphere radius at +0x24)
+extern CModelInfo_49f* gModelInfos_49f[]; // 0xb12818
+typedef float(__thiscall* VehHeightFn_49f)(void*);
+typedef void(__thiscall* DeleteFn_49f)(void*, int);
+
+// a cop on the ground at (x, y) when nothing stands there
+// 0x49f600
+void* SUnk_b0d068::Func_49f600(float x, float y) {
+    CVector p;
+    p.x = x;
+    p.y = y;
+    p.z = 1000.0f;
+    char colPoint[0x2c];
+    CEntity* hit;
+    if (Func_5807f0_49f(&p, -1000.0f, colPoint, &hit, true, false, false, false, true, false, 0))
+        p.z = *(float*)(colPoint + 8) + 0.9f;
+    short count;
+    Func_581ea0_49f(&p, 0.6f, false, &count, 16, 0, false, true, true, false, false);
+    if (count != 0)
+        return 0;
+    void* mem = PedNew_49f(0x7c4);
+    char* ped = mem ? (char*)((CCopPed_49f*)mem)->Ctor(0) : 0;
+    float* m = *(float**)(ped + 0x14);
+    m[12] = p.x;
+    m[13] = p.y;
+    m[14] = p.z;
+    WorldAdd_49f(ped);
+    return ped;
+}
+
+// the entry's points, x 0.25
+// 0x49f710
+CVector2D_49f SUnk_b0d068::GetPointA() { return CVector2D_49f(field_c[0] * 0.25, field_c[1] * 0.25); }
+
+// 0x49f750
+CVector2D_49f SUnk_b0d068::GetPointB() { return CVector2D_49f(field_10[0] * 0.25, field_10[1] * 0.25); }
+
+// 0x49f790
+CVector2D_49f SUnk_b0d068::GetPointC() { return CVector2D_49f(field_14[0] * 0.25, field_14[1] * 0.25); }
+
+// 0x49f7d0
+CVector2D_49f SUnk_b0d068::GetPointD() { return CVector2D_49f(field_18[0] * 0.25, field_18[1] * 0.25); }
+
+// a cop car on the road at (x1, y1) facing (x2, y2) when nothing stands there
+// 0x49f810
+char* SUnk_b0d068::Func_49f810(float x1, float y1, float x2, float y2) {
+    int model = GetLoadedCopCar_49f(1);
+    if (model < 0)
+        return 0;
+    void* mem = VehicleNew_49f(0x988);
+    char* veh = mem ? (char*)((CAutomobile_49f*)mem)->Ctor(model, 1, true) : 0;
+    CVector p;
+    p.x = x1;
+    p.y = y1;
+    p.z = 1000.0f;
+    char colPoint[0x2c];
+    CEntity* hit;
+    if (Func_5807f0_49f(&p, -1000.0f, colPoint, &hit, true, false, false, false, true, false, 0))
+        p.z = ((VehHeightFn_49f)(*(void***)veh)[0xd4 / 4])(veh) + *(float*)(colPoint + 8);
+    CVector dir;
+    dir.x = x2 - x1;
+    dir.y = y2 - y1;
+    dir.z = 0.0f;
+    dir.Normalise();
+    float* m = *(float**)(veh + 0x14);
+    m[4] = dir.x;
+    m[5] = dir.y;
+    m[6] = 0.0f;
+    m[0] = dir.y;
+    m[1] = -dir.x;
+    m[2] = 0.0f;
+    m[8] = 0.0f;
+    m[9] = 0.0f;
+    m[10] = 1.0f;
+    m[12] = p.x;
+    m[13] = p.y;
+    m[14] = p.z;
+    short count;
+    float radius = *(float*)(gModelInfos_49f[*(short*)(veh + 0x22)]->m_colModel + 0x24);
+    Func_581ea0_49f(&p, radius, false, &count, 16, 0, false, true, true, false, false);
+    if (count != 0) {
+        ((DeleteFn_49f)(*(void***)veh)[0])(veh, 1);
+        return 0;
+    }
+    ((CAutomobile_49f*)veh)->Func_70c480(1);
+    WorldAdd_49f(veh);
+    return veh;
+}
+
 // called through a declaration: the same-TU definition would be inlined (the original calls it)
 struct SUnk_b0d068_alias { void Func_49f9e0(); }; // 0x49f9e0
 extern unsigned gFrameCounter_c0fd40; // 0xc0fd40
-extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 float* FindPlayerCoors_49f(float* out, int player); // 0x560ce0
 char* FindPlayerPed_49f(int player);                 // 0x560ee0
 void* FindPlayerVehicle_49f(int player, bool b);     // 0x560da0
+CVector* FindPlayerSpeed_49f(int player);            // 0x560d60
 struct CPedWanted_49f { int Func_41cd20(); };        // 0x41cd20 (a level of the player ped)
+void Func_41cf20_49f(char* veh, bool b);             // 0x41cf20
+float FindGroundZ_49f(float x, float y);             // 0x5829f0
+void* TaskNew_49f(int size);                         // 0x639c00
+struct CTaskGoToStandStill_49f { CTaskGoToStandStill_49f* Ctor(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); }; // 0x691820
+struct CTaskBeCop_49f { CTaskBeCop_49f* Ctor(int a, int b, void* sub); }; // 0x49f280 CTaskComplexBeCop
+struct CTaskManager_49f { void SetTask(void* t, int slot, int unused); }; // 0x6add10
+extern float g_8badfc; // 0x8badfc (0.5)
+extern float g_8bae00; // 0x8bae00 (2.0)
 extern unsigned gTimeInMs_c0fd74_49f; // 0xc0fd74
+
+// a car set to drive to (tx, ty): mission / cruise state at +0x3b9.., driving style +0x3d0, timers
+static void SetupCar_49f(char* veh, char speed, unsigned short mission, float tx, float ty) {
+    veh[0x36] = (veh[0x36] & 7) | 0x18;
+    veh[0x3d0] = speed;
+    *(unsigned short*)(veh + 0x3b9) = mission;
+    *(float*)(veh + 0x3c8) = (float)(unsigned char)veh[0x3d0];
+    *(float*)(veh + 0x3ec) = tx;
+    *(float*)(veh + 0x3f0) = ty;
+    *(float*)(veh + 0x3f4) = 0.0f;
+    *(unsigned*)(veh + 0x4d0) = gTimeInMs_c0fd74_49f + 25000;
+    Func_41cf20_49f(veh, false);
+}
+
+// a car sent off along its heading at 2/3 of its forward vector
+static void LaunchCar_49f(char* veh, unsigned short mission) {
+    veh[0x36] = (veh[0x36] & 7) | 0x18;
+    veh[0x3d0] = 0x10;
+    *(unsigned short*)(veh + 0x3b9) = mission;
+    veh[0x3bb] = 9;
+    *(unsigned*)(veh + 0x3bc) = gTimeInMs_c0fd74_49f + 100;
+    *(unsigned*)(veh + 0x4d0) = gTimeInMs_c0fd74_49f + 10000;
+    float* m = *(float**)(veh + 0x14);
+    *(float*)(veh + 0x44) = m[4] * 0.6666667f;
+    *(float*)(veh + 0x48) = m[5] * 0.6666667f;
+    *(float*)(veh + 0x4c) = 0.6666667f * m[6];
+    Func_41cf20_49f(veh, false);
+}
+
+// a cop walking to (tx, ty) at the ground height of (zx, zy), then being a cop
+static void SetupCop_49f(char* ped, float zx, float zy, float tx, float ty) {
+    float z = FindGroundZ_49f(zx, zy);
+    *(unsigned*)(ped + 0x470) |= 0x40;
+    *(unsigned*)(ped + 0x54c) = gTimeInMs_c0fd74_49f + 10000;
+    void* mem = TaskNew_49f(0x28);
+    void* go = 0;
+    if (mem) {
+        CVector p;
+        p.x = tx;
+        p.y = ty;
+        p.z = z;
+        go = ((CTaskGoToStandStill_49f*)mem)->Ctor(6, &p, g_8badfc, g_8bae00, 0, 0);
+    }
+    mem = TaskNew_49f(0x50);
+    void* cop = mem ? ((CTaskBeCop_49f*)mem)->Ctor(4, 0, go) : 0;
+    ((CTaskManager_49f*)(*(char**)(ped + 0x47c) + 4))->SetTask(cop, 3, 0);
+}
+
+// (point - player) . player speed: < 0 when the player drives towards the point
+static double Towards_49f(short px, short py) {
+    float x = px * 0.25;
+    float y = py * 0.25;
+    float c[3], c2[3];
+    double dy = FindPlayerCoors_49f(c, -1)[1] - y;
+    double sy = FindPlayerSpeed_49f(-1)->y * dy;
+    double dx = FindPlayerCoors_49f(c2, -1)[0] - x;
+    return FindPlayerSpeed_49f(-1)->x * dx + sy;
+}
+
 // when the player is inside the entry's rectangle (and it hasn't fired in the last 40 s), creates
-// the entry's roadblock / cops by its type (+0x1c, 1-8)
-// shortcut: only the checks before the type switch are written; each case stops at gta_missing_at
-// (the original never enters one in the first 40 s: its helpers 0x49f600-0x49f810 never run)
+// the entry's cop cars / cops by its type (+0x1c, 1-8)
 // 0x49f9e0
 void SUnk_b0d068::Func_49f9e0() {
     if (field_0 && gTimeInMs_c0fd74_49f <= (unsigned)field_0 + 40000)
@@ -214,26 +391,97 @@ void SUnk_b0d068::Func_49f9e0() {
         return;
     if ((float)(maxY * 0.25) < pos[1])
         return;
-    // every case starts with 0x41cd20 on the player ped (at least 1 or 2) and the player on foot / in a vehicle
-    int minLevel = 2;
-    bool inVehicle = true;
-    unsigned label;
+    char* veh;
     switch (field_1c) {
     case 1:
-    case 8: label = 0x49facb; minLevel = 1; inVehicle = false; break;
-    case 2: label = 0x49fce3; break;
-    case 3: label = 0x49fde5; break;
-    case 4: label = 0x49fedb; minLevel = 1; inVehicle = false; break;
-    case 5: label = 0x4a0036; minLevel = 1; inVehicle = false; break;
-    case 6: label = 0x4a031b; break;
-    case 7: label = 0x4a0568; break;
-    default: return;
+    case 8: { // on foot: two cars from A to C and from B to D, driving to C / D
+        if (((CPedWanted_49f*)FindPlayerPed_49f(-1))->Func_41cd20() < 1)
+            return;
+        if (FindPlayerVehicle_49f(-1, false))
+            return;
+        CVector2D_49f c = GetPointC(), a = GetPointA();
+        char* v1 = Func_49f810(a.x, a.y, c.x, c.y);
+        if (!v1)
+            return;
+        CVector2D_49f d = GetPointD(), b = GetPointB();
+        char* v2 = Func_49f810(b.x, b.y, d.x, d.y);
+        if (!v2) {
+            WorldRemove_49f(v1);
+            ((DeleteFn_49f)(*(void***)v1)[0])(v1, 1);
+            return;
+        }
+        char speed = field_1c == 8 ? 0x18 : 4;
+        SetupCar_49f(v1, speed, 0x1801, field_14[0] * 0.25, field_14[1] * 0.25);
+        SetupCar_49f(v2, speed, 0x1801, field_18[0] * 0.25, field_18[1] * 0.25);
+        field_0 = gTimeInMs_c0fd74_49f;
+        return;
     }
-    if (((CPedWanted_49f*)FindPlayerPed_49f(-1))->Func_41cd20() < minLevel)
+    case 2:
+    case 3: { // in a car, driving towards A: one car from A to C
+        if (((CPedWanted_49f*)FindPlayerPed_49f(-1))->Func_41cd20() < 2)
+            return;
+        if (!FindPlayerVehicle_49f(-1, false))
+            return;
+        if (Towards_49f(field_c[0], field_c[1]) >= 0.0)
+            return;
+        CVector2D_49f c = GetPointC(), a = GetPointA();
+        veh = Func_49f810(a.x, a.y, c.x, c.y);
+        if (!veh)
+            return;
+        LaunchCar_49f(veh, field_1c == 2 ? 0x1a03 : 0x302);
+        field_0 = gTimeInMs_c0fd74_49f;
         return;
-    if ((FindPlayerVehicle_49f(-1, false) != 0) != inVehicle)
+    }
+    case 4:
+    case 5: { // on foot: a cop at A walking to C (type 5: and one at B, also walking to C)
+        if (((CPedWanted_49f*)FindPlayerPed_49f(-1))->Func_41cd20() < 1)
+            return;
+        if (FindPlayerVehicle_49f(-1, false))
+            return;
+        CVector2D_49f a = GetPointA();
+        char* p1 = (char*)Func_49f600(a.x, a.y);
+        if (!p1)
+            return;
+        SetupCop_49f(p1, field_14[0] * 0.25, field_14[1] * 0.25, field_14[0] * 0.25, field_14[1] * 0.25);
+        if (field_1c == 5) {
+            CVector2D_49f b = GetPointB();
+            char* p2 = (char*)Func_49f600(b.x, b.y);
+            if (!p2) {
+                WorldRemove_49f(p1); // sic: the first cop already has its task
+                ((DeleteFn_49f)(*(void***)p1)[0])(p1, 1);
+                return;
+            }
+            SetupCop_49f(p2, field_18[0] * 0.25, field_18[1] * 0.25, field_14[0] * 0.25, field_14[1] * 0.25); // sic: walks to C
+        }
+        field_0 = gTimeInMs_c0fd74_49f;
         return;
-    gta_missing_at(label, "Func_49f9e0 type case");
+    }
+    case 6:
+    case 7: { // in a car: a car from A to C when driving towards A, one from B to D when towards B
+        if (((CPedWanted_49f*)FindPlayerPed_49f(-1))->Func_41cd20() < 2)
+            return;
+        if (!FindPlayerVehicle_49f(-1, false))
+            return;
+        unsigned short mission = field_1c == 6 ? 0x1a03 : 0x302;
+        if (Towards_49f(field_c[0], field_c[1]) < 0.0) {
+            CVector2D_49f c = GetPointC(), a = GetPointA();
+            veh = Func_49f810(a.x, a.y, c.x, c.y);
+            if (veh) {
+                LaunchCar_49f(veh, mission);
+                field_0 = gTimeInMs_c0fd74_49f;
+            }
+        }
+        if (Towards_49f(field_10[0], field_10[1]) >= 0.0)
+            return;
+        CVector2D_49f d = GetPointD(), b = GetPointB();
+        veh = Func_49f810(b.x, b.y, d.x, d.y);
+        if (!veh)
+            return;
+        LaunchCar_49f(veh, mission);
+        field_0 = gTimeInMs_c0fd74_49f;
+        return;
+    }
+    }
 }
 
 // updates an eighth of the entries per frame
@@ -927,7 +1175,7 @@ static inline CMatrixLink* GetMatrix_4a3(CPlaceable* e) {
 }
 // heading of the matrix's up vector, degrees
 // 0x4a3a00
-float Func_4a3a00(CPlaceable* e) { return GetATanOfXY_4a3(GetMatrix_4a3(e)->up.x, GetMatrix_4a3(e)->up.y) * 57.29578f; }
+float Func_4a3a00(CPlaceable* e) { return GetATanOfXY_4a3(GetMatrix_4a3(e)->up.x, GetMatrix_4a3(e)->up.y) * 57.295776f; } // the original constant (one float ulp below 180/pi)
 
 // 1 when the heading is within (60, 150) or (240, 330), else 2
 // 0x4a3a70
@@ -1159,7 +1407,7 @@ int CUnk_49f47b::Func_4a4ff0() { return field_54; }
 // 0x4a5030
 bool CFx_b125e0::Func_4a5030() {
     gFxManager.Init();
-    ((CFxManagerLoad_49f*)&gFxManager)->Func_5d6f00("models\\effects.fxp");
+    gFxManager.LoadFxProject("models\\effects.fxp");
     gFxManager.SetWindData(&gWind_d0d098, &gWind_d0d040);
     Func_4a4c10();
     field_50 = 0;
@@ -1211,7 +1459,65 @@ void CFx_b125e0::Func_4a7bb0() { Func_4a7b60(); Func_4a4df0(); g_b12650.Func_4b1
 // 0x4a7be0
 float Func_4a7be0(float a0) { return sqrt(a0); }
 
-extern char g_lit_cef2a8[]; // 0xcef2a8
+extern char g_lit_cef2a8[]; // 0xcef2a8 im3d vertex buffer
+extern int g_b12644; // 0xb12644 the raster of the current batch (0: no uvs)
+extern char* gRwEngineInstance_4a7; // 0xd23664 (+0x20 render state set, +0x24 get)
+typedef int (*RwRenderState_4a7)(int state, void* value);
+// starts a batch of im3d triangles in the buffer at 0xcef2a8 with that texture raster
+// 0x4a7cb0
+void Func_4a7cb0(int raster, int a1, int a2) {
+    int old;
+    g_b12648 = a1;
+    g_b1263c = 0;
+    g_b12638 = 0;
+    g_b12644 = raster;
+    g_b12640 = a2;
+    g_b1264c = (int)g_lit_cef2a8;
+    ((RwRenderState_4a7) * (void**)(gRwEngineInstance_4a7 + 0x24))(1, &old);
+    if (old != raster)
+        ((RwRenderState_4a7) * (void**)(gRwEngineInstance_4a7 + 0x20))(1, (void*)raster);
+}
+
+// one vertex: position, colour 0xaarrggbb at +0x18 (uv at +0x1c, written by the caller below)
+static void AddVertex_4a7(float x, float y, float z, int r, int g, int b, int a) {
+    float* v = (float*)g_b1264c;
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+    *(int*)(v + 6) = ((a << 8 | r) << 8 | g) << 8 | b;
+    g_b1264c += 0x24;
+    g_b12638++;
+}
+
+// adds a triangle to the batch; flushes it when the buffer is full
+// 0x4a7d10
+void Func_4a7d10(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2,
+                 float u0, float v0, float u1, float v1, float u2, float v2,
+                 int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1, int r2, int g2, int b2, int a2) {
+    AddVertex_4a7(x0, y0, z0, r0, g0, b0, a0);
+    AddVertex_4a7(x1, y1, z1, r1, g1, b1, a1);
+    AddVertex_4a7(x2, y2, z2, r2, g2, b2, a2);
+    if (g_b12644) {
+        float* v = (float*)g_b1264c;
+        v[-0x50 / 4] = u0;
+        v[-0x4c / 4] = v0;
+        v[-0x2c / 4] = u1;
+        v[-0x28 / 4] = v1;
+        v[-0x8 / 4] = u2;
+        v[-0x4 / 4] = v2;
+    }
+    g_b1263c++;
+    if (g_b12638 >= 0x7fd || g_b1263c >= 0xfff) {
+        if (Func_823c60((int)g_lit_cef2a8, g_b1263c * 3, g_b12648, g_b12640)) {
+            Func_823ec0(3);
+            Func_823d30();
+        }
+        g_b1263c = 0;
+        g_b12638 = 0;
+        g_b1264c = (int)g_lit_cef2a8;
+    }
+}
+
 // 0x4a7ec0
 void Func_4a7ec0() {
     if (g_b1263c) {
@@ -1224,6 +1530,52 @@ void Func_4a7ec0() {
         g_b1264c = (int)g_lit_cef2a8;
         return;
     }
+}
+
+float RwV3dNormalize_4a7(CVector* out, const CVector* in);                                   // 0x8221c0
+void RwV3dTransformVectors_4a7(CVector* out, const CVector* in, int n, const RwMatrix_fx* m); // 0x822600
+void RwMatrixUpdate_4a7(RwMatrix_fx* m);                                                      // 0x8260c0
+// in rotated into the frame whose up is dir (right = dir x a fixed skew vector, normalised)
+// 0x4a7f20
+void Func_4a7f20(CVector* out, CVector* in, CVector* dir) {
+    CVector r;
+    r.x = dir->y * 0.7071f - dir->z * 0.5657f;
+    r.y = dir->z * 0.4243f - dir->x * 0.7071f;
+    r.z = dir->x * 0.5657f - dir->y * 0.4243f;
+    RwV3dNormalize_4a7(&r, &r);
+    float ux = r.z * dir->y - r.y * dir->z;
+    float uy = r.x * dir->z - r.z * dir->x;
+    float uz = r.y * dir->x - r.x * dir->y;
+    float* m = *gFxManager.FxRwMatrixCreate();
+    m[0] = r.x;
+    m[1] = r.y;
+    m[2] = r.z;
+    m[4] = dir->x;
+    m[5] = dir->y;
+    m[6] = dir->z;
+    m[8] = ux;
+    m[9] = uy;
+    m[10] = uz;
+    m[12] = 0.0f;
+    m[13] = 0.0f;
+    m[14] = 0.0f;
+    RwMatrixUpdate_4a7((RwMatrix_fx*)m);
+    RwV3dTransformVectors_4a7(out, in, 1, (RwMatrix_fx*)m);
+    gFxManager.FxRwMatrixDestroy((RwMatrix_fx*)m);
+}
+
+extern float gSinTable_c40ef0[256]; // 0xc40ef0: sin(i * 2pi / 256)
+// in rotated by angle (radians) around the unit axis, with the 256-entry sine table (cos = 64 entries on)
+// 0x4a8030
+void Func_4a8030(CVector* out, CVector* in, CVector* axis, float angle) {
+    float t = angle * 256.0 / 6.2831855f;
+    float c = gSinTable_c40ef0[(int)(64.0 + t) & 0xff];
+    float sn = gSinTable_c40ef0[(int)t & 0xff];
+    float k = 1.0f - c;
+    float x = axis->x, y = axis->y, z = axis->z;
+    out->x = (c + k * x * x) * in->x + (k * x * y - sn * z) * in->y + (k * x * z + sn * y) * in->z;
+    out->y = (sn * z + k * x * y) * in->x + (k * y * y + c) * in->y + (k * y * z - sn * x) * in->z;
+    out->z = (k * x * z - sn * y) * in->x + (sn * x + k * y * z) * in->y + (k * z * z + c) * in->z;
 }
 
 // 0x4a81c0

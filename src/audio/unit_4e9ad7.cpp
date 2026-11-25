@@ -161,21 +161,23 @@ void CGlobalWeapon_4e9::Func_4e9d60() {
         gStatic_bf09d0 |= 0x20;
         gPt_bf0990.x = 2091.5f; gPt_bf0990.y = 1888.9000244140625f; gPt_bf0990.z = 11.100000381469727f;
     }
-    CPlaceable* plane = *(CPlaceable**)((char*)this + 0xa0);
+    // sic: the first call (0x513970 inside 0x513b50) comes before the entity exists, with this == 0, so
+    // this is only read where the original reads it
+#define PLANE (*(CPlaceable**)((char*)this + 0xa0))
     switch (gState_bf098c) {
     case 0:
         if (gZone_d0d064 == 1) {
             if (gFrameCounter_4e9 & 0x3ff)
                 break;
-            ((CPlaceable_4e9*)plane)->SetPosnV(CamPos_4e9());
+            ((CPlaceable_4e9*)PLANE)->SetPosnV(CamPos_4e9());
             float a = Func_41cc40(0.0f, 6.2831854820251465f);
             float r = Func_41cc40(40.0f, 80.0f);
-            PlPos_4e9(plane)->x = cosf(a) * r + PlPos_4e9(plane)->x;
-            PlPos_4e9(plane)->y = sinf(a) * r + PlPos_4e9(plane)->y;
-            float z = PlPos_4e9(plane)->z;
+            PlPos_4e9(PLANE)->x = cosf(a) * r + PlPos_4e9(PLANE)->x;
+            PlPos_4e9(PLANE)->y = sinf(a) * r + PlPos_4e9(PLANE)->y;
+            float z = PlPos_4e9(PLANE)->z;
             if (!(z < 20.0f))
                 z = 20.0f;
-            PlPos_4e9(plane)->z = z;
+            PlPos_4e9(PLANE)->z = z;
             gState_bf098c = 1;
             Func_4e9ae0(&gCount_bf0980, &gType_bf0984, &gDelay_bf0988);
         } else if (gZone_d0d064 == 3) {
@@ -210,11 +212,11 @@ void CGlobalWeapon_4e9::Func_4e9d60() {
             break;
         CVector pc;
         CVector* p = FindPlayerCoors_4e9(&pc, -1);
-        CVector* q = PlPos_4e9(plane);
+        CVector* q = PlPos_4e9(PLANE);
         CVector d = {p->x - q->x, p->y - q->y, p->z - q->z};
         if (24.0f < ((CVecMag_4e9*)&d)->Magnitude()) {
-            ((unsigned char*)plane)[0x36] = ((unsigned char*)plane)[0x36] & 0xfe | 6;
-            gAudioEngine_4e9.Func_5130c0(0x91, gType_bf0984, (int)plane);
+            ((unsigned char*)PLANE)[0x36] = ((unsigned char*)PLANE)[0x36] & 0xfe | 6;
+            gAudioEngine_4e9.Func_5130c0(0x91, gType_bf0984, (int)PLANE);
             if (--gCount_bf0980) {
                 if (gType_bf0984 == 0x16)
                     gDelay_bf0988 = Func_4e4240_4e9(500, 0x4b0);
@@ -273,6 +275,7 @@ void CGlobalWeapon_4e9::Func_4e9d60() {
         gState_bf098c = 0;
         break;
     }
+#undef PLANE
 }
 
 // the weapon events 0x91..0x95 to their handlers (0x91 / 0x95, 0x92 / 0x93, 0x94)

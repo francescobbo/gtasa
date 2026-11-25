@@ -30,6 +30,7 @@ public:
     int IsMember(CPed* p);      // 0x612120
     int CountMembers();         // 0x612160 followers and leader
     int CountFollowers();       // 0x6121a0
+    CPed* Func_6120c0(int i);   // 0x6120c0 member i (7: the leader)
     void SetMember(CPed* p, int i); // 0x6121e0
     void AddFollower(CPed* p);  // 0x613c10
     void Flush();               // 0x616bd0
@@ -49,11 +50,14 @@ public:
     CPedGroupIntelligence();        // 0x6129f0
     void Flush();                   // 0x612da0
     int AddEvent(CEvent* e);        // 0x612ef0
+    void SetDefaultTaskAllocatorType(int t); // 0x617720
+    void SetTask_612fe0(CPed* p, CTask* t, CPedTaskPair* pairs, int slot, bool force); // 0x612fe0 a copy of t for p's pair (kept when force is clear and the type is the same)
     void Func_6132f0();             // 0x6132f0
     CTask* Func_6141e0(CPed* p);    // 0x6141e0 p's task (+0x14c, else +0xc, else default pairs)
     CTask* Func_614270(CPed* p);    // 0x614270 p's task in the +0xac pairs
     int Func_6142b0(CPed* p);       // 0x6142b0 field_8 of p's +0xac pair (-1)
     void Func_6144b0();             // 0x6144b0
+    void Func_6145e0(CPed* p);      // 0x6145e0 p's default tasks (all when 0) dropped, then reallocated
     void Func_614370(CPed* p, CTask* t); // 0x614370
     bool Func_613240();             // 0x613240 any +0xc or +0xac pair with a ped and a task
     bool Func_613280();             // 0x613280

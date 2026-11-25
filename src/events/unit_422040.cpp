@@ -16,6 +16,18 @@ float CEvent::Vfunc12() { return 0.0f; }
 // 0x422090
 bool CEvent::Vfunc13(void* p0) { return false; }
 
+// 0x4220a0
+CEvent* CEventEditableResponse::Clone() {
+    CEventEditableResponse* e = (CEventEditableResponse*)CloneEditable();
+    e->field_e = field_e;
+    e->field_10 = field_10;
+    e->field_c = field_c;
+    return e;
+}
+
+// 0x4220d0
+bool CEventEditableResponse::Vfunc9() { return true; }
+
 // 0x4220e0
 int CEventAcquaintancePed::Vfunc3() { return 0; }
 

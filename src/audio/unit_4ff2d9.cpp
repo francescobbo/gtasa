@@ -733,11 +733,11 @@ void CAEVehicleAudioEntity::Initialise(CVehicle* vehicle) {
 #define VA(t, o) (*(t*)((char*)this + (o)))
 #endif
 struct CSurfaceInfos_504 { // 0xc0c750
-    bool Func_5771f0(unsigned char s); // 0x5771f0
-    bool Func_5772b0(unsigned char s); // 0x5772b0
-    bool Func_577230(unsigned char s); // 0x577230
-    bool Func_577210(unsigned char s); // 0x577210
-    bool Func_577270(unsigned char s); // 0x577270
+    int Func_5771f0(int s); // 0x5771f0
+    int Func_5772b0(int s); // 0x5772b0
+    int Func_577230(int s); // 0x577230
+    int Func_577210(int s); // 0x577210
+    int Func_577270(int s); // 0x577270
 };
 extern CSurfaceInfos_504 gSurfaceInfos_504; // 0xc0c750
 struct CVehDamage_504 { int Func_6f54b0(int wheel); }; // 0x6f54b0 (a wheel's state, 1 burst?)
@@ -938,7 +938,7 @@ void CAEVehicleAudioEntity::Func_504b90(char* params) {
     short sfx = -1;
     float base = 0.0f;
     float sum;
-    int skidType;
+    float skidType;
     char on;
     int* states;
     char* skids;
@@ -946,7 +946,7 @@ void CAEVehicleAudioEntity::Func_504b90(char* params) {
     char* v = VP(char*, 0x10);
     int stateRear;
     if (VP(int, 4) == 0) {
-        skidType = *(int*)(v + 0x964);
+        skidType = *(float*)(v + 0x964);
         on = v[0x960];
         states = (int*)(v + 0x968);
         skids = v + 0x7f4;
@@ -961,7 +961,7 @@ void CAEVehicleAudioEntity::Func_504b90(char* params) {
     } else {
         if (VP(int, 4) != 9)
             return;
-        skidType = *(int*)(v + 0x808);
+        skidType = *(float*)(v + 0x808);
         on = v[0x804];
         stateRear = *(int*)(v + 0x810);
         states = (int*)(v + 0x80c);
@@ -1580,6 +1580,1033 @@ void CAEVehicleAudioEntity::Func_505640(char horn, char siren, char siren2, char
         VA(float, 0x58) = g_93c234;
         siren2S = gSoundManager_bf2278.RequestNewSound(&SND);
     }
+}
+
+
+extern char g_93bfb6; // 0x93bfb6 (driven-wheel skid sounds on)
+extern char g_93bfb7; // 0x93bfb7 (free-wheel skid sounds on)
+extern float g_93c0ec; // 0x93c0ec
+extern float g_93c0f0; // 0x93c0f0
+extern float g_93c0f4; // 0x93c0f4
+
+// a driven wheel's skid amount by its state (1 by the skid value, 2 by the speed, 3 spinning)
+// 0x501900
+float CAEVehicleAudioEntity::Func_501900(CVehicle* v, int wheelState, float skid, void* transmission, float speed) {
+    float r = 0.0f;
+    if (!g_93bfb6)
+        return r;
+    switch (wheelState) {
+    case 1:
+        if (0.4 < skid)
+            r = (float)((float)((skid - 0.4) / 0.6) * 0.75);
+        r = g_93c0f0 * r;
+        break;
+    case 2: {
+        speed = fabsf(speed);
+        float f = speed;
+        if (1.0 < f)
+            f = 1.0f;
+        r = f;
+        speed = (float)(r * 0.75);
+        r = speed * g_93c0ec;
+        return r;
+    }
+    case 3: {
+        speed = fabsf(speed);
+        float lim = 0.04f;
+        if (speed > lim)
+            r = (float)(1.0 < speed * 5.0 ? 1.0 : speed * 5.0);
+        r = g_93c0f4 * r;
+        return r;
+    }
+    }
+    return r;
+}
+
+// a free wheel's skid amount by its state (2 by the speed, bikes x 0.2; 3 spinning)
+// 0x501a40
+float CAEVehicleAudioEntity::Func_501a40(CVehicle* v, int wheelState, void* transmission, float speed) {
+    float r = 0.0f;
+    if (!g_93bfb7)
+        return r;
+    switch (wheelState) {
+    case 2: {
+        speed = fabsf(speed);
+        float f = speed;
+        if (1.0 < f)
+            f = 1.0f;
+        r = f;
+        speed = (float)(r * 0.75);
+        r = speed * g_93c0ec;
+        if (VA(char, 0x80) == 2)
+            r = (float)(r * 0.2);
+        break;
+    }
+    case 3: {
+        speed = fabsf(speed);
+        float lim = 0.04f;
+        if (speed > lim)
+            r = (float)(1.0 < speed * 5.0 ? 1.0 : speed * 5.0);
+        r = g_93c0f4 * r;
+        return r;
+    }
+    }
+    return r;
+}
+
+
+// a general looped sound kept in engine slot idx (+0xe8 + idx * 8): started when the bank is loaded, else updated
+// 0x506960
+void CAEVehicleAudioEntity::Func_506960(short idx, short bankSlot, short bank, short sfx, float speed, float vol,
+                                        float a6) {
+    CAESound_4fb*& cur = VA(CAESound_4fb*, 0xe8 + idx * 8);
+    vol = VA(float, 0xd8) + vol;
+    if (!cur) {
+        if (gAudioHardware_bd6f60.IsSoundBankLoaded(bank, bankSlot)) {
+            CVector* p = VehPos_504(VEH);
+            SND.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            VA(float, 0x20) = a6;
+            VA(short, 0x5e) = 4;
+            VA(float, 0x1c) = vol;
+            VA(float, 0x24) = speed;
+            cur = gSoundManager_bf2278.RequestNewSound(&SND);
+        }
+    } else {
+        *(float*)((char*)cur + 0x14) = vol;
+        *(float*)((char*)cur + 0x1c) = speed;
+    }
+}
+
+
+extern float g_93c090; // 0x93c090
+extern float g_93c094; // 0x93c094
+extern float g_93c098; // 0x93c098
+
+// a looped bank 0x13 sound in slot/sound +0x16c/+0x170, as LoopSound_504 without the +0x18 value
+// 0x504470
+void CAEVehicleAudioEntity::Func_504470(short sfx, float speed, float vol) {
+    CAESound_4fb s;
+    vol = VA(float, 0xd8) + vol;
+    CAESound_4fb*& cur = VA(CAESound_4fb*, 0x170);
+    if (VA(short, 0x16c) == sfx) {
+        if (VA(short, 0x16c) != -1 && cur) {
+            *(float*)((char*)cur + 0x1c) = speed;
+            *(float*)((char*)cur + 0x14) = vol;
+        }
+    } else {
+        if (cur) {
+            cur->Func_4fb0f0(4, 0);
+            cur->Func_4fafa0();
+            cur = 0;
+        }
+        VA(short, 0x16c) = sfx;
+        if (sfx != -1) {
+            CVector* p = VehPos_504(VEH);
+            s.Initialise(0x13, sfx, this, p->x, p->y, p->z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+            *(float*)((char*)&s + 0x14) = vol;
+            *(float*)((char*)&s + 0x1c) = speed;
+            s.field_56 = 4;
+            cur = gSoundManager_bf2278.RequestNewSound(&s);
+        }
+    }
+}
+
+// the player's tyres on the ground (+0x49c the ground distance?, +0x4b4): sfx 0x13 / 0x14 by its sign
+// 0x504a80
+void CAEVehicleAudioEntity::Func_504a80(char* params) {
+    float vol = -100.0f, speed = 1.0f;
+    short sfx = -1;
+    char* v = VP(char*, 0x10);
+    if (v[0x428] & 0x10) {
+        if (*(float*)(v + 0x49c) < 0.0f || !v[0x4b4]) {
+            float f;
+            if ((unsigned char)v[0x961] > 0)
+                f = VP(float, 0x1c) / *(float*)(VP(char*, 0x14) + 0x60);
+            else {
+                if ((unsigned char)v[0x962] > 0)
+                    *(float*)(v + 0x964) = (float)(*(float*)(v + 0x964) * 0.4);
+                f = *(float*)(v + 0x964);
+            }
+            if (f < 0.0f)
+                f = -f;
+            sfx = 0x13;
+            if (!(*(float*)(VP(char*, 0x10) + 0x49c) < 0.0f))
+                sfx = 0x14;
+            speed = g_93c094 * f + g_93c090;
+            if (0.0f < f)
+                vol = (float)(Func_4e44b0(f) * 20.0 + g_93c098);
+        }
+    }
+    Func_504470(sfx, speed, vol);
+}
+
+
+extern float g_93c244; // 0x93c244
+extern float g_93c248; // 0x93c248
+extern float g_93c24c; // 0x93c24c
+extern float g_93c250; // 0x93c250
+extern float g_93c254; // 0x93c254
+extern float g_93c258; // 0x93c258
+extern float g_93c25c; // 0x93c25c
+extern float g_d0d07c_505; // 0xd0d07c
+
+// a looped sound in engine slot idx 2 (the vehicle's bank), 3 (bank 0x8a / slot 0x13) or 6 (bank 0x27 / slot 2):
+// started when its bank is loaded, else updated
+// 0x505b20
+void CAEVehicleAudioEntity::Func_505b20(short idx, short bankSlot, short sfx, float speed, float vol) {
+    if (VA(char, 0x80) != 6 && idx != 6 && VA(short, 0xe0) == -1)
+        return;
+    vol = VA(float, 0xd8) + vol;
+    CAESound_4fb*& cur = VA(CAESound_4fb*, 0xe8 + idx * 8);
+    if (cur) {
+        *(float*)((char*)cur + 0x14) = vol;
+        *(float*)((char*)cur + 0x1c) = speed;
+        return;
+    }
+    float a6;
+    switch (idx) {
+    case 2:
+        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(unsigned short, 0xe0)))
+            return;
+        a6 = g_93c24c;
+        break;
+    case 3:
+        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13))
+            return;
+        a6 = g_93c250;
+        break;
+    case 6:
+        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2))
+            return;
+        a6 = g_93c254;
+        break;
+    default:
+        return;
+    }
+    CVector* p = VehPos_504(VEH);
+    SND.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+    VA(float, 0x20) = a6;
+    VA(short, 0x5e) = 4;
+    VA(float, 0x1c) = vol;
+    VA(float, 0x24) = speed;
+    cur = gSoundManager_bf2278.RequestNewSound(&SND);
+}
+
+// the slot 6 loop (bank slot 2, sfx 3) by the speed, while +0x5ac bit 0; louder / slower in the rain
+// 0x505d50
+void CAEVehicleAudioEntity::Func_505d50(char* params) {
+    float f = fabsf(VP(float, 0x1c));
+    char* v = VP(char*, 0x10);
+    f = f < 0.75f ? f : 0.75f;
+    float r = (float)(f / 0.75);
+    float vol;
+    if (!(v[0x5ac] & 1) || 9.999999747378752e-06f > r)
+        vol = -100.0f;
+    else if (VA(char, 0x80) == 6)
+        vol = (float)(Func_4e44b0(r) * 20.0 + g_93c248);
+    else
+        vol = (float)(Func_4e44b0(r) * 20.0 + g_93c244);
+    float speed = (float)(r * 0.19999998807907104 + 0.800000011920929);
+    if (!(0.5f > g_d0d07c_505)) {
+        speed = g_93c258 * speed;
+        vol = g_93c25c + vol;
+    }
+    Func_505b20(6, 2, 3, speed, vol);
+}
+
+
+extern float g_93c260; // 0x93c260
+extern float g_93c268; // 0x93c268
+extern float g_93c26c; // 0x93c26c
+extern float g_93c284; // 0x93c284
+extern float g_93c288; // 0x93c288
+extern float g_93c274; // 0x93c274
+extern float g_93c280; // 0x93c280
+extern float g_93c298; // 0x93c298
+extern float g_93c2a4; // 0x93c2a4
+extern float g_93c2c0[5]; // 0x93c2c0 (speed by the carriage count % 5)
+extern float g_bfb01c; // 0xbfb01c
+extern float g_bfb028; // 0xbfb028
+
+// a looped sound in engine slot idx 1 / 2 (the vehicle's bank, needs it loaded) or 3; bank 0x85 has its own +0x18
+// 0x505e50
+void CAEVehicleAudioEntity::Func_505e50(short idx, short bankSlot, short sfx, float speed, float vol) {
+    if (VA(short, 0xe0) == -1)
+        return;
+    vol = VA(float, 0xd8) + vol;
+    CAESound_4fb*& cur = VA(CAESound_4fb*, 0xe8 + idx * 8);
+    if (cur) {
+        *(float*)((char*)cur + 0x14) = vol;
+        *(float*)((char*)cur + 0x1c) = speed;
+        return;
+    }
+    float a6;
+    switch (idx) {
+    case 1:
+        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(unsigned short, 0xe0)))
+            return;
+        a6 = VA(short, 0xdc) == 0x85 ? g_93c284 : g_93c268;
+        break;
+    case 2:
+        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(unsigned short, 0xe0)))
+            return;
+        a6 = VA(short, 0xdc) == 0x85 ? g_93c288 : g_93c26c;
+        break;
+    case 3:
+        a6 = g_93c260;
+        break;
+    default:
+        return;
+    }
+    CVector* p = VehPos_504(VEH);
+    SND.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+    VA(float, 0x20) = a6;
+    VA(short, 0x5e) = 4;
+    VA(float, 0x1c) = vol;
+    VA(float, 0x24) = speed;
+    cur = gSoundManager_bf2278.RequestNewSound(&SND);
+}
+
+// the train engine loop (slot 2, sfx 2 of the vehicle's bank) by the speed (+0x5a4) and the carriage count
+// (+0x5d0 the next carriage); off while +0x5b9 bit 0
+// 0x506080
+void CAEVehicleAudioEntity::Func_506080(char* params) {
+    if (VA(short, 0xe0) == -1) {
+        short s = RequestBankSlot(VA(short, 0xdc));
+        VA(short, 0xe0) = s;
+        if (s == -1)
+            return;
+    }
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(short, 0xe0))) {
+        unsigned short i = VA(short, 0xe0) - 7;
+        if (i < 10 && gVehBankSlots_bfaf64[(short)i].bank == VA(short, 0xdc))
+            return;
+        VA(short, 0xe0) = RequestBankSlot(VA(short, 0xdc));
+        return;
+    }
+    float volBase, speedBase, speedMul;
+    if (VA(short, 0xdc) == 0x85) {
+        volBase = g_93c2a4;
+        speedBase = g_93c298;
+        speedMul = g_bfb028;
+    } else {
+        volBase = g_93c280;
+        speedBase = g_93c274;
+        speedMul = g_bfb01c;
+    }
+    char* v = VP(char*, 0x10);
+    float f, vol;
+    if (v[0x5b9] & 1)
+        f = 0.0f;
+    else {
+        f = fabsf(*(float*)(v + 0x5a4));
+        if (1.0f < f)
+            f = 1.0f;
+        if (f < 0.0)
+            f = 0.0f;
+    }
+    if (9.999999747378752e-06f <= f)
+        vol = (float)(Func_4e44b0(f) * 20.0 + volBase);
+    else
+        vol = -100.0f;
+    short n = 0;
+    char* c = v;
+    do {
+        c = *(char**)(c + 0x5d0);
+        n++;
+    } while (c);
+    float speed = (f * speedMul + speedBase) * g_93c2c0[n % 5];
+    Func_505e50(2, VA(short, 0xe0), 2, speed, vol);
+}
+
+
+extern float g_93c504[]; // 0x93c504 (a curve of 5 {x, y} points from 0x93c50c; 0x93c504 is point -1)
+extern float g_93c228; // 0x93c228
+extern float g_93c22c; // 0x93c22c
+extern float g_93c0c8; // 0x93c0c8
+extern float g_93c0cc; // 0x93c0cc
+extern float g_93c0d0; // 0x93c0d0
+extern float g_bfb010; // 0xbfb010
+extern float g_bfb014; // 0xbfb014
+extern char g_bfb06c; // 0xbfb06c (the last 0x50b990 call used the curve)
+struct CVehSfxPair_505 { short sfx; short field_2; };
+extern CVehSfxPair_505 g_93c57c[4]; // 0x93c57c
+
+// the 5-point curve at 0x93c50c at x (clamped to its first / last y)
+// 0x501b40
+float CAEVehicleAudioEntity::Func_501b40(float x) {
+    short i;
+    for (i = 0; i < 5; i++)
+        if (g_93c504[i * 2 + 2] > x)
+            break;
+    if (1.0f < x || i == 5)
+        return g_93c504[11];
+    if (0.0f > x || i == 0)
+        return g_93c504[3];
+    float t = (x - g_93c504[i * 2]) / (g_93c504[i * 2 + 2] - g_93c504[i * 2]);
+    return t * (g_93c504[i * 2 + 3] - g_93c504[i * 2 + 1]) + g_93c504[i * 2 + 1];
+}
+
+// a looped sound in engine slot idx 1 / 2 (banks +0xdc / +0xde), or a one-shot in slot 3 (bank slot 2, a random
+// sfx of 0x93c57c) when none is playing; the volume is used as given
+// 0x5053b0
+void CAEVehicleAudioEntity::Func_5053b0(short idx, short bankSlot, short sfx, float vol, float speed) {
+    CAESound_4fb s;
+    if (VA(short, 0xe0) == -1)
+        return;
+    switch (idx) {
+    case 1:
+        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(unsigned short, 0xe0)))
+            return;
+        break;
+    case 2:
+        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xde), 0x28))
+            return;
+        break;
+    case 3:
+        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2))
+            return;
+        break;
+    }
+    if (idx == 3) {
+        if (VA(CAESound_4fb*, 0x100))
+            return;
+        short r = (short)(unsigned short)Func_4e4240_504(0, 3);
+        CVector* p = VehPos_504(VEH);
+        s.Initialise(2, g_93c57c[r].sfx, this, p->x, p->y, p->z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+        *(float*)((char*)&s + 0x14) = vol;
+        *(float*)((char*)&s + 0x1c) = speed;
+        s.field_56 = 0x24;
+        s.field_5c = g_93c57c[r].field_2;
+        VA(CAESound_4fb*, 0x100) = gSoundManager_bf2278.RequestNewSound(&s);
+        return;
+    }
+    CAESound_4fb*& cur = VA(CAESound_4fb*, 0xe8 + idx * 8);
+    if (cur) {
+        *(float*)((char*)cur + 0x14) = vol;
+        *(float*)((char*)cur + 0x1c) = speed;
+        return;
+    }
+    float a18;
+    if (idx == 1)
+        a18 = 2.5f;
+    else if (idx == 2)
+        a18 = 1.5f;
+    else
+        return;
+    CVector* p = VehPos_504(VEH);
+    s.Initialise(bankSlot, sfx, this, p->x, p->y, p->z, 0.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+    *(float*)((char*)&s + 0x18) = a18;
+    *(float*)((char*)&s + 0x14) = vol;
+    s.field_56 = 4;
+    *(float*)((char*)&s + 0x1c) = speed;
+    cur = gSoundManager_bf2278.RequestNewSound(&s);
+}
+
+// the bike engine slots 1-3 shared by 0x50b990 / 0x50bc10 (inlined in both); last: the previous call's curve flag
+#define VS(t, o) (*(t*)((char*)self + (o)))
+static __forceinline void BikeEngine_50b(CAEVehicleAudioEntity* self, char* params, char* last) {
+    float f = VP(float, 0x1c) / *(float*)(VP(char*, 0x14) + 0x58);
+    unsigned char wheels = (unsigned char)VP(char*, 0x10)[0x804];
+    float r = fabsf(f);
+    if (1.0f <= r)
+        r = 1.0f;
+    if (!(0.0f < r))
+        r = 0.0f;
+    float cf = (float)(short)wheels;
+    float vol1 = (float)(Func_4e44b0((float)(cf * 0.25 * r)) * 20.0 + VS(float, 0xd8) + g_93c228);
+    float speed1 = (float)(g_bfb010 * r + g_93c0c8 + g_bfb010 * cf * 0.125);
+    char* v = VP(char*, 0x10);
+    float lean = fabsf(sinf(*(float*)(v + 0x648)));
+    lean = lean * g_93c0cc;
+    speed1 = (float)((lean + 1.0) * speed1);
+    char curve;
+    float x;
+    if (v[0x834]) {
+        x = self->Func_501b40(r);
+        curve = 1;
+    } else {
+        x = 0.0f;
+        curve = 0;
+    }
+    float vol2 = (float)(Func_4e44b0(x) * 20.0 + VS(float, 0xd8) + g_93c22c);
+    float speed2 = g_bfb014 * r + g_93c0d0;
+    self->Func_5053b0(1, VS(short, 0xe0), 0, vol1, speed1);
+    self->Func_5053b0(2, VS(short, 0xe0), 1, vol2, speed2);
+    if (!curve && *last)
+        self->Func_5053b0(3, VS(short, 0xe0), 1, vol1, 1.0f);
+    *last = curve;
+}
+#undef VS
+
+// a bike's engine (not the player's): slots 1 / 2 by the gas (speed / +0x58 of the transmission), the wheels on
+// the ground (+0x804) and the lean (+0x648); slot 3 a one-shot when the +0x834 curve stops
+// 0x50b990
+void CAEVehicleAudioEntity::Func_50b990(char* params) {
+    if (VA(short, 0xe0) == -1) {
+        short sl = RequestBankSlot(VA(short, 0xdc));
+        VA(short, 0xe0) = sl;
+        if (sl == -1)
+            return;
+    }
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(short, 0xe0))) {
+        unsigned short i = VA(short, 0xe0) - 7;
+        if (i < 10 && gVehBankSlots_bfaf64[(short)i].bank == VA(short, 0xdc))
+            return;
+        VA(short, 0xe0) = RequestBankSlot(VA(short, 0xdc));
+        VA(char, 0xa9) = 0;
+        return;
+    }
+    BikeEngine_50b(this, params, &g_bfb06c);
+}
+
+
+struct CAudioEngine_501 {
+    void Func_5130f0(int a, int b); // 0x5130f0
+    void Func_5140f0(int a);        // 0x5140f0
+};
+extern CAudioEngine_501 gAudioEngine_501; // 0x93c998
+extern int g_bfaf50_501; // 0xbfaf50 (the driver of the vehicle the radio follows)
+
+// a vehicle becomes the radio's: its driver (+0x460) and its settings (+0x80) to 0xbfaf50 / 0xbfaf60
+// 0x5014f0
+void CAEVehicleAudioEntity::Func_5014f0() {
+    g_bfaf50_501 = *(int*)((char*)field_4 + 0x460);
+    g_bfaf60 = (int)((char*)this + 0x80);
+    switch (VA(char, 0x9b)) {
+    case 0:
+    case 2:
+    case 3:
+        gAudioEngine_501.Func_5140f0((int)((char*)this + 0x80));
+    }
+}
+
+// the vehicle stops being the radio's
+// 0x501530
+void CAEVehicleAudioEntity::Func_501530() {
+    switch (VA(char, 0x9b)) {
+    case 0:
+    case 2:
+    case 3:
+        gAudioEngine_501.Func_5130f0((int)((char*)this + 0x80), 0);
+    }
+    g_bfaf50_501 = 0;
+    g_bfaf60 = 0;
+}
+
+// 0x501570
+void CAEVehicleAudioEntity::Func_501570() {
+    VA(char, 0xa7) = 1;
+    if (!VA(char, 0xa5))
+        return;
+    switch (VA(char, 0x9b)) {
+    case 0:
+    case 2:
+    case 3:
+        gAudioEngine_501.Func_5130f0((int)((char*)this + 0x80), 0);
+    }
+    g_bfaf50_501 = 0;
+    g_bfaf60 = 0;
+}
+
+
+struct CPad_50c {
+    short Func_550e10(); // 0x550e10 (the accelerate value?)
+    short Func_550a90(); // 0x550a90 (the brake value?)
+};
+CPad_50c* GetPad_50c(int i); // 0x550530
+extern float g_93c27c; // 0x93c27c
+extern float g_93c290; // 0x93c290
+extern float g_93c29c; // 0x93c29c
+extern float g_93c2b8; // 0x93c2b8
+extern float g_93c2bc; // 0x93c2bc
+extern float g_bfafb0; // 0xbfafb0
+extern float g_bfb024; // 0xbfb024
+
+// a train's engine loop (slot 1, sfx 0) while +0x5b8 bit 3: by the speed (+0x5a4, sign by bit 6), the tilt
+// (the up vector's z) and, for the player's, the pad's two pedals
+// 0x50c2b0
+void CAEVehicleAudioEntity::Func_50c2b0(char* params) {
+    CPad_50c* pad = GetPad_50c(0);
+    if (VA(short, 0xe0) == -1) {
+        short sl = RequestBankSlot(VA(short, 0xdc));
+        VA(short, 0xe0) = sl;
+        if (sl == -1)
+            return;
+    }
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(short, 0xe0))) {
+        unsigned short i = VA(short, 0xe0) - 7;
+        if (i < 10 && gVehBankSlots_bfaf64[(short)i].bank == VA(short, 0xdc))
+            return;
+        VA(short, 0xe0) = RequestBankSlot(VA(short, 0xdc));
+        return;
+    }
+    float vol, speedBase, speedMul, k;
+    bool b85 = VA(short, 0xdc) == 0x85;
+    if (b85) {
+        vol = g_93c29c;
+        speedBase = g_93c290;
+        speedMul = g_bfb024;
+        k = g_93c2bc;
+    } else {
+        vol = g_bfafb0;
+        speedBase = g_93c274;
+        speedMul = g_bfb01c;
+        k = g_93c2b8;
+    }
+    char* v = VP(char*, 0x10);
+    unsigned char fl = (unsigned char)v[0x5b8];
+    if (!(fl & 8)) {
+        StopSlot_506(VA(CAESound_4fb*, 0xf0));
+        return;
+    }
+    float* m = *(float**)(v + 0x14);
+    float d = m[4] * 0.0f + m[5] * 0.0f + m[6];
+    if (d < -0.3)
+        d = (float)-0.3;
+    else if (0.3 <= d)
+        d = (float)0.3;
+    float tilt = d * k;
+    char stopped = v[0x5b9] & 1;
+    float sp = stopped ? 0.0f : *(float*)(v + 0x5a4);
+    if (!(fl & 0x40))
+        sp = -sp;
+    float f;
+    if (stopped)
+        f = 0.0f;
+    else {
+        f = fabsf(sp);
+        if (1.0f <= f)
+            f = 1.0f;
+        if (f < 0.0f)
+            f = 0.0f;
+    }
+    if (b85)
+        vol = (float)(Func_4e44b0(f) * 20.0 + vol);
+    if (((unsigned char)v[0x36] & 0xf8) == 0) {
+        float a = fabsf(sp);
+        float g;
+        if (0.001f > a)
+            g = (float)(pad->Func_550e10() - pad->Func_550a90());
+        else if (0.0f < sp)
+            g = (float)pad->Func_550e10();
+        else
+            g = (float)-pad->Func_550a90();
+        vol = (float)(g / 255.0 * g_93c27c + vol);
+    }
+    float speed = f * speedMul + speedBase;
+    speed = (float)(speed * (tilt + 1.0));
+    Func_505e50(1, VA(short, 0xe0), 0, speed, vol);
+}
+
+
+extern float g_93c2f0; // 0x93c2f0
+extern float g_93c2f4; // 0x93c2f4
+
+// model 0x214's extra loop (slot 11, bank 0x45 in bank slot 0x28, sfx 3) by the speed while +0x428 bit 4
+// 0x50c8b0
+void CAEVehicleAudioEntity::Func_50c8b0(char* params) {
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x45, 0x28))
+        return;
+    if (!(VP(char*, 0x10)[0x428] & 0x10)) {
+        StopSlot_506(VA(CAESound_4fb*, 0x140));
+        return;
+    }
+    float f = VP(float, 0x1c) / g_93c2f4;
+    float r = 1.0f < f ? 1.0f : f;
+    if (r < 0.0)
+        r = 0.0f;
+    else if (!(1.0f > f))
+        r = 1.0f;
+    else
+        r = f;
+    float vol = (float)(Func_4e44b0(r) * 20.0 + g_93c2f0);
+    Func_506960(0xb, 0x28, 0x45, 3, 1.0f, vol, 2.0f);
+}
+
+// the sounds of the special vehicles (audio type 9) by model
+// 0x50d6d0
+void CAEVehicleAudioEntity::Func_50d6d0(char* params) {
+    switch (*(short*)(VP(char*, 0x10) + 0x22)) {
+    case 0x1b3:
+    case 0x1c2:
+    case 0x248:
+    case 0x24f:
+        Func_504770(params);
+        Func_504f70(params);
+        break;
+    case 0x1b9:
+    case 0x234:
+        Func_50c9b0(params);
+        break;
+    case 0x1c9:
+        Func_501890(VP(char*, 0x10), VP(int, 4));
+        Func_504770(params);
+        Func_504b90(params);
+        Func_5045c0(params);
+        Func_50be90(params);
+        Func_50ce50(params);
+        Func_504f70(params);
+        if (((unsigned char)VP(char*, 0x10)[0x36] & 0xf8) != 0x10)
+            Func_506a50(params);
+        break;
+    case 0x1d0:
+        Func_506430(params);
+        break;
+    case 0x1d1:
+    case 0x1f5:
+        Func_5066d0(params);
+        break;
+    case 0x21b:
+        Func_50cb40(params);
+        Func_504f70(params);
+        Func_50be90(params);
+        break;
+    }
+}
+
+
+// the aircraft sounds (audio types 4, 5, 6) while not wrecked; models 0x207, 0x208, 0x241 and 0x250 have their own
+// 0x50d880
+void CAEVehicleAudioEntity::Func_50d880(char* params) {
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13))
+        return;
+    char* v = VP(char*, 0x10);
+    char special;
+    switch (*(short*)(v + 0x22)) {
+    case 0x207:
+    case 0x208:
+    case 0x241:
+    case 0x250:
+        special = 1;
+        break;
+    default:
+        special = 0;
+    }
+    switch (VA(char, 0x80)) {
+    case 4:
+        if (VA(char, 0xa8))
+            return;
+        if (g_bfaf58 || VA(char, 0xbd)) {
+            Func_508b50();
+            return;
+        }
+        if (VA(char, 0xa5))
+            Func_509fd0(params);
+        else if (((unsigned char)v[0x36] & 0xf8) == 0x18)
+            Func_50a9e0(params);
+        else
+            Func_50a500(params);
+        return;
+    case 5:
+        if (VA(char, 0xa8))
+            return;
+        if (VA(char, 0xa5)) {
+            if (special)
+                Func_50d220(params);
+            else
+                Func_508d40(params);
+        } else if (special)
+            Func_50d550(params);
+        else if (((unsigned char)v[0x36] & 0xf8) != 0x18 && v[0x424] < 0)
+            Func_5093f0(params);
+        else
+            Func_509b30(params);
+        return;
+    case 6:
+        if (VA(char, 0xa8))
+            return;
+        if (VA(char, 0xa5))
+            Func_50af40(params);
+        else
+            Func_50b3e0(params);
+        return;
+    }
+}
+
+
+// the vehicle became a wreck (or the aircraft sounds are off): lets the radio go and stops every sound
+// 0x508b50
+void CAEVehicleAudioEntity::Func_508b50() {
+    if (VA(char, 0xa5)) {
+        switch (VA(char, 0x9b)) {
+        case 0:
+        case 2:
+        case 3:
+            gAudioEngine_501.Func_5130f0((int)((char*)this + 0x80), 0);
+        }
+        g_bfaf50_501 = 0;
+        g_bfaf60 = 0;
+    }
+    switch (VA(char, 0x80)) {
+    case 0:
+    case 1:
+    case 2:
+        for (short i = 0; i < 12; i++)
+            Func_500fa0(i);
+        break;
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 8:
+    case 9:
+        for (short i = 0; i < 12; i++)
+            Func_500fa0(i);
+        break;
+    }
+    Func_504060(-1, 1.0f, -100.0f);
+    if (VA(CAESound_4fb*, 0x158)) { StopSlot_506(VA(CAESound_4fb*, 0x158)); VA(short, 0x156) = -1; }
+    if (VA(CAESound_4fb*, 0x160)) { StopSlot_506(VA(CAESound_4fb*, 0x160)); VA(short, 0x15c) = -1; }
+    if (VA(CAESound_4fb*, 0x168)) { StopSlot_506(VA(CAESound_4fb*, 0x168)); VA(short, 0x164) = -1; }
+    if (VA(CAESound_4fb*, 0x170)) { StopSlot_506(VA(CAESound_4fb*, 0x170)); VA(short, 0x16c) = -1; }
+    StopSlot_506(VA(CAESound_4fb*, 0x178));
+    StopSlot_506(VA(CAESound_4fb*, 0x17c));
+    StopSlot_506(VA(CAESound_4fb*, 0x180));
+}
+
+
+extern float g_93c0bc; // 0x93c0bc
+extern int gPlayerPedAudio_bfaf54_508; // 0xbfaf54
+
+// the player leaves the vehicle: its engine sounds stop (state +0xa9 kept as 1 / 10 for the restart) and the
+// volume offset (+0xd8) goes back to the frontend's
+// 0x5089e0
+void CAEVehicleAudioEntity::Func_5089e0() {
+    char t = VA(char, 0x80);
+    VA(char, 0xa7) = 0;
+    if (t == 0 || t == 1) {
+        VA(float, 0xd8) = (float)gFrontendVolumes_504[0x4d] - g_93c0bc;
+        VA(float, 0x23c) = 1.0f;
+        VA(float, 0x240) = 1.0f;
+        if (VA(char, 0xa9) == 6) {
+            for (short i = 0; i < 12; i++)
+                if (i != 2)
+                    Func_500fa0(i);
+            VA(char, 0xa9) = 1;
+        } else {
+            for (short i = 0; i < 12; i++)
+                Func_500fa0(i);
+            if (VA(char, 0xa9))
+                VA(char, 0xa9) = 10;
+        }
+        Func_504470(-1, 1.0f, -100.0f);
+        VA(char, 0xaa) = 0;
+    } else if (t == 5 || t == 4 || t == 6) {
+        for (short i = 0; i < 12; i++)
+            Func_500fa0(i);
+        VA(float, 0x22c) = -1.0f;
+        VA(float, 0x230) = -100.0f;
+    } else if (t != 2) {
+        if (t == 8)
+            Func_5062c0(-1, 1.0f, -100.0f);
+        else if (t == 9)
+            VA(float, 0xd8) = (float)gFrontendVolumes_504[0x4d] - g_93c0bc;
+    }
+    gPlayerPedAudio_bfaf54_508 = 0;
+}
+
+
+struct CAESoundManager_501 {
+    int Func_4fb390(short slot);               // 0x4fb390 (sounds of the bank slot active)
+    void Func_4fbb90(short slot, bool stopNow); // 0x4fbb90
+};
+extern CAESoundManager_501 gSoundManager_501; // 0xbf2278
+
+// a vehicle bank slot for bank even when all are used: frees the first slot with fewer users than slot 7's
+// 0x500770
+short CAEVehicleAudioEntity::Func_500770(short bank) {
+    short r = RequestBankSlot(bank);
+    if (r != -1)
+        return r;
+    short pick = 0;
+    for (short i = 1; i < 10; i++)
+        if (gVehBankSlots_bfaf64[i].users < gVehBankSlots_bfaf64[0].users) {
+            pick = i;
+            break;
+        }
+    gVehBankSlots_bfaf64[pick].users = 0;
+    return RequestBankSlot(bank); // inlined in the original
+}
+
+static inline void FreeSlot28_501() {
+    if (gSoundManager_501.Func_4fb390(0x28))
+        gSoundManager_501.Func_4fbb90(0x28, 0);
+}
+
+// the player gets in: the volume offset (+0xd8) to the frontend's, the player's banks (+0xdc in a vehicle slot,
+// +0xde in bank slot 0x28) loaded, the engine sounds restarted
+// 0x5010f0
+void CAEVehicleAudioEntity::Func_5010f0() {
+    VA(char, 0xa7) = 0;
+    gPlayerPedAudio_bfaf54_508 = *(int*)((char*)field_4 + 0x460);
+    char t = VA(char, 0x80);
+    if (t == 0 || t == 1) {
+        VA(float, 0xac) = 0.0f;
+        VA(char, 0xaa) = 0;
+        VA(short, 0x148) = -1;
+        VA(short, 0x14a) = -1;
+        VA(float, 0xd8) = (float)gFrontendVolumes_504[0x4d];
+        FreeSlot28_501();
+        if (VA(short, 0xdc) == -1 || VA(short, 0xde) == -1)
+            return;
+        if (VA(short, 0xe0) == -1)
+            VA(short, 0xe0) = Func_500770(VA(short, 0xdc));
+        if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xde), 0x28))
+            gAudioHardware_bd6f60.LoadSoundBank(VA(unsigned short, 0xde), 0x28);
+        if (VA(char, 0xa9) == 1 && VA(short, 0xe0) != -1) {
+            for (short i = 0; i < 12; i++)
+                if (i != 2)
+                    Func_500fa0(i);
+            VA(char, 0xa9) = 6;
+            return;
+        }
+        for (short i = 0; i < 12; i++)
+            Func_500fa0(i);
+        VA(char, 0xa9) = 0;
+        return;
+    }
+    if (t == 5 || t == 4 || t == 6) {
+        for (short i = 0; i < 12; i++)
+            Func_500fa0(i);
+        if (VA(short, 0xde) != -1 && !gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xde), 0x28)) {
+            FreeSlot28_501();
+            gAudioHardware_bd6f60.LoadSoundBank(VA(unsigned short, 0xde), 0x28);
+        }
+        if (VA(short, 0xdc) != -1 && VA(short, 0xe0) == -1)
+            VA(short, 0xe0) = Func_500770(VA(short, 0xdc));
+        VA(float, 0x22c) = -1.0f;
+        VA(float, 0x230) = -100.0f;
+        return;
+    }
+    if (t == 2) {
+        VA(float, 0xd8) = (float)gFrontendVolumes_504[0x4d];
+        FreeSlot28_501();
+        for (short i = 0; i < 12; i++)
+            Func_500fa0(i);
+        if (VA(short, 0xe0) == -1)
+            VA(short, 0xe0) = Func_500770(VA(short, 0xdc));
+    } else if (t == 3) {
+        VA(float, 0xd8) = (float)gFrontendVolumes_504[0x4d];
+        if (VA(short, 0xe0) == -1)
+            VA(short, 0xe0) = Func_500770(VA(short, 0xdc));
+        return;
+    } else if (t == 8) {
+        VA(float, 0xd8) = (float)gFrontendVolumes_504[0x4d];
+        FreeSlot28_501();
+        if (VA(short, 0xe0) == -1)
+            VA(short, 0xe0) = Func_500770(VA(short, 0xdc));
+    } else if (t == 9) {
+        VA(float, 0xd8) = (float)gFrontendVolumes_504[0x4d];
+        FreeSlot28_501();
+        for (short i = 0; i < 12; i++)
+            Func_500fa0(i);
+        if (VA(short, 0xe0) == -1 && VA(short, 0xdc) != -1)
+            VA(short, 0xe0) = Func_500770(VA(short, 0xdc));
+    } else
+        return;
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xde), 0x28))
+        gAudioHardware_bd6f60.LoadSoundBank(VA(unsigned short, 0xde), 0x28);
+}
+
+
+extern float g_bfb070; // 0xbfb070
+extern float g_bfb074; // 0xbfb074 (the last +0x820)
+extern char g_bfb06d; // 0xbfb06d
+
+// the player's bike engine: as 0x50b990, plus a countdown (0xbfb070, set to 6 when +0x818 > 5 and +0x820 changes
+// sign) and the last +0x820
+// 0x50bc10
+void CAEVehicleAudioEntity::Func_50bc10(char* params) {
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(unsigned short, 0xe0)))
+        return;
+    char* v = VP(char*, 0x10);
+    if (5.0f < *(float*)(v + 0x818) && *(float*)(v + 0x820) * g_bfb074 < 0.0f && g_bfb070 == 0.0f)
+        g_bfb070 = 6.0f;
+    float c = (float)(g_bfb070 - 0.699999988079071);
+    g_bfb070 = c < 0.0f ? 0.0f : c;
+    BikeEngine_50b(this, params, &g_bfb06d);
+    g_bfb074 = *(float*)(VP(char*, 0x10) + 0x820);
+}
+
+
+extern float g_93c240; // 0x93c240
+extern float g_bfb018; // 0xbfb018
+
+// a boat's engine: slot 2 (the vehicle's bank, sfx 0) or, in the rain, slot 3 (bank slot 0x13, sfx 0x1c), by the
+// speed (+0x5a4 x 3) and the pitch (the forward vector's z), eased (+0x234 speed, +0x230 volume)
+// 0x50bf60
+void CAEVehicleAudioEntity::Func_50bf60(char* params) {
+    if (VA(short, 0xe0) == -1) {
+        short sl = RequestBankSlot(VA(short, 0xdc));
+        VA(short, 0xe0) = sl;
+        if (sl == -1)
+            return;
+    }
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(short, 0xe0))) {
+        unsigned short i = VA(short, 0xe0) - 7;
+        if (i < 10 && gVehBankSlots_bfaf64[(short)i].bank == VA(short, 0xdc))
+            return;
+        VA(short, 0xe0) = RequestBankSlot(VA(short, 0xdc));
+        return;
+    }
+    char* v = VP(char*, 0x10);
+    if (!(v[0x428] & 0x10) || VA(char, 0xa8)) {
+        StopSlot_506(VA(CAESound_4fb*, 0xf8));
+        StopSlot_506(VA(CAESound_4fb*, 0x100));
+        return;
+    }
+    if (gPlayerPedAudio_bfaf54_508 && VA(char, 0xa5))
+        Func_500a70(params);
+    float* m = *(float**)(VP(char*, 0x10) + 0x14);
+    float d = m[9] * 0.0f + m[8] * 0.0f + m[10];
+    float e = 1.0f - d;
+    if (!(1.0f > e))
+        e = 1.0f;
+    float sp = (float)(*(float*)(v + 0x5a4) * 3.0);
+    float t;
+    if (1.0f < sp)
+        t = 1.0f;
+    else if (sp < 0.0f)
+        t = 0.0f;
+    else
+        t = sp;
+    float speed;
+    if (v[0x5ac] & 2)
+        speed = (float)(t * 0.3999999761581421 + 0.6000000238418579);
+    else
+        speed = (float)(g_bfb018 * t + 0.6000000238418579);
+    speed = g_93c240 * e + speed;
+    float vol = (float)(t * 3.0 - 3.0);
+    if (VA(float, 0x234) < 0.0f)
+        VA(float, 0x234) = speed;
+    if (VA(float, 0x230) < 0.0f)
+        VA(float, 0x230) = vol;
+    float cur = VA(float, 0x234);
+    if (cur < speed) {
+        float n = (float)(cur + 0.019999999552965164);
+        speed = n <= speed ? n : speed;
+    } else {
+        float n = (float)(cur - 0.019999999552965164);
+        speed = n > speed ? n : speed;
+    }
+    cur = VA(float, 0x230);
+    if (cur < vol) {
+        float n = cur + 3.0f;
+        vol = vol > n ? n : vol;
+    } else {
+        float n = cur - 3.0f;
+        vol = vol <= n ? n : vol;
+    }
+    if (!(0.5f > g_d0d07c_505)) {
+        Func_505b20(2, VA(short, 0xe0), 0, 1.0f, -100.0f);
+        Func_505b20(3, 0x13, 0x1c, speed, (float)(vol + 6.0));
+    } else {
+        Func_505b20(2, VA(short, 0xe0), 0, speed, vol);
+        Func_505b20(3, 0x13, 0x1c, 1.0f, -100.0f);
+    }
+    VA(float, 0x230) = vol;
+    VA(float, 0x234) = speed;
 }
 
 

@@ -57,6 +57,14 @@ void* CTaskComplexGoToBoatSteeringWheel::Vfunc8(void* p0) {
 // 0x674d20
 void CUnk_6749a5_1::Func_674d20(char a0) { field_1c = a0; }
 
+// the door is usable: neither 0x94 nor 0x8c (vehicle slots 37 / 35) says otherwise
+// 0x675530
+bool Func_675530(CVehicle* veh, int door) {
+    if (veh->Vfunc37(door) || veh->Vfunc35(door))
+        return false;
+    return true;
+}
+
 // 0x675570
 char Func_675570(CUnk_70a21d* p0, int a1, int a2) { return p0->Func_70bec0(a2) != 0; }
 
@@ -95,6 +103,29 @@ static void AnimDelta_675(int group, int id, float* out) {
             out[k] = *(float*)(l + 0x14 + k * 4) - *(float*)(f + 0x14 + k * 4);
     }
 }
+// the door a ped of the vehicle uses: driver 10; handling +0xde 0xf / 0x10 always 8; front passenger
+// 8 (11 on bikes or handling flag bit 9); rear passengers 11 / 9; else -1
+// 0x675820
+int Func_675820(CVehicle* veh, CPed* ped) {
+    char* v = (char*)veh;
+    if (*(CPed**)(v + 0x460) == ped)
+        return 10;
+    char* h = *(char**)(v + 0x384);
+    int k = *(unsigned char*)(h + 0xde) + 0x58;
+    if (k == 0x67 || k == 0x68)
+        return 8;
+    if (*(CPed**)(v + 0x464) == ped) {
+        if (*(int*)(v + 0x590) == 9 || (*(unsigned*)(h + 0xcc) >> 9 & 1))
+            return 11;
+        return 8;
+    }
+    if (*(CPed**)(v + 0x468) == ped)
+        return 11;
+    if (*(CPed**)(v + 0x46c) == ped)
+        return 9;
+    return -1;
+}
+
 // interior anim offsets (sitting, desks), once: from the int_house / int_office anims
 // 0x6758b0
 int Func_6758b0(CVehicle* veh, int i) {

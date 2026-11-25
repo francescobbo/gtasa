@@ -5,6 +5,8 @@
 #include "Task.h"
 #include "Referenced.h"
 #include "Vector.h"
+class CPed;
+class CEntity;
 
 class CTaskComplexArrestPed : public CTaskComplex { // vtable 0x8bbc9c
 public:
@@ -61,11 +63,17 @@ public:
     void* Vfunc8(void* p);                // 0x693b70
     void* Vfunc9(void* p);                // 0x69f880
     void* Vfunc10(void* p);               // 0x69cc20
+    void Func_693ad0(CPed* ped);          // 0x693ad0 ends its look-at
+    void Func_693fe0(CPed* ped);          // 0x693fe0 starts a look-at towards the target
+    void Func_693bd0(void* sphere, CPed** peds); // 0x693bd0 the sphere round the peds
+    bool Func_69c9c0(CPed* ped, void* sphere, CPed** cands, CPed** group); // 0x69c9c0
+    void Func_69ca60(CPed* ped, void* sphere); // 0x69ca60 the sphere round the peds in the way
+    bool Func_69cb80(CPed* ped);          // 0x69cb80 a way round them (into field_28)
     CReferenced* field_c; // +0xc the ped to avoid
-    char pad_10[0xc];
+    CVector field_10;     // +0x10 the ped's position when the avoiding started
     CVector field_1c;     // +0x1c the target
     CVector field_28;     // +0x28 (the target again)
-    char pad_34[0xc];
+    CVector field_34;     // +0x34
     int field_40;         // +0x40
     int field_44;         // +0x44
     short field_48;       // +0x48
@@ -84,9 +92,9 @@ public:
     ~CTaskComplexWander();                      // 0x693530
     int GetTaskType();
     CTask* Clone();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
+    void* Vfunc8(void*);                        // 0x69f210
+    void* Vfunc9(void*);                        // 0x69f0e0
+    void* Vfunc10(void*);                       // 0x69feb0
     virtual int Vfunc11() = 0;                  // a per-class constant (WanderFlee 0x682f00: 6)
     virtual void Vfunc12(void* ped) = 0;
     virtual void Vfunc13(void* ped);            // 0x6935b0 may turn the wander direction at a node
@@ -150,6 +158,8 @@ public:
 
 class CTaskComplexCarDrive : public CTaskComplex { // vtable 0x8b993c
 public:
+    CTaskComplexCarDrive() {}
+    CTaskComplexCarDrive(CReferenced* veh, float speed, int a, int style); // 0x660150
     ~CTaskComplexCarDrive();    // 0x660240 (fields at +0xc.., see CTaskComplexCarDriveWander)
     CTask* Clone();             // 0x661970
     int GetTaskType();
@@ -391,8 +401,30 @@ public:
     void* Vfunc10(void* p);
 };
 
-class CTaskComplexEnterCar : public CTaskComplex { // vtable 0x8b96c0
+class CTaskComplexEnterCar : public CTaskComplex { // vtable 0x8b96c0 (abstract: Clone, GetTaskType)
 public:
+    CTaskComplexEnterCar() {}
+    CTaskComplexEnterCar(CReferenced* veh, bool a, bool b, bool c, bool d); // 0x65da60 a..d: flag bits 0..3 at +0x10
+    ~CTaskComplexEnterCar();                // 0x668350
+    bool Vfunc6(void* a, int b, void* c);   // 0x65dfd0
+    void* Vfunc8(void* p);                  // 0x662780
+    void* Vfunc9(void* p);                  // 0x668380
+    void* Vfunc10(void* p);                 // 0x65e130
+    virtual void* Vfunc11(void* p);         // 0x663770
+    CReferenced* field_c;   // +0xc the vehicle
+    unsigned char flag_10_0 : 1, flag_10_1 : 1, flag_10_2 : 1, flag_10_3 : 1; // +0x10
+    char pad_11[3];
+    int field_14, field_18, field_1c, field_20; // +0x14..+0x20
+    int field_24;           // +0x24 6
+    short field_28;         // +0x28
+    char pad_2a[0x38 - 0x2a];
+    int field_38;           // +0x38
+    char field_3c;          // +0x3c
+    char pad_3d[3];
+    int field_40;           // +0x40
+    char field_44;          // +0x44
+    char pad_45[3];
+    float field_48;         // +0x48
 };
 
 class CTaskComplexDragPedFromCar : public CTaskComplexEnterCar { // vtable 0x8b9b9c
@@ -561,9 +593,9 @@ public:
     ~CTaskComplexFacial() {}
     int GetTaskType();
     CTask* Clone();
-    bool Vfunc6(void*, int, void*);
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
+    bool Vfunc6(void*, int, void*); // 0x6bef60
+    void* Vfunc8(void*);            // 0x6bef90
+    void* Vfunc9(void*);            // 0x6bf140
     void* Vfunc10(void*);
     char field_c;  // +0xc
     char field_d;  // +0xd
@@ -1253,6 +1285,8 @@ class CTaskComplexObserveTrafficLights : public CTaskComplex { // vtable 0x8b8eb
 public:
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
+    void* Vfunc8(void* ped); // 0x6538b0
+    void* Vfunc9(void* ped); // 0x6539d0
     void* Vfunc10(void*);
 };
 
@@ -1644,10 +1678,10 @@ public:
     ~CTaskComplexUseAttractor() {}
     CTaskComplexUseAttractor(int);
     int GetTaskType();
-    void* Vfunc8(void*);
-    void* Vfunc9(void*);
-    void* Vfunc10(void*);
-    int field_c; // +0xc
+    void* Vfunc8(void*);  // 0x654a60
+    void* Vfunc9(void*);  // 0x65b640
+    void* Vfunc10(void*); // 0x654b20
+    int field_c; // +0xc the CPedAttractor
 };
 
 class CTaskComplexUseAttractorPartner : public CTaskComplex { // vtable 0x8b9224
@@ -1690,9 +1724,22 @@ public:
     CTask* Clone();
 };
 
-class CTaskComplexUseEffect : public CTaskComplex { // vtable 0x8b9018
+class CTaskComplexUseEffect : public CTaskComplex { // vtable 0x8b9018 (0x24)
 public:
+    CTaskComplexUseEffect(char* fx, CEntity* e); // 0x654510
+    ~CTaskComplexUseEffect();                    // 0x654590 (deleting 0x65b550)
+    CTask* Clone();                              // 0x658cf0
     int GetTaskType();
+    bool Vfunc6(void* ped, int prio, void* event); // 0x654610
+    void* Vfunc8(void* ped);                     // 0x654750
+    void* Vfunc9(void* ped);                     // 0x654790
+    void* Vfunc10(void* ped);                    // 0x654890
+    char* field_c;          // +0xc the 2d effect
+    CEntity* field_10;      // +0x10 its entity (registered)
+    class CPedAttractor* field_14; // +0x14 the attractor in use
+    CEntity* field_18;      // +0x18 the ped (registered)
+    int field_1c;           // +0x1c 4
+    bool field_20;          // +0x20 do not use the attractor again
 };
 
 class CTaskComplexUseEffectRunning : public CTaskComplexUseEffect { // vtable 0x8b954c

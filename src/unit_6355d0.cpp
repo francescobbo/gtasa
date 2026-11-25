@@ -27,6 +27,7 @@ struct CClass_ca21e0 {
     void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
                      int a10, char force); // 0x636750
     void Func_636020(CPed* ped, int t); // 0x636020
+    bool Func_636060(int chain, CPed* ped); // 0x636060
 };
 struct CIKTaskMgr_636 {
     char* Func_6ad9d0(int slot);       // 0x6ad9d0 secondary task
@@ -81,6 +82,15 @@ int CClass_ca21e0::Func_635f70(CPed* ped) {
             return s->Func_656570();
     }
     return 0;
+}
+
+// the ped's IK task (secondary slot 5) has chain `chain` (its sub task chain + 1)
+// 0x636060
+bool CClass_ca21e0::Func_636060(int chain, CPed* ped) {
+    CIKTask_636* t = (CIKTask_636*)((CIKTaskMgr_636*)(*(char**)((char*)ped + 0x47c) + 4))->Func_6ad9d0(5);
+    if (!t)
+        return false;
+    return t->Func_655df0(chain + 1) != 0;
 }
 
 // four passes over the chains at +0xb00 by their +0x55 pass byte: each entity's anim updated once

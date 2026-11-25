@@ -429,7 +429,7 @@ float CUnk_516ff4::Func_5176a0() { return field_140; }
 
 void RwMatrixUpdate_5176(void* m); // 0x8260c0
 void RwFrameUpdateObjects_5176(void* frame); // 0x825120
-void Func_825980_5176(void* frame); // 0x825980
+void* Func_825980_5176(void* frame); // 0x825980
 extern float g_93f3c4_5176; // 0x93f3c4: position snap distance
 extern float g_93f3c0_5176; // 0x93f3c0: direction snap distance
 extern unsigned g_bfd338_5176; // 0xbfd338: init flags of the four statics below

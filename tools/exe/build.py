@@ -65,9 +65,9 @@ MARKS = {0x56b890: "FIRST_FRAME"}
 
 # Temporary shims (not decompilation; never in src/): address -> (callee-popped arg bytes, return
 # kind 'v' void / 'i' eax = value / 'f' fldz, value, reason). Each logs "SHIM <addr>" on its first call.
+# SHIMS entries that apply even though src defines the function (force_shims patches our code).
+FORCED_SHIMS = set()  # e.g. {0x513970}: the audio service was forced off while 0x4e9d60 crashed
 SHIMS = {
-    0x4a5030: (0, "i", 1, "FX system init (models\\effects.fxp particle systems); returns success; not needed to load"),
-    0x4a7a70: (0x10, "v", 0, "FX: entity particle system from a 2d effect (0x4b1200 on 0xb12650); no blueprints are loaded while 0x4a5030 is shimmed"),
     0x4f32c0: (0, "i", 0, "TEMPORARY until slice 2 writes it: audio stream track query (cdecl, bool) under the stream thread PlayTrack 0x4fe450"),
     0x590490: (0, "v", 0, "menu settings save: would write gta_sa.set into the game prefix, which runs must not touch"),
     0x5985a0: (0, "v", 0, "HUD: script texts (+0x469980 script rectangles), not needed to load"),
@@ -451,6 +451,40 @@ def pin_data(objs, info, address_of, orig, defined, undefined):
     return out, pinned
 
 
+def force_shims(objs, info, ours):
+    """FORCED_SHIMS whose function we define: a patched copy of the object starts that function with
+    the shim's return (`[mov eax,v | fldz] ret n`), so every caller (same object too) gets the no-op.
+    Test only, temporary; no SHIM log line for these."""
+    out = []
+    os.makedirs(os.path.join(B, "forced"), exist_ok=True)
+    for src, obj in objs:
+        data, secs, syms = info[obj]
+        hits = [(a, s) for a in FORCED_SHIMS if a in ours for s in syms.values()
+                if s["name"] == ours[a] and s["sec"] > 0]
+        if not hits:
+            out.append((src, obj))
+            continue
+        buf = bytearray(data)
+        for a, s in hits:
+            pop, kind, val = SHIMS[a][:3]
+            code = (b"\xb8" + struct.pack("<I", val & 0xffffffff) if kind == "i" else b"\xd9\xee" if kind == "f" else b"")
+            code += b"\xc2" + struct.pack("<H", pop) if pop else b"\xc3"
+            hdr = 20 + (s["sec"] - 1) * 40
+            raw, relptr = struct.unpack_from("<II", buf, hdr + 20)
+            nrel = struct.unpack_from("<H", buf, hdr + 32)[0]
+            if any(s["value"] <= struct.unpack_from("<I", buf, relptr + j * 10)[0] < s["value"] + len(code)
+                   for j in range(nrel)):
+                warn(f"FORCED SHIM {a:#x}: a relocation in its first {len(code)} bytes, not forced")
+                continue
+            buf[raw + s["value"]:raw + s["value"] + len(code)] = code
+            print(f"  forced shim {a:#x} over {s['name']}", flush=True)
+        p = os.path.join(B, "forced", os.path.basename(obj))
+        open(p, "wb").write(buf)
+        info[p] = obj_info(p)
+        out.append((src, p))
+    return out
+
+
 def our_initializers(objs, info):
     """original addresses of annotated compiler-generated initializers (??__E, static symbols): they
     run from our objects' own .CRT$XCU, so the re-emitted table leaves their slot out."""
@@ -587,6 +621,7 @@ def main():
     our_inits = our_initializers(objs, info)
     address_of = resolver(objs, info, orig)
     objs, pinned = pin_data(objs, info, address_of, orig, defined, undefined)
+    objs = force_shims(objs, info, ours)
     libcmt_hits = relocs.load_libcmt()
 
     # imports our code needs that no SDK lib has -> generated import libs
@@ -827,7 +862,7 @@ def main():
     # names declared at a known CRT address (e.g. a class-scoped operator new at 0x8535ae ??2): thunks to libcmt
     crt_alias = {a: code_alias.pop(a) for a in list(code_alias) if a in crt_name}
     for a in SHIMS:
-        if a in ours:
+        if a in ours and a not in FORCED_SHIMS:
             warn(f"SHIM {a:#x} is also defined in src ({ours[a]}): the src definition wins")
     all_stub = {a for a in funcs if not CRT[0] <= a < CRT[1] and a not in ours and not in_lib(a)} | stub_addrs | set(code_alias)
     so = Coff()

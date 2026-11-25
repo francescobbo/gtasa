@@ -3,6 +3,44 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 extern int g_c0fd74; // 0xc0fd74
+#include "tasks/TaskPlaceholders.h"
+#include "Placeable.h"
+#include <stdlib.h>
+
+// CTaskSimpleSitIdle (0x20) as raw views: the header's class has no fields or slots yet, so the
+// original vtable is stored and no vtable of ours is emitted. +0x8 a flag (seat anims), +0xc the
+// time, +0x10 the anim, +0x14 start, +0x18 duration, +0x1c started
+struct CTaskSimpleRaw_653 { void Construct(); }; // 0x639a10 (CTaskSimple ctor)
+extern char gTaskSimpleSitIdleVtbl_8b8e24[];      // 0x8b8e24
+struct CIKChains_653 {
+    bool Func_635f30(void* ped);          // 0x635f30 the ped has a look-at chain
+    void Func_636020(void* ped, int t);   // 0x636020 ends it within t ms
+    void Func_636750(int name, void* ped, int entity, int time, int bone, CVector* pos, bool a7, float speed,
+                     int blend, int prio, char force); // 0x636750 a look-at
+};
+extern CIKChains_653 g_ca21e0_653; // 0xca21e0
+void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
+struct CTaskSimpleSitIdleRaw_653 {
+    char* Ctor_653210(int time, bool flag);           // 0x653210
+    bool Vfunc6_653290(void* ped, int prio, void* e); // 0x653290
+    void* DeletingDtor_65a750(unsigned flags);        // 0x65a750
+    bool Vfunc7_65a780(void* ped);                    // 0x65a780
+    bool flag() { return ((char*)this)[8] != 0; }
+};
+// 0x653210
+char* CTaskSimpleSitIdleRaw_653::Ctor_653210(int time, bool flag) {
+    char* b = (char*)this;
+    ((CTaskSimpleRaw_653*)b)->Construct();
+    b[8] = flag;
+    *(int*)(b + 0x10) = 0;
+    *(char**)b = gTaskSimpleSitIdleVtbl_8b8e24;
+    *(int*)(b + 0xc) = time;
+    *(int*)(b + 0x14) = 0;
+    *(int*)(b + 0x18) = 0;
+    *(short*)(b + 0x1c) = 0;
+    return b;
+}
+
 
 class CUnk_653210 { // placeholder: class unknown (row 0x653210)
 public:
@@ -20,3 +58,105 @@ int CTaskSimpleSitIdle::GetTaskType() { return 221; }
 
 // 0x653270
 void CUnk_653210::Func_653270(int a0) { field_c = a0; field_14 = g_c0fd74; field_18 = a0; field_1c = 1; }
+
+// urgent: the anim blended out fast (-1000) and dropped, the look-at ended within 750 ms, true;
+// else the timer made endless and restarted, false
+// 0x653290
+bool CTaskSimpleSitIdleRaw_653::Vfunc6_653290(void* ped, int prio, void* e) {
+    char* b = (char*)this;
+    if (prio == 2) {
+        CUnk_4d8050* anim = *(CUnk_4d8050**)(b + 0x10);
+        if (anim) {
+            anim->field_1c = -1000.0f;
+            (*(CUnk_4d8050**)(b + 0x10))->Func_4d8e10((int)Func_4db9e0, 0);
+            *(int*)(b + 0x10) = 0;
+        }
+        if (g_ca21e0_653.Func_635f30(ped))
+            g_ca21e0_653.Func_636020(ped, 0x2ee);
+        return true;
+    }
+    *(int*)(b + 0xc) = -1;
+    *(int*)(b + 0x18) = -1;
+    *(int*)(b + 0x14) = g_c0fd74;
+    b[0x1c] = 1;
+    return false;
+}
+
+// the deleting dtor (the vtable store, ~CTaskSimple, back to the task pool)
+struct CTaskSimpleD_65a { void Destruct(); }; // 0x639a20
+void TaskPoolDelete_65a(void* p);              // 0x639c10
+// 0x65a750
+void* CTaskSimpleSitIdleRaw_653::DeletingDtor_65a750(unsigned flags) {
+    *(char**)this = gTaskSimpleSitIdleVtbl_8b8e24;
+    ((CTaskSimpleD_65a*)this)->Destruct();
+    if (flags & 1)
+        TaskPoolDelete_65a(this);
+    return this;
+}
+
+// the anim started on the first call; now and then (5%) a look-at, 3..8 s: the scanned closest ped
+// (intelligence +0x124) when in front and 25% luck, else a spot 1..5 ahead and up to 4 aside; done
+// when the timer runs out (the look-at ended)
+int Func_407320_65a(int lo, int hi); // 0x407320 random int in [lo, hi)
+struct CPlaceableFwd_65a { CVector* Func_41dbf0(CVector* out); }; // 0x41dbf0 the forward vector
+struct CPedScan_65a { int Func_61c160(); };                        // 0x61c160 the closest ped
+struct CTaskSimpleSitIdleStart_65a { void Func_653310(void* ped); }; // 0x653310
+// 0x65a780
+bool CTaskSimpleSitIdleRaw_653::Vfunc7_65a780(void* p) {
+    char* b = (char*)this;
+    CPed* ped = (CPed*)p;
+    if (!*(int*)(b + 0x10))
+        ((CTaskSimpleSitIdleStart_65a*)b)->Func_653310(ped);
+    if (!g_ca21e0_653.Func_635f30(ped)) {
+        float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+        if ((int)(r * 100.0) < 5) {
+            CEntity* other = (CEntity*)((CPedScan_65a*)(*(char**)((char*)ped + 0x47c) + 0x124))->Func_61c160();
+            r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+            float time = (float)(3000 - (int)(r * -5000.0));
+            bool done = false;
+            if (other) {
+                CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+                CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
+                CVector d;
+                d.x = op->x - pp->x;
+                d.y = op->y - pp->y;
+                d.z = op->z - pp->z;
+                CVector fo;
+                CVector* f = ((CPlaceableFwd_65a*)ped)->Func_41dbf0(&fo);
+                float dot = f->y * d.y + f->x * d.x + f->z * d.z;
+                if (dot > 0.2 && Func_407320_65a(0, 100) < 0x19) {
+                    g_ca21e0_653.Func_636750((int)"TaskSitIdle", ped, (int)other, (int)time, 5, 0, 0, 0.25f, 0x2ee, 3, 0);
+                    done = true;
+                }
+            }
+            if (!done) {
+                CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+                CVector at = *pp;
+                float s = (float)(rand() / 32767.0 * 4.0 + 1.0);
+                CVector fo;
+                CVector* f = ((CPlaceableFwd_65a*)ped)->Func_41dbf0(&fo);
+                at.x = f->x * s + at.x;
+                at.y = at.y + f->y * s;
+                at.z = at.z + s * f->z;
+                s = (float)(rand() / 32767.0 * 8.0 - 4.0);
+                CVector rt = ped->GetRight();
+                at.x = rt.x * s + at.x;
+                at.y = rt.y * s + at.y;
+                at.z = s * rt.z + at.z;
+                g_ca21e0_653.Func_636750((int)"TaskSitIdle", ped, 0, (int)time, -1, &at, 0, 0.25f, 0x2ee, 3, 0);
+            }
+        }
+    }
+    if (b[0x1c]) {
+        if (b[0x1d]) {
+            *(int*)(b + 0x14) = g_c0fd74;
+            b[0x1d] = 0;
+        }
+        if ((unsigned)(*(int*)(b + 0x18) + *(int*)(b + 0x14)) <= (unsigned)g_c0fd74) {
+            if (g_ca21e0_653.Func_635f30(ped))
+                g_ca21e0_653.Func_636020(ped, 0x2ee);
+            return true;
+        }
+    }
+    return false;
+}

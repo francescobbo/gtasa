@@ -31,16 +31,199 @@ void InitFxRecords_768cb0() {
         *(int*)(gFxRecords_d14260[i] + 0xc) = 0;
     }
 }
-struct CFxRec8_768 { char pad_0[4]; char* owner; float endTime; char active; char pad_d[0x1f]; }; // 0x2c
-extern CFxRec8_768 gFxRecs8_d14260[8]; // 0xd14260 (gFxRecords_d14260's records)
-// per record: forget a dead owner; active records are not written yet
+// bullets: 8 records of 0x2c at 0xd14260
+struct CBullet_768 {
+    int weapon;       // +0x0
+    char* owner;      // +0x4
+    float endTime;    // +0x8 (ms)
+    char active;      // +0xc
+    char pad_d[3];
+    CVector pos;      // +0x10
+    CVector speed;    // +0x1c
+    short damage;     // +0x28
+    short pad_2a;
+};
+typedef char CBullet_768_size_check[sizeof(CBullet_768) == 0x2c ? 1 : -1];
+extern CBullet_768 gBullets_d14260[8]; // 0xd14260 (gFxRecords_d14260's records)
+struct CColPoint_768 {
+    CVector pos; float pad_c; CVector normal; float pad_1c;
+    unsigned char surfaceA, pieceA, lightingA, surfaceB, pieceB, lightingB; char pad_26[2]; float depth;
+};
+extern unsigned gTimeMs_768;           // 0xc0fd74
+extern float gTimeStep_768;            // 0xc0fd50
+extern char* gIgnoreEntity_c100b0;     // 0xc100b0
+extern char gLosFlag_c100b7;           // 0xc100b7
+extern char gLosFlag_c100b8;           // 0xc100b8
+extern char gLosFlag_c100b9;           // 0xc100b9
+bool ProcessLineOfSight_768(CVector* a, CVector* b, CColPoint_768* cp, char** hit, bool bld, bool veh, bool peds,
+                            bool obj, bool dummies, bool seeThrough, bool camIgnore, bool shootThrough); // 0x584a90
+void CheckForShootingVehicleOccupant_768(char** hit, CColPoint_768* cp, int weapon, CVector* from, CVector* to); // 0x7727f0
+struct CPedLocalDir_768 { int Func_5fb010(float* dir); };     // 0x5fb010
+void GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
+void ReportCrime_768(int type, char* victim, char* by);        // 0x541920
+bool BloodOn_768();                                            // 0x54d750
+struct CFx_768 {
+    void AddBlood(CVector* pos, CVector* dir, int n, float light);              // 0x4a50a0
+    void AddTyreBurst(CVector* pos, CVector* normal);                           // 0x4a58b0
+    void AddBulletImpact(CVector* pos, CVector* normal, int surface, int n, float light); // 0x4a59c0
+};
+extern CFx_768 gFx_b125e0;                                     // 0xb125e0
+void* RpAnimBlendClumpGetFirstAssociation_768(void* clump, int flags); // 0x4e09a0
+struct CAnimAssoc_768 { void SetCurrentTime(float t); };      // 0x4d8c70
+CAnimAssoc_768* BlendAnimation_768(void* clump, int group, int id, float delta); // 0x4de870
+struct CVehDamage_768 { void InflictDamage(char* by, int weapon, float amount, CVector at); }; // 0x711d10
+struct CFireMgr_768 { void StartFire(char* e, char* creator, float size, int a, int time, int b); }; // 0x549da0
+extern CFireMgr_768 gFireManager_768;                          // 0xbff250
+struct CCam_768 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
+extern CCam_768 gCamera_768;                                   // 0xbfc448
+float Func_5b5f80_768(unsigned char packed, float scale);      // 0x5b5f80
+struct CObjHit_768 {
+    void Func_5b7ee0(float f, void* colPoint, void* normal, char* by, int type); // 0x5b7ee0 (object damage)
+    bool IsStatic_468240();                                    // 0x468240
+    void AddToMovingList();                                    // 0x5537f0
+    void ApplyMoveForce(CVector f);                            // 0x5539e0
+};
+float DotProduct_768(const CVector* a, const CVector* b);      // 0x410150
+struct CGlassHits_768 { void Func_513000(char* e, int surface, CColPoint_768* cp, float angle); }; // 0x513000
+extern CGlassHits_768 gObj_93c998;                             // 0x93c998
+void WasGlassHitByBullet_768(char* e, CVector pos);            // 0x739d60
+void AddBulletTrace_768(CVector* from, CVector* to);           // 0x6fb110
+extern CVector gSniperFrom_d14254;                             // 0xd14254
+extern CVector gSniperTo_d143c0;                               // 0xd143c0
+// moves the bullets half a time step, testing the line for hits: damage / blood / tyre bursts / impacts /
+// object damage on what is hit, then the bullet ends (also outside +-3000 and after its time); sniper
+// bullets also leave a trace (re3 CBulletInfo::Update)
 // 0x768e40
-void Func_768e40() {
+void UpdateBullets_768e40() {
+    char* hit = 0; // not reset per bullet, as in the original
     for (int i = 0; i < 8; i++) {
-        CFxRec8_768* r = &gFxRecs8_d14260[i];
+        CBullet_768* r = &gBullets_d14260[i];
         ForgetDeadOwner_76(r->owner);
-        if (r->active)
-            gta_missing_at(0x768e80, "active 0xd14260 record update");
+        if (!r->active)
+            continue;
+        if (r->endTime < (float)gTimeMs_768)
+            r->active = 0;
+        CVector from = r->pos;
+        float k = (float)(gTimeStep_768 * 0.5);
+        CVector to;
+        to.x = k * r->speed.x + r->pos.x;
+        to.y = r->pos.y + r->speed.y * k;
+        to.z = r->pos.z + k * r->speed.z;
+        if (!(to.x > -3000.0f) || !(to.x < 3000.0f) || !(to.y > -3000.0f) || !(to.y < 3000.0f)) {
+            r->active = 0;
+            continue;
+        }
+        gIgnoreEntity_c100b0 = r->owner;
+        gLosFlag_c100b9 = 1;
+        gLosFlag_c100b8 = 1;
+        gLosFlag_c100b7 = 1;
+        CColPoint_768 cp;
+        if (ProcessLineOfSight_768(&from, &to, &cp, &hit, 1, 1, 1, 1, 1, 0, 0, 1)) {
+            CheckForShootingVehicleOccupant_768(&hit, &cp, r->weapon, &from, &to);
+            unsigned char t = *(unsigned char*)(hit + 0x36) & 7;
+            char* own = r->owner;
+            bool ownerInHit = own && (*(unsigned char*)(own + 0x36) & 7) == 3 && *(char**)(own + 0xfc) == hit;
+            if (t == 3) {
+                int st = *(int*)(hit + 0x530);
+                if (st != 0x36 && st != 0x37 && hit != r->owner) {
+                    CVector* hp = *(char**)(hit + 0x14) ? (CVector*)(*(char**)(hit + 0x14) + 0x30) : (CVector*)(hit + 4);
+                    float dir[2];
+                    dir[0] = hp->x - cp.pos.x;
+                    dir[1] = hp->y - cp.pos.y;
+                    unsigned char ld = (unsigned char)((CPedLocalDir_768*)hit)->Func_5fb010(dir);
+                    GenerateDamageEvent_768(hit, r->owner, r->weapon, r->damage, cp.pieceB, ld);
+                    ReportCrime_768(*(int*)(hit + 0x598) == 6 ? 5 : 4, hit, r->owner);
+                    to = cp.pos;
+                }
+                if (BloodOn_768()) {
+                    gFx_b125e0.AddBlood(&cp.pos, &cp.normal, 8, *(float*)(hit + 0x12c));
+                    if (*(int*)(hit + 0x530) == 0x37) {
+                        void* clump = *(void**)(hit + 0x18);
+                        CAnimAssoc_768* a = BlendAnimation_768(
+                            clump, 0, RpAnimBlendClumpGetFirstAssociation_768(clump, 0x800) ? 0x27 : 0x24, 8.0f);
+                        if (a) {
+                            a->SetCurrentTime(0.0f);
+                            *(unsigned short*)((char*)a + 0x2e) = *(unsigned short*)((char*)a + 0x2e) & 0xfff7 | 1;
+                        }
+                    }
+                    to = cp.pos;
+                }
+            } else if (t == 2) {
+                if (!ownerInHit) {
+                    if ((unsigned char)(cp.pieceB - 0xd) <= 3) {
+                        typedef void(__thiscall * BT)(char*, int, int);
+                        (*(BT*)(*(char**)hit + 0xb0))(hit, *(int*)&cp.pieceB, 1);
+                        gFx_b125e0.AddTyreBurst(&cp.pos, &cp.normal);
+                    } else {
+                        ((CVehDamage_768*)hit)->InflictDamage(r->owner, r->weapon, (float)r->damage, cp.pos);
+                        if (r->weapon == 0x25)
+                            gFireManager_768.StartFire(hit, r->owner, 0.8f, 1, 7000, 100);
+                        else if (gCamera_768.IsSphereVisible(&cp.pos, 1.0f))
+                            gFx_b125e0.AddBulletImpact(&cp.pos, &cp.normal, cp.surfaceB, 8,
+                                                       Func_5b5f80_768(cp.lightingB, 0.5f));
+                    }
+                }
+            } else {
+                if (gCamera_768.IsSphereVisible(&cp.pos, 1.0f))
+                    gFx_b125e0.AddBulletImpact(&cp.pos, &cp.normal, cp.surfaceB, 8, Func_5b5f80_768(cp.lightingB, 0.5f));
+                own = r->owner;
+                if (!(own && (*(unsigned char*)(own + 0x36) & 7) == 3 && *(char**)(own + 0xfc) == hit)) {
+                    t = *(unsigned char*)(hit + 0x36) & 7;
+                    CObjHit_768* o = (CObjHit_768*)hit;
+                    if (t == 4) {
+                        char* info = *(char**)(hit + 0x160);
+                        if (*(unsigned char*)(hit + 0x144) >= 200) {
+                            int dt = *(int*)(info + 0x48);
+                            if (dt == 1)
+                                o->Func_5b7ee0(151.0f, &cp.pos, &cp.normal, r->owner, r->weapon);
+                            else if (dt == 2)
+                                o->Func_5b7ee0((float)(*(float*)(info + 0x34) * 151.0), &cp.pos, &cp.normal, r->owner,
+                                               r->weapon);
+                        } else if (!(*(unsigned char*)(hit + 0x40) & 4) && !(99.9f <= *(float*)(info + 0x18))) {
+                            if (o->IsStatic_468240() && !(0.0f < *(float*)(info + 0x14))) {
+                                typedef void(__thiscall * SS)(char*, int);
+                                (*(SS*)(*(char**)hit + 0x10))(hit, 0);
+                                o->AddToMovingList();
+                            }
+                            if (!o->IsStatic_468240()) {
+                                CVector f;
+                                f.x = (float)(cp.normal.x * -7.5);
+                                f.y = (float)(cp.normal.y * -7.5);
+                                f.z = (float)(-7.5 * cp.normal.z);
+                                o->ApplyMoveForce(f);
+                            }
+                        }
+                        o->Func_5b7ee0(50.0f, &cp.pos, &cp.normal, r->owner, r->weapon);
+                    } else if (t == 1 && own && (*(unsigned char*)(own + 0x36) & 7) == 3 && *(char**)(own + 0x480))
+                        *(int*)(*(char**)(own + 0x480) + 0x9c) = *(short*)(hit + 0x22);
+                }
+            }
+            if (r->weapon == 0x22) {
+                CVector d;
+                d.x = to.x - from.x;
+                d.y = to.y - from.y;
+                d.z = to.z - from.z;
+                d.Normalise();
+                float dot = DotProduct_768(&d, &cp.normal);
+                if (dot < 0.0f) {
+                    float ang = (float)((float)acos(-dot) * 180.0 / 3.1415927410125732);
+                    gObj_93c998.Func_513000(hit, *(int*)&cp.surfaceB, &cp, ang);
+                }
+            }
+            WasGlassHitByBullet_768(hit, cp.pos);
+        }
+        gLosFlag_c100b9 = 0;
+        gLosFlag_c100b8 = 0;
+        gLosFlag_c100b7 = 0;
+        gIgnoreEntity_c100b0 = 0;
+        if (r->weapon == 0x22) {
+            gSniperFrom_d14254 = r->pos;
+            gSniperTo_d143c0 = to;
+            AddBulletTrace_768(&gSniperFrom_d14254, &gSniperTo_d143c0);
+        }
+        r->pos = to;
+        if (hit)
+            r->active = 0;
     }
 }
 
@@ -73,7 +256,27 @@ void InitFxRecords_769590() {
     for (int k = 0; k < 15; k++)
         *(float*)(gFxRecords_d143d8[0] + extra[k]) = 0.0f;
 }
-struct CExplosionRec_76a { int type; CVector pos; char pad_10[0x18]; char active; char pad_29[0x53]; }; // 0x7c
+struct CExplosionRec_76a {
+    int type;           // +0x0
+    CVector pos;        // +0x4
+    float radius;       // +0x10
+    float expansion;    // +0x14 (radius growth per time step)
+    char* creator;      // +0x18
+    char* victim;       // +0x1c
+    char pad_20[4];
+    float f24;          // +0x24 (passed on to 0x5847d0)
+    char active;        // +0x28 (frames since start; 0 off)
+    char pad_29[3];
+    float endTime;      // +0x2c (ms)
+    unsigned startTime; // +0x30 (delayed start; 0 started)
+    float damage;       // +0x34 (for the delayed start)
+    float groundZ;      // +0x38
+    unsigned fuelTime;  // +0x3c (ms since start, for the fuel jets)
+    CVector fuelDir[3]; // +0x40
+    float fuelOffset[3]; // +0x64
+    float fuelSpeed[3];  // +0x70
+};
+typedef char CExplosionRec_76a_size_check[sizeof(CExplosionRec_76a) == 0x7c ? 1 : -1];
 extern CExplosionRec_76a gExplosionRecs_d143d8[16]; // 0xd143d8
 // deactivates the explosions within radius r of (x, y, z)
 // 0x7697b0
@@ -90,13 +293,6 @@ extern int  gFxState_d14b98[32];          // 0xd14b98
 extern char gFxRecords_d14c20[][0x24];    // 0xd14c20 (to 0xd150a0)
 // 0x769930
 void InitFxRecordsThunk_769930() { InitFxRecords_769590(); }
-// active records are not written yet
-// 0x76a6d0
-void Func_76a6d0() {
-    for (int i = 0; i < 16; i++)
-        if (gExplosionRecs_d143d8[i].active)
-            gta_missing_at(0x76a6ef, "active 0xd143d8 record update");
-}
 
 
 // 0x76acc0
@@ -112,19 +308,20 @@ void InitFxRecords_76acc0() {
         p[7] = 0;
     }
 }
-struct CProjectileRec_76b { int type; char* owner; char pad_8[8]; char active; char pad_11[0xf]; void* fx; }; // 0x24 (fx +0x20)
+struct CProjectileRec_76b {
+    int type;          // +0x0 weapon type
+    char* owner;       // +0x4
+    char* target;      // +0x8 (heat-seeking rockets)
+    unsigned endTime;  // +0xc
+    char active;       // +0x10
+    char pad_11[3];
+    CVector lastPos;   // +0x14
+    void* fx;          // +0x20
+};
+typedef char CProjectileRec_76b_size_check[sizeof(CProjectileRec_76b) == 0x24 ? 1 : -1];
 extern CProjectileRec_76b gProjectileRecs_d14c20[32]; // 0xd14c20
 extern char* gProjectileObjects_d14b98[32];           // 0xd14b98
 extern char gScriptsOff_76b;                          // 0xabaa48
-// active records are not written yet
-// 0x76bc90
-void Func_76bc90() {
-    if (gScriptsOff_76b == 1)
-        return;
-    for (int i = 0; i < 32; i++)
-        if (gProjectileRecs_d14c20[i].active)
-            gta_missing_at(0x76bccf, "active 0xd14c20 record update");
-}
 
 struct CFxManager_76c { void DestroyFx(void* fx); }; // 0x4b0db0
 extern CFxManager_76c gFxManager_b12650;          // 0xb12650
@@ -199,6 +396,411 @@ char* FindPlayerPed_76d(int n);      // 0x560ee0
 void Func_57ecd0_76d(float x, float y, float z, float r, char* owner); // 0x57ecd0
 void Func_584990_76d(float x, float y, float z, float r, char* owner); // 0x584990
 static inline CVector* EntPos_76d(char* e) { return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4); }
+void TriggerExplosion_5847d0_76a(CVector* pos, float radius, float damage, char* victim, char* creator, bool big,
+                                 float f); // 0x5847d0
+void Func_57e8f0_76a(float x, float y, float z, float r, char* owner); // 0x57e8f0
+float RandomFloat_76a(float lo, float hi);                            // 0x41cc40
+void StartFireAt_76a(CVector pos, int gen, int a, int script, float strength); // 0x54a170
+void AddLight_76a(char type, CVector pos, CVector dir, float range, float r, float g, float b, char fog, char shadows,
+                  void* entity); // 0x73f180
+void AddExplosion_76a(char* victim, char* creator, int type, float x, float y, float z, int time, int a, float b,
+                      int c); // 0x769940
+bool ProcessVerticalLine_76a(CVector* pos, float zStop, void* colPoint, void** hit, bool b, bool v, bool p, bool o,
+                             bool d, bool a9, int* a10); // 0x5807f0
+struct CFxSystem_76a { void PlayAndKill(); };          // 0x4b19f0
+struct CFxManagerC_76a { CFxSystem_76a* CreateFx(const char* name, CVector* pos, void* m, int a); }; // 0x4b1200
+extern CFxManagerC_76a gFxManagerC_76a;                 // 0xb12650
+// the explosions: delayed ones start (0x5847d0) when due; running ones grow, light up, set fires,
+// molotovs (type 7) chain, type 1 has its special effects; the fuel jets of types 4-7 for 200 ms
+// (re3 CExplosion::Update)
+// 0x76a6d0
+void UpdateExplosions_76a6d0() {
+    for (int i = 0; i < 16; i++) {
+        CExplosionRec_76a* e = &gExplosionRecs_d143d8[i];
+        if (!e->active)
+            continue;
+        if (e->startTime) {
+            if (gTimeMs_76d <= e->startTime)
+                continue;
+            e->startTime = 0;
+            if (e->damage == 0.0f)
+                continue;
+            int t = e->type;
+            TriggerExplosion_5847d0_76a(&e->pos, e->radius, e->damage, e->victim, e->creator,
+                                        t == 2 || t == 5 || t == 8 || t == 9 || t == 10, e->f24);
+            continue;
+        }
+        float x = e->pos.x, y = e->pos.y, z = e->pos.z;
+        e->radius = e->expansion * gTimeStep_76d + e->radius;
+        int left = (int)(e->endTime - (float)gTimeMs_76d);
+        CVector zero;
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        switch (e->type) {
+        case 0: case 2: case 3: case 7: case 8: case 9:
+            if (gFrameCounter_76d & 1)
+                AddLight_76a(0, e->pos, zero, 20.0f, 1.0f, 1.0f, 0.5f, 0, 1, 0);
+            if (e->type == 7 && (int)((rand() & 0xffff) * 3.0517578125e-05 * 100.0) < 5 && e->victim) {
+                CVector* vp = EntPos_76d(e->victim);
+                AddExplosion_76a(e->victim, e->creator, 2, vp->x, vp->y, vp->z, 0, 1, -1.0f, 0);
+            }
+            break;
+        case 1:
+            Func_57e8f0_76a(x, y, z, 6.0f, e->creator);
+            Func_57ecd0_76d(x, y, z, 6.0f, e->creator);
+            Func_584990_76d(x, y, z, 0.1f, e->creator);
+            if ((unsigned char)e->active < 10 && e->active == 1) {
+                CVector p;
+                p.x = x;
+                p.y = y;
+                p.z = (float)(z + 5.0);
+                char cp[0x2c];
+                void* hit;
+                if (ProcessVerticalLine_76a(&p, -1000.0f, cp, &hit, 1, 0, 0, 0, 1, 0, 0))
+                    e->groundZ = *(float*)(cp + 8);
+                else
+                    e->groundZ = e->pos.z;
+            }
+            break;
+        case 4: case 5: case 6:
+            if (e->victim && !(rand() & 0x1f)) {
+                CVector d;
+                d.x = RandomFloat_76a(-0.5f, 0.5f);
+                d.y = RandomFloat_76a(-0.5f, 0.5f);
+                d.z = 0.0f;
+                d.Normalise();
+                float k = RandomFloat_76a(1.0f, 2.0f);
+                d.x *= k;
+                d.y *= k;
+                d.z *= k;
+                CVector* vp = EntPos_76d(e->victim);
+                CVector f;
+                f.x = vp->x + d.x;
+                f.y = vp->y + d.y;
+                f.z = (float)(vp->z + d.z + 2.0);
+                StartFireAt_76a(f, 0, 1, 0, 10.0f);
+            }
+            if (gFrameCounter_76d & 1)
+                AddLight_76a(0, e->pos, zero, 15.0f, 1.0f, 0.7f, 0.5f, 0, 1, 0);
+            break;
+        }
+        if (left > 0)
+            e->active++;
+        else
+            e->active = 0;
+        e->fuelTime += (int)(__int64)(gTimeStep_76d / 50.0 * 1000.0);
+        int t = e->type;
+        if ((t == 4 || t == 5 || t == 6 || t == 7) && e->fuelTime <= 200) {
+            for (int k = 0; k < 3; k++) {
+                if (!(e->fuelOffset[k] > 0.0f))
+                    continue;
+                float dist = (float)((float)e->fuelTime * 0.0010000000474974513 * e->fuelSpeed[k] + e->fuelOffset[k]);
+                CVector p;
+                p.x = e->fuelDir[k].x * dist + x;
+                p.y = e->fuelDir[k].y * dist + y;
+                p.z = e->fuelDir[k].z * dist + z;
+                CFxSystem_76a* fx = gFxManagerC_76a.CreateFx("explosion_fuel_car", &p, 0, 0);
+                if (fx)
+                    fx->PlayAndKill();
+            }
+        }
+    }
+}
+
+struct CFxKill_76b { void Func_4b1a10(); };                    // 0x4b1a10 (the fx system's kill)
+void Func_513030_76b(char* obj);                              // 0x513030
+char* FindPlayerPed_76b(int player);                          // 0x560ee0
+// blows the projectile up as its weapon does (grenade / teargas-like 0x10 0x15: type 0, molotov 0x12: type
+// 1, rocket 0x13: type 2 for the vehicle's driver, heat seeker 0x14: 2 for the player else 3), then
+// removes it and its object (re3 CProjectileInfo::RemoveProjectile)
+// 0x76ba80
+void RemoveProjectile_76ba80(CProjectileRec_76b* r, char* obj) {
+    int t = r->type;
+    CVector* p = EntPos_76d(obj);
+    if (t == 0x10 || t == 0x15)
+        AddExplosion_76a(0, r->owner, 0, p->x, p->y, p->z, 0, 1, -1.0f, 0);
+    else if (t == 0x12) {
+        AddExplosion_76a(0, r->owner, 1, p->x, p->y, p->z, 0, 1, -1.0f, 0);
+        Func_513030_76b(obj);
+    } else if (t == 0x13) {
+        char* by = r->owner;
+        if (by && (*(unsigned char*)(by + 0x36) & 7) == 2)
+            by = *(char**)(by + 0x460);
+        AddExplosion_76a(0, by, 2, p->x, p->y, p->z, 0, 1, -1.0f, 0);
+    } else if (t == 0x14)
+        AddExplosion_76a(0, r->owner, r->owner == FindPlayerPed_76b(-1) ? 2 : 3, p->x, p->y, p->z, 0, 1, -1.0f, 0);
+    r->active = 0;
+    if (r->fx) {
+        ((CFxKill_76b*)r->fx)->Func_4b1a10();
+        r->fx = 0;
+    }
+    int idx = (char(*)[0x19c])obj - gObjectPool_76c->objects;
+    Func_5a52d0_76c(3, *(unsigned char*)&gObjectPool_76c->flags[idx] + (idx << 8));
+    WorldRemove_76c(obj);
+    if (obj)
+        ((CDeletable_76c*)obj)->Delete(1);
+}
+
+void Func_57eaf0_76b(float x, float y, float z, float r, char* owner);  // 0x57eaf0
+struct CFxPrtMult_76b { float r, g, b, a, size, f5, life; CFxPrtMult_76b* Init(float r, float g, float b, float a, float size, float f5, float life); }; // 0x4b2990
+struct CFxSystemP_76b { void AddParticle(CVector* p, CVector* vel, float t, CFxPrtMult_76b* mult, float a, float b, float c, int d); }; // 0x4b1a90
+extern CFxSystemP_76b* gFxSmoke_b12600;                        // 0xb12600
+struct CPlaceableP_76b { CVector* GetPosition(); };            // 0x404b30
+CVector* CrossProduct_76b(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
+struct CPedP_76b { bool IsPlayer(); int GetWeaponSlot(int wt); }; // 0x5fb9a0 0x5fb2d0
+bool IsLineOfSightClear_76b(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
+struct CPlaceableT_76b { void Teleport_4259e0(CVector* p); };  // 0x4259e0
+struct CObjAttach_76b { void Func_55e490(char* e, int a1, int a2); }; // 0x55e490
+float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* dir, float a, char b, char* c);
+CVehicle* FindPlayerVehicle_76b(int player, bool remote);     // 0x560da0
+extern char* gIgnoreEntity_76b;                                // 0xc100b0
+extern float gHeatSeekDamp_94d988;                             // 0x94d988
+// the projectiles: smoke trails, satchel / grenade settling, remote detonation, rocket thrust and line
+// of sight hits, heat-seeking steering towards the best target (flares count), molotov hits; and the
+// timer for the others (re3 CProjectileInfo::Update)
+// 0x76bc90
+void UpdateProjectiles_76bc90() {
+    if (gScriptsOff_76b == 1)
+        return;
+    for (int i = 0; i < 32; i++) {
+        char* obj = gProjectileObjects_d14b98[i];
+        CProjectileRec_76b* r = &gProjectileRecs_d14c20[i];
+        if (!r->active)
+            continue;
+        if ((*(unsigned*)(obj + 0x40) & 0x100) && r->fx) {
+            ((CFxKill_76b*)r->fx)->Func_4b1a10();
+            r->fx = 0;
+        }
+        ForgetDeadOwner_76(r->owner);
+        float* mv = (float*)(obj + 0x44); // move speed
+        int t = r->type;
+        if (t == 0x27 || t == 0x10 || t == 0x11) {
+            if (*(float*)(obj + 0x9c) > 0.1 && fabsf(mv[0]) < 0.05 && fabsf(mv[1]) < 0.05 && fabsf(mv[2]) < 0.05)
+                *(float*)(obj + 0x9c) = 0.03f;
+            if (r->type == 0x11 && gTimeMs_76d > r->endTime - 0x445c &&
+                (int)((rand() & 0xffff) * 3.0517578125e-05 * 100.0) < 10) {
+                CVector* p = EntPos_76d(obj);
+                Func_57eaf0_76b(p->x, p->y, p->z, 6.0f, r->owner);
+            }
+        }
+        if (r->type == 0x13 || r->type == 0x14) {
+            CFxPrtMult_76b prt;
+            prt.Init(0.3f, 0.3f, 0.3f, 0.3f, 0.5f, 1.0f, 0.08f);
+            CVector step;
+            step.x = gTimeStep_76d * mv[0];
+            step.y = mv[1] * gTimeStep_76d;
+            step.z = gTimeStep_76d * mv[2];
+            int n = (int)sqrtf(step.z * step.z + step.x * step.x + step.y * step.y);
+            if (n < 1)
+                n = 1;
+            for (int k = 0; k < n; k++) {
+                float g = (float)(rand() / 32767.0 * 0.25 + 0.25);
+                prt.r = prt.g = prt.b = g;
+                prt.life = (float)(rand() / 32767.0 * 0.04 + 0.08);
+                float f = 1.0f - (float)k / (float)n;
+                CVector* op = ((CPlaceableP_76b*)obj)->GetPosition();
+                CVector pos;
+                pos.x = op->x - f * step.x;
+                pos.y = op->y - f * step.y;
+                pos.z = op->z - f * step.z;
+                CVector rnd;
+                rnd.x = (float)(rand() / 32767.0 * 2.0 - 1.0);
+                rnd.y = (float)(rand() / 32767.0 * 2.0 - 1.0);
+                rnd.z = (float)(rand() / 32767.0 * 2.0 - 1.0);
+                rnd.Normalise();
+                CVector dir;
+                dir.x = mv[0];
+                dir.y = mv[1];
+                dir.z = mv[2];
+                dir.Normalise();
+                CVector cr;
+                CVector* c = CrossProduct_76b(&cr, &dir, &rnd);
+                CVector vel;
+                vel.x = (float)(c->x * 1.5);
+                vel.y = (float)(c->y * 1.5);
+                vel.z = (float)(1.5 * c->z);
+                gFxSmoke_b12600->AddParticle(&pos, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, 0);
+            }
+        }
+        if (gTimeMs_76d > r->endTime && r->endTime) {
+            if (r->type == 0x27) {
+                char* o = r->owner;
+                if ((*(unsigned char*)(o + 0x36) & 7) == 3 && ((CPedP_76b*)o)->IsPlayer()) {
+                    if (*(int*)(o + 0x5a0 + ((CPedP_76b*)o)->GetWeaponSlot(0x28) * 0x1c) != 0x28 ||
+                        !*(int*)(o + 0x5ac + ((CPedP_76b*)o)->GetWeaponSlot(0x28) * 0x1c))
+                        r->endTime = 0;
+                }
+                goto store;
+            }
+            goto blow;
+        }
+        t = r->type;
+        if (t == 0x13) {
+            float* m = *(float**)(obj + 0x14);
+            float k = (float)(gTimeStep_76d * 0.00800000037997961);
+            mv[0] = k * m[4] + mv[0];
+            mv[1] = mv[1] + m[5] * k;
+            mv[2] = mv[2] + k * m[6];
+            float sp = sqrtf(mv[2] * mv[2] + mv[0] * mv[0] + mv[1] * mv[1]);
+            if (sp > 9.9f) {
+                float q = (float)(9.899999618530273 / sp);
+                mv[0] *= q;
+                mv[1] *= q;
+                mv[2] *= q;
+            }
+            goto rocketLos;
+        } else if (t == 0x3a) {
+            *(unsigned*)(obj + 0x1c) &= ~1u;
+            gIgnoreEntity_76b = r->owner;
+            bool clear = IsLineOfSightClear_76b(&r->lastPos, EntPos_76d(obj), 1, 1, 1, 1, 0, 0, 0);
+            *(unsigned*)(obj + 0x1c) |= 1;
+            gIgnoreEntity_76b = 0;
+            if (!clear) {
+                mv[0] = 0.0f;
+                mv[1] = 0.0f;
+                mv[2] = 0.0f;
+                ((CPlaceableT_76b*)obj)->Teleport_4259e0(&r->lastPos);
+            }
+        } else if (t == 0x12 || t == 0x15) {
+            CVector pos = *EntPos_76d(obj);
+            gIgnoreEntity_76b = r->owner;
+            *(unsigned*)(obj + 0x1c) &= ~1u;
+            bool test = true;
+            if (r->owner) {
+                CVector* op = EntPos_76d(r->owner);
+                float dx = r->lastPos.x - op->x, dy = r->lastPos.y - op->y, dz = r->lastPos.z - op->z;
+                if (dz * dz + dy * dy + dx * dx < 2.0f)
+                    test = false;
+            }
+            if (test && ((*(unsigned*)(obj + 0x40) & 0x200) || !IsLineOfSightClear_76b(&r->lastPos, &pos, 1, 1, 1, 1, 0, 0, 0)))
+                RemoveProjectile_76ba80(r, obj);
+            gIgnoreEntity_76b = 0;
+            *(unsigned*)(obj + 0x1c) |= 1;
+        } else if (t == 0x14) {
+            if (r->target) {
+                if (r->target == (char*)FindPlayerVehicle_76b(-1, false))
+                    gAudio_93c998_76d.Func_512f80(0x65, 0.0f, 1.0f);
+                float* m = *(float**)(obj + 0x14);
+                CVector fwd;
+                fwd.x = m[4];
+                fwd.y = m[5];
+                fwd.z = m[6];
+                CVector* op = EntPos_76d(obj);
+                CVector ahead;
+                ahead.x = fwd.x + op->x;
+                ahead.y = op->y + fwd.y;
+                ahead.z = op->z + fwd.z;
+                float best = EvaluateTargetForHeatSeekingMissile_76b(r->target, &ahead, &fwd, 1.2f, 1, 0);
+                float flareBest = 0.0f;
+                char* flare = 0;
+                for (int j = 0; j < 32; j++) {
+                    if (gProjectileRecs_d14c20[j].type == 0x3a && gProjectileRecs_d14c20[j].active) {
+                        float v = EvaluateTargetForHeatSeekingMissile_76b(gProjectileObjects_d14b98[j], &ahead, &fwd, 1.2f,
+                                                                          1, 0);
+                        if (v >= flareBest) {
+                            flare = gProjectileObjects_d14b98[j];
+                            flareBest = v;
+                        }
+                    }
+                }
+                char* tgt = (!flare || flareBest <= best) ? r->target : flare;
+                bool lockedVeh = (*(unsigned char*)(tgt + 0x36) & 7) == 2 &&
+                                 (r->owner == FindPlayerPed_76b(-1) || r->owner == (char*)FindPlayerVehicle_76b(-1, false)) &&
+                                 *(int*)(tgt + 0x594) == 4;
+                m = *(float**)(obj + 0x14);
+                CVector aim;
+                CVector* mp = EntPos_76d(obj);
+                aim.x = (float)(mv[0] * 100.0) + mp->x;
+                aim.y = mp->y + (float)(mv[1] * 100.0);
+                aim.z = mp->z + (float)(100.0 * mv[2]);
+                if (lockedVeh)
+                    aim = *mp;
+                CVector* tp = EntPos_76d(tgt);
+                float dx = mp->x - tp->x, dy = mp->y - tp->y, dz = mp->z - tp->z;
+                float dist = sqrtf(dz * dz + dx * dx + dy * dy);
+                float lead = dist;
+                if (50.0 <= dist)
+                    lead = 50.0f;
+                if (lockedVeh) {
+                    lead = dist;
+                    if (1.5f <= dist)
+                        lead = 1.5f;
+                }
+                float* tv = (float*)(tgt + 0x44);
+                CVector to;
+                to.x = tp->x + lead * tv[0] - aim.x;
+                to.y = tp->y + tv[1] * lead - aim.y;
+                to.z = tp->z + lead * tv[2] - aim.z;
+                CVector dir;
+                dir.x = mv[0];
+                dir.y = mv[1];
+                dir.z = mv[2];
+                dir.Normalise();
+                float d = dir.z * to.z + to.x * dir.x + to.y * dir.y;
+                if (d < 0.0f) {
+                    to.x -= d * dir.x;
+                    to.y -= d * dir.y;
+                    to.z -= dir.z * d;
+                }
+                to.Normalise();
+                float turn = 0.008999999612569809f;
+                float damp = 1.0f;
+                if (r->owner == FindPlayerPed_76b(-1) || r->owner == (char*)FindPlayerVehicle_76b(-1, false))
+                    turn = 0.011699998751282692f;
+                if (sqrtf(tv[1] * tv[1] + tv[0] * tv[0] + tv[2] * tv[2]) > 0.8)
+                    turn = (float)(turn * 1.2);
+                if (lockedVeh) {
+                    turn = 0.15f;
+                    damp = (float)pow(gHeatSeekDamp_94d988, gTimeStep_76d);
+                }
+                mv[0] = damp * mv[0];
+                mv[1] = mv[1] * damp;
+                mv[2] = damp * mv[2];
+                float k = turn * gTimeStep_76d;
+                mv[0] = k * to.x + mv[0];
+                mv[1] = mv[1] + to.y * k;
+                mv[2] = mv[2] + k * to.z;
+                float sp = sqrtf(mv[1] * mv[1] + mv[0] * mv[0] + mv[2] * mv[2]);
+                if (sp > 9.9f) {
+                    float q = (float)(9.899999618530273 / sp);
+                    mv[0] *= q;
+                    mv[1] *= q;
+                    mv[2] *= q;
+                }
+                float* mm = *(float**)(obj + 0x14);
+                mm[4] = dir.x;
+                mm[5] = dir.y;
+                mm[6] = dir.z;
+            }
+        rocketLos:
+            if (!(*(unsigned*)(obj + 0x40) >> 9 & 1)) {
+                gIgnoreEntity_76b = r->owner;
+                *(unsigned*)(obj + 0x1c) &= ~1u;
+                bool clear = IsLineOfSightClear_76b(&r->lastPos, EntPos_76d(obj), 1, 1, 1, 1, 0, 0, 0);
+                gIgnoreEntity_76b = 0;
+                *(unsigned*)(obj + 0x1c) |= 1;
+                *(char**)(obj + 0x128) = r->owner;
+                if (clear)
+                    goto store;
+            }
+            if (obj[0xb9]) {
+                char* hit = *(char**)(obj + 0xbc);
+                if (hit && (hit == r->owner || *(short*)(hit + 0x22) == 0x159))
+                    goto store;
+            }
+            goto blow;
+        } else if (t == 0x27 && 0.0f < *(float*)(obj + 0xd8) && *(char**)(obj + 0xdc) && !*(int*)(obj + 0xfc)) {
+            ((CObjAttach_76b*)obj)->Func_55e490(*(char**)(obj + 0xdc), 0, 0);
+            *(unsigned*)(obj + 0x1c) &= ~1u;
+        }
+        goto store;
+    blow:
+        RemoveProjectile_76ba80(r, obj);
+    store:
+        r->lastPos = *EntPos_76d(obj);
+    }
+}
 // the 100 spray / flame shots: move, slow and grow; affect the owner's nearby peds (spray and
 // extinguisher 41 / 42 once, others set on fire); spray bounces off, the extinguisher puts out fires,
 // flames scorch
@@ -309,9 +911,9 @@ void Func_76d610() {
 // 0x76d670
 void Func_76d670() {
     Func_76d130();
-    Func_76a6d0();
-    Func_76bc90();
-    Func_768e40();
+    UpdateExplosions_76a6d0();
+    UpdateProjectiles_76bc90();
+    UpdateBullets_768e40();
 }
 
 
@@ -375,6 +977,39 @@ void CWeapon::Initialise(int t, int ammo, CPed* ped) {
     field_18 = 0;
     field_15 = 0;
 }
+float DistToLine_771(CVector* a, CVector* b, CVector* p); // 0x415cd0
+// how well e suits a heat-seeking missile at pos flying along dir (smaller is better): sqrt(distance) /
+// 10 plus the distance off the 250 long line over the distance; -1 when the line distance * maxRatio
+// is not below the distance; a quarter for planes / helis when asked, and for the preferred entity
+// (re3 CWeapon::EvaluateTargetForHeatSeekingMissile)
+// 0x771930
+float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* dir, float maxRatio, char favourAir,
+                                              char* preferred) {
+    CVector* ep = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
+    CVector d;
+    d.x = ep->x - pos->x;
+    d.y = ep->y - pos->y;
+    d.z = ep->z - pos->z;
+    float dist = sqrtf(d.y * d.y + d.x * d.x + d.z * d.z);
+    CVector end;
+    end.x = pos->x + (float)(dir->x * 250.0);
+    end.y = pos->y + (float)(dir->y * 250.0);
+    end.z = (float)(dir->z * 250.0) + pos->z;
+    CVector tp = *ep;
+    float ld = DistToLine_771(pos, &end, &tp);
+    float score = (float)(sqrtf(dist) * 0.1 + ld / dist);
+    if (!(ld * maxRatio < dist))
+        return -1.0f;
+    if (favourAir && (*(unsigned char*)(e + 0x36) & 7) == 2) {
+        int cls = *(int*)(e + 0x594);
+        if (cls == 3 || cls == 4)
+            score = (float)(score * 0.25);
+    }
+    if (preferred && preferred == e)
+        score = (float)(0.25 * score);
+    return score;
+}
+
 
 // ---- CWeapon::Update (callees by address; owner / info layouts by offset)
 struct CWeaponInfoX_770 {

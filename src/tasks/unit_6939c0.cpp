@@ -10,7 +10,7 @@
 struct CPathFind_699 {
     void Func_4564e0(int a, CVector* from, CVector* to, int* lastNode, int* route); // 0x4564e0 a node route
     bool Func_450b10(int nodeA, int nodeB);   // 0x450b10
-    void Func_454540(CVector* out, int node, unsigned short seed); // 0x454540 a point at the node (the original also returns out; the definition in unit_44a000.cpp does not)
+    CVector* Func_454540(CVector* out, int node, unsigned short seed); // 0x454540 a point at the node (returns out)
 };
 extern CPathFind_699 gPaths_699; // 0x9e6a90
 // ---- FollowNodeRoute internals
@@ -80,7 +80,13 @@ extern float g_8a3e6c_694; // 0x8a3e6c FLT_MAX
 extern float g_8a22e0_697;                                      // 0x8a22e0
 extern float g_8a1f38_697;                                      // 0x8a1f38 2.0
 extern float g_8a1dcc_697;                                      // 0x8a1dcc 1.0
-struct CIkMgr_697 { bool Func_635f30(CPed* ped); void Func_636020(CPed* ped, int t); }; // 0x635f30, 0x636020
+struct CIkMgr_697 {
+    bool Func_635f30(CPed* ped);        // 0x635f30
+    void Func_636020(CPed* ped, int t); // 0x636020
+    int Func_635f70(CPed* ped);         // 0x635f70
+    void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
+                     int a10, char force); // 0x636750 look at
+};
 extern CIkMgr_697 gIkMgr_697;                                   // 0xca21e0
 #include <new>
 // shortcut: stand-ins for wander task ctors whose classes are still abstract in
@@ -97,6 +103,8 @@ extern float g_8a34c8_699; // 0x8a34c8 9.0
 // TaskComplexClasses.h still declare +0xc.. as their own, so they are not in the class)
 struct CWanderView_694 : CTaskComplexWander {
     bool Func_69c8e0(CPed* ped, int* node);   // 0x69c8e0
+    float Func_6995b0(CPed* ped);             // 0x6995b0 the heading to the node
+    CTask* Func_69c650(CPed* ped, int type);  // 0x69c650 a sub task of that type
     int Func_699510(CVector* p, CEntity* e);  // 0x699510
     void Func_69f7d0(CPed* ped);              // 0x69f7d0
     int field_c;         // +0xc move state
@@ -131,6 +139,23 @@ void Func_4680f0(int); // 0x4680f0
 void Func_468190(int); // 0x468190
 extern int g_c0fd74; // 0xc0fd74
 bool Func_60d670(int, int, int*, int*, int*, int*); // 0x60d670
+// ---- AvoidOtherPedWhileWandering
+struct CColSphere_69c { // CColSphere (class in collision/unit_419b40.cpp)
+    void Set(float r, const CVector& c, unsigned char m, unsigned char f, unsigned char l); // 0x41aa80
+    bool IntersectSphere(const CColSphere_69c* o); // 0x41ad60
+    CVector center; float radius; unsigned char material, flag, light;
+};
+bool Func_60d670_69c(CEntity* e, CColSphere_69c* s, CVector* from, CVector* target, CVector* clipped, CVector* out); // 0x60d670
+struct CTaskTimer_69c { bool IsOutOfTime(); unsigned start, duration; char running; }; // 0x422000
+bool Func_6399d0_69c(CTask* t); // 0x6399d0 type 900 or 926
+float Func_853d40_69c(float x); // 0x853d40 sqrt
+extern float g_ca649c; // 0xca649c
+char* FindPlayerPed_69c(int player); // 0x560ee0
+class CUnk_693738 { public: int Func_693740(); void Func_693780(CPed* ped, CVector* out, int* node); }; // 0x693740, 0x693780 (CTaskComplexWander)
+struct CPathLinks_69f { bool LinkFlag2_450d70(unsigned a, unsigned b); bool LinkFlag1_4510d0(unsigned a, unsigned b); }; // 0x450d70 traffic lights, 0x4510d0 crossing
+struct CCarDriveInit_69c { CCarDriveInit_69c(CEntity* veh, int a, int b); }; // 0x65fb50 CTaskSimpleCarDrive (shortcut stand-in)
+extern char gCarDriveTimedVtbl_8a37b8[]; // 0x8a37b8 CTaskSimpleCarDriveTimed vtable
+struct CGoToPointView_697 { void Func_66a600(CVector* p, float r, char force); }; // 0x66a600
 
 class CUnk_6939c0 { // placeholder: class unknown (row 0x6939c0)
 public:
@@ -330,6 +355,107 @@ CTaskComplexAvoidOtherPedWhileWandering::~CTaskComplexAvoidOtherPedWhileWanderin
         field_c->RemoveReference(&field_c);
         return;
     }
+}
+
+// 0x693ad0
+void CTaskComplexAvoidOtherPedWhileWandering::Func_693ad0(CPed* ped) {
+    if ((field_5c & 1) && gIkMgr_697.Func_635f30(ped))
+        gIkMgr_697.Func_636020(ped, 250);
+}
+
+// 0x693b10
+bool CTaskComplexAvoidOtherPedWhileWandering::Vfunc6(void* a, int b, void* c) {
+    if (field_8->Vfunc6(a, b, c)) {
+        Func_693ad0((CPed*)a);
+        ((CPed*)a)->field_478 &= ~0x40;
+        return true;
+    }
+    return false;
+}
+
+// 0x693b70
+void* CTaskComplexAvoidOtherPedWhileWandering::Vfunc8(void* p) {
+    if (field_8->GetTaskType() == 203)
+        return Vfunc9(p);
+    Func_693ad0((CPed*)p);
+    ((CPed*)p)->field_478 &= ~0x40;
+    return 0;
+}
+
+// the sphere round the (up to 16) peds, 1.05 beyond the farthest one in the xy plane
+// 0x693bd0
+void CTaskComplexAvoidOtherPedWhileWandering::Func_693bd0(void* sphere, CPed** peds) {
+    CColSphere_69c* out = (CColSphere_69c*)sphere;
+    CVector c;
+    c.x = c.y = c.z = 0.0f;
+    int n = 0;
+    for (int i = 0; i < 16; i++) {
+        CPed* e = peds[i];
+        if (e) {
+            n++;
+            CVector* p = (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
+            c.x += p->x;
+            c.y += p->y;
+            c.z += p->z;
+        }
+    }
+    float inv = 1.0f / n;
+    c.x *= inv;
+    c.y *= inv;
+    c.z *= inv;
+    float best = 0.0f;
+    for (int i = 0; i < 16; i++) {
+        CPed* e = peds[i];
+        if (e) {
+            CVector* p = (e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
+            float dx = p->x - c.x, dy = p->y - c.y;
+            float d = dx * dx + dy * dy + 0.0f * 0.0f;
+            if (best < d)
+                best = d;
+        }
+    }
+    float r = Func_853d40_69c(best);
+    r = r + 1.05;
+    out->Set(r, c, 0, 0, 0xff);
+}
+
+// 0x693fe0
+void CTaskComplexAvoidOtherPedWhileWandering::Func_693fe0(CPed* ped) {
+    char* pad = GetPad_697(0);
+    if ((char*)ped == FindPlayerPed_69c(-1) && !*(short*)(pad + 0x10e))
+        return;
+    if (!((CEntity*)ped)->Func_544140() || (field_5c & 1) || gIkMgr_697.Func_635f70(ped))
+        return;
+    if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(5))
+        return;
+    if (parent && (parent->GetTaskType() == 0x395 || parent->GetTaskType() == 0x3ab))
+        return;
+    CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector d;
+    float dy = field_1c.y - q->y;
+    float dz = field_1c.z - q->z;
+    d.x = field_1c.x - q->x;
+    d.y = dy;
+    d.z = dz;
+    if (!(d.MagnitudeSqr() > g_8a34c8_699))
+        return;
+    d.Normalise();
+    CMatrixLink* m = ped->m_matrix;
+    if (!(g_ca649c > DotProduct(d, m->up)))
+        return;
+    CVector at = field_1c;
+    q = m ? &m->pos : (CVector*)&ped->m_placement;
+    at.z = q->z;
+    CVector o;
+    o.x = d.x * 2.0;
+    o.y = d.y * 2.0;
+    o.z = d.z * 2.0;
+    at.x += o.x;
+    at.y += o.y;
+    float z = o.z + at.z;
+    at.z = (float)(z + 0.6100000143051147);
+    gIkMgr_697.Func_636750((int)"TaskAvoidOthPed", ped, 0, 5000, -1, &at, 0, 0.25f, 500, 3, 0);
+    field_5c |= 1;
 }
 
 // 0x694260
@@ -1036,6 +1162,17 @@ int CWanderView_694::Func_699510(CVector* p, CEntity* e) {
     return 0;
 }
 
+// 0x6995b0
+float CWanderView_694::Func_6995b0(CPed* ped) {
+    CVector tmp;
+    CVector p = *gPaths_699.Func_454540(&tmp, node, ped->m_randomSeed);
+    CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float dx = p.x - q->x;
+    float dy = p.y - q->y;
+    float a = Func_54cae0_697(dx, dy, 0.0f, 0.0f);
+    return LimitAngle_697(a);
+}
+
 // 0x699640
 CTaskComplexWanderGang::CTaskComplexWanderGang(int moveState, unsigned char dir, int time, bool b, float r)
     : CTaskComplexWander(moveState, dir, b, r) {
@@ -1330,6 +1467,42 @@ void* CTaskComplexFollowNodeRoute::Vfunc10(void* p) {
     return field_8;
 }
 
+// 0x69c650
+CTask* CWanderView_694::Func_69c650(CPed* ped, int type) {
+    switch (type) {
+    case 0x1a5:
+        return new CTaskSimpleScratchHead();
+    case 0xe3:
+        return new CTaskComplexCrossRoadLookAndAchieveHeading(2000, Func_6995b0(ped));
+    case 0xe1:
+        return new CTaskComplexObserveTrafficLightsAndAchieveHeading(2000, Func_6995b0(ped));
+    case 0x2c0:
+        return (CTask*)new (CTask::operator new(0x34)) CLeaveCarInit_697((CEntity*)ped->field_58c, 0, 0, 1, 0);
+    case 0x384: {
+        CVector tmp;
+        CVector p = *gPaths_699.Func_454540(&tmp, node, ped->m_randomSeed);
+        p.z = (float)(p.z + 1.0);
+        return new CTaskSimpleGoToPoint(field_c, &p, field_14, 0, 0);
+    }
+    case 0x2cf: {
+        // shortcut: CTaskSimpleCarDriveTimed has no ctor in the headers yet; built from the CarDrive one
+        char* t = (char*)CTask::operator new(0x70);
+        if (!t)
+            return 0;
+        new (t) CCarDriveInit_69c((CEntity*)ped->field_58c, 0, 0);
+        *(char**)t = gCarDriveTimedVtbl_8a37b8;
+        *(int*)(t + 0x60) = 2000;
+        *(int*)(t + 0x64) = 0;
+        *(int*)(t + 0x68) = 0;
+        *(short*)(t + 0x6c) = 0;
+        return (CTask*)t;
+    }
+    case 0x516:
+        return 0;
+    }
+    return 0;
+}
+
 // 0x69c8e0
 bool CWanderView_694::Func_69c8e0(CPed* ped, int* n) {
     CVector tmp;
@@ -1351,6 +1524,143 @@ bool CWanderView_694::Func_69c8e0(CPed* ped, int* n) {
 }
 
 // every 50 ms (after +0x34): 0x69a0a0, else 0x699d60, else 0x6947c0
+// moves the candidates that touch the sphere into the group; true when any moved
+// 0x69c9c0
+bool CTaskComplexAvoidOtherPedWhileWandering::Func_69c9c0(CPed* ped, void* sphere, CPed** cands, CPed** group) {
+    bool moved = false;
+    for (int i = 0; i < 16; i++) {
+        CPed* e = cands[i];
+        if (e) {
+            CColSphere_69c s;
+            s.Set(1.05f, *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement), 0, 0, 0xff);
+            if (((CColSphere_69c*)sphere)->IntersectSphere(&s)) {
+                for (int j = 0; j < 16; j++) {
+                    if (!group[j]) {
+                        cands[i] = 0;
+                        moved = true;
+                        group[j] = e;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    return moved;
+}
+
+// 0x69ca60
+void CTaskComplexAvoidOtherPedWhileWandering::Func_69ca60(CPed* ped, void* sphere) {
+    char* intel = (char*)ped->m_intelligence;
+    CEntity* other = (CEntity*)field_c;
+    CVector* p = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
+    ((CColSphere_69c*)sphere)->Set(1.05f, *p, 0, 0, 0xff);
+    CPed* group[16] = {0};
+    CPed* cands[16];
+    for (int i = 0; i < 16; i++) {
+        CPed* e = ((CPed**)(intel + 0x130))[i];
+        if (e != (CPed*)field_c && !PedsInSameGroup(ped, e))
+            cands[i] = ((CPed**)(intel + 0x130))[i];
+        else
+            cands[i] = 0;
+    }
+    group[0] = (CPed*)field_c;
+    while (Func_69c9c0(ped, sphere, cands, group))
+        Func_693bd0(sphere, group);
+}
+
+// 0x69cb80
+bool CTaskComplexAvoidOtherPedWhileWandering::Func_69cb80(CPed* ped) {
+    CColSphere_69c s;
+    Func_69ca60(ped, &s);
+    CVector from = field_10;
+    CVector to = field_1c;
+    from.z = (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z;
+    to.z = (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z;
+    s.center.z = (ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement)->z;
+    return Func_60d670_69c((CEntity*)ped, &s, &from, &to, &field_34, &field_28);
+}
+
+// 0x69cc20
+void* CTaskComplexAvoidOtherPedWhileWandering::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!field_c) {
+        Func_693ad0(ped);
+        ped->field_478 &= ~0x40;
+        return 0;
+    }
+    if ((field_5c & 2) && field_8->Vfunc6(ped, 1, 0)) {
+        ped->field_478 &= ~0x40;
+        return 0;
+    }
+    CTaskTimer_69c* look = (CTaskTimer_69c*)&field_40;
+    if (!look->running) {
+        look->start = gTimeMs_699;
+        look->duration = 200;
+        look->running = 1;
+    }
+    Func_693fe0(ped);
+    if (field_8->GetTaskType() == 203)
+        return field_8;
+    if (*(int*)((char*)ped->m_intelligence + 0x274) > 30) {
+        Func_693ad0(ped);
+        return new (CTask::operator new(0x20)) CStandStillInit_692(RandomRange_699(0, 2000) + 500, 0, 0, 8.0f);
+    }
+    CEntity* other = (CEntity*)field_c;
+    CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
+    float dz = pp->z - op->z;
+    dz = fabsf(dz);
+    if (!(dz > 3.0f)) {
+        op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
+        pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+        float dx = pp->x - op->x, dy = pp->y - op->y;
+        float d2 = dx * dx + dy * dy + 0.0f * 0.0f;
+        CTask* t = ((CUnk_6ac4b8_2*)((char*)((CPed*)other)->m_intelligence + 4))->Func_6adb90();
+        bool skip = false;
+        if (t && ((CTaskTimer_69c*)&field_4c)->IsOutOfTime() && Func_6399d0_69c(t)) {
+            CPed* o = (CPed*)field_c;
+            if (!(DotProduct(ped->m_matrix->up, o->m_matrix->up) < 0.9229999780654907)) {
+                CVector v1, v2;
+                v1.x = ped->m_moveSpeed[0] * 50.0;
+                v1.y = ped->m_moveSpeed[1] * 50.0;
+                v2.x = o->m_moveSpeed[0] * 50.0;
+                v2.y = o->m_moveSpeed[1] * 50.0;
+                v1.z = v2.z = 0.0f;
+                float m = (float)(v2.MagnitudeSqr() + 0.25);
+                if (!(m < v1.MagnitudeSqr()) && 1.0f < d2)
+                    skip = true;
+            }
+        }
+        static float s_ca648c = 2.5f * 2.5f + 1.0; // 0xca648c (guard 0xca6490)
+        if (!skip && !(s_ca648c < d2)) {
+            CTaskTimer_69c* tm = (CTaskTimer_69c*)&field_40;
+            if (!tm->IsOutOfTime())
+                return field_8;
+            tm->start = gTimeMs_699;
+            tm->duration = 200;
+            tm->running = 1;
+            if (field_5c & 4) {
+                CTaskComplexGangFollower* g = (CTaskComplexGangFollower*)((CUnk_61bb76*)ped->m_intelligence)->Func_61d280(1207);
+                CEntity* leader;
+                if (g && (leader = (CEntity*)g->field_10)) {
+                    CVector off = g->Func_687420();
+                    CVector* lp = leader->m_matrix ? &leader->m_matrix->pos : (CVector*)&leader->m_placement;
+                    field_1c.x = off.x + lp->x;
+                    field_1c.y = lp->y + off.y;
+                    field_1c.z = lp->z + off.z;
+                }
+            }
+            if (Func_69cb80(ped)) {
+                ((CGoToPointView_697*)field_8)->Func_66a600(&field_28, 0.5f, 0);
+                return field_8;
+            }
+        }
+    }
+    Func_693ad0(ped);
+    ped->field_478 &= ~0x40;
+    return 0;
+}
+
 // 0x69d0f0
 void CWanderStandardView_69d::Func_69d0f0(CPed* ped) {
     if (!timerSet) {
@@ -1416,10 +1726,71 @@ void* CTaskComplexWander::Vfunc9(void* p) {
     Vfunc13(ped);
     Vfunc14(ped, b[0x10], (int*)(b + 0x18), (int*)(b + 0x1c), (unsigned char*)(b + 0x10));
     CVector tmp;
-    gPaths_699.Func_454540(&tmp, *(int*)(b + 0x1c), ped->m_randomSeed);
-    CVector pt = tmp;
+    CVector pt = *gPaths_699.Func_454540(&tmp, *(int*)(b + 0x1c), ped->m_randomSeed);
     pt.z = pt.z + 1.0;
     return new CTaskSimpleGoToPoint(*(int*)(b + 0xc), &pt, *(float*)(b + 0x14), 0, 0);
+}
+
+// 0x69f210
+void* CTaskComplexWander::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    CWanderView_694* w = (CWanderView_694*)this;
+    switch (field_8->GetTaskType()) {
+    case 0xe3:
+    case 0xe1: {
+        CVector tmp;
+        CVector pt = *gPaths_699.Func_454540(&tmp, w->node, ped->m_randomSeed);
+        pt.z = pt.z + 1.0;
+        return new CTaskSimpleGoToPoint(w->field_c, &pt, w->field_14, 0, 0);
+    }
+    case 0x1a5:
+        w->dir++;
+        Vfunc14(ped, w->dir, &w->lastNode, &w->node, &w->dir);
+        if ((unsigned short)w->node != 0xffff && (unsigned short)w->lastNode != 0xffff
+            && ((short)w->node != (short)w->lastNode || (short)(w->node >> 16) != (short)(w->lastNode >> 16))) {
+            CVector tmp;
+            CVector pt = *gPaths_699.Func_454540(&tmp, w->node, ped->m_randomSeed);
+            pt.z = pt.z + 1.0;
+            return new CTaskSimpleGoToPoint(w->field_c, &pt, w->field_14, 0, 0);
+        }
+        return new CTaskSimpleScratchHead();
+    case 0xf4:
+    case 0x384: {
+        if (w->flags & 8) {
+            w->flags &= ~8;
+            return new CTaskSimpleScratchHead();
+        }
+        Vfunc13(ped);
+        int prev = w->lastNode;
+        Vfunc14(ped, w->dir, &w->lastNode, &w->node, &w->dir);
+        if ((short)w->node == (short)prev && (short)(w->node >> 16) == (short)(prev >> 16)) {
+            CTaskComplexSequence* seq = new CTaskComplexSequence();
+            seq->AddTask((CTask*)new (CTask::operator new(0x20)) CStandStillInit_692(500, 0, 0, 8.0f));
+            seq->AddTask(new CTaskSimpleRunAnim(ped->m_animGroup, 4, 4.0f, 0));
+            seq->AddTask(new CTaskSimpleScratchHead());
+            CVector pt;
+            ((CUnk_693738*)this)->Func_693780(ped, &pt, &w->node);
+            seq->AddTask(new CTaskSimpleGoToPoint(w->field_c, &pt, w->field_14, 0, 0));
+            return seq;
+        }
+        if (!((CUnk_693738*)this)->Func_693740())
+            return new CTaskSimpleScratchHead();
+        if (w->flags & 1) {
+            if (((CPathLinks_69f*)&gPaths_699)->LinkFlag2_450d70(w->lastNode, w->node))
+                return new CTaskComplexObserveTrafficLightsAndAchieveHeading(2000, w->Func_6995b0(ped));
+            if ((w->flags & 1) && ((CPathLinks_69f*)&gPaths_699)->LinkFlag1_4510d0(w->lastNode, w->node))
+                return new CTaskComplexCrossRoadLookAndAchieveHeading(2000, w->Func_6995b0(ped));
+        }
+        return w->Func_69c650(ped, 900);
+    }
+    case 0x2c0:
+        if (ped->field_46c & 0x100)
+            return w->Func_69c650(ped, 0x2cf);
+        return Vfunc9(ped);
+    case 0x2cf:
+        return Vfunc9(ped);
+    }
+    return 0;
 }
 
 // a go-to-point subtask whose node is blocked: aborted, the next node chosen; flag 8 when that
@@ -1441,6 +1812,28 @@ void CWanderView_694::Func_69f7d0(CPed* ped) {
         flags |= 8;
 }
 
+// 0x69f880
+void* CTaskComplexAvoidOtherPedWhileWandering::Vfunc9(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!field_c) {
+        ped->field_478 &= ~0x40;
+        return 0;
+    }
+    field_10 = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
+    if (!Func_69cb80(ped)) {
+        Func_693ad0(ped);
+        ped->field_478 &= ~0x40;
+        return 0;
+    }
+    ped->field_478 |= 0x40;
+    CTask* t = new CTaskSimpleGoToPoint(field_58, &field_28, 0.5f, 0, 0);
+    CTaskTimer_69c* tm = (CTaskTimer_69c*)&field_4c;
+    tm->start = gTimeMs_699;
+    tm->duration = 2000;
+    tm->running = 1;
+    return t;
+}
+
 // 0x69fb70
 void* CTaskComplexWanderProstitute::Vfunc9(void* p0) { return Func_69f0e0(p0); }
 
@@ -1450,6 +1843,9 @@ void* CTaskComplexWanderProstitute::Vfunc9(void* p0) { return Func_69f0e0(p0); }
 extern float g_948824; // 0x948824
 // 0x89c100 target: ??__Eg_ca6498@@YAXXZ
 float g_ca6498 = g_948824 * 10.0; // 0xca6498
+
+// 0x89c120 target: ??__Eg_ca649c@@YAXXZ
+float g_ca649c = cosf(0.39269909f); // 0xca649c
 
 #include "StaticObjects.h"
 // the object is not identifiable: its dtor is empty

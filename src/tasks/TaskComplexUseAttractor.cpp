@@ -2,9 +2,49 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "Placeable.h"
+#include <stdlib.h>
+
+// the attractor (+0xc) as seen from here: slot 0 its type
+struct CPedAttractorV_654a { virtual int GetType(); };
+struct CAttrMgr_654a { void Func_608fa0(CPed* ped, void* attractor); }; // 0x608fa0 the ped is done with it
+CAttrMgr_654a* GetPedAttractorManager_654a(); // 0x608cd0
 
 // 0x654a20
 CTaskComplexUseAttractor::CTaskComplexUseAttractor(int a0) { field_c = a0; }
 
 // 0x654a40
 int CTaskComplexUseAttractor::GetTaskType() { return 235; }
+
+// done: ATM users gain 20..1020 of +0x756 (random), shelter users lose 10; the manager is told
+// 0x654a60
+void* CTaskComplexUseAttractor::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    int t = ((CPedAttractorV_654a*)field_c)->GetType();
+    if (t == 0) {
+        float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+        ped->field_756 += (short)(int)(r * 50.0) * 20 + 20;
+    } else if (t == 3) {
+        if (*(unsigned short*)&ped->field_756 > 10)
+            ped->field_756 -= 10;
+        else
+            ped->field_756 = 0;
+    }
+    GetPedAttractorManager_654a()->Func_608fa0(ped, (void*)field_c);
+    return 0;
+}
+
+// the sub task asked to stop (not urgently) when the attractor's object has flag 0x400 at +0x140
+// 0x654b20
+void* CTaskComplexUseAttractor::Vfunc10(void* ped) {
+    if (field_c) {
+        char* e = *(char**)(field_c + 8);
+        if (e && (*(unsigned char*)(e + 0x36) & 7) == 4 && (*(unsigned*)(e + 0x140) & 0x400))
+            field_8->Vfunc6(ped, 0, 0);
+    }
+    return field_8;
+}
+
+// the deleting dtor (emitted with the vtable in this file)
+// 0x65b610 target: ??_GCTaskComplexUseAttractor@@UAEPAXI@Z

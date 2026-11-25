@@ -402,6 +402,7 @@ struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
     void Reset();
     void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
     void Set(const CDecision_5dcab0* src);
+    void Func_620600(int column, bool inVehicle, int ex1, int ex2, int ex3, int preferred, short* type, short* out2); // 0x620600
     int types[6];                      // +0x0
     unsigned char probs[6][4];         // +0x18
     unsigned char flags[6][2];         // +0x30
@@ -413,6 +414,7 @@ struct CDecisionMakers_5dcab0 {
     void Func_61cb60();                                                  // 0x61cb60
     void Remove(int i);                                                  // 0x6208d0
     int  Add(const CDecision_5dcab0* src, unsigned char type, bool group); // 0x6235b0
+    void Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0
     int field_0;                       // +0x0: count
     CDecisionMaker_46a130 makers[20];  // +0x4
     int eventMap[96];                  // +0xc034: event -> decision index (PedEvent.txt)
@@ -421,6 +423,26 @@ struct CDecisionMakers_5dcab0 {
 extern CDecisionMakers_5dcab0* gDecisionMakers_c97e78; // 0xc97e78
 extern unsigned char g_c97e28[20]; // 0xc97e28: type of each maker
 extern unsigned char g_c97e64[20]; // 0xc97e64: slot used
+
+// a ped's response to an event type: from its decision maker (intelligence +0xb4, or +0xb8 when
+// a is set): -2 the third default, -1 the mission (createdBy 2) or random-ped default
+// 0x6233e0
+void CDecisionMakers_5dcab0::Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2) {
+    char* intel = *(char**)((char*)ped + 0x47c);
+    int dm = (char)a ? *(int*)(intel + 0xb8) : *(int*)(intel + 0xb4);
+    int d = eventMap[type];
+    *out1 = 200;
+    *out2 = -1;
+    if (dm == -2)
+        defaults[2].decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
+    else if (dm == -1) {
+        if (*((char*)ped + 0x484) == 2)
+            defaults[1].decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
+        else
+            defaults[0].decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
+    } else
+        makers[dm].decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
+}
 
 // the object scanner's construction (CObjectScanner vtable 0x8b7ab0)
 // 0x6235b0

@@ -46,6 +46,16 @@ int CTaskSimpleStandStill::GetTaskType() { return 203; }
 // on the first call the timer starts and (on foot) the idle anim (3) is blended in, or the
 // facial task told to stop; then done when the timer ran out (unless looped), or with field_19
 // once the idle anim is almost fully blended in
+// CTaskSimpleStandStill's dtor (out of line here: the vtable store, then ~CTaskSimple)
+struct CTaskSimpleD_651 { void Destruct(); };            // 0x639a20
+extern char gTaskSimpleStandStillVtbl_6515[];           // 0x8b8bf4
+struct CTaskSimpleStandStillD_651 { void Destruct(); }; // 0x6515a0
+// 0x6515a0
+void CTaskSimpleStandStillD_651::Destruct() {
+    *(char**)this = gTaskSimpleStandStillVtbl_6515;
+    ((CTaskSimpleD_651*)this)->Destruct();
+}
+
 // 0x6515b0
 bool CTaskSimpleStandStill::Vfunc7(void* p) {
     CPed* ped = (CPed*)p;

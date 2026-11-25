@@ -1240,7 +1240,7 @@ void RequestModelsInSector_56bac0(int x, int y) {
 }
 
 void RwMatrixRotate_56be(float* m, const float* axis, float angle, int op); // 0x8267f0
-void RwMatrixTranslate_56be(float* m, const float* v, int op);              // 0x826c70
+void* RwMatrixTranslate_56be(float* m, const float* v, int op);              // 0x826c70
 void Func_56bac0_56bb(int x, int y);                                         // 0x56bac0
 // requests the models in the sectors under the view triangle of the camera matrix m (the camera's
 // frame when 0), streamed with flags; the triangle's far edge at 300 m on the side facing the ground
@@ -1417,7 +1417,7 @@ extern char gVerts_cef2a8[32 * 0x24];          // 0xcef2a8 (RwIm3DVertex)
 extern unsigned short gLineIndices_940160[];   // 0x940160
 void Func_7612a0_56cd();                       // 0x7612a0
 int RwIm3DTransform_56cd(void* verts, int n, void* m, int flags);       // 0x823c60
-void RwIm3DRenderIndexedPrimitive_56cd(int type, void* indices, int n); // 0x823d60
+int RwIm3DRenderIndexedPrimitive_56cd(int type, void* indices, int n); // 0x823d60
 void RwIm3DEnd_56cd();                         // 0x823d30
 // debug outlines of the 8 records near the camera (32 points as a line list; type 6 also a line to
 // a fixed point)

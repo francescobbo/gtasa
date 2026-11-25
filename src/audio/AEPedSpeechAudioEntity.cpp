@@ -26,6 +26,7 @@ public:
     bool Func_4ef570(short s); // 0x4ef570
     void Func_4f06f0(short a0);
     void Func_4f0720(short a0);
+    void Func_4efe20(); // 0x4efe20
     char pad_0[0x90];
     char field_90; // +0x90
     char pad_91[0x7];
@@ -216,6 +217,58 @@ bool CUnk_4ee340::Func_4ef570(short s) {
     return s == 0xd || s == 0xf || s == 0x74;
 }
 
+
+#include "AESound.h"
+struct CEntityRef_4ef { void CleanUpOldReference(void** ref); }; // 0x568cf0
+extern float gSpeechVolFrontend_9382bc; // 0x9382bc (3.0)
+extern float gSpeechVolPositioned_938308; // 0x938308 (12.0)
+extern float gSpeech_938304;              // 0x938304 (3.5, the positioned sound's +0x18)
+// the slot's reset (0x4ee170's body, which these inline)
+static inline void ClearSlot_4ef(char* s) {
+    *(short*)s = 0;
+    *(short*)(s + 0xc) = -1;
+    *(short*)(s + 0xe) = -1;
+    *(int*)(s + 4) = 0;
+    *(int*)(s + 8) = 0;
+    *(int*)(s + 0x10) = 0;
+    *(short*)(s + 0x14) = -1;
+    *(short*)(s + 0x19) = 0;
+    s[0x18] = 0;
+    *(short*)(s + 0x16) = -1;
+}
+// the entity the pedless speech is attached to (+0x114, a registered reference); its position
+static inline CVector* EntityPos_4ef(char* e) {
+    char* m = *(char**)(e + 0x14);
+    return m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
+}
+
+// the sound's callback: finished (play position -1) frees the slot and the voice, else the slot is
+// playing (5) and an event-0x34 sound follows the entity unless frontend (+0x9b)
+// 0x4efc30
+void CAEPedlessSpeechAudioEntity::Vfunc0(int a0, int a1) {
+    char* d = (char*)this;
+    CAESound_4fb* sound = (CAESound_4fb*)a0;
+    char* s = gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c;
+    if ((short)a1 == -1) {
+        d[0x98] = 0;
+        ClearSlot_4ef(s);
+        *(short*)(d + 0xa4) = -1;
+        *(short*)(d + 0xa6) = -1;
+        *(int*)(d + 0xa0) = 0;
+        *(short*)(d + 0xa8) = -1;
+        d[0x9c] = 0;
+    } else {
+        *(short*)s = 5;
+        if (!d[0x9b] && sound->field_c == 0x34) {
+            char* e = *(char**)(d + 0x114);
+            if (e) {
+                CVector p = *EntityPos_4ef(e);
+                sound->SetPosition(p.x, p.y, p.z);
+            }
+        }
+    }
+}
+
 // 0x4efd50
 void CClass_4efd50::Func_4efd50() {
     ED(4) = 0;
@@ -230,6 +283,22 @@ void CClass_4efd50::Func_4efd50() {
     *(short*)((char*)this + 0x92) = 4;
     *(short*)((char*)this + 0x96) = 0;
     *((char*)this + 0x90) = 1;
+}
+
+// stops the speech: a playing slot (5) loses its sound, the slot is reset
+// 0x4efe20
+void CUnk_4ee340::Func_4efe20() {
+    char* d = (char*)this;
+    if (!field_90 || !field_98)
+        return;
+    if (*(short*)(gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c) == 5) {
+        if (*(CAESound_4fb**)(d + 0xa0))
+            (*(CAESound_4fb**)(d + 0xa0))->StopSoundAndForget();
+        *(void**)(d + 0xa0) = 0;
+    }
+    ClearSlot_4ef(gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c);
+    field_98 = 0;
+    *(short*)(d + 0xa8) = -1;
 }
 
 // no sounds, voice slots -1 (fields by offset; the base ctor clears +0x10)
@@ -312,6 +381,76 @@ int CAEPedlessSpeechAudioEntity::Vfunc6() { return -1; }
 
 // 0x4f12e0
 bool CAEPedlessSpeechAudioEntity::Vfunc7() { return false; }
+
+// the speech stopped and its voice cleared, the entity reference dropped (vtable slot 2)
+// 0x4f14f0
+void CAEPedlessSpeechAudioEntity::Vfunc2() {
+    char* d = (char*)this;
+    ((CUnk_4ee340*)this)->Func_4efe20();
+    *(float*)(d + 0xac) = -100.0f;
+    *(short*)(d + 0x94) = -1;
+    *(short*)(d + 0x92) = -1;
+    *(short*)(d + 0xa8) = -1;
+    *(int*)(d + 4) = 0;
+    d[0x90] = 0;
+    *(short*)(d + 0x98) = 0;
+    d[0x9a] = 0;
+    *(int*)(d + 0xa0) = 0;
+    *(short*)(d + 0xa4) = -1;
+    *(short*)(d + 0xa6) = -1;
+    if (*(void**)(d + 0x114)) {
+        (*(CEntityRef_4ef**)(d + 0x114))->CleanUpOldReference((void**)(d + 0x114));
+        *(void**)(d + 0x114) = 0;
+    }
+}
+
+// plays the loaded speech (vtable slot 3): frontend (+0x9b) or at the entity, then the entity
+// reference passes to the sound; no entity: just stopped
+// 0x4f1570
+void CAEPedlessSpeechAudioEntity::Vfunc3() {
+    char* d = (char*)this;
+    CVector front;
+    front.x = 0.0f;
+    front.y = 1.0f;
+    front.z = 0.0f;
+    char* e = *(char**)(d + 0x114);
+    if (!e) {
+        ((CUnk_4ee340*)this)->Func_4efe20();
+        return;
+    }
+    CAESound_4fb* snd = (CAESound_4fb*)(d + 8);
+    CVector* at = EntityPos_4ef(e);
+    short bank = *(short*)(d + 0xa8) + 0x14;
+    short sfx = *(short*)(d + 0xa4);
+    if (d[0x9b]) {
+        snd->Initialise(bank, sfx, this, front.x, front.y, front.z, gSpeechVolFrontend_9382bc, 1.0f, 1.0f, 1.0f,
+                        false, 0, 0.0f, 0);
+        snd->field_56 = 0x387;
+    } else {
+        snd->Initialise(bank, sfx, this, at->x, at->y, at->z, gSpeechVolPositioned_938308, 1.0f, 1.0f, 1.0f,
+                        false, 0, 0.0f, 0);
+        *(float*)(d + 0x20) = gSpeech_938304;
+        snd->field_56 = 0x86;
+    }
+    if (d[0x9c])
+        *(float*)(d + 0x1c) = gSpeechVolFrontend_9382bc;
+    if (*(void**)(d + 0x114)) {
+        snd->Func_4fb6d0(*(void**)(d + 0x114));
+        (*(CEntityRef_4ef**)(d + 0x114))->CleanUpOldReference((void**)(d + 0x114));
+        *(void**)(d + 0x114) = 0;
+    }
+    *(CAESound_4fb**)(d + 0xa0) = gSoundManager_bf2278.RequestNewSound(snd);
+    if (*(void**)(d + 0xa0)) {
+        *(void**)(gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c + 8) = *(void**)(d + 0xa0);
+        *(short*)(gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c) = 5;
+        return;
+    }
+    ClearSlot_4ef(gSpeechSlots_bf1258 + *(short*)(d + 0xa8) * 0x1c);
+    d[0x98] = 0;
+    if (*(short*)(d + 0x92) == 2)
+        g_bf0a13 = 0;
+    *(short*)(d + 0xa8) = -1;
+}
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

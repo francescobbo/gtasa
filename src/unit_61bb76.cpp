@@ -3,6 +3,9 @@
 #include <math.h>
 #include <string.h>
 #include "PedIntelligence.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "PedGroup.h"
+#include "Unk_548b80.h"
 #include "events/EventClasses.h"
 bool Func_6399d0(class CTask* t); // 0x6399d0 type 900 or 926
 #include "Task.h"
@@ -164,8 +167,11 @@ int CUnk_61bb76::Func_61c120() { return field_4c; }
 // 0x61c160
 int CUnk_61bb76::Func_61c160() { return field_4c; }
 
-struct CUnk_61c1d0 { // CPedIntelligence +0x18c sub-object +0x1c (0x6217d0)
+struct CUnk_61c1d0 { // CPedIntelligence +0x18c sub-object +0x1c (0x6217d0): the attractor scanner
     void Init();
+    void Func_61c250(char* fx, CEntity* e, CPed* ped);   // 0x61c250
+    void FindBest_61c410(char** fx, CEntity** e);        // 0x61c410
+    void ScanList_61fa00(void** list, CPed* ped);        // 0x61fa00
     char pad_0[0x18];
     int field_18[10];   // +0x18
     int field_40[10];   // +0x40
@@ -196,6 +202,78 @@ void CUnk_61c1d0::Init() {
     field_88[0] = field_88[1] = 25.0f;
 }
 
+// per attractor type (fx +0x34; shelters (4) only in rain >= 0.2, the others only without) the
+// nearest effect (at e's place, or a script one) with space whose position the ped may use
+struct CAttrMgr_61c { bool HasSpace(char* fx, CEntity* e); }; // 0x607dd0
+CAttrMgr_61c* GetPedAttractorManager_61c();                    // 0x608cd0
+bool Func_606ff0_61c(char* fx, CMatrix* m, int unused, CPed* ped); // 0x606ff0
+int Func_7297f0(char* fx);    // 0x7297f0 the effect's index (for the radii at 0xcc5dd0)
+extern float g_cc5dd0_61c[];  // 0xcc5dd0
+extern float g_d0d074_61c;    // 0xd0d074 rain
+// 0x61c250
+void CUnk_61c1d0::Func_61c250(char* fx, CEntity* e, CPed* ped) {
+    float* dists = field_68;
+    int t = *(unsigned char*)(fx + 0x34);
+    if (0.2 <= g_d0d074_61c ? t != 4 : t == 4)
+        return;
+    CVector pos;
+    if (e)
+        e->GetOffset_542de0(&pos, (CVector*)fx);
+    else
+        pos = *(CVector*)fx;
+    CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector d;
+    d.x = pp->x - pos.x;
+    d.y = pp->y - pos.y;
+    d.z = pp->z - pos.z;
+    float d2 = d.z * d.z + d.x * d.x + d.y * d.y;
+    if (!(dists[t] > d2))
+        return;
+    if (*(unsigned char*)(fx + 0x34) == 7) {
+        float r = g_cc5dd0_61c[Func_7297f0(fx)];
+        if (r >= 0.0f) {
+            r = r * r;
+            if (!(r > d2))
+                return;
+        }
+    }
+    if (!GetPedAttractorManager_61c()->HasSpace(fx, e))
+        return;
+    CMatrix m;
+    m.m_attached = 0;
+    m.m_ownsAttached = 0;
+    if (e)
+        m.Func_5b1e10(e->GetMatrix());
+    else
+        m.Func_5b1320(1.0f);
+    if (Func_606ff0_61c(fx, &m, 0, ped)) {
+        dists[t] = d2;
+        field_18[t] = (int)e;
+        field_40[t] = (int)fx;
+    }
+    m.Func_5b1130();
+}
+
+// the scripted shelter (type 4) when one is held, else the nearest of all
+// 0x61c410
+void CUnk_61c1d0::FindBest_61c410(char** fx, CEntity** e) {
+    *fx = 0;
+    *e = 0;
+    if (field_18[4]) {
+        *fx = (char*)field_40[4];
+        *e = (CEntity*)field_18[4];
+        return;
+    }
+    float* dists = field_68;
+    float best = 3.402823466e+38f;
+    for (int i = 0; i < 10; i++)
+        if (dists[i] < best && field_40[i]) {
+            best = dists[i];
+            *fx = (char*)field_40[i];
+            *e = (CEntity*)field_18[i];
+        }
+}
+
 // 0x61c7d0
 void CUnk_61bb76::Func_61c7d0(int a0) { field_0 = g_c0fd74; field_4 = a0; field_8 = 1; }
 
@@ -205,6 +283,7 @@ struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
     void Reset();
     void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
     void Set(const CDecision_5dcab0* src);
+    void Func_620600(int column, bool inVehicle, int ex1, int ex2, int ex3, int preferred, short* type, short* out2); // 0x620600
     int types[6];                      // +0x0
     unsigned char probs[6][4];         // +0x18
     unsigned char flags[6][2];         // +0x30
@@ -294,6 +373,73 @@ void CDecisionChoice_61c::Choose(int preferred, short* type, int* index) {
 // 0x61cb60
 void CDecisionMakers_5dcab0::Func_61cb60() { LoadEventMap(eventMap, "PedEvent.txt"); }
 
+// ---- 0x61cbc0
+struct CEventGroupView_61f {
+    CEvent* GetEventOfType(int type); // 0x4b2d70
+    CEvent* Add(CEvent* e, int b);    // 0x4b2b30
+};
+// the intelligence's health/anger tracker (+0x174): events when the ped's health (or a mission
+// ped's vehicle health) or the anger level crosses a threshold since the last call
+struct CPedLevels_61c {
+    void Func_61cbc0(CPed* ped); // 0x61cbc0
+    unsigned char anger;      // +0x0
+    unsigned char lastAnger;  // +0x1
+    char pad2[0xe];
+    unsigned char health;     // +0x10
+    unsigned char lastHealth; // +0x11
+    unsigned char vehHealth;  // +0x12 (a byte, so the 300/600 tests of 0x61cbc0 are odd, sic)
+    unsigned char lastVehHealth; // +0x13
+};
+// 0x61cbc0
+void CPedLevels_61c::Func_61cbc0(CPed* ped) {
+    CEventGroupView_61f* events = (CEventGroupView_61f*)((char*)ped->m_intelligence + 0x68);
+    health = (unsigned char)(int)ped->field_540;
+    if (ped->field_46c & 0x100) {
+        if (CEntity* veh = *(CEntity**)((char*)ped + 0x58c))
+            vehHealth = (unsigned char)(int)*(float*)((char*)veh + 0x4c0);
+    }
+    if (!(ped->field_46c & 0x100)) {
+        if (lastHealth >= 50) {
+            if (health < 10) {
+                CEventHealthReallyLow ev;
+                events->Add(&ev, 0);
+            } else if (health < 50) {
+                CEventHealthLow ev;
+                events->Add(&ev, 0);
+            }
+        } else if (lastHealth >= 10 && health < 10) {
+            CEventHealthReallyLow ev;
+            events->Add(&ev, 0);
+        }
+    } else if (lastVehHealth >= 600) {
+        if (vehHealth < 300) {
+            CEventHealthReallyLow ev;
+            events->Add(&ev, 0);
+        } else if (vehHealth < 600) {
+            CEventHealthLow ev;
+            events->Add(&ev, 0);
+        }
+    } else if (lastVehHealth >= 300 && vehHealth < 300) {
+        CEventHealthReallyLow ev;
+        events->Add(&ev, 0);
+    }
+    if (lastAnger <= 3) {
+        if (anger > 6) {
+            CEventHighAngerAtPlayer ev;
+            events->Add(&ev, 0);
+        } else if (anger > 3) {
+            CEventLowAngerAtPlayer ev;
+            events->Add(&ev, 0);
+        }
+    } else if (lastAnger <= 6 && anger > 6) {
+        CEventHighAngerAtPlayer ev;
+        events->Add(&ev, 0);
+    }
+    lastAnger = anger;
+    lastHealth = health;
+    lastVehHealth = vehHealth;
+}
+
 // 0x61ce70
 void CUnk_61bb76::Func_61ce70(int a0) {
     if (!field_b4) {
@@ -328,6 +474,32 @@ void CUnk_61bb76::Func_61cf00(float a0) { field_bc = a0; }
 
 // 0x61cf10
 void CUnk_61bb76::Func_61cf10(float a0) { field_c0 = a0; }
+
+int Func_6251d0_61d(int pedType); // 0x6251d0 its bit
+// 0x61d070
+bool CUnk_61bb76::Func_61d070() {
+    CPed* me = (CPed*)field_0;
+    int hated = ((CPedAcquaintance*)((char*)me + 0x4e0))->GetAcquaintances(0);
+    for (int i = 0; i < field_c4;) {
+        CPed* o = ((CPed**)((char*)this + 0x130))[i];
+        i++;
+        if (o && (hated & Func_6251d0_61d(o->m_pedType))) {
+            CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
+            CVector* mp = me->m_matrix ? &me->m_matrix->pos : (CVector*)&me->m_placement;
+            CVector d;
+            d.x = mp->x - op->x;
+            d.y = mp->y - op->y;
+            d.z = mp->z - op->z;
+            float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+            float r2 = field_c8 * field_c8;
+            if (r2 > d2)
+                return true;
+        }
+        if (i >= 16)
+            break;
+    }
+    return false;
+}
 
 // 0x61d180
 void CUnk_61bb76::Func_61d180(CTask* t, int a) { ((CUnk_6ac4b8_2*)&field_4)->SetTask(t, 1, a); }
@@ -433,6 +605,132 @@ bool CUnk_61bb76::Func_61d550() {
     return false;
 }
 
+// primary: a script command (3) for a car drive (0x60, or the timed one 0x70 while the attack slot
+// task is 0x2c5) in a vehicle, else a stand-still (8 s), unless one is queued; then events and tasks
+// are processed and 0x624f50; secondary: every secondary task but slot 3 aborted (urgently, else
+// asked to)
+struct CTaskInit_61d {
+    void* Func_46fe80(void* veh, int a);              // 0x46fe80 CTaskSimpleCarDriveTimed (0x70)
+    void* Func_65fb50(void* veh, int a1, int a2);     // 0x65fb50 CTaskSimpleCarDrive (0x60)
+    void* Func_651550(int time, bool a, bool b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
+};
+struct CEventGroup_61d { int HasScriptCommandOfTaskType(int taskType); void Flush(bool keepScriptCommand); }; // 0x4b2f70, 0x4b2a80
+struct CEventHandler_61d { void HandleEvents(); void Flush_4cd400(); };     // 0x4cdf00, 0x4cd400
+struct CTaskMgr_61d { void ManageTasks(); void Flush_6ada60(); };           // 0x6ade70, 0x6ada60
+void Func_624f50(); // 0x624f50
+// 0x61d810
+void CUnk_61bb76::Func_61d810(bool primary, bool secondary) {
+    if (primary) {
+        CPed* ped = (CPed*)field_0;
+        CEventGroup_61d* events = (CEventGroup_61d*)((char*)this + 0x68);
+        if ((ped->field_46c & 0x100) && ped->field_58c) {
+            if (!events->HasScriptCommandOfTaskType(0x2c5)) {
+                CTask* t;
+                if ((*(CTask**)((char*)this + 0x14))->GetTaskType() == 0x2c5) {
+                    void* m = CTask::operator new(0x70);
+                    t = m ? (CTask*)((CTaskInit_61d*)m)->Func_46fe80((void*)((CPed*)field_0)->field_58c, 0) : 0;
+                } else {
+                    void* m = CTask::operator new(0x60);
+                    t = m ? (CTask*)((CTaskInit_61d*)m)->Func_65fb50((void*)((CPed*)field_0)->field_58c, 0, 0) : 0;
+                }
+                CEventScriptCommand ev(3, t, false);
+                ((CEventGroupView_61f*)events)->Add(&ev, 0);
+            }
+        } else if (!events->HasScriptCommandOfTaskType(0xcb)) {
+            void* m = CTask::operator new(0x20);
+            CTask* t = m ? (CTask*)((CTaskInit_61d*)m)->Func_651550(0, 0, 0, 8.0f) : 0;
+            CEventScriptCommand ev(3, t, false);
+            ((CEventGroupView_61f*)events)->Add(&ev, 0);
+        }
+        ((CEventHandler_61d*)((char*)this + 0x34))->HandleEvents();
+        ((CTaskMgr_61d*)((char*)this + 4))->ManageTasks();
+        Func_624f50();
+    }
+    if (secondary) {
+        CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)this + 4);
+        for (int i = 0; i < 6; i++) {
+            if (i == 3)
+                continue;
+            CTask* t = (CTask*)tm->Func_6ad9d0(i);
+            if (!t)
+                continue;
+            if (t->Vfunc6((void*)field_0, 1, 0))
+                tm->SetTaskSecondary(0, i);
+            else
+                t->Vfunc6((void*)field_0, 0, 0);
+        }
+    }
+}
+
+// drops every task and event at once, keeping a group-response primary task (0xf3, handed back
+// through the group's default tasks when in a non-player group), the attack secondary (0x133; an
+// object target keeps its +0x13c and flag 0x80) and secondary 0x131; with setDefault the default
+// task (player on foot, a stand-still for mission peds, else the ped type's wander)
+CPedGroup* FindPedGroupOf_61d(CPed* p);       // 0x6139f0
+CTask* GetWanderTaskByPedType_61d(CPed* ped); // 0x69ece0
+// 0x61da30
+void CUnk_61bb76::Func_61da30(bool setDefault) {
+    CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)this + 4);
+    CTask* group = 0;
+    CTask* t = *(CTask**)((char*)this + 0x10);
+    if (t && t->GetTaskType() == 0xf3)
+        group = t->Clone();
+    CTask* attack = 0;
+    t = tm->Func_6ad9d0(4) && ((CTask*)tm->Func_6ad9d0(4))->GetTaskType() == 0x133 ? (CTask*)tm->Func_6ad9d0(4) : 0;
+    int saved = -1;
+    unsigned char flag;
+    if (t && t->GetTaskType() == 0x133) {
+        char* target = *(char**)((char*)t + 8);
+        if (target) {
+            if ((*(unsigned char*)(target + 0x36) & 7) == 4) {
+                saved = *(unsigned char*)(target + 0x13c);
+                flag = (*(unsigned*)(target + 0x1c) >> 7) & 1;
+            }
+            attack = t->Clone();
+        }
+    }
+    t = (CTask*)tm->Func_6ad9d0(3);
+    CTask* sec3 = 0;
+    if (t && t->GetTaskType() == 0x131)
+        sec3 = t->Clone();
+    ((CEventGroup_61d*)((char*)this + 0x68))->Flush(true);
+    ((CEventHandler_61d*)((char*)this + 0x34))->Flush_4cd400();
+    ((CTaskMgr_61d*)tm)->Flush_6ada60();
+    Func_624f50();
+    CPed* ped = (CPed*)field_0;
+    if (group) {
+        CPedGroup* g = FindPedGroupOf_61d(ped);
+        if (g && !ped->IsPlayer()) {
+            g->intel.Func_6145e0(ped);
+            tm->SetTask(group, 3, 0);
+        } else
+            delete group;
+    }
+    if (attack) {
+        if (saved != -1) {
+            char* target = *(char**)((char*)attack + 8);
+            *(unsigned char*)(target + 0x13c) = (unsigned char)saved;
+            *(unsigned*)(target + 0x1c) ^= ((unsigned)flag << 7 ^ *(unsigned*)(target + 0x1c)) & 0x80;
+        }
+        tm->SetTaskSecondary(attack, 4);
+        ((CTaskSimple*)attack)->Vfunc7(ped);
+    }
+    if (sec3)
+        tm->SetTaskSecondary(sec3, 3);
+    if (!setDefault)
+        return;
+    CTask* d;
+    if (ped->IsPlayer())
+        d = new CTaskSimplePlayerOnFoot;
+    else if (ped->m_createdBy != 2)
+        d = GetWanderTaskByPedType_61d(ped);
+    else {
+        void* m = CTask::operator new(0x20);
+        d = m ? (CTask*)((CTaskInit_61d*)m)->Func_651550(0, 1, 0, 8.0f) : 0;
+    }
+    tm->SetTask(d, 4, 0);
+}
+
 // 0x61dcb0
 int CUnk_61bb76::Func_61dcb0() { return field_1b8; }
 
@@ -470,6 +768,62 @@ out:
     ((CPed*)field_0)->field_474 &= ~0x400;
     g_bffc28_61d.Func_54d1e0(0);
 }
+
+// after the pre-render (0x57c2e0): the attack task (slot 4, simple) and then a slot-0 task 0x133,
+// or a slot-0 task 0x3f9, set the ped's position (slot 8); a weapon of type 0x12 with an fx gets the
+// matrix of bone 0x18 moved by (0.05, 0.05, 0.14); peds on a type-9 vehicle get 0x6e6780
+struct CWeaponFx_61d { void Func_4b1c70(float* m); }; // 0x4b1c70
+void* GetAnimHierarchyFromSkinClump_61d(void* clump);          // 0x761890
+int Func_7f99a0_61d(void* hier, int nodeId);                    // 0x7f99a0 node index of an id
+char* Func_7f9920_61d(void* hier);                              // 0x7f9920 the hierarchy's matrices
+void* RwV3dTransformPoint_61d(CVector* out, CVector* in, void* m); // 0x822570
+void RwMatrixUpdate_61d(float* m);                              // 0x8260c0
+void Func_6e6780(CPed* ped);                                    // 0x6e6780
+extern float g_8a3244_61d; // 0x8a3244 0.05
+extern float g_8b7a7c_61d; // 0x8b7a7c 0.14
+// 0x61dd90
+void CUnk_61bb76::Func_61dd90() {
+    g_bffc28_61d.Func_54d1c0(0);
+    CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)this + 4);
+    if (tm->Func_6ad9d0(4) && ((CTask*)tm->Func_6ad9d0(4))->IsSimple()
+        && ((CTaskSimple*)tm->Func_6ad9d0(4))->Vfunc8((void*)field_0)
+        && tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x133)
+        ((CTaskSimple*)tm->Func_6ad9d0(0))->Vfunc8((void*)field_0);
+    if (tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x3f9 && tm->Func_6ad9d0(0)) {
+        CTask* t = tm->Func_6ad9d0(0) && ((CTask*)tm->Func_6ad9d0(0))->GetTaskType() == 0x3f9 ? (CTask*)tm->Func_6ad9d0(0) : 0;
+        ((CTaskSimple*)t)->Vfunc8((void*)field_0);
+    }
+    char* ped = (char*)field_0;
+    char* slot = ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c;
+    if (*(int*)slot == 0x12 && *(int*)(slot + 0x18)) {
+        void* hier = GetAnimHierarchyFromSkinClump_61d(*(void**)(ped + 0x18));
+        int bone = Func_7f99a0_61d(hier, 0x18);
+        char* mats = Func_7f9920_61d(hier);
+        CVector off;
+        off.x = g_8a3244_61d;
+        off.y = g_8a3244_61d;
+        off.z = g_8b7a7c_61d;
+        CVector pos;
+        RwV3dTransformPoint_61d(&pos, &off, mats + bone * 0x40);
+        char* obj = *(char**)(ped + 0x18);
+        int* src = obj ? (int*)(*(char**)(obj + 4) + 0x10) : 0;
+        float m[16];
+        for (int i = 0; i < 16; i++)
+            ((int*)m)[i] = src[i];
+        m[12] = pos.x;
+        m[13] = pos.y;
+        m[14] = pos.z;
+        RwMatrixUpdate_61d(m);
+        (*(CWeaponFx_61d**)(slot + 0x18))->Func_4b1c70(m);
+    }
+    CPed* p = (CPed*)field_0;
+    if ((p->field_46c & 0x100) && p->field_58c && *(int*)((char*)p->field_58c + 0x590) == 9)
+        Func_6e6780(p);
+    g_bffc28_61d.Func_54d1e0(0);
+}
+
+// 0x61dfa0
+void CUnk_61bb76::Func_61dfa0() { ((CEventHandler_61d*)((char*)this + 0x34))->HandleEvents(); }
 
 // 0x61dfb0
 int CUnk_61bb76::Func_61dfb0(CPed* p) {
@@ -536,6 +890,7 @@ struct CRefEntry_c97e { int field_0; int field_4; CEntity* entity; }; // 0xc
 class CUnk_c97e88 {
 public:
     CUnk_c97e88(); // 0x61e7b0
+    void Func_61e970(int what, CPed* ped); // 0x61e970
     ~CUnk_c97e88() {
         for (int i = 0; i < 8; i++) {
             if (refs[i].entity)
@@ -552,8 +907,9 @@ public:
     char pad_12d[3];
     int field_130;              // +0x130
     int field_134;              // +0x134
-    float field_138;            // +0x138
-    char pad_13c[0x154 - 0x13c];
+    float field_138;            // +0x138 how far ahead of the player the area's centre lies
+    CVector field_13c;          // +0x13c the area's centre (updated once a frame)
+    CVector field_148;          // +0x148 the camera-to-player direction in 2d (or the player's forward)
     char field_154;             // +0x154
     char pad_155[3];
 };
@@ -636,6 +992,94 @@ CUnk_c97e88::CUnk_c97e88() {
         times[i] = t[i];
 }
 
+// a remark of type what about ped: when enabled (+0x12c bit 0), ped is within field_138 of the
+// spot field_138 ahead of the player (seen from the camera), in front of the camera if bit 1, and
+// in sight of the camera, it takes a slot: a free one or one whose remark is less important or
+// stale, once the type's own wait (counts) is over (not the slot +0x154)
+extern unsigned char g_bfc4a1_61e; // 0xbfc4a1 the active camera
+extern char g_bfc758_61e[];        // 0xbfc758 the cameras' source (+ 0x238 each)
+bool Func_583820_61f(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
+char* Func_560ee0(int player); // 0x560ee0
+// 0x61e970
+void CUnk_c97e88::Func_61e970(int what, CPed* ped) {
+    if (!(field_12c & 1) || !ped)
+        return;
+    CVector cam = *(CVector*)(g_bfc758_61e + g_bfc4a1_61e * 0x238);
+    if (field_130 != (int)gFrameCounter_c0fd40) {
+        field_130 = gFrameCounter_c0fd40;
+        CEntity* pl = (CEntity*)Func_560ee0(-1);
+        CVector* pp = pl->m_matrix ? &pl->m_matrix->pos : (CVector*)&pl->m_placement;
+        CVector d;
+        d.x = pp->x - cam.x;
+        d.y = pp->y - cam.y;
+        d.z = pp->z - cam.z;
+        field_148.x = d.x;
+        field_148.y = d.y;
+        field_148.z = 0.0f;
+        if (0.0f == field_148.NormaliseAndMag()) {
+            CMatrixLink* m = pl->m_matrix;
+            field_148 = m->up;
+        }
+        float r = field_138;
+        CVector o;
+        o.x = field_148.x * r;
+        o.y = field_148.y * r;
+        o.z = r * field_148.z;
+        pp = pl->m_matrix ? &pl->m_matrix->pos : (CVector*)&pl->m_placement;
+        field_13c.x = pp->x + o.x;
+        field_13c.y = pp->y + o.y;
+        field_13c.z = pp->z + o.z;
+    }
+    float r2 = field_138 * field_138;
+    CVector* q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    float dx = field_13c.x - q->x;
+    float dy = field_13c.y - q->y;
+    float d2 = dx * dx + dy * dy;
+    if (!(d2 <= r2))
+        return;
+    if (field_12c & 2) {
+        float c = -(field_148.x * cam.x + cam.y * field_148.y + cam.z * field_148.z);
+        q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+        float s = q->y * field_148.y + q->x * field_148.x + q->z * field_148.z;
+        if (s + c < 0.0f)
+            return;
+    }
+    q = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    if (!Func_583820_61f(&cam, q, 1, 0, 0, 0, 0, 1, 0))
+        return;
+    unsigned now = g_c0fd74;
+    int prio = bytes[what];
+    bool due = now > (unsigned)counts[what];
+    CRefEntry_c97e* e = refs;
+    int i;
+    for (i = 0; i < 8; i++, e++) {
+        int t = e->field_0;
+        bool fixed = field_154 == i;
+        bool stale = now > times[t] + (unsigned)e->field_4;
+        if (!e->entity) {
+            e->field_0 = 0;
+            e->entity = 0;
+            break;
+        }
+        if (!t)
+            break;
+        if ((prio >= bytes[t] || stale) && due && !fixed)
+            break;
+    }
+    if (i == 8)
+        return;
+    if (e->entity)
+        e->entity->CleanUpOldReference((void**)&e->entity);
+    e->field_0 = what;
+    e->entity = ped;
+    e->field_4 = now;
+    ped->Func_568e60((void**)&e->entity);
+    if (field_12c & 8)
+        counts[what] = (times[what] >> 1) + now;
+    else
+        counts[what] = now;
+}
+
 // 0x61ee70
 unsigned char CUnk_61bb76_2::Func_61ee70(int a0) { return field_4[a0] & 127; }
 
@@ -649,10 +1093,6 @@ struct CPhysView_61f {
 struct CEventStuckInAirRaw_61f {
     void* Func_4b8db0(CPed* ped); // 0x4b8db0 CEventStuckInAir ctor
     void Func_4b8e40();           // 0x4b8e40 dtor
-};
-struct CEventGroupView_61f {
-    CEvent* GetEventOfType(int type); // 0x4b2d70
-    CEvent* Add(CEvent* e, int b);    // 0x4b2b30
 };
 struct CStuckChecker_61f {
     bool Func_61f030(CPed* ped, CEventGroupView_61f* events); // 0x61f030
@@ -861,6 +1301,292 @@ reset:
     return false;
 }
 
+// ---- 0x61fc70
+bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len); // 0x610fd0
+struct CEventWalkIntoVehRaw_61f {
+    void* Func_4b5b50(CEntity* veh, int mode); // 0x4b5b50 CEventPotentialWalkIntoVehicle ctor
+    void Func_4b5c00();                        // 0x4b5c00 dtor
+};
+struct CTimer_61fc {
+    void Func_61fc70(CPed* ped, CEntity** list, int n); // 0x61fc70
+    void Func_620120(CPed* ped, CPed** peds, int n);    // 0x620120
+    void Func_620380(CPed* ped);                         // 0x620380
+    unsigned start;  // +0x0
+    unsigned length; // +0x4
+    bool set;        // +0x8
+    bool restart;    // +0x9
+};
+// the attractor effects (type 3 entries of the model's 2d effects) of the list's entities: objects
+// only when visible or flag 0x40000 and not 0x40 at +0x140; +0x37 bit 0 effects only on objects
+// with +0x140 bit 24 (the flag carries over to later entities, sic)
+struct CModelInfo2d_61f { char* Get2dEffect(int i); }; // 0x4cec80
+extern char* gModelInfos_61f[]; // 0xb12818
+// 0x61fa00
+void CUnk_61c1d0::ScanList_61fa00(void** list, CPed* ped) {
+    bool flag = false;
+    for (void** node = (void**)*list; node; ) {
+        CEntity* e = (CEntity*)node[0];
+        node = (void**)node[1];
+        unsigned char type = *((unsigned char*)e + 0x36) & 7;
+        if (type == 4) {
+            unsigned f140 = *(unsigned*)((char*)e + 0x140);
+            flag = (f140 >> 24) & 1;
+            unsigned f1c = *(unsigned*)((char*)e + 0x1c);
+            if (!(type & f1c) && !(f1c & 0x40000))
+                continue;
+            if (f140 & 0x40)
+                continue;
+        }
+        char* mi = gModelInfos_61f[e->m_modelIndex];
+        for (int i = 0; i < *(unsigned char*)(mi + 0xd); i++) {
+            char* fx = ((CModelInfo2d_61f*)mi)->Get2dEffect(i);
+            if (*(unsigned char*)(fx + 0xc) == 3 && (!(*(unsigned char*)(fx + 0x37) & 1) || flag))
+                Func_61c250(fx, e, ped);
+        }
+    }
+}
+
+// every 500 ms while going to a point: a CEventPotentialWalkIntoVehicle when the closest vehicle
+// lies across the way (the ped between its front and back planes, near, and the line to the
+// target crossing its outline); the list and count are not used (sic)
+// 0x61fc70
+void CTimer_61fc::Func_61fc70(CPed* ped, CEntity** list, int n) {
+    if (!set) {
+        set = true;
+        start = g_c0fd74;
+        length = 500;
+        if (!set)
+            return;
+    }
+    if (restart) {
+        start = g_c0fd74;
+        restart = false;
+    }
+    if (!(start + length <= (unsigned)g_c0fd74))
+        return;
+    start = g_c0fd74;
+    length = 500;
+    set = true;
+    CTask* t = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6adb90();
+    if (!t || !Func_6399d0(t))
+        return;
+    CEntity* veh = *(CEntity**)((char*)ped->m_intelligence + 0x120);
+    if (!veh)
+        return;
+    CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
+    CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector d;
+    d.x = pp->x - vp->x;
+    d.y = pp->y - vp->y;
+    d.z = pp->z - vp->z;
+    char* box = veh->GetColModel();
+    CMatrixLink* m = veh->m_matrix;
+    CVector wmin, wmax;
+    wmin.Func_5b3160(m, (CVector*)box);
+    wmax.Func_5b3160(m, (CVector*)(box + 0xc));
+    CVector at = m->at;
+    float d1 = -(at.y * wmax.y + at.x * wmax.x + at.z * wmax.z);
+    CVector na;
+    na.x = m->at.x * -1.0;
+    na.y = m->at.y * -1.0;
+    na.z = -1.0 * m->at.z;
+    float d2 = -(na.y * wmin.y + na.x * wmin.x + wmin.z * na.z);
+    pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    bool between = false;
+    float s1 = at.y * pp->y + at.x * pp->x + at.z * pp->z;
+    if (0.5 > s1 + d1) {
+        pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+        float s2 = na.y * pp->y + na.x * pp->x + pp->z * na.z;
+        if (s2 + d2 < 0.5)
+            between = true;
+    }
+    float r = *(int*)((char*)veh + 0x594) == 6 ? 10.0f : 5.0f;
+    if (!between)
+        return;
+    if (!(ped->field_474 & 8)) {
+        double rr = r;
+        if (!(rr * rr > d.MagnitudeSqr()))
+            return;
+    }
+    float len = 0.0f;
+    if (Func_610fd0(ped, (CVector*)((char*)t + 0xc), veh, &len))
+        return;
+    if (!(0.5f < len))
+        return;
+    int mode = ((CUnk_61bb76*)ped->m_intelligence)->Func_61e170();
+    char ev[0x40];
+    ((CEventWalkIntoVehRaw_61f*)ev)->Func_4b5b50(veh, mode);
+    ((CEventGroupView_61f*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+    ((CEventWalkIntoVehRaw_61f*)ev)->Func_4b5c00();
+}
+
+// every 500 ms (then 3 s after a hit): the nearest prostitute (ped type 5) more attractive than the
+// ped (stats +0x27), within 100, in front and in sight: a CEventSexyPed (not in a vehicle unless a
+// mission ped); players also note each one in range to 0xc97e88
+struct CEventSexyPedRaw_620 {
+    void* Func_4b6660(CPed* ped); // 0x4b6660 CEventSexyPed ctor
+    void Func_4b6710();           // 0x4b6710 dtor
+};
+extern CUnk_c97e88 g_c97e88;
+extern float g_8b7500; // 0x8b7500 1e10
+extern float g_8a2014; // 0x8a2014 10000
+// whether the ped (a mission ped: unless +0xc; in a vehicle with +0xd, or in the 0xc9858c table
+// with +0xe) may react; when the current event is 0x24 it must also pass 0x4bd550 (response 0x6a4)
+// and 0x61d070
+int Func_6250b0(CPed* ped); // 0x6250b0
+struct CEventHandlerView_61f { CEvent* Func_4c1cf0(); }; // 0x4c1cf0 (intelligence +0x38)
+struct CScan_61ff {
+    bool Func_61ff50(CPed* ped); // 0x61ff50
+    unsigned start;  // +0x0
+    unsigned length; // +0x4
+    bool set;        // +0x8
+    char pad_9[3];
+    bool field_c;    // +0xc
+    bool field_d;    // +0xd
+    bool field_e;    // +0xe
+};
+// 0x61ff50
+bool CScan_61ff::Func_61ff50(CPed* ped) {
+    if (!ped->Func_5fbea0())
+        return false;
+    bool r;
+    if (ped->m_createdBy != 2 || field_c)
+        r = true;
+    else {
+        r = false;
+        if ((ped->field_46c & 0x100) && field_d)
+            r = true;
+        if (Func_6250b0(ped) && field_e)
+            r = true;
+    }
+    if (r) {
+        CEvent* ev = ((CEventHandlerView_61f*)((char*)ped->m_intelligence + 0x38))->Func_4c1cf0();
+        if (ev && ev->GetEventType() == 0x24) {
+            if (!((CUnk_61bb76*)ped->m_intelligence)->field_c4 || !((CEventEditableResponse*)ev)->Func_4bd550(ped, 0x6a4))
+                return false;
+            if (!((CUnk_61bb76*)ped->m_intelligence)->Func_61d070())
+                return false;
+        }
+    }
+    return r;
+}
+
+// 0x620120
+void CTimer_61fc::Func_620120(CPed* ped, CPed** peds, int n) {
+    if (!set) {
+        set = true;
+        start = g_c0fd74;
+        length = 500;
+        if (!set)
+            return;
+    }
+    if (restart) {
+        start = g_c0fd74;
+        restart = false;
+    }
+    if (!(start + length <= (unsigned)g_c0fd74))
+        return;
+    start = g_c0fd74;
+    length = 500;
+    set = true;
+    if (ped->m_createdBy != 2 && (ped->field_46c & 0x100))
+        return;
+    float best = g_8b7500;
+    CPed* found = 0;
+    CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector me = *p;
+    for (int i = 0; i < n; i++) {
+        CPed* o = peds[i];
+        if (!o || o->m_pedType != 5 || !(ped->m_pedStats[0x27] < o->m_pedStats[0x27]) || (o->field_46c & 0x100))
+            continue;
+        CVector* q = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
+        CVector at = *q;
+        CVector d;
+        d.x = at.x - me.x;
+        d.y = at.y - me.y;
+        d.z = at.z - me.z;
+        float d2 = d.z * d.z + d.x * d.x + d.y * d.y;
+        if (!(d2 < g_8a2014))
+            continue;
+        if (ped->m_playerData)
+            g_c97e88.Func_61e970(9, o);
+        if (d2 < best && DotProduct(ped->m_matrix->up, d) > 0.0f
+            && Func_583820_61f(&me, &at, 1, 0, 0, 1, 0, 0, 0)) {
+            found = o;
+            best = d2;
+        }
+    }
+    if (n > 0 && found) {
+        char ev[0x40];
+        ((CEventSexyPedRaw_620*)ev)->Func_4b6660(found);
+        ((CEventGroupView_61f*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+        start = g_c0fd74;
+        length = 3000;
+        set = true;
+        ((CEventSexyPedRaw_620*)ev)->Func_4b6710();
+    }
+}
+
+// every 100 ms: the nearest fire (0xbff250) within 20 in 2d and 2 in height gives a CEventFireNearby;
+// within 4 while going to a point (not task 0x202) also a CEventPotentialWalkIntoFire
+struct CEventFireRaw_620 {
+    void* Func_4b9840(CVector* pos);                          // 0x4b9840 CEventFireNearby ctor
+    void Func_4b98b0();                                       // 0x4b98b0 dtor
+    void* Func_4b9770(CVector* pos, float radius, int move);  // 0x4b9770 CEventPotentialWalkIntoFire ctor
+    void Func_4b9830();                                       // 0x4b9830 dtor
+};
+// 0x620380
+void CTimer_61fc::Func_620380(CPed* ped) {
+    if (!set) {
+        set = true;
+        start = g_c0fd74;
+        length = 0;
+        if (!set)
+            return;
+    }
+    if (restart) {
+        start = g_c0fd74;
+        restart = false;
+    }
+    if (!(start + length <= (unsigned)g_c0fd74))
+        return;
+    start = g_c0fd74;
+    length = 100;
+    set = true;
+    CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
+    CTask* t = tm->Func_6adb90();
+    int move = !t || !Func_6399d0(t) ? 1 : *(int*)((char*)t + 8);
+    CTask* active = (CTask*)tm->Func_6ad8d0();
+    char* fire = (char*)g_bff250.Func_548eb0(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement, false, false);
+    float d2;
+    float dz;
+    if (fire) {
+        CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+        CVector* fp = (CVector*)(fire + 4);
+        CVector d;
+        d.x = fp->x - p->x;
+        d.y = fp->y - p->y;
+        d.z = fp->z - p->z;
+        dz = d.z;
+        d2 = d.x * d.x + d.y * d.y + d.z * d.z;
+        if (d2 < 400.0 && fabsf(dz) < 2.0f) {
+            char ev[0x20];
+            ((CEventFireRaw_620*)ev)->Func_4b9840(fp);
+            ((CEventGroupView_61f*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+            ((CEventFireRaw_620*)ev)->Func_4b98b0();
+        }
+    }
+    if (active && active->GetTaskType() != 0x202) {
+        CTask* g = tm->Func_6adb90();
+        if (g && Func_6399d0(g) && fire && d2 < 16.0f && fabsf(dz) < 2.0f) {
+            char ev[0x2c];
+            ((CEventFireRaw_620*)ev)->Func_4b9770((CVector*)(fire + 4), *(float*)(fire + 0x1c), move);
+            ((CEventGroupView_61f*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+            ((CEventFireRaw_620*)ev)->Func_4b9830();
+        }
+    }
+}
+
 // 0x6205d0
 CDecision_5dcab0::CDecision_5dcab0() {
     for (int i = 0; i < 6; i++) {
@@ -877,6 +1603,48 @@ extern CGroup_6208d0 gGroups_c967b0[8];   // 0xc967b0
 extern unsigned char gGroupUsed_c96768[8]; // 0xc96768
 // whether the ped's decision maker (-1: the ped default, -2: default 2) has a response for
 // any of the events
+// a response picked from the decision: the listed ones (not -1, not ex1..ex3, flag set, weight in
+// column > 0) weighted by their column byte; the choice always gets 6 entries (the unused ones
+// type 200 weight 0), out2 -1
+// 0x620600
+void CDecision_5dcab0::Func_620600(int column, bool inVehicle, int ex1, int ex2, int ex3, int preferred, short* type, short* out2) {
+    CDecisionChoice_61c choice;
+    int cand[6];
+    unsigned char w[6];
+    for (int k = 0; k < 6; k++) {
+        choice.types[k] = 200;
+        choice.cum[k] = 0.0f;
+        cand[k] = 200;
+        w[k] = 0;
+    }
+    int n = 0;
+    for (int i = 0; i < 6; i++) {
+        unsigned char b = probs[i][column];
+        if (b && types[i] != -1 && types[i] != ex1 && types[i] != ex2 && types[i] != ex3 && flags[i][inVehicle]) {
+            cand[n] = types[i];
+            w[n] = b;
+            n++;
+        }
+    }
+    *type = 200;
+    if (n <= 0) {
+        *out2 = -1;
+        return;
+    }
+    choice.count = 6;
+    float total = 0.0f;
+    for (int k = 0; k < choice.count; k++) {
+        choice.types[k] = cand[k];
+        total = (float)w[k] + total;
+        choice.cum[k] = total;
+    }
+    for (int k = 0; k < choice.count; k++)
+        choice.cum[k] = choice.cum[k] * (1.0f / total);
+    int index;
+    choice.Choose(preferred, type, &index);
+    *out2 = -1;
+}
+
 // 0x6207d0
 bool CDecisionMakers_5dcab0::HasResponse(CPed* ped, int* events, int n) {
     int dm = *(int*)((char*)ped->m_intelligence + 0xb4);
@@ -1282,6 +2050,39 @@ struct CIntelPool_622 {
 // the next free CPedIntelligence slot (0x294), marked used with a new generation
 // a stuck counter (+0x274) while the simplest task (types 900 / 926 with mode 4, 6 or 7) moves
 // the ped less than 0.25 per check; +0x278 counts checks since the last position (+0x27c)
+// how well lit the other ped (a player) is for this ped: 0.3 (the cap) when its light is above
+// 0.3, else its light squared less a share for the distance (/30); when that is not positive, the
+// same again (squared, /50) negated, or 0 (sic: the values are what 0x621a80 computes)
+extern float g_945744_621; // 0x945744 0.3
+extern float g_945748_621; // 0x945748 30
+extern float g_94574c_621; // 0x94574c 50
+struct CIntelLight_621 { float Func_621a80(CPed* other, int a); CPed* ped; }; // 0x621a80
+// 0x621a80
+float CIntelLight_621::Func_621a80(CPed* other, int a) {
+    if ((*((unsigned char*)other + 0x36) & 7) != 3 || !other->IsPlayer())
+        return g_945744_621;
+    float light = other->Func_555750();
+    if (g_945744_621 < light)
+        return g_945744_621;
+    CVector* mp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
+    CVector d;
+    d.x = op->x - mp->x;
+    d.y = op->y - mp->y;
+    d.z = op->z - mp->z;
+    float dist = d.x * d.x + d.y * d.y + d.z * d.z;
+    dist = sqrtf(dist);
+    dist = (float)(dist - 0.7);
+    float k = g_945744_621 * g_945744_621;
+    float v = light * light - dist / g_945748_621 * k;
+    if (v > 0.0f)
+        return v;
+    v = v * v - dist / g_94574c_621 * k;
+    if (v > 0.0f)
+        return (float)(v * -1.0);
+    return 0.0f;
+}
+
 // 0x621bd0
 void CUnk_61bb76::Func_621bd0() {
     char* q = (char*)this;

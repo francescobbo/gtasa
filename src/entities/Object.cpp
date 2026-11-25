@@ -260,7 +260,7 @@ bool Func_5807f0_5b6(CVector* pos, float zMin, void* colPoint, CEntity** hit, bo
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
 int GetClumpPluginInt_5b6(char* obj);          // 0x767220 (the clump's alpha)
 void SetClumpPluginInt_5b6(char* obj, int v);  // 0x767200
-void RwMatrixScale_5b6(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
+void* RwMatrixScale_5b6(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
 void RwFrameUpdateObjects_5b6(void* f);        // 0x825120 (RenderWare)
 struct CEntityAnim_5b6 { void UpdateRpHAnim(); }; // 0x542480
 // before rendering: the lighting below it (flag 0x800000), a timed update (0x5b6a70), field_12c from

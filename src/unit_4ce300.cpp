@@ -5,7 +5,7 @@
 #include "BaseModelInfo.h"
 extern float g_bfc538; // 0xbfc538
 class CUnk_4ce300_2;
-void Func_77d9e0(CUnk_4ce300_2*); // 0x77d9e0
+void* Func_77d9e0(CUnk_4ce300_2*); // 0x77d9e0
 void AddTxdRef(int); // 0x766060
 void Func_77e360(int, int, int); // 0x77e360
 int Func_5f3a10(int); // 0x5f3a10
@@ -1119,7 +1119,7 @@ struct CColSphere_4d1 {
 };
 void* ColModelNew_4d1(size_t n);                          // 0x41a9b0
 void* GetAnimHierarchyFromSkinClump_4d1(void* clump);     // 0x761890
-void  RwMatrixInvert_4d1(float* out, const float* m);     // 0x826890
+void* RwMatrixInvert_4d1(float* out, const float* m);     // 0x826890
 int   RpHAnimIDGetIndex_4d1(void* h, int id);              // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray_4d1(void* h);         // 0x7f9920
 void  RwMatrixTransform_4d1(float* m, const void* t, int combine); // 0x826dc0

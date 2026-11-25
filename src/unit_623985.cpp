@@ -492,6 +492,35 @@ bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicl
     return n == 0;
 }
 
+// puts pos 1 above the higher of the ground (buildings, vehicles, dummies) under it and under a
+// point 0.1 to the side, when one is above -99
+bool ProcessVerticalLine_624(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
+                             bool b3, bool b4, bool b5, int* b6); // 0x5807f0
+extern float g_8a36b8_624; // 0x8a36b8 -100
+extern float g_8aef50_624; // 0x8aef50 -99
+// 0x624a40
+bool Func_624a40(CVector* pos) {
+    float z1 = g_8a36b8_624;
+    float z2 = g_8a36b8_624;
+    char cp[0x2c];
+    CEntity* hit;
+    CVector start;
+    start.x = pos->x + 0.0f;
+    start.y = pos->y + 0.0f;
+    start.z = (float)(pos->z + 0.5);
+    if (ProcessVerticalLine_624(&start, (float)(pos->z - 100.0), cp, &hit, true, true, false, false, true, false, 0))
+        z1 = *(float*)(cp + 8);
+    start.x = (float)(start.x + 0.1);
+    start.y = (float)(0.1 + start.y);
+    if (ProcessVerticalLine_624(&start, (float)(pos->z - 100.0), cp, &hit, true, true, false, false, true, false, 0))
+        z2 = *(float*)(cp + 8);
+    float z = z2 < z1 ? z1 : z2;
+    if (!(z > g_8aef50_624))
+        return false;
+    pos->z = (float)(z + 1.0);
+    return true;
+}
+
 // 0x624e80
 void CUnk_623985::Func_624e80(int a0) { field_4 = a0; field_10 = 0; }
 
@@ -562,6 +591,16 @@ void Func_624f50() {
         r->field_10 = 3;
         r->field_0 = -1;
     }
+}
+
+// whether the ped is one of the 128 entries (0x14 bytes, ped first) at 0xc9858c
+extern char g_c9858c_625[128][0x14]; // 0xc9858c
+// 0x6250b0
+int Func_6250b0(CPed* ped) {
+    for (char (*e)[0x14] = g_c9858c_625; e < g_c9858c_625 + 128; e++)
+        if (*(CPed**)*e == ped)
+            return true;
+    return false;
 }
 
 // ped type from its name (0x20 if unknown)

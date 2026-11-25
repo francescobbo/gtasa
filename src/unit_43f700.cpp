@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "Pool.h"
 #include "Placeable.h"
 #include <string.h>
@@ -32,6 +33,99 @@ public:
     float field_14; // +0x14
     float field_18; // +0x18
 };
+
+// rampage (CDarkel-like; name unproven) state 0x9e21f4, start 0x9e21d0, time limit 0x9e21d8, kills left
+// 0x9e21dc, text 0x9e21c0, 0x9e153a: the KILLPA intro
+extern char     g_abaa48_43f;        // 0xabaa48
+extern short    gRampageState_9e21f4; // 0x9e21f4
+extern char     g_9e153a_43f;        // 0x9e153a
+extern unsigned gRampageStart_9e21d0; // 0x9e21d0
+extern int      gRampageTime_9e21d8;  // 0x9e21d8
+extern int      gRampageKills_9e21dc; // 0x9e21dc
+extern unsigned short* gRampageText_9e21c0; // 0x9e21c0
+extern unsigned gTimeInMs_43f;       // 0xc0fd74
+extern unsigned gFrameCounter_43f;   // 0xc0fd40
+extern int      gScreenWidth_43f, gScreenHeight_43f; // 0xca3db0, 0xca3db4
+extern unsigned char gPlayerIndex_43f; // 0xc100bc
+extern int      g_c10260_43f;        // 0xc10260 second player
+extern char     gTextBuf_43f[];      // 0xbfe9b0
+extern unsigned short gGxtBuf_43f[]; // 0xca7c48
+struct CText_43f { unsigned short* Get(const char* key); }; // 0x6cda20
+extern CText_43f gText_43f;          // 0x949960
+void PrintBig_43f(const unsigned short* t, int time, int style); // 0x6ccc90
+void Font_736e80_43f(int a);          // 0x736e80
+void Font_736e90_43f(int a, int b);   // 0x736e90
+void FontSetScale_43f(float w, float h); // 0x736c00
+void Font_736ef0_43f(int a);          // 0x736ef0
+void Font_736d90_43f(float a);        // 0x736d90
+void Font_736d30_43f(int a);          // 0x736d30
+void Font_736d70_43f(float a);        // 0x736d70
+void Font_736e60_43f(int a);          // 0x736e60
+struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
+void Font_736db0_43f(CRGBA_72f340 c); // 0x736db0 drop colour
+void FontSetColor_43f(CRGBA_72f340 c); // 0x736ca0
+struct CHudColours_43f { CRGBA_72f340* GetRGBA(CRGBA_72f340* out, unsigned char i); }; // 0x59c7a0
+extern CHudColours_43f gHudColours_43f; // 0xc3633c
+float HudOffsetY_43f(unsigned char player, float y, char a); // 0x594c20
+void AsciiToGxt_43f(const char* s, unsigned short* out); // 0x735c40
+void FontPrintString_43f(float x, float y, const unsigned short* s); // 0x738180
+// the rampage messages: the brief, the time left (blinking in the last 4 s) and the kills left
+// 0x43f700
+void DrawRampageMessages_43f700() {
+    if (g_abaa48_43f == 1)
+        return;
+    switch (gRampageState_9e21f4) {
+    case 1:
+    case 4:
+        break;
+    case 2:
+        if (g_9e153a_43f && gTimeInMs_43f - gRampageStart_9e21d0 < 5000)
+            PrintBig_43f(gText_43f.Get("KILLPA"), 3000, 0);
+    default:
+        return;
+    }
+    unsigned el = gTimeInMs_43f - gRampageStart_9e21d0;
+    bool show;
+    if (!g_9e153a_43f)
+        show = el < 8000;
+    else {
+        if (el < 3000)
+            goto draw;
+        show = el < 11000;
+    }
+    if (show && gRampageText_9e21c0)
+        PrintBig_43f(gRampageText_9e21c0, 3000, 0);
+draw:
+    Font_736e80_43f(1);
+    Font_736e90_43f(0, 0);
+    FontSetScale_43f((float)((float)gScreenWidth_43f / 640.0 * 0.5), (float)((float)gScreenHeight_43f / 448.0));
+    Font_736ef0_43f(2);
+    Font_736d90_43f(0.0f);
+    Font_736d30_43f(2);
+    Font_736d70_43f((float)(640.0 * ((float)gScreenWidth_43f / 640.0)));
+    Font_736e60_43f(2);
+    Font_736db0_43f(CRGBA_72f340(0, 0, 0, 0xff));
+    CRGBA_72f340 c(0, 0, 0, 0);
+    FontSetColor_43f(*gHudColours_43f.GetRGBA(&c, 4));
+    float y1 = HudOffsetY_43f(1, HudOffsetY_43f(gPlayerIndex_43f, (float)((float)gScreenHeight_43f / 448.0 * 148.0), 0xc), 0xc);
+    float y2 = HudOffsetY_43f(1, HudOffsetY_43f(gPlayerIndex_43f, (float)((float)gScreenHeight_43f / 448.0 * 20.0
+                                                                       + 148.0 * ((float)gScreenHeight_43f / 448.0)), 0xc), 0xc);
+    if (g_c10260_43f) {
+        double k = (float)gScreenHeight_43f / 448.0 * 72.0;
+        y1 = (float)(y1 + k);
+        y2 = (float)(k + y2);
+    }
+    if (gRampageTime_9e21d8 >= 0) {
+        unsigned left = gRampageTime_9e21d8 - gTimeInMs_43f + gRampageStart_9e21d0;
+        sprintf(gTextBuf_43f, "%d:%02d", left / 60000, left % 60000 / 1000);
+        AsciiToGxt_43f(gTextBuf_43f, gGxtBuf_43f);
+        if (left > 4000 || (gFrameCounter_43f & 1))
+            FontPrintString_43f((float)((float)gScreenWidth_43f - (float)gScreenWidth_43f / 640.0 * 32.0), y1, gGxtBuf_43f);
+    }
+    sprintf(gTextBuf_43f, "%d", gRampageKills_9e21dc < 0 ? 0 : gRampageKills_9e21dc);
+    AsciiToGxt_43f(gTextBuf_43f, gGxtBuf_43f);
+    FontPrintString_43f((float)((float)gScreenWidth_43f - (float)gScreenWidth_43f / 640.0 * 32.0), y2, gGxtBuf_43f);
+}
 
 // 0x43fa60
 int Func_43fa60() {

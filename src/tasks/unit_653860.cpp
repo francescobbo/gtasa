@@ -10,6 +10,30 @@ int CTaskComplexObserveTrafficLights::GetTaskType() { return 224; }
 // 0x6538a0
 bool CTaskComplexObserveTrafficLights::Vfunc6(void* a, int b, void* c) { return true; }
 
+// a look-around anim (the ped's anim group, 4) first and after a stand-still; after it a stand-still
+// of 3..5 s
+#include <stdlib.h>
+struct CTaskInit_653 {
+    void* Func_639f80(int group, int id, float blend, char flag); // 0x639f80 CTaskSimpleRunAnim (0x20)
+    void* Func_651550(int time, bool a, bool b, float r);         // 0x651550 CTaskSimpleStandStill (0x20)
+};
+// 0x6538b0
+void* CTaskComplexObserveTrafficLights::Vfunc8(void* ped) {
+    if (!field_8 || field_8->GetTaskType() == 0xcb) {
+        void* m = CTask::operator new(0x20);
+        return m ? ((CTaskInit_653*)m)->Func_639f80(*(int*)((char*)ped + 0x4d4), 4, 4.0f, 0) : 0;
+    }
+    if (field_8->GetTaskType() != 0x190)
+        return 0;
+    float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+    int time = 3000 - (int)(r * -2000.0);
+    void* m = CTask::operator new(0x20);
+    return m ? ((CTaskInit_653*)m)->Func_651550(time, 0, 0, 8.0f) : 0;
+}
+
+// 0x6539d0
+void* CTaskComplexObserveTrafficLights::Vfunc9(void* ped) { return Vfunc8(ped); }
+
 // 0x6539e0
 void* CTaskComplexObserveTrafficLights::Vfunc10(void* p0) {
     if (!Func_4a38c0()) {
@@ -29,3 +53,6 @@ int CTaskComplexObserveTrafficLightsAndAchieveHeading::GetTaskType() { return 22
 
 // 0x653c90
 void* CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc10(void* p) { return field_8; }
+
+// the deleting dtor (emitted with the vtable in this file)
+// 0x65ae30 target: ??_GCTaskComplexObserveTrafficLightsAndAchieveHeading@@UAEPAXI@Z

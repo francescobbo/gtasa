@@ -130,6 +130,8 @@ public:
     void Func_5434c0();                       // 0x5434c0 removes what 0x5430a0 set up for the 2d effects
     void AttachToRwObject(void* rw, bool updateMatrix); // 0x5437b0 as CreateRwObject's setup for a given rw object
     void DetachFromRwObject();                // 0x543890
+    void Func_543dc0();                       // 0x543dc0 (2d effects of type 7, after rendering)
+    void Func_544b50();                       // 0x544b50 tree sway in the wind (the rw frame's at vector)
     char* Func_542d10(unsigned type, bool check); // 0x542d10 a random 2d effect of the type
     void GetOffset_542de0(CVector* out, CVector* v);     // 0x542de0 matrix (or simple transform) * v
     CVector* GetOffset_542e50(CVector* out, CVector* v); // 0x542e50 the same, returning out
@@ -533,6 +535,7 @@ public:
 class CPlayerPed : public CPed { // vtable 0x8b7eb4
 public:
     CPlayerPed(int playerIndex, bool groupMember); // 0x62aad0
+    char* Func_626c50(); // 0x626c50 the player info (0xc100d0, 2 x 0x190) whose ped (+0) is this, or 0
     virtual void Vfunc10(); // 0x62c1a0 (ProcessControl-like; name unproven)
     virtual void Vfunc24(); // 0x5f1500
     virtual void Vfunc25(); // 0x5f03f0

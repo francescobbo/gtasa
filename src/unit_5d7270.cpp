@@ -54,11 +54,11 @@ void Func_57a5b0(); // 0x57a5b0
 // RwFrameCreate / object set frame / RwFrameRotate / RpWorldAddLight (from memory, unverified).
 struct CLight_786900 { unsigned char pad[2]; unsigned char flags; };
 CLight_786900* Func_786900(int type);                        // 0x786900
-void  Func_786280(CLight_786900* l, const float* rgb);       // 0x786280
+void* Func_786280(CLight_786900* l, const float* rgb);       // 0x786280
 void  Func_786260(CLight_786900* l, float radius);           // 0x786260
 void* Func_824c20();                                         // 0x824c20
 void  Func_839740(void* obj, void* frame);                   // 0x839740
-void  Func_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
+void* Func_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
 void  Func_786100(void* world, CLight_786900* l);            // 0x786100
 extern CLight_786900* gAmbientLight;   // 0xd13c40
 extern CLight_786900* gDirLight;       // 0xd13c44
@@ -143,8 +143,8 @@ void* Func_822d00();                                   // 0x822d00: camera creat
 void* Func_824c20();                                   // 0x824c20: frame create
 void  Func_839740(void* obj, void* frame);             // 0x839740: object set frame
 void* Func_82fa80(int w, int h, int depth, int flags); // 0x82fa80: raster create (2 camera, 1 z buffer)
-void  Func_822ab0(void* cam, float d);                 // 0x822ab0: far clip
-void  Func_8229e0(void* cam, float d);                 // 0x8229e0: near clip
+void* Func_822ab0(void* cam, float d);                 // 0x822ab0: far clip
+void* Func_8229e0(void* cam, float d);                 // 0x8229e0: near clip
 void* Func_783f50(void* bbox);                         // 0x783f50: world create
 void  Func_785710(void* world, void* cam);             // 0x785710: world add camera
 int   Func_827290();                                   // 0x827290

@@ -730,7 +730,7 @@ char Func_6f5300_4269(char* v);                   // 0x6f5300
 int  Func_767220_4269(void* rw);                   // 0x767220
 char IsPointInsideAnyGarage_4269(const CVector* p); // 0x44b7e0
 char Func_425660_4269(char* v);                    // 0x425660
-char Func_4a3b60_4269(char* v, int a);             // 0x4a3b60
+char Func_4a3b60_4269(char* v, char a);            // 0x4a3b60
 char Func_4a38e0_4269(char* v);                    // 0x4a38e0
 void WorldRemove_4269(void* e);                    // 0x57c480
 struct CEntityV_4269 { virtual void DeletingDtor(int flags); };

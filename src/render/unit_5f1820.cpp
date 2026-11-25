@@ -2358,7 +2358,7 @@ struct CSphere_5f8 {
 bool TestSphereBox_5f8(CSphere_5f8* s, CBox_5f8* b); // 0x4109f0
 void Func_5f7d40(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last); // 0x5f7d40
 void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last); // 0x5f86e0
-struct CColData_5f8 { void GetVertex(CVector* out, unsigned short i); }; // 0x41a380
+struct CColData_5f8 { void GetVertex(CVector* out, int i); }; // 0x41a380
 // takes triangle records for first..last (frame slot a2, or all for 0xfafafafa) that have none, when a
 // corner, the centre or an edge midpoint is within 100 of cam and the surface grows plants or objects
 // 0x5f86e0

@@ -13,6 +13,9 @@ extern float g_8badf4; // 0x8badf4 0.5
 extern float g_8badf8; // 0x8badf8 0.2
 extern float g_8a251c_68a; // 0x8a251c 8.0
 #include "PedGroup.h"
+#include <stdlib.h>
+#include "PedIntelligence.h"
+#include "events/EventClasses.h"
 bool PedsInSameGroup_68e(CPed* a, CPed* b); // 0x613ac0
 char* Func_560ee0_68e(int player);          // 0x560ee0 the player's ped
 extern int gFrameCounter_68e;               // 0xc0fd40
@@ -36,12 +39,7 @@ struct CLeaveCarInit_68d { CLeaveCarInit_68d(CEntity* veh, int a, int b, char c,
 struct CGoToStandStillInit_68d { CGoToStandStillInit_68d(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); void SetTarget(CVector* p, float r, float r2, int a); }; // 0x46fdd0 SetTarget // 0x691820 CTaskComplexGoToPointAndStandStill (0x28)
 struct CGoToAnyMeansInit_68d { CGoToAnyMeansInit_68d(int moveState, CVector* p, float r, float r2, float r3, int a, int b, char c); void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, int a); }; // 0x69bf60 SetTarget   // 0x698990 (0x60)
 
-// CEntitySeekPosCalculatorXYOffset (RTTI, vtable 0x8baa50): an offset from the entity
-class CEntitySeekPosCalculatorXYOffset_68a {
-public:
-    virtual void Compute(CPed* ped, CEntity* e, CVector* out); // 0x6c2d40
-    CVector offset; // +0x4
-};
+#include "EntitySeekPosCalculator.h"
 // CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> (RTTI, vtable 0x8bad2c), 0x58 bytes
 class CTaskComplexSeekEntityXY_68a : public CTaskComplex {
 public:
@@ -290,6 +288,172 @@ CTask* CTaskComplexGangLeader::Clone() { return new CTaskComplexGangLeader(field
 
 // 0x68acf0
 CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstituteSolicit(field_c); }
+
+// ---- 0x68add0 CTaskComplexGangLeader::Vfunc10 (control)
+struct CPedHeld_68b { char* Func_5fc010(); bool Func_5fc190(); }; // 0x5fc010 the held object, 0x5fc190 (this: the ped)
+bool Func_686ed0_68b();                         // 0x686ed0 the gangs anim block is wanted
+int GetAnimBlockIndex_68b(const char* name);    // 0x4ddac0
+extern char gAnimBlocks_68b[][0x20];            // 0xbd4b90 (+0x10 loaded)
+void RequestModel_68b(int id, int flags);       // 0x408b00
+void AddAnimBlockRef_68b(int i);                // 0x4de140
+void RemoveAnimBlockRef_68b(int i);             // 0x4de160
+struct CWanderDist_68b { float Func_693810(CPed* ped); }; // 0x693810 (the wander subtask)
+struct CFx_68b { void Func_4b1a50(CPed* ped, int bone); void Func_4b19f0(); }; // 0x4b1a50 attach, 0x4b19f0 play and kill
+struct CFxMgr_68b { CFx_68b* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3); }; // 0x4b1200
+extern CFxMgr_68b gFxMgr_b12650_68b;            // 0xb12650
+struct CIk_68b {
+    bool Func_635f30(CPed* ped);                // 0x635f30
+    void Func_636020(CPed* ped, int t);         // 0x636020
+    void Func_636750(const char* name, CPed* ped, CPed* target, int time, int bone, CVector* pos, bool a7, float a8,
+                     int a9, int a10, char force); // 0x636750 look at
+};
+extern CIk_68b gIk_ca21e0_68b;                  // 0xca21e0
+int RandomRange_68b(int lo, int hi);            // 0x407320
+void* Func_4e07c0_68b(void* clump, int id);     // 0x4e07c0
+extern unsigned short gModelId_93ffb0_68b;      // 0x93ffb0 CJ_BEAR_BOTTLE
+extern unsigned short gModelId_93ffb4_68b;      // 0x93ffb4 CJ_CIGGY
+int Func_686dd0_68b(CPed* ped, CEntity* held);  // 0x686dd0
+CPed* Func_687150_68b(CPed* ped, CPedGroup* g); // 0x687150 a partner in the group
+struct CTaskInit_68b {
+    void* Func_639f80(int group, int id, float blend, char b); // 0x639f80 CTaskSimpleRunAnim (0x20)
+    void* Func_63a990(int a, float b);                         // 0x63a990 CTaskComplexPlayHandSignalAnim (0x18)
+    void* Func_689a60(CPed* partner, unsigned char b);         // 0x689a60 (0x30)
+};
+struct CFacial_68b { void Func_6bf910(int a0, int a1); }; // 0x6bf910
+struct CEventGroup_68b { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
+// the gangs anims are kept loaded while wanted; a wandering leader that waited (+0x10 timer) and
+// is near its point stops (500 ms) and the group's default tasks become type 5; the smoke exhale
+// fx after the +0x28 timer; the slot-11 look-around; while visible, now and then a look at a
+// member; with the anims and a held drink / cigarette: drinking / smoking speech, and rarely a
+// pass to a free partner (CEventPassObject + task 0x689a60) or a facial anim; empty-handed now
+// and then an idle anim or a hand signal in the attack slot
+// 0x68add0
+void* CTaskComplexGangLeader::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    ped->field_474 &= ~0x400000u;
+    if (!field_34) {
+        if (Func_686ed0_68b()) {
+            int i = GetAnimBlockIndex_68b("gangs");
+            if (gAnimBlocks_68b[i][0x10] == 1) {
+                AddAnimBlockRef_68b(i);
+                field_34 = 1;
+            } else
+                RequestModel_68b(i + 0x63e7, 8);
+        }
+    } else if (!Func_686ed0_68b()) {
+        RemoveAnimBlockRef_68b(GetAnimBlockIndex_68b("gangs"));
+        field_34 = 0;
+    }
+    field_8->GetTaskType();
+    if (field_8->GetTaskType() == 0x390 && field_18) {
+        if (field_19) {
+            field_10 = gTimeMs_68a;
+            field_19 = 0;
+        }
+        if ((unsigned)(field_14 + field_10) <= gTimeMs_68a && ((CWanderDist_68b*)field_8)->Func_693810(ped) < g_8a1f38_68f) {
+            field_c->intel.SetDefaultTaskAllocatorType(5);
+            void* m = CTask::operator new(0x20);
+            return m ? (CTask*)new (m) CStandStillInit_68d(500, 0, 0, g_8a251c_68a) : 0;
+        }
+    }
+    if (field_30) {
+        if (field_31) {
+            field_28 = gTimeMs_68a;
+            field_31 = 0;
+        }
+        if ((unsigned)(field_2c + field_28) <= gTimeMs_68a) {
+            CVector off;
+            off.x = 0.0f;
+            off.y = 0.1f;
+            off.z = 0.0f;
+            if (ped->m_rwObject) {
+                void* frame = *(char**)((char*)ped->m_rwObject + 4) + 0x10;
+                if (frame) {
+                    CFx_68b* fx = gFxMgr_b12650_68b.CreateFx("exhale", &off, frame, 0);
+                    if (fx) {
+                        fx->Func_4b1a50(ped, 5);
+                        fx->Func_4b19f0();
+                    }
+                    field_30 = 0;
+                }
+            }
+        }
+    }
+    Vfunc11(ped);
+    if (!ped->Func_546c10())
+        return field_8;
+    if (!gIk_ca21e0_68b.Func_635f30(ped)) {
+        float f = (float)((unsigned short)rand() * (1.0 / 32768.0));
+        if ((int)(f * 100.0) > 0x5f) {
+            float time = (float)RandomRange_68b(3000, 5000);
+            CPed* m = field_c->membership.Func_6120c0(RandomRange_68b(0, 8));
+            if (m && m != ped)
+                gIk_ca21e0_68b.Func_636750("TaskGangLeader", ped, m, (int)time, 5, 0, 1, 0.15f, 500, 3, 0);
+        }
+    }
+    if (!field_34 || ped->field_534 >= 6)
+        return field_8;
+    CEntity* held = (CEntity*)((CPedHeld_68b*)ped)->Func_5fc010();
+    if (!held) {
+        if (((CPedHeld_68b*)ped)->Func_5fc190() || ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(4))
+            return field_8;
+        int r = RandomRange_68b(0, 500);
+        CTask* t;
+        if ((unsigned)(r - 0x33) <= 4) {
+            void* m = CTask::operator new(0x20);
+            t = m ? (CTask*)((CTaskInit_68b*)m)->Func_639f80(0x34, Func_686dd0_68b(ped, 0), 4.0f, 0) : 0;
+        } else if (r == 100) {
+            void* m = CTask::operator new(0x18);
+            t = m ? (CTask*)((CTaskInit_68b*)m)->Func_63a990(-1, 4.0f) : 0;
+        } else
+            return field_8;
+        ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t, 4);
+        return field_8;
+    }
+    void* a12b = Func_4e07c0_68b(ped->m_rwObject, 0x12b);
+    char* a12c = (char*)Func_4e07c0_68b(ped->m_rwObject, 0x12c);
+    void* a12d = Func_4e07c0_68b(ped->m_rwObject, 0x12d);
+    char* a12e = (char*)Func_4e07c0_68b(ped->m_rwObject, 0x12e);
+    if (a12b || a12c || a12d || a12e) {
+        if (gIk_ca21e0_68b.Func_635f30(ped))
+            gIk_ca21e0_68b.Func_636020(ped, 0xfa);
+        ped->field_474 |= 0x400000;
+        if (((a12c && *(float*)(a12c + 0x20) < g_8a1e20_68f) || (a12e && *(float*)(a12e + 0x20) < g_8a1e20_68f)) && !field_30) {
+            field_28 = gTimeMs_68a;
+            field_2c = 0xa8c;
+            field_30 = 1;
+        }
+    }
+    short model = *(short*)((char*)held + 0x22);
+    if (model == (short)gModelId_93ffb0_68b)
+        ped->Func_60bd00(0x17, 0, 0.2f, 0, 0, 0);
+    else if (model == (short)gModelId_93ffb4_68b)
+        ped->Func_60bd00(200, 0, 0.2f, 0, 0, 0);
+    if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x4bb))
+        return field_8;
+    if (RandomRange_68b(0, 500) != 200) {
+        if (RandomRange_68b(0, 100) == 0x32) {
+            CTask* f = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x133);
+            if (f)
+                ((CFacial_68b*)f)->Func_6bf910(Func_686dd0_68b(ped, held), 0x34);
+        }
+        return field_8;
+    }
+    if (a12b || a12c || a12d || a12e)
+        return field_8;
+    CPed* partner = Func_687150_68b(ped, field_c);
+    if (!partner || ((CPedHeld_68b*)partner)->Func_5fc010()
+        || *(int*)((char*)partner + 0x5a0 + *(char*)((char*)partner + 0x718) * 0x1c))
+        return field_8;
+    if (model == (short)gModelId_93ffb0_68b)
+        partner->Func_60bd00(0x18, 0, 1.0f, 0, 0, 0);
+    else if (model == (short)gModelId_93ffb4_68b)
+        partner->Func_60bd00(0xc9, 0, 1.0f, 0, 0, 0);
+    CEventPassObject ev(ped, false);
+    ((CEventGroup_68b*)((char*)partner->m_intelligence + 0x68))->Add(&ev, 0);
+    void* m = CTask::operator new(0x30);
+    return m ? (CTask*)((CTaskInit_68b*)m)->Func_689a60(partner, 1) : 0;
+}
 
 // 0x68d1b0 target: ??_GCTaskSimpleDoHandSignal@@UAEPAXI@Z
 
@@ -574,6 +738,64 @@ tail:
         }
     }
     return result;
+}
+
+// ---- 0x68f230 CTaskComplexGangFollower::Vfunc8 (next subtask)
+struct CWanderGangInit_68f { void* Func_699640(int a, unsigned char dir, int time, bool b, float r); }; // 0x699640 CTaskComplexWanderGang (0x38)
+struct CSignalAtPedInit_68f { void* Func_689290(CReferenced* o, int a, int b); };                    // 0x689290 CTaskComplexSignalAtPed (0x18)
+extern float g_8bae28_68f;  // 0x8bae28 0.5
+extern float g_8a1e10_68f;  // 0x8a1e10 0.3
+// no leader: none; a leaving member (bit 1) at task 0x4ba leaves the group and wanders (slot 4);
+// too long out of range (+0x274 > 30) or the leader at walk (0x38b while its state < 4): stand
+// (the player leader gets speech 0x5a); after a stand / 0x1aa: a signal at the leader (bit 1), a
+// look at a member (1 in 30) or a pause; drive (0x2c5): the first subtask again; bit 2: seek the
+// leader at the offset; else stand
+// 0x68f230
+void* CTaskComplexGangFollower::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!field_10) {
+        ped->field_478 &= ~0x10000u;
+        return 0;
+    }
+    bool far = *(int*)((char*)ped->m_intelligence + 0x274) > g_8b764c_68f;
+    if (bit1 && field_8->GetTaskType() == 0x4ba) {
+        field_c->membership.Func_616d30(ped);
+        void* m = CTask::operator new(0x38);
+        CTask* t = m ? (CTask*)((CWanderGangInit_68f*)m)->Func_699640(4, (unsigned char)RandomRange_68b(0, 8), 30000, 1, g_8bae28_68f) : 0;
+        ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
+        ped->field_478 &= ~0x10000u;
+        return 0;
+    }
+    if (!far && !(field_8->GetTaskType() == 0x38b && ((CPed*)field_10)->field_534 < 4)) {
+        if (field_8->GetTaskType() == 0xcb || field_8->GetTaskType() == 0x1aa) {
+            if (bit1) {
+                void* m = CTask::operator new(0x18);
+                return m ? (CTask*)((CSignalAtPedInit_68f*)m)->Func_689290(field_10, -1, 0) : 0;
+            }
+            if (RandomRange_68b(0, 0x1e) == 0x14) {
+                CPed* o = field_c->membership.Func_6120c0(RandomRange_68b(0, field_c->membership.CountMembers()));
+                if (o == ped)
+                    o = field_c->membership.leader;
+                if (o) {
+                    void* m = CTask::operator new(0x28);
+                    return m ? (CTask*)new (m) CLookAtInit_68d(o, g_8badf4, g_8badf8) : 0;
+                }
+            }
+            return new CTaskSimplePause(0x32);
+        }
+        if (field_8->GetTaskType() == 0x2c5)
+            return Vfunc9(ped);
+        if (bit2) {
+            CTaskComplexSeekEntityXY_68a* t = new CTaskComplexSeekEntityXY_68a((CEntity*)field_10, 50000, 1000, g_8a1e20_68f, g_8a2240_68f, g_8a1f38_68f, 0, 0);
+            t->calc.offset = field_20;
+            t->flags |= 8;
+            t->moveState = 7;
+            return t;
+        }
+    } else if (field_10 && ((CPed*)field_10)->IsPlayer())
+        ped->Func_60bd00(0x5a, 0, g_8a1e10_68f, 0, 0, 0);
+    void* m = CTask::operator new(0x20);
+    return m ? (CTask*)new (m) CStandStillInit_68d(500, 0, 0, g_8a251c_68a) : 0;
 }
 
 // the first subtask: none without a leader; drive along in the leader's car, leave another car,

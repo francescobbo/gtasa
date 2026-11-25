@@ -485,6 +485,48 @@ void CColTrianglePlane_41c::Set(const char* verts, const char* tri_) {
         axis = n.y <= 0.0f ? 3 : 2;
 }
 
+extern char* gPathNodes_41c7[];  // 0x9e7294
+extern char* gNaviNodes_41c7[];  // 0x9e73b4 (0xe each: x, y shorts (1/8), direction chars +8 / +9 (1/100))
+extern unsigned gTimeInMs_41c7;  // 0xc0fd74
+struct CCarPathLink_41c7 { float OneWayLaneOffset(); }; // 0x451470
+float PathLengthEstimate_41c7(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
+struct CAutoPilot_41c7 { void ModifySpeed(float s); }; // 0x41c7d0
+// a new cruise speed (+0x38, at least 0.01) keeps the progress along the current link: the link time (+0x10)
+// is recomputed from the lane positions on the two navi nodes (+0x14 / +0x16) and the start (+0xc) moved
+// 0x41c7d0
+void CAutoPilot_41c7::ModifySpeed(float s) {
+    char* a = (char*)this;
+    if (s <= 0.0099999998f)
+        s = 0.0099999998f;
+    float progress = (float)(unsigned)(gTimeInMs_41c7 - *(unsigned*)(a + 0xc)) / (float)*(int*)(a + 0x10);
+    unsigned short n1a = *(unsigned short*)(a + 0x14);
+    *(float*)(a + 0x38) = s;
+    if (!gPathNodes_41c7[n1a >> 10])
+        return;
+    unsigned short n2a = *(unsigned short*)(a + 0x16);
+    if (!gPathNodes_41c7[n2a >> 10])
+        return;
+    char* n1 = gNaviNodes_41c7[n1a >> 10] + (n1a & 0x3ff) * 0xe;
+    char* n2 = gNaviNodes_41c7[n2a >> 10] + (n2a & 0x3ff) * 0xe;
+    float k = (float)0.009999999776482582;
+    float d1x = (signed char)n1[8] * k * (signed char)a[0x25], d1y = (signed char)n1[9] * k * (signed char)a[0x25];
+    float d2x = (signed char)n2[8] * k * (signed char)a[0x26], d2y = (signed char)a[0x26] * (signed char)n2[9] * k;
+    float l1 = (float)(((signed char)a[0x27] + ((CCarPathLink_41c7*)n1)->OneWayLaneOffset()) * 5.400000095367432);
+    float l2 = (float)(((signed char)a[0x28] + ((CCarPathLink_41c7*)n2)->OneWayLaneOffset()) * 5.400000095367432);
+    float p2[3], p1[3];
+    p2[0] = l2 * d2y + (float)(*(short*)n2 * 0.125);
+    p2[1] = (float)(*(short*)(n2 + 2) * 0.125) - d2x * l2;
+    p2[2] = 0.0f;
+    p1[0] = l1 * d1y + (float)(*(short*)n1 * 0.125);
+    p1[1] = (float)(*(short*)(n1 + 2) * 0.125) - d1x * l1;
+    p1[2] = 0.0f;
+    float len = PathLengthEstimate_41c7(p1, p2, (signed char)a[0x25] * (signed char)n1[8] * k, (signed char)n1[9] * k * (signed char)a[0x25],
+                                       (signed char)n2[8] * k * (signed char)a[0x26], (signed char)n2[9] * k * (signed char)a[0x26]);
+    int t = (int)(1000.0 / *(float*)(a + 0x38) * len);
+    *(int*)(a + 0x10) = t;
+    *(int*)(a + 0xc) = (int)((float)gTimeInMs_41c7 - (float)t * progress);
+}
+
 // empty in the shipped game
 // 0x41cac0
 void Func_41cac0() {}
@@ -1244,6 +1286,20 @@ int CShortPair_421::IsLess(const CShortPair_421* o) {
     return 1;
 }
 
+struct CPathNode_421 {
+    char pad[8];
+    short x, y, z; // +0x8
+    CVector GetPos();
+};
+// 0x421b80
+CVector CPathNode_421::GetPos() {
+    CVector v;
+    v.x = x * 0.125;
+    v.y = y * 0.125;
+    v.z = z * 0.125;
+    return v;
+}
+
 // the pair as a position (1/8 units), z 0
 // 0x421bd0
 CVector* CShortPair_421::ToVector(CVector* out) {
@@ -1262,7 +1318,7 @@ void CPlaceable::SetPosn(float x, float y, float z) {
 }
 
 struct CCamera_421 { bool IsSphereVisible(const CVector* c, float r, const void* m); bool IsSphereVisibleEither(const CVector* c, float r); }; // 0x421df0, 0x421f00 (the camera at 0xbfc448)
-void RwV3dTransformPoints_421(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
+void* RwV3dTransformPoints_421(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
 extern float gClipNear_ccef28, gClipFar_ccef2c; // 0xccef28, 0xccef2c: y range of the view
 // the sphere (centre in world, transformed by the rw matrix into view space) is inside the view
 // frustum: y range, then the four side planes (normals at +0xb24.. of the camera)

@@ -6,29 +6,29 @@
 004063e0 004071e0     40  wip   streaming/unit_4063e0.cpp  (16 annotated) file handles, streaming reads; start: high objmap boundary; trace: 4 hit, not ours
 004071e0 0040ff50    145  wip   streaming/unit_4071e0.cpp  (74 annotated) model streaming; start: low objmap boundary; trace: 39 hit, not ours
 0040ff50 00419b40    113  wip   collision/unit_40ff50.cpp  (55 annotated) collision helpers; start: low objmap boundary (behaviour agrees); trace: 55 hit, not ours
-00419b40 0041b0e0     48  wip   collision/unit_419b40.cpp  (26 annotated) col plugin, col model; start: medium objmap boundary; trace: 13 hit, not ours
-0041b0e0 00422040    135  wip   collision/unit_41b0e0.cpp  (70 annotated) collision store + global col models; start: low (objmap 0x41b0f0, moved to FindColSlot 0x41b0e0); tail 0x41cac0- probably more objects; trace: 32 hit, not ours
+00419b40 0041b0e0     48  wip   collision/unit_419b40.cpp  (32 annotated) col plugin, col model; start: medium objmap boundary; trace: 13 hit, not ours
+0041b0e0 00422040    135  wip   collision/unit_41b0e0.cpp  (73 annotated) collision store + global col models; start: low (objmap 0x41b0f0, moved to FindColSlot 0x41b0e0); tail 0x41cac0- probably more objects; trace: 32 hit, not ours
 00422040 004221c6     15  class CEventAcquaintancePedHate  CEventAcquaintancePedHate,CEventEditableResponse
 004221c6 00422340      6  ?     unit_4221c6
 00422340 00422467      9  wip   tasks/unit_422340.cpp  (9 annotated) CTaskComplex,CTaskComplexLeaveAnyCar
 00422467 004224e0      1  wip   unit_422467.cpp  (1 annotated) objmap: 0x422340-0x4224e0 is one object (may belong to tasks/unit_422340.cpp); trace: 0 hit, not ours
-004224e0 00427520     48  wip   unit_4224e0.cpp  (24 annotated) start: low objmap boundary (private refs 129/6); trace: 21 hit, not ours
-00427520 00439140     72  wip   unit_427520.cpp  (6 annotated) start: low objmap boundary (cut by affinity); trace: 33 hit, not ours
+004224e0 00427520     48  wip   unit_4224e0.cpp  (30 annotated) start: low objmap boundary (private refs 129/6); trace: 21 hit, not ours
+00427520 00439140     72  wip   unit_427520.cpp  (18 annotated) start: low objmap boundary (cut by affinity); trace: 33 hit, not ours
 00439140 0043c620     29  wip   unit_439140.cpp  (7 annotated) start: low objmap boundary (cut by affinity); trace: 4 hit, not ours
-0043c620 0043f700     31  wip   unit_43c620.cpp  (11 annotated) start: low objmap boundary (cut by affinity); trace: 17 hit, not ours
-0043f700 00440b90     27  wip   unit_43f700.cpp  (16 annotated) start: low objmap boundary; trace: 2 hit, not ours
+0043c620 0043f700     31  wip   unit_43c620.cpp  (19 annotated) start: low objmap boundary (cut by affinity); trace: 17 hit, not ours
+0043f700 00440b90     27  wip   unit_43f700.cpp  (18 annotated) start: low objmap boundary; trace: 2 hit, not ours
 00440b90 004437ab     65  class CEventLeaderEntryExit  CEventLeaderEntryExit,CTaskSimple,CTaskSimpleUninterruptable
-004437ab 00443e60      8  wip   unit_4437ab.cpp  (5 annotated) end: low objmap boundary; trace: 2 hit, not ours
-00443e60 0044a000     72  wip   unit_443e60.cpp  (30 annotated) game-logic state; start: low objmap boundary (behaviour agrees); trace: 15 hit, not ours
-0044a000 00458e20    204  wip   unit_44a000.cpp  (78 annotated) garages then path nodes (likely 2+ objects); start: low objmap boundary (behaviour agrees); trace: 55 hit, not ours
+004437ab 00443e60      8  wip   unit_4437ab.cpp  (6 annotated) end: low objmap boundary; trace: 2 hit, not ours
+00443e60 0044a000     72  wip   unit_443e60.cpp  (38 annotated) game-logic state; start: low objmap boundary (behaviour agrees); trace: 15 hit, not ours
+0044a000 00458e20    204  wip   unit_44a000.cpp  (98 annotated) garages then path nodes (likely 2+ objects); start: low objmap boundary (behaviour agrees); trace: 55 hit, not ours
 00458e20 0045f3e0     82  wip   unit_458e20.cpp  (33 annotated) pickups, car recordings; start: low objmap boundary (after the path-node accessors); trace: 24 hit, not ours
-0045f3e0 00464ef0     70  wip   unit_45f3e0.cpp  (23 annotated) start: medium objmap boundary; trace: 11 hit, not ours
+0045f3e0 00464ef0     70  wip   unit_45f3e0.cpp  (24 annotated) start: medium objmap boundary; trace: 11 hit, not ours
 00464ef0 00465600     10  wip   unit_464ef0.cpp  (7 annotated) start: high objmap boundary; trace: 2 hit, not ours
 00465600 00466292     12  wip   tasks/unit_465600.cpp  (4 annotated) CTaskComplexWanderCop
 00466292 00468550     50  ?     unit_466292
 00468550 0046ad39     54  class CTaskSimpleFinishBrain  CTaskSimpleFinishBrain
 0046ad39 0046f3a0     19  ?     unit_46ad39
-0046f3a0 004724f0     67  wip   tasks/unit_46f3a0.cpp  (36 annotated) CEntitySeekPosCalculator,CEntitySeekPosCalculatorStandard,CTaskComplexClimb,CTaskSimpleCarDriveTimed,CTaskSimpleSetCharDecisionMaker
+0046f3a0 004724f0     67  wip   tasks/unit_46f3a0.cpp  (41 annotated) CEntitySeekPosCalculator,CEntitySeekPosCalculatorStandard,CTaskComplexClimb,CTaskSimpleCarDriveTimed,CTaskSimpleSetCharDecisionMaker
 004724f0 004747b0      4  ?     unit_4724f0
 004747b0 004756df      4  class ::::VCEntitySeekPosCalculatorStandard::?$CTaskComplexSeekEntity  ::::VCEntitySeekPosCalculatorStandard::?$CTaskComplexSeekEntity
 004756df 00479eb0     45  ?     unit_4756df
@@ -39,7 +39,7 @@
 004986a0 0049ccaf     46  wip   tasks/unit_4986a0.cpp  (14 annotated) ::::VCEntitySeekPosCalculatorRadiusAngleOffset::?$CTaskComplexSeekEntity,CEntitySeekPosCalculatorRadiusAngleOffset,CTaskComplexDiveFromAttachedEntityAndGetUp,CTaskSimpleTogglePedThreatScanner
 0049ccaf 0049f280     19  ?     unit_49ccaf
 0049f280 0049f47b      5  class CTaskComplexBeCop  CTaskComplexBeCop
-0049f47b 004a81e0    148  ?     unit_49f47b
+0049f47b 004a81e0    148  wip   unit_49f47b.cpp  shop data, traffic lights, stunt jumps, the FX front end 0xb125e0 (0x49f9e0 cases stubbed)
 004a81e0 004ab0fb     19  wip   unit_4a81e0.cpp  FxEmitterBP_c,FxEmitter_c (include/Fx.h); particle update/draw stubbed
 004ab0fb 004ab5d0     33  ?     unit_4ab0fb
 004ab5d0 004af03d    165  wip   unit_4ab5d0.cpp  (66 annotated; FxInfo_c family: ctors, Load slots)
@@ -79,7 +79,7 @@
 004e1ae0 004e20f2     16  class CAEAudioChannel  CAEAudioChannel [src/audio/AEAudioChannel.cpp]
 004e20f2 004e4ae0     87  ?     unit_4e20f2 [src/audio/unit_4e20f2.cpp]
 004e4ae0 004e4c3b      1  class CAECollisionAudioEntity  CAECollisionAudioEntity
-004e4c3b 004e6b10     ?  ?     unit_4e4c3b
+004e4c3b 004e6b10     ?  wip   unit_4e4c3b.cpp  (15 annotated; audio bring-up, behavioural: collision audio 0x4e6280 report, 0x4e50a0 slot lookup, 0x4e5250 new entry, 0x4e5940 one-shot, 0x4e5c00 / 0x4e4d10 scrape)
 004e6b10 004e7140     34  done  audio/AEDataStream.cpp  CAEDataStream  (34/34; COM Seek via zero aggregate; +global init 0x899ed0/dtor 0x89d570)
 004e7140 004e7520      ?  ?     unit_4e7140  (0x4e7140 `lea eax,[ecx+0x24]; ret` unreferenced, owner unknown)
 004e7520 004e7668      1  class CAEDoorAudioEntity  CAEDoorAudioEntity
@@ -91,7 +91,7 @@
 004e9a90 004e9ad7      1  class CAEGlobalWeaponAudioEntity  CAEGlobalWeaponAudioEntity
 004e9ad7 004ebea0     39  ?     unit_4e9ad7 [src/audio/unit_4e9ad7.cpp]
 004ebea0 004ec0a8      1  class CAEPedAudioEntity  CAEPedAudioEntity
-004ec0a8 004ee340     27  ?     unit_4ec0a8
+004ec0a8 004ee340     27  wip   unit_4ec0a8.cpp  (21 annotated; audio bring-up, behavioural: CAEPedAudioEntity 0x4ec0d0 Terminate (MATCH), footsteps 0x4ec150 / 0x4ec590 / 0x4ec6a0, 0x4ed480, 0x4ed570, event switch 0x4ed9e0, wind loop 0x4ed8d0 / 0x4edce0; 0x4ec820, 0x4ecaa0, 0x4ed120 declared only)
 004ee340 004f1760     64  class CAEPedSpeechAudioEntity  CAEPedSpeechAudioEntity,CAEPedlessSpeechAudioEntity [src/audio/AEPedSpeechAudioEntity.cpp]
 004f1760 004f2820     18  ?     unit_4f1760
 004f2820 004f28bf      1  class CAEPoliceScannerAudioEntity  CAEPoliceScannerAudioEntity

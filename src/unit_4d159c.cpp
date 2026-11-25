@@ -3,7 +3,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 extern int g_bc5dc8; // 0xbc5dc8
 extern int g_bc5dcc; // 0xbc5dcc
-void Func_828060(int); // 0x828060
+int Func_828060(int); // 0x828060
 extern int g_bc5ddc; // 0xbc5ddc
 void Func_827d10(int); // 0x827d10
 

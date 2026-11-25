@@ -5,6 +5,7 @@
 // (void where no trivial override shows one). Args are `int` placeholders. No fields known yet.
 
 class CPed;
+class CEntity;
 
 // fields: only the sizes and what the CPed ctor (0x6044a0) and 0x4efed0 store; the members at +0x8 are
 // probably a 0x74-byte sound (the sound manager's records are 0x74), not typed yet
@@ -39,6 +40,15 @@ public:
 class CAEWeaponAudioEntity : public CAEAudioEntity { // vtable 0x8ad83c
 public:
     virtual void Vfunc0(int a0, int a1); // 0x5101a0
+    // the gunshot sounds (audioV): e the shooter, sfx -1 for none, ev also the frontend volume index
+    void Func_50ea70(int a, int ev);                                                   // 0x50ea70
+    void Func_50f280(CEntity* e, short sfx1, short sfx2, short sfx3, short sfx4, short sfx5, int ev,
+                     float vol, float speed, float speed2);                            // 0x50f280
+    void Func_50fa40(CEntity* e, short sfx1, short sfx2, int ev, float vol, float speed); // 0x50fa40
+    void Func_50fc10(CEntity* e, short sfx, int ev, float vol, float speed, int a5);   // 0x50fc10
+    void Func_50fcf0(CEntity* e, int ev, float vol);                                   // 0x50fcf0
+    void Func_50fdd0(CEntity* e, int ev);                                              // 0x50fdd0
+    void Func_510610(int weapon, CEntity* e, int ev);                                  // 0x510610 (by weapon type)
     short field_7c;   // +0x7c
     char field_7e;    // +0x7e
     char pad_7f;
@@ -93,6 +103,19 @@ public:
     }
     void Initialise(CPed* ped); // 0x4ebb80 (sets m_ped at +0x94)
     virtual void Vfunc0(int sound, int playPos); // 0x4ebea0 sound update callback
+    // unit_4ec0a8.cpp; the one-shot sounds are built in the base's sound at +0x8
+    void Terminate();                                                             // 0x4ec0d0
+    void Func_4ec150(int ev, float vol, float speed, unsigned char surface);      // 0x4ec150 (footstep, by surface)
+    void Func_4ec590(int ev, float vol, float speed);                             // 0x4ec590
+    void Func_4ec6a0(int ev);                                                     // 0x4ec6a0 (by surface)
+    void Func_4ec820(int ev, int a, int b);                                       // 0x4ec820
+    void Func_4ecaa0(int ev, int e, int a, float vol, int b);                     // 0x4ecaa0
+    void Func_4ed120(int ev);                                                     // 0x4ed120
+    void Func_4ed480(int ev);                                                     // 0x4ed480
+    void Func_4ed570(int ev);                                                     // 0x4ed570
+    void Func_4ed8d0(float vol, float speed);                                     // 0x4ed8d0 (the wind loop)
+    void Func_4ed9e0(int ev, float a, float b, int c, int d, int f, int g);       // 0x4ed9e0 (event dispatch)
+    void Func_4edce0();                                                           // 0x4edce0 (wind loop volume, per frame)
     char field_7c;    // +0x7c
     char pad_7d[0x94 - 0x7d];
     int field_94;     // +0x94 the ped (0x4ebb80)
@@ -123,7 +146,7 @@ public:
     float Func_500ed0(float a, float b);        // 0x500ed0
     void Func_500fa0(unsigned short a);         // 0x500fa0
     void Func_5010c0(short sfx, float speed, float vol); // 0x5010c0
-    float Func_501900(CVehicle* v, int wheelState, int a, void* transmission, float speed); // 0x501900
+    float Func_501900(CVehicle* v, int wheelState, float skid, void* transmission, float speed); // 0x501900
     float Func_501a40(CVehicle* v, int wheelState, void* transmission, float speed);        // 0x501a40
     void Func_501c80(char* out, char* params);  // 0x501c80
     void Func_501d40(char* a, char* b, char* params); // 0x501d40
@@ -148,18 +171,40 @@ public:
     void Func_50da40(CVehicle* v);              // 0x50da40 the vehicle's sounds by its type (+0x80)
     void Func_50de40();                         // 0x50de40 the per-frame service
     void Func_504a80(char* params); // 0x504a80
+    void Func_504470(short sfx, float speed, float vol); // 0x504470
     void Func_505d50(char* params); // 0x505d50
+    void Func_505b20(short idx, short bankSlot, short sfx, float speed, float vol); // 0x505b20
     void Func_506080(char* params); // 0x506080
+    void Func_505e50(short idx, short bankSlot, short sfx, float speed, float vol); // 0x505e50
     void Func_5077b0(char* params); // 0x5077b0
     void Func_50b990(char* params); // 0x50b990
+    float Func_501b40(float x); // 0x501b40
+    void Func_5053b0(short idx, short bankSlot, short sfx, float vol, float speed); // 0x5053b0
     void Func_50bc10(char* params); // 0x50bc10
     void Func_50bf60(char* params); // 0x50bf60
+    void Func_500a70(char* params); // 0x500a70
     void Func_50c2b0(char* params); // 0x50c2b0
     void Func_50c650(char* params); // 0x50c650
     void Func_50c8b0(char* params); // 0x50c8b0
     void Func_50d6d0(char* params); // 0x50d6d0
+    void Func_5066d0(char* params); // 0x5066d0
+    void Func_506430(char* params); // 0x506430
+    void Func_50c9b0(char* params); // 0x50c9b0
+    void Func_50cb40(char* params); // 0x50cb40
+    void Func_50ce50(char* params); // 0x50ce50
     void Func_50d880(char* params); // 0x50d880
+    void Func_50af40(char* params); // 0x50af40
+    void Func_50b3e0(char* params); // 0x50b3e0
+    void Func_50d220(char* params); // 0x50d220
+    void Func_508d40(char* params); // 0x508d40
+    void Func_50d550(char* params); // 0x50d550
+    void Func_5093f0(char* params); // 0x5093f0
+    void Func_509b30(char* params); // 0x509b30
+    void Func_509fd0(char* params); // 0x509fd0
+    void Func_50a9e0(char* params); // 0x50a9e0
+    void Func_50a500(char* params); // 0x50a500
     void Func_5010f0(); // 0x5010f0
+    static short Func_500770(short bank); // 0x500770 (RequestBankSlot, freeing a used slot when none is free)
     void Func_5014f0(); // 0x5014f0
     void Func_501530(); // 0x501530
     void Func_501570(); // 0x501570

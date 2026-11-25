@@ -117,11 +117,16 @@ struct CPathFind_456 {
     bool Func_450ce0(char* node);                                          // 0x450ce0
     void FindNodePairClosestToCoors(float x, float y, float z, unsigned* first, unsigned* second, char a); // 0x455dc0
     float CalcRoadDensity(float x, float y); // 0x452b10
+    void DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes, short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode, float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water); // 0x455230
+    void ComputeRoute(int type, CVector* a, CVector* b, unsigned* aNode, int* route); // 0x4564e0
+    void UnLoadNodes(int area); // 0x4509e0
+    bool Func_4549a0(CVector pos, float radius); // 0x4549a0
     bool LinkFlag2_450d70(unsigned a, unsigned b); // 0x450d70
     bool LinkFlag1_4510d0(unsigned a, unsigned b); // 0x4510d0
     void FindNextNodeWandering(unsigned type, float x, float y, float z, unsigned* cur, unsigned* next, unsigned char heading, char* dir); // 0x4557c0
     bool GeneratePedCreationCoors(float px, float py, float minR, float maxR, float minOff, float maxOff, CVector* out, int* nodeA, int* nodeB, float* t, bool anyNodes, int cam); // 0x452280
-    void Func_455ef0(char* node, char** next1, char** next2, int off, int c); // 0x455ef0
+    void Func_455ef0(char* node, char** next1, char** next2, int off, int restore); // 0x455ef0
+    int  Func_454000(char* node); // 0x454000
     char* NodesOf(int area) { return *(char**)((char*)this + 0x804 + area * 4); }
     int& Count(int off, int area) { return *(int*)((char*)this + off + area * 4); }
 };
@@ -145,7 +150,8 @@ struct CGarage_44b {
     bool Func_44b420(char* storedCars);                       // 0x44b420
     bool Func_44b490(char* storedCars);                       // 0x44b490
     bool Func_44bf80(char* v);                                // 0x44bf80
-    bool Func_44c1b0(int a);                                  // 0x44c1b0
+    bool IsCarTooBig(char* v, float margin);                  // 0x44c100
+    bool Func_44c1b0(char* except);                           // 0x44c1b0
     void Func_44c2d0(char* v);                                // 0x44c2d0
     bool Func_44c590();                                       // 0x44c590
     int  Func_44c690(char* v);                                // 0x44c690
@@ -251,6 +257,59 @@ bool CGarage_44b::IsVehicleAccepted(char* v) {
 }
 
 struct CVehicle_44a8 { bool Func_70c4c0(); }; // 0x70c4c0
+extern char gMsg_44a6[];          // 0x9e3aa4
+extern unsigned gMsgStart_44a6;     // 0x9e3ab0
+extern unsigned gMsgEnd_44a6;       // 0x9e3aac
+extern int gMsgNum1_44a6;           // 0x9e3aa0
+extern int gMsgNum2_44a6;           // 0x9e3a9c
+extern unsigned gTimeInMs_44a6;     // 0xc0fd74
+extern int gScreenWidth_44a6, gScreenHeight_44a6; // 0xca3db0, 0xca3db4
+extern unsigned short gGxtBuf_44a6[]; // 0xca7c48
+struct CText_44a6 { unsigned short* Get(const char* key); }; // 0x6cda20
+extern CText_44a6 gText_44a6;       // 0x949960
+struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
+struct CHudColours_44a6 { CRGBA_72f340* GetRGBA(CRGBA_72f340* out, unsigned char i); }; // 0x59c7a0
+extern CHudColours_44a6 gHudColours_44a6; // 0xc3633c
+void FontSetScale_44a6(float w, float h); // 0x736c00
+void Font_736e80_44a6(int a);       // 0x736e80
+void Font_736e90_44a6(int a, int b); // 0x736e90
+void Font_736d80_44a6(float a);     // 0x736d80
+void Font_736ef0_44a6(int a);       // 0x736ef0
+void Font_736d30_44a6(int a);       // 0x736d30
+void FontSetColor_44a6(CRGBA_72f340 c); // 0x736ca0
+void Font_736e60_44a6(int a);       // 0x736e60
+void Font_736db0_44a6(CRGBA_72f340 c); // 0x736db0
+void InsertNumbersInString_44a6(const unsigned short* s, int a, int b, int c, int d, int e, int f, unsigned short* out); // 0x6cb9c0
+void FontPrintString_44a6(float x, float y, const unsigned short* s); // 0x738180
+// draws the current garage message (with up to two numbers) while it is due, else clears it
+// 0x44a660
+void PrintGarageMessages_44a660() {
+    if (gTimeInMs_44a6 < gMsgStart_44a6 || gTimeInMs_44a6 >= gMsgEnd_44a6) {
+        gMsg_44a6[0] = 0;
+        return;
+    }
+    FontSetScale_44a6((float)((float)gScreenWidth_44a6 / 640.0 * 0.5), (float)((float)gScreenHeight_44a6 / 448.0 * 1.399999976158142));
+    Font_736e80_44a6(1);
+    Font_736e90_44a6(0, 0);
+    Font_736d80_44a6((float)((float)gScreenWidth_44a6 - (float)gScreenWidth_44a6 / 640.0 * 230.0));
+    Font_736ef0_44a6(0);
+    Font_736d30_44a6(2);
+    CRGBA_72f340 c(0, 0, 0, 0);
+    FontSetColor_44a6(*gHudColours_44a6.GetRGBA(&c, 3));
+    Font_736e60_44a6(2);
+    Font_736db0_44a6(CRGBA_72f340(0, 0, 0, 0xff));
+    const unsigned short* s;
+    if (gMsgNum2_44a6 >= 0) {
+        InsertNumbersInString_44a6(gText_44a6.Get(gMsg_44a6), gMsgNum1_44a6, gMsgNum2_44a6, -1, -1, -1, -1, gGxtBuf_44a6);
+        s = gGxtBuf_44a6;
+    } else if (gMsgNum1_44a6 >= 0) {
+        InsertNumbersInString_44a6(gText_44a6.Get(gMsg_44a6), gMsgNum1_44a6, -1, -1, -1, -1, -1, gGxtBuf_44a6);
+        s = gGxtBuf_44a6;
+    } else
+        s = gText_44a6.Get(gMsg_44a6);
+    FontPrintString_44a6((float)(gScreenWidth_44a6 / 2), (float)((float)gScreenHeight_44a6 / 448.0 * 155.0), s);
+}
+
 // a respray garage takes the vehicle: not 0x70c4c0, not vehicle type 10 and not one of the models 0x197,
 // 0x1a0, 0x1af, 0x1b5 (and -2)
 // 0x44a890
@@ -296,6 +355,30 @@ void TiltDoor_44a8e0(CPlaceable* door, float f) {
     ((float*)MatrixOf_44a(door))[8] = at.x;
     ((float*)MatrixOf_44a(door))[9] = at.y;
     ((float*)MatrixOf_44a(door))[10] = at.z;
+}
+
+extern char     gGarageMsg_9e3aa4[]; // 0x9e3aa4 key
+extern unsigned gGarageMsgStart_9e3ab0; // 0x9e3ab0
+extern unsigned gGarageMsgEnd_9e3aac;   // 0x9e3aac
+extern int      gGarageMsgNum1_9e3aa0; // 0x9e3aa0
+extern int      gGarageMsgNum2_9e3a9c; // 0x9e3a9c
+extern unsigned gTimeInMs_44aa;     // 0xc0fd74
+// shows a garage message for time ms; the same message while it shows only keeps showing (restarted 500 ms
+// back once older than that)
+// 0x44aa80
+void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, short num2) {
+    unsigned now = gTimeInMs_44aa;
+    if (!strcmp(key, gGarageMsg_9e3aa4) && now >= gGarageMsgStart_9e3ab0 && now <= gGarageMsgEnd_9e3aac) {
+        if (now - gGarageMsgStart_9e3ab0 <= 500)
+            return;
+        gGarageMsgStart_9e3ab0 = now - 500;
+    } else {
+        strcpy(gGarageMsg_9e3aa4, key);
+        gGarageMsgStart_9e3ab0 = now;
+    }
+    gGarageMsgNum2_9e3a9c = num2;
+    gGarageMsgNum1_9e3aa0 = num1;
+    gGarageMsgEnd_9e3aac = gGarageMsgStart_9e3ab0 + time;
 }
 
 // 0x44ab80
@@ -361,8 +444,197 @@ float CGarage_44b::CalcDistToGarageRectangleSquared(float x, float y) {
     return dx * dx + dy * dy;
 }
 
-struct CStoredCar_44b { char* RestoreCar(); }; // 0x44ad30
+struct CStoredCar_44b { char* RestoreCar(); void StoreCar(char* v); }; // 0x44ad30, 0x44c810
 void WorldAdd_44b(void* e);                    // 0x57c410
+void  RequestModel_44ad(int id, int flags);    // 0x408b00
+void  RequestVehicleUpgrade_44ad(int id, int flags); // 0x409010
+bool  HasVehicleUpgradeLoaded_44ad(int id);    // 0x407a30
+extern char gStreamingInfo_44ad[][0x14];       // 0x95c8a0 (+0x10 load state)
+extern char g_916448_44ad, g_916449_44ad;      // 0x916448, 0x916449 (the next vehicle's colours)
+extern char* gModelInfos_44ad[];               // 0xb12818
+void* VehicleNew_44ad(unsigned size);          // 0x71d270
+struct CVehCtor_44ad {
+    char* Ctor_6fd7a0(int m, int c);     // 0x6fd7a0
+    char* Ctor_7032e0(int m, int c);     // 0x7032e0
+    char* Ctor_6f8a10(int m, int c);     // 0x6f8a10
+    char* Ctor_6fdb00(int m, int c);     // 0x6fdb00
+    char* Ctor_7054c0(int m, int c);     // 0x7054c0
+    char* Ctor_6f3a90(int m, int c);     // 0x6f3a90
+    char* Ctor_6ee0a0(int m, int c);     // 0x6ee0a0
+    char* Ctor_6ee540(int m, int c);     // 0x6ee540
+    char* Ctor_6def80(int m, int c, int a); // 0x6def80 (the default)
+};
+struct CVehicle_44ad { void Func_71d8c0(); void Func_70aa60(int a); }; // 0x71d8c0, 0x70aa60
+// a stored car back as a vehicle once its model and upgrades are loaded (else requested, 0 returned): type
+// by the model's vehicle type, position, forward, flags, upgrades and colours from the record
+// 0x44ad30
+char* CStoredCar_44b::RestoreCar() {
+    char* r = (char*)this;
+    RequestModel_44ad(*(unsigned short*)(r + 0x12), 8);
+    for (int i = 0; i < 15; i++) {
+        short u = *(short*)(r + 0x14 + i * 2);
+        if ((unsigned short)u != 0xffff)
+            RequestVehicleUpgrade_44ad(u, 0);
+    }
+    if (gStreamingInfo_44ad[*(unsigned short*)(r + 0x12)][0x10] != 1)
+        return 0;
+    for (int i = 0; i < 15; i++) {
+        short u = *(short*)(r + 0x14 + i * 2);
+        if ((unsigned short)u != 0xffff && !HasVehicleUpgradeLoaded_44ad(u))
+            return 0;
+    }
+    g_916449_44ad = r[0x38];
+    g_916448_44ad = r[0x37];
+    int model = *(unsigned short*)(r + 0x12);
+    void* m;
+    char* v;
+    switch (*(int*)(gModelInfos_44ad[model] + 0x3c)) {
+    case 1:
+        m = VehicleNew_44ad(0x99c);
+        v = m ? ((CVehCtor_44ad*)m)->Ctor_6fd7a0(model, 1) : 0;
+        break;
+    case 2:
+        m = VehicleNew_44ad(0x9bc);
+        v = m ? ((CVehCtor_44ad*)m)->Ctor_7032e0(model, 1) : 0;
+        break;
+    case 3:
+        m = VehicleNew_44ad(0xa18);
+        v = m ? ((CVehCtor_44ad*)m)->Ctor_6f8a10(model, 1) : 0;
+        break;
+    case 4:
+        m = VehicleNew_44ad(0xa04);
+        v = m ? ((CVehCtor_44ad*)m)->Ctor_6fdb00(model, 1) : 0;
+        break;
+    case 5:
+        m = VehicleNew_44ad(0x7e8);
+        v = m ? ((CVehCtor_44ad*)m)->Ctor_6f3a90(model, 1) : 0;
+        break;
+    case 9:
+        m = VehicleNew_44ad(0x814);
+        v = m ? ((CVehCtor_44ad*)m)->Ctor_6ee0a0(model, 1) : 0;
+        v[0x614] |= 0x10; // also through NULL, sic
+        break;
+    case 10:
+        m = VehicleNew_44ad(0x838);
+        v = m ? ((CVehCtor_44ad*)m)->Ctor_6ee540(model, 1) : 0;
+        v[0x614] |= 0x10;
+        break;
+    case 11:
+        m = VehicleNew_44ad(0x9f4);
+        v = m ? ((CVehCtor_44ad*)m)->Ctor_7054c0(model, 1) : 0;
+        break;
+    default:
+        m = VehicleNew_44ad(0x988);
+        v = m ? ((CVehCtor_44ad*)m)->Ctor_6def80(model, 1, 1) : 0;
+        break;
+    }
+    float px = *(float*)r, py = *(float*)(r + 4), pz = *(float*)(r + 8);
+    float* mat = *(float**)(v + 0x14);
+    if (mat) {
+        mat[12] = px;
+        (*(float**)(v + 0x14))[13] = py;
+        (*(float**)(v + 0x14))[14] = pz;
+    } else {
+        *(float*)(v + 4) = px;
+        *(float*)(v + 8) = py;
+        *(float*)(v + 0xc) = pz;
+    }
+    float fx = (float)((signed char)r[0x3c] / 100.0), fy = (float)((signed char)r[0x3d] / 100.0),
+          fz = (float)((signed char)r[0x3e] / 100.0);
+    (*(float**)(v + 0x14))[4] = fx;
+    (*(float**)(v + 0x14))[5] = fy;
+    (*(float**)(v + 0x14))[6] = fz;
+    (*(float**)(v + 0x14))[0] = fy;
+    (*(float**)(v + 0x14))[1] = -fx;
+    (*(float**)(v + 0x14))[2] = 0.0f;
+    v[0x36] = (v[0x36] & 7) | 0x20;
+    (*(float**)(v + 0x14))[8] = 0.0f;
+    (*(float**)(v + 0x14))[9] = 0.0f;
+    (*(float**)(v + 0x14))[10] = 1.0f;
+    *(int*)(v + 0x460) = 0;
+    v[0x1d2] = r[0x36];
+    v[0x428] &= 0x7f;
+    v[0x42a] |= 2;
+    *(int*)(v + 0x38c) = *(int*)(r + 0xc);
+    *(int*)(v + 0x4f8) = 1;
+    if (*(int*)(v + 0x590) == 0)
+        v[0x4a8] ^= (r[0x39] ^ v[0x4a8]) & 7;
+    unsigned char f = r[0x10];
+    if (f & 1)
+        *(unsigned*)(v + 0x40) |= 0x40000;
+    if (r[0x10] & 2)
+        *(unsigned*)(v + 0x40) |= 0x80000;
+    if (r[0x10] & 4)
+        *(unsigned*)(v + 0x40) |= 0x800000;
+    if (r[0x10] & 8)
+        *(unsigned*)(v + 0x40) |= 0x100000;
+    if (r[0x10] & 0x10)
+        *(unsigned*)(v + 0x40) |= 0x200000;
+    if (r[0x10] & 0x20) {
+        v[0x42e] |= 0x10;
+        v[0x1be] = 1;
+    }
+    if (r[0x10] & 0x40)
+        *(unsigned*)(v + 0x38c) |= 0x20000;
+    if (r[0x10] & 0x80)
+        *(unsigned*)(v + 0x38c) |= 0x80000;
+    for (int i = 0; i < 15; i++)
+        *(short*)(v + 0x43a + i * 2) = *(short*)(r + 0x14 + i * 2);
+    ((CVehicle_44ad*)v)->Func_71d8c0();
+    ((CVehicle_44ad*)v)->Func_70aa60((signed char)r[0x3a]);
+    v[0x428] &= 0xef;
+    v[0x48a] = r[0x3b];
+    v[0x434] = r[0x32];
+    v[0x435] = r[0x33];
+    v[0x436] = r[0x34];
+    v[0x42f] |= 4;
+    v[0x437] = r[0x35];
+    (void)f;
+    return v;
+}
+
+// lines the (up to 3) stored cars up across the garage: 4 m apart through the centre (0.5 m up) along the
+// first edge, facing along the other edge
+// 0x44b210
+void CGarage_44b::Func_44b210(char* sc) {
+    float* g = (float*)this;
+    float half = 0.5f;
+    CVector c;
+    c.x = g[0];
+    c.y = g[1];
+    c.z = (float)(g[2] + 0.5);
+    float l1 = g[8];
+    c.x = g[3] * l1 * half + c.x;
+    c.y = g[4] * l1 * half + c.y;
+    c.z = 0.0f * l1 * half + c.z;
+    float l2 = g[9];
+    c.x = g[5] * l2 * half + c.x;
+    c.y = g[6] * l2 * half + c.y;
+    c.z = l2 * 0.0f * half + c.z;
+    CVector d;
+    d.x = g[3];
+    d.y = g[4];
+    d.z = 0.0f;
+    d.Normalise();
+    float fx = d.y, fy = -d.x;
+    d.x = (float)(d.x * 4.0);
+    d.y = (float)(d.y * 4.0);
+    d.z = (float)(d.z * 4.0);
+    c.x = c.x - d.x;
+    c.y = c.y - d.y;
+    c.z = c.z - d.z;
+    for (int k = 0; k < 3 && *(short*)(sc + k * 0x40 + 0x12); k++) {
+        char* r = sc + k * 0x40;
+        float f = (float)k;
+        *(float*)r = f * d.x + c.x;
+        *(float*)(r + 4) = f * d.y + c.y;
+        *(float*)(r + 8) = f * d.z + c.z;
+        r[0x3c] = (char)(int)(fx * 100.0);
+        r[0x3d] = (char)(int)(fy * 100.0);
+        r[0x3e] = (char)(int)(0.0f * 100.0);
+    }
+}
+
 // the stored cars (4 records of 0x40; model short at +0x12) are put back into the world; true when none is
 // left
 // 0x44b420
@@ -379,6 +651,32 @@ bool CGarage_44b::Func_44b420(char* sc) {
         *(short*)(r + 0x12) = 0;
     }
     for (int i = 0; i < 4; i++)
+        if (*(short*)(sc + i * 0x40 + 0x12))
+            return false;
+    return true;
+}
+
+struct CVehicle_44b4 { void Func_6ddb50(); void Func_6edb00(); }; // 0x6ddb50 (type 0), 0x6edb00 (type 9)
+// the three stored cars (0x40 each) back into the world, flagged (+0x42d bit 0x20) and set down; true when
+// none is left
+// 0x44b490
+bool CGarage_44b::Func_44b490(char* sc) {
+    for (int i = 0; i < 3; i++) {
+        char* r = sc + i * 0x40;
+        if (!*(short*)(r + 0x12))
+            continue;
+        char* v = ((CStoredCar_44b*)r)->RestoreCar();
+        if (!v)
+            continue;
+        v[0x42d] |= 0x20;
+        WorldAdd_44b(v);
+        if (*(int*)(v + 0x594) == 0)
+            ((CVehicle_44b4*)v)->Func_6ddb50();
+        else if (*(int*)(v + 0x594) == 9)
+            ((CVehicle_44b4*)v)->Func_6edb00();
+        *(short*)(r + 0x12) = 0;
+    }
+    for (int i = 0; i < 3; i++)
         if (*(short*)(sc + i * 0x40 + 0x12))
             return false;
     return true;
@@ -433,6 +731,29 @@ bool CGarage_44b::IsPointInsideGarage(float x, float y, float z, float margin) {
 
 struct CModelInfo_44b { virtual void v0(); virtual char* AsAtomic(); };
 extern CModelInfo_44b* gModelInfos_44b[20000]; // 0xb12818
+extern CGarage_44b gGarages_44b7[50]; // 0x9e3ac0
+// p inside a garage of one of the car storing / tuning types
+// 0x44b7e0
+bool IsPointInsideAnyStorageGarage_44b7e0(const CVector* p) {
+    for (int i = 0; i < 50; i++) {
+        float* g = (float*)&gGarages_44b7[i];
+        switch (((unsigned char*)g)[0x4c]) {
+        case 0x10: case 0x11: case 0x12: case 0x18: case 0x19: case 0x1a: case 0x1b: case 0x1c: case 0x1d:
+        case 0x1e: case 0x1f: case 0x20: case 0x27: case 0x28: case 0x29: case 0x2a: case 0x2d:
+            if (g[2] <= p->z && g[7] >= p->z) {
+                float a = g[4] * (p->y - g[1]) + g[3] * (p->x - g[0]);
+                if (a >= 0.0f && g[8] >= a) {
+                    float b = (p->x - g[0]) * g[5] + g[6] * (p->y - g[1]);
+                    if (b >= 0.0f && g[9] >= b)
+                        return true;
+                }
+            }
+            break;
+        }
+    }
+    return false;
+}
+
 // the stored-cars slot of a garage type (0 for types without one)
 // 0x44b9c0
 int StoredCarsIndex_44b9c0(int type) {
@@ -562,6 +883,136 @@ bool CGarage_44b::IsPlayerOutsideGarage(float margin) {
 
 struct CPool_44c { char* objects; signed char* flags; int size; };
 extern CPool_44c* gVehiclePool_44c;  // 0xc018ac
+extern char* gModelInfos_44bf[]; // 0xb12818
+// the entity's bounding sphere reaches the garage's box (+0x28 / +0x2c x, +0x30 / +0x34 y, +8 / +0x1c z)
+// and one of its col spheres is inside the garage
+// 0x44bf80
+bool CGarage_44b::Func_44bf80(char* v) {
+    float* g = (float*)this;
+    float r = *(float*)(*(char**)(gModelInfos_44bf[*(short*)(v + 0x22)] + 0x14) + 0x24);
+    CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+    if (p->x < g[10] - r || g[11] + r < p->x || g[12] - r > p->y || g[13] + r < p->y || g[2] - r > p->z
+        || p->z > g[7] + r)
+        return false;
+    char* data = *(char**)(((CEntityCol_44b*)v)->GetColModel() + 0x2c);
+    for (int i = 0; i < *(short*)data; i++) {
+        char* s = *(char**)(data + 8) + i * 0x14;
+        CPlaceable* e = (CPlaceable*)v;
+        if (!e->m_matrix) {
+            e->AllocateMatrix();
+            e->m_placement.UpdateMatrix((CMatrix*)e->m_matrix);
+        }
+        CVector t;
+        CVector* c = Func_5b3320(&t, (CMatrix*)e->m_matrix, (CVector*)s);
+        if (IsPointInsideGarage(c->x, c->y, c->z, *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc)))
+            return true;
+    }
+    return false;
+}
+
+// a col sphere of the vehicle (radius + margin) is not inside the garage
+// 0x44c100
+bool CGarage_44b::IsCarTooBig(char* v, float margin) {
+    char* data = *(char**)(((CEntityCol_44b*)v)->GetColModel() + 0x2c);
+    for (int i = 0; i < *(short*)data; i++) {
+        char* s = *(char**)(data + 8) + i * 0x14;
+        CPlaceable* e = (CPlaceable*)v;
+        if (!e->m_matrix) {
+            e->AllocateMatrix();
+            e->m_placement.UpdateMatrix((CMatrix*)e->m_matrix);
+        }
+        CVector t;
+        CVector* c = Func_5b3320(&t, (CMatrix*)e->m_matrix, (CVector*)s);
+        float r = *(float*)(*(char**)(data + 8) + i * 0x14 + 0xc) + margin;
+        if (!IsPointInsideGarage(c->x, c->y, c->z, r))
+            return true;
+    }
+    return false;
+}
+
+// another (not wrecked) vehicle than except has a col sphere inside the garage
+// 0x44c1b0
+bool CGarage_44b::Func_44c1b0(char* except) {
+    CPool_44c* p = gVehiclePool_44c;
+    for (int i = p->size; i;) {
+        i--;
+        if (p->flags[i] & 0x80)
+            continue;
+        char* v = p->objects + i * 0xa18;
+        if (!v || v == except || (v[0x36] & 0xf8) == 0x28 || !Func_44bf80(v))
+            continue;
+        char* data = *(char**)(((CEntityCol_44b*)v)->GetColModel() + 0x2c);
+        for (int k = 0; k < *(short*)data; k++) {
+            CVector t;
+            CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
+            if (IsPointInsideGarage(c->x, c->y, c->z, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
+                return true;
+        }
+    }
+    return false;
+}
+
+extern float gTimeStep_44c2; // 0xc0fd50
+// vehicles (other than except) touching the garage with a col sphere outside it are pushed away from its
+// centre (speed += dir * 0.02 * timestep)
+// 0x44c2d0
+void CGarage_44b::Func_44c2d0(char* except) {
+    float* g = (float*)this;
+    CPool_44c* p = gVehiclePool_44c;
+    for (int i = p->size; i;) {
+        i--;
+        if (p->flags[i] & 0x80)
+            continue;
+        char* v = p->objects + i * 0xa18;
+        if (!v || v == except || !Func_44bf80(v))
+            continue;
+        char* data = *(char**)(((CEntityCol_44b*)v)->GetColModel() + 0x2c);
+        for (int k = 0; k < *(short*)data; k++) {
+            CVector t;
+            CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
+            if (IsPointInsideGarage(c->x, c->y, c->z, 0.0f))
+                continue;
+            CVector d;
+            d.x = ((CPlaceable*)v)->GetPosition()->x - (float)((g[11] + g[10]) * 0.5);
+            d.y = ((CPlaceable*)v)->GetPosition()->y - (float)((g[13] + g[12]) * 0.5);
+            d.z = 0.0f;
+            d.Normalise();
+            float s = (float)0.019999999552965164;
+            CVector a;
+            a.x = d.x * s;
+            a.y = d.y * s;
+            a.z = s * d.z;
+            float* sp = (float*)(v + 0x44);
+            sp[0] = sp[0] + gTimeStep_44c2 * a.x;
+            sp[1] = sp[1] + gTimeStep_44c2 * a.y;
+            sp[2] = sp[2] + gTimeStep_44c2 * a.z;
+            break;
+        }
+    }
+}
+
+// a vehicle touching the garage has a col sphere outside it
+// 0x44c590
+bool CGarage_44b::Func_44c590() {
+    CPool_44c* p = gVehiclePool_44c;
+    for (int i = p->size; i;) {
+        i--;
+        if (p->flags[i] & 0x80)
+            continue;
+        char* v = p->objects + i * 0xa18;
+        if (!v || !Func_44bf80(v))
+            continue;
+        char* data = *(char**)(((CEntityCol_44b*)v)->GetColModel() + 0x2c);
+        for (int k = 0; k < *(short*)data; k++) {
+            CVector t;
+            CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
+            if (!IsPointInsideGarage(c->x, c->y, c->z, *(float*)(*(char**)(data + 8) + k * 0x14 + 0xc)))
+                return true;
+        }
+    }
+    return false;
+}
+
 // the number of other vehicles whose position is inside the garage
 // 0x44c690
 int CGarage_44b::Func_44c690(char* v) {
@@ -576,6 +1027,147 @@ int CGarage_44b::Func_44c690(char* v) {
             n++;
     }
     return n;
+}
+
+void WorldRemove_44c7(char* e); // 0x57c480
+struct CVehicle_44c7 { bool CanBeDeleted(); }; // 0x70b150
+// the first deletable non-mission vehicle in the garage's way (touching, but its position outside) is removed
+// 0x44c720
+void CGarage_44b::Func_44c720() {
+    CPool_44c* p = gVehiclePool_44c;
+    for (int i = p->size; i;) {
+        i--;
+        if (p->flags[i] & 0x80)
+            continue;
+        char* v = p->objects + i * 0xa18;
+        if (!v || !Func_44bf80(v))
+            continue;
+        CVector* q = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+        if (IsPointInside(*q) || (v[0x428] & 8) || !((CVehicle_44c7*)v)->CanBeDeleted())
+            continue;
+        WorldRemove_44c7(v);
+        ((void (__thiscall*)(char*, int))(**(void***)v))(v, 1);
+        return;
+    }
+}
+
+struct CPlayerInfo_44c9 { void Func_561580(char* v); }; // 0x561580
+extern char gPlayers_44c9[][0x190];                  // 0xc100d0
+extern unsigned char gPlayerIndex_44c9;              // 0xc100bc
+void WorldRemove_44c9(char* e);                      // 0x57c480
+struct CVehicle_44c8 { int Func_70a9c0(); }; // 0x70a9c0
+// a stored car record (0x40): position +0, the vehicle's +0x38c flags +0xc, packed flags +0x10, model
+// +0x12, the upgrades (+0x43a, 15 shorts) +0x14, colours / extras +0x32..+0x3b, forward x/y/z * 100 +0x3c
+// 0x44c810
+void CStoredCar_44b::StoreCar(char* v) {
+    char* r = (char*)this;
+    *(short*)(r + 0x12) = *(short*)(v + 0x22);
+    CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+    *(float*)r = p->x;
+    p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+    *(float*)(r + 4) = p->y;
+    p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+    *(float*)(r + 8) = p->z;
+    float* m = *(float**)(v + 0x14);
+    r[0x3c] = (char)(int)(m[4] * 100.0);
+    r[0x3d] = (char)(int)(m[5] * 100.0);
+    r[0x3e] = (char)(int)(m[6] * 100.0);
+    r[0x32] = v[0x434];
+    r[0x33] = v[0x435];
+    r[0x34] = v[0x436];
+    r[0x35] = v[0x437];
+    r[0x36] = v[0x1d2];
+    *(int*)(r + 0xc) = *(int*)(v + 0x38c);
+    r[0x37] = v[0x438];
+    r[0x38] = v[0x439];
+    unsigned short& fl = *(unsigned short*)(r + 0x10);
+    unsigned f40 = *(unsigned*)(v + 0x40);
+    fl = 0;
+    if (f40 & 0x40000)
+        fl = 1;
+    if (*(unsigned*)(v + 0x40) & 0x80000)
+        fl |= 2;
+    if (*(unsigned*)(v + 0x40) & 0x800000)
+        fl |= 4;
+    if (*(unsigned*)(v + 0x40) & 0x100000)
+        fl |= 8;
+    if (*(unsigned*)(v + 0x40) & 0x200000)
+        fl |= 0x10;
+    if (v[0x42e] & 0x10)
+        fl |= 0x20;
+    if (*(unsigned*)(v + 0x38c) & 0x20000)
+        fl |= 0x40;
+    if (*(unsigned*)(v + 0x38c) & 0x80000)
+        fl |= 0x80;
+    if (*(int*)(v + 0x590) == 0 || *(int*)(v + 0x590) == 9)
+        r[0x39] = v[0x4a8] & 7;
+    for (int i = 0; i < 15; i++)
+        *(short*)(r + 0x14 + i * 2) = *(short*)(v + 0x43a + i * 2);
+    r[0x3a] = (char)((CVehicle_44c8*)v)->Func_70a9c0();
+    r[0x3b] = v[0x48a];
+}
+
+// stores up to max (at most 4) of the vehicles inside the garage (+0x4a4 != 2) in the records and removes
+// every one of them from the world; the unused records are cleared
+// 0x44c9c0
+void CGarage_44b::Func_44c9c0(char* sc, int max) {
+    for (int k = 0; k < 4; k++)
+        *(short*)(sc + k * 0x40 + 0x12) = 0;
+    int n = 0;
+    char* rec = sc;
+    CPool_44c* p = gVehiclePool_44c;
+    for (int i = p->size; i;) {
+        i--;
+        if (p->flags[i] & 0x80)
+            continue;
+        char* v = p->objects + i * 0xa18;
+        if (!v)
+            continue;
+        CVector* q = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+        if (!IsPointInside(*q) || v[0x4a4] == 2)
+            continue;
+        if (n < (max < 4 ? max : 4) && !IsCarTooBig(v, 1.0f)) {
+            ((CStoredCar_44b*)rec)->StoreCar(v);
+            n++;
+            rec += 0x40;
+        }
+        ((CPlayerInfo_44c9*)gPlayers_44c9[gPlayerIndex_44c9])->Func_561580(v);
+        WorldRemove_44c9(v);
+        ((void (__thiscall*)(char*, int))(**(void***)v))(v, 1);
+    }
+    for (; n < 4; n++)
+        *(short*)(sc + n * 0x40 + 0x12) = 0;
+}
+
+// the same code a second time (another garage type's copy)
+// 0x44cb10
+void CGarage_44b::Func_44cb10(char* sc, int max) {
+    for (int k = 0; k < 4; k++)
+        *(short*)(sc + k * 0x40 + 0x12) = 0;
+    int n = 0;
+    char* rec = sc;
+    CPool_44c* p = gVehiclePool_44c;
+    for (int i = p->size; i;) {
+        i--;
+        if (p->flags[i] & 0x80)
+            continue;
+        char* v = p->objects + i * 0xa18;
+        if (!v)
+            continue;
+        CVector* q = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
+        if (!IsPointInside(*q) || v[0x4a4] == 2)
+            continue;
+        if (n < (max < 4 ? max : 4) && !IsCarTooBig(v, 1.0f)) {
+            ((CStoredCar_44b*)rec)->StoreCar(v);
+            n++;
+            rec += 0x40;
+        }
+        ((CPlayerInfo_44c9*)gPlayers_44c9[gPlayerIndex_44c9])->Func_561580(v);
+        WorldRemove_44c9(v);
+        ((void (__thiscall*)(char*, int))(**(void***)v))(v, 1);
+    }
+    for (; n < 4; n++)
+        *(short*)(sc + n * 0x40 + 0x12) = 0;
 }
 
 // the point is inside a garage: types 8, 9, 10 and 0x16 with fixed half-metre margins inlined, type 0
@@ -657,6 +1249,58 @@ void CGarage_44b::RemoveWreckedCarsInside() {
 
 extern CGarage_44b gGarages_44d[50]; // 0x9e3ac0
 struct CPlaceable_44d5 { CVector* GetPosition(); }; // 0x404b30
+struct CObjPool_44d { char* objects; signed char* flags; int size; };
+extern CObjPool_44d* gObjectPool_44d; // 0xc018b4 (0x19c)
+// the two door objects of this garage (+0x147 the garage index) nearest its centre (2D), 0 for none
+// 0x44d210
+void CGarage_44b::Func_44d210(char** door1, char** door2) {
+    float* g = (float*)this;
+    float best1 = 99999.8984375f, best2 = best1;
+    *door2 = 0;
+    *door1 = 0;
+    char index = (char)(((char*)this - (char*)gGarages_44d) / 0xd8);
+    float a = (float)(g[8] * 0.5), b = g[9] * 0.5f;
+    float cx = g[3] * a + g[0], cy = g[4] * a + g[1];
+    b = (float)(g[9] * 0.5);
+    cx = g[5] * b + cx;
+    cy = g[6] * b + cy;
+    CObjPool_44d* p = gObjectPool_44d;
+    for (int i = p->size; i;) {
+        i--;
+        if (p->flags[i] & 0x80)
+            continue;
+        char* o = p->objects + i * 0x19c;
+        if (!o || o[0x147] != index)
+            continue;
+        CVector* op = *(char**)(o + 0x14) ? (CVector*)(*(char**)(o + 0x14) + 0x30) : (CVector*)(o + 4);
+        float dx = cx - op->x, dy = cy - op->y;
+        float d = (float)sqrt(dx * dx + dy * dy);
+        if (!*door1) {
+            best1 = d;
+            *door1 = o;
+        } else if (best1 > d) {
+            best2 = best1;
+            *door2 = *door1;
+            best1 = d;
+            *door1 = o;
+        } else if (!*door2 || best2 > d) {
+            best2 = d;
+            *door2 = o;
+        }
+    }
+}
+
+extern char gStoredCars_44d4[][0x100]; // 0x9e2668 (4 records of 0x40 per garage type)
+// the number of cars stored for a garage type
+// 0x44d460
+int Func_44d460(char type) {
+    int n = 0;
+    for (int k = 0; k < 4; k++)
+        if (*(short*)(gStoredCars_44d4[StoredCarsIndex_44b9c0((unsigned char)type)] + k * 0x40 + 0x12))
+            n++;
+    return n;
+}
+
 // the garage (index, -1 for none) whose area (7 m margin) holds the object, nearest to its centre
 // 0x44d5a0
 int FindGarageForObject_44d5a0(char* obj) {
@@ -730,6 +1374,47 @@ void CGarageDoor_44d::Update() {
             ((CPlaceable*)obj)->m_placement.UpdateRwMatrix(frame);
     }
     ((CEntity*)obj)->UpdateRwFrame();
+}
+
+extern float gTimeStep_44da; // 0xc0fd50
+struct CAEDoorAudio_44d { void AddAudioEvent(int id, CVector* pos, float vol, float speed); }; // 0x4e7310 (garage +0x50)
+// the door opens a step (slower for the sliding / lift types 0x2c, 0x2d); true once fully open, with
+// the open / opening sound on the nearest door
+// 0x44da00
+bool CGarage_44b::Func_44da00() {
+    char* g = (char*)this;
+    float k = ((unsigned char)g[0x4c] == 0x2c || (unsigned char)g[0x4c] == 0x2d) ? 0.0010999999940395355f : 0.010999999940395355f;
+    *(float*)(g + 0x38) = gTimeStep_44da * k + *(float*)(g + 0x38);
+    char* d1 = 0;
+    char* d2 = 0;
+    bool done = !(1.0f > *(float*)(g + 0x38));
+    if (done)
+        *(float*)(g + 0x38) = 1.0f;
+    Func_44d210(&d1, &d2);
+    if (d1) {
+        CVector* p = *(char**)(d1 + 0x14) ? (CVector*)(*(char**)(d1 + 0x14) + 0x30) : (CVector*)(d1 + 4);
+        ((CAEDoorAudio_44d*)(g + 0x50))->AddAudioEvent(done ? 0xa0 : 0x9f, p, 0.0f, 1.0f);
+    }
+    return done;
+}
+
+// the door closes a step; true once shut (shut / closing sound)
+// 0x44daf0
+bool CGarage_44b::Func_44daf0() {
+    char* g = (char*)this;
+    float k = ((unsigned char)g[0x4c] == 0x2c || (unsigned char)g[0x4c] == 0x2d) ? 0.0013000000035390258f : 0.013000000268220901f;
+    *(float*)(g + 0x38) = *(float*)(g + 0x38) - gTimeStep_44da * k;
+    char* d1 = 0;
+    char* d2 = 0;
+    bool done = !(0.0f < *(float*)(g + 0x38));
+    if (done)
+        *(float*)(g + 0x38) = 0.0f;
+    Func_44d210(&d1, &d2);
+    if (d1) {
+        CVector* p = *(char**)(d1 + 0x14) ? (CVector*)(*(char**)(d1 + 0x14) + 0x30) : (CVector*)(d1 + 4);
+        ((CAEDoorAudio_44d*)(g + 0x50))->AddAudioEvent(done ? 0xa2 : 0xa1, p, 0.0f, 1.0f);
+    }
+    return done;
 }
 
 // the player's car (automobile or bike type 9), with no task 0x2c0 running, is in the garage's xy bounds,
@@ -807,7 +1492,7 @@ float GetRandomNumberInRange_44d(float lo, float hi);   // 0x41cc40
 void Func_57fcb0_44d(float x0, float y0, float x1, float y1); // 0x57fcb0
 void Func_70c3a0_44d(char* v);                          // 0x70c3a0
 bool CanBeResprayed_44a890(char* v);                    // 0x44a890
-void ShowGarageMessage_44d(const char* key, int a, int time, int b); // 0x44aa80
+void ShowGarageMessage_44d(const char* key, short a, unsigned short time, short b); // 0x44aa80
 void GiveDetonator_44b530();                            // 0x44b530
 int  StoredCarsIndex_44b9c0(int type);                  // 0x44b9c0
 int  Func_44d460(char type);                            // 0x44d460
@@ -839,6 +1524,28 @@ static void TakeMoney_44d(int amount) {
         int v = m - amount;
         m = v < 0 ? 0 : v;
     }
+}
+
+void FindObjectsIntersectingCube_44dd(CVector* mn, CVector* mx, short* count, short max, char** list, bool b,
+                                      bool v, bool p, bool o, bool d); // 0x582110
+// no vehicle or ped (of up to 16 in the garage's box) has a col sphere inside the garage
+// 0x44dd90
+bool CGarage_44b::Func_44dd90() {
+    float* g = (float*)this;
+    CVector mx, mn;
+    mx.x = g[11];
+    mx.y = g[13];
+    mx.z = g[7];
+    mn.x = g[10];
+    mn.y = g[12];
+    mn.z = g[2];
+    char* list[16];
+    short count;
+    FindObjectsIntersectingCube_44dd(&mn, &mx, &count, 16, list, false, true, true, false, false);
+    for (short i = 0; i < count; i++)
+        if (Func_44bf80(list[i]))
+            return false;
+    return true;
 }
 
 // one frame of the garage: tracks whether the player is inside, then runs the door state machine of its type
@@ -1610,6 +2317,46 @@ extern CFrontEndAudio_4504 gAudio_4504; // 0x93c998
 // an on-screen script timer (+0 variable offset, +0x39 counts down, +0x3c beep below n seconds, +0x151
 // paused): the variable moves by the frame time in ms; a countdown stops at 0 and beeps near its end
 struct COnscreenTimer_450 { void Process(); };
+extern char gHudOn_c3552a;        // 0xc3552a
+extern char gScriptSpace_4503[];  // 0xac12d0
+// the on-screen timer / counters (0xc0fd80): the timer's text ("mm:ss" of its script variable +0, text +0xe,
+// shown +0x38) and 4 counters (0x44 each from +0x40: variable +0, second variable +4, type +0x12, text
+// +0x14, shown +0x3e); +0x150 something is shown
+struct COnscreenDisplay_450 { void Process(); }; // 0x4503a0
+// 0x4503a0
+void COnscreenDisplay_450::Process() {
+    char* t = (char*)this;
+    if (!gHudOn_c3552a)
+        return;
+    t[0x150] = 0;
+    t[0x38] = 0;
+    if (*(int*)t) {
+        int ms = *(int*)(gScriptSpace_4503 + *(int*)t);
+        int s = ms / 1000;
+        sprintf(t + 0xe, "%02d:%02d", s / 60 % 100, s % 60);
+        t[0x38] = 1;
+        t[0x150] = 1;
+    }
+    char* c = t + 0x40;
+    for (int n = 4; n; n--, c += 0x44) {
+        c[0x3e] = 0;
+        if (!*(int*)c)
+            continue;
+        int v = *(int*)(gScriptSpace_4503 + *(int*)c);
+        v = v < 0 ? 0 : v;
+        unsigned short type = *(unsigned short*)(c + 0x12);
+        int max;
+        if (type == 2)
+            max = *(int*)(gScriptSpace_4503 + *(int*)(c + 4));
+        if (type < 2)
+            sprintf(c + 0x14, "%d", v);
+        else if (type == 2)
+            sprintf(c + 0x14, "%d / %d", v, max);
+        c[0x3e] = 1;
+        t[0x150] = 1;
+    }
+}
+
 // 0x4504d0
 void COnscreenTimer_450::Process() {
     char* b = (char*)this;
@@ -1675,6 +2422,20 @@ void CObj_9e6a90::Func_450940() {
 
 // 0x4509d0
 void Func_4509d0() {}
+
+void Free_4509(void* p); // 0x778680
+// frees an area's node data (nodes +0x804, navi nodes +0x924, links +0xa44, navi links +0xda4, link lengths
+// +0xb64, link flags +0xc84)
+// 0x4509e0
+void CPathFind_456::UnLoadNodes(int area) {
+    char* s = (char*)this;
+    static const int offs[6] = { 0x804, 0x924, 0xa44, 0xda4, 0xb64, 0xc84 };
+    for (int k = 0; k < 6; k++)
+        if (*(void**)(s + offs[k] + area * 4))
+            Free_4509(*(void**)(s + offs[k] + area * 4));
+    for (int k = 0; k < 6; k++)
+        *(void**)(s + offs[k] + area * 4) = 0;
+}
 
 // 0x450b90
 void Func_450b90() {}
@@ -2142,6 +2903,24 @@ void CPathFind_456::FindNthNodesClosestToCoors(CVector pos, unsigned char type, 
 }
 
 
+// the node's loaded links to nodes whose +0x1a type (high nibble) is not 1 or 2
+// 0x454000
+int CPathFind_456::Func_454000(char* node) {
+    char* self = (char*)this;
+    int n = 0;
+    int cnt = node[0x18] & 0xf;
+    unsigned* l = &(*(unsigned**)(self + 0xa44 + *(unsigned short*)(node + 0x12) * 4))[*(short*)(node + 0x10)];
+    for (int k = 0; k < cnt; k++, l++) {
+        char* a = *(char**)(self + 0x804 + (*l & 0xffff) * 4);
+        if (!a)
+            continue;
+        unsigned char t = (unsigned char)a[(*l >> 16) * 0x1c + 0x1a] >> 4;
+        if (t != 1 && t != 2)
+            n++;
+    }
+    return n;
+}
+
 // the node's position (1/8 units) moved sideways by the lane offsets packed in `lanes`, scaled by its
 // width (+0x16); 0 for no node
 // 0x454540
@@ -2215,6 +2994,184 @@ void CPathFind_456::UpdateStreaming(char force) {
 }
 
 extern CPathFind_456 gPaths_455; // 0x9e6a90
+// a vehicle node with flag 0x80 (+0x18) within radius (2D) of pos
+// 0x4549a0
+bool CPathFind_456::Func_4549a0(CVector pos, float radius) {
+    char* self = (char*)this;
+    for (int area = 0; area < 0x40; area++) {
+        char* nodes = *(char**)(self + 0x804 + area * 4);
+        if (!nodes)
+            continue;
+        int count = *(int*)(self + 0x10c4 + area * 4);
+        for (int i = 0; i < count; i++) {
+            char* n = nodes + i * 0x1c;
+            if (!(n[0x18] & 0x80))
+                continue;
+            float dx = pos.x - (float)(*(short*)(n + 8) * 0.125), dy = pos.y - (float)(*(short*)(n + 10) * 0.125);
+            if (radius > (float)sqrt(dx * dx + dy * dy))
+                return true;
+        }
+    }
+    return false;
+}
+
+extern unsigned gForbiddenNode_914840; // 0x914840
+extern unsigned gPathVisited_9ea710[5000]; // 0x9ea710 nodes whose distance (+0xe) to reset to 0x7ffe
+// the path between the nodes of a and b (closest ones when not given or not loaded; same group +0x17):
+// a bucket search (0x200 distance buckets at +4, count +0x3544) out from b's node until a's node is
+// reached, then a's node and the chain back towards b into outNodes (at most maxNodes); outDist the
+// distance (100000 when there is no path); checkLanes skips links without lanes that way, forbidden
+// a node, anyDir allows links whose +0x18 bit 7 differs
+// 0x455230
+void CPathFind_456::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes,
+                                 short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode,
+                                 float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water) {
+    char* self = (char*)this;
+    char** nodes = (char**)(self + 0x804);
+    char** buckets = (char**)(self + 4);
+    int& count = *(int*)(self + 0x3544);
+    count = 0;
+    unsigned sAddr;
+    if (!bNode || (short)*bNode == -1 || !nodes[(sAddr = *bNode) & 0xffff]) {
+        CNodeAddress_456 r = FindNodeClosestToCoors(b, (unsigned char)type, maxDist, false, false, false, water != 0, false);
+        sAddr = *(unsigned*)&r;
+    }
+    if ((short)sAddr == -1) {
+        *outCount = 0;
+    } else {
+        if ((short)aNode == -1 || !nodes[aNode & 0xffff]) {
+            CNodeAddress_456 r = FindNodeClosestToCoors(a, (unsigned char)type, maxDist, false, false, false, water != 0, false);
+            aNode = *(unsigned*)&r;
+        }
+        if ((short)aNode == -1) {
+            *outCount = 0;
+        } else {
+            if ((short)aNode == (short)sAddr && (short)(aNode >> 16) == (short)(sAddr >> 16)) {
+                *outCount = 0;
+                if (outDist)
+                    *outDist = 0.0f;
+                return;
+            }
+            char* start = nodes[sAddr & 0xffff] + (sAddr >> 16) * 0x1c;
+            char* target = nodes[aNode & 0xffff] + (aNode >> 16) * 0x1c;
+            if (start[0x17] == target[0x17]) {
+                memset(buckets, 0, 0x200 * 4);
+                *(char**)start = buckets[0];
+                *(char***)(start + 4) = &buckets[0];
+                if (buckets[0])
+                    *(char**)(buckets[0] + 4) = start;
+                buckets[0] = start;
+                *(short*)(start + 0xe) = 0;
+                count++;
+                gPathVisited_9ea710[0] = *(unsigned*)(start + 0x12);
+                int nVisited = 1;
+                int step = 0;
+                bool found = false;
+                unsigned bucket = 0;
+                for (;;) {
+                    for (char* n = buckets[bucket]; n; n = *(char**)n) {
+                        if (n == target)
+                            found = true;
+                        for (int k = 0; k < (n[0x18] & 0xf); k++) {
+                            unsigned short area = *(unsigned short*)(n + 0x12);
+                            int li = *(short*)(n + 0x10) + k;
+                            unsigned la = (*(unsigned**)(self + 0xa44 + area * 4))[li];
+                            if (!nodes[la & 0xffff])
+                                continue;
+                            char* o = nodes[la & 0xffff] + (la >> 16) * 0x1c;
+                            bool blocked = false;
+                            short hi = (short)(la >> 16);
+                            if (checkLanes) {
+                                unsigned short navi = (*(unsigned short**)(self + 0xda4 + area * 4))[li];
+                                unsigned na = navi >> 10;
+                                if (nodes[na]) {
+                                    char* nn = *(char**)(self + 0x924 + na * 4) + (navi & 0x3ff) * 0xe;
+                                    unsigned char lanes;
+                                    if (*(short*)(nn + 4) == (short)la && *(short*)(nn + 6) == hi)
+                                        lanes = (unsigned char)nn[0xb] >> 3;
+                                    else
+                                        lanes = nn[0xb];
+                                    if (!(lanes & 7))
+                                        blocked = true;
+                                }
+                            }
+                            if ((short)forbidden == (short)la && (short)(forbidden >> 16) == hi)
+                                blocked = true;
+                            if (((signed char)(o[0x18] ^ n[0x18]) >= 0 || anyDir) && !blocked) {
+                                int d = *(unsigned char*)(*(char**)(self + 0xb64 + area * 4) + li) + *(short*)(n + 0xe);
+                                if (d < *(short*)(o + 0xe)) {
+                                    if (*(short*)(o + 0xe) != 0x7ffe) {
+                                        **(char***)(o + 4) = *(char**)o;
+                                        if (*(char**)o)
+                                            *(char**)(*(char**)o + 4) = *(char**)(o + 4);
+                                        count--;
+                                    }
+                                    if (*(short*)(o + 0xe) == 0x7ffe && nVisited < 5000)
+                                        gPathVisited_9ea710[nVisited++] = *(unsigned*)(o + 0x12);
+                                    char** bk = &buckets[(short)((unsigned short)d & 0x1ff)];
+                                    *(char**)o = *bk;
+                                    *(char***)(o + 4) = bk;
+                                    if (*bk)
+                                        *(char**)(*bk + 4) = o;
+                                    *bk = o;
+                                    *(short*)(o + 0xe) = (short)d;
+                                    count++;
+                                }
+                            }
+                        }
+                        **(char***)(n + 4) = *(char**)n;
+                        if (*(char**)n)
+                            *(char**)(*(char**)n + 4) = *(char**)(n + 4);
+                        count--;
+                    }
+                    step++;
+                    bucket = step & 0x1ff;
+                    if (!count || maxSteps < (float)step || nVisited > 0x1355)
+                        break;
+                    if (found) {
+                        *outCount = 0;
+                        if (outDist)
+                            *outDist = (float)*(short*)(target + 0xe);
+                        if (outNodes)
+                            outNodes[(*outCount)++] = *(unsigned*)(target + 0x12);
+                        char* t = target;
+                        while (*outCount < maxNodes && t != start) {
+                            for (int k = 0; k < (t[0x18] & 0xf); k++) {
+                                unsigned short area = *(unsigned short*)(t + 0x12);
+                                int li = *(short*)(t + 0x10) + k;
+                                unsigned la = (*(unsigned**)(self + 0xa44 + area * 4))[li];
+                                if (!nodes[la & 0xffff])
+                                    continue;
+                                char* o = nodes[la & 0xffff] + (la >> 16) * 0x1c;
+                                if (*(short*)(t + 0xe) - *(unsigned char*)(*(char**)(self + 0xb64 + area * 4) + li)
+                                    == *(short*)(o + 0xe)) {
+                                    outNodes[(*outCount)++] = *(unsigned*)(o + 0x12);
+                                    t = o;
+                                    break;
+                                }
+                            }
+                        }
+                        for (int i = 0; i < nVisited; i++) {
+                            unsigned v = gPathVisited_9ea710[i];
+                            *(short*)(nodes[v & 0xffff] + 0xe + (v >> 16) * 0x1c) = 0x7ffe;
+                        }
+                        return;
+                    }
+                }
+                *outCount = 0;
+                for (int i = 0; i < nVisited; i++) {
+                    unsigned v = gPathVisited_9ea710[i];
+                    *(short*)(nodes[v & 0xffff] + 0xe + (v >> 16) * 0x1c) = 0x7ffe;
+                }
+                return;
+            }
+            *outCount = 0;
+        }
+    }
+    if (outDist)
+        *outDist = 100000.0f;
+}
+
 // the next node when wandering: the current node (or the closest one when more than max(width, 7) m away)
 // and its allowed link most in line with the heading octant; dir is that link's compass octant; a dead end turns
 // back to the node's first loaded link
@@ -2356,6 +3313,57 @@ void CPathFind_456::FindNodePairClosestToCoors(float x, float y, float z, unsign
             return;
         }
     }
+}
+
+// switches the node (bit 5 of +0x18: off, or with restore its original +0x19 bit 0) and returns up to two
+// neighbours along a road (fewer than 3 such links) still to switch
+// 0x455ef0
+void CPathFind_456::Func_455ef0(char* node, char** next1, char** next2, int off, int restore) {
+    if ((char)restore)
+        node[0x18] ^= ((node[0x19] << 5) ^ node[0x18]) & 0x20;
+    else
+        node[0x18] ^= (((char)off << 5) ^ node[0x18]) & 0x20;
+    *next1 = 0;
+    if (next2)
+        *next2 = 0;
+    if (Func_454000(node) >= 3)
+        return;
+    char* self = (char*)this;
+    for (int k = 0; k < (node[0x18] & 0xf); k++) {
+        unsigned la = (*(unsigned**)(self + 0xa44 + *(unsigned short*)(node + 0x12) * 4))[*(short*)(node + 0x10) + k];
+        char* a = *(char**)(self + 0x804 + (la & 0xffff) * 4);
+        if (!a)
+            continue;
+        char* o = a + (la >> 16) * 0x1c;
+        unsigned char t = (unsigned char)o[0x1a] >> 4;
+        if (t == 1 || t == 2)
+            continue;
+        if ((char)restore) {
+            if (!((((unsigned char)o[0x18] >> 5) ^ o[0x19]) & 1))
+                continue;
+        } else if ((((unsigned char)o[0x18] >> 5) & 1) == (char)off)
+            continue;
+        if (Func_454000(o) >= 3)
+            continue;
+        if (!*next1)
+            *next1 = o;
+        else
+            *next2 = o;
+    }
+}
+
+// a route (count, then up to 8 nodes) from a to b over nodes of the type
+// 0x4564e0
+void CPathFind_456::ComputeRoute(int type, CVector* a, CVector* b, unsigned* aNode, int* route) {
+    unsigned n[8];
+    for (int i = 0; i < 8; i++)
+        *(unsigned short*)&n[i] = 0xffff;
+    short cnt = 0;
+    DoPathSearch(type, *a, *aNode, *b, n, &cnt, 8, 0, 999999.875f, 0, 999999.875f, 0, gForbiddenNode_914840, 0, 0);
+    route[0] = 0;
+    for (int i = 0; i < cnt; i++)
+        if (route[0] < 8)
+            route[++route[0]] = n[i];
 }
 
 // the nodes of the area (vehicle nodes or the rest) inside the box are switched on / off (bit 5 of +0x18

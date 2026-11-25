@@ -90,3 +90,16 @@ void CPedGroupIntelligence::Func_6144b0() {
         pairs_ac[i].task = 0;
     }
 }
+
+#include "PedGroupDefaultTaskAllocator.h"
+// 0x6145e0
+void CPedGroupIntelligence::Func_6145e0(CPed* p) {
+    for (int i = 0; i < 8; i++)
+        if (!p || pairs_1ec[i].ped == p) {
+            if (pairs_1ec[i].task)
+                delete pairs_1ec[i].task;
+            pairs_1ec[i].task = 0;
+        }
+    defaultAllocator->Vfunc0((int)group, (int)p);
+}
+

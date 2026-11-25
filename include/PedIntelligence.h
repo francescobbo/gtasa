@@ -13,6 +13,8 @@ public:
     void SetTask(CTask* t, int slot, int a); // 0x6add10 primary slot
     CTask* FindTaskByTypeInSlot(int slot, int type); // 0x6ad990
     CTask* Func_6adbc0(int slot); // 0x6adbc0 the simplest task in a primary slot
+    void SetTaskSecondary(CTask* t, int slot); // 0x6adda0
+    CTask* FindTaskByType(int type); // 0x6ad8f0 in the first primary chain, else the secondaries
 };
 
 class CUnk_61bb76 { // placeholder: class unknown (row 0x61bb76)
@@ -49,6 +51,11 @@ public:
     bool Func_61d550();                   // 0x61d550 the ped holds a parachute with a parachute anim playing
     int Func_61dfb0(CPed* p);             // 0x61dfb0 respects / likes p (or same ped type)
     int Func_61e020(CPed* p);             // 0x61e020 dislikes / hates p
+    bool Func_61d070();
+    void Func_61d810(bool primary, bool secondary); // 0x61d810 clears the tasks (script)
+    void Func_61da30(bool setDefault);    // 0x61da30 flushes tasks and events at once
+    void Func_61dd90();
+    void Func_61dfa0();                   // 0x61dfa0 the event handler (+0x34) handles events                   // 0x61dd90 after the pre-render: task position fix-ups, the held weapon's fx matrix                   // 0x61d070 a ped of a type the ped hates is among the scanned ones (+0x130) within field_c8
     int field_0; // +0x0
     int field_4; // +0x4
     char field_8; // +0x8

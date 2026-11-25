@@ -581,7 +581,8 @@ void RemoveCarModel_4083f0(int id);   // 0x4083f0
 void RemoveTxd_7664d0(int slot);      // 0x7664d0
 void RemoveCol_41b4c0(int slot);      // 0x41b4c0
 void RemoveIpl_404c00(int slot);      // 0x404c00
-void RemoveNodes_4509e0(int area);    // 0x4509e0
+struct CPathFind_408 { void UnLoadNodes(int area); }; // 0x4509e0
+extern CPathFind_408 gPaths_408; // 0x9e6a90
 void RemoveAnimBlock_4de0d0(int block); // 0x4de0d0
 void RemoveScript_4760e0(int script); // 0x4760e0
 void Func_761230();                   // 0x761230
@@ -610,7 +611,7 @@ void RemoveModel_408cd0(int id) {
         else if (id < 0x63a7)
             RemoveIpl_404c00(id - 0x62a7);
         else if (id < 0x63e7)
-            RemoveNodes_4509e0(id - 0x63a7);
+            gPaths_408.UnLoadNodes(id - 0x63a7);
         else if (id < 0x649b)
             RemoveAnimBlock_4de0d0(id - 0x63e7);
         else if (id > 0x6675)

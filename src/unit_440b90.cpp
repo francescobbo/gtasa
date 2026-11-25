@@ -272,7 +272,12 @@ void TransformEntryExitPosition_441c00(CVector* pos) {
 }
 
 struct CPtrNode_442 { char* item; CPtrNode_442* next; };
-struct CPtrList_442 { CPtrNode_442* first; CPtrList_442() : first(0) {} ~CPtrList_442(); }; // ~ 0x567ec0 (Flush)
+struct CPtrList_442 {
+    CPtrNode_442* first;
+    CPtrList_442() : first(0) {}
+    ~CPtrList_442() { Flush(); }
+    void Flush(); // 0x567ec0
+};
 struct CQuadTree_442 { void GetAllMatching(const float* rect, CPtrList_442* out); };     // 0x5683c0
 extern CQuadTree_442* gEntryExitQuadTree_9e22a8;   // 0x9e22a8
 // the nearest entry exit (2D, from the centre of its entrance rect) within r of pos whose area (+0x32, the

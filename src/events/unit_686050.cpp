@@ -3,6 +3,21 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
+#include "Placeable.h"
+
+// 0x686050
+CEventLeanOnVehicle::CEventLeanOnVehicle(CEntity* veh, int time) {
+    field_c = veh;
+    field_10 = time;
+    if (veh)
+        veh->Func_568e60((void**)&field_c);
+}
+
+// 0x6860b0
+CEventLeanOnVehicle::~CEventLeanOnVehicle() {
+    if (field_c)
+        field_c->CleanUpOldReference((void**)&field_c);
+}
 
 // 0x686110
 int CEventLeanOnVehicle::GetEventType() { return 92; }
@@ -10,8 +25,27 @@ int CEventLeanOnVehicle::GetEventType() { return 92; }
 // 0x686120
 int CEventLeanOnVehicle::Vfunc3() { return 0; }
 
+// 0x686130
+CEvent* CEventLeanOnVehicle::Clone() { return new CEventLeanOnVehicle(field_c, field_10); }
+
 // 0x6861b0
 bool CEventLeanOnVehicle::Vfunc5(void* p) { return true; }
+
+// 0x6861c0 target: ??_GCEventLeanOnVehicle@@UAEPAXI@Z
+
+// 0x686230
+CEventPassObject::CEventPassObject(CEntity* e, bool b) {
+    field_c = e;
+    if (e)
+        e->Func_568e60((void**)&field_c);
+    field_10 = b;
+}
+
+// 0x6862b0
+CEventPassObject::~CEventPassObject() {
+    if (field_c)
+        field_c->CleanUpOldReference((void**)&field_c);
+}
 
 // 0x686310
 int CEventPassObject::GetEventType() { return 89; }
@@ -19,8 +53,13 @@ int CEventPassObject::GetEventType() { return 89; }
 // 0x686320
 int CEventPassObject::Vfunc3() { return 0; }
 
+// 0x686330
+CEvent* CEventPassObject::Clone() { return new CEventPassObject(field_c, field_10); }
+
 // 0x6863b0
 bool CEventPassObject::Vfunc5(void* p) { return true; }
+
+// 0x6863c0 target: ??_GCEventPassObject@@UAEPAXI@Z
 
 // 0x686430
 int CEventLeanOnVehicle::GetEventPriority() { return 12; }

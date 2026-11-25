@@ -32,11 +32,28 @@ bool CEventAcquaintancePedHateBadlyLit::Vfunc15() { return true; }
 // 0x61b5b0
 int CEventSeenCop::GetEventType() { return 72; }
 
+// 0x61b650
+CEventHealthLow::CEventHealthLow() {}
+
+// 0x61b670
+CEventHealthLow::~CEventHealthLow() {}
+
 // 0x61b680
 int CEventHealthLow::GetEventType() { return 53; }
 
 // 0x61b690
 int CEventHealthLow::Vfunc3() { return 0; }
+
+// 0x61b6a0
+CEvent* CEventHealthLow::CloneEditable() { return new CEventHealthLow; }
+
+// 0x61b6f0 target: ??_GCEventHealthLow@@UAEPAXI@Z
+
+// 0x61b720
+CEventHealthReallyLow::CEventHealthReallyLow() {}
+
+// 0x61b740
+CEventHealthReallyLow::~CEventHealthReallyLow() {}
 
 // 0x61b750
 int CEventHealthReallyLow::GetEventType() { return 52; }
@@ -44,17 +61,44 @@ int CEventHealthReallyLow::GetEventType() { return 52; }
 // 0x61b760
 int CEventHealthReallyLow::Vfunc3() { return 0; }
 
+// 0x61b770
+CEvent* CEventHealthReallyLow::CloneEditable() { return new CEventHealthReallyLow; }
+
+// 0x61b7c0 target: ??_GCEventHealthReallyLow@@UAEPAXI@Z
+
+// 0x61b7f0
+CEventLowAngerAtPlayer::CEventLowAngerAtPlayer() {}
+
+// 0x61b810
+CEventLowAngerAtPlayer::~CEventLowAngerAtPlayer() {}
+
 // 0x61b820
 int CEventLowAngerAtPlayer::GetEventType() { return 50; }
 
 // 0x61b830
 int CEventLowAngerAtPlayer::Vfunc3() { return 0; }
 
+// 0x61b840
+CEvent* CEventLowAngerAtPlayer::CloneEditable() { return new CEventLowAngerAtPlayer; }
+
+// 0x61b890 target: ??_GCEventLowAngerAtPlayer@@UAEPAXI@Z
+
+// 0x61b8c0
+CEventHighAngerAtPlayer::CEventHighAngerAtPlayer() {}
+
+// 0x61b8e0
+CEventHighAngerAtPlayer::~CEventHighAngerAtPlayer() {}
+
 // 0x61b8f0
 int CEventHighAngerAtPlayer::GetEventType() { return 51; }
 
 // 0x61b900
 int CEventHighAngerAtPlayer::Vfunc3() { return 0; }
+
+// 0x61b910
+CEvent* CEventHighAngerAtPlayer::CloneEditable() { return new CEventHighAngerAtPlayer; }
+
+// 0x61b960 target: ??_GCEventHighAngerAtPlayer@@UAEPAXI@Z
 
 // 0x61b9c0
 int CEventOnFire::GetEventType() { return 58; }

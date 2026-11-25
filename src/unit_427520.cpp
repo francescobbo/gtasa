@@ -595,11 +595,11 @@ void  WorldAdd_431(void* e);              // 0x57c410
 char  Func_42e0f0_431(char* veh, int type, unsigned nodeA); // 0x42e0f0
 char  Func_42e580_431(char* veh, int type); // 0x42e580
 void  Func_422980_431(char* veh, int type, int a, int b, int c, int d); // 0x422980
-void  Func_41cf20_431(char* veh, int a);  // 0x41cf20
+void  Func_41cf20_431(char* veh, bool a); // 0x41cf20
 void  MaybeSetModelDeletable_431(int id); // 0x40ca50
 struct CVehicle_431 {
     int   Func_70b040();                  // 0x70b040
-    void  Func_71d740(unsigned short a);  // 0x71d740
+    void  Func_71d740(int a);             // 0x71d740
     void  Func_6d0130(int a);             // 0x6d0130
     CVector* GetForward(CVector* out);    // 0x41dbf0
     void  Func_70c480(int a);             // 0x70c480

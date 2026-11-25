@@ -112,6 +112,8 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
         gta_missing_at(label, "ProcessCommands2300To2399 case");
     return -1;
 }
+int  FindNearestEntryExit_47e(const float* pos, float r, int area); // 0x441ff0
+void SetEntryExitFlag_47e(int i, unsigned short flag, char on);    // 0x441a40
 
 void SetStatValue_47d(unsigned short stat, float v); // 0x570900
 // commands 2400-2499; written lazily: a command not written yet stops at its original case label
@@ -137,6 +139,13 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         CollectParameters(1);
         SetStatValue_47d(0xe4, (float)gScriptParams[0]);
         return 0;
+    case 0x9b4: { // flag bits (param 4) of the entry exit nearest (x, y) within r, set when param 5
+        CollectParameters(5);
+        float xy[2] = {*(float*)&gScriptParams[0], *(float*)&gScriptParams[1]};
+        int i = FindNearestEntryExit_47e(xy, *(float*)&gScriptParams[2], -1);
+        SetEntryExitFlag_47e(i, (unsigned short)gScriptParams[3], gScriptParams[4] != 0);
+        return 0;
+    }
     }
     unsigned label = kCases_47d870[command - 2400];
     if (label != 0x47f19c)
@@ -215,6 +224,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         gta_missing_at(label, "ProcessCommands2500To2599 case");
     return -1;
 }
+void Func_5a0f00_482(int handle, unsigned char display); // 0x5a0f00
 
 struct CCamera_481 {
     void Fade(float seconds, short direction); // 0x5172f0
@@ -266,6 +276,10 @@ char CRunningScript::ProcessCommands300To399(int command) {
         gCamera_481.Fade((float)(gScriptParams[0] / 1000.0), (short)gScriptParams[1]);
         if (missionCleanup)
             gFadeInAfterMission_abb8f7 = gScriptParams[1] == 1 ? 0 : 1;
+        return 0;
+    case 0x18b: // radar entry (handle) display mode
+        CollectParameters(2);
+        Func_5a0f00_482(gScriptParams[0], (unsigned char)gScriptParams[1]);
         return 0;
     }
     unsigned label = kCases_481890[command - 300];
@@ -353,6 +367,8 @@ char CRunningScript::ProcessCommands500To599(int command) {
         gta_missing_at(label, "ProcessCommands500To599 case");
     return -1;
 }
+short FindGarageIndex_485(const char* name); // 0x44a550
+void  SetGarageFlag2_485(short i);           // 0x44aba0
 
 // commands 600-699; written lazily: a command not written yet stops at its original case label
 // 0x484790
@@ -373,6 +389,14 @@ char CRunningScript::ProcessCommands600To699(int command) {
         0x484de7, 0x484db1, 0x484de7, 0x484de7,
     };
     switch (command) {
+    case 0x2b9: { // garage by name: flag 2 set
+        char name[8];
+        ReadTextLabel(name, 8);
+        short g = FindGarageIndex_485(name);
+        if (g >= 0)
+            SetGarageFlag2_485(g);
+        return 0;
+    }
     }
     unsigned label = kCases_484790[command - 600];
     if (label != 0x484de7)
@@ -626,7 +650,7 @@ extern int  gScriptJump_ac12d3;   // 0xac12d3
 extern unsigned short gNumUsedObjects_abc4dc; // 0xabc4dc
 extern char gUsedObjects_abc4e0[][0x1c];     // 0xabc4e0: name (0x18), model id
 extern unsigned gTimeInMs_48b; // 0xc0fd74
-extern int gNumTempObjects_c41b10; // 0xc41b10
+extern unsigned short gNumTempObjects_c41b10; // 0xc41b10
 // a mission object (created by 2 or 6) is handed back to the world as a temp object (created by 3, removed
 // after 20000 s)
 // 0x48bbe0
@@ -1085,7 +1109,8 @@ extern CText_492 gText_949960_492;                 // 0x949960
 int GetActualPickupIndex_492(int handle);          // 0x4596a0 (result unused here, as in the original)
 int GenerateNewPickup_492(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
                           bool forced, const char* name); // 0x45b650
-extern unsigned short gPickupModel_93fe70_492;
+extern unsigned short gPickupModel_93fe70_492;    // 0x93fe70
+extern unsigned short gPickupModel_93fe74_492;    // 0x93fe74
 int  Func_59f940_493(int handle); // 0x59f940 (result unused here, as in the original)
 int  Func_5a0af0_493(unsigned char type, CVector pos, int colour, unsigned char display, int scriptName); // 0x5a0af0 a radar blip at pos (handle)
 void Func_5a0f50_493(int handle, char sprite); // 0x5a0f50              // 0x93fe70
@@ -1118,6 +1143,19 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         gText_949960_492.Get(label);
         GetActualPickupIndex_492(PeekIntParam());
         gScriptParams[0] = GenerateNewPickup_492(x, y, z, gPickupModel_93fe70_492, 0x11, 0, 0, false, label);
+        StoreParameters(1);
+        return 0;
+    }
+    case 0x518: { // as 0x517 with type 0x12, model 0x93fe74 and an amount (param 4)
+        CollectParameters(4);
+        float x = *(float*)&gScriptParams[0], y = *(float*)&gScriptParams[1], z = *(float*)&gScriptParams[2];
+        if (z <= -100.0)
+            z = FindGroundZFor2DCoord_492(x, y) + 0.5;
+        char label[8];
+        ReadTextLabel(label, 8);
+        gText_949960_492.Get(label);
+        GetActualPickupIndex_492(PeekIntParam());
+        gScriptParams[0] = GenerateNewPickup_492(x, y, z, gPickupModel_93fe74_492, 0x12, gScriptParams[3], 0, false, label);
         StoreParameters(1);
         return 0;
     }

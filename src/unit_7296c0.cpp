@@ -502,6 +502,122 @@ void AddQuad_72b4a0(float x0, float y0, float z0, float x1, float y1, float z1, 
     gNumTempVerts_72b += 4;
 }
 
+struct CBirdMatrix_72a : CMatrix {
+    CBirdMatrix_72a() { m_attached = 0; m_ownsAttached = 0; }
+    ~CBirdMatrix_72a(); // 0x5b1130
+};
+extern float gBirdWingY_94bf50[8];   // 0x94bf50
+extern float gBirdU_94bf30[8];       // 0x94bf30
+extern float gBirdV_94bf10[8];       // 0x94bf10
+extern int gBirdIndices_94bf70[30];  // 0x94bf70 (low shorts used)
+extern void* gBirdTex_cca0ac;        // 0xcca0ac
+extern char* gRwEngineInstance_72ab; // 0xd23664
+bool CalcScreenCoors_72ab(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
+void Func_74e580_72ab();             // 0x74e580 (renders the buffered triangles)
+// the flapping birds (types 1 and 2) on screen: 8 vertices a side, wings beating with their period,
+// faded between 70% and 100% of their radius; batched with the cloud texture
+// 0x72ab60
+void RenderBirds_72ab60() {
+    typedef void (*RS)(int, int);
+    if (!gNumBirds_cc9edc)
+        return;
+    gNumTempIndices_72b = 0;
+    gNumTempVerts_72b = 0;
+    unsigned toff = 0;
+    for (int i = 0; i < 6; i++, toff += 100) {
+        CBird_72a* b = &gBirds_cc9ee0[i];
+        unsigned char* col = (unsigned char*)b + 0x39;
+        if (!b->active)
+            continue;
+        CBirdMatrix_72a m;
+        m.SetTranslate(b->pos.x, b->pos.y, b->pos.z);
+        unsigned period = *(unsigned*)((char*)b + 0x2c);
+        float size = *(float*)((char*)b + 0x30);
+        if (b->flag == 1 || b->flag == 2) {
+            float ph = (float)(6.28 / (float)period) * (float)((gTimeMs_72a + toff) % period);
+            m.pos.z = sinf(ph) * 0.1f + m.pos.z;
+        }
+        CVector sc;
+        float sw, sh;
+        if (!CalcScreenCoors_72ab(&m.pos, &sc, &sw, &sh, false, true))
+            continue;
+        float c = cosf(b->angle), s = sinf(b->angle);
+        m.at.x = 0.0f;
+        m.at.y = 0.0f;
+        m.at.z = size;
+        m.right.x = size * c;
+        m.right.y = -size * s;
+        m.right.z = 0.0f;
+        m.up.x = size * s;
+        m.up.y = size * c;
+        m.up.z = 0.0f;
+        if (b->flag != 1 && b->flag != 2)
+            continue;
+        for (int k = 0; k < 30; k++) {
+            short v = (short)gBirdIndices_94bf70[k] + (short)gNumTempVerts_72b;
+            gTempIndices_72b[gNumTempIndices_72b + k] = v;
+            gTempIndices_72b[gNumTempIndices_72b + 30 + k] = v + 8;
+        }
+        float step = (float)(6.28 / (float)period);
+        float w1 = -sinf((float)((period / 6 + toff + gTimeMs_72a) % period) * step);
+        float w2 = sinf((float)((gTimeMs_72a + toff) % period) * step);
+        w1 = w1 / (size >= 1.0f ? size : 1.0f);
+        float w2n = -w2 / (size >= 1.0f ? size : 1.0f);
+        float ax = (float)(cosf(w1) * 0.5), az = (float)(sinf(w1) * 0.5);
+        float bx = (float)(cosf(w2n) * 0.5), bz = (float)(sinf(w2n) * 0.5);
+        CVector* cp = gCamera_72a.m_matrix ? &gCamera_72a.m_matrix->pos : (CVector*)&gCamera_72a.m_placement;
+        float dx = b->pos.x - cp->x, dz = b->pos.z - cp->z, dy = b->pos.y - cp->y;
+        float d = sqrtf(dz * dz + dx * dx + dy * dy);
+        unsigned alpha;
+        if (d <= b->radius * 0.7)
+            alpha = 0xff00;
+        else {
+            float f = (float)(1.0 - (d - b->radius * 0.7) / (b->radius * 0.3));
+            if (f < 0.0)
+                f = 0.0f;
+            alpha = (unsigned)(int)(f * 255.0) << 8;
+        }
+        for (int k = 0; k < 8; k++) {
+            CVector o;
+            unsigned char r, g, bb;
+            switch (k) {
+            case 0: case 1: case 7: r = col[0]; g = col[1]; bb = col[2]; o.x = 0.0f; o.z = 0.0f; break;
+            case 2: case 3: r = col[0]; g = col[1]; bb = col[2]; o.x = ax; o.z = az; break;
+            case 4: case 5: r = col[3]; g = col[4]; bb = col[5]; o.x = ax + bx; o.z = az + bz; break;
+            default: r = col[0]; g = col[1]; bb = col[2]; o.x = 0.1f; o.z = 0.0f; break;
+            }
+            o.y = gBirdWingY_94bf50[k];
+            CVector w;
+            Func_5b3320(&w, &m, &o);
+            CIm3DVertex_72b* v = &gTempVerts_72b[gNumTempVerts_72b + k];
+            v->color = (((unsigned)r | alpha) << 8 | g) << 8 | bb;
+            v->pos = w;
+            v->u = gBirdU_94bf30[k];
+            v->v = gBirdV_94bf10[k];
+            o.x = -o.x;
+            Func_5b3320(&w, &m, &o);
+            unsigned char r2 = (unsigned char)(int)(r * 0.8f), g2 = (unsigned char)(int)(g * 0.8f),
+                          b2 = (unsigned char)(int)(0.8f * bb);
+            v = &gTempVerts_72b[gNumTempVerts_72b + 8 + k];
+            v->color = (((unsigned)r2 | alpha) << 8 | g2) << 8 | b2;
+            v->pos = w;
+            v->u = gBirdU_94bf30[k];
+            v->v = gBirdV_94bf10[k];
+        }
+        gNumTempIndices_72b += 0x3c;
+        gNumTempVerts_72b += 0x10;
+    }
+    if (gNumTempIndices_72b) {
+        (*(RS*)(gRwEngineInstance_72ab + 0x20))(10, 5);
+        (*(RS*)(gRwEngineInstance_72ab + 0x20))(0xb, 6);
+        (*(RS*)(gRwEngineInstance_72ab + 0x20))(2, 3);
+        (*(RS*)(gRwEngineInstance_72ab + 0x20))(0xe, 0);
+        (*(RS*)(gRwEngineInstance_72ab + 0x20))(0xc, 1);
+        (*(RS*)(gRwEngineInstance_72ab + 0x20))(1, *(int*)gBirdTex_cca0ac);
+        Func_74e580_72ab();
+    }
+}
+
 extern char* gRwEngineInstance_72c;          // 0xd23664
 typedef void (*RS_72c)(int, int);
 #define RENDERSTATE_72C(a, b) (*(RS_72c*)(gRwEngineInstance_72c + 0x20))(a, b)
@@ -897,6 +1013,524 @@ void InitClouds_72bbe0() {
     InitCloudState_72b960();
 }
 
+extern float gCloudTable_94c2c0[80];   // 0x94c2c0: random 0..1 values
+extern float gCloudBotX_94c498[30];    // 0x94c498
+extern float gCloudBotY_94c420[30];    // 0x94c420
+extern float gCloudScroll_ccdf74;      // 0xccdf74
+extern unsigned short gLowCloudsCol_c0f702[3]; // 0xc0f702 (rgb)
+extern float gCloudAlpha_c0f738;       // 0xc0f738
+// the flat cloud bottoms seen from below (camera above -90): 28 quads wrapped into a 512 grid around the
+// camera at heights between the bottom levels (raised as the camera climbs past 200), brighter at one
+// corner, fading with height above the camera and towards the grid edge; then 30 sprites wrapped into
+// a 256 grid, fading with height, edge and very close distance
+// (cf. re3 CClouds::RenderBottomFromHeight)
+// 0x72d710
+void RenderCloudBottoms_72d710() {
+    typedef void (*RS)(int, int);
+    int r = gLowCloudsCol_c0f702[0], g = gLowCloudsCol_c0f702[1], b = gLowCloudsCol_c0f702[2];
+    double rr = r + r + 20.0, gg = g * 1.5, bb = b * 1.5;
+    int r2 = (int)(255.0 < rr ? 255.0 : rr);
+    int g2 = (int)(255.0 < gg ? 255.0 : gg);
+    int b2 = (int)(255.0 < bb ? 255.0 : bb);
+    CVector* cp = gCamera_72b.m_matrix ? &gCamera_72b.m_matrix->pos : (CVector*)&gCamera_72b.m_placement;
+    if (-90.0f > cp->z)
+        return;
+    float lo = 160.0f, hi = 190.0f;
+    float k = (float)((cp->z - 190.0 - 10.0) * 0.3);
+    if (k > 0.0f) {
+        lo = (float)(160.0 + k);
+        hi = (float)(k + 190.0);
+    }
+    gCloudScroll_ccdf74 = (float)(gTimeStep_72b * gWind_d0d040 * 0.25 + gCloudScroll_ccdf74);
+    (*(RS*)(gRwEngineInstance_72b + 0x20))(8, 0);
+    (*(RS*)(gRwEngineInstance_72b + 0x20))(6, 1);
+    (*(RS*)(gRwEngineInstance_72b + 0x20))(0xc, 1);
+    (*(RS*)(gRwEngineInstance_72b + 0x20))(0xe, 0);
+    (*(RS*)(gRwEngineInstance_72b + 0x20))(10, 5);
+    (*(RS*)(gRwEngineInstance_72b + 0x20))(0xb, 6);
+    (*(RS*)(gRwEngineInstance_72b + 0x20))(1, *(int*)gCloudMaskedTex_cca0ac);
+    int alpha = (int)gCloudAlpha_c0f738;
+    double range = (double)(hi - lo);
+    if (alpha) {
+        gNumTempIndices_72b = 0;
+        gNumTempVerts_72b = 0;
+        for (int i = 1; i <= 28; i++) {
+            CVector* c = gCamera_72b.m_matrix ? &gCamera_72b.m_matrix->pos : (CVector*)&gCamera_72b.m_placement;
+            float s = (float)((gCloudTable_94c2c0[(i + 5) % 80] * 0.5 + 1.0) * gCloudScroll_ccdf74);
+            float x = (float)(gCloudTable_94c2c0[(i - 1) % 80] * 512.0 + s - c->x);
+            float y = (float)(gCloudTable_94c2c0[i % 80] * 512.0 + s - c->y);
+            x = x - (float)(((int)x & 0xfffffe00) + 0x100);
+            y = y - (float)(((int)y & 0xfffffe00) + 0x100);
+            float px = c->x + x, py = c->y + y;
+            float pz = (float)(gCloudTable_94c2c0[(i + 1) % 80] * range + lo);
+            float dz = pz - c->z;
+            int a = dz > 0.0f ? (int)((1.0 - dz / 250.0) * alpha) : alpha;
+            if (a <= 0)
+                continue;
+            float ax = fabsf(c->x - px), ay = fabsf(c->y - py);
+            float m = (float)((ay < ax ? ax : ay) * 0.00390625);
+            if (m > 0.75f)
+                a = (int)((1.0 - (m - 0.75) * 4.0) * a);
+            if (a <= 0)
+                continue;
+            float w = (float)(gCloudTable_94c2c0[(i + 2) % 80] * 100.0 + 60.0);
+            float h = (float)(gCloudTable_94c2c0[(i + 3) % 80] * 100.0 + 60.0);
+            int n = gNumTempVerts_72b;
+            short* ix = &gTempIndices_72b[gNumTempIndices_72b];
+            ix[0] = (short)(n + 2);
+            ix[1] = (short)(n + 1);
+            ix[2] = (short)n;
+            ix[3] = (short)(n + 2);
+            ix[4] = (short)(n + 3);
+            ix[5] = (short)(n + 1);
+            unsigned c1 = (((unsigned)a << 8 | r2) << 8 | g2) << 8 | b2;
+            unsigned c2 = (((unsigned)a << 8 | r) << 8 | g) << 8 | b;
+            CIm3DVertex_72b* v = &gTempVerts_72b[n];
+            v[0].color = c1;
+            v[0].pos.x = px - w;
+            v[0].pos.y = h + py;
+            v[0].pos.z = pz;
+            v[1].color = c2;
+            v[1].pos.x = px + w;
+            v[1].pos.y = h + py;
+            v[1].pos.z = pz;
+            v[2].color = c2;
+            v[2].pos.x = px - w;
+            v[2].pos.y = py - h;
+            v[2].pos.z = pz;
+            v[3].color = c2;
+            v[3].pos.x = px + w;
+            v[3].pos.y = py - h;
+            v[3].pos.z = pz;
+            gNumTempIndices_72b += 6;
+            gNumTempVerts_72b += 4;
+            v[0].u = 0.0f; v[0].v = 0.0f;
+            v[1].u = 0.0f; v[1].v = 1.0f;
+            v[2].u = 1.0f; v[2].v = 0.0f;
+            v[3].u = 1.0f; v[3].v = 1.0f;
+        }
+        if (gNumTempIndices_72b && RwIm3DTransform_72b(gTempVerts_72b, gNumTempVerts_72b, 0, 0x19)) {
+            RwIm3DRenderIndexedPrimitive_72b(3, gTempIndices_72b, gNumTempIndices_72b);
+            RwIm3DEnd_72b();
+        }
+        gNumTempIndices_72b = 0;
+        gNumTempVerts_72b = 0;
+    }
+    Func_753b70_72b();
+    if (alpha > 0) {
+        float fa = (float)alpha;
+        for (int i = 0; i < 30; i++) {
+            CVector* c = gCamera_72b.m_matrix ? &gCamera_72b.m_matrix->pos : (CVector*)&gCamera_72b.m_placement;
+            float s = (float)(gCloudScroll_ccdf74 * 0.5);
+            float x = gCloudBotX_94c498[i] + s - c->x;
+            float y = s + gCloudBotY_94c420[i] - c->y;
+            x = x - (float)(((int)x & 0xffffff00) + 0x80);
+            y = y - (float)(((int)y & 0xffffff00) + 0x80);
+            CVector p;
+            p.x = c->x + x;
+            p.y = c->y + y;
+            p.z = (float)(gCloudTable_94c2c0[i % 80] * range + lo);
+            int a = (int)((1.0 - fabsf(c->z - p.z) / 250.0) * fa);
+            if (a <= 0)
+                continue;
+            float size = (float)((gCloudTable_94c2c0[(i + 1) % 80] + 1.0f) * 12.0);
+            float ax = fabsf(c->x - p.x), ay = fabsf(c->y - p.y);
+            float m = (float)((ay < ax ? ax : ay) * 0.0078125);
+            if (!(m < 1.0f))
+                m = 1.0f;
+            if (m > 0.75f)
+                a = (int)((1.0 - (m - 0.75) * 4.0) * a);
+            if (!(m > 0.05f))
+                continue;
+            if (m < 0.1)
+                a = (int)((m - 0.05f) * 20.0 * a);
+            CVector sc;
+            float sw, sh;
+            if (CalcScreenCoors_7539f0_72b(&p, &sc, &sw, &sh, false, true))
+                Sprite_755310_72b(sc.x, sc.y, sc.z, size * sw, size * sh, (unsigned char)r, (unsigned char)g,
+                                  (unsigned char)b, 0x100, 1.0f / sc.z, (unsigned char)a);
+        }
+    }
+    FlushSpriteBatch_753ae0_72b();
+    (*(RS*)(gRwEngineInstance_72b + 0x20))(1, 0);
+    (*(RS*)(gRwEngineInstance_72b + 0x20))(0xc, 0);
+    (*(RS*)(gRwEngineInstance_72b + 0x20))(8, 1);
+    (*(RS*)(gRwEngineInstance_72b + 0x20))(6, 1);
+}
+
+extern CVector gCloudSize_ccaaa8[0xb4];  // 0xccaaa8
+extern CVector gCloudPos_cca238[0xb4];   // 0xcca238
+extern int gCloudAlpha_ccb318[0xb4];     // 0xccb318
+extern float gCloudRange_cca088;         // 0xcca088
+static inline float Rand01_72e() { return (float)(rand() / 32767.0); }
+static inline float Rand16_72e() { return (float)((rand() & 0xffff) * 3.0517578125e-05); }
+// creates clouds of a common random scale: with pos, a chain of 5 each near the last (stopping when no
+// slot is free); without, all 180 spread around the camera within the cloud range; returns -1
+// 0x72e1e0
+int CreateClouds_72e1e0(CVector* pos) {
+    float s = Rand01_72e() * 4.0f + 1.0f;
+    float lo = s * 20.0f;
+    float hi = s * 100.0f;
+    float zhi = s * 40.0f;
+    if (pos) {
+        CVector p = *pos;
+        int e = (int)(zhi * 3.0);
+        for (int n = 0; n < 5; n++) {
+            int i = FindFreeCloud_72b8b0();
+            if (i == -1)
+                break;
+            gCloudFlagsA_cca0d0[i] = 1;
+            gCloudFlagsB_cca184[i] = 1;
+            gCloudAlpha_ccb318[i] = 0x24 - (int)(Rand16_72e() * -92.0);
+            gCloudSize_ccaaa8[i].x = (hi - lo) * Rand01_72e() + lo;
+            gCloudSize_ccaaa8[i].y = (hi - lo) * Rand01_72e() + lo;
+            gCloudSize_ccaaa8[i].z = (zhi - lo) * Rand01_72e() + lo;
+            float r = (float)(e - -e);
+            gCloudPos_cca238[i].x = (float)((int)(Rand16_72e() * r) + -e) + p.x;
+            gCloudPos_cca238[i].y = (float)((int)(Rand16_72e() * r) + -e) + p.y;
+            p.z = (float)((int)(Rand16_72e() * r) + -e) + p.z;
+            gCloudPos_cca238[i].z = p.z;
+            p.x = gCloudPos_cca238[i].x;
+            p.y = gCloudPos_cca238[i].y;
+        }
+        return -1;
+    }
+    float R = gCloudRange_cca088;
+    float Rz = R * 0.25f;
+    CVector* c = gCamera_72b.m_matrix ? &gCamera_72b.m_matrix->pos : (CVector*)&gCamera_72b.m_placement;
+    CVector cam = *c;
+    for (int i = 0; i < 0xb4; i++) {
+        gCloudFlagsA_cca0d0[i] = 1;
+        gCloudFlagsB_cca184[i] = 1;
+        gCloudAlpha_ccb318[i] = 0x24 - (int)(Rand16_72e() * -92.0);
+        gCloudSize_ccaaa8[i].x = (float)(Rand01_72e() * (double)(hi - lo) + lo);
+        gCloudSize_ccaaa8[i].y = (float)(Rand01_72e() * (double)(hi - lo) + lo);
+        gCloudSize_ccaaa8[i].z = (float)(Rand01_72e() * (double)(zhi - lo) + lo);
+        gCloudPos_cca238[i].x = (float)(Rand01_72e() * (double)(R - -R) + -R) + cam.x;
+        gCloudPos_cca238[i].y = (float)(Rand01_72e() * (double)(R - -R) + -R) + cam.y;
+        gCloudPos_cca238[i].z = (float)(Rand01_72e() * (double)(Rz - -Rz) + -Rz) + cam.z;
+    }
+    return -1;
+}
+
+struct CWaterIm3DVertex_72e { float x, y, z; float nx, ny, nz; unsigned color; float u, v; }; // 0x24
+extern CWaterIm3DVertex_72e gTempVerts_72e[];  // 0xcef2a8
+void* RwIm3DTransform_72e(void* verts, int n, void* ltm, int flags); // 0x823c60
+int RwIm3DEnd_72e();                                                 // 0x823d30
+extern CVector gFogBallPos_ccb8d8[0x15e];   // 0xccb8d8
+extern float gFogBallSize_ccc940[0x15e];    // 0xccc940
+extern float gFogBallAlpha_ccceb8[0x15e];   // 0xccceb8
+extern float gFogBallMaxAlpha_ccd430[0x15e]; // 0xccd430
+extern float gFogBallSpeed_ccd9b4[0x15e];   // 0xccd9b4
+// a low fog ball in the first free slot, randomly within +-58 (x, y) and -5..5 (z) of pos
+// 0x72ba50
+void AddFogBall_72ba50(CVector* pos) {
+    int i;
+    for (i = 0; i < 0x15e; i++)
+        if (!gCloudData_ccb778[i])
+            break;
+    if (i == 0x15e || i == -1)
+        return;
+    CVector p = *pos;
+    gFogBallPos_ccb8d8[i].x = (float)(rand() / 32767.0 * 116.0 - 58.0);
+    gFogBallPos_ccb8d8[i].y = (float)(rand() / 32767.0 * 116.0 - 58.0);
+    gFogBallPos_ccb8d8[i].z = (float)(rand() / 32767.0 * 10.0 - 5.0);
+    gFogBallPos_ccb8d8[i].x = gFogBallPos_ccb8d8[i].x + p.x;
+    gFogBallPos_ccb8d8[i].y = p.y + gFogBallPos_ccb8d8[i].y;
+    gFogBallPos_ccb8d8[i].z = gFogBallPos_ccb8d8[i].z + p.z;
+    gFogBallSize_ccc940[i] = (float)(rand() / 32767.0 * 6.0 + 4.0);
+    gFogBallAlpha_ccceb8[i] = 1.0f;
+    gFogBallMaxAlpha_ccd430[i] = (float)(rand() / 32767.0 * 12.0 + 8.0);
+    gFogBallSpeed_ccd9b4[i] = (float)(rand() / 32767.0 * 0.7000000476837158 + 0.5);
+    gCloudData_ccb778[i] = 1;
+}
+
+extern float gLowFog_d0d04c;       // 0xd0d04c
+extern float gTimeStep_72e;        // 0xc0fd50
+// drifts the fog balls, fades them in near the camera (up to their max) and out beyond 60, freeing
+// the faded ones; free slots get new balls around the camera
+// 0x72eda0
+void UpdateFogBalls_72eda0() {
+    float wx = gCloudScroll_ccd9a8[0], wy = gCloudScroll_ccd9a8[1];
+    if (gLowFog_d0d04c == 0.0f)
+        return;
+    CVector* c = gCamera_72b.m_matrix ? &gCamera_72b.m_matrix->pos : (CVector*)&gCamera_72b.m_placement;
+    CVector cam = *c;
+    for (int i = 0; i < 0x15e; i++) {
+        CVector* p = &gFogBallPos_ccb8d8[i];
+        float x = p->x, y = p->y;
+        if (!gCloudData_ccb778[i]) {
+            AddFogBall_72ba50(&cam);
+            continue;
+        }
+        p->x = gFogBallSpeed_ccd9b4[i] * wx + p->x;
+        p->y = gFogBallSpeed_ccd9b4[i] * wy + p->y;
+        float d = sqrtf((p->z - cam.z) * (p->z - cam.z) + (x - cam.x) * (x - cam.x) + (y - cam.y) * (y - cam.y));
+        if (d <= 60.0f) {
+            gFogBallAlpha_ccceb8[i] = gFogBallAlpha_ccceb8[i] + gTimeStep_72e;
+            if (gFogBallMaxAlpha_ccd430[i] < gFogBallAlpha_ccceb8[i])
+                gFogBallAlpha_ccceb8[i] = gFogBallMaxAlpha_ccd430[i];
+        } else {
+            gFogBallAlpha_ccceb8[i] = gFogBallAlpha_ccceb8[i] - gTimeStep_72e;
+            if (gFogBallAlpha_ccceb8[i] <= 0.0f)
+                gCloudData_ccb778[i < 0 ? 0 : (i > 0x15d ? 0x15d : i)] = 0;
+        }
+    }
+}
+
+extern int gCurrArea_72e;           // 0xbffbe4
+extern float gLowFogFade_94c400;    // 0x94c400
+extern float gUnderWater_72e;       // 0xd0d07c
+extern float gUnderWaterLevel_72e;  // 0x94d274
+char* FindPlayerPed_72e(int player); // 0x560ee0
+bool Func_7608d0_72e();             // 0x7608d0
+bool Func_7608e0_72e();             // 0x7608e0
+struct CCamDirs_72e { CVector* GetUp(CVector* out); CVector* GetRight(CVector* out); }; // 0x51adb0 0x41db90
+void SaveRenderStates_73fe40_72e();    // 0x73fe40
+void SetRenderStates_73ff00_72e();     // 0x73ff00
+void RestoreRenderStates_73ffa0_72e(); // 0x73ffa0
+void RwIm3DRenderPrimitive_72e(int type); // 0x823ec0
+extern char* gRwEngineInstance_72e; // 0xd23664
+// renders the low fog balls as camera-facing quads in the sky colour (+132), fading the whole effect
+// in outdoors (out in the conditions 0x7608d0 and 0x7608e0 both report) and off under water; then
+// 0x72eda0 updates them
+// 0x72ef20
+void RenderLowFog_72ef20() {
+    typedef void (*RS)(int, int);
+    if (gLowFog_d0d04c == 0.0f || gCurrArea_72e || FindPlayerPed_72e(-1)[0x2f])
+        return;
+    float step = (float)(gTimeStep_72e * 0.0033333334140479565);
+    if (Func_7608d0_72e() && Func_7608e0_72e()) {
+        gLowFogFade_94c400 -= step;
+        if (0.0f > gLowFogFade_94c400)
+            gLowFogFade_94c400 = 0.0f;
+    } else {
+        gLowFogFade_94c400 += step;
+        if (1.0f < gLowFogFade_94c400)
+            gLowFogFade_94c400 = 1.0f;
+    }
+    if (gUnderWaterLevel_72e <= gUnderWater_72e) {
+        gLowFogFade_94c400 = 0.0f;
+        return;
+    }
+    if (gLowFogFade_94c400 == 0.0f)
+        return;
+    CVector up, right;
+    ((CCamDirs_72e*)&gCamera_72b)->GetUp(&up);
+    ((CCamDirs_72e*)&gCamera_72b)->GetRight(&right);
+    SaveRenderStates_73fe40_72e();
+    SetRenderStates_73ff00_72e();
+    (*(RS*)(gRwEngineInstance_72e + 0x20))(6, 1);
+    (*(RS*)(gRwEngineInstance_72e + 0x20))(1, *(int*)gCloudMaskedTex_cca0ac);
+    (*(RS*)(gRwEngineInstance_72e + 0x20))(9, 2);
+    unsigned r = gSkyBot_c0f6ca[0] + 0x84;
+    if (r > 0xff) r = 0xff;
+    unsigned g = gSkyBot_c0f6ca[1] + 0x84;
+    if (g > 0xff) g = 0xff;
+    unsigned b = gSkyBot_c0f6ca[2] + 0x84;
+    if (b > 0xff) b = 0xff;
+    int n = 0;
+    CWaterIm3DVertex_72e* v = gTempVerts_72e;
+    for (int i = 0; i < 0x15e; i++) {
+        if (!gCloudData_ccb778[i])
+            continue;
+        CVector p = gFogBallPos_ccb8d8[i];
+        float h = (float)(gFogBallSize_ccc940[i] * 0.5);
+        CVector u, rr;
+        u.x = h * up.x; u.y = up.y * h; u.z = h * up.z;
+        rr.x = h * right.x; rr.y = right.y * h; rr.z = h * right.z;
+        int a = (int)(gFogBallAlpha_ccceb8[i] * gLowFog_d0d04c * gLowFogFade_94c400);
+        unsigned col = ((a << 8 | r) << 8 | g) << 8 | b;
+        for (int k = 0; k < 6; k++) {
+            float x = 0, y = 0, z = 0, tu = 0, tv = 0;
+            switch (gCloudState_ccdf5c[k]) {
+            case 0: x = rr.x + p.x + u.x; y = rr.y + p.y + u.y; z = rr.z + p.z + u.z; tu = 0; tv = 0; break;
+            case 1: x = (rr.x + p.x) - u.x; y = (rr.y + p.y) - u.y; z = (rr.z + p.z) - u.z; tu = 1; tv = 0; break;
+            case 2: x = (p.x - rr.x) - u.x; y = (p.y - rr.y) - u.y; z = (p.z - rr.z) - u.z; tu = 1; tv = 1; break;
+            case 3: x = (p.x - rr.x) + u.x; y = (p.y - rr.y) + u.y; z = (p.z - rr.z) + u.z; tu = 0; tv = 1; break;
+            }
+            v[n].x = x;
+            v[n].color = col;
+            v[n].y = y;
+            v[n].z = z;
+            v[n].u = tu;
+            v[n].v = tv;
+            if (++n == 0x7fe) {
+                if (RwIm3DTransform_72e(v, 0x7fe, 0, 9)) {
+                    RwIm3DRenderPrimitive_72e(3);
+                    RwIm3DEnd_72e();
+                }
+                n = 0;
+            }
+        }
+    }
+    if (n > 0 && RwIm3DTransform_72e(v, n, 0, 9)) {
+        RwIm3DRenderPrimitive_72e(3);
+        RwIm3DEnd_72e();
+    }
+    RestoreRenderStates_73ffa0_72e();
+    UpdateFogBalls_72eda0();
+}
+
+struct CFx_72e6 { int Func_4a4ff0(); };      // 0x4a4ff0 (fx quality: 0 low, 1 medium)
+extern CFx_72e6 gFx_72e6;                    // 0xb125e0
+extern float gCloudAmount_94c000;            // 0x94c000
+extern float gCloudWindScale_94c004;         // 0x94c004
+extern float gCloudHeightFade_ccdf90;        // 0xccdf90
+extern char gCloudsFadeHigh_94bfee;          // 0x94bfee
+extern CVector gLastCamPos_ccdf84;           // 0xccdf84
+extern CVector gLastPlayerPos_ccdf78;        // 0xccdf78
+extern float gWindX_72e6;                    // 0xd0d098
+extern float gWindY_72e6;                    // 0xd0d09c
+char* FindPlayerVehicle_72e6(int n, bool b); // 0x560da0
+float* FindPlayerCoors_72e6(float* out, int n); // 0x560ce0
+bool VectorsDiffer_72e6(const CVector* a, const CVector* b); // 0x46fd70
+float RandomFloat_72e6(float lo, float hi);  // 0x41cc40
+// the volumetric clouds: as many as the fx quality allows (180 x 0.5 / 0.66 / 1), new ones ahead of the
+// camera (or the player's vehicle) when either moved, each drifting with the wind, fading out near
+// and beyond the cloud range and with height; 3 camera-shaded quads per cloud
+// 0x72e600
+void RenderVolumetricClouds_72e600() {
+    if (gCurrArea_72e)
+        return;
+    if (FindPlayerPed_72e(-1)[0x2f])
+        return;
+    int q = gFx_72e6.Func_4a4ff0();
+    gCloudAmount_94c000 = 1.0f;
+    if (q == 1)
+        gCloudAmount_94c000 = 0.66f;
+    else if (q == 0)
+        gCloudAmount_94c000 = 0.5f;
+    gNumClouds_cca08c = (int)(gCloudAmount_94c000 * 180.0);
+    if (gNumClouds_cca08c <= 0)
+        return;
+    if (gNumClouds_cca08c > 0xb4)
+        gNumClouds_cca08c = 0xb4;
+    gCloudRange_cca088 = GetCloudFarClip_72b920();
+    CVector cam = *(gCamera_72b.m_matrix ? &gCamera_72b.m_matrix->pos : (CVector*)&gCamera_72b.m_placement);
+    if (!gCloudsFadeHigh_94bfee)
+        gCloudHeightFade_ccdf90 = 0.0f;
+    else if (cam.z < 220.0) {
+        gCloudHeightFade_ccdf90 = (float)(gTimeStep_72e * 4.0 + gCloudHeightFade_ccdf90);
+        if (!(gCloudHeightFade_ccdf90 < 255.0)) {
+            gCloudHeightFade_ccdf90 = 255.0f;
+            return;
+        }
+    } else {
+        gCloudHeightFade_ccdf90 = (float)(gCloudHeightFade_ccdf90 - gTimeStep_72e * 4.0);
+        if (0.0f > gCloudHeightFade_ccdf90)
+            gCloudHeightFade_ccdf90 = 0.0f;
+    }
+    SaveRenderStates_73fe40_72e();
+    SetRenderStates_73ff00_72e();
+    typedef void (*RS)(int, int);
+    (*(RS*)(gRwEngineInstance_72e + 0x20))(6, 1);
+    (*(RS*)(gRwEngineInstance_72e + 0x20))(1, *(int*)gCloudHighTex_ccb5e8);
+    (*(RS*)(gRwEngineInstance_72e + 0x20))(9, 2);
+    char* veh = FindPlayerVehicle_72e6(-1, false);
+    CVector pl;
+    FindPlayerCoors_72e6(&pl.x, -1);
+    bool moved = false;
+    if (VectorsDiffer_72e6(&cam, &gLastCamPos_ccdf84))
+        moved = true;
+    if (VectorsDiffer_72e6(&pl, &gLastPlayerPos_ccdf78))
+        moved = true;
+    gLastCamPos_ccdf84 = cam;
+    gLastPlayerPos_ccdf78 = pl;
+    if (moved) {
+        float d = (float)(200.0 + gCloudRange_cca088);
+        CVector p;
+        if (veh) {
+            float* m = *(float**)(veh + 0x14);
+            CVector* vp = m ? (CVector*)(m + 12) : (CVector*)(veh + 4);
+            p.x = vp->x + m[4] * d;
+            p.y = vp->y + m[5] * d;
+            p.z = vp->z + m[6] * d;
+        } else {
+            p.x = gCameraFront_bfcdcc.x * d + cam.x;
+            p.y = cam.y + gCameraFront_bfcdcc.y * d;
+            p.z = gCameraFront_bfcdcc.z * d + cam.z;
+        }
+        p.x = RandomFloat_72e6(-200.0f, 200.0f) + p.x;
+        p.y = RandomFloat_72e6(-200.0f, 200.0f) + p.y;
+        p.z = RandomFloat_72e6(-50.0f, 50.0f) + p.z;
+        CreateClouds_72e1e0(&p);
+    }
+    int grey = (gSkyBot_c0f6ca[2] + gSkyBot_c0f6ca[1] + gSkyBot_c0f6ca[0] + gSkyTop_c0f6c4[2] + gSkyTop_c0f6c4[1] +
+                gSkyTop_c0f6c4[0]) / 6 + 0x40;
+    if (grey > 0xff)
+        grey = 0xff;
+    int nv = 0;
+    for (int i = 0; i < gNumClouds_cca08c; i++) {
+        if (!gCloudFlagsA_cca0d0[i])
+            continue;
+        CVector* cp = &gCloudPos_cca238[i];
+        float dx = cp->x - cam.x, dy = cp->y - cam.y, dz = cp->z - cam.z;
+        float dist = sqrtf(dz * dz + dx * dx + dy * dy);
+        cp->x = gCloudWindScale_94c004 * gWindX_72e6 + cp->x;
+        cp->y = gCloudWindScale_94c004 * gWindY_72e6 + cp->y;
+        float R = gCloudRange_cca088;
+        if (!gCloudFlagsB_cca184[i] && R < dist) {
+            ClearCloud_72b8e0(i);
+            continue;
+        }
+        if (dist < R || R + 200.0 < dist)
+            gCloudFlagsB_cca184[i] = 0;
+        int a = gCloudAlpha_ccb318[i] - (int)gCloudHeightFade_ccdf90;
+        if (a < 0)
+            a = 0;
+        float nearEdge = (float)(R - 100.0);
+        if (nearEdge < dist) {
+            if (!a || R < dist)
+                continue;
+            int f = (int)((100.0f - (dist - nearEdge)) * a / 100.0f);
+            if (f < 0)
+                f = 0;
+            if (f > a)
+                f = a;
+            a = f;
+            if (!a)
+                continue;
+        }
+        CVector size = gCloudSize_ccaaa8[i];
+        CVector pos = *cp;
+        CVector rel;
+        rel.x = pos.x - cam.x;
+        rel.y = pos.y - cam.y;
+        rel.z = pos.z - cam.z;
+        unsigned char shade[3];
+        for (int k = 0; k < 3; k++) {
+            CVector d = rel;
+            if (d.x != 0.0f || d.y != 0.0f || d.z != 0.0f)
+                d.Normalise();
+            float* n = &gCloudGeometry_ccb5ec[k * 3];
+            shade[k] = (unsigned char)(int)(fabsf(n[1] * d.y + n[0] * d.x + n[2] * d.z) * (float)a);
+        }
+        for (int v = 0; v < 18; v++) {
+            CWaterIm3DVertex_72e* t = &gTempVerts_72e[nv];
+            t->x = gCloudGeometry_ccb5ec[9 + v] * size.x + pos.x;
+            t->y = gCloudGeometry_ccb5ec[27 + v] * size.y + pos.y;
+            t->color = (unsigned)shade[v / 6] << 24 | (unsigned char)grey << 16 | (unsigned char)grey << 8 |
+                       (unsigned char)grey;
+            t->z = gCloudGeometry_ccb5ec[45 + v] * size.z + pos.z;
+            t->u = gCloudGeometry_ccb5ec[63 + v];
+            t->v = gCloudGeometry_ccb5ec[81 + v];
+            if (++nv == 0x7f2) {
+                if (RwIm3DTransform_72e(gTempVerts_72e, 0x7f2, 0, 9)) {
+                    RwIm3DRenderPrimitive_72e(3);
+                    RwIm3DEnd_72e();
+                }
+                nv = 0;
+            }
+        }
+    }
+    if (nv > 0 && RwIm3DTransform_72e(gTempVerts_72e, nv, 0, 9)) {
+        RwIm3DRenderPrimitive_72e(3);
+        RwIm3DEnd_72e();
+    }
+    RestoreRenderStates_73ffa0_72e();
+}
+
 // 0x72f340
 CRGBA_72f340::CRGBA_72f340(unsigned char r_, unsigned char g_, unsigned char b_, unsigned char a_) {
     r = r_;
@@ -990,6 +1624,154 @@ extern CCorona_731 gCoronas_ccdfd8[64];  // 0xccdfd8
 extern CPlaceable gCamera_731;           // 0xbfc448
 extern float gTimeStep_72f;              // 0xc0fd50
 extern float gSunBlocked_94c614;         // 0x94c614 (screen flare strength)
+
+struct CFlare_72f { float pos; float size; short r, g, b, intensity; short tex; short pad; }; // 0x14, tex 0 ends
+extern CFlare_72f gHeadlightFlares_94c720[]; // 0x94c720
+extern CFlare_72f gSunFlares_94c940[];       // 0x94c940
+extern float gFoggyness_72f;                 // 0xd0d050
+extern float gWetRoads_72f;                  // 0xd0d020
+extern int gCurrArea_72f;                    // 0xbffbe4
+extern void* gCoronaTex0_72f;                // 0xccdf98
+extern char* gRwEngineInstance_72f;          // 0xd23664
+bool CalcScreenCoors_72f(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
+void DrawSpriteRotated_72f(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+                           unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
+void RenderBufferedSprite2D_72f(float x, float y, float w, float h, unsigned char* rgba, int intensity,
+                                unsigned char a); // 0x7564f0
+void FlushSpriteBatch_72f();                 // 0x753ae0
+bool ProcessLineOfSight_72f(CVector* a, CVector* b, void* cp, void** hit, bool bld, bool veh, bool peds, bool obj,
+                            bool dummies, bool seeThrough, bool camIgnore, bool shootThrough); // 0x584a90
+// draws the coronas: a fogged, faded sprite each (pulled towards the camera by nearClip; the sun at
+// 0.95 of the far clip), z test off for those with the obstacle flag, then their lens flares (when not
+// blocked from the camera) and, for sun-type flares on wet roads, red / blue rain fringes
+// (re3 CCoronas::Render)
+// 0x72f8b0
+void RenderCoronas_72f8b0() {
+    typedef void (*RS)(int, int);
+    char* raster = *(char**)(gRwCamera_ca3da8_72b + 0x60);
+    int W = *(int*)(raster + 0xc), H = *(int*)(raster + 0x10);
+    int cx = W / 2, cy = H / 2;
+    (*(RS*)(gRwEngineInstance_72f + 0x20))(8, 0);
+    (*(RS*)(gRwEngineInstance_72f + 0x20))(0xc, 1);
+    (*(RS*)(gRwEngineInstance_72f + 0x20))(10, 2);
+    (*(RS*)(gRwEngineInstance_72f + 0x20))(0xb, 2);
+    (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 1);
+    char ztest = 1;
+    CFlare_72f* fl = 0;
+    for (int i = 0; i < 64; i++) {
+        CCorona_731* c = &gCoronas_ccdfd8[i];
+        if (!c->id || (!c->fadeAlpha && !c->registered))
+            continue;
+        CVector pos;
+        char* e = c->entity;
+        if (!e)
+            pos = c->pos;
+        else if ((*(unsigned char*)(e + 0x36) & 7) == 2 && *(int*)(e + 0x594) == 9)
+            pos = *MulMatVec_730(&pos, e + 0x5cc, &c->pos);
+        else {
+            if (!*(void**)(e + 0x14)) {
+                ((CEntityRef_730*)e)->AllocateMatrix();
+                ((CSimpleTransform_730*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
+            }
+            pos = *MulMatVec_730(&pos, *(void**)(e + 0x14), &c->pos);
+        }
+        CVector sc;
+        float sw, sh;
+        if (!CalcScreenCoors_72f(&pos, &sc, &sw, &sh, true, true)) {
+            c->flags34 |= 2;
+            continue;
+        }
+        c->flags34 &= ~2;
+        if (sc.x < 0.0f || sc.y < 0.0f || (float)W < sc.x || (float)H < sc.y)
+            c->flags34 |= 2;
+        if (!c->fadeAlpha || !(sc.z < c->farClip))
+            continue;
+        float recipz = 1.0f / sc.z;
+        float half = (float)(c->farClip * 0.5);
+        float fade = sc.z < half ? 1.0f : 1.0f - (sc.z - half) / half;
+        unsigned short in = (unsigned short)(int)(c->fadeAlpha * fade);
+        if (!(c->flags34 & 1)) {
+            if (!ztest) {
+                (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 1);
+                ztest = 1;
+            }
+        } else if (ztest) {
+            (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 0);
+            ztest = 0;
+        }
+        if (c->texture) {
+            float z = sc.z < 40.0f ? sc.z : 40.0f;
+            float fog = (float)(z * gFoggyness_72f / 40.0 + 1.0);
+            if (c->id == 1)
+                sc.z = (float)(*(float*)(gRwCamera_ca3da8_72b + 0x84) * 0.95);
+            (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 1);
+            (*(RS*)(gRwEngineInstance_72f + 0x20))(1, *(int*)c->texture);
+            CVector p = pos;
+            CVector* cam = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
+            CVector d;
+            d.x = pos.x - cam->x;
+            d.y = pos.y - cam->y;
+            d.z = pos.z - cam->z;
+            d.Normalise();
+            float nc = c->nearClip;
+            p.x -= nc * d.x;
+            p.y -= d.y * nc;
+            p.z -= nc * d.z;
+            if (CalcScreenCoors_72f(&p, &sc, &sw, &sh, true, true))
+                DrawSpriteRotated_72f(sc.x, sc.y, sc.z, c->size * sw, c->size * sh * fog,
+                                      (unsigned char)(int)(c->r / fog), (unsigned char)(int)(c->g / fog),
+                                      (unsigned char)(int)(c->b / fog), (short)in, (float)(recipz * 20.0), 0.0f, 0xff);
+        }
+        if (!c->flare)
+            continue;
+        if (c->flare == 1)
+            fl = gHeadlightFlares_94c720;
+        else if (c->flare == 2)
+            fl = gSunFlares_94c940;
+        (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 0);
+        float k = (float)(c->fadeAlpha * ((float)(rand() / 32767.0) * 0.3 + 0.7) * 1.52587890625e-05);
+        (*(RS*)(gRwEngineInstance_72f + 0x20))(1, *(int*)gCoronaTex0_72f);
+        for (; fl->tex; fl++) {
+            unsigned char col[4];
+            col[0] = (unsigned char)(int)((float)(fl->r * c->r) * k);
+            col[3] = 0xff;
+            col[1] = (unsigned char)(int)((float)(fl->g * c->g) * k);
+            col[2] = (unsigned char)(int)(k * (float)(fl->b * c->b));
+            CVector* cam = gCamera_731.m_matrix ? &gCamera_731.m_matrix->pos : (CVector*)&gCamera_731.m_placement;
+            char cp[0x2c];
+            void* hit;
+            if (!ProcessLineOfSight_72f(&pos, cam, cp, &hit, 0, 1, 1, 0, 0, 0, 0, 1)) {
+                float s = (float)(fl->size * 4.0);
+                RenderBufferedSprite2D_72f((float)cx + fl->pos * (sc.x - (float)cx), (float)cy + fl->pos * (sc.y - (float)cy),
+                                           s, s, col, 0xff, 0xff);
+            }
+        }
+        (*(RS*)(gRwEngineInstance_72f + 0x20))(6, 1);
+        if (c->flare == 2 && gWetRoads_72f != 0.0f && !gCurrArea_72f && gSunFlares_94c940[0].tex) {
+            for (CFlare_72f* f = gSunFlares_94c940;; f++) {
+                unsigned char col[4];
+                col[0] = (unsigned char)(int)((float)(f->r * c->r) * gWetRoads_72f * 0.00390625);
+                col[1] = 0;
+                col[2] = 0;
+                col[3] = 0xff;
+                RenderBufferedSprite2D_72f((float)cx + (sc.x - (float)cx) * (float)(f->pos + 0.05),
+                                           (sc.y - (float)cy) * (float)(f->pos + 0.05) + (float)cy, f->size, f->size, col,
+                                           f->intensity * (short)in >> 8, 0xff);
+                col[0] = 0;
+                col[1] = 0;
+                col[2] = (unsigned char)(int)((float)(c->b * f->b) * gWetRoads_72f * 0.00390625);
+                col[3] = 0xff;
+                RenderBufferedSprite2D_72f((float)cx + (sc.x - (float)cx) * (float)(f->pos - 0.05),
+                                           (sc.y - (float)cy) * (float)(f->pos - 0.05) + (float)cy, f->size, f->size, col,
+                                           f->intensity * (short)in >> 8, 0xff);
+                fl = f + 1;
+                if (!f[1].tex)
+                    break;
+            }
+        }
+    }
+    FlushSpriteBatch_72f();
+}
 extern char g_ccdfc8_72f;                // 0xccdfc8
 extern int gCamChangedFrames_ccdfcc;     // 0xccdfcc
 extern unsigned gCamState_cceed8;        // 0xcceed8

@@ -315,3 +315,49 @@ fade:
         *(float*)(snd + 0x14) = -50.0 < v - gAmb_93c638 ? v - gAmb_93c638 : -50.0f;
     }
 }
+
+extern unsigned gTimeMs_5106; // 0xc0fd74
+// the weapon fire sounds by weapon type (0x16-0x2d); +0x84 / +0x88 / +0x8c: the time a looped one was last fed
+// 0x510610
+void CAEWeaponAudioEntity::Func_510610(int weapon, CEntity* e, int ev) {
+    if (!e)
+        return;
+    float speed;
+    switch (weapon) {
+    case 0x16: speed = 1.4142099618911743f; break;
+    case 0x17: Func_50f280(e, 0x4c, 0x4d, 0x18, 0x18, -1, ev, -7.0f, 1.0f, 1.0f); return;
+    case 0x18: speed = 0.9438700079917908f; break;
+    case 0x19:
+    case 0x1b: Func_50f280(e, 0x49, 0x4a, 0x15, 0x16, 0x17, ev, 0.0f, 1.0f, 1.0f); return;
+    case 0x1a: Func_50f280(e, 0x49, 0x4a, 0x15, 0x16, 0x17, ev, 0.0f, 0.7936999797821045f, 0.9300000071525574f); return;
+    case 0x1c: Func_50f280(e, 0x1d, 0x1e, 0, 1, 2, ev, 0.0f, 1.0f, 1.0f); return;
+    case 0x1d: Func_50f280(e, 0x1d, 0x1e, 0x11, 0x12, 2, ev, 0.0f, 1.0f, 1.0f); return;
+    case 0x1e:
+    case 0x1f: Func_50f280(e, 0x21, 0x35, 3, 4, 5, ev, 0.0f, 1.0f, 1.0f); return;
+    case 0x20: Func_50f280(e, 0x1d, 0x1e, 0, 1, 2, ev, 0.0f, 1.2599200010299683f, 1.0f); return;
+    case 0x21: Func_50f280(e, 0x34, 0x35, 0x1a, 0x1b, 0x17, ev, 0.0f, 0.8899999856948853f, 1.0f); return;
+    case 0x22: Func_50f280(e, 0x34, 0x35, 0x1a, 0x1b, 0x17, ev, 0.0f, 1.0f, 1.0f); return;
+    case 0x25:
+        if (!field_84[0])
+            Func_50fa40(e, 0x53, 0x1a, ev, -14.0f, 1.0f);
+        field_84[0] = gTimeMs_5106;
+        return;
+    case 0x26: Func_50fdd0(e, ev); return;
+    case 0x28: Func_50f280(e, 0x31, -1, -1, -1, -1, ev, -14.0f, 1.0f, 1.0f); return;
+    case 0x29:
+        if (!field_84[1])
+            Func_50fc10(e, 0x1c, ev, -20.0f, 1.0f, 3);
+        field_84[1] = gTimeMs_5106;
+        return;
+    case 0x2a:
+        if (!field_84[2])
+            Func_50fc10(e, 9, ev, -20.0f, 0.7936999797821045f, 4);
+        field_84[2] = gTimeMs_5106;
+        return;
+    case 0x2b: Func_50fcf0(e, ev, -14.0f); return;
+    case 0x2c:
+    case 0x2d: Func_50ea70(0x40, ev); return;
+    default: return;
+    }
+    Func_50f280(e, 0x34, 0x35, 6, 7, 8, ev, 0.0f, speed, 1.0f);
+}

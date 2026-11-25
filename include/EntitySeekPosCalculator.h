@@ -7,3 +7,13 @@ class CEntitySeekPosCalculator { // vtable 0x8a3748
 public:
     virtual void Vfunc0(int a0, int a1, int a2); // 0x46f530
 };
+
+// CEntitySeekPosCalculatorXYOffset (RTTI, vtable 0x8baa50): an offset from the entity
+class CPed;
+class CEntity;
+#include "Vector.h"
+class CEntitySeekPosCalculatorXYOffset_68a {
+public:
+    virtual void Compute(CPed* ped, CEntity* e, CVector* out); // 0x6c2d40
+    CVector offset; // +0x4
+};

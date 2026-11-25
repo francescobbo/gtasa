@@ -9,6 +9,9 @@ void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 extern int g_c0fd74; // 0xc0fd74
 #include <stdlib.h>
 #include "Placeable.h"
+#include "events/EventClasses.h"
+#include "PedIntelligence.h"
+#include <math.h>
 
 class CUnk_6bed10 { // placeholder: class unknown (row 0x6bed10)
 public:
@@ -112,6 +115,37 @@ CTaskComplexFacial::CTaskComplexFacial() {
 
 // 0x6bef40
 int CTaskComplexFacial::GetTaskType() { return 305; }
+
+// 0x6bef60
+bool CTaskComplexFacial::Vfunc6(void* a, int b, void* c) {
+    if (b == 2)
+        return field_8->Vfunc6(a, 2, c);
+    return false;
+}
+
+// 0x6bef90
+void* CTaskComplexFacial::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!ped->Func_5fbea0() && field_8->Vfunc6(ped, 2, 0))
+        return new CTaskSimplePause(5000);
+    if (field_18 != -1) {
+        int type = field_18;
+        field_18 = -1;
+        return new CTaskSimpleFacial(type, *(int*)((char*)this + 0x1c));
+    }
+    if (field_8->GetTaskType() == 0x12f)
+        return new CTaskSimplePause(5000);
+    if (field_c)
+        return new CTaskSimpleFacial(8, 5000);
+    return new CTaskSimplePause(5000);
+}
+
+// 0x6bf140
+void* CTaskComplexFacial::Vfunc9(void* p) {
+    if (((CPed*)p)->IsPlayer())
+        field_c = 0;
+    return new CTaskSimplePause(5000);
+}
 
 // 0x6bf1d0
 void* CTaskComplexFacial::Vfunc10(void* p) {
@@ -230,6 +264,27 @@ bool CUnk_6bed10_2::Func_6bf8f0() {
 // 0x6bf910
 void CUnk_6bed10_2::Func_6bf910(int a0, int a1) { field_20 = a0; field_24 = a1; }
 
+// the hold-entity anim's finish callback: a released one (+0x36) falls back to anim 0xbf; else
+// a pick-up whose anim ended at blend 0 (sic: > 0 test) lets the entity go; done either way
+// 0x6bf930
+void Func_6bf930(CUnk_4d8050* assoc, void* data) {
+    CTaskSimpleHoldEntity* t = (CTaskSimpleHoldEntity*)data;
+    if (t->field_36) {
+        t->field_20 = 0xbf;
+        t->field_24 = 0;
+        t->field_38 = 0;
+        return;
+    }
+    if (t->GetTaskType() == 0x134 && 0.0f < *(float*)((char*)assoc + 0x18)) {
+        if (t->field_8) {
+            t->field_8->CleanUpOldReference((void**)&t->field_8);
+            t->field_8 = 0;
+        }
+    }
+    t->field_34 = 1;
+    t->field_38 = 0;
+}
+
 // 0x6bf9f0
 int CTaskSimplePickUpEntity::GetTaskType() { return 308; }
 
@@ -262,6 +317,388 @@ CTask* CTaskSimpleShakeFist::Clone() { return new CTaskSimpleShakeFist(); }
 
 // 0x6c0bf0
 CTask* CTaskComplexFacial::Clone() { return new CTaskComplexFacial(); }
+
+// 0x6c1350
+bool CTaskSimpleFacial::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    int anim;
+    switch (field_14) {
+    case 0: anim = 0x9a; break;
+    case 1: anim = 0x9b; break;
+    case 2: case 4: anim = 0x9c; break;
+    case 3: case 5: anim = 0x9d; break;
+    case 7: anim = 0xa0; break;
+    case 8: anim = 0xa1; break;
+    default: anim = -1; break;
+    }
+    CUnk_4d8050* a = Func_4e07c0(ped->m_rwObject, anim);
+    if (Func_4e07c0(ped->m_rwObject, 0xa0)) {
+        if (anim == 0xa0) {
+            float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+            if ((int)(r * 100.0) < 40) {
+                float r2 = (float)(rand() / 32767.0);
+                a->field_24 = (float)(r2 * 2.5 + 0.5);
+            }
+            return false;
+        }
+        if (a) {
+            a->field_2e |= 4;
+            a->field_1c = -4.0f;
+        }
+        return true;
+    }
+    char* b = (char*)this;
+    if (!b[0x10]) {
+        if (a)
+            return true;
+        Func_4de870(ped->m_rwObject, 0, anim, 4.0f);
+        field_c = field_18;
+        field_8 = g_c0fd74;
+        b[0x10] = 1;
+        return false;
+    }
+    if (!a)
+        return true;
+    if (!b[0x10])
+        return false;
+    if (b[0x11]) {
+        field_8 = g_c0fd74;
+        b[0x11] = 0;
+    }
+    if ((unsigned)(field_c + field_8) <= (unsigned)g_c0fd74) {
+        a->field_1c = -4.0f;
+        return true;
+    }
+    return false;
+}
+
+// ---- 0x6c2290 CTaskSimpleHoldEntity::Vfunc7 (process)
+struct CTaskMgr_6c2 { CTask* Func_6ad9d0(int slot); }; // 0x6ad9d0 a secondary task
+struct CPutDownInit_6c2 { void* Func_6bfb90(); };    // 0x6bfb90 CTaskSimplePutDownEntity (0x40)
+struct CPad_6c2 { bool Func_550b30(); };             // 0x550b30
+CVector* MulMatVec_6c2(CVector* out, void* m, CVector* v); // 0x5b3320
+extern float g_c0fd50_6c2;                          // 0xc0fd50 the time step
+struct CEventGroup_6c2 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
+// ---- 0x6c15d0
+extern char* g_bc612c_6c1;                         // 0xbc612c anim groups (0x14, +0 the block)
+char* Func_4ddb90_6c1(int group);                  // 0x4ddb90 the group's block name
+char* FindAnimBlock_6c1(char* name);               // 0x4dda70
+void AddAnimBlockRef_6c1(int i);                   // 0x4de140
+void RequestModel_6c1(int id, int flags);          // 0x408b00
+CUnk_4d8050* Func_4de620_6c1(void* clump, int hier, int flags, float delta); // 0x4de620 an anim from a hierarchy
+// starts the anim: the hierarchy (+0x30, flags +0x28 |= 0x414) or the group's anim, its block
+// referenced (requested when not loaded yet); finish callback 0x6bf930 (pick ups on finish)
+// 0x6c15d0
+void CTaskSimpleHoldEntity::Func_6c15d0(CPed* ped) {
+    if (!field_30) {
+        int g = field_24;
+        if (g && !field_2c) {
+            char* block = *(char**)(g_bc612c_6c1 + g * 0x14);
+            if (!block)
+                block = FindAnimBlock_6c1(Func_4ddb90_6c1(g));
+            int i = (block - gAnimBlocks_6bf[0]) >> 5;
+            if (!block[0x10]) {
+                RequestModel_6c1(i + 0x63e7, 8);
+                return;
+            }
+            AddAnimBlockRef_6c1(i);
+            field_2c = block;
+        }
+        field_38 = Func_4de870(ped->m_rwObject, field_24, field_20, 4.0f);
+        field_38->field_2e |= 4;
+        if (GetTaskType() == 0x133)
+            field_38->field_2e |= 0x400;
+    } else {
+        pad_28 |= 0x414;
+        field_38 = Func_4de620_6c1(ped->m_rwObject, field_30, pad_28, 4.0f);
+    }
+    if (GetTaskType() == 0x134)
+        field_38->Func_4d8e10((int)Func_6bf930, (int)this);
+    else
+        field_38->Func_4d8df0((int)Func_6bf930, (int)this);
+}
+
+// ---- 0x6c16e0
+struct CEventGroup_6c1 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
+CEventGroup_6c1* GetEventGlobalGroup_6c1();                  // 0x4b31c0
+extern short g_c41b10_6c1;                                   // 0xc41b10
+// lets the entity go (collision back on, ignoring the ped): objects are thrown (a = true: the
+// ped's speed plus a little up / sideways / forward; placed at the ped's feet when that collides,
+// or for fixed objects) or just put down; a player's drop of a +0x140 0x2000 object makes a quiet
+// sound (60)
+// 0x6c16e0
+void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
+    if (!field_8)
+        return;
+    *(unsigned*)((char*)field_8 + 0x1c) |= 1;
+    char* e = (char*)field_8;
+    bool place = false;
+    if ((*(unsigned char*)(e + 0x36) & 7) == 4) {
+        *(CPed**)(e + 0x128) = ped;
+        unsigned f40 = *(unsigned*)(e + 0x40);
+        CVector* vel = (CVector*)(e + 0x44);
+        if ((f40 & 4) && a) {
+            unsigned char st = *(unsigned char*)(e + 0x13c);
+            if (!(*(unsigned*)(e + 0x140) & 0x2000) && st != 2 && st != 6) {
+                if (st != 3)
+                    g_c41b10_6c1++;
+                *(unsigned*)(e + 0x1c) &= ~0x81u;
+                *(unsigned char*)(e + 0x13c) = 3;
+                *(int*)(e + 0x150) = 0;
+            } else
+                place = true;
+        } else {
+            *(unsigned*)(e + 0x40) = f40 & ~0x2000000u;
+            if (a) {
+                unsigned f1c = *(unsigned*)(e + 0x1c);
+                if ((f1c & 4) || (f1c & 0x40000)) {
+                    ((CEntity*)e)->Vfunc4(0);
+                    ((CPhysical*)e)->AddToMovingList();
+                }
+                *vel = *(CVector*)((char*)ped + 0x44);
+                CMatrixLink* m = ped->m_matrix;
+                float r = (float)(rand() / 32767.0);
+                r = (float)(r * 0.03 + 0.03);
+                vel->x += m->up.x * r;
+                vel->y += m->up.y * r;
+                vel->z += m->up.z * r;
+                m = ped->m_matrix;
+                r = (float)(rand() / 32767.0);
+                r = (float)(r * 0.06 - 0.03);
+                vel->x += m->right.x * r;
+                vel->y += m->right.y * r;
+                vel->z += m->right.z * r;
+                m = ped->m_matrix;
+                vel->x += m->at.x * (float)0.01;
+                vel->y += m->at.y * (float)0.01;
+                vel->z += m->at.z * (float)0.01;
+                if (((CEntity*)e)->Vfunc13(0))
+                    place = true;
+            } else {
+                vel->x = 0.0f;
+                vel->y = 0.0f;
+                vel->z = 0.0f;
+            }
+        }
+        if ((*(unsigned*)(e + 0x140) & 0x2000) && ped->m_playerData && a) {
+            CVector zero;
+            zero.x = 0.0f;
+            zero.y = 0.0f;
+            zero.z = 0.0f;
+            CEventSoundQuiet ev(ped, 60.0f, -1, &zero);
+            GetEventGlobalGroup_6c1()->Add(&ev, 0);
+        }
+        if (place) {
+            CVector* vel2 = (CVector*)(e + 0x44);
+            vel2->x = 0.0f;
+            vel2->y = 0.0f;
+            vel2->z = 0.0f;
+            ((CEntity*)e)->Vfunc4(1);
+            ((CPhysical*)e)->RemoveFromMovingList();
+            CVector pos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
+            char* col = ((CEntity*)e)->GetColModel();
+            pos.z = (float)(pos.z - 1.0) - *(float*)(col + 8);
+            ((CEntity*)e)->SetPosnV(&pos);
+            CEntity* h = (CEntity*)e;
+            if (h->m_rwObject) {
+                float* frame = (float*)(*(char**)((char*)h->m_rwObject + 4) + 0x10);
+                if (h->m_matrix)
+                    h->m_matrix->UpdateRwMatrix(frame);
+                else
+                    h->m_placement.UpdateRwMatrix(frame);
+            }
+            h->UpdateRwFrame();
+        }
+    }
+    field_8->CleanUpOldReference((void**)&field_8);
+    field_8 = 0;
+}
+
+// first call: a put-down (0x135) without an entity takes the one of a held entity (0x133) in the
+// attack slot; the entity gets its collision off, objects leave the world lists; done when there
+// is none. Then the anim (unless anim 0xbf without a block), and per type: hold: a player's
+// drop button with anim 0x51..0x53 queues a put-down; pick up: until the anim reaches +0x3c the
+// ped is pulled towards the +0x40 offset and turned to the entity; put down: ends the hold task
+// 0x6c2290
+bool CTaskSimpleHoldEntity::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    CTaskMgr_6c2* tm = (CTaskMgr_6c2*)((char*)ped->m_intelligence + 4);
+    if (field_35) {
+        field_35 = 0;
+        if (GetTaskType() == 0x135 && !field_8 && !field_30 && !field_24) {
+            CTaskSimpleHoldEntity* h;
+            if (tm->Func_6ad9d0(4) && tm->Func_6ad9d0(4)->GetTaskType() == 0x133
+                && (h = (CTaskSimpleHoldEntity*)tm->Func_6ad9d0(4)) != 0 && h->field_8 && h->field_24) {
+                field_8 = h->field_8;
+                field_8->Func_568e60((void**)&field_8);
+                field_c = h->field_c;
+                field_10 = h->field_10;
+                field_14 = h->field_14;
+                field_20 = 0x13f;
+                field_24 = h->field_24;
+                Func_6c1a40(ped);
+                ((CUnk_6bed10_4*)h)->Func_6bf8d0();
+            } else
+                field_34 = 1;
+        }
+        if (!field_8 || field_34)
+            field_34 = 1;
+        else {
+            *(unsigned*)((char*)field_8 + 0x1c) &= ~1u;
+            CEntity* e = field_8;
+            unsigned char type = *((unsigned char*)e + 0x36) & 7;
+            if (type == 4) {
+                unsigned f = *(unsigned*)((char*)e + 0x1c);
+                if ((type & f) || (f & 0x40000)) {
+                    e->Vfunc4(0);
+                    ((CPhysical*)field_8)->AddToMovingList();
+                }
+                *(unsigned*)((char*)field_8 + 0x40) |= 0x2000000;
+                *((char*)field_8 + 0xb8) = 0;
+            }
+            float h = field_8->GetHeading();
+            *(float*)&pad_1a[2] = h - ped->field_558;
+        }
+    }
+    if (field_34)
+        return true;
+    if (field_20 != 0xbf || field_30) {
+        if (!field_38)
+            Func_6c15d0(ped);
+        else if (*(float*)((char*)field_38 + 0x1c) < 0.0f && !field_36)
+            Func_6c16e0(ped, true);
+    }
+    if (!field_8)
+        return false;
+    switch (GetTaskType()) {
+    case 0x133: {
+        int a = field_24;
+        if ((a == 0x51 || a == 0x52 || a == 0x53) && ped->IsPlayer()
+            && ((CPad_6c2*)((CPlayerPed*)ped)->Func_6260e0())->Func_550b30()) {
+            void* m = CTask::operator new(0x40);
+            CTask* t = m ? (CTask*)((CPutDownInit_6c2*)m)->Func_6bfb90() : 0;
+            CEventScriptCommand ev(3, t, false);
+            ((CEventGroup_6c2*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+        }
+        return false;
+    }
+    case 0x134: {
+        if (field_38 && !(*(float*)((char*)this + 0x3c) > *(float*)((char*)field_38 + 0x20)))
+            return false;
+        CVector* off = (CVector*)((char*)this + 0x40);
+        if (0.0f == off->x && 0.0f == off->y)
+            return false;
+        CVector w;
+        MulMatVec_6c2(&w, field_8->GetMatrix(), off);
+        CMatrixLink* m = ped->m_matrix;
+        CVector* pp = m ? &m->pos : (CVector*)&ped->m_placement;
+        w.x -= pp->x;
+        w.y -= pp->y;
+        w.z -= pp->z;
+        float k = (float)0.1;
+        ped->field_4d8 += (m->right.y * w.y + m->right.x * w.x + m->right.z * w.z) * k / g_c0fd50_6c2;
+        ped->field_4dc += k * (w.z * m->up.z + m->up.y * w.y + m->up.x * w.x) / g_c0fd50_6c2;
+        pp = m ? &m->pos : (CVector*)&ped->m_placement;
+        CVector* ep = field_8->m_matrix ? &field_8->m_matrix->pos : (CVector*)&field_8->m_placement;
+        float dx = ep->x - pp->x;
+        float dy = ep->y - pp->y;
+        ped->field_55c = (float)atan2(-dx, dy);
+        return false;
+    }
+    case 0x135:
+        if (tm->Func_6ad9d0(4) && tm->Func_6ad9d0(4)->GetTaskType() == 0x133) {
+            tm->Func_6ad9d0(4)->Vfunc6(ped, 1, 0);
+            return false;
+        }
+    }
+    return false;
+}
+
+// ---- 0x6c2720 CTaskSimpleHoldEntity::Vfunc8 (set the entity's position)
+void* GetAnimHierarchyFromSkinClump_6c2(void* clump);           // 0x761890
+int Func_7f99a0_6c2(void* hier, int nodeId);                    // 0x7f99a0 node index of an id
+char* Func_7f9920_6c2(void* hier);                              // 0x7f9920 the hierarchy's matrices
+void* RwV3dTransformPoints_6c2(CVector* out, CVector* in, int n, void* m); // 0x8225a0
+static char* BoneMatrix_6c2(CPed* ped, int bone) {
+    void* hier = GetAnimHierarchyFromSkinClump_6c2(ped->m_rwObject);
+    int i = Func_7f99a0_6c2(hier, *(int*)(*(char**)(ped->field_488 + bone * 4) + 0x14));
+    return Func_7f9920_6c2(hier) + i * 0x40;
+}
+// pick up / put down wait for the anim (a put down past it drops the entity); then the entity
+// follows the ped (its position, or the bone with the offset: in the bone's frame with flag 0x10,
+// else turned with the ped by +0x1c); none: the task asks to be aborted
+// 0x6c2720
+bool CTaskSimpleHoldEntity::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    float f3c = *(float*)((char*)this + 0x3c);
+    if (GetTaskType() == 0x134) {
+        if (!field_38 || !(f3c <= *(float*)((char*)field_38 + 0x20)))
+            return false;
+    } else if (GetTaskType() == 0x135 && !field_35) {
+        if (!field_38 || f3c < *(float*)((char*)field_38 + 0x20)) {
+            if (field_8)
+                Func_6c16e0(ped, false);
+            return false;
+        }
+    }
+    if (!field_8) {
+        Vfunc6(ped, 1, 0);
+        return false;
+    }
+    CEntity* e = field_8;
+    *(unsigned*)((char*)e + 0x1c) ^= (*(unsigned*)((char*)ped + 0x1c) ^ *(unsigned*)((char*)e + 0x1c)) & 0x80;
+    if (!(ped->field_474 & 0x400)) {
+        field_8->SetPosnV(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
+    } else if (field_19 & 0x10) {
+        CVector v;
+        v.x = field_c;
+        v.y = field_10;
+        v.z = field_14;
+        char* bone = BoneMatrix_6c2(ped, (unsigned char)field_18);
+        RwV3dTransformPoints_6c2(&v, &v, 1, bone);
+        CEntity* h = field_8;
+        if (!h->m_matrix) {
+            h->AllocateMatrix();
+            h->m_placement.UpdateMatrix(h->m_matrix);
+        }
+        h->m_matrix->Func_5b1180((CMatrix*)bone);
+        field_8->SetPosnV(&v);
+    } else {
+        CVector off;
+        off.x = field_c;
+        off.y = field_10;
+        off.z = field_14;
+        CVector tmp;
+        CVector v = *Func_5b3260(&tmp, ped->m_matrix, &off);
+        char* bone = BoneMatrix_6c2(ped, (unsigned char)field_18);
+        CVector bp = *(CVector*)(bone + 0x30);
+        v.x = bp.x + v.x;
+        v.y = bp.y + v.y;
+        v.z = bp.z + v.z;
+        char mbuf[0x48];
+        CMatrix* m = (CMatrix*)mbuf;
+        m->Func_5b2440(ped->m_matrix);
+        m->Func_5b15d0(*(float*)&pad_1a[2]);
+        CEntity* h = field_8;
+        if (!h->m_matrix) {
+            h->AllocateMatrix();
+            h->m_placement.UpdateMatrix(h->m_matrix);
+        }
+        h->m_matrix->Func_5b1e10(m);
+        field_8->SetPosnV(&v);
+        m->Func_5b1130();
+    }
+    CEntity* h = field_8;
+    if (h->m_rwObject) {
+        float* frame = (float*)(*(char**)((char*)h->m_rwObject + 4) + 0x10);
+        if (h->m_matrix)
+            h->m_matrix->UpdateRwMatrix(frame);
+        else
+            h->m_placement.UpdateRwMatrix(frame);
+    }
+    field_8->UpdateRwFrame();
+    return true;
+}
 
 // 0x6c1290 target: ??_GCTaskSimpleFacial@@UAEPAXI@Z
 

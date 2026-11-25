@@ -316,6 +316,99 @@ void CUnk_4f321f::Func_4f38f0() {
     }
 }
 
+extern int gIdentCounts_9392e0[];          // 0x9392e0 per station
+// station 11's DJ / ident set: one per stat-gated group (stats 0x12e-0x146, 0xb5), then a random one
+// of those not in its recent history; the retry bound is indexed by the count and the 0x4f32c0 test
+// gets the set index itself (sic, both as the original)
+// 0x4f4300
+char CUnk_4f321f::Func_4f4300() {
+    char list[0x1f];
+    memset(list, -1, sizeof(list));
+    char n = 0;
+#define ST(s) GetStatValue_4f3(s)
+    if (ST(0x136) != 0.0f && ST(0x137) == 0.0f) {
+        list[0] = 0xe;
+        n = 1;
+    } else if (ST(0x138) != 0.0f) {
+        list[0] = 0xf;
+        n = 1;
+    }
+    if (ST(0x139) == 0.0f)
+        list[n++] = 0xc;
+    else if (ST(0x139) != 0.0f && ST(0x138) == 0.0f)
+        list[n++] = 0xd;
+    if (ST(0x13b) != 0.0f && ST(0x13c) == 0.0f)
+        list[n++] = 6;
+    if (ST(0x12e) != 0.0f && ST(0x13a) == 0.0f)
+        list[n++] = 3;
+    else if (ST(0x13c) != 0.0f && ST(0x13d) == 0.0f)
+        list[n++] = 4;
+    else if (ST(0x13d) != 0.0f)
+        list[n++] = 5;
+    if (ST(0x13e) == 0.0f)
+        list[n++] = 7;
+    else if (ST(0x13e) != 0.0f)
+        list[n++] = 8;
+    if (ST(0x13f) == 0.0f)
+        list[n++] = 9;
+    else if (ST(0x13f) != 0.0f && ST(0x130) == 0.0f && ST(0x140) == 0.0f)
+        list[n++] = 0xa;
+    else if (ST(0x140) != 0.0f)
+        list[n++] = 0xb;
+    if (ST(0x141) == 0.0f)
+        list[n++] = 0x1b;
+    else if (ST(0x141) != 0.0f)
+        list[n++] = 0x1c;
+    if (ST(0x142) == 0.0f)
+        list[n++] = 0x1d;
+    else if (ST(0x142) != 0.0f)
+        list[n++] = 0x1e;
+    if (ST(0x143) == 0.0f)
+        list[n++] = 0;
+    else if (ST(0x144) != 0.0f && ST(0x145) == 0.0f)
+        list[n++] = 1;
+    else if (ST(0x146) != 0.0f)
+        list[n++] = 2;
+    if (ST(0x12e) == 0.0f)
+        list[n++] = 0x10;
+    else if (ST(0x12e) != 0.0f && ST(0x12f) == 0.0f)
+        list[n++] = 0x11;
+    else if (ST(0x12f) != 0.0f && ST(0x143) == 0.0f)
+        list[n++] = 0x12;
+    else if (ST(0x143) != 0.0f && ST(0x130) == 0.0f)
+        list[n++] = 0x13;
+    else if (ST(0x130) != 0.0f && ST(0x131) == 0.0f)
+        list[n++] = 0x14;
+    else if (ST(0x131) != 0.0f && ST(0x132) == 0.0f)
+        list[n++] = 0x15;
+    else if (ST(0x132) != 0.0f && ST(0x133) == 0.0f)
+        list[n++] = 0x16;
+    else if (ST(0x133) != 0.0f && ST(0x134) == 0.0f)
+        list[n++] = 0x17;
+    else if (ST(0x134) != 0.0f && ST(0x135) == 0.0f)
+        list[n++] = 0x18;
+    else if (ST(0x135) != 0.0f && ST(0xb5) != 4.0f)
+        list[n++] = 0x19;
+    else if (ST(0xb5) == 4.0f)
+        list[n++] = 0x1a;
+#undef ST
+    int cnt = n;
+    int tries = 0;
+    char pick;
+    bool dup;
+    do {
+        pick = list[Func_4e4240_4f3(0, cnt - 1)];
+        dup = false;
+        if (tries++ < gIdentCounts_9392e0[cnt])
+            for (char k = 0; k < cnt - 1; k++)
+                if (pick == ((char*)gArr_bf2138[0xb])[k]) {
+                    dup = true;
+                    break;
+                }
+    } while (Func_4f32c0(pick) || dup);
+    return pick;
+}
+
 extern int g_938e58; // 0x938e58 the music track id range
 extern int g_938e5c; // 0x938e5c
 extern int gArr_93b0a0[][0x17];    // 0x93b0a0 per station: 23 excluded ids
@@ -767,7 +860,6 @@ void CUnk_4f321f::Func_4f56e0() {
     gAEHardwareVol_4f5.Func_4e2c50(*(unsigned short*)(d + 0x64), 0, vol, 0);
 }
 
-extern int gIdentCounts_9392e0[];          // 0x9392e0 per station
 extern int gIdentTracks_939310[][0x1f];    // 0x939310
 extern int gDjRanges_9398e0[][2];          // 0x9398e0 per (station * 0x1f + set): (lo, hi)
 extern int gOutroRanges_93a480[][2];       // 0x93a480

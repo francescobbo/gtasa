@@ -38,7 +38,7 @@ class CUnk_4f321f { // placeholder: class unknown
 public:
     float Func_4f36d0(); // 0x4f36d0
     bool Func_4f3830(); // 0x4f3830
-    float Func_4f5510(); // 0x4f5510
+    void Func_4f5510(); // 0x4f5510
     char Func_4f38d0(); // 0x4f38d0: current radio station
     void Func_4f37c0(char, float); // 0x4f37c0
     char Func_4f3850(); // 0x4f3850
@@ -244,7 +244,7 @@ bool CAudioEngine_513170::Func_513170() { return ((CFrontendAudio_4e8010*)((char
 int* Func_5131a0() { return g_93b9e0.Func_4f38c0(); }
 
 // 0x5131b0
-float Func_5131b0() { return g_93b9e0.Func_4f5510(); }
+void Func_5131b0() { g_93b9e0.Func_4f5510(); }
 
 // 0x5131c0
 char Func_5131c0() { return g_93b9e0.Func_4f38d0(); }

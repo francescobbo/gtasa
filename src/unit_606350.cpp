@@ -3,6 +3,7 @@
 #include "PedAttractor.h"
 #include <string.h>
 #include "Placeable.h"
+#include "PedIntelligence.h"
 
 // a ped attractor 2d effect (fields read here only; the effect's position is at +0)
 struct C2dEffectAttractor_606 {
@@ -23,6 +24,7 @@ class CPedAttractorManager_606 {
 public:
     CPedAttractor* FindAttractor(C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list); // 0x606eb0
     bool HasSpace(C2dEffectAttractor_606* fx, CEntity* e); // 0x607dd0
+    bool Func_607e90(C2dEffectAttractor_606* fx, CEntity* e); // 0x607e90
     CAttractorList_606 lists[10];
 };
 extern CPedAttractorManager_606* gPedAttractorManager; // 0xc96714
@@ -327,6 +329,26 @@ int Func_606930(int a0) { return a0; }
 // 0x606940
 int Func_606940(int a0) { return a0; }
 
+// whether ped is in either ped list of the list's attractor for (fx, e)
+// 0x606e00
+bool Func_606e00(CPed* ped, C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list) {
+    int n = list->last - list->first;
+    for (int i = 0; i < n; i++) {
+        CPedAttractor* a = list->first[i];
+        if (a->field_4 != fx || a->field_8 != e)
+            continue;
+        int m = a->field_10 - a->field_c;
+        for (int k = 0; k < m; k++)
+            if (ped == a->field_c[k])
+                return true;
+        m = a->field_20 - a->field_1c;
+        for (int k = 0; k < m; k++)
+            if (ped == a->field_1c[k])
+                return true;
+    }
+    return false;
+}
+
 // 0x606eb0
 CPedAttractor* CPedAttractorManager_606::FindAttractor(C2dEffectAttractor_606* fx, CEntity* e, CAttractorList_606* list) {
     int n = list->last - list->first;
@@ -366,6 +388,60 @@ bool Func_606ff0(C2dEffectAttractor_606* fx, CMatrix* m, int unused, CEntity* pe
             return true;
     }
     return false;
+}
+
+// puts the ped on the attractor: at the effect's world position moved f along its use direction
+// (+0x28; then onto the ground), facing its queue direction (+0x1c)
+CVector* Func_5b3260_607(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
+bool Func_624a40_607(CVector* pos);                             // 0x624a40
+float Func_54cae0_607(float x1, float y1, float x2, float y2);  // 0x54cae0 angle between points
+float LimitAngle_607(float a);                                  // 0x54ca40
+#include "Matrix.h"
+// 0x607180
+void Func_607180(C2dEffectAttractor_606* fx, CEntity* e, CPed* ped, float f) {
+    CMatrix m;
+    m.m_attached = 0;
+    m.m_ownsAttached = 0;
+    if (!e)
+        m.SetUnity();
+    else {
+        if (!e->m_matrix) {
+            e->AllocateMatrix();
+            e->m_placement.UpdateMatrix(e->m_matrix);
+        }
+        m.Func_5b1e10(e->m_matrix);
+    }
+    CVector wpos;
+    wpos.Func_5b3160(&m, &fx->pos);
+    CVector v, tmp;
+    v = *(CVector*)((char*)fx + 0x1c);
+    CVector queue = *Func_5b3260_607(&tmp, &m, &v);
+    v = fx->dir;
+    CVector use = *Func_5b3260_607(&tmp, &m, &v);
+    CVector fwd = *(CVector*)((char*)fx + 0x10);
+    CVector out;
+    Func_5b3260_607(&out, &m, &fwd);
+    CVector o;
+    o.x = use.x * f;
+    o.y = use.y * f;
+    o.z = f * use.z;
+    CVector pos;
+    pos.x = wpos.x + o.x;
+    pos.y = wpos.y + o.y;
+    pos.z = wpos.z + o.z;
+    Func_624a40_607(&pos);
+    if (ped->m_matrix)
+        ped->m_matrix->pos = pos;
+    else
+        *(CVector*)&ped->m_placement = pos;
+    float h = LimitAngle_607(Func_54cae0_607(queue.x, queue.y, 0.0f, 0.0f));
+    ped->field_55c = h;
+    ped->field_558 = h;
+    ped->SetHeading(h);
+    h = LimitAngle_607(Func_54cae0_607(queue.x, queue.y, 0.0f, 0.0f));
+    ped->field_55c = h;
+    ped->field_558 = h;
+    m.Func_5b1130();
 }
 
 // 0x607490
@@ -540,6 +616,40 @@ bool CPedAttractorManager_606::HasSpace(C2dEffectAttractor_606* fx, CEntity* e) 
     if (!a)
         return true;
     return (a->field_10 - a->field_c) + (a->field_20 - a->field_1c) < a->field_3c;
+}
+
+// whether the attractor for (fx, e) may take another ped: none yet, an empty queue, or its last
+// queued ped already at the head using it (task 0xeb) or waiting in the last place (0xea +0x10)
+// 0x607e90
+bool CPedAttractorManager_606::Func_607e90(C2dEffectAttractor_606* fx, CEntity* e) {
+    if (!fx || ((char*)fx)[0xc] != 3)
+        return false;
+    CAttractorList_606* list;
+    switch (fx->type) {
+    case 0: list = &lists[1]; break;
+    case 1: list = &lists[0]; break;
+    case 2: list = &lists[2]; break;
+    case 3: list = &lists[3]; break;
+    case 4: list = &lists[4]; break;
+    case 5: list = &lists[5]; break;
+    case 6: list = &lists[6]; break;
+    case 7: list = &lists[7]; break;
+    case 8: list = &lists[8]; break;
+    case 9: list = &lists[9]; break;
+    default: return true;
+    }
+    CPedAttractor* a = FindAttractor(fx, e, list);
+    if (!a)
+        return true;
+    int n = a->field_20 - a->field_1c;
+    if (!n || !a->field_1c[n - 1])
+        return true;
+    CPed* last = a->field_1c[n - 1];
+    CUnk_6ac4b8_2* tm = (CUnk_6ac4b8_2*)((char*)*(void**)((char*)last + 0x47c) + 4);
+    if (last == a->field_1c[0])
+        return tm->FindTaskByType(0xeb) != 0;
+    CTask* t = tm->FindTaskByType(0xea);
+    return t && *(int*)((char*)t + 0x10) == n - 1;
 }
 
 // 0x608370

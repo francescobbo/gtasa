@@ -9,6 +9,7 @@ struct CList_4b0300 {
     void AddToFront(CListNode_4b0300* node); // 0x4b0300
     void Remove(CListNode_4b0300* node);     // 0x4b0340
     CListNode_4b0300* RemoveHead();          // 0x4b0380 (0 when empty)
+    CListNode_4b0300* GetAt(bool fromHead, int i); // 0x4b0520 (0 past the end)
     CListNode_4b0300* head; // +0x0
     CListNode_4b0300* tail; // +0x4
     int count;              // +0x8

@@ -80,6 +80,22 @@ public:
 };
 extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
 
+// 0x611790
+CEventCreatePartnerTask::CEventCreatePartnerTask(int type, CPed* partner, bool leader, float dist) {
+    field_18 = dist;
+    field_c = type;
+    field_10 = partner;
+    field_14 = leader;
+    if (partner)
+        ((CEntity*)partner)->Func_568e60((void**)&field_10);
+}
+
+// 0x611800
+CEventCreatePartnerTask::~CEventCreatePartnerTask() {
+    if (field_10)
+        ((CEntity*)field_10)->CleanUpOldReference((void**)&field_10);
+}
+
 // 0x611860
 int CEventCreatePartnerTask::GetEventType() { return 70; }
 
@@ -89,8 +105,13 @@ int CEventCreatePartnerTask::Vfunc3() { return 0; }
 // 0x611910
 bool CEventCreatePartnerTask::Vfunc5(void* p) { return true; }
 
+// 0x611880
+CEvent* CEventCreatePartnerTask::Clone() { return new CEventCreatePartnerTask(field_c, field_10, field_14, field_18); }
+
 // 0x6119e0
 int CEventPlayerCommandToGroupAttack::GetEventType() { return 71; }
+
+// 0x611920 target: ??_GCEventCreatePartnerTask@@UAEPAXI@Z
 
 // 0x611a80
 int CEventPlayerCommandToGroupAttack::GetEventPriority() { return 44; }
@@ -342,6 +363,26 @@ int CPedGroupIntelligence::AddEvent(CEvent* e) {
         delete field_8;
     field_8 = e->Clone();
     return true;
+}
+
+// 0x612fe0
+void CPedGroupIntelligence::SetTask_612fe0(CPed* p, CTask* t, CPedTaskPair* pairs, int slot, bool force) {
+    int i = 0;
+    while (pairs[i].ped != p)
+        if (++i > 7)
+            return;
+    if (pairs[i].task && (force || pairs[i].task->GetTaskType() != t->GetTaskType())) {
+        CTask* old = pairs[i].task;
+        pairs[i].task = t->Clone();
+        pairs[i].field_8 = slot;
+        if (old)
+            delete old;
+        return;
+    }
+    if (!pairs[i].task) {
+        pairs[i].task = t->Clone();
+        pairs[i].field_8 = slot;
+    }
 }
 
 // the pairs at +0x14c re-ordered to the membership (followers, then the leader); tasks of

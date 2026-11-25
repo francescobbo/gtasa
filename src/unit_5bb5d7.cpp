@@ -623,8 +623,8 @@ void RemoveModel_5be(int id);                       // 0x408cd0
 void* GetFirstTexture_5be(void* txd);               // 0x7617b0
 void* BlendClumpGeometry_5be(void* clump, const char* a, const char* b, const char* c, float wa, float wb, float wc); // 0x5bd0b0
 extern char* gModelInfosPtr_5be[]; // 0xb12818
-void Func_780fc0_5bd(char* geom, int flags); // 0x780fc0 lock
-void Func_780ff0_5bd(char* geom);            // 0x780ff0 unlock
+void* Func_780fc0_5bd(char* geom, int flags); // 0x780fc0 lock
+void* Func_780ff0_5bd(char* geom);            // 0x780ff0 unlock
 void Func_7814a0_5bd(char* geom);            // 0x7814a0 (an extra reference)
 void* Func_7fbd60_5bd(char* geom);           // 0x7fbd60 the geometry's skin
 unsigned char* Func_7fc010_5bd(void* skin);  // 0x7fc010 bone indices (4 per vertex)

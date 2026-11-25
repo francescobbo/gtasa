@@ -730,6 +730,137 @@ void CPhysical::Func_555b90() {
     field_50[2] *= 0.99f;
 }
 
+struct CAudioCollisions_556 {
+    void Func_512fb0(CEntity* a, CEntity* b, unsigned char surfA, unsigned char surfB, void* colPoint,
+                     CVector* normal, float impulse, float volume, bool x, bool y); // 0x512fb0
+};
+extern CAudioCollisions_556 gAudio_93c998_556; // 0x93c998
+CVector* DivVec_556(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
+// 1 / (|(r - centre of mass) x dir|^2 / turn mass + 1 / mass): the mass felt at r along dir
+static float EffMass_556(CPhysical* p, const CVector& r, CVector* dir, bool origin40 = false) {
+    CVector tmp;
+    CVector com = *Func_5b3260_553(&tmp, p->m_matrix, (CVector*)&p->field_a4);
+    if (origin40 && (p->field_40 & 0x40))
+        com.x = com.y = com.z = 0.0f;
+    CVector rc = { r.x - com.x, r.y - com.y, r.z - com.z };
+    CVector c;
+    CrossProduct_553(&c, &rc, dir);
+    return 1.0f / ((c.y * c.y + c.x * c.x + c.z * c.z) / p->field_90 + 1.0f / p->field_8c);
+}
+// a collision with other at cp (point +0, normal +0x10, surfaces +0x20 / +0x23) against a body
+// that doesn't move: the impulse (elastic, or the slow-contact damping of objects / some
+// vehicles) into impulse; its speed changes go to moveOut / turnOut (flags 0xe0: applied at once,
+// flag 0x10: only a move impulse); the collision sound. False when already moving apart.
+// 0x555cd0
+bool CPhysical::Func_555cd0(CEntity* other, void* colPoint, float* impulse, CVector* moveOut, CVector* turnOut) {
+    char* cp = (char*)colPoint;
+    CVector* n = (CVector*)(cp + 0x10);
+    CEntity* att = (CEntity*)field_fc;
+    if (att) {
+        unsigned char t = att->m_typeStatus & 7;
+        if (t > 1 && t < 5 && (att->m_typeStatus & 7) != 3) {
+            float dummy = 0.0f;
+            Func_5547c0(other, colPoint, &dummy);
+        }
+    }
+    if (field_40 & 0x10) {
+        float vn = m_moveSpeed[1] * n->y + m_moveSpeed[0] * n->x + m_moveSpeed[2] * n->z;
+        if (!(vn < 0.0f))
+            return false;
+        float imp = -vn * field_8c;
+        *impulse = imp;
+        CVector f = { n->x * imp, n->y * imp, n->z * imp };
+        Func_5539e0(f);
+        gAudio_93c998_556.Func_512fb0(this, other, cp[0x20], cp[0x23], cp, n, *impulse / field_8c, 1.0f, false, false);
+        return true;
+    }
+    CVector r = { ((CVector*)cp)->x - m_matrix->pos.x, ((CVector*)cp)->y - m_matrix->pos.y, ((CVector*)cp)->z - m_matrix->pos.z };
+    CVector v;
+    Func_553ca0(&v, r);
+    if ((field_40 & 0x4000000) && (m_typeStatus & 7) == 2 && cp[0x20] == 'A') {
+        typedef CVector* (__thiscall* SpeedFn)(void*, CVector*, CVector*);
+        CVector tmp;
+        CVector* w = (*(SpeedFn*)(*(char**)this + 0xc4))(this, &tmp, &r);
+        v.x += w->x;
+        v.y += w->y;
+        v.z += w->z;
+    }
+    CVector nn = *n;
+    float vn = v.z * nn.z + nn.y * v.y + nn.x * v.x;
+    if (!(vn < 0.0f))
+        return false;
+    float mass = EffMass_556(this, r, &nn, true);
+    float limit = (float)(g_c0fd50 * 0.00800000037997961);
+    int mode = 0;
+    unsigned char type = m_typeStatus & 7;
+    int vtype = *(int*)((char*)this + 0x590);
+    if (type == 4) {
+        mode = 1;
+        limit = (float)(limit * 1.2999999523162842);
+    } else if (type == 2 && !(field_40 & 0x100)) {
+        unsigned char st = m_typeStatus >> 3;
+        if (vtype == 9 && (st == 4 || st == 5)) {
+            mode = 3;
+            limit = (float)(limit * 1.7000000476837158);
+        } else if (vtype == 5) {
+            mode = 4;
+            limit = (float)(limit * 1.5);
+        } else if (m_matrix->at.z < -0.3f) {
+            mode = 2;
+            limit = (float)(limit * 1.399999976158142);
+        }
+    }
+    float volume = 1.0f;
+    bool slow = fabsf(m_moveSpeed[0]) < limit && fabsf(m_moveSpeed[1]) < limit && fabsf(m_moveSpeed[2]) < limit * 2.0;
+    if (mode >= 2 && slow) {
+        *impulse = (float)(vn * -0.949999988079071 * mass);
+        volume = 0.0f;
+    } else {
+        if (mode == 1 && !(m_flags & 8) && slow)
+            volume = 0.0f; // the original stores a damped impulse here, then overwrites it below
+        float e = field_9c;
+        if (type == 2 && vtype == 5 && (cp[0x23] == '+' || nn.z < 0.5f))
+            e = field_9c * 2.0f;
+        *impulse = -(mass * vn * (e + 1.0f));
+    }
+    float imp = *impulse;
+    CVector f = { imp * nn.x, nn.y * imp, imp * nn.z };
+    if (!(field_40 & 0xe0)) {
+        CVector dv;
+        DivVec_556(&dv, &f, field_8c);
+        if ((m_typeStatus & 7) == 2) {
+            if (!(m_flags & 0x1000) || (dv.MagnitudeSqr() <= 0.10000000149011612 && (((other->m_typeStatus & 7) == 1) || (((CPhysical*)other)->field_40 & 4)))) {
+                moveOut->x = (float)(dv.x * 1.2000000476837158) + moveOut->x;
+                moveOut->y = (float)(dv.y * 1.2000000476837158) + moveOut->y;
+                moveOut->z = (float)(1.2000000476837158 * dv.z) + moveOut->z;
+            } else {
+                moveOut->x = dv.x + moveOut->x;
+                moveOut->y = dv.y + moveOut->y;
+                moveOut->z = dv.z + moveOut->z;
+            }
+            f.x = (float)(f.x * 0.800000011920929);
+            f.y = (float)(f.y * 0.800000011920929);
+            f.z = (float)(0.800000011920929 * f.z);
+        } else {
+            moveOut->x = dv.x + moveOut->x;
+            moveOut->y = dv.y + moveOut->y;
+            moveOut->z = dv.z + moveOut->z;
+        }
+        CVector tmp;
+        CVector com = *Func_5b3260_553(&tmp, m_matrix, (CVector*)&field_a4);
+        CVector rc = { r.x - com.x, r.y - com.y, r.z - com.z };
+        CVector t, dt;
+        CrossProduct_553(&t, &rc, &f);
+        DivVec_556(&dt, &t, field_90);
+        turnOut->x = dt.x + turnOut->x;
+        turnOut->y = turnOut->y + dt.y;
+        turnOut->z = dt.z + turnOut->z;
+    } else
+        Func_553b20(f, r, true);
+    gAudio_93c998_556.Func_512fb0(this, other, cp[0x20], cp[0x23], cp, n, *impulse / mass, volume, false, false);
+    return true;
+}
+
 struct CSurfaceInfos_556 { int Func_576df0(int surface); }; // 0x576df0 (the surface's adhesion group)
 extern CSurfaceInfos_556 gSurfaceInfos_c0c750_556; // 0xc0c750
 float DotProduct_556(const CVector* a, const void* b); // 0x410150
@@ -800,6 +931,276 @@ bool CPhysical::Func_5563b0(float maxImpulse, void* colPoint) {
     field_50[3] = inv * t.x * a + field_50[3];
     field_50[4] = a * inv * t.y + field_50[4];
     field_50[5] = field_50[5] + 0.0f;
+    return true;
+}
+
+extern float g_9400a0_556, g_94009c_556; // 0x9400a0 0x94009c (slow normal speed: their product)
+extern float g_940098_556;               // 0x940098 (adhesion factor then)
+// friction between this and the physical other at cp (point +0, normal +0x10), limited by
+// adhesion: both tangential speeds move to their mass-weighted common speed. Bodies with flag 0x10
+// only get a push move impulse (0x554020), the others a push at the point (0x554180, not with flag
+// 4). False when nothing changed. (The original clamps the impulse of this twice and leaves other's
+// unclamped when both have flag 0x10.)
+// 0x5568e0
+bool CPhysical::Func_5568e0(CEntity* otherE, float adhesion, void* colPoint) {
+    CPhysical* o = (CPhysical*)otherE;
+    CVector* p = (CVector*)colPoint;
+    CVector* n = (CVector*)((char*)colPoint + 0x10);
+    if ((field_40 & 0x10) && (o->field_40 & 0x10)) {
+        float va = m_moveSpeed[2] * n->z + n->y * m_moveSpeed[1] + m_moveSpeed[0] * n->x;
+        float vb = n->z * o->m_moveSpeed[2] + o->m_moveSpeed[1] * n->y + o->m_moveSpeed[0] * n->x;
+        CVector ta = { m_moveSpeed[0] - va * n->x, m_moveSpeed[1] - n->y * va, m_moveSpeed[2] - va * n->z };
+        CVector tb = { o->m_moveSpeed[0] - vb * n->x, o->m_moveSpeed[1] - n->y * vb, o->m_moveSpeed[2] - vb * n->z };
+        float sa = sqrtf(ta.x * ta.x + ta.y * ta.y + ta.z * ta.z);
+        float sb = sqrtf(tb.x * tb.x + tb.y * tb.y + tb.z * tb.z);
+        float inv = 1.0f / sa;
+        float ma = field_8c, mb = o->field_8c;
+        float vc = (ma * sa + sb * mb) / (mb + ma);
+        if (!(sa - vc > 0.0))
+            return false;
+        float ia = (vc - sa) * ma;
+        float ib = mb * (vc - sb);
+        float lim = -(g_c0fd50 * adhesion);
+        if (ia < lim)
+            ia = lim;
+        CVector fa = { inv * ta.x * ia, ta.y * inv * ia, inv * ta.z * ia };
+        CVector fb = { ib * inv * ta.x, ta.y * inv * ib, ib * inv * ta.z };
+        Func_554020(fa);
+        o->Func_554020(fb);
+        return true;
+    }
+    if (!(field_40 & 0x10)) {
+        if (!(o->field_40 & 0x10)) {
+            CVector ra = { p->x - m_matrix->pos.x, p->y - m_matrix->pos.y, p->z - m_matrix->pos.z };
+            CVector rb = { p->x - o->m_matrix->pos.x, p->y - o->m_matrix->pos.y, p->z - o->m_matrix->pos.z };
+            CVector a, b;
+            Func_553ca0(&a, ra);
+            o->Func_553ca0(&b, rb);
+            float va = a.z * n->z + a.x * n->x + a.y * n->y;
+            float vb = b.z * n->z + b.x * n->x + b.y * n->y;
+            if (fabsf(va) < g_9400a0_556 * g_94009c_556)
+                adhesion = g_940098_556 * adhesion;
+            CVector ta = { a.x - va * n->x, a.y - n->y * va, a.z - va * n->z };
+            CVector tb = { b.x - vb * n->x, b.y - n->y * vb, b.z - vb * n->z };
+            float sa = sqrtf(ta.x * ta.x + ta.y * ta.y + ta.z * ta.z);
+            float sb = sqrtf(tb.x * tb.x + tb.y * tb.y + tb.z * tb.z);
+            float inv = 1.0f / sa;
+            CVector dir = { inv * ta.x, ta.y * inv, inv * ta.z };
+            float ma = EffMass_556(this, ra, &dir);
+            float mb = EffMass_556(o, rb, &dir);
+            float vc = (sb * mb + sa * ma) / (mb + ma);
+            if (!(sa - vc > 0.0))
+                return false;
+            float ia = (vc - sa) * ma;
+            float ib = (vc - sb) * mb;
+            if (ia < -adhesion)
+                ia = -adhesion;
+            if (adhesion < ib)
+                ib = adhesion;
+            CVector fa = { dir.x * ia, dir.y * ia, dir.z * ia };
+            CVector fb = { ib * dir.x, dir.y * ib, dir.z * ib };
+            if (!(field_40 & 4))
+                Func_554180(fa, ra);
+            if (o->field_40 & 4)
+                return true;
+            o->Func_554180(fb, rb);
+            return true;
+        }
+        if ((m_typeStatus & 7) == 2)
+            return false;
+        CVector ra = { p->x - m_matrix->pos.x, p->y - m_matrix->pos.y, p->z - m_matrix->pos.z };
+        CVector a;
+        Func_553ca0(&a, ra);
+        float va = a.z * n->z + a.y * n->y + a.x * n->x;
+        float vb = n->z * o->m_moveSpeed[2] + o->m_moveSpeed[1] * n->y + o->m_moveSpeed[0] * n->x;
+        CVector ta = { a.x - va * n->x, a.y - n->y * va, a.z - va * n->z };
+        CVector tb = { o->m_moveSpeed[0] - vb * n->x, o->m_moveSpeed[1] - n->y * vb, o->m_moveSpeed[2] - vb * n->z };
+        float sa = sqrtf(ta.x * ta.x + ta.y * ta.y + ta.z * ta.z);
+        float sb = sqrtf(tb.x * tb.x + tb.y * tb.y + tb.z * tb.z);
+        float inv = 1.0f / sa;
+        CVector dir = { inv * ta.x, ta.y * inv, inv * ta.z };
+        float ma = EffMass_556(this, ra, &dir);
+        float mb = o->field_8c;
+        float vc = (sb * mb + sa * ma) / (mb + ma);
+        if (!(sa - vc > 0.0))
+            return false;
+        float ia = (vc - sa) * ma;
+        float ib = (vc - sb) * mb;
+        adhesion = g_c0fd50 * adhesion;
+        if (ia < -adhesion)
+            ia = -adhesion;
+        if (adhesion < ib)
+            ib = adhesion;
+        CVector fa = { dir.x * ia, dir.y * ia, dir.z * ia };
+        CVector fb = { ib * dir.x, dir.y * ib, dir.z * ib };
+        if (!(field_40 & 4))
+            Func_554180(fa, ra);
+        o->Func_554020(fb);
+        return true;
+    }
+    if ((o->m_typeStatus & 7) == 2)
+        return false;
+    CVector rb = { p->x - o->m_matrix->pos.x, p->y - o->m_matrix->pos.y, p->z - o->m_matrix->pos.z };
+    CVector b;
+    o->Func_553ca0(&b, rb);
+    float va = m_moveSpeed[2] * n->z + n->y * m_moveSpeed[1] + m_moveSpeed[0] * n->x;
+    float vb = b.z * n->z + b.x * n->x + b.y * n->y;
+    CVector ta = { m_moveSpeed[0] - va * n->x, m_moveSpeed[1] - n->y * va, m_moveSpeed[2] - va * n->z };
+    CVector tb = { b.x - vb * n->x, b.y - n->y * vb, b.z - vb * n->z };
+    float sa = sqrtf(ta.x * ta.x + ta.y * ta.y + ta.z * ta.z);
+    float sb = sqrtf(tb.x * tb.x + tb.y * tb.y + tb.z * tb.z);
+    float inv = 1.0f / sa;
+    CVector dir = { inv * ta.x, inv * ta.y, inv * ta.z };
+    float ma = field_8c;
+    float mb = EffMass_556(o, rb, &dir);
+    float vc = (sb * mb + sa * ma) / (mb + ma);
+    if (!(sa - vc > 0.0))
+        return false;
+    float ia = (vc - sa) * ma;
+    float ib = (vc - sb) * mb;
+    adhesion = g_c0fd50 * adhesion;
+    if (ia < -adhesion)
+        ia = -adhesion;
+    if (adhesion < ib)
+        ib = adhesion;
+    CVector fa = { dir.x * ia, dir.y * ia, dir.z * ia };
+    CVector fb = { ib * dir.x, dir.y * ib, dir.z * ib };
+    Func_554020(fa);
+    if (o->field_40 & 4)
+        return true;
+    o->Func_554180(fb, rb);
+    return true;
+}
+
+extern void* gSectors_c103f0_557[120 * 120][2]; // 0xc103f0 (buildings, dummies: single lists item / next)
+extern short gScanCode_c100c0_557;               // 0xc100c0
+extern float gShiftScale_9400a8_557;             // 0x9400a8
+extern float gShiftScaleUp_9400ac_557;           // 0x9400ac
+extern float gShiftSpeed_9400a4_557;             // 0x9400a4
+extern float gTimeStep_c0fd50_557;               // 0xc0fd50
+// the shift out of everything this overlaps in sector (x, y) (repeat-sector objects, peds,
+// vehicles, then the world sector's buildings): the normals of the col points (skipping pieces
+// 13..16) summed, capped to unit length and scaled by the deepest point; vehicles also get a
+// little move speed. False when nothing was hit
+// 0x5575f0
+bool CPhysical::Func_5575f0(int x, int y) {
+    CVector shift = { 0.0f, 0.0f, 0.0f };
+    float maxDepth = 0.0f;
+    char skip = 0, skipCol = 0, b21 = 0, b29 = 0;
+    float radius = *(float*)(*(char**)(gModelInfos_555[m_modelIndex] + 0x14) + 0x24);
+    int hits = 0;
+    CVector centre;
+    Func_543d50(&centre);
+    int cx = x < 1 ? 0 : x;
+    if (cx > 0x76)
+        cx = 0x77;
+    int cy = y < 1 ? 0 : y;
+    if (cy > 0x76)
+        cy = 0x77;
+    int rep = (y & 15) * 16 + (x & 15);
+    char cps[32][0x2c];
+    for (int pass = 3; pass >= 0; pass--) {
+        void** list = pass == 0 ? &gSectors_c103f0_557[cx + cy * 120][0] : (void**)&gRepeatSectors_555[rep][pass - 1];
+        for (void** n = (void**)*list; n;) {
+            CEntity* e = (CEntity*)n[0];
+            n = (void**)n[1];
+            char* er = (char*)e;
+            skipCol = 0;
+            skip = 0;
+            unsigned char et = e->m_typeStatus & 7;
+            bool solid = et == 1 || (et == 4 && (er[0x40] & 4)) ||
+                ((m_typeStatus & 7) == 3 && et == 4 && ((e->m_flags & 4) || (e->m_flags & 0x40000)) && !(er[0x140] & 0x40));
+            if (e == this || *(short*)(er + 0x2c) == gScanCode_c100c0_557 || !(e->m_flags & 1)
+                || ((m_flags >> 12 & 1) && !solid) || !e->Func_544060(&centre, radius))
+                continue;
+            if (et == 1) {
+                unsigned fl = field_40;
+                if (!(fl & 4) || ((m_typeStatus & 7) == 2 && *(int*)((char*)this + 0x594) != 6)) {
+                    char* att = (char*)field_fc;
+                    unsigned char at = att ? att[0x36] & 7 : 0;
+                    if (!att || at < 2 || at > 4 || !(att[0x40] & 4)) {
+                        if (*(CEntity**)((char*)this + 0x128) == e)
+                            skip = 1;
+                        else if ((char)fl < 0 && !(fl & 2))
+                            skip = 1;
+                        else if ((fl & 0x1000000) && (m_typeStatus >> 3) != 0 && (m_typeStatus >> 3) != 8 && e->Func_5426b0())
+                            skip = 1;
+                    } else
+                        skip = 1;
+                } else
+                    skip = 1;
+            } else
+                Vfunc15((int)e, 1, (int)&skip, (int)&skipCol, (int)&b21, (int)&b29);
+            if ((m_typeStatus & 7) == 3)
+                field_40 |= 0x1000;
+            if (skipCol || skip)
+                continue;
+            *(short*)(er + 0x2c) = gScanCode_c100c0_557;
+            int num = Vfunc22((int)e, (int)cps);
+            for (int i = 0; i < num; i++) {
+                float* nrm = (float*)(cps[i] + 0x10);
+                float depth = *(float*)(cps[i] + 0x28);
+                unsigned char piece = cps[i][0x24];
+                if (!(depth > 0.0f) || (piece >= 13 && piece <= 16))
+                    continue;
+                hits++;
+                if ((m_typeStatus & 7) == 2 && et == 3 && nrm[2] < 0.0f) {
+                    shift.x += nrm[0];
+                    shift.y += nrm[1];
+                    shift.z += nrm[2] * 0.0f;
+                } else {
+                    if ((m_typeStatus & 7) == 3 && et == 4 && (er[0x40] & 0x20) && fabsf(nrm[2]) > 0.1)
+                        continue;
+                    shift.x += nrm[0];
+                    shift.y += nrm[1];
+                    shift.z += nrm[2];
+                }
+                if (maxDepth < depth)
+                    maxDepth = depth;
+            }
+        }
+    }
+    if (!hits)
+        return false;
+    float len = sqrtf(shift.z * shift.z + shift.x * shift.x + shift.y * shift.y);
+    if (1.0f < len) {
+        float inv = 1.0f / len;
+        shift.x *= inv;
+        shift.y *= inv;
+        shift.z *= inv;
+    }
+    CVector d;
+    if (shift.z >= -0.5f) {
+        if ((m_typeStatus & 7) == 3) {
+            float s = gShiftScale_9400a8_557 * maxDepth;
+            if (s < 0.005)
+                s = 0.005f;
+            if (s > 0.3)
+                s = 0.3f;
+            d.x = s * shift.x;
+            d.y = shift.y * s;
+            d.z = s * shift.z;
+        } else {
+            d.x = gShiftScale_9400a8_557 * maxDepth * shift.x;
+            d.y = shift.y * maxDepth * gShiftScale_9400a8_557;
+            d.z = gShiftScale_9400a8_557 * maxDepth * shift.z;
+        }
+    } else {
+        d.x = gShiftScaleUp_9400ac_557 * maxDepth * shift.x;
+        d.y = shift.y * maxDepth * gShiftScaleUp_9400ac_557;
+        d.z = gShiftScaleUp_9400ac_557 * maxDepth * shift.z;
+    }
+    CVector* p = m_matrix ? (CVector*)((char*)m_matrix + 0x30) : (CVector*)&m_placement;
+    p->x += d.x;
+    p->y += d.y;
+    p->z += d.z;
+    if ((m_typeStatus & 7) == 2 && gShiftSpeed_9400a4_557 > 0.0f) {
+        if (shift.z < 0.0f)
+            shift.z = 0.0f;
+        m_moveSpeed[0] = (float)(gTimeStep_c0fd50_557 * shift.x * 0.00800000037997961 + m_moveSpeed[0]);
+        m_moveSpeed[1] = (float)(shift.y * 0.00800000037997961 * gTimeStep_c0fd50_557 + m_moveSpeed[1]);
+        m_moveSpeed[2] = (float)(m_moveSpeed[2] + gTimeStep_c0fd50_557 * 0.00800000037997961 * shift.z);
+    }
     return true;
 }
 

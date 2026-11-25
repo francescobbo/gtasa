@@ -51,6 +51,251 @@ void CUnk_50e9b7::Func_50ea50() {
     }
 }
 
+#include <math.h>
+#include "AEAudioEntity.h"
+#include "AESound.h"
+#include "Placeable.h"
+extern unsigned gTimeMs_50f;       // 0xc0fd74
+extern char* gFrontendVolumes_50f; // 0xc5d0fc
+extern float g_93c614[2];          // 0x93c614 (the alternating speed of event 0x95)
+void Func_4e26d0_50f(CVector* out, CEntity* e); // 0x4e26d0 (camera to entity)
+float Func_4e2220_50f(float dist);             // 0x4e2220 (distance attenuation, dB)
+float RandomFloat_50f(float lo, float hi);     // 0x4e4280
+bool RandomBool_50f(float chance);             // 0x4e42c0
+
+// the sound bank 0x8f in slot 5 (requested unless the engine is busy, 0x512dd0); false: not yet
+#define BANK_OR_LOAD_50F()                                                                       \
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5)) {                                     \
+        if (!g_93c998_50e.Func_512dd0())                                                         \
+            gAudioHardware_bd6f60.LoadSoundBank(0x8f, 5);                                        \
+        return;                                                                                  \
+    }
+#define EPOS_50F(e) ((e)->m_matrix ? &(e)->m_matrix->pos : (CVector*)&(e)->m_placement)
+
+// sfx as a stereo pair (-1,0,0) / (1,0,0), 9 dB down, one side a semitone-ish (1.1892) up at random
+// 0x50ea70
+void CAEWeaponAudioEntity::Func_50ea70(int a, int ev) {
+    CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
+    float vol = (float)gFrontendVolumes_50f[ev];
+    float lx = -1.0f, ly = 0.0f, lz = 0.0f;
+    float rx = 1.0f, ry = 0.0f, rz = 0.0f;
+    BANK_OR_LOAD_50F();
+    float s1, s2;
+    if (RandomBool_50f(0.5f)) {
+        s1 = 1.189210057258606f;
+        s2 = 1.0f;
+    } else {
+        s1 = 1.0f;
+        s2 = 1.189210057258606f;
+    }
+    vol = (float)(vol - 9.0);
+    s.Initialise(5, (short)a, this, lx, ly, lz, vol, 1.0f, s1, 1.0f, false, 0, 0.0f, 0);
+    s.field_56 = 0x1001;
+    gSoundManager_bf2278.RequestNewSound(&s);
+    s.Initialise(5, (short)a, this, rx, ry, rz, vol, 1.0f, s2, 1.0f, false, 0, 0.0f, 0);
+    s.field_56 = 0x1001;
+    gSoundManager_bf2278.RequestNewSound(&s);
+}
+
+// one gunshot: sfx1 / sfx2 at the shooter, sfx3 / sfx4 as a stereo pair (-1,0,0)/(1,0,0) and at the
+// shooter, faded by the distance (near / mid / far), and the sfx5 echo pair
+// 0x50f280
+void CAEWeaponAudioEntity::Func_50f280(CEntity* e, short sfx1, short sfx2, short sfx3, short sfx4, short sfx5,
+                                       int ev, float vol, float speed, float speed2) {
+    CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
+    float k = 1.0f;
+    float lx = -1.0f, ly = 0.0f, lz = 0.0f;
+    float rx = 1.0f, ry = 0.0f, rz = 0.0f;
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5)) {
+        if (!g_93c998_50e.Func_512dd0())
+            gAudioHardware_bd6f60.LoadSoundBank(0x8f, 5);
+        return;
+    }
+    if (gTimeMs_50f < (unsigned)field_84[5] + 0x19)
+        return;
+    field_84[5] = gTimeMs_50f;
+    vol = (float)gFrontendVolumes_50f[ev] + vol;
+    if (ev == 0x95) {
+        field_7e = (char)((field_7e + 1) % 2);
+        k = 1.6f;
+        speed = (float)(g_93c614[field_7e] * 0.7936999797821045) * speed;
+    } else if (ev == 0x98) {
+        k = 1.8f;
+        speed = (float)(0.7936999797821045 * speed);
+    }
+    bool tag6 = ev == 0x96 || ev == 0x98;
+    CVector* p;
+#define POS50_ (p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)
+    if (sfx1 != -1) {
+        POS50_;
+        s.Initialise(5, sfx1, this, p->x, p->y, p->z, vol, (float)(k * 0.66), speed, 1.0f, 0, 0x84, 0.0f, 0);
+        s.Func_4fb6d0(e);
+        if (tag6)
+            s.field_c = 6;
+        gSoundManager_bf2278.RequestNewSound(&s);
+    }
+    if (sfx2 != -1) {
+        POS50_;
+        s.Initialise(5, sfx2, this, p->x, p->y, p->z, vol, (float)(k * 0.9), speed, 1.0f, 0, 0x84, 0.0f, 0);
+        s.Func_4fb6d0(e);
+        if (tag6)
+            s.field_c = 6;
+        gSoundManager_bf2278.RequestNewSound(&s);
+    }
+    float near, far;
+    CVector d3;
+    if (ev != 0x95 && ev != 0x98) {
+        Func_4e26d0_50f(&d3, e);
+        float d = (float)(sqrtf(d3.x * d3.x + d3.y * d3.y + d3.z * d3.z) / (1.25 * k));
+        float lo = (float)(5.0 / k), hi = (float)(12.0 / k);
+        if (d <= lo) {
+            double base = vol - 3.0;
+            near = (float)(Func_4e2220_50f(d) + base);
+            far = (float)base;
+            goto have;
+        }
+        if (d < hi) {
+            float t = (hi - d) / (hi - lo);
+            float att = Func_4e2220_50f(d);
+            near = (float)(log10((float)(t * 0.707099974155426)) * 20.0 + vol + att);
+            far = (float)(log10((float)((1.0f - t) * 0.292900025844574 + 0.707099974155426)) * 20.0 + vol);
+            goto have;
+        }
+    }
+    near = -100.0f;
+    far = vol;
+have:
+    float sp = (float)((RandomFloat_50f(-0.02f, 0.02f) + 1.0) * speed);
+    if (sfx3 != -1) {
+        s.Initialise(5, sfx3, this, lx, ly, lz, near, (float)(k * 1.25), sp, 1.0f, 0, 0x1005, 0.0f, 0);
+        if (tag6)
+            s.field_c = 6;
+        gSoundManager_bf2278.RequestNewSound(&s);
+    }
+    if (sfx4 != -1) {
+        s.Initialise(5, sfx4, this, rx, ry, rz, near, (float)(k * 1.25), sp, 1.0f, 0, 0x1005, 0.0f, 0);
+        if (tag6)
+            s.field_c = 6;
+        gSoundManager_bf2278.RequestNewSound(&s);
+    }
+    if (sfx3 != -1) {
+        POS50_;
+        s.Initialise(5, sfx3, this, p->x, p->y, p->z, far, (float)(k * 1.25), sp, 1.0f, 0, 0x84, 0.0f, 0);
+        s.Func_4fb6d0(e);
+        if (tag6)
+            s.field_c = 6;
+        gSoundManager_bf2278.RequestNewSound(&s);
+    }
+    if (sfx4 != -1) {
+        POS50_;
+        s.Initialise(5, sfx4, this, p->x, p->y, p->z, far, (float)(k * 1.25), sp, 1.0f, 0, 0x84, 0.0f, 0);
+        s.Func_4fb6d0(e);
+        if (tag6)
+            s.field_c = 6;
+        gSoundManager_bf2278.RequestNewSound(&s);
+    }
+    if (sfx5 != -1 && ev != 0x95 && ev != 0x98) {
+        float s1, s2 = speed2;
+        if (!RandomBool_50f(0.5f)) {
+            s1 = speed2;
+            s2 = (float)(speed2 * 1.189210057258606);
+        } else
+            s1 = (float)(1.189210057258606 * speed2);
+        Func_4e26d0_50f(&d3, e);
+        double range = k * 3.5;
+        float ev2 = (float)(vol - 20.0 + Func_4e2220_50f((float)(d3.Magnitude() / range)));
+        float v5 = 0.0f <= ev2 ? 0.0f : ev2;
+        s.Initialise(5, sfx5, this, lx, ly, lz, v5, (float)range, s1, 1.0f, 0, 0x1405, 0.0f, 0);
+        s.field_c = ev == 0x96 ? 7 : 1;
+        gSoundManager_bf2278.RequestNewSound(&s);
+        s.Initialise(5, sfx5, this, rx, ry, rz, v5, (float)range, s2, 1.0f, 0, 0x1405, 0.0f, 0);
+        s.field_c = ev != 0x96 ? 1 : 7;
+        gSoundManager_bf2278.RequestNewSound(&s);
+    }
+#undef POS50_
+}
+
+// sfx1 at the shooter (bank slot 5, 6 dB down), sfx2 from bank 0x8a in slot 0x13 (20 dB down, slower)
+// 0x50fa40
+void CAEWeaponAudioEntity::Func_50fa40(CEntity* e, short sfx1, short sfx2, int ev, float vol, float speed) {
+    CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
+    BANK_OR_LOAD_50F();
+    vol = (float)gFrontendVolumes_50f[ev] + vol;
+    if (sfx1 != -1) {
+        CVector* p = EPOS_50F(e);
+        s.Initialise(5, sfx1, this, p->x, p->y, p->z, (float)(vol - 6.0), 0.66f, speed, 1.0f, false, 0x84, 0.02f, 0);
+        s.Func_4fb6d0(e);
+        gSoundManager_bf2278.RequestNewSound(&s);
+    }
+    if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8a, 0x13)) {
+        gAudioHardware_bd6f60.LoadSoundBank(0x8a, 0x13);
+        return;
+    }
+    if (sfx2 != -1) {
+        CVector* p = EPOS_50F(e);
+        s.Initialise(0x13, sfx2, this, p->x, p->y, p->z, (float)(vol - 20.0), 2.0f,
+                     (float)(speed * 0.7936999797821045), 1.0f, false, 0x84, 0.0f, 0);
+        s.Func_4fb6d0(e);
+        s.field_c = 2;
+        gSoundManager_bf2278.RequestNewSound(&s);
+    }
+}
+
+// sfx at the shooter, its event id a5
+// 0x50fc10
+void CAEWeaponAudioEntity::Func_50fc10(CEntity* e, short sfx, int ev, float vol, float speed, int a5) {
+    CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
+    BANK_OR_LOAD_50F();
+    vol = (float)gFrontendVolumes_50f[ev] + vol;
+    CVector* p = EPOS_50F(e);
+    s.Initialise(5, sfx, this, p->x, p->y, p->z, vol, 1.0f, speed, 1.0f, false, 0xa4, 0.0f, 0);
+    s.Func_4fb6d0(e);
+    s.field_c = a5;
+    gSoundManager_bf2278.RequestNewSound(&s);
+}
+
+// sfx 0x2d at the shooter
+// 0x50fcf0
+void CAEWeaponAudioEntity::Func_50fcf0(CEntity* e, int ev, float vol) {
+    CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
+    BANK_OR_LOAD_50F();
+    vol = (float)gFrontendVolumes_50f[ev] + vol;
+    CVector* p = EPOS_50F(e);
+    s.Initialise(5, 0x2d, this, p->x, p->y, p->z, vol, 0.66f, 1.0f, 1.0f, false, 0x90, 0.0f, 0);
+    s.Func_4fb6d0(e);
+    gSoundManager_bf2278.RequestNewSound(&s);
+}
+
+// events 0x91 / 0x96 and 0x95: a 0x50f280 shot once (+0x7d); 0x97: sfx 0xe once (+0x7c); the time
+// of the last one at +0x90
+// 0x50fdd0
+void CAEWeaponAudioEntity::Func_50fdd0(CEntity* e, int ev) {
+    char* d = (char*)this;
+    if (ev == 0x96 || ev == 0x91 || ev == 0x95) {
+        if (!d[0x7d]) {
+            Func_50f280(e, 0xf, 0x10, 0xb, 0xc, 0xd, ev == 0x95 ? 0x98 : 0x96, 0.0f, 1.0f, 1.0f);
+            d[0x7d] = 1;
+        }
+        d[0x7f] = 1;
+    } else if (ev == 0x97) {
+        if (!d[0x7c]) {
+            CAESound_4fb& s = *(CAESound_4fb*)(d + 8);
+            BANK_OR_LOAD_50F();
+            float vol = (float)gFrontendVolumes_50f[0x97];
+            CVector* p = EPOS_50F(e);
+            s.Initialise(5, 0xe, this, p->x, p->y, p->z, vol, 0.66f, 1.0f, 0.0f, false, 0x84, 0.0f, 0);
+            s.Func_4fb6d0(e);
+            s.field_c = 5;
+            gSoundManager_bf2278.RequestNewSound(&s);
+            d[0x7c] = 1;
+        }
+        d[0x7f] = 0;
+    }
+    field_84[3] = gTimeMs_50f;
+}
+#undef EPOS_50F
+#undef BANK_OR_LOAD_50F
+
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).

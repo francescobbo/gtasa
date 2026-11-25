@@ -208,6 +208,111 @@ void UpdateMovingMarkers_74ee20() {
         }
     }
 }
+extern char gNightVision_ce94e9;      // 0xce94e9
+extern char gInfrared_ce94ea;         // 0xce94ea
+extern char gCameraFlash_ce94eb;      // 0xce94eb
+extern unsigned gFlashFrames_ce94f0;  // 0xce94f0
+extern int gScreenW_74d;              // 0xca3db0
+extern int gScreenH_74d;              // 0xca3db4
+extern unsigned gFrameCounter_74d;    // 0xc0fd40
+extern unsigned gTimeMs_74d;          // 0xc0fd74
+extern float gFlashFade_c0fd58;       // 0xc0fd58
+extern unsigned char gActiveCam_74d;  // 0xbfc4a1
+extern char gCamField_bfc66c[];       // 0xbfc66c (+ cam * 0x238)
+extern char gCamField_bfc67c[];       // 0xbfc67c (+ cam * 0x238)
+extern char gTextBuf_bfe9b0[];        // 0xbfe9b0
+extern unsigned short gGxtBuf_ca7c48[]; // 0xca7c48
+extern char* gRwEngineInstance_74d;   // 0xd23664
+struct CRGBA_74d { unsigned char r, g, b, a; CRGBA_74d(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
+void Func_736c00_74d(float a, float b);           // 0x736c00 (font scale)
+void Func_736e90_74d(unsigned char a, unsigned char b); // 0x736e90
+void Func_736e80_74d(unsigned char a);            // 0x736e80
+void Func_736ef0_74d(unsigned char a);            // 0x736ef0
+void Func_736ca0_74d(CRGBA_74d c);                // 0x736ca0 (font colour)
+void Func_736d30_74d(unsigned char a);            // 0x736d30
+void AsciiToGxt_74d(const char* s, unsigned short* out); // 0x735c40
+void FontPrintString_74d(float x, float y, const unsigned short* s); // 0x738180
+void DrawQuad_758150_74d(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                         const CRGBA_74d& c); // 0x758150
+void DrawRect_757690_74d(const CRect* r, const CRGBA_74d* c); // 0x757690
+#define RS_74d(a, b) (*(void (**)(int, int))(gRwEngineInstance_74d + 0x20))(a, b)
+// scan lines over the screen (with col1 / col2) and a bar sliding down every 2 s
+static void ScanLines_74d(unsigned char c, unsigned char g, unsigned char lineA, unsigned char barA) {
+    for (int i = 3; i - 3 < gScreenH_74d; i += 4) {
+        RS_74d(10, 2);
+        RS_74d(0xb, 2);
+        float y0 = (float)(i - 3), y1 = (float)(i - 2), W = (float)gScreenW_74d;
+        DrawQuad_758150_74d(0.0f, y0, W, y0, 0.0f, y1, W, y1, CRGBA_74d(c, g, c, lineA));
+        RS_74d(10, 5);
+        RS_74d(0xb, 6);
+        float y2 = (float)(i - 1), y3 = (float)i;
+        W = (float)gScreenW_74d;
+        DrawQuad_758150_74d(0.0f, y2, W, y2, 0.0f, y3, W, y3, CRGBA_74d(0, 0, 0, 0x96));
+    }
+    int y = (int)((float)(int)((gScreenH_74d + 70.0) * 0.00048828125 * (gTimeMs_74d & 0x7ff)) - 70.0f);
+    RS_74d(10, 5);
+    RS_74d(0xb, 6);
+    float fy = (float)y, fy2 = (float)(fy + 70.0), W = (float)gScreenW_74d;
+    DrawQuad_758150_74d(0.0f, fy, W, fy, 0.0f, fy2, W, fy2, CRGBA_74d(c, g, c, barA));
+}
+// the night vision (green scan lines, frame number) and infrared (grey scan lines, noise) screen
+// overlays, and the white camera flash after a photo
+// 0x74d9f0
+void RenderScreenEffects_74d9f0() {
+    if (gNightVision_ce94e9) {
+        Func_736c00_74d((float)(gScreenW_74d / 640.0 * 1.5), (float)(gScreenH_74d / 448.0 * 1.5));
+        Func_736e90_74d(0, 0);
+        Func_736e80_74d(1);
+        Func_736ef0_74d(1);
+        Func_736ca0_74d(CRGBA_74d(0, 0xff, 0, 200));
+        Func_736d30_74d(1);
+        sprintf(gTextBuf_bfe9b0, "%d", gFrameCounter_74d & 0x3f);
+        AsciiToGxt_74d(gTextBuf_bfe9b0, gGxtBuf_ca7c48);
+        FontPrintString_74d((float)(gScreenW_74d * 8 / 10), (float)(gScreenH_74d * 8 / 10), gGxtBuf_ca7c48);
+        ScanLines_74d(0, 100, 100, 0x3c);
+    }
+    if (gInfrared_ce94ea) {
+        Func_736c00_74d((float)(gScreenW_74d / 640.0 * 1.5), (float)(gScreenH_74d / 448.0 * 1.5));
+        Func_736e90_74d(0, 0);
+        Func_736ef0_74d(1);
+        Func_736e80_74d(1);
+        Func_736ca0_74d(CRGBA_74d(100, 100, 100, 200));
+        Func_736d30_74d(1);
+        ScanLines_74d(100, 100, 100, 0x3c);
+        for (int n = 200; n != 0; n--) {
+            int x = rand() % gScreenW_74d;
+            int y = rand() % gScreenH_74d;
+            CRect r;
+            r.left = (float)x;
+            r.top = (float)y;
+            r.right = (float)(x + 20);
+            r.bottom = (float)(y + 2);
+            CRGBA_74d c(0xff, 0xff, 0xff, 0x40);
+            DrawRect_757690_74d(&r, &c);
+        }
+    }
+    if (gCameraFlash_ce94eb) {
+        unsigned n = ++gFlashFrames_ce94f0;
+        *(float*)(gCamField_bfc66c + gActiveCam_74d * 0x238) = 0.0f;
+        *(float*)(gCamField_bfc67c + gActiveCam_74d * 0x238) = 0.0f;
+        if (n > 0x14) {
+            gCameraFlash_ce94eb = 0;
+            gFlashFade_c0fd58 = 1.0f;
+            return;
+        }
+        gFlashFade_c0fd58 = 0.0f;
+        if (n < 10) {
+            unsigned char a = (unsigned char)(__int64)((float)(unsigned)(0xff - n * 0xff / 10) * 0.65f);
+            RS_74d(10, 2);
+            RS_74d(0xb, 2);
+            float H = (float)gScreenH_74d, W = (float)gScreenW_74d;
+            DrawQuad_758150_74d(0.0f, 0.0f, W, 0.0f, 0.0f, H, W, H, CRGBA_74d(a, a, a, a));
+            RS_74d(10, 5);
+            RS_74d(0xb, 6);
+        }
+    }
+}
+
 
 extern int gNumMarkerVerts_ced22c;   // 0xced22c
 extern int gNumMarkerIndices_ced2a0; // 0xced2a0
@@ -737,6 +842,13 @@ extern int gSavedRs_cdb1c0;                // 0xcdb1c0
 extern int gSavedRs_cdb1c4;                // 0xcdb1c4
 void* RwFrameTranslate_74f(void* frame, CVector* v, int combine); // 0x825640
 void* SetAtomicColour_74d490(void* atomic, void* data);            // 0x74d490
+// the atomic's first material gets the colour at 0xce9408; returns 0 (so only the first atomic)
+// 0x74d490
+void* SetAtomicColour_74d490(void* atomic, void* data) {
+    char* geo = *(char**)((char*)atomic + 0x18);
+    *(unsigned*)(**(char***)(geo + 0x20) + 4) = *(unsigned*)gMarkerColour_ce9408;
+    return 0;
+}
 void* RpClumpForAllAtomics_74f(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* RpClumpRender_74f(void* clump);                              // 0x77e310
 // renders the active diamonds (the diamond_3 clump at 0xce94d4), bobbing by sin(phase) / 4
@@ -775,6 +887,219 @@ void RenderDiamonds_74f600() {
         (*(RS*)(gRwEngine_750 + 0x20))(0x14, gSavedRs_cdb1bc);
         (*(RS*)(gRwEngine_750 + 0x20))(6, gSavedRs_cdb1c0);
         (*(RS*)(gRwEngine_750 + 0x20))(8, gSavedRs_cdb1c4);
+    }
+}
+
+extern int gNumActiveMarkers_ce94bc;      // 0xce94bc
+extern float gMarkerAmbient_ced20c[4];    // 0xced20c
+extern float gMarkerDirectional_ced1fc[4]; // 0xced1fc
+extern char gIgnoreRenderLimit_ce94e8;    // 0xce94e8
+extern char gMarkers_ceab20[32][0xa0];    // 0xceab20: the 3D markers (matrix first, pos +0x30)
+void Func_762b20_751();                   // 0x762b20 (directional light on)
+void SetAmbientColour_751(const float* rgba);     // 0x762c00
+void SetDirectionalColour_751(const float* rgba); // 0x762c20
+struct C3dMarker_751 { void Render(); };  // 0x74e7d0
+int RpAtomicDestroy_751(void* a);         // 0x77e5b0
+int RwFrameDestroy_751(void* f);          // 0x824db0
+void DirectionArrowsDraw_74d5a0();        // 0x74d5a0
+struct CCameraVis_751 { bool IsSphereVisible(const CVector* c, float r, const void* m); }; // 0x421df0
+extern CCameraVis_751 gCameraVis_751;     // 0xbfc448
+extern char gCamMatInv_751[];             // 0xbfce94
+// renders the used 3D markers near enough (or all, or the type 4 ones) that the camera sees, frees
+// the objects of unused ones, then the direction arrows
+// 0x751780
+void Render3dMarkers_751780() {
+    gNumActiveMarkers_ce94bc = 0;
+    Func_762b20_751();
+    SetAmbientColour_751(gMarkerAmbient_ced20c);
+    SetDirectionalColour_751(gMarkerDirectional_ced1fc);
+    RenderDiamonds_74f600();
+    for (char* p = gMarkers_ceab20[0] + 0x30; p < gMarkers_ceab20[32] + 0x30; p += 0xa0) {
+        if (p[0x23]) {
+            if (*(float*)(p + 0x44) < 150.0f || gIgnoreRenderLimit_ce94e8 || *(short*)(p + 0x20) == 4)
+                if (gCameraVis_751.IsSphereVisible((CVector*)p, 2.0f, gCamMatInv_751))
+                    ((C3dMarker_751*)(p - 0x30))->Render();
+            gNumActiveMarkers_ce94bc++;
+            *(short*)(p + 0x22) = 0;
+        } else if (*(void**)(p + 0x18)) {
+            void* a = *(void**)(p + 0x18);
+            *(int*)(p + 0x24) = 0;
+            *(int*)(p + 0x30) = 0;
+            *(int*)(p + 0x20) = 0x101;
+            void* f = *(void**)((char*)a + 4);
+            RpAtomicDestroy_751(a);
+            RwFrameDestroy_751(f);
+            *(void**)(p + 0x18) = 0;
+        }
+    }
+    DirectionArrowsDraw_74d5a0();
+}
+
+struct CMatScale_74e { void Func_45db80(float s); void Func_5ba060(float x, float y, float z); }; // 0x45db80 0x5ba060 (scaling)
+void Func_762a80_74e(float brightness); // 0x762a80 (marker light colours)
+void Func_762ae0_74e();                 // 0x762ae0 (lights back)
+extern unsigned char gLastMarkerAlpha_94d4a4; // 0x94d4a4
+// renders this 3D marker's atomic with its matrix (turned to its normal for types 3 and 4) scaled
+// by its size (type 2 stretched 20 high); its alpha is nudged when equal to the last one rendered
+// 0x74e7d0
+void C3dMarker_751::Render() {
+    char* mk = (char*)this;
+    typedef void (*RS)(int, int);
+    char* atomic = *(char**)(mk + 0x48);
+    if (!atomic)
+        return;
+    short type = *(short*)(mk + 0x50);
+    (*(RS*)(gRwEngine_750 + 0x20))(0x14, type == 1 ? 1 : 2);
+    CMatrix* own = (CMatrix*)mk;
+    own->Func_5b1e00();
+    CMatrix m;
+    m.m_attached = 0;
+    m.m_ownsAttached = 0;
+    m.Attach(own->m_attached, false);
+    if (*(short*)(mk + 0x50) == 4 || *(short*)(mk + 0x50) == 3) {
+        CMatrix rot;
+        rot.m_attached = 0;
+        rot.m_ownsAttached = 0;
+        rot.SetUnity();
+        CVector* n = (CVector*)(mk + 0x78);
+        if (n->x != 0.0f || n->y != 0.0f || n->z != 1.0f) {
+            CVector up;
+            up.x = 0.0f;
+            up.y = 0.0f;
+            up.z = 1.0f;
+            CVector tmp, a, b;
+            a = *CrossProduct_5b3220(&tmp, &up, n);
+            a.Normalise();
+            b = *CrossProduct_5b3220(&tmp, n, &a);
+            b.Normalise();
+            rot.right = a;
+            rot.up = b;
+            rot.at = *n;
+        }
+        CMatrix prod;
+        m.Func_5b1e10(Func_5b2590(&prod, &m, &rot));
+        prod.Func_5b1130();
+        rot.Func_5b1130();
+    }
+    ((CMatScale_74e*)&m)->Func_45db80(*(float*)(mk + 0x6c));
+    if (*(short*)(mk + 0x50) == 2)
+        ((CMatScale_74e*)&m)->Func_5ba060(1.0f, 1.0f, 20.0f);
+    m.Func_5b1e00();
+    RwFrameUpdateObjects_74e(*(void**)(atomic + 4));
+    type = *(short*)(mk + 0x50);
+    if (type == 0 || type == 5 || type == 6)
+        mk[0x5b] = (char)0xff;
+    unsigned char al = (unsigned char)mk[0x5b];
+    if (al == gLastMarkerAlpha_94d4a4)
+        mk[0x5b] = al > 0x7f ? al - 1 : al + 1;
+    *(int*)(*(char**)(mk + 0x4c) + 4) = *(int*)(mk + 0x58);
+    gLastMarkerAlpha_94d4a4 = (unsigned char)mk[0x5b];
+    Func_762a80_74e(*(float*)(mk + 0x70));
+    (*(RS*)(gRwEngine_750 + 0x20))(8, 0);
+    if (*(short*)(mk + 0x50) == 3)
+        (*(RS*)(gRwEngine_750 + 0x20))(0x14, 1);
+    char* at = *(char**)(mk + 0x48);
+    (*(void* (**)(void*))(at + 0x48))(at);
+    (*(RS*)(gRwEngine_750 + 0x20))(8, 1);
+    Func_762ae0_74e();
+    m.Func_5b1130();
+}
+
+// a direction arrow (5 of 0x30 at 0xced0b0)
+struct CDirArrow_74d { char active; char pad_1[3]; CVector pos; float size; CVector dir; int r, g, b, a; };
+typedef char CDirArrow_74d_size_check[sizeof(CDirArrow_74d) == 0x30 ? 1 : -1];
+extern CDirArrow_74d gDirArrows_ced0b0[5]; // 0xced0b0
+extern int gSavedRs_cdb1cc;                // 0xcdb1cc
+// renders the active direction arrows (the clump at 0xce94d4 turned to the arrow's direction,
+// scaled by its size): black, then 0.8 times as big in its colour
+// 0x74d5a0
+void DirectionArrowsDraw_74d5a0() {
+    typedef void (*RS)(int, int);
+    typedef void (*GS)(int, int*);
+    bool states = false;
+    for (int i = 0; i < 5; i++) {
+        CDirArrow_74d* d = &gDirArrows_ced0b0[i];
+        if (!d->active)
+            continue;
+        if (!states) {
+            (*(GS*)(gRwEngine_750 + 0x24))(0x14, &gSavedRs_cdb1bc);
+            (*(GS*)(gRwEngine_750 + 0x24))(6, &gSavedRs_cdb1c0);
+            (*(GS*)(gRwEngine_750 + 0x24))(8, &gSavedRs_cdb1c4);
+            (*(GS*)(gRwEngine_750 + 0x24))(0xc, &gSavedRs_cdb1cc);
+            (*(RS*)(gRwEngine_750 + 0x20))(0x14, 1);
+            (*(RS*)(gRwEngine_750 + 0x20))(6, 1);
+            (*(RS*)(gRwEngine_750 + 0x20))(8, 0);
+            (*(RS*)(gRwEngine_750 + 0x20))(0xc, 0);
+            states = true;
+        }
+        char* clump = (char*)gMarkerDiamond2_ce94d4;
+        CVector p = d->pos;
+        char* frame = *(char**)(clump + 4);
+        RwFrameSetIdentity_751(frame);
+        RwFrameTranslate_74f(frame, &p, 0);
+        CVector dir = d->dir;
+        CMatrix fm((float*)(frame + 0x10), false);
+        fm.Func_5b1e00();
+        CMatrix m;
+        m.m_attached = 0;
+        m.m_ownsAttached = 0;
+        m.Attach(fm.m_attached, false);
+        CMatrix rot;
+        rot.m_attached = 0;
+        rot.m_ownsAttached = 0;
+        rot.SetUnity();
+        if (dir.x != 0.0f || dir.y != 0.0f || dir.z != 1.0f) {
+            CVector up;
+            up.x = 0.0f;
+            up.y = 0.0f;
+            up.z = 1.0f;
+            CVector tmp, a, b;
+            a = *CrossProduct_5b3220(&tmp, &up, &dir);
+            a.Normalise();
+            b = *CrossProduct_5b3220(&tmp, &dir, &a);
+            b.Normalise();
+            rot.right = a;
+            rot.up = b;
+            rot.at = dir;
+        }
+        CMatrix prod;
+        m.Func_5b1e10(Func_5b2590(&prod, &m, &rot));
+        prod.Func_5b1130();
+        float s = d->size;
+        CVector* rows[3] = {&m.right, &m.up, &m.at};
+        for (int k = 0; k < 3; k++) {
+            rows[k]->x *= s;
+            rows[k]->y *= s;
+            rows[k]->z *= s;
+        }
+        m.Func_5b1e00();
+        RwFrameUpdateObjects_74e(frame);
+        *(unsigned*)gMarkerColour_ce9408 = 0xff000000;
+        RpClumpForAllAtomics_74f(clump, SetAtomicColour_74d490, 0);
+        RpClumpRender_74f(clump);
+        for (int k = 0; k < 3; k++) {
+            rows[k]->x *= 0.8f;
+            rows[k]->y *= 0.8f;
+            rows[k]->z *= 0.8f;
+        }
+        m.Func_5b1e00();
+        RwFrameUpdateObjects_74e(frame);
+        gMarkerColour_ce9408[0] = (unsigned char)d->r;
+        gMarkerColour_ce9408[1] = (unsigned char)d->g;
+        gMarkerColour_ce9408[2] = (unsigned char)d->b;
+        gMarkerColour_ce9408[3] = (unsigned char)d->a;
+        RpClumpForAllAtomics_74f(clump, SetAtomicColour_74d490, 0);
+        RpClumpRender_74f(clump);
+        d->active = 0;
+        rot.Func_5b1130();
+        m.Func_5b1130();
+        fm.Func_5b1130();
+    }
+    if (states) {
+        (*(RS*)(gRwEngine_750 + 0x20))(0x14, gSavedRs_cdb1bc);
+        (*(RS*)(gRwEngine_750 + 0x20))(6, gSavedRs_cdb1c0);
+        (*(RS*)(gRwEngine_750 + 0x20))(8, gSavedRs_cdb1c4);
+        (*(RS*)(gRwEngine_750 + 0x20))(0xc, gSavedRs_cdb1cc);
     }
 }
 

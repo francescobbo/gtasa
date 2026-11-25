@@ -411,10 +411,10 @@ void  RequestModel_4e0(int id, int flags); // 0x408b00
 void  LoadAllRequestedModels_4e0(bool priorityOnly); // 0x40fc00
 struct CDirectory_4e0 { void ReadDirFile(const char* name); int pad[2]; int numEntries; }; // 0x541c70
 extern CDirectory_4e0* gCutDir_4e0;        // 0xbd62b4
-void  Func_5cc3e0_4e0();                   // 0x5cc3e0
-// the player rebuilt and loaded for the cutscene, the cutscene directory read once
+void  Func_5cc3e0_4e0(const char* name);   // 0x5cc3e0 starts loading the cutscene
+// the player rebuilt and loaded for the cutscene name, the cutscene directory read once
 // 0x4e0010
-void Func_4e0010() {
+void Func_4e0010(const char* name) {
     char* p = FindPlayerPed_4e0(-1);
     Func_5bc2b0_4e0(p);
     RequestModel_4e0(1, 0x1c);
@@ -422,7 +422,7 @@ void Func_4e0010() {
     Func_5bc170_4e0(p, 1);
     if (gCutDir_4e0->numEntries == 0)
         gCutDir_4e0->ReadDirFile("ANIM\\CUTS.IMG");
-    Func_5cc3e0_4e0();
+    Func_5cc3e0_4e0(name);
 }
 
 void Func_5cac20();      // 0x5cac20
@@ -1897,6 +1897,50 @@ void UncompressAnimation_4de380(CAnimHier_4de* h) {
         LinkAfter_4de(link, &gAnimCache_bd6210.usedHead);
     }
 }
+// the hierarchy out of the cache (its link back to the free list)
+// 0x4de4a0
+void RemoveFromUncompressedCache_4de4a0(CAnimHier_4de* h) {
+    CAnimLink_4de*& link = *(CAnimLink_4de**)&h->field_14;
+    if (!link)
+        return;
+    Unlink_4de(link);
+    LinkAfter_4de(link, &gAnimCache_bd6210.freeHead);
+    link = 0;
+}
+
+// ~sequences: out of the cache, the sequences freed (and the block of their frames when they share
+// one, flag 8)
+// 0x4d9db0
+void CUnk_4d9422::Func_4d9db0() {
+    CAnimSeq_4de* seqs = (CAnimSeq_4de*)field_4;
+    void* block = 0;
+    if (seqs && (seqs->flags & 8))
+        block = seqs->frames;
+    RemoveFromUncompressedCache_4de4a0((CAnimHier_4de*)this);
+    if (field_4) {
+        int* p = (int*)field_4 - 1;
+        for (int i = *p - 1; i >= 0; i--)
+            seqs[i].FreeFrames();
+        operator delete(p);
+    }
+    field_10 = 0;
+    field_4 = 0;
+    field_8 = 0;
+    if (block)
+        RwFree_4de(block);
+}
+
+// the last anim file's block unloaded: its anims shut down
+// 0x4de060
+void Func_4de060() {
+    g_bc6128_4dd--;
+    char* b = (char*)&gAnimBlocks_bd4b90[g_bc6128_4dd];
+    gNumAnimations_bc6124 = *(int*)(b + 0x14);
+    for (int i = 0; i < *(int*)((char*)&gAnimBlocks_bd4b90[g_bc6128_4dd] + 0x18); i++)
+        ((CUnk_4d9422*)&gAnimations_bc6130[*(int*)((char*)&gAnimBlocks_bd4b90[g_bc6128_4dd] + 0x14) + i])->Func_4d9e50();
+    *((char*)&gAnimBlocks_bd4b90[g_bc6128_4dd] + 0x10) = 0;
+}
+
 // 0x4de160
 void RemoveAnimBlockRefWithoutDelete_4de160(int i) { (*(short*)((char*)&gAnimBlocks_bd4b90[i] + 0x12))--; }
 

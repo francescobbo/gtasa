@@ -3,5 +3,42 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 
+// the ctor as a raw view (storing the original vtable: the class declares no ctor, so no vtable of
+// ours is emitted)
+struct CTaskSimpleRaw_655 { void Construct(); }; // 0x639a10 (CTaskSimple ctor)
+extern char gTaskSimpleIKManagerVtbl_8b92dc[];    // 0x8b92dc
+struct CTaskSimpleIKManagerRaw_655 { char* Ctor_655c20(); }; // 0x655c20
+// 0x655c20
+char* CTaskSimpleIKManagerRaw_655::Ctor_655c20() {
+    char* b = (char*)this;
+    ((CTaskSimpleRaw_655*)b)->Construct();
+    *(char**)b = gTaskSimpleIKManagerVtbl_8b92dc;
+    *(int*)(b + 0x8) = 0;
+    *(int*)(b + 0xc) = 0;
+    *(int*)(b + 0x10) = 0;
+    *(int*)(b + 0x14) = 0;
+    b[0x18] = 0;
+    return b;
+}
+
 // 0x655c50
 int CTaskSimpleIKManager::GetTaskType() { return 265; }
+
+// every chain processed, the finished ones deleted; true once all are done (or when flagged)
+// 0x655d10
+bool CTaskSimpleIKManager::Vfunc7(void* ped) {
+    if (field_18)
+        return true;
+    bool all = true;
+    CTask** t = field_8;
+    for (int i = 4; i; i--, t++) {
+        if (!*t)
+            continue;
+        if (((CTaskSimple*)*t)->Vfunc7(ped)) {
+            delete *t;
+            *t = 0;
+        } else
+            all = false;
+    }
+    return all;
+}

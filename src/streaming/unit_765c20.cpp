@@ -293,7 +293,7 @@ void Func_766560() {
 }
 
 void* Func_821700(int type, int access, const void* data); // 0x821700 (RenderWare): stream open
-void  Func_821630(void* stream, void* data);               // 0x821630 (RenderWare): stream close
+int  Func_821630(void* stream, void* data);               // 0x821630 (RenderWare): stream close
 
 // Opens path (up to 11 tries) and reads the texture dictionary into the slot.
 // 0x7666f0

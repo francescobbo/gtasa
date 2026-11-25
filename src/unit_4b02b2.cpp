@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include <stdlib.h>
 #include "Fx.h"
 // units.txt row 0x4b02b2-0x4b1330: the effects list helpers and the effects manager (include/Fx.h).
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>) wherever no evidence names them.
@@ -65,6 +66,26 @@ int CUnk_4b02b2::Func_4b03d0() { return field_8; }
 // 0x4b0510
 int CUnk_4b02b2::Func_4b0510(CUnk_4b02b2* p0) { return p0->field_0; }
 
+// 0x4b0520
+CListNode_4b0300* CList_4b0300::GetAt(bool fromHead, int i) {
+    if (fromHead) {
+        CListNode_4b0300* n = head;
+        for (int k = 0; k < i; k++) {
+            if (!n)
+                return 0;
+            n = n->next;
+        }
+        return n;
+    }
+    CListNode_4b0300* n = tail;
+    for (int k = 0; k < i; k++) {
+        if (!n)
+            return 0;
+        n = n->prev;
+    }
+    return n;
+}
+
 // 0x4b0640
 CFxFrustum* CFxManager::GetFrustumInfo() { return &m_frustum; }
 
@@ -126,8 +147,27 @@ CFxSystemBP* CFxManager::FindFxSystemBP(const char* name) {
     return 0;
 }
 
+// 0x4b0950
+void CFxManager::ReturnParticle(CFxParticle* p) { m_freeParticles.AddToFront((CListNode_4b0300*)p); }
+
+// 0x4b0960
+CFxParticle* CFxManager::GetParticle(bool none) {
+    if (none)
+        return 0;
+    return (CFxParticle*)m_freeParticles.RemoveHead();
+}
+
 // 0x4b0980
 void CFxManager::SetWindData(void* dir, void* strength) { m_windDir = dir; m_windStrength = strength; }
+
+// 0x4b09a0
+void CFxManager::FreeUpParticle() {
+    CFxSystem* sys;
+    do {
+        int n = ((CUnk_4b02b2*)&m_systems)->Func_4b03d0();
+        sys = (CFxSystem*)m_systems.GetAt(true, rand() % n);
+    } while (sys->field_62_b5 || !sys->m_bp->FreePrtFromPrims(sys));
+}
 
 // 0x4b09e0
 RwMatrix_fx* CFxManager::FxRwMatrixCreate() { return m_matrices[m_numMatrices++]; }
