@@ -61,8 +61,13 @@ public:
 
 class CEventAcquaintancePedRespect : public CEventAcquaintancePed { // vtable 0x8b773c
 public:
+    CEventAcquaintancePedRespect(CReferenced* ped) : CEventAcquaintancePed(ped) {}
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
+    ~CEventAcquaintancePedRespect() {}
     int GetEventType();
     int GetEventPriority();
+    CEvent* CloneEditable();
 };
 
 class CEventAreaCodes : public CEvent { // vtable 0x8a52e4
@@ -82,6 +87,7 @@ public:
     int Vfunc3();
     bool Vfunc5(void* ped);         // 0x4b6d20
     CEvent* CloneEditable();        // 0x4c0170
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
     char* field_14;        // +0x14 the attractor's 2d effect (type byte +0x34, position at +0)
     CReferenced* field_18; // +0x18 the entity holding it
     bool field_1c;         // +0x1c
@@ -716,8 +722,14 @@ public:
 
 class CEventSeenCop : public CEventAcquaintancePed { // vtable 0x8b785c
 public:
+    CEventSeenCop(CReferenced* ped) : CEventAcquaintancePed(ped) {}
+    static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
+    static void operator delete(void* p);         // 0x4bd3e0 (out of line here)
+    ~CEventSeenCop() {}
     int GetEventType();
     int GetEventPriority();
+    CEvent* CloneEditable();
+    bool Vfunc5(void* ped); // 0x4b7410
 };
 
 class CEventSeenPanickedPed : public CEventEditableResponse { // vtable 0x8a529c

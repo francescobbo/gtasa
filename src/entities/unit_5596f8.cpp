@@ -987,6 +987,33 @@ void CPhysical::Vfunc12() {
     saved.Func_5b1130();
 }
 
+// slot 13: a trial collision test (optionally after a move, 0x558b70) with flag 1 of +0x1c off and
+// +0x40 0x11000 on (a ped's +0x474 bit 15 off), the matrix restored afterwards; the 0x55e750 result
+// 0x55eda0
+bool CPhysical::Vfunc13(int moveFirst) {
+    CMatrix saved;
+    saved.Func_5b2440(m_matrix);
+    unsigned keep = m_flags & 1;
+    m_flags &= ~1u;
+    field_40 |= 0x11000;
+    bool flagged = false;
+    unsigned* f474 = (unsigned*)((char*)this + 0x474);
+    if ((((unsigned char*)this)[0x36] & 7) == 3 && (*f474 & 0x8000)) {
+        *f474 &= ~0x8000u;
+        flagged = true;
+    }
+    if ((char)moveFirst)
+        Func_558b70();
+    bool r = Func_55e750();
+    field_40 &= ~0x11000u;
+    m_flags ^= (keep ^ m_flags) & 1;
+    m_matrix->Func_5b1e10(&saved);
+    if (flagged)
+        *f474 |= 0x8000;
+    saved.Func_5b1130();
+    return r;
+}
+
 // 0x55ee80
 void CPhysical::Vfunc11() {
     field_40 &= ~0x9000u;

@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include <stdio.h>
+#include <math.h>
 #include "Placeable.h"
 #include <new>
 #include "List_4b0300.h"
@@ -56,6 +57,8 @@ struct CIKBone_636 {
     void Func_634b20(float blend);         // 0x634b20
     void Func_635130(bool x, bool y, bool z); // 0x635130
     void Func_6351c0(bool x, bool y, bool z); // 0x6351c0
+    float Func_634970();                   // 0x634970 its weight (+0x94)
+    void Func_635420(float unused);        // 0x635420 the angles clamped to the limits
 };
 struct CIKNode_636 {
     __declspec(noinline) void Func_636250(float t); // 0x636250 (not inlined into 0x636460)
@@ -86,6 +89,92 @@ void* GetAssociation_636(void* clump, int id);    // 0x4e07c0
 struct CIKTask1c_636 { void* Ctor_655c20(); };   // 0x655c20 (0x1c task)
 static inline void* NewTask_655c20(CIKTask1c_636* m) { return m->Ctor_655c20(); }
 struct CIKTask5c_636 { void* Ctor_656210(int a1, int a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); }; // 0x656210 (0x5c task)
+struct CPedBone_636 { CVector* GetBonePosition_600510(CVector* out, int bone, bool update); }; // 0x600510
+CVector* RwV3dTransformVector_636(CVector* out, const CVector* in, const void* m); // 0x8225d0 (RenderWare)
+CVector* RwV3dTransformPoint_636(CVector* out, const CVector* in, const void* m);  // 0x822570 (RenderWare)
+float RwV3dLength_636(const CVector* v);                                          // 0x8222d0 (RenderWare)
+float RwV3dNormalize_636(CVector* out, const CVector* in);                        // 0x8221c0 (RenderWare)
+struct RtQuat_636 { float x, y, z, w; };
+RtQuat_636* RtQuatConvertFromMatrix_636(RtQuat_636* q, const void* m);           // 0x81fdd0 (RenderWare)
+void RtQuatTransformVectors_636(CVector* out, const CVector* in, int n, const RtQuat_636* q); // 0x8203c0 (RenderWare)
+void* RtQuatRotate_636(void* q, const CVector* axis, float angle, int combine);   // 0x81ffd0 (RenderWare)
+extern char g_946362_636;                                                          // 0x946362 clamp to the joint limits
+// one CCD pass: the target (+0x48) from the entity (+0x30; its bone +0x34 or matrix, offset +0x38) when +0x54,
+// then each bone turned so the end effector (+0x20 in the first bone's frame) points at the target
+// (by acos of the dot, scaled by +0x44 and the bone's weight; skipped when nearly aligned)
+// 0x635630
+void CIKNode_636::Func_635630() {
+    char* q = (char*)this;
+    char* first = **(char***)(q + 0x10);
+    CVector* target = (CVector*)(q + 0x48);
+    if (q[0x54]) {
+        CEntity* ent = *(CEntity**)(q + 0x30);
+        if (!ent) {
+            *target = *(CVector*)(q + 0x38);
+        } else {
+            void* m = ent->m_rwObject ? *(char**)((char*)ent->m_rwObject + 4) + 0x10 : 0;
+            if (*(int*)(q + 0x34) != -1) {
+                ((CPedBone_636*)ent)->GetBonePosition_600510(target, *(int*)(q + 0x34), false);
+                if (m) {
+                    CVector v;
+                    RwV3dTransformVector_636(&v, (CVector*)(q + 0x38), m);
+                    target->x += v.x;
+                    target->y += v.y;
+                    target->z += v.z;
+                }
+            } else if (m)
+                RwV3dTransformPoint_636(target, (CVector*)(q + 0x38), m);
+        }
+    }
+    for (int i = 0; i < *(int*)(q + 0xc); i++) {
+        CIKBone_636* b = (*(CIKBone_636***)(q + 0x10))[i];
+        char* bb = (char*)b;
+        CVector bpos = *(CVector*)(bb + 0x6c);
+        CVector epos = *(CVector*)(first + 0x6c);
+        CVector off;
+        RwV3dTransformVector_636(&off, (CVector*)(q + 0x20), first + 0x3c);
+        epos.x += off.x;
+        epos.y += off.y;
+        epos.z += off.z;
+        CVector toEnd = {epos.x - bpos.x, epos.y - bpos.y, epos.z - bpos.z};
+        if (!(RwV3dLength_636(&toEnd) > 9.999999747378752e-06f))
+            continue;
+        RwV3dNormalize_636(&toEnd, &toEnd);
+        CVector toTarget = {target->x - bpos.x, target->y - bpos.y, target->z - bpos.z};
+        if (!(RwV3dLength_636(&toTarget) > 9.999999747378752e-06f))
+            continue;
+        RwV3dNormalize_636(&toTarget, &toTarget);
+        float d = toTarget.y * toEnd.y + toTarget.x * toEnd.x + toTarget.z * toEnd.z;
+        if (!(d < 0.996999979019165))
+            continue;
+        float w = b->Func_634970();
+        float ang = (float)((float)acos(d) * 57.2957763671875 * *(float*)(q + 0x44) * w);
+        CVector axis;
+        axis.x = toEnd.y * toTarget.z - toEnd.z * toTarget.y;
+        axis.y = toEnd.z * toTarget.x - toEnd.x * toTarget.z;
+        axis.z = toEnd.x * toTarget.y - toEnd.y * toTarget.x;
+        char* parent = *(char**)(bb + 0x2c);
+        RtQuat_636 pq, inv;
+        RtQuatConvertFromMatrix_636(&pq, parent ? parent + 0x3c : *(void**)(q + 0x14));
+        float n = pq.x * pq.x + pq.y * pq.y + pq.z * pq.z + pq.w * pq.w;
+        if (n > 0.0f) { // sic: inv stays uninitialised otherwise
+            float r = 1.0f / n;
+            inv.w = pq.w * r;
+            r = -r;
+            inv.x = pq.x * r;
+            inv.y = pq.y * r;
+            inv.z = pq.z * r;
+        }
+        CVector la;
+        RtQuatTransformVectors_636(&la, &axis, 1, &inv);
+        RtQuatRotate_636(bb + 0x10, &la, ang, 2);
+        if (g_946362_636)
+            b->Func_635420(*(float*)(q + 0x18));
+        parent = *(char**)(bb + 0x2c);
+        b->Func_634990(parent ? parent + 0x3c : *(void**)(q + 0x14));
+    }
+}
+
 // puts the 32 entries (0x58 bytes) on the free list at +0xb0c
 // 0x635e00
 bool CClass_ca21e0::Func_635e00() {

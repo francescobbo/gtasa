@@ -356,6 +356,62 @@ void ExpandKeyTokens(char* s) {
     memset(s + n, 0, 400 - n);
 }
 
+// every queued message (0xca7340) with this text removed, the queue moved up; when it was the first,
+// the next one starts now (and goes to the brief list when flagged)
+// 0x6cc460
+void Func_6cc460(const char* text) {
+    bool again;
+    do {
+        again = false;
+        bool found = false;
+        short i = 0;
+        while (gArr_ca7340[i].field_0 && !found) {
+            const char* a = gArr_ca7340[i].field_0;
+            const char* b = text;
+            while (*a == *b) {
+                if (!*a) {
+                    found = true;
+                    again = true;
+                    break;
+                }
+                a++;
+                b++;
+            }
+            if (!found)
+                i++;
+            if (i >= 8)
+                break;
+        }
+        if (!found)
+            continue;
+        short j;
+        if (i == 0) {
+            gArr_ca7340[0].field_0 = 0;
+            for (j = 0; gArr_ca7340[j + 1].field_0;) {
+                gArr_ca7340[j] = gArr_ca7340[j + 1];
+                if (++j >= 7)
+                    break;
+            }
+            gArr_ca7340[j].field_0 = 0;
+            gArr_ca7340[0].field_c = gTimeMs_6cc;
+            CStruct_ca74c0& m = gArr_ca7340[0];
+            if (m.field_0 && m.field_2c)
+                Func_6cb890(m.field_0, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], m.field_28);
+        } else {
+            gArr_ca7340[i].field_0 = 0;
+            j = i;
+            if (i < 7) {
+                while (gArr_ca7340[j + 1].field_0) {
+                    gArr_ca7340[j] = gArr_ca7340[j + 1];
+                    if (++j >= 7)
+                        break;
+                }
+            }
+            gArr_ca7340[j].field_0 = 0;
+        }
+    } while (again);
+}
+
 // clears message group g (its first text goes through 0x6cc5e0)
 // 0x6cc760
 void Func_6cc760(int g) {

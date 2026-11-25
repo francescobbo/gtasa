@@ -556,6 +556,99 @@ void* CBeInCoupleView_6af::Func_6b10c0(CPed* ped) {
     return new CTaskComplexWalkAlongsidePed(partner, field_18);
 }
 
+struct CPedIntel_6b1 { CTask* Func_61d280(int type); }; // 0x61d280 a task of that type in primary slots 4, 3, 1, 2
+struct CIk_6b1 {
+    bool Func_635f30(CPed* ped); // 0x635f30 the ped has an IK task
+    void Func_636750(const char* name, CPed* ped, void* target, int time, int bone, CVector* pos, bool a7,
+                     float a8, int a9, int a10, char force); // 0x636750
+    void Func_636940(const char* name, int chain, CPed* ped, int a4, int a5, CVector* pos, float a7, int a8,
+                     float range); // 0x636940
+};
+extern CIk_6b1 gIk_6b1;             // 0xca21e0
+int RandomRange_6b1(int lo, int hi); // 0x407320
+struct CWaitForPedInit_6b1 { void* Func_6af7e0(CReferenced* ped, float r, int time, int a); }; // 0x6af7e0 CTaskComplexWaitForPed (0x2c)
+// slot 10: the couple's partner must hold a 0x4bf task naming this ped (on the same side, +0x14) and
+// both a 0x4bf; within +0x18 the arm of the ped's side points at the midpoint (+0x15, under 1.5 m),
+// the follower waits (0x6af7e0) beyond 2 m, and (+0x16) both look at each other now and then
+// 0x6b1230
+void* CTaskComplexBeInCouple::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    CBeInCoupleView_6af* v = (CBeInCoupleView_6af*)this;
+    CPed* partner = (CPed*)v->partner;
+    if (!partner || !partner->Func_5fbea0()) {
+        v->Func_6afcb0(ped);
+        return 0;
+    }
+    char* t = (char*)((CPedIntel_6b1*)partner->m_intelligence)->Func_61d280(0x4bf);
+    if (v->field_14) {
+        if (!t || t[0x14])
+            goto stop;
+    } else {
+        if (!t || !t[0x14])
+            goto stop;
+    }
+    if (*(CPed**)(t + 0x10) != ped)
+        goto stop;
+    {
+        CTask* mine = ((CTaskMgr_6b0*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x4bf);
+        CTask* theirs = ((CTaskMgr_6b0*)((char*)((CPed*)v->partner)->m_intelligence + 4))->FindTaskByType(0x4bf);
+        int side = v->Func_6afd10(ped);
+        if (!v->field_14) {
+            char* w = (char*)((CPedIntel_6b1*)ped->m_intelligence)->Func_61d280(0x4b8);
+            if (w) {
+                *(float*)(w + 0x14) = side == 2 ? -1.05f : 1.05f;
+                *(float*)(w + 0x18) = 0.0f;
+                *(float*)(w + 0x1c) = 0.0f;
+            }
+        }
+        CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+        CEntity* q = (CEntity*)v->partner;
+        CVector* qp = q->m_matrix ? &q->m_matrix->pos : (CVector*)&q->m_placement;
+        float dx = qp->x - pp->x;
+        float dy = qp->y - pp->y;
+        float d2 = dx * dx + dy * dy + 0.0f * 0.0f;
+        if (!(d2 <= v->field_18 * v->field_18) || !mine || !theirs)
+            goto stop;
+        if (d2 > 4.0f && v->field_14) {
+            v->Func_6afcb0(ped);
+            if (!((CPedIntel_6b1*)ped->m_intelligence)->Func_61d280(0x4bd)) {
+                void* m = CTask::operator new(0x2c);
+                return m ? ((CWaitForPedInit_6b1*)m)->Func_6af7e0(v->partner, 0.75f, 20000, 0) : 0;
+            }
+        }
+        if (v->field_15) {
+            float hx = dx * 0.5, hy = dy * 0.5, hz = 0.0f * 0.5;
+            pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            CVector mid;
+            mid.x = pp->x + hx;
+            mid.y = pp->y + hy;
+            mid.z = pp->z + hz;
+            if (d2 < 2.25f) {
+                if (side != (unsigned char)v->field_1c)
+                    v->Func_6afcb0(ped);
+                if (side == 2) {
+                    gIk_6b1.Func_636940("CTaskComplexBeInCouple", 0, ped, 0, -1, &mid, 0.5f, 250, 30.0f);
+                    v->field_1c = (char)side;
+                } else if (side == 1) {
+                    gIk_6b1.Func_636940("CTaskComplexBeInCouple", 1, ped, 0, -1, &mid, 0.5f, 250, 30.0f);
+                    v->field_1c = (char)side;
+                }
+            } else
+                v->Func_6afcb0(ped);
+        }
+        if (v->field_16) {
+            if (!gIk_6b1.Func_635f30(ped) && RandomRange_6b1(0, 100) > 80)
+                gIk_6b1.Func_636750("TaskBeInCouple", ped, v->partner, RandomRange_6b1(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
+            if (!gIk_6b1.Func_635f30((CPed*)v->partner) && RandomRange_6b1(0, 100) > 80)
+                gIk_6b1.Func_636750("TaskBeInCouple", (CPed*)v->partner, ped, RandomRange_6b1(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
+        }
+        return v->sub;
+    }
+stop:
+    v->Func_6afcb0(ped);
+    return 0;
+}
+
 // 0x6b1930 target: ??_GCTaskComplexPartner@@UAEPAXI@Z
 
 // 0x6b1990 target: ??_GCTaskComplexPartnerGreet@@UAEPAXI@Z
@@ -591,6 +684,115 @@ CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, void* p) {
         return m ? (CTask*)new (m) CStandStillInit_6ae(10, 0, 0, 8.0f) : 0;
     }
     return 0;
+}
+
+struct CIntelMs_6b1 { int Func_61e170(); };                // 0x61e170 the ped's move state
+char* GetAnimAssoc_6b1(void* clump, int id);                 // 0x4e07c0 the clump's anim by id
+float Max_6b1(float a, float b);                             // 0x421950 (the larger)
+float Min_6b1(float a, float b);                             // 0x404350 (the smaller)
+bool Func_4fa550_6b1(float a, float b, float tol);           // 0x4fa550 |a - b| within tol
+struct CGoToPointView_6b1 { void Func_66a600(CVector* p, float r, bool force); }; // 0x66a600
+// the anim speed (+0x24) stepped by 0.0125 towards what 0x5facb0 wants for the ped
+static inline void StepAnimSpeed_6b1(CPed* ped, char* a) {
+    float old = *(float*)(a + 0x24);
+    ped->Func_5facb0(a);
+    float want = *(float*)(a + 0x24);
+    if (!Func_4fa550_6b1(old, want, 0.013f))
+        old = want < old ? old - 0.0125 : old + 0.0125;
+    *(float*)(a + 0x24) = old;
+}
+// slot 10: no ped: the subtask aborted; out of range (+0x10): 0; seeking (0x38b): the seek offset
+// (+0x14), the go-to (0x384) target ahead / behind adjusted, the two walk anims sped up / slowed down to
+// keep level (flag 0x10000 of +0x478 while so), and a stand still once close enough
+// 0x6b1bc0
+void* CTaskComplexWalkAlongsidePed::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!field_c) {
+        if (field_8->Vfunc6(ped, 1, 0))
+            return 0;
+        return field_8;
+    }
+    CPed* other = (CPed*)field_c;
+    char* animA = GetAnimAssoc_6b1(*(void**)((char*)ped + 0x18), 0);
+    char* animB = GetAnimAssoc_6b1(*(void**)((char*)other + 0x18), 0);
+    int ms = ((CIntelMs_6b1*)other->m_intelligence)->Func_61e170();
+    bool moving = ms == 4 || ms == 6 || ms == 7;
+    CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
+    CVector d;
+    d.x = op->x - pp->x;
+    d.y = op->y - pp->y;
+    d.z = op->z - pp->z;
+    d.z = 0.0f;
+    float d2 = d.x * d.x + d.y * d.y + 0.0f * 0.0f;
+    if (!(d2 <= field_10 * field_10))
+        return 0;
+    bool spedA = false, spedB = false;
+    if (field_8->GetTaskType() == 0x38b) {
+        char* seek = (char*)field_8;
+        bool far = *(int*)((char*)ped->m_intelligence + 0x274) > 8;
+        *(CVector*)(seek + 0x44) = field_14;
+        *(float*)(seek + 0x20) = 3.0f;
+        CTask* t38a = ((CTaskMgr_6b0*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x38a);
+        CTask* go = ((CTaskMgr_6b0*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x384);
+        if (go && !t38a) {
+            CVector target;
+            Func_5b3320(&target, ((CPed*)field_c)->m_matrix, &field_14);
+            pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+            CVector t2;
+            t2.x = target.x - pp->x;
+            t2.y = target.y - pp->y;
+            t2.z = 0.0f;
+            if (moving) {
+                CMatrixLink* m = ((CPed*)field_c)->m_matrix;
+                float s = -DotProduct(target, m->up);
+                pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+                s = DotProduct(*pp, m->up) + s;
+                if (0.0f > s) {
+                    float l2 = t2.MagnitudeSqr();
+                    if (animA) {
+                        if (l2 < 2.0f) {
+                            float x = m->up.x * 2.0, y = m->up.y * 2.0, z = m->up.z * 2.0;
+                            target.x += x;
+                            target.y += y;
+                            target.z += z;
+                        }
+                        if (0.0625f > l2) {
+                            *(float*)(animA + 0x24) = Max_6b1(0.85f, (float)(*(float*)(animA + 0x24) - 0.0125));
+                            spedA = true;
+                            if (animB) {
+                                *(float*)(animB + 0x24) = Min_6b1(1.25f, (float)(*(float*)(animB + 0x24) + 0.0125));
+                                spedB = true;
+                            }
+                        } else if (0.0625f < l2) {
+                            *(float*)(animA + 0x24) = Min_6b1(1.25f, (float)(*(float*)(animA + 0x24) + 0.0125));
+                            spedA = true;
+                            if (animB) {
+                                *(float*)(animB + 0x24) = Max_6b1(0.85f, (float)(*(float*)(animB + 0x24) - 0.0125));
+                                spedB = true;
+                            }
+                        } else {
+                            StepAnimSpeed_6b1(ped, animA);
+                            spedA = true;
+                            if (animB) {
+                                StepAnimSpeed_6b1((CPed*)field_c, animB);
+                                spedB = true;
+                            }
+                        }
+                    }
+                }
+            }
+            ((CGoToPointView_6b1*)go)->Func_66a600(&target, 0.5f, false);
+        }
+        if (far && 4.0f > d2 && field_8->Vfunc6(ped, 1, 0)) {
+            field_14 = d;
+            void* m = CTask::operator new(0x20);
+            return m ? (void*)new (m) CStandStillInit_6ae(10, 0, 0, 8.0f) : 0;
+        }
+    }
+    ped->field_478 ^= ((unsigned)spedA << 16 ^ ped->field_478) & 0x10000;
+    ((CPed*)field_c)->field_478 ^= ((unsigned)spedB << 16 ^ ((CPed*)field_c)->field_478) & 0x10000;
+    return field_8;
 }
 
 // 0x6b2190

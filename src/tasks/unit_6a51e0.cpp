@@ -220,6 +220,90 @@ CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack(&field_48, fi
 // 0x6a82b0
 CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
+CEntity* Func_624b60(CPed* ped);                // 0x624b60 a vehicle touching the ped, or 0
+bool Func_71df70_6a8(void* veh);                // 0x71df70
+int ProcessColModels_6a8(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
+extern char* gModelInfos_6a8[];                 // 0xb12818
+extern char g_ca66c0_6a8[];                     // 0xca66c0 col points
+extern unsigned g_c0fd40_6a8;                   // 0xc0fd40 frame counter
+extern unsigned g_c0fd74_6a8;                   // 0xc0fd74 game time (ms)
+extern float g_c0fd50_6a8;                      // 0xc0fd50 time step
+extern float g_8a2444_6a8;                      // 0x8a2444 1000
+char* GetPad_6a8(int i);                        // 0x550530
+void* Func_4e09a0_6a8(void* clump, int flags);  // 0x4e09a0 first anim association with the flags
+void Func_6a3770(CUnk_4d8050* assoc, CTaskSimpleGetUp* t); // 0x6a3770 (unit_6a35d0.cpp)
+struct CPedDamageCalc_6a8 {                     // 0x10 at most (ebp-0x24)
+    void* Ctor_4b4bf0(CEntity* by, float dmg, int weapon, int piece, char b); // 0x4b4bf0
+    void Func_4bdb30(CEntity* target, void* resp, bool b); // 0x4bdb30
+    void Dtor_4b4c20();                         // 0x4b4c20
+    char data[0xc];
+};
+struct CEventDamage_6a8 {                       // CEventDamage (0x44), response at +0x38
+    void* Ctor_4b5070(CEntity* by, unsigned time, int weapon, int piece, char a, char b, char c); // 0x4b5070
+    void Dtor_4b5190();                         // 0x4b5190
+    bool Func_4bb140(CEntity* e);               // 0x4bb140
+    char pad_0[0x38];
+    char resp[0xc];                             // +0x38
+};
+// a vehicle on the ped (not a bike / kind 2, not its own or +0x568, or the +0x128 one it touches every 8th
+// frame): no get-up, a damage event (weapon 0x32) instead; else the get-up anim (0x73 when one with flag
+// 0x800 plays, else 0x70), state 1
+// 0x6a8370
+bool CTaskSimpleGetUp::Func_6a8370(void* p) {
+    CPed* ped = (CPed*)p;
+    char* veh = (char*)Func_624b60(ped);
+    if (!veh || *(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2 || veh == *(char**)((char*)ped + 0xfc)
+        || veh == (char*)ped->field_568) {
+        char* v = (char*)ped->field_128;
+        if (!v || (*(unsigned char*)(v + 0x36) & 7) != 2 || *(int*)(v + 0x590) == 9 || *(int*)(v + 0x594) == 2
+            || !Func_71df70_6a8(v))
+            goto getup;
+        if (!((*(unsigned short*)((char*)ped + 0x20) + g_c0fd40_6a8 - 3) & 7)) {
+            CEntity* e = (CEntity*)ped->field_128;
+            if (ProcessColModels_6a8(ped->m_matrix, *(void**)(gModelInfos_6a8[ped->m_modelIndex] + 0x14),
+                                     e->GetMatrix(), *(void**)(gModelInfos_6a8[e->m_modelIndex] + 0x14),
+                                     g_ca66c0_6a8, 0, 0, false) <= 0)
+                goto getup;
+        }
+    }
+    {
+        ped->field_478 |= 8;
+        float dmg;
+        if (ped->IsPlayer()) {
+            dmg = g_c0fd50_6a8;
+            if (!(0.0f < dmg))
+                return false;
+        } else {
+            if (!*(short*)(GetPad_6a8(0) + 0x10e))
+                return false;
+            dmg = g_8a2444_6a8;
+        }
+        CPedDamageCalc_6a8 calc;
+        calc.Ctor_4b4bf0((CEntity*)veh, dmg, 0x32, 3, 0);
+        CEventDamage_6a8 ev;
+        ev.Ctor_4b5070((CEntity*)veh, g_c0fd74_6a8, 0x32, 3, 0, 0, (char)((ped->field_46c >> 8) & 1));
+        if (ev.Func_4bb140(ped))
+            calc.Func_4bdb30(ped, ev.resp, true);
+        else
+            ev.resp[0xa] = 1;
+        ((CEventGroupView_6a8*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+        ev.Dtor_4b5190();
+        calc.Dtor_4b4c20();
+        return false;
+    }
+getup:
+    ped->field_128 = 0;
+    CUnk_4d8050* a;
+    if (Func_4e09a0_6a8(ped->m_rwObject, 0x800))
+        a = Func_4de870(ped->m_rwObject, 0, 0x73, g_8a2444_6a8);
+    else
+        a = Func_4de870(ped->m_rwObject, 0, 0x70, g_8a2444_6a8);
+    field_c = (int)a;
+    a->Func_4d8e10((int)Func_6a3770, (int)this);
+    ped->SetPedState(1);
+    return true;
+}
+
 // 0x6a88b0
 void* CTaskComplexFallAndStayDown::Vfunc8(void* p0) { field_8->GetTaskType(); return 0; }
 

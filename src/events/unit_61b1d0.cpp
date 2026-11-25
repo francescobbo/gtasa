@@ -7,6 +7,11 @@
 // 0x61b200
 int CEventAcquaintancePedRespect::GetEventType() { return 39; }
 
+// 0x61b210
+CEvent* CEventAcquaintancePedRespect::CloneEditable() { return new CEventAcquaintancePedRespect(field_14); }
+
+// 0x61b270 target: ??_GCEventAcquaintancePedRespect@@UAEPAXI@Z
+
 // 0x61b2d0
 int CEventAcquaintancePedLike::GetEventType() { return 38; }
 
@@ -31,6 +36,11 @@ bool CEventAcquaintancePedHateBadlyLit::Vfunc15() { return true; }
 
 // 0x61b5b0
 int CEventSeenCop::GetEventType() { return 72; }
+
+// 0x61b5c0
+CEvent* CEventSeenCop::CloneEditable() { return new CEventSeenCop(field_14); }
+
+// 0x61b620 target: ??_GCEventSeenCop@@UAEPAXI@Z
 
 // 0x61b650
 CEventHealthLow::CEventHealthLow() {}

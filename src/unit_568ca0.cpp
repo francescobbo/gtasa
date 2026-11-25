@@ -286,6 +286,14 @@ void CEntity::Vfunc20(int a0) {
     }
 }
 
+// 0x5693f0
+void CPed::Vfunc20(int) {
+    if (!(field_40 & 0x20000000))
+        Func_73f080();
+    Func_762be0();
+    Func_762b10();
+}
+
 // 0x569430
 void CCutsceneObjectView_569::Func_569430(int a0) {
     if (!(((CPhysical*)this)->field_40 & 0x20000000))
@@ -365,6 +373,12 @@ bool Func_569f30(CEntity* e) {
     Func_5f1930(l);
     Func_762c40(l);
     return true;
+}
+
+// 0x56a000
+bool CPed::Vfunc19() {
+    Func_762b20();
+    return Func_569f30(this);
 }
 
 // 0x56a040

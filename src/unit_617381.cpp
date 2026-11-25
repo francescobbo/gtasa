@@ -394,6 +394,32 @@ void CPedGroupMembership::Flush() {
     }
 }
 
+// p dropped from the group (as 0x613d10 for its index; 7 is the leader)
+// 0x616d30
+void CPedGroupMembership::Func_616d30(CPed* p) {
+    int i;
+    for (i = 0; i < 8; i++)
+        if (p == members[i])
+            break;
+    if (i == 8 || i == -1)
+        return;
+    CPed** slot = &members[i];
+    if (*slot)
+        (*slot)->CleanUpOldReference((void**)slot);
+    if (!(*slot)->IsPlayer()) {
+        if ((*slot)->field_474 & 0x2000) {
+            CPedPool_617* pool = gPedPool_c018a8;
+            int idx = ((char*)*slot - pool->objects) / 0x7c4;
+            Func_5a52d0(2, (idx << 8) + pool->flags[idx]);
+            (*slot)->field_474 &= ~0x2000u;
+        }
+        ((CUnk_61bb76*)(*slot)->m_intelligence)->Func_61cee0();
+        if (leader && leader->m_playerData)
+            (*slot)->field_470 |= 0x100000;
+    }
+    *slot = 0;
+}
+
 // 0x616e00
 void CPedGroupMembership::PromoteFollower() {
     if (leader)
@@ -888,6 +914,144 @@ CPedMember_50c::CPedMember_50c(CPed* a0) {
     field_10 = 0.0f;
     field_14 = 0.0f;
     field_18 = 0.0f;
+}
+
+// a CMatrix whose ctors clear / attach the rw matrix and that destroys it (0x5b1130)
+struct CMatrix_61a : CMatrix {
+    CMatrix_61a() { m_attached = 0; m_ownsAttached = 0; }
+    CMatrix_61a(float* rw, bool owns); // 0x5b2770
+    ~CMatrix_61a();                    // 0x5b1130
+};
+void* GetAnimHierarchyFromSkinClump_61a(void* clump); // 0x761890
+int RpHAnimIDGetIndex_61a(void* hier, int tag);       // 0x7f99a0
+char* Func_7f9920_61a(void* hier);                    // 0x7f9920 (the hierarchy's matrices, 0x40 each)
+void* Func_81ffd0_61a(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
+float LimitAngle_61a(float a);                        // 0x54ca40
+extern int gPluginAnim_61a;                           // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
+extern char g_c97e20;                                 // 0xc97e20
+extern CVector g_9456f4;                              // 0x9456f4 (0, 0, 1)
+// the ped's anim frame (0x18-byte records, rw frame at +0x10) of a bone id
+#define BONE_FRAME_61A(data, hier, id) (*(void**)(*(char**)((data) + 0x10) + RpHAnimIDGetIndex_61a(hier, id) * 0x18 + 0x10))
+// +0xc / +0x14 / +0x18 clamped (outside +-0.01 only; +0xc scaled by +0x10, which eases to 1 or
+// 0.85); in states 0x36 / 0x37 or with +0x474 flag 0x100000 the whole clump frame is turned
+// instead; else bone 2 (or 0x33-0x35 and 0x29-0x2b with the frame) by +0xc, 0x2b / 0x35 by +0x14
+// 0x61a140
+void CPedMember_50c::Func_61a140() {
+    char* data = *(char**)((char*)m_ped->m_rwObject + gPluginAnim_61a);
+    void* hier = GetAnimHierarchyFromSkinClump_61a(m_ped->m_rwObject);
+    CPed* ped = m_ped;
+    int st = ped->m_pedState;
+    bool whole = false;
+    if (st == 0x36 || st == 0x37 || (ped->field_474 & 0x100000))
+        whole = true;
+    if ((field_c > 0.01f || field_c < -0.01f) && st != 0x36 && st != 0x37) {
+        float k = 1.0f;
+        if (ped->field_534 == 4)
+            k = 0.85f;
+        k = field_10 * 0.9 + k * 0.1;
+        field_10 = k;
+        if (field_c > k * 0.5235987901687622)
+            field_c = 0.5235987901687622 * k;
+        else if (field_c < k * -0.6108652949333191)
+            field_c = k * -0.6108652949333191;
+    }
+    if ((field_14 > 0.01f || field_14 < -0.01f) && ped->m_pedState != 0x36 && ped->m_pedState != 0x37) {
+        if (field_14 > 0.7853981852531433)
+            field_14 = 0.7853982f;
+        if (field_14 < -0.7853981852531433)
+            field_14 = -0.7853982f;
+    }
+    if (field_18 > 0.01f || field_18 < -0.01f) {
+        if (0.5235988f < field_18)
+            field_18 = 0.5235988f;
+        if (-0.5235988f > field_18)
+            field_18 = -0.5235988f;
+    }
+    if (whole) {
+        void* clump = ped->m_rwObject;
+        CMatrix_61a m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
+        CMatrix_61a r;
+        r.SetTranslate(0.0f, 0.0f, 1.0f);
+        r.Func_5b13f0(-field_c);
+        r.Func_5b14e0(field_14);
+        {
+            CMatrix_61a t;
+            m.Func_5b1e10(Func_5b2590(&t, &m, &r));
+        }
+        m.pos.x += 0.0f;
+        m.pos.y += 0.0f;
+        m.pos.z -= 1.0;
+        m.Func_5b1e00();
+        m_ped->UpdateRwFrame();
+    } else {
+        if (field_c > 0.01f || field_c < -0.01f) {
+            void* frame = BONE_FRAME_61A(data, hier, 2);
+            CTask* task = (CTask*)((CUnk_6ac4b8_2*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0();
+            if (task && ((CTask*)((CUnk_6ac4b8_2*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0())->GetTaskType() == 0x403) {
+                Func_81ffd0_61a(frame, &g_9456f4, (float)(field_c * 180.0 / 3.1415927410125732), 1);
+                m_ped->field_470 |= 0x4000;
+            } else {
+                Func_81ffd0_61a(frame, &g_9456f4, (float)(-field_c * 180.0 / 3.1415927410125732 * 0.75), 1);
+                m_ped->field_470 |= 0x4000;
+                for (int side = 0; side < 2; side++) {
+                    int b = side ? 0x29 : 0x33;
+                    int i = RpHAnimIDGetIndex_61a(hier, b);
+                    float a = (float)asin(*(float*)(Func_7f9920_61a(hier) + i * 0x40 + 0x18));
+                    float v = a;
+                    if (g_c97e20)
+                        v = (float)fabs(a);
+                    Func_81ffd0_61a(BONE_FRAME_61A(data, hier, b), &g_9456f4, (float)(v * 30.0 * field_c), 2);
+                    float t = -field_c * a;
+                    if (t < 0.0)
+                        t = 0.0f;
+                    Func_81ffd0_61a(BONE_FRAME_61A(data, hier, b + 1), &g_9456f4, (float)(t * -30.0), 2);
+                    t = a;
+                    if (t < 0.0)
+                        t = 0.0f;
+                    Func_81ffd0_61a(BONE_FRAME_61A(data, hier, b + 2), &g_9456f4, (float)(t * -30.0 * field_c), 2);
+                }
+                void* clump = m_ped->m_rwObject;
+                CMatrix_61a m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
+                CMatrix_61a r;
+                r.SetTranslate(0.0f, 0.0f, 0.0f);
+                r.Func_5b13f0((float)(-field_c * 0.5));
+                {
+                    CMatrix_61a t;
+                    m.Func_5b1e10(Func_5b2590(&t, &m, &r));
+                }
+                float s = (float)((float)sin(field_c) * 0.75);
+                CMatrixLink* pm = m_ped->m_matrix;
+                float x = pm->up.x * s, y = pm->up.y * s, z = pm->up.z * s;
+                m.pos.x += x;
+                m.pos.y += y;
+                m.pos.z += z;
+                float dz = (float)(0.30000001192092896 / (float)cos(field_14) - 0.30000001192092896);
+                m.pos.x += 0.0f;
+                m.pos.y += 0.0f;
+                m.pos.z += dz;
+                m.Func_5b1e00();
+                m_ped->UpdateRwFrame();
+            }
+        } else
+            field_c = 0.0f;
+        if (field_14 > 0.01f || field_14 < -0.01f) {
+            CVector axis;
+            axis.x = 0.0f;
+            for (int k = 0; k < 2; k++) {
+                int b = k ? 0x35 : 0x2b;
+                int i = RpHAnimIDGetIndex_61a(hier, b);
+                void* frame = *(void**)(*(char**)(data + 0x10) + i * 0x18 + 0x10);
+                float* mt = (float*)(Func_7f9920_61a(hier) + i * 0x40);
+                float h = LimitAngle_61a((float)atan2(mt[9], mt[8]) - m_ped->field_558);
+                axis.y = (float)cos(h);
+                axis.z = (float)sin(h);
+                Func_81ffd0_61a(frame, &axis, (float)(field_14 * 180.0 / 3.1415927410125732), 1);
+            }
+            m_ped->field_470 |= 0x4000;
+        } else
+            field_14 = 0.0f;
+    }
+    m_flags &= ~8u;
 }
 
 // 0x61aa60

@@ -745,7 +745,7 @@ public:
     CTask* Clone();                 // 0x6a7ca0
     bool Vfunc6(void*, int, void*); // 0x6a3660
     bool Vfunc7(void*);             // 0x6aba30
-    void Func_6a8370(void* ped);    // 0x6a8370 starts the get-up anim (+0xc)
+    bool Func_6a8370(void* ped);    // 0x6a8370 starts the get-up anim (+0xc)
     short field_8; // +0x8 (two flags: +0x8, +0x9 the anim finished)
     char pad_a[0x2];
     int field_c; // +0xc
@@ -965,20 +965,34 @@ public:
     CTaskSimpleIKChain();
     int GetTaskType();
     bool Vfunc6(void*, int, void*);
-    int field_8; // +0x8
-    char pad_c[0x4];
-    int field_10; // +0x10
-    char pad_14[0x14];
+    int field_8; // +0x8 time (ms, -1 forever)
+    int field_c; // +0xc blend time (ms)
+    int field_10; // +0x10 the IK chain (0xca21e0's)
+    char pad_14[0x2];
+    short field_16; // +0x16
+    short field_18; // +0x18
+    char pad_1a[0x2];
+    CVector field_1c; // +0x1c
     CReferenced* field_28; // +0x28
-    char pad_2c[0x1c];
+    int field_2c; // +0x2c
+    CVector field_30; // +0x30
+    float field_3c; // +0x3c
+    char field_40; // +0x40 had an entity (+0x28)
+    char pad_41[0x3];
+    float field_44; // +0x44 blend
     int field_48; // +0x48
-    char pad_4c[0x8];
+    float field_4c; // +0x4c blend target
+    int field_50; // +0x50
     int field_54; // +0x54
+    virtual bool Vfunc9(void* ped); // 0x655ff0 sets up the chain (field_10)
 };
 
 class CTaskSimpleIKLookAt : public CTaskSimpleIKChain { // vtable 0x8b9304
 public:
     int GetTaskType();
+    bool Vfunc9(void* ped); // 0x656410
+    char field_58; // +0x58
+    char field_59; // +0x59
 };
 
 class CTaskSimpleIKManager : public CTaskSimple { // vtable 0x8b92dc (0x1c)
@@ -992,6 +1006,7 @@ public:
 class CTaskSimpleIKPointArm : public CTaskSimpleIKChain { // vtable 0x8b9330
 public:
     int GetTaskType();
+    bool Vfunc9(void* ped); // 0x6567b0
 };
 
 class CTaskSimpleInAir : public CTaskSimple { // vtable 0x8bb704

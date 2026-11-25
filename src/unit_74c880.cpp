@@ -105,6 +105,9 @@ void Func_74ebb0() {
     }
 }
 
+extern char g_ce94e8_74ec; // 0xce94e8
+// 0x74ec70
+void Func_74ec70(char a0) { g_ce94e8_74ec = a0; }
 
 extern char  gMarkerRecs_cebf20[32][0x38]; // 0xcebf20
 extern int   g_ce94b8_74e;                 // 0xce94b8

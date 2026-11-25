@@ -401,6 +401,29 @@ have:
     }
 }
 
+void ClearBlip_45b5(int type, int handle); // 0x5a52d0
+void WorldRemove_45b5(void* e);            // 0x57c480
+// every type 0x16 pickup removed: its blip cleared, its object taken out of the world and deleted
+// 0x45b550
+void Func_45b550() {
+    for (int i = 0; i < 620; i++) {
+        CPickup_459* p = &gPickups_9f02d8[i];
+        if (p->type != 0x16)
+            continue;
+        ClearBlip_45b5(7, gPickups_9f02d8[i].ref << 16 | i);
+        if (p->object) {
+            WorldRemove_45b5(p->object);
+            if (p->object) {
+                typedef void(__thiscall * Del)(void*, int);
+                (**(Del**)p->object)(p->object, 1);
+            }
+            p->object = 0;
+        }
+        p->flags |= 1;
+        p->type = 0;
+    }
+}
+
 // a new pickup in a free slot (types 0xb / 0xd and forced ones from the top); replaces the oldest
 // type 8, then type 4 / 5 one when full. Returns the handle (reference << 16 | slot) or -1.
 // 0x45b650
@@ -1056,6 +1079,32 @@ void Func_45dbd0() {
 
 extern char gRecActive_45dd[16];   // 0x9f50f0
 extern char* gRecVehicle_45dd[16]; // 0x9f5240
+extern char* gRecBuffer_45dd[16];  // 0x9f5200
+extern int gRecSize_45dd[16];      // 0x9f5180
+extern int gRecIndex_45dd[16];     // 0x9f5070
+void RwFree_45dd(void* p);         // 0x778680
+void RemoveModel_45dd(int id);     // 0x408cd0
+// the playback slot ends: its vehicle (+0x424 = -1, +0x40 bit 2 cleared) released; the recording's
+// user count drops, at 0 its data is freed and its streaming entry (index + 0x649b) removed
+// 0x45dd00
+void StopPlayback_45dd00(int slot) {
+    if (gRecVehicle_45dd[slot]) {
+        gRecVehicle_45dd[slot][0x424] = (char)0xff;
+        *(unsigned*)(gRecVehicle_45dd[slot] + 0x40) &= ~4u;
+    }
+    int rec = gRecIndex_45dd[slot];
+    char left = --gRecs_9f5284[rec].b;
+    gRecVehicle_45dd[slot] = 0;
+    gRecBuffer_45dd[slot] = 0;
+    gRecSize_45dd[slot] = 0;
+    gRecActive_45dd[slot] = 0;
+    if (!left) {
+        RwFree_45dd((void*)gRecs_9f5284[rec].a);
+        gRecs_9f5284[rec].a = 0;
+        RemoveModel_45dd(rec + 0x649b);
+    }
+}
+
 // a car recording playback slot drives this vehicle
 // 0x45dd80
 bool IsPlaybackGoingOnForCar_45dd80(char* veh) {
@@ -1067,6 +1116,23 @@ bool IsPlaybackGoingOnForCar_45dd80(char* veh) {
 
 // 0x45e5a0
 void Func_45e5a0() {}
+
+struct CCarRecStream_45e7 { void* data; int pad_4; unsigned char locked; char pad_9[7]; };
+extern CCarRecStream_45e7 gCarRecStreams_45e7[475]; // 0x9f5284
+void Free_45e7(void* p);        // 0x778680
+void RemoveModel_45e7(int id);  // 0x408cd0
+// every loaded car recording not in use (+8) freed and its streaming id (0x649b + n) removed
+// 0x45e7a0
+void Func_45e7a0() {
+    for (int i = 0; i < 475; i++) {
+        CCarRecStream_45e7* r = &gCarRecStreams_45e7[i];
+        if (r->data && !r->locked) {
+            Free_45e7(r->data);
+            r->data = 0;
+            RemoveModel_45e7(i + 0x649b);
+        }
+    }
+}
 
 // Clears tables at 0x9f50d0..0x9f703c.
 struct CEntry_45e7f0 { // 0x10 bytes, 475 entries at 0x9f5284
@@ -1124,6 +1190,33 @@ void Func_45e7f0() {
         gEntries_9f5284[i].field_0 = 0;
         gEntries_9f5284[i].field_8 = 0;
     }
+}
+
+extern int gRecOffset_45e9[16]; // 0x9f51c0
+// the playback position of the slot: the frame (0x20 bytes, position at +0x14) nearest pos
+// 0x45e900
+void Func_45e900(CVector pos, int slot) {
+    float best = 999999.875f;
+    char* f = gRecBuffer_45dd[slot];
+    for (int off = 0; off < gRecSize_45dd[slot]; off += 0x20) {
+        CVector p = *(CVector*)(f + off + 0x14);
+        float dx = pos.x - p.x, dy = pos.y - p.y, dz = pos.z - p.z;
+        float d = (float)sqrt(dx * dx + dy * dy + dz * dz);
+        if (d < best) {
+            best = d;
+            gRecOffset_45e9[slot] = off;
+        }
+    }
+}
+
+// the playback slot driving v, if any, ends
+// 0x45e9c0
+void StopPlaybackOfVehicle_45e9c0(char* v) {
+    for (int i = 0; i < 16; i++)
+        if (gRecActive_45dd[i] && gRecVehicle_45dd[i] == v) {
+            StopPlayback_45dd00(i);
+            return;
+        }
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

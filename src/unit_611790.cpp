@@ -463,6 +463,50 @@ void CPedGroupIntelligence::Func_6132f0() {
     }
 }
 
+// the group teleported (not while its current event is 0x4d): the leader to pos; when the leader is on
+// foot the followers in vehicles (not mission peds) are set out first; then each follower to pos plus
+// its offset (0xca6da0) and its primary task aborted
+int Func_675820_613(void* veh, CPed* ped); // 0x675820 the ped's door
+extern float gGroupOffsets_ca6da0[7][2];          // 0xca6da0
+extern double g_8a1dd8_613;                       // 0x8a1dd8
+struct CPedV_613 { void Func_5fd040(); };          // 0x5fd040
+// 0x613630
+void CPedGroup::Teleport_613630(CVector* pos) {
+    CPed* l = membership.leader;
+    if (l && l->Func_5fbea0())
+        l->Vfunc14(*(int*)&pos->x, *(int*)&pos->y, *(int*)&pos->z, 0);
+    if (intel.field_4 && (*(CEvent**)((char*)intel.field_4 + 0x10))->GetEventType() == 0x4d)
+        return;
+    if (l && !(l->field_46c & 0x100)) {
+        CPed** m = membership.members;
+        for (int n = 7; n; n--, m++) {
+            CPed* p = *m;
+            if (p && (p->field_46c & 0x100) && p->m_createdBy != 2 && p->Func_5fbea0()) {
+                CTaskSimpleCarSetPedOut t((CReferenced*)p->field_58c, Func_675820_613((void*)p->field_58c, p), false);
+                t.field_11 = 1;
+                t.Vfunc7(p);
+            }
+        }
+    }
+    CPed** m = membership.members;
+    for (int i = 0; i < 7; i++, m++) {
+        CPed* p = *m;
+        if (!p || !p->Func_5fbea0())
+            continue;
+        float x = pos->x + gGroupOffsets_ca6da0[i][0];
+        float y = pos->y + gGroupOffsets_ca6da0[i][1];
+        float z = (float)(pos->z + g_8a1dd8_613);
+        p->Vfunc14(*(int*)&x, *(int*)&y, *(int*)&z, 0);
+        ((CPedV_613*)p)->Func_5fd040();
+        char* intelp = (char*)p->m_intelligence;
+        CTask** prim = (CTask**)(intelp + 4);
+        if (prim[0] || prim[1] || prim[2]) {
+            CTask* t = prim[0] ? prim[0] : prim[1] ? prim[1] : prim[2];
+            t->Vfunc6(p, 0, 0);
+        }
+    }
+}
+
 // 0x6139a0
 void Func_6139a0() {
     if (g_c96770) {

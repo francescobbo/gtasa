@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include <stdio.h>
+#include <math.h>
 #include "Placeable.h"
 #include <new>
 #include "List_4b0300.h"
@@ -20,8 +21,11 @@ struct CEntry_6347f0 {
     void Func_635130(bool x, bool y, bool z); // 0x635130
     void Func_6351c0(bool x, bool y, bool z); // 0x6351c0
     bool Func_6353c0(int id, int* src);       // 0x6353c0
+    void Func_634b20(float blend);            // 0x634b20
+    void Func_635420(float unused);           // 0x635420
 };
 void Func_634d80(void* src, CVector* out);    // 0x634d80
+void Func_635230(CVector* angles, float* quat); // 0x635230
 extern char g_946361_635;                     // 0x946361
 // 0x6347f0
 CEntry_6347f0::CEntry_6347f0() {}
@@ -74,6 +78,50 @@ void CEntry_6347f0::Func_634990(void* parent) {
         c->Func_634990(q + 0x3c);
 }
 
+struct RtQuat_634 { float x, y, z, w; };
+struct RtQuatSlerpCache_634 { RtQuat_634 from, to; float omega; int nearlyZeroOm; };
+void RtQuatSetupSlerpCache_634(RtQuat_634* from, RtQuat_634* to, RtQuatSlerpCache_634* cache); // 0x820a30 (RenderWare)
+// sin by its Taylor series, as RenderWare's slerp macro has it
+static float SlerpSin_634(float x) {
+    float x2 = x * x;
+    float t = (float)((((1.5896910177115586e-10 * x2 - 2.5050759688838298e-08) * x2 + 2.7557314297155244e-06) * x2
+                       - 0.00019841270113829523) * x2 + 0.008333333767950535);
+    float x3 = x2 * x;
+    return (float)(x + (t * x2 - 0.1666666716337204) * x3);
+}
+// the bone's rotation (*+0xc) towards its target (+0x10) by blend (RtQuatSlerp): all of it from 1, none
+// at 0 or below
+// 0x634b20
+void CEntry_6347f0::Func_634b20(float blend) {
+    char* q = (char*)this;
+    if (blend >= 1.0f) {
+        **(RtQuat_634**)(q + 0xc) = *(RtQuat_634*)(q + 0x10);
+        return;
+    }
+    if (0.0f < blend) {
+        RtQuat_634 from = **(RtQuat_634**)(q + 0xc);
+        RtQuat_634 to = *(RtQuat_634*)(q + 0x10);
+        RtQuatSlerpCache_634 c;
+        RtQuatSetupSlerpCache_634(&from, &to, &c);
+        if (1.0f <= blend) {
+            **(RtQuat_634**)(q + 0xc) = to;
+            return;
+        }
+        float fs = 1.0f - blend, ts = blend;
+        if (!c.nearlyZeroOm) {
+            fs = SlerpSin_634(c.omega * fs);
+            ts = SlerpSin_634(c.omega * blend);
+        }
+        (*(RtQuat_634**)(q + 0xc))->x = c.from.x * fs;
+        (*(RtQuat_634**)(q + 0xc))->y = c.from.y * fs;
+        (*(RtQuat_634**)(q + 0xc))->z = c.from.z * fs;
+        (*(RtQuat_634**)(q + 0xc))->x += c.to.x * ts;
+        (*(RtQuat_634**)(q + 0xc))->y += c.to.y * ts;
+        (*(RtQuat_634**)(q + 0xc))->z += c.to.z * ts;
+        (*(RtQuat_634**)(q + 0xc))->w = c.to.w * ts + c.from.w * fs;
+    }
+}
+
 // a table of 32 x 0x28 records at 0x945e60 (+0: a short id): the index of id, else -1
 extern char g_945e60_634[];  // 0x945e60
 // 0x634d50
@@ -83,6 +131,31 @@ int Func_634d50(int id) {
         if (id == *(short*)p)
             return i;
     return -1;
+}
+
+#define RAD2DEG_634(r) ((r) * 180.0 / 3.1415927410125732)
+// a quaternion (x, y, z, w) to Euler angles in degrees (x, y, z); at y = +-90 degrees x from the other
+// terms and z 0
+// 0x634d80
+void Func_634d80(void* src, CVector* out) {
+    float* qt = (float*)src;
+    float m00 = 1.0f - 2.0f * qt[1] * qt[1] - 2.0f * qt[2] * qt[2];
+    float m01 = 2.0f * qt[0] * qt[1] + 2.0f * qt[3] * qt[2];
+    float m02 = 2.0f * qt[0] * qt[2] - 2.0f * qt[3] * qt[1];
+    float m12 = 2.0f * qt[1] * qt[2] + 2.0f * qt[3] * qt[0];
+    float m22 = 1.0f - 2.0f * qt[0] * qt[0] - 2.0f * qt[1] * qt[1];
+    float s = -m02;
+    float c = (float)sqrt(1.0f - s * s);
+    out->y = (float)RAD2DEG_634((float)atan2(s, c));
+    if (s != 1.0f && s != -1.0f) {
+        out->x = (float)RAD2DEG_634((float)atan2((float)(m12 / c), (float)(m22 / c)));
+        out->z = (float)RAD2DEG_634((float)atan2((float)(m01 / c), (float)(m00 / c)));
+    } else {
+        float a = 1.0f - 2.0f * qt[0] * qt[0] - 2.0f * qt[2] * qt[2];
+        float b = 2.0f * qt[1] * qt[2] - 2.0f * qt[3] * qt[0];
+        out->x = (float)RAD2DEG_634((float)atan2(-b, a));
+        out->z = (float)RAD2DEG_634((float)atan2(0.0f, 1.0f));
+    }
 }
 
 // puts the 128 entries (0x98 bytes) on the free list at +0x4c00
@@ -145,6 +218,29 @@ void CEntry_6347f0::Func_6351c0(bool x, bool y, bool z) {
     }
 }
 
+// Euler angles in degrees to a quaternion (x, y, z, w), divided by its squared length (sic: no sqrt)
+// 0x635230
+void Func_635230(CVector* angles, float* quat) {
+    float hx = (float)(angles->x * 3.1415927410125732 * 0.0055555556900799274);
+    hx = (float)(hx * 0.5);
+    float hy = (float)(angles->y * 3.1415927410125732 * 0.0055555556900799274);
+    hy = (float)(hy * 0.5);
+    float hz = (float)(angles->z * 3.1415927410125732 * 0.0055555556900799274);
+    hz = (float)(hz * 0.5);
+    float cx = (float)cos(hx), cy = (float)cos(hy), cz = (float)cos(hz);
+    float sx = (float)sin(hx), sy = (float)sin(hy), sz = (float)sin(hz);
+    float a = cx * cz, b = cx * sz, c = sx * cz, d = sx * sz;
+    float x = cy * c - sy * b;
+    float y = sy * a + cy * d;
+    float z = cy * b - sy * c;
+    float w = cy * a + sy * d;
+    float n = x * x + y * y + z * z + w * w;
+    quat[0] = x / n;
+    quat[1] = y / n;
+    quat[2] = z / n;
+    quat[3] = w / n;
+}
+
 struct CListInit_635 { void Func_4b03c0(); }; // 0x4b03c0 clears {head, tail, count}
 // 0x6353c0
 bool CEntry_6347f0::Func_6353c0(int id, int* src) {
@@ -158,4 +254,39 @@ bool CEntry_6347f0::Func_6353c0(int id, int* src) {
     Func_6350a0();
     field_94 = 1.0f;
     return true;
+}
+
+// the bone's angles (0x634d80) clamped to its limits (+0x7c min, +0x88 max); bone 5 narrows its z limits
+// towards the record's centre as |x| nears 45 degrees; back into the quaternion (0x635230)
+// 0x635420
+void CEntry_6347f0::Func_635420(float unused) {
+    char* q = (char*)this;
+    CVector v;
+    Func_634d80(q + 0x10, &v);
+    float* lo = (float*)(q + 0x7c);
+    float* hi = (float*)(q + 0x88);
+    if (lo[0] > v.x) v.x = lo[0];
+    if (v.x > hi[0]) v.x = hi[0];
+    if (lo[1] > v.y) v.y = lo[1];
+    if (v.y > hi[1]) v.y = hi[1];
+    float zlo = lo[2], zhi = hi[2];
+    if (*(int*)(q + 8) == 5) {
+        int i = 0;
+        CBoneRec_635* r;
+        for (r = (CBoneRec_635*)g_945e60_634; r < (CBoneRec_635*)(g_945e60_634 + 0x500); r++, i++)
+            if (r->id == 5)
+                break;
+        if (r >= (CBoneRec_635*)(g_945e60_634 + 0x500))
+            i = -1;
+        CBoneRec_635 rec = ((CBoneRec_635*)g_945e60_634)[i];
+        float t = (float)fabs(v.x);
+        t = (float)(1.0f - t / 45.0);
+        if (t < 0.0)
+            t = 0.0f;
+        zlo = (zlo - rec.c[2]) * t + rec.c[2];
+        zhi = (zhi - rec.c[2]) * t + rec.c[2];
+    }
+    if (zlo > v.z) v.z = zlo;
+    if (v.z > zhi) v.z = zhi;
+    Func_635230(&v, (float*)(q + 0x10));
 }

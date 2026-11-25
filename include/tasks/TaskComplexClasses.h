@@ -1218,6 +1218,8 @@ public:
 
 class CTaskComplexLeaveBoat : public CTaskComplex { // vtable 0x8b9848
 public:
+    // 0x65f380 out of line; inlined into 0x665650 and 0x666370
+    CTaskComplexLeaveBoat(CReferenced* veh, int a) : field_c(veh), field_10(a) { if (veh) veh->AddReference(&field_c); }
     void* Vfunc9(void* p); // 0x666700
     CTask* Clone(); // 0x661650
     ~CTaskComplexLeaveBoat();
@@ -1225,6 +1227,7 @@ public:
     void* Vfunc8(void* p);
     void* Vfunc10(void* p);
     CReferenced* field_c; // +0xc
+    int field_10;         // +0x10 (ctor argument)
 };
 
 // the object at CTaskComplexLeaveCar +0x1c as its dtor uses it (0x676340, empty)
@@ -1240,6 +1243,7 @@ public:
     void* Vfunc10(void*); // 0x666580
     bool Vfunc6(void*, int, void*); // 0x6652b0
     void Func_65f210(void* ped);    // 0x65f210 opens the door for the ped (+0x20 door flags, +0x21 counted)
+    void* Func_665650(int type, CPed* ped); // 0x665650 a new subtask of that task type (0 for others)
     int field_c; // +0xc
     int field_10; // +0x10
     int field_14; // +0x14

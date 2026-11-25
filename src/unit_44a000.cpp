@@ -2464,6 +2464,19 @@ bool CUnk_4437ab_3::Func_450ce0(CUnk_4437ab_3* p0) {
     return false;
 }
 
+// every loaded area's vehicle nodes (+0x804, count +0x10c4): node flag bit 2 (+0x19) cleared
+// 0x450d00
+void CUnk_4437ab::Func_450d00() {
+    for (int a = 0; a < 64; a++) {
+        char* nodes = *(char**)((char*)this + 0x804 + a * 4);
+        if (!nodes)
+            continue;
+        int n = *(int*)((char*)this + 0x10c4 + a * 4);
+        for (int j = 0; j < n; j++)
+            nodes[j * 0x1c + 0x19] &= 0xfb;
+    }
+}
+
 // bit 1 of the link flags (+0xc84) of the link from node a to node b (false when either area is not loaded
 // or there is no such link)
 // 0x450d70

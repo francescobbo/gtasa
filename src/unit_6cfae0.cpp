@@ -2283,6 +2283,13 @@ extern float g_d0d074;                // 0xd0d074
 extern short g_94a404;                // 0x94a404
 extern float g_94a3fc;                // 0x94a3fc
 extern float g_94a43c;                // 0x94a43c
+extern float g_94a400;                // 0x94a400
+extern float g_94a514;                // 0x94a514
+extern float g_94a518;                // 0x94a518
+extern int g_94a504[4];               // 0x94a504 frame nodes (0x238 / 0x1b2)
+extern int g_94a51c[3];               // 0x94a51c frame nodes (0x1a8)
+extern char* g_b13060;                // 0xb13060
+void* Func_4cf420_6d8(void* clump, int id); // 0x4cf420 a clump's frame by id
 
 // 0x6d8e40
 void CAutomobile::Vfunc17() {
@@ -2381,8 +2388,96 @@ void CAutomobile::Vfunc17() {
     case 0x255:
     case 0x256:
     case 0x257:
-        if (AF(unsigned char, 0x42d) & 0x80)
-            gta_missing_at(0x6d9695, "CAutomobile::PreRender: siren lights");
+        if (AF(unsigned char, 0x42d) & 0x80) {
+            // the siren: two colours flashing in turn, a light and 4 coronas along a bar from a to b
+            unsigned char r1 = 0, r2 = 0, g2 = 0, b2 = 0;
+            CVector a, b;
+            switch (m_modelIndex) {
+            case 0x257:
+                a.x = 0.7f; a.y = -0.1f; a.z = 1.2f;
+                b.x = -0.7f; b.y = -0.1f; b.z = 1.2f;
+                r1 = 0xff; b2 = 0xff;
+                break;
+            case 0x254:
+            case 0x255:
+            case 0x256:
+                a.x = 0.7f; a.y = -0.4f; a.z = 1.0f;
+                b.x = -0.7f; b.y = -0.4f; b.z = 1.0f;
+                r1 = 0xff; b2 = 0xff;
+                break;
+            case 0x1ab:
+                a.x = 0.55f; a.y = 1.1f; a.z = 1.4f;
+                b.x = -0.55f; b.y = 1.1f; b.z = 1.4f;
+                r1 = 0xff; b2 = 0xff;
+                break;
+            case 0x1a0:
+                a.x = 0.6f; a.y = 0.9f; a.z = 1.2f;
+                b.x = -0.6f; b.y = 0.9f; b.z = 1.2f;
+                r1 = 0xff; r2 = 0xff; g2 = 0xff; b2 = 0xff;
+                break;
+            case 0x197:
+                a.x = 0.9f; a.y = 3.2f; a.z = 1.3f;
+                b.x = -0.9f; b.y = 3.2f; b.z = 1.3f;
+                r1 = 0xff; r2 = 0xff; g2 = 0xff;
+                break;
+            }
+            unsigned t = gTimeInMs_6df & 0x3ff;
+            unsigned char lr, lg, lb;
+            if (t < 0x200) {
+                lr = r1 / 6;
+                lg = 0;
+                lb = 0;
+            } else {
+                lr = r2 / 6;
+                lg = g2 / 6;
+                lb = b2 / 6;
+            }
+            t &= 0x1ff;
+            if (t < 100) {
+                double f = t / 100.0;
+                lr = (unsigned char)(lr * f);
+                lg = (unsigned char)(lg * f);
+                lb = (unsigned char)(lb * f);
+            } else if (t > 0x19c) {
+                double f = (0x200 - t) / 100.0;
+                lr = (unsigned char)(lr * f);
+                lg = (unsigned char)(lg * f);
+                lb = (unsigned char)(lb * f);
+            }
+            CVector lp = *GetPosition();
+            CMatrixLink* lm = m_matrix;
+            lp.x = lp.x + (float)(lm->at.x * 2.0);
+            lp.y = lp.y + (float)(lm->at.y * 2.0);
+            lp.z = lp.z + (float)(lm->at.z * 2.0);
+            AddLight_6d8(0, lp.x, lp.y, lp.z, 0.0f, 0.0f, 0.0f, 10.0f, (float)(lr / 200.0), (float)(lg / 200.0),
+                         (float)(lb / 200.0), 0, 1, 0);
+            float br = (float)(g_c0f6e4 / 10.0);
+            r1 = (unsigned char)(r1 * br);
+            unsigned char z1 = (unsigned char)(0.0f * br); // the first colour's green and blue
+            r2 = (unsigned char)(r2 * br);
+            g2 = (unsigned char)(g2 * br);
+            b2 = (unsigned char)(b2 * br);
+            for (int i = 0; i < 4; i++) {
+                float w = (float)(3.0 - i);
+                float x = a.x * (float)i + b.x * w;
+                float y = a.y * (float)i + b.y * w;
+                float zz = a.z * (float)i + b.z * w;
+                CVector q;
+                q.x = (float)(x * 0.3333333432674408);
+                q.y = (float)(y * 0.3333333432674408);
+                q.z = (float)(zz * 0.3333333432674408);
+                switch (((gTimeInMs_6df + i * 0x40) >> 8) & 3) {
+                case 0:
+                    RegisterCorona_6d8((unsigned)this + i + 0x15, this, r1, z1, z1, 0xff, &q, 0.4f,
+                                       (float)(g_bfc538 * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
+                    break;
+                case 2:
+                    RegisterCorona_6d8((unsigned)this + i + 0x15, this, r2, g2, b2, 0xff, &q, 0.4f,
+                                       (float)(g_bfc538 * 150.0), 0, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 1);
+                    break;
+                }
+            }
+        }
         break;
     case 0x1a4:
     case 0x1b6:
@@ -2542,9 +2637,28 @@ void CAutomobile::Vfunc17() {
     ns.z = AF(float, 0x58) + AF(float, 0x70);
     AF(CVector, 0x8c0) = ns;
     switch (m_modelIndex) {
-    case 0x1a8:
-        gta_missing_at(0x6da882, "CAutomobile::PreRender: model 0x1a8");
+    case 0x1a8: {
+        float f = fabs(AF(float, 0x49c)) > 0.0f ? (float)(gTimeStep_6df * 0.5) : (float)(gTimeStep_6df * 0.30000001192092896);
+        veh->Func_715b80(AF(void*, 0x698), 1, f, false);
+        veh->Func_715b80(AF(void*, 0x6a8), 1, (float)(f * 1.5), false);
+        GetColModel(); // sic: unused
+        char* lines = *(char**)(col + 0x10);
+        // nodes 21 / 22 tilted to the suspension heights
+        for (int i = 0; i < 3; i++) {
+            int n = g_94a51c[i];
+            if (n && AF(void*, 0x648 + n * 4)) {
+                m.Attach((float*)(AF(char*, 0x648 + n * 4) + 0x10), false);
+                float d = *(float*)(lines + i * 0x20 + 4) - m.pos.y;
+                float h = AF(float, 0x838 + 4 * i) - (*(float*)(lines + i * 0x20 + 8) - *(float*)(AF(char*, 0x384) + 0xb8));
+                m.up.z = h / d;
+                m.Func_5b1e00();
+            }
+        }
+        CVector p;
+        ((CVehMI_6e2*)mi)->Func_4d2040(1, &p, false);
+        veh->Func_715cf0(AF(void*, 0x6a4), AF(float, 0x83c), AF(float, 0x844), p, false);
         break;
+    }
     case 0x1e6:
         veh->Func_715b80(AF(void*, 0x698), 0, (float)AF(unsigned short, 0x86c) * 0.00019999999494757503, true);
         break;
@@ -2560,23 +2674,106 @@ void CAutomobile::Vfunc17() {
     case 0x1bb:
         veh->Func_715b80(AF(void*, 0x698), 0, (float)AF(unsigned short, 0x86c) * -9.999999747378752e-05, true);
         break;
-    case 0x20d:
-        gta_missing_at(0x6dab2a, "CAutomobile::PreRender: model 0x20d (tow truck)");
+    case 0x20d: {
+        float a = (float)AF(unsigned short, 0x86c) * g_94a3fc / (float)g_94a3f4;
+        veh->Func_715b80(AF(void*, 0x698), 0, a, true);
+        CAutomobile* tw = AF(CAutomobile*, 0x4c8);
+        if (tw) {
+            // the tow arm aimed at the towed vehicle's hitch
+            a = (float)(a * -1.0);
+            CVector p1, p2;
+            if (!tw->Vfunc59((int)&p1, 1, (int)this))
+                break;
+            if (!Vfunc60((int)&p2, 1, (int)tw))
+                break;
+            p1.x = p1.x - p2.x;
+            p1.y = p1.y - p2.y;
+            p1.z = p1.z - p2.z;
+            CMatrixLink* tm = m_matrix;
+            float u = (tm->up.y * p1.y + tm->up.x * p1.x + tm->up.z * p1.z) / g_94a400;
+            veh->Func_715b80(AF(void*, 0x69c), 0, (float)asin(u) + a, true);
+            tm = m_matrix;
+            float r = -(tm->right.y * p1.y + tm->right.x * p1.x + tm->right.z * p1.z) / g_94a400;
+            veh->Func_715b80(AF(void*, 0x69c), 1, (float)asin(r), false);
+        } else {
+            veh->Func_715b80(AF(void*, 0x69c), 0, -a, true);
+            if (AF(short, 0x6ac) == 0x15) {
+                m.Attach((float*)(AF(char*, 0x69c) + 0x10), false);
+                m.at.y = AF(float, 0x6b4) + m.at.y;
+                m.at.x = AF(float, 0x6b8) + m.at.x;
+                m.Func_5b1e00();
+            }
+        }
         break;
+    }
     case 0x213:
         veh->Func_715b80(AF(void*, 0x698), 0, (float)AF(unsigned short, 0x86c) * g_94a3fc / (float)g_94a3f4, true);
         break;
     case 0x212:
-        if (AF(void*, 0x698))
-            gta_missing_at(0x6dad55, "CAutomobile::PreRender: model 0x212 (forklift)");
+        if (AF(void*, 0x698)) {
+            // the fork raised from frame 0x14's position
+            CVector p = *(CVector*)((char*)Func_4cf420_6d8(*(void**)(g_b13060 + 0x1c), 0x14) + 0x40);
+            p.z = (float)(AF(unsigned short, 0x86c) * 0.0006000000284984708 + p.z);
+            m.Attach((float*)(AF(char*, 0x698) + 0x10), false);
+            m.SetTranslateOnly(p.x, p.y, p.z);
+            m.Func_5b1e00();
+        }
         break;
-    case 0x214:
-        gta_missing_at(0x6dadf6, "CAutomobile::PreRender: model 0x214 (combine)");
+    case 0x214: {
+        if (AF(float, 0x958) > 6.2831854820251465)
+            AF(float, 0x958) = (float)(AF(float, 0x958) - 6.2831854820251465);
+        CMatrixLink* cm = m_matrix;
+        float fs = cm->up.y * m_moveSpeed[1] + cm->up.x * m_moveSpeed[0] + cm->up.z * m_moveSpeed[2];
+        float w = fs > 0.10000000149011612 ? 0.1f : fs;
+        if (w < 0.0)
+            w = 0.0f;
+        AF(float, 0x958) = AF(float, 0x958) - w * gTimeStep_6df;
+        veh->Func_715b80(AF(void*, 0x69c), 0, AF(float, 0x958), true);
+        CVector q;
+        ((CVehMI_6e2*)mi)->Func_4d2040(0, &q, false);
+        m.Attach((float*)(AF(char*, 0x698) + 0x10), false);
+        float h = (float)((AF(float, 0x840) + AF(float, 0x838)) * 0.5);
+        float d = AF(float, 0x838) - AF(float, 0x840);
+        h = h - q.z;
+        float y = m.pos.y - q.y;
+        float pitch = -(float)atan2(h, y);
+        float qx = fabs(q.x);
+        float roll = (float)atan2(d, qx + qx);
+        veh->Func_715b80(AF(void*, 0x698), 0, (float)(pitch + 3.1415927410125732), true);
+        veh->Func_715b80(AF(void*, 0x698), 1, roll, false);
+        float s = 0.0f;
+        cm = m_matrix;
+        if (0.0f < cm->at.z && !AF(char, 0x486) && !AF(char, 0x487)) {
+            s = (float)asin(cm->right.z);
+            if (s > g_94a518)
+                s = g_94a518;
+            else if (s < -g_94a518)
+                s = -g_94a518;
+        }
+        float k = (float)pow(g_94a514, gTimeStep_6df);
+        AF(float, 0x94c) = (1.0f - k) * s + AF(float, 0x94c) * k;
+        veh->Func_715b80(AF(void*, 0x64c), 1, AF(float, 0x94c), true);
         break;
+    }
     case 0x238:
     case 0x1b2:
-        gta_missing_at(0x6db19c, "CAutomobile::PreRender: models 0x238 / 0x1b2");
+    {
+        GetColModel(); // sic: unused
+        char* lines = *(char**)(col + 0x10);
+        for (int i = 0; i < 4; i++) {
+            void* fr = AF(void*, 0x648 + g_94a504[i] * 4);
+            if (fr) {
+                m.Attach((float*)((char*)fr + 0x10), false);
+                float d = *(float*)(lines + i * 0x20) - m.pos.x;
+                float h = AF(float, 0x838 + 4 * i) - (*(float*)(lines + i * 0x20 + 8) - *(float*)(AF(char*, 0x384) + 0xb8));
+                m.right.z = h / d;
+                m.Func_5b1e00();
+            }
+        }
+        float f = fabs(AF(float, 0x49c)) > 0.0f ? (float)(gTimeStep_6df * 0.5) : (float)(gTimeStep_6df * 0.30000001192092896);
+        veh->Func_715b80(AF(void*, 0x6a8), 1, f, false);
         break;
+    }
     case 0x1b0:
     case 0x259:
         veh->Func_715b80(AF(void*, 0x698), 2, AF(float, 0x94c), true);

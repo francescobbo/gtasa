@@ -1111,6 +1111,25 @@ static CColLineAlias_413 LineToModel_415(const float* line, const CMatrix* m) {
     CVector* e = Func_5b3320_415(&t1, &inv, (const CVector*)(line + 4));
     return CColLineAlias_413(*Func_5b3320_415(&t2, &inv, (const CVector*)line), *e);
 }
+
+// distance of p from the segment a-b
+// 0x415cd0
+float DistToLine_415cd0(const CVector* a, const CVector* b, const CVector* p) {
+    float lx = b->x - a->x, ly = b->y - a->y, lz = b->z - a->z;
+    float vx = p->x - a->x, vy = p->y - a->y, vz = p->z - a->z;
+    float dot = vx * lx + vy * ly + vz * lz;
+    if (dot <= 0.0f)
+        return (float)sqrt(vx * vx + vy * vy + vz * vz);
+    float len2 = lx * lx + ly * ly + lz * lz;
+    if (dot >= len2) {
+        float wx = p->x - b->x, wy = p->y - b->y, wz = p->z - b->z;
+        return (float)sqrt(wx * wx + wy * wy + wz * wz);
+    }
+    float r = vx * vx + vy * vy + vz * vz - dot * dot / len2;
+    if (r <= 0.0f)
+        return 0.0f;
+    return (float)sqrt(r);
+}
 static bool SkipSurface_415(char seeThrough, char shootThrough, int s) {
     return (seeThrough && gSurfaceInfos_415.Func_576e50(s)) || (shootThrough && gSurfaceInfos_415.Func_576e70(s));
 }

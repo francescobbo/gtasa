@@ -283,6 +283,22 @@ bool CEventEditableResponse::Func_4b3ca0(void* ped) {
 // 0x4b3c90
 bool CUnk_4b3370_2::Func_4b3c90() { return 200 != field_e; }
 
+struct CIKChains_4b3 {
+    void LookAt(const char* name, void* ped, void* target, int time, int bone, CVector* pos, int c, float r,
+                int d, int e, int f); // 0x636750
+};
+extern CIKChains_4b3 gIKChains_ca21e0_4b3; // 0xca21e0
+extern const char gEventEditableName_8a4610[]; // 0x8a4610 (the look-at's debug name)
+// the ped looks at the event's source entity for 2 s (at its head, bone 5, when that is a ped)
+// 0x4b3db0
+void CEventEditableResponse::Func_4b3db0(void* ped) {
+    char* src = (char*)Vfunc10();
+    if (!src)
+        return;
+    gIKChains_ca21e0_4b3.LookAt(gEventEditableName_8a4610, ped, src, 2000, (src[0x36] & 7) == 3 ? 5 : -1, 0, 1,
+                                0.25f, 500, 3, 0);
+}
+
 // 0x4b3ec0
 int CEventGunShot::GetEventType() { return 15; }
 
@@ -1441,6 +1457,9 @@ CEvent* CEventPedCollisionWithPed::Clone() {
 
 // 0x4bfcd0
 CEvent* CEventPotentialWalkIntoPed::CloneEditable() { return new CEventPotentialWalkIntoPed(field_20, &field_14, field_24); }
+
+// 0x4c0170
+CEvent* CEventAttractor::CloneEditable() { return new CEventAttractor(field_14, field_18, field_1c); }
 
 // 0x4c0460
 CEvent* CEventInAir::Clone() { return new CEventInAir; }

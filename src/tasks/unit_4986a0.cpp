@@ -50,6 +50,75 @@ int CUnk_4986a0::Func_4987b0(int a0) { return field_2d6[a0]; }
 // 0x498890
 int CTaskComplexDiveFromAttachedEntityAndGetUp::GetTaskType() { return 513; }
 
+int GetScriptThingIndex_4989(int handle, unsigned char type); // 0x488d00
+struct CScriptFx_4989 {
+    char inUse;
+    void* fx;
+};
+extern CScriptFx_4989 gScriptFx_abbaa0_4989[]; // 0xabbaa0
+// a script fx slot (handle, type 1) freed
+// 0x498980
+void Func_498980(int handle) {
+    int i = GetScriptThingIndex_4989(handle, 1);
+    if (i != -1) {
+        gScriptFx_abbaa0_4989[i].inUse = 0;
+        gScriptFx_abbaa0_4989[i].fx = 0;
+    }
+}
+
+struct CEntityRef_4989 {
+    void CleanUpOldReference(CEntityRef_4989** ref); // 0x568cf0
+};
+extern char gScriptRecs_b0c6c0_4989[][0x7c]; // 0xb0c6c0 (type 2 script things)
+extern short gNumScriptRecs_b02d9c_4989;     // 0xb02d9c
+static void DropRef_4989(char* p) {
+    CEntityRef_4989** r = (CEntityRef_4989**)p;
+    if (*r)
+        (*r)->CleanUpOldReference(r);
+    *r = 0;
+}
+// a type 2 script thing (handle) reset: flags 0, 0, 1, 0, its 15 floats 0, its 5 entity references dropped
+// 0x498b20
+void Func_498b20(int handle) {
+    int i = GetScriptThingIndex_4989(handle, 2);
+    if (i == -1)
+        return;
+    char* r = gScriptRecs_b0c6c0_4989[i];
+    r[0] = 0;
+    r[1] = 0;
+    r[2] = 1;
+    r[3] = 0;
+    for (int k = 0; k < 15; k++)
+        *(float*)(r + 8 + k * 4) = 0.0f;
+    DropRef_4989(r + 0x48);
+    DropRef_4989(r + 0x44);
+    DropRef_4989(r + 0x4c);
+    DropRef_4989(r + 0x50);
+    DropRef_4989(r + 0x54);
+    gNumScriptRecs_b02d9c_4989--;
+}
+
+void Func_74f3a0_4990(int a, unsigned short b); // 0x74f3a0
+struct CScriptThing3_4990 {
+    char inUse;
+    unsigned short* data; // +4: (+0 word, +4 dword)
+};
+extern CScriptThing3_4990 gScriptThings3_abba00_4990[]; // 0xabba00
+extern short gNumScriptThings3_abb9f8_4990;             // 0xabb9f8
+// a type 3 script thing (handle) freed: 0x74f3a0 on its data, the count lowered
+// 0x4990c0
+void Func_4990c0(int handle) {
+    int i = GetScriptThingIndex_4989(handle, 3);
+    if (i == -1)
+        return;
+    gScriptThings3_abba00_4990[i].inUse = 0;
+    unsigned short* d = gScriptThings3_abba00_4990[i].data;
+    if (d)
+        Func_74f3a0_4990(*(int*)(d + 2), d[0]);
+    gNumScriptThings3_abb9f8_4990--;
+    gScriptThings3_abba00_4990[i].data = 0;
+}
+
 // 0x499120
 void CUnk_4986a0::Func_499120(int a0) { field_4c = a0; }
 

@@ -542,6 +542,27 @@ void CRunningScript::Func_469fd0(int pedType, int* model) {
 // 0x46a070
 bool Func_46a070() { return true; }
 
+struct CCamera_46a0 {
+    void Fade(float seconds, short direction); // 0x5172f0
+};
+extern CCamera_46a0 gCamera_46a0;   // 0xbfc448
+extern char gFadeInAfterMission_46a0; // 0xabb8f7
+extern char g_c101ac_46a0;          // 0xc101ac
+char* GetPad_46a0(int i);           // 0x550530
+// the mission's pending fade-in (0xabb8f7): a 0.5 s fade in unless 0xc101ac is 1 or 2, and pad bit 5
+// of +0x10e cleared
+// 0x46a080
+void Func_46a080() {
+    if (!gFadeInAfterMission_46a0)
+        return;
+    char s = g_c101ac_46a0;
+    gFadeInAfterMission_46a0 = 0;
+    if (s == 2 || s == 1)
+        return;
+    gCamera_46a0.Fade(0.5f, 1);
+    *(unsigned short*)(GetPad_46a0(0) + 0x10e) &= 0xffdf;
+}
+
 // ---- decision makers singleton (0xc97e78, see 0x5dcab0)
 struct CDecision_5dcab0 {          // 0x3c bytes
     CDecision_5dcab0();           // 0x6205d0

@@ -16,6 +16,12 @@ extern char gRoadBlockFlags_abadd8[0x145]; // 0xabadd8
 extern int  gNumRoadBlockNodes_abaf20;  // 0xabaf20
 extern char gRoadBlockNodes_abaf30[0x514]; // 0xabaf30
 extern char gRoadBlockCars_abb460[16][0x1c]; // 0xabb460
+// every road block car record's first byte cleared
+// 0x4658a0
+void Func_4658a0() {
+    for (char* r = gRoadBlockCars_abb460[0]; r < gRoadBlockCars_abb460[16]; r += 0x1c)
+        r[0] = 0;
+}
 // road blocks: node list from data\paths\roadblox.dat, no active blocks
 // 0x465b10
 void InitRoadBlocks_465b10() {

@@ -373,6 +373,7 @@ void CIntelTimer_623::Func_624470(CPed* ped, void* list, int n) {
 }
 
 // the intelligence's +0x18c scanner set: runs the sub-scanners and raises the events found
+extern "C" void __cdecl gta_log(const char*); // DEBUG integrator, remove
 // 0x624510
 void CIntel18c_623::Func_624510(CPed* pped) {
     char* self = (char*)this;
@@ -453,6 +454,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         }
     }
     if (0.0f >= *(float*)(ped + 0x540) && ((CPedV_623*)ped)->Func_5fbea0() && g_c0fd74_623b > g_c97e80_623) {
+        { char t_[120]; sprintf(t_, "DBGH ped %p player %d health %f max %f model %d", ped, (int)((CPedRaw_623*)ped)->IsPlayer(), *(float*)(ped + 0x540), *(float*)(ped + 0x544), *(short*)(ped + 0x22)); gta_log(t_); } // DEBUG integrator, remove
         char ev[0x44];
         ((CEventRaw_623*)ev)->Ctor_4b5070(0, 0, 0x37, 3, 0, 0, 0);
         if (!((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Func_4b2d00(ev)) {
@@ -519,6 +521,26 @@ bool Func_624a40(CVector* pos) {
         return false;
     pos->z = (float)(z + 1.0);
     return true;
+}
+
+CEntity* Func_5831a0_624(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
+int ProcessColModels_624(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
+extern char* gModelInfos_624[];   // 0xb12818
+extern char g_c97ff0_624[];        // 0xc97ff0 col points
+extern float g_8a1f3c_624;         // 0x8a1f3c 0.25
+// the vehicle within 0.25 of the ped whose collision touches it (a vehicle of kind 0 only with flag
+// +0x429 & 4; without that flag it is returned untested), or 0
+// 0x624b60
+CEntity* Func_624b60(CPed* ped) {
+    CVector* p = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CEntity* e = Func_5831a0_624(*p, g_8a1f3c_624, 0, false, true, false, false, false, false);
+    if (!e)
+        return 0;
+    if (*(int*)((char*)e + 0x594) == 0 && !(*((unsigned char*)e + 0x429) & 4))
+        return e;
+    return ProcessColModels_624(ped->m_matrix, *(void**)(gModelInfos_624[ped->m_modelIndex] + 0x14), e->m_matrix,
+                                *(void**)(gModelInfos_624[e->m_modelIndex] + 0x14), g_c97ff0_624, 0, 0, false)
+               ? e : 0;
 }
 
 // the record emptied (state 3, id -1, its ped's reference dropped)

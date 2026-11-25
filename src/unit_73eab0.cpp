@@ -179,6 +179,23 @@ void Func_7421d0(unsigned char a) {
     RestoreRenderStates_73ffa0();
 }
 
+extern char g_cdb1e6_7402; // 0xcdb1e6
+extern char g_cdb1e7_7402; // 0xcdb1e7
+extern char g_cdb1e8_7402; // 0xcdb1e8
+extern char g_cdb1ea_7402; // 0xcdb1ea
+extern char g_cdb1eb_7402; // 0xcdb1eb
+extern char g_94bd45_7402; // 0x94bd45
+// the scripted post effects (night vision, infrared, under water, fade, scan lines) off, 0x94bd45 on
+// 0x740290
+void Func_740290() {
+    g_cdb1e6_7402 = 0;
+    g_cdb1e7_7402 = 0;
+    g_cdb1e8_7402 = 0;
+    g_cdb1ea_7402 = 0;
+    g_cdb1eb_7402 = 0;
+    g_94bd45_7402 = 1;
+}
+
 extern float gF_cdb21c;     // 0xcdb21c
 extern float gTimeStep_c0fd50_pfx; // 0xc0fd50
 // night vision: while 0xcdb21c runs down, additive copies of the screen raster (as many as its value),
@@ -3624,6 +3641,22 @@ void UpdatePermanentShadows_74c2a0() {
     for (int i = 0; i < 48; i++)
         if (gPermShadows_ce5b30[i].type == 7)
             gPermShadows_ce5b30[i].type = 5;
+}
+
+void PlaceMarkerSet_74c(int id, short type, float* pos, float size, unsigned char r, unsigned char g,
+                        unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
+// three red markers (type 1) at pos for id, sized 0.8, 0.9 and 1 times max(x0, -y1) (other arguments
+// unused)
+// 0x74c740
+void Func_74c740(int id, int type, int a, CVector* pos, float x0, float x1, float y0, float y1, int b) {
+    float p[3] = {pos->x, pos->y, pos->z};
+    float ny = -y1;
+    float s = ny >= x0 ? ny : x0;
+    PlaceMarkerSet_74c(id, 1, p, (float)(s * 0.800000011920929), 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
+    s = ny >= x0 ? ny : x0;
+    PlaceMarkerSet_74c(id, 1, p, (float)(s * 0.8999999761581421), 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
+    s = ny >= x0 ? ny : x0;
+    PlaceMarkerSet_74c(id, 1, p, s, 0xff, 0, 0, 0xff, 0x800, 0.2f, 0);
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

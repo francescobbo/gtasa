@@ -518,6 +518,25 @@ void Func_62e8f0(CEntity* e) {
     delete e;
 }
 
+// whether two ped types (cdecl) may be paired: neither a player (0, 1), 2, 3, 4..10 or 26..42,
+// and 18 / 24 only with 18 / 24
+__declspec(noinline) bool Func_62e930(int a, int b); // kept out of 0x630b50
+// 0x62e930
+bool Func_62e930(int a, int b) {
+    if (a == 0 || b == 0 || a == 1 || b == 1 || a == 2 || b == 2 || a == 3 || b == 3
+        || a == 26 || b == 26 || a == 27 || b == 27 || a == 28 || b == 28 || a == 29 || b == 29
+        || a == 30 || b == 30 || a == 31 || b == 31 || a == 32 || b == 32 || a == 33 || b == 33
+        || a == 34 || b == 34 || a == 35 || b == 35 || a == 36 || b == 36 || a == 37 || b == 37
+        || a == 38 || b == 38 || a == 39 || b == 39 || a == 40 || b == 40 || a == 41 || b == 41
+        || a == 42 || b == 42)
+        return false;
+    if (a >= 4 && a <= 10 || b >= 4 && b <= 10)
+        return false;
+    if ((a == 18 || a == 24) && b != 18 && b != 24)
+        return false;
+    return true;
+}
+
 struct CSurfaceInfos_62e { int Func_576f70(int surface); }; // 0x576f70
 extern CSurfaceInfos_62e gSurfaceInfos_62e;    // 0xc0c750
 bool Func_5807f0_62e(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0

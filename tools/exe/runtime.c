@@ -5,6 +5,7 @@
    - a crash handler that logs the faulting address and an EBP stack walk.
    Log: <exe name>.log next to the exe. Lines are parsed by tools/exe/next.py. */
 #include <windows.h>
+#include <tlhelp32.h>
 void *_ReturnAddress(void);
 #pragma intrinsic(_ReturnAddress)
 #include <stdio.h>
@@ -158,6 +159,37 @@ static DWORD WINAPI watchdog(void *secs)
     out(buf);
     ExitProcess(0x48);
     return 0;
+}
+
+/* GTA_POLL="26fc8c=00ff80ff[@armaddr:min]" (test only): a thread polls the dword; once it holds the value every
+   other thread is suspended and its EIP and EBP walk logged as POLL (finds writers to the stack,
+   where the GTA_WATCH page trick cannot work: exception dispatch writes to the same page). */
+static unsigned *g_poll, g_poll_val, *g_poll_arm, g_poll_arm_min;
+static DWORD WINAPI poller(void *unused)
+{
+    char buf[96];
+    for (;;) {
+        if ((!g_poll_arm || *g_poll_arm >= g_poll_arm_min) && !IsBadReadPtr(g_poll, 4) && *g_poll == g_poll_val) {
+            HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+            THREADENTRY32 te;
+            BOOL ok;
+            te.dwSize = sizeof te;
+            for (ok = Thread32First(snap, &te); ok; ok = Thread32Next(snap, &te)) {
+                HANDLE h;
+                CONTEXT c;
+                if (te.th32OwnerProcessID != GetCurrentProcessId() || te.th32ThreadID == GetCurrentThreadId())
+                    continue;
+                h = OpenThread(THREAD_ALL_ACCESS, FALSE, te.th32ThreadID);
+                SuspendThread(h);
+                c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
+                GetThreadContext(h, &c);
+                sprintf(buf, "POLL thread %u eip %08x esp %08x\n", (unsigned)te.th32ThreadID, c.Eip, c.Esp);
+                out(buf);
+                walk((void **)c.Ebp);
+            }
+            ExitProcess(0x50);
+        }
+    }
 }
 
 /* CRT invalid-parameter reports (_invoke_watson would start a debugger under Wine and hang) */
@@ -320,6 +352,18 @@ static int __cdecl rt_init(void)
         DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &g_main, 0, FALSE,
                         DUPLICATE_SAME_ACCESS);
         CreateThread(NULL, 0, watchdog, (void *)(size_t)atoi(v), 0, NULL);
+    }
+    {
+        char pv[64];
+        if (GetEnvironmentVariableA("GTA_POLL", pv, sizeof pv) && strchr(pv, '=')) {
+            g_poll = (unsigned *)strtoul(pv, NULL, 16);
+            g_poll_val = strtoul(strchr(pv, '=') + 1, NULL, 16);
+            if (strchr(pv, '@')) { /* "@armaddr:min": only once the dword at armaddr is >= min */
+                g_poll_arm = (unsigned *)strtoul(strchr(pv, '@') + 1, NULL, 16);
+                g_poll_arm_min = strchr(pv, ':') ? strtoul(strchr(pv, ':') + 1, NULL, 16) : 1;
+            }
+            CreateThread(NULL, 0, poller, NULL, 0, NULL);
+        }
     }
     if (GetEnvironmentVariableA("GTA_WATCH", v, sizeof v)) {
         DWORD old;

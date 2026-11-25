@@ -18,6 +18,23 @@ public:
 class CUnk_627771 { // placeholder: class unknown
 public:
     void Func_635ed0(int); // 0x635ed0
+    int Func_6364f0(int a1, int a2, int a3, int a4, CVector v1, int a6, int a7, int a8, CVector v2, float f,
+                    int a10); // 0x6364f0 a chain from the free list
+};
+struct CIKChain_656 {                           // the chain behind CTaskSimpleIKChain::field_10 (unit_6355d0.cpp)
+    void Func_635990(float f);                  // 0x635990
+    void Func_635bc0(char c);                   // 0x635bc0
+    void Func_6362c0(int boneId, bool x, bool y, bool z, int which); // 0x6362c0
+};
+struct CTaskSimpleCtor_656 { void Construct(); }; // 0x639a10 CTaskSimple::CTaskSimple
+extern char gVtbl_CTaskSimpleIKLookAt_656[];    // 0x8b9304
+extern char g_str_8a1d6c_656[];                 // 0x8a1d6c
+extern int g_c0fd74_656;                        // 0xc0fd74 game time (ms)
+extern float g_c0fd50_656;                      // 0xc0fd50 time step
+// CTaskSimpleIKLookAt's ctor as a raw view (no vtable of ours emitted: Clone / ??_G live elsewhere)
+struct CIKLookAtRaw_656 : CTaskSimpleIKLookAt {
+    CIKLookAtRaw_656* Construct_656210(int a0, CReferenced* ent, int time, int bone, CVector offset, bool b,
+                                       float f, int blend, char c);
 };
 
 // 0x655ec0
@@ -34,8 +51,105 @@ CTaskSimpleIKChain::~CTaskSimpleIKChain() {
 // 0x656090
 int CUnk_655e00::Func_656090() { return field_10; }
 
+// the chain's blend: started through slot 9 when there is none; blends field_44 towards field_4c
+// over the blend time, lets go after the time (-1: never) or when the entity (+0x28) is gone
+// 0x6560a0
+bool CTaskSimpleIKChain::Vfunc7(void* ped) {
+    float dt = g_c0fd50_656 / 50.0;
+    int now = g_c0fd74_656;
+    int step = (int)(dt * 1000.0);
+    if (!field_10) {
+        if (field_40 && !field_28)
+            return true;
+        if (!Vfunc9(ped))
+            return true;
+        if (field_8 == -1) {
+            field_48 = -1;
+            field_4c = 1.0f;
+            field_50 = field_c + g_c0fd74_656;
+        } else {
+            field_48 = field_8 + g_c0fd74_656;
+            field_4c = 1.0f;
+            field_50 = field_c + g_c0fd74_656;
+        }
+    } else {
+        if (field_8 != -1 && now > field_48) {
+            g_ca21e0.Func_635ed0(field_10);
+            field_10 = 0;
+            return true;
+        }
+        if (field_40 && !field_28) {
+            field_40 = 0;
+            ((CIKChain_656*)field_10)->Func_635bc0(0);
+            if (!field_54) {
+                if (field_8 == -1)
+                    field_8 = 0;
+                field_48 = g_c0fd74_656 + 250;
+                field_54 = 1;
+            }
+        }
+        if (field_8 != -1 && now >= field_48 - field_c) {
+            field_50 = field_48;
+            field_4c = 0.0f;
+        }
+        if (now > field_50)
+            field_44 = field_4c;
+        else {
+            float t = (float)step / (field_50 - step - now);
+            if (t > 1.0f)
+                t = 1.0f;
+            field_44 = (field_4c - field_44) * t + field_44;
+        }
+    }
+    ((CIKChain_656*)field_10)->Func_635990(field_44);
+    return false;
+}
+
+// CTaskSimpleIKLookAt ctor (CTaskSimpleIKChain's 0x655e00 inlined; the first argument is unused)
+// 0x656210
+CIKLookAtRaw_656* CIKLookAtRaw_656::Construct_656210(int a0, CReferenced* ent, int time, int bone, CVector offset,
+                                                     bool b, float f, int blend, char c) {
+    ((CTaskSimpleCtor_656*)this)->Construct();
+    field_8 = time;
+    field_c = blend;
+    field_3c = f;
+    field_2c = bone;
+    field_44 = 0.0f;
+    field_1c.x = 0.0f;
+    field_18 = 5;
+    field_30.x = offset.x;
+    field_1c.y = 0.05f;
+    field_1c.z = 0.0f;
+    field_30.y = offset.y;
+    field_58 = b;
+    *(char**)this = gVtbl_CTaskSimpleIKLookAt_656;
+    field_10 = 0;
+    field_28 = ent;
+    field_30.z = offset.z;
+    field_59 = c;
+    field_54 = 0;
+    if (ent) {
+        ent->AddReference(&field_28);
+        field_40 = 1;
+    } else
+        field_40 = 0;
+    return this;
+}
+
 // 0x6562e0
 int CTaskSimpleIKLookAt::GetTaskType() { return 266; }
+
+// slot 9: a look-at chain from 0xca21e0 (type 4), bone 5 limits
+// 0x656410
+bool CTaskSimpleIKLookAt::Vfunc9(void* ped) {
+    field_16 = 4;
+    field_10 = g_ca21e0.Func_6364f0((int)g_str_8a1d6c_656, 0, (int)ped, field_18, field_1c, 4, (int)field_28,
+                                    field_2c, field_30, field_3c, field_59);
+    if (!field_10)
+        return false;
+    ((CIKChain_656*)field_10)->Func_6362c0(5, false, true, false, 1);
+    return true;
+}
 
 // 0x656570
 int CUnk_655e00::Func_656570() { return field_28; }

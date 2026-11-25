@@ -50,6 +50,7 @@ public:
     void Func_4fb0f0(short a0, short a1);
     int Func_4f86d0(int, int, int, float, float); // 0x4f86d0
     int Func_4fa4e0(int a0, int a1);
+    int Func_4fa510(int a0, void* a1, float a2, float a3);
     short field_0; // +0x0
     char pad_2[0x52];
     char field_54; // +0x54
@@ -86,6 +87,14 @@ unsigned __int64 Func_4e44e0();      // 0x4e44e0: milliseconds
 
 // 0x4fa4e0
 int CUnk_4f86c5::Func_4fa4e0(int a0, int a1) { return Func_4f86d0(a0, a1, 0, 0.0f, 1.0f); }
+
+// as 0x4fa4e0 for an entity a1, at position (-1000, -1000, -1000)
+// 0x4fa510
+int CUnk_4f86c5::Func_4fa510(int a0, void* a1, float a2, float a3) {
+    float pos[3];
+    pos[0] = pos[1] = pos[2] = -1000.0f;
+    return Func_4f86d0(a0, (int)pos, (int)a1, a2, a3);
+}
 
 // 0x4fa550
 bool Func_4fa550(float a, float b, float eps) { return fabsf(a - b) < eps; }

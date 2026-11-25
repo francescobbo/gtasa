@@ -6,6 +6,68 @@
 
 // Unit 0x427520-0x439140 (start: low objmap boundary, cut by affinity): car generation (behaviour; names ours).
 
+extern char* gPathNodes_42d[];            // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
+extern unsigned* gPathLinks_42d[];        // 0x9e74d4 (+0xa44): link addresses per area
+extern unsigned short* gPathCarLinks_42d[]; // 0x9e7834 (+0xda4): car path link index per link
+float DistToLine_42d(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
+static short FirstLink_42d(unsigned a) { return *(short*)(gPathNodes_42d[a & 0xffff] + (a >> 16) * 0x1c + 0x10); }
+static int NumLinks_42d(unsigned a) { return gPathNodes_42d[a & 0xffff][(a >> 16) * 0x1c + 0x18] & 0xf; }
+// the vehicle's car path links from its old (+0x390) / new (+0x394) nodes: +0x3a6 the link between them,
+// +0x3a4 the link onwards from the old node (the one passing nearest the vehicle, unless it is a dead
+// end), +0x3b5 / +0x3b6 the directions; srand with +0x45e first when set
+// 0x42d290
+void Func_42d290(char* v) {
+    if (*(unsigned short*)(v + 0x45e))
+        srand(*(unsigned short*)(v + 0x45e));
+    unsigned cur = *(unsigned*)(v + 0x390);
+    short k = 0;
+    do {
+        short* l = (short*)&gPathLinks_42d[cur & 0xffff][FirstLink_42d(cur) + k];
+        if (l[0] == *(short*)(v + 0x394) && l[1] == *(short*)(v + 0x396))
+            break;
+        k++;
+    } while (k < 0xc);
+    *(unsigned short*)(v + 0x3a6) = gPathCarLinks_42d[cur & 0xffff][FirstLink_42d(cur) + k];
+    unsigned short ca = (unsigned short)cur, cn = *(unsigned short*)(v + 0x392);
+    unsigned short na = *(unsigned short*)(v + 0x394), nn = *(unsigned short*)(v + 0x396);
+    v[0x3b6] = ca < na || ca == na && cn < nn ? (char)-1 : 1;
+    int best = 0;
+    if (NumLinks_42d(cur) != 1) {
+        float bestDist = 999999.875f;
+        best = -1;
+        for (int i = 0; i < NumLinks_42d(*(unsigned*)(v + 0x390)); i++) {
+            unsigned c = *(unsigned*)(v + 0x390);
+            unsigned o = gPathLinks_42d[c & 0xffff][FirstLink_42d(c) + i];
+            if ((short)o == *(short*)(v + 0x394) && (short)(o >> 16) == *(short*)(v + 0x396))
+                continue;
+            if (!gPathNodes_42d[o & 0xffff])
+                continue;
+            short* p1 = (short*)(gPathNodes_42d[c & 0xffff] + (c >> 16) * 0x1c + 8);
+            short* p2 = (short*)(gPathNodes_42d[o & 0xffff] + (o >> 16) * 0x1c + 8);
+            CVector a, b;
+            a.x = (float)(p1[0] * 0.125);
+            a.y = (float)(p1[1] * 0.125);
+            a.z = (float)(p1[2] * 0.125);
+            b.x = (float)(p2[0] * 0.125);
+            b.y = (float)(p2[1] * 0.125);
+            b.z = (float)(p2[2] * 0.125);
+            float d = DistToLine_42d(&a, &b, ((CPlaceable*)v)->GetPosition());
+            if (d < bestDist) {
+                best = i;
+                bestDist = d;
+            }
+        }
+        if (best < 0)
+            best = 0;
+        cur = *(unsigned*)(v + 0x390);
+    }
+    int li = FirstLink_42d(cur) + best;
+    *(unsigned short*)(v + 0x3a4) = gPathCarLinks_42d[cur & 0xffff][li];
+    unsigned short* to = (unsigned short*)&gPathLinks_42d[cur & 0xffff][li];
+    unsigned short oa = *(unsigned short*)(v + 0x390), on = *(unsigned short*)(v + 0x392);
+    v[0x3b5] = oa <= to[0] && (to[0] != oa || on <= to[1]) ? 1 : (char)-1;
+}
+
 extern char  g_bd6f3d_436;          // 0xbd6f3d
 extern char  g_9e0c00_436;          // 0x9e0c00: frames until the initial burst of cars
 extern float g_9e0bfc_436;          // 0x9e0bfc: a countdown in seconds
@@ -517,6 +579,69 @@ void Func_430be0(char* v, CVector* target) {
     else if (!(-0.5f < turn))
         turn = -0.5f;
     *(float*)(v + 0x494) = turn;
+}
+
+struct CNodeAddress_431d {
+    CNodeAddress_431d() {}
+    unsigned short area, node;
+};
+struct CPathFind_431d {
+    CNodeAddress_431d FindNodeClosestToCoorsFavourDirection(CVector pos, int type, float dirX, float dirY); // 0x4537e0
+};
+extern CPathFind_431d gPaths_431d; // 0x9e6a90
+// (name from behaviour) puts the vehicle on the road network: the car node nearest it along its heading
+// (+0x14 matrix up), then of that node's links the one nearest it; old / new node +0x390 / +0x394
+// (swapped when the vehicle faces the other way), then 0x42d290
+// 0x4314d0
+void JoinCarWithRoadSystem_4314d0(char* v) {
+    *(unsigned short*)(v + 0x398) = 0xffff;
+    *(unsigned short*)(v + 0x3a4) = 0xffff;
+    unsigned best = 0xffff;
+    *(unsigned short*)(v + 0x394) = 0xffff;
+    *(unsigned short*)(v + 0x418) = 0;
+    *(unsigned short*)(v + 0x390) = 0xffff;
+    *(int*)(v + 0x3a6) = -1;
+    char* m = *(char**)(v + 0x14);
+    CVector pos = *(m ? (CVector*)(m + 0x30) : (CVector*)(v + 4));
+    CNodeAddress_431d r = gPaths_431d.FindNodeClosestToCoorsFavourDirection(pos, 0, *(float*)(m + 0x10), *(float*)(m + 0x14));
+    unsigned near = r.area | r.node << 16;
+    if ((unsigned short)near == 0xffff || !gPathNodes_42d[near & 0xffff])
+        return;
+    char* nn = gPathNodes_42d[near & 0xffff] + (near >> 16) * 0x1c;
+    int links = nn[0x18] & 0xf;
+    float bestDist = 999999.875f;
+    best = 0xffff;
+    for (int i = 0; i < links; i++) {
+        unsigned o = gPathLinks_42d[near & 0xffff][*(short*)(nn + 0x10) + i];
+        char* on = gPathNodes_42d[o & 0xffff];
+        if (!on)
+            continue;
+        short* q = (short*)(on + (o >> 16) * 0x1c + 8);
+        float dx = (float)(q[0] * 0.125) - (float)(*(short*)(nn + 8) * 0.125);
+        float dy = (float)(q[1] * 0.125) - (float)(*(short*)(nn + 0xa) * 0.125);
+        float d = (float)sqrt(dx * dx + dy * dy);
+        if (d < bestDist) {
+            bestDist = d;
+            best = o;
+        }
+    }
+    if ((unsigned short)best == 0xffff)
+        return;
+    float fx = *(float*)(m + 0x10), fy = *(float*)(m + 0x14);
+    if (fx == 0.0f && fy == 0.0f)
+        fx = 1.0f;
+    short* q = (short*)(gPathNodes_42d[best & 0xffff] + (best >> 16) * 0x1c + 8);
+    float bx = (float)(q[0] * 0.125), by = (float)(q[1] * 0.125);
+    unsigned oldN = best, newN = near;
+    if (((float)(*(short*)(nn + 0xa) * 0.125) - by) * fy + fx * ((float)(*(short*)(nn + 8) * 0.125) - bx) < 0.0) {
+        oldN = near;
+        newN = best;
+    }
+    *(unsigned*)(v + 0x390) = oldN;
+    *(unsigned short*)(v + 0x398) = 0xffff;
+    *(unsigned*)(v + 0x394) = newN;
+    Func_42d290(v);
+    *(unsigned short*)(v + 0x3b7) = 0;
 }
 
 // the per-frame car generation: (outside, not blocked by 0x446840) two cars a frame below 45 random cars,

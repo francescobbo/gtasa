@@ -49,6 +49,7 @@ struct CPlayerPedP_627 {
     CPad_627* GetPad();                      // 0x6260e0
     float Func_627570(int a);                // 0x627570
     void Func_627780();
+    void Func_629410(CVector* target);
 };
 extern unsigned g_c0fd74_627;                // 0xc0fd74: game time (ms)
 extern char  g_9e0c9f_627;                   // 0x9e0c9f
@@ -149,6 +150,30 @@ void CPlayerPed::Func_628270(int type) {
     if (a)
         *(unsigned short*)(a + 0x2e) |= 9;
     gCamera_6282.Func_5171e0();
+}
+
+// move anim speed (player data +0x14): twice the 2d distance to target (at least 2), else by the
+// move state (+0x534: 4 -> 1, 6 -> 1.8, 7 -> 2.5, other 0); then 0x627780
+// 0x629410
+void CPlayerPedP_627::Func_629410(CVector* target) {
+    CPed* ped = (CPed*)this;
+    if (target) {
+        CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+        float d[2];
+        d[0] = target->x - pos->x;
+        d[1] = target->y - pos->y;
+        *(float*)(ped->m_playerData + 0x14) = (float)sqrt(d[1] * d[1] + d[0] * d[0]) * 2.0f;
+        if (2.0f >= *(float*)(ped->m_playerData + 0x14))
+            *(float*)(ped->m_playerData + 0x14) = 2.0f;
+    } else {
+        switch (ped->field_534) {
+        case 4: *(float*)(ped->m_playerData + 0x14) = 1.0f; break;
+        case 6: *(float*)(ped->m_playerData + 0x14) = 1.8f; break;
+        case 7: *(float*)(ped->m_playerData + 0x14) = 2.5f; break;
+        default: *(float*)(ped->m_playerData + 0x14) = 0.0f; break;
+        }
+    }
+    Func_627780();
 }
 
 struct CUnk730_629e {

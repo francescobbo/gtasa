@@ -325,6 +325,10 @@ int GetLoadedCopCar_407ef0(int noFifth) {
     return -1;
 }
 
+extern char g_9dd09b_407; // 0x9dd09b
+// 0x407fb0
+void Func_407fb0(char a0) { g_9dd09b_407 = a0; }
+
 // cars the current zone may spawn: forced groups by the special flags, else any car group with a
 // weight now (0..17), or a gang group of the zone (18..27)
 // 0x408080

@@ -82,6 +82,28 @@ bool Func_701910() {
     return false;
 }
 
+void WorldRemove_701(char* e);         // 0x57c480
+extern char g_94b3e8_701;              // 0x94b3e8
+// switching off (when on): every vehicle of kind 3 / 4 (+0x594) with +0x4a4 == 1 removed and deleted
+// 0x701af0
+void Func_701af0(char on) {
+    if (g_94b3e8_701 && !on) {
+        for (int i = gVehiclePool_701->size; i != 0;) {
+            i--;
+            char* v = (char*)gVehiclePool_701->GetAt(i);
+            if (!v)
+                continue;
+            int k = *(int*)(v + 0x594);
+            if ((k == 3 || k == 4) && v[0x4a4] == 1) {
+                WorldRemove_701(v);
+                typedef void(__thiscall * Del)(char*, int);
+                (**(Del**)v)(v, 1);
+            }
+        }
+    }
+    g_94b3e8_701 = on;
+}
+
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).

@@ -363,6 +363,7 @@ struct CPedAcquaintance {
 class CPedMember_50c {
 public:
     CPedMember_50c(CPed* ped); // 0x6197d0 (unit_617381.cpp)
+    void Func_61a140();        // 0x61a140 (unit_617381.cpp) rotates bones 2, 0x29-0x2b, 0x33-0x35 by +0xc / +0x14 (clamped)
     CPed* m_ped;      // +0x0
     float field_4;    // +0x4
     float field_8;    // +0x8
@@ -618,7 +619,7 @@ public:
     virtual void Vfunc54(); // 0x6f1170
     virtual int Vfunc55(); // 0x6f1180
     virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6f1190
-    virtual void Vfunc57(int a0); // 0x70bff0
+    virtual bool Vfunc57(int a0); // 0x70bff0 (returns al)
     virtual void Vfunc58(int a0); // 0x70c130
     virtual bool Vfunc59(int a0, int a1, int a2); // 0x719df0 (returns al)
     virtual bool Vfunc60(int a0, int a1, int a2); // 0x719e60 (returns al)

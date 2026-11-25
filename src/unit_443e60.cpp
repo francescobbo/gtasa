@@ -667,6 +667,14 @@ bool IsZoneInfoListed_446e80(char* zi) {
     return false;
 }
 
+void Func_585ee0_446f(bool off); // 0x585ee0
+// the zone list emptied
+// 0x446f00
+void Func_446f00() {
+    g_9e2634_446 = 0;
+    Func_585ee0_446f(0);
+}
+
 struct CPool_448 { char* objects; unsigned char* flags; int size; };
 extern CPool_448* gPedPool_448;     // 0xc018a8
 struct CPed_448 { void SetCharCreatedBy(int by); }; // 0x600a80

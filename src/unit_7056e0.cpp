@@ -64,7 +64,10 @@ void CTrain::Vfunc17() {
 void CTrain::Vfunc18() { CVehicle::Vfunc18(); }
 
 // Train track nodes (10 bytes): position * 8 (shorts), distance along the track * 3 (+6), flags (+9)
-struct CTrainNode_705 { short x, y, z; unsigned short dist; char pad_8; char flags; };
+struct CTrainNode_705 {
+    unsigned char Func_706260(); // 0x706260 lighting below the node (cached)
+    short x, y, z; unsigned short dist; unsigned char light; char flags;
+};
 int FileLoad_705(const char* name, char* buf, int size, const char* mode); // 0x548830
 extern char gLineBuf_bfe9b0[];         // 0xbfe9b0
 extern CVector gTrainStations_94b940[6]; // 0x94b940 (filled from tracks.dat)
@@ -153,6 +156,113 @@ void Func_706120(char* train, float v) { train[0x3d0] = (char)(int)v; }
 // 0x7061c0
 bool CTrain::Vfunc45(int a0, int a1) { return true; }
 
+bool ProcessVerticalLine_706(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+                             bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
+// the collision lighting byte of the ground below the node (0x48 when nothing is hit), cached in +8
+// with +9 set
+// 0x706260
+unsigned char CTrainNode_705::Func_706260() {
+    if (flags)
+        return light;
+    CVector p;
+    p.x = (float)(x * 0.125);
+    p.y = (float)(y * 0.125);
+    p.z = (float)(z * 0.125 + 1.0);
+    char colPoint[0x2c];
+    CEntity* e;
+    if (!ProcessVerticalLine_706(&p, -1000.0f, colPoint, &e, 1, 0, 0, 0, 0, 0, 0))
+        return 0x48;
+    light = colPoint[0x25];
+    flags = 1;
+    return light;
+}
+
+extern void* gCTrainVtbl_8bd524[];                // 0x8bd524
+extern char* gModelInfos_706[];                   // 0xb12818
+extern char gHandling_caca24[][0xe0];             // 0xcaca24 vehicle handling records
+extern unsigned gTimeMs_706;                      // 0xc0fd74
+int Func_4cf4a0_706(void* clump, void* out);      // 0x4cf4a0
+struct CVehicleMI_706 {
+    void Func_4d2800(char* c1, char* c2, char* c3, char* c4, int inc); // 0x4d2800 (colours)
+};
+struct CAEVehicleAudio_706 {
+    void Initialise(char* vehicle); // 0x503200
+};
+struct CTrainCtor_706 {
+    char* Ctor_706300(int model, int createdBy);
+    void VehicleCtor_710170(unsigned char createdBy); // 0x710170 CVehicle ctor
+    void VehicleSetModelIndex_710b50(int id);         // 0x710b50 CVehicle::SetModelIndex
+};
+// the train ctor: CVehicle, vehicle type 6, handling, model, colours, physics from the handling and
+// the train state (+0x5b8..)
+// 0x706300
+char* CTrainCtor_706::Ctor_706300(int model, int createdBy) {
+    char* t = (char*)this;
+    VehicleCtor_710170((unsigned char)createdBy);
+    memset(t + 0x5d8, 0, 0x90);
+    *(void***)t = gCTrainVtbl_8bd524;
+    char* mi = gModelInfos_706[model];
+    *(int*)(t + 0x594) = 6;
+    *(int*)(t + 0x590) = 6;
+    char* h = gHandling_caca24[*(unsigned char*)(mi + 0x4a)];
+    *(char**)(t + 0x384) = h;
+    *(int*)(t + 0x38c) = *(int*)(h + 0xd0);
+    VehicleSetModelIndex_710b50(model);
+    memset(t + 0x668, 0, 0x44);
+    Func_4cf4a0_706(*(void**)(t + 0x18), t + 0x668);
+    t[0x612] = 2;
+    *(short*)(t + 0x610) = 0x14;
+    if (*(short*)(t + 0x22) == 0x23a) {
+        *(float*)(t + 0x608) = 1.25f;
+        *(float*)(t + 0x60c) = 0.25f;
+        *(float*)(t + 0x624) = 1.25f;
+    } else {
+        *(float*)(t + 0x608) = -1.2566370964050293f;
+        *(float*)(t + 0x60c) = 0.0f;
+        *(float*)(t + 0x624) = 0.0f;
+    }
+    *(float*)(t + 0x620) = 1.2566370964050293f;
+    *(short*)(t + 0x628) = 0x14;
+    t[0x62a] = 2;
+    t[0x5b8] = t[0x5b8] & 0xd9 | 0x81;
+    t[0x5b9] = t[0x5b9] & 0xfa | 2;
+    t[0x5ca] = 0;
+    t[0x5cb] = (char)(rand() & 3 | t[0x5cb] & 0xf0);
+    t[0x5cb] = (char)(((rand() & 3) + 1) << 4 & 0xf0 | t[0x5cb] & 0xf);
+    *(int*)(t + 0x5cc) = 0;
+    t[0x488] = 5;
+    *(unsigned*)(t + 0x1c) |= 1;
+    *(unsigned*)(t + 0x40) |= 0x20000;
+    *(float*)(t + 0x5a8) = 0.0f;
+    *(float*)(t + 0x5a4) = 0.0f;
+    *(unsigned*)(t + 0x5c4) = gTimeMs_706;
+    *(short*)(t + 0x5c8) = 0;
+    t[0x5c0] = 0;
+    *(int*)(t + 0x5bc) = 0;
+    ((CVehicleMI_706*)mi)->Func_4d2800(t + 0x434, t + 0x435, t + 0x436, t + 0x437, 1);
+    h = *(char**)(t + 0x384);
+    *(float*)(t + 0x8c) = *(float*)(h + 4);
+    *(float*)(t + 0x90) = *(float*)(h + 0xc);
+    *(int*)(t + 0xa4) = *(int*)(h + 0x14);
+    *(int*)(t + 0xa8) = *(int*)(h + 0x18);
+    *(int*)(t + 0xac) = *(int*)(h + 0x1c);
+    *(float*)(t + 0x9c) = 0.05f;
+    *(float*)(t + 0xa0) = *(float*)(h + 0x24);
+    float drag = *(float*)(h + 0x10);
+    if (0.0099999998f < drag)
+        drag = (float)(drag * 0.5 / 1000.0);
+    *(float*)(t + 0x98) = drag;
+    *(unsigned*)(t + 0x1c) |= 0x80000000;
+    *(float*)(t + 0x3c8) = 0.0f;
+    *(unsigned*)(t + 0x40) = *(unsigned*)(t + 0x40) & ~8u | 4;
+    *(int*)(t + 0x5d0) = 0;
+    *(int*)(t + 0x5d4) = 0;
+    t[0x36] = t[0x36] & 7 | 0x30;
+    t[0x3d0] = 0;
+    ((CAEVehicleAudio_706*)(t + 0x138))->Initialise(t);
+    return t;
+}
+
 extern ObjectPool<char[0xa18]>* gVehiclePool_706; // 0xc018ac
 char* FindPlayerVehicle_706(int n, bool b);       // 0x560da0
 void WorldRemove_706(char* e);                    // 0x57c480
@@ -169,6 +279,19 @@ void Func_706ce0() {
             WorldRemove_706(v);
             ((CDeletable_706*)v)->Delete(1);
         }
+    }
+}
+
+// every train other than the player's vehicle loses +0x5b8 bit 5
+// 0x706e20
+void Func_706e20() {
+    for (int i = gVehiclePool_706->size; i != 0;) {
+        i--;
+        char* v = (char*)gVehiclePool_706->GetAt(i);
+        if (!v || *(int*)(v + 0x590) != 6)
+            continue;
+        if (v != FindPlayerVehicle_706(-1, false))
+            v[0x5b8] &= 0xdf;
     }
 }
 
@@ -193,6 +316,56 @@ int FindClosestTrackNode_706e90(CVector p, int* track) {
     return node;
 }
 
+extern float gTrackLen_706[4];       // 0xcb91a0
+float Func_5b5f80_706(unsigned char packed, float scale); // 0x5b5f80
+struct CTrainF_706 { void Func_706f90(); };
+// (behavioural) the train placed on its track (+0x5c0) from its position: on the first segment whose
+// projection falls inside it, within 3 of the line: the distance along the track (+0x5a8, less half the
+// col model length) and the signed speed (+0x5a4, negative against the travel direction bit 6 of
+// +0x5b8); a segment farther away only sets the lighting (+0x12c) from its nodes
+// 0x706f90
+void CTrainF_706::Func_706f90() {
+    char* t = (char*)this;
+    int track = *(unsigned char*)(t + 0x5c0);
+    for (int i = 0; i < gNumTrackNodes_cb91c8[t[0x5c0] & 0xff];) {
+        int next = i + 1;
+        track = *(unsigned char*)(t + 0x5c0);
+        int j = next % gNumTrackNodes_cb91c8[track];
+        CTrainNode_705* n1 = &gTrackNodes_cb91d8[track][i];
+        CTrainNode_705* n2 = &gTrackNodes_cb91d8[track][j];
+        float x1 = (float)(n1->x * 0.125), y1 = (float)(n1->y * 0.125);
+        float x2 = (float)(n2->x * 0.125), y2 = (float)(n2->y * 0.125);
+        CVector pos = *((CPlaceable*)t)->GetPosition();
+        float dx = x2 - x1, dy = y2 - y1;
+        float len = (float)sqrt(dx * dx + dy * dy + 0.0f * 0.0f);
+        float f = ((pos.x - x1) * dx + (pos.y - y1) * dy + 0.0f * 0.0f) / (len * len);
+        if (0.0010000000474974513f < f && f < 1.0010000467300415f) {
+            float cx = dx * f + x1 - pos.x, cy = dy * f + y1 - pos.y, cz = 0.0f * f + 0.0f - 0.0f;
+            float dist = (float)sqrt(cx * cx + cy * cy + cz * cz);
+            if (dist < 3.0f) {
+                float d1 = (float)(n1->dist / 3.0), d2 = (float)(n2->dist / 3.0);
+                float d = (d2 - d1) * f + d1;
+                *(float*)(t + 0x5a8) = d;
+                char* cm = *(char**)(gModelInfos_706[*(short*)(t + 0x22)] + 0x14);
+                d = (float)(d - (*(float*)(cm + 0x10) - *(float*)(cm + 4)) * 0.5);
+                *(float*)(t + 0x5a8) = d;
+                if (0.0f > d)
+                    *(float*)(t + 0x5a8) = d + gTrackLen_706[track];
+                float* ms = (float*)(t + 0x44);
+                float sp = (float)sqrt(ms[1] * ms[1] + ms[0] * ms[0] + ms[2] * ms[2]);
+                *(float*)(t + 0x5a4) = sp;
+                bool fwd = dx * ms[0] + ms[1] * dy + ms[2] * 0.0f > 0.0f;
+                if ((t[0x5b8] >> 6 & 1) == fwd)
+                    *(float*)(t + 0x5a4) = -sp;
+                return;
+            }
+            float l1 = Func_5b5f80_706(n1->Func_706260(), 0.5f);
+            float l2 = Func_5b5f80_706(n2->Func_706260(), 0.5f);
+            *(float*)(t + 0x12c) = (l2 - l1) * f + l1;
+        }
+        i = next;
+    }
+}
 
 extern char gTrain_cb91b9;           // 0xcb91b9
 extern int gTrain_cb91c0;            // 0xcb91c0

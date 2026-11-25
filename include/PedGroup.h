@@ -38,7 +38,7 @@ public:
     void SetLeader(CPed* p);    // 0x617570
     void Process();             // 0x617600 drops dead / far followers
     void RemoveMember(int i);   // 0x613d10
-    void Func_616d30(CPed* p);  // 0x616d30 (removes a follower)
+    __declspec(noinline) void Func_616d30(CPed* p);  // 0x616d30 (removes a follower; kept out of line: 0x617570 calls it)
     CPedGroup* group;  // +0x0
     CPed* members[7];  // +0x4 followers
     CPed* leader;      // +0x20
@@ -87,6 +87,7 @@ public:
     CPedGroup();                    // 0x617db0
     ~CPedGroup();                   // 0x617e00
     bool Func_613910(class CVehicle* v); // 0x613910
+    void Teleport_613630(struct CVector* pos); // 0x613630 the group teleported (unless its event is 0x4d)
     int field_0;                    // +0x0
     char field_4;                   // +0x4
     char pad_5[3];

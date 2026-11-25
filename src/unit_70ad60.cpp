@@ -303,6 +303,54 @@ void CVehicle_70b6::SetDriver_70b6c0(char* ped) {
     ((CPhysForce_70b*)v)->Func_553a40(f, p);
 }
 
+struct CPed_70b9 {
+    bool IsPlayer();                         // 0x5fb9a0
+    char CanPickUpWeapon(int wt, int b);     // 0x6262a0
+    int GiveWeapon(int type, int ammo, int unused); // 0x602450
+    void Func_5fb2f0(int type, int ammo);    // 0x5fb2f0
+    void CleanUpOldReference(CPed_70b9** ref); // 0x568cf0
+};
+char* FindPlayerPed_70b9(int player);        // 0x560ee0
+void SetModelIsDeletable_70b9(int id);       // 0x40a060
+extern char gStreamingLoaded_70b9[][0x14];   // 0x95c8b0: load state per model id
+struct CVehicle_70b9 { void Func_70b9a0(int keepEngine); };
+// the driver (+0x460) gets out: status abandoned, the engine off unless keepEngine or the driver is a
+// player; the player gets the golf club (caddy) or the police car's shotgun (when its flag 0x80 of
+// +0x428 is set) when loaded; the reference is dropped
+// 0x70b9a0
+void CVehicle_70b9::Func_70b9a0(int keepEngine) {
+    char* v = (char*)this;
+    v[0x36] = v[0x36] & 7 | 0x20;
+    CPed_70b9** drv = (CPed_70b9**)(v + 0x460);
+    if (!(char)keepEngine && !(*drv && (*drv)->IsPlayer()))
+        v[0x428] &= 0xef;
+    CPed_70b9* p = *drv;
+    if ((char*)p == FindPlayerPed_70b9(-1)) {
+        int m = *(short*)(v + 0x22);
+        if (m == 0x1c9) {
+            if (gStreamingLoaded_70b9[0x14d][0] == 1) {
+                if (p->CanPickUpWeapon(2, 1))
+                    (*drv)->GiveWeapon(2, 1, 1);
+                SetModelIsDeletable_70b9(0x14d);
+            }
+        } else if ((unsigned)(m - 0x254) <= 3 && gStreamingLoaded_70b9[0x15d][0] == 1) {
+            if (v[0x428] & 0x80) {
+                if (p->CanPickUpWeapon(0x19, 1)) {
+                    (*drv)->GiveWeapon(0x19, 5, 1);
+                    v[0x428] &= 0x7f;
+                } else {
+                    (*drv)->Func_5fb2f0(0x19, 5);
+                    v[0x428] &= 0x7f;
+                }
+            }
+            SetModelIsDeletable_70b9(0x15d);
+        }
+    }
+    if (*drv)
+        (*drv)->CleanUpOldReference(drv);
+    *drv = 0;
+}
+
 
 // the driver (+0x460); without one and with +0x4a4 == 1, one created first
 // 0x70bab0
@@ -404,6 +452,23 @@ void CVehicle_70b3::Func_70c310() {
         return;
     }
     *(unsigned short*)(v + 0x45c) = t - (short)d;
+}
+
+extern int gCount_9e0bd8_70c; // 0x9e0bd8 vehicles with +0x428 bit 0
+struct CVehicleF_70c { void Func_70c480(int on); };
+// +0x428 bit 0 set / cleared, counted in 0x9e0bd8
+// 0x70c480
+void CVehicleF_70c::Func_70c480(int on) {
+    char* v = (char*)this;
+    if ((char)on) {
+        if (!(v[0x428] & 1)) {
+            v[0x428] |= 1;
+            gCount_9e0bd8_70c++;
+        }
+    } else if (v[0x428] & 1) {
+        v[0x428] &= 0xfe;
+        gCount_9e0bd8_70c--;
+    }
 }
 
 struct CVehicleModel_70c { bool Func_70c4c0(); }; // placeholder view of CVehicle
