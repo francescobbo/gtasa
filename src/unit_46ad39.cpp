@@ -1,3 +1,5 @@
+#include "RunningScript.h"
+#include "Task.h"
 #include <stdio.h>
 #include <string.h>
 #include <new>
@@ -127,6 +129,238 @@ static void SetColour_46d(char* p, unsigned char r, unsigned char g, unsigned ch
     p[2] = q[2];
     p[3] = q[3];
 }
+extern int gScriptParams[32];          // 0xabb610
+extern char gScriptSpace[];            // 0xac12d0
+extern int gMissionLocals[];           // 0xac02d0
+extern CRunningScript* gActiveScripts; // 0xb02d98
+extern CRunningScript* gIdleScripts;   // 0xac02cc
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
+CRunningScript* StartNewScript_46af(char* ip); // 0x469cb0
+extern char gMissionActive_abbe2a;     // 0xabbe2a
+extern unsigned gTimeMs_46af;          // 0xc0fd74
+static const unsigned kCases_46af70[100] = { // original case labels (jump table 0x46bb58)
+    0x46afa2, 0x46afb6, 0x46afe3, 0x46b00a, 0x46b048, 0x46b073, 0x46b09f, 0x46b0cb,
+    0x46b0f7, 0x46b123, 0x46b151, 0x46b17c, 0x46b180, 0x46b1ac, 0x46b1c9, 0x46b1f5,
+    0x46b1f9, 0x46b228, 0x46b245, 0x46b274, 0x46b278, 0x46b2a7, 0x46b2c4, 0x46b2c8,
+    0x46b2cc, 0x46b306, 0x46b30a, 0x46b322, 0x46b33a, 0x46b350, 0x46b369, 0x46b36d,
+    0x46b371, 0x46b3a3, 0x46b3d5, 0x46b404, 0x46b41f, 0x46b435, 0x46b449, 0x46b462,
+    0x46b466, 0x46b48a, 0x46b48e, 0x46b4b0, 0x46b4d2, 0x46b4f2, 0x46b512, 0x46b516,
+    0x46b51a, 0x46b53e, 0x46b562, 0x46b584, 0x46b5a6, 0x46b5c6, 0x46b5e6, 0x46b606,
+    0x46b626, 0x46b64a, 0x46b64e, 0x46b66e, 0x46b68e, 0x46bb42, 0x46bb42, 0x46bb42,
+    0x46bb42, 0x46bb42, 0x46b692, 0x46b6b6, 0x46b6da, 0x46b6fa, 0x46b71a, 0x46bb42,
+    0x46bb42, 0x46bb42, 0x46bb42, 0x46bb42, 0x46bb42, 0x46b73a, 0x46b76d, 0x46b7ac,
+    0x46b7ea, 0x46b822, 0x46b84a, 0x46b865, 0x46bb42, 0x46bb42, 0x46bb42, 0x46bb42,
+    0x46b9bc, 0x46b9e4, 0x46b9fd, 0x46ba25, 0x46ba3e, 0x46ba66, 0x46ba7f, 0x46baa7,
+    0x46bac0, 0x46bae8, 0x46bb01, 0x46bb29,
+};
+void  RequestSpecialModel_46b(int id, const char* name, int flags); // 0x40a1a0
+void  LoadAllRequestedModels_46b(bool priorityOnly);                // 0x40fc00
+void  SetupPlayerPed_46b(int idx);                                  // 0x62aca0
+void  DeactivatePlayerPed_46b(int idx);                             // 0x6260a0
+void  ReactivatePlayerPed_46b(int idx);                             // 0x6260c0
+float FindGroundZForCoord_46b(float x, float y);                    // 0x5829f0
+void  ClearSpaceForMissionEntity_46b(float* pos, void* entity);     // 0x48bfe0
+struct CPed_46b {
+    void SetCharCreatedBy(int by);                 // 0x600a80
+    float GetDistanceFromCentreOfMassToBase();     // 0x546c30
+    void SetPosn(float x, float y, float z);       // 0x421d10
+};
+struct CTaskMgr_46b {
+    void SetTask(void* task, int slot, int b);     // 0x6add10
+};
+struct CTaskCtor_46b {
+    void Construct();                              // 0x6b23a0 (player on-foot task)
+};
+extern char gPlayerModelLoaded_95c8b0;             // 0x95c8b0
+extern char gPlayers_46b[2][0x190];                // 0xc100d0
+// commands 0-99: wait, jumps, gosub / return, start / end script, variable assignment, arithmetic
+// and comparisons (V: variable, N: value); written lazily, an unwritten one stops at its original
+// case label
+// 0x46af70
+char CRunningScript::ProcessCommands0To99(int command) {
+    int* v;
+    int* w;
+    float a, c;
+    switch (command) {
+    case 0x53: { // create player (index, x, y, z) -> handle
+        CollectParameters(4);
+        int idx = gScriptParams[0];
+        if (gPlayerModelLoaded_95c8b0 != 1) {
+            RequestSpecialModel_46b(0, "player", 0x1a);
+            LoadAllRequestedModels_46b(true);
+        }
+        SetupPlayerPed_46b(idx);
+        char* info = gPlayers_46b[idx];
+        (*(CPed_46b**)info)->SetCharCreatedBy(2);
+        DeactivatePlayerPed_46b(idx);
+        float x = *(float*)&gScriptParams[1], y = *(float*)&gScriptParams[2], z = *(float*)&gScriptParams[3];
+        if (z <= -100.0)
+            z = FindGroundZForCoord_46b(x, y);
+        z += (*(CPed_46b**)info)->GetDistanceFromCentreOfMassToBase();
+        (*(CPed_46b**)info)->SetPosn(x, y, z);
+        float pos[3] = {x, y, z};
+        ClearSpaceForMissionEntity_46b(pos, *(CPed_46b**)info);
+        ReactivatePlayerPed_46b(idx);
+        gScriptParams[0] = idx;
+        StoreParameters(1);
+        void* t = CTask::operator new(0x1c);
+        if (t)
+            ((CTaskCtor_46b*)t)->Construct();
+        ((CTaskMgr_46b*)(*(char**)(*(char**)info + 0x47c) + 4))->SetTask(t, 4, 0);
+        return 0;
+    }
+    case 0x00: // nop
+        return 0;
+    case 0x01: // wait
+        CollectParameters(1);
+        wakeTime = gTimeMs_46af + gScriptParams[0];
+        return 1;
+    case 0x02: // goto
+        CollectParameters(1);
+        UpdatePC(gScriptParams[0]);
+        return 0;
+    case 0x04: case 0x06: // V = N (int)
+        v = GetPointerToScriptVariable(command == 4 ? 2 : 1);
+        CollectParameters(1);
+        *v = gScriptParams[0];
+        return 0;
+    case 0x05: case 0x07: // V = N (float)
+        v = GetPointerToScriptVariable(command == 5 ? 2 : 1);
+        CollectParameters(1);
+        *(float*)v = *(float*)gScriptParams;
+        return 0;
+    case 0x08: case 0x0a: case 0x0c: case 0x0e: case 0x10: case 0x12: case 0x14: case 0x16: // V op= N (int)
+    case 0x09: case 0x0b: case 0x0d: case 0x0f: case 0x11: case 0x13: case 0x15: case 0x17: { // (float)
+        v = GetPointerToScriptVariable(1);
+        CollectParameters(1);
+        int op = (command - 8) >> 2; // 0 add, 1 sub, 2 mul, 3 div
+        if (command & 1) {
+            float n = *(float*)gScriptParams;
+            float& f = *(float*)v;
+            f = op == 0 ? f + n : op == 1 ? f - n : op == 2 ? f * n : f / n;
+        } else {
+            int n = gScriptParams[0];
+            *v = op == 0 ? *v + n : op == 1 ? *v - n : op == 2 ? *v * n : *v / n;
+        }
+        return 0;
+    }
+    case 0x18: case 0x19: case 0x28: case 0x29: case 0x38: case 0x39: // V > / >= / == N (int)
+        v = GetPointerToScriptVariable(1);
+        CollectParameters(1);
+        UpdateCompareFlag(command < 0x28 ? *v > gScriptParams[0] : command < 0x38 ? *v >= gScriptParams[0] : *v == gScriptParams[0]);
+        return 0;
+    case 0x1a: case 0x1b: case 0x2a: case 0x2b: // N > / >= V (int)
+        CollectParameters(1);
+        v = GetPointerToScriptVariable(1);
+        UpdateCompareFlag(command < 0x28 ? gScriptParams[0] > *v : gScriptParams[0] >= *v);
+        return 0;
+    case 0x1c: case 0x1d: case 0x1e: case 0x1f: case 0x2c: case 0x2d: case 0x2e: case 0x2f:
+    case 0x3a: case 0x3b: case 0x3c: // V > / >= / == V (int)
+        v = GetPointerToScriptVariable(1);
+        w = GetPointerToScriptVariable(1);
+        UpdateCompareFlag(command < 0x2c ? *v > *w : command < 0x3a ? *v >= *w : *v == *w);
+        return 0;
+    case 0x20: case 0x21: case 0x30: case 0x31: case 0x42: case 0x43: // V > / >= / == N (float)
+        v = GetPointerToScriptVariable(1);
+        CollectParameters(1);
+        a = *(float*)v;
+        c = *(float*)gScriptParams;
+        UpdateCompareFlag(command < 0x30 ? a > c : command < 0x42 ? a >= c : a == c);
+        return 0;
+    case 0x22: case 0x23: case 0x32: case 0x33: // N > / >= V (float)
+        CollectParameters(1);
+        v = GetPointerToScriptVariable(1);
+        a = *(float*)gScriptParams;
+        c = *(float*)v;
+        UpdateCompareFlag(command < 0x30 ? a > c : a >= c);
+        return 0;
+    case 0x24: case 0x25: case 0x26: case 0x27: case 0x34: case 0x35: case 0x36: case 0x37:
+    case 0x44: case 0x45: case 0x46: // V > / >= / == V (float)
+        v = GetPointerToScriptVariable(1);
+        w = GetPointerToScriptVariable(1);
+        a = *(float*)v;
+        c = *(float*)w;
+        UpdateCompareFlag(command < 0x34 ? a > c : command < 0x44 ? a >= c : a == c);
+        return 0;
+    case 0x4d: // goto if false
+        CollectParameters(1);
+        if (!condResult)
+            UpdatePC(gScriptParams[0]);
+        return 0;
+    case 0x4e: // terminate this script
+        if (isMission)
+            gMissionActive_abbe2a = 0;
+        RemoveFromList(&gActiveScripts);
+        AddToList(&gIdleScripts);
+        Shutdown();
+        return 1;
+    case 0x4f: { // start new script
+        CollectParameters(1);
+        CRunningScript* s = StartNewScript_46af(gScriptSpace + gScriptParams[0]);
+        ReadParametersForNewScript(s);
+        return 0;
+    }
+    case 0x50: // gosub
+        CollectParameters(1);
+        stack[sp++] = ip;
+        UpdatePC(gScriptParams[0]);
+        return 0;
+    case 0x51: // return
+        sp--;
+        ip = stack[sp];
+        return 0;
+    case 0x52: // (debug, ignored)
+        CollectParameters(6);
+        return 0;
+    case 0x58: case 0x59: case 0x5a: case 0x5b: case 0x5c: case 0x5d: case 0x5e: case 0x5f: // V += V
+    case 0x60: case 0x61: case 0x62: case 0x63: { // V -= V
+        v = GetPointerToScriptVariable(1);
+        w = GetPointerToScriptVariable(1);
+        bool sub = command >= 0x60;
+        if (command & 1)
+            *(float*)v = sub ? *(float*)v - *(float*)w : *(float*)w + *(float*)v;
+        else
+            *v = sub ? *v - *w : *v + *w;
+        return 0;
+    }
+    case 0x03:
+        gta_missing_at(kCases_46af70[command], "ProcessCommands0To99 case");
+    }
+    return -1;
+}
+
+
+void SetTimeOfDay_46d(int hours, int minutes, int seconds); // 0x53b260
+// commands 100-199; written lazily: a command not written yet stops at its original case label
+// 0x46bcf0
+char CRunningScript::ProcessCommands100To199(int command) {
+    static const unsigned kCases_46bcf0[100] = { // original case label of commands 100.. (default 0x46d17d)
+        0x46bd25, 0x46bd4d, 0x46bd77, 0x46bd9f, 0x46bdc9, 0x46bdf4, 0x46be1e, 0x46be49,
+        0x46be73, 0x46be9e, 0x46bec8, 0x46becf, 0x46bef9, 0x46bf26, 0x46bf50, 0x46bf7d,
+        0x46bfa7, 0x46bfab, 0x46bfd5, 0x46bfdc, 0x46c006, 0x46c03a, 0x46c06e, 0x46c09e,
+        0x46c0a9, 0x46c0ad, 0x46c0b8, 0x46c0da, 0x46c0de, 0x46c0fc, 0x46c11d, 0x46c121,
+        0x46c12c, 0x46c143, 0x46c16b, 0x46c182, 0x46c199, 0x46c19d, 0x46c1a1, 0x46c1a5,
+        0x46c1b0, 0x46c1cc, 0x46c1e3, 0x46c1e7, 0x46c1eb, 0x46c207, 0x46c21e, 0x46c23a,
+        0x46c251, 0x46c276, 0x46c27a, 0x46c2ae, 0x46c2e2, 0x46c321, 0x46c345, 0x46c593,
+        0x46d17d, 0x46d17d, 0x46d17d, 0x46d17d, 0x46c5e9, 0x46c672, 0x46d17d, 0x46c6cb,
+        0x46c73e, 0x46c887, 0x46c920, 0x46c98b, 0x46ca93, 0x46cb0c, 0x46cb5a, 0x46cb85,
+        0x46d17d, 0x46cbdf, 0x46cc80, 0x46ccb9, 0x46cd16, 0x46cdd5, 0x46d17d, 0x46d17d,
+        0x46d17d, 0x46d17d, 0x46d17d, 0x46d17d, 0x46d17d, 0x46d17d, 0x46cebb, 0x46cf0b,
+        0x46cf8e, 0x46d17d, 0x46d011, 0x46d02f, 0x46d065, 0x46d09a, 0x46d0db, 0x46bd39,
+        0x46bd39, 0x46d17d, 0x46d17d, 0x46d17d,
+    };
+    switch (command) {
+    case 0xc0: // set time of day
+        CollectParameters(2);
+        SetTimeOfDay_46d((unsigned char)gScriptParams[0], (unsigned char)gScriptParams[1], 0);
+        return 0;
+    }
+    unsigned label = kCases_46bcf0[command - 100];
+    if (label != 0x46d17d)
+        gta_missing_at(label, "ProcessCommands100To199 case");
+    return -1;
+}
+
 // CTheScripts::Init: the script space and running scripts reset, main.scm (or the mission pack's
 // SCR.SCM) loaded, and the script-driven subsystems cleared
 // 0x46dbb0
@@ -343,6 +577,188 @@ loaded:
     if (!gStoredScript_c97e78) {
         void* p = operator new(0xf1c0);
         gStoredScript_c97e78 = p ? (((CStoredScripts_46d*)p)->CStoredScripts_46d::CStoredScripts_46d(), p) : 0;
+    }
+}
+
+struct CScrList_46e {
+    void ProcessA(); // 0x46a690 (on 0xac029c)
+    void ProcessB(); // 0x46a790 (on 0xb08408)
+    void ProcessC(); // 0x46a3a0 (on 0xb081a8)
+};
+struct CRunningScript_46e {
+    char Process();
+    void DoDeathArrestCheck(); // 0x48af80
+    char b[0xe0];
+};
+struct CPedScriptBrain_46e {
+    void Process(int a, int b); // 0x61e440
+};
+struct CPool_46e {
+    char* objects;
+    signed char* flags;
+    int size;
+};
+extern CScrList_46e gScrList_ac029c;  // 0xac029c
+extern CScrList_46e gScrList_b08408;  // 0xb08408
+extern CScrList_46e gScrList_b081a8;  // 0xb081a8
+extern CPool_46e* gPedPool_46e;       // 0xc018a8
+extern char gScriptsOff_abaa48;       // 0xabaa48 (1: scripts not processed)
+extern short gCommandsThisFrame_abc168; // 0xabc168
+extern short gScriptsThisFrame_abc16c;  // 0xabc16c
+extern float gTimeStep_c0fd4c;        // 0xc0fd4c
+extern int  gScriptTimerA_ac0350;     // 0xac0350
+extern int  gScriptTimerB_ac0354;     // 0xac0354
+extern CRunningScript_46e* gActiveScripts_46e; // 0xb02d98
+void Func_486570_46e(); // 0x486570
+void Func_4994b0_46e(); // 0x4994b0
+void Func_472670_46e(); // 0x472670
+void Func_59d660_46e(); // 0x59d660
+bool IsSkipPressed_46e();              // 0x4dfea0
+void ResetCommandState_46e();          // 0x475b50
+extern char gSkipFlag_c35e68;          // 0xc35e68
+extern unsigned gTimeMs_46e;           // 0xc0fd74
+extern char gScriptSpace_46e[];        // 0xac12d0
+// ProcessCommandsNtoN+99 member functions, one per hundred opcodes (data at 0x914bb0)
+typedef char(__thiscall* CommandFn_46e)(CRunningScript_46e* self, int command);
+extern CommandFn_46e gCommandHandlers_914bb0[]; // 0x914bb0
+
+// commands 200-299; written lazily: a command not written yet stops at its original case label
+// 0x46e2f0
+char CRunningScript::ProcessCommands200To299(int command) {
+    static const unsigned kCases_46e2f0[100] = { // original case label of commands 200.. (default 0x46ecd6)
+        0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6,
+        0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46e330, 0x46e3ab,
+        0x46e3dd, 0x46e405, 0x46ecd6, 0x46e55a, 0x46ecd6, 0x46e5ca, 0x46ecd6, 0x46e607,
+        0x46ecd6, 0x46e648, 0x46e691, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6,
+        0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46e6c5, 0x46e6c5, 0x46e6c5, 0x46e6c5,
+        0x46e6c5, 0x46e6c5, 0x46e6d2, 0x46e6d2, 0x46e6d2, 0x46ecd6, 0x46ecd6, 0x46ecd6,
+        0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46e6c5, 0x46e6c5,
+        0x46e6c5, 0x46e6c5, 0x46e6c5, 0x46e6c5, 0x46e6d2, 0x46e6d2, 0x46e6d2, 0x46e6df,
+        0x46e868, 0x46e8c7, 0x46e8f1, 0x46e920, 0x46e396, 0x46e94f, 0x46e97a, 0x46e9a5,
+        0x46e9d1, 0x46e9f8, 0x46ea16, 0x46ecd6, 0x46ea2c, 0x46ecd6, 0x46ecd6, 0x46ea60,
+        0x46ea8a, 0x46eace, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6,
+        0x46ecd6, 0x46ecd6, 0x46eb1c, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6, 0x46ecd6,
+        0x46ecd6, 0x46eb62, 0x46ecd6, 0x46ecd6,
+    };
+    switch (command) {
+    case 0x111: // set wasted / busted check
+        CollectParameters(1);
+        deathArrestCheck = gScriptParams[0] == 1;
+        return 0;
+    }
+    unsigned label = kCases_46e2f0[command - 200];
+    if (label != 0x46ecd6)
+        gta_missing_at(label, "ProcessCommands200To299 case");
+    return -1;
+}
+
+// one script's frame: scene skip (+0xd8 target), wasted / busted check, then commands until one
+// returns true (wait / end of the frame's work)
+// 0x46ee20
+char CRunningScript_46e::Process() {
+    if (*(int*)(b + 0xd8) && IsSkipPressed_46e()) {
+        gSkipFlag_c35e68 = 0;
+        int t = *(int*)(b + 0xd8);
+        *(char**)(b + 0x14) = t < 0 ? *(char**)(b + 0x10) - t : gScriptSpace_46e + t;
+        *(int*)(b + 0xd8) = 0;
+        *(int*)(b + 0xcc) = 0;
+    }
+    if (b[0xc6])
+        DoDeathArrestCheck();
+    if (b[0xdc] && M_(0xabbe29) == 1) {
+        unsigned short& sp = *(unsigned short*)(b + 0x38);
+        while (sp > 1)
+            sp--;
+        if (sp == 1) {
+            sp = 0;
+            *(int*)(b + 0x14) = *(int*)(b + 0x18);
+        }
+    }
+    ResetCommandState_46e();
+    if (gTimeMs_46e < *(unsigned*)(b + 0xcc))
+        return 0;
+    char done;
+    do {
+        gCommandsThisFrame_abc168++;
+        unsigned short op = **(unsigned short**)(b + 0x14);
+        *(char**)(b + 0x14) += 2;
+        b[0xd2] = (char)(op >> 15) & 1; // high bit: NOT the condition result
+        short cmd = op & 0x7fff;
+        done = gCommandHandlers_914bb0[cmd / 100](this, cmd);
+    } while (!done);
+    return 0;
+}
+
+// CTheScripts::Process: per-frame script lists, intro texts / sprites reset, every active script run
+// with its timers advanced, then script brains of peds
+// 0x46ef30
+void ProcessScripts_46ef30() {
+    if (gScriptsOff_abaa48 == 1)
+        return;
+    gCommandsThisFrame_abc168 = 0;
+    gScriptsThisFrame_abc16c = 0;
+    int ms = (int)(gTimeStep_c0fd4c / 50.0 * 1000.0);
+    gScrList_ac029c.ProcessA();
+    gScrList_b08408.ProcessB();
+    gScrList_b081a8.ProcessC();
+    Func_486570_46e();
+    Func_4994b0_46e();
+    Func_472670_46e();
+    if (M_(0xabbe29))
+        M_(0xabbe29)--;
+    if (M_(0xabbe3a)) {
+        for (char* e = gScrH_b08d40; e + 0xa < gScrH_b08d40 + 0x198a; e += 0x44) {
+            char* s = e + 0xa;
+            *(float*)(s - 0xa) = 0.47999998927116394f;
+            *(float*)(s - 6) = 1.1200000047683716f;
+            SetColour_46d(s - 2, 0xe1, 0xe1, 0xe1, 0xff);
+            *(float*)(s + 6) = 182.0f;
+            *(float*)(s + 0xa) = 640.0f;
+            s[0x1a] = 0;
+            *(int*)(s + 2) = 0;
+            SetColour_46d(s + 0xe, 0x80, 0x80, 0x80, 0x80);
+            s[0x12] = 1;
+            SetColour_46d(s + 0x13, 0, 0, 0, 0xff);
+            *(short*)(s + 0x17) = 2;
+            *(float*)(s + 0x22) = 0.0f;
+            s[0x19] = 0;
+            *(float*)(s + 0x26) = 0.0f;
+            *(int*)(s + 0x1e) = 1;
+            *(int*)(s + 0x2a) = 0;
+            *(int*)(s + 0x2e) = 0;
+            *(int*)(s + 0x32) = -1;
+            *(int*)(s + 0x36) = -1;
+        }
+        *(short*)(gScrE_abc4e0 - 8) = 0; // 0xabc4d8
+        for (char* e = gScrI_b0a6c0; e < gScrI_b0a6c0 + 0x1e00; e += 0x3c) {
+            *(int*)e = 0;
+            e[4] = 0;
+        }
+        *(short*)(gScrE_abc4e0 - 0x14) = 0; // 0xabc4cc
+        if (M_(0xabbe3a) == 1)
+            M_(0xabbe3a) = 0;
+    }
+    gScriptTimerA_ac0350 += ms;
+    gScriptTimerB_ac0354 += ms;
+    CRunningScript_46e* s = gActiveScripts_46e;
+    Func_59d660_46e();
+    while (s) {
+        gScriptsThisFrame_abc16c++;
+        CRunningScript_46e* next = *(CRunningScript_46e**)s->b;
+        *(int*)(s->b + 0xbc) += ms;
+        *(int*)(s->b + 0xc0) += ms;
+        s->Process();
+        s = next;
+        if (!s || !s->b[0xc4])
+            break;
+    }
+    Func_59d660_46e();
+    CPool_46e* peds = gPedPool_46e;
+    for (int i = peds->size; i;) {
+        i--;
+        char* p = peds->objects + i * 0x7c4;
+        if (!(peds->flags[i] & 0x80) && p && p[0x484] == 2)
+            (*(CPedScriptBrain_46e**)(p + 0x47c))->Process(0, 0);
     }
 }
 

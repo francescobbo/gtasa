@@ -451,3 +451,19 @@ bool CUnk_5423e0::Func_546c10() {
     }
     return false;
 }
+
+extern char* gModelInfos_546[];            // 0xb12818
+extern char gPedBaseOffsets_cb9340[][0x30]; // 0xcb9340
+struct CEntityH_546 {
+    float GetDistanceFromCentreOfMassToBase();
+    char b[0x500];
+};
+// height of the model's base below its centre of mass (peds with a special offset: the table)
+// 0x546c30
+float CEntityH_546::GetDistanceFromCentreOfMassToBase() {
+    char* e = b;
+    if ((e[0x36] & 7) == 2 && e[0x48b] >= 0)
+        return -*(float*)gPedBaseOffsets_cb9340[(signed char)e[0x48b]];
+    return -*(float*)(*(char**)(gModelInfos_546[*(short*)(e + 0x22)] + 0x14) + 8);
+}
+

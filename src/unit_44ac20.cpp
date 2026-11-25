@@ -226,6 +226,27 @@ int Func_444000() {
     return 0;
 }
 
+struct CCamera_444 {
+    void RestoreWithJumpCut(int a, int b, int c); // 0x518690
+    void Fade(float seconds, short direction);    // 0x5172f0
+};
+extern CCamera_444 gCamera_444;  // 0xbfc448
+extern int gGameLogicState_9e2358; // 0x9e2358
+extern const float gHalf_8a1e20;     // 0x8a1e20 (0.5; a separate constant from the 0.5 at 0x8bae28)
+char* GetPad_444(int i);           // 0x550530
+// leaves the game-logic state (2: restores the camera with a fade-in) unless keep and state 4
+// 0x4441f0
+void ResetGameLogicState_4441f0(char keep) {
+    if (keep && gGameLogicState_9e2358 == 4)
+        return;
+    if (gGameLogicState_9e2358 == 2) {
+        gCamera_444.RestoreWithJumpCut(0, 0, 0);
+        gCamera_444.Fade(gHalf_8a1e20, 1);
+    }
+    gGameLogicState_9e2358 = 0;
+    *(unsigned short*)(GetPad_444(0) + 0x10e) &= 0xfeff;
+}
+
 // 0x444340
 bool Func_444340() {
     if (g_9e2358 == 5) {
@@ -274,6 +295,28 @@ int Func_446950() {
         return 0;
     }
     return 1;
+}
+
+struct CMatrix_449 {
+    void UpdateRwMatrix(float* rw); // 0x5b11d0
+};
+struct CPlaceable_449 {
+    void UpdateRwMatrix(float* rw); // 0x560070
+};
+struct CEntity_449 {
+    void UpdateRW();
+    char b[0x20];
+};
+// the rw frame matrix from the entity's matrix (or placement)
+// 0x449e50
+void CEntity_449::UpdateRW() {
+    if (!*(char**)(b + 0x18))
+        return;
+    float* rw = (float*)(*(char**)(*(char**)(b + 0x18) + 4) + 0x10);
+    if (*(char**)(b + 0x14))
+        (*(CMatrix_449**)(b + 0x14))->UpdateRwMatrix(rw);
+    else
+        ((CPlaceable_449*)(b + 4))->UpdateRwMatrix(rw);
 }
 
 // 0x449ea0

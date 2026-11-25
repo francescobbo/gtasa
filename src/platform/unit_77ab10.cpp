@@ -102,6 +102,24 @@ void Func_77ade0() {
     gp_ca3dc0->field_1c = 0;
 }
 
+struct IUnknown_77a {
+    virtual long __stdcall QueryInterface(void*, void**);
+    virtual unsigned long __stdcall AddRef();
+    virtual unsigned long __stdcall Release();
+};
+struct CAppState_77a {
+    char pad[0x18];
+    IUnknown_77a* com; // +0x18: released here (DirectShow / movie object)
+};
+extern CAppState_77a* gApp_ca3dc0; // 0xca3dc0
+// 0x77ae90
+void ReleaseMovieObject_77ae90() {
+    if (gApp_ca3dc0->com) {
+        gApp_ca3dc0->com->Release();
+        gApp_ca3dc0->com = 0;
+    }
+}
+
 // EnumDevices callback: the first two game controllers become pads 0 and 1 (joystick format,
 // non-exclusive foreground); stops after two.
 // 0x77aec0

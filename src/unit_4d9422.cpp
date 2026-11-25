@@ -320,7 +320,10 @@ int CUnk_4d9422::Func_4dfb60() {
     return 0;
 }
 
-struct CArray32_4df { CArray32_4df(int capacity); char b[0x10]; }; // 0x541bb0
+struct CArray32_4df {
+    CArray32_4df(int capacity); // 0x541bb0
+    char b[0x10];
+};
 extern char g_bd6f3d_4df; // 0xbd6f3d
 extern char g_bd6f3c_4df; // 0xbd6f3c
 extern char g_bd6f3e_4df; // 0xbd6f3e
@@ -346,6 +349,36 @@ void Func_4dfe90() {
         Func_5cc740();
         return;
     }
+}
+
+char* GetPad_4dfe(int i);            // 0x550530
+bool  IsAppActive_4dfe();            // 0x77a100
+extern char  gMouseNewL_c007b8;      // 0xc007b8
+extern char  gMouseOldL_c007cc;      // 0xc007cc
+extern short gKeyNewA_c0076c;        // 0xc0076c
+extern short gKeyOldA_c004fc;        // 0xc004fc
+extern short gKeyNewB_c0078a;        // 0xc0078a
+extern short gKeyOldB_c0051a;        // 0xc0051a
+extern short gKeyNewC_c00588;        // 0xc00588
+extern short gKeyOldC_c00318;        // 0xc00318
+// a "skip" press this frame (pad cross, left mouse, enter / return / space keys), or the window lost focus
+// 0x4dfea0
+bool IsSkipPressed_4dfea0() {
+    char* pad = GetPad_4dfe(0);
+    if (*(short*)(pad + 0x20) && !*(short*)(pad + 0x50))
+        return true;
+    GetPad_4dfe(0);
+    if (gMouseNewL_c007b8 && !gMouseOldL_c007cc)
+        return true;
+    GetPad_4dfe(0);
+    if (gKeyNewA_c0076c && !gKeyOldA_c004fc)
+        return true;
+    if (gKeyNewB_c0078a && !gKeyOldB_c0051a)
+        return true;
+    GetPad_4dfe(0);
+    if (gKeyNewC_c00588 && !gKeyOldC_c00318)
+        return true;
+    return !IsAppActive_4dfe();
 }
 
 // 0x4e0080

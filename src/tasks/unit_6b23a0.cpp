@@ -4,8 +4,21 @@
 
 class CTaskSimplePlayerOnFoot : public CTaskSimple { // vtable 0x8bbbac
 public:
+    CTaskSimplePlayerOnFoot();
     int Vfunc4();
 };
+
+int GetAnimBlockIndex_6b2(const char* name); // 0x4ddac0
+extern unsigned gTimeMs_6b2;                 // 0xc0fd40 (previous frame time)
+// 0x6b23a0
+CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
+    char* b = (char*)this;
+    *(int*)(b + 0x14) = 0;
+    *(int*)(b + 8) = GetAnimBlockIndex_6b2("playidles");
+    *(unsigned*)(b + 0xc) = gTimeMs_6b2;
+    *(int*)(b + 0x10) = 0;
+    *(int*)(b + 0x18) = 0;
+}
 
 // 0x6b2410
 int CTaskSimplePlayerOnFoot::Vfunc4() { return 0; }

@@ -234,6 +234,27 @@ __declspec(noinline) void LoadPedRelations_625510() {
     FileClose_625(f);
 }
 
+// a ped type's acquaintances: 5 relationship masks (respect, like, -, dislike, hate)
+struct CAcquaintance_625 {
+    void SetAsAcquaintance(int how, unsigned bits);
+    unsigned rel[5];
+};
+// sets bits in rel[how] and clears them from the other relationships
+// 0x625800
+void CAcquaintance_625::SetAsAcquaintance(int how, unsigned bits) {
+    if (bits & rel[how])
+        return;
+    rel[how] |= bits;
+    for (int i = 0; i < 5; i++)
+        if (how != i && (bits & rel[i]))
+            rel[i] &= ~bits;
+}
+extern CAcquaintance_625* gPedTypes_c98f80; // 0xc98f80 (0x14 per ped type)
+// 0x625890
+void SetPedRelationship_625890(int how, int pedType, unsigned bits) {
+    gPedTypes_c98f80[pedType].SetAsAcquaintance(how, bits);
+}
+
 // 32 relationship records, cleared, then PED.DAT
 // 0x6258b0
 void InitPedRelations_6258b0() {

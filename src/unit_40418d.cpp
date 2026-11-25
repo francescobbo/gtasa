@@ -95,6 +95,18 @@ int NewLodArray_404810(int n) {
 // 0x404850
 void** GetLodArray_404850(int i) { return gLodArrays_95bb18[i]; }
 
+struct CPedPool_404 {
+    char* AtHandle(int h);
+    char* objects;
+    signed char* flags;
+};
+// 0x4049e0
+char* CPedPool_404::AtHandle(int h) {
+    if (flags[h >> 8] == (char)h)
+        return objects + (h >> 8) * 0x7c4;
+    return 0;
+}
+
 // IPL slot by name (-1 if none)
 // 0x404ba0
 int FindIplSlot_404ba0(const char* name) {
@@ -1411,6 +1423,28 @@ void SetModelIsDeletable_40a060(int id) {
         RemoveModel_408cd0(id);
 }
 
+void SetCollisionRequired_41b250(float* pos, int area); // 0x41b250
+struct CColPool_41b {
+    char* objects;
+    unsigned char* flags;
+};
+extern CColPool_41b* gColPool_41b9;    // 0x9e055c
+void RequestModel_41b(int id, int flags); // 0x408b00
+// requests every collision slot (1..0xfe) marked required that contains pos (110 m margin)
+// 0x41b9c0
+void RequestCollision_41b9c0(float* pos, int area) {
+    SetCollisionRequired_41b250(pos, area);
+    for (int i = 1, o = 0x2c; o < 0x2bd4; i++, o += 0x2c) {
+        CColPool_41b* pool = gColPool_41b9;
+        float* d = (float*)(pool->objects + o);
+        if ((pool->flags[i] & 0x80) || !d || !((char*)d)[0x29])
+            continue;
+        if (d[0] - -110.0 <= pos[0] && pos[0] <= d[2] - 110.0 && d[3] - -110.0 <= pos[1] && pos[1] <= d[1] - 110.0)
+            RequestModel_41b(i + 25000, 0x18);
+        ((char*)d)[0x29] = 0;
+    }
+}
+
 extern char* gModelInfos_40a[20000]; // 0xb12818
 // the same for the model's txd
 // 0x40a0c0
@@ -2374,6 +2408,34 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void RemoveModel_408cd0(int id);              // 0x408cd0
 bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot); // 0x5cf6a0
 bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot); // 0x5483f0
+char* FindPlayerPed_41b(int player);                         // 0x560ee0
+void  ColStoreQuadTreeForAll_41b(float* pos, void (*cb)(void*)); // 0x5685e0
+void  SetIfCollisionIsRequired_41b120(void* def);            // 0x41b120
+void  SetIfCollisionIsRequiredReducedBB_41b1d0(void* def);   // 0x41b1d0
+extern int gColRequestArea_9e0550;                           // 0x9e0550
+extern int gCurrArea_41b;                                    // 0xbffbe4
+// marks the collision slots around pos as required (area -1: the player's)
+// 0x41b250
+void SetCollisionRequired_41b250(float* pos, int area) {
+    void (*cb)(void*);
+    if (area == -1) {
+        char* p = FindPlayerPed_41b(-1);
+        if (!p) {
+            gColRequestArea_9e0550 = gCurrArea_41b;
+            cb = (void (*)(void*))SetIfCollisionIsRequired_41b120;
+            float v[2] = {pos[0], pos[1]};
+            ColStoreQuadTreeForAll_41b(v, cb);
+            return;
+        }
+        area = (unsigned char)p[0x2f];
+    }
+    gColRequestArea_9e0550 = area;
+    cb = area == gCurrArea_41b ? (void (*)(void*))SetIfCollisionIsRequired_41b120
+                               : (void (*)(void*))SetIfCollisionIsRequiredReducedBB_41b1d0;
+    float v[2] = {pos[0], pos[1]};
+    ColStoreQuadTreeForAll_41b(v, cb);
+}
+
 // a streamed .col: the first time it also sets the slot's model id range; marks the slot loaded
 // 0x41b460
 bool LoadCol_41b460(int slot, char* buf, int size) {
@@ -2555,6 +2617,18 @@ void Func_41cac0() {}
 // Empty: a debug printf compiled out (callers pass format strings and arguments).
 // 0x421900
 void Func_421900(const char* fmt, ...) {}
+
+struct CPlaceable_421 {
+    void SetPosn(float x, float y, float z);
+    char b[0x18];
+};
+// 0x421d10
+void CPlaceable_421::SetPosn(float x, float y, float z) {
+    float* p = *(char**)(b + 0x14) ? (float*)(*(char**)(b + 0x14) + 0x30) : (float*)(b + 4);
+    p[0] = x;
+    p[1] = y;
+    p[2] = z;
+}
 
 // Eight global collision models (used by CModelInfo::Initialise 0x4d0a90 for the generic models).
 // 0x899110 target: ??__EgColModel_9e09d0@@YAXXZ

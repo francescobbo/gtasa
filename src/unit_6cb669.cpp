@@ -166,6 +166,15 @@ struct CControls_6cbc50 {
 extern CControls_6cbc50 gControls_6cbc50;  // 0xbfd4e0
 extern char gActionNames_bfd70d[0x3b][0x28]; // 0xbfd70d
 void GxtStrcpy_735c40(const char* src, char* dst); // 0x735c40
+extern char gOnscreenTimers_ca7340[8][0x30]; // 0xca7340 (+0 and +0x28 cleared)
+// 0x6cb870
+void ClearScriptTimers_6cb870() {
+    for (int i = 0; i < 8; i++) {
+        *(int*)gOnscreenTimers_ca7340[i] = 0;
+        *(int*)(gOnscreenTimers_ca7340[i] + 0x28) = 0;
+    }
+}
+
 // copies s into out, replacing each ~1~ with the next number (n0 first)
 // 0x6cb9c0
 void InsertNumbers_6cb9c0(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out) {

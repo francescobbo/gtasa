@@ -88,6 +88,13 @@ Functions that belong to a file another agent owns are written to
 compiles them into the exe (objects `pending_*.obj`) and scans them (and their `.h` files) for
 annotations and `// 0x...` declaration comments; `./match` ignores them. Merge them into the unit file once it is free.
 
+### Partly written functions
+
+A function written lazily (the script command dispatchers `ProcessCommandsNtoN+99`: only the opcodes
+main.scm has executed so far) calls `gta_missing_at(addr, what)` (runtime.c) for a part that is not
+written yet. It logs `MISSING <addr> <what>` like a stub, with `addr` the original address of that
+part (for an opcode: its case label in the original jump table), so `./next` stops there.
+
 ### Temporary shims
 
 `SHIMS` in `build.py` lists original functions replaced by a no-op so a later part of the run can be

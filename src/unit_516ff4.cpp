@@ -381,6 +381,22 @@ void CClass_bfc448::Func_517e30() {
 // 0x518450
 void CUnk_516ff4::Func_518450(CUnk_516ff4* p0) { field_884 = p0->field_0; field_888 = p0->field_4; field_88c = p0->field_8; }
 
+char* FindPlayerPed_518(int player);          // 0x560ee0
+float GetATanOfXY_518(float x, float y);      // 0x54cbd0
+struct CCamera_518 {
+    void SetCameraDirectlyBehindForFollowPed();
+    char b[0x200];
+};
+// 0x518480
+void CCamera_518::SetCameraDirectlyBehindForFollowPed() {
+    b[0x1a] = 1;
+    char* p = FindPlayerPed_518(-1);
+    if (p) {
+        char* m = *(char**)(p + 0x14);
+        *(float*)(b + 0x120) = GetATanOfXY_518(*(float*)(m + 0x10), *(float*)(m + 0x14));
+    }
+}
+
 // 0x518640
 void CUnk_516ff4::Func_518640(CUnk_516ff4* p0, CUnk_516ff4* p1) {
     field_86c = p0->field_0;
@@ -619,6 +635,46 @@ char Func_53ae90(int a0) {
     return 0;
 }
 
+extern unsigned char gClockMonth_bfd4c9;   // 0xbfd4c9
+extern unsigned char gClockDay_bfd4c8;     // 0xbfd4c8
+extern unsigned char gClockHours_bfd4c7;   // 0xbfd4c7
+extern unsigned char gClockMinutes_bfd4c6; // 0xbfd4c6
+extern unsigned short gClockSeconds_bfd4c4; // 0xbfd4c4
+extern unsigned char gClockDayOfWeek_bfd4c3; // 0xbfd4c3
+extern unsigned gClockLastTick_bfd4cc;     // 0xbfd4cc
+extern unsigned gTimeMs_53b;               // 0xc0fd74
+// carries seconds into minutes, hours, days and months
+// 0x53aee0
+void NormaliseGameClock_53aee0() {
+    if (gClockSeconds_bfd4c4 > 0x3b) {
+        unsigned n = gClockSeconds_bfd4c4 / 0x3c;
+        gClockMinutes_bfd4c6 += (char)n;
+        do
+            gClockSeconds_bfd4c4 -= 0x3c;
+        while (--n);
+    }
+    if (gClockMinutes_bfd4c6 > 0x3b) {
+        unsigned n = gClockMinutes_bfd4c6 / 0x3c;
+        gClockHours_bfd4c7 += (char)n;
+        do
+            gClockMinutes_bfd4c6 -= 0x3c;
+        while (--n);
+    }
+    if (gClockHours_bfd4c7 > 0x17) {
+        unsigned n = gClockHours_bfd4c7 / 0x18;
+        gClockDay_bfd4c8 += (char)n;
+        do
+            gClockHours_bfd4c7 -= 0x18;
+        while (--n);
+    }
+    if (gClockDay_bfd4c8 > 0x1f) {
+        gClockMonth_bfd4c9++;
+        gClockDay_bfd4c8 = 1;
+    }
+    if (gClockMonth_bfd4c9 > 0xc)
+        gClockMonth_bfd4c9 = 1;
+}
+
 // 0x53b180
 void Func_53b180() {
     g_bfd4c9 = g_bfd4c2;
@@ -626,6 +682,19 @@ void Func_53b180() {
     g_bfd4c7 = g_bfd4be;
     g_bfd4c6 = g_bfd4bd;
     g_bfd4c4 = g_bfd4c0;
+}
+
+// 0x53b260
+void SetGameClock_53b260(unsigned char hours, unsigned char minutes, char dayOfWeek) {
+    gClockLastTick_bfd4cc = gTimeMs_53b;
+    gClockHours_bfd4c7 = hours;
+    gClockMinutes_bfd4c6 = minutes;
+    if (dayOfWeek) {
+        gClockDay_bfd4c8++;
+        gClockDayOfWeek_bfd4c3 = dayOfWeek;
+    }
+    gClockSeconds_bfd4c4 = 0;
+    NormaliseGameClock_53aee0();
 }
 
 // 0x53bb30

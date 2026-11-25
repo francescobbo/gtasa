@@ -62,6 +62,21 @@ __declspec(noreturn) void __cdecl gta_missing(void *caller)
     ExitProcess(0x4d);
 }
 
+/* Called by game code for a not yet written part of an implemented function (e.g. a script opcode
+   case): reported like a missing function, at the original address of that part. */
+__declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char *what)
+{
+    void **ebp_;
+    char buf[512];
+    __asm mov ebp_, ebp
+    sprintf(buf, "MISSING %08x %s\nCALLER %08x\n", addr, what, (unsigned)_ReturnAddress());
+    out(buf);
+    walk((void **)ebp_[0]);
+    sprintf(buf, "SKIPPED_INITS %d\n", g_skipped);
+    out(buf);
+    ExitProcess(0x4d);
+}
+
 /* Temporary shims (build.py SHIMS): log the first call of each, then the stub returns. */
 void __cdecl gta_shim(Rec *r)
 {

@@ -62,6 +62,40 @@ void CUnk_5fe210::Func_5ff940(int a0, char a1) {
 // 0x600990
 void Func_600990() { g_c018a8->Func_600870(); }
 
+struct CPedIntel_600 {
+    void SetDecisionMaker(int dm);       // 0x61ce70
+    void SetSeeingRange(float r);        // 0x61cf10
+    void SetHearingRange(float r);       // 0x61cf00
+};
+struct CPed_600 {
+    void SetCharCreatedBy(char by);
+    char b[0x7c4];
+};
+// created by (1 random, 2 mission): the decision maker follows (mission peds -1, player types -2)
+// 0x600a80
+void CPed_600::SetCharCreatedBy(char by) {
+    b[0x484] = by;
+    int type = *(int*)(b + 0x598);
+    int dm;
+    if (type == 0 || type == 1)
+        dm = -2;
+    else if (by == 2)
+        dm = -1;
+    else
+        dm = *(signed char*)(*(char**)(b + 0x59c) + 0x32);
+    CPedIntel_600* intel = *(CPedIntel_600**)(b + 0x47c);
+    intel->SetDecisionMaker(dm);
+    if (b[0x484] == 2) {
+        (*(CPedIntel_600**)(b + 0x47c))->SetSeeingRange(30.0f);
+        (*(CPedIntel_600**)(b + 0x47c))->SetHearingRange(30.0f);
+        if (type != 0 && type != 1) {
+            char* in = *(char**)(b + 0x47c);
+            *(int*)(in + 200) = 0;
+            *(int*)(in + 0xc4) = 0;
+        }
+    }
+}
+
 // 0x602910
 int CUnk_5fe210::Func_602910() { field_70c = field_5a0[field_718 * 8 - field_718]; return Func_6025c0(0); }
 

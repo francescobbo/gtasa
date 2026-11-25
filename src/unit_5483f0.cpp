@@ -329,6 +329,25 @@ static void ReadIniValue_54cf20(FILE* f, float* v) {
     if (*v > 3.0f)
         *v = 3.0f;
 }
+// the angle (0..2pi) of the direction (x, y)
+// 0x54cbd0
+float GetATanOfXY_54cbd0(float x, float y) {
+    if (x == 0.0f && y == 0.0f)
+        return 0.0f;
+    float ax = x < 0.0f ? -x : x;
+    float ay = 0.0f <= y ? y : -y;
+    if (ay <= ax) {
+        float t = (float)atan(ay / ax);
+        if (y <= 0.0f)
+            return x <= 0.0f ? (float)(t + 3.1415927410125732) : (float)(6.2831854820251465 - t);
+        return x <= 0.0f ? (float)(3.1415927410125732 - t) : t;
+    }
+    float t = (float)atan(ax / ay);
+    if (y <= 0.0f)
+        return x <= 0.0f ? (float)(4.71238899230957 - t) : (float)(t + 4.71238899230957);
+    return x <= 0.0f ? (float)(t + 1.5707963705062866) : (float)(1.5707963705062866 - t);
+}
+
 // optional gta3.ini in the game folder: two scale factors
 // 0x54cf20
 void Func_54cf20() {
@@ -450,7 +469,10 @@ void Func_7569a0();       // 0x7569a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 void Func_737110();       // 0x737110
 void Func_552d70();       // 0x552d70
-struct CClass_c33938 { void Func_58f1f0(); void Func_5900c0(); }; // 0x58f1f0 0x5900c0
+struct CClass_c33938 {
+    void Func_58f1f0(); // 0x58f1f0
+    void Func_5900c0(); // 0x5900c0
+};
 extern CClass_c33938 gObj_c33938; // 0xc33938: front-end menu manager
 struct CAudioEngine_54eaf0 {
     void Func_513970(); // 0x513970
