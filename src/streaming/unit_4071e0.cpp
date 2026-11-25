@@ -293,6 +293,18 @@ extern int  gCopCars_407[5];              // 0x914080
 extern int  gCopPeds_407[5];              // 0x914094
 extern int  gCurrLevel_407;               // 0xc3099c
 extern char g_9dd09a_407;                 // 0x9dd09a
+// a loaded cop ped model: the current level's, else the first loaded of the first 4; -1 if none
+// 0x407ea0
+int GetLoadedCopPed_407ea0() {
+    int m = gCopPeds_407[gCurrLevel_407];
+    if (gStreamingLoaded_407[m][0] == 1)
+        return m;
+    for (int i = 0; i < 4; i++)
+        if (gStreamingLoaded_407[gCopPeds_407[i]][0] == 1)
+            return gCopPeds_407[i];
+    return -1;
+}
+
 // a cop car model whose car and cop ped are loaded: the 5th pair first (when allowed), then the current
 // level's, then any of the first 5 (4 without the 5th); -1 if none
 // 0x407ef0
@@ -345,6 +357,11 @@ bool IsCarModelNeededInCurrentZone_408080(unsigned model) {
             return true;
     return false;
 }
+
+extern char gSpecialCharInfo_95df58[][0x14]; // 0x95df58: +0 load state (1 loaded)
+// special character slot loaded
+// 0x4081e0
+char Func_4081e0(int slot) { return gSpecialCharInfo_95df58[slot][0] == 1; }
 
 // 0x408200
 void Func_408200() {}
@@ -1498,6 +1515,18 @@ void RemoveAllPedModels_40be70() {
     g_95c808_40be = -1;
     gGangPedsLoaded_95c798 = 0;
     gGangCarsLoaded_95c794 = 0;
+}
+
+// special character model (slot + 0x122) requested
+// 0x40c3c0
+void RequestSpecialChar_40c3c0(int slot, const char* name, int flags) {
+    RequestSpecialModel_40a1a0(slot + 0x122, name, flags);
+}
+
+// special character model (slot + 0x122) released
+// 0x40c440
+void SetSpecialCharDeletable_40c440(int slot) {
+    ClearModelFlag4_40a130(slot + 0x122);
 }
 
 // requests one more car model the current zone may spawn (forced groups first; 0x1a4 / 0x1b6 alternate)

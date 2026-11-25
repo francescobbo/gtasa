@@ -40,6 +40,28 @@ int Func_651510(short a0) {
     return 1;
 }
 
+// CTaskSimpleStandStill ctor (vtable 0x8b8bf4). Behavioural: the original vtable is stored directly
+// so this file emits no vtable of its own.
+struct CTaskSimple_651 {
+    void Construct(); // 0x639a10 (CTaskSimple ctor)
+};
+extern char gTaskSimpleStandStillVtbl_8b8bf4[];      // 0x8b8bf4
+struct CTaskSimpleStandStill_651 { char* Construct(int time, char looped, char a2, float blend); };
+// 0x651550
+char* CTaskSimpleStandStill_651::Construct(int time, char looped, char a2, float blend) {
+    char* b = (char*)this;
+    ((CTaskSimple_651*)b)->Construct();
+    *(int*)(b + 8) = time;
+    *(char**)b = gTaskSimpleStandStillVtbl_8b8bf4;
+    *(int*)(b + 0xc) = 0;
+    *(int*)(b + 0x10) = 0;
+    *(short*)(b + 0x14) = 0;
+    *(float*)(b + 0x1c) = blend;
+    b[0x18] = looped;
+    b[0x19] = a2;
+    return b;
+}
+
 // 0x651590
 int CTaskSimpleStandStill::GetTaskType() { return 203; }
 

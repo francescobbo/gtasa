@@ -345,6 +345,31 @@ class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p) {
     return 0;
 }
 
+// the member (followers and leader, not ped) nearest to ped, its squared distance in *dist (if given)
+struct CPedGroupV_616 { CPed* Func_616970(CPed* ped, float* dist); };
+// 0x616970
+CPed* CPedGroupV_616::Func_616970(CPed* ped, float* dist) {
+    float best = 100000000.0f;
+    CPed* r = 0;
+    CPed** m = ((CPedGroup*)this)->membership.members;
+    for (int n = 8; n; n--, m++) {
+        CPed* q = *m;
+        if (q && q != ped) {
+            CVector* qp = q->m_matrix ? &q->m_matrix->pos : (CVector*)&q->m_placement;
+            CVector* pp = ped->GetPosition();
+            float dx = pp->x - qp->x, dy = pp->y - qp->y, dz = pp->z - qp->z;
+            float d = dx * dx + dy * dy + dz * dz;
+            if (best > d) {
+                best = d;
+                r = q;
+            }
+        }
+    }
+    if (dist)
+        *dist = best;
+    return r;
+}
+
 // every member released: references dropped, a non-player's blip removed, decision maker reset
 // 0x616bd0
 void CPedGroupMembership::Flush() {
@@ -450,6 +475,27 @@ int AddPedGroup() {
     g->intel.Flush();
     g->field_2d0 = 0;
     return i;
+}
+
+// 0x617430
+void RemoveGroup(int i) {
+    if (!gPedGroupActive[i])
+        return;
+    gPedGroupActive[i] = 0;
+    CPedGroup* g = &gPedGroups[i];
+    g->membership.Flush();
+    g->intel.Flush();
+    g->field_2d0 = 0;
+}
+
+// 0x617470
+void RemoveAllFollowers(int i) {
+    if (!gPedGroupActive[i])
+        return;
+    CPedGroupMembership* m = &gPedGroups[i].membership;
+    for (int k = 0; k < 8; k++)
+        if (m->members[k] && k != 7)
+            m->RemoveMember(k);
 }
 
 // 0x6174c0

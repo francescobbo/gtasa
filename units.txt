@@ -178,7 +178,7 @@
 005f1820 005f9b50    231  wip   render/unit_5f1820.cpp  (143 annotated) custom render pipelines (likely several objects); start: low objmap boundary (behaviour agrees); trace: 40 hit, not ours; slice3 bring-up (mostly behavioural)
 005f9b50 005f9c37      3  class CCivilianPed  CCivilianPed [src/entities/CivilianPed.cpp]  (3 annotated); slice3 bring-up (mostly behavioural)
 005f9c37 005f9c50      0  ?     unit_5f9c37
-005f9c50 005fa281      8  class CCopPed  CCopPed
+005f9c50 005fa281      8  class CCopPed  CCopPed [src/entities/CopPed.cpp]  (5 annotated); ctor, Vfunc10 behavioural, dtor + 0x5fa030 MATCH
 005fa281 005fa290      0  ?     unit_5fa281
 005fa290 005fa2e7      2  class CDummyPed  CDummyPed
 005fa2e7 005fa300      0  ?     unit_5fa2e7

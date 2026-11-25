@@ -57,6 +57,26 @@ void* CTaskComplexGoToBoatSteeringWheel::Vfunc8(void* p0) {
 // 0x674d20
 void CUnk_6749a5_1::Func_674d20(char a0) { field_1c = a0; }
 
+// the anim flag for a door (8-11, 18) of the vehicle: the second set (5 / 10) when b and the vehicle
+// is a bike (+0x590 == 9) or its handling (+0x384) has +0xcc bit 9, else 4 / 8 / 1 / 2 / 1; 0 otherwise
+// 0x674d30
+int Func_674d30(CVehicle* veh, int door, bool b) {
+    if (b && (*(int*)((char*)veh + 0x590) == 9 || (*(unsigned*)(*(char**)((char*)veh + 0x384) + 0xcc) >> 9 & 1))) {
+        switch (door) {
+        case 8: case 10: case 18: return 5;
+        case 9: case 11: return 10;
+        }
+        return 0;
+    }
+    switch (door) {
+    case 8: return 4;
+    case 9: return 8;
+    case 10: case 18: return 1;
+    case 11: return 2;
+    }
+    return 0;
+}
+
 // the door is usable: neither 0x94 nor 0x8c (vehicle slots 37 / 35) says otherwise
 // 0x675530
 bool Func_675530(CVehicle* veh, int door) {
@@ -169,6 +189,17 @@ int Func_675900(CVehicle* veh, int door) {
         }
     }
     return -1;
+}
+
+#include "tasks/TaskPlaceholders.h"
+// every anim with flag 0x1000 blended out at once, the ped's idle (group +0x4d4, anim 3) blended in
+// 0x675dc0
+void Func_675dc0(CPed* ped) {
+    for (CUnk_4d8050* a = (CUnk_4d8050*)Func_4e09a0(ped->m_rwObject, 0x1000); a; a = (CUnk_4d8050*)Func_4e0a00(a, 0x1000)) {
+        a->field_2e |= 4;
+        a->field_1c = -1000.0f;
+    }
+    Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, 1000.0f);
 }
 
 // 0x675e30

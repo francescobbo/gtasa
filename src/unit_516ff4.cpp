@@ -296,6 +296,25 @@ CCamElem16_cf4::~CCamElem16_cf4() {}
 // 0x516f00
 CCamera::~CCamera() { m_matrix = 0; }
 
+extern unsigned gTimeMs_517; // 0xc0fd74
+// camera shake: the shake left (+0x12c minus a thousandth per ms since +0x5c, kept in [0, 2]) raised to
+// strength, restarting the timer
+// 0x517000
+void Func_517000(CCamera* cam, float strength) {
+    char* c = (char*)cam;
+    float cur = (float)(*(float*)(c + 0x12c) - (float)(gTimeMs_517 - *(unsigned*)(c + 0x5c)) * 0.0010000000474974513);
+    if (cur < 2.0f) {
+        if (!(0.0f < cur))
+            cur = 0.0f;
+    } else {
+        cur = 2.0f;
+    }
+    if (cur < strength) {
+        *(float*)(c + 0x12c) = strength;
+        *(unsigned*)(c + 0x5c) = gTimeMs_517;
+    }
+}
+
 // 0x5171e0
 void CUnk_516ff4::Func_5171e0() { field_830 = 0; field_834 = 0.0f; field_83a = 1; field_838 = -1; }
 
@@ -589,6 +608,56 @@ struct CPlayerInfo_518 { CEntity_518* ped; char pad[0x190 - 4]; };
 extern CPlayerInfo_518 gPlayers_c100d0_518[];    // 0xc100d0 (0x190-byte records, ped first)
 extern unsigned char gCurrentPlayer_c100bc_518;  // 0xc100bc
 CEntity_518* FindPlayerVehicle_518(int player, bool remote); // 0x560da0
+struct CCamera_518a { void Func_5180a0(); };
+// as 0x518230 for one player: re-targets the camera (+0x958) on the player's vehicle or ped, clears
+// +0x95c and resets the mode state
+// 0x5180a0
+void CCamera_518a::Func_5180a0() {
+    char* this_ = (char*)this;
+    CEntity_518** target = (CEntity_518**)(this_ + 0x958);
+    F(0x140) = 0.0f;
+    W(0x2b) = 1;
+    W(0xc3c) = 1;
+    B(0x31) = 0;
+    D(0xc34) = 30;
+    B(0x33) = 0;
+    B(0x50) = 0;
+    D(0xb0) = 0;
+    if (!FindPlayerVehicle_518(-1, false)) {
+        W(0xc38) = 4;
+        if (*target)
+            (*target)->CleanUpOldReference(target);
+        *target = gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped;
+    } else {
+        W(0xc38) = 0x12;
+        if (*target)
+            (*target)->CleanUpOldReference(target);
+        *target = FindPlayerVehicle_518(-1, false);
+    }
+    (*target)->RegisterReference(target);
+    if (*(int*)((char*)gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped + 0x530) == 0x3b)
+        W(0xc38) = 0x12;
+    int state = *(int*)((char*)gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped + 0x530);
+    if (state == 0x39 || state == 0x35)
+        W(0xc38) = 0x12;
+    if (*(int*)((char*)gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped + 0x530) == 0x3d) {
+        W(0xc38) = 4;
+        if (*target)
+            (*target)->CleanUpOldReference(target);
+        *target = gPlayers_c100d0_518[gCurrentPlayer_c100bc_518].ped;
+        (*target)->RegisterReference(target);
+    }
+    CEntity_518** t2 = (CEntity_518**)(this_ + 0x95c);
+    if (*t2)
+        (*t2)->CleanUpOldReference(t2);
+    *t2 = 0;
+    W(0x41) = 0;
+    F(0x164) = 0.0f;
+    W(0x38) = 0;
+    B(0x32) = 1;
+    B(0x1c) = 1;
+}
+
 struct CCamera_518b { void Func_518230(); };
 // re-targets the camera (+0x958) on the player's vehicle or ped, choosing the mode +0xc38
 // 0x518230
@@ -4343,6 +4412,16 @@ void NormaliseGameClock_53aee0() {
     }
     if (gClockMonth_bfd4c9 > 0xc)
         gClockMonth_bfd4c9 = 1;
+}
+
+// game minutes from the clock until h:m (wrapping past midnight)
+// 0x53afb0
+int GetMinutesToTimeOfDay_53afb0(unsigned char h, unsigned char m) {
+    unsigned now = gClockHours_bfd4c7 * 60 + gClockMinutes_bfd4c6;
+    unsigned t = h * 60 + m;
+    if (t < now)
+        t += 1440;
+    return t - now;
 }
 
 // is the clock hour within [on, off) (wrapping past midnight)

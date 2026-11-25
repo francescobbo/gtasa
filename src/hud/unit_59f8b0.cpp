@@ -109,6 +109,51 @@ int Func_5a0af0(unsigned char type, CVector pos, int unused, unsigned char displ
     return h;
 }
 
+// an entity blip (type, entity handle) in the first free slot, colour 7 for types 1 / 2 else 1;
+// its handle, -1 when all are used
+// 0x5a0b70
+int Func_5a0b70(int type, int entity, int unused, int display, const char* unusedName) {
+    unsigned i = 0;
+    if (gBlips_c36858[0][0x25] & 2) {
+        do {
+            if (i * 0x28 >= 7000)
+                return -1;
+            i++;
+        } while (gBlips_c36858[i][0x25] & 2);
+        if (i >= 175)
+            return -1;
+    }
+    char* b = gBlips_c36858[i];
+    b[0x26] ^= (b[0x26] ^ (char)(type << 2)) & 0x3c;
+    char t = b[0x26];
+    *(int*)b = type == 2 || type == 1 ? 7 : 1;
+    *(float*)(b + 0x18) = 1.0f;
+    b[0x25] = b[0x25] & 0xf3 | 3;
+    *(int*)(b + 4) = entity;
+    b[0x25] &= 0xf;
+    *(short*)(b + 0x1c) = 1;
+    b[0x24] = 0;
+    b[0x26] = (t ^ (char)display) & 3 ^ t;
+    *(int*)(b + 0x20) = 0;
+    unsigned short gen = *(unsigned short*)(b + 0x14);
+    if (gen < 0xfffe)
+        gen++;
+    else
+        gen = 1;
+    *(unsigned short*)(b + 0x14) = gen;
+    return gen << 16 | i;
+}
+
+// blip scale (+0x1c; 1 while 0xc33991 is set)
+// 0x5a0ea0
+void Func_5a0ea0(int handle, int scale) {
+    int i = Func_59f940(handle);
+    if (g_c33991)
+        scale = 1;
+    if (i != -1)
+        *(short*)(gBlips_c36858[i] + 0x1c) = (short)scale;
+}
+
 // 0x5a0f00
 void Func_5a0f00(int handle, unsigned char display) {
     int i = Func_59f940(handle);
@@ -121,6 +166,14 @@ void Func_5a0f50(int handle, char v) {
     int i = Func_59f940(handle);
     if (i != -1)
         gBlips_c36858[i][0x24] = v;
+}
+
+// blip flag +0x25 bit 3
+// 0x5a10a0
+void Func_5a10a0(int handle, char on) {
+    int i = Func_59f940(handle);
+    if (i != -1)
+        gBlips_c36858[i][0x25] ^= (gBlips_c36858[i][0x25] ^ on << 3) & 8;
 }
 
 extern int gRadarTxds_c365f8[12 * 12];   // 0xc365f8: txd slot per radar section (y * 12 + x)
@@ -184,6 +237,21 @@ void Func_5a52d0(unsigned type, int entity) {
             b[0x26] &= 0xc0;
         }
     }
+}
+
+// a blip removed: reset to defaults, its flags to 1 (no longer in use)
+// 0x5a5520
+void Func_5a5520(int handle) {
+    int i = Func_59f940(handle);
+    if (i == -1 || i < 0 || i >= 175)
+        return;
+    char* b = gBlips_c36858[i];
+    *(float*)(b + 0x18) = 1.0f;
+    b[0x26] &= 0xc0;
+    *(short*)(b + 0x1c) = 1;
+    *(int*)(b + 0x20) = 0;
+    b[0x24] = 0;
+    b[0x25] = 1;
 }
 
 extern char gRadarBlips_c3686c[0xaf][0x28]; // 0xc3686c (blip 0x28 each)

@@ -41,6 +41,9 @@ struct CRunningScript {
     int* GetLocalArrayElement(unsigned short base, int index, unsigned char size); // 0x468bc0
     int PeekIntParam();                                   // 0x469150 next parameter as int, ip kept
     void UpdatePC(int target);                            // 0x469e30
+    void SetCharCoordinates(char* ped, struct CVector pos, bool a, bool b); // 0x469e60
+    void Func_469fd0(int pedType, int* model);            // 0x469fd0 cop model kind
+    short GetPadState(unsigned short pad, unsigned short button); // 0x48b040
     void ReadParametersForNewScript(CRunningScript* s);   // 0x469450
     void RemoveFromList(CRunningScript** head);           // 0x469c60
     void AddToList(CRunningScript** head);                // 0x469c90

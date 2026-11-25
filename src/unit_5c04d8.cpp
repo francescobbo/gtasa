@@ -321,7 +321,8 @@ void CUnk_5c04d8::Func_5ca030(FILE* f) {
             if (block > 3)
                 return;
             sscanf(line, "%d", &left);
-            float* a = (float*)operator new(((block == 0 || block == 1 ? left * 4 : left * 10) + 1) * 4);
+            unsigned n = (block == 0 || block == 1 ? left * 4 : left * 10) + 1;
+            float* a = (float*)operator new(n > 0x3fffffff ? 0xffffffff : n * 4); // new[]-style saturating size (0x5ca0f7)
             *slot = (int)a;
             a[0] = (float)left;
             out = (float*)(*slot + 4);

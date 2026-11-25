@@ -132,7 +132,7 @@ static HANDLE g_main;
 /* GTA_DUMP="c33994,d19020" (hex addresses, test only): their dwords are logged as DUMP on a HANG or CRASH */
 static void dump(void)
 {
-    char v[256], buf[64], *t, *ctx;
+    char v[2048], buf[64], *t, *ctx;
     if (!GetEnvironmentVariableA("GTA_DUMP", v, sizeof v))
         return;
     for (t = strtok_s(v, ",", &ctx); t; t = strtok_s(NULL, ",", &ctx)) {

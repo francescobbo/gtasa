@@ -141,6 +141,11 @@ void CUnk_46f3a0_2::Func_46f460(int a0, int a1) { field_10 = a0; field_14 = a1; 
 // 0x46f490
 void CUnk_46f3a0::Func_46f490(char a0) { field_31 = a0; }
 
+void RequestModel_46f(int id, int flags); // 0x408b00
+// streamed script index requested (model id index + 0x6676)
+// 0x46f4b0
+void RequestStreamedScript_46f4b0(int index, int flags) { RequestModel_46f(index + 0x6676, flags); }
+
 // 0x46f500
 int Func_46f500(int a0) { return g_b11b60[a0]; }
 

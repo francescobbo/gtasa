@@ -3,6 +3,8 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include <string.h>
+struct CAnimBlock_639;
 
 class CUnk_639d60 { // placeholder: class unknown (row 0x639d60)
 public:
@@ -15,6 +17,66 @@ public:
 CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
     field_c = (a0 & 1) + (a0 & 1) + ((a0 & 1) + (a0 & 1)) | field_c & 248;
     field_8 = 0;
+}
+
+#include "Placeable.h"
+#include "Event.h"
+#include "tasks/TaskPlaceholders.h"
+#include <math.h>
+void DefaultAnimCB_4db9e0(void* assoc, void* data); // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
+CUnk_639d60* Func_639f60(int a0, CUnk_639d60* p1);  // 0x639f60 finish callback: the task is done
+// 0x639da0
+CTaskSimpleAnim::~CTaskSimpleAnim() {
+    if (field_8) {
+        ((CUnk_4d8050*)field_8)->Func_4d8e10((int)DefaultAnimCB_4db9e0, 0);
+        ((CUnk_4d8050*)field_8)->field_2e |= 4;
+        if (!(field_c & 4)) {
+            CUnk_4d8050* a = (CUnk_4d8050*)field_8;
+            if (0.0f < a->field_18 && 0.0f <= a->field_1c)
+                a->field_1c = -4.0f;
+        }
+        field_8 = 0;
+    }
+}
+
+// b: 2 (urgent) or 1 drop the anim at once; else it is blended out (unless +0xc bit 2) and the
+// task only ends when +0xc bit 2 is set. Kept (bit 1 set) for everything but an event 0x20 (whose
+// task, +0x10, of type 0x191 lets the anim run on)
+// 0x639e50
+bool CTaskSimpleAnim::Vfunc6(void* p, int b, void* e) {
+    CPed* ped = (CPed*)p;
+    CEvent* ev = (CEvent*)e;
+    float blend = -4.0f;
+    if (b == 2) {
+        field_c &= ~4;
+        blend = -1000.0f;
+    } else if (field_c & 2) {
+        if (ev && ev->GetEventType() != 0x20)
+            return false;
+    }
+    CTask* t;
+    if (ev && ev->GetEventType() == 0x20 && (t = *(CTask**)((char*)ev + 0x10)) != 0 && t->GetTaskType() == 0x191) {
+        if (field_8)
+            ((CUnk_4d8050*)field_8)->field_2e |= 4;
+    } else if (field_8) {
+        ((CUnk_4d8050*)field_8)->field_2e |= 4;
+        if (!(field_c & 4)) {
+            CUnk_4d8050* a = (CUnk_4d8050*)field_8;
+            if ((unsigned char)a->field_2e >> 4 & 1)
+                a->field_1c = blend;
+            else
+                Func_4de870(ped->m_rwObject, ped->m_animGroup, 3, -blend);
+        }
+    }
+    if (b == 1 || b == 2 || (field_c & 4)) {
+        if (field_8) {
+            ((CUnk_4d8050*)field_8)->Func_4d8e10((int)DefaultAnimCB_4db9e0, 0);
+            field_c |= 1;
+            field_8 = 0;
+        }
+        return true;
+    }
+    return false;
 }
 
 // 0x639f60
@@ -59,8 +121,63 @@ char* CTaskSimpleRunAnimRaw_639::Ctor_639fd0(int group, int id, float blend, sho
     return b;
 }
 
+CAnimBlock_639* FindAnimBlock_639(const char* name);              // 0x4dda70
+void* GetAnimation_639(const char* name, CAnimBlock_639* b);        // 0x4de4f0
+// 0x63a060
+CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(const char* anim, const char* block, int flags, float blend, int time,
+                                                 bool b1, bool b4, bool b5, bool b2)
+    : CTaskSimpleAnim(b2) {
+    char* q = (char*)this;
+    *(float*)(q + 0x38) = blend;
+    *(int*)(q + 0x40) = time;
+    *(int*)(q + 0x44) = 0;
+    *(int*)(q + 0x48) = 0;
+    *(short*)(q + 0x4c) = 0;
+    *(float*)(q + 0x50) = 0.0f;
+    *(float*)(q + 0x54) = 0.0f;
+    *(float*)(q + 0x58) = 0.0f;
+    *(int*)(q + 0x5c) = flags;
+    field_c = (field_c & 0x8d) | (b5 & 1) << 5 | (b4 & 1) << 4 | (b1 & 1) << 1;
+    strcpy(q + 0x10, anim);
+    strcpy(q + 0x28, block);
+    CAnimBlock_639* b = FindAnimBlock_639(q + 0x28);
+    *(void**)(q + 0x3c) = b ? GetAnimation_639(q + 0x10, b) : 0;
+}
+
 // 0x63a170
 int CTaskSimpleRunNamedAnim::GetTaskType() { return 401; }
+
+struct CEntityAnim_639 { void Func_542480(); };                       // 0x542480 UpdateRpHAnim
+CVector* Func_5b3260_639(CVector* out, CMatrix* m, CVector* v);       // 0x5b3260 rotation only
+// 0x63a1f0
+void CTaskSimpleRunNamedAnim::Func_63a1f0(void* p) {
+    CPed* ped = (CPed*)p;
+    ((CEntityAnim_639*)ped)->Func_542480();
+    *(unsigned*)((char*)ped + 0x1c) |= 0x800000;
+    CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector v;
+    CVector* d = Func_5b3260_639(&v, ped->m_matrix, (CVector*)((char*)this + 0x50));
+    pos->x = d->x + pos->x;
+    pos->y = d->y + pos->y;
+    pos->z = d->z + pos->z;
+    field_c &= ~0x40;
+}
+
+// 0x63a2c0
+CTaskSimpleRunTimedAnim::CTaskSimpleRunTimedAnim(int group, int id, float blend, float delta, int time, short type,
+                                                 const char* name, char flag)
+    : CTaskSimpleAnim(flag) {
+    char* q = (char*)this;
+    *(float*)(q + 0x18) = blend;
+    *(float*)(q + 0x1c) = delta;
+    *(int*)(q + 0x10) = group;
+    *(int*)(q + 0x14) = id;
+    *(int*)(q + 0x20) = time;
+    *(int*)(q + 0x24) = 0;
+    *(int*)(q + 0x28) = 0;
+    *(short*)(q + 0x2c) = 0;
+    *(short*)(q + 0x30) = type;
+}
 
 // 0x63a590
 int CTaskSimplePlayHandSignalAnim::GetTaskType() { return 425; }
@@ -73,3 +190,155 @@ int CTaskComplexPlayHandSignalAnim::GetTaskType() { return 426; }
 
 // 0x63acc0
 void* CTaskComplexPlayHandSignalAnim::Vfunc8(void* p) { return 0; }
+
+// 0x63ae20
+CTask* CTaskSimpleRunAnim::Clone() {
+    char* q = (char*)this;
+    void* m = CTask::operator new(0x20);
+    return m ? (CTask*)((CTaskSimpleRunAnimRaw_639*)m)->Ctor_639f80(*(int*)(q + 0x10), *(int*)(q + 0x14), *(float*)(q + 0x18),
+                                                                     (field_c & 4) >> 2)
+             : 0;
+}
+
+// 0x63aed0
+CTask* CTaskSimpleRunNamedAnim::Clone() {
+    char* q = (char*)this;
+    return new CTaskSimpleRunNamedAnim(q + 0x10, q + 0x28, *(int*)(q + 0x5c), *(float*)(q + 0x38), *(int*)(q + 0x40),
+                                       (field_c & 2) >> 1, (field_c & 0x10) >> 4, (field_c & 0x20) >> 5, (field_c & 4) >> 2);
+}
+
+// the deleting dtor, a raw view like the ctors (no object of the class is built here, so the compiler
+// emits no ??_G of its own)
+struct CTaskSimpleRunAnimDel_639 : CTaskSimpleAnim { CTaskSimpleRunAnimDel_639(); void* Delete_63b260(unsigned flags); };
+// 0x63b260
+void* CTaskSimpleRunAnimDel_639::Delete_63b260(unsigned flags) {
+    this->CTaskSimpleAnim::~CTaskSimpleAnim();
+    if (flags & 1)
+        CTask::operator delete(this);
+    return this;
+}
+
+// the anim (+0x10 group, +0x14 id) blended in unless the clump already runs it; done (+0xc bit 0) by
+// its finish callback (0x639f60)
+// 0x63b290
+bool CTaskSimpleRunAnim::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    char* q = (char*)this;
+    if (field_c & 1)
+        return true;
+    if (!field_8 && !Func_4e07c0(ped->m_rwObject, *(int*)(q + 0x14))) {
+        CUnk_4d8050* a = Func_4de870(ped->m_rwObject, *(int*)(q + 0x10), *(int*)(q + 0x14), *(float*)(q + 0x18));
+        field_8 = (int)a;
+        a->Func_4d8e10((int)Func_639f60, (int)this);
+    }
+    return field_c & 1;
+}
+
+CUnk_4d8050* BlendAnimation_639(void* clump, void* hier, int flags, float blend); // 0x4de620
+void Func_63a180(void* assoc, void* data);                                       // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
+extern unsigned g_c0fd74_639;                                                    // 0xc0fd74 game time (ms)
+// 0x63b300
+void CTaskSimpleRunNamedAnim::Func_63b300(void* p) {
+    CPed* ped = (CPed*)p;
+    char* q = (char*)this;
+    int t = *(int*)(q + 0x40);
+    if (t >= 0) {
+        *(unsigned*)(q + 0x44) = g_c0fd74_639;
+        *(int*)(q + 0x48) = t;
+        q[0x4c] = 1;
+    }
+    if (!(*(int*)(q + 0x5c) & 8))
+        *(int*)(q + 0x5c) |= 4;
+    CUnk_4d8050* a = BlendAnimation_639(ped->m_rwObject, *(void**)(q + 0x3c), *(int*)(q + 0x5c), *(float*)(q + 0x38));
+    field_8 = (int)a;
+    if (field_c & 0x20)
+        a->Func_4d8e10((int)Func_63a180, (int)this);
+    else if ((*(int*)(q + 0x5c) & 8) || (field_c & 0x10))
+        a->Func_4d8e10((int)Func_639f60, (int)this);
+    else
+        a->Func_4d8df0((int)Func_639f60, (int)this);
+    *(short*)(q + 0x60) = ((CUnk_4d8050*)field_8)->field_2c;
+}
+
+// the anim blended in (with the time at +0x20 started) unless the clump already runs it; the time
+// out (+0x2c running, +0x2d restart, +0x24 start, +0x28 duration) aborts it through Vfunc6
+// 0x63b3d0
+bool CTaskSimpleRunTimedAnim::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    char* q = (char*)this;
+    if (field_c & 1)
+        return true;
+    if (q[0x2c]) {
+        if (q[0x2d]) {
+            *(unsigned*)(q + 0x24) = g_c0fd74_639;
+            q[0x2d] = 0;
+        }
+        if (*(unsigned*)(q + 0x28) + *(unsigned*)(q + 0x24) <= g_c0fd74_639)
+            Vfunc6(ped, 0, 0);
+    }
+    if (!field_8 && !Func_4e07c0(ped->m_rwObject, *(int*)(q + 0x14))) {
+        *(unsigned*)(q + 0x24) = g_c0fd74_639;
+        *(int*)(q + 0x28) = *(int*)(q + 0x20);
+        q[0x2c] = 1;
+        CUnk_4d8050* a = Func_4de870(ped->m_rwObject, *(int*)(q + 0x10), *(int*)(q + 0x14), *(float*)(q + 0x18));
+        field_8 = (int)a;
+        a->Func_4d8df0((int)Func_639f60, (int)this);
+    }
+    return field_c & 1;
+}
+
+// 0x63b720 target: ??_GCTaskSimpleRunNamedAnim@@UAEPAXI@Z
+
+CUnk_4d8050* GetAssoc_4e07f0_639(void* clump, int a, void* hier);                // 0x4e07f0 the clump's anim of a hierarchy
+struct CPedBone_639 { void GetBonePosition(CVector* p, int bone, int b); };      // 0x600510
+struct CEventGroup_639 { void RemoveInvalidEvents(bool onlyScript); void Compact(); }; // 0x4b2e60, 0x4b2e00
+struct CTimer_639 { bool IsOutOfTime(); };                                       // 0x422000
+// 0x63b750
+bool CTaskSimpleRunNamedAnim::Vfunc7(void* p) {
+    CPed* ped = (CPed*)p;
+    char* q = (char*)this;
+    if (field_c & 0x40)
+        Func_63a1f0(ped);
+    char c = field_c;
+    if (c & 1) {
+        if (!(c & 0x20)) {
+            CUnk_4d8050* a = GetAssoc_4e07f0_639(ped->m_rwObject, 1, *(void**)(q + 0x3c));
+            CVector bone;
+            bone.x = bone.y = bone.z = 0.0f;
+            ((CPedBone_639*)ped)->GetBonePosition(&bone, 3, 0);
+            if (*(float*)(q + 0x38) > 100.0 && a) {
+                CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+                float dx = pos->x - bone.x, dy = pos->y - bone.y, dz = pos->z - bone.z;
+                if ((float)sqrt(dx * dx + dy * dy + dz * dz) > 1.0f) {
+                    a->field_2e |= 4;
+                    a->field_1c = (float)(*(float*)(q + 0x38) * -1.0);
+                }
+            }
+        }
+        return true;
+    }
+    char* hier = *(char**)(q + 0x3c);
+    if (!hier || !*(int*)(hier + 4))
+        return true;
+    if ((c & 2) && (!(*(int*)(q + 0x5c) & 8) || (*(int*)(q + 0x5c) & 2))) {
+        ((CEventGroup_639*)((char*)ped->m_intelligence + 0x68))->RemoveInvalidEvents(true);
+        ((CEventGroup_639*)((char*)ped->m_intelligence + 0x68))->Compact();
+    }
+    if (q[0x4c] && ((CTimer_639*)(q + 0x44))->IsOutOfTime()) {
+        if (!(*(int*)(q + 0x5c) & 8)) {
+            if (field_8)
+                ((CUnk_4d8050*)field_8)->Func_4d8e10((int)DefaultAnimCB_4db9e0, 0);
+            field_c |= 1;
+            field_8 = 0;
+            return true;
+        }
+        Vfunc6(ped, 0, 0);
+    }
+    if (!field_8) {
+        CUnk_4d8050* a = GetAssoc_4e07f0_639(ped->m_rwObject, 1, *(void**)(q + 0x3c));
+        if (a && *(int*)((char*)a + 0x38))
+            return true;
+        Func_63b300(ped);
+    }
+    return field_c & 1;
+}

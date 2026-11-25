@@ -146,8 +146,31 @@ void Func_7060e0(CUnk_7056e0* p0, float a1) {
     }
 }
 
+// byte +0x3d0 of the train = v (truncated)
+// 0x706120
+void Func_706120(char* train, float v) { train[0x3d0] = (char)(int)v; }
+
 // 0x7061c0
 bool CTrain::Vfunc45(int a0, int a1) { return true; }
+
+extern ObjectPool<char[0xa18]>* gVehiclePool_706; // 0xc018ac
+char* FindPlayerVehicle_706(int n, bool b);       // 0x560da0
+void WorldRemove_706(char* e);                    // 0x57c480
+struct CDeletable_706 { virtual void Delete(int flags); };
+// removes every train (+0x590 == 6) with +0x5b8 bit 5 set, except the player's vehicle
+// 0x706ce0
+void Func_706ce0() {
+    for (int i = gVehiclePool_706->size; i != 0;) {
+        i--;
+        char* v = (char*)gVehiclePool_706->GetAt(i);
+        if (!v || *(int*)(v + 0x590) != 6)
+            continue;
+        if (v != FindPlayerVehicle_706(-1, false) && (v[0x5b8] & 0x20)) {
+            WorldRemove_706(v);
+            ((CDeletable_706*)v)->Delete(1);
+        }
+    }
+}
 
 extern CTrainNode_705* gTrackNodes_cb91d8[4]; // 0xcb91d8
 extern int gNumTrackNodes_cb91c8[4];          // 0xcb91c8
@@ -217,9 +240,103 @@ void RequestModel_707(int id, int flags);         // 0x408b00
 void SetModelIsDeletable_707(int id);             // 0x40a060
 void SetModelTxdIsDeletable_707(int id);          // 0x40a0c0
 int CullZoneAttribs_707(CVector p);               // 0x760270
-void CreateMissionTrain_707(CVector p, bool dir, int config, char** out, bool a, int node, int track, bool b); // 0x7078c0
 struct CTrainS_707 { void Func_705e30(float* maxSpeed); }; // 0x705e30
 struct CDeletable_707 { virtual void Delete(int flags); };
+
+void* VehicleNew_707(unsigned size);                             // 0x71d270
+struct CTrainCtor_707 { char* Ctor_706300(int model, int createdBy); }; // 0x706300
+struct CMatrix_707 { void SetTranslate(float x, float y, float z); };   // 0x5b1390
+struct CTrainF_707 { void Func_706f90(); };                     // 0x706f90
+struct CEntityRef_707 { void RegisterReference(char** ref); };   // 0x568e60
+void WorldAdd_707(char* e);                                      // 0x57c410
+char* Func_631570_707(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
+struct CPedIntel_707 { void Func_61ce70(int a0); };              // 0x61ce70
+extern char* gModelInfos_707[];                                  // 0xb12818
+// a train of config's carriages (models 0x94b528) at track node (nearest to p when node < 0); the first
+// carriage in *out, the last in *last; mission trains (b) keep the given position for the first one
+// 0x7078c0
+void CreateMissionTrain_707(CVector p, bool dir, int config, char** out, char** last, int node, int track, bool b) {
+    if (node < 0)
+        node = FindClosestTrackNode_706e90(p, &track);
+    float dist = (float)(gTrackNodes_cb91d8[track][node].dist / 3.0);
+    char* cars[22];
+    int n = 0;
+    char* prev = 0;
+    for (int* m = gTrainModels_94b528[config]; *m; m++) {
+        void* mem = VehicleNew_707(0x6ac);
+        char* t = mem ? ((CTrainCtor_707*)mem)->Ctor_706300(*m, 4) : 0;
+        ((CMatrix_707*)*(char**)(t + 0x14))->SetTranslate(0.0f, 0.0f, 0.0f);
+        *(float*)(t + 0x5a8) = dist;
+        t[0x428] |= 8;
+        *(short*)(t + 0x5a0) = (short)node;
+        t[0x36] = t[0x36] & 7 | 0x20;
+        t[0x5b8] = (t[0x5b8] & ~0x20 | (b & 1) << 5) & ~0x40 | (dir & 1) << 6;
+        t[0x5c0] = (char)track;
+        if (b)
+            t[0x5b8] &= 0x7f;
+        if (!prev) {
+            if (b) {
+                char* mx = *(char**)(t + 0x14);
+                CVector* pos = mx ? (CVector*)(mx + 0x30) : (CVector*)(t + 4);
+                *pos = p;
+                ((CTrainF_707*)t)->Func_706f90();
+            }
+            *(float*)(t + 0x5ac) = 0.0f;
+        } else {
+            char* col = *(char**)(gModelInfos_707[*(short*)((dir ? t : prev) + 0x22)] + 0x14);
+            float len = *(float*)(col + 0x10) - *(float*)(col + 4);
+            if (dir) {
+                *(float*)(t + 0x5ac) = -len;
+                dist -= len;
+            } else {
+                *(float*)(t + 0x5ac) = len;
+                dist += len;
+            }
+        }
+        cars[n++] = t;
+        if (!prev) {
+            t[0x5b8] |= 8;
+            if (out)
+                *out = t;
+        } else {
+            t[0x5b8] &= ~8;
+            t[0x42a] |= 2;
+            prev[0x5b8] &= ~0x10;
+        }
+        t[0x5b8] |= 0x10;
+        if (last)
+            *last = t;
+        *(char**)(t + 0x5d0) = prev;
+        if (prev)
+            ((CEntityRef_707*)prev)->RegisterReference((char**)(t + 0x5d0));
+        *(char**)(t + 0x5d4) = 0;
+        if (prev) {
+            *(char**)(prev + 0x5d4) = t;
+            ((CEntityRef_707*)t)->RegisterReference((char**)(prev + 0x5d4));
+        }
+        (*(void(__thiscall**)(char*))(*(char**)t + 0x28))(t);
+        prev = t;
+    }
+    for (int i = n - 1; i >= 0; i--) {
+        WorldRemove_707(cars[i]);
+        WorldAdd_707(cars[i]);
+    }
+    char* first = *out;
+    if (*(short*)(first + 0x22) != 0x1c1) {
+        Func_631570_707(first, 1, -1, 0, 0, 0);
+        char* driver;
+        if (*out && (driver = *(char**)(*out + 0x460)) != 0)
+            ((CPedIntel_707*)*(char**)(driver + 0x47c))->Func_61ce70(6);
+    }
+    bool has = false;
+    for (char* c = *out; c; c = *(char**)(c + 0x5d4))
+        if (*(short*)(c + 0x22) == 0x21a) {
+            has = true;
+            break;
+        }
+    for (char* c = *out; c; c = *(char**)(c + 0x5d4))
+        c[0x5b9] = c[0x5b9] & ~4 | has << 2;
+}
 static inline CVector* CamPos_707() { return gCamera_707.m_matrix ? &gCamera_707.m_matrix->pos : (CVector*)&gCamera_707.m_placement; }
 static inline CTrainNode_705* TrainNode_707(int t, int i) { return &gTrackNodes_cb91d8[t][i]; }
 static inline float NodeDist2D_707(int t, int i, const CVector& p) {
@@ -314,7 +431,7 @@ void TrainGeneration_707c20() {
             CVector zero;
             zero.x = zero.y = zero.z = 0.0f;
             char* train;
-            CreateMissionTrain_707(zero, gTrainDir_cb91b8, gTrainConfig_cb91b4, &train, false, node, track, false);
+            CreateMissionTrain_707(zero, gTrainDir_cb91b8, gTrainConfig_cb91b4, &train, 0, node, track, false);
             int n;
             if (gTrainTrack_cb91b0 == 0) {
                 n = rand() % 30 + 15;

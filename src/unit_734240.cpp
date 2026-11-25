@@ -348,6 +348,14 @@ int GxtStrlen_735ce0(const char* s) {
     return n;
 }
 
+// a-z upper-cased in place
+// 0x735d70
+void StrUpper_735d70(char* s) {
+    for (; *s; s++)
+        if ((unsigned char)*s >= 'a' && (unsigned char)*s <= 'z')
+            *s -= 0x20;
+}
+
 // ---- Text rendering. Strings are queued in 0xcd1c58 as runs: a 0x30-byte header (the font state)
 // then the characters, 4-aligned; 0x737150 draws the queue as glyph quads (0xd012a8 vertices,
 // 0xced2a8 indices, flushed by 0x756b20). Fields by offset; names from behaviour.

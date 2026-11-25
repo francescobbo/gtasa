@@ -159,6 +159,28 @@ CTaskComplexLeaveCar::~CTaskComplexLeaveCar() {
         delete field_1c;
 }
 
+int Func_674d30(void* veh, int door, bool b);                // 0x674d30 the anim flags of a door
+struct CVehicleDoorOpen_65f { void Func_70d1c0(int door); }; // 0x70d1c0
+struct CPedP_65f { bool IsPlayer(); };                       // 0x5fb9a0
+// 0x65f210
+void CTaskComplexLeaveCar::Func_65f210(void* ped) {
+    unsigned char d = (unsigned char)Func_674d30((void*)field_c, field_10, true);
+    field_20 = d;
+    ((CVehicleDoorOpen_65f*)field_c)->Func_70d1c0(d);
+    field_21 = 1;
+    (*((unsigned char*)field_c + 0x485))++;
+    CPedP_65f* driver = *(CPedP_65f**)((char*)field_c + 0x460);
+    if (driver && !driver->IsPlayer() && ped == *(void**)((char*)field_c + 0x460) && field_18) {
+        *((char*)field_c + 0x3d0) = 0;
+        *((char*)field_c + 0x3ba) = 0;
+    }
+    if (((CPedP_65f*)ped)->IsPlayer()) {
+        char* v = (char*)field_c;
+        if (ped == *(void**)(v + 0x460))
+            v[0x36] = (v[0x36] & 7) | 0x48;
+    }
+}
+
 // 0x65f2b0
 void CUnk_65e5f0::Func_65f2b0(CUnk_5fe210* p0) { p0->Func_600740(0); }
 
@@ -518,6 +540,17 @@ void CTaskComplexCarDriveMission::Vfunc11() {
         v[0x428] &= ~0x10;
 }
 
+// 0x6606b0
+CTaskComplexDriveToPoint::CTaskComplexDriveToPoint(CReferenced* veh, CVector* target, float speed, int mode, int a,
+                                                   float radius, int style)
+    : CTaskComplexCarDrive(veh, speed, a, style) {
+    char* q = (char*)this;
+    *(CVector*)(q + 0x24) = *target;
+    *(float*)(q + 0x34) = radius;
+    *(int*)(q + 0x30) = mode;
+    q[0x38] = 0;
+}
+
 // 0x660750
 int CTaskComplexDriveToPoint::GetTaskType() { return 710; }
 
@@ -585,8 +618,16 @@ CTask* CTaskComplexCarDrive::Clone() {
 // 0x661a20
 CTask* CTaskComplexCarDriveWander::Clone() { return new CTaskComplexCarDriveWander(field_c, field_18, field_10); }
 
+// 0x661b40
+CTask* CTaskComplexDriveToPoint::Clone() {
+    char* q = (char*)this;
+    return new CTaskComplexDriveToPoint(*(CReferenced**)(q + 0xc), (CVector*)(q + 0x24), *(float*)(q + 0x10),
+                                        *(int*)(q + 0x30), *(int*)(q + 0x14), *(float*)(q + 0x34), *(int*)(q + 0x18));
+}
+
 // 0x661bc0
 CTask* CTaskComplexEnterAnyCarAsDriver::Clone() { return new CTaskComplexEnterAnyCarAsDriver(); }
+
 
 // 0x665280 target: ??_GCTaskComplexLeaveCar@@UAEPAXI@Z
 
@@ -594,3 +635,4 @@ CTask* CTaskComplexEnterAnyCarAsDriver::Clone() { return new CTaskComplexEnterAn
 
 // 0x666e10 target: ??_GCTaskSimpleCarDrive@@UAEPAXI@Z
 // 0x6679a0 target: ??_GCTaskComplexCarDriveWander@@UAEPAXI@Z
+// 0x667a60 target: ??_GCTaskComplexDriveToPoint@@UAEPAXI@Z

@@ -59,7 +59,7 @@ struct CTaskMgrRaw_623 {
     bool Func_6ad9e0(int task);       // 0x6ad9e0
 };
 struct CGroupIntelRaw_623 { int Func_6142f0(CPed* ped); }; // 0x6142f0
-struct CStaticRaw_623 { __declspec(noinline) void Func_624cd0(); void Func_624d10(CEntity* ped, int a1, int a2); }; // 0x624cd0, 0x624d10 (on a g_c98580 record)
+struct CStaticRaw_623 { __declspec(noinline) void Func_624cd0(); void Func_624d10(CEntity* ped, int a1, int a2); void Func_624dc0(CEntity* ped, int command, CTask* task); void Func_624e20(CEntity* ped, int command, CTask* task); }; // 0x624cd0, 0x624d10 (on a g_c98580 record)
 int Func_657d00(CPed* ped);                               // 0x657d00
 struct CPedRaw_623 { bool IsPlayer(); };              // 0x5fb9a0
 extern char gVtblCEventOnFire_8b79c4[];               // 0x8b79c4
@@ -463,7 +463,6 @@ void CIntel18c_623::Func_624510(CPed* pped) {
     }
 }
 
-extern "C" void __cdecl gta_log(const char*); // DEBUG integrator, remove
 // 0x624900
 void CIntel_623::Func_624900() {
     char* intel = (char*)this;
@@ -474,9 +473,7 @@ void CIntel_623::Func_624900() {
         ((CIntelSub_623*)(intel + 0x124))->Func_61bc40(1, ped);
     ((CIntel18c_623*)(intel + 0x18c))->Func_624510(*(CPed**)intel);
     ((CIntelSub_623*)(intel + 0x34))->Func_4cdf00();
-    { char b[160]; unsigned* m = (unsigned*)intel; sprintf(b, "DBG1 intel %p ped %08x prim %08x %08x %08x %08x %08x", intel, m[0], m[1], m[2], m[3], m[4], m[5]); gta_log(b); } // DEBUG integrator, remove
     ((CIntelSub_623*)(intel + 4))->ManageTasks();
-    { char b[160]; unsigned* m = (unsigned*)intel; sprintf(b, "DBG2 intel %p ped %08x prim %08x %08x %08x %08x %08x", intel, m[0], m[1], m[2], m[3], m[4], m[5]); gta_log(b); } // DEBUG integrator, remove
     ped = *(CPed**)intel;
     GetPedSlots_639950()->Update(ped);
     ((CIntelSub_623*)intel)->Func_61e4c0();
@@ -555,6 +552,44 @@ void CStaticRaw_623::Func_624d10(CEntity* ped, int a1, int a2) {
     r->field_10 = 0;
     r->field_0 = a1;
     r->field_4 = a2;
+}
+
+// the record for ped (referenced) with the script command and a brain task (state 5)
+// 0x624dc0
+void CStaticRaw_623::Func_624dc0(CEntity* ped, int command, CTask* task) {
+    CStatic_624cb0* r = (CStatic_624cb0*)this;
+    // 0x624cd0 inlined
+    if (r->field_c)
+        ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
+    r->field_4 = 0;
+    r->field_8 = 0;
+    r->field_10 = 3;
+    r->field_0 = -1;
+    r->field_c = (int)ped;
+    ped->Func_568e60((void**)&r->field_c);
+    r->field_0 = command;
+    r->field_4 = 0;
+    r->field_8 = (int)task;
+    r->field_10 = 5;
+}
+
+// the record for ped (referenced) with the script command and a group task (state 4)
+// 0x624e20
+void CStaticRaw_623::Func_624e20(CEntity* ped, int command, CTask* task) {
+    CStatic_624cb0* r = (CStatic_624cb0*)this;
+    // 0x624cd0 inlined
+    if (r->field_c)
+        ((CEntity*)r->field_c)->CleanUpOldReference((void**)&r->field_c);
+    r->field_4 = 0;
+    r->field_8 = 0;
+    r->field_10 = 3;
+    r->field_0 = -1;
+    r->field_c = (int)ped;
+    ped->Func_568e60((void**)&r->field_c);
+    r->field_0 = command;
+    r->field_4 = 0;
+    r->field_8 = (int)task;
+    r->field_10 = 4;
 }
 
 // 0x624e80

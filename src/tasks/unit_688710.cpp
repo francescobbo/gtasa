@@ -462,6 +462,21 @@ bool CTaskComplexGangJoinRespond::Vfunc6(void* a, int b, void* c) { return true;
 // 0x68a3d0
 int CTaskComplexProstituteSolicit::GetTaskType() { return 1309; }
 
+char* Func_560ee0_68a(int player);                          // 0x560ee0 the player's ped
+struct CIntel_68a { CTask* Func_61d280(int type); };        // 0x61d280
+// the player's +0xa4 ped (via the player data): its event 0x51d (0x61d280) flagged (+0x2c |= 4, +0x2a = 0)
+// 0x68a630
+void Func_68a630() {
+    char* p = *(char**)(*(char**)(Func_560ee0_68a(-1) + 0x480) + 0xa4);
+    if (!p)
+        return;
+    char* e = (char*)((CIntel_68a*)*(char**)(p + 0x47c))->Func_61d280(0x51d);
+    if (!e)
+        return;
+    *(unsigned short*)(e + 0x2c) |= 4;
+    *(short*)(e + 0x2a) = 0;
+}
+
 // 0x68a680
 void CUnk_688710::Func_68a680(char a0) { field_54_b3 = a0; }
 

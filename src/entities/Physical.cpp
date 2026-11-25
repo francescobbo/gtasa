@@ -600,6 +600,20 @@ bool CPhysical::Func_554da0(float damping, float speedLimit, CVector* normal, CV
     return true;
 }
 
+// e taken out of the collided-entity list (+0xbc, count +0xb9), the later ones moved down
+// 0x5551a0
+void CPhysical::Func_5551a0(CEntity* e) {
+    for (short i = 0; i < *((unsigned char*)this + 0xb9);) {
+        if (field_bc[i] == (int)e) {
+            for (short j = i; j < *((unsigned char*)this + 0xb9) - 1; j++)
+                field_bc[j] = field_bc[j + 1];
+            (*((unsigned char*)this + 0xb9))--;
+        } else {
+            i++;
+        }
+    }
+}
+
 // the lighting from the collision (+0x12c) plus a third of the three time-cycle values; outside
 // (not interior) blended by 0x940060 with the two colour sums / 765
 // 0x5556a0
@@ -760,7 +774,7 @@ bool CPhysical::Func_555cd0(CEntity* other, void* colPoint, float* impulse, CVec
         unsigned char t = att->m_typeStatus & 7;
         if (t > 1 && t < 5 && (att->m_typeStatus & 7) != 3) {
             float dummy = 0.0f;
-            Func_5547c0(other, colPoint, &dummy);
+            ((CPhysical*)att)->Func_5547c0(other, colPoint, &dummy); // receiver is the attachment (ecx = [esi+0xfc])
         }
     }
     if (field_40 & 0x10) {
@@ -1149,7 +1163,7 @@ bool CPhysical::Func_5575f0(int x, int y) {
                     shift.y += nrm[1];
                     shift.z += nrm[2] * 0.0f;
                 } else {
-                    if ((m_typeStatus & 7) == 3 && et == 4 && (er[0x40] & 0x20) && fabsf(nrm[2]) > 0.1)
+                    if ((m_typeStatus & 7) == 3 && et == 4 && (er[0x40] & 0x20) && fabsf(nrm[2]) > 0.1f)
                         continue;
                     shift.x += nrm[0];
                     shift.y += nrm[1];

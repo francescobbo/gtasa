@@ -204,7 +204,7 @@ void CVolumeFader::SetVolume(void* buffer, float volume) {
 }
 
 // 0x4faab0
-DWORD WINAPI VolumeFadeThread_4faab0(void* param) {
+DWORD VolumeFadeThread_4faab0(void* param) { // sic: cdecl (plain ret) passed to CreateThread
     CVolumeFader* self = (CVolumeFader*)param;
     while (self->m_bRunning) {
         LONG vol = 0;
@@ -269,7 +269,7 @@ bool CVolumeFader::Initialise() {
         f[i].state = 0;
         f[i].buffer = 0;
     }
-    HANDLE h = CreateThread(0, 0, VolumeFadeThread_4faab0, this, CREATE_SUSPENDED, &m_nThreadId);
+    HANDLE h = CreateThread(0, 0, (LPTHREAD_START_ROUTINE)VolumeFadeThread_4faab0, this, CREATE_SUSPENDED, &m_nThreadId);
     m_hThread = h;
     if (h == INVALID_HANDLE_VALUE) {
         m_bInitialised = 0;

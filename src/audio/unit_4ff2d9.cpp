@@ -355,7 +355,7 @@ extern float gVehSpeedUp_93bf84, gVehSpeedDown_93bf88; // 0x93bf84 0x93bf88
 // the vehicle's (+0x49c) absolute speed into its smoothed copy (+0x964 for type 0, +0x808 for type 9),
 // rising by at most 0x93bf84 and falling by 0x93bf88 per call
 // 0x501890
-void Func_501890(char* vehicle, int type) {
+void __stdcall Func_501890(char* vehicle, int type) { // original: thiscall (this unused), ret 8
     float v = fabsf(*(float*)(vehicle + 0x49c));
     float* p;
     if (type == 0)

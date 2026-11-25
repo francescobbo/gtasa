@@ -119,6 +119,18 @@ int NewLodArray_404810(int n) {
 // 0x404850
 void** GetLodArray_404850(int i) { return gLodArrays_95bb18[i]; }
 
+struct CVehiclePool_404 {
+    char* AtHandle(int h);
+    char* objects;
+    signed char* flags;
+};
+// 0x4049b0
+char* CVehiclePool_404::AtHandle(int h) {
+    if (flags[h >> 8] == (char)h)
+        return objects + (h >> 8) * 0xa18;
+    return 0;
+}
+
 struct CPedPool_404 {
     char* AtHandle(int h);
     char* objects;

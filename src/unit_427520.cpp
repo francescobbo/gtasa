@@ -1155,6 +1155,86 @@ void GenerateOneRandomCar_431fb0() {
     ((CVehicleModelInfo_431*)gModelInfos_431[*(short*)(v + 0x22)])->Func_422310();
 }
 
+float FindGroundZFor2DCoord_434(float x, float y);  // 0x5829f0
+bool  IsBoatModel_434(int id);                       // 0x4cfad0
+void* VehicleNew_434(unsigned size);                 // 0x71d270
+struct CBoatCtor_434 { char* Ctor_6f3a90(int model, int createdBy); }; // 0x6f3a90
+char* CreateVehicleForModel_434(int model, int createdBy); // 0x422640
+struct CEntityB_434 { float GetDistanceFromCentreOfMassToBase(); }; // 0x546c30
+void  ClearSpaceForMissionEntity_434(const CVector* pos, CEntity* e); // 0x48bfe0
+void  Func_4314d0_434(char* v);                      // 0x4314d0
+void  WorldAdd_434(CEntity* e);                      // 0x57c410
+struct CBike_434 { void BikeSetup(); };             // 0x6edb00
+struct CAutomobile_434 { void AutomobileSetup(); }; // 0x6ddb50
+struct CMissionEntities_434 { void Add(int handle, char type); }; // 0x468700
+extern CMissionEntities_434 gMissionEntities_434;    // 0xb081a8
+// a script vehicle of model at pos (z <= -100: on the ground), added to the world; mission cleanup
+// registers it when missionCleanup
+// 0x434170
+char* CreateCar_434170(int model, CVector pos, bool missionCleanup) {
+    char* v;
+    if (IsBoatModel_434(model)) {
+        void* m = VehicleNew_434(0x7e8);
+        v = m ? ((CBoatCtor_434*)m)->Ctor_6f3a90(model, 2) : 0;
+        if (pos.z <= -100.0)
+            pos.z = FindGroundZFor2DCoord_434(pos.x, pos.y);
+        pos.z += ((CEntityB_434*)v)->GetDistanceFromCentreOfMassToBase();
+        ((CPlaceable*)v)->SetPosn(pos.x, pos.y, pos.z);
+        ClearSpaceForMissionEntity_434(&pos, (CEntity*)v);
+        v[0x36] = v[0x36] & 7 | 0x20;
+        v[0x428] = v[0x428] & 0xef | 8;
+        Func_4314d0_434(v);
+        *(float*)(v + 0x3c8) = 20.0f;
+        *(short*)(v + 0x3ba) = 0;
+        v[0x3d0] = 0x14;
+        if (missionCleanup)
+            *(unsigned*)(v + 0x1c) |= 0x40000;
+        v[0x3dc] |= 1;
+        WorldAdd_434((CEntity*)v);
+        if (missionCleanup) {
+            int i = (v - gVehiclePool_42e->objects) / 0xa18;
+            gMissionEntities_434.Add((i << 8) + (unsigned char)gVehiclePool_42e->flags[i], 1);
+        }
+        return v;
+    }
+    v = CreateVehicleForModel_434(model, 2);
+    if (pos.z <= -100.0)
+        pos.z = FindGroundZFor2DCoord_434(pos.x, pos.y);
+    pos.z += ((CEntityB_434*)v)->GetDistanceFromCentreOfMassToBase();
+    ((CPlaceable*)v)->SetPosn(pos.x, pos.y, pos.z);
+    if (!missionCleanup) {
+        int t = *(int*)(v + 0x590);
+        if (t == 0)
+            ((CAutomobile_434*)v)->AutomobileSetup();
+        else if (t == 9)
+            ((CBike_434*)v)->BikeSetup();
+    }
+    if (*(int*)(v + 0x590) == 6)
+        v[0x5b9] |= 1;
+    ClearSpaceForMissionEntity_434(&pos, (CEntity*)v);
+    v[0x428] |= 8;
+    v[0x36] = v[0x36] & 7 | 0x20;
+    Func_4314d0_434(v);
+    v[0x428] &= 0xef;
+    *(float*)(v + 0x3c8) = 13.0f;
+    v[0x42a] |= 2;
+    *(short*)(v + 0x3ba) = 0;
+    v[0x3b9] = 0;
+    v[0x3d0] = 0xd;
+    *(short*)(v + 0x3b7) = 0;
+    if (missionCleanup)
+        *(unsigned*)(v + 0x1c) |= 0x40000;
+    WorldAdd_434((CEntity*)v);
+    if (missionCleanup) {
+        int i = (v - gVehiclePool_42e->objects) / 0xa18;
+        gMissionEntities_434.Add((i << 8) + (unsigned char)gVehiclePool_42e->flags[i], 1);
+    }
+    int st = *(int*)(v + 0x594);
+    if (st != 3 && st != 4 && st != 6)
+        v[0x3dc] |= 1;
+    return v;
+}
+
 extern unsigned gFrameCounter_434;          // 0xc0fd40
 extern char* gKeptCars_9e0bc4[2];           // 0x9e0bc4
 struct CVehicle_434 { char CanBeDeleted(); }; // 0x70b150

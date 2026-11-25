@@ -48,23 +48,31 @@ public:
     CUnk_4d8050* field_14; // +0x14
 };
 
-class CTaskSimpleRunAnim : public CTaskSimple { // vtable 0x8b8318
+class CTaskSimpleAnim : public CTaskSimple { // vtable 0x8b82f0
+public:
+    bool Vfunc6(void* a, int b, void* c); // 0x639e50
+    ~CTaskSimpleAnim();                   // 0x639da0 detaches the anim (+0x8)
+    CTaskSimpleAnim(char);
+    int field_8; // +0x8
+    char field_c; // +0xc
+};
+
+// fields (+0x10 group, +0x14 id, +0x18 blend delta, +0x1c task type) reached through casts
+class CTaskSimpleRunAnim : public CTaskSimpleAnim { // vtable 0x8b8318
 public:
     CTaskSimpleRunAnim(int, int, float, short, const char*, char); // 0x639fd0
     CTaskSimpleRunAnim(int group, int id, float blend, char b); // 0x639f80
-    CTask* Clone();
+    CTask* Clone();         // 0x63ae20
     int GetTaskType();
-    bool Vfunc6(void*, int, void*);
-    bool Vfunc7(void*);
+    bool Vfunc7(void*);     // 0x63b290 starts the anim once, done when it finished (+0xc bit 0)
 };
 
-class CTaskSimpleRunTimedAnim : public CTaskSimple { // vtable 0x8b8368
+class CTaskSimpleRunTimedAnim : public CTaskSimpleAnim { // vtable 0x8b8368
 public:
     CTaskSimpleRunTimedAnim(int, int, float, float, int, short, const char*, char); // 0x63a2c0
     CTask* Clone();
     int GetTaskType();
-    bool Vfunc6(void*, int, void*);
-    bool Vfunc7(void*);
+    bool Vfunc7(void*);     // 0x63b3d0
 };
 
 class CTaskSimpleNone : public CTaskSimple { // vtable 0x8a3650
@@ -81,7 +89,7 @@ class CTaskSimpleAbseil : public CTaskSimpleRunAnim { // vtable 0x8ba568
 public:
     CTaskSimpleAbseil() : CTaskSimpleRunAnim(0, 152, 4.0f, 423, "Abseil", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -112,15 +120,6 @@ public:
     char pad_9[0x3];
     int field_c; // +0xc
     int field_10; // +0x10
-};
-
-class CTaskSimpleAnim : public CTaskSimple { // vtable 0x8b82f0
-public:
-    bool Vfunc6(void* a, int b, void* c); // 0x639e50
-    ~CTaskSimpleAnim() {}
-    CTaskSimpleAnim(char);
-    int field_8; // +0x8
-    char field_c; // +0xc
 };
 
 class CTaskSimpleArrestPed : public CTaskSimple { // vtable 0x8bbc74
@@ -514,11 +513,12 @@ class CTaskSimpleChat : public CTaskSimpleRunTimedAnim { // vtable 0x8b7438
 public:
     CTaskSimpleChat(int a0) : CTaskSimpleRunTimedAnim(0, 12, 4.0f, -4.0f, a0, 416, "Chat", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x18];
+    char pad_10[0x10];
     int field_20; // +0x20
     char pad_24[0xf];
     char field_33; // +0x33
 };
+typedef char CTaskSimpleChat_field_33_check[(size_t)&((CTaskSimpleChat*)0)->field_33 == 0x33 ? 1 : -1];
 
 class CTaskSimpleChoking : public CTaskSimple { // vtable 0x8b864c
 public:
@@ -568,9 +568,10 @@ class CTaskSimpleCower : public CTaskSimpleRunAnim { // vtable 0x8a3968
 public:
     CTaskSimpleCower() : CTaskSimpleRunAnim(0, 143, 4.0f, 412, "Cower", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
+typedef char CTaskSimpleCower_field_1f_check[(size_t)&((CTaskSimpleCower*)0)->field_1f == 0x1f ? 1 : -1];
 
 class CTaskSimpleCreateCarAndGetIn : public CTaskSimple { // vtable 0x8ba134
 public:
@@ -818,7 +819,7 @@ class CTaskSimpleHandsUp : public CTaskSimpleRunTimedAnim { // vtable 0x8a3b5c
 public:
     CTaskSimpleHandsUp(int a0) : CTaskSimpleRunTimedAnim(0, 142, 4.0f, -4.0f, a0, 413, "HandsUp", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x18];
+    char pad_10[0x10];
     int field_20; // +0x20
     char pad_24[0xf];
     char field_33; // +0x33
@@ -828,7 +829,7 @@ class CTaskSimpleHitByGunFromFront : public CTaskSimpleRunAnim { // vtable 0x8b8
 public:
     CTaskSimpleHitByGunFromFront() : CTaskSimpleRunAnim(0, 28, 4.0f, 408, "HitByGunFromFront", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -836,7 +837,7 @@ class CTaskSimpleHitByGunFromLeft : public CTaskSimpleRunAnim { // vtable 0x8b8b
 public:
     CTaskSimpleHitByGunFromLeft() : CTaskSimpleRunAnim(0, 29, 4.0f, 409, "HitByGunFromLeft", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -844,7 +845,7 @@ class CTaskSimpleHitByGunFromRear : public CTaskSimpleRunAnim { // vtable 0x8b8b
 public:
     CTaskSimpleHitByGunFromRear() : CTaskSimpleRunAnim(0, 30, 4.0f, 407, "HitByGunFromRear", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -852,7 +853,7 @@ class CTaskSimpleHitByGunFromRight : public CTaskSimpleRunAnim { // vtable 0x8b8
 public:
     CTaskSimpleHitByGunFromRight() : CTaskSimpleRunAnim(0, 31, 4.0f, 410, "HitByGunFromRight", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -860,7 +861,7 @@ class CTaskSimpleHitFromBack : public CTaskSimpleRunAnim { // vtable 0x8b8a18
 public:
     CTaskSimpleHitFromBack() : CTaskSimpleRunAnim(0, 34, 4.0f, 403, "HitFromBack", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -868,7 +869,7 @@ class CTaskSimpleHitFromBehind : public CTaskSimpleRunAnim { // vtable 0x8ba24c
 public:
     CTaskSimpleHitFromBehind() : CTaskSimpleRunAnim(0, 40, 4.0f, 414, "HitFromBehind", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -876,7 +877,7 @@ class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim { // vtable 0x8b95ac
 public:
     CTaskSimpleHitFromFront() : CTaskSimpleRunAnim(0, 32, 4.0f, 404, "HitFromFront", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -884,7 +885,7 @@ class CTaskSimpleHitFromLeft : public CTaskSimpleRunAnim { // vtable 0x8b8a50
 public:
     CTaskSimpleHitFromLeft() : CTaskSimpleRunAnim(0, 33, 4.0f, 405, "HitFromLeft", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -892,7 +893,7 @@ class CTaskSimpleHitFromRight : public CTaskSimpleRunAnim { // vtable 0x8b8a88
 public:
     CTaskSimpleHitFromRight() : CTaskSimpleRunAnim(0, 35, 4.0f, 406, "HitFromRight", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -913,7 +914,7 @@ class CTaskSimpleHitWall : public CTaskSimpleRunAnim { // vtable 0x8ba288
 public:
     CTaskSimpleHitWall() : CTaskSimpleRunAnim(0, 38, 4.0f, 411, "HitWall", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -1076,7 +1077,7 @@ class CTaskSimpleLookAbout : public CTaskSimpleRunTimedAnim { // vtable 0x8a3a08
 public:
     CTaskSimpleLookAbout(int a0) : CTaskSimpleRunTimedAnim(0, 9, 4.0f, -4.0f, a0, 422, "LookAbout", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x18];
+    char pad_10[0x10];
     int field_20; // +0x20
     char pad_24[0xf];
     char field_33; // +0x33
@@ -1159,7 +1160,17 @@ public:
 class CTaskSimpleRunNamedAnim : public CTaskSimpleAnim { // vtable 0x8b8340
 public:
     int GetTaskType();
+    // +0x10 anim name, +0x28 block name, +0x38 blend, +0x3c anim hierarchy, +0x40 time (-1: none),
+    // +0x44 timer, +0x50 offset, +0x5c anim flags, +0x60 anim id (through casts)
+    CTaskSimpleRunNamedAnim(const char* anim, const char* block, int flags, float blend, int time,
+                            bool b1, bool b4, bool b5, bool b2); // 0x63a060 (+0xc bits 1, 4, 5, 2)
+    CTask* Clone();                // 0x63aed0
+    bool Vfunc7(void* ped);        // 0x63b750
+    void Func_63a1f0(void* ped);   // 0x63a1f0 moves the ped by the offset (+0x50), clears +0xc bit 6
+    void Func_63b300(void* ped);   // 0x63b300 starts the anim
+    char pad_10[0x54];
 };
+typedef char CTaskSimpleRunNamedAnim_size_check[sizeof(CTaskSimpleRunNamedAnim) == 0x64 ? 1 : -1];
 
 class CTaskSimpleSay : public CTaskSimple { // vtable 0x8a3a8c
 public:
@@ -1171,7 +1182,7 @@ class CTaskSimpleScratchHead : public CTaskSimpleRunAnim { // vtable 0x8a399c
 public:
     CTaskSimpleScratchHead() : CTaskSimpleRunAnim(0, 135, 4.0f, 421, "ScratchHead", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 
@@ -1407,7 +1418,7 @@ class CTaskSimpleUseAtm : public CTaskSimpleRunAnim { // vtable 0x8a39d4
 public:
     CTaskSimpleUseAtm() : CTaskSimpleRunAnim(0, 151, 4.0f, 420, "UseAtm", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
-    char pad_8[0x17];
+    char pad_10[0xf];
     char field_1f; // +0x1f
 };
 

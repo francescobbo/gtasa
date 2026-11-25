@@ -1509,6 +1509,19 @@ int CPed::GiveWeapon(int type, int ammo, int unused) {
 #undef W
 }
 
+// 0x602660
+void CPed::Func_602660(int type) { Func_6025c0(GetWeaponInfo_7771e0(type, 1)->slot); }
+
+// all weapons removed: held clump dropped, every slot shut down, the unarmed slot made current
+// 0x602710
+void CPed::Func_602710() {
+    Func_5ff6a0(-1);
+    Func_5fb240();
+    for (int i = 0; i < 13; i++)
+        m_weapons[i].Shutdown();
+    Func_6025c0(GetWeaponInfo_7771e0(0, 1)->slot);
+}
+
 // entering a vehicle (player data +0x34 |= 0x800): a player may keep a drive-by weapon (slot 4 types
 // 0x1c/0x20, 0x1d unless a0 is 1; else with a0 1 the slot 2 one); the others drop the held clump
 // 0x602760

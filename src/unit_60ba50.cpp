@@ -138,17 +138,37 @@ bool CPedAttractorManager_60b::Func_60bb30(CPed* ped, CPedAttractor* a) {
 // a ped's speech audio entity (+0x294) as seen from here
 struct CPedSpeechV_60b {
     char Func_4eede0();   // 0x4eede0
+    void Func_4f06f0(short a); // 0x4f06f0
+    void Func_4eee00();   // 0x4eee00
+    void Func_4f0720(short a); // 0x4f0720
+    void Func_4eee20();   // 0x4eee20
     bool Func_4f1c60();   // 0x4f1c60 the voice has sound 0xa9
 };
 // forwarders on a ped to its speech audio entity (+0x294)
 struct CPedV_60b {
     char Func_60bc70();
+    void Func_60bc80(short a);
+    void Func_60bc90();
+    void Func_60bca0(short a);
+    void Func_60bcb0();
     bool Func_60bcc0();
     char pad[0x294];
     CPedSpeechV_60b speech; // +0x294
 };
 // 0x60bc70
 char CPedV_60b::Func_60bc70() { return speech.Func_4eede0(); }
+
+// 0x60bc80
+void CPedV_60b::Func_60bc80(short a) { speech.Func_4f06f0(a); }
+
+// 0x60bc90
+void CPedV_60b::Func_60bc90() { speech.Func_4eee00(); }
+
+// 0x60bca0
+void CPedV_60b::Func_60bca0(short a) { speech.Func_4f0720(a); }
+
+// 0x60bcb0
+void CPedV_60b::Func_60bcb0() { speech.Func_4eee20(); }
 
 // 0x60bcc0
 bool CPedV_60b::Func_60bcc0() { return speech.Func_4f1c60(); }

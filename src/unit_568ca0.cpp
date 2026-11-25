@@ -2164,6 +2164,23 @@ void LoadStatReactions_570120() {
 
 extern float gStats_c0c5a8_570[0x52]; // 0xc0c5a8
 extern int gIntStats_c0c048[];      // 0xc0c048 (int stats from 0x52 on, indexed by stat id)
+// float stat 64 banded: < 10: 0, < 60: 2, < 160: 3, < 330: 4, < 540: 5, < 800: 6, else 7
+// 0x5701b0
+int Func_5701b0() {
+    float v = gStats_c0c5a8_570[64];
+    if (v < 10.0f)
+        return 0;
+    if (v < 60.0)
+        return 2;
+    if (v < 160.0f)
+        return 3;
+    if (v < 330.0f)
+        return 4;
+    if (v < 540.0f)
+        return 5;
+    return v < 800.0 ? 6 : 7;
+}
+
 extern float gStatTune_9407cc[0x1b]; // 0x9407cc stat-scaling tunables (to 0x940838)
 #define TUNE(a) gStatTune_9407cc[((a) - 0x9407cc) / 4]
 // a multiplier (or value) derived from the player's stats; which = 0..15 picks the formula
@@ -2268,6 +2285,28 @@ float GetStatModifier_570260(int which) {
     }
     return result;
 }
+
+void CheckStatMessages_56fed0(); // 0x56fed0
+// a stat lowered by v > 0 (not below 0); int stat 165 below 0 takes 23 from stat 21
+// 0x570810
+void Func_570810(int stat, float v) {
+    if (!(v > 0.0f))
+        return;
+    unsigned short s = (unsigned short)stat;
+    if (s < 0x52) {
+        float f = gStats_c0c5a8_570[s] - v;
+        gStats_c0c5a8_570[s] = f;
+        gStats_c0c5a8_570[s] = f > 0.0f ? f : 0.0f;
+    } else {
+        gIntStats_c0c048[s] -= (short)(int)v;
+        float f = (float)gIntStats_c0c048[s];
+        gIntStats_c0c048[s] = (int)(f > 0.0f ? f : 0.0f);
+    }
+    if ((unsigned char)s == 0xa5 && 0.0f > (float)gIntStats_c0c048[0xa5])
+        Func_570810(0x15, 23.0f);
+    CheckStatMessages_56fed0();
+}
+
 // stats below 0x52 are floats, the rest ints
 // 0x570900
 void SetStatValue_570900(unsigned short stat, float v) {
@@ -2300,7 +2339,7 @@ void Func_5722b0(unsigned char stat) {
 bool  IsStatCapped_572(unsigned short stat);        // 0x56fd40
 float GetStatValue_572(unsigned short stat);        // 0x56f540
 char* FindPlayerPed_572(int player);                // 0x560ee0
-unsigned long long GetFatAndMuscle_572();           // 0x5701b0 (value, player data in the high dword)
+int   GetFatAndMuscle_572();                        // 0x5701b0
 void  ShowStatChange_572(int how, int stat, float value, float max); // 0x594e20
 // the HUD's "stat increased" message for a changed stat (with the stat's display maximum)
 // 0x572370
@@ -2316,10 +2355,9 @@ void DisplayStatUpdate_572370(int how, unsigned stat, float value) {
         return;
     if (stat == 0x150) {
         if (FindPlayerPed_572(-1)) {
-            FindPlayerPed_572(-1);
-            unsigned long long r = GetFatAndMuscle_572();
-            unsigned v = (unsigned)r;
-            if ((int)*(unsigned char*)((char*)(unsigned)(r >> 32) + 0x43) <= (int)v)
+            char* pd = *(char**)(FindPlayerPed_572(-1) + 0x480); // the original keeps it in edx across the call
+            unsigned v = GetFatAndMuscle_572();
+            if ((int)*(unsigned char*)(pd + 0x43) <= (int)v)
                 v = *(unsigned char*)(*(char**)(FindPlayerPed_572(-1) + 0x480) + 0x43);
             ShowStatChange_572(how, 0x150, value, (float)(int)v);
         }
@@ -2488,6 +2526,18 @@ void IncrementStat_572cd0(unsigned short stat, float v) {
         }
     }
     Func_5722b0((unsigned char)stat);
+    CheckStatMessages_56fed0();
+}
+
+// a stat raised to v (kept when already higher)
+// 0x572f40
+void Func_572f40(unsigned short stat, float v) {
+    float cur = stat < 0x52 ? gStats_c0c5a8_570[stat] : (float)gIntStats_c0c048[stat];
+    float r = v < cur ? cur : v;
+    if (stat < 0x52)
+        gStats_c0c5a8_570[stat] = r;
+    else
+        gIntStats_c0c048[stat] = (short)(int)r;
     CheckStatMessages_56fed0();
 }
 
@@ -2735,6 +2785,9 @@ int CUnk_56061a::Func_576e90(int a0) { return (unsigned)field_94[a0 + a0 * 2] >>
 
 // 0x576eb0
 int CUnk_56061a::Func_576eb0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 15 & 1; }
+
+// 0x576ed0
+int CUnk_56061a::Func_576ed0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 16 & 1; }
 
 // 0x576ef0
 int CUnk_56061a::Func_576ef0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 17 & 1; }

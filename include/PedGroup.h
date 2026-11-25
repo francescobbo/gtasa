@@ -57,8 +57,11 @@ public:
     CTask* Func_614270(CPed* p);    // 0x614270 p's task in the +0xac pairs
     int Func_6142b0(CPed* p);       // 0x6142b0 field_8 of p's +0xac pair (-1)
     void Func_6144b0();             // 0x6144b0
+    void SetScriptCommandTask(CPed* p, CTask* t); // 0x6141a0 a copy of t for p's +0x14c pair (forced)
+    CTask* GetTaskScriptCommand(CPed* p); // 0x6142f0 p's +0x14c task (0)
     void Func_6145e0(CPed* p);      // 0x6145e0 p's default tasks (all when 0) dropped, then reallocated
-    void Func_614370(CPed* p, CTask* t); // 0x614370
+    bool Func_614370(CPed* p, CTask* t); // 0x614370 p's task of t's type deleted (+0x14c, +0xc, else +0xac and default pairs)
+    bool Func_613190(CPed* p, CTask* t, CPedTaskPair* pairs); // 0x613190 p's pair's task of t's type deleted
     bool Func_613240();             // 0x613240 any +0xc or +0xac pair with a ped and a task
     bool Func_613280();             // 0x613280
     class CTaskAllocator* Func_618090(); // 0x618090
@@ -101,4 +104,6 @@ extern char gPedGroupActive[8];      // 0xc96768
 CPedGroup* FindPedGroupOf(CPed* p);  // 0x6139f0
 int GetPedGroupIndex(CPedGroup* g);  // 0x613a50
 bool PedsInSameGroup(CPed* a, CPed* b); // 0x613ac0
+void RemoveGroup(int i);             // 0x617430 an active group flushed and freed
+void RemoveAllFollowers(int i);      // 0x617470 an active group's followers removed
 int AddPedGroup();                   // 0x6173e0 a free group (flushed), -1 when all in use

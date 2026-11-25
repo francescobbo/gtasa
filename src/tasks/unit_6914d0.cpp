@@ -217,6 +217,23 @@ void* CTaskComplexGoToPointAndStandStill::Vfunc10(void* ped) {
     return field_8;
 }
 
+// CTaskComplexGoToPointAndStandStillTimed's ctor as a raw view (the class is not declared yet, so
+// the original vtable is stored by hand)
+struct CGoToStandBase_691 { void Ctor_691820(int moveState, int* pos, float r, float r2, unsigned char a, unsigned char b); }; // 0x691820
+extern char gVtbl_CTaskComplexGoToPointAndStandStillTimed_691[]; // 0x8baf6c
+struct CGoToStandTimedRaw_691 { CGoToStandTimedRaw_691* Ctor_691db0(int moveState, int* pos, float r, float r2, int time); };
+// 0x691db0
+CGoToStandTimedRaw_691* CGoToStandTimedRaw_691::Ctor_691db0(int moveState, int* pos, float r, float r2, int time) {
+    char* q = (char*)this;
+    ((CGoToStandBase_691*)q)->Ctor_691820(moveState, pos, r, r2, 0, 0);
+    *(char**)q = gVtbl_CTaskComplexGoToPointAndStandStillTimed_691;
+    *(int*)(q + 0x28) = time;
+    *(int*)(q + 0x2c) = 0;
+    *(int*)(q + 0x30) = 0;
+    *(short*)(q + 0x34) = 0;
+    return this;
+}
+
 // 0x692050
 int CTaskComplexGoToPointAiming::GetTaskType() { return 924; }
 

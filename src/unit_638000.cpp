@@ -366,7 +366,6 @@ void CPedSlots_639::Remove(CPed* ped) {
     }
 }
 
-extern "C" void __cdecl gta_log(const char*); // DEBUG integrator, remove
 // 0x639840
 void CPedSlots_639::Update(CPed* ped) {
     for (int i = 0; i < 16; i++) {
@@ -377,9 +376,6 @@ void CPedSlots_639::Update(CPed* ped) {
         }
     }
     CTask* t = ((CTaskManager_638*)((char*)ped->m_intelligence + 4))->Func_6ad8d0();
-    { // DEBUG integrator, remove
-        char b[200]; unsigned* m = (unsigned*)((char*)ped->m_intelligence + 4);
-        sprintf(b, "DBG ped %p intel %p prim %08x %08x %08x %08x %08x t %p", ped, ped->m_intelligence, m[0], m[1], m[2], m[3], m[4], t); gta_log(b); }
     if (!t)
         return;
     char a = 0, b = 0;

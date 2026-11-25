@@ -951,6 +951,9 @@ void CWeapon::Reload(CPed* ped) {
         inClip = clip;
 }
 
+// 0x76dcb0
+bool CWeapon::Func_76dcb0() { return *(int*)GetWeaponInfo_76d(type, 1) == 0; }
+
 // 0x76df90
 void CWeapon::Initialise(int t, int ammo, CPed* ped) {
     type = t;

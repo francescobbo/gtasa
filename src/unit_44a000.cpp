@@ -2536,7 +2536,7 @@ float CCarPathLink_451::GetLaneOffset() {
 
 // marks the path node areas (750 m squares from -3000) within r of (x, y)
 // 0x4514f0
-void MarkRegionsForCoors_4514f0(float x, float y, float, float r) {
+void __stdcall MarkRegionsForCoors_4514f0(float x, float y, float, float r) { // original: thiscall member (this unused), ret 0x10
     float t = x - r;
     int x0 = PathAreaD_4514((t - -3000.0) / 750.0);
     t = x + r;

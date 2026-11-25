@@ -28,8 +28,38 @@ void* CTaskComplexUseClosestFreeScriptedAttractor::Vfunc8(void* p) { return 0; }
 // 0x656d40
 void* CTaskComplexUseClosestFreeScriptedAttractor::Vfunc10(void* p) { return field_8; }
 
+// CTaskComplexUseMobilePhone as a raw view (the class declares no slots yet; the original vtable is
+// stored by hand)
+struct CTaskComplexCtor_656 { void Ctor_639a30(); };         // 0x639a30 CTaskComplex ctor
+extern char gVtbl_CTaskComplexUseMobilePhone_656[];          // 0x8b93f0
+struct CUseMobilePhoneRaw_656 {
+    CUseMobilePhoneRaw_656* Ctor_656d50(int time); // 0x656d50
+    void Func_656ee0(void* ped);                   // 0x656ee0 hangs up once (+0x1d): its own slot 6
+};
+// 0x656d50
+CUseMobilePhoneRaw_656* CUseMobilePhoneRaw_656::Ctor_656d50(int time) {
+    char* q = (char*)this;
+    ((CTaskComplexCtor_656*)q)->Ctor_639a30();
+    *(int*)(q + 0xc) = time;
+    *(char**)q = gVtbl_CTaskComplexUseMobilePhone_656;
+    *(int*)(q + 0x10) = 0;
+    *(int*)(q + 0x14) = 0;
+    *(short*)(q + 0x18) = 0;
+    *(short*)(q + 0x1c) = 0;
+    return this;
+}
+
 // 0x656d80
 int CTaskComplexUseMobilePhone::GetTaskType() { return 1600; }
+
+// 0x656ee0
+void CUseMobilePhoneRaw_656::Func_656ee0(void* ped) {
+    char* q = (char*)this;
+    if (q[0x1d])
+        return;
+    q[0x1d] = 1;
+    ((CTask*)this)->Vfunc6(ped, 0, 0);
+}
 
 // 0x6573f0
 CTaskComplexUseGoggles::CTaskComplexUseGoggles() {}
@@ -57,6 +87,39 @@ int CTaskSimpleWaitUntilAreaCodesMatch::GetTaskType() { return 1307; }
 
 // 0x657ae0
 bool CTaskSimpleWaitUntilAreaCodesMatch::Vfunc6(void* p0, int a1, void* p2) { return a1 == 2; }
+
+// the ped's scripted brain task in the 48 x 0x10 table at 0xca6108 ({ped (referenced), .., task}):
+// replaces (deletes) the old one or takes a free entry; none free: the task is deleted, 0
+struct CBrainEntry_657 { CReferenced* ped; int pad[2]; CTask* task; };
+extern CBrainEntry_657 gScriptedBrains_ca6108[48]; // 0xca6108
+// 0x657c60
+int Func_657c60(char* ped, void* t) {
+    CTask* task = (CTask*)t;
+    int freeSlot = -1;
+    for (int i = 0; i < 48; i++) {
+        CReferenced* e = gScriptedBrains_ca6108[i].ped;
+        if (!e && freeSlot == -1)
+            freeSlot = i;
+        if (e == (CReferenced*)ped) {
+            if (gScriptedBrains_ca6108[i].task)
+                delete gScriptedBrains_ca6108[i].task;
+            gScriptedBrains_ca6108[i].task = task;
+            return (int)task;
+        }
+    }
+    if (freeSlot == -1) {
+        if (task)
+            delete task;
+        return 0;
+    }
+    CBrainEntry_657* b = &gScriptedBrains_ca6108[freeSlot];
+    b->ped = (CReferenced*)ped;
+    ((CReferenced*)ped)->AddReference(&b->ped);
+    if (b->task)
+        delete b->task;
+    b->task = task;
+    return (int)task;
+}
 
 // 0x657e50
 int CTaskComplexUseScriptedBrain::GetTaskType() { return 1800; }

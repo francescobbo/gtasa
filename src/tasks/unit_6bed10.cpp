@@ -191,6 +191,14 @@ void* CTaskComplexFacial::Vfunc10(void* p) {
 // 0x6bf420
 int CUnk_6bed10::Func_6bf420(int a0, int a1, int a2, int a3) { field_10 = a0; field_14 = a1; field_18 = a2; field_1c = a3; return a2; }
 
+// a complex task (class unknown) whose 0x12f subtask sets its +0xe
+struct CUnk_6bf440 { void Func_6bf440(); };
+// 0x6bf440
+void CUnk_6bf440::Func_6bf440() {
+    if (((CTaskComplex*)this)->field_8->GetTaskType() == 0x12f)
+        ((char*)this)[0xe] = 1;
+}
+
 // 0x6bf460
 CTaskSimpleAffectSecondaryBehaviour::CTaskSimpleAffectSecondaryBehaviour(char a0, int a1, int a2) { field_8 = a0; field_c = a1; field_10 = a2; }
 

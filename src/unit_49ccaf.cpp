@@ -52,7 +52,7 @@ void Func_706ce0_d17();                // 0x706ce0 (over the vehicle pool)
 void Func_706060_d17(char a0);         // 0x706060
 void Func_7060e0_d17(char* train, float speed); // 0x7060e0
 void Func_706120_d17(char* train, float v);     // 0x706120 byte +0x3d0
-void CreateMissionTrain_d17(CVector_d17 p, bool dir, int config, char** out, bool a, int node, int track, bool b); // 0x7078c0
+void CreateMissionTrain_d17(CVector_d17 p, bool dir, int config, char** out, char** last, int node, int track, bool b); // 0x7078c0
 // commands 1700-1799; written lazily: a command not written yet stops at its original case label
 // 0x49ccb0
 char CRunningScript::ProcessCommands1700To1799(int command) {
@@ -93,7 +93,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         CollectParameters(5);
         CVector_d17 p = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
         char* train;
-        CreateMissionTrain_d17(p, gScriptParams[4] != 0, gScriptParams[0], &train, false, -1, -1, true);
+        CreateMissionTrain_d17(p, gScriptParams[4] != 0, gScriptParams[0], &train, 0, -1, -1, true);
         int i = (train - gVehiclePool_d17->objects) / 0xa18;
         gScriptParams[0] = (i << 8) + gVehiclePool_d17->flags[i];
         StoreParameters(1);

@@ -277,7 +277,7 @@ out:
     Func_508400(state, gas, params);
 }
 
-void Func_501890(char* vehicle, int type); // 0x501890
+void __stdcall Func_501890(char* vehicle, int type); // 0x501890
 void* Func_4e4470_50d(); // 0x4e4470 (the player's vehicle)
 
 // builds the per-frame params block and runs the sounds of the vehicle's audio type (+0x80)

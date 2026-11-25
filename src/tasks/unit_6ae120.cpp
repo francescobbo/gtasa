@@ -64,6 +64,73 @@ void* CTaskComplexPartner::Vfunc9(void* p) {
     return m ? (void*)new (m) CStandStillInit_6ae(50, 0, 0, 8.0f) : 0;
 }
 
+struct CTaskMgr_6b0 { CTask* FindTaskByType(int type); }; // 0x6ad8f0
+#include <math.h>
+// the two meeting points (out1 for this ped, out2 for the partner): field_3c of the way from the ped to
+// the partner, pushed apart (at most 11 tries, else field_5c set) until both are at least 0.7 away
+// 0x6ae300
+void CTaskComplexPartner::Func_6ae300(CPed* ped, CVector* out1, CVector* out2) {
+    char* q = (char*)this;
+    CVector pp = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
+    CPed* partner = *(CPed**)(q + 0x38);
+    CVector qp = *(partner->m_matrix ? &partner->m_matrix->pos : (CVector*)&partner->m_placement);
+    CVector dir;
+    dir.x = qp.x - pp.x;
+    dir.y = qp.y - pp.y;
+    dir.z = qp.z - pp.z;
+    float f = field_3c;
+    CVector mid;
+    mid.x = pp.x + dir.x * f;
+    mid.y = pp.y + dir.y * f;
+    mid.z = pp.z + dir.z * f;
+    dir.Normalise();
+    if (GetTaskType() != 0x4b4) {
+        bool done = false;
+        int i = 0;
+        do {
+            if (i > 10) {
+                q[0x5c] = 1;
+                return;
+            }
+            bool moved = false;
+            float dx = mid.x - pp.x, dy = mid.y - pp.y;
+            float len = (float)sqrt(dx * dx + dy * dy);
+            if (len < 0.7f) {
+                moved = true;
+                float t = (float)(0.75 - len);
+                mid.x += dir.x * t;
+                mid.y += dir.y * t;
+                mid.z += dir.z * t;
+            }
+            dx = mid.x - qp.x;
+            dy = mid.y - qp.y;
+            len = (float)sqrt(dx * dx + dy * dy);
+            if (len < 0.7f) {
+                float t = (float)(0.75 - len);
+                mid.x -= dir.x * t;
+                mid.y -= dir.y * t;
+                mid.z -= dir.z * t;
+            } else if (!moved)
+                done = true;
+            i++;
+        } while (!done);
+    }
+    float hx = (float)(dir.x * 0.5), hy = (float)(dir.y * 0.5), hz = (float)(dir.z * 0.5);
+    out1->x = mid.x - hx;
+    out1->y = mid.y - hy;
+    out1->z = mid.z - hz;
+    out2->x = mid.x + hx;
+    out2->y = mid.y + hy;
+    out2->z = mid.z + hz;
+}
+
+// the partner's state (+0x59) in its own partner task, 0 when it has none
+// 0x6ae610
+int CTaskComplexPartner::Func_6ae610() {
+    CTask* t = ((CTaskMgr_6b0*)((char*)((CPed*)field_38)->m_intelligence + 4))->FindTaskByType(field_34);
+    return t ? ((char*)t)[0x59] : 0;
+}
+
 // 0x6ae640
 void CUnk_6ae120::Func_6ae640(CUnk_6ae120* p0) { field_40 = p0->field_0; field_44 = p0->field_4; field_48 = p0->field_8; }
 
@@ -265,7 +332,140 @@ CTaskComplexPartner::~CTaskComplexPartner() {
     }
 }
 
-struct CTaskMgr_6b0 { CTask* FindTaskByType(int type); }; // 0x6ad8f0
+struct CPedFwd_6b0 { CVector* GetForward(CVector* out); };                  // 0x41dbf0
+struct CVector2D_6b0 { float x, y; void Normalise(); float Magnitude(); }; // 0x451f20, 0x4219e0
+unsigned char GetNodeHeadingFromVector_6b0(float x, float y);                // 0x54cd90
+struct CWanderStdInit_6b0 { CWanderStdInit_6b0(int moveState, char dir, char b); void Func_694980(int t); }; // 0x493dd0 CTaskComplexWanderStandard (0x38), 0x694980
+struct CTurnToFaceInit_6b0 { CTurnToFaceInit_6b0(CReferenced* e, float a, float b); }; // 0x695120 CTaskComplexTurnToFaceEntityOrCoord (0x28)
+struct CGoToStandInit_6b0 { CGoToStandInit_6b0(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); }; // 0x691820 (0x28)
+struct CTaskMgrSet_6b0 { void SetTask(void* task, int slot, int a); };      // 0x6add10
+extern unsigned g_c0fd74_6b0;                                                 // 0xc0fd74 game time (ms)
+extern int g_8bae54_6b0;                                                      // 0x8bae54 (100000)
+static inline void* StandStill_6b0() {
+    void* m = CTask::operator new(0x20);
+    return m ? (void*)new (m) CStandStillInit_6ae(50, 0, 0, 8.0f) : 0;
+}
+// the state machine: 1 go to the meeting point (field_58: computed by 0x6ae300), 2/3 walk there and
+// turn to the partner, 4/5 wait for the partner (5 lines the two up 1 apart, or with !field_5d puts the
+// ped on a wander when the partner is done), 6 the derived class's next sub task (field_5b times)
+// 0x6b0050
+void* CTaskComplexPartner::Vfunc8(void* p) {
+    CPed* ped = (CPed*)p;
+    char* q = (char*)this;
+    CPed* partner = (CPed*)field_38;
+    CTask* t;
+    if (!partner || !(t = ((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34))
+        || *(CPed**)((char*)t + 0x38) != ped)
+        return 0;
+    char st = q[0x59];
+    if (st == 6) {
+        if (!q[0x6e] || !q[0x5b])
+            return 0;
+        q[0x5b]--;
+        return Vfunc13();
+    }
+    if (st == 5) {
+        if (!q[0x5d]) {
+            if (Func_6ae610() >= 5) {
+                CTask* cur = *(CTask**)((char*)ped->m_intelligence + 0x14);
+                if (cur && cur->GetTaskType() == 0x390 && !cur->GetSubTask()) {
+                    CVector a, b;
+                    CVector* f1 = ((CPedFwd_6b0*)ped)->GetForward(&a);
+                    CVector* f2 = ((CPedFwd_6b0*)ped)->GetForward(&b);
+                    unsigned char dir = GetNodeHeadingFromVector_6b0(-f1->x, -f2->y);
+                    void* m = CTask::operator new(0x38);
+                    CWanderStdInit_6b0* w = m ? new (m) CWanderStdInit_6b0(4, dir, 1) : 0;
+                    w->Func_694980(g_c0fd74_6b0 + g_8bae54_6b0);
+                    ((CTaskMgrSet_6b0*)((char*)ped->m_intelligence + 4))->SetTask(w, 4, 0);
+                }
+                q[0x59] = 6;
+            }
+            return StandStill_6b0();
+        }
+        if (q[0x5a] == 1) {
+            if (Func_6ae610() == 6)
+                q[0x59] = 6;
+            return StandStill_6b0();
+        }
+        CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+        float px = pp->x, py = pp->y;
+        CVector* qp = partner->m_matrix ? &partner->m_matrix->pos : (CVector*)&partner->m_placement;
+        float qx = qp->x, qy = qp->y;
+        CVector2D_6b0 d;
+        d.x = px - qx;
+        d.y = py - qy;
+        float len = d.Magnitude();
+        if (len > (double)0.99f && len < 1.01f) {
+            q[0x59] = 6;
+            return StandStill_6b0();
+        }
+        d.Normalise();
+        d.x = d.x + qx - px;
+        d.y = d.y + qy - py;
+        if (d.Magnitude() > 0.02f) {
+            d.Normalise();
+            d.x = (float)(d.x * (double)0.02f);
+            d.y = (float)(d.y * (double)0.02f);
+        }
+        CMatrix* mat = ped->m_matrix;
+        CVector right = mat->right, fwd = mat->up;
+        *(float*)((char*)ped + 0x4d8) = d.x * right.x + d.y * right.y;
+        *(float*)((char*)ped + 0x4dc) = d.x * fwd.x + d.y * fwd.y;
+        return StandStill_6b0();
+    }
+    if (st == 4) {
+        int ps = Func_6ae610();
+        if (ps == 4 || ps == 5) {
+            if (q[0x5a] == -1)
+                q[0x5a] = 0;
+            char* pt = (char*)((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
+            if (pt[0x5a] == -1)
+                pt[0x5a] = 1;
+            q[0x59] = 5;
+        } else {
+            if (q[0x5a] == -1)
+                q[0x5a] = 1;
+            char* pt = (char*)((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
+            if (pt[0x5a] == -1)
+                pt[0x5a] = 0;
+            *(CVector*)(pt + 0x40) = *(CVector*)(q + 0x4c);
+        }
+        return StandStill_6b0();
+    }
+    if (st == 3) {
+        if (field_8->GetTaskType() == 0x387) {
+            void* m = CTask::operator new(0x28);
+            return m ? (void*)new (m) CTurnToFaceInit_6b0(field_38, 0.5f, 0.2f) : 0;
+        }
+        if (field_8->GetTaskType() != 0x398)
+            return 0;
+        q[0x59] = 4;
+        return StandStill_6b0();
+    }
+    if (st == 2) {
+        if (field_8->GetTaskType() != 0xcb)
+            return 0;
+        if (field_40.x == 0.0f && field_40.y == 0.0f)
+            return StandStill_6b0();
+        q[0x59] = 3;
+        field_70 = 0;
+        void* m = CTask::operator new(0x28);
+        return m ? (void*)new (m) CGoToStandInit_6b0(4, &field_40, 0.1f, 0.0f, 0, 1) : 0;
+    }
+    if (st == 1) {
+        if (field_8->GetTaskType() != 0xcb)
+            return 0;
+        if (q[0x58]) {
+            Func_6ae300(ped, &field_40, (CVector*)(q + 0x4c));
+            char* pt = (char*)((CTaskMgr_6b0*)((char*)partner->m_intelligence + 4))->FindTaskByType(field_34);
+            *(CVector*)(pt + 0x40) = *(CVector*)(q + 0x4c);
+        }
+        q[0x59] = 2;
+        return StandStill_6b0();
+    }
+    return 0;
+}
+
 struct CIkMgr_6b0 { bool Func_635f30(CPed* ped); void Func_636020(CPed* ped, int t); }; // 0x635f30, 0x636020
 extern CIkMgr_6b0 gIkMgr_6b0; // 0xca21e0
 // 0x6b0670

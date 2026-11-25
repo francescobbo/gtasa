@@ -286,6 +286,25 @@ void CMatrix::SetTranslate(float a0, float a1, float a2) {
 // 0x5b13d0
 void CMatrix::SetTranslateOnly(float a0, float a1, float a2) { pos.x = a0; pos.y = a1; pos.z = a2; }
 
+// every row (translation included) rotated by a about z
+// 0x5b15d0
+void CMatrix::Func_5b15d0(float a) {
+    float c = (float)cos(a);
+    float s = (float)sin(a);
+    float rx = right.x * c - s * right.y, ry = right.x * s + right.y * c;
+    float ux = c * up.x - up.y * s, uy = up.y * c + s * up.x;
+    float ax = c * at.x - at.y * s, ay = at.y * c + s * at.x;
+    float px = c * pos.x - pos.y * s, py = pos.y * c + pos.x * s;
+    right.x = rx;
+    right.y = ry;
+    up.x = ux;
+    up.y = uy;
+    at.x = ax;
+    at.y = ay;
+    pos.x = px;
+    pos.y = py;
+}
+
 // re-orthonormalises the rotation: at = |right x up|, right = |up x at|, up = at x right
 // 0x5b1920
 void CMatrix::Func_5b1920() {

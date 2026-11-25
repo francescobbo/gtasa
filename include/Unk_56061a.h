@@ -25,6 +25,7 @@ public:
     int Func_576e70(int a0);
     int Func_576e90(int a0);
     int Func_576eb0(int a0);
+    int Func_576ed0(int a0);
     int Func_576ef0(int a0);
     int Func_576f10(int a0);
     int Func_576f30(int a0);
@@ -61,6 +62,7 @@ public:
     void Func_57b140(); // 0x57b140
     void Func_57b240(int type, float* pos, unsigned char b); // 0x57b240
     void Func_57b8c0(); // 0x57b8c0
+    void Func_57be20(int cop); // 0x57be20 a cop taken off the pursuit list
     void Func_57beb0(); // 0x57beb0
     int Func_57b160(int, int, int, int, int); // 0x57b160
     int Func_57b520(int a0, int a1, int a2, int a3);

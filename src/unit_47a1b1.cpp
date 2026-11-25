@@ -219,7 +219,7 @@ struct CPed_47b {
     void Func_60bc80(int a);                             // 0x60bc80
     void Func_60bc90();                                  // 0x60bc90
 };
-unsigned long long GetFatAndMuscle_47b();                // 0x5701b0 (value, player data in the high dword)
+int GetFatAndMuscle_47b();                               // 0x5701b0
 extern unsigned short gPickupModel_93fe60_47b;           // 0x93fe60
 extern unsigned short gPickupModel_93ffe0_47b;           // 0x93ffe0
 extern unsigned short gPickupModel_93ffdc_47b;           // 0x93ffdc
@@ -429,7 +429,7 @@ extern char gFlag_abbe28_f;                      // 0xabbe28
 struct CPedPool_f { char* AtHandle(int h); };    // 0x4049e0
 extern CPedPool_f* gPedPool_f;                   // 0xc018a8
 struct CPedIntel_f { void* Func_61d410(); };     // 0x61d410
-struct CAudio_f { void Func_5134e0(unsigned short sfx, float* pos); }; // 0x5134e0
+struct CAudio_f { void Func_5134e0(int sfx, float* pos); }; // 0x5134e0
 extern CAudio_f gAudio_f;                        // 0x93c998
 struct CObjectPool_f2 { char* AtHandle(int h); }; // 0x46a0d0
 extern CObjectPool_f2* gObjectPool_f2;           // 0xc018b4
@@ -2188,6 +2188,75 @@ char CRunningScript::ProcessCommands800To899(int command) {
     return -1;
 }
 
+// script things by type: 0 0xb08bc0 (0x18 each), 1 0xabbaa0 (8), 2 0xb0c6c0 (0x7c), 3 0xabba00 (8),
+// 4 0xabb8f8 (4), 5 0xbff250 (0x28), 6 0xcc6010 / 0xcc6090, 7 decision makers, 8 0xc96758 / 0xc96768;
+// a handle is index | reference << 16
+extern char gScrThings0_b08bc0[];  // 0xb08bc0
+extern char gScrThings1_abbaa0[];  // 0xabbaa0
+extern char gScrThings2_b0c6c0[];  // 0xb0c6c0
+extern char gScrThings3_abba00[];  // 0xabba00
+extern char gScrThings4_abb8f8[];  // 0xabb8f8
+extern char gScrThings5_bff250[];  // 0xbff250
+extern int gScrRefs6_cc6010[];     // 0xcc6010 (the references are its shorts)
+extern char gScrUsed6_cc6090[];    // 0xcc6090
+extern unsigned short gScrRefs7_c97e3c[];  // 0xc97e3c
+extern unsigned char gScrUsed7_c97e64[];   // 0xc97e64
+extern unsigned short gScrRefs8_c96758[];  // 0xc96758
+extern char gScrUsed8_c96768[];    // 0xc96768
+struct CDecisionMakers_488;
+CDecisionMakers_488* GetDecisionMakers_488(); // 0x46d320
+// the reference counter of a script thing (and its in-use test)
+static unsigned short* ScrRef_488(int i, unsigned char type) {
+    switch (type) {
+    case 0: return (unsigned short*)(gScrThings0_b08bc0 + i * 0x18 + 2);
+    case 1: return (unsigned short*)(gScrThings1_abbaa0 + i * 8 + 2);
+    case 2: return (unsigned short*)(gScrThings2_b0c6c0 + i * 0x7c + 4);
+    case 3: return (unsigned short*)(gScrThings3_abba00 + i * 8 + 2);
+    case 4: return (unsigned short*)(gScrThings4_abb8f8 + i * 4 + 2);
+    case 5: return (unsigned short*)(gScrThings5_bff250 + i * 0x28 + 2);
+    case 6: return (unsigned short*)gScrRefs6_cc6010 + i;
+    case 7: GetDecisionMakers_488(); return &gScrRefs7_c97e3c[i];
+    case 8: return &gScrRefs8_c96758[i];
+    }
+    return 0;
+}
+// a new handle for thing index of type: its reference bumped (1..0xfffe); type 4 marked in use
+// 0x488ad0
+int GetScriptThingHandle_488ad0(int index, unsigned char type) {
+    unsigned short* r = ScrRef_488(index, type);
+    if (!r)
+        return -1;
+    *r = *r < 0xfffe ? *r + 1 : 1;
+    if (type == 4)
+        gScrThings4_abb8f8[index * 4] = 1;
+    return *r << 16 | index;
+}
+
+// the index of a script thing handle of type, -1 when stale or not in use
+// 0x488d00
+int GetScriptThingIndex_488d00(int handle, unsigned char type) {
+    if (handle == -1)
+        return -1;
+    int i = handle & 0xffff;
+    unsigned ref = (unsigned)handle >> 16;
+    unsigned short* r = ScrRef_488(i, type);
+    if (!r || ref != *r)
+        return -1;
+    bool used;
+    switch (type) {
+    case 0: used = gScrThings0_b08bc0[i * 0x18] != 0; break;
+    case 1: used = gScrThings1_abbaa0[i * 8] != 0; break;
+    case 2: used = gScrThings2_b0c6c0[i * 0x7c] != 0; break;
+    case 3: used = gScrThings3_abba00[i * 8] != 0; break;
+    case 4: used = gScrThings4_abb8f8[i * 4] != 0; break;
+    case 5: used = (gScrThings5_bff250[i * 0x28] & 2) != 0; break;
+    case 6: used = gScrUsed6_cc6090[i] != 0; break;
+    case 7: GetDecisionMakers_488(); used = gScrUsed7_c97e64[i] != 0; break;
+    default: used = gScrUsed8_c96768[i] != 0; break;
+    }
+    return used ? i : -1;
+}
+
 void StreamingDisableTimer_48a();       // 0x57a8b0
 void LoadScene_48a(float* pos);         // 0x40fd60
 void StreamingEnableTimer_48a();        // 0x57a920
@@ -2488,8 +2557,213 @@ void CRunningScript_48a::DoDeathArrestCheck() {
     *(int*)(b + 0xcc) = 0;
 }
 
+char* GetPad_g1(int i); // 0x550530 (the 0x134-byte pad record)
+// the state of a pad's button (0..19: the words at +0..+0x26 of the pad's new state), 0 otherwise
+// 0x48b040
+short CRunningScript::GetPadState(unsigned short pad, unsigned short button) {
+    short* s = (short*)GetPad_g1(pad);
+    if (button > 0x13)
+        return 0;
+    return s[button];
+}
+
 // 0x48b350
 void Func_48b350() {}
+
+float FindGroundZFor2DCoord_g1(float x, float y); // 0x5829f0
+void  Func_74c740_g1(int id, int type, int a, CVector* pos, float f0, float f1, float f2, float f3, int b); // 0x74c740
+// the area (x1, y1)-(x2, y2) at z (<= -100: 2 m above the ground at its centre) highlighted by marker id
+// 0x48b370
+void HighlightImportantArea_48b370(int id, float x1, float y1, float x2, float y2, float z) {
+    float minX = x2 < x1 ? x2 : x1, maxX = x2 < x1 ? x1 : x2;
+    float minY = y2 < y1 ? y2 : y1, maxY = y2 < y1 ? y1 : y2;
+    CVector c;
+    c.x = (maxX + minX) * 0.5;
+    c.y = (maxY + minY) * 0.5;
+    if (z <= -100.0)
+        z = FindGroundZFor2DCoord_g1(c.x, c.y) + 2.0;
+    c.z = z;
+    Func_74c740_g1(id, 2, 0, &c, maxX - c.x, 0.0f, 0.0f, c.y - maxY, 0);
+}
+
+extern float gTimeStep_g1;  // 0xc0fd50
+struct CPedP_g1 { char IsPlayer(); }; // 0x5fb9a0
+void* GetAssociation_g1(void* clump, int id); // 0x4e07c0
+// a ped (or the vehicle it is in) standing still
+// 0x48b640
+bool IsPedStopped_48b640(char* ped) {
+    char* v = *(char**)(ped + 0x58c);
+    if ((*(unsigned*)(ped + 0x46c) & 0x100) && v)
+        return !(gTimeStep_g1 * 0.009999999776482582 < *(float*)(v + 0xd4));
+    if (((CPedP_g1*)ped)->IsPlayer()) {
+        void* clump = *(void**)(ped + 0x18);
+        if (GetAssociation_g1(clump, 6) || GetAssociation_g1(clump, 7) || GetAssociation_g1(clump, 0x74) ||
+            GetAssociation_g1(clump, 0x76))
+            return false;
+    }
+    if (*(int*)(ped + 0x534) >= 4 || (*(unsigned*)(ped + 0x46c) & 0x600) || !(ped[0x46c] & 1))
+        return false;
+    return *(float*)(ped + 0x4d8) == 0.0f && *(float*)(ped + 0x4dc) == 0.0f;
+}
+
+struct CVehicleR_g1 {
+    void Func_70b9a0(int a);           // 0x70b9a0
+    bool Func_70c4c0();                // 0x70c4c0
+    void Func_70c480(int a);           // 0x70c480
+    void RemovePassenger(char* ped);   // 0x70b630
+};
+void RemoveReferencesToDeletedObject_g1(CEntity* e); // 0x57e7e0
+extern int gNumMissionPeds2_c9bf7c;     // 0xc9bf7c
+typedef void(__thiscall* DeleteFn_g1)(void* e, int flags); // vtable +0: deleting destructor
+// a script ped deleted: the car it drives handed to the traffic (or it leaves the one it rides in)
+// 0x48b780
+void RemovePed_48b780(char* ped) {
+    if (!ped)
+        return;
+    bool mission = ped[0x484] == 2;
+    char* v = *(char**)(ped + 0x58c);
+    if ((*(unsigned*)(ped + 0x46c) & 0x100) && v) {
+        if (*(char**)(v + 0x460) == ped) {
+            ((CVehicleR_g1*)v)->Func_70b9a0(0);
+            v = *(char**)(ped + 0x58c);
+            v[0x36] = v[0x36] & 7 | 0x20;
+            v = *(char**)(ped + 0x58c);
+            if (*(int*)(v + 0x4f8) == 5)
+                *(int*)(v + 0x4f8) = 1;
+            if (*(int*)(ped + 0x598) == 6 && ((CVehicleR_g1*)*(char**)(ped + 0x58c))->Func_70c4c0())
+                ((CVehicleR_g1*)*(char**)(ped + 0x58c))->Func_70c480(0);
+        } else {
+            ((CVehicleR_g1*)v)->RemovePassenger(ped);
+        }
+    }
+    RemoveReferencesToDeletedObject_g1((CEntity*)ped);
+    (*(DeleteFn_g1*)*(char**)ped)(ped, 1);
+    if (mission)
+        gNumMissionPeds2_c9bf7c--;
+}
+
+struct CPed_g1 {
+    void SetCharCreatedBy(char by); // 0x600a80
+};
+void  Func_4314d0_g1(char* v);                  // 0x4314d0
+char* FindPedGroupOf_g1(char* ped);             // 0x6139f0
+struct CPedGroupMembership_g1 {
+    bool IsFollower(char* p);  // 0x6120f0
+    void Func_616d30(char* p); // 0x616d30
+};
+struct CEventGroup_g1 {
+    char* GetEventOfType(int type);  // 0x4b2d70
+    void* Add(void* e, bool b);      // 0x4b2b30
+};
+void* TaskNew_g1(unsigned size);                // 0x639c00
+struct CTaskComplexSequence_g1 {
+    void Ctor();                // 0x654f40
+    bool AddTask(void* t);      // 0x6550a0
+};
+struct CTaskComplexLeaveAnyCar_g1 { void Ctor(void* p, bool a, bool b); }; // 0x422340
+void* GetWanderTaskByPedType_g1(char* ped);     // 0x69ece0
+struct CEventScriptCommand_g1 {
+    CEventScriptCommand_g1(int a, void* task, bool b); // 0x4b82d0
+    ~CEventScriptCommand_g1();                         // 0x4b8320
+    char pad[0x18];
+};
+extern int gNumMissionPeds_c9bf7c;              // 0xc9bf7c
+typedef int(__thiscall* TaskTypeFn_g1)(void* t); // vtable +0x10: task type
+static int TaskType_g1(void* t) { return (*(TaskTypeFn_g1*)(*(char**)t + 0x10))(t); }
+// a script ped (created by 2) handed back to the population: random-created again, its car (if it drives)
+// left to the traffic, out of its group, then a wander task (after leaving the car) unless one is running
+// 0x48b840
+void CleanUpThisPed_48b840(char* ped) {
+    if (!ped || ped[0x484] != 2)
+        return;
+    ((CPed_g1*)ped)->SetCharCreatedBy(1);
+    if (ped[0x478] & 0x10) {
+        gNumMissionPeds_c9bf7c--;
+        return;
+    }
+    bool wander = true;
+    char* v = *(char**)(ped + 0x58c);
+    if ((*(unsigned*)(ped + 0x46c) & 0x100) && v && *(char**)(v + 0x460) == ped) {
+        wander = false;
+        int st = *(int*)(v + 0x594);
+        if (st == 3) {
+            if (v[0x3ba] != 0x39 && v[0x3ba] != 0x3a)
+                v[0x3ba] = 0x14;
+            *(float*)(v + 0x3ec) = 10000.0f;
+            *(float*)(v + 0x3f0) = -10000.0f;
+            *(float*)(v + 0x3f4) = 1000.0f;
+            *(float*)(v + 0x9b0) = 1000.0f;
+            *(float*)(v + 0x9a8) = 1000.0f;
+        } else if (st == 4) {
+            if (v[0x3ba] != 0x39 && v[0x3ba] != 0x3a)
+                v[0x3ba] = 0x16;
+            *(float*)(v + 0x3ec) = 10000.0f;
+            *(float*)(v + 0x3f0) = 10000.0f;
+            *(float*)(v + 0x3f4) = 1000.0f;
+            *(float*)(v + 0x9b0) = 1000.0f;
+            *(float*)(v + 0x9a8) = 1000.0f;
+        } else if (*(int*)(v + 0x590) == 0 || *(int*)(v + 0x590) == 9) {
+            Func_4314d0_g1(v);
+            v = *(char**)(ped + 0x58c);
+            if (v[0x3ba] != 0x39 && v[0x3ba] != 0x3a)
+                v[0x3ba] = 1;
+        }
+    }
+    *(unsigned*)(ped + 0x46c) &= 0xffdfffff;
+    char* g = FindPedGroupOf_g1(ped);
+    if (g && ((CPedGroupMembership_g1*)(g + 8))->IsFollower(ped))
+        ((CPedGroupMembership_g1*)(g + 8))->Func_616d30(ped);
+    if (wander) {
+        char* intel = *(char**)(ped + 0x47c);
+        CEventGroup_g1* events = (CEventGroup_g1*)(intel + 0x68);
+        if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)) {
+            char* e = events->GetEventOfType(0x20);
+            if (e && *(void**)(e + 0x10) && TaskType_g1(*(void**)(e + 0x10)) == 0xf4)
+                goto done;
+            if (*(void**)(intel + 0x10) && TaskType_g1(*(void**)(intel + 0x10)) == 0xf4)
+                goto done;
+            void* m = TaskNew_g1(0x40);
+            CTaskComplexSequence_g1* seq = 0;
+            if (m) {
+                ((CTaskComplexSequence_g1*)m)->Ctor();
+                seq = (CTaskComplexSequence_g1*)m;
+            }
+            void* leave = TaskNew_g1(0x14);
+            if (leave)
+                ((CTaskComplexLeaveAnyCar_g1*)leave)->Ctor(0, true, false);
+            void* w = GetWanderTaskByPedType_g1(ped);
+            seq->AddTask(leave);
+            seq->AddTask(w);
+            CEventScriptCommand_g1 ev(3, seq, false);
+            events->Add(&ev, false);
+        } else {
+            char* e = events->GetEventOfType(0x20);
+            if (e && *(void**)(e + 0x10) && TaskType_g1(*(void**)(e + 0x10)) == 0x390)
+                goto done;
+            if (*(void**)(intel + 0x10) && TaskType_g1(*(void**)(intel + 0x10)) == 0x390)
+                goto done;
+            CEventScriptCommand_g1 ev(3, GetWanderTaskByPedType_g1(ped), false);
+            events->Add(&ev, false);
+        }
+    }
+done:
+    gNumMissionPeds_c9bf7c--;
+}
+
+void RemoveKeptCar_g1(char* v);           // 0x425690
+void StopPlaybackOfVehicle_g1(char* v);   // 0x45e9c0
+struct CVehicle_g1 { void Func_70ffe0(int a); }; // 0x70ffe0
+// a script vehicle (created by 2) handed back to the traffic
+// 0x48bba0
+void CleanUpThisVehicle_48bba0(char* v) {
+    if (!v || v[0x4a4] != 2)
+        return;
+    v[0x428] &= 0xf7;
+    *(unsigned*)(v + 0x40) &= 0xffffdffb;
+    RemoveKeptCar_g1(v);
+    StopPlaybackOfVehicle_g1(v);
+    ((CVehicle_g1*)v)->Func_70ffe0(1);
+}
 
 // SCM header (main.scm at 0xac12d0): each segment starts with a jump whose target is at +3; segment
 // data at target + 8
@@ -2555,6 +2829,23 @@ void ReadMissionInfo_48bcd0() {
     for (unsigned short i = 0; i < nm; i++) {
         gMissionOffsets_abbe48[i] = *(int*)p;
         p += 4;
+    }
+}
+
+bool ProcessVerticalLine_g1(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool a4, bool a5,
+                            bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
+// a debug square (x1, y1)-(x2, y2): its corners found on the ground; the drawing is compiled out
+// 0x48bd40
+void DrawDebugSquare_48bd40(float x1, float y1, float x2, float y2) {
+    char cp[0x2c];
+    CEntity* hit;
+    float xs[4] = {x1, x2, x2, x1}, ys[4] = {y1, y1, y2, y2};
+    for (int i = 0; i < 4; i++) {
+        CVector c;
+        c.x = xs[i];
+        c.y = ys[i];
+        c.z = -1000.0f;
+        ProcessVerticalLine_g1(&c, 1000.0f, cp, &hit, true, false, false, false, true, false, 0);
     }
 }
 

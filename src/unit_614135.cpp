@@ -29,6 +29,9 @@ static inline int FindField8_614(CPedTaskPair* pairs, CPed* p) {
     return r;
 }
 
+// 0x6141a0
+void CPedGroupIntelligence::SetScriptCommandTask(CPed* p, CTask* t) { SetTask_612fe0(p, t, pairs_14c, -1, true); }
+
 // p's task: from the +0x14c pairs, else +0xc, else the default (+0x1ec) pairs
 // 0x6141e0
 CTask* CPedGroupIntelligence::Func_6141e0(CPed* p) {
@@ -47,6 +50,29 @@ CTask* CPedGroupIntelligence::Func_614270(CPed* p) { return FindTask_614(pairs_a
 // 0x6142b0
 int CPedGroupIntelligence::Func_6142b0(CPed* p) {
     return FindField8_614(pairs_ac, p);
+}
+
+// 0x6142f0
+CTask* CPedGroupIntelligence::GetTaskScriptCommand(CPed* p) {
+    for (int i = 0; i < 8; i++)
+        if (pairs_14c[i].ped == p)
+            return pairs_14c[i].task;
+    return 0;
+}
+
+// p's task of t's type deleted from the +0x14c pairs, else from +0xc, else from +0xac and the default
+// pairs (sic: then the +0xc result, false, is returned)
+// 0x614370
+bool CPedGroupIntelligence::Func_614370(CPed* p, CTask* t) {
+    bool r = Func_613190(p, t, pairs_14c);
+    if (!r) {
+        r = Func_613190(p, t, pairs_c);
+        if (!r) {
+            Func_613190(p, t, pairs_ac);
+            Func_613190(p, t, pairs_1ec);
+        }
+    }
+    return r;
 }
 
 // the event, its response and the +0xc / +0xac tasks dropped when the player can command the

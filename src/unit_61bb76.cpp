@@ -283,6 +283,7 @@ struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
     void Reset();
     void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
     void Set(const CDecision_5dcab0* src);
+    void Func_61c8f0(int task, const float* p, const int* f); // 0x61c8f0
     void Func_620600(int column, bool inVehicle, int ex1, int ex2, int ex3, int preferred, short* type, short* out2); // 0x620600
     int types[6];                      // +0x0
     unsigned char probs[6][4];         // +0x18
@@ -294,6 +295,8 @@ struct CDecisionMakers_5dcab0 {
     void LoadEventMap(int* map, const char* name);                       // 0x5d8ea0
     void Func_61cb60();                                                  // 0x61cb60
     void Remove(int i);                                                  // 0x6208d0
+    void Func_6209c0(int index, int event);                              // 0x6209c0
+    void Func_620a10(int index, int event, int task, const float* p, const int* f); // 0x620a10
     bool HasResponse(CPed* ped, int* events, int n);                     // 0x6207d0
     int  Add(const CDecision_5dcab0* src, unsigned char type, bool group); // 0x6235b0
     int field_0;                       // +0x0: count
@@ -323,6 +326,29 @@ void CDecision_5dcab0::FromArrays(const int* tasks, const float* p, const int* f
         flags[i][0] = f[0] != 0;
         flags[i][1] = f[1] != 0;
         f += 2;
+    }
+}
+
+// the response into the first unused slot (type -1, no weights, no flags)
+// 0x61c8f0
+void CDecision_5dcab0::Func_61c8f0(int task, const float* p, const int* f) {
+    for (int i = 0; i < 6; i++) {
+        if (types[i] != -1)
+            continue;
+        int j;
+        for (j = 0; j < 4; j++)
+            if (probs[i][j])
+                break;
+        if (j < 4)
+            continue;
+        if (flags[i][0] || flags[i][1])
+            continue;
+        types[i] = task;
+        for (j = 0; j < 4; j++)
+            probs[i][j] = (unsigned char)(int)p[j];
+        flags[i][0] = f[0] != 0;
+        flags[i][1] = f[1] != 0;
+        return;
     }
 }
 
@@ -1787,6 +1813,18 @@ struct CCollisionHandler_620 {
     void Func_620a50(CPed* ped, CEventGroupView_61f* events); // 0x620a50
     char busy; // +0x0 (cleared at the end)
 };
+// the maker's decision for the event cleared
+// 0x6209c0
+void CDecisionMakers_5dcab0::Func_6209c0(int index, int event) {
+    makers[index].decisions[eventMap[event]].Reset();
+}
+
+// a response added to the maker's decision for the event
+// 0x620a10
+void CDecisionMakers_5dcab0::Func_620a10(int index, int event, int task, const float* p, const int* f) {
+    makers[index].decisions[eventMap[event]].Func_61c8f0(task, p, f);
+}
+
 // the ped's last collision (+0xd8 impulse, +0xdc entity, +0xe0 normal, +0xec point, +0xf8 piece)
 // turned into collision / damage events, then a player's rumble with a sound event
 // 0x620a50
@@ -2050,6 +2088,23 @@ void CUnk_6217d0::Construct() {
     int now = g_c0fd74_621;
     float r = (float)(rand() & 0xffff) * (float)(1.0 / 32768.0);
     *(int*)b = now + (int)(r * 3000.0);
+}
+
+// a == 0: the timer at +0x4 restarted (when set) and the attractors of the intelligence's 16
+// scanned objects (+0xe0) looked at (0x61fc70)
+struct CUnk_18c_621 { void Func_6218b0(CPed* ped, int a); }; // the object at CPedIntelligence +0x18c
+// 0x6218b0
+void CUnk_18c_621::Func_6218b0(CPed* ped, int a) {
+    char* intel = (char*)ped->m_intelligence;
+    if (a)
+        return;
+    CTimer_61fc* t = (CTimer_61fc*)((char*)this + 4);
+    if (t->set) {
+        t->start = g_c0fd74;
+        t->length = 0xffffffff;
+        t->set = true;
+    }
+    t->Func_61fc70(ped, (CEntity**)(intel + 0xe0), 16);
 }
 
 struct CIntelPool_622 {

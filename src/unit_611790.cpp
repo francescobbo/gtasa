@@ -385,6 +385,21 @@ void CPedGroupIntelligence::SetTask_612fe0(CPed* p, CTask* t, CPedTaskPair* pair
     }
 }
 
+// p's pair whose task has t's type: its task deleted (true), else false
+// 0x613190
+bool CPedGroupIntelligence::Func_613190(CPed* p, CTask* t, CPedTaskPair* pairs) {
+    for (int i = 0; i < 8; i++) {
+        CTask* own;
+        if (pairs[i].ped == p && (own = pairs[i].task) != 0 && t->GetTaskType() == own->GetTaskType()) {
+            if (pairs[i].task)
+                delete pairs[i].task;
+            pairs[i].task = 0;
+            return true;
+        }
+    }
+    return false;
+}
+
 // the pairs at +0x14c re-ordered to the membership (followers, then the leader); tasks of
 // peds no longer listed are deleted
 // 0x613240
@@ -480,6 +495,29 @@ bool PedsInSameGroup(CPed* a, CPed* b) {
             return true;
     }
     return false;
+}
+
+struct CPedPoolV_613 { char* objects; unsigned char* flags; };   // the ped pool (0x7c4 slots)
+extern CPedPoolV_613* gPedPool_613;                                  // 0xc018a8
+void RemoveBlip_613(int type, int handle);                           // 0x5a52d0
+// member i (7: the leader) dropped: its blip removed, its intelligence reset (0x61cee0) unless it is
+// a player, flag 0x100000 at +0x470 set when the leader is a player
+// 0x613d10
+void CPedGroupMembership::RemoveMember(int i) {
+    CPed** slot = &members[i];
+    if (*slot)
+        (*slot)->CleanUpOldReference((void**)slot);
+    if (!(*slot)->IsPlayer()) {
+        if ((*slot)->field_474 & 0x2000) {
+            int idx = ((char*)*slot - gPedPool_613->objects) / 0x7c4;
+            RemoveBlip_613(2, (idx << 8) + gPedPool_613->flags[idx]);
+            (*slot)->field_474 &= ~0x2000u;
+        }
+        ((CUnk_61bb76*)(*slot)->m_intelligence)->Func_61cee0();
+        if (leader && leader->m_playerData)
+            (*slot)->field_470 |= 0x100000;
+    }
+    *slot = 0;
 }
 
 // 0x613c10

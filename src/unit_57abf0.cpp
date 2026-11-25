@@ -327,6 +327,17 @@ void CUnk_56061a::Func_57b8c0() {
     }
 }
 
+// 0x57be20
+void CUnk_56061a::Func_57be20(int cop) {
+    int* list = (int*)((char*)this + 0x1f4);
+    for (int i = 0; i < 10; i++)
+        if (list[i] == cop) {
+            list[i] = 0;
+            ((char*)this)[0x18]--;
+            return;
+        }
+}
+
 extern short gGameState_57b; // 0xd0d064 (placeholder meaning)
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 struct CVehicle_57b { bool Func_70c4c0(); }; // 0x70c4c0

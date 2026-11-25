@@ -55,6 +55,7 @@ public:
     CVector GetRight();         // 0x41db90 matrix right, or (cos, sin, 0) of the heading
     void SetOrientation(float x, float y, float z); // 0x43bee0
     bool IsWithinArea_5601c0(float x1, float y1, float x2, float y2); // 0x5601c0 position inside the 2d box (corners in any order)
+    bool IsWithinArea_560290(float x1, float y1, float z1, float x2, float y2, float z2); // 0x560290 the same in 3d
     void SetMatrix_560620(CMatrix* m); // 0x560620 the placement when m is upright (at.z 1) and there's no matrix yet, else the matrix
     CSimpleTransform m_placement; // +0x4
     CMatrixLink* m_matrix;        // +0x14 (0 until allocated)
@@ -226,6 +227,7 @@ public:
     void Func_559450();              // 0x559450
     void Func_555b90();              // 0x555b90 air resistance
     void Func_5543a0(CEntity* e);    // 0x5543a0 remembers a collided entity
+    void Func_5551a0(CEntity* e);    // 0x5551a0 forgets a collided entity
     void Func_5542f0();              // 0x5542f0 (instead of the physics step when standing still)
     void Func_553a40(CVector f, CVector point); // 0x553a40 (a turn impulse at a point)
     bool Func_554c70(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force); // 0x554c70 spring force
@@ -427,6 +429,8 @@ public:
     void Func_602290(int model);      // 0x602290
     int GiveWeapon(int type, int ammo, int unused); // 0x602450 returns the weapon slot
     int Func_6025c0(int a0);          // 0x6025c0
+    void Func_602660(int type);       // 0x602660 makes the weapon type's slot current
+    void Func_602710();               // 0x602710 all weapons removed
     int Func_602910();                // 0x602910
     unsigned char Func_602970();      // 0x602970 the current weapon's skill
     void Func_603e00(float a0);       // 0x603e00
@@ -693,7 +697,10 @@ public:
     void Func_6d6d70();     // 0x6d6d70
     void Func_6d6d70_water(CVector* point, CVector* force); // the in-water part of 0x6d6d70 (no address of its own)
     void Func_6d77c0();     // 0x6d77c0
+    void Func_6d7f30(int node, int door); // 0x6d7f30 a door of PreRender
+    void Func_6d84f0(int node, int a1); // 0x6d84f0 a wheel of PreRender
     void Func_6dcef0();     // 0x6dcef0
+    void Func_6ddb50();     // 0x6ddb50 set down on the road
     // called from slot 66 (0x6e2e00)
     void Func_6d2890(int* flags); // 0x6d2890
     void Func_6dc660();     // 0x6dc660

@@ -842,6 +842,34 @@ extern int gSavedRs_cdb1c0;                // 0xcdb1c0
 extern int gSavedRs_cdb1c4;                // 0xcdb1c4
 void* RwFrameTranslate_74f(void* frame, CVector* v, int combine); // 0x825640
 void* SetAtomicColour_74d490(void* atomic, void* data);            // 0x74d490
+struct CHudColours_74d { unsigned char* Get(unsigned char* out, unsigned char i); }; // 0x59c7a0
+extern CHudColours_74d gHudColours_74d;                            // 0xc3633c
+// a diamond marker at (x, y, z) in hud colour `colour` in the first free slot; its index or -1
+// 0x74d390
+int AddDiamond_74d390(float x, float y, float z, int colour) {
+    int i;
+    for (i = 0; i < 5; i++)
+        if (!gDiamonds_ced020[i].active)
+            break;
+    if (i == 5)
+        return -1;
+    gDiamonds_ced020[i].pos.x = x;
+    gDiamonds_ced020[i].pos.y = y;
+    gDiamonds_ced020[i].pos.z = z;
+    unsigned char c[4];
+    gDiamonds_ced020[i].r = gHudColours_74d.Get(c, (unsigned char)colour)[0];
+    gDiamonds_ced020[i].g = gHudColours_74d.Get(c, (unsigned char)colour)[1];
+    gDiamonds_ced020[i].b = gHudColours_74d.Get(c, (unsigned char)colour)[2];
+    gDiamonds_ced020[i].active = 1;
+    return i;
+}
+
+// 0x74d450
+void RemoveDiamond_74d450(int i) {
+    if ((unsigned)i <= 4)
+        gDiamonds_ced020[i].active = 0;
+}
+
 // the atomic's first material gets the colour at 0xce9408; returns 0 (so only the first atomic)
 // 0x74d490
 void* SetAtomicColour_74d490(void* atomic, void* data) {

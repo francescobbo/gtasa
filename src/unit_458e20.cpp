@@ -1054,6 +1054,17 @@ void Func_45dbd0() {
     }
 }
 
+extern char gRecActive_45dd[16];   // 0x9f50f0
+extern char* gRecVehicle_45dd[16]; // 0x9f5240
+// a car recording playback slot drives this vehicle
+// 0x45dd80
+bool IsPlaybackGoingOnForCar_45dd80(char* veh) {
+    for (int i = 0; i < 16; i++)
+        if (gRecActive_45dd[i] && gRecVehicle_45dd[i] == veh)
+            return true;
+    return false;
+}
+
 // 0x45e5a0
 void Func_45e5a0() {}
 
@@ -1082,6 +1093,22 @@ int RegisterCarRecording_45e5b0(const char* name) {
     gCarRecs_9f5280[gNumCarRecs_9f7030++].data = 0;
     return gNumCarRecs_9f7030 - 1;
 }
+
+void RequestModel_45e(int id, int flags); // 0x408b00
+// index of car recording number n (0 when not registered)
+static int FindCarRecording_45e(int n) {
+    for (int i = 0; i < gNumCarRecs_9f7030; i++)
+        if (gCarRecs_9f5280[i].number == n)
+            return i;
+    return 0;
+}
+
+// requests car recording n (streaming id 0x649b + index)
+// 0x45e650
+void RequestCarRecording_45e650(int n) { RequestModel_45e(FindCarRecording_45e(n) + 0x649b, 0xc); }
+
+// 0x45e690
+bool HasCarRecordingBeenLoaded_45e690(int n) { return gCarRecs_9f5280[FindCarRecording_45e(n)].data != 0; }
 
 // 0x45e7f0
 void Func_45e7f0() {
@@ -1185,6 +1212,48 @@ void UpdateCarRecordings_45ec20() {
             gRecTime_9f5140[i] = 0.0f;
         }
     }
+}
+
+extern int gRecIndex_9f5070[16]; // 0x9f5070: car recording index per slot
+struct CEntityRef_45f { void RegisterReference(char** ref); }; // 0x568e60
+void Func_45e900_45f(CVector pos, int slot); // 0x45e900
+// starts playing car recording `path` on veh in the first free slot; useCarAI (stored at 0x9f50c0) keeps
+// the vehicle's AI driving (mission 0x22) instead of the physics flags
+// 0x45ef80
+void StartPlaybackRecordedCar_45ef80(char* veh, int path, int useCarAI, int looped) {
+    int idx = 0;
+    for (int i = 0; i < gNumCarRecs_9f7030; i++)
+        if (gCarRecs_9f5280[i].number == path) {
+            idx = i;
+            break;
+        }
+    int s = 0;
+    while (gRecActive_9f50f0[s] && ++s < 16) {
+    }
+    gRecVehicle_9f5240[s] = veh;
+    ((CEntityRef_45f*)veh)->RegisterReference(&gRecVehicle_9f5240[s]);
+    gRecTime_9f5140[s] = 0.0f;
+    gRecLooped_9f50e0[s] = (char)looped;
+    gRecIndex_9f5070[s] = idx;
+    gRecSpeed_9f5100[s] = 1.0f;
+    CCarRec_9f5280* r = &gCarRecs_9f5280[idx];
+    ((char*)r)[0xc]++; // users
+    gRecPaused_9f50c0[s] = (char)useCarAI;
+    gRecOffset_9f51c0[s] = 0;
+    gRecBuffer_9f5200[s] = (char*)r->data;
+    gRecSize_9f5180[s] = r->pad[0];
+    gRecActive_9f50f0[s] = 1;
+    gRecTimeFrozen_9f50d0[s] = 0;
+    if ((char)useCarAI) {
+        veh[0x3ba] = 0x22;
+        char* m = *(char**)(veh + 0x14);
+        CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(veh + 4);
+        Func_45e900_45f(*p, s);
+    } else {
+        *(unsigned*)(veh + 0x40) |= 4;
+        *(unsigned*)(veh + 0x40) &= ~8u;
+    }
+    veh[0x424] = (char)s;
 }
 
 // 0x8994b0 target: ??__Eg_9ef5f8@@YAXXZ

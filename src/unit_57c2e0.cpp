@@ -428,6 +428,48 @@ void Func_57e270(CPtrNode_57c** list, CVector* pos, float radius, bool flat, sho
     }
 }
 
+extern CPoolRaw_57d* gPedPool_57e; // 0xc018a8
+struct CPhysical_57e { void Func_5551a0(CEntity* e); }; // 0x5551a0 drop references to e
+// every ped, vehicle and object other than e drops its references to e (0x5551a0); peds also clear
+// +0x568 and vehicles call their vtable slot 40 (+0xa0)
+// 0x57e7e0
+void RemoveReferencesToDeletedObject_57e7e0(CEntity* e) {
+    CPoolRaw_57d* pool = gPedPool_57e;
+    for (int i = pool->size; i;) {
+        i--;
+        if (pool->flags[i] & 0x80)
+            continue;
+        char* p = pool->objects + i * 0x7c4;
+        if (!p || p == (char*)e)
+            continue;
+        ((CPhysical_57e*)p)->Func_5551a0(e);
+        if (*(CEntity**)(p + 0x568) == e)
+            *(CEntity**)(p + 0x568) = 0;
+    }
+    pool = gVehiclePool_57d;
+    for (int i = pool->size; i;) {
+        i--;
+        if (pool->flags[i] & 0x80)
+            continue;
+        char* v = pool->objects + i * 0xa18;
+        if (!v || v == (char*)e)
+            continue;
+        ((CPhysical_57e*)v)->Func_5551a0(e);
+        typedef void(__thiscall * Slot40)(char*, CEntity*);
+        (*(Slot40*)(*(char**)v + 0xa0))(v, e);
+    }
+    pool = gObjectPool_57d;
+    for (int i = pool->size; i;) {
+        i--;
+        if (pool->flags[i] & 0x80)
+            continue;
+        char* o = pool->objects + i * 0x19c;
+        if (!o || o == (char*)e)
+            continue;
+        ((CPhysical_57e*)o)->Func_5551a0(e);
+    }
+}
+
 extern CPoolRaw_57d* gPedPool_57f; // 0xc018a8
 void* Func_560da0(int i, bool b); // 0x560da0
 
@@ -1122,6 +1164,21 @@ void Func_581ea0(CVector* pos, float radius, bool flat, short* count, short max,
             if (objects) Func_57e270(&rep[2], pos, radius, flat, count, max, out);
             if (dummies) Func_57e270(&sec[1], pos, radius, flat, count, max, out);
         }
+}
+
+extern float gF20_8a1f7c; // 0x8a1f7c 20.0 (its own literal in the original; __real@41a00000 is 0x8ba208)
+// ground height at (x, y) from buildings and dummies, down from z 1000 (20 when nothing is hit)
+// 0x5829f0
+float Func_5829f0(float x, float y) {
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = 1000.0f;
+    char colPoint[0x2c];
+    CEntity* e;
+    if (!Func_5807f0(&pos, -1000.0f, colPoint, &e, 1, 0, 0, 0, 1, 0, 0))
+        return gF20_8a1f7c;
+    return *(float*)(colPoint + 8);
 }
 
 // ground height below (x, y, z) from buildings (0 when nothing is hit)

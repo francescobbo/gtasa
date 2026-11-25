@@ -42,6 +42,28 @@ bool CPlaceable::IsWithinArea_5601c0(float x1, float y1, float x2, float y2) {
     return pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2;
 }
 
+// 0x560290
+bool CPlaceable::IsWithinArea_560290(float x1, float y1, float z1, float x2, float y2, float z2) {
+    CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+    CVector pos = *p;
+    if (x2 < x1) {
+        float t = x1;
+        x1 = x2;
+        x2 = t;
+    }
+    if (y2 < y1) {
+        float t = y1;
+        y1 = y2;
+        y2 = t;
+    }
+    if (z2 < z1) {
+        float t = z1;
+        z1 = z2;
+        z2 = t;
+    }
+    return pos.x >= x1 && pos.x <= x2 && pos.y >= y1 && pos.y <= y2 && pos.z >= z1 && pos.z <= z2;
+}
+
 // 0x5603c0
 void CPlaceable::FreeMatrix() {
     CMatrixLink* l = m_matrix;

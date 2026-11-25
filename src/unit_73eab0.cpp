@@ -2374,7 +2374,10 @@ void* RwMatrixTranslate_749(void* m, const CVector* t, int op);            // 0x
 struct CMatrixRw_749 { void UpdateRwMatrix(void* rw); };                   // 0x5b23e0
 struct CColSphere_749 { float c[3]; float r; char pad[4]; void Set(float r, CVector* c, char a, char b, unsigned char l); }; // 0x41aa80
 struct CColData_749 { void GetTrianglePoint(CVector* out, int i); };       // 0x41a380
-struct CSurfaceInfos_749 { bool IsShootThrough(unsigned char s); bool IsSeeThrough(unsigned char s); }; // 0x576e70 0x576e50
+struct CSurfaceInfos_749 {
+    int IsShootThrough(int s); // 0x576e70
+    int IsSeeThrough(int s);   // 0x576e50
+};
 extern CSurfaceInfos_749 gSurfaceInfos_c0c750;    // 0xc0c750
 bool TestSphereTriangle_749(CColSphere_749* s, void* verts, void* tri, void* plane); // 0x414c50
 // the real-time shadow (camera at shadow->GetCam(), centre near +0x3c) on the collision triangles of

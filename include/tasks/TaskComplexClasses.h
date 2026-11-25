@@ -467,13 +467,19 @@ public:
 
 class CTaskComplexDriveToPoint : public CTaskComplexCarDrive { // vtable 0x8b99f0
 public:
+    // fields (+0x24 target, +0x30 mode, +0x34 radius, +0x38 done) are reached through casts
+    CTaskComplexDriveToPoint(CReferenced* veh, CVector* target, float speed, int mode, int a, float radius, int style); // 0x6606b0
+    CTask* Clone();            // 0x661b40
+    ~CTaskComplexDriveToPoint() {} // 0x667a60 (deleting)
     int GetTaskType();
     void Vfunc11();            // 0x6607f0
     void* Vfunc12(void* ped);  // 0x660770
     void* Vfunc13(void* ped);  // 0x66a300
     bool Func_667a90(void* ped, CEntity** list, int count); // 0x667a90 an entity of the list near the target, close to the ped's vehicle
     bool Func_66a130(void* ped); // 0x66a130 the ped is within 6 of the target and a scanned ped / vehicle is in the way (0x667a90)
+    char pad_c[0x30]; // +0xc (size 0x3c: Clone 0x661b40)
 };
+typedef char CTaskComplexDriveToPoint_size_check[sizeof(CTaskComplexDriveToPoint) == 0x3c ? 1 : -1];
 
 class CTaskComplexEnterAnyCarAsDriver : public CTaskComplex { // vtable 0x8b9a2c
 public:
@@ -1233,6 +1239,7 @@ public:
     void* Vfunc9(void*);  // 0x666370
     void* Vfunc10(void*); // 0x666580
     bool Vfunc6(void*, int, void*); // 0x6652b0
+    void Func_65f210(void* ped);    // 0x65f210 opens the door for the ped (+0x20 door flags, +0x21 counted)
     int field_c; // +0xc
     int field_10; // +0x10
     int field_14; // +0x14
@@ -1257,6 +1264,7 @@ public:
     CTaskComplexLeaveCarAndDie(int a0, int a1, int a2) : CTaskComplexLeaveCar(a0, a1, a2, 0, 1) { field_1a = 1; } // inline: rebuilt from the copy in Vfunc1
     int GetTaskType();
     CTask* Clone();
+    void* Vfunc9(void*); // 0x666770
 };
 
 class CTaskComplexLeaveCarAndFlee : public CTaskComplex { // vtable 0x8b98a8
@@ -1368,6 +1376,8 @@ public:
     void* Vfunc8(void* p);       // 0x6b0050
     virtual void Vfunc12();      // 0x6ae700 releases that anim block
     virtual void* Vfunc13() = 0; // the derived classes' next sub task (Deal: 0x6ae7e0)
+    void Func_6ae300(CPed* ped, CVector* out1, CVector* out2); // 0x6ae300 the two meeting points
+    int Func_6ae610();           // 0x6ae610 the partner's state in its partner task
     // inline in the derived ctors (0x6b0800, 0x6b08c0); the name is not stored here
     CTaskComplexPartner(const char* name, CReferenced* partner, bool b58, float f3c, char b5b, bool b5d, CVector pt) {
         field_3c = f3c;

@@ -106,6 +106,9 @@ struct CAEEntity2a0_513 {                    // the mission audio entity (4 slot
     void Func_4f7c30(int slot);              // 0x4f7c30 (play)
     bool Func_4f7930(int slot);              // 0x4f7930 (finished)
     void Func_4f79a0(int slot);              // 0x4f79a0 (clear)
+    void Func_4f7a60(unsigned char slot, char* ped); // 0x4f7a60
+    int Func_4fa4e0(int a0, int a1);         // 0x4fa4e0
+    void Func_4fa510(int a0, void* a1, float a2, float a3); // 0x4fa510
 };
 struct CAEGlobalWeapon_513 { void Func_4e9d60(); void Func_4ea6f0(int ev, int a, int b); void Func_50e9c0(); void Func_50ea00(); }; // 0x4e9d60 0x4ea6f0 0x50e9c0 0x50ea00
 struct CAEHardware_513 {                    // 0xbd6f60
@@ -162,6 +165,9 @@ struct CAudioEngine_513 {                    // 0x93c998
     void Func_513450(int slot);
     bool Func_513460(int slot);
     void Func_513490(int slot);
+    void Func_5134b0(unsigned char slot, char* ped);
+    void Func_5134e0(int a, int b);
+    void Func_5134f0(int a, void* b);
     int Func_513220(int a); // (returns whatever eax holds in the original; 0 here)
     void Func_513640();
     void Func_513970();
@@ -334,6 +340,15 @@ bool CAudioEngine_513::Func_513460(int slot) { return e2a0.Func_4f7930(slot); }
 
 // 0x513490
 void CAudioEngine_513::Func_513490(int slot) { e2a0.Func_4f79a0(slot); }
+
+// 0x5134b0
+void CAudioEngine_513::Func_5134b0(unsigned char slot, char* ped) { e2a0.Func_4f7a60(slot, ped); }
+
+// 0x5134e0
+void CAudioEngine_513::Func_5134e0(int a, int b) { e2a0.Func_4fa4e0(a, b); }
+
+// 0x5134f0
+void CAudioEngine_513::Func_5134f0(int a, void* b) { e2a0.Func_4fa510(a, b, 0.0f, 1.0f); }
 
 // 0x5135f0
 void CUnk_512cae::Func_5135f0(int a0, int a1) { Func_4f2420(a0, a1); }

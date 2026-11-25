@@ -509,13 +509,8 @@ static inline void Advance_6ad(CTaskManager_6ad* m, CTaskV_6ad* s) {
     }
 }
 
-extern "C" void __cdecl gta_log(const char*); // DEBUG integrator, remove
-#include <stdio.h>
-#define ESP_6AD(tag, call) { unsigned e0_, e1_; __asm { mov e0_, esp } call; __asm { mov e1_, esp } if (e0_ != e1_) { char b[64]; sprintf(b, "DBGE %s %d", tag, (int)(e1_ - e0_)); gta_log(b); } }
-#define CHK_6AD(tag, t) { if (dbg_self != (void*)this) { char b[96]; sprintf(b, "DBGM %s task %p vt %08x self %p this %p", tag, (void*)(t), (t) ? *(unsigned*)(t) : 0, dbg_self, (void*)this); gta_log(b); } }
 // 0x6ade70
 void CTaskManager_6ad::ManageTasks() {
-    void* volatile dbg_self = this;
     int i;
     for (i = 0; i < 5; i++)
         if (primary[i])
@@ -533,16 +528,17 @@ void CTaskManager_6ad::ManageTasks() {
         for (;;) {
             if (++n > 10)
                 stop = true;
-            ESP_6AD("mt", ManageTask(primary[i]);)
+            ManageTask(primary[i]);
             s = Simplest_6ad(primary[i]);
             if (!s->IsSimple()) {
-                ESP_6AD("adv0", Advance_6ad(this, s);)
+                Advance_6ad(this, s);
                 if (!Simplest_6ad(primary[i])->IsSimple())
                     goto drop;
             }
             s = Simplest_6ad(primary[i]);
-            { bool r_; ESP_6AD("pp", r_ = s->ProcessPed(ped);) if (!r_) goto secondaries; }
-            ESP_6AD("adv", Advance_6ad(this, s);)
+            if (!s->ProcessPed(ped))
+                goto secondaries;
+            Advance_6ad(this, s);
             if (!primary[i]->GetSubTask())
                 goto drop;
             if (stop)
@@ -550,7 +546,7 @@ void CTaskManager_6ad::ManageTasks() {
         }
     drop:
         if (primary[i])
-            ESP_6AD("del", primary[i]->DeletingDtor(1);)
+            primary[i]->DeletingDtor(1);
         primary[i] = 0;
     }
 secondaries:
@@ -559,12 +555,13 @@ secondaries:
         if (!t)
             continue;
         for (;;) {
-            ESP_6AD("mt2", ManageTask(t);)
+            ManageTask(t);
             if (!Simplest_6ad(t)->IsSimple())
                 break;
             CTaskV_6ad* s = Simplest_6ad(t);
-            { bool r_; ESP_6AD("pp2", r_ = s->ProcessPed(ped);) if (!r_) goto next; }
-            ESP_6AD("adv2", Advance_6ad(this, s);)
+            if (!s->ProcessPed(ped))
+                goto next;
+            Advance_6ad(this, s);
             if (!t->GetSubTask())
                 break;
         }

@@ -437,7 +437,7 @@ void SetAtomicAlpha_70caf0(char* atomic, int alpha) {
 
 int GetClumpAlpha_70c(void* clump);           // 0x767220
 void SetClumpAlpha_70c(void* clump, int a);    // 0x767200
-struct CVehicle_70cb { void Func_70cb20(); void Func_70cb80(); };
+struct CVehicle_70cb { void Func_70cb20(); void Func_70cb80(); char* Func_70cbb0(); };
 // fades the clump out by 8 (flag 4 at +0x42a) or in by 16
 // 0x70cb20
 void CVehicle_70cb::Func_70cb20() {
@@ -465,6 +465,19 @@ void CVehicle_70cb::Func_70cb80() {
         if (((void**)(v + 0x464))[i])
             return;
     v[0x484] = 0;
+}
+
+// one of the 8 pointers at +0x464 (passengers), starting at a random one; null when all are empty
+// 0x70cbb0
+char* CVehicle_70cb::Func_70cbb0() {
+    float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+    int start = (int)(r * 8.0);
+    for (int i = 0; i < 8; i++) {
+        char* p = ((char**)((char*)this + 0x464))[(start + i) % 8];
+        if (p)
+            return p;
+    }
+    return 0;
 }
 
 void* GetFrameById_70d(void* clump, int id);                             // 0x4cf420

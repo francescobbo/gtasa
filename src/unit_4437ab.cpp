@@ -15,7 +15,7 @@ struct CRect_443 { float left, top, right, bottom; };
 struct CVector2D_443 { float x, y; };
 struct CQuadTree_443 {
     void GetAllMatching(CRect_443* r, CPtrList_443* out);     // 0x5683c0
-    void GetAllMatching(CVector2D_443* p, CPtrList_443* out); // 0x568440
+    void GetAllMatchingPoint(CVector2D_443* p, CPtrList_443* out); // 0x568440
 };
 extern CQuadTree_443* gEntryExitTree_9e22a8; // 0x9e22a8
 extern int   gEntryExitState_9e22a4;  // 0x9e22a4
@@ -99,7 +99,7 @@ void UpdateEntryExits_443960() {
     } else
         pos = *(*(char**)(player + 0x14) ? (CVector*)(*(char**)(player + 0x14) + 0x30) : (CVector*)(player + 4));
     CVector2D_443 p2 = { pos.x, pos.y };
-    gEntryExitTree_9e22a8->GetAllMatching(&p2, &list);
+    gEntryExitTree_9e22a8->GetAllMatchingPoint(&p2, &list);
     bool inside = false;
     for (CPtrList_443::Node* n = list.head; n; n = n->next) {
         CEntryExit_443* e = (CEntryExit_443*)n->item;

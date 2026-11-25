@@ -1269,6 +1269,13 @@ common:
 // 0x421900
 void Func_421900(const char* fmt, ...) {}
 
+struct CVector2D_421 {
+    float x, y;
+    float Magnitude();
+};
+// 0x4219e0
+float CVector2D_421::Magnitude() { return sqrtf(x * x + y * y); }
+
 // two shorts compared (a node address: area, node?); class unknown
 struct CShortPair_421 { short a, b; int IsEqual(const CShortPair_421* o); int IsLess(const CShortPair_421* o); CVector* ToVector(CVector* out); };
 // 0x421a90

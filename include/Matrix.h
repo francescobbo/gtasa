@@ -30,6 +30,8 @@ public:
     float* Func_5b23e0(float* rw);             // 0x5b23e0 rows into rw, then 0x8260c0 on it; returns rw
     void Func_5b1150();                        // 0x5b1150 drops the attached rw matrix (destroyed when owned)
     void Func_5b14e0(float a);                 // 0x5b14e0 a rotation about an axis (cos/sin of a), translation cleared
+    void Func_5b16b0(float x, float y, float z); // 0x5b16b0 rotated by the angles x, y, z (sin / cos of each)
+    void Func_5b13f0(float a);                 // 0x5b13f0 rotated by the angle a (sin / cos, multiplied in)
     void Func_5b15d0(float a);                 // 0x5b15d0 a rotation about another axis, likewise
     void Func_4105d0(CMatrix* m);              // 0x4105d0 this = this * m (through a temporary)
     void Func_5b1130();                        // 0x5b1130 the dtor's body (frees an owned attached rw matrix), called by hand on locals built with Func_5b2440

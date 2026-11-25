@@ -414,6 +414,7 @@ struct CDecisionMakers_5dcab0 {
     void Func_61cb60();                                                  // 0x61cb60
     void Remove(int i);                                                  // 0x6208d0
     int  Add(const CDecision_5dcab0* src, unsigned char type, bool group); // 0x6235b0
+    short Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3); // 0x6234f0
     void Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0
     int field_0;                       // +0x0: count
     CDecisionMaker_46a130 makers[20];  // +0x4
@@ -442,6 +443,25 @@ void CDecisionMakers_5dcab0::Func_6233e0(void* ped, int type, int rel, bool inVe
             defaults[0].decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
     } else
         makers[dm].decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, out1, out2);
+}
+
+// a group's response to an event type: from its decision maker (group +0x2c8), else the fifth
+// default (+0x2d0 == 1) or the fourth
+// 0x6234f0
+short CDecisionMakers_5dcab0::Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3) {
+    int d = eventMap[type];
+    int dm = *(int*)((char*)group + 0x2c8);
+    short out1 = 200;
+    short out2;
+    if (dm == -1) {
+        if (*((char*)group + 0x2d0) == 1)
+            defaults[4].decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, &out1, &out2);
+        else
+            defaults[3].decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, &out1, &out2);
+        return out1;
+    }
+    makers[dm].decisions[d].Func_620600(rel, inVehicle, t0, t1, t2, t3, &out1, &out2);
+    return out1;
 }
 
 // the object scanner's construction (CObjectScanner vtable 0x8b7ab0)

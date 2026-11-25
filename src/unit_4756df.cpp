@@ -230,6 +230,7 @@ void CUnk_4756df_4::Func_475c80() {
 // the script-attached models (75 entries of 0xc: model +0, a +4, brain id +8 short; id 0 = free)
 struct CScriptModelList_475 {
     void Add(int model, unsigned short id, int a); // 0x475cb0
+    bool Remove(int model, int id, int a);         // 0x475d10
     bool Has(int model, unsigned short id);        // 0x475e10
 };
 // adds the entry unless already there (the last free slot)
@@ -250,6 +251,29 @@ void CScriptModelList_475::Add(int model, unsigned short id, int a) {
         *(short*)(e + 8) = id;
         *(int*)(e + 4) = a;
     }
+}
+
+// clears the (last) entry of (model, id, a); true when no other entry has (model, id) with another a
+// 0x475d10
+bool CScriptModelList_475::Remove(int model, int id, int a) {
+    char* p = (char*)this;
+    int found = -1, others = 0;
+    for (int i = 0; i < 0x4b; i++) {
+        char* e = p + i * 0xc;
+        if (*(int*)e == model && *(unsigned short*)(e + 8) == id) {
+            if (*(int*)(e + 4) == a)
+                found = i;
+            else
+                others++;
+        }
+    }
+    if (found != -1) {
+        char* e = p + found * 0xc;
+        *(int*)e = -1;
+        *(short*)(e + 8) = 0;
+        *(int*)(e + 4) = 0;
+    }
+    return others == 0;
 }
 
 // 0x475e10
@@ -278,6 +302,7 @@ int CUnk_4756df_3::Func_475e50() {
 // Script streaming info at 0xabf4d0: 0x52 entries of 0x20 (+8 name), +0xa40, count +0xa44.
 struct CStreamedScripts_475 {
     int  RegisterScript(const char* name);
+    int  FindByName(const char* name);
 };
 
 // 0x475e90
@@ -297,6 +322,16 @@ int CStreamedScripts_475::RegisterScript(const char* name) {
     strcpy(d, name);
     n++;
     return n - 1;
+}
+
+// the index of the script named name (case-insensitive), -1 when none
+// 0x475ef0
+int CStreamedScripts_475::FindByName(const char* name) {
+    char* p = (char*)this;
+    for (int i = 0; i < *(unsigned short*)(p + 0xa44); i++)
+        if (!_stricmp(p + 8 + i * 0x20, name))
+            return i;
+    return -1;
 }
 
 // 0x475f40
