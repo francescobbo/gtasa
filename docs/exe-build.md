@@ -130,7 +130,7 @@ starts directly from the main menu; keys sent before the menu has opened, about 
 ### Memory dumps and write watch (test only)
 
 `GTA_DUMP="9e0cb0,9e0cb4"` (hex addresses in our exe, see the `.map`) logs each dword as
-`DUMP <addr> <value>` on a HANG or CRASH. `GTA_WATCH="9e0cb0"` makes that address's page read-only
+`DUMP <addr> <value>` on a HANG, CRASH or MISSING. `GTA_WATCH="9e0cb0"` makes that address's page read-only
 from startup; every write to the dword is logged as `WATCH write by <eip>` plus an EBP walk (first
 16), other writes to the page are let through by unprotecting it for one single step. (Hardware
 debug registers did not fire under Wine, hence the page trick.) Found the stray `memset` of a literal

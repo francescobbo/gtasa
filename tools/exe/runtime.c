@@ -35,6 +35,8 @@ static void out(const char *s)
     OutputDebugStringA(s);
 }
 
+static void dump(void);
+
 static void walk(void **frame)
 {
     char buf[64];
@@ -58,6 +60,7 @@ __declspec(noreturn) void __cdecl gta_missing(void *caller)
     sprintf(buf, "MISSING %08x %s\nCALLER %08x\n", r->addr, r->name, (unsigned)caller);
     out(buf);
     walk((void **)ebp_[0]); /* the stub left EBP alone: our saved EBP is the caller's frame */
+    dump();
     sprintf(buf, "SKIPPED_INITS %d\n", g_skipped);
     out(buf);
     ExitProcess(0x4d);
@@ -73,6 +76,7 @@ __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char *what
     sprintf(buf, "MISSING %08x %s\nCALLER %08x\n", addr, what, (unsigned)_ReturnAddress());
     out(buf);
     walk((void **)ebp_[0]);
+    dump();
     sprintf(buf, "SKIPPED_INITS %d\n", g_skipped);
     out(buf);
     ExitProcess(0x4d);
@@ -130,7 +134,7 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e)
    EBP walk are logged as HANG, so a hang (endless loop, modal dialog) shows where it is. */
 static HANDLE g_main;
 
-/* GTA_DUMP="c33994,d19020" (hex addresses, test only): their dwords are logged as DUMP on a HANG or CRASH */
+/* GTA_DUMP="c33994,d19020" (hex addresses, test only): their dwords are logged as DUMP on a HANG, CRASH or MISSING */
 static void dump(void)
 {
     char v[2048], buf[64], *t, *ctx;

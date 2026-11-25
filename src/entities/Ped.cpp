@@ -1680,7 +1680,7 @@ struct CPedP_6029 {
 };
 extern char gB_c0fd7d_6029;          // 0xc0fd7d
 extern float gTimeStep_6029;         // 0xc0fd50
-extern short gW_c0f6e8_6029;         // 0xc0f6e8
+extern int gRtShadowIntensity_6029; // 0xc0f6e8 (the original tests its low word)
 extern float gF_cdb32c_6029;         // 0xcdb32c
 extern int gI_c0d064_6029;           // 0xc0d064
 extern float gF_c0d068_6029[];       // 0xc0d068
@@ -1749,7 +1749,7 @@ void CPed::Func_602990() {
             RwMatrixRotate_6029(f + 0x10, &gAxisX_9456dc_6029, a, 1);
         }
     }
-    if ((m_flags & 0x80) && gW_c0f6e8_6029) {
+    if ((m_flags & 0x80) && (short)gRtShadowIntensity_6029) {
         char task2bd = 0, inCarTask = 0;
         char* t2bd = 0;
         CTaskMgr_6029* tm = (CTaskMgr_6029*)((char*)m_intelligence + 4);

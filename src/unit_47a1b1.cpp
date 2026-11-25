@@ -914,6 +914,7 @@ struct CPathFind_b3 {
 extern CPathFind_b3 gPaths_b3; // 0x9e6a90
 void  Func_48b840_b3(char* ped);  // 0x48b840 char no longer needed
 void  Func_48bba0_b3(char* veh);  // 0x48bba0 car no longer needed
+void  ReleaseMissionObject_1c4(char* o); // 0x48bbe0 object no longer needed
 void  Func_5a5520_b3(int blip);   // 0x5a5520 remove blip
 int   Func_59f940_b3(int handle); // 0x59f940 (result unused here, as in the original)
 int   Func_5a09f0_b3(unsigned char type, CVector pos, int unused, unsigned char display); // 0x5a09f0 (the original pushes a 5th: the script name)
