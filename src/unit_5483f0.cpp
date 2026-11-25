@@ -330,7 +330,9 @@ void Func_737110();       // 0x737110
 void Func_552d70();       // 0x552d70
 struct CClass_c33938 { void Func_58f1f0(); void Func_5900c0(); }; // 0x58f1f0 0x5900c0
 extern CClass_c33938 gObj_c33938; // 0xc33938: front-end menu manager
-struct CAudioEngine_54eaf0 { void Func_513970(); }; // 0x513970
+struct CAudioEngine_54eaf0 {
+    void Func_513970(); // 0x513970
+};
 extern CAudioEngine_54eaf0 gAudioEngine_93c998; // 0x93c998
 void Func_766fe0(void* cam);                     // 0x766fe0
 void* RwCameraClear_822b50(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
@@ -375,8 +377,20 @@ extern int g_ca3db4_54e; // 0xca3db4
 extern short g_bfff20_54e;   // 0xbfff20
 extern char  g_c33998_54e;   // 0xc33998: load a saved game
 extern char  g_c33995_54e;   // 0xc33995
-struct CAudio_54e920 { void Func_512df0(); }; // 0x512df0
+struct CAudio_54e920 {
+    void Func_512df0(); // 0x512df0
+};
 extern CAudio_54e920 gAudio_93c998_54e9; // 0x93c998
+void SetLoadingText_59cb00(const char* title, const char* text); // 0x59cb00
+void LoadingScreenStep_59d660();                                 // 0x59d660
+// loading screen: texts (when given) and one step
+// 0x54e240
+void LoadingScreen_54e240(const char* title, const char* text, const char*) {
+    if (title)
+        SetLoadingText_59cb00(title, text);
+    LoadingScreenStep_59d660();
+}
+
 // state 8 of WinMain: initialise the game
 // 0x54e920
 void Func_54e920() {

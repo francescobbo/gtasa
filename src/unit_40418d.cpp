@@ -341,6 +341,32 @@ extern unsigned gStreamMemAvail_914074; // 0x914074
 extern unsigned gStreamMemUsed_95c898;  // 0x95c898
 bool Func_40e1a0(int flags);            // 0x40e1a0: remove a least-used model
 void Func_40e940(unsigned limit);       // 0x40e940: delete objects behind the camera
+// streaming image (IMG) list: 8 slots of 0x30 (name, flag +0x28, file handle +0x2c)
+struct CImgSlot_408 { char name[0x28]; char used; char pad[3]; int handle; };
+extern CImgSlot_408 gImgs_95c4d0[8]; // 0x95c4d0
+extern int g_95c4a0_408;             // 0x95c4a0: GTA3.IMG slot
+extern int g_95c49c_408;             // 0x95c49c: GTA_INT.IMG slot
+static int AddImage_408720(const char* name) {
+    for (int i = 0; i < 8; i++)
+        if (!gImgs_95c4d0[i].name[0]) {
+            strcpy(gImgs_95c4d0[i].name, name);
+            gImgs_95c4d0[i].handle = OpenFileSlot(name, 0);
+            gImgs_95c4d0[i].used = 1;
+            return i;
+        }
+    return 0;
+}
+// clears the image list and opens MODELS\GTA3.IMG and MODELS\GTA_INT.IMG
+// 0x408720
+void Func_408720() {
+    for (int i = 0; i < 8; i++) {
+        gImgs_95c4d0[i].name[0] = 0;
+        gImgs_95c4d0[i].handle = 0;
+    }
+    g_95c4a0_408 = AddImage_408720("MODELS\\GTA3.IMG");
+    g_95c49c_408 = AddImage_408720("MODELS\\GTA_INT.IMG");
+}
+
 // frees streaming memory until `size` more bytes fit
 // 0x40f2e0
 void Func_40f2e0(unsigned size) {
@@ -443,6 +469,36 @@ struct CColModel_41a600 {
     char pad_2a[2];
     CColData_41a600* data;    // +0x2c
 };
+// Collision model (0x30): bounding box +0 (min, max), sphere +0x18 (centre, radius), +0x28 col slot,
+// flags +0x29 (2: data in one block, 4: owns its data), data +0x2c.
+struct CColData_41a {
+    void RemoveVolumes(); // 0x419dc0
+};
+void ColDataFreeBlock_414ab0(void* data);        // 0x414ab0
+void MemFree(void* p);                           // 0x778680
+struct CColModel_41a {
+    CColModel_41a();
+    ~CColModel_41a();
+    float boxMin[3], boxMax[3];
+    float sphere[4];
+    char  slot;            // +0x28
+    unsigned char flags;   // +0x29
+    short pad_2a;
+    CColData_41a* data;    // +0x2c
+};
+// 0x41a480
+CColModel_41a::~CColModel_41a() {
+    if (!(flags & 4) || !data)
+        return;
+    if (flags & 2) {
+        ColDataFreeBlock_414ab0(data);
+        MemFree(data);
+        return;
+    }
+    data->RemoveVolumes();
+    operator delete(data);
+}
+
 // 0x41a600
 void CColModel_41a600::AllocateData(int spheres, int lines, int boxes, int verts, int tris, bool disks) {
     flags |= 2;
@@ -484,6 +540,31 @@ struct CColSphere_41aa60 {
     unsigned char flag;      // +0x11
     unsigned char light;     // +0x12
 };
+// 0x41a8c0
+CColModel_41a::CColModel_41a() {
+    boxMin[0] = 1.0f;
+    boxMin[1] = 1.0f;
+    boxMin[2] = 1.0f;
+    boxMax[0] = -1.0f;
+    boxMax[1] = -1.0f;
+    slot = 0;
+    data = 0;
+    boxMax[2] = -1.0f;
+    flags = (flags & 0xfc) | 4;
+}
+
+struct CPoolRaw_41a { void* objects; unsigned char* flags; int size; int firstFree; };
+extern CPoolRaw_41a* gColModelPool_c018bc; // 0xc018bc
+// CColModel operator delete: back to the col model pool
+// 0x41a9c0
+void ColModelDelete_41a9c0(void* p) {
+    CPoolRaw_41a* pool = gColModelPool_c018bc;
+    int i = ((char*)p - (char*)pool->objects) / 0x30;
+    pool->flags[i] |= 0x80;
+    if (i < pool->firstFree)
+        pool->firstFree = i;
+}
+
 // 0x41aa60 target: ?Set@CColSphere_41aa60@@QAEXMABUCVector_40ffa0@@@Z
 void CColSphere_41aa60::Set(float r, const CVector_40ffa0& c) {
     radius = r;
@@ -582,3 +663,38 @@ void Func_41c180() {
 // Empty: a debug printf compiled out (callers pass format strings and arguments).
 // 0x421900
 void Func_421900(const char* fmt, ...) {}
+
+// Eight global collision models (used by CModelInfo::Initialise 0x4d0a90 for the generic models).
+// 0x899110 target: ??__EgColModel_9e09d0@@YAXXZ
+// 0x89d1d0 target: ??__FgColModel_9e09d0@@YAXXZ
+CColModel_41a gColModel_9e09d0; // 0x9e09d0
+// 0x899130 target: ??__EgColModel_9e0a00@@YAXXZ
+// 0x89d1e0 target: ??__FgColModel_9e0a00@@YAXXZ
+CColModel_41a gColModel_9e0a00; // 0x9e0a00
+// 0x899150 target: ??__EgColModel_9e0a30@@YAXXZ
+// 0x89d1f0 target: ??__FgColModel_9e0a30@@YAXXZ
+CColModel_41a gColModel_9e0a30; // 0x9e0a30
+// 0x899170 target: ??__EgColModel_9e0a60@@YAXXZ
+// 0x89d200 target: ??__FgColModel_9e0a60@@YAXXZ
+CColModel_41a gColModel_9e0a60; // 0x9e0a60
+// 0x899190 target: ??__EgColModel_9e0a90@@YAXXZ
+// 0x89d210 target: ??__FgColModel_9e0a90@@YAXXZ
+CColModel_41a gColModel_9e0a90; // 0x9e0a90
+// 0x8991b0 target: ??__EgColModel_9e0ac0@@YAXXZ
+// 0x89d220 target: ??__FgColModel_9e0ac0@@YAXXZ
+CColModel_41a gColModel_9e0ac0; // 0x9e0ac0
+// 0x8991d0 target: ??__EgColModel_9e0af0@@YAXXZ
+// 0x89d230 target: ??__FgColModel_9e0af0@@YAXXZ
+CColModel_41a gColModel_9e0af0; // 0x9e0af0
+// 0x8991f0 target: ??__EgColModel_9e0b20@@YAXXZ
+// 0x89d240 target: ??__FgColModel_9e0b20@@YAXXZ
+CColModel_41a gColModel_9e0b20; // 0x9e0b20
+// 0x899210 target: ??__EgColModel_9e0b50@@YAXXZ
+// 0x89d250 target: ??__FgColModel_9e0b50@@YAXXZ
+CColModel_41a gColModel_9e0b50; // 0x9e0b50: weapon models' col model (0x5ce640)
+// 0x899080 target: ??__EgColModel_9e057c@@YAXXZ
+// 0x89d180 target: ??__FgColModel_9e057c@@YAXXZ
+CColModel_41a gColModel_9e057c; // 0x9e057c: clump (hier) models' col model (0x5ce6c0)
+// 0x8990d0 target: ??__EgColModel_9e0970@@YAXXZ
+// 0x89d1b0 target: ??__FgColModel_9e0970@@YAXXZ
+CColModel_41a gColModel_9e0970; // 0x9e0970: ped models' col model (0x5d1e20)

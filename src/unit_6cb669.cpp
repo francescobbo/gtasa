@@ -159,7 +159,10 @@ void Func_6cb810(bool keep) {
     }
 }
 
-struct CControls_6cbc50 { void Func_53ea30(unsigned short action, char* out, int size); }; // 0x53ea30: key name
+// key name
+struct CControls_6cbc50 {
+    void Func_53ea30(unsigned short action, char* out, int size); // 0x53ea30
+};
 extern CControls_6cbc50 gControls_6cbc50;  // 0xbfd4e0
 extern char gActionNames_bfd70d[0x3b][0x28]; // 0xbfd70d
 void GxtStrcpy_735c40(const char* src, char* dst); // 0x735c40

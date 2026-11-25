@@ -285,6 +285,41 @@ int Func_449f70(int a0) { return a0 * 4 + 0xbc5bc0; }
 // 0x449f80
 void Func_449f80(char a0, char a1) { g_916448 = a0; g_916449 = a1; }
 
+extern int  g_9e3ab4_44a; // 0x9e3ab4
+extern int  g_9e3aac_44a; // 0x9e3aac
+extern int  g_9e3ab0_44a; // 0x9e3ab0
+extern char g_9e3a98_44a; // 0x9e3a98
+extern char g_9e3a77_44a; // 0x9e3a77
+extern int  g_9e3a94_44a; // 0x9e3a94
+extern int  g_9e3a90_44a; // 0x9e3a90
+extern int  g_9e3a8c_44a; // 0x9e3a8c
+extern int  g_9e3a7c_44a[4]; // 0x9e3a7c
+extern int  g_9e3a78_44a; // 0x9e3a78
+extern int  g_9e3a70_44a; // 0x9e3a70
+extern int  g_9e3a6c_44a; // 0x9e3a6c
+extern char g_9e3a75_44a; // 0x9e3a75
+extern char g_9e267a_44a[20][0x100]; // 0x9e267a: 20 rows; 4 shorts per row at 0x40 apart cleared
+// 0x44a000
+void Func_44a000() {
+    g_9e3ab4_44a = 0;
+    g_9e3aac_44a = 0;
+    g_9e3ab0_44a = 0;
+    g_9e3a98_44a = 0;
+    g_9e3a77_44a = 0;
+    g_9e3a94_44a = 0;
+    g_9e3a90_44a = 0;
+    g_9e3a8c_44a = 0;
+    for (int i = 0; i < 4; i++)
+        g_9e3a7c_44a[i] = 0;
+    g_9e3a78_44a = -1;
+    g_9e3a70_44a = 0;
+    g_9e3a6c_44a = -1;
+    g_9e3a75_44a = 0;
+    for (int j = 0; j < 4; j++)
+        for (int i = 0; i < 20; i++)
+            *(short*)&g_9e267a_44a[i][j * 0x40] = 0;
+}
+
 // 0x44ab80
 bool Func_44ab80(short a0) { return g_9e3b0d[a0].field_0 == 5; }
 
@@ -388,6 +423,23 @@ bool CUnk_4437ab_4::Func_4508f0(CUnk_4437ab_4* p0) {
     return false;
 }
 
+extern int g_9e6a84_450; // 0x9e6a84
+struct CObj_9e6a90 { void Func_450940(); };
+// clears the object at 0x9e6a90 (seven 0x48-int tables, eight ids -1); fields by offset
+// 0x450940
+void CObj_9e6a90::Func_450940() {
+    char* p = (char*)this;
+    g_9e6a84_450 = 0;
+    *(int*)(p + 0x3568) = 0;
+    p[0x3c6c] = 0;
+    static const int tables[7] = {0x804, 0x924, 0xa44, 0xb64, 0xc84, 0xda4, 0xea4};
+    for (int i = 0; i < 0x48; i++)
+        for (int t = 0; t < 7; t++)
+            *(int*)(p + tables[t] + i * 4) = 0;
+    for (int i = 0; i < 8; i++)
+        *(int*)(p + 0x3548 + i * 4) = -1;
+}
+
 // 0x4509d0
 void Func_4509d0() {}
 
@@ -469,6 +521,26 @@ float CUnk_4437ab_2::Func_458dc0() { return field_12 * 0.125; }
 
 // 0x458de0
 float CUnk_4437ab_2::Func_458de0() { return field_14 * 0.125; }
+
+struct CRec_9f02dc { int a; char pad[0x12]; short b; char c; char pad2[7]; }; // 0x20 bytes
+extern short g_9f0090_458;            // 0x9f0090
+extern CRec_9f02dc gRecs_9f02dc[620]; // 0x9f02dc
+extern int   g_9f0040_458[20];        // 0x9f0040
+extern short g_9f003c_458;            // 0x9f003c
+extern char  g_914870_458;            // 0x914870
+// 0x458e20
+void Func_458e20() {
+    g_9f0090_458 = 0;
+    for (int i = 0; i < 620; i++) {
+        gRecs_9f02dc[i].c = 0;
+        gRecs_9f02dc[i].b = 1;
+        gRecs_9f02dc[i].a = 0;
+    }
+    for (int i = 0; i < 20; i++)
+        g_9f0040_458[i] = 0;
+    g_9f003c_458 = 0;
+    g_914870_458 = 10;
+}
 
 // 0x459680
 int Func_459680(int a0) { return g_9f02f2[a0].field_0 << 16 | a0; }

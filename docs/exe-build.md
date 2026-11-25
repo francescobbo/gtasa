@@ -97,10 +97,11 @@ is `push rec; call _gta_shim; add esp,4; [mov eax,v | fldz]; ret n`; `gta_shim` 
 `SHIM <addr> <name>` on the first call of each. A shim whose address gets a definition in `src/`
 is overridden by it (build warning). Current shims: the audio engine service 0x513970 and the
 front-end sound event 0x512f80 (the audio runtime below them is not needed to draw the menu), and
-the front-end radio/stream stop 0x513cf0 and radio stop 0x5130f0 and the pre-init audio event 0x513640 / radio reset 0x512df0 called when a game starts, and the settings save 0x590490 (it writes
+the front-end radio/stream stop 0x513cf0 and radio stop 0x5130f0 and the pre-init audio event 0x513640 / radio reset 0x512df0 called when a game starts, the loading-screen music fade 0x513ae0, and the settings save 0x590490 (it writes
 `gta_sa.set` under the prefix, and runs must not change files there). The HUD sub-draws of
 0x599b80 (0x5985a0, 0x598790, 0x5998d0, 0x5992a0) are shimmed too: they draw nothing needed to load. The procedural plant/grass manager init 0x5f9900 is shimmed
-to return success (game init 0x5dd000 requires it).
+to return success (game init 0x5dd000 requires it), and so is the FX system init 0x4a5030
+(models\effects.fxp particle systems).
 
 ### Scripted input (test only)
 
@@ -169,6 +170,13 @@ runs them in the original order. Entries we haven't implemented point to `Init_<
 that log `SKIPINIT` and **return** (they are `void f(void)`), so the run reaches `WinMain`.
 Our own units' initializers (compiler-generated `??__E…`) run too, before the original ones
 (link order), and they stop at missing functions like any other code.
+
+### Compile failures
+
+`build.py` exits non-zero when any unit fails to compile (it prints `COMPILE FAILED <file>` and
+the last errors, and links nothing): a unit left out would silently turn all its functions into
+`MISSING` stubs. `./next` then reports `BUILD FAILED (nothing run)` with those errors and does
+not start the game.
 
 ## Known limitations
 

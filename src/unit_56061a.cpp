@@ -646,6 +646,7 @@ struct CHudColours_c3633c {
 struct CSprite_757ee0 {
     void Func_757ee0(const CRect_757ee0& rc, const CRGBA_72f340& c); // 0x757ee0
     void Func_7569b0(const char* name);                               // 0x7569b0
+    void Delete();                                                    // 0x756980
     void* texture;
 };
 void Func_756aa0();                                                 // 0x756aa0
@@ -1827,7 +1828,9 @@ void Func_57a920() {
 extern int   g_c0fed8_57a; // 0xc0fed8
 extern short g_c0fedc_57a; // 0xc0fedc
 extern int   g_c0fee0_57a; // 0xc0fee0
-struct CObj_c0fd80 { void Func_450350(); }; // 0x450350
+struct CObj_c0fd80 {
+    void Func_450350(); // 0x450350
+};
 extern CObj_c0fd80 gObj_c0fd80; // 0xc0fd80
 // 0x57abf0
 void Func_57abf0() {
@@ -2066,7 +2069,9 @@ int  Func_4e4240(int lo, int hi); // 0x4e4240: random int
 void Func_5a5520(int p);          // 0x5a5520
 void Func_572640(int a);          // 0x572640
 void Func_594c80(int a, int b);   // 0x594c80
-struct CAudio_586f50 { void Func_513cf0(); }; // 0x513cf0
+struct CAudio_586f50 {
+    void Func_513cf0(); // 0x513cf0
+};
 extern CAudio_586f50 gAudio_93c998_586; // 0x93c998
 void RemoveTxd_7664d0(int slot); // 0x7664d0
 extern char g_c35454; // 0xc35454: background set in use (0 = frontend2)
@@ -2443,7 +2448,9 @@ void RwRasterDestroy_82d2e0(void* r);  // 0x82d2e0 (RenderWare)
 void Func_779cc0(void* p);             // 0x779cc0
 void Func_5a2e50();                    // 0x5a2e50
 void Func_552b40();                    // 0x552b40
-struct CAudioEngine_588190 { unsigned char Func_5131c0(); }; // 0x5131c0
+struct CAudioEngine_588190 {
+    unsigned char Func_5131c0(); // 0x5131c0
+};
 extern CAudioEngine_588190 gAudio_93c998_588; // 0x93c998
 void SetWorkDir_588(const char* dir);  // 0x548760
 void Func_636f30(); // 0x636f30: scan the save slots
@@ -2948,7 +2955,9 @@ char** GetVideoModeNames_779b40();                 // 0x779b40
 void* MemCalloc_7786b0(unsigned n, unsigned size, int hint); // 0x7786b0
 void  MemFree_778680(void* p);                     // 0x778680
 extern CHudColours_c3633c gHudColours_c3633c;      // 0xc3633c
-struct CFxQuality_58d120 { int Func_4a4ff0(); };   // 0x4a4ff0
+struct CFxQuality_58d120 {
+    int Func_4a4ff0(); // 0x4a4ff0
+};
 extern CFxQuality_58d120 gFx_b125e0;               // 0xb125e0
 extern char g_ca7c48[];      // 0xca7c48
 extern char g_ca7a20[];      // 0xca7a20
@@ -3409,7 +3418,9 @@ void Func_736da0_590(float a); // 0x736da0
 void Sprite2dInitPerFrame_590(); // 0x756aa0
 void Func_737110_590();        // 0x737110
 void Func_7615a0_590();        // 0x7615a0
-struct CAudioEngine_5900c0 { bool Func_513170(); }; // 0x513170
+struct CAudioEngine_5900c0 {
+    bool Func_513170(); // 0x513170
+};
 extern CAudioEngine_5900c0 gAudio_93c998_590;      // 0x93c998
 extern unsigned char g_c3548c;        // 0xc3548c: background sprite of the page
 extern unsigned g_c35488;             // 0xc35488
@@ -3424,7 +3435,10 @@ extern int gUserTrackState_bfaf44;    // 0xbfaf44
 int  Func_6372a0_58f(void* cam);      // 0x6372a0
 void Func_7569a0_58f();               // 0x7569a0
 void Func_737150_58f();               // 0x737150: render the text buffer
-struct CPad_58f510 { bool Func_5869a0(); }; // 0x5869a0: escape just pressed
+// escape just pressed
+struct CPad_58f510 {
+    bool Func_5869a0(); // 0x5869a0
+};
 CPad_58f510* GetPad_58f510(int i);    // 0x550530
 struct CUserTracks_58f510 {
     bool Func_500470();               // 0x500470: scanning user tracks
@@ -3808,7 +3822,10 @@ struct CPad_592560 {
     bool Func_590290();   // 0x590290
 };
 CPad_592560* GetPad_592560(int i);       // 0x550530
-struct CControls_592560 { int Func_53b320(); }; // 0x53b320: joystick button pressed
+// joystick button pressed
+struct CControls_592560 {
+    int Func_53b320(); // 0x53b320
+};
 extern CControls_592560 gControls_592560; // 0xbfd4e0
 extern char g_bfd70c;                     // 0xbfd70c
 void SetMipmapping_827d70(int on);    // 0x827d70 (RenderWare video, see 0x2b)
@@ -4670,6 +4687,22 @@ void LoadLoadingScreens() {
     SetWorkDir("");
 }
 
+extern char gLoadingTitle_c363d8[0x50]; // 0xc363d8
+extern char gLoadingText_c36388[0x50];  // 0xc36388
+// loading screen texts (GXT copies)
+// 0x59cb00
+void SetLoadingText_59cb00(const char* title, const char* text) {
+    if (!title)
+        gLoadingTitle_c363d8[0] = 0;
+    else
+        GxtStrcpy_735c40(title, gLoadingTitle_c363d8);
+    if (text) {
+        GxtStrcpy_735c40(text, gLoadingText_c36388);
+        return;
+    }
+    gLoadingText_c36388[0] = 0;
+}
+
 // Once: loads the loading screens and notes the start time.
 // 0x59cba0
 void InitLoadingScreen(int unused) {
@@ -4701,6 +4734,40 @@ void Func_59cbf0() {
     float t = (float)(Func_637260() / 1000.0);
     g_c3643c = t - g_c36438 + g_c3643c;
 }
+
+void DrawBarChart_758200(float x, float y, unsigned short width, unsigned char height, float progress,
+                         signed char shadow, char showPercent, char border, CRGBA_72f340 color,
+                         CRGBA_72f340 bg); // 0x758200
+extern char  g_c3642d_59c;              // 0xc3642d
+extern float gLoadingProgress_59c;      // 0xc36440
+extern float gLoadingBarTime_c36448;    // 0xc36448: when the bar first showed
+extern float gLoadingTime_c3643c_59c;   // 0xc3643c
+// loading progress bar (HUD colour 4) at the bottom left
+// 0x59cc50
+void Func_59cc50() {
+    CRGBA_72f340 t(0, 0, 0, 0);
+    CRGBA_72f340 c(0, 0, 0, 0);
+    c.r = gHudColours_c3633c.Get(&t, 4)->r;
+    c.g = gHudColours_c3633c.Get(&t, 4)->g;
+    c.b = gHudColours_c3633c.Get(&t, 4)->b;
+    float kx = (float)gField_ca3db0 / (float)640.0;
+    float x = (float)50.0 * kx;
+    float ky = (float)gField_ca3db4 / (float)448.0;
+    float y = (float)gField_ca3db4 - (float)40.0 * ky;
+    int w = (int)(kx * 180.0);
+    int h = (int)(ky * 10.0);
+    c.a = 0xff;
+    if (g_c3642d_59c || !(gLoadingProgress_59c > 0.0f) || !(gLoadingProgress_59c < 100.0f))
+        return;
+    DrawBarChart_758200(x, y, (unsigned short)w, (unsigned char)h, gLoadingProgress_59c, 0, 0, 1, c,
+                        CRGBA_72f340(0, 0, 0, 0));
+    if (gLoadingBarTime_c36448 == 0.0f)
+        gLoadingBarTime_c36448 = (float)Func_637260() / (float)1000.0 - gLoadingTime_c3643c_59c;
+}
+
+// one loading screen frame
+// 0x59ce60
+void RenderLoadingScreen_59ce60(int unused) { RenderLoadingFrame(); }
 
 // Fades the loading screen in over 50 frames (alpha 0, 5, ... 245), then one frame at 255.
 // 0x59d160
@@ -4746,6 +4813,81 @@ extern float g_c339ac; // 0xc339ac
 extern float g_c3399c; // 0xc3399c
 extern float g_c339a0; // 0xc339a0
 extern float g_c339a4; // 0xc339a4
+extern bool gLoadingActive_c36428;          // 0xc36428
+// (audio: loading music fade)
+struct CAudio_59d {
+    void SetMusicVolume_513ae0(float v); // 0x513ae0
+};
+extern CAudio_59d gAudio_93c998_59d; // 0x93c998
+void  RemoveTxdSlot_766310(int slot);       // 0x766310
+// next loading screen (or, with last set, the final fade out): 20 frames, a 50-frame cross fade,
+// one frame at full alpha; at the end the screens are unloaded
+// 0x59d3f0
+void NextLoadingScreen_59d3f0(int last) {
+    gLoadingFading = true;
+    if (!last) {
+        if (++gLoadingScreenIndex > 5)
+            gLoadingScreenIndex = 6;
+    } else
+        gField_c3642f = true;
+    for (int i = 20; i; i--) {
+        gLoadingAlpha = 0;
+        RenderLoadingFrame();
+    }
+    for (unsigned i = 0; i < 0x32; i++) {
+        gLoadingAlpha = (unsigned char)(int)(i * 5.0f);
+        if (last || gField_c3642e)
+            gAudio_93c998_59d.SetMusicVolume_513ae0(gField_c3642f ? (255.0f - gLoadingAlpha) / 255.0f : 1.0f);
+        RenderLoadingFrame();
+    }
+    gLoadingAlpha = 0xff;
+    RenderLoadingFrame();
+    gField_c3642e = false;
+    gLoadingFading = false;
+    if (last) {
+        gLoadingActive_c36428 = false;
+        for (int i = 0; i < 7; i++)
+            if (gLoadingSprites[i].texture)
+                gLoadingSprites[i].Delete();
+        int slot = FindTxdSlot("loadscs");
+        if (slot != -1) {
+            RemoveTxd_7664d0(slot);
+            RemoveTxdSlot_766310(slot);
+        }
+    }
+}
+
+extern int   gLoadingCount_940a08;    // 0x940a08: loading steps so far (0x8c in all)
+extern int   gLoadingFirst_940a0c;    // 0x940a0c: step of the first screen change, -1 before
+extern float gLoadingProgress_c36440; // 0xc36440: percent
+extern float gLoadingLastTime_c3644c; // 0xc3644c: seconds
+DWORD GetTimeMsPrecise();             // 0x779260
+// one loading step: progress, a new screen every 5.5 s (6 s after the first), the final fade at
+// step 0x8c, else just a frame
+// 0x59d660
+void LoadingScreenStep_59d660() {
+    if (!gLoadingActive_c36428)
+        return;
+    gLoadingCount_940a08++;
+    if (gLoadingFirst_940a0c != -1)
+        gLoadingProgress_c36440 = (float)(gLoadingCount_940a08 - gLoadingFirst_940a0c) * (float)100.0 /
+                                  (float)(0x8c - gLoadingFirst_940a0c);
+    float t = (float)GetTimeMsPrecise() / (float)1000.0;
+    float d = t - gLoadingLastTime_c3644c;
+    if (gLoadingCount_940a08 == 0x8c) {
+        NextLoadingScreen_59d3f0(1);
+        return;
+    }
+    if (gLoadingScreenIndex == 0 ? d >= 5.5f : d >= 6.0f) {
+        NextLoadingScreen_59d3f0(0);
+        gLoadingLastTime_c3644c = t;
+        if (gLoadingFirst_940a0c == -1)
+            gLoadingFirst_940a0c = gLoadingCount_940a08;
+        return;
+    }
+    RenderLoadingScreen_59ce60(-1);
+}
+
 // map page: centres the map on the player
 // 0x5a2e50
 void Func_5a2e50() {

@@ -34,6 +34,7 @@ public:
 void Func_623a90() { g_c018d8->Func_622420(); }
 
 // ---- decision files (data\\decision\\allowed\\*.ped / *.grp)
+#include <string.h>
 #include <stdio.h>
 struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
     CDecision_5dcab0();
@@ -118,12 +119,39 @@ void CUnk_623985::Func_624e80(int a0) { field_4 = a0; field_10 = 0; }
 // 0x624ea0
 void CUnk_623985::Func_624ea0(int a0) { field_4 = 0; field_8 = a0; field_10 = 1; }
 
+extern const char* gPedTypeNames_945a60[32]; // 0x945a60: "PLAYER1" ... "MISSION8"
+// ped type from its name (0x20 if unknown)
+// 0x6250f0
+int FindPedType_6250f0(const char* name) {
+    for (int i = 0; i < 0x20; i++)
+        if (!strcmp(name, gPedTypeNames_945a60[i]))
+            return i;
+    if (!strcmp(name, "PLAYER_NETWORK"))
+        return 2;
+    if (!strcmp(name, "PLAYER_UNUSED"))
+        return 3;
+    return 0x20;
+}
+
 // 0x6251d0
 int Func_6251d0(int a0) {
     if (a0 < 32) {
         return 1 << a0;
     }
     return 0;
+}
+
+extern char* gPedStats_c98f84; // 0xc98f84: 0x2b ped stats of 0x34 bytes, name at +4
+// ped stat index from its name (0x10 if unknown)
+// 0x625270
+unsigned short FindPedStat_625270(const char* name) {
+    unsigned short i = 0;
+    for (;;) {
+        if (!strcmp(gPedStats_c98f84 + i * 0x34 + 4, name))
+            return i;
+        if (++i > 0x2a)
+            return 0x10;
+    }
 }
 
 // 0x625310

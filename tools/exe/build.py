@@ -70,6 +70,8 @@ SHIMS = {
     0x513640: (0, "v", 0, "audio: front-end event 0x32 + stream stop before game init, not needed to load"),
     0x512df0: (0, "v", 0, "audio: radio reset (0x4fb380) after game init, not needed to load"),
     0x5f9900: (0, "i", 1, "procedural plants/grass init (txds, plant lists); returns success; not needed to load"),
+    0x4a5030: (0, "i", 1, "FX system init (models\\effects.fxp particle systems); returns success; not needed to load"),
+    0x513ae0: (4, "v", 0, "audio: loading screen music volume fade, not needed to load"),
     0x590490: (0, "v", 0, "menu settings save: would write gta_sa.set into the game prefix, which runs must not touch"),
     0x5985a0: (0, "v", 0, "HUD: script texts (+0x469980 script rectangles), not needed to load"),
     0x598790: (0, "v", 0, "HUD: subtitles / big messages, not needed to load"),
@@ -430,8 +432,12 @@ def main():
     os.makedirs(B, exist_ok=True)
     print("compile", flush=True)
     objs, failed = compile_units(verbose)
-    for src, msgs in failed:
-        warn(f"EXCLUDED {os.path.relpath(src, ROOT)}: compile failed: " + " | ".join(msgs[-3:]))
+    if failed:  # a unit left out would turn its functions into stubs: refuse to link instead
+        for src, msgs in failed:
+            print(f"COMPILE FAILED {os.path.relpath(src, ROOT)}:", file=sys.stderr)
+            for m in msgs[-5:]:
+                print("  " + m, file=sys.stderr)
+        sys.exit(f"{len(failed)} unit(s) failed to compile")
     rt_obj = os.path.join(B, "runtime.obj")
     rt_src = os.path.join(ROOT, "tools", "exe", "runtime.c")
     if not os.path.exists(rt_obj) or os.path.getmtime(rt_obj) < os.path.getmtime(rt_src):

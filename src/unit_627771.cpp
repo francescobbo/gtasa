@@ -35,7 +35,9 @@ extern int gField_946604;         // 0x946604, cleared by the "-vms" command-lin
 extern char gSaveFilePrefix[]; // 0xca3c98: "<user files dir>\\GTASAsf" (save files GTASAsf<n>.b)
 
 struct CListNode_4b0300;
-struct CList_4b0300 { void AddToFront(CListNode_4b0300* node); }; // 0x4b0300
+struct CList_4b0300 {
+    void AddToFront(CListNode_4b0300* node); // 0x4b0300
+};
 struct CClass_c9d5c8 { bool Func_635000(); };
 // 0x2e bytes of ids, all -1
 #pragma pack(push, 2)
@@ -85,7 +87,9 @@ int  FileRead_636(FILE* f, void* buf, int size);        // 0x5488f0
 bool FileSeek_636(FILE* f, long off, int origin);       // 0x548930
 int  FileClose_636(FILE* f);                            // 0x548970
 bool Func_5ecb70(int slot, const char* path);           // 0x5ecb70: check a save file
-struct CText_636f30 { const char* Get(const char* key); }; // 0x6cda20
+struct CText_636f30 {
+    const char* Get(const char* key); // 0x6cda20
+};
 extern CText_636f30 gText_949960_636;                  // 0x949960
 void Func_6cb9c0(const char* fmt, int n, int a, int b, int c, int d, int e, void* out); // 0x6cb9c0: insert numbers
 char* Func_6cd280(const char* s);                       // 0x6cd280: GXT to ASCII
@@ -275,7 +279,9 @@ int Func_637b20(int hWnd) {
     return 0;
 }
 
-struct CPtrListDouble_638 { void Flush(); }; // 0x567f20
+struct CPtrListDouble_638 {
+    void Flush(); // 0x567f20
+};
 extern int g_ca3df4_638;                     // 0xca3df4
 extern CPtrListDouble_638 gList_ca3e04_638;  // 0xca3e04
 struct CRec_ca3e08 { char used; char pad[0x1b]; };

@@ -237,7 +237,9 @@ extern unsigned char gFont_cd206e;           // shadow
 extern unsigned char gFont_cd2073[2];        // edge
 extern short g_cd20a4;                       // 0xcd20a4: style of the queued runs
 extern unsigned char gRunColor_cd208c[4];    // 0xcd208c (= gRunState_cd2078.color)
-struct CHudColours_736 { CRGBA_72f340* GetRGB(CRGBA_72f340* out, unsigned char i, unsigned char a); }; // 0x59c7d0
+struct CHudColours_736 {
+    CRGBA_72f340* GetRGB(CRGBA_72f340* out, unsigned char i, unsigned char a); // 0x59c7d0
+};
 extern CHudColours_736 gHudColours_736;      // 0xc3633c
 int Func_761d10(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 void SetSpriteQuad_757d90(const CRect_757ee0& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
@@ -1652,6 +1654,73 @@ extern int g_d0d008; // 0xd0d008
 extern int g_94d56c; // 0x94d56c
 extern char  g_d0d000;                                // 0xd0d000
 extern short g_d0d068;                                // 0xd0d068
+// progress bar: filled part in colour, rest at half brightness, optional shadow edge, border
+// (2 pixels at 640x448) and percentage text
+// 0x758200
+void DrawBarChart_758200(float x, float y, unsigned short width, unsigned char height, float progress,
+                         signed char shadow, char showPercent, char border, CRGBA_72f340 color,
+                         CRGBA_72f340 bg) {
+    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(1, 0);
+    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(7, 1);
+    if (progress < 0.0f)
+        progress = 0.0f;
+    float fill = x + progress / (float)100.0 * (float)width;
+    float end = x + (float)width;
+    float bottom = (float)height + y;
+    float cut = fill < end ? fill : end;
+    CRect_757ee0 r;
+    r.left = x;
+    r.top = y;
+    r.bottom = bottom;
+    r.right = cut;
+    DrawRect(r, color);
+    r.left = cut;
+    r.top = y;
+    r.bottom = bottom;
+    r.right = end;
+    DrawRect(r, CRGBA_72f340((unsigned char)(int)(color.r * 0.5), (unsigned char)(int)(color.g * 0.5),
+                             (unsigned char)(int)(color.b * 0.5), color.a));
+    if (shadow) {
+        float left = x - (float)1.0;
+        r.left = left < cut - (float)(int)shadow ? cut - (float)(int)shadow : left;
+        r.top = y;
+        r.right = cut;
+        r.bottom = bottom;
+        DrawRect(r, CRGBA_72f340(bg.r, bg.g, bg.b, color.a));
+    }
+    if (border) {
+        float ky = (float)gField_ca3db4 / (float)448.0, kx = (float)gField_ca3db0 / (float)640.0;
+        CRGBA_72f340 black(0, 0, 0, color.a);
+        r.left = x; r.top = y; r.bottom = ky + ky + y; r.right = end;
+        DrawRect(r, black);
+        r.left = x; r.top = bottom; r.bottom = bottom - (ky + ky); r.right = end;
+        DrawRect(r, black);
+        r.left = x; r.top = y; r.right = kx + kx + x; r.bottom = bottom;
+        DrawRect(r, black);
+        r.left = end; r.top = y; r.right = end - (kx + kx); r.bottom = bottom;
+        DrawRect(r, black);
+    }
+    if (showPercent) {
+        char s[16], g[16];
+        sprintf(s, "%d%%", (int)progress);
+        GxtStrcpy_735c40(s, g);
+        Func_736d70(x);
+        Func_736d90(end);
+        Func_736ca0(CRGBA_72f340(0, 0, 0, color.a));
+        Func_736e60(0);
+        Func_736d30(1);
+        Func_736c00((float)(height * 0.029999999329447746), (float)(0.03999999910593033 * height));
+        unsigned short tx = (unsigned short)(int)fill;
+        if (x + (float)50.0 <= (float)tx)
+            Func_736ef0(2);
+        else {
+            Func_736ef0(1);
+            tx += 5;
+        }
+        PrintString_738180((float)tx, y + (float)2.0, g);
+    }
+}
+
 // 0x75cad0
 void Func_75cad0() {
     g_d0d05c = 0.0f;

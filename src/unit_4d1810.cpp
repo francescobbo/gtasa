@@ -32,6 +32,7 @@ public:
     void Func_4cee70(); // 0x4cee70
     void Vfunc6();
     void Vfunc13();
+    void Vfunc12(int a0);
     char pad_4[0x38];
     int field_3c; // +0x3c
     char pad_40[0x8];
@@ -82,6 +83,19 @@ char CVehicleModelInfo::Vfunc4() { return 6; }
 
 // 0x4d18e0
 int CVehicleModelInfo::Vfunc14() { return field_304; }
+
+// CVehicleModelInfo::SetAnimFile: the anim block name (+0x304), -1 for "null"
+// 0x4d18f0
+void CVehicleModelInfo::Vfunc12(int a0) {
+    const char* name = (const char*)a0;
+    if (!_stricmp(name, "null")) {
+        field_304 = -1;
+        return;
+    }
+    char* s = new char[strlen(name) + 1];
+    field_304 = (int)s;
+    strcpy(s, name);
+}
 
 // 0x4d1950
 void CVehicleModelInfo::Vfunc13() {

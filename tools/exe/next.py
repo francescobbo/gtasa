@@ -32,9 +32,11 @@ def main():
     args = sys.argv[1:]
     timeout = int(args[args.index("--timeout") + 1]) if "--timeout" in args else 60
     if "--no-build" not in args:
-        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "exe", "build.py")])
+        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "exe", "build.py")],
+                           capture_output=True, text=True)
+        sys.stdout.write(r.stdout)
         if r.returncode:
-            sys.exit("build failed")
+            sys.exit("BUILD FAILED (nothing run)\n" + r.stderr)
     exe, log = os.path.join(GAME, NAME + ".exe"), os.path.join(GAME, NAME + ".log")
     shutil.copy(os.path.join(B, NAME + ".exe"), exe)
     if os.path.exists(log):

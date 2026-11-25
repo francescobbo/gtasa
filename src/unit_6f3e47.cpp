@@ -70,6 +70,28 @@ void CUnk_6f3e47::Func_6f3f60(float a0) { field_8 = (int)(a0 * 8.0); }
 // 0x6f40a0
 void CUnk_6f3e47::Func_6f40a0() { field_1a = 0; }
 
+struct CRec_ca8978 { int id; char used; char pad[0xb]; };   // 0x10 bytes
+struct CRec_ca8a80 { char pad[0xd]; char used; char pad2[0x12]; }; // 0x20 bytes
+extern int  g_ca8974_6f4; // 0xca8974
+extern char g_ca8971_6f4; // 0xca8971
+extern char g_ca8970_6f4; // 0xca8970
+extern int  g_ca8a68_6f4; // 0xca8a68
+extern CRec_ca8978 gRecs_ca8978[15];  // 0xca8978
+extern CRec_ca8a80 gRecs_ca8a80[500]; // 0xca8a80
+// 0x6f45e0
+void Func_6f45e0() {
+    g_ca8974_6f4 = 0;
+    g_ca8971_6f4 = 0;
+    g_ca8970_6f4 = 0;
+    g_ca8a68_6f4 = 0;
+    for (int i = 0; i < 15; i++) {
+        gRecs_ca8978[i].id = -1;
+        gRecs_ca8978[i].used = 0;
+    }
+    for (int i = 0; i < 500; i++)
+        gRecs_ca8a80[i].used = 0;
+}
+
 // 0x6f52c0
 void Func_6f52c0() {}
 
@@ -130,6 +152,20 @@ int CHandlingMgr_6f8470::Func_6f8470(const char* word, const char* names, int le
             return i;
     }
     return count;
+}
+
+extern char gHandlingNames_94a7d0[210][0xe]; // 0x94a7d0: handling ids ("LANDSTAL", ...)
+struct CHandlingMgr_6f8 {
+    short GetHandlingId(const char* name);
+};
+// index of the handling name (210 if not found)
+// 0x6f8500
+short CHandlingMgr_6f8::GetHandlingId(const char* name) {
+    int i;
+    for (i = 0; i < 210; i++)
+        if (!strncmp(name, gHandlingNames_94a7d0[i], 0xe))
+            break;
+    return (short)i;
 }
 
 // derived car handling values

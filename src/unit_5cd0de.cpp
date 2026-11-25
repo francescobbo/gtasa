@@ -252,6 +252,7 @@ FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0
 int   FileRead(FILE* f, void* buf, int size);         // 0x5488f0
 bool  FileSeek(FILE* f, long offset, int origin);     // 0x548930
 int   FileClose(FILE* f);                             // 0x548970
+char* LoadLine(FILE* f);                              // 0x547000
 void  Func_54e240(const char* msg, int a, int b);     // 0x54e240: error message
 extern char gVersionString[0x40];                     // 0xbffee0
 
@@ -334,9 +335,18 @@ public:
     void Func_5186d0(int r, int g, int b, int a, int c); // 0x5186d0
     void Func_518880(void* cam);                         // 0x518880
 };
-struct CCam_51ae10 { void Func_51ae10(); };           // 0x51ae10: sub-object init (+0x174, +0x3ac, +0x5e4)
-struct CClass_5b1320 { void Func_5b1320(float f); };  // 0x5b1320 (+0x974)
-struct CEntity_568e60 { void Func_568e60(void** ref); }; // 0x568e60: registers a reference to itself
+// sub-object init (+0x174, +0x3ac, +0x5e4)
+struct CCam_51ae10 {
+    void Func_51ae10(); // 0x51ae10
+};
+// (+0x974)
+struct CClass_5b1320 {
+    void Func_5b1320(float f); // 0x5b1320
+};
+// registers a reference to itself
+struct CEntity_568e60 {
+    void Func_568e60(void** ref); // 0x568e60
+};
 void* Func_560da0(int i, bool b); // 0x560da0
 extern CClass_bfc448 gObj_bfc448; // 0xbfc448
 extern char gArr_c100d0[];        // 0xc100d0: 0x190-byte records, +0 an entity pointer
@@ -454,6 +464,24 @@ template <class P, class T> static void InitPool(P* p, int n) {
 
 // 0x5cd100
 bool Func_5cd100() { return g_c510cc == 2; }
+
+struct CRect_5cd { float left, bottom, right, top; CRect_5cd() { left = top = 1000000.0f; bottom = right = -1000000.0f; } };
+struct CColDefCopy_5cd { CRect_5cd r; char rest[0x24]; }; // 0x34 bytes
+struct CIplDefCopy_5cd { CRect_5cd r; char rest[0x8]; };  // 0x18 bytes
+struct CPoolRaw_5cd { void* objects; unsigned char* flags; int size; int firstFree; };
+extern CPoolRaw_5cd* gColModelPool_5cd;   // 0xc018bc
+extern int g_c510c8_5cd;                  // 0xc510c8: col model pool size
+extern void* g_c510c4_5cd;                // 0xc510c4: 0x100 bytes
+extern CColDefCopy_5cd* g_c510c0_5cd;     // 0xc510c0: 256 entries
+extern CIplDefCopy_5cd* g_c510bc_5cd;     // 0xc510bc: 256 entries
+// level-load caches: 256 col-file and 256 IPL-file bound records (empty rects) and 0x100 bytes
+// 0x5cd7d0
+void Func_5cd7d0() {
+    g_c510c8_5cd = gColModelPool_5cd->size;
+    g_c510c4_5cd = operator new[](0x100);
+    g_c510c0_5cd = new CColDefCopy_5cd[256];
+    g_c510bc_5cd = new CIplDefCopy_5cd[256];
+}
 
 // 0x5cd8a0
 void CUnk_5cd0de::Func_5cd8a0(int a0) {
@@ -608,6 +636,16 @@ void CUnk_5cd0de::Func_5cdd70(short a0) { field_42 = a0; }
 // 0x5cdd80
 void Func_5cdd80(int a0) { g_9dd090 = a0; }
 
+extern char g_bfe9b0_5cd[]; // 0xbfe9b0
+void LoadingScreen_5cd(const char* a, const char* b, const char* c); // 0x54e240
+// "Loading <file name>" on the loading screen
+// 0x5cddb0
+void LoadingScreenFile_5cddb0(const char* path) {
+    const char* base = strrchr(path, '\\');
+    sprintf(g_bfe9b0_5cd, "Loading %s", base ? base + 1 : path);
+    LoadingScreen_5cd("Loading the Game", g_bfe9b0_5cd, 0);
+}
+
 // 0x5cdf50
 int Func_5cdf50(int a0, int a1) { Func_8281c0(a1, a0); return a0; }
 
@@ -642,6 +680,495 @@ struct CAEChannelSlot_5d4090 {
     ~CAEChannelSlot_5d4090();                  // 0x4fae50
     short v;
 };
+void* RwTexDictionaryGetCurrent_8282d0();           // 0x8282d0 (RenderWare)
+void* RwTexDictionaryCreate_827e40();               // 0x827e40 (RenderWare)
+void  RwTexDictionarySetCurrent_8282b0(void* txd);  // 0x8282b0 (RenderWare)
+void* RwStreamOpen_821700(int type, int access, const void* data); // 0x821700 (RenderWare)
+int   RwStreamFindChunk_821ae0(void* s, int type, void* size, void* version); // 0x821ae0 (RenderWare)
+int   RwStreamClose_821630(void* s, void* data);    // 0x821630 (RenderWare)
+void  RwTexDictionaryForAllTextures_827f70(void* txd, void* cb, void* data); // 0x827f70 (RenderWare)
+void  RwTexDictionaryDestroy_827ee0(void* txd);     // 0x827ee0 (RenderWare)
+void* ReadTxdFromStream(void* stream);              // 0x765230
+void  LoadingScreen_54e240(const char* a, const char* b, const char* c); // 0x54e240
+void  AddImageToList_4077f0(const char* name, bool notPlayer); // 0x4077f0
+void  LoadingScreenFile_5cddb0(const char* name);    // 0x5cddb0
+void  LoadCollisionFile_5cf4d0(const char* name, int slot); // 0x5cf4d0
+void  LoadAtomicFile_5ce030(const char* name);       // 0x5ce030
+void  LoadClumpFile_5ce090(const char* name);        // 0x5ce090
+void  LoadObjectTypes_5d3070(const char* name);      // 0x5d3070
+void  Func_5cfec0();                                 // 0x5cfec0
+void  LoadObjectData_5cfa50(const char* name, int a); // 0x5cfa50
+void  Func_5d3b60();                                 // 0x5d3b60: vehicle info
+void  Func_5d3740();                                 // 0x5d3740: streaming init
+void  Func_59d660();                                 // 0x59d660
+void  Func_41c160();                                 // 0x41c160: collision
+void  LoadScene_5d3370(const char* name);            // 0x5d3370: IPL
+void  Func_405870();                                 // 0x405870
+void  Func_41bc70();                                 // 0x41bc70
+void  Func_7077a0();                                 // 0x7077a0
+void  Func_41bbb0();                                 // 0x41bbb0
+extern char g_bfe9b0_5d3[];                          // 0xbfe9b0
+struct CModelVirt_5d3 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12();
+    virtual void ConvertAnimFileIndex(); }; // slot 13 (+0x34) of the model info vtable
+extern CModelVirt_5d3* gModelInfos_5d3[20000];      // 0xb12818
+int  LoadObject_5ce340(const char* l);       // 0x5ce340: objs
+int  LoadTimeObject_5ce4a0(const char* l);   // 0x5ce4a0: tobj
+int  LoadWeaponObject_5ce640(const char* l); // 0x5ce640: weap
+int  LoadClumpObject_5ce6c0(const char* l);  // 0x5ce6c0: hier
+int  LoadAnimatedClump_5ce740(const char* l); // 0x5ce740: anim
+int  LoadVehicleObject_5d1570(const char* l); // 0x5d1570: cars
+int  LoadPedObject_5d1e20(const char* l);    // 0x5d1e20: peds
+int  LoadPathHeader_5ce850(const char* l, int* type); // 0x5ce850: path
+void LoadPedPathNode_5ce880(const char* l, int id, int i); // 0x5ce880
+void LoadCarPathNode_5cea20(const char* l, int id, int i, bool water); // 0x5cea20
+void Load2dEffect_5d2050(const char* l);     // 0x5d2050: 2dfx
+void LoadTxdParent_5d1fc0(const char* l);    // 0x5d1fc0: txdp
+// base model info flags (+0x12) from the IDE flags
+// 0x5ce130
+void SetBaseModelInfoFlags_5ce130(char* m, unsigned f) {
+    unsigned short* p = (unsigned short*)(m + 0x12);
+    if (f & 0xc) *p |= 2; else *p &= 0xfffd;
+    if (f & 8) *p |= 4; else *p &= 0xfffb;
+    if (f & 0x40) *p |= 8; else *p &= 0xfff7;
+    if ((char)f < 0) *p |= 0x10; else *p &= 0xffef;
+    if (~(f >> 0x15) & 1) {
+        *p |= 0x40;
+        return;
+    }
+    *p &= 0xffbf;
+}
+
+// atomic model info flags (+0x12) from the IDE flags
+// 0x5ce1b0
+void SetAtomicModelInfoFlags_5ce1b0(char* m, unsigned f) {
+    SetBaseModelInfoFlags_5ce130(m, f);
+    unsigned short* p = (unsigned short*)(m + 0x12);
+    if (f & 1) *p |= 0x100; else *p &= 0xfeff;
+    if (f & 0x200) *p = (*p & 0xa7ff) | 0x2000;
+    if (f & 0x400) *p = (*p & 0xafff) | 0x2800;
+    if (f & 0x800) *p = (*p & 0xbfff) | 0x3800;
+    if (f & 0x2000) *p = (*p & 0x8fff) | 0x800;
+    if (f & 0x4000) *p = (*p & 0x97ff) | 0x1000;
+    if (f & 0x8000) *p |= 0x400; else *p &= 0xfbff;
+    if (f & 0x100000) *p = (*p & 0xb7ff) | 0x3000;
+    if (f & 0x400000) *p = (*p & 0xdfff) | 0x5800;
+    if (f & 0x80000) *p = (*p & 0xd7ff) | 0x5000;
+}
+
+char* AddAtomicModel_4d0810(int id);       // 0x4d0810
+char* AddDamageAtomicModel_4d0850(int id); // 0x4d0850
+unsigned HashKeyUpper(const char* s);      // 0x54d090
+struct CModelInfoSlot_5ce {
+    void SetTexDictionary(const char* name); // 0x4ceb30
+};
+// objs line: "id model txd [count] dist.. flags"; 0x1000 = damage atomic
+// 0x5ce340
+int LoadObject_5ce340(const char* l) {
+    char model[24], txd[24];
+    int id, count;
+    float dist, d2, d3;
+    unsigned flags;
+    if (sscanf(l, "%d %s %s %f %d", &id, model, txd, &dist, &flags) != 5 || dist < 4.0f) {
+        if (sscanf(l, "%d %s %s %d", &id, model, txd, &count) != 4)
+            return -1;
+        if (count == 1)
+            sscanf(l, "%d %s %s %d %f %d", &id, model, txd, &count, &dist, &flags);
+        else if (count == 2)
+            sscanf(l, "%d %s %s %d %f %f %d", &id, model, txd, &count, &dist, &d2, &flags);
+        else if (count == 3)
+            sscanf(l, "%d %s %s %d %f %f %f %d", &id, model, txd, &count, &dist, &d2, &d3, &flags);
+    }
+    char* m = (flags & 0x1000) ? AddDamageAtomicModel_4d0850(id) : AddAtomicModel_4d0810(id);
+    *(float*)(m + 0x18) = dist;
+    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    SetAtomicModelInfoFlags_5ce1b0(m, flags);
+    return id;
+}
+
+char* AddWeaponModel_4d0950(int id); // 0x4d0950
+extern char gWeaponColModel_9e0b50[0x30]; // 0x9e0b50
+struct CClumpVirt_5ce { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual void v4(); virtual void* v5_GetTimeInfo(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11();
+    virtual void SetAnimFile(const char* name); }; // slot 12 (+0x30)
+struct CModelInfoSlot2_5ce {
+    void SetColModel(void* col, bool owns); // 0x4cebb0
+};
+char* AddTimeModel_4d08d0(int id); // 0x4d08d0
+struct CTimeInfo_5ce {
+    unsigned char on, off;
+    short otherModel;
+    CTimeInfo_5ce* FindOtherTimeModel(const char* name); // 0x4ce780
+};
+// tobj line: like objs plus the on / off hours; links the _nt / _dy twin
+// 0x5ce4a0
+int LoadTimeObject_5ce4a0(const char* l) {
+    char model[24], txd[24];
+    int id, count, on, off;
+    float dist, d2, d3;
+    unsigned flags;
+    if (sscanf(l, "%d %s %s %f %d %d %d", &id, model, txd, &dist, &flags, &on, &off) != 7 || dist < 4.0f) {
+        if (sscanf(l, "%d %s %s %d", &id, model, txd, &count) != 4)
+            return -1;
+        if (count == 1)
+            sscanf(l, "%d %s %s %d %f %d %d %d", &id, model, txd, &count, &dist, &flags, &on, &off);
+        else if (count == 2)
+            sscanf(l, "%d %s %s %d %f %f %d %d %d", &id, model, txd, &count, &dist, &d2, &flags, &on, &off);
+        else if (count == 3)
+            sscanf(l, "%d %s %s %d %f %f %f %d %d %d", &id, model, txd, &count, &dist, &d2, &d3, &flags, &on,
+                   &off);
+    }
+    char* m = AddTimeModel_4d08d0(id);
+    CTimeInfo_5ce* t = (CTimeInfo_5ce*)((CClumpVirt_5ce*)m)->v5_GetTimeInfo();
+    *(float*)(m + 0x18) = dist;
+    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    t->on = (unsigned char)on;
+    t->off = (unsigned char)off;
+    SetAtomicModelInfoFlags_5ce1b0(m, flags);
+    CTimeInfo_5ce* other = t->FindOtherTimeModel(model);
+    if (other)
+        other->otherModel = (short)id;
+    return id;
+}
+
+// weap line: "id model txd anim count dist"
+// 0x5ce640
+int LoadWeaponObject_5ce640(const char* l) {
+    char model[24], txd[24], anim[16];
+    int id, count;
+    float dist;
+    sscanf(l, "%d %s %s %s %d %f", &id, model, txd, anim, &count, &dist);
+    char* m = AddWeaponModel_4d0950(id);
+    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    *(float*)(m + 0x18) = dist;
+    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    ((CClumpVirt_5ce*)m)->SetAnimFile(anim);
+    ((CModelInfoSlot2_5ce*)m)->SetColModel(gWeaponColModel_9e0b50, false);
+    return id;
+}
+
+char* AddClumpModel_4d0990(int id);       // 0x4d0990
+extern char gClumpColModel_9e057c[0x30];  // 0x9e057c
+// hier line: "id model txd"
+// 0x5ce6c0
+int LoadClumpObject_5ce6c0(const char* l) {
+    char model[24], txd[24];
+    int id = -1;
+    if (sscanf(l, "%d %s %s", &id, model, txd) != 3)
+        return -1;
+    char* m = AddClumpModel_4d0990(id);
+    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    ((CModelInfoSlot2_5ce*)m)->SetColModel(gClumpColModel_9e057c, false);
+    return id;
+}
+
+// anim line: "id model txd anim dist flags" (an animated clump); flag 0x20, and an anim file
+// other than "null" sets 0x100
+// 0x5ce740
+int LoadAnimatedClump_5ce740(const char* l) {
+    char model[24], txd[24];
+    char anim[13] = "null";
+    float dist = 2000.0f;
+    unsigned flags;
+    int id = -1;
+    if (sscanf(l, "%d %s %s %s %f %d", &id, model, txd, anim, &dist, &flags) != 6)
+        return -1;
+    char* m = AddClumpModel_4d0990(id);
+    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    *(float*)(m + 0x18) = dist;
+    ((CClumpVirt_5ce*)m)->SetAnimFile(anim);
+    SetBaseModelInfoFlags_5ce130(m, flags);
+    unsigned short* f = (unsigned short*)(m + 0x12);
+    if (flags & 0x20)
+        *f |= 0x400;
+    else
+        *f &= 0xfbff;
+    if (strcmp(anim, "null"))
+        *f |= 0x100;
+    return id;
+}
+
+char* AddVehicleModel_4d09d0(int id);   // 0x4d09d0
+int  FindTxdSlot(const char* name); // 0x765ea0
+struct CHandlingMgr_5d1 {
+    short GetHandlingId(const char* name); // 0x6f8500
+};
+extern CHandlingMgr_5d1 gHandling_5d1;  // 0xcaca10
+struct CTxdDef_5d1 { void* txd; short refs; short parent; unsigned hash; };
+struct CTxdPool_5d1 { CTxdDef_5d1* objects; unsigned char* flags; };
+extern CTxdPool_5d1* gTxdPool_5d1;      // 0xd14018
+static bool StrEq_5d1(const char* a, const char* b) { return !strcmp(a, b); }
+// ped radio / prop class from the first two letters of the model name (B 1, W 2, I/O 3, H 4)
+// 0x5d1360
+char PedClassFromName_5d1360(const char* name) {
+    for (int i = 0; i < 2; i++) {
+        char c = name[i];
+        if ((unsigned char)(c - 'a') < 0x1a)
+            c -= 0x20;
+        switch (c) {
+        case 'B': return 1;
+        case 'H': return 4;
+        case 'I': case 'O': return 3;
+        case 'W': return 2;
+        }
+    }
+    return 0;
+}
+
+// cars line (vehicles.ide): "id model txd type handling gamename anims class frq flags comprules
+// wheelid wheelfront wheelrear upgradeclass"; the txd's parent is "vehicle"
+// 0x5d1570
+int LoadVehicleObject_5d1570(const char* l) {
+    float front = 1.0f, rear = 1.0f;
+    int id = -1, upgrade = -1, frq, flags, comprules, wheel;
+    char model[24], txd[24], type[8], handling[16], name[32], anims[16], cls[16];
+    int vehTxd = FindTxdSlot("vehicle");
+    if (vehTxd == -1)
+        vehTxd = AddTxdSlot("vehicle");
+    sscanf(l, "%d %s %s %s %s %s %s %s %d %d %x %d %f %f %d", &id, model, txd, type, handling, name, anims, cls,
+           &frq, &flags, &comprules, &wheel, &front, &rear, &upgrade);
+    char* m = AddVehicleModel_4d09d0(id);
+    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    short slot = *(short*)(m + 0xa);
+    CTxdDef_5d1* d = (gTxdPool_5d1->flags[slot] & 0x80) ? 0 : &gTxdPool_5d1->objects[slot];
+    d->parent = (short)vehTxd;
+    ((CClumpVirt_5ce*)m)->SetAnimFile(anims);
+    for (char* p = name; *p;) { // the first character is left alone (sic)
+        p++;
+        if (*p == '_')
+            *p = ' ';
+    }
+    strncpy(m + 0x32, name, 8);
+    m[0x4e] = (char)flags;
+    *(int*)(m + 0x54) = comprules;
+    int* vtype = (int*)(m + 0x3c);
+    float* wf = (float*)(m + 0x40);
+    float* wr = (float*)(m + 0x44);
+    short* wid = (short*)(m + 0x48);
+    if (StrEq_5d1(type, "car")) { *vtype = 0; *wf = front; *wid = (short)wheel; *wr = rear; }
+    else if (StrEq_5d1(type, "mtruck")) { *wid = (short)wheel; *vtype = 1; *wf = front; *wr = rear; }
+    else if (StrEq_5d1(type, "quad")) { *wid = (short)wheel; *vtype = 2; *wf = front; *wr = rear; }
+    else if (StrEq_5d1(type, "heli")) { *vtype = 3; *wf = front; *wid = (short)wheel; *wr = rear; }
+    else if (StrEq_5d1(type, "plane")) { *wid = (short)wheel; *vtype = 4; *wf = front; *wr = rear; }
+    else if (StrEq_5d1(type, "boat")) *vtype = 5;
+    else if (StrEq_5d1(type, "train")) *vtype = 6;
+    else if (StrEq_5d1(type, "f_heli")) *vtype = 3;
+    else if (StrEq_5d1(type, "f_plane")) { *wf = 1.0f; *wid = (short)wheel; *vtype = 8; *wr = 1.0f; }
+    else if (StrEq_5d1(type, "bike")) { *vtype = 9; *(float*)(m + 0x58) = (float)wheel; *wf = front; *wr = rear; }
+    else if (StrEq_5d1(type, "bmx")) { *vtype = 10; *(float*)(m + 0x58) = (float)wheel; *wf = front; *wr = rear; }
+    else if (StrEq_5d1(type, "trailer")) { *vtype = 0xb; *wf = front; *wid = (short)wheel; *wr = rear; }
+    *(short*)(m + 0x4a) = gHandling_5d1.GetHandlingId(handling);
+    m[0x4f] = (char)upgrade;
+    static const char* const classes[] = {"normal", "poorfamily", "richfamily", "executive", "worker", "big",
+                                          "taxi", "moped", "motorbike", "leisureboat", "workerboat", "bicycle"};
+    for (int i = 0; i < 12; i++)
+        if (StrEq_5d1(cls, classes[i])) {
+            m[0x4d] = (char)i;
+            *(short*)(m + 0x52) = (short)frq;
+            return id;
+        }
+    if (StrEq_5d1(cls, "ignore")) {
+        m[0x4d] = (char)0xff;
+        return id;
+    }
+    *(short*)(m + 0x52) = (short)frq;
+    return id;
+}
+
+char* AddPedModel_4d0a10(int id);              // 0x4d0a10
+extern int g_bc6120_5d1; // 0xbc6120: anim groups in use
+const char* AnimGroupName_4ddb70(int i); // 0x4ddb70
+extern char gPedColModel_9e0970[0x30];         // 0x9e0970
+int  FindPedType_6250f0(const char* name);     // 0x6250f0
+unsigned short FindPedStat_625270(const char* name); // 0x625270
+char PedClassFromName_5d1360(const char* name); // 0x5d1360
+int  FindVoiceType_4eeb20(const char* name);   // 0x4eeb20
+int  FindVoice_4eeb80(const char* name, short type); // 0x4eeb80
+// peds line: "id model txd pedtype stat animgroup cars1 cars2 anims radio1 radio2 voicetype voice1 voice2"
+// 0x5d1e20
+int LoadPedObject_5d1e20(const char* l) {
+    char model[24], txd[24], type[24], stat[24], group[24], anims[16], voiceType[20], voice1[60], voice2[60];
+    int id = -1, cars1, cars2, radio1, radio2;
+    int groups = g_bc6120_5d1;
+    sscanf(l, "%d %s %s %s %s %s %x %x %s %d %d %s %s %s", &id, model, txd, type, stat, group, &cars1, &cars2,
+           anims, &radio1, &radio2, voiceType, voice1, voice2);
+    char* m = AddPedModel_4d0a10(id);
+    *(unsigned*)(m + 4) = HashKeyUpper(model);
+    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    ((CClumpVirt_5ce*)m)->SetAnimFile(anims);
+    ((CModelInfoSlot2_5ce*)m)->SetColModel(gPedColModel_9e0970, false);
+    *(int*)(m + 0x28) = FindPedType_6250f0(type);
+    *(int*)(m + 0x2c) = FindPedStat_625270(stat);
+    int g = groups;
+    for (int i = 0; i < g_bc6120_5d1; i++)
+        if (!strcmp(group, AnimGroupName_4ddb70(i))) {
+            g = i;
+            break;
+        }
+    *(int*)(m + 0x24) = g;
+    *(short*)(m + 0x30) = (short)cars1;
+    *(short*)(m + 0x32) = (short)cars2;
+    m[0x38] = (char)(radio1 + 1);
+    m[0x39] = (char)(radio2 + 1);
+    m[0x3a] = PedClassFromName_5d1360(model);
+    short vt = (short)FindVoiceType_4eeb20(voiceType);
+    *(short*)(m + 0x3c) = vt;
+    *(short*)(m + 0x3e) = (short)FindVoice_4eeb80(voice1, vt);
+    *(short*)(m + 0x40) = (short)FindVoice_4eeb80(voice2, vt);
+    *(short*)(m + 0x42) = *(short*)(m + 0x3e);
+    return id;
+}
+
+// an IDE file: objs, tobj, weap, hier, anim, cars, peds, path, 2dfx, txdp sections ("end" closes)
+// 0x5d3070
+void LoadObjectTypes_5d3070(const char* file) {
+    int node = -1, section = 0, pathType, pathId = 0;
+    int maxId = -1, minId = 0x7ffffff;
+    FILE* f = FileOpen(file, "rb");
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
+        if (!*l || *l == '#')
+            continue;
+        if (!section) {
+            if (!strncmp(l, "objs", 4)) section = 1;
+            else if (!strncmp(l, "tobj", 4)) section = 3;
+            else if (!strncmp(l, "weap", 4)) section = 4;
+            else if (!strncmp(l, "hier", 4)) section = 5;
+            else if (!strncmp(l, "anim", 4)) section = 6;
+            else if (!strncmp(l, "cars", 4)) section = 7;
+            else if (!strncmp(l, "peds", 4)) section = 8;
+            else if (!strncmp(l, "path", 4)) section = 9;
+            else if (!strncmp(l, "2dfx", 4)) section = 10;
+            else if (!strncmp(l, "txdp", 4)) section = 11;
+            continue;
+        }
+        if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd') {
+            section = 0;
+            continue;
+        }
+        int id;
+        switch (section) {
+        case 1: id = LoadObject_5ce340(l); break;
+        case 3: id = LoadTimeObject_5ce4a0(l); break;
+        case 4: id = LoadWeaponObject_5ce640(l); break;
+        case 5: id = LoadClumpObject_5ce6c0(l); break;
+        case 6: id = LoadAnimatedClump_5ce740(l); break;
+        case 7: id = LoadVehicleObject_5d1570(l); break;
+        case 8: id = LoadPedObject_5d1e20(l); break;
+        case 9:
+            if (node == -1) {
+                pathId = LoadPathHeader_5ce850(l, &pathType);
+                node = 0;
+            } else {
+                if (pathType == 0)
+                    LoadPedPathNode_5ce880(l, pathId, node);
+                else if (pathType == 1 || pathType == 2)
+                    LoadCarPathNode_5cea20(l, pathId, node, pathType == 2);
+                if (++node == 0xc)
+                    node = -1;
+            }
+            continue;
+        case 10: Load2dEffect_5d2050(l); continue;
+        case 11: LoadTxdParent_5d1fc0(l); continue;
+        default: continue;
+        }
+        if (id != -1) {
+            if (maxId < id)
+                maxId = id;
+            if (id < minId)
+                minId = id;
+        }
+    }
+    FileClose(f);
+}
+
+// the level list file (DATA\DEFAULT.DAT, DATA\GTA.DAT): texture dictionaries, IMG archives, col /
+// model / hier files, IDEs and IPLs (the first IPL first sets up object data, vehicles, streaming)
+// 0x5d3d30
+void LoadLevel_5d3d30(const char* file) {
+    char name[64];
+    void* txd = RwTexDictionaryGetCurrent_8282d0();
+    bool setup = false;
+    if (!txd) {
+        txd = RwTexDictionaryCreate_827e40();
+        RwTexDictionarySetCurrent_8282b0(txd);
+    }
+    FILE* f = FileOpen(file, "r");
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
+        if (*l == '#')
+            continue;
+        if (!strncmp("EXIT", l, 4))
+            break;
+        if (!strncmp("TEXDICTION", l, 10)) {
+            strcpy(name, l + 0xb);
+            char* base = strrchr(name, '\\');
+            sprintf(g_bfe9b0_5d3, "Loading %s", base ? base + 1 : name);
+            LoadingScreen_54e240("Loading the Game", g_bfe9b0_5d3, 0);
+            void* t = 0;
+            void* s = RwStreamOpen_821700(2, 1, name);
+            if (s) {
+                if (RwStreamFindChunk_821ae0(s, 0x16, 0, 0))
+                    t = ReadTxdFromStream(s);
+                RwStreamClose_821630(s, 0);
+            }
+            if (!t)
+                t = RwTexDictionaryCreate_827e40();
+            RwTexDictionaryForAllTextures_827f70(t, (void*)Func_5cdf50, txd);
+            RwTexDictionaryDestroy_827ee0(t);
+        } else if (!strncmp("IMG", l, 3)) {
+            if (strcmp(l + 4, "MODELS\\GTA_INT.IMG"))
+                AddImageToList_4077f0(l + 4, true);
+        } else if (!strncmp("COLFILE", l, 7)) {
+            LoadingScreenFile_5cddb0(l + 10);
+            LoadCollisionFile_5cf4d0(l + 10, 0);
+        } else if (!strncmp("MODELFILE", l, 9)) {
+            LoadingScreenFile_5cddb0(l + 10);
+            LoadAtomicFile_5ce030(l + 10);
+        } else if (!strncmp("HIERFILE", l, 8)) {
+            LoadingScreenFile_5cddb0(l + 9);
+            LoadClumpFile_5ce090(l + 9);
+        } else if (!strncmp("IDE", l, 3)) {
+            LoadingScreenFile_5cddb0(l + 4);
+            LoadObjectTypes_5d3070(l + 4);
+        } else if (!strncmp("IPL", l, 3)) {
+            if (!setup)
+                Func_5cfec0();
+            strcpy(name, l + 4);
+            if (!setup) {
+                LoadingScreenFile_5cddb0("Object Data");
+                LoadObjectData_5cfa50("DATA\\OBJECT.DAT", 0);
+                LoadingScreenFile_5cddb0("Setup vehicle info data");
+                Func_5d3b60();
+                LoadingScreenFile_5cddb0("Streaming Init");
+                Func_5d3740();
+                Func_59d660();
+                LoadingScreenFile_5cddb0("Collision");
+                Func_41c160();
+                for (int i = 0; i < 20000; i++)
+                    if (gModelInfos_5d3[i])
+                        gModelInfos_5d3[i]->ConvertAnimFileIndex();
+                setup = true;
+            }
+            LoadingScreenFile_5cddb0(name);
+            LoadScene_5d3370(name);
+        }
+    }
+    FileClose(f);
+    RwTexDictionarySetCurrent_8282b0(txd);
+    if (setup) {
+        Func_405870();
+        Func_41bc70();
+        Func_7077a0();
+        Func_41bbb0();
+    }
+}
+
 // 0x5d4090
 CAEChannelSlot_5d4090::CAEChannelSlot_5d4090() {}
 
@@ -662,7 +1189,9 @@ int CUnk_4e20f2::Func_5d40a0(unsigned short n) {
     return -1;
 }
 
-struct CClass_93b9e0 { bool Func_5d40f0(int channel); };     // 0x93b9e0
+struct CClass_93b9e0 {
+    bool Func_5d40f0(int channel); // 0x93b9e0
+};
 extern int g_bf2138[14][5];  // 0xbf2138
 extern int g_bf1f78[14][8];  // 0xbf1f78
 extern int g_bf16b8[14][40]; // 0xbf16b8
@@ -735,7 +1264,9 @@ bool CClass_93b9e0::Func_5d40f0(int channel) {
     return true;
 }
 
-struct CClass_bf2278 { bool Func_5d44a0(); };   // 0xbf2278
+struct CClass_bf2278 {
+    bool Func_5d44a0(); // 0xbf2278
+};
 // 0x5d44a0
 bool CClass_bf2278::Func_5d44a0() {
     char* self = (char*)this;
@@ -923,7 +1454,9 @@ extern int g_91e68c[8];             // 0x91e68c..0x91e6a8 (word/int/byte fields 
 extern int g_91c220[10];            // 0x91c220..0x91c244
 void Func_59cbe0();                 // 0x59cbe0
 void Func_59cbf0();                 // 0x59cbf0
-struct CClass_4efd50 { void Func_4efd50(); }; // 0x4efd50
+struct CClass_4efd50 {
+    void Func_4efd50(); // 0x4efd50
+};
 // 0x5d4b60
 bool CClass_93c998_5d4b60::Func_5d4b60() {
     char* self = (char*)this;
@@ -2384,8 +2917,97 @@ void Func_5d9f00() {
     g_94000c_5d9 = 0xffff;
 }
 
+extern int   g_914074_5da; // 0x914074: streaming memory (bytes)
+extern int   g_914078_5da; // 0x914078: streamed vehicles
+extern char  g_9e6a6e_5da; // 0x9e6a6e: don't build paths
+extern float g_94d290_5da; // 0x94d290
+extern float g_94d294_5da; // 0x94d294
+extern float g_94d298_5da; // 0x94d298
+extern int   g_94d278_5da; // 0x94d278
+extern int   g_94d27c_5da; // 0x94d27c
+extern int   g_94d280_5da; // 0x94d280
+extern int   g_94d284_5da; // 0x94d284
+extern char  g_cdb1f6_5da; // 0xcdb1f6
+extern int   g_c33974_5da; // 0xc33974
+// stream.ini (game folder): memory, devkit_memory (wins over memory), vehicles and post effect values
+// 0x5da210
+void Func_5da210() {
+    bool devkit = false;
+    FILE* f = FileOpen("stream.ini", "r");
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
+        if (*l == '#' || !*l)
+            continue;
+        char* key = strtok(l, " ,\t");
+        char* v = strtok(0, " ,\t");
+        if (!_stricmp(key, "memory") && !devkit)
+            g_914074_5da = atoi(v) << 10;
+        else if (!_stricmp(key, "devkit_memory")) {
+            g_914074_5da = atoi(v) << 10;
+            devkit = true;
+        } else if (!_stricmp(key, "vehicles"))
+            g_914078_5da = atoi(v);
+        else if (!_stricmp(key, "dontbuildpaths"))
+            g_9e6a6e_5da = 1;
+        else if (!_stricmp(key, "pe_lightchangerate"))
+            g_94d290_5da = (float)atof(v);
+        else if (!_stricmp(key, "pe_lightingbasecap"))
+            g_94d294_5da = (float)atof(v);
+        else if (!_stricmp(key, "pe_lightingbasemult"))
+            g_94d298_5da = (float)atof(v);
+        else if (!_stricmp(key, "pe_leftx"))
+            g_94d278_5da = atoi(v);
+        else if (!_stricmp(key, "pe_rightx"))
+            g_94d27c_5da = atoi(v);
+        else if (!_stricmp(key, "pe_topy"))
+            g_94d280_5da = atoi(v);
+        else if (!_stricmp(key, "pe_bottomy"))
+            g_94d284_5da = atoi(v);
+        else if (!_stricmp(key, "pe_bRadiosity"))
+            g_cdb1f6_5da = atoi(v) != 0;
+        else if (!_stricmp(key, "def_brightness_pal"))
+            g_c33974_5da = atoi(v);
+    }
+    FileClose(f);
+}
+
 // 0x5da460
 void CUnk_5cd0de::Func_5da460(int a0) { field_24 = a0; }
+
+// melee hit level letter: H 0, L 1, G 2, B 3; the two-letter codes are compared against the first
+// byte only (sic), so anything else gives 7
+// 0x5da970
+char MeleeHitLevel_5da970(const char* s) {
+    unsigned char c = *s;
+    if (c == 'H')
+        return 0;
+    if (c == 'L')
+        return 1;
+    if (c == 'G')
+        return 2;
+    if (c == 'B')
+        return 3;
+    unsigned v = c;
+    if (v == 0x484c)
+        return 4;
+    if (v == 0x4c4c)
+        return 5;
+    return (v != 0x474c) + 6;
+}
+
+// melee sound / anim id for a data value (1..8 -> 0x3d..0x44, default 0x3e)
+// 0x5da9c0
+short MeleeAnimId_5da9c0(int v) {
+    switch (v) {
+    case 1: return 0x3d;
+    default: return 0x3e;
+    case 3: return 0x3f;
+    case 4: return 0x40;
+    case 5: return 0x41;
+    case 6: return 0x42;
+    case 7: return 0x43;
+    case 8: return 0x44;
+    }
+}
 
 // 0x5daa30
 CAnimGroupData_5daa30::CAnimGroupData_5daa30() {
@@ -2612,6 +3234,135 @@ struct CLinkList_5dc9a0 {
     CLinkNode_5dc usedHead, usedTail, freeHead, freeTail;
     CLinkNode_5dc* nodes; // +0x30
 };
+// Melee combos (0x88 each, 13 at 0xca4908) and the five hit levels (0xca5008, 3 floats each).
+struct CMeleeCombo_5dc {
+    int   animGroup;          // +0x0: 0x21 until loaded
+    float field_4;            // +0x4
+    float rangeA[5];          // +0x8
+    float rangeB[5];          // +0x1c
+    float radius[5];          // +0x30
+    float field_44;           // +0x44
+    float field_48, field_4c; // +0x48
+    unsigned char hitLevel[5]; // +0x50
+    unsigned char damage[5];   // +0x55
+    char  pad_5a[2];
+    int   animA[5];           // +0x5c
+    int   animB[5];           // +0x70
+    short flags;              // +0x84
+    short pad_86;
+};
+extern CMeleeCombo_5dc gMeleeCombos_ca4908[13]; // 0xca4908
+extern float gMeleeLevels_ca5008[5][3];         // 0xca5008
+const char* AnimGroupName_4ddb70(int i);        // 0x4ddb70
+char  MeleeHitLevel_5da970(const char* s);      // 0x5da970
+short MeleeAnimId_5da9c0(int v);                // 0x5da9c0
+extern int g_bc6120_5dc;                        // 0xbc6120: anim groups in use
+// DATA\melee.dat: combos (START_COMBO .. END_COMBO, nine lines each) and START_LEVELS
+// 0x5dc450
+void Func_5dc450() {
+    for (int c = 0; c < 13; c++) {
+        CMeleeCombo_5dc& m = gMeleeCombos_ca4908[c];
+        m.field_4 = 1.5f;
+        m.animGroup = 0x21;
+        for (int i = 0; i < 5; i++) {
+            m.rangeA[i] = 100.0f;
+            m.rangeB[i] = 100.0f;
+            m.radius[i] = 1.0f;
+            m.hitLevel[i] = 7;
+            m.damage[i] = 0;
+            m.animA[i] = 0;
+            m.animB[i] = 0;
+        }
+        m.field_44 = 0.0f;
+        m.flags = 0;
+        m.field_48 = 100.0f;
+        m.field_4c = 100.0f;
+    }
+    for (int i = 0; i < 5; i++) {
+        gMeleeLevels_ca5008[i][0] = 0.0f;
+        gMeleeLevels_ca5008[i][1] = 0.75f;
+        gMeleeLevels_ca5008[i][2] = 0.0f;
+    }
+    FILE* f = FileOpen("DATA\\melee.dat", "rb");
+    char inCombo = 0, inLevels = 0;
+    int combo = 0, line = 0;
+    char key[32], str[32];
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
+        if (*l == '#' || !*l)
+            continue;
+        if (!strncmp(l, "END_MELEE_DATA", 0xe))
+            break;
+        if (!inCombo && !inLevels) {
+            if (!strncmp(l, "START_COMBO", 0xb))
+                inCombo = 1;
+            else if (!strncmp(l, "START_LEVELS", 0xc))
+                inLevels = 1;
+            continue;
+        }
+        if (!strncmp(l, "END_COMBO", 9)) {
+            if (inCombo)
+                combo++;
+            line = 0;
+            inCombo = 0;
+            inLevels = 0;
+            continue;
+        }
+        if (inLevels) {
+            float a = 0.0f, b = 0.75f, c = 0.0f;
+            sscanf(l, "%s %f %f %f", key, &a, &b, &c);
+            gMeleeLevels_ca5008[line][0] = a;
+            gMeleeLevels_ca5008[line][1] = b;
+            gMeleeLevels_ca5008[line][2] = c;
+            line++;
+            continue;
+        }
+        CMeleeCombo_5dc& m = gMeleeCombos_ca4908[combo];
+        float a, b, c, t;
+        int dmg, ia, ib;
+        switch (line++) {
+        case 0:
+            sscanf(l, "%s %s", key, str);
+            for (int i = 0; i < g_bc6120_5dc; i++)
+                if (!strcmp(str, AnimGroupName_4ddb70(i))) {
+                    m.animGroup = i;
+                    break;
+                }
+            break;
+        case 1:
+            sscanf(l, "%s %f", key, &a);
+            m.field_4 = a;
+            break;
+        case 2: case 3: case 4: case 5: case 6: {
+            int k = line - 3;
+            t = 0.0f;
+            sscanf(l, "%s %f %f %f %s %d %d %d %f", key, &a, &b, &c, str, &dmg, &ia, &ib, &t);
+            m.rangeA[k] = a * (float)0.03333333507180214;
+            m.rangeB[k] = b * (float)0.03333333507180214;
+            m.radius[k] = c;
+            m.hitLevel[k] = MeleeHitLevel_5da970(str);
+            m.damage[k] = (unsigned char)dmg;
+            m.animA[k] = MeleeAnimId_5da9c0(ia);
+            m.animB[k] = MeleeAnimId_5da9c0(ib);
+            if (t > 0.0f)
+                m.field_44 = t * (float)0.03333333507180214;
+            break;
+        }
+        case 7:
+            sscanf(l, "%s %f %f", key, &a, &b);
+            m.field_48 = a * (float)0.03333333507180214;
+            m.field_4c = (float)0.03333333507180214 * b;
+            break;
+        case 8: {
+            int x;
+            sscanf(l, "%s %x", key, &x);
+            m.flags = (short)x;
+            break;
+        }
+        }
+    }
+    FileClose(f);
+}
+
 // 0x5dc9a0
 void CLinkList_5dc9a0::Init(int n) {
     nodes = new CLinkNode_5dc[n];
@@ -2639,14 +3390,22 @@ int Func_5dca20(int hWnd) {
 
 void Func_5d7d50();                           // 0x5d7d50 (above)
 
-struct CSurfaceInfos_c0c750 { void Func_577bb0(); };  // 0x577bb0
+struct CSurfaceInfos_c0c750 {
+    void Func_577bb0(); // 0x577bb0
+};
 void Func_5dd1c0();                           // 0x5dd1c0
 void Func_5d8f70(int a);                      // 0x5d8f70
 void Func_5d95f0();                           // 0x5d95f0
 void Func_45e7f0();                           // 0x45e7f0
-struct CClass_c41308 { bool Func_5b5110(); };  // 0x5b5110
-struct CClass_c9d5c8 { bool Func_635000(); };  // 0x635000
-struct CClass_ca21e0 { bool Func_635e00(); };  // 0x635e00
+struct CClass_c41308 {
+    bool Func_5b5110(); // 0x5b5110
+};
+struct CClass_c9d5c8 {
+    bool Func_635000(); // 0x635000
+};
+struct CClass_ca21e0 {
+    bool Func_635e00(); // 0x635e00
+};
 extern CClass_caca10 gObj_caca10;               // 0xcaca10
 extern CSurfaceInfos_c0c750 gObj_c0c750;               // 0xc0c750
 extern CClass_93c998_5d4b60 gObj_93c998_b;      // 0x93c998
@@ -2734,11 +3493,17 @@ void Func_44a000(); // 0x44a000
 void Func_5144c0(); // 0x5144c0
 void Func_408720(); // 0x408720
 void Func_5da210(); // 0x5da210
-void Func_450940(); // 0x450940
+struct CObj_9e6a90 {
+    void Func_450940(); // 0x450940
+};
+extern CObj_9e6a90 gObj_9e6a90; // 0x9e6a90
 void Func_450b90(); // 0x450b90
 void Func_5dc450(); // 0x5dc450
 void Func_43a850(); // 0x43a850
-void Func_4a5030(); // 0x4a5030
+struct CFx_b125e0_5dd {
+    void Func_4a5030(); // 0x4a5030
+};
+extern CFx_b125e0_5dd gFx_b125e0_5dd; // 0xb125e0
 void Func_764d40(int a);           // 0x764d40
 bool Func_5f9900();                // 0x5f9900
 bool Func_732ea0();                // 0x732ea0
@@ -2812,11 +3577,11 @@ bool Func_5dd000(const char* dat) {
     Func_5144c0();
     Func_408720();
     Func_5da210();
-    Func_450940();
+    gObj_9e6a90.Func_450940();
     Func_450b90();
     Func_5dc450();
     Func_43a850();
-    Func_4a5030();
+    gFx_b125e0_5dd.Func_4a5030();
     return true;
 }
 

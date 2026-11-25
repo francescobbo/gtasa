@@ -120,6 +120,17 @@ HRESULT CreatePooledTexture(int w, int h, int levels, D3DFORMAT fmt, void** out)
 #define EXT(r) ((CRasterExt*)((char*)(r) + gRasterExtOffset))
 #define RWALLOC(list) ((*(void* (**)(void*, unsigned))(gRwEngineInstance + 0x144))(list, 0x30411))
 
+struct CWeaponModelInfo_4d3 {
+    void Init();
+    void ClumpInit(); // 0x4cee70
+};
+// CWeaponModelInfo init: clump init, then no weapon info (+0x24)
+// 0x4d3c80
+void CWeaponModelInfo_4d3::Init() {
+    ClumpInit();
+    *(int*)((char*)this + 0x24) = 0;
+}
+
 // Plugin constructor: clears the COM pointer at +0x1c of the plugin data.
 // 0x4d3e00
 void* Func_4d3e00(void* obj, int, int) {

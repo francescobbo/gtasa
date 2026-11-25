@@ -242,6 +242,9 @@ int FindAnimGroup_4ddaf0(const char* block) {
     return 0x76;
 }
 
+// 0x4ddb70
+const char* AnimGroupName_4ddb70(int i) { return gAnimGroups_91a640[i].group; }
+
 // 0x4ddb90
 int Func_4ddb90(int a0) { return (a0 + a0 * 2 << 4) + 0x91a650; }
 
