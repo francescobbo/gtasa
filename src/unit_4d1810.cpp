@@ -5,6 +5,8 @@
 class CUnk_4d1810_3;
 int Func_763c00(int); // 0x763c00
 #include <string.h>
+int Func_4ddac0(int); // 0x4ddac0
+#include <new>
 void Func_766fb0(CUnk_4d1810_3*, int); // 0x766fb0
 extern int g_bc5b2c; // 0xbc5b2c
 extern char g_bc5dc1; // 0xbc5dc1
@@ -29,6 +31,7 @@ public:
     int Vfunc14();
     void Func_4cee70(); // 0x4cee70
     void Vfunc6();
+    void Vfunc13();
     char pad_4[0x38];
     int field_3c; // +0x3c
     char pad_40[0x8];
@@ -79,6 +82,16 @@ char CVehicleModelInfo::Vfunc4() { return 6; }
 
 // 0x4d18e0
 int CVehicleModelInfo::Vfunc14() { return field_304; }
+
+// 0x4d1950
+void CVehicleModelInfo::Vfunc13() {
+    if (field_304 != -1) {
+        int r0 = Func_4ddac0(field_304);
+        operator delete[]((void*)field_304);
+        field_304 = r0;
+        return;
+    }
+}
 
 // 0x4d1980
 int Func_4d1980(int a0, int a1) { Func_780710(a0, a1); return a0; }

@@ -184,7 +184,7 @@ NOEDIT = {"src/platform/unit_77c230.cpp", "src/audio/AEWMADecoder.cpp"}
 NOEDIT |= set(os.environ.get("HARVEST_SKIP", "").split())  # files handed over to another agent mid-run
 
 ME = os.environ.get("HARVEST_ME", "harvest2")
-MINE = {"harvest", ME}  # files of the earlier harvest run are ours to extend
+MINE = {"harvest", "harvest2", ME}  # files of the earlier harvest runs are ours to extend
 
 def claim(path, me=ME):
     """True if we may edit path (claims it if unclaimed); False if another owner has it."""

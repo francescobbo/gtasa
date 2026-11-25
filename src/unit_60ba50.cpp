@@ -20,6 +20,15 @@ public:
     int field_44; // +0x44
 };
 
+class CUnk_60ba50_2 { // placeholder: class unknown (row 0x60ba50)
+public:
+    float Func_60d070();
+    void Func_60d090(CUnk_60ba50_2* p0, float a1);
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+};
+
 // 0x60bd80
 CUnk_60ba50* Func_60bd80(CUnk_60ba50* p0, int a1) {
     if (!a1) {
@@ -39,6 +48,12 @@ int Func_60bdd0(int a0, int a1) {
     Func_766fb0(r0, 0);
     return a0;
 }
+
+// 0x60d070
+float CUnk_60ba50_2::Func_60d070() { return (float)(field_4 * field_4 + field_0 * field_0); }
+
+// 0x60d090
+void CUnk_60ba50_2::Func_60d090(CUnk_60ba50_2* p0, float a1) { field_0 = p0->field_0 * a1; field_4 = p0->field_4 * a1; field_8 = a1 * p0->field_8; }
 
 // 0x60d0f0
 int CUnk_60ba50::Func_60d0f0(int a0) { return (int)this + (a0 + a0 * 2) * 4 + 4; }

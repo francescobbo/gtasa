@@ -73,6 +73,22 @@ Link order: game objects → static libraries → CRT → `.text$x`.
   RW calls game functions back (`0x82fa80` → `0x4d6fd0`).
 - Not decompiled: the exe build copies its machine code (`docs/exe-build.md`).
 
+## CRT callees of game code (not in libcmt_hits.txt)
+
+Identified by masked bytes against `msvc/lib/libcmt.lib` plus what the ambiguous candidates call, or by the
+callers inside located libcmt functions (2026-11 harvest3; also in `tools/lowhang/lift.py` `CRT`/`FCRT`):
+
+| Address | Function | Evidence |
+|---|---|---|
+| `0x8533b5` | `operator delete[]` (`??_V`) | `mov edi,edi; push ebp; mov ebp,esp; pop ebp; jmp ??3`; also tools/exe CRT_MANUAL |
+| `0x855f40` / `0x856580` | `memcpy` / `memmove` | identical bytes; libcmt functions calling `_memcpy` (6 sites) reach 0x855f40, `_memmove` (3) 0x856580 |
+| `0x8533d0` | `strchr` | `_strchr` callers in libcmt reach it |
+| `0x8559f4` | `_stricmp` | same bytes as `_wcscoll`; its callee 0x8558fb matches only `___ascii_stricmp` |
+| `0x853d40` | `__CIsqrt` | 20-byte `_default` stub shape shared by 6 `_CI*`; the game calls it 842 times and has no `fsqrt`; MSVC 10 compiles `sqrt` to `call __CIsqrt` |
+| `0x854700` | `__CIatan` | SSE2 dispatcher jumps to 0x861570 = `__CIatan_pentium4` (unique) |
+| `0x858970` | `__CIlog` | dispatcher; the x87 fallback uses `fldln2; fyl2x` (log10 is 0x855090) |
+| `0x8547ea` | `__CIatan2` | `mov edx,<descriptor "atan2">; jmp 0x861910` = `__cintrindisp2` (unique) |
+
 ## Not found yet
 
 - Real file names (no `__FILE__` strings); unit names are inferred from classes.

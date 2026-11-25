@@ -4,6 +4,7 @@
 extern char g_9e0c38; // 0x9e0c38
 extern char g_9e0cb4; // 0x9e0cb4
 #include <string.h>
+class CUnk_56061a;
 void Func_75cb70(); // 0x75cb70
 class CUnk_512cae;
 extern CUnk_512cae g_93c998; // 0x93c998
@@ -26,14 +27,18 @@ public:
     CUnk_422467* Func_440ae0(CUnk_422467* p0);
     unsigned short Func_440a40(unsigned short a0);
     int Func_4224b0();
+    void Func_440a10(CUnk_422467* p0, CUnk_422467* p1);
+    CUnk_422467* Func_4409d0(float a0, float a1, float a2);
     float field_0; // +0x0
     float field_4; // +0x4
-    char pad_8[0x4];
+    float field_8; // +0x8
     float field_c; // +0xc
     char pad_10[0x2];
     short field_12; // +0x12
     int field_14; // +0x14
-    char pad_18[0x17];
+    char pad_18[0x8];
+    short field_20; // +0x20
+    char pad_22[0xd];
     char field_2f; // +0x2f
     unsigned short field_30; // +0x30
     char pad_32[0x4];
@@ -45,15 +50,24 @@ public:
     int field_3b0; // +0x3b0
     char pad_3b4[0x7];
     char field_3bb; // +0x3bb
+    char pad_3bc[0x5cc];
+    float field_988; // +0x988
+    float field_98c; // +0x98c
+    float field_990; // +0x990
+    float field_994; // +0x994
 };
 
 class CUnk_422467_2 { // placeholder: class unknown (row 0x422467)
 public:
     void Func_43a7b0(float a0, float a1, float a2);
     bool Func_4259a0(int a0);
+    void Func_440a80(float a0);
     char pad_0[0x4];
     PoolFlags* field_4; // +0x4
-    char pad_8[0x28];
+    char pad_8[0x8];
+    float field_10; // +0x10
+    CUnk_56061a* field_14; // +0x14
+    char pad_18[0x18];
     float field_30; // +0x30
     float field_34; // +0x34
     float field_38; // +0x38
@@ -63,6 +77,23 @@ class CUnk_512cae { // placeholder: class unknown
 public:
     void Func_513430(int, int); // 0x513430
     void Func_5134b0(int, int); // 0x5134b0
+};
+
+class CUnk_422467_3 { // placeholder: class unknown (row 0x422467)
+public:
+    void Func_440a50(CUnk_422467_3* p0);
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+    float field_10; // +0x10
+    float field_14; // +0x14
+    float field_18; // +0x18
+};
+
+class CUnk_56061a { // placeholder: class unknown
+public:
+    void Func_5b1f00(float); // 0x5b1f00
 };
 
 // 0x4224b0
@@ -78,6 +109,23 @@ void Func_422c70(int a0) { Func_632290(a0); }
 
 // 0x424f00
 void Func_424f00(int a0) { Func_424610(a0); }
+
+// 0x424fb0
+void Func_424fb0(CUnk_422467* p0) {
+    p0->field_98c = -0.30000001192092896f;
+    if ((p0->field_20 & 1)) {
+        p0->field_988 = 1.0f;
+    } else {
+        p0->field_988 = -1.0f;
+    }
+    if ((p0->field_20 & 1)) {
+        p0->field_990 = 1.0f;
+        p0->field_994 = -0.0f;
+    } else {
+        p0->field_990 = -1.0f;
+        p0->field_994 = -0.0f;
+    }
+}
 
 // 0x4256c0
 void Func_4256c0() { g_9e0bc4 = 0; g_9e0bc8 = 0; }
@@ -144,8 +192,30 @@ int Func_43fa60() {
 // 0x43ff70
 short Func_43ff70(int a0, int a1) { return g_9e1540[a1 + a0 * 2]; }
 
+// 0x4409d0
+CUnk_422467* CUnk_422467::Func_4409d0(float a0, float a1, float a2) { field_0 = a0 - a2; field_c = a1 - a2; field_8 = a0 + a2; field_4 = a1 + a2; return this; }
+
+// 0x440a10
+void CUnk_422467::Func_440a10(CUnk_422467* p0, CUnk_422467* p1) { p0->field_0 = (field_8 + field_0) * 0.5; p1->field_0 = 0.5 * (field_c + field_4); }
+
 // 0x440a40
 unsigned short CUnk_422467::Func_440a40(unsigned short a0) { field_30 |= a0; return a0; }
+
+// 0x440a50
+void CUnk_422467_3::Func_440a50(CUnk_422467_3* p0) {
+    p0->field_0 = (field_10 + field_8) * 0.5;
+    p0->field_4 = 0.5 * (field_14 + field_c);
+    p0->field_8 = field_18;
+}
+
+// 0x440a80
+void CUnk_422467_2::Func_440a80(float a0) {
+    if (field_14) {
+        field_14->Func_5b1f00(a0);
+        return;
+    }
+    field_10 = a0;
+}
 
 // 0x440ae0
 CUnk_422467* CUnk_422467::Func_440ae0(CUnk_422467* p0) { field_0 = p0->field_0; field_4 = p0->field_4; return this; }

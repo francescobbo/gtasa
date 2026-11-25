@@ -15,6 +15,11 @@ public:
     float Func_49f210();
     float Func_49f230();
     float Func_49f250();
+    void Func_49f000(float a0, float a1);
+    void Func_49f030(float a0, float a1);
+    void Func_49f060(float a0, float a1);
+    void Func_49f090(float a0, float a1);
+    void Func_49f0c0(float a0, float a1);
     char pad_0[0x4];
     short field_4; // +0x4
     short field_6; // +0x6
@@ -29,6 +34,21 @@ public:
     short field_18; // +0x18
     short field_1a; // +0x1a
 };
+
+// 0x49f000
+void CUnk_49ccaf::Func_49f000(float a0, float a1) { field_8 = (int)(a0 * 4.0); field_a = (int)(4.0 * a1); }
+
+// 0x49f030
+void CUnk_49ccaf::Func_49f030(float a0, float a1) { field_c = (int)(a0 * 4.0); field_e = (int)(4.0 * a1); }
+
+// 0x49f060
+void CUnk_49ccaf::Func_49f060(float a0, float a1) { field_10 = (int)(a0 * 4.0); field_12 = (int)(4.0 * a1); }
+
+// 0x49f090
+void CUnk_49ccaf::Func_49f090(float a0, float a1) { field_14 = (int)(a0 * 4.0); field_16 = (int)(4.0 * a1); }
+
+// 0x49f0c0
+void CUnk_49ccaf::Func_49f0c0(float a0, float a1) { field_18 = (int)(a0 * 4.0); field_1a = (int)(4.0 * a1); }
 
 // 0x49f0f0
 float CUnk_49ccaf::Func_49f0f0() { return field_4 * 0.25; }

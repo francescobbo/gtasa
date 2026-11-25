@@ -4,6 +4,7 @@
 #include "EventEditableResponse.h"
 #include "Task.h"
 #include "Pool.h"
+#include <new>
 extern int g_9e22a4; // 0x9e22a4
 class CUnk_440b90;
 extern CUnk_440b90* g_9e22b0; // 0x9e22b0
@@ -51,6 +52,9 @@ public:
 
 class CUnk_440b90_3 { // placeholder: class unknown (row 0x440b90)
 public:
+    void Func_441960();
+    void Func_4422e0();
+    CUnk_440b90_3* Func_442540(char a0);
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8
@@ -133,10 +137,58 @@ void CUnk_440b90_2::Func_441910(int a0, char a1) {
 // 0x441940
 void CUnk_440b90_4::Func_441940(int a0, char a1) { field_4[a0].id = a1; }
 
+// 0x441960
+void CUnk_440b90_3::Func_441960() {
+    if (field_8 > 0) {
+        if (field_10) {
+            operator delete[]((void*)field_0);
+            operator delete[]((void*)field_4);
+        }
+        field_0 = 0;
+        field_4 = 0;
+        field_8 = 0;
+        field_c = 0;
+        return;
+    }
+}
+
 // 0x4419a0
 int Func_4419a0(int a0) {
     if ((g_9e22b0->field_4[a0] & 128)) {
         return 0;
     }
     return g_9e22b0->field_0 + ((a0 << 4) - a0) * 4;
+}
+
+// 0x4422e0
+void CUnk_440b90_3::Func_4422e0() {
+    if (field_8 > 0) {
+        if (field_10) {
+            operator delete[]((void*)field_0);
+            operator delete[]((void*)field_4);
+        }
+        field_0 = 0;
+        field_4 = 0;
+        field_8 = 0;
+        field_c = 0;
+        return;
+    }
+}
+
+// 0x442540
+CUnk_440b90_3* CUnk_440b90_3::Func_442540(char a0) {
+    if (field_8 > 0) {
+        if (field_10) {
+            operator delete[]((void*)field_0);
+            operator delete[]((void*)field_4);
+        }
+        field_0 = 0;
+        field_4 = 0;
+        field_8 = 0;
+        field_c = 0;
+    }
+    if ((a0 & 1)) {
+        operator delete(this);
+    }
+    return this;
 }

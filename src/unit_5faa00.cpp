@@ -3,6 +3,7 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "Placeable.h"
+class CUnk_627771;
 class CUnk_5faa00;
 CUnk_5faa00* Func_7771e0(int, int); // 0x7771e0
 extern int g_c0fd74; // 0xc0fd74
@@ -24,6 +25,7 @@ public:
     bool Func_5fb100();
     bool Func_5fb160();
     int Func_5fb2d0(int a0);
+    void Func_5fbfa0();
     char pad_0[0x4];
     unsigned char* field_4; // +0x4
     char pad_8[0xc];
@@ -42,6 +44,8 @@ public:
     CUnk_5faa00* field_59c; // +0x59c
     char pad_5a0[0x1a8];
     int field_748; // +0x748
+    char pad_74c[0x3c];
+    CUnk_627771* field_788; // +0x788
 };
 
 class CEventSoundQuiet : public CEventEditableResponse { // vtable 0x8b6ea4
@@ -61,6 +65,11 @@ public:
     void Func_5fac60(int a0);
     char pad_0[0x59c];
     int field_59c; // +0x59c
+};
+
+class CUnk_627771 { // placeholder: class unknown
+public:
+    void Func_638830(CUnk_5faa00*); // 0x638830
 };
 
 // 0x5faa60
@@ -159,6 +168,15 @@ void Func_5fbed0() {}
 
 // 0x5fbee0
 void Func_5fbee0() {}
+
+// 0x5fbfa0
+void CUnk_5faa00::Func_5fbfa0() {
+    if (field_788) {
+        field_788->Func_638830(this);
+        field_788 = 0;
+        return;
+    }
+}
 
 // 0x5fc260
 unsigned char CUnk_5faa00::Func_5fc260(int a0) { return field_4[a0] & 127; }

@@ -18,6 +18,14 @@ public:
     char field_5b8; // +0x5b8
 };
 
+class CUnk_7056e0 { // placeholder: class unknown (row 0x7056e0)
+public:
+    char pad_0[0x5a4];
+    float field_5a4; // +0x5a4
+    char pad_5a8[0x10];
+    char field_5b8; // +0x5b8
+};
+
 // 0x705740
 void CVehicle::Vfunc24(int a0) {}
 
@@ -57,6 +65,14 @@ void Func_705b80() {}
 
 // 0x706060
 void Func_706060(char a0) { g_cb91b9 = a0; }
+
+// 0x7060e0
+void Func_7060e0(CUnk_7056e0* p0, float a1) {
+    p0->field_5a4 = (float)(a1 / 50.0);
+    if (!(p0->field_5b8 & 64)) {
+        p0->field_5a4 = -(float)(a1 / 50.0);
+    }
+}
 
 // 0x7061c0
 bool CTrain::Vfunc45(int a0, int a1) { return true; }

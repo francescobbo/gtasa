@@ -26,11 +26,22 @@ def rowcls(t):
 
 def emit(a, r, var, cls, ri=None):
     mode, member, nargs = var
-    fixed = dict(rt=ri["rt"], types=ri["types"], known=ri["known"], minoff=ri["minoff"], base=ri["base"] or ri["cls"], ctor=ri.get("ctor")) if ri else None
+    fixed = dict(rt=ri["rt"], types=ri["types"], known=ri["known"], minoff=ri["minoff"], base=ri["base"] or ri["cls"], ctor=ri.get("ctor"),
+                 have={o: t for o, (t, _) in ri.get("have", {}).items()}) if ri else None
     E = L.Emit(a, r, cls, member, mode, nargs, rowcls, fixed)
     rt, params, body = E.build()
     name = ri["name"] if ri else f"Func_{a:x}"
     if ri and not ri.get("ctor"): params = ", ".join(f"{t} {'p' if t.endswith('*') else 'a'}{i}" for i, t in enumerate(ri["types"]))
+    if ri and ri.get("dtor"):  # X::~X() with the EH frame for the out-of-line base dtor (vtable store + base call implicit)
+        if not body: raise Unsupported("empty dtor")
+        defn = f"// 0x{a:x}\n{cls}::~{cls}() {{\n" + "".join(f"{x}\n" for x in body) + "}"
+        if len(" ".join(x.strip() for x in body)) < 80 and not any(x.strip().startswith(("if", "}")) for x in body):
+            defn = f"// 0x{a:x}\n{cls}::~{cls}() {{ {' '.join(x.strip() for x in body)} }}"
+        ext = [f"extern {t} g_{g:x}; // 0x{g:x}" for g, t in sorted(E.globs.items())] + E.ext
+        fwd = sorted({c for c in re.findall(r"\b((?:CUnk|SUnk)_\w+)", defn + " ".join(ext) + " ".join(E.more)) if c != cls} | set(E.more))
+        return dict(addr=a, defn=defn, externs=[f"class {c};" for c in fwd] + ext, cls=cls, decl=f"    ~{cls}();", includes=[ri["header"]],
+                    classinfo=(ri["base"], ri["vt"]), fields={off: (t, "") for off, t in E.fields.items() if off not in ri["known"]},
+                    more={**{c: d for c, d in E.more.items()}, **({cls: E.ownmore} if E.ownmore else {})})
     if ri and ri.get("ctor"):
         types = [x.rsplit(" ", 1)[0] for x in params.split(", ")] if params else []
         defn = f"// 0x{a:x}\n{cls}::{cls}({params}) {{" + ("}" if not body else "\n" + "".join(f"{x}\n" for x in body) + "}")
@@ -91,6 +102,36 @@ def ctor_info(a):
     return dict(ctor=True, cls=c, base=b, vt=C[c]["vt"], inhdr=False, name=c, rt="", types=[], known=slotsig.fields(b),
                 minoff=slotsig.basesize(b), header=slotsig.header_of(b), base_ctor=bctor)
 
+DPRO = re.compile(r"push ebp ; mov ebp,esp ; push 0xffffffff ; push 0x[0-9a-f]+ ; mov eax,fs:0x0 ; push eax ; mov DWORD PTR fs:0x0,esp ; "
+                  r"push ecx ; push esi ; mov esi,ecx ; mov DWORD PTR \[ebp-0x10\],esi ; mov DWORD PTR \[esi\],0x([0-9a-f]+)$")
+DEPI = ["mov ecx,esi", "mov DWORD PTR [ebp-0x4],0xffffffff", None, "mov ecx,DWORD PTR [ebp-0xc]", "pop esi",
+        "mov DWORD PTR fs:0x0,ecx", "mov esp,ebp", "pop ebp", "ret"]
+def dtor_info(a):
+    """The dtor of one RTTI class whose header base has an annotated out-of-line dtor (CTask family): EH frame, vtable
+    store, body in state 0, base dtor call. The lifter gets the body between a plain `push esi; mov esi,ecx` frame."""
+    global _C
+    import slotsig
+    from lowhang import classes, header_classes
+    if _C is None: _C = (classes(), header_classes())
+    C, H = _C
+    owners = [c for c, r in C.items() if a in r["writers"]]
+    if len(owners) != 1: return None
+    c = owners[0]
+    if c in H or not C[c]["bases"] or C[c]["bases"][0] not in H: return None
+    b = C[c]["bases"][0]
+    bd = next((x for x, src, t, pre in match.annotations() if (t or pre or "").startswith(f"??1{b}@@")), None)
+    ins = match_body(a)
+    if bd is None or len(ins) < 22: return None
+    m = DPRO.fullmatch(" ; ".join(x for _, x in ins[:12]))
+    tail = [x for _, x in ins[-9:]]
+    if not m or int(m.group(1), 16) != C[c]["vt"] or tail[:2] + tail[3:] != DEPI[:2] + DEPI[3:] or tail[2] != f"call 0x{bd:x}": return None
+    body = [(x, t) for x, t in ins[12:-9] if t != "mov DWORD PTR [ebp-0x4],0x0"]
+    if any("ebp-0x" in t or "fs:" in t for _, t in body): return None
+    e = ins[-9][0]
+    new = [(a, "push ebp"), (a + 1, "mov ebp,esp"), (a + 3, "push esi"), (a + 4, "mov esi,ecx")] + body + [(e, "pop esi"), (e + 1, "pop ebp"), (e + 2, "ret")]
+    return dict(dtor=True, cls=c, base=b, vt=C[c]["vt"], inhdr=False, name=c, rt="void", types=[], known=slotsig.fields(b),
+                minoff=slotsig.basesize(b), header=slotsig.header_of(b), ins=new)
+
 import slotsig
 BASESZ = {c: slotsig.basesize(c) for c in slotsig.parse()}
 
@@ -147,7 +188,7 @@ def main():
         a = int(p[0], 16)
         if p[2] not in kinds or not (lo <= a < hi) or a in ann: continue
         if "vtw:" in p[6]:
-            ci = ctor_info(a)
+            ci = dtor_info(a) or ctor_info(a)
             if ci: cands.append((a, p, ci))
             continue
         if "vslot:" in p[6] or "vinh:" in p[6]:
@@ -161,8 +202,12 @@ def main():
     for a, p, ri in cands:
         ins = match_body(a)
         try:
-            r, vs = L.lift(a, ins, ANN, ctor=ri) if ri and ri.get("ctor") else lift(a, ins, None)
-            if ri and ri.get("ctor"):
+            if ri and ri.get("dtor"): r, vs = L.lift(a, ri["ins"], ANN)
+            else: r, vs = L.lift(a, ins, ANN, ctor=ri) if ri and ri.get("ctor") else lift(a, ins, None)
+            if ri and ri.get("dtor"):
+                if r.retn != 0 or not r.this: raise Unsupported("dtor ret")
+                vs = [(m, True, 0) for m in ("void", "voidt", "voidb", "voidtb")]
+            elif ri and ri.get("ctor"):
                 if r.retn is None: raise Unsupported("ctor ret")
                 vs = [("eax", True, r.retn // 4)]
             elif ri:
@@ -198,6 +243,7 @@ def main():
             for a, (r, vs, rw, ri) in list(todo.items()):
                 if level >= len(vs): results.setdefault(a, "no variant"); del todo[a]; continue
                 if ri:
+                    ri["have"] = existing_fields(path, ri["cls"])
                     try: it = emit(a, r, vs[level], ri["cls"], ri)
                     except Unsupported as e: results[a] = str(e); continue
                     have = existing_fields(path, ri["cls"])

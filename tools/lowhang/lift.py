@@ -83,7 +83,31 @@ CRT = {0x8534bd: ("operator delete", "void", ["void*"], None),
        0x854800: ("memset", "void*", ["void*", "int", "unsigned int"], "<string.h>"),
        0x854880: ("strncpy", "char*", ["char*", "const char*", "unsigned int"], "<string.h>"),
        0x8534c8: ("strncmp", "int", ["const char*", "const char*", "unsigned int"], "<string.h>"),
-       0x8551a0: ("strstr", "char*", ["char*", "const char*"], "<string.h>")}
+       0x8551a0: ("strstr", "char*", ["char*", "const char*"], "<string.h>"),
+       # harvest3 (evidence: tools/exe/build.py CRT_MANUAL, build/libcmt_hits.txt, or masked bytes of
+       # msvc/lib/libcmt.lib + the callee they reach; recorded in docs/binary-facts.md "CRT callees")
+       0x8533b5: ("operator delete[]", "void", ["void*"], "<new>"),  # ??_V; <new>'s declaration makes delete[] call it
+       0x856580: ("memmove", "void*", ["void*", "const void*", "unsigned int"], "<string.h>"),
+       0x855f40: ("memcpy", "void*", ["void*", "const void*", "unsigned int"], "<string.h>"),
+       0x8533d0: ("strchr", "char*", ["char*", "int"], "<string.h>"),
+       0x853490: ("strrchr", "char*", ["char*", "int"], "<string.h>"),
+       0x8559f4: ("_stricmp", "int", ["const char*", "const char*"], "<string.h>"),
+       0x856e69: ("fopen", "FILE*", ["const char*", "const char*"], "<stdio.h>"),
+       0x857528: ("fwrite", "unsigned int", ["const void*", "unsigned int", "unsigned int", "FILE*"], "<stdio.h>"),
+       0x8573b4: ("fread", "unsigned int", ["void*", "unsigned int", "unsigned int", "FILE*"], "<stdio.h>"),
+       0x857808: ("ferror", "int", ["FILE*"], "<stdio.h>"),
+       0x858b4a: ("malloc", "void*", ["unsigned int"], "<stdlib.h>"),
+       0x858ad1: ("free", "void", ["void*"], "<stdlib.h>"),
+       0x853dfa: ("srand", "void", ["unsigned int"], "<stdlib.h>"),
+       0x854fa2: ("atoi", "int", ["const char*"], "<stdlib.h>"),
+       0x854f73: ("atol", "int", ["const char*"], "<stdlib.h>")}
+# members of header classes called on fields: address -> (class, name, return type, param types, header)
+HDRM = {0x568cf0: ("CReferenced", "RemoveReference", "void", ["CReferenced**"], "Referenced.h"),
+        0x568e60: ("CReferenced", "AddReference", "void", ["CReferenced**"], "Referenced.h")}
+# x87 CRT intrinsics (__CI*): args on the FPU stack (first arg deepest), result in st0
+FCRT = {0x853d40: ("sqrt", 1), 0x854480: ("sin", 1), 0x854350: ("cos", 1), 0x8545b0: ("asin", 1),
+        0x854db0: ("acos", 1), 0x857060: ("tan", 1), 0x855090: ("log10", 1), 0x858970: ("log", 1),
+        0x854700: ("atan", 1), 0x854b20: ("pow", 2), 0x8547ea: ("atan2", 2), 0x85b71a: ("fmod", 2)}
 
 _anndecl = None
 def ann_decl(t):
@@ -441,6 +465,13 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                 S.regs["eax"] = ("ftol", S.st.pop()); S.width["eax"] = 4
                 S.regs.pop("edx", None); S.regs.pop("ecx", None)
                 continue
+            if op == "call" and re.fullmatch(r"0x[0-9a-f]+", rest) and int(rest, 16) in FCRT:
+                nm, n = FCRT[int(rest, 16)]
+                if len(S.st) < n: raise Unsupported("fpu underflow")
+                fa = S.st[len(S.st) - n:]; del S.st[len(S.st) - n:]
+                S.st.append(("fcall", nm, fa))
+                for r in ("eax", "ecx", "edx"): S.regs.pop(r, None)
+                continue
             if op == "call" and ctor and rest == f"0x{ctor['base_ctor']:x}":
                 if S.regs.get("ecx") != ("this",) or S.stack or any(x[0] != "basector" for x in out) or out: raise Unsupported("base ctor call")
                 out.append(("basector",))
@@ -663,6 +694,16 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                 if not f or f[0] not in ("cmp", "test0"): raise Unsupported("setcc flags")
                 l, r = (f[1], f[2]) if f[0] == "cmp" else (f[1], ("imm", 0))
                 setreg(a[0], ("cmpv", CC[op[3:]], l, r), 1)
+            elif op in ("fld", "fxch", "fstp") and len(a) == 1 and (m := re.fullmatch(r"st\((\d)\)", a[0])):
+                n = int(m.group(1))  # register forms; st(n) = S.st[-1 - n]
+                if len(S.st) <= n: raise Unsupported("fpu underflow")
+                if op == "fld": S.st.append(S.st[-1 - n])
+                elif op == "fxch": S.st[-1], S.st[-1 - n] = S.st[-1 - n], S.st[-1]
+                else:
+                    if n == 0:  # discard st0
+                        if S.st[-1][0] in ("fcall", "callretf"): raise Unsupported("discarded float call")
+                        S.st.pop(); continue
+                    S.st[-1 - n] = S.st[-1]; S.st.pop()
             elif op in ("fld", "fild") and len(a) == 1:
                 v = val(a[0])
                 if v[0] == "arg": v = ("argf", v[1], 4 if "DWORD" in a[0] else 8) if op == "fld" else ("argi", v[1])
@@ -686,13 +727,20 @@ def run(ins, ann=frozenset(), rowof=None, ctor=None):
                 v = val(a[0])
                 if v[0] == "arg": v = ("argf", v[1], 4)
                 elif v[0] == "mem": v = ("mem", v[1], v[2], "float")
-                elif v[0] == "localv": v = v[1]
+                elif v[0] == "localv": v = ("fround", v[1]) if v[3] == "float" else v[1]
                 else: raise Unsupported("fop src")
                 sy = {"fadd": "+", "fsub": "-", "fmul": "*", "fdiv": "/", "fsubr": "-", "fdivr": "/"}[op]
                 S.st[-1] = ("fbin", sy, v, S.st[-1]) if op.endswith("r") else ("fbin", sy, S.st[-1], v)
-            elif op in ("faddp", "fmulp") and a == ["st(1)", "st"]:
-                if len(S.st) < 2: raise Unsupported("fpu underflow")
-                b2 = S.st.pop(); S.st[-1] = ("fbin", "+" if op == "faddp" else "*", S.st[-1], b2)
+            elif op.rstrip("p") in ("fadd", "fsub", "fmul", "fdiv", "fsubr", "fdivr") and len(a) == 2 \
+                    and all(re.fullmatch(r"st(\(\d\))?", x) for x in a):
+                d, src = [int(x[3]) if len(x) > 2 else 0 for x in a]
+                pop = op.endswith("p"); base = op.rstrip("p")
+                if pop and src != 0: raise Unsupported("fpu pop form")
+                if len(S.st) <= max(d, src): raise Unsupported("fpu underflow")
+                sy = {"fadd": "+", "fsub": "-", "fmul": "*", "fdiv": "/", "fsubr": "-", "fdivr": "/"}[base]
+                x, y = S.st[-1 - d], S.st[-1 - src]  # Intel: dest = dest op src (r: src op dest)
+                S.st[-1 - d] = ("fbin", sy, y, x) if base.endswith("r") else ("fbin", sy, x, y)
+                if pop: S.st.pop()
             elif op == "fchs" and S.st: S.st[-1] = ("fneg", S.st[-1])
             else:
                 raise Unsupported(op)
@@ -729,7 +777,10 @@ def docall(t, regs, stack, ann, ins, k, used_this, tail=False):
         del stack[len(stack) - n:]
         ci["pending_cleanup"] = n
         return ci
-    if t in ann:
+    if t in HDRM:
+        cls_, nm, rt, types, hdr = HDRM[t]
+        known = dict(rt=rt, cls=cls_, name=nm, types=types, hdr=hdr)
+    elif t in ann:
         known = ann_decl(t)
         if not known: raise Unsupported("annotated callee")
     if not (0x401000 <= t < 0x85325f): raise Unsupported("callee in the CRT")
@@ -1003,6 +1054,18 @@ class Emit:
         if k == "bin" and "b" in flags(self.mode):
             br = self.bitread(v)
             if br: return br[0], br[1], 0
+        if k == "bin" and v[1] == "*" and v[3] == ("imm", 1 << (v[2][3][1] if v[2][0] == "bin" and v[2][1] == ">>" and v[2][3][0] == "imm" else 9)):
+            e = self.ex(v[2])
+            if (e[0].startswith("p") and " - p" in e[0]) or e[0] == "n":  # count * sizeof(element): the STL copy idiom
+                return f"{e[0] if e[0] == 'n' else '(' + e[0] + ')'} * sizeof({self.argt[v[2][2][2][1]][:-1]})", "unsigned int", PREC["*"]
+        if k == "bin" and v[1] == ">>" and v[3][0] == "imm" and v[3][1] in (1, 2, 3) and v[2][0] == "bin" and v[2][1] == "-" \
+                and all(x[0] in ("arg", "argi") for x in v[2][2:]) and v[2][2][1] != v[2][3][1]:
+            # pointer difference: sar after sub of two pointer args (exact division by the element size)
+            et = {1: "short", 2: "int", 3: "double"}[v[3][1]] + "*"
+            for x in v[2][2:]:
+                if self.argt.setdefault(x[1], et) != et: raise Unsupported("ptrdiff arg type")
+            if getattr(self, "ptrn", None) == (v[2][2][1], v[2][3][1]): return "n", "int", 0
+            return f"p{v[2][2][1]} - p{v[2][3][1]}", "int", PREC["-"]
         if k == "bin":
             op = v[1]
             uns = op.endswith("u"); op = op.rstrip("u")
@@ -1039,12 +1102,18 @@ class Emit:
         if k == "phi":
             a = self.ex(v[2], want); b = self.ex(v[3], want or a[1])
             return f"{self.wrapc(self.cond(v[1]))} ? {a[0]} : {b[0]}", a[1], 15
+        if k == "fcall":
+            es = [self.ex(x) for x in v[2]]
+            self.ext.append("#include <math.h>")
+            return f"{v[1]}({', '.join(e[0] for e in es)})", "double" if any(e[1] == "double" for e in es) else "float", 0
         if k == "ftol":
             e = self.ex(v[1]); return f"(int){self.wrap(e, 1)[0]}", "int", 1
         if k == "fneg":
             e = self.ex(v[1]); return f"-{self.wrap(e, 1)[0]}", e[1], 1
-        if k == "fround":
-            e = self.ex(v[1]); return e[0], "float", e[2]
+        if k == "fround":  # a float temporary (store + reload): MSVC rounds x87 intermediates only at casts/assignments
+            e = self.ex(v[1])
+            if e[2] > 0 and v[1][0] in ("fbin", "fneg"): return f"(float)({e[0]})", "float", 1
+            return e[0], "float", e[2]
         if k == "localv":
             return self.ex(v[1], want)
         if k in ("callret", "callretf"):
@@ -1097,7 +1166,7 @@ class Emit:
             for v, ty in zip(ci["args"], kn["types"]):
                 if v[0] == "junk": raise Unsupported("junk arg")
                 txt, t2 = self.expr(v, ty if not ty.endswith("*") else None)
-                if ty.endswith("*") and not t2.endswith("*"): txt = f"({ty}){txt}" if self.ex(v)[2] <= 1 else f"({ty})({txt})"
+                if ty.endswith("*") and (not t2.endswith("*") or (kn.get("hdr") and t2 != ty)): txt = f"({ty}){txt}" if self.ex(v)[2] <= 1 else f"({ty})({txt})"
                 args.append(txt)
             if kn.get("crt"):
                 if kn["inc"]: self.ext.append(f"#include {kn['inc']}")
@@ -1119,10 +1188,13 @@ class Emit:
                     if old and old != cc: raise Unsupported("glob clash")
                     self.globs[g] = cc; pre = f"g_{g:x}."
                 elif obj[0] == "mem" and obj[1][0] == "field" and obj[1][1][0] == "this" and cc != self.cls:
-                    pre = self.field(obj[1][1], obj[1][2], cc + "*") + "->"
+                    if self.fields.get(obj[1][2]) == "int" and (self.fixed or {}).get("have", {}).get(obj[1][2]) == "int":
+                        pre = f"(({cc}*){self.field(obj[1][1], obj[1][2], 'int')})->"
+                    else: pre = self.field(obj[1][1], obj[1][2], cc + "*") + "->"
                 elif obj[0] == "arg": self.ptr_arg(obj[1], cc + "*"); pre = f"p{obj[1]}->"
                 else: raise Unsupported("known thiscall object")
-                if cc != self.cls: self.more.setdefault(cc, []).append(f"    {rt} {name}({', '.join(kn['types'])}); // 0x{t:x}")
+                if kn.get("hdr"): self.ext.append(f'#include "{kn["hdr"]}"')
+                elif cc != self.cls: self.more.setdefault(cc, []).append(f"    {rt} {name}({', '.join(kn['types'])}); // 0x{t:x}")
                 return f"{pre}{name}({', '.join(args)})", rt
             self.ext.append(f"{rt} {name}({', '.join(kn['types'])}); // 0x{t:x}")
             return f"{name}({', '.join(args)})", rt
@@ -1155,7 +1227,9 @@ class Emit:
                 self.globs[g] = cc; pre = f"g_{g:x}."
             elif obj[0] == "mem" and obj[1][0] == "field" and obj[1][1][0] == "this":
                 if cc == self.cls: raise Unsupported("self pointer field")
-                f = self.field(obj[1][1], obj[1][2], cc + "*"); pre = f + "->"
+                if self.fields.get(obj[1][2]) == "int" and (self.fixed or {}).get("have", {}).get(obj[1][2]) == "int":
+                    pre = f"(({cc}*){self.field(obj[1][1], obj[1][2], 'int')})->"
+                else: f = self.field(obj[1][1], obj[1][2], cc + "*"); pre = f + "->"
             elif obj[0] == "arg":
                 self.ptr_arg(obj[1], cc + "*"); pre = f"p{obj[1]}->"
             else: raise Unsupported("thiscall object " + obj[0])
@@ -1175,7 +1249,30 @@ class Emit:
         mode = basemode(self.mode)
         self.rmode, self.rt = mode, None
         self.decide_rt()
+        seen = set()
+        def scan(x):  # pointer differences type their args before any other use names them
+            if isinstance(x, dict): x = tuple(x.values())
+            if not isinstance(x, (tuple, list)) or id(x) in seen: return
+            seen.add(id(x))
+            if len(x) == 4 and x[0] == "bin" and x[1] == ">>" and isinstance(x[3], tuple) and x[3][0] == "imm" and x[3][1] in (1, 2, 3) \
+                    and isinstance(x[2], tuple) and x[2][0] == "bin" and x[2][1] == "-" and all(isinstance(y, tuple) and y[0] in ("arg", "argi") for y in x[2][2:]):
+                for y in x[2][2:]: self.argt.setdefault(y[1], {1: "short", 2: "int", 3: "double"}[x[3][1]] + "*")
+                pd.append((x[2][2][1], x[2][3][1]))
+            for y in x: scan(y)
+        pd = []
+        scan(self.r.stmts)
+        for st in flat(self.r.stmts):  # fields a header member is called on get that class's pointer type first
+            if st[0] == "call" and st[1].get("conv") == "this" and st[1].get("target") and (st[1].get("obj") or ("",))[0] == "mem":
+                o, t = st[1]["obj"][1], st[1]["target"]
+                kn = st[1].get("known")
+                try: cc = HDRM[t][0] if t in HDRM else (kn["cls"] if kn else self.rowcls(t))
+                except Unsupported: continue
+                if cc and cc != self.cls and o[0] == "field" and o[1] == ("this",) and o[2] not in (self.fixed or {}).get("known", {}):
+                    hv = (self.fixed or {}).get("have", {}).get(o[2])
+                    self.fields.setdefault(o[2], "int" if hv == "int" else cc + "*")  # an int member the file has: cast at the call
+        self.ptrn = pd[0] if len(set(pd)) == 1 else None  # one pointer difference: a local count `n`, as in the STL copy
         lines = self.block(self.r.stmts, 1, top=True)
+        if self.ptrn: lines.insert(0, f"    int n = p{self.ptrn[0]} - p{self.ptrn[1]};")
         params = []
         for i in range(self.nargs):
             t = self.argt.get(i, "int")

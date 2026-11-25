@@ -156,8 +156,9 @@ pattern was proven.
   `./match` (both relocated); relocs.py flags `A * B` vs `B * A` (`0x578d80`).
 - **`delete[]` on POD compiles to `??3` (operator delete)** in MSVC 10, but the original calls
   `0x8533b5` (`mov edi,edi; ... jmp 0x8534bd`, i.e. `??_V` forwarding to `??3`) at those sites: the bytes
-  match, the call target does not (relocs.py consistency MISMATCH). Not reproducible with this compiler
-  so far; such functions are skipped.
+  match, the call target does not (relocs.py consistency MISMATCH). **Fix:** declare it – `#include <new>`
+  (or `void __cdecl operator delete[](void*);`): without a declaration MSVC 10 maps `delete[]` and even an
+  explicit `operator delete[](p)` to `??3`; with one, both call `??_V` (2026-11 harvest3, `0x4d1950`).
 
 - **Task Clone slots are `return new X(field_a, field_b);`** with X's ctor visible in the TU: MSVC inlines
   it, loads the fields before the base ctor call (right-to-left argument order) and adds the EH frame
@@ -168,6 +169,18 @@ pattern was proven.
   instead (`0x46f800`). Small constant loops written as `arr[i]` get fully unrolled by this compiler where the original
   kept the loop (`0x479fe0`, unresolved).
 - **Loop guard `je` instead of `jle`** before a down-counted loop = unsigned counter/bound (`0x44bb30`).
+
+- **x87 intermediates are rounded only at casts/assignments:** `fstp DWORD [tmp]; fld DWORD [tmp]` between
+  float ops means a float temporary or a `(float)(a - b)` cast in the source; a plain float expression stays on
+  the x87 stack (checked with test compiles; `fsubrp st(i),st` in objdump is Intel `st(i) = st0 - st(i)`). The `<math.h>` calls (`sqrt`, `sin`, `atan2`, ...) are `call __CI*` with the
+  arguments on the FPU stack.
+- **STL pointer copy:** `sub; sar 2; lea esi,[eax*4]; ... call memmove; add eax,esi` is
+  `int n = last - first; return (T*)((char*)memmove(dest, first, n * sizeof(T)) + n * sizeof(T));` – without the
+  local `n` (or with a signed `* 4`) the multiply becomes `add esi,esi` twice (`0x4ff9d0`).
+- **Dtors with a body and an out-of-line base dtor** (`fs:0` frame, own vtable store, body in state 0, state -1,
+  `call ??1Base`) are a plain `X::~X() { body }`; the frame, vtable store and base call are implicit
+  (92 CTask-family dtors, `0x686550`). Clone slots that call the class's ctor out of line are
+  `return new X(field_a, &field_b);` with the ctor only declared (`0x6c0bf0`).
 
 ## Idioms seen in this codebase
 
