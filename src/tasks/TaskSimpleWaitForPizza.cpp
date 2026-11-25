@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x654ec0
-int CTaskSimpleWaitForPizza::Vfunc4() { return 239; }
+int CTaskSimpleWaitForPizza::GetTaskType() { return 239; }
 
 // 0x654ed0
 bool CTaskSimpleWaitForPizza::Vfunc6(void* a, int b, void* c) { return true; }

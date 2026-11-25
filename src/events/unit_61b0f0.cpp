@@ -5,4 +5,4 @@
 #include "events/EventClasses.h"
 
 // 0x61b130
-int CEventScriptedAttractor::Vfunc1() { return 48; }
+int CEventScriptedAttractor::GetEventType() { return 48; }

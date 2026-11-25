@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66b720
-int CTaskSimpleCarGetIn::Vfunc4() { return 807; }
+int CTaskSimpleCarGetIn::GetTaskType() { return 807; }
 
 // 0x66b7a0
 bool CTaskSimpleCarGetIn::Vfunc6(void* p0, int a1, void* p2) {

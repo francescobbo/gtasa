@@ -12,7 +12,7 @@ public:
 };
 
 // 0x640040
-int CTaskSimpleChoking::Vfunc4() { return 263; }
+int CTaskSimpleChoking::GetTaskType() { return 263; }
 
 // 0x640180
 CUnk_63ff80* Func_640180(int a0, CUnk_63ff80* p1) { p1->field_c = 0; p1->field_19 = 1; return p1; }

@@ -4,4 +4,4 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x664320
-int CTaskComplexDragPedFromCar::Vfunc4() { return 703; }
+int CTaskComplexDragPedFromCar::GetTaskType() { return 703; }

@@ -25,7 +25,7 @@ public:
 };
 
 // 0x65e660
-int CTaskComplexEnterCarAsDriverTimed::Vfunc4() { return 713; }
+int CTaskComplexEnterCarAsDriverTimed::GetTaskType() { return 713; }
 
 // 0x65e670
 CTaskComplexEnterCarAsDriverTimed::~CTaskComplexEnterCarAsDriverTimed() {
@@ -39,7 +39,7 @@ CTaskComplexEnterCarAsDriverTimed::~CTaskComplexEnterCarAsDriverTimed() {
 void* CTaskComplexEnterCarAsDriverTimed::Vfunc8(void* p) { return 0; }
 
 // 0x65e8f0
-int CTaskComplexEnterCarAsPassengerTimed::Vfunc4() { return 712; }
+int CTaskComplexEnterCarAsPassengerTimed::GetTaskType() { return 712; }
 
 // 0x65e900
 CTaskComplexEnterCarAsPassengerTimed::~CTaskComplexEnterCarAsPassengerTimed() {
@@ -53,7 +53,7 @@ CTaskComplexEnterCarAsPassengerTimed::~CTaskComplexEnterCarAsPassengerTimed() {
 void* CTaskComplexEnterCarAsPassengerTimed::Vfunc8(void* p) { return 0; }
 
 // 0x65ebd0
-int CTaskComplexEnterCarAsPassengerWait::Vfunc4() { return 718; }
+int CTaskComplexEnterCarAsPassengerWait::GetTaskType() { return 718; }
 
 // 0x65ebe0
 CTaskComplexEnterCarAsPassengerWait::~CTaskComplexEnterCarAsPassengerWait() {
@@ -67,7 +67,7 @@ CTaskComplexEnterCarAsPassengerWait::~CTaskComplexEnterCarAsPassengerWait() {
 }
 
 // 0x65ecb0
-int CTaskComplexLeaveCarAsPassengerWait::Vfunc4() { return 730; }
+int CTaskComplexLeaveCarAsPassengerWait::GetTaskType() { return 730; }
 
 // 0x65ecc0
 CTaskComplexLeaveCarAsPassengerWait::~CTaskComplexLeaveCarAsPassengerWait() {
@@ -78,7 +78,7 @@ CTaskComplexLeaveCarAsPassengerWait::~CTaskComplexLeaveCarAsPassengerWait() {
 }
 
 // 0x65ee60
-int CTaskComplexEnterBoatAsDriver::Vfunc4() { return 715; }
+int CTaskComplexEnterBoatAsDriver::GetTaskType() { return 715; }
 
 // 0x65ee70
 CTaskComplexEnterBoatAsDriver::~CTaskComplexEnterBoatAsDriver() {
@@ -92,7 +92,7 @@ CTaskComplexEnterBoatAsDriver::~CTaskComplexEnterBoatAsDriver() {
 void* CTaskComplexEnterBoatAsDriver::Vfunc10(void* p) { return field_8; }
 
 // 0x65f050
-int CTaskComplexStealCar::Vfunc4() { return 702; }
+int CTaskComplexStealCar::GetTaskType() { return 702; }
 
 // 0x65f060
 CTaskComplexStealCar::~CTaskComplexStealCar() {
@@ -106,7 +106,7 @@ CTaskComplexStealCar::~CTaskComplexStealCar() {
 }
 
 // 0x65f170
-int CTaskComplexLeaveCar::Vfunc4() { return 704; }
+int CTaskComplexLeaveCar::GetTaskType() { return 704; }
 
 // 0x65f2b0
 int CUnk_65e5f0::Func_65f2b0(CUnk_5fe210* p0) { return p0->Func_600740(0); }
@@ -120,7 +120,7 @@ void CUnk_65e5f0::Func_65f2d0(int a0) {
 }
 
 // 0x65f3e0
-int CTaskComplexLeaveBoat::Vfunc4() { return 716; }
+int CTaskComplexLeaveBoat::GetTaskType() { return 716; }
 
 // 0x65f3f0
 CTaskComplexLeaveBoat::~CTaskComplexLeaveBoat() {
@@ -143,7 +143,7 @@ void* CTaskComplexLeaveAnyCar::Vfunc8(void* p) { return 0; }
 void* CTaskComplexLeaveAnyCar::Vfunc10(void* p) { return field_8; }
 
 // 0x65f650
-int CTaskComplexLeaveCarAndWander::Vfunc4() { return 707; }
+int CTaskComplexLeaveCarAndWander::GetTaskType() { return 707; }
 
 // 0x65f660
 CTaskComplexLeaveCarAndWander::~CTaskComplexLeaveCarAndWander() {
@@ -157,7 +157,7 @@ CTaskComplexLeaveCarAndWander::~CTaskComplexLeaveCarAndWander() {
 void* CTaskComplexLeaveCarAndWander::Vfunc10(void* p) { return field_8; }
 
 // 0x65f820
-int CTaskComplexLeaveCarAndFlee::Vfunc4() { return 706; }
+int CTaskComplexLeaveCarAndFlee::GetTaskType() { return 706; }
 
 // 0x65f830
 CTaskComplexLeaveCarAndFlee::~CTaskComplexLeaveCarAndFlee() {
@@ -171,7 +171,7 @@ CTaskComplexLeaveCarAndFlee::~CTaskComplexLeaveCarAndFlee() {
 void* CTaskComplexLeaveCarAndFlee::Vfunc10(void* p) { return field_8; }
 
 // 0x65fab0
-int CTaskComplexScreamInCarThenLeave::Vfunc4() { return 708; }
+int CTaskComplexScreamInCarThenLeave::GetTaskType() { return 708; }
 
 // 0x65fac0
 CTaskComplexScreamInCarThenLeave::~CTaskComplexScreamInCarThenLeave() {
@@ -182,19 +182,19 @@ CTaskComplexScreamInCarThenLeave::~CTaskComplexScreamInCarThenLeave() {
 }
 
 // 0x65fc40
-int CTaskSimpleCarDrive::Vfunc4() { return 709; }
+int CTaskSimpleCarDrive::GetTaskType() { return 709; }
 
 // 0x6601c0
-int CTaskComplexCarDrive::Vfunc4() { return 725; }
+int CTaskComplexCarDrive::GetTaskType() { return 725; }
 
 // 0x660390
-int CTaskComplexCarDriveWander::Vfunc4() { return 711; }
+int CTaskComplexCarDriveWander::GetTaskType() { return 711; }
 
 // 0x660540
-int CTaskComplexCarDriveMission::Vfunc4() { return 724; }
+int CTaskComplexCarDriveMission::GetTaskType() { return 724; }
 
 // 0x660750
-int CTaskComplexDriveToPoint::Vfunc4() { return 710; }
+int CTaskComplexDriveToPoint::GetTaskType() { return 710; }
 
 // 0x660870
 CUnk_65e5f0* CUnk_65e5f0::Func_660870(char a0) {
@@ -211,7 +211,7 @@ void* CTaskComplexDrivePointRoute::Vfunc10(void* p) { return field_8; }
 CTaskComplexEnterAnyCarAsDriver::CTaskComplexEnterAnyCarAsDriver() {}
 
 // 0x6609f0
-int CTaskComplexEnterAnyCarAsDriver::Vfunc4() { return 717; }
+int CTaskComplexEnterAnyCarAsDriver::GetTaskType() { return 717; }
 
 // 0x660a10
 void* CTaskComplexEnterAnyCarAsDriver::Vfunc8(void* p) { return 0; }
@@ -220,15 +220,15 @@ void* CTaskComplexEnterAnyCarAsDriver::Vfunc8(void* p) { return 0; }
 void* CTaskComplexEnterAnyCarAsDriver::Vfunc10(void* p) { return field_8; }
 
 // 0x660a90
-int CTaskComplexShuffleSeats::Vfunc4() { return 720; }
+int CTaskComplexShuffleSeats::GetTaskType() { return 720; }
 
 // 0x6611c0
-int CTaskSimpleCarSetTempAction::Vfunc4() { return 723; }
+int CTaskSimpleCarSetTempAction::GetTaskType() { return 723; }
 
 // 0x6615d0
-CTask* CTaskComplexLeaveCar::Vfunc1() { return new CTaskComplexLeaveCar(field_c, field_10, field_14, field_18, field_19); }
+CTask* CTaskComplexLeaveCar::Clone() { return new CTaskComplexLeaveCar(field_c, field_10, field_14, field_18, field_19); }
 
 // 0x661bc0
-CTask* CTaskComplexEnterAnyCarAsDriver::Vfunc1() { return new CTaskComplexEnterAnyCarAsDriver(); }
+CTask* CTaskComplexEnterAnyCarAsDriver::Clone() { return new CTaskComplexEnterAnyCarAsDriver(); }
 
 // 0x667d30 target: ??_GCTaskComplexEnterAnyCarAsDriver@@UAEPAXI@Z

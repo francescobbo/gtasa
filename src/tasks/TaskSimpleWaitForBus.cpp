@@ -7,7 +7,7 @@
 CTaskSimpleWaitForBus::CTaskSimpleWaitForBus() { field_8 = 0; }
 
 // 0x654de0
-int CTaskSimpleWaitForBus::Vfunc4() { return 238; }
+int CTaskSimpleWaitForBus::GetTaskType() { return 238; }
 
 // 0x654df0
 bool CTaskSimpleWaitForBus::Vfunc6(void* a, int b, void* c) { return true; }

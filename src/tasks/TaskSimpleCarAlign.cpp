@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66ab40
-int CTaskSimpleCarAlign::Vfunc4() { return 801; }
+int CTaskSimpleCarAlign::GetTaskType() { return 801; }
 
 // 0x66abc0
 bool CTaskSimpleCarAlign::Vfunc6(void* p0, int a1, void* p2) {

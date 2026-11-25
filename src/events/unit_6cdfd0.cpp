@@ -5,4 +5,4 @@
 #include "events/EventClasses.h"
 
 // 0x6ce010
-int CEventVehicleDamageCollision::Vfunc1() { return 73; }
+int CEventVehicleDamageCollision::GetEventType() { return 73; }

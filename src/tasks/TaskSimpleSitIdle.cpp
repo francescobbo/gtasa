@@ -16,7 +16,7 @@ public:
 };
 
 // 0x653250
-int CTaskSimpleSitIdle::Vfunc4() { return 221; }
+int CTaskSimpleSitIdle::GetTaskType() { return 221; }
 
 // 0x653270
 void CUnk_653210::Func_653270(int a0) { field_c = a0; field_14 = g_c0fd74; field_18 = a0; field_1c = 1; }

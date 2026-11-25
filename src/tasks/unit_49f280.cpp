@@ -4,4 +4,4 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x49f340
-int CTaskComplexBeCop::Vfunc4() { return 1104; }
+int CTaskComplexBeCop::GetTaskType() { return 1104; }

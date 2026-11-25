@@ -125,10 +125,10 @@ public:
 CTaskSimpleSetCharDecisionMaker::CTaskSimpleSetCharDecisionMaker(int a0) { field_8 = a0; }
 
 // 0x46f3c0
-CTask* CTaskSimpleSetCharDecisionMaker::Vfunc1() { return new CTaskSimpleSetCharDecisionMaker(field_8); }
+CTask* CTaskSimpleSetCharDecisionMaker::Clone() { return new CTaskSimpleSetCharDecisionMaker(field_8); }
 
 // 0x46f420
-int CTaskSimpleSetCharDecisionMaker::Vfunc4() { return 271; }
+int CTaskSimpleSetCharDecisionMaker::GetTaskType() { return 271; }
 
 // 0x46f430
 bool CTaskSimpleSetCharDecisionMaker::Vfunc6(void* a, int b, void* c) { return false; }
@@ -149,10 +149,10 @@ void CEntitySeekPosCalculator::Vfunc0(int a0, int a1, int a2) {}
 void CUnk_46f3a0::Func_46f570(char a0) { field_10 = a0; }
 
 // 0x46f5b0
-CTask* CTaskComplexClimb::Vfunc1() { return new CTaskComplexClimb(); }
+CTask* CTaskComplexClimb::Clone() { return new CTaskComplexClimb(); }
 
 // 0x46f610
-int CTaskComplexClimb::Vfunc4() { return 267; }
+int CTaskComplexClimb::GetTaskType() { return 267; }
 
 struct CModelVirt_46f { virtual void v0(); virtual char* AsAtomic(); };
 extern CModelVirt_46f* gModelInfos_46f[20000]; // 0xb12818
@@ -316,7 +316,7 @@ int Func_46fd30(CUnk_46f3a0* p0, CUnk_46f3a0* p1) {
 void CUnk_46f3a0::Func_46fe50(char a0) { field_24_b3 = a0; }
 
 // 0x46ff60
-int CTaskSimpleCarDriveTimed::Vfunc4() { return 719; }
+int CTaskSimpleCarDriveTimed::GetTaskType() { return 719; }
 
 // 0x470160
 void CUnk_46f3a0::Func_470160(char a0) { field_48_b3 = a0; }

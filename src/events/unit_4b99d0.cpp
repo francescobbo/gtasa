@@ -5,7 +5,7 @@
 #include "events/EventClasses.h"
 
 // 0x4b99d0
-int CEventGunShotWhizzedBy::Vfunc1() { return 49; }
+int CEventGunShotWhizzedBy::GetEventType() { return 49; }
 
 // 0x4b99e0
 int CEventGunShotWhizzedBy::Vfunc3() { return 0; }
@@ -14,4 +14,4 @@ int CEventGunShotWhizzedBy::Vfunc3() { return 0; }
 bool CEventGunShotWhizzedBy::Vfunc15() { return true; }
 
 // 0x4b9a00
-int CEventGunShotWhizzedBy::Vfunc2() { return 36; }
+int CEventGunShotWhizzedBy::GetEventPriority() { return 36; }

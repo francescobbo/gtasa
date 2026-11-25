@@ -6,7 +6,7 @@ int Func_4ddac0(int); // 0x4ddac0
 void Func_4de160(int); // 0x4de160
 
 // 0x686540
-int CTaskComplexGangLeader::Vfunc4() { return 1201; }
+int CTaskComplexGangLeader::GetTaskType() { return 1201; }
 
 // 0x686550
 CTaskComplexGangLeader::~CTaskComplexGangLeader() {

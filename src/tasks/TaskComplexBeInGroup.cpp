@@ -15,4 +15,4 @@ CTaskComplexBeInGroup::CTaskComplexBeInGroup(int a0, char a1) {
 }
 
 // 0x655290
-int CTaskComplexBeInGroup::Vfunc4() { return 243; }
+int CTaskComplexBeInGroup::GetTaskType() { return 243; }

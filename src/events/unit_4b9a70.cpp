@@ -5,7 +5,7 @@
 #include "events/EventClasses.h"
 
 // 0x4b9ae0
-int CEventSeenPanickedPed::Vfunc1() { return 65; }
+int CEventSeenPanickedPed::GetEventType() { return 65; }
 
 // 0x4b9af0
 int CEventSeenPanickedPed::Vfunc3() { return 0; }
@@ -14,4 +14,4 @@ int CEventSeenPanickedPed::Vfunc3() { return 0; }
 void* CEventSeenPanickedPed::Vfunc10() { return field_14; }
 
 // 0x4b9b10
-int CEventSeenPanickedPed::Vfunc2() { return 13; }
+int CEventSeenPanickedPed::GetEventPriority() { return 13; }

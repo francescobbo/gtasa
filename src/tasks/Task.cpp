@@ -8,7 +8,7 @@ CTask::~CTask() {}
 // Type check on two Vfunc4 constants; what 900/926 mean is unknown.
 // 0x6399d0
 bool Func_6399d0(CTask* t) {
-    if (t->Vfunc4() == 900 || t->Vfunc4() == 926) return true;
+    if (t->GetTaskType() == 900 || t->GetTaskType() == 926) return true;
     return false;
 }
 
@@ -28,11 +28,11 @@ CTaskComplex::~CTaskComplex() {
 }
 
 // 0x639ab0
-void CTaskComplex::Vfunc7(CTask* t) {
+void CTaskComplex::SetSubTask(CTask* t) {
     if (field_8 != t) {
         delete field_8;
         field_8 = t;
-        if (t) t->field_4 = this;
+        if (t) t->parent = this;
     }
 }
 

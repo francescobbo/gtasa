@@ -26,7 +26,7 @@ void* CEventAcquaintancePed::Vfunc10() { return field_14; }
 bool CEventAcquaintancePed::Vfunc15() { return true; }
 
 // 0x422120
-int CEventAcquaintancePedHate::Vfunc1() { return 36; }
+int CEventAcquaintancePedHate::GetEventType() { return 36; }
 
 // 0x4221c0
-int CEventAcquaintancePedHate::Vfunc2() { return 26; }
+int CEventAcquaintancePedHate::GetEventPriority() { return 26; }

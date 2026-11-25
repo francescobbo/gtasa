@@ -5,7 +5,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x6c5d60
-int CTaskComplexInvestigateDeadPed::Vfunc4() { return 600; }
+int CTaskComplexInvestigateDeadPed::GetTaskType() { return 600; }
 
 // 0x6c5d70
 CTaskComplexInvestigateDeadPed::~CTaskComplexInvestigateDeadPed() {
@@ -16,7 +16,7 @@ CTaskComplexInvestigateDeadPed::~CTaskComplexInvestigateDeadPed() {
 }
 
 // 0x6c6150
-int CTaskComplexReactToGunAimedAt::Vfunc4() { return 601; }
+int CTaskComplexReactToGunAimedAt::GetTaskType() { return 601; }
 
 // 0x6c6160
 CTaskComplexReactToGunAimedAt::~CTaskComplexReactToGunAimedAt() {
@@ -27,7 +27,7 @@ CTaskComplexReactToGunAimedAt::~CTaskComplexReactToGunAimedAt() {
 }
 
 // 0x6c6240
-int CTaskComplexWaitForBackup::Vfunc4() { return 602; }
+int CTaskComplexWaitForBackup::GetTaskType() { return 602; }
 
 // 0x6c6250
 CTaskComplexWaitForBackup::~CTaskComplexWaitForBackup() {
@@ -47,9 +47,9 @@ void* CTaskComplexWaitForBackup::Vfunc10(void* p) { return field_8; }
 CTaskComplexExtinguishFires::CTaskComplexExtinguishFires() { field_c = 0; }
 
 // 0x6c6510
-int CTaskComplexExtinguishFires::Vfunc4() { return 604; }
+int CTaskComplexExtinguishFires::GetTaskType() { return 604; }
 
 // 0x6c67d0
-CTask* CTaskComplexExtinguishFires::Vfunc1() { return new CTaskComplexExtinguishFires(); }
+CTask* CTaskComplexExtinguishFires::Clone() { return new CTaskComplexExtinguishFires(); }
 
 // 0x6c7570 target: ??_GCTaskComplexExtinguishFires@@UAEPAXI@Z

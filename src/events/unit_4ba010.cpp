@@ -5,10 +5,10 @@
 #include "events/EventClasses.h"
 
 // 0x4ba080
-int CEventDanger::Vfunc1() { return 75; }
+int CEventDanger::GetEventType() { return 75; }
 
 // 0x4ba090
 int CEventDanger::Vfunc3() { return 0; }
 
 // 0x4ba0a0
-int CEventDanger::Vfunc2() { return 20; }
+int CEventDanger::GetEventPriority() { return 20; }

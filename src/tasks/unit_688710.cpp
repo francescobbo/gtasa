@@ -31,7 +31,7 @@ public:
 };
 
 // 0x688790
-int CTaskGangHasslePed::Vfunc4() { return 1212; }
+int CTaskGangHasslePed::GetTaskType() { return 1212; }
 
 // 0x6887a0
 CTaskGangHasslePed::~CTaskGangHasslePed() {
@@ -47,7 +47,7 @@ CTaskGangHasslePed::~CTaskGangHasslePed() {
 }
 
 // 0x688b00
-int CTaskComplexStareAtPed::Vfunc4() { return 257; }
+int CTaskComplexStareAtPed::GetTaskType() { return 257; }
 
 // 0x688b10
 CTaskComplexStareAtPed::~CTaskComplexStareAtPed() {
@@ -66,13 +66,13 @@ CTaskComplexStareAtPed::~CTaskComplexStareAtPed() {
 CTaskSimpleDoHandSignal::CTaskSimpleDoHandSignal() { field_8 = 0; }
 
 // 0x6890f0
-int CTaskSimpleDoHandSignal::Vfunc4() { return 1214; }
+int CTaskSimpleDoHandSignal::GetTaskType() { return 1214; }
 
 // 0x689180
 bool CTaskSimpleDoHandSignal::Vfunc6(void* a, int b, void* c) { return true; }
 
 // 0x689300
-int CTaskComplexSignalAtPed::Vfunc4() { return 1210; }
+int CTaskComplexSignalAtPed::GetTaskType() { return 1210; }
 
 // 0x689310
 CTaskComplexSignalAtPed::~CTaskComplexSignalAtPed() {
@@ -88,7 +88,7 @@ CTaskComplexSignalAtPed::~CTaskComplexSignalAtPed() {
 }
 
 // 0x689730
-int CTaskGoToVehicleAndLean::Vfunc4() { return 1216; }
+int CTaskGoToVehicleAndLean::GetTaskType() { return 1216; }
 
 // 0x689740
 CTaskGoToVehicleAndLean::~CTaskGoToVehicleAndLean() {
@@ -104,7 +104,7 @@ CTaskGoToVehicleAndLean::~CTaskGoToVehicleAndLean() {
 }
 
 // 0x689870
-int CTaskLeanOnVehicle::Vfunc4() { return 1217; }
+int CTaskLeanOnVehicle::GetTaskType() { return 1217; }
 
 // 0x689880
 CTaskLeanOnVehicle::~CTaskLeanOnVehicle() {
@@ -118,7 +118,7 @@ CTaskLeanOnVehicle::~CTaskLeanOnVehicle() {
 }
 
 // 0x689ad0
-int CTaskComplexPassObject::Vfunc4() { return 1211; }
+int CTaskComplexPassObject::GetTaskType() { return 1211; }
 
 // 0x689ae0
 CTaskComplexPassObject::~CTaskComplexPassObject() {
@@ -132,7 +132,7 @@ CTaskComplexPassObject::~CTaskComplexPassObject() {
 CTaskComplexGangJoinRespond::CTaskComplexGangJoinRespond(char a0) { field_c = a0; field_d = 0; }
 
 // 0x689fd0
-int CTaskComplexGangJoinRespond::Vfunc4() { return 1219; }
+int CTaskComplexGangJoinRespond::GetTaskType() { return 1219; }
 
 // 0x689fe0
 CTaskComplexGangJoinRespond::~CTaskComplexGangJoinRespond() {
@@ -147,7 +147,7 @@ CTaskComplexGangJoinRespond::~CTaskComplexGangJoinRespond() {
 bool CTaskComplexGangJoinRespond::Vfunc6(void* a, int b, void* c) { return true; }
 
 // 0x68a3d0
-int CTaskComplexProstituteSolicit::Vfunc4() { return 1309; }
+int CTaskComplexProstituteSolicit::GetTaskType() { return 1309; }
 
 // 0x68a680
 void CUnk_688710::Func_68a680(char a0) { field_54_b3 = a0; }
@@ -159,7 +159,7 @@ void CUnk_688710::Func_68a6a0(int a0) { field_50 = a0; }
 void CUnk_688710::Func_68a6b0(float a0) { field_20 = a0; }
 
 // 0x68acf0
-CTask* CTaskComplexProstituteSolicit::Vfunc1() { return new CTaskComplexProstituteSolicit(field_c); }
+CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstituteSolicit(field_c); }
 
 // 0x68d1b0 target: ??_GCTaskSimpleDoHandSignal@@UAEPAXI@Z
 

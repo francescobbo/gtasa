@@ -18,7 +18,7 @@ public:
 };
 
 // 0x67f8f0
-CTask* CTaskSimpleAbseil::Vfunc1() { return new CTaskSimpleAbseil(); }
+CTask* CTaskSimpleAbseil::Clone() { return new CTaskSimpleAbseil(); }
 
 // 0x67f980
 void CUnk_67f8f0::Func_67f980(int a0) { field_c = a0; }
@@ -27,7 +27,7 @@ void CUnk_67f8f0::Func_67f980(int a0) { field_c = a0; }
 CTaskSimpleGiveCPR::CTaskSimpleGiveCPR(int a0) { field_8 = field_8 & 253 | 1; field_c = a0; field_10 = 0; }
 
 // 0x67fad0
-int CTaskSimpleGiveCPR::Vfunc4() { return 102; }
+int CTaskSimpleGiveCPR::GetTaskType() { return 102; }
 
 // 0x67fae0
 CTaskSimpleGiveCPR::~CTaskSimpleGiveCPR() {
@@ -43,16 +43,16 @@ CUnk_67f8f0* Func_67fbd0(int a0, CUnk_67f8f0* p1) { p1->field_8 |= 2; p1->field_
 CTaskComplexTreatAccident::CTaskComplexTreatAccident(int a0) { field_c = a0; }
 
 // 0x67fd20
-int CTaskComplexTreatAccident::Vfunc4() { return 101; }
+int CTaskComplexTreatAccident::GetTaskType() { return 101; }
 
 // 0x67fdf0
 void* CTaskComplexTreatAccident::Vfunc10(void* p) { return field_8; }
 
 // 0x67fe80
-int CTaskComplexMedicTreatInjuredPed::Vfunc4() { return 100; }
+int CTaskComplexMedicTreatInjuredPed::GetTaskType() { return 100; }
 
 // 0x680490
-int CTaskComplexPresentIDToCop::Vfunc4() { return 106; }
+int CTaskComplexPresentIDToCop::GetTaskType() { return 106; }
 
 // 0x6804a0
 CTaskComplexPresentIDToCop::~CTaskComplexPresentIDToCop() {
@@ -63,7 +63,7 @@ CTaskComplexPresentIDToCop::~CTaskComplexPresentIDToCop() {
 }
 
 // 0x6805f0
-int CTaskComplexDriveFireTruck::Vfunc4() { return 107; }
+int CTaskComplexDriveFireTruck::GetTaskType() { return 107; }
 
 // 0x680600
 CTaskComplexDriveFireTruck::~CTaskComplexDriveFireTruck() {
@@ -80,28 +80,28 @@ CTaskComplexDriveFireTruck::~CTaskComplexDriveFireTruck() {
 CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(int a0) { field_10 = 0.0f; field_14 &= 254; field_c = a0; field_18 = 0; }
 
 // 0x6806a0
-int CTaskComplexUseSwatRope::Vfunc4() { return 108; }
+int CTaskComplexUseSwatRope::GetTaskType() { return 108; }
 
 // 0x6809f0
 CTaskComplexUseWaterCannon::CTaskComplexUseWaterCannon(int a0) { field_c = a0; }
 
 // 0x680a10
-int CTaskComplexUseWaterCannon::Vfunc4() { return 109; }
+int CTaskComplexUseWaterCannon::GetTaskType() { return 109; }
 
 // 0x680a30
-void* CTaskComplexUseWaterCannon::Vfunc8(void* p0) { field_8->Vfunc4(); return 0; }
+void* CTaskComplexUseWaterCannon::Vfunc8(void* p0) { field_8->GetTaskType(); return 0; }
 
 // 0x680b20
-int CTaskComplexExtinguishFireOnFoot::Vfunc4() { return 110; }
+int CTaskComplexExtinguishFireOnFoot::GetTaskType() { return 110; }
 
 // 0x680c00
 void* CTaskComplexExtinguishFireOnFoot::Vfunc10(void* p) { return field_8; }
 
 // 0x680d30
-CTask* CTaskComplexTreatAccident::Vfunc1() { return new CTaskComplexTreatAccident(field_c); }
+CTask* CTaskComplexTreatAccident::Clone() { return new CTaskComplexTreatAccident(field_c); }
 
 // 0x681040
-CTask* CTaskComplexUseWaterCannon::Vfunc1() { return new CTaskComplexUseWaterCannon(field_c); }
+CTask* CTaskComplexUseWaterCannon::Clone() { return new CTaskComplexUseWaterCannon(field_c); }
 
 // 0x6811f0 target: ??_GCTaskComplexTreatAccident@@UAEPAXI@Z
 

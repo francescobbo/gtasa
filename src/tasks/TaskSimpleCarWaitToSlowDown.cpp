@@ -5,7 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66ba60
-int CTaskSimpleCarWaitToSlowDown::Vfunc4() { return 809; }
+int CTaskSimpleCarWaitToSlowDown::GetTaskType() { return 809; }
 
 // 0x66ba70
 CTaskSimpleCarWaitToSlowDown::~CTaskSimpleCarWaitToSlowDown() {

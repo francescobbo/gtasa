@@ -13,10 +13,10 @@ public:
 };
 
 // 0x651410
-CTask* CTaskComplexLeaveCarAndDie::Vfunc1() { return new CTaskComplexLeaveCarAndDie(field_c, field_10, field_14); }
+CTask* CTaskComplexLeaveCarAndDie::Clone() { return new CTaskComplexLeaveCarAndDie(field_c, field_10, field_14); }
 
 // 0x651480
-int CTaskComplexLeaveCarAndDie::Vfunc4() { return 705; }
+int CTaskComplexLeaveCarAndDie::GetTaskType() { return 705; }
 
 // 0x6514d0
 int Func_6514d0(short a0) {
@@ -35,13 +35,13 @@ int Func_651510(short a0) {
 }
 
 // 0x651590
-int CTaskSimpleStandStill::Vfunc4() { return 203; }
+int CTaskSimpleStandStill::GetTaskType() { return 203; }
 
 // 0x6517c0
 CTaskSimpleSetStayInSamePlace::CTaskSimpleSetStayInSamePlace(char a0) { field_8 = a0; }
 
 // 0x6517e0
-int CTaskSimpleSetStayInSamePlace::Vfunc4() { return 204; }
+int CTaskSimpleSetStayInSamePlace::GetTaskType() { return 204; }
 
 // 0x6517f0
 bool CTaskSimpleSetStayInSamePlace::Vfunc6(void* a, int b, void* c) { return true; }
@@ -50,7 +50,7 @@ bool CTaskSimpleSetStayInSamePlace::Vfunc6(void* a, int b, void* c) { return tru
 CTaskSimpleSetKindaStayInSamePlace::CTaskSimpleSetKindaStayInSamePlace(char a0) { field_8 = a0; }
 
 // 0x651860
-int CTaskSimpleSetKindaStayInSamePlace::Vfunc4() { return 276; }
+int CTaskSimpleSetKindaStayInSamePlace::GetTaskType() { return 276; }
 
 // 0x651870
 bool CTaskSimpleSetKindaStayInSamePlace::Vfunc6(void* a, int b, void* c) { return true; }
@@ -59,7 +59,7 @@ bool CTaskSimpleSetKindaStayInSamePlace::Vfunc6(void* a, int b, void* c) { retur
 CTaskSimpleDuckToggle::CTaskSimpleDuckToggle(int a0) { field_8 = a0; }
 
 // 0x6518e0
-int CTaskSimpleDuckToggle::Vfunc4() { return 1306; }
+int CTaskSimpleDuckToggle::GetTaskType() { return 1306; }
 
 // 0x6518f0
 bool CTaskSimpleDuckToggle::Vfunc6(void* a, int b, void* c) { return true; }
@@ -68,16 +68,16 @@ bool CTaskSimpleDuckToggle::Vfunc6(void* a, int b, void* c) { return true; }
 void* CTaskComplexBeStill::Vfunc10(void* p) { return field_8; }
 
 // 0x651c60
-int CTaskSimpleDie::Vfunc4() { return 212; }
+int CTaskSimpleDie::GetTaskType() { return 212; }
 
 // 0x651e20
 CUnk_6513d0* Func_651e20(int a0, CUnk_6513d0* p1) { p1->field_20 |= 1; p1->field_24 = 0; return p1; }
 
 // 0x651e90
-int CTaskSimpleDieInCar::Vfunc4() { return 214; }
+int CTaskSimpleDieInCar::GetTaskType() { return 214; }
 
 // 0x651f30
-int CTaskComplexDieInCar::Vfunc4() { return 215; }
+int CTaskComplexDieInCar::GetTaskType() { return 215; }
 
 // 0x652190
-int CTaskSimpleDrown::Vfunc4() { return 213; }
+int CTaskSimpleDrown::GetTaskType() { return 213; }

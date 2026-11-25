@@ -9,7 +9,7 @@ void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 CTaskSimpleTurn180::CTaskSimpleTurn180() { field_8 = 0; field_c = 0; }
 
 // 0x653f60
-int CTaskSimpleTurn180::Vfunc4() { return 228; }
+int CTaskSimpleTurn180::GetTaskType() { return 228; }
 
 // 0x653f70
 bool CTaskSimpleTurn180::Vfunc6(void* a, int b, void* c) { return false; }

@@ -5,7 +5,7 @@
 #include "events/EventClasses.h"
 
 // 0x6a0210
-int CEventInteriorUseInfo::Vfunc1() { return 81; }
+int CEventInteriorUseInfo::GetEventType() { return 81; }
 
 // 0x6a0220
 int CEventInteriorUseInfo::Vfunc3() { return 0; }
@@ -14,4 +14,4 @@ int CEventInteriorUseInfo::Vfunc3() { return 0; }
 bool CEventInteriorUseInfo::Vfunc5(void* p) { return true; }
 
 // 0x6a02f0
-int CEventInteriorUseInfo::Vfunc2() { return 9; }
+int CEventInteriorUseInfo::GetEventPriority() { return 9; }

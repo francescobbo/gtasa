@@ -31,7 +31,7 @@ public:
 };
 
 // 0x6c3150
-int CTaskComplexFollowLeaderInFormation::Vfunc4() { return 913; }
+int CTaskComplexFollowLeaderInFormation::GetTaskType() { return 913; }
 
 // 0x6c3160
 CTaskComplexFollowLeaderInFormation::~CTaskComplexFollowLeaderInFormation() {
@@ -42,7 +42,7 @@ CTaskComplexFollowLeaderInFormation::~CTaskComplexFollowLeaderInFormation() {
 }
 
 // 0x6c3240
-int CTaskComplexFollowLeaderAnyMeans::Vfunc4() { return 923; }
+int CTaskComplexFollowLeaderAnyMeans::GetTaskType() { return 923; }
 
 // 0x6c3250
 CTaskComplexFollowLeaderAnyMeans::~CTaskComplexFollowLeaderAnyMeans() {
@@ -53,7 +53,7 @@ CTaskComplexFollowLeaderAnyMeans::~CTaskComplexFollowLeaderAnyMeans() {
 }
 
 // 0x6c3320
-int CTaskComplexSeekEntityAiming::Vfunc4() { return 933; }
+int CTaskComplexSeekEntityAiming::GetTaskType() { return 933; }
 
 // 0x6c3330
 CTaskComplexSeekEntityAiming::~CTaskComplexSeekEntityAiming() {
@@ -64,7 +64,7 @@ CTaskComplexSeekEntityAiming::~CTaskComplexSeekEntityAiming() {
 }
 
 // 0x6c3610
-int CTaskComplexFollowPedFootsteps::Vfunc4() { return 936; }
+int CTaskComplexFollowPedFootsteps::GetTaskType() { return 936; }
 
 // 0x6c3d10
 void CUnk_6c30d0_2::Func_6c3d10(float a0) {
@@ -78,7 +78,7 @@ void CUnk_6c30d0_2::Func_6c3d10(float a0) {
 }
 
 // 0x6c40e0
-CTask* CTaskComplexFollowPedFootsteps::Vfunc1() { return new CTaskComplexFollowPedFootsteps(field_c); }
+CTask* CTaskComplexFollowPedFootsteps::Clone() { return new CTaskComplexFollowPedFootsteps(field_c); }
 
 // 0x6c4740
 CTaskComplexFollowPedFootsteps::~CTaskComplexFollowPedFootsteps() {

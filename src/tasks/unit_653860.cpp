@@ -5,7 +5,7 @@
 char Func_4a38c0(); // 0x4a38c0
 
 // 0x653880
-int CTaskComplexObserveTrafficLights::Vfunc4() { return 224; }
+int CTaskComplexObserveTrafficLights::GetTaskType() { return 224; }
 
 // 0x6538a0
 bool CTaskComplexObserveTrafficLights::Vfunc6(void* a, int b, void* c) { return true; }
@@ -25,7 +25,7 @@ void* CTaskComplexObserveTrafficLights::Vfunc10(void* p0) {
 CTaskComplexObserveTrafficLightsAndAchieveHeading::CTaskComplexObserveTrafficLightsAndAchieveHeading(int a0, float a1) { field_10 = a1; field_c = a0; }
 
 // 0x653a50
-int CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc4() { return 225; }
+int CTaskComplexObserveTrafficLightsAndAchieveHeading::GetTaskType() { return 225; }
 
 // 0x653c90
 void* CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc10(void* p) { return field_8; }

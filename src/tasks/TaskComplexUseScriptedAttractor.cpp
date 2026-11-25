@@ -7,7 +7,7 @@
 CTaskComplexUseScriptedAttractor::CTaskComplexUseScriptedAttractor(int a0) { field_c = a0; }
 
 // 0x655780
-int CTaskComplexUseScriptedAttractor::Vfunc4() { return 249; }
+int CTaskComplexUseScriptedAttractor::GetTaskType() { return 249; }
 
 // 0x6557a0
 void* CTaskComplexUseScriptedAttractor::Vfunc8(void* p) { return 0; }

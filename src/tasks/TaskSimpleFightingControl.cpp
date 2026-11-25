@@ -5,7 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x63d770
-int CTaskSimpleFightingControl::Vfunc4() { return 1019; }
+int CTaskSimpleFightingControl::GetTaskType() { return 1019; }
 
 // 0x63d780
 CTaskSimpleFightingControl::~CTaskSimpleFightingControl() {

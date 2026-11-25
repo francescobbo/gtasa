@@ -18,7 +18,7 @@ public:
 CTaskSimpleGetUp::CTaskSimpleGetUp() { field_8 = 0; field_c = 0; }
 
 // 0x6a35f0
-int CTaskSimpleGetUp::Vfunc4() { return 205; }
+int CTaskSimpleGetUp::GetTaskType() { return 205; }
 
 // 0x6a3600
 CTaskSimpleGetUp::~CTaskSimpleGetUp() {
@@ -31,7 +31,7 @@ CTaskSimpleGetUp::~CTaskSimpleGetUp() {
 CTaskComplexGetUpAndStandStill::CTaskComplexGetUpAndStandStill() {}
 
 // 0x6a37c0
-int CTaskComplexGetUpAndStandStill::Vfunc4() { return 206; }
+int CTaskComplexGetUpAndStandStill::GetTaskType() { return 206; }
 
 // 0x6a39d0
 void* CTaskComplexGetUpAndStandStill::Vfunc10(void* p) { return field_8; }

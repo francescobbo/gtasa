@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66ae60
-int CTaskSimpleCarOpenDoorFromOutside::Vfunc4() { return 802; }
+int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 
 // 0x66af00
 bool CTaskSimpleCarOpenDoorFromOutside::Vfunc8(void* p0) { field_1c->Func_677940(p0, field_10, field_c); return true; }

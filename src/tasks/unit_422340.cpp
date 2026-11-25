@@ -7,7 +7,7 @@
 CTaskComplexLeaveAnyCar::CTaskComplexLeaveAnyCar(void* p, bool a, bool b) : field_c(p), field_10(a), field_11(b) {}
 
 // 0x422370 target: ?Vfunc5@CTask@@UAEXPAX@Z
-// 0x422380 target: ?Vfunc2@CTaskComplex@@UAEPAVCTask@@XZ
+// 0x422380 target: ?GetSubTask@CTaskComplex@@UAEPAVCTask@@XZ
 // 0x422390 target: ?IsSimple@CTaskComplex@@UAE_NXZ
 // 0x4223a0 target: ?Vfunc6@CTaskComplex@@UAE_NPAXH0@Z
 
@@ -16,9 +16,9 @@ CTaskComplexLeaveAnyCar::~CTaskComplexLeaveAnyCar() {}
 
 // A copy built from the fields.
 // 0x4223c0
-CTask* CTaskComplexLeaveAnyCar::Vfunc1() { return new CTaskComplexLeaveAnyCar(field_c, field_10, field_11); }
+CTask* CTaskComplexLeaveAnyCar::Clone() { return new CTaskComplexLeaveAnyCar(field_c, field_10, field_11); }
 
 // 0x422430
-int CTaskComplexLeaveAnyCar::Vfunc4() { return 714; }
+int CTaskComplexLeaveAnyCar::GetTaskType() { return 714; }
 
 // 0x422440 target: ??_GCTaskComplexLeaveAnyCar@@UAEPAXI@Z

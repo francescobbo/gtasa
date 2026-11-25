@@ -6,16 +6,16 @@
 char Func_4c5610(CEvent*); // 0x4c5610
 
 // 0x4b9be0
-int CEventAreaCodes::Vfunc1() { return 67; }
+int CEventAreaCodes::GetEventType() { return 67; }
 
 // 0x4b9bf0
 int CEventAreaCodes::Vfunc3() { return 0; }
 
 // 0x4b9d40
-bool CEventAreaCodes::Vfunc11(CEvent* p0) {
+bool CEventAreaCodes::TakesPriorityOver(CEvent* p0) {
     if (Func_4c5610(p0)) {
         return true;
     }
-    int r0 = p0->Vfunc2();
-    return Vfunc2() >= r0;
+    int r0 = p0->GetEventPriority();
+    return GetEventPriority() >= r0;
 }

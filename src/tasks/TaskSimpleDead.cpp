@@ -7,7 +7,7 @@
 CTaskSimpleDead::CTaskSimpleDead(int a0, char a1) { field_8 = a0; field_c = (a1 & 1) + (a1 & 1) | field_c & 249 | 1; }
 
 // 0x6528e0
-int CTaskSimpleDead::Vfunc4() { return 218; }
+int CTaskSimpleDead::GetTaskType() { return 218; }
 
 // 0x6528f0
 bool CTaskSimpleDead::Vfunc6(void* a, int b, void* c) { return true; }

@@ -4,4 +4,4 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x6913f0
-int CTaskSimpleGoToPoint::Vfunc4() { return 900; }
+int CTaskSimpleGoToPoint::GetTaskType() { return 900; }

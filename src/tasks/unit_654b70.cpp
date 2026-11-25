@@ -7,7 +7,7 @@
 CTaskComplexWaitForDryWeather::CTaskComplexWaitForDryWeather() {}
 
 // 0x654b90
-int CTaskComplexWaitForDryWeather::Vfunc4() { return 236; }
+int CTaskComplexWaitForDryWeather::GetTaskType() { return 236; }
 
 // 0x654c70
 void* CTaskComplexWaitForDryWeather::Vfunc10(void* p) { return field_8; }

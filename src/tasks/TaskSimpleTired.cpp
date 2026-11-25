@@ -4,4 +4,4 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x652fe0
-int CTaskSimpleTired::Vfunc4() { return 219; }
+int CTaskSimpleTired::GetTaskType() { return 219; }

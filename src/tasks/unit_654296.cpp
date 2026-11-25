@@ -4,4 +4,4 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x654350
-int CTaskComplexSunbathe::Vfunc4() { return 417; }
+int CTaskComplexSunbathe::GetTaskType() { return 417; }

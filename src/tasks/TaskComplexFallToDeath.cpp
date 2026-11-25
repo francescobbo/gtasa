@@ -4,4 +4,4 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x6a4840
-int CTaskComplexFallToDeath::Vfunc4() { return 277; }
+int CTaskComplexFallToDeath::GetTaskType() { return 277; }

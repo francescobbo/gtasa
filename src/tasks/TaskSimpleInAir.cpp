@@ -6,7 +6,7 @@ void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x6a44b0
-int CTaskSimpleInAir::Vfunc4() { return 241; }
+int CTaskSimpleInAir::GetTaskType() { return 241; }
 
 // 0x6a44c0
 CTaskSimpleInAir::~CTaskSimpleInAir() {

@@ -7,7 +7,7 @@
 CTaskSimpleDrownInCar::CTaskSimpleDrownInCar() {}
 
 // 0x652220
-int CTaskSimpleDrownInCar::Vfunc4() { return 216; }
+int CTaskSimpleDrownInCar::GetTaskType() { return 216; }
 
 // 0x652230
 bool CTaskSimpleDrownInCar::Vfunc6(void* a, int b, void* c) { return false; }

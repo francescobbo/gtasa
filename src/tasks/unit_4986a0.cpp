@@ -34,10 +34,10 @@ public:
 CTaskSimpleTogglePedThreatScanner::CTaskSimpleTogglePedThreatScanner(char a0, char a1, char a2) { field_8 = a0; field_9 = a1; field_a = a2; }
 
 // 0x4986e0
-CTask* CTaskSimpleTogglePedThreatScanner::Vfunc1() { return new CTaskSimpleTogglePedThreatScanner(field_8, field_9, field_a); }
+CTask* CTaskSimpleTogglePedThreatScanner::Clone() { return new CTaskSimpleTogglePedThreatScanner(field_8, field_9, field_a); }
 
 // 0x498760
-int CTaskSimpleTogglePedThreatScanner::Vfunc4() { return 1301; }
+int CTaskSimpleTogglePedThreatScanner::GetTaskType() { return 1301; }
 
 // 0x498770
 bool CTaskSimpleTogglePedThreatScanner::Vfunc6(void* a, int b, void* c) { return false; }
@@ -48,7 +48,7 @@ bool CTaskSimpleTogglePedThreatScanner::Vfunc6(void* a, int b, void* c) { return
 int CUnk_4986a0::Func_4987b0(int a0) { return field_2d6[a0]; }
 
 // 0x498890
-int CTaskComplexDiveFromAttachedEntityAndGetUp::Vfunc4() { return 513; }
+int CTaskComplexDiveFromAttachedEntityAndGetUp::GetTaskType() { return 513; }
 
 // 0x499120
 void CUnk_4986a0::Func_499120(int a0) { field_4c = a0; }

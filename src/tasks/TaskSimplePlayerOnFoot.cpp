@@ -16,4 +16,4 @@ CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
 }
 
 // 0x6b2410
-int CTaskSimplePlayerOnFoot::Vfunc4() { return 0; }
+int CTaskSimplePlayerOnFoot::GetTaskType() { return 0; }

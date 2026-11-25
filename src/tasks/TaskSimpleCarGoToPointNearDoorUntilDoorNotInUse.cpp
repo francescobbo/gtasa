@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66bef0
-int CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Vfunc4() { return 828; }
+int CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::GetTaskType() { return 828; }
 
 // 0x66bf00
 bool CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse::Vfunc6(void* a, int b, void* c) { return true; }

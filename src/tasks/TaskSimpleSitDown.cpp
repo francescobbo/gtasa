@@ -9,7 +9,7 @@ void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) { field_8 = a0; field_9 = 0; field_c = 0; }
 
 // 0x653100
-int CTaskSimpleSitDown::Vfunc4() { return 220; }
+int CTaskSimpleSitDown::GetTaskType() { return 220; }
 
 // 0x653110
 CTaskSimpleSitDown::~CTaskSimpleSitDown() {

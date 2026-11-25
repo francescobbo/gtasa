@@ -4,4 +4,4 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x688360
-int CTaskGangHassleVehicle::Vfunc4() { return 1205; }
+int CTaskGangHassleVehicle::GetTaskType() { return 1205; }

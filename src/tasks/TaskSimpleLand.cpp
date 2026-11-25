@@ -4,4 +4,4 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x6a4640
-int CTaskSimpleLand::Vfunc4() { return 242; }
+int CTaskSimpleLand::GetTaskType() { return 242; }

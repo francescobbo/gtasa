@@ -59,7 +59,7 @@ public:
 };
 
 // 0x693a60
-int CTaskComplexAvoidOtherPedWhileWandering::Vfunc4() { return 917; }
+int CTaskComplexAvoidOtherPedWhileWandering::GetTaskType() { return 917; }
 
 // 0x693a70
 CTaskComplexAvoidOtherPedWhileWandering::~CTaskComplexAvoidOtherPedWhileWandering() {
@@ -70,7 +70,7 @@ CTaskComplexAvoidOtherPedWhileWandering::~CTaskComplexAvoidOtherPedWhileWanderin
 }
 
 // 0x694260
-int CTaskComplexAvoidEntity::Vfunc4() { return 939; }
+int CTaskComplexAvoidEntity::GetTaskType() { return 939; }
 
 // 0x694270
 CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity() {
@@ -87,13 +87,13 @@ int CUnk_6939c0_2::Func_694580(int a0, int a1) { return Func_60d670(a0, a1, &fie
 void CUnk_6939c0::Func_694980(int a0) { field_34 = a0; }
 
 // 0x694f40
-int CTaskComplexGoToAttractor::Vfunc4() { return 915; }
+int CTaskComplexGoToAttractor::GetTaskType() { return 915; }
 
 // 0x694fc0
 void* CTaskComplexGoToAttractor::Vfunc10(void* p) { return field_8; }
 
 // 0x695020
-int CTaskComplexGoToPointAnyMeans::Vfunc4() { return 918; }
+int CTaskComplexGoToPointAnyMeans::GetTaskType() { return 918; }
 
 // 0x6950c0
 CTaskComplexGoToPointAnyMeans::~CTaskComplexGoToPointAnyMeans() {
@@ -104,7 +104,7 @@ CTaskComplexGoToPointAnyMeans::~CTaskComplexGoToPointAnyMeans() {
 }
 
 // 0x695190
-int CTaskComplexTurnToFaceEntityOrCoord::Vfunc4() { return 920; }
+int CTaskComplexTurnToFaceEntityOrCoord::GetTaskType() { return 920; }
 
 // 0x6951e0
 CTaskComplexTurnToFaceEntityOrCoord::~CTaskComplexTurnToFaceEntityOrCoord() {
@@ -118,13 +118,13 @@ CTaskComplexTurnToFaceEntityOrCoord::~CTaskComplexTurnToFaceEntityOrCoord() {
 void* CTaskComplexTurnToFaceEntityOrCoord::Vfunc8(void* p) { return 0; }
 
 // 0x695420
-int CTaskComplexGotoDoorAndOpen::Vfunc4() { return 932; }
+int CTaskComplexGotoDoorAndOpen::GetTaskType() { return 932; }
 
 // 0x695da0
-int CTaskSimpleSlideToCoord::Vfunc4() { return 934; }
+int CTaskSimpleSlideToCoord::GetTaskType() { return 934; }
 
 // 0x696120
-int CTaskComplexInvestigateDisturbance::Vfunc4() { return 935; }
+int CTaskComplexInvestigateDisturbance::GetTaskType() { return 935; }
 
 // 0x696130
 CTaskComplexInvestigateDisturbance::~CTaskComplexInvestigateDisturbance() {
@@ -147,16 +147,16 @@ void CUnk_6939c0::Func_6966a0(int a0) { field_50 = a0; }
 void CUnk_6939c0::Func_6966b0(float a0) { field_20 = a0; }
 
 // 0x696950
-CTask* CTaskComplexGoToPointAndStandStill::Vfunc1() { return new CTaskComplexGoToPointAndStandStill(field_c, &field_10, field_1c, field_20, field_24_b0, field_24_b1); }
+CTask* CTaskComplexGoToPointAndStandStill::Clone() { return new CTaskComplexGoToPointAndStandStill(field_c, &field_10, field_1c, field_20, field_24_b0, field_24_b1); }
 
 // 0x696ba0
-CTask* CTaskComplexAvoidEntity::Vfunc1() { return new CTaskComplexAvoidEntity(field_10, field_c, &field_20); }
+CTask* CTaskComplexAvoidEntity::Clone() { return new CTaskComplexAvoidEntity(field_10, field_c, &field_20); }
 
 // 0x696cb0
-CTask* CTaskComplexGoToPointAnyMeans::Vfunc1() { return new CTaskComplexGoToPointAnyMeans(field_18, &field_c, field_20, field_1c, field_24); }
+CTask* CTaskComplexGoToPointAnyMeans::Clone() { return new CTaskComplexGoToPointAnyMeans(field_18, &field_c, field_20, field_1c, field_24); }
 
 // 0x697a00
-void* CTaskComplexGoToPointAiming::Vfunc8(void* p0) { field_8->Vfunc4(); return 0; }
+void* CTaskComplexGoToPointAiming::Vfunc8(void* p0) { field_8->GetTaskType(); return 0; }
 
 // 0x697e00
 CTaskComplexFollowPointRoute::~CTaskComplexFollowPointRoute() {
@@ -167,10 +167,10 @@ CTaskComplexFollowPointRoute::~CTaskComplexFollowPointRoute() {
 }
 
 // 0x697e60
-int CTaskComplexFollowPointRoute::Vfunc4() { return 905; }
+int CTaskComplexFollowPointRoute::GetTaskType() { return 905; }
 
 // 0x698ad0
-int CTaskComplexFollowNodeRoute::Vfunc4() { return 906; }
+int CTaskComplexFollowNodeRoute::GetTaskType() { return 906; }
 
 // 0x698ae0
 CUnk_6939c0* CUnk_6939c0::Func_698ae0(CUnk_6939c0* p0) { field_28 = p0->field_0; return p0; }
@@ -187,7 +187,7 @@ CTaskComplexFollowNodeRoute::~CTaskComplexFollowNodeRoute() {
 }
 
 // 0x69ab60
-int CTaskComplexFollowPatrolRoute::Vfunc4() { return 931; }
+int CTaskComplexFollowPatrolRoute::GetTaskType() { return 931; }
 
 // 0x69bc70
 CUnk_6939c0* CUnk_6939c0::Func_69bc70(int a0) { Func_697070(a0); return this; }

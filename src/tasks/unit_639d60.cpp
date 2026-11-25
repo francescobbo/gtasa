@@ -21,16 +21,16 @@ CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
 CUnk_639d60* Func_639f60(int a0, CUnk_639d60* p1) { p1->field_c |= 1; p1->field_8 = 0; return p1; }
 
 // 0x63a170
-int CTaskSimpleRunNamedAnim::Vfunc4() { return 401; }
+int CTaskSimpleRunNamedAnim::GetTaskType() { return 401; }
 
 // 0x63a590
-int CTaskSimplePlayHandSignalAnim::Vfunc4() { return 425; }
+int CTaskSimplePlayHandSignalAnim::GetTaskType() { return 425; }
 
 // 0x63a990
 CTaskComplexPlayHandSignalAnim::CTaskComplexPlayHandSignalAnim(int a0, float a1) { field_10 = a1; field_14 &= 248; field_c = a0; }
 
 // 0x63a9c0
-int CTaskComplexPlayHandSignalAnim::Vfunc4() { return 426; }
+int CTaskComplexPlayHandSignalAnim::GetTaskType() { return 426; }
 
 // 0x63acc0
 void* CTaskComplexPlayHandSignalAnim::Vfunc8(void* p) { return 0; }

@@ -60,7 +60,7 @@ public:
 CTaskSimpleShakeFist::CTaskSimpleShakeFist() { field_8 = 0; field_c = 0; }
 
 // 0x6bed30
-int CTaskSimpleShakeFist::Vfunc4() { return 302; }
+int CTaskSimpleShakeFist::GetTaskType() { return 302; }
 
 // 0x6bed40
 CTaskSimpleShakeFist::~CTaskSimpleShakeFist() {
@@ -73,7 +73,7 @@ CTaskSimpleShakeFist::~CTaskSimpleShakeFist() {
 CUnk_6bed10* Func_6bee00(int a0, CUnk_6bed10* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }
 
 // 0x6bee50
-int CTaskSimpleFacial::Vfunc4() { return 303; }
+int CTaskSimpleFacial::GetTaskType() { return 303; }
 
 // 0x6bee70
 int Func_6bee70(int a0) {
@@ -99,7 +99,7 @@ int Func_6bee70(int a0) {
 }
 
 // 0x6bef40
-int CTaskComplexFacial::Vfunc4() { return 305; }
+int CTaskComplexFacial::GetTaskType() { return 305; }
 
 // 0x6bf420
 int CUnk_6bed10::Func_6bf420(int a0, int a1, int a2, int a3) { field_10 = a0; field_14 = a1; field_18 = a2; field_1c = a3; return a2; }
@@ -108,13 +108,13 @@ int CUnk_6bed10::Func_6bf420(int a0, int a1, int a2, int a3) { field_10 = a0; fi
 CTaskSimpleAffectSecondaryBehaviour::CTaskSimpleAffectSecondaryBehaviour(char a0, int a1, int a2) { field_8 = a0; field_c = a1; field_10 = a2; }
 
 // 0x6bf490
-int CTaskSimpleAffectSecondaryBehaviour::Vfunc4() { return 306; }
+int CTaskSimpleAffectSecondaryBehaviour::GetTaskType() { return 306; }
 
 // 0x6bf4a0
 bool CTaskSimpleAffectSecondaryBehaviour::Vfunc6(void* a, int b, void* c) { return false; }
 
 // 0x6bf660
-int CTaskSimpleHoldEntity::Vfunc4() { return 307; }
+int CTaskSimpleHoldEntity::GetTaskType() { return 307; }
 
 // 0x6bf8d0
 void CUnk_6bed10_4::Func_6bf8d0() {
@@ -137,16 +137,16 @@ bool CUnk_6bed10_2::Func_6bf8f0() {
 void CUnk_6bed10_2::Func_6bf910(int a0, int a1) { field_20 = a0; field_24 = a1; }
 
 // 0x6bf9f0
-int CTaskSimplePickUpEntity::Vfunc4() { return 308; }
+int CTaskSimplePickUpEntity::GetTaskType() { return 308; }
 
 // 0x6bfaf0
-int CTaskSimplePutDownEntity::Vfunc4() { return 309; }
+int CTaskSimplePutDownEntity::GetTaskType() { return 309; }
 
 // 0x6bfcc0
-int CTaskComplexGoPickUpEntity::Vfunc4() { return 310; }
+int CTaskComplexGoPickUpEntity::GetTaskType() { return 310; }
 
 // 0x6c02f0
-int CTaskSimpleDuck::Vfunc4() { return 415; }
+int CTaskSimpleDuck::GetTaskType() { return 415; }
 
 // 0x6c07e0
 void CUnk_6bed10_3::Func_6c07e0() { field_1b = 1; field_20 = 0.0f; }
@@ -161,10 +161,10 @@ void CUnk_6bed10_3::Func_6c0860(short a0) {
 }
 
 // 0x6c0a30
-int CTaskSimpleDuckWhileShotsWhizzing::Vfunc4() { return 311; }
+int CTaskSimpleDuckWhileShotsWhizzing::GetTaskType() { return 311; }
 
 // 0x6c0af0
-CTask* CTaskSimpleShakeFist::Vfunc1() { return new CTaskSimpleShakeFist(); }
+CTask* CTaskSimpleShakeFist::Clone() { return new CTaskSimpleShakeFist(); }
 
 // 0x6c0bf0
-CTask* CTaskComplexFacial::Vfunc1() { return new CTaskComplexFacial(); }
+CTask* CTaskComplexFacial::Clone() { return new CTaskComplexFacial(); }

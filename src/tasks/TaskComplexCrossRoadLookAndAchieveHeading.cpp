@@ -7,7 +7,7 @@
 CTaskComplexCrossRoadLookAndAchieveHeading::CTaskComplexCrossRoadLookAndAchieveHeading(int a0, float a1) { field_10 = a1; field_c = a0; }
 
 // 0x653cd0
-int CTaskComplexCrossRoadLookAndAchieveHeading::Vfunc4() { return 227; }
+int CTaskComplexCrossRoadLookAndAchieveHeading::GetTaskType() { return 227; }
 
 // 0x653f30
 void* CTaskComplexCrossRoadLookAndAchieveHeading::Vfunc10(void* p) { return field_8; }

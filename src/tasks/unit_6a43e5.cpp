@@ -7,4 +7,4 @@
 CTaskComplexInAirAndLand::CTaskComplexInAirAndLand(char a0, char a1) { field_c = a0; field_d = a1; field_e = 0; }
 
 // 0x6a4420
-int CTaskComplexInAirAndLand::Vfunc4() { return 240; }
+int CTaskComplexInAirAndLand::GetTaskType() { return 240; }

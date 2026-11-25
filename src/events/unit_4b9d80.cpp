@@ -5,4 +5,4 @@
 #include "events/EventClasses.h"
 
 // 0x4b9d80
-bool CEventLeaderEntryExit::Vfunc11(CEvent* other) { return true; }
+bool CEventLeaderEntryExit::TakesPriorityOver(CEvent* other) { return true; }

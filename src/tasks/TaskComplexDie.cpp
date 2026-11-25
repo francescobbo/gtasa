@@ -15,7 +15,7 @@ CTaskComplexDie::CTaskComplexDie(int a0, int a1, int a2, float a3, float a4, uns
 }
 
 // 0x652380
-int CTaskComplexDie::Vfunc4() { return 217; }
+int CTaskComplexDie::GetTaskType() { return 217; }
 
 // 0x652890
 void* CTaskComplexDie::Vfunc10(void* p) { return field_8; }

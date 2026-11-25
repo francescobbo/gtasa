@@ -4,7 +4,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x654fd0
-int CTaskComplexSequence::Vfunc4() { return 244; }
+int CTaskComplexSequence::GetTaskType() { return 244; }
 
 // 0x655090
 void* CTaskComplexSequence::Vfunc10(void* p) { return field_8; }

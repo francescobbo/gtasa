@@ -4,4 +4,4 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x6641f0
-int CTaskComplexOpenDriverDoor::Vfunc4() { return 722; }
+int CTaskComplexOpenDriverDoor::GetTaskType() { return 722; }

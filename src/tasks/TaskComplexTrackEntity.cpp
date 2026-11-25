@@ -5,7 +5,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x687bc0
-int CTaskComplexTrackEntity::Vfunc4() { return 925; }
+int CTaskComplexTrackEntity::GetTaskType() { return 925; }
 
 // 0x687bd0
 CTaskComplexTrackEntity::~CTaskComplexTrackEntity() {

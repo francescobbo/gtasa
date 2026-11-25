@@ -4,4 +4,4 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x6641a0
-int CTaskComplexEnterCarAsPassenger::Vfunc4() { return 700; }
+int CTaskComplexEnterCarAsPassenger::GetTaskType() { return 700; }

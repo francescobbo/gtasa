@@ -4,4 +4,4 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x66a740
-int CTaskComplexGoToCarDoorAndStandStill::Vfunc4() { return 800; }
+int CTaskComplexGoToCarDoorAndStandStill::GetTaskType() { return 800; }

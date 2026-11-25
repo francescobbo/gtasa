@@ -14,4 +14,4 @@ CTaskComplexUsePairedAttractor::CTaskComplexUsePairedAttractor(int a0) {
 }
 
 // 0x655600
-int CTaskComplexUsePairedAttractor::Vfunc4() { return 246; }
+int CTaskComplexUsePairedAttractor::GetTaskType() { return 246; }

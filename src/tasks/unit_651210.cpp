@@ -4,4 +4,4 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x651210
-CTask* CTaskSimpleHitByGunFromLeft::Vfunc1() { return new CTaskSimpleHitByGunFromLeft(); }
+CTask* CTaskSimpleHitByGunFromLeft::Clone() { return new CTaskSimpleHitByGunFromLeft(); }

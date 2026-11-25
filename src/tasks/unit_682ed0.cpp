@@ -8,10 +8,10 @@
 void* CTaskComplexWanderFlee::Vfunc10(void* p0) { return Func_69feb0(p0); }
 
 // 0x682fb0
-int CTaskComplexFleePoint::Vfunc4() { return 908; }
+int CTaskComplexFleePoint::GetTaskType() { return 908; }
 
 // 0x683580
-int CTaskComplexFleeEntity::Vfunc4() { return 909; }
+int CTaskComplexFleeEntity::GetTaskType() { return 909; }
 
 // 0x683590
 CTaskComplexFleeEntity::~CTaskComplexFleeEntity() {
@@ -24,16 +24,16 @@ CTaskComplexFleeEntity::~CTaskComplexFleeEntity() {
 // 0x683680
 void* CTaskComplexFleeEntity::Vfunc8(void* p0) {
     if (field_c) {
-        field_8->Vfunc4();
+        field_8->GetTaskType();
     }
     return 0;
 }
 
 // 0x6839a0
-int CTaskComplexSmartFleePoint::Vfunc4() { return 910; }
+int CTaskComplexSmartFleePoint::GetTaskType() { return 910; }
 
 // 0x684350
-int CTaskComplexSmartFleeEntity::Vfunc4() { return 911; }
+int CTaskComplexSmartFleeEntity::GetTaskType() { return 911; }
 
 // 0x684360
 CTaskComplexSmartFleeEntity::~CTaskComplexSmartFleeEntity() {
@@ -44,13 +44,13 @@ CTaskComplexSmartFleeEntity::~CTaskComplexSmartFleeEntity() {
 }
 
 // 0x684860
-int CTaskComplexFleeShooting::Vfunc4() { return 928; }
+int CTaskComplexFleeShooting::GetTaskType() { return 928; }
 
 // 0x684950
 void* CTaskComplexFleeShooting::Vfunc8(void* p0) { return Func_684510(p0); }
 
 // 0x684c00
-int CTaskComplexFleeAnyMeans::Vfunc4() { return 927; }
+int CTaskComplexFleeAnyMeans::GetTaskType() { return 927; }
 
 // 0x684c90
-CTask* CTaskComplexWanderFlee::Vfunc1() { return new CTaskComplexWanderFlee(field_c, field_10); }
+CTask* CTaskComplexWanderFlee::Clone() { return new CTaskComplexWanderFlee(field_c, field_10); }

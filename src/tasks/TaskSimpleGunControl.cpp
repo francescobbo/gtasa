@@ -5,7 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x63f0b0
-int CTaskSimpleGunControl::Vfunc4() { return 1020; }
+int CTaskSimpleGunControl::GetTaskType() { return 1020; }
 
 // 0x63f0c0
 CTaskSimpleGunControl::~CTaskSimpleGunControl() {

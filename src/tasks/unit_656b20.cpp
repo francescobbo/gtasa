@@ -10,7 +10,7 @@ extern int g_c0fd74; // 0xc0fd74
 CTaskSimpleClearLookAt::CTaskSimpleClearLookAt() {}
 
 // 0x656b40
-int CTaskSimpleClearLookAt::Vfunc4() { return 270; }
+int CTaskSimpleClearLookAt::GetTaskType() { return 270; }
 
 // 0x656b60
 bool CTaskSimpleClearLookAt::Vfunc6(void* a, int b, void* c) { return true; }
@@ -19,7 +19,7 @@ bool CTaskSimpleClearLookAt::Vfunc6(void* a, int b, void* c) { return true; }
 CTaskComplexUseClosestFreeScriptedAttractor::CTaskComplexUseClosestFreeScriptedAttractor(int a0) { field_c = 4; }
 
 // 0x656bc0
-int CTaskComplexUseClosestFreeScriptedAttractor::Vfunc4() { return 258; }
+int CTaskComplexUseClosestFreeScriptedAttractor::GetTaskType() { return 258; }
 
 // 0x656be0
 void* CTaskComplexUseClosestFreeScriptedAttractor::Vfunc8(void* p) { return 0; }
@@ -28,37 +28,37 @@ void* CTaskComplexUseClosestFreeScriptedAttractor::Vfunc8(void* p) { return 0; }
 void* CTaskComplexUseClosestFreeScriptedAttractor::Vfunc10(void* p) { return field_8; }
 
 // 0x656d80
-int CTaskComplexUseMobilePhone::Vfunc4() { return 1600; }
+int CTaskComplexUseMobilePhone::GetTaskType() { return 1600; }
 
 // 0x6573f0
 CTaskComplexUseGoggles::CTaskComplexUseGoggles() {}
 
 // 0x657410
-int CTaskComplexUseGoggles::Vfunc4() { return 1604; }
+int CTaskComplexUseGoggles::GetTaskType() { return 1604; }
 
 // 0x6575d0
 CTaskComplexInWater::CTaskComplexInWater() {}
 
 // 0x6575f0
-int CTaskComplexInWater::Vfunc4() { return 268; }
+int CTaskComplexInWater::GetTaskType() { return 268; }
 
 // 0x657910
 void* CTaskComplexInWater::Vfunc10(void* p) { return field_8; }
 
 // 0x657980
-int CTaskComplexUseSequence::Vfunc4() { return 275; }
+int CTaskComplexUseSequence::GetTaskType() { return 275; }
 
 // 0x657a40
 void* CTaskComplexUseSequence::Vfunc10(void* p) { return field_8; }
 
 // 0x657ad0
-int CTaskSimpleWaitUntilAreaCodesMatch::Vfunc4() { return 1307; }
+int CTaskSimpleWaitUntilAreaCodesMatch::GetTaskType() { return 1307; }
 
 // 0x657ae0
 bool CTaskSimpleWaitUntilAreaCodesMatch::Vfunc6(void* p0, int a1, void* p2) { return a1 == 2; }
 
 // 0x657e50
-int CTaskComplexUseScriptedBrain::Vfunc4() { return 1800; }
+int CTaskComplexUseScriptedBrain::GetTaskType() { return 1800; }
 
 // 0x657e60
 CTaskComplexUseScriptedBrain::~CTaskComplexUseScriptedBrain() {
@@ -70,25 +70,25 @@ CTaskComplexUseScriptedBrain::~CTaskComplexUseScriptedBrain() {
 }
 
 // 0x658c80
-CTask* CTaskComplexSunbathe::Vfunc1() { return new CTaskComplexSunbathe(field_34, field_c); }
+CTask* CTaskComplexSunbathe::Clone() { return new CTaskComplexSunbathe(field_34, field_c); }
 
 // 0x658e00
-int CTaskComplexUseEffectRunning::Vfunc4() { return 259; }
+int CTaskComplexUseEffectRunning::GetTaskType() { return 259; }
 
 // 0x659040
-int CTaskComplexUseEffectSprinting::Vfunc4() { return 260; }
+int CTaskComplexUseEffectSprinting::GetTaskType() { return 260; }
 
 // 0x659820
-CTask* CTaskSimpleClearLookAt::Vfunc1() { return new CTaskSimpleClearLookAt(); }
+CTask* CTaskSimpleClearLookAt::Clone() { return new CTaskSimpleClearLookAt(); }
 
 // 0x659950
-CTask* CTaskComplexUseGoggles::Vfunc1() { return new CTaskComplexUseGoggles(); }
+CTask* CTaskComplexUseGoggles::Clone() { return new CTaskComplexUseGoggles(); }
 
 // 0x6599a0
-CTask* CTaskComplexInWater::Vfunc1() { return new CTaskComplexInWater(); }
+CTask* CTaskComplexInWater::Clone() { return new CTaskComplexInWater(); }
 
 // 0x659c10
-CTask* CTaskSimpleHitFromFront::Vfunc1() { return new CTaskSimpleHitFromFront(); }
+CTask* CTaskSimpleHitFromFront::Clone() { return new CTaskSimpleHitFromFront(); }
 
 // 0x65aad0
 bool CTaskSimpleStandUp::Vfunc7(void* p0) {

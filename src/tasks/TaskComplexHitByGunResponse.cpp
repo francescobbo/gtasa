@@ -7,7 +7,7 @@
 CTaskComplexHitByGunResponse::CTaskComplexHitByGunResponse(int a0) { field_c = a0; }
 
 // 0x654080
-int CTaskComplexHitByGunResponse::Vfunc4() { return 231; }
+int CTaskComplexHitByGunResponse::GetTaskType() { return 231; }
 
 // 0x6540d0
 void* CTaskComplexHitByGunResponse::Vfunc8(void* p) { return 0; }

@@ -15,23 +15,25 @@ public:
     virtual ~CEvent() {}
     // Class-specific delete into the event pool, inlined into every ??_G (0x4c0bb0).
     static void operator delete(void* p) { g_eventPool->Delete((CEventPoolSlot*)p); }
-    // Slot evidence (all overrides in build/classes.tsv): 1 = 74 overrides each returning a
-    // constant unique per class (an event type id); 4 = returns a new copy (a Clone); 11 returns
-    // this->Vfunc2() >= other->Vfunc2() (0x4b3370), so 2 is a priority. Names kept as Vfunc<N>
-    // until the event classes declared outside src/events can be renamed too (see Task.h).
-    // Slots 1..15 in vtable order (0x8a4584). Names are slot placeholders; signatures from the
-    // trivial overrides (ret imm = args, al = bool, eax = int/pointer, fld = float).
-    virtual int   Vfunc1() = 0;     // a per-class constant (unique small int per event class)
-    virtual int   Vfunc2() = 0;     // a per-class constant; compared by Vfunc11 (0x4b3370)
+    // Slots 1..15 in vtable order (0x8a4584). Vfunc<N> placeholders except these, named from
+    // behaviour (all overrides in build/classes.tsv):
+    //   1 GetEventType:      74 overrides, each returns a constant unique per class
+    //   2 GetEventPriority:  a per-class constant that 11 compares
+    //   4 Clone:             returns a new copy of the event
+    //   11 TakesPriorityOver: this->GetEventPriority() >= other->GetEventPriority() (0x4b3370)
+    // Signatures of the other slots come from the trivial overrides (ret imm = args, al = bool,
+    // eax = int/pointer, fld = float).
+    virtual int   GetEventType() = 0;      // a per-class constant (unique small int per event class)
+    virtual int   GetEventPriority() = 0;  // a per-class constant; compared by TakesPriorityOver (0x4b3370)
     virtual int   Vfunc3() = 0;     // compared with field_4 by Vfunc14 (0x4b3780)
-    virtual CEvent* Vfunc4() = 0;   // returns a new event (CEventEditableResponse 0x4220a0)
+    virtual CEvent* Clone() = 0;    // returns a new event (CEventEditableResponse 0x4220a0)
     virtual bool  Vfunc5(void* p);  // 0x4b3740
     virtual bool  Vfunc6(void* p);  // 0x4b3750
     virtual bool  Vfunc7();         // 0x422060
     virtual void  Vfunc8(void* p);  // 0x422070
     virtual bool  Vfunc9();         // 0x440bb0
     virtual void* Vfunc10();        // 0x440bc0
-    virtual bool  Vfunc11(CEvent* other); // 0x4b3370
+    virtual bool  TakesPriorityOver(CEvent* other); // 0x4b3370
     virtual float Vfunc12();        // 0x422080
     virtual bool  Vfunc13(void* p); // 0x422090
     virtual int   Vfunc14(void* p); // 0x4b3780

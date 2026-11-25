@@ -7,4 +7,4 @@
 CTaskComplexUseAttractor::CTaskComplexUseAttractor(int a0) { field_c = a0; }
 
 // 0x654a40
-int CTaskComplexUseAttractor::Vfunc4() { return 235; }
+int CTaskComplexUseAttractor::GetTaskType() { return 235; }

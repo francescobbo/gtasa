@@ -5,7 +5,7 @@
 #include "events/EventClasses.h"
 
 // 0x686110
-int CEventLeanOnVehicle::Vfunc1() { return 92; }
+int CEventLeanOnVehicle::GetEventType() { return 92; }
 
 // 0x686120
 int CEventLeanOnVehicle::Vfunc3() { return 0; }
@@ -14,7 +14,7 @@ int CEventLeanOnVehicle::Vfunc3() { return 0; }
 bool CEventLeanOnVehicle::Vfunc5(void* p) { return true; }
 
 // 0x686310
-int CEventPassObject::Vfunc1() { return 89; }
+int CEventPassObject::GetEventType() { return 89; }
 
 // 0x686320
 int CEventPassObject::Vfunc3() { return 0; }
@@ -23,7 +23,7 @@ int CEventPassObject::Vfunc3() { return 0; }
 bool CEventPassObject::Vfunc5(void* p) { return true; }
 
 // 0x686430
-int CEventLeanOnVehicle::Vfunc2() { return 12; }
+int CEventLeanOnVehicle::GetEventPriority() { return 12; }
 
 // 0x686440
-int CEventPassObject::Vfunc2() { return 11; }
+int CEventPassObject::GetEventPriority() { return 11; }

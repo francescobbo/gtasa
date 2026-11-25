@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x6569a0
-int CTaskSimpleTriggerLookAt::Vfunc4() { return 269; }
+int CTaskSimpleTriggerLookAt::GetTaskType() { return 269; }
 
 // 0x656ac0
 bool CTaskSimpleTriggerLookAt::Vfunc6(void* a, int b, void* c) { return true; }

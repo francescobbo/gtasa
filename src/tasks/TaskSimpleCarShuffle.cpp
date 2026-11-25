@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66b8d0
-int CTaskSimpleCarShuffle::Vfunc4() { return 808; }
+int CTaskSimpleCarShuffle::GetTaskType() { return 808; }
 
 // 0x66b950
 bool CTaskSimpleCarShuffle::Vfunc6(void* p0, int a1, void* p2) {

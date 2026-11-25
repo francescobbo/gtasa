@@ -6,7 +6,7 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x465650
-int CTaskComplexWander::Vfunc4() { return 912; }
+int CTaskComplexWander::GetTaskType() { return 912; }
 
 FILE* FileOpen_465(const char* name, const char* mode); // 0x5488a0
 int   FileRead_465(FILE* f, void* buf, int size);       // 0x5488f0

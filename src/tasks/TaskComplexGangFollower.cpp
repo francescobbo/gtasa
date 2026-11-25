@@ -4,4 +4,4 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x687290
-int CTaskComplexGangFollower::Vfunc4() { return 1207; }
+int CTaskComplexGangFollower::GetTaskType() { return 1207; }

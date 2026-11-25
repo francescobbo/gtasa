@@ -7,7 +7,7 @@
 CTaskComplexUseAttractorPartner::CTaskComplexUseAttractorPartner(char a0, int a1) { field_c = a0; field_10 = a1; }
 
 // 0x655720
-int CTaskComplexUseAttractorPartner::Vfunc4() { return 247; }
+int CTaskComplexUseAttractorPartner::GetTaskType() { return 247; }
 
 // 0x655740
 void* CTaskComplexUseAttractorPartner::Vfunc8(void* p) { return 0; }

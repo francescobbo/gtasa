@@ -7,7 +7,7 @@
 CTaskComplexHitResponse::CTaskComplexHitResponse(int a0) { field_c = a0; }
 
 // 0x654020
-int CTaskComplexHitResponse::Vfunc4() { return 230; }
+int CTaskComplexHitResponse::GetTaskType() { return 230; }
 
 // 0x654040
 void* CTaskComplexHitResponse::Vfunc8(void* p) { return 0; }

@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x6559e0
-int CTaskSimplePlayerOnFire::Vfunc4() { return 255; }
+int CTaskSimplePlayerOnFire::GetTaskType() { return 255; }
 
 // 0x6559f0
 bool CTaskSimplePlayerOnFire::Vfunc6(void* a, int b, void* c) { return false; }

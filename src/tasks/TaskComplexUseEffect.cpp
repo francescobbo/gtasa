@@ -4,4 +4,4 @@
 #include "tasks/TaskComplexClasses.h"
 
 // 0x654580
-int CTaskComplexUseEffect::Vfunc4() { return 233; }
+int CTaskComplexUseEffect::GetTaskType() { return 233; }

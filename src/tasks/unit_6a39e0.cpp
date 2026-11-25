@@ -13,7 +13,7 @@ public:
 };
 
 // 0x6a3a20
-int CTaskSimpleFall::Vfunc4() { return 207; }
+int CTaskSimpleFall::GetTaskType() { return 207; }
 
 // 0x6a3de0
 CUnk_6a39e0* Func_6a3de0(int a0, CUnk_6a39e0* p1) { p1->field_14 = 0; p1->field_8 = 1; return p1; }
@@ -22,7 +22,7 @@ CUnk_6a39e0* Func_6a3de0(int a0, CUnk_6a39e0* p1) { p1->field_14 = 0; p1->field_
 CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(int a0, int a1, int a2) { field_c = a0; field_10 = a1; field_14 = a2; }
 
 // 0x6a3e30
-int CTaskComplexFallAndGetUp::Vfunc4() { return 208; }
+int CTaskComplexFallAndGetUp::GetTaskType() { return 208; }
 
 // 0x6a4040
 void* CTaskComplexFallAndGetUp::Vfunc10(void* p) { return field_8; }
@@ -31,7 +31,7 @@ void* CTaskComplexFallAndGetUp::Vfunc10(void* p) { return field_8; }
 CTaskComplexFallAndStayDown::CTaskComplexFallAndStayDown(int a0, int a1) { field_c = a0; field_10 = a1; }
 
 // 0x6a4170
-int CTaskComplexFallAndStayDown::Vfunc4() { return 209; }
+int CTaskComplexFallAndStayDown::GetTaskType() { return 209; }
 
 // 0x6a4330
 void* CTaskComplexFallAndStayDown::Vfunc10(void* p) { return field_8; }

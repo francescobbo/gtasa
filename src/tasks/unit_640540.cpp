@@ -30,13 +30,13 @@ public:
 };
 
 // 0x6405c0
-int CTaskSimpleBeHit::Vfunc4() { return 1008; }
+int CTaskSimpleBeHit::GetTaskType() { return 1008; }
 
 // 0x6406c0
 CUnk_640540* Func_6406c0(int a0, CUnk_640540* p1) { p1->field_24 = 0; p1->field_c = 1; return p1; }
 
 // 0x640980
-int CTaskComplexReactToAttack::Vfunc4() { return 1006; }
+int CTaskComplexReactToAttack::GetTaskType() { return 1006; }
 
 // 0x640990
 CTaskComplexReactToAttack::~CTaskComplexReactToAttack() {
@@ -51,12 +51,12 @@ void* CTaskComplexReactToAttack::Vfunc10(void* p0) {
     if (field_c) {
         return Vfunc9(p0);
     }
-    field_8->Vfunc4();
+    field_8->GetTaskType();
     return field_8;
 }
 
 // 0x640d10
-int CTaskComplexKillPedOnFoot::Vfunc4() { return 1000; }
+int CTaskComplexKillPedOnFoot::GetTaskType() { return 1000; }
 
 // 0x640d20
 CTaskComplexKillPedOnFoot::~CTaskComplexKillPedOnFoot() {
@@ -70,10 +70,10 @@ CTaskComplexKillPedOnFoot::~CTaskComplexKillPedOnFoot() {
 CUnk_640540* CUnk_640540::Func_640d80(CUnk_640540* p0) { p0->field_474 &= 0xffbfffff; return p0; }
 
 // 0x640e80
-int CTaskComplexKillPedOnFootStealth::Vfunc4() { return 1028; }
+int CTaskComplexKillPedOnFootStealth::GetTaskType() { return 1028; }
 
 // 0x640f70
-int CTaskComplexKillPedOnFootMelee::Vfunc4() { return 1001; }
+int CTaskComplexKillPedOnFootMelee::GetTaskType() { return 1001; }
 
 // 0x640f80
 CTaskComplexKillPedOnFootMelee::~CTaskComplexKillPedOnFootMelee() {
@@ -84,7 +84,7 @@ CTaskComplexKillPedOnFootMelee::~CTaskComplexKillPedOnFootMelee() {
 }
 
 // 0x641130
-int CTaskComplexKillPedOnFootArmed::Vfunc4() { return 1002; }
+int CTaskComplexKillPedOnFootArmed::GetTaskType() { return 1002; }
 
 // 0x641140
 CTaskComplexKillPedOnFootArmed::~CTaskComplexKillPedOnFootArmed() {
@@ -95,7 +95,7 @@ CTaskComplexKillPedOnFootArmed::~CTaskComplexKillPedOnFootArmed() {
 }
 
 // 0x641810
-int CTaskSimpleGangDriveBy::Vfunc4() { return 1022; }
+int CTaskSimpleGangDriveBy::GetTaskType() { return 1022; }
 
 // 0x641ba0
 CUnk_640540* Func_641ba0(int a0, CUnk_640540* p1) {
@@ -106,7 +106,7 @@ CUnk_640540* Func_641ba0(int a0, CUnk_640540* p1) {
 }
 
 // 0x641c30
-int CTaskComplexDestroyCar::Vfunc4() { return 1003; }
+int CTaskComplexDestroyCar::GetTaskType() { return 1003; }
 
 // 0x641c70
 CTaskComplexDestroyCar::~CTaskComplexDestroyCar() {
@@ -117,7 +117,7 @@ CTaskComplexDestroyCar::~CTaskComplexDestroyCar() {
 }
 
 // 0x641d50
-int CTaskComplexDestroyCarMelee::Vfunc4() { return 1004; }
+int CTaskComplexDestroyCarMelee::GetTaskType() { return 1004; }
 
 // 0x641d60
 CTaskComplexDestroyCarMelee::~CTaskComplexDestroyCarMelee() {
@@ -128,7 +128,7 @@ CTaskComplexDestroyCarMelee::~CTaskComplexDestroyCarMelee() {
 }
 
 // 0x641fd0
-int CTaskComplexDestroyCarArmed::Vfunc4() { return 1005; }
+int CTaskComplexDestroyCarArmed::GetTaskType() { return 1005; }
 
 // 0x641fe0
 CTaskComplexDestroyCarArmed::~CTaskComplexDestroyCarArmed() {
@@ -139,7 +139,7 @@ CTaskComplexDestroyCarArmed::~CTaskComplexDestroyCarArmed() {
 }
 
 // 0x6420d0
-int CTaskComplexRoadRage::Vfunc4() { return 1031; }
+int CTaskComplexRoadRage::GetTaskType() { return 1031; }
 
 // 0x6420e0
 CTaskComplexRoadRage::~CTaskComplexRoadRage() {
@@ -153,13 +153,13 @@ CTaskComplexRoadRage::~CTaskComplexRoadRage() {
 CTaskComplexKillAllThreats::CTaskComplexKillAllThreats(int a0, int a1, int a2) { field_c = a0; field_10 = a1; field_14 = a2; }
 
 // 0x642180
-int CTaskComplexKillAllThreats::Vfunc4() { return 1014; }
+int CTaskComplexKillAllThreats::GetTaskType() { return 1014; }
 
 // 0x6421f0
 void* CTaskComplexKillAllThreats::Vfunc10(void* p) { return field_8; }
 
 // 0x642260
-int CTaskComplexKillPedGroupOnFoot::Vfunc4() { return 1015; }
+int CTaskComplexKillPedGroupOnFoot::GetTaskType() { return 1015; }
 
 // 0x642270
 CTaskComplexKillPedGroupOnFoot::~CTaskComplexKillPedGroupOnFoot() {
@@ -173,7 +173,7 @@ CTaskComplexKillPedGroupOnFoot::~CTaskComplexKillPedGroupOnFoot() {
 void* CTaskComplexKillPedGroupOnFoot::Vfunc10(void* p) { return field_8; }
 
 // 0x642620
-int CTaskSimpleStealthKill::Vfunc4() { return 1027; }
+int CTaskSimpleStealthKill::GetTaskType() { return 1027; }
 
 // 0x642630
 CTaskSimpleStealthKill::~CTaskSimpleStealthKill() {
@@ -195,7 +195,7 @@ void Func_642750(CUnk_640540_2* p0, CUnk_640540_2* p1) {
 }
 
 // 0x6427f0
-int CTaskComplexKillPedFromBoat::Vfunc4() { return 1032; }
+int CTaskComplexKillPedFromBoat::GetTaskType() { return 1032; }
 
 // 0x642800
 CTaskComplexKillPedFromBoat::~CTaskComplexKillPedFromBoat() {
@@ -209,7 +209,7 @@ CTaskComplexKillPedFromBoat::~CTaskComplexKillPedFromBoat() {
 CTaskComplexSeekCoverUntilTargetDead::CTaskComplexSeekCoverUntilTargetDead(int a0) { field_c = a0; field_10 = 0; field_14 = 0; }
 
 // 0x642b80
-int CTaskComplexSeekCoverUntilTargetDead::Vfunc4() { return 1034; }
+int CTaskComplexSeekCoverUntilTargetDead::GetTaskType() { return 1034; }
 
 // 0x642bf0
 CTaskComplexSeekCoverUntilTargetDead::~CTaskComplexSeekCoverUntilTargetDead() {
@@ -223,23 +223,23 @@ CTaskComplexSeekCoverUntilTargetDead::~CTaskComplexSeekCoverUntilTargetDead() {
 
 // 0x642c60
 void* CTaskComplexSeekCoverUntilTargetDead::Vfunc8(void* p0) {
-    if (field_8->Vfunc4() == 203) {
+    if (field_8->GetTaskType() == 203) {
         return 0;
     }
     return Vfunc9(p0);
 }
 
 // 0x6430b0
-CTask* CTaskSimpleThrowControl::Vfunc1() { return new CTaskSimpleThrowControl(field_c, &field_10); }
+CTask* CTaskSimpleThrowControl::Clone() { return new CTaskSimpleThrowControl(field_c, &field_10); }
 
 // 0x643190
-CTask* CTaskSimpleBeHitWhileMoving::Vfunc1() { return new CTaskSimpleBeHitWhileMoving(field_c, field_10); }
+CTask* CTaskSimpleBeHitWhileMoving::Clone() { return new CTaskSimpleBeHitWhileMoving(field_c, field_10); }
 
 // 0x643200
-CTask* CTaskSimpleChoking::Vfunc1() { return new CTaskSimpleChoking(field_8, field_18); }
+CTask* CTaskSimpleChoking::Clone() { return new CTaskSimpleChoking(field_8, field_18); }
 
 // 0x643710
-CTask* CTaskComplexDestroyCarArmed::Vfunc1() { return new CTaskComplexDestroyCarArmed(field_10, field_58, field_5c, field_60); }
+CTask* CTaskComplexDestroyCarArmed::Clone() { return new CTaskComplexDestroyCarArmed(field_10, field_58, field_5c, field_60); }
 
 // 0x643880
-CTask* CTaskComplexKillAllThreats::Vfunc1() { return new CTaskComplexKillAllThreats(field_c, field_10, field_14); }
+CTask* CTaskComplexKillAllThreats::Clone() { return new CTaskComplexKillAllThreats(field_c, field_10, field_14); }

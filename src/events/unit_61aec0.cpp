@@ -5,4 +5,4 @@
 #include "events/EventClasses.h"
 
 // 0x61af10
-int CEventPedCollisionWithPlayer::Vfunc1() { return 3; }
+int CEventPedCollisionWithPlayer::GetEventType() { return 3; }

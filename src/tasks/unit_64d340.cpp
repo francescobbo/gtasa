@@ -24,4 +24,4 @@ int CUnk_64d340::Func_650d40() {
 CTaskSimpleIKChain::CTaskSimpleIKChain() {}
 
 // 0x650df0
-int CTaskSimpleIKChain::Vfunc4() { return 264; }
+int CTaskSimpleIKChain::GetTaskType() { return 264; }

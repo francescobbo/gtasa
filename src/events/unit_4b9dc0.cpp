@@ -14,4 +14,4 @@ bool CEventPlayerCommandToGroup::Vfunc5(void* p) { return false; }
 void* CEventPlayerCommandToGroup::Vfunc10() { return field_18; }
 
 // 0x4b9f20
-bool CEventPlayerCommandToGroup::Vfunc11(CEvent* other) { return true; }
+bool CEventPlayerCommandToGroup::TakesPriorityOver(CEvent* other) { return true; }

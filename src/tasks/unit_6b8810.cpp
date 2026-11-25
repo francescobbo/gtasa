@@ -14,13 +14,13 @@ public:
 };
 
 // 0x6b8870
-int CTaskSimpleArrestPed::Vfunc4() { return 1100; }
+int CTaskSimpleArrestPed::GetTaskType() { return 1100; }
 
 // 0x6b89c0
 CUnk_6b8810* Func_6b89c0(int a0, CUnk_6b8810* p1) { p1->field_c = 1; p1->field_10 = 0; return p1; }
 
 // 0x6b8c10
-int CTaskComplexArrestPed::Vfunc4() { return 1101; }
+int CTaskComplexArrestPed::GetTaskType() { return 1101; }
 
 // 0x6b8c20
 CTaskComplexArrestPed::~CTaskComplexArrestPed() {
@@ -34,16 +34,16 @@ CTaskComplexArrestPed::~CTaskComplexArrestPed() {
 CTaskComplexPolicePursuit::CTaskComplexPolicePursuit() { field_c = field_c & 252 | 4; field_10 = 0; field_14 = 0; }
 
 // 0x6b8cc0
-int CTaskComplexPolicePursuit::Vfunc4() { return 1103; }
+int CTaskComplexPolicePursuit::GetTaskType() { return 1103; }
 
 // 0x6b8ce0
 void* CTaskComplexPolicePursuit::Vfunc8(void* p) { return 0; }
 
 // 0x6b90d0
-int CTaskComplexKillCriminal::Vfunc4() { return 1105; }
+int CTaskComplexKillCriminal::GetTaskType() { return 1105; }
 
 // 0x6b9890
-int CTaskComplexCopInCar::Vfunc4() { return 1106; }
+int CTaskComplexCopInCar::GetTaskType() { return 1106; }
 
 // 0x6b98a0
 CTaskComplexCopInCar::~CTaskComplexCopInCar() {
@@ -60,10 +60,10 @@ CTaskComplexCopInCar::~CTaskComplexCopInCar() {
 }
 
 // 0x6b9e80
-CTask* CTaskComplexPolicePursuit::Vfunc1() { return new CTaskComplexPolicePursuit(); }
+CTask* CTaskComplexPolicePursuit::Clone() { return new CTaskComplexPolicePursuit(); }
 
 // 0x6b9f00
-CTask* CTaskComplexKillCriminal::Vfunc1() { return new CTaskComplexKillCriminal(field_c, 0); }
+CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal(field_c, 0); }
 
 // 0x6b9f70
-CTask* CTaskComplexCopInCar::Vfunc1() { return new CTaskComplexCopInCar(field_c, field_10, field_14, field_30_b0); }
+CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, field_10, field_14, field_30_b0); }

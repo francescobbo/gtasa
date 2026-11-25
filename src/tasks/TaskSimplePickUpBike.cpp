@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66b220
-int CTaskSimplePickUpBike::Vfunc4() { return 804; }
+int CTaskSimplePickUpBike::GetTaskType() { return 804; }
 
 // 0x66b2a0
 bool CTaskSimplePickUpBike::Vfunc6(void* p0, int a1, void* p2) {

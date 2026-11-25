@@ -5,7 +5,7 @@
 void Func_4680f0(int); // 0x4680f0
 
 // 0x667cc0
-int CTaskComplexDrivePointRoute::Vfunc4() { return 721; }
+int CTaskComplexDrivePointRoute::GetTaskType() { return 721; }
 
 // 0x667cd0
 CTaskComplexDrivePointRoute::~CTaskComplexDrivePointRoute() {
@@ -16,4 +16,4 @@ CTaskComplexDrivePointRoute::~CTaskComplexDrivePointRoute() {
 }
 
 // 0x6682d0
-CTask* CTaskComplexDrivePointRoute::Vfunc1() { return new CTaskComplexDrivePointRoute(field_c, field_10, field_14, field_18, field_1c, field_20, field_24); }
+CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute(field_c, field_10, field_14, field_18, field_1c, field_20, field_24); }

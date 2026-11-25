@@ -12,7 +12,7 @@ public:
 };
 
 // 0x63fa90
-int CTaskSimpleBeHitWhileMoving::Vfunc4() { return 1009; }
+int CTaskSimpleBeHitWhileMoving::GetTaskType() { return 1009; }
 
 // 0x63fb70
 CUnk_63fa60* Func_63fb70(int a0, CUnk_63fa60* p1) { p1->field_14 = 0; p1->field_8 = 1; return p1; }

@@ -22,22 +22,22 @@ public:
 };
 
 // 0x6ae120
-int CTaskComplexPartnerDeal::Vfunc4() { return 1202; }
+int CTaskComplexPartnerDeal::GetTaskType() { return 1202; }
 
 // 0x6ae130
-int CTaskComplexPartnerGreet::Vfunc4() { return 1203; }
+int CTaskComplexPartnerGreet::GetTaskType() { return 1203; }
 
 // 0x6ae140
-int CTaskComplexPartnerChat::Vfunc4() { return 1204; }
+int CTaskComplexPartnerChat::GetTaskType() { return 1204; }
 
 // 0x6ae150
-int CTaskComplexPartnerShove::Vfunc4() { return 1209; }
+int CTaskComplexPartnerShove::GetTaskType() { return 1209; }
 
 // 0x6ae180
 void CUnk_6ae120::Func_6ae180(int a0, int a1, int a2) { field_14 = a0; field_18 = a1; field_1c = a2; }
 
 // 0x6ae240
-int CTaskComplexPartner::Vfunc4() { return 256; }
+int CTaskComplexPartner::GetTaskType() { return 256; }
 
 // 0x6ae640
 void CUnk_6ae120::Func_6ae640(CUnk_6ae120* p0) { field_40 = p0->field_0; field_44 = p0->field_4; field_48 = p0->field_8; }
@@ -49,7 +49,7 @@ void* CTaskComplexPartnerDeal::Vfunc9(void* p0) { return Func_6ae250(p0); }
 void* CTaskComplexPartnerGreet::Vfunc9(void* p0) { return Func_6ae250(p0); }
 
 // 0x6af140
-int CTaskComplexChat::Vfunc4() { return 1218; }
+int CTaskComplexChat::GetTaskType() { return 1218; }
 
 // 0x6af150
 CTaskComplexChat::~CTaskComplexChat() {
@@ -63,7 +63,7 @@ CTaskComplexChat::~CTaskComplexChat() {
 void* CTaskComplexChat::Vfunc8(void* p) { return 0; }
 
 // 0x6af740
-int CTaskComplexWalkAlongsidePed::Vfunc4() { return 1208; }
+int CTaskComplexWalkAlongsidePed::GetTaskType() { return 1208; }
 
 // 0x6af750
 CTaskComplexWalkAlongsidePed::~CTaskComplexWalkAlongsidePed() {
@@ -74,7 +74,7 @@ CTaskComplexWalkAlongsidePed::~CTaskComplexWalkAlongsidePed() {
 }
 
 // 0x6af850
-int CTaskComplexWaitForPed::Vfunc4() { return 1213; }
+int CTaskComplexWaitForPed::GetTaskType() { return 1213; }
 
 // 0x6af860
 CTaskComplexWaitForPed::~CTaskComplexWaitForPed() {
@@ -91,7 +91,7 @@ bool CTaskComplexWaitForPed::Vfunc6(void* a, int b, void* c) { return true; }
 void* CTaskComplexWaitForPed::Vfunc8(void* p) { return 0; }
 
 // 0x6afc30
-int CTaskComplexBeInCouple::Vfunc4() { return 1215; }
+int CTaskComplexBeInCouple::GetTaskType() { return 1215; }
 
 // 0x6afc40
 CTaskComplexBeInCouple::~CTaskComplexBeInCouple() {

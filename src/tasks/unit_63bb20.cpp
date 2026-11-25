@@ -7,7 +7,7 @@
 #include "events/EventClasses.h"
 
 // 0x63bb60
-int CEventVehicleDamageWeapon::Vfunc1() { return 41; }
+int CEventVehicleDamageWeapon::GetEventType() { return 41; }
 
 // 0x63bd60
-int CTaskSimpleFight::Vfunc4() { return 1016; }
+int CTaskSimpleFight::GetTaskType() { return 1016; }

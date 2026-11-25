@@ -12,7 +12,7 @@ public:
 };
 
 // 0x6b5750
-int CTaskSimpleSwim::Vfunc4() { return 1304; }
+int CTaskSimpleSwim::GetTaskType() { return 1304; }
 
 // 0x6b7ac0
 void CUnk_6b5690::Func_6b7ac0() {
@@ -24,4 +24,4 @@ void CUnk_6b5690::Func_6b7ac0() {
 }
 
 // 0x6b8200
-CTask* CTaskSimpleSwim::Vfunc1() { return new CTaskSimpleSwim(&field_14, field_20); }
+CTask* CTaskSimpleSwim::Clone() { return new CTaskSimpleSwim(&field_14, field_20); }

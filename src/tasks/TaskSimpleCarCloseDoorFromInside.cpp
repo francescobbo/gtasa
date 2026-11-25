@@ -7,7 +7,7 @@ void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 #include "tasks/TaskPlaceholders.h"
 
 // 0x66b380
-int CTaskSimpleCarCloseDoorFromInside::Vfunc4() { return 805; }
+int CTaskSimpleCarCloseDoorFromInside::GetTaskType() { return 805; }
 
 // 0x66b390
 CTaskSimpleCarCloseDoorFromInside::~CTaskSimpleCarCloseDoorFromInside() {

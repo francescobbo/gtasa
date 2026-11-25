@@ -16,7 +16,7 @@ public:
 };
 
 // 0x63da50
-int CTaskSimpleUseGun::Vfunc4() { return 1017; }
+int CTaskSimpleUseGun::GetTaskType() { return 1017; }
 
 // 0x63da60
 CTaskSimpleUseGun::~CTaskSimpleUseGun() {

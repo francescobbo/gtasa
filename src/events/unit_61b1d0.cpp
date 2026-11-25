@@ -5,49 +5,49 @@
 #include "events/EventClasses.h"
 
 // 0x61b200
-int CEventAcquaintancePedRespect::Vfunc1() { return 39; }
+int CEventAcquaintancePedRespect::GetEventType() { return 39; }
 
 // 0x61b2d0
-int CEventAcquaintancePedLike::Vfunc1() { return 38; }
+int CEventAcquaintancePedLike::GetEventType() { return 38; }
 
 // 0x61b3a0
-int CEventAcquaintancePedDislike::Vfunc1() { return 37; }
+int CEventAcquaintancePedDislike::GetEventType() { return 37; }
 
 // 0x61b4c0
-int CEventAcquaintancePedHateBadlyLit::Vfunc1() { return 63; }
+int CEventAcquaintancePedHateBadlyLit::GetEventType() { return 63; }
 
 // 0x61b540
 bool CEventAcquaintancePedHateBadlyLit::Vfunc15() { return true; }
 
 // 0x61b5b0
-int CEventSeenCop::Vfunc1() { return 72; }
+int CEventSeenCop::GetEventType() { return 72; }
 
 // 0x61b680
-int CEventHealthLow::Vfunc1() { return 53; }
+int CEventHealthLow::GetEventType() { return 53; }
 
 // 0x61b690
 int CEventHealthLow::Vfunc3() { return 0; }
 
 // 0x61b750
-int CEventHealthReallyLow::Vfunc1() { return 52; }
+int CEventHealthReallyLow::GetEventType() { return 52; }
 
 // 0x61b760
 int CEventHealthReallyLow::Vfunc3() { return 0; }
 
 // 0x61b820
-int CEventLowAngerAtPlayer::Vfunc1() { return 50; }
+int CEventLowAngerAtPlayer::GetEventType() { return 50; }
 
 // 0x61b830
 int CEventLowAngerAtPlayer::Vfunc3() { return 0; }
 
 // 0x61b8f0
-int CEventHighAngerAtPlayer::Vfunc1() { return 51; }
+int CEventHighAngerAtPlayer::GetEventType() { return 51; }
 
 // 0x61b900
 int CEventHighAngerAtPlayer::Vfunc3() { return 0; }
 
 // 0x61b9c0
-int CEventOnFire::Vfunc1() { return 58; }
+int CEventOnFire::GetEventType() { return 58; }
 
 // 0x61b9d0
 int CEventOnFire::Vfunc3() { return 0; }
@@ -56,40 +56,40 @@ int CEventOnFire::Vfunc3() { return 0; }
 float CEventOnFire::Vfunc12() { return 60.0f; }
 
 // 0x61baa0
-int CEventEscalator::Vfunc1() { return 74; }
+int CEventEscalator::GetEventType() { return 74; }
 
 // 0x61bab0
 int CEventEscalator::Vfunc3() { return 0; }
 
 // 0x61bad0
-int CEventEscalator::Vfunc2() { return 56; }
+int CEventEscalator::GetEventPriority() { return 56; }
 
 // 0x61bae0
-int CEventSeenCop::Vfunc2() { return 21; }
+int CEventSeenCop::GetEventPriority() { return 21; }
 
 // 0x61baf0
-int CEventOnFire::Vfunc2() { return 66; }
+int CEventOnFire::GetEventPriority() { return 66; }
 
 // 0x61bb00
-int CEventAcquaintancePedHateBadlyLit::Vfunc2() { return 25; }
+int CEventAcquaintancePedHateBadlyLit::GetEventPriority() { return 25; }
 
 // 0x61bb10
-int CEventAcquaintancePedRespect::Vfunc2() { return 23; }
+int CEventAcquaintancePedRespect::GetEventPriority() { return 23; }
 
 // 0x61bb20
-int CEventAcquaintancePedLike::Vfunc2() { return 22; }
+int CEventAcquaintancePedLike::GetEventPriority() { return 22; }
 
 // 0x61bb30
-int CEventAcquaintancePedDislike::Vfunc2() { return 24; }
+int CEventAcquaintancePedDislike::GetEventPriority() { return 24; }
 
 // 0x61bb40
-int CEventHealthReallyLow::Vfunc2() { return 69; }
+int CEventHealthReallyLow::GetEventPriority() { return 69; }
 
 // 0x61bb50
-int CEventHighAngerAtPlayer::Vfunc2() { return 34; }
+int CEventHighAngerAtPlayer::GetEventPriority() { return 34; }
 
 // 0x61bb60
-int CEventHealthLow::Vfunc2() { return 68; }
+int CEventHealthLow::GetEventPriority() { return 68; }
 
 // 0x61bb70
-int CEventLowAngerAtPlayer::Vfunc2() { return 33; }
+int CEventLowAngerAtPlayer::GetEventPriority() { return 33; }

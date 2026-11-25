@@ -20,7 +20,7 @@ public:
 CTaskSimpleStandUp::CTaskSimpleStandUp(char a0) { field_8 = a0; field_9 = 0; field_c = 0; }
 
 // 0x6533d0
-int CTaskSimpleStandUp::Vfunc4() { return 222; }
+int CTaskSimpleStandUp::GetTaskType() { return 222; }
 
 // 0x6533e0
 CTaskSimpleStandUp::~CTaskSimpleStandUp() {
@@ -36,7 +36,7 @@ CUnk_6533a0* Func_6534c0(int a0, CUnk_6533a0* p1) { p1->field_c = 0; p1->field_9
 CTaskComplexSitDownThenIdleThenStandUp::CTaskComplexSitDownThenIdleThenStandUp(int a0, char a1, char a2) { field_c = a0; field_10 = a1; field_11 = a2; field_12 = 0; }
 
 // 0x653570
-int CTaskComplexSitDownThenIdleThenStandUp::Vfunc4() { return 223; }
+int CTaskComplexSitDownThenIdleThenStandUp::GetTaskType() { return 223; }
 
 // 0x653580
 CTaskComplexSitDownThenIdleThenStandUp::~CTaskComplexSitDownThenIdleThenStandUp() {

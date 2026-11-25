@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x66b0c0
-int CTaskSimpleCarOpenLockedDoorFromOutside::Vfunc4() { return 803; }
+int CTaskSimpleCarOpenLockedDoorFromOutside::GetTaskType() { return 803; }
 
 // 0x66b140
 bool CTaskSimpleCarOpenLockedDoorFromOutside::Vfunc6(void* p0, int a1, void* p2) {

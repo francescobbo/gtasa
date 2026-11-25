@@ -5,7 +5,7 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x63f560
-int CTaskSimpleThrowControl::Vfunc4() { return 1021; }
+int CTaskSimpleThrowControl::GetTaskType() { return 1021; }
 
 // 0x63f570
 CTaskSimpleThrowControl::~CTaskSimpleThrowControl() {

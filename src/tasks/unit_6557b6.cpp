@@ -7,4 +7,4 @@
 CTaskComplexOnFire::CTaskComplexOnFire() {}
 
 // 0x6557e0
-int CTaskComplexOnFire::Vfunc4() { return 250; }
+int CTaskComplexOnFire::GetTaskType() { return 250; }

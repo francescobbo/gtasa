@@ -10,10 +10,10 @@ void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 CTaskInteriorBeInHouse::CTaskInteriorBeInHouse(int a0) { field_c = a0; field_10 = 0; field_14 = 0; }
 
 // 0x6a0330
-int CTaskInteriorBeInHouse::Vfunc4() { return 1402; }
+int CTaskInteriorBeInHouse::GetTaskType() { return 1402; }
 
 // 0x6a0350
-CTask* CTaskInteriorBeInHouse::Vfunc1() { return new CTaskInteriorBeInHouse(field_c); }
+CTask* CTaskInteriorBeInHouse::Clone() { return new CTaskInteriorBeInHouse(field_c); }
 
 // 0x6a03d0
 void* CTaskInteriorBeInHouse::Vfunc10(void* p) { return field_8; }
@@ -22,31 +22,31 @@ void* CTaskInteriorBeInHouse::Vfunc10(void* p) { return field_8; }
 CTaskInteriorBeInOffice::CTaskInteriorBeInOffice(int a0) { field_c = a0; field_10 = 0; field_14 = 0; }
 
 // 0x6a0590
-int CTaskInteriorBeInOffice::Vfunc4() { return 1403; }
+int CTaskInteriorBeInOffice::GetTaskType() { return 1403; }
 
 // 0x6a05b0
-CTask* CTaskInteriorBeInOffice::Vfunc1() { return new CTaskInteriorBeInOffice(field_c); }
+CTask* CTaskInteriorBeInOffice::Clone() { return new CTaskInteriorBeInOffice(field_c); }
 
 // 0x6a0630
 void* CTaskInteriorBeInOffice::Vfunc10(void* p) { return field_8; }
 
 // 0x6a07c0
-int CTaskInteriorBeInShop::Vfunc4() { return 1404; }
+int CTaskInteriorBeInShop::GetTaskType() { return 1404; }
 
 // 0x6a09d0
 CTaskInteriorShopKeeper::CTaskInteriorShopKeeper(int a0, char a1) { field_10 = a0; field_18 = 0; field_1c = 0; field_c = 0; field_14 = a1; }
 
 // 0x6a0a00
-int CTaskInteriorShopKeeper::Vfunc4() { return 1405; }
+int CTaskInteriorShopKeeper::GetTaskType() { return 1405; }
 
 // 0x6a0b50
 CTaskInteriorGoToInfo::CTaskInteriorGoToInfo(int a0, int a1, char a2) { field_c = a0; field_10 = a1; field_14 = a2; }
 
 // 0x6a0b80
-int CTaskInteriorGoToInfo::Vfunc4() { return 1401; }
+int CTaskInteriorGoToInfo::GetTaskType() { return 1401; }
 
 // 0x6a0ba0
-CTask* CTaskInteriorGoToInfo::Vfunc1() { return new CTaskInteriorGoToInfo(field_c, field_10, field_14); }
+CTask* CTaskInteriorGoToInfo::Clone() { return new CTaskInteriorGoToInfo(field_c, field_10, field_14); }
 
 // 0x6a0de0
 void* CTaskInteriorGoToInfo::Vfunc10(void* p0) {
@@ -57,16 +57,16 @@ void* CTaskInteriorGoToInfo::Vfunc10(void* p0) {
 }
 
 // 0x6a0e30
-int CTaskInteriorUseInfo::Vfunc4() { return 1400; }
+int CTaskInteriorUseInfo::GetTaskType() { return 1400; }
 
 // 0x6a0e60
-CTask* CTaskInteriorUseInfo::Vfunc1() { return new CTaskInteriorUseInfo(field_c, field_10, field_14, field_18); }
+CTask* CTaskInteriorUseInfo::Clone() { return new CTaskInteriorUseInfo(field_c, field_10, field_14, field_18); }
 
 // 0x6a1050
-int CTaskInteriorSitInChair::Vfunc4() { return 1407; }
+int CTaskInteriorSitInChair::GetTaskType() { return 1407; }
 
 // 0x6a1290
-int CTaskInteriorLieInBed::Vfunc4() { return 1406; }
+int CTaskInteriorLieInBed::GetTaskType() { return 1406; }
 
 // 0x6a12a0
 CTaskInteriorLieInBed::~CTaskInteriorLieInBed() {
@@ -77,10 +77,10 @@ CTaskInteriorLieInBed::~CTaskInteriorLieInBed() {
 }
 
 // 0x6a1300
-CTask* CTaskInteriorLieInBed::Vfunc1() { return new CTaskInteriorLieInBed(field_8, field_c, field_10, field_11); }
+CTask* CTaskInteriorLieInBed::Clone() { return new CTaskInteriorLieInBed(field_8, field_c, field_10, field_11); }
 
 // 0x6a1480
-int CTaskInteriorSitAtDesk::Vfunc4() { return 1408; }
+int CTaskInteriorSitAtDesk::GetTaskType() { return 1408; }
 
 // 0x6a1640 target: ??_GCTaskInteriorBeInHouse@@UAEPAXI@Z
 

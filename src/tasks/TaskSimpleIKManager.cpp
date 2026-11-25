@@ -4,4 +4,4 @@
 #include "tasks/TaskSimpleClasses.h"
 
 // 0x655c50
-int CTaskSimpleIKManager::Vfunc4() { return 265; }
+int CTaskSimpleIKManager::GetTaskType() { return 265; }

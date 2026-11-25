@@ -27,19 +27,19 @@ public:
 };
 
 // 0x6a5210
-int CTaskSimpleJump::Vfunc4() { return 210; }
+int CTaskSimpleJump::GetTaskType() { return 210; }
 
 // 0x6a5760
 CTaskComplexJump::CTaskComplexJump(int a0) { field_c = a0; field_10 = 0; }
 
 // 0x6a5790
-int CTaskComplexJump::Vfunc4() { return 211; }
+int CTaskComplexJump::GetTaskType() { return 211; }
 
 // 0x6a5830
 void* CTaskComplexJump::Vfunc10(void* p) { return field_8; }
 
 // 0x6a58e0
-int CTaskSimpleClimb::Vfunc4() { return 254; }
+int CTaskSimpleClimb::GetTaskType() { return 254; }
 
 // 0x6a5970
 void Func_6a5970() {
@@ -53,7 +53,7 @@ void Func_6a5970() {
 CUnk_6a51e0* Func_6a5a90(int a0, CUnk_6a51e0* p1) { p1->field_2c = 0; return p1; }
 
 // 0x6a6e40
-int CTaskSimpleJetPack::Vfunc4() { return 1303; }
+int CTaskSimpleJetPack::GetTaskType() { return 1303; }
 
 // 0x6a72e0
 void CUnk_6a51e0::Func_6a72e0() {
@@ -72,28 +72,28 @@ void CUnk_6a51e0::Func_6a72e0() {
 CTaskComplexStuckInAir::CTaskComplexStuckInAir() {}
 
 // 0x6a7330
-int CTaskComplexStuckInAir::Vfunc4() { return 515; }
+int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 
 // 0x6a7d60
-CTask* CTaskSimpleFall::Vfunc1() { return new CTaskSimpleFall(field_c, field_18, field_10); }
+CTask* CTaskSimpleFall::Clone() { return new CTaskSimpleFall(field_c, field_18, field_10); }
 
 // 0x6a7f40
-CTask* CTaskSimpleInAir::Vfunc1() { return new CTaskSimpleInAir(field_24_b0, field_24_b1, field_24_b2); }
+CTask* CTaskSimpleInAir::Clone() { return new CTaskSimpleInAir(field_24_b0, field_24_b1, field_24_b2); }
 
 // 0x6a8050
-CTask* CTaskComplexFallToDeath::Vfunc1() { return new CTaskComplexFallToDeath(field_20, &field_c, field_21_b3, field_21_b4); }
+CTask* CTaskComplexFallToDeath::Clone() { return new CTaskComplexFallToDeath(field_20, &field_c, field_21_b3, field_21_b4); }
 
 // 0x6a81c0
-CTask* CTaskSimpleClimb::Vfunc1() { return new CTaskSimpleClimb(field_24, &field_18, field_14, field_f, field_d, field_b); }
+CTask* CTaskSimpleClimb::Clone() { return new CTaskSimpleClimb(field_24, &field_18, field_14, field_f, field_d, field_b); }
 
 // 0x6a8240
-CTask* CTaskSimpleJetPack::Vfunc1() { return new CTaskSimpleJetPack(&field_48, field_54, field_58, field_60); }
+CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack(&field_48, field_54, field_58, field_60); }
 
 // 0x6a82b0
-CTask* CTaskComplexStuckInAir::Vfunc1() { return new CTaskComplexStuckInAir(); }
+CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
 // 0x6a88b0
-void* CTaskComplexFallAndStayDown::Vfunc8(void* p0) { field_8->Vfunc4(); return 0; }
+void* CTaskComplexFallAndStayDown::Vfunc8(void* p0) { field_8->GetTaskType(); return 0; }
 
 // 0x6a96b0 target: ??_GCTaskComplexJump@@UAEPAXI@Z
 

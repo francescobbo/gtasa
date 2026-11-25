@@ -27,10 +27,10 @@ public:
 CTaskSimpleSetCharIgnoreWeaponRangeFlag::CTaskSimpleSetCharIgnoreWeaponRangeFlag(char a0) { field_8 = a0; }
 
 // 0x479ed0
-CTask* CTaskSimpleSetCharIgnoreWeaponRangeFlag::Vfunc1() { return new CTaskSimpleSetCharIgnoreWeaponRangeFlag(field_8); }
+CTask* CTaskSimpleSetCharIgnoreWeaponRangeFlag::Clone() { return new CTaskSimpleSetCharIgnoreWeaponRangeFlag(field_8); }
 
 // 0x479f30
-int CTaskSimpleSetCharIgnoreWeaponRangeFlag::Vfunc4() { return 1033; }
+int CTaskSimpleSetCharIgnoreWeaponRangeFlag::GetTaskType() { return 1033; }
 
 // 0x479f40
 bool CTaskSimpleSetCharIgnoreWeaponRangeFlag::Vfunc6(void* a, int b, void* c) { return false; }

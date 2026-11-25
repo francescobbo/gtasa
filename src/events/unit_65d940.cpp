@@ -5,7 +5,7 @@
 #include "events/EventClasses.h"
 
 // 0x65d970
-int CEventLeaderQuitEnteringCarAsDriver::Vfunc1() { return 57; }
+int CEventLeaderQuitEnteringCarAsDriver::GetEventType() { return 57; }
 
 // 0x65d980
 int CEventLeaderQuitEnteringCarAsDriver::Vfunc3() { return 0; }
@@ -14,4 +14,4 @@ int CEventLeaderQuitEnteringCarAsDriver::Vfunc3() { return 0; }
 bool CEventLeaderQuitEnteringCarAsDriver::Vfunc5(void* p) { return false; }
 
 // 0x65da20
-int CEventLeaderQuitEnteringCarAsDriver::Vfunc2() { return 48; }
+int CEventLeaderQuitEnteringCarAsDriver::GetEventPriority() { return 48; }

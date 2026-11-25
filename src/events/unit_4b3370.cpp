@@ -76,7 +76,7 @@ public:
 };
 
 // 0x4b3370
-bool CEvent::Vfunc11(CEvent* p0) { int r0 = p0->Vfunc2(); return Vfunc2() >= r0; }
+bool CEvent::TakesPriorityOver(CEvent* p0) { int r0 = p0->GetEventPriority(); return GetEventPriority() >= r0; }
 
 // 0x4b33e0
 int CUnk_4b3370_2::Func_4b33e0() {
@@ -161,7 +161,7 @@ CEventEditableResponse::CEventEditableResponse() : field_c(true), field_e(200), 
 bool CUnk_4b3370_2::Func_4b3c90() { return 200 != field_e; }
 
 // 0x4b3ec0
-int CEventGunShot::Vfunc1() { return 15; }
+int CEventGunShot::GetEventType() { return 15; }
 
 // 0x4b3ed0
 int CEventGunShot::Vfunc3() { return 0; }
@@ -173,7 +173,7 @@ void* CEventGunShot::Vfunc10() { return field_14; }
 bool CEventGunShot::Vfunc15() { return true; }
 
 // 0x4b3f30
-int CEventGunShot::Vfunc2() { return 35; }
+int CEventGunShot::GetEventPriority() { return 35; }
 
 // 0x4b3f40
 CEventGunShot::~CEventGunShot() { if (field_14) field_14->RemoveReference(&field_14); }
@@ -182,58 +182,58 @@ CEventGunShot::~CEventGunShot() { if (field_14) field_14->RemoveReference(&field
 void CEventGunShot::Vfunc8(void* p) {}
 
 // 0x4b4120
-int CEventVehicleCollision::Vfunc1() { return 1; }
+int CEventVehicleCollision::GetEventType() { return 1; }
 
 // 0x4b4130
 int CEventVehicleCollision::Vfunc3() { return 0; }
 
 // 0x4b4140
-int CEventVehicleCollision::Vfunc2() { return 58; }
+int CEventVehicleCollision::GetEventPriority() { return 58; }
 
 // 0x4b4150
 CEventVehicleCollision::~CEventVehicleCollision() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b41b0
-bool CEventVehicleCollision::Vfunc11(CEvent* other) { return true; }
+bool CEventVehicleCollision::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b4270
-int CEventPedCollisionWithPed::Vfunc1() { return 2; }
+int CEventPedCollisionWithPed::GetEventType() { return 2; }
 
 // 0x4b4280
 int CEventPedCollisionWithPed::Vfunc3() { return 0; }
 
 // 0x4b4290
-int CEventPedCollisionWithPed::Vfunc2() { return 60; }
+int CEventPedCollisionWithPed::GetEventPriority() { return 60; }
 
 // 0x4b42a0
 CEventPedCollisionWithPed::~CEventPedCollisionWithPed() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b4300
-bool CEventPedCollisionWithPed::Vfunc11(CEvent* p0) {
+bool CEventPedCollisionWithPed::TakesPriorityOver(CEvent* p0) {
     if (Func_4c5610(p0)) {
         return true;
     }
-    int r0 = p0->Vfunc2();
-    return Vfunc2() >= r0;
+    int r0 = p0->GetEventPriority();
+    return GetEventPriority() >= r0;
 }
 
 // 0x4b45a0
-int CEventObjectCollision::Vfunc1() { return 5; }
+int CEventObjectCollision::GetEventType() { return 5; }
 
 // 0x4b45b0
 int CEventObjectCollision::Vfunc3() { return 0; }
 
 // 0x4b45c0
-int CEventObjectCollision::Vfunc2() { return 57; }
+int CEventObjectCollision::GetEventPriority() { return 57; }
 
 // 0x4b45d0
 CEventObjectCollision::~CEventObjectCollision() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b46f0
-bool CEventObjectCollision::Vfunc11(CEvent* other) { return true; }
+bool CEventObjectCollision::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b47a0
-int CEventBuildingCollision::Vfunc1() { return 6; }
+int CEventBuildingCollision::GetEventType() { return 6; }
 
 // 0x4b47b0
 int CEventBuildingCollision::Vfunc3() { return 0; }
@@ -242,13 +242,13 @@ int CEventBuildingCollision::Vfunc3() { return 0; }
 bool CEventBuildingCollision::Vfunc15() { return true; }
 
 // 0x4b47d0
-int CEventBuildingCollision::Vfunc2() { return 59; }
+int CEventBuildingCollision::GetEventPriority() { return 59; }
 
 // 0x4b47e0
 CEventBuildingCollision::~CEventBuildingCollision() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b4ad0
-int CEventDraggedOutCar::Vfunc1() { return 7; }
+int CEventDraggedOutCar::GetEventType() { return 7; }
 
 // 0x4b4ae0
 int CEventDraggedOutCar::Vfunc3() { return 0; }
@@ -260,7 +260,7 @@ void* CEventDraggedOutCar::Vfunc10() { return field_14; }
 float CEventDraggedOutCar::Vfunc12() { return 100.0f; }
 
 // 0x4b4b10
-int CEventDraggedOutCar::Vfunc2() { return 40; }
+int CEventDraggedOutCar::GetEventPriority() { return 40; }
 
 // 0x4b4b20
 CEventDraggedOutCar::~CEventDraggedOutCar() { if (field_18) field_18->RemoveReference(&field_18); if (field_14) field_14->RemoveReference(&field_14); }
@@ -272,7 +272,7 @@ CUnk_4b3370* CUnk_4b3370::Func_4b4bf0(int a0, float a1, int a2, int a3, char a4)
 void Func_4b4c20() {}
 
 // 0x4b5140
-int CEventDamage::Vfunc1() { return 9; }
+int CEventDamage::GetEventType() { return 9; }
 
 // 0x4b5150
 int CEventDamage::Vfunc3() { return 0; }
@@ -284,7 +284,7 @@ float CEventDamage::Vfunc12() { return 55.0f; }
 bool CEventDamage::Vfunc15() { return true; }
 
 // 0x4b5180
-int CEventDamage::Vfunc2() { return 65; }
+int CEventDamage::GetEventPriority() { return 65; }
 
 // 0x4b5190
 CEventDamage::~CEventDamage() { if (field_14) field_14->RemoveReference(&field_14); }
@@ -301,13 +301,13 @@ bool CUnk_4b3370::Func_4b5430(CUnk_4b3370* p0) {
 CEventDeath::CEventDeath(bool b) : field_c(b), field_10(g_c0fd74) {}
 
 // 0x4b5650
-int CEventDeath::Vfunc1() { return 10; }
+int CEventDeath::GetEventType() { return 10; }
 
 // 0x4b5660
 int CEventDeath::Vfunc3() { return 0; }
 
 // 0x4b5670
-int CEventDeath::Vfunc2() { return 73; }
+int CEventDeath::GetEventPriority() { return 73; }
 
 // 0x4b5680 target: ??0CEventDeath@@QAE@_NH@Z
 CEventDeath::CEventDeath(bool b, int n) : field_c(b), field_10(n) {}
@@ -319,7 +319,7 @@ bool CEventDeath::Vfunc5(void* p) { return true; }
 CEventDeath::~CEventDeath() {}
 
 // 0x4b5750
-int CEventDeadPed::Vfunc1() { return 11; }
+int CEventDeadPed::GetEventType() { return 11; }
 
 // 0x4b5760
 int CEventDeadPed::Vfunc3() { return 0; }
@@ -331,13 +331,13 @@ void* CEventDeadPed::Vfunc10() { return field_14; }
 float CEventDeadPed::Vfunc12() { return 60.0f; }
 
 // 0x4b5790
-int CEventDeadPed::Vfunc2() { return 15; }
+int CEventDeadPed::GetEventPriority() { return 15; }
 
 // 0x4b57a0
 CEventDeadPed::~CEventDeadPed() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b5860
-int CEventGroupEvent::Vfunc1() { return 47; }
+int CEventGroupEvent::GetEventType() { return 47; }
 
 // 0x4b5870
 int CEventGroupEvent::Vfunc3() { return 0; }
@@ -346,7 +346,7 @@ int CEventGroupEvent::Vfunc3() { return 0; }
 float CEventGroupEvent::Vfunc12() { return 100.0f; }
 
 // 0x4b5890
-int CEventGroupEvent::Vfunc2() { return 41; }
+int CEventGroupEvent::GetEventPriority() { return 41; }
 
 // 0x4b58a0
 CEventGroupEvent::~CEventGroupEvent() { if (field_c) field_c->RemoveReference(&field_c); delete field_10; }
@@ -355,7 +355,7 @@ CEventGroupEvent::~CEventGroupEvent() { if (field_c) field_c->RemoveReference(&f
 bool CEventGroupEvent::Vfunc5(void* p) { return false; }
 
 // 0x4b5a40
-int CEventPotentialGetRunOver::Vfunc1() { return 12; }
+int CEventPotentialGetRunOver::GetEventType() { return 12; }
 
 // 0x4b5a50
 int CEventPotentialGetRunOver::Vfunc3() { return 0; }
@@ -364,43 +364,43 @@ int CEventPotentialGetRunOver::Vfunc3() { return 0; }
 float CEventPotentialGetRunOver::Vfunc12() { return 100.0f; }
 
 // 0x4b5a90
-int CEventPotentialGetRunOver::Vfunc2() { return 51; }
+int CEventPotentialGetRunOver::GetEventPriority() { return 51; }
 
 // 0x4b5aa0
 CEventPotentialGetRunOver::~CEventPotentialGetRunOver() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b5bd0
-int CEventPotentialWalkIntoVehicle::Vfunc1() { return 56; }
+int CEventPotentialWalkIntoVehicle::GetEventType() { return 56; }
 
 // 0x4b5be0
 int CEventPotentialWalkIntoVehicle::Vfunc3() { return 0; }
 
 // 0x4b5bf0
-int CEventPotentialWalkIntoVehicle::Vfunc2() { return 29; }
+int CEventPotentialWalkIntoVehicle::GetEventPriority() { return 29; }
 
 // 0x4b5c00
 CEventPotentialWalkIntoVehicle::~CEventPotentialWalkIntoVehicle() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b5e00
-bool CEventPotentialWalkIntoVehicle::Vfunc11(CEvent* other) { return true; }
+bool CEventPotentialWalkIntoVehicle::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b5e90
-int CEventPotentialWalkIntoObject::Vfunc1() { return 44; }
+int CEventPotentialWalkIntoObject::GetEventType() { return 44; }
 
 // 0x4b5ea0
 int CEventPotentialWalkIntoObject::Vfunc3() { return 0; }
 
 // 0x4b5eb0
-int CEventPotentialWalkIntoObject::Vfunc2() { return 27; }
+int CEventPotentialWalkIntoObject::GetEventPriority() { return 27; }
 
 // 0x4b5ec0
 CEventPotentialWalkIntoObject::~CEventPotentialWalkIntoObject() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b5f20
-bool CEventPotentialWalkIntoObject::Vfunc11(CEvent* other) { return true; }
+bool CEventPotentialWalkIntoObject::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b5fb0
-int CEventPotentialWalkIntoPed::Vfunc1() { return 13; }
+int CEventPotentialWalkIntoPed::GetEventType() { return 13; }
 
 // 0x4b5fc0
 int CEventPotentialWalkIntoPed::Vfunc3() { return 0; }
@@ -409,22 +409,22 @@ int CEventPotentialWalkIntoPed::Vfunc3() { return 0; }
 void* CEventPotentialWalkIntoPed::Vfunc10() { return field_20; }
 
 // 0x4b5fe0
-int CEventPotentialWalkIntoPed::Vfunc2() { return 28; }
+int CEventPotentialWalkIntoPed::GetEventPriority() { return 28; }
 
 // 0x4b5ff0
 CEventPotentialWalkIntoPed::~CEventPotentialWalkIntoPed() { if (field_20) field_20->RemoveReference(&field_20); }
 
 // 0x4b61a0
-bool CEventPotentialWalkIntoPed::Vfunc11(CEvent* p0) {
+bool CEventPotentialWalkIntoPed::TakesPriorityOver(CEvent* p0) {
     if (Func_4c5610(p0)) {
         return true;
     }
-    int r0 = p0->Vfunc2();
-    return Vfunc2() >= r0;
+    int r0 = p0->GetEventPriority();
+    return GetEventPriority() >= r0;
 }
 
 // 0x4b6250
-int CEventVehicleHitAndRun::Vfunc1() { return 14; }
+int CEventVehicleHitAndRun::GetEventType() { return 14; }
 
 // 0x4b6260
 int CEventVehicleHitAndRun::Vfunc3() { return 0; }
@@ -433,13 +433,13 @@ int CEventVehicleHitAndRun::Vfunc3() { return 0; }
 float CEventVehicleHitAndRun::Vfunc12() { return 100.0f; }
 
 // 0x4b62a0
-int CEventVehicleHitAndRun::Vfunc2() { return 14; }
+int CEventVehicleHitAndRun::GetEventPriority() { return 14; }
 
 // 0x4b62b0
 CEventVehicleHitAndRun::~CEventVehicleHitAndRun() { if (field_10) field_10->RemoveReference(&field_10); if (field_c) field_c->RemoveReference(&field_c); }
 
 // 0x4b63a0
-int CEventPedEnteredMyVehicle::Vfunc1() { return 17; }
+int CEventPedEnteredMyVehicle::GetEventType() { return 17; }
 
 // 0x4b63b0
 int CEventPedEnteredMyVehicle::Vfunc3() { return 0; }
@@ -451,7 +451,7 @@ void* CEventPedEnteredMyVehicle::Vfunc10() { return field_14; }
 float CEventPedEnteredMyVehicle::Vfunc12() { return 60.0f; }
 
 // 0x4b63e0
-int CEventPedEnteredMyVehicle::Vfunc2() { return 39; }
+int CEventPedEnteredMyVehicle::GetEventPriority() { return 39; }
 
 // 0x4b63f0
 CEventPedEnteredMyVehicle::~CEventPedEnteredMyVehicle() { if (field_14) field_14->RemoveReference(&field_14); if (field_18) field_18->RemoveReference(&field_18); }
@@ -460,31 +460,31 @@ CEventPedEnteredMyVehicle::~CEventPedEnteredMyVehicle() { if (field_14) field_14
 CEventRevived::CEventRevived() {}
 
 // 0x4b64d0
-int CEventRevived::Vfunc1() { return 18; }
+int CEventRevived::GetEventType() { return 18; }
 
 // 0x4b64e0
 int CEventRevived::Vfunc3() { return 0; }
 
 // 0x4b64f0
-int CEventRevived::Vfunc2() { return 74; }
+int CEventRevived::GetEventPriority() { return 74; }
 
 // 0x4b6500
 CEventRevived::~CEventRevived() {}
 
 // 0x4b65a0
-int CEventChatPartner::Vfunc1() { return 19; }
+int CEventChatPartner::GetEventType() { return 19; }
 
 // 0x4b65b0
 int CEventChatPartner::Vfunc3() { return 0; }
 
 // 0x4b65c0
-int CEventChatPartner::Vfunc2() { return 5; }
+int CEventChatPartner::GetEventPriority() { return 5; }
 
 // 0x4b65d0
 CEventChatPartner::~CEventChatPartner() { if (field_10) field_10->RemoveReference(&field_10); }
 
 // 0x4b66d0
-int CEventSexyPed::Vfunc1() { return 20; }
+int CEventSexyPed::GetEventType() { return 20; }
 
 // 0x4b66e0
 int CEventSexyPed::Vfunc3() { return 0; }
@@ -493,67 +493,67 @@ int CEventSexyPed::Vfunc3() { return 0; }
 void* CEventSexyPed::Vfunc10() { return field_14; }
 
 // 0x4b6700
-int CEventSexyPed::Vfunc2() { return 4; }
+int CEventSexyPed::GetEventPriority() { return 4; }
 
 // 0x4b6710
 CEventSexyPed::~CEventSexyPed() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b68e0
-int CEventSexyVehicle::Vfunc1() { return 21; }
+int CEventSexyVehicle::GetEventType() { return 21; }
 
 // 0x4b68f0
 int CEventSexyVehicle::Vfunc3() { return 0; }
 
 // 0x4b6900
-int CEventSexyVehicle::Vfunc2() { return 3; }
+int CEventSexyVehicle::GetEventPriority() { return 3; }
 
 // 0x4b6910
 CEventSexyVehicle::~CEventSexyVehicle() { if (field_c) field_c->RemoveReference(&field_c); }
 
 // 0x4b6a00
-int CEventPedToChase::Vfunc1() { return 25; }
+int CEventPedToChase::GetEventType() { return 25; }
 
 // 0x4b6a10
 int CEventPedToChase::Vfunc3() { return 0; }
 
 // 0x4b6a20
-int CEventPedToChase::Vfunc2() { return 1; }
+int CEventPedToChase::GetEventPriority() { return 1; }
 
 // 0x4b6a30
 CEventPedToChase::~CEventPedToChase() { if (field_c) field_c->RemoveReference(&field_c); }
 
 // 0x4b6b10
-int CEventPedToFlee::Vfunc1() { return 26; }
+int CEventPedToFlee::GetEventType() { return 26; }
 
 // 0x4b6b20
 int CEventPedToFlee::Vfunc3() { return 0; }
 
 // 0x4b6b30
-int CEventPedToFlee::Vfunc2() { return 2; }
+int CEventPedToFlee::GetEventPriority() { return 2; }
 
 // 0x4b6b40
 CEventPedToFlee::~CEventPedToFlee() { if (field_c) field_c->RemoveReference(&field_c); }
 
 // 0x4b6c40
-int CEventAttractor::Vfunc1() { return 27; }
+int CEventAttractor::GetEventType() { return 27; }
 
 // 0x4b6c50
 int CEventAttractor::Vfunc3() { return 0; }
 
 // 0x4b6c60
-int CEventAttractor::Vfunc2() { return 0; }
+int CEventAttractor::GetEventPriority() { return 0; }
 
 // 0x4b6c70
 CEventAttractor::~CEventAttractor() { if (field_18) field_18->RemoveReference(&field_18); }
 
 // 0x4b6f40
-int CEventVehicleToSteal::Vfunc1() { return 28; }
+int CEventVehicleToSteal::GetEventType() { return 28; }
 
 // 0x4b6f50
 int CEventVehicleToSteal::Vfunc3() { return 0; }
 
 // 0x4b6f60
-int CEventVehicleToSteal::Vfunc2() { return 7; }
+int CEventVehicleToSteal::GetEventPriority() { return 7; }
 
 // 0x4b6f70
 CEventVehicleToSteal::~CEventVehicleToSteal() { if (field_c) field_c->RemoveReference(&field_c); }
@@ -562,19 +562,19 @@ CEventVehicleToSteal::~CEventVehicleToSteal() { if (field_c) field_c->RemoveRefe
 CEventAcquaintancePed::~CEventAcquaintancePed() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b74e0
-int CEventVehicleThreat::Vfunc1() { return 30; }
+int CEventVehicleThreat::GetEventType() { return 30; }
 
 // 0x4b74f0
 int CEventVehicleThreat::Vfunc3() { return 0; }
 
 // 0x4b7500
-int CEventVehicleThreat::Vfunc2() { return 19; }
+int CEventVehicleThreat::GetEventPriority() { return 19; }
 
 // 0x4b7510
 CEventVehicleThreat::~CEventVehicleThreat() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b75c0
-int CEventKnockOffBike::Vfunc1() { return 8; }
+int CEventKnockOffBike::GetEventType() { return 8; }
 
 // 0x4b75d0
 int CEventKnockOffBike::Vfunc3() { return 0; }
@@ -583,7 +583,7 @@ int CEventKnockOffBike::Vfunc3() { return 0; }
 float CEventKnockOffBike::Vfunc12() { return 60.0f; }
 
 // 0x4b75f0
-int CEventKnockOffBike::Vfunc2() { return 70; }
+int CEventKnockOffBike::GetEventPriority() { return 70; }
 
 // 0x4b7760
 CEventKnockOffBike::~CEventKnockOffBike() { if (field_38) field_38->RemoveReference(&field_38); if (field_30) field_30->RemoveReference(&field_30); }
@@ -592,7 +592,7 @@ CEventKnockOffBike::~CEventKnockOffBike() { if (field_38) field_38->RemoveRefere
 bool CEventKnockOffBike::Vfunc7() { return true; }
 
 // 0x4b7fd0
-int CEventGunAimedAt::Vfunc1() { return 31; }
+int CEventGunAimedAt::GetEventType() { return 31; }
 
 // 0x4b7fe0
 int CEventGunAimedAt::Vfunc3() { return 0; }
@@ -601,13 +601,13 @@ int CEventGunAimedAt::Vfunc3() { return 0; }
 void* CEventGunAimedAt::Vfunc10() { return field_14; }
 
 // 0x4b8000
-int CEventGunAimedAt::Vfunc2() { return 50; }
+int CEventGunAimedAt::GetEventPriority() { return 50; }
 
 // 0x4b8010
 CEventGunAimedAt::~CEventGunAimedAt() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b8300
-int CEventScriptCommand::Vfunc1() { return 32; }
+int CEventScriptCommand::GetEventType() { return 32; }
 
 // 0x4b8310
 int CEventScriptCommand::Vfunc3() { return 0; }
@@ -619,40 +619,40 @@ CEventScriptCommand::~CEventScriptCommand() { delete field_10; }
 CEventInAir::CEventInAir() {}
 
 // 0x4b85c0
-int CEventInAir::Vfunc1() { return 33; }
+int CEventInAir::GetEventType() { return 33; }
 
 // 0x4b85d0
 int CEventInAir::Vfunc3() { return 0; }
 
 // 0x4b85e0
-int CEventInAir::Vfunc2() { return 61; }
+int CEventInAir::GetEventPriority() { return 61; }
 
 // 0x4b85f0
 CEventInAir::~CEventInAir() {}
 
 // 0x4b8660
-int CEventVehicleDied::Vfunc1() { return 35; }
+int CEventVehicleDied::GetEventType() { return 35; }
 
 // 0x4b8670
 int CEventVehicleDied::Vfunc3() { return 0; }
 
 // 0x4b8680
-int CEventVehicleDied::Vfunc2() { return 72; }
+int CEventVehicleDied::GetEventPriority() { return 72; }
 
 // 0x4b8690
 CEventVehicleDied::~CEventVehicleDied() { if (field_c) field_c->RemoveReference(&field_c); }
 
 // 0x4b87e0
-bool CEventLeaderEnteredCarAsDriver::Vfunc11(CEvent* other) { return true; }
+bool CEventLeaderEnteredCarAsDriver::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b8870
-bool CEventLeaderExitedCarAsDriver::Vfunc11(CEvent* other) { return true; }
+bool CEventLeaderExitedCarAsDriver::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b8940
-bool CEventLeaderQuitEnteringCarAsDriver::Vfunc11(CEvent* other) { return true; }
+bool CEventLeaderQuitEnteringCarAsDriver::TakesPriorityOver(CEvent* other) { return true; }
 
 // 0x4b8a40
-int CEventVehicleOnFire::Vfunc1() { return 79; }
+int CEventVehicleOnFire::GetEventType() { return 79; }
 
 // 0x4b8a50
 int CEventVehicleOnFire::Vfunc3() { return 0; }
@@ -661,7 +661,7 @@ int CEventVehicleOnFire::Vfunc3() { return 0; }
 float CEventVehicleOnFire::Vfunc12() { return 60.0f; }
 
 // 0x4b8a70
-int CEventVehicleOnFire::Vfunc2() { return 54; }
+int CEventVehicleOnFire::GetEventPriority() { return 54; }
 
 // 0x4b8a80
 CEventVehicleOnFire::~CEventVehicleOnFire() { if (field_14) field_14->RemoveReference(&field_14); }
@@ -670,7 +670,7 @@ CEventVehicleOnFire::~CEventVehicleOnFire() { if (field_14) field_14->RemoveRefe
 CEventHitByWaterCannon::CEventHitByWaterCannon(const Vec3& a, const Vec3& b) : field_c(a), field_18(b) {}
 
 // 0x4b8be0
-int CEventHitByWaterCannon::Vfunc1() { return 64; }
+int CEventHitByWaterCannon::GetEventType() { return 64; }
 
 // 0x4b8bf0
 int CEventHitByWaterCannon::Vfunc3() { return 0; }
@@ -679,7 +679,7 @@ int CEventHitByWaterCannon::Vfunc3() { return 0; }
 float CEventHitByWaterCannon::Vfunc12() { return 55.0f; }
 
 // 0x4b8c10
-int CEventHitByWaterCannon::Vfunc2() { return 64; }
+int CEventHitByWaterCannon::GetEventPriority() { return 64; }
 
 // 0x4b8c20
 CEventHitByWaterCannon::~CEventHitByWaterCannon() {}
@@ -688,34 +688,34 @@ CEventHitByWaterCannon::~CEventHitByWaterCannon() {}
 CEventInWater::CEventInWater(float f) : field_c(f) {}
 
 // 0x4b8ca0
-int CEventInWater::Vfunc1() { return 66; }
+int CEventInWater::GetEventType() { return 66; }
 
 // 0x4b8cb0
 int CEventInWater::Vfunc3() { return 0; }
 
 // 0x4b8cc0
-int CEventInWater::Vfunc2() { return 62; }
+int CEventInWater::GetEventPriority() { return 62; }
 
 // 0x4b8cd0
 CEventInWater::~CEventInWater() {}
 
 // 0x4b8d40
-bool CEventInWater::Vfunc11(CEvent* p0) {
-    if (p0->Vfunc1() != 8) {
-        if (p0->Vfunc1() != 9) {
-            int r0 = p0->Vfunc1();
+bool CEventInWater::TakesPriorityOver(CEvent* p0) {
+    if (p0->GetEventType() != 8) {
+        if (p0->GetEventType() != 9) {
+            int r0 = p0->GetEventType();
             if (r0 == 93 && field_c > 1.0f) {
                 return true;
             }
-            int r1 = p0->Vfunc2();
-            return Vfunc2() >= r1;
+            int r1 = p0->GetEventPriority();
+            return GetEventPriority() >= r1;
         }
     }
     return true;
 }
 
 // 0x4b8e10
-int CEventStuckInAir::Vfunc1() { return 93; }
+int CEventStuckInAir::GetEventType() { return 93; }
 
 // 0x4b8e20
 int CEventStuckInAir::Vfunc3() { return 0; }
@@ -727,13 +727,13 @@ bool CEventStuckInAir::Vfunc15() { return true; }
 CEventStuckInAir::~CEventStuckInAir() { if (field_c) field_c->RemoveReference(&field_c); }
 
 // 0x4b90e0
-int CEventCopCarBeingStolen::Vfunc1() { return 16; }
+int CEventCopCarBeingStolen::GetEventType() { return 16; }
 
 // 0x4b90f0
 int CEventCopCarBeingStolen::Vfunc3() { return 0; }
 
 // 0x4b9100
-int CEventCopCarBeingStolen::Vfunc2() { return 38; }
+int CEventCopCarBeingStolen::GetEventPriority() { return 38; }
 
 // 0x4b9110
 CEventCopCarBeingStolen::~CEventCopCarBeingStolen() { if (field_c) field_c->RemoveReference(&field_c); if (field_10) field_10->RemoveReference(&field_10); }
@@ -745,13 +745,13 @@ int CEventVehicleDamage::Vfunc3() { return 0; }
 float CEventVehicleDamage::Vfunc12() { return 55.0f; }
 
 // 0x4b92a0
-int CEventVehicleDamage::Vfunc2() { return 49; }
+int CEventVehicleDamage::GetEventPriority() { return 49; }
 
 // 0x4b92b0
 CEventVehicleDamage::~CEventVehicleDamage() { if (field_14) field_14->RemoveReference(&field_14); if (field_18) field_18->RemoveReference(&field_18); }
 
 // 0x4b9440
-int CEventSpecial::Vfunc1() { return 42; }
+int CEventSpecial::GetEventType() { return 42; }
 
 // 0x4b9450
 int CEventSpecial::Vfunc3() { return 0; }
@@ -760,10 +760,10 @@ int CEventSpecial::Vfunc3() { return 0; }
 bool CEventSpecial::Vfunc5(void* p) { return true; }
 
 // 0x4b9470
-int CEventSpecial::Vfunc2() { return 52; }
+int CEventSpecial::GetEventPriority() { return 52; }
 
 // 0x4b9500
-int CEventGotKnockedOverByCar::Vfunc1() { return 43; }
+int CEventGotKnockedOverByCar::GetEventType() { return 43; }
 
 // 0x4b9510
 int CEventGotKnockedOverByCar::Vfunc3() { return 0; }
@@ -772,19 +772,19 @@ int CEventGotKnockedOverByCar::Vfunc3() { return 0; }
 float CEventGotKnockedOverByCar::Vfunc12() { return 55.0f; }
 
 // 0x4b9530
-int CEventGotKnockedOverByCar::Vfunc2() { return 37; }
+int CEventGotKnockedOverByCar::GetEventPriority() { return 37; }
 
 // 0x4b9540
 CEventGotKnockedOverByCar::~CEventGotKnockedOverByCar() { if (field_14) field_14->RemoveReference(&field_14); }
 
 // 0x4b9660
-int CEventCarUpsideDown::Vfunc1() { return 45; }
+int CEventCarUpsideDown::GetEventType() { return 45; }
 
 // 0x4b9670
 int CEventCarUpsideDown::Vfunc3() { return 0; }
 
 // 0x4b9680
-int CEventCarUpsideDown::Vfunc2() { return 18; }
+int CEventCarUpsideDown::GetEventPriority() { return 18; }
 
 // 0x4b9690
 CEventCarUpsideDown::~CEventCarUpsideDown() { if (field_c) field_c->AddReference(&field_c); } // sic: adds a reference instead of removing it
@@ -798,13 +798,13 @@ CEventPotentialWalkIntoFire::CEventPotentialWalkIntoFire(const Vec3& v, float f,
 }
 
 // 0x4b9800
-int CEventPotentialWalkIntoFire::Vfunc1() { return 46; }
+int CEventPotentialWalkIntoFire::GetEventType() { return 46; }
 
 // 0x4b9810
 int CEventPotentialWalkIntoFire::Vfunc3() { return 0; }
 
 // 0x4b9820
-int CEventPotentialWalkIntoFire::Vfunc2() { return 31; }
+int CEventPotentialWalkIntoFire::GetEventPriority() { return 31; }
 
 // 0x4b9830
 CEventPotentialWalkIntoFire::~CEventPotentialWalkIntoFire() {}
@@ -813,19 +813,19 @@ CEventPotentialWalkIntoFire::~CEventPotentialWalkIntoFire() {}
 CEventFireNearby::CEventFireNearby(const Vec3& v) : field_14(v) {}
 
 // 0x4b9880
-int CEventFireNearby::Vfunc1() { return 59; }
+int CEventFireNearby::GetEventType() { return 59; }
 
 // 0x4b9890
 int CEventFireNearby::Vfunc3() { return 0; }
 
 // 0x4b98a0
-int CEventFireNearby::Vfunc2() { return 17; }
+int CEventFireNearby::GetEventPriority() { return 17; }
 
 // 0x4b98b0
 CEventFireNearby::~CEventFireNearby() {}
 
 // 0x4b9900
-bool CEventFireNearby::Vfunc11(CEvent* other) { return true; }
+bool CEventFireNearby::TakesPriorityOver(CEvent* other) { return true; }
 
 // Scalar deleting dtors. The exe has them after this row (0x4bd420-0x4bf690, row unit_4ba135),
 // but they come from the vtables this file emits (ctors and dtors here), so they are matched here.

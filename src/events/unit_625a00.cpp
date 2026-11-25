@@ -5,7 +5,7 @@
 #include "events/EventClasses.h"
 
 // 0x625ac0
-int CEventNewGangMember::Vfunc1() { return 90; }
+int CEventNewGangMember::GetEventType() { return 90; }
 
 // 0x625ad0
 int CEventNewGangMember::Vfunc3() { return 0; }
@@ -14,7 +14,7 @@ int CEventNewGangMember::Vfunc3() { return 0; }
 bool CEventNewGangMember::Vfunc5(void* p) { return true; }
 
 // 0x625ca0
-int CEventDontJoinPlayerGroup::Vfunc1() { return 94; }
+int CEventDontJoinPlayerGroup::GetEventType() { return 94; }
 
 // 0x625cb0
 int CEventDontJoinPlayerGroup::Vfunc3() { return 0; }
@@ -23,13 +23,13 @@ int CEventDontJoinPlayerGroup::Vfunc3() { return 0; }
 bool CEventDontJoinPlayerGroup::Vfunc5(void* p) { return true; }
 
 // 0x625df0
-int CEventPlayerCommandToGroupGather::Vfunc1() { return 76; }
+int CEventPlayerCommandToGroupGather::GetEventType() { return 76; }
 
 // 0x625e90
-int CEventNewGangMember::Vfunc2() { return 42; }
+int CEventNewGangMember::GetEventPriority() { return 42; }
 
 // 0x625ea0
-int CEventDontJoinPlayerGroup::Vfunc2() { return 43; }
+int CEventDontJoinPlayerGroup::GetEventPriority() { return 43; }
 
 // 0x625eb0
-int CEventPlayerCommandToGroupGather::Vfunc2() { return 45; }
+int CEventPlayerCommandToGroupGather::GetEventPriority() { return 45; }

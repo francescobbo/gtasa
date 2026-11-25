@@ -15,7 +15,7 @@ public:
 CTaskSimpleBeKickedOnGround::CTaskSimpleBeKickedOnGround() { field_8 = 0; field_c = 0; }
 
 // 0x63f850
-int CTaskSimpleBeKickedOnGround::Vfunc4() { return 1007; }
+int CTaskSimpleBeKickedOnGround::GetTaskType() { return 1007; }
 
 // 0x63f930
 CUnk_63f830* Func_63f930(int a0, CUnk_63f830* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }

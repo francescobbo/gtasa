@@ -7,7 +7,7 @@
 CTaskComplexWaitForBus::CTaskComplexWaitForBus() { field_c = 0; }
 
 // 0x654ca0
-int CTaskComplexWaitForBus::Vfunc4() { return 237; }
+int CTaskComplexWaitForBus::GetTaskType() { return 237; }
 
 // 0x654db0
 void* CTaskComplexWaitForBus::Vfunc10(void* p) { return field_8; }
