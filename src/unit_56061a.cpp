@@ -775,6 +775,28 @@ char CUnk_56061a::Func_560780() {
     return field_dd != 0;
 }
 
+extern char* gPlayerPeds_560c[];  // 0xc100d0 (0x190 per player: ped +0)
+extern unsigned char gPlayerIndex_560c; // 0xc100bc
+// the player's position (its vehicle's when in one)
+// 0x560ce0
+float* FindPlayerCoors_560ce0(float* out, int player) {
+    if (player < 0)
+        player = gPlayerIndex_560c;
+    char* p = gPlayerPeds_560c[player * 100];
+    if (!p) {
+        out[0] = out[1] = out[2] = 0;
+        return out;
+    }
+    char* e = p;
+    if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
+        e = *(char**)(p + 0x58c);
+    float* v = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+    out[0] = v[0];
+    out[1] = v[1];
+    out[2] = v[2];
+    return out;
+}
+
 // The vehicle of player i (current if < 0): ped (+0) whose flags +0x46c has 0x100 (in a vehicle)
 // give its +0x58c; with b set the record's +0xb0 is preferred. NULL otherwise. Names from behaviour
 // would need more evidence: placeholders.
@@ -1188,6 +1210,27 @@ void CPtrListDouble_567::Flush() {
     }
 }
 
+// quad tree node: rect (left, bottom?, right, top as used below) +0, item list +0x10, children +0x14,
+// level +0x24 (0: leaf)
+struct CQuadTreeSearch_568 {
+    float r[4];
+    void** items;                  // list nodes {item, next}
+    CQuadTreeSearch_568* child[4];
+    int level;
+    int FindSector(float* pos);
+    void ForAllMatching(float* pos, void (*cb)(float*, void*));
+};
+// child index containing pos, or -1 in a leaf
+// 0x568100
+int CQuadTreeSearch_568::FindSector(float* pos) {
+    if (level == 0)
+        return -1;
+    float midY = (float)((r[3] + r[1]) * 0.5);
+    if (pos[0] < (float)((r[2] + r[0]) * 0.5))
+        return midY <= pos[1] ? 0 : 2;
+    return pos[1] < midY ? 3 : 1;
+}
+
 // 0x568290
 bool CUnk_56061a::Func_568290(int a0) { return field_4[a0].free; }
 
@@ -1257,6 +1300,18 @@ bool CQuadTreeNode_568::InSector(const CRect_568& r, int sector) {
         return false;
     SectorRect_568(q, sector);
     return r.right >= q.left && r.left <= q.right && r.bottom >= q.top && r.top <= q.bottom;
+}
+
+// the callback for every item down the path of nodes containing pos
+// 0x5685e0
+void CQuadTreeSearch_568::ForAllMatching(float* pos, void (*cb)(float*, void*)) {
+    CQuadTreeSearch_568* n = this;
+    int s;
+    do {
+        for (void** l = n->items; l; l = (void**)l[1])
+            cb(pos, l[0]);
+        s = n->FindSector(pos);
+    } while (s != -1 && (n = n->child[s]) != 0);
 }
 
 // 0x5686f0
@@ -1403,6 +1458,33 @@ void Func_569200() {}
 
 // 0x569250
 void Func_569250() { Func_762b10(); Func_762be0(); Func_768040(); }
+
+struct CModelInfoT_56b {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual unsigned char* GetTimeInfo(); // +0x14
+};
+extern CModelInfoT_56b* gModelInfos_56b[]; // 0xb12818
+extern unsigned gCurrArea_56b;             // 0xbffbe4
+extern float gLodMultiplier_bfc538;        // 0xbfc538
+bool GetIsTimeInRange_56b(unsigned char on, unsigned char off); // 0x53aff0
+// an entity of this area (or area 13) visible now and within range of pos and its lod distance
+// 0x56b070
+bool IsEntityInRange_56b070(char* e, float* pos, float range) {
+    unsigned char area = e[0x2f];
+    if (area != gCurrArea_56b && area != 0xd)
+        return false;
+    CModelInfoT_56b* mi = gModelInfos_56b[*(short*)(e + 0x22)];
+    unsigned char* t = mi->GetTimeInfo();
+    if (t && !GetIsTimeInRange_56b(t[0], t[1]))
+        return false;
+    float* p = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
+    float dx = p[0] - pos[0], dy = p[1] - pos[1], dz = p[2] - pos[2];
+    float d = (float)sqrt(dz * dz + dx * dx + dy * dy);
+    float r = *(float*)(*(char**)((char*)gModelInfos_56b[*(short*)(e + 0x22)] + 0x14) + 0x24);
+    if (!(d <= r + range))
+        return false;
+    return d < *(float*)((char*)mi + 0x18) * gLodMultiplier_bfc538;
+}
 
 // 0x56bed0
 void Func_56bed0() {
@@ -2434,6 +2516,57 @@ bool Func_585b90(CUnk_56061a* p0, CUnk_56061a* p1) {
 }
 
 extern char g_lit_c2eb10[]; // 0xc2eb10
+extern unsigned short gNumLevelZones_c2eb08;  // 0xc2eb08
+extern char gLevelZones_c2eb20[][0x20];       // 0xc2eb20: shorts x1 y1 z1 x2 y2 z2, level +0xf
+// the map level (country / LS / SF / LV) of pos: the first level zone containing it, else zone 0's
+// 0x585c80
+char GetLevelFromPosition_585c80(float* pos) {
+    for (unsigned short i = 1; i < gNumLevelZones_c2eb08; i++) {
+        short* z = (short*)gLevelZones_c2eb20[i];
+        if ((float)z[0] <= pos[0] && pos[0] <= (float)z[3] && (float)z[1] <= pos[1] && pos[1] <= (float)z[4]
+            && (float)z[2] <= pos[2] && pos[2] <= (float)z[5])
+            return gLevelZones_c2eb20[i][0xf];
+    }
+    return gLevelZones_c2eb20[0][0xf];
+}
+
+extern unsigned short gNumNavigZones_c30934;  // 0xc30934
+extern char gNavigZones_c309a0[][0x20];       // 0xc309a0: shorts x1 y1 z1 x2 y2 z2 at +0x10, flag +0x1e
+// the smallest navigation zone containing pos (zone 0 if none); skipFlagged ignores flagged zones
+// 0x585d70
+char* FindSmallestZone_585d70(float* pos, char skipFlagged) {
+    short* z0 = (short*)(gNavigZones_c309a0[0] + 0x10);
+    unsigned best = z0[3] - z0[0] - z0[1] + z0[4];
+    char* res = gNavigZones_c309a0[0];
+    for (unsigned i = 1; i < gNumNavigZones_c30934; i++) {
+        char* r = gNavigZones_c309a0[i];
+        short* z = (short*)(r + 0x10);
+        if ((!skipFlagged || !r[0x1e]) && (float)z[0] <= pos[0] && pos[0] <= (float)z[3] && (float)z[1] <= pos[1]
+            && pos[1] <= (float)z[4] && (float)z[2] <= pos[2] && pos[2] <= (float)z[5]) {
+            unsigned size = z[4] - z[1] - z[0] + z[3];
+            if (size < best) {
+                res = r;
+                best = size;
+            }
+        }
+    }
+    return res;
+}
+extern char gZoneInfos_c2eff8[][0x11];         // 0xc2eff8
+// the zone info of pos (and the zone)
+// 0x585e90
+char* GetZoneInfo_585e90(float* pos, char** zone) {
+    char* z = FindSmallestZone_585d70(pos, 0);
+    if (z) {
+        if (zone)
+            *zone = z;
+        return gZoneInfos_c2eff8[*(unsigned short*)(z + 0x1c)];
+    }
+    if (zone)
+        *zone = gNavigZones_c309a0[0];
+    return gZoneInfos_c2eff8[0];
+}
+
 // 0x586120
 int Func_586120(unsigned short a0) { return (a0 << 5) + (int)g_lit_c2eb10; }
 
