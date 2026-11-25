@@ -676,7 +676,7 @@ void RemoveModel_408cd0(int id) {
 }
 
 extern char g_bd6f3e_409;  // 0xbd6f3e
-extern char g_95c93c_409;  // 0x95c93c: load state of anim block 0 (ped.ifp, id 0x63e7)
+// 0x95c93c = gStreamingInfo_408[7].loadState: used through the array (one name, no alias assumption)
 struct RwMemory_409 { void* start; unsigned length; };
 void* RwStreamInitialize_409(void* stream, int owns, int type, int access, void* data); // 0x821020 (RenderWare)
 int   RwStreamClose_409(void* s, void* data);              // 0x821630 (RenderWare)
@@ -772,7 +772,7 @@ int GetNextFileOnCd_4091c0(unsigned pos, bool onlyPriority) {
                             continue;
                         }
                     }
-                } else if ((unsigned)(id - 0x63e7) < 0xb4 && (g_bd6f3e_409 || g_95c93c_409 != 1)) {
+                } else if ((unsigned)(id - 0x63e7) < 0xb4 && (g_bd6f3e_409 || gStreamingInfo_408[7].loadState != 1)) {
                     s = nx;
                     continue;
                 }
@@ -1607,7 +1607,7 @@ struct CWanted_40c6 {                    // unit_57abf0.cpp (CUnk_56061a)
     int Func_57b100(); // 0x57b100 0 / 1 (level 3) / 2 (levels 4-6)
 };
 CWanted_40c6* FindPlayerWanted_40c6(int i); // 0x560f00
-extern char g_95ea0c_40c6, g_95eef8_40c6, g_95ea84_40c6, g_95ea70_40c6; // 0x95ea0c, 0x95eef8, 0x95ea84, 0x95ea70
+// 0x95ea0c / 0x95eef8 / 0x95ea84 / 0x95ea70 = gStreamingInfo_408[427 / 490 / 433 / 432].loadState (one name)
 extern char g_c0fee4_40c6;               // 0xc0fee4
 extern float g_c9bce8_40c6;              // 0xc9bce8
 extern short g_d0d064_40c6;              // 0xd0d064
@@ -1627,7 +1627,7 @@ void StreamWantedAndZoneModels_40c670() {
         RequestModel_40b6(0x11d, 2);
     } else {
         SetModelIsDeletable_40c6(0x1ab);
-        if (g_95ea0c_40c6 != 1)
+        if (gStreamingInfo_408[427].loadState != 1)
             SetModelIsDeletable_40c6(0x11d);
     }
     if (FindPlayerWanted_40c6(-1)->Func_57b0c0()) {
@@ -1635,7 +1635,7 @@ void StreamWantedAndZoneModels_40c670() {
         RequestModel_40b6(0x11e, 2);
     } else {
         SetModelIsDeletable_40c6(0x1ea);
-        if (g_95eef8_40c6 != 1)
+        if (gStreamingInfo_408[490].loadState != 1)
             SetModelIsDeletable_40c6(0x11e);
     }
     if (FindPlayerWanted_40c6(-1)->Func_57b0e0()) {
@@ -1645,7 +1645,7 @@ void StreamWantedAndZoneModels_40c670() {
     } else {
         SetModelIsDeletable_40c6(0x1b1);
         SetModelIsDeletable_40c6(0x1b0);
-        if (g_95ea84_40c6 != 1 && g_95ea70_40c6 != 1)
+        if (gStreamingInfo_408[433].loadState != 1 && gStreamingInfo_408[432].loadState != 1)
             SetModelIsDeletable_40c6(0x11f);
     }
     if (FindPlayerWanted_40c6(-1)->Func_57b100() > 0) {
@@ -1926,7 +1926,7 @@ void RequestModelStream_40dd60(int ch) {
         } else if ((unsigned)(id - 0x63e7) > 0xb3) {
             if (haveCar && size >= 0xc9)
                 break;
-        } else if (g_bd6f3e_409 || g_95c93c_409 != 1)
+        } else if (g_bd6f3e_409 || gStreamingInfo_408[7].loadState != 1)
             break;
         gChannels_95c650[ch].offsets[n] = total;
         gChannels_95c650[ch].modelIds[n] = id;

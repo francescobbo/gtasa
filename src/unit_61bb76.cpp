@@ -1637,7 +1637,8 @@ CDecision_5dcab0::CDecision_5dcab0() {
 struct CPedPool_6208d0 { char* objects; unsigned char* flags; int size; };
 extern CPedPool_6208d0* gPedPool_c018a8; // 0xc018a8
 struct CGroup_6208d0 { void Func_612d90(int a); char data[0x2d4]; }; // 0x612d90
-extern CGroup_6208d0 gGroups_c967b0[8];   // 0xc967b0
+extern char gPedGroups_c96780_620[8][0x2d4]; // 0xc96780: the 8 ped groups; ours is the part at +0x30 (0xc967b0). Declared
+                                              // from the array start so it ends at 0xc97e20, not past g_c97e28
 extern unsigned char gGroupUsed_c96768[8]; // 0xc96768
 // whether the ped's decision maker (-1: the ped default, -2: default 2) has a response for
 // any of the events
@@ -1725,8 +1726,8 @@ void CDecisionMakers_5dcab0::Remove(int i) {
         }
     } else {
         for (int k = 0; k < 8; k++)
-            if (gGroupUsed_c96768[k] && *(int*)(gGroups_c967b0[k].data + 0x298) == i)
-                gGroups_c967b0[k].Func_612d90(-1);
+            if (gGroupUsed_c96768[k] && *(int*)(((CGroup_6208d0*)(gPedGroups_c96780_620[k] + 0x30))->data + 0x298) == i)
+                ((CGroup_6208d0*)(gPedGroups_c96780_620[k] + 0x30))->Func_612d90(-1);
     }
     g_c97e64[i] = 0;
     g_c97e28[i] = 0;
