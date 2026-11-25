@@ -1,0 +1,30 @@
+# Runtime bug classes in behavioural code (and the tool that catches each)
+
+Matching functions are byte-identical, so they can't be wrong. Everything below comes from
+*behavioural* (non-matching) code, which compiles and links fine but misbehaves at runtime.
+`./match` and `relocs.py` only check matched functions; these bugs need the other checks.
+Each was hit at least once while bringing up our exe (2026-11-24/25).
+
+| Bug class | Symptom | Caught by |
+|---|---|---|
+| **Integer instead of a symbol**: `Func(0xac12d0)`, `*(double*)0x8b0130` | reads/writes the original's address, which in our exe holds something else (pinned data excepted) | `./match` reports `LITERAL` (matched functions only); grep `\)\s*0x[0-9a-f]{6}` |
+| **One function, several declarations with different signatures** (`char` definition, `int` caller; missing `this`; cdecl vs thiscall; argument count) | garbage upper bits, unbalanced stack, wrong object | `tools/declcheck.py` (exit 0 = clean) |
+| **Wrong `ret n` / calling convention**, especially for functions only called through a vtable (declcheck can't see those): e.g. 0x494140 missing its unused argument | caller's callee-saved registers (ESI…) clobbered, crash far away | `tools/abicheck.py` (FATAL) |
+| **Vtable slot not declared** in our class → compiler puts `_purecall` / the base's function there | silent `_purecall` abort, or the base behaviour instead of the override | `tools/vtcheck.py` (0 fatal required) |
+| **Placeholder struct smaller than the object** (e.g. `struct CRGBA_46d { void Set(...); }` = 1 byte, used as a stack temporary while the real ctor writes 4) | stack corruption: a caller's saved EBP / locals overwritten (`0x00ff80ff` garbage) | `tools/sizecheck.py` |
+| **Local array smaller than the original's** / loop one past the end (0x4dd630 wrote `list[12]` of 12) | stack corruption | `tools/abicheck.py` (buffer WARN, review by hand) |
+| **Two names for overlapping pinned data in one function** (array + separately named element): the compiler assumes no alias and reorders (InitStats wrote max health before the `rep stos` clear) | values silently 0 / stale | `tools/aliascheck.py` (WRITE) |
+| **Data declared with the wrong size/extent** (an array declared longer than the original's, clear loop one entry too far) | neighbouring globals wiped | `tools/aliascheck.py` (shows as overlap), asm |
+| **Tool resolution bugs**: multi-declarator `extern T a, b, c; // 0xA 0xB 0xC` used to give the last name the first address (109 lines); one-line structs with several methods; overloads with two addresses | variables silently linked to the wrong global; name-only stubs `MISSING 0x0` | fixed in `tools/relocs.py`; keep **one declaration per line** with its own `// 0x` |
+| **Skipped static initializers** | zero globals: black HUD colours, NULL ped groups, missing vtables | `SKIPPED_INITS` in the run log; write the `??__E` |
+| **Races with game threads** (CdStream, audio) | ~1 run in 4 hangs | timed waits / `volatile` as in the original |
+| **Stale-pointer writes** (a stack object registered somewhere and written after return) | corruption with no direct call | `GTA_WATCH` write watch, `GTA_POLL` |
+
+## Debugging a crash in our exe (what worked)
+
+1. `./next` log: `CRASH` with registers, or `MISSING`, or `HANG`; `GTA_DUMP=<addrs>` dumps dwords on any stop.
+2. Map our-exe addresses with `build/exe/gta-sa-decomp.map` (data is relocated: our addresses ≠ original's).
+3. Garbage values that look like packed data (colour, two shorts) usually mean a struct/array overrun.
+4. Record `ebp`/`[ebp]` into globals (no new locals, so the layout stays) to bisect where a saved
+   frame pointer changes; checks that change the stack layout can make the bug vanish.
+5. Run the static checks above first: every crash in the session was one of these classes.

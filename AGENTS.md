@@ -18,12 +18,13 @@ The exe is not in the repo. Tools read `~/Projects/gta-sa/gta-sa.exe` (override:
 | `next` | `./next` – build **our own exe** (src/ + stubs for every unwritten function + the original's data), run it in the game folder, report the first missing function with its call stack. See `docs/exe-build.md`. |
 | `cl` | MSVC 16.00.40219.01 + Windows SDK 7.1 under Wine. Paths must be `Z:\...`. |
 | `tools/` | `lowhang/` (bulk generators for small functions, see its README; data in `build/lowhang/`), `match.py`, `relocs.py` (checks every relocation in matched functions points at the original's target), `declcheck.py` (every name our code uses for one address has the definition's signature: return width/signedness, arguments, calling convention, data types), `vtcheck.py` (every vtable our objects emit vs the original's, slot by slot: `_purecall` or another function where the original has a real one = exit 1), `abicheck.py` (non-matching functions vs the original: other `ret`/`ret N` = FATAL, smaller stack frame / local buffer, `this` (ecx) use; `build/parallel/abicheck.txt`), `sizecheck.py` (structs with addressed methods smaller than the original's methods touch, used by value: stack/member overruns; `build/parallel/sizecheck.txt`), `aliascheck.py` (functions using two names for overlapping pinned data, which the compiler assumes don't alias: write vs write/clear = WRITE; `build/parallel/aliascheck.txt`), `permute.py` (random source permuter for one function), `classmap.py` (RTTI → `build/classes.tsv`), `unitmap.py`, `libscan.py`, `ghidra/*.java`, `trace/run.py` (coverage trace of the original exe: which functions run, in order, ours or not; see `docs/exe-build.md`). |
-| `docs/` | `matching-patterns.md` (**read when stuck**), `binary-facts.md` (what's where and why we believe it), `roadmap.md`, `setup.md`, `audio-formats.md`, `exe-build.md`. |
+| `docs/` | `matching-patterns.md` (**read when stuck**), `runtime-bugs.md` (**read before debugging the exe**: bug classes and the check for each), `binary-facts.md` (what's where and why we believe it), `exe-build.md` (our exe: build, shims, milestones, tracer), `roadmap.md`, `setup.md`, `audio-formats.md`, `bringup/` (notes and work lists from the parallel bring-up). |
+| `handoff.md` | Where the work stands and what to do next. **Read first.** |
 | `build/` | Generated: `.obj`s, `functions.tsv`, `classes.tsv`, `libcmt_hits.txt`. Safe to delete (see `docs/setup.md` to regenerate). |
 | `msvc/`, `prefix/`, `ghidra/` | Toolchain, Wine prefix, Ghidra project. Not in git, don't edit. |
 
-Address space at a glance: game code `0x401000–0x77d704` (ends with `WinMain` `0x77ce70`), then platform layer, D3DX, libpng/zlib,
-QuickTime glue, CRT (`0x85325f–`), EH funclets (`0x883308–`). Only game code is decompiled;
+Address space at a glance: game code `0x401000–0x77d704` (ends with `WinMain` `0x77ce70`), then RenderWare 3.6,
+D3DX, libpng/zlib, QuickTime glue, CRT (`0x85325f–`), EH funclets (`0x883308–`). Only game code is decompiled;
 details in `docs/binary-facts.md`.
 
 ## Working on a unit
@@ -50,6 +51,8 @@ details in `docs/binary-facts.md`.
    another name with another signature links fine by address, but e.g. a `char` definition called
    through an `int` declaration reads garbage upper bits. Exit 0 = no dangerous difference; fix the
    wrong side from the original's code (callers' use of `eax`/`al`, `movzx`/`movsx`, `ret n`).
+   For code that runs in our exe also: `vtcheck.py`, `abicheck.py`, `sizecheck.py --cached`,
+   `aliascheck.py` (see `docs/runtime-bugs.md`). Declare one global/function per line, each with its own `// 0x`.
 6. Update the unit's row in `units.txt`; add general new patterns to `docs/matching-patterns.md`
    and new facts to `docs/binary-facts.md`.
 
@@ -68,9 +71,26 @@ details in `docs/binary-facts.md`.
 - Unidiomatic code that only exists to match gets a comment saying so; original bugs get `// sic`.
 - Don't reconstruct library code (CRT, D3DX, libpng, QuickTime glue): it gets linked.
 
+## Bringing up our exe (the current main track)
+
+The goal is our own exe running the original game path ("until CJ rides a BMX"). Loop:
+`GTA_AUTOKEYS="wait:8000,enter,wait:1500,enter" ./next --timeout 240` → read the stop (`MISSING`,
+`CRASH`, `HANG`, milestones `FIRST_FRAME`/`FIRST_PRESENT`) → write the function / fix the bug → repeat.
+- What the original runs, in order: `build/trace/coverage.tsv` (`python3 -I tools/trace/run.py`). Write
+  functions in first-hit order; Ghidra drafts: `./decomp` (or pre-generate into `build/drafts/`).
+- Behavioural code is fine while bringing up; it must be faithful to the asm (no shortcuts that change
+  behaviour; unwritten branches call `gta_missing_at(<asm addr>)`). Unneeded subsystems can be SHIMmed in
+  `tools/exe/build.py` (listed, logged), never stubbed in `src/`.
+- Script commands: the interpreter is lazy (each dispatcher keeps the original case labels); decode which
+  opcodes a path needs with `tools/scm/` instead of discovering them one run at a time.
+- Only one agent runs the game at a time (window, Wine prefix, `build/exe` are shared).
+
 ## Working in parallel
 
 - One owner per file. Shared headers have a single owner at a time; others read only.
 - Stage explicit paths (`git add <files>`), never `git add -A`, while others work in the tree.
 - Agents don't commit unless told; report results instead.
 - Scratch files go in a per-agent subfolder of the scratchpad (it is shared).
+- Ownership by address range (`build/claims.txt`), a shared brief (`docs/bringup/brief.md`) and one
+  integrator who alone builds/runs the exe worked well for 5–8 agents. Use the Edit tool in shared files
+  (no read-modify-write of whole files), and run the full checks before reporting.
