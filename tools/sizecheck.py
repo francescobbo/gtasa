@@ -15,6 +15,8 @@ Per struct:
            (ecx at entry, followed through register copies; W = some access is a write)
   by value a use of the name that isn't a pointer/reference/scope (first hit file:line listed)
 TOO SMALL (exit 1) = by value and ours < needed (writes). `reads` = only reads go past ours.
+`member` = the use is a member (`// +0x..`): fine if a pad after it covers the rest and the encloser
+is pointer-only; `new` = heap (CTask/CEvent pool news ignore the size). Only the first use is classified.
 Methods: annotated definitions (`// 0x…` above `X::f`) and `// 0x…` comments on member
 declarations inside the struct body. Not covered: `new`/pool sizes and caller stack slots.
 """
@@ -255,12 +257,16 @@ def main():
         bv = by_value(q, scope)
         ms = min((hits[a] for a in addrs if a in hits), default=None)
         kind = "TOO SMALL" if bv and wneed > ours else "reads" if bv else "ptr-only"
+        if kind == "TOO SMALL":  # the first by-value use decides how bad: a member's room is the encloser's
+            use = texts[bv[0]].splitlines()[bv[1] - 1]
+            kind = "member" if re.search(r"//\s*\+0x", use) else "new" if re.search(r"\bnew\s+" + q.split("::")[-1] + r"\b", use) else kind
         owner = file_owner.get(f, "shared header" if "/include/" in f else "?")
         out.append((ms if ms is not None else 10 ** 9, kind, q, f, ln, ours, need, wneed, addrs, bv, owner))
-    out.sort(key=lambda r: (r[1] != "TOO SMALL", r[1] != "reads", r[0]))
+    order = ["TOO SMALL", "member", "new", "reads", "ptr-only"]
+    out.sort(key=lambda r: (order.index(r[1]), r[0]))
     c = collections.Counter(r[1] for r in out)
     lines = [f"# sizecheck: {len(rows)} structs with addressed methods, {len(sizes)} sized; "
-             f"TOO SMALL {c['TOO SMALL']}, reads-only {c['reads']}, pointer-only {c['ptr-only']}"]
+             f"TOO SMALL {c['TOO SMALL']}, member {c['member']}, new {c['new']}, reads-only {c['reads']}, pointer-only {c['ptr-only']}"]
     for ms, kind, q, f, ln, ours, need, wneed, addrs, bv, owner in out:
         hit = f"{ms} ms" if ms < 10 ** 9 else "not hit"
         use = f"{os.path.relpath(bv[0], ROOT)}:{bv[1]}" if bv else "-"
