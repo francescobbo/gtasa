@@ -79,6 +79,75 @@ int  Func_637460();                                    // 0x637460 (unit_627771.
 extern void* gp_ca3da8;   // 0xca3da8
 extern float gField_94cc04; // 0x94cc04, an angle in degrees (times pi/360, then tan)
 
+struct CColModel_548 {
+    CColModel_548(); // 0x41a8c0
+    char b[0x30];
+};
+struct CModelInfo_548 {
+    void SetColModel(void* col, bool owns); // 0x4cebb0
+};
+struct CColPool_548 { char* objects; unsigned char* flags; };
+extern CColPool_548* gColPool_548;            // 0x9e055c
+extern char* gModelInfos_548[20000];           // 0xb12818
+struct CModelVirt_548 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual char GetModelType(); };
+unsigned HashKeyUpper(const char* s);          // 0x54d090
+void* ColModelNew_548(size_t size);            // 0x41a9b0
+char* GetModelInfoInRange_548(const char* name, int minId, int maxId); // 0x4cfa80
+void LoadColV1_548(const char* buf, void* col, const char* name);              // 0x547620
+void LoadColV2_548(const char* buf, int size, void* col, const char* name);    // 0x547e90
+void LoadColV3_548(const char* buf, int size, void* col, const char* name);    // 0x547ca0
+void LoadColV4_548(const char* buf, int size, void* col, const char* name);    // 0x547ab0
+bool SetProcObjFlag_548(char* mi);                                             // 0x5f7390
+// a streamed .col (after the first time): each entry reloads the col model of its model (found by
+// id, else by name within the slot's id range)
+// 0x5483f0
+bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
+    char* mi = 0;
+    while (size > 8) {
+        const int* h = (const int*)buf;
+        int ver;
+        if (h[0] == 0x4c4c4f43) ver = 0;
+        else if (h[0] == 0x324c4f43) ver = 1;
+        else if (h[0] == 0x334c4f43) ver = 2;
+        else if (h[0] == 0x344c4f43) ver = 3;
+        else break;
+        int len = h[1];
+        char name[0x18];
+        memcpy(name, buf + 8, 0x18);
+        unsigned id = *(const unsigned short*)(buf + 0x1e);
+        const char* body = buf + 0x20;
+        if (id < 20000)
+            mi = gModelInfos_548[id];
+        if (!mi || *(unsigned*)(mi + 4) != HashKeyUpper(name)) {
+            char* d = (gColPool_548->flags[slot] & 0x80) ? 0 : gColPool_548->objects + slot * 0x2c;
+            mi = GetModelInfoInRange_548(name, *(short*)(d + 0x22), *(short*)(d + 0x24));
+        }
+        if (mi && (mi[0x12] & 0x80)) {
+            char* col = *(char**)(mi + 0x14);
+            if (!col) {
+                CColModel_548* n = (CColModel_548*)ColModelNew_548(0x30);
+                if (n)
+                    n->CColModel_548::CColModel_548();
+                col = (char*)n;
+                ((CModelInfo_548*)mi)->SetColModel(col, true);
+            }
+            switch (ver) {
+            case 0: LoadColV1_548(body, col, name); break;
+            case 1: LoadColV2_548(body, len - 0x18, col, name); break;
+            case 2: LoadColV3_548(body, len - 0x18, col, name); break;
+            case 3: LoadColV4_548(body, len - 0x18, col, name); break;
+            }
+            col[0x28] = (char)slot;
+            if (((CModelVirt_548*)mi)->GetModelType() == 1)
+                SetProcObjFlag_548(mi);
+        }
+        buf += len + 8;
+        size -= len + 8;
+    }
+    return true;
+}
+
 // Current directory with a trailing backslash.
 // noinline: the original calls it from 0x54b8c0, so it probably sits in another object of this range.
 // 0x548680 target: ?Func_548680@@YAXXZ

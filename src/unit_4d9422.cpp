@@ -233,6 +233,15 @@ CAnimBlock_4dd* FindAnimBlock_4dda70(const char* name) {
     return 0;
 }
 
+// anim block index by name (-1 if none)
+// 0x4ddac0
+int GetAnimBlockIndex_4ddac0(const char* name) {
+    CAnimBlock_4dd* b = FindAnimBlock_4dda70(name);
+    if (!b)
+        return -1;
+    return (int)(b - gAnimBlocks_bd4b90);
+}
+
 // group descriptor whose block name is name (0x76 if none)
 // 0x4ddaf0
 int FindAnimGroup_4ddaf0(const char* block) {

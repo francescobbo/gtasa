@@ -101,3 +101,39 @@ char* LoadLine(FILE* f) {
         p++;
     return p;
 }
+
+// Collision data (0x30 header + volumes): counts +0 spheres, +2 boxes, +4 faces, +6 lines, flags +7
+// (4: has shadow mesh), arrays +8 spheres, +0xc boxes, +0x10 lines, +0x14 vertices, +0x18 faces,
+// +0x1c planes, +0x20 shadow faces, +0x24 shadow vertices, +0x28 shadow vertex array,
+// +0x2c shadow faces array. Fields by offset.
+struct CColData_547 {
+    unsigned CountShadowVertices();
+    short numSpheres, numBoxes, numFaces;
+    unsigned char numLines, flags;
+    char* spheres;
+    char* boxes;
+    char* lines;
+    char* vertices;
+    char* faces;
+    void* planes;
+    int   numShadowFaces;
+    int   numShadowVertices;
+    char* shadowVertices;
+    unsigned short* shadowFaces;
+};
+// number of shadow vertices: the largest index in the shadow faces, plus one
+// 0x5475b0
+unsigned CColData_547::CountShadowVertices() {
+    int n = numShadowFaces;
+    unsigned m = 0;
+    if (!n)
+        return 0;
+    const unsigned short* f = shadowFaces;
+    for (; n > 0; n--, f += 4) {
+        if (m < f[0]) m = f[0];
+        if (m < f[1]) m = f[1];
+        if (m < f[2]) m = f[2];
+    }
+    return m + 1;
+}
+

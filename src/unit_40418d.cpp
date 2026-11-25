@@ -72,6 +72,89 @@ int FindIplSlot_404ba0(const char* name) {
     return -1;
 }
 
+bool ColAccelIsCached_404(); // 0x5cd100
+void RequestModel_408b00(int id, int flags); // 0x408b00
+void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+struct CIplDefCopy_404 { int d[13]; };
+CIplDefCopy_404* GetCachedIplDef_5cd520(CIplDefCopy_404* out, int slot); // 0x5cd520
+struct CQuadTreeNode_404 {
+    void AddItem(void* item, const void* rect); // 0x5688b0
+};
+extern CQuadTreeNode_404* gIplQuadTree_404;  // 0x95bbb8
+extern void** gIplEntityEnd_95bb0c;          // 0x95bb0c: where the streamed IPLs append entities
+// the binary <name>_streamN IPLs of a text IPL: given its lod array and interior flag, then loaded
+// now (or their bounds taken from the cache and put in the quad tree); returns how many entities
+// were appended after end
+// 0x404f00
+int SetupRelatedIpls_404f00(const char* file, int lodArray, void** end) {
+    bool interior = false;
+    const char* base = strrchr(file, '\\');
+    if (!base)
+        return 0;
+    const char* dot = strchr(base, '.');
+    if (!dot)
+        return 0;
+    char name[32];
+    int n = 0;
+    while (++base != dot)
+        name[n++] = *base;
+    name[n] = 0;
+    static const char* const interiors[] = {"gen_int1", "gen_int2", "gen_int3", "gen_int4", "gen_int5",
+                                            "gen_intb", "savehous", "stadint", "int_la", "int_sf",
+                                            "int_veg", "int_cont", "levelmap"};
+    for (int i = 0; i < 13; i++)
+        if (!_stricmp(name, interiors[i])) {
+            interior = true;
+            break;
+        }
+    strcpy(name + n, "_stream");
+    gIplEntityEnd_95bb0c = end;
+    CIplPool_405a00* p = gIplPool_95bbbc_404;
+    if (!ColAccelIsCached_404()) {
+        for (int i = 0; i < p->size; i++) {
+            if (gIplPool_95bbbc_404->flags[i].free || !&gIplPool_95bbbc_404->objects[i])
+                continue;
+            CIplDef_405* d = &gIplPool_95bbbc_404->objects[i];
+            if (!_strnicmp(name, d->name, strlen(name))) {
+                d->field_2a = (short)lodArray;
+                d->field_2c = interior;
+                d->field_2f = 0;
+                RequestModel_408b00(i + 0x62a7, 8);
+            }
+            p = gIplPool_95bbbc_404;
+        }
+        LoadAllRequestedModels_40fc00(false);
+    } else {
+        for (int i = 0; i < p->size; i++) {
+            if (p->flags[i].free || !&p->objects[i])
+                continue;
+            CIplDef_405* d = &p->objects[i];
+            if (!_strnicmp(name, d->name, strlen(name))) {
+                CIplDefCopy_404 c;
+                *(CIplDefCopy_404*)d = *GetCachedIplDef_5cd520(&c, i);
+                d->field_2a = (short)lodArray;
+                d->field_2c = interior;
+                *((char*)d + 0x2d) = 0;
+                gIplQuadTree_404->AddItem(d, d);
+            }
+            p = gIplPool_95bbbc_404;
+        }
+    }
+    int added = (int)(gIplEntityEnd_95bb0c - end);
+    gIplEntityEnd_95bb0c = 0;
+    return added;
+}
+
+void RemoveModel_408cd0(int id); // 0x408cd0
+// unloads the streamed IPLs that use this lod array (they are loaded again when needed)
+// 0x405210
+void RemoveRelatedIpls_405210(int lodArray) {
+    for (int i = 0; i < gIplPool_95bbbc_404->size; i++)
+        if (!gIplPool_95bbbc_404->flags[i].free && &gIplPool_95bbbc_404->objects[i] &&
+            gIplPool_95bbbc_404->objects[i].field_2a == lodArray)
+            RemoveModel_408cd0(i + 0x62a7);
+}
+
 // 0x405a00
 CIplPool_405a00::CIplPool_405a00(int n, const char*) {
     objects = (CIplDef_405*)operator new[](n * 0x34);
@@ -143,6 +226,31 @@ void Func_405f90() {
 // GetFileSize of the handle in slot 0.
 // 0x4063e0
 DWORD GetFileSizeSlot0() { return GetFileSize(g_fileHandles[0], NULL); }
+
+// channel status: 0xff busy, 0xfa queued, else the last read status (cleared), 0 when idle
+// 0x406460
+unsigned CdStreamGetStatus_406460(int ch) {
+    CStreamChannel* c = &gp_95bbf4[ch];
+    if (!gField_95bbdc) {
+        if (gField_95bbe0)
+            return WaitForSingleObjectEx(c->hFile, 0, TRUE) ? 0xff : 0;
+        return 0;
+    }
+    if (c->busy)
+        return 0xff;
+    if (c->count)
+        return 0xfa;
+    if (c->status) {
+        unsigned s = c->status;
+        c->status = 0;
+        return s;
+    }
+    return 0;
+}
+
+extern unsigned g_95c490_406; // 0x95c490: sector after the last read
+// 0x4064d0
+unsigned CdStreamGetLastPosn_4064d0() { return g_95c490_406; }
 
 // waits for the channel's read; returns its status (0 ok, 0xfe error)
 // 0x4064e0
@@ -437,6 +545,98 @@ int AddImageToList_4077f0(const char* name, bool notPlayer) {
     return 0;
 }
 
+// Streaming channels (2 x 0x98 at 0x95c650): model ids, buffer offsets (sectors), state (0 idle,
+// 1 reading, 2 large file second half pending, 3 read error), a counter, read sector / size, retries
+// and the error status.
+struct CStreamingChannel_40 {
+    int modelIds[16];
+    int offsets[16];
+    int state;
+    int counter;
+    int sector;
+    int size;
+    int retries;
+    int status;
+};
+extern CStreamingChannel_40 gChannels_95c650[2]; // 0x95c650
+extern char* gStreamingBuffers_95c890[2];        // 0x95c890
+extern char  gLoadingBigModel_95c4cc;            // 0x95c4cc
+extern int   gChannelError_95c780;               // 0x95c780
+int  ReadSectors(int ch, void* buf, unsigned pos, int count); // 0x406af0
+unsigned CdStreamGetStatus_406460(int ch);       // 0x406460
+bool ProcessLoadingChannel_40f330(int ch);       // 0x40f330
+void Func_552b40();                              // 0x552b40
+void Func_59cbe0();                              // 0x59cbe0
+void Func_59cbf0();                              // 0x59cbf0
+void ShowMessage_58cfd0(const char* key, int a, int b); // 0x58cfd0
+// a read failed: shows CDERROR and retries the channel until it loads
+// 0x4078c0
+void RetryLoadFile_4078c0(int ch) {
+    Func_552b40();
+    if (gChannelError_95c780 != -1) {
+        Func_59cbe0();
+        CStreamingChannel_40& c = gChannels_95c650[ch];
+        while (gChannelError_95c780 != -1) {
+            ShowMessage_58cfd0("CDERROR", 1, 0);
+            switch (c.state) {
+            case 0:
+                goto retry;
+            case 1:
+                if (ProcessLoadingChannel_40f330(ch)) {
+                    if (c.state == 2)
+                        ProcessLoadingChannel_40f330(ch);
+                    gChannelError_95c780 = -1;
+                }
+                break;
+            case 3: {
+                c.retries++;
+                unsigned st = CdStreamGetStatus_406460(ch);
+                if (st == 0xff) {
+                    if (CdStreamGetStatus_406460(ch) == 0xff)
+                        break;
+                } else if (st == 0xfa)
+                    break;
+            retry:
+                ReadSectors(ch, gStreamingBuffers_95c890[ch], c.sector, c.size);
+                c.state = 1;
+                c.counter = -600;
+                break;
+            }
+            }
+        }
+    }
+    Func_59cbf0();
+}
+
+extern CStreamingInfo_407* gStreamingInfoBase_9dd090; // 0x9dd090
+extern CStreamingInfo_407* gRequestedListHead_407;   // 0x95c840
+extern CStreamingInfo_407* gRequestedListTail_407;   // 0x95c83c
+struct CModelVirt_407 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
+    virtual int GetAnimFileIndex(); };
+extern CModelVirt_407* gModelInfos_407[20000]; // 0xb12818
+static CStreamingInfo_407* NextInList_407(CStreamingInfo_407* s) {
+    return s->next == -1 ? 0 : &gStreamingInfoBase_9dd090[s->next];
+}
+// does a requested (or channel-loading) model use this anim block?
+// 0x407d70
+bool IsAnimBlockUsed_407d70(int block) {
+    for (CStreamingInfo_407* s = NextInList_407(gRequestedListHead_407); s != gRequestedListTail_407;
+         s = NextInList_407(s)) {
+        int id = (int)(s - gStreamingInfoBase_9dd090);
+        if (id < 20000 && gModelInfos_407[id]->GetAnimFileIndex() == block)
+            return true;
+    }
+    for (int i = 0; i < 16; i++)
+        for (int ch = 0; ch < 2; ch++) {
+            int id = gChannels_95c650[ch].modelIds[i];
+            if (id != -1 && id < 20000 && gModelInfos_407[id]->GetAnimFileIndex() == block)
+                return true;
+        }
+    return false;
+}
+
 // 0x407e80
 void Func_407e80() {}
 
@@ -545,6 +745,486 @@ void RequestModel_408b00(int id, int flags) {
     s.loadState = 2;
 }
 
+struct CModelVirt2_408 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
+    virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7();
+    virtual void DeleteRwObject(); }; // slots 4 (+0x10), 8 (+0x20)
+extern int  gNumPedModels_95c79c;     // 0x95c79c
+extern int  gPedModelSlots_95c7e8[8]; // 0x95c7e8
+extern int  gMemoryUsed_95c898;       // 0x95c898
+void RemoveCarModel_4083f0(int id);   // 0x4083f0
+void RemoveTxd_7664d0(int slot);      // 0x7664d0
+void RemoveCol_41b4c0(int slot);      // 0x41b4c0
+void RemoveIpl_404c00(int slot);      // 0x404c00
+void RemoveNodes_4509e0(int area);    // 0x4509e0
+void RemoveAnimBlock_4de0d0(int block); // 0x4de0d0
+void RemoveScript_4760e0(int script); // 0x4760e0
+void Func_761230();                   // 0x761230
+// unloads a model id (whatever it is), takes it off the lists and channels
+// 0x408cd0
+void RemoveModel_408cd0(int id) {
+    CStreamingInfo_407& s = gStreamingInfo_408[id];
+    if (!s.loadState)
+        return;
+    if (s.loadState == 1) {
+        if (id < 20000) {
+            CModelVirt2_408* m = (CModelVirt2_408*)gModelInfos_408[id];
+            m->DeleteRwObject();
+            if (m->GetModelType() == 7)
+                for (int i = 0; i < 8; i++)
+                    if (gPedModelSlots_95c7e8[i] == id) {
+                        gNumPedModels_95c79c--;
+                        gPedModelSlots_95c7e8[i] = -1;
+                    }
+            if (m->GetModelType() == 6)
+                RemoveCarModel_4083f0(id);
+        } else if (id < 25000)
+            RemoveTxd_7664d0(id - 20000);
+        else if (id < 0x62a7)
+            RemoveCol_41b4c0(id - 25000);
+        else if (id < 0x63a7)
+            RemoveIpl_404c00(id - 0x62a7);
+        else if (id < 0x63e7)
+            RemoveNodes_4509e0(id - 0x63a7);
+        else if (id < 0x649b)
+            RemoveAnimBlock_4de0d0(id - 0x63e7);
+        else if (id > 0x6675)
+            RemoveScript_4760e0(id - 0x6676);
+        gMemoryUsed_95c898 -= s.cdSize * 0x800;
+    }
+    if (s.next == -1) {
+        if (s.loadState == 3)
+            for (int i = 0; i < 16; i++)
+                for (int ch = 0; ch < 2; ch++)
+                    if (gChannels_95c650[ch].modelIds[i] == id)
+                        gChannels_95c650[ch].modelIds[i] = -1;
+    } else {
+        if (s.loadState == 2) {
+            gNumRequests_95c89c--;
+            if (s.flags & 0x10) {
+                s.flags &= 0xef;
+                gNumPriorityRequests_95c78c--;
+            }
+        }
+        gStreamingInfoBase_9dd090[s.next].prev = s.prev;
+        gStreamingInfoBase_9dd090[s.prev].next = s.next;
+        s.next = -1;
+        s.prev = -1;
+    }
+    if (s.loadState == 4) {
+        if (id < 20000)
+            Func_761230();
+        else if (id < 25000)
+            RemoveTxd_7664d0(id - 20000);
+        else if (id < 0x62a7)
+            RemoveCol_41b4c0(id - 25000);
+        else if (id < 0x63a7)
+            RemoveIpl_404c00(id - 0x62a7);
+        else if (id > 0x63e6 && id < 0x649b)
+            RemoveAnimBlock_4de0d0(id - 0x63e7);
+        else if (id > 0x6675)
+            RemoveScript_4760e0(id - 0x6676);
+    }
+    s.loadState = 0;
+}
+
+extern char g_bd6f3e_409;  // 0xbd6f3e
+extern char g_95c93c_409;  // 0x95c93c: load state of anim block 0 (ped.ifp, id 0x63e7)
+struct RwMemory_409 { void* start; unsigned length; };
+void* RwStreamInitialize_409(void* stream, int owns, int type, int access, void* data); // 0x821020 (RenderWare)
+int   RwStreamClose_409(void* s, void* data);              // 0x821630 (RenderWare)
+bool  FinishLoadClumpFile_547500(void* stream, int id);    // 0x547500
+bool  AddToLoadedVehiclesList_408300(int id);              // 0x408300
+void  Func_4ceba0();                                       // 0x4ceba0
+void  RemoveTxdRef_7660d0(int slot);                       // 0x7660d0
+void  AddTxdRef(int slot);                                 // 0x766060
+void  SetCurrentTxd(int slot);                             // 0x766020
+void  RemoveAnimBlockRef_4de180(int block);                // 0x4de180
+bool  FinishLoadTxd_766480(int slot, void* stream);        // 0x766480
+extern char g_95c4a4_409[];                                // 0x95c4a4: the memory RwStream
+// the second half of a model too big for one channel buffer (load state 4)
+// 0x409050
+bool FinishLoadingLargeFile_409050(char* buf, int id) {
+    CStreamingInfo_407& s = gStreamingInfo_408[id];
+    if (s.loadState != 4) {
+        if (id < 20000)
+            Func_4ceba0();
+        return false;
+    }
+    RwMemory_409 mem;
+    mem.start = buf;
+    mem.length = s.cdSize << 0xb;
+    SetLastError(0);
+    void* st = RwStreamInitialize_409(g_95c4a4_409, 0, 3, 1, &mem);
+    bool ok;
+    if (id < 20000) {
+        CModelVirt_408* m = gModelInfos_408[id];
+        short txd = *(short*)((char*)m + 0xa);
+        SetCurrentTxd(txd);
+        ok = false;
+        if (FinishLoadClumpFile_547500(st, id))
+            ok = AddToLoadedVehiclesList_408300(id);
+        Func_4ceba0();
+        RemoveTxdRef_7660d0(txd);
+        if (m->GetAnimFileIndex() != -1)
+            RemoveAnimBlockRef_4de180(m->GetAnimFileIndex());
+    } else if (id < 25000) {
+        AddTxdRef(id - 20000);
+        ok = FinishLoadTxd_766480(id - 20000, st);
+        RemoveTxdRef_7660d0(id - 20000);
+    } else
+        ok = (char)(id >> 24) != 0; // sic: the byte the original leaves in the flag
+    RwStreamClose_409(st, &mem);
+    gMemoryUsed_95c898 += s.cdSize * 0x800;
+    s.loadState = 1;
+    if (!ok) {
+        RemoveModel_408cd0(id);
+        RequestModel_408b00(id, s.flags);
+        return false;
+    }
+    return true;
+}
+
+// the next requested model to read: the first one at or after pos on the disc (else the lowest),
+// once its txd / anim block / txd parent are loaded (those get requested instead); with
+// onlyPriority only priority requests count (all of them when none is left)
+// 0x4091c0
+int GetNextFileOnCd_4091c0(unsigned pos, bool onlyPriority) {
+    unsigned best = 0xffffffff, lowest = 0xffffffff;
+    int bestId = -1, lowestId = -1;
+    CStreamingInfo_407* s = NextInList_407(gRequestedListHead_407);
+    if (s != gRequestedListTail_407) {
+        do {
+            int id = (int)(s - gStreamingInfoBase_9dd090);
+            CStreamingInfo_407* nx = NextInList_407(s);
+            if (!onlyPriority || !gNumPriorityRequests_95c78c || (s->flags & 0x10)) {
+                if (id < 20000) {
+                    int txd = *(short*)((char*)gModelInfos_408[id] + 0xa);
+                    unsigned char st = gStreamingInfo_408[txd + 20000].loadState;
+                    if (st != 1 && st != 3) {
+                        RequestModel_408b00(txd + 20000, gStreamingInfo_408[id].flags);
+                        s = nx;
+                        continue;
+                    }
+                    int anim = gModelInfos_408[id]->GetAnimFileIndex();
+                    if (anim != -1) {
+                        st = gStreamingInfo_408[anim + 0x63e7].loadState;
+                        if (st != 1 && st != 3) {
+                            RequestModel_408b00(anim + 0x63e7, 8);
+                            s = nx;
+                            continue;
+                        }
+                    }
+                } else if (id < 25000) {
+                    int parent = GetTxdParent_4086d0(id - 20000);
+                    if (parent != -1) {
+                        parent += 20000;
+                        unsigned char st = gStreamingInfo_408[parent].loadState;
+                        if (st != 1 && st != 3) {
+                            RequestModel_408b00(parent, 8);
+                            s = nx;
+                            continue;
+                        }
+                    }
+                } else if ((unsigned)(id - 0x63e7) < 0xb4 && (g_bd6f3e_409 || g_95c93c_409 != 1)) {
+                    s = nx;
+                    continue;
+                }
+                CStreamingInfo_407& si = gStreamingInfo_408[id];
+                unsigned p = gImgHandles_95c4fc_407[si.img * 0xc] + si.cdOffset;
+                if (p < lowest) {
+                    lowestId = id;
+                    lowest = p;
+                }
+                if (p < best && pos <= p) {
+                    bestId = id;
+                    best = p;
+                }
+            }
+            s = nx;
+        } while (s != gRequestedListTail_407);
+        if (bestId != -1)
+            return bestId;
+    }
+    if (lowestId == -1 && gNumPriorityRequests_95c78c) {
+        gNumPriorityRequests_95c78c = 0;
+        return GetNextFileOnCd_4091c0(pos, false);
+    }
+    return lowestId;
+}
+
+// is the txd still needed by a requested (or channel-loading) model or txd?
+// 0x409ef0
+bool IsTxdUsedByRequests_409ef0(int txd) {
+    for (CStreamingInfo_407* s = NextInList_407(gRequestedListHead_407); s != gRequestedListTail_407;
+         s = NextInList_407(s)) {
+        int id = (int)(s - gStreamingInfoBase_9dd090);
+        if (id < 20000) {
+            if (*(short*)((char*)gModelInfos_408[id] + 0xa) == txd)
+                return true;
+        } else if (id < 25000) {
+            if (GetTxdParent_4086d0(id - 20000) == txd)
+                return true;
+        }
+    }
+    for (int i = 0; i < 16; i++) {
+        unsigned rel = (unsigned)(i - 20000); // sic: the original compares the loop index, not the id
+        for (int ch = 0; ch < 2; ch++) {
+            int id = gChannels_95c650[ch].modelIds[i];
+            if (id == -1)
+                continue;
+            int t;
+            if (id < 20000)
+                t = *(short*)((char*)gModelInfos_408[id] + 0xa);
+            else if (rel > 4999)
+                continue;
+            else
+                t = GetTxdParent_4086d0(id - 20000);
+            if (t == txd)
+                return true;
+        }
+    }
+    return false;
+}
+
+struct RwChunkHeader_40d { int type, length, version, buildNum, isComplex; };
+struct CModelVirt3_40d { virtual void v0(); virtual char* AsAtomic(); virtual void v2(); virtual void v3();
+    virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
+    virtual int GetRwModelType(); virtual void v10(); virtual void v11(); virtual void v12();
+    virtual void v13(); virtual int GetAnimFileIndex(); }; // slots 1, 4, 9 (+0x24), 14 (+0x38)
+int   RwStreamReadChunkHeaderInfo_821da0(void* s, RwChunkHeader_40d* h); // 0x821da0 (RenderWare)
+void* RtDictSchemaStreamReadDict_803a50(void* schema, void* stream);     // 0x803a50 (RenderWare)
+void  RtDictSchemaSetCurrentDict_803700(void* schema, void* dict);       // 0x803700 (RenderWare)
+void  RtDictDestroy_803940(void* dict);                                  // 0x803940 (RenderWare)
+extern char gUVAnimSchema_956690[];                                       // 0x956690
+bool  LoadAtomicFromStream_547280(void* stream, int id);  // 0x547280
+bool  LoadClumpFromStream_547360(void* stream, int id);   // 0x547360
+void  AddAnimBlockRef_4de140(int block);                  // 0x4de140
+bool  IsTxdParentLoaded_4086a0(int slot);                 // 0x4086a0
+bool  LoadTxd_766410(int slot, void* stream);             // 0x766410 (platform/unit_70a21d.cpp)
+bool  StartLoadTxd_765f80();                              // 0x765f80
+bool  LoadCol_41b460(int slot, char* buf, int size);      // 0x41b460
+bool  LoadIpl_406140(int slot, char* buf, int size);      // 0x406140
+void  LoadNodes_456780(void* stream, int area);           // 0x456780
+void  LoadAnimFile_4dea80(void* stream, bool a, int b);   // 0x4dea80
+void  Func_4dde40();                                      // 0x4dde40
+void  LoadCarRecording_45ef00(void* stream, int id, int size); // 0x45ef00
+void  LoadStreamedScript_476040(void* stream, int id);    // 0x476040
+extern char gAnimBlockLoaded_bd4ba0[][0x20];              // 0xbd4ba0: +0 of each 0x20-byte anim block (+0x10 of the record)
+// turns a read buffer into the model / txd / col / ipl / nodes / anim / carrec / script it holds
+// 0x40d890
+bool ConvertBufferToObject_40d890(char* buf, int id) {
+    CStreamingInfo_407& s = gStreamingInfo_408[id];
+    int size = s.cdSize << 0xb;
+    RwMemory_409 mem;
+    mem.start = buf;
+    mem.length = size;
+    void* st = RwStreamInitialize_409(g_95c4a4_409, 0, 3, 1, &mem);
+    CModelVirt3_40d* m = 0;
+    bool ok;
+    if (id < 20000) {
+        m = (CModelVirt3_40d*)gModelInfos_408[id];
+        int anim = m->GetAnimFileIndex();
+        short txd = *(short*)((char*)m + 0xa);
+        CTxdDef_408* d = (gTxdPool_408->flags[txd] & 0x80) ? 0 : &gTxdPool_408->objects[txd];
+        if (!d->txd || (anim != -1 && !gAnimBlockLoaded_bd4ba0[anim][0]))
+            goto fail_rerequest;
+        AddTxdRef(txd);
+        if (anim != -1)
+            AddAnimBlockRef_4de140(anim);
+        SetCurrentTxd(*(short*)((char*)m + 0xa));
+        if (m->GetRwModelType() == 1) {
+            void* dict = 0;
+            RwChunkHeader_40d h;
+            RwStreamReadChunkHeaderInfo_821da0(st, &h);
+            if (h.type == 0x2b) {
+                dict = RtDictSchemaStreamReadDict_803a50(gUVAnimSchema_956690, st);
+                RtDictSchemaSetCurrentDict_803700(gUVAnimSchema_956690, dict);
+            }
+            RwStreamClose_409(st, &mem);
+            st = RwStreamInitialize_409(g_95c4a4_409, 0, 3, 1, &mem);
+            ok = LoadAtomicFromStream_547280(st, id);
+            if (dict)
+                RtDictDestroy_803940(dict);
+        } else {
+            m->GetModelType();
+            ok = LoadClumpFromStream_547360(st, id);
+        }
+        if (s.loadState != 4) {
+            RemoveTxdRef_7660d0(*(short*)((char*)m + 0xa));
+            if (anim != -1)
+                RemoveAnimBlockRef_4de180(anim);
+            if (!ok)
+                goto fail_rerequest;
+            if (m->GetModelType() == 6)
+                ok = AddToLoadedVehiclesList_408300(id);
+        }
+        if (!ok)
+            goto fail_rerequest;
+    } else if (id < 25000) {
+        int slot = id - 20000;
+        int parent = GetTxdParent_4086d0(slot);
+        if (parent != -1 && !IsTxdParentLoaded_4086a0(parent))
+            goto fail_rerequest;
+        if (!(s.flags & 0xe) && !IsTxdUsedByRequests_409ef0(slot)) {
+            RemoveModel_408cd0(id);
+            RwStreamClose_409(st, &mem);
+            return false;
+        }
+        if (!gLoadingBigModel_95c4cc)
+            ok = LoadTxd_766410(slot, st);
+        else {
+            ok = StartLoadTxd_765f80();
+            if (ok)
+                s.loadState = 4;
+        }
+        if (!ok)
+            goto fail_rerequest;
+    } else if (id < 0x62a7) {
+        if (!LoadCol_41b460(id - 25000, buf, size))
+            goto fail_rerequest;
+    } else if (id < 0x63a7) {
+        if (!LoadIpl_406140(id - 0x62a7, buf, size))
+            goto fail_rerequest;
+    } else if (id < 0x63e7)
+        LoadNodes_456780(st, id - 0x63a7);
+    else if (id < 0x649b) {
+        if (!(s.flags & 0xe) && !IsAnimBlockUsed_407d70(id - 0x63e7)) {
+            RemoveModel_408cd0(id);
+            RwStreamClose_409(st, &mem);
+            return false;
+        }
+        LoadAnimFile_4dea80(st, true, 0);
+        Func_4dde40();
+    } else if (id < 0x6676)
+        LoadCarRecording_45ef00(st, id - 0x649b, size);
+    else
+        LoadStreamedScript_476040(st, id - 0x6676);
+    RwStreamClose_409(st, &mem);
+    if (id < 20000) {
+        if (m->GetModelType() == 6 || m->GetModelType() == 7)
+            goto done;
+        char* a = m->AsAtomic();
+        if (a)
+            a[0xc] = -((s.flags & 0x24) != 0);
+    } else if (id >= 25000 && (id < 0x63e7 || id > 0x649a) && id < 0x6676)
+        goto done;
+    if (!(s.flags & 6))
+        s.AddToList(gLoadedList_95c848);
+done:
+    if (s.loadState != 4) {
+        s.loadState = 1;
+        gMemoryUsed_95c898 += s.cdSize * 0x800;
+    }
+    return true;
+fail_rerequest:
+    RemoveModel_408cd0(id);
+    RequestModel_408b00(id, s.flags);
+    RwStreamClose_409(st, &mem);
+    return false;
+}
+
+unsigned CdStreamGetLastPosn_4064d0(); // 0x4064d0
+extern int  gStreamingBufferSize_95c88c;  // 0x95c88c: half buffer, sectors
+extern char g_9dd0a0_40d;                 // 0x9dd0a0
+// starts reading the next requested files that follow each other on the disc into the channel's
+// buffer (up to 16, at most one ped / vehicle each, nothing bigger than the buffer)
+// 0x40dd60
+void RequestModelStream_40dd60(int ch) {
+    int total = 0, pos = 0;
+    unsigned size = 0;
+    bool havePed = false, haveCar = false;
+    int id = GetNextFileOnCd_4091c0(CdStreamGetLastPosn_4064d0(), true);
+    if (id == -1)
+        return;
+    while (!(gStreamingInfo_408[id].flags & 0xe) &&
+           (((unsigned)(id - 20000) < 5000 && !IsTxdUsedByRequests_409ef0(id - 20000)) ||
+            ((unsigned)(id - 0x63e7) < 0xb4 && !IsAnimBlockUsed_407d70(id - 0x63e7)))) {
+        RemoveModel_408cd0(id);
+        if (gStreamingInfo_408[id].cdSize) {
+            pos = gImgHandles_95c4fc_407[gStreamingInfo_408[id].img * 0xc] + gStreamingInfo_408[id].cdOffset;
+            size = gStreamingInfo_408[id].cdSize;
+        }
+        id = GetNextFileOnCd_4091c0(pos + size, true);
+        if (id == -1)
+            return;
+    }
+    if (gStreamingInfo_408[id].cdSize) {
+        pos = gImgHandles_95c4fc_407[gStreamingInfo_408[id].img * 0xc] + gStreamingInfo_408[id].cdOffset;
+        size = gStreamingInfo_408[id].cdSize;
+    }
+    if ((unsigned)gStreamingBufferSize_95c88c < size) {
+        if (ch == 1 || gChannels_95c650[1].state)
+            return;
+        gLoadingBigModel_95c4cc = 1;
+    }
+    int n = 0;
+    for (; n < 0x10; n++) {
+        if (id == -1 || gStreamingInfo_408[id].loadState != 2)
+            break;
+        CStreamingInfo_407& s = gStreamingInfo_408[id];
+        if (s.cdSize)
+            size = s.cdSize;
+        if (gNumPriorityRequests_95c78c && !(s.flags & 0x10))
+            break;
+        if (id < 20000) {
+            CModelVirt_408* m = gModelInfos_408[id];
+            if (havePed && m->GetModelType() == 7)
+                break;
+            if (haveCar && m->GetModelType() == 6)
+                break;
+            unsigned char ts = gStreamingInfo_408[*(short*)((char*)m + 0xa) + 20000].loadState;
+            if (ts != 1 && ts != 3)
+                break;
+            int anim = m->GetAnimFileIndex();
+            if (anim != -1) {
+                unsigned char as = gStreamingInfo_408[anim + 0x63e7].loadState;
+                if (as != 1 && as != 3)
+                    break;
+            }
+        } else if ((unsigned)(id - 0x63e7) > 0xb3) {
+            if (haveCar && size >= 0xc9)
+                break;
+        } else if (g_bd6f3e_409 || g_95c93c_409 != 1)
+            break;
+        gChannels_95c650[ch].offsets[n] = total;
+        gChannels_95c650[ch].modelIds[n] = id;
+        total += size;
+        if (gStreamingBufferSize_95c88c < total && n > 0) {
+            total -= size;
+            break;
+        }
+        if (id < 20000) {
+            if (gModelInfos_408[id]->GetModelType() == 7)
+                havePed = true;
+            if (gModelInfos_408[id]->GetModelType() == 6)
+                haveCar = true;
+        } else if (size > 200)
+            haveCar = true;
+        s.loadState = 3;
+        gStreamingInfoBase_9dd090[s.next].prev = s.prev;
+        gStreamingInfoBase_9dd090[s.prev].next = s.next;
+        s.prev = -1;
+        gNumRequests_95c89c--;
+        s.next = -1;
+        if (s.flags & 0x10) {
+            s.flags &= 0xef;
+            gNumPriorityRequests_95c78c--;
+        }
+        id = s.nextOnCd;
+    }
+    for (int i = n; i < 0x10; i++)
+        gChannels_95c650[ch].modelIds[i] = -1;
+    ReadSectors(ch, gStreamingBuffers_95c890[ch], pos, total);
+    CStreamingChannel_40& c = gChannels_95c650[ch];
+    c.state = 1;
+    c.counter = 0;
+    c.size = total;
+    c.sector = pos;
+    c.retries = 0;
+    if (g_9dd0a0_40d)
+        g_9dd0a0_40d = 0;
+}
+
 // frees streaming memory until `size` more bytes fit
 // 0x40f2e0
 void Func_40f2e0(unsigned size) {
@@ -556,6 +1236,144 @@ void Func_40f2e0(unsigned size) {
             return;
         }
     } while (gStreamMemUsed_95c898 >= gStreamMemAvail_914074 - size);
+}
+
+struct CIdList_40f {
+    int Count(); // 0x62f660
+};
+extern CIdList_40f gLoadedVehicles_95c80c; // 0x95c80c
+extern int gDesiredVehicles_914078;        // 0x914078
+bool RemoveLoadedVehicle_40d220();         // 0x40d220
+int  GetTxdNumRefs_766100(int slot);       // 0x766100
+void RemoveTxdAndModels_40d380(int slot);  // 0x40d380
+void MakeSpaceFor_40f2e0(unsigned bytes);  // 0x40f2e0
+extern int gChannelPendingIds_95c6e8[16];  // 0x95c6e8 (unused here)
+// finishes a channel's read: converts each file of the buffer (vehicles beyond the wanted number are
+// dropped again), or the second half of a large file; on a read error the channel goes to state 3
+// 0x40f330
+bool ProcessLoadingChannel_40f330(int ch) {
+    CStreamingChannel_40& c = gChannels_95c650[ch];
+    unsigned st = CdStreamGetStatus_406460(ch);
+    if (st == 0) {
+        int state = c.state;
+        c.state = 0;
+        if (state == 2) {
+            FinishLoadingLargeFile_409050(gStreamingBuffers_95c890[ch] + c.offsets[0] * 0x800, c.modelIds[0]);
+            c.modelIds[0] = -1;
+        } else {
+            for (int i = 0; i < 0x10; i++) {
+                int id = c.modelIds[i];
+                if (id == -1)
+                    continue;
+                int size = gStreamingInfo_408[id].cdSize;
+                if (id < 20000 && gModelInfos_408[id]->GetModelType() == 6 &&
+                    gLoadedVehicles_95c80c.Count() >= gDesiredVehicles_914078 && !RemoveLoadedVehicle_40d220() &&
+                    !(gStreamingInfo_408[id].flags & 6)) {
+                    short txd = *(short*)((char*)gModelInfos_408[id] + 0xa);
+                    RemoveModel_408cd0(id);
+                    if (!(gStreamingInfo_408[id].flags & 6)) {
+                        if (!GetTxdNumRefs_766100(txd))
+                            RemoveTxdAndModels_40d380(txd);
+                    } else
+                        RequestModel_408b00(id, gStreamingInfo_408[id].flags);
+                    continue;
+                }
+                if (id < 0x62a7 || id > 0x63a6)
+                    MakeSpaceFor_40f2e0(size << 0xb);
+                ConvertBufferToObject_40d890(gStreamingBuffers_95c890[ch] + c.offsets[i] * 0x800, id);
+                if (gStreamingInfo_408[id].loadState == 4) {
+                    c.state = 2;
+                    c.offsets[0] = c.offsets[i];
+                    c.modelIds[0] = id;
+                    if (i)
+                        c.modelIds[i] = -1;
+                } else
+                    c.modelIds[i] = -1;
+            }
+        }
+        if (gLoadingBigModel_95c4cc && c.state != 2) {
+            gLoadingBigModel_95c4cc = 0;
+            for (int i = 0; i < 16; i++)
+                gChannels_95c650[1].modelIds[i] = -1;
+        }
+        return true;
+    }
+    if (st != 0xff && st != 0xfa) {
+        bool first = gChannelError_95c780 == -1;
+        c.state = 3;
+        c.status = st;
+        if (first) {
+            gChannelError_95c780 = ch;
+            RetryLoadFile_4078c0(ch);
+            return true;
+        }
+    }
+    return false;
+}
+
+unsigned CdStreamSync_4064e0(int ch); // 0x4064e0
+// waits for and processes whatever both channels have in flight
+// 0x40f660
+void FlushChannels_40f660() {
+    if (gChannels_95c650[1].state == 2)
+        ProcessLoadingChannel_40f330(1);
+    if (gChannels_95c650[0].state == 1) {
+        CdStreamSync_4064e0(0);
+        gChannels_95c650[0].counter = 100;
+        ProcessLoadingChannel_40f330(0);
+    }
+    if (gChannels_95c650[0].state == 2)
+        ProcessLoadingChannel_40f330(0);
+    if (gChannels_95c650[1].state == 1) {
+        CdStreamSync_4064e0(1);
+        gChannels_95c650[1].counter = 100;
+        ProcessLoadingChannel_40f330(1);
+    }
+    if (gChannels_95c650[1].state == 2)
+        ProcessLoadingChannel_40f330(1);
+}
+
+extern char gLoadingAll_9dd100; // 0x9dd100
+// loads everything requested (or only the priority requests), alternating the two channels
+// 0x40fc00
+void LoadAllRequestedModels_40fc00(bool onlyPriority) {
+    if (gLoadingAll_9dd100)
+        return;
+    gLoadingAll_9dd100 = 1;
+    FlushChannels_40f660();
+    int ch = 0;
+    int left = gNumRequests_95c89c * 2 > 9 ? gNumRequests_95c89c * 2 : 10;
+    for (;;) {
+        CStreamingInfo_407* first = NextInList_407(gRequestedListHead_407);
+        if ((first == gRequestedListTail_407 && !gChannels_95c650[0].state && !gChannels_95c650[1].state) ||
+            left < 1)
+            break;
+        if (gLoadingBigModel_95c4cc)
+            ch = 0;
+        if (gChannels_95c650[ch].state) {
+            CdStreamSync_4064e0(ch);
+            gChannels_95c650[ch].counter = 100;
+        }
+        if (gChannels_95c650[ch].state == 1) {
+            ProcessLoadingChannel_40f330(ch);
+            if (gChannels_95c650[ch].state == 2)
+                ProcessLoadingChannel_40f330(ch);
+        }
+        if (onlyPriority && !gNumPriorityRequests_95c78c)
+            break;
+        if (!gLoadingBigModel_95c4cc) {
+            if (!gChannels_95c650[1 - ch].state)
+                RequestModelStream_40dd60(1 - ch);
+            if (!gChannels_95c650[ch].state && !gLoadingBigModel_95c4cc)
+                RequestModelStream_40dd60(ch);
+        }
+        if (!gChannels_95c650[0].state && !gChannels_95c650[1].state)
+            break;
+        ch = 1 - ch;
+        left--;
+    }
+    FlushChannels_40f660();
+    gLoadingAll_9dd100 = 0;
 }
 
 // 0x40ffa0
@@ -615,6 +1433,32 @@ void Func_414940() {
     Func_41c180();
 }
 
+// Collision data helpers (layout in unit_546ce4.cpp, CColData_547). The triangle planes (+0x1c) live
+// in a link list (0x9dd4ac free head, node: +4 prev, +8 next).
+struct CLinkNode_414 { void* item; CLinkNode_414* prev; CLinkNode_414* next; };
+struct CColData_414 {
+    CLinkNode_414* GetPlanesLink(); // 0x41a460
+    void RemoveTrianglePlanes();    // 0x41a420
+    void RemoveVolumes();           // 0x419dc0
+    char b[0x30];
+};
+extern CLinkNode_414 gPlanesFreeHead_9dd4ac;   // 0x9dd4ac
+extern CLinkNode_414* gPlanesFreeNext_9dd4b4;  // 0x9dd4b4 (= gPlanesFreeHead_9dd4ac.next)
+// gives the triangle planes' link back to the free list, then frees them
+// 0x414ab0
+void ColDataFreePlanes_414ab0(CColData_414* d) {
+    if (!*(void**)(d->b + 0x1c))
+        return;
+    CLinkNode_414* n = d->GetPlanesLink();
+    n->next->prev = n->prev;
+    n->prev->next = n->next;
+    n->next = gPlanesFreeNext_9dd4b4;
+    gPlanesFreeNext_9dd4b4->prev = n;
+    n->prev = &gPlanesFreeHead_9dd4ac;
+    gPlanesFreeNext_9dd4b4 = n;
+    d->RemoveTrianglePlanes();
+}
+
 // Rockstar RenderWare plugin 0x253f2fa (no data) with stream callbacks.
 // 0x419d00
 bool Func_419d00() {
@@ -657,6 +1501,7 @@ void MemFree(void* p);                           // 0x778680
 struct CColModel_41a {
     CColModel_41a();
     ~CColModel_41a();
+    void RemoveCollisionVolumes(); // 0x41a750
     float boxMin[3], boxMax[3];
     float sphere[4];
     char  slot;            // +0x28
@@ -664,6 +1509,25 @@ struct CColModel_41a {
     short pad_2a;
     CColData_41a* data;    // +0x2c
 };
+void MemFree(void* p); // 0x778680
+// frees the arrays of separately allocated collision data
+// 0x419dc0
+void CColData_414::RemoveVolumes() {
+    void** p = (void**)b;
+    if (p[2]) MemFree(p[2]);
+    if (p[4]) MemFree(p[4]);
+    if (p[3]) MemFree(p[3]);
+    if (p[5]) MemFree(p[5]);
+    if (p[6]) MemFree(p[6]);
+    if (p[0xb]) MemFree(p[0xb]);
+    if (p[10]) MemFree(p[10]);
+    ColDataFreePlanes_414ab0(this);
+    b[6] = 0;
+    p[2] = p[4] = p[3] = p[5] = p[6] = p[0xb] = p[10] = 0;
+    p[0] = 0;
+    *(short*)(p + 1) = 0;
+}
+
 // 0x41a480
 CColModel_41a::~CColModel_41a() {
     if (!(flags & 4) || !data)
@@ -718,6 +1582,26 @@ struct CColSphere_41aa60 {
     unsigned char flag;      // +0x11
     unsigned char light;     // +0x12
 };
+void ColDataFreePlanes_41a(void* d); // 0x414ab0
+struct CColData2_41a {
+    void RemoveVolumes(); // 0x419dc0
+};
+// frees the collision data (+0x2c): one block, or the separate arrays
+// 0x41a750
+void CColModel_41a::RemoveCollisionVolumes() {
+    if (!data)
+        return;
+    if (flags & 2) {
+        ColDataFreePlanes_41a(data);
+        MemFree(data);
+        data = 0;
+        return;
+    }
+    ((CColData2_41a*)data)->RemoveVolumes();
+    operator delete(data);
+    data = 0;
+}
+
 // 0x41a8c0
 CColModel_41a::CColModel_41a() {
     boxMin[0] = 1.0f;
@@ -808,6 +1692,46 @@ extern CColPool_41bd30* gColPool_9e055c; // 0x9e055c
 void RequestModel_408b00(int id, int flags);  // 0x408b00
 void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
 void RemoveModel_408cd0(int id);              // 0x408cd0
+bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot); // 0x5cf6a0
+bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot); // 0x5483f0
+// a streamed .col: the first time it also sets the slot's model id range; marks the slot loaded
+// 0x41b460
+bool LoadCol_41b460(int slot, char* buf, int size) {
+    CColDef_41b* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    bool ok = d->minId > d->maxId ? LoadColFirstTime_5cf6a0(buf, size, (unsigned char)slot)
+                                  : LoadColFromBuffer_5483f0(buf, size, (unsigned char)slot);
+    if (!ok)
+        return false;
+    *(char*)&d->field_28 = 1;
+    return true;
+}
+
+extern char* gModelInfos_41b[20000]; // 0xb12818
+// unloads a col slot: the col data of the owned col models that came from it
+// 0x41b4c0
+void RemoveCol_41b4c0(int slot) {
+    CColDef_41b* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    *(char*)&d->field_28 = 0;
+    for (int i = d->minId; i <= d->maxId; i++) {
+        char* mi = gModelInfos_41b[i];
+        if (!mi)
+            continue;
+        CColModel_41a* col = *(CColModel_41a**)(mi + 0x14);
+        if (col && (mi[0x12] & 0x80) && (unsigned char)col->slot == (unsigned)slot)
+            col->RemoveCollisionVolumes();
+    }
+}
+
+// widens the col slot's model id range by id
+// 0x41b5b0
+void IncludeModelIndex_41b5b0(int slot, int id) {
+    CColDef_41b* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
+    if (id < d->minId)
+        d->minId = (short)id;
+    if (d->maxId < id)
+        d->maxId = (short)id;
+}
+
 // loads every collision file once (request, load, remove), so the col models get their bounds
 // 0x41bc10
 void LoadAllCollision_41bc10() {

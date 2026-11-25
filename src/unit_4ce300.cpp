@@ -731,3 +731,15 @@ CBaseModelInfo* GetModelInfoInRange_4cfa80(const char* name, int minId, int maxI
     }
     return 0;
 }
+
+int GetAnimBlockIndex_4ce(const char* name); // 0x4ddac0
+// the anim file name (+0x20) becomes the anim block index
+// 0x4cf2b0
+void CClumpModelInfo::Vfunc13() {
+    char*& f = *(char**)((char*)this + 0x20);
+    if ((int)f == -1)
+        return;
+    int i = GetAnimBlockIndex_4ce(f);
+    operator delete(f);
+    *(int*)&f = i;
+}

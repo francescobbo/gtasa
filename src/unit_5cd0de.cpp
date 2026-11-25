@@ -475,6 +475,103 @@ extern void* g_c510c4_5cd;                // 0xc510c4: 0x100 bytes
 extern CColDefCopy_5cd* g_c510c0_5cd;     // 0xc510c0: 256 entries
 extern CIplDefCopy_5cd* g_c510bc_5cd;     // 0xc510bc: 256 entries
 
+struct CColAccelEntry_5cd { int data[10]; int colSlot; char slot; char flag; char pad[2]; }; // 0x30
+extern CColAccelEntry_5cd* gColAccel_c510d0; // 0xc510d0
+extern int gColAccelCount_c510d4;            // 0xc510d4
+// keeps a copy of the col model for the cache while it is being built (state 1)
+// 0x5cd260
+void ColAccelAdd_5cd260(int colSlot, int* col) {
+    if (g_c510cc != 1)
+        return;
+    CColAccelEntry_5cd& e = gColAccel_c510d0[gColAccelCount_c510d4];
+    e.colSlot = colSlot;
+    for (int i = 0; i < 10; i++)
+        e.data[i] = col[i];
+    e.slot = ((char*)col)[0x28];
+    e.flag = ((char*)col)[0x29] & 1;
+    gColAccelCount_c510d4++;
+}
+
+// col accel IPL records (0x14): entity index, lod index, model, lod model, what to redo
+struct CColAccelIpl_5cd { int entity, lod, model, lodModel; unsigned what; };
+extern CColAccelIpl_5cd* gColAccelIpl_c510d8; // 0xc510d8
+extern int  gColAccelIplCount_c510dc;         // 0xc510dc
+extern int* gColAccelIplEnds_c510c4;          // 0xc510c4: per IPL file, end of its records
+extern int  gColAccelIplFile_c510e0;          // 0xc510e0
+extern char* gModelInfos_5cd5[20000];         // 0xb12818
+struct CModelInfo_5cd5 {
+    void DeleteCollision();                  // 0x4cec50
+    void SetColModel(void* col, bool owns);  // 0x4cebb0
+};
+// end of an IPL file for the col accel cache: replays its records (cached) or records where they end
+// 0x5cd550
+void ColAccelFinish_5cd550(void** ents, int) {
+    if (g_c510cc == 2) {
+        if (gColAccelIplCount_c510dc < gColAccelIplEnds_c510c4[gColAccelIplFile_c510e0]) {
+            do {
+                CColAccelIpl_5cd& r = gColAccelIpl_c510d8[gColAccelIplCount_c510dc];
+                if (r.what & 1)
+                    *(unsigned*)((char*)ents[r.lod] + 0x1c) |= 0x100000;
+                if (r.what & 8)
+                    *(unsigned short*)(gModelInfos_5cd5[r.model] + 0x12) |= 0x20;
+                if (r.what & 4)
+                    *(float*)(gModelInfos_5cd5[r.model] + 0x18) = 400.0f;
+                if (r.what & 2) {
+                    char* m = gModelInfos_5cd5[r.model];
+                    ((CModelInfo_5cd5*)gModelInfos_5cd5[r.lodModel])->DeleteCollision();
+                    ((CModelInfo_5cd5*)gModelInfos_5cd5[r.lodModel])->SetColModel(*(void**)(m + 0x14), false);
+                }
+                gColAccelIplCount_c510dc++;
+            } while (gColAccelIplCount_c510dc < gColAccelIplEnds_c510c4[gColAccelIplFile_c510e0]);
+            gColAccelIplFile_c510e0++;
+            return;
+        }
+    } else {
+        if (g_c510cc != 1)
+            return;
+        gColAccelIplEnds_c510c4[gColAccelIplFile_c510e0] = gColAccelIplCount_c510dc;
+    }
+    gColAccelIplFile_c510e0++;
+}
+
+extern float gLodDistScale_5cd;  // 0xbfc538
+// records what 0x5cf8a0 did for entity i (big building, shared col, lod flags) while building the cache
+// 0x5cd680
+void ColAccelAddIplEntities_5cd680(void** ents, int n, int i) {
+    if (g_c510cc != 1)
+        return;
+    char* e = (char*)ents[i];
+    char* l = *(char**)(e + 0x30);
+    short lodModel = *(short*)(l + 0x22);
+    unsigned what = 0;
+    int model = *(short*)(e + 0x22);
+    if (e[0x34] || *(float*)(gModelInfos_5cd5[model] + 0x18) * gLodDistScale_5cd > 300.0f)
+        what = 8;
+    int lod = -1;
+    for (int k = 0; k < n; k++)
+        if (ents[k] == l) {
+            lod = k;
+            break;
+        }
+    if (l[0x34] == 1) {
+        if (*(unsigned*)(e + 0x1c) & 0x100000)
+            what |= 1;
+        void* col = *(void**)(gModelInfos_5cd5[model] + 0x14);
+        if (*(void**)(gModelInfos_5cd5[lodModel] + 0x14) != col && col)
+            what |= 2;
+    } else if (gModelInfos_5cd5[model][0x12] & 0x20)
+        what |= 4;
+    if (what) {
+        CColAccelIpl_5cd& r = gColAccelIpl_c510d8[gColAccelIplCount_c510dc];
+        r.entity = i;
+        r.lod = lod;
+        r.model = model;
+        r.lodModel = lodModel;
+        r.what = what;
+        gColAccelIplCount_c510dc++;
+    }
+}
+
 // level-load caches: 256 col-file and 256 IPL-file bound records (empty rects) and 0x100 bytes
 // 0x5cd7d0
 void Func_5cd7d0() {
@@ -916,6 +1013,18 @@ void LoadCollisionModelVer2_547e90(char* buf, int size, CColModel_5cf* col, cons
 void LoadCollisionModelVer3_547ca0(char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ca0
 void LoadCollisionModelVer4_547ab0(char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ab0
 extern char gColBuffer_c510f0[];        // 0xc510f0
+void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
+                       char level, char* text); // 0x5864d0
+// zone line: "name type x1 y1 z1 x2 y2 z2 level text"
+// 0x5cf110
+void LoadZone_5cf110(const char* l) {
+    char name[24], text[24];
+    int type, level;
+    float x1, y1, z1, x2, y2, z2;
+    if (sscanf(l, "%s %d %f %f %f %f %f %f %d %s", name, &type, &x1, &y1, &z1, &x2, &y2, &z2, &level, text) == 10)
+        CreateZone_5864d0(name, type, x1, y1, z1, x2, y2, z2, (char)level, text);
+}
+
 // a .col file: entries "COLL"/"COL2"/"COL3"/"COL4", size, name; each goes to the named model's own col
 // model (created when missing; the new one is not used for this entry, sic: the previous one is)
 // 0x5cf4d0
@@ -1148,6 +1257,125 @@ static bool SameObjectData_5cf(const CObjectData_5cf& a, const CObjectData_5cf& 
            *(const float*)&a.gunBreakMode == *(const float*)&b.gunBreakMode &&
            (char)a.sparksOnImpact == (char)b.sparksOnImpact;
 }
+void IncludeModelIndex_41b5b0(int slot, int id); // 0x41b5b0
+void ColAccelAdd_5cd260(int colSlot, int* col);  // 0x5cd260
+void LoadCollisionModel_5cf(const char* buf, CColModel_5cf* col, const char* name); // 0x547620
+void LoadCollisionModelVer2_5cf(const char* buf, int size, CColModel_5cf* col, const char* name); // 0x547e90
+void LoadCollisionModelVer3_5cf(const char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ca0
+void LoadCollisionModelVer4_5cf(const char* buf, int size, CColModel_5cf* col, const char* name); // 0x547ab0
+// first load of a streamed .col: every entry gets a new col model for its model (by id, else by
+// name) and the slot's id range grows; the col models are kept for the cache
+// 0x5cf6a0
+bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
+    char* mi = 0;
+    while (size > 8) {
+        const int* h = (const int*)buf;
+        int ver;
+        if (h[0] == 0x4c4c4f43) ver = 0;
+        else if (h[0] == 0x324c4f43) ver = 1;
+        else if (h[0] == 0x334c4f43) ver = 2;
+        else if (h[0] == 0x344c4f43) ver = 3;
+        else break;
+        int len = h[1];
+        char name[0x18];
+        memcpy(name, buf + 8, 0x18);
+        int id = *(const unsigned short*)(buf + 0x1e);
+        const char* body = buf + 0x20;
+        if ((unsigned)id < 20000)
+            mi = (char*)gModelInfos_5d3[id];
+        if (!mi || *(unsigned*)(mi + 4) != HashKeyUpper(name))
+            mi = GetModelInfoByName_4cf9a0(name, &id);
+        if (mi) {
+            IncludeModelIndex_41b5b0(slot, id);
+            if (mi[0x12] & 0x80) {
+                CColModel_5cf* col = (CColModel_5cf*)ColModelNew_41a9b0(0x30);
+                if (col)
+                    col->CColModel_5cf::CColModel_5cf();
+                switch (ver) {
+                case 0: LoadCollisionModel_5cf(body, col, name); break;
+                case 1: LoadCollisionModelVer2_5cf(body, len - 0x18, col, name); break;
+                case 2: LoadCollisionModelVer3_5cf(body, len - 0x18, col, name); break;
+                case 3: LoadCollisionModelVer4_5cf(body, len - 0x18, col, name); break;
+                }
+                col->b[0x28] = (char)slot;
+                ((CModelInfoSlot2_5ce*)mi)->SetColModel(col, true);
+                ColAccelAdd_5cd260(id, (int*)col);
+            }
+        }
+        buf += len + 8;
+        size -= len + 8;
+    }
+    return true;
+}
+
+struct CEntity_5cf {
+    void SetupBigBuilding(); // 0x542a40
+};
+struct CModelInfo_5cf8 {
+    void DeleteCollision();  // 0x4cec50
+    void SetColModel(void* col, bool owns); // 0x4cebb0
+};
+void ColAccelAddIplEntities_5cd680(void** ents, int n, int i); // 0x5cd680
+void ColAccelFinish_5cd550(void** ents, int n);               // 0x5cd550
+void WorldAdd_57c410(void* entity);                            // 0x57c410
+extern float gLodDistScale_bfc538;                             // 0xbfc538
+extern int   gNumInstances_5cf;                                // 0xc590f0
+extern void* gInstances_5cf[];                                 // 0xc590f8
+extern char* gModelInfos_5cf[20000];                           // 0xb12818
+// links the text IPL's entities to their lods (+0x30 index -> pointer, lod child count +0x34), makes
+// far / lod entities big buildings, shares col models with single-child lods, adds them to the world
+// 0x5cf8a0
+void Func_5cf8a0(void* extra) {
+    int n = gNumInstances_5cf;
+    for (int i = 0; i < n; i++) {
+        char* e = (char*)gInstances_5cf[i];
+        int lod = *(int*)(e + 0x30);
+        if (lod == -1)
+            *(int*)(e + 0x30) = 0;
+        else {
+            char* l = (char*)gInstances_5cf[lod];
+            *(char**)(e + 0x30) = l;
+            l[0x34]++;
+        }
+    }
+    int total = n + (int)extra;
+    for (unsigned i = 0; total && i < (unsigned)total; i++) {
+        if (!Func_5cd100()) {
+            if ((int)i >= gNumInstances_5cf)
+                ColAccelAddIplEntities_5cd680(gInstances_5cf, gNumInstances_5cf, i);
+        } else if ((int)i >= gNumInstances_5cf) {
+            n = gNumInstances_5cf;
+            continue;
+        }
+        char* e = (char*)gInstances_5cf[i];
+        if (e[0x34] || *(float*)((char*)gModelInfos_5cf[*(short*)(e + 0x22)] + 0x18) * gLodDistScale_bfc538 > 300.0f)
+            ((CEntity_5cf*)e)->SetupBigBuilding();
+        n = gNumInstances_5cf;
+        char* l = *(char**)(e + 0x30);
+        if (l) {
+            char* mi = (char*)gModelInfos_5cf[*(short*)(e + 0x22)];
+            char* lmi = (char*)gModelInfos_5cf[*(short*)(l + 0x22)];
+            if (l[0x34] == 1) {
+                if (*(unsigned*)(e + 0x1c) & 0x100000)
+                    *(unsigned*)(l + 0x1c) |= 0x100000;
+                if (*(void**)(lmi + 0x14) != *(void**)(mi + 0x14) && *(void**)(mi + 0x14)) {
+                    ((CModelInfo_5cf8*)lmi)->DeleteCollision();
+                    ((CModelInfo_5cf8*)lmi)->SetColModel(*(void**)(mi + 0x14), false);
+                    n = gNumInstances_5cf;
+                }
+            } else if (!(mi[0x12] & 0x20)) {
+                l[0x34]--;
+                *(int*)(e + 0x30) = 0;
+            } else
+                *(float*)(mi + 0x18) = 400.0f;
+        }
+        total = n + (int)extra;
+    }
+    ColAccelFinish_5cd550(gInstances_5cf, n);
+    for (int i = 0; i < gNumInstances_5cf; i++)
+        WorldAdd_57c410(gInstances_5cf[i]);
+}
+
 // object data: five defaults, then OBJECT.DAT lines (identical records shared); each named model gets
 // its record index (+0x10)
 // 0x5cfa50
@@ -2087,6 +2315,99 @@ extern unsigned char gStreamFlags_95e5e8[8][0x14]; // 0x95e5e8 (inside the strea
 void* MallocAligned(int size, int align, int unused); // 0x778710
 void LoadCdDirectory_5d2be0();                      // 0x5d2be0
 struct CModelVirt2_5d3 { virtual void v0(); virtual char* AsAtomic(); };
+void* LoadObjectInstance_548620(const char* line);     // 0x548620: inst line -> entity
+void  LoadZone_5cf110(const char* l);                   // 0x5cf110
+void  LoadCullZone_5cf1a0(const char* l);               // 0x5cf1a0
+void  LoadOcclusionVolume_5cf2e0(const char* l, const char* file); // 0x5cf2e0
+void  LoadGarage_5cebe0(const char* l);                 // 0x5cebe0
+void  LoadEntryExit_5d2980(const char* l);              // 0x5d2980
+void  LoadPickup_5cee20(const char* l);                 // 0x5cee20
+void  LoadCarGenerator_5cedc0(const char* l, int ipl);  // 0x5cedc0
+void  LoadStuntJump_5cec80(const char* l);              // 0x5cec80
+void  LoadTimeCycleModifier_5d2b10(const char* l);      // 0x5d2b10
+void  LoadAudioZone_5cf3d0(const char* l);              // 0x5cf3d0
+int   NewLodArray_404810(int count);                    // 0x404810
+void** GetLodArray_404850(int slot);                    // 0x404850
+void* SetupIplEntities_404f00(const char* file, int lod, void** end); // 0x404f00
+void  Func_5cf8a0(void* p);                             // 0x5cf8a0
+void  Func_405210(int lod);                             // 0x405210
+extern int   gNumInstances_c590f0;                      // 0xc590f0
+extern void* gInstances_c590f8[];                       // 0xc590f8
+// a text IPL: inst (entities), zone, cull, occl, path, grge, enex, pick, cars, jump, tcyc, auzo
+// sections; the entities are linked to their lods afterwards
+// 0x5d3370
+void LoadScene_5d3370(const char* file) {
+    int section = 0, node = -1, pathType;
+    gNumInstances_c590f0 = 0;
+    FILE* f = FileOpen(file, "rb");
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
+        char c = *l;
+        if (!c || c == '#')
+            continue;
+        if (!section) {
+            if (c == 'i' && l[1] == 'n' && l[2] == 's' && l[3] == 't')
+                section = 2;
+            if (c == 'm' && l[1] == 'u' && l[2] == 'l' && l[3] == 't') section = 3;
+            else if (c == 'z' && l[1] == 'o' && l[2] == 'n' && l[3] == 'e') section = 4;
+            else if (c == 'c' && l[1] == 'u' && l[2] == 'l' && l[3] == 'l') section = 5;
+            else if (c == 'p' && l[1] == 'a' && l[2] == 't' && l[3] == 'h') section = 1;
+            else if (c == 'o' && l[1] == 'c' && l[2] == 'c' && l[3] == 'l') section = 6;
+            else if (c == 'g' && l[1] == 'r' && l[2] == 'g' && l[3] == 'e') section = 8;
+            else if (c == 'e' && l[1] == 'n' && l[2] == 'e' && l[3] == 'x') section = 9;
+            else if (c == 'p' && l[1] == 'i' && l[2] == 'c' && l[3] == 'k') section = 10;
+            else if (c == 'c' && l[1] == 'a' && l[2] == 'r' && l[3] == 's') section = 0xb;
+            else if (c == 'j' && l[1] == 'u' && l[2] == 'm' && l[3] == 'p') section = 0xc;
+            else if (c == 't' && l[1] == 'c' && l[2] == 'y' && l[3] == 'c') section = 0xd;
+            else if (c == 'a' && l[1] == 'u' && l[2] == 'z' && l[3] == 'o') section = 0xe;
+            continue;
+        }
+        if (c == 'e' && l[1] == 'n' && l[2] == 'd') {
+            section = 0;
+            continue;
+        }
+        switch (section) {
+        case 2: gInstances_c590f8[gNumInstances_c590f0++] = LoadObjectInstance_548620(l); break;
+        case 4: LoadZone_5cf110(l); break;
+        case 5: LoadCullZone_5cf1a0(l); break;
+        case 6: LoadOcclusionVolume_5cf2e0(l, file); break;
+        case 7:
+            if (node == -1) {
+                LoadPathHeader_5ce850(l, &pathType);
+                node = 0;
+            } else {
+                if (pathType == 0)
+                    LoadPedPathNode_5ce880(l, -1, node);
+                else if (pathType == 1 || pathType == 2)
+                    LoadCarPathNode_5cea20(l, -1, node, pathType == 2);
+                if (++node == 0xc)
+                    node = -1;
+            }
+            break;
+        case 8: LoadGarage_5cebe0(l); break;
+        case 9: LoadEntryExit_5d2980(l); break;
+        case 10: LoadPickup_5cee20(l); break;
+        case 0xb: LoadCarGenerator_5cedc0(l, 0); break;
+        case 0xc: LoadStuntJump_5cec80(l); break;
+        case 0xd: LoadTimeCycleModifier_5d2b10(l); break;
+        case 0xe: LoadAudioZone_5cf3d0(l); break;
+        }
+        if (section == 1) // sic: a "path" section ends the file
+            break;
+    }
+    FileClose(f);
+    int lod = -1;
+    int n = gNumInstances_c590f0;
+    if (n > 0) {
+        lod = NewLodArray_404810(n);
+        void** a = GetLodArray_404850(lod);
+        for (int i = 0; i < gNumInstances_c590f0; i++)
+            a[i] = gInstances_c590f8[i];
+        n = gNumInstances_c590f0;
+    }
+    Func_5cf8a0(SetupIplEntities_404f00(file, lod, &gInstances_c590f8[n]));
+    Func_405210(lod);
+}
+
 // CStreaming init: the streaming infos (models, txds, ...), loaded state of what is already in memory,
 // the request lists, the cd directory, the two streaming buffers and the link list
 // 0x5d3740
@@ -5331,6 +5652,32 @@ void CUnk_5cd0de::Func_5f6f20(int a0) {
         return;
     }
     field_12 &= 65023;
+}
+
+struct CSurfaceInfos_5f7 {
+    int IsProcObjSurface1(int surface); // 0x577170
+    int IsProcObjSurface2(int surface); // 0x577190
+};
+extern CSurfaceInfos_5f7 gSurfaceInfos_c0c750; // 0xc0c750
+// flag 0x200 (+0x12) when a collision face has a surface with procedural objects
+// 0x5f7390
+bool SetProcObjFlag_5f7390(char* mi) {
+    *(unsigned short*)(mi + 0x12) &= 0xfdff;
+    char* data = *(char**)(*(char**)(mi + 0x14) + 0x2c);
+    if (!data)
+        return false;
+    short n = *(short*)(data + 4);
+    if (!n)
+        return false;
+    for (int i = 0; i < n; i++) {
+        char* faces = *(char**)(data + 0x18);
+        if (gSurfaceInfos_c0c750.IsProcObjSurface1((unsigned char)faces[6 + i * 8]) ||
+            gSurfaceInfos_c0c750.IsProcObjSurface2((unsigned char)faces[i * 8 + 6])) {
+            *(unsigned short*)(mi + 0x12) |= 0x200;
+            return true;
+        }
+    }
+    return false;
 }
 
 // 0x5f9690

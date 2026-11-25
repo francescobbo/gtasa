@@ -1900,17 +1900,6 @@ void Func_57c3d0() {
 // 0x585a00
 int CUnk_56061a::Func_585a00() { return g_949960.Func_6cda20(&field_8); }
 
-// 0x585b90
-bool Func_585b90(CUnk_56061a* p0, CUnk_56061a* p1) {
-    if (p0->field_10 >= p1->field_10 && p0->field_16 <= p1->field_16 && p0->field_12 >= p1->field_12 && p0->field_18 <= p1->field_18 && p0->field_14 >= p1->field_14 && p0->field_1a <= p1->field_1a) {
-        return true;
-    }
-    return false;
-}
-
-// 0x586120
-int Func_586120(unsigned short a0) { return (a0 << 5) + 0xc2eb10; }
-
 // Zones (0x20): name +0, text label +8, box as shorts +0x10 (x1 y1 z1 x2 y2 z2), +0x1c, type +0x1e.
 struct CZone_586 {
     char  name[8];
@@ -1930,6 +1919,32 @@ extern int   g_c2eff4_586;  // 0xc2eff4
 extern char  g_c30938_586[100]; // 0xc30938
 extern int   g_c3099c_586;  // 0xc3099c
 extern short g_c2eb08_586;  // 0xc2eb08: map zones in use
+// the zone's info index (+0x1c): shared with an earlier zone of the same name, else a new one
+// 0x585ae0
+void AssignZoneInfo_585ae0(unsigned short z) {
+    for (unsigned short i = 0; i < (unsigned short)g_c30934_586; i++) {
+        if (i == z)
+            continue;
+        if (*(int*)gNavZones_c309a0[i].name == *(int*)gNavZones_c309a0[z].name &&
+            *(int*)(gNavZones_c309a0[i].name + 4) == *(int*)(gNavZones_c309a0[z].name + 4)) {
+            gNavZones_c309a0[z].field_1c = gNavZones_c309a0[i].field_1c;
+            return;
+        }
+    }
+    gNavZones_c309a0[z].field_1c = g_c2eff0_586++;
+}
+
+// 0x585b90
+bool Func_585b90(CUnk_56061a* p0, CUnk_56061a* p1) {
+    if (p0->field_10 >= p1->field_10 && p0->field_16 <= p1->field_16 && p0->field_12 >= p1->field_12 && p0->field_18 <= p1->field_18 && p0->field_14 >= p1->field_14 && p0->field_1a <= p1->field_1a) {
+        return true;
+    }
+    return false;
+}
+
+// 0x586120
+int Func_586120(unsigned short a0) { return (a0 << 5) + 0xc2eb10; }
+
 static void ClearZone_586(CZone_586& z, char type) {
     memset(z.name, 0, 16);
     z.x1 = z.y1 = z.z1 = z.x2 = z.y2 = z.z2 = 0;
@@ -1971,6 +1986,49 @@ void Func_586200() {
     g_c2eb08_586 = 1;
     gMapZones_c2eb10[0].level = 0;
     SetWholeMap_586(gMapZones_c2eb10[0], "THEMAP");
+}
+
+static void UpperZoneName_586(char* s) {
+    for (unsigned short n = (unsigned short)strlen(s); n; n--, s++)
+        if ((unsigned char)*s > 0x60 && (unsigned char)*s < 0x7b)
+            *s -= 0x20;
+}
+// a zone from an IPL zone line: types 0/1 are navigation zones, 3 map zones (names upper-cased, 7 chars)
+// 0x5864d0
+void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float x2, float y2, float z2,
+                       char level, char* text) {
+    char n[8], t[8];
+    UpperZoneName_586(name);
+    strncpy(n, name, 7);
+    n[7] = 0;
+    UpperZoneName_586(text);
+    strncpy(t, text, 7);
+    t[7] = 0;
+    CZone_586* z;
+    if (type < 0)
+        return;
+    if (type < 2) {
+        unsigned short i = (unsigned short)g_c30934_586;
+        z = &gNavZones_c309a0[i];
+        strcpy(z->name, n);
+        strcpy(z->label, t);
+        z->type = (char)type;
+        z->x1 = (short)x1; z->y1 = (short)y1; z->z1 = (short)z1;
+        z->x2 = (short)x2; z->y2 = (short)y2; z->z2 = (short)z2;
+        z->level = level;
+        AssignZoneInfo_585ae0(i);
+        g_c30934_586 = i + 1;
+    } else if (type == 3) {
+        z = &gMapZones_c2eb10[g_c2eb08_586];
+        strcpy(z->name, n);
+        strcpy(z->label, t);
+        z->type = 3;
+        z->x1 = (short)x1; z->y1 = (short)y1; z->z1 = (short)z1;
+        z->x2 = (short)x2; z->y2 = (short)y2;
+        g_c2eb08_586++;
+        z->z2 = (short)z2;
+        z->level = level;
+    }
 }
 
 // 0x586780
