@@ -8,7 +8,7 @@ Wine with a timeout, then reads gta-sa-decomp.log there. See docs/exe-build.md.
 import bisect, os, re, shutil, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-B = os.path.join(ROOT, "build", "exe")
+B = os.path.abspath(os.environ.get("GTA_EXE_BUILD_DIR", os.path.join(ROOT, "build", "exe")))
 GAME = os.path.expanduser(os.environ.get("GTA_DIR", "~/Projects/gta-sa"))
 NAME = "gta-sa-decomp"
 REGIONS = [(0x401000, 0x77d704, "game code"), (0x77d704, 0x7986b0, "platform layer (no frame pointers)"),
@@ -41,7 +41,8 @@ def main():
     shutil.copy(os.path.join(B, NAME + ".exe"), exe)
     if os.path.exists(log):
         os.remove(log)
-    env = dict(os.environ, WINEDLLOVERRIDES="d3d9=n", WINEPREFIX=os.path.join(GAME, "prefix"), WINEDEBUG="-all",
+    env = dict(os.environ, WINEDLLOVERRIDES=os.environ.get("WINEDLLOVERRIDES", "d3d9=n"),
+               WINEPREFIX=os.path.join(GAME, "prefix"), WINEDEBUG="-all",
                GTA_WATCHDOG=str(max(5, timeout - 10)))
     for l in open(os.path.join(B, NAME + ".map"), errors="replace"):  # player infos for the STATE log
         if "?gCurrentPlayer_c100bc@@3EA " in l:

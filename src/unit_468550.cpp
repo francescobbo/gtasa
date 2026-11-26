@@ -1,3 +1,4 @@
+#include "StaticObjects.h"
 #include "RunningScript.h"
 extern int gScriptParams[32];          // 0xabb610
 extern char gScriptSpace[];            // 0xac12d0
@@ -947,3 +948,8 @@ void CRunningScript::Shutdown() {
     }
 }
 
+// 0x468680
+CStatic_468670::~CStatic_468670() {}
+
+// 0x4686a0
+CStatic_468690::~CStatic_468690() {}

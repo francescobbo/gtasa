@@ -77,6 +77,18 @@ public:
 DWORD GetFileSizeSlot0() { return GetFileSize(g_fileHandles[0], NULL); }
 
 // channel status: 0xff busy, 0xfa queued, else the last read status (cleared), 0 when idle
+// 0x4063f0
+void CloseStreamChannels() {
+    if (gField_95bbdc) {
+        LocalFree(gp_95bbe4);
+        CloseHandle(gField_95bbfc);
+        CloseHandle(gField_95bc00);
+        for (int i = 0; i < gField_95bc04; ++i)
+            CloseHandle(gp_95bbf4[i].hSync);
+    }
+    LocalFree(gp_95bbf4);
+}
+
 // 0x406460
 unsigned CdStreamGetStatus_406460(int ch) {
     CStreamChannel* c = &gp_95bbf4[ch];

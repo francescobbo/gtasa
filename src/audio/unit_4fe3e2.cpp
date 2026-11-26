@@ -30,6 +30,7 @@ public:
     int   GetLength();                               // 0x4fe780
     int   GetActiveStreamID();                       // 0x4fe7a0
     void  Stop();                                    // 0x4fe7b0
+    void  Shutdown();                                // 0x4fe7e0
     void  Resume();                                  // 0x4fe410
     DWORD Wait();                                    // 0x4fe440
     void  PlayTrack(int track, int next, int startMs, char flag, char user, char nextUser); // 0x4fe450
@@ -153,6 +154,23 @@ void CStreamThread::Stop() {
 
 // 0x4fe7d0
 char CUnk_4fe3e2::Func_4fe7d0() { return field_13; }
+
+struct CTrackTables { void Shutdown(); }; // 0x4eb700
+
+// 0x4fe7e0
+void CStreamThread::Shutdown() {
+    m_bRunning = false;
+    if (m_bInitialised) {
+        CUnk_4e9ad7* tables = m_pTrackTables;
+        if (tables) {
+            ((CTrackTables*)tables)->Shutdown();
+            operator delete(tables);
+        }
+        m_bInitialised = false;
+        return;
+    }
+    m_bInitialised = false;
+}
 
 // 0x4fe820
 DWORD WINAPI StreamThread_4fe820(void* param) {

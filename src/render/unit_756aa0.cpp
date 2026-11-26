@@ -1,3 +1,4 @@
+#include "StaticObjects.h"
 #include "Placeable.h"
 #include "Vector.h"
 #include <windows.h>
@@ -169,6 +170,7 @@ void DrawRect(const CRect& rc, const CRGBA_72f340& c) {
 }
 
 struct CSprite_757ee0 {
+    void Draw(float x, float y, float width, float height, const CRGBA_72f340& colour); // 0x757e60
     void Func_757ee0(const CRect& rc, const CRGBA_72f340& c);
     void Func_7580c0(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                      const CRGBA_72f340& c);
@@ -221,6 +223,12 @@ void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, flo
     gField_d0bab0 += 6;
     if (gField_d0bab4 > 0x5fc || gField_d0bab0 > 0xffa)
         FlushSpriteBuffer_756b20();
+}
+
+// 0x757e60
+void CSprite_757ee0::Draw(float x, float y, float width, float height, const CRGBA_72f340& colour) {
+    CRect rect = {x, y + height, x + width, y};
+    Func_757ee0(rect, colour);
 }
 
 // Textured rectangle.
@@ -342,3 +350,6 @@ bool Func_7587a0() {
         return false;
     return true;
 }
+
+// 0x7586d0
+CStatic_7586c0::~CStatic_7586c0() {}

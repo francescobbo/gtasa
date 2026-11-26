@@ -14,8 +14,39 @@
 
 extern char* gAmbientLight_76b;   // 0xd13c40
 extern char* gDirLight_76b;       // 0xd13c44
+void* RemoveLightFromWorld_762(void* world, void* light); // 0x786150
+int DestroyLight_762(void* light); // 0x7868c0
+int DestroyLightFrame_762(void* frame); // 0x824db0
+
 extern float gAmbientCol_76b[4];  // 0xd13c2c
 extern char* gPointLights_d13c48[6]; // 0xd13c48
+// 0x7625a0
+void* RemoveWorldLights_54b(void* world) {
+    if (!world)
+        return world;
+    if (gAmbientLight_76b) {
+        RemoveLightFromWorld_762(world, gAmbientLight_76b);
+        DestroyLight_762(gAmbientLight_76b);
+        gAmbientLight_76b = 0;
+    }
+    if (gDirLight_76b) {
+        RemoveLightFromWorld_762(world, gDirLight_76b);
+        DestroyLightFrame_762(*(void**)(gDirLight_76b + 4));
+        DestroyLight_762(gDirLight_76b);
+        gDirLight_76b = 0;
+    }
+    for (int i = 0; i < 6; ++i) {
+        char*& light = gPointLights_d13c48[i];
+        if (light) {
+            RemoveLightFromWorld_762(world, light);
+            DestroyLightFrame_762(*(void**)(light + 4));
+            DestroyLight_762(light);
+            light = 0;
+        }
+    }
+    return world;
+}
+
 extern int gNumPointLights_d13c60;   // 0xd13c60
 void RpLightSetColor_76b(void* light, const float* rgba); // 0x786280
 extern int gCurrArea_762;               // 0xbffbe4

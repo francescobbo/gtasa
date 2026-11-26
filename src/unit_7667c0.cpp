@@ -747,6 +747,29 @@ extern CVector gLeftGunAxis_94d8a8;      // 0x94d8a8
 extern CVector gLeftGunOffset_94d89c;    // 0x94d89c
 // renders the weapons the peds on list 0xd1421c hold: at the right hand bone (the parachute at the
 // spine, turned 90 degrees), and twin weapons (info flag 0x800) again at the left hand
+extern char* gRenderBuffer_d140b8; // 0xd140b8
+extern char* gRenderBuffer_d14110; // 0xd14110
+extern char* gRenderBuffer_d14168; // 0xd14168
+extern char* gRenderBuffer_d141c0; // 0xd141c0
+extern char* gRenderBuffer_d14218; // 0xd14218
+extern char* gRenderBuffer_d1424c; // 0xd1424c
+
+// 0x767620
+void FreeRenderBuffers_54b() {
+    delete[] gRenderBuffer_d140b8;
+    gRenderBuffer_d140b8 = 0;
+    delete[] gRenderBuffer_d14110;
+    gRenderBuffer_d14110 = 0;
+    delete[] gRenderBuffer_d14168;
+    gRenderBuffer_d14168 = 0;
+    delete[] gRenderBuffer_d141c0;
+    gRenderBuffer_d141c0 = 0;
+    delete[] gRenderBuffer_d14218;
+    gRenderBuffer_d14218 = 0;
+    delete[] gRenderBuffer_d1424c;
+    gRenderBuffer_d1424c = 0;
+}
+
 // 0x7676a0
 void RenderPedWeapons_7676a0() {
     typedef void (*RS)(int, int);

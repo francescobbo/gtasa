@@ -152,6 +152,7 @@ class CClass_949960 {
 public:
     void  Func_6cdba0(bool keepSecond);
     void  Func_6cd8f0(bool keepSecond);
+    void  CopyMissionTextName(char* out);
     void  LoadMissionText(const char* name); // 0x6cd5a0 (name from behaviour)
     char* Func_6cda20(const char* key);
     void  Func_6cd370(); // 0x6cd370
@@ -775,6 +776,16 @@ char* GxtToAnsi(const char* text, unsigned char skip) {
     }
     gGxtAnsiBuf[i] = 0;
     return gGxtAnsiBuf;
+}
+
+// 0x6cd580
+void CClass_949960::CopyMissionTextName(char* out) {
+    const char* name = (const char*)&field_24;
+    char c;
+    do {
+        c = *name++;
+        *out++ = c;
+    } while (c);
 }
 
 // the mission's TKEY / TDAT pair from the language's GXT file (TABL entry `name`) into the

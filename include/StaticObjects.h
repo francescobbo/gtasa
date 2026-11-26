@@ -119,6 +119,7 @@ struct CStaticE_89abf0 {
 
 struct CStatic_d55f9b0 {
     ~CStatic_d55f9b0(); // 0x55f9b0
+    int matrixLinks[0x1fc / 4]; // size from CMatrixLinkList
 };
 
 struct CStaticE_89ad80 {
@@ -167,6 +168,7 @@ struct CStatic_541ba0 {
     int field_0; // +0x0
     int field_4; // +0x4
     int field_8; // +0x8
+    bool ownsMemory; // +0xc, set by 0x541bb0
 };
 
 struct CStatic_4d7f70 {

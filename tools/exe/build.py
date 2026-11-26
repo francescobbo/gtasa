@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import match, relocs  # noqa: E402
 
 ROOT = match.ROOT
-B = os.path.join(ROOT, "build", "exe")
+B = os.path.abspath(os.environ.get("GTA_EXE_BUILD_DIR", os.path.join(ROOT, "build", "exe")))
 OBJ = os.path.join(B, "obj")
 LINK = os.path.join(ROOT, "tools", "exe", "link")
 EXE_NAME = "gta-sa-decomp.exe"
@@ -75,14 +75,10 @@ FORCED_SHIMS = {0x6337f0}
 SHIMS = {
     0x4f0fb0: (4, "i", 0xffff, "TEMPORARY: ped speech context selection (386 b, first hit 119 s in the trace); -1 = nothing said. Wandering population peds reach it early in our run"),
     0x6337f0: (0, "i", 0, "TEMPORARY, FORCED over our definition: peds at attractors around the player (from 0x633af0 at game start); ours creates one there, the original none before ~118 s (cause not found, see integrator.md) -- the created ped pulls in post-118 s code"),
-    0x590490: (0, "v", 0, "menu settings save: would write gta_sa.set into the game prefix, which runs must not touch"),
     0x4e1900: (4, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
     0x4e0f40: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
     0x50ea00: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
     0x5133b0: (4, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
-    0x4e3990: (8, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
-    0x4ff700: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
-    0x5133a0: (0, "i", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
     0x4e0f80: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
     0x4e0fd0: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),
     0x4e1040: (0, "v", 0, "TEMPORARY until slice 2 writes it: audio runtime callee of the (now written) audio engine wrappers"),

@@ -7,6 +7,9 @@
 #include "Pool.h"
 #include <new>
 #include <stdlib.h>
+#include <mmsystem.h>
+#include <dsound.h>
+#include "AEAudioChannel.h"
 #include "Unk_5cd0de.h"
 
 // Unit 0x5d4090-0x5d7270 (split from unit_5cd0de.cpp; start: high objmap boundary): audio channel slots and
@@ -44,11 +47,6 @@ char Func_4ff7b0();                            // 0x4ff7b0
 int Func_56f620();                             // 0x56f620
 extern int g_c0fd74;                           // 0xc0fd74
 
-struct CAEChannelSlot_5d4090 {
-    CAEChannelSlot_5d4090();
-    ~CAEChannelSlot_5d4090();                  // 0x4fae50
-    short v;
-};
 
 class CUnk_5d4090_2 { // placeholder: class unknown (row 0x5d4090)
 public:

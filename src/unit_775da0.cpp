@@ -378,3 +378,9 @@ CStatic_7771b0::CStatic_7771b0() {}
 // 0x89d090 target: ??__Eg_d164e8@@YAXXZ
 // 0x89e140 target: ??__Fg_d164e8@@YAXXZ
 CStatic_7771b0 g_d164e8[80]; // 0xd164e8
+
+// 0x775d90
+CStatic_775d80::~CStatic_775d80() {}
+
+// 0x7771c0
+CStatic_7771b0::~CStatic_7771b0() {}

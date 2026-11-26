@@ -8,6 +8,7 @@
 #include <ctype.h>
 #include <windows.h>
 #define DIRECTINPUT_VERSION 0x0800
+#include <d3d9.h>
 #include <dinput.h>
 extern const float g_flt_8a32dc; // 0x8a32dc
 
@@ -917,6 +918,69 @@ bool Func_54b8c0() {
     return true;
 }
 
+int RwMatrixDestroy_54b(void* matrix); // 0x827260
+void FreeLoadingSprites_54b(int unused); // 0x59c820
+void FreeHudSprites_54b(); // 0x5948b0
+void FreeFontSprites_54b(bool buttonsOnly); // 0x7360e0
+void Func_73e840(); // 0x73e840
+void Func_761270(); // 0x761270
+void* RemoveWorldLights_54b(void* world); // 0x7625a0
+void FreeRenderBuffers_54b(); // 0x767620
+void* RemoveWorldCamera_54b(void* world, void* camera); // 0x785740
+int DestroyWorld_54b(void* world); // 0x783e00
+void Func_763e50(void* camera); // 0x763e50
+void FreeD3dPools_54b(); // 0x764b60
+void Func_740260(); // 0x740260
+extern void* gTmpMatrixA_54b; // 0xbffbf0
+extern void* gTmpMatrixB_54b; // 0xbffbf4
+extern void* gWorld_54b; // 0xca3da4
+struct CPlayerRenderState_54b {
+    void DestroyTexture(); // 0x561830
+    char data[0x190];
+};
+extern CPlayerRenderState_54b gPlayerRenderState_54b[2]; // 0xc100d0
+
+// 0x54b8e0
+void Func_54b8e0() {
+    RwMatrixDestroy_54b(gTmpMatrixA_54b);
+    RwMatrixDestroy_54b(gTmpMatrixB_54b);
+    FreeLoadingSprites_54b(0);
+    FreeHudSprites_54b();
+    FreeFontSprites_54b(false);
+    for (int i = 0; i < 2; ++i)
+        gPlayerRenderState_54b[i].DestroyTexture();
+    Func_73e840();
+    Func_761270();
+    RemoveWorldLights_54b(gWorld_54b);
+    FreeRenderBuffers_54b();
+    RemoveWorldCamera_54b(gWorld_54b, gp_ca3da8);
+    DestroyWorld_54b(gWorld_54b);
+    Func_763e50(gp_ca3da8);
+    gWorld_54b = 0;
+    gp_ca3da8 = 0;
+    FreeD3dPools_54b();
+    Func_740260();
+}
+
+struct CPathShutdown_54b { void UnloadAll(); }; // 0x4544d0
+extern CPathShutdown_54b gPathsForShutdown; // 0x9e6a90
+void FreeSharedCollision(); // 0x41c650
+void FreeTextureDictionaryPool(); // 0x766640
+void FreePedStats(); // 0x6251f0
+struct CTextShutdown_54b { void Unload(bool keepMission); }; // 0x6cd8f0
+extern CTextShutdown_54b gTextForShutdown; // 0x949960
+void CloseStreamChannels(); // 0x4063f0
+
+// 0x54b990
+void Func_54b990() {
+    gPathsForShutdown.UnloadAll();
+    FreeSharedCollision();
+    FreeTextureDictionaryPool();
+    FreePedStats();
+    gTextForShutdown.Unload(false);
+    CloseStreamChannels();
+}
+
 extern unsigned gCrcTable[256]; // 0x93f8c0: CRC-32 table
 
 extern char gField_c33a1d; // 0xc33a1d
@@ -1467,6 +1531,23 @@ void Func_54d700() { gFlag_bffed9 = 1; gFlag_bffeda = 0; gFlag_bffed8 = 0; }
 
 // 0x54d720
 bool Func_54d720() { return gFlag_bffed9 ? true : false; }
+
+IDirect3DDevice9* Func_82e5a0(); // 0x82e5a0
+extern bool gGammaSaved; // 0xd1dc29
+extern D3DGAMMARAMP gSavedGamma; // 0xd19028
+void Func_637440(); // 0x637440
+
+// 0x54dc90
+void Func_54dc90() {
+    Func_54b8e0();
+    if (gGammaSaved) {
+        IDirect3DDevice9* device = Func_82e5a0();
+        if (device)
+            device->SetGammaRamp(0, D3DSGR_CALIBRATE, &gSavedGamma);
+        gGammaSaved = false;
+    }
+    Func_637440();
+}
 
 // Plugin attach calls (event 9, RenderWare RwEngineInit..Open time). RenderWare 3.6 functions
 // (library code): 0x784590, 0x7fb030, 0x8014b0, 0x7f8e00, 0x8452d0, 0x800150, 0x77d760.
@@ -2890,6 +2971,35 @@ bool CStruct_c007e8::Func_551c10() {
 extern int g_c00a98_551; // 0xc00a98 a counter
 // 0x551d80
 void Func_551d80() { g_c00a98_551++; }
+
+extern short gKeyCurrent_551[0x138]; // 0xc00530
+extern short gKeyPrevious_551[0x138]; // 0xc002c0
+
+// 0x551ef0
+int* Func_551ef0(int* key) {
+    *key = 0x420;
+    for (int i = 0; i < 255; ++i) {
+        if (gKeyCurrent_551[12 + i] && !gKeyPrevious_551[12 + i])
+            *key = i;
+    }
+    for (int i = 0; i < 12; ++i) {
+        if (gKeyCurrent_551[i] && !gKeyPrevious_551[i])
+            *key = 0x3e9 + i;
+    }
+    static const short mappedKeys[] = {
+        1000, 0x3f5, 0x3f6, 0x3f7, 0x3f8, 0x3f9, 0x3fa, 0x3fb, 0x3fc, 0x3fd, 0x3fe,
+        0x410, 0x411, 0x409, 0x3ff, 0x400, 0x402, 0x401, 0x40f, 0x403, 0x404, 0x405,
+        0x406, 0x407, 0x408, 0x40a, 0x40b, 0x40c, 0x40d, 0x40e, 0x412, 0x413, 0x414,
+        0x415, 0x416, 0x417, 0x418, 0x419, 0x41a, 0x41b, 0x41c, 0x41d, 0x41e, 0x41f
+    };
+    for (unsigned i = 0; i < sizeof mappedKeys / sizeof *mappedKeys; ++i) {
+        unsigned offset = i == 35 ? 36 : i == 36 ? 35 : i;
+        int index = 0x10c + offset;
+        if (gKeyCurrent_551[index] && !gKeyPrevious_551[index])
+            *key = mappedKeys[offset];
+    }
+    return key;
+}
 
 // 0x5524d0
 void CStruct_c007e8::Clear(bool a, bool b) {

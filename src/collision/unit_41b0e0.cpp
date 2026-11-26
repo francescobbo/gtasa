@@ -1601,3 +1601,22 @@ CColModel_41a gColModel_9e09a0; // 0x9e09a0
 // 0x8990a0 target: ??__EgColModel_9e05b0@@YAXXZ
 // 0x89d190 target: ??__FgColModel_9e05b0@@YAXXZ
 CColModel_41a gColModel_9e05b0[20]; // 0x9e05b0
+
+
+// 0x41c650
+void FreeSharedCollision() {
+    gColModel_9e057c.RemoveCollisionVolumes();
+    gColModel_9e0970.RemoveCollisionVolumes();
+    gColModel_9e09a0.RemoveCollisionVolumes();
+    gColModel_9e09d0.RemoveCollisionVolumes();
+    gColModel_9e0a00.RemoveCollisionVolumes();
+    gColModel_9e0a30.RemoveCollisionVolumes();
+    gColModel_9e0a60.RemoveCollisionVolumes();
+    gColModel_9e0a90.RemoveCollisionVolumes();
+    gColModel_9e0ac0.RemoveCollisionVolumes();
+    gColModel_9e0af0.RemoveCollisionVolumes();
+    gColModel_9e0b20.RemoveCollisionVolumes();
+    gColModel_9e0b50.RemoveCollisionVolumes();
+    for (int i = 0; i < 20; ++i)
+        gColModel_9e05b0[i].RemoveCollisionVolumes();
+}

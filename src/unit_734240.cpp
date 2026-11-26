@@ -691,6 +691,34 @@ unsigned char Func_736be0(unsigned char c) {
     return c;
 }
 
+struct CFontSpriteShutdown {
+    void Delete(); // 0x756980
+    void* texture;
+};
+extern CFontSpriteShutdown gFontsForShutdown[2]; // 0xcd20a8
+extern CFontSpriteShutdown gButtonsForShutdown[4]; // 0xcd2000
+extern bool gFontsLoaded; // 0xcd1c56
+int FindTxdForShutdown(const char* name); // 0x765ea0
+void RemoveTxdForShutdown(int slot); // 0x766310
+
+// 0x7360e0
+void FreeFontSprites_54b(bool buttonsOnly) {
+    if (!buttonsOnly) {
+        if (gFontsLoaded) {
+            gFontsForShutdown[0].Delete();
+            gFontsForShutdown[1].Delete();
+            RemoveTxdForShutdown(FindTxdForShutdown("fonts"));
+        }
+        if (!gFontsLoaded)
+            return;
+    }
+    for (int i = 0; i < 4; ++i)
+        gButtonsForShutdown[i].Delete();
+    RemoveTxdForShutdown(FindTxdForShutdown("ps2btns"));
+    if (!buttonsOnly)
+        gFontsLoaded = false;
+}
+
 // 0x736c00
 void Func_736c00(float x, float y) { gFontScaleX = x; gFontScaleY = y; }
 
@@ -1326,6 +1354,7 @@ extern float g_94cf64; // 0x94cf64
 float g_ccef48 = g_94cf64 * 10.0; // 0xccef48
 
 #include "StaticObjects.h"
+#include "Matrix.h"
 void RemoveAllObjGroups_734c30(); // 0x734c30
 // the object is not identifiable: its dtor is empty
 // 0x89cae0 target: ??__EgStatic_89cae0@@YAXXZ
@@ -1341,3 +1370,8 @@ CStatic_756970 g_cd20a8[2]; // 0xcd20a8
 // 0x89cb30 target: ??__Eg_cd1ffc@@YAXXZ
 // 0x89dfe0 target: ??__Fg_cd1ffc@@YAXXZ
 CStatic_756970 g_cd1ffc[15]; // 0xcd1ffc
+
+// 0x738340
+CStatic_738330::~CStatic_738330() {
+    ((CMatrix*)this)->Func_5b1130();
+}

@@ -300,6 +300,15 @@ void Func_766560() {
     Func_827d40(Func_765d50);
 }
 
+// 0x766640
+void FreeTextureDictionaryPool() {
+    CTxdPool_766130* pool = gTxdPool;
+    if (pool) {
+        pool->Flush();
+        delete pool;
+    }
+}
+
 void* Func_821700(int type, int access, const void* data); // 0x821700 (RenderWare): stream open
 int  Func_821630(void* stream, void* data);               // 0x821630 (RenderWare): stream close
 

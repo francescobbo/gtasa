@@ -734,6 +734,21 @@ void RemoveRasterFromList(CRaster* r) {
 // Device lost: releases the D3D resources of the listed top-level rasters that live in
 // D3DPOOL_DEFAULT (depth textures, camera textures, z buffers other than the device's own, and
 // camera rasters' +0x1c object).
+int DestroyFreeList_4d5(void* list); // 0x8363d0
+
+// 0x4d5620
+void FreeRasterList_4d5620() {
+    while (gRasterList) {
+        CListNode* next = gRasterList->next;
+        (*(void (**)(void*, void*))(gRwEngineInstance + 0x148))(gRasterNodeList, gRasterList);
+        gRasterList = next;
+    }
+    if (gRasterNodeList) {
+        DestroyFreeList_4d5(gRasterNodeList);
+        gRasterNodeList = 0;
+    }
+}
+
 // 0x4d5680
 void ReleaseDefaultPoolRasters() {
     for (CListNode* n = gRasterList; n;) {
@@ -1010,6 +1025,22 @@ void Func_4d6220() { g_bc6110 = Func_8361d0(8, 127, 4, 0x30411); }
 
 // Picks the raster format and depth for the type (default formats when none is asked for); 0 if
 // the device can't do it.
+// 0x4d6240
+void FreeRasterTracking_4d6240() {
+    FreeRasterList_4d5620();
+    gFreeIdCount = 0;
+    gFreeIdCapacity = 0;
+    gNextPaletteId = 0;
+    if (gFreeIds) {
+        (*(void (**)(void*))(gRwEngineInstance + 0x138))(gFreeIds);
+        gFreeIds = 0;
+    }
+    if (gPaletteFreeList) {
+        DestroyFreeList_4d5(gPaletteFreeList);
+        gPaletteFreeList = 0;
+    }
+}
+
 // 0x4d66b0
 int SelectRasterFormat(CRaster* r, unsigned flags) {
     unsigned fmt = flags & 0xff00;

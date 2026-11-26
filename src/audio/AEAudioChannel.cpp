@@ -32,6 +32,20 @@ CAEAudioChannel::CAEAudioChannel(IDirectSound8* ds, short index, int rate, unsig
     field_45 = 0;
 }
 
+extern int gNumBuffers_bd6f58; // 0xbd6f58
+
+// 0x4e1b60
+CAEAudioChannel::~CAEAudioChannel() {
+    if (m_pBuffer)
+        --gNumBuffers_bd6f58;
+    if (m_pBuffer)
+        m_pBuffer->Release();
+    m_pBuffer = 0;
+    if (field_c)
+        field_c->Release();
+    field_c = 0;
+}
+
 // 0x4e1bb0
 void CAEAudioChannel::SetPosition(CVector* pos) {
     if (m_pBuffer && field_c)

@@ -22,6 +22,18 @@ extern GUID gIID_IDirectSound3DBuffer_8a27ac; // 0x8a27ac
 struct CAEFader_4fc { bool Func_4fa620(void* buffer, float volume, int step, int a3); }; // 0x4fa620
 extern CAEFader_4fc gFader_4fc;          // 0xbd7f78
 
+// 0x4fcb40
+CAEStaticChannel::~CAEStaticChannel() {
+    if (m_pBuffer)
+        --gNumBuffers_bd6f58;
+    if (m_pBuffer)
+        m_pBuffer->Release();
+    m_pBuffer = 0;
+    if (field_c)
+        field_c->Release();
+    field_c = 0;
+}
+
 // starts at the sample position a0 (when there is no loop), paused when a2 is 0
 // 0x4fcbd0
 void CAEStaticChannel::Play(int a0, int a1, float a2) {

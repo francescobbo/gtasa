@@ -135,3 +135,10 @@ public:
 static_assert(sizeof(CAEAudioChannel) == 0x60, "CAEAudioChannel size");
 static_assert(sizeof(CAEStreamingChannel) == 0x60098, "CAEStreamingChannel size");
 static_assert(sizeof(CAEStaticChannel) == 0x90, "CAEStaticChannel size");
+
+// Two-byte channel slot used by the sound manager's counted MSVC array.
+struct CAEChannelSlot_5d4090 {
+    CAEChannelSlot_5d4090();
+    ~CAEChannelSlot_5d4090(); // 0x4fae50
+    short v;
+};

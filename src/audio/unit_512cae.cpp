@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "AEAudioChannel.h"
 #include <new>
 #include <math.h>
 #include <string.h>
@@ -91,6 +92,8 @@ public:
     void Func_512eb0(char v);
     void Func_513100(char v);
     void Func_513110(char v);
+    const char* RadioStationName(unsigned char station);
+    void Func_5140c0(unsigned char station, int mode);
     void Func_5140f0(int a);
     void Func_514110(char v);
 };
@@ -116,6 +119,7 @@ struct CAEEntity2a0_513 {                    // the mission audio entity (4 slot
 };
 struct CAEGlobalWeapon_513 { void Func_4e9d60(); void Func_4ea6f0(int ev, int a, int b); void Func_50e9c0(); void Func_50ea00(); }; // 0x4e9d60 0x4ea6f0 0x50e9c0 0x50ea00
 struct CAEHardware_513 {                    // 0xbd6f60
+    void Func_4e3d50();                     // 0x4e3d50
     int Func_4e33e0();                      // 0x4e33e0
     void Func_4e2c00(unsigned short a, int b); // 0x4e2c00
     void Func_4e3ab0(float v);              // 0x4e3ab0
@@ -132,11 +136,19 @@ struct CAERadio_513 {                       // 0x93b9e0
     void Func_4f4ec0(int a, int b);         // 0x4f4ec0
     bool Func_4f3830();                     // 0x4f3830
     void Func_4f33b0();                     // 0x4f33b0
+    char* Func_4f54d0(char station); // 0x4f54d0
     void Func_4f6c60(char station, char a, float c, int d); // 0x4f6c60
 };
 struct CAECutscene_513 { void Func_4e6820(int a); bool Func_4e6720(); void Func_4e66f0(); }; // 0x4e6820 0x4e6720 0x4e66f0
-struct CAEAmbience_513 { void Func_4e1900(int a); char Func_4e0ed0(); void Func_4e0f40(); void Func_4e0e80(); }; // 0x4e1900 0x4e0ed0 0x4e0f40 0x4e0e80
-struct CAESoundManager_513 { void Func_4fbf30(); void Func_4fb380(int a); void Func_4fb340(); }; // 0x4fbf30 0x4fb380 0x4fb340
+struct CAEAmbience_513 {
+    bool HasRadioStation(); // 0x4e0f20
+    void Func_4e1900(int a); // 0x4e1900
+    char Func_4e0ed0(); // 0x4e0ed0
+    void Func_4e0f40(); // 0x4e0f40
+    void Func_4e0e80(); // 0x4e0e80
+    void Func_4e0ea0(); // 0x4e0ea0
+};
+struct CAESoundManager_513 { void Func_4fb9b0(); void Func_4fbf30(); void Func_4fb380(int a); void Func_4fb340(); }; // 0x4fbf30 0x4fb380 0x4fb340
 extern CAEHardware_513 gAEHardware_513;      // 0xbd6f60
 extern CAERadio_513 gAERadio_513;            // 0x93b9e0
 extern CAECutscene_513 gAECutscene_513;      // 0x91e68c
@@ -156,6 +168,7 @@ struct CAEGlobalWeaponAudioEntity_513 {      // RTTI CAEGlobalWeaponAudioEntity,
 };
 extern char gVtblGlobalWeapon_8ad824[];      // 0x8ad824
 struct CAudioEngine_513 {                    // 0x93c998
+    void DestroyEntities();
     char Func_512dd0();
     void Func_512df0();
     void Func_512ee0(float v);
@@ -164,6 +177,7 @@ struct CAudioEngine_513 {                    // 0x93c998
     void Func_5130c0(int ev, int a, int b); // (passes its arguments on)
     void Func_5130f0(int a, int b);
     void Func_513320(char a);
+    bool Func_513420();
     void Func_513430(int slot, int id);
     char Func_513440(int slot);
     void Func_513450(int slot);
@@ -178,6 +192,8 @@ struct CAudioEngine_513 {                    // 0x93c998
     void Func_513ae0(float v);
     void Func_513b50();
     void Func_513cf0();
+    void Func_513f40();
+    char Func_5133a0();
     void Func_5133b0(int a);                 // 0x5133b0
     unsigned char b0, b1, b2, b3;            // +0x0 +0x1 +0x2 (a radio station, -1 none)
     unsigned short w4;                       // +0x4
@@ -191,6 +207,31 @@ struct CAudioEngine_513 {                    // 0x93c998
     CAEGlobalWeapon_513* globalWeapon;       // +0x1e34
 };
 extern CAudioEngine_513 gAudioEngine_513;    // 0x93c998
+
+struct CShutdownSound_512 { void Release(); }; // 0x4fb500
+struct CTwinLoopShutdown_512 { void Destroy(); }; // 0x4fefa0
+extern void* gBaseAudioEntityVtable_513[]; // 0x8a3170
+extern void* gScriptAudioEntityVtable_512[]; // 0x8ad81c
+extern void* gFrontendAudioEntityVtable_512[]; // 0x8ad814
+
+// 0x512cb0
+void CAudioEngine_513::DestroyEntities() {
+    char* engine = (char*)this;
+    static const unsigned offsets[] = {0x1f50, 0x1e38, 0x4bc, 0x43c, 0x3b4, 0x2a0};
+    for (unsigned i = 0; i < sizeof offsets / sizeof *offsets; ++i) {
+        if (i == 3)
+            *(void**)(engine + 0x2a0) = gScriptAudioEntityVtable_512;
+        char* entity = engine + offsets[i];
+        *(void**)entity = gBaseAudioEntityVtable_513;
+        ((CShutdownSound_512*)(entity + 8))->Release();
+    }
+    char* audio = engine + 0xb4;
+    *(void**)audio = gFrontendAudioEntityVtable_512;
+    ((CTwinLoopShutdown_512*)(audio + 0x144))->Destroy();
+    ((CTwinLoopShutdown_512*)(audio + 0x9c))->Destroy();
+    *(void**)audio = gBaseAudioEntityVtable_513;
+    ((CShutdownSound_512*)(audio + 8))->Release();
+}
 
 // 0x512dd0
 char CAudioEngine_513::Func_512dd0() { return frontend.Func_4e8000(); }
@@ -264,6 +305,11 @@ char Func_513160() { return g_93b9e0.Func_4f3850(); }
 // 0x513170
 bool CAudioEngine_513170::Func_513170() { return ((CFrontendAudio_4e8010*)((char*)this + 0xb4))->Func_4e8010(); }
 
+// 0x513180
+const char* CClass_93c998::RadioStationName(unsigned char station) {
+    return gAERadio_513.Func_4f54d0((char)station);
+}
+
 // 0x5131a0
 int* Func_5131a0() { return g_93b9e0.Func_4f38c0(); }
 
@@ -327,8 +373,25 @@ int* CUnk_512cae::Func_513350() { g_bd6f60.Func_4e3430(&field_8); return &field_
 // 0x513370
 char CUnk_512cae::Func_513370() { g_bd6f60.Func_4e3430(&field_8); return field_a8 != 0; }
 
+// 0x5133a0
+char CAudioEngine_513::Func_5133a0() { return gAEAmbience_513.Func_4e0ed0(); }
+
+// 0x5133b0
+void CAudioEngine_513::Func_5133b0(int wait) {
+    gAEAmbience_513.Func_4e0ea0();
+    if (static_cast<unsigned char>(wait)) {
+        while (gAEAmbience_513.Func_4e0ed0()) {
+            gAEAmbience_513.Func_4e1900(gAEHardware_513.Func_4e33e0());
+            gAEHardware_513.Func_4e3e40();
+        }
+    }
+}
+
 // 0x513410
 char Func_513410() { return g_91c21c; }
+
+// 0x513420
+bool CAudioEngine_513::Func_513420() { return gAEAmbience_513.HasRadioStation(); }
 
 // 0x513430
 void CAudioEngine_513::Func_513430(int slot, int id) { e2a0.Func_4f7b50(slot, id); }
@@ -505,6 +568,52 @@ void CAudioEngine_513::Func_513cf0() {
     *(unsigned short*)&b0 = 0;
 }
 
+
+struct CUserTracksShutdown { void Shutdown(); }; // 0x4ff3d0
+extern CUserTracksShutdown gUserTracksShutdown; // 0xbfaf34
+extern char* gAudioEventVolumes_513; // 0xc5d0fc
+
+// 0x513f40
+void CAudioEngine_513::Func_513f40() {
+    if (gAERadio_513.Func_4f3830())
+        gAERadio_513.Func_4f4ec0(0, 1);
+    else if (gAEAmbience_513.Func_4e0ed0())
+        Func_5133b0(1);
+    else if (gAECutscene_513.Func_4e6720())
+        gAECutscene_513.Func_4e66f0();
+
+    collision.Func_4e4a90();
+    gAERadio_513.Func_4f33b0();
+    frontend.Func_4e8030(0x24, 0.0f, 1.0f);
+    frontend.Func_4e8030(0x23, 0.0f, 1.0f);
+    frontend.Func_4e7fd0();
+    e2a0.Func_4f7ab0();
+    Func_5109c0();
+    Func_4ee5f0();
+    if (globalWeapon) {
+        char* weapon = (char*)globalWeapon;
+        *(void**)weapon = gVtblGlobalWeapon_8ad824;
+        CAEAudioChannel* channel = *(CAEAudioChannel**)(weapon + 0xa0);
+        if (channel)
+            delete channel;
+        *(void**)weapon = gBaseAudioEntityVtable_513;
+        ((CShutdownSound_512*)(weapon + 8))->Release();
+        operator delete(weapon);
+    }
+    gAESoundManager_513.Func_4fb340();
+    gAESoundManager_513.Func_4fb9b0();
+    gAEHardware_513.Func_4e3d50();
+    delete[] gAudioEventVolumes_513;
+    gAudioEventVolumes_513 = 0;
+    gUserTracksShutdown.Shutdown();
+}
+
+// Starts the menu radio preview when the cutscene track is inactive.
+// 0x5140c0
+void CClass_93c998::Func_5140c0(unsigned char station, int mode) {
+    if (!gObj_91e68c.Func_4e6730())
+        gAERadio_513.Func_4f6c60(station, (char)mode, 0.0f, 0);
+}
 
 struct CRadio_5140 { void Func_4f6df0(int a); }; // 0x4f6df0
 struct CUnk_91e68c_5140 { char Func_4e6730(); }; // 0x4e6730
@@ -733,3 +842,7 @@ void Init_89a800() {
     g_93e968 = 0;
     atexit(Func_89d600);
 }
+
+
+// 0x89d600
+void Func_89d600() { gAudioEngine_513.DestroyEntities(); }

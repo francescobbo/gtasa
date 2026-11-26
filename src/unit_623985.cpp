@@ -738,6 +738,11 @@ int Func_6251d0(int a0) {
 
 extern char* gPedStats_c98f84; // 0xc98f84: 0x2b ped stats of 0x34 bytes, name at +4
 // ped stat index from its name (0x10 if unknown)
+// 0x6251f0
+void FreePedStats() {
+    delete[] gPedStats_c98f84;
+}
+
 // 0x625270
 unsigned short FindPedStat_625270(const char* name) {
     unsigned short i = 0;
@@ -903,3 +908,6 @@ CStatic_624cb0::CStatic_624cb0() { field_0 = -1; field_4 = 0; field_8 = 0; field
 // 0x89bca0 target: ??__Eg_c98580@@YAXXZ
 // 0x89dc50 target: ??__Fg_c98580@@YAXXZ
 CStatic_624cb0 g_c98580[128]; // 0xc98580
+
+// 0x624c60
+CStatic_624cb0::~CStatic_624cb0() {}

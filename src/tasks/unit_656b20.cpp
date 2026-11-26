@@ -428,3 +428,6 @@ CStatic_650e00::CStatic_650e00() { field_0 = 0; field_c = 0; }
 // 0x89bfc0 target: ??__Eg_ca6108@@YAXXZ
 // 0x89dd50 target: ??__Fg_ca6108@@YAXXZ
 CStatic_650e00 g_ca6108[48]; // 0xca6108
+
+// 0x650e10
+CStatic_650e00::~CStatic_650e00() {}

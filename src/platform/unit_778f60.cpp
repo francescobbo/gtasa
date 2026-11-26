@@ -322,7 +322,11 @@ char** GetVideoModeNames() {
     }
     gModeNamesSub = Func_8274a0();
     int n = Func_827500();
+    if (n <= 0)
+        return 0;
     gModeNames = (char**)MemCalloc(n, 4, 0);
+    if (!gModeNames)
+        return 0;
     for (int i = 0; i < n; i++) {
         CVideoMode vm;
         Func_827530(&vm, i);
@@ -342,8 +346,9 @@ char** GetVideoModeNames() {
             continue;
         }
         gModeNames[i] = (char*)MemCalloc(100, 1, 0);
-        (*(int (**)(char*, const char*, ...))(gRwEngineInstance + 0xf0))(gModeNames[i], "%lu X %lu X %lu",
-                                                                         vm.width, vm.height, vm.depth);
+        if (gModeNames[i])
+            (*(int (**)(char*, const char*, ...))(gRwEngineInstance + 0xf0))(gModeNames[i], "%lu X %lu X %lu",
+                                                                             vm.width, vm.height, vm.depth);
     }
     return gModeNames;
 }
@@ -468,7 +473,7 @@ int SelectVideoDevice() {
             return 0;
         if (!gField_d1dc5c) {
             char** usable = GetVideoModeNames();
-            if (usable[gField_c33a0c] && gField_c33a0c) {
+            if (usable && gField_c33a0c > 0 && gField_c33a0c < Func_827500() && usable[gField_c33a0c]) {
                 gField_c33a08 = gField_c33a0c;
                 gVideoMode = gField_c33a0c;
             } else {

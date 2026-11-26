@@ -546,9 +546,14 @@ CUnk_46f3a0* CUnk_46f3a0::Func_4701e0(float a0, float a1, float a2, float a3) { 
 // two names (0x18 + 0x10 chars); same class as in tasks/unit_6939c0.cpp
 struct CNamePair_697 {
     CNamePair_697();  // 0x470240 both names cleared
+    ~CNamePair_697();
     char name[0x18];  // +0x0
     char name2[0x10]; // +0x18
 };
+
+// 0x46f2b0
+CNamePair_697::~CNamePair_697() {}
+
 // 0x470240
 CNamePair_697::CNamePair_697() {
     name[0] = 0;

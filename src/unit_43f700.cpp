@@ -1,3 +1,4 @@
+#include "StaticObjects.h"
 #include <stdio.h>
 #include "Pool.h"
 #include "Placeable.h"
@@ -295,3 +296,10 @@ void CUnk_422467::Func_440b20(char a0) { field_2f = a0; }
 extern float g_9145d8; // 0x9145d8
 // 0x8992b0 target: ??__Eg_9e152c@@YAXXZ
 float g_9e152c = g_9145d8 * 10.0; // 0x9e152c
+
+struct CStaticSingleList_440 { void Flush(); }; // 0x567ec0
+
+// 0x440b70
+CStatic_440de0::~CStatic_440de0() {
+    ((CStaticSingleList_440*)this)->Flush();
+}

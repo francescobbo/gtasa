@@ -204,6 +204,8 @@ public:
     }
     void Func_53d8d0(int action);
     char* Func_53d620(int action);
+    char* Func_53d6f0(int action);
+    char* BindingLabel(int action, int rank);
     char* Func_53e440(int action, int type);
     void Func_53ea30(unsigned short action, char* out, int size);
     void Func_53eaf0(int action, int key, int slot);
@@ -214,6 +216,9 @@ public:
     void Func_53eb60();
     void Func_53b3d0(); // 0x53b3d0
     void Func_53b370(FILE* f);
+    int Func_53b320();
+    int BindingKey(int action, int slot);
+    void RemoveBindingConflicts(int action, int key, int slot);
     bool Func_53ebf0(FILE* f);
     void Func_53bfb0();
     bool Func_53bfd0(int key);   // 0x53bfd0: keyboard key down
@@ -5349,6 +5354,23 @@ void GxtStrncpy_53b(char* dst, const char* src, unsigned short n); // 0x6cb690
 // the action names (GXT strings of 0x28 bytes from +0x22d, index (offset - 0x22d) / 0x28)
 int FileWrite_53b(FILE* f, const void* buf, int size); // 0x548910
 // writes the bindings: for each slot 0..3, every action's index then its 8-byte binding
+// 0x53b320
+int CClass_bfd4e0::Func_53b320() {
+    const unsigned char* state = (const unsigned char*)this;
+    for (int i = 0; i < 16; ++i) {
+        if (!state[0x22c]) {
+            if ((state[0x144 + i] & 0x80) && !(state[0x34 + i] & 0x80))
+                return i + 1;
+        } else {
+            unsigned mask = 1u << i;
+            if ((*(const unsigned*)(state + 0x228) & mask)
+                && !(*(const unsigned*)(state + 0x224) & mask))
+                return i + 1;
+        }
+    }
+    return 0;
+}
+
 // 0x53b370
 void CClass_bfd4e0::Func_53b370(FILE* f) {
     if (!f)
@@ -5648,6 +5670,23 @@ char* CClass_bfd4e0::Func_53d620(int action) {
     case 7: return gText_53d.Get("FEC_MXT");
     }
     return 0;
+}
+
+void InsertNumbers_53e(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
+extern char gControllerButtonLabel_bfe7cc[]; // 0xbfe7cc
+
+// 0x53d6f0
+char* CClass_bfd4e0::Func_53d6f0(int action) {
+    int key = field_b78[action][3].key;
+    if (!key)
+        return 0;
+    InsertNumbers_53e(gText_53d.Get("FEC_JBO"), key, -1, -1, -1, -1, -1, gControllerButtonLabel_bfe7cc);
+    return gControllerButtonLabel_bfe7cc;
+}
+
+// 0x53d790
+int CClass_bfd4e0::BindingKey(int action, int slot) {
+    return field_b78[action][slot].key;
 }
 
 // 0x53d810
@@ -6475,6 +6514,88 @@ void CClass_bfd4e0::Func_540990() {
     }
 }
 
+// 0x541180
+void CClass_bfd4e0::RemoveBindingConflicts(int action, int key, int slot) {
+    if (slot < 0 || slot > 3 || key == (slot < 2 ? 0x420 : 0))
+        return;
+    int group;
+    switch (action) {
+    case 0: case 1: case 4: case 5: case 6: case 7: case 8: case 9:
+    case 0x20: case 0x21: case 0x2d: case 0x33: case 0x34:
+        group = 5;
+        break;
+    case 2: case 3: case 0xc: case 0xd: case 0xe: case 0xf: case 0x10: case 0x11:
+    case 0x2a: case 0x2b: case 0x2c: case 0x2f: case 0x30: case 0x31: case 0x32:
+        group = 1;
+        break;
+    case 10:
+        group = 3;
+        break;
+    case 0xb: case 0x2e: case 0x36: case 0x37: case 0x38: case 0x39:
+        group = 4;
+        break;
+    default:
+        if ((action >= 0x12 && action <= 0x1f) || (action >= 0x22 && action <= 0x29))
+            group = 2;
+        else
+            return;
+    }
+
+    static const unsigned char shared[] = {0xb, 0x2e, 0x37, 0x36, 0x38, 0x39};
+    static const unsigned char foot[] = {1, 0, 0x2d, 4, 5, 0x20, 0x21, 0x34, 0x33};
+    static const unsigned char movement[] = {6, 7, 0x31, 0x32, 0x30, 0x2f, 3, 2, 0xc, 0xd, 0xe, 0xf, 0x10, 0x11, 0x2c};
+    static const unsigned char vehicle[] = {0x13, 0x12, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19,
+                                           0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f,
+                                           0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29};
+    for (unsigned i = 0; i < sizeof shared; ++i)
+        if (field_b78[shared[i]][slot].key == key)
+            Func_53e3c0(shared[i], slot);
+    if (group >= 4) {
+        for (int i = 8; i <= 9; ++i)
+            if (field_b78[i][slot].key == key)
+                Func_53e3c0(i, slot);
+    }
+    if (group != 2) {
+        for (unsigned i = 0; i < sizeof foot; ++i) {
+            int conflict = foot[i];
+            if ((!gField_c33a04 && i >= 5) || (gField_c33a04 && action == 0x10 && conflict == 1))
+                continue;
+            if (field_b78[conflict][slot].key == key)
+                Func_53e3c0(conflict, slot);
+        }
+        for (unsigned i = 0; i < sizeof movement; ++i) {
+            int conflict = movement[i];
+            if ((!gField_c33a04 && conflict == 0x2c) || (gField_c33a04 && action == 1 && conflict == 0x10))
+                continue;
+            if (field_b78[conflict][slot].key == key)
+                Func_53e3c0(conflict, slot);
+        }
+    }
+    if (group >= 2 && group <= 4) {
+        for (unsigned i = 0; i < sizeof vehicle; ++i)
+            if (field_b78[vehicle[i]][slot].key == key)
+                Func_53e3c0(vehicle[i], slot);
+    }
+    if (group != 3 && field_b78[10][slot].key == key)
+        Func_53e3c0(10, slot);
+}
+
+// 0x541370
+char* CClass_bfd4e0::BindingLabel(int action, int rank) {
+    CBinding_bfd4e0* binding = field_b78[action];
+    for (int slot = 0; slot < 4; ++slot) {
+        if (binding[slot].priority != rank)
+            continue;
+        if (slot == 0 || slot == 1)
+            return Func_53e440(action, slot);
+        if (slot == 2)
+            return Func_53d620(action);
+        if (slot == 3)
+            return Func_53d6f0(action);
+    }
+    return 0;
+}
+
 // All default bindings (keyboard, mouse, then pad slot 3: a layout for the pad with VID/PID
 // 0x3427/0x1190, another one otherwise; or 0x53ff90 by button count when this+0x22c is clear and
 // pad 0 exists).
@@ -6771,3 +6892,9 @@ CCamera gObj_bfc448; // 0xbfc448
 
 // 0x89a970 target: ??__Eg_bfc444@@YAXXZ
 SUnk_93ef60* g_bfc444 = &g_93ef60[g_93eb11]; // 0xbfc444
+
+// 0x541bf0
+CStatic_541ba0::~CStatic_541ba0() {
+    if (field_0 && ownsMemory)
+        operator delete((void*)field_0);
+}

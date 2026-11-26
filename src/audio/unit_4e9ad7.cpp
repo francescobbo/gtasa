@@ -8,6 +8,8 @@ class CUnk_4e9ad7 { // placeholder: class unknown (row 0x4e9ad7)
 public:
     void Func_4eb6a0(int a0);
     CUnk_4e9ad7* Func_4ea760();
+    void Func_4ea780();
+    void Func_4eb700();
     CUnk_4e9ad7* Func_4eb6e0();
     void Func_4eb6c0(int a0);
     int Func_4ebb80(int a0);
@@ -314,6 +316,19 @@ int   FileGetSize(FILE* f);                          // 0x548980
 void* MemAlloc(size_t size, int hint);               // 0x778660
 int   OpenFileSlot(const char* name, int unused);    // 0x4068d0
 char* FindGameCdDrive();                             // 0x77b1d0
+
+void MemFree_4ea(void* p); // 0x778680
+
+// 0x4ea780
+void CUnk_4e9ad7::Func_4ea780() {
+    char* loader = (char*)this;
+    if (field_14) {
+        operator delete(*(void**)loader);
+        MemFree_4ea(*(void**)(loader + 0x1c));
+        operator delete(*(void**)(loader + 4));
+        operator delete(*(void**)(loader + 0x20));
+    }
+}
 
 // 0x4ea7c0
 void CUnk_4e9ad7::Func_4ea7c0() {
@@ -687,6 +702,17 @@ void CUnk_4e9ad7::Func_4eb6c0(int a0) {
 CUnk_4e9ad7* CUnk_4e9ad7::Func_4eb6e0() { field_0 = 0; field_18 = 0; field_1c = 0xffffffff; return this; }
 
 // AUDIO\CONFIG\STRMPAKS.DAT: 16-byte stream pack names
+// 0x4eb700
+void CUnk_4e9ad7::Func_4eb700() {
+    char* table = (char*)this;
+    if (table[0]) {
+        MemFree_4ea(*(void**)(table + 0xc));
+        MemFree_4ea(*(void**)(table + 0x10));
+    }
+    if (*(void**)(table + 0x18))
+        operator delete(*(void**)(table + 0x18));
+}
+
 // 0x4eb730
 bool CUnk_4e9ad7::Func_4eb730() {
     HANDLE h = CreateFileA("AUDIO\\CONFIG\\STRMPAKS.DAT", GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);

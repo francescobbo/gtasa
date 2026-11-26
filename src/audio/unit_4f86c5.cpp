@@ -6,6 +6,7 @@
 #include <math.h>
 #include "AEVolumeFader.h"
 #include "AEAudioEntity.h"
+#include "AEAudioChannel.h"
 class CUnk_4f86c5_2;
 // a sound (0x74; layout by offset in the functions below) and the sound manager (300 sounds from +4);
 // class names unknown (no RTTI)
@@ -23,6 +24,7 @@ struct CAESoundT_4fb {
 };
 struct CAESoundManager_4fb {
     void Func_4fb340();
+    void Func_4fb9b0();
     int Func_4fb390(short slot); // 0x4fb390
     int Func_4fb3f0(short event, void* owner);
     CAESoundT_4fb* Func_4fba20(CAESoundT_4fb* sound);
@@ -321,6 +323,9 @@ void CAESoundT_4fb::Func_4fafa0() {
     }
 }
 
+// 0x4fae50
+CAEChannelSlot_5d4090::~CAEChannelSlot_5d4090() {}
+
 // 0x4fb0f0
 void CUnk_4f86c5::Func_4fb0f0(short a0, short a1) {
     if (a1) {
@@ -551,6 +556,20 @@ void CAESoundT_4fb::Func_4fb910() {
 }
 
 // a free slot takes a copy of sound (whose entity reference is dropped); its channel set up
+// 0x4fb9b0
+void CAESoundManager_4fb::Func_4fb9b0() {
+    char* manager = (char*)this;
+    CAEChannelSlot_5d4090*& slots = *(CAEChannelSlot_5d4090**)(manager + 0x87f4);
+    short*& offsets = *(short**)(manager + 0x87f8);
+    short*& order = *(short**)(manager + 0x87fc);
+    delete[] slots;
+    operator delete(offsets);
+    operator delete(order);
+    slots = 0;
+    offsets = 0;
+    order = 0;
+}
+
 // 0x4fba20
 CAESoundT_4fb* CAESoundManager_4fb::Func_4fba20(CAESoundT_4fb* sound) {
     int i = 0;

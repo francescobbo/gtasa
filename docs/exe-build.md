@@ -102,8 +102,8 @@ reached; they are not decompilation and stay out of `src/`. Each entry gives the
 argument bytes, the return kind (`v` none, `i` eax = value, `f` fldz) and a one-line reason. The stub
 is `push rec; call _gta_shim; add esp,4; [mov eax,v | fldz]; ret n`; `gta_shim` (runtime.c) logs
 `SHIM <addr> <name>` on the first call of each. A shim whose address gets a definition in `src/`
-is overridden by it (build warning). Current shims: the settings save 0x590490 (it writes
-`gta_sa.set` under the prefix, and runs must not change files there).
+is overridden by it (build warning). Menu settings changes write `gta_sa.set` in the Windows user files
+directory. For menu tests, isolate that directory as well as the Wine prefix.
 The HUD draw at 0x59c440 and its sub-draws run during the New Game intro. The temporary
 ped speech shim at 0x4f0fb0 still applies. `FORCED_SHIMS` still applies to attractor
 ped creation at 0x6337f0. For those entries `force_shims` patches a copy of the defining
@@ -133,6 +133,14 @@ mouse hover cannot change the menu selection the keys act on (it moves the real 
 `next.py` passes the environment through, e.g. to start a new game from the front end:
 `GTA_AUTOKEYS="wait:8000,enter,wait:1500,enter" ./next` (main menu → Start Game → New Game, which
 starts directly from the main menu; keys sent before the menu has opened, about 5 s in, are lost).
+
+`./next` uses the game's native D3D9 DLL by default. To select Wine's built-in D3D9 for a
+resolution-change test, run `WINEDLLOVERRIDES=d3d9=b ./next`. The two backends may enumerate
+different video modes. Use an isolated user files directory when comparing them, since
+`gta_sa.set` stores the selected mode as an index.
+
+`GTA_EXE_BUILD_DIR` sets where both the build and runner look for generated executable files.
+Use a separate path when another worktree shares the normal build directory.
 
 ### Memory dumps and write watch (test only)
 

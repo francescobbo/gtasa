@@ -1510,3 +1510,12 @@ CStatic_d567f20 g_c100cc; // 0xc100cc
 // 0x89af30 target: ??__Eg_c2e000@@YAXXZ
 // 0x89d760 target: ??__Fg_c2e000@@YAXXZ
 CStatic_d567f20 g_c2e000; // 0xc2e000
+
+struct CStaticSingleList_57c { void Flush(); }; // 0x567ec0
+struct CStaticDoubleList_57c { void Flush(); }; // 0x567f20
+
+// 0x57c320
+CStatic_57d240::~CStatic_57d240() {
+    ((CStaticDoubleList_57c*)&field_4)->Flush();
+    ((CStaticSingleList_57c*)&field_0)->Flush();
+}

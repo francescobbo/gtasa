@@ -1,3 +1,4 @@
+#include "StaticObjects.h"
 #include "Placeable.h"
 #include "Vector.h"
 #include <windows.h>
@@ -1720,3 +1721,6 @@ void RenderBoatWakes_7271a0() {
     gNumTempVerts_728 = 0;
     gNumTempIndices_728 = 0;
 }
+
+// 0x729690
+CStatic_729e20::~CStatic_729e20() {}

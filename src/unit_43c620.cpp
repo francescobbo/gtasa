@@ -1,3 +1,4 @@
+#include "StaticObjects.h"
 #include <math.h>
 #include "Pool.h"
 #include "Placeable.h"
@@ -928,3 +929,6 @@ void Func_43f6f0() { g_9e21f4 = 0; }
 extern float g_9145c4; // 0x9145c4
 // 0x899290 target: ??__Eg_9e0cbc@@YAXXZ
 float g_9e0cbc = g_9145c4 * 10.0; // 0x9e0cbc
+
+// 0x43f6b0
+CStatic_468200::~CStatic_468200() {}

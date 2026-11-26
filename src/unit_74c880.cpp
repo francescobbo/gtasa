@@ -1988,8 +1988,14 @@ extern float g_94d49c; // 0x94d49c
 float g_ce9508 = g_94d49c * 10.0; // 0xce9508
 
 #include "StaticObjects.h"
+#include "Matrix.h"
 // 0x74d320
 CStatic_74d320::CStatic_74d320() { field_40 = 0; field_44 = 0; }
 // 0x89cdf0 target: ??__Eg_ceab20@@YAXXZ
 // 0x89e070 target: ??__Fg_ceab20@@YAXXZ
 CStatic_74d320 g_ceab20[32]; // 0xceab20
+
+// 0x74d330
+CStatic_74d320::~CStatic_74d320() {
+    ((CMatrix*)this)->Func_5b1130();
+}

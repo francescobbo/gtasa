@@ -2825,3 +2825,9 @@ struct CRGBA_c90990 : CRGBA_72f340 { CRGBA_c90990(unsigned char r, unsigned char
 // 0x89b910 target: ??__Eg_c90990@@YAXXZ
 // 0x89dab0 target: ??__Fg_c90990@@YAXXZ
 CRGBA_c90990 g_c90990(255, 255, 255, 255); // 0xc90990
+
+// 0x5f6f80
+CStatic_5f6f70::~CStatic_5f6f70() {}
+
+// 0x5f6f60
+CStatic_5f6f50::~CStatic_5f6f50() {}

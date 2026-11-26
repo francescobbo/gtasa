@@ -1,3 +1,4 @@
+#include "StaticObjects.h"
 #include "Placeable.h"
 #include <math.h>
 #include <string.h>
@@ -145,3 +146,6 @@ void CUnk_4437ab::Func_443e00(char a0) { field_14 = a0; }
 
 // 0x443e10
 int CUnk_4437ab_2::Func_443e10(int a0) { return field_0[a0]; }
+
+// 0x443df0
+CStatic_444ba0::~CStatic_444ba0() {}

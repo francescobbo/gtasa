@@ -30,6 +30,8 @@ struct CStreamThread_4e3 {
     int GetStreamID();       // 0x4fe790
     int GetActiveStreamID(); // 0x4fe7a0
     void Stop();             // 0x4fe7b0
+    void Shutdown();         // 0x4fe7e0
+    DWORD Wait();            // 0x4fe440
     char data[0x50];
 };
 class CUnk_4e20f2 { // placeholder: class unknown (row 0x4e20f2); the sound hardware object 0xbd6f60
@@ -85,8 +87,11 @@ public:
     void Func_4e2d70(short bank, unsigned short i, float v);  // 0x4e2d70
     void Func_4e2a90(short bank, unsigned short i, int a2, int a3, short a4, unsigned flags, float a6); // 0x4e2a90
     void Func_4e3210();                                       // 0x4e3210 environment onto the channels
+    void Func_4e3990(char mode, float gain);
     void Func_4e39c0();                                       // 0x4e39c0
     void Func_4e3a60(short bank, unsigned short i, short v);  // 0x4e3a60
+    void Func_4e3b50();
+    void Func_4e3d50();
     void Func_4e3e40();                                       // 0x4e3e40 per-frame service
     char field_0; // +0x0
     char field_1; // +0x1
@@ -709,6 +714,14 @@ int CUnk_4e20f2::Func_4e3400() { return STREAM_THREAD->GetStreamID(); }
 // 0x4e3410
 int CUnk_4e20f2::Func_4e3410() { return STREAM_THREAD->GetActiveStreamID(); }
 
+// 0x4e3990
+void CUnk_4e20f2::Func_4e3990(char mode, float gain) {
+    char* hardware = (char*)this;
+    *(float*)(hardware + 0xd94) = gain;
+    *(int*)(hardware + 0xd90) = mode;
+    (*(CAEStreamingChannel**)(hardware + 0xe10))->Func_4fd960(mode, gain);
+}
+
 // 0x4e39c0
 void CUnk_4e20f2::Func_4e39c0() {
     char* self = (char*)this;
@@ -765,6 +778,15 @@ unsigned char CUnk_4e20f2::Func_4e3b30() { return field_d9c->field_18->field_0; 
 // 0x4e3b40
 bool CUnk_4e20f2_3::Func_4e3b40() { return field_d9c->Func_4eb860(); }
 
+// 0x4e3b50
+void CUnk_4e20f2::Func_4e3b50() {
+    if (field_0) {
+        CAEAudioChannel** channels = (CAEAudioChannel**)((char*)this + 0xe64);
+        for (int i = 0; i < *(unsigned short*)((char*)this + 0x8e); ++i)
+            channels[i]->Vfunc9(0.0f);
+    }
+}
+
 // 0x4e3ba0
 void CUnk_4e20f2::Func_4e3ba0() {
     if (field_0) {
@@ -784,16 +806,12 @@ struct CClass_bfaf34 {
     void Func_500470(); // 0x500470
     void Func_4ffa00(); // 0x4ffa00
 };
-struct CClass_bd7f78 {
-    bool Func_4faca0(); // 0x4faca0
-    void Func_4fa5e0(); // 0x4fa5e0
-};
 struct CClass_e14 {
     bool Func_4feb60(void* streaming); // 0x4feb60
     void Func_4fe410(); // 0x4fe410
 };
 extern CClass_bfaf34 gObj_bfaf34;  // 0xbfaf34
-extern CClass_bd7f78 gObj_bd7f78;  // 0xbd7f78
+extern CVolumeFader gObj_bd7f78;  // 0xbd7f78
 extern int g_bfaf44;               // 0xbfaf44
 extern char g_c339f9;              // 0xc339f9
 extern int g_bd8790;               // 0xbd8790
@@ -842,6 +860,46 @@ struct CBankLoader2_4e3 {
     void Func_4eb120(void* a, void* b, void* c); // 0x4eb120
     void Func_4eaad0(); // 0x4eaad0
 };
+struct CBankLoader { void Shutdown(); }; // 0x4ea780
+struct CTrackTable { void Shutdown(); }; // 0x4eb700
+
+// 0x4e3d50
+void CUnk_4e20f2::Func_4e3d50() {
+    char* hardware = (char*)this;
+    hardware[0] = 0;
+    CStreamThread_4e3* stream = (CStreamThread_4e3*)(hardware + 0xe14);
+    stream->Shutdown();
+    gObj_bd7f78.Shutdown();
+    stream->Wait();
+    gObj_bd7f78.WaitForThread();
+
+    CAEAudioChannel** channels = (CAEAudioChannel**)(hardware + 0xe64);
+    for (int i = 0; i < 64; ++i) {
+        if (channels[i]) {
+            delete channels[i];
+            channels[i] = 0;
+        }
+    }
+    if (field_d98) {
+        ((CBankLoader*)field_d98)->Shutdown();
+        operator delete(field_d98);
+        field_d98 = 0;
+    }
+    if (field_d9c) {
+        ((CTrackTable*)field_d9c)->Shutdown();
+        operator delete(field_d9c);
+        field_d9c = 0;
+    }
+    IUnknown*& listener = *(IUnknown**)(hardware + 0xe0c);
+    if (listener)
+        listener->Release();
+    listener = 0;
+    IUnknown*& device = *(IUnknown**)(hardware + 0xda0);
+    if (device)
+        device->Release();
+    device = 0;
+}
+
 // 0x4e3e40
 void CUnk_4e20f2::Func_4e3e40() {
     char* self = (char*)this;
@@ -919,8 +977,8 @@ bool CUnk_4e20f2::Func_4e3f40() {
             Sleep(100);
         }
     }
-    gObj_bd7f78.Func_4faca0();
-    gObj_bd7f78.Func_4fa5e0();
+    gObj_bd7f78.Initialise();
+    gObj_bd7f78.Start();
     gObj_bfaf34.Func_4ffa00();
     ((CClass_e14*)((char*)this + 0xe14))->Func_4feb60((void*)HD(0xe10));
     ((CClass_e14*)((char*)this + 0xe14))->Func_4fe410();

@@ -1,3 +1,4 @@
+#include "StaticObjects.h"
 #include "Placeable.h"
 #include <stdlib.h>
 #include <math.h>
@@ -152,6 +153,7 @@ struct CNodeAddress_456 {
     unsigned short area, node;
 };
 struct CPathFind_456 {
+    void UnloadAll();
     void SwitchNodesInBox(float x0, float x1, float y0, float y1, float z0, float z1, int off, int vehicleNodes, int area, int c); // 0x4565b0
     void LoadNodes(void* stream, int area);                                // 0x456780
     void UpdateStreaming(char force);                                      // 0x454630
@@ -3269,6 +3271,18 @@ CVector* CPathFind_456::GetNodePositionWithLane(CVector* out, unsigned addr, sho
 // (forced, on an extra position, or every 512 ms) the path node areas around the player (350 m), the extra
 // position and AI-driven vehicles (300 m) are requested; the forced box (+0x3c6c, rect +0x3c70) gets
 // priority; areas no longer needed are removed
+// 0x4544d0
+void CPathFind_456::UnloadAll() {
+    void** nodes = (void**)((char*)this + 0x804);
+    for (int x = 0; x < 8; ++x) {
+        for (int y = 0; y < 8; ++y) {
+            int area = y * 8 + x;
+            if (nodes[area])
+                RemoveModel_454(0x63a7 + area);
+        }
+    }
+}
+
 // 0x454630
 void CPathFind_456::UpdateStreaming(char force) {
     if (!force && !g_9e6a6f_454 && !((gPrevTimeInMs_c0fd6c ^ gTimeInMs_454) & ~0x1ffu))
@@ -3948,3 +3962,6 @@ SUnk_9ea710 g_9ea710[5000]; // 0x9ea710
 SUnk_9ea710 g_9ef530[32]; // 0x9ef530
 // 0x899450 target: ??__EgS_9ef5bc@@YAXXZ
 SUnk_9ea710 gS_9ef5bc[8]; // 0x9ef5bc
+
+// 0x4582d0
+CStatic_4582c0::~CStatic_4582c0() {}

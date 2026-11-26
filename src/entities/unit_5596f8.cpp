@@ -1,3 +1,4 @@
+#include "StaticObjects.h"
 // units.txt row 0x5596f8-0x5601a0 (exe bring-up). Matrix link list and simple transforms.
 // Placeholder names wherever no evidence names them; fields by offset.
 
@@ -1410,3 +1411,9 @@ void CSimpleTransform::UpdateMatrix(CMatrix* m) {
     m->SetRotateZOnly(heading);
 }
 
+// 0x55f9b0
+CStatic_d55f9b0::~CStatic_d55f9b0() {
+    char* matrices = (char*)this;
+    for (int offset = 0x1a4; offset >= 0; offset -= 0x54)
+        ((CMatrix*)(matrices + offset))->Func_5b1130();
+}

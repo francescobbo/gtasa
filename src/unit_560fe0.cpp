@@ -27,6 +27,7 @@ struct CPlayerInfo_562 {
     void LoadPlayerSkin();
     CPlayerInfo_562* Ctor_5648d0(); // 0x5648d0
     void Func_561310();             // 0x561310
+    void DestroyTexture();
     void Func_5618d0(int a);        // 0x5618d0
     void Func_561d40(int player);
     void Func_5626e0(int player);   // 0x5626e0
@@ -214,6 +215,17 @@ extern CCamera_5618 gCamera_5618;                 // 0xbfc448
 void RequestModel_561(int id, int flags);       // 0x408b00
 // model 0x173 (requested) while the player is in a vehicle of +0x594 type 3 / 4 high enough above 0x521af0,
 // with a 5 s hold in +0x18c; removed again otherwise
+int DestroyPlayerSkinTexture(void* texture); // 0x828060
+
+// 0x561830
+void CPlayerInfo_562::DestroyTexture() {
+    void*& texture = *(void**)((char*)this + 0x184);
+    if (texture) {
+        DestroyPlayerSkinTexture(texture);
+        texture = 0;
+    }
+}
+
 // 0x5618d0
 void CPlayerInfo_562::Func_5618d0(int a) {
     if (!Func_444000_562()) {

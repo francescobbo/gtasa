@@ -2158,3 +2158,34 @@ CStatic_4b3b40::CStatic_4b3b40() { field_0 = 0; field_8 = 0; field_c = -1; }
 // 0x899aa0 target: ??__Eg_b12788@@YAXXZ
 // 0x89d3d0 target: ??__Fg_b12788@@YAXXZ
 CStatic_4b3b40 g_b12788[8]; // 0xb12788
+
+struct CStaticEntityRef_4ba { void Clear(void** ref); }; // 0x568cf0
+typedef void* (__thiscall *EventDeletingDestructor_4ba)(void*, unsigned);
+
+// 0x4ba3f0
+CStatic_4b3850::~CStatic_4b3850() {
+    if (field_0) {
+        ((CStaticEntityRef_4ba*)field_0)->Clear((void**)&field_0);
+        field_0 = 0;
+    }
+    if (field_4) {
+        EventDeletingDestructor_4ba destroy = (*(EventDeletingDestructor_4ba**)field_4)[0];
+        destroy((void*)field_4, 1);
+        field_4 = 0;
+    }
+    field_8 = -1;
+}
+
+// 0x4ba440
+CStatic_4b3b40::~CStatic_4b3b40() {
+    if (field_0) {
+        ((CStaticEntityRef_4ba*)field_0)->Clear((void**)&field_0);
+        field_0 = 0;
+    }
+    if (field_8) {
+        EventDeletingDestructor_4ba destroy = (*(EventDeletingDestructor_4ba**)field_8)[0];
+        destroy((void*)field_8, 1);
+        field_8 = 0;
+    }
+    field_c = -1;
+}

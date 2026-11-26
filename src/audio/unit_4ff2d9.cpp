@@ -1,9 +1,17 @@
 // Unit row 0x4ff2d9-0x507360 (no RTTI; among audio classes): CUserTracks (AEUserTracks.h), a thread starter, small helpers of unknown classes.
 #include <windows.h>
+#include <shlobj.h>
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include <new>
+#include <stdlib.h>
 #include "AEUserTracks.h"
+#include "AEDataStream.h"
+#include "AEQTDecoder.h"
+#include "AEVorbisDecoder.h"
+#include "AEWaveDecoder.h"
+#include "AEWMADecoder.h"
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Placeable.h"
@@ -40,6 +48,9 @@ public:
 class CUnk_4ff2d9 { // placeholder: class unknown (row 0x4ff2d9)
 public:
     void Func_4ff380(int a0);
+    char* LoadTrackFilename(int track);
+    int Func_4ff700();
+    void Func_4ff3d0();
     void Func_5004c0(float a0);
     void Func_5015c0();
     void Func_5015d0();
@@ -136,6 +147,19 @@ int Func_4ff350(int a0, int a1) { return a1; }
 void CUnk_4ff2d9::Func_4ff380(int a0) { field_10 = a0; }
 
 // sa-utrax.dat in the user files folder: 12-byte entries
+void FreeUserTrackMemory_4ff(void* p); // 0x778680
+void ShutDownWma_4ff(); // 0x5127a0
+void ShutDownQuickTime_4ff(); // 0x4f2b10
+
+// 0x4ff3d0
+void CUnk_4ff2d9::Func_4ff3d0() {
+    char* tracks = (char*)this;
+    if (tracks[0x18] && *(void**)(tracks + 0x14))
+        FreeUserTrackMemory_4ff(*(void**)(tracks + 0x14));
+    ShutDownWma_4ff();
+    ShutDownQuickTime_4ff();
+}
+
 // 0x4ff3f0
 bool CUserTracks::LoadUserTracks() {
     SetUserFilesWorkDir();
@@ -153,6 +177,121 @@ bool CUserTracks::LoadUserTracks() {
     FileRead(f, m_pTracks, size);
     FileClose(f);
     return true;
+}
+
+struct UserTrackEntry {
+    long offset;
+    unsigned length;
+    int decoder;
+};
+struct UserTrackExtension {
+    char extension[8];
+    int decoder;
+};
+extern const UserTrackExtension gUserTrackExtensions_93bea0[8]; // 0x93bea0
+extern const CLSID gShellLinkClass_8d484c; // 0x8d484c
+
+// 0x4ff520
+char* ResolveUserTrackShortcut(const char* path) {
+    IShellLinkA* link = 0;
+    if (FAILED(CoCreateInstance(gShellLinkClass_8d484c, 0, CLSCTX_INPROC_SERVER,
+                                __uuidof(IShellLinkA), (void**)&link)))
+        return 0;
+    char* target = 0;
+    IPersistFile* file = 0;
+    if (SUCCEEDED(link->QueryInterface(__uuidof(IPersistFile), (void**)&file))) {
+        wchar_t widePath[MAX_PATH];
+        if (MultiByteToWideChar(CP_ACP, 0, path, -1, widePath, MAX_PATH) &&
+            SUCCEEDED(file->Load(widePath, STGM_READ))) {
+            WIN32_FIND_DATAA data;
+            target = (char*)malloc(MAX_PATH);
+            if (target && FAILED(link->GetPath(target, MAX_PATH, &data, SLGP_SHORTPATH))) {
+                free(target);
+                target = 0;
+            }
+        }
+        file->Release();
+    }
+    link->Release();
+    return target;
+}
+
+// 0x4ff610
+int GetUserTrackDecoder(const char* path) {
+    const char* extension = strrchr(path, '.');
+    if (!extension)
+        return 0;
+    for (int i = 0; i < 8; ++i)
+        if (!_stricmp(gUserTrackExtensions_93bea0[i].extension, extension))
+            return gUserTrackExtensions_93bea0[i].decoder;
+    return 0;
+}
+bool SeekUserTrackFile(FILE* file, long offset, int origin); // 0x548930
+int RandomTrackIndex_4ff(int first, int last); // 0x4e4240
+bool Func_4f32c0(int track); // 0x4f32c0
+
+// 0x4ff470
+char* CUnk_4ff2d9::LoadTrackFilename(int track) {
+    CUserTracks* tracks = reinterpret_cast<CUserTracks*>(this);
+    if (track < 0 || track >= (unsigned short)tracks->m_nTracks || !tracks->m_pTracks)
+        return 0;
+    SetUserFilesWorkDir();
+    FILE* file = FileOpen("sa-ufiles.dat", "rb");
+    SetWorkDir("");
+    if (!file)
+        return 0;
+
+    const UserTrackEntry& entry = ((const UserTrackEntry*)tracks->m_pTracks)[track];
+    char* path = 0;
+    if (entry.length <= 0x7fffffff && !SeekUserTrackFile(file, entry.offset, SEEK_SET)) {
+        path = (char*)malloc(entry.length + 1);
+        if (path) {
+            if ((unsigned)FileRead(file, path, (int)entry.length) == entry.length)
+                path[entry.length] = 0;
+            else {
+                free(path);
+                path = 0;
+            }
+        }
+    }
+    FileClose(file);
+    return path;
+}
+
+// Select a user track. Bound the search when the list contains only the previous track or
+// every candidate is filtered by the original track-ID check.
+// 0x4ff700
+int CUnk_4ff2d9::Func_4ff700() {
+    CUserTracks* tracks = reinterpret_cast<CUserTracks*>(this);
+    int count = (unsigned short)tracks->m_nTracks;
+    if (!count || g_c339e4 < 0 || g_c339e4 > 2)
+        return -1;
+    if (g_c339e4 == 2) {
+        unsigned track = (unsigned)g_c339e0;
+        for (int i = 0; i < count; ++i) {
+            track = (track + 1) % count;
+            if (!Func_4f32c0(track)) {
+                g_c339e0 = track;
+                return track;
+            }
+        }
+        return -1;
+    }
+
+    int eligible = 0;
+    for (int track = 0; track < count; ++track)
+        if (!Func_4f32c0(track) && (count == 1 || track != g_c339e0))
+            ++eligible;
+    if (!eligible)
+        return -1;
+    int rank = RandomTrackIndex_4ff(0, eligible - 1);
+    for (int track = 0; track < count; ++track) {
+        if (!Func_4f32c0(track) && (count == 1 || track != g_c339e0) && rank-- == 0) {
+            g_c339e0 = track;
+            return track;
+        }
+    }
+    return -1;
 }
 
 // 0x4ff7b0
@@ -222,6 +361,43 @@ void CUserTracks::Initialise() {
         g_93beb4 = 3;
 }
 
+// 0x4ffa40
+CAEStreamingDecoder* CUserTracks::OpenTrack(int track) {
+    if (!field_18 || !m_pTracks || track < 0 || track >= (unsigned short)m_nTracks)
+        return 0;
+    int type = ((const UserTrackEntry*)m_pTracks)[track].decoder;
+    if (type < 1 || type > 4 || !((const unsigned char*)this)[type])
+        return 0;
+    char* file = ((CUnk_4ff2d9*)this)->LoadTrackFilename(track);
+    if (!file)
+        return 0;
+    if (type == 4) {
+        CAEQTDecoder* decoder = new(std::nothrow) CAEQTDecoder(file, track);
+        if (!decoder)
+            free(file);
+        return decoder;
+    }
+    CAEDataStream* stream = new(std::nothrow) CAEDataStream(track, file, 0, 0, false);
+    if (!stream) {
+        free(file);
+        return 0;
+    }
+    SetUserFilesWorkDir();
+    bool ready = stream->Initialise();
+    SetWorkDir("");
+    CAEStreamingDecoder* decoder = 0;
+    if (ready) {
+        switch (type) {
+        case 1: decoder = new(std::nothrow) CAEVorbisDecoder(stream, true); break;
+        case 2: decoder = new(std::nothrow) CAEWaveDecoder(stream); break;
+        case 3: decoder = new(std::nothrow) CAEWMADecoder(stream); break;
+        }
+    }
+    if (!decoder)
+        delete stream;
+    return decoder;
+}
+
 // 0x4ffd10
 CUnk_4ff2d9* Func_4ffd10(int a0, CUnk_4ff2d9* p1, CUnk_4ff2d9* p2) {
     if (p1) {
@@ -270,6 +446,91 @@ void CUnk_4ff2d9_4::Func_4ffeb0() {
     field_0 = 0;
     field_4 = 0;
     field_8 = 0;
+}
+
+int FileWrite(FILE* file, const void* buffer, int size); // 0x548910
+extern char gWorkDir[128]; // 0xbfed40
+
+// Write the packed path and index files in the same traversal order.
+// 0x4fffb0
+bool ScanUserTrackDirectory(const char* directory, FILE* paths, FILE* index, long& offset, int depth) {
+    if (depth > 14)
+        return true;
+    size_t base = strlen(directory);
+    char* path = (char*)malloc(base + MAX_PATH + 2);
+    if (!path)
+        return false;
+    memcpy(path, directory, base);
+    path[base++] = '\\';
+    strcpy(path + base, "*.*");
+
+    WIN32_FIND_DATAA data;
+    HANDLE find = FindFirstFileA(path, &data);
+    bool ok = true;
+    if (find != INVALID_HANDLE_VALUE) {
+        do {
+            if (data.cFileName[0] == '.')
+                continue;
+            strcpy(path + base, data.cFileName);
+            char* shortcut = 0;
+            DWORD attributes = data.dwFileAttributes;
+            const char* extension = strrchr(data.cFileName, '.');
+            if (!depth && !(attributes & FILE_ATTRIBUTE_DIRECTORY) &&
+                extension && !_stricmp(extension, ".lnk")) {
+                shortcut = ResolveUserTrackShortcut(path);
+                if (!shortcut)
+                    continue;
+                attributes = GetFileAttributesA(shortcut);
+            }
+            const char* entryPath = shortcut ? shortcut : path;
+            if (attributes != INVALID_FILE_ATTRIBUTES) {
+                if (attributes & FILE_ATTRIBUTE_DIRECTORY) {
+                    ok = ScanUserTrackDirectory(entryPath, paths, index, offset, depth + 1);
+                } else {
+                    const int decoder = GetUserTrackDecoder(entryPath);
+                    if (decoder) {
+                        const unsigned size = (unsigned)strlen(entryPath);
+                        const UserTrackEntry entry = {offset, size, decoder};
+                        ok = FileWrite(paths, entryPath, size) == (int)size &&
+                             FileWrite(index, &entry, sizeof(entry)) == sizeof(entry);
+                        offset += size;
+                    }
+                }
+            }
+            free(shortcut);
+        } while (ok && FindNextFileA(find, &data));
+        FindClose(find);
+    }
+    free(path);
+    return ok;
+}
+
+// 0x5002f0
+DWORD WINAPI ThreadProc_5002f0(LPVOID param) {
+    CThreadStarter_500470* scan = (CThreadStarter_500470*)param;
+    HRESULT com = CoInitialize(0);
+    SetUserFilesWorkDir();
+    FILE* paths = FileOpen("sa-ufiles.dat", "wb");
+    FILE* index = paths ? FileOpen("sa-utrax.dat", "wb") : 0;
+    bool ok = false;
+    if (index) {
+        char directory[sizeof(gWorkDir) + sizeof("\\User Tracks\\")];
+        strcpy(directory, gWorkDir);
+        strcat(directory, "\\User Tracks\\");
+        long offset = 0;
+        ok = ScanUserTrackDirectory(directory, paths, index, offset, 0);
+        if (FileClose(index))
+            ok = false;
+    }
+    if (paths && FileClose(paths))
+        ok = false;
+    SetWorkDir("");
+    if (SUCCEEDED(com))
+        CoUninitialize();
+    if (ok)
+        g_c339e0 = 0;
+    scan->state = ok ? 2 : 3;
+    return 0;
 }
 
 // State 0: CreateThread(ThreadProc_5002f0, this) and state 1. Returns true only in states 2 and 3.

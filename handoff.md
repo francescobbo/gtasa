@@ -1,5 +1,24 @@
 # Handoff
 
+## 2026-11-26: Boot menu settings and quit
+
+Quit Game now reaches the end of WinMain and the CRT shutdown without a
+MISSING or CRASH report. The confirmed run returned 0xd, the final key
+message's wParam. The quit confirmation, settings writer, several
+shutdown functions, and their static destructors match the original.
+
+With Wine's built-in D3D9, the display replay changed brightness from
+0 to 24, turned subtitles on and applied 1024×576. Separate runs
+persisted French and rebound an on-foot action to Z. These runs used the
+isolated prefix and Documents directory under build/menu-test. The native
+DXVK backend repeatedly stalled during or after the fullscreen reset on
+this machine. WINEDLLOVERRIDES=d3d9=b selects the tested alternative.
+
+The audio replay changed both volume settings and enabled automatic user
+track scanning. A manual scan indexed a test WAV in a nested User Tracks
+directory in the isolated profile. The progress dialog, scanner, and
+decoder creation are behavioral reconstructions.
+
 ## 2026-11-26: Police recording through the train crossing
 
 Run 60 replayed recording 706 to the stop near `(2300.96, -1380.95, 23.57)`

@@ -290,3 +290,6 @@ void CBreakManager_5b5::Render(char pass) {
         Func_4a7ec0();
     }
 }
+
+// 0x5b3c60
+CStatic_5b3c50::~CStatic_5b3c50() {}

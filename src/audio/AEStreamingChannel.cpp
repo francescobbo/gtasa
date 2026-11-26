@@ -267,6 +267,31 @@ void CAEStreamingChannel::Stop() {
     m_nPlayTime = 0;
 }
 
+// 0x4fdc80
+CAEStreamingChannel::~CAEStreamingChannel() {
+    if (!gVolumeFader.Fade(m_pBuffer, -100.0f, 0x23, 1))
+        m_pBuffer->Stop();
+    m_nState = STREAM_STATE_STOPPING;
+    m_nStopTicks = 0;
+    m_nPlayTime = 0;
+    if (m_pBuffer)
+        ((IDirectSoundBuffer8*)m_pBuffer)->SetFX(0, 0, 0);
+    if (m_pSilenceBuffer)
+        m_pSilenceBuffer->Release();
+    m_pSilenceBuffer = 0;
+    if (m_pBuffer)
+        m_pBuffer->Release();
+    m_pBuffer = 0;
+    if (m_pDecoder) {
+        delete m_pDecoder;
+        m_pDecoder = 0;
+    }
+    if (m_pNextDecoder) {
+        delete m_pNextDecoder;
+        m_pNextDecoder = 0;
+    }
+}
+
 // stereo 48 kHz 16-bit streaming buffer at +0x8
 // 0x4fdd80
 bool CAEStreamingChannel::Initialise() {

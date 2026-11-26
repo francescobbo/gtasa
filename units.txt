@@ -73,11 +73,11 @@
 004ce300 004d159c    165  class CClumpModelInfo  CAtomicModelInfo,CBaseModelInfo,CClumpModelInfo,CDamageAtomicModelInfo,CLodAtomicModelInfo,CLodTimeModelInfo,CPedModelInfo,CTimeModelInfo,CWeaponModelInfo
 004d159c 004d1810      7  ?     unit_4d159c
 004d1810 004d3c7e     77  class CVehicleModelInfo  CVehicleModelInfo
-004d3c7e 004d8050     68  ?     unit_4d3c7e
+004d3c7e 004d8050     68  wip   unit_4d3c7e.cpp  raster tracking shutdown at 0x4d5620 and 0x4d6240
 004d8050 004d9422     43  class CAnimBlendAssociation  CAnimBlendAssociation,CAnimBlendStaticAssociation
 004d9422 004e1ae0    210  wip   unit_4d9422.cpp  (156 annotated); clump hierarchy lookup and animation blend
-004e1ae0 004e20f2     16  class CAEAudioChannel  CAEAudioChannel [src/audio/AEAudioChannel.cpp]
-004e20f2 004e4ae0     87  ?     unit_4e20f2 [src/audio/unit_4e20f2.cpp]
+004e1ae0 004e20f2     16  class CAEAudioChannel  CAEAudioChannel [src/audio/AEAudioChannel.cpp]; DirectSound buffer teardown at 0x4e1b60
+004e20f2 004e4ae0     87  wip   audio/unit_4e20f2.cpp  audio hardware shutdown at 0x4e3d50
 004e4ae0 004e4c3b      1  class CAECollisionAudioEntity  CAECollisionAudioEntity
 004e4c3b 004e6b10     ?  wip   unit_4e4c3b.cpp  (15 annotated; audio bring-up, behavioural: collision audio 0x4e6280 report, 0x4e50a0 slot lookup, 0x4e5250 new entry, 0x4e5940 one-shot, 0x4e5c00 / 0x4e4d10 scrape)
 004e6b10 004e7140     34  done  audio/AEDataStream.cpp  CAEDataStream  (34/34; COM Seek via zero aggregate; +global init 0x899ed0/dtor 0x89d570)
@@ -89,7 +89,7 @@
 004e98a0 004e9a28      1  class CAEFrontendAudioEntity  CAEFrontendAudioEntity
 004e9a28 004e9a90      2  ?     unit_4e9a28
 004e9a90 004e9ad7      1  class CAEGlobalWeaponAudioEntity  CAEGlobalWeaponAudioEntity
-004e9ad7 004ebea0     39  ?     unit_4e9ad7 [src/audio/unit_4e9ad7.cpp]
+004e9ad7 004ebea0     39  wip   audio/unit_4e9ad7.cpp  sound bank and track table cleanup
 004ebea0 004ec0a8      1  class CAEPedAudioEntity  CAEPedAudioEntity
 004ec0a8 004ee340     27  wip   unit_4ec0a8.cpp  (23 annotated; audio bring-up, behavioural: CAEPedAudioEntity 0x4ec0d0 Terminate (MATCH), footsteps 0x4ec150 / 0x4ec590 / 0x4ec6a0, weapon 0x4ec820 / 0x4ed120, 0x4ed480, 0x4ed570, event switch 0x4ed9e0, wind loop 0x4ed8d0 / 0x4edce0; 0x4ecaa0 (melee hits, unhit by 40 s) declared only)
 004ee340 004f1760     64  class CAEPedSpeechAudioEntity  CAEPedSpeechAudioEntity,CAEPedlessSpeechAudioEntity [src/audio/AEPedSpeechAudioEntity.cpp]
@@ -99,15 +99,15 @@
 004f2a20 004f321f     18  done  audio/AEQTDecoder.cpp  CAEQTDecoder  (18/18; Apple sample ConvertMovieSndTrack)
 004f321f 004f8340     55  ?     unit_4f321f
 004f8340 004f86c5      1  class CAEScriptAudioEntity  CAEScriptAudioEntity
-004f86c5 004fcb00     52  wip   audio/unit_4f86c5.cpp  (19 annotated, 16 MATCH; CVolumeFader 0x4fa580-0x4faca0, AEVolumeFader.h)
-004fcb00 004fd1b1     11  wip   audio/AEStaticChannel.cpp  CAEStaticChannel (1/11: ctor; layout AEAudioChannel.h)
+004f86c5 004fcb00     52  wip   audio/unit_4f86c5.cpp  (20 annotated, 16 MATCH; CVolumeFader 0x4fa580-0x4faca0, AEVolumeFader.h); sound manager shutdown at 0x4fb9b0
+004fcb00 004fd1b1     11  wip   audio/AEStaticChannel.cpp  CAEStaticChannel (1/11: ctor; layout AEAudioChannel.h); static channel destructor
 004fd1b1 004fd1c0      0  ?     unit_4fd1b1
-004fd1c0 004fe331     25  wip   audio/AEStreamingChannel.cpp  CAEStreamingChannel (10 annotated, 5 MATCH; layout AEAudioChannel.h)
+004fd1c0 004fe331     25  wip   audio/AEStreamingChannel.cpp  CAEStreamingChannel (11 annotated, 6 MATCH; layout AEAudioChannel.h); streaming channel destructor
 004fe331 004fe340      0  ?     unit_4fe331
 004fe340 004fe3e2      3  done  audio/AEStreamingDecoder.cpp  CAEStreamingDecoder  (3/3 matched; file name inferred; slot 8 0x4f2a70 lives elsewhere)
-004fe3e2 004fef00     21  wip   audio/unit_4fe3e2.cpp  (6 annotated, 4 MATCH; CStreamThread + CStreamXorTransform key)
+004fe3e2 004fef00     21  wip   audio/unit_4fe3e2.cpp  (7 annotated, 4 MATCH; CStreamThread + CStreamXorTransform key); stream-thread shutdown
 004fef00 004ff2d9      6  class CAETwinLoopSoundEntity  CAETwinLoopSoundEntity
-004ff2d9 00507360    120  wip   audio/unit_4ff2d9.cpp  (36 annotated, 35 MATCH; CUserTracks 0x4ff3f0/0x4ffa00, AEUserTracks.h)
+004ff2d9 00507360    120  wip   audio/unit_4ff2d9.cpp  (41 annotated; CUserTracks 0x4ff3f0/0x4ffa00, AEUserTracks.h); user-track selection, scanning, decoder creation and shutdown
 00507360 0050754c      1  class CAEVehicleAudioEntity  CAEVehicleAudioEntity
 0050754c 0050e040     35  ?     unit_50754c
 0050e040 0050e3c5     15  done  audio/AEVorbisDecoder.cpp  CAEVorbisDecoder  (15/15; Initialise via zero aggregate)
@@ -123,22 +123,22 @@
 00512320 00512af7     14  wip   audio/AEWMADecoder.cpp  CAEWMADecoder  (13/14: FillBuffer 0x5123d0 99.2%, registers right; first min has branch arms reversed)
 00512af7 00512c10      2  ?     unit_512af7
 00512c10 00512cae      4  class CAEAudioEntity  CAEAudioEntity
-00512cae 00515120    112  ?     unit_512cae [src/audio/unit_512cae.cpp]
+00512cae 00515120    112  wip   audio/unit_512cae.cpp  ambience stop 0x5133b0 reconstructed; menu radio preview and audio engine shutdown
 00515120 005154c2      8  class CBugstarInterface  CBugstarInterface
 005154c2 00516f00     34  ?     unit_5154c2
 00516f00 00516ff4      1  class CCamera  CCamera
-00516ff4 00541e50    255  ?     unit_516ff4
+00516ff4 00541e50    255  wip   unit_516ff4.cpp  controller binding labels, lookup and conflict removal
 00541e50 005420c3     13  class CDummy  CDummy [src/entities/Dummy.cpp]
 005420c3 005423e0     14  ?     unit_5420c3
 005423e0 00546ce4     53  class CEntity  CEntity [src/entities/Entity.cpp]
 00546ce4 005479b0     33  ?     unit_546ce4
 005479b0 005483f0     11  class CAnimatedBuilding  CAnimatedBuilding [src/entities/AnimatedBuilding.cpp]
-005483f0 005531f0    257  ?     unit_5483f0
+005483f0 005531f0    257  wip   unit_5483f0.cpp  keyboard capture and front-end render shutdown
 005531f0 005596f8     48  class CPhysical  CPhysical, including hard and soft contact response (0x5544e0, 0x5547c0) [src/entities/Physical.cpp]
 005596f8 005601a0     35  wip   unit_5596f8 [src/entities/unit_5596f8.cpp]  (15 annotated); slice3 bring-up (mostly behavioural): CPhysical collision (0x559700 response, 0x55b230 soft contact, 0x55c9d0 sector, 0x55e750/0x55e970/0x55ee80); 0x55ee80 status-12 branch is gta_missing_at
 005601a0 0056061a      9  class CPlaceable  CPlaceable [src/entities/Placeable.cpp]  (8 annotated); slice3 bring-up (mostly behavioural)
 0056061a 00560fe0     17  wip   unit_56061a.cpp  (10 annotated) matrix link list, FindPlayer helpers; end: low objmap boundary; trace: 4 hit, not ours; slice3 bring-up (mostly behavioural)
-00560fe0 00566000    113  wip   unit_560fe0.cpp  (39 annotated) player info; 0x5626e0 covers on-foot and car stats, with remaining branches marked at their original addresses
+00560fe0 00566000    113  wip   unit_560fe0.cpp  (40 annotated) player info; 0x5626e0 covers on-foot and car stats, with remaining branches marked at their original addresses; player skin texture destruction
 00566000 00567fe0     39  wip   unit_566000.cpp  (14 annotated) pools; start: low objmap boundary (behaviour agrees); trace: 2 hit, not ours; slice3 bring-up (mostly behavioural)
 00567fe0 00568ca0     29  wip   unit_567fe0.cpp  (17 annotated) quad tree; start: medium objmap boundary; trace: 3 hit, not ours; slice3 bring-up (mostly behavioural)
 00568ca0 00578960    181  wip   unit_568ca0.cpp  (115 annotated) entity references, stats (including exercise and running updates), surface infos (likely several objects); start: low objmap boundary (behaviour agrees); trace: 53 hit, not ours; slice3 bring-up (mostly behavioural): render list (0x56b890 world scan entry, 0x56b1d0, 0x56a060-0x56acc0 visibility, 0x5697e0 lods, 0x569980 / 0x569b30 passes)
@@ -147,7 +147,7 @@
 0057abf0 0057c2e0     35  wip   unit_57abf0.cpp  (19 annotated) wanted level; start: low objmap boundary (behaviour agrees); trace: 10 hit, not ours; slice3 bring-up (mostly behavioural)
 0057c2e0 00585a10     81  wip   unit_57c2e0.cpp  (38 annotated) world add/remove; start: low objmap boundary; trace: 31 hit, not ours; slice3 bring-up (mostly behavioural): line of sight 0x583820/0x584a90 + sector lists 0x5801d0/0x57f3f0
 00585a10 00586ad0     26  wip   unit_585a10.cpp  (20 annotated) zones; start: low objmap boundary (behaviour agrees); trace: 6 hit, not ours; slice3 bring-up (mostly behavioural)
-00586ad0 0059f8b0    154  wip   menu/unit_586ad0.cpp  (67 annotated) frontend menu, HUD colours, loading screens; start: low objmap boundary (behaviour agrees); trace: 23 hit, not ours; slice3 bring-up (mostly behavioural): 0x590490 and the HUD sub-draws left to the shims; not written: 597b40 598c10
+00586ad0 0059f8b0    154  wip   menu/unit_586ad0.cpp  (105 annotated) frontend menu, HUD colours, loading screens; start: low objmap boundary (behaviour agrees); trace: 23 hit, not ours; slice3 bring-up (mostly behavioural): settings save 0x590490, slider draw 0x58a400 and footer draw 0x5920a0 reconstructed from disassembly; not written: 597b40 598c10; boot menu sliders, language reload, controls, radio, scan progress and quit confirmation
 0059f8b0 005a6240     65  wip   hud/unit_59f8b0.cpp  radar map, tiles, masks, coordinate blips; start: low objmap boundary (behaviour agrees); trace: 33 hit, not ours; slice3 bring-up (mostly behavioural); 5a44b0 5a2d10 5a1240 5a04b0 5a1bf0 written behaviourally; not written: 5a16b0 (and 757890 outside)
 005a6240 005a74b0     33  wip   unit_5a6240.cpp  (7 annotated) start: high objmap boundary; trace: 5 hit, not ours; slice3 bring-up (mostly behavioural)
 005a74b0 005b0b80     88  wip   unit_5a74b0.cpp  (13 annotated) start: medium objmap boundary; trace: 7 hit, not ours; slice3 bring-up (mostly behavioural)
@@ -422,7 +422,7 @@
 006c5ce0 006c7ba2     36  wip   tasks/unit_6c5ce0.cpp  (5 annotated) CTaskComplexExtinguishFires,CTaskComplexInvestigateDeadPed,CTaskComplexReactToGunAimedAt,CTaskComplexWaitForBackup
 006c7ba2 006c9550     26  ?     unit_6c7ba2
 006c9550 006cb669     41  class CTaskAllocatorKillThreatsDriveby  CTaskAllocator,CTaskAllocatorAttack,CTaskAllocatorKillOnFoot,CTaskAllocatorKillThreatsBasic,CTaskAllocatorKillThreatsDriveby,CTaskAllocatorPlayerCommandAttack; drive-by allocation path through pool and timer, task assignment pending
-006cb669 006cdfd0     57  ?     unit_6cb669
+006cb669 006cdfd0     57  wip   unit_6cb669.cpp  mission text name copy
 006cdfd0 006ce0a7      5  class CEventVehicleDamageCollision  CEventVehicleDamageCollision
 006ce0a7 006cfae0      6  ?     unit_6ce0a7
 006cfae0 006e3e57    108  class CAutomobile  CAutomobile
@@ -448,7 +448,7 @@
 0070ad60 0071fe90    188  wip   unit_70ad60.cpp  (94 annotated) vehicle physics and component tilt (0x715cf0); start: low objmap boundary; trace: 66 hit, not ours
 0071fe90 007296c0     55  wip   unit_71fe90.cpp  (29 annotated) water level; start: medium objmap boundary; trace: 27 hit, not ours
 007296c0 00734240     87  wip   unit_7296c0.cpp  (65 annotated) script effects, clouds, coronas, plates (likely several objects); start: low objmap boundary (behaviour agrees); trace: 40 hit, not ours
-00734240 00738350     69  wip   unit_734240.cpp  (43 annotated) road signs, obj groups, GXT strings, font (likely several objects); start: medium objmap boundary; trace: 10 hit, not ours
+00734240 00738350     69  wip   unit_734240.cpp  (43 annotated) road signs, obj groups, GXT strings, font (likely several objects); start: medium objmap boundary; trace: 10 hit, not ours; font sprite shutdown
 00738350 0073b280     25  wip   unit_738350.cpp  (2 annotated) lights; start: medium objmap boundary; trace: 5 hit, not ours
 0073b280 0073be00     30  wip   unit_73b280.cpp  (2 annotated) start: high objmap boundary; trace: 4 hit, not ours
 0073be00 0073e810     12  wip   unit_73be00.cpp  (10 annotated) occluders; start: low objmap boundary (behaviour agrees); trace: 8 hit, not ours
@@ -459,19 +459,19 @@
 00756aa0 007587d0     33  wip   render/unit_756aa0.cpp  2d sprites, radar quad and polygon vertices; start: low objmap boundary (behaviour agrees); trace: 5 hit, not ours
 007587d0 00760c90     80  wip   unit_7587d0.cpp  (8 annotated) script sounds, cull zones (likely several objects); start: low objmap boundary (behaviour agrees); trace: 36 hit, not ours
 00760c90 00762390     56  wip   unit_760c90.cpp  (33 annotated) RW helpers, including texture lookup by key; start: medium objmap boundary
-00762390 00763a90     48  wip   unit_762390.cpp  (1 annotated) start: medium objmap boundary; trace: 10 hit, not ours
+00762390 00763a90     48  wip   unit_762390.cpp  (1 annotated) start: medium objmap boundary; trace: 10 hit, not ours; world light teardown
 00763a90 00763c20      9  wip   unit_763a90.cpp  (8 annotated) start: medium objmap boundary; trace: 0 hit, not ours
-00763c20 007650c0     40  wip   unit_763c20.cpp  (17 annotated) pipeline ids, camera size, texture pool; start: high objmap boundary; trace: 4 hit, not ours
+00763c20 007650c0     40  wip   unit_763c20.cpp  (17 annotated) pipeline ids, camera size, texture pool; start: high objmap boundary; trace: 4 hit, not ours; camera and D3D pool teardown
 007650c0 00765c20      9  wip   unit_7650c0.cpp  (3 annotated) txd stream reading; start: high objmap boundary; trace: 0 hit, not ours
 00765c20 007667c0     42  wip   streaming/unit_765c20.cpp  (30 annotated) txd store; start: low objmap boundary (behaviour agrees); trace: 2 hit, not ours
-007667c0 00768cb0     96  wip   unit_7667c0.cpp  atomic and clump helpers, including high-detail vehicle render callbacks and alpha sorting
+007667c0 00768cb0     96  wip   unit_7667c0.cpp  atomic and clump helpers, including high-detail vehicle render callbacks and alpha sorting; render buffer teardown
 00768cb0 00775da0     78  wip   unit_768cb0.cpp  (9 annotated) fx records, CWeapon (likely several objects); start: medium objmap boundary; trace: 8 hit, not ours
 00775da0 007773a0     14  wip   unit_775da0.cpp  (3 annotated) weapon effects, weapon info; start: low objmap boundary; trace: 2 hit, not ours
 007773a0 00777f30      2  wip   platform/unit_7773a0.cpp  (2 annotated) keyboard; start: low objmap boundary (behaviour agrees); trace: 0 hit, not ours
 00777f30 00778130      5  wip   platform/unit_777f30.cpp  (2 annotated) input handlers; start: high objmap boundary; trace: 0 hit, not ours
 00778130 00778630      7  wip   platform/unit_778130.cpp  (4 annotated) start: medium objmap boundary; trace: 0 hit, not ours
 00778630 00778f60     37  wip   platform/unit_778630.cpp  (10 annotated) memory wrappers; start: low objmap boundary (behaviour agrees); trace: 0 hit, not ours
-00778f60 0077aab0     50  wip   platform/unit_778f60.cpp  (29 annotated) Windows API wrappers; start: at or before 0x778f60 (inlined into 0x778fa0; objmap: low 0x778fa0, floating from 0x778d30; WinMain object starts here or earlier); trace: 0 hit, not ours
+00778f60 0077aab0     50  wip   platform/unit_778f60.cpp  (29 annotated) Windows API wrappers; start: at or before 0x778f60 (inlined into 0x778fa0; objmap: low 0x778fa0, floating from 0x778d30; WinMain object starts here or earlier); trace: 0 hit, not ours; bounds checks for the video mode list and saved selections
 0077aab0 0077ab10      1  wip   platform/unit_77aab0.cpp  (IsAlreadyRunning MATCH; unit boundaries not determined)
 0077ab10 0077c230      -  ?     unit_77ab10  (platform helpers: 0x77ab60, movie player 0x77b5d0, ...)
 0077c230 0077d704      5  wip   platform/unit_77c230.cpp  (3/5: pad read 0x77c950, pad init 0x77cd20, RegisterClass 0x77ce10 MATCH; WinMain 0x77ce70 99.8% one store order; WndProc 0x77c230 83.4% msg/vol registers swapped)

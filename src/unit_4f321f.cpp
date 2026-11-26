@@ -609,7 +609,7 @@ bool Func_4f4ea0() {
 }
 
 struct CAudioEngine_4f6 {                        // 0x93c998
-    bool Func_5133a0();                          // 0x5133a0
+    char Func_5133a0();                          // 0x5133a0
     bool Func_513410();                          // 0x513410
     void Func_5133b0(int a);                     // 0x5133b0
     void Func_512f80(int ev, float a, float b);  // 0x512f80

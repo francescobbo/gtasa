@@ -117,6 +117,33 @@ void CameraSize(CCamera_763d50* cam, CRect_763d50* rect, float viewWindow, float
     gField_ca3db4 = rect->h;
 }
 
+void DetachCameraFrame_763(void* object, void* frame); // 0x839740
+int DestroyCameraFrame_763(void* frame); // 0x824db0
+int DestroyCameraRaster_763(void* raster); // 0x82f870
+int DestroyCamera_763(void* camera); // 0x822cc0
+
+// 0x763e50
+void Func_763e50(void* camera) {
+    if (!camera)
+        return;
+    char* data = (char*)camera;
+    void* frame = *(void**)(data + 4);
+    if (frame) {
+        DetachCameraFrame_763(camera, 0);
+        DestroyCameraFrame_763(frame);
+    }
+    for (int offset = 0x60; offset <= 0x64; offset += 4) {
+        void* raster = *(void**)(data + offset);
+        if (raster) {
+            void* parent = *(void**)raster;
+            DestroyCameraRaster_763(raster);
+            if (parent && parent != raster)
+                DestroyCameraRaster_763(parent);
+        }
+    }
+    DestroyCamera_763(camera);
+}
+
 // Texture pools: entry 0 at 0xd13c78 makes new textures (0x764030), entries 1.. keep released
 // square textures by (format, size, levels) for reuse. Layout from 0x764610 and 0x764a50.
 struct CList_764a50 {
@@ -305,6 +332,40 @@ void Func_7646e0(int n) {
     }
     gTexPoolCursor_d13ff0 = i;
 }
+extern CList_764a50 gLargeIndexBuffers_d13fe0; // 0xd13fe0
+
+// 0x764b60
+void FreeD3dPools_54b() {
+    // RenderWare leaves these two list counters cleared and frees each backing array.
+    for (int i = 0; i < gNumTexPools; ++i) {
+        CList_764a50& list = gTexPools[i].list;
+        for (int j = 0; j < list.count; ++j)
+            ((IUnknown*)list.data[j])->Release();
+        list.count = 0;
+        list.field_4 = 0;
+        delete[] list.data;
+        list.data = 0;
+    }
+    gNumTexPools = 0;
+    for (int i = 0; i < 16; ++i) {
+        CList_764a50& list = gEntries_d13e58[i].list;
+        for (int j = 0; j < list.count; ++j)
+            ((IUnknown*)list.data[j])->Release();
+        list.count = 0;
+        list.field_4 = 0;
+        delete[] list.data;
+        list.data = 0;
+    }
+    CList_764a50& list = gLargeIndexBuffers_d13fe0;
+    for (int i = 0; i < list.count; ++i)
+        ((IUnknown*)list.data[i])->Release();
+    list.count = 0;
+    list.field_4 = 0;
+    delete[] list.data;
+    list.data = 0;
+    gField_94d86c = 0;
+}
+
 // an index buffer for n indices: from the pool of its 100-index size class (or the best fitting big
 // one), else a new managed 16-bit one
 // 0x764880
