@@ -1786,9 +1786,6 @@ struct CAnimBlock_la {
 CAnimBlock_la* FindAnimBlock(const char* name); // 0x4dda70
 void Func_5788f0(int v, char instant);           // 0x5788f0
 void Func_578940(char a0);                       // 0x578940
-struct CPhysical_la {
-    void Func_5542f0(); // 0x5542f0
-};
 void Func_5a0c80_la(int a, int b);  // 0x5a0c80
 int  Func_59f940(int handle);    // 0x59f940 (result unused here, as in the original)
 int  Func_5a0b70(int type, int handle, int colour, int display, const char* name); // 0x5a0b70 blip for an entity
@@ -5655,7 +5652,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         char* v = AtHandle_la(gVehiclePool_la, gScriptParams[0], 0xa18);
         if (gScriptParams[1]) {
             *(unsigned*)(v + 0x40) |= 0x200c;
-            ((CPhysical_la*)v)->Func_5542f0();
+            ((CPhysical*)v)->Func_5542f0();
             for (int i = 0; i < 6; i++)
                 *(float*)(v + 0x44 + i * 4) = 0.0f;
         } else {

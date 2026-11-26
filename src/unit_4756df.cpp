@@ -588,7 +588,6 @@ int  GetScriptThingIndex(int handle, unsigned char type);    // 0x488d00
 struct CFxSystem_883 { void Func_4b1a50(char* ped, int bone); }; // 0x4b1a50 attach to a ped bone
 extern CFxSystem_883* gScriptFx_abbaa4[][2];                // 0xabbaa4 (8-byte records, the fx system first)
 void* GetAnimAssociation_4e0780(void* clump, const char* name);            // 0x4e0780 the clump's anim association of that name
-struct CPhysical_83c { void SetMoveSpeed(float x, float y, float z); }; // 0x443d90
 struct CAnimAssoc_83a { void Func_4d8c70(float t); };               // 0x4d8c70 (set the current time)
 bool Func_4e0670(void* clump);                               // 0x4e0670
 struct CPedBone_889 { CVector* GetBonePosition(CVector* p, int bone, bool update); }; // 0x600510
@@ -645,7 +644,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
     }
     case 0x83c: // ped (handle) move speed = (x, y, z) / 50
         CollectParameters(4);
-        ((CPhysical_83c*)gPedPoolM_477->AtHandle(gScriptParams[0]))
+        ((CPhysical*)gPedPoolM_477->AtHandle(gScriptParams[0]))
             ->SetMoveSpeed((float)(*(float*)&gScriptParams[1] / 50.0), (float)(*(float*)&gScriptParams[2] / 50.0),
                            (float)(*(float*)&gScriptParams[3] / 50.0));
         return 0;
@@ -892,9 +891,6 @@ extern char g_abbe20;           // 0xabbe20
 int  Func_444000();             // 0x444000
 CVector* MulMatVec_5b3260(CVector* out, void* m, CVector* v);  // 0x5b3260 rotation only
 CVector* CrossProduct_478(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
-struct CPhysicalL_478 {
-    void Func_553b20(CVector f, CVector point, bool turn); // 0x553b20 (an impulse at a point)
-};
 CVector operator/(const CVector& v, float f);                // 0x4102e0
 float FindGroundZFor2DCoord(float x, float y);                      // 0x5829f0
 void MarkPlaybackArea(CVector pos, float r, char* e, int a);   // 0x706960
@@ -954,7 +950,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         float m = CrossProduct_478(&cr, &r, &dir)->MagnitudeSqr() / *(float*)(v + 0x90);
         float k = 1.0f / (m + 1.0f / *(float*)(v + 0x8c));
         CVector imp = {k * f.x, k * f.y, k * f.z};
-        ((CPhysicalL_478*)v)->Func_553b20(imp, off, true);
+        ((CPhysical*)v)->Func_553b20(imp, off, true);
         return 0;
     }
     case 0x815: { // object (handle) moved towards (x, y, z; ground when z <= -100) at a speed reaching it this

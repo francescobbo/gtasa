@@ -714,7 +714,6 @@ struct CPool_46a5 { char* objects; signed char* flags; };
 extern CPool_46a5* gVehiclePool_46a5; // 0xc018ac
 extern CPool_46a5* gPedPool_46a5;     // 0xc018a8
 extern CPool_46a5* gObjectPool_46a5;  // 0xc018b4
-struct CPhysical_46a5 { char Func_468240(); void AddToMovingList(); }; // 0x468240, 0x5537f0
 // removes the entry (handle, type); a live entity loses its mission flag 0x40000 and goes back on the
 // moving list unless 0x468240 says no
 // 0x46a570
@@ -736,8 +735,8 @@ void CMissionEntities_4687::Remove(int handle, char type) {
         }
         if (type && ent && (*(unsigned*)(ent + 0x1c) & 0x40000)) {
             *(unsigned*)(ent + 0x1c) &= ~0x40000u;
-            if (!((CPhysical_46a5*)ent)->Func_468240())
-                ((CPhysical_46a5*)ent)->AddToMovingList();
+            if (!((CPhysical*)ent)->Func_468240())
+                ((CPhysical*)ent)->AddToMovingList();
         }
         e[i].handle = 0;
         e[i].type = 0;

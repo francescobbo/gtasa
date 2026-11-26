@@ -428,7 +428,6 @@ void Func_57e270(CPtrNode_57c** list, CVector* pos, float radius, bool flat, sho
 }
 
 extern CPoolRaw_57d* gPedPool_57e; // 0xc018a8
-struct CPhysical_57e { void Func_5551a0(CEntity* e); }; // 0x5551a0 drop references to e
 // every ped, vehicle and object other than e drops its references to e (0x5551a0); peds also clear
 // +0x568 and vehicles call their vtable slot 40 (+0xa0)
 // 0x57e7e0
@@ -441,7 +440,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         char* p = pool->objects + i * 0x7c4;
         if (!p || p == (char*)e)
             continue;
-        ((CPhysical_57e*)p)->Func_5551a0(e);
+        ((CPhysical*)p)->Func_5551a0(e);
         if (*(CEntity**)(p + 0x568) == e)
             *(CEntity**)(p + 0x568) = 0;
     }
@@ -453,7 +452,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         char* v = pool->objects + i * 0xa18;
         if (!v || v == (char*)e)
             continue;
-        ((CPhysical_57e*)v)->Func_5551a0(e);
+        ((CPhysical*)v)->Func_5551a0(e);
         typedef void(__thiscall * Slot40)(char*, CEntity*);
         (*(Slot40*)(*(char**)v + 0xa0))(v, e);
     }
@@ -465,7 +464,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         char* o = pool->objects + i * 0x19c;
         if (!o || o == (char*)e)
             continue;
-        ((CPhysical_57e*)o)->Func_5551a0(e);
+        ((CPhysical*)o)->Func_5551a0(e);
     }
 }
 
@@ -918,7 +917,6 @@ void UpdateCarRecordings(); // 0x45ec20
 void Func_6cc840(); // 0x6cc840
 void Func_624f50(); // 0x624f50
 void ProcessPedGroups(); // 0x6184a0
-struct CPhysical_581 { void Func_553dd0(); }; // 0x553dd0
 struct CPedIntel_581 { void Func_61dcd0(); }; // 0x61dcd0 (the ped's +0x47c)
 struct CPlayerInfo_581 { void Func_5626e0(int i); char b[0x190]; }; // 0x5626e0
 struct CObj_bffc28_581 {
@@ -1089,7 +1087,7 @@ void Func_581770() {
                         sp[1] *= f;
                         sp[2] *= f;
                         ((CPhysical*)e)->ApplyMoveSpeed();
-                        ((CPhysical_581*)e)->Func_553dd0();
+                        ((CPhysical*)e)->Func_553dd0();
                     }
                 }
             }
