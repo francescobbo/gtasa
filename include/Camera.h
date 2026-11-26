@@ -39,11 +39,25 @@ public:
     ~CCamera(); // 0x516f00
     void Func_519b00();
     void Func_518880(void* rwCamera);
-    void Func_5172f0(float time, short dir); // 0x5172f0: start a screen fade (dir 1 = to clear)
+    void Fade(float time, short dir); // 0x5172f0: start a screen fade (dir 1 = to clear)
     void GetScreenRect_517220(struct CRect* r); // 0x517220 the picture area (without the widescreen borders)
     void DrawBorders_521770();                  // 0x521770 the black widescreen borders
     void Func_517d00();                      // 0x517d00: fade step
     void Func_517e30();                      // 0x517e30: sound fade step
+    void RestoreWithJumpCut(int a, int b, int c); // 0x518690  (from unit_443e60.cpp)
+    void Func_5176c0(int a0); // 0x5176c0  (from unit_516ff4.cpp)
+    void Func_518000(); // 0x518000  (from unit_516ff4.cpp)
+    void Func_518a40(CVector* pos, CVector* target, CVector* up, float* fov); // 0x518a40  (from unit_516ff4.cpp)
+    void Func_518b30(); // 0x518b30  (from unit_516ff4.cpp)
+    void Func_521f00(int a0, int a1); // 0x521f00  (from unit_516ff4.cpp)
+    void Func_522b30(); // 0x522b30  (from unit_516ff4.cpp)
+    void Func_5233d0(); // 0x5233d0  (from unit_516ff4.cpp)
+    void Func_523440(); // 0x523440  (from unit_516ff4.cpp)
+    void Func_5234b0(); // 0x5234b0  (from unit_516ff4.cpp)
+    void Func_527d90(); // 0x527d90  (from unit_516ff4.cpp)
+    void Func_536010(); // 0x536010  (from unit_516ff4.cpp)
+    void Func_5397c0(); // 0x5397c0  (from unit_516ff4.cpp)
+    unsigned Func_5174a0();                     // 0x5174a0  (from unit_5c04d8.cpp)
     char pad_18[0x2a - 0x18];
     unsigned char field_2a;           // +0x2a set on a cut (heading jump, mode change), cleared each frame
     char pad_2b[0x53 - 0x2b];

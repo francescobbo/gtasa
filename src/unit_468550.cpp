@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Camera.h"
 #include "Placeable.h"
 #include "RunningScript.h"
 extern int gScriptParams[32];          // 0xabb610
@@ -563,10 +564,7 @@ void CRunningScript::Func_469fd0(int pedType, int* model) {
 // 0x46a070
 bool FindChunk() { return true; }
 
-struct CCamera_46a0 {
-    void Fade(float seconds, short direction); // 0x5172f0
-};
-extern CCamera_46a0 gCamera_46a0;   // 0xbfc448
+extern CCamera gCamera_46a0;   // 0xbfc448
 extern char gFadeInAfterMission; // 0xabb8f7
 extern char g_c101ac;          // 0xc101ac
 char* GetPad(int i);           // 0x550530

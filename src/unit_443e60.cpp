@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Camera.h"
 #include "events/EventClasses.h"
 #include <math.h>
 #include <string.h>
@@ -46,11 +47,7 @@ int Func_444000() {
     return 0;
 }
 
-struct CCamera_444 {
-    void RestoreWithJumpCut(int a, int b, int c); // 0x518690
-    void Fade(float seconds, short direction);    // 0x5172f0
-};
-extern CCamera_444 gCamera_444;  // 0xbfc448
+extern CCamera gCamera_444;  // 0xbfc448
 extern int gGameLogicState; // 0x9e2358
 extern const float g_8a1e20;     // 0x8a1e20 (0.5; a separate constant from the 0.5 at 0x8bae28)
 char* GetPad(int i);           // 0x550530

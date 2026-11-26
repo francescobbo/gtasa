@@ -359,7 +359,7 @@ void CCamera::GetScreenRect_517220(CRect* r) {
 }
 
 // 0x5172f0
-void CCamera::Func_5172f0(float time, short dir) {
+void CCamera::Fade(float time, short dir) {
     CF(0xc04) = time;
     CB(0x51) = 1;
     CS(0xc30) = dir;
@@ -4749,23 +4749,7 @@ struct CCam_5397 {
     void Func_534e40(); // 0x534e40
     void Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov); // 0x516380
 };
-struct CCamera_5397 {
-    void Func_518b30(); // 0x518b30
-    void Func_536010(); // 0x536010
-    void Func_523440(); // 0x523440
-    void Func_5233d0(); // 0x5233d0
-    void Func_5234b0(); // 0x5234b0
-    void Func_517d00(); // 0x517d00
-    void Func_517e30(); // 0x517e30
-    void Func_518000(); // 0x518000
-    void Func_527d90(); // 0x527d90
-    void Func_518a40(CVector* pos, CVector* target, CVector* up, float* fov); // 0x518a40
-    void Func_521f00(int a0, int a1); // 0x521f00
-    void Func_5176c0(int a0); // 0x5176c0
-    void Func_522b30(); // 0x522b30
-    void Func_5397c0();
-};
-extern CCamera_5397 gCamera_5397; // 0xbfc448
+extern CCamera gCamera_5397; // 0xbfc448
 extern void* gRwCamera_5397; // 0xca3da8
 extern unsigned gTimeMs_5397; // 0xc0fd74
 extern float g_93f668_5397; // 0x93f668: radius kept around the target while blending
@@ -4783,7 +4767,7 @@ extern float g_d0d080; // 0xd0d080: camera depth under water
 extern float g_d0d07c; // 0xd0d07c: underwater blend
 
 // 0x518a40
-void CCamera_5397::Func_518a40(CVector* pos, CVector* target, CVector* up, float* fov) {
+void CCamera::Func_518a40(CVector* pos, CVector* target, CVector* up, float* fov) {
     char* camera = (char*)this;
     *(CVector*)(camera + 0x914) = *pos;
     CVector& savedTarget = *(CVector*)(camera + 0x920);
@@ -4819,7 +4803,7 @@ static void OrthoUp_5397(CVector& front, CVector& up, short mode) {
 // The camera's per-frame update: runs the active sub-camera, blends between sub-cameras while
 // +0x58 is set, then writes the matrix (+0x974), the clip planes and the underwater state.
 // 0x5397c0
-void CCamera_5397::Func_5397c0() {
+void CCamera::Func_5397c0() {
     char* this_ = (char*)this;
     ClearTempEntities();
     float fov = 0.0f;

@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Camera.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -1214,11 +1215,7 @@ struct CText_5cc { char* Func_6cda20(const char* key); }; // 0x6cda20
 extern CText_5cc gText;              // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
 void Func_5cb0b0(void* clump, int model);       // 0x5cb0b0
-struct CCamera_5cc {
-    unsigned Func_5174a0();                     // 0x5174a0
-    void Fade(float seconds, short direction);  // 0x5172f0
-};
-extern CCamera_5cc gCamera_bfc448_5cc;          // 0xbfc448
+extern CCamera gCamera_bfc448_5cc;          // 0xbfc448
 extern unsigned char gActiveCam;         // 0xbfc4a1
 extern char gCams[];                     // 0xbfc5c8 (+0x238 per cam, word: mode)
 bool IsSkipPressed();                       // 0x4dfea0

@@ -1,4 +1,5 @@
 #include "Rect.h"
+#include "Camera.h"
 #include "Placeable.h"
 #include "Unk_548b80.h"
 // Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
@@ -1005,8 +1006,7 @@ void Func_7587d0();                 // 0x7587d0
 void LoadingScreen_5d7(const char* a, const char* b, const char* c); // 0x54e240
 void Func_469dd0();                 // 0x469dd0
 void ProcessScripts();                 // 0x46ef30
-struct CCamera_54b9e0 { void Func_5397c0(); }; // 0x5397c0
-extern CCamera_54b9e0 gCamera_54b9e0; // 0xbfc448
+extern CCamera gCamera_54b9e0; // 0xbfc448
 void Func_5d7830(const char* dat);  // 0x5d7830
 // new game: loads the level list (DEFAULT.DAT, then dat) and starts the scripts
 // 0x54b9e0
@@ -1068,8 +1068,7 @@ extern unsigned char g_c97fb4; // 0xc97fb4
 struct CObj_c97e88_54b { void Func_621ff0(); }; // 0x621ff0
 extern CObj_c97e88_54b g_c97e88; // 0xc97e88
 bool Func_460aa0(); // 0x460aa0
-struct CCamera_54b { void Func_5397c0(); void Func_517d00(); }; // 0x5397c0 0x517d00
-extern CCamera_54b gCamera_54b; // 0xbfc448
+extern CCamera gCamera_54b; // 0xbfc448
 void Func_7609e0(); void Func_445920(); void Func_449510(); void Func_43ec60(); void Func_43d720(); void Func_41cad0(); // 0x7609e0 0x445920 0x449510 0x43ec60 0x43d720 0x41cad0
 void Func_731140(); void Func_72f7f0(); void Func_74c2a0(); // 0x731140 0x72f7f0 0x74c2a0
 void Func_5f8f00(CVector_54b* pos); void Func_5f3b40(); // 0x5f8f00 0x5f3b40
@@ -1876,8 +1875,7 @@ void Func_54e510() {
 void DisplayReplayText(); // 0x460870
 void Func_62d150(); // 0x62d150
 void RenderPickupTexts(); // 0x4593a0
-struct CCamera_54e5 { void Func_521770(); }; // 0x521770
-extern CCamera_54e5 gCamera_54e5;  // 0xbfc448
+extern CCamera gCamera_54e5;  // 0xbfc448
 extern char g_bfc485;  // 0xbfc485
 extern char g_c33983;  // 0xc33983
 struct CRGBA_54e { CRGBA_54e* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); unsigned char c[4]; }; // 0x72f340
@@ -1907,7 +1905,7 @@ void Func_54e5d0() {
     Func_62d150();
     RenderPickupTexts();
     if (g_bfc485 && !g_c33983)
-        gCamera_54e5.Func_521770();
+        gCamera_54e5.DrawBorders_521770();
     char* ped = FindPlayerPed_54e(-1);
     int weapon = 0;
     if (ped)
