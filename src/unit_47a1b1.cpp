@@ -152,7 +152,6 @@ extern float g_9409e8;                             // 0x9409e8
 struct CAudio_991 { void Func_513390(unsigned char a); }; // 0x513390
 extern CAudio_991 gAudio_991;                          // 0x93c998
 unsigned HashKeyUpper_9a9(const char* s);              // 0x54d090
-struct CVehicle_988 { int Func_70a9c0(); };            // 0x70a9c0
 void CreatePopulationAround();                     // 0x633fc0
 char Func_56f630();                                // 0x56f630
 struct CAudio_a26 { void Func_514110(char v); };       // 0x514110
@@ -820,7 +819,6 @@ struct CTask6c16e0_9a1 { void Func_6c16e0(char* ped, char flag); }; // 0x6c16e0
 struct CAudio3_97c { void Func_5134c0(unsigned char slot, char* obj); }; // 0x5134c0
 extern CAudio3_97c gAudio3_97c;                  // 0x93c998
 void SetEntryExitFlagByName(const char* name, int a, bool b); // 0x4419d0
-struct CVehicle_975 { bool Func_70c4c0(); };     // 0x70c4c0
 void Func_43ce10_9a4(const char* a, const char* b, const char* c, int d, int e, int f); // 0x43ce10
 extern char gFlag;                        // 0xabbe28
 extern char g_abbe27;                        // 0xabbe27
@@ -899,7 +897,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         CollectParameters(1);
         char* v = gVehiclePool_f->AtHandle(gScriptParams[0]);
         bool r = false;
-        if (((CVehicle_975*)v)->Func_70c4c0())
+        if (((CVehicle*)v)->Func_70c4c0())
             r = true;
         else {
             int m = *(short*)(v + 0x22);
@@ -1014,7 +1012,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         return 0;
     case 0x988: // vehicle (handle) 0x70a9c0
         CollectParameters(1);
-        gScriptParams[0] = ((CVehicle_988*)gVehiclePool_f->AtHandle(gScriptParams[0]))->Func_70a9c0();
+        gScriptParams[0] = ((CVehicle*)gVehiclePool_f->AtHandle(gScriptParams[0]))->Func_70a9c0();
         StoreParameters(1);
         return 0;
     case 0x97d: // vehicle (handle) model info byte +0x2d0
@@ -3969,12 +3967,6 @@ bool IsPedStopped_48b640(char* ped) {
     return *(float*)(ped + 0x4d8) == 0.0f && *(float*)(ped + 0x4dc) == 0.0f;
 }
 
-struct CVehicleR_g1 {
-    void Func_70b9a0(int a);           // 0x70b9a0
-    bool Func_70c4c0();                // 0x70c4c0
-    void Func_70c480(int a);           // 0x70c480
-    void RemovePassenger(char* ped);   // 0x70b630
-};
 void RemoveReferencesToDeletedObject_g1(CEntity* e); // 0x57e7e0
 extern int gNumMissionPeds2_c9bf7c;     // 0xc9bf7c
 typedef void(__thiscall* DeleteFn_g1)(void* e, int flags); // vtable +0: deleting destructor
@@ -3997,16 +3989,16 @@ void RemovePed_48b780(char* ped) {
     char* v = *(char**)(ped + 0x58c);
     if ((*(unsigned*)(ped + 0x46c) & 0x100) && v) {
         if (*(char**)(v + 0x460) == ped) {
-            ((CVehicleR_g1*)v)->Func_70b9a0(0);
+            ((CVehicle*)v)->Func_70b9a0(0);
             v = *(char**)(ped + 0x58c);
             v[0x36] = v[0x36] & 7 | 0x20;
             v = *(char**)(ped + 0x58c);
             if (*(int*)(v + 0x4f8) == 5)
                 *(int*)(v + 0x4f8) = 1;
-            if (*(int*)(ped + 0x598) == 6 && ((CVehicleR_g1*)*(char**)(ped + 0x58c))->Func_70c4c0())
-                ((CVehicleR_g1*)*(char**)(ped + 0x58c))->Func_70c480(0);
+            if (*(int*)(ped + 0x598) == 6 && ((CVehicle*)*(char**)(ped + 0x58c))->Func_70c4c0())
+                ((CVehicle*)*(char**)(ped + 0x58c))->Func_70c480(0);
         } else {
-            ((CVehicleR_g1*)v)->RemovePassenger(ped);
+            ((CVehicle*)v)->RemovePassenger(ped);
         }
     }
     RemoveReferencesToDeletedObject_g1((CEntity*)ped);
@@ -4228,10 +4220,6 @@ extern char gColPoints_b0cac0[];    // 0xb0cac0: static col points (32 x 0x2c)
 void FindObjectsInRange(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 int ProcessColModels_417140(const CMatrix* m1, char* cm1, const CMatrix* m2, char* cm2, char* points, char* linePoints, float* lineDists, bool split); // 0x417140
-struct CVehicle_48b {
-    char CanBeDeleted();             // 0x70b150
-    void RemovePassenger(char* ped); // 0x70b630
-};
 void RemovePed_62e8f0(char* ped);                                 // 0x62e8f0
 void RemoveKeptCar(char* v);                                 // 0x425690
 void WorldRemove_48b(void* e);                                 // 0x57c480
@@ -4285,7 +4273,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
         char* b = (char*)o;
         int type = o->m_typeStatus & 7;
         if (type == 2) {
-            if ((b[0x428] & 8) || !((CVehicle_48b*)o)->CanBeDeleted())
+            if ((b[0x428] & 8) || !((CVehicle*)o)->CanBeDeleted())
                 continue;
             char** driver = (char**)(b + 0x460);
             if (*driver) {
@@ -4297,7 +4285,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
             for (int k = 0; k < (unsigned char)b[0x488]; k++) {
                 char* p = ((char**)(b + 0x464))[k];
                 if (p) {
-                    ((CVehicle_48b*)o)->RemovePassenger(p);
+                    ((CVehicle*)o)->RemovePassenger(p);
                     RemovePed_62e8f0(p);
                 }
             }
@@ -4756,10 +4744,6 @@ bool Func_54d740();                              // 0x54d740 language byte 0xc33
 extern char gCheat;                       // 0x9e0c74
 extern char gCheat_9e0c7a;                       // 0x9e0c7a
 extern char gCheat_9e0c7b_d10;                       // 0x9e0c7b
-struct CVehicleK_d10 {
-    int Func_70b040();  // 0x70b040 vehicle kind
-    bool Func_70c4c0(); // 0x70c4c0
-};
 struct CVector2D_d10 {
     float Magnitude(); // 0x4219e0
     float x, y;
@@ -5079,7 +5063,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
         char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
         char r = 0;
         if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)
-            && (*(CVehicleK_d10**)(ped + 0x58c))->Func_70b040() == (command == 0x47a ? 2 : 4))
+            && (*(CVehicle**)(ped + 0x58c))->Func_70b040() == (command == 0x47a ? 2 : 4))
             r = 1;
         UpdateCompareFlag(r);
         return 0;
@@ -5320,7 +5304,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
         char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
         char r = 0;
         if (*(unsigned*)(ped + 0x46c) & 0x100) {
-            CVehicleK_d10* v = *(CVehicleK_d10**)(ped + 0x58c);
+            CVehicle* v = *(CVehicle**)(ped + 0x58c);
             if (v->Func_70b040() == 5 || v->Func_70b040() == 3)
                 r = 1;
         }
@@ -5572,7 +5556,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         char* ped = gPedPool_482->AtHandle(gScriptParams[0]);
         char r = 0;
         if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)
-            && (*(CVehicleK_d10**)(ped + 0x58c))->Func_70c4c0() && *(short*)(*(char**)(ped + 0x58c) + 0x22) != 0x1ae)
+            && (*(CVehicle**)(ped + 0x58c))->Func_70c4c0() && *(short*)(*(char**)(ped + 0x58c) + 0x22) != 0x1ae)
             r = 1;
         UpdateCompareFlag(r);
         return 0;

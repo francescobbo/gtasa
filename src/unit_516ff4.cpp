@@ -2980,7 +2980,6 @@ float GetATanOfXY(float x, float y); // 0x54cbd0
 char* GetPad_534(int i); // 0x550530
 void Func_775fd0_534(int a); // 0x775fd0
 CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
-struct CVehicle_534 { int Func_70b040(); }; // 0x70b040
 struct CTask_534 { void Func_6a5aa0(char* ped, CVector* pos); }; // 0x6a5aa0
 struct CPedIntel_534 {
     CTask_534* Func_61d520(); // 0x61d520
@@ -3133,7 +3132,7 @@ void CCam_534::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
         kind = 4;
     float dist = T_532(1) + g_bfc508_532;
     int typeIdx = 0;
-    ((CCamera_51762*)&gCamera_532)->Func_517620(((CVehicle_534*)veh)->Func_70b040(), &typeIdx);
+    ((CCamera_51762*)&gCamera_532)->Func_517620(((CVehicle*)veh)->Func_70b040(), &typeIdx);
     float alphaOffset = 0.0f;
     if ((veh[0x36] & 0xf8) == 0x40)
         alphaOffset = 0.0f + g_93eac0_532[typeIdx];
@@ -3187,7 +3186,7 @@ void CCam_534::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
     length = g_bfd190_532 * length;
     dist = length + dist;
     float nearDist = length * T_532(3);
-    if (((CVehicle_534*)veh)->Func_70b040() == 3 && (veh[0x36] & 0xf8) != 0x40) {
+    if (((CVehicle*)veh)->Func_70b040() == 3 && (veh[0x36] & 0xf8) != 0x40) {
         CMatrix* m = *(CMatrix**)(veh + 0x14);
         target.x = m->at.x * g_93ebc4_532 * height + target.x;
         target.y = m->at.y * g_93ebc4_532 * height + target.y;
@@ -3692,7 +3691,7 @@ void CCam_534::Func_534e40() {
         bool notBlending = CAM_534(0x58) == 0;
         short mode = *(short*)(this_ + 0xc);
         if ((mode == 0x12 || mode == 0x10 || mode == 0x16 || mode == 3) && (*(unsigned char*)(*tgt + 0x36) & 7) == 2) {
-            notBlending = *tgt && (((CVehicle_534*)*tgt)->Func_70b040() == 3 || ((CVehicle_534*)*tgt)->Func_70b040() == 5);
+            notBlending = *tgt && (((CVehicle*)*tgt)->Func_70b040() == 3 || ((CVehicle*)*tgt)->Func_70b040() == 5);
             if (((CPad*)GetPad_534(0))->Func_550850()) {
                 CAM_534(0x58) = 0;
                 CAM_534(0x4f) = 0;

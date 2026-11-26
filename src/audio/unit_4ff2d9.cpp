@@ -901,7 +901,6 @@ void CAEVehicleAudioEntity::Func_501ec0(int ev, float a) {
 extern char gVehAudioSettings_8ab410[]; // 0x8ab410 (0x24 bytes per vehicle model, from model 400)
 extern char* g_c5d0fc_503;              // 0xc5d0fc (+0x4d: the engine volume offset byte)
 extern float gVehVolDrop;        // 0x93c0bc
-struct CVehicleModel_503 { bool Func_7124a0(); }; // 0x7124a0
 #define VA(t, o) (*(t*)((char*)this + (o)))
 // 0x503200
 void CAEVehicleAudioEntity::Initialise(CVehicle* vehicle) {
@@ -950,7 +949,7 @@ void CAEVehicleAudioEntity::Initialise(CVehicle* vehicle) {
     VA(int, 0x180) = 0;
     short model = *(short*)((char*)vehicle + 0x22);
     memcpy((char*)this + 0x80, gVehAudioSettings_8ab410 + (model - 400) * 0x24, 0x24);
-    VA(char, 0xc8) = ((CVehicleModel_503*)vehicle)->Func_7124a0();
+    VA(char, 0xc8) = ((CVehicle*)vehicle)->Func_7124a0();
     if (VA(char, 0x9b) == 2)
         VA(char, 0x9a) = 0xd;
     VA(float, 0xd8) = (float)(int)g_c5d0fc_503[0x4d];

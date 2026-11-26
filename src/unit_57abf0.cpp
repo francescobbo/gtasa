@@ -371,7 +371,6 @@ void CUnk_56061a::Func_57be20(int cop) {
 
 extern short gWeatherRegion; // 0xd0d064 (placeholder meaning)
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-struct CVehicle_57b { bool Func_70c4c0(); }; // 0x70c4c0
 void CheckRestrictedAreas(char a); // 0x444410
 void SetStatValue(unsigned short stat, float v); // 0x570900
 void Func_572f40(unsigned short stat, float v); // 0x572f40
@@ -401,7 +400,7 @@ void CUnk_56061a::Func_57beb0() {
     if (gTimeMs - *(unsigned*)(b + 8) > 1000) {
         bool calm = gWeatherRegion == 0 || gWeatherRegion == 4;
         if (*(int*)(b + 0x2c) <= 1 || calm && !gCurrArea) {
-            if (FindPlayerVehicle_560da0(-1, 0) && (((CVehicle_57b*)FindPlayerVehicle_560da0(-1, 0))->Func_70c4c0()
+            if (FindPlayerVehicle_560da0(-1, 0) && (((CVehicle*)FindPlayerVehicle_560da0(-1, 0))->Func_70c4c0()
                     || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 4
                     || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x594) == 3)) {
                 *(unsigned*)(b + 8) = gTimeMs;

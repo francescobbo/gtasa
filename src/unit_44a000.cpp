@@ -307,7 +307,6 @@ bool CGarage_44b::IsVehicleAccepted(char* v) {
     return false;
 }
 
-struct CVehicle_44a8 { bool Func_70c4c0(); }; // 0x70c4c0
 extern char gMsg_44a6[];          // 0x9e3aa4
 extern unsigned gMsgStart_44a6;     // 0x9e3ab0
 extern unsigned gMsgEnd_44a6;       // 0x9e3aac
@@ -365,7 +364,7 @@ void PrintGarageMessages() {
 // 0x1a0, 0x1af, 0x1b5 (and -2)
 // 0x44a890
 bool CanBeResprayed_44a890(char* v) {
-    if (((CVehicle_44a8*)v)->Func_70c4c0() || *(int*)(v + 0x594) == 10)
+    if (((CVehicle*)v)->Func_70c4c0() || *(int*)(v + 0x594) == 10)
         return false;
     switch ((unsigned)*(short*)(v + 0x22)) {
     case 0x197:
@@ -1550,11 +1549,6 @@ extern CAudioFront_44d gAudioFront_93c998; // 0x93c998
 struct CText_44d { const char* Get(const char* key); }; // 0x6cda20
 extern CText_44d gText_949960;         // 0x949960
 struct CWanted_44d { void Func_57b6c0(); }; // 0x57b6c0
-struct CVehicle_44d {
-    int  Func_70a9c0();                // 0x70a9c0
-    void Func_70aa60(int a);           // 0x70aa60
-    int  Func_70b040();                // 0x70b040
-};
 struct CModelInfo_44d { void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int a); }; // 0x4d2800
 struct CPlaceable_44d { CVector* GetPosition(); }; // 0x404b30
 CVector* FindPlayerCoors_44d(CVector* out, int player); // 0x560ce0
@@ -1860,7 +1854,7 @@ void CGarage_44b::Update(int index) {
                 }
                 changed = 0;
                 char* v = FindPlayerVehicle_560da0(-1, false);
-                if (!(v[0x868] & 2) && ((CVehicle_44d*)v)->Func_70a9c0() < 0) {
+                if (!(v[0x868] & 2) && ((CVehicle*)v)->Func_70a9c0() < 0) {
                     char c1, c2, c3, c4;
                     ((CModelInfo_44d*)gModelInfos_44d[*(short*)(v + 0x22)])->ChooseVehicleColour(&c1, &c2, &c3, &c4, 1);
                     if (v[0x434] != c1 || v[0x435] != c2 || v[0x436] != c3 || v[0x437] != c4)
@@ -1869,7 +1863,7 @@ void CGarage_44b::Update(int index) {
                     v[0x435] = c2;
                     v[0x436] = c3;
                     v[0x437] = c4;
-                    ((CVehicle_44d*)v)->Func_70aa60(-1);
+                    ((CVehicle*)v)->Func_70aa60(-1);
                     if (changed) {
                         CFxPrtMult_44d prt;
                         prt.Init(1.0f, 0.0f, 0.0f, 0.6f, 0.7f, 1.0f, 0.4f);
@@ -2080,9 +2074,9 @@ void CGarage_44b::Update(int index) {
             }
             if (gTimeInMs_44d - gLastFullMsgTime_9e3a70 <= 18000)
                 return;
-            if (((CVehicle_44d*)FindPlayerVehicle_560da0(-1, false))->Func_70b040() == 3)
+            if (((CVehicle*)FindPlayerVehicle_560da0(-1, false))->Func_70b040() == 3)
                 return;
-            if (((CVehicle_44d*)FindPlayerVehicle_560da0(-1, false))->Func_70b040() == 5)
+            if (((CVehicle*)FindPlayerVehicle_560da0(-1, false))->Func_70b040() == 5)
                 return;
             SetHelpMessage(gText_949960.Get("GA_21"), 0, 0, 1);
             gLastFullMsgTime_9e3a70 = gTimeInMs_44d;

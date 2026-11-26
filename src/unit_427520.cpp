@@ -260,7 +260,6 @@ bool  Func_42e090_42f();              // 0x42e090
 float DotProduct_42f(const CVector* a, const CVector* b); // 0x410150
 void  FindObjectsInRange_42f(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
                              bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-struct CVehicle_42f { bool Func_70c4c0(); CVector* GetRight(CVector* out); }; // 0x70c4c0, 0x41db90
 static char* Node_42f(unsigned a) { return gPathNodes_42f[a & 0xffff] + (a >> 16) * 0x1c; }
 static CVector* Pos_42f(char* e) {
     return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
@@ -421,10 +420,10 @@ bool Func_42f900(char* v, unsigned prev, unsigned cur, unsigned next, char block
             CVector np = ((CPathNode_42f*)n)->GetPos();
             CVector d = { np.x - vp->x, np.y - vp->y, np.z - vp->z };
             CVector r;
-            if (!(DotProduct_42f(((CVehicle_42f*)v)->GetRight(&r), &d) >= 0.0f))
+            if (!(DotProduct_42f(((CVehicle*)v)->GetRight(&r), &d) >= 0.0f))
                 return false;
         }
-        if (((CVehicle_42f*)v)->Func_70c4c0())
+        if (((CVehicle*)v)->Func_70c4c0())
             return false;
         if (gModelInfos_42f[*(short*)(v + 0x22)][0x4d] == 5)
             return false;
@@ -997,13 +996,6 @@ char  Func_42e580_431(char* veh, int type); // 0x42e580
 void  SetUpCarOccupants(char* veh, int type, int a, int b, int c, int d); // 0x422980
 void  Func_41cf20(char* veh, bool a); // 0x41cf20
 void  MaybeSetModelDeletable(int id); // 0x40ca50
-struct CVehicle_431 {
-    int   Func_70b040();                  // 0x70b040
-    void  Func_71d740(int a);             // 0x71d740
-    void  Func_6d0130(int a);             // 0x6d0130
-    CVector* GetForward(CVector* out);    // 0x41dbf0
-    void  Func_70c480(int a);             // 0x70c480
-};
 struct CVehicleModelInfo_431 {
     void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int a); // 0x4d2800
     void Func_422310();                   // 0x422310
@@ -1171,7 +1163,7 @@ void GenerateOneRandomCar_431fb0() {
             cruise = (unsigned char)(int)r;
         } else {
             cruise = Func_41d940(v);
-            v[0x3ba] = ((CVehicle_431*)v)->Func_70b040() == 2 ? Func_41d8f0_431() : Func_41d880();
+            v[0x3ba] = ((CVehicle*)v)->Func_70b040() == 2 ? Func_41d8f0_431() : Func_41d880();
             v[0x3b9] = 2;
         }
         if (model == 0x1ea)
@@ -1213,7 +1205,7 @@ void GenerateOneRandomCar_431fb0() {
     if (IsPlayerInSpecialArea())
         chance = 0x50;
     else {
-        int vt = ((CVehicle_431*)v)->Func_70b040();
+        int vt = ((CVehicle*)v)->Func_70b040();
         chance = vt == 2 ? 0x32 : vt == 4 ? 10 : 200;
     }
     if (!boat && type != 0xd && !gangZone && (RandomRange(0, chance) == 0 || g_9e0c77_431)) {
@@ -1441,7 +1433,7 @@ void GenerateOneRandomCar_431fb0() {
         st = (st & 7) | 0x10;
     SetClumpPluginInt(*(void**)(v + 0x18), 0);
     if (g_9e0c9e && *(int*)(v + 0x590) == 0)
-        ((CVehicle_431*)v)->Func_71d740(gModel);
+        ((CVehicle*)v)->Func_71d740(gModel);
     // visibility: seen cars between 150 and the limit (scaled), unseen ones not too far
     CMatrixLink* m = ((CPlaceable*)v)->m_matrix;
     CVector* vp = m ? &m->pos : (CVector*)(v + 4);
@@ -1501,10 +1493,10 @@ void GenerateOneRandomCar_431fb0() {
         static const unsigned char kind[24] = {0, 1, 2, 2, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
         if (kind[type] == 0) {
             if (RandomRange(0, 20) == 0)
-                ((CVehicle_431*)v)->Func_6d0130(0);
+                ((CVehicle*)v)->Func_6d0130(0);
         } else if (kind[type] == 1) {
             if (RandomRange(0, 8) == 0)
-                ((CVehicle_431*)v)->Func_6d0130(1);
+                ((CVehicle*)v)->Func_6d0130(1);
         }
     }
     if (*(int*)(v + 0x594) == 9 && v[0x3b9] == 0) {
@@ -1530,7 +1522,7 @@ void GenerateOneRandomCar_431fb0() {
             cruise = c2;
             float cs = (float)c2;
             CVector f;
-            CVector* fw = ((CVehicle_431*)v)->GetForward(&f);
+            CVector* fw = ((CVehicle*)v)->GetForward(&f);
             CVector s;
             s.x = fw->x * cs;
             s.y = fw->y * cs;
@@ -1549,7 +1541,7 @@ void GenerateOneRandomCar_431fb0() {
     } else
         Func_41cf20(v, 0);
     if (type == 0xd || type == 0x18)
-        ((CVehicle_431*)v)->Func_70c480(1);
+        ((CVehicle*)v)->Func_70c480(1);
     MaybeSetModelDeletable(*(short*)(v + 0x22));
     ((CVehicleModelInfo_431*)gModelInfos_431[*(short*)(v + 0x22)])->Func_422310();
 }

@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Placeable.h"
 #include "Task.h"
 // units.txt row 0x4724f0-0x4747b0 (exe bring-up). Placeholder names; fields by offset.
 
@@ -149,10 +150,6 @@ struct CVehPool_lb8 {
     int size;
 };
 extern CVehPool_lb8* gVehPool_lb8; // 0xc018ac
-struct CVehicle_lb8 {
-    int Func_70b040();    // 0x70b040 vehicle kind
-    char CanBeDeleted();  // 0x70b150
-};
 struct CVector_lb8 {
     float x, y, z;
     float Magnitude(); // 0x408600
@@ -208,13 +205,13 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             char* v = pool->GetAt(i);
             if (!v)
                 continue;
-            int k = ((CVehicle_lb8*)v)->Func_70b040();
+            int k = ((CVehicle*)v)->Func_70b040();
             if (k != 1 && k != 2)
                 continue;
             if (*(unsigned char*)(v + 0x428) & 1)
                 continue;
             if (*(short*)(v + 0x22) != gScriptParams[4]
-                && (gScriptParams[4] >= 0 || !((CVehicle_lb8*)v)->CanBeDeleted()))
+                && (gScriptParams[4] >= 0 || !((CVehicle*)v)->CanBeDeleted()))
                 continue;
             float* p = *(float**)(v + 0x14) ? *(float**)(v + 0x14) + 12 : (float*)(v + 4);
             CVector_lb8 d = {p[0] - px, p[1] - py, p[2] - pz};

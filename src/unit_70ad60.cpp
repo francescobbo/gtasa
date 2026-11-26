@@ -60,13 +60,9 @@ unsigned char CVehicle::Vfunc16(int a0, int a1) {
 }
 
 // CVehicle placeholder views (this = vehicle); offsets from the code
-struct CVehicle_70b {
-    int Func_70b040();
-    bool Func_70b0a0(char* modelInfo);
-};
 // a handling flag nibble (+0xcc bits 24-27 of the handling at +0x384) as 1..5, else 0
 // 0x70b040
-int CVehicle_70b::Func_70b040() {
+int CVehicle::Func_70b040() {
     switch (*(unsigned*)(*(char**)((char*)this + 0x384) + 0xcc) & 0xf000000) {
     case 0:
         return 1;
@@ -89,7 +85,7 @@ char* CreatePlateTexture(const char* text, char type); // 0x732c10
 // the vehicle's plate texture (+0x588): a new one from the model's plate text (then cleared), else the
 // model's dictionary texture referenced; false without a model dictionary (+0x24)
 // 0x70b0a0
-bool CVehicle_70b::Func_70b0a0(char* mi) {
+bool CVehicle::Func_70b0a0(char* mi) {
     char* v = (char*)this;
     *(void**)(v + 0x588) = 0;
     if (*(void**)(mi + 0x24) == 0)
@@ -1741,7 +1737,7 @@ char Func_4d2ca0(int id);     // 0x4d2ca0
 void CVehicle::SetModelIndex(int id) {
     CEntity::SetModelIndex(id);
     char* v = (char*)this;
-    ((CVehicle_70b*)this)->Func_70b0a0((char*)gModelInfos_710[id]);
+    ((CVehicle*)this)->Func_70b0a0((char*)gModelInfos_710[id]);
     v[0x438] = gChosenExtras;
     v[0x439] = g_bc5b35_710;
     v[0x488] = Func_4d2ca0(id);
@@ -2617,7 +2613,7 @@ void CVehicle::Vfunc46(int a0, int a1) {
         }
     }
     if (!(v[0x429] & 8) && 0.0f > *(float*)(v + 0x49c) && !look &&
-        ((CVehicle_70b*)this)->Func_70b040() != 3 && ((CVehicle_70b*)this)->Func_70b040() != 5) {
+        ((CVehicle*)this)->Func_70b040() != 3 && ((CVehicle*)this)->Func_70b040() != 5) {
         if (*(short*)(cam + 0xc) == 0x10 && *(int*)(cam + 0x28) == 1)
             return;
         if (a3n) {

@@ -698,6 +698,17 @@ public:
     virtual float Vfunc63(int a0); // 0x70dfb0
     virtual void Vfunc64(); // 0x5f0470
     virtual void Vfunc65(); // 0x5ee3e0
+    void RemovePassenger(char* ped);   // 0x70b630  (from unit_47a1b1.cpp)
+    void Func_70b9a0(int a);           // 0x70b9a0  (from unit_47a1b1.cpp)
+    void Func_70c480(int a);           // 0x70c480  (from unit_47a1b1.cpp)
+    CVector* GetRight(CVector* out); // 0x41db90  (from unit_427520.cpp)
+    CVector* GetForward(CVector* out);    // 0x41dbf0  (from unit_427520.cpp)
+    void  Func_6d0130(int a);             // 0x6d0130  (from unit_427520.cpp)
+    void  Func_71d740(int a);             // 0x71d740  (from unit_427520.cpp)
+    int  Func_70a9c0();                // 0x70a9c0  (from unit_44a000.cpp)
+    void Func_70aa60(int a);           // 0x70aa60  (from unit_44a000.cpp)
+    char CanBeDeleted();             // 0x70b150  (from unit_47a1b1.cpp)
+    bool Func_70b0a0(char* modelInfo); // 0x70b0a0  (from unit_70ad60.cpp)
 };
 
 class CAutomobile : public CVehicle { // vtable 0x8bc49c

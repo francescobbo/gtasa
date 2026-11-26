@@ -297,7 +297,6 @@ struct CPlayerInfo_445 {
 };
 struct CTaskMgr_445 { void* Func_6adb90(); };            // 0x6adb90
 struct CRefEntity_445 { void CleanUpOldReference(void** slot); }; // 0x568cf0
-struct CVehicle_445 { void RemovePassenger(char* ped); }; // 0x70b630
 struct CEntryExit_445 { void Func_441440(CVector* pos); }; // 0x441440
 struct CCamera_445 { void Func_5186d0(int a, int b, int c, int d, int e); }; // 0x5186d0
 extern CCamera_445 gCamera_445; // 0xbfc448
@@ -436,7 +435,7 @@ static void RestartPlayer_445(int kind) {
             if ((veh[0x36] & 0xf8) != 0x28)
                 veh[0x36] = (veh[0x36] & 7) | 0x20;
         } else
-            ((CVehicle_445*)veh)->RemovePassenger(ped);
+            ((CVehicle*)veh)->RemovePassenger(ped);
     }
     ClearPrints(false);
     if (kind != 3)
