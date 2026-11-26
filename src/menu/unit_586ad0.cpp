@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Pad.h"
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
@@ -2099,10 +2100,7 @@ int  RsCameraBeginUpdate(void* cam);      // 0x6372a0
 void Func_7569a0();               // 0x7569a0
 void RenderFontBuffer();               // 0x737150: render the text buffer
 // escape just pressed
-struct CPad_58f510 {
-    bool Func_5869a0(); // 0x5869a0
-};
-CPad_58f510* GetPad_58f510(int i);    // 0x550530
+CPad* GetPad_58f510(int i);    // 0x550530
 struct CUserTracks_58f510 {
     bool Func_500470();               // 0x500470: scanning user tracks
     void Func_4ffa00();               // 0x4ffa00
@@ -2537,13 +2535,7 @@ static bool IsSliderAction_593ec0(unsigned char a) {
     return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
 }
 int* Func_551ef0(int* key);     // 0x551ef0: keyboard key pressed now
-struct CPad_592560 {
-    bool Func_590230();   // 0x590230
-    bool Func_590250();   // 0x590250
-    bool Func_590270();   // 0x590270
-    bool Func_590290();   // 0x590290
-};
-CPad_592560* GetPad_592560(int i);       // 0x550530
+CPad* GetPad_592560(int i);       // 0x550530
 // joystick button pressed
 struct CControls_592560 {
     int Func_53b320(); // 0x53b320
@@ -5364,8 +5356,7 @@ void Func_59f6f0(int a); // 0x59f6f0
 void Func_597b40(); // 0x597b40
 void Func_598c10(); // 0x598c10
 bool Func_444250(); // 0x444250
-struct CPad_59c { short Func_5512e0(char* ped); }; // 0x5512e0
-CPad_59c* GetPad_59c(int i); // 0x550530
+CPad* GetPad_59c(int i); // 0x550530
 // the HUD draw (behavioural): render states, then the HUD parts unless a cutscene / menu flag is set
 // 0x59c440
 void Func_59c440() {

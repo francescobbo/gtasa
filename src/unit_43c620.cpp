@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Pad.h"
 #include <math.h>
 #include "Pool.h"
 #include "Placeable.h"
@@ -220,8 +221,7 @@ bool  Func_4ee730_43d(CPed_43d* ped);              // 0x4ee730
 struct CVec_43d { float x, y, z; float Magnitude(); float Magnitude2D(); }; // 0x408600, 0x406ec0
 struct CVehicleRef_43d { void RegisterReference(char** ref); }; // 0x568e60
 struct CClothes_43d { bool Func_5bb6b0(int a); bool Func_5bb710(); }; // 0x5bb6b0, 0x5bb710
-struct CPad_43d { bool Func_551c30(); bool Func_551c60(); }; // 0x551c30 (yes), 0x551c60 (no)
-CPad_43d* GetPad(int i);                       // 0x550530
+CPad* GetPad(int i);                       // 0x550530
 void* TaskNew(unsigned size);                  // 0x639c00
 struct CTaskInit_43d {
     void* Sequence();                                              // 0x654f40

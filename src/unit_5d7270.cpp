@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Pad.h"
 #include "Vector.h"
 #include <windows.h>
 #include <math.h>
@@ -434,8 +435,7 @@ bool Func_5d75c0(const char*) {
 }
 
 void Func_764d40(int a);                           // 0x764d40
-struct CPad_5d7 { void Clear(bool a, bool b); }; // 0x5524d0 (the pad records of unit_5483f0)
-CPad_5d7* GetPad(int i);                       // 0x550530
+CPad* GetPad(int i);                       // 0x550530
 struct CInteriorMgr_5d7 { bool Func_5de7d0(); };   // 0x5de7d0 (below)
 extern CInteriorMgr_5d7 gInteriorMgr_c3c788;       // 0xc3c788
 struct CUnk_c44d20_5d7 { bool Func_5bb1f0(); };     // 0x5bb1f0

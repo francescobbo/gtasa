@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Pad.h"
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
@@ -1586,8 +1587,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
 }
 
 // what 0x56da80 calls (thiscall helpers declared on local views; names unknown)
-struct CPadView_56d { short Func_5505d0(); short Func_5509f0(); }; // 0x5505d0, 0x5509f0
-CPadView_56d* GetPad_56d(int i);      // 0x550530 (+0x1c / +0x20 shorts: two analogue values)
+CPad* GetPad_56d(int i);      // 0x550530 (+0x1c / +0x20 shorts: two analogue values)
 struct CPhysView_56d { CVector Func_553ca0(CVector offset); }; // 0x553ca0 the speed at a point (offset from the centre)
 struct CPedView_56d { bool Func_5fb9a0(); };          // 0x5fb9a0
 struct CMatView_56d { void Func_5b1ab0(CVector dir); }; // 0x5b1ab0

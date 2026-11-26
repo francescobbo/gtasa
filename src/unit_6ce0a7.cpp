@@ -47,6 +47,7 @@ void CVehView_6ce140::Func_6ce140() {
 
 // --- 0x6ce1a0: hydraulics ---
 #include "Placeable.h"
+#include "Pad.h"
 #include <math.h>
 #define AF6(T, off) (*(T*)((char*)this + (off)))
 extern char g_9e2307;                 // 0x9e2307
@@ -57,12 +58,6 @@ extern char* gModelInfos[];       // 0xb12818
 struct CMIWheel_6ce { void GetWheelPosn(int i, CVector* out, bool local); }; // 0x4d2040
 struct CVehAudio_6ce { void Func_501ec0(int ev, float a); }; // 0x501ec0
 struct CVehHyd_6ce { bool Func_719630(); }; // 0x719630
-struct CPadHyd_6ce {
-    short Func_5505d0();              // 0x5505d0
-    short Func_550610();              // 0x550610
-    bool Func_550910();               // 0x550910
-    bool Func_550980();               // 0x550980
-};
 extern float gTimeStep;           // 0xc0fd50
 extern float g_94a4a8;                // 0x94a4a8
 extern float g_94a4ac;                // 0x94a4ac
@@ -160,7 +155,7 @@ void CAutomobile::Func_6ce1a0() {
     }
     float old[4];
     char* lines = *(char**)(data + 0x10);
-    if (ped && ((CPadHyd_6ce*)((CPlayerPed*)ped)->Func_6260e0())->Func_550910()) {
+    if (ped && ((CPad*)((CPlayerPed*)ped)->Func_6260e0())->Func_550910()) {
         // the hop button: all wheels raised (or back to normal)
         if (AF6(unsigned short, 0x86c) < 500)
             AF6(unsigned short, 0x86c) = 500;
@@ -203,7 +198,7 @@ void CAutomobile::Func_6ce1a0() {
             p[2] = H[8];
             p[3] = H[9];
         } else if (ped) {
-            CPadHyd_6ce* pad = (CPadHyd_6ce*)((CPlayerPed*)ped)->Func_6260e0();
+            CPad* pad = (CPad*)((CPlayerPed*)ped)->Func_6260e0();
             if (!pad->Func_550980()) {
                 float x = pad->Func_550610();
                 float y = pad->Func_5505d0();

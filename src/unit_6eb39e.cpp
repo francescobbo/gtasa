@@ -2,6 +2,7 @@
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
 #include "Vector.h"
+#include "Pad.h"
 #include "Placeable.h"
 #include "Matrix.h"
 #include <math.h>
@@ -509,15 +510,7 @@ bool CBike::Vfunc66(int* flags) {
 }
 
 // the rider's pad (0x550530, unit_5483f0.cpp): stick, pedal and button readers
-struct BikePad_6ec {
-    bool Func_550ae0();  // 0x550ae0
-    short Func_550a50(); // 0x550a50 (the handbrake bit 0x20 of +0x428 follows it)
-    short Func_550550(); // 0x550550 the steering stick
-    short Func_550590(); // 0x550590 the lean stick
-    short Func_550e10(); // 0x550e10 accelerate
-    short Func_550a90(); // 0x550a90 brake
-};
-BikePad_6ec* GetPad(int i); // 0x550530
+CPad* GetPad(int i); // 0x550530
 struct BikePlayer_6ec { void Func_6290b0(); }; // 0x6290b0
 BikePlayer_6ec* FindPlayerPed(int player); // 0x560ee0
 extern char g_bfc063;              // 0xbfc063

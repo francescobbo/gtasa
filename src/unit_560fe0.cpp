@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Pad.h"
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
@@ -553,13 +554,6 @@ bool Func_469de0();          // 0x469de0
 bool Func_760870();              // 0x760870
 bool Func_760880();              // 0x760880
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-struct CPadB_562 {
-    bool Func_5510a0();  // 0x5510a0
-    bool Func_550b30();  // 0x550b30
-    bool Func_550ae0();  // 0x550ae0
-    short Func_550650(); // 0x550650
-    short Func_550e10(); // 0x550e10
-};
 struct CPedIntelligence_562 {
     void* Func_61d410(); // 0x61d410
     void* Func_61d4b0(); // 0x61d4b0
@@ -914,7 +908,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
         *(float*)&d[0x4d] = f;
     }
 
-    CPadB_562* padB = (CPadB_562*)pad;
+    CPad* padB = (CPad*)pad;
     ped = (CPed*)d[0];
     if (!padB->Func_5510a0() && (ped->field_474 & 0x4000000) && !(*(unsigned char*)&ped->field_478 & 2)
         && (padB->Func_550b30() || (b[0xd5] && padB->Func_550ae0() && (((CPed*)d[0])->field_46c & 0x100))))
@@ -979,7 +973,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
     } else if (0.0f < *(float*)(cur + 0xd4)) {
         CPedIntelligence_562* in = (CPedIntelligence_562*)((CPed*)d[0])->m_intelligence;
         if (in->Func_61d410()) {
-            if (((CPadB_562*)GetPad(0))->Func_550650() || ((CPadB_562*)GetPad(0))->Func_550e10())
+            if (((CPad*)GetPad(0))->Func_550650() || ((CPad*)GetPad(0))->Func_550e10())
                 IncrementStat(0x1a, *(float*)(*(char**)gPlayers[(unsigned char)gPlayerIndex] + 0xd4));
         } else if (((CPedIntelligence_562*)((CPed*)d[0])->m_intelligence)->Func_61d4b0())
             IncrementStat(0xad, (float)(gTimeStep * 16.0));

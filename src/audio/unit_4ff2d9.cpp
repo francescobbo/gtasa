@@ -1,5 +1,6 @@
 // Unit row 0x4ff2d9-0x507360 (no RTTI; among audio classes): CUserTracks (AEUserTracks.h), a thread starter, small helpers of unknown classes.
 #include <windows.h>
+#include "Pad.h"
 #include <shlobj.h>
 #include <string.h>
 #include <stdio.h>
@@ -2397,11 +2398,7 @@ void CAEVehicleAudioEntity::Func_501570() {
 }
 
 
-struct CPad_50c {
-    short Func_550e10(); // 0x550e10 (the accelerate value?)
-    short Func_550a90(); // 0x550a90 (the brake value?)
-};
-CPad_50c* GetPad(int i); // 0x550530
+CPad* GetPad(int i); // 0x550530
 extern float g_93c27c; // 0x93c27c
 extern float g_93c290; // 0x93c290
 extern float g_93c29c; // 0x93c29c
@@ -2414,7 +2411,7 @@ extern float g_bfb024; // 0xbfb024
 // (the up vector's z) and, for the player's, the pad's two pedals
 // 0x50c2b0
 void CAEVehicleAudioEntity::Func_50c2b0(char* params) {
-    CPad_50c* pad = GetPad(0);
+    CPad* pad = GetPad(0);
     if (VA(short, 0xe0) == -1) {
         short sl = RequestBankSlot(VA(short, 0xdc));
         VA(short, 0xe0) = sl;
@@ -2906,7 +2903,7 @@ extern float g_bfb02c; // 0xbfb02c
 // while moving, while +0x5b8 bit 3 and not +0x5b9 bit 0
 // 0x50c650
 void CAEVehicleAudioEntity::Func_50c650(char* params) {
-    CPad_50c* pad = GetPad(0);
+    CPad* pad = GetPad(0);
     char* v = VP(char*, 0x10);
     float sp = (v[0x5b9] & 1) ? 0.0f : *(float*)(v + 0x5a4);
     if (!(v[0x5b8] & 0x40))

@@ -219,7 +219,7 @@ def main():
         tlines = open(tf, encoding="latin-1").read().split("\n")
         ta, tb, tlines = body(tf, target)
         last = max([i for i in range(ta, tb) if re.search(r"\w\s*\(.*\)\s*(const)?\s*;", tlines[i].split("//")[0])]
-                   or [ta])
+                   or [i for i in range(ta, tb) if re.match(r"\s*public\s*:", tlines[i])] or [ta])
         ind = re.match(r"\s*", tlines[last + 1] if last + 1 < tb else "    ").group(0) or "    "
         new = {last: [tlines[last]] + [ind + d + f"  (from {os.path.basename(lf)})" if "//" in d else ind + d
                                         for d in adds]}

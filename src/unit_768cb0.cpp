@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Pad.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -1109,14 +1110,9 @@ void CWeapon::Update(CPed* ped) {
     }
 }
 
-struct CPad_775 {
-    short Func_5509a0(); // 0x5509a0 fire
-    bool Func_5507b0();  // 0x5507b0 look left
-    bool Func_5507f0();  // 0x5507f0 look right
-};
 struct CPlayerPed_775 : public CPed {
     char* Func_626c50(); // 0x626c50 the player info (+0x153: drive-bys allowed)
-    CPad_775* GetPad();  // 0x6260e0
+    CPad* GetPad();  // 0x6260e0
     void Func_5fb420(int a0, int a1); // 0x5fb420
 };
 struct CWeaponDriveBy_775 { void Func_772d40(CVehicle* vehicle, bool left, bool right); }; // 0x772d40
@@ -1149,7 +1145,7 @@ void CVehicleDriveBy_775::Func_775260() {
     char* info = ped->Func_626c50();
     if (!info || !info[0x153])
         return;
-    CPad_775* pad = ped->GetPad();
+    CPad* pad = ped->GetPad();
     if (!pad)
         return;
     CWeapon* weapon = (CWeapon*)((char*)ped + 0x5a0) + *(signed char*)((char*)ped + 0x718);

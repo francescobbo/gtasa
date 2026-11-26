@@ -2,6 +2,7 @@
 // big slots). Class names from RTTI; slot names are placeholders (see the base headers).
 // Bring-up code (behavioural, by raw offsets).
 #include "Task.h"
+#include "Pad.h"
 #include <stdlib.h>
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
@@ -213,11 +214,7 @@ struct CDamage_6627 {
     int Func_6f5550(int door);             // 0x6f5550 door state
     void Func_6f54e0(int door, int state); // 0x6f54e0
 };
-struct CPad_6627 {
-    short Func_550e10(); // 0x550e10 accelerate
-    short Func_550a90(); // 0x550a90 brake
-};
-extern CPad_6627 gPad0Stick; // 0xc007e8 pad 0
+extern CPad gPad0Stick; // 0xc007e8 pad 0
 extern int gGameLogicState;   // 0x9e2358
 struct CEventGroup_6627 { CEvent* Add(CEvent* e, bool flag); }; // 0x4b2b30
 
