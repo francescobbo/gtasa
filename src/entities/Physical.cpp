@@ -5,7 +5,6 @@
 extern float gTimeStep; // 0xc0fd50
 
 #include "Placeable.h"
-struct CEntityRef_559 { void CleanUpOldReference(void** ref); }; // 0x568cf0
 CVector* Func_5b3260_553(CVector* out, CMatrix* m, CVector* v); // 0x5b3260
 CVector* CrossProduct_553(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 
@@ -242,9 +241,9 @@ void CPhysical::Func_5538b0(float a, CEntity* other, void* colPoint, float b) {
         field_d8 = a;
         field_f8 = *(unsigned char*)(cp + 0x21);
         if (field_dc)
-            ((CEntityRef_559*)field_dc)->CleanUpOldReference((void**)&field_dc);
+            ((CEntity*)field_dc)->CleanUpOldReference((void**)&field_dc);
         field_dc = (int)other;
-        other->Func_568e60((void**)&field_dc);
+        other->RegisterReference((void**)&field_dc);
         field_e0[3] = *(float*)(cp + 0);
         field_e0[4] = *(float*)(cp + 4);
         field_e0[5] = *(float*)(cp + 8);
@@ -499,7 +498,7 @@ void CPhysical::Func_5542f0() {
     *((unsigned char*)this + 0xb9) = 0;
     field_f8 = 0;
     if (field_dc)
-        ((CEntityRef_559*)field_dc)->CleanUpOldReference((void**)&field_dc);
+        ((CEntity*)field_dc)->CleanUpOldReference((void**)&field_dc);
     for (int i = 3; i < 9; i++)
         field_50[i] = 0.0f;
     field_dc = 0;
@@ -1602,7 +1601,7 @@ void CPhysical::Vfunc10() {
     *((unsigned char*)this + 0xb9) = 0;
     field_f8 = 0;
     if (field_dc)
-        ((CEntityRef_559*)field_dc)->CleanUpOldReference((void**)&field_dc);
+        ((CEntity*)field_dc)->CleanUpOldReference((void**)&field_dc);
     field_dc = 0;
     Func_559450();
     if (!field_fc || (field_40 & 0x40)) {

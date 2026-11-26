@@ -63,7 +63,7 @@ bool CObject::Func_5b6000() {
 // 0x5b6040
 void CObject::Func_5b6040(CEntity* e) {
     field_170 = e;
-    e->Func_568e60((void**)&field_170);
+    e->RegisterReference((void**)&field_170);
 }
 
 extern int g_bc5bb8; // 0xbc5bb8
@@ -192,7 +192,6 @@ CObject::~CObject() {
 }
 
 void Func_5b9ef0(int model, CObject* o); // 0x5b9ef0 object data of the model into o
-struct CEntityCol_5b6 { char* GetColModel(); }; // 0x545010
 struct CAtomicMI_5b6 { int Func_4224b0(); }; // 0x4224b0 flags +0x12 & 0x7800 is 0x800 or 0x1000
 bool IsModelGarageDoor(int model);            // 0x44bae0
 extern unsigned short g_93fe90, g_93fd84, g_93fe9c, g_93fda0, g_93fda4, g_93fda8, g_93fdac, g_93fd8c, g_93fd88; // 0x93fe90 0x93fd84 0x93fe9c 0x93fda0 0x93fda4 0x93fda8 0x93fdac 0x93fd8c 0x93fd88
@@ -222,7 +221,7 @@ void CObject::Func_5b6740() {
     } else
         field_140 &= ~0x10000;
     if (field_40 & 0x20) {
-        short* p = *(short**)(((CEntityCol_5b6*)this)->GetColModel() + 0x2c);
+        short* p = *(short**)(((CEntity*)this)->GetColModel() + 0x2c);
         if (p)
             *p = 0;
     }
@@ -287,7 +286,6 @@ int GetClumpPluginInt(char* obj);          // 0x767220 (the clump's alpha)
 void SetClumpPluginInt(char* obj, int v);  // 0x767200
 void* RwMatrixScale(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
 void RwFrameUpdateObjects(void* f);        // 0x825120 (RenderWare)
-struct CEntityAnim_5b6 { void UpdateRpHAnim(); }; // 0x542480
 // before rendering: the lighting below it (flag 0x800000), a timed update (0x5b6a70), field_12c from
 // the lighting, fading clumps (flag 0x400000), the entity's slot 17, the scale (field_15c) into the frame
 // 0x5b6c80
@@ -331,7 +329,7 @@ void CObject::Vfunc17() {
             field_140 &= ~0x20000;
     }
     if (m_rwObject && *(char*)m_rwObject == 2)
-        ((CEntityAnim_5b6*)this)->UpdateRpHAnim();
+        ((CEntity*)this)->UpdateRpHAnim();
 }
 
 // how this object and other should treat their collision (a0 other, a1 a bool, then four bool outputs:
@@ -408,7 +406,7 @@ void CObject::Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5) {
             }
             if ((unsigned char)field_144 >= 0x14)
                 goto end;
-            float* b = (float*)((CEntityCol_5b6*)this)->GetColModel();
+            float* b = (float*)((CEntity*)this)->GetColModel();
             if (!(1.0f > b[3]) || !(1.0f > b[4]) || !(1.0f > b[5]))
                 goto end;
             CMatrix inv;
@@ -466,9 +464,9 @@ unsigned char CObject::Vfunc16(int a0, int a1) {
         return steps;
     }
     if (field_40 & 0x20) {
-        float* b = (float*)((CEntityCol_5b6*)this)->GetColModel();
+        float* b = (float*)((CEntity*)this)->GetColModel();
         float a = b[3] < b[4] ? b[4] : b[3];
-        b = (float*)((CEntityCol_5b6*)this)->GetColModel();
+        b = (float*)((CEntity*)this)->GetColModel();
         float m = b[1] > b[0] ? b[0] : b[1];
         if (a < -m)
             a = m;
@@ -479,7 +477,7 @@ unsigned char CObject::Vfunc16(int a0, int a1) {
     }
     if (field_40 & 0x40) {
         CVector r;
-        Func_5b3260(&r, m_matrix, (CVector*)((CEntityCol_5b6*)this)->GetColModel());
+        Func_5b3260(&r, m_matrix, (CVector*)((CEntity*)this)->GetColModel());
         CVector s = ((CPhysSpeed_5b7*)this)->Func_553ca0(r);
         float d = s.y * s.y + s.x * s.x + s.z * s.z;
         d = d * gTimeStep * gTimeStep;
@@ -513,7 +511,7 @@ unsigned char CObject::Vfunc16(int a0, int a1) {
         if (d >= 0.09f)
             return (unsigned char)(int)Func_548aa0((float)(sqrtf(d) / 0.30000001192092896));
     } else {
-        float* b = (float*)((CEntityCol_5b6*)this)->GetColModel();
+        float* b = (float*)((CEntity*)this)->GetColModel();
         float e = b[3] - b[0];
         if (e > b[4] - b[1])
             e = b[4] - b[1];
@@ -603,10 +601,6 @@ CObject::CObject(int model, bool create) {
     Func_5b6740();
 }
 
-struct CEntityRw_5b6 {
-    void AttachToRwObject(void* rw, bool updateMatrix); // 0x5437b0
-    void DetachFromRwObject();                          // 0x543890
-};
 void* GetFirstAtomic(void* clump); // 0x761690
 int IsBuildingAtomic(void* atomic); // 0x5f3a10
 // takes over the dummy's rw object (or its matrix)
@@ -615,7 +609,7 @@ CObject::CObject(CDummyObject* d) {
     CEntity* e = (CEntity*)d;
     SetModelIndexNoCreate(e->m_modelIndex);
     if (e->m_rwObject)
-        ((CEntityRw_5b6*)this)->AttachToRwObject(e->m_rwObject, true);
+        ((CEntity*)this)->AttachToRwObject(e->m_rwObject, true);
     else {
         if (!e->m_matrix) {
             e->AllocateMatrix();
@@ -623,7 +617,7 @@ CObject::CObject(CDummyObject* d) {
         }
         SetMatrix_560620(e->m_matrix);
     }
-    ((CEntityRw_5b6*)e)->DetachFromRwObject();
+    ((CEntity*)e)->DetachFromRwObject();
     Func_5b6740();
     ((unsigned char*)this)[0x2e] = ((unsigned char*)e)[0x2e];
     ((unsigned char*)this)[0x2f] = ((unsigned char*)e)[0x2f];

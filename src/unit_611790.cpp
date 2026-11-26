@@ -120,7 +120,7 @@ CEventCreatePartnerTask::CEventCreatePartnerTask(int type, CPed* partner, bool l
     field_10 = partner;
     field_14 = leader;
     if (partner)
-        ((CEntity*)partner)->Func_568e60((void**)&field_10);
+        ((CEntity*)partner)->RegisterReference((void**)&field_10);
 }
 
 // 0x611800
@@ -343,7 +343,7 @@ int CPedGroupMembership::CountFollowers() {
 void CPedGroupMembership::SetMember(CPed* p, int i) {
     CPed** slot = &members[i];
     *slot = p;
-    p->Func_568e60((void**)slot);
+    p->RegisterReference((void**)slot);
     if (this != &gPedGroups[0].membership && p) {
         // sic: a search of group 0's followers whose result is not used
         for (CPed** q = gPedGroups[0].membership.members; q < gPedGroups[0].membership.members + 7; q++)
@@ -792,7 +792,7 @@ void CPedGroupMembership::AddFollower(CPed* p) {
         return;
     CPed** slot = &members[i];
     *slot = p;
-    p->Func_568e60((void**)slot);
+    p->RegisterReference((void**)slot);
     if (this != &gPedGroups[0].membership) {
         // sic: a search of group 0's followers whose result is not used
         for (CPed** q = gPedGroups[0].membership.members; q < gPedGroups[0].membership.members + 7; q++)

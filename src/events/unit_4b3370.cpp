@@ -177,9 +177,6 @@ int CEvent::Vfunc14(void* p) {
     return 1;
 }
 
-struct CEntityRefs_4b3 {
-    void CleanUpOldReference(void** ptr); // 0x568cf0
-};
 struct CEventDel_4b3 {
     virtual void DeletingDtor(unsigned flags);
 };
@@ -218,7 +215,7 @@ void Func_4b3a70() {
     for (int i = 0; i < 8; i++) {
         void** ped = (void**)gPedEvents_b12728[i];
         if (*ped) {
-            ((CEntityRefs_4b3*)*ped)->CleanUpOldReference(ped);
+            ((CEntity*)*ped)->CleanUpOldReference(ped);
             *ped = 0;
         }
         CEventDel_4b3** ev = (CEventDel_4b3**)(gPedEvents_b12728[i] + 4);
@@ -245,7 +242,7 @@ void Func_4b3ac0() {
                 continue;
             ((CEventGroup_4b3*)(*(char**)((char*)*ped + 0x47c) + 0x68))->Add(*ev, 0);
             if (*ped) {
-                ((CEntityRefs_4b3*)*ped)->CleanUpOldReference(ped);
+                ((CEntity*)*ped)->CleanUpOldReference(ped);
                 *ped = 0;
             }
         }
@@ -263,7 +260,7 @@ void Func_4b3c00() {
     for (int i = 0; i < 8; i++) {
         void** veh = (void**)gVehicleEvents_b12788[i];
         if (*veh) {
-            ((CEntityRefs_4b3*)*veh)->CleanUpOldReference(veh);
+            ((CEntity*)*veh)->CleanUpOldReference(veh);
             *veh = 0;
         }
         CEventDel_4b3** ev = (CEventDel_4b3**)(gVehicleEvents_b12788[i] + 8);

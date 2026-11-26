@@ -570,7 +570,7 @@ void CStaticRaw_623::Func_624d10(CEntity* ped, int a1, int a2) {
     r->field_10 = 3;
     r->field_0 = -1;
     r->field_c = (int)ped;
-    ped->Func_568e60((void**)&r->field_c);
+    ped->RegisterReference((void**)&r->field_c);
     r->field_8 = 0;
     r->field_10 = 0;
     r->field_0 = a1;
@@ -589,7 +589,7 @@ void CStaticRaw_623::Func_624dc0(CEntity* ped, int command, CTask* task) {
     r->field_10 = 3;
     r->field_0 = -1;
     r->field_c = (int)ped;
-    ped->Func_568e60((void**)&r->field_c);
+    ped->RegisterReference((void**)&r->field_c);
     r->field_0 = command;
     r->field_4 = 0;
     r->field_8 = (int)task;
@@ -608,7 +608,7 @@ void CStaticRaw_623::Func_624e20(CEntity* ped, int command, CTask* task) {
     r->field_10 = 3;
     r->field_0 = -1;
     r->field_c = (int)ped;
-    ped->Func_568e60((void**)&r->field_c);
+    ped->RegisterReference((void**)&r->field_c);
     r->field_0 = command;
     r->field_4 = 0;
     r->field_8 = (int)task;

@@ -540,7 +540,7 @@ have:
     unsigned h = IsHidden();
     *(unsigned*)((char*)*obj + 0x140) ^= (h << 25 ^ *(unsigned*)((char*)*obj + 0x140)) & 0x2000000;
     (*obj)->m_flags |= 0x80000000;
-    (*obj)->Func_568e60((void**)obj);
+    (*obj)->RegisterReference((void**)obj);
     if (model == gModel_93fe54_45a)
         ((char*)*obj)[0x13d] = (char)ammo;
     else if (model == gModel_93fe78_45a)

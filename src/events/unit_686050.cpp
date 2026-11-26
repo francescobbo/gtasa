@@ -10,7 +10,7 @@ CEventLeanOnVehicle::CEventLeanOnVehicle(CEntity* veh, int time) {
     field_c = veh;
     field_10 = time;
     if (veh)
-        veh->Func_568e60((void**)&field_c);
+        veh->RegisterReference((void**)&field_c);
 }
 
 // 0x6860b0
@@ -37,7 +37,7 @@ bool CEventLeanOnVehicle::Vfunc5(void* p) { return true; }
 CEventPassObject::CEventPassObject(CEntity* e, bool b) {
     field_c = e;
     if (e)
-        e->Func_568e60((void**)&field_c);
+        e->RegisterReference((void**)&field_c);
     field_10 = b;
 }
 

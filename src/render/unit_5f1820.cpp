@@ -1861,7 +1861,6 @@ struct CUnk_c44d20_5f7 {
 extern CUnk_c44d20_5f7 g_c44d20; // 0xc44d20
 void  RwFree_5f7(void* p);               // 0x778680
 void* RwMalloc_5f7(int size, int hint);  // 0x778660
-struct CEntityCol_5f7 { char* GetColModel(); }; // 0x545010
 
 // unlink r from (head, prev/next) and put it at the front of to
 template <class T> static __forceinline void MoveRec_5f7(T*& from, T*& to, T* r) {
@@ -1956,8 +1955,8 @@ void CPlantRec54_5f9::Func_5f7440() {
 // 0x5f7540
 CPlantRec14_5f9* CPlantRec14_5f9::Func_5f7540(CEntity* e) {
     m_entity = e;
-    e->Func_568e60((void**)this);
-    char* tris = *(char**)(((CEntityCol_5f7*)e)->GetColModel() + 0x2c);
+    e->RegisterReference((void**)this);
+    char* tris = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
     if (!tris)
         return 0;
     short n = *(short*)(tris + 4);
@@ -2169,7 +2168,7 @@ void Func_5f7860() {
 // original passes the entity in eax and p in ebx
 // 0x5f7be0
 float Func_5f7be0(CEntity* e, CVector* p) {
-    char* col = ((CEntityCol_5f7*)e)->GetColModel();
+    char* col = ((CEntity*)e)->GetColModel();
     CVector c;
     if (e->m_matrix) {
         CVector local = *(CVector*)(col + 0x18);
@@ -2197,7 +2196,7 @@ static __forceinline float DistSqr_5f7(const CVector* a, float x, float y, float
 // centre and edge midpoints are all at least 100 from cam; flags pending object records first
 // 0x5f7d40
 void Func_5f7d40(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last) {
-    ((CEntityCol_5f7*)r->m_entity)->GetColModel();
+    ((CEntity*)r->m_entity)->GetColModel();
     for (int i = first; i <= last; i++) {
         CPlantRec54_5f9* t = r->m_tris[i];
         if (t && (t->m_flags & 2) && !(t->m_flags & 4) && g_c44d20.Func_5bb3e0(t))
@@ -2398,7 +2397,7 @@ struct CColData_5f8 { void GetVertex(CVector* out, int i); }; // 0x41a380
 // 0x5f86e0
 void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last) {
     CEntity* e = r->m_entity;
-    char* data = *(char**)(((CEntityCol_5f7*)e)->GetColModel() + 0x2c);
+    char* data = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
     if (!data)
         return;
     for (int i = first; i <= last; i++) {
@@ -2459,7 +2458,7 @@ void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last) 
 bool Func_5f8d20(CVector* cam, int a2) {
     for (CPlantRec14_5f9* r = gPlantUsed14_c908ec; r; r = r->m_next) {
         CEntity* e = r->m_entity;
-        char* data = *(char**)(((CEntityCol_5f7*)e)->GetColModel() + 0x2c);
+        char* data = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
         if (!data || *(short*)(data + 4) != r->m_numTris)
             continue;
         int last = r->m_numTris - 1;

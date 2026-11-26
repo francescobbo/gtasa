@@ -1514,7 +1514,7 @@ notBuilding:
         if (by && (by->m_typeStatus & 7) == 2) {
             AF(char, 0x508) = 0x31;
             AF(CEntity*, 0x50c) = by;
-            by->Func_568e60((void**)((char*)this + 0x50c));
+            by->RegisterReference((void**)((char*)this + 0x50c));
         }
         CDamageMgr_6df* dm = (CDamageMgr_6df*)((char*)this + 0x5a0);
         int wheels[4];
@@ -1704,7 +1704,7 @@ notBuilding:
             CEntity* o = AF(CEntity*, 0xdc);
             AF(CEntity*, 0x928) = o;
             if (o)
-                o->Func_568e60((void**)((char*)this + 0x928));
+                o->RegisterReference((void**)((char*)this + 0x928));
             CPed* p = ((CVehOther_6d5*)this)->Func_70cbb0();
             if (p)
                 p->Func_60bd00(0x21, 0x5dc, 1.0f, 0, 0, 0);
@@ -2828,7 +2828,7 @@ int CAutomobile::Vfunc22(int a0, int a1) {
                 unsigned char t = other->m_typeStatus & 7;
                 if (t == 2 || t == 4) {
                     AF(CEntity*, 0x8e8 + 4 * i) = other;
-                    other->Func_568e60((void**)((char*)this + 0x8e8 + 4 * i));
+                    other->RegisterReference((void**)((char*)this + 0x8e8 + 4 * i));
                     CVector* op = other->GetPosition();
                     CVector* p = (CVector*)cp->data;
                     CVector* d = &AF(CVector, 0x8f8 + 12 * i);
@@ -3473,7 +3473,7 @@ void CAutomobile::Vfunc10() {
             CEntity* e = AF(CEntity*, 0x4cc);
             AF(CEntity*, 0x4e0) = e;
             if (e)
-                e->Func_568e60((void**)((char*)this + 0x4e0));
+                e->RegisterReference((void**)((char*)this + 0x4e0));
         }
         AF(unsigned char, 0x42c) |= 0x20;
     } else {

@@ -463,7 +463,7 @@ void Func_5ca990() {
             if ((found[i]->m_flags >> 7) & 1) {
                 CEntity** slot = &gCutRemoved_c4f9d8[gNumCutRemoves_c51068];
                 *slot = found[i];
-                found[i]->Func_568e60((void**)slot);
+                found[i]->RegisterReference((void**)slot);
                 gCutRemoved_c4f9d8[gNumCutRemoves_c51068]->m_flags &= ~0x80u;
                 gNumCutRemoves_c51068++;
             }

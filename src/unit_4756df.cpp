@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Placeable.h"
 #include "Vector.h"
 #include <string.h>
 #include <stdlib.h>
@@ -537,7 +538,6 @@ void AddObjectPair_4761a0(char* a, char* b) {
     }
 }
 
-struct CEntity_4762 { void Func_542a40(); }; // 0x542a40
 void WorldRemove_4762(char* e);       // 0x57c480
 void WorldAdd_4762(char* e);          // 0x57c410
 // object b becomes the lod (+0x30) of object a (by handles; stale handles read through NULL, sic), b
@@ -549,7 +549,7 @@ void SetObjectLod_476250(int a, int b) {
     *(char**)(ea + 0x30) = eb;
     eb[0x34]++;
     WorldRemove_4762(eb);
-    ((CEntity_4762*)eb)->Func_542a40();
+    ((CEntity*)eb)->Func_542a40();
     WorldAdd_4762(eb);
 }
 

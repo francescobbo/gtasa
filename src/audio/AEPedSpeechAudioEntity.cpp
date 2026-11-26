@@ -286,7 +286,6 @@ bool CUnk_4ee340::Func_4ef570(short s) {
 
 
 #include "AESound.h"
-struct CEntityRef_4ef { void CleanUpOldReference(void** ref); }; // 0x568cf0
 extern float gSpeechVolFrontend_9382bc; // 0x9382bc (3.0)
 extern float gSpeechVolPositioned_938308; // 0x938308 (12.0)
 extern float gSpeech_938304;              // 0x938304 (3.5, the positioned sound's +0x18)
@@ -636,7 +635,7 @@ void CAEPedlessSpeechAudioEntity::Vfunc2() {
     *(short*)(d + 0xa4) = -1;
     *(short*)(d + 0xa6) = -1;
     if (*(void**)(d + 0x114)) {
-        (*(CEntityRef_4ef**)(d + 0x114))->CleanUpOldReference((void**)(d + 0x114));
+        (*(CEntity**)(d + 0x114))->CleanUpOldReference((void**)(d + 0x114));
         *(void**)(d + 0x114) = 0;
     }
 }
@@ -673,7 +672,7 @@ void CAEPedlessSpeechAudioEntity::Vfunc3() {
         *(float*)(d + 0x1c) = gSpeechVolFrontend_9382bc;
     if (*(void**)(d + 0x114)) {
         snd->Func_4fb6d0(*(void**)(d + 0x114));
-        (*(CEntityRef_4ef**)(d + 0x114))->CleanUpOldReference((void**)(d + 0x114));
+        (*(CEntity**)(d + 0x114))->CleanUpOldReference((void**)(d + 0x114));
         *(void**)(d + 0x114) = 0;
     }
     *(CAESound_4fb**)(d + 0xa0) = gSoundManager_bf2278.RequestNewSound(snd);

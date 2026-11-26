@@ -566,7 +566,7 @@ void CBike::Vfunc56(int impulseBits, int, int, int, int, int) {
     if (hit && (hit->m_typeStatus & 7) == 2) {
         bike[0x508] = 0x31;
         *(CEntity**)(bike + 0x50c) = hit;
-        hit->Func_568e60((void**)(bike + 0x50c));
+        hit->RegisterReference((void**)(bike + 0x50c));
     }
     if ((field_40 & 0x100000) ||
         (hit && (hit->m_typeStatus & 7) == 1 && DotProduct(*(CVector*)(bike + 0xe0), m_matrix->at) > 0.6f))
@@ -605,7 +605,7 @@ void CBike::Vfunc56(int impulseBits, int, int, int, int, int) {
         bikeFlags |= 0x40;
         *(CEntity**)(bike + 0x800) = hit;
         if (hit)
-            hit->Func_568e60((void**)(bike + 0x800));
+            hit->RegisterReference((void**)(bike + 0x800));
     }
 }
 

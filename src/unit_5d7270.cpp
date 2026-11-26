@@ -1411,7 +1411,7 @@ void CClass_bfc448::Func_5d99d0() {
     else
         D(0x958) = (int)FindPlayerVehicle_560da0(-1, 0);
     if (D(0x958))
-        ((CEntity*)D(0x958))->Func_568e60((void**)(this_ + 0x958));
+        ((CEntity*)D(0x958))->RegisterReference((void**)(this_ + 0x958));
     B(0x23) = 0;
     F(0x144) = 0.0f;
     W(0x3c) = 0;

@@ -552,7 +552,7 @@ void CTaskComplexCarDriveMission::Vfunc11() {
     *(int*)(*(char**)(q + 0xc) + 0x41c) = *(int*)(q + 0x24);
     *(unsigned*)(*(char**)(q + 0xc) + 0x3ac) = g_c0fd74_660;
     if (*(int*)(q + 0x24))
-        (*(CEntity**)(q + 0x24))->Func_568e60((void**)(*(char**)(q + 0xc) + 0x41c));
+        (*(CEntity**)(q + 0x24))->RegisterReference((void**)(*(char**)(q + 0xc) + 0x41c));
     v = *(char**)(q + 0xc);
     if (!(v[0x42d] & 2))
         v[0x428] |= 0x10;

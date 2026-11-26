@@ -217,7 +217,6 @@ struct CGarage_44b {
     float f[0x36];
 };
 static inline CVector* PosOf_44b(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
-struct CEntityCol_44b { char* GetColModel(); }; // 0x545010
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 CEntity* FindPlayerPed_44b(int player);                // 0x560ee0
 static float Min4_44a(float a, float b, float c, float d) { float m = a < b ? a : b; m = m < c ? m : c; return m < d ? m : d; }
@@ -921,7 +920,7 @@ bool CGarage_44b::IsEntityEntirelyInside3D(CEntity* e, float margin) {
         || !(f[12] - margin <= PosOf_44b(e)->y) || !(PosOf_44b(e)->y <= f[13] + margin)
         || !(f[2] - margin <= PosOf_44b(e)->z) || !(PosOf_44b(e)->z <= f[7] + margin))
         return false;
-    char* data = *(char**)(((CEntityCol_44b*)e)->GetColModel() + 0x2c);
+    char* data = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
     if (data)
         for (short i = 0; i < *(short*)data; i++) {
             CVector t;
@@ -939,7 +938,7 @@ bool CGarage_44b::IsEntityEntirelyOutside(CEntity* e, float margin) {
     if (f[10] - margin < PosOf_44b(e)->x && PosOf_44b(e)->x < f[11] + margin
         && f[12] - margin < PosOf_44b(e)->y && PosOf_44b(e)->y < f[13] + margin)
         return false;
-    char* data = *(char**)(((CEntityCol_44b*)e)->GetColModel() + 0x2c);
+    char* data = *(char**)(((CEntity*)e)->GetColModel() + 0x2c);
     if (data)
         for (short i = 0; i < *(short*)data; i++) {
             char* s = *(char**)(data + 8);
@@ -972,7 +971,7 @@ bool CGarage_44b::Func_44bf80(char* v) {
     if (p->x < g[10] - r || g[11] + r < p->x || g[12] - r > p->y || g[13] + r < p->y || g[2] - r > p->z
         || p->z > g[7] + r)
         return false;
-    char* data = *(char**)(((CEntityCol_44b*)v)->GetColModel() + 0x2c);
+    char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
     for (int i = 0; i < *(short*)data; i++) {
         char* s = *(char**)(data + 8) + i * 0x14;
         CPlaceable* e = (CPlaceable*)v;
@@ -991,7 +990,7 @@ bool CGarage_44b::Func_44bf80(char* v) {
 // a col sphere of the vehicle (radius + margin) is not inside the garage
 // 0x44c100
 bool CGarage_44b::IsCarTooBig(char* v, float margin) {
-    char* data = *(char**)(((CEntityCol_44b*)v)->GetColModel() + 0x2c);
+    char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
     for (int i = 0; i < *(short*)data; i++) {
         char* s = *(char**)(data + 8) + i * 0x14;
         CPlaceable* e = (CPlaceable*)v;
@@ -1019,7 +1018,7 @@ bool CGarage_44b::Func_44c1b0(char* except) {
         char* v = p->objects + i * 0xa18;
         if (!v || v == except || (v[0x36] & 0xf8) == 0x28 || !Func_44bf80(v))
             continue;
-        char* data = *(char**)(((CEntityCol_44b*)v)->GetColModel() + 0x2c);
+        char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
             CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
@@ -1044,7 +1043,7 @@ void CGarage_44b::Func_44c2d0(char* except) {
         char* v = p->objects + i * 0xa18;
         if (!v || v == except || !Func_44bf80(v))
             continue;
-        char* data = *(char**)(((CEntityCol_44b*)v)->GetColModel() + 0x2c);
+        char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
             CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
@@ -1080,7 +1079,7 @@ bool CGarage_44b::Func_44c590() {
         char* v = p->objects + i * 0xa18;
         if (!v || !Func_44bf80(v))
             continue;
-        char* data = *(char**)(((CEntityCol_44b*)v)->GetColModel() + 0x2c);
+        char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
         for (int k = 0; k < *(short*)data; k++) {
             CVector t;
             CVector* c = Func_5b3320(&t, *(CMatrix**)(v + 0x14), (CVector*)(*(char**)(data + 8) + k * 0x14));
@@ -1308,7 +1307,7 @@ void CGarage_44b::RemoveWreckedCarsInside() {
             continue;
         if (((char*)this)[0x4d]) {
             char out = 0;
-            char* data = *(char**)(((CEntityCol_44b*)v)->GetColModel() + 0x2c);
+            char* data = *(char**)(((CEntity*)v)->GetColModel() + 0x2c);
             if (*(short*)data <= 0)
                 continue;
             for (int k = 0; k < *(short*)data; k++) {

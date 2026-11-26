@@ -253,7 +253,7 @@ int CBike::Vfunc22(int entityValue, int pointsValue) {
             if (otherType == 2 || otherType == 4) {
                 CEntity** contact = (CEntity**)(bike + 0x7c0 + wheel * 4);
                 *contact = other;
-                other->Func_568e60((void**)contact);
+                other->RegisterReference((void**)contact);
                 *(CVector*)(bike + 0x7d0 + wheel * 0xc) = *(CVector*)point - *other->GetPosition();
                 if (otherType == 2)
                     bike[0x574 + wheel] = ((char*)other)[0x574 + wheel];

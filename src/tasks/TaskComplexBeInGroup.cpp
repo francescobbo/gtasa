@@ -63,7 +63,7 @@ void* CTaskComplexBeInGroup::Vfunc8(void* p) {
 void* CTaskComplexBeInGroup::Vfunc9(void* p) {
     CPed* ped = (CPed*)p;
     field_14 = (int)ped;
-    ped->Func_568e60((void**)&field_14);
+    ped->RegisterReference((void**)&field_14);
     CTask* t = gPedGroups[field_c].intel.Func_6141e0(ped);
     if (t) {
         field_18 = (int)t;

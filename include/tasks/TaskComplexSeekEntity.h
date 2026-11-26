@@ -73,7 +73,7 @@ CTaskComplexSeekEntity<T>::CTaskComplexSeekEntity(CEntity* e, int t, int rt, flo
     bit0 = b0;
     moveState = 6;
     if (entity)
-        entity->Func_568e60((void**)&entity);
+        entity->RegisterReference((void**)&entity);
 }
 
 template <class T> CTaskComplexSeekEntity<T>::~CTaskComplexSeekEntity() {

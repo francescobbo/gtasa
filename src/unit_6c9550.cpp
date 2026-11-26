@@ -59,7 +59,7 @@ int CTaskAllocatorKillThreatsBasic::Vfunc5() { return 9; }
 CTaskAllocatorKillThreatsDriveby::CTaskAllocatorKillThreatsDriveby(CPed* ped)
     : target(ped), field_8(0), field_c(0), field_10(false), field_11(false) {
     if (target)
-        ((CEntity*)target)->Func_568e60((void**)&target);
+        ((CEntity*)target)->RegisterReference((void**)&target);
 }
 
 // 0x6ca590

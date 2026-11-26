@@ -614,7 +614,6 @@ CUnk_549a70* CUnk_bff250::Func_548eb0(CVector* pos, bool skip8, bool skip2) {
 }
 
 struct CFx_549 { void Func_4b1a10(); };                        // 0x4b1a10 (the fx system's kill)
-struct CEntityRef_549 { void CleanUpOldReference(void** ref); }; // 0x568cf0
 // 0x549220
 void CUnk_549a70::Func_549220() {
     if (!(flags & 1))
@@ -633,7 +632,7 @@ void CUnk_549a70::Func_549220() {
         else if (t == 2)
             *(int*)(e + 0x490) = 0;
         if (field_10)
-            ((CEntityRef_549*)field_10)->CleanUpOldReference((void**)&field_10);
+            ((CEntity*)field_10)->CleanUpOldReference((void**)&field_10);
         field_10 = 0;
     }
 }

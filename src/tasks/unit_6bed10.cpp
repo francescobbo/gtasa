@@ -229,7 +229,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity* e, CVector* offset, char b
     }
     if (field_8) {
         field_8->m_flags |= 0x400;
-        field_8->Func_568e60((void**)&field_8);
+        field_8->RegisterReference((void**)&field_8);
     }
 }
 
@@ -309,7 +309,7 @@ CTaskComplexGoPickUpEntity::CTaskComplexGoPickUpEntity(CEntity* entity, int a)
     field_1c.z = 0.0f;
     field_1c.x = -999.0f;
     if (field_c)
-        field_c->Func_568e60((void**)&field_c);
+        field_c->RegisterReference((void**)&field_c);
     field_28 = 0;
     field_30 = 0;
 }
@@ -575,7 +575,7 @@ bool CTaskSimpleHoldEntity::Vfunc7(void* p) {
             if (tm->Func_6ad9d0(4) && tm->Func_6ad9d0(4)->GetTaskType() == 0x133
                 && (h = (CTaskSimpleHoldEntity*)tm->Func_6ad9d0(4)) != 0 && h->field_8 && h->field_24) {
                 field_8 = h->field_8;
-                field_8->Func_568e60((void**)&field_8);
+                field_8->RegisterReference((void**)&field_8);
                 field_c = h->field_c;
                 field_10 = h->field_10;
                 field_14 = h->field_14;

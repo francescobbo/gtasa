@@ -5,6 +5,7 @@
   tools/mergetype.py LOCAL TARGET --apply    do it; undone again if any unit stops parsing
   --prefer-target: where a method's signature differs, take TARGET's (then --verify decides)
   --prefer-local: ... take LOCAL's into TARGET (e.g. a typed pointer where TARGET says void*)
+  --trust: LOCAL may add to TARGET without a shared method address (say why in the commit)
 
 LOCAL is a class/struct written in one src/ file (a partial copy: the fields and methods its unit
 uses); TARGET is the class in include/. Methods match by address, fields by offset (clang's record
@@ -252,6 +253,11 @@ def main():
             renames.remove((o, n))
             trenames.append((n, o))
     print(f"{local} ({os.path.relpath(lf, ROOT)}, {lsize:#x}) -> {target} ({os.path.relpath(tf, ROOT)}, {tsize:#x})")
+    shared_m = len(set(lm) & set(tm))
+    print(f"  evidence: {shared_m} method address(es) shared with {target}")
+    if not shared_m and (adds or inserts) and "--trust" not in sys.argv:
+        blocks.append(f"nothing ties {local} to {target} (no shared method address) but it would add to it: "
+                      "--trust if another fact does")
     for o, n in trenames:
         print(f"  rename {target}::{o} -> {n} (the view's name; {target}'s was a placeholder)")
     for o, n in renames:

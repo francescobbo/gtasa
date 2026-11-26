@@ -212,7 +212,6 @@ int CTaskSimpleDoHandSignal::GetTaskType() { return 1214; }
 // 0x689180
 bool CTaskSimpleDoHandSignal::Vfunc6(void* a, int b, void* c) { return true; }
 
-struct CEntityV_689 { bool Func_544140(); };                  // 0x544140
 struct CTaskMgr2_689 { CTask* Func_6ad9d0(int slot); void Func_6adda0(CTask* t, int slot); }; // 0x6ad9d0 secondary task, 0x6adda0 set it
 struct CTaskInit_689 {
     void* Func_639f80(int group, int id, float blend, char b); // 0x639f80 CTaskSimpleRunAnim (0x20)
@@ -222,7 +221,7 @@ struct CTaskInit_689 {
 // 0x689190
 bool CTaskSimpleDoHandSignal::Vfunc7(void* p) {
     CPed* ped = (CPed*)p;
-    if (!((CEntityV_689*)ped)->Func_544140())
+    if (!((CEntity*)ped)->Func_544140())
         return true;
     CTask* t = ((CTaskMgr2_689*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(4);
     if (!field_8) {
@@ -572,7 +571,7 @@ CTaskComplexSeekEntityXY_68a::CTaskComplexSeekEntityXY_68a(CEntity* e, int t, in
     flags = (flags & 0xf0) | ((b1 & 1) << 1) | (b0 & 1);
     moveState = 6;
     if (entity)
-        entity->Func_568e60((void**)&entity);
+        entity->RegisterReference((void**)&entity);
 }
 
 // 0x68a790

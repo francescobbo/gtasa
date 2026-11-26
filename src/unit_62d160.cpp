@@ -971,7 +971,6 @@ static inline int SectorIndex_62f(float v, float r, bool hi) {
     f = (float)floor(f);
     return (int)f;
 }
-struct CEntityBC_62f { CVector* GetBoundCentre_543cd0(CVector* out); }; // 0x543cd0
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                      bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 // whether no vehicle or ped is within the object's bounding radius of its dummy (+0x170)'s bound centre
@@ -979,7 +978,7 @@ void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, sho
 bool Func_62fde0(CEntity* obj) {
     CVector c;
     CVector tmp;
-    c = *((CEntityBC_62f*)*(char**)((char*)obj + 0x170))->GetBoundCentre_543cd0(&tmp);
+    c = *((CEntity*)*(char**)((char*)obj + 0x170))->GetBoundCentre(&tmp);
     short n;
     FindObjectsInRange(&c, *(float*)(*(char**)(gModelInfos_62f[obj->m_modelIndex] + 0x14) + 0x24), false, &n, 2, 0,
                     false, true, true, false, false);

@@ -4227,7 +4227,6 @@ extern int gColPointsGuard_b0d040;  // 0xb0d040: init guard of the function stat
 extern char gColPoints_b0cac0[];    // 0xb0cac0: static col points (32 x 0x2c)
 void FindObjectsInRange(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
                             bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
-struct CEntityCol_48b { char* GetColModel(); };                // 0x545010
 int ProcessColModels_417140(const CMatrix* m1, char* cm1, const CMatrix* m2, char* cm2, char* points, char* linePoints, float* lineDists, bool split); // 0x417140
 struct CVehicle_48b {
     char CanBeDeleted();             // 0x70b150
@@ -4269,7 +4268,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
         CEntity* o = found[i];
         if (o == e || !o)
             continue;
-        char* cm = ((CEntityCol_48b*)e)->GetColModel();
+        char* cm = ((CEntity*)e)->GetColModel();
         char* data = *(char**)(cm + 0x2c);
         if (!data)
             continue;
@@ -4278,7 +4277,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
             data[6] = 0;
         CMatrix* mo = o->GetMatrix();
         CMatrix* me = e->GetMatrix();
-        int hits = ProcessColModels_417140(me, cm, mo, ((CEntityCol_48b*)o)->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
+        int hits = ProcessColModels_417140(me, cm, mo, ((CEntity*)o)->GetColModel(), gColPoints_b0cac0, 0, 0, 0);
         if (lines > 0.0f)
             data[6] = (char)(int)lines;
         if (hits <= 0)

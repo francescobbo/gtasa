@@ -28,7 +28,7 @@ CTaskComplexUseEffect::CTaskComplexUseEffect(char* fx, CEntity* e) {
     field_1c = 4;
     field_20 = false;
     if (e)
-        e->Func_568e60((void**)&field_10);
+        e->RegisterReference((void**)&field_10);
 }
 
 // 0x654580
@@ -98,7 +98,7 @@ void* CTaskComplexUseEffect::Vfunc9(void* ped) {
         field_18->CleanUpOldReference((void**)&field_18);
     field_18 = (CEntity*)ped;
     if (ped)
-        ((CEntity*)ped)->Func_568e60((void**)&field_18);
+        ((CEntity*)ped)->RegisterReference((void**)&field_18);
     if (field_20)
         field_14 = 0;
     else if (!field_10 && Func_7297f0(field_c) < 0)

@@ -1455,7 +1455,7 @@ CPedAttractor::CPedAttractor(void* fx, CEntity* e, int a3, int maxPeds, float f4
     field_54 = f54;
     field_58 = f58;
     if (field_8)
-        field_8->Func_568e60((void**)&field_8);
+        field_8->RegisterReference((void**)&field_8);
     CMatrixTmp_609 m;
     CEntity* ent = field_8;
     if (ent) {

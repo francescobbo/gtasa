@@ -124,7 +124,6 @@ struct CShadowData_758 {      // the collision model's shadow mesh (+0x2c)
     unsigned short* tris;     // +0x2c (4 shorts per triangle)
     void GetVertex(CVector* out, int i); // 0x41a3d0
 };
-struct CEntitySh_758 { char* GetColModel(); void AllocateMatrix(); }; // 0x545010, 0x560570
 struct CTransformSh_758 { void UpdateMatrix(void* m); };              // 0x5600f0
 struct CBikeSh_758 { void CalculateLeanMatrix(); };                   // 0x6e5920 (fills +0x5cc)
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20
@@ -137,11 +136,11 @@ extern CVector* gShadowWorld_d0bbb0; // 0xd0bbb0
 // pushed len along the light; then each silhouette edge as a quad
 static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
     char* e = (char*)rec->id;
-    CShadowData_758* sd = *(CShadowData_758**)(((CEntitySh_758*)e)->GetColModel() + 0x2c);
+    CShadowData_758* sd = *(CShadowData_758**)(((CEntity*)e)->GetColModel() + 0x2c);
     if (!sd || sd->numTris != rec->numTris)
         return false;
     if (*(void**)(e + 0x14) == 0) {
-        ((CEntitySh_758*)e)->AllocateMatrix();
+        ((CEntity*)e)->AllocateMatrix();
         ((CTransformSh_758*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
     }
     CMatrix* mat = *(CMatrix**)(e + 0x14);

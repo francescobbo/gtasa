@@ -569,7 +569,7 @@ void* CTaskComplexEnterCar::Vfunc11(void* p) {
         }
         occupant = Func_675780_6637(field_c, field_14);
         if (occupant)
-            ((CEntity*)occupant)->Func_568e60((void**)&occupant);
+            ((CEntity*)occupant)->RegisterReference((void**)&occupant);
         if (occupant && occupant->IsPlayer() && gGameLogicState == 2) {
             res = CreateSubTask(0x516, ped);
             TellGroup_6637(occupant, true);
@@ -614,7 +614,7 @@ void* CTaskComplexEnterCar::Vfunc11(void* p) {
     if (Func_675680(veh, field_14, ped)) {
         occupant = Func_675780_6637(field_c, field_14);
         if (occupant)
-            ((CEntity*)occupant)->Func_568e60((void**)&occupant);
+            ((CEntity*)occupant)->RegisterReference((void**)&occupant);
         if (occupant && occupant->IsPlayer() && gGameLogicState == 2) {
             res = CreateSubTask(0x516, ped);
             TellGroup_6637(occupant, true);

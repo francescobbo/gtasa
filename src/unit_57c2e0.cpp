@@ -403,7 +403,6 @@ void Func_57e170(int model, CVector* pos, float radius, bool flat, short* count,
 }
 
 extern char* gModelInfos_57e[]; // 0xb12818
-struct CEntityBC_57e { CVector* Func_543cd0(CVector* out); }; // 0x543cd0
 // entities of a list whose bounding sphere (col model +0x24) comes within radius of pos
 // 0x57e270
 void Func_57e270(CPtrNode_57c** list, CVector* pos, float radius, bool flat, short* count, short max, CEntity** out) {
@@ -414,7 +413,7 @@ void Func_57e270(CPtrNode_57c** list, CVector* pos, float radius, bool flat, sho
             continue;
         ScanCode_57c(e) = gScanCode;
         CVector c;
-        CVector* p = ((CEntityBC_57e*)e)->Func_543cd0(&c);
+        CVector* p = ((CEntity*)e)->GetBoundCentre(&c);
         CVector d;
         d.x = pos->x - p->x;
         d.y = pos->y - p->y;
@@ -919,7 +918,6 @@ void UpdateCarRecordings(); // 0x45ec20
 void Func_6cc840(); // 0x6cc840
 void Func_624f50(); // 0x624f50
 void ProcessPedGroups(); // 0x6184a0
-struct CEntity_581 { void Func_545cf0(); };  // 0x545cf0
 struct CPhysical_581 { void Func_553dd0(); }; // 0x553dd0
 struct CObject_581 { void Func_5b9b90(); };   // 0x5b9b90
 struct CPedIntel_581 { void Func_61dcd0(); }; // 0x61dcd0 (the ped's +0x47c)
@@ -994,7 +992,7 @@ void Func_581770() {
         for (CEntity** p = g_c50f88_581; p < g_c50f88_581 + 50; p++) {
             CEntity* e = *p;
             if (e && *(int*)((char*)e + 0xb0)) {
-                ((CEntity_581*)e)->Func_545cf0();
+                ((CEntity*)e)->Func_545cf0();
                 e->Vfunc10();
                 e->Vfunc11();
                 UpdateRW_57d(e);
@@ -1006,7 +1004,7 @@ void Func_581770() {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         if (!(e->m_flags & 0x800))
-            ((CEntity_581*)e)->Func_545cf0();
+            ((CEntity*)e)->Func_545cf0();
     }
     for (n = gMovingList_57c; n;) {
         CEntity* e = (CEntity*)n->item;

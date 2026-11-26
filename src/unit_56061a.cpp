@@ -75,7 +75,7 @@ void CUnk_56061a::Func_560750(CEntity* e) {
         (*slot)->CleanUpOldReference((void**)slot);
     *slot = e;
     if (e)
-        e->Func_568e60((void**)slot);
+        e->RegisterReference((void**)slot);
 }
 
 // 0x560780

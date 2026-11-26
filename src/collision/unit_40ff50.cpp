@@ -876,7 +876,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                 if (!(r2 > dd) || !(Func_519e30_4139(e) <= 0.0f))
                     continue;
                 gTempEntities_9dd118[gNumTempEntities_9dd154] = e;
-                e->Func_568e60((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+                e->RegisterReference((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
                 hit = true;
                 gNumTempEntities_9dd154++;
                 char* o = ((CPedIntelligence_4139*)*(char**)((char*)e + 0x47c))->Func_61d390(0);
@@ -885,7 +885,7 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                     if (e2 && (e2->m_flags >> 7 & 1)) {
                         e2->m_flags &= ~0x80u;
                         gTempEntities_9dd118[gNumTempEntities_9dd154] = e2;
-                        e2->Func_568e60((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
+                        e2->RegisterReference((void**)&gTempEntities_9dd118[gNumTempEntities_9dd154]);
                         gNumTempEntities_9dd154++;
                     }
                 }
@@ -2079,7 +2079,6 @@ extern char  g_9dd15c_4196;   // 0x9dd15c
 extern char* gColBufB_9dd144; // 0x9dd144
 struct CCamera_4189 { char Func_519690(CEntity* e); }; // 0x519690
 extern CCamera_4189 gCamera;                      // 0xbfc448
-struct CEntityCol_4189 { char* GetColModel(); };       // 0x545010
 bool TestLineBox_4189(const CColLineAlias_413* line, const float* box); // 0x411720 (alias: called)
 // a hit record in the sweep list (0x10 each): type (1 triangle, 2 sphere, 3 box), the entity (first record
 // of an entity only), triangle +8 (negative: back face), sphere +0xa, box +0xc
@@ -2120,7 +2119,7 @@ bool TestSphereEntity_418950(void* sphere_, void* p_, char* ent) {
     CColSphere_4192 sa, sb;
     sa.Set(sphere[3], local.a, 0, 0, 0xff);
     sb.Set(sphere[3], local.b, 0, 0, 0xff);
-    char* cm = ((CEntityCol_4189*)e)->GetColModel();
+    char* cm = ((CEntity*)e)->GetColModel();
     char* data = *(char**)(cm + 0x2c);
     if (!data)
         return false;

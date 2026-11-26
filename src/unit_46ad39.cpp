@@ -439,16 +439,6 @@ struct CModelInfo_46e2 { virtual void v0(); virtual void v1(); virtual void v2()
 extern CModelInfo_46e2* gModelInfos[];           // 0xb12818
 extern char gUsedObjects_46e2[][0x1c];                // 0xabc4e0: name (0x18), model id
 char* CreateObject(int model);                   // 0x5b9160
-struct CEntity_46e2 {
-    float GetDistanceFromCentreOfMassToBase();        // 0x546c30
-    void SetPosn(float x, float y, float z);          // 0x421d10
-    void SetOrientation(float x, float y, float z);   // 0x43bee0
-    void UpdateRW();                                  // 0x449e50
-    void UpdateRwFrame();                             // 0x542460
-    void Func_542a40();                               // 0x542a40
-    bool IsWithinArea(float x1, float y1, float x2, float y2);                     // 0x5601c0
-    bool IsWithinArea3D(float x1, float y1, float z1, float x2, float y2, float z2); // 0x560290
-};
 typedef CVector CVec_46e2;
 struct CText_46e2 { char* Get(const char* key); };   // 0x6cda20
 extern CText_46e2 gText_46e2;                         // 0x949960
@@ -631,7 +621,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
             z = FindGroundZFor2DCoord(x, y);
         float pos[3] = {x, y, (float)(z + 1.0)};
         ((CPedInit_46e2*)ped)->SetPosnV(pos);
-        ((CEntity_46e2*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
+        ((CEntity*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
         ClearSpaceForMissionEntity_46e2(pos, ped);
         if (missionCleanup)
             *(unsigned*)(ped + 0x1c) |= 0x40000;
@@ -671,7 +661,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         char* ped = gPedPool_46e2->AtHandle(gScriptParams[0]);
         char* e = PedInVehicle_46e2(ped) ? *(char**)(ped + 0x58c) : ped;
         float* f = (float*)gScriptParams;
-        UpdateCompareFlag(((CEntity_46e2*)e)->IsWithinArea(f[1], f[2], f[3], f[4]));
+        UpdateCompareFlag(((CEntity*)e)->IsWithinArea(f[1], f[2], f[3], f[4]));
         if (gScriptParams[5])
             HighlightImportantArea((int)this + (int)ip, f[1], f[2], f[3], f[4], -100.0f);
         return 0;
@@ -681,7 +671,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         char* ped = gPedPool_46e2->AtHandle(gScriptParams[0]);
         char* e = PedInVehicle_46e2(ped) ? *(char**)(ped + 0x58c) : ped;
         float* f = (float*)gScriptParams;
-        UpdateCompareFlag(((CEntity_46e2*)e)->IsWithinArea3D(f[1], f[2], f[3], f[4], f[5], f[6]));
+        UpdateCompareFlag(((CEntity*)e)->IsWithinArea3D(f[1], f[2], f[3], f[4], f[5], f[6]));
         if (gScriptParams[7])
             HighlightImportantArea((int)this + (int)ip, f[1], f[2], f[4], f[5], (float)((f[6] + f[3]) * 0.5));
         return 0;
@@ -1572,7 +1562,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         float x = *(float*)&gScriptParams[1], y = *(float*)&gScriptParams[2], z = *(float*)&gScriptParams[3];
         if (z <= -100.0)
             z = FindGroundZFor2DCoord(x, y);
-        CEntity_46e2* e = (CEntity_46e2*)obj;
+        CEntity* e = (CEntity*)obj;
         z = e->GetDistanceFromCentreOfMassToBase() + z;
         e->SetPosn(x, y, z);
         e->SetOrientation(0.0f, 0.0f, 0.0f);

@@ -907,10 +907,6 @@ char CUnk_516ff4::Func_518a30(char a0) { field_44 = a0; return a0; }
 char* FindPlayerPed_518b(int player); // 0x560ee0
 char* FindPlayerVehicle_518b(int player, bool remote); // 0x560da0
 int Func_444000(); // 0x444000
-struct CEntity_518b {
-    void Func_568e60(void** ptr); // 0x568e60 registers a reference
-    void Func_568cf0(void** ptr); // 0x568cf0 drops it
-};
 struct CTaskMgr_518b { char* Func_6adb90(); }; // 0x6adb90 (a task: virtual +0x10 its type)
 struct CVehicle_518b { bool Func_70bec0(char* ped); }; // 0x70bec0
 extern float g_93f3c8_518b; // 0x93f3c8: squared speed above which +0x27 is set
@@ -920,9 +916,9 @@ struct CCamera_518b2 { void Func_518b30(); };
 // reference helpers: drop the old reference in *ref, store e and register it
 static void SetRef_518b(char** ref, char* e) {
     if (*ref)
-        ((CEntity_518b*)*ref)->Func_568cf0((void**)ref);
+        ((CEntity*)*ref)->CleanUpOldReference((void**)ref);
     *ref = e;
-    ((CEntity_518b*)*ref)->Func_568e60((void**)ref);
+    ((CEntity*)*ref)->RegisterReference((void**)ref);
 }
 // Picks the entity the camera follows (+0x958): the player ped or the player's vehicle, by the
 // player state (+0x530 of the player's ped).
@@ -986,11 +982,11 @@ void CCamera_518b2::Func_518b30() {
     player = (char**)((char*)&g_c100d0_518b + g_c100bc_518b * 0x190);
     if (*(int*)(*player + 0x530) == 0x3b && !notInCar && !noTarget && D(0xb4)) {
         if (*ref)
-            ((CEntity_518b*)*ref)->Func_568cf0((void**)ref);
+            ((CEntity*)*ref)->CleanUpOldReference((void**)ref);
         *ref = *(char**)(*player + 0x58c);
         if (!*(char**)(*player + 0x58c))
             *ref = FindPlayerPed_518b(-1);
-        ((CEntity_518b*)*ref)->Func_568e60((void**)ref);
+        ((CEntity*)*ref)->RegisterReference((void**)ref);
     }
     int st = *(int*)(*player + 0x530);
     if ((st == 0x39 || st == 0x35) && !notInCar) {
@@ -2250,7 +2246,6 @@ extern float g_93f560_52d;          // 0x93f560
 extern float gTimeStep;         // 0xc0fd50
 extern void* gp_ca3da8_52d;         // 0xca3da8: main camera
 void Func_8229e0_52d(void* cam, float d); // 0x8229e0: near clip
-struct CEntityCol_52d { char* GetColModel(); }; // 0x545010
 extern CUnk_516ff4 gCamera_52d;     // 0xbfc448
 struct CCamera_52d {
     bool Func_52d7c0(CVector* a, CVector* b);
@@ -2272,7 +2267,7 @@ bool CCamera_52d::Func_52d7c0(CVector* a, CVector* b) {
             float s;
             if ((v[0x36] & 7) == 2 && *(int*)(v + 0x594) == 0) {
                 if (*(short*)(v + 0x22) != g_bfd468_52d) {
-                    char* col = ((CEntityCol_52d*)v)->GetColModel();
+                    char* col = ((CEntity*)v)->GetColModel();
                     g_bfd464_52d = 100.0f;
                     short* cd = *(short**)(col + 0x2c);
                     if (cd) {
@@ -2991,7 +2986,6 @@ struct CPedIntel_534 {
     CTask_534* Func_61d520(); // 0x61d520
     CTask_534* Func_61d2d0(); // 0x61d2d0
 };
-struct CEntity_534 { void Func_568e60(void** ptr); }; // 0x568e60
 // the CCam mode functions (target, heading, +0xd4, speed[, flag])
 struct CCam_534 {
     bool Func_516ee0(); // 0x516ee0
@@ -3096,10 +3090,6 @@ struct CCamera_532 {
     void Func_5195f0(char* veh);   // 0x5195f0
 };
 extern CCamera_532 gCamera_532;    // 0xbfc448
-struct CEntity_532 {
-    char* GetColModel();           // 0x545010 bounding box min +0, max +0xc
-    float GetHeading();            // 0x444b40
-};
 typedef float(__thiscall* VehSlot53_532)(char*);
 #define T_532(i) (g_93ec88_532[kind][i])
 // the first non-null primary task of ped's task manager (intelligence +0x47c, +4)
@@ -3153,8 +3143,8 @@ void CCam_534::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
         alphaOffset = 0.0f + g_93eac0_532[typeIdx];
     else if (g_bfc4fc_532 == 3)
         alphaOffset = 0.0f + g_93ead4_532[typeIdx];
-    float height = *(float*)(((CEntity_532*)veh)->GetColModel() + 0x14);
-    float tmp = (float)fabs(*(float*)(((CEntity_532*)veh)->GetColModel() + 0x4));
+    float height = *(float*)(((CEntity*)veh)->GetColModel() + 0x14);
+    float tmp = (float)fabs(*(float*)(((CEntity*)veh)->GetColModel() + 0x4));
     float length = tmp + tmp;
     char* trailer = *(char**)(veh + 0x4c8);
     if (trailer) {
@@ -3162,15 +3152,15 @@ void CCam_534::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
             float n = gTimeStep * g_93f630_532 + g_bfd494_532;
             g_bfd494_532 = n > 1.0f ? 1.0f : n;
         }
-        float* mn = (float*)((CEntity_532*)trailer)->GetColModel();
-        float* mx = (float*)((CEntity_532*)trailer)->GetColModel();
+        float* mn = (float*)((CEntity*)trailer)->GetColModel();
+        float* mx = (float*)((CEntity*)trailer)->GetColModel();
         CVector d;
         d.x = mx[3] - mn[0];
         d.y = mx[4] - mn[1];
         d.z = mx[5] - mn[2];
         float len = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
         length = g_93f62c_532 * g_bfd494_532 * len + length;
-        float tz = *(float*)(((CEntity_532*)trailer)->GetColModel() + 0x14);
+        float tz = *(float*)(((CEntity*)trailer)->GetColModel() + 0x14);
         float h0 = height;
         if (!(tz < height))
             height = tz;
@@ -3338,11 +3328,11 @@ void CCam_534::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
         CrossProduct_5b3220(&fw, &r, &m->up);
         fw.Normalise();
         if (fw.x * front->x + fw.y * front->y + fw.z * front->z > 0.0f) {
-            float* box = (float*)((CEntity_532*)veh)->GetColModel();
+            float* box = (float*)((CEntity*)veh)->GetColModel();
             float above = ((VehSlot53_532)(*(void***)veh)[0xd4 / 4])(veh);
             above = target.z - Pos_534(veh)->z + above;
             double bc = F(0xbc);
-            float rel = (float)(bc - (((CEntity_532*)veh)->GetHeading() - 1.5707963705062866));
+            float rel = (float)(bc - (((CEntity*)veh)->GetHeading() - 1.5707963705062866));
             float sideA = (float)asin((float)fabs((float)sin(rel)));
             float cornerA = (float)atan2(box[3], -box[1]);
             float reach;
@@ -3354,13 +3344,13 @@ void CCam_534::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
             } else
                 reach = (float)((g_93f61c_532 - box[1]) / (double)(float)cos(sideA));
             m = *(CMatrix**)(veh + 0x14);
-            float cosRel = (float)cos((float)(bc - (((CEntity_532*)veh)->GetHeading() - 1.5707963705062866)));
+            float cosRel = (float)cos((float)(bc - (((CEntity*)veh)->GetHeading() - 1.5707963705062866)));
             double pitch = (float)atan2(m->up.z, m->up.Magnitude2D()) * cosRel;
             maxAlpha = (float)((float)atan2(above, g_93f618_532 * reach) + pitch);
             if (*(int*)(veh + 0x590) == 0 && *(unsigned char*)(veh + 0x960) > 1
                 && (float)fabs(DotProduct(*(CVector*)(veh + 0x50), m->up)) < 0.05000000074505806) {
                 double b2 = F(0xbc);
-                float c2 = (float)cos((float)(b2 - (((CEntity_532*)veh)->GetHeading() - 1.5707963705062866) + 1.5707963705062866));
+                float c2 = (float)cos((float)(b2 - (((CEntity*)veh)->GetHeading() - 1.5707963705062866) + 1.5707963705062866));
                 maxAlpha = (float)atan2(m->right.z, m->right.Magnitude2D()) * c2 + maxAlpha;
             }
         }
@@ -3581,7 +3571,7 @@ void CCam_534::Func_534e40() {
     float heading = 0.0f;
     if (!*tgt) {
         *tgt = *(char**)(gCameraBytes_534 + 0x958);
-        ((CEntity_534*)*tgt)->Func_568e60((void**)tgt);
+        ((CEntity*)*tgt)->RegisterReference((void**)tgt);
     }
     if (g_d162a0_534 == 1) {
         char* p = FindPlayerPed_534(-1);
@@ -4748,7 +4738,6 @@ done:
 void ClearTempEntities(); // 0x413b90
 char* FindPlayerPed_5397(int player); // 0x560ee0
 char* FindPlayerVehicle_5397(int player, bool remote); // 0x560da0
-struct CEntity_5397 { void Func_568e60(void** ptr); }; // 0x568e60 registers a reference
 float GetATanOfXY(float x, float y); // 0x54cbd0
 void Func_8229e0_5397(void* cam, float d); // 0x8229e0: near clip
 void RwCameraSetFarClipPlane(void* cam, float d); // 0x822ab0: far clip
@@ -4845,17 +4834,17 @@ void CCamera_5397::Func_5397c0() {
     char** ped = (char**)(this_ + 0x958);
     if (!*ped) {
         *ped = FindPlayerPed_5397(-1);
-        ((CEntity_5397*)*ped)->Func_568e60((void**)ped);
+        ((CEntity*)*ped)->RegisterReference((void**)ped);
     }
     char** tgt = (char**)(this_ + 0x174 + B(0x59) * 0x238 + 0x21c);
     if (!*tgt) {
         *tgt = *ped;
-        ((CEntity_5397*)*tgt)->Func_568e60((void**)tgt);
+        ((CEntity*)*tgt)->RegisterReference((void**)tgt);
     }
     tgt = (char**)(this_ + 0x174 + (B(0x59) + 1) % 2 * 0x238 + 0x21c);
     if (!*tgt) {
         *tgt = *ped;
-        ((CEntity_5397*)*tgt)->Func_568e60((void**)tgt);
+        ((CEntity*)*tgt)->RegisterReference((void**)tgt);
     }
     Func_536010();
     gCamera_5397.Func_523440();

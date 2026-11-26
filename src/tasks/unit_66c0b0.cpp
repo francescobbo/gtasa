@@ -285,7 +285,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
         ped->m_moveSpeed[2] -= 0.1;
         if (!ped->field_568) {
             ped->field_568 = (int)veh;
-            veh->Func_568e60((void**)&ped->field_568);
+            veh->RegisterReference((void**)&ped->field_568);
         }
         return;
     }
@@ -665,7 +665,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::Vfunc7(void* p) {
     if (*veh)
         (*veh)->CleanUpOldReference((void**)veh);
     *veh = (CEntity*)field_10;
-    ((CEntity*)field_10)->Func_568e60((void**)veh);
+    ((CEntity*)field_10)->RegisterReference((void**)veh);
     ped->field_46c |= 0x100;
     float h = ped->field_558;
     ped->field_55c = h;
@@ -747,7 +747,7 @@ bool CTaskSimpleCarSetPedInAsDriver::Vfunc7(void* p) {
     if (*veh)
         (*veh)->CleanUpOldReference((void**)veh);
     *veh = (CEntity*)field_10;
-    ((CEntity*)field_10)->Func_568e60((void**)veh);
+    ((CEntity*)field_10)->RegisterReference((void**)veh);
     CPed* driver = *(CPed**)((char*)field_10 + 0x460);
     if (driver != ped && driver
         && !((CTaskManager_66c*)((char*)driver->m_intelligence + 4))->Func_6ad8f0(704)

@@ -149,12 +149,11 @@ CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(const char* anim, const char* b
 // 0x63a170
 int CTaskSimpleRunNamedAnim::GetTaskType() { return 401; }
 
-struct CEntityAnim_639 { void Func_542480(); };                       // 0x542480 UpdateRpHAnim
 CVector* Func_5b3260_639(CVector* out, CMatrix* m, CVector* v);       // 0x5b3260 rotation only
 // 0x63a1f0
 void CTaskSimpleRunNamedAnim::Func_63a1f0(void* p) {
     CPed* ped = (CPed*)p;
-    ((CEntityAnim_639*)ped)->Func_542480();
+    ((CEntity*)ped)->UpdateRpHAnim();
     *(unsigned*)((char*)ped + 0x1c) |= 0x800000;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector v;

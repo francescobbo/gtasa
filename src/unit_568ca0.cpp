@@ -136,7 +136,7 @@ static inline void PrunePool_568(CEntityPool_568* pool, int stride) {
 // registers ptr as a reference to this entity (not for plain buildings); when no node is free,
 // stale references of peds, vehicles and objects are pruned first
 // 0x568e60
-void CEntity::Func_568e60(void** ptr) {
+void CEntity::RegisterReference(void** ptr) {
     if (m_type == 1 && !(m_flags & 0x4400000) && !((unsigned char*)this)[0x2e])
         return;
     for (CReference* r = m_references; r; r = r->next)
@@ -691,7 +691,6 @@ extern CVector gStreamPos;     // 0xc09aac
 extern int gStreamFlags_c07784;       // 0xc07784
 void RequestModel_56b(int model, int flags); // 0x408b00
 // ---- render list setup (slice3 round 3); model info virtuals: +4 atomic info, +0x10 type, +0x14 time info
-struct CEntityVis_56a { bool Func_4071a0(); bool Func_73dda0(); }; // 0x4071a0 0x73dda0
 struct CVecMag_56a { float Magnitude(); };                         // 0x408600
 void Func_569780(CEntity* e, float d);   // 0x569780
 extern int gMirrorsOn;          // 0xce9500
@@ -770,7 +769,7 @@ int Func_56a060(CEntity* e, char* mi, float dist, bool timeOk) {
         }
         if (!(e->m_flags & 0x80))
             return 0;
-        if (!e->Func_544140() || ((CEntityVis_56a*)e)->Func_73dda0()) {
+        if (!e->Func_544140() || ((CEntity*)e)->Func_73dda0()) {
             if (!(*(unsigned short*)(mi + 0x12) & 1))
                 mi[0xc] = (char)0xff;
             *(unsigned short*)(mi + 0x12) &= 0xfffe;
@@ -809,7 +808,7 @@ int Func_56a060(CEntity* e, char* mi, float dist, bool timeOk) {
     }
     if (!(e->m_flags & 0x80))
         return 0;
-    if (!e->Func_544140() || ((CEntityVis_56a*)e)->Func_73dda0()) {
+    if (!e->Func_544140() || ((CEntity*)e)->Func_73dda0()) {
         if (!(*(unsigned short*)(mi + 0x12) & 1))
             mi[0xc] = (char)0xff;
         *(unsigned short*)(mi + 0x12) &= 0xfffe;
@@ -860,9 +859,9 @@ int Func_56a350(CEntity* e, float* dist) {
                 return 0;
             if (!(e->m_flags & 0x80) && (!gMirrorsOn || e->m_modelIndex != 0))
                 return 0;
-            if (!((CEntityVis_56a*)e)->Func_4071a0() && (e->m_typeStatus & 7) == 2)
+            if (!((CEntity*)e)->IsInCurrentArea() && (e->m_typeStatus & 7) == 2)
                 return 0;
-            if (!e->Func_544140() || ((CEntityVis_56a*)e)->Func_73dda0())
+            if (!e->Func_544140() || ((CEntity*)e)->Func_73dda0())
                 return 2;
             if (!(e->m_flags & 0x4000))
                 return 1;
@@ -886,7 +885,7 @@ int Func_56a350(CEntity* e, float* dist) {
             return 0;
         if (!(e->m_flags & 0x80) && (!gMirrorsOn || e->m_modelIndex != 0))
             return 0;
-        if (!e->Func_544140() || ((CEntityVis_56a*)e)->Func_73dda0())
+        if (!e->Func_544140() || ((CEntity*)e)->Func_73dda0())
             return 2;
         if (!(e->m_flags & 0x4000))
             return 1;
@@ -932,7 +931,7 @@ int Func_56a7b0(CEntity* e, float* dist) {
     } else if (MiType_56a(mi) == 6) {
         if (!e->Func_546c10())
             return 0;
-        if (((CEntityVis_56a*)e)->Func_73dda0())
+        if (((CEntity*)e)->Func_73dda0())
             return 0;
         return 1;
     }
@@ -1024,7 +1023,7 @@ void Func_56a9b0(int x, int y) {
                     bool req;
                     if (gStreamingLoaded[e->m_modelIndex * 0x14] == 1)
                         req = inView || !(g_c07783 && gNumRequests > 0);
-                    else if (!((CEntityVis_56a*)e)->Func_73dda0() && inView) {
+                    else if (!((CEntity*)e)->Func_73dda0() && inView) {
                         g_c07783 = 1;
                         req = true;
                     } else
@@ -1424,7 +1423,7 @@ void CUnk_56061a_2::Func_56c180() {
     default: return;
     }
     *obj = new CObject(model, true);
-    (*obj)->Func_568e60((void**)obj);
+    (*obj)->RegisterReference((void**)obj);
     (*obj)->SetPosnV((CVector*)((char*)this + 0x174));
     ((unsigned char*)*obj)[0x13c] = 5;
     (*obj)->Vfunc4(0);
@@ -1551,7 +1550,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
     c->attached = attached;
     c->type = type;
     if (attached)
-        attached->Func_568e60((void**)&c->attached);
+        attached->RegisterReference((void**)&c->attached);
     c->time = timed ? gTime_c0fd74_56d + timeOffset : 0;
     switch (c->type) {
     case 3: c->field_308 = 10.0f; c->segLength = 0.32258064f; break;
@@ -1634,7 +1633,7 @@ static inline bool IsHookModel_56d(int m) {
 // picks up `e` (the hook, at +0x314, goes to its top) and shortens the chain by the height gained
 static inline void Grab_56d(CChain_c09ae0* c, CEntity* e) {
     c->held = e;
-    e->Func_568e60((void**)&c->held);
+    e->RegisterReference((void**)&c->held);
     ((CPhysical*)c->held)->field_40 |= 0x80000000;
 }
 static inline void Shorten_56d(CChain_c09ae0* c, float rise) {
@@ -2447,7 +2446,7 @@ void Func_572980() {
     float veh = 0;
     if (FindPlayerVehicle_572(-1, false)) {
         gLastVehicle_c0c744 = FindPlayerVehicle_572(-1, false);
-        gLastVehicle_c0c744->Func_568e60((void**)&gLastVehicle_c0c744);
+        gLastVehicle_c0c744->RegisterReference((void**)&gLastVehicle_c0c744);
     }
     if (gLastVehicle_c0c744) {
         CEntity* e = gLastVehicle_c0c744;

@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Placeable.h"
 #include "RunningScript.h"
 extern int gScriptParams[32];          // 0xabb610
 extern char gScriptSpace[];            // 0xac12d0
@@ -502,7 +503,6 @@ void CRunningScript::UpdatePC(int target) {
 }
 
 float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
-struct CEntityB_469 { float GetDistanceFromCentreOfMassToBase(); }; // 0x546c30
 void  ClearSpaceForMissionEntity(const CVector* pos, void* e); // 0x48bfe0
 struct CPedGroup_469;
 CPedGroup_469* FindPedGroupOf(char* ped);                     // 0x6139f0
@@ -517,13 +517,13 @@ void CRunningScript::SetCharCoordinates(char* ped, CVector pos, bool a, bool b) 
     if (pos.z <= -100.0)
         pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
     if (veh) {
-        pos.z += ((CEntityB_469*)veh)->GetDistanceFromCentreOfMassToBase();
+        pos.z += ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase();
         (*(TeleportFn_469*)(*(char**)veh + 0x38))(veh, pos, 0);
         ClearSpaceForMissionEntity(&pos, veh);
         return;
     }
     if (b)
-        pos.z += ((CEntityB_469*)ped)->GetDistanceFromCentreOfMassToBase();
+        pos.z += ((CEntity*)ped)->GetDistanceFromCentreOfMassToBase();
     ClearSpaceForMissionEntity(&pos, ped);
     CPedGroup_469* g = FindPedGroupOf(ped);
     if (g && (char)((CPedGroupMembers_469*)((char*)g + 8))->Func_6120d0((int)ped) && a) {

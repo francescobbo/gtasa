@@ -142,7 +142,7 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
     r->field_18 = 0;
     r->entity = e;
     if (e && !(e->m_type == 1 && ((unsigned char*)e)[0x2e] == 0))
-        e->Func_568e60((void**)&r->entity);
+        e->RegisterReference((void**)&r->entity);
     if (pos)
         r->pos = *pos;
 }

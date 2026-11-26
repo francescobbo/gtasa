@@ -283,7 +283,6 @@ extern CPoolRaw_5a2* gVehiclePool; // 0xc018ac
 extern CPoolRaw_5a2* gObjectPool;  // 0xc018b4
 extern char* gModelInfos[];        // 0xb12818
 extern int gCurrArea;              // 0xbffbe4
-struct CEntityCol_5a2 { char* GetColModel(); }; // 0x545010
 int  GetActualPickupIndex(int handle);       // 0x4596a0
 struct CPickupPos_5a2 { CVector* GetPosn(CVector* out); }; // 0x458d50
 extern char gPickups[620][0x20];      // 0x9f02d8
@@ -319,7 +318,7 @@ void DrawBlipMarkers() {
             char* v = AtHandle_5a2(gVehiclePool, *(int*)(b + 4), 0xa18);
             if (!shown)
                 continue;
-            float h = *(float*)(((CEntityCol_5a2*)v)->GetColModel() + 0x14);
+            float h = *(float*)(((CEntity*)v)->GetColModel() + 0x14);
             CVector* p = EntPos_5a2(v);
             pos.x = p->x;
             pos.y = p->y;

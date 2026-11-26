@@ -137,10 +137,10 @@ void CUnk_61bb76::Func_61bc40(int list, CPed* ped) {
     }
     for (int i = 0; i < count; i++)
         if (sc->ents[i])
-            sc->ents[i]->Func_568e60((void**)&sc->ents[i]);
+            sc->ents[i]->RegisterReference((void**)&sc->ents[i]);
     if (sc->ents[0]) {
         sc->closest = sc->ents[0];
-        sc->ents[0]->Func_568e60((void**)&sc->closest);
+        sc->ents[0]->RegisterReference((void**)&sc->closest);
     }
 }
 
@@ -156,7 +156,7 @@ void CUnk_61bb76::Func_61c0a0(CPed* p) {
             (*slot)->CleanUpOldReference((void**)slot);
         *slot = (CEntity*)p->field_58c;
         if (*slot)
-            (*slot)->Func_568e60((void**)slot);
+            (*slot)->RegisterReference((void**)slot);
         return;
     }
     Func_61bc40(0, p);
@@ -1127,7 +1127,7 @@ void CUnk_c97e88::Func_61e970(int what, CPed* ped) {
     e->field_0 = what;
     e->entity = ped;
     e->field_4 = now;
-    ped->Func_568e60((void**)&e->entity);
+    ped->RegisterReference((void**)&e->entity);
     if (field_12c & 8)
         counts[what] = (times[what] >> 1) + now;
     else
@@ -1782,11 +1782,6 @@ extern int g_c0fd74_621;                  // 0xc0fd74: game time (ms)
 struct CUnk_6217d0 { void Construct(); }; // CPedIntelligence +0x18c sub-object
 // behavioural: a timer at now + random 0..3000 ms, the rest cleared
 // ---- collision events (0x620a50)
-struct CEntityView_620 {
-    float GetHeading();   // 0x444b40
-    char* GetColModel();  // 0x545010 bounding box min +0, max +0xc
-    int Func_468240();    // 0x468240
-};
 CVector operator/(const CVector& v, float f); // 0x4102e0
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
 CVector* Func_5b3320_620(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
@@ -1880,10 +1875,10 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
             if (ped->IsPlayer()) {
                 if (20.0f < imp)
                     imp = 20.0f;
-                float h = ((CEntityView_620*)e)->GetHeading();
-                char* col = ((CEntityView_620*)e)->GetColModel();
+                float h = ((CEntity*)e)->GetHeading();
+                char* col = ((CEntity*)e)->GetColModel();
                 CVector mn = *(CVector*)col;
-                CVector mx = *(CVector*)(((CEntityView_620*)e)->GetColModel() + 0xc);
+                CVector mx = *(CVector*)(((CEntity*)e)->GetColModel() + 0xc);
                 CVector sum;
                 sum.x = mn.x + mx.x;
                 sum.y = mn.y + mx.y;
@@ -2018,7 +2013,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
     case 4: { // an object
         bool moving = ped->field_46c & 1;
         float imp = d8;
-        if (moving && !((CEntityView_620*)e)->Func_468240()) {
+        if (moving && !((CEntity*)e)->Func_468240()) {
             float dot = *(float*)(pp + 0x554) * normal->y + normal->x * *(float*)(pp + 0x550);
             if (dot < 0.0f) {
                 float v = dot * *(float*)(pp + 0x8c) + imp;
@@ -2026,7 +2021,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
             }
         }
         float limit = ped->m_playerData ? g_9459c0 : g_9459c4;
-        if (limit < imp && !((CEntityView_620*)e)->Func_468240() && moving && e != *(CEntity**)(pp + 0x584)
+        if (limit < imp && !((CEntity*)e)->Func_468240() && moving && e != *(CEntity**)(pp + 0x584)
             && !(*(CEntity**)((char*)e + 0xfc) && e == *(CEntity**)((char*)e + 0xfc))) {
             imp = g_9459bc / limit * imp;
             float dir[2];

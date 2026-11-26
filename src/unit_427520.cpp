@@ -1559,7 +1559,6 @@ bool  IsBoatModel_434(int id);                       // 0x4cfad0
 void* VehicleNew(unsigned size);                 // 0x71d270
 struct CBoatCtor_434 { char* Ctor_6f3a90(int model, int createdBy); }; // 0x6f3a90
 char* CreateVehicleForModel_434(int model, int createdBy); // 0x422640
-struct CEntityB_434 { float GetDistanceFromCentreOfMassToBase(); }; // 0x546c30
 void  ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 void  Func_4314d0_434(char* v);                      // 0x4314d0
 void  WorldAdd_434(CEntity* e);                      // 0x57c410
@@ -1577,7 +1576,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
         v = m ? ((CBoatCtor_434*)m)->Ctor_6f3a90(model, 2) : 0;
         if (pos.z <= -100.0)
             pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
-        pos.z += ((CEntityB_434*)v)->GetDistanceFromCentreOfMassToBase();
+        pos.z += ((CEntity*)v)->GetDistanceFromCentreOfMassToBase();
         ((CPlaceable*)v)->SetPosn(pos.x, pos.y, pos.z);
         ClearSpaceForMissionEntity(&pos, (CEntity*)v);
         v[0x36] = v[0x36] & 7 | 0x20;
@@ -1599,7 +1598,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
     v = CreateVehicleForModel_434(model, 2);
     if (pos.z <= -100.0)
         pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
-    pos.z += ((CEntityB_434*)v)->GetDistanceFromCentreOfMassToBase();
+    pos.z += ((CEntity*)v)->GetDistanceFromCentreOfMassToBase();
     ((CPlaceable*)v)->SetPosn(pos.x, pos.y, pos.z);
     if (!missionCleanup) {
         int t = *(int*)(v + 0x590);
@@ -1929,7 +1928,7 @@ void SetCarCoordinates(char* veh, float x, float y, float z, int b, char addHeig
     if (z <= -100.0)
         z = FindGroundZFor2DCoord(x, y);
     if (addHeight)
-        z = ((CEntityB_434*)veh)->GetDistanceFromCentreOfMassToBase() + z;
+        z = ((CEntity*)veh)->GetDistanceFromCentreOfMassToBase() + z;
     typedef void(__thiscall * V4)(char*, int);
     (*(V4*)(*(char**)veh + 0x10))(veh, 0);
     gList_b08408.Remove(handle);
@@ -2123,7 +2122,7 @@ void Func_42ef00_434(char* other, char* vehicle, float* speed, float cruise) {
         vehicle[0x3db] |= 1;
         void** avoided = (void**)(vehicle + 0x420);
         *avoided = obstacle;
-        obstacle->Func_568e60(avoided);
+        obstacle->RegisterReference(avoided);
         if (time < 1.0 / cruise) {
             *speed = 0.0f;
         } else if (time < 3.0 / cruise) {

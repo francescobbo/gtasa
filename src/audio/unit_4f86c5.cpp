@@ -436,7 +436,7 @@ CAESoundT_4fb* CAESoundT_4fb::Assign_4fb520(CAESoundT_4fb* o) {
     *e = 0;
     if (*(void**)(s + 8)) {
         *e = *(void**)(s + 8);
-        ((CEntity*)*e)->Func_568e60(e);
+        ((CEntity*)*e)->RegisterReference(e);
     }
     return this;
 }
@@ -468,7 +468,7 @@ void CAESoundT_4fb::Func_4fb6d0(CEntity* e) {
     }
     if (e) {
         *r = e;
-        e->Func_568e60(r);
+        e->RegisterReference(r);
     }
 }
 

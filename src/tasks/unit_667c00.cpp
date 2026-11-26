@@ -165,7 +165,7 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
             ((CEntity*)*veh)->CleanUpOldReference((void**)veh);
         *veh = (CReferenced*)ped->field_58c;
         if (*veh)
-            ((CEntity*)*veh)->Func_568e60((void**)veh);
+            ((CEntity*)*veh)->RegisterReference((void**)veh);
     }
     if (!*veh || !(ped->field_46c & 0x100)) {
         ped->field_46c &= ~0x100;
@@ -348,7 +348,7 @@ void* CTaskComplexCarDrive::Vfunc8(void* p) {
             if (*veh)
                 ((CReferenced*)*veh)->RemoveReference((CReferenced**)veh);
             *veh = (CEntity*)ped->field_58c;
-            (*veh)->Func_568e60((void**)veh);
+            (*veh)->RegisterReference((void**)veh);
             return Func_667710(0x2c5, ped);
         }
         if (*(int*)((char*)this + 0x14) >= 0)
@@ -357,7 +357,7 @@ void* CTaskComplexCarDrive::Vfunc8(void* p) {
     case 0x340:
         if (ped->field_58c && (ped->field_46c & 0x100)) {
             *veh = (CEntity*)ped->field_58c;
-            (*veh)->Func_568e60((void**)veh);
+            (*veh)->RegisterReference((void**)veh);
             return Func_667710(0x2c5, ped);
         }
         return Vfunc12(p);
@@ -384,7 +384,7 @@ void* CTaskComplexCarDrive::Vfunc9(void* p) {
         CEntity* in = (CEntity*)ped->field_58c;
         if (in && (ped->field_46c & 0x100)) {
             *veh = in;
-            in->Func_568e60((void**)veh);
+            in->RegisterReference((void**)veh);
             return Func_667710(0x2c5, ped);
         }
         if (!asDriver)
@@ -422,7 +422,7 @@ void* CTaskComplexCarDrive::Vfunc10(void* p) {
         if (t == 0x396 && ped->field_58c && (ped->field_46c & 0x100)) {
             CEntity** veh = (CEntity**)((char*)this + 0xc);
             *veh = (CEntity*)ped->field_58c;
-            (*veh)->Func_568e60((void**)veh);
+            (*veh)->RegisterReference((void**)veh);
             return Func_667710(0x2c5, ped);
         }
     }

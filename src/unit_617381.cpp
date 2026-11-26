@@ -455,7 +455,7 @@ void CPedGroupMembership::PromoteFollower() {
     CPed* p = members[i];
     RemoveMember(i);
     leader = p;
-    p->Func_568e60((void**)&leader);
+    p->RegisterReference((void**)&leader);
     if (this != &gPedGroups[0].membership && p) {
         // sic: a search of group 0's followers whose result is not used
         for (CPed** q = gPedGroups[0].membership.members; q < gPedGroups[0].membership.members + 7; q++)

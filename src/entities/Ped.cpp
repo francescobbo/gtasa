@@ -163,12 +163,12 @@ int CPed::Vfunc22(int a0, int a1) {
             unsigned char t2 = e->m_typeStatus & 7;
             if (!standing && (t2 == 2 || t2 == 4)) {
                 field_568 = (int)e;
-                e->Func_568e60((void**)&field_568);
+                e->RegisterReference((void**)&field_568);
                 CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 CVector off = {lp[0] - ep->x, lp[1] - ep->y, lp[2] - ep->z};
                 field_584 = (int)e;
                 *(CVector*)(self + 0x56c) = off;
-                e->Func_568e60((void**)&field_584);
+                e->RegisterReference((void**)&field_584);
                 if ((e->m_typeStatus & 7) == 2 && *(int*)((char*)e + 0x590) == 5)
                     field_470 |= 2;
                 else
@@ -177,7 +177,7 @@ int CPed::Vfunc22(int a0, int a1) {
                     field_12c = ((CPhysical*)field_568)->field_12c;
             } else {
                 field_584 = (int)e;
-                e->Func_568e60((void**)&field_584);
+                e->RegisterReference((void**)&field_584);
                 field_470 &= 0xffffff7d;
             }
             unsigned char t3 = e->m_typeStatus & 7;
