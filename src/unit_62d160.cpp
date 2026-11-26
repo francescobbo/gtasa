@@ -2114,7 +2114,7 @@ void Func_632470(CEntity* obj);            // 0x632470 the object turned back in
 void Func_633c40(CEntity* e, CVector* player) {
     CObject* obj = (CObject*)e;
     char* b = (char*)e;
-    if (!obj->Func_5b6000())
+    if (!obj->CanBeDeleted())
         return;
     CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
     CVector d;

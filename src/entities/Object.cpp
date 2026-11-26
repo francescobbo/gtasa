@@ -46,7 +46,7 @@ void CObject::CreateRwObject() { CPhysical::CreateRwObject(); }
 
 #include <math.h>
 // 0x5b6000
-bool CObject::Func_5b6000() {
+bool CObject::CanBeDeleted() {
     switch (m_objectType) {
     case 1:
     case 3:

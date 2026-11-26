@@ -54,7 +54,6 @@ void Func_6c7bc0(CTask* t, char* a, char* b);          // 0x6c7bc0
 class CUnk_6c7ba2;
 CUnk_6c7ba2* Func_6c7bf0(int a0, CUnk_6c7ba2* p1, CUnk_6c7ba2* p2); // 0x6c7bf0 clears both flags
 struct CModelInfo2d_638 { char* Get2dEffect(int i); }; // 0x4cec80
-struct CObject_638 { bool Func_5b8cf0(); };             // 0x5b8cf0
 
 class CUnk_638000 { // placeholder: class unknown (row 0x638000)
 public:
@@ -278,7 +277,7 @@ void Func_6391f0() {
             if (PoolIsFree(pool, i))
                 continue;
             CEntity* o = (CEntity*)&pool->objects[i];
-            if (!o || !(o->m_matrix->at.z > 0.95f) || !((CObject_638*)o)->Func_5b8cf0())
+            if (!o || !(o->m_matrix->at.z > 0.95f) || !((CObject*)o)->Func_5b8cf0())
                 continue;
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
             CVector tmp;

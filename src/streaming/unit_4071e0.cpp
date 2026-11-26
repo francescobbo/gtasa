@@ -1215,9 +1215,6 @@ struct CModelInfoS_40a {
     void ClearTexDictionary();               // 0x4ceb60
     void SetTexDictionary(const char* name); // 0x4ceb30
 };
-struct CObjectS_40a {
-    bool CanBeDeleted();                     // 0x5b6000
-};
 struct CObjectV_40a {
     virtual void DeletingDtor(unsigned flags);
 };
@@ -1291,7 +1288,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
                 break;
             char* o = gObjectPool_40a->objects + i * 0x19c;
             if (!(gObjectPool_40a->flags[i] & 0x80) && o && *(short*)(o + 0x22) == id
-                && ((CObjectS_40a*)o)->CanBeDeleted()) {
+                && ((CObject*)o)->CanBeDeleted()) {
                 WorldRemove(o);
                 RemoveReferencesToDeletedObject(o);
                 ((CObjectV_40a*)o)->DeletingDtor(1);

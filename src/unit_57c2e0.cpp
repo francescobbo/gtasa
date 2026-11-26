@@ -919,7 +919,6 @@ void Func_6cc840(); // 0x6cc840
 void Func_624f50(); // 0x624f50
 void ProcessPedGroups(); // 0x6184a0
 struct CPhysical_581 { void Func_553dd0(); }; // 0x553dd0
-struct CObject_581 { void Func_5b9b90(); };   // 0x5b9b90
 struct CPedIntel_581 { void Func_61dcd0(); }; // 0x61dcd0 (the ped's +0x47c)
 struct CPlayerInfo_581 { void Func_5626e0(int i); char b[0x190]; }; // 0x5626e0
 struct CObj_bffc28_581 {
@@ -1020,7 +1019,7 @@ void Func_581770() {
     }
     g_c100b6 = 0;
     for (n = gObjectList_581; n;) {
-        CObject_581* o = (CObject_581*)n->item;
+        CObject* o = (CObject*)n->item;
         n = n->next;
         o->Func_5b9b90();
     }

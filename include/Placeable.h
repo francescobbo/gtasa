@@ -300,7 +300,7 @@ public:
     CObject(CDummyObject* d);        // 0x5b8fb0 from a dummy: its model, matrix or rw object
     static void* operator new(unsigned int size); // 0x5b90b0 a slot of the object pool (0xc018b4)
     static void operator delete(void* p);         // 0x5b9120 back to the object pool
-    bool Func_5b6000();              // 0x5b6000 false for object types 2, 4, 5, 6
+    bool CanBeDeleted();              // 0x5b6000 false for object types 2, 4, 5, 6
     void Func_5b6040(CEntity* e);    // 0x5b6040 field_170 = e, registered as a reference to e
     void Func_5b6740();              // 0x5b6740 the ctors' common init
     bool Func_5b8cf0();              // 0x5b8cf0
