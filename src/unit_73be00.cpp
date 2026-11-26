@@ -403,7 +403,6 @@ struct CEntityOcc_73d {
     char pad_18[0xa];
     short modelIndex;                  // +0x22
 };
-struct CSimpleTransformOcc_73d { void UpdateMatrix(CMatrix* m); }; // 0x5600f0
 static bool CornerHidden_73d(CActiveOccluder_73b* o, CVector* p) {
     CVector s;
     return ToScreen_73bbd0(p, &s) && o->ScreenPointInside(s.x, s.y, 0.0f) &&
@@ -435,7 +434,7 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         CVector q;
         if (!matrix) {
             AllocateMatrix();
-            ((CSimpleTransformOcc_73d*)transform)->UpdateMatrix(matrix);
+            ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
         }
         Func_5b3320(&p, matrix, (CVector*)box);
         if (!CornerHidden_73d(o, &p))
@@ -443,7 +442,7 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         box = *(float**)(gModelInfos[modelIndex] + 0x14);
         if (!matrix) {
             AllocateMatrix();
-            ((CSimpleTransformOcc_73d*)transform)->UpdateMatrix(matrix);
+            ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
         }
         p = *Func_5b3320(&q, matrix, (CVector*)(box + 3));
         if (vis || !CornerHidden_73d(o, &p))
@@ -452,7 +451,7 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         CVector k1; k1.x = box[0]; k1.y = box[4]; k1.z = box[5];
         if (!matrix) {
             AllocateMatrix();
-            ((CSimpleTransformOcc_73d*)transform)->UpdateMatrix(matrix);
+            ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
         }
         p = *Func_5b3320(&q, matrix, &k1);
         if (vis || !CornerHidden_73d(o, &p))
@@ -461,7 +460,7 @@ bool CEntityOcc_73d::IsHidden_73dda0() {
         CVector k2; k2.x = box[3]; k2.y = box[1]; k2.z = box[2];
         if (!matrix) {
             AllocateMatrix();
-            ((CSimpleTransformOcc_73d*)transform)->UpdateMatrix(matrix);
+            ((CSimpleTransform*)transform)->UpdateMatrix(matrix);
         }
         p = *Func_5b3320(&q, matrix, &k2);
         if (vis || !CornerHidden_73d(o, &p))
