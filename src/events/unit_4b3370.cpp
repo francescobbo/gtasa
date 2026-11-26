@@ -1,4 +1,5 @@
 #include <math.h>
+#include "Placeable.h"
 #include <stdlib.h>
 // CEvent unit (units.txt row 0x4b3370-0x4b9905): the AI event classes (RTTI names).
 // Trivial virtual overrides, ctors and dtors; slot names are placeholders (see include/Event.h).
@@ -16,10 +17,6 @@ struct CModelInfo_4b3 {
 };
 extern CModelInfo_4b3* gModelInfos_4b3[20000]; // 0xb12818
 int Func_4b36b0(); // 0x4b36b0
-struct CPed_4b3 {
-    bool Func_5fbea0(); // 0x5fbea0 (checked before a ped reacts: alive?)
-    bool Func_5fb9a0(); // 0x5fb9a0
-};
 struct CTaskMgr_4b3 { // intelligence + 0x4
     CTask* GetActiveTask();              // 0x6ad8d0
     CTask* FindActiveTaskByType(int t);  // 0x6ad8f0
@@ -67,7 +64,7 @@ CVector* Func_5b3320_4b3(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 extern const int g_8b764c; // 0x8b764c
 #define INTEL(p) ((CIntel_4b3*)*(char**)((char*)(p) + 0x47c))
 #define TASKMGR(p) (&INTEL(p)->taskMgr)
-#define ALIVE(p) (((CPed_4b3*)(p))->Func_5fbea0())
+#define ALIVE(p) (((CPed*)(p))->Func_5fbea0())
 extern float g_d0d074; // 0xd0d074
 char Func_4c5610(CEvent*); // 0x4c5610
 class CUnk_4ba135;
@@ -452,14 +449,14 @@ CEventObjectCollision::~CEventObjectCollision() { if (field_14) field_14->Remove
 
 // 0x4b4630
 bool CEventObjectCollision::Vfunc5(void* p) {
-    CPed_4b3* ped = (CPed_4b3*)p;
+    CPed* ped = (CPed*)p;
     if (*(void**)((char*)ped + 0xfc))
         return false;
     if (!field_14)
         return false;
     if (((unsigned char*)field_14)[0x40] & 0x20)
         return false;
-    return !ped->Func_5fb9a0() && ped->Func_5fbea0();
+    return !ped->IsPlayer() && ped->Func_5fbea0();
 }
 
 // 0x4b4680
@@ -556,9 +553,9 @@ extern double gBuildingCollisionFacingLimit_8a4798; // 0x8a4798
 
 // 0x4b4870
 bool CEventBuildingCollision::Vfunc5(void* p) {
-    CPed_4b3* ped = (CPed_4b3*)p;
+    CPed* ped = (CPed*)p;
     char* bytes = (char*)p;
-    if (ped->Func_5fb9a0() || !ped->Func_5fbea0() || *(short*)(pad_c + 2) == 1)
+    if (ped->IsPlayer() || !ped->Func_5fbea0() || *(short*)(pad_c + 2) == 1)
         return false;
     if (!(field_18[2] <= g_8b7608) &&
         !(*(unsigned*)((char*)field_14 + 0x1c) & 0x400000))
@@ -964,7 +961,7 @@ CEventChatPartner::~CEventChatPartner() { if (field_10) field_10->RemoveReferenc
 
 // 0x4b6630
 bool CEventChatPartner::Vfunc5(void* ped) {
-    if (static_cast<CPed_4b3*>(ped)->Func_5fbea0() && field_10)
+    if (static_cast<CPed*>(ped)->Func_5fbea0() && field_10)
         return true;
     return false;
 }
@@ -1001,7 +998,7 @@ static CTask* FindMatchingPedTask_4b67(void* ped) {
 
 // 0x4b6770
 bool CEventSexyPed::Vfunc5(void* ped) {
-    if (!((CPed_4b3*)ped)->Func_5fbea0() || !field_14 || !((CPed_4b3*)field_14)->Func_5fbea0())
+    if (!((CPed*)ped)->Func_5fbea0() || !field_14 || !((CPed*)field_14)->Func_5fbea0())
         return false;
     if (gObj_ca21e0_4b3.Func_635f30(ped) && gObj_ca21e0_4b3.Func_635f70(ped) == field_14)
         return false;
@@ -1177,9 +1174,9 @@ bool CEventAcquaintancePed::TakesPriorityOver(CEvent* other) {
         int otherPriority = other->GetEventPriority();
         return otherPriority <= GetEventPriority();
     }
-    bool mineIsPlayer = field_14 && ((CPed_4b3*)field_14)->Func_5fb9a0();
+    bool mineIsPlayer = field_14 && ((CPed*)field_14)->IsPlayer();
     CReferenced* otherPed = ((CEventAcquaintancePed*)other)->field_14;
-    bool theirsIsPlayer = otherPed && ((CPed_4b3*)otherPed)->Func_5fb9a0();
+    bool theirsIsPlayer = otherPed && ((CPed*)otherPed)->IsPlayer();
     return mineIsPlayer && !theirsIsPlayer;
 }
 
@@ -1193,7 +1190,7 @@ bool CEventAcquaintancePed::Vfunc6(void* group) {
     if ((GetEventType() == 0x27 || GetEventType() == 0x26) && field_14 == *(CReferenced**)group)
         return false;
     if (GetEventType() == 0x27 || GetEventType() == 0x26) {
-        if (m->Func_6120b0() && ((CPed_4b3*)m->Func_6120b0())->Func_5fb9a0())
+        if (m->Func_6120b0() && ((CPed*)m->Func_6120b0())->IsPlayer())
             return false;
         int idx = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
         if (gPedGroups[idx].membership.IsMember(field_14))
@@ -1546,8 +1543,8 @@ CEventCopCarBeingStolen::~CEventCopCarBeingStolen() { if (field_c) field_c->Remo
 
 // 0x4b9180
 bool CEventCopCarBeingStolen::Vfunc5(void* ped) {
-    if (!field_c || !field_10 || !((CPed_4b3*)field_c)->Func_5fbea0() ||
-        !((CPed_4b3*)ped)->Func_5fbea0())
+    if (!field_c || !field_10 || !((CPed*)field_c)->Func_5fbea0() ||
+        !((CPed*)ped)->Func_5fbea0())
         return false;
     char* p = (char*)ped;
     return *(int*)(p + 0x598) == 6 && *(CReferenced**)(p + 0x58c) == field_10 &&
@@ -1728,7 +1725,7 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
             char* wanted = playerData ? *(char**)playerData : 0;
             if (*(int*)(wanted + 0x2c))
                 continue;
-        } else if (((CPed_4b3*)ped)->Func_5fb9a0()) {
+        } else if (((CPed*)ped)->IsPlayer()) {
             int otherAcquaintances = ((CPedAcquaintances_4ba*)(other + 0x4e0))->GetAcquaintances(0);
             if (!(GetPedTypeBit(*(int*)((char*)ped + 0x598)) & otherAcquaintances))
                 continue;
@@ -1819,7 +1816,7 @@ bool Func_4bacc0(void* building) {
 // 0x4bc4e0
 bool CEventPotentialWalkIntoObject::Vfunc5(void* ped) {
     char* object = (char*)field_14;
-    if (((CPed_4b3*)ped)->Func_5fb9a0() || !((CPed_4b3*)ped)->Func_5fbea0() || !object ||
+    if (((CPed*)ped)->IsPlayer() || !((CPed*)ped)->Func_5fbea0() || !object ||
         moveState == 1 || *(void**)((char*)ped + 0xfc) || *(void**)(object + 0xfc) == ped ||
         (object[0x40] & 0x20))
         return false;
@@ -1838,7 +1835,7 @@ bool CEventPotentialWalkIntoObject::Vfunc5(void* ped) {
 
 // 0x4bcf60
 bool CEventSoundQuiet::Vfunc5(void* ped) {
-    if (((CPed_4b3*)ped)->Func_5fb9a0() || !ALIVE(ped) || !Vfunc10())
+    if (((CPed*)ped)->IsPlayer() || !ALIVE(ped) || !Vfunc10())
         return false;
     CMatrix* m = *(CMatrix**)((char*)ped + 0x14);
     float level = Func_4ba280(0, m ? &m->pos : (CVector*)((char*)ped + 4));
@@ -1902,7 +1899,7 @@ void CEventEditableResponse::Func_4bd620(void* group) {
     int type = GetEventType();
     CMembership_4b3* m = (CMembership_4b3*)((char*)group + 8);
     void* p = m->Func_6120b0();
-    if (p && ((CPed_4b3*)p)->Func_5fb9a0())
+    if (p && ((CPed*)p)->IsPlayer())
         p = 0;
     for (int i = 0; !p && i < 7; i++)
         p = m->Func_6120c0(i);
@@ -1911,7 +1908,7 @@ void CEventEditableResponse::Func_4bd620(void* group) {
         field_e = GetDecisionMakers()->Func_6234f0(group, type, rel, IN_VEHICLE(p), 0x4b0, 0x6a4, 0x12c, -1);
     } else
         field_e = 200;
-    if (field_e == 200 && m->Func_6120b0() && ((CPed_4b3*)m->Func_6120b0())->Func_5fb9a0()) {
+    if (field_e == 200 && m->Func_6120b0() && ((CPed*)m->Func_6120b0())->IsPlayer()) {
         p = m->Func_6120b0();
         int rel = Func_4c0da0(this, p);
         field_e = GetDecisionMakers()->Func_6234f0(group, type, rel, IN_VEHICLE(p), 0x4b0, 0x6a4, 0x12c, -1);
@@ -2126,7 +2123,7 @@ int Func_4c0da0(CEvent* e, void* ped) {
         return 3;
     if (intel->Func_61dfb0(src))
         return 2;
-    if (((CPed_4b3*)src)->Func_5fb9a0())
+    if (((CPed*)src)->IsPlayer())
         return 1;
     return 0;
 }

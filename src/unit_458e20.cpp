@@ -108,7 +108,6 @@ int  Func_458ee0_4590(int model);            // 0x458ee0
 char Func_76dd30_4590(int a);   // 0x76dd30
 char* FindPlayerPed_4590(int player); // 0x560ee0
 char* GetWeaponInfo_4590(int type, int skill);     // 0x7771e0
-struct CPed_4590 { void GiveWeapon(int type, int ammo); }; // 0x5fb2f0 (name ours)
 extern unsigned short gDefaultAmmo_914878[];       // 0x914878
 struct CFrontEndAudio_4590 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
 extern CFrontEndAudio_4590 gAudio_4590;            // 0x93c998
@@ -121,11 +120,11 @@ void CPickup_459::Func_459000(CEntity* ped) {
     if (type == 1 || (slot != 3 && slot != 4 && slot != 5))
         return;
     if (ammo)
-        ((CPed_4590*)ped)->GiveWeapon(w, ammo);
+        ((CPed*)ped)->Func_5fb2f0(w, ammo);
     else {
         if (flags & 2)
             goto done;
-        ((CPed_4590*)ped)->GiveWeapon(w, gDefaultAmmo_914878[w]);
+        ((CPed*)ped)->Func_5fb2f0(w, gDefaultAmmo_914878[w]);
     }
     gAudio_4590.Func_512f80(6, 0.0f, 1.0f);
 done:

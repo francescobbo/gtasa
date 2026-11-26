@@ -1004,7 +1004,6 @@ struct CVehicle_431 {
     CVector* GetForward(CVector* out);    // 0x41dbf0
     void  Func_70c480(int a);             // 0x70c480
 };
-struct CPed_431 { int Func_41cd20(); };   // 0x41cd20
 struct CVehicleModelInfo_431 {
     void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int a); // 0x4d2800
     void Func_422310();                   // 0x422310
@@ -1512,7 +1511,7 @@ void GenerateOneRandomCar_431fb0() {
         st = (st & 7) | 0x18;
         v[0x3b9] = 6;
     }
-    if (!boat && type != 0xd && !((CPed_431*)FindPlayerPed(-1))->Func_41cd20()
+    if (!boat && type != 0xd && !((CPed*)FindPlayerPed(-1))->GetWantedLevel()
         && (g_9e0c77_431 || !(0.0f < g_9e0bfc)) && !gangZone && Func_42e0f0_431(v, type, *(unsigned*)&nodeA)) {
         if (IsPlayerInSpecialArea())
             g_9e0bfc = RandomFloat(240.0f, 480.0f);

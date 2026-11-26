@@ -2439,7 +2439,6 @@ struct CPad_530 {
     short Func_550650();         // 0x550650
     short Func_550700();         // 0x550700
 };
-struct CPed_530 { bool Func_5fb9a0(); }; // 0x5fb9a0
 struct CCam_530 {
     void Func_530790(CVector* target, float a2, float a3, float a4, bool a5);
     void Func_516200(); // 0x516200
@@ -2526,7 +2525,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
     char* ped = *(char**)(this_ + 0x21c);
     if ((ped[0x36] & 7) != 3)
         return;
-    if (!((CPed_530*)ped)->Func_5fb9a0())
+    if (!((CPed*)ped)->IsPlayer())
         return;
     CPad_530* pad = (CPad_530*)GetPad_530(0);
     if (*(int*)(ped + 0x598) == 1)

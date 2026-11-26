@@ -471,6 +471,7 @@ public:
     bool Func_6261a0(); // 0x6261a0  (from unit_59f8b0.cpp)
     void Func_60bcd0(int a, unsigned char b, unsigned char c, unsigned char d); // 0x60bcd0  (from unit_47a1b1.cpp)
     void Func_602690(int a); // 0x602690  (from unit_47a1b1.cpp)
+    void Func_628900(); // 0x628900  (from unit_5483f0.cpp)
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138
     CAEPedSpeechAudioEntity m_speechAudio; // +0x294

@@ -1,4 +1,5 @@
 #include "Rect.h"
+#include "Placeable.h"
 #include "Unk_548b80.h"
 // Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
 #include <math.h>
@@ -1842,7 +1843,6 @@ extern short g_b02d9c;  // 0xb02d9c (a count; word accesses, 0x54e1b1)
 extern char g_abaa48;   // 0xabaa48
 char* GetPad_54e(int i);            // 0x550530
 char* FindPlayerPed_54e(int player); // 0x560ee0
-struct CPed_54e { void Func_628900(); }; // 0x628900
 // the effects drawn after the scene
 // 0x54e510
 void Func_54e510() {
@@ -1866,7 +1866,7 @@ void Func_54e510() {
     }
     RenderWeaponEffects();
     if (g_abaa48 != 1 && !*(short*)(GetPad_54e(0) + 0x10e))
-        ((CPed_54e*)FindPlayerPed_54e(-1))->Func_628900();
+        ((CPed*)FindPlayerPed_54e(-1))->Func_628900();
     Func_7531a0();
     Func_45e5a0();
     RenderFogEffect_73f370();

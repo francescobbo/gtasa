@@ -84,6 +84,23 @@ def methods(lines, a, b):
     return out
 
 
+def reachable(header, defs):
+    """Names of the classes/structs/typedefs defined in header and the project headers it includes."""
+    seen, todo = set(), [header]
+    while todo:
+        h = todo.pop()
+        if h in seen or not os.path.exists(h):
+            continue
+        seen.add(h)
+        for inc in re.findall(r'^\s*#\s*include\s*"([^"]+)"', open(h, encoding="latin-1").read(), re.M):
+            todo += [os.path.join(os.path.dirname(h), inc), os.path.join(ROOT, "include", inc)]
+    names = {n for n, ps in defs.items() if ps & seen}
+    for h in seen:
+        names |= set(re.findall(r"typedef\s[^;]*?(\w+)\s*;", open(h, encoding="latin-1").read()))
+        names |= set(re.findall(r"^\s*(?:class|struct|union|enum)\s+(\w+)\s*;", open(h, encoding="latin-1").read(), re.M))
+    return names
+
+
 def width(t):
     k = layouts.kind(t)
     return (k, int(k[-1])) if k else (None, None)
@@ -118,15 +135,18 @@ def main():
         blocks.append("LOCAL has inline bodies or nested types")
     lsize, lfields = layout_of(local, lf)
     tsize, tfields = target_layout(target, tf)
-    shared = set(defs) - {p for p in ()}
-    shared = {n for n, ps in defs.items() if any("/include/" in p for p in ps)}
+    shared = reachable(tf, defs)  # types the target header itself can see
 
     renames, adds, inserts = [], [], []  # (old, new) | (decl line) | (pad name, new field text, offset, width)
     lm, tm = methods(llines, la, lb), methods(tlines, ta, tb)
     for addr, (name, _, text, _) in sorted(lm.items()):
         if addr in tm:
-            tname, _, _, virt = tm[addr]
-            if virt:
+            tname, _, ttext, virt = tm[addr]
+            sig = lambda d: re.sub(r"\b[ap]\d+\b|\s+|\bvirtual\b", "", re.sub(r"[~\w]+\s*\(", "(", d.split("//")[0], 1))
+            if sig(text) != sig(ttext):
+                blocks.append(f"{name} ({addr:#x}): `{text.split('//')[0].strip()}` vs {target}'s "
+                              f"`{ttext.split('//')[0].strip()}`: which one does the original's code show?")
+            elif virt:
                 blocks.append(f"{name} ({addr:#x}) is virtual in {target}: the call would become a virtual call")
             elif tname != name:
                 renames.append((name, tname))
@@ -215,7 +235,9 @@ def main():
         llines = llines[:la] + llines[lb + 1:]
         text = re.sub(r"(?<![\w$])%s(?![\w$])" % re.escape(local), target, "\n".join(llines))
         inc = os.path.relpath(tf, os.path.join(ROOT, "include"))
-        if not re.search(r'#\s*include\s*"%s"' % re.escape(inc), text):
+        have = re.search(r'#\s*include\s*"%s"' % re.escape(inc), text)
+        use = re.search(r"(?<![\w$])%s(?![\w$])" % re.escape(target), text)
+        if not have or (use and have.start() > use.start()):  # it must come before the first use
             incs = list(re.finditer(r'^#\s*include\s*["<].*$', text, re.M))
             at = incs[0].end() if incs else 0  # the first: big units include more further down
             text = text[:at] + ("\n" if at else "") + f'#include "{inc}"' + ("" if at else "\n") + text[at:]

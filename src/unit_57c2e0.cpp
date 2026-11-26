@@ -491,7 +491,6 @@ struct CEntityV_57f {
     virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
     virtual void Vfunc14(CVector pos, bool b);
 };
-struct CPedP_57f { bool Func_5fb9a0(); }; // 0x5fb9a0
 void RemovePed_62e8f0(char* ped); // 0x62e8f0
 // peds that fell below z = -100: 0x62e8f0 for a ped with +0x484 == 1 unless 0x5fb9a0, else put on
 // the nearest node (2 above it; z -95 when there is none) and stopped
@@ -508,7 +507,7 @@ void Func_57ef90() {
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         if (!(p->z < -100.0))
             continue;
-        if (((char*)e)[0x484] == 1 && !((CPedP_57f*)e)->Func_5fb9a0()) {
+        if (((char*)e)[0x484] == 1 && !((CPed*)e)->IsPlayer()) {
             RemovePed_62e8f0((char*)e);
             continue;
         }
@@ -549,7 +548,7 @@ void Func_57f140() {
         if (!(p->z < -100.0))
             continue;
         if (b[0x4a4] == 2 && !(*(unsigned*)(b + 0x40) & 0x20000000) || e == FindPlayerVehicle_560da0(-1, 0)
-            || *(char**)(b + 0x460) && ((CPedP_57f*)*(char**)(b + 0x460))->Func_5fb9a0()) {
+            || *(char**)(b + 0x460) && ((CPed*)*(char**)(b + 0x460))->IsPlayer()) {
             p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             CNodeRef_57f a = gPaths.Func_453020(*p, 0, 999999.88f, 0, 0, 0, 0, 0);
             CVector v;
