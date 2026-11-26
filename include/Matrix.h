@@ -19,7 +19,7 @@ public:
     void SetTranslate(float x, float y, float z); // 0x5b1390 identity rotation plus translation
     void SetTranslateOnly(float x, float y, float z); // 0x5b13d0 translation only
     void Func_5b1db0();                        // 0x5b1db0 rows back from the attached rw matrix
-    void Func_5b1e00();                        // 0x5b1e00 0x5b11d0 into the attached rw matrix, if any
+    void UpdateRW();                        // 0x5b1e00 0x5b11d0 into the attached rw matrix, if any
     void SetRotateX(float a);                  // 0x5b1f60 (translation cleared)
     void SetRotateY(float a);                  // 0x5b1fd0 (translation cleared)
     void SetRotateZOnly(float heading);        // 0x5b1f00 (translation kept)
@@ -32,7 +32,7 @@ public:
     void Func_5b14e0(float a);                 // 0x5b14e0 rotate about Y, including translation
     void Func_5b16b0(float x, float y, float z); // 0x5b16b0 rotated by the angles x, y, z (sin / cos of each)
     void Func_5b13f0(float a);                 // 0x5b13f0 rotated by the angle a (sin / cos, multiplied in)
-    void Func_5b15d0(float a);                 // 0x5b15d0 a rotation about another axis, likewise
+    void RotateZ(float a);                 // 0x5b15d0 a rotation about another axis, likewise
     void Func_4105d0(CMatrix* m);              // 0x4105d0 this = this * m (through a temporary)
     void Func_5b1130();                        // 0x5b1130 the dtor's body (frees an owned attached rw matrix), called by hand on locals built with Func_5b2440
     void ScaleRotation_45db80(float s);        // 0x45db80 right, up, at scaled by s (unit_458e20.cpp)

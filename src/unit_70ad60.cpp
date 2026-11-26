@@ -2150,7 +2150,7 @@ void CVehicle::UpdateComponentTilt(void* frame, float heightA, float heightB, CV
     matrix.pos.x += position.x;
     matrix.pos.y += position.y;
     matrix.pos.z += position.z;
-    matrix.Func_5b1e00();
+    matrix.UpdateRW();
     matrix.Func_5b1130();
 }
 

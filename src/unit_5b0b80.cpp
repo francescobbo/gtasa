@@ -321,7 +321,7 @@ void CMatrix::Func_5b14e0(float a) {
 
 // every row (translation included) rotated by a about z
 // 0x5b15d0
-void CMatrix::Func_5b15d0(float a) {
+void CMatrix::RotateZ(float a) {
     float c = (float)cos(a);
     float s = (float)sin(a);
     float rx = right.x * c - s * right.y, ry = right.x * s + right.y * c;
@@ -479,7 +479,7 @@ void CMatrix::Func_5b1db0() {
 
 // the attached rw matrix from the rows (when there is one)
 // 0x5b1e00
-void CMatrix::Func_5b1e00() {
+void CMatrix::UpdateRW() {
     if (m_attached)
         UpdateRwMatrix(m_attached);
 }

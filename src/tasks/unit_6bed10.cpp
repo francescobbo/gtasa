@@ -723,7 +723,7 @@ bool CTaskSimpleHoldEntity::Vfunc8(void* p) {
         char mbuf[0x48];
         CMatrix* m = (CMatrix*)mbuf;
         m->Func_5b2440(ped->m_matrix);
-        m->Func_5b15d0(*(float*)&pad_1a[2]);
+        m->RotateZ(*(float*)&pad_1a[2]);
         CEntity* h = field_8;
         if (!h->m_matrix) {
             h->AllocateMatrix();

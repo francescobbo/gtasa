@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Matrix.h"
 #include <string.h>
 #include <stdio.h>
 #include "Placeable.h"
@@ -935,7 +936,6 @@ struct CPedInit_630 {
     void* Func_5fa300(int type, int model);   // 0x5fa300 (emergency ped ctor)
 };
 char* PedPoolNew(unsigned size);           // 0x600990 CPed::operator new (a ped pool slot)
-struct CMatrixRot_630 { void SetRotateXYZ(float x, float y, float z); }; // 0x5b20b0
 struct CTaskInit_630 {
     void* Func_465600(int moveState, unsigned char dir);            // 0x465600 CTaskComplexWanderCop (0x50)
     void* Func_651550(int time, bool a, bool b, float r);           // 0x651550 CTaskSimpleStandStill (0x20)
@@ -1118,7 +1118,7 @@ placed:
         }
         if (ped->m_matrix) {
             CVector t = ped->m_matrix->pos;
-            ((CMatrixRot_630*)ped->m_matrix)->SetRotateXYZ(0.0f, 0.0f, 0.0f);
+            ((CMatrix*)ped->m_matrix)->SetRotateXYZ(0.0f, 0.0f, 0.0f);
             ped->m_matrix->pos.x = t.x + ped->m_matrix->pos.x;
             ped->m_matrix->pos.y = ped->m_matrix->pos.y + t.y;
             ped->m_matrix->pos.z = ped->m_matrix->pos.z + t.z;

@@ -1226,7 +1226,7 @@ void CAutomobile::Vfunc27(int a0, int a1, int a2, int a3, int a4) {
     m.pos.x += pos.x;
     m.pos.y += pos.y;
     m.pos.z += pos.z;
-    m.Func_5b1e00();
+    m.UpdateRW();
     m.Func_5b1130();
 }
 
@@ -1968,7 +1968,7 @@ void CAutomobile::Func_6d7f30(int node, int door) {
         m2.pos.x += pos2.x;
         m2.pos.y += pos2.y;
         m2.pos.z += pos2.z;
-        m2.Func_5b1e00();
+        m2.UpdateRW();
         if (door == 0 && AF(char, 0x5c3) == 1) {
             CMatrixLink* m = m_matrix;
             float fwd = m->up.x * m_moveSpeed[0] + m->up.y * m_moveSpeed[1] + m->up.z * m_moveSpeed[2];
@@ -2216,7 +2216,7 @@ zero:
     m.pos.x += pos.x;
     m.pos.y += pos.y;
     m.pos.z += pos.z;
-    m.Func_5b1e00();
+    m.UpdateRW();
     m.Func_5b1130();
 }
 
@@ -2591,7 +2591,7 @@ void CAutomobile::Vfunc17() {
             m.pos.x += pos.x;
             m.pos.y += pos.y;
             m.pos.z += pos.z;
-            m.Func_5b1e00();
+            m.UpdateRW();
         }
     }
     // the speeds as of this frame (+0x5c / +0x68 the frame's speed changes)
@@ -2619,7 +2619,7 @@ void CAutomobile::Vfunc17() {
                 float d = *(float*)(lines + i * 0x20 + 4) - m.pos.y;
                 float h = AF(float, 0x838 + 4 * i) - (*(float*)(lines + i * 0x20 + 8) - *(float*)(AF(char*, 0x384) + 0xb8));
                 m.up.z = h / d;
-                m.Func_5b1e00();
+                m.UpdateRW();
             }
         }
         CVector p;
@@ -2669,7 +2669,7 @@ void CAutomobile::Vfunc17() {
                 m.Attach((float*)(AF(char*, 0x69c) + 0x10), false);
                 m.at.y = AF(float, 0x6b4) + m.at.y;
                 m.at.x = AF(float, 0x6b8) + m.at.x;
-                m.Func_5b1e00();
+                m.UpdateRW();
             }
         }
         break;
@@ -2684,7 +2684,7 @@ void CAutomobile::Vfunc17() {
             p.z = (float)(AF(unsigned short, 0x86c) * 0.0006000000284984708 + p.z);
             m.Attach((float*)(AF(char*, 0x698) + 0x10), false);
             m.SetTranslateOnly(p.x, p.y, p.z);
-            m.Func_5b1e00();
+            m.UpdateRW();
         }
         break;
     case 0x214: {
@@ -2735,7 +2735,7 @@ void CAutomobile::Vfunc17() {
                 float d = *(float*)(lines + i * 0x20) - m.pos.x;
                 float h = AF(float, 0x838 + 4 * i) - (*(float*)(lines + i * 0x20 + 8) - *(float*)(AF(char*, 0x384) + 0xb8));
                 m.right.z = h / d;
-                m.Func_5b1e00();
+                m.UpdateRW();
             }
         }
         float f = fabs(AF(float, 0x49c)) > 0.0f ? (float)(gTimeStep * 0.5) : (float)(gTimeStep * 0.30000001192092896);
@@ -3411,7 +3411,7 @@ CAutomobile_6df* CAutomobile_6df::Ctor(int model, unsigned char createdBy, bool 
             a.Attach((float*)(AF(char*, 0x650) + 0x10), 0);
             CMatrix b((float*)(AF(char*, 0x65c) + 0x10), 0);
             a.SetTranslate(b.pos.x + 0.1, 0.0f, b.pos.z);
-            a.Func_5b1e00();
+            a.UpdateRW();
             b.Func_5b1130();
             a.Func_5b1130();
         }

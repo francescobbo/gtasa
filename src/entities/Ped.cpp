@@ -800,7 +800,7 @@ void CPed::Func_600090() {
         if (self == *(CPed**)(v + 0x468)) {
             field_558 = (float)(Heading_600((CPlaceable*)v) - 1.5707963705062866);
             tmp.SetTranslate(0.0f, 0.0f, 0.0f);
-            tmp.Func_5b15d0(-1.5707964f);
+            tmp.RotateZ(-1.5707964f);
             tmp.pos.x = tmp.pos.x + 0.0f;
             tmp.pos.y = (float)(tmp.pos.y + 0.6000000238418579);
             tmp.pos.z = tmp.pos.z + 0.0f;
@@ -811,7 +811,7 @@ void CPed::Func_600090() {
         } else if (self == *(CPed**)(v + 0x46c)) {
             field_558 = (float)(((CPlaceable*)v)->GetHeading() + 1.5707963705062866);
             tmp.SetTranslate(0.0f, 0.0f, 0.0f);
-            tmp.Func_5b15d0(1.5707964f);
+            tmp.RotateZ(1.5707964f);
             m.Func_4105d0(&tmp);
         } else
             field_558 = ((CPlaceable*)v)->GetHeading();

@@ -1613,7 +1613,7 @@ void InterpolateFrame_45e1b0(char* v, char* bytes, float t) {
         axes[i]->y = to.y * t + from.y * complement;
         axes[i]->z = to.z * t + from.z * complement;
     }
-    current->Func_5b1e00();
+    current->UpdateRW();
     float* velocity = (float*)(v + 0x44);
     for (int i = 0; i < 3; ++i)
         velocity[i] = (float)(frame->velocity[i] / 16383.0 * t + velocity[i] * complement);

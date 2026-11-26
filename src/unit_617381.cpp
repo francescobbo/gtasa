@@ -1001,7 +1001,7 @@ void CPedMember_50c::Func_61a140() {
         m.pos.x += 0.0f;
         m.pos.y += 0.0f;
         m.pos.z -= 1.0;
-        m.Func_5b1e00();
+        m.UpdateRW();
         m_ped->UpdateRwFrame();
     } else {
         if (field_c > 0.01f || field_c < -0.01f) {
@@ -1049,7 +1049,7 @@ void CPedMember_50c::Func_61a140() {
                 m.pos.x += 0.0f;
                 m.pos.y += 0.0f;
                 m.pos.z += dz;
-                m.Func_5b1e00();
+                m.UpdateRW();
                 m_ped->UpdateRwFrame();
             }
         } else

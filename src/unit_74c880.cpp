@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Matrix.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -89,7 +90,6 @@ void UpdateSkidmarks_74c970() {
 extern float gTimeStep;       // 0xc0fd50
 extern float gMarkerPhase; // 0xce94e4 (gMarkerPhase)
 extern char gMarkerObjs_ceab20[32][0xa0]; // 0xceab20 (matrix +0, rw object +0x48, visible +0x52, updated +0x53)
-struct CMatrix_74e { void UpdateRW(); }; // 0x5b1e00
 void* RwFrameUpdateObjects(void* frame); // 0x825120
 // advances the marker phase; the visible markers' frames from their matrices
 // 0x74ebb0
@@ -99,7 +99,7 @@ void Func_74ebb0() {
         char* m = gMarkerObjs_ceab20[i];
         if (!m[0x52])
             continue;
-        ((CMatrix_74e*)m)->UpdateRW();
+        ((CMatrix*)m)->UpdateRW();
         RwFrameUpdateObjects(*(void**)(*(char**)(m + 0x48) + 4));
         m[0x53] = 1;
     }
@@ -1156,7 +1156,7 @@ C3dMarker_751* PlaceMarker_751860(int id, unsigned short type, CVector* pos, flo
             else
                 m->FixGroundZ(player.x, player.y, player.z, size);
         }
-        m->mat.Func_5b1e00();
+        m->mat.UpdateRW();
         SizeAndAlpha_751(m, type, dist, size, a);
     } else {
         if (type == 0 || type == 5) {
@@ -1198,7 +1198,7 @@ C3dMarker_751* PlaceMarker_751860(int id, unsigned short type, CVector* pos, flo
         m->size = std - pulseFrac * std * sinf(0.0f); // sic: the pulse phase is always 0
         if (m->rotRate) {
             float x = m->mat.pos.x, y = m->mat.pos.y, z = m->mat.pos.z;
-            m->mat.Func_5b15d0((float)(m->rotRate * gTimeStep * 3.1415927410125732 / 180.0));
+            m->mat.RotateZ((float)(m->rotRate * gTimeStep * 3.1415927410125732 / 180.0));
             m->mat.pos.x = x;
             m->mat.pos.y = y;
             if (m->groundX != (short)x || m->groundY != (short)y)
@@ -1252,7 +1252,7 @@ void C3dMarker_751::Render() {
     short type = *(short*)(mk + 0x50);
     (*(RS*)(gRwEngine_750 + 0x20))(0x14, type == 1 ? 1 : 2);
     CMatrix* own = (CMatrix*)mk;
-    own->Func_5b1e00();
+    own->UpdateRW();
     CMatrix m;
     m.m_attached = 0;
     m.m_ownsAttached = 0;
@@ -1285,7 +1285,7 @@ void C3dMarker_751::Render() {
     ((CMatScale_74e*)&m)->Func_45db80(*(float*)(mk + 0x6c));
     if (*(short*)(mk + 0x50) == 2)
         ((CMatScale_74e*)&m)->Func_5ba060(1.0f, 1.0f, 20.0f);
-    m.Func_5b1e00();
+    m.UpdateRW();
     RwFrameUpdateObjects(*(void**)(atomic + 4));
     type = *(short*)(mk + 0x50);
     if (type == 0 || type == 5 || type == 6)
@@ -1340,7 +1340,7 @@ void DirectionArrowsDraw_74d5a0() {
         RwFrameTranslate(frame, &p, 0);
         CVector dir = d->dir;
         CMatrix fm((float*)(frame + 0x10), false);
-        fm.Func_5b1e00();
+        fm.UpdateRW();
         CMatrix m;
         m.m_attached = 0;
         m.m_ownsAttached = 0;
@@ -1373,7 +1373,7 @@ void DirectionArrowsDraw_74d5a0() {
             rows[k]->y *= s;
             rows[k]->z *= s;
         }
-        m.Func_5b1e00();
+        m.UpdateRW();
         RwFrameUpdateObjects(frame);
         *(unsigned*)gMarkerColour_ce9408 = 0xff000000;
         RpClumpForAllAtomics_77e360(clump, SetAtomicColour_74d490, 0);
@@ -1383,7 +1383,7 @@ void DirectionArrowsDraw_74d5a0() {
             rows[k]->y *= 0.8f;
             rows[k]->z *= 0.8f;
         }
-        m.Func_5b1e00();
+        m.UpdateRW();
         RwFrameUpdateObjects(frame);
         gMarkerColour_ce9408[0] = (unsigned char)d->r;
         gMarkerColour_ce9408[1] = (unsigned char)d->g;

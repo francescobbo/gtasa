@@ -529,7 +529,7 @@ void CBmx::Vfunc17() {
         rotation.m_attached = rotationStorage;
         rotation.m_ownsAttached = 0;
         rotation.SetUnity();
-        rotation.Func_5b1e00();
+        rotation.UpdateRW();
         float rake = (float)(model[0x16] * (double)3.14159274f / 180.0);
         CVector axis = {0.0f, sinf(rake), -cosf(rake)};
         axis.Normalise();
@@ -542,7 +542,7 @@ void CBmx::Vfunc17() {
         frame.Func_5b1e10(Func_5b2590(&product, &frame, &rotation));
         product.Func_5b1130();
         frame.pos = position + frame.pos;
-        frame.Func_5b1e00();
+        frame.UpdateRW();
         if (nodes[5]) {
             frame.Attach((float*)(nodes[5] + 0x10), false);
             position = frame.pos;
@@ -555,7 +555,7 @@ void CBmx::Vfunc17() {
             } else {
                 frame.SetTranslate(position.x, position.y, position.z);
             }
-            frame.Func_5b1e00();
+            frame.UpdateRW();
         }
         rotation.Func_5b1130();
     }
@@ -566,7 +566,7 @@ void CBmx::Vfunc17() {
         CVector position = frame.pos;
         frame.SetRotateXYZ(pitch, 0.0f, 0.0f);
         frame.pos = position + frame.pos;
-        frame.Func_5b1e00();
+        frame.UpdateRW();
     }
 
     for (int wheel = 0; wheel < 2; ++wheel) {
@@ -588,7 +588,7 @@ void CBmx::Vfunc17() {
             frame.SetRotateX(wheelAngle[wheel]);
         }
         frame.pos = position + frame.pos;
-        frame.Func_5b1e00();
+        frame.UpdateRW();
     }
 
     if (nodes[0]) {
@@ -607,7 +607,7 @@ void CBmx::Vfunc17() {
         frame.SetRotateX((float)(slope - fabsf(lean) * (double)0.05f));
         frame.Func_5b14e0(BMX_FIELD(float, 0x81c) + lean);
         frame.pos = position + frame.pos;
-        frame.Func_5b1e00();
+        frame.UpdateRW();
     }
 
     for (int node = 6; node <= 8; ++node) {
@@ -617,7 +617,7 @@ void CBmx::Vfunc17() {
         CVector position = frame.pos;
         frame.SetRotateXYZ(BMX_FIELD(float, 0x820 + 4 * (node - 6)), 0.0f, 0.0f);
         frame.pos = position + frame.pos;
-        frame.Func_5b1e00();
+        frame.UpdateRW();
     }
     frame.Func_5b1130();
 }

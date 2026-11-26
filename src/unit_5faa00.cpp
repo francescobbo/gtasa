@@ -348,7 +348,7 @@ static inline void TwistPass_5fb(CMatrix& a, CMatrix& ref, CMatrix& refInv) {
     Func_5b2590(&u, &ref, &a);
     a.Func_5b1e10(&u);
     u.Func_5b1130();
-    a.Func_5b1e00();
+    a.UpdateRW();
 }
 // the two twist bones (tags 0x12e from 0x20 relative to 0x1f, 0x12d from 0x16 relative to 0x15) of a
 // skinned clump's hierarchy
