@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "PedGroup.h"
 #include "Pad.h"
 #include <string.h>
 #include <stdio.h>
@@ -19,9 +20,6 @@ struct CPedGroupMembers_62a {
 };
 struct CPedGroupIntel_62a {
     void SetDefaultTaskAllocatorType(int t);     // 0x617720 (group + 0x30)
-};
-struct CPedGroup_62a {
-    void Process();                              // 0x618480
 };
 extern char gPlayersD_62a[2][0x190];             // 0xc100d0
 extern char gPedGroups_c96780[8][0x2d4];         // 0xc96780
@@ -564,7 +562,7 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
         ((CPedGroupIntel_62a*)(gPedGroups_c96780[g] + 0x30))->SetDefaultTaskAllocatorType(5);
         gPedGroups_c96780[*(int*)(m_playerData + 0x38)][0x2d0] = 1;
         ((CPedGroupMembers_62a*)(gPedGroups_c96780[*(int*)(m_playerData + 0x38)] + 8))->SetLeader(this);
-        ((CPedGroup_62a*)gPedGroups_c96780[*(int*)(m_playerData + 0x38)])->Process();
+        ((CPedGroup*)gPedGroups_c96780[*(int*)(m_playerData + 0x38)])->Process();
         *(unsigned*)(m_playerData + 0x34) &= 0xfffffeff;
         *(unsigned*)(m_playerData + 0x34) &= 0xfffffdff;
         *(unsigned*)(m_playerData + 0x34) &= 0xfffffbff;
