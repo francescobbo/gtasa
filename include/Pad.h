@@ -1,4 +1,5 @@
 #pragma once
+class CPed;
 // CPad: 0x134 bytes (GetPad 0x550530: `imul eax, 0x134`), two of them at 0xc007e8.
 // Members: the union of the units' own views of it (tools/mergetype.py), each noted with its source.
 class CPad {
@@ -50,9 +51,23 @@ public:
     void Clear(bool a, bool b); // 0x5524d0  (from unit_5d7270.cpp)
     bool Func_551220();  // 0x551220  (from PlayerPed.cpp)
     char Func_550db0(bool b);  // 0x550db0  (from unit_6749a5.cpp)
-    char pad_0[0x2a];
+    int Func_550b90(CPed* ped); // 0x550b90  (from unit_627771.cpp)
+    bool Func_551040();   // 0x551040 previous weapon  (from unit_627771.cpp)
+    bool Func_551070();   // 0x551070 next weapon  (from unit_627771.cpp)
+    bool Func_551bf0();   // 0x551bf0 (group recruit held)  (from unit_627771.cpp)
+    bool Func_551c10();   // 0x551c10 (group disband held)  (from unit_627771.cpp)
+    bool Func_54f9d0();          // 0x54f9d0  (from unit_627771.cpp)
+    bool Func_550c60(CPed* ped); // 0x550c60  (from unit_627771.cpp)
+    bool Func_550d60(int a);      // 0x550d60  (from TaskSimplePlayerOnFoot.cpp)
+    bool Func_551280();           // 0x551280  (from TaskSimplePlayerOnFoot.cpp)
+    bool Func_5512b0();           // 0x5512b0  (from TaskSimplePlayerOnFoot.cpp)
+    char pad_0[0x12];
+    short field_12; // +0x12 (from unit_627771.cpp)
+    char pad_14[0x16];
     short field_2a; // +0x2a (from TaskSimplePlayerOnFoot.cpp)
-    char pad_2c[0xe2];
+    char pad_2c[0x16];
+    short field_42; // +0x42 (from unit_627771.cpp)
+    char pad_44[0xca];
     short field_10e; // +0x10e (from TaskSimplePlayerOnFoot.cpp)
     char pad_110[0x24];
 };

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Pad.h"
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
@@ -418,13 +419,6 @@ void CPlayerPed::SetInitialState(bool groupMember) {
 
 // ---- for 0x62a550 / 0x62adb0
 class CTask;
-struct CPadView_62a5 {
-    bool Func_551bf0();   // 0x551bf0 (group recruit held)
-    bool Func_551c10();   // 0x551c10 (group disband held)
-    bool Func_551070();   // 0x551070 next weapon
-    bool Func_551040();   // 0x551040 previous weapon
-    int Func_550b90(CPed* ped); // 0x550b90
-};
 struct CPlayerPedView_62a5 {
     void Func_626d00();            // 0x626d00
     void Func_629930(CEntity* e);  // 0x629930
@@ -460,7 +454,7 @@ static inline CMembers_62a5* GroupMembers_62a5(char* pd) { return (CMembers_62a5
 // follows the player's wanted level
 // 0x62a550
 void CPlayerPed::Func_62a550(void* p) {
-    CPadView_62a5* pad = (CPadView_62a5*)p;
+    CPad* pad = (CPad*)p;
     if (g_abaa48 == 1)
         return;
     CEntity* tgt = (CEntity*)field_71c;
@@ -640,7 +634,7 @@ static inline bool Usable_62a(CPed* ped, int i) {
 // empty gun falls back to a lower slot; the change is made unless an aim task blocks it
 // 0x62adb0
 void CPlayerPed::Func_62adb0(void* p) {
-    CPadView_62a5* pad = (CPadView_62a5*)p;
+    CPad* pad = (CPad*)p;
     if (Func_43fa60() & 0xff)
         return;
     if (field_fc)
@@ -732,29 +726,19 @@ change:
 }
 
 // ---- 0x62c1a0 the player's per-frame control
-struct CPadView_62c {
-    bool Func_550c60(CPed* ped); // 0x550c60
-    int Func_550b90(CPed* ped);  // 0x550b90
-    bool Func_5510a0();          // 0x5510a0
-    bool Func_54f9d0();          // 0x54f9d0
-    char pad_0[0x12];
-    short field_12;              // +0x12
-    char pad_14[0x2e];
-    short field_42;              // +0x42
-};
-CPadView_62c* GetPad_550530(int i);  // 0x550530
+CPad* GetPad_550530(int i);  // 0x550530
 struct CPlayerPedView_62c {
     void Func_57beb0();                     // 0x57beb0 (on the player data's +0x0)
     void Func_568d80();                     // 0x568d80
     bool Func_6271e0(bool use, float rate); // 0x6271e0
     void Func_626880();                     // 0x626880
     bool Func_5fb0a0();                     // 0x5fb0a0
-    void Func_62adb0(CPadView_62c* pad);    // 0x62adb0
+    void Func_62adb0(CPad* pad);    // 0x62adb0
     void Func_6264a0();                     // 0x6264a0
     void Func_5fae60(float heading, int a, int b); // 0x5fae60
     void Func_5fb980(int t);                // 0x5fb980
     void Func_5fd600();                     // 0x5fd600
-    void Func_62a550(CPadView_62c* pad);    // 0x62a550
+    void Func_62a550(CPad* pad);    // 0x62a550
     void Func_542480();                     // 0x542480 UpdateRpHAnim
     char* Func_545010();                    // 0x545010 the col model
     float Func_555750();                    // 0x555750
@@ -821,7 +805,7 @@ void CPlayerPed::Vfunc10() {
     field_478 |= 0x100;
     if ((m_flags >> 6) & 1)
         return;
-    CPadView_62c* pad;
+    CPad* pad;
     if (m_pedType == 0)
         pad = GetPad_550530(0);
     else if (m_pedType == 1)
@@ -930,7 +914,7 @@ void CPlayerPed::Vfunc10() {
     if (!(m_flags & 0x80))
         self->Func_542480();
     if (field_46c & 0x100) {
-        CPadView_62c* p0 = GetPad_550530(0);
+        CPad* p0 = GetPad_550530(0);
         if (p0->field_12 && !p0->field_42)
             m_playerData[0x8d] = 0;
         else if (GetPad_550530(0)->Func_54f9d0())

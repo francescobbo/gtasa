@@ -102,6 +102,25 @@ def reachable(header, defs):
     return names
 
 
+TYPEWORDS = {"int", "char", "short", "long", "float", "double", "bool", "unsigned", "signed", "void", "const"}
+
+
+def signature(decl):
+    """`R F(T1 a, T2* b)` -> `R(T1,T2*)`: return and parameter types, no names."""
+    d = decl.split("//")[0].replace("virtual", "")
+    m = re.match(r"\s*(.*?)\s*[~\w]+\s*\((.*)\)\s*(const)?", d)
+    if not m:
+        return re.sub(r"\s+", "", d)
+    params = []
+    for p in m.group(2).split(","):
+        p = re.sub(r"=.*", "", p).strip()
+        n = re.match(r"(.*?[\w\*&\s])\s*\b([A-Za-z_]\w*)\s*$", p)
+        if n and n.group(1).strip() and n.group(2) not in TYPEWORDS and not n.group(1).strip().endswith("::"):
+            p = n.group(1)
+        params.append(re.sub(r"\s+", "", p))
+    return re.sub(r"\s+", "", m.group(1)) + "(" + ",".join(x for x in params if x != "void") + ")" + (m.group(3) or "")
+
+
 def width(t):
     k = layouts.kind(t)
     return (k, int(k[-1])) if k else (None, None)
@@ -138,12 +157,14 @@ def main():
     tsize, tfields = target_layout(target, tf)
     shared = reachable(tf, defs)  # types the target header itself can see
 
+    all_types = {n for n, ps in defs.items() if any("/include/" in p for p in ps)}
+    forward = set()
     renames, adds, inserts = [], [], []  # (old, new) | (decl line) | (pad name, new field text, offset, width)
     lm, tm = methods(llines, la, lb), methods(tlines, ta, tb)
     for addr, (name, _, text, _) in sorted(lm.items()):
         if addr in tm:
             tname, _, ttext, virt = tm[addr]
-            sig = lambda d: re.sub(r"\b[ap]\d+\b|\s+|\bvirtual\b", "", re.sub(r"[~\w]+\s*\(", "(", d.split("//")[0], 1))
+            sig = signature
             if sig(text) != sig(ttext) and "--prefer-target" in sys.argv:
                 print(f"  {name} ({addr:#x}): taking {target}'s `{ttext.split('//')[0].strip()}` "
                       f"over `{text.split('//')[0].strip()}` (check with rename.py --verify)")
@@ -157,7 +178,10 @@ def main():
             elif tname != name:
                 renames.append((name, tname))
         else:
-            if (miss := visible(text.split("//")[0], shared) - {name}):
+            miss = visible(text.split("//")[0], shared) - {name}
+            ptr = {t for t in miss if re.search(r"\b%s\s*[*&]" % t, text.split("//")[0]) and t in all_types}
+            forward |= ptr  # only behind a pointer or reference: a forward declaration does
+            if (miss := miss - ptr):
                 blocks.append(f"{name} ({addr:#x}): {', '.join(sorted(miss))} not visible in {os.path.relpath(tf, ROOT)}")
             adds.append(text.strip())
     tf_by_off = {}
@@ -186,14 +210,17 @@ def main():
             elif tn != n:
                 renames.append((n, tn))
             continue
-        pad = [p for p in pads if p[0] <= off and off + (w or 1) <= p[0] + p[1]]
-        if not pad or w is None and "[" not in t:
+        if w is None and "[" in t:  # an array: element width x count (records: unknown, so no)
+            ew = width(t.split("[")[0])[1]
+            w = ew * eval("*".join(re.findall(r"\[(\d+)\]", t))) if ew else None
+        pad = [p for p in pads if w and p[0] <= off and off + w <= p[0] + p[1]]
+        if not pad:
             blocks.append(f"+{off:#x} {t} {n}: no room in {target} (overlaps a field, or a record type)")
             continue
         if (miss := visible(t, shared)):
             blocks.append(f"+{off:#x} {t} {n}: {', '.join(sorted(miss))} not visible in the header")
             continue
-        sz = w or int(re.search(r"\[(\d+)\]", t).group(1)) * (width(t.split("[")[0])[1] or 1)
+        sz = w
         decl = re.sub(r"\s*\[(\d+)\]", "", t) + f" {n}" + ("".join(f"[{x}]" for x in re.findall(r"\[(\d+)\]", t)))
         inserts.append((pad[0], decl, off, sz))
     print(f"{local} ({os.path.relpath(lf, ROOT)}, {lsize:#x}) -> {target} ({os.path.relpath(tf, ROOT)}, {tsize:#x})")
@@ -235,7 +262,15 @@ def main():
                 out.append(f"{ind}char pad_{cur:x}[{po + ps - cur:#x}];")
             new[i] = out
         tlines = [x for i, l in enumerate(tlines) for x in new.get(i, [l])]
-        open(tf, "w", encoding="latin-1", newline="").write("\n".join(tlines))
+        text = "\n".join(tlines)
+        for t in sorted(forward):
+            if not re.search(r"^\s*(class|struct)\s+%s\s*;" % t, text, re.M):
+                kw = "struct" if re.search(r"^\s*struct\s+%s\b" % t, "".join(open(p, encoding="latin-1").read()
+                                           for p in defs[t]), re.M) else "class"
+                text = re.sub(r"^(#pragma once\n)", r"\1%s %s;\n" % (kw, t), text, 1, re.M)
+        open(tf, "w", encoding="latin-1", newline="").write(text)
+        if target_layout(target, tf)[0] != tsize:
+            raise RuntimeError(f"{target} would change size: the padding split is wrong")
         # the unit: drop the view, say TARGET, include the header
         la, lb, llines = body(lf, local)
         llines = llines[:la] + llines[lb + 1:]

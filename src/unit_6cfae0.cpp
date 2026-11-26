@@ -126,13 +126,7 @@ struct CTransmission_6df { // handling +0x2c
     void Func_70a320(float speed, unsigned char& gear); // 0x70a320 (CalcGear)
     float Func_70a3d0(float* gas, unsigned char* gear, float* gearTimer, float* speed, float* c, float* d, unsigned char wheels, unsigned char state); // 0x70a3d0
 };
-struct CPad_6df {
-    void Func_550480(int time, unsigned char freq, int a); // 0x550480 (a pad shake)
-    short Func_5505d0();             // 0x5505d0
-    short Func_550610();             // 0x550610
-    short Func_5509f0();             // 0x5509f0
-};
-CPad_6df* GetPad(int i);          // 0x550530
+CPad* GetPad(int i);          // 0x550530
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 CEntity* FindPlayerPed(int i);    // 0x560ee0
 bool Func_4258f0(float x, float y);   // 0x4258f0
@@ -666,7 +660,7 @@ killFx:
 void CAutomobile::Func_6d1ea0() {
     if ((m_typeStatus & 0xf8) || !AF(CPed*, 0x460) || !AF(CPed*, 0x460)->IsPlayer())
         return;
-    CPad_6df* p = (CPad_6df*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
+    CPad* p = (CPad*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
     if (!p)
         return;
     if (fabsf((float)p->Func_5505d0()) > 10.0f) {
@@ -3959,7 +3953,7 @@ void CAutomobile::Vfunc10() {
             if (!apply && st == 0) {
                 CPed* driver = AF(CPed*, 0x460);
                 if (driver && driver->IsPlayer()) {
-                    CPad_6df* pad = (CPad_6df*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
+                    CPad* pad = (CPad*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
                     if (fabsf((float)pad->Func_550610()) > 50.0 && fabsf((float)pad->Func_5505d0()) < 50.0)
                         apply = true;
                 }

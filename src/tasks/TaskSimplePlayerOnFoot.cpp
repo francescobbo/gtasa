@@ -165,21 +165,6 @@ tail:
 }
 
 // ---- for 0x6b2610 (the player's weapon handling on foot)
-struct CPadView_6b26 {
-    bool Func_550c60(CPed* ped);  // 0x550c60
-    bool Func_5510e0();           // 0x5510e0
-    bool Func_5510a0();           // 0x5510a0
-    char Func_550db0(bool b);     // 0x550db0
-    bool Func_5511d0();           // 0x5511d0
-    bool Func_550d60(int a);      // 0x550d60
-    int Func_550b90(CPed* ped);   // 0x550b90
-    short Func_551a80(void* ped); // 0x551a80
-    short Func_551b10(void* ped); // 0x551b10
-    bool Func_551280();           // 0x551280
-    bool Func_5512b0();           // 0x5512b0
-    short Func_550650();          // 0x550650 left stick x
-    short Func_550700();          // 0x550700 left stick y
-};
 struct CCameraView_6b26 {
     bool Func_518770();           // 0x518770
     void Func_5171e0();           // 0x5171e0
@@ -188,7 +173,7 @@ struct CCameraView_6b26 {
 };
 extern CCameraView_6b26 gCamera_6b26; // 0xbfc448
 struct CPlayerPedView_6b26 {
-    CPadView_6b26* Func_6260e0(); // 0x6260e0 the player's pad
+    CPad* Func_6260e0(); // 0x6260e0 the player's pad
     void Func_62aac0();           // 0x62aac0
     void Func_626880();           // 0x626880
     void Func_62b200();           // 0x62b200
@@ -290,7 +275,7 @@ static inline CVector* PosOf_6b26(CEntity* e) { return e->m_matrix ? &e->m_matri
 // 0x6b2610
 void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
     CPed* ped = (CPed*)p;
-    CPadView_6b26* pad = ((CPlayerPedView_6b26*)ped)->Func_6260e0();
+    CPad* pad = ((CPlayerPedView_6b26*)ped)->Func_6260e0();
     CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
     CWeaponInfoView_6b26* info = Func_7771e0_6b26(w->type, ped->Func_602970());
     char* pd = ped->m_playerData;
