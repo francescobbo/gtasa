@@ -23,7 +23,7 @@ extern int g_c0fd74; // 0xc0fd74
 // The pointer at 0xc0fd20 is called like QueryPerformanceCounter's 64-bit result (edx:eax).
 extern __int64 (*g_pfnReadCounter)();  // 0xc0fd20
 extern __int64 g_counterAtSuspend;     // 0xc0fd28
-extern __int64 g_counterSuspended;     // 0xc0fd30, total counter ticks spent suspended
+extern __int64 gCounterStart;     // 0xc0fd30, total counter ticks spent suspended
 extern bool    g_counterSuspendEnabled; // 0xc0fd38
 extern unsigned g_counterSuspendDepth;  // 0xc0fd3c
 
@@ -38,14 +38,14 @@ extern unsigned char g_c0fd7c; // 0xc0fd7c
 extern unsigned char gFlag_c0fd7d; // 0xc0fd7d
 extern unsigned char gB_c0fd38; // 0xc0fd38
 extern int gD_c0fd60; // 0xc0fd60
-extern int gD_c0fd64; // 0xc0fd64
-extern int gD_c0fd68; // 0xc0fd68
+extern int g_c0fd64; // 0xc0fd64
+extern int g_c0fd68; // 0xc0fd68
 extern int gD_c0fd6c; // 0xc0fd6c
-extern int gD_c0fd5c; // 0xc0fd5c
+extern int g_c0fd5c; // 0xc0fd5c
 extern int gD_c0fd74; // 0xc0fd74
 extern int gFrameCounter; // 0xc0fd40
 extern int gD_c0fd3c; // 0xc0fd3c
-extern int gD_c0fd70; // 0xc0fd70
+extern int g_c0fd70; // 0xc0fd70
 extern int gTime2; // 0xc0fd78
 extern unsigned gCounterPerMs;          // 0xc0fd24
 extern __int64 (*g_pfnReadCounter)();   // 0xc0fd20
@@ -73,16 +73,16 @@ void Func_57a5b0() {
     gFlag_c0fd7d = 0;
     gF_c0fd54 = -1.0f;
     gD_c0fd60 = 0;
-    gD_c0fd64 = 0;
-    gD_c0fd68 = 0;
+    g_c0fd64 = 0;
+    g_c0fd68 = 0;
     gF_c0fd44 = 0.0f;
     gD_c0fd6c = 0;
-    gD_c0fd5c = 0;
+    g_c0fd5c = 0;
     gD_c0fd74 = 0;
     gFrameCounter = 0;
     gD_c0fd3c = 0;
     gB_c0fd38 = 0;
-    gD_c0fd70 = 1;
+    g_c0fd70 = 1;
     gTime2 = 1;
     LARGE_INTEGER f;
     if (QueryPerformanceFrequency(&f)) {
@@ -105,7 +105,7 @@ extern char  g_ce94eb;            // 0xce94eb
 // 0x57a6a0
 void Func_57a6a0(float ticks) {
     float ms = ticks / gCounterPerMs;
-    gD_c0fd70 = (int)(__int64)(ms + (unsigned)gD_c0fd70);
+    g_c0fd70 = (int)(__int64)(ms + (unsigned)g_c0fd70);
     gTimeStep_c0fd4c = (float)(ms / 20.0);
     unsigned step = (unsigned)(__int64)ms;
     if (step > 300)
@@ -126,11 +126,11 @@ void SuspendCounter() {
         g_counterAtSuspend = g_pfnReadCounter();
 }
 
-// Matching resume: the outermost one adds the suspended ticks to g_counterSuspended.
+// Matching resume: the outermost one adds the suspended ticks to gCounterStart.
 // 0x57a810
 void ResumeCounter() {
     if (g_counterSuspendEnabled && --g_counterSuspendDepth == 0)
-        g_counterSuspended += g_pfnReadCounter() - g_counterAtSuspend;
+        gCounterStart += g_pfnReadCounter() - g_counterAtSuspend;
 }
 
 // QueryPerformanceCounter minus the suspended ticks (low 32 bits).
@@ -141,7 +141,7 @@ int TimerFreq() { return g_c0fd24; }
 DWORD TimerRead() {
     LARGE_INTEGER li;
     QueryPerformanceCounter(&li);
-    return li.LowPart - (DWORD)g_counterSuspended;
+    return li.LowPart - (DWORD)gCounterStart;
 }
 
 // 0x57a8b0
@@ -170,12 +170,12 @@ void StreamingEnableTimer() {
     if (!g_pfnReadCounter)
         return;
     g_counterSuspendEnabled = true;
-    gF_c0fd44 = (float)(1000.0 / (unsigned)(gD_c0fd70 - gD_c0fd5c));
-    gD_c0fd60 = gD_c0fd64;
-    gD_c0fd64 = gD_c0fd68;
-    gD_c0fd68 = gD_c0fd6c;
+    gF_c0fd44 = (float)(1000.0 / (unsigned)(g_c0fd70 - g_c0fd5c));
+    gD_c0fd60 = g_c0fd64;
+    g_c0fd64 = g_c0fd68;
+    g_c0fd68 = gD_c0fd6c;
     gD_c0fd6c = gD_c0fd74;
-    gD_c0fd5c = gD_c0fd70;
+    g_c0fd5c = g_c0fd70;
     __int64 now = g_pfnReadCounter();
     float delta = (float)(unsigned __int64)(now - gCounterStart);
     if (!gB_c0fd3a && !g_c0fd39)

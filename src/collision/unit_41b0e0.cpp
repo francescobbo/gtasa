@@ -14,7 +14,7 @@ void Func_853dfa(int); // 0x853dfa
 // Unit 0x41b0e0-0x422040 (split from unit_40418d.cpp; start: low, objmap's 0x41b0f0 moved down to
 // FindColSlot): collision store (slots, required cols, quad tree) and the global col models; the tail
 // (0x41cac0-0x422040) is probably more objects.
-bool ColAccelIsCached_404(); // 0x5cd100
+bool ColAccelIsCached(); // 0x5cd100
 
 // Collision file slots (0x2c bytes): bounds, model range, flags (from 0x41bed0).
 struct CColDef_41b {
@@ -199,7 +199,7 @@ void RequestModel_41b(int id, int flags); // 0x408b00
 
 extern char gIplLoadingDisabled;              // 0x95c796
 extern int  gCurrArea_41b5;                        // 0xbffbe4
-extern char g_9e0554_41b5;                         // 0x9e0554: extra position pending
+extern char g_9e0554;                         // 0x9e0554: extra position pending
 extern float gColExtraPos_9e0568[3];               // 0x9e0568
 extern char gMissionEntities[0x4b][8];        // 0xb081a8: type (1 vehicle, 2 ped), handle
 struct CPool_41b5 { char* objects; signed char* flags; };
@@ -238,7 +238,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
     }
     float v2[2] = {pos.x, pos.y};
     gColQuadTree_41b2->ForAllMatching(v2, cb);
-    if (g_9e0554_41b5)
+    if (g_9e0554)
         SetCollisionRequired_41b250(gColExtraPos_9e0568, gCurrArea_41b5);
     for (int k = 0; k < 0x4b; k++) {
         char* m = gMissionEntities[k];
@@ -280,7 +280,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
         }
     }
     if (!noLookAhead)
-        g_9e0554_41b5 = 0;
+        g_9e0554 = 0;
 }
 
 struct CCamera_41b8 { int Func_517530(); };       // 0x517530
@@ -408,7 +408,7 @@ void SetupColBounds() {
         CColDef_41b* d = &p->objects[i];
         if (!d)
             continue;
-        if (ColAccelIsCached_404())
+        if (ColAccelIsCached())
             LoadColBounds(d);
         else {
             d->left -= 120.0f;
@@ -489,14 +489,14 @@ struct CQuadTreeNode_41c {
 };
 // quad tree node pool allocation (operator new in the original)
 void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
-extern char g_9e0554_41c;                // 0x9e0554
+extern char g_9e0554;                // 0x9e0554
 extern CQuadTreeNode_41c* gColQuadTree_9e0558; // 0x9e0558
-bool ColAccelIsCached_5cd100(); // 0x5cd100
+bool ColAccelIsCached(); // 0x5cd100
 void ColAccelLoad_5cd300();     // 0x5cd300
 // collision: from the cache when there is one, else every col file
 // 0x41c160
 void Func_41c160() {
-    if (ColAccelIsCached_5cd100())
+    if (ColAccelIsCached())
         ColAccelLoad_5cd300();
     else
         LoadAllCollision_41bc10();
@@ -507,7 +507,7 @@ void Func_41c160() {
 void Func_41c180() {
     CRect r;
     r.left = -3000.0f;
-    g_9e0554_41c = 0;
+    g_9e0554 = 0;
     r.top = -3000.0f;
     r.right = 3000.0f;
     r.bottom = 3000.0f;
@@ -657,13 +657,13 @@ float Cos_41cb70(float a) { return cos(a); }
 // 0x41cba0
 char* CUnk_41cba0::Func_41cba0() { return (char*)this + 0x10; }
 
-extern float gTimeStep_41cc; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 // the time step in ms
 // 0x41cbe0
-unsigned Func_41cbe0() { return (unsigned)(__int64)(gTimeStep_41cc / 50.0 * 1000.0); }
+unsigned Func_41cbe0() { return (unsigned)(__int64)(gTimeStep / 50.0 * 1000.0); }
 
 // 0x41cc20
-float GetTimeStep_41cc20() { return gTimeStep_41cc; }
+float GetTimeStep_41cc20() { return gTimeStep; }
 
 // 0x41cc30
 int CUnk_41cba0::Func_41cc30() { return *(int*)((char*)this + 0x14); }
@@ -703,7 +703,7 @@ extern CPool_41e* gPedPool_41e;          // 0xc018a8 (0x7c4)
 extern unsigned gTimeInMs_41e;           // 0xc0fd74
 extern unsigned gPrevTimeInMs;       // 0xc0fd6c
 extern unsigned gFrameCounter;       // 0xc0fd40
-extern float gTimeStep_41e;              // 0xc0fd50
+extern float gTimeStep;              // 0xc0fd50
 extern char g_9f50c0[];              // 0x9f50c0 per car recording slot: AI stays on while set
 extern char g_c98fcc;                // 0xc98fcc
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
@@ -899,7 +899,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                     U_41E(0x3bc) = sp < 0.05 ? gTimeInMs_41e + 800 : gTimeInMs_41e + 50;
                 }
                 if (FindPlayerVehicle_41e(-1, false) && SpeedMag_41e(FindPlayerVehicle_41e(-1, false)) < slow)
-                    US_41E(0x4dc) = (unsigned short)(int)(US_41E(0x4dc) + gTimeStep_41e * 16.666666);
+                    US_41E(0x4dc) = (unsigned short)(int)(US_41E(0x4dc) + gTimeStep * 16.666666);
                 else
                     US_41E(0x4dc) = 0;
                 pv = FindPlayerVehicle_41e(-1, false);
@@ -1349,7 +1349,7 @@ common:
     float target = 1.0f;
     if (C_41E(0x3ba) == 1)
         target = GetFactor(B_41E(0x3d1));
-    float step = gTimeStep_41e * 0.01;
+    float step = gTimeStep * 0.01;
     float diff = F_41E(0x3d4) - target;
     if (diff < 0.0f)
         diff = -diff;

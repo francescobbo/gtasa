@@ -11,7 +11,7 @@ void ShowMouseCursor(BOOL); // 0x7793d0
 // Unit 0x636ad0-0x637310 (split from unit_627771.cpp; start: medium objmap boundary): save files.
 extern char gSaveFilePrefix[]; // 0xca3c98: "<user files dir>\\GTASAsf" (save files GTASAsf<n>.b)
 
-extern char gSaveSlotDates_ca2ed0_b[8][0x46]; // 0xca2ed0
+extern char gSaveSlotDates[8][0x46]; // 0xca2ed0
 class CUnk_636ad0 { // placeholder: class unknown (row 0x636ad0)
 public:
     bool Func_636bd0(CUnk_636ad0* p0);
@@ -24,7 +24,7 @@ public:
 };
 
 // 0x636ae0
-char* SaveSlotDate_636ae0(int slot) { return gSaveSlotDates_ca2ed0_b[slot]; }
+char* SaveSlotDate_636ae0(int slot) { return gSaveSlotDates[slot]; }
 
 // 0x636bd0
 bool CUnk_636ad0::Func_636bd0(CUnk_636ad0* p0) {
@@ -62,7 +62,7 @@ char* Func_6cd280(const char* s);                       // 0x6cd280: GXT to ASCI
 void GxtStrcpy(const char* ascii, void* out);         // 0x735c40: ASCII to GXT
 extern int gSaveSlotState_ca3c54_636[8];                // 0xca3c54: 1 empty, 0 used
 extern char gSaveSlotNames[8][0x104];            // 0xca3100
-extern char gSaveSlotDates_ca2ed0[8][0x46];             // 0xca2ed0
+extern char gSaveSlotDates[8][0x46];             // 0xca2ed0
 extern int g_ca3da0;                                    // 0xca3da0
 // scans the eight save files: name (+4) and SYSTEMTIME (+0x11e) of each
 // 0x636f30
@@ -72,7 +72,7 @@ void Func_636f30() {
     for (int i = 0; i < 8; i++) {
         gSaveSlotState_ca3c54_636[i] = 1;
         gSaveSlotNames[i][0] = 0;
-        gSaveSlotDates_ca2ed0[i][0] = 0;
+        gSaveSlotDates[i][0] = 0;
     }
     for (int slot = 0; slot < 8; slot++) {
         char path[260];
@@ -101,7 +101,7 @@ void Func_636f30() {
                 month = Func_6cd280(gText.Get(months[t->wMonth - 1]));
             char date[76];
             sprintf(date, "%02d %s %04d %02d:%02d:%02d", t->wDay, month, t->wYear, t->wHour, t->wMinute, t->wSecond);
-            GxtStrcpy(date, gSaveSlotDates_ca2ed0[slot]);
+            GxtStrcpy(date, gSaveSlotDates[slot]);
         }
     }
 }

@@ -176,8 +176,8 @@ extern float gLightMult;                                      // 0x94c614
 extern int g_c0d060, gTimeCycleIndex;                   // 0xc0d060 0xc0d064
 extern float gSunDirs[16][3];                         // 0xc0fc58
 extern float gTc_c0d068[16], gTc_c0d0a8[16], gTc_c0d0e8[16], gTc_c0d128[16], gTc_c0d168[16], gTc[16]; // 0xc0d068 0xc0d0a8 0xc0d0e8 0xc0d128 0xc0d168 0xc0d1a8
-extern float gTcAmbBase, g_c0d04c, g_c0d050, g_c0d054_578e;    // 0xc0d048 0xc0d04c 0xc0d050 0xc0d054
-extern int g_c0d058, g_c0d05c, g_c0f694_578e;                // 0xc0d058 0xc0d05c 0xc0f694
+extern float gTcAmbBase, g_c0d04c, g_c0d050, g_c0d054;    // 0xc0d048 0xc0d04c 0xc0d050 0xc0d054
+extern int g_c0d058, g_c0d05c, g_c0f694;                // 0xc0d058 0xc0d05c 0xc0f694
 extern unsigned char gFogCol, g_c0f69d, g_c0f69e;           // 0xc0f69c 0xc0f69d 0xc0f69e
 extern int g_c33974;                                         // 0xc33974
 extern float g_bfcdd4;                                       // 0xbfcdd4
@@ -396,30 +396,30 @@ void CalcColoursForPoint_578e80(CVector pos, CColourSet_577* out) {
     }
 
     bool fade;
-    if (g_c0f694_578e) {
-        float t = (float)(gTimeStep / 120.0) + g_c0d054_578e;
+    if (g_c0f694) {
+        float t = (float)(gTimeStep / 120.0) + g_c0d054;
         if (t <= one) {
-            g_c0d054_578e = t;
-            fade = 0.0f < g_c0d054_578e;
+            g_c0d054 = t;
+            fade = 0.0f < g_c0d054;
         } else {
-            g_c0d054_578e = 1.0f;
+            g_c0d054 = 1.0f;
             fade = true;
         }
     } else {
-        float t = g_c0d054_578e - (float)(gTimeStep / 120.0);
+        float t = g_c0d054 - (float)(gTimeStep / 120.0);
         if (t < 0.0) {
-            g_c0d054_578e = 0.0f;
+            g_c0d054 = 0.0f;
             fade = false;
         } else {
-            g_c0d054_578e = t;
-            fade = 0.0f < g_c0d054_578e;
+            g_c0d054 = t;
+            fade = 0.0f < g_c0d054;
         }
     }
     if (fade) {
-        float inv = one - g_c0d054_578e;
+        float inv = one - g_c0d054;
         CColourSet_577 c(g_c0d05c, g_c0d058);
         bool flag = NoAmbient_578e(g_c0d05c * 23 + g_c0d058);
-        out->Interpolate(out, &c, inv, g_c0d054_578e, flag);
+        out->Interpolate(out, &c, inv, g_c0d054, flag);
     }
     if (0.0f < g_d0d07c) {
         CColourSet_577 a(cur, 20);

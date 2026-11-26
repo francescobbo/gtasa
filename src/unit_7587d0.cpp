@@ -14,16 +14,16 @@
 // Unit 0x7587d0-0x760c90 (split from platform/unit_70a21d.cpp; start: low objmap boundary): script sounds, cull /
 // attribute / mirror zones and more; likely several objects.
 extern short g_d0d068; // 0xd0d068
-extern float g_d0d05c; // 0xd0d05c
+extern float gInterp; // 0xd0d05c
 extern float g_d0d074; // 0xd0d074
 extern float g_d0d044; // 0xd0d044
 extern float g_d0d084; // 0xd0d084
 extern short g_d0d070; // 0xd0d070
 extern short g_d0d06c; // 0xd0d06c
-extern short g_d0d064; // 0xd0d064
-extern int g_d0d060; // 0xd0d060
+extern short gWeatherRegion; // 0xd0d064
+extern int gWeatherCycleIndex; // 0xd0d060
 extern int g_d0d014; // 0xd0d014
-extern int g_d0d004; // 0xd0d004
+extern int gNumRainStreaks; // 0xd0d004
 extern int g_d0d00c; // 0xd0d00c
 extern int g_d0d008; // 0xd0d008
 extern int g_94d56c; // 0x94d56c
@@ -127,7 +127,7 @@ struct CEntitySh_758 { char* GetColModel(); void AllocateMatrix(); }; // 0x54501
 struct CTransformSh_758 { void UpdateMatrix(void* m); };              // 0x5600f0
 struct CBikeSh_758 { void CalculateLeanMatrix(); };                   // 0x6e5920 (fills +0x5cc)
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20
-extern CVector gShadowLight_94d4c8;  // 0x94d4c8 (shadow light direction, 0x759800)
+extern CVector gDir;  // 0x94d4c8 (shadow light direction, 0x759800)
 extern short* gShadowEdges_d0bba8;   // 0xd0bba8
 extern CVector* gShadowLocal_d0bbac; // 0xd0bbac
 extern CVector* gShadowWorld_d0bbb0; // 0xd0bbb0
@@ -154,7 +154,7 @@ static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
     Func_5b1b70(mat, &inv);
     CVector o;
     o.x = o.y = o.z = 0.0f;
-    CVector L = gShadowLight_94d4c8;
+    CVector L = gDir;
     CVector l = L;
     CVector t;
     o = *Func_5b3320(&t, &inv, &o);
@@ -239,12 +239,12 @@ bool BuildVehicleShadow_7588e0(CListRec_759* rec, CVector*) {
 // 0x759070
 bool BuildObjectShadow_759070(CListRec_759* rec, CVector*) { return BuildShadowVolume_758(rec, 60.0f, false); }
 
-extern CVector gDir_94d4c8; // 0x94d4c8
+extern CVector gDir; // 0x94d4c8
 // 0x759800
 bool SetNormalisedDir(CVector* v) {
     CVector t = *v;
     t.Normalise();
-    gDir_94d4c8 = t;
+    gDir = t;
     return true;
 }
 
@@ -656,7 +656,7 @@ void Func_75bf50() {
 
 struct CFireMgr_75c { void Func_549300(CVector p, float r, float a); }; // 0x549300
 extern CFireMgr_75c gFireManager; // 0xbff250
-extern float gTimeStep_75c;              // 0xc0fd50
+extern float gTimeStep;              // 0xc0fd50
 extern unsigned gFrameCounter_75c;       // 0xc0fd40
 struct CWaterJet_75c { void Func_75ba00(); }; // 0x75ba00
 // the three 0xd0c498 records (0x3cc): audio service; when active (+0) their 32 particles (pos +0xc,
@@ -674,7 +674,7 @@ void Func_75c8c0() {
             k = (k + 1) % 32;
             r[0x30c + k] = 0;
         }
-        float ts = gTimeStep_75c;
+        float ts = gTimeStep;
         for (int k = 0; k < 32; k++) {
             if (!r[0x30c + k])
                 continue;
@@ -703,18 +703,18 @@ void Func_75c8c0() {
 
 // 0x75cad0
 void Func_75cad0() {
-    g_d0d05c = 0.0f;
+    gInterp = 0.0f;
     g_d0d074 = 0.0f;
     g_d0d06c = 0;
     g_d0d044 = 0.0f;
     g_d0d084 = 0.0f;
     g_d0d070 = 0;
-    g_d0d064 = 0;
-    g_d0d060 = 0;
+    gWeatherRegion = 0;
+    gWeatherCycleIndex = 0;
     g_d0d068 = -1;
     g_d0d014 = 0;
     g_d0d000 = 0;
-    g_d0d004 = 0;
+    gNumRainStreaks = 0;
     g_d0d00c = 0;
     g_d0d008 = 0;
     g_94d56c = 0;
@@ -744,7 +744,7 @@ extern signed char gWeatherCycle4_94d670[0x40]; // 0x94d670
 // the weather cycle of the current region (0xd0d064)
 // 0x75cb80
 signed char* Func_75cb80() {
-    switch (g_d0d064) {
+    switch (gWeatherRegion) {
     case 0: return gWeatherCycle0_94d570;
     case 1: return gWeatherCycle1_94d5b0;
     case 2: return gWeatherCycle2_94d5f0;
@@ -759,7 +759,7 @@ signed char* Func_75cb80() {
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 extern unsigned gFrameCounter_75d;     // 0xc0fd40
 extern unsigned gTimeMs_75d;           // 0xc0fd74
-extern float gTimeStep_75d;            // 0xc0fd50
+extern float gTimeStep;            // 0xc0fd50
 extern char g_abaa48;           // 0xabaa48
 extern unsigned short gClockSeconds; // 0xbfd4c4 (read as a byte below)
 extern unsigned char gClockMinutes; // 0xbfd4c6
@@ -770,9 +770,9 @@ extern char g_ce94eb;              // 0xce94eb
 extern CPlaceable gCamera_75d;         // 0xbfc448
 extern short gOldWeather_d0d070;       // 0xd0d070
 extern short gNewWeather_d0d06c;       // 0xd0d06c
-extern short gForcedWeather_d0d068;    // 0xd0d068
-extern int gWeatherCycleIndex_d0d060;  // 0xd0d060
-extern float gInterp_d0d05c;           // 0xd0d05c
+extern short g_d0d068;    // 0xd0d068
+extern int gWeatherCycleIndex;  // 0xd0d060
+extern float gInterp;           // 0xd0d05c
 extern unsigned char gLightningFlash;   // 0xd0d001
 extern unsigned char gLightningBurst_d0d002;   // 0xd0d002
 extern unsigned gLightningStartTime_d0d010;    // 0xd0d010
@@ -819,7 +819,7 @@ float DistToLine(CVector* a, CVector* b, CVector* p); // 0x415cd0
 bool WheelEffectsInterior();                    // 0x7608d0 (above)
 bool Func_7608e0();                    // 0x7608e0 (above)
 static inline CVector* CamPos_75d() { return gCamera_75d.m_matrix ? &gCamera_75d.m_matrix->pos : (CVector*)&gCamera_75d.m_placement; }
-extern short gWeatherRegion_d0d064; // 0xd0d064
+extern short gWeatherRegion; // 0xd0d064
 // the weather region of the camera's (or the given) x / y: 3, 4, 2, 1 or 0 (by the boxes below)
 // 0x75cc60
 void SetWeatherRegion_75cc60(CVector* p) {
@@ -830,22 +830,22 @@ void SetWeatherRegion_75cc60(CVector* p) {
         y = p->y;
     }
     if (x > 1000.0 && y > 910.0) {
-        gWeatherRegion_d0d064 = 3;
+        gWeatherRegion = 3;
         return;
     }
     if (x > -850.0 && x < 1000.0 && y > 1280.0f) {
-        gWeatherRegion_d0d064 = 4;
+        gWeatherRegion = 4;
         return;
     }
     if (x < -1430.0f && y > -580.0f && y < 1430.0f) {
-        gWeatherRegion_d0d064 = 2;
+        gWeatherRegion = 2;
         return;
     }
     if (x > 250.0 && x < 3000.0f && y > -3000.0f && y < -850.0) {
-        gWeatherRegion_d0d064 = 1;
+        gWeatherRegion = 1;
         return;
     }
-    gWeatherRegion_d0d064 = 0;
+    gWeatherRegion = 0;
 }
 
 
@@ -965,7 +965,7 @@ void Func_75d000() {
 
 extern char g_c0fd39;          // 0xc0fd39
 extern int g_c0d060;           // 0xc0d060
-extern int gNumRainStreaks_d0d004; // 0xd0d004
+extern int gNumRainStreaks; // 0xd0d004
 extern int* gStreakX_d0d0d8;       // 0xd0d0d8
 extern int* gStreakY_d0d0d4;       // 0xd0d0d4
 extern int* gStreakZ_d0d0d0;       // 0xd0d0d0
@@ -982,13 +982,13 @@ void RenderRainStreaks() {
         return;
     double k = (64.0 - g_c0d060) * 0.015625;
     int target = (int)(k * (int)(g_d0d074 * 110.0));
-    int n = gNumRainStreaks_d0d004;
+    int n = gNumRainStreaks;
     if (n < target)
         n++;
     else if (n > target)
         n--;
     n = n < 0 ? 0 : n;
-    gNumRainStreaks_d0d004 = n;
+    gNumRainStreaks = n;
     if (n == 0 || WheelEffectsInterior() || Func_7608e0() || 0.0f < g_d0d07c || gCurrArea_75d != 0)
         return;
     if (CamPos_75d()->z > 900.0)
@@ -1004,7 +1004,7 @@ void RenderRainStreaks() {
             gStreakY_d0d0d4[i] = 0;
             gStreakX_d0d0d8[i] = 0;
             gStreakZ_d0d0d0[i] = 0;
-            gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks_d0d004 * 0.6000000238418579);
+            gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks * 0.6000000238418579);
         }
     }
     for (int i = 0; i < 32; i++) {
@@ -1029,7 +1029,7 @@ void RenderRainStreaks() {
             b = g_bfcdd4 * 6.0 + c->z;
             r = (float)(r * 5.0 - 2.5);
             gStreakZ_d0d0d0[i] = (int)(b + r);
-            gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks_d0d004 * 0.6000000238418579);
+            gStreakA_d0d0cc[i] = (unsigned char)(int)(gNumRainStreaks * 0.6000000238418579);
         }
         float f = (i & 1) ? (float)(g_d0d040 * 0.10000000149011612) : (float)(g_d0d074 * 0.10000000149011612 * g_d0d040);
         float bx = (float)gStreakX_d0d0d8[i] - gWindX_d0d098 * f;
@@ -1129,7 +1129,7 @@ void Func_75dcf0() {
             target = f;
     }
     float diff = target - g_d0d084;
-    float step = gTimeStep_75d * 0.01;
+    float step = gTimeStep * 0.01;
     if (step > fabsf(diff))
         g_d0d084 = target;
     else if (0.0f < diff)
@@ -1163,21 +1163,21 @@ void UpdateWeather_75df20() {
         SetWeatherRegion_75cc60(0);
     if (g_abaa48 != 1) {
         float interp = (float)((gClockMinutes + (unsigned char)gClockSeconds / 60.0) / 60.0);
-        if (gInterp_d0d05c > interp) {
+        if (gInterp > interp) {
             SetWeatherRegion_75cc60(0);
             gOldWeather_d0d070 = gNewWeather_d0d06c;
-            if (gForcedWeather_d0d068 < 0) {
+            if (g_d0d068 < 0) {
                 if (CamPos_75d()->z < 950.0) {
-                    gWeatherCycleIndex_d0d060 = (gWeatherCycleIndex_d0d060 + 1) % 64;
-                    gNewWeather_d0d06c = Func_75cb80()[gWeatherCycleIndex_d0d060];
+                    gWeatherCycleIndex = (gWeatherCycleIndex + 1) % 64;
+                    gNewWeather_d0d06c = Func_75cb80()[gWeatherCycleIndex];
                 }
             } else
-                gNewWeather_d0d06c = gForcedWeather_d0d068;
+                gNewWeather_d0d06c = g_d0d068;
         }
-        gInterp_d0d05c = interp;
+        gInterp = interp;
     }
     short oldT = gOldWeather_d0d070, newT = gNewWeather_d0d06c;
-    float interp = gInterp_d0d05c;
+    float interp = gInterp;
 
     // lightning
     if (IsType_75d(newT, 16, 8) && IsType_75d(oldT, 16, 8) && !WheelEffectsInterior() && !Func_7608e0() && !(0.0f < g_d0d07c) &&
@@ -1227,7 +1227,7 @@ void UpdateWeather_75df20() {
         t = 1.0f - interp + t;
     float wobble = (float)((gTimeMs_75d >> 13 & 3) * 0.1 + 0.7);
     t = t * wobble;
-    float step = (float)(gTimeStep_75d * 0.005);
+    float step = (float)(gTimeStep * 0.005);
     g_d0d074 = MoveTowards_75d(g_d0d074, t, step);
     t = 0.0f;
     if (newT == 0x13)
@@ -1677,12 +1677,12 @@ void ScanPolygon(float* pts, int n, void (*cb)(int, int)) {
     gNumExtraCells_d0d270 = 0;
 }
 
-extern int g_d13780; // 0xd13780
+extern int gNumCullZones; // 0xd13780
 extern int g_d13770; // 0xd13770
 extern int g_d13774; // 0xd13774
 // 0x75fe80
 void Func_75fe80() {
-    g_d13780 = 0;
+    gNumCullZones = 0;
     g_d13770 = 0;
     g_d13774 = 0;
 }
@@ -1701,7 +1701,7 @@ struct CMirrorZone_760 {
     unsigned char flags;
 };
 extern CCullZone_760 gCullZones_d0dc08[];       // 0xd0dc08
-extern int gNumCullZones_d13780;                // 0xd13780
+extern int gNumCullZones;                // 0xd13780
 extern CCullZone_760 gAttribZones_d0d938[];     // 0xd0d938
 extern int gNumAttribZones_d13778;              // 0xd13778
 extern CMirrorZone_760 gMirrorZones_d0d278[];   // 0xd0d278
@@ -1711,7 +1711,7 @@ extern int gNumMirrorZones_d1377c;              // 0xd1377c
 // 0x760130
 int Func_760130(CVector p) {
     int bits = 0;
-    for (int i = 0; i < gNumCullZones_d13780; i++) {
+    for (int i = 0; i < gNumCullZones; i++) {
         CCullZone_760* z = &gCullZones_d0dc08[i];
         if (!(z->zBottom < p.z) || !(p.z < z->zTop))
             continue;
@@ -1767,7 +1767,7 @@ float* FindPlayerCoors_7605(float* out, int player); // 0x560ce0
 CCullZone_760* Func_760500() {
     CVector p;
     FindPlayerCoors_7605(&p.x, -1);
-    for (int i = 0; i < gNumCullZones_d13780; i++)
+    for (int i = 0; i < gNumCullZones; i++)
         if ((gCullZones_d0dc08[i].flags & 2) && InZone_760(&gCullZones_d0dc08[i], p))
             return &gCullZones_d0dc08[i];
     return 0;
@@ -1890,9 +1890,9 @@ void AddCullZone(const CVector* c, float ax, float ay, float zb, float bx, float
         flags &= 0xf77f;
     }
     if ((short)flags) {
-        CCullZone_760* z = &gCullZones_d0dc08[gNumCullZones_d13780];
+        CCullZone_760* z = &gCullZones_d0dc08[gNumCullZones];
         SetZone_760(z, c, ax, ay, zb, bx, by, zt);
-        gNumCullZones_d13780++;
+        gNumCullZones++;
         z->flags = (unsigned short)flags;
     }
 }

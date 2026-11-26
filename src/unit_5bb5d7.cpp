@@ -98,8 +98,8 @@ char* LoadLine(FILE* f);                            // 0x547000
 int   FileClose(FILE* f);                           // 0x548970
 unsigned HashKeyUpper(const char* s);               // 0x54d090
 extern int gClothesRules_c49940[];                      // 0xc49940
-extern int gNumClothesRules_c4993c;                     // 0xc4993c
-static void Push_5bb(int v) { gClothesRules_c49940[gNumClothesRules_c4993c++] = v; }
+extern int gNumClothesRules;                     // 0xc4993c
+static void Push_5bb(int v) { gClothesRules_c49940[gNumClothesRules++] = v; }
 // DATA\CLOTHES.DAT "rule" blocks: each rule (cuts, setc, tex, hide, ignore, exclusive, ...) as an
 // opcode followed by its hashed names / component numbers
 // 0x5bb9a0 target: ?LoadClothesRules_5bb9a0@@YAXXZ
@@ -107,7 +107,7 @@ __declspec(noinline) void LoadClothesRules_5bb9a0() {
     bool inRule = false;
     char delim[4] = {' ', '\t', ',', 0};
     int op;
-    gNumClothesRules_c4993c = 0;
+    gNumClothesRules = 0;
     FILE* f = FileOpen("DATA\\CLOTHES.DAT", "r");
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || !*l)
@@ -227,8 +227,8 @@ CUnk_5bb5f0::CUnk_5bb5f0() { Init(); }
 int AddImageToList(const char* name, bool notPlayerImg); // 0x4077f0
 extern int gClothesSlots_c4a2d0[18];   // 0xc4a2d0
 extern int gClothesModels_c4a2a8[10];  // 0xc4a2a8
-extern int gClothesCount_c4993c_b;     // 0xc4993c
-extern int gPlayerImg_c49938;          // 0xc49938
+extern int gNumClothesRules;     // 0xc4993c
+extern int gPlayerImg;          // 0xc49938
 // texture key and model key of a texture slot
 // 0x5bbec0
 void CUnk_5bb5d7::Func_5bbec0(int tex, int model, int slot) {
@@ -273,8 +273,8 @@ void InitClothes() {
         if (m != 10)
             gClothesModels_c4a2a8[m] = -1;
     }
-    gClothesCount_c4993c_b = 0;
-    gPlayerImg_c49938 = AddImageToList("MODELS\\PLAYER.IMG", false);
+    gNumClothesRules = 0;
+    gPlayerImg = AddImageToList("MODELS\\PLAYER.IMG", false);
     LoadClothesRules_5bb9a0();
 }
 
@@ -434,7 +434,7 @@ unsigned AppendKey(unsigned key, const char* s); // 0x54d0d0 key of name + s
 struct CDirectory_5bc { bool FindItem(unsigned key, int* offset, int* size); }; // 0x541de0
 extern CDirectory_5bc gPlayerImgDir; // 0xc4ed14
 void RequestFile(int id, int offset, int size, int img, int flags); // 0x40a520
-extern int gPlayerImg_c49938_5bc; // 0xc49938
+extern int gPlayerImg; // 0xc49938
 extern int gNextClothesTxd_c4ed24; // 0xc4ed24 (cycles 0-3)
 // requests the clothes texture dictionary key.TXD from the player image into the next of four slots;
 // returns the slot (-1 for no key)
@@ -447,7 +447,7 @@ int Func_5bc980(unsigned key) {
         gNextClothesTxd_c4ed24 = 0;
     int offset, size;
     gPlayerImgDir.FindItem(AppendKey(key, ".TXD"), &offset, &size);
-    RequestFile(slot + 20000, offset, size, gPlayerImg_c49938_5bc, 0x12);
+    RequestFile(slot + 20000, offset, size, gPlayerImg, 0x12);
     return slot;
 }
 
@@ -500,7 +500,7 @@ void Func_5bcc10(CUnk_5bb5f0* descArg, int a1) {
     for (int j = 0; j < 8; j++)
         ex[j] = -1;
     unsigned i = 0;
-    while (i < (unsigned)gNumClothesRules_c4993c) {
+    while (i < (unsigned)gNumClothesRules) {
         int op = gClothesRules_c49940[i++];
         int slot = -1;
         int j;
@@ -627,8 +627,8 @@ void* RpGeometryLock_780fc0(char* geom, int flags); // 0x780fc0 lock
 void* Func_780ff0_5bd(char* geom);            // 0x780ff0 unlock
 void Func_7814a0_5bd(char* geom);            // 0x7814a0 (an extra reference)
 void* Func_7fbd60_5bd(char* geom);           // 0x7fbd60 the geometry's skin
-unsigned char* Func_7fc010_5bd(void* skin);  // 0x7fc010 bone indices (4 per vertex)
-float* Func_7fc000_5bd(void* skin);          // 0x7fc000 bone weights (4 per vertex)
+unsigned char* Func_7fc010(void* skin);  // 0x7fc010 bone indices (4 per vertex)
+float* RpSkinGetVertexBoneWeights(void* skin);          // 0x7fc000 bone weights (4 per vertex)
 float RwV3dNormalize(float* out, const float* in); // 0x8221c0 (RenderWare)
 // adds weight w of bone b to the up to 8 accumulated bones (past the 8th: into acc[8], sic)
 static inline void AddBoneWeight_5bd(unsigned char* idx, float* acc, unsigned char b, float w) {
@@ -674,8 +674,8 @@ char* Func_5bd0b0(void* clump, const char* a, const char* b, const char* c, floa
         pos[i] = *(float**)(mt + 0x14);
         nrm[i] = *(float**)(mt + 0x18);
         uv[i] = *(float**)(g + 0x34);
-        bi[i] = Func_7fc010_5bd(skin);
-        bw[i] = Func_7fc000_5bd(skin);
+        bi[i] = Func_7fc010(skin);
+        bw[i] = RpSkinGetVertexBoneWeights(skin);
     }
     char* g0 = geom[0];
     RpGeometryLock_780fc0(g0, 0xfff);
@@ -738,13 +738,13 @@ void Func_5be000(void** out, unsigned* keys, float wNormal, float wFat, float wM
         *(unsigned short*)(gModelInfosPtr_5be[id] + 0x12) |= 0x200;
         int offset, size;
         gPlayerImgDir.FindItem(AppendKey(keys[i], ".DFF"), &offset, &size);
-        RequestFile(id, offset, size, gPlayerImg_c49938_5bc, 0x12);
+        RequestFile(id, offset, size, gPlayerImg, 0x12);
         LoadAllRequestedModels_5be(true);
         if (id + 1 - 0x180 < 10 && keys[i + 1]) {
             *(unsigned short*)(gModelInfosPtr_5be[id + 1] + 0x12) |= 0x200;
             int offset2, size2;
             gPlayerImgDir.FindItem(AppendKey(keys[i + 1], ".DFF"), &offset2, &size2);
-            RequestFile(id + 1, offset2, size2, gPlayerImg_c49938_5bc, 0x12);
+            RequestFile(id + 1, offset2, size2, gPlayerImg, 0x12);
             LoadRequestedModels();
         }
         char* mi = gModelInfosPtr_5be[id];
@@ -1064,8 +1064,8 @@ void RpTriangleSetMaterial(char* geom, char* tri, char* mat);   // 0x780eb0 tria
 void RpMorphTargetCalcSphere(char* morphTarget, float* sphere);  // 0x7809f0 bounding sphere
 void Func_780ff0_5bf(char* geom);                        // 0x780ff0 unlock
 int RpHAnimIDGetIndex(int* hier, int nodeId);              // 0x7f99a0 node index of an id
-unsigned char* Func_7fc010_5bf(void* skin);              // 0x7fc010 bone indices (4 per vertex)
-float* Func_7fc000_5bf(void* skin);                      // 0x7fc000 bone weights (4 per vertex)
+unsigned char* Func_7fc010(void* skin);              // 0x7fc010 bone indices (4 per vertex)
+float* RpSkinGetVertexBoneWeights(void* skin);                      // 0x7fc000 bone weights (4 per vertex)
 // one geometry from the n clothes geometries (positions, normals, uvs; triangles with mats[i]), and the
 // skin's weights / bone indices of all their vertices remapped to hier's node indices (0xc4a320 rows)
 // 0x5bf2c0
@@ -1143,12 +1143,12 @@ void Func_5bf2c0(int* hier, char** geomOut, void** weightsOut, void** indicesOut
             remap[k] = c;
         }
         for (int v = 0; v < nv; v++) {
-            unsigned char* bi = Func_7fc010_5bf(skin) + v * 4;
+            unsigned char* bi = Func_7fc010(skin) + v * 4;
             idx[0] = remap[bi[0]];
             idx[1] = remap[bi[1]];
             idx[2] = remap[bi[2]];
             idx[3] = remap[bi[3]];
-            float* sw = Func_7fc000_5bf(skin) + v * 4;
+            float* sw = RpSkinGetVertexBoneWeights(skin) + v * 4;
             w[0] = sw[0];
             w[1] = sw[1];
             w[2] = sw[2];

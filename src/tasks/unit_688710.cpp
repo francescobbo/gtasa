@@ -270,12 +270,12 @@ CTaskComplexSignalAtPed::~CTaskComplexSignalAtPed() {
 }
 
 #include <stdlib.h>
-int Func_686dd0_68b(CPed* ped, CEntity* held);  // 0x686dd0
+int ChooseStareGesture(CPed* ped, CEntity* held);  // 0x686dd0
 bool Func_686ed0();                         // 0x686ed0 the gangs anim block is wanted
 struct CStandStillInit_689 { CStandStillInit_689(int time, char a, char b, float r); }; // 0x651550 (0x20)
 struct CLookAtInit_689 { CLookAtInit_689(CEntity* e, float a, float b); };             // 0x695120 (0x28)
-extern float g_8badf4_689; // 0x8badf4 0.5
-extern float g_8badf8_689; // 0x8badf8 0.2
+extern float g_8badf4; // 0x8badf4 0.5
+extern float g_8badf8; // 0x8badf8 0.2
 // 0x689390
 void* CTaskComplexSignalAtPed::Vfunc8(void* p) {
     CPed* ped = (CPed*)p;
@@ -291,7 +291,7 @@ void* CTaskComplexSignalAtPed::Vfunc8(void* p) {
         return new CTaskSimpleDoHandSignal();
     if (field_8->GetTaskType() == 0x4be && field_15 && field_14) {
         m = CTask::operator new(0x20);
-        return m ? ((CTaskInit_689*)m)->Func_639f80(0x34, Func_686dd0_68b(ped, 0), 4.0f, 0) : 0;
+        return m ? ((CTaskInit_689*)m)->Func_639f80(0x34, ChooseStareGesture(ped, 0), 4.0f, 0) : 0;
     }
     return 0;
 }
@@ -311,7 +311,7 @@ void* CTaskComplexSignalAtPed::Vfunc9(void* p) {
     ((CPedP_6895*)ped)->Func_5fc1b0();
     gIk_6895.Func_636750("TaskSignalAtPed", ped, (CPed*)field_c, 5000, 5, 0, 1, g_8a240c_689, 500, 3, 0);
     void* m = CTask::operator new(0x28);
-    return m ? (void*)new (m) CLookAtInit_689((CEntity*)field_c, g_8badf4_689, g_8badf8_689) : 0;
+    return m ? (void*)new (m) CLookAtInit_689((CEntity*)field_c, g_8badf4, g_8badf8) : 0;
 }
 
 int GetAnimBlockIndex_689(const char* name);    // 0x4ddac0
@@ -626,7 +626,7 @@ void RequestModel_68b(int id, int flags);       // 0x408b00
 void AddAnimBlockRef_68b(int i);                // 0x4de140
 void RemoveAnimBlockRef_68b(int i);             // 0x4de160
 void StareAtPedSpeech_688(CPed* ped, CPed* target); // 0x686f40
-int ChooseStareGesture_688(CPed* ped, CEntity* held); // 0x686dd0
+int ChooseStareGesture(CPed* ped, CEntity* held); // 0x686dd0
 int RandomStareRoll_688(int low, int high); // 0x407320
 struct CStareIk_688 {
     bool Func_635f30(CPed* ped); // 0x635f30
@@ -688,7 +688,7 @@ void* CTaskGangHasslePed::Vfunc10(void* p) {
         if (roll >= 51 && roll < 56) {
             void* mem = CTask::operator new(0x20);
             CTask* animation = mem ? static_cast<CStareAnim_688*>(mem)->Construct(
-                0x34, ChooseStareGesture_688(ped, 0), 4.0f, 0) : 0;
+                0x34, ChooseStareGesture(ped, 0), 4.0f, 0) : 0;
             manager->Func_6adda0(animation, 4);
         } else if (roll == 100) {
             void* mem = CTask::operator new(0x18);
@@ -769,7 +769,7 @@ void* CTaskComplexStareAtPed::Vfunc10(void* p) {
                 CUnk_6ac4b8_2* manager = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
                 if (!manager->Func_6ad9d0(4) && RandomStareRoll_688(0, 100) == 50) {
                     CStareAnim_688* task = (CStareAnim_688*)CTask::operator new(0x20);
-                    CTask* gesture = task ? task->Construct(0x34, ChooseStareGesture_688(ped, 0), 4.0f, 0) : 0;
+                    CTask* gesture = task ? task->Construct(0x34, ChooseStareGesture(ped, 0), 4.0f, 0) : 0;
                     manager->SetTaskSecondary(gesture, 4);
                 }
                 return field_8;
@@ -796,7 +796,7 @@ int RandomRange_68b(int lo, int hi);            // 0x407320
 void* Func_4e07c0_68b(void* clump, int id);     // 0x4e07c0
 extern unsigned short gModelId_93ffb0;      // 0x93ffb0 CJ_BEAR_BOTTLE
 extern unsigned short gModelId;      // 0x93ffb4 CJ_CIGGY
-int Func_686dd0_68b(CPed* ped, CEntity* held);  // 0x686dd0
+int ChooseStareGesture(CPed* ped, CEntity* held);  // 0x686dd0
 CPed* Func_687150(CPed* ped, CPedGroup* g); // 0x687150 a partner in the group
 struct CTaskInit_68b {
     void* Func_639f80(int group, int id, float blend, char b); // 0x639f80 CTaskSimpleRunAnim (0x20)
@@ -885,7 +885,7 @@ void* CTaskComplexGangLeader::Vfunc10(void* p) {
         CTask* t;
         if ((unsigned)(r - 0x33) <= 4) {
             void* m = CTask::operator new(0x20);
-            t = m ? (CTask*)((CTaskInit_68b*)m)->Func_639f80(0x34, Func_686dd0_68b(ped, 0), 4.0f, 0) : 0;
+            t = m ? (CTask*)((CTaskInit_68b*)m)->Func_639f80(0x34, ChooseStareGesture(ped, 0), 4.0f, 0) : 0;
         } else if (r == 100) {
             void* m = CTask::operator new(0x18);
             t = m ? (CTask*)((CTaskInit_68b*)m)->Func_63a990(-1, 4.0f) : 0;
@@ -919,7 +919,7 @@ void* CTaskComplexGangLeader::Vfunc10(void* p) {
         if (RandomRange_68b(0, 100) == 0x32) {
             CTask* f = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x133);
             if (f)
-                ((CFacial_68b*)f)->Func_6bf910(Func_686dd0_68b(ped, held), 0x34);
+                ((CFacial_68b*)f)->Func_6bf910(ChooseStareGesture(ped, held), 0x34);
         }
         return field_8;
     }

@@ -45,14 +45,14 @@ int Func_651510(short a0) {
 struct CTaskSimple_651 {
     void Construct(); // 0x639a10 (CTaskSimple ctor)
 };
-extern char gTaskSimpleStandStillVtbl_8b8bf4[];      // 0x8b8bf4
+extern char gTaskSimpleStandStillVtbl[];      // 0x8b8bf4
 struct CTaskSimpleStandStill_651 { char* Construct(int time, char looped, char a2, float blend); };
 // 0x651550
 char* CTaskSimpleStandStill_651::Construct(int time, char looped, char a2, float blend) {
     char* b = (char*)this;
     ((CTaskSimple_651*)b)->Construct();
     *(int*)(b + 8) = time;
-    *(char**)b = gTaskSimpleStandStillVtbl_8b8bf4;
+    *(char**)b = gTaskSimpleStandStillVtbl;
     *(int*)(b + 0xc) = 0;
     *(int*)(b + 0x10) = 0;
     *(short*)(b + 0x14) = 0;
@@ -70,11 +70,11 @@ int CTaskSimpleStandStill::GetTaskType() { return 203; }
 // once the idle anim is almost fully blended in
 // CTaskSimpleStandStill's dtor (out of line here: the vtable store, then ~CTaskSimple)
 struct CTaskSimpleD_651 { void Destruct(); };            // 0x639a20
-extern char gTaskSimpleStandStillVtbl_6515[];           // 0x8b8bf4
+extern char gTaskSimpleStandStillVtbl[];           // 0x8b8bf4
 struct CTaskSimpleStandStillD_651 { void Destruct(); }; // 0x6515a0
 // 0x6515a0
 void CTaskSimpleStandStillD_651::Destruct() {
-    *(char**)this = gTaskSimpleStandStillVtbl_6515;
+    *(char**)this = gTaskSimpleStandStillVtbl;
     ((CTaskSimpleD_651*)this)->Destruct();
 }
 

@@ -13,13 +13,13 @@
 #include <math.h>
 
 // Unit 0x73be00-0x73e810 (split from platform/unit_70a21d.cpp; start: low objmap boundary): occluders.
-extern int g_cd4578_73b; // 0xcd4578
-extern int g_cd42a4_73b; // 0xcd42a4
+extern int gNumOccluders; // 0xcd4578
+extern int gNumInteriorOccluders; // 0xcd42a4
 extern int g_94d168_73b[4];             // 0x94d168
 // 0x73be00
 void Func_73be00() {
-    g_cd4578_73b = 0;
-    g_cd42a4_73b = 0;
+    gNumOccluders = 0;
+    gNumInteriorOccluders = 0;
     g_94d168_73b[0] = 0xffff;
     g_94d168_73b[1] = 0xffff;
     g_94d168_73b[2] = 0xffff;
@@ -39,9 +39,9 @@ struct COccluder_73b {
     unsigned short flagsAndNext;
 };
 extern COccluder_73b gOccluders_cd4580[1000];         // 0xcd4580
-extern int gNumOccluders_cd4578;                       // 0xcd4578
+extern int gNumOccluders;                       // 0xcd4578
 extern COccluder_73b gInteriorOccluders_cd42a8[40];    // 0xcd42a8
-extern int gNumInteriorOccluders_cd42a4;               // 0xcd42a4
+extern int gNumInteriorOccluders;               // 0xcd42a4
 extern short gOccluderListHead_94d168;                 // 0x94d168
 static float WrapAngle_73b(float a) {
     while (a < 0.0f)
@@ -70,13 +70,13 @@ void AddOccluder(float x, float y, float z, float w, float l, float h, float rz,
     rx = WrapAngle_73b(rx) * 0.017453292384743690f;
     COccluder_73b* o;
     if (!interior) {
-        if (gNumOccluders_cd4578 >= 1000)
+        if (gNumOccluders >= 1000)
             return;
-        o = &gOccluders_cd4580[gNumOccluders_cd4578];
+        o = &gOccluders_cd4580[gNumOccluders];
     } else {
-        if (gNumInteriorOccluders_cd42a4 >= 40)
+        if (gNumInteriorOccluders >= 40)
             return;
-        o = &gInteriorOccluders_cd42a8[gNumInteriorOccluders_cd42a4];
+        o = &gInteriorOccluders_cd42a8[gNumInteriorOccluders];
     }
     o->x = (short)(x * 4.0);
     o->y = (short)(y * 4.0);
@@ -88,7 +88,7 @@ void AddOccluder(float x, float y, float z, float w, float l, float h, float rz,
     o->rotY = (unsigned char)(int)(ry * 40.743663787841797);
     o->rotZ = (unsigned char)(int)(rz * 40.743663787841797);
     if (interior) {
-        gNumInteriorOccluders_cd42a4++;
+        gNumInteriorOccluders++;
         return;
     }
     if (flags)
@@ -96,8 +96,8 @@ void AddOccluder(float x, float y, float z, float w, float l, float h, float rz,
     else
         o->flagsAndNext &= 0x7fff;
     o->flagsAndNext ^= (o->flagsAndNext ^ gOccluderListHead_94d168) & 0x7fff;
-    gOccluderListHead_94d168 = (short)gNumOccluders_cd4578;
-    gNumOccluders_cd4578++;
+    gOccluderListHead_94d168 = (short)gNumOccluders;
+    gNumOccluders++;
 }
 
 // Active (on-screen) occluders: 28 of 0xac at 0xcd8bd8 (count 0xcd42a0); +0x78 its distance (short).
@@ -490,7 +490,7 @@ void UpdateOccluders() {
     int n = 0;
     gNumActiveOccluders_cd42a0 = 0;
     if (gCurrArea) {
-        for (int i = 0; i < gNumInteriorOccluders_cd42a4; i++)
+        for (int i = 0; i < gNumInteriorOccluders; i++)
             if (n < 28 && gInteriorOccluders_cd42a8[i].MakeActive(&gActiveOccluders_cd8bd8[n]))
                 n = ++gNumActiveOccluders_cd42a0;
             else

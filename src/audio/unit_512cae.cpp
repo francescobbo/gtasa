@@ -16,8 +16,8 @@ extern CUnk_4e20f2 g_bd6f60; // 0xbd6f60
 extern char g_91c21c; // 0x91c21c
 extern int g_bfb0fc; // 0xbfb0fc
 extern int g_bfb100; // 0xbfb100
-extern int g_bfb104; // 0xbfb104
-extern int g_bfb108; // 0xbfb108
+extern int gNumAudioBoxes; // 0xbfb104
+extern int gNumAudioSpheres; // 0xbfb108
 
 class CUnk_4e20f2 { // placeholder: class unknown
 public:
@@ -645,7 +645,7 @@ extern CRadio_5141 gRadio_5141;        // 0x93b9e0
 extern CStream_5141 gStream_5141;      // 0xbd6f60
 extern CUnk_91e68c_5141 gObj_91e68c_5141; // 0x91e68c
 extern CUnk_91c21c_5141 gObj_91c21c_5141; // 0x91c21c
-int Func_5008c0_5141(); // 0x5008c0
+int Func_5008c0(); // 0x5008c0
 struct CAudio_5141 {
     void Func_5133b0(int a); // 0x5133b0
     void Func_514130(int track, int a);
@@ -659,7 +659,7 @@ void CAudio_5141::Func_514130(int track, int a) {
     char* this_ = (char*)this;
     if (gRadio_5141.Func_4f3830()) {
         this_[2] = gRadio_5141.Func_4f38d0();
-        gRadio_5141.Func_4f4ec0(Func_5008c0_5141(), 1);
+        gRadio_5141.Func_4f4ec0(Func_5008c0(), 1);
         ((CUnk_b4_5141*)(this_ + 0xb4))->Func_4e8030(0x23, 0.0f, 1.0f);
         while (gRadio_5141.Func_4f3830()) {
             gRadio_5141.Func_4f72e0(gStream_5141.Func_4e33e0());
@@ -687,7 +687,7 @@ void CAudio_5141::Func_514250(int track) {
     char* this_ = (char*)this;
     if (gRadio_5141.Func_4f3830()) {
         this_[2] = gRadio_5141.Func_4f38d0();
-        gRadio_5141.Func_4f4ec0(Func_5008c0_5141(), 1);
+        gRadio_5141.Func_4f4ec0(Func_5008c0(), 1);
         ((CUnk_b4_5141*)(this_ + 0xb4))->Func_4e8030(0x23, 0.0f, 1.0f);
         while (gRadio_5141.Func_4f3830()) {
             gRadio_5141.Func_4f72e0(gStream_5141.Func_4e33e0());
@@ -731,24 +731,24 @@ void CUnk_512cae::Func_514430(float a0, float a1, float a2) { field_c = (int)(a0
 void CUnk_512cae::Func_514470(float a0, float a1, float a2) { field_12 = (int)(a0 * 8.0); field_14 = (int)(a1 * 8.0); field_16 = (int)(8.0 * a2); }
 
 // 0x5144c0
-void Func_5144c0() { g_bfb108 = 0; g_bfb104 = 0; g_bfb100 = 0; g_bfb0fc = 0; }
+void Func_5144c0() { gNumAudioSpheres = 0; gNumAudioBoxes = 0; g_bfb100 = 0; g_bfb0fc = 0; }
 
 // Audio zones: spheres (0x1c at 0xbfbfe0, count 0xbfb108: name, id, flags, centre, radius) and boxes
 // (0x18 at 0xbfb110, count 0xbfb104: name, id, flags, min / max * 8 as shorts). Fields by offset.
 struct CAudioSphere_514 { char name[8]; short id; unsigned short flags; float x, y, z, radius; };
 struct CAudioBox_514 { char name[8]; short id; unsigned short flags; short min[3], max[3]; };
 extern CAudioSphere_514 gAudioSpheres_bfbfe0[];  // 0xbfbfe0
-extern int gNumAudioSpheres_bfb108;              // 0xbfb108
+extern int gNumAudioSpheres;              // 0xbfb108
 extern CAudioBox_514 gAudioBoxes_bfb110[];       // 0xbfb110
-extern int gNumAudioBoxes_bfb104;                // 0xbfb104
+extern int gNumAudioBoxes;                // 0xbfb104
 // 0x5144e0
 void RegisterAudioSphere(const char* name, short id, bool on, float x, float y, float z, float r) {
-    CAudioSphere_514* s = &gAudioSpheres_bfbfe0[gNumAudioSpheres_bfb108];
+    CAudioSphere_514* s = &gAudioSpheres_bfbfe0[gNumAudioSpheres];
     strcpy(s->name, name);
     s->id = id;
     s->flags = (on & 1) | (s->flags & 0xfffe);
     s->x = x;
-    gNumAudioSpheres_bfb108++;
+    gNumAudioSpheres++;
     s->y = y;
     s->z = z;
     s->radius = r;
@@ -758,7 +758,7 @@ void RegisterAudioSphere(const char* name, short id, bool on, float x, float y, 
 // 0x514570
 void RegisterAudioBox(const char* name, short id, bool on, float x1, float y1, float z1, float x2,
                              float y2, float z2) {
-    CAudioBox_514* b = &gAudioBoxes_bfb110[gNumAudioBoxes_bfb104];
+    CAudioBox_514* b = &gAudioBoxes_bfb110[gNumAudioBoxes];
     strcpy(b->name, name);
     b->id = id;
     b->flags = (on & 1) | (b->flags & 0xfffe);
@@ -768,16 +768,16 @@ void RegisterAudioBox(const char* name, short id, bool on, float x1, float y1, f
     b->max[0] = (short)(x2 * 8.0);
     b->max[1] = (short)(y2 * 8.0);
     b->max[2] = (short)(z2 * 8.0);
-    gNumAudioBoxes_bfb104++;
+    gNumAudioBoxes++;
 }
 
 
 extern unsigned gFrameCounter;   // 0xc0fd40
 extern float gAudioZonePos_bfc034[3];   // 0xbfc034: position of the last update
 extern int g_bfb0d4[10]; // 0xbfb0d4 (count 0xbfb100)
-extern int gNumAudioSphereHits_bfb100;  // 0xbfb100
+extern int g_bfb100;  // 0xbfb100
 extern int g_bfb0ac[10];    // 0xbfb0ac (count 0xbfb0fc)
-extern int gNumAudioBoxHits_bfb0fc;     // 0xbfb0fc
+extern int g_bfb0fc;     // 0xbfb0fc
 // the active audio zones (up to 10 spheres, 10 boxes) at (x, y, z): when forced, every 16th frame or
 // after moving 20 units
 // 0x5146d0
@@ -790,22 +790,22 @@ void UpdateAudioZones(bool force, float x, float y, float z) {
     gAudioZonePos_bfc034[0] = x;
     gAudioZonePos_bfc034[1] = y;
     gAudioZonePos_bfc034[2] = z;
-    gNumAudioSphereHits_bfb100 = 0;
-    gNumAudioBoxHits_bfb0fc = 0;
-    for (int i = 0; i < gNumAudioSpheres_bfb108; i++) {
+    g_bfb100 = 0;
+    g_bfb0fc = 0;
+    for (int i = 0; i < gNumAudioSpheres; i++) {
         CAudioSphere_514* s = &gAudioSpheres_bfbfe0[i];
         if (s->flags & 1) {
             float dx = x - s->x, dy = y - s->y, dz = z - s->z;
-            if ((float)sqrt(dy * dy + dx * dx + dz * dz) < s->radius && gNumAudioSphereHits_bfb100 < 10)
-                g_bfb0d4[gNumAudioSphereHits_bfb100++] = i;
+            if ((float)sqrt(dy * dy + dx * dx + dz * dz) < s->radius && g_bfb100 < 10)
+                g_bfb0d4[g_bfb100++] = i;
         }
     }
-    for (int i = 0; i < gNumAudioBoxes_bfb104; i++) {
+    for (int i = 0; i < gNumAudioBoxes; i++) {
         CAudioBox_514* b = &gAudioBoxes_bfb110[i];
         if ((b->flags & 1) && b->min[0] * 0.125 < x && x < b->max[0] * 0.125 && b->min[1] * 0.125 < y
             && y < b->max[1] * 0.125 && b->min[2] * 0.125 < z && z < b->max[2] * 0.125
-            && gNumAudioBoxHits_bfb0fc < 10)
-            g_bfb0ac[gNumAudioBoxHits_bfb0fc++] = i;
+            && g_bfb0fc < 10)
+            g_bfb0ac[g_bfb0fc++] = i;
     }
 }
 

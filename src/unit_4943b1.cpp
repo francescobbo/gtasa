@@ -401,7 +401,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
 }
 
 void SetStatValue_497(unsigned short stat, float v);      // 0x570900
-void DisplayStatUpdate_497(int how, int stat, float v);   // 0x572370
+void DisplayStatUpdate(int how, int stat, float v);   // 0x572370
 void StartPlaybackRecordedCar(char* veh, int path, int a, int b); // 0x45ef80
 bool IsPlaybackGoingOnForCar(char* veh);          // 0x45dd80
 float GetATanOfXY(float x, float y);              // 0x54cbd0
@@ -411,7 +411,7 @@ extern char gScriptText[];                              // 0xb08d40: text draw s
 extern unsigned short gScriptTextIndex;              // 0xabc4d8
 struct CTaskLeaveCar_497 { void Ctor_65f0d0(void* veh, int a, int b, char c, char d); }; // 0x65f0d0 CTaskComplexLeaveCar
 void IncrementStat_497(unsigned short stat, float v); // 0x572cd0
-void Func_570810_497(int stat, float v);              // 0x570810
+void DecrementStat(int stat, float v);              // 0x570810
 void Func_572f40(unsigned short stat, float v);   // 0x572f40
 extern char gPedGroupActive[];                        // 0xc96768: in use, per group
 struct CPedGroup_497 { char* GetLeader(); };          // 0x6120b0
@@ -445,8 +445,8 @@ int  RandomRange(int lo, int hi);                  // 0x407320
 struct CTaskKillPedOnFoot_lb { void* KillPedOnFoot(char* target, int time, int a, int b, int c, int d); }; // 0x640c70
 struct CAnimAssoc_lb { void Func_4d8c70(float t); };  // 0x4d8c70 (current time)
 extern char g_cc6090[];               // 0xcc6090
-void DisplayStatUpdate_lb(int how, int stat, float v); // 0x572370
-void DecrementStat_lb(int stat, float v);             // 0x570810
+void DisplayStatUpdate(int how, int stat, float v); // 0x572370
+void DecrementStat(int stat, float v);             // 0x570810
 struct CTaskLeaveAnyCar_lb { void Ctor(void* p, bool a, bool b); }; // 0x422340
 struct CTaskTurnToFace_lb { void Ctor_695120(char* e, float a, float b); }; // 0x695120
 // commands 1500-1599; written lazily: a command not written yet stops at its original case label
@@ -552,12 +552,12 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
     case 0x624: // increment int stat (stat, value) with the HUD message
         CollectParameters(2);
         IncrementStat_497((unsigned short)gScriptParams[0], *(float*)&gScriptParams[1]);
-        DisplayStatUpdate_lb(1, gScriptParams[0], *(float*)&gScriptParams[1]);
+        DisplayStatUpdate(1, gScriptParams[0], *(float*)&gScriptParams[1]);
         return 0;
     case 0x626: // decrement stat (stat, value) with the HUD message
         CollectParameters(2);
-        DecrementStat_lb((unsigned short)gScriptParams[0], *(float*)&gScriptParams[1]);
-        DisplayStatUpdate_lb(0, gScriptParams[0], *(float*)&gScriptParams[1]);
+        DecrementStat((unsigned short)gScriptParams[0], *(float*)&gScriptParams[1]);
+        DisplayStatUpdate(0, gScriptParams[0], *(float*)&gScriptParams[1]);
         return 0;
     case 0x633: { // task leave any car (ped)
         CollectParameters(1);
@@ -727,22 +727,22 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
     case 0x623: // increment int stat
         CollectParameters(2);
         IncrementStat_497((unsigned short)gScriptParams[0], (float)gScriptParams[1]);
-        DisplayStatUpdate_497(1, gScriptParams[0], (float)gScriptParams[1]);
+        DisplayStatUpdate(1, gScriptParams[0], (float)gScriptParams[1]);
         return 0;
     case 0x625: // decrement int stat
         CollectParameters(2);
-        Func_570810_497((unsigned short)gScriptParams[0], (float)gScriptParams[1]);
-        DisplayStatUpdate_497(0, gScriptParams[0], (float)gScriptParams[1]);
+        DecrementStat((unsigned short)gScriptParams[0], (float)gScriptParams[1]);
+        DisplayStatUpdate(0, gScriptParams[0], (float)gScriptParams[1]);
         return 0;
     case 0x627: // stat (0x572f40) by int
         CollectParameters(2);
         Func_572f40((unsigned short)gScriptParams[0], (float)gScriptParams[1]);
-        DisplayStatUpdate_497(1, gScriptParams[0], (float)gScriptParams[1]);
+        DisplayStatUpdate(1, gScriptParams[0], (float)gScriptParams[1]);
         return 0;
     case 0x628: // stat (0x572f40) by float
         CollectParameters(2);
         Func_572f40((unsigned short)gScriptParams[0], *(float*)&gScriptParams[1]);
-        DisplayStatUpdate_497(1, gScriptParams[0], *(float*)&gScriptParams[1]);
+        DisplayStatUpdate(1, gScriptParams[0], *(float*)&gScriptParams[1]);
         return 0;
     case 0x632: { // remove group
         CollectParameters(1);
@@ -765,12 +765,12 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
     case 0x629: // set int stat
         CollectParameters(2);
         SetStatValue_497((unsigned short)gScriptParams[0], (float)gScriptParams[1]);
-        DisplayStatUpdate_497(1, gScriptParams[0], (float)gScriptParams[1]);
+        DisplayStatUpdate(1, gScriptParams[0], (float)gScriptParams[1]);
         return 0;
     case 0x62a: // set float stat
         CollectParameters(2);
         SetStatValue_497((unsigned short)gScriptParams[0], *(float*)&gScriptParams[1]);
-        DisplayStatUpdate_497(1, gScriptParams[0], *(float*)&gScriptParams[1]);
+        DisplayStatUpdate(1, gScriptParams[0], *(float*)&gScriptParams[1]);
         return 0;
     }
     unsigned label = kCases_496710[command - 1500];

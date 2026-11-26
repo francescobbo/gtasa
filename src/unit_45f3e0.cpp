@@ -222,7 +222,7 @@ extern int  g_9f7534_462;   // 0x9f7534
 extern int  g_9f7528_462;   // 0x9f7528
 extern int  g_9f752c_462;   // 0x9f752c
 extern char g_9f7530_462;   // 0x9f7530
-extern char g_abaa48_462;   // 0xabaa48
+extern char g_abaa48;   // 0xabaa48
 extern int  g_9f74c0_462[7]; // 0x9f74c0 (+0, +4, +0xc .. +0x18)
 extern int  g_9f7544_462;   // 0x9f7544
 extern char g_9f753c_462;   // 0x9f753c
@@ -232,7 +232,7 @@ extern char g_9f7548_462[]; // 0x9f7548
 extern char g_9f74ad_462;   // 0x9f74ad
 extern char g_9f7047_462;   // 0x9f7047
 extern int  g_9f749c_462;   // 0x9f749c
-extern char g_914ac4_462;   // 0x914ac4
+extern char g_914ac4;   // 0x914ac4
 // a record of type 0x13: 0x70 bytes of the source copied to +4, then two floats (+0x70, +0x74) as shorts
 // 0x460db0
 void MakeRecord13_460db0(const int* src, char* out) {
@@ -325,7 +325,7 @@ void Func_462c70() {
     g_9f7528_462 = 0;
     g_9f752c_462 = 0;
     g_9f7530_462 = 0;
-    g_abaa48_462 = 0;
+    g_abaa48 = 0;
     g_9f74c0_462[6] = g_9f74c0_462[5] = g_9f74c0_462[4] = g_9f74c0_462[3] = 0;
     g_9f74c0_462[1] = g_9f74c0_462[0] = 0;
     g_9f7544_462 = 0;
@@ -336,7 +336,7 @@ void Func_462c70() {
     g_9f74ad_462 = 0;
     g_9f7047_462 = 0;
     g_9f749c_462 = 0;
-    g_914ac4_462 = 1;
+    g_914ac4 = 1;
     for (int i = peds->size; i;) {
         i--;
         if (!(peds->flags[i] & 0x80) && peds->objects + i * 0x7c4)
@@ -356,10 +356,10 @@ void Func_462c70() {
 extern float g_914abc; // 0x914abc
 extern char g_bd6f3e, g_c33994, g_c0fd39, g_c0fd3a; // 0xbd6f3e, 0xc33994, 0xc0fd39, 0xc0fd3a
 extern int  g_9e22a4;            // 0x9e22a4
-extern char gReplayMode_abaa48;       // 0xabaa48: 0 recording, 1 playback
+extern char g_abaa48;       // 0xabaa48: 0 recording, 1 playback
 extern unsigned gTimeInMs_464d;       // 0xc0fd74
 extern unsigned gLastRecord_9f7504;   // 0x9f7504
-extern char g_ccef37, g_914ac4_464d; // 0xccef37, 0x914ac4 (debug replay keys)
+extern char g_ccef37, g_914ac4; // 0xccef37, 0x914ac4 (debug replay keys)
 char* GetPad(int i);             // 0x550530
 struct CControllerConfig_464d { char GetIsKeyboardKeyJustDown(int key); }; // 0x53c6a0 (name ours)
 extern CControllerConfig_464d gControls; // 0xbfd4e0
@@ -546,7 +546,7 @@ void Func_462d80();     // 0x462d80 (the buffer is full)
 // while recording, a record 0xd with the vehicle's pool index
 // 0x4633e0
 void RecordVehicleDeleted(char* v) {
-    if (gReplayMode_abaa48 != 0)
+    if (g_abaa48 != 0)
         return;
     if ((unsigned)(g_9f7534_462 + 4) > 100000)
         Func_462d80();
@@ -560,7 +560,7 @@ void RecordVehicleDeleted(char* v) {
 // while recording, a record 0xe with the ped's pool index
 // 0x463450
 void RecordPedDeleted(char* p) {
-    if (gReplayMode_abaa48 != 0)
+    if (g_abaa48 != 0)
         return;
     if ((unsigned)(g_9f7534_462 + 4) > 100000)
         Func_462d80();
@@ -576,30 +576,30 @@ void RecordPedDeleted(char* p) {
 // 0x464da0
 void UpdateReplay_464da0() {
     if (g_bd6f3e || *(short*)(GetPad(0) + 0x10e) || g_c33994 || g_9e22a4) {
-        if (gReplayMode_abaa48 == 1)
+        if (g_abaa48 == 1)
             Func_463900();
         Func_462c70();
         return;
     }
     if (g_c0fd39 || g_c0fd3a)
         return;
-    if (gReplayMode_abaa48 == 0) {
+    if (g_abaa48 == 0) {
         if (gTimeInMs_464d - gLastRecord_9f7504 > 0x1a) {
             gLastRecord_9f7504 = gTimeInMs_464d;
             RecordThisFrame_462de0();
         }
-    } else if (gReplayMode_abaa48 == 1)
+    } else if (g_abaa48 == 1)
         Func_464d40();
-    if (g_ccef37 || !g_914ac4_464d)
+    if (g_ccef37 || !g_914ac4)
         return;
-    if (gReplayMode_abaa48 == 0) {
+    if (g_abaa48 == 0) {
         if (gControls.GetIsKeyboardKeyJustDown(0x3e9))
             Func_464970(0, 0.0f, 0.0f, 0.0f, 0);
         else if (gControls.GetIsKeyboardKeyJustDown(0x3ea))
             Func_4609b0();
         else if (gControls.GetIsKeyboardKeyJustDown(0x3eb))
             Func_464c20();
-    } else if (gReplayMode_abaa48 == 1
+    } else if (g_abaa48 == 1
                && (gControls.GetIsKeyboardKeyJustDown(0x3e9) || gControls.GetIsKeyboardKeyJustDown(0x3eb)))
         Func_463900();
 }

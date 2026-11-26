@@ -16,7 +16,7 @@ extern CUnk_4437ab g_c0fd80; // 0xc0fd80
 extern CUnk_56061a g_c0fed8; // 0xc0fed8
 extern CUnk_56061a g_c0fee0; // 0xc0fee0
 extern int g_940880; // 0x940880
-extern int g_940884; // 0x940884
+extern int gMaxChaos; // 0x940884
 extern char g_c0fee4; // 0xc0fee4
 
 class CUnk_4437ab { // placeholder: class unknown
@@ -121,9 +121,9 @@ void CUnk_56061a::Func_57ad50() {
 void Func_57adb0() { g_c0fed8.Func_57ac30(); g_c0fd80.Func_4504d0(); g_c0fee0.Func_57ad50(); }
 
 // 0x57add0
-void Func_57add0() { g_940880 = 6; g_940884 = 9200; g_c0fee4 = 0; }
+void Func_57add0() { g_940880 = 6; gMaxChaos = 9200; g_c0fee4 = 0; }
 
-extern int gMaxChaos_940884_57a; // 0x940884
+extern int gMaxChaos; // 0x940884
 extern unsigned gTimeMs; // 0xc0fd74
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 // wanted level (+0x2c) from the chaos value (+0), clamped to the maximum (0x940884); 
@@ -132,8 +132,8 @@ void IncrementStat(unsigned short stat, float v); // 0x572cd0
 void CUnk_56061a::Func_57adf0() {
     char* b = (char*)this;
     int old = *(int*)(b + 0x2c);
-    if (*(int*)b > gMaxChaos_940884_57a)
-        *(int*)b = gMaxChaos_940884_57a;
+    if (*(int*)b > gMaxChaos)
+        *(int*)b = gMaxChaos;
     int chaos = *(int*)b;
     if (chaos >= 4600) {
         IncrementStat(0x83, (float)(6 - old));
@@ -180,14 +180,14 @@ void CUnk_56061a::Func_57adf0() {
     }
 }
 
-extern int gMaxWantedLevel_940880;   // 0x940880
-extern int gMaxChaos_940884;         // 0x940884
+extern int g_940880;   // 0x940880
+extern int gMaxChaos;         // 0x940884
 // 0x57afc0
 void SetMaxWantedLevel(int level) {
     static const int chaos[7] = {0, 0x73, 0x16d, 0x36b, 0x708, 0xdac, 0x1af4};
     if ((unsigned)level <= 6) {
-        gMaxWantedLevel_940880 = level;
-        gMaxChaos_940884 = chaos[level];
+        g_940880 = level;
+        gMaxChaos = chaos[level];
     }
 }
 
@@ -238,7 +238,7 @@ void CUnk_56061a::Func_57b140() {
 }
 
 char* FindPlayerWanted(int i); // 0x560f00
-extern char g_c0fee4_57b; // 0xc0fee4
+extern char g_c0fee4; // 0xc0fee4
 // 0x57b430
 bool CUnk_57abf0::Func_57b430(int a0) {
     for (int i = 0; i < 10; i++) {
@@ -253,7 +253,7 @@ bool CUnk_57abf0::Func_57b430(int a0) {
 void Func_57b460() {
     char* w = FindPlayerWanted(-1); // the player record's +4: the object 0x57b100 and friends read
     if (w[0x1e] & 7 || *(int*)(w + 0x2c) != 3 && (unsigned)(*(int*)(w + 0x2c) - 4) > 2)
-        g_c0fee4_57b = 1;
+        g_c0fee4 = 1;
 }
 
 // wanted-state reset (the object 0x564830 creates, 0x29c): counters, 16 records of 0x1c, flags

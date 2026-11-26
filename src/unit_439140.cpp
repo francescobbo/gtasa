@@ -286,7 +286,7 @@ extern char gCheatString_9e0c38[30]; // 0x9e0c38: typed keys, newest first
 extern unsigned gCheatHashes_914448[0x5c]; // 0x914448
 extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8
 extern char gCheatActive_9e0c58[0x5c];     // 0x9e0c58
-extern char gCheatUsed_9e0cb4;             // 0x9e0cb4
+extern char g_9e0cb4;             // 0x9e0cb4
 unsigned GetUppercaseKey(const char* s); // 0x54d060
 struct CText_43b { char* Get(const char* key); }; // 0x6cda20
 extern CText_43b gText;                 // 0x949960
@@ -318,7 +318,7 @@ void DoCheats() {
             if (i < 0x5c) {
                 SetHelpMessage(gText.Get(gCheatActive_9e0c58[i] ? "CHEAT8" : "CHEAT1"), 1, 0, 0);
                 IncrementStat(0x89, 1.0f);
-                gCheatUsed_9e0cb4 = 1;
+                g_9e0cb4 = 1;
                 if (gCheatFuncs_9142d8[i])
                     gCheatFuncs_9142d8[i]();
                 else

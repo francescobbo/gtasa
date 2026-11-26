@@ -34,7 +34,7 @@ struct CRec_9e1078 { char a; char pad[7]; short w8, wa; int c, d, e; }; // 0x18 
 extern CRec_9e0ce0 gRecs_9e0ce0[14]; // 0x9e0ce0
 extern CRec_9e1078 gRecs_9e1078[50]; // 0x9e1078
 extern char g_9e0cc2_43c;            // 0x9e0cc2
-extern int  g_9e0cd4_43c;            // 0x9e0cd4
+extern int  g_9e0cd4;            // 0x9e0cd4
 struct CConvNode_43c { char name[8]; short yes, no; int speech, yesSpeech, noSpeech; void Clear(); }; // 0x43cca0
 extern CConvNode_43c gConvNodes_43c[]; // 0x9e1078
 // clears the node and (first) its yes / no subtrees
@@ -71,7 +71,7 @@ void Func_43cd50() {
         gRecs_9e1078[i].c = 0;
     }
     g_9e0cc2_43c = 0;
-    g_9e0cd4_43c = 0;
+    g_9e0cd4 = 0;
 }
 
 // 0x43cdb0

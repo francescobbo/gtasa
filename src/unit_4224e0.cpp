@@ -26,7 +26,7 @@ extern char  gFlag_9141ac;      // 0x9141ac
 extern char  g_9e0c01;      // 0x9e0c01
 extern char  g_9e0c00;      // 0x9e0c00
 extern int   g_9e0bc4_422;      // 0x9e0bc4
-extern int   g_9e0bc8_422;      // 0x9e0bc8
+extern int   g_9e0bc8;      // 0x9e0bc8
 extern float g_9e0bfc;      // 0x9e0bfc: random 600..1200
 extern CIdList_422 gGangCars[11]; // 0xc9bd80
 extern CIdList_422 gIdList_c9bd50;      // 0xc9bd50
@@ -43,7 +43,7 @@ void Func_4224e0() {
     g_9e0c00 = 2;
     float t = (float)(r / 32767.0);
     g_9e0bc4_422 = 0;
-    g_9e0bc8_422 = 0;
+    g_9e0bc8 = 0;
     g_9e0bfc = (float)(t * 600.0 + 600.0);
     for (int i = 0; i < 11; i++)
         gGangCars[i].Clear();
@@ -472,7 +472,7 @@ void Func_4256c0() { g_9e0bc4 = 0; g_9e0bc8 = 0; }
 
 extern unsigned gFrameCounter; // 0xc0fd40
 extern unsigned gTimeInMs_4256;     // 0xc0fd74
-extern int g_9e0bc4_4256, g_9e0bc8_4256; // 0x9e0bc4, 0x9e0bc8
+extern int g_9e0bc4_4256, g_9e0bc8; // 0x9e0bc4, 0x9e0bc8
 extern unsigned g_9e0bbc_4256, g_9e0bc0_4256; // 0x9e0bbc, 0x9e0bc0: their start times
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 // every 64 frames, with the player below 950 m, the two flags expire 3 minutes after they were set
@@ -485,8 +485,8 @@ void Update_4256d0() {
         return;
     if (g_9e0bc4_4256 && g_9e0bbc_4256 + 180000 < gTimeInMs_4256)
         g_9e0bc4_4256 = 0;
-    if (g_9e0bc8_4256 && g_9e0bc0_4256 + 180000 < gTimeInMs_4256)
-        g_9e0bc8_4256 = 0;
+    if (g_9e0bc8 && g_9e0bc0_4256 + 180000 < gTimeInMs_4256)
+        g_9e0bc8 = 0;
 }
 
 // 0x425790

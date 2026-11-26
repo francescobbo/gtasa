@@ -66,7 +66,7 @@ extern char gScrO_abb8f8[0x100];            // 0xabb8f8 (4 each)
 extern char gScrMisc_abb8e0[0x600];         // 0xabb8e0: scalar flags (offsets below)
 extern char gScrMisc2_abf010[0x10];         // 0xabf010
 extern char g_bffbe0;            // 0xbffbe0
-extern char g_bfc061_46d;                   // 0xbfc061
+extern char g_bfc061;                   // 0xbfc061
 extern int  gScreenW;                   // 0xca3db0
 extern void* gStoredScript_c97e78;          // 0xc97e78
 extern char g_bfe9b0[];                 // 0xbfe9b0
@@ -163,7 +163,7 @@ void  LoadAllRequestedModels(bool priorityOnly);                // 0x40fc00
 void  SetupPlayerPed(int idx);                                  // 0x62aca0
 void  DeactivatePlayerPed(int idx);                             // 0x6260a0
 void  ReactivatePlayerPed(int idx);                             // 0x6260c0
-float FindGroundZForCoord_46b(float x, float y);                    // 0x5829f0
+float FindGroundZFor2DCoord(float x, float y);                    // 0x5829f0
 void  ClearSpaceForMissionEntity_46b(float* pos, void* entity);     // 0x48bfe0
 struct CPed_46b {
     void SetCharCreatedBy(int by);                 // 0x600a80
@@ -269,7 +269,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
         DeactivatePlayerPed(idx);
         float x = *(float*)&gScriptParams[1], y = *(float*)&gScriptParams[2], z = *(float*)&gScriptParams[3];
         if (z <= -100.0)
-            z = FindGroundZForCoord_46b(x, y);
+            z = FindGroundZFor2DCoord(x, y);
         z += (*(CPed_46b**)info)->GetDistanceFromCentreOfMassToBase();
         (*(CPed_46b**)info)->SetPosn(x, y, z);
         float pos[3] = {x, y, z};
@@ -418,7 +418,7 @@ struct CText_46c {
     char* Get(const char* key); // 0x6cda20
 };
 extern CText_46c gText_46c;      // 0x949960
-extern char gSubtitles_46c;      // 0xc3397c (menu: subtitles on)
+extern char gSubtitles;      // 0xc3397c (menu: subtitles on)
 void PrintMessageNow(const char* t, int time, int a, int b); // 0x6ccaa0
 struct CVehLa_46c {
     void Func_41cc90(int a); // 0x41cc90
@@ -428,7 +428,7 @@ struct CPedLa_46e {
     void Func_5fb2f0(int type, int ammo); // 0x5fb2f0
 };
 extern float gTimeStep; // 0xc0fd50
-float FindGroundZ_c2(float x, float y); // 0x5829f0
+float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 struct CCamera_c2 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
 extern CCamera_c2 gCamera_c2;           // 0xbfc448
 struct CPedPool_46e2 { char* AtHandle(int h); };      // 0x4049e0
@@ -465,7 +465,7 @@ void PrintBig(const char* text, int time, int style); // 0x6ccc90
 void ClearPrints(bool keep);                     // 0x6cb810
 int GetMinutesToTimeOfDay(unsigned char h, unsigned char m); // 0x53afb0
 extern unsigned char gClockHours, gClockMinutes; // 0xbfd4c7 0xbfd4c6
-extern char gSubtitles_46e2;                          // 0xc3397c (menu: subtitles on)
+extern char gSubtitles;                          // 0xc3397c (menu: subtitles on)
 struct CScriptPos_46e2 { void SetCharCoordinates(char* ped, CVec_46e2 pos, bool a, bool b); }; // 0x469e60 (on the script)
 char* CreateCar(int model, CVec_46e2 pos, bool missionCleanup); // 0x434170
 void RemovePed(char* ped);                       // 0x48b780
@@ -478,7 +478,7 @@ void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, floa
 // an entity's position: its matrix's, else the placement's
 static float* EntityPos_46e2(char* e) { return *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4); }
 void WorldAdd(char* e);                          // 0x57c410
-float FindGroundZ_46e2(float x, float y);             // 0x5829f0
+float FindGroundZFor2DCoord(float x, float y);             // 0x5829f0
 void ClearSpaceForMissionEntity_46e2(float* pos, void* entity); // 0x48bfe0
 struct CPlayerPed_46e2 { void Func_626b60(int a0); }; // 0x626b60
 char* Func_560f00_46e2(int player);                   // 0x560f00
@@ -637,7 +637,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
         float x = *(float*)&gScriptParams[2], y = *(float*)&gScriptParams[3], z = *(float*)&gScriptParams[4];
         if (z <= -100.0)
-            z = FindGroundZ_46e2(x, y);
+            z = FindGroundZFor2DCoord(x, y);
         float pos[3] = {x, y, (float)(z + 1.0)};
         ((CPedInit_46e2*)ped)->SetPosnV(pos);
         ((CEntity_46e2*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
@@ -740,7 +740,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         ReadTextLabel(label, 8);
         char* text = gText_46e2.Get(label);
         CollectParameters(2);
-        if (!(text && text[0] == '~' && text[1] == 'z' && text[2] == '~' && !gSubtitles_46e2))
+        if (!(text && text[0] == '~' && text[1] == 'z' && text[2] == '~' && !gSubtitles))
             PrintMessage(text, gScriptParams[0], (short)gScriptParams[1], M_(0xabb9fa) != 0);
         M_(0xabb9fa) = 1;
         return 0;
@@ -765,7 +765,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         pos.y = *(float*)&gScriptParams[1];
         pos.z = *(float*)&gScriptParams[2];
         if (pos.z <= -100.0)
-            pos.z = FindGroundZ_c2(pos.x, pos.y);
+            pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
         UpdateCompareFlag(gCamera_c2.IsSphereVisible(&pos, *(float*)&gScriptParams[3]));
         return 0;
     }
@@ -804,7 +804,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         ReadTextLabel(key, 8);
         char* t = gText_46c.Get(key);
         CollectParameters(2);
-        if (!(t && t[0] == '~' && t[1] == 'z' && t[2] == '~' && !gSubtitles_46c))
+        if (!(t && t[0] == '~' && t[1] == 'z' && t[2] == '~' && !gSubtitles))
             PrintMessageNow(t, gScriptParams[0], (unsigned short)gScriptParams[1], M_(0xabb9fa) != 0);
         M_(0xabb9fa) = 1;
         return 0;
@@ -954,7 +954,7 @@ extern int g_bfc492_46d3;   // 0xbfc492
 extern char g_bfc48d_46d3;  // 0xbfc48d
 extern char g_bfd138;  // 0xbfd138
 extern float g_93f200; // 0x93f200
-extern char g_bfc061_46d3;  // 0xbfc061
+extern char g_bfc061;  // 0xbfc061
 extern char g_9e2306;  // 0x9e2306
 extern int g_abbe14;   // 0xabbe14
 extern char g_ce94e9;  // 0xce94e9
@@ -1062,7 +1062,7 @@ void CMissionCleanup_46d::Process() {
     gCamera_46d3.Func_519b00();
     gCamera_46d3.Func_519710(0);
     g_93f200 = 1.0f;
-    g_bfc061_46d3 = 0;
+    g_bfc061 = 0;
     g_9e2306 = 0;
     g_abbe14 = 0;
     g_ce94e9 = 0;
@@ -1358,7 +1358,7 @@ loaded:
     M_(0xabb9fe) = 1;
     M_(0xabb9fb) = 1;
     *(int*)&M_(0xabbe14) = 0;
-    g_bfc061_46d = 0;
+    g_bfc061 = 0;
     M_(0xabb9fa) = 1;
     M_(0xabb8f7) = 0;
     M_(0xabb8f6) = 1;
@@ -1587,7 +1587,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         obj[0x13c] = !external && brainType == 0xff ? 2 : 6;
         float x = *(float*)&gScriptParams[1], y = *(float*)&gScriptParams[2], z = *(float*)&gScriptParams[3];
         if (z <= -100.0)
-            z = FindGroundZ_46e2(x, y);
+            z = FindGroundZFor2DCoord(x, y);
         CEntity_46e2* e = (CEntity_46e2*)obj;
         z = e->GetDistanceFromCentreOfMassToBase() + z;
         e->SetPosn(x, y, z);

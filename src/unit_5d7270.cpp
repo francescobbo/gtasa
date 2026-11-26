@@ -17,8 +17,8 @@ extern short g_c9c6b0[]; // 0xc9c6b0
 extern short g_c9c090[]; // 0xc9c090
 void Func_5e31d0(int); // 0x5e31d0
 void Func_5e3190(int); // 0x5e3190
-extern short g_c9c018[]; // 0xc9c018
-extern short g_c9bfd0[]; // 0xc9bfd0
+extern short gGroupCounts[]; // 0xc9c018
+extern short gPedGroupCounts[]; // 0xc9bfd0
 
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
@@ -66,12 +66,12 @@ extern CLight_786900* gExtraLights[6]; // 0xd13c48
 
 // Texture dictionaries and sprites ("fonts", "ps2btns" from the strings); font settings via the
 // setters at 0x736c00..0x736ef0 (placeholders: their meaning isn't established).
-int  Func_7662c0(const char* name);              // 0x7662c0: add a texture dictionary slot
+int  AddTxdSlot(const char* name);              // 0x7662c0: add a texture dictionary slot
 bool Func_7666f0(int slot, const char* path);    // 0x7666f0: load it from a .txd file
 void Func_766060(int slot);                      // 0x766060
-void Func_765cd0();                              // 0x765cd0: push current dictionary
-void Func_766020(int slot);                      // 0x766020: make it current
-void Func_765ce0();                              // 0x765ce0: pop
+void PushCurrentTxd();                              // 0x765cd0: push current dictionary
+void SetCurrentTxd(int slot);                      // 0x766020: make it current
+void PopCurrentTxd();                              // 0x765ce0: pop
 struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); };
 bool LoadFontValues();                    // 0x735e20
 void FontSetScale(float a, float b);    // 0x736c00
@@ -235,10 +235,10 @@ void Func_5d73a0(int a0, int a1, short a2) { g_c9c090[a0 * 23 + a1] = a2; }
 void Func_5d73c0(int a0, int a1) { g_c9c090[a0 * 23 + a1] = 2000; }
 
 // 0x5d73e0
-void Func_5d73e0(int a0, short a1) { g_c9c018[a0] = a1; }
+void Func_5d73e0(int a0, short a1) { gGroupCounts[a0] = a1; }
 
 // 0x5d7400
-void Func_5d7400(int a0, short a1) { g_c9bfd0[a0] = a1; }
+void Func_5d7400(int a0, short a1) { gPedGroupCounts[a0] = a1; }
 
 // 0x5d7420
 void CUnk_5cd0de::Func_5d7420(float a0) { field_228 = a0; }
@@ -503,12 +503,12 @@ void* CreateSceneLights(void* world) {
 // 0x5d7ad0
 bool LoadFonts(bool force) {
     if (!gFontsLoaded) {
-        int slot = Func_7662c0("fonts");
+        int slot = AddTxdSlot("fonts");
         if (!Func_7666f0(slot, "MODELS\\FONTS.TXD"))
             return false;
         Func_766060(slot);
-        Func_765cd0();
-        Func_766020(slot);
+        PushCurrentTxd();
+        SetCurrentTxd(slot);
         gFontSprites.Func_7569f0("font2", "font2m");
         gSprite_cd20ac.Func_7569f0("font1", "font1m");
         if (!LoadFontValues())
@@ -528,19 +528,19 @@ bool LoadFonts(bool force) {
         Font_736d90(0.0f);
         Func_736da0(255.0f);
         Func_736e40(0);
-        Func_765ce0();
+        PopCurrentTxd();
     }
     if (force || !gFontsLoaded) {
-        int slot = Func_7662c0("ps2btns");
+        int slot = AddTxdSlot("ps2btns");
         Func_7666f0(slot, "MODELS\\PCBTNS.TXD");
         Func_766060(slot);
-        Func_765cd0();
-        Func_766020(slot);
+        PushCurrentTxd();
+        SetCurrentTxd(slot);
         gSprites[0].Func_7569f0("up", "upA");
         gSprites[1].Func_7569f0("down", "downA");
         gSprites[2].Func_7569f0("left", "leftA");
         gSprites[3].Func_7569f0("right", "rightA");
-        Func_765ce0();
+        PopCurrentTxd();
     }
     if (!force)
         gFontsLoaded = true;
@@ -1812,7 +1812,7 @@ int GetWeaponFireType_5da470(const char* s) {
 void  SetDir(const char* dir);                      // 0x5486c0
 FILE* FileOpen_5da(const char* name, const char* mode);  // 0x5488a0
 int   FileClose_5da(FILE* f);                            // 0x548970
-bool  FileReadLine_5da(FILE* f, char* buf, int size);   // 0x548950
+bool  FileReadLine(FILE* f, char* buf, int size);   // 0x548950
 void* GetModelInfoByName_5da(const char* name, int* id); // 0x4cf9a0
 // the next whitespace-separated token of l from *pos (0 at the end / a comment)
 static bool NextToken_5da(const char* l, int* pos, char* out) {
@@ -1838,7 +1838,7 @@ static void CleanLine_5da(char* l) {
     }
     l[i] = 0;
 }
-extern short gPedGroupCountsPed_c9c018[];   // 0xc9c018
+extern short gGroupCounts[];   // 0xc9c018
 extern short gPedGroupModels_c9c6b0[];      // 0xc9c6b0 (21 per group)
 // DATA\PEDGRP.DAT: up to 21 ped models per line (one group per line with any token)
 // 0x5da5e0
@@ -1848,7 +1848,7 @@ void LoadPedGroups() {
     SetDir("\\");
     char l[0x400];
     int g = 0;
-    if (FileReadLine_5da(f, l, 0x400)) {
+    if (FileReadLine(f, l, 0x400)) {
         do {
             CleanLine_5da(l);
             int pos = 0, n = 0;
@@ -1861,17 +1861,17 @@ void LoadPedGroups() {
                 any = true;
             }
             if (any) {
-                gPedGroupCountsPed_c9c018[g] = (short)n;
+                gGroupCounts[g] = (short)n;
                 for (int k = n; k < 0x15; k++)
                     gPedGroupModels_c9c6b0[g * 0x15 + k] = 2000;
                 g++;
             }
-        } while (FileReadLine_5da(f, l, 0x400));
+        } while (FileReadLine(f, l, 0x400));
     }
     FileClose_5da(f);
 }
 
-extern short gCarGroupCounts_c9bfd0[];  // 0xc9bfd0
+extern short gPedGroupCounts[];  // 0xc9bfd0
 extern short gCarGroupModels_c9c090[];  // 0xc9c090 (23 per group)
 // DATA\CARGRP.DAT: up to 23 vehicle models per line (lines without a known model are skipped)
 // 0x5da7b0
@@ -1881,7 +1881,7 @@ void LoadCarGroups() {
     SetDir("\\");
     char l[0x400];
     int g = 0;
-    if (FileReadLine_5da(f, l, 0x400)) {
+    if (FileReadLine(f, l, 0x400)) {
         do {
             CleanLine_5da(l);
             int pos = 0, n = 0;
@@ -1892,12 +1892,12 @@ void LoadCarGroups() {
                     gCarGroupModels_c9c090[g * 0x17 + n++] = (short)id;
             }
             if (n > 0) {
-                gCarGroupCounts_c9bfd0[g] = (short)n;
+                gPedGroupCounts[g] = (short)n;
                 for (int k = n; k < 0x17; k++)
                     gCarGroupModels_c9c090[g * 0x17 + k] = 2000;
                 g++;
             }
-        } while (FileReadLine_5da(f, l, 0x400));
+        } while (FileReadLine(f, l, 0x400));
     }
     FileClose_5da(f);
 }
@@ -2182,24 +2182,24 @@ struct CMeleeCombo_5dc {
 };
 extern CMeleeCombo_5dc g_ca4908[13]; // 0xca4908
 extern float gMeleeLevels_ca5008[5][3];         // 0xca5008
-const char* AnimGroupName_4ddb70(int i);        // 0x4ddb70
+const char* AnimGroupName(int i);        // 0x4ddb70
 char  MeleeHitLevel_5da970(const char* s);      // 0x5da970
 short MeleeAnimId_5da9c0(int v);                // 0x5da9c0
-extern int g_bc6120_5dc;                        // 0xbc6120: anim groups in use
+extern int g_bc6120;                        // 0xbc6120: anim groups in use
 extern char gWeaponInfos[80][0x70]; // 0xd164e8: weapon infos
 extern char gWeaponEffects_d162e8[21][0x18]; // 0xd162e8
 FILE* FileOpen_5db(const char* name, const char* mode); // 0x5488a0
-char* LoadLine_5db(FILE* f);                            // 0x547000
+char* LoadLine(FILE* f);                            // 0x547000
 int   FileClose_5db(FILE* f);                           // 0x548970
 int   FindWeaponType(const char* name);             // 0x7772a0
 int   GetWeaponFireType_5db(const char* s);             // 0x5da470
 int   GetMeleeSkill(const char* s);                 // 0x63d510
-const char* AnimGroupName_5db(int i);                   // 0x4ddb70
-extern int   gNumAnimGroups_5db;                        // 0xbc6120
+const char* AnimGroupName(int i);                   // 0x4ddb70
+extern int   g_bc6120;                        // 0xbc6120
 extern char* gModelInfos[20000];                    // 0xb12818
 static int FindAnimGroup_5db(const char* n) {
-    for (int i = 0; i < gNumAnimGroups_5db; i++)
-        if (!strcmp(n, AnimGroupName_5db(i)))
+    for (int i = 0; i < g_bc6120; i++)
+        if (!strcmp(n, AnimGroupName(i)))
             return i;
     return -1;
 }
@@ -2208,7 +2208,7 @@ static int FindAnimGroup_5db(const char* n) {
 // 0x5dbd50
 void LoadWeaponData_5dbd50() {
     FILE* f = FileOpen_5db("DATA\\WEAPON.DAT", "rb");
-    for (char* l = LoadLine_5db(f); l; l = LoadLine_5db(f)) {
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (!*l || *l == '#')
             continue;
         char tag[8], name[32], fire[32], skillName[32], group[32];
@@ -2324,7 +2324,7 @@ void LoadWeaponData_5dbd50() {
             int s1, s2, s3, s4;
             sscanf(l, "%s %s %f %f %f %f %d %d %d %d", tag, group, &a, &b, &c, &d, &s1, &s2, &s3, &s4);
             int g = 0;
-            while (g < gNumAnimGroups_5db && strcmp(group, AnimGroupName_5db(g)))
+            while (g < g_bc6120 && strcmp(group, AnimGroupName(g)))
                 g++;
             char* r = gWeaponEffects_d162e8[0] + (g - 11) * 0x18;
             *(short*)(r + 0x10) = (short)s1;
@@ -2413,8 +2413,8 @@ void Func_5dc450() {
         switch (line++) {
         case 0:
             sscanf(l, "%s %s", key, str);
-            for (int i = 0; i < g_bc6120_5dc; i++)
-                if (!strcmp(str, AnimGroupName_4ddb70(i))) {
+            for (int i = 0; i < g_bc6120; i++)
+                if (!strcmp(str, AnimGroupName(i))) {
                     m.animGroup = i;
                     break;
                 }
@@ -2605,7 +2605,7 @@ extern char g_bffbbc_5dd[];        // 0xbffbbc: level list file name
 extern int g_bffbdc_5dd; // 0xbffbdc
 extern int gCurrArea; // 0xbffbe4
 extern int  g_bffbb8_5dd;          // 0xbffbb8: "generic" dictionary slot
-extern int g_bc6120_5dd; // 0xbc6120
+extern int g_bc6120; // 0xbc6120
 extern int gNumAnimations; // 0xbc6124
 extern int g_bc6128; // 0xbc6128
 extern char gWeaponInfos[80][0x70]; // 0xd164e8: weapon infos
@@ -2704,7 +2704,7 @@ bool Func_5dd000(const char* dat) {
     Func_57c3d0();
     gNumAnimations = 0;
     g_bc6128 = 0;
-    g_bc6120_5dd = 0x76;
+    g_bc6120 = 0x76;
     gAnimCache.Init(0x32);
     Func_5d9dd0();
     RegisterAnimBlock("ped");
@@ -2789,7 +2789,7 @@ extern char gFurnItems_c3b370[256][0x14];       // 0xc3b370
 extern char gFurnNodes_c38564[0x200][0x10];     // 0xc38564
 extern CList_4b0300 gFurnFreeList_c3a564;       // 0xc3a564
 int Func_5a6520();                              // 0x5a6520 (returns 1)
-char* LoadLine_5de(FILE* f);                    // 0x547000
+char* LoadLine(FILE* f);                    // 0x547000
 void* GetModelInfoByName_5de(const char* name, int* id); // 0x4cf9a0
 
 // 0x5dd340
@@ -2908,7 +2908,7 @@ void CFurnitureMgr_5de::Func_5de2f0() {
     FILE* f = FileOpen("data\\furnitur.dat", "rb");
     int group = -1;
     int sub = -1;
-    for (char* line = LoadLine_5de(f); line; line = LoadLine_5de(f)) {
+    for (char* line = LoadLine(f); line; line = LoadLine(f)) {
         if (*line == '#' || *line == '\0')
             continue;
         sscanf(line, "%s", word);

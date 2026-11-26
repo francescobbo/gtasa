@@ -10,7 +10,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
-extern int g_cd9f78; // 0xcd9f78
+extern int gSkinTxdSlot; // 0xcd9f78
 void RemoveTxdSlot(int); // 0x766310
 
 // Unit 0x73e810-0x73eab0 (split from platform/unit_70a21d.cpp; start: high objmap boundary): player skin txd.
@@ -32,7 +32,7 @@ void CreateSkinTxd() {
     AddTxdRef(gSkinTxdSlot);
 }
 
-extern int gPlayerTxdSlot_cd9f78;    // 0xcd9f78
+extern int gSkinTxdSlot;    // 0xcd9f78
 struct CTxdPool_73e {
     char* objects;
     unsigned char* flags;
@@ -50,12 +50,12 @@ void  RwImageDestroy(void* img);                                     // 0x836f90
 // the skin texture from the player dictionary, else skins\<name>.bmp (or the default player.bmp for
 // "$$\"\"" / an empty name) read and added to the player dictionary
 // 0x73e840
-void Func_73e840() { RemoveTxdSlot(g_cd9f78); }
+void Func_73e840() { RemoveTxdSlot(gSkinTxdSlot); }
 
 // 0x73e970
 char* GetPlayerSkinTexture(const char* name) {
     PushCurrentTxd();
-    SetCurrentTxd(gPlayerTxdSlot_cd9f78);
+    SetCurrentTxd(gSkinTxdSlot);
     char* t = RwTextureRead(name, 0);
     PopCurrentTxd();
     if (t)
@@ -74,8 +74,8 @@ char* GetPlayerSkinTexture(const char* name) {
         t = RwTextureCreate(r);
         RwTextureSetName(t, name);
         t[0x50] = 2;
-        char* slot = (gTxdPool->flags[gPlayerTxdSlot_cd9f78] & 0x80) ? 0
-                                                                        : gTxdPool->objects + gPlayerTxdSlot_cd9f78 * 0xc;
+        char* slot = (gTxdPool->flags[gSkinTxdSlot] & 0x80) ? 0
+                                                                        : gTxdPool->objects + gSkinTxdSlot * 0xc;
         RwTexDictionaryAddTexture(*(void**)slot, t);
         RwImageDestroy(img);
     }

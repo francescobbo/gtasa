@@ -46,7 +46,7 @@ char* RwTextureRead(const char* name, const char* mask); // 0x828300
 // tracking; behaviour, not matched.
 extern int gRwCamera; // 0xca3da8
 extern int gD_ca3db0; // 0xca3db0
-extern int gD_ca3db4; // 0xca3db4
+extern int gScreenH; // 0xca3db4
 extern float gF_cdb008; // 0xcdb008
 extern float gF_cdb00c; // 0xcdb00c
 extern float gF_cdb010; // 0xcdb010
@@ -107,30 +107,30 @@ extern float gF_cdb10c; // 0xcdb10c
 extern float gF_cdb110; // 0xcdb110
 extern float gF_cdb114; // 0xcdb114
 extern int gD_cdb118; // 0xcdb118
-extern float gF_cdb11c; // 0xcdb11c
-extern float gF_cdb120; // 0xcdb120
+extern float g_cdb11c; // 0xcdb11c
+extern float g_cdb120; // 0xcdb120
 extern float gF_cdb124; // 0xcdb124
 extern float gF_cdb128; // 0xcdb128
 extern float gF_cdb12c; // 0xcdb12c
 extern float gF_cdb130; // 0xcdb130
 extern int gD_cdb134; // 0xcdb134
-extern float gF_cdb138; // 0xcdb138
-extern float gF_cdb13c; // 0xcdb13c
+extern float g_cdb138; // 0xcdb138
+extern float g_cdb13c; // 0xcdb13c
 extern float gF_cdb140; // 0xcdb140
 extern float gF_cdb144; // 0xcdb144
 extern float gF_cdb148; // 0xcdb148
 extern float gF_cdb14c; // 0xcdb14c
 extern int gD_cdb150; // 0xcdb150
-extern float gF_cdb154; // 0xcdb154
-extern float gF_cdb158; // 0xcdb158
+extern float g_cdb154; // 0xcdb154
+extern float g_cdb158; // 0xcdb158
 extern float gF_cdb15c; // 0xcdb15c
 extern float gF_cdb160; // 0xcdb160
 extern float gF_cdb164; // 0xcdb164
 extern float gF_cdb168; // 0xcdb168
 extern int gD_cdb16c; // 0xcdb16c
-extern float gF_cdb170; // 0xcdb170
-extern float gF_cdb174; // 0xcdb174
-extern int gD_cdb208; // 0xcdb208
+extern float g_cdb170; // 0xcdb170
+extern float g_cdb174; // 0xcdb174
+extern int g_cdb208; // 0xcdb208
 extern int gD_d23664; // 0xd23664
 #define RD(p, o) (*(int*)((char*)(p) + (o)))
 #define RF(p, o) (*(float*)((char*)(p) + (o)))
@@ -260,24 +260,24 @@ void Func_7405f0() {
 void Func_7421d0(unsigned char a) {
     SaveRenderStates();
     SetRenderStates();
-    DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gD_ca3db4, 0, 0, 0, a, 0);
+    DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gScreenH, 0, 0, 0, a, 0);
     RestoreRenderStates();
 }
 
-extern char g_cdb1e6_7402; // 0xcdb1e6
-extern char g_cdb1e7_7402; // 0xcdb1e7
-extern char g_cdb1e8_7402; // 0xcdb1e8
-extern char g_cdb1ea_7402; // 0xcdb1ea
-extern char g_cdb1eb_7402; // 0xcdb1eb
+extern char g_cdb1e6; // 0xcdb1e6
+extern char g_cdb1e7; // 0xcdb1e7
+extern char g_cdb1e8; // 0xcdb1e8
+extern char gPfxFade; // 0xcdb1ea
+extern char g_cdb1eb; // 0xcdb1eb
 extern char g_94bd45; // 0x94bd45
 // the scripted post effects (night vision, infrared, under water, fade, scan lines) off, 0x94bd45 on
 // 0x740290
 void Func_740290() {
-    g_cdb1e6_7402 = 0;
-    g_cdb1e7_7402 = 0;
-    g_cdb1e8_7402 = 0;
-    g_cdb1ea_7402 = 0;
-    g_cdb1eb_7402 = 0;
+    g_cdb1e6 = 0;
+    g_cdb1e7 = 0;
+    g_cdb1e8 = 0;
+    gPfxFade = 0;
+    g_cdb1eb = 0;
     g_94bd45 = 1;
 }
 
@@ -304,7 +304,7 @@ void NightVision_740370(int unused) {
     SetRenderStates();
     RS_PFX(10, 1);
     RS_PFX(0xb, 3);
-    DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gD_ca3db4, 0x20, 0xff, 0x20, 0xff, 0);
+    DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gScreenH, 0x20, 0xff, 0x20, 0xff, 0);
     RestoreRenderStates();
 }
 
@@ -317,7 +317,7 @@ void* RsCameraBeginUpdate(void* cam);      // 0x6372a0
 static void GrabScreen_pfx() {
     RS_PFX(2, 3);
     RwCameraEndUpdate_pfx((void*)gRwCamera);
-    RwRasterPushContext_pfx((void*)gD_cdb208);
+    RwRasterPushContext_pfx((void*)g_cdb208);
     RwRasterRenderFast_pfx(*(void**)(gRwCamera + 0x60), 0, 0);
     RwRasterPopContext_pfx();
     RsCameraBeginUpdate((void*)gRwCamera);
@@ -328,13 +328,13 @@ extern unsigned gScanlineCol_94d22c;   // 0x94d22c
 void ScanLines_742220() {
     GrabScreen_pfx();
     int y = 0;
-    int h = (int)(gD_ca3db4 / 448.0 + gD_ca3db4 / 448.0); // band height: 2 lines at 448
-    int n = gD_ca3db4 / (h * 2);
+    int h = (int)(gScreenH / 448.0 + gScreenH / 448.0); // band height: 2 lines at 448
+    int n = gScreenH / (h * 2);
     RS_PFX(9, 1);
     RS_PFX(0xe, 0);
     RS_PFX(6, 1);
     RS_PFX(8, 0);
-    RS_PFX(1, gD_cdb208);
+    RS_PFX(1, g_cdb208);
     RS_PFX(0xc, 1);
     RS_PFX(10, 5);
     RS_PFX(0xb, 6);
@@ -342,15 +342,15 @@ void ScanLines_742220() {
     SetRenderStates();
     for (; n > 0; n--) {
         DrawQuad(0.0f, (float)y, (float)gD_ca3db0, (float)h, gScanlineCol_94d22c & 0xff,
-                        gScanlineCol_94d22c >> 8 & 0xff, gScanlineCol_94d22c >> 16 & 0xff, 0xff, (void*)gD_cdb208);
+                        gScanlineCol_94d22c >> 8 & 0xff, gScanlineCol_94d22c >> 16 & 0xff, 0xff, (void*)g_cdb208);
         y += h * 2;
     }
     RestoreRenderStates();
 }
-extern void* g_ca3da4_73f;          // 0xca3da4
+extern void* gWorld;          // 0xca3da4
 void Func_762880(void* a);      // 0x762880 (takes nothing; the caller passes one)
 // 0x73f080
-void Func_73f080() { Func_762880(g_ca3da4_73f); }
+void Func_73f080() { Func_762880(gWorld); }
 
 bool ProcessVerticalLine(CVector* pos, float zMin, void* colPoint, void** hit, bool b, bool v, bool p, bool o,
                              bool d, bool a9, int* a10); // 0x5807f0
@@ -446,7 +446,7 @@ void AddLight(char type, float x, float y, float z, float dx, float dy, float dz
     l->b = f * b;
 }
 
-extern void* gWorld_73e;          // 0xca3da4
+extern void* gWorld;          // 0xca3da4
 void AddDirectionalLight(void* world, float dx, float dy, float dz, float r, float g, float b); // 0x7626b0
 // lights at pos from this frame's point lights (as directional extra lights; types 3 and 4 skipped);
 // adds their colour (scaled by 1/3 and closeness) to *total when given; returns the product of the
@@ -493,7 +493,7 @@ float GenerateLightsAffectingObject_73eb90(CVector* pos, float* total, void* ent
                 a = s * a;
             }
             if (a > 0.0f)
-                AddDirectionalLight(gWorld_73e, inv * dx, inv * dy, inv * dz, l.r * a, l.g * a, l.b * a);
+                AddDirectionalLight(gWorld, inv * dx, inv * dy, inv * dz, l.r * a, l.g * a, l.b * a);
         }
     }
     return dark;
@@ -534,8 +534,8 @@ static int RandPos(int range) {
     return (int)(f * range);
 }
 
-extern char g_cdb1e7_7404;   // 0xcdb1e7 infrared on
-extern char g_cdb1e5_7404;   // 0xcdb1e5
+extern char g_cdb1e7;   // 0xcdb1e7 infrared on
+extern char g_cdb1e5;   // 0xcdb1e5
 extern float g_94d1ec[4]; // 0x94d1ec infrared light colour (rgba)
 extern unsigned gTimeMs_7404; // 0xc0fd74
 void Func_762d30();      // 0x762d30 lights to the infrared colour
@@ -544,7 +544,7 @@ void Func_762db0();      // 0x762db0 lights back
 // down (red less, green 0, blue more by |now - ped +0x750| / 10000), the colour kept unchanged afterwards
 // 0x7404e0
 void Func_7404e0(char* ped) {
-    if (!g_cdb1e7_7404 || g_cdb1e5_7404)
+    if (!g_cdb1e7 || g_cdb1e5)
         return;
     float r = g_94d1ec[0], g = g_94d1ec[1], b = g_94d1ec[2], a = g_94d1ec[3];
     if (*(int*)(ped + 0x530) == 0x37) {
@@ -569,7 +569,7 @@ void Func_7404e0(char* ped) {
 
 // 0x7405d0
 void Func_7405d0() {
-    if (g_cdb1e7_7404 && !g_cdb1e5_7404)
+    if (g_cdb1e7 && !g_cdb1e5)
         Func_762db0();
 }
 
@@ -580,7 +580,7 @@ void Func_740610() {
     int mode = gD_cdb1ec;
     if (mode == gD_94d214)
         return;
-    double sx = gD_ca3db0 / 640.0, sy = gD_ca3db4 / 448.0;
+    double sx = gD_ca3db0 / 640.0, sy = gScreenH / 448.0;
     switch (mode) {
     case 0:
         gD_94d218 = 0x50; gD_cdb1f0 = 0; gD_94d21c = 0xc; gD_94d220 = 0x12;
@@ -607,13 +607,13 @@ void Func_740610() {
     }
     gD_94d214 = mode;
     for (int i = 0; i < 180; i++) {
-        gD_cdad38[i] = RandPos(RD(gD_cdb208, 0xc) - gD_cdb220[0]);
-        gD_cdaa68[i] = RandPos(RD(gD_cdb208, 0x10) - gD_cdb220[1]);
+        gD_cdad38[i] = RandPos(RD(g_cdb208, 0xc) - gD_cdb220[0]);
+        gD_cdaa68[i] = RandPos(RD(g_cdb208, 0x10) - gD_cdb220[1]);
         int lo = gD_94d21c;
         gD_cda798[i] = RandPos(gD_94d220 - lo) + lo;
     }
 }
-extern int gNumQuadVerts_ced22c_741;    // 0xced22c
+extern int gNumTempVerts;    // 0xced22c
 struct CIm2DV_741 { float x, y, z, rhw; unsigned col; float u, v; }; // 0x1c
 extern CIm2DV_741 gQuadVerts[]; // 0xd012a8 (0x741220: pairs top left, bottom right)
 extern char gAlphaMaskMode_cdb1e9_740;  // 0xcdb1e9
@@ -623,7 +623,7 @@ struct CFx_740 { void Render(void* camera, bool a); };     // 0x4a4c00
 extern CFx_740 gFx_b125e0_740;          // 0xb125e0
 extern void* gRwCamera_bfcd9c_740;      // 0xbfcd9c
 extern short gQuadIdx_ced2a8_740[];     // 0xced2a8
-extern int gNumQuadIdx_ced2a0_740;      // 0xced2a0
+extern int gNumTempIndices;      // 0xced2a0
 static inline int RandRange_740(int lo, int hi) {
     return (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * (hi - lo)) + lo;
 }
@@ -648,7 +648,7 @@ void HeatHaze_740920(float intensity, bool mask) {
             RS_PFX(0x1a, 0);
             RS_PFX(0x19, 8);
         }
-        DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gD_ca3db4, 0, 0, 0, 0xff, 0);
+        DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gScreenH, 0, 0, 0, 0xff, 0);
         if (stencil)
             RS_PFX(0x1a, 1);
         gFx_b125e0_740.Render(gRwCamera_bfcd9c_740, true);
@@ -662,16 +662,16 @@ void HeatHaze_740920(float intensity, bool mask) {
     Func_740610();
     RS_PFX(2, 3);
     RwCameraEndUpdate_pfx((void*)gRwCamera);
-    RwRasterPushContext_pfx((void*)gD_cdb208);
+    RwRasterPushContext_pfx((void*)g_cdb208);
     RwRasterRenderFast_pfx((void*)RD(gRwCamera, 0x60), 0, 0);
     RwRasterPopContext_pfx();
     RsCameraBeginUpdate((void*)gRwCamera);
-    gNumQuadVerts_ced22c_741 = 0;
-    gNumQuadIdx_ced2a0_740 = 0;
+    gNumTempVerts = 0;
+    gNumTempIndices = 0;
     RS_PFX(0xe, 0);
     RS_PFX(0xc, 1);
     int a = (int)(gD_94d218 * intensity);
-    gNumQuadVerts_ced22c_741 = 0;
+    gNumTempVerts = 0;
     if (stencil) {
         RS_PFX(0x18, 1);
         RS_PFX(0x1a, 1);
@@ -679,7 +679,7 @@ void HeatHaze_740920(float intensity, bool mask) {
     }
     RS_PFX(6, 0);
     RS_PFX(8, 0);
-    RS_PFX(1, gD_cdb208);
+    RS_PFX(1, g_cdb208);
     RS_PFX(9, 2);
     RS_PFX(10, 5);
     RS_PFX(0xb, 6);
@@ -696,7 +696,7 @@ void HeatHaze_740920(float intensity, bool mask) {
                 x += RandRange_740(-gD_cdb1f0, gD_cdb1f0);
                 y += RandRange_740(-gD_cdb1f0, gD_cdb1f0);
             }
-            int rw = RD(gD_cdb208, 0xc), rh = RD(gD_cdb208, 0x10);
+            int rw = RD(g_cdb208, 0xc), rh = RD(g_cdb208, 0x10);
             if (x < 0) {
                 u += hx;
                 x = 0;
@@ -713,7 +713,7 @@ void HeatHaze_740920(float intensity, bool mask) {
                 v -= hy;
                 y = rh - bh;
             }
-            int n = gNumQuadVerts_ced22c_741;
+            int n = gNumTempVerts;
             CIm2DV_741* q = &verts[n];
             float rhw = 1.0f / RF(gRwCamera, 0x80);
             q[0].u = (float)u / rw; q[0].v = (float)v / rh;
@@ -725,22 +725,22 @@ void HeatHaze_740920(float intensity, bool mask) {
             q[3].u = (float)(u + tw) / rw; q[3].v = (float)(v + th) / rh;
             q[3].x = (float)(x + bw); q[3].y = (float)(y + bh); q[3].z = z; q[3].rhw = rhw;
             q[0].col = q[1].col = q[2].col = q[3].col = col;
-            short* ix = &gQuadIdx_ced2a8_740[gNumQuadIdx_ced2a0_740];
+            short* ix = &gQuadIdx_ced2a8_740[gNumTempIndices];
             ix[0] = (short)n; ix[1] = (short)(n + 2); ix[2] = (short)(n + 1);
             ix[3] = (short)(n + 1); ix[4] = (short)(n + 2); ix[5] = (short)(n + 3);
-            gNumQuadIdx_ced2a0_740 += 6;
-            gNumQuadVerts_ced22c_741 = n + 4;
+            gNumTempIndices += 6;
+            gNumTempVerts = n + 4;
             gD_cdaa68[i] -= (int)(gTimeStep * 0.5 * gD_cda798[i]);
             if (gD_cdaa68[i] < 0) {
-                gD_cdad38[i] = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * (RD(gD_cdb208, 0xc) - tw));
-                gD_cdaa68[i] = RD(gD_cdb208, 0x10) - th;
+                gD_cdad38[i] = (int)((float)((rand() & 0xffff) * 3.0517578125e-05) * (RD(g_cdb208, 0xc) - tw));
+                gD_cdaa68[i] = RD(g_cdb208, 0x10) - th;
                 gD_cda798[i] = RandRange_740(gD_94d21c, gD_94d220);
             }
         }
     } else {
-        int n = gNumQuadVerts_ced22c_741;
+        int n = gNumTempVerts;
         CIm2DV_741* q = &verts[n];
-        float rw = (float)RD(gD_cdb208, 0xc), rh = (float)RD(gD_cdb208, 0x10);
+        float rw = (float)RD(g_cdb208, 0xc), rh = (float)RD(g_cdb208, 0x10);
         // as the original: v0's and v1's rhw are written twice, v2's and v3's never
         q[0].x = 0.0f; q[0].y = 0.0f; q[0].z = z; q[0].rhw = 1.0f / RF(gRwCamera, 0x80);
         q[1].x = rw; q[1].y = 0.0f; q[1].z = z; q[1].rhw = 1.0f / RF(gRwCamera, 0x80);
@@ -748,16 +748,16 @@ void HeatHaze_740920(float intensity, bool mask) {
         q[3].x = rw; q[3].y = rh; q[3].z = z;
         unsigned col = (unsigned)a << 24 | 0xff0000;
         q[0].col = q[1].col = q[2].col = q[3].col = col;
-        short* ix = &gQuadIdx_ced2a8_740[gNumQuadIdx_ced2a0_740];
+        short* ix = &gQuadIdx_ced2a8_740[gNumTempIndices];
         ix[0] = (short)n; ix[1] = (short)(n + 2); ix[2] = (short)(n + 1);
         ix[3] = (short)(n + 1); ix[4] = (short)(n + 2); ix[5] = (short)(n + 3);
-        gNumQuadVerts_ced22c_741 = n + 4;
-        gNumQuadIdx_ced2a0_740 += 6;
+        gNumTempVerts = n + 4;
+        gNumTempIndices += 6;
     }
-    RS_PFX(1, gD_cdb208);
-    if (gNumQuadVerts_ced22c_741)
-        Im2DRenderIndexed(3, verts, gNumQuadVerts_ced22c_741, gQuadIdx_ced2a8_740, gNumQuadIdx_ced2a0_740);
-    gNumQuadVerts_ced22c_741 = 0;
+    RS_PFX(1, g_cdb208);
+    if (gNumTempVerts)
+        Im2DRenderIndexed(3, verts, gNumTempVerts, gQuadIdx_ced2a8_740, gNumTempIndices);
+    gNumTempVerts = 0;
     RS_PFX(0xe, 0);
     RS_PFX(6, 1);
     RS_PFX(8, 1);
@@ -785,7 +785,7 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
     RS_PFX(0xe, 0);
     RS_PFX(6, 1);
     RS_PFX(8, 0);
-    RS_PFX(1, gD_cdb208);
+    RS_PFX(1, g_cdb208);
     RS_PFX(0xc, 0);
     RS_PFX(10, 5);
     RS_PFX(0xb, 6);
@@ -796,23 +796,23 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
     v[0].rhw = rhw;
     v[1].u = 1.0f; v[1].v = 1.0f;
     v[1].x = (float)(gRadUseScreen_94d235_741 ? gD_ca3db0 : w);
-    v[1].y = (float)(gRadUseScreen_94d235_741 ? gD_ca3db4 : h);
+    v[1].y = (float)(gRadUseScreen_94d235_741 ? gScreenH : h);
     v[1].z = 0.0f;
     v[1].rhw = rhw;
     int n = 0;
-    gNumQuadVerts_ced22c_741 = 0;
+    gNumTempVerts = 0;
     RS_PFX(6, 1);
     if (filterPasses > 0) {
         RS_PFX(9, 2);
         for (int i = 0; i < filterPasses; i++) {
             int w2 = w / 2, h2 = h / 2;
             CIm2DV_741* q = &v[n];
-            q[0].u = (float)gRadUOff_94d248_741 / (float)RD(gD_cdb208, 0xc);
-            q[0].v = (float)gRadVOff_94d24c_741 / (float)RD(gD_cdb208, 0x10);
+            q[0].u = (float)gRadUOff_94d248_741 / (float)RD(g_cdb208, 0xc);
+            q[0].v = (float)gRadVOff_94d24c_741 / (float)RD(g_cdb208, 0x10);
             q[0].x = 0.0f; q[0].y = 0.0f; q[0].z = 0.0f;
             q[0].rhw = 1.0f / RF(gRwCamera, 0x80);
-            q[1].u = (float)w / (float)RD(gD_cdb208, 0xc);
-            q[1].v = (float)h / (float)RD(gD_cdb208, 0x10);
+            q[1].u = (float)w / (float)RD(g_cdb208, 0xc);
+            q[1].v = (float)h / (float)RD(g_cdb208, 0x10);
             q[1].x = (float)(w2 + 1);
             q[1].y = (float)(h2 + 1);
             q[1].z = 0.0f;
@@ -820,7 +820,7 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
             q[0].col = 0xffffffff;
             q[1].col = 0xffffffff;
             n += 2;
-            gNumQuadVerts_ced22c_741 = n;
+            gNumTempVerts = n;
             w = w2;
             h = h2;
         }
@@ -839,35 +839,35 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
         q[0].col = c;
         q[1].col = c;
         n += 2;
-        gNumQuadVerts_ced22c_741 = n;
+        gNumTempVerts = n;
     }
     if (renderPasses > 0) {
         if (n > 2)
             Im2DRenderPrimitive_761d00(4, v, n);
         n = 0;
-        gNumQuadVerts_ced22c_741 = 0;
+        gNumTempVerts = 0;
         RS_PFX(9, gRadFilterAdd_94d234_741 ? 2 : 3);
         for (int i = 0; i < renderPasses; i++) {
             CIm2DV_741* q = &v[n];
             q[0].u = 0.0f; q[0].v = 0.0f;
             q[0].x = 0.0f; q[0].y = 0.0f; q[0].z = 0.0f;
             q[0].rhw = 1.0f / RF(gRwCamera, 0x80);
-            q[1].u = (float)w / (float)RD(gD_cdb208, 0xc);
-            q[1].v = (float)h / (float)RD(gD_cdb208, 0x10);
+            q[1].u = (float)w / (float)RD(g_cdb208, 0xc);
+            q[1].v = (float)h / (float)RD(g_cdb208, 0x10);
             q[1].x = (float)gD_ca3db0;
-            q[1].y = (float)gD_ca3db4;
+            q[1].y = (float)gScreenH;
             q[1].z = 0.0f;
             q[1].rhw = 1.0f / RF(gRwCamera, 0x80);
             unsigned c = !gRadUseScreen_94d235_741 && gRadOpaque_cdb1f7_741 ? 0xffffffff : (unsigned)alpha << 24;
             q[0].col = c;
             q[1].col = c;
             n += 2;
-            gNumQuadVerts_ced22c_741 = n;
+            gNumTempVerts = n;
         }
     }
     if (n > 2)
         Im2DRenderPrimitive_761d00(4, v, n);
-    gNumQuadVerts_ced22c_741 = 0;
+    gNumTempVerts = 0;
     RS_PFX(0xe, 0);
     RS_PFX(6, 1);
     RS_PFX(8, 1);
@@ -879,7 +879,7 @@ void Radiosity_741220(unsigned limit, int filterPasses, int renderPasses, int al
 
 struct CSpeedFxStep_742 { float speed; int passes; int shift; int jitter; };
 extern CSpeedFxStep_742 gSpeedFxTable_94d2b8_7423[7]; // 0x94d2b8 (by rising speed)
-extern unsigned char gActiveCam_bfc4a1_7423;  // 0xbfc4a1 (the camera's active cam; 0x238 apart from 0xbfc5e4)
+extern unsigned char gActiveCam;  // 0xbfc4a1 (the camera's active cam; 0x238 apart from 0xbfc5e4)
 extern char gCamModes_bfc5e4_7423[];          // 0xbfc5e4: +0 mode of cam 0
 extern unsigned char gSpeedFxAlpha_94d230_7423; // 0x94d230
 // speed blur: the screen copy drawn passes times over the screen, each pass spread further out from
@@ -887,7 +887,7 @@ extern unsigned char gSpeedFxAlpha_94d230_7423; // 0x94d230
 // spread half as far without jitter
 // 0x742390
 void SpeedFx_742390(float speed) {
-    int mode = *(int*)(gCamModes_bfc5e4_7423 + gActiveCam_bfc4a1_7423 * 0x238);
+    int mode = *(int*)(gCamModes_bfc5e4_7423 + gActiveCam * 0x238);
     bool m1 = mode == 1, m2 = mode == 2;
     int passes = 0, shift = 0, jitter = 0;
     for (int i = 6; i >= 0; i--)
@@ -928,16 +928,16 @@ void SpeedFx_742390(float speed) {
             jx = jx2 = jy = jy2 = 0.0f;
             ax = ay = by = ey = cx = cy = 0.0f;
         }
-        gF_cdb11c = gF_cdb094 + ax + jx;
-        gF_cdb120 = gF_cdb098 + ay + jy;
-        gF_cdb138 = gF_cdb09c + bx - jx2;
-        gF_cdb13c = jy + by + gF_cdb098;
-        gF_cdb154 = jx + cx + gF_cdb094;
-        gF_cdb158 = gF_cdb0a0 + cy - jx2; // x jitter on y, as the original
-        gF_cdb170 = ex + gF_cdb09c - jx2;
-        gF_cdb174 = gF_cdb0a0 + ey - jy2;
-        DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gD_ca3db4, 0xff, 0xff, 0xff, gSpeedFxAlpha_94d230_7423,
-                        (void*)gD_cdb208);
+        g_cdb11c = gF_cdb094 + ax + jx;
+        g_cdb120 = gF_cdb098 + ay + jy;
+        g_cdb138 = gF_cdb09c + bx - jx2;
+        g_cdb13c = jy + by + gF_cdb098;
+        g_cdb154 = jx + cx + gF_cdb094;
+        g_cdb158 = gF_cdb0a0 + cy - jx2; // x jitter on y, as the original
+        g_cdb170 = ex + gF_cdb09c - jx2;
+        g_cdb174 = gF_cdb0a0 + ey - jy2;
+        DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gScreenH, 0xff, 0xff, 0xff, gSpeedFxAlpha_94d230_7423,
+                        (void*)g_cdb208);
         ax += dx;
         ay += dy;
         bx -= dx;
@@ -947,14 +947,14 @@ void SpeedFx_742390(float speed) {
         cx += dx;
         cy -= dy;
     }
-    gF_cdb11c = 0.0f;
-    gF_cdb120 = 0.0f;
-    gF_cdb138 = 1.0f;
-    gF_cdb158 = 1.0f;
-    gF_cdb170 = 1.0f;
-    gF_cdb174 = 1.0f;
-    gF_cdb13c = 0.0f;
-    gF_cdb154 = 0.0f;
+    g_cdb11c = 0.0f;
+    g_cdb120 = 0.0f;
+    g_cdb138 = 1.0f;
+    g_cdb158 = 1.0f;
+    g_cdb170 = 1.0f;
+    g_cdb174 = 1.0f;
+    g_cdb13c = 0.0f;
+    g_cdb154 = 0.0f;
     RestoreRenderStates();
 }
 
@@ -982,23 +982,23 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
     unsigned b0 = col & 0xff, b1 = col >> 8 & 0xff, b2 = col >> 16 & 0xff;
     RwCameraEndUpdate_pfx((void*)gRwCamera);
     RsCameraBeginUpdate((void*)gRwCamera);
-    gNumQuadVerts_ced22c_741 = 0;
-    gNumQuadIdx_ced2a0_740 = 0;
+    gNumTempVerts = 0;
+    gNumTempIndices = 0;
     SaveRenderStates();
     SetRenderStates();
-    RS_PFX(1, gD_cdb208);
+    RS_PFX(1, g_cdb208);
     int extra = (int)(amp + amp);
     int y = 0;
     unsigned c = ((b0 | 0xffffff00) << 8 | b1) << 8 | b2;
     CIm2DV_741* v = gQuadVerts;
     float z = RF(gD_d23664, 0x18);
-    while (y < RD(gD_cdb208, 0x10)) {
-        int rh = RD(gD_cdb208, 0x10);
+    while (y < RD(g_cdb208, 0x10)) {
+        int rh = RD(g_cdb208, 0x10);
         double t = gTimeMs_c0fd74_742c * speed;
         float sn = sinf((float)((float)y * freq + t));
         float off = amp * sn;
-        int n = gNumQuadVerts_ced22c_741;
-        int rw = RD(gD_cdb208, 0xc);
+        int n = gNumTempVerts;
+        int rw = RD(g_cdb208, 0xc);
         v[n].u = (off + amp) / rw;
         v[n].v = (float)y / rh;
         v[n].x = 0.0f;
@@ -1013,14 +1013,14 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
         v[n + 1].rhw = 1.0f / RF(gRwCamera, 0x80);
         v[n].col = c;
         v[n + 1].col = c;
-        gNumQuadVerts_ced22c_741 = n + 2;
+        gNumTempVerts = n + 2;
         y = (int)((float)y + step);
     }
     float sn = sinf((float)(gTimeMs_c0fd74_742c * speed + (float)y * freq));
-    int n = gNumQuadVerts_ced22c_741;
-    int rw = RD(gD_cdb208, 0xc);
+    int n = gNumTempVerts;
+    int rw = RD(g_cdb208, 0xc);
     v[n].u = (amp + sn) / rw;
-    v[n].v = (float)y / RD(gD_cdb208, 0x10);
+    v[n].v = (float)y / RD(g_cdb208, 0x10);
     v[n].x = 0.0f;
     v[n].y = (float)y;
     v[n].z = z;
@@ -1034,16 +1034,16 @@ void Wobble_742c40(unsigned col, float amp, float step, int unused, float speed,
     v[n].col = c;
     v[n + 1].col = c;
     n += 2;
-    gNumQuadVerts_ced22c_741 = n;
+    gNumTempVerts = n;
     if (n > 2)
         Im2DRenderPrimitive_761d00(4, v, n);
     RestoreRenderStates();
 }
-extern char g_cdb1e5_742; // 0xcdb1e5
-extern char g_cdb1e6_742; // 0xcdb1e6
-extern char g_cdb1e7_742; // 0xcdb1e7
+extern char g_cdb1e5; // 0xcdb1e5
+extern char g_cdb1e6; // 0xcdb1e6
+extern char g_cdb1e7; // 0xcdb1e7
 // 0x742760
-bool PickupSpecialCoronaZone() { return !g_cdb1e5_742 && (g_cdb1e6_742 || g_cdb1e7_742); }
+bool PickupSpecialCoronaZone() { return !g_cdb1e5 && (g_cdb1e6 || g_cdb1e7); }
 
 extern char* gRwEngineInstance_742;   // 0xd23664
 extern unsigned gQuadCol0_cdb018;     // 0xcdb018 (the 4 screen vertices at 0xcdb008, 0x1c apart)
@@ -1065,7 +1065,7 @@ void Func_7428d0(unsigned c1, unsigned c2) {
     (*(RS*)(gRwEngineInstance_742 + 0x20))(0xe, 0);
     (*(RS*)(gRwEngineInstance_742 + 0x20))(6, 0);
     (*(RS*)(gRwEngineInstance_742 + 0x20))(8, 0);
-    (*(RS*)(gRwEngineInstance_742 + 0x20))(1, gD_cdb208);
+    (*(RS*)(gRwEngineInstance_742 + 0x20))(1, g_cdb208);
     (*(RS*)(gRwEngineInstance_742 + 0x20))(0xc, 1);
     (*(RS*)(gRwEngineInstance_742 + 0x20))(10, 5);
     (*(RS*)(gRwEngineInstance_742 + 0x20))(0xb, 2);
@@ -1096,7 +1096,7 @@ void Func_742790(void* raster, unsigned c) {
     (*(RS*)(gRwEngineInstance_742 + 0x20))(0xe, 0);
     (*(RS*)(gRwEngineInstance_742 + 0x20))(6, 0);
     (*(RS*)(gRwEngineInstance_742 + 0x20))(8, 0);
-    (*(RS*)(gRwEngineInstance_742 + 0x20))(1, gD_cdb208);
+    (*(RS*)(gRwEngineInstance_742 + 0x20))(1, g_cdb208);
     (*(RS*)(gRwEngineInstance_742 + 0x20))(0xc, 1);
     gQuadCol0_cdb018 = RgbaToArgb_742(c);
     gQuadCol1_cdb034 = gQuadCol0_cdb018;
@@ -1127,30 +1127,30 @@ void InfraredVision_7432b0(unsigned c, unsigned c2) {
     (*(RS_pfx*)(gD_d23664 + 0x20))(10, 2);
     (*(RS_pfx*)(gD_d23664 + 0x20))(0xb, 2);
     for (int i = 1; i <= 4; i++) {
-        gF_cdb11c = gF_cdb094;
-        gF_cdb120 = gF_cdb098;
-        gF_cdb138 = gF_cdb09c;
-        gF_cdb13c = gF_cdb098;
-        gF_cdb154 = gF_cdb094;
-        gF_cdb158 = gF_cdb0a0;
-        gF_cdb174 = gF_cdb0a0;
-        gF_cdb170 = gF_cdb09c;
+        g_cdb11c = gF_cdb094;
+        g_cdb120 = gF_cdb098;
+        g_cdb138 = gF_cdb09c;
+        g_cdb13c = gF_cdb098;
+        g_cdb154 = gF_cdb094;
+        g_cdb158 = gF_cdb0a0;
+        g_cdb174 = gF_cdb0a0;
+        g_cdb170 = gF_cdb09c;
         float d = (float)i * blur * 100.0f;
         float d2 = d + d;
         float o = -(float)i * blur * 100.0f;
-        DrawQuad(o, o, d2 + (float)gD_ca3db0, (float)gD_ca3db4 + d2, r, g, b, 0xff, (void*)gD_cdb088);
+        DrawQuad(o, o, d2 + (float)gD_ca3db0, (float)gScreenH + d2, r, g, b, 0xff, (void*)gD_cdb088);
     }
-    gF_cdb11c = 0.0f;
-    gF_cdb120 = 0.0f;
-    gF_cdb138 = 1.0f;
-    gF_cdb158 = 1.0f;
-    gF_cdb170 = 1.0f;
-    gF_cdb174 = 1.0f;
-    gF_cdb13c = 0.0f;
-    gF_cdb154 = 0.0f;
+    g_cdb11c = 0.0f;
+    g_cdb120 = 0.0f;
+    g_cdb138 = 1.0f;
+    g_cdb158 = 1.0f;
+    g_cdb170 = 1.0f;
+    g_cdb174 = 1.0f;
+    g_cdb13c = 0.0f;
+    g_cdb154 = 0.0f;
     (*(RS_pfx*)(gD_d23664 + 0x20))(10, 1);
     (*(RS_pfx*)(gD_d23664 + 0x20))(0xb, 3);
-    DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gD_ca3db4, 0xff, 0x40, 0xff, 0xff, 0);
+    DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gScreenH, 0xff, 0x40, 0xff, 0xff, 0);
     RestoreRenderStates();
     Func_742790((void*)raster, c2);
 }
@@ -1193,24 +1193,24 @@ void Grain_742a50(int a, char refill) {
     float u = 1.5f;
     if (gD_ca3db0 > 0x280)
         u = (float)((float)gD_ca3db0 / 640.0 * 1.5);
-    gF_cdb158 = u * ((float)gD_ca3db4 / (float)gD_ca3db0);
-    gF_cdb11c = 0.0f;
-    gF_cdb120 = 0.0f;
-    gF_cdb13c = 0.0f;
-    gF_cdb154 = 0.0f;
-    gF_cdb138 = u;
-    gF_cdb170 = u;
-    gF_cdb174 = gF_cdb158;
-    DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gD_ca3db4, 0xff, 0xff, 0xff, (unsigned char)a,
+    g_cdb158 = u * ((float)gScreenH / (float)gD_ca3db0);
+    g_cdb11c = 0.0f;
+    g_cdb120 = 0.0f;
+    g_cdb13c = 0.0f;
+    g_cdb154 = 0.0f;
+    g_cdb138 = u;
+    g_cdb170 = u;
+    g_cdb174 = g_cdb158;
+    DrawQuad(0.0f, 0.0f, (float)gD_ca3db0, (float)gScreenH, 0xff, 0xff, 0xff, (unsigned char)a,
                     gNoiseRaster_cdb1e0);
-    gF_cdb11c = 0.0f;
-    gF_cdb120 = 0.0f;
-    gF_cdb138 = 1.0f;
-    gF_cdb158 = 1.0f;
-    gF_cdb170 = 1.0f;
-    gF_cdb174 = 1.0f;
-    gF_cdb13c = 0.0f;
-    gF_cdb154 = 0.0f;
+    g_cdb11c = 0.0f;
+    g_cdb120 = 0.0f;
+    g_cdb138 = 1.0f;
+    g_cdb158 = 1.0f;
+    g_cdb170 = 1.0f;
+    g_cdb174 = 1.0f;
+    g_cdb13c = 0.0f;
+    g_cdb154 = 0.0f;
     RestoreRenderStates();
 }
 
@@ -1230,9 +1230,9 @@ void Func_743490() {
     SetRenderStates();
     (*(RS_pfx*)(gD_d23664 + 0x20))(9, 2);
     float hw = (float)(gD_ca3db0 * 0.5);
-    float hh = (float)(gD_ca3db4 * 0.5);
+    float hh = (float)(gScreenH * 0.5);
     float w = (float)(gD_ca3db0 / 1.5);
-    float h = (float)(gD_ca3db4 / 1.5);
+    float h = (float)(gScreenH / 1.5);
     CVector* v = FindPlayerSpeed(-1);
     float speed = sqrtf(v->x * v->x + v->y * v->y + v->z * v->z);
     if (!(speed > 0.06)) {
@@ -1272,21 +1272,21 @@ extern float gPfxCol1Scale_94d288; // 0x94d288
 extern float gPfxCol2Scale_94d28c; // 0x94d28c
 extern char gPfxSpeedRing_cdb1f4;  // 0xcdb1f4
 extern float gTcPostFx[8];  // 0xc0f718: colour 1 rgba, colour 2 rgba
-extern char gNightVision_cdb1e6;   // 0xcdb1e6
-extern char gInfrared_cdb1e7;      // 0xcdb1e7
+extern char g_cdb1e6;   // 0xcdb1e6
+extern char g_cdb1e7;      // 0xcdb1e7
 extern float g_93f8ac;  // 0x93f8ac
 extern char gColourFilterOn_94d237; // 0x94d237
-extern char gPfxFade_cdb1ea;       // 0xcdb1ea
+extern char gPfxFade;       // 0xcdb1ea
 extern unsigned char gPfxFadeAlpha_cdb230; // 0xcdb230
 extern unsigned gRadLimit_94d228;  // 0x94d228
 extern char gHeatHazeForce_cdb1f5; // 0xcdb1f5
 extern char gHeatHaze1_94d1b9;     // 0x94d1b9
 extern char gHeatHaze2_94d1ba;     // 0x94d1ba
 extern char g_94d1bb;     // 0x94d1bb
-extern char gNoPfx_bd6f3d;         // 0xbd6f3d
+extern char g_bd6f3d;         // 0xbd6f3d
 extern char g_bd6f3e;        // 0xbd6f3e
-extern char gPfxSkipVision_cdb1e5; // 0xcdb1e5
-extern float gNightVisionTime_94d1e0; // 0x94d1e0
+extern char g_cdb1e5; // 0xcdb1e5
+extern float g_94d1e0; // 0x94d1e0
 extern int gNightVisionPasses_94d1dc; // 0x94d1dc
 extern int gNightVisionGrain_94d1d8;  // 0x94d1d8
 extern unsigned gInfraredCol1_94d1fc; // 0x94d1fc
@@ -1299,15 +1299,15 @@ extern unsigned gRadLimitTc_c0f73c; // 0xc0f73c
 extern int gRadArg2_94d238;        // 0x94d238
 extern int gRadArg3_94d23c;        // 0x94d23c
 extern int gRadArg4_94d244;        // 0x94d244
-extern char gRainGrain_cdb1ff;     // 0xcdb1ff
+extern char g_cdb1ff;     // 0xcdb1ff
 extern int gRainGrainLevel_cdb248; // 0xcdb248
-extern float gRain_pfx;            // 0xd0d074
+extern float g_d0d074;            // 0xd0d074
 extern float g_d0d07c;      // 0xd0d07c
 extern float g_d0d080;        // 0xd0d080
 extern int gCurrArea_pfx;          // 0xbffbe4
 extern char gGrain_cdb1da;         // 0xcdb1da
 extern int gGrainAlpha_94d1c4;     // 0x94d1c4
-extern char gUnderWaterFx_cdb1e8;  // 0xcdb1e8
+extern char g_cdb1e8;  // 0xcdb1e8
 extern float gHeatHazeTc_d0d02c;   // 0xd0d02c
 extern float gHeatHazeTcAmount_d0d028; // 0xd0d028
 extern char gHeatHazeFlag_b12708;  // 0xb12708
@@ -1322,7 +1322,7 @@ extern float gUnderWaterYScale_94d260; // 0x94d260
 extern int gUnderWaterN_94d258;    // 0x94d258
 extern float gUnderWaterA_94d264;  // 0x94d264
 extern float gUnderWaterB_94d268;  // 0x94d268
-extern char gScanLines_cdb1eb;     // 0xcdb1eb
+extern char g_cdb1eb;     // 0xcdb1eb
 extern char g_d16229;     // 0xd16229
 extern char gNoPhoto;       // 0xc33997
 extern char gPhotoFlag;     // 0xcdb1fe
@@ -1383,11 +1383,11 @@ void RenderPostEffects() {
         c1[i] = (unsigned char)(int)gTcPostFx[i];
         c2[i] = (unsigned char)(int)gTcPostFx[4 + i];
     }
-    if (gNightVision_cdb1e6) {
+    if (g_cdb1e6) {
         c1[0] = c1[1] = c1[2] = 0x40;
         c2[0] = c2[1] = c2[2] = 0x40;
     }
-    if (gInfrared_cdb1e7) {
+    if (g_cdb1e7) {
         c1[0] = c1[1] = c1[2] = 0x40;
         c2[0] = c2[1] = c2[2] = 0x40;
     }
@@ -1419,7 +1419,7 @@ void RenderPostEffects() {
     unsigned col2 = o2[0] | o2[1] << 8 | o2[2] << 16 | (unsigned)o2[3] << 24;
     if (gColourFilterOn_94d237)
         Func_7428d0(col1, col2);
-    if (gPfxFade_cdb1ea && !gNightVision_cdb1e6 && !gInfrared_cdb1e7) {
+    if (gPfxFade && !g_cdb1e6 && !g_cdb1e7) {
         Func_7421d0(gPfxFadeAlpha_cdb230);
         Radiosity_741220(gRadLimit_94d228, 0, 2, 0xff);
     }
@@ -1442,7 +1442,7 @@ void RenderPostEffects() {
                     goto haze;
                 }
             }
-            if (gNoPfx_bd6f3d || !ok)
+            if (g_bd6f3d || !ok)
                 goto after;
             amount = FindPlayerSpeed(-1)->Magnitude();
         } else
@@ -1453,30 +1453,30 @@ void RenderPostEffects() {
 after:
     gHeatHazeAmount_cdb1f8_pfx = 0.0f;
     g_94d1bb = 1;
-    gPfxSkipVision_cdb1e5 = 0;
+    g_cdb1e5 = 0;
     char skip = 0;
-    if (gNoPfx_bd6f3d || g_bd6f3e) {
+    if (g_bd6f3d || g_bd6f3e) {
         skip = 1;
-        gPfxSkipVision_cdb1e5 = 1;
+        g_cdb1e5 = 1;
     }
-    if (!gNightVision_cdb1e6)
-        gF_cdb21c = gNightVisionTime_94d1e0;
+    if (!g_cdb1e6)
+        gF_cdb21c = g_94d1e0;
     else if (!skip) {
         NightVision_740370(gNightVisionPasses_94d1dc);
         Grain_742a50(gNightVisionGrain_94d1d8, 1);
-        skip = gPfxSkipVision_cdb1e5;
+        skip = g_cdb1e5;
     }
-    if (gInfrared_cdb1e7 && !skip) {
+    if (g_cdb1e7 && !skip) {
         InfraredVision_7432b0(gInfraredCol1_94d1fc, gInfraredCol2_94d200);
         Grain_742a50(gInfraredGrain_94d1e4, 1);
     }
-    if (g_cdb1f6 && !gPfxFade_cdb1ea)
+    if (g_cdb1f6 && !gPfxFade)
         Radiosity_741220(gRadUseTc_cdb1fc ? gRadLimitA_94d240 : gRadLimitTc_c0f73c, gRadArg2_94d238, gRadArg3_94d23c,
                          gRadArg4_94d244);
-    if (gRainGrain_cdb1ff || gRainGrainLevel_cdb248) {
-        if ((float)gRainGrainLevel_cdb248 < gRain_pfx * 128.0)
+    if (g_cdb1ff || gRainGrainLevel_cdb248) {
+        if ((float)gRainGrainLevel_cdb248 < g_d0d074 * 128.0)
             gRainGrainLevel_cdb248++;
-        if (gRain_pfx * 128.0 < (float)gRainGrainLevel_cdb248)
+        if (g_d0d074 * 128.0 < (float)gRainGrainLevel_cdb248)
             gRainGrainLevel_cdb248--;
         if (gRainGrainLevel_cdb248 < 0)
             gRainGrainLevel_cdb248 = 0;
@@ -1488,7 +1488,7 @@ after:
     }
     if (gGrain_cdb1da)
         Grain_742a50(gGrainAlpha_94d1c4, 1);
-    if (!gUnderWaterFx_cdb1e8) {
+    if (!g_cdb1e8) {
         if (gHeatHazeTc_d0d02c <= 0.0f && !gHeatHazeFlag_b12708 && g_d0d07c < gUnderWaterLevel)
             goto ripples;
         if (!(gUnderWaterLevel <= g_d0d07c)) {
@@ -1534,10 +1534,10 @@ ripples:
             gUnderWaterTime_cdb244 = 24.0f;
         Wobble_742c40(col, (float)((float)(gUnderWaterTime_cdb244 / 24.0) * gUnderWaterXScale_94d25c *
                                      (gD_ca3db0 / 640.0)),
-                        (float)(gD_ca3db4 / 448.0 * gUnderWaterYScale_94d260), gUnderWaterN_94d258,
+                        (float)(gScreenH / 448.0 * gUnderWaterYScale_94d260), gUnderWaterN_94d258,
                         gUnderWaterA_94d264, gUnderWaterB_94d268);
     }
-    if (gScanLines_cdb1eb)
+    if (g_cdb1eb)
         ScanLines_742220();
     if (g_d16229 && gNoPhoto) {
         g_d16229 = 0;
@@ -1585,16 +1585,16 @@ ripples:
 // 0x742fd0
 void Func_742fd0() {
     gF_cdb080 = RF(gD_d23664, 0x18);
-    gD_cdb088 = gD_cdb208;
+    gD_cdb088 = g_cdb208;
     gF_cdb084 = (1.0f / RF(gRwCamera, 0x80));
     gF_cdb0f8 = 0.0f;
     gF_cdb0fc = 2.0f;
     gF_cdb104 = 2.0f;
     gF_cdb100 = 0.0f;
-    gD_cdb08c = RD(gD_cdb208, 0xc);
+    gD_cdb08c = RD(g_cdb208, 0xc);
     gF_cdb0a4 = 0.0f;
     gF_cdb0a8 = 0.0f;
-    gD_cdb090 = RD(gD_cdb208, 0x10);
+    gD_cdb090 = RD(g_cdb208, 0x10);
     gF_cdb0ac = gF_cdb080;
     gD_cdb118 = 0xff00c800;
     gD_cdb134 = 0xff00c800;
@@ -1631,20 +1631,20 @@ void Func_742fd0() {
     gD_cdb16c = 0xff00c800;
     gF_cdb164 = gF_cdb080;
     gF_cdb168 = gF_cdb084;
-    gF_cdb11c = 0.0f;
-    gF_cdb120 = 0.0f;
-    gF_cdb138 = 1.0f;
-    gF_cdb158 = 1.0f;
-    gF_cdb170 = 1.0f;
-    gF_cdb174 = 1.0f;
-    gF_cdb13c = 0.0f;
-    gF_cdb154 = 0.0f;
+    g_cdb11c = 0.0f;
+    g_cdb120 = 0.0f;
+    g_cdb138 = 1.0f;
+    g_cdb158 = 1.0f;
+    g_cdb170 = 1.0f;
+    g_cdb174 = 1.0f;
+    g_cdb13c = 0.0f;
+    g_cdb154 = 0.0f;
     gF_cdb094 = 0.0f;
     int pw = (int)IntPow(2.0f, (int)(log((double)RD(RD(gRwCamera, 0x60), 0xc)) / log(2.0)) + 1);
     gF_cdb09c = (float)gD_ca3db0 / (float)pw;
     gF_cdb098 = 0.0f;
     int ph = (int)IntPow(2.0f, (int)(log((double)RD(RD(gRwCamera, 0x60), 0x10)) / log(2.0)) + 1);
-    gF_cdb0a0 = (float)gD_ca3db4 / (float)ph;
+    gF_cdb0a0 = (float)gScreenH / (float)ph;
 }
 
 // Raster of the next power-of-two size above the frame buffer (camera texture, 0xcdb208) and
@@ -1654,16 +1654,16 @@ void Func_7437b0() {
     float lw2 = (float)log(2.0);
     int w = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(gRwCamera, 0x60), 0xc)) / lw2) + 1);
     int h = (int)IntPow(2.0f, (int)((float)log((double)RD(RD(gRwCamera, 0x60), 0x10)) / lw2) + 1);
-    if (gD_cdb208 && (w != RD(gD_cdb208, 0xc) || h != RD(gD_cdb208, 0x10))) {
-        RasterDestroy((void*)gD_cdb208);
-        gD_cdb208 = 0;
+    if (g_cdb208 && (w != RD(g_cdb208, 0xc) || h != RD(g_cdb208, 0x10))) {
+        RasterDestroy((void*)g_cdb208);
+        g_cdb208 = 0;
     }
-    if (!gD_cdb208) {
-        gD_cdb208 = (int)RwRasterCreate(w, h, RD(RD(gRwCamera, 0x60), 0x14), 5);
-        if (!gD_cdb208) {
+    if (!g_cdb208) {
+        g_cdb208 = (int)RwRasterCreate(w, h, RD(RD(gRwCamera, 0x60), 0x14), 5);
+        if (!g_cdb208) {
             printf("Error subrastering\n");
-            RasterDestroy((void*)gD_cdb208); // sic: NULL
-            gD_cdb208 = 0;
+            RasterDestroy((void*)g_cdb208); // sic: NULL
+            g_cdb208 = 0;
         }
     }
     float fw = (float)w, fh = (float)h;
@@ -1673,7 +1673,7 @@ void Func_7437b0() {
     gF_cdb024 = 0.0f; gF_cdb028 = fh; gF_cdb02c = z; gF_cdb030 = rhw; gF_cdb038 = 0.5f / fw; gF_cdb03c = (fh + 0.5f) / fh;
     gF_cdb040 = fw; gF_cdb044 = fh; gF_cdb048 = z; gF_cdb04c = rhw; gF_cdb054 = (fw + 0.5f) / fw; gF_cdb058 = (fh + 0.5f) / fh;
     gF_cdb05c = fw; gF_cdb060 = 0.0f; gF_cdb064 = z; gF_cdb068 = rhw; gF_cdb070 = (fw + 0.5f) / fw; gF_cdb074 = 0.5f / fh;
-    if (gD_cdb208) {
+    if (g_cdb208) {
         Func_742fd0();
         Func_740610();
     }
@@ -1702,15 +1702,15 @@ void Func_743a50() {
     Func_82f710((void*)gD_cdb1e0);
 }
 
-extern char g_cdb1ff_743;   // 0xcdb1ff
-extern float gRain_743;     // 0xd0d074 (weather rain, 0x75df20)
+extern char g_cdb1ff;   // 0xcdb1ff
+extern float g_d0d074;     // 0xd0d074 (weather rain, 0x75df20)
 // flag 0xcdb1ff = raining; the camera raster made once
 // 0x743ac0
 void Func_743ac0() {
-    g_cdb1ff_743 = 1;
-    if (!(0.0f < gRain_743))
-        g_cdb1ff_743 = 0;
-    if (gD_cdb208 == 0)
+    g_cdb1ff = 1;
+    if (!(0.0f < g_d0d074))
+        g_cdb1ff = 0;
+    if (g_cdb208 == 0)
         Func_7437b0();
 }
 
@@ -2331,8 +2331,8 @@ CRealTimeShadow_745* CRealTimeShadowManager_745::GetRealTimeShadow(char* e) {
     return sh;
 }
 
-extern int gTcIdx_746;          // 0xc0d064
-extern float gTc_c0d0a8[], gTc_c0d068[], gTc[], gTc_c0d168[], gTcE_c0d128[], gTcF_c0d0e8[]; // 0xc0d0a8 0xc0d068 0xc0d1a8 0xc0d168 0xc0d128 0xc0d0e8
+extern int gTimeCycleIndex;          // 0xc0d064
+extern float gTc_c0d0a8[], gTc_c0d068[], gTc[], gTc_c0d168[], gTc_c0d128[], gTc_c0d0e8[]; // 0xc0d0a8 0xc0d068 0xc0d1a8 0xc0d168 0xc0d128 0xc0d0e8
 void StoreRealTimeShadow_747400(void* e, float a2, float a3, float a4, float a5, float a6, float a7); // 0x747400
 // fades each used shadow in (wanted this frame, +4) or out (3 per frame, 0..100), frees faded ones,
 // renders and stores the rest; then clears the per-frame marks
@@ -2365,9 +2365,9 @@ void CRealTimeShadowManager_745::Update() {
             continue;
         }
         shadows[i]->Update();
-        int t = gTcIdx_746;
+        int t = gTimeCycleIndex;
         StoreRealTimeShadow_747400(shadows[i]->owner, gTc_c0d0a8[t], gTc_c0d068[t], gTc[t], gTc_c0d168[t],
-                                   gTcE_c0d128[t], gTcF_c0d0e8[t]);
+                                   gTc_c0d128[t], gTc_c0d0e8[t]);
     }
     for (int i = 0; i < 16; i++)
         ((char*)&shadows[i]->field_4)[0] = 0;
@@ -2539,7 +2539,7 @@ static CVector* AddRtShadowTriangle_749500(CRtShadowInfo_749* info, const CVecto
     return tri;
 }
 
-void Func_417100_749(char* col);                  // 0x417100
+void ColModelGetTrianglePlanes(char* col);                  // 0x417100
 void* RwMatrixRotate(void* m, const CVector* axis, float angle, int op); // 0x8267f0
 void* RwMatrixInvert(void* out, const void* in);                       // 0x826890
 void* RwMatrixScale(void* m, const CVector* s, int op);                // 0x826ae0
@@ -2565,7 +2565,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
     char* col = *(char**)(colModel + 0x2c);
     if (!col)
         return;
-    Func_417100_749(colModel);
+    ColModelGetTrianglePlanes(colModel);
     CVector xAxis;
     xAxis.x = 1.0f;
     xAxis.y = 0.0f;
@@ -2759,9 +2759,9 @@ create:
 }
 extern char* gRwEngineInstance_73f370; // 0xd23664
 
-extern char gNoFogEffects_bd6f3d;     // 0xbd6f3d
+extern char g_bd6f3d;     // 0xbd6f3d
 extern int* gCloudTex;    // 0xcca0a8 (texture; its raster first)
-extern float gFoggyness_73f;          // 0xd0d050
+extern float gWeatherA;          // 0xd0d050
 extern float gFogSizes_94d190[8];     // 0x94d190
 void Func_753b70();               // 0x753b70 (sprite batch setup)
 void FlushSpriteBatch();   // 0x753ae0
@@ -2774,7 +2774,7 @@ void RenderOneXLUSprite_Rotate_Aspect_73f(float x, float y, float z, float w, fl
 // 0x73f370
 void RenderFogEffect_73f370() {
     typedef void (*RS)(int, int);
-    if (gNoFogEffects_bd6f3d)
+    if (g_bd6f3d)
         return;
     (*(RS*)(gRwEngineInstance_73f370 + 0x20))(0xe, 0);
     (*(RS*)(gRwEngineInstance_73f370 + 0x20))(8, 0);
@@ -2788,7 +2788,7 @@ void RenderFogEffect_73f370() {
         CPointLight_73f& l = gPointLights_cda010[i];
         float fog, radius;
         if (l.fog == 1) {
-            fog = gFoggyness_73f;
+            fog = gWeatherA;
             radius = 9.0f;
             if (fog == 0.0f)
                 continue;
@@ -2903,10 +2903,10 @@ void RenderFogEffect_73f370() {
 
 bool Func_7587a0();             // 0x7587a0
 extern short gPoleShadowStrength_c0f6ec; // 0xc0f6ec
-extern int gSunIndex_c0d064;        // 0xc0d064
+extern int gTimeCycleIndex;        // 0xc0d064
 extern float gSunDirs_c0fc58[][3];  // 0xc0fc58
-extern float gShadowFrontLen_c0d128[]; // 0xc0d128
-extern float gShadowSideLen_c0d0e8[];  // 0xc0d0e8
+extern float gTc_c0d128[]; // 0xc0d128
+extern float gTc_c0d0e8[];  // 0xc0d0e8
 extern void* gPoleShadowTex_cdb31c; // 0xcdb31c
 struct CPoleEntity_74c { void AllocateMatrix(); }; // 0x560570
 struct CPoleTransform_74c { void UpdateMatrix(void* m); }; // 0x5600f0
@@ -2935,17 +2935,17 @@ void StoreShadowForPole_74c090(char* e, float x, float y, float z, float height,
     pos.y += m[1] * x + m[5] * y;
     pos.z += z;
     float half = (float)(height * 0.5);
-    float fx = -gSunDirs_c0fc58[gSunIndex_c0d064][0] * half;
-    float fy = -gSunDirs_c0fc58[gSunIndex_c0d064][1] * half;
+    float fx = -gSunDirs_c0fc58[gTimeCycleIndex][0] * half;
+    float fy = -gSunDirs_c0fc58[gTimeCycleIndex][1] * half;
     pos.x += fx;
     pos.y += fy;
     StoreStaticShadow(e + 0x33 + id, 1, gPoleShadowTex_cdb31c, &pos, fx, fy,
-                             width * gShadowFrontLen_c0d128[gSunIndex_c0d064],
-                             width * gShadowSideLen_c0d0e8[gSunIndex_c0d064], (short)(a * 2 / 3), 0, 0, 0, 9.0f, 1.0f,
+                             width * gTc_c0d128[gTimeCycleIndex],
+                             width * gTc_c0d0e8[gTimeCycleIndex], (short)(a * 2 / 3), 0, 0, 0, 9.0f, 1.0f,
                              40.0f, 0, 0.0f);
 }
 
-extern char* gShadowPolyFree_747;    // 0xcdb2e8
+extern char* gShadowPolyFree;    // 0xcdb2e8
 // static shadows not refreshed this frame (temporary ones: after 5 s) give their polygons back
 // 0x7476d0
 void UpdateStaticShadows() {
@@ -2957,8 +2957,8 @@ void UpdateStaticShadows() {
                 char* last = p;
                 while (*(char**)(last + 0x54))
                     last = *(char**)(last + 0x54);
-                *(char**)(last + 0x54) = gShadowPolyFree_747;
-                gShadowPolyFree_747 = p;
+                *(char**)(last + 0x54) = gShadowPolyFree;
+                gShadowPolyFree = p;
             }
             s->polys = 0;
             s->id = 0;
@@ -2995,8 +2995,8 @@ void Func_746ee0() {
         gPermShadowRendered_ce5b62[i * 0x38] = 0;
 }
 
-extern int gNumShadowVerts_ced22c;       // 0xced22c
-extern int gNumShadowIndices_ced2a0;     // 0xced2a0
+extern int gNumTempVerts;       // 0xced22c
+extern int gNumTempIndices;     // 0xced2a0
 extern short gShadowIdx_ced2a8[];        // 0xced2a8 (0x1000)
 extern char gTempVerts[][0x24];   // 0xcef2a8 (0x800 Im3D vertices)
 extern int gReservedIndices_cdb320;      // 0xcdb320
@@ -3004,14 +3004,14 @@ extern int gReservedVerts_cdb324;        // 0xcdb324
 // offsets the indices reserved by 0x747a70 by the vertex count, then commits both reservations
 // 0x746f10
 void CommitShadowBatch_746f10() {
-    int end = gReservedIndices_cdb320 + gNumShadowIndices_ced2a0;
-    for (; gNumShadowIndices_ced2a0 < end; gNumShadowIndices_ced2a0++)
-        gShadowIdx_ced2a8[gNumShadowIndices_ced2a0] += (short)gNumShadowVerts_ced22c;
-    gNumShadowIndices_ced2a0 = end;
-    gNumShadowVerts_ced22c += gReservedVerts_cdb324;
+    int end = gReservedIndices_cdb320 + gNumTempIndices;
+    for (; gNumTempIndices < end; gNumTempIndices++)
+        gShadowIdx_ced2a8[gNumTempIndices] += (short)gNumTempVerts;
+    gNumTempIndices = end;
+    gNumTempVerts += gReservedVerts_cdb324;
 }
 
-extern float gLightBlend_943ff0;   // 0x943ff0
+extern float g_943ff0;   // 0x943ff0
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
 // the shadow colour at a spot with packed lighting `light`: darker where it is lit, for non-additive types
 // 0x746fc0
@@ -3021,7 +3021,7 @@ void GetShadowColour_746fc0(char type, unsigned char light, unsigned char r, uns
     if (type == 2)
         f = 1.0f;
     else {
-        float cap = (float)((1.0f - gLightBlend_943ff0) * 0.6 + 0.4);
+        float cap = (float)((1.0f - g_943ff0) * 0.6 + 0.4);
         f = (float)(Func_5b5f80(light, 0.5f) * 0.7 + 0.3);
         if (!(f < cap))
             f = cap;
@@ -3035,27 +3035,27 @@ void* RwIm3DTransform(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd();                                                 // 0x823d30
 static inline void FlushShadowBatch_747() {
-    if (gNumShadowVerts_ced22c && RwIm3DTransform(gTempVerts, gNumShadowVerts_ced22c, 0, 1)) {
-        RwIm3DRenderIndexedPrimitive(3, gShadowIdx_ced2a8, gNumShadowIndices_ced2a0);
+    if (gNumTempVerts && RwIm3DTransform(gTempVerts, gNumTempVerts, 0, 1)) {
+        RwIm3DRenderIndexedPrimitive(3, gShadowIdx_ced2a8, gNumTempIndices);
         RwIm3DEnd();
     }
-    gNumShadowIndices_ced2a0 = 0;
-    gNumShadowVerts_ced22c = 0;
+    gNumTempIndices = 0;
+    gNumTempVerts = 0;
 }
 // room for nIdx indices and nVerts vertices in the shadow batch (rendering it first when full)
 // 0x747a70
 void ReserveShadowBatch_747a70(int nIdx, int nVerts, short** idx, char** verts) {
-    if (gNumShadowIndices_ced2a0 + nIdx >= 0x1000)
+    if (gNumTempIndices + nIdx >= 0x1000)
         FlushShadowBatch_747();
-    if (gNumShadowVerts_ced22c + nVerts >= 0x800)
+    if (gNumTempVerts + nVerts >= 0x800)
         FlushShadowBatch_747();
-    *idx = &gShadowIdx_ced2a8[gNumShadowIndices_ced2a0];
-    *verts = gTempVerts[gNumShadowVerts_ced22c];
+    *idx = &gShadowIdx_ced2a8[gNumTempIndices];
+    *verts = gTempVerts[gNumTempVerts];
     gReservedIndices_cdb320 = nIdx;
     gReservedVerts_cdb324 = nVerts;
 }
 
-extern float gFog_747;           // 0xd0d050
+extern float gWeatherA;           // 0xd0d050
 extern int   gShadowIndices_cdb2b8[12]; // 0xcdb2b8 (as shorts: the fan indices 0 1 2 0 2 3 ...)
 // a shadow polygon: up to 10 points, next +0x54, count +0x58, u bytes +0x5a, v bytes +0x61
 struct CShadowPoly_747 {
@@ -3069,8 +3069,8 @@ struct CShadowPoly_747 {
 // 0x747b60
 void RenderStaticShadows() {
     typedef void (*RS)(int, int);
-    gNumShadowIndices_ced2a0 = 0;
-    gNumShadowVerts_ced22c = 0;
+    gNumTempIndices = 0;
+    gNumTempVerts = 0;
     (*(RS*)(gRwEngineInstance + 0x20))(8, 0);
     (*(RS*)(gRwEngineInstance + 0x20))(6, 1);
     (*(RS*)(gRwEngineInstance + 0x20))(0xc, 1);
@@ -3096,7 +3096,7 @@ void RenderStaticShadows() {
                 short* idx;
                 char* vtx;
                 ReserveShadowBatch_747a70(p->n * 3 - 6, p->n, &idx, &vtx);
-                int a = (int)((1.0f - gFog_747 * 0.5) * t->intensity);
+                int a = (int)((1.0f - gWeatherA * 0.5) * t->intensity);
                 unsigned col = (((unsigned)a << 8 | r) << 8 | g) << 8 | b;
                 for (int k = 0; k < p->n; k++) {
                     float* v = (float*)(vtx + k * 0x24);
@@ -3182,9 +3182,9 @@ extern CVector gClipPtsA_ce66a0[10];    // 0xce66a0 (the four arrays are 0x78 ap
 extern CVector gClipTexA_ce65b0[10];    // 0xce65b0
 extern CVector gClipPtsB_ce6718[10];    // 0xce6718
 extern CVector gClipTexB_ce6628[10];    // 0xce6628
-extern char* gShadowPolyFree_747e;      // 0xcdb2e8
+extern char* gShadowPolyFree;      // 0xcdb2e8
 struct CColData_747 { void GetTrianglePoint(CVector* out, int i); }; // 0x41a380
-void Func_417100_747(char* col);        // 0x417100
+void ColModelGetTrianglePlanes(char* col);        // 0x417100
 // the static shadow rectangle (centre pos, front f, side s) clipped to each collision triangle of e
 // that faces up (|n.z| > 0.1) inside the rectangle's bounds and the z range [pos.z - zDist, pos.z]; the
 // pieces go straight into the shadow batch (polys 0) or into polygons on *polys; *light gets the last
@@ -3197,7 +3197,7 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
     char* col = *(char**)(colModel + 0x2c);
     if (!col || !*(short*)(col + 4))
         return;
-    Func_417100_747(colModel);
+    ColModelGetTrianglePlanes(colModel);
     if (!*(void**)(e + 0x14)) {
         ((CShadowEntity_749*)e)->AllocateMatrix();
         ((CSimpleTransform_749*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
@@ -3306,9 +3306,9 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
                 for (int i = 0; i < ni; i++)
                     idx[i] = ((short*)gShadowIndices_cdb2b8)[i];
                 CommitShadowBatch_746f10();
-            } else if (gShadowPolyFree_747e) {
-                CShadowPoly_747* p = (CShadowPoly_747*)gShadowPolyFree_747e;
-                gShadowPolyFree_747e = (char*)p->next;
+            } else if (gShadowPolyFree) {
+                CShadowPoly_747* p = (CShadowPoly_747*)gShadowPolyFree;
+                gShadowPolyFree = (char*)p->next;
                 p->next = (CShadowPoly_747*)*polys;
                 *polys = p;
                 p->n = (short)n;
@@ -3347,13 +3347,13 @@ void Func_746350() {}
 extern void* gShadowTextures_cdb2f0[12]; // 0xcdb2f0: car, ped, heli, bike, rcbaron, exp, headlight(1), blood, hand, wincrack, lamp
 extern int   gShadowIndices_cdb2b8[12];  // 0xcdb2b8
 extern char  gStaticShadows_ce4f30[][0x40]; // 0xce4f30 (to 0xce5b30)
-extern char* gShadowPolyFree_cdb2e8;     // 0xcdb2e8
+extern char* gShadowPolyFree;     // 0xcdb2e8
 
 // 0x746dd0
 void CStaticShadow_74b::Free() {
     if (polys) {
-        char* free = gShadowPolyFree_cdb2e8;
-        gShadowPolyFree_cdb2e8 = (char*)polys;
+        char* free = gShadowPolyFree;
+        gShadowPolyFree = (char*)polys;
         char* last = (char*)polys;
         while (*(char**)(last + 0x54))
             last = *(char**)(last + 0x54);
@@ -3381,7 +3381,7 @@ void InitShadows() {
         *(int*)(gStaticShadows_ce4f30[i]) = 0;
         *(int*)(gStaticShadows_ce4f30[i] + 4) = 0;
     }
-    gShadowPolyFree_cdb2e8 = gShadowPolys_cdbcf0[0];
+    gShadowPolyFree = gShadowPolys_cdbcf0[0];
     int n = (0xce4f1c - 0xcdbd44) / 0x68;
     for (int i = 0; i < n; i++)
         *(char**)(gShadowPolys_cdbcf0[i] + 0x54) = gShadowPolys_cdbcf0[i + 1];
@@ -3528,8 +3528,8 @@ void Func_722b90(int x, int y, float* z, float a, float b);                     
 // 0x74a120
 void RenderStoredShadows() {
     typedef void (*RS)(int, int);
-    gNumShadowIndices_ced2a0 = 0;
-    gNumShadowVerts_ced22c = 0;
+    gNumTempIndices = 0;
+    gNumTempVerts = 0;
     (*(RS*)(gRwEngineInstance + 0x20))(8, 0);
     (*(RS*)(gRwEngineInstance + 0x20))(6, 1);
     (*(RS*)(gRwEngineInstance + 0x20))(0xc, 1);
@@ -3605,8 +3605,8 @@ void RenderStoredShadows() {
         int y0 = (int)floor((float)((s->pos.y - ey) * 0.5)) * 2;
         int x1 = (int)ceil((float)((s->pos.x + ex) * 0.5)) * 2;
         int y1 = (int)ceil((float)((s->pos.y + ey) * 0.5)) * 2;
-        gNumShadowIndices_ced2a0 = 0;
-        gNumShadowVerts_ced22c = 0;
+        gNumTempIndices = 0;
+        gNumTempVerts = 0;
         float lenF = s->fx * s->fx + s->fy * s->fy;
         float lenS = s->sx * s->sx + s->sy * s->sy;
         int x0 = (int)floor((float)((s->pos.x - ex) * 0.5)) * 2;
@@ -3641,8 +3641,8 @@ void RenderStoredShadows() {
             }
         FlushShadowBatch_747();
     next:
-        gNumShadowIndices_ced2a0 = 0;
-        gNumShadowVerts_ced22c = 0;
+        gNumTempIndices = 0;
+        gNumTempVerts = 0;
     }
     (*(RS*)(gRwEngineInstance + 0x20))(0xc, 0);
     (*(RS*)(gRwEngineInstance + 0x20))(8, 1);
@@ -3666,7 +3666,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     CVector position = *vehicle->GetPosition();
     CVector displacement = position - *gCameraS_74b.GetPosition();
     float distanceSquared = displacement.x * displacement.x + displacement.y * displacement.y;
-    if (gNoFogEffects_bd6f3d)
+    if (g_bd6f3d)
         distanceSquared = (float)(distanceSquared / (g_bfc538 * g_bfc538 * 4.0));
     float range = kind == 5 ? 288.0f : (kind >= 2 && kind <= 4 ? 144.0f : 18.0f);
     if (!(distanceSquared < range * range))
@@ -3768,7 +3768,7 @@ void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind) {
     }
 }
 
-extern unsigned char gShadowActiveCam_74bd; // 0xbfc4a1
+extern unsigned char gActiveCam; // 0xbfc4a1
 extern char gCams[];              // 0xbfc5c8
 extern float gCamFrontX;      // 0xbfc524
 extern float gCamFrontY_bfc528;      // 0xbfc528
@@ -3777,8 +3777,8 @@ extern float gCamFrontY_bfc528;      // 0xbfc528
 void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* texture, CVector* position,
                                     float frontX, float frontY, float sideX, float sideY,
                                     unsigned char red, unsigned char green, unsigned char blue, float rearRange) {
-    int mode = *(unsigned short*)(gCams + gShadowActiveCam_74bd * 0x238);
-    bool unrestricted = mode == 1 || mode == 0x25 || gNoFogEffects_bd6f3d;
+    int mode = *(unsigned short*)(gCams + gActiveCam * 0x238);
+    bool unrestricted = mode == 1 || mode == 0x25 || g_bd6f3d;
     const CVector& camera = *gCameraS_74b.GetPosition();
     float x = position->x - camera.x;
     float y = position->y - camera.y;
@@ -3838,7 +3838,7 @@ void StoreRealTimeShadow_747400(void* ent, float a2, float a3, float a4, float a
     void* tex = sh->GetTexture();
     unsigned char black[4] = {0, 0, 0, 0xff};
     sh->Func_7450b0(black);
-    float* sun = gSunDir_c0fc58[gTcIdx_746];
+    float* sun = gSunDir_c0fc58[gTimeCycleIndex];
     CVector n;
     n.x = -sun[0];
     n.y = -sun[1];
@@ -3994,20 +3994,20 @@ float g_cdb21c = g_94d1e0; // 0xcdb21c
 extern int g_ca3db0; // 0xca3db0
 // 0x89cc20 target: ??__Eg_cdb220@@YAXXZ
 int g_cdb220 = g_ca3db0 / 640.0 * 24.0; // 0xcdb220
-extern int g_ca3db4; // 0xca3db4
+extern int gScreenH; // 0xca3db4
 // 0x89cc40 target: ??__Eg_cdb224@@YAXXZ
-int g_cdb224 = g_ca3db4 / 448.0 * 24.0; // 0xcdb224
+int g_cdb224 = gScreenH / 448.0 * 24.0; // 0xcdb224
 // 0x89cc60 target: ??__Eg_cdb228@@YAXXZ
 int g_cdb228 = g_ca3db0 / 640.0 * 24.0; // 0xcdb228
 // 0x89cc80 target: ??__Eg_cdb22c@@YAXXZ
-int g_cdb22c = g_ca3db4 / 448.0 * 24.0; // 0xcdb22c
+int g_cdb22c = gScreenH / 448.0 * 24.0; // 0xcdb22c
 extern int g_94d224; // 0x94d224
 // 0x89cca0 target: ??__Eg_cdb230@@YAXXZ
 int g_cdb230 = g_94d224; // 0xcdb230
 // 0x89ccb0 target: ??__Eg_cdb234@@YAXXZ
 int g_cdb234 = g_ca3db0; // 0xcdb234
 // 0x89ccc0 target: ??__Eg_cdb238@@YAXXZ
-int g_cdb238 = g_ca3db4; // 0xcdb238
+int g_cdb238 = gScreenH; // 0xcdb238
 extern float g_94d358; // 0x94d358
 // 0x89ccd0 target: ??__Eg_cdb258@@YAXXZ
 float g_cdb258 = g_94d358 * 10.0; // 0xcdb258

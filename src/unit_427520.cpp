@@ -27,7 +27,7 @@ float Func_429a70_41e(char* v) {
 
 extern char* gPathNodes_42d[];            // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern unsigned* gPathLinks_42d[];        // 0x9e74d4 (+0xa44): link addresses per area
-extern unsigned short* gPathCarLinks_42d[]; // 0x9e7834 (+0xda4): car path link index per link
+extern unsigned short* gPathCarLinks[]; // 0x9e7834 (+0xda4): car path link index per link
 extern int gVehiclePathNodeCount_42d[]; // 0x9e7b54 (count per area, used by the directed car-link search)
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 static short FirstLink_42d(unsigned a) { return *(short*)(gPathNodes_42d[a & 0xffff] + (a >> 16) * 0x1c + 0x10); }
@@ -63,7 +63,7 @@ void Func_42d290(char* v) {
             break;
         k++;
     } while (k < 0xc);
-    *(unsigned short*)(v + 0x3a6) = gPathCarLinks_42d[cur & 0xffff][FirstLink_42d(cur) + k];
+    *(unsigned short*)(v + 0x3a6) = gPathCarLinks[cur & 0xffff][FirstLink_42d(cur) + k];
     unsigned short ca = (unsigned short)cur, cn = *(unsigned short*)(v + 0x392);
     unsigned short na = *(unsigned short*)(v + 0x394), nn = *(unsigned short*)(v + 0x396);
     v[0x3b6] = ca < na || ca == na && cn < nn ? (char)-1 : 1;
@@ -98,7 +98,7 @@ void Func_42d290(char* v) {
         cur = *(unsigned*)(v + 0x390);
     }
     int li = FirstLink_42d(cur) + best;
-    *(unsigned short*)(v + 0x3a4) = gPathCarLinks_42d[cur & 0xffff][li];
+    *(unsigned short*)(v + 0x3a4) = gPathCarLinks[cur & 0xffff][li];
     unsigned short* to = (unsigned short*)&gPathLinks_42d[cur & 0xffff][li];
     unsigned short oa = *(unsigned short*)(v + 0x390), on = *(unsigned short*)(v + 0x392);
     v[0x3b5] = oa <= to[0] && (to[0] != oa || on <= to[1]) ? 1 : (char)-1;
@@ -109,12 +109,12 @@ extern char  g_9e0c00;          // 0x9e0c00: frames until the initial burst of c
 extern float g_9e0bfc;          // 0x9e0bfc: a countdown in seconds
 extern int   gCurrArea_436;         // 0xbffbe4
 extern int   gNumRandomCars_9e0bd4; // 0x9e0bd4
-extern float gTimeStep_436;         // 0xc0fd50
+extern float gTimeStep;         // 0xc0fd50
 extern unsigned gPrevTimeInMs_436, gTimeInMs_436; // 0xc0fd6c, 0xc0fd74
 extern char  gGeneratorsForced;          // 0xca8970
 char  Func_446840();            // 0x446840
-bool  IsPlayerInSpecialArea_436();  // 0x4449a0
-float GetRandomNumberInRange_436(float lo, float hi); // 0x41cc40
+bool  IsPlayerInSpecialArea();  // 0x4449a0
+float RandomFloat(float lo, float hi); // 0x41cc40
 void  GenerateOneRandomCar_431fb0(); // 0x431fb0
 void  TrainGeneration();            // 0x707c20
 void  PlaneGeneration();            // 0x702200
@@ -466,7 +466,7 @@ bool Func_42f900(char* v, unsigned prev, unsigned cur, unsigned next, char block
 
 extern char* gCarPathLinks_42f[];             // 0x9e73b4 (+0x924): 0xe-byte car path links
 extern unsigned* gPathLinks_42f[];            // 0x9e74d4 (+0xa44): link addresses per area
-extern unsigned short* gPathCarLinks_42f[];   // 0x9e7834 (+0xda4): car path link index per link
+extern unsigned short* gPathCarLinks[];   // 0x9e7834 (+0xda4): car path link index per link
 extern unsigned gTimeInMs_42f;                // 0xc0fd74
 void InitRandomOrder(int n);              // 0x422900
 int  GetRandomOrderItem(int i);           // 0x422930
@@ -532,7 +532,7 @@ void Func_42fcf0(char* v) {
             continue;
         bool sharp;
         char dir = FindPathDirection(cur, *(unsigned*)(v + 0x390), cand, &sharp);
-        newLink = gPathCarLinks_42f[area][li];
+        newLink = gPathCarLinks[area][li];
         char b1 = 0, b2 = 0;
         if (!gPathNodes_42f[newLink >> 10] || ((v[0x36] & 0xf8) == 0x10 && sharp))
             continue;
@@ -559,7 +559,7 @@ void Func_42fcf0(char* v) {
             *(unsigned*)(v + 0x394) = cand;
             if (!gPathNodes_42f[cand & 0xffff])
                 continue;
-            newLink = gPathCarLinks_42f[area][li];
+            newLink = gPathCarLinks[area][li];
             if (!gPathNodes_42f[newLink >> 10])
                 continue;
             char* l = CarLink_42f(newLink);
@@ -870,7 +870,7 @@ struct CShortPair_431 {
 struct CCarPathLink_431 { float GetLaneOffset(); };                      // 0x451470
 extern char* gPathNodes_9e7294[];          // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern unsigned* gPathLinks_9e74d4[];      // 0x9e74d4 (+0xa44): link addresses per area
-extern unsigned short* gPathCarLinks_9e7834[]; // 0x9e7834 (+0xda4): car path link index per link
+extern unsigned short* gPathCarLinks[]; // 0x9e7834 (+0xda4): car path link index per link
 extern char* gCarPathLinks_9e73b4[];       // 0x9e73b4 (+0x924): 0xe-byte car path links (x, y +0, node +4, dir +8/+9, width +0xa, lanes +0xb)
 extern unsigned char gCurrentPlayer_431;   // 0xc100bc
 extern float g_9141a4;           // 0x9141a4
@@ -965,7 +965,7 @@ char* FindPlayerVehicle_431(int player, bool remote); // 0x560da0
 char  Func_446950();                   // 0x446950
 int   ChoosePoliceCarModel(int noFifth); // 0x422b70
 int   ChooseModel(int* type);       // 0x4266d0
-bool  IsPlayerInSpecialArea_431();         // 0x4449a0
+bool  IsPlayerInSpecialArea();         // 0x4449a0
 char  FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int flag, float dist, float range,
                             CVector* out, CNodeAddr_431* a, CNodeAddr_431* b, float* t, bool c, int d); // 0x425a60
 void  RequestModel(int id, int flags); // 0x408b00
@@ -975,7 +975,7 @@ void  FindObjectsInRange_431(const CVector* pos, float range, bool b2d, short* c
                              bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 char* GetZoneInfo(const CVector* pos, int a); // 0x585e90
 char* CreateCar_422640(int model, int a); // 0x422640
-float GetRandomNumberInRange_431(float lo, float hi); // 0x41cc40
+float RandomFloat(float lo, float hi); // 0x41cc40
 unsigned char Func_41d940(char* veh); // 0x41d940
 unsigned char Func_41d8f0_431();          // 0x41d8f0
 unsigned char Func_41d880();          // 0x41d880
@@ -1055,7 +1055,7 @@ void GenerateOneRandomCar_431fb0() {
         if ((type == 0xd || type == 0x18) && *(int*)(FindPlayerWanted(-1) + 0x2c) >= 1)
             return;
     }
-    if (IsPlayerInSpecialArea_431() && !g_bffc15_431 && (char)(rand() & 0x7f) < 0x37) {
+    if (IsPlayerInSpecialArea() && !g_bffc15_431 && (char)(rand() & 0x7f) < 0x37) {
         model = ChoosePoliceCarModel(0);
         type = 0xd;
     }
@@ -1141,7 +1141,7 @@ void GenerateOneRandomCar_431fb0() {
         if (l[0] == nodeB.area && l[1] == nodeB.node)
             break;
     }
-    unsigned short link = gPathCarLinks_9e7834[nodeA.area][*(short*)(na + 0x10) + k];
+    unsigned short link = gPathCarLinks[nodeA.area][*(short*)(na + 0x10) + k];
     char* cl = CarLink_431(link);
     int lanes = ((CShortPair_431*)(cl + 4))->IsEqual(&nodeB) ? cl[0xb] & 7 : ((unsigned char)cl[0xb] >> 3) & 7;
     if ((short)lanes > 1) {
@@ -1167,7 +1167,7 @@ void GenerateOneRandomCar_431fb0() {
     if (type == 0xd) {
         v[0x3bb] = 0;
         if (*(int*)(FindPlayerWanted(-1) + 0x2c) == 0) {
-            float r = GetRandomNumberInRange_431(18.0f, 24.0f);
+            float r = RandomFloat(18.0f, 24.0f);
             *(unsigned short*)(v + 0x3b9) = 0x100;
             cruise = (unsigned char)(int)r;
         } else {
@@ -1180,26 +1180,26 @@ void GenerateOneRandomCar_431fb0() {
         v[0x42c] |= 1;
     } else if (type == 0x18) {
         v[0x3bb] = 0;
-        float r = GetRandomNumberInRange_431(14.0f, 18.0f);
+        float r = RandomFloat(14.0f, 18.0f);
         v[0x3b9] = 2;
         cruise = (unsigned char)(int)r;
         v[0x3ba] = Func_41d900();
         v[0x42c] |= 1;
     } else {
-        cruise = (unsigned char)(int)GetRandomNumberInRange_431(13.0f, 21.0f);
+        cruise = (unsigned char)(int)RandomFloat(13.0f, 21.0f);
         if (type == 3)
-            cruise = (unsigned char)(int)GetRandomNumberInRange_431(18.0f, 27.0f);
+            cruise = (unsigned char)(int)RandomFloat(18.0f, 27.0f);
         else if (type == 1)
-            cruise = (unsigned char)(int)GetRandomNumberInRange_431(10.0f, 15.0f);
+            cruise = (unsigned char)(int)RandomFloat(10.0f, 15.0f);
         char* cm = *(char**)(gModelInfos_431[*(short*)(v + 0x22)] + 0x14);
         if (*(float*)(cm + 0x10) - *(float*)(cm + 4) > 10.0 || type == 5)
             cruise = (unsigned char)((int)(cruise * 3) / 4);
         if (boat) {
             short m = *(short*)(v + 0x22);
             if (m == 0x1be || m == 0x1c4 || m == 0x1ed)
-                cruise = (unsigned char)(int)GetRandomNumberInRange_431(25.0f, 35.0f);
+                cruise = (unsigned char)(int)RandomFloat(25.0f, 35.0f);
             else
-                cruise = (unsigned char)(int)GetRandomNumberInRange_431(15.0f, 24.0f);
+                cruise = (unsigned char)(int)RandomFloat(15.0f, 24.0f);
         }
         *(unsigned short*)(v + 0x3ba) = 1;
         v[0x3b9] = 0;
@@ -1211,7 +1211,7 @@ void GenerateOneRandomCar_431fb0() {
     v[0x3b7] = lane;
     v[0x3b8] = lane;
     int chance;
-    if (IsPlayerInSpecialArea_431())
+    if (IsPlayerInSpecialArea())
         chance = 0x50;
     else {
         int vt = ((CVehicle_431*)v)->Func_70b040();
@@ -1249,7 +1249,7 @@ void GenerateOneRandomCar_431fb0() {
     short kk;
     do {
         kk = (short)(rand() % (na[0x18] & 0xf));
-        next = gPathCarLinks_9e7834[nodeA.area][*(short*)(na + 0x10) + kk];
+        next = gPathCarLinks[nodeA.area][*(short*)(na + 0x10) + kk];
     } while (next == *(unsigned short*)(v + 0x3a6));
     *(unsigned short*)(v + 0x3a4) = next;
     if (!gPathNodes_9e7294[next >> 10]) {
@@ -1490,7 +1490,7 @@ void GenerateOneRandomCar_431fb0() {
     WorldAdd_431(v);
     if (*(unsigned short*)(v + 0x22) == 0x213 || *(unsigned short*)(v + 0x22) == 0x214 || *(int*)(v + 0x594) == 10)
         cruise = cruise / 3;
-    if (IsPlayerInSpecialArea_431())
+    if (IsPlayerInSpecialArea())
         *(float*)(v + 0x4c0) = (float)(rand() % 1000);
     if (type == 0xd)
         gLastCopCar_9e0bf8 = gTimeInMs_431;
@@ -1514,10 +1514,10 @@ void GenerateOneRandomCar_431fb0() {
     }
     if (!boat && type != 0xd && !((CPed_431*)FindPlayerPed(-1))->Func_41cd20()
         && (g_9e0c77_431 || !(0.0f < g_9e0bfc)) && !gangZone && Func_42e0f0_431(v, type, *(unsigned*)&nodeA)) {
-        if (IsPlayerInSpecialArea_431())
-            g_9e0bfc = GetRandomNumberInRange_431(240.0f, 480.0f);
+        if (IsPlayerInSpecialArea())
+            g_9e0bfc = RandomFloat(240.0f, 480.0f);
         else
-            g_9e0bfc = GetRandomNumberInRange_431(600.0f, 1200.0f);
+            g_9e0bfc = RandomFloat(600.0f, 1200.0f);
     } else if (startMoving) {
         short mm = *(short*)(v + 0x22);
         if ((mm == 0x1cf || mm == 0x1cd || mm == 0x209 || mm == 0x20a || mm == 0x245 || mm == 0x24a) && !g_bffc14
@@ -1539,7 +1539,7 @@ void GenerateOneRandomCar_431fb0() {
             *(float*)(v + 0x44) = (float)(s.x * 0.019999999552965164);
             *(float*)(v + 0x48) = (float)(s.y * 0.019999999552965164);
             *(float*)(v + 0x4c) = (float)(0.019999999552965164 * s.z);
-            if ((IsPlayerInSpecialArea_431() || g_9e0c77_431) && *(char**)(v + 0x460))
+            if ((IsPlayerInSpecialArea() || g_9e0c77_431) && *(char**)(v + 0x460))
                 *(unsigned*)(*(char**)(v + 0x460) + 0x478) |= 0x800;
             v[0x42e] |= 8;
         }
@@ -1735,7 +1735,7 @@ bool Func_429140_434(char* vehicle) {
     short linkIndex = *(short*)(Node_42f(currentNode) + 0x10);
     for (short i = 0;; ++i) {
         if (gPathLinks_42f[area][linkIndex + i] == nextNode) {
-            nextLink = gPathCarLinks_42f[area][linkIndex + i];
+            nextLink = gPathCarLinks[area][linkIndex + i];
             break;
         }
     }
@@ -1898,9 +1898,9 @@ void GenerateRandomCars() {
     }
     if (Func_446840() || gCurrArea_436)
         return;
-    if (IsPlayerInSpecialArea_436() && g_9e0bfc > 480.0)
-        g_9e0bfc = GetRandomNumberInRange_436(240.0f, 480.0f);
-    g_9e0bfc = g_9e0bfc - (float)(gTimeStep_436 / 50.0);
+    if (IsPlayerInSpecialArea() && g_9e0bfc > 480.0)
+        g_9e0bfc = RandomFloat(240.0f, 480.0f);
+    g_9e0bfc = g_9e0bfc - (float)(gTimeStep / 50.0);
     if (gNumRandomCars_9e0bd4 < 0x2d) {
         if (!g_9e0c00) {
             GenerateOneRandomCar_431fb0();
@@ -2476,7 +2476,7 @@ char Func_4a3b60(char* v, char force); // 0x4a3b60
 char Func_4a38e0(char* v);             // 0x4a38e0
 void Func_41cf00_436(char* v);             // 0x41cf00
 extern unsigned gFrameCounter_436;         // 0xc0fd40
-extern float gTimeStep_4368;               // 0xc0fd50
+extern float gTimeStep;               // 0xc0fd50
 // every 4 frames the wanted speed (+0x3cc: 0 at lights / 0x4a38e0), then the cruise speed (+0x3c8) eases to
 // it (up 0.05, down 0.7 per time step; below 0.1 straight to 0)
 // 0x436c40
@@ -2491,12 +2491,12 @@ void Func_436c40(char* v) {
     float want = *(float*)(v + 0x3cc), cur = *(float*)(v + 0x3c8);
     if (cur <= want) {
         if (cur < want) {
-            float s = (float)(gTimeStep_4368 * 0.05000000074505806 + cur);
+            float s = (float)(gTimeStep * 0.05000000074505806 + cur);
             ((CAutoPilot_42f*)(v + 0x390))->ModifySpeed(s < want ? s : want);
         }
     } else if (cur != 0.0f) {
         if (0.10000000149011612 <= cur) {
-            float s = (float)(cur - gTimeStep_4368 * 0.699999988079071);
+            float s = (float)(cur - gTimeStep * 0.699999988079071);
             ((CAutoPilot_42f*)(v + 0x390))->ModifySpeed(want < s ? s : want);
         } else if (*(float*)(v + 0x3c8) != 0.0f)
             ((CAutoPilot_42f*)(v + 0x390))->ModifySpeed(0.0f);

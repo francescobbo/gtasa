@@ -120,7 +120,7 @@ int Func_515f90(int a0) {
 }
 
 CVector* CrossProduct_516(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
-extern float gTimeStep_516; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 // moves *cur towards target with the speed *speed, which itself approaches (target - *cur) * accel
 // at rate damp; angles (isAngle) take the short way round; steps capped at 10
 // 0x516050
@@ -135,9 +135,9 @@ void Func_516050(float target, float* cur, float* speed, float accel, float damp
     float targetSpeed = delta * accel;
     float d = targetSpeed - *speed;
     if (0.0f > d)
-        *speed -= (float)fabs(d) * damp * gTimeStep_516;
+        *speed -= (float)fabs(d) * damp * gTimeStep;
     else
-        *speed += (float)fabs(d) * damp * gTimeStep_516;
+        *speed += (float)fabs(d) * damp * gTimeStep;
     if (targetSpeed < 0.0f) {
         if (*speed < targetSpeed)
             *speed = targetSpeed;
@@ -145,7 +145,7 @@ void Func_516050(float target, float* cur, float* speed, float accel, float damp
         if (*speed > targetSpeed)
             *speed = targetSpeed;
     }
-    float step = gTimeStep_516;
+    float step = gTimeStep;
     if (step > 10.0)
         step = 10.0f;
     *cur += *speed * step;
@@ -279,14 +279,14 @@ void CClass_93f2d0::Func_516700(bool a) {
         *(int*)(GetPad(0) + 0x120) = gTimeMs;
 }
 
-extern float gTimeStep_5167; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 struct CUnk_5167b0 { void Func_5167b0(); }; // placeholder: class unknown
 // +0x94 counts the ms since pad 0's +0x120 stamp last changed (latched in +0x90)
 // 0x5167b0
 void CUnk_5167b0::Func_5167b0() {
     char* this_ = (char*)this;
     if (D(0x90) == *(int*)(GetPad(0) + 0x120)) {
-        D(0x94) += (int)(gTimeStep_5167 / 50.0 * 1000.0);
+        D(0x94) += (int)(gTimeStep / 50.0 * 1000.0);
         return;
     }
     D(0x90) = *(int*)(GetPad(0) + 0x120);

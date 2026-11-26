@@ -471,7 +471,7 @@ struct CColModel_4d0ef0 {
     ~CColModel_4d0ef0(); // 0x41a480
     char b[0x30];
 };
-void ColModelDelete_4d0ef0(void* p); // 0x41a9c0
+void ColModelDelete(void* p); // 0x41a9c0
 // the clump's, then the hit col model (+0x34)
 // 0x4d0ef0
 void CPedModelInfo::Vfunc8() {
@@ -479,7 +479,7 @@ void CPedModelInfo::Vfunc8() {
     CColModel_4d0ef0* c = *(CColModel_4d0ef0**)&field_34;
     if (c) {
         c->~CColModel_4d0ef0();
-        ColModelDelete_4d0ef0(c);
+        ColModelDelete(c);
     }
     field_34 = 0;
 }
@@ -633,7 +633,7 @@ CVehicleModelInfoSlot::~CVehicleModelInfoSlot() { vtbl = gVtbl_CBaseModelInfo_8a
 struct CColModel_4d0 {
     ~CColModel_4d0(); // 0x41a480
 };
-void ColModelDelete_41a9c0(void* p);              // 0x41a9c0: CColModel operator delete (pool)
+void ColModelDelete(void* p);              // 0x41a9c0: CColModel operator delete (pool)
 // frees the hit col model (+0x34)
 // 0x4d0490
 CPedModelInfoSlot::~CPedModelInfoSlot() {
@@ -641,7 +641,7 @@ CPedModelInfoSlot::~CPedModelInfoSlot() {
     CColModel_4d0* c = (CColModel_4d0*)SD(0x34);
     if (c) {
         c->~CColModel_4d0();
-        ColModelDelete_41a9c0(c);
+        ColModelDelete(c);
     }
     vtbl = gVtbl_CBaseModelInfo_8a5714;
 }
@@ -944,14 +944,14 @@ struct CColModel_4ce {
     ~CColModel_4ce(); // 0x41a480
     char b[0x30];
 };
-void ColModelDelete_4ce(void* p); // 0x41a9c0
+void ColModelDelete(void* p); // 0x41a9c0
 // frees the col model if this model info owns it (flag 0x80)
 // 0x4cec50
 void CModelInfoSlot_4cea20::DeleteCollision() {
     CColModel_4ce* c = *(CColModel_4ce**)((char*)this + 0x14);
     if (c && (*((unsigned char*)this + 0x12) & 0x80)) {
         c->~CColModel_4ce();
-        ColModelDelete_4ce(c);
+        ColModelDelete(c);
     }
     *(void**)((char*)this + 0x14) = 0;
 }
@@ -965,7 +965,7 @@ int CClumpModelInfo::Vfunc14() { return *(int*)((char*)this + 0x20); }
 
 void  RpSkinAtomicSetHAnimHierarchy(void* atomic, void* h);    // 0x7fbd30
 void* GetAnimHierarchyFromFrame(void* frame);                  // 0x761900
-void* GetFirstAtomic_4ceea0(void* clump); // 0x7616f0 (the atomic carrying the 2d effects)
+void* GetFirstAtomic_7616f0(void* clump); // 0x7616f0 (the atomic carrying the 2d effects)
 void  RpClumpDestroy(void* c);     // 0x77eb00
 void  RemoveAnimBlockRef(int i);   // 0x4de160
 struct CModelInfo_4ceea0 {
@@ -981,7 +981,7 @@ void CClumpModelInfo::Vfunc8() {
     void*& clump = *(void**)(self + 0x1c);
     if (!clump)
         return;
-    char* a = (char*)GetFirstAtomic_4ceea0(clump);
+    char* a = (char*)GetFirstAtomic_7616f0(clump);
     if (a) {
         int* fx = *(int**)(g_cc60d0_4ceea0 + *(int*)(a + 0x18));
         *(unsigned char*)(self + 0xd) -= fx ? *fx : 0;
@@ -1006,7 +1006,7 @@ void* SetAtomicHierarchyCB_4cef30(char* atomic, void* h) {
     return atomic;
 }
 
-void* Get2dEffectAtomic_4cef(void* clump);                          // 0x7616f0
+void* GetFirstAtomic_7616f0(void* clump);                          // 0x7616f0
 void* GetFirstAtomic_4cef(void* clump);                             // 0x761690
 void* GetAnimHierarchyFromClump_4cef(void* clump);                  // 0x761960
 void* RpSkinGeometryGetSkin(void* geo);                        // 0x7fbd60
@@ -1025,12 +1025,12 @@ void CClumpModelInfo::Vfunc16(int clumpArg) {
     char* self = (char*)this;
     void*& clump = *(void**)(self + 0x1c);
     char* a;
-    if (clump && (a = (char*)Get2dEffectAtomic_4cef(clump)) != 0) {
+    if (clump && (a = (char*)GetFirstAtomic_7616f0(clump)) != 0) {
         int* fx = *(int**)(g_cc60d0_4ce + *(int*)(a + 0x18));
         self[0xd] -= fx ? (char)*fx : 0;
     }
     clump = (void*)clumpArg;
-    if (clumpArg && (a = (char*)Get2dEffectAtomic_4cef((void*)clumpArg)) != 0) {
+    if (clumpArg && (a = (char*)GetFirstAtomic_7616f0((void*)clumpArg)) != 0) {
         int* fx = *(int**)(g_cc60d0_4ce + *(int*)(a + 0x18));
         self[0xd] += fx ? (char)*fx : 0;
     }

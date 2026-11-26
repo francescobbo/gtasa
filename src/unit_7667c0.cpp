@@ -85,10 +85,10 @@ extern float g_d14044; // 0xd14044
 extern float g_d14048; // 0xd14048
 extern float g_d1404c; // 0xd1404c
 void AtomicDefaultRenderCB(); // 0x77d9b0 (RenderWare)
-extern int gAtomicIdOffset_94d87c; // 0x94d87c: plugin offset of the model id in an atomic
+extern int gPlugin_94d87c; // 0x94d87c: plugin offset of the model id in an atomic
 // 0x7668b0
 void SetAtomicModelId(char* atomic, short id) {
-    *(short*)(atomic + gAtomicIdOffset_94d87c) = id;
+    *(short*)(atomic + gPlugin_94d87c) = id;
 }
 
 extern void* gModelInfos[]; // 0xb12818
@@ -105,12 +105,12 @@ void* GetAtomicModelInfo(char* atomic) {
 // sets atomic flags
 // 0x766920
 void SetUpgradeAtomicFlags(char* atomic, short flags) {
-    *(short*)(atomic + gAtomicIdOffset_94d87c + 2) = flags;
+    *(short*)(atomic + gPlugin_94d87c + 2) = flags;
 }
 
 // 0x766940
 void AddUpgradeAtomicFlags(char* atomic, unsigned short flag) { *(unsigned short*)(gPlugin_94d87c + atomic + 2) |= flag; }
-extern float gLodMultiplier_766;  // 0xbfc538
+extern float g_bfc538;  // 0xbfc538
 extern float gStreamRange;    // 0xc077a4
 extern float gEvictBigScale;       // 0x940134 (distance scale for entities with flag 0x100 at +0x1c)
 // the alpha an entity of model mi fades to at camera distance dist: full up to its draw distance
@@ -118,7 +118,7 @@ extern float gEvictBigScale;       // 0x940134 (distance scale for entities with
 // 0x766bb0
 int GetObjectFadeAlpha_766bb0(char* mi, char* e, float dist) {
     float fade = 20.0f;
-    float lod = gLodMultiplier_766 * *(float*)(mi + 0x18);
+    float lod = g_bfc538 * *(float*)(mi + 0x18);
     float r = *(float*)(*(char**)(mi + 0x14) + 0x24) + gStreamRange;
     float d = r > lod ? lod : r;
     if (!*(void**)(e + 0x30)) {
@@ -158,12 +158,12 @@ unsigned GetAtomicFlags(char* atomic) { return *(unsigned short*)(gPlugin_94d87c
 // the visibility-plugin flags word of an atomic (after its model id)
 // 0x766a20
 void SetAtomicFlags(char* atomic, short flags) {
-    *(short*)(atomic + gAtomicIdOffset_94d87c + 2) = flags;
+    *(short*)(atomic + gPlugin_94d87c + 2) = flags;
 }
 
 // 0x766a40
 unsigned short Func_766a40(void* atomic) {
-    return *(unsigned short*)((char*)atomic + gAtomicIdOffset_94d87c + 2);
+    return *(unsigned short*)((char*)atomic + gPlugin_94d87c + 2);
 }
 extern char* gRwEngineInstance_766; // 0xd23664
 

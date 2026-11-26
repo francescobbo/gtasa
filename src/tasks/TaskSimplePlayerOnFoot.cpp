@@ -88,7 +88,7 @@ bool Func_6c0940(CPed* ped);                               // 0x6c0940
 extern float g_bfc598;  // 0xbfc598 camera orientation
 extern float gTimeStep;  // 0xc0fd50 time step
 extern float g_8a1dcc;  // 0x8a1dcc
-extern unsigned char g_bfc4a1; // 0xbfc4a1 the active camera
+extern unsigned char gActiveCam; // 0xbfc4a1 the active camera
 extern char g_bfc5c8[]; // 0xbfc5c8 camera mode (short), 0x238 per camera
 // anim blocks (0x20 each from 0xbd4b90): +0x10 loaded, +0x14 first anim, +0x18 count
 struct CAnimBlock_6b3 {
@@ -291,7 +291,7 @@ extern char g_bfc468; // 0xbfc468
 extern unsigned g_c0fd40_6b26; // 0xc0fd40
 extern unsigned g_c0fd74_6b26; // 0xc0fd74
 extern char g_949286; // 0x949286
-extern unsigned char g_bfc4a1_6b26; // 0xbfc4a1 the active camera
+extern unsigned char gActiveCam; // 0xbfc4a1 the active camera
 extern char g_bfc5c8_6b26[]; // 0xbfc5c8 the cameras (0x238 each): mode (short), +0x184 / +0x188 a direction
 extern float g_94d9b8; // 0x94d9b8
 struct CAnimGroup_6b26 { char* entry; char pad[0x10]; }; // 0x14; entry +0x10: loaded
@@ -542,7 +542,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
         break;
     }
     case 4:
-        if (*(short*)(g_bfc5c8_6b26 + g_bfc4a1_6b26 * 0x238) == 0x2e
+        if (*(short*)(g_bfc5c8_6b26 + gActiveCam * 0x238) == 0x2e
             && g_c0fd74_6b26 > (unsigned)ped->m_weapons[ped->m_currentWeaponSlot].field_10) {
             CVector v;
             v.x = 0.0f;
@@ -709,7 +709,7 @@ tail:
             intel->Func_61d310()->Func_63db60(ped, (CEntity*)ped->field_71c, 7);
         else
             intel->Func_61d310()->Func_63dbc0();
-        char* cam = g_bfc5c8_6b26 + g_bfc4a1_6b26 * 0x238;
+        char* cam = g_bfc5c8_6b26 + gActiveCam * 0x238;
         if (!((info->flags >> 1) & 1) && *(short*)cam == 4)
             ped->field_55c = (float)atan2(-*(float*)(cam + 0x184), *(float*)(cam + 0x188));
         if (ped->field_71c || (ped->m_playerData[0x34] & 8))
@@ -888,7 +888,7 @@ weapon:
     }
     if (!(ped->field_46c & 0x200) && !((Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)
         && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->field_fc) {
-        unsigned short mode = *(unsigned short*)(g_bfc5c8 + g_bfc4a1 * 0x238);
+        unsigned short mode = *(unsigned short*)(g_bfc5c8 + gActiveCam * 0x238);
         if (mode != 7 && mode != 8 && mode != 0x33 && mode != 0x22 && mode != 0x2d && mode != 0x2e) {
             ((CPlayerPedView_6b5*)ped)->Func_626880();
             CTaskManagerView_6b5* tm = (CTaskManagerView_6b5*)((char*)ped->m_intelligence + 4);

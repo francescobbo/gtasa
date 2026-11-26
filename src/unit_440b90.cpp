@@ -279,13 +279,13 @@ void LinkEntryExits() {
     }
 }
 
-extern int gNumEntryExitStack_9e22a0;     // 0x9e22a0
+extern int g_9e22a0;     // 0x9e22a0
 extern char* gEntryExitStack_9e2200[];    // 0x9e2200
 // undoes the stacked entry exits' offsets on pos (newest first): +centre of the entrance rect and its z,
 // - the exit position (+0x20) of the linked one (+0x38, or itself) when it is enabled (+0x32)
 // 0x441c00
 void TransformEntryExitPosition(CVector* pos) {
-    for (int i = gNumEntryExitStack_9e22a0; i;) {
+    for (int i = g_9e22a0; i;) {
         char* e = gEntryExitStack_9e2200[--i];
         float* f = (float*)e;
         char* l = *(char**)(e + 0x38) ? *(char**)(e + 0x38) : e;
@@ -377,10 +377,10 @@ struct CEntryExitPool_442 {
 };
 extern CQuadTreeNode_442*  gEntryExitTree_9e22a8; // 0x9e22a8
 extern CEntryExitPool_442* gEntryExitPool_9e22b0; // 0x9e22b0
-extern int  g_9e22a4_442; // 0x9e22a4
+extern int  g_9e22a4; // 0x9e22a4
 extern char g_9e2212; // 0x9e2212
-extern int  g_9e22a0_442; // 0x9e22a0
-extern char g_9e2210_442; // 0x9e2210
+extern int  g_9e22a0; // 0x9e22a0
+extern char g_9e2210; // 0x9e2210
 // pool New (see include/Pool.h)
 // 0x442320
 char* CEntryExitPool_441::New() {
@@ -410,10 +410,10 @@ void Func_4423b0() {
     if (n)
         n->CQuadTreeNode_442::CQuadTreeNode_442(r, 4);
     gEntryExitTree_9e22a8 = n;
-    g_9e22a4_442 = 0;
+    g_9e22a4 = 0;
     g_9e2212 = 0;
-    g_9e22a0_442 = 0;
-    g_9e2210_442 = 0;
+    g_9e22a0 = 0;
+    g_9e2210 = 0;
     CEntryExitPool_442* p = new CEntryExitPool_442;
     if (p) {
         p->objects = new char[400 * 0x3c];
@@ -461,7 +461,7 @@ struct CQuadTreeNode_4426 {
     void AddItem(void* item, const CRect_4426& r); // 0x5688b0
 };
 extern CQuadTreeNode_4426* gEntryExitTree_4426; // 0x9e22a8
-extern char gEntryExitsFlag_9e2210;            // 0x9e2210
+extern char g_9e2210;            // 0x9e2210
 // 0x4425a0
 void SetEntryExitFlag4000ByName(const char* name, char on) { SetEntryExitFlagByName(name, 0x4000, on); }
 
@@ -483,7 +483,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
         c2 = 0;
         c3 = 0;
     }
-    if (gEntryExitsFlag_9e2210 || !special)
+    if (g_9e2210 || !special)
         f |= 0x4000;
     float hw = w * 0.5f, hh = h * 0.5f;
     e[0x32] = area;

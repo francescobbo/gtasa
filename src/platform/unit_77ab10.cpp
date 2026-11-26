@@ -357,8 +357,8 @@ HRESULT InitPads() {
 }
 
 int SendKeyboardEvent(int msg, void* arg); // 0x6373c0
-extern int g_d18ac8;                       // 0xd18ac8
-extern int g_d18ac8_77b; // 0xd18ac8: 1 = shift reported as one key
+extern int gOsType;                       // 0xd18ac8
+extern int gOsType; // 0xd18ac8: 1 = shift reported as one key
 // Windows virtual key (+ lParam extended bit) to the engine's key code (0x420 = none)
 // 0x77b850
 bool Func_77b850(long* key, long lParam, unsigned vk) {
@@ -373,7 +373,7 @@ bool Func_77b850(long* key, long lParam, unsigned vk) {
     case VK_TAB: *key = 0x413; return true;
     case VK_RETURN: *key = ext ? 0x40f : 0x415; return true;
     case VK_SHIFT:
-        if (g_d18ac8_77b == 1) {
+        if (gOsType == 1) {
             *key = 0x418;
             return true;
         }
@@ -423,7 +423,7 @@ bool Func_77b850(long* key, long lParam, unsigned vk) {
 // left/right shift down (0x1c) and up (0x1d) events; *key is the key code (0x416/0x417, 0x420 none)
 // 0x77bd20
 void Func_77bd20(LPARAM* key, int down) {
-    if (g_d18ac8 == 1)
+    if (gOsType == 1)
         return;
     *key = 0x420;
     if (GetKeyState(VK_LSHIFT) & 0x8000)

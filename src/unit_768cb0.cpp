@@ -50,7 +50,7 @@ struct CColPoint_768 {
     unsigned char surfaceA, pieceA, lightingA, surfaceB, pieceB, lightingB; char pad_26[2]; float depth;
 };
 extern unsigned gTimeMs_768;           // 0xc0fd74
-extern float gTimeStep_768;            // 0xc0fd50
+extern float gTimeStep;            // 0xc0fd50
 extern char* gIgnoreEntity_c100b0;     // 0xc100b0
 extern char g_c100b7;           // 0xc100b7
 extern char g_c100b8;           // 0xc100b8
@@ -104,7 +104,7 @@ void UpdateBullets_768e40() {
         if (r->endTime < (float)gTimeMs_768)
             r->active = 0;
         CVector from = r->pos;
-        float k = (float)(gTimeStep_768 * 0.5);
+        float k = (float)(gTimeStep * 0.5);
         CVector to;
         to.x = k * r->speed.x + r->pos.x;
         to.y = r->pos.y + r->speed.y * k;
@@ -380,7 +380,7 @@ typedef char CFxRec100_76d_size_check[sizeof(CFxRec100_76d) == 0x2c ? 1 : -1];
 extern CFxRec100_76d gFxRecs100_d150f8[100]; // 0xd150f8
 CWeaponInfo* GetWeaponInfo_76d(int type, char skill); // 0x7771e0
 extern unsigned gTimeMs_76d;        // 0xc0fd74
-extern float gTimeStep_76d;         // 0xc0fd50
+extern float gTimeStep;         // 0xc0fd50
 extern unsigned gFrameCounter;  // 0xc0fd40
 struct CPedShot_76d { bool Func_5ff670(); int Func_5fb010(CVector* dir); }; // 0x5ff670, 0x5fb010
 struct CFireMgr_76d {
@@ -431,7 +431,7 @@ void UpdateExplosions_76a6d0() {
             continue;
         }
         float x = e->pos.x, y = e->pos.y, z = e->pos.z;
-        e->radius = e->expansion * gTimeStep_76d + e->radius;
+        e->radius = e->expansion * gTimeStep + e->radius;
         int left = (int)(e->endTime - (float)gTimeMs_76d);
         CVector zero;
         zero.x = 0.0f;
@@ -489,7 +489,7 @@ void UpdateExplosions_76a6d0() {
             e->active++;
         else
             e->active = 0;
-        e->fuelTime += (int)(__int64)(gTimeStep_76d / 50.0 * 1000.0);
+        e->fuelTime += (int)(__int64)(gTimeStep / 50.0 * 1000.0);
         int t = e->type;
         if ((t == 4 || t == 5 || t == 6 || t == 7) && e->fuelTime <= 200) {
             for (int k = 0; k < 3; k++) {
@@ -588,9 +588,9 @@ void UpdateProjectiles_76bc90() {
             CFxPrtMult_76b prt;
             prt.Init(0.3f, 0.3f, 0.3f, 0.3f, 0.5f, 1.0f, 0.08f);
             CVector step;
-            step.x = gTimeStep_76d * mv[0];
-            step.y = mv[1] * gTimeStep_76d;
-            step.z = gTimeStep_76d * mv[2];
+            step.x = gTimeStep * mv[0];
+            step.y = mv[1] * gTimeStep;
+            step.z = gTimeStep * mv[2];
             int n = (int)sqrtf(step.z * step.z + step.x * step.x + step.y * step.y);
             if (n < 1)
                 n = 1;
@@ -638,7 +638,7 @@ void UpdateProjectiles_76bc90() {
         t = r->type;
         if (t == 0x13) {
             float* m = *(float**)(obj + 0x14);
-            float k = (float)(gTimeStep_76d * 0.00800000037997961);
+            float k = (float)(gTimeStep * 0.00800000037997961);
             mv[0] = k * m[4] + mv[0];
             mv[1] = mv[1] + m[5] * k;
             mv[2] = mv[2] + k * m[6];
@@ -752,12 +752,12 @@ void UpdateProjectiles_76bc90() {
                     turn = (float)(turn * 1.2);
                 if (lockedVeh) {
                     turn = 0.15f;
-                    damp = (float)pow(gHeatSeekDamp_94d988, gTimeStep_76d);
+                    damp = (float)pow(gHeatSeekDamp_94d988, gTimeStep);
                 }
                 mv[0] = damp * mv[0];
                 mv[1] = mv[1] * damp;
                 mv[2] = damp * mv[2];
-                float k = turn * gTimeStep_76d;
+                float k = turn * gTimeStep;
                 mv[0] = k * to.x + mv[0];
                 mv[1] = mv[1] + to.y * k;
                 mv[2] = mv[2] + k * to.z;
@@ -815,13 +815,13 @@ void Func_76d130() {
         unsigned flags = *(unsigned*)((char*)info + 0x18);
         if (r->endTime < (float)gTimeMs_76d)
             r->active = 0;
-        float ts = gTimeStep_76d;
+        float ts = gTimeStep;
         if (flags & 0x10000) {
             float k = (float)pow(0.9599999785423279, (double)ts);
             r->vel.x = k * r->vel.x;
             r->vel.y = r->vel.y * k;
             r->vel.z = k * r->vel.z;
-            ts = gTimeStep_76d;
+            ts = gTimeStep;
         }
         if (flags & 0x80000)
             r->radius = (float)(0.07500000298023224 * ts + r->radius);

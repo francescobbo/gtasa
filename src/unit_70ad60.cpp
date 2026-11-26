@@ -17,7 +17,7 @@
 #include "Fx.h"
 #include "Unk_56061a.h"
 struct CEntityCol_70a { float* GetColModel(); }; // 0x545010 (bounding box min +0, max +0xc)
-extern float gTimeStep_70a; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 // collision sub-steps for this frame from the distance moved (bike type 9 finer); *a0 when even the
 // widest axis moves less than its size, *a1 when between 1 and 2 sizes
 // 0x70ad60
@@ -27,7 +27,7 @@ unsigned char CVehicle::Vfunc16(int a0, int a1) {
     if (v[0x40] & 4)
         return 1;
     float* sp = m_moveSpeed;
-    float s2 = gTimeStep_70a * gTimeStep_70a * (sp[2] * sp[2] + sp[0] * sp[0] + sp[1] * sp[1]);
+    float s2 = gTimeStep * gTimeStep * (sp[2] * sp[2] + sp[0] * sp[0] + sp[1] * sp[1]);
     if (!(0.16f <= s2))
         return n;
     float d = sqrtf(s2);
@@ -42,11 +42,11 @@ unsigned char CVehicle::Vfunc16(int a0, int a1) {
         n = (unsigned char)ceil(d / 0.30000001192092896);
     float* box = ((CEntityCol_70a*)this)->GetColModel();
     float* m = *(float**)(v + 0x14);
-    float f = gTimeStep_70a * fabsf(m[6] * sp[2] + m[4] * sp[0] + m[5] * sp[1]) / (box[4] - box[1]);
-    float g = fabsf(m[2] * sp[2] + sp[0] * m[0] + m[1] * sp[1]) * gTimeStep_70a / (box[3] - box[0]);
+    float f = gTimeStep * fabsf(m[6] * sp[2] + m[4] * sp[0] + m[5] * sp[1]) / (box[4] - box[1]);
+    float g = fabsf(m[2] * sp[2] + sp[0] * m[0] + m[1] * sp[1]) * gTimeStep / (box[3] - box[0]);
     if (f <= g)
         f = g;
-    g = fabsf(m[10] * sp[2] + sp[0] * m[8] + m[9] * sp[1]) * gTimeStep_70a / (box[5] - box[2]);
+    g = fabsf(m[10] * sp[2] + sp[0] * m[8] + m[9] * sp[1]) * gTimeStep / (box[5] - box[2]);
     if (f <= g)
         f = g;
     if (*(int*)(v + 0x590) == 9)
@@ -82,7 +82,7 @@ int CVehicle_70b::Func_70b040() {
     return 0;
 }
 
-extern float gTimeStep_70b; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 
 struct CVehicleModelInfo_70b { char* Func_4d2c60(); void Func_4d2c70(const char* name); }; // 0x4d2c60, 0x4d2c70
 char* CreatePlateTexture(const char* text, char type); // 0x732c10
@@ -163,7 +163,7 @@ void CVehicle_70b3::Func_70b320() {
     unsigned short t = *(unsigned short*)(v + 0x4de);
     if (t == 0)
         return;
-    unsigned d = (unsigned)(gTimeStep_70b * 16.66666603088379);
+    unsigned d = (unsigned)(gTimeStep * 16.66666603088379);
     if (t > d)
         *(unsigned short*)(v + 0x4de) = (unsigned short)(t - d);
     else
@@ -470,7 +470,7 @@ void CVehicle_70b3::Func_70c310() {
     unsigned short t = *(unsigned short*)(v + 0x45c);
     if (t == 0 || t == 0xffff)
         return;
-    float d = (float)(gTimeStep_70b / 50.0 * 1000.0);
+    float d = (float)(gTimeStep / 50.0 * 1000.0);
     if (t < (unsigned)d) {
         *(int*)(v + 0x514) = 0;
         *(unsigned short*)(v + 0x45c) = 0;
@@ -684,7 +684,7 @@ bool CVehicle::Vfunc57(int ignoreMoveSpeed) {
     return !(turnSpeedSquared > (double)0.0004f);
 }
 
-extern float gTimeStep_70c; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 extern unsigned gTimeMs_70c; // 0xc0fd74
 
 // true while the vehicle moves too fast (2d speed) to be got into / out of by ped (a bike, type 9:
@@ -713,13 +713,13 @@ bool CVehicle::Vfunc58(int a0) {
     for (int i = 0; i < 3; ++i)
         field_50[i] = (float)(field_50[i] * (double)0.9f);
     float speed3d = move[1] * move[1] + move[0] * move[0] + move[2] * move[2];
-    float brake = (float)(gTimeStep_70c * (double)0.008f);
+    float brake = (float)(gTimeStep * (double)0.008f);
     if (brake * brake < speed3d * (double)0.01f) {
         for (int i = 0; i < 3; ++i)
             move[i] = (float)(move[i] * (double)0.9f);
         return false;
     }
-    float scale = (float)(1.0 - gTimeStep_70c * (double)0.016f / sqrtf(speed3d));
+    float scale = (float)(1.0 - gTimeStep * (double)0.016f / sqrtf(speed3d));
     if (scale < 0.0)
         scale = 0.0f;
     for (int i = 0; i < 3; ++i)
@@ -1214,9 +1214,9 @@ extern unsigned char gClockHours; // 0xbfd4c7
 extern unsigned char gClockMinutes; // 0xbfd4c6
 extern double gVehicleLightsWeatherScale_70f; // 0x8bb368
 extern float gWeatherA; // 0xd0d050
-extern float gVehicleLightsWetRoads_70f; // 0xd0d058
+extern float g_d0d058; // 0xd0d058
 extern char g_c98fcc; // 0xc98fcc
-bool Func_7608d0_70f(); // 0x7608d0
+bool WheelEffectsInterior(); // 0x7608d0
 
 // 0x70f900
 bool CVehicle_70f7::Func_70f900() {
@@ -1228,9 +1228,9 @@ bool CVehicle_70f7::Func_70f900() {
         gClockHours < 6 ||
         (gClockHours < 7 && gClockMinutes < (seed & 63)) ||
         seed / gVehicleLightsWeatherScale_70f < gWeatherA ||
-        seed / gVehicleLightsWeatherScale_70f < gVehicleLightsWetRoads_70f)
+        seed / gVehicleLightsWeatherScale_70f < g_d0d058)
         lights = true;
-    if (*(float*)(vehicle + 0x12c) < (double)0.05f && Func_7608d0_70f())
+    if (*(float*)(vehicle + 0x12c) < (double)0.05f && WheelEffectsInterior())
         lights = true;
     if (!lights)
         return false;
@@ -1573,7 +1573,7 @@ extern char gVehicleTxdStreamingStatus_710[][0x14]; // 0x9be330
 extern char* gRwEngineInstance; // 0xd23664
 extern void* g_bc5bb8; // 0xbc5bb8
 void AddTxdRef(int slot); // 0x766060
-void RemoveVehicleTxdRef_710(int slot); // 0x766090
+void RemoveTxdRef_766090(int slot); // 0x766090
 void* GetFirstTexture(void* dictionary); // 0x7617b0
 void RequestVehicleModel_710(int model, int flags); // 0x408b00
 void SetupEditableMaterials_710(CVehicle* vehicle); // 0x4d2fe0
@@ -1595,7 +1595,7 @@ void CVehicleRenderSetup_710::Func_710560() {
     } else if (gVehicleTxdStreamingStatus_710[pendingTxd][0] == 1) {
         if (texture) {
             texture = 0;
-            RemoveVehicleTxdRef_710(currentTxd);
+            RemoveTxdRef_766090(currentTxd);
         }
         currentTxd = pendingTxd;
         pendingTxd = -1;
@@ -1797,7 +1797,7 @@ void CVehicle_710d::Func_710d00(CVector* fwd, CVector* right, CVector* speed, CV
         g_cb945a_710 = 1;
         g_cb9459_710 = 0;
     }
-    adhesion = gTimeStep_70b * adhesion;
+    adhesion = gTimeStep * adhesion;
     if (*state != 0) {
         g_cb9458_710 = 1;
         adhesion = *(float*)(handling + 0xa4) * adhesion;
@@ -1991,7 +1991,7 @@ void CVehicleBikeWheel_711::Func_711490(CVector* fwd, CVector* right, CVector* s
     if (*state != 0)
         gBikeWheelSkidding_711 = 1;
     *state = 0;
-    adhesion = gTimeStep_70b * adhesion;
+    adhesion = gTimeStep * adhesion;
     if (gBikeWheelSkidding_711)
         adhesion *= *(const float*)(handling + 0xa4);
 
@@ -2203,14 +2203,14 @@ bool CVehicleSC_7196::Func_719630() {
 
 extern CUnk_56061a gSurfaceInfos; // 0xc0c750
 extern float g_d0d074; // 0xd0d074
-extern float gWheelWetRoads_70c; // 0xd0d058
+extern float g_d0d058; // 0xd0d058
 extern unsigned gFrameCounter; // 0xc0fd40
 extern CPlaceable gWheelEffectsCamera_718; // 0xbfc448
 CVehicle* FindWheelEffectsPlayerVehicle_718(int player, bool remote); // 0x560da0
 CPed* FindWheelEffectsPlayer_718(int player); // 0x560ee0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 float RandomFloat(float lo, float hi); // 0x41cc40
-bool WheelEffectsInterior_70c(); // 0x7608d0
+bool WheelEffectsInterior(); // 0x7608d0
 void RegisterWheelSkidmark_718(void* key, CVector* point, float dirX, float dirY, int state, char* flags,
                                float size); // 0x74cd20
 
@@ -2380,17 +2380,17 @@ void CVehicleWheelEffects_718::UpdateDirt(void* point) {
     unsigned char surface = ((unsigned char*)point)[0x23];
     if (gSurfaceInfos.Func_576eb0(surface) || g_d0d074 >= (double)0.2f) {
         if (dirt > 1.0f)
-            dirt = (float)(dirt - gTimeStep_70a * (double)0.01f);
+            dirt = (float)(dirt - gTimeStep * (double)0.01f);
         return;
     }
     CVector& speed = *(CVector*)(vehicle + 0x44);
     if (gSurfaceInfos.Func_577070(surface)) {
         if (speed.Magnitude2D() > (double)0.06f) {
-            double increased = dirt + gTimeStep_70a * (double)0.003f;
+            double increased = dirt + gTimeStep * (double)0.003f;
             dirt = (float)(increased > 15.0 ? 15.0 : increased);
         }
     } else if (gSurfaceInfos.Func_577090(surface) && speed.Magnitude2D() > 0.04f && dirt > 4.0f) {
-        double decreased = dirt - gTimeStep_70a * (double)0.02f;
+        double decreased = dirt - gTimeStep * (double)0.02f;
         dirt = (float)(decreased < 4.0 ? 4.0 : decreased);
     }
 }
@@ -2420,17 +2420,17 @@ int CVehicleWheelEffects_718::AddSurfaceParticles(void* point, bool slow, bool f
         return 0;
     }
     if (gSurfaceInfos.Func_577110(surface)) {
-        if (!(gWheelWetRoads_70c > 0.0f && RandomFloat(0.0f, 1.01f) > 0.5f))
+        if (!(g_d0d058 > 0.0f && RandomFloat(0.0f, 1.01f) > 0.5f))
             gFx.Func_4a71a0(vehicle, position, force, brightness);
         return 0;
     }
     if (gSurfaceInfos.Func_577130(surface)) {
-        if (!(gWheelWetRoads_70c > 0.0f && RandomFloat(0.0f, 1.01f) > 0.5f))
+        if (!(g_d0d058 > 0.0f && RandomFloat(0.0f, 1.01f) > 0.5f))
             gFx.Func_4a6dd0(vehicle, position, force, brightness);
         return 0;
     }
-    if (gSurfaceInfos.Func_577150(surface) && gWheelWetRoads_70c > (double)0.4f &&
-        !WheelEffectsInterior_70c()) {
+    if (gSurfaceInfos.Func_577150(surface) && g_d0d058 > (double)0.4f &&
+        !WheelEffectsInterior()) {
         gFx.AddWater(vehicle, position, force, false, brightness);
         return 0;
     }
@@ -2524,7 +2524,7 @@ int CVehicleWheelEffects_718::Update(int surface, int damage, float contact, flo
                 int count = (int)(velocity.Magnitude() * particlesPerSpeed);
                 if (count < 1)
                     count = 1;
-                CVector travel = gTimeStep_70a * velocity;
+                CVector travel = gTimeStep * velocity;
                 CVector dustVelocity = {0.0f, 0.0f, 0.5f};
                 for (int i = 0; i < count; ++i) {
                     mult.red = mult.green = (float)(0.9f * RandomFloat(0.5f, 1.0f));
@@ -2557,7 +2557,7 @@ float GetStatValue(int stat);                                         // 0x56f54
 struct CPedD_719 { bool Func_5fb9a0(); };                                 // 0x5fb9a0
 extern int gDriveAnimSets_94ba54[][4];  // 0x94ba54 (sets of 4 anim ids, 0x10 each)
 extern char g_cb9470[][0x94]; // 0xcb9470 (+0 flags; indexed by handling +0xde)
-extern unsigned char gActiveCam_719;    // 0xbfc4a1
+extern unsigned char gActiveCam;    // 0xbfc4a1
 extern char gCams_bfc5bc[][0x238];         // 0xbfc5bc (+0xc mode, +0x28 int)
 // 0x719710
 void CVehicle::Vfunc46(int a0, int a1) {
@@ -2604,7 +2604,7 @@ void CVehicle::Vfunc46(int a0, int a1) {
     }
     if (1.0f > *(float*)(a0n + 0x18))
         return;
-    char* cam = gCams_bfc5bc[gActiveCam_719];
+    char* cam = gCams_bfc5bc[gActiveCam];
     if (a3n && *(short*)(cam + 0xc) == 0x10 && *(int*)(cam + 0x28) == 1)
         *(float*)(a3n + 0x1c) = -1000.0f;
     char* look = GetAssociation(*(void**)(ped + 0x18), 0x4a);
@@ -2683,7 +2683,7 @@ extern ObjectPool<CVehicleSlot_71c>* gVehiclePool; // 0xc018ac
 
 // ---- CVehicle dtor (callees by address, layout by offset)
 void RecordVehicleDeleted(CVehicle* v);             // 0x4633e0
-void Func_766090_71c(int slot);                // 0x766090
+void RemoveTxdRef_766090(int slot);                // 0x766090
 struct CEntityDel_71c { void Func_543910(); }; // 0x543910
 void ClearBlip(int type, int handle);    // 0x5a52d0
 struct CFire_71c { void Func_549220(); };      // 0x549220
@@ -2709,7 +2709,7 @@ CVehicle::~CVehicle() {
     *(short*)(v + 0x45c) = 0;
     if (*(short*)(v + 0x598) != -1) {
         *(int*)(v + 0x59c) = 0;
-        Func_766090_71c(*(short*)(v + 0x598));
+        RemoveTxdRef_766090(*(short*)(v + 0x598));
         *(short*)(v + 0x598) = -1;
         *(short*)(v + 0x59a) = -1;
     }
@@ -2965,7 +2965,7 @@ struct CVehicleRenderLights_71b {
 
 extern char* gLampModelInfo_71ad[]; // 0xb12818
 extern CPlaceable gLampCamera_71ad; // 0xbfc448
-extern unsigned char gLampCameraIndex_71ad; // 0xbfc4a1
+extern unsigned char gActiveCam; // 0xbfc4a1
 extern char gCams[][0x238]; // 0xbfc5c8
 extern float g_bfc538; // 0xbfc538
 extern float gHeadlampCoronaScale_71ad; // 0x94bbe4
@@ -2983,7 +2983,7 @@ static CVector LampOffset_71ad(CVehicle* vehicle, int index, bool rear) {
 }
 
 static bool LampVisibleFromCamera_71ad(CVehicle* vehicle) {
-    return *(short*)gCams[gLampCameraIndex_71ad] != 0x10
+    return *(short*)gCams[gActiveCam] != 0x10
         || FindLampPlayerVehicle_71ad(-1, false) != vehicle;
 }
 
@@ -3308,13 +3308,13 @@ void CVehicleRenderLights_71b::Func_71be90(CMatrix* matrix, unsigned mode) {
     if (vehicle->m_modelIndex == 0x1dd && status != 5 && (flags & 0x10)) {
         float& opening = *(float*)(v + 0x958);
         if ((flags & 0x40) || force || ((CVehicleLightPopup_71b*)this)->Func_5005e0()) {
-            opening = (float)(opening + gTimeStep_70a * (double)0.01f);
+            opening = (float)(opening + gTimeStep * (double)0.01f);
             if (opening > (double)0.69813174f)
                 opening = 0.69813174f;
             if (opening < 0.69813174f)
                 return;
         } else if (opening > 0.0f) {
-            opening = (float)(opening - gTimeStep_70a * (double)0.01f);
+            opening = (float)(opening - gTimeStep * (double)0.01f);
             if (opening < 0.0f)
                 opening = 0.0f;
         }

@@ -110,15 +110,15 @@ extern int  g_9e3ab4_44a; // 0x9e3ab4
 extern int  g_9e3aac_44a; // 0x9e3aac
 extern int  g_9e3ab0_44a; // 0x9e3ab0
 extern char g_9e3a98_44a; // 0x9e3a98
-extern char g_9e3a77_44a; // 0x9e3a77
+extern char gNoBombCharge; // 0x9e3a77
 extern int  g_9e3a94_44a; // 0x9e3a94
 extern int  g_9e3a90_44a; // 0x9e3a90
 extern int  g_9e3a8c_44a; // 0x9e3a8c
 extern int  g_9e3a7c_44a[4]; // 0x9e3a7c
 extern int  g_9e3a78_44a; // 0x9e3a78
 extern int  g_9e3a70_44a; // 0x9e3a70
-extern int  g_9e3a6c_44a; // 0x9e3a6c
-extern char g_9e3a75_44a; // 0x9e3a75
+extern int  gLastResprayGarage; // 0x9e3a6c
+extern char g_9e3a75; // 0x9e3a75
 extern char g_9e267a_44a[20][0x100]; // 0x9e267a: 20 rows; 4 shorts per row at 0x40 apart cleared
 // 0x44a000
 void Func_44a000() {
@@ -126,7 +126,7 @@ void Func_44a000() {
     g_9e3aac_44a = 0;
     g_9e3ab0_44a = 0;
     g_9e3a98_44a = 0;
-    g_9e3a77_44a = 0;
+    gNoBombCharge = 0;
     g_9e3a94_44a = 0;
     g_9e3a90_44a = 0;
     g_9e3a8c_44a = 0;
@@ -134,8 +134,8 @@ void Func_44a000() {
         g_9e3a7c_44a[i] = 0;
     g_9e3a78_44a = -1;
     g_9e3a70_44a = 0;
-    g_9e3a6c_44a = -1;
-    g_9e3a75_44a = 0;
+    gLastResprayGarage = -1;
+    g_9e3a75 = 0;
     for (int j = 0; j < 4; j++)
         for (int i = 0; i < 20; i++)
             *(short*)&g_9e267a_44a[i][j * 0x40] = 0;
@@ -312,8 +312,8 @@ struct CVehicle_44a8 { bool Func_70c4c0(); }; // 0x70c4c0
 extern char gMsg_44a6[];          // 0x9e3aa4
 extern unsigned gMsgStart_44a6;     // 0x9e3ab0
 extern unsigned gMsgEnd_44a6;       // 0x9e3aac
-extern int gMsgNum1_44a6;           // 0x9e3aa0
-extern int gMsgNum2_44a6;           // 0x9e3a9c
+extern int gMsgNum1;           // 0x9e3aa0
+extern int gMsgNum2;           // 0x9e3a9c
 extern unsigned gTimeInMs_44a6;     // 0xc0fd74
 extern int gScreenW, gScreenH; // 0xca3db0, 0xca3db4
 extern unsigned short gGxtBuf[]; // 0xca7c48
@@ -351,11 +351,11 @@ void PrintGarageMessages() {
     Font_736e60(2);
     Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
     const unsigned short* s;
-    if (gMsgNum2_44a6 >= 0) {
-        InsertNumbers(gText_44a6.Get(gMsg_44a6), gMsgNum1_44a6, gMsgNum2_44a6, -1, -1, -1, -1, gGxtBuf);
+    if (gMsgNum2 >= 0) {
+        InsertNumbers(gText_44a6.Get(gMsg_44a6), gMsgNum1, gMsgNum2, -1, -1, -1, -1, gGxtBuf);
         s = gGxtBuf;
-    } else if (gMsgNum1_44a6 >= 0) {
-        InsertNumbers(gText_44a6.Get(gMsg_44a6), gMsgNum1_44a6, -1, -1, -1, -1, -1, gGxtBuf);
+    } else if (gMsgNum1 >= 0) {
+        InsertNumbers(gText_44a6.Get(gMsg_44a6), gMsgNum1, -1, -1, -1, -1, -1, gGxtBuf);
         s = gGxtBuf;
     } else
         s = gText_44a6.Get(gMsg_44a6);
@@ -412,8 +412,8 @@ void TiltDoor_44a8e0(CPlaceable* door, float f) {
 extern char     gGarageMsg_9e3aa4[]; // 0x9e3aa4 key
 extern unsigned gGarageMsgStart_9e3ab0; // 0x9e3ab0
 extern unsigned gGarageMsgEnd_9e3aac;   // 0x9e3aac
-extern int      gGarageMsgNum1_9e3aa0; // 0x9e3aa0
-extern int      gGarageMsgNum2_9e3a9c; // 0x9e3a9c
+extern int      gMsgNum1; // 0x9e3aa0
+extern int      gMsgNum2; // 0x9e3a9c
 extern unsigned gTimeInMs_44aa;     // 0xc0fd74
 // shows a garage message for time ms; the same message while it shows only keeps showing (restarted 500 ms
 // back once older than that)
@@ -428,8 +428,8 @@ void ShowGarageMessage_44aa80(const char* key, short num1, unsigned short time, 
         strcpy(gGarageMsg_9e3aa4, key);
         gGarageMsgStart_9e3ab0 = now;
     }
-    gGarageMsgNum2_9e3a9c = num2;
-    gGarageMsgNum1_9e3aa0 = num1;
+    gMsgNum2 = num2;
+    gMsgNum1 = num1;
     gGarageMsgEnd_9e3aac = gGarageMsgStart_9e3ab0 + time;
 }
 
@@ -885,7 +885,7 @@ void Func_44bb30(char a0) {
 struct CAEDoorAudio_44b {
     void Initialise(); // 0x4e7150
 };
-extern char g_9e3a75_44b;        // 0x9e3a75
+extern char g_9e3a75;        // 0x9e3a75
 extern short gGarageCars_9e267a[]; // 0x9e267a: 4 x 20 stored cars (0x100 apart, groups 0x40 apart)
 // garages back to their initial state (types 2-5 start closed with a full door)
 // 0x44bb60
@@ -908,7 +908,7 @@ void InitGarages() {
         }
         ((CAEDoorAudio_44b*)(g + 0x50))->Initialise();
     }
-    g_9e3a75_44b = 0;
+    g_9e3a75 = 0;
     for (int k = 0; k < 4; k++)
         for (int j = 0; j < 0x14; j++)
             gGarageCars_9e267a[k * 0x20 + j * 0x80] = 0;
@@ -1031,7 +1031,7 @@ bool CGarage_44b::Func_44c1b0(char* except) {
     return false;
 }
 
-extern float gTimeStep_44c2; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 // vehicles (other than except) touching the garage with a col sphere outside it are pushed away from its
 // centre (speed += dir * 0.02 * timestep)
 // 0x44c2d0
@@ -1062,9 +1062,9 @@ void CGarage_44b::Func_44c2d0(char* except) {
             a.y = d.y * s;
             a.z = s * d.z;
             float* sp = (float*)(v + 0x44);
-            sp[0] = sp[0] + gTimeStep_44c2 * a.x;
-            sp[1] = sp[1] + gTimeStep_44c2 * a.y;
-            sp[2] = sp[2] + gTimeStep_44c2 * a.z;
+            sp[0] = sp[0] + gTimeStep * a.x;
+            sp[1] = sp[1] + gTimeStep * a.y;
+            sp[2] = sp[2] + gTimeStep * a.z;
             break;
         }
     }
@@ -1369,13 +1369,13 @@ void CGarage_44b::Func_44d210(char** door1, char** door2) {
     }
 }
 
-extern char gStoredCars_44d4[][0x100]; // 0x9e2668 (4 records of 0x40 per garage type)
+extern char gStoredCars[][0x100]; // 0x9e2668 (4 records of 0x40 per garage type)
 // the number of cars stored for a garage type
 // 0x44d460
 int Func_44d460(char type) {
     int n = 0;
     for (int k = 0; k < 4; k++)
-        if (*(short*)(gStoredCars_44d4[StoredCarsIndex_44b9c0((unsigned char)type)] + k * 0x40 + 0x12))
+        if (*(short*)(gStoredCars[StoredCarsIndex_44b9c0((unsigned char)type)] + k * 0x40 + 0x12))
             n++;
     return n;
 }
@@ -1455,7 +1455,7 @@ void CGarageDoor_44d::Update() {
     ((CEntity*)obj)->UpdateRwFrame();
 }
 
-extern float gTimeStep_44da; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 struct CAEDoorAudio_44d { void AddAudioEvent(int id, CVector* pos, float vol, float speed); }; // 0x4e7310 (garage +0x50)
 // the door opens a step (slower for the sliding / lift types 0x2c, 0x2d); true once fully open, with
 // the open / opening sound on the nearest door
@@ -1463,7 +1463,7 @@ struct CAEDoorAudio_44d { void AddAudioEvent(int id, CVector* pos, float vol, fl
 bool CGarage_44b::Func_44da00() {
     char* g = (char*)this;
     float k = ((unsigned char)g[0x4c] == 0x2c || (unsigned char)g[0x4c] == 0x2d) ? 0.0010999999940395355f : 0.010999999940395355f;
-    *(float*)(g + 0x38) = gTimeStep_44da * k + *(float*)(g + 0x38);
+    *(float*)(g + 0x38) = gTimeStep * k + *(float*)(g + 0x38);
     char* d1 = 0;
     char* d2 = 0;
     bool done = !(1.0f > *(float*)(g + 0x38));
@@ -1482,7 +1482,7 @@ bool CGarage_44b::Func_44da00() {
 bool CGarage_44b::Func_44daf0() {
     char* g = (char*)this;
     float k = ((unsigned char)g[0x4c] == 0x2c || (unsigned char)g[0x4c] == 0x2d) ? 0.0013000000035390258f : 0.013000000268220901f;
-    *(float*)(g + 0x38) = *(float*)(g + 0x38) - gTimeStep_44da * k;
+    *(float*)(g + 0x38) = *(float*)(g + 0x38) - gTimeStep * k;
     char* d1 = 0;
     char* d2 = 0;
     bool done = !(0.0f < *(float*)(g + 0x38));
@@ -1528,11 +1528,11 @@ bool CGarage_44b::IsStaticPlayerCarEntirelyInside() {
 
 // CGarage_44b::Update (0x44dfa0) and what it uses. Garage fields by offset: door position +0x38, timer +0x3c,
 // target vehicle +0x40, type +0x4c, state +0x4d, flags +0x4e
-extern char  gPlayerInGarage_9e3a74;   // 0x9e3a74
-extern char  gNoBombCharge_9e3a77;     // 0x9e3a77 (bomb shops don't charge)
+extern char  g_9e3a74;   // 0x9e3a74
+extern char  gNoBombCharge;     // 0x9e3a77 (bomb shops don't charge)
 extern char  gNoResprayCharge_9e3a76;  // 0x9e3a76 (resprays don't charge)
-extern char  gResprayClosed_9e3a75;    // 0x9e3a75
-extern int   gLastResprayGarage_9e3a6c; // 0x9e3a6c
+extern char  g_9e3a75;    // 0x9e3a75
+extern int   gLastResprayGarage; // 0x9e3a6c
 extern unsigned gLastFullMsgTime_9e3a70; // 0x9e3a70
 extern char* gGarageInside_bfcc64;     // 0xbfcc64
 extern char* gGarageNotOutside_bfcc68; // 0xbfcc68
@@ -1541,7 +1541,7 @@ extern unsigned gFrameCounter;     // 0xc0fd40
 extern unsigned char gCurrentPlayer_44d; // 0xc100bc
 extern int   gPlayerMoney[];    // 0xc10188 (player info stride 0x190)
 extern char  gModel16cLoadState_95e520; // 0x95e520 (streaming info of model 0x16c, load state)
-extern char  gStoredCars_9e2668[][0x100]; // 0x9e2668
+extern char  gStoredCars[][0x100]; // 0x9e2668
 extern unsigned gCarColours[];  // 0xbc5bc0 (RGBA)
 extern char* gModelInfos_44d[];        // 0xb12818
 struct CFxPrtMult_44d { float r, g, b, a, size, f5, life; CFxPrtMult_44d* Init(float r, float g, float b, float a, float size, float f5, float life); }; // 0x4b2990
@@ -1646,7 +1646,7 @@ void CGarage_44b::Update(int index) {
             && *(short*)(*(char**)((char*)FindPlayerPed_44b(-1) + 0x58c) + 0x22) == 0x23b)
             e = *(char**)((char*)FindPlayerPed_44b(-1) + 0x58c);
         if (IsEntityEntirelyInside3D((CEntity*)e, 0.25f) == true) {
-            gPlayerInGarage_9e3a74 = 1;
+            g_9e3a74 = 1;
             gGarageInside_bfcc64 = g;
         }
         if (veh) {
@@ -1657,7 +1657,7 @@ void CGarage_44b::Update(int index) {
                 float x = p->x, y = p->y;
                 float m = 0.5;
                 if (f[10] - m < x && x < f[11] + m && f[12] - m < y && y < f[13] + m) {
-                    gPlayerInGarage_9e3a74 = 1;
+                    g_9e3a74 = 1;
                     gGarageInside_bfcc64 = g;
                 }
             }
@@ -1734,7 +1734,7 @@ void CGarage_44b::Update(int index) {
             else if (type == 4)
                 gAudioFront_93c998.ReportFrontendAudioEvent(0x14, 0.0f, 1.0f);
             state = 3;
-            if (!gNoBombCharge_9e3a77)
+            if (!gNoBombCharge)
                 TakeMoney_44d(500);
             if (FindPlayerVehicle_560da0(-1, false) && (*(int*)(FindPlayerVehicle_560da0(-1, false) + 0x590) == 0
                                                      || *(int*)(FindPlayerVehicle_560da0(-1, false) + 0x590) == 9)) {
@@ -1784,7 +1784,7 @@ void CGarage_44b::Update(int index) {
                 gAudioFront_93c998.ReportFrontendAudioEvent(0x11, 0.0f, 1.0f);
                 return;
             }
-            if (!gNoBombCharge_9e3a77 && gPlayerMoney[gCurrentPlayer_44d * 100] < 500) {
+            if (!gNoBombCharge && gPlayerMoney[gCurrentPlayer_44d * 100] < 500) {
                 ShowGarageMessage_44d("GA_4", -1, 4000, -1);
                 state = 4;
                 gAudioFront_93c998.ReportFrontendAudioEvent(0xe, 0.0f, 1.0f);
@@ -1823,7 +1823,7 @@ void CGarage_44b::Update(int index) {
             return;
         switch (state) {
         case 0: {
-            if (gResprayClosed_9e3a75)
+            if (g_9e3a75)
                 return;
             if (gTimeInMs_44d <= timer)
                 goto clearArea;
@@ -1916,13 +1916,13 @@ void CGarage_44b::Update(int index) {
             goto clearArea;
         }
         case 1: {
-            if (gResprayClosed_9e3a75)
+            if (g_9e3a75)
                 return;
             if (!IsStaticPlayerCarEntirelyInside()) {
                 if (!IsPlayerOutsideGarage(0.0f)) {
                     FindPlayerWanted(-1)[0x1e] |= 2;
-                    gLastResprayGarage_9e3a6c = index;
-                } else if (index == gLastResprayGarage_9e3a6c)
+                    gLastResprayGarage = index;
+                } else if (index == gLastResprayGarage)
                     FindPlayerWanted(-1)[0x1e] &= 0xfd;
                 goto nearClear;
             }
@@ -1944,7 +1944,7 @@ void CGarage_44b::Update(int index) {
                 *(int*)(FindPlayerVehicle_560da0(-1, false) + 0x4b0) = 0;
             }
             FindPlayerWanted(-1)[0x1e] |= 2;
-            gLastResprayGarage_9e3a6c = index;
+            gLastResprayGarage = index;
         nearClear:
             if (!FindPlayerVehicle_560da0(-1, false))
                 return;
@@ -2066,7 +2066,7 @@ void CGarage_44b::Update(int index) {
             }
             if (!FindPlayerVehicle_560da0(-1, false) || g[0x4c] == 0x2c
                 || Func_44d460(g[0x4c]) < (g[0x4c] != 0x10) * 2 + 2) {
-                if (g[0x4c] != 0x2c && !Func_44b420(gStoredCars_9e2668[StoredCarsIndex_44b9c0(g[0x4c])]))
+                if (g[0x4c] != 0x2c && !Func_44b420(gStoredCars[StoredCarsIndex_44b9c0(g[0x4c])]))
                     return;
                 state = 3;
                 return;
@@ -2118,7 +2118,7 @@ void CGarage_44b::Update(int index) {
             state = 0;
             if (g[0x4c] == 0x2c)
                 return;
-            Func_44c9c0(gStoredCars_9e2668[StoredCarsIndex_44b9c0(g[0x4c])], 4);
+            Func_44c9c0(gStoredCars[StoredCarsIndex_44b9c0(g[0x4c])], 4);
             return;
         case 3:
             goto opening;
@@ -2199,7 +2199,7 @@ void CGarage_44b::Update(int index) {
             if (d <= 4225.0f && inside && state != 2)
                 return;
             state = 0;
-            Func_44cb10(gStoredCars_9e2668[StoredCarsIndex_44b9c0(g[0x4c])], 3);
+            Func_44cb10(gStoredCars[StoredCarsIndex_44b9c0(g[0x4c])], 3);
             return;
         }
         px = FindPlayerCoors_44d(&tmp, -1);
@@ -2211,8 +2211,8 @@ void CGarage_44b::Update(int index) {
             return;
         if (!inside)
             return;
-        Func_44b210(gStoredCars_9e2668[StoredCarsIndex_44b9c0(g[0x4c])]);
-        c = Func_44b490(gStoredCars_9e2668[StoredCarsIndex_44b9c0(g[0x4c])]);
+        Func_44b210(gStoredCars[StoredCarsIndex_44b9c0(g[0x4c])]);
+        c = Func_44b490(gStoredCars[StoredCarsIndex_44b9c0(g[0x4c])]);
         break;
     }
     case 0x24:
@@ -2307,11 +2307,11 @@ opening:
 }
 
 int  Func_444000();             // 0x444000 two players
-extern char  g_abaa48_450;          // 0xabaa48 replay mode
+extern char  g_abaa48;          // 0xabaa48 replay mode
 extern int   g_9e3a68_450;          // 0x9e3a68
 extern int   g_bfcc64_450;          // 0xbfcc64
 extern int   g_bfcc68_450;          // 0xbfcc68
-extern char  g_9e3a74_450;          // 0x9e3a74
+extern char  g_9e3a74;          // 0x9e3a74
 extern unsigned g_9e64f0_450;       // 0x9e64f0 garage checked this frame
 extern CGarage_44b gGarages_450[50]; // 0x9e3ac0
 extern char* gCamMatrix;     // 0xbfc45c
@@ -2320,9 +2320,9 @@ extern CVector gCamPos;      // 0xbfc44c
 // camera is within 40 m, else the wrecked / tipped ones)
 // 0x450010
 void UpdateGarages_450010() {
-    if (g_abaa48_450 == 1 || Func_444000())
+    if (g_abaa48 == 1 || Func_444000())
         return;
-    g_9e3a74_450 = 0;
+    g_9e3a74 = 0;
     g_9e3a68_450 = g_bfcc64_450;
     g_bfcc64_450 = 0;
     g_bfcc68_450 = 0;
@@ -2387,8 +2387,8 @@ void CObj_c0fd80::Func_450350() {
     field_3c = 0xc;
 }
 
-extern char  g_abaa48_4504;      // 0xabaa48
-extern float gTimeStep_4504;     // 0xc0fd50
+extern char  g_abaa48;      // 0xabaa48
+extern float gTimeStep;     // 0xc0fd50
 extern char  g_bfc485;      // 0xbfc485
 extern char  gScriptSpace_ac12d0[]; // 0xac12d0: script globals (the timer's variable at offset +0)
 struct CFrontEndAudio_4504 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
@@ -2439,13 +2439,13 @@ void COnscreenDisplay_450::Process() {
 // 0x4504d0
 void COnscreenTimer_450::Process() {
     char* b = (char*)this;
-    if (g_abaa48_4504 == 1 || b[0x151])
+    if (g_abaa48 == 1 || b[0x151])
         return;
     int off = *(int*)b;
     if (!off)
         return;
     int old = *(int*)(gScriptSpace_ac12d0 + off);
-    int dt = (int)(__int64)(gTimeStep_4504 / 50.0 * 1000.0);
+    int dt = (int)(__int64)(gTimeStep / 50.0 * 1000.0);
     unsigned secs = old / 1000;
     if (!b[0x39]) {
         *(int*)(gScriptSpace_ac12d0 + off) = old + dt;
@@ -2884,7 +2884,7 @@ void CPathFind_456::TrimRouteStart(CVector position, unsigned* route, short* cou
 void* RwMalloc(int size, int hint);                     // 0x778660
 unsigned RwStreamRead(void* stream, void* buf, unsigned len); // 0x8211e0 (RenderWare)
 extern char gPathAreaPriority_9e69e8[8][8]; // 0x9e69e8
-extern char g_9e6a6f_454;                   // 0x9e6a6f: extra position pending
+extern char g_9e6a6f;                   // 0x9e6a6f: extra position pending
 extern float gPathExtraPos_9ef5b0[3];       // 0x9ef5b0
 extern unsigned gPrevTimeInMs, gTimeInMs_454; // 0xc0fd6c, 0xc0fd74
 struct CPool_454 { char* objects; signed char* flags; int size; };
@@ -3285,7 +3285,7 @@ void CPathFind_456::UnloadAll() {
 
 // 0x454630
 void CPathFind_456::UpdateStreaming(char force) {
-    if (!force && !g_9e6a6f_454 && !((gPrevTimeInMs ^ gTimeInMs_454) & ~0x1ffu))
+    if (!force && !g_9e6a6f && !((gPrevTimeInMs ^ gTimeInMs_454) & ~0x1ffu))
         return;
     memset(gPathAreaRequested_9e6a28, 0, 0x40);
     memset(gPathAreaPriority_9e69e8, 0, 0x40);
@@ -3294,9 +3294,9 @@ void CPathFind_456::UpdateStreaming(char force) {
         CVector* p = FindPlayerCoors_454(&t, -1);
         MarkRegionsForCoors_4514f0(p->x, p->y, p->z, 350.0f);
     }
-    if (g_9e6a6f_454) {
+    if (g_9e6a6f) {
         MarkRegionsForCoors_4514f0(gPathExtraPos_9ef5b0[0], gPathExtraPos_9ef5b0[1], gPathExtraPos_9ef5b0[2], 300.0f);
-        g_9e6a6f_454 = 0;
+        g_9e6a6f = 0;
     }
     CPool_454* vp = gVehiclePool_454;
     for (int i = vp->size; i;) {

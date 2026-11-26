@@ -696,8 +696,8 @@ bool CScriptsForBrains_472::IsWithinActivationRange(char* e, CVec_472* player) {
     return false;
 }
 
-int  Func_586840_470(const char* name, int type); // 0x586840 zone index by name
-extern char gZones_470[][0x20];                  // 0xc309bc (+0: zone info index, word)
+int  Func_586840(const char* name, int type); // 0x586840 zone index by name
+extern char gZones[][0x20];                  // 0xc309bc (+0: zone info index, word)
 extern char gZoneInfo[][0x11];               // 0xc2f008
 extern char gOnscreenTimers[8][0x30];        // 0xca7340
 int  FindIplSlot(const char* name);          // 0x404ba0
@@ -734,8 +734,8 @@ struct CAudio_lb9 {
 };
 extern CAudio_lb9 gAudio;          // 0x93c998
 char* GetPad(int i);               // 0x550530
-int  Func_586840_lb9(const char* name, int type); // 0x586840 navigation zone index by name
-extern char gZones_lb9[][0x20];        // 0xc309bc (+0: zone info index, word)
+int  Func_586840(const char* name, int type); // 0x586840 navigation zone index by name
+extern char gZones[][0x20];        // 0xc309bc (+0: zone info index, word)
 extern unsigned char gZoneInfos[][0x11]; // 0xc2eff8
 struct CWeaponInfo_lb9 { int f0, f4, f8, fc, f10, slot; }; // +0xc, +0x14 read here
 CWeaponInfo_lb9* GetWeaponInfo_lb9(int type, char skill); // 0x7771e0
@@ -747,7 +747,7 @@ void Func_4a1fe0_lb9(int a, int b);    // 0x4a1fe0
 void Func_4a11d0_lb9();                // 0x4a11d0
 struct CObjectF_lb9 { float Func_5b6260(); }; // 0x5b6260
 extern int gChainControl;               // 0xc09ad8
-extern char g_94bd45_lb9;              // 0x94bd45
+extern char g_94bd45;              // 0x94bd45
 void* TaskNew_lb9(unsigned size);      // 0x639c00
 struct CTask6c32b0_lb9 { void Ctor_6c32b0(void* e, float a, float b); }; // 0x6c32b0
 struct CTaskKill_lb9 { void* KillPedOnFoot(char* target, int time, int a, int b, int c, int d); }; // 0x640c70
@@ -776,8 +776,8 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         char name[8];
         ReadTextLabel(name, 8);
         CollectParameters(1);
-        short z = (short)Func_586840_lb9(name, 2);
-        unsigned short zi = *(unsigned short*)gZones_lb9[z];
+        short z = (short)Func_586840(name, 2);
+        unsigned short zi = *(unsigned short*)gZones[z];
         gScriptParams[0] = gZoneInfos[zi][gScriptParams[0]];
         StoreParameters(1);
         return 0;
@@ -819,7 +819,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         return 0;
     case 0x79d: case 0x79e: case 0x79f: // 0xc09ad8 = 1 / 2 / 0, 0x94bd45 = 0 / 0 / 1
         gChainControl = command == 0x79d ? 1 : command == 0x79e ? 2 : 0;
-        g_94bd45_lb9 = command == 0x79f;
+        g_94bd45 = command == 0x79f;
         return 0;
     case 0x7a3: { // task 0x6c32b0 (ped, target ped, a, b)
         CollectParameters(4);
@@ -924,9 +924,9 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         char name[8];
         ReadTextLabel(name, 8);
         CollectParameters(2);
-        short i = (short)Func_586840_470(name, 2);
+        short i = (short)Func_586840(name, 2);
         if (i >= 0)
-            gZoneInfo[*(unsigned short*)gZones_470[i]][gScriptParams[0] - 0x10] = (char)gScriptParams[1];
+            gZoneInfo[*(unsigned short*)gZones[i]][gScriptParams[0] - 0x10] = (char)gScriptParams[1];
         return 0;
     }
     case 0x76f: // is 0xca7340 set

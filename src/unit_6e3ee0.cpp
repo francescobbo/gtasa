@@ -101,7 +101,7 @@ void CUnk_6e3ee0::Func_6e4720() {
     }
 }
 
-extern float gBikeStep_c0fd50; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 void gta_missing_at(unsigned addr, const char* what);
 struct CBikeBuoyancy_6e4 {
     bool Process(CEntity* e, float buoyancy, CVector* point, CVector* force); // 0x6f8240
@@ -122,7 +122,7 @@ void CBikeFloat_6e4::ApplyBuoyancy() {
     vehicle->field_40 |= 0x8000000;
     vehicle->Func_5539e0(force);
     vehicle->Func_553a40(force, point);
-    float step = gBikeStep_c0fd50 < 0.01 ? 0.01f : gBikeStep_c0fd50;
+    float step = gTimeStep < 0.01 ? 0.01f : gTimeStep;
     float weight = (float)(vehicle->field_8c * 0.00800000037997961);
     float buoyancy = force.z / (step * weight);
     float handlingForce = *(float*)&vehicle->field_a0;
@@ -133,7 +133,7 @@ void CBikeFloat_6e4::ApplyBuoyancy() {
     float damping = (float)(1.0 - buoyancy * (double)0.05f);
     if (damping < 0.5f)
         damping = 0.5f;
-    damping = (float)pow(damping, gBikeStep_c0fd50);
+    damping = (float)pow(damping, gTimeStep);
     for (int i = 0; i < 3; ++i) {
         vehicle->m_moveSpeed[i] *= damping;
         vehicle->field_50[i] *= damping;
@@ -635,10 +635,10 @@ struct CBikeSurfaceInfo_6e {
 extern CBikeSurfaceInfo_6e gSurfaceInfos; // 0xc0c750
 extern float g_d0d058; // 0xd0d058
 extern float gBikeSuspensionMinimum_8bc714; // 0x8bc714
-extern float gBikeSuspensionSurfaceBase_8bc718; // 0x8bc718
-extern float gBikeSuspensionSurfaceMiddle_8bc71c; // 0x8bc71c
-extern float gBikeSuspensionSurfaceLow_8bc720; // 0x8bc720
-extern float gBikeSuspensionSurfaceSpeed_8bc730; // 0x8bc730
+extern float gRiderWheeliePitch; // 0x8bc718
+extern float gRiderWheelieMax; // 0x8bc71c
+extern float gRiderBrakePitch; // 0x8bc720
+extern float gRiderSteerLimit; // 0x8bc730
 
 // 0x6e5090
 void CBike::Vfunc52() {
@@ -674,11 +674,11 @@ void CBike::Vfunc52() {
         } else if ((ratio[first] < 1.0f && contactSurface[first * 0x2c] == 0xb2) ||
                    (ratio[second] < 1.0f && contactSurface[second * 0x2c] == 0xb2)) {
             float circumferenceScale = (float)(1.5 / (*(const float*)(model + 0x40 + wheel * 4) * 0.5));
-            if (speed > gBikeSuspensionSurfaceSpeed_8bc730)
+            if (speed > gRiderSteerLimit)
                 circumferenceScale = (float)(speed / (double)0.3f * circumferenceScale);
             float phase = spinAngle[wheel] / circumferenceScale;
             phase -= (float)floor(phase);
-            float nextPhase = (spinAngle[wheel] + spinSpeed[wheel] * gBikeStep_c0fd50) / circumferenceScale;
+            float nextPhase = (spinAngle[wheel] + spinSpeed[wheel] * gTimeStep) / circumferenceScale;
             nextPhase -= (float)floor(nextPhase);
             if ((spinSpeed[wheel] > 0.0f && nextPhase < phase) ||
                 (spinSpeed[wheel] < 0.0f && phase < nextPhase)) {
@@ -699,12 +699,12 @@ void CBike::Vfunc52() {
         if (!checkSurface[i] || !(ratio[i] < 1.0f) ||
             gSurfaceInfos.Func_576d40(contactSurface[i * 0x2c]) != 4 || m_modelIndex == 0x1b0)
             continue;
-        float compressionRate = gBikeSuspensionSurfaceBase_8bc718;
+        float compressionRate = gRiderWheeliePitch;
         unsigned handling = *(unsigned*)(bike + 0x38c);
         if (handling & 0x200000)
-            compressionRate = gBikeSuspensionSurfaceLow_8bc720;
+            compressionRate = gRiderBrakePitch;
         else if (handling & 0x100000)
-            compressionRate = gBikeSuspensionSurfaceMiddle_8bc71c;
+            compressionRate = gRiderWheelieMax;
         double strength = 1.0 - speed * (double)0.7f / (double)0.3f - g_d0d058 * (double)0.7f;
         if (strength < (double)0.4f)
             strength = (double)0.4f;
@@ -812,8 +812,8 @@ void CBike::Vfunc10() {
 
         damping.x = damping.x / (1.0f + angular.x * dampingScale * angular.x);
         damping.y = (float)(damping.y / (1.0 + 1000.0 * angular.y * angular.y));
-        damping.x = (float)pow(damping.x, gBikeStep_c0fd50);
-        damping.y = (float)pow(damping.y, gBikeStep_c0fd50);
+        damping.x = (float)pow(damping.x, gTimeStep);
+        damping.y = (float)pow(damping.y, gTimeStep);
         float rightDelta = angular.x * damping.x - angular.x;
         float forwardDelta = angular.y * damping.y - angular.y;
         CVector centre;
@@ -843,7 +843,7 @@ void CBike::Vfunc10() {
         CVector& averagedTurn = *(CVector*)(bike + 0x80);
         averagedSpeed = 0.5f * (averagedSpeed + *(CVector*)m_moveSpeed);
         averagedTurn = 0.5f * (averagedTurn + *(CVector*)field_50);
-        float step = gBikeStep_c0fd50;
+        float step = gTimeStep;
         float velocityLimit = velocityThreshold * step;
         float turnLimit = turnThreshold * step;
         if (forcedRest || (averagedSpeed.MagnitudeSqrInline() <= velocityLimit * velocityLimit &&
@@ -884,8 +884,8 @@ void CBike::Vfunc10() {
         if (bikeFlags & 0x10) {
             float& lean = *(float*)(bike + 0x644);
             if (lean < 0.34906587f)
-                lean = (float)(lean + gBikeStep_c0fd50 * (double)0.017453292f);
-            float weight = (float)pow((double)0.97f, (double)gBikeStep_c0fd50);
+                lean = (float)(lean + gTimeStep * (double)0.017453292f);
+            float weight = (float)pow((double)0.97f, (double)gTimeStep);
             float rightZ = m_matrix->right.z;
             if (rightZ > 1.0f)
                 rightZ = 1.0f;
@@ -905,9 +905,9 @@ void CBike::Vfunc10() {
         float& steer = *(float*)(bike + 0x494);
         if (m_matrix->right.z >= 0.0f) {
             if (steer < gBikeSteerLimit_8bc8d0)
-                steer = (float)(steer + gBikeStep_c0fd50 * gBikeSteerSpeed_8ae6f0);
+                steer = (float)(steer + gTimeStep * gBikeSteerSpeed_8ae6f0);
         } else if (steer > gBikeSteerLowerLimit_8bc8d8)
-            steer = (float)(steer - gBikeStep_c0fd50 * gBikeSteerSpeed_8ae6f0);
+            steer = (float)(steer - gTimeStep * gBikeSteerSpeed_8ae6f0);
     }
 
     float savedResistance = field_98;
@@ -920,7 +920,7 @@ void CBike::Vfunc10() {
                 bool Func_7608f0(); // 0x7608f0
                 field_98 = (float)(field_98 * (Func_7608f0() ? (double)0.85f : (double)0.6f));
                 if (*(float*)(bike + 0x49c) > 0.5f && DotProduct(*(CVector*)m_moveSpeed, m_matrix->up) > 0.25f) {
-                    float push = (float)(field_8c * (double)0.2f * (double)0.008f * gBikeStep_c0fd50);
+                    float push = (float)(field_8c * (double)0.2f * (double)0.008f * gTimeStep);
                     Func_5539e0(push * m_matrix->up);
                     bikeFlags |= 0x20;
                 }
@@ -1013,7 +1013,7 @@ void CBike::Vfunc10() {
     float drive = transmission->CalcDriveAcceleration((float*)(bike + 0x49c), (unsigned char*)(bike + 0x4b4),
         (float*)(bike + 0x4b8), &forwardSpeed, 0, 0, (unsigned char)bike[0x805], gCheat);
     drive /= field_94;
-    float step = gBikeStep_c0fd50;
+    float step = gTimeStep;
     float brake = handling[0x94 / 4] * *(float*)(bike + 0x4a0) * step;
     unsigned handlingFlags = *(unsigned*)((char*)handling + 0xd0);
     bool bias = (m_typeStatus >> 3) == 0 || (m_typeStatus >> 3) == 8 || !(handlingFlags & 8);
@@ -1028,7 +1028,7 @@ void CBike::Vfunc10() {
     CVector& groundNormal = *(CVector*)(bike + 0x618);
     for (int i = 0; i < 4; ++i) {
         if (ratio[i] >= 1.0f) {
-            float remaining = contactTime[i] - gBikeStep_c0fd50;
+            float remaining = contactTime[i] - gTimeStep;
             contactTime[i] = remaining > 0.0f ? remaining : 0.0f;
             if (contactTime[i] <= 0.0f)
                 continue;
@@ -1283,7 +1283,7 @@ commonTail:
                 GetEventGlobalGroup()->Add(&event, false);
             }
         }
-        unsigned elapsed = (unsigned)(gBikeStep_c0fd50 / 50.0 * 1000.0);
+        unsigned elapsed = (unsigned)(gTimeStep / 50.0 * 1000.0);
         float updatedTime = (float)elapsed + (float)fireTimer;
         fireTimer = (int)updatedTime;
         if (updatedTime > 5000.0f)
@@ -1333,7 +1333,7 @@ commonTail:
             float limit = hit ? 250.0f : 150.0f;
             unsigned char frequency = (unsigned char)(int)(rate > limit ? limit : rate);
             float durationScale = hit ? 20000.0f : 5000.0f;
-            unsigned short duration = (unsigned short)(int)(gBikeStep_c0fd50 * (double)durationScale / frequency);
+            unsigned short duration = (unsigned short)(int)(gTimeStep * (double)durationScale / frequency);
             GetPad(0)->Func_550480(duration, frequency, 0);
         }
     }
@@ -1364,7 +1364,7 @@ commonTail:
         Func_5b3260(&centre, m_matrix, (CVector*)&field_a4);
         double balance = flags & 2 ? (double)-0.07f : (double)-0.1f;
         float force = (float)(alignment * balance * field_90);
-        Func_553a40(gBikeStep_c0fd50 * (force * m_matrix->at), centre + m_matrix->right);
+        Func_553a40(gTimeStep * (force * m_matrix->at), centre + m_matrix->right);
         if (flags & 2)
             bikeFlags &= 0xef;
         if ((m_typeStatus & 0xf8) == 0) {
@@ -1386,7 +1386,7 @@ commonTail:
                 float speed = sqrtf(moveSpeed.MagnitudeSqrInline());
                 float limit = speed > 0.1f ? 0.1f : speed;
                 float correction = GetStatModifier(12) * (bikeHandling[0x38 / 4] * limit * error);
-                float step = gBikeStep_c0fd50;
+                float step = gTimeStep;
                 Func_553a40((step * 0.5f * correction * field_90) * m_matrix->at, centre + m_matrix->up);
                 float lean = *(float*)(bike + 0x644);
                 float steering = lean * bikeHandling[0x34 / 4];
@@ -1409,7 +1409,7 @@ commonTail:
                 float speed = sqrtf(moveSpeed.MagnitudeSqrInline());
                 float limit = speed > 0.1f ? 0.1f : speed;
                 float correction = GetStatModifier(12) * (bikeHandling[0x3c / 4] * limit * error);
-                float step = gBikeStep_c0fd50;
+                float step = gTimeStep;
                 Func_553a40((step * 0.5f * correction * field_90) * m_matrix->at, centre + m_matrix->up);
                 float damping = gBikeStoppieDamping_94a5d4 * field_90 * step * DotProduct(moveSpeed, m_matrix->right);
                 CVector worldUp = {0.0f, 0.0f, 1.0f};
@@ -1422,7 +1422,7 @@ commonTail:
     }
 }
 
-extern float gBikeSandGasLimit_8bc730; // 0x8bc730
+extern float gRiderSteerLimit; // 0x8bc730
 extern float g_94b9ec;     // 0x94b9ec
 
 // a wheel on an adhesion group 4 surface (0x576d40) drags the speed across the at axis (and, with
@@ -1441,7 +1441,7 @@ void CBike::Func_6e5500(int* flags) {
         float along = at.y * moveSpeed.y + moveSpeed.x * at.x + at.z * moveSpeed.z;
         CVector part = {at.x * along, at.y * along, along * at.z};
         CVector drag = {moveSpeed.x - part.x, moveSpeed.y - part.y, moveSpeed.z - part.z};
-        if (gBikeSandGasLimit_8bc730 < *(float*)(bike + 0x49c)) {
+        if (gRiderSteerLimit < *(float*)(bike + 0x49c)) {
             if (drag.y * drag.y + drag.x * drag.x + drag.z * drag.z < 0.09f)
                 *flags += 4;
             CVector& up = m_matrix->up;
@@ -1450,7 +1450,7 @@ void CBike::Func_6e5500(int* flags) {
             drag.y = drag.y - up.y * upward;
             drag.z = drag.z - upward * up.z;
         }
-        float scale = (float)(field_8c * -0.019999999552965164 * gBikeStep_c0fd50);
+        float scale = (float)(field_8c * -0.019999999552965164 * gTimeStep);
         CVector impulse = {scale * drag.x, drag.y * scale, scale * drag.z};
         Func_5539e0(impulse);
         return;
@@ -1462,7 +1462,7 @@ void CBike::Func_6e5500(int* flags) {
         CVector& at = m_matrix->at;
         float along = at.y * moveSpeed.y + at.x * moveSpeed.x + at.z * moveSpeed.z;
         CVector drag = {moveSpeed.x - along * at.x, moveSpeed.y - at.y * along, moveSpeed.z - along * at.z};
-        float scale = -g_94b9ec * field_8c * gBikeStep_c0fd50;
+        float scale = -g_94b9ec * field_8c * gTimeStep;
         CVector impulse = {scale * drag.x, drag.y * scale, scale * drag.z};
         Func_5539e0(impulse);
     }
@@ -1495,14 +1495,14 @@ extern CVector gAxisX; // 0x9456dc
 extern CVector g_9456e8; // 0x9456e8
 extern float gTimeStep_c0fd4c;      // 0xc0fd4c: frame time / 20 ms
 extern unsigned gTimeMs_6e5;            // 0xc0fd74
-extern float gBikeStep_6e5;             // 0xc0fd50
+extern float gTimeStep;             // 0xc0fd50
 extern float gRiderStillSpeed_8bc734;   // 0x8bc734
 extern float gRiderStillBlend_8bc6d8;   // 0x8bc6d8
-extern float gRiderWheelieMax_8bc71c;   // 0x8bc71c
-extern float gRiderWheeliePitch_8bc718; // 0x8bc718
-extern float gRiderBrakePitch_8bc720;   // 0x8bc720
+extern float gRiderWheelieMax;   // 0x8bc71c
+extern float gRiderWheeliePitch; // 0x8bc718
+extern float gRiderBrakePitch;   // 0x8bc720
 extern float gRiderGasPitch_8bc744;     // 0x8bc744
-extern float gRiderSteerLimit_8bc730;   // 0x8bc730
+extern float gRiderSteerLimit;   // 0x8bc730
 extern double gRiderSteerRange_8b6f58;  // 0x8b6f58
 extern double gRiderLeanDecay_8bc8a0;   // 0x8bc8a0
 extern double gRiderPitchDecay_8bc898;  // 0x8bc898
@@ -1633,7 +1633,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
         steer = 1.0f;
     else if (steer < -1.0f)
         steer = -1.0f;
-    float keep = (float)pow(gRiderLeanDecay_8bc8a0, (double)gBikeStep_6e5);
+    float keep = (float)pow(gRiderLeanDecay_8bc8a0, (double)gTimeStep);
     anims->lean = steer * (1.0f - keep) + anims->lean * keep;
 
     if (!player || *(CPed**)(v + 0x464)) {
@@ -1668,25 +1668,25 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
                 wheelie = true;
             }
         }
-        if (wheelie && pitchError < gRiderWheelieMax_8bc71c) {
-            if (!(gRiderWheeliePitch_8bc718 < pitchTarget))
-                pitchTarget = gRiderWheeliePitch_8bc718;
+        if (wheelie && pitchError < gRiderWheelieMax) {
+            if (!(gRiderWheeliePitch < pitchTarget))
+                pitchTarget = gRiderWheeliePitch;
         } else if (0.5f < *(float*)(v + 0x4a0) && 0.01f < forward) {
             if (!(pitchTarget > (double)0.1f))
-                pitchTarget = gRiderBrakePitch_8bc720;
+                pitchTarget = gRiderBrakePitch;
         } else if (0.5f < *(float*)(v + 0x49c) && pitchTarget <= 0.0f &&
                    forward < *(float*)(*(char**)(v + 0x384) + 0x88) * (double)0.3f &&
                    !(gRiderGasPitch_8bc744 > pitchTarget))
             pitchTarget = gRiderGasPitch_8bc744;
         float absSteer = fabsf(steer);
-        if (absSteer > gRiderSteerLimit_8bc730) {
+        if (absSteer > gRiderSteerLimit) {
             float scale = (float)(1.0 - (absSteer - (double)0.3f) / gRiderSteerRange_8b6f58);
             pitchTarget = 0.0f <= scale ? pitchTarget * scale : pitchTarget * 0.0f;
         }
     }
 
     if (player) {
-        float keepPitch = (float)pow(gRiderPitchDecay_8bc898, (double)gBikeStep_6e5);
+        float keepPitch = (float)pow(gRiderPitchDecay_8bc898, (double)gTimeStep);
         anims->pitch = (1.0f - keepPitch) * pitchTarget + anims->pitch * keepPitch;
     } else
         anims->pitch = 0.0f;
@@ -1746,7 +1746,7 @@ void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float*
         leanRight->blend = 0.0f;
     }
 
-    if (forward > gRiderSteerLimit_8bc730) {
+    if (forward > gRiderSteerLimit) {
         float low = (float)(forward * -6.0);
         void* frame = *(void**)(*(char**)((char*)ped + 0x490) + 0x10);
         float random = (float)(rand() / 32767.0);

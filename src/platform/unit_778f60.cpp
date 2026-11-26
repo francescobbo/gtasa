@@ -145,7 +145,7 @@ int Func_779520() { return 1; }
 void Func_779530() { Func_82e480(); }
 
 extern int         gField_ca3db0;    // 0xca3db0: window width
-extern int         gField_ca3db4;    // 0xca3db4: window height
+extern int         gScreenH;    // 0xca3db4: window height
 extern const char* gWindowClassName; // 0x94db28
 
 // The main window: WS_OVERLAPPEDWINDOW sized so the client area is width x height.
@@ -155,7 +155,7 @@ HWND CreateMainWindow(HINSTANCE hInstance) {
     rc.top = 0;
     rc.left = 0;
     rc.right = gField_ca3db0;
-    rc.bottom = gField_ca3db4;
+    rc.bottom = gScreenH;
     AdjustWindowRect(&rc, WS_OVERLAPPEDWINDOW, FALSE);
     return CreateWindowExA(0, gWindowClassName, gWindowTitle, WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
                            rc.right - rc.left, rc.bottom - rc.top, NULL, NULL, hInstance, NULL);
@@ -381,24 +381,24 @@ extern int  gField_c339fc;          // 0xc339fc
 extern bool gField_d1dc28;          // 0xd1dc28: 32-bit mode
 
 extern int gField_94db20; // 0x94db20: window active (set by the window procedure)
-extern int gField_94db24; // 0x94db24: current video mode
+extern int gVideoMode; // 0x94db24: current video mode
 void Func_82ce90(void* p);   // 0x82ce90 (RenderWare)
 extern int gField_ca3db0_779; // 0xca3db0
-extern int gField_ca3db4_779; // 0xca3db4
+extern int gScreenH; // 0xca3db4
 // 0x779cc0
 void Func_779cc0(void* p) {
     Func_82ce90(p);
     Func_7437b0();
     CCamera_763d50* cam = (CCamera_763d50*)gRwCamera;
     gField_ca3db0_779 = cam->frameBuffer->width;
-    gField_ca3db4_779 = cam->frameBuffer->height;
+    gScreenH = cam->frameBuffer->height;
 }
 
 // is the current video mode exclusive (fullscreen)?
 // 0x779d00
 bool Func_779d00() {
     CVideoMode_763d50 vm;
-    Func_827530(&vm, gField_94db24);
+    Func_827530(&vm, gVideoMode);
     return (vm.flags & 1) != 0;
 }
 
@@ -505,7 +505,7 @@ int SelectVideoDevice() {
         }
         if (vm.flags & 1) {
             gField_ca3db0 = vm.width;
-            gField_ca3db4 = vm.height;
+            gScreenH = vm.height;
             ((int*)gApp)[2] = 1;
         }
     }

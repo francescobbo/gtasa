@@ -148,26 +148,26 @@ CSector_407* GetSector(int x, int y) {
 }
 
 extern unsigned short gCurrentScanCode_4074; // 0xc100c0
-void ClearAllScanCodes_4074();              // 0x57c660
+void ClearScanCodes();              // 0x57c660
 // next scan code; on wrap-around every entity's code is cleared first
 // 0x4074a0
 void IncrementScanCode() {
     if (gCurrentScanCode_4074 < 0xffff)
         gCurrentScanCode_4074++;
     else {
-        ClearAllScanCodes_4074();
+        ClearScanCodes();
         gCurrentScanCode_4074 = 1;
     }
 }
 
 extern char g_9e0c7f_407; // 0x9e0c7f
 extern char g_9e0c80_407; // 0x9e0c80
-extern char g_9e0c81_407; // 0x9e0c81
+extern char g_9e0c81; // 0x9e0c81
 extern char g_9e0c82_407; // 0x9e0c82
-extern char g_9e0c84_407; // 0x9e0c84
+extern char g_9e0c84; // 0x9e0c84
 extern char g_9e0c85; // 0x9e0c85
-extern char g_9e0c9e_407; // 0x9e0c9e
-extern char g_9e0ca3_407; // 0x9e0ca3
+extern char g_9e0c9e; // 0x9e0c9e
+extern char g_9e0ca3; // 0x9e0ca3
 // any of the special car-group flags (0x408080) set
 // 0x407530
 void Func_407530(char a0) { g_c07783 = a0; }
@@ -177,8 +177,8 @@ void CUnk_4071e0::Func_4075b0(int a0, int a1) { field_3c[a0] = a1; }
 
 // 0x4075e0
 bool AnySpecialCarFlag_4075e0() {
-    if (!g_9e0c7f_407 && !g_9e0c80_407 && !g_9e0c81_407 && !g_9e0c82_407 && !g_9e0c84_407 && !g_9e0c85
-        && !g_9e0c9e_407 && !g_9e0ca3_407)
+    if (!g_9e0c7f_407 && !g_9e0c80_407 && !g_9e0c81 && !g_9e0c82_407 && !g_9e0c84 && !g_9e0c85
+        && !g_9e0c9e && !g_9e0ca3)
         return false;
     return true;
 }
@@ -259,11 +259,11 @@ void Func_59cbe0();                              // 0x59cbe0
 void Func_59cbf0();                              // 0x59cbf0
 struct CMenuMgr_407 { void ShowMessage(const char* key, int a, int b); }; // 0x58cfd0 (thiscall on 0xc33938)
 extern CMenuMgr_407 gMenu; // 0xc33938
-extern char gStreamingFlag_4078;  // 0xc07783
-extern int  gNumRequests_4078;    // 0x95c89c
+extern char g_c07783;  // 0xc07783
+extern int  gNumRequests;    // 0x95c89c
 // 0x4078a0
 int IsStreamingBusy() {
-    if (!gStreamingFlag_4078 && gNumRequests_4078 <= 5)
+    if (!g_c07783 && gNumRequests <= 5)
         return 0;
     return 1;
 }
@@ -318,17 +318,17 @@ extern CModelVirt_407* gModelInfos_407[20000]; // 0xb12818
 static CStreamingInfo_407* NextInList_407(CStreamingInfo_407* s) {
     return s->next == -1 ? 0 : &gStreamingInfoBase_9dd090[s->next];
 }
-extern char gLoadSceneFlag_9dd0a0;   // 0x9dd0a0
+extern char g_9dd0a0;   // 0x9dd0a0
 extern int  gLoadSceneArg_9dd0a4;    // 0x9dd0a4
 // 0x407cb0
 void SetLoadSceneArg(int a) {
-    gLoadSceneFlag_9dd0a0 = 1;
+    g_9dd0a0 = 1;
     gLoadSceneArg_9dd0a4 = a;
 }
 
-extern char gPopulationEnabled_407; // 0x91407c
+extern char gPopulationEnabled; // 0x91407c
 // 0x407cd0
-void SetPopulationEnabled(char on) { gPopulationEnabled_407 = on; }
+void SetPopulationEnabled(char on) { gPopulationEnabled = on; }
 
 // 0x407d60
 void Func_407d60() {}
@@ -380,26 +380,26 @@ extern char* gCurrentZoneInfo_c98fd8;   // 0xc98fd8
 extern int   g_c98fe0;      // 0xc98fe0
 extern int   g_c98fe4;       // 0xc98fe4
 extern unsigned char gPedGroupChances[]; // 0xc98fe8: car group weights per zone type / time
-extern char g_9e0c81_408; // 0x9e0c81
-extern char g_9e0ca3_408; // 0x9e0ca3
+extern char g_9e0c81; // 0x9e0c81
+extern char g_9e0ca3; // 0x9e0ca3
 extern char g_9e0c86_408; // 0x9e0c86
 extern char g_9e0c87_408; // 0x9e0c87
-extern char g_9e0c84_408; // 0x9e0c84
-extern char g_9e0c9e_408; // 0x9e0c9e
+extern char g_9e0c84; // 0x9e0c84
+extern char g_9e0c9e; // 0x9e0c9e
 extern char gStreamingLoaded_407[][0x14]; // 0x95c8b0: load state per model id
-extern int  gCopCars_407[5];              // 0x914080
-extern int  gCopPeds_407[5];              // 0x914094
-extern int  gCurrLevel_407;               // 0xc3099c
-extern char g_9dd09a_407;                 // 0x9dd09a
+extern int  gCopCars[5];              // 0x914080
+extern int  gCopPeds[5];              // 0x914094
+extern int  g_c3099c;               // 0xc3099c
+extern char g_9dd09a;                 // 0x9dd09a
 // a loaded cop ped model: the current level's, else the first loaded of the first 4; -1 if none
 // 0x407ea0
 int GetLoadedCopPed() {
-    int m = gCopPeds_407[gCurrLevel_407];
+    int m = gCopPeds[g_c3099c];
     if (gStreamingLoaded_407[m][0] == 1)
         return m;
     for (int i = 0; i < 4; i++)
-        if (gStreamingLoaded_407[gCopPeds_407[i]][0] == 1)
-            return gCopPeds_407[i];
+        if (gStreamingLoaded_407[gCopPeds[i]][0] == 1)
+            return gCopPeds[i];
     return -1;
 }
 
@@ -407,25 +407,25 @@ int GetLoadedCopPed() {
 // level's, then any of the first 5 (4 without the 5th); -1 if none
 // 0x407ef0
 int GetLoadedCopCar(int noFifth) {
-    int lvl = gCurrLevel_407;
-    if (g_9dd09a_407 && !noFifth && gStreamingLoaded_407[gCopPeds_407[4]][0] == 1
-        && gStreamingLoaded_407[gCopCars_407[4]][0] == 1)
-        return gCopCars_407[4];
-    int car = gCopCars_407[lvl];
-    if (gStreamingLoaded_407[gCopPeds_407[lvl]][0] == 1 && gStreamingLoaded_407[car][0] == 1)
+    int lvl = g_c3099c;
+    if (g_9dd09a && !noFifth && gStreamingLoaded_407[gCopPeds[4]][0] == 1
+        && gStreamingLoaded_407[gCopCars[4]][0] == 1)
+        return gCopCars[4];
+    int car = gCopCars[lvl];
+    if (gStreamingLoaded_407[gCopPeds[lvl]][0] == 1 && gStreamingLoaded_407[car][0] == 1)
         return car;
     int n = 5;
     if (noFifth)
         n = 4;
     for (int i = 0; i < n; i++)
-        if (gStreamingLoaded_407[gCopPeds_407[i]][0] == 1 && gStreamingLoaded_407[gCopCars_407[i]][0] == 1)
-            return gCopCars_407[i];
+        if (gStreamingLoaded_407[gCopPeds[i]][0] == 1 && gStreamingLoaded_407[gCopCars[i]][0] == 1)
+            return gCopCars[i];
     return -1;
 }
 
-extern char g_9dd09b_407; // 0x9dd09b
+extern char g_9dd09b; // 0x9dd09b
 // 0x407fb0
-void Func_407fb0(char a0) { g_9dd09b_407 = a0; }
+void Func_407fb0(char a0) { g_9dd09b = a0; }
 
 extern int gRegionalPedModels_408[6]; // 0x9140e8
 extern int gRegionalPedModelIndex_408; // 0x9dd0ec
@@ -446,7 +446,7 @@ int GetRegionalPedModel() {
     if (gStreamingLoaded_407[model][0])
         return model;
 
-    int level = gCurrLevel_407;
+    int level = g_c3099c;
     if (level) {
         float randomFraction = (float)((rand() & 0xffff) * (1.0 / 32768.0));
         index = level * 2 - (int)(randomFraction * -2.0) - 2;
@@ -465,21 +465,21 @@ bool IsCarModelNeededInCurrentZone_408080(unsigned model) {
     char* zone = gCurrentZoneInfo_c98fd8;
     if (!zone)
         return false;
-    if (g_9e0c81_408) {
+    if (g_9e0c81) {
         for (int i = 0; i < gPedGroupCounts[4]; i++)
             if (gPedGroups_c9c090[4][i] == model)
                 return true;
         return false;
     }
-    if (g_9e0ca3_408)
+    if (g_9e0ca3)
         return IsModelInGroup_4070f0(3, model);
     if (g_9e0c86_408)
         return IsModelInGroup_4070f0(0x1e, model);
     if (g_9e0c87_408)
         return IsModelInGroup_4070f0(0x1f, model);
-    if (g_9e0c84_408)
+    if (g_9e0c84)
         return IsModelInGroup_4070f0(0x20, model);
-    if (g_9e0c9e_408)
+    if (g_9e0c9e)
         return IsModelInGroup_4070f0(0x21, model);
     unsigned char* w = gPedGroupChances + ((zone[0xf] & 0x1f) + (g_c98fe0 + g_c98fe4 * 2) * 0x14) * 0x12;
     for (int g = 0; g < 0x12; g++)
@@ -648,7 +648,7 @@ extern CStreamingInfo_407 gStreamingInfo_408[26316]; // 0x95c8a0
 extern CStreamingInfo_407* gLoadedList;     // 0x95c848: head of the loaded list
 extern CStreamingInfo_407* gRequestedList_95c840;  // 0x95c840: head of the requested list
 extern int gNumPriorityRequests;            // 0x95c78c
-extern int gNumRequests_95c89c;                    // 0x95c89c
+extern int gNumRequests;                    // 0x95c89c
 struct CModelVirt_408 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
     virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13();
@@ -744,7 +744,7 @@ void RequestModel_408b00(int id, int flags) {
                 RequestTxd_4072a0(parent, flags);
         }
         s.AddToList(gRequestedList_95c840);
-        gNumRequests_95c89c++;
+        gNumRequests++;
         if (flags & 0x10)
             gNumPriorityRequests++;
         break;
@@ -757,8 +757,8 @@ void RequestModel_408b00(int id, int flags) {
 struct CModelVirt2_408 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual char GetModelType(); virtual void v5(); virtual void v6(); virtual void v7();
     virtual void DeleteRwObject(); }; // slots 4 (+0x10), 8 (+0x20)
-extern int  gNumPedModels_95c79c;     // 0x95c79c
-extern int  gPedModelSlots_95c7e8[8]; // 0x95c7e8
+extern int  gNumPedModels;     // 0x95c79c
+extern int  gPedModelSlots[8]; // 0x95c7e8
 extern int  gMemoryUsed_95c898;       // 0x95c898
 void RemoveCarModel_4083f0(int id);   // 0x4083f0
 void RemoveTxd(int slot);      // 0x7664d0
@@ -782,9 +782,9 @@ void RemoveModel_408cd0(int id) {
             m->DeleteRwObject();
             if (m->GetModelType() == 7)
                 for (int i = 0; i < 8; i++)
-                    if (gPedModelSlots_95c7e8[i] == id) {
-                        gNumPedModels_95c79c--;
-                        gPedModelSlots_95c7e8[i] = -1;
+                    if (gPedModelSlots[i] == id) {
+                        gNumPedModels--;
+                        gPedModelSlots[i] = -1;
                     }
             if (m->GetModelType() == 6)
                 RemoveCarModel_4083f0(id);
@@ -810,7 +810,7 @@ void RemoveModel_408cd0(int id) {
                         gChannels[ch].modelIds[i] = -1;
     } else {
         if (s.loadState == 2) {
-            gNumRequests_95c89c--;
+            gNumRequests--;
             if (s.flags & 0x10) {
                 s.flags &= 0xef;
                 gNumPriorityRequests--;
@@ -851,7 +851,7 @@ void* RwStreamInitialize_409(void* stream, int owns, int type, int access, void*
 int   RwStreamClose(void* s, void* data);              // 0x821630 (RenderWare)
 bool  FinishLoadClumpFile_547500(void* stream, int id);    // 0x547500
 bool  AddToLoadedVehiclesList_408300(int id);              // 0x408300
-void  RemoveTxdRef_7660d0(int slot);                       // 0x7660d0
+void  RemoveTxdRef(int slot);                       // 0x7660d0
 void  AddTxdRef(int slot);                                 // 0x766060
 void  SetCurrentTxd(int slot);                             // 0x766020
 void  RemoveAnimBlockRef_4de180(int block);                // 0x4de180
@@ -880,13 +880,13 @@ bool FinishLoadingLargeFile_409050(char* buf, int id) {
         if (FinishLoadClumpFile_547500(st, id))
             ok = AddToLoadedVehiclesList_408300(id);
         m->Func_4ceba0();
-        RemoveTxdRef_7660d0(txd);
+        RemoveTxdRef(txd);
         if (m->GetAnimFileIndex() != -1)
             RemoveAnimBlockRef_4de180(m->GetAnimFileIndex());
     } else if (id < 25000) {
         AddTxdRef(id - 20000);
         ok = FinishLoadTxd_766480(id - 20000, st);
-        RemoveTxdRef_7660d0(id - 20000);
+        RemoveTxdRef(id - 20000);
     } else
         ok = (char)(id >> 24) != 0; // sic: the byte the original leaves in the flag
     RwStreamClose(st, &mem);
@@ -1243,7 +1243,7 @@ void RemovePed(char* ped);               // 0x48b780
 void WorldRemove(void* e);               // 0x57c480
 void RemoveReferencesToDeletedObject(void* e); // 0x57e7e0
 void AddTxdRef_40a(int slot);                // 0x766060
-void RemoveTxdRef_40a(int slot);             // 0x7660d0
+void RemoveTxdRef(int slot);             // 0x7660d0
 int  FindTxdSlot(const char* name);      // 0x765ea0
 void  RemoveModel_40a(int id);               // 0x408cd0
 void RemoveModel_40a1(int id); // 0x408cd0 (alias: the original calls it)
@@ -1315,7 +1315,7 @@ void RequestSpecialModel(int id, const char* name, int flags) {
         && *(int*)(!(gTxdPool_40a->flags[txd] & 0x80) ? gTxdPool_40a->objects + txd * 0xc : 0)) {
         AddTxdRef_40a(txd);
         RemoveModel_40a(id);
-        RemoveTxdRef_40a(txd);
+        RemoveTxdRef(txd);
     } else
         RemoveModel_40a(id);
     unsigned offset, size;
@@ -1356,11 +1356,11 @@ void Func_40a5b0() {
     RequestModel_408b00(0x159, 2);
 }
 
-extern int gCopCars_914080[5];   // 0x914080
-extern int gCopPeds_914094[5];   // 0x914094
+extern int gCopCars[5];   // 0x914080
+extern int gCopPeds[5];   // 0x914094
 extern int g_bffbe4_40a;         // 0xbffbe4
-extern char g_9dd09a_40a;        // 0x9dd09a
-extern char g_9dd09b_40a;        // 0x9dd09b
+extern char g_9dd09a;        // 0x9dd09a
+extern char g_9dd09b;        // 0x9dd09b
 extern unsigned g_9dd09c_40a;    // 0x9dd09c
 extern unsigned gTimeMs;   // 0xc0fd74
 char* FindPlayerPed_40a(int i);  // 0x560f00
@@ -1370,32 +1370,32 @@ char* FindPlayerPed_40a(int i);  // 0x560f00
 void StreamCopModels_40a5e0(int level) {
     if (g_bffbe4_40a)
         return;
-    if (!FindPlayerPed_40a(-1) || *(int*)(FindPlayerPed_40a(-1) + 0x2c) > 2 || !level || g_9dd09b_40a)
-        g_9dd09a_40a = 0;
+    if (!FindPlayerPed_40a(-1) || *(int*)(FindPlayerPed_40a(-1) + 0x2c) > 2 || !level || g_9dd09b)
+        g_9dd09a = 0;
     else {
         unsigned t = gTimeMs;
         if (g_9dd09c_40a < gTimeMs) {
-            g_9dd09a_40a = !g_9dd09a_40a;
+            g_9dd09a = !g_9dd09a;
             g_9dd09c_40a = RandomRange(30000, 50000) + t;
         }
-        if (g_9dd09a_40a)
+        if (g_9dd09a)
             level = 4;
     }
-    if (gStreamingInfo_408[gCopPeds_914094[level]].loadState == 1 &&
-        gStreamingInfo_408[gCopCars_914080[level]].loadState == 1) {
+    if (gStreamingInfo_408[gCopPeds[level]].loadState == 1 &&
+        gStreamingInfo_408[gCopCars[level]].loadState == 1) {
         for (int i = 0; i < 4; i++) {
             if (i == level)
                 continue;
             if (level != 4) {
-                SetModelIsDeletable_40a060(gCopPeds_914094[i]);
-                SetModelTxdIsDeletable(gCopPeds_914094[i]);
+                SetModelIsDeletable_40a060(gCopPeds[i]);
+                SetModelTxdIsDeletable(gCopPeds[i]);
             }
-            SetModelIsDeletable_40a060(gCopCars_914080[i]);
-            SetModelTxdIsDeletable(gCopCars_914080[i]);
+            SetModelIsDeletable_40a060(gCopCars[i]);
+            SetModelTxdIsDeletable(gCopCars[i]);
         }
     }
-    RequestModel_408b00(gCopPeds_914094[level], 2);
-    RequestModel_408b00(gCopCars_914080[level], 2);
+    RequestModel_408b00(gCopPeds[level], 2);
+    RequestModel_408b00(gCopCars[level], 2);
 }
 
 struct CEntityV_40d {
@@ -1415,7 +1415,7 @@ extern unsigned short gScanCode_c100c0;      // 0xc100c0
 extern char gStreamingLoaded_95c8b0[][0x14]; // 0x95c8b0: load state (1 = loaded) per model
 extern CModelInfoT_40d* gModelInfos_40d[];   // 0xb12818
 extern int gCurrArea_40d;                    // 0xbffbe4
-extern float gLodMultiplier_40d;             // 0xbfc538
+extern float g_bfc538;             // 0xbfc538
 bool GetIsTimeInRange(unsigned char on, unsigned char off); // 0x53aff0
 void RequestModel_40d(int id, int flags);    // 0x408b00
 // an entity of a sector list wanted now (not yet loaded, streamed, this area, visible at this hour)
@@ -1450,13 +1450,13 @@ extern char* gCurrentZoneInfo_40c6;          // 0xc98fd8
 extern int gLastZoneType_9dd0f4;             // 0x9dd0f4
 struct CIdList_40c4 { int CountMembers(); };  // 0x62f660
 extern CIdList_40c4 gSpecialCars_40c4;        // 0xc9bcf0
-extern char g_9dd098_40c4;                    // 0x9dd098
+extern char g_9dd098;                    // 0x9dd098
 extern char g_95e980_40c4;                    // 0x95e980
 extern char g_95eae8_40c4;                    // 0x95eae8
 extern int  gLastAltModel_9dd0f0;            // 0x9dd0f0
 bool IsCarModelNeededInCurrentZone_40c4(unsigned model); // 0x408080
 int  ChooseCarModelFromGroup_40c4(int group);   // 0x422ae0
-int  ChooseCarGroup_40c4();                     // 0x62ddf0
+int  ChooseCarGroup();                     // 0x62ddf0
 void RequestModel_40c4(int id, int flags);      // 0x408b00
 void AddToAppropriateCars(int id);         // 0x62f1e0
 void AddGangNearPosition(unsigned* mask);                // 0x446c00
@@ -1484,9 +1484,9 @@ extern short gGangCarsLoaded_95c794;             // 0x95c794: gang bit mask
 extern char  g_9e0c83;                   // 0x9e0c83
 extern int   g_9dd0b0_40b;                       // 0x9dd0b0
 void RequestModel_40b6(int id, int flags);       // 0x408b00
-extern int gPedModelSlots_40b0[8];  // 0x95c7e8
-extern int gNumPedModels_40b0;      // 0x95c79c
-extern int gPedZoneType_95c808;     // 0x95c808
+extern int gPedModelSlots[8];  // 0x95c7e8
+extern int gNumPedModels;      // 0x95c79c
+extern int g_95c808;     // 0x95c808
 extern int gPedSwapTimer_9dd0a8;    // 0x9dd0a8
 extern int gGangSwapTimer_9dd0ac;   // 0x9dd0ac
 extern char* gModelInfos_40b0[20000]; // 0xb12818 (+8: refs, short)
@@ -1498,16 +1498,16 @@ void StreamZonePeds(CVector*) { // the caller passes the player position (0x40f9
     char* zone = gCurrentZoneInfo_c98fd8;
     if (!zone || AnySpecialCarFlag_4075e0())
         return;
-    if ((zone[0xf] & 0x1f) != gPedZoneType_95c808) {
-        int n = gNumPedModels_40b0;
-        for (int* p = gPedModelSlots_40b0; p < gPedModelSlots_40b0 + 8; p++)
+    if ((zone[0xf] & 0x1f) != g_95c808) {
+        int n = gNumPedModels;
+        for (int* p = gPedModelSlots; p < gPedModelSlots + 8; p++)
             if (*p >= 0) {
                 SetModelIsDeletable_40a060(*p);
                 SetModelTxdIsDeletable(*p);
                 *p = -1;
             }
-        gPedZoneType_95c808 = gCurrentZoneInfo_c98fd8[0xf] & 0x1f;
-        gNumPedModels_40b0 = 0;
+        g_95c808 = gCurrentZoneInfo_c98fd8[0xf] & 0x1f;
+        gNumPedModels = 0;
         if (n < 4)
             n = 4;
         for (int i = 0; i < n; i++) {
@@ -1515,10 +1515,10 @@ void StreamZonePeds(CVector*) { // the caller passes the player position (0x40f9
             if (m >= 0) {
                 RequestModel_40b6(m, 10);
                 gStreamingInfo_408[m].flags &= 0xfd;
-                gNumPedModels_40b0++;
-                gPedModelSlots_40b0[i] = m;
+                gNumPedModels++;
+                gPedModelSlots[i] = m;
             } else
-                gPedModelSlots_40b0[i] = -1;
+                gPedModelSlots[i] = -1;
         }
         gPedSwapTimer_9dd0a8 = 300 - 1;
     } else if (gPedSwapTimer_9dd0a8 >= 0)
@@ -1526,7 +1526,7 @@ void StreamZonePeds(CVector*) { // the caller passes the player position (0x40f9
     else {
         int k, old;
         for (k = 0; k < 8; k++) {
-            old = gPedModelSlots_40b0[k];
+            old = gPedModelSlots[k];
             if (old == -1 || *(short*)(gModelInfos_40b0[old] + 8) == 0)
                 break;
         }
@@ -1535,16 +1535,16 @@ void StreamZonePeds(CVector*) { // the caller passes the player position (0x40f9
             if (m != old && m >= 0) {
                 RequestModel_40b6(m, 10);
                 gStreamingInfo_408[m].flags &= 0xfd;
-                if (gNumPedModels_40b0 == 8) {
+                if (gNumPedModels == 8) {
                     SetModelIsDeletable_40a060(old);
                     SetModelTxdIsDeletable(old);
-                    gPedModelSlots_40b0[k] = -1;
+                    gPedModelSlots[k] = -1;
                 } else
-                    gNumPedModels_40b0++;
+                    gNumPedModels++;
                 int i = 0;
-                while (gPedModelSlots_40b0[i] >= 0)
+                while (gPedModelSlots[i] >= 0)
                     i++;
-                gPedModelSlots_40b0[i] = m;
+                gPedModelSlots[i] = m;
                 gPedSwapTimer_9dd0a8 = 300;
             }
         }
@@ -1666,19 +1666,19 @@ void ResortCarLists_40bc10() {
     }
 }
 
-extern int gPedModelSlots_40be[8];   // 0x95c7e8
-extern int gNumPedModels_40be;       // 0x95c79c
-extern int g_95c808_40be;            // 0x95c808
+extern int gPedModelSlots[8];   // 0x95c7e8
+extern int gNumPedModels;       // 0x95c79c
+extern int g_95c808;            // 0x95c808
 // the loaded population and gang ped models are made deletable, model 7 is requested
 // 0x40be70
 void RemoveAllPedModels() {
-    for (int* p = gPedModelSlots_40be; p < gPedModelSlots_40be + 8; p++)
+    for (int* p = gPedModelSlots; p < gPedModelSlots + 8; p++)
         if (*p >= 0) {
             SetModelIsDeletable_40a060(*p);
             SetModelTxdIsDeletable(*p);
             *p = -1;
         }
-    gNumPedModels_40be = 0;
+    gNumPedModels = 0;
     RequestModel_40b6(7, 2);
     for (CGangInfo_40b* g = gPedTypeGroups; g < gPedTypeGroups + 10; g++)
         for (int k = 0; k < 5; k++)
@@ -1686,7 +1686,7 @@ void RemoveAllPedModels() {
                 SetModelIsDeletable_40a060(gPedGroupModels[g->pedGroup][k]);
                 SetModelTxdIsDeletable(gPedGroupModels[g->pedGroup][k]);
             }
-    g_95c808_40be = -1;
+    g_95c808 = -1;
     gGangPedsLoaded = 0;
     gGangCarsLoaded_95c794 = 0;
 }
@@ -1710,20 +1710,20 @@ void Func_40c4a0() {
     if (!gCurrentZoneInfo_c98fd8)
         return;
     int group;
-    if (g_9e0c81_407)
+    if (g_9e0c81)
         group = 4;
-    else if (g_9e0ca3_407)
+    else if (g_9e0ca3)
         group = 3;
     else if (g_9e0c86_408)
         group = 0x1e;
     else if (g_9e0c87_408)
         group = 0x1f;
-    else if (g_9e0c84_407)
+    else if (g_9e0c84)
         group = 0x20;
-    else if (g_9e0c9e_407)
+    else if (g_9e0c9e)
         group = 0x21;
     else {
-        if (g_9dd098_40c4 && (gSpecialCars_40c4.CountMembers() < 2 || (gSpecialCars_40c4.CountMembers() <= 2 && (char)(rand() & 7) == 3))) {
+        if (g_9dd098 && (gSpecialCars_40c4.CountMembers() < 2 || (gSpecialCars_40c4.CountMembers() <= 2 && (char)(rand() & 7) == 3))) {
             id = ChooseCarModelFromGroup_40c4(0x1d);
             if (id >= 0)
                 goto found;
@@ -1743,7 +1743,7 @@ void Func_40c4a0() {
         }
         if (id >= 0)
             goto found;
-        group = ChooseCarGroup_40c4();
+        group = ChooseCarGroup();
     }
     id = ChooseCarModelFromGroup_40c4(group);
     if (id < 0)
@@ -1784,14 +1784,14 @@ extern short gWeatherRegion;              // 0xd0d064
 extern int g_945e10;          // 0x945e10
 extern int g_9dd0f8_40c6;                // 0x9dd0f8
 extern CIdList_40b gLoadedVehicles_40c6;   // 0x95c80c
-extern int gDesiredVehicles_40c6;        // 0x914078
+extern int g_914078;        // 0x914078
 extern char g_95c4ce_40c6, g_95c4cd_40c6; // 0x95c4ce, 0x95c4cd
 extern int g_93ff6c[4];             // 0x93ff6c
 // models that depend on the wanted level (0x1ab/0x11d, 0x1ea/0x11e, 0x1b0/0x1b1/0x11f, 0x1f1/0x1e8), one model
 // of group 0x945e10 chosen by zone flags, more cars when few are loaded, and the four models of 0x93ff6c
 // 0x40c670
 void StreamWantedAndZoneModels_40c670() {
-    StreamZoneModels_40c6(gCurrLevel_407);
+    StreamZoneModels_40c6(g_c3099c);
     if (FindPlayerWanted_40c6(-1)->Func_57b0a0()) {
         RequestModel_40b6(0x1ab, 2);
         RequestModel_40b6(0x11d, 2);
@@ -1847,7 +1847,7 @@ void StreamWantedAndZoneModels_40c670() {
     }
     if (g_9dd0f8_40c6 >= 0)
         g_9dd0f8_40c6--;
-    else if (gLoadedVehicles_40c6.Count() <= gDesiredVehicles_40c6 && gCurrentZoneInfo_c98fd8) {
+    else if (gLoadedVehicles_40c6.Count() <= g_914078 && gCurrentZoneInfo_c98fd8) {
         Func_40c4a0();
         g_9dd0f8_40c6 = 350;
     }
@@ -1900,7 +1900,7 @@ void ProcessEntitiesInSectorList_40d470(CPtrNode_40d** list, float x, float y, f
         CModelInfoT_40d* mi = WantedModel_40d(e);
         if (!mi)
             continue;
-        float lod = *(float*)((char*)mi + 0x18) * gLodMultiplier_40d;
+        float lod = *(float*)((char*)mi + 0x18) * g_bfc538;
         float d2max = lod * lod;
         if (radius * radius < d2max)
             d2max = radius * radius;
@@ -1962,7 +1962,7 @@ bool ConvertBufferToObject_40d890(char* buf, int id) {
             ok = LoadClumpFromStream_547360(st, id);
         }
         if (s.loadState != 4) {
-            RemoveTxdRef_7660d0(*(short*)((char*)m + 0xa));
+            RemoveTxdRef(*(short*)((char*)m + 0xa));
             if (anim != -1)
                 RemoveAnimBlockRef_4de180(anim);
             if (!ok)
@@ -2037,7 +2037,7 @@ fail_rerequest:
 
 unsigned CdStreamGetLastPosn_4064d0(); // 0x4064d0
 extern int  gMaxEntrySize;  // 0x95c88c: half buffer, sectors
-extern char g_9dd0a0_40d;                 // 0x9dd0a0
+extern char g_9dd0a0;                 // 0x9dd0a0
 // starts reading the next requested files that follow each other on the disc into the channel's
 // buffer (up to 16, at most one ped / vehicle each, nothing bigger than the buffer)
 // 0x40dd60
@@ -2116,7 +2116,7 @@ void RequestModelStream_40dd60(int ch) {
         gStreamingInfoBase_9dd090[s.next].prev = s.prev;
         gStreamingInfoBase_9dd090[s.prev].next = s.next;
         s.prev = -1;
-        gNumRequests_95c89c--;
+        gNumRequests--;
         s.next = -1;
         if (s.flags & 0x10) {
             s.flags &= 0xef;
@@ -2133,8 +2133,8 @@ void RequestModelStream_40dd60(int ch) {
     c.size = total;
     c.sector = pos;
     c.retries = 0;
-    if (g_9dd0a0_40d)
-        g_9dd0a0_40d = 0;
+    if (g_9dd0a0)
+        g_9dd0a0 = 0;
 }
 
 // 0x40e580
@@ -2143,7 +2143,7 @@ void Func_40e580() {
     StreamCopModels_40a5e0(1);
 }
 
-void ClearScanCodes_40e();                                // 0x57c660
+void ClearScanCodes();                                // 0x57c660
 extern CPtrNode_40d* gSectors_40e[120 * 120][2];          // 0xc103f0
 extern CPtrNode_40d* gRepeatSectors_40e[16 * 16][3];      // 0xc2c5f0
 // requests the models of the world around pos: sectors inside the streaming radius completely,
@@ -2166,7 +2166,7 @@ void AddModelsToRequestList_40e5a0(float* pos, int flags) {
     if (gScanCode_c100c0 < 0xffff)
         gScanCode_c100c0++;
     else {
-        ClearScanCodes_40e();
+        ClearScanCodes();
         gScanCode_c100c0 = 1;
     }
     for (int y = y0; y <= y1; y++)
@@ -2206,7 +2206,7 @@ struct CIdList_40f {
     int Count(); // 0x62f660
 };
 extern CIdList_40f gLoadedVehicles_95c80c; // 0x95c80c
-extern int gDesiredVehicles_914078;        // 0x914078
+extern int g_914078;        // 0x914078
 bool RemoveLoadedVehicle_40d220();         // 0x40d220
 int  GetTxdNumRefs_766100(int slot);       // 0x766100
 void RemoveTxdAndModels_40d380(int slot);  // 0x40d380
@@ -2231,7 +2231,7 @@ bool ProcessLoadingChannel_40f330(int ch) {
                     continue;
                 int size = gStreamingInfo_408[id].cdSize;
                 if (id < 20000 && gModelInfos_408[id]->GetModelType() == 6 &&
-                    gLoadedVehicles_95c80c.Count() >= gDesiredVehicles_914078 && !RemoveLoadedVehicle_40d220() &&
+                    gLoadedVehicles_95c80c.Count() >= g_914078 && !RemoveLoadedVehicle_40d220() &&
                     !(gStreamingInfo_408[id].flags & 6)) {
                     short txd = *(short*)((char*)gModelInfos_408[id] + 0xa);
                     RemoveModel_408cd0(id);
@@ -2348,12 +2348,12 @@ void SetIplExtraPos(const CVector* pos); // 0x4045f0
 // the channels, collision and IPLs around the player (or the streaming focus entity)
 // 0x40f870
 void Update_40f870() {
-    gNumRequests_40f8_copy = gNumRequests_4078;
+    gNumRequests_40f8_copy = gNumRequests;
     if (g_c0fd3a || g_c0fd39)
         return;
     float h = gCamera.Func_521af0(0);
     h = CamPos_40f8()->z - h;
-    if (!gIplLoadingDisabled && !gStreamingFlag_4078) {
+    if (!gIplLoadingDisabled && !g_c07783) {
         if (h < 50.0f) {
             if (g_c07781)
                 AddModelsToRequestList_40f8(CamPos_40f8(), 0);
@@ -2361,9 +2361,9 @@ void Update_40f870() {
             LoadScene_40f8(CamPos_40f8(), 0);
     }
     if ((gFrameCounter & 0x7f) == 0x6a) {
-        g_9dd098_40c4 = 0;
+        g_9dd098 = 0;
         if (CamPos_40f8()->z < 500.0f)
-            g_9dd098_40c4 = gPaths_40f8.Func_4549a0(*CamPos_40f8(), 80.0f);
+            g_9dd098 = gPaths_40f8.Func_4549a0(*CamPos_40f8(), 80.0f);
     }
     CVector tmp;
     if (!gIplLoadingDisabled && !g_bd6f3e_40f8 && gCurrArea_40f8 == 0 && g_abaa48 != 1 && h < 50.0f) {
@@ -2402,7 +2402,7 @@ void LoadAllRequestedModels_40fc00(bool onlyPriority) {
     gLoadingAll_9dd100 = 1;
     FlushChannels_40f660();
     int ch = 0;
-    int left = gNumRequests_95c89c * 2 > 9 ? gNumRequests_95c89c * 2 : 10;
+    int left = gNumRequests * 2 > 9 ? gNumRequests * 2 : 10;
     for (;;) {
         CStreamingInfo_407* first = NextInList_407(gRequestedListHead_407);
         if ((first == gRequestedListTail_407 && !gChannels[0].state && !gChannels[1].state) ||
@@ -2448,12 +2448,12 @@ extern CStreamingInfo_40f* gReqListEnd_95c840;    // 0x95c840
 extern CStreamingInfo_40f* gInfoBase_9dd090;      // 0x9dd090 (array the next indices refer to)
 extern CStreamingInfo_40f gStreamingInfo_95c8a0[]; // 0x95c8a0 (model infos, 0x14 each)
 extern char gLoadingScene_9dd099;                 // 0x9dd099
-extern char gStreamingFlag_c07783;                // 0xc07783
+extern char g_c07783;                // 0xc07783
 extern int  gPlayers;                   // 0xc100d0
 extern int  gCurrArea_40f;                        // 0xbffbe4
-extern char gPopulationEnabled_91407c;            // 0x91407c
+extern char gPopulationEnabled;            // 0x91407c
 extern int  gPopCycleZone_c98fd8;                 // 0xc98fd8
-int   GetLevelFromPosition_40f(float* pos);       // 0x585c80
+int   extended(float* pos);       // 0x585c80
 float* FindPlayerCoors_40f(float* out, int player); // 0x560ce0
 void  RemoveModel_40f(int id);                    // 0x408cd0
 void  DeleteAllRwObjects_40f();                   // 0x409450
@@ -2467,7 +2467,7 @@ struct CPathFind_40f {
 };
 extern CPathFind_40f gPaths_40f;                  // 0x9e6a90
 int   GetZoneInfo(float* pos, int a);         // 0x585e90 (zone of pos)
-int   ChooseCarModel_40f();                       // 0x62ddf0
+int   ChooseCarGroup();                       // 0x62ddf0
 int   GetCarModelIndex_40f(int m);                // 0x422ae0
 void  RequestModel_40f(int id, int flags);        // 0x408b00
 void  StreamZoneModels_40f(int level);            // 0x40a5e0
@@ -2477,7 +2477,7 @@ void  CreatePopulationAround();               // 0x633fc0
 // a new zone, then the population
 // 0x40fd60
 void LoadScene_40fd60(float* pos) {
-    int level = GetLevelFromPosition_40f(pos);
+    int level = extended(pos);
     float player[3] = {0, 0, 0};
     gLoadingScene_9dd099 = 1;
     if (gPlayers) {
@@ -2495,7 +2495,7 @@ void LoadScene_40fd60(float* pos) {
             RemoveModel_40f(id);
         i = n;
     }
-    gStreamingFlag_c07783 = 0;
+    g_c07783 = 0;
     DeleteAllRwObjects_40f();
     RemoveBuildingsNotInArea_40f(pos);
     IplLoadScene_40f(pos[0], pos[1], pos[2], 1);
@@ -2504,11 +2504,11 @@ void LoadScene_40fd60(float* pos) {
     RadarStreamAround(pos);
     gPaths_40f.LoadSceneForPathNodes(pos[0], pos[1], pos[2]);
     if (gCurrArea_40f == 0) {
-        if (gPopulationEnabled_91407c && GetZoneInfo(pos, 0) != GetZoneInfo(player, 0)) {
+        if (gPopulationEnabled && GetZoneInfo(pos, 0) != GetZoneInfo(player, 0)) {
             for (int k = 5; k; k--)
                 if (gPopCycleZone_c98fd8) {
                     GetZoneInfo(pos, 0);
-                    int m = GetCarModelIndex_40f(ChooseCarModel_40f());
+                    int m = GetCarModelIndex_40f(ChooseCarGroup());
                     if (m >= 0)
                         RequestModel_40f(m, 8);
                 }
@@ -2536,11 +2536,11 @@ float g_9dd0b4 = g_91410c * 10.0; // 0x9dd0b4
 
 extern CStreamingInfo_407* g_95c844; // 0x95c844
 extern char gStreamedScriptRefs_abf4d4[][0x20]; // 0xabf4d4
-extern char gKeepZoneVehicles_9dd098; // 0x9dd098
+extern char g_9dd098; // 0x9dd098
 extern CIdList_40b gBoats_c9bcf0; // 0xc9bcf0
 int GetAnimBlockRefs_4de1a0(int block); // 0x4de1a0
 CPed* FindPlayerPed(int player); // 0x560ee0
-extern float gEvictLodScale_bfc538; // 0xbfc538
+extern float g_bfc538; // 0xbfc538
 extern float gEvictBigScale; // 0x940134
 
 static short StreamedModelReferences_40e(int id) {
@@ -2549,10 +2549,10 @@ static short StreamedModelReferences_40e(int id) {
 
 // 0x40c1c0
 bool RemoveLoadedPed_40c1c0() {
-    if (gPedZoneType_95c808 == -1 || AnySpecialCarFlag_4075e0())
+    if (g_95c808 == -1 || AnySpecialCarFlag_4075e0())
         return false;
     for (int i = 0; i < 8; ++i) {
-        int id = gPedModelSlots_95c7e8[i];
+        int id = gPedModelSlots[i];
         if (id >= 0 && gStreamingInfo_408[id].loadState == 1 &&
             !(gStreamingInfo_408[id].flags & 6) && !StreamedModelReferences_40e(id)) {
             RemoveModel_408cd0(id);
@@ -2578,7 +2578,7 @@ static bool RemoveVehicleFromList_40d(CIdList_40b& list) {
 bool RemoveLoadedVehicle_40d220() {
     if (RemoveVehicleFromList_40d(gInappropriateCars_40b))
         return true;
-    if (gBoats_c9bcf0.Count() > (gKeepZoneVehicles_9dd098 ? 2 : 0) &&
+    if (gBoats_c9bcf0.Count() > (g_9dd098 ? 2 : 0) &&
         RemoveVehicleFromList_40d(gBoats_c9bcf0))
         return true;
     CIdList_40b sorted = gAppropriateCars_40b;
@@ -2597,7 +2597,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
             continue;
         int id = entity->m_modelIndex;
         char* model = (char*)gModelInfos_408[id];
-        float lodRange = *(float*)(model + 0x18) * gEvictLodScale_bfc538;
+        float lodRange = *(float*)(model + 0x18) * g_bfc538;
         if (entity->m_flags & 0x100)
             lodRange *= gEvictBigScale;
         CEntity* lod = *(CEntity**)((char*)entity + 0x30);
@@ -2647,7 +2647,7 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
         }
     }
     if (CamPos_40f8()->z - gCamera.Func_521af0(0) > 50.0) {
-        if (gNumPedModels_95c79c >= 5 && RemoveLoadedPed_40c1c0())
+        if (gNumPedModels >= 5 && RemoveLoadedPed_40c1c0())
             return true;
         if (gLoadedVehicles_95c80c.Count() >= 5 && RemoveLoadedVehicle_40d220())
             return true;
@@ -2655,7 +2655,7 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
     if (!gLoadingScene_9dd099) {
         if (RemoveDistantStreamingObject_409ba0(false, (unsigned char)flags))
             return true;
-        if (gNumPedModels_95c79c >= 5 && RemoveLoadedPed_40c1c0())
+        if (gNumPedModels >= 5 && RemoveLoadedPed_40c1c0())
             return true;
         if ((gLoadedVehicles_95c80c.Count() >= 8 || (gCurrArea_408 && gLoadedVehicles_95c80c.Count() >= 5)) &&
             RemoveLoadedVehicle_40d220())
@@ -2666,7 +2666,7 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
     if ((gLoadedVehicles_95c80c.Count() >= 8 || (gCurrArea_408 && gLoadedVehicles_95c80c.Count() >= 5)) &&
         RemoveLoadedVehicle_40d220())
         return true;
-    return gNumPedModels_95c79c >= 5 && RemoveLoadedPed_40c1c0();
+    return gNumPedModels >= 5 && RemoveLoadedPed_40c1c0();
 }
 
 

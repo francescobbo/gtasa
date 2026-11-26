@@ -35,7 +35,7 @@ extern char g_b0d058; // 0xb0d058
 extern int g_b0d05c; // 0xb0d05c
 extern int g_b0eae4; // 0xb0eae4
 extern char g_b120c0; // 0xb120c0
-extern int g_b12588; // 0xb12588
+extern int gPreRenderCount; // 0xb12588
 extern int g_b1258c; // 0xb1258c
 
 class CUnk_49f47b { // placeholder: class unknown (row 0x49f47b)
@@ -748,13 +748,13 @@ void CUnk_49f47b::Func_4a27e0() {
 }
 
 extern char g_abaa48;            // 0xabaa48 (1: skip)
-extern char gUSJEnabled_b120c0_4a2;       // 0xb120c0
+extern char g_b120c0;       // 0xb120c0
 extern char gUSJLanded_b120c1;            // 0xb120c1
 extern int gUSJState_b120c8;              // 0xb120c8: 0 idle, 1 in the air, 2 finished
 extern CPoolSlot_4a2* gUSJCurrent_b120bc; // 0xb120bc
 extern int gUSJTimer_b120c4;              // 0xb120c4 ms
 extern int gUSJDone_b120d0;               // 0xb120d0
-extern int gUSJCount_b120cc;              // 0xb120cc
+extern int gUSJCount;              // 0xb120cc
 extern float g_c0fd58;           // 0xc0fd58
 extern char gPlayerInfos_c100d0_4a2[];    // 0xc100d0 (0x190 each)
 extern ObjectPool<CPoolSlot_4a2>* gPool_b120b8_2; // 0xb120b8
@@ -794,7 +794,7 @@ void Func_4a2820() {
     char* veh = *(char**)(ped + 0x58c);
     switch (gUSJState_b120c8) {
     case 0: {
-        if (!gUSJEnabled_b120c0_4a2 || info[0xdc] || !(*(unsigned*)(ped + 0x46c) & 0x100) || !veh)
+        if (!g_b120c0 || info[0xdc] || !(*(unsigned*)(ped + 0x46c) & 0x100) || !veh)
             return;
         CVehUSJ_4a2* v = (CVehUSJ_4a2*)veh;
         if (v->Func_70b040() == 4 || *(char**)(veh + 0x460) != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
@@ -870,13 +870,13 @@ void Func_4a2820() {
             gUSJCurrent_b120bc->e = 1;
             gUSJDone_b120d0++;
             IncrementStat(0x91, 1.0f);
-            int reward = gUSJDone_b120d0 == gUSJCount_b120cc ? 10000 : gUSJCurrent_b120bc->d;
+            int reward = gUSJDone_b120d0 == gUSJCount ? 10000 : gUSJCurrent_b120bc->d;
             *(int*)(info + 0xb8) += reward;
             gAudio.Func_512f80(0x2b, 0.0f, 1.0f);
             char* t = gText.Get("USJ");
             if (t)
                 Func_6ccd40_4a2(t, 5000, 4);
-            if (gUSJDone_b120d0 == gUSJCount_b120cc && (t = gText.Get("USJ_ALL")) != 0)
+            if (gUSJDone_b120d0 == gUSJCount && (t = gText.Get("USJ_ALL")) != 0)
                 SetHelpMessage(t, 0, 0, 0);
             t = gText.Get("REWARD");
             if (t)
@@ -891,7 +891,7 @@ void Func_4a2820() {
 
 struct CPoolRaw_4a2 { void* objects; unsigned char* flags; int size; int firstFree; bool ownsArrays; };
 extern CPoolRaw_4a2* gPool_b120b8; // 0xb120b8: 256 slots of 0x44 bytes
-extern char g_b120c0_4a2;          // 0xb120c0
+extern char g_b120c0;          // 0xb120c0
 // 0x4a2d80
 void Func_4a2d80() {
     CPoolRaw_4a2* p = new CPoolRaw_4a2;
@@ -907,13 +907,13 @@ void Func_4a2d80() {
         }
     }
     gPool_b120b8 = p;
-    g_b120c0_4a2 = 1;
+    g_b120c0 = 1;
 }
 
 // 0x4a2d20 target: ?New@?$ObjectPool@UCPoolSlot_4a2@@@@QAEPAUCPoolSlot_4a2@@XZ
 template CPoolSlot_4a2* ObjectPool<CPoolSlot_4a2>::New();
 
-extern int g_b120cc; // 0xb120cc
+extern int gUSJCount; // 0xb120cc
 struct CBlock18_4a2 { int v[6]; };
 struct CBlockC_4a2 { int v[3]; };
 // adds an entry to the 0xb120b8 pool; its index, -1 when there is no pool or it is full
@@ -930,7 +930,7 @@ int Func_4a2f50(CBlock18_4a2* a, CBlock18_4a2* b, CBlockC_4a2* c, int d) {
     p->d = d;
     p->e = 0;
     p->f = 0;
-    g_b120cc++;
+    gUSJCount++;
     return p - gPool_b120b8_2->objects;
 }
 
@@ -953,16 +953,16 @@ CUnk_49f47b* CUnk_49f47b::Func_4a2ea0(char a0) {
 }
 
 // 0x4a3090
-void Func_4a3090() { g_b12588 = 0; g_b1258c = 0; }
+void Func_4a3090() { gPreRenderCount = 0; g_b1258c = 0; }
 
 struct CPreRenderEntry_4a3 { void* entity; unsigned char value; };
 extern CPreRenderEntry_4a3 gPreRenderList_b120d8[]; // 0xb120d8
-extern int gPreRenderCount_b12588;                 // 0xb12588
+extern int gPreRenderCount;                 // 0xb12588
 // 0x4a30d0
 void AddPreRenderEntity_4a30d0(void* e) {
-    gPreRenderList_b120d8[gPreRenderCount_b12588].entity = e;
-    gPreRenderList_b120d8[gPreRenderCount_b12588].value = 0;
-    gPreRenderCount_b12588++;
+    gPreRenderList_b120d8[gPreRenderCount].entity = e;
+    gPreRenderList_b120d8[gPreRenderCount].value = 0;
+    gPreRenderCount++;
 }
 
 // model info view: slot 1 (0x4cea50 / atomic 0x4cf590) returns the atomic info, slot 9 the type (1 atomic), flags at +0x12
@@ -992,7 +992,7 @@ void Func_4a31b0(int a0) { Func_766a40((void*)a0); }
 
 void SetAtomicFlags_4a31(void* atomic, short flags); // 0x766a20
 static inline CPreRenderEntry_4a3* FindPreRender_4a31(void* e) {
-    for (int i = gPreRenderCount_b12588; i;) {
+    for (int i = gPreRenderCount; i;) {
         i--;
         if (gPreRenderList_b120d8[i].entity == e)
             return &gPreRenderList_b120d8[i];
@@ -1009,7 +1009,7 @@ void SetupBreakableGlass(void* e) {
 }
 
 // 0x4a3220
-int Func_4a3220() { return (int)((float)(unsigned)g_b1258c / (float)(unsigned)g_b12588 * 100.0); }
+int Func_4a3220() { return (int)((float)(unsigned)g_b1258c / (float)(unsigned)gPreRenderCount * 100.0); }
 
 extern int gTagMaterialColour_b12590; // 0xb12590
 void SetAtomicFlags_4a3(char* atomic, short flags); // 0x766a20

@@ -38,11 +38,11 @@ public:
 // rampage (CDarkel-like; name unproven) state 0x9e21f4, start 0x9e21d0, time limit 0x9e21d8, kills left
 // 0x9e21dc, text 0x9e21c0, 0x9e153a: the KILLPA intro
 extern char     g_abaa48;        // 0xabaa48
-extern short    gRampageState_9e21f4; // 0x9e21f4
+extern short    g_9e21f4; // 0x9e21f4
 extern char     g_9e153a_43f;        // 0x9e153a
 extern unsigned gRampageStart_9e21d0; // 0x9e21d0
-extern int      gRampageTime_9e21d8;  // 0x9e21d8
-extern int      gRampageKills_9e21dc; // 0x9e21dc
+extern int      gDuration;  // 0x9e21d8
+extern int      gRampageKills; // 0x9e21dc
 extern unsigned short* gRampageText_9e21c0; // 0x9e21c0
 extern unsigned gTimeInMs_43f;       // 0xc0fd74
 extern unsigned gFrameCounter;   // 0xc0fd40
@@ -75,7 +75,7 @@ void PrintString(float x, float y, const unsigned short* s); // 0x738180
 void DrawRampageMessages() {
     if (g_abaa48 == 1)
         return;
-    switch (gRampageState_9e21f4) {
+    switch (g_9e21f4) {
     case 1:
     case 4:
         break;
@@ -116,14 +116,14 @@ draw:
         y1 = (float)(y1 + k);
         y2 = (float)(k + y2);
     }
-    if (gRampageTime_9e21d8 >= 0) {
-        unsigned left = gRampageTime_9e21d8 - gTimeInMs_43f + gRampageStart_9e21d0;
+    if (gDuration >= 0) {
+        unsigned left = gDuration - gTimeInMs_43f + gRampageStart_9e21d0;
         sprintf(g_bfe9b0, "%d:%02d", left / 60000, left % 60000 / 1000);
         GxtStrcpy(g_bfe9b0, gGxtBuf);
         if (left > 4000 || (gFrameCounter & 1))
             PrintString((float)((float)gScreenW - (float)gScreenW / 640.0 * 32.0), y1, gGxtBuf);
     }
-    sprintf(g_bfe9b0, "%d", gRampageKills_9e21dc < 0 ? 0 : gRampageKills_9e21dc);
+    sprintf(g_bfe9b0, "%d", gRampageKills < 0 ? 0 : gRampageKills);
     GxtStrcpy(g_bfe9b0, gGxtBuf);
     PrintString((float)((float)gScreenW - (float)gScreenW / 640.0 * 32.0), y2, gGxtBuf);
 }
@@ -167,14 +167,14 @@ bool Func_43fbd0(CUnk_422467* p0) {
 // 0x43ff70
 short Func_43ff70(int a0, int a1) { return g_9e1540[a1 + a0 * 2]; }
 
-extern short    gState_9e21f4_440;   // 0x9e21f4
+extern short    g_9e21f4;   // 0x9e21f4
 extern unsigned gStart_9e21d0_440;   // 0x9e21d0
-extern int      gDuration_9e21d8_440; // 0x9e21d8
+extern int      gDuration; // 0x9e21d8
 extern int      gSecs_9e21d4_440;    // 0x9e21d4
-extern int      g_9e21dc_440;        // 0x9e21dc
-extern char     g_9e2307_440;        // 0x9e2307
+extern int      gRampageKills;        // 0x9e21dc
+extern char     g_9e2307;        // 0x9e2307
 extern unsigned g_9e2360_440;        // 0x9e2360
-extern int      g_945cb4_440;        // 0x945cb4
+extern int      g_945cb4;        // 0x945cb4
 extern int      g_c10260_440;        // 0xc10260
 extern char     g_9e1538_440;        // 0x9e1538
 extern unsigned gTimeInMs_440;       // 0xc0fd74
@@ -187,41 +187,41 @@ CPed_440* FindPlayerPed(int player);              // 0x560ee0
 // 0x9e21dc is positive, state 2 (stat 0xa8 with 0x9e1538, 0x626b30(0) on the player)
 // 0x440380
 void UpdateTimer_440380() {
-    short st = gState_9e21f4_440;
+    short st = g_9e21f4;
     if (st != 1 && st != 4)
         return;
     unsigned now = gTimeInMs_440;
-    int remain = gStart_9e21d0_440 - now + gDuration_9e21d8_440;
-    if ((remain <= 0 && gDuration_9e21d8_440 >= 0) || (st == 4 && !g_c10260_440)) {
+    int remain = gStart_9e21d0_440 - now + gDuration;
+    if ((remain <= 0 && gDuration >= 0) || (st == 4 && !g_c10260_440)) {
         if (st == 4) {
-            g_9e2307_440 = 3;
+            g_9e2307 = 3;
             g_9e2360_440 = now;
         }
-        gState_9e21f4_440 = 3;
-        g_945cb4_440 = -1;
+        g_9e21f4 = 3;
+        g_945cb4 = -1;
         gStart_9e21d0_440 = now;
         Func_440040();
-        st = gState_9e21f4_440;
+        st = g_9e21f4;
         now = gTimeInMs_440;
     } else {
         int secs = remain / 1000;
         if (secs != gSecs_9e21d4_440) {
             if (gSecs_9e21d4_440 < 12) {
                 gAudio.Func_512f80(0x21, 0.0f, 1.0f);
-                st = gState_9e21f4_440;
+                st = g_9e21f4;
                 now = gTimeInMs_440;
             }
             gSecs_9e21d4_440 = secs;
         }
     }
-    if (g_9e21dc_440 > 0)
+    if (gRampageKills > 0)
         return;
     if (st == 4) {
-        g_9e2307_440 = (char)st;
+        g_9e2307 = (char)st;
         g_9e2360_440 = now;
     }
-    gState_9e21f4_440 = 2;
-    g_945cb4_440 = -1;
+    g_9e21f4 = 2;
+    g_945cb4 = -1;
     if (g_9e1538_440) {
         IncrementStat(0xa8, 1.0f);
         now = gTimeInMs_440;

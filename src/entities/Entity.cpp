@@ -440,7 +440,7 @@ struct CModelInfoRef_543 {
     void RemoveRef(); // 0x4ceba0
 };
 void  RemoveTxdRef_409b50(int slot);              // 0x409b50 (placeholder: callee of +0x28)
-extern int gNumBuildingsWithRw_bfeb1c;         // 0xbfeb1c
+extern int gNumBuildingsWithRw;         // 0xbfeb1c
 struct CMovingList_543 {
     void Remove(void* e); // 0x542fa0
 };
@@ -460,7 +460,7 @@ struct CPtrListD_543 {
 };
 extern CModelInfoV_543* gModelInfos_543[]; // 0xb12818
 extern char gCreatingDamaged;       // 0xb12810
-extern int  gNumBuildingRwObjects_bfeb1c;  // 0xbfeb1c
+extern int  gNumBuildingsWithRw;  // 0xbfeb1c
 extern CPtrListD_543 gAnimatedBuildings_543; // 0xc100cc
 bool  IsGlassBreakable_543(void* e);       // 0x4a3130
 void  SetupBreakableGlass(void* e);    // 0x4a31c0
@@ -546,7 +546,7 @@ void CEntity::CreateRwObject() {
     if (!rw)
         return;
     if ((m_typeStatus & 7) == 1)
-        gNumBuildingRwObjects_bfeb1c++;
+        gNumBuildingsWithRw++;
     float* frameM = (float*)(*(char**)(rw + 4) + 0x10);
     if (!m_matrix)
         m_placement.UpdateRwMatrix(frameM);
@@ -657,7 +657,7 @@ void CEntity::DeleteRwObject() {
     RemoveTxdRef_409b50(field_28);
     field_28 = 0;
     if ((m_typeStatus & 7) == 1)
-        gNumBuildingsWithRw_bfeb1c--;
+        gNumBuildingsWithRw--;
     char* mi = gModelInfos_542[m_modelIndex];
     if (((CModelVirt_5439*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
         (m_typeStatus & 7) != 4)

@@ -114,11 +114,35 @@ def rewrite(p, text, renames, keep=()):
     return pat.sub(lambda m: r[m.group(1)], text)
 
 
+def same_type(renames):
+    """Addresses whose declarations all have one type (the declaration text with the name taken out)."""
+    decl = re.compile(r"^(?:extern\s+)?([^/{}]*?);\s*//\s*0x([0-9a-f]{6,8})\b")
+    names = collections.defaultdict(set)
+    for n, (best, a) in renames.items():
+        names[a] |= {n, best}
+    types = collections.defaultdict(set)
+    for p in files(["src", "include"], (".cpp", ".h")):
+        for l in open(p, encoding="latin-1"):
+            if (m := decl.match(l)) and (a := int(m.group(2), 16)) in names:
+                t = m.group(1)
+                for n in names[a]:
+                    if (t2 := re.sub(r"(?<!\w)%s(?!\w)" % n, "@", t)) != t:
+                        types[a].add(re.sub(r"\b[ap]\d+\b|\s+", " ", t2).strip())  # parameter names don't count
+                        break
+    return {a for a, ts in types.items() if len(ts) == 1}
+
+
+def defined(p):
+    """Addresses a file defines (an own-line `// 0x` annotation above a body)."""
+    return {int(a, 16) for a in re.findall(r"^\s*//\s*0x([0-9a-f]{6,8})\s*$", open(p, encoding="latin-1").read(), re.M)}
+
+
 def units_seeing_several(renames):
     """{file: {name}}: in a translation unit (a .cpp + the project headers it includes) that sees two
-    or more names for one address, those names stay as they are, in every file of the unit. Two names
-    are what keeps a same-file definition from being inlined (`_alias`), and what lets the compiler
-    assume two accesses don't overlap: merging them changes code."""
+    or more names for one address, those names stay as they are, in every file of the unit, when they
+    can matter: a definition in the unit called by its other name is not inlined (`_alias`), and two
+    declarations of other types are two layouts. Same-type declarations do merge: one name is what the
+    original had, and a matching function that relied on two (no-alias codegen) shows in --verify."""
     inc = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.M)
     tok = re.compile(r"(?:(?<![\w$])|(?<=\?\?__[EF]))([A-Za-z_]\w*)")
     text, seen = {}, {}
@@ -130,6 +154,7 @@ def units_seeing_several(renames):
     names = {v[0] for v in renames.values()}
     addr = {**{k: v[1] for k, v in renames.items()}, **{v[0]: v[1] for v in renames.values()}}
     keep = collections.defaultdict(set)
+    same = same_type(renames)
     for cpp in clangdb.sources():
         tu, todo = [], [cpp]
         while todo:
@@ -143,8 +168,9 @@ def units_seeing_several(renames):
         for p in tu:
             for t in seen[p]:
                 by_addr[addr[t]].add(t)
+        defs = set().union(*(defined(p) for p in tu))
         for a, ns in by_addr.items():
-            if len(ns) > 1:
+            if len(ns) > 1 and (a not in same or a in defs):
                 for p in tu:
                     keep[p] |= {renames[t][0] if t in renames else t for t in ns}
     return keep

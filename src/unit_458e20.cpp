@@ -20,7 +20,7 @@ extern SUnk_9f02f2 g_9f02f2[]; // 0x9f02f2
 struct CRec_9f02dc { int a; char pad[0x12]; short b; char c; char pad2[7]; }; // 0x20 bytes
 extern short g_9f0090_458;            // 0x9f0090
 extern CRec_9f02dc gRecs_9f02dc[620]; // 0x9f02dc
-extern int   g_9f0040_458[20];        // 0x9f0040
+extern int   gList_9f0040[20];        // 0x9f0040
 extern short g_9f003c_458;            // 0x9f003c
 extern char  g_914870_458;            // 0x914870
 struct CPickup_459 {
@@ -54,7 +54,7 @@ void Func_458e20() {
         gRecs_9f02dc[i].a = 0;
     }
     for (int i = 0; i < 20; i++)
-        g_9f0040_458[i] = 0;
+        gList_9f0040[i] = 0;
     g_9f003c_458 = 0;
     g_914870_458 = 10;
 }
@@ -101,7 +101,7 @@ extern short gModel_93fe5c_4590, gModel_93fe7c; // 0x93fe5c, 0x93fe7c
 extern char  g_bfc485;     // 0xbfc485
 char Func_469de0_4590();        // 0x469de0
 char Func_43fa60_4590();        // 0x43fa60
-char Func_54d7c0_4590();        // 0x54d7c0
+char Func_54d7c0();        // 0x54d7c0
 char Func_54d720();        // 0x54d720
 int  Func_444000();        // 0x444000
 int  Func_458ee0_4590(int model);            // 0x458ee0
@@ -152,7 +152,7 @@ void CPickup_459::Func_459090() {
 bool CPickup_459::IsHidden() {
     if (g_bd6f3d)
         return true;
-    if (model == gModel_93fe5c_4590 && (Func_469de0_4590() || Func_43fa60_4590() || !Func_54d7c0_4590()))
+    if (model == gModel_93fe5c_4590 && (Func_469de0_4590() || Func_43fa60_4590() || !Func_54d7c0()))
         return true;
     if (type == 0x15 && FindPlayerPed_4590(1))
         return true;
@@ -261,7 +261,7 @@ int GetActualPickupIndex(int handle) {
     return i;
 }
 
-void ClearBlipForEntity_459(int type, int handle); // 0x5a52d0
+void ClearBlip(int type, int handle); // 0x5a52d0
 struct CEntityV_459 { virtual void DeletingDtor(int flags); };
 void WorldRemove_459(void* e);                     // 0x57c480
 
@@ -289,7 +289,7 @@ const char* GetPropertyKey_459970(int i) {
 // 0x459b20
 void CPickup_459::Remove() {
     unsigned i = (unsigned)(this - gPickups);
-    ClearBlipForEntity_459(7, ref << 16 | i);
+    ClearBlip(7, ref << 16 | i);
     if (object) {
         WorldRemove_459(object);
         if (object)
@@ -474,7 +474,7 @@ void RemovePickupsInArea(const CVector* pos, float r) {
         d.z = (float)(p->z * 0.125) - pos->z;
         if (!((float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z) < r))
             continue;
-        ClearBlipForEntity_459(7, p->ref << 16 | i);
+        ClearBlip(7, p->ref << 16 | i);
         if (p->object) {
             WorldRemove_459(p->object);
             if (p->object)
@@ -556,7 +556,7 @@ have:
     }
 }
 
-void ClearBlip_45b5(int type, int handle); // 0x5a52d0
+void ClearBlip(int type, int handle); // 0x5a52d0
 void WorldRemove_45b5(void* e);            // 0x57c480
 // every type 0x16 pickup removed: its blip cleared, its object taken out of the world and deleted
 // 0x45b550
@@ -565,7 +565,7 @@ void Func_45b550() {
         CPickup_459* p = &gPickups[i];
         if (p->type != 0x16)
             continue;
-        ClearBlip_45b5(7, gPickups[i].ref << 16 | i);
+        ClearBlip(7, gPickups[i].ref << 16 | i);
         if (p->object) {
             WorldRemove_45b5(p->object);
             if (p->object) {
@@ -731,7 +731,7 @@ char Func_4598e0_45b(int wt);                // 0x4598e0
 char Func_45ac00_45b(int model, int player); // 0x45ac00
 char Func_43fa60_45b();                      // 0x43fa60
 char Func_469de0_45b();                      // 0x469de0
-char Func_54d7c0_45b();                      // 0x54d7c0
+char Func_54d7c0();                      // 0x54d7c0
 char* FindPlayerPed_45b(int player);         // 0x560ee0
 char* FindPlayerVehicle_45b(int player, bool remote); // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
@@ -998,7 +998,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
             if (!*(int*)(wanted + 0x2c))
                 goto done;
         }
-        if (((CEntity*)object)->m_modelIndex == gPickupModel_93fe5c && (Func_469de0_45b() || Func_43fa60_45b() || !Func_54d7c0_45b()))
+        if (((CEntity*)object)->m_modelIndex == gPickupModel_93fe5c && (Func_469de0_45b() || Func_43fa60_45b() || !Func_54d7c0()))
             goto done;
         if (((CEntity*)object)->m_modelIndex == 0x172 && ((CPedIntelligence_45b*)*(char**)(ped + 0x47c))->Func_61d4b0())
             goto done;
@@ -1213,7 +1213,7 @@ void UpdatePickups() {
 // 0x45db60
 float CUnk_4437ab_2::Func_45db60() { return field_8 / 16383.5; }
 
-extern int g_9f50d0_45d[4]; // 0x9f50d0
+extern int g_9f50d0[4]; // 0x9f50d0
 extern int g_9f50f0_45d[4]; // 0x9f50f0
 extern int g_9f5200_45d[32]; // 0x9f5200
 struct CRec_9f5284 { int a; int pad; char b; char pad2[7]; };
@@ -1233,7 +1233,7 @@ void CMatrix::ScaleRotation_45db80(float s) {
 // 0x45dbd0
 void Func_45dbd0() {
     for (int i = 0; i < 4; i++)
-        g_9f50d0_45d[i] = 0;
+        g_9f50d0[i] = 0;
     for (int i = 0; i < 4; i++)
         g_9f50f0_45d[i] = 0;
     for (int i = 0; i < 32; i++)
@@ -1248,7 +1248,7 @@ extern char gRecActive_45dd[16];   // 0x9f50f0
 extern char* gRecVehicle_45dd[16]; // 0x9f5240
 extern char* gRecBuffer_45dd[16];  // 0x9f5200
 extern int gRecSize_45dd[16];      // 0x9f5180
-extern int gRecIndex_45dd[16];     // 0x9f5070
+extern int gRecIndex[16];     // 0x9f5070
 void RwFree_45dd(void* p);         // 0x778680
 void RemoveModel_45dd(int id);     // 0x408cd0
 // the playback slot ends: its vehicle (+0x424 = -1, +0x40 bit 2 cleared) released; the recording's
@@ -1259,7 +1259,7 @@ void StopPlayback_45dd00(int slot) {
         gRecVehicle_45dd[slot][0x424] = (char)0xff;
         *(unsigned*)(gRecVehicle_45dd[slot] + 0x40) &= ~4u;
     }
-    int rec = gRecIndex_45dd[slot];
+    int rec = gRecIndex[slot];
     char left = --gRecs_9f5284[rec].b;
     gRecVehicle_45dd[slot] = 0;
     gRecBuffer_45dd[slot] = 0;
@@ -1474,7 +1474,7 @@ void UpdateCarRecordings() {
     }
 }
 
-extern int gRecIndex_9f5070[16]; // 0x9f5070: car recording index per slot
+extern int gRecIndex[16]; // 0x9f5070: car recording index per slot
 struct CEntityRef_45f { void RegisterReference(char** ref); }; // 0x568e60
 void Func_45e900_45f(CVector pos, int slot); // 0x45e900
 // starts playing car recording `path` on veh in the first free slot; useCarAI (stored at 0x9f50c0) keeps
@@ -1494,7 +1494,7 @@ void StartPlaybackRecordedCar(char* veh, int path, int useCarAI, int looped) {
     ((CEntityRef_45f*)veh)->RegisterReference(&gRecVehicle_9f5240[s]);
     gRecTime_9f5140[s] = 0.0f;
     gRecLooped_9f50e0[s] = (char)looped;
-    gRecIndex_9f5070[s] = idx;
+    gRecIndex[s] = idx;
     gRecSpeed_9f5100[s] = 1.0f;
     CCarRec_9f5280* r = &gCarRecs_9f5280[idx];
     ((char*)r)[0xc]++; // users

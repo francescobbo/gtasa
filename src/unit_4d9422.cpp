@@ -17,7 +17,7 @@ struct CAnimGroupDesc_4dd {
     void* defs;
 };
 extern CAnimGroupDesc_4dd gAnimGroups_91a640[0x91]; // 0x91a640
-extern int g_bc6120_4dd; // 0xbc6120: first slot to look at
+extern int g_bc6120; // 0xbc6120: first slot to look at
 extern int g_bd6f38; // 0xbd6f38
 void Func_5cc740(); // 0x5cc740
 void Func_763c00(int); // 0x763c00
@@ -119,7 +119,7 @@ void Func_7fadc0(); // 0x7fadc0 (RenderWare)
 void Func_7facc0(); // 0x7facc0 (RenderWare)
 void Func_7fad40(); // 0x7fad40 (RenderWare)
 void Func_7fadb0(); // 0x7fadb0 (RenderWare)
-extern int gPlugin_bd6f4c; // 0xbd6f4c
+extern int gPluginAnim; // 0xbd6f4c
 
 // Descriptor for 0x801550: id, two sizes, then callbacks (two are the game's).
 struct CDesc_801550 {
@@ -215,12 +215,12 @@ CUnk_4d9422_3* CUnk_4d9422_3::Func_4db970(CUnk_4d9422_3* p0) {
 // 0x4db9e0
 void DefaultAnimCB_4db9e0(void*, void*) {}
 
-extern int g_bd6f4c_4db; // 0xbd6f4c: rw plugin offset of the clump's anim blend data
+extern int gPluginAnim; // 0xbd6f4c: rw plugin offset of the clump's anim blend data
 bool Func_4e0670(void* clump); // 0x4e0670
 // the clump's first anim association (its list link is at +0x4), 0 without
 // 0x4dbc50
 void* GetAnimHierarchy(void* clump) {
-    char** data = *(char***)((char*)clump + g_bd6f4c_4db);
+    char** data = *(char***)((char*)clump + gPluginAnim);
     if (Func_4e0670(clump) && *data)
         return *data - 4;
     return 0;
@@ -298,10 +298,10 @@ int GetAnimBlockName(int a0) { return (a0 + a0 * 2 << 4) + (int)g_lit_91a650; }
 // 0x4ddd20
 CAnimGroupDesc_4dd* NewAnimBlockDesc_4ddd20(const char* group, const char* block, int modelType, unsigned count,
                                             void* defs) {
-    int i = g_bc6120_4dd;
+    int i = g_bc6120;
     while (gAnimGroups_91a640[i].group[0])
         i++;
-    g_bc6120_4dd = i;
+    g_bc6120 = i;
     CAnimGroupDesc_4dd& d = gAnimGroups_91a640[i];
     strcpy(d.group, group);
     strcpy(d.block, block);
@@ -314,8 +314,8 @@ CAnimGroupDesc_4dd* NewAnimBlockDesc_4ddd20(const char* group, const char* block
         d.names[k] = s;
         d.names[k][0] = 0;
     }
-    if (++g_bc6120_4dd < 0x91)
-        gAnimGroups_91a640[g_bc6120_4dd].group[0] = 0;
+    if (++g_bc6120 < 0x91)
+        gAnimGroups_91a640[g_bc6120].group[0] = 0;
     return &d;
 }
 
@@ -494,8 +494,8 @@ CUnk_4d9422_3* Func_4e0270(CUnk_4d9422_3* p0) {
 // Plugin 0x253f2fb and its descriptor (0x1c / 0x24 sizes).
 // 0x4e0310
 int Func_4e0310() {
-    gPlugin_bd6f4c = Func_7805c0(4, 0x253f2fb, Func_4e00e0, Func_4e02d0, Func_4e0140);
-    if (gPlugin_bd6f4c < 0)
+    gPluginAnim = Func_7805c0(4, 0x253f2fb, Func_4e00e0, Func_4e02d0, Func_4e0140);
+    if (gPluginAnim < 0)
         return 0;
     CDesc_801550 d;
     d.id = 0x253f2fb;
@@ -523,7 +523,7 @@ CUnk_4d9422* Func_4e0560(CUnk_4d9422* p0) { p0->field_0 = 0; return p0; }
 // the clump's first association with any of the flags (+0x2e)
 // 0x4e09a0
 void* FirstAssocWithFlag(void* clump, int flags) {
-    for (char* l = **(char***)((char*)clump + g_bd6f4c_4db); l; l = *(char**)l) {
+    for (char* l = **(char***)((char*)clump + gPluginAnim); l; l = *(char**)l) {
         if (*(unsigned short*)(l + 0x2a) & flags)
             return l - 4;
     }
@@ -552,7 +552,7 @@ void* NextAssocWithFlag(void* assoc, int flags) {
 // unlinks the whole association list, returning its first association
 // 0x4e0b10
 void* Func_4e0b10(void* clump) {
-    char** data = *(char***)((char*)clump + g_bd6f4c_4db);
+    char** data = *(char***)((char*)clump + gPluginAnim);
     char* l = *data;
     *data = 0;
     *(int*)(l + 4) = 0;
@@ -1289,7 +1289,7 @@ struct CClumpAnimData_4e0 {
     int pad_c;
     CAnimFrame_4e0* frames;
 };
-extern int gPluginAnim_4e0;          // 0xbd6f4c
+extern int gPluginAnim;          // 0xbd6f4c
 extern CAnimFrame_4e0* gFoundFrame_bd6f50; // 0xbd6f50
 void* RwMallocAlign_4e0(int size, int align, int hint); // 0x778710
 void  RwFreeAlign(void* p);                         // 0x778740
@@ -1384,7 +1384,7 @@ CAnimHier_4de* GetAnimationInBlock_4de4f0(const char* name, CAnimBlock_4dd* b) {
 // 0x4e0100
 void CreateClumpAnimData_4e0100(char* clump) {
     void* p = operator new(0x14);
-    *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump) =
+    *(CClumpAnimData_4e0**)(gPluginAnim + clump) =
         p ? ((CClumpAnimData_4e0*)p)->CClumpAnimData_4e0::CClumpAnimData_4e0(), (CClumpAnimData_4e0*)p : 0;
 }
 const char* GetFrameNodeName_4e0(void* frame);  // 0x763c00
@@ -1408,7 +1408,7 @@ void FindByBoneIdCB_4e04a0(CAnimFrame_4e0* f, void* id) {
 // 0x4e04c0
 CAnimFrame_4e0* FindFrameFromBoneId(char* clump, int bone) {
     gFoundFrame_bd6f50 = 0;
-    (*(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump))->ForAllFrames(FindByBoneIdCB_4e04a0, (void*)bone);
+    (*(CClumpAnimData_4e0**)(gPluginAnim + clump))->ForAllFrames(FindByBoneIdCB_4e04a0, (void*)bone);
     return gFoundFrame_bd6f50;
 }
 int   GetFrameHierarchyId(void* rwFrame);                 // 0x767110
@@ -1423,7 +1423,7 @@ void StoreFrameByNodeIdCB_4e04f0(CAnimFrame_4e0* f, void* out) {
 // skinned clump: out[1..18] = the anim frame of each ped node's bone (the original takes the clump in eax)
 // 0x4e0510
 static void StoreSkinnedFrames_4e0510(char* clump, CAnimFrame_4e0** out) {
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
+    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
     void* h = GetAnimHierarchyFromSkinClump_4e0(clump);
     for (int i = 1; i < 19; i++)
         out[i] = &d->frames[RpHAnimIDGetIndex(h, PedNodeToBoneTag_4e0(i))];
@@ -1462,7 +1462,7 @@ void  GetSkinBonePositions(void* clump, float* out); // 0x7621d0
 // 0x4e0be0
 CAnimFrame_4e0* FindFrameFromNameKey(char* clump, unsigned key) {
     gFoundFrame_bd6f50 = 0;
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
+    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
     char* a = (char*)GetFirstAtomic_4e0(clump);
     if (a && RpSkinGeometryGetSkin_4e0(*(void**)(a + 0x18))) {
         d->ForAllFrames(FindByBoneNameCB_4e0440, (void*)key);
@@ -1480,7 +1480,7 @@ static inline bool IsSkinned_4e0(char* clump) {
 // the ped's node frames (out[1..18]) by bone for a skinned clump, else by frame node id
 // 0x4e0c50
 void GetPedNodeFrames(char* clump, CAnimFrame_4e0** out) {
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
+    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
     if (IsSkinned_4e0(clump)) {
         StoreSkinnedFrames_4e0510(clump, out);
         return;
@@ -1492,7 +1492,7 @@ void GetPedNodeFrames(char* clump, CAnimFrame_4e0** out) {
 // 0x4e0cb0
 void InitSkinnedClumpAnim_4e0cb0(char* clump) {
     CreateClumpAnimData_4e0100(clump);
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
+    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
     char* a = (char*)GetFirstAtomic_4e0(clump);
     int n = RpSkinGetNumBones(RpSkinGeometryGetSkin_4e0(*(void**)(a + 0x18)));
     d->SetNumFrames(n);
@@ -1518,7 +1518,7 @@ void InitSkinnedClumpAnim_4e0cb0(char* clump) {
 void InitClumpAnim_4e05f0(char* clump) {
     int n = 0;
     CreateClumpAnimData_4e0100(clump);
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
+    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
     void* root = *(void**)(clump + 4);
     RwFrameForAllChildren(root, CountFramesCB_4e0570, &n);
     d->SetNumFrames(n);
@@ -1543,7 +1543,7 @@ char* RpAnimBlendClumpGetMainAssociation(void* clump, char** second, float* blen
     float best = 0.0f, next = 0.0f;
     char* main = 0;
     char* sec = 0;
-    for (char* l = **(char***)(gPluginAnim_4e0 + (char*)clump); l; l = *(char**)l) {
+    for (char* l = **(char***)(gPluginAnim + (char*)clump); l; l = *(char**)l) {
         if (*(unsigned short*)(l + 0x2a) & 0x10)
             continue;
         float b = *(float*)(l + 0x14);
@@ -1568,7 +1568,7 @@ char* RpAnimBlendClumpGetMainAssociation(void* clump, char** second, float* blen
 char* RpAnimBlendClumpGetMainPartialAssociation(void* clump) {
     float best = 0.0f;
     char* main = 0;
-    for (char* l = **(char***)(gPluginAnim_4e0 + (char*)clump); l; l = *(char**)l)
+    for (char* l = **(char***)(gPluginAnim + (char*)clump); l; l = *(char**)l)
         if ((*(unsigned short*)(l + 0x2a) & 0x10) && *(float*)(l + 0x14) > best) {
             best = *(float*)(l + 0x14);
             main = l - 4;
@@ -1578,7 +1578,7 @@ char* RpAnimBlendClumpGetMainPartialAssociation(void* clump) {
 // deletes the clump's associations and gives it the list headed by assoc (its link at +4)
 // 0x4e0e10
 void RpAnimBlendClumpGiveAssociations(void* clump, void* assoc) {
-    char** head = *(char***)(gPluginAnim_4e0 + (char*)clump);
+    char** head = *(char***)(gPluginAnim + (char*)clump);
     for (char* l = *head; l;) {
         char* a = l - 4;
         l = *(char**)l;
@@ -1600,7 +1600,7 @@ struct CAssocGroup_4dd {
     int groupId;
 };
 extern CAssocGroup_4dd* gAnimAssocGroups_bc612c;  // 0xbc612c
-extern int gNumAnimAssocGroups_4dd;               // 0xbc6120
+extern int g_bc6120;               // 0xbc6120
 struct CModelVirt_4dd { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
     virtual void v9(); virtual void v10(); virtual char* CreateInstance(); }; // slot 11 (+0x2c)
@@ -1613,7 +1613,7 @@ struct CAnimDesc_4dd { int animId; int flags; };
 // instance of the group's model (if any)
 // 0x4dde40
 void CreateAnimAssocGroups() {
-    for (int g = 0; g < gNumAnimAssocGroups_4dd; g++) {
+    for (int g = 0; g < g_bc6120; g++) {
         CAnimGroupDesc_4dd& d = gAnimGroups_91a640[g];
         for (int b = 0; b < g_bc6128; b++) {
             if (_stricmp(gAnimBlocks_bd4b90[b].name, d.block))
@@ -1658,7 +1658,7 @@ void LoadAnimFiles() {
     void* s = RwStreamOpen(2, 1, name);
     LoadAnimFile(s, true, 0);
     RwStreamClose(s, 0);
-    int n = gNumAnimAssocGroups_4dd;
+    int n = g_bc6120;
     int* p = (int*)operator new(n * 0x14 + 4);
     CAssocGroup_4dd* g = 0;
     if (p) {
@@ -1715,7 +1715,7 @@ struct CAnimAssocDel_4e0 { virtual void DeletingDtor(unsigned flags); };
 // deletes every association playing on the clump (linked at +4 of each)
 // 0x4e0de0
 void RemoveAllAssociations(char* clump) {
-    int* link = (int*)**(int**)(gPluginAnim_4e0 + clump);
+    int* link = (int*)**(int**)(gPluginAnim + clump);
     while (link) {
         int* next = (int*)*link;
         CAnimAssocDel_4e0* a = (CAnimAssocDel_4e0*)(link - 1);
@@ -1727,12 +1727,12 @@ void RemoveAllAssociations(char* clump) {
 // anim blend plugin destructor
 // 0x4e02d0
 void* AnimPluginDtor_4e02d0(char* clump, int, int) {
-    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
+    CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim + clump);
     if (d) {
         RemoveAllAssociations(clump);
         d->Destroy();
         operator delete(d);
-        *(void**)(gPluginAnim_4e0 + clump) = 0;
+        *(void**)(gPluginAnim + clump) = 0;
     }
     return clump;
 }
@@ -2819,7 +2819,7 @@ static bool IsSkinned_4dd(void* clump) {
 // times advanced
 // 0x4dd630
 void UpdateClumpAnim(void* clump, float ts, bool onScreen) {
-    CClumpAnimData_4e0* data = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + (char*)clump);
+    CClumpAnimData_4e0* data = *(CClumpAnimData_4e0**)(gPluginAnim + (char*)clump);
     gAnimGlobals_bc6118 = (CAnimGlobals_4db*)data;
     void** link = *(void***)data;
     if (!link)
@@ -3155,7 +3155,7 @@ struct CAssocGroupA_4dd {
     char b[0x14];
 };
 extern CAssocGroupA_4dd* gAnimAssocGroupsA_bc612c; // 0xbc612c
-extern int gPluginAnimA_4dd;                        // 0xbd6f4c
+extern int gPluginAnim;                        // 0xbd6f4c
 struct CAnimBlendAssocCtor_4de {
     CAnimBlendAssoc_4da* ConstructOnClump(void* clump, CAnimHier_4de* h); // 0x4d92f0
     void ReferenceAnimBlock(); // 0x4d8c40
@@ -3168,7 +3168,7 @@ CAnimBlendAssoc_4da* ApplyHandSignalAnim_63a(char* clump, CAnimHier_4de* h, unsi
     a->flags = flags;
     ((CAnimBlendAssocCtor_4de*)a)->ReferenceAnimBlock();
     UncompressAnimation_4de380(h);
-    void** list = *(void***)(gPluginAnimA_4dd + clump);
+    void** list = *(void***)(gPluginAnim + clump);
     CAnimBlendAssoc_4da* sync = 0;
     if (a->flags & 0x20) {
         for (void** link = (void**)*list; link; link = (void**)*link) {
@@ -3196,7 +3196,7 @@ CAnimBlendAssoc_4da* ApplyHandSignalAnim_63a(char* clump, CAnimHier_4de* h, unsi
 
 // 0x4de620
 CAnimBlendAssoc_4da* BlendAnimation_4de620(char* clump, CAnimHier_4de* hier, int flags, float delta) {
-    void** list = *(void***)(gPluginAnimA_4dd + clump);
+    void** list = *(void***)(gPluginAnim + clump);
     bool partial = (flags & 0x10) != 0;
     bool fading = false;
     CAnimBlendAssoc_4da* existing = 0;
@@ -3256,7 +3256,7 @@ CAnimBlendAssoc_4da* BlendAnimation_4de620(char* clump, CAnimHier_4de* hier, int
 // 0x4ddc10
 CAnimBlendAssoc_4da* AddAnim(char* clump, int group, int id) {
     CAnimBlendAssoc_4da* a = gAnimAssocGroupsA_bc612c[group].CopyAnimation(id);
-    void** list = *(void***)(gPluginAnimA_4dd + clump);
+    void** list = *(void***)(gPluginAnim + clump);
     CAnimBlendAssoc_4da* sync = 0;
     if (a->flags & 0x20) {
         for (void** l = (void**)*list; l; l = (void**)*l) {
@@ -3308,7 +3308,7 @@ void KeyFrameToMatrix_4e0150(float* m, const float* f) {
 // does the clump have anim blend data with an association list (+0x8)?
 // 0x4e0670
 bool Func_4e0670(void* clump) {
-    if (*(char**)((char*)clump + g_bd6f4c_4db) && *(int*)(*(char**)((char*)clump + g_bd6f4c_4db) + 8))
+    if (*(char**)((char*)clump + gPluginAnim) && *(int*)(*(char**)((char*)clump + gPluginAnim) + 8))
         return true;
     return false;
 }
@@ -3316,7 +3316,7 @@ bool Func_4e0670(void* clump) {
 // the clump's association with the anim id (0 if none)
 // 0x4e07c0
 CAnimBlendAssoc_4da* GetAssociation(char* clump, int id) {
-    for (void** l = (void**)**(void***)(gPluginAnimA_4dd + clump); l; l = (void**)*l)
+    for (void** l = (void**)**(void***)(gPluginAnim + clump); l; l = (void**)*l)
         if (((CAnimBlendAssoc_4da*)((char*)l - 4))->animId == id)
             return (CAnimBlendAssoc_4da*)((char*)l - 4);
     return 0;
@@ -3324,7 +3324,7 @@ CAnimBlendAssoc_4da* GetAssociation(char* clump, int id) {
 
 // 0x4e07f0
 CAnimBlendAssoc_4da* GetAssoc(char* clump, int, CAnimHier_4da* hier) {
-    for (void** link = (void**)**(void***)(gPluginAnimA_4dd + clump); link; link = (void**)*link)
+    for (void** link = (void**)**(void***)(gPluginAnim + clump); link; link = (void**)*link)
         if (link[4] == hier)
             return (CAnimBlendAssoc_4da*)((char*)link - 4);
     return 0;
@@ -3340,7 +3340,7 @@ void UncompressAnimation_4dd(CAnimHier_4da* h);     // 0x4de380
 // 0x4ddca0
 CAnimBlendAssoc_4da* AddAnimationAndSync_4ddca0(char* clump, CAnimBlendAssoc_4da* sync, int group, int id) {
     CAnimBlendAssoc_4da* a = gAnimAssocGroupsA_bc612c[group].CopyAnimation(id);
-    void** list = *(void***)(gPluginAnimA_4dd + clump);
+    void** list = *(void***)(gPluginAnim + clump);
     if ((a->flags & 0x20) && sync) {
         a->SyncAnimation(sync);
         a->flags |= 1;
@@ -3364,7 +3364,7 @@ CAnimBlendAssoc_4da* BlendAnimation(char* clump, int group, int id, float delta)
     bool isMove = (s->flags >> 5) & 1, isPartial = (s->flags >> 4) & 1, isKeep = (s->flags >> 15) & 1;
     CAnimBlendAssoc_4da *found = 0, *moveSync = 0;
     bool fading = false;
-    void** list = *(void***)(gPluginAnimA_4dd + clump);
+    void** list = *(void***)(gPluginAnim + clump);
     for (void** l = (void**)*list; l; l = (void**)*l) {
         CAnimBlendAssoc_4da* a = (CAnimBlendAssoc_4da*)((char*)l - 4);
         if (isMove && (a->flags & 0x20))
@@ -3428,7 +3428,7 @@ int GetAnimBlockRefs_4de1a0(int block) {
 // 0x4de0d0
 void RemoveAnimBlock_4de0d0(int index) {
     CAnimBlock_4dd& block = gAnimBlocks_bd4b90[index];
-    for (int i = 0; i < gNumAnimAssocGroups_4dd; ++i)
+    for (int i = 0; i < g_bc6120; ++i)
         if (gAnimAssocGroups_bc612c[i].block == &block)
             gAnimAssocGroups_bc612c[i].DestroyAssociations();
     for (int i = 0; i < block.refs; ++i)

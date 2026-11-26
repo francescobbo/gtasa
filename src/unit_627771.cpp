@@ -57,9 +57,9 @@ struct CPlayerPedP_627 {
 };
 extern unsigned g_c0fd74_627;                // 0xc0fd74: game time (ms)
 extern char  g_9e0c9f_627;                   // 0x9e0c9f
-extern float g_c0fd58_627;                   // 0xc0fd58
+extern float g_c0fd58;                   // 0xc0fd58
 extern unsigned short gWeather_bfc5c8_627[]; // 0xbfc5c8 (stride 0x238, index 0xbfc4a1)
-extern unsigned char g_bfc4a1_627;           // 0xbfc4a1
+extern unsigned char gActiveCam;           // 0xbfc4a1
 struct CAnimAssociationDelete_627 { virtual void DeletingDestructor(unsigned flags); };
 static void DeleteAssociation_627(CAssoc_627* association) {
     reinterpret_cast<CAnimAssociationDelete_627*>(association)->DeletingDestructor(1);
@@ -173,11 +173,11 @@ void CPlayerPedP_627::Func_627780() {
     if (*(unsigned char*)(pd + 0x34) & 2) {
         float v;
         if (*(unsigned*)(pd + 0x3c) < g_c0fd74_627 && !g_9e0c9f_627) {
-            g_c0fd58_627 = 1.0f;
+            g_c0fd58 = 1.0f;
             *(unsigned*)(pd + 0x34) &= ~2u;
             v = 1.0f;
         } else {
-            g_c0fd58_627 = 1.0f / 3.0f;
+            g_c0fd58 = 1.0f / 3.0f;
             v = 2.0f;
         }
         if (a5) a5->speed = v;
@@ -286,7 +286,7 @@ struct CEventGroupEv_629e {                            // event for the group (0
     void Destruct();                                  // 0x4b58a0
     char b[0x14];
 };
-void  Func_73b830_629e();                              // 0x73b830
+void  Func_73b830();                              // 0x73b830
 void  RemoveAllAssociations(void* clump);                   // 0x4e0de0
 void* TaskNew(int size);                          // 0x639c00
 void* EventNew(int size);                         // 0x4bd3d0
@@ -294,7 +294,7 @@ struct CTaskCtor_629e {
     void* PlayerOnFoot();                              // 0x6b23a0
     void* Func_6beee0();                               // 0x6beee0
 };
-extern float g_c0fd58_629e;                            // 0xc0fd58
+extern float g_c0fd58;                            // 0xc0fd58
 extern void* gVtbl_CEventPlayerCommandToGroupAttack_8b739c[]; // 0x8b739c
 extern void* gVtbl_CEventPlayerCommandToGroupGather_8b7e6c[]; // 0x8b7e6c
 extern char gGroupUsed_c96784[];                       // 0xc96784 (stride 0x2d4)
@@ -355,8 +355,8 @@ void CPlayerPedP_627::Func_6298c0(bool on) {
 void CPlayerPed::SetInitialState(bool groupMember) {
     char* b = (char*)this;
     CPlayerPed* p = this;
-    Func_73b830_629e();
-    g_c0fd58_629e = 1.0f;
+    Func_73b830();
+    g_c0fd58 = 1.0f;
     *(unsigned*)(b + 0x1c) |= 1;
     *(unsigned*)(b + 0x40) |= 2;
     p->Func_5fafd0();
@@ -782,7 +782,7 @@ float LimitAngle(float a);     // 0x54ca40
 extern float gTimeStep;         // 0xc0fd50 time step
 extern unsigned g_c0fd74_62c;      // 0xc0fd74
 extern unsigned g_c0fd40_62c;      // 0xc0fd40
-extern unsigned char g_bfc4a1_62c; // 0xbfc4a1 the active camera
+extern unsigned char gActiveCam; // 0xbfc4a1 the active camera
 extern char g_bfc5c8_62c[];        // 0xbfc5c8 the cameras (0x238 each)
 extern char gPlayers_c100d0_62c[][0x190]; // 0xc100d0 player records
 extern int gCurrArea;               // 0xbffbe4
@@ -868,10 +868,10 @@ void CPlayerPed::Vfunc10() {
     }
     self->Func_6264a0();
     if (pad) {
-        char* cam = g_bfc5c8_62c + g_bfc4a1_62c * 0x238;
+        char* cam = g_bfc5c8_62c + gActiveCam * 0x238;
         if (*(short*)cam == 4 && !*(int*)(cam + 0x1c)) {
             field_748 = 0;
-            cam = g_bfc5c8_62c + g_bfc4a1_62c * 0x238;
+            cam = g_bfc5c8_62c + gActiveCam * 0x238;
             float y = -*(float*)(cam + 0x184);
             float x = *(float*)(cam + 0x188);
             float h = (float)atan2(y, x);

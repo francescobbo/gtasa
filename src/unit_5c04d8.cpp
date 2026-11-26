@@ -153,7 +153,7 @@ unsigned RwStreamRead(void* s, void* buf, unsigned n); // 0x8211e0
 void RwStreamClose(void* s, void* data);    // 0x821630
 void Func_578940(char a0);                      // 0x578940
 void Func_5788f0(int v, char instant);          // 0x5788f0
-void SetIplExtraPos_5cb(const CVector* pos);    // 0x4045f0
+void SetIplExtraPos(const CVector* pos);    // 0x4045f0
 void SetPopulationEnabled(char on);         // 0x407cd0
 void LoadScene_40fd60(float* pos);                 // 0x40fd60
 void Func_4dfc30(const char* name);             // 0x4dfc30 (uncompress an animation)
@@ -176,7 +176,7 @@ bool FileSeek(FILE* f, long offset, int origin);    // 0x548930
 int FileClose(FILE* f);                     // 0x548970
 struct CCamera_5ca { void Func_5ca030(FILE* f); }; // 0x5ca030 reads the cutscene camera splines
 extern CCamera_5ca gCamera_bfc448_5ca;          // 0xbfc448
-extern char gCutCamLoaded_c51076;               // 0xc51076
+extern char gCutCamLoaded;               // 0xc51076
 struct CCutsceneObject;
 extern CCutsceneObject* gCutObjects[];   // 0xc50f88
 extern int gNumCutObjects_c51054;               // 0xc51054
@@ -337,7 +337,7 @@ void CUnk_5c04d8::Func_5ca030(FILE* f) {
 struct CCam_5ca { void Func_5ca180(struct CVector* a0, float a1, float a2, float a3); }; // 0x5ca180 (the 4 args unused; types from the caller 0x534e40)
 extern char g_bfc465; // 0xbfc465 (camera flag)
 extern char g_bfc47b; // 0xbfc47b (fly-by started)
-extern float gTimeStep_c0fd4c_5ca;             // 0xc0fd4c
+extern float gTimeStep_c0fd4c;             // 0xc0fd4c
 extern float* gCutSplines_bfcda8[4];            // 0xbfcda8 FOV, roll, position, target
 extern unsigned gCutSplineIdx_c4ed54[4];        // 0xc4ed54 FOV, roll, target, position
 extern float gCutFov_c4ed4c; // 0xc4ed4c
@@ -369,7 +369,7 @@ void CCam_5ca::Func_5ca180(struct CVector*, float, float, float) {
         g_c4ed50 = gCutSplines_bfcda8[0][2];
         gCutFov_c4ed4c = g_c4ed50;
     } else
-        *(float*)(c + 0x90) = (float)(gTimeStep_c0fd4c_5ca / 50.0) * 1000.0f + *(float*)(c + 0x90);
+        *(float*)(c + 0x90) = (float)(gTimeStep_c0fd4c / 50.0) * 1000.0f + *(float*)(c + 0x90);
     float t = (float)(unsigned)(__int64)*(float*)(c + 0x90);
     float total = (float)(unsigned)*(int*)(c + 0x10);
     CVector* front = (CVector*)(c + 0x190);
@@ -498,9 +498,9 @@ void Func_5caa90() {
         FileSeek(f, offset << 11, 0);
         gCamera_bfc448_5ca.Func_5ca030(f);
         Func_407e90();
-        gCutCamLoaded_c51076 = 1;
+        gCutCamLoaded = 1;
     } else
-        gCutCamLoaded_c51076 = 0;
+        gCutCamLoaded = 0;
     FileClose(f);
     gCutsceneTime_c50f78 = 0.0f;
     g_bd6f38 = 2;
@@ -533,9 +533,9 @@ struct CAudio2_5ca {
 extern CAudio2_5ca gAudio_93c998_5ca;           // 0x93c998
 void Func_4eed50();                         // 0x4eed50
 extern char g_c100b5;                           // 0xc100b5
-void Func_54c670_5ca(int a0);                   // 0x54c670
+void Func_54c670(int a0);                   // 0x54c670
 struct CPad_5ca { void Clear(bool a, bool b); }; // 0x5524d0
-extern char g_c51075_5ca;                       // 0xc51075 (cutscene loaded from the script)
+extern char g_c51075;                       // 0xc51075 (cutscene loaded from the script)
 void Func_40e580();                         // 0x40e580
 void Func_40a5b0();                         // 0x40a5b0
 void Func_408200();                         // 0x408200
@@ -596,7 +596,7 @@ void Func_5cac20() {
     gObj_c5107c_5ca2.Func_4d80f0();
     g_c4fd30[0] = 0;
     gNumUncompressedAnims = 0;
-    if (gCutCamLoaded_c51076) {
+    if (gCutCamLoaded) {
         gCamera_bfc448_5ca2.Func_518230();
         gCamera_bfc448_5ca2.Func_5188d0();
         gCamera_bfc448_5ca2.Func_5ca000();
@@ -614,14 +614,14 @@ void Func_5cac20() {
     }
     gIplLoadingDisabled = 0;
     g_c100b5 = 0;
-    if (gCutCamLoaded_c51076)
-        Func_54c670_5ca(gCamera_bfc448_5ca2.Func_517530() == 2);
+    if (gCutCamLoaded)
+        Func_54c670(gCamera_bfc448_5ca2.Func_517530() == 2);
     ((CPad_5ca*)GetPad(0))->Clear(false, false);
-    if (g_c51075_5ca) {
+    if (g_c51075) {
         Func_40e580();
         Func_40a5b0();
         Func_408200();
-        g_c51075_5ca = 0;
+        g_c51075 = 0;
         char* ped = FindPlayerPed(-1);
         for (int i = 0; i < gNumSavedWeapons_c4ed6c; i++) {
             int model = *(int*)(GetWeaponInfo_5ca(gSavedWeaponTypes_c4eda4[i], 1) + 0xc);
@@ -764,7 +764,7 @@ struct CCamera_5cb {
     char* m_matrix;               // +0x14
 };
 extern CCamera_5cb gCamera_5cb; // 0xbfc448
-extern char g_c51076;           // 0xc51076
+extern char gCutCamLoaded;           // 0xc51076
 struct CCamera_5cb3 {
     unsigned Func_5174a0(); // 0x5174a0
     void Func_521860();     // 0x521860
@@ -775,7 +775,7 @@ extern CCamera_5cb3 gCamera_bfc448_5cb3; // 0xbfc448
 // the player info's 0x561590 runs with (0, 10000.0)
 // 0x5cb3c0
 void Func_5cb3c0() {
-    if (gCutCamLoaded_c51076) {
+    if (gCutCamLoaded) {
         gCutsceneTime_c50f78 = (float)(gCamera_bfc448_5cb3.Func_5174a0() / 1000.0);
         gCamera_bfc448_5cb3.Func_521860();
     }
@@ -783,10 +783,10 @@ void Func_5cb3c0() {
     ((CPlayerInfo_5cb*)gPlayers[gPlayerIndex])->Func_561590(0, 10000.0f);
 }
 
-// true unless the cutscene camera (g_c51076) is still running (0x5176a0 below 1)
+// true unless the cutscene camera (gCutCamLoaded) is still running (0x5176a0 below 1)
 // 0x5cb480
 bool Func_5cb480() {
-    if (!g_c51076)
+    if (!gCutCamLoaded)
         return true;
     return 1.0f == gCamera_5cb.Func_5176a0();
 }
@@ -892,7 +892,7 @@ void Func_5cb4b0() {
                 gCutOffset_c51090[0] = x;
                 gCutOffset_c51090[1] = y;
                 gCutOffset_c51090[2] = z;
-                SetIplExtraPos_5cb((CVector*)gCutOffset_c51090);
+                SetIplExtraPos((CVector*)gCutOffset_c51090);
                 SetPopulationEnabled(0);
                 float v[3] = {x, y, z};
                 LoadScene_40fd60(v);
@@ -1132,7 +1132,7 @@ void Func_552b40();         // 0x552b40
 // 0x5cc460
 void Func_5cc460() {
     g_c51050 = 1;
-    if (!g_c51076)
+    if (!gCutCamLoaded)
         return;
     gCamera_5cb.Func_518450(g_c51090);
     gCamera_5cb.Func_519280(2);
@@ -1200,14 +1200,14 @@ void Func_5cc4e0() {
 // 0x5cc720
 void Func_5cc720() { g_c35e68 = 0; g_bd6f40 = 1; Func_5cb3c0(); }
 
-void SetIplExtraPos_5cc(const CVector* pos);    // 0x4045f0
+void SetIplExtraPos(const CVector* pos);    // 0x4045f0
 struct CAudio_5cc {
     void Func_512f60(); // 0x512f60
     void Func_513210(); // 0x513210
 };
 extern CAudio_5cc gAudio_93c998_5cc;            // 0x93c998
 void Func_4eed40();                             // 0x4eed40
-extern float gTimeStep_c0fd4c_5cc;              // 0xc0fd4c
+extern float gTimeStep_c0fd4c;              // 0xc0fd4c
 struct CFx_5cc {
     void Func_4b19b0(); // 0x4b19b0 stop
     void Func_4b1910(); // 0x4b1910 play
@@ -1228,7 +1228,7 @@ bool IsSkipPressed();                       // 0x4dfea0
 // effects, subtitles, special model animations, the skip check
 // 0x5cc740
 void Func_5cc740() {
-    SetIplExtraPos_5cc((CVector*)gCutOffset_c51090);
+    SetIplExtraPos((CVector*)gCutOffset_c51090);
     if (g_bd6f38 == 1) {
         SuspendCounter();
         Func_5cc1d0();
@@ -1256,7 +1256,7 @@ void Func_5cc740() {
     }
     if (!g_bd6f3d)
         return;
-    gCutsceneTime_c50f78 = (float)(gTimeStep_c0fd4c_5cc / 50.0) + gCutsceneTime_c50f78;
+    gCutsceneTime_c50f78 = (float)(gTimeStep_c0fd4c / 50.0) + gCutsceneTime_c50f78;
     unsigned ms = (unsigned)(__int64)(gCutsceneTime_c50f78 * 1000.0);
     for (int i = 0; i < gNumCutParticles_c5106c; i++) {
         CCutParticle_5c* r = &gCutParticles_c4ede0[i];
@@ -1281,7 +1281,7 @@ void Func_5cc740() {
         if ((unsigned)(mi - 300) <= 0x13)
             Func_5cb0b0(*(void**)(o + 0x18), mi);
     }
-    if (g_c51076 && _stricmp(gCutsceneName_c50f7c, "finale")
+    if (gCutCamLoaded && _stricmp(gCutsceneName_c50f7c, "finale")
         && *(short*)(gCams + gActiveCam * 0x238) == 0x11 && g_bd6f38 == 2) {
         if (ms + 1000 > gCamera_bfc448_5cc.Func_5174a0() && !g_c4ed68) {
             g_c4ed68 = 1;

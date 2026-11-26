@@ -20,13 +20,13 @@ extern int  g_abac14_464; // 0xabac14
 extern int  g_abac10_464; // 0xabac10
 extern int  gFloat; // 0xabac08
 extern int  gFloat_abac00; // 0xabac00
-extern char g_ababfb_464; // 0xababfb
+extern char g_ababfb; // 0xababfb
 extern int  g_abada8_464; // 0xabada8
 extern int  g_abadac_464; // 0xabadac
 extern int  g_abadb0_464; // 0xabadb0
 extern char g_ababfa; // 0xababfa
 extern char g_ababf9; // 0xababf9
-extern char g_ababf8_464; // 0xababf8
+extern char g_ababf8; // 0xababf8
 
 // 0x464ef0
 void Func_464ef0() {
@@ -49,13 +49,13 @@ void Func_464ef0() {
     g_abac10_464 = 0;
     gFloat = 0;
     gFloat_abac00 = 0;
-    g_ababfb_464 = 0;
+    g_ababfb = 0;
     g_abada8_464 = 0;
     g_abadac_464 = 0;
     g_abadb0_464 = 0;
     g_ababfa = 1;
     g_ababf9 = 1;
-    g_ababf8_464 = 0;
+    g_ababf8 = 0;
 }
 
 extern unsigned short gNumListA_abac14, gNumListB_abac10; // 0xabac14, 0xabac10 (declcheck-ok: Func_464ef0 clears 0xabac14 as an int, 0x465030 counts it as a word)

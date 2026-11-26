@@ -392,7 +392,7 @@ int RandomInt_4c8(int lo, int hi);                     // 0x407320
 extern float g_8b7608;                             // 0x8b7608 0.707
 extern float g_948e1c;                             // 0x948e1c 1.4
 extern int g_9484d8_4c8;                               // 0x9484d8
-extern float g_8a1f3c_4c8;                             // 0x8a1f3c 0.25
+extern float g_8a1f3c;                             // 0x8a1f3c 0.25
 #define TASK_NEW_4C8(sz) CTaskCtors_4c8* t = (CTaskCtors_4c8*)CTask::operator new(sz)
 
 // response to a building collision (event 6, CEventBuildingCollision): walk round the object or
@@ -545,7 +545,7 @@ void CEventHandler_4cd::Response_4c86a0(CEvent* ev, CTask* active, CTask* simple
     }
     if ((*(unsigned char*)(ent + 0x36) & 7) == 3) {
         if (!gObj_ca21e0_4c6.Func_635f30(ped))
-            gObj_ca21e0_4c6.Func_636750("CompBldgCollResp", ped, ent, 3000, 5, 0, 1, g_8a1f3c_4c8, 500, 3, 0);
+            gObj_ca21e0_4c6.Func_636750("CompBldgCollResp", ped, ent, 3000, 5, 0, 1, g_8a1f3c, 500, 3, 0);
         ((CTaskMgr_4c8*)(*(char**)(ped + 0x47c) + 4))->GetTaskPrimary(2); // sic: result unused
     }
     zero.x = zero.y = zero.z = 0.0f;
@@ -804,7 +804,7 @@ void CEventHandler_4cd::Response_4cbd30(CEvent* ev, CTask* active, CTask* simple
 }
 
 extern char* gModelInfos[]; // 0xb12818
-extern float gCollisionLookBlend_4ca0; // 0x8a1f3c
+extern float g_8a1f3c; // 0x8a1f3c
 extern float gCollisionSpeedMultiplier_4ca0; // 0x8b75dc
 extern float gCollisionFastSpeed_4ca0; // 0x8b75e4
 extern float gCollisionSlowSpeed_4ca0; // 0x8b75e0
@@ -898,7 +898,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
             return;
         ((CPedCollisionResponse_4ca0*)ped)->Func_626ca0(false);
         gCollisionLook_4ca0.Func_636750((int)"CompVhclPotCollResp", pedestrian, (int)vehicle, 1500,
-                                      -1, 0, true, gCollisionLookBlend_4ca0, 500, 3, 0);
+                                      -1, 0, true, g_8a1f3c, 500, 3, 0);
         int weapon = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
         if (weapon == 0 || weapon == 5 || weapon == 0x16 || weapon == 0x17 || weapon == 0x1c)
             field_30 = MakeShakeFist_4ca0();
@@ -935,7 +935,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
             field_24 = MakeFaceVehicleTask_4ca0(ped, vehicleBytes);
         if (random < 400)
             gCollisionLook_4ca0.Func_636750((int)lookName, pedestrian, (int)vehicle, 1300, -1, 0,
-                                          true, gCollisionLookBlend_4ca0, 500, 3, 0);
+                                          true, g_8a1f3c, 500, 3, 0);
         return;
     }
 

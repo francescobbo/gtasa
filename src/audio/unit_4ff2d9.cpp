@@ -899,7 +899,7 @@ void CAEVehicleAudioEntity::Func_501ec0(int ev, float a) {
 
 extern char gVehAudioSettings_8ab410[]; // 0x8ab410 (0x24 bytes per vehicle model, from model 400)
 extern char* g_c5d0fc_503;              // 0xc5d0fc (+0x4d: the engine volume offset byte)
-extern float gVehVolDrop_93c0bc;        // 0x93c0bc
+extern float gVehVolDrop;        // 0x93c0bc
 struct CVehicleModel_503 { bool Func_7124a0(); }; // 0x7124a0
 #define VA(t, o) (*(t*)((char*)this + (o)))
 // 0x503200
@@ -964,7 +964,7 @@ void CAEVehicleAudioEntity::Initialise(CVehicle* vehicle) {
     short bank;
     switch (VA(char, 0x80)) {
     case 0:
-        VA(float, 0xd8) = VA(float, 0xd8) - gVehVolDrop_93c0bc;
+        VA(float, 0xd8) = VA(float, 0xd8) - gVehVolDrop;
     case 3:
         bank = VA(short, 0x84);
         VA(short, 0xdc) = bank;
@@ -974,14 +974,14 @@ void CAEVehicleAudioEntity::Initialise(CVehicle* vehicle) {
         break;
     case 1:
         VA(short, 0xde) = VA(short, 0x82);
-        VA(float, 0xd8) = VA(float, 0xd8) - gVehVolDrop_93c0bc;
+        VA(float, 0xd8) = VA(float, 0xd8) - gVehVolDrop;
         goto common;
     case 2:
         VA(short, 0xde) = VA(short, 0x82);
         goto common;
     case 9:
         VA(short, 0xde) = VA(short, 0x82);
-        VA(float, 0xd8) = VA(float, 0xd8) - gVehVolDrop_93c0bc;
+        VA(float, 0xd8) = VA(float, 0xd8) - gVehVolDrop;
     common:
         bank = VA(short, 0x84);
         VA(short, 0xdc) = bank;
@@ -2653,7 +2653,7 @@ void CAEVehicleAudioEntity::Func_508b50() {
 }
 
 
-extern float g_93c0bc; // 0x93c0bc
+extern float gVehVolDrop; // 0x93c0bc
 extern int gPlayerPedAudio; // 0xbfaf54
 
 // the player leaves the vehicle: its engine sounds stop (state +0xa9 kept as 1 / 10 for the restart) and the
@@ -2663,7 +2663,7 @@ void CAEVehicleAudioEntity::Func_5089e0() {
     char t = VA(char, 0x80);
     VA(char, 0xa7) = 0;
     if (t == 0 || t == 1) {
-        VA(float, 0xd8) = (float)gFrontendVolumes_504[0x4d] - g_93c0bc;
+        VA(float, 0xd8) = (float)gFrontendVolumes_504[0x4d] - gVehVolDrop;
         VA(float, 0x23c) = 1.0f;
         VA(float, 0x240) = 1.0f;
         if (VA(char, 0xa9) == 6) {
@@ -2688,7 +2688,7 @@ void CAEVehicleAudioEntity::Func_5089e0() {
         if (t == 8)
             Func_5062c0(-1, 1.0f, -100.0f);
         else if (t == 9)
-            VA(float, 0xd8) = (float)gFrontendVolumes_504[0x4d] - g_93c0bc;
+            VA(float, 0xd8) = (float)gFrontendVolumes_504[0x4d] - gVehVolDrop;
     }
     gPlayerPedAudio = 0;
 }

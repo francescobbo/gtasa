@@ -50,7 +50,7 @@ int CUnk_4986a0::Func_4987b0(int a0) { return field_2d6[a0]; }
 // 0x498890
 int CTaskComplexDiveFromAttachedEntityAndGetUp::GetTaskType() { return 513; }
 
-int GetScriptThingIndex_4989(int handle, unsigned char type); // 0x488d00
+int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 struct CScriptFx_4989 {
     char inUse;
     void* fx;
@@ -59,7 +59,7 @@ extern CScriptFx_4989 gScriptFx_abbaa0_4989[]; // 0xabbaa0
 // a script fx slot (handle, type 1) freed
 // 0x498980
 void Func_498980(int handle) {
-    int i = GetScriptThingIndex_4989(handle, 1);
+    int i = GetScriptThingIndex(handle, 1);
     if (i != -1) {
         gScriptFx_abbaa0_4989[i].inUse = 0;
         gScriptFx_abbaa0_4989[i].fx = 0;
@@ -80,7 +80,7 @@ static void DropRef_4989(char* p) {
 // a type 2 script thing (handle) reset: flags 0, 0, 1, 0, its 15 floats 0, its 5 entity references dropped
 // 0x498b20
 void Func_498b20(int handle) {
-    int i = GetScriptThingIndex_4989(handle, 2);
+    int i = GetScriptThingIndex(handle, 2);
     if (i == -1)
         return;
     char* r = gScriptRecs_b0c6c0_4989[i];
@@ -108,7 +108,7 @@ extern short gNumScriptThings3_abb9f8_4990;             // 0xabb9f8
 // a type 3 script thing (handle) freed: 0x74f3a0 on its data, the count lowered
 // 0x4990c0
 void Func_4990c0(int handle) {
-    int i = GetScriptThingIndex_4989(handle, 3);
+    int i = GetScriptThingIndex(handle, 3);
     if (i == -1)
         return;
     gScrN[i].inUse = 0;
@@ -225,7 +225,7 @@ struct CVehPool_49a { char* AtHandle(int h); };       // 0x4049b0
 extern CPedPool_49a* gPedPool;                    // 0xc018a8
 extern CVehPool_49a* gVehiclePool;                    // 0xc018ac
 float GetStatValue(unsigned short stat);          // 0x56f540
-int GetScriptThingIndex_49a(int handle, unsigned char type); // 0x488d00
+int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 struct CScrThings_49a { bool Func_475d10(int handle, int type, CRunningScript* s); }; // 0x475d10
 extern CScrThings_49a gScriptModels;                 // 0xabff18
 void RemoveDecisionMaker(int i);                  // 0x624030
@@ -296,7 +296,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
     case 0x64c: case 0x64e: case 0x650: { // script fx (handle): play / stop / kill (and free)
         CollectParameters(1);
         int h = gScriptParams[0];
-        int i = GetScriptThingIndex_49a(h, 1);
+        int i = GetScriptThingIndex(h, 1);
         if (i < 0 || !gScriptFx_lb6[i][1])
             return 0;
         CFx_lb6* fx = gScriptFx_lb6[i][1];
@@ -393,7 +393,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
     }
     case 0x643: { // set sequence to repeat (handle, flag): stored on the open sequence, as in the original
         CollectParameters(2);
-        unsigned i = GetScriptThingIndex_49a(gScriptParams[0], 4);
+        unsigned i = GetScriptThingIndex(gScriptParams[0], 4);
         if (i <= 0x3f)
             *(int*)(gSequences[gOpenSequence] + 0x30) = gScriptParams[1];
         return 0;
@@ -444,7 +444,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
     case 0x65c: { // remove decision maker
         CollectParameters(1);
         int h = gScriptParams[0];
-        int i = GetScriptThingIndex_49a(h, 7);
+        int i = GetScriptThingIndex(h, 7);
         if ((unsigned)i <= 0x13 && gScriptModels.Func_475d10(h, 3, this))
             RemoveDecisionMaker(i);
         if (missionCleanup)

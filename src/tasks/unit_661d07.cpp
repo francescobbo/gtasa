@@ -201,7 +201,7 @@ bool Func_6753b0(void* veh, int doorA, int doorB); // 0x6753b0 either door marke
 bool Func_6754b0(CVehicle* veh, int door);        // 0x6754b0
 bool Func_675590(CVehicle* veh, int door);        // 0x675590
 bool Func_675530_6627(void* veh, int door);            // 0x675530 the door is usable
-bool Func_675680_6627(void* veh, int door, CPed* ped); // 0x675680 the seat behind the door is taken (ped unused)
+bool Func_675680(void* veh, int door, CPed* ped); // 0x675680 the seat behind the door is taken (ped unused)
 CPed* Func_675780_6627(void* veh, int door);           // 0x675780 the ped in that seat
 int Func_675820(CVehicle* veh, CPed* ped);        // 0x675820 the ped's seat
 int Func_675900_6627(CVehicle* veh, int door);         // 0x675900 seat index for the door
@@ -218,7 +218,7 @@ struct CPad_6627 {
     short Func_550a90(); // 0x550a90 brake
 };
 extern CPad_6627 gPad0Stick; // 0xc007e8 pad 0
-extern int g_9e2358_6627;   // 0x9e2358
+extern int gGameLogicState;   // 0x9e2358
 struct CEventGroup_6627 { CEvent* Add(CEvent* e, bool flag); }; // 0x4b2b30
 
 static inline CUnk_61bb76* Intel_6627(void* ped) { return (CUnk_61bb76*)((CPed*)ped)->m_intelligence; }
@@ -337,7 +337,7 @@ void* CTaskComplexEnterCar::Vfunc8(void* p) {
             flag_10_1 = 0;
             return CreateSubTask(0x516, ped);
         }
-        if (!flag_10_2 && !Func_675680_6627(field_c, field_14, ped))
+        if (!flag_10_2 && !Func_675680(field_c, field_14, ped))
             return CreateSubTask(0x327, ped);
         CPed** occupant = (CPed**)&field_40;
         *occupant = Func_675780_6627(field_c, field_14);
@@ -364,7 +364,7 @@ void* CTaskComplexEnterCar::Vfunc8(void* p) {
             }
         }
         // 0x662e93: drag the occupant out
-        if (*occupant && (*occupant)->IsPlayer() && g_9e2358_6627 == 2) {
+        if (*occupant && (*occupant)->IsPlayer() && gGameLogicState == 2) {
             CTask* t = CreateSubTask(0x516, ped);
             CPedGroup* g = FindPedGroupOf(*occupant);
             if (g && g->membership.Func_6120d0(*occupant)) {
@@ -486,13 +486,13 @@ void* CTaskComplexEnterCar::Vfunc8(void* p) {
 bool Func_6754f0(void* veh, int door);              // 0x6754f0 the door is free
 char Func_675570(void* veh, int door, CPed* ped);  // 0x675570
 bool Func_675620(void* veh, int door, CPed* ped);  // 0x675620 (always false)
-bool Func_675680_6637(void* veh, int door, CPed* ped);  // 0x675680 the door's seat is taken
+bool Func_675680(void* veh, int door, CPed* ped);  // 0x675680 the door's seat is taken
 CPed* Func_675780_6637(void* veh, int door);            // 0x675780 the ped in the door's seat
 int Func_675900_6637(CVehicle* veh, int door);          // 0x675900 seat index or -1
 bool Func_675530_6637(void* veh, int door);             // 0x675530 the door is usable
 bool PedsInSameGroup_6637(void* a, void* b);            // 0x613ac0
 struct CVehicleDriver_6637 { bool Func_70bcd0(CPed* ped); }; // 0x70bcd0 ped is the driver
-extern int g_9e2358_6637; // 0x9e2358 game logic state (2: two players)
+extern int gGameLogicState; // 0x9e2358 game logic state (2: two players)
 struct CIKChains_6637 {
     void Func_636750(const char* name, CPed* ped, CPed* other, int time, int a5, int a6, int a7, float a8,
                      int a9, int a10, char force); // 0x636750 look at
@@ -567,14 +567,14 @@ void* CTaskComplexEnterCar::Vfunc11(void* p) {
                 res = CreateSubTask(0x322, ped);
             goto tail;
         }
-        if (!Func_675680_6637(field_c, field_14, ped)) {
+        if (!Func_675680(field_c, field_14, ped)) {
             res = CreateSubTask(flag_10_2 ? 0x516 : 0x327, ped);
             goto tail;
         }
         occupant = Func_675780_6637(field_c, field_14);
         if (occupant)
             ((CEntity*)occupant)->Func_568e60((void**)&occupant);
-        if (occupant && occupant->IsPlayer() && g_9e2358_6637 == 2) {
+        if (occupant && occupant->IsPlayer() && gGameLogicState == 2) {
             res = CreateSubTask(0x516, ped);
             TellGroup_6637(occupant, true);
             goto tail;
@@ -615,11 +615,11 @@ void* CTaskComplexEnterCar::Vfunc11(void* p) {
         goto tail;
     }
     // bikes and quads
-    if (Func_675680_6637(veh, field_14, ped)) {
+    if (Func_675680(veh, field_14, ped)) {
         occupant = Func_675780_6637(field_c, field_14);
         if (occupant)
             ((CEntity*)occupant)->Func_568e60((void**)&occupant);
-        if (occupant && occupant->IsPlayer() && g_9e2358_6637 == 2) {
+        if (occupant && occupant->IsPlayer() && gGameLogicState == 2) {
             res = CreateSubTask(0x516, ped);
             TellGroup_6637(occupant, true);
             return res; // sic: no look-at here

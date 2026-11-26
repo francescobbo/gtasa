@@ -8,7 +8,7 @@
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
-extern char g_cb91b9; // 0xcb91b9
+extern char gTrain; // 0xcb91b9
 
 class CTrain : public CVehicle { // vtable 0x8bd524
 public:
@@ -140,7 +140,7 @@ void ReadTrackFile_705840(const char* file, CTrainNode_705** nodes, int* count, 
 void Func_705b80() {}
 
 // 0x706060
-void Func_706060(char a0) { g_cb91b9 = a0; }
+void Func_706060(char a0) { gTrain = a0; }
 
 // 0x7060e0
 void Func_7060e0(CUnk_7056e0* p0, float a1) {
@@ -331,7 +331,7 @@ int FindClosestTrackNode_706e90(CVector p, int* track) {
     return node;
 }
 
-extern float gTrackLen_706[4];       // 0xcb91a0
+extern float gTrackLengths[4];       // 0xcb91a0
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
 struct CTrainF_706 { void Func_706f90(); };
 // (behavioural) the train placed on its track (+0x5c0) from its position: on the first segment whose
@@ -365,7 +365,7 @@ void CTrainF_706::Func_706f90() {
                 d = (float)(d - (*(float*)(cm + 0x10) - *(float*)(cm + 4)) * 0.5);
                 *(float*)(t + 0x5a8) = d;
                 if (0.0f > d)
-                    *(float*)(t + 0x5a8) = d + gTrackLen_706[track];
+                    *(float*)(t + 0x5a8) = d + gTrackLengths[track];
                 float* ms = (float*)(t + 0x44);
                 float sp = (float)sqrt(ms[1] * ms[1] + ms[0] * ms[0] + ms[2] * ms[2]);
                 *(float*)(t + 0x5a4) = sp;
@@ -382,23 +382,23 @@ void CTrainF_706::Func_706f90() {
     }
 }
 
-extern char gTrain_cb91b9;           // 0xcb91b9
+extern char gTrain;           // 0xcb91b9
 extern int gTrain_cb91c0;            // 0xcb91c0
-extern float gTrackLengths_cb91a0[4]; // 0xcb91a0
+extern float gTrackLengths[4]; // 0xcb91a0
 extern float gStationDist_cb91e8[6];  // 0xcb91e8
 // the four track files, and the distance along track 0 of every station
 // 0x7077a0
 void InitTrains() {
-    gTrain_cb91b9 = 0;
+    gTrain = 0;
     gTrain_cb91c0 = 0;
     if (!gTrackNodes_cb91d8[0])
-        ReadTrackFile_705840("data\\paths\\tracks.dat", &gTrackNodes_cb91d8[0], &gNumTrackNodes_cb91c8[0], &gTrackLengths_cb91a0[0], 0);
+        ReadTrackFile_705840("data\\paths\\tracks.dat", &gTrackNodes_cb91d8[0], &gNumTrackNodes_cb91c8[0], &gTrackLengths[0], 0);
     if (!gTrackNodes_cb91d8[1])
-        ReadTrackFile_705840("data\\paths\\tracks3.dat", &gTrackNodes_cb91d8[1], &gNumTrackNodes_cb91c8[1], &gTrackLengths_cb91a0[1], 1);
+        ReadTrackFile_705840("data\\paths\\tracks3.dat", &gTrackNodes_cb91d8[1], &gNumTrackNodes_cb91c8[1], &gTrackLengths[1], 1);
     if (!gTrackNodes_cb91d8[2])
-        ReadTrackFile_705840("data\\paths\\tracks2.dat", &gTrackNodes_cb91d8[2], &gNumTrackNodes_cb91c8[2], &gTrackLengths_cb91a0[2], 2);
+        ReadTrackFile_705840("data\\paths\\tracks2.dat", &gTrackNodes_cb91d8[2], &gNumTrackNodes_cb91c8[2], &gTrackLengths[2], 2);
     if (!gTrackNodes_cb91d8[3])
-        ReadTrackFile_705840("data\\paths\\tracks4.dat", &gTrackNodes_cb91d8[3], &gNumTrackNodes_cb91c8[3], &gTrackLengths_cb91a0[3], 3);
+        ReadTrackFile_705840("data\\paths\\tracks4.dat", &gTrackNodes_cb91d8[3], &gNumTrackNodes_cb91c8[3], &gTrackLengths[3], 3);
     for (int i = 0; i < 6; i++) {
         int t;
         int n = FindClosestTrackNode_706e90(gTrainStations_94b940[i], &t);
@@ -438,7 +438,7 @@ bool CTrainS_707::Func_705e30(float* maxSpeed) {
     if (train[0x5c0] != 0)
         return false;
     bool forward = (train[0x5b8] & 0x40) != 0;
-    float length = gTrackLen_706[0];
+    float length = gTrackLengths[0];
     float nearest = 10000.0f;
     float position = *(float*)(train + 0x5a8);
     for (int i = 0; i < 6; ++i) {
@@ -627,7 +627,7 @@ void TrainGeneration() {
                 c = next;
             }
     }
-    if (gTrain_cb91b9)
+    if (gTrain)
         return;
     if (gTrain_cb91c0 != 0) {
         if (gTrain_cb91c0 != 1)
@@ -927,7 +927,7 @@ void CTrain::Vfunc10() {
     float previousHeading = GetHeading();
     unsigned char track = (unsigned char)train[0x5c0];
     int count = (unsigned short)gNumTrackNodes_cb91c8[track];
-    float length = gTrackLen_706[track];
+    float length = gTrackLengths[track];
     CTrainNode_705* nodes = gTrackNodes_cb91d8[track];
     if (train[0x5b9] & 1) {
         gta_missing_at(0x709ead, "derailed train control");

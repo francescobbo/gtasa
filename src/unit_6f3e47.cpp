@@ -120,7 +120,7 @@ void CUnk_6f3e47::Func_6f40a0() { field_1a = 0; }
 
 struct CRec_ca8978 { int id; char used; char pad[0xb]; };   // 0x10 bytes
 struct CRec_ca8a80 { char pad[0xd]; char used; char pad2[0x12]; }; // 0x20 bytes
-extern int  g_ca8974_6f4; // 0xca8974
+extern int  gNumCarGenerators; // 0xca8974
 extern char g_ca8971_6f4; // 0xca8971
 extern char g_ca8970_6f4; // 0xca8970
 extern int  g_ca8a68_6f4; // 0xca8a68
@@ -148,7 +148,7 @@ struct CCarGenerator_6f4 {
     void Process();
 };
 extern CCarGenerator_6f4 gCarGenerators[500]; // 0xca8a70
-extern int gNumCarGenerators_ca8974;                 // 0xca8974
+extern int gNumCarGenerators;                 // 0xca8974
 extern int gTimeInMs_6f4;                            // 0xc0fd74
 
 struct CModelInfo_6f4 { char pad[0x3c]; int type; }; // +0x3c: 5 for the generator's check below
@@ -242,7 +242,7 @@ int AddCarGenerator(float x, float y, float z, float angle, int model, short c1,
         g->maxDelay = maxDelay;
         g->timer = gTimeInMs_6f4 + 1;
         g->count = 0;
-        gNumCarGenerators_ca8974++;
+        gNumCarGenerators++;
         g->flags = (unsigned char)((((flag2 & 1) * 8) | (force & 1)) * 2) | (g->flags & 0xe4);
         g->ipl = ipl;
         g->inUse = 1;
@@ -258,13 +258,13 @@ void RemoveCarGeneratorsForIpl(unsigned char ipl) {
         if (gCarGenerators[i].ipl == ipl) {
             gCarGenerators[i].inUse = 0;
             gCarGenerators[i].ipl = 0;
-            gNumCarGenerators_ca8974--;
+            gNumCarGenerators--;
         }
 }
 
 // 0x6f45e0
 void Func_6f45e0() {
-    g_ca8974_6f4 = 0;
+    gNumCarGenerators = 0;
     g_ca8971_6f4 = 0;
     g_ca8970_6f4 = 0;
     g_ca8a68_6f4 = 0;

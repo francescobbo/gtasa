@@ -205,16 +205,16 @@ void Func_57c7d0(int model, CPtrNode_57c** list, CVector* pos, float radius, boo
 }
 
 bool IsModelGarageDoor(int model); // 0x44bae0
-extern unsigned char gHour_57d; // 0x93eb11 (placeholder: compared with 10)
+extern unsigned char g_93eb11; // 0x93eb11 (placeholder: compared with 10)
 // by the model's (+0x160) byte +0x1e: 0 always, 1 when >= 10, 2 never, 3 when < 10; false when 0x44bae0
 // 0x57d140
 bool IsObjectIgnored(CEntity* e) {
     if (IsModelGarageDoor(e->m_modelIndex))
         return false;
     switch ((*(unsigned char**)((char*)e + 0x160))[0x1e]) {
-    case 1: return !(gHour_57d < 10);
+    case 1: return !(g_93eb11 < 10);
     case 2: return false;
-    case 3: return gHour_57d < 10;
+    case 3: return g_93eb11 < 10;
     }
     return true;
 }
@@ -598,7 +598,7 @@ struct CColDataSph_57f {
 };
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
 extern char gColPoints_c2e588[];  // 0xc2e588
-extern unsigned char gHour_57f;   // 0x93eb11
+extern unsigned char g_93eb11;   // 0x93eb11
 extern char* gModelInfos_57f[];   // 0xb12818
 // the first entity of the list whose col model touches a sphere (centre, radius) (0x417140 against a
 // one-sphere model), skipping ignore and, when checkTime, models hidden at this hour
@@ -632,7 +632,7 @@ CEntity* Func_57f3f0(CPtrNode_57c** list, CVector centre, float radius, CEntity*
         if (e == ignore || !(e->m_flags & 1))
             continue;
         if (checkTime && !IsModelGarageDoor(e->m_modelIndex)) {
-            bool lowHour = gHour_57f < 10;
+            bool lowHour = g_93eb11 < 10;
             switch ((*(unsigned char**)((char*)e + 0x160))[0x1e]) {
             case 1:
                 if (!lowHour)
@@ -749,7 +749,7 @@ struct CPedModelInfo_580 { char* Func_4d11f0(void* clump); }; // 0x4d11f0 (the p
 struct CPedV_580 { bool Func_5fbea0(); };                    // 0x5fbea0
 bool ProcessLineOfSightColModel2(void* line, CMatrix* m, void* col, void* colPoint, float* dist, bool a5, bool a6); // 0x416040
 extern char* gModelInfos_580[];                               // 0xb12818
-extern unsigned char gHour_580;                               // 0x93eb11
+extern unsigned char g_93eb11;                               // 0x93eb11
 static inline void EnsureMatrix_580(CEntity* e) {
     if (!e->m_matrix) {
         e->AllocateMatrix();
@@ -807,7 +807,7 @@ bool Func_5801d0(CPtrNode_57c** list, void* line, void* colPoint, float* dist, C
         if (ScanCode_57c(e) == gScanCode || e == gIgnoredEntity_57c || (!(e->m_flags & 1) && !deadPeds && !flaggedPeds))
             continue;
         if (a6 && !IsModelGarageDoor(e->m_modelIndex)) {
-            bool lowHour = gHour_580 < 10;
+            bool lowHour = g_93eb11 < 10;
             switch ((*(unsigned char**)((char*)e + 0x160))[0x1e]) {
             case 1:
                 if (!lowHour)
@@ -939,10 +939,10 @@ extern char gPedGroups[8][0x2d4]; // 0xc96780
 extern unsigned gFrameCounter;   // 0xc0fd40
 extern char g_bd6f3d;            // 0xbd6f3d
 extern CEntity* g_c50f88_581[50];    // 0xc50f88 (g_c50f88 above)
-extern char g_c100b4_581; // 0xc100b4
-extern char g_c100b5_581; // 0xc100b5
-extern char g_c100b6_581; // 0xc100b6
-extern char g_c100ba_581; // 0xc100ba
+extern char g_c100b4; // 0xc100b4
+extern char g_c100b5; // 0xc100b5
+extern char g_c100b6; // 0xc100b6
+extern char g_c100ba; // 0xc100ba
 extern char g_abaa48;            // 0xabaa48
 extern float gTimeStep;          // 0xc0fd50
 extern float g_94089c_581;           // 0x94089c (base of the per-step speed damping)
@@ -992,7 +992,7 @@ void Func_581770() {
     GetEventGlobalGroup()->Flush(0);
     if (!(gFrameCounter & 0x3f))
         PruneAllReferences();
-    if (g_c100b5_581 && g_bd6f3d) {
+    if (g_c100b5 && g_bd6f3d) {
         for (CEntity** p = g_c50f88_581; p < g_c50f88_581 + 50; p++) {
             CEntity* e = *p;
             if (e && *(int*)((char*)e + 0xb0)) {
@@ -1015,14 +1015,14 @@ void Func_581770() {
         n = n->next;
         ControlOne_581(e);
     }
-    g_c100b6_581 = 1;
+    g_c100b6 = 1;
     for (n = gMovingList_57c; n;) {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         if (e->m_flags & 0x40)
             ControlOne_581(e);
     }
-    g_c100b6_581 = 0;
+    g_c100b6 = 0;
     for (n = gObjectList_581; n;) {
         CObject_581* o = (CObject_581*)n->item;
         n = n->next;
@@ -1037,7 +1037,7 @@ void Func_581770() {
             UpdateRW_57d(e);
         }
     } else {
-        g_c100ba_581 = 0;
+        g_c100ba = 0;
         for (n = gMovingList_57c; n;) {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
@@ -1046,7 +1046,7 @@ void Func_581770() {
                 UpdateRW_57d(e);
             }
         }
-        g_c100ba_581 = 1;
+        g_c100ba = 1;
         for (int k = 4; k; k--)
             for (n = gMovingList_57c; n;) {
                 CEntity* e = (CEntity*)n->item;
@@ -1067,7 +1067,7 @@ void Func_581770() {
                     e->m_flags |= 0x10;
             }
         }
-        g_c100b4_581 = 0;
+        g_c100b4 = 0;
         for (n = gMovingList_57c; n;) {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
@@ -1078,7 +1078,7 @@ void Func_581770() {
                     e->m_flags |= 0x10;
             }
         }
-        g_c100b4_581 = 1;
+        g_c100b4 = 1;
         for (n = gMovingList_57c; n;) {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
@@ -1411,42 +1411,42 @@ bool IsLineOfSightClear(CVector* s, CVector* e, bool b, bool v, bool p, bool o, 
 }
 
 bool Func_5801d0(CPtrNode_57c** list, void* line, void* colPoint, float* dist, CEntity** hit, bool a5, bool a6, bool a7); // 0x5801d0
-extern float g_c100ac_584;              // 0xc100ac (grows the col models in 0x5801d0)
-extern char g_c100b7_584; // 0xc100b7
-extern char g_c100b9_584; // 0xc100b9
+extern float g_c100ac;              // 0xc100ac (grows the col models in 0x5801d0)
+extern char g_c100b7; // 0xc100b7
+extern char g_c100b9; // 0xc100b9
 // line test over one sector's lists (see 0x57d780) with 0x5801d0; 0xc100ac only applies to the
 // buildings list and from the vehicles on when it was positive; the 0xc100b7/b9 modes only to peds
 // 0x584640
 bool Func_584640(CPtrNode_57c** sector, CPtrNode_57c** repeat, void* line, void* colPoint, float* dist, CEntity** hit,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies, bool a11, bool a12, bool a13) {
     float best = *dist;
-    float grow = g_c100ac_584;
-    char b9 = g_c100b9_584 != 0;
-    char b7 = g_c100b7_584 != 0;
-    g_c100ac_584 = 0.0f;
-    g_c100b9_584 = 0;
-    g_c100b7_584 = 0;
+    float grow = g_c100ac;
+    char b9 = g_c100b9 != 0;
+    char b7 = g_c100b7 != 0;
+    g_c100ac = 0.0f;
+    g_c100b9 = 0;
+    g_c100b7 = 0;
     if (buildings)
         Func_5801d0(sector, line, colPoint, &best, hit, a11, 0, a13);
     if (grow > 0.0f)
-        g_c100ac_584 = grow;
+        g_c100ac = grow;
     if (vehicles)
         Func_5801d0(repeat, line, colPoint, &best, hit, a11, 0, a13);
     if (peds) {
         if (b9)
-            g_c100b9_584 = 1;
+            g_c100b9 = 1;
         if (b7)
-            g_c100b7_584 = 1;
+            g_c100b7 = 1;
         Func_5801d0(repeat + 1, line, colPoint, &best, hit, a11, 0, a13);
-        g_c100b9_584 = 0;
-        g_c100b7_584 = 0;
+        g_c100b9 = 0;
+        g_c100b7 = 0;
     }
     if (objects)
         Func_5801d0(repeat + 2, line, colPoint, &best, hit, a11, a12, a13);
     if (dummies)
         Func_5801d0(sector + 1, line, colPoint, &best, hit, a11, 0, a13);
-    g_c100b9_584 = b9;
-    g_c100b7_584 = b7;
+    g_c100b9 = b9;
+    g_c100b7 = b7;
     if (*dist > best) {
         *dist = best;
         return true;

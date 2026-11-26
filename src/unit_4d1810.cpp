@@ -176,8 +176,8 @@ void RenderVehicleLoDetail_766f30();      // 0x766f30
 void RenderVehicleLoDetailAlpha_767980(); // 0x767980
 void RenderVehicleHiDetail_7679e0();      // 0x7679e0
 void RenderVehicleHiDetailAlpha_7685e0(); // 0x7685e0
-void RenderHeliRotor_768720();            // 0x768720
-void RenderHeliTailRotor_7687e0();        // 0x7687e0
+void Fn_lit_768720();            // 0x768720
+void Fn_lit_7687e0();        // 0x7687e0
 void RenderVehicleTrainHi_767c00();       // 0x767c00
 void RenderVehicleTrainHiAlpha_7689f0();  // 0x7689f0
 void RenderVehicleBigHi_767af0();         // 0x767af0
@@ -211,9 +211,9 @@ void* SetHeliRenderCB_4d1af0(char* atomic, void*) {
     const char* n = GetFrameNodeName_4d19(*(void**)(atomic + 4));
     void (*cb)();
     if (!strcmp(n, "moving_rotor"))
-        cb = RenderHeliRotor_768720;
+        cb = Fn_lit_768720;
     else if (!strcmp(n, "moving_rotor2"))
-        cb = RenderHeliTailRotor_7687e0;
+        cb = Fn_lit_7687e0;
     else if (strstr(n, "_vlo"))
         cb = RenderVehicleLoDetailAlpha_767980;
     else if (HasAlpha_4d1(atomic) || !strncmp(n, "windscreen", 10))

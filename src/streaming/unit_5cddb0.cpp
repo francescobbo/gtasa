@@ -24,14 +24,14 @@ bool LoadTxd(int slot, const char* path);      // 0x7666f0
 void AddTxdRef(int slot);                      // 0x766060
 bool ColAccelIsCached();  // (unit_5cd100.cpp)
 
-extern char g_bfe9b0_5cd[]; // 0xbfe9b0
+extern char g_bfe9b0[]; // 0xbfe9b0
 void LoadingScreen_5cd(const char* a, const char* b, const char* c); // 0x54e240
 // "Loading <file name>" on the loading screen
 // 0x5cddb0
 void LoadingScreenFile_5cddb0(const char* path) {
     const char* base = strrchr(path, '\\');
-    sprintf(g_bfe9b0_5cd, "Loading %s", base ? base + 1 : path);
-    LoadingScreen_5cd("Loading the Game", g_bfe9b0_5cd, 0);
+    sprintf(g_bfe9b0, "Loading %s", base ? base + 1 : path);
+    LoadingScreen_5cd("Loading the Game", g_bfe9b0, 0);
 }
 
 // 0x5cdf50
@@ -60,14 +60,14 @@ void  Func_5cfec0();                                 // 0x5cfec0
 void  LoadObjectData_5cfa50(const char* name, int a); // 0x5cfa50
 void  Func_5d3b60();                                 // 0x5d3b60: vehicle info
 void  Func_5d3740();                                 // 0x5d3740: streaming init
-void  Func_59d660();                                 // 0x59d660
+void  LoadingScreenStep();                                 // 0x59d660
 void  Func_41c160();                                 // 0x41c160: collision
 void  LoadScene_5d3370(const char* name);            // 0x5d3370: IPL
 void  LoadMissingIplBounds();                                 // 0x405870
 void  SetupColBounds();                                 // 0x41bc70
 void  InitTrains();                                 // 0x7077a0
 void  RemoveUnusedCollision();                                 // 0x41bbb0
-extern char g_bfe9b0_5d3[];                          // 0xbfe9b0
+extern char g_bfe9b0[];                          // 0xbfe9b0
 struct CModelVirt_5d3 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
     virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12();
@@ -710,21 +710,21 @@ void ColAccelAddIplEntities_5cd680(void** ents, int n, int i); // 0x5cd680
 void ColAccelFinish_5cd550(void** ents, int n);               // 0x5cd550
 void WorldAdd(void* entity);                            // 0x57c410
 extern float g_bfc538;                             // 0xbfc538
-extern int   gNumInstances_5cf;                                // 0xc590f0
-extern void* gInstances_5cf[];                                 // 0xc590f8
+extern int   gNumInstances;                                // 0xc590f0
+extern void* gInstances[];                                 // 0xc590f8
 extern char* gModelInfos_5cf[20000];                           // 0xb12818
 // links the text IPL's entities to their lods (+0x30 index -> pointer, lod child count +0x34), makes
 // far / lod entities big buildings, shares col models with single-child lods, adds them to the world
 // 0x5cf8a0
 void Func_5cf8a0(void* extra) {
-    int n = gNumInstances_5cf;
+    int n = gNumInstances;
     for (int i = 0; i < n; i++) {
-        char* e = (char*)gInstances_5cf[i];
+        char* e = (char*)gInstances[i];
         int lod = *(int*)(e + 0x30);
         if (lod == -1)
             *(int*)(e + 0x30) = 0;
         else {
-            char* l = (char*)gInstances_5cf[lod];
+            char* l = (char*)gInstances[lod];
             *(char**)(e + 0x30) = l;
             l[0x34]++;
         }
@@ -732,16 +732,16 @@ void Func_5cf8a0(void* extra) {
     int total = n + (int)extra;
     for (unsigned i = 0; total && i < (unsigned)total; i++) {
         if (!ColAccelIsCached()) {
-            if ((int)i >= gNumInstances_5cf)
-                ColAccelAddIplEntities_5cd680(gInstances_5cf, gNumInstances_5cf, i);
-        } else if ((int)i >= gNumInstances_5cf) {
-            n = gNumInstances_5cf;
+            if ((int)i >= gNumInstances)
+                ColAccelAddIplEntities_5cd680(gInstances, gNumInstances, i);
+        } else if ((int)i >= gNumInstances) {
+            n = gNumInstances;
             continue;
         }
-        char* e = (char*)gInstances_5cf[i];
+        char* e = (char*)gInstances[i];
         if (e[0x34] || *(float*)((char*)gModelInfos_5cf[*(short*)(e + 0x22)] + 0x18) * g_bfc538 > 300.0f)
             ((CEntity*)e)->Func_542a40(); // sets flags 0x10100 (clears bit 0) and a model flag
-        n = gNumInstances_5cf;
+        n = gNumInstances;
         char* l = *(char**)(e + 0x30);
         if (l) {
             char* mi = (char*)gModelInfos_5cf[*(short*)(e + 0x22)];
@@ -752,7 +752,7 @@ void Func_5cf8a0(void* extra) {
                 if (*(void**)(lmi + 0x14) != *(void**)(mi + 0x14) && *(void**)(mi + 0x14)) {
                     ((CModelInfo_5cf8*)lmi)->DeleteCollision();
                     ((CModelInfo_5cf8*)lmi)->SetColModel(*(void**)(mi + 0x14), false);
-                    n = gNumInstances_5cf;
+                    n = gNumInstances;
                 }
             } else if (!(mi[0x12] & 0x20)) {
                 l[0x34]--;
@@ -762,9 +762,9 @@ void Func_5cf8a0(void* extra) {
         }
         total = n + (int)extra;
     }
-    ColAccelFinish_5cd550(gInstances_5cf, n);
-    for (int i = 0; i < gNumInstances_5cf; i++)
-        WorldAdd(gInstances_5cf[i]);
+    ColAccelFinish_5cd550(gInstances, n);
+    for (int i = 0; i < gNumInstances; i++)
+        WorldAdd(gInstances[i]);
 }
 
 // object data: five defaults, then OBJECT.DAT lines (identical records shared); each named model gets
@@ -1697,7 +1697,7 @@ void LoadObjectTypes_5d3070(const char* file) {
 void LoadCarColours_5d0f40();      // 0x5d0f40: carcols.dat
 void LoadCarMods_5d0c70();         // 0x5d0c70: carmods.dat
 void LoadVehicleExtras();   // 0x4d2a60
-void LoadingScreenStep_5d3();      // 0x59d660
+void LoadingScreenStep();      // 0x59d660
 void* RwTexDictionaryFindNamedTexture(void* txd, const char* name); // 0x828230 (RenderWare)
 void Func_5f1950();                // 0x5f1950
 extern void* gVehicleTxd_bc5dc4;   // 0xbc5dc4
@@ -1773,14 +1773,14 @@ void** GetLodArray_404850(int slot);                    // 0x404850
 void* SetupIplEntities(const char* file, int lod, void** end); // 0x404f00
 void  Func_5cf8a0(void* p);                             // 0x5cf8a0
 void  RemoveRelatedIpls(int lod);                             // 0x405210
-extern int   gNumInstances_c590f0;                      // 0xc590f0
-extern void* gInstances_c590f8[];                       // 0xc590f8
+extern int   gNumInstances;                      // 0xc590f0
+extern void* gInstances[];                       // 0xc590f8
 // a text IPL: inst (entities), zone, cull, occl, path, grge, enex, pick, cars, jump, tcyc, auzo
 // sections; the entities are linked to their lods afterwards
 // 0x5d3370
 void LoadScene_5d3370(const char* file) {
     int section = 0, node = -1, pathType;
-    gNumInstances_c590f0 = 0;
+    gNumInstances = 0;
     FILE* f = FileOpen(file, "rb");
     for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         char c = *l;
@@ -1808,7 +1808,7 @@ void LoadScene_5d3370(const char* file) {
             continue;
         }
         switch (section) {
-        case 2: gInstances_c590f8[gNumInstances_c590f0++] = LoadObjectInstance(l); break;
+        case 2: gInstances[gNumInstances++] = LoadObjectInstance(l); break;
         case 4: LoadZone_5cf110(l); break;
         case 5: LoadCullZone_5cf1a0(l); break;
         case 6: LoadOcclusionVolume_5cf2e0(l, file); break;
@@ -1838,15 +1838,15 @@ void LoadScene_5d3370(const char* file) {
     }
     FileClose(f);
     int lod = -1;
-    int n = gNumInstances_c590f0;
+    int n = gNumInstances;
     if (n > 0) {
         lod = NewLodArray_404810(n);
         void** a = GetLodArray_404850(lod);
-        for (int i = 0; i < gNumInstances_c590f0; i++)
-            a[i] = gInstances_c590f8[i];
-        n = gNumInstances_c590f0;
+        for (int i = 0; i < gNumInstances; i++)
+            a[i] = gInstances[i];
+        n = gNumInstances;
     }
-    Func_5cf8a0(SetupIplEntities(file, lod, &gInstances_c590f8[n]));
+    Func_5cf8a0(SetupIplEntities(file, lod, &gInstances[n]));
     RemoveRelatedIpls(lod);
 }
 
@@ -1943,11 +1943,11 @@ void Func_5d3740() {
 // 0x5d3b60
 void Func_5d3b60() {
     LoadCarColours_5d0f40();
-    LoadingScreenStep_5d3();
+    LoadingScreenStep();
     LoadCarMods_5d0c70();
-    LoadingScreenStep_5d3();
+    LoadingScreenStep();
     LoadVehicleExtras();
-    LoadingScreenStep_5d3();
+    LoadingScreenStep();
     int slot = FindTxdSlot("vehicle");
     if (slot == -1)
         slot = AddTxdSlot("vehicle");
@@ -1959,7 +1959,7 @@ void Func_5d3b60() {
     }
     g_bc5dc8 = RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, "vehiclelights128");
     g_bc5dcc = RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, "vehiclelightson128");
-    LoadingScreenStep_5d3();
+    LoadingScreenStep();
     CPoolRaw_5d3* p = new CPoolRaw_5d3;
     if (p) {
         p->objects = new char[0x99e8];
@@ -1996,8 +1996,8 @@ void LoadLevel_5d3d30(const char* file) {
         if (!strncmp("TEXDICTION", l, 10)) {
             strcpy(name, l + 0xb);
             char* base = strrchr(name, '\\');
-            sprintf(g_bfe9b0_5d3, "Loading %s", base ? base + 1 : name);
-            LoadingScreen_54e240("Loading the Game", g_bfe9b0_5d3, 0);
+            sprintf(g_bfe9b0, "Loading %s", base ? base + 1 : name);
+            LoadingScreen_54e240("Loading the Game", g_bfe9b0, 0);
             void* t = 0;
             void* s = RwStreamOpen(2, 1, name);
             if (s) {
@@ -2035,7 +2035,7 @@ void LoadLevel_5d3d30(const char* file) {
                 Func_5d3b60();
                 LoadingScreenFile_5cddb0("Streaming Init");
                 Func_5d3740();
-                Func_59d660();
+                LoadingScreenStep();
                 LoadingScreenFile_5cddb0("Collision");
                 Func_41c160();
                 for (int i = 0; i < 20000; i++)

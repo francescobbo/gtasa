@@ -917,7 +917,7 @@ struct CDamageManager_674 {                     // the vehicle's at +0x5a0 (unit
     void Func_6f54e0(int door, int state);      // 0x6f54e0
 };
 float LimitAngle(float a);                  // 0x54ca40
-extern float g_c0fd50_674;                      // 0xc0fd50 time step
+extern float gTimeStep;                      // 0xc0fd50 time step
 extern float g_8ba1b0_674;                      // 0x8ba1b0 0.7333
 extern double g_8b1420_674;                     // 0x8b1420 0.45
 extern double g_8a3ee0_674;                     // 0x8a3ee0 0.96
@@ -937,9 +937,9 @@ bool CTaskSimpleCarJumpOut::Vfunc7(void* p) {
     CUnk_4d8050* a = field_c;
     if (!a || (a->field_20 < g_8ba1b0_674 && (*(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2))
         || (a->field_20 < g_8b1420_674 && *(int*)(veh + 0x590) == 0)) {
-        float k = (float)pow(g_8a3ee0_674, (double)g_c0fd50_674);
+        float k = (float)pow(g_8a3ee0_674, (double)gTimeStep);
         field_14 = k * field_14;
-        ped->field_4dc += field_14 * g_c0fd50_674;
+        ped->field_4dc += field_14 * gTimeStep;
     }
     if (!(ped->field_46c & 0x100)) {
         veh = (char*)field_10;
@@ -1032,7 +1032,7 @@ void GetInAnimFinished(void* assoc, void* task);  // 0x66b830
 extern char gCheat_9e0c8c;       // 0x9e0c8c
 extern float g_9479ac_66e;    // 0x9479ac (0.01)
 extern float g_9479b0_66e;    // 0x9479b0 (10.0)
-extern float gTimeStep_66e;   // 0xc0fd50
+extern float gTimeStep;   // 0xc0fd50
 static inline int AnimGroup_66e(char* veh, int anim) {
     return gVehAnimGroups_66e[*(unsigned char*)(*(char**)(veh + 0x384) + 0xde)].Func_71e250(anim);
 }
@@ -1177,7 +1177,7 @@ bool CTaskSimpleCarGetIn::Vfunc7(void* p) {
         short id = *(short*)(a + 0x2c);
         if ((id == 0x167 || id == 0x168 || id == 0x169 || id == 0x16a)
             && g_9479b0_66e / 30.0 < *(float*)(a + 0x20)) {
-            float f = *(float*)(veh + 0x8c) * g_9479ac_66e * gTimeStep_66e;
+            float f = *(float*)(veh + 0x8c) * g_9479ac_66e * gTimeStep;
             CMatrix* m = *(CMatrix**)(veh + 0x14);
             CVector force;
             force.x = m->up.x * f;

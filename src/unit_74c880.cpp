@@ -87,14 +87,14 @@ void UpdateSkidmarks_74c970() {
     }
 }
 extern float gTimeStep;       // 0xc0fd50
-extern float gMarkerPhase_ce94e4; // 0xce94e4 (g_ce94e4_751)
+extern float gMarkerPhase; // 0xce94e4 (gMarkerPhase)
 extern char gMarkerObjs_ceab20[32][0xa0]; // 0xceab20 (matrix +0, rw object +0x48, visible +0x52, updated +0x53)
 struct CMatrix_74e { void UpdateRW(); }; // 0x5b1e00
 void* RwFrameUpdateObjects(void* frame); // 0x825120
 // advances the marker phase; the visible markers' frames from their matrices
 // 0x74ebb0
 void Func_74ebb0() {
-    gMarkerPhase_ce94e4 = gTimeStep * 5.0 + gMarkerPhase_ce94e4;
+    gMarkerPhase = gTimeStep * 5.0 + gMarkerPhase;
     for (int i = 0; i < 32; i++) {
         char* m = gMarkerObjs_ceab20[i];
         if (!m[0x52])
@@ -105,9 +105,9 @@ void Func_74ebb0() {
     }
 }
 
-extern char g_ce94e8_74ec; // 0xce94e8
+extern char g_ce94e8; // 0xce94e8
 // 0x74ec70
-void Func_74ec70(char a0) { g_ce94e8_74ec = a0; }
+void Func_74ec70(char a0) { g_ce94e8 = a0; }
 
 extern char  gMarkerRecs_cebf20[32][0x38]; // 0xcebf20
 extern int   g_ce94b8_74e;                 // 0xce94b8
@@ -212,11 +212,11 @@ void UpdateMovingMarkers_74ee20() {
     }
 }
 extern char gNightVision_ce94e9;      // 0xce94e9
-extern char gInfrared_ce94ea;         // 0xce94ea
-extern char gCameraFlash_ce94eb;      // 0xce94eb
+extern char g_ce94ea;         // 0xce94ea
+extern char g_ce94eb;      // 0xce94eb
 extern unsigned gFlashFrames_ce94f0;  // 0xce94f0
 extern int gScreenW_74d;              // 0xca3db0
-extern int gScreenH_74d;              // 0xca3db4
+extern int gScreenH;              // 0xca3db4
 extern unsigned gFrameCounter;    // 0xc0fd40
 extern unsigned gTimeMs_74d;          // 0xc0fd74
 extern float g_c0fd58;       // 0xc0fd58
@@ -241,7 +241,7 @@ void DrawRect(const CRect* r, const CRGBA_74d* c); // 0x757690
 #define RS_74d(a, b) (*(void (**)(int, int))(gRwEngineInstance_74d + 0x20))(a, b)
 // scan lines over the screen (with col1 / col2) and a bar sliding down every 2 s
 static void ScanLines_74d(unsigned char c, unsigned char g, unsigned char lineA, unsigned char barA) {
-    for (int i = 3; i - 3 < gScreenH_74d; i += 4) {
+    for (int i = 3; i - 3 < gScreenH; i += 4) {
         RS_74d(10, 2);
         RS_74d(0xb, 2);
         float y0 = (float)(i - 3), y1 = (float)(i - 2), W = (float)gScreenW_74d;
@@ -252,7 +252,7 @@ static void ScanLines_74d(unsigned char c, unsigned char g, unsigned char lineA,
         W = (float)gScreenW_74d;
         DrawQuad_758150(0.0f, y2, W, y2, 0.0f, y3, W, y3, CRGBA_74d(0, 0, 0, 0x96));
     }
-    int y = (int)((float)(int)((gScreenH_74d + 70.0) * 0.00048828125 * (gTimeMs_74d & 0x7ff)) - 70.0f);
+    int y = (int)((float)(int)((gScreenH + 70.0) * 0.00048828125 * (gTimeMs_74d & 0x7ff)) - 70.0f);
     RS_74d(10, 5);
     RS_74d(0xb, 6);
     float fy = (float)y, fy2 = (float)(fy + 70.0), W = (float)gScreenW_74d;
@@ -263,7 +263,7 @@ static void ScanLines_74d(unsigned char c, unsigned char g, unsigned char lineA,
 // 0x74d9f0
 void RenderScreenEffects() {
     if (gNightVision_ce94e9) {
-        FontSetScale((float)(gScreenW_74d / 640.0 * 1.5), (float)(gScreenH_74d / 448.0 * 1.5));
+        FontSetScale((float)(gScreenW_74d / 640.0 * 1.5), (float)(gScreenH / 448.0 * 1.5));
         Font_736e90(0, 0);
         Font_736e80(1);
         Font_736ef0(1);
@@ -271,11 +271,11 @@ void RenderScreenEffects() {
         Font_736d30(1);
         sprintf(g_bfe9b0, "%d", gFrameCounter & 0x3f);
         GxtStrcpy(g_bfe9b0, gGxtBuf);
-        PrintString((float)(gScreenW_74d * 8 / 10), (float)(gScreenH_74d * 8 / 10), gGxtBuf);
+        PrintString((float)(gScreenW_74d * 8 / 10), (float)(gScreenH * 8 / 10), gGxtBuf);
         ScanLines_74d(0, 100, 100, 0x3c);
     }
-    if (gInfrared_ce94ea) {
-        FontSetScale((float)(gScreenW_74d / 640.0 * 1.5), (float)(gScreenH_74d / 448.0 * 1.5));
+    if (g_ce94ea) {
+        FontSetScale((float)(gScreenW_74d / 640.0 * 1.5), (float)(gScreenH / 448.0 * 1.5));
         Font_736e90(0, 0);
         Font_736ef0(1);
         Font_736e80(1);
@@ -284,7 +284,7 @@ void RenderScreenEffects() {
         ScanLines_74d(100, 100, 100, 0x3c);
         for (int n = 200; n != 0; n--) {
             int x = rand() % gScreenW_74d;
-            int y = rand() % gScreenH_74d;
+            int y = rand() % gScreenH;
             CRect r;
             r.left = (float)x;
             r.top = (float)y;
@@ -294,12 +294,12 @@ void RenderScreenEffects() {
             DrawRect(&r, &c);
         }
     }
-    if (gCameraFlash_ce94eb) {
+    if (g_ce94eb) {
         unsigned n = ++gFlashFrames_ce94f0;
         *(float*)(gCamField_bfc66c + gActiveCam * 0x238) = 0.0f;
         *(float*)(gCamField_bfc67c + gActiveCam * 0x238) = 0.0f;
         if (n > 0x14) {
-            gCameraFlash_ce94eb = 0;
+            g_ce94eb = 0;
             g_c0fd58 = 1.0f;
             return;
         }
@@ -308,7 +308,7 @@ void RenderScreenEffects() {
             unsigned char a = (unsigned char)(__int64)((float)(unsigned)(0xff - n * 0xff / 10) * 0.65f);
             RS_74d(10, 2);
             RS_74d(0xb, 2);
-            float H = (float)gScreenH_74d, W = (float)gScreenW_74d;
+            float H = (float)gScreenH, W = (float)gScreenW_74d;
             DrawQuad_758150(0.0f, 0.0f, W, 0.0f, 0.0f, H, W, H, CRGBA_74d(a, a, a, a));
             RS_74d(10, 5);
             RS_74d(0xb, 6);
@@ -321,7 +321,7 @@ extern int gNumTempVerts;   // 0xced22c
 extern int gNumTempIndices; // 0xced2a0
 extern char gTempVerts[];   // 0xcef2a8
 extern short gTempIndices[]; // 0xced2a8
-void Func_551d80_74e();              // 0x551d80
+void Func_551d80();              // 0x551d80
 void* RwIm3DTransform_74e(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive_74e(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd_74e();                                                 // 0x823d30
@@ -330,7 +330,7 @@ int RwIm3DEnd_74e();                                                 // 0x823d30
 void Func_74e580() {
     if (!gNumTempIndices)
         return;
-    Func_551d80_74e();
+    Func_551d80();
     if (RwIm3DTransform_74e(gTempVerts, gNumTempVerts, 0, 1)) {
         RwIm3DRenderIndexedPrimitive_74e(3, gTempIndices, gNumTempIndices);
         RwIm3DEnd_74e();
@@ -344,7 +344,7 @@ void Func_74e580() {
 void FlushMarkerBuffer_74e5f0() {
     if (!gNumTempIndices)
         return;
-    Func_551d80_74e();
+    Func_551d80();
     if (RwIm3DTransform_74e(gTempVerts, gNumTempVerts, 0, 1)) {
         RwIm3DRenderIndexedPrimitive_74e(3, gTempIndices, gNumTempIndices);
         RwIm3DEnd_74e();
@@ -396,7 +396,7 @@ extern unsigned short gSkyBot;     // 0xc0f6ca
 extern unsigned short gSkyG;     // 0xc0f6cc
 extern unsigned short gSkyB;     // 0xc0f6ce
 extern char* gRwEngine_750;                 // 0xd23664
-void Func_551d80_750();                     // 0x551d80
+void Func_551d80();                     // 0x551d80
 void* RwIm3DTransform_750(void* verts, int n, void* ltm, int flags); // 0x823c60
 int RwIm3DRenderIndexedPrimitive_750(int type, void* idx, int n);    // 0x823d60
 int RwIm3DEnd_750();                                                 // 0x823d30
@@ -440,7 +440,7 @@ void RenderFrameRecs_750490() {
             gFrameQuad_ce9410[1].color = c0;
             gFrameQuad_ce9410[2].color = c1;
             gFrameQuad_ce9410[3].color = c1;
-            Func_551d80_750();
+            Func_551d80();
             if (RwIm3DTransform_750(gFrameQuad_ce9410, 4, 0, 1)) {
                 RwIm3DRenderIndexedPrimitive_750(3, gFrameQuadIdx_ce94a0, 0xc);
                 RwIm3DEnd_750();
@@ -568,7 +568,7 @@ void QueueMarker_750d70(float x, float y, float z, float rx, float ry, float rz,
     g_ce94e0_752++;
 }
 static void FlushMarkerBatch_750() {
-    Func_551d80_750();
+    Func_551d80();
     if (RwIm3DTransform_750(gTempVerts, gNumTempVerts, 0, 1)) {
         RwIm3DRenderIndexedPrimitive_750(3, gTempIndices, gNumTempIndices);
         RwIm3DEnd_750();
@@ -758,8 +758,8 @@ extern void* gMarkerDiamond_ce94c0;      // 0xce94c0
 extern void* gMarkerDiamond2_ce94d4;     // 0xce94d4
 extern void* gMarkerDiamond3_ce94d8;     // 0xce94d8
 extern int   gMarkerMisc_ce94c8[3];      // 0xce94c8
-extern int   g_ce94bc_751;               // 0xce94bc
-extern float g_ce94e4_751;               // 0xce94e4
+extern int   gNumActiveMarkers;               // 0xce94bc
+extern float gMarkerPhase;               // 0xce94e4
 void  SetDir(const char* dir);                       // 0x5486c0
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 void  RequestModel(int id, int flags);               // 0x408b00
@@ -820,11 +820,11 @@ void InitMarkers3d_751540() {
     }
     gMarkerDiamond_ce94c0 = 0;
     gMarkerCylinder_ce94c4 = 0;
-    g_ce94e4_751 = 0;
+    gMarkerPhase = 0;
     gMarkerMisc_ce94c8[0] = gMarkerMisc_ce94c8[1] = 0;
     gMarkerHoop_ce94d0 = 0;
     gMarkerDiamond2_ce94d4 = gMarkerDiamond3_ce94d8 = 0;
-    g_ce94bc_751 = 0;
+    gNumActiveMarkers = 0;
     int slot = FindTxdSlot("particle");
     PushCurrentTxd();
     SetCurrentTxd(slot);
@@ -904,7 +904,7 @@ void RenderDiamonds_74f600() {
         char* clump = (char*)gMarkerDiamond2_ce94d4;
         CVector p = d->pos;
         void* frame = *(void**)(clump + 4);
-        p.z = (float)(sinf((float)(gMarkerPhase_ce94e4 * 3.1415927410125732 / 180.0)) * 0.25 + p.z);
+        p.z = (float)(sinf((float)(gMarkerPhase * 3.1415927410125732 / 180.0)) * 0.25 + p.z);
         RwFrameSetIdentity(frame);
         RwFrameTranslate(frame, &p, 0);
         gMarkerColour_ce9408[0] = (unsigned char)d->r;
@@ -921,10 +921,10 @@ void RenderDiamonds_74f600() {
     }
 }
 
-extern int gNumActiveMarkers_ce94bc;      // 0xce94bc
+extern int gNumActiveMarkers;      // 0xce94bc
 extern float gMarkerAmbient_ced20c[4];    // 0xced20c
 extern float gMarkerDirectional_ced1fc[4]; // 0xced1fc
-extern char gIgnoreRenderLimit_ce94e8;    // 0xce94e8
+extern char g_ce94e8;    // 0xce94e8
 extern char gMarkers_ceab20[32][0xa0];    // 0xceab20: the 3D markers (matrix first, pos +0x30)
 void Func_762b20();                   // 0x762b20 (directional light on)
 void SetAmbientColour(const float* rgba);     // 0x762c00
@@ -1018,17 +1018,17 @@ extern char gCamMatInv_751[];             // 0xbfce94
 // the objects of unused ones, then the direction arrows
 // 0x751780
 void Render3dMarkers_751780() {
-    gNumActiveMarkers_ce94bc = 0;
+    gNumActiveMarkers = 0;
     Func_762b20();
     SetAmbientColour(gMarkerAmbient_ced20c);
     SetDirectionalColour(gMarkerDirectional_ced1fc);
     RenderDiamonds_74f600();
     for (char* p = gMarkers_ceab20[0] + 0x30; p < gMarkers_ceab20[32] + 0x30; p += 0xa0) {
         if (p[0x23]) {
-            if (*(float*)(p + 0x44) < 150.0f || gIgnoreRenderLimit_ce94e8 || *(short*)(p + 0x20) == 4)
+            if (*(float*)(p + 0x44) < 150.0f || g_ce94e8 || *(short*)(p + 0x20) == 4)
                 if (gCameraVis_751.IsSphereVisible((CVector*)p, 2.0f, gCamMatInv_751))
                     ((C3dMarker_751*)(p - 0x30))->Render();
-            gNumActiveMarkers_ce94bc++;
+            gNumActiveMarkers++;
             *(short*)(p + 0x22) = 0;
         } else if (*(void**)(p + 0x18)) {
             void* a = *(void**)(p + 0x18);
@@ -1146,7 +1146,7 @@ C3dMarker_751* PlaceMarker_751860(int id, unsigned short type, CVector* pos, flo
         }
         m->groundX = 30000;
         if (type == 5 || type == 6)
-            pos->z = sinf((float)(gMarkerPhase_ce94e4 * 3.1415927410125732 / 180.0)) * 0.30000001192092896 + pos->z;
+            pos->z = sinf((float)(gMarkerPhase * 3.1415927410125732 / 180.0)) * 0.30000001192092896 + pos->z;
         m->mat.SetTranslate(pos->x, pos->y, pos->z);
         m->Init(id, type, size, r, g, b, a, pulse, pulseFrac, rotRate);
         if (type == 1) {
@@ -1187,7 +1187,7 @@ C3dMarker_751* PlaceMarker_751860(int id, unsigned short type, CVector* pos, flo
             }
         }
         if (type == 5 || type == 6) {
-            float s = sinf((float)(gMarkerPhase_ce94e4 * 3.1415927410125732 / 180.0));
+            float s = sinf((float)(gMarkerPhase * 3.1415927410125732 / 180.0));
             if (m->roofZ < 65535.0)
                 pos->z = s * 0.15000000596046448 + pos->z;
             else
@@ -1416,14 +1416,14 @@ extern float g_ce9478_752; // 0xce9478
 extern float g_ce949c_752; // 0xce949c
 extern int   g_ce97d0_752[0x55];            // 0xce97d0 (+0, +0x54, +0xa8, +0xfc)
 extern int g_ce94f0_752; // 0xce94f0
-extern int g_ce9400_752; // 0xce9400
-extern int g_ce9500_752; // 0xce9500
+extern int gMirrorFlags; // 0xce9400
+extern int gMirrorsOn; // 0xce9500
 extern char g_ce94e9_752; // 0xce94e9
-extern char g_ce94ea_752; // 0xce94ea
-extern char g_ce94eb_752; // 0xce94eb
+extern char g_ce94ea; // 0xce94ea
+extern char g_ce94eb; // 0xce94eb
 extern void* gFinishFlagTex_ce94f4;         // 0xce94f4
-extern void* gMarkerRaster_ce94f8;          // 0xce94f8
-extern void* gMarkerRaster_ce94fc;          // 0xce94fc
+extern void* gMirrorRaster;          // 0xce94f8
+extern void* gMirrorZRaster;          // 0xce94fc
 void RasterDestroy_752(void* r);            // 0x82f870
 // checkpoints / 3d markers init
 // 0x752ff0
@@ -1456,24 +1456,24 @@ void InitCheckpoints() {
     InitMarkers3d_751540();
     InitMarkerRecs_74ec80();
     g_ce94e9_752 = 0;
-    g_ce94ea_752 = 0;
+    g_ce94ea = 0;
     g_ce94f0_752 = 0;
-    g_ce94eb_752 = 0;
+    g_ce94eb = 0;
     PushCurrentTxd();
     SetCurrentTxd(FindTxdSlot("particle"));
     if (!gFinishFlagTex_ce94f4)
         gFinishFlagTex_ce94f4 = RwTextureRead("finishFlag", 0);
     PopCurrentTxd();
-    if (gMarkerRaster_ce94f8) {
-        RasterDestroy_752(gMarkerRaster_ce94f8);
-        gMarkerRaster_ce94f8 = 0;
+    if (gMirrorRaster) {
+        RasterDestroy_752(gMirrorRaster);
+        gMirrorRaster = 0;
     }
-    if (gMarkerRaster_ce94fc) {
-        RasterDestroy_752(gMarkerRaster_ce94fc);
-        gMarkerRaster_ce94fc = 0;
+    if (gMirrorZRaster) {
+        RasterDestroy_752(gMirrorZRaster);
+        gMirrorZRaster = 0;
     }
-    g_ce9500_752 = 0; // written in this order so MSVC emits the original store order
-    g_ce9400_752 = 0;
+    gMirrorsOn = 0; // written in this order so MSVC emits the original store order
+    gMirrorFlags = 0;
 }
 
 // 0x753180
@@ -1502,9 +1502,9 @@ void Func_7531a0() {
     (*(void (**)(int, int))(gRwEngine_753 + 0x20))(0x14, 2);
 }
 
-extern int gMirrorsOn_ce9500;          // 0xce9500
-extern void* gMirrorRaster_ce94f8;     // 0xce94f8
-extern void* gMirrorZRaster_ce94fc;    // 0xce94fc
+extern int gMirrorsOn;          // 0xce9500
+extern void* gMirrorRaster;     // 0xce94f8
+extern void* gMirrorZRaster;    // 0xce94fc
 extern char gRenderingMirror;   // 0xce9504
 extern char* gRwCamera;         // 0xca3da8
 struct CCamMirror_753 { void Func_527bf0(); void Func_527c30(); }; // 0x527bf0, 0x527c30
@@ -1549,12 +1549,12 @@ void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned
 // renders the mirror view into the mirror rasters
 // 0x7538c0
 void RenderMirror() {
-    if (!gMirrorsOn_ce9500)
+    if (!gMirrorsOn)
         return;
     void* r = *(void**)(gRwCamera + 0x60);
     void* z = *(void**)(gRwCamera + 0x64);
-    *(void**)(gRwCamera + 0x60) = gMirrorRaster_ce94f8;
-    *(void**)(gRwCamera + 0x64) = gMirrorZRaster_ce94fc;
+    *(void**)(gRwCamera + 0x60) = gMirrorRaster;
+    *(void**)(gRwCamera + 0x64) = gMirrorZRaster;
     gCameraM_753.Func_527bf0();
     unsigned col = 0xff000000;
     RwCameraClear(gRwCamera, &col, Func_7587a0() ? 7 : 3);
@@ -1587,7 +1587,7 @@ extern char gCamMatrix2[];        // 0xbfcedc
 extern CVector gMirrorQuads_94d430[2][4];  // 0x94d430
 extern char gMirrorsInit;           // 0xce9505
 extern char gMirrorMatrix_ce9506;          // 0xce9506
-extern int gMirrorFlags_ce9400;            // 0xce9400
+extern int gMirrorFlags;            // 0xce9400
 extern float gMirrorDist_ce9404;           // 0xce9404
 extern CVector gMirrorNormal_ced1a0;       // 0xced1a0
 void RasterDestroy_753(void* r);           // 0x82f870
@@ -1598,17 +1598,17 @@ struct CMatrixL_753 : CMatrix {
     ~CMatrixL_753(); // 0x5b1130
 };
 static void FreeMirrorRasters_753() {
-    gMirrorsOn_ce9500 = 0;
-    if (gMirrorRaster_ce94f8) {
-        RasterDestroy_753(gMirrorRaster_ce94f8);
-        gMirrorRaster_ce94f8 = 0;
+    gMirrorsOn = 0;
+    if (gMirrorRaster) {
+        RasterDestroy_753(gMirrorRaster);
+        gMirrorRaster = 0;
     }
-    if (gMirrorZRaster_ce94fc) {
-        RasterDestroy_753(gMirrorZRaster_ce94fc);
-        gMirrorZRaster_ce94fc = 0;
+    if (gMirrorZRaster) {
+        RasterDestroy_753(gMirrorZRaster);
+        gMirrorZRaster = 0;
     }
-    gMirrorsOn_ce9500 = 0;
-    gMirrorFlags_ce9400 = 0;
+    gMirrorsOn = 0;
+    gMirrorFlags = 0;
 }
 // picks the mirror zone at the camera (none in a heli / plane: vehicle types 3, 4); zones with flag 2
 // need one of the two mirror quads visible; mode 2 when the normal's |z| is above 0.7,
@@ -1650,16 +1650,16 @@ void SetupMirrors() {
     gMirrorNormal_ced1a0.x = z->nx / 100.0f;
     gMirrorNormal_ced1a0.y = z->ny / 100.0f;
     gMirrorNormal_ced1a0.z = z->nz / 100.0f;
-    gMirrorFlags_ce9400 = z->flags;
-    gMirrorsOn_ce9500 = 2;
+    gMirrorFlags = z->flags;
+    gMirrorsOn = 2;
     if (fabsf(gMirrorNormal_ced1a0.z) <= 0.7f)
-        gMirrorsOn_ce9500 = 1;
+        gMirrorsOn = 1;
     CreateMirrorRasters_74f480();
     goto set;
 none:
     FreeMirrorRasters_753();
 set:
-    if (!(gMirrorFlags_ce9400 & 2) && !gMirrorMatrix_ce9506) {
+    if (!(gMirrorFlags & 2) && !gMirrorMatrix_ce9506) {
         gCameraMir_753.Func_517c50(visible, gMirrorNormal_ced1a0.x, gMirrorNormal_ced1a0.y, gMirrorNormal_ced1a0.z,
                                    gMirrorDist_ce9404, 0);
         return;
@@ -1702,7 +1702,7 @@ static void DrawQuad_752(const CVector* q) {
 void DrawMirror() {
     typedef void (*RS)(int, int);
 #define RS_752(a, b) (*(RS*)(gRwEngine_753 + 0x20))(a, b)
-    if (!gMirrorsOn_ce9500)
+    if (!gMirrorsOn)
         return;
     float w = (float)*(int*)(*(char**)(gRwCamera + 0x60) + 0xc);
     float h = (float)*(int*)(*(char**)(gRwCamera + 0x60) + 0x10);
@@ -1711,11 +1711,11 @@ void DrawMirror() {
     RS_752(0xe, 0);
     RS_752(6, 0);
     RS_752(8, 0);
-    RS_752(1, (int)gMirrorRaster_ce94f8);
+    RS_752(1, (int)gMirrorRaster);
     RS_752(0xc, 0);
     RS_752(10, 2);
     RS_752(0xb, 1);
-    if (!(gMirrorFlags_ce9400 & 2) && !gMirrorMatrix_ce9506) {
+    if (!(gMirrorFlags & 2) && !gMirrorMatrix_ce9506) {
         CIm2DVertex_752* v = gMirrorScreenQuad_ce9390;
         float z = *(float*)(gRwEngine_753 + 0x18);
         float rhw = 1.0f / *(float*)(gRwCamera + 0x80);
@@ -1780,7 +1780,7 @@ extern CSkidmarkR_74c gSkidmarksR_ce6890[32];  // 0xce6890
 extern unsigned gSkidColours_94d3b4[4];        // 0x94d3b4: types 0, 2, 1, 3 at +0, +4, +8, +0xc
 extern float g_943ff0;                     // 0x943ff0
 extern char* gRwEngine_74c;                    // 0xd23664
-void Func_551d80_74c();                        // 0x551d80
+void Func_551d80();                        // 0x551d80
 // each skidmark as a strip 0.1 above its points, darker by 0x943ff0, alpha 128 inside (0 at the ends
 // of a fading one), the whole fading out between fadeStart and fadeEnd
 // 0x74c9f0
@@ -1834,7 +1834,7 @@ void RenderSkidmarks() {
             v[1].u = 1.0f;
             v[1].v = t;
         }
-        Func_551d80_74c();
+        Func_551d80();
         if (RwIm3DTransform_74e(gTempVerts, k->count * 2 + 2, 0, 1)) {
             RwIm3DRenderIndexedPrimitive_74e(3, gSkidIndices_ce67c8, k->count * 6);
             RwIm3DEnd_74e();
@@ -1953,7 +1953,7 @@ extern CMatrix_753 gViewMatrix; // 0xbfce4c (camera view matrix)
 extern float gFarClip;          // 0xccef28
 extern float gNearClip;         // 0xccef2c
 extern int gScreenWidth_753;           // 0xca3db0
-extern int gScreenHeight_753;          // 0xca3db4
+extern int gScreenH;          // 0xca3db4
 extern float gFov;              // 0x94cc04
 // world point to screen (out.z = depth) and the screen size of a unit at that depth; false when
 // in front of the near plane (+1) or beyond the far one, if asked to check
@@ -1969,9 +1969,9 @@ bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFa
         return false;
     float recip = 1.0f / out->z;
     out->x = gScreenWidth_753 * recip * out->x;
-    out->y = gScreenHeight_753 * recip * out->y;
+    out->y = gScreenH * recip * out->y;
     *w = gScreenWidth_753 * recip;
-    *h = recip * gScreenHeight_753;
+    *h = recip * gScreenH;
     *w = 70.0 / gFov * *w;
     *h = 70.0 / gFov * *h;
     return true;

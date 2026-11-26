@@ -255,8 +255,8 @@ struct CEntry_d13e58 {
     int          field_4; // +0x4: 100 * (index + 1); 0 for the last
     CList_764a50 list;    // +0x8
 };
-extern int           gField_d13c70;      // 0xd13c70
-extern char          gField_94d86c;      // 0x94d86c
+extern int           gNumTexPools;      // 0xd13c70
+extern char          g_94d86c;      // 0x94d86c
 extern int           gField_d13c78;      // 0xd13c78
 extern int           gField_d13c7c;      // 0xd13c7c
 extern int           gField_d13c80;      // 0xd13c80
@@ -363,7 +363,7 @@ void FreeD3dPools_54b() {
     list.field_4 = 0;
     delete[] list.data;
     list.data = 0;
-    gField_94d86c = 0;
+    g_94d86c = 0;
 }
 
 // an index buffer for n indices: from the pool of its 100-index size class (or the best fitting big
@@ -432,8 +432,8 @@ void Func_764920(int n) {
 // Resets the lists: one at 0xd13c84 and 17 entries (ids 100, 200, ... 1600, then 0).
 // 0x764a50
 void Func_764a50() {
-    gField_d13c70 = 1;
-    gField_94d86c = 1;
+    gNumTexPools = 1;
+    g_94d86c = 1;
     gField_d13c78 = 0;
     gField_d13c7c = 0;
     gField_d13c80 = -1;
@@ -458,9 +458,9 @@ void Func_764a50() {
     gEntries_d13e58[16].list.capacity = 0x10;
 }
 
-extern char gField_94d86c_764; // 0x94d86c: texture pooling on
+extern char g_94d86c; // 0x94d86c: texture pooling on
 // 0x764d40
-void Func_764d40(char on) { gField_94d86c_764 = on; }
+void Func_764d40(char on) { g_94d86c = on; }
 
 // 0x764d50
 bool CTexPool_d13c78::Push(IDirect3DTexture9* t) {
@@ -486,7 +486,7 @@ void CUnk_763c20::Func_764db0(int a0) {
 // 0x764df0
 void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
     int lv = 1;
-    if (gField_94d86c_764) {
+    if (g_94d86c) {
         if (t->GetLevelCount() > 1)
             lv = 0;
         D3DSURFACE_DESC d;
@@ -536,7 +536,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
 // released first and still pooled, as in the original
 // 0x764fd0
 void ReleaseIndexBuffer(IDirect3DIndexBuffer9* b) {
-    if (!gField_94d86c)
+    if (!g_94d86c)
         b->Release();
     D3DINDEXBUFFER_DESC d;
     b->GetDesc(&d);

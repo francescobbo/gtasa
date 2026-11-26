@@ -7,7 +7,7 @@
 #include "Pool.h"
 extern float g_bfc538; // 0xbfc538
 extern unsigned short g_c9c090[]; // 0xc9c090
-extern short g_c9bfd0[]; // 0xc9bfd0
+extern short gPedGroupCounts[]; // 0xc9bfd0
 extern int g_945cc0[]; // 0x945cc0
 extern short gGroupCounts[]; // 0xc9c018
 extern unsigned short gPedGroupModels[]; // 0xc9c6b0
@@ -44,7 +44,7 @@ extern int    gField_95bbf0;     // 0x95bbf0: ring size
 extern HANDLE gField_95bbfc;     // 0x95bbfc: semaphore signalled per queued request
 extern DWORD  gField_95bbf8;     // 0x95bbf8: reader thread id
 extern HANDLE gField_95bc00;     // 0x95bc00: reader thread
-extern unsigned gField_95c490;   // 0x95c490: end of the last request (pos + count)
+extern unsigned g_95c490;   // 0x95c490: end of the last request (pos + count)
 extern int    gField_95bc04;     // 0x95bc04: channel count
 extern int    gField_95bc88;     // 0x95bc88
 
@@ -109,9 +109,9 @@ unsigned CdStreamGetStatus(int ch) {
     return 0;
 }
 
-extern unsigned g_95c490_406; // 0x95c490: sector after the last read
+extern unsigned g_95c490; // 0x95c490: sector after the last read
 // 0x4064d0
-unsigned CdStreamGetLastPosn_4064d0() { return g_95c490_406; }
+unsigned CdStreamGetLastPosn_4064d0() { return g_95c490; }
 
 // waits for the channel's read; returns its status (0 ok, 0xfe error)
 // 0x4064e0
@@ -280,7 +280,7 @@ void StartReaderThread() {
 int ReadSectors(int ch, void* buf, unsigned pos, int count) {
     CStreamChannel* c = &gp_95bbf4[ch];
     HANDLE h = g_fileHandles[pos >> 24];
-    gField_95c490 = pos + count;
+    g_95c490 = pos + count;
     unsigned sector = pos & 0xffffff;
     c->hFile = h;
     SetLastError(0);
@@ -346,7 +346,7 @@ void Func_406c40(int channels) {
 }
 int OpenFileSlot(const char* name, int unused); // 0x4068d0
 // population model groups: counts at 0xc9bfd0, 23 model ids each at 0xc9c090
-extern short gPedGroupCounts_c9bfd0[];      // 0xc9bfd0
+extern short gPedGroupCounts[];      // 0xc9bfd0
 extern unsigned short gPedGroups_c9c090[][23]; // 0xc9c090
 // 0x406e10
 float Func_406e10(float a0) { return sqrt(a0); }
@@ -370,11 +370,11 @@ int Func_407080(int a0, int a1) { return g_c9c090[a0 * 23 + a1]; }
 int Func_4070c0(int a0, int a1) { return gGroupCounts[g_945cc0[a1 + a0 * 2 + a0]]; }
 
 // 0x4070e0
-int Func_4070e0(int a0) { return g_c9bfd0[a0]; }
+int Func_4070e0(int a0) { return gPedGroupCounts[a0]; }
 
 // 0x4070f0
 bool IsModelInGroup_4070f0(int group, unsigned model) {
-    for (int i = 0; i < gPedGroupCounts_c9bfd0[group]; i++)
+    for (int i = 0; i < gPedGroupCounts[group]; i++)
         if (gPedGroups_c9c090[group][i] == model)
             return true;
     return false;

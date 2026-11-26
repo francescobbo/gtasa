@@ -45,7 +45,7 @@ extern IDirect3DSurface9* gBackBuffer; // 0xd23770
 // `jmp` to 0x4d3e60, so the game replaces it.
 int Func_82f900(int size, unsigned id, void* (*ctor)(void*, int, int), void* (*dtor)(void*, int, int), void* copy); // 0x82f900
 
-extern int gField_bc60f0;              // 0xbc60f0: plugin data offset
+extern int gRasterExtOffset;              // 0xbc60f0: plugin data offset
 extern unsigned gRasterFormatFlags[0x80]; // 0xbc5ef0: table filled by 0x4d3e60 (per format index?)
 
 // D3D9 raster creation: RenderWare 3.6's D3D9 driver code (raster layout, RW memory hints 0x30411,
@@ -212,14 +212,14 @@ void Func_4d3d30(char* res) {
 // Plugin constructor: clears the COM pointer at +0x1c of the plugin data.
 // 0x4d3e00
 void* Func_4d3e00(void* obj, int, int) {
-    *(IUnknown**)((char*)obj + gField_bc60f0 + 0x1c) = 0;
+    *(IUnknown**)((char*)obj + gRasterExtOffset + 0x1c) = 0;
     return obj;
 }
 
 // Plugin destructor: releases it.
 // 0x4d3e20
 void* Func_4d3e20(void* obj, int, int) {
-    IUnknown** p = (IUnknown**)((char*)obj + gField_bc60f0 + 0x1c);
+    IUnknown** p = (IUnknown**)((char*)obj + gRasterExtOffset + 0x1c);
     if (*p) {
         (*p)->Release();
         *p = 0;
@@ -230,8 +230,8 @@ void* Func_4d3e20(void* obj, int, int) {
 // Registers the plugin (0x24 bytes, id 0x40c) and fills the table at 0xbc5ef0.
 // 0x4d3e60
 int Func_4d3e60() {
-    gField_bc60f0 = Func_82f900(0x24, 0x40c, Func_4d3e00, Func_4d3e20, 0);
-    if (gField_bc60f0 < 0)
+    gRasterExtOffset = Func_82f900(0x24, 0x40c, Func_4d3e00, Func_4d3e20, 0);
+    if (gRasterExtOffset < 0)
         return 0;
     memset(gRasterFormatFlags, 0, 0x200);
     gRasterFormatFlags[0x14] = 0x1800;
