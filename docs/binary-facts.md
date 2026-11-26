@@ -73,6 +73,24 @@ Link order: game objects → static libraries → CRT → `.text$x`.
   RW calls game functions back (`0x82fa80` → `0x4d6fd0`).
 - Not decompiled: the exe build copies its machine code (`docs/exe-build.md`).
 
+## Animation hierarchy records
+
+- `0x4d85e2–0x4d85ea` indexes the hierarchy array at `0xbc6130` with a 0x18-byte
+  stride. The 32-bit field at +0x14 points to the hierarchy's link in the uncompressed
+  animation cache. `0x4de380` sets it and `0x4de4a0` clears it.
+
+## Physical matrices and recorded vehicles
+
+- At `0x55322e`, the `CPhysical` constructor calls `CPlaceable::AllocateStaticMatrix`
+  (`0x5604d0`). It puts the transform on the retained list when a free link is
+  available. Allocation through `0x560570` instead leaves it eligible for eviction
+  when streaming fills the matrix pool.
+- `0x45ef00` loads car recordings into the table at `0x9f5280`. Each frame is
+  0x20 bytes. The timestamp is at +0x00, three signed velocity components are
+  at +0x04, the signed-byte right and forward vectors are at +0x0a and +0x0d,
+  and the float position is at +0x14. `0x45e000` reconstructs the third basis
+  vector with a cross product.
+
 ## CRT callees of game code (not in libcmt_hits.txt)
 
 Identified by masked bytes against `msvc/lib/libcmt.lib` plus what the ambiguous candidates call, or by the

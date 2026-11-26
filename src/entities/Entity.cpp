@@ -163,6 +163,28 @@ void CEntity::Func_542a40() { m_flags = m_flags & -2 | 0x10100; g_b12818[m_model
 // 0x542b70
 CUnk_5423e0* Func_542b70(CUnk_5423e0* p0, char a1) { p0->field_7 = a1; return p0; }
 
+bool IsBuildingPointerValid_542(CEntity* entity); // 0x4040f0
+bool IsVehiclePointerValid_542(CEntity* entity); // 0x71df70
+bool IsPedPointerValid_542(CPed* ped); // 0x604f30
+bool IsValidPoolObject_5b9e10(CEntity* entity); // 0x5b9e10
+bool IsValidPoolDummy_542030(CEntity* entity); // 0x542030
+
+// 0x542c00
+bool IsEntityPointerValid_542(CEntity* entity) {
+    if (entity) {
+        switch (entity->m_type) {
+        case 0: return false;
+        case 1: return IsBuildingPointerValid_542(entity);
+        case 2: return IsVehiclePointerValid_542(entity);
+        case 3: return IsPedPointerValid_542((CPed*)entity);
+        case 4: return IsValidPoolObject_5b9e10(entity);
+        case 5: return IsValidPoolDummy_542030(entity);
+        case 6: return true;
+        }
+    }
+    return false;
+}
+
 struct CModelVirt_543 { virtual void v0(); virtual char* AsAtomic(); };
 // World sectors: 120 x 120 of 50 units (buildings single list +0, dummies double list +4) at
 // 0xc103f0, 16 x 16 repeat sectors (vehicles, peds, objects double lists) at 0xc2c5f0, and
@@ -290,9 +312,9 @@ extern CEscalators_543 g_b08648_543; // 0xb08648
 struct CEntityRw_543 { void* Func_46f200(); }; // 0x46f200 the rw object's frame matrix (+0x10)
 struct CFx_b125e0_543 { void Func_4a7a70(void* entity, void* fxData, void* fx, void* matrix); }; // 0x4a7a70
 extern CFx_b125e0_543 gFx_b125e0_543; // 0xb125e0
-unsigned char Func_729df0(unsigned short id); // 0x729df0
-unsigned short Func_729db0(unsigned short id); // 0x729db0
-unsigned short Func_729d80(unsigned short id); // 0x729d80
+unsigned int Func_729df0(unsigned short id); // 0x729df0
+unsigned int Func_729db0(unsigned short id); // 0x729db0
+unsigned int Func_729d80(unsigned short id); // 0x729d80
 char* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
 void RwFrameSetIdentity_543(void* frame); // 0x8258c0
 void RwFrameRotate_543(void* frame, const float* axis, float angle, int combine); // 0x825820
@@ -692,7 +714,7 @@ CVector* CEntity::Func_543d50(CVector* out) {
 
 extern float* gCamMatrix_543;            // 0xbfc45c
 extern CVector gCamPos_543;              // 0xbfc44c
-void RenderEscalatorFx_543(void* fx, CVector* cam); // 0x734130 (placeholder: 2d effect type 7)
+void* RenderRoadSign_734130(void* fx, CVector* cam); // 0x734130 (2d effect type 7)
 // the model's 2d effects of type 7 (flag 0x1000000 set) against the camera position
 // 0x543dc0
 void CEntity::Func_543dc0() {
@@ -702,7 +724,7 @@ void CEntity::Func_543dc0() {
     for (int i = 0; i < n; i++) {
         char* fx = ((CModelInfo2dfx_542*)gModelInfos_542[m_modelIndex])->Get2dEffect(i);
         if (fx[0xc] == 7)
-            RenderEscalatorFx_543(*(void**)(fx + 0x2c), gCamMatrix_543 ? (CVector*)(gCamMatrix_543 + 12) : &gCamPos_543);
+            RenderRoadSign_734130(*(void**)(fx + 0x2c), gCamMatrix_543 ? (CVector*)(gCamMatrix_543 + 12) : &gCamPos_543);
     }
 }
 

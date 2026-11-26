@@ -448,6 +448,7 @@ int CUnk_476010::Find(short id) {
 struct CStreamedScripts_476 {
     bool LoadStreamedScript(void* stream, int index); // 0x476040
     CRunningScript* StartNewStreamedScript(int index); // 0x476090
+    void Remove(int index); // 0x4760e0
 };
 bool  FindChunk_476(void* stream, const char* name); // 0x46a070
 void* operator_new_476(unsigned size);               // 0x852ef2
@@ -1283,3 +1284,13 @@ int CUnk_4756df::Func_479e20(int a0) { return field_28[a0]; }
 
 // 0x479e90
 char CUnk_4756df::Func_479e90(int a0) { return (1 << a0 & field_32) != 0; }
+
+
+void DeleteStreamedScriptBuffer_476(void* buffer); // 0x8533b5
+
+// 0x4760e0
+void CStreamedScripts_476::Remove(int index) {
+    void*& buffer = *(void**)((char*)this + index * 0x20);
+    DeleteStreamedScriptBuffer_476(buffer);
+    buffer = 0;
+}

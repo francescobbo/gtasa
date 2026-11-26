@@ -60,7 +60,7 @@ struct CTaskRunAnim_lb { void Ctor_639fd0(int a, int b, float c, short d, const 
 extern char gVtbl_8a3968_lb[];       // 0x8a3968 (the run-anim task's vtable for 0x5c3)
 extern const char gAnimName_8a3990_lb[]; // 0x8a3990
 struct CTask494270_lb { void Ctor_494270(int time); }; // 0x494270
-struct CTask4938d0_lb { void Ctor_4938d0(int time); }; // 0x4938d0
+struct CTask4938d0_lb { CTask4938d0_lb* Ctor_4938d0(int time); }; // 0x4938d0
 struct CTask65e5f0_lb { void Ctor_65e5f0(char* veh, int time); }; // 0x65e5f0
 extern int gTime_8b9664_lb;          // 0x8b9664
 extern int g_945740_lb;              // 0x945740
@@ -217,7 +217,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             if (command == 0x5c4)
                 ((CTask494270_lb*)t)->Ctor_494270(time);
             else
-                ((CTask4938d0_lb*)t)->Ctor_4938d0(time);
+                t = ((CTask4938d0_lb*)t)->Ctor_4938d0(time);
         }
         Func_46ad60(ped, t, command);
         return 0;

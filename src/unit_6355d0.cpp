@@ -6,6 +6,8 @@
 #include <new>
 #include "List_4b0300.h"
 #include "Referenced.h"
+#include "PedIntelligence.h"
+#include "tasks/TaskSimpleClasses.h"
 
 // Unit 0x6355d0-0x636ad0 (split from unit_627771.cpp; start: high objmap boundary).
 // an entry of the 32 x 0x58 array at 0xca21e0 (built by the vector ctor iterator)
@@ -14,6 +16,17 @@ struct CEntry_6355d0 {
     CPair_4b02c0 field_0; // +0x0
     char pad_c[0x58 - 0xc];
 };
+class CUnk_6355d0 { // placeholder: class unknown (row 0x6355d0)
+public:
+    void Func_6359a0(int a0);
+    void Func_6359b0(int a0, int a1, int a2);
+    char pad_0[0x34];
+    int field_34; // +0x34
+    int field_38; // +0x38
+    int field_3c; // +0x3c
+    int field_40; // +0x40
+};
+
 // 0x6355d0
 CEntry_6355d0::CEntry_6355d0() {}
 
@@ -44,7 +57,6 @@ struct CIKTask_636 {
     char* Func_655df0(int i);          // 0x655df0
     void Func_655d70(void* t, int i);  // 0x655d70
     int Func_656570();                 // 0x656570
-    void Func_656060(int t);           // 0x656060
     void Func_6564b0(int a1, CPed* ped, int a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); // 0x6564b0
     void Func_656830(const char* name, int a4, int a5, CVector pos, float a7, int a8); // 0x656830
 };
@@ -176,6 +188,12 @@ void CIKNode_636::Func_635630() {
 }
 
 // puts the 32 entries (0x58 bytes) on the free list at +0xb0c
+// 0x6359a0
+void CUnk_6355d0::Func_6359a0(int a0) { field_34 = a0; }
+
+// 0x6359b0
+void CUnk_6355d0::Func_6359b0(int a0, int a1, int a2) { field_38 = a0; field_3c = a1; field_40 = a2; }
+
 // 0x635e00
 bool CClass_ca21e0::Func_635e00() {
     char* self = (char*)this;
@@ -259,6 +277,16 @@ int CClass_ca21e0::Func_635f70(CPed* ped) {
             return s->Func_656570();
     }
     return 0;
+}
+
+// End the primary IK chain over the specified blend-out duration.
+// 0x636020
+void CClass_ca21e0::Func_636020(CPed* ped, int t) {
+    CIKTaskMgr_636* tasks = (CIKTaskMgr_636*)&((CUnk_61bb76*)ped->m_intelligence)->field_4;
+    CIKTask_636* manager = (CIKTask_636*)tasks->Func_6ad9d0(5);
+    CTaskSimpleIKChain* chain = (CTaskSimpleIKChain*)manager->Func_655df0(0);
+    if (chain)
+        chain->StartBlendOut(t);
 }
 
 // the ped's IK task (secondary slot 5) has chain `chain` (its sub task chain + 1)
@@ -411,9 +439,9 @@ bool CClass_ca21e0::Func_636670(CPed* ped) {
         CIKTaskMgr_636* tm = (CIKTaskMgr_636*)((char*)ped->m_intelligence + 4);
         CIKTask_636* t = (CIKTask_636*)tm->Func_6ad9d0(5);
         if (t && t->Func_655df0(0)) {
-            CIKTask_636* s = (CIKTask_636*)((CIKTask_636*)((CIKTaskMgr_636*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(5))->Func_655df0(0);
+            CTaskSimpleIKChain* s = (CTaskSimpleIKChain*)((CIKTask_636*)((CIKTaskMgr_636*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(5))->Func_655df0(0);
             if (s)
-                s->Func_656060(250);
+                s->StartBlendOut(250);
         }
         return false;
     }

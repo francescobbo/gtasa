@@ -5,6 +5,7 @@
 #include "events/EventClasses.h"
 #include "Placeable.h"
 #include "Referenced.h"
+#include "tasks/TaskSimpleClasses.h"
 class CUnk_627771;
 class CUnk_5faa00;
 CUnk_5faa00* Func_7771e0(int, int); // 0x7771e0
@@ -142,6 +143,20 @@ void CPed::Func_5fadb0() {
     for (char* a = GetFirstAnim_5fa(m_rwObject); a; a = GetNextAnim_5fa(a))
         if (!(*(unsigned short*)(a + 0x2e) >> 4 & 1))
             *(unsigned short*)(a + 0x2e) &= 0xfffe;
+}
+
+struct CPedAnimEjection_5fa {
+    void Func_5fadf0();
+};
+
+// 0x5fadf0
+void CPedAnimEjection_5fa::Func_5fadf0() {
+    CPed* ped = (CPed*)this;
+    for (char* anim = GetFirstAnim_5fa(ped->m_rwObject); anim; anim = GetNextAnim_5fa(anim)) {
+        unsigned short& flags = *(unsigned short*)(anim + 0x2e);
+        if (!(flags & 0x10))
+            flags |= 1;
+    }
 }
 
 // 0x5fae60
@@ -292,6 +307,23 @@ void CPedFlash_5fb::Func_5fb5d0() {
     SetAtomicAlpha_5fb4(a, 0);
 }
 
+float GetStatValue_5fb6(unsigned short stat); // 0x56f540
+struct CPedBikeSkill_5fb { float Func_5fb600(); }; // this: the ped
+
+// the ped's bike skill 0..1: a player's stat 0xe5 / 1000 (at most 1), else 1 for ped type +0x484 2
+// 0x5fb600
+float CPedBikeSkill_5fb::Func_5fb600() {
+    char* ped = (char*)this;
+    float skill = 0.0f;
+    if (*(void**)(ped + 0x480)) {
+        skill = (float)(GetStatValue_5fb6(0xe5) / 1000.0);
+        if (skill > 1.0)
+            skill = 1.0f;
+    } else if (ped[0x484] == 2)
+        skill = 1.0f;
+    return skill;
+}
+
 void* GetAnimHierarchyFromSkinClump_5fb(void* clump); // 0x761890
 int RpHAnimIDGetIndex_5fb(void* hier, int tag);        // 0x7f99a0
 char* Func_7f9920_5fb(void* hier);                     // 0x7f9920 (the hierarchy's matrices)
@@ -383,7 +415,12 @@ void CPed::Func_5fbe50() {
 
 struct CTaskManager_5fc { void* FindTaskByType(int type); }; // 0x6ad8f0
 // a task's target: +8 of task 0x133/0x134/0x135, else +0xc of task 0x136 (0 without)
-struct CPedTasks_5fc { void* Func_5fc010(); }; // this: the ped
+struct CPedTasks_5fc {
+    void* Func_5fc010();
+    void Func_5fc1b0();
+    float GetWalkAnimationSpeed();
+    bool HasHeldEntityTask();
+}; // this: the ped
 // 0x5fc010
 void* CPedTasks_5fc::Func_5fc010() {
     CPed* ped = (CPed*)this;
@@ -425,6 +462,63 @@ void CUnk_5faa00::Func_5fbfa0() {
     }
 }
 
+void WorldRemove_5fc(CEntity* entity); // 0x57c480
+
+// Releases the held entity, optionally removing it from the world.
+// 0x5fc090
+void CPed::Func_5fc090(int remove) {
+    CTaskManager_5fc* tasks = reinterpret_cast<CTaskManager_5fc*>(static_cast<char*>(m_intelligence) + 4);
+    CTaskSimpleHoldEntity* task = static_cast<CTaskSimpleHoldEntity*>(tasks->FindTaskByType(0x133));
+    if (!task)
+        task = static_cast<CTaskSimpleHoldEntity*>(reinterpret_cast<CTaskManager_5fc*>(static_cast<char*>(m_intelligence) + 4)->FindTaskByType(0x134));
+    if (!task)
+        task = static_cast<CTaskSimpleHoldEntity*>(reinterpret_cast<CTaskManager_5fc*>(static_cast<char*>(m_intelligence) + 4)->FindTaskByType(0x135));
+    if (!task)
+        return;
+    CEntity* entity = task->field_8;
+    task->Func_6c16e0(this, true);
+    if (entity && static_cast<unsigned char>(remove) &&
+        (entity->m_type != 4 || reinterpret_cast<unsigned char*>(entity)[0x13c] != 2)) {
+        entity->DeleteRwObject();
+        WorldRemove_5fc(entity);
+        delete entity;
+    }
+}
+
+// 0x5fc1b0
+void CPedTasks_5fc::Func_5fc1b0() {
+    CPed* ped = reinterpret_cast<CPed*>(this);
+    CTaskManager_5fc* tasks = reinterpret_cast<CTaskManager_5fc*>(static_cast<char*>(ped->m_intelligence) + 4);
+    CTask* task = static_cast<CTask*>(tasks->FindTaskByType(0x1aa));
+    if (task)
+        task->Vfunc6(ped, 1, 0);
+}
+
+char* GetAnimAssociation_4ddbd0(int group, int id); // 0x4ddbd0
+struct CAnimHier_4de;
+void UncompressAnimation_4de380(CAnimHier_4de* hierarchy); // 0x4de380
+
+// Y translation per second of the ped's walk animation (group animation 0).
+// 0x5fc1e0
+float CPedTasks_5fc::GetWalkAnimationSpeed() {
+    CPed* ped = (CPed*)this;
+    char* association = GetAnimAssociation_4ddbd0(ped->m_animGroup, 0);
+    char* hierarchy = *(char**)(association + 0x10);
+    char* sequence = *(char**)(hierarchy + 4);
+    UncompressAnimation_4de380((CAnimHier_4de*)hierarchy);
+    short count = *(short*)(sequence + 6);
+    if (count > 0) {
+        char* frames = *(char**)(sequence + 8);
+        char* last = (sequence[4] & 2) ? frames + (count - 1) * 0x20 : frames + (count - 1) * 0x14;
+        // The original rounds the component and each arithmetic result to float.
+        volatile float y = *(float*)(last + 0x18);
+        y = y - *(float*)(frames + 0x18);
+        y = y / *(float*)(hierarchy + 0x10);
+        return y;
+    }
+    return 0.0f;
+}
+
 // 0x5fc260
 unsigned char CUnk_5faa00::Func_5fc260(int a0) { return field_4[a0] & 127; }
 
@@ -447,3 +541,10 @@ CEventSoundQuiet::CEventSoundQuiet(void* entity, float level, int time, CVector*
 
 // 0x5fc3a0
 CEvent* CEventSoundQuiet::CloneEditable() { return new CEventSoundQuiet(field_14, field_18, field_1c, &field_20); }
+
+
+// 0x5fc190
+bool CPedTasks_5fc::HasHeldEntityTask() {
+    CPed* ped = (CPed*)this;
+    return ((CTaskManager_5fc*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x1aa) != 0;
+}

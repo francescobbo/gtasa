@@ -180,6 +180,7 @@ class CDummyObject : public CDummy { // vtable 0x8b1cf4
 public:
     CDummyObject(); // 0x5b58f0
     class CObject* Func_5b59b0(); // 0x5b59b0 the real object for this dummy (0 when none), takes over the lod
+    void Func_5b5a60(CEntity* object); // 0x5b5a60 takes the streamed-out object's render and LOD state
     ~CDummyObject() {} // declared: ??_GCDummyObject (0x5b5a30) stores the vtable before ~CDummy
 };
 
@@ -214,7 +215,7 @@ public:
     bool Func_5547c0(CEntity* other, void* colPoint, float* a); // 0x5547c0
     bool Func_555cd0(CEntity* other, void* colPoint, float* a, CVector* moveOut, CVector* turnOut); // 0x555cd0
     bool Func_5563b0(float f, void* colPoint); // 0x5563b0
-    void Func_55b230(CEntity* other, void* colPoint, float* a, float* b); // 0x55b230
+    bool Func_55b230(CEntity* other, void* colPoint, float* a, float* b); // 0x55b230
     void Func_5539e0(CVector f);     // 0x5539e0 (a move impulse)
     void Func_554020(CVector f);     // 0x554020 (the same into the push move speed +0x5c)
     void Func_553b20(CVector f, CVector point, bool turn); // 0x553b20 (an impulse at a point)
@@ -231,6 +232,7 @@ public:
     void Func_5551a0(CEntity* e);    // 0x5551a0 forgets a collided entity
     void Func_5542f0();              // 0x5542f0 (instead of the physics step when standing still)
     void Func_553a40(CVector f, CVector point); // 0x553a40 (a turn impulse at a point)
+    bool Func_554ba0(float strength, CVector* dir, CVector* point, float frac, float bias, float* force);
     bool Func_554c70(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force); // 0x554c70 spring force
     bool Func_554da0(float damping, float speedLimit, CVector* normal, CVector* point, CVector* springDir); // 0x554da0 spring damping
     void Func_685fd0(CVector f, CVector point); // 0x685fd0 0x553a40 with copies of both (unit_685fca.cpp)
@@ -550,6 +552,8 @@ public:
     void SetInitialState(bool groupMember); // 0x629e50
     void Func_626cd0();                     // 0x626cd0
     char* Func_6260e0();                    // 0x6260e0 the player's pad
+    bool Func_6261a0();
+    void Func_628900();
     void Func_626880();                     // 0x626880
     void Func_6275f0();                     // 0x6275f0
     void Func_626b60(int a0);               // 0x626b60
@@ -566,6 +570,7 @@ public:
     void Func_70d1d0(unsigned char n);   // 0x70d1d0
     void Func_70b6c0(CPed* p);          // 0x70b6c0
     bool Func_70c4c0();                 // 0x70c4c0
+    void Func_70c650();                 // 0x70c650 the +0x4a8 alarm / lock state step ("GA_12" garage message)
     bool Func_70f710();                 // 0x70f710
     bool Func_70be30();                 // 0x70be30
     void Func_70bf30();                 // 0x70bf30
@@ -577,6 +582,7 @@ public:
     bool Func_450e40();                 // 0x450e40
     int Func_70b040();                  // 0x70b040
     void Func_712740(int a0, float a1, float a2, float a3, float a4); // 0x712740
+    void UpdateComponentTilt(void* frame, float heightA, float heightB, CVector anchor, bool flip); // 0x715cf0
     virtual ~CVehicle();
     virtual void SetModelIndex(int id); // 0x710b50
     virtual void DeleteRwObject(); // 0x7104a0
@@ -622,7 +628,7 @@ public:
     virtual int Vfunc55(); // 0x6f1180
     virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6f1190
     virtual bool Vfunc57(int a0); // 0x70bff0 (returns al)
-    virtual void Vfunc58(int a0); // 0x70c130
+    virtual bool Vfunc58(int a0); // 0x70c130 (returns al)
     virtual bool Vfunc59(int a0, int a1, int a2); // 0x719df0 (returns al)
     virtual bool Vfunc60(int a0, int a1, int a2); // 0x719e60 (returns al)
     virtual bool Vfunc61(int a0, int a1); // 0x6e3fc0
@@ -711,9 +717,12 @@ public:
     short Func_6e2c30();    // 0x6e2c30
 };
 
+void VehicleDelete_71d2e0(void* p); // 0x71d2e0
 class CBike : public CVehicle { // vtable 0x8bc76c
 public:
+    static void operator delete(void* bike) { VehicleDelete_71d2e0(bike); }
     virtual ~CBike();
+    void Func_6e5500(int* flags); // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp)
     virtual void SetModelIndex(int id); // 0x6e71a0
     virtual void Vfunc10(); // 0x6e7b10
     virtual void Vfunc14(int a0, int a1, int a2, int a3); // 0x6ebac0
@@ -749,7 +758,8 @@ public:
     virtual int Vfunc55(); // 0x6e3fe0
     virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6e7780
     virtual float Vfunc63(int a0); // 0x6e7100
-    virtual void Vfunc66(int a0); // 0x6eb3b0
+    virtual bool Vfunc66(int* flags); // 0x6eb3b0
+    void Func_6e5900(); // 0x6e5900 Vfunc54 when +0x3db & 3
 };
 
 // size checks (pool slot sizes: buildings and dummies 0x38, see Building.cpp / Dummy.cpp)

@@ -5,6 +5,12 @@
 #include <string.h>
 #include <stdio.h>
 #include "Pool.h"
+extern float g_bfc538; // 0xbfc538
+extern unsigned short g_c9c090[]; // 0xc9c090
+extern short g_c9bfd0[]; // 0xc9bfd0
+extern int g_945cc0[]; // 0x945cc0
+extern short g_c9c018[]; // 0xc9c018
+extern unsigned short g_c9c6b0[]; // 0xc9c6b0
 
 // Unit 0x4063e0-0x4071e0 (split from unit_40418d.cpp; start: high objmap boundary): file-handle table and
 // streaming reads (reader thread, channels, overlapped probe of MODELS\\GTA3.IMG); end: low objmap boundary.
@@ -44,6 +50,27 @@ extern int    gField_95bc88;     // 0x95bc88
 
 void* MallocAligned(int size, int align, int unused); // 0x778710
 void  FreeAligned(void* p);                          // 0x778740
+
+class CUnk_4063e0 { // placeholder: class unknown (row 0x4063e0)
+public:
+    void Func_406f90(char a0);
+    void Func_407160(short a0);
+    float Func_406f70();
+    char pad_0[0xc];
+    char field_c; // +0xc
+    char pad_d[0xb];
+    float field_18; // +0x18
+    char pad_1c[0x10];
+    short field_2c; // +0x2c
+};
+
+class CUnk_4063e0_2 { // placeholder: class unknown (row 0x4063e0)
+public:
+    int* field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+};
 
 // GetFileSize of the handle in slot 0.
 // 0x4063e0
@@ -104,6 +131,14 @@ unsigned CdStreamSync_4064e0(int ch) {
 
 // Reader thread ("CdStream" semaphore, see 0x4069d0): takes queued channels off the ring and reads
 // them (overlapped + wait, or blocking), then releases the channel's sync semaphore if waited for.
+// 0x4065a0
+int Func_4065a0(CUnk_4063e0_2* p0) {
+    if (p0->field_4 == p0->field_8) {
+        return -1;
+    }
+    return p0->field_0[p0->field_8 - 1 == -1 ? p0->field_c - 1 : p0->field_8 - 1];
+}
+
 // 0x4065f0
 DWORD WINAPI CdStreamThread(LPVOID) {
     for (;;) {
@@ -301,6 +336,30 @@ int OpenFileSlot(const char* name, int unused); // 0x4068d0
 // population model groups: counts at 0xc9bfd0, 23 model ids each at 0xc9c090
 extern short gPedGroupCounts_c9bfd0[];      // 0xc9bfd0
 extern unsigned short gPedGroups_c9c090[][23]; // 0xc9c090
+// 0x406e10
+float Func_406e10(float a0) { return sqrt(a0); }
+
+// 0x406e70
+float Func_406e70(float a0) { return sqrt(a0); }
+
+// 0x406f70
+float CUnk_4063e0::Func_406f70() { return (float)(field_18 * g_bfc538); }
+
+// 0x406f90
+void CUnk_4063e0::Func_406f90(char a0) { field_c = a0; }
+
+// 0x407020
+int Func_407020(int a0, int a1, int a2) { return g_c9c6b0[g_945cc0[a2 + a0 * 2 + a0] * 21 + a1]; }
+
+// 0x407080
+int Func_407080(int a0, int a1) { return g_c9c090[a0 * 23 + a1]; }
+
+// 0x4070c0
+int Func_4070c0(int a0, int a1) { return g_c9c018[g_945cc0[a1 + a0 * 2 + a0]]; }
+
+// 0x4070e0
+int Func_4070e0(int a0) { return g_c9bfd0[a0]; }
+
 // 0x4070f0
 bool IsModelInGroup_4070f0(int group, unsigned model) {
     for (int i = 0; i < gPedGroupCounts_c9bfd0[group]; i++)
@@ -325,6 +384,9 @@ float CVector::MagnitudeSqr() { return x * x + y * y + z * z; }
 
 extern int gCurrArea_4071; // 0xbffbe4
 // the entity's area (+0x2f) is the current one or 13
+// 0x407160
+void CUnk_4063e0::Func_407160(short a0) { field_2c = a0; }
+
 // 0x4071a0
 bool CEntity::IsInCurrentArea() {
     if (((unsigned char*)this)[0x2f] != gCurrArea_4071 && ((unsigned char*)this)[0x2f] != 13)

@@ -8,9 +8,11 @@ public:
     virtual ~CTaskAllocator(); // slot 0: scalar deleting dtor 0x6cb5a0
     virtual void Vfunc1(int a0) = 0;
     virtual int Vfunc2(int a0); // 0x6c9560
-    virtual void Vfunc3(int a0); // 0x6c9d70
+    virtual bool Vfunc3(int a0); // 0x6c9d70
     virtual void Vfunc4(); // 0x611fc0
     virtual int Vfunc5() = 0;
+    static void* operator new(unsigned size); // 0x6cb350
+    static void operator delete(void* obj); // 0x6cb360
 };
 
 class CTaskAllocatorAttack : public CTaskAllocator { // vtable 0x8bc1b8
@@ -28,3 +30,20 @@ public:
     virtual int Vfunc2(int a0); // 0x6ca1f0
     virtual int Vfunc5(); // 0x6ca180
 };
+
+class CPed;
+class CTaskAllocatorKillThreatsDriveby : public CTaskAllocator { // vtable 0x8bc20c
+public:
+    explicit CTaskAllocatorKillThreatsDriveby(CPed* target); // 0x6ca530
+    virtual ~CTaskAllocatorKillThreatsDriveby(); // 0x6ca5a0
+    virtual void Vfunc1(int a0); // 0x6ca670
+    virtual int Vfunc2(int a0); // 0x6ca600
+    virtual int Vfunc5(); // 0x6ca590
+private:
+    CPed* target; // +0x4
+    unsigned field_8; // +0x8 timer start
+    unsigned field_c; // +0xc timer interval
+    bool field_10; // +0x10 timer started
+    bool field_11; // +0x11 restart timer
+};
+typedef char CTaskAllocatorKillThreatsDriveby_size_check[sizeof(CTaskAllocatorKillThreatsDriveby) == 0x14 ? 1 : -1];

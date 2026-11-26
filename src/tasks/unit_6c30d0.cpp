@@ -3,6 +3,10 @@
 #include "Task.h"
 #include "Referenced.h"
 #include "tasks/TaskComplexClasses.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "Placeable.h"
+#include "PedGroup.h"
+#include <new>
 extern int g_c0fd74; // 0xc0fd74
 void Func_4680f0(int); // 0x4680f0
 
@@ -30,6 +34,17 @@ public:
     char field_30; // +0x30
 };
 
+// 0x6c30d0
+CTaskComplexFollowLeaderInFormation::CTaskComplexFollowLeaderInFormation(CPedGroup* group, CReferenced* leader, const CVector& offset, float dist) {
+    field_c = group;
+    field_10 = leader;
+    field_14 = offset;
+    field_24 = dist;
+    field_20 = 4;
+    if (leader)
+        leader->AddReference(&field_10);
+}
+
 // 0x6c3150
 int CTaskComplexFollowLeaderInFormation::GetTaskType() { return 913; }
 
@@ -39,6 +54,15 @@ CTaskComplexFollowLeaderInFormation::~CTaskComplexFollowLeaderInFormation() {
         field_10->RemoveReference(&field_10);
         return;
     }
+}
+
+// 0x6c31c0
+CTaskComplexFollowLeaderAnyMeans::CTaskComplexFollowLeaderAnyMeans(CPedGroup* group, CReferenced* leader, const CVector& offset) {
+    field_c = group;
+    field_10 = leader;
+    field_14 = offset;
+    if (leader)
+        leader->AddReference(&field_10);
 }
 
 // 0x6c3240
@@ -77,8 +101,17 @@ void CUnk_6c30d0_2::Func_6c3d10(float a0) {
     }
 }
 
+// 0x6c3f10
+CTask* CTaskComplexFollowLeaderInFormation::Clone() { return new CTaskComplexFollowLeaderInFormation(field_c, field_10, field_14, field_24); }
+
 // 0x6c40e0
 CTask* CTaskComplexFollowPedFootsteps::Clone() { return new CTaskComplexFollowPedFootsteps(field_c); }
+
+// 0x6c4450 target: ??_GCTaskComplexFollowLeaderInFormation@@UAEPAXI@Z
+
+// 0x6c44c0 target: ??_GCTaskComplexFollowLeaderAnyMeans@@UAEPAXI@Z
+
+// 0x6c4530 target: ??_GCTaskComplexSeekEntityAiming@@UAEPAXI@Z
 
 // 0x6c4740
 CTaskComplexFollowPedFootsteps::~CTaskComplexFollowPedFootsteps() {
@@ -94,3 +127,177 @@ CTaskComplexFollowPedFootsteps::~CTaskComplexFollowPedFootsteps() {
 
 // 0x6c4c90
 void CUnk_6c30d0::Func_6c4c90(CUnk_6c30d0* p0) { field_28 = p0->field_4; field_2c = p0->field_8; field_30 = p0->field_c; }
+
+// CTaskComplexSeekEntity<CEntitySeekPosCalculatorXYOffset> (0x58, declared in tasks/unit_688710.cpp)
+struct CSeekXYInit_6c5 {
+    CSeekXYInit_6c5(CReferenced* e, int time, int retarget, float r1, float r2, float r3, bool b0, bool b1); // 0x68a6c0
+    static void* operator new(unsigned int n) { return CTask::operator new(n); }
+    static void operator delete(void* p) { CTask::operator delete(p); }
+    char pad_0[0x44];
+    CVector offset; // +0x44 the calculator's offset
+    int moveState;  // +0x50
+    char pad_54[4];
+};
+// a CTaskSimpleStandStill on the stack (ctor, slot 7 and dtor called directly)
+struct CStandStillLocal_6c5 {
+    CStandStillLocal_6c5(int time, bool looped, bool idle, float blend); // 0x651550
+    ~CStandStillLocal_6c5();       // 0x6515a0
+    bool Vfunc7(CPed* ped);        // 0x6515b0
+    char b[0x20];
+};
+extern char* gModelInfos_6c5[]; // 0xb12818
+extern float g_8a1f38_6c5;      // 0x8a1f38 2.0
+extern float g_8bbf68_6c5;      // 0x8bbf68 8.0
+
+// a seek of the leader at the formation offset (sic: written even when the allocation failed)
+static __forceinline CTask* NewSeek_6c5(CTaskComplexFollowLeaderInFormation* t) {
+    CSeekXYInit_6c5* s = new CSeekXYInit_6c5(t->field_10, 50000, 1000, 1.0f, g_8a1f38_6c5, g_8a1f38_6c5, 0, 1);
+    s->offset = t->field_14;
+    s->moveState = 7;
+    return (CTask*)s;
+}
+
+static inline CVector* Pos_6c5(CPed* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
+// a - b, inlined in the original
+static inline CVector Sub_6c5(CVector* a, CVector* b) {
+    CVector d;
+    d.x = a->x - b->x;
+    d.y = a->y - b->y;
+    d.z = a->z - b->z;
+    return d;
+}
+
+// the leader's vehicle's bounding radius (model info +0x14 col model, +0x24)
+static inline float VehicleRadius_6c5(CPed* leader) {
+    char* veh = (char*)leader->field_58c;
+    return *(float*)(*(char**)(gModelInfos_6c5[*(short*)(veh + 0x22)] + 0x14) + 0x24);
+}
+
+int RandomRange_6c4(int lo, int hi);                           // 0x407320
+float Func_54cae0_6c4(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float LimitAngle_6c4(float a);                                // 0x54ca40
+struct CMembership_6c4 { CPed* GetLeader(); };                // 0x6120b0
+extern float g_8badf4_6c4; // 0x8badf4 0.5
+extern float g_8badf8_6c4; // 0x8badf8 0.2
+
+// 0x6c4cb0
+CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(int type, void* p) {
+    CPed* ped = (CPed*)p;
+    switch (type) {
+    case 907:
+        return NewSeek_6c5(this);
+    case 203:
+        return new CTaskSimpleStandStill(500, false, false, g_8bbf68_6c5);
+    case 700:
+        return new CTaskComplexEnterCarAsPassenger((CReferenced*)((CPed*)field_10)->field_58c, 0, false);
+    case 902: {
+        // face a random other member (the leader when the pick is ped) one time in 50, else keep the heading
+        CPedGroupMembership* g = &field_c->membership;
+        CPed* m = g->Func_6120c0(RandomRange_6c4(0, g->CountMembers()));
+        if (m == ped)
+            m = ((CMembership_6c4*)&field_c->membership)->GetLeader();
+        if (m && RandomRange_6c4(0, 50) == 20) {
+            CVector d = Sub_6c5(Pos_6c5(m), Pos_6c5(ped));
+            d.Normalise();
+            float h = Func_54cae0_6c4(d.x, d.y, 0.0f, 0.0f);
+            return new CTaskSimpleAchieveHeading(LimitAngle_6c4(h), g_8badf4_6c4, g_8badf8_6c4);
+        }
+        return new CTaskSimpleAchieveHeading(ped->field_558, g_8badf4_6c4, g_8badf8_6c4);
+    }
+    case 202:
+        return new CTaskSimplePause(2000);
+    case 704:
+        return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+    case 709:
+        return new CTaskSimpleCarDrive((CReferenced*)ped->field_58c, 0, 0);
+    case 1302:
+        return 0;
+    }
+    return 0;
+}
+
+// 0x6c5250
+void* CTaskComplexFollowLeaderInFormation::Vfunc8(void* p) {
+    int state = ((CPed*)field_10)->field_534;
+    CTask* t = 0;
+    switch (field_8->GetTaskType()) {
+    case 907:
+        if (state == 1 || state == 0)
+            t = new CTaskSimpleStandStill(500, false, false, g_8bbf68_6c5);
+        else
+            t = CreateSubTask(907, p);
+        break;
+    case 203:
+        t = NewSeek_6c5(this);
+        break;
+    case 704:
+        t = NewSeek_6c5(this);
+        break;
+    case 202:
+        t = new CTaskSimplePause(2000);
+        break;
+    case 709:
+        t = NewSeek_6c5(this);
+        break;
+    case 700:
+        t = (CTask*)Vfunc9(p);
+        break;
+    }
+    return t;
+}
+
+// 0x6c5440
+void* CTaskComplexFollowLeaderInFormation::Vfunc9(void* p) {
+    CPed* ped = (CPed*)p;
+    if ((ped->field_46c & 0x100) && ped->field_58c) {
+        CPed* leader = (CPed*)field_10;
+        if ((leader->field_46c & 0x100) && leader->field_58c == ped->field_58c)
+            return new CTaskSimpleCarDrive((CReferenced*)ped->field_58c, 0, 0);
+        return new CTaskComplexLeaveCar(ped->field_58c, 0, 0, 1, 0);
+    }
+    return NewSeek_6c5(this);
+}
+
+// 0x6c55a0
+void* CTaskComplexFollowLeaderInFormation::Vfunc10(void* p) {
+    CTask* sub = field_8;
+    if (!field_10)
+        return 0;
+    if (sub->GetTaskType() == 709)
+        return sub;
+    CPed* ped = (CPed*)p;
+    if ((((CPed*)field_10)->field_46c & 0x100) && ((CPed*)field_10)->field_58c) {
+        if (field_8->GetTaskType() == 907) {
+            ((CUnk_6c30d0_2*)field_8)->Func_6c3d10(VehicleRadius_6c5((CPed*)field_10));
+            if (field_24 > 0.0f) {
+                CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5((CPed*)field_10));
+                if (d.MagnitudeSqr() > field_24 * field_24 && field_8->Vfunc6(ped, 0, 0)) {
+                    CStandStillLocal_6c5 s(0, false, false, g_8bbf68_6c5);
+                    s.Vfunc7(ped);
+                    sub = new CTaskSimplePause(2000);
+                }
+            }
+        } else if (field_8->GetTaskType() == 203 && !FindPedGroupOf(ped)) {
+            float rad = VehicleRadius_6c5((CPed*)field_10);
+            float r2 = rad * rad;
+            CVector d = Sub_6c5(Pos_6c5(ped), Pos_6c5((CPed*)field_10));
+            float distSq = d.MagnitudeSqr();
+            if (r2 > distSq) {
+                char* veh = (char*)((CPed*)field_10)->field_58c;
+                if (*(unsigned char*)(veh + 0x484) < *(unsigned char*)(veh + 0x488) // passengers < max
+                    && field_8->Vfunc6(ped, 0, 0))
+                    sub = new CTaskComplexEnterCarAsPassenger((CReferenced*)((CPed*)field_10)->field_58c, 0, false);
+            } else if (field_24 * field_24 > distSq && field_8->Vfunc6(ped, 0, 0)) {
+                sub = CreateSubTask(907, ped);
+            }
+        }
+    } else if (field_8->GetTaskType() == 700) {
+        if (field_8->Vfunc6(ped, 0, 0))
+            sub = (CTask*)Vfunc9(ped);
+    } else if (field_8->GetTaskType() == 202 || field_8->GetTaskType() == 203) {
+        CVector d = Sub_6c5(Pos_6c5((CPed*)p), Pos_6c5((CPed*)field_10));
+        if (d.MagnitudeSqrInline() < field_24 * field_24)
+            sub = NewSeek_6c5(this);
+    }
+    return sub;
+}

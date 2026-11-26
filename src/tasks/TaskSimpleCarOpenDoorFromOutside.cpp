@@ -3,8 +3,42 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 
+// 0x66ade0
+CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CReferenced* veh, int door, int a, bool b) {
+    char* t = (char*)this;
+    *(float*)(t + 0x20) = 0.0f;
+    *(int*)(t + 0x14) = door;
+    t[8] = 0;
+    *(int*)(t + 0xc) = 0;
+    *(CReferenced**)(t + 0x10) = veh;
+    t[0x18] = b;
+    t[0x19] = 0;
+    *(int*)(t + 0x1c) = a;
+    if (veh)
+        veh->AddReference((CReferenced**)(t + 0x10));
+}
+
+struct CAnimAssoc_66b { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
+void AssocDeleteCB_66b(void* assoc, void* data); // 0x4db9e0
+char* FindPlayerPed_66b(int player); // 0x560ee0
 // 0x66ae60
 int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
+
+// drops the vehicle reference; a running anim (+0xc) gets the delete callback; +0x19 set: cleared and
+// the player's ped gets flag 0x4000000 (+0x474) back
+// 0x66ae70
+CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
+    char* t = (char*)this;
+    CReferenced*& veh = *(CReferenced**)(t + 0x10);
+    if (veh)
+        veh->RemoveReference(&veh);
+    if (*(void**)(t + 0xc))
+        (*(CAnimAssoc_66b**)(t + 0xc))->SetFinishCallback(AssocDeleteCB_66b, 0);
+    if (t[0x19]) {
+        t[0x19] = 0;
+        *(unsigned*)(FindPlayerPed_66b(-1) + 0x474) |= 0x4000000;
+    }
+}
 
 // 0x66af00
 bool CTaskSimpleCarOpenDoorFromOutside::Vfunc8(void* p0) { field_1c->Func_677940(p0, field_10, field_c); return true; }

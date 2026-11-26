@@ -11,6 +11,21 @@ extern int g_9f7058[]; // 0x9f7058
 extern int g_bc612c; // 0xbc612c
 extern char g_914ac4; // 0x914ac4
 
+class CUnk_45f3e0 { // placeholder: class unknown (row 0x45f3e0)
+public:
+    void Func_460120(CUnk_45f3e0*, float); // 0x460120
+    void Func_460840(CUnk_45f3e0* p0, float a1);
+    void Func_4607e0(CUnk_45f3e0* p0, float a1);
+    char pad_0[0x34];
+    float field_34; // +0x34
+    float field_38; // +0x38
+    char pad_3c[0x810];
+    float field_84c; // +0x84c
+    char pad_850[0x174];
+    float field_9c4; // +0x9c4
+    float field_9c8; // +0x9c8
+};
+
 // 0x45f570
 void CUnk_4437ab::Func_45f570(float a0) { field_70 = a0; }
 
@@ -158,6 +173,12 @@ void FontPrintString_460(float x, float y, const unsigned short* s); // 0x738180
 struct CText_460 { const unsigned short* Get(const char* key); }; // 0x6cda20
 extern CText_460 gText_460; // 0x949960
 // the blinking "REPLAY" text while a replay plays
+// 0x4607e0
+void CUnk_45f3e0::Func_4607e0(CUnk_45f3e0* p0, float a1) { Func_460120(p0, a1); p0->field_9c8 = field_38; p0->field_9c4 = field_34; }
+
+// 0x460840
+void CUnk_45f3e0::Func_460840(CUnk_45f3e0* p0, float a1) { Func_460120(p0, a1); p0->field_84c = field_34; }
+
 // 0x460870
 void DisplayReplayText_460870() {
     if (!g_abaa48)
@@ -254,6 +275,48 @@ void RecordPed_460fb0(char* p, int index) {
     g_9f7534_462 += 0x34;
 }
 
+// a train's replay record: the vehicle record (type 0x12), its +0x5a4..+0x5ac floats, +0x5c0 byte, and
+// the pool index + 1 (0 = none) of the carriages at +0x5d0 / +0x5d4 (0xa18 per vehicle)
+// 0x461360
+void CReplayRec_462::StoreTrain(char* v, int index) {
+    char* rec = (char*)this;
+    rec[0] = 0x12;
+    StoreVehicle(v, index);
+    *(float*)(rec + 0x34) = *(float*)(v + 0x5a4);
+    *(float*)(rec + 0x38) = *(float*)(v + 0x5a8);
+    *(float*)(rec + 0x3c) = *(float*)(v + 0x5ac);
+    rec[0x48] = v[0x5c0];
+    *(int*)(rec + 0x40) = 0;
+    *(int*)(rec + 0x44) = 0;
+    if (*(char**)(v + 0x5d0))
+        *(int*)(rec + 0x40) = (*(char**)(v + 0x5d0) - (char*)gVehiclePool_462->objects) / 0xa18 + 1;
+    if (*(char**)(v + 0x5d4))
+        *(int*)(rec + 0x44) = (*(char**)(v + 0x5d4) - (char*)gVehiclePool_462->objects) / 0xa18 + 1;
+}
+
+// a replay buffer was started: every ped's flag 0x2000 (+0x470) and every vehicle's flag 4 (+0x42b) cleared
+// 0x4619f0
+void Func_4619f0() {
+    CPool_462* peds = gPedPool_462;
+    for (int i = peds->size; i;) {
+        i--;
+        if (!(peds->flags[i] & 0x80)) {
+            char* p = peds->objects + i * 0x7c4;
+            if (p)
+                *(unsigned*)(p + 0x470) &= ~0x2000u;
+        }
+    }
+    CPool_462* vehicles = gVehiclePool_462;
+    for (int i = vehicles->size; i;) {
+        i--;
+        if (!(vehicles->flags[i] & 0x80)) {
+            char* v = vehicles->objects + i * 0xa18;
+            if (v)
+                v[0x42b] &= ~4;
+        }
+    }
+}
+
 // cutscene / replay-ish state reset; clears a ped flag (0x2000 at +0x470) and a vehicle flag (4 at +0x42b)
 // 0x462c70
 void Func_462c70() {
@@ -322,7 +385,7 @@ extern int  g_bfc4a4_462;                 // 0xbfc4a4
 extern float g_bfc574_462;                // 0xbfc574
 extern char g_ce94e9_462, g_ce94ea_462;   // 0xce94e9, 0xce94ea
 extern int gCurrArea_462;                 // 0xbffbe4 (the record keeps the low byte)
-void Func_4619f0();                       // 0x4619f0 (a buffer was filled)
+void Func_4619f0();                       // 0x4619f0 (below)
 struct CPed_462 { char Func_5fb9a0(); };       // 0x5fb9a0
 // the vehicle's virtual at vtable +0xbc (returns a vector; class layout of the slot not declared yet)
 static CVector* CallVfunc_bc_462(char* v) { return ((CVector* (__thiscall*)(char*))(*(void***)v)[0xbc / 4])(v); }

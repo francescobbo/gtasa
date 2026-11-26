@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "Pool.h"
 #include "ColModel_41a.h"
+void ColDataFreePlanes_414ab0(CColData_414*); // 0x414ab0
 
 // Unit 0x40ff50-0x419b40 (split from unit_40418d.cpp; start: low objmap boundary, behaviour agrees):
 // collision helpers (box, line, plane link lists); most of the range is unwritten.
@@ -14,6 +15,80 @@ struct CBox_40ffa0 {
     void Recalc(); // 0x40ffd0
     void Set(const CVector& mn, const CVector& mx);
     CVector min, max; // +0x0, +0xc
+};
+
+class CUnk_40ff50 { // placeholder: class unknown (row 0x40ff50)
+public:
+    void Func_410490(char a0);
+    void Func_4104e0(char a0);
+    void Func_4104f0(char a0);
+    void Func_410500(char a0);
+    void Func_410510(float a0);
+    int Func_410320(int a0);
+    bool Func_410530(int a0);
+    bool Func_410590(short a0);
+    int Func_410380(int a0);
+    void Func_410640(unsigned char a0);
+    void Func_419b10(int a0);
+    char field_0; // +0x0
+    char pad_1[0x3];
+    int field_4; // +0x4
+    int field_8; // +0x8
+    short field_c; // +0xc
+    char pad_e[0x4];
+    unsigned short field_12; // +0x12
+    char pad_14[0x4];
+    int field_18; // +0x18
+    unsigned int : 7;
+    unsigned int field_1c_b7 : 1; // +0x1c
+    unsigned int : 24;
+    char pad_20[0x1];
+    char field_21; // +0x21
+    char pad_22[0x1];
+    char field_23; // +0x23
+    char field_24; // +0x24
+    char field_25; // +0x25
+    char pad_26[0x2];
+    float field_28; // +0x28
+    int field_2c; // +0x2c
+};
+
+class CUnk_40ff50_2 { // placeholder: class unknown (row 0x40ff50)
+public:
+    void Func_410440(CUnk_40ff50_2* p0);
+    float Func_410680();
+    float Func_4106a0();
+    short field_0; // +0x0
+    char field_2; // +0x2
+    char pad_3[0x1];
+    short field_4; // +0x4
+    short field_6; // +0x6
+    char pad_8[0x18];
+    short field_20; // +0x20
+    char field_22; // +0x22
+};
+
+class CUnk_40ff50_3 { // placeholder: class unknown (row 0x40ff50)
+public:
+    bool Func_410550(short a0);
+    bool Func_410570(short a0);
+    char field_0; // +0x0
+    char pad_1[0x7];
+    short field_8; // +0x8
+    short field_a; // +0xa
+};
+
+class CUnk_40ff50_4 { // placeholder: class unknown (row 0x40ff50)
+public:
+    void Func_4103b0(CUnk_40ff50_4* p0);
+    void Func_4103e0(CUnk_40ff50_4* p0);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    char pad_c[0x4];
+    int field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
 };
 
 // 0x40ffa0
@@ -78,6 +153,82 @@ struct CLinkList_414800 {
     CLinkNode_414800 usedHead, usedTail, freeHead, freeTail;
     CLinkNode_414800* nodes; // +0x30
 };
+
+// 0x410140
+float Func_410140(float a0) { return (float)(a0 * a0); }
+
+// 0x410180
+float Func_410180(short a0) { return (float)(a0 * 0.0078125); }
+
+// 0x4101e0
+float Func_4101e0(short a0) { return (float)(a0 * 0.000244140625); }
+
+// 0x410320
+int CUnk_40ff50::Func_410320(int a0) { return field_8 + (a0 + a0 * 4) * 4; }
+
+// 0x410380
+int CUnk_40ff50::Func_410380(int a0) { return field_18 - (a0 * 8 - a0 + (a0 * 8 - a0) + (a0 * 8 - a0 + (a0 * 8 - a0))) - 32; }
+
+// 0x4103b0
+void CUnk_40ff50_4::Func_4103b0(CUnk_40ff50_4* p0) { field_0 = p0->field_0; field_4 = p0->field_4; field_8 = p0->field_8; }
+
+// 0x4103e0
+void CUnk_40ff50_4::Func_4103e0(CUnk_40ff50_4* p0) { field_10 = p0->field_0; field_14 = p0->field_4; field_18 = p0->field_8; }
+
+// 0x410440
+void CUnk_40ff50_2::Func_410440(CUnk_40ff50_2* p0) { field_20 = p0->field_0; field_22 = p0->field_2; }
+
+// 0x410490
+void CUnk_40ff50::Func_410490(char a0) { field_21 = a0; }
+
+// 0x4104e0
+void CUnk_40ff50::Func_4104e0(char a0) { field_23 = a0; }
+
+// 0x4104f0
+void CUnk_40ff50::Func_4104f0(char a0) { field_24 = a0; }
+
+// 0x410500
+void CUnk_40ff50::Func_410500(char a0) { field_25 = a0; }
+
+// 0x410510
+void CUnk_40ff50::Func_410510(float a0) { field_28 = a0; }
+
+// 0x410530
+bool CUnk_40ff50::Func_410530(int a0) { field_4 = a0; field_0 = 0; return true; }
+
+// 0x410550
+bool CUnk_40ff50_3::Func_410550(short a0) { field_8 = a0; field_0 = 1; return true; }
+
+// 0x410570
+bool CUnk_40ff50_3::Func_410570(short a0) { field_a = a0; field_0 = 2; return true; }
+
+// 0x410590
+bool CUnk_40ff50::Func_410590(short a0) { field_c = a0; field_0 = 3; return true; }
+
+// 0x410640
+void CUnk_40ff50::Func_410640(unsigned char a0) { field_1c_b7 = a0; }
+
+// 0x410680
+float CUnk_40ff50_2::Func_410680() { return (float)(field_4 * 0.000244140625); }
+
+// 0x4106a0
+float CUnk_40ff50_2::Func_4106a0() { return (float)(field_6 * 0.0078125); }
+
+// 0x4148a0
+CLinkNode_414800* CLinkList_414800::Insert(void* const& item) {
+    CLinkNode_414800* node = freeHead.next;
+    if (node == &freeTail)
+        return 0;
+    node->item = item;
+    node->next->prev = node->prev;
+    node->prev->next = node->next;
+    node->next = usedHead.next;
+    usedHead.next->prev = node;
+    node->prev = &usedHead;
+    usedHead.next = node;
+    return node;
+}
+
 // 0x4100f0
 CBox_4100c0::CBox_4100c0(const CVector& a_, const CVector& b_) {
     a = a_;
@@ -156,6 +307,15 @@ struct CUnk_410400 {
 };
 // 0x410400
 char* CUnk_410400::Func_410400() { return (char*)this + 0x10; }
+
+// 0x410410 target: ??_0CVector@@QAEAAU0@M@Z
+CVector& CVector::operator/=(float f) {
+    f = 1.0f / f;
+    x = f * x;
+    y = y * f;
+    z = f * z;
+    return *this;
+}
 
 // 0x410480
 void CUnk_410400::Func_410480(char v) { ((char*)this)[0x20] = v; }
@@ -386,7 +546,33 @@ bool TestLineBox_411720(const float* l, const float* b) {
     return false;
 }
 
-void Func_410850(const float* box, const float* line, char* cp); // 0x410850 (start inside the box)
+// For a line starting inside the box, report its start and the closest face.
+// 0x410850
+void Func_410850(const float* box, const float* line, char* cp) {
+    float x = line[0] - (box[0] + box[3]) * 0.5f;
+    float y = line[1] - (box[1] + box[4]) * 0.5f;
+    float z = line[2] - (box[2] + box[5]) * 0.5f;
+    float dx = x <= 0.0f ? line[0] - box[0] : box[3] - line[0];
+    float dy = y <= 0.0f ? line[1] - box[1] : box[4] - line[1];
+    float dz = z <= 0.0f ? line[2] - box[2] : box[5] - line[2];
+    float* point = reinterpret_cast<float*>(cp);
+    point[0] = line[0];
+    point[1] = line[1];
+    point[2] = line[2];
+    if (dx < dy && dx < dz) {
+        point[4] = x <= 0.0f ? -1.0f : 1.0f;
+        point[5] = point[6] = 0.0f;
+        point[10] = dx;
+    } else if (dy < dx && dy < dz) {
+        point[4] = point[6] = 0.0f;
+        point[5] = y <= 0.0f ? -1.0f : 1.0f;
+        point[10] = dy;
+    } else {
+        point[4] = point[5] = 0.0f;
+        point[6] = z <= 0.0f ? -1.0f : 1.0f;
+        point[10] = dz;
+    }
+}
 // one face of the box: the line crosses the plane axis = value (min face: sign -1) inside the face and
 // earlier than *best
 static void LineBoxFace_411b(const float* l, const float* b, int a, bool maxFace, float* best, float* hit, float* n) {
@@ -745,6 +931,135 @@ bool TestSphereSweepBox_413bf0(const float* s, const CVector& p, const float* bo
     return TestLineBox_413(&line, b) != 0;
 }
 
+// Project onto the plane that drops the normal's dominant coordinate.
+// 0x413d40
+int DominantNormalPlane_413d40(const CVector& normal) {
+    float x = fabsf(normal.x);
+    float y = fabsf(normal.y);
+    float z = fabsf(normal.z);
+    if (y < x && z < x)
+        return 0;
+    if (z < y)
+        return 2;
+    return 4;
+}
+
+// 0x413dc0
+bool PointInProjectedTriangle_413dc0(const CVector& point, const char*,
+                                    const CVector& normal, const CVector* vertices) {
+    int plane = DominantNormalPlane_413d40(normal);
+    int u = plane == 0 ? 1 : 0;
+    int v = plane == 4 ? 1 : 2;
+    const float* p = &point.x;
+    bool firstSide = false;
+    for (int i = 0; i < 3; ++i) {
+        const float* a = &vertices[i].x;
+        const float* b = &vertices[(i + 1) % 3].x;
+        float side = (b[v] - a[v]) * (p[u] - a[u]) - (b[u] - a[u]) * (p[v] - a[v]);
+        bool positive = plane == 2 ? side <= 0.0f : side >= 0.0f;
+        if (i == 0)
+            firstSide = positive;
+        else if (positive != firstSide)
+            return false;
+    }
+    return true;
+}
+
+// Squared distance between the centre's sweep segment and one triangle edge.
+// 0x4140e0
+float SweepEdgeDistanceSq_4140e0(const CVector& start, const CVector& a, const CVector& b,
+                                const CVector& move, float moveLengthSq) {
+    CVector edge = b - a;
+    CVector offset = start - a;
+    float edgeMove = DotProduct(edge, move);
+    float edgeLengthSq = edge.MagnitudeSqrInline();
+    float offsetMove = DotProduct(offset, move);
+    float offsetEdge = DotProduct(offset, edge);
+    const float epsilon = 0.00001f;
+    float moveDenominator = moveLengthSq * edgeLengthSq - edgeMove * edgeMove;
+    float edgeDenominator = edgeLengthSq;
+    float moveNumerator = 0.0f;
+    float edgeNumerator = offsetEdge;
+    if (moveDenominator < epsilon) {
+        moveDenominator = 1.0f;
+    } else {
+        edgeDenominator = moveDenominator;
+        moveNumerator = offsetEdge * edgeMove - offsetMove * edgeLengthSq;
+        edgeNumerator = offsetEdge * moveLengthSq - offsetMove * edgeMove;
+        if (moveNumerator < 0.0f) {
+            moveNumerator = 0.0f;
+            edgeNumerator = offsetEdge;
+        } else if (moveDenominator < moveNumerator) {
+            moveNumerator = moveDenominator;
+            edgeNumerator = offsetEdge + edgeMove;
+            edgeDenominator = edgeLengthSq;
+        }
+    }
+
+    if (edgeNumerator < 0.0f || edgeDenominator < edgeNumerator) {
+        if (edgeNumerator < 0.0f) {
+            edgeNumerator = 0.0f;
+            moveNumerator = -offsetMove;
+        } else {
+            edgeNumerator = edgeDenominator;
+            moveNumerator = edgeMove - offsetMove;
+        }
+        if (moveNumerator < 0.0f)
+            moveNumerator = 0.0f;
+        else if (moveNumerator <= moveLengthSq)
+            moveDenominator = moveLengthSq;
+        else
+            moveNumerator = moveDenominator;
+    }
+
+    float alongMove = fabsf(moveNumerator) < epsilon ? 0.0f : moveNumerator / moveDenominator;
+    float alongEdge = fabsf(edgeNumerator) < epsilon ? 0.0f : edgeNumerator / edgeDenominator;
+    CVector separation = alongMove * move + offset - alongEdge * edge;
+    return separation.MagnitudeSqrInline();
+}
+
+// Face intersection first, then the distances to the three edges.
+// 0x4143c0
+bool TestSphereSweepTriangle_4143c0(const float* a, const float* b, const char* tri,
+                                  const char* plane, const char* verts) {
+    const CVector& start = *(const CVector*)a;
+    CVector move = *(const CVector*)b - start;
+    float radius = a[3];
+    const short* packedPlane = (const short*)plane;
+    CVector normal = {packedPlane[0] * 0.000244140625f, packedPlane[1] * 0.000244140625f,
+                      packedPlane[2] * 0.000244140625f};
+    float distance = DotProduct(normal, start) - packedPlane[3] * 0.0078125f;
+    CVector vertices[3];
+    const unsigned short* indices = (const unsigned short*)tri;
+    for (int i = 0; i < 3; ++i) {
+        const short* packed = (const short*)(verts + 6 * indices[i]);
+        vertices[i].x = packed[0] * 0.0078125f;
+        vertices[i].y = packed[1] * 0.0078125f;
+        vertices[i].z = packed[2] * 0.0078125f;
+    }
+
+    CVector point;
+    if (fabsf(distance) <= radius) {
+        point = start - distance * normal;
+    } else {
+        CVector closest = start - radius * normal;
+        float toPlane = DotProduct(vertices[0] - closest, normal);
+        if (toPlane > 0.0f)
+            return false;
+        float approach = DotProduct(move, normal);
+        if (toPlane <= approach)
+            return false;
+        point = (toPlane / approach) * move + closest;
+    }
+    if (PointInProjectedTriangle_413dc0(point, tri, normal, vertices))
+        return true;
+    const float lengthSq = move.MagnitudeSqrInline();
+    radius *= radius;
+    return SweepEdgeDistanceSq_4140e0(start, vertices[0], vertices[1], move, lengthSq) < radius
+        || SweepEdgeDistanceSq_4140e0(start, vertices[2], vertices[1], move, lengthSq) < radius
+        || SweepEdgeDistanceSq_4140e0(start, vertices[0], vertices[2], move, lengthSq) < radius;
+}
+
 // n nodes, all on the free list
 // 0x414800
 void CLinkList_414800::Init(int n) {
@@ -1095,7 +1410,25 @@ struct CSurfaceInfos_415 {
 };
 extern CSurfaceInfos_415 gSurfaceInfos_415;  // 0xc0c750
 bool ProcessLineSphere_4150(const float* line, const char* sphere, char* cp, float* minT); // 0x411500 (alias)
-bool TestLineSphere_415ae0(const float* line, const char* sphere); // 0x415ae0
+// 0x415ae0
+bool TestLineSphere_415ae0(const float* line, const char* sphere) {
+    const float* s = reinterpret_cast<const float*>(sphere);
+    float dx = line[4] - line[0], dy = line[5] - line[1], dz = line[6] - line[2];
+    float length = sqrtf(dx * dx + dy * dy + dz * dz);
+    float x = s[0] - line[0], y = s[1] - line[1], z = s[2] - line[2];
+    if (length < 0.000001f)
+        return s[3] * s[3] >= z * z + x * x + y * y;
+    float b = -2.0f * (z * dz + x * dx + y * dy);
+    float a = length * length;
+    float dot = line[2] * s[2] + line[0] * s[0] + line[1] * s[1];
+    float c = (s[2] * s[2] + s[1] * s[1] + s[0] * s[0] +
+               line[2] * line[2] + line[1] * line[1] + line[0] * line[0]) - (dot + dot) - s[3] * s[3];
+    float discriminant = b * b - a * 4.0f * c;
+    if (!(discriminant >= 0.0f))
+        return false;
+    float t = (-b - sqrtf(discriminant)) / (a + a);
+    return t >= 0.0f && t <= 1.0f;
+}
 bool TestLineBox_415(const float* line, const char* box);         // 0x411720 (alias: called)
 CVector* Func_5b3320_415(CVector* out, const CMatrix* m, const CVector* v); // 0x5b3320
 CVector* Func_5b3260_415(CVector* out, const CMatrix* m, const CVector* v); // 0x5b3260
@@ -1310,6 +1643,19 @@ bool ProcessVerticalLineStoredTri_4165f0(const float* pos, float z, CVector* out
     return false;
 }
 
+// 0x416ad0
+bool TestSphereSweepSphere_416ad0(const float* a, const float* b, const char* sphere) {
+    const CColSphere_4192& target = *(const CColSphere_4192*)sphere;
+    if ((unsigned char)TestSphereSphere_4107d0(a, &target.center.x))
+        return true;
+    if ((unsigned char)TestSphereSphere_4107d0(b, &target.center.x))
+        return true;
+    CColLineAlias_413 line(*(const CVector*)a, *(const CVector*)b);
+    CColSphere_4192 expanded = target;
+    expanded.radius += a[3];
+    return TestLineSphere_415ae0(&line.a.x, (const char*)&expanded) != 0;
+}
+
 // 0x417100
 void ColModelGetTrianglePlanes_417100(CColModel_41a* m) {
     if (m->data)
@@ -1364,6 +1710,13 @@ static void SetSurfaceA_417(char* cp, const char* s) {
 // distances, e.g. wheels) against B, then B's spheres against A's triangles and boxes (in A's space,
 // surfaces swapped back). Col points (0x2c each, up to 32) in world space; returns their number. With
 // split, hits of A spheres with piece <= 2 each get their own col point.
+// 0x417120
+void Func_417120(CUnk_40ff50* p0) {
+    if (p0->field_2c) {
+        ColDataFreePlanes_414ab0((CColData_414*)p0->field_2c);
+    }
+}
+
 // 0x417140
 int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char* points, char* linePoints, float* lineDists, bool split) {
     char* dA = *(char**)(cmA + 0x2c);
@@ -1724,8 +2077,6 @@ extern char* gColBufB_9dd144; // 0x9dd144
 struct CCamera_4189 { char Func_519690(CEntity* e); }; // 0x519690
 extern CCamera_4189 gCamera_4189;                      // 0xbfc448
 struct CEntityCol_4189 { char* GetColModel(); };       // 0x545010
-bool TestSphereSweepSphere_416ad0(const float* a, const float* b, const char* s);                // 0x416ad0
-bool TestSphereSweepTriangle_4143c0(const float* a, const float* b, const char* tri, const char* plane, const char* verts); // 0x4143c0
 bool TestLineBox_4189(const CColLineAlias_413* line, const float* box); // 0x411720 (alias: called)
 // a hit record in the sweep list (0x10 each): type (1 triangle, 2 sphere, 3 box), the entity (first record
 // of an entity only), triangle +8 (negative: back face), sphere +0xa, box +0xc
@@ -2087,6 +2438,15 @@ bool SphereSweep_4199c0(const float* sphere, const float* p, float* outT, float 
         gSweepRadius_bfc0a0 = s[3];
     }
     return hit;
+}
+
+// 0x419b10
+void CUnk_40ff50::Func_419b10(int a0) {
+    if (a0) {
+        field_12 |= 2048;
+    } else {
+        field_12 &= 63487;
+    }
 }
 
 // 0x899000 target: ??__Eg_9dd160@@YAXXZ

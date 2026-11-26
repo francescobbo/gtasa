@@ -4,3 +4,4 @@
 /ghidra/
 /build/
 __pycache__/
+/msvc-*/

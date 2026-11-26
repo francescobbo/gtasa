@@ -201,6 +201,13 @@ void CFxSystem::Stop() {
         m_prims[i]->Reset();
 }
 
+// 0x4b19f0
+void CFxSystem::PlayAndKill() {
+    Play();
+    if (!m_bp->field_1a)
+        m_killStatus = 1;
+}
+
 // 0x4b1a10
 void CFxSystem::Func_4b1a10() {
     m_time = 0.0f;
@@ -253,6 +260,12 @@ int CUnk_4b155f_2::Func_4b1cd0(CUnk_4b155f_2* p0) {
     field_44 = p0->field_4 + field_44;
     field_48 = p0->field_8 + field_48;
     return Func_8260c0(&field_10);
+}
+
+// 0x4b1d00
+void CFxSystem::SetConstTime(unsigned char on, float time) {
+    field_52 = on;
+    field_5c = (short)(time * 256.0);
 }
 
 // 0x4b1d40

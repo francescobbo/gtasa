@@ -19,7 +19,20 @@ struct CTransmission_70a230 {
     CTransmission_70a230();
     void InitGears();
     void CalcGear(float speed, unsigned char& gear);
+    float CalcDriveAcceleration(float* gas, unsigned char* gear, float* gearTimer, float* speed,
+                                float* shiftProgress, float* shiftDamping, unsigned char driveWheels,
+                                unsigned char driveMode);
 };
+class CUnk_70a21d { // placeholder: class unknown (row 0x70a21d)
+public:
+    int Func_70a910(short a0);
+    bool Func_70a950();
+    char pad_0[0x2fa];
+    short field_2fa[1]; // +0x2fa
+    char pad_2fc[0x6f0];
+    float field_9ec; // +0x9ec
+};
+
 // 0x70a220
 CTransmission_70a230::CTransmission_70a230() {}
 extern float* gGearCur_cb9210;  // 0xcb9210
@@ -69,6 +82,127 @@ void CTransmission_70a230::CalcGear(float speed, unsigned char& gear) {
     }
 }
 
+extern float gDriveAcceleration_cb9214; // 0xcb9214
+extern float gDriveSpeedMultiplier_cb9218; // 0xcb9218
+extern float gDriveSpeed_cb921c; // 0xcb921c
+extern float gDriveInAirProgress_94b9a8; // 0x94b9a8
+extern float gDriveDampingBlend_94b9ac; // 0x94b9ac
+extern float gDriveBoostSpeed_94b9b0; // 0x94b9b0
+extern float gDriveBoostPower_94b9b4; // 0x94b9b4
+extern float gDriveBoostShift_94b9b8; // 0x94b9b8
+extern float gDriveBoostDamping_94b9bc; // 0x94b9bc
+extern float gDriveSpeedLimitBand_94b9d4; // 0x94b9d4
+extern float gDriveTimeStep_70a; // 0xc0fd50
+
+// 0x70a3d0
+float CTransmission_70a230::CalcDriveAcceleration(float* gas, unsigned char* gear, float*, float* speed,
+        float* shiftProgress, float* shiftDamping, unsigned char driveWheels, unsigned char driveMode) {
+    char* self = (char*)this;
+    gDriveSpeed_cb921c = *speed;
+    while (TF(0x60) <= gDriveSpeed_cb921c && gDriveSpeed_cb921c <= TF(0x58)) {
+        TF(0x64) = gDriveSpeed_cb921c;
+        unsigned char current = *gear;
+        float* range = (float*)(self + current * 0xc);
+        if (gDriveSpeed_cb921c <= range[1]) {
+            if (range[2] <= gDriveSpeed_cb921c || current == 0 || (current == 1 && *gas >= 0.0f))
+                break;
+            --current;
+        } else if (current == 0) {
+            if (*gas <= 0.0f)
+                break;
+            current = 1;
+        } else
+            ++current;
+        *gear = current;
+        shiftProgress = shiftDamping = 0;
+        driveWheels = driveMode = 0;
+    }
+    if (!(TF(0x60) <= gDriveSpeed_cb921c && gDriveSpeed_cb921c <= TF(0x58)))
+        return 0.0f;
+
+    unsigned char gearCount = (unsigned char)self[0x4a];
+    float multiplier;
+    if (gearCount == 1)
+        multiplier = 1.0f;
+    else if (*gear == 0)
+        multiplier = 4.5f;
+    else {
+        float gearScale = (float)(1.0 - (*gear - 1.0) / (gearCount - 1.0));
+        unsigned handlingFlags = *(unsigned*)(self + 0x4c);
+        double base = handlingFlags & 1 ? 5.0 : (handlingFlags & 2 ? 4.0 : 3.0);
+        multiplier = (float)(base * gearScale * gearScale + 1.0);
+    }
+    float power = driveMode == 2 ? gDriveBoostPower_94b9b4 : 1.0f;
+    gDriveSpeedMultiplier_cb9218 = driveMode == 1 ? gDriveBoostSpeed_94b9b0 : 1.0f;
+    float speedMultiplier = gDriveSpeedMultiplier_cb9218;
+    gDriveAcceleration_cb9214 = (float)(gDriveTimeStep_70a *
+        ((speedMultiplier * TF(0x50) * power * multiplier) / 2.5) * *gas);
+
+    if (shiftProgress && shiftDamping) {
+        if (!driveWheels) {
+            float progress = *shiftProgress + fabsf(*gas) * gDriveInAirProgress_94b9a8 *
+                gDriveTimeStep_70a / TF(0x54);
+            *shiftProgress = progress > 1.0f ? 1.0f : progress;
+            *shiftDamping = 0.1f;
+        } else {
+            float progress;
+            float interval;
+            if (*gear <= 1) {
+                float step = (float)((TF(0x58) / gearCount) * 0.33329999446868896);
+                progress = *gear == 0 ? step - gDriveSpeed_cb921c : step + gDriveSpeed_cb921c;
+                interval = *gear == 0 ? step - TF(0x08) : step + TF(0x10);
+            } else {
+                float* range = (float*)(self + *gear * 0xc);
+                progress = gDriveSpeed_cb921c - range[2];
+                interval = range[1] - range[2];
+            }
+            float change = progress / interval - *shiftProgress;
+            if (driveMode == 1)
+                change *= gDriveBoostShift_94b9b8;
+            else if (driveMode == 2)
+                change *= gDriveBoostDamping_94b9bc;
+            float damping = 1.0f - TF(0x54) * change;
+            if (damping > 1.0f) damping = 1.0f;
+            if (damping < 0.1f) damping = 0.1f;
+            float blend = gDriveDampingBlend_94b9ac;
+            damping = (float)(blend * *shiftDamping + damping * (1.0 - blend));
+            gDriveAcceleration_cb9214 *= damping;
+            *shiftDamping = damping;
+            *shiftProgress = progress / interval;
+        }
+    }
+
+    float gearSpeed = TF(*gear * 0xc);
+    float limit = gearSpeed * speedMultiplier;
+    float excess = 0.0f;
+    if (gearSpeed < 0.0f && gDriveSpeed_cb921c < limit)
+        excess = limit - gDriveSpeed_cb921c;
+    else if (gearSpeed > 0.0f && gDriveSpeed_cb921c > limit)
+        excess = gDriveSpeed_cb921c - limit;
+    if (excess > 0.0f) {
+        float reduction = excess / gDriveSpeedLimitBand_94b9d4;
+        if (reduction > 1.0f)
+            reduction = 1.0f;
+        gDriveAcceleration_cb9214 = (float)((1.0 - reduction) * gDriveAcceleration_cb9214);
+    }
+    return gDriveAcceleration_cb9214;
+}
+
+struct CBikeAnimation_70a { void Destroy(); };
+// 0x70a910
+int CUnk_70a21d::Func_70a910(short a0) { return field_2fa[a0]; }
+
+// 0x70a950
+bool CUnk_70a21d::Func_70a950() {
+    if (field_9ec == -1000.0) {
+        return true;
+    }
+    return false;
+}
+
+// 0x70a990
+void CBikeAnimation_70a::Destroy() {}
+
 struct CVehicleColours_70a { void Func_70ab00(unsigned char a); void Func_70ab20(); }; // placeholder view of CVehicle
 // 0x70ab00
 void CVehicleColours_70a::Func_70ab00(unsigned char a) { *(int*)((char*)this + 0x574) = a * 0x1010101; }
@@ -81,4 +215,52 @@ void CVehicleColours_70a::Func_70ab20() {
     v[0x576] = v[0x570];
     v[0x577] = v[0x570];
 }
+
+extern float gVehicleLightingBlend_70ab; // 0x943ff0
+struct CVehicleLighting_70a { void UpdateFromWheels(); };
+
+// 0x70ab50
+void CVehicleLighting_70a::UpdateFromWheels() {
+    CPhysical* vehicle = (CPhysical*)this;
+    const unsigned char* wheels = (const unsigned char*)this + 0x574;
+    float blend = gVehicleLightingBlend_70ab;
+    double total = 0.0;
+    for (int i = 3; i >= 0; --i) {
+        double low = (wheels[i] & 0xf) * 0.5 / 15.0;
+        double high = (wheels[i] >> 4) * 0.5 / 15.0;
+        total += low * (1.0 - blend) + high * blend;
+    }
+    vehicle->field_12c = (float)(total * 0.25);
+}
 #undef TF
+
+extern char* gVehicleRwEngine_70ac; // 0xd23664
+extern char* gVehicleModelInfos_70ac[]; // 0xb12818
+void RestoreVehicleMaterials_70ac(void* clump); // 0x4d2780
+struct CAutomobileRendering_70ac {
+    void RestoreRemap(void* model); // 0x6d0b80
+};
+struct CVehicleRendering_70ac {
+    void RestoreAfterRender();
+    void RenderWithDirt();
+};
+
+// 0x70acd0
+void CVehicleRendering_70ac::RestoreAfterRender() {
+    typedef int (__cdecl *RenderStateSet)(int, int);
+    (*(RenderStateSet*)(gVehicleRwEngine_70ac + 0x20))(0x14, 2);
+    CVehicle* vehicle = (CVehicle*)this;
+    RestoreVehicleMaterials_70ac(vehicle->m_rwObject);
+    if (*(int*)((char*)vehicle + 0x590) == 0)
+        ((CAutomobileRendering_70ac*)vehicle)->RestoreRemap(gVehicleModelInfos_70ac[vehicle->m_modelIndex]);
+}
+
+void SetVehicleDirtLevel_5f1b40(void* model, int level); // 0x5f1b40
+
+// 0x70ad10
+void CVehicleRendering_70ac::RenderWithDirt() {
+    CVehicle* vehicle = (CVehicle*)this;
+    int level = (int)*(float*)((char*)vehicle + 0x4b0) & 0xf;
+    SetVehicleDirtLevel_5f1b40(gVehicleModelInfos_70ac[vehicle->m_modelIndex], level);
+    vehicle->CEntity::Vfunc18();
+}

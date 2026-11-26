@@ -130,12 +130,34 @@ void CUnk_4c12b0::Func_4c1b80(int a0) { field_30 = a0; }
 // 0x4c1ba0
 void CUnk_4c12b0::Func_4c1ba0(int a0, int a1, int a2) { field_20 = a0; field_24 = a1; field_28 = a2; }
 
+// 0x4c1bc0
+bool CEventHistory_4cd::HasEventOfType(int type) {
+    if (type == -1) {
+        if (!current && !stored)
+            return false;
+        return true;
+    }
+
+    bool found = false;
+    if (current && current->GetEventType() == type)
+        found = true;
+    if (stored && stored->GetEventType() == type)
+        return true;
+    return found;
+}
+
 // 0x4c1cf0
 int CUnk_4c12b0::Func_4c1cf0() {
     if (!field_8) {
         return field_4;
     }
     return field_8;
+}
+
+// 0x4c1d10
+int CEventHandler_4cd::GetCurrentEventType() {
+    CEvent* event = history.temp ? history.temp : history.current;
+    return event ? event->GetEventType() : -1;
 }
 
 // placeholders for the ped intelligence (ped +0x47c) and its task manager (+0x4)
@@ -286,6 +308,22 @@ queue:
         l->Func_624ea0(task);
 }
 
+bool Func_6399d0(CTask* task); // 0x6399d0
+
+// 0x4c2350
+void CEventHandler_4cd::Response_4c2350(CEvent* event, CTask*, CTask* simplest) {
+    if (!simplest || !Func_6399d0(simplest))
+        return;
+    CEventObjectCollision* collision = (CEventObjectCollision*)event;
+    int mode = collision->field_e;
+    if (mode == 1)
+        return;
+    CReferenced* object = collision->field_14;
+    collision->IsHeadOnFor(ped);
+    if (object)
+        field_24 = new CTaskComplexWalkRoundObject(mode, (int*)((char*)simplest + 0xc), (int)object);
+}
+
 // 0x4c4230
 void CEventHandler_4cd::Response_4c4230(CEvent* ev, CTask* active, CTask* simplest) {
     char* e = (char*)ev;
@@ -318,6 +356,20 @@ void CEventHandler_4cd::Response_4c42b0(CEvent* ev, CTask* active, CTask* simple
     } else
         return;
     field_24 = (CTask*)t;
+}
+
+// 0x4c4da0
+void CEventHandler_4cd::Response_4c4da0(CEvent* event, CTask*, CTask* simplest) {
+    CEventPotentialWalkIntoObject* collision = (CEventPotentialWalkIntoObject*)event;
+    CReferenced* object = collision->field_14;
+    if (!object || (*(unsigned*)(ped + 0x46c) & 0x100))
+        return;
+
+    int moveState = collision->moveState;
+    if (moveState == 1 || !simplest || !Func_6399d0(simplest))
+        return;
+
+    field_24 = new CTaskComplexWalkRoundObject(moveState, (int*)((char*)simplest + 0xc), (int)object);
 }
 
 // event types after which a temporary event (0x4c5770) is stored separately

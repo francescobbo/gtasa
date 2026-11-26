@@ -3,6 +3,7 @@
 #include "events/EventClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
+#include <new>
 extern int g_c0fd74; // 0xc0fd74
 
 class CUnk_4936b0 { // placeholder: class unknown (row 0x4936b0)
@@ -24,11 +25,37 @@ CTask* CTaskSimpleCower::Clone() { return new CTaskSimpleCower(); }
 // 0x493770
 CTask* CTaskSimpleScratchHead::Clone() { return new CTaskSimpleScratchHead(); }
 
+// 0x494210 target: ??_GCTaskSimpleScratchHead@@UAEPAXI@Z
+
 // 0x493830
 CTask* CTaskSimpleUseAtm::Clone() { return new CTaskSimpleUseAtm(); }
 
+// The typed constructor stays inline because the original Clone inlines it.
+// Script dispatch also calls this out-of-line entry.
+extern void* gLookAboutVtbl_8a3a08[]; // 0x8a3a08
+struct CLookAboutTask_4938 {
+    CLookAboutTask_4938* Construct(int time);
+    void ConstructTimedAnim(int group, int id, float blend, float delta, int time,
+                            short type, const char* name, char flags); // 0x63a2c0
+    void** vtable;
+};
+
+// 0x4938d0
+CLookAboutTask_4938* CLookAboutTask_4938::Construct(int time) {
+    ConstructTimedAnim(0, 9, 4.0f, -4.0f, time, 422, "LookAbout", 0);
+    vtable = gLookAboutVtbl_8a3a08;
+    return this;
+}
+
+// 0x493920
+int CTaskSimpleRunTimedAnim::GetTaskType() { return *(unsigned short*)((char*)this + 0x30); }
+
 // 0x493930
 CTask* CTaskSimpleLookAbout::Clone() { return new CTaskSimpleLookAbout(field_20); }
+typedef char CTaskSimpleLookAbout_size_check[sizeof(CTaskSimpleLookAbout) == 0x34 ? 1 : -1];
+
+// 0x4939b0
+bool CTaskSimpleLookAbout::Vfunc9(void*) { return false; }
 
 // 0x493af0
 int CEventLeaderEnteredCarAsDriver::GetEventType() { return 54; }
@@ -62,6 +89,19 @@ CTaskComplexWanderStandard::CTaskComplexWanderStandard(int a, char b, char c) : 
     *(short*)(p + 0x30) = 0;
     *(int*)(p + 0x34) = 0;
 }
+
+// 0x493e20
+CTask* CTaskComplexWanderStandard::Clone() {
+    void* storage = CTask::operator new(0x38);
+    if (!storage)
+        return 0;
+    const char* bytes = (const char*)this;
+    return ::new (storage) CTaskComplexWanderStandard(*(const int*)(bytes + 0xc),
+                                                      bytes[0x10], bytes[0x24] & 1);
+}
+
+// 0x493ec0
+int CTaskComplexWanderStandard::Vfunc11() { return 0; }
 
 // 0x493ed0 target: ??_GCTaskComplexWanderStandard@@UAEPAXI@Z
 
@@ -122,3 +162,69 @@ void CUnk_4936b0::Func_4941d0(int a0) { field_1c = a0; }
 
 // 0x4942e0
 CTask* CTaskSimpleHandsUp::Clone() { return new CTaskSimpleHandsUp(field_20); }
+
+// 0x494390 target: ??_GCTaskSimpleLookAbout@@UAEPAXI@Z
+
+#include "Placeable.h"
+extern void* gSayTaskVtbl_8a3a8c[]; // 0x8a3a8c
+
+struct CSayTask_493c {
+    CSayTask_493c* Construct(int context, int duration);
+    CSayTask_493c* Delete(unsigned char flags);
+    CTask* Clone();
+    bool Process(CPed* ped);
+    void ConstructBase(); // 0x639a10
+    void DestroyBase(); // 0x639a20
+    void** vtable;
+    CTask* parent;
+    int context;
+    int duration;
+    unsigned start;
+    int timeout;
+    bool started;
+    bool reset;
+};
+
+// 0x493c40
+CSayTask_493c* CSayTask_493c::Construct(int topic, int delay) {
+    ConstructBase();
+    context = topic;
+    vtable = gSayTaskVtbl_8a3a8c;
+    duration = delay;
+    start = 0;
+    timeout = 0;
+    started = reset = false;
+    return this;
+}
+
+// 0x493c80
+CTask* CSayTask_493c::Clone() {
+    CSayTask_493c* memory = (CSayTask_493c*)CTask::operator new(0x1c);
+    return memory ? (CTask*)memory->Construct(context, duration) : 0;
+}
+
+// 0x493d30
+bool CSayTask_493c::Process(CPed* ped) {
+    if (!started) {
+        start = (unsigned)g_c0fd74;
+        timeout = duration;
+        started = true;
+    }
+    ped->Func_60bd00((short)context, 0, 1.0f, 0, 0, 0);
+    if (!started)
+        return false;
+    if (reset) {
+        start = (unsigned)g_c0fd74;
+        reset = false;
+    }
+    return start + timeout <= (unsigned)g_c0fd74;
+}
+
+// 0x493da0
+CSayTask_493c* CSayTask_493c::Delete(unsigned char flags) {
+    vtable = gSayTaskVtbl_8a3a8c;
+    DestroyBase();
+    if (flags & 1)
+        CTask::operator delete(this);
+    return this;
+}

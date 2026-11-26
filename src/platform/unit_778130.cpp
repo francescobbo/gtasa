@@ -39,6 +39,16 @@ static void PrintCounter_7782d0(int* counters, int i, const char* fmt, int n, fl
     PrintString_738180(x, (float)y, g);
     counters[i]--;
 }
+class CUnk_778130 { // placeholder: class unknown (row 0x778130)
+public:
+    void Func_778580(char a0);
+    void Func_778590(int a0);
+    char pad_0[0x3c];
+    char field_3c; // +0x3c
+    char pad_3d[0x7];
+    int field_44; // +0x44
+};
+
 // debug overlay: "Trigger: n" / "Trap: n" while their counters run
 // 0x7782d0
 void Func_7782d0() {
@@ -64,6 +74,12 @@ void Func_7782d0() {
 }
 
 // Empty (called first by 0x54b8c0).
+// 0x778580
+void CUnk_778130::Func_778580(char a0) { field_3c = a0; }
+
+// 0x778590
+void CUnk_778130::Func_778590(int a0) { field_44 = a0; }
+
 // 0x7785f0
 void Func_7785f0() {}
 

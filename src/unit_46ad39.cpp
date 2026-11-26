@@ -1,6 +1,8 @@
 #include "RunningScript.h"
 #include "Vector.h"
 #include "Task.h"
+#include "StaticObjects.h"
+#include "tasks/TaskComplexClasses.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -86,7 +88,7 @@ struct CMenuMgr_46d {
 struct CScrObj_949960 {
     void Func_6cdba0(int a); // 0x6cdba0
 };
-struct CSprite2d_46d {
+struct CSprite2d_46d : CStatic_756970 {
     void Delete(); // 0x756980
 };
 struct CRGBA_46d {
@@ -182,11 +184,12 @@ struct CTaskDel_46ad { virtual void DeletingDtor(int flags); };
 char* GetPedsGroup_46ad(char* ped);                          // 0x6139f0 the ped's group (0 when none)
 int SetScriptedBrainTask_46ad(char* ped, void* task);       // 0x657c60
 int GetScriptedTaskSlot_46ad();                             // 0x624ec0
-struct CScriptedTasks_46ad {
+struct CScriptedTasks_46ad : CStatic_624cb0 {
     void AddBrainTask(char* ped, int command, void* task);  // 0x624dc0
     void AddGroupTask(char* ped, int command, void* task);  // 0x624e20
     void AddEventTask(char* ped, int command, void* ev);    // 0x624d10
 };
+typedef char CScriptedTasks_46ad_size_check[sizeof(CScriptedTasks_46ad) == 0x14 ? 1 : -1];
 extern CScriptedTasks_46ad gScriptedTasks_46ad[];           // 0xc98580 (0x14 each)
 struct CPedIsPlayer_46ad { char Func_5fb9a0(); };           // 0x5fb9a0
 struct CGroupIntel_46ad {
@@ -199,8 +202,8 @@ struct CEventScriptCommand_46ad {
     char pad[0x18];
 };
 struct CEventGroup_46ad { void* Add(void* e, int b); };     // 0x4b2b30
-struct CSequence_46ad { bool AddTask(void* t); };           // 0x6550a0
-extern CSequence_46ad gSequences_46ad[];                    // 0xca5108 (0x40 each)
+typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 ? 1 : -1];
+extern CTaskComplexSequence gSequences_46ad[];             // 0xca5108 (0x40 each)
 extern int gOpenSequence_46ad;                              // 0x946bb8
 struct CPedPool_46ad { char* objects; signed char* flags; };
 extern CPedPool_46ad* gPedPool_46ad;                        // 0xc018a8
@@ -210,7 +213,7 @@ static char* PedAt_46ad(int h) {
 // 0x46ad60
 void CRunningScript::Func_46ad60(int pedHandle, void* task, int command) {
     if (pedHandle == -1) {
-        gSequences_46ad[gOpenSequence_46ad].AddTask(task);
+        gSequences_46ad[gOpenSequence_46ad].AddTask((CTask*)task);
         return;
     }
     char* ped = PedAt_46ad(pedHandle);

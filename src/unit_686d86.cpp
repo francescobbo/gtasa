@@ -58,6 +58,28 @@ bool Func_686ed0() {
     return true;
 }
 
+// Chooses the gang-specific speech context while a gang ped stares at another gang ped or the player.
+// 0x686f40
+void StareAtPedSpeech_688(CPed* ped, CPed* target) {
+    if (ped->m_pedType < 7 || ped->m_pedType > 16)
+        return;
+    if ((target->m_pedType < 7 || target->m_pedType > 16) && !target->IsPlayer())
+        return;
+    if (target->m_pedType == 7) {
+        ped->Func_60bd00(1, 0, 1.0f, 0, 0, 0);
+    } else if (target->m_pedType == 8 || target->IsPlayer()) {
+        ped->Func_60bd00(4, 0, 1.0f, 0, 0, 0);
+    } else {
+        switch (target->m_pedType) {
+        case 10: ped->Func_60bd00(7, 0, 1.0f, 0, 0, 0); break;
+        case 11: ped->Func_60bd00(8, 0, 1.0f, 0, 0, 0); break;
+        case 12: ped->Func_60bd00(6, 0, 1.0f, 0, 0, 0); break;
+        case 13: ped->Func_60bd00(5, 0, 1.0f, 0, 0, 0); break;
+        case 14: ped->Func_60bd00(3, 0, 1.0f, 0, 0, 0); break;
+        }
+    }
+}
+
 class CPedGroup;
 struct CPedGroupV_687 { CPed* Func_616970(CPed* ped, float* dist); }; // 0x616970 the nearest member
 struct CPedP_687 { bool IsPlayer(); };                                 // 0x5fb9a0

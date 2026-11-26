@@ -1,6 +1,7 @@
 #include <math.h>
 #include "Pool.h"
 #include "Placeable.h"
+#include "PedGroup.h"
 #include "tasks/TaskComplexClasses.h"
 #include "events/EventClasses.h"
 #include <string.h>
@@ -127,7 +128,11 @@ void Func_43d0e0() {
 
 struct CUnk_512cae_43e { char Func_513440(int a); void Func_513450(int a); char Func_513460(int a); }; // 0x513440, 0x513450, 0x513460
 extern CUnk_512cae_43e g_93c998_43e; // 0x93c998
-struct CRecUpdate_43e { void Update(); char b[0x1c]; }; // 0x43e860 (the 0x1c records at 0x9e0ce0)
+struct CRecUpdate_43e {
+    void Update(); // 0x43e860
+    bool CanTalk(int checkGroup); // 0x43d240
+    char b[0x1c];
+};
 extern CRecUpdate_43e gRecs_43e[14]; // 0x9e0ce0
 struct CPed_43d;
 struct CPedConv_43d { // 0xca21e0
@@ -528,13 +533,170 @@ void UpdatePedToPlayerConversations_43d720() {
         gPedConv_ca21e0.Func_636020(player, 0xfa);
 }
 
+struct CConversationDraftNode_43d {
+    char name[8];
+    char yesName[8];
+    char noName[8];
+    int index;
+    short yes;
+    short no;
+    int speech;
+    int yesSpeech;
+    int noSpeech;
+};
+typedef char CConversationDraftNode_43d_size_check[sizeof(CConversationDraftNode_43d) == 0x2c ? 1 : -1];
+
+extern int gConversationDraftCount_43d; // 0x9e0cd8
+extern CPed_43d* gConversationDraftPed_43d; // 0x9e0cdc
+extern CConversationDraftNode_43d gConversationDraft_43d[]; // 0x9e0e68
+void StrUpper_43d(char* key); // 0x735d70
+
+// 0x43cde0
+void Func_43cde0_lb8(char* ped) {
+    gConversationDraftPed_43d = (CPed_43d*)ped;
+    ((CPed_43d*)ped)->RegisterReference(&gConversationDraftPed_43d);
+    gConversationDraftCount_43d = 0;
+    g_9e0cc2_43c = 1;
+}
+
+// 0x43ce10
+void Func_43ce10_9a4(const char* key, const char* yes, const char* no,
+                     int speech, int yesSpeech, int noSpeech) {
+    strncpy(gConversationDraft_43d[gConversationDraftCount_43d].name, key, 6);
+    StrUpper_43d(gConversationDraft_43d[gConversationDraftCount_43d].name);
+    CConversationDraftNode_43d& line = gConversationDraft_43d[gConversationDraftCount_43d];
+    line.speech = speech;
+    line.yesSpeech = yesSpeech;
+    line.noSpeech = noSpeech;
+    if (yes) {
+        strncpy(line.yesName, yes, 6);
+    } else {
+        line.yesName[0] = 0;
+        StrUpper_43d(line.yesName);
+    }
+    if (no) {
+        strncpy(gConversationDraft_43d[gConversationDraftCount_43d].noName, no, 6);
+        StrUpper_43d(gConversationDraft_43d[gConversationDraftCount_43d].noName);
+    } else {
+        gConversationDraft_43d[gConversationDraftCount_43d].noName[0] = 0;
+    }
+    ++gConversationDraftCount_43d;
+}
+
 // conversation nodes (0x9e1078, 0x18 each: text key +0, yes / no node +8 / +0xa, speech +0xc and of the
 // yes / no answers +0x10 / +0x14; a negative speech is a mission audio)
 struct CConvNode_43e { char name[8]; short yes, no; int speech, yesSpeech, noSpeech; };
 extern CConvNode_43e gConvNodes_9e1078[]; // 0x9e1078
+static CRecUpdate_43e* FindConversation_43d(CPed_43d* ped) {
+    for (int index = 0; index < 14; ++index) {
+        if (*(CPed_43d**)(gRecs_43e[index].b + 8) == ped)
+            return &gRecs_43e[index];
+    }
+    return 0;
+}
+
+// 0x43d030
+void Func_43d030_89c(char* ped, int enabled) {
+    FindConversation_43d((CPed_43d*)ped)->b[0x18] = (char)enabled; // sic: requires a registered ped
+}
+
+extern unsigned gTimeInMs_43e; // 0xc0fd74
+
+// 0x43d240
+bool CRecUpdate_43e::CanTalk(int checkGroup) {
+    CPed_43d* partner = *(CPed_43d**)(b + 8);
+    CPed* partnerPed = (CPed*)partner;
+    const CVector& partnerPos = partnerPed->m_matrix ? partnerPed->m_matrix->pos
+        : *(CVector*)&partnerPed->m_placement;
+    CVector playerPos;
+    FindPlayerCoors_43d(&playerPos, -1);
+    float x = playerPos.x - partnerPos.x;
+    float y = playerPos.y - partnerPos.y;
+    float z = playerPos.z - partnerPos.z;
+    float distance = (float)sqrt((double)(y * y + x * x + z * z));
+    if (distance > 4.0f)
+        return false;
+
+    CPed* player = (CPed*)FindPlayerPed_43d(-1);
+    const CVector& a = partnerPed->m_matrix->up;
+    const CVector& p = player->m_matrix->up;
+    if (p.y * a.y + p.x * a.x + p.z * a.z > 0.0f)
+        return false;
+    float vx = player->m_moveSpeed[0];
+    float vy = player->m_moveSpeed[1];
+    if ((float)sqrt((double)(vx * vx + vy * vy)) > 0.01f)
+        return false;
+
+    if (*(CPed**)((char*)partner + 0x764) == player
+        && gTimeInMs_43e < *(unsigned*)((char*)partner + 0x768) + 6000)
+        return false;
+    if ((char)checkGroup) {
+        int group = *(int*)(player->m_playerData + 0x38);
+        if (gPedGroups[group].membership.CountFollowers() > 0)
+            return false;
+    }
+    return ((CPed_43d*)player)->CanTalkToPlayer((char)checkGroup)
+        && partner->CanTalkToPlayer((char)checkGroup);
+}
+
+// 0x43d3e0
+void Func_43d3e0_lb8(int silent) {
+    for (int i = 0; i < gConversationDraftCount_43d; ++i) {
+        CConversationDraftNode_43d& line = gConversationDraft_43d[i];
+        line.yes = line.no = -1;
+        for (int j = 0; j < gConversationDraftCount_43d; ++j) {
+            if (strcmp(line.yesName, gConversationDraft_43d[j].name) == 0)
+                line.yes = (short)j;
+            if (strcmp(line.noName, gConversationDraft_43d[j].name) == 0)
+                line.no = (short)j;
+        }
+    }
+
+    CRecUpdate_43e* conversation = FindConversation_43d(0);
+    for (int i = 0; i < gConversationDraftCount_43d; ++i) {
+        int index = 0;
+        for (int j = 0; j < 50; ++j) {
+            if (gConvNodes_9e1078[j].name[0] == 0) {
+                gConvNodes_9e1078[j].name[0] = 'X';
+                gConvNodes_9e1078[j].name[1] = 0;
+                index = j;
+                break;
+            }
+        }
+        gConversationDraft_43d[i].index = index;
+    }
+    for (int i = 0; i < gConversationDraftCount_43d; ++i) {
+        const CConversationDraftNode_43d& line = gConversationDraft_43d[i];
+        CConvNode_43e& node = gConvNodes_9e1078[line.index];
+        strcpy(node.name, line.name);
+        node.yes = line.yes < 0 ? -1 : (short)gConversationDraft_43d[line.yes].index;
+        node.no = line.no < 0 ? -1 : (short)gConversationDraft_43d[line.no].index;
+        node.speech = line.speech;
+        node.yesSpeech = line.yesSpeech;
+        node.noSpeech = line.noSpeech;
+    }
+
+    char* record = conversation->b;
+    *(int*)(record + 0) = gConversationDraft_43d[0].index;
+    *(int*)(record + 4) = gConversationDraft_43d[0].index;
+    CPed_43d*& ped = *(CPed_43d**)(record + 8);
+    ped = gConversationDraftPed_43d;
+    ped->RegisterReference(&ped);
+    *(unsigned*)(record + 0xc) = gTimeInMs_43e;
+    *(int*)(record + 0x10) = 0;
+    record[0x18] = 1;
+    record[0x19] = (char)silent;
+    *(int*)(record + 0x14) = 0;
+    gConversationDraftCount_43d = 0;
+    g_9e0cc2_43c = 0;
+}
+
+// 0x43d6d0
+char Func_43d6d0_89b(char* ped, int checkGroup) {
+    return FindConversation_43d((CPed_43d*)ped)->CanTalk(checkGroup);
+}
+
 extern char     gTextBuf_43e[];           // 0xbfe9b0
-extern unsigned gTimeInMs_43e;            // 0xc0fd74
-bool  Func_43d240_43e(int a);             // 0x43d240
 void  ClearSmallMessages_43e();           // 0x6cb870
 void  PrintMessage_43e(const unsigned short* t, int time, int a, int b); // 0x6ccbd0
 void  PrintMessageNow_43e(const unsigned short* t, int time, int a, int b); // 0x6ccaa0
@@ -550,7 +712,7 @@ void CRecUpdate_43e::Update() {
     unsigned& t = *(unsigned*)(r + 0xc);
     unsigned& last = *(unsigned*)(r + 0x10);
     int& status = *(int*)(r + 0x14);
-    if (!ped || !r[0x18] || !Func_43d240_43e(0)) {
+    if (!ped || !r[0x18] || !CanTalk(0)) {
         status = 0;
         return;
     }

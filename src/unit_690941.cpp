@@ -37,6 +37,22 @@ public:
 // 0x690950
 CUnk_690941* CUnk_690941::Func_690950(CUnk_690941* p0) { field_0 = p0->field_0; field_4 = p0->field_4; return this; }
 
+#include "Vector.h"
+// a path node: position in 1/8 units at +0x8 (3 shorts)
+struct CPathNode_690 {
+    CVector GetPosition(); // 0x690970
+    char pad_0[0x8];
+    short pos[3]; // +0x8
+};
+// 0x690970
+CVector CPathNode_690::GetPosition() {
+    CVector r;
+    r.x = pos[0] * 0.125;
+    r.y = pos[1] * 0.125;
+    r.z = pos[2] * 0.125;
+    return r;
+}
+
 // 0x690a80
 bool CUnk_690941::Func_690a80(int a0) { return Func_690a00(a0) == 0; }
 

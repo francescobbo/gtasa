@@ -356,6 +356,14 @@ void CObject::Vfunc20(int a0) {
     }
 }
 
+// 0x569410
+void CVehicle::Vfunc20(int) {
+    if (!(field_40 & 0x20000000))
+        Func_73f080();
+    Func_762be0();
+    Func_762b10();
+}
+
 // lighting for e at its position (fixed 0.18 when +0x40 bit 29)
 // 0x569f30
 bool Func_569f30(CEntity* e) {
@@ -377,6 +385,12 @@ bool Func_569f30(CEntity* e) {
 
 // 0x56a000
 bool CPed::Vfunc19() {
+    Func_762b20();
+    return Func_569f30(this);
+}
+
+// 0x56a020
+bool CVehicle::Vfunc19() {
     Func_762b20();
     return Func_569f30(this);
 }
@@ -458,7 +472,7 @@ extern CRenderNode_569* gRenderListA_d14128;  // 0xd14128 (head; sentinel 0xd141
 extern CRenderNode_569 gRenderListAEnd_d1412c; // 0xd1412c
 extern CRenderNode_569* gRenderListB_d14180;  // 0xd14180 (head; sentinel 0xd14184)
 extern CRenderNode_569 gRenderListBEnd_d14184; // 0xd14184
-void Func_767260();                      // 0x767260 (a render callback, compared by address)
+void Func_767260(CEntity* e, float dist); // 0x767260 (a render callback, compared by address)
 void Func_6f9070();                      // 0x6f9070
 void Func_747730();                      // 0x747730
 void RequestModel_5697(int model, int flags); // 0x408b00
@@ -2080,6 +2094,7 @@ struct CSurfaceEntry_c0c750 {
 struct CSurfaceInfos_c0c750 {
     void LoadAdhesionTable();                // 0x573f40
     int  GetSurfaceIdFromName(const char* name); // 0x574070
+    float Func_576d90(int surface);
     void LoadSurfaceInfos();                 // 0x577330
     void LoadSurfaceAudioInfos();            // 0x577a90
     void Func_577bb0();                      // 0x577bb0: loads all three
@@ -2554,6 +2569,190 @@ void Func_572f40(unsigned short stat, float v) {
     CheckStatMessages_56fed0();
 }
 
+extern unsigned gExerciseTime_573;           // 0xc0c724
+extern unsigned gRunStatTime_573;            // 0xc0c728
+extern unsigned gLungStatTime_573;           // 0xc0c734
+extern unsigned char gExerciseMessage_573;  // 0xc0c748
+extern float gRunExerciseRate_573;           // 0xc0c1b4
+extern float gRunStatInterval_573;           // 0xc0c1c8
+extern float gExerciseInterval_573;          // 0xc0c1e0
+extern float gLungStatInterval_573;          // 0xc0c1ec
+extern float gRunStatAmount_573;             // 0xc0c144
+extern float gExerciseMuscleGain_573;       // 0xc0c15c
+extern float gLungStatAmount_573;            // 0xc0c164
+extern float gExerciseFatLoss_573;           // 0xc0c194
+extern float gExerciseMuscleLoss_573;        // 0xc0c198
+extern float gExerciseTimeStep_573;          // 0xc0fd50
+
+static unsigned ExerciseFrameMilliseconds_573() {
+    return (unsigned)(__int64)(gExerciseTimeStep_573 / 50.0 * 1000.0);
+}
+
+// 0x572fb0
+void UpdateExerciseStats_573(int rate) {
+    if (gExerciseTime_573 <= gExerciseInterval_573 * 1000.0) {
+        gExerciseTime_573 += ExerciseFrameMilliseconds_573() * rate / 10;
+    } else {
+        gExerciseTime_573 = 0;
+        if (gStats_c0c5a8_570[0x15] <= 0.0f) {
+            Func_570810(0x17, gExerciseMuscleLoss_573);
+            gExerciseMessage_573 = 3;
+            DisplayStatUpdate_572370(0, 0x17, gExerciseMuscleLoss_573);
+        } else {
+            Func_570810(0x15, gExerciseFatLoss_573);
+            IncrementStat_572cd0(0x17, gExerciseMuscleGain_573);
+            if (gExerciseMessage_573 == 1) {
+                gExerciseMessage_573 = 2;
+                DisplayStatUpdate_572370(1, 0x17, gExerciseMuscleGain_573);
+            } else {
+                gExerciseMessage_573 = 1;
+                DisplayStatUpdate_572370(0, 0x15, gExerciseFatLoss_573);
+            }
+        }
+    }
+    if (gLungStatTime_573 <= gLungStatInterval_573 * 1000.0) {
+        gLungStatTime_573 += ExerciseFrameMilliseconds_573();
+    } else {
+        IncrementStat_572cd0(0x18, gLungStatAmount_573);
+        DisplayStatUpdate_572370(1, 0x18, gLungStatAmount_573);
+        gLungStatTime_573 = 0;
+    }
+}
+
+// 0x5732c0
+void UpdateRunningStats_627() {
+    UpdateExerciseStats_573((int)(__int64)gRunExerciseRate_573);
+    if (gRunStatInterval_573 * 1000.0 < gRunStatTime_573) {
+        gRunStatTime_573 = 0;
+        IncrementStat_572cd0(0x16, gRunStatAmount_573);
+        DisplayStatUpdate_572370(1, 0x16, gRunStatAmount_573);
+    } else {
+        gRunStatTime_573 += ExerciseFrameMilliseconds_573();
+    }
+}
+
+extern unsigned gCyclingRunTime_c0c704;        // 0xc0c704
+extern unsigned gCyclingStatTime_c0c708;       // 0xc0c708
+extern float gCyclingExerciseRate_c0c1a0;      // 0xc0c1a0
+extern float gCyclingSprintExerciseRate_c0c1a4; // 0xc0c1a4
+extern float gCyclingRunInterval_c0c1bc;       // 0xc0c1bc
+extern float gCyclingStatInterval_c0c1d4;      // 0xc0c1d4
+extern float gCyclingStatAmount_c0c150;        // 0xc0c150
+extern float gExerciseTimeStep_573;            // 0xc0fd50
+
+// the rider's stats per frame: pedalling (gas) or sprinting counts as exercise and towards stat 0x16
+// (as running does, 0x5732c0); moving fast enough towards stat 0xe6 (cycling skill)
+// 0x573390
+void UpdateCyclingStats_573(bool sprinting, CVehicle* vehicle) {
+    char* v = (char*)vehicle;
+    float pedal = fabsf(*(float*)(v + 0x49c));
+    bool exercise = true;
+    float rate;
+    if (pedal > 0.0f)
+        rate = sprinting ? gCyclingSprintExerciseRate_c0c1a4 : gCyclingExerciseRate_c0c1a0;
+    else if (sprinting)
+        rate = gCyclingSprintExerciseRate_c0c1a4;
+    else
+        exercise = false;
+    if (exercise) {
+        UpdateExerciseStats_573((int)(__int64)rate);
+        if (gCyclingRunTime_c0c704 <= gCyclingRunInterval_c0c1bc * 1000.0) {
+            gCyclingRunTime_c0c704 += ExerciseFrameMilliseconds_573();
+        } else {
+            gCyclingRunTime_c0c704 = 0;
+            IncrementStat_572cd0(0x16, gStatReactions_c0c138[0]);
+            DisplayStatUpdate_572370(1, 0x16, gStatReactions_c0c138[0]);
+        }
+    }
+    if (gCyclingStatInterval_c0c1d4 * 1000.0 < gCyclingStatTime_c0c708) {
+        gCyclingStatTime_c0c708 = 0;
+        IncrementStat_572cd0(0xe6, gCyclingStatAmount_c0c150);
+        DisplayStatUpdate_572370(1, 0xe6, gCyclingStatAmount_c0c150);
+        return;
+    }
+    CVector& speed = *(CVector*)vehicle->m_moveSpeed;
+    float scale;
+    if (*(unsigned char*)(v + 0x804) < 2 && speed.MagnitudeSqrInline() > 0.0025f)
+        scale = 3.0f;
+    else if (speed.MagnitudeSqrInline() > 0.04f)
+        scale = sprinting ? 1.5f : 1.0f;
+    else
+        return;
+    float elapsed = (float)ceil((float)((float)ExerciseFrameMilliseconds_573() * scale));
+    gCyclingStatTime_c0c708 += (unsigned)(__int64)elapsed;
+}
+
+extern unsigned gDrivingStatTime_c0c714; // 0xc0c714
+extern float gDrivingStatInterval_c0c1cc; // 0xc0c1cc
+extern float gDrivingStatAmount_c0c148; // 0xc0c148
+extern unsigned gFlyingStatTime_c0c718; // 0xc0c718
+extern float gFlyingStatInterval_c0c1d0; // 0xc0c1d0
+extern float gFlyingStatAmount_c0c14c; // 0xc0c14c
+extern unsigned gBikeStatTime_c0c720; // 0xc0c720
+extern float gBikeStatInterval_c0c1d8; // 0xc0c1d8
+extern float gBikeStatAmount_c0c154; // 0xc0c154
+unsigned DrivingStatFrameTime_573(); // 0x41cbe0
+void IncrementStat_562(unsigned short stat, float v); // 0x572cd0
+
+// 0x5737b0
+void UpdateDrivingStat_562(CVehicle* vehicle) {
+    unsigned elapsed = gDrivingStatTime_c0c714;
+    if (gDrivingStatInterval_c0c1cc * 1000.0 < elapsed) {
+        gDrivingStatTime_c0c714 = 0;
+        IncrementStat_562(0xa0, gDrivingStatAmount_c0c148);
+        DisplayStatUpdate_572370(1, 0xa0, gDrivingStatAmount_c0c148);
+        return;
+    }
+
+    char* v = (char*)vehicle;
+    float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
+    if ((double)0.8f < speed || (*(int*)(v + 0x590) == 0 && v[0x960] == 0)) {
+        unsigned ms = (unsigned)(gTimeStep_56d / 50.0 * 1000.0);
+        gDrivingStatTime_c0c714 = (unsigned)(elapsed + ms * 1.5);
+    } else if ((double)0.2f < speed) {
+        gDrivingStatTime_c0c714 = (unsigned)(elapsed + DrivingStatFrameTime_573() * 0.5);
+    }
+}
+
+// 0x573960
+void UpdateFlyingStat_562(CVehicle* vehicle) {
+    char* v = (char*)vehicle;
+    if (*(int*)(v + 0x590) != 0)
+        return;
+    unsigned elapsed = gFlyingStatTime_c0c718;
+    if (gFlyingStatInterval_c0c1d0 * 1000.0 < elapsed) {
+        gFlyingStatTime_c0c718 = 0;
+        IncrementStat_562(0xdf, gFlyingStatAmount_c0c14c);
+        DisplayStatUpdate_572370(1, 0xdf, gFlyingStatAmount_c0c14c);
+    } else if (!v[0x960]) {
+        float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
+        if (1.3f < speed || vehicle->m_matrix->at.z < 0.0f)
+            gFlyingStatTime_c0c718 = (unsigned)(elapsed + DrivingStatFrameTime_573() * 1.5);
+        else if (0.5f < speed)
+            gFlyingStatTime_c0c718 = (unsigned)(elapsed + DrivingStatFrameTime_573() * 0.5);
+    }
+}
+
+// 0x573b00
+void UpdateBikeStat_562(CVehicle* vehicle) {
+    unsigned elapsed = gBikeStatTime_c0c720;
+    if (gBikeStatInterval_c0c1d8 * 1000.0 < elapsed) {
+        gBikeStatTime_c0c720 = 0;
+        IncrementStat_562(0xe5, gBikeStatAmount_c0c154);
+        DisplayStatUpdate_572370(1, 0xe5, gBikeStatAmount_c0c154);
+        return;
+    }
+
+    float speed = (float)sqrt(((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline());
+    unsigned char* v = (unsigned char*)vehicle;
+    if (0.2f < speed || (v[0x804] < 3 && 0.1f < speed)) {
+        unsigned ms = (unsigned)(gTimeStep_56d / 50.0 * 1000.0);
+        gBikeStatTime_c0c720 = (unsigned)(elapsed + ms * 1.5);
+    } else if ((double)0.2f < speed) {
+        gBikeStatTime_c0c720 = (unsigned)(elapsed + DrivingStatFrameTime_573() * 0.5);
+    }
+}
+
 // 0x573f40
 void CSurfaceInfos_c0c750::LoadAdhesionTable() {
     char name[0x100];
@@ -2775,6 +2974,14 @@ int CSurfaceInfos_c0c750::GetSurfaceIdFromName(const char* name) {
 // 0x576d40
 int CUnk_56061a::Func_576d40(int a0) { return field_94[a0 + a0 * 2] & 7; }
 
+extern float gWetRoads_d0d058_730; // 0xd0d058
+
+// 0x576d90
+float CSurfaceInfos_c0c750::Func_576d90(int surface) {
+    float wetGrip = (float)((signed char)entries[surface].wetGrip / 100.0);
+    return (float)(wetGrip * gWetRoads_d0d058_730 + 1.0);
+}
+
 // 0x576dd0
 int CUnk_56061a::Func_576dd0(int a0) { return (unsigned)field_94[a0 + a0 * 2] >> 3 & 3; }
 
@@ -2844,6 +3051,9 @@ int CUnk_56061a::Func_577070(int a0) { return (unsigned)field_94[a0 + a0 * 2] >>
 // 0x577090
 int CUnk_56061a::Func_577090(int a0) { return field_98[a0 + a0 * 2] & 1; }
 
+// 0x5770b0
+int CUnk_56061a::Func_5770b0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 1 & 1; }
+
 // 0x5770d0
 int CUnk_56061a::Func_5770d0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 2 & 1; }
 
@@ -2885,6 +3095,9 @@ int CUnk_56061a::Func_577250(int a0) { return (unsigned)field_98[a0 + a0 * 2] >>
 
 // 0x577270
 int CUnk_56061a::Func_577270(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 15 & 1; }
+
+// 0x577290
+int CUnk_56061a::Func_577290(int a0) { return (unsigned short)(field_98[a0 + a0 * 2] >> 16) & 1; }
 
 // 0x5772b0
 int CUnk_56061a::Func_5772b0(int a0) { return (unsigned)field_98[a0 + a0 * 2] >> 17 & 1; }

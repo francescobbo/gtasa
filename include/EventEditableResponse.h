@@ -17,7 +17,7 @@ public:
     void Func_4bd620(void* group);       // 0x4bd620 the group's response
     bool Func_4b3c90();                  // 0x4b3c90 field_e != 200 (a response was set)
     bool Func_4c0d40(void* ped);         // 0x4c0d40 a copy queued for the ped's group (0x4c0c00)
-    void Func_4ba6b0(void* ped);         // 0x4ba6b0 (from CEventGroup::Add 0x4b2b30)
+    bool Func_4ba6b0(void* ped);         // 0x4ba6b0 (from CEventGroup::Add 0x4b2b30)
     void Func_4b3db0(void* ped);         // 0x4b3db0 (from CEventGroup::Add 0x4b2b30)
 
     bool  field_c;  // +0xc, 1 in ctor

@@ -15,4 +15,22 @@ CTaskSimpleLand::~CTaskSimpleLand() {
     }
 }
 
+// an urgent abort (2): the land anim blends out fast (-1000), flag 4 (+0x2e), its callbacks are removed;
+// the ped's flag 0x400 (+0x46c) is cleared
+// 0x6a46b0
+bool CTaskSimpleLand::Vfunc6(void* ped, int priority, void* event) {
+    if (priority == 2) {
+        if (field_8) {
+            field_8->field_1c = -1000.0f;
+            *(unsigned short*)((char*)field_8 + 0x2e) |= 4;
+            field_8->Func_4d8e10((int)Func_4db9e0, 0);
+            field_8->Func_4d8df0((int)Func_4db9e0, 0);
+            field_8 = 0;
+        }
+        *(unsigned*)((char*)ped + 0x46c) &= ~0x400u;
+        return true;
+    }
+    return false;
+}
+
 // 0x6a9010 target: ??_GCTaskSimpleLand@@UAEPAXI@Z

@@ -6,6 +6,21 @@
 class CUnk_4e20f2;
 extern CUnk_4e20f2 g_bd6f60; // 0xbd6f60
 
+class CUnk_4f321f_3_e90x20 { // placeholder: struct array element, size 0x20
+public:
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    char pad_10[0x10];
+};
+
+class CUnk_4f321f_2_ea4x20 { // placeholder: struct array element, size 0x20
+public:
+    int field_0; // +0x0
+    char pad_4[0x1c];
+};
+
 class CUnk_4f321f { // placeholder: class unknown (row 0x4f321f)
 public:
     char Func_4f38d0();
@@ -95,6 +110,35 @@ public:
 // ---- merged from the exe bring-up (build/exe/pending) ----
 class CClass_bd6f60 { public: void Func_4e3990(char a, float b); }; // 0x4e3990
 extern CClass_bd6f60 gObj_bd6f60; // 0xbd6f60
+
+class CUnk_4f321f_2 { // placeholder: class unknown (row 0x4f321f)
+public:
+    int Func_4f7980(unsigned char a0);
+    char pad_0[0xa4];
+    CUnk_4f321f_2_ea4x20 field_a4[1]; // +0xa4
+};
+
+class CUnk_4f321f_3 { // placeholder: class unknown (row 0x4f321f)
+public:
+    int Func_4f7a20(unsigned char a0, CUnk_4f321f_3* p1);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    char pad_c[0x84];
+    CUnk_4f321f_3_e90x20 field_90[1]; // +0x90
+};
+
+// 0x4f7980
+int CUnk_4f321f_2::Func_4f7980(unsigned char a0) { return field_a4[a0].field_0; }
+
+// 0x4f7a20
+int CUnk_4f321f_3::Func_4f7a20(unsigned char a0, CUnk_4f321f_3* p1) {
+    field_90[a0].field_0 = p1->field_0;
+    field_90[a0].field_4 = p1->field_4;
+    field_90[a0].field_8 = p1->field_8;
+    field_90[a0].field_c = 0;
+    return (a0 << 5) + (int)this;
+}
 
 // 0x93b9e0 (layout from this function only).
 class CClass_93b9e0 {
@@ -2045,6 +2089,8 @@ extern float g_93b9d0; // 0x93b9d0
 float g_bf226c = g_93b9d0 * 10.0; // 0xbf226c
 
 #include "StaticObjects.h"
+class CUnk_4f321f_2_ea4x20;
+class CUnk_4f321f_3_e90x20;
 // the object is not identifiable: its dtor is empty
 // 0x89a170 target: ??__EgStatic_89a170@@YAXXZ
 // 0x89d5a0 target: ??__FgStatic_89a170@@YAXXZ

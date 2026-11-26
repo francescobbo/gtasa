@@ -2,9 +2,38 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Referenced.h"
+#include "Placeable.h"
+#include "Matrix.h"
 
+// 0x66aab0
+CTaskSimpleCarAlign::CTaskSimpleCarAlign(CReferenced* veh, CVector* doorPos, int door, int a) {
+    char* t = (char*)this;
+    t[8] = 0;
+    *(int*)(t + 0xc) = 0;
+    *(CReferenced**)(t + 0x10) = veh;
+    *(CVector*)(t + 0x14) = *doorPos;
+    *(int*)(t + 0x20) = door;
+    *(int*)(t + 0x24) = a;
+    if (veh)
+        veh->AddReference((CReferenced**)(t + 0x10));
+}
+
+struct CAnimAssoc_66a { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
+void AssocDeleteCB_66a(void* assoc, void* data); // 0x4db9e0
 // 0x66ab40
 int CTaskSimpleCarAlign::GetTaskType() { return 801; }
+
+// drops the vehicle reference; a running anim (+0xc) gets the delete callback
+// 0x66ab50
+CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
+    char* t = (char*)this;
+    CReferenced*& veh = *(CReferenced**)(t + 0x10);
+    if (veh)
+        veh->RemoveReference(&veh);
+    if (*(void**)(t + 0xc))
+        (*(CAnimAssoc_66a**)(t + 0xc))->SetFinishCallback(AssocDeleteCB_66a, 0);
+}
 
 // 0x66abc0
 bool CTaskSimpleCarAlign::Vfunc6(void* p0, int a1, void* p2) {
@@ -16,3 +45,55 @@ bool CTaskSimpleCarAlign::Vfunc6(void* p0, int a1, void* p2) {
     }
     return false;
 }
+
+struct CLineUp_66a { void Func_677940(CPed* ped, CReferenced* veh, void* assoc); }; // 0x677940 (unwritten) lines the ped up with the vehicle
+CVector Func_674f20_66a(CVehicle* veh, int door); // 0x674f20 the door's world position
+// the line-up helper (+0x24) moves the ped with the vehicle; the door position is computed and unused (sic)
+// 0x66abf0
+bool CTaskSimpleCarAlign::Vfunc8(void* p) {
+    char* t = (char*)this;
+    Func_674f20_66a(*(CVehicle**)(t + 0x10), *(int*)(t + 0x20));
+    (*(CLineUp_66a**)(t + 0x24))->Func_677940((CPed*)p, *(CReferenced**)(t + 0x10), *(void**)(t + 0xc));
+    return true;
+}
+
+struct CPlaceableFwd_66a { CVector* GetForward(CVector* out); }; // 0x41dbf0
+float GetRadianAngleBetweenPoints_66a(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitRadianAngle_66a(float a); // 0x54ca40
+// automobiles only: a ped facing slightly (0 < dot < 0.1) along the door's outward side (right, negated
+// for doors 10 / 11) turns to its forward minus twice that component (z not reflected, sic); the angle
+// becomes the current and the target heading (+0x55c, +0x558)
+// 0x66ac30
+void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
+    char* t = (char*)this;
+    char* veh = *(char**)(t + 0x10);
+    if (!veh || *(int*)(veh + 0x590) != 0)
+        return;
+    int door = *(int*)(t + 0x20);
+    bool flip = door == 10 || door == 0xb;
+    CVector r = (*(CMatrix**)(veh + 0x14))->right;
+    if (flip) {
+        r.x = (float)(r.x * -1.0);
+        r.y = (float)(r.y * -1.0);
+        r.z = (float)(r.z * -1.0);
+    }
+    CVector f;
+    CVector* fw = ((CPlaceableFwd_66a*)ped)->GetForward(&f);
+    float d = fw->y * r.y + fw->x * r.x + fw->z * r.z;
+    if (!(d > 0.0f) || !(d < 0.1))
+        return;
+    fw = ((CPlaceableFwd_66a*)ped)->GetForward(&f);
+    d = fw->y * r.y + fw->x * r.x + fw->z * r.z;
+    CVector v;
+    v.x = d * r.x;
+    v.y = d * r.y;
+    CVector g;
+    fw = ((CPlaceableFwd_66a*)ped)->GetForward(&g);
+    float nx = fw->x - v.x, ny = fw->y - v.y;
+    float a = LimitRadianAngle_66a(GetRadianAngleBetweenPoints_66a(nx - v.x, ny - v.y, 0.0f, 0.0f));
+    *(float*)((char*)ped + 0x55c) = a;
+    *(float*)((char*)ped + 0x558) = a;
+}
+
+// emitted with the vtable (outside the row)
+// 0x670280 target: ??_GCTaskSimpleCarAlign@@UAEPAXI@Z

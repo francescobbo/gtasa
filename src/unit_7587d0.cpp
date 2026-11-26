@@ -733,6 +733,24 @@ void ForceWeatherNow_75cb50(short t) {
 // 0x75cb70
 void Func_75cb70() { g_d0d068 = -1; }
 
+extern signed char gWeatherCycle0_94d570[0x40]; // 0x94d570 (region 0 and any other)
+extern signed char gWeatherCycle1_94d5b0[0x40]; // 0x94d5b0
+extern signed char gWeatherCycle2_94d5f0[0x40]; // 0x94d5f0
+extern signed char gWeatherCycle3_94d630[0x40]; // 0x94d630
+extern signed char gWeatherCycle4_94d670[0x40]; // 0x94d670
+// the weather cycle of the current region (0xd0d064)
+// 0x75cb80
+signed char* Func_75cb80() {
+    switch (g_d0d064) {
+    case 0: return gWeatherCycle0_94d570;
+    case 1: return gWeatherCycle1_94d5b0;
+    case 2: return gWeatherCycle2_94d5f0;
+    case 3: return gWeatherCycle3_94d630;
+    case 4: return gWeatherCycle4_94d670;
+    }
+    return gWeatherCycle0_94d570;
+}
+
 
 // ---- Weather state update (0x75d000, 0x75dcf0, 0x75df20). Globals by address; placeholder names.
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
@@ -1736,6 +1754,19 @@ CMirrorZone_760* Func_7603b0(CVector p) {
     for (int i = 0; i < gNumMirrorZones_d1377c; i++)
         if (InZone_760(&gMirrorZones_d0d278[i], p))
             return &gMirrorZones_d0d278[i];
+    return 0;
+}
+
+float* FindPlayerCoors_7605(float* out, int player); // 0x560ce0
+
+// the first plain cull zone with flag 2 containing the player
+// 0x760500
+CCullZone_760* Func_760500() {
+    CVector p;
+    FindPlayerCoors_7605(&p.x, -1);
+    for (int i = 0; i < gNumCullZones_d13780; i++)
+        if ((gCullZones_d0dc08[i].flags & 2) && InZone_760(&gCullZones_d0dc08[i], p))
+            return &gCullZones_d0dc08[i];
     return 0;
 }
 

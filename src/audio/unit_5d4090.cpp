@@ -50,6 +50,20 @@ struct CAEChannelSlot_5d4090 {
     short v;
 };
 
+class CUnk_5d4090_2 { // placeholder: class unknown (row 0x5d4090)
+public:
+    bool Func_5d4460(int a0);
+    char pad_0[0x4];
+    int field_4; // +0x4
+    int field_8; // +0x8
+    char pad_c[0xc];
+    float field_18; // +0x18
+    float field_1c; // +0x1c
+    int field_20; // +0x20
+    int field_24; // +0x24
+    char field_28; // +0x28
+};
+
 // 0x5d4090
 CAEChannelSlot_5d4090::CAEChannelSlot_5d4090() {}
 
@@ -148,6 +162,18 @@ bool CClass_93b9e0::Func_5d40f0(int channel) {
 struct CClass_bf2278 {
     bool Func_5d44a0(); // 0xbf2278
 };
+// 0x5d4460
+bool CUnk_5d4090_2::Func_5d4460(int a0) {
+    field_18 = -100.0f;
+    field_4 = a0;
+    field_20 = -1;
+    field_1c = 1.0f;
+    field_24 = -1;
+    field_8 = 8;
+    field_28 = 3;
+    return true;
+}
+
 // 0x5d44a0
 bool CClass_bf2278::Func_5d44a0() {
     char* self = (char*)this;

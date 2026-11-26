@@ -10,10 +10,9 @@ void Func_827d10(int); // 0x827d10
 class CUnk_4d159c { // placeholder: class unknown (row 0x4d159c)
 public:
     void Func_4d16d0(short a0, short a1);
-    short field_0[1]; // +0x0
-    char pad_2[0x3a];
-    short field_3c[1]; // +0x3c
-    char pad_3e[0x3a];
+    short Func_4d1700(int id);
+    short field_0[30]; // +0x0
+    short field_3c[30]; // +0x3c
     int field_78; // +0x78
 };
 
@@ -32,6 +31,19 @@ void Func_4d1690() {
 
 // 0x4d16d0
 void CUnk_4d159c::Func_4d16d0(short a0, short a1) { field_0[field_78] = a0; field_3c[field_78] = a1; field_78++; }
+
+// 0x4d1700
+short CUnk_4d159c::Func_4d1700(int id) {
+    int i = field_78;
+    while (i) {
+        --i;
+        if (field_0[i] == (short)id)
+            return field_3c[i];
+        if (field_3c[i] == (short)id)
+            return field_0[i];
+    }
+    return -1;
+}
 
 extern void* gVehicleTxd_bc5dc4;                        // 0xbc5dc4: the common vehicle dictionary
 void* RwTexDictionaryFindNamedTexture_4d1(void* dict, const char* name); // 0x828230
@@ -66,3 +78,22 @@ void Func_4d17d0() {
 
 // 0x4d17f0
 void Func_4d17f0() { Func_827d10(g_bc5ddc); g_bc5ddc = 0; }
+
+struct CVehicleStructureExtras_4d1 {
+    void Destroy();
+    char pad_0[0x2f4];
+    char* extras[6];
+    signed char numExtras;
+};
+int DestroyVehicleExtraAtomic_4d1(void* atomic); // 0x77e5b0
+int DestroyVehicleExtraFrame_4d1(void* frame); // 0x824db0
+
+// 0x4d1620
+void CVehicleStructureExtras_4d1::Destroy() {
+    for (int i = 0; i < numExtras; ++i) {
+        char* frame = *(char**)(extras[i] + 4);
+        DestroyVehicleExtraAtomic_4d1(extras[i]);
+        DestroyVehicleExtraFrame_4d1(frame);
+    }
+    // The upgrade slots' destructor at 0x4d1610 is empty.
+}

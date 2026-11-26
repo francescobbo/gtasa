@@ -3,13 +3,40 @@
 #include <stdio.h>
 #include "Placeable.h"
 #include <new>
+void Func_779920(int); // 0x779920
+void ShowMouseCursor(BOOL); // 0x7793d0
 
 // Unit 0x636ad0-0x637310 (split from unit_627771.cpp; start: medium objmap boundary): save files.
 extern char gSaveFilePrefix[]; // 0xca3c98: "<user files dir>\\GTASAsf" (save files GTASAsf<n>.b)
 
 extern char gSaveSlotDates_ca2ed0_b[8][0x46]; // 0xca2ed0
+class CUnk_636ad0 { // placeholder: class unknown (row 0x636ad0)
+public:
+    bool Func_636bd0(CUnk_636ad0* p0);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
+};
+
 // 0x636ae0
 char* SaveSlotDate_636ae0(int slot) { return gSaveSlotDates_ca2ed0_b[slot]; }
+
+// 0x636bd0
+bool CUnk_636ad0::Func_636bd0(CUnk_636ad0* p0) {
+    if (field_14 == p0->field_14 && field_10 == p0->field_10 && field_c == p0->field_c && field_8 == p0->field_8 && field_4 == p0->field_4 && field_0 == p0->field_0) {
+        return true;
+    }
+    return false;
+}
+
+// 0x636c50
+void Func_636c50() {}
+
+// 0x636de0
+bool Func_636de0() { return false; }
 
 // 0x636e30
 void Func_636e30(const char* dir) { sprintf(gSaveFilePrefix, "%s\\%s", dir, "GTASAsf"); }
@@ -88,6 +115,12 @@ void SetMousePosition(CVector2_7793e0* v); // 0x7793e0 (platform/unit_778fa0.cpp
 int CameraBeginUpdate_7791f0(void* cam); // 0x7791f0
 // 0x6372a0
 int Func_6372a0(void* cam) { return CameraBeginUpdate_7791f0(cam); }
+
+// 0x6372b0
+void Func_6372b0(int a0) { Func_779920(a0); }
+
+// 0x6372e0
+void Func_6372e0(BOOL a0) { ShowMouseCursor(a0); }
 
 // 0x6372f0
 void Func_6372f0(CVector2_7793e0* v) { SetMousePosition(v); }

@@ -3,9 +3,14 @@
 // slots are placeholders Vfunc<i>; arg counts from `ret imm`, return types from trivial overrides
 // (void where no trivial override shows one). Args are `int` placeholders. No fields known yet.
 
+class CPed;
+class CEntity;
+struct CVector;
 class CEntitySeekPosCalculator { // vtable 0x8a3748
 public:
-    virtual void Vfunc0(int a0, int a1, int a2); // 0x46f530
+    ~CEntitySeekPosCalculator() {} // 0x46f560 (stores the vtable: seen in the seek task dtors)
+    // the position to seek for ped (name from behaviour: CEntitySeekPosCalculatorStandard 0x470330)
+    virtual void Compute(CPed* ped, CEntity* e, CVector* out); // 0x46f530 (empty)
 };
 
 // CEntitySeekPosCalculatorXYOffset (RTTI, vtable 0x8baa50): an offset from the entity

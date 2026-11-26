@@ -296,6 +296,9 @@ extern int    gModeNamesSub;     // 0x94db98: subsystem the list was made for
 void* MemCalloc(size_t n, size_t size, int hint); // 0x7786b0 (below)
 
 // Frees the mode name list.
+// 0x779910
+void Func_779910() {}
+
 // 0x779ad0
 int FreeVideoModeNames() {
     int n = Func_827500();

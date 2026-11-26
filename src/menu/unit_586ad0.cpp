@@ -40,6 +40,14 @@ extern bool    g_counterSuspendEnabled; // 0xc0fd38
 
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
+class CUnk_586ad0_2_e0x4 { // placeholder: struct array element, size 0x4
+public:
+    char field_0; // +0x0
+    char field_1; // +0x1
+    char field_2; // +0x2
+    char field_3; // +0x3
+};
+
 class CClass_bfd4e0 { public: bool Func_53ebf0(FILE* f); };           // 0x53ebf0
 class CClass_b125e0 { public: void Func_4a4fe0(int a); };             // 0x4a4fe0
 class CClass_d1dc80 { public: void Func_77b0b0(float a, int b); };    // 0x77b0b0
@@ -71,6 +79,21 @@ extern char gField_c33931; // 0xc33931
 extern char gField_cb92d2; // 0xcb92d2
 extern char gField_cb92d3; // 0xcb92d3
 extern float gField_940130; // 0x940130
+
+class CUnk_586ad0_2 { // placeholder: class unknown (row 0x586ad0)
+public:
+    int Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4);
+    CUnk_586ad0_2_e0x4 field_0[1]; // +0x0
+};
+
+// 0x59c690
+int CUnk_586ad0_2::Func_59c690(unsigned char a0, char a1, char a2, char a3, char a4) {
+    field_0[a0].field_0 = a1;
+    field_0[a0].field_1 = a2;
+    field_0[a0].field_2 = a3;
+    field_0[a0].field_3 = a4;
+    return (int)this + a0 * 4;
+}
 
 // 0xc33938. Layout from 0x590720 only.
 class CClass_c33938 {
@@ -104,6 +127,8 @@ public:
     void Func_58f230(char a, char b, char c, char d, char e); // 0x58f230
     float Func_587080(float y); // y scaled from 448 lines to the screen height
     unsigned char Func_587ad0(); // entries on the page
+    void DrawWindow_587b40(const CRect* r, const char* title, unsigned char fade, struct CRGBA_72f340 bg, int unused,
+                           bool fill); // 0x587b40
     bool Func_5874d0();         // up pressed
     bool Func_587540();         // down pressed
     bool Func_5875b0();         // left pressed
@@ -799,6 +824,42 @@ unsigned char CClass_c33938::Func_587ad0() {
     return n;
 }
 
+// font settings (platform/unit_70a21d.cpp)
+void Func_736e90(unsigned char a, unsigned char b); // 0x736e90
+void Func_736e80(unsigned char a);  // 0x736e80
+void Func_736ef0(unsigned char a);  // 0x736ef0: alignment
+void Func_736d70(float a);          // 0x736d70: wrap x
+void Func_736d90(float a);          // 0x736d90
+void Func_736d80(float a);          // 0x736d80
+void Func_736d30(unsigned char a);  // 0x736d30: font style
+void Func_736c00(float x, float y); // 0x736c00: scale
+void Func_736c20(float x, float y); // 0x736c20: scale (language adjusted)
+void Func_736e60(unsigned char a);  // 0x736e60: edge
+void Func_736ca0(CRGBA_72f340 c);   // 0x736ca0: colour
+void Func_736db0(CRGBA_72f340 c);   // 0x736db0: drop colour
+void PrintString_738180(float x, float y, const char* s); // 0x738180
+
+// a window: the rect filled in `bg` when `fill`, the title (a text key) at its top left in grey
+// 0xe1 - `fade` (ret 0x18; `unused` is never read)
+// 0x587b40
+void CClass_c33938::DrawWindow_587b40(const CRect* r, const char* title, unsigned char fade, CRGBA_72f340 bg,
+                                      int unused, bool fill) {
+    if (fill)
+        Func_757690(*r, bg);
+    if (title && *title) {
+        Func_736d70(r->right);
+        Func_736ca0(CRGBA_72f340(0xe1 - fade, 0xe1 - fade, 0xe1 - fade, 0xff));
+        Func_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+        Func_736e60(2);
+        Func_736ef0(1);
+        Func_736d30(0);
+        Func_736c20(gField_ca3db0 / 640.0, gField_ca3db4 / 448.0 * 1.4f);
+        float y = r->top < r->bottom ? r->top : r->bottom;
+        PrintString_738180(gField_ca3db0 / 640.0 * 10.0 + r->left, y - gField_ca3db4 / 448.0 * 16.0,
+                           gText_949960.Get(title));
+    }
+}
+
 struct CPad_593ec0;
 CPad_593ec0* GetPad_593ec0(int i); // 0x550530
 extern short gKeyCur_c00530w[0x138]; // 0xc00530
@@ -1325,20 +1386,6 @@ msg:
     g_c3547a = 0;
 }
 
-// font settings (platform/unit_70a21d.cpp)
-void Func_736e90(unsigned char a, unsigned char b); // 0x736e90
-void Func_736e80(unsigned char a);  // 0x736e80
-void Func_736ef0(unsigned char a);  // 0x736ef0: alignment
-void Func_736d70(float a);          // 0x736d70: wrap x
-void Func_736d90(float a);          // 0x736d90
-void Func_736d80(float a);          // 0x736d80
-void Func_736d30(unsigned char a);  // 0x736d30: font style
-void Func_736c00(float x, float y); // 0x736c00: scale
-void Func_736c20(float x, float y); // 0x736c20: scale (language adjusted)
-void Func_736e60(unsigned char a);  // 0x736e60: edge
-void Func_736ca0(CRGBA_72f340 c);   // 0x736ca0: colour
-void Func_736db0(CRGBA_72f340 c);   // 0x736db0: drop colour
-void PrintString_738180(float x, float y, const char* s); // 0x738180
 short GetNumberLines_738050(float x, float y, const char* s); // 0x738050
 void GxtStrcpy_735c40(const char* src, char* dst); // 0x735c40
 int  GxtStrlen_735ce0(const char* s);              // 0x735ce0
@@ -5084,6 +5131,7 @@ extern float g_940a1c; // 0x940a1c
 float g_c36450 = g_940a1c * 10.0; // 0xc36450
 
 #include "StaticObjects.h"
+class CUnk_586ad0_2_e0x4;
 // 0x89b170 target: ??__Eg_c3630c@@YAXXZ
 // 0x89d830 target: ??__Fg_c3630c@@YAXXZ
 CStatic_756970 g_c3630c[6]; // 0xc3630c

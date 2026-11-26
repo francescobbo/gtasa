@@ -36,6 +36,9 @@ CTaskComplexPolicePursuit::CTaskComplexPolicePursuit() { field_c = field_c & 252
 // 0x6b8cc0
 int CTaskComplexPolicePursuit::GetTaskType() { return 1103; }
 
+// 0x6b8cd0
+bool CTaskComplexPolicePursuit::Vfunc6(void* a, int b, void* c) { return field_8->Vfunc6(a, b, c); }
+
 // 0x6b8ce0
 void* CTaskComplexPolicePursuit::Vfunc8(void* p) { return 0; }
 
@@ -67,3 +70,26 @@ CTask* CTaskComplexKillCriminal::Clone() { return new CTaskComplexKillCriminal(f
 
 // 0x6b9f70
 CTask* CTaskComplexCopInCar::Clone() { return new CTaskComplexCopInCar(field_c, field_10, field_14, field_30_b0); }
+
+// the player's wanted record (0x560f00 returns it here, see the call to 0x57be20 on it)
+struct CWanted_6ba {
+    char pad_0[0x2c];
+    int field_2c;              // +0x2c
+    void RemoveCop(void* cop); // 0x57be20 a cop taken off the pursuit list
+};
+void* FindPlayerPed_6ba(int player);        // 0x560ee0
+CWanted_6ba* FindPlayerWanted_6ba(int player); // 0x560f00
+// off the player's pursuit (when the player is there), the target's reference dropped
+// 0x6ba020 target: ??_GCTaskComplexArrestPed@@UAEPAXI@Z
+
+// 0x6ba9d0
+CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
+    void* cop = (void*)field_10;
+    if (cop && FindPlayerPed_6ba(-1))
+        FindPlayerWanted_6ba(-1)->RemoveCop(cop);
+    if (field_14)
+        ((CReferenced*)field_14)->RemoveReference((CReferenced**)&field_14);
+}
+
+// emitted with the vtable here; its address is in the 0x6bd391 row
+// 0x6be920 target: ??_GCTaskComplexPolicePursuit@@UAEPAXI@Z

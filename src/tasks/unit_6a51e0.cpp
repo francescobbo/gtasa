@@ -101,6 +101,25 @@ CUnk_6a51e0* Func_6a5a90(int a0, CUnk_6a51e0* p1) { p1->field_2c = 0; return p1;
 // 0x6a6e40
 int CTaskSimpleJetPack::GetTaskType() { return 1303; }
 
+void Func_45d1e0_6a6(float x, float y, float z, float* ox, float* oy, float* oz); // 0x45d1e0 (unwritten) pickup coords near a point
+int GenerateNewPickup_6a6(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
+                          bool forced, const char* name); // 0x45b650
+// unless +0x8 is set, a jet pack pickup (model 0x172, type 5) near the ped; then MakeAbortable
+// (priority 1) and +0x10 / +0xd / +0xe cleared
+// 0x6a6f00
+void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
+    char* t = (char*)this;
+    if (!t[8]) {
+        CVector* p = ((CPlaceable*)ped)->GetPosition();
+        float x, y, z;
+        Func_45d1e0_6a6(p->x, p->y, p->z, &x, &y, &z);
+        GenerateNewPickup_6a6(x, y, z, 0x172, 5, 0, 0, true, 0);
+    }
+    Vfunc6(ped, 1, 0);
+    *(float*)(t + 0x10) = 0.0f;
+    *(short*)(t + 0xd) = 0;
+}
+
 // 0x6a72e0
 void CUnk_6a51e0::Func_6a72e0() {
     if (field_64) {

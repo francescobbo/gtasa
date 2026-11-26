@@ -23,6 +23,18 @@ struct CGangFollowerInit_612 {
 struct CGangLeaderInit_612 {
     CGangLeaderInit_612(CPedGroup* g); // 0x6864f0 CTaskComplexGangLeader ctor
 };
+static inline CVector Vec_611(float x, float y, float z) {
+    CVector v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return v;
+}
+int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the seat of passenger i
+extern float g_8badfc_613; // 0x8badfc 0.5
+extern float g_8bae00_613; // 0x8bae00 2.0
+extern float g_8badf4_613; // 0x8badf4 0.5
+extern float g_8badf8_613; // 0x8badf8 0.2
 extern char g_c96770; // 0xc96770
 extern int g_c96774; // 0xc96774
 
@@ -49,16 +61,19 @@ public:
 
 class CPedGroupDefaultTaskAllocatorChat : public CPedGroupDefaultTaskAllocator { // vtable 0x8b7414
 public:
+    void Vfunc0(int a0, int a1);
     int Vfunc1();
 };
 
 class CPedGroupDefaultTaskAllocatorFollowAnyMeans : public CPedGroupDefaultTaskAllocator { // vtable 0x8b73f0
 public:
+    void Vfunc0(int a0, int a1);
     int Vfunc1();
 };
 
 class CPedGroupDefaultTaskAllocatorFollowLimited : public CPedGroupDefaultTaskAllocator { // vtable 0x8b73fc
 public:
+    void Vfunc0(int a0, int a1);
     int Vfunc1();
 };
 
@@ -70,6 +85,7 @@ public:
 
 class CPedGroupDefaultTaskAllocatorSitInLeaderCar : public CPedGroupDefaultTaskAllocator { // vtable 0x8b742c
 public:
+    void Vfunc0(int a0, int a1);
     int Vfunc1();
 };
 
@@ -156,6 +172,65 @@ CTask* CTaskComplexBeStill::Clone() { return new CTaskComplexBeStill(); }
 int CTaskComplexBeStill::GetTaskType() { return 274; }
 
 // 0x611da0 target: ??_GCTaskComplexBeStill@@UAEPAXI@Z
+
+// the members (followers and leader) walk to where they are and face their heading, then
+// take turns: each of n rounds one random member chats while the others stand still (looped)
+// 0x613dc0
+void CPedGroupDefaultTaskAllocatorChat::Vfunc0(int a0, int a1) {
+    CPedGroup* g = (CPedGroup*)a0;
+    CPed* ped = (CPed*)a1;
+    CPed** members = g->membership.members; // [7] is the leader
+    int idx[8];
+    int n = 0;
+    if (members[0]) idx[n++] = 0;
+    if (members[1]) idx[n++] = 1;
+    if (members[2]) idx[n++] = 2;
+    if (members[3]) idx[n++] = 3;
+    if (members[4]) idx[n++] = 4;
+    if (members[5]) idx[n++] = 5;
+    if (members[6]) idx[n++] = 6;
+    if (members[7]) idx[n++] = 7;
+    CTaskComplexSequence seqs[8];
+    for (int k = 0; k < n; k++) {
+        int i = idx[k];
+        CPed* m = members[i];
+        CVector* pos = m->m_matrix ? &m->m_matrix->pos : (CVector*)&m->m_placement;
+        seqs[i].AddTask(new CTaskComplexGoToPointAndStandStill(4, (int*)pos, g_8badfc_613, g_8bae00_613, 0, 0));
+        seqs[i].AddTask(new CTaskSimpleAchieveHeading(m->field_558, g_8badf4_613, g_8badf8_613));
+        seqs[i].field_30 = 1;
+    }
+    if (n > 0) {
+        float fn = (float)n;
+        for (int round = n; round; round--) {
+            float r = (rand() & 0xffff) * 3.0517578125e-05;
+            int talker = (int)(fn * r);
+            r = (rand() & 0xffff) * 3.0517578125e-05;
+            int time = 3000 - (int)(r * -3000.0);
+            for (int j = 0; j < n; j++) {
+                int i = idx[j];
+                if (talker == j)
+                    seqs[i].AddTask(new CTaskSimpleChat(time));
+                else
+                    seqs[i].AddTask(new CTaskSimpleStandStill(time, false, false, 8.0f));
+            }
+        }
+    }
+    for (int k = 0; k < n; k++) {
+        int i = idx[k];
+        if (!ped || g->intel.pairs_1ec[i].ped == ped)
+            g->intel.pairs_1ec[i].SetTask(seqs[i].Clone());
+    }
+}
+
+// 0x611dd0
+CTask* CTaskComplexSequence::Clone() {
+    CTaskComplexSequence* s = new CTaskComplexSequence();
+    for (int i = 0; i < 8; i++)
+        s->tasks[i] = tasks[i] ? tasks[i]->Clone() : 0;
+    s->field_30 = field_30;
+    s->field_c = field_c;
+    return s;
+}
 
 // 0x611f40
 int CTaskSimpleWaitUntilLeaderAreaCodesMatch::GetTaskType() { return 278; }
@@ -259,6 +334,52 @@ void CPedGroupMembership::SetMember(CPed* p, int i) {
         ((CUnk_61bb76*)(*slot)->m_intelligence)->Func_61ce70(0);
 }
 
+// one follow-leader-any-means task per follower (all, or only ped's), a gang wander for the leader
+// 0x612240
+void CPedGroupDefaultTaskAllocatorFollowAnyMeans::Vfunc0(int a0, int a1) {
+    CPedGroup* g = (CPedGroup*)a0;
+    CPed* ped = (CPed*)a1;
+    CPedTaskPair* pair = g->intel.pairs_1ec;
+    for (float* off = gGangFollowerOffsets_ca6da0[0]; off < gGangFollowerOffsets_ca6da0[7]; off += 2, pair++) {
+        if (pair->ped && (!ped || pair->ped == ped)) {
+            pair->SetTask(new CTaskComplexFollowLeaderAnyMeans(g, (CReferenced*)g->membership.leader, Vec_611(off[0], off[1], 0.0f)));
+        }
+    }
+    CPedTaskPair* lead = &g->intel.pairs_1ec[7];
+    if (lead->ped && (!ped || lead->ped == ped))
+        lead->SetTask(new CTaskComplexWanderGang(4, (unsigned char)((float)((rand() & 0xffff) * 3.0517578125e-05) * 8.0), 5000, true, 0.5f));
+}
+
+// one formation task per follower (all, or only ped's), a gang wander for the leader
+// 0x6123b0
+void CPedGroupDefaultTaskAllocatorFollowLimited::Vfunc0(int a0, int a1) {
+    CPedGroup* g = (CPedGroup*)a0;
+    CPed* ped = (CPed*)a1;
+    CPedTaskPair* pair = g->intel.pairs_1ec;
+    for (float* off = gGangFollowerOffsets_ca6da0[0]; off < gGangFollowerOffsets_ca6da0[7]; off += 2, pair++) {
+        if (pair->ped && (!ped || pair->ped == ped)) {
+            pair->SetTask(new CTaskComplexFollowLeaderInFormation(g, (CReferenced*)g->membership.leader, Vec_611(off[0], off[1], 0.0f), 10.0f));
+        }
+    }
+    CPedTaskPair* lead = &g->intel.pairs_1ec[7];
+    if (lead->ped && (!ped || lead->ped == ped))
+        lead->SetTask(new CTaskComplexWanderGang(4, (unsigned char)((float)((rand() & 0xffff) * 3.0517578125e-05) * 8.0), 5000, true, 0.5f));
+}
+
+// everyone (or only ped) stands still
+// 0x612520
+void CPedGroupDefaultTaskAllocatorStandStill::Vfunc0(int a0, int a1) {
+    CPedGroup* g = (CPedGroup*)a0;
+    CPed* ped = (CPed*)a1;
+    CPedTaskPair* pair = g->intel.pairs_1ec;
+    for (int i = 7; i; i--, pair++)
+        if (pair->ped && (!ped || pair->ped == ped))
+            pair->SetTask(new CTaskComplexBeStill());
+    CPedTaskPair* lead = &g->intel.pairs_1ec[7];
+    if (lead->ped && (!ped || lead->ped == ped))
+        lead->SetTask(new CTaskComplexBeStill());
+}
+
 // one gang follower task per follower (all, or only ped's), and a gang leader task for the leader
 // 0x612610
 void CPedGroupDefaultTaskAllocatorRandom::Vfunc0(int a0, int a1) {
@@ -285,6 +406,44 @@ void CPedGroupDefaultTaskAllocatorRandom::Vfunc0(int a0, int a1) {
         void* t = CTask::operator new(0x38);
         CTask* task = t ? (CTask*)new (t) CGangLeaderInit_612(g) : 0;
         lead->SetTask(task);
+    }
+}
+
+// the leader (re)enters his vehicle as driver, the followers as passengers while seats last
+// 0x612760
+void CPedGroupDefaultTaskAllocatorSitInLeaderCar::Vfunc0(int a0, int a1) {
+    CPedGroup* g = (CPedGroup*)a0;
+    CPed* ped = (CPed*)a1;
+    CPed* leader = g->membership.leader;
+    if (!leader)
+        return;
+    CVehicle* veh = (CVehicle*)leader->field_58c;
+    if (!veh)
+        return;
+    CTaskComplexSequence* seq = new CTaskComplexSequence();
+    seq->AddTask(new CTaskComplexEnterCarAsDriver((CReferenced*)veh));
+    seq->AddTask(new CTaskSimpleCarDrive((CReferenced*)veh, 0, 0));
+    CPedTaskPair* lead = &g->intel.pairs_1ec[7];
+    if (lead->ped && (!ped || lead->ped == ped))
+        lead->SetTask(seq);
+    else if (seq)
+        delete seq;
+    int seats = *((unsigned char*)veh + 0x488); // max passengers
+    int n = 0;
+    CPedTaskPair* pair = g->intel.pairs_1ec;
+    CPed** member = g->membership.members;
+    for (int i = 7; i; i--, member++, pair++) {
+        if (*member && n < seats) {
+            int seat = Func_6758b0(veh, n);
+            seq = new CTaskComplexSequence();
+            seq->AddTask(new CTaskComplexEnterCarAsPassenger((CReferenced*)veh, seat, false));
+            seq->AddTask(new CTaskSimpleCarDrive((CReferenced*)veh, 0, 0));
+            if (pair->ped && (!ped || pair->ped == ped))
+                pair->SetTask(seq);
+            else if (seq)
+                delete seq;
+            n++;
+        }
     }
 }
 
@@ -470,6 +629,11 @@ int Func_675820_613(void* veh, CPed* ped); // 0x675820 the ped's door
 extern float gGroupOffsets_ca6da0[7][2];          // 0xca6da0
 extern double g_8a1dd8_613;                       // 0x8a1dd8
 struct CPedV_613 { void Func_5fd040(); };          // 0x5fd040
+// 0x613550
+CTaskAllocator* Func_613550(CPedGroup*, CPed* target, CPed*) {
+    return new CTaskAllocatorKillThreatsDriveby(target);
+}
+
 // 0x613630
 void CPedGroup::Teleport_613630(CVector* pos) {
     CPed* l = membership.leader;
@@ -513,6 +677,14 @@ void Func_6139a0() {
         g_c96774++;
     }
 }
+// p leads one of the active groups
+// 0x6139b0
+bool IsGroupLeader_6139b0(CPed* p) {
+    for (int i = 0; i < 8; i++)
+        if (gPedGroupActive[i] && p && gPedGroups[i].membership.leader == p)
+            return true;
+    return false;
+}
 // 0x6139f0
 CPedGroup* FindPedGroupOf(CPed* p) {
     for (int i = 0; i < 8; i++) {
@@ -528,6 +700,22 @@ int GetPedGroupIndex(CPedGroup* g) {
         if (&gPedGroups[i] == g)
             return i;
     return -1;
+}
+
+// p is a member of group 0 (follower or leader) and has no player data (+0x480); the goto only
+// puts the true block last, to match
+// 0x613a80
+bool IsInPedGroup(CPed* p) {
+    if (!p->m_playerData) {
+        for (int i = 0; i < 7; i++)
+            if (gPedGroups[0].membership.members[i] == p)
+                goto found;
+        if (gPedGroups[0].membership.leader == p)
+            goto found;
+    }
+    return false;
+found:
+    return true;
 }
 
 // 0x613ac0

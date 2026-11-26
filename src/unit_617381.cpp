@@ -132,16 +132,12 @@ class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
 // response 0x5e4: about a quarter of the followers hassle o (CTaskGangHasslePed, 8-12 s); the
 // original also builds an unused CTaskSimpleNone each time (sic)
 struct CTaskRaw_615d {
-    void* Func_688710(CPed* o, int a, int t0, int t1); // 0x688710 CTaskGangHasslePed (0x2c)
-    void Func_6887a0();                                // 0x6887a0 dtor
     void* Func_689290(CPed* o, int a, int b);          // 0x689290 CTaskComplexSignalAtPed (0x18)
     void Func_689310();                                // 0x689310 dtor
 };
 // responses 0x5e5 / 0x5ed: o within 12 of the leader: every member hassles o's car (an automobile
 // with a free seat, only when b is clear) or o (mode 2 when b, else 1; 12-20 s)
 struct CTaskRaw_615a {
-    void* Func_688710(CPed* o, int a, int t0, int t1); // 0x688710 CTaskGangHasslePed (0x2c)
-    void Func_6887a0();                                // 0x6887a0 dtor
     void* Func_6882d0(void* veh, int a, int b, float c, float d); // 0x6882d0 CTaskGangHassleVehicle (0x18)
     void Func_688370();                                // 0x688370 dtor
 };
@@ -180,10 +176,8 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
     }
     for (int n = 8; n; n--, m++) {
         if (*m) {
-            char task[0x2c];
-            ((CTaskRaw_615a*)task)->Func_688710(o, b ? 2 : 1, 12000, 20000);
-            g->intel.SetTask_612fe0(*m, (CTask*)task, g->intel.pairs_c, -1, false);
-            ((CTaskRaw_615a*)task)->Func_6887a0();
+            CTaskGangHasslePed task(o, b ? 2 : 1, 12000, 20000);
+            g->intel.SetTask_612fe0(*m, &task, g->intel.pairs_c, -1, false);
         }
     }
     return 0;
@@ -196,10 +190,8 @@ class CTaskAllocator* Func_615d70(CPedGroup* g, CPed* o, CPed* p) {
         for (int n = 7; n; n--, m++) {
             float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
             if ((int)(r * 100.0) > 0x4b && *m) {
-                char task[0x2c];
-                ((CTaskRaw_615d*)task)->Func_688710(o, 0, 8000, 12000);
-                g->intel.SetTask_612fe0(*m, (CTask*)task, g->intel.pairs_c, -1, false);
-                ((CTaskRaw_615d*)task)->Func_6887a0();
+                CTaskGangHasslePed task(o, 0, 8000, 12000);
+                g->intel.SetTask_612fe0(*m, &task, g->intel.pairs_c, -1, false);
             }
         }
     }

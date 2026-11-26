@@ -431,6 +431,31 @@ void LoadIplsNow_4054f0(float* pos) {
     }
 }
 
+// 0x4056f0
+bool HasIplLoaded_4056f0(float* pos, int area) {
+    SetIplsRequired_404760(pos, area);
+    for (int i = 1; i < 0x100; ++i) {
+        CIplPool_405a00* pool = gIplPool_95bbbc_404;
+        if (pool->flags[i].free)
+            continue;
+        CIplDef_405* d = &pool->objects[i];
+        if (!d || !((char*)d)[0x2e])
+            continue;
+        if (d->left + 190.0 <= pos[0] && pos[0] <= d->right - 190.0 &&
+            d->top + 190.0 <= pos[1] && pos[1] <= d->bottom - 190.0 &&
+            !((char*)d)[0x2d] && !d->field_2f) {
+            for (; i < 0x100; ++i) {
+                pool = gIplPool_95bbbc_404;
+                if (!pool->flags[i].free && &pool->objects[i])
+                    ((char*)&pool->objects[i])[0x2e] = 0;
+            }
+            return false;
+        }
+        ((char*)d)[0x2e] = 0;
+    }
+    return true;
+}
+
 // IPL slots 1..255 without bounds yet: loaded once (and removed again) to compute them, or their
 // bounds taken from the cache; then put in the quad tree
 // 0x405870
@@ -478,6 +503,10 @@ CIplPool_405a00::CIplPool_405a00(int n, const char*) {
 }
 
 template struct ObjectPool<CIplDef_405>;
+// 0x405a60 target: ?Flush@?$ObjectPool@UPoolSlot_405a60@@@@QAEXXZ
+struct PoolSlot_405a60;
+template void ObjectPool<PoolSlot_405a60>::Flush();
+
 // 0x405aa0 target: ?New@?$ObjectPool@UCIplDef_405@@@@QAEPAUCIplDef_405@@XZ
 
 extern CIplPool_405a00* gIplPool_95bbbc; // 0x95bbbc

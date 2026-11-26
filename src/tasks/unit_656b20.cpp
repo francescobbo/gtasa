@@ -150,6 +150,11 @@ CTask* CTaskComplexUseEffect::Clone() { return new CTaskComplexUseEffect(field_c
 // 0x658e00
 int CTaskComplexUseEffectRunning::GetTaskType() { return 259; }
 
+// 0x659490
+CTask* CTaskComplexBeInGroup::Clone() {
+    return new CTaskComplexBeInGroup(field_c, field_10);
+}
+
 // 0x659040
 int CTaskComplexUseEffectSprinting::GetTaskType() { return 260; }
 

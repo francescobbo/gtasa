@@ -41,6 +41,8 @@ struct CAssoc_627 {                          // CAnimBlendAssociation (see unit_
     void SetCurrentTime(float t);            // 0x4d8c70
 };
 CAssoc_627* GetAssociation_627(void* clump, int id);                       // 0x4e07c0
+void UpdateRunningStats_627(); // 0x5732c0
+CAssoc_627* AddAnimation_627(void* clump, int group, int id); // 0x4ddc10
 CAssoc_627* BlendAnimation_627(void* clump, int group, int id, float delta); // 0x4de870
 struct CPad_627 {
     char Func_551510();                      // 0x551510
@@ -58,8 +60,18 @@ extern char  g_9e0c9f_627;                   // 0x9e0c9f
 extern float g_c0fd58_627;                   // 0xc0fd58
 extern unsigned short gWeather_bfc5c8_627[]; // 0xbfc5c8 (stride 0x238, index 0xbfc4a1)
 extern unsigned char g_bfc4a1_627;           // 0xbfc4a1
-// player move anims (walk 0, run 1, sprint 2, idle 3, ...). Partly written: only the standing-still
-// path; the other branches stop at their original addresses.
+struct CAnimAssociationDelete_627 { virtual void DeletingDestructor(unsigned flags); };
+static void DeleteAssociation_627(CAssoc_627* association) {
+    reinterpret_cast<CAnimAssociationDelete_627*>(association)->DeletingDestructor(1);
+}
+
+class CUnk_627771 { // placeholder: class unknown (row 0x627771)
+public:
+    void Func_629d70(); // 0x629d70
+    void Func_62aac0();
+};
+
+// Player movement animation branches needed by the intro and ordinary on-foot movement.
 // 0x627780
 void CPlayerPedP_627::Func_627780() {
     char* b = (char*)this;
@@ -71,8 +83,8 @@ void CPlayerPedP_627::Func_627780() {
     CAssoc_627* idle = GetAssociation_627(clump, 3);
     CAssoc_627* a6 = GetAssociation_627(clump, 6);
     CAssoc_627* a7 = GetAssociation_627(clump, 7);
-    GetAssociation_627(clump, 0x89);
-    GetAssociation_627(clump, 0x8a);
+    CAssoc_627* a89 = GetAssociation_627(clump, 0x89);
+    CAssoc_627* a8a = GetAssociation_627(clump, 0x8a);
     CAssoc_627* a10 = GetAssociation_627(clump, 10);
     char* pd = *(char**)(b + 0x480);
     if (*(unsigned*)(b + 0x470) & 1) {
@@ -85,19 +97,78 @@ void CPlayerPedP_627::Func_627780() {
         gta_missing_at(0x62788d, "player move anims: anim 6/7 playing");
     if ((a6 && a6->blendDelta > 0.0f) || (a7 && a7->blendDelta > 0.0f))
         gta_missing_at(0x6278f3, "player move anims: anim 6/7 blending in");
-    if (*(float*)(pd + 0x14) != 0.0f || sprint)
-        gta_missing_at(0x627cab, "player move anims: moving");
-    if (GetPad()->Func_551510())
-        gta_missing_at(0x6279a1, "player move anims: pad 0x551510");
-    if (!idle)
-        BlendAnimation_627(clump, *(int*)(b + 0x4d4), 3, 4.0f);
-    if (*(float*)(pd + 0x18) < 0.0f)
-        gta_missing_at(0x627b4e, "player move anims: +0x18 < 0");
-    if (a10 && a10->blendAmount > 0.0f && a10->blendDelta >= 0.0f) {
-        a10->flags &= 0xfffe;
-        a10->blendDelta = -2.0f;
+    float moveBlend = *(float*)(pd + 0x14);
+    int& moveState = *(int*)(b + 0x534);
+    if (moveBlend != 0.0f || sprint) {
+        if (a6 || a7 || (!idle && (sprint || moveState == 7)))
+            gta_missing_at(0x627cab, "player move anims: sprint or stop transition");
+        int group = *(int*)(b + 0x4d4);
+        if (idle) {
+            if (!a5)
+                a5 = AddAnimation_627(clump, group, 5);
+            else {
+                a5->blendAmount = 1.0f;
+                a5->blendDelta = 0.0f;
+            }
+            if (walk) walk->SetCurrentTime(0.0f);
+            if (run) run->SetCurrentTime(0.0f);
+            DeleteAssociation_627(idle);
+            if (a10) a10->blendDelta = -4.0f;
+            if (sprint) DeleteAssociation_627(sprint);
+            moveState = 4;
+        }
+        if (a89) DeleteAssociation_627(a89);
+        if (a8a) DeleteAssociation_627(a8a);
+        if (!walk) {
+            walk = AddAnimation_627(clump, group, 0);
+            walk->blendAmount = 0.0f;
+        }
+        if (!run) {
+            run = AddAnimation_627(clump, group, 1);
+            run->blendAmount = 0.0f;
+        }
+        if (a5 && (!(a5->flags & 1) ||
+                   *(float*)(a5->hier + 0x10) < a5->currentTime + a5->timeStep)) {
+            DeleteAssociation_627(a5);
+            walk->flags |= 1;
+            run->flags |= 1;
+            a5 = 0;
+        }
+        if (a5) {
+            if (moveState == 7) moveState = 1;
+            walk->flags &= 0xfffe;
+            run->flags &= 0xfffe;
+            walk->blendAmount = 0.0f;
+            run->blendAmount = 0.0f;
+        } else {
+            if (moveBlend < 1.0f) {
+                walk->blendAmount = 1.0f;
+                run->blendAmount = 0.0f;
+            } else if (moveBlend < 2.0f) {
+                walk->blendAmount = (float)(2.0 - moveBlend);
+                run->blendAmount = (float)(moveBlend - 1.0);
+            } else {
+                walk->blendAmount = 0.0f;
+                run->blendAmount = 1.0f;
+            }
+            walk->blendDelta = 0.0f;
+            run->blendDelta = 0.0f;
+            moveState = moveBlend >= 1.0f ? 6 : 4;
+            if (moveBlend >= 2.0f) UpdateRunningStats_627();
+        }
+    } else {
+        if (GetPad()->Func_551510())
+            gta_missing_at(0x6279a1, "player move anims: pad 0x551510");
+        if (!idle)
+            BlendAnimation_627(clump, *(int*)(b + 0x4d4), 3, 4.0f);
+        if (*(float*)(pd + 0x18) < 0.0f)
+            gta_missing_at(0x627b4e, "player move anims: +0x18 < 0");
+        if (a10 && a10->blendAmount > 0.0f && a10->blendDelta >= 0.0f) {
+            a10->flags &= 0xfffe;
+            a10->blendDelta = -2.0f;
+        }
+        *(int*)(b + 0x534) = 1;
     }
-    *(int*)(b + 0x534) = 1;
     // tail (0x6281a2)
     if (*(unsigned char*)(pd + 0x34) & 2) {
         float v;
@@ -152,6 +223,12 @@ void CPlayerPed::Func_628270(int type) {
     if (a)
         *(unsigned short*)(a + 0x2e) |= 9;
     gCamera_6282.Func_5171e0();
+}
+
+// 0x628900
+void CPlayerPed::Func_628900() {
+    if (field_79c)
+        gta_missing_at(0x628916, "draw the alternate targeting marker");
 }
 
 // move anim speed (player data +0x14): twice the 2d distance to target (at least 2), else by the
@@ -488,6 +565,9 @@ void CPlayerPed::Func_62a550(void* p) {
 
 // CPlayerPed ctor: player data, model 0, initial state; a non-group player gets its own ped group
 // (led by it); health from the stats
+// 0x62aac0
+void CUnk_627771::Func_62aac0() { Func_629d70(); }
+
 // 0x62aad0
 CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
     m_playerData = gPlayersD_62a[idx] + 4;

@@ -12,6 +12,236 @@ void Func_75cb70(); // 0x75cb70
 class CUnk_422467;
 extern float g_c0fd58; // 0xc0fd58
 
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+void UpdateVehicleRoadCollision_423650(CVehicle* vehicle); // 0x423650
+void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake); // 0x436da0
+void SteerTowardDestination_435500(char* vehicle, char* ignore, float x, float y,
+                                  float* steer, float* gas, float* brake, char* handbrake); // 0x435500
+CVector* FindPlayerCoors_434(CVector* out, int player); // 0x560ce0
+struct CPathLoadCheck_451 {
+    bool ArePathsLoaded(float minX, float maxX, float minY, float maxY); // 0x451690
+};
+extern CPathLoadCheck_451 gPathLoadCheck_451; // 0x9e6a90
+void Func_434e70_4367(char* v); // 0x434e70
+float Func_429a70_41e(char* v); // 0x429a70
+struct CPlaceableFwd_43a { CVector* GetForward(CVector* out); }; // 0x41dbf0
+extern char gDriveRecordingUsesAI_43a[16]; // 0x9f50c0
+extern unsigned gDriveTimeMs_43a; // 0xc0fd74
+extern float gDriveTimeStep_43a; // 0xc0fd50
+
+// Complete the steering dispatch as the respective mission modes are reconstructed.
+// 0x439140
+void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake) {
+    char* bytes = (char*)vehicle;
+    unsigned mission = (unsigned char)bytes[0x3ba];
+    switch (mission) {
+    case 0: case 10: case 0xb:
+        *steer = 0.0f;
+        *gas = 0.0f;
+        *brake = 0.5f;
+        *handbrake = 1;
+        return;
+    case 1: case 2: case 4: case 8: case 0xc: case 0xf: case 0x11:
+    case 0x2b: case 0x34: case 0x36: case 0x3d:
+    case 0x41: case 0x42: case 0x43: case 0x44:
+        SteerAlongPath_436da0(vehicle, steer, gas, brake, handbrake);
+        return;
+    case 9: case 0xd: case 0x18: {
+        const CVector& destination = *(CVector*)(bytes + 0x3ec);
+        SteerTowardDestination_435500(bytes, 0, destination.x, destination.y, steer, gas, brake, handbrake);
+        return;
+    }
+    case 0x10: case 0x37: {
+        CEntity* target = *(CEntity**)(bytes + 0x41c);
+        const CVector& destination = *target->GetPosition();
+        SteerTowardDestination_435500(bytes, (char*)target, destination.x, destination.y, steer, gas, brake, handbrake);
+        return;
+    }
+    case 0x19: {
+        CVector playerX, playerY;
+        float x = FindPlayerCoors_434(&playerX, -1)->x;
+        float y = FindPlayerCoors_434(&playerY, -1)->y;
+        SteerTowardDestination_435500(bytes, 0, x, y, steer, gas, brake, handbrake);
+        return;
+    }
+    case 7: case 0x1b: case 0x1c:
+        return;
+    default: {
+        static const unsigned labels[] = {
+            0x4399e4, 0x439a2c, 0x439a2c, 0x43916d, 0x439a2c, 0x43985c, 0x439926, 0x439f51,
+            0x439a2c, 0x439b24, 0x439a08, 0x439a08, 0x439a2c, 0x439b24, 0x439aac, 0x439a2c,
+            0x439497, 0x439a2c, 0x4398cd, 0x43998c, 0x439a8c, 0x439ae4, 0x439a9c, 0x439d88,
+            0x439b24, 0x439b5c, 0x439bab, 0x439f51, 0x439f51, 0x439c74, 0x439cd7, 0x439bcb,
+            0x439c13, 0x439a4c, 0x439a6c, 0x439d38, 0x439d48, 0x439d58, 0x439d98, 0x439da8,
+            0x439db8, 0x439da8, 0x439dc8, 0x439a2c, 0x439656, 0x439dd8, 0x439df8, 0x439e18,
+            0x439e18, 0x439dd8, 0x439df8, 0x439e28, 0x439a2c, 0x4394e2, 0x439a2c, 0x439497,
+            0x439d88, 0x439d68, 0x439d78, 0x439d38, 0x439e38, 0x439a2c, 0x439f38, 0x439f48,
+            0x439b04, 0x439a2c, 0x439a2c, 0x439a2c, 0x439a2c,
+        };
+        if (mission < sizeof(labels) / sizeof(labels[0]))
+            gta_missing_at(labels[mission], "vehicle steering for this mission mode");
+    }
+    }
+}
+
+// 0x43a050
+void Func_43a050(CVehicle* vehicle) {
+    char* v = (char*)vehicle;
+    int recording = (signed char)v[0x424];
+    if (recording >= 0 && !gDriveRecordingUsesAI_43a[recording])
+        return;
+    UpdateVehicleRoadCollision_423650(vehicle);
+    *(int*)(v + 0x420) = 0;
+
+    unsigned char& mission = *(unsigned char*)(v + 0x3ba);
+    unsigned char& action = *(unsigned char*)(v + 0x3bb);
+    unsigned& actionEnd = *(unsigned*)(v + 0x3bc);
+    if (!*(void**)(v + 0x41c)) {
+        switch (mission) {
+        case 0xf: case 0x10: case 0x11: case 0x12: case 0x13:
+        case 0x1b: case 0x1c: case 0x1d: case 0x1e: case 0x1f: case 0x20:
+        case 0x25: case 0x34: case 0x35: case 0x36: case 0x37:
+            mission = 0;
+            break;
+        case 0x27:
+            mission = 0x2a;
+            break;
+        }
+    }
+
+    float steer = 0.0f;
+    float gas = 0.0f;
+    float brake = 0.0f;
+    char handbrake = 0;
+    unsigned now = gDriveTimeMs_43a;
+    unsigned char& flags = *(unsigned char*)(v + 0x3dc);
+    if (flags & 1) {
+        brake = 0.2f;
+        const CVector& p = *vehicle->GetPosition();
+        if (gPathLoadCheck_451.ArePathsLoaded((float)(p.x - 270.0), (float)(p.x + 270.0),
+                                             (float)(p.y - 270.0), (float)(p.y + 270.0))) {
+            flags &= ~1;
+            Func_434e70_4367(v);
+        }
+    } else {
+        if ((flags & 2) && mission != 0xb && mission != 0) {
+            action = 0x16;
+            actionEnd = now + 2000;
+            flags &= ~2;
+            int previous = *(int*)(v + 0x390);
+            *(int*)(v + 0x390) = *(int*)(v + 0x394);
+            *(int*)(v + 0x394) = previous;
+            *(int*)(v + 0x398) = previous;
+        }
+
+        switch (action) {
+        case 1: case 0x18:
+            brake = action == 1 ? 0.2f : 1.0f;
+            if (actionEnd < now) {
+                action = 0;
+                *(unsigned*)(v + 0x3ac) = now;
+                *(unsigned*)(v + 0x3b0) = now;
+            }
+            break;
+        case 3: case 0x16: {
+            bool reverse = action == 3;
+            if (reverse) {
+                char pathHandbrake = 0;
+                SetVehicleMissionInputs_439140(vehicle, &steer, &gas, &brake, &pathHandbrake);
+                steer = -steer;
+            }
+            float speed = DotProduct(*(CVector*)vehicle->m_moveSpeed, vehicle->m_matrix->up);
+            if (speed <= (reverse ? 0.04f : 0.1f)) {
+                gas = -0.5f;
+                brake = 0.0f;
+            } else {
+                gas = 0.0f;
+                brake = 0.5f;
+            }
+            if (actionEnd < now) {
+                action = 0;
+                if (reverse)
+                    *(unsigned*)(v + 0x3ac) = now;
+            }
+            break;
+        }
+        case 4: case 5: case 6:
+            handbrake = 1;
+            steer = action == 4 ? 1.0f : (action == 5 ? -1.0f : 0.0f);
+            if (actionEnd < now)
+                action = 0;
+            break;
+        case 7: case 8: case 9:
+            steer = action == 7 ? 1.0f : (action == 8 ? -1.0f : 0.0f);
+            gas = action == 9 ? 0.5f : 1.0f;
+            if (actionEnd < now)
+                action = 0;
+            break;
+        case 0xa: case 0xb: case 0x14: case 0x15:
+            steer = (action == 0xb || action == 0x15) ? 0.25f : -0.25f;
+            brake = 0.001f;
+            if (actionEnd - 1250 < now)
+                steer = -steer;
+            if (actionEnd < now) {
+                if (action == 0x14 || action == 0x15) {
+                    action = 1;
+                    actionEnd = now + 4000;
+                } else
+                    action = 0;
+            }
+            break;
+        case 0xd: case 0xe:
+            gas = -0.75f;
+            steer = Func_429a70_41e(v);
+            if (action == 0xe)
+                steer = -steer;
+            if (actionEnd < now) {
+                action = 0;
+                *(unsigned*)(v + 0x3ac) = now;
+            }
+            break;
+        case 0x13: {
+            float current = *(float*)(v + 0x494);
+            float step = (float)(gDriveTimeStep_43a * 0.05);
+            steer = current <= 0.0f ? current - step : current + step;
+            if (current <= 0.0f && steer < -0.5f) steer = -0.5f;
+            if (current > 0.0f && steer > 0.5f) steer = 0.5f;
+            if (actionEnd < now) {
+                brake = 1.0f;
+                action = 0;
+            }
+            break;
+        }
+        case 0x17: {
+            steer = *(float*)(v + 0x494);
+            gas = 1.0f;
+            CVector forward;
+            ((CPlaceableFwd_43a*)vehicle)->GetForward(&forward);
+            float impulse = (float)(gDriveTimeStep_43a * (double)0.012f);
+            vehicle->m_moveSpeed[0] += impulse * forward.x;
+            vehicle->m_moveSpeed[1] += impulse * forward.y;
+            vehicle->m_moveSpeed[2] += impulse * forward.z;
+            if (actionEnd < now)
+                action = 0;
+            break;
+        }
+        default:
+            if (action >= 0xf && action <= 0x12 && actionEnd < now)
+                action = 0;
+            SetVehicleMissionInputs_439140(vehicle, &steer, &gas, &brake, &handbrake);
+            break;
+        }
+    }
+    *(float*)(v + 0x494) = steer;
+    *(float*)(v + 0x49c) = gas;
+    v[0x428] = (v[0x428] & ~0x20) | ((handbrake & 1) << 5);
+    *(float*)(v + 0x4a0) = brake;
+    if (vehicle->m_modelIndex == 0x21b) {
+        *(float*)(v + 0x994) = gas;
+        *(float*)(v + 0x988) = steer;
+    }
+}
+
 // 0x43a7a0
 void CUnk_422467::Func_43a7a0(float a0) { field_c = a0; }
 

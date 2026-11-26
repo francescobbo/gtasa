@@ -9,6 +9,7 @@ struct CVector {
     float NormaliseAndMag();                  // 0x5b33f0 the same, returning the old length (1 when zero)
     float Magnitude2D();                      // 0x406ec0 sqrt(x*x + y*y)
     CVector& operator-=(const CVector& v);    // 0x406f00
+    CVector& operator/=(float f);             // 0x410410
     float MagnitudeSqr();                     // 0x406f30
     float Magnitude();                        // 0x408600
     float MagnitudeSqrInline() const { return x * x + y * y + z * z; } // MagnitudeSqr (0x406f30) where the original inlines it

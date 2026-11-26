@@ -23,6 +23,15 @@ void  Func_763c60();                // 0x763c60
 void  Func_763c90();                // 0x763c90
 extern int gPlugin_94d868; // 0x94d868
 
+class CUnk_763c20 { // placeholder: class unknown (row 0x763c20)
+public:
+    void Func_7645b0(int); // 0x7645b0
+    void Func_764db0(int a0);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int* field_8; // +0x8
+};
+
 // 0x763c20
 void* Func_763c20(void* obj, int, int) {
     if (gPlugin_94d868 > 0)
@@ -227,6 +236,25 @@ extern int           gField_d13c80;      // 0xd13c80
 extern CList_764a50  gList_d13c84;       // 0xd13c84
 extern CEntry_d13e58 gEntries_d13e58[17]; // 0xd13e58
 
+// 0x764420
+void CEntry_d13e58::Grow(int capacity) {
+    if (capacity == list.capacity)
+        return;
+    int* data = new int[capacity];
+    for (int i = 0; i < list.count && i < capacity; ++i)
+        data[i] = list.data[i];
+    if (capacity < list.count) {
+        int i = capacity;
+        do {
+            ((IUnknown*)list.data[i])->Release();
+            ++i;
+        } while (i < list.count);
+    }
+    delete list.data;
+    list.data = data;
+    list.capacity = capacity;
+}
+
 // the pooled index buffer with the smallest size of at least n indices (removed from the pool)
 // 0x764360
 IDirect3DIndexBuffer9* CEntry_d13e58::TakeBest(int n) {
@@ -382,6 +410,18 @@ bool CTexPool_d13c78::Push(IDirect3DTexture9* t) {
 }
 
 // a raster's texture is done with: kept in a pool by (format, size, levels) for reuse, else released
+// 0x764db0
+void CUnk_763c20::Func_764db0(int a0) {
+    if (field_4 >= field_0) {
+        int i;
+        for (i = 0; field_4 >= field_0; i++) {
+            Func_7645b0(field_0 + field_0);
+        }
+    }
+    field_8[field_4] = a0;
+    field_4++;
+}
+
 // 0x764df0
 void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
     int lv = 1;

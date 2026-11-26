@@ -13,6 +13,15 @@ extern int g_943410[]; // 0x943410
 
 int Func_827260(void* m); // 0x827260 (RenderWare): matrix destroy
 
+class CUnk_5b0b80 { // placeholder: class unknown (row 0x5b0b80)
+public:
+    void Func_5b2890(CUnk_5b0b80* p0, CUnk_5b0b80* p1);
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+};
+
 // 0x48-byte matrix: four 3-float rows (stride 0x10) and an attached RenderWare matrix.
 
 // Matrix links (0x54 bytes: a CMatrix of 0x48 with the RW matrix at +0x40 and "owns it" at +0x44,
@@ -286,6 +295,30 @@ void CMatrix::SetTranslate(float a0, float a1, float a2) {
 // 0x5b13d0
 void CMatrix::SetTranslateOnly(float a0, float a1, float a2) { pos.x = a0; pos.y = a1; pos.z = a2; }
 
+// Every row, including translation, is rotated about Y.
+// 0x5b14e0
+void CMatrix::Func_5b14e0(float a) {
+    float c = (float)cos(a);
+    float s = (float)sin(a);
+    struct { float rx, rz, ux, uz, ax, az, px, pz; } rotated;
+    rotated.rx = right.x * c + s * right.z;
+    rotated.rz = right.z * c - right.x * s;
+    rotated.ux = c * up.x + up.z * s;
+    rotated.uz = up.z * c - up.x * s;
+    rotated.ax = c * at.x + at.z * s;
+    rotated.az = at.z * c - at.x * s;
+    rotated.px = c * pos.x + pos.z * s;
+    rotated.pz = pos.z * c - pos.x * s;
+    right.x = rotated.rx;
+    right.z = rotated.rz;
+    up.x = rotated.ux;
+    up.z = rotated.uz;
+    at.x = rotated.ax;
+    at.z = rotated.az;
+    pos.x = rotated.px;
+    pos.z = rotated.pz;
+}
+
 // every row (translation included) rotated by a about z
 // 0x5b15d0
 void CMatrix::Func_5b15d0(float a) {
@@ -303,6 +336,49 @@ void CMatrix::Func_5b15d0(float a) {
     at.y = ay;
     pos.x = px;
     pos.y = py;
+}
+
+// Rotates all four vectors using the same Euler basis as SetRotateXYZ.
+// 0x5b16b0
+void CMatrix::Func_5b16b0(float x, float y, float z) {
+    float cx = cosf(x), sx = sinf(x);
+    float cy = cosf(y), sy = sinf(y);
+    float cz = cosf(z), sz = sinf(z);
+    float sinXSinZ = sx * sz;
+    float sinXCosZ = sx * cz;
+    float xx = cy * cz - sy * sinXSinZ;
+    float xy = sz * cy + sinXCosZ * sy;
+    float xz = -cx * sy;
+    float yx = -sz * cx;
+    float yy = cz * cx;
+    float zx = sinXSinZ * cy + sy * cz;
+    float zy = sy * sz - sinXCosZ * cy;
+    float zz = cx * cy;
+
+    CVector newRight = {
+        yx * right.y + xx * right.x + zx * right.z,
+        yy * right.y + xy * right.x + zy * right.z,
+        sx * right.y + xz * right.x + zz * right.z
+    };
+    CVector newUp = {
+        yx * up.y + xx * up.x + zx * up.z,
+        yy * up.y + xy * up.x + zy * up.z,
+        sx * up.y + xz * up.x + zz * up.z
+    };
+    CVector newAt = {
+        xx * at.x + yx * at.y + zx * at.z,
+        xy * at.x + yy * at.y + zy * at.z,
+        xz * at.x + sx * at.y + zz * at.z
+    };
+    CVector newPos = {
+        yx * pos.y + xx * pos.x + zx * pos.z,
+        yy * pos.y + xy * pos.x + zy * pos.z,
+        sx * pos.y + xz * pos.x + zz * pos.z
+    };
+    right = newRight;
+    up = newUp;
+    at = newAt;
+    pos = newPos;
 }
 
 // re-orthonormalises the rotation: at = |right x up|, right = |up x at|, up = at x right
@@ -592,6 +668,25 @@ CMatrix* Func_5b2590(CMatrix* out, CMatrix* a, CMatrix* b) {
     return out;
 }
 
+// 0x5b26e0
+CMatrix* AddMatrices_5b26e0(CMatrix* out, const CMatrix* left, const CMatrix* right) {
+    out->m_attached = 0;
+    out->m_ownsAttached = 0;
+    out->right.x = left->right.x + right->right.x;
+    out->right.y = left->right.y + right->right.y;
+    out->right.z = left->right.z + right->right.z;
+    out->up.x = left->up.x + right->up.x;
+    out->up.y = left->up.y + right->up.y;
+    out->up.z = left->up.z + right->up.z;
+    out->at.x = left->at.x + right->at.x;
+    out->at.y = left->at.y + right->at.y;
+    out->at.z = left->at.z + right->at.z;
+    out->pos.x = left->pos.x + right->pos.x;
+    out->pos.y = left->pos.y + right->pos.y;
+    out->pos.z = left->pos.z + right->pos.z;
+    return out;
+}
+
 // 0x5b2770 target: ??0CMatrix@@QAE@PAM_N@Z
 CMatrix::CMatrix(float* rw, bool owns) {
     m_attached = 0;
@@ -602,6 +697,7 @@ CMatrix::CMatrix(float* rw, bool owns) {
 struct CQuaternion_5b2 {
     void Set(const float* m);
     void Get(float* m); // 0x5b27a0
+    void SetAxisAngle(CVector* axis, float angle); // 0x5b2e20
     void Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float theta, float invSinTheta, float t); // 0x5b2ff0
     float x, y, z, w;
 };
@@ -620,6 +716,17 @@ void CQuaternion_5b2::Get(float* m) {
     m[2] = z2 * x - y2 * w;
     m[6] = y * z2 + wx2;
     m[10] = 1.0f - (y * y2 + xx2);
+}
+
+// 0x5b2890
+void CUnk_5b0b80::Func_5b2890(CUnk_5b0b80* p0, CUnk_5b0b80* p1) {
+    field_0 = p0->field_4 * p1->field_8 - p0->field_8 * p1->field_4;
+    field_4 = p0->field_8 * p1->field_0 - p0->field_0 * p1->field_8;
+    field_8 = p0->field_0 * p1->field_4 - p1->field_0 * p0->field_4;
+    field_0 = p1->field_c * p0->field_0 + p1->field_0 * p0->field_c + field_0;
+    field_4 = p1->field_c * p0->field_4 + p1->field_4 * p0->field_c + field_4;
+    field_8 = p1->field_c * p0->field_8 + p0->field_c * p1->field_8 + field_8;
+    field_c = p1->field_c * p0->field_c - (p0->field_0 * p1->field_0 + p1->field_4 * p0->field_4 + p0->field_8 * p1->field_8);
 }
 
 // 0x5b2b10
@@ -664,6 +771,16 @@ void CQuaternion_5b2::Set(const float* m) {
 
 // spherical interpolation from a to b by t (theta = their angle, 1/sin(theta) given); b when theta is 0,
 // the shorter way round past pi/2
+// 0x5b2e20
+void CQuaternion_5b2::SetAxisAngle(CVector* axis, float angle) {
+    float half = (float)(angle * 0.5);
+    float sinHalf = (float)sin(half);
+    x = axis->x * sinHalf;
+    y = axis->y * sinHalf;
+    z = axis->z * sinHalf;
+    w = (float)cos(half);
+}
+
 // 0x5b2ff0
 void CQuaternion_5b2::Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float theta, float invSinTheta, float t) {
     if (theta == 0.0f) {
@@ -773,3 +890,21 @@ float g_c40eec = g_943408 * 10.0; // 0xc40eec
 extern float g_9434d0; // 0x9434d0
 // 0x89b530 target: ??__Eg_c412f0@@YAXXZ
 float g_c412f0 = g_9434d0 * 10.0; // 0xc412f0
+
+// 0x5b13f0
+void CMatrix::Func_5b13f0(float angle) {
+    float c = (float)cos(angle);
+    float s = (float)sin(angle);
+    float rightY = right.y;
+    float upY = up.y;
+    float atY = at.y;
+    float posY = pos.y;
+    right.y = c * right.y - s * right.z;
+    right.z = right.z * c + rightY * s;
+    up.y = up.y * c - up.z * s;
+    up.z = upY * s + up.z * c;
+    at.y = at.y * c - at.z * s;
+    at.z = atY * s + at.z * c;
+    pos.y = pos.y * c - pos.z * s;
+    pos.z = c * pos.z + posY * s;
+}

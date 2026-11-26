@@ -24,7 +24,7 @@ extern unsigned short g_93fd94; // 0x93fd94
 extern unsigned short g_93fd98; // 0x93fd98
 extern unsigned short g_93fd9c; // 0x93fd9c
 extern int g_9151f0[]; // 0x9151f0
-void Func_766a40(int); // 0x766a40
+unsigned short Func_766a40(void* atomic); // 0x766a40
 extern float g_c0f6e0; // 0xc0f6e0
 extern float g_c0f6e4; // 0xc0f6e4
 extern float g_c0f6f8; // 0xc0f6f8
@@ -114,6 +114,8 @@ public:
     void Func_4a4df0();
     bool Func_4a5030();
     void Func_4a5080();
+    void AddSparks(CVector* position, CVector* direction, float speed, int count,
+                   CVector movement, int type, float spread, float life);
     void Func_4a7a70(void* entity, const char* name, CVector* offset, RwMatrix_fx* rwMatrix);
     void Func_4a7b10(void* entity);
     void Func_4a7b60(); // 0x4a7b60
@@ -969,7 +971,7 @@ bool IsGlassBreakable_543(void* e) {
 }
 
 // 0x4a31b0
-void Func_4a31b0(int a0) { Func_766a40(a0); }
+void Func_4a31b0(int a0) { Func_766a40((void*)a0); }
 
 void SetAtomicFlags_4a31(void* atomic, short flags); // 0x766a20
 static inline CPreRenderEntry_4a3* FindPreRender_4a31(void* e) {
@@ -1003,6 +1005,20 @@ void SetupTagAtomic_4a3290(char* atomic) {
     SetAtomicFlags_4a3(atomic, 0);
 }
 
+// 0x4a32c0
+void RenderBreakableGlass_543(void* atomic) {
+    char* rwAtomic = (char*)atomic;
+    char* geometry = *(char**)(rwAtomic + 0x18);
+    char* material = *(char**)(*(char**)(geometry + 0x20) + 4);
+    int colour = *(int*)(material + 4);
+    unsigned char alpha = (unsigned char)Func_766a40(atomic);
+    unsigned short factor = Func_766a40(atomic);
+    ((unsigned char*)&colour)[3] = (unsigned char)(alpha * factor / 255);
+    *(int*)(material + 4) = colour;
+    typedef void* (__cdecl* AtomicRender)(void*);
+    (*(AtomicRender*)(rwAtomic + 0x48))(atomic);
+}
+
 // 0x4a3680
 float Func_4a3680() { return g_c0f6e0 / 10.0; }
 
@@ -1014,6 +1030,14 @@ float Func_4a36c0() { return g_c0f6f8 / 10.0; }
 
 bool IsPlayerInSpecialArea_4a3(); // 0x4449a0
 extern unsigned gTimeInMs_c0fd74; // 0xc0fd74
+
+// 0x4a38c0
+char Func_4a38c0() {
+    unsigned phase = (gTimeInMs_c0fd74 >> 1) & 0x3fff;
+    if (phase < 12000)
+        return 2;
+    return phase >= 15384;
+}
 extern char g_9e0c76; // 0x9e0c76
 // light state by time (0 off/green, 1, 2), 0 in the special area; same-unit helper of 0x4a3b60
 // 0x4a3790
@@ -1416,6 +1440,38 @@ bool CFx_b125e0::Func_4a5030() {
 
 // 0x4a5080
 void CFx_b125e0::Func_4a5080() { g_b12650.Func_4b0e40(); Func_4a4c10(); }
+
+extern CMatrix* gSparksCameraMatrix_4a5; // 0xbfc45c
+extern CVector gSparksCameraPosition_4a5; // 0xbfc44c
+extern float gSparksTimeStep_4a5; // 0xc0fd50
+extern CFxSystem* gSparkSystem_4a5; // 0xb1260c (prt_spark_2)
+
+// 0x4a5630
+void CFx_b125e0::AddSparks(CVector* position, CVector* direction, float speed, int count,
+                          CVector movement, int, float spread, float life) {
+    const CVector& camera = gSparksCameraMatrix_4a5 ? gSparksCameraMatrix_4a5->pos : gSparksCameraPosition_4a5;
+    CVector relative = camera - *position;
+    float distanceSq = relative.x * relative.x + relative.y * relative.y + relative.z * relative.z;
+    if (distanceSq > 22500.0f || (distanceSq > 225.0 && (gFrameCounter_c0fd40 & 1)))
+        return;
+
+    CFxPrtMult multipliers;
+    multipliers.m_mult[5] = 0.0f;
+    multipliers.m_life = (float)(life * (double)0.8f);
+    CVector trail = gSparksTimeStep_4a5 * movement;
+    double width = spread - -spread;
+    for (int i = 0; i < count; ++i) {
+        float fraction = 1.0f - (float)i / count;
+        CVector velocity = *direction;
+        velocity.x += (float)(rand() / 32767.0 * width - spread);
+        velocity.y += (float)(rand() / 32767.0 * width - spread);
+        velocity.z += (float)(rand() / 32767.0 * width - spread);
+        velocity = speed * velocity;
+        CVector origin = *position - fraction * trail;
+        gSparkSystem_4a5->AddParticle(&origin, &velocity, (float)(fraction * (double)0.05f),
+                                     &multipliers, -1.0f, 1.2f, 0.6f, false);
+    }
+}
 
 // 0x4a7a40
 CUnk_49f47b* CUnk_49f47b::Func_4a7a40(char a0) {

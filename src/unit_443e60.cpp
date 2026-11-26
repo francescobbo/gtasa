@@ -165,6 +165,32 @@ void CheckRestrictedAreas_444410(char force) {
     }
 }
 
+static void ConsiderTrainRestriction_444(double x, double y, const CVector& position, const CVector& velocity,
+                                         char bothDirections, CVector* out, float& closest) {
+    CVector offset = {(float)(x - position.x), (float)(y - position.y), 0.0f - position.z};
+    float projection = velocity.x * offset.x + velocity.y * offset.y + velocity.z * offset.z;
+    if (!(0.0f < projection) && !bothDirections)
+        return;
+    float distance = sqrtf(offset.x * offset.x + offset.y * offset.y);
+    if (distance < closest) {
+        *out = offset;
+        closest = distance;
+    }
+}
+
+// Horizontal distance and three-dimensional displacement to the nearest currently restricted point.
+// 0x444580
+float TrainScriptProximity_444580(CVector position, CVector velocity, char bothDirections, CVector* out) {
+    float closest = 100000.0f;
+    if (GetStatValue_4444(0xb5) == 0.0f)
+        ConsiderTrainRestriction_444(82.0, -1021.0, position, velocity, bothDirections, out, closest);
+    if (GetStatValue_4444(0xb5) == 1.0f)
+        ConsiderTrainRestriction_444(-1568.0, 537.0, position, velocity, bothDirections, out, closest);
+    if (GetStatValue_4444(0xb5) <= 1.0f)
+        ConsiderTrainRestriction_444(2770.0, 277.0, position, velocity, bothDirections, out, closest);
+    return closest;
+}
+
 // the player is outside, not above 950 m, and either 0x9e0c9d is set or (with 0xbffc14) he is in one of
 // two rectangles (1620..2824 x -2178..-1067, 157..1630 x -1950..-1192)
 // 0x4449a0
@@ -206,6 +232,18 @@ CUnk_4437ab* CUnk_4437ab::Func_444b70(CUnk_4437ab* p0) {
 CWeapon::CWeapon() {
     field_14 = 0;
     field_18 = 0;
+}
+
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+extern int g_c10260_444;  // 0xc10260 the second player's ped
+extern char g_9146a2_444; // 0x9146a2
+// whether the ped may move in dir: true unless both players exist and 0x9146a2 is set (the two-player
+// distance limit, not written yet)
+// 0x444bb0
+bool Func_444bb0(CPed* ped, CVector dir, float f) {
+    if (!g_c100d0 || !g_c10260_444 || !g_9146a2_444)
+        return true;
+    gta_missing_at(0x444be0, "two-player movement limit");
 }
 
 // game logic per frame (CGameLogic::Update-like; name unproven): two-player distance warnings, player
@@ -681,6 +719,57 @@ extern char gZoneInfos_c2eff8[][0x11]; // 0xc2eff8
 extern int  g_9e2634_446;          // 0x9e2634: count
 extern int  g_9e2608_446[];        // 0x9e2608: zone indices
 extern char gZones_c309bc[][0x20]; // 0xc309bc (+0: zone info index, word)
+
+extern unsigned short gTerritoryZoneCount_446; // 0xc30934
+extern int gTerritoryCounts_446[3]; // 0x9e25cc
+extern int gTerritoryFactions_446[3]; // 0x9e25d8
+extern float gTerritoryShare_446; // 0x9e263c
+void SetTerritoryStat_446(unsigned short stat, float value); // 0x570900
+
+// 0x446ce0
+void Func_446ce0_4495() {
+    int counts[3] = {0, 0, 0};
+    int factions[3] = {1, 0, 2};
+    for (int zone = 0; zone < gTerritoryZoneCount_446; ++zone) {
+        unsigned index = *(unsigned short*)gZones_c309bc[zone];
+        if (!index)
+            continue;
+        const unsigned char* strengths = (unsigned char*)gZoneInfos_c2eff8[index];
+        int rivals = strengths[0] + strengths[2];
+        if (!rivals && !strengths[1])
+            continue;
+        if (rivals <= strengths[1])
+            ++counts[0];
+        else if (strengths[2] < strengths[0])
+            ++counts[1];
+        else
+            ++counts[2];
+    }
+    float held = (float)counts[0];
+    SetTerritoryStat_446(0xec, held);
+    SetTerritoryStat_446(0xed, GetStatValue_4444(0xed) < held ? held : GetStatValue_4444(0xed));
+
+    int total = counts[0] + counts[1] + counts[2];
+    gTerritoryShare_446 = total ? held / total : 0.0f;
+    if (!total)
+        return;
+    for (int pass = 0; pass < 2; ++pass) {
+        for (int i = 0; i < 2; ++i) {
+            if (counts[i] < counts[i + 1]) {
+                int count = counts[i];
+                int faction = factions[i];
+                counts[i] = counts[i + 1];
+                factions[i] = factions[i + 1];
+                counts[i + 1] = count;
+                factions[i + 1] = faction;
+            }
+        }
+    }
+    for (int i = 0; i < 3; ++i) {
+        gTerritoryCounts_446[i] = counts[i];
+        gTerritoryFactions_446[i] = factions[i];
+    }
+}
 // the zone info is one of the listed zones' (or the single one at 0x9147a8 with 0x9e2631); true when none
 // is listed
 // 0x446e80

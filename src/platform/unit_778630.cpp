@@ -11,6 +11,16 @@
 #include <stdio.h>
 #include <math.h>
 #include "Pool_763530.h"
+extern char g_d189e4; // 0xd189e4
+extern char g_d18a2c; // 0xd18a2c
+extern int* g_d18988; // 0xd18988
+extern int* g_d18984; // 0xd18984
+extern short g_c00516; // 0xc00516
+extern short g_c00786; // 0xc00786
+extern short g_c00526; // 0xc00526
+extern short g_c00528; // 0xc00528
+extern short g_c00796; // 0xc00796
+extern short g_c00798; // 0xc00798
 
 // Unit 0x778630-0x778f60 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): memory
 // allocation wrappers.
@@ -64,3 +74,40 @@ void* MallocAligned(int size, int align, int unused) {
 
 // 0x778740
 void FreeAligned(void* p) { free(((void**)p)[-1]); }
+
+// 0x778760
+int Func_778760(int a0) { return a0; }
+
+// 0x778770
+int Func_778770(int a0) { return a0; }
+
+// 0x778780
+void Func_778780(char a0) { g_d189e4 = a0; g_d18a2c = a0; }
+
+// 0x7787e0
+int Func_7787e0(int a0) { return g_d18988[a0]; }
+
+// 0x778800
+int Func_778800(int a0) { return g_d18984[a0]; }
+
+// 0x778d30
+float Func_778d30(float a0, float a1) { return pow(a0, a1); }
+
+// 0x778d50
+int Func_778d50() {
+    if (!g_c00796 || g_c00526) {
+        if (g_c00798 && !g_c00528) {
+            return 1;
+        }
+        return 0;
+    }
+    return 1;
+}
+
+// 0x778d90
+int Func_778d90() {
+    if (g_c00786 && !g_c00516) {
+        return 1;
+    }
+    return 0;
+}

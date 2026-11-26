@@ -12,8 +12,42 @@
 // Unit 0x5a74b0-0x5b0b80 (split from unit_56061a.cpp; start: medium objmap boundary).
 class CUnk_56061a;
 
+class CUnk_5a74b0 { // placeholder: class unknown (row 0x5a74b0)
+public:
+    void Func_5aa7d0(int a0);
+    void Func_5aa200(int a0);
+    char pad_0[0xf];
+    char field_f; // +0xf
+    int field_10[1]; // +0x10
+    char pad_14[0x64];
+    int field_78[1]; // +0x78
+};
+
+// 0x5aa200
+void CUnk_5a74b0::Func_5aa200(int a0) {
+    int i;
+    for (i = 0; i < 8; i++) {
+        if (!field_10[i]) {
+            field_10[i] = a0;
+            field_f++;
+            return;
+        }
+    }
+}
+
 // 0x5aa7c0
 int CUnk_56061a_3::Func_5aa7c0(int a0) { return field_38[a0]; }
+
+// 0x5aa7d0
+void CUnk_5a74b0::Func_5aa7d0(int a0) {
+    int i;
+    for (i = 0; i < 16; i++) {
+        if (!field_78[i]) {
+            field_78[i] = a0;
+            return;
+        }
+    }
+}
 
 // 0x5aa800
 int CUnk_56061a::Func_5aa800() { return field_8; }

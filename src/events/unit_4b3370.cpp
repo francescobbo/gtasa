@@ -1,4 +1,5 @@
 #include <math.h>
+#include <stdlib.h>
 // CEvent unit (units.txt row 0x4b3370-0x4b9905): the AI event classes (RTTI names).
 // Trivial virtual overrides, ctors and dtors; slot names are placeholders (see include/Event.h).
 #include "Event.h"
@@ -6,6 +7,7 @@
 #include "Referenced.h"
 #include "Pool.h"
 #include "events/EventClasses.h"
+#include "events/EventHandler_4cd.h"
 #include "Task.h"
 #include "Matrix.h"
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
@@ -44,9 +46,11 @@ struct CPedGroup_4b3 {
 extern CPedGroup_4b3 gPedGroups_4b3[8]; // 0xc96780
 struct CEntity_4b3 {
     CMatrix* GetMatrix(); // 0x410120
+    CVector* GetPosition(); // 0x404b30
 };
 struct CObj_ca21e0 {
     bool Func_635f30(void* ped); // 0x635f30
+    void* Func_635f70(void* ped); // 0x635f70
     void Func_636750(const char* name, void* ped, int a, int time, int b, CVector* pos, int c, float r, int d, int e, int f); // 0x636750
 };
 extern CObj_ca21e0 gObj_ca21e0_4b3; // 0xca21e0
@@ -184,6 +188,33 @@ struct CEventDel_4b3 {
 };
 extern char gPedEvents_b12728[8][0xc];      // 0xb12728
 extern char gVehicleEvents_b12788[8][0x10]; // 0xb12788
+extern unsigned gPedEventTime_4b3; // 0xc0fd74
+
+// 0x4b3980
+bool QueueAcquaintanceEvent_4b3980(CReferenced* ped, CEvent* event) {
+    int firstFree = -1;
+    for (int i = 0; i < 8; ++i) {
+        char* slot = gPedEvents_b12728[i];
+        CEvent* pending = *(CEvent**)(slot + 4);
+        if (*(CReferenced**)slot == ped) {
+            int pendingType = pending->GetEventType();
+            if (event->GetEventType() == pendingType)
+                return false;
+        } else if (firstFree == -1 && !pending) {
+            firstFree = i;
+        }
+    }
+    if (firstFree == -1)
+        return false;
+    float delayDraw = (float)((rand() & 0xffff) * 0.000030517578125);
+    char* slot = gPedEvents_b12728[firstFree];
+    *(CReferenced**)slot = ped;
+    if (ped)
+        ped->AddReference((CReferenced**)slot);
+    *(CEvent**)(slot + 4) = event;
+    *(unsigned*)(slot + 8) = gPedEventTime_4b3 + 300 + (int)(delayDraw * 500.0);
+    return true;
+}
 // scripted ped events (8 of 0xc at 0xb12728: ped, event, id): references dropped, events deleted
 // 0x4b3a70
 void Func_4b3a70() {
@@ -399,6 +430,14 @@ bool CEventPedCollisionWithPed::Vfunc5(void* ped) {
     return true;
 }
 
+// 0x4b4500
+CEventObjectCollision::CEventObjectCollision(unsigned short piece, float impulse, CReferenced* object,
+                                             CVector* normal, CVector* point, int mode)
+    : field_c(piece), field_e((short)mode), field_10(impulse), field_14(object), field_18(*normal), field_24(*point) {
+    if (field_14)
+        field_14->AddReference(&field_14);
+}
+
 // 0x4b45a0
 int CEventObjectCollision::GetEventType() { return 5; }
 
@@ -411,8 +450,35 @@ int CEventObjectCollision::GetEventPriority() { return 57; }
 // 0x4b45d0
 CEventObjectCollision::~CEventObjectCollision() { if (field_14) field_14->RemoveReference(&field_14); }
 
+// 0x4b4630
+bool CEventObjectCollision::Vfunc5(void* p) {
+    CPed_4b3* ped = (CPed_4b3*)p;
+    if (*(void**)((char*)ped + 0xfc))
+        return false;
+    if (!field_14)
+        return false;
+    if (((unsigned char*)field_14)[0x40] & 0x20)
+        return false;
+    return !ped->Func_5fb9a0() && ped->Func_5fbea0();
+}
+
+// 0x4b4680
+bool CEventObjectCollision::IsHeadOnFor(void* ped) {
+    CVector normal = field_18;
+    CVector* forward = (CVector*)(*(char**)((char*)ped + 0x14) + 0x10);
+    normal.z = 0.0f;
+    normal.Normalise();
+    float dot = normal.y * forward->y + normal.x * forward->x + normal.z * forward->z;
+    return -dot > (double)0.9397f;
+}
+
 // 0x4b46f0
 bool CEventObjectCollision::TakesPriorityOver(CEvent* other) { return true; }
+
+// 0x4bf830
+CEvent* CEventObjectCollision::Clone() {
+    return new CEventObjectCollision(field_c, field_10, field_14, &field_18, &field_24, field_e);
+}
 
 // 0x4b47a0
 int CEventBuildingCollision::GetEventType() { return 6; }
@@ -440,6 +506,74 @@ CEventBuildingCollision::CEventBuildingCollision(short piece, float impulse, CRe
         field_18[k] = a[k];
     for (int k = 0; k < 3; k++)
         field_24[k] = b[k];
+    if (field_14)
+        field_14->AddReference(&field_14);
+}
+
+// 0x4b4840
+bool CEventBuildingCollision::TakesPriorityOver(CEvent* other) {
+    int type = other->GetEventType();
+    return type != GetEventType();
+}
+
+extern float gBuildingCollisionNormalLimit_8b7608; // 0x8b7608
+extern double gBuildingCollisionFacingLimit_8a4798; // 0x8a4798
+
+// 0x4b4870
+bool CEventBuildingCollision::Vfunc5(void* p) {
+    CPed_4b3* ped = (CPed_4b3*)p;
+    char* bytes = (char*)p;
+    if (ped->Func_5fb9a0() || !ped->Func_5fbea0() || *(short*)(pad_c + 2) == 1)
+        return false;
+    if (!(field_18[2] <= gBuildingCollisionNormalLimit_8b7608) &&
+        !(*(unsigned*)((char*)field_14 + 0x1c) & 0x400000))
+        return false;
+    if (*(void**)(bytes + 0xfc))
+        return false;
+    CVector normal = {field_18[0], field_18[1], 0.0f};
+    normal.Normalise();
+    const CVector& forward = (*(CMatrix**)(bytes + 0x14))->up;
+    float facing = forward.x * normal.x + forward.y * normal.y + forward.z * normal.z;
+    if (facing > gBuildingCollisionFacingLimit_8a4798)
+        return false;
+    char* intelligence = *(char**)(bytes + 0x47c);
+    CEventHandler_4cd* handler = (CEventHandler_4cd*)(intelligence + 0x34);
+    CEvent* event = handler->history.temp ? handler->history.temp : handler->history.current;
+    if (handler->GetCurrentEventType() == 6 &&
+        ((CEventBuildingCollision*)event)->field_14 == field_14 && facing > -0.5f)
+        return false;
+    if (handler->GetCurrentEventType() == 0x3c &&
+        ((CEventBuildingCollision*)event)->field_14 == field_14 && facing > -0.5f)
+        return false;
+    if (((CIntel_4b3*)intelligence)->taskMgr.FindActiveTaskByType(0x10b))
+        return false;
+    return handler->GetCurrentEventType() != 0x1f;
+}
+
+// 0x4b49d0
+bool CEventBuildingCollision::IsHeadOnFor(void* ped) {
+    CVector* forward = (CVector*)(*(char**)((char*)ped + 0x14) + 0x10);
+    CVector normal = *(CVector*)field_18;
+    normal.z = 0.0f;
+    normal.Normalise();
+    float dot = forward->y * normal.y + forward->x * normal.x + forward->z * normal.z;
+    if (-dot > (double)0.866f)
+        return true;
+    return false;
+}
+
+// 0x4bf8b0
+CEvent* CEventBuildingCollision::Clone() {
+    return new CEventBuildingCollision(*(short*)pad_c, *(float*)(pad_c + 4),
+                                       field_14, field_18, field_24, *(short*)(pad_c + 2));
+}
+typedef char CEventBuildingCollision_size_check[sizeof(CEventBuildingCollision) == 0x30 ? 1 : -1];
+
+// 0x4b4a40
+CEventDraggedOutCar::CEventDraggedOutCar(CReferenced* veh, CReferenced* ped, bool driver)
+    : field_14(ped), field_18(veh), field_1c(driver) {
+    if (field_18)
+        field_18->AddReference(&field_18);
     if (field_14)
         field_14->AddReference(&field_14);
 }
@@ -562,11 +696,41 @@ bool CEventGroupEvent::Vfunc6(void* group) {
     return ((CMembership_4b3*)((char*)group + 8))->IsMember(field_c) != 0;
 }
 
+static __forceinline bool IsPreferredGroupEvent_4b59(int type) {
+    return type == 0x36 || type == 0x37 || type == 0x39 || type == 0x47 ||
+           type == 0x4c || type == 7 || type == 0x4d;
+}
+
+// 0x4b5930
+bool CEventGroupEvent::Func_4b5930(CEvent* other) {
+    CEvent* mine = (CEvent*)field_10;
+    CEvent* theirs = (CEvent*)((CEventGroupEvent*)other)->field_10;
+    bool minePreferred = IsPreferredGroupEvent_4b59(mine->GetEventType());
+    bool theirsPreferred = IsPreferredGroupEvent_4b59(theirs->GetEventType());
+    if (minePreferred)
+        return true;
+    if (theirsPreferred)
+        return false;
+    return ((CEvent*)field_10)->TakesPriorityOver((CEvent*)((CEventGroupEvent*)other)->field_10);
+}
+
+// 0x4b59d0
+CEventPotentialGetRunOver::CEventPotentialGetRunOver(CVehicle* vehicle)
+    : field_14((CReferenced*)vehicle) {
+    if (field_14)
+        field_14->AddReference(&field_14);
+}
+
 // 0x4b5a40
 int CEventPotentialGetRunOver::GetEventType() { return 12; }
 
 // 0x4b5a50
 int CEventPotentialGetRunOver::Vfunc3() { return 0; }
+
+// 0x4b5a60
+void* CEventPotentialGetRunOver::Vfunc10() {
+    return field_14 ? *(void**)((char*)field_14 + 0x460) : 0;
+}
 
 // 0x4b5a80
 float CEventPotentialGetRunOver::Vfunc12() { return 100.0f; }
@@ -576,6 +740,28 @@ int CEventPotentialGetRunOver::GetEventPriority() { return 51; }
 
 // 0x4b5aa0
 CEventPotentialGetRunOver::~CEventPotentialGetRunOver() { if (field_14) field_14->RemoveReference(&field_14); }
+
+// 0x4b5b00
+bool CEventPotentialGetRunOver::Vfunc5(void* ped) {
+    if (!ALIVE(ped))
+        return false;
+    if (*(void**)((char*)ped + 0xfc))
+        return false;
+    if (*(unsigned*)((char*)ped + 0x46c) & 0x100)
+        return false;
+    if (!field_14)
+        return false;
+    // The ternary keeps MSVC from clearing ECX before the comparison.
+    return *(int*)((char*)field_14 + 0x590) == 5 ? false : true;
+}
+
+// 0x4b5b50
+CEventPotentialWalkIntoVehicle::CEventPotentialWalkIntoVehicle(CReferenced* veh, int mode) {
+    field_14 = veh;
+    field_18 = mode;
+    if (field_14)
+        field_14->AddReference(&field_14);
+}
 
 // 0x4b5bd0
 int CEventPotentialWalkIntoVehicle::GetEventType() { return 56; }
@@ -591,6 +777,13 @@ CEventPotentialWalkIntoVehicle::~CEventPotentialWalkIntoVehicle() { if (field_14
 
 // 0x4b5e00
 bool CEventPotentialWalkIntoVehicle::TakesPriorityOver(CEvent* other) { return true; }
+
+// 0x4b5e10
+CEventPotentialWalkIntoObject::CEventPotentialWalkIntoObject(CReferenced* object, int state)
+    : field_14(object), moveState(state) {
+    if (field_14)
+        field_14->AddReference(&field_14);
+}
 
 // 0x4b5e90
 int CEventPotentialWalkIntoObject::GetEventType() { return 44; }
@@ -682,6 +875,13 @@ int CEventVehicleHitAndRun::GetEventPriority() { return 14; }
 // 0x4b62b0
 CEventVehicleHitAndRun::~CEventVehicleHitAndRun() { if (field_10) field_10->RemoveReference(&field_10); if (field_c) field_c->RemoveReference(&field_c); }
 
+// 0x4b6320
+CEventPedEnteredMyVehicle::CEventPedEnteredMyVehicle(CReferenced* ped, CReferenced* veh, int seat)
+    : field_14(ped), field_18(veh), field_1c(seat) {
+    field_14->AddReference(&field_14); // sic: no null checks
+    field_18->AddReference(&field_18);
+}
+
 // 0x4b63a0
 int CEventPedEnteredMyVehicle::GetEventType() { return 17; }
 
@@ -727,6 +927,19 @@ int CEventChatPartner::GetEventPriority() { return 5; }
 // 0x4b65d0
 CEventChatPartner::~CEventChatPartner() { if (field_10) field_10->RemoveReference(&field_10); }
 
+// 0x4b6630
+bool CEventChatPartner::Vfunc5(void* ped) {
+    if (static_cast<CPed_4b3*>(ped)->Func_5fbea0() && field_10)
+        return true;
+    return false;
+}
+
+// 0x4b6660
+CEventSexyPed::CEventSexyPed(CReferenced* ped) : field_14(ped) {
+    if (field_14)
+        field_14->AddReference(&field_14);
+}
+
 // 0x4b66d0
 int CEventSexyPed::GetEventType() { return 20; }
 
@@ -742,6 +955,31 @@ int CEventSexyPed::GetEventPriority() { return 4; }
 // 0x4b6710
 CEventSexyPed::~CEventSexyPed() { if (field_14) field_14->RemoveReference(&field_14); }
 
+static CTask* FindMatchingPedTask_4b67(void* ped) {
+    CTask* t = INTEL(ped)->taskMgr.FindActiveTaskByType(0x4b2);
+    if (!t)
+        t = INTEL(ped)->taskMgr.FindActiveTaskByType(0x4bf);
+    if (!t)
+        t = INTEL(ped)->taskMgr.FindActiveTaskByType(0x4b3);
+    return t;
+}
+
+// 0x4b6770
+bool CEventSexyPed::Vfunc5(void* ped) {
+    if (!((CPed_4b3*)ped)->Func_5fbea0() || !field_14 || !((CPed_4b3*)field_14)->Func_5fbea0())
+        return false;
+    if (gObj_ca21e0_4b3.Func_635f30(ped) && gObj_ca21e0_4b3.Func_635f70(ped) == field_14)
+        return false;
+    CTask* pedTask = FindMatchingPedTask_4b67(ped);
+    if (!pedTask)
+        return true;
+    CTask* otherTask = FindMatchingPedTask_4b67(field_14);
+    if (!otherTask)
+        return true;
+    int type = otherTask->GetTaskType();
+    return pedTask->GetTaskType() != type;
+}
+
 // 0x4b68e0
 int CEventSexyVehicle::GetEventType() { return 21; }
 
@@ -753,6 +991,12 @@ int CEventSexyVehicle::GetEventPriority() { return 3; }
 
 // 0x4b6910
 CEventSexyVehicle::~CEventSexyVehicle() { if (field_c) field_c->RemoveReference(&field_c); }
+
+// 0x4b69a0
+CEventPedToChase::CEventPedToChase(CReferenced* ped) : field_c(ped) {
+    if (field_c)
+        field_c->AddReference(&field_c);
+}
 
 // 0x4b6a00
 int CEventPedToChase::GetEventType() { return 25; }
@@ -766,6 +1010,18 @@ int CEventPedToChase::GetEventPriority() { return 1; }
 // 0x4b6a30
 CEventPedToChase::~CEventPedToChase() { if (field_c) field_c->RemoveReference(&field_c); }
 
+// 0x4b6a90
+bool CEventPedToChase::Vfunc5(void* ped) {
+    // Keep the original explicit normalization of the predicate.
+    return ALIVE(ped) ? true : false;
+}
+
+// 0x4b6ab0
+CEventPedToFlee::CEventPedToFlee(CReferenced* ped) : field_c(ped) {
+    if (field_c)
+        field_c->AddReference(&field_c);
+}
+
 // 0x4b6b10
 int CEventPedToFlee::GetEventType() { return 26; }
 
@@ -777,6 +1033,12 @@ int CEventPedToFlee::GetEventPriority() { return 2; }
 
 // 0x4b6b40
 CEventPedToFlee::~CEventPedToFlee() { if (field_c) field_c->RemoveReference(&field_c); }
+
+// 0x4b6ba0
+bool CEventPedToFlee::Vfunc5(void* ped) {
+    // Keep the original explicit normalization of the predicate.
+    return ALIVE(ped) ? true : false;
+}
 
 // 0x4b6540
 CEventChatPartner::CEventChatPartner(bool leader, CReferenced* partner) : field_10(partner) {
@@ -873,6 +1135,19 @@ CEventAcquaintancePed::CEventAcquaintancePed(CReferenced* ped) : field_14(ped) {
 // 0x4b7100
 CEventAcquaintancePed::~CEventAcquaintancePed() { if (field_14) field_14->RemoveReference(&field_14); }
 
+// 0x4b7160
+bool CEventAcquaintancePed::TakesPriorityOver(CEvent* other) {
+    int otherType = other->GetEventType();
+    if (otherType != GetEventType()) {
+        int otherPriority = other->GetEventPriority();
+        return otherPriority <= GetEventPriority();
+    }
+    bool mineIsPlayer = field_14 && ((CPed_4b3*)field_14)->Func_5fb9a0();
+    CReferenced* otherPed = ((CEventAcquaintancePed*)other)->field_14;
+    bool theirsIsPlayer = otherPed && ((CPed_4b3*)otherPed)->Func_5fb9a0();
+    return mineIsPlayer && !theirsIsPlayer;
+}
+
 // 0x4b71e0
 bool CEventAcquaintancePed::Vfunc6(void* group) {
     if (!field_14)
@@ -901,6 +1176,20 @@ bool CEventAcquaintancePed::Vfunc5(void* ped) {
     return !PedsInSameGroup_4b3(ped, field_14);
 }
 
+// 0x4b7410
+bool CEventSeenCop::Vfunc5(void* ped) {
+    if (!field_14)
+        return false;
+    if (*(int*)((char*)ped + 0x730))
+        return false;
+    if (!ALIVE(ped))
+        return false;
+    if (!ALIVE(field_14))
+        return false;
+    // The ternary keeps MSVC from clearing ECX before the final test.
+    return PedsInSameGroup_4b3(ped, field_14) ? false : true;
+}
+
 // 0x4b74e0
 int CEventVehicleThreat::GetEventType() { return 30; }
 
@@ -924,6 +1213,28 @@ float CEventKnockOffBike::Vfunc12() { return 60.0f; }
 
 // 0x4b75f0
 int CEventKnockOffBike::GetEventPriority() { return 70; }
+
+// 0x4b7600
+CEventKnockOffBike::CEventKnockOffBike(CReferenced* bike, CVector* a, CVector* b, float f24, float f28,
+                                       unsigned char c36, unsigned char c34, int i2c, CReferenced* ped, bool bit0,
+                                       bool bit1) {
+    field_c = *a;
+    field_18 = *b;
+    field_24 = f24;
+    field_28 = f28;
+    field_2c = i2c;
+    field_30 = ped;
+    field_34 = c34;
+    field_35_b1 = bit1;
+    field_35_b0 = bit0;
+    field_36 = c36;
+    field_37 = 0;
+    field_38 = bike;
+    if (field_38)
+        field_38->AddReference(&field_38);
+    if (field_30)
+        field_30->AddReference(&field_30);
+}
 
 // 0x4b7760
 CEventKnockOffBike::~CEventKnockOffBike() { if (field_38) field_38->RemoveReference(&field_38); if (field_30) field_30->RemoveReference(&field_30); }
@@ -963,6 +1274,19 @@ CTask* CEventScriptCommand::Vfunc16() {
     return t;
 }
 
+struct CScriptCommandPed_4b8 {
+    int Func_5fbea0(); // 0x5fbea0
+};
+
+// 0x4b8390
+int CEventScriptCommand::Vfunc14(void* ped) {
+    if (ped)
+        return static_cast<CScriptCommandPed_4b8*>(ped)->Func_5fbea0();
+    if (!field_8 && field_4 > Vfunc3())
+        return 0;
+    return 1;
+}
+
 // 0x4b83d0
 bool CEventScriptCommand::Vfunc5(void* ped) {
     return ALIVE(ped) || field_14;
@@ -985,6 +1309,16 @@ int CEventScriptCommand::GetEventPriority() {
 
 // 0x4b8320
 CEventScriptCommand::~CEventScriptCommand() { delete field_10; }
+
+// 0x4b8490
+bool CEventScriptCommand::TakesPriorityOver(CEvent* other) {
+    if (field_14 && other->GetEventType() == 10)
+        return true;
+    if (field_14 && other->GetEventType() == 9)
+        return true;
+    int otherPriority = other->GetEventPriority();
+    return GetEventPriority() >= otherPriority;
+}
 
 // 0x4b84f0
 bool CEventInAir::Vfunc5(void* ped) {
@@ -1036,6 +1370,12 @@ bool CEventLeaderExitedCarAsDriver::TakesPriorityOver(CEvent* other) { return tr
 
 // 0x4b8940
 bool CEventLeaderQuitEnteringCarAsDriver::TakesPriorityOver(CEvent* other) { return true; }
+
+// 0x4b89d0
+CEventVehicleOnFire::CEventVehicleOnFire(CVehicle* vehicle) : field_14((CReferenced*)vehicle) {
+    if (field_14)
+        field_14->AddReference(&field_14);
+}
 
 // 0x4b8a40
 int CEventVehicleOnFire::GetEventType() { return 79; }
@@ -1100,6 +1440,12 @@ bool CEventInWater::TakesPriorityOver(CEvent* p0) {
     return true;
 }
 
+// 0x4b8db0
+CEventStuckInAir::CEventStuckInAir(CPed* ped) : field_c((CReferenced*)ped) {
+    if (field_c)
+        field_c->AddReference(&field_c);
+}
+
 // 0x4b8e10
 int CEventStuckInAir::GetEventType() { return 93; }
 
@@ -1112,6 +1458,45 @@ bool CEventStuckInAir::Vfunc15() { return true; }
 // 0x4b8e40
 CEventStuckInAir::~CEventStuckInAir() { if (field_c) field_c->RemoveReference(&field_c); }
 
+// 0x4b8ea0
+bool CEventStuckInAir::Vfunc5(void* ped) {
+    if (((unsigned char*)ped)[0x46c] & 1)
+        return false;
+    // The ternary keeps the zero as an immediate in the original comparison.
+    return *(short*)((char*)INTEL(ped) + 0x272) == 0 ? false : true;
+}
+
+// 0x4b8ed0
+bool CEventStuckInAir::TakesPriorityOver(CEvent* other) {
+    if (other->GetEventPriority() < 74 && other->GetEventType() != 93)
+        return true;
+    int priority = other->GetEventPriority();
+    return GetEventPriority() >= priority;
+}
+
+// 0x4b8f20
+int CEventStuckInAir::GetEventPriority() {
+    struct IntelligenceView {
+        char pad_0[0x34];
+        CEventHandler_4cd handler;
+    };
+    if (field_c) {
+        IntelligenceView* intel = (IntelligenceView*)INTEL(field_c);
+        if (intel->handler.GetCurrentEventType() != 93 && *(int*)((char*)INTEL(field_c) + 0x70) > 1)
+            return 75;
+    }
+    return 63;
+}
+
+// 0x4b9060
+CEventCopCarBeingStolen::CEventCopCarBeingStolen(CReferenced* ped, CReferenced* vehicle)
+    : field_c(ped), field_10(vehicle) {
+    if (field_c)
+        field_c->AddReference(&field_c);
+    if (field_10)
+        field_10->AddReference(&field_10);
+}
+
 // 0x4b90e0
 int CEventCopCarBeingStolen::GetEventType() { return 16; }
 
@@ -1123,6 +1508,16 @@ int CEventCopCarBeingStolen::GetEventPriority() { return 38; }
 
 // 0x4b9110
 CEventCopCarBeingStolen::~CEventCopCarBeingStolen() { if (field_c) field_c->RemoveReference(&field_c); if (field_10) field_10->RemoveReference(&field_10); }
+
+// 0x4b9180
+bool CEventCopCarBeingStolen::Vfunc5(void* ped) {
+    if (!field_c || !field_10 || !((CPed_4b3*)field_c)->Func_5fbea0() ||
+        !((CPed_4b3*)ped)->Func_5fbea0())
+        return false;
+    char* p = (char*)ped;
+    return *(int*)(p + 0x598) == 6 && *(CReferenced**)(p + 0x58c) == field_10 &&
+           (*(unsigned*)(p + 0x46c) & 0x100) != 0;
+}
 
 // 0x4b9280
 int CEventVehicleDamage::Vfunc3() { return 0; }
@@ -1268,6 +1663,64 @@ void Func_4ba430() { Func_4b3a70(); }
 // 0x4ba560
 void Func_4ba560() { Func_4b3c00(); }
 
+struct CPedAcquaintances_4ba {
+    int GetAcquaintances(int kind); // 0x625320
+};
+int GetEventPedTypeBit_4ba(int type); // 0x6251d0
+
+// 0x4ba6b0
+bool CEventEditableResponse::Func_4ba6b0(void* ped) {
+    if (!field_c)
+        return false;
+    char* intelligence = (char*)INTEL(ped);
+    float radius = *(float*)(intelligence + 0xc8);
+    int limit = *(int*)(intelligence + 0xc4);
+    if (limit == 0)
+        return false;
+    int acquaintances = ((CPedAcquaintances_4ba*)((char*)ped + 0x4e0))->GetAcquaintances(0);
+    char** nearbyPeds = (char**)((char*)INTEL(ped) + 0x130);
+    int queued = 0;
+    for (int i = 0; i < 16 && queued < limit; ++i) {
+        char* other = nearbyPeds[i];
+        if (!other)
+            continue;
+        int type = *(int*)((char*)ped + 0x598);
+        int otherType = *(int*)(other + 0x598);
+        if (type == 6) {
+            if (otherType != 6)
+                continue;
+            char* playerData = *(char**)(FindPlayerPed_4b3(0) + 0x480);
+            char* wanted = playerData ? *(char**)playerData : 0;
+            if (*(int*)(wanted + 0x2c))
+                continue;
+        } else if (((CPed_4b3*)ped)->Func_5fb9a0()) {
+            int otherAcquaintances = ((CPedAcquaintances_4ba*)(other + 0x4e0))->GetAcquaintances(0);
+            if (!(GetEventPedTypeBit_4ba(*(int*)((char*)ped + 0x598)) & otherAcquaintances))
+                continue;
+        } else if (!(GetEventPedTypeBit_4ba(*(int*)(other + 0x598)) & acquaintances)) {
+            continue;
+        }
+        CMatrix* matrix = *(CMatrix**)(other + 0x14);
+        const CVector& position = matrix ? matrix->pos : *(CVector*)(other + 4);
+        const CVector& origin = *((CEntity_4b3*)ped)->GetPosition();
+        float dx = origin.x - position.x;
+        float dy = origin.y - position.y;
+        float dz = origin.z - position.z;
+        float distanceSquared = dx * dx + dy * dy + dz * dz;
+        float radiusSquared = radius * radius;
+        if (!(distanceSquared < radiusSquared))
+            continue;
+        CEventEditableResponse* copy = (CEventEditableResponse*)Clone();
+        copy->field_e = 200;
+        copy->field_c = false;
+        if (QueueAcquaintanceEvent_4b3980((CReferenced*)other, copy))
+            ++queued;
+        else
+            delete copy;
+    }
+    return queued != 0;
+}
+
 template struct ObjectPool<CEventPoolSlot>;
 struct CEventHandler_4b3 { CEvent* Func_4c1cf0(); }; // 0x4c1cf0 (intelligence + 0x38)
 struct CPedGroupIntel_4b3 { int AddEvent(CEvent* e); }; // 0x612ef0
@@ -1303,6 +1756,49 @@ void Func_4ba570() {
         }
         *time = -1;
     }
+}
+
+extern char* gModelInfos_4ba[]; // 0xb12818
+// true for a building flagged 0x400000 at +0x1c, or one whose model's bounding box (col model +0x14)
+// is low (under 2) and narrow (under 6) in x or y, or narrow in both
+// 0x4bacc0
+bool Func_4bacc0(void* building) {
+    if (*(unsigned*)((char*)building + 0x1c) & 0x400000)
+        return true;
+    struct CBox_4ba { CVector min, max; };
+    CVector size;
+    CBox_4ba box = **(CBox_4ba**)(gModelInfos_4ba[*(short*)((char*)building + 0x22)] + 0x14);
+    size.x = box.max.x - box.min.x;
+    size.y = box.max.y - box.min.y;
+    size.z = box.max.z - box.min.z;
+    bool r = false;
+    float sx = fabsf(size.x);
+    float sy = fabsf(size.y);
+    if (size.z < 2.0f && (sx < 6.0f || sy < 6.0f))
+        r = true;
+    else if (sx < 6.0f && sy < 6.0f)
+        r = true;
+    return r;
+}
+
+// 0x4bc4e0
+bool CEventPotentialWalkIntoObject::Vfunc5(void* ped) {
+    char* object = (char*)field_14;
+    if (((CPed_4b3*)ped)->Func_5fb9a0() || !((CPed_4b3*)ped)->Func_5fbea0() || !object ||
+        moveState == 1 || *(void**)((char*)ped + 0xfc) || *(void**)(object + 0xfc) == ped ||
+        (object[0x40] & 0x20))
+        return false;
+    float* bounds = *(float**)((char*)gModelInfos_4b3[*(short*)(object + 0x22)] + 0x14);
+    if (!(0.01 <= bounds[3] - bounds[0] && 0.01 <= bounds[4] - bounds[1] &&
+          0.01 <= bounds[5] - bounds[2]))
+        return false;
+    CTask* task = INTEL(ped)->taskMgr.GetActiveTask();
+    if (!task)
+        return true;
+    char* taskData = (char*)task;
+    if (task->GetTaskType() == 0x3ab && *(CReferenced**)(taskData + 0xc) == field_14)
+        return false;
+    return task->GetTaskType() != 0x1fe || *(CReferenced**)(taskData + 0x1c) != field_14;
 }
 
 // 0x4bcf60
@@ -1477,14 +1973,49 @@ CEvent* CEventPedCollisionWithPed::Clone() {
     return new CEventPedCollisionWithPed(field_c, field_10, field_14, &field_18, &field_24, field_30, field_32);
 }
 
+// 0x4bfa70
+CEvent* CEventGroupEvent::Clone() {
+    return new CEventGroupEvent(field_c, reinterpret_cast<COwned*>(reinterpret_cast<CEvent*>(field_10)->Clone()));
+}
+
+// 0x4bfb00
+CEvent* CEventPotentialGetRunOver::CloneEditable() {
+    return new CEventPotentialGetRunOver((CVehicle*)field_14);
+}
+
+// 0x4bfc30
+CEvent* CEventPotentialWalkIntoObject::CloneEditable() {
+    return new CEventPotentialWalkIntoObject(field_14, moveState);
+}
+
 // 0x4bfcd0
 CEvent* CEventPotentialWalkIntoPed::CloneEditable() { return new CEventPotentialWalkIntoPed(field_20, &field_14, field_24); }
+
+// 0x4bfed0
+CEvent* CEventChatPartner::Clone() { return new CEventChatPartner(pad_c[0], field_10); }
+
+// 0x4c06b0
+CEvent* CEventCopCarBeingStolen::Clone() {
+    return new CEventCopCarBeingStolen(field_c, field_10);
+}
+
+// 0x4bff60
+CEvent* CEventSexyPed::CloneEditable() { return new CEventSexyPed(field_14); }
+
+// 0x4c0070
+CEvent* CEventPedToChase::Clone() { return new CEventPedToChase(field_c); }
+
+// 0x4c00f0
+CEvent* CEventPedToFlee::Clone() { return new CEventPedToFlee(field_c); }
 
 // 0x4c0170
 CEvent* CEventAttractor::CloneEditable() { return new CEventAttractor(field_14, field_18, field_1c); }
 
 // 0x4c0460
 CEvent* CEventInAir::Clone() { return new CEventInAir; }
+
+// 0x4c0630
+CEvent* CEventStuckInAir::Clone() { return new CEventStuckInAir((CPed*)field_c); }
 
 // 0x4c0bb0 target: ??_GCEvent@@UAEPAXI@Z
 

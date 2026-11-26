@@ -5,6 +5,7 @@
 #include "RunningScript.h"
 #include "Task.h"
 #include "EntitySeekPosCalculator.h"
+#include "tasks/TaskComplexSeekEntity.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 class CUnk_46f3a0_3_e3x14;
@@ -150,7 +151,7 @@ void RequestStreamedScript_46f4b0(int index, int flags) { RequestModel_46f(index
 int Func_46f500(int a0) { return g_b11b60[a0]; }
 
 // 0x46f530
-void CEntitySeekPosCalculator::Vfunc0(int a0, int a1, int a2) {}
+void CEntitySeekPosCalculator::Compute(CPed* ped, CEntity* e, CVector* out) {}
 
 // 0x46f570
 void CUnk_46f3a0::Func_46f570(char a0) { field_10 = a0; }
@@ -411,6 +412,11 @@ void RemoveFromWaitingForBrain_46fc20(char* e, short brain) {
     }
 }
 
+// CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> (include/tasks/TaskComplexSeekEntity.h):
+// this unit holds the ctor, 0x470000-0x4700d0 and CreateSubTask 0x472170 (explicitly instantiated
+// below); Clone and slots 8-10 are in src/tasks/unit_4747b0.cpp
+// 0x46fc70 target: ??0?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE@PAVCEntity@@HHMMM_N1@Z
+
 // 0x46fd30
 int Func_46fd30(CUnk_46f3a0* p0, CUnk_46f3a0* p1) {
     if (p0->field_0 == p1->field_0) {
@@ -448,8 +454,73 @@ void CGoToTarget_46f::SetTarget(CVector* p, float r, float r2, char force) {
 // 0x46fe50
 void CUnk_46f3a0::Func_46fe50(char a0) { field_24_b3 = a0; }
 
+// 0x46fe80
+CTaskSimpleCarDriveTimed::CTaskSimpleCarDriveTimed(CReferenced* veh, int time)
+    : CTaskSimpleCarDrive(veh, 0, 0) {
+    duration = time;
+    startTime = 0;
+    interval = 0;
+    timerStarted = false;
+    timerReset = false;
+}
+
+// 0x46fec0
+CTaskSimpleCarDriveTimed::~CTaskSimpleCarDriveTimed() {}
+
+// 0x46fed0
+CTask* CTaskSimpleCarDriveTimed::Clone() {
+    return new CTaskSimpleCarDriveTimed(field_8, duration);
+}
+
 // 0x46ff60
 int CTaskSimpleCarDriveTimed::GetTaskType() { return 719; }
+
+extern unsigned gCarDriveTime_46ff; // 0xc0fd74
+
+// 0x46ff70
+bool CTaskSimpleCarDriveTimed::Vfunc7(void* ped) {
+    if (!timerStarted) {
+        startTime = gCarDriveTime_46ff;
+        interval = duration;
+        timerStarted = true;
+    }
+    if (timerStarted) {
+        if (timerReset) {
+            startTime = gCarDriveTime_46ff;
+            timerReset = false;
+        }
+        if (startTime + interval <= gCarDriveTime_46ff)
+            return true;
+    }
+    return CTaskSimpleCarDrive::Vfunc7(ped);
+}
+
+// 0x46ffd0 target: ??_GCTaskSimpleCarDriveTimed@@UAEPAXI@Z
+
+// 0x470000 target: ?GetTaskType@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEHXZ
+template <class T> int CTaskComplexSeekEntity<T>::GetTaskType() { return 0x38b; }
+
+// 0x470010 target: ??1?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAE@XZ
+
+// abort: a non-urgent one drops the time limit; when the subtask gives in, retarget at once
+// 0x470070 target: ?Vfunc6@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAE_NPAXH0@Z
+template <class T> bool CTaskComplexSeekEntity<T>::Vfunc6(void* ped, int b, void* c) {
+    if (!b) {
+        time = -1;
+        limitTimer.start = gCarDriveTime_46ff;
+        limitTimer.length = (unsigned)-1;
+        limitTimer.set = true;
+    }
+    bool aborted = field_8->Vfunc6(ped, b, c);
+    if (aborted) {
+        retargetTimer.start = gCarDriveTime_46ff;
+        retargetTimer.length = 0;
+        retargetTimer.set = true;
+    }
+    return aborted;
+}
+
+// 0x4700d0 target: ??_G?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXI@Z
 
 // 0x470160
 void CUnk_46f3a0::Func_470160(char a0) { field_48_b3 = a0; }
@@ -459,6 +530,8 @@ void CUnk_46f3a0::Func_470180(int a0) { field_44 = a0; }
 
 // 0x470190
 void CUnk_46f3a0::Func_470190(float a0) { field_20 = a0; }
+
+// 0x4701a0 target: ?GetSeekPos@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAE?AUCVector@@PAVCPed@@@Z
 
 struct CPlaceable_470 { CVector* GetPosition(); }; // 0x4701d0 (an out-of-line copy of 0x404b30)
 // 0x4701d0
@@ -514,6 +587,11 @@ extern int gOpenSequence_946bb8_4703;               // 0x946bb8
 // the hold / pick-up object task commands (0x70a, 0x9a0): ped (-1: the open sequence), object, offset, bone,
 // flags, anim / block ("NULL" either: a plain hold), animated pick-up when param 0 of the last read; 0x70a
 // as a secondary task (slot 4)
+// 0x470330
+void CEntitySeekPosCalculatorStandard::Compute(CPed* ped, CEntity* e, CVector* out) {
+    *out = e->m_matrix ? e->m_matrix->pos : *(CVector*)&e->m_placement;
+}
+
 // 0x470360
 void CRunningScript::Func_470360(int command) {
     CollectParameters(7);
@@ -907,3 +985,8 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
     return -1;
 }
 
+
+// CreateSubTask is in include/tasks/TaskComplexSeekEntity.h (the original inlines it into 0x474850-0x474f90)
+// 0x472170 target: ?CreateSubTask@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@QAEPAVCTask@@HPAVCPed@@@Z
+
+template class CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>;

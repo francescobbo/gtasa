@@ -54,3 +54,14 @@ void CTaskComplexWander::Vfunc14(void* p, unsigned char dir, int* prevNode, int*
     gPaths_9e6a90.Func_4557c0(1, *pos, prevNode, curNode, dir, outDir);
 }
 
+
+struct CWanderDirection_693 { void SetDirection(unsigned dir); };
+
+// 0x693540
+void CWanderDirection_693::SetDirection(unsigned dir) {
+    unsigned char* task = (unsigned char*)this;
+    if (task[0x10] != dir) {
+        task[0x24] |= 2;
+        task[0x10] = dir;
+    }
+}

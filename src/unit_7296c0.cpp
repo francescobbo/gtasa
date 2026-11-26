@@ -336,10 +336,11 @@ struct CBird_72a {
     CVector target;  // +0x18 wanted velocity
     float angle;     // +0x24
     unsigned time;   // +0x28 start
-    char pad_2c[8];
+    int wingPeriod;  // +0x2c
+    float size;      // +0x30
     float radius;    // +0x34 removed beyond this from the camera
     char flag;       // +0x38
-    char pad_39[6];
+    unsigned char colours[6]; // +0x39
     char active;     // +0x3f
     char circling;   // +0x40
     char pad_41[3];
@@ -359,7 +360,69 @@ extern CVector gCameraFront_bfcdcc;      // 0xbfcdcc
 int RandomRange_72a(int lo, int hi);     // 0x407320
 float RandomFloat_72a(float lo, float hi); // 0x41cc40
 bool GetWaterLevelNoWaves_722bc0(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
-void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool b); // 0x72a1f0
+extern float gBirdOffsetX_94bec4[]; // 0x94bec4
+extern float gBirdOffsetY_94bedc[]; // 0x94bedc
+extern float gBirdOffsetZ_94bef4[]; // 0x94bef4
+bool BirdLineClear_72a(CVector* from, CVector* to, bool buildings, bool vehicles, bool peds,
+                      bool objects, bool dummies, bool seeThrough, bool cameraIgnore); // 0x583820
+
+// 0x72a1f0
+void CreateBirds_72a1f0(CVector p, CVector target, int n, int type, bool checkLine) {
+    float radius = type == 0 ? 45.0f : (type == 1 ? 80.0f : 40.0f);
+    for (int i = 0; i < n; ++i) {
+        int slot = 0;
+        while (slot < 6 && gBirds_cc9ee0[slot].active)
+            ++slot;
+        if (slot == 6)
+            break;
+        CBird_72a& bird = gBirds_cc9ee0[slot];
+        bird.pos = p;
+        CVector direction = target - p;
+        direction.Normalise();
+        target = p + static_cast<float>(radius * 2.4f) * direction;
+        if (checkLine && !BirdLineClear_72a(&bird.pos, &target, true, false, false, false, false, false, false))
+            continue;
+        int variation = rand() % 31;
+        bird.flag = 1;
+        bird.angle = atan2f(direction.x, direction.y);
+        bird.wingPeriod = 1000 - variation * 12;
+        bird.time = 0;
+        bird.active = 1;
+        bird.circling = 0;
+        bird.pos.x += gBirdOffsetX_94bec4[i];
+        bird.pos.y += gBirdOffsetY_94bedc[i];
+        bird.pos.z += gBirdOffsetZ_94bef4[i];
+        bird.radius = radius;
+        const float velocity[] = {4.0f, 3.0f, 5.0f};
+        if (static_cast<unsigned>(type) < 3) {
+            bird.vel = bird.target = (velocity[type] + variation * 0.02f) * direction;
+            if (type == 1) {
+                const unsigned char colours[] = {30, 15, 10, 80, 15, 10};
+                memcpy(bird.colours, colours, sizeof colours);
+                bird.wingPeriod = (125 - variation) * 12;
+                bird.size = 2.0f + (static_cast<float>(rand()) / 32767.0f) * 0.5f;
+                if (rand() & 4)
+                    bird.wingPeriod = 1000000;
+                if (rand() & 8)
+                    bird.circling = 1;
+            } else {
+                unsigned mask = type == 0 ? 63 : 127;
+                unsigned char top = static_cast<unsigned char>((rand() & mask) + (type == 0 ? 80 : 128));
+                unsigned char bottom = static_cast<unsigned char>((rand() & mask) + (type == 0 ? 180 : 128));
+                bird.colours[0] = bird.colours[1] = bird.colours[2] = top;
+                bird.colours[3] = bird.colours[4] = bird.colours[5] = bottom;
+                float sizeVariation = static_cast<float>(rand()) / 32767.0f;
+                if (type == 0) {
+                    bird.size = 0.8f + sizeVariation * 0.4f;
+                } else {
+                    bird.wingPeriod = 500 - variation * 6;
+                    bird.size = 0.5f + sizeVariation * 0.1f;
+                }
+            }
+        }
+        ++gNumBirds_cc9edc;
+    }
+}
 // now and then (daytime, outdoors, fewer than 6) a flock ahead of or around the camera, not above
 // water; drops one far bird per frame; moves the started ones towards their wanted velocity
 // 0x72a630
@@ -2669,6 +2732,207 @@ void* RwRasterCreate_732c(int w, int h, int d, int f);   // 0x82fa80
 void  RwRasterDestroy_732c(void* r);                     // 0x82f870
 char* RwTextureCreate_732c(void* r);                     // 0x828000
 void  RwTextureSetName_732c(void* t, const char* name);  // 0x8280e0
+// 0x732fa0
+void* SetRoadSignAlpha_732fa0(void* material, unsigned char alpha) {
+    static_cast<unsigned char*>(material)[7] = alpha;
+    return material;
+}
+
+// Character cells in the road-sign glyph atlas. The original passes the character in AL.
+// 0x732ff0
+void RoadSignGlyph_732ff0(unsigned char glyph, int* x, int* y) {
+    static const unsigned char cells[] = {
+        0x00, 0x68, 0x57, 0x58, 0x56, 0x02, 0x68, 0x04, 0x05, 0x59, 0x06, 0x68, 0x08, 0x09, 0x68, 0x0b,
+        0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14, 0x16, 0x15, 0x52, 0x68, 0x53, 0x17, 0x5a,
+        0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27,
+        0x28, 0x29, 0x2a, 0x2b, 0x2c, 0x2d, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x68, 0x34, 0x54, 0x68, 0x68,
+        0x35, 0x36, 0x68, 0x68, 0x39, 0x3a, 0x3b, 0x3c, 0x3d, 0x3e, 0x3f, 0x40, 0x41, 0x42, 0x43, 0x44,
+        0x45, 0x46, 0x47, 0x48, 0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e, 0x5c, 0x5b, 0x5e, 0x55,
+    };
+    unsigned cell = glyph >= '!' && glyph <= '~' ? cells[glyph - '!'] : 26 * 4;
+    *x = cell & 3;
+    *y = cell >> 2;
+}
+
+void* RwRasterLock_7338(void* raster, unsigned char level, int mode); // 0x82fb20
+void* RwRasterUnlock_7338(void* raster); // 0x82f710
+void RpMaterialDestroy_7338(void* material); // 0x782210
+char* RpMaterialCreate_7338(); // 0x782180
+void RwTextureDestroy_7338(void* texture); // 0x828060
+char* RpGeometryCreate_7338(int vertices, int triangles, int flags); // 0x781280
+void RpGeometryDestroy_7338(void* geometry); // 0x7814b0
+void RpTriangleSetIndices_7338(void* geometry, void* triangle, unsigned short a, unsigned short b, unsigned short c); // 0x780e80
+void RpTriangleSetMaterial_7338(void* geometry, void* triangle, void* material); // 0x780eb0
+void RpMorphTargetCalcSphere_7338(void* target, float* sphere); // 0x7809f0
+void RpGeometryUnlock_7338(void* geometry); // 0x780ff0
+char* RpAtomicCreate_7338(); // 0x77e440
+void* RpAtomicSetGeometry_7338(void* atomic, void* geometry, unsigned flags); // 0x77e530
+void RpAtomicDestroy_7338(void* atomic); // 0x77e5b0
+void* RwFrameCreate_7338(); // 0x824c20
+void RwFrameSetIdentity_7338(void* frame); // 0x8258c0
+void RpAtomicSetFrame_7338(void* atomic, void* frame); // 0x780710
+
+// 0x7338b0
+bool CopyRoadSignGlyphs_7338b0(const char* text, int count, const char* font, char* raster) {
+    char* pixels = static_cast<char*>(RwRasterLock_7338(raster, 0, 5));
+    if (!pixels || !gRoadSignFontPixels_ccef10)
+        return false;
+    int srcStride = *reinterpret_cast<const int*>(font + 0x18);
+    int dstStride = *reinterpret_cast<const int*>(raster + 0x18);
+    if (!srcStride || !dstStride)
+        return false;
+    for (int i = 0; i < count; ++i) {
+        int x, y;
+        RoadSignGlyph_732ff0(static_cast<unsigned char>(text[i]), &x, &y);
+        const char* src = static_cast<const char*>(gRoadSignFontPixels_ccef10) + (y * 64 + x) * 32;
+        char* dst = pixels + i * 32;
+        for (int row = 0; row < 16; ++row) {
+            memcpy(dst, src, 32);
+            src += srcStride;
+            dst += dstStride;
+        }
+    }
+    RwRasterUnlock_7338(raster);
+    return true;
+}
+
+// 0x7339c0
+char* MakeRoadSignTexture_7339c0(const char* text, int count) {
+    char* raster = static_cast<char*>(RwRasterCreate_732c(count * 8, 16, 32, 0x504));
+    if (!raster)
+        return 0;
+    const char* font = *static_cast<char**>(gRoadSignFont_ccef0c);
+    if (font && CopyRoadSignGlyphs_7338b0(text, count, font, raster)) {
+        char* texture = RwTextureCreate_732c(raster);
+        if (texture) {
+            char name[11] = {};
+            strncpy(name, text, 10);
+            RwTextureSetName_732c(texture, name);
+            texture[0x50] = 2;
+            return texture;
+        }
+    }
+    RwRasterDestroy_732c(raster);
+    return 0;
+}
+
+// 0x733ac0
+char* MakeRoadSignAtomic_733ac0(float width, float height, int count, const char* a, const char* b,
+                               const char* c, const char* d, int characters, unsigned char colour) {
+    const char* lines[4] = {a, b, c, d};
+    char* materials[4] = {};
+    char* geometry = 0;
+    char* atomic = 0;
+    for (int i = 0; i < count; ++i) {
+        char* material = RpMaterialCreate_7338();
+        if (!material)
+            goto fail;
+        const unsigned colours[] = {0xffffffff, 0xff000000, 0xff808080, 0xff0000ff};
+        *reinterpret_cast<unsigned*>(material + 4) = colours[colour <= 3 ? colour : 0];
+        char* texture = MakeRoadSignTexture_7339c0(lines[i], characters);
+        if (!texture)
+            goto fail;
+        RpMaterialSetTexture_732(material, texture);
+        RwTextureDestroy_7338(texture);
+        materials[i] = material;
+        float* surface = reinterpret_cast<float*>(material + 0xc);
+        surface[0] = surface[1] = 0.3f;
+        surface[2] = 0.7f;
+    }
+    geometry = RpGeometryCreate_7338(count * 4, count * 2, 0x4e);
+    if (!geometry)
+        goto fail;
+    {
+        char* target = *reinterpret_cast<char**>(geometry + 0x5c);
+        CVector* vertices = *reinterpret_cast<CVector**>(target + 0x14);
+        float* uv = *reinterpret_cast<float**>(geometry + 0x34);
+        char* tris = *reinterpret_cast<char**>(geometry + 0x2c);
+        unsigned* prelit = *reinterpret_cast<unsigned**>(geometry + 0x30);
+        const float lineBases[4][4] = {{-0.5f}, {0.0f, -1.0f}, {0.5f, -0.5f, -1.5f}, {1.0f, 0.0f, -1.0f, -2.0f}};
+        float rowHeight = height / static_cast<float>(count);
+        for (int i = 0; i < count; ++i) {
+            float y = rowHeight * lineBases[count - 1][i];
+            float top = y + rowHeight * 0.95f;
+            float half = width * 0.5f;
+            int v = i * 4;
+            CVector quad[] = {{-half, y, 0.0f}, {half, y, 0.0f}, {half, top, 0.0f}, {-half, top, 0.0f}};
+            const float quadUv[] = {0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f};
+            memcpy(vertices + v, quad, sizeof quad);
+            memcpy(uv + 2 * v, quadUv, sizeof quadUv);
+            for (int j = 0; j < 4; ++j)
+                prelit[v + j] = 0xffffffff;
+            RpTriangleSetIndices_7338(geometry, tris, v, v + 1, v + 2);
+            RpTriangleSetMaterial_7338(geometry, tris, materials[i]);
+            RpTriangleSetIndices_7338(geometry, tris + 8, v, v + 2, v + 3);
+            RpTriangleSetMaterial_7338(geometry, tris + 8, materials[i]);
+            RpMaterialDestroy_7338(materials[i]);
+            materials[i] = 0;
+            tris += 16;
+        }
+        float sphere[4];
+        RpMorphTargetCalcSphere_7338(target, sphere);
+        memcpy(target + 4, sphere, sizeof sphere);
+    }
+    RpGeometryUnlock_7338(geometry);
+    atomic = RpAtomicCreate_7338();
+    if (!atomic || !RpAtomicSetGeometry_7338(atomic, geometry, 0))
+        goto fail;
+    RpGeometryDestroy_7338(geometry);
+    atomic[2] = 4;
+    {
+        void* frame = RwFrameCreate_7338();
+        RwFrameSetIdentity_7338(frame);
+        RpAtomicSetFrame_7338(atomic, frame);
+    }
+    return atomic;
+
+fail:
+    for (int i = 0; i < 4; ++i)
+        if (materials[i])
+            RpMaterialDestroy_7338(materials[i]);
+    if (geometry)
+        RpGeometryDestroy_7338(geometry);
+    if (atomic)
+        RpAtomicDestroy_7338(atomic);
+    return 0;
+}
+
+// 0x7340b0
+char* Func_7340b0(float w, float h, unsigned short count, void* a, void* b, void* c, void* d,
+                  unsigned short characters, unsigned char colour) {
+    const char blank[16] = " ";
+    return MakeRoadSignAtomic_733ac0(w, h, count,
+        a ? static_cast<char*>(a) : blank, b ? static_cast<char*>(b) : blank,
+        c ? static_cast<char*>(c) : blank, d ? static_cast<char*>(d) : blank, characters, colour);
+}
+
+extern double gRoadSignFarSq_8bdce0;  // 0x8bdce0
+extern double gRoadSignNearSq_8a2b78; // 0x8a2b78
+extern double gRoadSignFadeSq_8bdcd8; // 0x8bdcd8
+void ForEachMaterial_734(void* geometry, void* (*callback)(void*, unsigned char), int data); // 0x780f80
+
+// 0x734130
+void* RenderRoadSign_734130(void* atomic, CVector* camera) {
+    char* rw = static_cast<char*>(atomic);
+    const CVector& pos = *reinterpret_cast<const CVector*>(*reinterpret_cast<char**>(rw + 4) + 0x40);
+    CVector delta = *camera - pos;
+    float distance = delta.z * delta.z + delta.y * delta.y + delta.x * delta.x;
+    if (distance > gRoadSignFarSq_8bdce0)
+        return atomic;
+    unsigned char alpha;
+    if (distance >= gRoadSignNearSq_8a2b78) {
+        alpha = static_cast<unsigned char>(static_cast<int>(
+            (gRoadSignFarSq_8bdce0 - distance) / gRoadSignFadeSq_8bdcd8 * 254.0));
+    } else {
+        typedef void (*RenderStateSet)(int, int);
+        (*reinterpret_cast<RenderStateSet*>(gRwEngineInstance_72ab + 0x20))(0x1e, 100);
+        alpha = 255;
+    }
+    ForEachMaterial_734(*reinterpret_cast<void**>(rw + 0x18), SetRoadSignAlpha_732fa0, alpha);
+    (*reinterpret_cast<void* (**)(void*)>(rw + 0x48))(atomic);
+    return atomic;
+}
+
 // a 64 x 16 plate texture with the text
 // 0x732c10
 char* CreatePlateTexture_732c10(const char* text) {
@@ -2691,6 +2955,46 @@ char* CreatePlateTexture_732c10(const char* text) {
     return t;
 }
 
+extern void* gPlateMaterial_ccef04;  // 0xccef04
+extern unsigned char gPlateType_ccef08; // 0xccef08
+void RpGeometryForAllMaterials_732(void* geo, void* (*cb)(char**, void*), void* data); // 0x780f80
+void RpClumpForAllAtomics_732(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
+bool ReplaceGeometryMaterial_761c50(void* geometry, void* oldMaterial, void* newMaterial); // 0x761c50
+
+// 0x732c90
+void* ReplacePlateMaterialCB_732c90(char** material, void* geometry) {
+    char* texture = *material;
+    if (!texture)
+        return material;
+    const char* name = texture + 0x10;
+    if (!name)
+        return material;
+    if (!_stricmp("carplate", name)) {
+        ReplaceGeometryMaterial_761c50(geometry, material, gPlateMaterial_ccef04);
+        return material;
+    }
+    if (!_stricmp("carpback", name))
+        SetPlateBack_732bd0(material, gPlateType_ccef08);
+    return material;
+}
+
+// 0x732d00
+void* ReplacePlateAtomicCB_732d00(char* atomic, void*) {
+    void* geometry = *(void**)(atomic + 0x18);
+    RpGeometryForAllMaterials_732(geometry, ReplacePlateMaterialCB_732c90, geometry);
+    return atomic;
+}
+
+// 0x732d20
+bool ReplaceClumpPlates_732d20(void* clump, void* material, unsigned char type) {
+    if (!material)
+        return false;
+    gPlateType_ccef08 = type;
+    gPlateMaterial_ccef04 = material;
+    RpClumpForAllAtomics_732(clump, ReplacePlateAtomicCB_732d00, 0);
+    return true;
+}
+
 void RwTextureDestroy_732d(void* t); // 0x828060
 // 0x732d60
 void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type) {
@@ -2703,8 +3007,6 @@ void* SetPlateTexture_732d60(void* mat, const char* text, unsigned char type) {
     RwTextureDestroy_732d(t);
     return mat;
 }
-extern void* gPlateMaterial_ccef04;  // 0xccef04
-extern unsigned char gPlateType_ccef08; // 0xccef08
 // "carplate" materials get the text, "carpback" the plate back
 // 0x732db0
 void* SetupPlateMaterialCB_732db0(char** mat, void* text) {
@@ -2719,13 +3021,11 @@ void* SetupPlateMaterialCB_732db0(char** mat, void* text) {
     }
     return mat;
 }
-void RpGeometryForAllMaterials_732(void* geo, void* (*cb)(char**, void*), void* data); // 0x780f80
 // 0x732e30
 void* SetupPlateAtomicCB_732e30(char* atomic, void* text) {
     RpGeometryForAllMaterials_732(*(void**)(atomic + 0x18), SetupPlateMaterialCB_732db0, text);
     return atomic;
 }
-void RpClumpForAllAtomics_732(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
 // the plate material of the clump (after setting text and plate backs)
 // 0x732e60
 void* SetupClumpPlates_732e60(void* clump, const char* text, unsigned char type) {
@@ -2766,6 +3066,36 @@ extern float g_94cbec; // 0x94cbec
 float g_ccdfd4 = g_94cbec * 10.0; // 0xccdfd4
 
 #include "StaticObjects.h"
+// 0x729d80
+unsigned int Func_729d80(unsigned short id) {
+    switch (id & 3) {
+    case 1: return 1;
+    case 2: return 2;
+    case 3: return 3;
+    default: return 4;
+    }
+}
+
+// 0x729db0
+unsigned int Func_729db0(unsigned short id) {
+    switch ((id >> 2) & 3) {
+    case 1: return 2;
+    case 2: return 4;
+    case 3: return 8;
+    default: return 16;
+    }
+}
+
+// 0x729df0
+unsigned int Func_729df0(unsigned short id) {
+    switch ((id >> 4) & 3) {
+    case 1: return 1;
+    case 2: return 2;
+    case 3: return 3;
+    default: return 0;
+    }
+}
+
 // 0x729e20
 CStatic_729e20::CStatic_729e20() { field_0 = -1; field_10 = -1; field_4 = -1; field_14 = -1; field_8 = -1; field_18 = -1; field_c = -1; field_1c = -1; field_20 = 0; }
 // 0x89c9d0 target: ??__Eg_cc60d8@@YAXXZ

@@ -25,6 +25,20 @@ CTaskComplexDrivePointRoute::~CTaskComplexDrivePointRoute() {
 
 // 0x6682d0
 CTask* CTaskComplexDrivePointRoute::Clone() { return new CTaskComplexDrivePointRoute(field_c, field_10, field_14, field_18, field_1c, field_20, field_24); }
+
+// 0x668090
+CTask* CTaskComplexEnterCarAsDriver::Clone() {
+    CTaskComplexEnterCarAsDriver* t = new CTaskComplexEnterCarAsDriver(field_c);
+    t->field_24 = field_24; // sic: written even when the allocation failed
+    return t;
+}
+
+// 0x668100
+CTask* CTaskComplexEnterCarAsPassenger::Clone() {
+    CTaskComplexEnterCarAsPassenger* t = new CTaskComplexEnterCarAsPassenger(field_c, field_1c, flag_10_3);
+    t->field_24 = field_24; // sic: written even when the allocation failed
+    return t;
+}
 // ---- 0x669290 CTaskSimpleCarDrive::Vfunc7 (process)
 char Func_513160_669();                        // 0x513160 (0x4f3850 on 0x93b9e0: its byte +6)
 extern CUpsideDownCheck_669 gUpsideDown_ac029c_669; // 0xac029c
@@ -79,6 +93,59 @@ static void AddScriptCommand_669(CPed* ped, CTask* t) {
 static bool PadIdle_669(char* pad) {
     return !pad || (0.0f == (float)((CPad_669*)pad)->Func_550e10() && 0.0f == (float)((CPad_669*)pad)->Func_550550()
                     && 0.0f == (float)((CPad_669*)pad)->Func_550a90());
+}
+
+extern unsigned gTimeMs_6683; // 0xc0fd74
+bool Func_6755e0_6683(void* veh); // 0x6755e0
+int Func_675600_6683(void* ped);  // 0x675600
+bool Func_678d90_6683(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90
+void* EventNew_6683(int size); // 0x4bd3d0 CEvent operator new (event pool)
+struct CEventLeaderEnteredCarAsDriver_6683 { CEvent* Construct(CVehicle* v); }; // 0x493a30
+struct CEventGroupEvent_6683 {
+    void Construct(CPed* p, CEvent* e); // 0x4b5800
+    void Destruct();                    // 0x4b58a0
+    char b[0x14];
+};
+// first subtask: 0x516 when the vehicle can't be entered (none, +0x490 set, 0x6755e0 / 0x675600, not
+// as driver without +0x488, a train with +0x5b9 bit 0); a group leader entering as driver tells the
+// group; in a vehicle 0x2cf (this one) / 0x2c0; boats 0x2cb; else 0x320, which for models 0x1cc /
+// 0x21b / 0x1bf / 0x1a1 (ped flag +0x40 0x100, not +0x46c bit 0) gets the door from 0x678d90
+// 0x668380
+void* CTaskComplexEnterCar::Vfunc9(void* p) {
+    CPed* ped = (CPed*)p;
+    char* t = (char*)this;
+    *(unsigned*)(t + 0x4c) = gTimeMs_6683;
+    char* veh = (char*)field_c;
+    if (!veh || *(int*)(veh + 0x490) || !Func_6755e0_6683(veh) || !Func_675600_6683(ped)
+        || (!flag_10_0 && !veh[0x488]))
+        return CreateSubTask(0x516, ped);
+    veh = (char*)field_c;
+    if (*(int*)(veh + 0x590) == 6 && (veh[0x5b9] & 1))
+        return CreateSubTask(0x516, ped);
+    CPedGroup* g = FindPedGroupOf(ped);
+    if (flag_10_0 && !flag_10_1 && !flag_10_2 && g && g->membership.Func_6120d0(ped)) {
+        void* m = EventNew_6683(0x18);
+        CEvent* lev = m ? ((CEventLeaderEnteredCarAsDriver_6683*)m)->Construct((CVehicle*)field_c) : 0;
+        CEventGroupEvent_6683 ge;
+        ge.Construct(ped, lev);
+        g->intel.AddEvent((CEvent*)&ge);
+        ge.Destruct();
+    }
+    if (ped->field_46c & 0x100)
+        return CreateSubTask((char*)ped->field_58c == (char*)field_c ? 0x2cf : 0x2c0, ped);
+    if (*(int*)((char*)field_c + 0x590) == 5)
+        return CreateSubTask(0x2cb, ped);
+    char* st = (char*)CreateSubTask(0x320, ped);
+    if (st && (*(unsigned*)((char*)ped + 0x40) & 0x100) && !(ped->field_46c & 1)) {
+        short model = *(short*)((char*)field_c + 0x22);
+        if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1)
+            && Func_678d90_6683(ped, (CVehicle*)field_c, (CVector*)(t + 0x2c), &field_14)) {
+            *(int*)(st + 0x34) = field_14;
+            *(CVector*)(st + 0x38) = *(CVector*)(t + 0x2c);
+            *(st + 0x48) = 1;
+        }
+    }
+    return st;
 }
 
 // drives: keeps the vehicle (flag 4 follows the ped's vehicle); out of it: done (IK cleared).

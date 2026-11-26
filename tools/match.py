@@ -3,7 +3,7 @@
 
 Usage: match.py [<addr>] [--flags "/O2 /Oy- /Gy"]
   <addr>   match one function (prints a diff on mismatch)
-  no addr  match every annotated function in src/ and print a summary
+  no addr  match every annotated function in src/ and third_party/ and print a summary
 
 A function is annotated by a comment on the line above its definition:
     // 0x4b2380
@@ -17,6 +17,9 @@ import difflib, os, re, struct, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE = os.path.expanduser(os.environ.get("GTA_EXE", "~/Projects/gta-sa/gta-sa.exe"))
 DEFAULT_FLAGS = "/nologo /c /O2 /Oy- /Gy /EHsc /GS-"
+SRC_DIRS = [os.path.join(ROOT, "src"), os.path.join(ROOT, "third_party")]
+# extra flags per third_party library (see its GTA.md)
+THIRD_PARTY_FLAGS = {"jpeg-6b": "/J"}
 
 
 def win(path):
@@ -91,7 +94,7 @@ ANNOT = re.compile(r"^\s*//\s*0x([0-9a-fA-F]+)\s*(?:target:\s*(\S+))?\s*$")  # a
 
 def annotations():
     """Yield (addr, src, mangled-or-None, prefix-or-None) for every annotated function."""
-    for dirpath, _, files in os.walk(os.path.join(ROOT, "src")):
+    for dirpath, _, files in (w for d in SRC_DIRS for w in os.walk(d)):
         for f in sorted(files):
             if not f.endswith((".cpp", ".c")):
                 continue
@@ -135,6 +138,9 @@ def compile_unit(src, flags, obj=None):
     if os.path.exists(obj):
         os.remove(obj)
     inc = "/I" + win(os.path.join(ROOT, "include"))
+    rel = os.path.relpath(src, os.path.join(ROOT, "third_party")).split(os.sep)
+    if rel[0] in THIRD_PARTY_FLAGS:
+        flags += " " + THIRD_PARTY_FLAGS[rel[0]]
     r = run([os.path.join(ROOT, "cl"), *flags.split(), inc, "/Fo" + win(obj), win(src)])
     msgs = [l for l in (r.stdout + r.stderr).splitlines()
             if l.strip() and not re.match(r"(MESA|pci id)", l) and l.strip() != os.path.basename(src)]

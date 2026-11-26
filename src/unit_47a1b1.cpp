@@ -4814,6 +4814,10 @@ extern char gHelpFlag_abbe27_d10;                    // 0xabbe27
 extern char gHelpFlag_abbe28_d10;                    // 0xabbe28
 extern char gHelpFlag_abb9fa_d10;                    // 0xabb9fa
 extern char gPlayers_d10[2][0x190];                  // 0xc100d0
+extern char gAlternateTargeting_d10;                // 0xbfc063
+struct CTargetingPad_d10 {
+    bool Func_5510a0();                             // 0x5510a0
+};
 struct CTaskMgrF_d10 { void* FindActiveTaskByType(int t); }; // 0x6ad8f0
 struct CPedW_d10 {
     void Func_60bc80(int a); // 0x60bc80
@@ -5085,6 +5089,22 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
         0x490d6b, 0x490ccf, 0x490d1d, 0x490d44,
     };
     switch (command) {
+    case 0x457: { // is player targeting this ped (player, ped)
+        CollectParameters(2);
+        char* playerInfo = gPlayers_d10[gScriptParams[0]];
+        CPed* ped = (CPed*)gPedPool_482->AtHandle(gScriptParams[1]);
+        CPlayerPed* player = *(CPlayerPed**)playerInfo;
+        CEntity* target = (CEntity*)player->field_71c;
+        bool matches = target && target->m_type == 3 && target == ped;
+        if (gAlternateTargeting_d10 && ((CTargetingPad_d10*)player->Func_6260e0())->Func_5510a0()) {
+            CPlayerPed* currentPlayer = *(CPlayerPed**)playerInfo;
+            CPed* alternateTarget = (CPed*)currentPlayer->field_79c;
+            if (alternateTarget && alternateTarget == ped)
+                matches = true;
+        }
+        UpdateCompareFlag(matches);
+        return 0;
+    }
     case 0x459: { // terminate all scripts with this name (lowercased)
         char name[8];
         ReadTextLabel(name, 8);
@@ -5726,6 +5746,13 @@ float Func_493610(float a0) { return acos(a0); }
 
 // 0x493630
 float Func_493630(float a0) { return acos(a0); }
+
+#include "tasks/TaskSimpleClasses.h"
+
+// 0x4936a0
+int CTaskSimpleRunAnim::GetTaskType() {
+    return *reinterpret_cast<const unsigned short*>(reinterpret_cast<const char*>(this) + 0x1c);
+}
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

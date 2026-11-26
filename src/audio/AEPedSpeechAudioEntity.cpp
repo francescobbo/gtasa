@@ -395,8 +395,79 @@ struct CPed_4f0 {
     bool Func_60bcc0(); // 0x60bcc0 its voice has sound 0xa9
     bool Func_60bc70(); // 0x60bc70 it is talking
 };
-bool Func_4ee630(); // 0x4ee630 claims two free speech slots
-void Func_4ee880(); // 0x4ee880 picks the conversation's lines
+extern short gConversationSlotSecond_bf0a3c; // 0xbf0a3c
+extern short gConversationSlotFirst_bf0a40; // 0xbf0a40
+
+// 0x4ee630
+bool Func_4ee630() {
+    short first = -1;
+    for (short i = 0; i < 5; ++i) {
+        char* slot = gSpeechSlots_bf1258 + i * 0x1c;
+        if (*(short*)slot)
+            continue;
+        if (first < 0) {
+            first = i;
+            continue;
+        }
+        char* firstSlot = gSpeechSlots_bf1258 + first * 0x1c;
+        firstSlot[0x19] = 1;
+        slot[0x19] = 1;
+        *(short*)firstSlot = 4;
+        gConversationSlotSecond_bf0a3c = i;
+        gConversationSlotFirst_bf0a40 = first;
+        *(short*)slot = 4;
+        return true;
+    }
+    return false;
+}
+
+extern short gConversationExchanges_bf0a24; // 0xbf0a24
+extern short gConversationLines_bf0a28[8]; // 0xbf0a28
+
+static bool UsesAlternateGreeting_4ee880(void* ped) {
+    int type = *(int*)((char*)ped + 0x598);
+    return type == 0x16 || type == 5;
+}
+
+// 0x4ee880
+void Func_4ee880() {
+    short* lines = gConversationLines_bf0a28;
+    for (int i = 0; i < 8; ++i)
+        lines[i] = 0;
+    lines[0] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa5 : 0xa6;
+    lines[1] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa5 : 0xa6;
+    int topic = Func_4e4240(1, 10);
+    switch (topic) {
+    case 1: case 2: case 3: case 4: {
+        gConversationExchanges_bf0a24 = 3;
+        bool variant = Func_4e4240(0, 1) != 0;
+        lines[2] = variant ? 0xab : 0xaa;
+        lines[3] = variant ? 0xa2 : 0xa1;
+        lines[4] = 0xa9;
+        int reply = Func_4e4240(0, 2);
+        lines[5] = reply == 0 ? 0xa2 : (reply == 1 ? 0xa1 : 0xa3);
+        lines[6] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa7 : 0xa8;
+        lines[7] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa7 : 0xa8;
+        break;
+    }
+    case 5: case 6: case 7: case 8: {
+        gConversationExchanges_bf0a24 = 2;
+        Func_4e4240(0, 1);
+        lines[2] = 0xa9;
+        int reply = Func_4e4240(0, 2);
+        lines[3] = reply == 0 ? 0xa2 : (reply == 1 ? 0xa1 : 0xa3);
+        lines[4] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa7 : 0xa8;
+        lines[5] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa7 : 0xa8;
+        break;
+    }
+    case 9: case 10:
+        gConversationExchanges_bf0a24 = 1;
+        lines[2] = Func_4e4240(0, 1) ? 0xab : 0xaa;
+        lines[3] = 0xa4;
+        break;
+    }
+}
+
 static float CamDistSq_4f0(char* e) {
     CVector* c = gCamMatrix_4f0 ? &gCamMatrix_4f0->pos : &gCamPlacement_4f0;
     char* m = *(char**)(e + 0x14);
@@ -435,6 +506,29 @@ bool Func_4f00a0(char* a, char* b) {
     g_bf0a44 = b;
     Func_4ee880();
     return true;
+}
+
+static void StopConversationSlot_4f0(short& index) {
+    char* slot = gSpeechSlots_bf1258 + index * 0x1c;
+    short state = *(short*)slot;
+    if (state > 0 && (state <= 3 || state == 5))
+        (*(CUnk_4ee340**)(slot + 4))->Func_4eee40();
+    ClearSlot_4ef(gSpeechSlots_bf1258 + index * 0x1c);
+}
+
+// 0x4f0270
+void Func_4f0270() {
+    if (!g_bf0a1a)
+        return;
+    if (gConversationSlotFirst_bf0a40 >= 0 && gConversationSlotSecond_bf0a3c >= 0) {
+        StopConversationSlot_4f0(gConversationSlotFirst_bf0a40);
+        StopConversationSlot_4f0(gConversationSlotSecond_bf0a3c);
+        g_bf0a48 = 0;
+        g_bf0a44 = 0;
+        gConversationSlotFirst_bf0a40 = -1;
+        gConversationSlotSecond_bf0a3c = -1;
+    }
+    g_bf0a1a = 0;
 }
 
 // the entity's speech stopped and its voice cleared (vtable slot 2)

@@ -67,6 +67,8 @@ public:
     CUnk_4d9422_3* Func_4d9eb0(CUnk_4d9422_3* p0);
     CUnk_4d9422_3* Func_4db940(CUnk_4d9422_3* p0);
     CUnk_4d9422_3* Func_4db970(CUnk_4d9422_3* p0);
+    void Func_4d9e80(float a0);
+    float Func_4db910();
     float field_0; // +0x0
     float field_4; // +0x4
     float field_8; // +0x8
@@ -143,6 +145,14 @@ CUnk_4d9422_3* CUnk_4d9422_3::Func_4d9e60(CUnk_4d9422_3* p0) {
     return p0;
 }
 
+// 0x4d9e80
+void CUnk_4d9422_3::Func_4d9e80(float a0) {
+    field_0 = field_0 * a0;
+    field_4 = field_4 * a0;
+    field_8 = a0 * field_8;
+    field_c = a0 * field_c;
+}
+
 // 0x4d9eb0
 CUnk_4d9422_3* CUnk_4d9422_3::Func_4d9eb0(CUnk_4d9422_3* p0) {
     field_0 = p0->field_0;
@@ -176,6 +186,11 @@ void CUnk_4d9422_4::Func_4db2c0(int a0) {
 
 // 0x4db7d0
 void Func_4db7d0() {}
+
+// 0x4db910
+float CUnk_4d9422_3::Func_4db910() {
+    return (float)(field_4 * field_4 + field_0 * field_0 + field_8 * field_8 + field_c * field_c);
+}
 
 // 0x4db940
 CUnk_4d9422_3* CUnk_4d9422_3::Func_4db940(CUnk_4d9422_3* p0) {
@@ -518,6 +533,17 @@ void* Func_4e09a0(void* clump, int flags) {
 int Func_4e09e0(CUnk_4d9422* p0) {
     if (p0->field_4) {
         return p0->field_4 + -4;
+    }
+    return 0;
+}
+
+// The next association with any of the requested flags.
+// 0x4e0a00
+void* Func_4e0a00(void* assoc, int flags) {
+    for (char* link = *reinterpret_cast<char**>(static_cast<char*>(assoc) + 4); link; link = *reinterpret_cast<char**>(link)) {
+        char* next = link - 4;
+        if (*reinterpret_cast<unsigned short*>(link + 0x2a) & flags)
+            return next;
     }
     return 0;
 }
@@ -1559,6 +1585,7 @@ void RpAnimBlendClumpGiveAssociations_4e0(void* clump, void* assoc) {
 }
 
 struct CAssocGroup_4dd {
+    void DestroyAssociations(); // 0x4d80f0
     void CreateAssociations(const char* block, void* clump, char** names, int n); // 0x4d8850
     char* GetAnimation(int id);                                                   // 0x4d8190
     void* block;
@@ -3124,6 +3151,101 @@ struct CAssocGroupA_4dd {
 };
 extern CAssocGroupA_4dd* gAnimAssocGroupsA_bc612c; // 0xbc612c
 extern int gPluginAnimA_4dd;                        // 0xbd6f4c
+struct CAnimBlendAssocCtor_4de {
+    CAnimBlendAssoc_4da* ConstructOnClump(void* clump, CAnimHier_4de* h); // 0x4d92f0
+    void ReferenceAnimBlock(); // 0x4d8c40
+};
+
+// 0x4de540
+CAnimBlendAssoc_4da* ApplyHandSignalAnim_63a(char* clump, CAnimHier_4de* h, unsigned short flags) {
+    void* memory = operator new(sizeof(CAnimBlendAssoc_4da));
+    CAnimBlendAssoc_4da* a = memory ? ((CAnimBlendAssocCtor_4de*)memory)->ConstructOnClump(clump, h) : 0;
+    a->flags = flags;
+    ((CAnimBlendAssocCtor_4de*)a)->ReferenceAnimBlock();
+    UncompressAnimation_4de380(h);
+    void** list = *(void***)(gPluginAnimA_4dd + clump);
+    CAnimBlendAssoc_4da* sync = 0;
+    if (a->flags & 0x20) {
+        for (void** link = (void**)*list; link; link = (void**)*link) {
+            CAnimBlendAssoc_4da* candidate = (CAnimBlendAssoc_4da*)((char*)link - 4);
+            if (candidate->flags & 0x20) {
+                sync = candidate;
+                break;
+            }
+        }
+    }
+    if (sync) {
+        a->SyncAnimation(sync);
+        a->flags |= 1;
+    } else {
+        a->Start(0.0f);
+    }
+    void** link = a->link;
+    if (*list)
+        ((void**)*list)[1] = link;
+    link[0] = *list;
+    link[1] = list;
+    *list = link;
+    return a;
+}
+
+// 0x4de620
+CAnimBlendAssoc_4da* BlendAnimation_4de620(char* clump, CAnimHier_4de* hier, int flags, float delta) {
+    void** list = *(void***)(gPluginAnimA_4dd + clump);
+    bool partial = (flags & 0x10) != 0;
+    bool fading = false;
+    CAnimBlendAssoc_4da* existing = 0;
+    for (void** link = (void**)*list; link; link = (void**)*link) {
+        CAnimBlendAssoc_4da* a = (CAnimBlendAssoc_4da*)((char*)link - 4);
+        if (a->hier && (CAnimHier_4de*)a->hier == hier) {
+            existing = a;
+        } else if (((a->flags & 0x10) != 0) == partial) {
+            if (!(a->blendAmount > 0.0f)) {
+                a->blendDelta = -1.0f;
+            } else if (-(double)delta * a->blendAmount < a->blendDelta || !partial ||
+                       (a->hier->blockId == hier->block && a->hier->blockId)) {
+                float nextDelta = -delta * a->blendAmount;
+                a->blendDelta = nextDelta > (double)-0.05f ? -0.05f : nextDelta;
+            }
+            a->flags |= 4;
+            fading = true;
+        }
+    }
+    if (existing) {
+        existing->blendDelta = (1.0f - existing->blendAmount) * delta;
+        if (existing->hier->totalLength == existing->currentTime)
+            existing->Start(0.0f);
+    } else {
+        void* memory = operator new(sizeof(CAnimBlendAssoc_4da));
+        if (memory) {
+            try {
+                existing = ((CAnimBlendAssocCtor_4de*)memory)->ConstructOnClump(clump, hier);
+            } catch (...) {
+                operator delete(memory);
+                throw;
+            }
+        }
+        existing->flags = (unsigned short)flags;
+        ((CAnimBlendAssocCtor_4de*)existing)->ReferenceAnimBlock();
+        UncompressAnimation_4de380(hier);
+        void** link = existing->link;
+        if (*list)
+            ((void**)*list)[1] = link;
+        link[0] = *list;
+        link[1] = list;
+        *list = link;
+        existing->Start(0.0f);
+        if (!fading && !partial) {
+            existing->blendAmount = 1.0f;
+            return existing;
+        }
+        existing->blendAmount = 0.0f;
+        existing->blendDelta = delta;
+    }
+    UncompressAnimation_4de380((CAnimHier_4de*)existing->hier);
+    return existing;
+}
+
 // a new association of the group's anim on the clump: a movement anim syncs to the clump's running
 // one, else it starts at 0; linked at the head of the clump's list
 // 0x4ddc10
@@ -3192,6 +3314,14 @@ CAnimBlendAssoc_4da* RpAnimBlendClumpGetAssociation_4e07c0(char* clump, int id) 
     for (void** l = (void**)**(void***)(gPluginAnimA_4dd + clump); l; l = (void**)*l)
         if (((CAnimBlendAssoc_4da*)((char*)l - 4))->animId == id)
             return (CAnimBlendAssoc_4da*)((char*)l - 4);
+    return 0;
+}
+
+// 0x4e07f0
+CAnimBlendAssoc_4da* GetAssoc_4e07f0(char* clump, int, CAnimHier_4da* hier) {
+    for (void** link = (void**)**(void***)(gPluginAnimA_4dd + clump); link; link = (void**)*link)
+        if (link[4] == hier)
+            return (CAnimBlendAssoc_4da*)((char*)link - 4);
     return 0;
 }
 
@@ -3283,3 +3413,21 @@ float g_bd6f48 = g_91c200 * 10.0; // 0xbd6f48
 struct SUnk_bd4b90 { SUnk_bd4b90() { field_0 = 0; field_12 = 0; } char field_0; char pad_1[0x11]; short field_12; char pad_14[0xc]; };
 // 0x899d90 target: ??__EgS_bd4b90@@YAXXZ
 SUnk_bd4b90 gS_bd4b90[180]; // 0xbd4b90
+
+// 0x4de1a0
+int GetAnimBlockRefs_4de1a0(int block) {
+    return *(short*)((char*)&gAnimBlocks_bd4b90[block] + 0x12);
+}
+
+
+// 0x4de0d0
+void RemoveAnimBlock_4de0d0(int index) {
+    CAnimBlock_4dd& block = gAnimBlocks_bd4b90[index];
+    for (int i = 0; i < gNumAnimAssocGroups_4dd; ++i)
+        if (gAnimAssocGroups_bc612c[i].block == &block)
+            gAnimAssocGroups_bc612c[i].DestroyAssociations();
+    for (int i = 0; i < block.refs; ++i)
+        ((CUnk_4d9422*)&gAnimations_bc6130[block.pad_10[1] + i])->Func_4d9e50();
+    *((char*)&block + 0x10) = 0;
+    *(short*)((char*)&block + 0x12) = 0;
+}

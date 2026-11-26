@@ -10,6 +10,8 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+extern int g_cd9f78; // 0xcd9f78
+void RemoveTxdSlot(int); // 0x766310
 
 // Unit 0x73e810-0x73eab0 (split from platform/unit_70a21d.cpp; start: high objmap boundary): player skin txd.
 void  PushCurrentTxd_732();                           // 0x765cd0
@@ -47,6 +49,9 @@ void  RwTexDictionaryAddTexture_73e(void* dict, void* tex);              // 0x82
 void  RwImageDestroy_73e(void* img);                                     // 0x836f90
 // the skin texture from the player dictionary, else skins\<name>.bmp (or the default player.bmp for
 // "$$\"\"" / an empty name) read and added to the player dictionary
+// 0x73e840
+void Func_73e840() { RemoveTxdSlot(g_cd9f78); }
+
 // 0x73e970
 char* GetPlayerSkinTexture_73e970(const char* name) {
     PushCurrentTxd_732();

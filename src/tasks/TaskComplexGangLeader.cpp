@@ -103,7 +103,7 @@ void* CTaskComplexGangLeader::Vfunc9(void* p) { return Vfunc8(p); }
 CPed* FindPlayerPed_686(int player);            // 0x560ee0
 int RandomRange_686(int lo, int hi);            // 0x407320
 struct CBeInGroupInit_686 { void* Func_655250(int group, char a); }; // 0x655250 CTaskComplexBeInGroup (0x28)
-struct CWanderView_686 { int Func_6937d0(); };  // 0x6937d0 (task 0x390)
+struct CWanderView_686 { bool Func_6937d0(); }; // 0x6937d0 (task 0x390)
 struct CEventGroup_686 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
 // the leader's 10 s look-around (when the +0x1c timer ran out): 5 %: a gang member to lean on each
 // near unused automobile (a group event, then 60 s); 1 %: a random ped of the leader's ped type

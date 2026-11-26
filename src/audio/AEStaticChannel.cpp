@@ -216,3 +216,5 @@ void CAEStaticChannel::Stop() {
     field_38 = 0;
     field_c = 0;
 }
+
+// 0x4fd190 target: ??_GCAEStaticChannel@@UAEPAXI@Z

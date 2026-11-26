@@ -3,6 +3,9 @@
 #include "Task.h"
 #include "Vector.h"
 #include "Referenced.h"
+#include "Matrix.h"
+#include "Placeable.h"
+#include <math.h>
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
@@ -108,6 +111,43 @@ struct CTaskManager_6ad {
     CTaskV_6ad* secondary[6];
     void* ped;
 };
+CReferenced* Func_6abe20(void* ped, CVector* pos, float* f, unsigned char* b, int a5, bool a6, bool a7,
+                         CVector* a8); // 0x6abe20
+extern float g_ca66b0_6ac; // 0xca66b0
+extern float g_948e0c_6ac; // 0x948e0c (-0.4)
+// an entity found by 0x6abe20 for pos; for a vehicle, ped or object (types 2..4) the point is moved
+// into the entity's frame and f is turned by its heading. A second search from 0.4 behind that point
+// (raised by 0xca66b0) that finds something sets *f to -9999.9 and returns 0
+// 0x6ac4c0
+CReferenced* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4) {
+    CEntity* e = (CEntity*)Func_6abe20(ped, pos, f, b, a4, 0, 0, 0);
+    if (!e)
+        return 0;
+    CVector p = *pos;
+    float heading = *f;
+    if (e->m_type > 1 && e->m_type < 5) {
+        if (!e->m_matrix) { // GetMatrix (0x410120) and GetHeading (0x444b40) inlined
+            e->AllocateMatrix();
+            e->m_placement.UpdateMatrix(e->m_matrix);
+        }
+        CVector t;
+        p = *Func_5b3320(&t, e->m_matrix, &p);
+        float h = e->m_matrix ? (float)atan2(-e->m_matrix->up.x, e->m_matrix->up.y) : e->m_placement.heading;
+        heading += h;
+    }
+    p.x = p.x - sinf(heading) * g_948e0c_6ac;
+    p.y = cosf(heading) * g_948e0c_6ac + p.y;
+    p.z = g_ca66b0_6ac + p.z;
+    CVector out;
+    float f2;
+    unsigned char b2;
+    if (Func_6abe20(ped, &out, &f2, &b2, 0, 1, 0, &p)) {
+        *f = -9999.9f;
+        return 0;
+    }
+    return (CReferenced*)e;
+}
+
 // 0x6ac750
 bool CTaskSimpleInAir::Vfunc7(void* p) {
     CPed_6ac* ped = (CPed_6ac*)p;

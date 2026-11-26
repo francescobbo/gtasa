@@ -53,23 +53,23 @@ void CMissionEntities_4687::Add(int handle, char type) {
         }
 }
 
-// the vehicle lies on its side / roof: matrix +0x28 below 0.3 with at most 3 wheels on the ground (+0x960
-// for type 0, +0x804 for type 9), or below 0, and its virtual +0xe4(0) agrees; the argument is unused
-struct CVehicle_4687 { int IsUpsideDownOrOnSide(int unused); };
+struct CUpsideDownCarCheck_46a7 {
+    bool IsCarUpsideDown(char* v);
+};
+// Check the vehicle's up vector and number of wheels on the ground.
 // 0x468750
-int CVehicle_4687::IsUpsideDownOrOnSide(int) {
-    char* v = (char*)this;
+bool CUpsideDownCarCheck_46a7::IsCarUpsideDown(char* v) {
     unsigned char wheels = 0;
     if (*(int*)(v + 0x590) == 0)
         wheels = (unsigned char)v[0x960];
     else if (*(int*)(v + 0x590) == 9)
         wheels = (unsigned char)v[0x804];
     float z = *(float*)(*(char**)(v + 0x14) + 0x28);
-    if ((0.3f <= z || wheels > 3) && 0.0f <= z)
-        return 0;
+    if (!(z < 0.3f && wheels < 4) && !(z < 0.0f))
+        return false;
     if (!((char (__thiscall*)(char*, int))(*(void***)v)[0xe4 / 4])(v, 0))
-        return 0;
-    return 1;
+        return false;
+    return true;
 }
 
 // 0x468b90
@@ -372,6 +372,7 @@ extern CMenuManager_469 gMenu_469;  // 0xc33938
 struct CSprite2d_469 {
     void Draw(CRect_469* r, CRGBA_72f340* c); // 0x757ee0
     void Draw(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, CRGBA_72f340* c); // 0x7580c0
+    void* texture;
 };
 extern CSprite2d_469 gScriptSprites_b0c4c0[]; // 0xb0c4c0
 void DrawRect_469(CRect_469* r, CRGBA_72f340* c); // 0x757690
@@ -773,9 +774,6 @@ void CUpsideDownCarCheck_46a::UpdateTimers() {
 }
 
 
-struct CUpsideDownCarCheck_46a7 {
-    bool IsCarUpsideDown(char* v); // 0x468750
-};
 extern CUpsideDownCarCheck_46a7 gUpsideDownCheck_46a7; // 0xac029c
 struct CStuckCarCheck_46a {
     void Process();

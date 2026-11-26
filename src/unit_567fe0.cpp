@@ -22,6 +22,18 @@ struct CQuadTreeSearch_568 {
     int FindSector(float* pos);
     void ForAllMatching(float* pos, void (*cb)(float*, void*));
 };
+class CUnk_567fe0_2 { // placeholder: class unknown (row 0x567fe0)
+public:
+    bool Func_568a40(float a0, float a1);
+    bool Func_568b40(float a0, float a1, float a2);
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+    float field_10; // +0x10
+    float field_14; // +0x14
+};
+
 // child index containing pos, or -1 in a leaf
 // 0x568100
 int CQuadTreeSearch_568::FindSector(float* pos) {
@@ -245,5 +257,42 @@ void CQuadTreeNode_568::AddItem(void* item, const CRect& r) {
     }
 }
 
+// 0x568a40
+bool CUnk_567fe0_2::Func_568a40(float a0, float a1) {
+    if (a0 > field_0) {
+        if (a0 < field_8) {
+            if (a1 > field_4) {
+                if (a1 < field_c) {
+                    return true;
+                }
+                return false;
+            }
+        }
+        return false;
+    }
+    return false;
+}
+
 // 0x568a90
 CUnk_56061a_2* CUnk_56061a_2::Func_568a90(float a0, float a1, float a2, float a3) { field_0 = a0; field_4 = a1; field_8 = a2; field_c = a3; return this; }
+
+// 0x568b40
+bool CUnk_567fe0_2::Func_568b40(float a0, float a1, float a2) {
+    if (a0 > field_0) {
+        if (a0 < field_c) {
+            if (a1 > field_4) {
+                if (a1 < field_10) {
+                    if (a2 > field_8) {
+                        if (a2 < field_14) {
+                            return true;
+                        }
+                        return false;
+                    }
+                }
+                return false;
+            }
+        }
+        return false;
+    }
+    return false;
+}

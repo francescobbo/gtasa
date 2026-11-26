@@ -1617,6 +1617,23 @@ give:
     Func_6025c0(GetWeaponInfo_7771e0(m_weapons[slot].type, 1)->slot);
 }
 
+struct CPedEjectionWeapon_602 {
+    void Func_602890();
+};
+
+// 0x602890
+void CPedEjectionWeapon_602::Func_602890() {
+    CPed* ped = (CPed*)this;
+    if (ped->m_playerData)
+        *(unsigned*)(ped->m_playerData + 0x34) &= ~0x800u;
+    if ((ped->m_pedType == 0 || ped->m_pedType == 1) && ped->field_70c != 0x37) {
+        ped->Func_6025c0(GetWeaponInfo_7771e0(ped->field_70c, 1)->slot);
+        ped->field_70c = 0x37;
+        return;
+    }
+    ped->Func_602290(GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model);
+}
+
 // 0x602910
 int CPed::Func_602910() { field_70c = m_weapons[m_currentWeaponSlot].type; return Func_6025c0(0); }
 
@@ -2616,4 +2633,19 @@ struct CPedPre_604 {
 void CPed::Vfunc17() {
     if (m_pedState != 0x32)
         ((CPedPre_604*)this)->Func_602990();
+}
+
+bool IsEntityPointerValid_542(CEntity* entity); // 0x542c00
+
+// 0x604f30
+bool IsPedPointerValid_542(CPed* ped) {
+    int index = ((char*)ped - gPedPool_604->objects) / 0x7c4;
+    if (index < 0 || index >= gPedPool_604->size || gPedPool_604->flags[index] & 0x80)
+        return false;
+    if (ped->field_46c & 0x100) {
+        CEntity* vehicle = (CEntity*)ped->field_58c;
+        if (vehicle)
+            return IsEntityPointerValid_542(vehicle);
+    }
+    return ped->field_b0 || (char*)ped == FindPlayerPed_604(-1);
 }

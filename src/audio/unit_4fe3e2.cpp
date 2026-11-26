@@ -62,6 +62,23 @@ public:
 };
 static_assert(sizeof(CStreamThread) == 0x50, "CStreamThread fields up to +0x50");
 
+class CUnk_4fe3e2 { // placeholder: class unknown (row 0x4fe3e2)
+public:
+    int Func_4fe790();
+    char Func_4fe7d0();
+    void Func_4fee60(float a0);
+    char pad_0[0x13];
+    char field_13; // +0x13
+    float field_14; // +0x14
+    char pad_18[0x18];
+    int field_30; // +0x30
+    char pad_34[0x64];
+    char field_98; // +0x98
+    char pad_99[0x7];
+    CUnk_4fe3e2* field_a0; // +0xa0
+    CUnk_4fe3e2* field_a4; // +0xa4
+};
+
 // 0x4fe3f0
 CStreamThread::CStreamThread() {}
 
@@ -122,6 +139,9 @@ int CStreamThread::GetPlayTime() {
 // 0x4fe780
 int CStreamThread::GetLength() { return m_nLength; }
 
+// 0x4fe790
+int CUnk_4fe3e2::Func_4fe790() { return field_30; }
+
 // 0x4fe7a0
 int CStreamThread::GetActiveStreamID() { return m_nActiveStreamID; }
 
@@ -130,6 +150,9 @@ void CStreamThread::Stop() {
     m_pChannel->Stop();
     m_bStopRequest = true;
 }
+
+// 0x4fe7d0
+char CUnk_4fe3e2::Func_4fe7d0() { return field_13; }
 
 // 0x4fe820
 DWORD WINAPI StreamThread_4fe820(void* param) {
@@ -304,3 +327,12 @@ void CAETwinLoopSoundEntity::Update(CVector pos, float volume, float speed) {
     }
 }
 
+// 0x4fee60
+void CUnk_4fe3e2::Func_4fee60(float a0) {
+    if (field_a0 && field_98) {
+        field_a0->field_14 = a0;
+    }
+    if (field_a4 && !field_98) {
+        field_a4->field_14 = a0;
+    }
+}

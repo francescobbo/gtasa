@@ -23,6 +23,31 @@ extern CLinkNode_414 gPlanesFreeHead_9dd4ac;   // 0x9dd4ac
 extern CLinkNode_414* gPlanesFreeNext_9dd4b4;  // 0x9dd4b4 (= gPlanesFreeHead_9dd4ac.next)
 void ColDataFreePlanes_414ab0(CColData_414* d);  // (unit_40ff50.cpp)
 
+class CUnk_419b40_2 { // placeholder: class unknown (row 0x419b40)
+public:
+    bool Func_41a7e0(int a0);
+    void Func_41a850(int a0, char a1);
+    char pad_0[0x4];
+    PoolFlags* field_4; // +0x4
+};
+
+class CUnk_419b40_3 { // placeholder: class unknown (row 0x419b40)
+public:
+    int Func_41a800(int a0);
+    void Func_41a820(int a0, char a1);
+    char pad_0[0x4];
+    unsigned char* field_4; // +0x4
+};
+
+class CUnk_419b40_4 { // placeholder: class unknown (row 0x419b40)
+public:
+    void Func_41ab10(CUnk_419b40_4* p0, CUnk_419b40_4* p1);
+    void Func_41ab40(CUnk_419b40_4* p0, CUnk_419b40_4* p1);
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+};
+
 // collision plugin: constructor / destructor / copy do nothing
 // 0x419b40
 void* ColPluginCtor_419b40(void* obj, int, int) { return obj; }
@@ -418,6 +443,24 @@ void CColModel_41a::RemoveCollisionVolumes() {
 
 // six floats: 1, 1, 1, -1, -1, -1 (an empty box: min above max); class unknown (ctors at 0x5475f0..)
 struct CUnk_41a870 { CUnk_41a870(); float v[6]; };
+// 0x41a7e0
+bool CUnk_419b40_2::Func_41a7e0(int a0) { return field_4[a0].free; }
+
+// 0x41a800
+int CUnk_419b40_3::Func_41a800(int a0) { return field_4[a0] & 127; }
+
+// 0x41a820
+void CUnk_419b40_3::Func_41a820(int a0, char a1) {
+    if (a1) {
+        field_4[a0] |= 128;
+    } else {
+        field_4[a0] &= 127;
+    }
+}
+
+// 0x41a850
+void CUnk_419b40_2::Func_41a850(int a0, char a1) { field_4[a0].id = a1; }
+
 // 0x41a870
 CUnk_41a870::CUnk_41a870() {
     v[0] = 1.0f;
@@ -518,6 +561,20 @@ void CColSphere_41aa60::Set(float r, const CVector& c, unsigned char m, unsigned
 
 bool SolveQuadratic_41a(float a, float b, float c, float* t1, float* t2); // 0x54ce50
 // where the ray from + t * dir meets the sphere (both roots)
+// 0x41ab10
+void CUnk_419b40_4::Func_41ab10(CUnk_419b40_4* p0, CUnk_419b40_4* p1) {
+    field_0 = p0->field_0 + p1->field_0;
+    field_4 = p0->field_4 + p1->field_4;
+    field_8 = p0->field_8 + p1->field_8;
+}
+
+// 0x41ab40
+void CUnk_419b40_4::Func_41ab40(CUnk_419b40_4* p0, CUnk_419b40_4* p1) {
+    field_0 = p0->field_0 - p1->field_0;
+    field_4 = p0->field_4 - p1->field_4;
+    field_8 = p0->field_8 - p1->field_8;
+}
+
 // 0x41aba0
 bool CColSphere_41aa60::IntersectRay(const CVector* from, const CVector* dir, CVector* in, CVector* out) {
     float dx = from->x - center.x, dy = from->y - center.y, dz = from->z - center.z;

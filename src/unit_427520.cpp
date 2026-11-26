@@ -1,20 +1,56 @@
 #include "Placeable.h"
+#include "Matrix.h"
+#include "Pool.h"
+#include "Unk_422467.h"
 #include "Vector.h"
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
+class CUnk_427520;
+int Func_42b6c0(CUnk_427520*, float, float, int); // 0x42b6c0
 
 // Unit 0x427520-0x439140 (start: low objmap boundary, cut by affinity): car generation (behaviour; names ours).
+
+class CUnk_427520 { // placeholder: class unknown (row 0x427520)
+public:
+    char pad_0[0x9b4];
+    float field_9b4; // +0x9b4
+};
+
+// 0x429a70
+float Func_429a70_41e(char* v) {
+    CVector* velocity = (CVector*)(v + 0x44);
+    float speed = (float)sqrt(velocity->MagnitudeSqrInline());
+    float angle = speed > 0.7f ? 0.2f : (float)((double)0.9f - speed);
+    return angle > 0.7f ? 0.7f : angle;
+}
 
 extern char* gPathNodes_42d[];            // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern unsigned* gPathLinks_42d[];        // 0x9e74d4 (+0xa44): link addresses per area
 extern unsigned short* gPathCarLinks_42d[]; // 0x9e7834 (+0xda4): car path link index per link
+extern int gVehiclePathNodeCount_42d[]; // 0x9e7b54 (count per area, used by the directed car-link search)
 float DistToLine_42d(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 static short FirstLink_42d(unsigned a) { return *(short*)(gPathNodes_42d[a & 0xffff] + (a >> 16) * 0x1c + 0x10); }
 static int NumLinks_42d(unsigned a) { return gPathNodes_42d[a & 0xffff][(a >> 16) * 0x1c + 0x18] & 0xf; }
+struct CPathTileCoords_42d {
+    int Column(float x); // 0x4511f0
+    int Row(float y); // 0x451220
+    float ColumnMin(int column); // 0x451250
+    float RowMin(int row); // 0x451270
+};
+extern CPathTileCoords_42d gPathTileCoords_42d; // 0x9e6a90
+
+static CVector LinkNodePosition_42d(const char* node) {
+    const short* xyz = (const short*)(node + 8);
+    CVector position = {(float)(xyz[0] * 0.125), (float)(xyz[1] * 0.125), (float)(xyz[2] * 0.125)};
+    return position;
+}
 // the vehicle's car path links from its old (+0x390) / new (+0x394) nodes: +0x3a6 the link between them,
 // +0x3a4 the link onwards from the old node (the one passing nearest the vehicle, unless it is a dead
 // end), +0x3b5 / +0x3b6 the directions; srand with +0x45e first when set
+// 0x42c410
+int Func_42c410(CUnk_427520* p0) { return Func_42b6c0(p0, p0->field_9b4, 1000.0f, 0); }
+
 // 0x42d290
 void Func_42d290(char* v) {
     if (*(unsigned short*)(v + 0x45e))
@@ -152,6 +188,71 @@ void Func_42ecb0(char* v) {
     v[0x3db] ^= (keep * 2 ^ v[0x3db]) & 2;
 }
 
+// Find the nearest directed road link, favoring links aligned with the vehicle's forward axis.
+// 0x42dbc0
+void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsigned* to) {
+    const CVector position = *vehicle->GetPosition();
+    int column = gPathTileCoords_42d.Column(position.x);
+    int row = gPathTileCoords_42d.Row(position.y);
+    float offsetX = position.x - gPathTileCoords_42d.ColumnMin(column);
+    float offsetY = position.y - gPathTileCoords_42d.RowMin(row);
+    int firstColumn = column - (offsetX < 200.0);
+    int firstRow = row - (offsetY < 200.0);
+    int lastColumn = column + (550.0f < offsetX);
+    int lastRow = row + (550.0f < offsetY);
+    if (firstColumn < 0)
+        firstColumn = 0;
+    if (firstRow < 0)
+        firstRow = 0;
+    if (lastColumn > 7)
+        lastColumn = 7;
+    if (lastRow > 7)
+        lastRow = 7;
+
+    unsigned bestFrom = 0xffff;
+    unsigned bestTo = 0xffff;
+    float best = 99999.8984375f;
+    CVector scaledPosition = {position.x, position.y, position.z * 3.0f};
+    for (int x = firstColumn; x <= lastColumn; ++x) {
+        for (int y = firstRow; y <= lastRow; ++y) {
+            unsigned area = x + y * 8;
+            char* nodes = gPathNodes_42d[area];
+            if (!nodes)
+                continue;
+            for (int i = 0; i < gVehiclePathNodeCount_42d[area]; ++i) {
+                char* node = nodes + i * 0x1c;
+                CVector start = LinkNodePosition_42d(node);
+                CVector difference = {start.x - position.x, start.y - position.y, start.z - position.z};
+                if (!(sqrtf(difference.MagnitudeSqrInline()) < 150.0f))
+                    continue;
+                int linkStart = *(short*)(node + 0x10);
+                int links = node[0x18] & 0xf;
+                CVector scaledStart = {start.x, start.y, start.z * 3.0f};
+                for (int j = 0; j < links; ++j) {
+                    unsigned other = gPathLinks_42d[area][linkStart + j];
+                    char* otherNodes = gPathNodes_42d[other & 0xffff];
+                    if (!otherNodes)
+                        continue;
+                    CVector end = LinkNodePosition_42d(otherNodes + (other >> 16) * 0x1c);
+                    CVector scaledEnd = {end.x, end.y, end.z * 3.0f};
+                    float distance = DistToLine_42d(&scaledStart, &scaledEnd, &scaledPosition);
+                    CVector direction = {end.x - start.x, end.y - start.y, end.z - start.z};
+                    direction.Normalise();
+                    float facing = DotProduct(direction, vehicle->m_matrix->up);
+                    float score = (float)((1.0 - facing) * 5.0 + distance);
+                    if (score < best) {
+                        best = score;
+                        bestFrom = area | (unsigned)i << 16;
+                        bestTo = other;
+                    }
+                }
+            }
+        }
+    }
+    *from = bestFrom;
+    *to = bestTo;
+}
+
 extern char* gPathNodes_42f[];        // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern char* gModelInfos_42f[];       // 0xb12818
 struct CPathNode_42f { CVector GetPos(); }; // 0x421b80
@@ -171,6 +272,22 @@ extern unsigned short gModelBarrier3_93fe0c; // 0x93fe0c
 struct CEntity_42f3 { void GetBoundCentre(CVector* out); CVector* GetPosition(); CVector* GetForward(CVector* out); }; // 0x543cd0, 0x404b30, 0x41dbf0
 float DistAlongLine2D_42f(float px, float py, float dx, float dy, float x, float y); // 0x4114d0
 void  Func_427bc0_42f(char* obj, char* veh, float* speed, float cruise); // 0x427bc0
+void Func_427d40(char* obstacle, char* vehicle, float* left, float* right);
+void Func_428310(char* obstacle, char* vehicle, float* left, float* right);
+void Func_428560(char* obstacle, char* vehicle, float* left, float* right);
+struct CObstacleTransform_42f { void UpdateMatrix(CMatrix* matrix); }; // 0x5600f0
+
+static bool HasTrafficScanFlag_42f(char* entity) {
+    return *(unsigned short*)(entity + 0x2c) != gScanCode_c100c0 && (entity[0x1c] & 1);
+}
+
+static float TrafficObstacleHeight_42f(const CVector* position, char* vehicle) {
+    CEntity_42f3* entity = (CEntity_42f3*)vehicle;
+    float height = position->z - entity->GetPosition()->z;
+    if (height >= 0.0)
+        return position->z - entity->GetPosition()->z;
+    return -(position->z - entity->GetPosition()->z);
+}
 // objects of the three barrier models (0x93fe04 / 08 / 0c) in the box, within 10 m in height and 3 m of
 // the vehicle's forward slope, slow the vehicle down (0x427bc0)
 // 0x42f300
@@ -202,6 +319,64 @@ void Func_42f300(CPtrNode_42f** list, char* v, float x1, float y1, float x2, flo
         if (!(e < 3.0))
             continue;
         Func_427bc0_42f(o, v, speed, cruise);
+    }
+}
+
+// 0x42f4b0
+void ScanSteeringVehicles_42f(CPtrNode_42f** list, char* vehicle, char* ignore,
+                              float x1, float y1, float x2, float y2, float* left, float* right) {
+    for (CPtrNode_42f* node = *list; node;) {
+        char* entity = node->item;
+        node = node->next;
+        if (!HasTrafficScanFlag_42f(entity) || entity == ignore)
+            continue;
+        *(unsigned short*)(entity + 0x2c) = gScanCode_c100c0;
+        CVector centre;
+        ((CEntity_42f3*)entity)->GetBoundCentre(&centre);
+        if (x1 < centre.x && centre.x < x2 && y1 < centre.y && centre.y < y2
+            && TrafficObstacleHeight_42f(Pos_42f(entity), vehicle) < 8.0 && entity != vehicle
+            && (!(vehicle[0x42b] & 8) || !(entity[0x42b] & 8)))
+            Func_427d40(entity, vehicle, left, right);
+    }
+}
+
+// 0x42f610
+void ScanSteeringPeds_42f(CPtrNode_42f** list, char* vehicle, char* ignore,
+                          float x1, float y1, float x2, float y2, float* left, float* right) {
+    for (CPtrNode_42f* node = *list; node;) {
+        char* entity = node->item;
+        node = node->next;
+        if (!HasTrafficScanFlag_42f(entity) || entity == ignore)
+            continue;
+        *(unsigned short*)(entity + 0x2c) = gScanCode_c100c0;
+        const CVector* position = Pos_42f(entity);
+        if (x1 < position->x && position->x < x2 && y1 < position->y && position->y < y2
+            && TrafficObstacleHeight_42f(position, vehicle) < 4.0
+            && *(char**)(entity + 0x584) != vehicle && *(char**)(entity + 0xfc) != vehicle)
+            Func_428310(entity, vehicle, left, right);
+    }
+}
+
+// 0x42f780
+void ScanSteeringObjects_42f(CPtrNode_42f** list, char* vehicle,
+                             float x1, float y1, float x2, float y2, float* left, float* right) {
+    for (CPtrNode_42f* node = *list; node;) {
+        char* entity = node->item;
+        node = node->next;
+        if (!HasTrafficScanFlag_42f(entity))
+            continue;
+        *(unsigned short*)(entity + 0x2c) = gScanCode_c100c0;
+        const CVector* position = Pos_42f(entity);
+        if (!(x1 < position->x && position->x < x2 && y1 < position->y && position->y < y2
+            && TrafficObstacleHeight_42f(position, vehicle) < 8.0))
+            continue;
+        CMatrix*& matrix = *(CMatrix**)(entity + 0x14);
+        if (!matrix) {
+            ((CPlaceable*)entity)->AllocateMatrix();
+            ((CObstacleTransform_42f*)(entity + 4))->UpdateMatrix(matrix);
+        }
+        if (0.8999999761581421 < matrix->at.z)
+            Func_428560(entity, vehicle, left, right);
     }
 }
 
@@ -646,6 +821,43 @@ void JoinCarWithRoadSystem_4314d0(char* v) {
 
 // the per-frame car generation: (outside, not blocked by 0x446840) two cars a frame below 45 random cars,
 // 100 at once when the start countdown (0x9e0c00) runs out; then 0x707c20, 0x702200 and every 4096 ms
+struct CPathRoute_4317 {
+    void DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes,
+                      short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode,
+                      float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water); // 0x455230
+    void TrimRouteStart(CVector position, unsigned* route, short* count); // 0x451fb0
+};
+extern CPathRoute_4317 gPathRoute_4317; // 0x9e6a90
+extern unsigned gForbiddenNode_914840; // 0x914840
+struct CAutoPilotRoute_4317 { void AdvanceRoute(); }; // 0x41c7a0
+
+// 0x4317b0
+char Func_4317b0_41e(char* v, CVector* destination, int, int water) {
+    CEntity* vehicle = (CEntity*)v;
+    *(CVector*)(v + 0x3ec) = *destination;
+    short* count = (short*)(v + 0x418);
+    unsigned* route = (unsigned*)(v + 0x3f8);
+    gPathRoute_4317.DoPathSearch(0, *vehicle->GetPosition(), gForbiddenNode_914840, *destination,
+                               route, count, 8, 0, 999999.875f, 0, 999999.875f,
+                               (v[0x3db] >> 6) & 1, gForbiddenNode_914840,
+                               vehicle->m_modelIndex == 0x21b, (char)water);
+    gPathRoute_4317.TrimRouteStart(*vehicle->GetPosition(), route, count);
+    if (*count <= 1) {
+        JoinCarWithRoadSystem_4314d0(v);
+        *count = 0;
+        return 1;
+    }
+    CAutoPilotRoute_4317* pilot = (CAutoPilotRoute_4317*)(v + 0x390);
+    *(unsigned short*)(v + 0x398) = 0xffff;
+    *(unsigned*)(v + 0x390) = route[0];
+    pilot->AdvanceRoute();
+    *(unsigned*)(v + 0x394) = route[0];
+    pilot->AdvanceRoute();
+    Func_42d290(v);
+    *(unsigned short*)(v + 0x3b7) = 0;
+    return 0;
+}
+
 // 0x431910
 // --- 0x431fb0 and what it calls (declarations by address; conventions from the call sites)
 struct CNodeAddr_431 { unsigned short area, node; };
@@ -667,6 +879,69 @@ extern int   gCarCounts_431[5];            // 0x9e0bd4, 0x9e0bd8, 0x9e0bdc, 0x9e
 extern int   g_9e0be8_431, g_9e0bec_431;   // 0x9e0be8, 0x9e0bec
 extern float g_c98fa0_431[4];              // 0xc98fa0..0xc98fac
 extern unsigned gTimeInMs_431;             // 0xc0fd74
+extern unsigned gPreviousTimeMs_431b; // 0xc0fd6c
+void gta_missing_at(unsigned addr, const char* what);
+CVector* FindPlayerCoors_434(CVector* out, int player); // 0x560ce0
+
+// 0x431b80
+void Func_431b80(CVehicle* vehicle) {
+    char* v = (char*)vehicle;
+    unsigned seed = *(unsigned short*)(v + 0x20);
+    if ((seed + gTimeInMs_431) / 2000 == (seed + gPreviousTimeMs_431b) / 2000)
+        return;
+    unsigned char mission = v[0x3ba];
+    switch (mission) {
+    case 2: case 4: case 8: case 0xf: case 0x11:
+    case 0x2b: case 0x34: case 0x36: case 0x3d:
+        break;
+    default:
+        v[0x3c5] = 0;
+        return;
+    }
+
+    unsigned from, to;
+    FindNearbyDirectedRoadLink_42dbc0(vehicle, &from, &to);
+    if ((unsigned short)from == 0xffff)
+        return;
+    unsigned& current = *(unsigned*)(v + 0x390);
+    unsigned& next = *(unsigned*)(v + 0x394);
+    unsigned previous = *(unsigned*)(v + 0x398);
+    if ((from == current && to == next) || to == current || to == previous) {
+        v[0x3c5] = 0;
+        return;
+    }
+    unsigned char& misses = *(unsigned char*)(v + 0x3c5);
+    if (++misses < 5)
+        return;
+
+    CVector destination;
+    if (mission == 2 || mission == 4 || mission == 0x2b) {
+        CVector playerPosition;
+        destination = *FindPlayerCoors_434(&playerPosition, -1);
+    } else if (mission == 8) {
+        destination = *(CVector*)(v + 0x3ec);
+    } else {
+        destination = *Pos_42f(*(char**)(v + 0x41c));
+    }
+    short count;
+    float distance;
+    gPathRoute_4317.DoPathSearch(0, *vehicle->GetPosition(), to, destination, 0, &count, 0, &distance,
+                               999999.875f, 0, 999999.875f, (v[0x3db] >> 6) & 1, current,
+                               vehicle->m_modelIndex == 0x21b, 0);
+    // A probe without a node buffer leaves count zero in the original, sic.
+    if (count > 1 && distance < 90000.0f) {
+        current = from;
+        next = to;
+        Func_42d290(v);
+        unsigned* route = (unsigned*)(v + 0x3f8);
+        short* routeCount = (short*)(v + 0x418);
+        gPathRoute_4317.DoPathSearch(0, *vehicle->GetPosition(), to, destination, route, routeCount, 8, 0,
+                                   999999.875f, 0, 999999.875f, (v[0x3db] >> 6) & 1, current,
+                                   vehicle->m_modelIndex == 0x21b, 0);
+        ((CAutoPilotRoute_4317*)(v + 0x390))->AdvanceRoute();
+    }
+    v[0x3c5] = 0;
+}
 extern unsigned gLastCopCar_9e0bf8;        // 0x9e0bf8
 extern int   gCurrArea_431;                // 0xbffbe4
 extern char  g_bffc15_431, g_bffc14_431;   // 0xbffc15, 0xbffc14
@@ -1414,8 +1689,107 @@ void RemoveCarsIfThePoolGetsFull_4344a0() {
 CVector* FindPlayerCoors_434(CVector* out, int player);   // 0x560ce0
 char*    FindPlayerVehicle_434(int player, bool remote);  // 0x560da0
 bool     Func_4288a0_434(char* v, CVector target, char* e); // 0x4288a0 (route to a target)
-bool     Func_429140_434(char* v);                         // 0x429140
-void Func_42ef00_434(char* other, char* veh, float* speed, float cruise); // 0x42ef00
+CEntity* SlowVehicleAtPathNode_429140(CEntity* vehicle); // 0x425790
+
+// 0x429140
+bool Func_429140_434(char* vehicle) {
+    unsigned short seed = *(unsigned short*)(vehicle + 0x45e);
+    if (seed)
+        srand(seed);
+    unsigned& previousNode = *(unsigned*)(vehicle + 0x398);
+    unsigned& currentNode = *(unsigned*)(vehicle + 0x390);
+    unsigned& nextNode = *(unsigned*)(vehicle + 0x394);
+    unsigned previousNextNode = nextNode;
+    unsigned* route = (unsigned*)(vehicle + 0x3f8);
+    short& count = *(short*)(vehicle + 0x418);
+    CAutoPilotRoute_4317* pilot = (CAutoPilotRoute_4317*)(vehicle + 0x390);
+    if (count <= 0) {
+        CEntity* entity = (CEntity*)vehicle;
+        gPathRoute_4317.DoPathSearch(0, *entity->GetPosition(), nextNode, *(CVector*)(vehicle + 0x3ec),
+            route, &count, 8, 0, 999999.875f, 0, 999999.875f, (vehicle[0x3db] >> 6) & 1,
+            gForbiddenNode_914840, entity->m_modelIndex == 0x21b, 0);
+        if (count <= 1)
+            return true;
+        if (*route == nextNode)
+            pilot->AdvanceRoute();
+        if (*route == nextNode)
+            pilot->AdvanceRoute();
+        if (count <= 0)
+            return true;
+    }
+    previousNode = currentNode;
+    currentNode = nextNode;
+    nextNode = *route;
+    pilot->AdvanceRoute();
+    int& segmentTime = *(int*)(vehicle + 0x3a0);
+    *(int*)(vehicle + 0x39c) += segmentTime;
+    unsigned short& currentLink = *(unsigned short*)(vehicle + 0x3a4);
+    unsigned short& nextLink = *(unsigned short*)(vehicle + 0x3a6);
+    *(unsigned short*)(vehicle + 0x3a8) = currentLink;
+    currentLink = nextLink;
+    vehicle[0x3b7] = vehicle[0x3b8];
+    vehicle[0x3b4] = vehicle[0x3b5];
+    vehicle[0x3b5] = vehicle[0x3b6];
+
+    unsigned area = currentNode & 0xffff;
+    short linkIndex = *(short*)(Node_42f(currentNode) + 0x10);
+    for (short i = 0;; ++i) {
+        if (gPathLinks_42f[area][linkIndex + i] == nextNode) {
+            nextLink = gPathCarLinks_42f[area][linkIndex + i];
+            break;
+        }
+    }
+    char* current = CarLink_42f(currentLink);
+    char* next = CarLink_42f(nextLink);
+    unsigned char laneCount = (unsigned char)next[0xb];
+    if ((unsigned short)previousNextNode < (unsigned short)nextNode ||
+        ((unsigned short)previousNextNode == (unsigned short)nextNode && (previousNextNode >> 16) < (nextNode >> 16))) {
+        vehicle[0x3b6] = -1;
+        laneCount >>= 3;
+    } else
+        vehicle[0x3b6] = 1;
+    const float directionScale = 0.01f;
+    const float nodeScale = 0.125f;
+    float currentDx = current[8] * directionScale * vehicle[0x3b5];
+    float currentDy = current[9] * directionScale * vehicle[0x3b5];
+    float nextDx = next[8] * directionScale * vehicle[0x3b6];
+    float nextDy = vehicle[0x3b6] * next[9] * directionScale;
+    float currentX = *(short*)current * nodeScale;
+    float currentY = *(short*)(current + 2) * nodeScale;
+    float nextX = *(short*)next * nodeScale;
+    float nextY = *(short*)(next + 2) * nodeScale;
+    float dx = nextX - currentX;
+    float dy = nextY - currentY;
+    if (dx * dx + dy * dy > 256.0 && (rand() & 0x600) == 0) {
+        if (rand() < 0x3fff)
+            ++vehicle[0x3b8];
+        else
+            --vehicle[0x3b8];
+    }
+    int maxLane = (laneCount & 7) - 1;
+    if (vehicle[0x3b8] > maxLane)
+        vehicle[0x3b8] = (char)maxLane;
+    if (vehicle[0x3b8] < 1 || (vehicle[0x3db] & 8))
+        vehicle[0x3b8] = 0;
+    if (!(vehicle[0x3db] & 8) && (vehicle[0x3db] & 0x10))
+        vehicle[0x3b8] = maxLane < 0 ? 0 : (char)maxLane;
+
+    float offsetA = (float)((vehicle[0x3b7] + ((CCarPathLink_42f*)current)->OneWayLaneOffset()) * (double)5.4f);
+    float offsetB = (float)((vehicle[0x3b8] + ((CCarPathLink_42f*)next)->OneWayLaneOffset()) * (double)5.4f);
+    const float pointA[3] = {offsetA * currentDy + currentX, currentY - offsetA * currentDx, 0.0f};
+    const float pointB[3] = {offsetB * nextDy + nextX, nextY - offsetB * nextDx, 0.0f};
+    float length = PathLengthEstimate_42f(pointA, pointB, currentDx, currentDy, nextDx, nextDy);
+    segmentTime = (int)(1000.0 / *(float*)(vehicle + 0x3c8) * length);
+    if (segmentTime < 11)
+        segmentTime = 10;
+    if (gPathNodes_42f[nextNode & 0xffff] && (Node_42f(nextNode)[0x1a] & 0xf0) == 0x20) {
+        SlowVehicleAtPathNode_429140((CEntity*)vehicle);
+        vehicle[0x3ba] = 0x2d;
+    }
+    return false;
+}
+
+void Func_42ef00_434(char* other, char* veh, float* speed, float cruise);
 // other vehicles (using collision, flag 1 of +0x1c) in the box, within 10 m in height and 3 m of the
 // vehicle's forward slope, slow the vehicle down (0x42ef00)
 // 0x434630
@@ -1483,6 +1857,37 @@ bool Func_434cd0(char* v) {
     }
     Func_42fcf0(v);
     return false;
+}
+
+// 0x434e70
+void Func_434e70_4367(char* v) {
+    CVector position;
+    CVector* destination;
+    switch ((unsigned char)v[0x3ba]) {
+    case 0: case 1: case 7: case 10: case 0xb: case 0x22:
+    case 0x2d: case 0x2e: case 0x31: case 0x32:
+        JoinCarWithRoadSystem_4314d0(v);
+        return;
+    case 2: case 3: case 4: case 5: case 6: case 0x15:
+    case 0x18: case 0x19: case 0x1a: case 0x2b: case 0x2c: case 0x40:
+        destination = FindPlayerCoors_434(&position, -1);
+        break;
+    case 8: case 9: case 0xc: case 0xd: case 0xe: case 0x21:
+        destination = (CVector*)(v + 0x3ec);
+        break;
+    case 0xf: case 0x10: case 0x11: case 0x12: case 0x13: case 0x1b: case 0x1c:
+    case 0x1d: case 0x1e: case 0x1f: case 0x20: case 0x34: case 0x35: case 0x36:
+    case 0x37: case 0x3c: case 0x3d: case 0x41: case 0x42: case 0x43: case 0x44: {
+        CEntity* target = *(CEntity**)(v + 0x41c);
+        if (!target)
+            return;
+        destination = target->GetPosition();
+        break;
+    }
+    default:
+        return;
+    }
+    Func_4317b0_41e(v, destination, 1, *(int*)(v + 0x594) == 5);
 }
 
 // 0x4366a0
@@ -1560,6 +1965,470 @@ void Func_434630_436(void* list, char* veh, float x1, float y1, float x2, float 
 void Func_42f300_436(void* list, char* veh, float x1, float y1, float x2, float y2,
                                          float* speed, float cruise); // 0x42f300
 extern char gRepeatSectors_c2c5f0[];  // 0xc2c5f0 (16x16 repeat sectors: vehicles, peds, objects lists)
+
+float GetATanOfXY_54cbd0(float x, float y);
+float SteeringAngleSpeedFactor_4238e0(float angle, float start, float end, float minimum); // 0x4238e0
+
+static float WrapSteeringAngle_434(float angle) {
+    const double halfTurn = 3.1415927410125732;
+    const double fullTurn = 6.2831854820251465;
+    while (angle < -halfTurn)
+        angle = (float)(angle + fullTurn);
+    while (angle > halfTurn)
+        angle = (float)(angle - fullTurn);
+    return angle;
+}
+
+static const float* SteeringBounds_428(char* entity) {
+    return *(float**)(gModelInfos_42f[*(short*)(entity + 0x22)] + 0x14);
+}
+
+// The time interval in [0, 1] when a moving coordinate is inside one side of the footprint.
+static void SweepTrafficSlab(float position, float velocity, float low, float high,
+                             float& entry, float& exit) {
+    entry = 0.0f;
+    exit = 1.0f;
+    if (position < low) {
+        if (velocity > 0.0f) {
+            entry = (low - position) / velocity;
+            if (entry < 1.0f) {
+                float farSide = entry + (high - low) / velocity;
+                if (farSide < 1.0f)
+                    exit = farSide;
+                return;
+            }
+        }
+        entry = 1.0f;
+    } else if (position > high) {
+        if (velocity < 0.0f) {
+            entry = (high - position) / velocity;
+            if (entry < 1.0f) {
+                float farSide = entry - (high - low) / velocity;
+                if (farSide < 1.0f)
+                    exit = farSide;
+                return;
+            }
+        }
+        entry = 1.0f;
+    } else if (velocity < 0.0f) {
+        exit = (low - position) / velocity;
+    } else if (velocity > 0.0f) {
+        exit = (high - position) / velocity;
+    }
+}
+
+// 0x427520
+float TrafficCornerEntry_427520(char* moving, char* target, float dx, float dy,
+                                const CVector* targetForward, const CVector* movingForward) {
+    const CVector& a = *Pos_42f(moving);
+    const CVector& b = *Pos_42f(target);
+    const float* bounds = SteeringBounds_428(target);
+    const float* movingBounds = SteeringBounds_428(moving);
+    const float vx = dx * targetForward->y - dy * targetForward->x;
+    const float vy = dx * targetForward->x + dy * targetForward->y;
+    float earliest = 1.0f;
+    for (int corner = 0; corner < 2; ++corner) {
+        float width = corner == 0 ? movingBounds[3] : -movingBounds[3];
+        float x = movingForward->x * movingBounds[4] + (a.x - b.x) + movingForward->y * width;
+        float y = (a.y - b.y) + movingForward->y * movingBounds[4] - movingForward->x * width;
+        float entryX, exitX, entryY, exitY;
+        SweepTrafficSlab(targetForward->y * x - targetForward->x * y, vx, -bounds[3], bounds[3],
+                         entryX, exitX);
+        SweepTrafficSlab(targetForward->x * x + targetForward->y * y, vy, bounds[1], bounds[4],
+                         entryY, exitY);
+        float entry = entryY < entryX ? entryX : entryY;
+        if (entry < exitX && entry < exitY && entry <= earliest)
+            earliest = entry;
+    }
+    return earliest;
+}
+
+// 0x4278e0
+float TrafficFrontEdgeCrossing_4278e0(char* moving, char* target, float dx, float dy,
+                                      const CVector* targetForward, const CVector* movingForward) {
+    const CVector& a = *Pos_42f(moving);
+    const CVector& b = *Pos_42f(target);
+    const float* bounds = SteeringBounds_428(target);
+    const float* movingBounds = SteeringBounds_428(moving);
+    const float edgeX = b.x + bounds[4] * targetForward->x;
+    const float edgeY = b.y + bounds[4] * targetForward->y;
+    const float edgeWidthX = bounds[3] * targetForward->y;
+    const float edgeWidthY = bounds[3] * targetForward->x;
+    const float rightX = edgeX + edgeWidthX;
+    const float rightY = edgeY - edgeWidthY;
+    const float leftX = edgeX - edgeWidthX;
+    const float leftY = edgeY + edgeWidthY;
+    float earliest = 1.0f;
+    for (int corner = 0; corner < 4; ++corner) {
+        float width = corner & 1 ? -movingBounds[3] : movingBounds[3];
+        float length = movingBounds[corner < 2 ? 4 : 1];
+        float x = (a.x + movingForward->x * length) + movingForward->y * width;
+        float y = (a.y + movingForward->y * length) - movingForward->x * width;
+        float before = (x - rightX) * targetForward->x + (y - rightY) * targetForward->y;
+        float after = (x + dx - rightX) * targetForward->x + (y + dy - rightY) * targetForward->y;
+        if (before > 0.0f && after < 0.0f) {
+            float left = (leftX - x) * dy - dx * (leftY - y);
+            float right = (rightX - x) * dy - dx * (rightY - y);
+            if (left * right < 0.0f) {
+                float time = before / (before - after);
+                if (time <= earliest)
+                    earliest = time;
+            }
+        }
+    }
+    return earliest;
+}
+
+static CVector TrafficForward2D(const CMatrix* matrix) {
+    CVector forward = {matrix->up.x, matrix->up.y, 0.0f};
+    volatile float lengthSquared = forward.x * forward.x + forward.y * forward.y;
+    float length = (float)sqrt((double)lengthSquared);
+    if (length == 0.0f) {
+        forward.x = 1.0f;
+    } else {
+        forward.x /= length;
+        forward.y /= length;
+    }
+    return forward;
+}
+
+// 0x42ef00
+void Func_42ef00_434(char* other, char* vehicle, float* speed, float cruise) {
+    CEntity* obstacle = (CEntity*)other;
+    CEntity* car = (CEntity*)vehicle;
+    CVector forward = TrafficForward2D(car->m_matrix);
+    const CVector& a = *Pos_42f(other);
+    const CVector& b = *Pos_42f(vehicle);
+    if ((a.y - b.y) * forward.y + (a.x - b.x) * forward.x < 0.0)
+        return;
+
+    volatile float vx = (float)(60.0 * *(float*)(other + 0x44));
+    volatile float vy = (float)(60.0 * *(float*)(other + 0x48));
+    float cruiseX = cruise * forward.x;
+    float cruiseY = cruise * forward.y;
+    if (!obstacle->m_matrix) {
+        obstacle->AllocateMatrix();
+        obstacle->m_placement.UpdateMatrix(obstacle->m_matrix);
+    }
+    CVector obstacleForward = TrafficForward2D(obstacle->m_matrix);
+    float dx = vx - cruiseX;
+    float dy = vy - cruiseY;
+    float time = TrafficFrontEdgeCrossing_4278e0(other, vehicle, dx, dy, &forward, &obstacleForward);
+    float reverse = TrafficCornerEntry_427520(vehicle, other, -dx, -dy, &obstacleForward, &forward);
+    if (reverse <= time)
+        time = reverse;
+    if (!(time > 0.0f))
+        return;
+
+    if (time < 1.5f) {
+        vehicle[0x3db] |= 1;
+        void** avoided = (void**)(vehicle + 0x420);
+        *avoided = obstacle;
+        obstacle->Func_568e60(avoided);
+        if (time < 1.0 / cruise) {
+            *speed = 0.0f;
+        } else if (time < 3.0 / cruise) {
+            *speed = *speed < 1.0f ? *speed : 1.0f;
+        } else {
+            time = (float)((time - 0.20000000298023224) * 0.7692307829856873);
+            if (time < 0.0f)
+                time = 0.0f;
+            *speed = *speed < time * cruise ? *speed : time * cruise;
+        }
+    }
+
+    if (!(time > 0.0f && time < 0.5f) || (other[0x36] & 7) != 2
+        || gTimeInMs_42f - *(unsigned*)(vehicle + 0x3b0) <= 15000
+        || gTimeInMs_42f - *(unsigned*)(other + 0x3b0) <= 15000)
+        return;
+
+    float dot = car->m_matrix->up.y * obstacle->GetMatrix()->up.y
+        + car->m_matrix->up.x * obstacle->GetMatrix()->up.x;
+    if (other != FindPlayerVehicle_42e(-1, false) && dot < -0.5f
+        && (unsigned)vehicle < (unsigned)other) {
+        float minimum = (float)(cruise * 0.20000000298023224);
+        if (minimum < *speed)
+            minimum = *speed;
+        *speed = minimum;
+        if ((vehicle[0x36] & 0xf8) == 0x10)
+            SlowVehicleAtPathNode_429140(car);
+        vehicle[0x3b9] = 2;
+        *(unsigned*)(vehicle + 0x3bc) = gTimeInMs_42f + 1000;
+    }
+}
+
+struct SteeringFootprint_428 {
+    CVector horizontalOrigin;
+    CVector horizontalAxis;
+    CVector verticalOrigin;
+    CVector verticalAxis;
+};
+
+static SteeringFootprint_428 BuildSteeringFootprint_428(char* entity, float dx, float dy, bool obstacle) {
+    SteeringFootprint_428 footprint;
+    CMatrix* matrix = *(CMatrix**)(entity + 0x14);
+    const float* bounds = SteeringBounds_428(entity);
+    const double margin = 0.20000000298023224;
+    float dotUp = dx * matrix->up.x + dy * matrix->up.y;
+    float dotRight = dx * matrix->right.x + dy * matrix->right.y;
+    bool minY = obstacle ? 0.0f <= dotUp : dotUp <= 0.0f;
+    bool minX = obstacle ? 0.0f <= dotRight : dotRight <= 0.0f;
+    CVector horizontalOrigin = {(float)(bounds[0] - margin),
+        (float)(minY ? bounds[1] - margin : bounds[4] + margin), 0.0f};
+    CVector horizontalAxis = {(float)((bounds[3] + margin) - bounds[0] - margin), 0.0f, 0.0f};
+    CVector verticalOrigin = {(float)(minX ? bounds[0] - margin : bounds[3] + margin),
+        (float)(bounds[1] - margin), 0.0f};
+    CVector verticalAxis = {0.0f, (float)((bounds[4] + margin) - bounds[1] - margin), 0.0f};
+    Func_5b3320(&footprint.horizontalOrigin, matrix, &horizontalOrigin);
+    Func_5b3260(&footprint.horizontalAxis, matrix, &horizontalAxis);
+    Func_5b3320(&footprint.verticalOrigin, matrix, &verticalOrigin);
+    Func_5b3260(&footprint.verticalAxis, matrix, &verticalAxis);
+    return footprint;
+}
+
+bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, const CVector* axisX,
+    const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
+    const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
+    bool obstacleWider); // 0x422c80
+
+// 0x427d40
+void Func_427d40(char* obstacle, char* vehicle, float* left, float* right) {
+    if (vehicle[0x3ba] == 3 && obstacle == FindPlayerVehicle_42e(-1, false))
+        return;
+    char mission = vehicle[0x3ba];
+    char* target = *(char**)(vehicle + 0x41c);
+    unsigned type = obstacle[0x36] & 7;
+    if ((mission == 0x10 && obstacle == target)
+        || (mission == 0x35 && (obstacle == target || (type == 2 && (obstacle[0x42b] & 8))))
+        || (mission == 0x37 && type == 3 && (*(unsigned*)(obstacle + 0x46c) & 0x100)
+            && *(char**)(obstacle + 0x58c) == target))
+        return;
+    unsigned otherMission = (unsigned char)obstacle[0x3ba];
+    if (0x1b <= otherMission && otherMission <= 0x20 && *(char**)(obstacle + 0x41c) == vehicle)
+        return;
+    float dx = Pos_42f(obstacle)->x - Pos_42f(vehicle)->x;
+    float dy = Pos_42f(obstacle)->y - Pos_42f(vehicle)->y;
+    CMatrix* matrix = *(CMatrix**)(vehicle + 0x14);
+    if (!(0.0 <= dx * matrix->up.x + dy * matrix->up.y))
+        return;
+    SteeringFootprint_428 own = BuildSteeringFootprint_428(vehicle, dx, dy, false);
+    SteeringFootprint_428 other = BuildSteeringFootprint_428(obstacle, dx, dy, true);
+    bool obstacleWider = SteeringBounds_428(vehicle)[3] < SteeringBounds_428(obstacle)[3];
+    float vx = *(float*)(vehicle + 0x44);
+    float vy = *(float*)(vehicle + 0x48);
+    float speed = sqrtf(vx * vx + vy * vy);
+    vx = *(float*)(obstacle + 0x44);
+    vy = *(float*)(obstacle + 0x48);
+    const double fullTurn = 6.2831854820251465;
+    const double step = 0.10471975803375244;
+    for (int i = 0; i < 8; ++i) {
+        if (!SteeringFootprintsIntersect_422c80(*left, &own.horizontalOrigin, &own.horizontalAxis,
+            &own.verticalOrigin, &own.verticalAxis, &other.horizontalOrigin, &other.horizontalAxis,
+            &other.verticalOrigin, &other.verticalAxis, vx, vy, speed, obstacleWider))
+            break;
+        *left = (float)(*left - step);
+        if (*left < 0.0f)
+            *left = (float)(*left + fullTurn);
+    }
+    for (int i = 0; i < 8; ++i) {
+        if (!SteeringFootprintsIntersect_422c80(*right, &own.horizontalOrigin, &own.horizontalAxis,
+            &own.verticalOrigin, &own.verticalAxis, &other.horizontalOrigin, &other.horizontalAxis,
+            &other.verticalOrigin, &other.verticalAxis, vx, vy, speed, obstacleWider))
+            break;
+        *right = (float)(*right + step);
+        if (fullTurn < *right)
+            *right = (float)(*right - fullTurn);
+    }
+}
+
+static void WidenObstacleAngles_428(float heading, float halfArc, float* left, float* right) {
+    const double halfTurn = 3.1415927410125732;
+    const double fullTurn = 6.2831854820251465;
+    if (fabsf(WrapSteeringAngle_434(heading - *left)) < halfArc) {
+        *left = heading - halfArc;
+        while (*left < -halfTurn)
+            *left = (float)(*left + fullTurn);
+    }
+    if (fabsf(WrapSteeringAngle_434(heading - *right)) < halfArc) {
+        *right = heading + halfArc;
+        while (*right > halfTurn)
+            *right = (float)(*right - fullTurn);
+    }
+}
+
+// 0x428310
+void Func_428310(char* obstacle, char* vehicle, float* left, float* right) {
+    if ((vehicle[0x3ba] == 3 && obstacle == FindPlayerPed_431(-1))
+        || (vehicle[0x3ba] == 0x37 && obstacle == *(char**)(vehicle + 0x41c)))
+        return;
+    const CVector* origin = Pos_42f(vehicle);
+    const CVector* position = Pos_42f(obstacle);
+    float dx = position->x - origin->x;
+    float dy = position->y - origin->y;
+    float heading = GetATanOfXY_54cbd0(dx, dy);
+    float distance = sqrtf(dx * dx + dy * dy);
+    if (distance >= 1.0f) {
+        float width = (float)(SteeringBounds_428(vehicle)[3] * 2.4000000953674316 + 0.800000011920929);
+        WidenObstacleAngles_428(heading, (float)(width / distance * 0.5), left, right);
+    }
+}
+
+extern unsigned short gObstacleModel_93fd7c; // 0x93fd7c
+extern unsigned short gObstacleModel_93fda0; // 0x93fda0
+extern unsigned short gObstacleModel_93fda4; // 0x93fda4
+extern unsigned short gObstacleModel_93fda8; // 0x93fda8
+extern unsigned short gObstacleModel_93fdac; // 0x93fdac
+
+// 0x428560
+void Func_428560(char* obstacle, char* vehicle, float* left, float* right) {
+    int model = *(short*)(obstacle + 0x22);
+    float rightOffset = 0.0f;
+    float forwardOffset = 0.0f;
+    if (model == gObstacleModel_93fd7c) {
+        rightOffset = 2.957f;
+        forwardOffset = 0.147f;
+    } else if (model == gObstacleModel_93fda0) {
+        rightOffset = 0.744f;
+    } else if (model == gObstacleModel_93fda4) {
+        rightOffset = 0.043f;
+    } else if (model == gObstacleModel_93fda8) {
+        rightOffset = 1.143f;
+        forwardOffset = 0.145f;
+    } else if (model == gObstacleModel_93fdac) {
+        forwardOffset = -0.048f;
+    } else if (!((CUnk_422467*)gModelInfos_42f[model])->Func_4224b0()) {
+        return;
+    }
+    CVector position = *Pos_42f(obstacle);
+    CMatrix*& matrix = *(CMatrix**)(obstacle + 0x14);
+    if (!matrix) {
+        ((CPlaceable*)obstacle)->AllocateMatrix();
+        ((CObstacleTransform_42f*)(obstacle + 4))->UpdateMatrix(matrix);
+    }
+    position.x += matrix->right.x * rightOffset + matrix->up.x * forwardOffset;
+    position.y += matrix->right.y * rightOffset + matrix->up.y * forwardOffset;
+    const CVector* origin = Pos_42f(vehicle);
+    float dx = position.x - origin->x;
+    float dy = position.y - origin->y;
+    float heading = GetATanOfXY_54cbd0(dx, dy);
+    float width = (float)(SteeringBounds_428(vehicle)[3] * 2.4000000953674316 + 0.30000001192092896);
+    float distance = sqrtf(dx * dx + dy * dy);
+    WidenObstacleAngles_428(heading, (float)(width / distance * 0.5), left, right);
+}
+
+// Find the boundaries of the clear heading interval around the preferred heading.
+// 0x4347f0
+float AvoidSteeringObstacles_4347f0(char* vehicle, char* ignore, float heading, float currentHeading, float scale) {
+    float vx = *(float*)(vehicle + 0x44);
+    float vy = *(float*)(vehicle + 0x48);
+    float speed = sqrtf(vx * vx + vy * vy);
+    float radius = (float)(speed / 0.4000000059604645 + 1.0);
+    if (!(radius < 2.0f))
+        radius = 2.0f;
+    radius = (float)(radius * 12.0 * scale);
+
+    const CVector* position = Pos_42f(vehicle);
+    float x1 = position->x - radius;
+    float y1 = position->y - radius;
+    float x2 = position->x + radius;
+    float y2 = position->y + radius;
+    int minX = (int)floor((float)(x1 / 50.0 + 60.0));
+    int minY = (int)floor((float)(y1 / 50.0 + 60.0));
+    int maxX = (int)floor((float)(x2 / 50.0 + 60.0));
+    int maxY = (int)floor((float)(y2 / 50.0 + 60.0));
+    if (minX < 0)
+        minX = 0;
+    if (minY < 0)
+        minY = 0;
+    if (maxX > 119)
+        maxX = 119;
+    if (maxY > 119)
+        maxY = 119;
+
+    if (gScanCode_c100c0 < 0xffff)
+        ++gScanCode_c100c0;
+    else {
+        ClearScanCodes_42e();
+        gScanCode_c100c0 = 1;
+    }
+
+    float left = heading;
+    float right = heading;
+    float prevLeft = -9999.9f;
+    float prevRight = -9999.9f;
+    while (left != prevLeft || right != prevRight) {
+        prevLeft = left;
+        prevRight = right;
+        for (int y = minY; y <= maxY; ++y) {
+            for (int x = minX; x <= maxX; ++x) {
+                CPtrNode_42f** sector = (CPtrNode_42f**)(gRepeatSectors_c2c5f0 + ((x & 15) + (y & 15) * 16) * 12);
+                ScanSteeringVehicles_42f(sector, vehicle, ignore, x1, y1, x2, y2, &left, &right);
+                if (vehicle[0x3b9] != 6)
+                    ScanSteeringPeds_42f(sector + 1, vehicle, ignore, x1, y1, x2, y2, &left, &right);
+                ScanSteeringObjects_42f(sector + 2, vehicle, x1, y1, x2, y2, &left, &right);
+                ScanSteeringVehicles_42f(sector, vehicle, ignore, x1, y1, x2, y2, &left, &right);
+            }
+        }
+    }
+
+    float middle = WrapSteeringAngle_434((float)(WrapSteeringAngle_434(currentHeading - heading) * 0.5 + heading));
+    float leftError = fabsf(WrapSteeringAngle_434(left - middle));
+    float rightError = fabsf(WrapSteeringAngle_434(right - middle));
+    if (1.5707963705062866 < leftError && 1.5707963705062866 < rightError)
+        return middle;
+    if (0.07999999821186066 <= fabsf(leftError - rightError) && leftError < rightError)
+        return left;
+    return right;
+}
+
+// 0x435500
+void SteerTowardDestination_435500(char* vehicle, char* ignore, float x, float y,
+                                  float* steer, float* gas, float* brake, char* handbrake) {
+    *handbrake = 0;
+    CMatrix* matrix = *(CMatrix**)(vehicle + 0x14);
+    float forwardX = matrix->up.x;
+    float forwardY = matrix->up.y;
+    float forwardMagnitude = sqrtf(forwardX * forwardX + forwardY * forwardY);
+    if (forwardMagnitude == 0.0f) {
+        forwardX = 1.0f;
+    } else {
+        forwardX /= forwardMagnitude;
+        forwardY /= forwardMagnitude;
+    }
+    const CVector* position = Pos_42f(vehicle);
+    float wantedHeading = GetATanOfXY_54cbd0(x - position->x, y - position->y);
+    float heading = GetATanOfXY_54cbd0(forwardX, forwardY);
+    char mode = vehicle[0x3b9];
+    if (mode == 2 || mode == 5 || mode == 6)
+        wantedHeading = AvoidSteeringObstacles_4347f0(vehicle, ignore, wantedHeading, heading, 1.0f);
+    float steering = WrapSteeringAngle_434(wantedHeading - heading);
+    CVector& velocity = *(CVector*)(vehicle + 0x44);
+    if (0.3f < sqrtf(velocity.MagnitudeSqrInline()) && 0.7f < fabsf(steering))
+        *handbrake = 1;
+    float limit = Func_429a70_41e(vehicle);
+    if (steering < -limit)
+        steering = -limit;
+    if (limit < steering)
+        steering = limit;
+
+    position = Pos_42f(vehicle);
+    wantedHeading = GetATanOfXY_54cbd0(x - position->x, y - position->y);
+    float headingSpeed = SteeringAngleSpeedFactor_4238e0(wantedHeading - heading, 0.4f, 1.2f, 0.4f);
+    float speed = (float)(sqrtf(velocity.MagnitudeSqrInline()) * 60.0);
+    float speedError = (unsigned char)vehicle[0x3d0] * headingSpeed - speed;
+    *brake = 0.0f;
+    if (speedError <= 0.0f) {
+        *gas = 0.0f;
+        float force = (float)(-speedError / 20.0);
+        *brake = force < 0.5f ? force : 0.5f;
+    } else {
+        float force = (float)(speedError / 10.0);
+        *gas = 25.0 <= speed || 1.0f < force ? 1.0f : force;
+        if (*(int*)(vehicle + 0x594) == 10 && 3.0f < speedError && *(float*)(vehicle + 0x818) <= 0.0f)
+            *(float*)(vehicle + 0x818) = 10.0f;
+    }
+    *steer = steering;
+}
 // the speed the vehicle wants: its cruise speed (+0x3d0 x +0x3d4) slowed for the vehicles (not mission 6),
 // peds and objects within 14 m; missions 2 / 3 / 5 skip that, others than 0 / 4 average it with the cruise
 // 0x4368f0
@@ -1631,6 +2500,197 @@ void Func_436c40(char* v) {
             ((CAutoPilot_42f*)(v + 0x390))->ModifySpeed(want < s ? s : want);
         } else if (*(float*)(v + 0x3c8) != 0.0f)
             ((CAutoPilot_42f*)(v + 0x390))->ModifySpeed(0.0f);
+    }
+}
+
+static CVector RouteLinkDirection_436(char* link, signed char direction) {
+    CVector result = {
+        (float)((signed char)link[8] * 0.009999999776482582 * direction),
+        (float)((signed char)link[9] * 0.009999999776482582 * direction), 0.0f
+    };
+    return result;
+}
+
+static float RouteLaneOffset_436(char* link, signed char lane) {
+    return (float)((lane + ((CCarPathLink_42f*)link)->OneWayLaneOffset()) * 5.400000095367432);
+}
+
+static CVector RouteLanePosition_436(char* link, const CVector& direction, float offset) {
+    CVector result = {
+        (float)(*(short*)link * 0.125 + direction.y * offset),
+        (float)(*(short*)(link + 2) * 0.125 - direction.x * offset), 0.0f
+    };
+    return result;
+}
+
+// 0x436da0
+void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake) {
+    char* v = (char*)vehicle;
+    if (CheckRouteNodesLoaded_438(v))
+        return;
+
+    CMatrix* matrix = *(CMatrix**)(v + 0x14);
+    float forwardX = matrix->up.x;
+    float forwardY = matrix->up.y;
+    float forwardMagnitude = sqrtf(forwardX * forwardX + forwardY * forwardY);
+    if (forwardMagnitude == 0.0f) {
+        forwardX = 1.0f;
+    } else {
+        forwardX /= forwardMagnitude;
+        forwardY /= forwardMagnitude;
+    }
+
+    unsigned short& currentLink = *(unsigned short*)(v + 0x3a4);
+    unsigned short& nextLink = *(unsigned short*)(v + 0x3a6);
+    if (!gPathNodes_42f[currentLink >> 10] || !gPathNodes_42f[nextLink >> 10]) {
+        *brake = 1.0f;
+        *gas = *steer = 0.0f;
+        *handbrake = 0;
+        return;
+    }
+    char* current = CarLink_42f(currentLink);
+    char* next = CarLink_42f(nextLink);
+    CVector currentDirection = RouteLinkDirection_436(current, v[0x3b5]);
+    CVector nextDirection = RouteLinkDirection_436(next, v[0x3b6]);
+    float laneOffset = RouteLaneOffset_436(current, v[0x3b7]);
+    float nextOffset = RouteLaneOffset_436(next, v[0x3b8]);
+    if (*(int*)(v + 0x594) == 10) {
+        laneOffset = (float)(laneOffset + 1.4580000638961792);
+        nextOffset = (float)(nextOffset + 1.4580000638961792);
+    }
+
+    CVector target = RouteLanePosition_436(current, currentDirection, laneOffset);
+    CVector nextTarget = RouteLanePosition_436(next, nextDirection, nextOffset);
+    float x = Pos_42f(v)->x - target.x;
+    float y = Pos_42f(v)->y - target.y;
+    float distance = sqrtf(x * x + y * y);
+    float nextX = nextTarget.x - target.x;
+    float nextY = nextTarget.y - target.y;
+    float linkDistance = sqrtf(nextX * nextX + nextY * nextY);
+    float dot = nextX * x + nextY * y;
+    if (!(5.0f <= distance && (dot <= 0.0f || 8.0f <= distance)
+          && dot / (linkDistance * distance) <= 0.699999988079071 && currentLink != nextLink)) {
+        if (Func_434cd0(v)) {
+            CVector destination;
+            bool direct = true;
+            switch (v[0x3ba]) {
+            case 2: case 4: case 0x2b:
+                ++v[0x3ba];
+                FindPlayerCoors_434(&destination, -1);
+                break;
+            case 8: case 0xc:
+                ++v[0x3ba];
+                destination = *(CVector*)(v + 0x3ec);
+                break;
+            case 0xf: case 0x11:
+                ++v[0x3ba];
+                destination = *Pos_42f(*(char**)(v + 0x41c));
+                break;
+            case 0x41: case 0x42: case 0x43: case 0x44:
+                v[0x3ba] -= 0x24;
+                destination = *Pos_42f(*(char**)(v + 0x41c));
+                break;
+            default:
+                direct = false;
+                break;
+            }
+            if (direct) {
+                SteerTowardDestination_435500(v, 0, destination.x, destination.y, steer, gas, brake, handbrake);
+                return;
+            }
+        }
+        if (!gPathNodes_42f[currentLink >> 10] || !gPathNodes_42f[nextLink >> 10]) {
+            *brake = 1.0f;
+            *gas = *steer = 0.0f;
+            *handbrake = 0;
+            return;
+        }
+        current = CarLink_42f(currentLink);
+        next = CarLink_42f(nextLink);
+        laneOffset = RouteLaneOffset_436(current, v[0x3b7]);
+        target = RouteLanePosition_436(current, currentDirection, laneOffset);
+        x = target.x - Pos_42f(v)->x;
+        y = target.y - Pos_42f(v)->y;
+        distance = sqrtf(x * x + y * y);
+        currentDirection = RouteLinkDirection_436(current, v[0x3b5]);
+        nextDirection = RouteLinkDirection_436(next, v[0x3b6]);
+    }
+
+    target = RouteLanePosition_436(current, currentDirection, laneOffset);
+    if (distance <= 40.0f) {
+        target.x = (float)(target.x - distance * currentDirection.x * 0.3499999940395355);
+        target.y = (float)(target.y - distance * currentDirection.y * 0.3499999940395355);
+    }
+    float wantedHeading = GetATanOfXY_54cbd0(target.x - Pos_42f(v)->x, target.y - Pos_42f(v)->y);
+    float heading = GetATanOfXY_54cbd0(forwardX, forwardY);
+    char mode = v[0x3b9];
+    if (mode == 2 || mode == 5 || mode == 6)
+        wantedHeading = AvoidSteeringObstacles_4347f0(v, 0, wantedHeading, heading, 1.0f);
+    float steering = WrapSteeringAngle_434(wantedHeading - heading);
+    float steeringLimit = Func_429a70_41e(v);
+    if (steering < -steeringLimit)
+        steering = -steeringLimit;
+    if (steeringLimit < steering)
+        steering = steeringLimit;
+    matrix = *(CMatrix**)(v + 0x14);
+    float speed = (float)(DotProduct_42f((CVector*)(v + 0x44), &matrix->up) * 60.0);
+    float cruise = (unsigned char)v[0x3d0];
+    float trafficSpeed = 1.0f;
+    mode = v[0x3b9];
+    if (mode == 0 || mode == 1 || mode == 4 || mode == 6)
+        trafficSpeed = Func_4368f0(v) / cruise;
+    if (((mode == 0 || mode == 1 || mode == 5 || mode == 6) && Func_4a3b60_436(v, 0))) {
+        Func_41cf00_436(v);
+        trafficSpeed = 0.0f;
+    }
+    if (Func_4a38e0_436(v)) {
+        Func_41cf00_436(v);
+        trafficSpeed = 0.0f;
+    }
+
+    laneOffset = RouteLaneOffset_436(CarLink_42f(currentLink), v[0x3b7]);
+    target = RouteLanePosition_436(CarLink_42f(currentLink), currentDirection, laneOffset);
+    wantedHeading = GetATanOfXY_54cbd0(target.x - Pos_42f(v)->x, target.y - Pos_42f(v)->y);
+    float headingSpeed = SteeringAngleSpeedFactor_4238e0(wantedHeading - heading, 0.4f, 1.2f, 0.4f);
+    float currentDirectionHeading = GetATanOfXY_54cbd0(currentDirection.x, currentDirection.y);
+    float nextDirectionHeading = GetATanOfXY_54cbd0(nextDirection.x, nextDirection.y);
+    float turnSpeed = SteeringAngleSpeedFactor_4238e0(currentDirectionHeading - nextDirectionHeading, 0.1f, 1.2f, 0.4f);
+    if (40.0f < distance || (unsigned char)v[0x3d0] < 12)
+        turnSpeed = 1.0f;
+    else
+        turnSpeed = (float)(1.0 - (1.0 - turnSpeed) * (1.0 - distance / 40.0));
+    if (turnSpeed < headingSpeed)
+        headingSpeed = turnSpeed;
+    if (trafficSpeed <= headingSpeed)
+        headingSpeed = trafficSpeed;
+
+    float wantedSpeed = (unsigned char)v[0x3d0] * headingSpeed;
+    float speedError = wantedSpeed - speed;
+    *brake = 0.0f;
+    if (wantedSpeed < 0.05000000074505806 && speedError < 0.029999999329447746) {
+        *gas = 0.0f;
+        *brake = 1.0f;
+    } else if (speedError <= 0.0f) {
+        *gas = 0.0f;
+        float force = (float)(-speedError / 12.0);
+        *brake = force < 0.5f ? force : 0.5f;
+    } else {
+        float force = (float)(speedError * (2.0f <= speed ? 0.125 : 0.25));
+        *gas = force < 1.0f ? force : 1.0f;
+        if (*(int*)(v + 0x594) == 10 && 3.0f < speedError && *(float*)(v + 0x818) <= 0.0f)
+            *(float*)(v + 0x818) = 10.0f;
+    }
+    *steer = steering;
+    *handbrake = 0;
+    if ((v[0x3ba] == 8 || v[0x3ba] == 0xc) && v[0x3bb] == 0) {
+        const CVector* position = Pos_42f(v);
+        const CVector* destination = (CVector*)(v + 0x3ec);
+        CVector difference = {position->x - destination->x, position->y - destination->y, position->z - destination->z};
+        float remaining = difference.Magnitude();
+        if (remaining < 8.0f && fabsf(DotProduct_42f(position, &matrix->up)) / remaining < 0.20000000298023224) {
+            v[0x3bb] = 3;
+            *(unsigned*)(v + 0x3bc) = gTimeInMs_42f + 2000;
+        }
     }
 }
 

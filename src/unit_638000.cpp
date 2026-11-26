@@ -56,6 +56,20 @@ CUnk_6c7ba2* Func_6c7bf0(int a0, CUnk_6c7ba2* p1, CUnk_6c7ba2* p2); // 0x6c7bf0 
 struct CModelInfo2d_638 { char* Get2dEffect(int i); }; // 0x4cec80
 struct CObject_638 { bool Func_5b8cf0(); };             // 0x5b8cf0
 
+class CUnk_638000 { // placeholder: class unknown (row 0x638000)
+public:
+    void Func_639990(int a0);
+    char pad_0[0x4];
+    int field_4; // +0x4
+};
+
+class CUnk_638000_2 { // placeholder: class unknown (row 0x638000)
+public:
+    void Func_6397f0(int a0, char a1);
+    int field_0; // +0x0
+    char field_4; // +0x4
+};
+
 // 0x638000
 void Func_638000() {
     g_ca3df4_638 = 0;
@@ -366,6 +380,14 @@ void CPedSlots_639::Remove(CPed* ped) {
     }
 }
 
+// 0x6397f0
+void CUnk_638000_2::Func_6397f0(int a0, char a1) {
+    if (field_0) {
+        field_0 = a0;
+        field_4 = a1;
+    }
+}
+
 // 0x639840
 void CPedSlots_639::Update(CPed* ped) {
     for (int i = 0; i < 16; i++) {
@@ -415,3 +437,6 @@ CPedSlots_639* GetPedSlots_639950() {
     }
     return gPedSlots_ca48f8;
 }
+
+// 0x639990
+void CUnk_638000::Func_639990(int a0) { field_4 = a0; }

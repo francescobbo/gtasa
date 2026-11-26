@@ -75,6 +75,7 @@ public:
     void Func_4cefb0(int); // 0x4cefb0
     void Func_4cf4c0(int); // 0x4cf4c0
     void Func_4d1040(int); // 0x4d1040
+    char* Func_4d11f0(void* clump);
     int Func_4d13b0(int clump); // 0x4d13b0
     void Vfunc16(int);
     void Vfunc8(); // 0x4d0ef0
@@ -1158,6 +1159,42 @@ void CPedModelInfo::Func_4d1040(int clump) {
     field_34 = (int)col;
 }
 
+// Updates the hit model in clump-local coordinates.
+// 0x4d11f0
+char* CPedModelInfo::Func_4d11f0(void* clump) {
+    if (!field_34) {
+        Func_4d1040(reinterpret_cast<int>(clump));
+        return reinterpret_cast<char*>(field_34);
+    }
+    char* col = reinterpret_cast<char*>(field_34);
+    char* spheres = *reinterpret_cast<char**>(*reinterpret_cast<char**>(col + 0x2c) + 8);
+    void* hierarchy = GetAnimHierarchyFromSkinClump_4d1(clump);
+    float* inverse = gTmpMatrixA_bffbf0;
+    float* combined = gTmpMatrixB_bffbf4;
+    char* frame = *reinterpret_cast<char**>(static_cast<char*>(clump) + 4);
+    RwMatrixInvert_4d1(inverse, reinterpret_cast<float*>(frame + 0x10));
+    for (int i = 0; i < 12; ++i) {
+        const CPedHitSphere_4d1& sphere = gPedHitSpheres_9162f4[i];
+        CVector point = {sphere.x, sphere.y, sphere.z};
+        for (int k = 0; k < 16; ++k)
+            combined[k] = inverse[k];
+        int index = RpHAnimIDGetIndex_4d1(hierarchy, sphere.bone);
+        RwMatrixTransform_4d1(combined, RpHAnimHierarchyGetMatrixArray_4d1(hierarchy) + index * 0x40, 1);
+        RwV3dTransformPoints_4d1(&point, &point, 1, combined);
+        *reinterpret_cast<CVector*>(spheres + i * 0x14) = point;
+    }
+    CVector centre = {0.0f, 0.0f, 0.0f};
+    for (int k = 0; k < 16; ++k)
+        combined[k] = inverse[k];
+    int spine = RpHAnimIDGetIndex_4d1(hierarchy, 3);
+    RwMatrixTransform_4d1(combined, RpHAnimHierarchyGetMatrixArray_4d1(hierarchy) + spine * 0x40, 1);
+    RwV3dTransformPoints_4d1(&centre, &centre, 1, combined);
+    reinterpret_cast<CColSphere_4d1*>(col + 0x18)->Set(1.5f, centre);
+    const CVector extent = {1.2f, 1.2f, 1.2f};
+    reinterpret_cast<CColModel_4d1*>(col)->SetBox(centre - extent, centre + extent);
+    return col;
+}
+
 // the hit col model (made first if missing) moved to the clump's current skinned pose: sphere
 // centres from the bones, bound sphere and box around the spine (bone 3)
 // 0x4d13b0
@@ -1267,3 +1304,24 @@ void* GetFrameFromName_4cf460(char* clump, const char* name) {
 extern float g_916104; // 0x916104
 // 0x899af0 target: ??__Eg_b1280c@@YAXXZ
 float g_b1280c = g_916104 * 10.0; // 0xb1280c
+
+int DestroyModelAtomic_4ce3(void* atomic); // 0x77e5b0
+int DestroyAtomicModelFrame_4ce3(void* frame); // 0x824db0
+
+// 0x4ce3e0
+void CAtomicModelInfo::Vfunc8() {
+    char* self = (char*)this;
+    char*& atomic = *(char**)(self + 0x1c);
+    if (!atomic)
+        return;
+    int* effects = *(int**)(g_cc60d0_4ceea0 + *(int*)(atomic + 0x18));
+    self[0xd] -= effects ? *effects : 0;
+    char* frame = *(char**)(atomic + 4);
+    RpAtomicSetFrame_4ce4(atomic, 0);
+    DestroyModelAtomic_4ce3(atomic);
+    DestroyAtomicModelFrame_4ce3(frame);
+    atomic = 0;
+    ((CModelInfo_4ceea0*)this)->Func_4ceb80();
+    if (Vfunc14() != -1)
+        RemoveAnimBlockRef_4ceea0(Vfunc14());
+}

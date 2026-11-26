@@ -3,6 +3,7 @@
 #include "Task.h"
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Placeable.h"
 
 // 0x66ba60
 int CTaskSimpleCarWaitToSlowDown::GetTaskType() { return 809; }
@@ -37,6 +38,14 @@ static inline bool CallVehSlot_66b(void* veh, int slot, int a0) {
     return (((CVehSlots_66b*)veh)->*f)(a0);
 }
 struct CPedP_66b { bool IsPlayer(); }; // 0x5fb9a0
+
+// 0x66bb30
+bool CTaskSimpleCarWaitToSlowDown::Vfunc8(void* ped) {
+    if (field_8)
+        ((CPed*)ped)->Func_600090();
+    return true;
+}
+
 // 0x66bb50
 bool CTaskSimpleCarWaitToSlowDown::Vfunc7(void* ped) {
     char* v = (char*)field_8;

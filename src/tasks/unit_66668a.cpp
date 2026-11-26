@@ -40,9 +40,13 @@ extern char gVtbl_CTaskComplexEnterAnyCarAsDriver_8b9a2c[]; // 0x8b9a2c
 CTask* GetWanderTaskByPedType_667(CPed* ped);              // 0x69ece0
 struct CTaskComplexInit_667 { void Func_639a30(); };       // 0x639a30 CTaskComplex ctor
 
-struct CAnimGroups_666 { int Func_71e250(int id); }; // 0x71e250 (records of 0x94 at 0xcb9468)
+struct CAnimGroups_666 {
+    int Func_71e250(int id); // 0x71e250
+    char record[0x94];
+};
 extern CAnimGroups_666 gAnimGroups_cb9468_666[];     // 0xcb9468
-struct CAnimAssoc_666 { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
+typedef void (*AnimCb_666)(void*, void*); // the build's name resolver needs the callback type named
+struct CAnimAssoc_666 { void SetFinishCallback(AnimCb_666 cb, void* data); }; // 0x4d8e10
 CAnimAssoc_666* Func_4ddc10_666(void* clump, int group, int id); // 0x4ddc10 adds an anim
 void Func_660030(void* assoc, void* data);                     // 0x660030
 // 0x666e40

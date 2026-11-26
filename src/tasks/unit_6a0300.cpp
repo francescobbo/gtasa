@@ -87,3 +87,5 @@ int CTaskInteriorSitAtDesk::GetTaskType() { return 1408; }
 // 0x6a1780 target: ??_GCTaskInteriorBeInOffice@@UAEPAXI@Z
 
 // 0x6a1aa0 target: ??_GCTaskInteriorGoToInfo@@UAEPAXI@Z
+
+// 0x6a27e0 target: ??_GCTaskInteriorLieInBed@@UAEPAXI@Z

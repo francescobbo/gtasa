@@ -31,6 +31,18 @@ struct CObj_c0fd80 {
     void Func_450350(); // 0x450350
 };
 extern CObj_c0fd80 gObj_c0fd80; // 0xc0fd80
+class CUnk_57abf0 { // placeholder: class unknown (row 0x57abf0)
+public:
+    bool Func_57b430(int a0);
+    void Func_57b580(int); // 0x57b580
+    void Func_57b690(int a0);
+    char pad_0[0x2c];
+    int field_2c; // +0x2c
+    int field_30; // +0x30
+    char pad_34[0x1c0];
+    int field_1f4[1]; // +0x1f4
+};
+
 // 0x57abf0
 void Func_57abf0() {
     g_c0fed8_57a = 0;
@@ -227,6 +239,16 @@ void CUnk_56061a::Func_57b140() {
 
 char* FindPlayerPed_560f00(int i); // 0x560f00
 extern char g_c0fee4_57b; // 0xc0fee4
+// 0x57b430
+bool CUnk_57abf0::Func_57b430(int a0) {
+    for (int i = 0; i < 10; i++) {
+        if (field_1f4[i] == a0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // 0x57b460
 void Func_57b460() {
     char* w = FindPlayerPed_560f00(-1); // the player record's +4: the object 0x57b100 and friends read
@@ -259,7 +281,7 @@ void CUnk_56061a::Func_57b490() {
 void CUnk_56061a::Func_57b510() { Func_57b490(); }
 
 // 0x57b520
-int CUnk_56061a::Func_57b520(int a0, int a1, int a2, int a3) { return Func_57b160(a0, a2, a1, 0, a3); }
+int CUnk_56061a::Func_57b520(int a0, int a1, int a2, bool a3) { return Func_57b160(a0, a2, a1, 0, a3); }
 
 struct CPoolRaw_57b { char* objects; unsigned char* flags; int size; };
 extern CPoolRaw_57b* gPedPool_57b;     // 0xc018a8
@@ -269,6 +291,16 @@ void* Func_560da0(int i, bool b); // 0x560da0
 struct CPed_57b { int Func_5fbea0(); }; // 0x5fbea0 (CUnk_5faa00 in unit_5faa00.cpp)
 // peds with +0x598 == 6 that pass 0x5fbea0, and vehicles (flag +0x428 bit 0 or model 0x1f1, not the
 // player's, status not 4/5) closer than radius to (x, y, z)
+// 0x57b690
+void CUnk_57abf0::Func_57b690(int a0) {
+    if (field_2c < field_30) {
+        Func_57b580(field_30);
+    }
+    if (a0 > field_2c) {
+        Func_57b580(a0);
+    }
+}
+
 // 0x57b710
 int Func_57b710(float x, float y, float z, float radius) {
     CPoolRaw_57b* pool = gPedPool_57b;

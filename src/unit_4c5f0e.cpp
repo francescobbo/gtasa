@@ -3,6 +3,8 @@
 #include "Event.h"
 #include "Matrix.h"
 #include "Task.h"
+#include "Placeable.h"
+#include <math.h>
 extern float g_bfc538; // 0xbfc538
 
 #include "events/EventHandler_4cd.h"
@@ -123,6 +125,7 @@ struct CTaskCtors_4c6 {
     void Ctor_639a10();                             // 0x639a10 CTaskSimple ctor
 };
 struct CObj_ca21e0_4c6 {
+    bool Func_635f30(void* ped); // 0x635f30
     void Func_636750(const char* name, void* ped, void* target, int time, int b, CVector* pos, int c, float r,
                      int d, int e, int f); // 0x636750
 };
@@ -364,6 +367,207 @@ done:
         (*(CIntel_4c6**)(me + 0x47c))->Func_422240(1);
 }
 
+struct CBuildingCollision_4c8 { bool Func_4b49d0(void* ped); }; // 0x4b49d0 (on the event) head-on for ped?
+struct CTaskCtors_4c8 {
+    void WalkRoundObject_67b6f0(int mode, void* target, void* building); // 0x67b6f0 CTaskComplexWalkRoundObject
+    void HitHead_679530();                                             // 0x679530 CTaskSimpleHitHead
+    void MoveBackAndJump_67ba30();                                     // 0x67ba30 CTaskComplexMoveBackAndJump
+    void Jump_6a5760(int a);                                           // 0x6a5760 CTaskComplexJump
+    void Climb_6a5840(int handhold, int* pos, float heading, unsigned char surface, unsigned char height,
+                      unsigned char a);                                // 0x6a5840 CTaskSimpleClimb
+    // CTaskComplexWalkRoundBuildingAttempt ctors (classes.tsv)
+    void WalkRoundBldgPos_67ad30(char mode, CVector* target, CVector* a, CVector* b, bool headOn);   // 0x67ad30
+    void WalkRoundBldgEnt_67ae30(char mode, void* ent, CVector* offset, CVector* a, CVector* b,
+                                 bool headOn);                                                   // 0x67ae30
+};
+struct CTaskMgr_4c8 { CTask* GetTaskPrimary(int i); }; // 0x6ad9d0
+char Func_6c7c70(CTask* t);                            // 0x6c7c70 (a move state from the task's type)
+bool Func_4bacc0(void* building);                      // 0x4bacc0
+bool Func_60f140(void* ped, void* building, CVector* a, CVector* b); // 0x60f140
+bool Func_60da60_4c8(CEntity* a, CPed* b, char c);     // 0x60da60
+bool IsInPedGroup_4c8(CPed* p);                        // 0x613a80
+CReferenced* Func_6ac4c0_4c8(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
+int RandomInt_4c8(int lo, int hi);                     // 0x407320
+extern float g_8b7608_4c8;                             // 0x8b7608 0.707
+extern float g_948e1c_4c8;                             // 0x948e1c 1.4
+extern int g_9484d8_4c8;                               // 0x9484d8
+extern float g_8a1f3c_4c8;                             // 0x8a1f3c 0.25
+#define TASK_NEW_4C8(sz) CTaskCtors_4c8* t = (CTaskCtors_4c8*)CTask::operator new(sz)
+
+// response to a building collision (event 6, CEventBuildingCollision): walk round the object or
+// the building (round the target of tasks 1000/0x38b/0x2ce or the simplest task's), jump, climb
+// or hit the head; mode = the event's +0xe
+// 0x4c86a0
+void CEventHandler_4cd::Response_4c86a0(CEvent* ev, CTask* active, CTask* simplest) {
+    if (!active)
+        return;
+    char* e = (char*)ev;
+    void* building = *(void**)(e + 0x14);
+    if (!building)
+        return;
+    CVector* a = (CVector*)(e + 0x18);
+    CVector* b = (CVector*)(e + 0x24);
+    bool headOn = ((CBuildingCollision_4c8*)e)->Func_4b49d0(ped);
+    int mode = *(short*)(e + 0xe);
+    if (mode == 1)
+        return;
+    CTask* tA = (*(CIntel_4c6**)(ped + 0x47c))->Func_61d280(1000);
+    CTask* tB = (*(CIntel_4c6**)(ped + 0x47c))->Func_61d280(0x38b);
+    CTask* tC = (*(CIntel_4c6**)(ped + 0x47c))->Func_61d280(0x2ce);
+    active->GetTaskType(); // sic: both results unused
+    Func_6c7c70(active);
+    if (Func_4bacc0(building)) {
+        if (!Func_6399d0_4c6(simplest))
+            return;
+        TASK_NEW_4C8(0x54);
+        if (t)
+            t->WalkRoundObject_67b6f0(mode, (char*)simplest + 0xc, building);
+        field_24 = (CTask*)t;
+        return;
+    }
+    bool rare = (RandomInt_4c8(0, 0x400) & 0xf) == 0xf;
+    CTask* s = Func_6399d0_4c6(simplest) ? simplest : 0;
+    if ((*(unsigned char*)(ped + 0x46c) & 1) && g_8b7608_4c8 < a->z) {
+        field_24 = 0;
+        return;
+    }
+    char* entA = tA ? *(char**)((char*)tA + 0x10) : 0;
+    if (!s && !entA) {
+        if (headOn && !Func_60f140(ped, building, a, b) && mode > 4) {
+            TASK_NEW_4C8(0x10);
+            if (t)
+                t->HitHead_679530();
+            field_24 = (CTask*)t;
+            return;
+        }
+        field_24 = 0;
+        return;
+    }
+    CVector pos = entA ? *EntityPos_4cb(entA) : *(CVector*)((char*)s + 0xc);
+    CVector zero;
+    if (!headOn) {
+        if (tA) {
+            if (entA) {
+                zero.x = zero.y = zero.z = 0.0f;
+                TASK_NEW_4C8(0x4c);
+                if (t)
+                    t->WalkRoundBldgEnt_67ae30(mode, entA, &zero, b, a, false);
+                field_24 = (CTask*)t;
+                return;
+            }
+        } else if (tB) {
+            void* entB = *(void**)((char*)tB + 0xc);
+            if (entB) {
+                zero.x = zero.y = zero.z = 0.0f;
+                TASK_NEW_4C8(0x4c);
+                if (t)
+                    t->WalkRoundBldgEnt_67ae30(mode, entB, &zero, b, a, false);
+                field_24 = (CTask*)t;
+                return;
+            }
+        }
+        TASK_NEW_4C8(0x4c);
+        if (t)
+            t->WalkRoundBldgPos_67ad30(mode, &pos, b, a, false);
+        field_24 = (CTask*)t;
+        return;
+    }
+    if (!tB && !tA && !tC && !rare) {
+        TASK_NEW_4C8(0x4c);
+        if (t)
+            t->WalkRoundBldgPos_67ad30(mode, &pos, b, a, headOn);
+        field_24 = (CTask*)t;
+        return;
+    }
+    if (Func_60f140(ped, building, a, b)) {
+        if (mode > 4) {
+            TASK_NEW_4C8(0xc);
+            if (t)
+                t->MoveBackAndJump_67ba30();
+            field_24 = (CTask*)t;
+        } else {
+            TASK_NEW_4C8(0x14);
+            if (t)
+                t->Jump_6a5760(0);
+            field_24 = (CTask*)t;
+        }
+        return;
+    }
+    char* ent;
+    if (tA) {
+        if (!entA) {
+            field_24 = 0;
+            return;
+        }
+        if (Func_60da60_4c8((CEntity*)ped, (CPed*)entA, 1)) {
+            field_24 = 0;
+            return;
+        }
+        zero.x = zero.y = zero.z = 0.0f;
+        TASK_NEW_4C8(0x4c);
+        if (t)
+            t->WalkRoundBldgEnt_67ae30(mode, entA, &zero, b, a, headOn);
+        field_24 = (CTask*)t;
+        return;
+    }
+    if (tB) {
+        ent = *(char**)((char*)tB + 0xc);
+    } else if (tC) {
+        char* x = *(char**)((char*)tC + 0xc);
+        if (!x)
+            return;
+        ent = *(char**)(x + 0x460);
+    } else {
+        TASK_NEW_4C8(0x4c);
+        if (t)
+            t->WalkRoundBldgPos_67ad30(mode, &pos, b, a, headOn);
+        field_24 = (CTask*)t;
+        return;
+    }
+    if (!ent)
+        return;
+    if (g_9484d8_4c8 && IsInPedGroup_4c8((CPed*)ped)) {
+        CVector climbPos;
+        float heading;
+        unsigned char surface;
+        CReferenced* handhold = Func_6ac4c0_4c8(ped, &climbPos, &heading, &surface, 1);
+        if (handhold) {
+            unsigned char height = 1;
+            if (climbPos.z - EntityPos_4cb(ped)->z < g_948e1c_4c8)
+                height = 2;
+            TASK_NEW_4C8(0x30);
+            if (t)
+                t->Climb_6a5840((int)handhold, (int*)&climbPos, heading, surface, height, 1);
+            field_24 = (CTask*)t;
+            return;
+        }
+    }
+    if ((*(unsigned char*)(ent + 0x36) & 7) == 3) {
+        if (!gObj_ca21e0_4c6.Func_635f30(ped))
+            gObj_ca21e0_4c6.Func_636750("CompBldgCollResp", ped, ent, 3000, 5, 0, 1, g_8a1f3c_4c8, 500, 3, 0);
+        ((CTaskMgr_4c8*)(*(char**)(ped + 0x47c) + 4))->GetTaskPrimary(2); // sic: result unused
+    }
+    zero.x = zero.y = zero.z = 0.0f;
+    TASK_NEW_4C8(0x4c);
+    if (t)
+        t->WalkRoundBldgEnt_67ae30(mode, ent, &zero, b, a, headOn);
+    field_24 = (CTask*)t;
+}
+
+// event type 25: seek the event's entity (+0xc) for 30 s (CTaskComplexSeekEntity, standard calculator)
+struct CSeekEntity_4caf {
+    CTask* Construct(void* e, int time, int retargetTime, float radius, float b, float c, char d,
+                     char f); // 0x46fc70
+};
+// 0x4caf00
+void CEventHandler_4cd::Response_4caf00(CEvent* e, CTask* active, CTask* simplest) {
+    void* entity = *(void**)((char*)e + 0xc);
+    if (!entity)
+        return;
+    void* m = CTask::operator new(0x4c);
+    field_24 = m ? ((CSeekEntity_4caf*)m)->Construct(entity, 30000, 1000, 1.0f, 2.0f, 2.0f, 1, 1) : 0;
+}
+
 // response to an acquaintance event (0x24 hate / 0x25 dislike) by its response task (+0xe)
 // 0x4cafa0
 void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simplest) {
@@ -596,6 +800,199 @@ void CEventHandler_4cd::Response_4cbd30(CEvent* ev, CTask* active, CTask* simple
         return;
     }
     }
+}
+
+extern char* gModelInfos_4ca0[]; // 0xb12818
+extern float gCollisionLookBlend_4ca0; // 0x8a1f3c
+extern float gCollisionSpeedMultiplier_4ca0; // 0x8b75dc
+extern float gCollisionFastSpeed_4ca0; // 0x8b75e4
+extern float gCollisionSlowSpeed_4ca0; // 0x8b75e0
+extern float gCollisionHeadingTurn_4ca0; // 0x8badf4
+extern float gCollisionHeadingTolerance_4ca0; // 0x8badf8
+
+bool Func_60f530_4ca0(float z, int entity, int corners); // 0x60f530
+void Func_60f550_4ca0(float z, CEntity* entity, CVector* normals, float* distances); // 0x60f550
+void Func_60f5f0_4ca0(CEntity* ped, CEntity* entity, CVector* direction); // 0x60f5f0
+float LimitAngle_4ca0(float angle); // 0x54ca40
+float AngleBetweenPoints_4ca0(float a, float b, float c, float d); // 0x54cae0
+int RandomInt_4ca0(int low, int high); // 0x407320
+
+struct CPedCollisionResponse_4ca0 {
+    void Func_626ca0(bool value); // 0x626ca0
+};
+struct CCollisionLook_4ca0 {
+    bool Func_635f30(CPed* ped); // 0x635f30
+    void Func_636750(int name, CPed* ped, int target, int time, int bone, CVector* pos,
+                     bool useBone, float blend, int blendTime, int priority, char force); // 0x636750
+};
+extern CCollisionLook_4ca0 gCollisionLook_4ca0; // 0xca21e0
+
+struct CCollisionResponseTask_4ca0 {
+    void ShakeFist(); // 0x6bed10
+    void AchieveHeading(float heading, float turn, float tolerance); // 0x6914d0
+    void EvasiveStep(void* entity, CVector* direction); // 0x6797b0
+    void EvasiveDive(void* entity, int side, CVector* direction, bool getUp); // 0x679c40
+};
+
+static CTask* MakeShakeFist_4ca0() {
+    CCollisionResponseTask_4ca0* task = (CCollisionResponseTask_4ca0*)CTask::operator new(0x10);
+    if (task)
+        task->ShakeFist();
+    return (CTask*)task;
+}
+
+static float FaceVehicleHeading_4ca0(char* ped, char* vehicle) {
+    const CVector& p = *EntityPos_4cb(ped);
+    const CVector& v = *EntityPos_4cb(vehicle);
+    return LimitAngle_4ca0(AngleBetweenPoints_4ca0(v.x, v.y, p.x, p.y));
+}
+
+static CTask* MakeFaceVehicleTask_4ca0(char* ped, char* vehicle) {
+    float heading = FaceVehicleHeading_4ca0(ped, vehicle);
+    CCollisionResponseTask_4ca0* task = (CCollisionResponseTask_4ca0*)CTask::operator new(0x18);
+    if (task)
+        task->AchieveHeading(heading, gCollisionHeadingTurn_4ca0, gCollisionHeadingTolerance_4ca0);
+    return (CTask*)task;
+}
+
+// 0x4ca0b0
+void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
+    CVehicle* vehicle = *(CVehicle**)((char*)e + 0x14);
+    CPed* pedestrian = (CPed*)ped;
+    if (!vehicle || (pedestrian->field_46c & 0x100))
+        return;
+
+    char* vehicleBytes = (char*)vehicle;
+    float halfWidth = (*(float**)(gModelInfos_4ca0[vehicle->m_modelIndex] + 0x14))[3];
+    const CVector& vehiclePos = *EntityPos_4cb(vehicleBytes);
+    const CVector& pedPos = *EntityPos_4cb(ped);
+    const CVector& pedForward = pedestrian->m_matrix->up;
+    float facing = (vehiclePos.y - pedPos.y) * pedForward.y + (vehiclePos.x - pedPos.x) * pedForward.x
+        + (vehiclePos.z - pedPos.z) * pedForward.z;
+    CVector corners[4];
+    CVector normals[4];
+    float distances[4];
+    CVector escape;
+    Func_60f530_4ca0(pedPos.z, (int)vehicle, (int)corners);
+    Func_60f550_4ca0(EntityPos_4cb(ped)->z, vehicle, normals, distances);
+    Func_60f5f0_4ca0(pedestrian, vehicle, &escape);
+
+    const CMatrix& matrix = *vehicle->m_matrix;
+    const float* speed = vehicle->m_moveSpeed;
+    float forwardSpeed = speed[1] * matrix.up.y + speed[0] * matrix.up.x + speed[2] * matrix.up.z;
+    const CVector& a = corners[forwardSpeed > 0.0f ? 0 : 1];
+    const CVector& b = corners[forwardSpeed > 0.0f ? 3 : 2];
+    const CVector& currentPos = *EntityPos_4cb(ped);
+    CVector fromEdge = {currentPos.x - (a.x + b.x) * 0.5f, currentPos.y - (a.y + b.y) * 0.5f,
+                        currentPos.z - (a.z + b.z) * 0.5f};
+    float longitudinal = (float)fabs(fromEdge.y * matrix.up.y + fromEdge.x * matrix.up.x
+                                    + fromEdge.z * matrix.up.z);
+    float lateral = fromEdge.y * matrix.right.y + fromEdge.x * matrix.right.x
+        + fromEdge.z * matrix.right.z;
+    const char* lookName = "CompVehiclePotCollResp";
+    if (pedestrian->IsPlayer()) {
+        if (longitudinal >= 3.0f || longitudinal <= fabs(forwardSpeed * 50.0f)
+            || *(float*)(pedestrian->m_playerData + 0x14) >= 1.0f
+            || gCollisionLook_4ca0.Func_635f30(pedestrian))
+            return;
+        ((CPedCollisionResponse_4ca0*)ped)->Func_626ca0(false);
+        gCollisionLook_4ca0.Func_636750((int)"CompVhclPotCollResp", pedestrian, (int)vehicle, 1500,
+                                      -1, 0, true, gCollisionLookBlend_4ca0, 500, 3, 0);
+        int weapon = *(int*)(ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c);
+        if (weapon == 0 || weapon == 5 || weapon == 0x16 || weapon == 0x17 || weapon == 0x1c)
+            field_30 = MakeShakeFist_4ca0();
+        return;
+    }
+
+    float travel = (float)(forwardSpeed * 50.0 * gCollisionSpeedMultiplier_4ca0);
+    if (!(longitudinal < fabs(travel))) {
+        if (vehicle->m_status != 0 || pedestrian->m_createdBy != 1)
+            return;
+        CEvent** historyEvents = (CEvent**)((char*)pedestrian->m_intelligence + 0x3c);
+        CEvent* current = historyEvents[1] ? historyEvents[1] : historyEvents[0];
+        if (!*(void**)(vehicleBytes + 0x514) || (current && current->GetEventType() == 12))
+            return;
+        int random = RandomInt_4ca0(0, 1000);
+        if (random < 25 && pedestrian->m_pedType != 6) {
+            int duration = RandomInt_4ca0(0, 500) + 750;
+            CTaskCtors_4ca* task = (CTaskCtors_4ca*)CTask::operator new(0x3c);
+            if (task)
+                task->Ctor_683500(vehicle, false, g_9484c8_4ca, duration, g_8ba794_4ca, g_8ba798_4ca);
+            field_24 = (CTask*)task;
+            return;
+        }
+        if (random < 100) {
+            CTaskCtors_4ca* sequence = (CTaskCtors_4ca*)CTask::operator new(0x40);
+            if (sequence)
+                sequence->Ctor_654f40();
+            field_24 = (CTask*)sequence;
+            sequence->AddTask_6550a0(MakeFaceVehicleTask_4ca0(ped, vehicleBytes));
+            sequence->AddTask_6550a0(MakeShakeFist_4ca0());
+            return;
+        }
+        if (random < 200)
+            field_24 = MakeFaceVehicleTask_4ca0(ped, vehicleBytes);
+        if (random < 400)
+            gCollisionLook_4ca0.Func_636750((int)lookName, pedestrian, (int)vehicle, 1300, -1, 0,
+                                          true, gCollisionLookBlend_4ca0, 500, 3, 0);
+        return;
+    }
+
+    float random = RandomFloat_4c6(0.0f, 1.0f);
+    float stepChance = 0.05f;
+    float emptyVehicleChance = 0.1f;
+    float faceChance = 0.2f;
+    float widthMargin = 0.175f;
+    if (fabs(forwardSpeed) <= gCollisionFastSpeed_4ca0) {
+        if (fabs(forwardSpeed) <= gCollisionSlowSpeed_4ca0)
+            return;
+        stepChance = 0.02f;
+        emptyVehicleChance = 0.05f;
+        faceChance = 0.1f;
+        widthMargin = 0.7f;
+    }
+
+    if (facing > 0.0f) {
+        if (halfWidth - widthMargin < fabs(lateral)) {
+            if (random < faceChance * 0.5f) {
+                *(float*)(ped + 0x55c) = FaceVehicleHeading_4ca0(ped, vehicleBytes);
+                field_24 = MakeShakeFist_4ca0();
+                return;
+            }
+            CCollisionResponseTask_4ca0* task = (CCollisionResponseTask_4ca0*)CTask::operator new(0x1c);
+            if (task)
+                task->EvasiveStep(vehicle, &escape);
+            field_24 = (CTask*)task;
+            return;
+        }
+        if (random < faceChance) {
+            float heading = FaceVehicleHeading_4ca0(ped, vehicleBytes);
+            *(float*)(ped + 0x55c) = heading;
+            *(float*)(ped + 0x558) = heading;
+            pedestrian->SetHeading(heading);
+            CTaskCtors_4ca* task = (CTaskCtors_4ca*)CTask::operator new(0x34);
+            if (task)
+                task->Ctor_494270(3000);
+            field_24 = (CTask*)task;
+            return;
+        }
+    } else {
+        if (emptyVehicleChance < random && !*(void**)(vehicleBytes + 0x514)) {
+            field_24 = 0;
+            return;
+        }
+        if (stepChance < random) {
+            CCollisionResponseTask_4ca0* task = (CCollisionResponseTask_4ca0*)CTask::operator new(0x1c);
+            if (task)
+                task->EvasiveStep(vehicle, &escape);
+            field_24 = (CTask*)task;
+            return;
+        }
+    }
+    CCollisionResponseTask_4ca0* task = (CCollisionResponseTask_4ca0*)CTask::operator new(0x24);
+    if (task)
+        task->EvasiveDive(vehicle, 0, &escape, true);
+    field_24 = (CTask*)task;
 }
 
 // 0x4cd450
@@ -963,3 +1360,20 @@ int Func_4ce2e0(int off) {
     return 0;
 }
 
+
+struct CPedEventHistoryFlush_4cd {
+    void Flush();
+};
+
+// 0x4cd400
+void CPedEventHistoryFlush_4cd::Flush() {
+    CEventHistory_4cd& history = ((CEventHandler_4cd*)this)->history;
+    delete history.temp;
+    history.temp = 0;
+    delete history.current;
+    history.current = 0;
+    if (history.stored) {
+        delete history.stored;
+        history.stored = 0;
+    }
+}

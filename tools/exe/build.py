@@ -62,17 +62,18 @@ CRT_MANUAL = {0x8573b4: "_fread", 0x8534bd: "??3@YAXPAX@Z", 0x8533b5: "??_V@YAXP
 
 # Run milestones (test only): the first call of each function logs its label (runtime.c, int3 patch).
 MARKS = {0x56b890: "FIRST_FRAME",  # first in-game world render (0x54ecc0, fade not full)
-         0x637290: "FIRST_PRESENT@FIRST_FRAME#2"}  # frame-end present; its 2nd call after FIRST_FRAME = first present done; counts frames
+         0x637290: "FIRST_PRESENT@FIRST_FRAME#2",  # second frame-end call after FIRST_FRAME
+         0x5cac20: "FIRST_CUTSCENE_CLEANUP",
+         0x708a20: "FIRST_TRAIN_CONTROL"}
 
 # Temporary shims (not decompilation; never in src/): address -> (callee-popped arg bytes, return
 # kind 'v' void / 'i' eax = value / 'f' fldz, value, reason). Each logs "SHIM <addr>" on its first call.
 # SHIMS entries that apply even though src defines the function (force_shims patches our code).
-FORCED_SHIMS = {0x59c440, 0x6337f0}  # the HUD draw: ~15 of its sub-draws are unwritten; not needed to reach / show the intro
+FORCED_SHIMS = {0x6337f0}
 SHIMS = {
     0x4f0fb0: (4, "i", 0xffff, "TEMPORARY: ped speech context selection (386 b, first hit 119 s in the trace); -1 = nothing said. Wandering population peds reach it early in our run"),
     0x6337f0: (0, "i", 0, "TEMPORARY, FORCED over our definition: peds at attractors around the player (from 0x633af0 at game start); ours creates one there, the original none before ~118 s (cause not found, see integrator.md) -- the created ped pulls in post-118 s code"),
     0x590490: (0, "v", 0, "menu settings save: would write gta_sa.set into the game prefix, which runs must not touch"),
-    0x59c440: (0, "v", 0, "TEMPORARY, FORCED over our definition: the HUD draw (radar, texts, help, subtitles...); 15 of its sub-draws are unwritten (0x595890 0x596520 0x5966f0 0x597240 0x597560 0x597b40 0x598c10 0x59a0f0 0x59a7f0 0x59b2f0 0x59f6f0 0x5a2f10 0x444250 0x5512e0)"),
     0x4e1900: (4, "v", 0, "TEMPORARY until slice 2 writes it: audio engine service 0x513970 (now written) callee"),
     0x4e0f40: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
     0x50ea00: (0, "v", 0, "TEMPORARY until slice 2 writes it: callee of the audio engine wrappers (now written; their shims no longer apply)"),
@@ -165,12 +166,13 @@ def compile_units(verbose):
         import fcntl
         _lock = open(os.path.join(OBJ, ".lock"), "w")
         fcntl.flock(_lock, fcntl.LOCK_EX)
-    srcs = sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True)) + pending_sources()
+    srcs = sorted(f for d in match.SRC_DIRS for f in glob.glob(os.path.join(d, "**", "*.c*"), recursive=True)) + pending_sources()
     srcs = [s for s in srcs if s.endswith((".c", ".cpp"))]
     hdr = max([os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "include", "**", "*"), recursive=True)] + [0])
     objs, failed = [], []
     for src in srcs:
         rel = os.path.relpath(src, PENDING) if src.startswith(PENDING + os.sep) else os.path.relpath(src, os.path.join(ROOT, "src"))
+        rel = rel.replace(".." + os.sep, "")  # third_party/...: keep it distinct from src/ names
         prefix = "pending_" if src.startswith(PENDING + os.sep) else ""
         obj = os.path.join(OBJ, prefix + os.path.splitext(rel.replace("/", "_"))[0] + ".obj")
         if not os.path.exists(obj) or os.path.getmtime(obj) < max(os.path.getmtime(src), hdr):
@@ -533,7 +535,16 @@ def resolver(objs, info, orig):
         relocs._scan(f, decl, lo, hi)
     vtables = relocs.load_vtables()
 
+    # These constructor overloads share a declaration key. Their reconstructed
+    # bodies have distinct raw names and the same thiscall argument layout.
+    run_anim_ctors = {
+        "??0CTaskSimpleRunAnim@@QAE@HHMD@Z": 0x639f80,
+        "??0CTaskSimpleRunAnim@@QAE@HHMFPBDD@Z": 0x639fd0,
+    }
+
     def address_of(name):
+        if name in run_anim_ctors:
+            return run_anim_ctors[name], "constructor overload"
         k = relocs.name_key(name)
         if k and len(decl.get(k, ())) == 1:
             return next(iter(decl[k])), "decl comment"

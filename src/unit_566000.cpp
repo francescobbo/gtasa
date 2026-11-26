@@ -30,6 +30,15 @@ static CPoolRaw_566000* NewPool_566000(int n, int elemSize) {
     }
     return p;
 }
+class CUnk_566000_2 { // placeholder: class unknown (row 0x566000)
+public:
+    bool Func_567f90(CUnk_566000_2* p0);
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+};
+
 // creates the entity / task / event pools
 // 0x566000
 void Func_566000() {
@@ -201,5 +210,13 @@ void CPtrListDouble_567::Flush() {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_9400fc; // 0x9400fc
+// 0x567f90
+bool CUnk_566000_2::Func_567f90(CUnk_566000_2* p0) {
+    if (!(field_0 > p0->field_8) && !(field_8 < p0->field_0) && !(field_c > p0->field_4) && !(field_4 < p0->field_c)) {
+        return true;
+    }
+    return false;
+}
+
 // 0x89acc0 target: ??__Eg_c018e0@@YAXXZ
 float g_c018e0 = g_9400fc * 10.0; // 0xc018e0

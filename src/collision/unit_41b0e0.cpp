@@ -91,6 +91,10 @@ void SetCollisionRequired_41b250(float* pos, int area) {
 
 
 // a streamed .col: the first time it also sets the slot's model id range; marks the slot loaded
+// 0x41b3a0 target: ?Flush@?$ObjectPool@UPoolSlot_41b3a0@@@@QAEXXZ
+struct PoolSlot_41b3a0;
+template void ObjectPool<PoolSlot_41b3a0>::Flush();
+
 // 0x41b460
 bool LoadCol_41b460(int slot, char* buf, int size) {
     CColDef_41b* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
@@ -300,6 +304,31 @@ void RequestCollision_41b9c0(float* pos, int area) {
     }
 }
 
+// 0x41baa0
+bool HasCollisionLoaded_41baa0(float* pos, int area) {
+    SetCollisionRequired_41b250(pos, area);
+    for (int i = 1; i < 0xff; ++i) {
+        CColPool_41bd30* pool = gColPool_9e055c;
+        if (pool->flags[i].free)
+            continue;
+        CColDef_41b* d = &pool->objects[i];
+        if (!d || !((char*)d)[0x29])
+            continue;
+        ((char*)d)[0x29] = 0;
+        if (d->left + 110.0 <= pos[0] && pos[0] <= d->right - 110.0 &&
+            d->top + 110.0 <= pos[1] && pos[1] <= d->bottom - 110.0 &&
+            !((char*)d)[0x28]) {
+            for (; i < 0xff; ++i) {
+                pool = gColPool_9e055c;
+                if (!pool->flags[i].free && &pool->objects[i])
+                    ((char*)&pool->objects[i])[0x29] = 0;
+            }
+            return false;
+        }
+    }
+    return true;
+}
+
 extern CStreamingInfo_407 gStreamingInfo_41bb[26316]; // 0x95c8a0
 // removes every col file that is not kept (streaming flags 2 / 4)
 // 0x41bbb0
@@ -370,6 +399,10 @@ CColPool_41bd30::CColPool_41bd30(int n, const char*) {
 }
 
 template struct ObjectPool<CColDef_41b>;
+// 0x41bd90 target: ?Flush@?$ObjectPool@UPoolSlot_41bd90@@@@QAEXXZ
+struct PoolSlot_41bd90;
+template void ObjectPool<PoolSlot_41bd90>::Flush();
+
 // 0x41bdd0 target: ?New@?$ObjectPool@UCColDef_41b@@@@QAEPAUCColDef_41b@@XZ
 
 extern CColPool_41bd30* gColPool_9e055c; // 0x9e055c
@@ -490,7 +523,21 @@ extern char* gNaviNodes_41c7[];  // 0x9e73b4 (0xe each: x, y shorts (1/8), direc
 extern unsigned gTimeInMs_41c7;  // 0xc0fd74
 struct CCarPathLink_41c7 { float OneWayLaneOffset(); }; // 0x451470
 float PathLengthEstimate_41c7(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-struct CAutoPilot_41c7 { void ModifySpeed(float s); }; // 0x41c7d0
+struct CAutoPilot_41c7 {
+    void AdvanceRoute();
+    void ModifySpeed(float s); // 0x41c7d0
+};
+
+// 0x41c7a0
+void CAutoPilot_41c7::AdvanceRoute() {
+    char* pilot = (char*)this;
+    short& count = *(short*)(pilot + 0x88);
+    unsigned* nodes = (unsigned*)(pilot + 0x68);
+    --count;
+    for (short i = 0; i < count; ++i)
+        nodes[i] = nodes[i + 1];
+}
+
 // a new cruise speed (+0x38, at least 0.01) keeps the progress along the current link: the link time (+0x10)
 // is recomputed from the lane positions on the two navi nodes (+0x14 / +0x16) and the start (+0xc) moved
 // 0x41c7d0
@@ -533,6 +580,10 @@ void Func_41cac0() {}
 
 // 0x41cad0
 void Func_41cad0() {}
+
+// always false in the shipped game (0x5626e0 asks it about the model of a vehicle's +0x48c entity)
+// 0x41cb00
+bool Func_41cb00(int model) { return false; }
 
 // out-of-line copies of inline accessors used by unoptimised code; classes unknown
 struct CUnk_41cba0 { char* Func_41cba0(); int Func_41cc30(); };
@@ -611,6 +662,11 @@ unsigned char Func_41d880_41e();                        // 0x41d880
 unsigned Func_41cbe0_41e();                             // 0x41cbe0
 char Func_41dc50_41e(char* e, char* v);                 // 0x41dc50
 char Func_4317b0_41e(char* v, CVector* pos, int a, int b); // 0x4317b0
+
+// 0x41cf00
+void Func_41cf00_436(char* v) {
+    *(unsigned*)(v + 0x3ac) = gTimeInMs_41e;
+}
 void Func_4314d0_41e(char* v);                          // 0x4314d0
 float Func_429a70_41e(char* v);                         // 0x429a70 the vehicle's steer limit
 float GetFactor_41e(char v);                            // 0x425920
@@ -689,6 +745,36 @@ CVector* CPlaceable_41d::GetForward(CVector* out) {
     out->y = (float)cos(p->m_placement.heading);
     out->z = 0.0f;
     return out;
+}
+
+// Update the destination-assignment mission and return the horizontal distance to the target.
+// 0x41dd60
+float Func_41dd60(void* vehicle, CVector* target, int style, int setCruiseSpeed) {
+    char* v = (char*)vehicle;
+    signed char mission = v[0x3ba];
+    switch (mission) {
+    case 0x2d: case 0x2e: case 0x31: case 0x32:
+        break;
+    default:
+        if ((mission == 8 || mission == 9)
+            && !(5.0 < fabs(target->x - *(float*)(v + 0x3ec)))
+            && !(5.0 < fabs(target->y - *(float*)(v + 0x3f0))))
+            break;
+        v[0x3b9] = (char)style;
+        v[0x3bb] = 0;
+        if ((unsigned char)setCruiseSpeed)
+            v[0x3d0] = 20;
+        *(unsigned*)(v + 0x3ac) = gTimeInMs_41e;
+        if ((v[0x36] & 0xf8) != 0x60)
+            v[0x36] = v[0x36] & 7 | 0x18;
+        v[0x3ba] = 8 + (Func_4317b0_41e(v, target, 0, 0) != 0);
+        break;
+    }
+    CMatrix* matrix = *(CMatrix**)(v + 0x14);
+    const CVector* position = matrix ? &matrix->pos : (CVector*)(v + 4);
+    float x = position->x - target->x;
+    float y = position->y - target->y;
+    return sqrtf(x * x + y * y);
 }
 
 // Vehicle fields: +0x20 random seed, +0x22 model, +0x36 status << 3, +0x3c (a time), +0x44 move speed,
@@ -1273,6 +1359,13 @@ common:
 // 0x421900
 void Func_421900(const char* fmt, ...) {}
 
+// 0x421950
+float Max_421950(float a, float b) {
+    if (a > b)
+        return a;
+    return b;
+}
+
 struct CVector2D_421 {
     float x, y;
     float Magnitude();
@@ -1281,12 +1374,19 @@ struct CVector2D_421 {
 float CVector2D_421::Magnitude() { return sqrtf(x * x + y * y); }
 
 // two shorts compared (a node address: area, node?); class unknown
-struct CShortPair_421 { short a, b; int IsEqual(const CShortPair_421* o); int IsLess(const CShortPair_421* o); CVector* ToVector(CVector* out); };
+struct CShortPair_421 { short a, b; int IsEqual(const CShortPair_421* o); int IsNotEqual(const CShortPair_421* o); int IsLess(const CShortPair_421* o); CVector* ToVector(CVector* out); };
 // 0x421a90
 int CShortPair_421::IsEqual(const CShortPair_421* o) {
     if (a == o->a && b == o->b)
         return 1;
     return 0;
+}
+
+// 0x421ac0
+int CShortPair_421::IsNotEqual(const CShortPair_421* o) {
+    if (a == o->a && b == o->b)
+        return 0;
+    return 1;
 }
 
 // lexicographic less-than on the two unsigned shorts

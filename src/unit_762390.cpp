@@ -22,6 +22,19 @@ extern int gCurrArea_762;               // 0xbffbe4
 extern float gPointLightStrength_d13bd4[6]; // 0xd13bd4
 void* RwMatrixUpdate_762(void* m);       // 0x8260c0
 void* RwFrameUpdateObjects_762(void* f); // 0x825120
+class CUnk_762390 { // placeholder: class unknown (row 0x762390)
+public:
+    void Func_763290(CUnk_762390* p0);
+    void Func_763270(CUnk_762390* p0);
+    int field_0; // +0x0
+    char field_4; // +0x4
+    char pad_5[0x1];
+    short field_6; // +0x6
+    char pad_8[0x38];
+    int field_40; // +0x40
+    short field_44; // +0x44
+};
+
 // uses one of the 4 directional extra lights (6 inside interiors) for a light from direction (dx dy dz)
 // of colour (r g b): a free one, else the weakest weaker than this one
 // 0x7626b0
@@ -85,6 +98,15 @@ void SetDirectionalColour_762c20(const float* rgba) { RpLightSetColor_76b(gDirLi
 // Unit 0x762390-0x763a90 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
 // heap init over mem: one free block spanning it, an end marker block, the free list between the
 // sentinel nodes at +0x8 / +0x20; with lists, 0x40 size-class lists of 0x3c-byte heads (+0x38)
+// 0x762e60
+int Func_762e60(CUnk_762390* p0) { return p0->field_0 + (int)p0 + 16; }
+
+// 0x763270
+void CUnk_762390::Func_763270(CUnk_762390* p0) { p0->field_4 = 1; p0->field_6 = field_44; field_40 += p0->field_0 + 16; }
+
+// 0x763290
+void CUnk_762390::Func_763290(CUnk_762390* p0) { field_40 += -16 - p0->field_0; }
+
 // 0x763960
 void CPool_763530::Func_763960(void* mem, unsigned size, int lists) {
     int* h = (int*)this;

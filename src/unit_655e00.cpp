@@ -48,6 +48,17 @@ CTaskSimpleIKChain::~CTaskSimpleIKChain() {
     }
 }
 
+// 0x656060
+void CTaskSimpleIKChain::StartBlendOut(int time) {
+    if (!field_54) {
+        if (field_8 == -1)
+            field_8 = 0;
+        int end = time + g_c0fd74_656;
+        field_54 = 1;
+        field_48 = end;
+    }
+}
+
 // 0x656090
 int CUnk_655e00::Func_656090() { return field_10; }
 

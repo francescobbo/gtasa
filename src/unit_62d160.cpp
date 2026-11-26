@@ -73,6 +73,17 @@ extern char  g_c9d00a_62e[5];            // 0xc9d00a
 void LoadPedGroups_62e();                // 0x5da5e0
 void LoadCarGroups_62e();                // 0x5da7b0
 
+class CUnk_62d160 { // placeholder: class unknown (row 0x62d160)
+public:
+    void Func_62e700(char a0);
+    void Func_62e720(char a0);
+    char pad_0[0xc];
+    unsigned char : 4;
+    unsigned char field_c_b4 : 1; // +0xc
+    unsigned char field_c_b5 : 1; // +0xc
+    unsigned char : 2;
+};
+
 // 0x62d150
 void Func_62d150() {}
 
@@ -482,6 +493,12 @@ void Func_62e5a0() {
     g_c98fcc_62e = z[9] + z[8] + z[7] + z[6] + z[5] + z[4] + z[3] + z[2] + z[1] + z[0] > 0x14;
 }
 
+// 0x62e700
+void CUnk_62d160::Func_62e700(char a0) { field_c_b4 = a0; }
+
+// 0x62e720
+void CUnk_62d160::Func_62e720(char a0) { field_c_b5 = a0; }
+
 // 0x62e760
 int Func_62e760() {
     int lo = g_8b7348_62d;
@@ -613,6 +630,9 @@ bool Func_62ee90(CVector* p) {
 int Func_62ef20(short type) { return Func_5fa5a0(type); }
 
 // counts the ped in (add) or out of its type's population bucket once (ped flag 0x4 at +0x474)
+// 0x62ef30
+int Func_62ef30(int a0) { return a0; }
+
 // 0x62ef40
 void Func_62ef40(char* ped, char remove) {
     int& flags = *(int*)(ped + 0x474);
@@ -743,6 +763,7 @@ struct CIdList_62f {
     void Add(short id);
     void Remove(int id);            // 0x62f600
     int Get(int i);                 // 0x62f650
+    void SortByUsage();             // 0x62f890
     int Func_62f680(char lowWanted, char filtered); // 0x62f680 a random listed model (-1)
     short ids[23];
 };
@@ -1585,7 +1606,6 @@ static inline CVector* Pos_632(CEntity* e) { return e->m_matrix ? &e->m_matrix->
 
 // ---- 0x632470
 bool Func_62fde0(CEntity* obj);                         // 0x62fde0 the dummy may come back
-struct CDummy_632 { void Func_5b5a60(CEntity* obj); };  // 0x5b5a60 takes over the object's state
 bool Func_46f6c0_632(CEntity* obj);                     // 0x46f6c0
 void WorldRemove_632(CEntity* e);                       // 0x57c480
 void WorldAdd_632(CEntity* e);                          // 0x57c410
@@ -1598,7 +1618,7 @@ void Func_632470(CEntity* obj) {
         if (!Func_62fde0(obj))
             return;
         *(unsigned*)(dummy + 0x1c) |= 0x80;
-        ((CDummy_632*)dummy)->Func_5b5a60(obj);
+        ((CDummyObject*)dummy)->Func_5b5a60(obj);
     }
     if (Func_46f6c0_632(obj) && (*(unsigned short*)(gModelInfos_62d[obj->m_modelIndex] + 0x12) & 0x7800) != 0x2800)
         *(unsigned*)(dummy + 0x1c) &= ~0x80u;
@@ -2315,3 +2335,23 @@ float g_c98f9c = g_945bac * 10.0; // 0xc98f9c
 extern float g_945ca4; // 0x945ca4
 // 0x89bd10 target: ??__Eg_c9bcec@@YAXXZ
 float g_c9bcec = g_945ca4 * 10.0; // 0xc9bcec
+
+// 0x62f890
+void CIdList_62f::SortByUsage() {
+    int count = 0;
+    while (count < 23 && ids[count] >= 0)
+        ++count;
+    for (int remaining = count - 1; remaining > 0; --remaining) {
+        bool swapped = false;
+        for (int i = 0; i < remaining; ++i) {
+            short left = ids[i], right = ids[i + 1];
+            if (*((signed char*)gModelInfos_62d[left] + 0x50) < *((signed char*)gModelInfos_62d[right] + 0x50)) {
+                ids[i] = right;
+                ids[i + 1] = left;
+                swapped = true;
+            }
+        }
+        if (!swapped)
+            break;
+    }
+}

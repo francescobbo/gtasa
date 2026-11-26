@@ -43,6 +43,10 @@ def main():
         os.remove(log)
     env = dict(os.environ, WINEDLLOVERRIDES="d3d9=n", WINEPREFIX=os.path.join(GAME, "prefix"), WINEDEBUG="-all",
                GTA_WATCHDOG=str(max(5, timeout - 10)))
+    for l in open(os.path.join(B, NAME + ".map"), errors="replace"):  # player infos for the STATE log
+        if "?gCurrentPlayer_c100bc@@3EA " in l:
+            env["GTA_STATE"] = "%x" % (int(l.split()[2], 16) - 0xc100bc + 0xc100d0)
+            break
     print(f"run (timeout {timeout}s)", flush=True)
     try:
         r = subprocess.run(["wine", NAME + ".exe"], cwd=GAME, env=env, capture_output=True, text=True,
@@ -109,6 +113,9 @@ def main():
             print(f"MILESTONE {f[0]} at {f[2] if len(f) > 2 else '?'} ms (call of {sym(int(f[1], 16))})")
         elif f[0] == "MARKCOUNT":
             print(f"  {f[1]} counted {f[2]} (frames) by {f[3]} ms")
+    states = [l for l in lines if l.startswith("STATE ")]
+    if states:
+        print("last " + states[-1])
     if skipped:
         print(f"{len(skipped)} original static initializers skipped (not implemented), first {skipped[0]}")
     return 0

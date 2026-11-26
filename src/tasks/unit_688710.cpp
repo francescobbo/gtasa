@@ -8,7 +8,7 @@ void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
 #include "Placeable.h"
 #include <new>
 #include <math.h>
-void gta_missing_at(unsigned addr, const char* what); // runtime.c
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 extern unsigned gTimeMs_68a; // 0xc0fd74
 extern float g_8badf4; // 0x8badf4 0.5
 extern float g_8badf8; // 0x8badf8 0.2
@@ -107,6 +107,14 @@ public:
     unsigned char : 4;
 };
 
+// 0x688710
+CTaskGangHasslePed::CTaskGangHasslePed(CPed* target, int mode, int minTime, int maxTime)
+    : field_c(reinterpret_cast<CReferenced*>(target)), mode(mode), minTime(minTime), maxTime(maxTime),
+      field_1c(0), timerStart(0), timerInterval(0), timerStarted(false), timerReset(false) {
+    if (field_c)
+        field_c->AddReference(&field_c);
+}
+
 // 0x688790
 int CTaskGangHasslePed::GetTaskType() { return 1212; }
 
@@ -123,6 +131,33 @@ CTaskGangHasslePed::~CTaskGangHasslePed() {
     }
 }
 
+// 0x68aa30
+CTask* CTaskGangHasslePed::Clone() {
+    return new CTaskGangHasslePed(reinterpret_cast<CPed*>(field_c), mode, minTime, maxTime);
+}
+
+// 0x68ced0 target: ??_GCTaskGangHasslePed@@UAEPAXI@Z
+
+bool IsEntityPointerValid_688(CEntity* entity); // 0x542c00
+
+// 0x688a70
+CTaskComplexStareAtPed::CTaskComplexStareAtPed(CPedGroup* owner, CPed* target, int time) {
+    timerStart = 0;
+    timerInterval = 0;
+    timerStarted = 0;
+    timerReset = 0;
+    group = owner;
+    if (IsEntityPointerValid_688(target)) {
+        field_10 = (CReferenced*)target;
+        field_10->AddReference(&field_10);
+    } else {
+        field_10 = 0;
+    }
+    duration = time;
+    field_24 = 0;
+    field_25 = 0;
+}
+
 // 0x688b00
 int CTaskComplexStareAtPed::GetTaskType() { return 257; }
 
@@ -137,6 +172,35 @@ CTaskComplexStareAtPed::~CTaskComplexStareAtPed() {
         field_25 = 0;
         return;
     }
+}
+
+// 0x688b90
+CTask* CTaskComplexStareAtPed::Clone() {
+    int remaining = timerStarted ? (int)(timerInterval + timerStart - gTimeMs_68a) : duration;
+    return new CTaskComplexStareAtPed(group, (CPed*)field_10, remaining);
+}
+
+static CTask* MakeStareStandStill_688() {
+    float fraction = (float)((unsigned short)rand() * 0.000030517578125);
+    int time = 500 - (int)(fraction * -1000.0);
+    void* mem = CTask::operator new(0x20);
+    return mem ? (CTask*)new (mem) CStandStillInit_68d(time, 0, 0, g_8a251c_68a) : 0;
+}
+
+// 0x688c50
+void* CTaskComplexStareAtPed::Vfunc8(void*) {
+    if (field_8->GetTaskType() == 920)
+        return MakeStareStandStill_688();
+    void* mem = CTask::operator new(0x28);
+    return mem ? new (mem) CLookAtInit_68d((CEntity*)field_10, g_8badf4, g_8badf8) : 0;
+}
+
+// 0x688d50
+void* CTaskComplexStareAtPed::Vfunc9(void*) {
+    timerStart = gTimeMs_68a;
+    timerInterval = duration;
+    timerStarted = 1;
+    return MakeStareStandStill_688();
 }
 
 // 0x6890d0
@@ -561,6 +625,162 @@ extern char gAnimBlocks_68b[][0x20];            // 0xbd4b90 (+0x10 loaded)
 void RequestModel_68b(int id, int flags);       // 0x408b00
 void AddAnimBlockRef_68b(int i);                // 0x4de140
 void RemoveAnimBlockRef_68b(int i);             // 0x4de160
+void StareAtPedSpeech_688(CPed* ped, CPed* target); // 0x686f40
+int ChooseStareGesture_688(CPed* ped, CEntity* held); // 0x686dd0
+int RandomStareRoll_688(int low, int high); // 0x407320
+struct CStareIk_688 {
+    bool Func_635f30(CPed* ped); // 0x635f30
+    int Func_635f70(CPed* ped); // 0x635f70
+    void Func_636020(CPed* ped, int time); // 0x636020
+};
+extern CStareIk_688 gStareIk_688; // 0xca21e0
+struct CStareAnim_688 {
+    CTask* Construct(int group, int animation, float blend, char hold); // 0x639f80
+};
+
+struct CTaskHassleSeek_688 {
+    CTask* Construct(CPed* target, int time, int retargetTime, float radius,
+                     float radius2, float step, char flag1, char flag2); // 0x46fc70
+};
+struct CTaskHassleAttack_688 {
+    CTask* Construct(CPed* target, int time, int a, int b, int c, int d); // 0x640c70
+};
+struct CTaskHassleHandSignal_688 {
+    CTask* Construct(int time, float blend); // 0x63a990
+};
+
+// 0x688820
+void* CTaskGangHasslePed::Vfunc10(void* p) {
+    CPed* target = reinterpret_cast<CPed*>(field_c);
+    if (!target)
+        return 0;
+    if (timerStarted) {
+        if (timerReset) {
+            timerStart = gTimeMs_68a;
+            timerReset = false;
+        }
+        if (timerStart + timerInterval <= gTimeMs_68a) {
+            if (mode == 2 && field_8->GetTaskType() != 1000) {
+                void* mem = CTask::operator new(0x38);
+                return mem ? static_cast<CTaskHassleAttack_688*>(mem)->Construct(target, -1, 0, 0, 0, 1) : 0;
+            }
+            if (mode != 1 && mode != 2)
+                return 0;
+        }
+    }
+    bool wantGangAnims = Func_686ed0_68b();
+    if (!field_1c && wantGangAnims) {
+        int index = GetAnimBlockIndex_689("gangs");
+        if (gAnimBlocks_689[index][0x10] == 1) {
+            AddAnimBlockRef_689(index);
+            field_1c = 1;
+        } else {
+            RequestModel_689(index + 0x63e7, 8);
+        }
+    } else if (field_1c && !wantGangAnims) {
+        RemoveAnimBlockRef_689(GetAnimBlockIndex_689("gangs"));
+        field_1c = 0;
+    }
+    CPed* ped = static_cast<CPed*>(p);
+    CTaskMgr2_689* manager = reinterpret_cast<CTaskMgr2_689*>(reinterpret_cast<char*>(ped->m_intelligence) + 4);
+    if (field_1c && !reinterpret_cast<CPedHeld_68b*>(ped)->Func_5fc190() && !manager->Func_6ad9d0(4)) {
+        int roll = RandomStareRoll_688(0, 200);
+        if (roll >= 51 && roll < 56) {
+            void* mem = CTask::operator new(0x20);
+            CTask* animation = mem ? static_cast<CStareAnim_688*>(mem)->Construct(
+                0x34, ChooseStareGesture_688(ped, 0), 4.0f, 0) : 0;
+            manager->Func_6adda0(animation, 4);
+        } else if (roll == 100) {
+            void* mem = CTask::operator new(0x18);
+            CTask* signal = mem ? static_cast<CTaskHassleHandSignal_688*>(mem)->Construct(-1, 4.0f) : 0;
+            manager->Func_6adda0(signal, 4);
+        }
+    }
+    if (mode == 0)
+        ped->Func_60bd00(0x56, 0, 1.0f, 0, 0, 0);
+    else if (mode == 1 || mode == 2)
+        StareAtPedSpeech_688(ped, target);
+    return field_8;
+}
+
+static CTask* MakeHassleSeek_68d(CReferenced* target, float radius) {
+    void* mem = CTask::operator new(0x4c);
+    return mem ? static_cast<CTaskHassleSeek_688*>(mem)->Construct(
+        reinterpret_cast<CPed*>(target), 999999, 1000, radius, 2.0f, 2.0f, 0, 1) : 0;
+}
+
+// 0x68cf60
+void* CTaskGangHasslePed::Vfunc8(void*) {
+    float random = (float)(rand() / 32767.0);
+    if (field_8->GetTaskType() == 1000)
+        return 0;
+    return MakeHassleSeek_68d(field_c, (float)(random + random + 3.0));
+}
+
+// 0x68d020
+void* CTaskGangHasslePed::Vfunc9(void*) {
+    if (!field_c)
+        return 0;
+    float random = (float)(rand() / 32767.0);
+    float timerFraction = (float)((rand() & 0xffff) * 3.0517578125e-05);
+    timerStart = gTimeMs_68a;
+    timerInterval = minTime + (int)(timerFraction * (maxTime - minTime));
+    timerStarted = true;
+    return MakeHassleSeek_68d(field_c, (float)(random + random + 3.0));
+}
+
+// 0x688e00
+void* CTaskComplexStareAtPed::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    bool expired = false;
+    if (timerStarted) {
+        if (timerReset) {
+            timerStart = gTimeMs_68a;
+            timerReset = 0;
+        }
+        expired = timerStart + timerInterval <= gTimeMs_68a;
+    }
+    if (!field_25) {
+        if (Func_686ed0_68b()) {
+            int index = GetAnimBlockIndex_689("gangs");
+            if (gAnimBlocks_689[index][0x10] == 1) {
+                AddAnimBlockRef_689(index);
+                field_25 = 1;
+            } else {
+                RequestModel_689(index + 0x63e7, 8);
+            }
+        }
+    } else if (!Func_686ed0_68b()) {
+        RemoveAnimBlockRef_689(GetAnimBlockIndex_689("gangs"));
+        field_25 = 0;
+    }
+
+    CPed* target = (CPed*)field_10;
+    if (target && !expired) {
+        StareAtPedSpeech_688(ped, target);
+        if (!field_24 || gStareIk_688.Func_635f70(ped) != (int)target) {
+            gIk_6895.Func_636750("TaskStareAtPed", ped, target, 9999999, 5, 0, true,
+                                  g_8a240c_689, 500, 3, 0);
+            field_24 = 1;
+        }
+        if (field_25 && field_10 && group && group->membership.leader) {
+            CVector distance = *((CPed*)field_10)->GetPosition() - *group->membership.leader->GetPosition();
+            if (distance.MagnitudeSqr() < 64.0f) {
+                CUnk_6ac4b8_2* manager = (CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4);
+                if (!manager->Func_6ad9d0(4) && RandomStareRoll_688(0, 100) == 50) {
+                    CStareAnim_688* task = (CStareAnim_688*)CTask::operator new(0x20);
+                    CTask* gesture = task ? task->Construct(0x34, ChooseStareGesture_688(ped, 0), 4.0f, 0) : 0;
+                    manager->SetTaskSecondary(gesture, 4);
+                }
+                return field_8;
+            }
+        }
+    }
+    if (gStareIk_688.Func_635f30(ped))
+        gStareIk_688.Func_636020(ped, 500);
+    return 0;
+}
+
 struct CWanderDist_68b { float Func_693810(CPed* ped); }; // 0x693810 (the wander subtask)
 struct CFx_68b { void Func_4b1a50(CPed* ped, int bone); void Func_4b19f0(); }; // 0x4b1a50 attach, 0x4b19f0 play and kill
 struct CFxMgr_68b { CFx_68b* CreateFx(const char* name, CVector* offset, void* rwMatrix, int a3); }; // 0x4b1200

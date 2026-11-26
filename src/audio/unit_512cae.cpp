@@ -60,7 +60,11 @@ public:
     int Func_513620(int a0);
     void Func_513120(int a0, float a1);
     char Func_513370();
-    char pad_0[0x8];
+    void Func_514d40();
+    void Func_514430(float a0, float a1, float a2);
+    void Func_514470(float a0, float a1, float a2);
+    int field_0; // +0x0
+    int field_4; // +0x4
     int field_8; // +0x8
     short field_c; // +0xc
     short field_e; // +0xe
@@ -611,6 +615,12 @@ float CUnk_512cae::Func_5143f0() { return field_14 * 0.125; }
 // 0x514410
 float CUnk_512cae::Func_514410() { return field_16 * 0.125; }
 
+// 0x514430
+void CUnk_512cae::Func_514430(float a0, float a1, float a2) { field_c = (int)(a0 * 8.0); field_e = (int)(a1 * 8.0); field_10 = (int)(8.0 * a2); }
+
+// 0x514470
+void CUnk_512cae::Func_514470(float a0, float a1, float a2) { field_12 = (int)(a0 * 8.0); field_14 = (int)(a1 * 8.0); field_16 = (int)(8.0 * a2); }
+
 // 0x5144c0
 void Func_5144c0() { g_bfb108 = 0; g_bfb104 = 0; g_bfb100 = 0; g_bfb0fc = 0; }
 
@@ -704,6 +714,15 @@ extern int g_93e968;   // 0x93e968
 extern float g_93e96c; // 0x93e96c
 void Func_89d600();    // 0x89d600 (calls the engine dtor 0x512cb0)
 extern "C" int __cdecl atexit(void (__cdecl*)(void));
+// 0x514d40
+void CUnk_512cae::Func_514d40() {
+    if (field_0) {
+        operator delete((void*)field_0);
+        field_0 = 0;
+        field_4 = 0;
+    }
+}
+
 // 0x89a800
 void Init_89a800() {
     gPedlessSpeech_93e7d0.Ctor();

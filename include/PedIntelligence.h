@@ -38,6 +38,7 @@ public:
     void Func_61c170(CPed* p);            // 0x61c170
     void Func_61d180(CTask* t, int a);    // 0x61d180 primary slot 1
     void Func_61d1a0(CTask* t, int a);    // 0x61d1a0 primary slot 2
+    void Func_61d1c0(CTask* t, bool b);   // 0x61d1c0 the task as a script command (a group member's through the group)
     CTask* Func_61d280(int type);         // 0x61d280 in primary slots 4, 3, 1, 2
     CTask* Func_61d2d0();                 // 0x61d2d0 primary slot 0 if type 0x3f8
     CTask* Func_61d310();                 // 0x61d310 primary slot 0 if type 0x3f9

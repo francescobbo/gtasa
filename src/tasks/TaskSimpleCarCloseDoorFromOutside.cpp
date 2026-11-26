@@ -22,3 +22,19 @@ CTaskSimpleCarCloseDoorFromOutside::~CTaskSimpleCarCloseDoorFromOutside() {
 
 // 0x66b5f0
 bool CTaskSimpleCarCloseDoorFromOutside::Vfunc8(void* p0) { field_18->Func_677940(p0, (int)field_10, field_c); return true; }
+
+struct CAnimGroups_66b6 { int Func_71e250(int id); }; // 0x71e250 (records of 0x94 at 0xcb9468)
+extern char gVehAnimGroups_66b6[];                    // 0xcb9468
+// the close-door anim for the door (8: 0x17d, 9: 0x17f, 10: 0x17c, 11: 0x17e; others keep *anim)
+// and its group from the vehicle's anim group (handling +0xde)
+// 0x66b610
+void CTaskSimpleCarCloseDoorFromOutside::GetAnimIds_66b610(int* group, int* anim) {
+    switch (field_14) {
+    case 8: *anim = 0x17d; break;
+    case 9: *anim = 0x17f; break;
+    case 10: *anim = 0x17c; break;
+    case 11: *anim = 0x17e; break;
+    }
+    char* handling = *(char**)((char*)field_10 + 0x384);
+    *group = ((CAnimGroups_66b6*)(gVehAnimGroups_66b6 + *(unsigned char*)(handling + 0xde) * 0x94))->Func_71e250(*anim);
+}

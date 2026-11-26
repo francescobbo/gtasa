@@ -220,6 +220,17 @@ void Fn_lit_5f1ac0(); // 0x5f1ac0
 // 0x5f1b10
 CUnk_5cd0de* Func_5f1b10(CUnk_5cd0de* p0, int a1) { Func_780f80(p0->field_18, (int)Fn_lit_5f1ac0, a1); return p0; }
 
+void ApplyDirtMaterialTexture_5f1(void* material, void* texture); // 0x7823b0
+
+// 0x5f1b40
+void SetVehicleDirtLevel_5f1b40(void* model, int level) {
+    void** material = (void**)((char*)model + 0x230);
+    for (int i = 32; i != 0; --i, ++material) {
+        if (*material)
+            ApplyDirtMaterialTexture_5f1(*material, gDirtTextures_c8fb38[level]);
+    }
+}
+
 // 0x5f1ba0
 float Func_5f1ba0(char a0) { return a0 * 0.125; }
 
@@ -874,6 +885,18 @@ void CUnk_5cd0de_5::Func_5f4b30(int a0, char a1) {
 }
 
 // Pool constructors (all slots free; the name is unused).
+// 0x5f4b80 target: ?Flush@?$ObjectPool@UPoolSlot_5f4b80@@@@QAEXXZ
+struct PoolSlot_5f4b80;
+template void ObjectPool<PoolSlot_5f4b80>::Flush();
+
+// 0x5f4bc0 target: ?Flush@?$ObjectPool@UPoolSlot_5f4bc0@@@@QAEXXZ
+struct PoolSlot_5f4bc0;
+template void ObjectPool<PoolSlot_5f4bc0>::Flush();
+
+// 0x5f4c00 target: ?Flush@?$ObjectPool@UPoolSlot_5f4c00@@@@QAEXXZ
+struct PoolSlot_5f4c00;
+template void ObjectPool<PoolSlot_5f4c00>::Flush();
+
 // 0x5f4c40
 CPool_5f4c40::CPool_5f4c40(int n, const char* name) {
     objects = new CEnvMatDataAlloc_8535ae[n];
@@ -888,6 +911,10 @@ CPool_5f4c40::CPool_5f4c40(int n, const char* name) {
 }
 
 // pool New (see include/Pool.h)
+// 0x5f4ca0 target: ?Flush@?$ObjectPool@UPoolSlot_5f4ca0@@@@QAEXXZ
+struct PoolSlot_5f4ca0;
+template void ObjectPool<PoolSlot_5f4ca0>::Flush();
+
 // 0x5f4ce0
 void* CEnvMatPool_5f4::New() {
     struct Slot { char data[12]; };
@@ -928,6 +955,10 @@ struct CEnvAtmPool_5f4 {
 };
 extern CEnvAtmPool_5f4* gEnvAtmPool_5f4; // 0xc8fc8c
 // pool New (see include/Pool.h)
+// 0x5f4dd0 target: ?Flush@?$ObjectPool@UPoolSlot_5f4dd0@@@@QAEXXZ
+struct PoolSlot_5f4dd0;
+template void ObjectPool<PoolSlot_5f4dd0>::Flush();
+
 // 0x5f4e10
 void* CEnvAtmPool_5f4::New() {
     struct Slot { char data[12]; };
@@ -983,6 +1014,10 @@ struct CSpecPool_5f4 {
 };
 extern CSpecPool_5f4* gSpecPool_5f4; // 0xc8fc90
 // pool New (see include/Pool.h)
+// 0x5f4f00 target: ?Flush@?$ObjectPool@UPoolSlot_5f4f00@@@@QAEXXZ
+struct PoolSlot_5f4f00;
+template void ObjectPool<PoolSlot_5f4f00>::Flush();
+
 // 0x5f4f40
 void* CSpecPool_5f4::New() {
     struct Slot { char data[8]; };

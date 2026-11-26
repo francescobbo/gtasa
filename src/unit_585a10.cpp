@@ -37,6 +37,20 @@ extern int   g_c2eff4_586;  // 0xc2eff4
 extern char  g_c30938_586[100]; // 0xc30938
 extern int   g_c3099c_586;  // 0xc3099c
 extern short g_c2eb08_586;  // 0xc2eb08: map zones in use
+class CUnk_585a10 { // placeholder: class unknown (row 0x585a10)
+public:
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    char pad_c[0x4];
+    short field_10; // +0x10
+    short field_12; // +0x12
+    short field_14; // +0x14
+    short field_16; // +0x16
+    short field_18; // +0x18
+    short field_1a; // +0x1a
+};
+
 // zone infos reset: flag bits +0xf (bits 0, 2 set; 3, 4 cleared; 5-7 cleared), +0x10 low nibble set,
 // gang densities +0..+9 and +0xa cleared
 // 0x585a10
@@ -85,6 +99,25 @@ extern char g_lit_c2eb10[]; // 0xc2eb10
 extern unsigned short gNumLevelZones_c2eb08;  // 0xc2eb08
 extern char gLevelZones_c2eb20[][0x20];       // 0xc2eb20: shorts x1 y1 z1 x2 y2 z2, level +0xf
 // the map level (country / LS / SF / LV) of pos: the first level zone containing it, else zone 0's
+// 0x585be0
+bool Func_585be0(CUnk_585a10* p0, CUnk_585a10* p1) {
+    if (p0->field_0 >= p1->field_10) {
+        if (p0->field_0 <= p1->field_16) {
+            if (p0->field_4 >= p1->field_12) {
+                if (p0->field_4 <= p1->field_18) {
+                    if (p0->field_8 >= p1->field_14) {
+                        if (p0->field_8 <= p1->field_1a) {
+                            return true;
+                        }
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+
 // 0x585c80
 // returns the level zero-extended (movzx eax): callers use all of eax
 int GetLevelFromPosition_585c80(float* pos) {

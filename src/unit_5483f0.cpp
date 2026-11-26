@@ -47,7 +47,13 @@ struct CStruct_c007e8 {
     void Update(int index);        // 0x552920
     short Func_550650();           // left stick x unless disabled
     short Func_550700();           // 0x550700 left stick y unless disabled
+    bool Func_550850(); // 0x550850
+    bool Func_550ae0(); // 0x550ae0
+    short Func_550a50(); // 0x550a50
+    bool Func_5507b0(); // 0x5507b0
+    bool Func_5507f0(); // 0x5507f0
     bool Func_5508a0();            // 0x5508a0
+    bool Func_5508c0();            // 0x5508c0
     bool Func_550ec0();            // 0x550ec0
     bool Func_550f20();            // 0x550f20
     bool Func_550f60();            // 0x550f60
@@ -64,13 +70,20 @@ struct CStruct_c007e8 {
     short Func_551a80(void* ped);  // 0x551a80
     bool Func_54faf0();            // 0x54faf0
     bool Func_550b30();            // 0x550b30
+    short Func_5509f0();           // 0x5509f0
     char Func_550db0(bool b);      // 0x550db0
+    short Func_550a90();           // 0x550a90 brake: +0x1c, mode 3: twice +6 when positive
+    short Func_550e10();           // 0x550e10 accelerate: +0x20, mode 3: twice -(+6) when positive
+    short Func_550550();           // 0x550550 steering: +0x0 into the +0x60 history, the entry at +0x74
+    short Func_550590(); // 0x550590
+    bool Func_550e60();            // 0x550e60 +0x20 newly pressed (mode 3: +0x6)
     bool Func_5514a0();            // 0x5514a0
     bool Func_54f930();            // 0x54f930
     bool Func_54fad0();            // 0x54fad0
     bool Func_550c60(void* ped);   // 0x550c60
     bool Func_4dfb60();            // 0x4dfb60
     bool Func_54f990();            // 0x54f990
+    bool Func_54f9d0();            // 0x54f9d0
     void Func_54fce0();            // 0x54fce0 +0x120 = now
     int Func_54fcf0();             // 0x54fcf0 now - +0x120
     short Func_551b10(void* ped);  // 0x551b10
@@ -1194,6 +1207,9 @@ void Func_54d6e0() { gFlag_bffeda = 1; gFlag_bffed9 = 0; gFlag_bffed8 = 1; }
 // 0x54d700
 void Func_54d700() { gFlag_bffed9 = 1; gFlag_bffeda = 0; gFlag_bffed8 = 0; }
 
+// 0x54d720
+bool Func_54d720() { return gFlag_bffed9 ? true : false; }
+
 // Plugin attach calls (event 9, RenderWare RwEngineInit..Open time). RenderWare 3.6 functions
 // (library code): 0x784590, 0x7fb030, 0x8014b0, 0x7f8e00, 0x8452d0, 0x800150, 0x77d760.
 int  Func_784590();  // 0x784590
@@ -1868,6 +1884,12 @@ void Func_54f140() {}
 
 extern int gTime_54fcf0; // 0xc0fd74
 #define PW2(o) (*(short*)(data + (o)))
+// 0x54f930 target: ?Func_54f930@CStruct_c007e8@@QAE_NXZ
+__declspec(noinline) bool CStruct_c007e8::Func_54f930() { return PW2(0x8) && !PW2(0x38); }
+
+// 0x54f9d0
+bool CStruct_c007e8::Func_54f9d0() { return PW2(0x10) && !PW2(0x40); }
+
 // 0x54faf0
 bool CStruct_c007e8::Func_54faf0() { return PW2(0x22) && !PW2(0x52); }
 
@@ -2084,6 +2106,27 @@ void CPadShake_5504::Func_550480(int dur, unsigned char freq, int time) {
 // 0x550530
 CStruct_c007e8* GetPad(int i) { return &gArr_c007e8[i]; }
 
+// the left stick x (+0x0) stored as the newest +0x60 entry; returns the entry the +0x74 index picks
+// 0x550550
+short CStruct_c007e8::Func_550550() {
+    if (*(short*)(data + 0x10e) || *(unsigned short*)(data + 0x10a) > 3)
+        return 0;
+    *(short*)(data + 0x60) = *(short*)data;
+    return *(short*)(data + 0x60 + *(int*)(data + 0x74) * 2);
+}
+
+// the left stick y (+0x2) in pad modes 0-3
+// 0x550590
+short CStruct_c007e8::Func_550590() {
+    if (*(short*)(data + 0x10e))
+        return 0;
+    switch (*(unsigned short*)(data + 0x10a)) {
+    case 0: case 1: case 2: case 3:
+        return *(short*)(data + 0x2);
+    }
+    return 0;
+}
+
 // 0x550650
 short CStruct_c007e8::Func_550650() {
     if (*(short*)(data + 0x10e) || *(unsigned short*)(data + 0x10a) > 3)
@@ -2111,11 +2154,113 @@ short CStruct_c007e8::Func_550700() {
     return 0;
 }
 
+// button +0xa held (now and last frame) and +0xe not (now nor last frame)
+// 0x5507b0
+bool CStruct_c007e8::Func_5507b0() {
+    if (PDISABLED)
+        return false;
+    if (PW(0xa) && !PW(0x3a))
+        return false;
+    if (!PW(0xe) && PW(0x3e))
+        return false;
+    return PW(0xa) && !PW(0xe);
+}
+
+// the same with +0xe and +0xa swapped
+// 0x5507f0
+bool CStruct_c007e8::Func_5507f0() {
+    if (PDISABLED)
+        return false;
+    if (PW(0xe) && !PW(0x3e))
+        return false;
+    if (!PW(0xa) && PW(0x3a))
+        return false;
+    return PW(0xe) && !PW(0xa);
+}
+
+// both buttons +0xa and +0xe held, now or last frame (+0x3a, +0x3e)
+// 0x550850
+bool CStruct_c007e8::Func_550850() {
+    if (PDISABLED)
+        return false;
+    bool a = PW(0xa) || PW(0x3a);
+    bool b = PW(0xe) || PW(0x3e);
+    if (a && b)
+        return true;
+    return false;
+}
+
 // 0x5508a0
 bool CStruct_c007e8::Func_5508a0() {
     if (PDISABLED)
         return false;
     return PW(0x26) ? true : false;
+}
+
+// 0x5508c0
+bool CStruct_c007e8::Func_5508c0() {
+    if (!PDISABLED) {
+        switch (PMODE) {
+        case 0: case 3:
+            return PW(0x24) ? true : false;
+        case 1:
+            return PW(0x8) ? true : false;
+        case 2:
+            return PW(0xc) ? true : false;
+        }
+    }
+    return false;
+}
+
+// 0x5509f0
+short CStruct_c007e8::Func_5509f0() {
+    if (!PDISABLED) {
+        switch (PMODE) {
+        case 0: case 1: case 2:
+            if (PW(0x22) && !PW(0x52))
+                return 1;
+            if (!data[0x11c] && Func_54f930())
+                return 2;
+            break;
+        case 3:
+            if (PW(0xc) && !PW(0x3c))
+                return 1;
+            break;
+        }
+    }
+    return 0;
+}
+
+// 0x550a50
+short CStruct_c007e8::Func_550a50() {
+    if (PDISABLED)
+        return 0;
+    switch (PMODE) {
+    case 0:
+    case 1:
+        return PW(0xc);
+    case 2:
+        return PW(0x1e);
+    case 3:
+        return PW(0x8);
+    }
+    return 0;
+}
+
+// the button at +0x1e (mode 2: +0x8) held; false while the pad is disabled (+0x10e) or +0x119 is set
+// 0x550ae0
+bool CStruct_c007e8::Func_550ae0() {
+    if (PDISABLED || data[0x119])
+        return false;
+    switch (PMODE) {
+    case 0:
+    case 1:
+    case 3:
+        return PW(0x1e) != 0;
+    case 2:
+        return PW(0x8) != 0;
+    }
+    return false;
 }
 
 // 0x550b30
@@ -2172,6 +2317,21 @@ bool CStruct_c007e8::Func_550c60(void* ped) {
     return false;
 }
 
+// 0x550a90
+short CStruct_c007e8::Func_550a90() {
+    if (PDISABLED)
+        return 0;
+    switch (PMODE) {
+    case 0: case 1: case 2:
+        return PW(0x1c);
+    case 3: {
+        int v = PW(6) * 2;
+        return (short)(v < 0 ? 0 : v);
+    }
+    }
+    return 0;
+}
+
 // 1..4 by which of four buttons was pressed (2..4 only with b), else 0
 // 0x550db0
 char CStruct_c007e8::Func_550db0(bool b) {
@@ -2188,6 +2348,34 @@ char CStruct_c007e8::Func_550db0(bool b) {
     if (Func_54fad0())
         return 4;
     return 0;
+}
+
+// 0x550e10
+short CStruct_c007e8::Func_550e10() {
+    if (PDISABLED)
+        return 0;
+    switch (PMODE) {
+    case 0: case 1: case 2:
+        return PW(0x20);
+    case 3: {
+        int v = -PW(6) * 2;
+        return (short)(v < 0 ? 0 : v);
+    }
+    }
+    return 0;
+}
+
+// 0x550e60
+bool CStruct_c007e8::Func_550e60() {
+    if (PDISABLED)
+        return false;
+    switch (PMODE) {
+    case 0: case 1: case 2:
+        return PW(0x20) && !PW(0x50) ? 1 : 0;
+    case 3:
+        return PW(6) && !PW(0x36) ? 1 : 0;
+    }
+    return false;
 }
 
 // just pressed: +0x1a (mode 1: +0x10)

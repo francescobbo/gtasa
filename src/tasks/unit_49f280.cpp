@@ -3,5 +3,22 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 
+// the wander-cop ctor is inlined in the original (out of line here: it is in unit_465600.cpp)
+// 0x49f280
+CTaskComplexBeCop::CTaskComplexBeCop(int moveState, unsigned char dir, CTask* sub)
+    : CTaskComplexWanderCop(moveState, dir) {
+    field_28 = sub;
+}
+
+// 0x49f2e0: this object's out-of-line copy of ~CTaskComplexWanderCop (header inline; ours is the
+// copy at 0x465660)
+
 // 0x49f340
 int CTaskComplexBeCop::GetTaskType() { return 1104; }
+
+// 0x49f350
+CTask* CTaskComplexBeCop::Clone() {
+    return new CTaskComplexBeCop(*(int*)pad_c, (unsigned char)pad_c[4], field_28 ? field_28->Clone() : 0);
+}
+
+// 0x49f410 target: ??_GCTaskComplexBeCop@@UAEPAXI@Z

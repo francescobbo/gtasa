@@ -2,6 +2,7 @@
 // Placeholder names wherever no evidence names them; fields by offset.
 
 #include "Placeable.h"
+#include "BaseModelInfo.h"
 #include "Rect.h"
 #include "Matrix.h"
 #include <math.h>
@@ -472,6 +473,216 @@ static inline void CollideAll_55(CPhysical* self, CEntity* e, CColPoint_55* pts,
 static inline bool InRange13to16_55c(unsigned char v) { return v >= 0xd && v <= 0x10; }
 
 // the col point loop shared by the three "not both static" cases of 0x55c9d0
+static float ContactMass_55b(CPhysical* body, const CVector& offset, void* contact, float scale) {
+    CVector cross;
+    CrossProduct_5b3220(&cross, &offset, CpNormal_559(contact));
+    return (float)(1.0 / (cross.MagnitudeSqrInline() / (scale * body->field_90)
+                       + 1.0 / (body->field_8c * scale)));
+}
+
+static void ContactSound_55b(CPhysical* first, CPhysical* second, void* contact, bool reverse, float speed) {
+    unsigned char* surface = static_cast<unsigned char*>(contact);
+    gObj_93c998.Func_512fb0(first, second, surface[reverse ? 0x23 : 0x20], surface[reverse ? 0x20 : 0x23],
+                           contact, CpNormal_559(contact), speed, 1.0f, false, false);
+}
+
+static void ScaleVehicleContact_55b(CPhysical* body, CVector& force, CVector& offset,
+                                   float normalZ, double threshold) {
+    if ((body->m_typeStatus & 7) == 2 && !(body->m_flags & 0x1000)) {
+        if (normalZ < threshold)
+            force.z *= 0.3f;
+        if (!body->m_status)
+            offset = 0.8f * offset;
+        if (g_c100ba)
+            body->Func_554180(-0.3f * force, offset);
+    }
+}
+
+// 0x55b230
+bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) {
+    CPhysical* other = static_cast<CPhysical*>(entity);
+    unsigned char* surfaces = static_cast<unsigned char*>(contact);
+    bool linearA = (field_40 & 0x10) != 0;
+    bool linearB = (other->field_40 & 0x10) != 0;
+    bool fixedB = (other->field_40 & 4) && !(other->field_40 & 8);
+    float factorA = (field_40 & 1) ? 2.0f : 1.0f;
+    float factorB = (other->field_40 & 1) ? 2.0f : 1.0f;
+    bool onA = false, onB = false;
+    if (linearB && !(field_40 & 0x60)) {
+        factorA = 10.0f;
+        onA = reinterpret_cast<CPed*>(other)->field_568 == (int)this;
+    }
+    if (linearA && !(other->field_40 & 0x60)) {
+        factorB = 10.0f;
+        if ((m_typeStatus & 7) == 3) {
+            CPed* ped = reinterpret_cast<CPed*>(this);
+            onB = ped->field_568 == (int)other;
+            if (ped->Func_5fb9a0() && (other->m_typeStatus & 7) == 2 &&
+                (other->m_status == 4 || other->m_status == 5 || (m_flags & 0x1000))) {
+                double excess = other->field_8c - 2000.0;
+                factorB = (float)(1.0 / ((excess > 0.0 ? excess : 0.0) * (double)0.0002f + 1.0));
+            }
+        }
+    }
+    if (fixedB)
+        onB = false;
+
+    CVector offsetA = *static_cast<CVector*>(contact) - m_matrix->pos;
+    CVector centreA = {0.0f, 0.0f, 0.0f}, centreB = centreA;
+    if (!(field_40 & 0x40))
+        Func_5b3260(&centreA, m_matrix, reinterpret_cast<CVector*>(&field_a4));
+    if (!(other->field_40 & 0x40))
+        Func_5b3260(&centreB, other->m_matrix, reinterpret_cast<CVector*>(&other->field_a4));
+    if ((other->m_flags & 0x40004) && !fixedB) {
+        if (linearA)
+            return Func_5547c0(other, contact, a);
+        CVector speed = *Func_553ca0(&speed, offsetA);
+        float normalSpeed = DotN_559(speed, contact);
+        if (normalSpeed < 0.0f) {
+            if ((other->m_typeStatus & 7) == 4) {
+                float mass = ContactMass_55b(this, offsetA - centreA, contact, 1.0f);
+                *a = (m_flags & 0x1000) ? -normalSpeed * mass : -(1.0f + field_9c) * normalSpeed * mass;
+                *b = *a;
+                if (reinterpret_cast<char*>(other)[0x144] && *a > 20.0f) {
+                    reinterpret_cast<CObject*>(other)->Func_5b7ee0(*a, contact, CpNormal_559(contact), this, 0x37);
+                    if (!(other->m_flags & 1)) {
+                        if (!(field_40 & 4))
+                            Func_553b20(Scale_559(contact, *a * 0.2f), offsetA, true);
+                        ContactSound_55b(this, other, contact, false, 0.2f * *a / mass);
+                        return false;
+                    }
+                }
+                char* info = *reinterpret_cast<char**>(reinterpret_cast<char*>(other) + 0x160);
+                if ((*a <= *reinterpret_cast<float*>(info + 0x14) && !(m_flags & 0x10)) ||
+                    (other->field_40 & 4)) {
+                    if (Func_46f6c0(other))
+                        Func_738a10(other, *a);
+                    CVector force = Scale_559(contact, *a);
+                    bool vehicle = (m_typeStatus & 7) == 2;
+                    if (vehicle && CpNormal_559(contact)->z < 0.7f)
+                        force.z *= 0.3f;
+                    if (!(field_40 & 4))
+                        Func_553b20(force, offsetA, !(vehicle && g_c100ba));
+                    ContactSound_55b(this, other, contact, false, *a / mass);
+                    return true;
+                }
+                if (Func_46f6c0(other))
+                    Func_739910(other, *a, *reinterpret_cast<CVector*>(m_moveSpeed),
+                                 *static_cast<CVector*>(contact), 0);
+                else if (!(other->field_40 & 4))
+                    other->Vfunc4(0);
+                unsigned model = other->m_modelIndex;
+                unsigned& objFlags = *reinterpret_cast<unsigned*>(reinterpret_cast<char*>(other) + 0x140);
+                if (model == gModel_93fe1c && !(objFlags & 0x40)) {
+                    gObj_b125e0.Func_4a7570(other->GetPosition());
+                    objFlags |= 0x40;
+                } else if ((model == gModel_93fdd0 || model == gModel_93fdd4) && !(objFlags & 0x40)) {
+                    int count = rand() % 100;
+                    Func_45d0c0(*other->GetPosition(), count);
+                    objFlags |= 0x40;
+                } else if (!reinterpret_cast<CBaseModelInfo*>(gModelInfos_55[model])->Vfunc1()) {
+                    objFlags |= 0x40;
+                }
+            } else if (!(other->field_40 & 4)) {
+                other->Vfunc4(0);
+                StatHit_559();
+            }
+        }
+        if (other->m_flags & 0x40004)
+            return false;
+        if (!(other->field_40 & 4))
+            other->AddToMovingList();
+    }
+
+    CVector speedA = linearA ? *reinterpret_cast<CVector*>(m_moveSpeed)
+                            : SpeedAt_559(this, offsetA, surfaces[0x20]);
+    float uA = DotN_559(speedA, contact);
+    float restitution = (float)((field_9c + other->field_9c) * 0.5);
+    if (linearA && linearB) {
+        float uB = DotN_559(*reinterpret_cast<CVector*>(other->m_moveSpeed), contact);
+        bool both = reinterpret_cast<CPed*>(this)->m_pedState == 0xb;
+        float massA = field_8c, massB = other->field_8c;
+        float shared = both ? (uA * (massA + massA) + massB * uB) / (massB + massA + massA)
+                            : (uB < 0.0f ? uB : 0.0f);
+        if (!(uA - shared < 0.0f))
+            return false;
+        float vA = (m_flags & 0x1000) ? shared : shared - restitution * (uA - shared);
+        *a = (vA - uA) * massA;
+        if (!(field_40 & 4))
+            Func_5539e0(Scale_559(contact, *a));
+        ContactSound_55b(this, other, contact, false, *a / massA);
+        if (both && uB - shared < 0.0f) {
+            float vB = (other->m_flags & 0x1000) ? shared : shared - restitution * (uB - shared);
+            *b = -((vB - uB) * massB);
+            if (!(other->field_40 & 4))
+                other->Func_5539e0(Scale_559(contact, -*b));
+            ContactSound_55b(other, this, contact, true, *b / massB);
+        }
+        return true;
+    }
+
+    CVector offsetB = *static_cast<CVector*>(contact) - other->m_matrix->pos;
+    CVector speedB = linearB ? *reinterpret_cast<CVector*>(other->m_moveSpeed)
+                            : SpeedAt_559(other, offsetB, surfaces[0x23]);
+    float uB = DotN_559(speedB, contact);
+    float massA = linearA ? field_8c * factorA : ContactMass_55b(this, offsetA - centreA, contact, factorA);
+    float massB = linearB ? other->field_8c * factorB : ContactMass_55b(other, offsetB - centreB, contact, factorB);
+    float shared = linearA && fixedB ? uB : (uA * massA + uB * massB) / (massA + massB);
+    if (!(uA - shared < 0.0f))
+        return false;
+    float vA = (m_flags & 0x1000) ? shared : shared - restitution * (uA - shared);
+    float vB = (other->m_flags & 0x1000) ? shared : shared - restitution * (uB - shared);
+    *a = (vA - uA) * massA;
+    *b = -((vB - uB) * massB);
+    CVector forceA = Scale_559(contact, *a / factorA);
+    CVector forceB = Scale_559(contact, -*b / factorB);
+    if (linearA) {
+        if (!(field_40 & 4)) {
+            if (forceA.z < 0.0f) forceA.z = 0.0f;
+            if (onB) {
+                forceA.x *= 2.0f;
+                forceA.y *= 2.0f;
+            }
+            Func_5539e0(forceA);
+        }
+        if (!(other->field_40 & 4) && !onB)
+            other->Func_553b20(forceB, offsetB, true);
+    } else if (linearB) {
+        if (!(field_40 & 4) && !onA) {
+            if (forceA.z < 0.0f) forceA.z = 0.0f;
+            Func_553b20(forceA, offsetA, true);
+        }
+        if (!(other->field_40 & 4)) {
+            if (forceB.z < 0.0f) {
+                forceB.z = 0.0f;
+                if (fabs(uA) < 0.01) {
+                    forceB.x *= 0.5f;
+                    forceB.y *= 0.5f;
+                }
+            }
+            if (onA) {
+                forceB.x *= 2.0f;
+                forceB.y *= 2.0f;
+            }
+            other->Func_5539e0(forceB);
+        }
+    } else {
+        float normalZ = CpNormal_559(contact)->z;
+        ScaleVehicleContact_55b(this, forceA, offsetA, normalZ, (double)0.7f);
+        ScaleVehicleContact_55b(other, forceB, offsetB, -normalZ, (double)0.7f);
+        if (!(field_40 & 4))
+            Func_553b20(forceA, offsetA, true);
+        if (!(other->field_40 & 4)) {
+            if (other->m_flags & 0x20)
+                other->Func_5593d0();
+            other->Func_553b20(forceB, offsetB, true);
+        }
+    }
+    ContactSound_55b(this, other, contact, false, *a / massA);
+    ContactSound_55b(other, this, contact, true, *b / massB);
+    return true;
+}
+
 static inline void CollideMoving_55c(CPhysical* self, CEntity* e, char* cp, int n, char ignoreE, bool test24,
                                      float* a, float* b, float* maxA, float* maxB, int* count) {
     for (int i = 0; i < n; i++, cp += 0x2c) {

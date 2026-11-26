@@ -13,7 +13,7 @@ CVector* CrossProduct_553(CVector* out, const CVector* a, const CVector* b); // 
 // 0x5531f0
 CPhysical::CPhysical() {
     field_b0 = 0;
-    AllocateMatrix();
+    AllocateStaticMatrix();
     m_matrix->SetUnity();
     field_8c = 1.0f;
     field_b4 = 0;
@@ -529,6 +529,154 @@ void CPhysical::Func_5543a0(CEntity* e) {
     }
 }
 
+struct CAudioCollisions_556 {
+    void Func_512fb0(CEntity* a, CEntity* b, unsigned char surfA, unsigned char surfB, void* colPoint,
+                     CVector* normal, float impulse, float volume, bool x, bool y); // 0x512fb0
+};
+extern CAudioCollisions_556 gAudio_93c998_556; // 0x93c998
+// 1 / (|(r - centre of mass) x dir|^2 / turn mass + 1 / mass): the mass felt at r along dir
+static float EffMass_556(CPhysical* p, const CVector& r, CVector* dir, bool origin40 = false, bool roundSquares = false) {
+    CVector tmp;
+    CVector com = *Func_5b3260_553(&tmp, p->m_matrix, (CVector*)&p->field_a4);
+    if (origin40 && (p->field_40 & 0x40))
+        com.x = com.y = com.z = 0.0f;
+    CVector rc = { r.x - com.x, r.y - com.y, r.z - com.z };
+    CVector c;
+    CrossProduct_553(&c, &rc, dir);
+    if (roundSquares) {
+        volatile float square = c.y * c.y + c.x * c.x + c.z * c.z;
+        return 1.0f / (square / p->field_90 + 1.0f / p->field_8c);
+    }
+    return 1.0f / ((c.y * c.y + c.x * c.x + c.z * c.z) / p->field_90 + 1.0f / p->field_8c);
+}
+extern char gSuppressVehicleTurnImpulse_554; // 0xc100ba
+extern float gSoftContactMaximumDepth_554; // 0x940034
+extern float gSoftContactDepthScale_554; // 0x940038
+extern float gSoftContactDamping_554; // 0x94003c
+extern float gSoftContactUpwardDamping_554; // 0x940040
+extern float gSoftContactWheelDamping_554; // 0x940044
+
+// 0x5544e0
+bool CPhysical::Func_5544e0(CEntity* other, void* colPoint, float* impulse) {
+    unsigned char* cp = (unsigned char*)colPoint;
+    CVector* normal = (CVector*)(cp + 0x10);
+    float mass;
+    if (field_40 & 0x10) {
+        float velocity = m_moveSpeed[1] * normal->y + m_moveSpeed[0] * normal->x
+            + m_moveSpeed[2] * normal->z;
+        if (!(velocity < 0.0f))
+            return false;
+        *impulse = -velocity * field_8c;
+        CVector force = { *impulse * normal->x, *impulse * normal->y, *impulse * normal->z };
+        Func_5539e0(force);
+        mass = field_8c;
+    } else {
+        CVector point = *(CVector*)cp;
+        CVector r = { point.x - m_matrix->pos.x, point.y - m_matrix->pos.y,
+                      point.z - m_matrix->pos.z };
+        CVector speed;
+        Func_553ca0(&speed, r);
+        CVector direction = *normal;
+        float velocity = speed.y * direction.y + speed.x * direction.x + speed.z * direction.z;
+        if (!(velocity < 0.0f))
+            return false;
+        mass = EffMass_556(this, r, &direction, false, true);
+        *impulse = -((field_9c + 1.0f) * velocity * mass);
+        CVector force = { *impulse * direction.x, *impulse * direction.y,
+                          *impulse * direction.z };
+        const bool vehicle = m_type == 2;
+        if (vehicle && direction.z < 0.7f)
+            force.z = (float)(force.z * 0.3);
+        if (!(field_40 & 4))
+            Func_553b20(force, r, !vehicle || !gSuppressVehicleTurnImpulse_554);
+    }
+    gAudio_93c998_556.Func_512fb0(this, other, cp[0x20], cp[0x23], cp, normal,
+                                  *impulse / mass, 1.0f, false, false);
+    return true;
+}
+
+// 0x5547c0
+bool CPhysical::Func_5547c0(CEntity* other, void* colPoint, float* impulse) {
+    if (field_40 & 0x10)
+        Func_5544e0(other, colPoint, impulse);
+
+    unsigned char* cp = (unsigned char*)colPoint;
+    CVector point = *(CVector*)cp;
+    CVector r = { point.x - m_matrix->pos.x, point.y - m_matrix->pos.y,
+                  point.z - m_matrix->pos.z };
+    CVector speed;
+    Func_553ca0(&speed, r);
+    CVector normal = *(CVector*)(cp + 0x10);
+    float damping = gSoftContactDamping_554;
+    if (m_type == 2 && *(int*)((char*)this + 0x594) == 1) {
+        const CVector& up = m_matrix->at;
+        float upward = normal.y * up.y + normal.x * up.x + normal.z * up.z;
+        if (upward < -0.8999999761581421)
+            return false;
+        if (upward < 0.0f) {
+            normal.x -= upward * up.x;
+            normal.y -= upward * up.y;
+            normal.z -= upward * up.z;
+            normal.Normalise();
+        } else if (upward > 0.5f) {
+            damping = gSoftContactUpwardDamping_554;
+        }
+    }
+
+    float velocity = speed.y * normal.y + speed.x * normal.x + speed.z * normal.z;
+    float mass = EffMass_556(this, r, &normal, true, true);
+    float depth = *(float*)(cp + 0x28);
+    if (m_type == 2 && *(int*)((char*)this + 0x594) == 0 && cp[0x21] >= 13 && cp[0x21] <= 16) {
+        *impulse = (float)(depth * gSoftContactDepthScale_554 * mass
+                            * 0.00800000037997961 * g_c0fd50);
+        if (velocity < 0.0f)
+            *impulse -= velocity * gSoftContactWheelDamping_554 * mass;
+        const CVector& right = m_matrix->right;
+        float side = (float)((normal.y * right.y + normal.x * right.x + normal.z * right.z)
+                              * 0.8999999761581421);
+        normal.x -= side * right.x;
+        normal.y -= side * right.y;
+        normal.z -= side * right.z;
+    } else {
+        if (depth > gSoftContactMaximumDepth_554)
+            depth = gSoftContactMaximumDepth_554;
+        *impulse = (float)(depth * gSoftContactDepthScale_554 * mass
+                            * 0.00800000037997961 * g_c0fd50);
+        if (!(velocity < 0.0f)) {
+            *impulse = 0.0f;
+            return false;
+        }
+        *impulse -= velocity * damping * mass;
+    }
+
+    float strength = *impulse;
+    if (!(strength < 0.0f || strength > 0.0f))
+        return false;
+    CVector force = { strength * normal.x, strength * normal.y, strength * normal.z };
+    Func_553b20(force, r, true);
+    if (*impulse < 0.0f)
+        *impulse = -*impulse;
+    return true;
+}
+
+// 0x554ba0
+bool CPhysical::Func_554ba0(float strength, CVector* dir, CVector* point, float frac,
+                           float bias, float* force) {
+    frac = 1.0f - frac;
+    if (frac > 0.0f) {
+        float step = 3.0f;
+        if (g_c0fd50 < step)
+            step = g_c0fd50;
+        float mass = (float)(field_8c * 0.00800000037997961);
+        float impulse = (mass + mass) * strength * frac * step * bias;
+        *force = impulse;
+        impulse = -impulse;
+        CVector spring = {impulse * dir->x, dir->y * impulse, impulse * dir->z};
+        Func_553b20(spring, *point, true);
+    }
+    return true;
+}
+
 extern float g_940048_554; // 0x940048 damping factor limit
 extern float g_94004c_554; // 0x94004c
 // a spring at point along dir (flipped to oppose normal): compression 1 - frac; force
@@ -744,23 +892,7 @@ void CPhysical::Func_555b90() {
     field_50[2] *= 0.99f;
 }
 
-struct CAudioCollisions_556 {
-    void Func_512fb0(CEntity* a, CEntity* b, unsigned char surfA, unsigned char surfB, void* colPoint,
-                     CVector* normal, float impulse, float volume, bool x, bool y); // 0x512fb0
-};
-extern CAudioCollisions_556 gAudio_93c998_556; // 0x93c998
 CVector* DivVec_556(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
-// 1 / (|(r - centre of mass) x dir|^2 / turn mass + 1 / mass): the mass felt at r along dir
-static float EffMass_556(CPhysical* p, const CVector& r, CVector* dir, bool origin40 = false) {
-    CVector tmp;
-    CVector com = *Func_5b3260_553(&tmp, p->m_matrix, (CVector*)&p->field_a4);
-    if (origin40 && (p->field_40 & 0x40))
-        com.x = com.y = com.z = 0.0f;
-    CVector rc = { r.x - com.x, r.y - com.y, r.z - com.z };
-    CVector c;
-    CrossProduct_553(&c, &rc, dir);
-    return 1.0f / ((c.y * c.y + c.x * c.x + c.z * c.z) / p->field_90 + 1.0f / p->field_8c);
-}
 // a collision with other at cp (point +0, normal +0x10, surfaces +0x20 / +0x23) against a body
 // that doesn't move: the impulse (elastic, or the slow-contact damping of objects / some
 // vehicles) into impulse; its speed changes go to moveOut / turnOut (flags 0xe0: applied at once,
@@ -1438,6 +1570,24 @@ void CPhysical::Func_559450() {
             }
         }
     }
+}
+
+// 0x5593d0
+void CPhysical::Func_5593d0() {
+    m_moveSpeed[0] = -m_moveSpeed[0];
+    m_moveSpeed[1] = -m_moveSpeed[1];
+    m_moveSpeed[2] = -m_moveSpeed[2];
+    field_50[0] = -field_50[0];
+    field_50[1] = -field_50[1];
+    field_50[2] = -field_50[2];
+    Func_558b70();
+    m_moveSpeed[0] = -m_moveSpeed[0];
+    m_moveSpeed[1] = -m_moveSpeed[1];
+    m_moveSpeed[2] = -m_moveSpeed[2];
+    field_50[0] = -field_50[0];
+    field_50[1] = -field_50[1];
+    field_50[2] = -field_50[2];
+    m_flags &= ~0x20u;
 }
 
 // 0x559670

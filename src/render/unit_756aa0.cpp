@@ -12,6 +12,15 @@
 #include <math.h>
 #include "Rgba_72f340.h"
 #include "Unk_70a21d.h"
+extern float g_d0bad4; // 0xd0bad4
+extern float g_d0bad8; // 0xd0bad8
+extern float g_d0baf0; // 0xd0baf0
+extern float g_d0baf4; // 0xd0baf4
+extern float g_d0bb0c; // 0xd0bb0c
+extern float g_d0bb10; // 0xd0bb10
+extern float g_d0bb28; // 0xd0bb28
+extern float g_d0bb2c; // 0xd0bb2c
+void Func_828060(int); // 0x828060
 
 // Unit 0x756aa0-0x7587d0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): 2d sprites
 // (rects, quads, bar chart).
@@ -33,12 +42,26 @@ extern unsigned short gQuadIdx_ced2a8[];   // 0xced2a8
 int Func_761d10(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
 // ---- 2D sprites: one RwIm2DVertex quad at 0xd0bac0 (x, y, z, rhw, colour, u, v; 0x1c bytes).
-extern CIm2DVertex gSpriteVerts[4]; // 0xd0bac0
+extern CIm2DVertex gSpriteVerts[8]; // 0xd0bac0
 extern float gSpriteNearZ;          // 0xd0bab8
 extern float gSpriteRecipZ;         // 0xd0babc
 extern int   gField_d0bab0;         // 0xd0bab0
 extern int   gField_d0bab4;         // 0xd0bab4
 extern void* gp_ca3da8;             // 0xca3da8: main camera
+
+class CUnk_756aa0 { // placeholder: class unknown (row 0x756aa0)
+public:
+    void Func_757d70();
+    int field_0; // +0x0
+};
+
+class CUnk_756aa0_2 { // placeholder: class unknown (row 0x756aa0)
+public:
+    void Func_758680(CUnk_756aa0_2* p0, CUnk_756aa0_2* p1);
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+};
 
 // Per-frame values: screen z and 1 / near plane of the main camera.
 // 0x756aa0
@@ -53,6 +76,34 @@ void Sprite2dInitPerFrame() {
 struct CRGBA_72f340;
 static unsigned PackColor(const unsigned char* c) { return (c[3] << 24) | (c[0] << 16) | (c[1] << 8) | c[2]; }
 static const float kTexelBias = 0.0009765625f; // 1/1024
+
+// 0x757010
+void SetTexturedSpriteVertices_757010(int count, const float* positions, const float* uv, CRGBA_72f340 color) {
+    float z = (float)(gSpriteNearZ + (double)0.0001f);
+    unsigned packed = PackColor((const unsigned char*)&color);
+    for (int i = 0; i < count; ++i) {
+        CIm2DVertex& vertex = gSpriteVerts[i];
+        vertex.x = positions[2 * i];
+        vertex.y = positions[2 * i + 1];
+        vertex.z = z;
+        vertex.rhw = gSpriteRecipZ;
+        vertex.color = packed;
+        vertex.u = uv[2 * i];
+        vertex.v = uv[2 * i + 1];
+    }
+}
+
+// 0x757430
+void SetSpriteMaskVertices_757430(int count, const float* positions, float z) {
+    for (int i = 0; i < count; ++i) {
+        CIm2DVertex& vertex = gSpriteVerts[i];
+        vertex.x = positions[2 * i];
+        vertex.y = positions[2 * i + 1];
+        vertex.z = z;
+        vertex.rhw = gSpriteRecipZ;
+        vertex.color = 0;
+    }
+}
 
 // draws the queued glyph quads
 // 0x756b20 target: ?FlushSpriteBuffer_756b20@@YAXXZ
@@ -134,6 +185,26 @@ void Func_757730(float* rc, void* c0, void* c1, void* c2, void* c3) {
 }
 
 // queues a textured quad (two triangles) for 0x756b20
+// 0x757ce0
+void Func_757ce0(float a0, float a1) {
+    g_d0bad4 = g_d0bad4 + 1.0f / (a0 * 2.0);
+    g_d0bad8 = g_d0bad8 + 1.0f / (2.0 * a1);
+    g_d0baf0 = g_d0baf0 + 1.0f / (a0 * 2.0);
+    g_d0baf4 = g_d0baf4 + 1.0f / (2.0 * a1);
+    g_d0bb0c = g_d0bb0c + 1.0f / (a0 * 2.0);
+    g_d0bb10 = g_d0bb10 + 1.0f / (2.0 * a1);
+    g_d0bb28 = 1.0f / (a0 * 2.0) + g_d0bb28;
+    g_d0bb2c = 1.0f / (2.0 * a1) + g_d0bb2c;
+}
+
+// 0x757d70
+void CUnk_756aa0::Func_757d70() {
+    if (field_0) {
+        Func_828060(field_0);
+        field_0 = 0;
+    }
+}
+
 // 0x757d90
 void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
                           float u2, float v2, float u3, float v3) {
@@ -164,6 +235,20 @@ void CSprite_757ee0::Func_757ee0(const CRect& rc, const CRGBA_72f340& c) {
 void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                             const CRGBA_72f340& c1, const CRGBA_72f340& c2, const CRGBA_72f340& c3,
                             const CRGBA_72f340& c4); // 0x756d00
+
+// 0x756d00
+void SetQuadVertices_756d00(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+                            const CRGBA_72f340& c1, const CRGBA_72f340& c2, const CRGBA_72f340& c3,
+                            const CRGBA_72f340& c4) {
+    CIm2DVertex vertices[4] = {
+        {x3, y3, gSpriteNearZ, gSpriteRecipZ, PackColor((const unsigned char*)&c3), 0.0f, 0.0f},
+        {x4, y4, gSpriteNearZ, gSpriteRecipZ, PackColor((const unsigned char*)&c4), 1.0f, 0.0f},
+        {x2, y2, gSpriteNearZ, gSpriteRecipZ, PackColor((const unsigned char*)&c2), 1.0f, 1.0f},
+        {x1, y1, gSpriteNearZ, gSpriteRecipZ, PackColor((const unsigned char*)&c1), 0.0f, 1.0f},
+    };
+    memcpy(gSpriteVerts, vertices, sizeof vertices);
+}
+
 // textured quad from four corners
 // 0x7580c0
 void CSprite_757ee0::Func_7580c0(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
@@ -244,6 +329,13 @@ struct CFxQuality_758 { int GetQuality(); }; // 0x4a4ff0
 extern CFxQuality_758 gFxQuality_b125e0;    // 0xb125e0
 extern char* gRwCamera_ca3da8_758;           // 0xca3da8
 // effects quality above 0 and a raster of at least 32 bits depth
+// 0x758680
+void CUnk_756aa0_2::Func_758680(CUnk_756aa0_2* p0, CUnk_756aa0_2* p1) {
+    field_0 = p0->field_4 * p1->field_8 - p0->field_8 * p1->field_4;
+    field_4 = p0->field_8 * p1->field_0 - p0->field_0 * p1->field_8;
+    field_8 = p0->field_0 * p1->field_4 - p1->field_0 * p0->field_4;
+}
+
 // 0x7587a0
 bool Func_7587a0() {
     if (gFxQuality_b125e0.GetQuality() < 1 || *(int*)(*(char**)(gRwCamera_ca3da8_758 + 0x60) + 0x14) < 0x20)

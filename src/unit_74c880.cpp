@@ -929,7 +929,85 @@ extern char gMarkers_ceab20[32][0xa0];    // 0xceab20: the 3D markers (matrix fi
 void Func_762b20_751();                   // 0x762b20 (directional light on)
 void SetAmbientColour_751(const float* rgba);     // 0x762c00
 void SetDirectionalColour_751(const float* rgba); // 0x762c20
-struct C3dMarker_751 { void Render(); };  // 0x74e7d0
+// a 3D marker (0xa0, 32 at 0xceab20; names ours, from what 0x751860 / 0x74e660 / 0x74e7d0 do)
+struct C3dMarker_751 {
+    CMatrix mat;             // +0x0
+    char* atomic;            // +0x48 (cloned from the type's clump)
+    void* material;          // +0x4c its first material
+    unsigned short type;     // +0x50 0x101 = free
+    bool placed;             // +0x52 placed this frame
+    char pad_53;
+    int id;                  // +0x54
+    unsigned char r, g, b, a; // +0x58
+    unsigned short pulse;    // +0x5c
+    short rotRate;           // +0x5e degrees per time step
+    unsigned startTime;      // +0x60
+    float pulseFrac;         // +0x64
+    float stdSize;           // +0x68
+    float size;              // +0x6c
+    float brightness;        // +0x70
+    float dist;              // +0x74 2D distance from the player (x 0.25 for type 2)
+    CVector normal;          // +0x78
+    short groundX, groundY;  // +0x84 (short) x / y of the last ground z fix (30000 = none)
+    char pad_88[4];
+    float roofZ;             // +0x8c z of what's within 1.5 below the position, or 65535
+    CVector roofTestPos;     // +0x90
+    unsigned roofTestTime;   // +0x9c
+    void Render(); // 0x74e7d0
+    bool Init(int id, unsigned short type, float size, unsigned char r, unsigned char g, unsigned char b,
+              unsigned char a, unsigned short pulse, float pulseFrac, short rotRate); // 0x74e660
+    void FixGroundZ(float px, float py, float pz, float size); // 0x751420
+};
+typedef char C3dMarker_751_size_check[sizeof(C3dMarker_751) == 0xa0 ? 1 : -1];
+extern void* gMarkerClumps_ce94c0[];       // 0xce94c0 (the clump per type; 0xce94c4 = type 2's)
+
+void* RpAtomicClone_751(void* a);          // 0x77e650
+void* RwFrameCreate_751();                 // 0x824c20
+void* RpAtomicSetFrame_751(void* a, void* f); // 0x780710
+void  SetAtomicRenderCB_751(void* a, void* cb); // 0x766fb0
+// RpClumpForAllAtomics callback: the atomic into *data; returns it (so all of them, the last one wins)
+// 0x74e650
+void* GetAtomic_74e650(void* atomic, void* data) {
+    *(void**)data = atomic;
+    return atomic;
+}
+// a copy of the type's atomic on its own frame, with the marker's colour, size and pulse
+// 0x74e660
+bool C3dMarker_751::Init(int id, unsigned short type, float size, unsigned char r, unsigned char g,
+                         unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rotRate) {
+    this->id = id;
+    mat.SetUnity();
+    void* src = 0;
+    if (type == 2)
+        RpClumpForAllAtomics_74f(gMarkerCylinder_ce94c4, GetAtomic_74e650, &src);
+    else if (type == 3)
+        RpClumpForAllAtomics_74f(gMarkerClumps_ce94c0[0], GetAtomic_74e650, &src);
+    else
+        RpClumpForAllAtomics_74f(gMarkerClumps_ce94c0[type], GetAtomic_74e650, &src);
+    char* at = (char*)RpAtomicClone_751(src);
+    RpAtomicSetFrame_751(at, RwFrameCreate_751());
+    SetAtomicRenderCB_751(at, 0);
+    char* geo = *(char**)(at + 0x18);
+    *(unsigned*)(geo + 8) |= 0x40; // geometry flags: modulate material colour
+    atomic = at;
+    mat.Attach((float*)(*(char**)(at + 4) + 0x10), false);
+    material = **(void***)(geo + 0x20);
+    this->size = size;
+    stdSize = size;
+    this->pulseFrac = pulseFrac;
+    roofZ = 65535.0f;
+    this->r = r;
+    this->g = g;
+    this->b = b;
+    this->a = a;
+    this->pulse = pulse;
+    this->rotRate = rotRate;
+    startTime = gTimeMs_74c;
+    this->type = type;
+    roofTestPos.x = roofTestPos.y = roofTestPos.z = 0.0f;
+    roofTestTime = gTimeMs_74c;
+    return atomic != 0;
+}
 int RpAtomicDestroy_751(void* a);         // 0x77e5b0
 int RwFrameDestroy_751(void* f);          // 0x824db0
 void DirectionArrowsDraw_74d5a0();        // 0x74d5a0
@@ -964,6 +1042,198 @@ void Render3dMarkers_751780() {
         }
     }
     DirectionArrowsDraw_74d5a0();
+}
+
+bool HasCollisionLoaded_751(float* pos, int area);                       // 0x41baa0
+float GroundZ_751(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
+// unless already done at this (short) x / y: the ground z (less 0.05 size) when within 100 of
+// (px, py) and the collision there is loaded
+// 0x751420
+void C3dMarker_751::FixGroundZ(float px, float py, float pz, float size) {
+    CVector* p = (CVector*)&mat.pos;
+    if (groundX == (short)p->x && groundY == (short)mat.pos.y)
+        return;
+    float dy = py - mat.pos.y;
+    float dx = px - p->x;
+    if (dx * dx + dy * dy < 10000.0 && HasCollisionLoaded_751(&p->x, 0)) {
+        bool found;
+        float z = GroundZ_751(p->x, mat.pos.y, mat.pos.z + 1.0, &found, 0);
+        if (found)
+            mat.pos.z = z - size * 0.05000000074505806;
+        groundX = (short)p->x;
+        groundY = (short)mat.pos.y;
+    }
+}
+
+CVector* FindPlayerCentreOfWorld_751(int player); // 0x560f20
+bool GetWaterLevelNoWaves_751(float x, float y, float z, float* level, float* a, float* b); // 0x722bc0
+bool ProcessLineOfSight_751(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p,
+                            bool o, bool d, bool a11, bool a12, bool a13); // 0x584a90
+
+
+// the stdSize from size by distance (types 0, 3, 5, 6: down to 70% within 25) and the alpha (not
+// type 3: fades from 12 beyond the size down to 65% at size + 1)
+static inline void SizeAndAlpha_751(C3dMarker_751* m, unsigned short type, float dist, float size,
+                                    unsigned char a) {
+    if (type == 0 || type == 3 || type == 5 || type == 6) {
+        if (dist >= 25.0)
+            m->stdSize = size;
+        else if (dist <= 5.0f)
+            m->stdSize = size - 0.30000001192092896 * size;
+        else
+            m->stdSize = size - 0.30000001192092896 * size * (25.0 - dist) / 20.0;
+    }
+    if (type != 3) {
+        if (12.0 + size <= dist)
+            m->a = a;
+        else if (dist <= size + 1.0)
+            m->a = a * 0.6499999761581421;
+        else
+            m->a = a * (1.0 - (12.0 + size - dist) * 0.3500000238418579 / 11.0);
+    }
+}
+// places the marker `id` of `type` at pos this frame (the same one again, a free one, or for types
+// 0, 3, 5, 6 the farthest one beyond this distance); types 5 / 6 bob (pos is changed), types 0 / 5 shrink
+// under a roof; 0 for an unknown type or no marker
+// 0x751860
+C3dMarker_751* PlaceMarker_751860(int id, unsigned short type, CVector* pos, float size, unsigned char r,
+                                  unsigned char g, unsigned char b, unsigned char a, unsigned short pulse,
+                                  float pulseFrac, short rotRate, float nx, float ny, float nz, bool zCheck) {
+    CVector player = *FindPlayerCentreOfWorld_751(0);
+    C3dMarker_751* const markers = (C3dMarker_751*)gMarkers_ceab20;
+    C3dMarker_751* m = 0;
+    float dist = sqrtf((pos->x - player.x) * (pos->x - player.x) + (pos->y - player.y) * (pos->y - player.y));
+    if (type == 2)
+        dist *= 0.25;
+    else if (type != 0 && type != 1 && type != 3 && type != 4 && type != 5 && type != 6)
+        return 0;
+    int i;
+    for (i = 0; i < 32; i++)
+        if (!markers[i].placed && markers[i].id == id) {
+            m = &markers[i];
+            break;
+        }
+    if (!m) {
+        for (i = 0; i < 32; i++)
+            if (markers[i].type == 0x101) {
+                m = &markers[i];
+                break;
+            }
+    }
+    if (!m) {
+        if (type != 0 && type != 3 && type != 5 && type != 6)
+            return 0;
+        for (i = 0; i < 32; i++) {
+            C3dMarker_751* c = &markers[i];
+            unsigned short t = c->type;
+            if (dist < c->dist && (t == 0 || t == 3 || t == 5 || t == 6) && (!m || m->dist < c->dist))
+                m = c;
+        }
+        if (!m)
+            return 0;
+        m->type = 0x101;
+    }
+    m->dist = dist;
+    if (m->id != id || m->type != type) {
+        if (m->id) {
+            m->id = 0;
+            m->startTime = 0;
+            *(int*)&m->type = 0x101; // type free, placed / +0x53 cleared
+            void* f = *(void**)(m->atomic + 4);
+            RpAtomicDestroy_751(m->atomic);
+            RwFrameDestroy_751(f);
+            m->atomic = 0;
+        }
+        m->groundX = 30000;
+        if (type == 5 || type == 6)
+            pos->z = sinf((float)(gMarkerPhase_ce94e4 * 3.1415927410125732 / 180.0)) * 0.30000001192092896 + pos->z;
+        m->mat.SetTranslate(pos->x, pos->y, pos->z);
+        m->Init(id, type, size, r, g, b, a, pulse, pulseFrac, rotRate);
+        if (type == 1) {
+            float wz;
+            if (GetWaterLevelNoWaves_751(m->mat.pos.x, m->mat.pos.y, m->mat.pos.z, &wz, 0, 0) && m->mat.pos.z <= wz)
+                m->mat.pos.z = wz;
+            else
+                m->FixGroundZ(player.x, player.y, player.z, size);
+        }
+        m->mat.Func_5b1e00();
+        SizeAndAlpha_751(m, type, dist, size, a);
+    } else {
+        if (type == 0 || type == 5) {
+            float radius = *(float*)(m->atomic + 0x28); // the atomic's bounding sphere radius
+            float lenSq = m->roofTestPos.x * m->roofTestPos.x + m->roofTestPos.y * m->roofTestPos.y +
+                          m->roofTestPos.z * m->roofTestPos.z;
+            if (lenSq < 0.0001 || gTimeMs_74c - m->roofTestTime >= 2000) {
+                m->roofTestTime = gTimeMs_74c;
+                if (pos->x != m->roofTestPos.x || pos->y != m->roofTestPos.y || pos->z != m->roofTestPos.z) {
+                    m->roofTestPos = *pos;
+                    CVector end = *pos;
+                    CVector start;
+                    start.x = pos->x - 0.0f;
+                    start.y = pos->y - 0.0f;
+                    start.z = (float)(pos->z - 1.5);
+                    char colPoint[0x2c];
+                    CEntity* hit;
+                    if (ProcessLineOfSight_751(&start, &end, colPoint, &hit, true, false, false, false, false,
+                                               false, false, false))
+                        m->roofZ = *(float*)(colPoint + 8); // the colpoint's z
+                    else
+                        m->roofZ = 65535.0f;
+                }
+            }
+            if (m->roofZ < 65535.0) {
+                size *= 0.5;
+                pos->z = m->roofZ - radius * 0.10000000149011612;
+            }
+        }
+        if (type == 5 || type == 6) {
+            float s = sinf((float)(gMarkerPhase_ce94e4 * 3.1415927410125732 / 180.0));
+            if (m->roofZ < 65535.0)
+                pos->z = s * 0.15000000596046448 + pos->z;
+            else
+                pos->z = s * 0.30000001192092896 + pos->z;
+        }
+        SizeAndAlpha_751(m, type, dist, size, a);
+        double std = m->stdSize;
+        m->size = std - pulseFrac * std * sinf(0.0f); // sic: the pulse phase is always 0
+        if (m->rotRate) {
+            float x = m->mat.pos.x, y = m->mat.pos.y, z = m->mat.pos.z;
+            m->mat.Func_5b15d0((float)(m->rotRate * gTimeStep_74e * 3.1415927410125732 / 180.0));
+            m->mat.pos.x = x;
+            m->mat.pos.y = y;
+            if (m->groundX != (short)x || m->groundY != (short)y)
+                m->mat.pos.z = z;
+        }
+        if (type == 0 || type == 1 || type == 5 || type == 6) {
+            m->mat.pos.x = pos->x;
+            m->mat.pos.y = pos->y;
+            float z = pos->z;
+            if (m->groundX != (short)m->mat.pos.x || m->groundY != (short)m->mat.pos.y)
+                m->mat.pos.z = z;
+        }
+        if (type == 4 || type == 2) {
+            m->mat.pos.x = pos->x;
+            m->mat.pos.y = pos->y;
+            if (type == 2 && zCheck) {
+                if (m->groundX != (short)m->mat.pos.x || m->groundY != (short)m->mat.pos.y)
+                    m->mat.pos.z = pos->z;
+                m->FixGroundZ(pos->x, pos->y, pos->z, 10.0f);
+            } else {
+                m->mat.pos.z = pos->z;
+            }
+        } else if (type == 1) {
+            float wz;
+            if (GetWaterLevelNoWaves_751(m->mat.pos.x, m->mat.pos.y, m->mat.pos.z, &wz, 0, 0) && m->mat.pos.z <= wz)
+                m->mat.pos.z = wz;
+            else
+                m->FixGroundZ(player.x, player.y, player.z, size);
+        }
+    }
+    m->placed = true;
+    m->normal.x = nx;
+    m->normal.y = ny;
+    m->normal.z = nz;
+    return m;
 }
 
 struct CMatScale_74e { void Func_45db80(float s); void Func_5ba060(float x, float y, float z); }; // 0x45db80 0x5ba060 (scaling)
@@ -1246,9 +1516,14 @@ void* RwCameraEndUpdate_753(void* cam);   // 0x822990
 void Func_7612a0_753(); void Func_54e2b0_753(); void Func_7676a0_753(); // 0x7612a0 0x54e2b0 0x7676a0
 struct CList_d1421c_753 { void Func_54ec70(); }; // 0x54ec70
 extern CList_d1421c_753 gList_d1421c_753;      // 0xd1421c
-void PlaceMarker_751860(int id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g,
-                        unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot,
-                        float nx, float ny, float nz, bool zCheck); // 0x751860
+// a marker with the alpha divided by 3, rotation rate 1 and no normal
+// 0x752240
+void PlaceMarkerSet_752(int id, unsigned short type, CVector* pos, float size, unsigned char r, unsigned char g,
+                        unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac) {
+    PlaceMarker_751860(id, type, pos, size, r, g, b, (unsigned char)(int)(a / 3.0f), pulse, pulseFrac, 1, 0.0f,
+                       0.0f, 0.0f, false);
+}
+
 extern unsigned char g_94d3db_753; // 0x94d3db: marker cone alpha
 // a marker cone (type 5, or 6 without e) at pos unless within 1.6 of the camera; the alpha is the global
 // 0x94d3db and rot is unused
@@ -1491,13 +1766,14 @@ struct CSkidmarkR_74c {
     CVector pos[16];      // +0x0
     float sideX[16];      // +0xc0
     float sideY[16];      // +0x100
-    char pad_140[8];
+    void* key;            // +0x140 vehicle address plus wheel index
+    unsigned lastSample;  // +0x144
     unsigned fadeStart;   // +0x148
     unsigned fadeEnd;     // +0x14c
     int type;             // +0x150 colour 0..3
     short count;          // +0x154
     unsigned char state;  // +0x156
-    char pad_157;
+    bool updated;        // +0x157
 };
 typedef char CSkidmarkR_74c_size_check[sizeof(CSkidmarkR_74c) == 0x158 ? 1 : -1];
 extern CSkidmarkR_74c gSkidmarksR_ce6890[32];  // 0xce6890
@@ -1567,6 +1843,107 @@ void RenderSkidmarks_74c9f0() {
     (*(RS*)(gRwEngine_74c + 0x20))(0xc, 0);
     (*(RS*)(gRwEngine_74c + 0x20))(8, 1);
     (*(RS*)(gRwEngine_74c + 0x20))(6, 1);
+}
+
+extern char gSkidReplayMode_74c; // 0xabaa48
+struct CSkidmarkCamera_74c {
+    bool IsSphereVisible(const CVector* center, float radius); // 0x421f00
+};
+extern CSkidmarkCamera_74c gSkidmarkCamera_74c; // 0xbfc448
+
+// 0x74cd20
+void RegisterWheelSkidmark_718(void* key, CVector* point, float dirX, float dirY, int type, char* flags,
+                               float size) {
+    if (gSkidReplayMode_74c == 1)
+        return;
+    for (int i = 0; i < 32; ++i) {
+        CSkidmarkR_74c& mark = gSkidmarksR_ce6890[i];
+        if (mark.state != 1 || mark.key != key)
+            continue;
+        unsigned now = gTimeMs_74c;
+        if ((mark.type == 3) != (unsigned char)*flags) {
+            mark.state = 2;
+            mark.fadeStart = now + 10000;
+            mark.fadeEnd = now + 20000;
+            return;
+        }
+        mark.updated = true;
+        if (now - mark.lastSample <= 100) {
+            mark.pos[mark.count] = *point;
+            return;
+        }
+        mark.lastSample = now;
+        if (mark.count >= 15) {
+            mark.state = 2;
+            mark.fadeStart = now + 10000;
+            mark.fadeEnd = now + 20000;
+            *flags = 0;
+            return;
+        }
+        int index = ++mark.count;
+        mark.pos[index] = *point;
+        float sideX = mark.pos[index].y - mark.pos[index - 1].y;
+        float sideY = mark.pos[index - 1].x - mark.pos[index].x;
+        float sideLength = sqrtf(sideX * sideX + sideY * sideY);
+        if (sideLength > 0.0f) {
+            sideX /= sideLength;
+            sideY /= sideLength;
+        } else {
+            sideX = 1.0f;
+        }
+        float directionLength = sqrtf(dirX * dirX + dirY * dirY);
+        if (directionLength > 0.0f) {
+            dirX /= directionLength;
+            dirY /= directionLength;
+        } else {
+            dirX = 1.0f;
+        }
+        float width = (float)(fabsf(sideY * dirY + sideX * dirX) + 1.0);
+        mark.sideX[index] = (float)(size * sideX * width * 0.5);
+        mark.sideY[index] = (float)(0.5 * sideY * width * size);
+        if (index == 1) {
+            mark.sideX[0] = mark.sideX[1];
+            mark.sideY[0] = mark.sideY[1];
+        }
+        if (index >= 9)
+            *flags = 0;
+        return;
+    }
+
+    int slot = 0;
+    while (slot < 32 && gSkidmarksR_ce6890[slot].state)
+        ++slot;
+    if (slot == 32) {
+        // Reclaim the oldest off-screen mark that was not just continued.
+        unsigned oldest = ~0u;
+        for (int i = 0; i < 32; ++i) {
+            CSkidmarkR_74c& mark = gSkidmarksR_ce6890[i];
+            if (mark.updated || mark.lastSample >= oldest)
+                continue;
+            CVector center = 0.5f * (mark.pos[0] + mark.pos[mark.count]);
+            CVector delta = mark.pos[0] - center;
+            float radius = sqrtf(delta.MagnitudeSqrInline());
+            if (!gSkidmarkCamera_74c.IsSphereVisible(&center, radius)) {
+                oldest = mark.lastSample;
+                slot = i;
+            }
+        }
+        if (slot == 32) {
+            *flags = 0;
+            return;
+        }
+    }
+
+    CSkidmarkR_74c& mark = gSkidmarksR_ce6890[slot];
+    mark.key = key;
+    mark.state = 1;
+    mark.pos[0] = *point;
+    mark.sideX[0] = 0.0f;
+    mark.sideY[0] = 0.0f;
+    mark.count = 0;
+    mark.updated = true;
+    mark.lastSample = gTimeMs_74c - 1000;
+    mark.type = *flags ? 3 : type;
 }
 
 

@@ -21,7 +21,13 @@ public:
 class CUnk_6cb669_2 { // placeholder: class unknown (row 0x6cb669)
 public:
     int Func_6cde20(int a0);
-    char pad_0[0x10];
+    void Func_6ccee0();
+    void Func_6cd000();
+    void Func_6cd970();
+    void Func_6cd9a0();
+    int field_0; // +0x0
+    int field_4; // +0x4
+    char pad_8[0x8];
     int field_10; // +0x10
 };
 
@@ -104,6 +110,42 @@ public:
     bool Func_591590(); // 0x591590
 };
 extern CClass_c33938 gObj_c33938; // 0xc33938
+
+// 0x6ccee0
+void CUnk_6cb669_2::Func_6ccee0() {
+    if (field_0) {
+        operator delete[]((void*)field_0);
+        field_0 = 0;
+    }
+    field_4 = 0;
+}
+
+// 0x6cd000
+void CUnk_6cb669_2::Func_6cd000() {
+    if (field_0) {
+        operator delete[]((void*)field_0);
+        field_0 = 0;
+    }
+    field_4 = 0;
+}
+
+// 0x6cd970
+void CUnk_6cb669_2::Func_6cd970() {
+    if (field_0) {
+        operator delete[]((void*)field_0);
+        field_0 = 0;
+    }
+    field_4 = 0;
+}
+
+// 0x6cd9a0
+void CUnk_6cb669_2::Func_6cd9a0() {
+    if (field_0) {
+        operator delete[]((void*)field_0);
+        field_0 = 0;
+    }
+    field_4 = 0;
+}
 
 // 0x949960: the text tables.
 class CClass_949960 {
@@ -605,6 +647,27 @@ void Func_6ccbd0(char* text, unsigned duration, short flag, char addToBrief) {
     gArr_ca7340[0].field_2c = addToBrief;
     if (addToBrief)
         Func_6cb890(text, -1, -1, -1, -1, -1, -1, 0);
+}
+
+// big message: text into group style's first slot (0xca74c0), from now for time ms (numbers -1)
+// 0x6ccc90
+void Func_6ccc90(char* text, unsigned time, unsigned short style) {
+    char buf[0x320];
+    Func_6cb690(buf, text, 0x190);
+    ExpandKeyTokens(buf);
+    for (char* c = buf; *c; c++)
+        ;
+    gArr_ca74c0[style][0].field_4 = 0;
+    gArr_ca74c0[style][0].field_8 = time;
+    gArr_ca74c0[style][0].field_0 = text;
+    gArr_ca74c0[style][0].field_c = gTimeMs_6cc;
+    gArr_ca74c0[style][0].num[0] = -1;
+    gArr_ca74c0[style][0].num[1] = -1;
+    gArr_ca74c0[style][0].num[2] = -1;
+    gArr_ca74c0[style][0].num[3] = -1;
+    gArr_ca74c0[style][0].num[4] = -1;
+    gArr_ca74c0[style][0].num[5] = -1;
+    gArr_ca74c0[style][0].field_28 = 0;
 }
 
 // 0x6cce50

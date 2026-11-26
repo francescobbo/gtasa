@@ -97,7 +97,9 @@ struct CAnimHier_4d8 {
     char compressed;     // +0xb
     int blockId;         // +0xc
     float totalLength;   // +0x10
+    void* cacheLink;     // +0x14 (0x4de380)
 };
+typedef char CAnimHier_4d8_size_check[sizeof(CAnimHier_4d8) == 0x18 ? 1 : -1];
 struct CStaticAssoc_4d8 {
     CStaticAssoc_4d8();
     void Destroy();
@@ -233,6 +235,9 @@ struct CAnimBlendAssoc_4d8 {
     void* callback;
     int callbackData[2];
     CAnimBlendAssoc_4d8* Construct(CStaticAssoc_4d8& s); // 0x4d93c0
+    CAnimBlendAssoc_4d8* ConstructOnClump(void* clump, CAnimHier_4d8* h); // 0x4d92f0
+    void InitOnClump(void* clump, CAnimHier_4d8* h);
+    void ReferenceAnimBlock();
     void Init(CStaticAssoc_4d8& s);
     void SetCurrentTime(float t);
     void SyncAnimation(CAnimBlendAssoc_4d8* other);
@@ -247,6 +252,53 @@ struct CAssocGroupCopy_4d8 {
     int groupId;
     CAnimBlendAssoc_4d8* CopyAnimation(int id);
 };
+
+// 0x4d8c40
+void CAnimBlendAssoc_4d8::ReferenceAnimBlock() {
+    if (!(flags & 0x4000)) {
+        AddAnimBlockRef_4d8(hier->blockId);
+        flags |= 0x4000;
+    }
+}
+
+// 0x4d8fa0
+void CAnimBlendAssoc_4d8::InitOnClump(void* clump, CAnimHier_4d8* h) {
+    char* data = *(char**)(gPluginAnim_4d8 + (char*)clump);
+    int count = (short)*(int*)(data + 8);
+    numNodes = (short)count;
+    nodes = (CAnimBlendNode_4d8*)RwMallocAlign_4d8(((count * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
+    for (int i = 0; i < count; ++i)
+        nodes[i].Init();
+    for (int i = 0; i < numNodes; ++i)
+        nodes[i].assoc = this;
+    hier = h;
+    for (int i = 0; i < h->numSeqs; ++i) {
+        CAnimSeq_4d8* seq = &h->seqs[i];
+        char* frame = seq->flags & 0x10 ? FindFrameFromBoneId_4d8(clump, (short)seq->hash) :
+                                         FindFrameFromNameKey_4d8(clump, seq->hash);
+        if (frame && seq->numFrames > 0)
+            nodes[(frame - *(char**)(data + 0x10)) / 0x18].seq = seq;
+    }
+}
+
+// 0x4d92f0
+CAnimBlendAssoc_4d8* CAnimBlendAssoc_4d8::ConstructOnClump(void* clump, CAnimHier_4d8* h) {
+    blendAmount = 1.0f;
+    blendDelta = 0.0f;
+    groupId = -1;
+    currentTime = 0.0f;
+    timeStep = 0.0f;
+    animId = -1;
+    nodes = 0;
+    speed = 1.0f;
+    callback = 0;
+    vtbl = (void*)gVtbl_CAnimBlendAssociation_8a6280;
+    flags = 0;
+    next = 0;
+    prev = 0;
+    InitOnClump(clump, h);
+    return this;
+}
 
 // a new association for the group's anim id (0 if none); the anim is uncompressed first
 // behavioural (the original has an EH frame for the new)

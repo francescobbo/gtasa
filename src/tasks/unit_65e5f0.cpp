@@ -97,6 +97,13 @@ CTaskComplexLeaveCarAsPassengerWait::~CTaskComplexLeaveCarAsPassengerWait() {
     }
 }
 
+// 0x65ee00
+CTaskComplexEnterBoatAsDriver::CTaskComplexEnterBoatAsDriver(CReferenced* veh) {
+    field_c = veh;
+    if (veh)
+        veh->AddReference(&field_c);
+}
+
 // 0x65ee60
 int CTaskComplexEnterBoatAsDriver::GetTaskType() { return 715; }
 
@@ -107,6 +114,9 @@ CTaskComplexEnterBoatAsDriver::~CTaskComplexEnterBoatAsDriver() {
         return;
     }
 }
+
+// emitted with the vtable (outside the row)
+// 0x664e60 target: ??_GCTaskComplexEnterBoatAsDriver@@UAEPAXI@Z
 
 // 0x65eed0
 void* CTaskComplexEnterBoatAsDriver::Vfunc10(void* p) { return field_8; }
@@ -394,7 +404,10 @@ bool CTaskSimpleCarDrive::Vfunc8(void* p) {
 
 // the finish callback of the car-drive start anim (0x666e40): flag 0x20 and the anim cleared, the
 // vehicle's 0x70d1f0(1), and its driver gets the vehicle's 0x182 anim of its group
-struct CAnimGroups_660 { int Func_71e250(int id); }; // 0x71e250 (records of 0x94 at 0xcb9468)
+struct CAnimGroups_660 {
+    int Func_71e250(int id); // 0x71e250
+    char record[0x94];
+};
 extern CAnimGroups_660 gAnimGroups_cb9468_660[];     // 0xcb9468
 // 0x660030
 void Func_660030(void* assoc, void* data) {

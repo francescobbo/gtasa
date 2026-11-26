@@ -299,6 +299,21 @@ int CTaskSimplePickUpEntity::GetTaskType() { return 308; }
 // 0x6bfaf0
 int CTaskSimplePutDownEntity::GetTaskType() { return 309; }
 
+// 0x6bfc30
+CTaskComplexGoPickUpEntity::CTaskComplexGoPickUpEntity(CEntity* entity, int a)
+    : field_c(entity), field_2c(a) {
+    field_10.x = -999.0f;
+    field_10.y = 0.0f;
+    field_10.z = 0.0f;
+    field_1c.y = 0.0f;
+    field_1c.z = 0.0f;
+    field_1c.x = -999.0f;
+    if (field_c)
+        field_c->Func_568e60((void**)&field_c);
+    field_28 = 0;
+    field_30 = 0;
+}
+
 // 0x6bfcc0
 int CTaskComplexGoPickUpEntity::GetTaskType() { return 310; }
 
@@ -325,6 +340,8 @@ CTask* CTaskSimpleShakeFist::Clone() { return new CTaskSimpleShakeFist(); }
 
 // 0x6c0bf0
 CTask* CTaskComplexFacial::Clone() { return new CTaskComplexFacial(); }
+
+// 0x6c11d0 target: ??_GCTaskSimpleShakeFist@@UAEPAXI@Z
 
 // 0x6c1350
 bool CTaskSimpleFacial::Vfunc7(void* p) {
@@ -523,6 +540,8 @@ void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
 }
 
 // priority 1 / 2: the anim faded out and released, the entity dropped (0x6c16e0); else only the fade
+// 0x6c1bf0 target: ??_GCTaskComplexGoPickUpEntity@@UAEPAXI@Z
+
 // 0x6c2220
 bool CTaskSimpleHoldEntity::Vfunc6(void* ped, int prio, void* ev) {
     if (prio == 1 || prio == 2) {

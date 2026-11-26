@@ -3,7 +3,7 @@
 - body(addr): the function's instructions (objdump, functions.tsv size), whitespace-normalised
 - merge(path, decls, fields, defs, basesz): insert declarations, fields and definitions into a
   unit file that uses the generator layout (class blocks first, then `// 0x...` definitions)."""
-import os, re, subprocess, sys
+import os, re, subprocess, sys, time
 sys.path.insert(0, "tools")
 from match import EXE, annotations
 
@@ -322,6 +322,9 @@ def verify_and_merge(path, row, items, basesz=None, includes=(), what="trivial f
             if good and check(good)[0] is None: good = []
     if good and write:
         if not claim(path): return {it["addr"]: "claimed" for it in items}
+        fresh = float(os.environ.get("HARVEST_FRESH_MIN", 0))  # another session may be editing it
+        if fresh and os.path.exists(path) and time.time() - os.path.getmtime(path) < fresh * 60:
+            return {it["addr"]: "fresh" for it in items}
         tmp = build(good)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         shutil.copy(tmp, path)

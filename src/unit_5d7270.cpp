@@ -2972,12 +2972,6 @@ bool CInteriorMgr_5d7::Func_5de7d0() {
     return true;
 }
 
-// 0x5de990
-void Func_5de990(int a0) { Func_5e31d0(a0); }
-
-// 0x5de9a0
-void Func_5de9a0(int a0) { Func_5e3190(a0); }
-
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).

@@ -20,6 +20,14 @@ void* Func_765c50(void*, int, int); // 0x765c50
 extern int gPlugin_d14024; // 0xd14024
 void RwTextureDestroy_828060(void* tex); // 0x828060 (RenderWare)
 // ---- Texture dictionary stream read. RenderWare calls (library code): 0x821ae0 find chunk,
+// 0x765e60 target: ?Flush@?$ObjectPool@UPoolSlot_765e60@@@@QAEXXZ
+struct PoolSlot_765e60;
+template void ObjectPool<PoolSlot_765e60>::Flush();
+
+// 0x766190 target: ?Flush@?$ObjectPool@UPoolSlot_766190@@@@QAEXXZ
+struct PoolSlot_766190;
+template void ObjectPool<PoolSlot_766190>::Flush();
+
 // 0x8211e0 read, 0x827e40 / 0x827ee0 dictionary create / destroy, 0x827f70 for all textures,
 // 0x8281c0 add texture, engine table +0xb0 native texture read (shapes from memory, unverified).
 int   Func_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0
@@ -325,3 +333,8 @@ bool LoadTxd(int slot, const char* path) {
 extern float g_94d85c; // 0x94d85c
 // 0x89cf10 target: ??__Eg_d13c64@@YAXXZ
 float g_d13c64 = g_94d85c * 10.0; // 0xd13c64
+
+// 0x766100
+int GetTxdNumRefs_766100(int slot) {
+    return gTxdPool->GetAt(slot)->field_4;
+}

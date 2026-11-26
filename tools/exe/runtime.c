@@ -198,6 +198,28 @@ static DWORD WINAPI poller(void *unused)
     }
 }
 
+/* GTA_STATE=<hex address of the player infos, original 0xc100d0> (next.py sets it from the .map): logs
+   STATE <ms> ped=<ped> inVehicle=<0/1> vehicle=<v> pos=<x y z> every 500 ms. Ped +0x14 matrix (+0x30
+   pos, else the placement at +4), +0x46c flags (0x100 in a vehicle), +0x58c vehicle. */
+static unsigned g_state;
+static DWORD WINAPI stater(void *unused)
+{
+    char buf[160];
+    DWORD t0 = GetTickCount();
+    for (;;) {
+        unsigned ped = *(unsigned *)g_state;
+        if (ped && !IsBadReadPtr((void *)ped, 0x590)) {
+            unsigned mat = *(unsigned *)(ped + 0x14);
+            float *pos = (float *)(mat && !IsBadReadPtr((void *)mat, 0x3c) ? mat + 0x30 : ped + 4);
+            sprintf(buf, "STATE %u ped=%08x inVehicle=%d vehicle=%08x pos=%.2f %.2f %.2f\n", GetTickCount() - t0,
+                    ped, (*(unsigned *)(ped + 0x46c) & 0x100) != 0, *(unsigned *)(ped + 0x58c), pos[0], pos[1],
+                    pos[2]);
+            out(buf);
+        }
+        Sleep(500);
+    }
+}
+
 /* CRT invalid-parameter reports (_invoke_watson would start a debugger under Wine and hang) */
 static void __cdecl on_invalid_param(const wchar_t *e, const wchar_t *f, const wchar_t *file, unsigned line,
                                      uintptr_t r)
@@ -216,7 +238,8 @@ static void __cdecl on_invalid_param(const wchar_t *e, const wchar_t *f, const w
 
 /* Test-only input driver (opt-in): GTA_AUTOKEYS="wait:3000,enter,wait:500,down,enter" posts
    WM_KEYDOWN/WM_KEYUP to the game window, so the keys go through the real window procedure and
-   keyboard state, nothing is set directly. wait:N is in ms; a key is held for 100 ms. */
+   keyboard state, nothing is set directly. wait:N is in ms; a key is held for 100 ms, key*N for N ms;
+   single letters a-z are their keys. */
 static char g_keys[512];
 
 static BOOL CALLBACK find_wnd(HWND h, LPARAM p)
@@ -253,14 +276,27 @@ static DWORD WINAPI autokeys(void *unused)
     char *t, *ctx, buf[64];
     HWND w = NULL;
     for (t = strtok_s(g_keys, ",", &ctx); t; t = strtok_s(NULL, ",", &ctx)) {
-        int i;
+        int i, hold = 100;
+        UINT vk;
+        int ext;
+        char *star = strchr(t, '*');
         if (!strncmp(t, "wait:", 5)) {
             Sleep(atoi(t + 5));
             continue;
         }
+        if (star) { /* key*ms: hold the key for ms */
+            *star = 0;
+            hold = atoi(star + 1);
+        }
         for (i = 0; i < sizeof names / sizeof *names && strcmp(t, names[i].name); i++)
             ;
-        if (i == sizeof names / sizeof *names) {
+        if (i < sizeof names / sizeof *names) {
+            vk = names[i].vk;
+            ext = names[i].ext;
+        } else if (t[0] >= 'a' && t[0] <= 'z' && !t[1]) { /* a letter: its VK is the capital */
+            vk = t[0] - 'a' + 'A';
+            ext = 0;
+        } else {
             sprintf(buf, "AUTOKEYS unknown key %s\n", t);
             out(buf);
             continue;
@@ -271,12 +307,12 @@ static DWORD WINAPI autokeys(void *unused)
                 Sleep(100);
         }
         {
-            LPARAM l = 1 | (MapVirtualKeyA(names[i].vk, 0) << 16) | (names[i].ext << 24);
-            sprintf(buf, "AUTOKEYS %s\n", t);
+            LPARAM l = 1 | (MapVirtualKeyA(vk, 0) << 16) | (ext << 24);
+            sprintf(buf, "AUTOKEYS %s %d ms\n", t, hold);
             out(buf);
-            PostMessageA(w, WM_KEYDOWN, names[i].vk, l);
-            Sleep(100);
-            PostMessageA(w, WM_KEYUP, names[i].vk, l | 0xc0000000);
+            PostMessageA(w, WM_KEYDOWN, vk, l);
+            Sleep(hold);
+            PostMessageA(w, WM_KEYUP, vk, l | 0xc0000000);
         }
     }
     return 0;
@@ -430,6 +466,10 @@ static int __cdecl rt_init(void)
         g_watch = strtoul(v, NULL, 16) & ~3;
         AddVectoredExceptionHandler(1, on_watch);
         VirtualProtect((void *)(g_watch & ~0xfff), 0x1000, PAGE_READONLY, &old);
+    }
+    if (GetEnvironmentVariableA("GTA_STATE", v, sizeof v)) {
+        g_state = strtoul(v, NULL, 16);
+        CreateThread(NULL, 0, stater, NULL, 0, NULL);
     }
     if (GetEnvironmentVariableA("GTA_AUTOKEYS", g_keys, sizeof g_keys)) {
         CreateThread(NULL, 0, autokeys, NULL, 0, NULL);

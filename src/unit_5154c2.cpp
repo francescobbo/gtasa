@@ -293,6 +293,53 @@ void CUnk_5167b0::Func_5167b0() {
     D(0x94) = 0;
 }
 
+// the camera's per-model vehicle settings: 5 entries at +0xcf4 (model, three floats; filled once,
+// +0xd44) and the current one +0xd48..+0xd50 for model +0xd54
+struct CCamera_5169 {
+    void Func_516990();
+    void Func_516a80(char* veh);
+};
+// 0x516990
+void CCamera_5169::Func_516990() {
+    char* this_ = (char*)this;
+    F(0xd48) = 1.0f;
+    F(0xd4c) = 1.0f;
+    D(0xd54) = -1;
+    F(0xd50) = 0.0f;
+    if (B(0xd44))
+        return;
+    for (int i = 0; i < 5; i++) {
+        D(0xcf4 + i * 0x10) = -1;
+        F(0xcf8 + i * 0x10) = 1.0f;
+        F(0xcfc + i * 0x10) = 1.0f;
+        F(0xd00 + i * 0x10) = 0.0f;
+    }
+    D(0xcf4) = 0x1f5;
+    F(0xcf8) = 1.0f;
+    F(0xcfc) = 1.0f;
+    F(0xd00) = 0.17899699509143829f;
+    B(0xd44) = 1;
+}
+
+// selects the entry for the vehicle's model (+0x22) when it changed
+// 0x516a80
+void CCamera_5169::Func_516a80(char* veh) {
+    char* this_ = (char*)this;
+    if (*(short*)(veh + 0x22) == D(0xd54))
+        return;
+    Func_516990();
+    for (int i = 0; i < 5; i++) {
+        int* e = (int*)(this_ + 0xcf4 + i * 0x10);
+        if (e[0] >= 0 && e[0] == *(short*)(veh + 0x22)) {
+            F(0xd48) = ((float*)e)[1];
+            D(0xd54) = e[0];
+            F(0xd4c) = ((float*)e)[2];
+            F(0xd50) = ((float*)e)[3];
+            return;
+        }
+    }
+}
+
 // 0x516ee0
 bool CUnk_5154c2::Func_516ee0() {
     if (g_bfc063 && field_c == 4) {

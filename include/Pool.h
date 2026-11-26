@@ -26,6 +26,23 @@ template <class T> struct ObjectPool {
     PoolFlags* flags;     // +0x4, one per slot
     int        size;      // +0x8
     int        firstFree; // +0xc, search start for New, lowered by Delete
+    bool       ownsArrays; // +0x10, objects/flags were allocated by the pool (Flush frees them)
+
+    // 0x441960 (as a placeholder) and ~45 byte-identical instances, one per pool type: unreferenced,
+    // kept by the linker (no /OPT:REF). Bytes equal a ~ObjectPool() { Flush(); } instance too.
+    void Flush() {
+        if (size > 0) {
+            if (ownsArrays) {
+                operator delete[](objects);
+                operator delete[](flags);
+            }
+            objects = 0;
+            flags = 0;
+            size = 0;
+            firstFree = 0;
+            return;
+        }
+    }
 
     // 0x639ae0 (task pool)
     int GetSize() { return size; }

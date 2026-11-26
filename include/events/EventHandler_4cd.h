@@ -25,6 +25,7 @@ struct CIntel_4cd {
 };
 // the event history at handler +0x4 (unit_4c12b0.cpp CEventHistory_4c)
 struct CEventHistory_4cd {
+    bool HasEventOfType(int type);          // 0x4c1bc0 checks current and stored events
     void Func_4c5770(void* ped, CEvent* e); // 0x4c5770 records the event being responded to
     bool Func_4c5880(CEvent* e);            // 0x4c5880 does e take priority over the recorded ones?
     void Flush();                           // 0x4c5840
@@ -39,6 +40,7 @@ struct CPedV_4cd {
 };
 // the ped's event handler (ped +0x0, history +0x4, response task +0x24)
 struct CEventHandler_4cd {
+    int GetCurrentEventType();                // 0x4c1d10
     void HandleEvents();                       // 0x4cdf00
     void HandleEvent(CEvent* e, CTask* task);  // 0x4cd450
     void StartResponse(CEvent* e);             // 0x4c5910

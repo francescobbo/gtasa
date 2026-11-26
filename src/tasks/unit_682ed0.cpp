@@ -31,7 +31,7 @@ struct CTaskStandStillCtor_682 {        // CTaskSimpleStandStill (0x20)
     CTask* Construct(int time, bool a, bool b, float r); // 0x651550
 };
 struct CWanderView_682 {
-    void Func_693540(unsigned char dir); // 0x693540
+    void Func_693540(unsigned dir); // 0x693540
 };
 static CTask* NewStandStill_682(int time) {
     void* m = CTask::operator new(0x20);
@@ -313,7 +313,8 @@ CTask* CTaskComplexWanderFlee::Clone() { return new CTaskComplexWanderFlee(field
 
 // 0x6850b0 target: ??_GCTaskComplexWanderFlee@@UAEPAXI@Z
 
+// 0x6853e0 target: ??_GCTaskComplexFleeEntity@@UAEPAXI@Z
+
 // 0x685450 target: ??_GCTaskComplexSmartFleePoint@@UAEPAXI@Z
 
 // 0x685480 target: ??_GCTaskComplexSmartFleeEntity@@UAEPAXI@Z
-

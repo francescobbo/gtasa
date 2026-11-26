@@ -1110,6 +1110,133 @@ void CWeapon::Update(CPed* ped) {
     }
 }
 
+struct CPad_775 {
+    short Func_5509a0(); // 0x5509a0 fire
+    bool Func_5507b0();  // 0x5507b0 look left
+    bool Func_5507f0();  // 0x5507f0 look right
+};
+struct CPlayerPed_775 : public CPed {
+    char* Func_626c50(); // 0x626c50 the player info (+0x153: drive-bys allowed)
+    CPad_775* GetPad();  // 0x6260e0
+    void Func_5fb420(int a0, int a1); // 0x5fb420
+};
+struct CWeaponDriveBy_775 { void Func_772d40(CVehicle* vehicle, bool left, bool right); }; // 0x772d40
+struct CVehicleDriveBy_775 { void Func_775260(); }; // this: the vehicle
+struct CUnk_4d8050_775 { // an anim association (as CUnk_4d8050, tasks/TaskPlaceholders.h)
+    char pad_0[0x18];
+    float field_18;          // +0x18 blend amount
+    float field_1c;          // +0x1c blend delta
+    char pad_20[0xe];
+    unsigned short field_2e; // +0x2e flags
+};
+CWeaponInfo* GetWeaponInfo_775(int type, char skill); // 0x7771e0
+CUnk_4d8050_775* GetAnim_775(void* clump, int id); // 0x4e07c0
+CUnk_4d8050_775* BlendAnim_775(void* clump, int group, int id, float delta); // 0x4de870
+extern unsigned char gActiveCam_775;   // 0xbfc4a1
+extern char gCams_775[];               // 0xbfc5c8 (0x238 apart: +0 mode word, -4 / -3 look left / right)
+extern char g_bfc477_775;              // 0xbfc477
+
+// the drive-by of a bike's (or other open vehicle's) player driver with a slot 4 weapon: the look
+// left / right (or, with the vehicle's own ride anims, slot 47, the fire button) aim anims, firing
+// every 70 ms
+// 0x775260
+void CVehicleDriveBy_775::Func_775260() {
+    CVehicle* vehicle = (CVehicle*)this;
+    char* v = (char*)vehicle;
+    bool left = false, right = false, ownAnims = false, fire = false;
+    CPlayerPed_775* ped = *(CPlayerPed_775**)(v + 0x460);
+    if (!ped)
+        return;
+    char* info = ped->Func_626c50();
+    if (!info || !info[0x153])
+        return;
+    CPad_775* pad = ped->GetPad();
+    if (!pad)
+        return;
+    CWeapon* weapon = (CWeapon*)((char*)ped + 0x5a0) + *(signed char*)((char*)ped + 0x718);
+    if (GetWeaponInfo_775(weapon->type, 1)->slot != 4)
+        return;
+    if (*(int*)(v + 0x594) == 10) {
+        if (pad->Func_5509a0() == 1)
+            fire = true;
+    } else if (pad->Func_5509a0())
+        fire = true;
+    int group = 0;
+    int leftAnim, rightAnim, backAnim;
+    if (vehicle->Vfunc47()) {
+        ownAnims = true;
+        group = *(int*)vehicle->Vfunc47();
+        leftAnim = 0xca;
+        rightAnim = 0xcb;
+        backAnim = 0xcc;
+    } else {
+        backAnim = 0xbf;
+        if (*(unsigned char*)(v + 0x429) & 8) {
+            leftAnim = 0x4c;
+            rightAnim = 0x4d;
+        } else {
+            leftAnim = 0x4a;
+            rightAnim = 0x4b;
+        }
+    }
+    weapon->Update(0);
+    char* cam = gCams_775 + gActiveCam_775 * 0x238;
+    unsigned short mode = *(unsigned short*)cam;
+    if (mode == 1 || g_bfc477_775 || mode == 0x31) {
+        if (pad->Func_5507b0())
+            left = true;
+        if (pad->Func_5507f0())
+            right = true;
+    } else {
+        if (cam[-4])
+            left = true;
+        if (cam[-3])
+            right = true;
+    }
+    bool aim = ownAnims ? fire : left || right;
+    if (aim && weapon->total > 0) {
+        int id;
+        if (left)
+            id = leftAnim;
+        else if (right)
+            id = rightAnim;
+        else if (ownAnims)
+            id = backAnim;
+        else
+            id = -1;
+        if (id >= 0) {
+            CUnk_4d8050_775* anim = GetAnim_775(ped->m_rwObject, id);
+            if (!anim || !(0.0f <= anim->field_1c))
+                anim = BlendAnim_775(ped->m_rwObject, group, id, 16.0f);
+            if (anim && ((anim->field_2e & 1) || !(anim->field_18 > 0.9900000095367432)))
+                return;
+        }
+        if (!fire || gTimeMs_770 <= (unsigned)weapon->field_10)
+            return;
+        ((CWeaponDriveBy_775*)weapon)->Func_772d40(vehicle, left, right);
+        weapon->field_10 = gTimeMs_770 + 70;
+        ped->Func_5fb420(0xfa, 0);
+        return;
+    }
+    if (weapon->total) {
+        short clip = GetWeaponInfo_775(weapon->type, 1)->clipSize;
+        if ((unsigned)weapon->total < (unsigned)(int)clip)
+            weapon->inClip = weapon->total;
+        else
+            weapon->inClip = clip;
+    }
+    CUnk_4d8050_775* anim = GetAnim_775(ped->m_rwObject, leftAnim);
+    if (anim)
+        anim->field_1c = -8.0f;
+    anim = GetAnim_775(ped->m_rwObject, rightAnim);
+    if (anim)
+        anim->field_1c = -8.0f;
+    if (ownAnims)
+        anim = GetAnim_775(ped->m_rwObject, backAnim);
+    if (anim)
+        anim->field_1c = -8.0f;
+}
+
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).

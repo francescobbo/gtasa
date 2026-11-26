@@ -67,7 +67,10 @@ void CObject::Func_5b6040(CEntity* e) {
 }
 
 extern int g_bc5bb8; // 0xbc5bb8
-void Func_4d27b0(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x4d27b0
+extern CBaseModelInfo* gModelInfos_5b6[]; // 0xb12818
+struct CVehicleModelColours_5b6 {
+    void SetColours(unsigned char a, unsigned char b, unsigned char c, unsigned char d); // 0x4d27b0
+};
 // with the 0x2000000 flag clear: sets the colour of field_14a's model for type-3 objects with flag 0x80,
 // then the entity's slot 18
 // 0x5b6060
@@ -75,8 +78,9 @@ void CObject::Vfunc18() {
     if (field_140 & 0x2000000)
         return;
     if (field_14a != -1 && m_objectType == 3 && (char)field_140 < 0) {
+        CVehicleModelColours_5b6* model = (CVehicleModelColours_5b6*)gModelInfos_5b6[field_14a];
         g_bc5bb8 = field_16c;
-        Func_4d27b0(field_14c[0], field_14c[1], field_14c[2], field_14c[3]);
+        model->SetColours(field_14c[0], field_14c[1], field_14c[2], field_14c[3]);
     }
     CEntity::Vfunc18();
 }
@@ -131,7 +135,6 @@ void CUnk_5b5ff0::Func_5b6490(char a0) { field_11 = a0; }
 unsigned char CUnk_5b5ff0::Func_5b64a0(int a0) { return field_4[a0] & 127; }
 
 extern char gBrainData_5b6[][0x14];  // 0xb08648 script brains (0x14 each, model / script index +0)
-extern CBaseModelInfo* gModelInfos_5b6[]; // 0xb12818
 void Func_40a130(int id);              // 0x40a130
 void Func_46fc20(CObject* o, int brain); // 0x46fc20
 void Func_41b560(int slot);            // 0x41b560

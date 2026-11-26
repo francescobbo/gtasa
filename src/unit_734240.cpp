@@ -214,6 +214,9 @@ struct CObjGroup_734 {
     void Remove();
     char b[0x150];
 };
+// 0x734ac0
+void Func_734ac0() {}
+
 // 0x734b00
 void CObjGroup_734::Remove() {
     if (!b[0x79])
@@ -301,6 +304,9 @@ void RemoveAllObjGroups_734c30() {
     }
 }
 void ClearSomething_73eab0(); // 0x73eab0
+// 0x734fa0
+void Func_734fa0() { RemoveAllObjGroups_734c30(); }
+
 // 0x735310
 void InitObjGroups_735310() {
     ClearRoadsigns_734540();
@@ -673,6 +679,15 @@ unsigned char FontMapChar(unsigned char c, char mode) {
     if (c >= 0x60 && c <= 0x76) { c += 0x55; return c; }
     if (c >= 0x77 && c <= 0x8c) { c += 0x3e; return c; }
     if (c >= 0x8d && c <= 0x8e) return 0xcc;
+    return c;
+}
+
+extern unsigned short gCharRemap_94cf70[0x80]; // 0x94cf70: for characters 0x80..0xff (low byte used)
+// character -> font character: 0x80 and up through the table, the rest unchanged
+// 0x736be0
+unsigned char Func_736be0(unsigned char c) {
+    if (c >= 0x80)
+        c = (unsigned char)gCharRemap_94cf70[c - 0x80];
     return c;
 }
 
@@ -1311,6 +1326,7 @@ extern float g_94cf64; // 0x94cf64
 float g_ccef48 = g_94cf64 * 10.0; // 0xccef48
 
 #include "StaticObjects.h"
+void RemoveAllObjGroups_734c30(); // 0x734c30
 // the object is not identifiable: its dtor is empty
 // 0x89cae0 target: ??__EgStatic_89cae0@@YAXXZ
 // 0x89e000 target: ??__FgStatic_89cae0@@YAXXZ

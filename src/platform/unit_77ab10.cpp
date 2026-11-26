@@ -24,6 +24,17 @@ extern CStruct_ca3dc0* gp_ca3dc0;  // 0xca3dc0
 // GUID_SysMouse (original's copy at 0x8a19dc) and c_dfDIMouse2 (0x8d161c, dinput8.lib data whose
 // object table sits at 0x84bd40 in .text, which our data blob doesn't carry): the SDK's are used.
 
+class CUnk_77ab10 { // placeholder: class unknown (row 0x77ab10)
+public:
+    int field_0; // +0x0
+};
+
+class CUnk_77ab10_2 { // placeholder: class unknown (row 0x77ab10)
+public:
+    char pad_0[0x2];
+    short field_2; // +0x2
+};
+
 // Creates, formats and acquires the DirectInput mouse; foreground, exclusive if asked. HRESULT.
 // 0x77ab60
 HRESULT CreateMouseDevice(bool exclusive) {
@@ -142,6 +153,12 @@ BOOL CALLBACK EnumPadCallback(LPCDIDEVICEINSTANCEA inst, LPVOID) {
     }
     return gPadCount != 2;
 }
+
+// 0x77afd0
+int Func_77afd0(CUnk_77ab10_2* p0) { return p0->field_2 & 255; }
+
+// 0x77aff0
+int Func_77aff0(CUnk_77ab10* p0) { return p0->field_0 & -0x20000001; }
 
 // 0x949960: looks up text by key ("WIN_TTL", "WIN_95", ...) for the message boxes.
 class CClass_949960 {
@@ -430,4 +447,3 @@ void Func_77bd20(LPARAM* key, int down) {
     } else if (*key != 0x420)
         SendKeyboardEvent(0x1d, key);
 }
-

@@ -142,6 +142,11 @@ bool CUnk_625f30::Func_626110() {
     return ((CEventGroup_626*)(*(char**)((char*)this + 0x47c) + 0x68))->Func_4b2d70(0x20) == 0;
 }
 
+// 0x6261a0
+bool CPlayerPed::Func_6261a0() {
+    return !(field_46c & 0x100) && Func_555750() <= (double)0.05f;
+}
+
 // the anim block of group id: referenced into *slot once loaded, else requested
 static void LoadAnimBlock_626(char* slot, int id) {
     char* block = *(char**)(gAnimAssocGroups_bc612c_626 + id * 0x14);

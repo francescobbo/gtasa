@@ -7,6 +7,19 @@
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Placeable.h"
+
+struct CVehicleSiren_500 {
+    int Func_5005e0();
+};
+
+// 0x5005e0
+int CVehicleSiren_500::Func_5005e0() {
+    CVehicle* vehicle = (CVehicle*)this;
+    unsigned short id = *(unsigned short*)((char*)vehicle + 0x45c);
+    if (id != 0 && id != 0xffff && (vehicle->m_typeStatus & 0xf8) != 0x28)
+        return 1;
+    return 0;
+}
 extern int g_c339e0; // 0xc339e0
 extern int g_c0fd74; // 0xc0fd74
 extern char g_c339e4; // 0xc339e4
@@ -41,12 +54,17 @@ public:
     float Func_500510(unsigned char a0);
     void Func_4ff880(int a0, int a1);
     int Func_4ffdd0(int* p0, int* p1, int a2);
+    bool Func_5009b0(CUnk_4ff2d9* p0);
     int field_0; // +0x0
     int field_4; // +0x4
     float field_8[1]; // +0x8
     char pad_c[0x4];
     int field_10; // +0x10
-    char pad_14[0x3c];
+    char pad_14[0x2c];
+    float field_40; // +0x40
+    char pad_44[0x2];
+    char field_46; // +0x46
+    char pad_47[0x9];
     float field_50; // +0x50
     char pad_54[0x69];
     char field_bd; // +0xbd
@@ -338,6 +356,14 @@ void Func_5008d0() { g_bfaf58 = 1; }
 
 // 0x5008e0
 void Func_5008e0() { g_bfaf58 = 0; }
+
+// 0x5009b0
+bool CUnk_4ff2d9::Func_5009b0(CUnk_4ff2d9* p0) {
+    if (!(p0->field_40 > 5.0f) && p0->field_46) {
+        return false;
+    }
+    return true;
+}
 
 // 0x500a20
 void CUnk_4ff2d9::Func_500a20(int a0) { field_d0 = g_c0fd74 + a0; }

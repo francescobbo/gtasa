@@ -1,4 +1,183 @@
-# Handoff (end of 2026-11-25)
+# Handoff
+
+## 2026-11-26: Police recording through the train crossing
+
+Run 60 replayed recording 706 to the stop near `(2300.96, -1380.95, 23.57)`
+with CJ still inside and the pad mask at `0x20`. It stopped at script case
+`0x48fd92` (opcode `0x457`, checks whether the player is targeting a specified
+ped). The case now follows the original target comparison and alternate pad
+check. The next build also includes exact matches for the event history type
+check at `0x4c1bc0` and regional pedestrian model lookup at `0x408000`, both
+seen shortly afterward in the original trace. Run 60's watcher and runtime
+logs are in `build/exe/cutscene-captures/`.
+
+Run 61 stopped in vehicle mission steering after the same section of the
+drive. The dispatcher now handles the branches for steering toward stored
+coordinates, a target entity, or the player, and logs the original case
+address for any remaining branch. Run 62 stopped earlier at `0x715cf0` in
+automobile pre-render. The component tilt routine is now reconstructed.
+
+Run 63 finished recording 706 and advanced to stage 4 of `INTRO` at
+`+0xa7e`, replaying recording 707. The car reached
+`(2207.02, -1382.62, 23.55)` before a cop ped's go-to task stopped at
+`0x636020`. The IK chain blend-out call and its timer update at
+`0x656060` are now reconstructed. See `state63-detail.log` and
+`gta-intro-run63.log`. CJ was still in the car with the pad mask at
+`0x20`.
+
+Run 64 encountered a hand animation during the wait between recordings.
+It stopped in texture lookup `0x761cc0`, also used for HUD weapon textures.
+That lookup is now reconstructed. The next build also includes train
+destruction, bicycle contact cleanup and swept-sphere collision checks,
+which the original calls after the leave-car task.
+
+Run 67 passed the IK stop and continued recording 707 to
+`(2194.16, -1382.66, 23.55)`, where a script command tried to clone a
+standard wander task. The original clone and wander update slots now
+resolve to reconstructed code.
+
+Run 68 got to approximately `(2169.74, -1323.20, 23.55)` at 162.6 seconds
+of game time while replaying 707. It stopped at the scripted event
+validity check `0x4b8390` during civilian processing. CJ was still inside
+the car and the pad mask was `0x20`. The check is now reconstructed.
+The HUD work adds the radar map tiles, clipping, masking and coordinate
+blips called at the first on-foot frame in the original trace.
+
+Run 69 stopped earlier during `PROLOG3` on the in-air task's event-driven
+abort slot (`0x6a4530`), which is now reconstructed. The standing and
+ordinary movement animation paths and their running stat updates are ready
+for the next build.
+
+Run 70 passed the in-air stop and drove recording 707 to
+`(2207.76, -1258.91, 23.59)` at 171.3 seconds of game time. It stopped at
+the soft collision response `0x55b230`. CJ was still inside with the pad
+mask at `0x20`. That response is now reconstructed.
+
+## 2026-11-26: Vehicle repair stop after the arrest
+
+Run 41 passed the ambient conversation stop and reached the vehicle repair
+call from the intro script at 122444 ms. It stopped at `0x70c5b0`.
+That function now matches the original, along with the engine damage setter
+it calls. The run log is `gta-intro-run41.log` in
+`build/exe/cutscene-captures/`.
+
+Run 42 stopped earlier in a civilian object's collision event at
+`0x4b4500`. The constructor, applicability check and clone now match.
+The preceding parallel batch added eight exact matches with all 4971
+previous matches retained. Its match report is `intro-parallel-match.log`.
+Run 43 passed that event and observed CJ in the police car at `INTRO +0x999`
+again. It stopped at `0x5b5a60` while streaming out an object. The render
+and LOD transfer is now reconstructed from the original. Run 44 passed
+that stop and reached scripted mission-train creation, which calls the
+missing train control function `0x708a20`. The SCM places train creation
+at `INTRO +0x9ec`, after the command that starts recording 706 at `+0x9cb`.
+The watcher missed that script advance between samples.
+Its logs are `gta-intro-run44.log` and `state44.log`. The full
+`intro-post-parallel-match.log` recorded 4986 matches with none lost from
+the earlier 4971. The recorded drive, ejection and control handoff remain
+unverified.
+
+Run 45 linked train control and its restriction helper. It observed CJ
+in the police car and stopped at `0x63ac00` in a civilian hand-signal task.
+Run 46 logged its first train-control call at 125237 ms. The runtime
+watcher advanced to `INTRO +0xa7e` and observed the police car move from
+`(2431.61, -1254.06, 23.55)` to `(2431.40, -1254.06, 23.55)` with CJ
+inside. It stopped at `0x718490` in automobile pre-render. The run and
+watcher logs are `gta-intro-run46.log` and `state46.log`. The full match
+scan at that checkpoint preserved all 4986 previous matches and found
+5001 total.
+
+Run 47 passed the exhaust pre-render routine and reached the vehicle
+lights at `0x71be90`. Its full match scan found 5015 exact functions with
+all 5001 prior matches retained. The lights and their immediate helpers
+are now reconstructed for run 48.
+
+Run 48 passed the lights and stopped at `0x71d740` during automobile
+creation. Run 49 passed the upgrade installation and stopped at matrix
+rotation `0x5b16b0`. Run 50 passed the rotation and stopped at door
+motion `0x6f5ab0`; run 51 includes the reconstructed door routines.
+The run 50 full scan found 5040 exact functions and retained all 5037
+from run 49.
+
+Run 51 replayed the first few seconds of recording 706 with CJ still
+inside. The car moved from `(2431.61, -1254.06, 23.55)` to
+`(2370.23, -1261.24, 23.56)`. It then stopped at `0x42ef00` in
+nearby traffic AI. Run 52 includes that routine and its road geometry
+helpers. The ejection and control handoff remain unverified.
+
+Runs 52 and 54 exited with status 1 during the intro without recording a
+game exception. Run 53 instead reached an unimplemented script-event
+priority check, now exact at `0x4b8490`. Run 55, with Wine exception
+output captured, reached `(2367.72, -1286.45, 23.56)` with CJ in the
+car. It then faulted in `CleanUpOldReference` from script task registration.
+The crash came from indexing the task records at stride 1 instead of
+0x14. The same caller used stride 1 for the 0x40-byte sequence records.
+Run 56 includes both stride fixes. See `intro-police-drive.jpg`,
+`gta-intro-run55.log`, and `state55.log` for the run 55 checkpoint.
+
+Run 56 passed that crash and reached `(2350.23, -1382.40, 23.55)` with
+CJ inside the car. It stopped at `0x615940`, a pedestrian-group
+stare response. The original trace reaches dispatcher `0x6177b0` but
+does not record this response. The original disassembly dispatches
+response `0x5e0` to the same handler as our source. The cause of the
+different decision input remains unverified. Run 57 includes the
+handler and the pointer validators it needs.
+
+## 2026-11-26: CJ enters the police car after the arrest
+
+The rebuilt game finishes `PROLOG3`, loads both car recordings, and streams
+the next scene. A read-only runtime trace saw `INTRO +0x999`, with CJ in
+the police car at the start of the route. That run stopped at vehicle AI
+`0x43a050`, before the script starts recording 706 at `INTRO +0x9cb`.
+The run and controller trace are `gta-intro-run33.log` and
+`state33-detail.log` in `build/exe/cutscene-captures/`.
+
+The crash at the arrest fade-out came from interpreting the checker's
+`this` as the car in `0x468750`. The original takes the car as the stack
+argument and returns a bool. Subsequent stops exposed missing car statistics,
+collision and IPL availability checks, and ambient conversation cleanup.
+
+## 2026-11-26: Taxi stop and arrest play through
+
+New Game renders the airport, the taxi stop, and the arrest in `PROLOG3`. The
+rebuild then ends `PROLOG3`, loads car recordings 706 and 707, and reaches the
+following scene load in the `INTRO` script. See `intro-police-stop.png`,
+`intro-arrest.png`, and `intro-through-prolog3.log` in
+`build/exe/cutscene-captures/`.
+
+The `CPhysical` constructor now allocates a retained matrix, as verified at
+`0x55322e` in the original. The recyclable allocation had let the arrest scene
+evict CJ's transform before `CPed::Func_600f10` used it. This pass also
+reconstructed car-recording decoding, streaming eviction, and the model and
+animation teardown needed during the scene change.
+
+The normal intro control handoff is `SET_PLAYER_CONTROL true` at `main.scm`
+file offset `0x44c01` (mission `INTRO` +`0x1a1e`). The game briefly clears
+the pad mask when `PROLOG3` ends, before the scripted police ride. Verify the
+later handoff and movement after CJ is out of the car. The BMX is spawned
+during the intro, before the handoff. Its constructor and suspension setup
+are present, and `CBike::Vfunc10` still reports missing wheel-force code at
+`0x6e7c15` on the full physics branch.
+
+The match baseline is `prolog1-match.log` (4,933 exact matches).
+`intro-verified-match.log` preserved all of them and added 20 exact matches.
+
+## 2026-11-26: Airport prologue plays through
+
+New Game shows the Francis Intl. Airport title, then plays `PROLOG1` with CJ, the
+attendant, the suitcase and the taxi animated in the 3D airport scenes. The verified
+run entered `FIRST_CUTSCENE_CLEANUP` at 39.680 s and presented 669 frames before
+stopping at missing 2D-effects helper `0x729df0` during the following scene.
+Screenshots and the run log are in `build/exe/cutscene-captures/`.
+
+The cutscene problems were a forced HUD shim, a missing sorted-entity render callback
+at `0x767260`, and incorrect indexing of animation hierarchies. The association builder
+at `0x4d8520` stepped through `0xbc6130` using a 0x14-byte view. The actual 0x18-byte
+records include a cache link at +0x14. All six `PROLOG1` objects had their intended
+models before the fix, but lacked animation associations and shared the scene origin.
+The attractor-ped and speech shims listed below still exist.
+
+## 2026-11-25 notes
 
 Read `AGENTS.md` first (map + how to operate), then this file, then `docs/runtime-bugs.md` before
 touching the exe. Everything below is committed (last commit: see `git log -1`).

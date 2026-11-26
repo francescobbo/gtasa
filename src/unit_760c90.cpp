@@ -10,6 +10,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+void Func_7fbd50(int); // 0x7fbd50
 
 // Unit 0x760c90-0x762390 (split from platform/unit_70a21d.cpp; start: medium objmap boundary): RenderWare helpers
 // (first atomic / object / child, anim hierarchy, skin).
@@ -21,6 +22,9 @@ static void SetRenderState(int s, unsigned v) { (*(int (**)(int, unsigned))(gRwE
 void Func_761260() {}
 
 extern char* gRwEngineInstance; // 0xd23664
+
+// 0x761270
+void Func_761270() {}
 
 // 0x761290
 void Func_761290() {}
@@ -209,6 +213,9 @@ void* GetAnimHierarchyFromClump_761960(char* clump) {
     return GetAnimHierarchyFromFrame_761900(*(void**)(clump + 4));
 }
 // material callback: the texture's filter mode (+0x50) to the data's low byte
+// 0x761ab0
+void Func_761ab0(int a0) { Func_7fbd50(a0); }
+
 // 0x761bc0
 void* Func_761bc0(void* mat, void* data) {
     char* tex = *(char**)mat;
@@ -226,6 +233,49 @@ bool Func_761be0(void* atomic, int filter) {
 
 
 // RwIm2DRenderPrimitive through the engine table (+0x30).
+int FindGeometryMaterialIndex_761(void* list, void* material); // 0x782c10
+void DestroyGeometryMaterial_761(void* material); // 0x782210
+
+// 0x761c50
+bool ReplaceGeometryMaterial_761c50(void* geometry, void* oldMaterial, void* newMaterial) {
+    char* bytes = (char*)geometry;
+    char* mesh = *(char**)(bytes + 0x54);
+    int remaining = *(unsigned short*)(mesh + 4);
+    bool replaced = false;
+    if (remaining > 0) {
+        char* entry = mesh + 0x18;
+        do {
+            void*& material = *(void**)entry;
+            if (material == oldMaterial) {
+                char* list = bytes + 0x20;
+                int index = FindGeometryMaterialIndex_761(list, material);
+                DestroyGeometryMaterial_761(material);
+                (*(void***)list)[index] = newMaterial;
+                material = newMaterial;
+                ++*(short*)((char*)newMaterial + 0x18);
+                replaced = true;
+            }
+            entry += 0xc;
+        } while (--remaining);
+    }
+    return replaced;
+}
+
+unsigned HashKeyUpper(const char* name); // 0x54d090
+
+// The dictionary's circular list begins at +0x8. Each texture's link is at +0x8
+// and its name at +0x10.
+// 0x761cc0
+void* FindTextureByKey_761cc0(void* dictionary, unsigned key) {
+    char* head = (char*)dictionary + 8;
+    for (char* entry = *(char**)head; entry != head; entry = *(char**)entry) {
+        const char* name = entry + 8;
+        if (name && HashKeyUpper(name) == key)
+            return entry - 8;
+    }
+    return 0;
+}
+
 // 0x761d00
 int Im2DRenderPrimitive(int type, void* verts, int n) {
     return (*(int (**)(int, void*, int))(gRwEngineInstance + 0x30))(type, verts, n);

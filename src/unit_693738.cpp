@@ -7,6 +7,7 @@ extern CPathFind_693 gPaths_693; // 0x9e6a90
 class CUnk_693738 { // placeholder: class unknown (row 0x693738)
 public:
     int Func_693740();
+    float Func_693810(CPed* ped);
     void Func_693780(class CPed* ped, struct CVector* out, int* node); // 0x693780
     char pad_0[0x18];
     unsigned short field_18; // +0x18
@@ -34,4 +35,45 @@ void CUnk_693738::Func_693780(CPed* ped, CVector* out, int* node) {
     CVector tmp;
     *out = *gPaths_693.Func_454540(&tmp, *node, ped->m_randomSeed);
     out->z = out->z + 1.0;
+}
+
+extern char* gWanderPathNodes_9e7294[]; // 0x9e7294
+extern float gUnloadedNodeDistance_8a4448; // 0x8a4448
+extern unsigned gWanderTimerNow_693; // 0xc0fd74
+
+struct CWanderTimer_693 {
+    bool Func_6937d0();
+    char pad_0[0x28];
+    unsigned started; // +0x28
+    unsigned duration; // +0x2c
+    bool running; // +0x30
+    bool restart; // +0x31
+};
+
+// 0x6937d0
+bool CWanderTimer_693::Func_6937d0() {
+    if (!running)
+        return false;
+    if (restart) {
+        started = gWanderTimerNow_693;
+        restart = false;
+    }
+    return started + duration <= gWanderTimerNow_693;
+}
+
+static float WanderNodeDistanceSquared_693(unsigned short area, unsigned short node, const CVector& ped) {
+    if (area == 0xffff || !gWanderPathNodes_9e7294[area])
+        return gUnloadedNodeDistance_8a4448;
+    const short* coordinates = (short*)(gWanderPathNodes_9e7294[area] + node * 0x1c + 8);
+    CVector delta = {coordinates[0] * 0.125f - ped.x, coordinates[1] * 0.125f - ped.y,
+                     coordinates[2] * 0.125f - ped.z};
+    return delta.z * delta.z + delta.x * delta.x + delta.y * delta.y;
+}
+
+// 0x693810
+float CUnk_693738::Func_693810(CPed* ped) {
+    const CVector& pos = ped->m_matrix ? ped->m_matrix->pos : *(CVector*)&ped->m_placement;
+    float next = WanderNodeDistanceSquared_693(field_1c, field_1e, pos);
+    float previous = WanderNodeDistanceSquared_693(field_18, field_1a, pos);
+    return next <= previous ? next : previous;
 }

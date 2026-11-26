@@ -429,3 +429,4 @@ void CAEStreamingChannel::Service() {
     m_nPlayingHalf = half;
 }
 
+// 0x4fe310 target: ??_GCAEStreamingChannel@@UAEPAXI@Z

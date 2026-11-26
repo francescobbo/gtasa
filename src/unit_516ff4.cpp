@@ -88,6 +88,7 @@ public:
     void Func_521860();
     int Func_517500();
     void Func_5195a0(CUnk_516ff4* p0);
+    void Func_5195f0(void* veh); // 0x5195f0
     int Func_53d820(int a0);
     void Func_518690(char a0, char a1, char a2);
     void Func_518900(short a0);
@@ -202,6 +203,9 @@ public:
         Func_53b3d0();
     }
     void Func_53d8d0(int action);
+    char* Func_53d620(int action);
+    char* Func_53e440(int action, int type);
+    void Func_53ea30(unsigned short action, char* out, int size);
     void Func_53eaf0(int action, int key, int slot);
     void Func_53ed00();
     void Func_53d9f0(const struct CStruct_54fd90& mouse, bool unused);
@@ -220,6 +224,9 @@ public:
     void Func_53dfe0(int key, int slot, void* state); // 0x53dfe0
     void Func_53e090(int key, int slot, void* state); // 0x53e090
     void Func_53e2d0(int key, int slot, void* state); // 0x53e2d0
+    void Func_53e350(int key, int slot, void* state);
+    void Func_53e380(int key, int slot, void* state);
+    void Func_53e3c0(int action, int slot);
     void ApplyKey_540600(int key, int slot, int stateOffset);
     void Func_540600();
     void Func_540990();
@@ -455,6 +462,30 @@ bool CCamera_517s::Func_5175f0() {
     char* c = this_ + B(0x59) * 0x238;
     if (*(short*)(c + 0x180) == 0x10 && *(int*)(c + 0x19c) != 3)
         return true;
+    return false;
+}
+
+// the camera's vehicle-type index for a vehicle type (1-5; 4 and 5 swap); false for other types
+struct CCamera_51762 { bool Func_517620(int type, int* idx); };
+// 0x517620
+bool CCamera_51762::Func_517620(int type, int* idx) {
+    switch (type) {
+    case 1:
+        *idx = 0;
+        return true;
+    case 2:
+        *idx = 1;
+        return true;
+    case 3:
+        *idx = 2;
+        return true;
+    case 5:
+        *idx = 3;
+        return true;
+    case 4:
+        *idx = 4;
+        return true;
+    }
     return false;
 }
 
@@ -805,6 +836,19 @@ bool CCamera_517s::Func_518770() {
     return false;
 }
 
+struct CCam_5187 { char pad_0[0xc]; short mode; short pad_e; unsigned field_10; char pad_14[0x7c]; float field_90; char pad_94[0x238 - 0x94]; };
+struct CCamera_5187 { char pad_0[0x59]; unsigned char active; char pad_5a[0x174 - 0x5a]; CCam_5187 cams[2]; }; // +0x59 active camera, +0x174 cameras
+// Sets +0x204 of the camera (+0x174, 0x238 each) in mode 0x11 (the active one, else the other) to
+// its +0x184 (unsigned) times pct / 100.
+// 0x5187e0
+void CUnk_516ff4::Func_5187e0(float pct) {
+    CCamera_5187* c = (CCamera_5187*)this;
+    if (c->cams[c->active].mode == 0x11)
+        c->cams[c->active].field_90 = (float)c->cams[c->active].field_10 * (pct / 100.0);
+    else if (c->cams[(c->active + 1) % 2].mode == 0x11)
+        c->cams[(c->active + 1) % 2].field_90 = (float)c->cams[(c->active + 1) % 2].field_10 * (pct / 100.0);
+}
+
 // 0x518880
 void CCamera::Func_518880(void* rwCamera) {
     char* this_ = (char*)this;
@@ -996,6 +1040,16 @@ extern unsigned char g_93eb11_519;        // 0x93eb11
 extern float g_93f200_519;                // 0x93f200
 extern SUnk_93ef60_519 g_93ef60_519[];    // 0x93ef60
 extern SUnk_93ef60_519* g_bfc444_519;     // 0xbfc444
+// selects table entry i if it isn't the current one
+// 0x519310
+void Func_519310(int i) {
+    if (i != g_93eb11_519) {
+        g_93eb11_519 = (unsigned char)i;
+        g_93f200_519 = 1.0f;
+        g_bfc444_519 = &g_93ef60_519[i];
+    }
+}
+
 // selects table entry b + 3 (a 0) or b + 6 (a 1) if it isn't the current one
 // 0x519420
 void Func_519420(int a, int b) {
@@ -1009,6 +1063,19 @@ void Func_519420(int a, int b) {
         g_93eb11_519 = (unsigned char)i;
         g_93f200_519 = 1.0f;
         g_bfc444_519 = &g_93ef60_519[i];
+    }
+}
+
+// the table entry for vehicle kind a (0x5321c0) and zoom b: b + 9 (kinds 0, 4), + 12, 15, 18, 21, 24
+// 0x519470
+void Func_519470(int a, int b) {
+    switch (a) {
+    case 0: case 4: Func_519310(b + 9); break;
+    case 1: Func_519310(b + 0xc); break;
+    case 2: Func_519310(b + 0xf); break;
+    case 3: Func_519310(b + 0x12); break;
+    case 5: Func_519310(b + 0x15); break;
+    case 6: Func_519310(b + 0x18); break;
     }
 }
 
@@ -1039,6 +1106,35 @@ void CUnk_516ff4::Func_5195a0(CUnk_516ff4* p0) {
         return;
     } else {
         return;
+    }
+}
+
+extern float g_93f3d0_519; // 0x93f3d0
+extern float g_914120_519; // 0x914120
+// collision flags for the vehicle camera: slow (speed <= 0x93f3d0) sets 0x91411c / 0x91411e and
+// 0x914120 = 0.01, else clears them and 0x914120 = 1; the vehicle's trailer (+0x4c8) goes in the
+// entity list +0xc4c
+// 0x5195f0
+void CUnk_516ff4::Func_5195f0(void* v) {
+    char* this_ = (char*)this;
+    char* veh = (char*)v;
+    g_91411c = 0;
+    float* mv = (float*)(veh + 0x44);
+    float m2 = mv[0] * mv[0] + mv[1] * mv[1] + mv[2] * mv[2];
+    g_914117 = 1;
+    if (m2 <= g_93f3d0_519 * g_93f3d0_519) {
+        g_91411e = 1;
+        g_91411c = 1;
+        g_914120_519 = 0.01f;
+    } else {
+        g_91411e = 0;
+        g_91411c = 0;
+        g_914120_519 = 1.0f;
+    }
+    char* trailer = *(char**)(veh + 0x4c8);
+    if (trailer) {
+        ((char**)(this_ + 0xc4c))[D(0xc48)] = trailer;
+        D(0xc48) += 1;
     }
 }
 
@@ -1534,6 +1630,177 @@ void CCamera_521d::Func_521f00(bool second, bool setHeading) {
     }
     F(0xdc) = x / len;
     F(0xe0) = y / len;
+}
+
+extern float gCamTransitionStart_522; // 0x93f404
+extern int gCamTransitionTime_522; // 0x93f408
+extern float gCamTransitionEnd_522; // 0x93f40c
+extern int gCamTransitionTimeFrom23_522; // 0x93f410
+extern float gCamTransitionStartFrom23_522; // 0x93f414
+extern float gCamTransitionStartTo35_522; // 0xbfd3bc
+
+static bool CameraModeUsesTargetHeading_522(short mode) {
+    switch (mode) {
+    case 7: case 8: case 0x22: case 0x27: case 0x28: case 0x29:
+    case 0x2a: case 0x2b: case 0x2d: case 0x2e: case 0x33: case 0x34:
+        return true;
+    }
+    return false;
+}
+
+static void SetTransitionTarget_522(char* active, CEntity_518* target) {
+    CEntity_518** slot = (CEntity_518**)(active + 0x390);
+    if (*slot)
+        (*slot)->CleanUpOldReference(slot);
+    *slot = target;
+    target->RegisterReference(slot);
+}
+
+// 0x522050
+void CUnk_516ff4::Func_522050(int requestedMode) {
+    char* this_ = (char*)this;
+    char* active = this_ + B(0x59) * 0x238;
+    short oldMode = *(short*)(active + 0x180);
+    short mode = (short)requestedMode;
+    CEntity_518* target = *(CEntity_518**)(this_ + 0x958);
+    const double halfPi = (double)1.5707963705062866f;
+    const double pi = (double)3.1415927410125732f;
+    F(0xc10) = 0.25f;
+    F(0xc14) = 0.75f;
+    B(0x3b) = 0;
+    B(0x37) = 0;
+    if (CameraModeUsesTargetHeading_522(oldMode) && (((CEntity*)target)->m_type == 3)) {
+        float heading = (float)(GetATanOfXY_518(*(float*)(active + 0x304), *(float*)(active + 0x308)) - halfPi);
+        *(float*)((char*)target + 0x558) = heading;
+        *(float*)((char*)target + 0x55c) = heading;
+    }
+    *(CVector*)(active + 0x2c8) = *(CVector*)(this_ + 0x860);
+    SetTransitionTarget_522(active, target);
+    *(CVector*)(active + 0x2d4) = *(CVector*)(this_ + 0x86c);
+    *(CVector*)(active + 0x2e0) = *(CVector*)(this_ + 0x878);
+    active[0x176] = B(0x2c);
+    if (mode == 3 || mode == 0x16) {
+        *(float*)(active + 0x234) = 0.0f;
+    } else if (mode == 4) {
+        if (B(0x28)) {
+            *(float*)(active + 0x230) =
+                (float)(GetATanOfXY_518(*(float*)(active + 0x304), *(float*)(active + 0x308)) + pi);
+            *(float*)(active + 0x210) = 0.0f;
+        }
+        if (B(0x35))
+            B(0x1b) = 1;
+        if (oldMode == 0x12) {
+            B(0x37) = 1;
+            float heading = GetATanOfXY_518(*(float*)(active + 0x304), *(float*)(active + 0x308));
+            // sic: the original compares this heading with itself.
+            float delta = heading - heading;
+            if (fabsf(delta) <= halfPi)
+                heading = (float)(heading + pi + 0.9599310755729675);
+            else
+                heading = (float)(heading + 0.9599310755729675);
+            *(float*)(active + 0x210) = heading;
+        }
+    } else if (CameraModeUsesTargetHeading_522(mode)) {
+        CEntity* subject = (CEntity*)FindPlayerVehicle_518(-1, false);
+        if (!subject)
+            subject = (CEntity*)FindPlayerPed_518(-1);
+        CVector& front = subject->m_matrix->up;
+        *(float*)(active + 0x230) = atan2f(front.x, front.y);
+        *(float*)(active + 0x220) = 0.0f;
+    } else if (mode == 0x12 && B(0x2b) == 1 && !B(0x28)) {
+        B(0x37) = 1;
+        *(float*)(active + 0x210) = GetATanOfXY_518(*(float*)(active + 0x304), *(float*)(active + 0x308));
+    } else if (mode == 0x1d) {
+        *(float*)(active + 0x220) = 0.2617993950843811f;
+    }
+
+    if (!((oldMode == 4 && mode == 0x12) || (oldMode == 0x12 && mode == 4))) {
+        float angle = *(float*)(active + 0x230);
+        ((CCam_51ae10*)(active + 0x174))->Func_51ae10();
+        active = this_ + B(0x59) * 0x238;
+        *(float*)(active + 0x230) = angle;
+    }
+    *(short*)(active + 0x180) = mode;
+
+    D(0x7c) = 1350;
+    bool fastBlend = false;
+    bool oldFast = oldMode == 0x1c || oldMode == 4 || oldMode == 0xb || oldMode == 0x35;
+    if (mode == 0xb && oldMode == 0x1c) {
+        D(0x7c) = 1800;
+    } else if (mode == 0x12 && (oldFast || oldMode == 0x23)) {
+        D(0x7c) = 750;
+        F(0xc10) = 0.1f;
+        F(0xc14) = 0.9f;
+    } else if (oldMode == 0x23) {
+        F(0xc10) = gCamTransitionStartFrom23_522;
+        D(0x7c) = gCamTransitionTimeFrom23_522;
+        F(0xc14) = gCamTransitionEnd_522;
+    } else if (oldMode == 0xf) {
+        F(0xc10) = 0.05f;
+        F(0xc14) = 0.95f;
+    } else if (B(0x27) && mode == 4 && oldMode == 0x12) {
+        D(0x7c) = 800;
+        F(0xc10) = 0.02f;
+        F(0xc14) = 0.98f;
+    } else if ((mode == 0x12 || mode == 0x16) &&
+               (oldMode == 0x27 || oldMode == 0x28 || oldMode == 0x29 || oldMode == 0x2a ||
+                oldMode == 0x2b || oldMode == 0x2e || oldMode == 0x34)) {
+        D(0x7c) = 1;
+        F(0xc10) = 0.0f;
+        F(0xc14) = 1.0f;
+    } else if (mode == 0x35) {
+        F(0xc10) = gCamTransitionStartTo35_522;
+        D(0x7c) = gCamTransitionTime_522;
+        F(0xc14) = gCamTransitionStart_522;
+        fastBlend = true;
+    } else if (oldFast && (mode == 4 || mode == 0x1c || mode == 0xb || mode == 0x23)) {
+        D(0x7c) = 350;
+        F(0xc10) = 0.1f;
+        F(0xc14) = 0.9f;
+        fastBlend = true;
+    }
+
+    B(0x58) = 1;
+    D(0x78) = g_c0fd74;
+    B(0x57) = 1;
+    if (!B(0x4f)) {
+        *(CVector*)(this_ + 0x890) = *(CVector*)(active + 0x310);
+        *(CVector*)(this_ + 0x89c) = *(CVector*)(active + 0x2bc);
+        *(CVector*)(this_ + 0x8a8) = *(CVector*)(active + 0x328);
+        F(0x11c) = *(float*)(active + 0x218);
+        F(0x118) = *(float*)(active + 0x214);
+    } else {
+        memcpy(this_ + 0x890, this_ + 0x914, 3 * sizeof(CVector));
+        F(0x11c) = F(0x100);
+        F(0x118) = F(0x104);
+    }
+    active[0x176] = B(0x2c);
+    memcpy(active + 0x2c8, this_ + 0x860, 3 * sizeof(CVector));
+    *(short*)(active + 0x180) = mode;
+    SetTransitionTarget_522(active, *(CEntity_518**)(this_ + 0x958));
+    B(0x58) = 1;
+    D(0x78) = g_c0fd74;
+    B(0x57) = 1;
+    F(0x170) = *(float*)(active + 0x228);
+    memcpy(this_ + 0x8b4, active + 0x298, 3 * sizeof(CVector));
+    F(0xf8) = *(float*)(active + 0x1b4);
+    F(0x108) = *(float*)(active + 0x1b8);
+    F(0x114) = *(float*)(active + 0x1e8);
+
+    if (B(0x2b)) {
+        F(0xc18) = 0.0f;
+        F(0xc1c) = 1.0f;
+        D(0x80) = fastBlend ? 350 : 600;
+        return;
+    }
+    if (B(0x50) == 1) {
+        F(0xc10) = F(0xc24);
+        D(0x7c) = D(0xc2c);
+        F(0xc14) = F(0xc28);
+    }
+    F(0xc18) = F(0xc10);
+    D(0x80) = D(0x7c);
+    F(0xc1c) = F(0xc14);
 }
 
 // 0x522b20
@@ -2790,6 +3057,527 @@ static CVector* Pos_534(char* e) {
     CMatrix* m = *(CMatrix**)(e + 0x14);
     return m ? &m->pos : (CVector*)(e + 0x4);
 }
+// ---- 0x5321c0 (vehicle follow camera; placeholder names) ----
+extern float g_93ec88_532[][15];   // 0x93ec88: per vehicle kind (0..6) camera tuning rows of 15
+extern float g_bfc508_532;         // 0xbfc508
+extern float g_93eaac_532[];       // 0x93eaac: by vehicle-type index, zoom 1
+extern float g_93eac0_532[];       // 0x93eac0: zoom 2
+extern float g_93ead4_532[];       // 0x93ead4: zoom 3
+extern int g_bfc4fc_532;           // 0xbfc4fc (camera +0xb4, the vehicle zoom)
+extern short g_94b3f4_532;         // 0x94b3f4
+extern float g_bfd494_532;         // 0xbfd494: 0..1 blend for a trailer / passenger
+extern float g_93f630_532;         // 0x93f630
+extern float g_93f62c_532;         // 0x93f62c
+extern float g_93f628_532;         // 0x93f628
+extern float g_bfd190_532;         // 0xbfd190
+extern float g_bfd194_532;         // 0xbfd194
+extern float g_bfd198_532;         // 0xbfd198
+extern float g_93ebc4_532;         // 0x93ebc4
+extern float g_93f624_532;         // 0x93f624
+extern float g_93ebc8_532;         // 0x93ebc8
+extern float g_93ebcc_532;         // 0x93ebcc
+extern unsigned char g_bfcdb9_532; // 0xbfcdb9
+extern float g_93f61c_532;         // 0x93f61c
+extern float g_93f620_532;         // 0x93f620
+extern float g_93f618_532;         // 0x93f618
+extern char g_cb92d2_532;          // 0xcb92d2
+extern char g_cb92d3_532;          // 0xcb92d3
+extern float g_bfd490_532;         // 0xbfd490
+extern float g_93f614_532;         // 0x93f614
+extern float g_93f610_532;         // 0x93f610
+extern float g_93f60c_532;         // 0x93f60c
+extern float g_93f608_532;         // 0x93f608
+extern char g_bfd48c_532;          // 0xbfd48c
+extern float g_93f604_532;         // 0x93f604
+extern float g_93f600_532;         // 0x93f600
+extern float g_93f5fc_532;         // 0x93f5fc
+extern float g_93f5f8_532;         // 0x93f5f8: the pitch of the last call
+extern float g_93f5f4_532;         // 0x93f5f4
+extern float g_93f5f0_532;         // 0x93f5f0: the heading of the last call
+extern float g_93f5ec_532;         // 0x93f5ec
+extern char* g_c100b0_532;         // 0xc100b0: the vehicle for the collision pull-in (0x52d7c0)
+extern int g_bfd090_532;           // 0xbfd090
+extern unsigned char g_9dd15d_532; // 0x9dd15d
+extern CVector g_bfc438_532;       // 0xbfc438: the target of the last call
+struct CCamera_532 {
+    void Func_516a80(char* veh);   // 0x516a80
+    void Func_5195f0(char* veh);   // 0x5195f0
+};
+extern CCamera_532 gCamera_532;    // 0xbfc448
+struct CEntity_532 {
+    char* GetColModel();           // 0x545010 bounding box min +0, max +0xc
+    float GetHeading();            // 0x444b40
+};
+struct CPad_532 {
+    short Func_551a80(void* ped);  // 0x551a80
+    short Func_551b10(void* ped);  // 0x551b10
+    short Func_550590();           // 0x550590
+};
+typedef float(__thiscall* VehSlot53_532)(char*);
+#define T_532(i) (g_93ec88_532[kind][i])
+// the first non-null primary task of ped's task manager (intelligence +0x47c, +4)
+static CTask_530* Task_532(char* ped) {
+    return (CTask_530*)((CTaskMgr_530*)(*(char**)(ped + 0x47c) + 4))->Func_6ad8d0();
+}
+
+// Sub-camera mode 3/0x12/0x16: follows the vehicle (+0x21c) around target. Tuning row by vehicle
+// kind (0x93ec88); heading +0xbc / pitch +0xac with speeds +0xc0 / +0xb0 from the vehicle's
+// movement, the pad and the mouse; fov +0xb4 from the forward speed; front +0x190, source +0x19c,
+// the look-from points +0x1d8 / +0x1e4; then the collision pull-in (0x52d7c0) and near clip (0x523a30)
+// 0x5321c0
+void CCam_534::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
+    char* this_ = (char*)this;
+    char* veh = *(char**)(this_ + 0x21c);
+    if ((veh[0x36] & 7) != 2)
+        return;
+    CVector target = *t;
+    CPad_532* pad = (CPad_532*)GetPad_534(0);
+    char* driver = *(char**)(veh + 0x460);
+    if (driver && *(int*)(driver + 0x598) == 1)
+        pad = (CPad_532*)GetPad_534(1);
+    int kind = 0;
+    gCamera_532.Func_516a80(veh);
+    short model = *(short*)(veh + 0x22);
+    int cls = *(int*)(veh + 0x594);
+    if (model == 0x1b9 || model == 0x1d0 || model == 0x234 || model == 0x252)
+        kind = 5;
+    else if (model == 0x1d1 || model == 0x1f5)
+        kind = 6;
+    else if (*(int*)(veh + 0x590) == 9 || cls == 2)
+        kind = 1;
+    else if (cls == 3)
+        kind = 2;
+    else if (cls == 4) {
+        if (model == 0x208 && *(unsigned short*)(veh + 0x86c) >= g_94b3f4_532)
+            kind = 2;
+        else
+            kind = model == 0x21b ? 0 : 3;
+    } else if (cls == 5)
+        kind = 4;
+    float dist = T_532(1) + g_bfc508_532;
+    int typeIdx = 0;
+    ((CCamera_51762*)&gCamera_532)->Func_517620(((CVehicle_534*)veh)->Func_70b040(), &typeIdx);
+    float alphaOffset = 0.0f;
+    if ((veh[0x36] & 0xf8) == 0x40)
+        alphaOffset = 0.0f + g_93eac0_532[typeIdx];
+    else if (g_bfc4fc_532 == 1)
+        alphaOffset = 0.0f + g_93eaac_532[typeIdx];
+    else if (g_bfc4fc_532 == 2)
+        alphaOffset = 0.0f + g_93eac0_532[typeIdx];
+    else if (g_bfc4fc_532 == 3)
+        alphaOffset = 0.0f + g_93ead4_532[typeIdx];
+    float height = *(float*)(((CEntity_532*)veh)->GetColModel() + 0x14);
+    float tmp = (float)fabs(*(float*)(((CEntity_532*)veh)->GetColModel() + 0x4));
+    float length = tmp + tmp;
+    char* trailer = *(char**)(veh + 0x4c8);
+    if (trailer) {
+        if (g_bfd494_532 < 1.0f) {
+            float n = gTimeStep_534 * g_93f630_532 + g_bfd494_532;
+            g_bfd494_532 = n > 1.0f ? 1.0f : n;
+        }
+        float* mn = (float*)((CEntity_532*)trailer)->GetColModel();
+        float* mx = (float*)((CEntity_532*)trailer)->GetColModel();
+        CVector d;
+        d.x = mx[3] - mn[0];
+        d.y = mx[4] - mn[1];
+        d.z = mx[5] - mn[2];
+        float len = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+        length = g_93f62c_532 * g_bfd494_532 * len + length;
+        float tz = *(float*)(((CEntity_532*)trailer)->GetColModel() + 0x14);
+        float h0 = height;
+        if (!(tz < height))
+            height = tz;
+        height = (height - h0) * g_bfd494_532 + h0;
+        CVector* tp = Pos_534(trailer);
+        float k = (float)(g_bfd494_532 * 0.5);
+        float km = 1.0f - k;
+        target.x = km * target.x + k * tp->x;
+        target.y = km * target.y + k * tp->y;
+        target.z = km * target.z + k * tp->z;
+    } else if (cls == 9 || cls == 2) {
+        if (*(int*)(veh + 0x464)) {
+            if (g_bfd494_532 < 1.0f) {
+                float n = gTimeStep_534 * g_93f630_532 + g_bfd494_532;
+                g_bfd494_532 = n > 1.0f ? 1.0f : n;
+            }
+        } else if (g_bfd494_532 > 0.0f) {
+            float n = g_bfd494_532 - gTimeStep_534 * g_93f630_532;
+            g_bfd494_532 = n < 0.0 ? 0.0f : n;
+        }
+        height = g_93f628_532 * g_bfd494_532 + height;
+    } else
+        g_bfd494_532 = 0.0f;
+    length = g_bfd190_532 * length;
+    dist = length + dist;
+    float nearDist = length * T_532(3);
+    if (((CVehicle_534*)veh)->Func_70b040() == 3 && (veh[0x36] & 0xf8) != 0x40) {
+        CMatrix* m = *(CMatrix**)(veh + 0x14);
+        target.x = m->at.x * g_93ebc4_532 * height + target.x;
+        target.y = m->at.y * g_93ebc4_532 * height + target.y;
+        target.z = m->at.z * g_93ebc4_532 * height + target.z;
+    } else {
+        float e = T_532(0) * height - T_532(2);
+        if (e > 0.0f) {
+            target.z = target.z + e;
+            dist = e + dist;
+            alphaOffset = e * g_93f624_532 / dist + alphaOffset;
+        }
+    }
+    target.z = g_bfd194_532 * target.z;
+    alphaOffset = g_bfd198_532 + alphaOffset;
+    float minDist = T_532(4);
+    if (g_bfc4fc_532 == 1 && (kind == 0 || kind == 1))
+        minDist = (float)(minDist * 0.6499999761581421);
+    float lookDist = minDist < dist ? dist : minDist;
+    bool reset = B(0xa) != 0;
+    F(0xd0) = dist;
+    F(0xcc) = 3.5f;
+    if (reset)
+        F(0xb4) = 70.0f;
+    else {
+        if (cls == 0 || cls == 9) {
+            CMatrix* m = *(CMatrix**)(veh + 0x14);
+            float fwd = m->up.y * *(float*)(veh + 0x48) + m->up.x * *(float*)(veh + 0x44) + m->up.z * *(float*)(veh + 0x4c);
+            if (g_93ebc8_532 < fwd)
+                F(0xb4) = (fwd - g_93ebc8_532) * gTimeStep_534 + F(0xb4);
+        }
+        if (F(0xb4) > 70.0f) {
+            float p = (float)pow(g_93ebcc_532, gTimeStep_534);
+            F(0xb4) = (float)((F(0xb4) - 70.0) * p + 70.0);
+        }
+        if (F(0xb4) > 100.0)
+            F(0xb4) = 100.0f;
+        else if (F(0xb4) < 70.0f)
+            F(0xb4) = 70.0f;
+    }
+    CVector* front = (CVector*)(this_ + 0x190);
+    if (reset || g_bfc462_530 || g_bfc463_530) {
+        W(0xa) = 0;
+        B(0x3) = 1;
+        g_bfcdb9_532 = 1;
+        if (!g_bfc470_530 && !f) {
+            F(0xac) = 0.0f;
+            CMatrix* m = *(CMatrix**)(veh + 0x14);
+            float hd = m ? (float)atan2(-m->up.x, m->up.y) : *(float*)(veh + 0x10);
+            hd = (float)(hd - 1.5707963705062866);
+            F(0xbc) = hd;
+            if (g_bfc463_530)
+                F(0xbc) = (float)(hd + 3.1415927410125732);
+        }
+        F(0xc0) = 0.0f;
+        F(0xb0) = 0.0f;
+        F(0xc4) = 1000.0f;
+        float ca = (float)cos(F(0xac));
+        front->x = -(float)cos(F(0xbc)) * ca;
+        front->y = -(float)sin(F(0xbc)) * ca;
+        front->z = (float)sin(F(0xac));
+        F(0x1d8) = target.x - lookDist * front->x;
+        F(0x1dc) = target.y - lookDist * front->y;
+        F(0x1e0) = target.z - lookDist * front->z;
+        D(0x208) = g_c0fd74;
+        F(0x1e4) = target.x - dist * front->x;
+        F(0x1e8) = target.y - dist * front->y;
+        F(0x1ec) = target.z - dist * front->z;
+        D(0x218) = 0;
+        if (!g_bfc470_530 && !f)
+            F(0xac) = -alphaOffset;
+    }
+    front->x = target.x - F(0x1d8);
+    front->y = target.y - F(0x1dc);
+    front->z = target.z - F(0x1e0);
+    front->Normalise();
+    CVector d;
+    d.x = target.x - F(0x1e4);
+    d.y = target.y - F(0x1e8);
+    d.z = target.z - F(0x1ec);
+    float curDist = (float)sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
+    // the heading of the camera now and of the vehicle's movement (its own heading when slow)
+    float curBeta = (float)(atan2(-front->x, front->y) - 1.5707963705062866);
+    if (curBeta < -3.1415927410125732)
+        curBeta = (float)(curBeta + 6.2831854820251465);
+    float* mv = (float*)(veh + 0x44);
+    double mvx2 = mv[0] * mv[0];
+    float velBeta;
+    if ((float)sqrt(mvx2 + mv[1] * mv[1]) > 0.02f)
+        velBeta = (float)(atan2(-mv[0], mv[1]) - 1.5707963705062866);
+    else
+        velBeta = curBeta;
+    if (velBeta > curBeta + 3.1415927410125732)
+        velBeta = (float)(velBeta - 6.2831854820251465);
+    else if (velBeta < curBeta - 3.1415927410125732)
+        velBeta = (float)(velBeta + 6.2831854820251465);
+    // turn towards it, faster the more the vehicle slides sideways
+    float sideK = gTimeStep_534 * T_532(10);
+    float lim = gTimeStep_534 * T_532(11);
+    float dp = mv[1] * front->y + mv[0] * front->x + mv[2] * front->z;
+    CVector side;
+    side.x = mv[0] - dp * front->x;
+    side.y = mv[1] - dp * front->y;
+    side.z = mv[2] - dp * front->z;
+    float sideSpeed = (float)sqrt(side.x * side.x + side.y * side.y + side.z * side.z);
+    float k = sideSpeed * sideK;
+    if (!(k < 1.0f))
+        k = 1.0f;
+    float step = (velBeta - curBeta) * k;
+    if (step > lim)
+        step = lim;
+    else if (step < -lim)
+        step = -lim;
+    float nb = curBeta + step;
+    if (nb > F(0xbc) + 3.1415927410125732)
+        nb = (float)(nb - 6.2831854820251465);
+    else if (nb < F(0xbc) - 3.1415927410125732)
+        nb = (float)(nb + 6.2831854820251465);
+    float dt = gTimeStep_534 < 1.0f ? 1.0f : gTimeStep_534;
+    float betaSpeed = (nb - F(0xbc)) / dt;
+    float fz = front->z > 1.0f ? 1.0f : front->z;
+    if (fz < -1.0)
+        fz = -1.0f;
+    else if (!(front->z > 1.0f))
+        fz = front->z;
+    float targetAlpha = (float)asin(fz);
+    if (dist > curDist && nearDist < dist)
+        dist = nearDist > curDist ? nearDist : curDist;
+    // the highest pitch: tilted with the vehicle on a slope (and its roll for a car on wheels)
+    float maxAlpha = T_532(13);
+    float sp2 = (float)(mv[1] * mv[1] + mvx2 + mv[2] * mv[2]);
+    if (sp2 < 0.04f && (*(int*)(veh + 0x590) != 9 || *(unsigned char*)(veh + 0x804) >= 4) && cls != 3
+        && (cls != 4 || *(unsigned char*)(veh + 0x960))) {
+        CMatrix* m = *(CMatrix**)(veh + 0x14);
+        CVector up = { 0.0f, 0.0f, 1.0f };
+        CVector r, fw;
+        CrossProduct_5b3220(&r, &m->up, &up);
+        r.Normalise();
+        CrossProduct_5b3220(&fw, &r, &m->up);
+        fw.Normalise();
+        if (fw.x * front->x + fw.y * front->y + fw.z * front->z > 0.0f) {
+            float* box = (float*)((CEntity_532*)veh)->GetColModel();
+            float above = ((VehSlot53_532)(*(void***)veh)[0xd4 / 4])(veh);
+            above = target.z - Pos_534(veh)->z + above;
+            double bc = F(0xbc);
+            float rel = (float)(bc - (((CEntity_532*)veh)->GetHeading() - 1.5707963705062866));
+            float sideA = (float)asin((float)fabs((float)sin(rel)));
+            float cornerA = (float)atan2(box[3], -box[1]);
+            float reach;
+            if (cornerA < (double)sideA) {
+                float x = (float)(1.5707963705062866 - sideA);
+                if (x < 0.0)
+                    x = 0.0f;
+                reach = (float)((g_93f620_532 + box[3]) / (double)(float)cos(x));
+            } else
+                reach = (float)((g_93f61c_532 - box[1]) / (double)(float)cos(sideA));
+            m = *(CMatrix**)(veh + 0x14);
+            float cosRel = (float)cos((float)(bc - (((CEntity_532*)veh)->GetHeading() - 1.5707963705062866)));
+            double pitch = (float)atan2(m->up.z, m->up.Magnitude2D()) * cosRel;
+            maxAlpha = (float)((float)atan2(above, g_93f618_532 * reach) + pitch);
+            if (*(int*)(veh + 0x590) == 0 && *(unsigned char*)(veh + 0x960) > 1
+                && (float)fabs(DotProduct(*(CVector*)(veh + 0x50), m->up)) < 0.05000000074505806) {
+                double b2 = F(0xbc);
+                float c2 = (float)cos((float)(b2 - (((CEntity_532*)veh)->GetHeading() - 1.5707963705062866) + 1.5707963705062866));
+                maxAlpha = (float)atan2(m->right.z, m->right.Magnitude2D()) * c2 + maxAlpha;
+            }
+        }
+    }
+    targetAlpha = targetAlpha - alphaOffset;
+    if (targetAlpha > maxAlpha)
+        targetAlpha = maxAlpha;
+    else if (targetAlpha < -T_532(14))
+        targetAlpha = -T_532(14);
+    float alim = gTimeStep_534 * T_532(6);
+    float p = (float)pow(T_532(5), gTimeStep_534);
+    float alphaStep = (targetAlpha - F(0xac)) * (1.0f - p);
+    if (alphaStep > alim)
+        alphaStep = alim;
+    else if (alphaStep < -alim)
+        alphaStep = -alim;
+    // pad input: right stick (scaled by the fov), or the lean stick for kind 0
+    float dBeta = (float)-(int)pad->Func_551a80(0);
+    float dAlpha = (float)(int)pad->Func_551b10(0);
+    if (g_bfc063_534)
+        dAlpha = 0.0f;
+    float c = g_93eb2c_530 * g_93eb2c_530;
+    bool autoAlpha = true;
+    float fov = (float)(F(0xb4) / 80.0);
+    dBeta = (float)(dBeta * ((float)fabs(dBeta) * c) * (fov * 0.0714285746216774));
+    dAlpha = (float)(dAlpha * ((float)fabs(dAlpha) * c) * (fov * 0.04285714402794838));
+    if (model == 0x1bb || model == 0x1e6 || model == 0x196 || model == 0x20c || model == 0x250 || model == 0x208
+        || model == 0x20d || model == 0x212 || model == 0x213)
+        dAlpha = 0.0f;
+    else if (model == 0x234 || (*(int*)(veh + 0x590) == 0 && (*(unsigned*)(veh + 0x38c) & 0x20000))) {
+        dAlpha = 0.0f;
+        dBeta = 0.0f;
+    } else
+        autoAlpha = false;
+    if (g_93ea14_534 != 3) {
+        dAlpha = 0.0f;
+        dBeta = 0.0f;
+    }
+    if (kind == 0 && (float)fabs((float)pad->Func_550590()) > 120.0 && driver && Task_532(driver)
+        && Task_532(driver)->GetTaskType() != 0x2c0) {
+        float v = (float)pad->Func_550590();
+        dAlpha = (float)((float)fabs(v) * (g_93eb2c_530 * 0.5 * g_93eb2c_530) * v * (F(0xb4) / 80.0 * 0.04285714402794838)) + dAlpha;
+    }
+    if (dAlpha > 0.0f)
+        dAlpha = (float)(dAlpha * 0.5);
+    // the mouse: moves heading and pitch directly
+    bool mouse = false;
+    if (g_bfc063_534 && !*(short*)((char*)pad + 0x10e)) {
+        float my = (float)(g_c007c8_530 * 2.0);
+        float mx = (float)(-g_c007c4_530 * 2.0);
+        char lock = cls == 4 || cls == 3 ? g_cb92d3_532 : g_cb92d2_532;
+        if ((mx == 0.0f && my == 0.0f) || (!*(short*)((char*)pad + 0x2c) && lock)) {
+            if (g_bfd490_532 > 0.0f) {
+                dAlpha = 0.0f;
+                dBeta = 0.0f;
+                F(0xc0) = 0.0f;
+                F(0xb0) = 0.0f;
+                targetAlpha = F(0xac);
+                float n = g_bfd490_532 - gTimeStep_534;
+                mouse = true;
+                g_bfd490_532 = n < 0.0 ? 0.0f : n;
+            }
+        } else {
+            mouse = true;
+            float fv = (float)(F(0xb4) / 80.0);
+            dAlpha = my * g_bfc05c_530 * fv;
+            dBeta = mx * g_bfc05c_530 * fv;
+            F(0xc0) = 0.0f;
+            F(0xb0) = 0.0f;
+            targetAlpha = F(0xac);
+            g_bfd490_532 = (float)(g_93f614_532 * 50.0);
+        }
+    }
+    char* pass = *(char**)(veh + 0x464);
+    if (pass && Task_532(pass) && Task_532(pass)->GetTaskType() == 0x51d && (*((char*)Task_532(pass) + 0x2d) & 1))
+        dAlpha = maxAlpha - g_93f610_532 > F(0xac) ? gTimeStep_534 * g_93f60c_532 : 0.0f;
+    if (autoAlpha) {
+        bool level = true;
+        if (g_93ea18_534 != 0x12)
+            g_bfd48c_532 = 0;
+        else if (g_bfd48c_532)
+            level = false;
+        if (level && (float)fabs(alphaOffset + F(0xac)) > 0.05000000074505806)
+            dAlpha = (-alphaOffset - F(0xac)) * g_93f608_532;
+        else
+            g_bfd48c_532 = 1;
+    }
+    dAlpha = T_532(12) * dAlpha;
+    dBeta = T_532(12) * dBeta;
+    // heading: speed +0xc0 eased towards the turn (+ pad), clamped
+    float ease = (float)pow(T_532(8), gTimeStep_534);
+    float slim = T_532(9);
+    betaSpeed = dBeta + betaSpeed;
+    if (betaSpeed > slim)
+        betaSpeed = slim;
+    else if (betaSpeed < -slim)
+        betaSpeed = -slim;
+    double easeM = 1.0f - ease;
+    F(0xc0) = (float)(F(0xc0) * ease + betaSpeed * easeM);
+    if (g_93f604_532 > (float)fabs(F(0xc0)))
+        F(0xc0) = 0.0f;
+    if (mouse)
+        F(0xbc) = F(0xbc) + dBeta;
+    else
+        F(0xbc) = gTimeStep_534 * F(0xc0) + F(0xbc);
+    if (g_bfc470_530)
+        F(0xbc) = (float)(GetATanOfXY_534(front->x, front->y) + 3.1415927410125732);
+    if (F(0xbc) > 3.1415927410125732)
+        F(0xbc) = (float)(F(0xbc) - 6.2831854820251465);
+    else if (F(0xbc) < -3.1415927410125732)
+        F(0xbc) = (float)(F(0xbc) + 6.2831854820251465);
+    // pitch: pulled down when too close and too high, speed +0xb0 eased, clamped
+    if (kind <= 1 && F(0xac) > targetAlpha && dist <= curDist) {
+        int wheels = -1;
+        if (*(int*)(veh + 0x590) == 0)
+            wheels = *(unsigned char*)(veh + 0x960);
+        else if (*(int*)(veh + 0x590) == 9)
+            wheels = *(unsigned char*)(veh + 0x804);
+        if (wheels > 1)
+            dAlpha = (targetAlpha - F(0xac)) * g_93f600_532 + dAlpha;
+    }
+    F(0xb0) = (float)(F(0xb0) * ease + dAlpha * easeM);
+    if (dAlpha > 0.0f)
+        slim = (float)(slim * 0.5);
+    if (F(0xb0) > slim)
+        F(0xb0) = slim;
+    else if (F(0xb0) < -slim)
+        F(0xb0) = -slim;
+    if (g_93f5fc_532 > (float)fabs(F(0xb0)))
+        F(0xb0) = 0.0f;
+    if (mouse) {
+        targetAlpha = targetAlpha + dAlpha;
+        F(0xac) = dAlpha + F(0xac);
+    } else {
+        targetAlpha = gTimeStep_534 * F(0xb0) + targetAlpha;
+        F(0xac) = F(0xac) + alphaStep;
+    }
+    if (F(0xac) > maxAlpha) {
+        F(0xac) = maxAlpha;
+        F(0xb0) = 0.0f;
+    } else if (F(0xac) < -T_532(14)) {
+        F(0xac) = -T_532(14);
+        F(0xb0) = 0.0f;
+    }
+    if (g_93f5f4_532 > (float)fabs(g_93f5f8_532 - F(0xac)))
+        F(0xac) = g_93f5f8_532;
+    g_93f5f8_532 = F(0xac);
+    if (g_93f5ec_532 > (float)fabs(g_93f5f0_532 - F(0xbc)))
+        F(0xbc) = g_93f5f0_532;
+    g_93f5f0_532 = F(0xbc);
+    float ca = (float)cos(F(0xac));
+    front->x = -(float)cos(F(0xbc)) * ca;
+    front->y = -(float)sin(F(0xbc)) * ca;
+    front->z = (float)sin(F(0xac));
+    CVector* src = (CVector*)(this_ + 0x19c);
+    src->x = Func_516610_530(src->x, 4);
+    src->y = Func_516610_530(src->y, 4);
+    src->z = Func_516610_530(src->z, 4);
+    ((CCam_530*)this)->Func_516290();
+    g_bfc462_530 = 0; // the original clears both flags with one word store
+    g_bfc463_530 = 0;
+    src->x = target.x - dist * front->x;
+    src->y = target.y - dist * front->y;
+    src->z = target.z - dist * front->z;
+    targetAlpha = targetAlpha + alphaOffset;
+    *(CVector*)(this_ + 0x148) = target;
+    F(0x1f0) = F(0x1d8);
+    F(0x1f4) = F(0x1dc);
+    F(0x1f8) = F(0x1e0);
+    float ta = (float)cos(targetAlpha);
+    CVector f2;
+    f2.x = -(float)cos(F(0xbc)) * ta;
+    f2.y = -(float)sin(F(0xbc)) * ta;
+    f2.z = (float)sin(targetAlpha);
+    F(0x1d8) = target.x - f2.x * lookDist;
+    F(0x1dc) = target.y - f2.y * lookDist;
+    F(0x1e0) = target.z - lookDist * f2.z;
+    F(0x1e4) = target.x - dist * f2.x;
+    F(0x1e8) = target.y - f2.y * dist;
+    F(0x1ec) = target.z - dist * f2.z;
+    Func_519470(kind, g_bfc4fc_532);
+    if (g_93ea14_534 == 3) {
+        g_c100b0_532 = veh;
+        g_bfd090_532 = 0;
+        gCamera_532.Func_5195f0(veh);
+        if (veh[0x429] & 4)
+            g_9dd15d_532 = 1;
+        ((CCamera_52d*)&gCamera_532)->Func_52d7c0(src, &target);
+        ((CCamera_523*)&gCamera_532)->Func_523a30(veh, 0, src, &target);
+        g_c100b0_532 = 0;
+        src->x = Func_516610_530(src->x, 4);
+        src->y = Func_516610_530(src->y, 4);
+        src->z = Func_516610_530(src->z, 4);
+    }
+    g_bfc462_530 = 0;
+    g_bfc463_530 = 0;
+    src->x = Func_516610_530(src->x, 4);
+    src->y = Func_516610_530(src->y, 4);
+    src->z = Func_516610_530(src->z, 4);
+    ((CCam_530*)this)->Func_516290();
+    g_bfc438_532 = target;
+}
+#undef T_532
+
 // The sub-camera's per-frame update: works out the target position, heading and speed of the
 // target entity (+0x21c), then runs the function of the mode (+0xc).
 // 0x534e40
@@ -4033,6 +4821,22 @@ extern float g_ccef2c_5397; // 0xccef2c
 extern float g_ccef28_5397; // 0xccef28
 extern float g_d0d080_5397; // 0xd0d080: camera depth under water
 extern float g_d0d07c_5397; // 0xd0d07c: underwater blend
+
+// 0x518a40
+void CCamera_5397::Func_518a40(CVector* pos, CVector* target, CVector* up, float* fov) {
+    char* camera = (char*)this;
+    *(CVector*)(camera + 0x914) = *pos;
+    CVector& savedTarget = *(CVector*)(camera + 0x920);
+    savedTarget = *target;
+    *(CVector*)(camera + 0x92c) = *up;
+    *(float*)(camera + 0xec) = *fov;
+    float x = pos->x - savedTarget.x;
+    float y = pos->y - savedTarget.y;
+    float z = pos->z - savedTarget.z;
+    *(float*)(camera + 0x104) = GetATanOfXY_5397(x, y);
+    *(float*)(camera + 0x100) = GetATanOfXY_5397(sqrtf(x * x + y * y), z);
+}
+
 static inline float UToF_5397(unsigned u) { return (float)u; }
 // front normalised, up made perpendicular to it (modes 1 and 0x25: from the world -x axis)
 static void OrthoUp_5397(CVector& front, CVector& up, short mode) {
@@ -4829,6 +5633,23 @@ bool CClass_bfd4e0::Func_53d2a0(int key) {
     return gMouseCur_c007b8[kMouseButton_53d1b0[key - 1]] == 0;
 }
 
+struct CText_53d { char* Get(const char* key); }; // 0x6cda20
+extern CText_53d gText_53d; // 0x949960
+// Name of the mouse button bound to action (slot 2), from the GXT, or 0.
+// 0x53d620
+char* CClass_bfd4e0::Func_53d620(int action) {
+    switch (field_b78[action][2].key) {
+    case 1: return gText_53d.Get("FEC_MSL");
+    case 2: return gText_53d.Get("FEC_MSM");
+    case 3: return gText_53d.Get("FEC_MSR");
+    case 4: return gText_53d.Get("FEC_MWF");
+    case 5: return gText_53d.Get("FEC_MWB");
+    case 6: return gText_53d.Get("FEC_MXO");
+    case 7: return gText_53d.Get("FEC_MXT");
+    }
+    return 0;
+}
+
 // 0x53d810
 char CUnk_516ff4::Func_53d810(int a0) { return 0; }
 
@@ -4891,6 +5712,395 @@ void CClass_bfd4e0::Func_53d9f0(const CStruct_54fd90& mouse, bool unused) {
         SetMouseBinding(this, 0x8, 4);
         SetMouseBinding(this, 0x9, 5);
     }
+}
+
+// Pad-state helpers for key down (0x53dcf0..0x53e2d0) and up (0x53e380): each sets the shorts of the
+// pad state for the actions bound to key in slot; see 0x53e090 for the stick axes.
+// 0x53dcf0
+void CClass_bfd4e0::Func_53dcf0(int key, int slot, void* state) {
+    short* s = (short*)state;
+    if (field_b78[0x12][slot].key == key)
+        s[0x11] = 0xff;
+    if (field_b78[0x13][slot].key == key)
+        s[4] = 0xff;
+    if (field_b78[0x24][slot].key == key) {
+        s[5] = 0xff;
+        s[7] = 0xff;
+    }
+    if (field_b78[0x22][slot].key == key)
+        s[5] = 0xff;
+    if (field_b78[0x23][slot].key == key)
+        s[7] = 0xff;
+    if (field_b78[0x25][slot].key == key)
+        s[0x16] = 0xff;
+    if (field_b78[0x1d][slot].key == key)
+        s[0x12] = 0xff;
+    if (field_b78[0x1f][slot].key == key)
+        s[6] = 0xff;
+    if (field_b78[0x18][slot].key == key)
+        s[0x10] = 0xff;
+    if (field_b78[0x19][slot].key == key)
+        s[0xe] = 0xff;
+    if (field_b78[0x16][slot].key == key) {
+        if (field_12d8[1][slot]) {
+            s[1] = 0;
+            field_12d8[1][slot] = 1;
+        } else
+            s[1] = -128;
+    }
+    if (field_b78[0x17][slot].key == key) {
+        if (field_12d8[1][slot]) {
+            s[1] = 0;
+            field_12d8[1][slot] = 1;
+        } else
+            s[1] = 128;
+    }
+    if (field_b78[0x14][slot].key == key) {
+        if (field_12d8[0][slot]) {
+            s[0] = 0;
+            field_12d8[0][slot] = 1;
+        } else
+            s[0] = -128;
+    }
+    if (field_b78[0x15][slot].key == key) {
+        if (field_12d8[0][slot]) {
+            s[0] = 0;
+            field_12d8[0][slot] = 1;
+        } else
+            s[0] = 128;
+    }
+    if (field_b78[0x1a][slot].key == key)
+        s[8] = 0xff;
+    if (field_b78[0x1b][slot].key == key)
+        s[9] = 0xff;
+    if (field_b78[0x1c][slot].key == key)
+        s[0x17] = 0xff;
+    if (field_b78[0x1e][slot].key == key)
+        s[0x13] = 0xff;
+    if (field_b78[0x26][slot].key == key) {
+        if (s[2] == 128 || field_12d8[2][slot]) {
+            s[2] = 0;
+            field_12d8[2][slot] = 1;
+        } else
+            s[2] = -128;
+    }
+    if (field_b78[0x27][slot].key == key) {
+        if (s[2] == -128 || field_12d8[2][slot]) {
+            s[2] = 0;
+            field_12d8[2][slot] = 1;
+        } else
+            s[2] = 128;
+    }
+    if (field_b78[0x28][slot].key == key) {
+        if (s[3] == -128 || field_12d8[3][slot]) {
+            s[3] = 0;
+            field_12d8[3][slot] = 1;
+        } else
+            s[3] = 128;
+    }
+    if (field_b78[0x29][slot].key == key) {
+        if (s[3] == 128 || field_12d8[3][slot]) {
+            s[3] = 0;
+            field_12d8[3][slot] = 1;
+        } else
+            s[3] = -128;
+    }
+}
+
+// 0x53df90
+void CClass_bfd4e0::Func_53df90(int key, int slot, void* state) {
+    short* s = (short*)state;
+    if (field_b78[8][slot].key == key)
+        s[0xe] = 0xff;
+    if (field_b78[9][slot].key == key)
+        s[0x10] = 0xff;
+    if (field_b78[0xf][slot].key == key)
+        s[0x12] = 0xff;
+}
+
+// 0x53dfe0
+void CClass_bfd4e0::Func_53dfe0(int key, int slot, void* state) {
+    short* s = (short*)state;
+    if (field_b78[0xe][slot].key == key)
+        s[0x13] = 0xff;
+    if (field_b78[0xc][slot].key == key)
+        s[0xe] = 0xff;
+    if (field_b78[0x10][slot].key == key)
+        s[4] = 0xff;
+    if (field_b78[3][slot].key == key)
+        s[5] = 0xff;
+    if (field_b78[2][slot].key == key)
+        s[7] = 0xff;
+    if (field_b78[0xd][slot].key == key)
+        s[0x10] = 0xff;
+    if (field_b78[0xf][slot].key == key)
+        s[0x12] = 0xff;
+    if (gField_c33a04 == true && field_b78[0x2c][slot].key == key)
+        s[4] = 0xff;
+}
+
+// Key down for the on-foot actions: sets the pad state's shorts for actions bound to key in slot.
+// The stick pairs use field_12d8[axis][slot]: pressing the second direction while the first is held
+// (flag set, or the opposite value already there for 0x20/0x21, 0x33/0x34) centres the axis and sets the flag.
+// 0x53e090
+void CClass_bfd4e0::Func_53e090(int key, int slot, void* state) {
+    GetPad(0);
+    short* s = (short*)state;
+    if (field_b78[0][slot].key == key)
+        s[0x11] = 0xff;
+    if (field_b78[1][slot].key == key)
+        s[4] = 0xff;
+    if (field_b78[0x2d][slot].key == key)
+        s[6] = 0xff;
+    if (field_b78[4][slot].key == key) {
+        if (field_12d8[1][slot]) {
+            s[1] = 0;
+            field_12d8[1][slot] = 1;
+        } else
+            s[1] = -128;
+    }
+    if (field_b78[5][slot].key == key) {
+        if (field_12d8[1][slot]) {
+            s[1] = 0;
+            field_12d8[1][slot] = 1;
+        } else
+            s[1] = 128;
+    }
+    if (field_b78[6][slot].key == key) {
+        if (field_12d8[0][slot]) {
+            s[0] = 0;
+            field_12d8[0][slot] = 1;
+        } else
+            s[0] = -128;
+    }
+    if (field_b78[7][slot].key == key) {
+        if (field_12d8[0][slot]) {
+            s[0] = 0;
+            field_12d8[0][slot] = 1;
+        } else
+            s[0] = 128;
+    }
+    if (field_b78[0x11][slot].key == key)
+        s[0x15] = 0xff;
+    if (field_b78[0x31][slot].key == key) {
+        if (s[9]) {
+            s[9] = 0;
+            s[8] = 0;
+        } else
+            s[8] = 0xff;
+    }
+    if (field_b78[0x32][slot].key == key) {
+        if (s[8]) {
+            s[9] = 0;
+            s[8] = 0;
+        } else
+            s[9] = 0xff;
+    }
+    if (field_b78[0x20][slot].key == key) {
+        if (s[2] == 128 || field_12d8[2][slot]) {
+            s[2] = 0;
+            field_12d8[2][slot] = 1;
+        } else
+            s[2] = -128;
+    }
+    if (field_b78[0x21][slot].key == key) {
+        if (s[2] == -128 || field_12d8[2][slot]) {
+            s[2] = 0;
+            field_12d8[2][slot] = 1;
+        } else
+            s[2] = 128;
+    }
+    if (gField_c33a04 == true) {
+        if (field_b78[0x33][slot].key == key) {
+            if (s[3] == -128 || field_12d8[3][slot]) {
+                s[3] = 0;
+                field_12d8[3][slot] = 1;
+            } else
+                s[3] = 128;
+        }
+        if (field_b78[0x34][slot].key == key) {
+            if (s[3] == 128 || field_12d8[3][slot]) {
+                s[3] = 0;
+                field_12d8[3][slot] = 1;
+            } else
+                s[3] = -128;
+        }
+    }
+}
+
+// 0x53e2d0
+void CClass_bfd4e0::Func_53e2d0(int key, int slot, void* state) {
+    short* s = (short*)state;
+    if (field_b78[0xb][slot].key == key)
+        s[0xd] = 0xff;
+    if (field_b78[0x30][slot].key == key) {
+        if (s[0xb]) {
+            s[0xa] = 0;
+            s[0xb] = 0;
+        } else
+            s[0xa] = 0xff;
+    }
+    if (field_b78[0x2f][slot].key == key) {
+        if (s[0xa]) {
+            s[0xa] = 0;
+            s[0xb] = 0;
+        } else
+            s[0xb] = 0xff;
+    }
+    if (field_b78[0x2e][slot].key == key)
+        s[0x14] = 0xff;
+}
+
+// 0x53e350
+void CClass_bfd4e0::Func_53e350(int key, int slot, void* state) {
+    if (field_b78[10][slot].key == key)
+        ((short*)state)[0xf] = 0xff;
+}
+
+// 0x53e380
+void CClass_bfd4e0::Func_53e380(int key, int slot, void* state) {
+    short* s = (short*)state;
+    if (field_b78[0x2e][slot].key == key)
+        s[0x14] = 0;
+    if (field_b78[0x25][slot].key == key)
+        s[0x16] = 0;
+}
+
+// Clears the binding of action in slot (key 0x420 for the keyboard slots 0/1, 0 for mouse/pad), then renumbers.
+// 0x53e3c0
+void CClass_bfd4e0::Func_53e3c0(int action, int slot) {
+    switch (slot) {
+    case 0:
+        field_b78[action][slot].key = 0x420;
+        field_b78[action][slot].priority = 0;
+        break;
+    case 1:
+        field_b78[action][slot].key = 0x420;
+        field_b78[action][slot].priority = 0;
+        break;
+    case 2:
+        field_b78[action][slot].key = 0;
+        field_b78[action][slot].priority = 0;
+        break;
+    case 3:
+        field_b78[action][slot].key = 0;
+        field_b78[action][slot].priority = 0;
+        break;
+    }
+    Func_53d8d0(action);
+}
+
+unsigned char ToGameChar_53e(unsigned char c); // 0x736be0
+void InsertNumbers_53e(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out); // 0x6cb9c0
+int  GxtStrlen_53e(const char* s); // 0x6cb670
+void GxtStrncpy_53e(char* dst, const char* src, int n); // 0x6cb690 (n is 16-bit there; 0x53ea30 passes it unextended)
+extern char gKeyName_bfe80c[0x32]; // 0xbfe80c
+extern char gKeyName_bfe7ec[0x20]; // 0xbfe7ec
+extern char gKeyName_bfe7cc[0x20]; // 0xbfe7cc
+// the key is re-read for each use (an accessor in the original?); reading it once into a local doesn't match
+static inline int GetKey_53e(CClass_bfd4e0* c, int action, int type) { return c->field_b78[action][type].key; }
+// Name of the keyboard key bound to action in slot type (0/1): the character itself, or a GXT "FEC_*" text; 0 if none.
+// 0x53e440
+char* CClass_bfd4e0::Func_53e440(int action, int type) {
+    memset(gKeyName_bfe80c, 0, sizeof(gKeyName_bfe80c));
+    if (GetKey_53e(this, action, type) == 0x420)
+        return 0;
+    if (GetKey_53e(this, action, type) >= 0 && GetKey_53e(this, action, type) <= 0xff) {
+        char cs[8]; // only to match: the original keeps the character in an 8-byte frame slot
+        cs[0] = (char)GetKey_53e(this, action, type);
+        char& c = cs[0];
+        if (c == '*')
+            return gText_53d.Get("FEC_AST");
+        if (c == ' ')
+            return gText_53d.Get("FEC_SPC");
+        if (c == '^') {
+            if (gKeyboardLanguage == 2) {
+                gKeyName_bfe80c[0] = '|';
+                gKeyName_bfe80c[1] = 0;
+                return gKeyName_bfe80c;
+            }
+        } else if (c == (char)0xb2 && gKeyboardLanguage == 1) {
+            gKeyName_bfe80c[0] = '2';
+            gKeyName_bfe80c[1] = 0;
+            return gKeyName_bfe80c;
+        }
+        gKeyName_bfe80c[0] = ToGameChar_53e(c);
+        if (!gKeyName_bfe80c[0])
+            gKeyName_bfe80c[0] = ToGameChar_53e('#');
+        gKeyName_bfe80c[1] = 0;
+        return gKeyName_bfe80c;
+    }
+    int key = GetKey_53e(this, action, type);
+    switch (key) {
+    case 0x3e9: case 0x3ea: case 0x3eb: case 0x3ec: case 0x3ed: case 0x3ee:
+    case 0x3ef: case 0x3f0: case 0x3f1: case 0x3f2: case 0x3f3: case 0x3f4:
+        InsertNumbers_53e(gText_53d.Get("FEC_FNC"), key - 1000, -1, -1, -1, -1, -1, gKeyName_bfe7ec);
+        return gKeyName_bfe7ec;
+    case 0x3f5: return gText_53d.Get("FEC_IRT");
+    case 0x3f6: return gText_53d.Get("FEC_DLL");
+    case 0x3f7: return gText_53d.Get("FEC_HME");
+    case 0x3f8: return gText_53d.Get("FEC_END");
+    case 0x3f9: return gText_53d.Get("FEC_PGU");
+    case 0x3fa: return gText_53d.Get("FEC_PGD");
+    case 0x3fb: return gText_53d.Get("FEC_UPA");
+    case 0x3fc: return gText_53d.Get("FEC_DWA");
+    case 0x3fd: return gText_53d.Get("FEC_LFA");
+    case 0x3fe: return gText_53d.Get("FEC_RFA");
+    case 0x3ff: return gText_53d.Get("FEC_FWS");
+    case 0x400: return gText_53d.Get("FECSTAR");
+    case 0x401: return gText_53d.Get("FEC_PLS");
+    case 0x402: return gText_53d.Get("FEC_MIN");
+    case 0x403: return gText_53d.Get("FEC_DOT");
+    case 0x404: InsertNumbers_53e(gText_53d.Get("FEC_NMN"), 1, -1, -1, -1, -1, -1, gKeyName_bfe7ec); return gKeyName_bfe7ec;
+    case 0x405: InsertNumbers_53e(gText_53d.Get("FEC_NMN"), 2, -1, -1, -1, -1, -1, gKeyName_bfe7ec); return gKeyName_bfe7ec;
+    case 0x406: InsertNumbers_53e(gText_53d.Get("FEC_NMN"), 3, -1, -1, -1, -1, -1, gKeyName_bfe7ec); return gKeyName_bfe7ec;
+    case 0x407: InsertNumbers_53e(gText_53d.Get("FEC_NMN"), 4, -1, -1, -1, -1, -1, gKeyName_bfe7ec); return gKeyName_bfe7ec;
+    case 0x408: InsertNumbers_53e(gText_53d.Get("FEC_NMN"), 5, -1, -1, -1, -1, -1, gKeyName_bfe7ec); return gKeyName_bfe7ec;
+    case 0x409: return gText_53d.Get("FEC_NLK");
+    case 0x40a: InsertNumbers_53e(gText_53d.Get("FEC_NMN"), 6, -1, -1, -1, -1, -1, gKeyName_bfe7ec); return gKeyName_bfe7ec;
+    case 0x40b: InsertNumbers_53e(gText_53d.Get("FEC_NMN"), 7, -1, -1, -1, -1, -1, gKeyName_bfe7ec); return gKeyName_bfe7ec;
+    case 0x40c: InsertNumbers_53e(gText_53d.Get("FEC_NMN"), 8, -1, -1, -1, -1, -1, gKeyName_bfe7ec); return gKeyName_bfe7ec;
+    case 0x40d: InsertNumbers_53e(gText_53d.Get("FEC_NMN"), 9, -1, -1, -1, -1, -1, gKeyName_bfe7ec); return gKeyName_bfe7ec;
+    case 0x40e: InsertNumbers_53e(gText_53d.Get("FEC_NMN"), 0, -1, -1, -1, -1, -1, gKeyName_bfe7ec); return gKeyName_bfe7ec;
+    case 0x40f: return gText_53d.Get("FEC_ETR");
+    case 0x410: return gText_53d.Get("FEC_SLK");
+    case 0x411: return gText_53d.Get("FEC_PSB");
+    case 0x412: return gText_53d.Get("FEC_BSP");
+    case 0x413: return gText_53d.Get("FEC_TAB");
+    case 0x414: return gText_53d.Get("FEC_CLK");
+    case 0x415: return gText_53d.Get("FEC_RTN");
+    case 0x416: return gText_53d.Get("FEC_LSF");
+    case 0x417: return gText_53d.Get("FEC_RSF");
+    case 0x419: return gText_53d.Get("FEC_LCT");
+    case 0x41a: return gText_53d.Get("FEC_RCT");
+    case 0x41b: return gText_53d.Get("FEC_LAL");
+    case 0x41c: return gText_53d.Get("FEC_RAL");
+    case 0x41d: return gText_53d.Get("FEC_LWD");
+    case 0x41e: return gText_53d.Get("FEC_RWD");
+    case 0x41f: return gText_53d.Get("FEC_WRC");
+    case 0x418: return gText_53d.Get("FEC_SFT");
+    }
+    return 0;
+}
+
+// Name of what action is bound to, into out: joystick button first when the pad is the
+// controller (0xc33a04), else mouse; then keyboard slots 0 and 1, then the other of joystick/mouse.
+// 0x53ea30
+void CClass_bfd4e0::Func_53ea30(unsigned short action, char* out, int size) {
+    char* s;
+    if (gField_c33a04 && field_b78[action][3].key) {
+        InsertNumbers_53e(gText_53d.Get("FEC_JBO"), field_b78[action][3].key, -1, -1, -1, -1, -1, gKeyName_bfe7cc);
+        s = gKeyName_bfe7cc;
+    } else if (!gField_c33a04 && (s = Func_53d620(action)) != 0) {
+    } else if ((s = Func_53e440(action, 0)) == 0 && (s = Func_53e440(action, 1)) == 0) {
+        if (field_b78[action][3].key) {
+            InsertNumbers_53e(gText_53d.Get("FEC_JBO"), field_b78[action][3].key, -1, -1, -1, -1, -1, gKeyName_bfe7cc);
+            s = gKeyName_bfe7cc;
+        } else {
+            s = Func_53d620(action);
+        }
+    }
+    GxtStrncpy_53e(out, s, size - (unsigned short)GxtStrlen_53e(s)); // sic: size minus the name's length
 }
 
 // Binds key to slot of action, with priority = (bindings already used) + 1, after renumbering.
@@ -5110,6 +6320,112 @@ void CClass_bfd4e0::ApplyKey_540600(int key, int slot, int stateOffset) {
     Func_53e2d0(key, slot, st);
 }
 
+// Default joystick bindings (slot 3) for a pad with the given number of buttons (at most 16; each case
+// falls through to the lower buttons); one layout for the pad with vendor 0x3427 / product 0x1190, another for the rest.
+// 0x53ff90
+void CClass_bfd4e0::Func_53ff90(int buttons) {
+    field_0 = 1;
+    if ((unsigned)buttons > 16)
+        buttons = 16;
+    if (gPad0VendorId == 0x3427 && gPad0ProductId == 0x1190) {
+        switch (buttons) {
+        case 16:
+            Func_53eaf0(0x30, 16, 3);
+        case 15:
+            Func_53eaf0(0x32, 15, 3);
+            Func_53eaf0(0x1b, 15, 3);
+        case 14:
+            Func_53eaf0(0x2f, 14, 3);
+        case 13:
+            Func_53eaf0(0x31, 13, 3);
+            Func_53eaf0(0x1a, 13, 3);
+        case 12:
+        case 11:
+            Func_53eaf0(0xe, 11, 3);
+            Func_53eaf0(0x1e, 11, 3);
+        case 10:
+            Func_53eaf0(0x1d, 10, 3);
+            Func_53eaf0(0xf, 10, 3);
+        case 9:
+            Func_53eaf0(0xb, 9, 3);
+        case 8:
+            Func_53eaf0(0x1f, 8, 3);
+            Func_53eaf0(0x2d, 8, 3);
+        case 7:
+            Func_53eaf0(0x10, 7, 3);
+            Func_53eaf0(0x1, 7, 3);
+            Func_53eaf0(0x13, 7, 3);
+        case 6:
+            Func_53eaf0(0x2, 6, 3);
+            Func_53eaf0(0x23, 6, 3);
+        case 5:
+            Func_53eaf0(0x3, 5, 3);
+            Func_53eaf0(0x22, 5, 3);
+        case 4:
+            Func_53eaf0(0x19, 4, 3);
+            Func_53eaf0(0xc, 4, 3);
+            Func_53eaf0(0x8, 4, 3);
+        case 3:
+            Func_53eaf0(0x18, 3, 3);
+            Func_53eaf0(0xd, 3, 3);
+            Func_53eaf0(0x9, 3, 3);
+        case 2:
+            Func_53eaf0(0x0, 2, 3);
+            Func_53eaf0(0x12, 2, 3);
+        case 1:
+            Func_53eaf0(0xa, 1, 3);
+        }
+    } else {
+        switch (buttons) {
+        case 16:
+            Func_53eaf0(0x30, 16, 3);
+        case 15:
+            Func_53eaf0(0x32, 15, 3);
+            Func_53eaf0(0x1b, 15, 3);
+        case 14:
+            Func_53eaf0(0x2f, 14, 3);
+        case 13:
+            Func_53eaf0(0x31, 13, 3);
+            Func_53eaf0(0x1a, 13, 3);
+        case 12:
+        case 11:
+            Func_53eaf0(0xe, 11, 3);
+            Func_53eaf0(0x1e, 11, 3);
+        case 10:
+            Func_53eaf0(0x1d, 10, 3);
+            Func_53eaf0(0xf, 10, 3);
+        case 9:
+            Func_53eaf0(0xb, 9, 3);
+        case 8:
+            Func_53eaf0(0x1f, 8, 3);
+            Func_53eaf0(0x2d, 8, 3);
+        case 7:
+            Func_53eaf0(0x10, 7, 3);
+            Func_53eaf0(0x1, 7, 3);
+            Func_53eaf0(0x13, 7, 3);
+        case 6:
+            Func_53eaf0(0x2, 6, 3);
+            Func_53eaf0(0x23, 6, 3);
+        case 5:
+            Func_53eaf0(0x3, 5, 3);
+            Func_53eaf0(0x22, 5, 3);
+        case 4:
+            Func_53eaf0(0xa, 4, 3);
+        case 3:
+            Func_53eaf0(0x19, 3, 3);
+            Func_53eaf0(0xc, 3, 3);
+            Func_53eaf0(0x8, 3, 3);
+        case 2:
+            Func_53eaf0(0x18, 2, 3);
+            Func_53eaf0(0xd, 2, 3);
+            Func_53eaf0(0x9, 2, 3);
+        case 1:
+            Func_53eaf0(0x0, 1, 3);
+            Func_53eaf0(0x12, 1, 3);
+        }
+    }
+}
+
 // keyboard -> pad for each of the 0x3b actions (both keyboard slots); keys 0x420 = none
 // 0x540600
 void CClass_bfd4e0::Func_540600() {
@@ -5236,6 +6552,86 @@ void CClass_bfd4e0::Func_541470() {
         gObj_bfd4e0.Func_53eaf0(0x0, 0x1, 3);
         gObj_bfd4e0.Func_53eaf0(0x12, 0x1, 3);
     }
+}
+
+// Radius for reporting crime type (0x541920): 60 for 12, 16, 17; 30 for 20; else 14.
+// 0x5418d0
+float Func_5418d0(int type) {
+    switch (type) {
+    case 12:
+    case 16:
+    case 17:
+        return 60.0f;
+    case 20:
+        return 30.0f;
+    }
+    return 14.0f;
+}
+
+struct CWanted_541 { // the player's wanted state (*(ped + 0x480)); only what 0x541920 touches
+    void Func_57b520(int type, CVector* pos, CEntity* victim, bool policeVictim); // 0x57b520
+    void Func_57b540(int type, CVector* pos, CEntity* victim, bool policeVictim); // 0x57b540
+    void Func_57b690(int a);  // 0x57b690
+    char  pad_0[0x14];
+    float field_14;           // +0x14
+    char  pad_18[0x2c - 0x18];
+    int   field_2c;           // +0x2c
+};
+struct CPlayerPed_541 {
+    void Func_626b60(int a); // 0x626b60
+    char pad_0[0x480];
+    CWanted_541** playerData; // +0x480: first member = wanted
+};
+CPlayerPed_541* FindPlayerPed_541(int player); // 0x560ee0
+bool Func_625400_541(int pedType);              // 0x625400 (used as a bool)
+bool IsPedPointerValid_541(CEntity* ped);       // 0x604f30
+void PrintBig_541(const char* text, int time, int style); // 0x6ccc90
+int  Func_57b710_541(CVector pos, float radius); // 0x57b710
+char Func_54d720_541();                          // 0x54d720
+extern unsigned char gPlayerIndex_541;           // 0xc100bc
+// CPlaceable::GetPosition (0x404b30), inlined here
+static inline CVector* PosOf_541(CPlaceable* e) { return e->m_matrix ? (CVector*)((char*)e->m_matrix + 0x30) : (CVector*)&e->m_placement; }
+extern char gPlayerInfo_c10188[];                // 0xc10188: player infos, 0x190 each (+0: score/money?)
+// Crime of the given type committed by `by` (only player peds, ped type +0x598 0 or 1) against victim.
+// Type 2 against a valid ped with flag 0x800000 at +0x46c while not wanted (+0x2c): "GOODBOY" message and
+// +50 for the player (not when the victim's state is 0x36/0x37). Type 0 does nothing.
+// 0x541920
+void Func_541920(int type, CEntity* victim, CPed* by) {
+    bool policeVictim = false;
+    if (!by)
+        return;
+    if (*(int*)((char*)by + 0x598) != 0 && *(int*)((char*)by + 0x598) != 1)
+        return;
+    if (victim && (((char*)victim)[0x36] & 7) == 3)
+        policeVictim = Func_625400_541(*(int*)((char*)victim + 0x598));
+    if (type == 2) {
+        if ((((char*)victim)[0x36] & 7) == 3 && IsPedPointerValid_541(victim)) {
+            CWanted_541* w = *(CWanted_541***)((char*)by + 0x480) ? **(CWanted_541***)((char*)by + 0x480) : 0;
+            if (w->field_2c == 0 && (*(int*)((char*)victim + 0x46c) & 0x800000)) {
+                int state = *(int*)((char*)victim + 0x530);
+                if (state == 0x36 || state == 0x37)
+                    return;
+                PrintBig_541(gText_53d.Get("GOODBOY"), 5000, 0);
+                *(int*)(gPlayerInfo_c10188 + gPlayerIndex_541 * 0x190) += 50;
+                return;
+            }
+        }
+    } else if (type == 0)
+        return;
+    CVector pos = *PosOf_541(by);
+    if ((*FindPlayerPed_541(-1)->playerData)->field_14 >= 0.0f) {
+        if (!Func_57b710_541(*PosOf_541(by), Func_5418d0(type))
+            && !((type == 4 || type == 5 || type == 0xd || type == 0xe) && Func_54d720_541())) {
+            (*FindPlayerPed_541(-1)->playerData)->Func_57b520(type, &pos, victim, policeVictim);
+        } else {
+            (*FindPlayerPed_541(-1)->playerData)->Func_57b540(type, &pos, victim, policeVictim);
+            (*FindPlayerPed_541(-1)->playerData)->Func_57b690(1);
+        }
+    }
+    if (type == 3)
+        FindPlayerPed_541(-1)->Func_626b60(1);
+    else if (type == 5 || type == 0x13)
+        FindPlayerPed_541(-1)->Func_626b60(2);
 }
 
 // 0x541b50

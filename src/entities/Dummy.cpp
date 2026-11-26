@@ -78,5 +78,16 @@ void CDummy::operator delete(void* p) {
         pool->field_c = i;
 }
 
+// 0x542030
+bool IsValidPoolDummy_542030(CEntity* entity) {
+    if (entity) {
+        CUnk_541e50* pool = g_c018b8;
+        int index = ((char*)entity - pool->field_0) / 0x38;
+        if (index >= 0 && index <= pool->field_8)
+            return true;
+    }
+    return false;
+}
+
 // CDummy scalar deleting destructor: ~CDummy and operator delete inlined
 // 0x542070 target: ??_GCDummy@@UAEPAXI@Z

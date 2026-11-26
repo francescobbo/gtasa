@@ -2,9 +2,21 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
+#include "Referenced.h"
 
 // 0x66b720
 int CTaskSimpleCarGetIn::GetTaskType() { return 807; }
+
+struct CAnimAssoc_66b7 { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
+void AssocDeleteCB_66b7(void* assoc, void* data); // 0x4db9e0
+// drops the vehicle reference; a running anim (+0xc) gets the delete callback
+// 0x66b730
+CTaskSimpleCarGetIn::~CTaskSimpleCarGetIn() {
+    if (field_18)
+        field_18->RemoveReference(&field_18);
+    if (field_c)
+        ((CAnimAssoc_66b7*)field_c)->SetFinishCallback(AssocDeleteCB_66b7, 0);
+}
 
 // 0x66b7a0
 bool CTaskSimpleCarGetIn::Vfunc6(void* p0, int a1, void* p2) {
@@ -16,3 +28,14 @@ bool CTaskSimpleCarGetIn::Vfunc6(void* p0, int a1, void* p2) {
     }
     return false;
 }
+
+struct CLineUp_66b7 { void Func_677940(CPed* ped, CReferenced* veh, void* assoc); }; // 0x677940 (unwritten) lines the ped up with the vehicle
+// the line-up helper (+0x20) moves the ped with the vehicle
+// 0x66b7d0
+bool CTaskSimpleCarGetIn::Vfunc8(void* p) {
+    ((CLineUp_66b7*)field_20)->Func_677940((CPed*)p, field_18, (void*)field_c);
+    return true;
+}
+
+// emitted with the vtable (outside the row)
+// 0x670c00 target: ??_GCTaskSimpleCarGetIn@@UAEPAXI@Z

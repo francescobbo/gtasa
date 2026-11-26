@@ -332,6 +332,9 @@ void RenderWeaponEffects_776040() {
 
 extern CWeaponInfo gWeaponInfos_d164e8_777[80]; // 0xd164e8: weapon infos
 // weapon info of a type for a skill level: 0 type+25, 1 type, 2 type+36, 3 type+47
+// 0x7771d0
+void Func_7771d0() {}
+
 // 0x7771e0
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) {
     if (skill == 0)

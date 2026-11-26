@@ -26,6 +26,25 @@ void Func_6c7bc0(CTask* t, bool* a, bool* b) {
 // 0x6c7bf0
 CUnk_6c7ba2* Func_6c7bf0(int a0, CUnk_6c7ba2* p1, CUnk_6c7ba2* p2) { p1->field_0 = 0; p2->field_0 = 0; return p1; }
 
+// a move state from t's type: 4 for types 1019..1021, else 1 (0 for no task; sic: the three
+// tests are the same, and t is used even when null)
+// 0x6c7c70
+char Func_6c7c70(CTask* t) {
+    char r = 0;
+    if (t)
+        r = 1;
+    switch (t->GetTaskType()) {
+    case 1019: case 1020: case 1021: r = 4;
+    }
+    switch (t->GetTaskType()) {
+    case 1019: case 1020: case 1021: r = 2;
+    }
+    switch (t->GetTaskType()) {
+    case 1019: case 1020: case 1021: r = 4;
+    }
+    return r;
+}
+
 // 0x6c7e20
 void CUnk_6c7ba2_2::Func_6c7e20(int a0) {
     if (field_0 < 30) {

@@ -3,6 +3,7 @@
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "Unk_4437ab.h"
 
 // Unit 0x458e20-0x45f3e0 (split from unit_44ac20.cpp; start: low objmap boundary, after the path-node
@@ -179,7 +180,15 @@ bool CPickup_459::IsHidden() {
 
 // queued pickup texts (0x24 each at 0x9f0098, count 0x9f0090): position, scale, colour, flags (bit 1:
 // text is a key with numbers), a money value or a text
-struct CPickupText_459 { float x, y, pad8, w, h; unsigned char r, g, b, a; unsigned char flags, pad[3]; int value; const char* text; };
+struct CPickupText_459 {
+    float x, y;
+    int weapon;
+    float w, h;
+    unsigned char r, g, b, a;
+    unsigned char flags, ammunition, pad[2];
+    int value;
+    const char* text;
+};
 extern CPickupText_459 gPickupTexts_9f0098[]; // 0x9f0098
 extern unsigned short gNumPickupTexts_9f0090; // 0x9f0090
 extern char gTextBuf_bfe9b0[];                // 0xbfe9b0
@@ -255,6 +264,15 @@ int GetActualPickupIndex_4596a0(int handle) {
 void ClearBlipForEntity_459(int type, int handle); // 0x5a52d0
 struct CEntityV_459 { virtual void DeletingDtor(int flags); };
 void WorldRemove_459(void* e);                     // 0x57c480
+
+// 0x459540
+CPickup_459* FindPickupForObject_459540(void* object) {
+    int index = 0;
+    for (CRec_9f02dc* pickup = gRecs_9f02dc; (int)pickup < (int)(gRecs_9f02dc + 620); ++pickup, ++index)
+        if (pickup->c && pickup->a == (int)object)
+            return &gPickups_9f02d8[index];
+    return gPickups_9f02d8;
+}
 // text key of a pickup message: 1 PROP_3, 2 PROP_4, else FESZ_CA
 // 0x459970
 const char* GetPropertyKey_459970(int i) {
@@ -290,6 +308,143 @@ bool CPickup_459::IsVisible() {
     float* c = m ? (float*)(m + 0x30) : (float*)(gCameraPlaceable_bfc448 + 4);
     float dx = c[0] - px, dy = c[1] - py;
     return sqrtf(dx * dx + dy * dy) < 100.0;
+}
+
+extern CPlaceable gPickupCamera_459; // 0xbfc448
+extern unsigned char gPickupActiveCamera_459; // 0xbfc4a1
+extern char gPickupCameraModes_459[][0x238]; // 0xbfc5c8
+extern unsigned char gPickupClockHour_459; // 0xbfd4c7
+extern unsigned gPickupTime_459; // 0xc0fd74
+extern unsigned char gPickupColours_459[][8]; // 0x9148d8
+extern unsigned short gPickupHealthModel_459; // 0x93fe48
+extern unsigned short gPickupModel_93fe4c_459; // 0x93fe4c
+extern unsigned short gPickupModel_93fe50_459; // 0x93fe50
+extern unsigned short gPickupModel_93fe54_459; // 0x93fe54
+extern unsigned short gPickupModel_93fe58_459; // 0x93fe58
+extern unsigned short gPickupModel_93fe5c_459; // 0x93fe5c
+extern unsigned short gPickupModel_93fe60_459; // 0x93fe60
+extern unsigned short gPickupModel_93fe68_459; // 0x93fe68
+extern unsigned short gPickupModel_93fe6c_459; // 0x93fe6c
+extern unsigned short gPickupModel_93fe70_459; // 0x93fe70
+extern unsigned short gPickupModel_93fe74_459; // 0x93fe74
+extern unsigned short gPickupModel_93fe78_459; // 0x93fe78
+extern char* gPickupRenderModels_459[]; // 0xb12818
+struct CPickupRenderText_459 { const char* Get(const char* key); }; // 0x6cda20
+extern CPickupRenderText_459 gPickupRenderText_459; // 0x949960
+bool PickupSpecialCoronaZone_459(); // 0x742760
+bool CalcPickupScreenCoors_459(CVector* in, CVector* out, float* w, float* h, bool checkFar,
+                               bool checkNear); // 0x7539f0
+void RegisterPickupCorona_459(unsigned id, void* entity, unsigned char r, unsigned char g,
+    unsigned char b, unsigned char a, CVector* pos, float size, float farClip, unsigned char texture,
+    char flare, char reflection, char checkObstacles, char unk, float angle, char longDistance,
+    float nearClip, char fadeState, float fadeSpeed, char onlyFromBelow, char reflectionDelay); // 0x7310c0
+
+// 0x459c10
+void Func_459c10_545(void* object) {
+    CEntity* entity = (CEntity*)object;
+    char* data = (char*)object;
+    CPickup_459* pickup = FindPickupForObject_459540(object);
+    unsigned& flags = *(unsigned*)(data + 0x140);
+    int model = entity->m_modelIndex;
+    if (model == gPickupModel_93fe60_459) {
+        if (*(short*)gPickupCameraModes_459[gPickupActiveCamera_459] == 0x2e)
+            flags &= ~0x2000000u;
+        else {
+            flags |= 0x2000000;
+            if (gPickupClockHour_459 < 5 || PickupSpecialCoronaZone_459()) {
+                float random = (float)((rand() & 0xffff) * 0.000030517578125);
+                int red = 100 - (int)(random * -50.0);
+                unsigned char colour = (unsigned char)(int)(red * (double)0.7f);
+                float phase = (float)((gPickupTime_459 & 0x1fff) * 0.0007666015881113708);
+                float size = (float)((sinf(phase) + (double)1.7f) * (double)3.7f);
+                RegisterPickupCorona_459((unsigned)&object + 1, 0, (unsigned char)red, colour, colour,
+                    255, entity->GetPosition(), size, 100.0f, 1, 0, 0, 0, 0, 0.0f, 0, 1.5f, 0, 15.0f, 0, 0);
+            }
+        }
+    } else {
+        if (pickup->IsHidden())
+            flags |= 0x2000000;
+        else
+            flags &= ~0x2000000u;
+    }
+    if (flags & 0x2000000)
+        return;
+
+    short colourIndex = (short)(unsigned)object; // sic: several original model branches keep the input word
+    if (model == gModel_93fe44_458 || model == gPickupModel_93fe50_459 || model == gPickupModel_93fe54_459 ||
+        model == gPickupModel_93fe74_459 || model == gPickupModel_93fe78_459)
+        colourIndex = 0x2f;
+    else if (model == gPickupHealthModel_459)
+        colourIndex = 0x30;
+    else if (model == gPickupModel_93fe68_459)
+        colourIndex = 0x35;
+    else if (model != gPickupModel_93fe58_459 && model != gPickupModel_93fe4c_459 &&
+             model != gPickupModel_93fe5c_459 && model != gPickupModel_93fe70_459 &&
+             model != gPickupModel_93fe6c_459)
+        colourIndex = (short)GetWeaponTypeForPickupModel_458ee0(model);
+
+    if ((flags & 0xc) || data[0x13d] || *(short*)(data + 0x13e)) {
+        const CVector& camera = *gPickupCamera_459.GetPosition();
+        const CVector& position = *entity->GetPosition();
+        float x = camera.x - position.x, y = camera.y - position.y;
+        float distance = sqrtf(x * x + y * y);
+        if (distance < 14.0 && gNumPickupTexts_9f0090 <= 15) {
+            CVector label = position;
+            label.z = (float)(label.z + (double)0.7f);
+            CVector screen;
+            float width, height;
+            if (CalcPickupScreenCoors_459(&label, &screen, &width, &height, true, true)) {
+                CPickupText_459& entry = gPickupTexts_9f0098[gNumPickupTexts_9f0090];
+                entry.x = screen.x;
+                entry.y = screen.y;
+                entry.w = width;
+                entry.h = height;
+                entry.weapon = GetWeaponTypeForPickupModel_458ee0(model);
+                entry.r = gPickupColours_459[colourIndex][0];
+                entry.g = gPickupColours_459[colourIndex][1];
+                entry.b = gPickupColours_459[colourIndex][2];
+                entry.a = (unsigned char)(int)((1.0 - distance / 14.0) * 255.0);
+                entry.flags = (entry.flags & ~1) | ((flags >> 3) & 1);
+                entry.ammunition = (unsigned char)data[0x13d];
+                entry.value = *(unsigned short*)(data + 0x13e) * 5;
+                if (model == gPickupModel_93fe70_459 || model == gPickupModel_93fe74_459) {
+                    unsigned property = FindPickupForObject_459540(object)->flags >> 4 & 7;
+                    entry.text = gPickupRenderText_459.Get(GetPropertyKey_459970(property));
+                } else
+                    entry.text = 0;
+                if (model == gPickupModel_93fe74_459)
+                    entry.flags |= 2;
+                else
+                    entry.flags &= ~2;
+                ++gNumPickupTexts_9f0090;
+            }
+        }
+    }
+
+    const float* box = *(float**)(gPickupRenderModels_459[model] + 0x14);
+    float width = box[3] - box[0], length = box[4] - box[1], height = box[5] - box[2];
+    float largest = length > height ? length : height;
+    if (width > largest)
+        largest = width;
+    float scale = (float)((double)1.2f / largest);
+    if (scale < 1.0f)
+        scale = 1.0f;
+    scale = (float)((scale - 1.0) * (double)0.6f + 1.0);
+    if (model == 0x16a)
+        scale = 1.2f;
+    float angle = (float)((gPickupTime_459 & 0x7ff) * 0.003056640736758709);
+    float cosine = cosf(angle) * scale;
+    float sine = sinf(angle) * scale;
+    CMatrixLink* matrix = entity->GetMatrix();
+    matrix->right.x = cosine;
+    matrix->right.y = sine;
+    matrix->right.z = 0.0f;
+    matrix->up.x = -sine;
+    matrix->up.y = cosine;
+    matrix->up.z = 0.0f;
+    matrix->at.x = 0.0f;
+    matrix->at.y = 0.0f;
+    matrix->at.z = scale;
 }
 
 struct CEntityDel_45b { virtual void* DeletingDtor(unsigned flags); };
@@ -1063,6 +1218,18 @@ extern int g_9f50f0_45d[4]; // 0x9f50f0
 extern int g_9f5200_45d[32]; // 0x9f5200
 struct CRec_9f5284 { int a; int pad; char b; char pad2[7]; };
 extern CRec_9f5284 gRecs_9f5284[475]; // 0x9f5284
+// the rotation rows (not the translation) scaled by s
+// 0x45db80
+void CMatrix::ScaleRotation_45db80(float s) {
+    float* r = &right.x;
+    for (int i = 3; i != 0; i--) {
+        r[0] = r[0] * s;
+        r[1] = s * r[1];
+        r[2] = s * r[2];
+        r += 4;
+    }
+}
+
 // 0x45dbd0
 void Func_45dbd0() {
     for (int i = 0; i < 4; i++)
@@ -1234,7 +1401,7 @@ extern char* gRecVehicle_9f5240[16];
 extern unsigned gPrevTimeInMs_45e, gTimeInMs_45e; // 0xc0fd60 (the previous frame's), 0xc0fd74
 void StopPlayback_45dd00(int slot);               // 0x45dd00
 void StopPlaybackOfVehicle_45e9c0(char* v);       // 0x45e9c0
-void RestoreFrame_45e0c0(char* v, char* frame, int a); // 0x45e0c0
+void RestoreFrame_45e0c0(char* v, char* frame, bool stop); // 0x45e0c0
 void InterpolateFrame_45e1b0(char* v, char* frame, float t); // 0x45e1b0
 struct CVehicleRec_45e {
     void Func_706f90();       // 0x706f90 (trains)
@@ -1364,3 +1531,101 @@ CStatic_4582c0::CStatic_4582c0() {}
 // 0x8994d0 target: ??__Eg_9ef608@@YAXXZ
 // 0x89d2a0 target: ??__Fg_9ef608@@YAXXZ
 CStatic_4582c0 g_9ef608[50]; // 0x9ef608
+
+struct CarRecordingFrame_45e {
+    unsigned time;
+    short velocity[3];
+    signed char right[3], forward[3];
+    signed char steer, accelerator, brake;
+    unsigned char handbrake;
+    CVector pos;
+};
+typedef char CarRecordingFrame_size_check[sizeof(CarRecordingFrame_45e) == 0x20 ? 1 : -1];
+
+void* AllocateCarRecording_45ef(unsigned size, int hint); // 0x778660
+unsigned ReadCarRecording_45ef(void* stream, void* buffer, unsigned size); // 0x8211e0
+int CloseCarRecordingStream_45ef(void* stream, void* data); // 0x821630
+CVector* CrossRecordingBasis_45e(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
+
+// 0x45e720
+void SmoothCarRecordingTimes_45e720(int index) {
+    CCarRec_9f5280& rec = gCarRecs_9f5280[index];
+    CarRecordingFrame_45e* frames = (CarRecordingFrame_45e*)rec.data;
+    unsigned count = (unsigned)rec.pad[0] / sizeof(*frames);
+    for (unsigned i = 1; i + 1 < count; ++i)
+        frames[i].time = (unsigned)((frames[i - 1].time + frames[i + 1].time) * 0.5);
+}
+
+// 0x45ef00
+void LoadCarRecording_45ef00(void* stream, int index, int size) {
+    CCarRec_9f5280& rec = gCarRecs_9f5280[index];
+    void* buffer = AllocateCarRecording_45ef(size, 0);
+    rec.data = (int)buffer;
+    rec.pad[0] = ReadCarRecording_45ef(stream, buffer, 9999999);
+    CloseCarRecordingStream_45ef(stream, 0);
+    CarRecordingFrame_45e* frames = (CarRecordingFrame_45e*)buffer;
+    for (int offset = 0; offset < rec.pad[0]; offset += sizeof(*frames)) {
+        if (!frames[offset / sizeof(*frames)].time && offset != 0)
+            rec.pad[0] = offset;
+    }
+    SmoothCarRecordingTimes_45e720(index);
+}
+
+// 0x45e000
+void DecodeRecordingMatrix_45e000(CMatrix* matrix, const CarRecordingFrame_45e* frame) {
+    matrix->right.x = (float)(frame->right[0] / 127.0);
+    matrix->right.y = (float)(frame->right[1] / 127.0);
+    matrix->right.z = (float)(frame->right[2] / 127.0);
+    matrix->up.x = (float)(frame->forward[0] / 127.0);
+    matrix->up.y = (float)(frame->forward[1] / 127.0);
+    matrix->up.z = (float)(frame->forward[2] / 127.0);
+    CVector cross;
+    matrix->at = *CrossRecordingBasis_45e(&cross, &matrix->right, &matrix->up);
+    matrix->pos = frame->pos;
+}
+
+// 0x45e0c0
+void RestoreFrame_45e0c0(char* v, char* bytes, bool stop) {
+    const CarRecordingFrame_45e* frame = (const CarRecordingFrame_45e*)bytes;
+    DecodeRecordingMatrix_45e000(*(CMatrix**)(v + 0x14), frame);
+    float* velocity = (float*)(v + 0x44);
+    for (int i = 0; i < 3; ++i)
+        velocity[i] = (float)(frame->velocity[i] / 16383.0);
+    *(CVector*)(v + 0x50) = CVector();
+    *(float*)(v + 0x494) = (float)(frame->steer / 20.0);
+    *(float*)(v + 0x49c) = (float)(frame->accelerator / 100.0);
+    *(float*)(v + 0x4a0) = (float)(frame->brake / 100.0);
+    if (frame->handbrake)
+        v[0x428] |= 0x20;
+    else
+        v[0x428] &= ~0x20;
+    if (stop) {
+        v[0x428] &= ~0x20;
+        *(float*)(v + 0x49c) = *(float*)(v + 0x4a0) = 0.0f;
+        velocity[0] = velocity[1] = velocity[2] = 0.0f;
+    }
+    if (*(int*)(v + 0x590) == 9)
+        v[0x614] &= ~0x18;
+}
+
+// 0x45e1b0
+void InterpolateFrame_45e1b0(char* v, char* bytes, float t) {
+    const CarRecordingFrame_45e* frame = (const CarRecordingFrame_45e*)bytes;
+    CMatrix* current = *(CMatrix**)(v + 0x14);
+    CMatrix next;
+    DecodeRecordingMatrix_45e000(&next, frame);
+    float complement = (float)(1.0 - t);
+    CVector* axes[] = {&current->right, &current->up, &current->at, &current->pos};
+    const CVector* target[] = {&next.right, &next.up, &next.at, &next.pos};
+    for (int i = 0; i < 4; ++i) {
+        CVector from = *axes[i];
+        CVector to = *target[i];
+        axes[i]->x = to.x * t + from.x * complement;
+        axes[i]->y = to.y * t + from.y * complement;
+        axes[i]->z = to.z * t + from.z * complement;
+    }
+    current->Func_5b1e00();
+    float* velocity = (float*)(v + 0x44);
+    for (int i = 0; i < 3; ++i)
+        velocity[i] = (float)(frame->velocity[i] / 16383.0 * t + velocity[i] * complement);
+}

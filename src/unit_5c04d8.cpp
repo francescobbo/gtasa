@@ -765,6 +765,24 @@ struct CCamera_5cb {
 };
 extern CCamera_5cb gCamera_5cb; // 0xbfc448
 extern char g_c51076;           // 0xc51076
+struct CCamera_5cb3 {
+    unsigned Func_5174a0(); // 0x5174a0
+    void Func_521860();     // 0x521860
+};
+extern CCamera_5cb3 gCamera_bfc448_5cb3; // 0xbfc448
+// the cutscene skipped: with the cutscene camera loaded the cutscene time jumps to the camera's end
+// (ms / 1000) and the camera is finished (0x521860); the player ped's flag 0x80 (+0x1c) is set and
+// the player info's 0x561590 runs with (0, 10000.0)
+// 0x5cb3c0
+void Func_5cb3c0() {
+    if (gCutCamLoaded_c51076) {
+        gCutsceneTime_c50f78 = (float)(gCamera_bfc448_5cb3.Func_5174a0() / 1000.0);
+        gCamera_bfc448_5cb3.Func_521860();
+    }
+    *(unsigned*)(FindPlayerPed_5cb(-1) + 0x1c) |= 0x80;
+    ((CPlayerInfo_5cb*)gPlayerInfos_5cb[gPlayerIndex_5cb])->Func_561590(0, 10000.0f);
+}
+
 // true unless the cutscene camera (g_c51076) is still running (0x5176a0 below 1)
 // 0x5cb480
 bool Func_5cb480() {

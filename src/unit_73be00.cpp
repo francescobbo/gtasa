@@ -126,6 +126,14 @@ static inline void SetNextOccluder_73e(int i, unsigned short n) {
 }
 extern CPlaceable gCameraP_73d; // 0xbfc448
 // within 250 of the camera, less half its larger horizontal size
+// 0x73c1e0
+bool Func_73c1e0(float a0, float a1, float a2, float a3, float a4, float a5, float a6) {
+    if ((a4 - a0) * a3 - (a5 - a1) * a2 < a6) {
+        return false;
+    }
+    return true;
+}
+
 // 0x73dbd0
 bool COccluder_73b::IsNearCamera() {
     float l = length * 0.25f;
@@ -348,7 +356,41 @@ bool COccluder_73b::MakeActive(CActiveOccluder_73b* o) {
     return true;
 }
 
-bool ToScreen_73bbd0(CVector* in, CVector* out);                       // 0x73bbd0
+// 0x73bbd0
+bool ToScreen_73bbd0(CVector* in, CVector* out) {
+    CVector view;
+    *out = *Func_5b3320(&view, &gViewMatrix_bfce4c_73c, in);
+    if (!(out->z > 1.0f))
+        return false;
+    float scale = 1.0f / out->z;
+    out->x = out->x * scale * gScreenW_ca3db0_73c;
+    out->y = scale * gScreenH_ca3db4_73c * out->y;
+    return true;
+}
+
+// 0x73c7a0
+bool CActiveOccluder_73b::ScreenPointInside(float x, float y, float radius) {
+    for (int i = 0; i < numLines; ++i) {
+        const COccluderLine_73b& line = lines[i];
+        if ((x - line.ox) * line.dy - (y - line.oy) * line.dx < radius)
+            return false;
+    }
+    return true;
+}
+
+// 0x73dcc0
+bool CActiveOccluder_73b::PointBehind(CVector p, float radius) {
+    for (int i = 0; i < numPlanes; ++i) {
+        const CVector& n = normals[i];
+        float distance = p.z * n.z + p.x * n.x + p.y * n.y - planeDist[i];
+        const CVector& camera = gCameraP_73d.m_matrix ? gCameraP_73d.m_matrix->pos :
+            *reinterpret_cast<const CVector*>(&gCameraP_73d.m_placement);
+        float cameraDistance = camera.z * n.z + camera.x * n.x + camera.y * n.y - planeDist[i];
+        if (distance * cameraDistance >= 0.0f || fabsf(distance) < radius)
+            return false;
+    }
+    return true;
+}
 extern char* gModelInfos_b12818_73d[]; // 0xb12818
 struct CEntityOcc_73d {
     bool IsHidden_73dda0();

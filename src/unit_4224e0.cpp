@@ -267,6 +267,125 @@ char FindPathDirection_423410(unsigned a, unsigned b, unsigned c, bool* sharp) {
     return 0.0f < cross ? 4 : 2;
 }
 
+bool HasCollisionLoaded_41baa0(float* pos, int area); // 0x41baa0
+struct CVehicleRoadSetup_423 {
+    void AutomobileSetup(); // 0x6ddb50
+    void BikeSetup(); // 0x6edb00
+};
+struct CVehicleWheelDamage_423 { void Func_6f5490(int wheel, char status); }; // 0x6f5490
+
+// 0x423650
+void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
+    char* v = (char*)vehicle;
+    if (!(vehicle->field_40 & 0x4000) || v[0x4a4] != 2)
+        return;
+    int subtype = *(int*)(v + 0x594);
+    if (subtype == 3 || subtype == 4 || subtype == 5)
+        return;
+    unsigned status = vehicle->m_typeStatus >> 3;
+    if (status != 3 && status != 12)
+        return;
+    CVector* position = vehicle->GetPosition();
+    if (status == 3) {
+        if (!HasCollisionLoaded_41baa0(&position->x, 0)) {
+            vehicle->m_typeStatus = (vehicle->m_typeStatus & 7) | 0x60;
+            if (subtype == 0) {
+                CVehicleWheelDamage_423* damage = (CVehicleWheelDamage_423*)(v + 0x5a0);
+                for (int i = 0; i < 4; ++i)
+                    damage->Func_6f5490(i, 0);
+            }
+        }
+    } else if (HasCollisionLoaded_41baa0(&position->x, 0)) {
+        vehicle->m_typeStatus = (vehicle->m_typeStatus & 7) | 0x18;
+        CVehicleRoadSetup_423* road = (CVehicleRoadSetup_423*)vehicle;
+        int type = *(int*)(v + 0x590);
+        if (type == 0)
+            road->AutomobileSetup();
+        else if (type == 9)
+            road->BikeSetup();
+    }
+}
+
+bool TestSegments2D_412340(float px, float py, float dx, float dy,
+                          float qx, float qy, float ex, float ey);
+
+static bool IntersectsSteeringSweep_422(const CVector& originX, const CVector& axisX,
+                                       const CVector& originY, const CVector& axisY,
+                                       const CVector* points) {
+    for (int axis = 0; axis < 2; ++axis) {
+        const CVector& origin = axis == 0 ? originX : originY;
+        const CVector& direction = axis == 0 ? axisX : axisY;
+        for (int i = 0; i < 4; ++i) {
+            const CVector& a = points[i];
+            const CVector& b = points[(i + 1) & 3];
+            if (TestSegments2D_412340(origin.x, origin.y, direction.x, direction.y,
+                                     a.x, a.y, b.x - a.x, b.y - a.y))
+                return true;
+        }
+    }
+    return false;
+}
+
+// 0x422c80
+bool SteeringFootprintsIntersect_422c80(float heading, const CVector* originX, const CVector* axisX,
+    const CVector* originY, const CVector* axisY, const CVector* obstacleOriginX, const CVector* obstacleAxisX,
+    const CVector* obstacleOriginY, const CVector* obstacleAxisY, float vx, float vy, float speed,
+    bool obstacleWider) {
+    float projectedX = cosf(heading) * speed;
+    float projectedY = sinf(heading) * speed;
+    float deltaX = (float)((float)(vx - projectedX) * 100.0);
+    float deltaY = (float)((float)(vy - projectedY) * 100.0);
+    if (obstacleWider) {
+        deltaX = -deltaX;
+        deltaY = -deltaY;
+        const CVector* savedOriginX = originX;
+        const CVector* savedAxisX = axisX;
+        const CVector* savedOriginY = originY;
+        const CVector* savedAxisY = axisY;
+        originX = obstacleOriginX;
+        axisX = obstacleAxisX;
+        originY = obstacleOriginY;
+        axisY = obstacleAxisY;
+        obstacleOriginX = savedOriginX;
+        obstacleAxisX = savedAxisX;
+        obstacleOriginY = savedOriginY;
+        obstacleAxisY = savedAxisY;
+    }
+    CVector sweep[4];
+    sweep[0] = *obstacleOriginX;
+    sweep[1].x = obstacleOriginX->x + obstacleAxisX->x;
+    sweep[1].y = obstacleOriginX->y + obstacleAxisX->y;
+    sweep[2].x = sweep[0].x + deltaX;
+    sweep[2].y = sweep[0].y + deltaY;
+    sweep[3].x = sweep[1].x + deltaX;
+    sweep[3].y = sweep[1].y + deltaY;
+    if (IntersectsSteeringSweep_422(*originX, *axisX, *originY, *axisY, sweep))
+        return true;
+    sweep[0] = *obstacleOriginY;
+    sweep[1].x = obstacleOriginY->x + obstacleAxisY->x;
+    sweep[1].y = obstacleOriginY->y + obstacleAxisY->y;
+    sweep[2].x = sweep[0].x + deltaX;
+    sweep[2].y = sweep[0].y + deltaY;
+    sweep[3].x = sweep[1].x + deltaX;
+    sweep[3].y = sweep[1].y + deltaY;
+    return IntersectsSteeringSweep_422(*originX, *axisX, *originY, *axisY, sweep);
+}
+
+// 0x4238e0
+float SteeringAngleSpeedFactor_4238e0(float angle, float start, float end, float minimum) {
+    while (angle < -3.1415927410125732)
+        angle = (float)(angle + 6.2831854820251465);
+    while (angle > 3.1415927410125732)
+        angle = (float)(angle - 6.2831854820251465);
+    if (angle < 0.0f)
+        angle = -angle;
+    angle = (float)(angle - start < 0.0 ? 0.0 : angle - start);
+    angle = (float)(1.0 - (angle / (end - start)) * (1.0 - minimum));
+    if (minimum > angle)
+        angle = minimum;
+    return angle;
+}
+
 // the vehicle's route nodes (+0x3a4 / +0x3a6: area in the top 6 bits; +0x390 / +0x394: areas) are all
 // in loaded areas; else flag 1 of +0x3dc is set and 1 returned
 // 0x4239c0
@@ -298,6 +417,36 @@ void Func_424fb0(CUnk_422467* p0) {
         p0->field_990 = -1.0f;
         p0->field_994 = -0.0f;
     }
+}
+
+extern int gKeptCars_4255[2]; // 0x9e0bc4
+extern unsigned gKeptCarTimes_4255[2]; // 0x9e0bbc
+
+// 0x4255a0
+void Func_4255a0(int veh) {
+    for (short i = 0; i < 2; ++i) {
+        if (veh == gKeptCars_4255[i]) {
+            gKeptCarTimes_4255[i] = g_c0fd74;
+            return;
+        }
+    }
+    for (short i = 0; i < 2; ++i) {
+        if (!gKeptCars_4255[i]) {
+            gKeptCars_4255[i] = veh;
+            gKeptCarTimes_4255[i] = g_c0fd74;
+            return;
+        }
+    }
+    unsigned oldest = ~0u;
+    short slot = 0;
+    for (short i = 0; i < 2; ++i) {
+        if (gKeptCars_4255[i] && gKeptCarTimes_4255[i] < oldest) {
+            slot = i;
+            oldest = gKeptCarTimes_4255[i];
+        }
+    }
+    gKeptCars_4255[slot] = veh;
+    gKeptCarTimes_4255[slot] = g_c0fd74;
 }
 
 // the vehicle is one of the two kept cars (0x9e0bc4)

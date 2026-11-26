@@ -105,6 +105,8 @@ CTask* CTaskComplexUseWaterCannon::Clone() { return new CTaskComplexUseWaterCann
 
 // 0x6811f0 target: ??_GCTaskComplexTreatAccident@@UAEPAXI@Z
 
+// 0x681600 target: ??_GCTaskComplexPresentIDToCop@@UAEPAXI@Z
+
 // 0x681d60 target: ??_GCTaskComplexUseWaterCannon@@UAEPAXI@Z
 
 // 0x682b30

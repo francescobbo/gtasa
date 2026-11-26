@@ -52,4 +52,10 @@ int CTaskComplexExtinguishFires::GetTaskType() { return 604; }
 // 0x6c67d0
 CTask* CTaskComplexExtinguishFires::Clone() { return new CTaskComplexExtinguishFires(); }
 
+// 0x6c6840 target: ??_GCTaskComplexInvestigateDeadPed@@UAEPAXI@Z
+
+// 0x6c6da0 target: ??_GCTaskComplexReactToGunAimedAt@@UAEPAXI@Z
+
+// 0x6c71f0 target: ??_GCTaskComplexWaitForBackup@@UAEPAXI@Z
+
 // 0x6c7570 target: ??_GCTaskComplexExtinguishFires@@UAEPAXI@Z

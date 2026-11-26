@@ -57,6 +57,25 @@ void CList_4b0300::Remove(CListNode_4b0300* node) {
     count--;
 }
 
+// The original particle allocator calls this out of line.
+// 0x4b0380 target: ?RemoveHead@CList_4b0300@@QAEPAUCListNode_4b0300@@XZ
+__declspec(noinline) CListNode_4b0300* CList_4b0300::RemoveHead() {
+    CListNode_4b0300* item = head;
+    if (!item)
+        return 0;
+    if (item == tail) {
+        --count;
+        tail = 0;
+        head = 0;
+    } else {
+        head = item->next;
+        if (head)
+            head->prev = 0;
+        --count;
+    }
+    return item;
+}
+
 // 0x4b03c0
 void CUnk_4b02b2::Func_4b03c0() { field_0 = 0; field_4 = 0; field_8 = 0; }
 

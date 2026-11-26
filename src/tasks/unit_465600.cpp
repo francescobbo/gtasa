@@ -5,8 +5,34 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 
+// 0x465600
+CTaskComplexWanderCop::CTaskComplexWanderCop(int moveState, unsigned char dir)
+    : CTaskComplexWander(moveState, (char)dir, 1, 0.5f), field_28(0) {
+    field_2c = 0;
+    field_30 = 0;
+    field_34 = 0;
+    field_35 = 0;
+    field_38 = 0;
+    field_3c = 0;
+    field_40 = 0;
+    field_44 = 0;
+    field_48 = 0;
+    field_4c = 0;
+    field_4d = 0;
+}
+
+// 0x465660 target: ??1CTaskComplexWanderCop@@UAE@XZ
+
+// 0x4656c0
+CTask* CTaskComplexWanderCop::Clone() { return new CTaskComplexWanderCop(*(int*)pad_c, (unsigned char)pad_c[4]); }
+
 // 0x465650
 int CTaskComplexWander::GetTaskType() { return 912; }
+
+// 0x465760
+int CTaskComplexWanderCop::Vfunc11() { return 1; }
+
+// 0x465770 target: ??_GCTaskComplexWanderCop@@UAEPAXI@Z
 
 FILE* FileOpen_465(const char* name, const char* mode); // 0x5488a0
 int   FileRead_465(FILE* f, void* buf, int size);       // 0x5488f0

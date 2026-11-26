@@ -16,6 +16,22 @@ void Func_5b38e0(); // 0x5b38e0
 void Func_5b3bd0(); // 0x5b3bd0
 extern int gPlugin_c41300; // 0xc41300
 
+class CUnk_5b3832 { // placeholder: class unknown (row 0x5b3832)
+public:
+    void Func_5b48c0(CUnk_5b3832*, float, int*, float); // 0x5b48c0
+    void Func_5b4c80(CUnk_5b3832* p0, float a1);
+    char pad_0[0x10];
+    float field_10; // +0x10
+    int field_14; // +0x14
+    char pad_18[0x20];
+    float field_38; // +0x38
+    char pad_3c[0x20];
+    float field_5c; // +0x5c
+};
+
+// 0x5b3840
+float Func_5b3840(float a0) { return acos(a0); }
+
 // 0x5b3860
 void* Func_5b3860(void* obj, int, int) {
     if (gPlugin_c41300 > 0)
@@ -92,6 +108,13 @@ int Func_5b3be0() {
     if (gPlugin_c41300 != -1 && Func_781590(0x253f2fd, Func_5b39c0, Func_5b38e0, Func_5b3bd0) < 0)
         gPlugin_c41300 = -1;
     return gPlugin_c41300 != -1;
+}
+
+// 0x5b4c80
+void CUnk_5b3832::Func_5b4c80(CUnk_5b3832* p0, float a1) {
+    if (p0->field_38 - p0->field_5c < field_10) {
+        Func_5b48c0(p0, a1, &field_14, field_10);
+    }
 }
 
 // 0x5b5110

@@ -27,6 +27,22 @@ struct CEntry_6347f0 {
 void Func_634d80(void* src, CVector* out);    // 0x634d80
 void Func_635230(CVector* angles, float* quat); // 0x635230
 extern char g_946361_635;                     // 0x946361
+class CUnk_6347f0 { // placeholder: class unknown (row 0x6347f0)
+public:
+    void Func_634980(float a0);
+    void Func_634910(int a0, float a1, float a2);
+    void Func_6348b0(int a0, CUnk_6347f0* p1, CUnk_6347f0* p2);
+    float field_0; // +0x0
+    char pad_4[0x78];
+    float field_7c; // +0x7c
+    float field_80; // +0x80
+    float field_84; // +0x84
+    float field_88; // +0x88
+    float field_8c; // +0x8c
+    float field_90; // +0x90
+    float field_94; // +0x94
+};
+
 // 0x6347f0
 CEntry_6347f0::CEntry_6347f0() {}
 
@@ -37,11 +53,50 @@ struct CClass_c9d5c8 {
     void Func_635080(CListNode_4b0300* node);   // 0x635080 back on the free list
 };
 
+// 0x6348b0
+void CUnk_6347f0::Func_6348b0(int a0, CUnk_6347f0* p1, CUnk_6347f0* p2) {
+    if (!a0) {
+        p1->field_0 = field_7c;
+        p2->field_0 = field_88;
+        return;
+    }
+    if (a0 == 1) {
+        p1->field_0 = field_80;
+        p2->field_0 = field_8c;
+        return;
+    }
+    if (a0 == 2) {
+        p1->field_0 = field_84;
+        p2->field_0 = field_90;
+    }
+}
+
+// 0x634910
+void CUnk_6347f0::Func_634910(int a0, float a1, float a2) {
+    if (!a0) {
+        field_7c = a1;
+        field_88 = a2;
+        return;
+    }
+    if (a0 == 1) {
+        field_80 = a1;
+        field_8c = a2;
+        return;
+    }
+    if (a0 == 2) {
+        field_84 = a1;
+        field_90 = a2;
+    }
+}
+
 // 0x634970
 float CEntry_6347f0::Func_634970() { return field_94; }
 
 struct RwMatrix_634 { float right[3]; unsigned flags; float up[3]; int pad1; float at[3]; int pad2; float pos[3]; int pad3; };
 void RwMatrixMultiply_634(void* dst, RwMatrix_634* a, void* b); // 0x8260d0
+// 0x634980
+void CUnk_6347f0::Func_634980(float a0) { field_94 = a0; }
+
 // 0x634990
 void CEntry_6347f0::Func_634990(void* parent) {
     char* q = (char*)this;
@@ -91,6 +146,9 @@ static float SlerpSin_634(float x) {
 }
 // the bone's rotation (*+0xc) towards its target (+0x10) by blend (RtQuatSlerp): all of it from 1, none
 // at 0 or below
+// 0x634b00
+float Func_634b00(float a0, float a1) { return atan2(a0, a1); }
+
 // 0x634b20
 void CEntry_6347f0::Func_634b20(float blend) {
     char* q = (char*)this;

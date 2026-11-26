@@ -17,3 +17,93 @@ void CUnk_6bd391::Func_6becd0(int a0, int a1, int a2) { field_40 = a0; field_44 
 
 // 0x6bed00
 void CUnk_6bd391::Func_6bed00(float a0) { field_3c = a0; }
+
+// CTaskComplexPolicePursuit slots 9 and 10 (its ctor, dtor and ??_G 0x6be920 are in
+// src/tasks/unit_6b8810.cpp: this row looks like the end of that object)
+#include "Task.h"
+#include "Placeable.h"
+#include "Vector.h"
+#include "events/EventClasses.h"
+#include "tasks/TaskSimpleClasses.h"
+#include "tasks/TaskComplexClasses.h"
+
+struct CArrestPedInit_6be { // CTaskComplexArrestPed (0x24)
+    static void* operator new(unsigned size); // 0x639c00
+    static void operator delete(void* p);     // 0x639c10
+    CArrestPedInit_6be(void* ped);            // 0x6b8bb0
+    char pad[0x24];
+};
+// the cop itself (+0x10); a target to arrest (+0x14): arrest it, else no subtask; none: bit 2 off
+// 0x6be9c0
+void* CTaskComplexPolicePursuit::Vfunc9(void* ped) {
+    field_10 = (int)ped;
+    if (Func_6b8e00(ped)) {
+        if (field_14)
+            return new CArrestPedInit_6be((void*)field_14);
+    } else {
+        field_c &= ~4;
+    }
+    return 0;
+}
+
+struct CWanted_6be {
+    char pad_0[0x2c];
+    int field_2c; // +0x2c
+};
+CWanted_6be* FindPlayerWanted_6be(int player); // 0x560f00
+struct CEventGroup_6be { CEvent* Add(CEvent* e, bool b); }; // 0x4b2b30
+// the next choice: 0x44d (draw the weapon type 0x16 first when bit 0), then by the cop's car:
+// on foot 0xcb, a stealable one (wanted +0x2c clear) the steal event and a scratch-head, within 5
+// of it 0x38b, else 0xcb; in a car 0x516; 200 keeps the subtask
+// 0x6bea40
+void* CTaskComplexPolicePursuit::Vfunc10(void* p) {
+    CPed* ped = (CPed*)p;
+    int type = 200;
+    CWanted_6be* wanted = FindPlayerWanted_6be(-1);
+    if (!Func_6b8f70(ped)) {
+        CWeapon* w;
+        if ((field_c & 1)
+            && (!(ped->field_46c & 0x200000) || !(w = &ped->m_weapons[ped->m_currentWeaponSlot]) || w->type != 0x16)) {
+            ped->Func_602660(0x16);
+            ped->field_46c |= 0x200000;
+            type = 0x44d;
+        } else if (field_8->GetTaskType() == 0x44d) {
+            if (!(ped->field_46c & 0x100)) {
+                CPed* veh = (CPed*)ped->field_58c;
+                if (veh && !wanted->field_2c) {
+                    type = 0x2bd;
+                } else {
+                    if (veh) {
+                        CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+                        CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
+                        CVector d;
+                        d.x = vp->x - pp->x;
+                        d.y = vp->y - pp->y;
+                        d.z = vp->z - pp->z;
+                        if (d.MagnitudeSqr() < 25.0) {
+                            type = 0x38b;
+                            goto chosen;
+                        }
+                    }
+                    type = 0xcb;
+                }
+            } else {
+                type = 0x516;
+            }
+        }
+    }
+chosen:
+    if (field_8->GetTaskType() == 0x44d || type == 0x44d)
+        Func_6b8cf0(ped);
+    CTask* sub = field_8;
+    if (type == 200)
+        return sub;
+    if (!field_8->Vfunc6(ped, 1, 0))
+        return sub;
+    if (type == 0x2bd) {
+        CEventVehicleToSteal ev((CVehicle*)ped->field_58c);
+        ((CEventGroup_6be*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
+        return new CTaskSimpleScratchHead();
+    }
+    return CreateSubTask(type, ped);
+}
