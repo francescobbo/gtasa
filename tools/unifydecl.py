@@ -20,6 +20,9 @@ from rename import ROOT, files  # noqa: E402
 BUILTIN = {"void", "char", "short", "int", "long", "float", "double", "bool", "unsigned", "signed", "const",
            "volatile", "struct", "class", "union", "enum", "__cdecl", "__stdcall", "__fastcall", "__thiscall",
            "static", "inline", "__inline", "__forceinline", "__declspec", "noinline", "naked", "extern"}
+# Units whose own declarations are closer to the original than the definition's prototype (their
+# non-matching functions compiled further from it: WinMain 99.8% -> 87.4%, 2026-11-26).
+KEEP_OWN = {"src/entities/PlayerPed.cpp", "src/platform/unit_77c230.cpp", "src/unit_458e20.cpp", "src/unit_7650c0.cpp"}
 ANN = re.compile(r"^\s*//\s*0x([0-9a-f]{6,8})\s*$")
 
 
@@ -63,6 +66,8 @@ def main():
     plan = collections.defaultdict(list)  # file -> [(line index, new line, addr)]
     skipped = collections.Counter()
     for p in files(["src", "include"], (".cpp", ".h")):
+        if os.path.relpath(p, ROOT) in KEEP_OWN:
+            continue
         lines = open(p, encoding="latin-1").read().split("\n")
         depth = 0
         for i, l in enumerate(lines):
