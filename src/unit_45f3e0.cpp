@@ -386,7 +386,6 @@ extern float g_bfc574;                // 0xbfc574
 extern char g_ce94e9, g_ce94ea;   // 0xce94e9, 0xce94ea
 extern int gCurrArea;                 // 0xbffbe4 (the record keeps the low byte)
 void Func_4619f0();                       // 0x4619f0 (below)
-struct CPed_462 { char Func_5fb9a0(); };       // 0x5fb9a0
 // the vehicle's virtual at vtable +0xbc (returns a vector; class layout of the slot not declared yet)
 static CVector* CallVfunc_bc_462(char* v) { return ((CVector* (__thiscall*)(char*))(*(void***)v)[0xbc / 4])(v); }
 void RecordPed_460fb0(char* ped, int index); // 0x460fb0
@@ -416,7 +415,7 @@ void RecordThisFrame_462de0() {
             continue;
         if (!(*(unsigned*)(p + 0x470) & 0x2000)) {
             size += 8;
-            if (((CPed_462*)p)->Func_5fb9a0())
+            if (((CPed*)p)->IsPlayer())
                 size += 0x78;
         }
         size += 0x34;
@@ -510,7 +509,7 @@ void RecordThisFrame_462de0() {
                 *(short*)(b + 2) = 7;
             b[4] = p[0x598];
             g_9f7534_462 += 8;
-            if (((CPed_462*)p)->Func_5fb9a0()) {
+            if (((CPed*)p)->IsPlayer()) {
                 MakeRecord13_460db0(*(const int**)(*(char**)(p + 0x480) + 4), g_9f7538_462 + g_9f7534_462);
                 g_9f7534_462 += 0x78;
             }

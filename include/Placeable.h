@@ -472,6 +472,10 @@ public:
     void Func_60bcd0(int a, unsigned char b, unsigned char c, unsigned char d); // 0x60bcd0  (from unit_47a1b1.cpp)
     void Func_602690(int a); // 0x602690  (from unit_47a1b1.cpp)
     void Func_628900(); // 0x628900  (from unit_5483f0.cpp)
+    void SetPosn(CVector* p);       // 0x4259e0  (from unit_47a1b1.cpp)
+    void SetOrientation(float x, float y, float z); // 0x43bee0  (from unit_47a1b1.cpp)
+    CVector* GetBoundCentre(CVector* out); // 0x543cd0  (from unit_40ff50.cpp)
+    bool Func_60bcc0(); // 0x60bcc0 its voice has sound 0xa9  (from AEPedSpeechAudioEntity.cpp)
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138
     CAEPedSpeechAudioEntity m_speechAudio; // +0x294

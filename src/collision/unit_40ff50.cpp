@@ -841,7 +841,6 @@ struct CPtrNode_4139 { CEntity* item; CPtrNode_4139* next; };
 extern CPtrNode_4139* gRepeatSectors_4139[16 * 16][3]; // 0xc2c5f0
 extern unsigned short gCurrentScanCode_4139;          // 0xc100c0
 extern CEntity* gIgnoredEntity_4139;                  // 0xc100b0
-struct CPed_4139 { char Func_5fb9a0(); CVector* GetBoundCentre(CVector* out); }; // 0x5fb9a0, 0x543cd0
 struct CPedIntelligence_4139 { char* Func_61d390(int a); };                      // 0x61d390
 float Func_519e30_4139(CEntity* ped);                                            // 0x519e30
 // peds (flag 0x80 of +0x1c) in the sectors of the last sweep (0x419630) within 0x93f208 (2D) of pos are
@@ -867,10 +866,10 @@ bool RemovePedsFromSweep(const float* pos, const CVector* dir) {
                 if (*(unsigned short*)((char*)e + 0x2c) == gCurrentScanCode_4139)
                     continue;
                 *(unsigned short*)((char*)e + 0x2c) = gCurrentScanCode_4139;
-                if (!(e->m_flags >> 7 & 1) || gIgnoredEntity_4139 == e || ((CPed_4139*)e)->Func_5fb9a0())
+                if (!(e->m_flags >> 7 & 1) || gIgnoredEntity_4139 == e || ((CPed*)e)->IsPlayer())
                     continue;
                 CVector c;
-                CVector* bc = ((CPed_4139*)e)->GetBoundCentre(&c);
+                CVector* bc = ((CPed*)e)->GetBoundCentre(&c);
                 float dx = pos[0] - bc->x;
                 float dy = pos[1] - bc->y;
                 float dd = dx * dx + dy * dy;

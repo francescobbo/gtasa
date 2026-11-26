@@ -3,6 +3,7 @@
 
   tools/mergetype.py LOCAL TARGET            show the plan (and the conflicts that block it)
   tools/mergetype.py LOCAL TARGET --apply    do it; undone again if any unit stops parsing
+  --prefer-target: where a method's signature differs, take TARGET's (then --verify decides)
 
 LOCAL is a class/struct written in one src/ file (a partial copy: the fields and methods its unit
 uses); TARGET is the class in include/. Methods match by address, fields by offset (clang's record
@@ -143,7 +144,12 @@ def main():
         if addr in tm:
             tname, _, ttext, virt = tm[addr]
             sig = lambda d: re.sub(r"\b[ap]\d+\b|\s+|\bvirtual\b", "", re.sub(r"[~\w]+\s*\(", "(", d.split("//")[0], 1))
-            if sig(text) != sig(ttext):
+            if sig(text) != sig(ttext) and "--prefer-target" in sys.argv:
+                print(f"  {name} ({addr:#x}): taking {target}'s `{ttext.split('//')[0].strip()}` "
+                      f"over `{text.split('//')[0].strip()}` (check with rename.py --verify)")
+                if tname != name:
+                    renames.append((name, tname))
+            elif sig(text) != sig(ttext):
                 blocks.append(f"{name} ({addr:#x}): `{text.split('//')[0].strip()}` vs {target}'s "
                               f"`{ttext.split('//')[0].strip()}`: which one does the original's code show?")
             elif virt:

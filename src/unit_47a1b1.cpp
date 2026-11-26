@@ -1866,11 +1866,6 @@ struct CCivilianPed_376 { void* Ctor(int type, int model); }; // 0x5f9b50 CCivil
 void* TaskNew_376(unsigned size);                             // 0x639c00
 struct CTaskStandStill_376 { void* Ctor(int time, char a, char b, float r); }; // 0x651550
 struct CTaskMgr_376 { void SetTask(void* t, int slot, int b); };            // 0x6add10
-struct CPed_376 {
-    void SetCharCreatedBy(int by);  // 0x600a80
-    void SetPosn(CVector* p);       // 0x4259e0
-    void SetOrientation(float x, float y, float z); // 0x43bee0
-};
 // commands 300-399; written lazily: a command not written yet stops at its original case label
 // 0x481890
 char CRunningScript::ProcessCommands300To399(int command) {
@@ -3229,14 +3224,14 @@ char CRunningScript::ProcessCommands800To899(int command) {
         if (t)
             t = ((CTaskStandStill_376*)t)->Ctor(999999, 1, 0, 8.0f);
         ((CTaskMgr_376*)(*(char**)(ped + 0x47c) + 4))->SetTask(t, 4, 0);
-        ((CPed_376*)ped)->SetCharCreatedBy(2);
+        ((CPed*)ped)->SetCharCreatedBy(2);
         *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
         CVector pos;
         pos.x = *(float*)&gScriptParams[0];
         pos.y = *(float*)&gScriptParams[1];
         pos.z = GroundZ_b3(pos.x, pos.y, *(float*)&gScriptParams[2]) + 1.0f;
-        ((CPed_376*)ped)->SetPosn(&pos);
-        ((CPed_376*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
+        ((CPed*)ped)->SetPosn(&pos);
+        ((CPed*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
         ClearSpaceForMissionEntity_b3(&pos, (CEntity*)ped);
         if (missionCleanup)
             *(unsigned*)(ped + 0x1c) |= 0x40000;
