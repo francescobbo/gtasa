@@ -45,11 +45,8 @@ CAssoc_627* GetAssociation(void* clump, int id);                       // 0x4e07
 void UpdateRunningStats_627(); // 0x5732c0
 CAssoc_627* AddAnim(void* clump, int group, int id); // 0x4ddc10
 CAssoc_627* BlendAnimation(void* clump, int group, int id, float delta); // 0x4de870
-struct CPad_627 {
-    char Func_551510();                      // 0x551510
-};
 struct CPlayerPedP_627 {
-    CPad_627* GetPad();                      // 0x6260e0
+    CPad* GetPad();                      // 0x6260e0
     float Func_627570(int a);                // 0x627570
     void Func_627780();
     void Func_629410(CVector* target);

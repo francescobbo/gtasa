@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Pad.h"
 #include <new>
 #include <math.h>
 #include <string.h>
@@ -670,8 +671,7 @@ extern char* gPlayer0Ped_c100d0_45d;  // 0xc100d0 (player infos +0: ped)
 extern int   g_c10260;  // 0xc10260 (second player's ped)
 extern unsigned char gCurrentPlayer_45d; // 0xc100bc
 extern unsigned short gNumCollected_9f003c; // 0x9f003c
-struct CPad_45d { char Func_5514a0(); char Func_5510a0(); }; // 0x5514a0, 0x5510a0
-CPad_45d* GetPad_45d(int i);           // 0x550530
+CPad* GetPad_45d(int i);           // 0x550530
 struct CTaskManager_45d { void* FindActiveTaskByType(int type); }; // 0x61d280 (on the intelligence)
 char* FindPlayerPed_45d(int player);   // 0x560ee0
 char* FindPlayerVehicle_45d(int player, bool remote); // 0x560da0
@@ -701,8 +701,7 @@ extern char gPropertyText_ca7c48[];          // 0xca7c48
 struct CVehicle_45b { char IsSphereTouchingVehicle(float x, float y, float z, float r); }; // 0x7125c0
 struct CPedIntelligence_45b { int Func_61d4b0(); }; // 0x61d4b0
 struct CWeapon_45b { void Func_76dc60(int a); };     // 0x76dc60
-struct CPad_45b { char Func_5510a0(); unsigned Func_54fcf0(); void Shake(int a, int b, int c); }; // 0x5510a0, 0x54fcf0, 0x550480
-CPad_45b* GetPad_45b(int i);                // 0x550530
+CPad* GetPad_45b(int i);                // 0x550530
 struct CText_45b { char* Get(const char* key); }; // 0x6cda20
 extern CText_45b gText_45b;                 // 0x949960
 struct CAudio_45b { void ReportFrontendAudioEvent(int ev, float a, float b); }; // 0x512f80
@@ -998,7 +997,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
             goto done;
         m = ((CEntity*)object)->m_modelIndex;
         if (m != gPickupModel_93fe70 && m != gPickupModel_93fe74 && type != 0x15 && m != gPickupModel_93fe24)
-            GetPad_45b(0)->Shake(0x78, 100, 0);
+            GetPad_45b(0)->Func_550480(0x78, 100, 0);
         wt = GetWeaponTypeForModel_458ee0(((CEntity*)object)->m_modelIndex);
         const char* key;
         int a1, a2, a3;

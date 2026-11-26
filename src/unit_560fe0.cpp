@@ -61,13 +61,7 @@ extern char g_bd6f3d;      // 0xbd6f3d
 extern unsigned char gClockHours; // 0xbfd4c7 (the clock hour, judging by the once-per-change counter)
 extern char g_c017fc;          // 0xc017fc
 extern unsigned char g_c017fd; // 0xc017fd
-struct CPad_561 {
-    void Func_550480(int a, int b, int c); // 0x550480
-    short Func_550550();                   // 0x550550
-    short Func_550590();                   // 0x550590
-    short Func_5509a0();                   // 0x5509a0
-};
-CPad_561* GetPad(int i);               // 0x550530
+CPad* GetPad(int i);               // 0x550530
 class CClass_949960 { public: char* Func_6cda20(const char* key); }; // 0x6cda20
 extern CClass_949960 gText;          // 0x949960
 void SetHelpMessage(const char* text, int, int, int); // 0x594cb0
@@ -207,7 +201,7 @@ extern CVector gCamMatrix_bfcdbc; // 0xbfcdbc
 extern CVector gCamFront_bfcdcc; // 0xbfcdcc
 extern CVector gCamUp_bfcddc;    // 0xbfcddc
 extern CVector gCamPos_bfcdec;   // 0xbfcdec
-struct CCrosshair_561 { char on; float x, y; void Func_561a10(int player, CPad_561* pad); };
+struct CCrosshair_561 { char on; float x, y; void Func_561a10(int player, CPad* pad); };
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
 unsigned DrivingStatFrameTime();                     // 0x41cbe0
@@ -274,7 +268,7 @@ void CPlayerInfo_562::Func_5619e0() {
 }
 
 // 0x561a10
-void CCrosshair_561::Func_561a10(int player, CPad_561* pad) {
+void CCrosshair_561::Func_561a10(int player, CPad* pad) {
     if (!on)
         return;
     float step = gTimeStep;
@@ -750,7 +744,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
     if (g_abaa48 == 1)
         return;
     char* b = (char*)this;
-    CPad_561* pad = GetPad(player);
+    CPad* pad = GetPad(player);
     CPed* ped = (CPed*)d[0];
     char* veh;
     if (b[0xd4] && (ped->field_46c & 0x100) && (veh = (char*)ped->field_58c,
