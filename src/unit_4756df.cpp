@@ -592,7 +592,6 @@ struct CPhysical_83c { void SetMoveSpeed(float x, float y, float z); }; // 0x443
 struct CAnimAssoc_83a { void Func_4d8c70(float t); };               // 0x4d8c70 (set the current time)
 bool Func_4e0670(void* clump);                               // 0x4e0670
 struct CPedBone_889 { CVector* GetBonePosition(CVector* p, int bone, bool update); }; // 0x600510
-struct CEntityOri_83e { void SetOrientation(float x, float y, float z); };              // 0x43bee0
 void WorldRemove_83e(char* e);                                    // 0x57c480
 void WorldAdd_83e(char* e);                                       // 0x57c410
 static char* ObjAtHandle_836(int h) {
@@ -640,7 +639,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         float z = (float)(*(float*)&gScriptParams[3] * 3.1415927410125732 / 180.0);
         float y = (float)(*(float*)&gScriptParams[2] * 3.1415927410125732 / 180.0);
         float x = (float)(*(float*)&gScriptParams[1] * 3.1415927410125732 / 180.0);
-        ((CEntityOri_83e*)p)->SetOrientation(x, y, z);
+        ((CEntity*)p)->SetOrientation(x, y, z);
         WorldAdd_83e(p);
         return 0;
     }
