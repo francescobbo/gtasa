@@ -783,7 +783,7 @@ public:
     void Func_6d7f30(int node, int door); // 0x6d7f30 a door of PreRender
     void Func_6d84f0(int node, int a1); // 0x6d84f0 a wheel of PreRender
     void Func_6dcef0();     // 0x6dcef0
-    void Func_6ddb50();     // 0x6ddb50 set down on the road
+    void AutomobileSetup();     // 0x6ddb50 set down on the road
     // called from slot 66 (0x6e2e00)
     void Func_6d2890(int* flags); // 0x6d2890
     void Func_6dc660();     // 0x6dc660

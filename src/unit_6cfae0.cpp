@@ -2942,7 +2942,7 @@ float GetATanOfXY(float x, float y); // 0x54cbd0 (a heading from x / y)
 // the car set down on the ground under its front and rear suspension lines (the closer of the hits from
 // 5 above / below), the matrix built from the two points; +0x48c the ground entity (tunnel flags copied)
 // 0x6ddb50
-void CAutomobile::Func_6ddb50() {
+void CAutomobile::AutomobileSetup() {
     char* lines = *(char**)(*(char**)(GetColModel() + 0x2c) + 0x10);
     float front = *(float*)(lines + 4);
     float rear = -*(float*)(lines + 0x64);

@@ -1555,7 +1555,6 @@ void  ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 void  Func_4314d0_434(char* v);                      // 0x4314d0
 void  WorldAdd_434(CEntity* e);                      // 0x57c410
 struct CBike_434 { void BikeSetup(); };             // 0x6edb00
-struct CAutomobile_434 { void AutomobileSetup(); }; // 0x6ddb50
 struct CMissionEntities_434 { void Add(int handle, char type); }; // 0x468700
 extern CMissionEntities_434 gMissionEntities;    // 0xb081a8
 // a script vehicle of model at pos (z <= -100: on the ground), added to the world; mission cleanup
@@ -1595,7 +1594,7 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
     if (!missionCleanup) {
         int t = *(int*)(v + 0x590);
         if (t == 0)
-            ((CAutomobile_434*)v)->AutomobileSetup();
+            ((CAutomobile*)v)->AutomobileSetup();
         else if (t == 9)
             ((CBike_434*)v)->BikeSetup();
     }
@@ -1935,7 +1934,7 @@ void SetCarCoordinates(char* veh, float x, float y, float z, int b, char addHeig
         return;
     }
     if (type == 0 || type == 0xb)
-        ((CAutomobile_434*)veh)->AutomobileSetup();
+        ((CAutomobile*)veh)->AutomobileSetup();
     else if (type == 9)
         ((CBike_434*)veh)->BikeSetup();
     CVector q = {x, y, z};
