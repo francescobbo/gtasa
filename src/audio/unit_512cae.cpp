@@ -153,10 +153,10 @@ extern CAEHardware_513 gAEHardware_513;      // 0xbd6f60
 extern CAERadio_513 gAERadio_513;            // 0x93b9e0
 extern CAECutscene_513 gAECutscene_513;      // 0x91e68c
 extern CAEAmbience_513 gAEAmbience_513;      // 0x91c21c
-extern CAESoundManager_513 gAESoundManager_513; // 0xbf2278
-extern char g_c0fd39, g_c0fd3a, g_bd6f3d_513; // 0xc0fd39 0xc0fd3a 0xbd6f3d
+extern CAESoundManager_513 gSoundManager; // 0xbf2278
+extern char g_c0fd39, g_c0fd3a, g_bd6f3d; // 0xc0fd39 0xc0fd3a 0xbd6f3d
 int Func_5008c0();                           // 0x5008c0
-char* Func_560ee0_513(int player);           // 0x560ee0
+char* FindPlayerPed(int player);           // 0x560ee0
 void Func_4ee550();                          // 0x4ee550
 void Func_4f28c0();                          // 0x4f28c0
 void Func_5109c0();                          // 0x5109c0
@@ -206,11 +206,11 @@ struct CAudioEngine_513 {                    // 0x93c998
     char pad_4bd[0x1e34 - 0x4bd];
     CAEGlobalWeapon_513* globalWeapon;       // +0x1e34
 };
-extern CAudioEngine_513 gAudioEngine_513;    // 0x93c998
+extern CAudioEngine_513 gAudio;    // 0x93c998
 
 struct CShutdownSound_512 { void Release(); }; // 0x4fb500
 struct CTwinLoopShutdown_512 { void Destroy(); }; // 0x4fefa0
-extern void* gBaseAudioEntityVtable_513[]; // 0x8a3170
+extern void* gVtbl_CAEAudioEntity[]; // 0x8a3170
 extern void* gScriptAudioEntityVtable_512[]; // 0x8ad81c
 extern void* gFrontendAudioEntityVtable_512[]; // 0x8ad814
 
@@ -222,14 +222,14 @@ void CAudioEngine_513::DestroyEntities() {
         if (i == 3)
             *(void**)(engine + 0x2a0) = gScriptAudioEntityVtable_512;
         char* entity = engine + offsets[i];
-        *(void**)entity = gBaseAudioEntityVtable_513;
+        *(void**)entity = gVtbl_CAEAudioEntity;
         ((CShutdownSound_512*)(entity + 8))->Release();
     }
     char* audio = engine + 0xb4;
     *(void**)audio = gFrontendAudioEntityVtable_512;
     ((CTwinLoopShutdown_512*)(audio + 0x144))->Destroy();
     ((CTwinLoopShutdown_512*)(audio + 0x9c))->Destroy();
-    *(void**)audio = gBaseAudioEntityVtable_513;
+    *(void**)audio = gVtbl_CAEAudioEntity;
     ((CShutdownSound_512*)(audio + 8))->Release();
 }
 
@@ -240,7 +240,7 @@ char CAudioEngine_513::Func_512dd0() { return frontend.Func_4e8000(); }
 float Func_512de0() { return g_93b9e0.Func_4f36d0(); }
 
 // 0x512df0
-void CAudioEngine_513::Func_512df0() { gAESoundManager_513.Func_4fb380(0); }
+void CAudioEngine_513::Func_512df0() { gSoundManager.Func_4fb380(0); }
 
 // v / 64 to +0x410 of 0xbd6f60.
 // 0x512e80
@@ -427,7 +427,7 @@ int CUnk_512cae::Func_513620(int a0) { return Func_4f2050(a0); }
 // 0x513640
 void CAudioEngine_513::Func_513640() {
     frontend.Func_4e8030(0x32, 0.0f, 1.0f);
-    gAESoundManager_513.Func_4fbf30();
+    gSoundManager.Func_4fbf30();
 }
 
 // 0x513670
@@ -473,12 +473,12 @@ void CAudioEngine_513::Func_513970() {
     gAECutscene_513.Func_4e6820(t);
     gAEAmbience_513.Func_4e1900(t);
     gAERadio_513.Func_4f72e0(t);
-    if (Func_560ee0_513(0))
+    if (FindPlayerPed(0))
         globalWeapon->Func_4e9d60();
     collision.Func_4e4a20();
     float v;
     if (!g_c0fd3a && !g_c0fd39) {
-        v = g_bd6f3d_513 ? 0.0f : 1.0f;
+        v = g_bd6f3d ? 0.0f : 1.0f;
     } else {
         gAEHardware_513.Func_4e3ab0(1.0f);
         gAEHardware_513.Func_4e3ac0(1.0f);
@@ -487,7 +487,7 @@ void CAudioEngine_513::Func_513970() {
     gAEHardware_513.Func_4e3b10(v);
     e2a0.Func_4f82c0();
     Func_4ee550();
-    gAESoundManager_513.Func_4fbf30();
+    gSoundManager.Func_4fbf30();
     Func_4f28c0();
 }
 
@@ -501,7 +501,7 @@ void CAudioEngine_513::Func_513ae0(float v) {
             v = n;
     }
     gAEHardware_513.Func_4e3ac0(v);
-    gAESoundManager_513.Func_4fbf30();
+    gSoundManager.Func_4fbf30();
 }
 
 // game audio start: event 0x33, one service, the collision entity, the global weapon entity, then the
@@ -509,7 +509,7 @@ void CAudioEngine_513::Func_513ae0(float v) {
 // 0x513b50
 void CAudioEngine_513::Func_513b50() {
     frontend.Func_4e8030(0x33, 0.0f, 1.0f);
-    gAudioEngine_513.Func_513970();
+    gAudio.Func_513970();
     collision.Func_4e4790();
     CAEGlobalWeaponAudioEntity_513* g = (CAEGlobalWeaponAudioEntity_513*)operator new(0xa8);
     g = g ? g->Ctor_5137d0() : 0;
@@ -532,7 +532,7 @@ void CAudioEngine_513::Func_513b50() {
 // until stopped, the entities reset
 // 0x513cf0
 void CAudioEngine_513::Func_513cf0() {
-    gAESoundManager_513.Func_4fbf30();
+    gSoundManager.Func_4fbf30();
     if (gAERadio_513.Func_4f3830()) {
         gAERadio_513.Func_4f4ec0(0, 1);
         while (gAERadio_513.Func_4f3830()) {
@@ -561,17 +561,17 @@ void CAudioEngine_513::Func_513cf0() {
     Func_5109c0();
     Func_4ee5f0();
     Func_4f2120();
-    gAESoundManager_513.Func_4fb340();
-    gAESoundManager_513.Func_4fbf30();
-    gAESoundManager_513.Func_4fb380(1);
+    gSoundManager.Func_4fb340();
+    gSoundManager.Func_4fbf30();
+    gSoundManager.Func_4fb380(1);
     b2 = 0xff;
     *(unsigned short*)&b0 = 0;
 }
 
 
 struct CUserTracksShutdown { void Shutdown(); }; // 0x4ff3d0
-extern CUserTracksShutdown gUserTracksShutdown; // 0xbfaf34
-extern char* gAudioEventVolumes_513; // 0xc5d0fc
+extern CUserTracksShutdown gUserTracks; // 0xbfaf34
+extern char* gFrontendVolumes; // 0xc5d0fc
 
 // 0x513f40
 void CAudioEngine_513::Func_513f40() {
@@ -596,16 +596,16 @@ void CAudioEngine_513::Func_513f40() {
         CAEAudioChannel* channel = *(CAEAudioChannel**)(weapon + 0xa0);
         if (channel)
             delete channel;
-        *(void**)weapon = gBaseAudioEntityVtable_513;
+        *(void**)weapon = gVtbl_CAEAudioEntity;
         ((CShutdownSound_512*)(weapon + 8))->Release();
         operator delete(weapon);
     }
-    gAESoundManager_513.Func_4fb340();
-    gAESoundManager_513.Func_4fb9b0();
+    gSoundManager.Func_4fb340();
+    gSoundManager.Func_4fb9b0();
     gAEHardware_513.Func_4e3d50();
-    delete[] gAudioEventVolumes_513;
-    gAudioEventVolumes_513 = 0;
-    gUserTracksShutdown.Shutdown();
+    delete[] gFrontendVolumes;
+    gFrontendVolumes = 0;
+    gUserTracks.Shutdown();
 }
 
 // Starts the menu radio preview when the cutscene track is inactive.
@@ -742,7 +742,7 @@ extern int gNumAudioSpheres_bfb108;              // 0xbfb108
 extern CAudioBox_514 gAudioBoxes_bfb110[];       // 0xbfb110
 extern int gNumAudioBoxes_bfb104;                // 0xbfb104
 // 0x5144e0
-void RegisterAudioSphere_5144e0(const char* name, short id, bool on, float x, float y, float z, float r) {
+void RegisterAudioSphere(const char* name, short id, bool on, float x, float y, float z, float r) {
     CAudioSphere_514* s = &gAudioSpheres_bfbfe0[gNumAudioSpheres_bfb108];
     strcpy(s->name, name);
     s->id = id;
@@ -756,7 +756,7 @@ void RegisterAudioSphere_5144e0(const char* name, short id, bool on, float x, fl
 
 
 // 0x514570
-void RegisterAudioBox_514570(const char* name, short id, bool on, float x1, float y1, float z1, float x2,
+void RegisterAudioBox(const char* name, short id, bool on, float x1, float y1, float z1, float x2,
                              float y2, float z2) {
     CAudioBox_514* b = &gAudioBoxes_bfb110[gNumAudioBoxes_bfb104];
     strcpy(b->name, name);
@@ -772,17 +772,17 @@ void RegisterAudioBox_514570(const char* name, short id, bool on, float x1, floa
 }
 
 
-extern unsigned gFrameCounter_5146;   // 0xc0fd40
+extern unsigned gFrameCounter;   // 0xc0fd40
 extern float gAudioZonePos_bfc034[3];   // 0xbfc034: position of the last update
-extern int gAudioSphereHits_bfb0d4[10]; // 0xbfb0d4 (count 0xbfb100)
+extern int g_bfb0d4[10]; // 0xbfb0d4 (count 0xbfb100)
 extern int gNumAudioSphereHits_bfb100;  // 0xbfb100
-extern int gAudioBoxHits_bfb0ac[10];    // 0xbfb0ac (count 0xbfb0fc)
+extern int g_bfb0ac[10];    // 0xbfb0ac (count 0xbfb0fc)
 extern int gNumAudioBoxHits_bfb0fc;     // 0xbfb0fc
 // the active audio zones (up to 10 spheres, 10 boxes) at (x, y, z): when forced, every 16th frame or
 // after moving 20 units
 // 0x5146d0
-void UpdateAudioZones_5146d0(bool force, float x, float y, float z) {
-    if (!force && (gFrameCounter_5146 & 0xf) != 6) {
+void UpdateAudioZones(bool force, float x, float y, float z) {
+    if (!force && (gFrameCounter & 0xf) != 6) {
         float dx = x - gAudioZonePos_bfc034[0], dy = y - gAudioZonePos_bfc034[1], dz = z - gAudioZonePos_bfc034[2];
         if ((float)sqrt(dy * dy + dx * dx + dz * dz) < 20.0f)
             return;
@@ -797,7 +797,7 @@ void UpdateAudioZones_5146d0(bool force, float x, float y, float z) {
         if (s->flags & 1) {
             float dx = x - s->x, dy = y - s->y, dz = z - s->z;
             if ((float)sqrt(dy * dy + dx * dx + dz * dz) < s->radius && gNumAudioSphereHits_bfb100 < 10)
-                gAudioSphereHits_bfb0d4[gNumAudioSphereHits_bfb100++] = i;
+                g_bfb0d4[gNumAudioSphereHits_bfb100++] = i;
         }
     }
     for (int i = 0; i < gNumAudioBoxes_bfb104; i++) {
@@ -805,7 +805,7 @@ void UpdateAudioZones_5146d0(bool force, float x, float y, float z) {
         if ((b->flags & 1) && b->min[0] * 0.125 < x && x < b->max[0] * 0.125 && b->min[1] * 0.125 < y
             && y < b->max[1] * 0.125 && b->min[2] * 0.125 < z && z < b->max[2] * 0.125
             && gNumAudioBoxHits_bfb0fc < 10)
-            gAudioBoxHits_bfb0ac[gNumAudioBoxHits_bfb0fc++] = i;
+            g_bfb0ac[gNumAudioBoxHits_bfb0fc++] = i;
     }
 }
 
@@ -845,4 +845,4 @@ void Init_89a800() {
 
 
 // 0x89d600
-void Func_89d600() { gAudioEngine_513.DestroyEntities(); }
+void Func_89d600() { gAudio.DestroyEntities(); }

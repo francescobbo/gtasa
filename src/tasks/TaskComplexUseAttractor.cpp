@@ -9,7 +9,7 @@
 // the attractor (+0xc) as seen from here: slot 0 its type
 struct CPedAttractorV_654a { virtual int GetType(); };
 struct CAttrMgr_654a { void Func_608fa0(CPed* ped, void* attractor); }; // 0x608fa0 the ped is done with it
-CAttrMgr_654a* GetPedAttractorManager_654a(); // 0x608cd0
+CAttrMgr_654a* GetPedAttractorManager(); // 0x608cd0
 
 // 0x654a20
 CTaskComplexUseAttractor::CTaskComplexUseAttractor(int a0) { field_c = a0; }
@@ -31,7 +31,7 @@ void* CTaskComplexUseAttractor::Vfunc8(void* p) {
         else
             ped->field_756 = 0;
     }
-    GetPedAttractorManager_654a()->Func_608fa0(ped, (void*)field_c);
+    GetPedAttractorManager()->Func_608fa0(ped, (void*)field_c);
     return 0;
 }
 

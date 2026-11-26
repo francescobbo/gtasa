@@ -10,4 +10,4 @@ public:
 };
 
 // 0x66adc0
-CUnk_66ac2a* Func_66adc0(int a0, CUnk_66ac2a* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }
+CUnk_66ac2a* AlignAnimFinished(int a0, CUnk_66ac2a* p1) { p1->field_c = 0; p1->field_8 = 1; return p1; }

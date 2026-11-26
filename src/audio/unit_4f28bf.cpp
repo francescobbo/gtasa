@@ -1,7 +1,7 @@
 // units.txt row 0x4f28bf-0x4f2a20 (follows CAEPoliceScannerAudioEntity; its static state at 0xbf1300..).
 // Placeholder names (Func_<addr>, g_<addr>) wherever no evidence names them.
 struct CAudioEngine_4f28 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
-extern CAudioEngine_4f28 gAudioEngine_4f28; // 0x93c998
+extern CAudioEngine_4f28 gAudio; // 0x93c998
 extern char g_bfc485;          // 0xbfc485
 extern short g_bf1358;         // 0xbf1358 the scanner state
 extern char g_bf1308;          // 0xbf1308 abort request
@@ -11,7 +11,7 @@ extern int g_bf1354;           // 0xbf1354
 extern float g_bf1304;         // 0xbf1304
 extern float g_bf1360;         // 0xbf1360
 extern int g_bfaf50;           // 0xbfaf50
-extern unsigned gTimeInMs_4f28; // 0xc0fd74
+extern unsigned gTimeMs; // 0xc0fd74
 extern unsigned g_93839c;      // 0x93839c (300)
 void Func_4f1eb0();            // 0x4f1eb0 reset
 void Func_4f1f50();            // 0x4f1f50
@@ -26,7 +26,7 @@ void Func_4f28c0() {
         g_bf1308 = 1;
     switch (g_bf1358) {
     case 2:
-        if (gTimeInMs_4f28 <= g_bf1314 && !g_bf1308) {
+        if (gTimeMs <= g_bf1314 && !g_bf1308) {
             Func_4f1f50();
             return;
         }
@@ -37,11 +37,11 @@ void Func_4f28c0() {
             Func_4f1eb0();
             return;
         }
-        if (g_bf1318 <= gTimeInMs_4f28) {
+        if (g_bf1318 <= gTimeMs) {
             g_bf1304 = g_bfaf50 ? 0.0f : -8.0f;
-            gAudioEngine_4f28.Func_512f80(0x31, g_bf1360 + g_bf1304, 1.0f);
-            gAudioEngine_4f28.Func_512f80(0x2f, -6.0f + g_bf1304, 1.0f);
-            g_bf1318 = gTimeInMs_4f28 + g_93839c;
+            gAudio.Func_512f80(0x31, g_bf1360 + g_bf1304, 1.0f);
+            gAudio.Func_512f80(0x2f, -6.0f + g_bf1304, 1.0f);
+            g_bf1318 = gTimeMs + g_93839c;
             g_bf1358 = 5;
         }
         return;
@@ -50,7 +50,7 @@ void Func_4f28c0() {
             Func_4f1eb0();
             return;
         }
-        if (g_bf1318 <= gTimeInMs_4f28 && g_bf1354) {
+        if (g_bf1318 <= gTimeMs && g_bf1354) {
             g_bf1358 = 7;
             Func_4f21f0();
         }

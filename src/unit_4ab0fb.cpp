@@ -107,7 +107,7 @@ int Func_4ab4e0(int a0) { return g_b126fc.Func_4b12e0(a0, 4); }
 
 // the point of segment a-b closest to p (t clamped to [0, 1])
 // 0x4ab500
-void ClosestPointOnLine_4ab500(CVector* out, CVector* a, CVector* b, CVector* p) {
+void ClosestPointOnLine(CVector* out, CVector* a, CVector* b, CVector* p) {
     float dx = b->x - a->x;
     float dy = b->y - a->y;
     float dz = b->z - a->z;

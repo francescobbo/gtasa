@@ -2,7 +2,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Placeable.h"
 #include "EntitySeekPosCalculator.h"
-bool Func_60f9f0(CEntity* subject, CEntity* entity, CVector* closest); // 0x60f9f0
+bool NearestObjectOutlinePointToPed(CEntity* subject, CEntity* entity, CVector* closest); // 0x60f9f0
 void Func_611320(CPed* ped, CVector* target, CVector* out); // 0x611320 target moved clear of nearby entities
 
 class CUnk_6c2d2b { // placeholder: class unknown (row 0x6c2d2b)
@@ -23,7 +23,7 @@ void CEntitySeekPosCalculatorXYOffset_68a::Compute(CPed* ped, CEntity* e, CVecto
 
 // 0x6c2ef0
 bool CUnk_6c2d2b::Func_6c2ef0(CEntity* subject, CEntity* entity, CVector* closest) {
-    return Func_60f9f0(subject, entity, closest);
+    return NearestObjectOutlinePointToPed(subject, entity, closest);
 }
 
 // x, y offsets of the gang follower slots (16 pairs, unit_611790.cpp reads the first 7) and their
@@ -72,6 +72,6 @@ CGangFollowerOffsets_6c2::CGangFollowerOffsets_6c2() {
     xy[31] = (spacing + 0.25) * -2.0;
 }
 
-// 0x89c2f0 target: ??__Eg_ca6da0@@YAXXZ
-// 0x89de10 target: ??__Fg_ca6da0@@YAXXZ
-CGangFollowerOffsets_6c2 g_ca6da0; // 0xca6da0
+// 0x89c2f0 target: ??__EgGangFollowerOffsets@@YAXXZ
+// 0x89de10 target: ??__FgGangFollowerOffsets@@YAXXZ
+CGangFollowerOffsets_6c2 gGangFollowerOffsets; // 0xca6da0

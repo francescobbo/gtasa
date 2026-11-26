@@ -3,9 +3,9 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Placeable.h"
-CReferenced* FindPlayerPed_687(int player); // 0x560ee0
-int GetAnimBlockIndex_687(const char* name); // 0x4ddac0
-void RemoveAnimBlockRef_687(int i);          // 0x4de160
+CReferenced* FindPlayerPed(int player); // 0x560ee0
+int GetAnimBlockIndex(const char* name); // 0x4ddac0
+void RemoveAnimBlockRef(int i);          // 0x4de160
 
 // 0x6871a0
 CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* g, CReferenced* leader, unsigned char i, CVector offset, float r) {
@@ -28,7 +28,7 @@ CTaskComplexGangFollower::CTaskComplexGangFollower(CPedGroup* g, CReferenced* le
     }
     bit0 = 0;
     bit1 = 0;
-    bit3 = field_10 == FindPlayerPed_687(0);
+    bit3 = field_10 == FindPlayerPed(0);
 }
 
 // 0x687290
@@ -40,7 +40,7 @@ CTaskComplexGangFollower::~CTaskComplexGangFollower() {
     if (field_10)
         field_10->RemoveReference(&field_10);
     if (bit0) {
-        RemoveAnimBlockRef_687(GetAnimBlockIndex_687("gangs"));
+        RemoveAnimBlockRef(GetAnimBlockIndex("gangs"));
         bit0 = 0;
     }
 }
@@ -71,7 +71,7 @@ CTask* CTaskComplexGangFollower::Clone() {
 // ---- for 0x68b4e0
 #include "PedGroup.h"
 #include <new>
-void* Func_4e07c0_687(void* clump, int id); // 0x4e07c0 the clump's association
+void* GetAssociation(void* clump, int id); // 0x4e07c0 the clump's association
 struct CTaskMgrView_687 {
     CTask* FindTaskByType(int type); // 0x6ad8f0
     CTask* Func_6ad9d0(int slot);    // 0x6ad9d0
@@ -81,29 +81,29 @@ struct CIntelView_687 { int Func_61e170(); }; // 0x61e170
 struct CGoToPointView_687 { void Func_66a600(CVector* p, float r, bool force); }; // 0x66a600
 bool Func_4fa550(float a, float b, float eps); // 0x4fa550
 bool Func_686ed0();                       // 0x686ed0
-void RequestModel_408b00_687(int id, int flags); // 0x408b00
-void AddAnimBlockRef_4de140_687(int i);   // 0x4de140
+void RequestModel(int id, int flags); // 0x408b00
+void AddAnimBlockRef(int i);   // 0x4de140
 struct CAnimBlockView_687 { char pad[0x10]; char loaded; char pad_11[0xf]; }; // 0x20
-extern CAnimBlockView_687 gAnimBlocks_687[]; // 0xbd4b90
-extern unsigned g_c0fd74_687;             // 0xc0fd74 time (ms)
+extern CAnimBlockView_687 gAnimBlocks[]; // 0xbd4b90
+extern unsigned gTimeMs;             // 0xc0fd74 time (ms)
 struct CFxSystem_687 { void Func_4b1a50(CPed* ped, int bone); void Func_4b19f0(); }; // 0x4b1a50 attach, 0x4b19f0 play and kill
 struct CFxManager_687 { CFxSystem_687* Func_4b1200(const char* name, CVector* pos, void* matrix, bool a); }; // 0x4b1200
-extern CFxManager_687 gFxManager_b12650;  // 0xb12650
-int RandomRange_407320_687(int lo, int hi); // 0x407320
+extern CFxManager_687 gFxManager;  // 0xb12650
+int RandomRange(int lo, int hi); // 0x407320
 struct CIkMgr_687 {
     bool Func_635f30(CPed* ped);
     void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9, int a10, char force); // 0x636750
     void Func_636020(CPed* ped, int t); // 0x636020
 }; // 0x635f30
-extern CIkMgr_687 gIkMgr_687;             // 0xca21e0
+extern CIkMgr_687 gIkMgr;             // 0xca21e0
 struct CPedView_687 {
     CEntity* Func_5fc010(); // 0x5fc010 the held entity
     bool Func_5fc190();     // 0x5fc190
 };
 CPed* Func_687150(CPed* ped, CPedGroup* g); // 0x687150 a partner in the group
-int Func_686dd0(CPed* ped, CEntity* held);  // 0x686dd0
-extern unsigned short gModelId_93ffb0_687;  // 0x93ffb0 CJ_BEAR_BOTTLE
-extern unsigned short gModelId_93ffb4_687;  // 0x93ffb4 CJ_CIGGY
+int ChooseStareGesture(CPed* ped, CEntity* held);  // 0x686dd0
+extern unsigned short gModelId_93ffb0;  // 0x93ffb0 CJ_BEAR_BOTTLE
+extern unsigned short gModelId;  // 0x93ffb4 CJ_CIGGY
 struct CEventRaw_687 { void* Func_686230(CPed* ped, int a); void Func_6862b0(); }; // 0x686230 ctor, 0x6862b0 dtor (an event offering a share)
 struct CEventGroupView_687 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
 struct CHandSignalView_687 { void Func_6bf910(int a0, int a1); }; // 0x6bf910
@@ -135,7 +135,7 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
     }
     if (field_8->GetTaskType() == 0x2c5)
         return field_8;
-    char* walk = (char*)Func_4e07c0_687(ped->m_rwObject, 0);
+    char* walk = (char*)GetAssociation(ped->m_rwObject, 0);
     CPed* leader = (CPed*)field_10;
     int m = ((CIntelView_687*)leader->m_intelligence)->Func_61e170();
     bool running = m == 4 || m == 6 || m == 7;
@@ -212,33 +212,33 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
     ped->field_478 = (ped->field_478 & ~0x10000u) | ((unsigned)sync << 16);
     if (!bit0) {
         if (Func_686ed0()) {
-            int i = GetAnimBlockIndex_687("gangs");
-            if (gAnimBlocks_687[i].loaded != 1) {
-                RequestModel_408b00_687(i + 0x63e7, 8);
+            int i = GetAnimBlockIndex("gangs");
+            if (gAnimBlocks[i].loaded != 1) {
+                RequestModel(i + 0x63e7, 8);
             } else {
-                AddAnimBlockRef_4de140_687(i);
+                AddAnimBlockRef(i);
                 bit0 = 1;
             }
         }
     } else if (!Func_686ed0()) {
-        RemoveAnimBlockRef_687(GetAnimBlockIndex_687("gangs"));
+        RemoveAnimBlockRef(GetAnimBlockIndex("gangs"));
         bit0 = 0;
     }
-    if (!field_c->field_2d0 && !bit3 && field_c->membership.CountMembers() > 3 && RandomRange_407320_687(0, 2000) == 500)
+    if (!field_c->field_2d0 && !bit3 && field_c->membership.CountMembers() > 3 && RandomRange(0, 2000) == 500)
         bit1 = 1;
     if (field_48) {
         if (field_49) {
-            field_40 = g_c0fd74_687;
+            field_40 = gTimeMs;
             field_49 = 0;
         }
-        if ((unsigned)(field_44 + field_40) <= g_c0fd74_687 && ped->m_rwObject) {
+        if ((unsigned)(field_44 + field_40) <= gTimeMs && ped->m_rwObject) {
             void* mat = *(char**)((char*)ped->m_rwObject + 4) + 0x10;
             if (mat) {
                 CVector v;
                 v.x = 0.0f;
                 v.y = 0.1f;
                 v.z = 0.0f;
-                CFxSystem_687* fx = gFxManager_b12650.Func_4b1200("exhale", &v, mat, 0);
+                CFxSystem_687* fx = gFxManager.Func_4b1200("exhale", &v, mat, 0);
                 if (fx) {
                     fx->Func_4b1a50(ped, 5);
                     fx->Func_4b19f0();
@@ -249,31 +249,31 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
     }
     if (!((CEntity*)ped)->Func_546c10())
         return field_8;
-    if (!gIkMgr_687.Func_635f30(ped) && RandomRange_407320_687(0, 100) > 0x5f) {
-        float t = (float)RandomRange_407320_687(3000, 5000);
-        float fi = (float)RandomRange_407320_687(0, 8);
+    if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 100) > 0x5f) {
+        float t = (float)RandomRange(3000, 5000);
+        float fi = (float)RandomRange(0, 8);
         CPed* who = field_c->membership.members[(int)fi]; // 0x6120c0 inlined: index 7 is the leader
         if (who == ped)
             who = (CPed*)field_10;
         if (who)
-            gIkMgr_687.Func_636750((int)"TaskGangFollower", ped, (int)who, (int)t, 5, 0, 1, 0.15f, 500, 3, 0);
+            gIkMgr.Func_636750((int)"TaskGangFollower", ped, (int)who, (int)t, 5, 0, 1, 0.15f, 500, 3, 0);
     }
     if (!bit0 || ped->field_534 >= 6)
         return field_8;
     CEntity* held = ((CPedView_687*)ped)->Func_5fc010();
     if (held) {
-        char* a1 = (char*)Func_4e07c0_687(ped->m_rwObject, 0x12b);
-        char* a2 = (char*)Func_4e07c0_687(ped->m_rwObject, 0x12c);
-        char* a3 = (char*)Func_4e07c0_687(ped->m_rwObject, 0x12d);
-        char* a4 = (char*)Func_4e07c0_687(ped->m_rwObject, 0x12e);
+        char* a1 = (char*)GetAssociation(ped->m_rwObject, 0x12b);
+        char* a2 = (char*)GetAssociation(ped->m_rwObject, 0x12c);
+        char* a3 = (char*)GetAssociation(ped->m_rwObject, 0x12d);
+        char* a4 = (char*)GetAssociation(ped->m_rwObject, 0x12e);
         bool anim = a1 || a2 || a3 || a4;
         if (anim) {
-            if (gIkMgr_687.Func_635f30(ped))
-                gIkMgr_687.Func_636020(ped, 250);
+            if (gIkMgr.Func_635f30(ped))
+                gIkMgr.Func_636020(ped, 250);
             ped->field_474 |= 0x400000;
             if ((a2 && 0.5f > *(float*)(a2 + 0x20)) || (!(a2 && 0.5f > *(float*)(a2 + 0x20)) && a4 && 0.5f > *(float*)(a4 + 0x20))) {
                 if (!field_48) {
-                    field_40 = g_c0fd74_687;
+                    field_40 = gTimeMs;
                     field_44 = 0xa8c;
                     field_48 = 1;
                 }
@@ -281,20 +281,20 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
         }
         if (tm->FindTaskByType(0x4bb))
             return field_8;
-        if (RandomRange_407320_687(0, 500) == 200) {
+        if (RandomRange(0, 500) == 200) {
             if (anim)
                 return field_8;
             CPed* partner = Func_687150(ped, field_c);
             if (!partner || ((CPedView_687*)partner)->Func_5fc010() || partner->m_weapons[partner->m_currentWeaponSlot].type)
                 return field_8;
             int model = held->m_modelIndex;
-            if (model == gModelId_93ffb0_687) {
-                if (RandomRange_407320_687(0, 500) < 250)
+            if (model == gModelId_93ffb0) {
+                if (RandomRange(0, 500) < 250)
                     partner->Func_60bd00(0x18, 0, 1.0f, 0, 0, 0);
                 else
                     ped->Func_60bd00(0x17, 0x5dc, 1.0f, 0, 0, 0);
-            } else if (model == gModelId_93ffb4_687) {
-                if (RandomRange_407320_687(0, 500) < 250)
+            } else if (model == gModelId) {
+                if (RandomRange(0, 500) < 250)
                     partner->Func_60bd00(0xc9, 0, 1.0f, 0, 0, 0);
                 else
                     ped->Func_60bd00(0xc8, 0x5dc, 1.0f, 0, 0, 0);
@@ -307,27 +307,27 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
             ((CEventRaw_687*)ev)->Func_6862b0();
             return t;
         }
-        if (RandomRange_407320_687(0, 100) == 50) {
+        if (RandomRange(0, 100) == 50) {
             CTask* hs = tm->FindTaskByType(0x133);
             if (hs)
-                ((CHandSignalView_687*)hs)->Func_6bf910(Func_686dd0(ped, held), 0x34);
+                ((CHandSignalView_687*)hs)->Func_6bf910(ChooseStareGesture(ped, held), 0x34);
         }
         return field_8;
     }
     if (((CPedView_687*)ped)->Func_5fc190() || tm->Func_6ad9d0(4))
         return field_8;
-    int r = RandomRange_407320_687(0, 500);
+    int r = RandomRange(0, 500);
     if ((unsigned)(r - 0x33) <= 4) {
         void* mm = CTask::operator new(0x20);
-        CTask* t = mm ? (CTask*)new (mm) CHandSignalAnimInit_687(0x34, Func_686dd0(ped, 0), 4.0f, 0) : 0;
+        CTask* t = mm ? (CTask*)new (mm) CHandSignalAnimInit_687(0x34, ChooseStareGesture(ped, 0), 4.0f, 0) : 0;
         tm->Func_6adda0(t, 4);
         if (ped->field_534 == 1)
-            Chat_687(ped, RandomRange_407320_687(0, 10));
+            Chat_687(ped, RandomRange(0, 10));
     } else if (r == 100 && ped->field_534 == 1) {
         void* mm = CTask::operator new(0x18);
         CTask* t = mm ? (CTask*)new (mm) CPlayHandSignalInit_687(-1, 4.0f) : 0;
         tm->Func_6adda0(t, 4);
-        Chat_687(ped, RandomRange_407320_687(0, 10));
+        Chat_687(ped, RandomRange(0, 10));
     }
     return field_8;
 }

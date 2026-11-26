@@ -1,19 +1,19 @@
 // units.txt row 0x686d86-0x6871a0 (class unknown).
 #include "Placeable.h"
-extern unsigned char gCurrentPlayer_c100bc; // 0xc100bc
-extern char gPlayers_686[][0x190];          // 0xc100d0 player infos (the ped at +0)
+extern unsigned char gPlayerIndex; // 0xc100bc
+extern char gPlayers[][0x190];          // 0xc100d0 player infos (the ped at +0)
 extern float g_8add80; // 0x8add80
-bool Func_4078a0(); // 0x4078a0
+bool IsStreamingBusy(); // 0x4078a0
 
 #include <stdlib.h>
-extern unsigned short gModelId_93ffb0_686; // 0x93ffb0 CJ_BEAR_BOTTLE (see tasks/unit_688710.cpp)
-extern unsigned short gModelId_93ffb4_686; // 0x93ffb4 CJ_CIGGY
-int RandomRange_686(int lo, int hi);       // 0x407320
+extern unsigned short gModelId_93ffb0; // 0x93ffb0 CJ_BEAR_BOTTLE (see tasks/unit_688710.cpp)
+extern unsigned short gModelId; // 0x93ffb4 CJ_CIGGY
+int RandomRange(int lo, int hi);       // 0x407320
 // a gang chat / idle anim id for the ped holding `held` (bottle, cigarette, else none): 0x117..
 // 0x686dd0
-int Func_686dd0(CPed* ped, CEntity* held) {
+int ChooseStareGesture(CPed* ped, CEntity* held) {
     if (held) {
-        if (held->m_modelIndex == gModelId_93ffb0_686) {
+        if (held->m_modelIndex == gModelId_93ffb0) {
             if (rand() < 0x3fff) {
                 switch (ped->m_modelIndex) {
                 case 0x67:
@@ -25,7 +25,7 @@ int Func_686dd0(CPed* ped, CEntity* held) {
             float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
             return 0x117 - (int)(r * -4.0);
         }
-        if (held->m_modelIndex == gModelId_93ffb4_686) {
+        if (held->m_modelIndex == gModelId) {
             if (rand() < 0x3fff) {
                 switch (ped->m_modelIndex) {
                 case 0x67:
@@ -34,7 +34,7 @@ int Func_686dd0(CPed* ped, CEntity* held) {
                 }
                 return 0x12c;
             }
-            return RandomRange_686(0, 8) + 0x117;
+            return RandomRange(0, 8) + 0x117;
         }
     }
     float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
@@ -45,7 +45,7 @@ int Func_686dd0(CPed* ped, CEntity* held) {
 // false while the player drives faster than the limit, or while 0x4078a0 says so
 // 0x686ed0
 bool Func_686ed0() {
-    CPed* ped = *(CPed**)gPlayers_686[gCurrentPlayer_c100bc];
+    CPed* ped = *(CPed**)gPlayers[gPlayerIndex];
     char* veh = (char*)ped->field_58c;
     if ((ped->field_46c & 0x100) && veh) {
         float sx = *(float*)(veh + 0x44), sy = *(float*)(veh + 0x48), sz = *(float*)(veh + 0x4c);
@@ -53,7 +53,7 @@ bool Func_686ed0() {
         if (s2 > g_8add80)
             return false;
     }
-    if (Func_4078a0())
+    if (IsStreamingBusy())
         return false;
     return true;
 }

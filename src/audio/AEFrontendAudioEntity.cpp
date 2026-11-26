@@ -1,7 +1,7 @@
 // units.txt row 0x4e98a0 (class CAEFrontendAudioEntity, RTTI; vtable 0x8ad814): its sound callback.
 // The class layout is not declared yet; fields by offset.
 struct CAESoundF_4e98 { void Func_4fb700(); void Func_4fb740(float x, float y, float z); }; // 0x4fb700 0x4fb740
-extern unsigned gTimeInMs_4e98; // 0xc0fd74
+extern unsigned gTimeMs; // 0xc0fd74
 struct CFrontendEntity_4e98 { void Vfunc0(CAESoundF_4e98* sound, unsigned short pos); };
 
 // the sound's update (vtable slot 0): the swoosh events 0x1b..0x1e pan from one side to the other
@@ -57,7 +57,7 @@ void CFrontendEntity_4e98::Vfunc0(CAESoundF_4e98* sound, unsigned short pos) {
             break;
         end = *(unsigned*)(self + 0x94) + 100;
     timed:
-        if (end < gTimeInMs_4e98)
+        if (end < gTimeMs)
             sound->Func_4fb700();
         break;
     }

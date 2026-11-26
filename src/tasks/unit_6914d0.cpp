@@ -4,23 +4,23 @@
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
-extern float g_8a1e20_691; // 0x8a1e20 0.5
+extern float g_8a1e20; // 0x8a1e20 0.5
 #include "Placeable.h"
 extern float g_8b1bd8_691; // 0x8b1bd8 1e8
 extern float g_8a1f80_691; // 0x8a1f80 10.0
 #include <new>
 #include <math.h>
-extern float g_c0fd50_691; // 0xc0fd50 time step
+extern float gTimeStep; // 0xc0fd50 time step
 struct CIkMgr_691 {
     bool Func_635f30(CPed* ped); // 0x635f30
     int Func_635f70(CPed* ped);  // 0x635f70
     void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9, int a10, char force); // 0x636750
     void Func_636020(CPed* ped, int t); // 0x636020
 };
-extern CIkMgr_691 gIkMgr_691;    // 0xca21e0
-char* GetPad_691(int i);         // 0x550530 the pad (+0x10e: touched)
-char* Func_560ee0_691(int player); // 0x560ee0 the player's ped
-float LimitAngle_691(float a);   // 0x54ca40
+extern CIkMgr_691 gIkMgr;    // 0xca21e0
+char* GetPad(int i);         // 0x550530 the pad (+0x10e: touched)
+char* FindPlayerPed(int player); // 0x560ee0 the player's ped
+float LimitAngle(float a);   // 0x54ca40
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
 // shortcut: placement stand-ins for ctors of classes still abstract in the task headers; use `new X` once they declare their slots
 struct CStandStillInit_691 { CStandStillInit_691(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
@@ -38,8 +38,8 @@ int CTaskSimpleAchieveHeading::GetTaskType() { return 902; }
 // 0x691560
 bool CTaskSimpleAchieveHeading::Vfunc6(void* p, int priority, void* ev) {
     CPed* ped = (CPed*)p;
-    if ((field_14 & 1) && gIkMgr_691.Func_635f30(ped))
-        gIkMgr_691.Func_636020(ped, 250);
+    if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
+        gIkMgr.Func_636020(ped, 250);
     if (priority == 2) {
         ped->field_55c = ped->field_558;
         ped->Func_5fba40();
@@ -55,10 +55,10 @@ bool CTaskSimpleAchieveHeading::Vfunc6(void* p, int priority, void* ev) {
 // 0x6915d0
 void CTaskSimpleAchieveHeading::Func_6915d0(void* p) {
     CPed* ped = (CPed*)p;
-    char* pad = GetPad_691(0);
-    if ((char*)ped == Func_560ee0_691(-1) && !*(short*)(pad + 0x10e))
+    char* pad = GetPad(0);
+    if ((char*)ped == FindPlayerPed(-1) && !*(short*)(pad + 0x10e))
         return;
-    if (!((CEntity*)ped)->Func_544140() || (field_14 & 1) || gIkMgr_691.Func_635f70(ped))
+    if (!((CEntity*)ped)->Func_544140() || (field_14 & 1) || gIkMgr.Func_635f70(ped))
         return;
     if (*(int*)((char*)ped->m_intelligence + 4 + 0x14 + 5 * 4)) // the task manager's 0x6ad9d0(5)
         return;
@@ -71,7 +71,7 @@ void CTaskSimpleAchieveHeading::Func_6915d0(void* p) {
     float cs = cosf(field_8);
     pt.y = cs + cs + q->y;
     pt.z = (float)(q->z + 0.61);
-    gIkMgr_691.Func_636750((int)"TaskAchvHeading", ped, 0, 5000, -1, &pt, 0, 0.25f, 500, 3, 0);
+    gIkMgr.Func_636750((int)"TaskAchvHeading", ped, 0, 5000, -1, &pt, 0, 0.25f, 500, 3, 0);
     field_14 |= 1;
 }
 
@@ -86,15 +86,15 @@ bool CTaskSimpleAchieveHeading::Vfunc7(void* p) {
     ped->Func_5faca0(1);
     ped->Vfunc23();
     ped->field_55c = field_8;
-    float diff = fabsf(LimitAngle_691(fabsf(field_8 - ped->field_558)));
+    float diff = fabsf(LimitAngle(fabsf(field_8 - ped->field_558)));
     if (!(field_10 > diff)) {
         Func_6915d0(ped);
         return false;
     }
     ped->field_55c = ped->field_558;
     ped->Func_5fba40();
-    if ((field_14 & 1) && gIkMgr_691.Func_635f30(ped))
-        gIkMgr_691.Func_636020(ped, 250);
+    if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
+        gIkMgr.Func_636020(ped, 250);
     return true;
 }
 
@@ -118,7 +118,7 @@ CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(int moveS
         if (moveState > 4)
             rr = field_1c < 1.0 ? 1.0f : field_1c;
         else
-            rr = field_1c < 0.5 ? g_8a1e20_691 : field_1c;
+            rr = field_1c < 0.5 ? g_8a1e20 : field_1c;
         field_1c = rr;
         field_20 = 0.0f;
     }
@@ -168,7 +168,7 @@ CTask* CTaskComplexGoToPointAndStandStill::CreateSubTask(int type, void* p) {
                 t = 16.0f;
             } else {
                 t = (float)(dot / (speed * 0.5));
-                t = (float)(50.0 / ((t - 1.0) * g_c0fd50_691));
+                t = (float)(50.0 / ((t - 1.0) * gTimeStep));
                 if (16.0f < t)
                     t = 16.0f;
             }

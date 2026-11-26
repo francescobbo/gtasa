@@ -17,15 +17,15 @@ bool CTaskComplexSequence::AddTask(CTask* t) {
 struct CDeletable_655 {
     virtual void DeletingDtor(unsigned flags);
 };
-extern int  g_946bb8_655;               // 0x946bb8
-extern char gFlags_ca50c0[0x40];        // 0xca50c0
+extern int  gOpenSequence;               // 0x946bb8
+extern char gSequenceInUse[0x40];        // 0xca50c0
 extern char gRecords_ca5114[0x40][0x40]; // 0xca5114: +0 count, +4.. 8 owned objects, +0x24 / +0x28
 // 64 records: owned objects deleted, counters cleared
 // 0x655130
 void Func_655130() {
-    g_946bb8_655 = -1;
+    gOpenSequence = -1;
     for (int r = 0; r < 0x40; r++) {
-        gFlags_ca50c0[r] = 0;
+        gSequenceInUse[r] = 0;
         CDeletable_655** p = (CDeletable_655**)(gRecords_ca5114[r] + 4);
         for (int k = 0; k < 8; k++) {
             if (p[k])
@@ -40,10 +40,10 @@ void Func_655130() {
 
 // a free sequence slot (flag clear, no first task): 32..63 for a mission, else 0..31; -1 if none
 // 0x655200
-int FindFreeSequence_655200(char missionCleanup) {
+int FindFreeSequence(char missionCleanup) {
     int i = missionCleanup ? 0x20 : 0, end = missionCleanup ? 0x40 : 0x20;
     for (; i < end; i++)
-        if (!gFlags_ca50c0[i] && !*(int*)(gRecords_ca5114[i] + 4))
+        if (!gSequenceInUse[i] && !*(int*)(gRecords_ca5114[i] + 4))
             return i;
     return -1;
 }

@@ -11,7 +11,7 @@
 
 // Unit 0x56061a-0x560fe0 (no RTTI; end: low objmap boundary): matrix link list, FindPlayer* helpers.
 class CUnk_56061a;
-extern CUnk_56061a* g_c019b0; // 0xc019b0
+extern CUnk_56061a* gQuadTreePool; // 0xc019b0
 extern char          gArr_c100d0[];  // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
 extern unsigned char gField_c100bc;  // 0xc100bc: current player index
 extern char gArr_c100d0[];      // 0xc100d0: player records (0x190 bytes)
@@ -86,18 +86,18 @@ char CUnk_56061a::Func_560780() {
     return field_dd != 0;
 }
 
-float GetATanOfXY_560(float x, float y); // 0x54cbd0
+float GetATanOfXY(float x, float y); // 0x54cbd0
 // keeps the vehicle with the best score: facing it (ped heading vs direction to it) times
 // closeness (10 - dist); ties go to the later one
 // 0x5607a0
 void CUnk_56061a::Func_5607a0(CVehicle* veh, CPed* ped, float dist, float* bestScore, CVehicle** best) {
     CMatrix* pm = ped->m_matrix;
-    float heading = GetATanOfXY_560(pm->up.x, pm->up.y);
+    float heading = GetATanOfXY(pm->up.x, pm->up.y);
     CVector* vp = PosOf_560a((char*)veh);
     CVector* pp = PosOf_560a((char*)ped);
     float dx = vp->x - pp->x;
     float dy = vp->y - pp->y;
-    float diff = heading - GetATanOfXY_560(dx, dy);
+    float diff = heading - GetATanOfXY(dx, dy);
     while (diff > 3.1415927410125732)
         diff -= 6.2831854820251465;
     while (diff < -3.1415927410125732)
@@ -115,9 +115,9 @@ struct CPtrNode_560 {
     CEntity* item;      // +0x0
     CPtrNode_560* next; // +0x4
 };
-extern CPtrNode_560* gRepeatSectors_560[16 * 16][3]; // 0xc2c5f0 vehicles, peds, objects per repeat sector
-extern unsigned short gScanCode_560; // 0xc100c0
-void ClearScanCodes_560(); // 0x57c660
+extern CPtrNode_560* gRepeatSectors[16 * 16][3]; // 0xc2c5f0 vehicles, peds, objects per repeat sector
+extern unsigned short gScanCode; // 0xc100c0
+void ClearScanCodes(); // 0x57c660
 // an object (flag 0x2000 at +0x140, scan code not current) within 4.5 m (squared) of a point 1.5 m in
 // front of the ped, scored by its sideways and forward offsets: the last one scoring under 1000
 // (the scan code is bumped but not stored on the objects)
@@ -152,17 +152,17 @@ CEntity* CUnk_56061a::Func_5608f0(CPed* ped) {
     int y1 = (int)(float)floor((float)(maxY / 50.0 + 60.0));
     if (y1 >= 0x77)
         y1 = 0x77;
-    if (gScanCode_560 < 0xffff)
-        gScanCode_560++;
+    if (gScanCode < 0xffff)
+        gScanCode++;
     else {
-        ClearScanCodes_560();
-        gScanCode_560 = 1;
+        ClearScanCodes();
+        gScanCode = 1;
     }
     if (y0 > y1)
         return 0;
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
-            for (CPtrNode_560* n = gRepeatSectors_560[(y & 0xf) * 16 + (x & 0xf)][2]; n;) {
+            for (CPtrNode_560* n = gRepeatSectors[(y & 0xf) * 16 + (x & 0xf)][2]; n;) {
                 char* e = (char*)n->item;
                 n = n->next;
                 CVector* ep = PosOf_560a(e);
@@ -170,7 +170,7 @@ CEntity* CUnk_56061a::Func_5608f0(CPed* ped) {
                 d.x = ep->x - c.x;
                 d.y = ep->y - c.y;
                 d.z = ep->z - c.z;
-                if (!(*(unsigned*)(e + 0x140) & 0x2000) || *(unsigned short*)(e + 0x2c) == gScanCode_560)
+                if (!(*(unsigned*)(e + 0x140) & 0x2000) || *(unsigned short*)(e + 0x2c) == gScanCode)
                     continue;
                 if (!(d.x * d.x + d.y * d.y + d.z * d.z < 4.5f))
                     continue;
@@ -212,7 +212,7 @@ float* FindPlayerCoors_560ce0(float* out, int player) {
 
 // the player's move speed (its vehicle's when in one)
 // 0x560d60
-CVector* FindPlayerSpeed_560d60(int player) {
+CVector* FindPlayerSpeed(int player) {
     if (player < 0)
         player = gField_c100bc;
     char* p = *(char**)(gArr_c100d0 + player * 0x190);
@@ -225,7 +225,7 @@ CVector* FindPlayerSpeed_560d60(int player) {
 // give its +0x58c; with b set the record's +0xb0 is preferred. NULL otherwise. Names from behaviour
 // would need more evidence: placeholders.
 // 0x560da0
-void* Func_560da0(int i, bool b) {
+void* FindPlayerVehicle_560da0(int i, bool b) {
     if (i < 0)
         i = gField_c100bc;
     char* rec = gArr_c100d0 + i * 0x190;
@@ -257,7 +257,7 @@ char* Func_560e30(int player) {
 
 // player's ped (player -1: the current player)
 // 0x560ee0
-char* Func_560ee0(int player) {
+char* FindPlayerPed(int player) {
     if (player < 0)
         player = gField_c100bc;
     return *(char**)(gArr_c100d0 + player * 0x190);
@@ -267,14 +267,14 @@ extern char gPlayerIndex_560f[];        // 0xc100bc
 extern char gPlayerInfos_560f[][400];   // 0xc100d0
 // ped (+4) of player i (current if < 0)
 // 0x560f00
-char* FindPlayerPed_560f00(int i) {
+char* FindPlayerWanted(int i) {
     if (i < 0)
         i = (unsigned char)gPlayerIndex_560f[0];
     return *(char**)(gPlayerInfos_560f[i] + 4);
 }
 
-extern char g_9e0c01_560f;       // 0x9e0c01
-extern CPlaceable gPlaceable_bfc448; // 0xbfc448 (its position: used while 0x9e0c01 is set)
+extern char g_9e0c01;       // 0x9e0c01
+extern CPlaceable gCamera; // 0xbfc448 (its position: used while 0x9e0c01 is set)
 // the vehicle of the current player (inline FindPlayerVehicle(-1) pattern)
 static inline char* CurrentPlayerVehicle_560f() {
     char* p = *(char**)(gArr_c100d0 + gField_c100bc * 0x190);
@@ -285,11 +285,11 @@ static inline CVector* PosOf_560f(char* e) {
 }
 // position of the record's +0xb0 entity, else the current player's vehicle, else player's ped
 // 0x560f20
-CVector* Func_560f20(int player) {
+CVector* FindPlayerCoors_560f20(int player) {
     if (player < 0)
         player = gField_c100bc;
-    if (g_9e0c01_560f) {
-        CPlaceable* o = &gPlaceable_bfc448;
+    if (g_9e0c01) {
+        CPlaceable* o = &gCamera;
         return o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
     }
     char* e = *(char**)(gArr_c100d0 + player * 0x190 + 0xb0);
@@ -301,12 +301,12 @@ CVector* Func_560f20(int player) {
     return PosOf_560f(*(char**)(gArr_c100d0 + player * 0x190));
 }
 
-void Func_441c00(float* pos); // 0x441c00
+void TransformEntryExitPosition(float* pos); // 0x441c00
 
 // 0x5610d0
 float* Func_5610d0(float* out, int player) {
-    *(CVector*)out = *Func_560f20(player);
-    Func_441c00(out);
+    *(CVector*)out = *FindPlayerCoors_560f20(player);
+    TransformEntryExitPosition(out);
     return out;
 }
 

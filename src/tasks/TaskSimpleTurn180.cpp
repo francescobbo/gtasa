@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
 
 // 0x653f40
 CTaskSimpleTurn180::CTaskSimpleTurn180() { field_8 = 0; field_c = 0; }
@@ -17,6 +17,6 @@ bool CTaskSimpleTurn180::Vfunc6(void* a, int b, void* c) { return false; }
 // 0x653f80
 CTaskSimpleTurn180::~CTaskSimpleTurn180() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
     }
 }

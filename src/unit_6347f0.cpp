@@ -93,7 +93,7 @@ void CUnk_6347f0::Func_634910(int a0, float a1, float a2) {
 float CEntry_6347f0::Func_634970() { return field_94; }
 
 struct RwMatrix_634 { float right[3]; unsigned flags; float up[3]; int pad1; float at[3]; int pad2; float pos[3]; int pad3; };
-void RwMatrixMultiply_634(void* dst, RwMatrix_634* a, void* b); // 0x8260d0
+void RwMatrixMultiply(void* dst, RwMatrix_634* a, void* b); // 0x8260d0
 // 0x634980
 void CUnk_6347f0::Func_634980(float a0) { field_94 = a0; }
 
@@ -128,14 +128,14 @@ void CEntry_6347f0::Func_634990(void* parent) {
     m.at[0] = xz + wy;
     m.at[1] = yz - wx;
     m.at[2] = 1.0f - (xx + yy);
-    RwMatrixMultiply_634(q + 0x3c, &m, parent);
+    RwMatrixMultiply(q + 0x3c, &m, parent);
     for (CEntry_6347f0* c = *(CEntry_6347f0**)&field_30; c; c = *(CEntry_6347f0**)((char*)c + 4))
         c->Func_634990(q + 0x3c);
 }
 
 struct RtQuat_634 { float x, y, z, w; };
 struct RtQuatSlerpCache_634 { RtQuat_634 from, to; float omega; int nearlyZeroOm; };
-void RtQuatSetupSlerpCache_634(RtQuat_634* from, RtQuat_634* to, RtQuatSlerpCache_634* cache); // 0x820a30 (RenderWare)
+void RtQuatSetupSlerpCache(RtQuat_634* from, RtQuat_634* to, RtQuatSlerpCache_634* cache); // 0x820a30 (RenderWare)
 // sin by its Taylor series, as RenderWare's slerp macro has it
 static float SlerpSin_634(float x) {
     float x2 = x * x;
@@ -160,7 +160,7 @@ void CEntry_6347f0::Func_634b20(float blend) {
         RtQuat_634 from = **(RtQuat_634**)(q + 0xc);
         RtQuat_634 to = *(RtQuat_634*)(q + 0x10);
         RtQuatSlerpCache_634 c;
-        RtQuatSetupSlerpCache_634(&from, &to, &c);
+        RtQuatSetupSlerpCache(&from, &to, &c);
         if (1.0f <= blend) {
             **(RtQuat_634**)(q + 0xc) = to;
             return;
@@ -181,11 +181,11 @@ void CEntry_6347f0::Func_634b20(float blend) {
 }
 
 // a table of 32 x 0x28 records at 0x945e60 (+0: a short id): the index of id, else -1
-extern char g_945e60_634[];  // 0x945e60
+extern char g_945e60[];  // 0x945e60
 // 0x634d50
 int Func_634d50(int id) {
     int i = 0;
-    for (char* p = g_945e60_634; p < g_945e60_634 + 0x500; p += 0x28, i++)
+    for (char* p = g_945e60; p < g_945e60 + 0x500; p += 0x28, i++)
         if (id == *(short*)p)
             return i;
     return -1;
@@ -236,13 +236,13 @@ struct CBoneRec_635 { short id, parent; float c[3]; float lo0, hi0, lo1, hi1, lo
 // 0x6350a0
 void CEntry_6347f0::Func_6350a0() {
     int i;
-    CBoneRec_635* r = (CBoneRec_635*)g_945e60_634;
-    for (i = 0; r < (CBoneRec_635*)(g_945e60_634 + 0x500); r++, i++)
+    CBoneRec_635* r = (CBoneRec_635*)g_945e60;
+    for (i = 0; r < (CBoneRec_635*)(g_945e60 + 0x500); r++, i++)
         if (*(int*)((char*)this + 8) == r->id)
             break;
-    if (r >= (CBoneRec_635*)(g_945e60_634 + 0x500))
+    if (r >= (CBoneRec_635*)(g_945e60 + 0x500))
         i = -1;
-    CBoneRec_635 rec = ((CBoneRec_635*)g_945e60_634)[i];
+    CBoneRec_635 rec = ((CBoneRec_635*)g_945e60)[i];
     float* f = (float*)((char*)this + 0x7c);
     f[0] = rec.c[0] - rec.lo0;
     f[1] = rec.c[1] - rec.lo1;
@@ -331,12 +331,12 @@ void CEntry_6347f0::Func_635420(float unused) {
     if (*(int*)(q + 8) == 5) {
         int i = 0;
         CBoneRec_635* r;
-        for (r = (CBoneRec_635*)g_945e60_634; r < (CBoneRec_635*)(g_945e60_634 + 0x500); r++, i++)
+        for (r = (CBoneRec_635*)g_945e60; r < (CBoneRec_635*)(g_945e60 + 0x500); r++, i++)
             if (r->id == 5)
                 break;
-        if (r >= (CBoneRec_635*)(g_945e60_634 + 0x500))
+        if (r >= (CBoneRec_635*)(g_945e60 + 0x500))
             i = -1;
-        CBoneRec_635 rec = ((CBoneRec_635*)g_945e60_634)[i];
+        CBoneRec_635 rec = ((CBoneRec_635*)g_945e60)[i];
         float t = (float)fabs(v.x);
         t = (float)(1.0f - t / 45.0);
         if (t < 0.0)

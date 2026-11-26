@@ -5,13 +5,13 @@
 #include "PedGroup.h"
 #include "Matrix.h"
 
-extern unsigned gTimeMs_474; // 0xc0fd74
-extern unsigned gFrameCounter_475; // 0xc0fd40
+extern unsigned gTimeMs; // 0xc0fd74
+extern unsigned gFrameCounter; // 0xc0fd40
 bool PedsInSameGroup_475(CPed* a, CPed* b); // 0x613ac0
-CPed* FindPlayerPed_475(int player); // 0x560ee0
-bool Func_624a40_475(CVector* pos); // 0x624a40
-float GetRadianAngleBetweenPoints_475(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitRadianAngle_475(float a); // 0x54ca40
+CPed* FindPlayerPed(int player); // 0x560ee0
+bool Func_624a40(CVector* pos); // 0x624a40
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitAngle(float a); // 0x54ca40
 
 // the subtasks' calls these slots make (views)
 struct CStandStillLocal_474 { // CTaskSimpleStandStill (0x20) on the stack
@@ -32,10 +32,10 @@ static inline bool TimerOutOfTime_475(CSeekEntityTimer& t) {
     if (!t.set)
         return false;
     if (t.reset) {
-        t.start = gTimeMs_474;
+        t.start = gTimeMs;
         t.reset = false;
     }
-    return t.start + t.length <= gTimeMs_474;
+    return t.start + t.length <= gTimeMs;
 }
 
 // the original rounds both sides of these distance checks to float (inline helpers returning float)
@@ -117,11 +117,11 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc8(void* p) {
 // 0x474c50 target: ?Vfunc9@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorStandard@@@@UAEPAXPAX@Z
 template <class T> void* CTaskComplexSeekEntity<T>::Vfunc9(void* p) {
     CPed* ped = (CPed*)p;
-    retargetTimer.start = gTimeMs_474;
+    retargetTimer.start = gTimeMs;
     retargetTimer.length = retargetTime;
     retargetTimer.set = true;
     if (time != -1) {
-        limitTimer.start = gTimeMs_474;
+        limitTimer.start = gTimeMs;
         limitTimer.length = time;
         limitTimer.set = true;
     }
@@ -185,7 +185,7 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc10(void* p) {
                 off.y = vp->y - off.y;
                 off.z = vp->z - off.z;
                 CVector ground = off;
-                if (Func_624a40_475(&ground))
+                if (Func_624a40(&ground))
                     off = ground;
                 vp = EntityPos_475(veh);
                 off.x -= vp->x;
@@ -195,7 +195,7 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc10(void* p) {
                 Func_5b1b70(veh->m_matrix, &inv);
                 CVector local;
                 local.Func_5b31c0(&inv, &off);
-                float heading = LimitRadianAngle_475(GetRadianAngleBetweenPoints_475(dir.x, dir.y, 0.0f, 0.0f));
+                float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
                 ((CPedAttach_475*)ped)->AttachToVehicle(veh, local, (unsigned short)heading, 0.2f,
                                                         ped->m_weapons[ped->m_currentWeaponSlot].type);
                 return CreateSubTask(0xcb, ped);
@@ -216,7 +216,7 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc10(void* p) {
                     result = 0;
             }
         } else if (TimerOutOfTime_475(retargetTimer)) {
-            retargetTimer.start = gTimeMs_474;
+            retargetTimer.start = gTimeMs;
             retargetTimer.length = retargetTime;
             retargetTimer.set = true;
             CVector pos = GetSeekPos(ped);
@@ -248,11 +248,11 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc10(void* p) {
     }
     e = entity;
     if (e && e->m_type == 3 && ((CPed*)e)->IsPlayer()) {
-        CPed* pl = FindPlayerPed_475(-1);
+        CPed* pl = FindPlayerPed(-1);
         int g = *(int*)(pl->m_playerData + 0x38);
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->field_534;
-            if ((st == 5 || st == 6 || st == 7) && !((*(unsigned short*)((char*)ped + 0x20) + gFrameCounter_475) & 0x3fff))
+            if ((st == 5 || st == 6 || st == 7) && !((*(unsigned short*)((char*)ped + 0x20) + gFrameCounter) & 0x3fff))
                 ped->Func_60bd00(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }

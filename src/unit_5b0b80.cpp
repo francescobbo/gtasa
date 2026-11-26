@@ -175,7 +175,7 @@ CMatrix* CMatrix::Func_5b1180(CMatrix* p0) {
     return p0;
 }
 
-void RwMatrixUpdate_5b1(float* m); // 0x8260c0
+void RwMatrixUpdate_8260c0(float* m); // 0x8260c0
 // copies right / up / at / pos into the rw matrix
 // 0x5b11d0
 void CMatrix::UpdateRwMatrix(float* rw) {
@@ -191,7 +191,7 @@ void CMatrix::UpdateRwMatrix(float* rw) {
     rw[12] = pos.x;
     rw[13] = pos.y;
     rw[14] = pos.z;
-    RwMatrixUpdate_5b1(rw);
+    RwMatrixUpdate_8260c0(rw);
 }
 
 // copies the rows and the two words after them (0x40 bytes)
@@ -411,7 +411,7 @@ void CMatrix::Func_5b1920() {
 
 // out = inverse of the rigid transform m (transposed rotation, -R^T pos); returns out
 // 0x5b1b70
-CMatrix* Func_5b1b70(CMatrix* m, CMatrix* out) {
+CMatrix* InvertMatrix(CMatrix* m, CMatrix* out) {
     out->pos.x = 0.0f;
     out->pos.y = 0.0f;
     out->pos.z = 0.0f;
@@ -608,7 +608,7 @@ float* CMatrix::Func_5b23e0(float* rw) {
     *(CVector*)&rw[8] = at;
     CVector* p = &pos;
     *(CVector*)&rw[12] = *p;
-    RwMatrixUpdate_5b1(rw);
+    RwMatrixUpdate_8260c0(rw);
     return rw;
 }
 
@@ -639,7 +639,7 @@ CMatrix* Func_5b2530(CMatrix* out, CMatrix* m) {
     CMatrix t;
     t.m_attached = 0;
     t.m_ownsAttached = 0;
-    CMatrix* r = Func_5b1b70(m, &t);
+    CMatrix* r = InvertMatrix(m, &t);
     out->m_attached = 0;
     out->m_ownsAttached = 0;
     memcpy(out, r, 0x40);
@@ -820,7 +820,7 @@ void CVector::Func_5b31c0(CMatrix* p0, CVector* p1) {
 }
 
 // 0x5b3220
-CVector* CrossProduct_5b3220(CVector* out, const CVector* a, const CVector* b) {
+CVector* CrossProduct(CVector* out, const CVector* a, const CVector* b) {
     out->x = a->y * b->z - a->z * b->y;
     out->y = a->z * b->x - a->x * b->z;
     out->z = b->y * a->x - b->x * a->y;
@@ -828,7 +828,7 @@ CVector* CrossProduct_5b3220(CVector* out, const CVector* a, const CVector* b) {
 }
 
 // 0x5b3260
-CVector* Func_5b3260(CVector* p0, CMatrix* p1, CVector* p2) {
+CVector* MulMatVec_5b3260(CVector* p0, CMatrix* p1, CVector* p2) {
     p0->x = p2->y * p1->up.x + p2->x * p1->right.x + p2->z * p1->at.x;
     p0->y = p2->x * p1->right.y + p2->y * p1->up.y + p2->z * p1->at.y;
     p0->z = p2->x * p1->right.z + p2->y * p1->up.z + p2->z * p1->at.z;
@@ -836,7 +836,7 @@ CVector* Func_5b3260(CVector* p0, CMatrix* p1, CVector* p2) {
 }
 
 // 0x5b32c0
-CVector* Func_5b32c0(CVector* p0, CVector* p1, CMatrix* p2) {
+CVector* Multiply3x3(CVector* p0, CVector* p1, CMatrix* p2) {
     p0->x = p1->y * p2->right.y + p2->right.x * p1->x + p1->z * p2->right.z;
     p0->y = p1->x * p2->up.x + p1->y * p2->up.y + p1->z * p2->up.z;
     p0->z = p1->x * p2->at.x + p1->y * p2->at.y + p1->z * p2->at.z;
@@ -844,7 +844,7 @@ CVector* Func_5b32c0(CVector* p0, CVector* p1, CMatrix* p2) {
 }
 
 // 0x5b3320
-CVector* Func_5b3320(CVector* p0, CMatrix* p1, CVector* p2) {
+CVector* MulMatVec(CVector* p0, CMatrix* p1, CVector* p2) {
     p0->x = p2->y * p1->up.x + p2->x * p1->right.x + p2->z * p1->at.x + p1->pos.x;
     p0->y = p2->x * p1->right.y + p2->y * p1->up.y + p2->z * p1->at.y + p1->pos.y;
     p0->z = p2->x * p1->right.z + p2->y * p1->up.z + p2->z * p1->at.z + p1->pos.z;

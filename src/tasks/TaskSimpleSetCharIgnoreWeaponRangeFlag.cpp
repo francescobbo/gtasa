@@ -3,7 +3,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
-extern int g_c0fd74; // 0xc0fd74
+extern int gTimeMs; // 0xc0fd74
 class SUnk_abc1c0;
 
 class SUnk_abc1c0 { // placeholder: struct array element, size 0x14
@@ -45,7 +45,7 @@ int Func_479fb0(unsigned short a0) {
 
 extern char gScriptRecords_abc1c0[8][0x14]; // 0xabc1c0
 // 0x479fe0
-void InitScriptRecords_479fe0() {
+void InitScriptRecords() {
     // Start at the byte field to reproduce the target's addressing.
     char* entry = gScriptRecords_abc1c0[0] + 4;
     for (int i = 8; i; --i, entry += sizeof(gScriptRecords_abc1c0[0])) {
@@ -60,13 +60,13 @@ struct CModelInfoAnim_47a { virtual void v0(); virtual void v1(); virtual void v
     virtual void SetAnimFile(const char* name); // +0x30
     virtual void ConvertAnimFileIndex();        // +0x34
     virtual int GetAnimFileIndex(); };          // +0x38
-extern CModelInfoAnim_47a* gModelInfos_47a[20000]; // 0xb12818
-int GetAnimationBlockIndex_47a(const char* name);  // 0x4ddac0
+extern CModelInfoAnim_47a* gModelInfos[20000]; // 0xb12818
+int GetAnimBlockIndex(const char* name);  // 0x4ddac0
 struct CModelAnimEntry_47a { int model; char name[16]; }; // 0x14
 extern CModelAnimEntry_47a gModelAnims_abc1c0[8];          // 0xabc1c0, model -1 free
 // remembers (model, anim file name) unless already there
 // 0x47a000
-void AddModelAnim_47a000(int model, const char* name) {
+void AddModelAnim(int model, const char* name) {
     int fr = -1;
     for (int i = 0; i < 8; i++) {
         if (gModelAnims_abc1c0[i].model == model) {
@@ -83,9 +83,9 @@ void AddModelAnim_47a000(int model, const char* name) {
 
 // gives the model another anim file; false when it already uses that block
 // 0x47a0a0
-bool SetModelAnimFile_47a0a0(int model, const char* name) {
-    CModelInfoAnim_47a* mi = gModelInfos_47a[model];
-    if (mi->GetAnimFileIndex() == GetAnimationBlockIndex_47a(name))
+bool SetModelAnimFile(int model, const char* name) {
+    CModelInfoAnim_47a* mi = gModelInfos[model];
+    if (mi->GetAnimFileIndex() == GetAnimBlockIndex(name))
         return false;
     mi->SetAnimFile(name);
     mi->ConvertAnimFileIndex();
@@ -94,7 +94,7 @@ bool SetModelAnimFile_47a0a0(int model, const char* name) {
 
 // 0x47a110
 int CUnk_479eb0::Func_47a110() {
-    if ((float)(unsigned)g_c0fd74 <= field_c60) {
+    if ((float)(unsigned)gTimeMs <= field_c60) {
         return 1;
     }
     return 0;
@@ -102,7 +102,7 @@ int CUnk_479eb0::Func_47a110() {
 
 // 0x47a150
 int CUnk_479eb0::Func_47a150() {
-    if ((float)(unsigned)g_c0fd74 <= field_cc0) {
+    if ((float)(unsigned)gTimeMs <= field_cc0) {
         return 1;
     }
     return 0;

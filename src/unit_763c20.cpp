@@ -44,11 +44,11 @@ void* Func_763c40(void* dst, const void* src, int, int) {
     return dst;
 }
 
-int RwStreamRead_763(void* s, void* buf, int len); // 0x8211e0
+int RwStreamRead(void* s, void* buf, int len); // 0x8211e0
 // atomic pipeline id read (plugin 0x94d868)
 // 0x763c60
 void* ReadPipelineId_763c60(void* s, int len, char* atomic) {
-    RwStreamRead_763(s, gPlugin_94d868 + atomic, len);
+    RwStreamRead(s, gPlugin_94d868 + atomic, len);
     return s;
 }
 
@@ -64,15 +64,15 @@ int Func_763ca0() {
 struct CRect_763d50 { int x, y, w, h; };
 int  Func_827560();                                // 0x827560 (RenderWare): current video mode
 void Func_827530(CVideoMode_763d50* vm, int i);    // 0x827530 (RenderWare): video mode info
-void* Func_822c20(void* cam, float* viewWindow);    // 0x822c20 (RenderWare): set view window
-extern int gField_ca3db0; // 0xca3db0: width
-extern int gField_ca3db4; // 0xca3db4: height
+void* RwCameraSetViewWindow(void* cam, float* viewWindow);    // 0x822c20 (RenderWare): set view window
+extern int gScreenW; // 0xca3db0: width
+extern int gScreenH; // 0xca3db4: height
 
 // atomic pipeline id (plugin at 0x94d868)
 // 0x763d10
-int GetPipelineId_763d10(char* atomic) { return *(int*)(gPlugin_94d868 + atomic); }
+int GetPipelineId(char* atomic) { return *(int*)(gPlugin_94d868 + atomic); }
 // 0x763d30
-void SetPipelineId_763d30(char* atomic, int id) { *(int*)(gPlugin_94d868 + atomic) = id; }
+void SetPipelineId(char* atomic, int id) { *(int*)(gPlugin_94d868 + atomic) = id; }
 
 // Resizes the camera's frame and z buffers to rect (default: the fullscreen mode's size, or the
 // frame buffer's), sets the view window (aspect fixed in fullscreen, else from the rect) and
@@ -112,14 +112,14 @@ void CameraSize(CCamera_763d50* cam, CRect_763d50* rect, float viewWindow, float
         vw[0] = rect->w * viewWindow / rect->h;
         vw[1] = viewWindow;
     }
-    Func_822c20(cam, vw);
-    gField_ca3db0 = rect->w;
-    gField_ca3db4 = rect->h;
+    RwCameraSetViewWindow(cam, vw);
+    gScreenW = rect->w;
+    gScreenH = rect->h;
 }
 
-void DetachCameraFrame_763(void* object, void* frame); // 0x839740
-int DestroyCameraFrame_763(void* frame); // 0x824db0
-int DestroyCameraRaster_763(void* raster); // 0x82f870
+void RwObjectSetFrame(void* object, void* frame); // 0x839740
+int RwFrameDestroy(void* frame); // 0x824db0
+int RasterDestroy(void* raster); // 0x82f870
 int DestroyCamera_763(void* camera); // 0x822cc0
 
 // 0x763e50
@@ -129,16 +129,16 @@ void Func_763e50(void* camera) {
     char* data = (char*)camera;
     void* frame = *(void**)(data + 4);
     if (frame) {
-        DetachCameraFrame_763(camera, 0);
-        DestroyCameraFrame_763(frame);
+        RwObjectSetFrame(camera, 0);
+        RwFrameDestroy(frame);
     }
     for (int offset = 0x60; offset <= 0x64; offset += 4) {
         void* raster = *(void**)(data + offset);
         if (raster) {
             void* parent = *(void**)raster;
-            DestroyCameraRaster_763(raster);
+            RasterDestroy(raster);
             if (parent && parent != raster)
-                DestroyCameraRaster_763(parent);
+                RasterDestroy(parent);
         }
     }
     DestroyCamera_763(camera);
@@ -535,7 +535,7 @@ void ReleasePooledTexture_764df0(IDirect3DTexture9* t) {
 // gives an index buffer back to the pool of its size class (or the big one); with pooling off it is
 // released first and still pooled, as in the original
 // 0x764fd0
-void ReleaseIndexBuffer_764fd0(IDirect3DIndexBuffer9* b) {
+void ReleaseIndexBuffer(IDirect3DIndexBuffer9* b) {
     if (!gField_94d86c)
         b->Release();
     D3DINDEXBUFFER_DESC d;

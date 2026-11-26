@@ -25,14 +25,14 @@ float CUnk_66b7ed::Func_66b7f0() {
     return 0.0f;
 }
 
-extern float g_8a2478_66b; // 0x8a2478
+extern float g_8a2478; // 0x8a2478
 // the get-in anim's end (finish callback): the task (data) done, the anim's +0x1c set from 0x8a2478
 // and forgotten
 // 0x66b830
-void Func_66b830(void* assoc, void* data) {
+void GetInAnimFinished(void* assoc, void* data) {
     CUnk_66b7ed* task = (CUnk_66b7ed*)data;
     task->field_8 = 1;
     if (task->field_c)
-        *(float*)((char*)task->field_c + 0x1c) = g_8a2478_66b;
+        *(float*)((char*)task->field_c + 0x1c) = g_8a2478;
     task->field_c = 0;
 }

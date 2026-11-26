@@ -3,12 +3,12 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Placeable.h"
-extern char* gPathNodes_9e7294[]; // 0x9e7294 path nodes per area (0x1c each)
-extern unsigned gFrameCounter_c0fd40; // 0xc0fd40
+extern char* gPathNodes[]; // 0x9e7294 path nodes per area (0x1c each)
+extern unsigned gFrameCounter; // 0xc0fd40
 struct CPathFind_693 {
     void Func_4557c0(int a, CVector pos, int* prevNode, int* curNode, unsigned char dir, unsigned char* outDir); // 0x4557c0
 };
-extern CPathFind_693 gPaths_9e6a90; // 0x9e6a90
+extern CPathFind_693 gPaths; // 0x9e6a90
 
 // 0x693530
 CTaskComplexWander::~CTaskComplexWander() {}
@@ -21,11 +21,11 @@ void CTaskComplexWander::Vfunc13(void* p) {
     char* b = (char*)this;
     unsigned char newDir = b[0x10];
     unsigned short area = *(unsigned short*)(b + 0x1c);
-    if (area != 0xffff && gPathNodes_9e7294[area]) {
-        char* node = gPathNodes_9e7294[*(unsigned short*)(b + 0x1c)] + (*(unsigned*)(b + 0x1c) >> 16) * 0x1c;
-        if (node && (node[0x18] & 0xf) >= 3 && gFrameCounter_c0fd40 != *(unsigned*)(b + 0x20) && (b[0x24] & 1)) {
-            *(unsigned*)(b + 0x20) = gFrameCounter_c0fd40;
-            unsigned char r = (unsigned char)(((unsigned short)ped->m_randomSeed + gFrameCounter_c0fd40 * 3) % 100);
+    if (area != 0xffff && gPathNodes[area]) {
+        char* node = gPathNodes[*(unsigned short*)(b + 0x1c)] + (*(unsigned*)(b + 0x1c) >> 16) * 0x1c;
+        if (node && (node[0x18] & 0xf) >= 3 && gFrameCounter != *(unsigned*)(b + 0x20) && (b[0x24] & 1)) {
+            *(unsigned*)(b + 0x20) = gFrameCounter;
+            unsigned char r = (unsigned char)(((unsigned short)ped->m_randomSeed + gFrameCounter * 3) % 100);
             if (r > 90)
                 newDir = (unsigned char)(b[0x10] + 6) % 8;
             else if (r > 80)
@@ -51,7 +51,7 @@ void CTaskComplexWander::Vfunc14(void* p, unsigned char dir, int* prevNode, int*
     *prevNode = *curNode;
     *(unsigned short*)curNode = 0xffff;
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-    gPaths_9e6a90.Func_4557c0(1, *pos, prevNode, curNode, dir, outDir);
+    gPaths.Func_4557c0(1, *pos, prevNode, curNode, dir, outDir);
 }
 
 

@@ -39,7 +39,7 @@ float CBmx::Vfunc63(int a0) { return 0.07000000029802322f; }
 void CBmx::Vfunc41(int a0, int a1) {}
 
 extern void* gCBmxVtbl_8bc974[]; // 0x8bc974
-extern char* gBikeModelInfos_b12818[]; // 0xb12818
+extern char* gModelInfos[]; // 0xb12818
 extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac
 CVector GetBikeFramePosition(char* frame, char* root);
 
@@ -54,7 +54,7 @@ BmxCtor_6ee* BmxCtor_6ee::Construct(int model, unsigned char createdBy) {
     char* bike = (char*)this;
     *(void***)bike = gCBmxVtbl_8bc974;
     *(int*)(bike + 0x594) = 10;
-    char* info = gBikeModelInfos_b12818[model];
+    char* info = gModelInfos[model];
     typedef int (__thiscall *GetGroup)(void*);
     int group = (*(GetGroup**)info)[14](info);
     int animation = *(int*)gVehicleAnimGroups_bd4bac[group];
@@ -112,7 +112,7 @@ void CBmx::Vfunc10() {
     hopAmount *= 0.949999988079071;
 }
 
-void Func_6e5ab0_6ee(CPed* ped, CVehicle* vehicle, int* group, void* handling, int a4); // 0x6e5ab0
+void Func_6e5ab0(CPed* ped, CVehicle* vehicle, int* group, void* handling, int a4); // 0x6e5ab0
 extern float gBmxBoostThreshold_8bc93c; // 0x8bc93c
 extern float gBmxBoostLimit_8bc940;     // 0x8bc940
 extern float gBmxLeanLimit_8bc924;      // 0x8bc924
@@ -120,7 +120,7 @@ extern float gBmxLeanLimitFast_8bc928;  // 0x8bc928
 extern float gBmxPedalRateLimit_8bc938; // 0x8bc938
 extern float gBmxSprintStartA_8bc948;   // 0x8bc948
 extern float gBmxSprintStartB_8bc950;   // 0x8bc950
-extern float gBikeStep_c0fd50;          // 0xc0fd50
+extern float gTimeStep;          // 0xc0fd50
 
 #define BMX_FIELD(type, offset) (*(type*)(bike + (offset)))
 
@@ -233,7 +233,7 @@ void CBmx::Vfunc46(int a0, int a1) {
                 } else
                     crank = BmxAnimPhase_6ee(pedal);
             } else
-                crank = (float)pow(0.97f, gBikeStep_c0fd50) * crank;
+                crank = (float)pow(0.97f, gTimeStep) * crank;
             if (fabsf(BMX_FIELD(float, 0x654)) > (double)0.05f || fabsf(BMX_FIELD(float, 0x658)) > (double)0.05f) {
                 BMX_FIELD(float, 0x654) = (float)(BMX_FIELD(float, 0x654) * 0.949999988079071);
                 BMX_FIELD(float, 0x658) = (float)(0.949999988079071 * BMX_FIELD(float, 0x658));
@@ -256,7 +256,7 @@ void CBmx::Vfunc46(int a0, int a1) {
                 BMX_FIELD(float, 0x654) = (float)(BMX_FIELD(float, 0x654) * 0.949999988079071);
                 BMX_FIELD(float, 0x658) = (float)(0.949999988079071 * BMX_FIELD(float, 0x658));
             } else
-                Func_6e5ab0_6ee(ped, this, &BMX_FIELD(int, 0x640), BMX_FIELD(void*, 0x63c), 0);
+                Func_6e5ab0(ped, this, &BMX_FIELD(int, 0x640), BMX_FIELD(void*, 0x63c), 0);
             CUnk_4d8050* driving = pedal ? pedal : sprint;
             crank = driving ? BmxAnimPhase_6ee(driving) : 0.0f;
             if (animC4 && animC4->field_18 > (double)0.1f) {
@@ -268,7 +268,7 @@ void CBmx::Vfunc46(int a0, int a1) {
             } else if (animC7 && animC7->field_18 > (double)0.1f)
                 crank = (float)((1.0f - animC7->field_18) * crank + animC7->field_18 * 1.5707963705062866);
             else
-                crank = (float)pow(0.97f, gBikeStep_c0fd50) * crank;
+                crank = (float)pow(0.97f, gTimeStep) * crank;
             if (getOff) {
                 BMX_FIELD(char, 0x7b5) = 0;
                 BMX_FIELD(char, 0x834) = 1;
@@ -308,10 +308,10 @@ struct BmxPlayer_6f0 : public CPed {
     float Func_627570(int a);           // 0x627570
     bool Func_6271e0(bool use, float rate); // 0x6271e0
 };
-CPed* FindPlayerPed_6ef(int player); // 0x560ee0
+CPed* FindPlayerPed(int player); // 0x560ee0
 extern float gBmxHopChargeMax_8bc958; // 0x8bc958
 extern float gBmxHopSpeed_8bc968;     // 0x8bc968
-float GetBmxStatModifier_6f0(int kind); // 0x570260
+float GetStatModifier(int kind); // 0x570260
 extern char g_9e0c89_6ef; // 0x9e0c89 (multiplies the hop by 5)
 
 // the bunny hop anim's (0xce) finish callback (set in 0x6ef340): with both wheels down, the bike
@@ -327,7 +327,7 @@ void BmxHopFinished_6ef(CUnk_4d8050* anim, void* data) {
     float charge = (float)(BMX_FIELD(float, 0x814) / 25.0);
     float hop = (1.0f < charge ? 1.0f : charge) + 1.0f;
     if (!(bmx->m_typeStatus & 0xf8))
-        hop *= GetBmxStatModifier_6f0(6);
+        hop *= GetStatModifier(6);
     if (g_9e0c89_6ef)
         hop = (float)(hop * 5.0);
     float force = (float)(hop * 0.05999999865889549 * bmx->field_8c);
@@ -359,7 +359,7 @@ void CBmx::Func_6ef340() {
     }
     char* pad = (char*)((BmxPlayer_6f0*)BMX_FIELD(CPed*, 0x460))->GetPad();
     if (*(short*)(pad + 0x8) && !*(short*)(pad + 0x38) && !*(short*)(pad + 0x10e) && charge == 0.0f) {
-        charge += gBikeStep_c0fd50;
+        charge += gTimeStep;
         hop = Func_4de870(BMX_FIELD(CPed*, 0x460)->m_rwObject, BMX_FIELD(int, 0x640), 0xce, 8.0f);
         hop->Func_4d8c70(0.0f);
         hop->field_2e &= 0xfffe;
@@ -374,7 +374,7 @@ void CBmx::Func_6ef340() {
             fade = false;
             if (*(short*)(pad + 0x8)) {
                 if (!(hop->field_2e & 1)) {
-                    charge = (float)(charge + gBikeStep_c0fd50);
+                    charge = (float)(charge + gTimeStep);
                     if (25.0 < charge)
                         charge = gBmxHopChargeMax_8bc958;
                     hop->Func_4d8c70((float)(charge * 0.20000000298023224 / 25.0));
@@ -400,7 +400,7 @@ void CBmx::Func_6ef340() {
     }
     if (0.5f < hop->field_18) {
         BMX_FIELD(float, 0x49c) = 0.0f;
-        *(float*)(((CPed*)FindPlayerPed_6ef(-1))->m_playerData + 0x1c) = 0.0f;
+        *(float*)(((CPed*)FindPlayerPed(-1))->m_playerData + 0x1c) = 0.0f;
         if (!(BMX_FIELD(unsigned char, 0x428) & 0x20)) {
             float* suspension = &BMX_FIELD(float, 0x710);
             if (suspension[0] < 1.0f || suspension[1] < 1.0f || suspension[2] < 1.0f || suspension[3] < 1.0f)
@@ -409,13 +409,13 @@ void CBmx::Func_6ef340() {
     }
 }
 
-extern float gBikeStep_c0fd50; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 extern float gBmxBoostThreshold_8bc93c; // 0x8bc93c
 extern float gBmxBoostLimit_8bc940; // 0x8bc940
-float GetBmxStatModifier_6f0(int kind); // 0x570260
-void UpdateSimpleBikeAI_6eb(CVehicle* bike); // 0x41ea40
-void MoveSimpleBike_6eb(CVehicle* bike); // 0x438c50
-void Func_43a050(CVehicle* bike); // 0x43a050
+float GetStatModifier(int kind); // 0x570260
+void UpdateSimpleBikeAI(CVehicle* bike); // 0x41ea40
+void MoveSimpleBike(CVehicle* bike); // 0x438c50
+void DriveBikeAI(CVehicle* bike); // 0x43a050
 void gta_missing_at(unsigned addr, const char* what);
 struct CBmxHorn_6f0 {
     void UpdateHorn(); // 0x6e5900
@@ -438,7 +438,7 @@ struct CBmxQuaternion_6ef {
     float x, y, z, w;
 };
 extern char gBmxSuspensionRenderMode_ca88a4; // 0xca88a4
-void UpdateBmxVehicleShadow_6ef(CVehicle* vehicle, int kind); // 0x74b5d0
+void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0
 
 // 0x6ef610
 void CBmx::Vfunc17() {
@@ -498,10 +498,10 @@ void CBmx::Vfunc17() {
 
     BMX_FIELD(char, 0x5c8) = 0;
     ((CBmxLeanMatrix_6ef*)this)->CalculateLeanMatrix();
-    UpdateBmxVehicleShadow_6ef(this, 1);
+    UpdateBmxVehicleShadow(this, 1);
 
     const float* lines = *(const float**)(colData + 0x10);
-    float* model = (float*)gBikeModelInfos_b12818[m_modelIndex];
+    float* model = (float*)gModelInfos[m_modelIndex];
     float steering = BMX_FIELD(float, 0x494);
     CVector steer = {-sinf(steering), cosf(steering), 0.0f};
     CVector frontDirection;
@@ -519,7 +519,7 @@ void CBmx::Vfunc17() {
         Func_553ca0(&speed, point);
         wheelTurn[wheel] = wheels->WheelRotation(wheel == 0 ? 0 : BMX_FIELD(int, 0x810),
                                                 wheel == 0 ? &frontDirection : &rearDirection, &speed, radius);
-        wheelAngle[wheel] += wheelTurn[wheel] * gBikeStep_c0fd50;
+        wheelAngle[wheel] += wheelTurn[wheel] * gTimeStep;
     }
 
     CMatrix frame;
@@ -628,7 +628,7 @@ void CBmx::Vfunc17() {
 }
 
 struct CBmxFx_6f0 { void Func_775260(); }; // 0x775260
-void Func_573390(bool sprinting, CVehicle* vehicle); // 0x573390
+void UpdateCyclingStats(bool sprinting, CVehicle* vehicle); // 0x573390
 extern float gBmxSpinLimit_8bc90c;    // 0x8bc90c
 extern float gBmxSpinLimitNeg_8bca84; // 0x8bca84
 extern float gBmxSprintTap_8bc918;    // 0x8bc918
@@ -670,7 +670,7 @@ bool CBmx::Vfunc66(int* flags) {
                         ? (float)((gas * 0.7 + 0.3) * lean * field_90 * bikeHandling[4] * limit)
                         : (float)((gas * 0.5 + 0.5) * lean * field_90 * bikeHandling[4] * limit);
                     CVector point = {com.x + m_matrix->up.x, com.y + m_matrix->up.y, com.z + m_matrix->up.z};
-                    force = -force * gBikeStep_c0fd50;
+                    force = -force * gTimeStep;
                     CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
                     Func_553a40(turn, point);
                 }
@@ -680,7 +680,7 @@ bool CBmx::Vfunc66(int* flags) {
                     float limit = speed.Magnitude() > 0.1 ? 0.1f : speed.Magnitude();
                     CVector point = {com.x + m_matrix->up.x, m_matrix->up.y + com.y, m_matrix->up.z + com.z};
                     float force = field_90 * lean * bikeHandling[2] * limit;
-                    force = -force * gBikeStep_c0fd50;
+                    force = -force * gTimeStep;
                     CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
                     Func_553a40(turn, point);
                 }
@@ -694,7 +694,7 @@ bool CBmx::Vfunc66(int* flags) {
                 float spin = DotProduct(*(CVector*)&field_50[0], m_matrix->at);
                 if ((spin < gBmxSpinLimit_8bc90c && pad->Func_550550() < 0.0) ||
                     (spin > gBmxSpinLimitNeg_8bca84 && pad->Func_550550() > 0.0)) {
-                    float step = gBikeStep_c0fd50;
+                    float step = gTimeStep;
                     CMatrixLink* matrix = m_matrix;
                     CVector point = matrix->up;
                     float force = (float)(pad->Func_550550() * 0.0078125 * step * 0.002f * field_90);
@@ -729,7 +729,7 @@ bool CBmx::Vfunc66(int* flags) {
                 } else
                     sprint = 0.0f;
             }
-            Func_573390((bikeFlags >> 5) & 1, this);
+            UpdateCyclingStats((bikeFlags >> 5) & 1, this);
             if (pad->Func_5509f0())
                 Func_70c650();
         }
@@ -738,14 +738,14 @@ bool CBmx::Vfunc66(int* flags) {
         *flags += 2;
         break;
     case 2: {
-        UpdateSimpleBikeAI_6eb(this);
+        UpdateSimpleBikeAI(this);
         CPhysical::Vfunc10();
-        MoveSimpleBike_6eb(this);
+        MoveSimpleBike(this);
         BMX_FIELD(char, 0x806) = BMX_FIELD(char, 0x805);
         BMX_FIELD(short, 0x804) = 0x202;
         BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)(BMX_FIELD(char*, 0x384) + 0x2c);
         transmission->CalcGear((float)(BMX_FIELD(float, 0x3c8) / 50.0), BMX_FIELD(unsigned char, 0x4b4));
-        char* model = gBikeModelInfos_b12818[m_modelIndex];
+        char* model = gModelInfos[m_modelIndex];
         for (int wheel = 0; wheel < 2; ++wheel) {
             float radius = (float)(*(float*)(model + 0x40 + wheel * 4) * 0.5);
             BMX_FIELD(float, 0x750 + wheel * 4) +=
@@ -759,8 +759,8 @@ bool CBmx::Vfunc66(int* flags) {
         break;
     }
     case 3:
-        UpdateSimpleBikeAI_6eb(this);
-        Func_43a050(this);
+        UpdateSimpleBikeAI(this);
+        DriveBikeAI(this);
         ((CBmxHorn_6f0*)this)->UpdateHorn();
         *flags += 2;
         bikeFlags &= ~0x80;
@@ -773,7 +773,7 @@ bool CBmx::Vfunc66(int* flags) {
         if (sprint > 0.0f) {
             float step = (sprint > gBmxBoostThreshold_8bc93c || (BMX_FIELD(unsigned char, 0x42f) & 2))
                 ? 0.02f : 0.01f;
-            sprint -= gBikeStep_c0fd50 * step;
+            sprint -= gTimeStep * step;
             if (sprint < 0.0f)
                 sprint = 0.0f;
         }
@@ -849,10 +849,10 @@ bool CBmx::Vfunc66(int* flags) {
         else if (scale < 0.0f)
             scale = 0.0f;
         if ((m_typeStatus >> 3) == 0)
-            scale *= GetBmxStatModifier_6f0(5);
+            scale *= GetStatModifier(5);
         else if (BMX_FIELD(unsigned char, 0x42f) & 2)
             scale *= 1.25f;
-        scale = (float)(scale * 0.30000001192092896 * field_8c * 0.00800000037997961 * gBikeStep_c0fd50);
+        scale = (float)(scale * 0.30000001192092896 * field_8c * 0.00800000037997961 * gTimeStep);
         CVector impulse = {scale * m_matrix->up.x, scale * m_matrix->up.y, scale * m_matrix->up.z};
         Func_5539e0(impulse);
     }

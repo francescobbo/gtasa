@@ -21,7 +21,7 @@ extern char gObjectScannerVtbl_8b7ab0[];            // 0x8b7ab0
 extern char gEntityScannerVtbl_8b7a50[];            // 0x8b7a50
 class CPed;
 struct CPedSlots_622 { void Remove(CPed* ped); };   // 0x6397c0
-CPedSlots_622* GetPedSlots_622();                   // 0x639950
+CPedSlots_622* GetPedSlots();                   // 0x639950
 struct CEventGroupD_622 { void Destruct(); };       // 0x4b30c0
 struct CEventHandlerD_622 { void Destruct(); };     // 0x4cdeb0
 struct CTaskManagerD_622 { void Destruct(); };      // 0x6ad880
@@ -38,11 +38,11 @@ struct CIntelSub_622 {
     void FindBest_61c410(char** fx, CEntity** e); // 0x61c410
 };
 char* GetAttractorPed_61fac0(char* fx);              // 0x61fac0 (returns the ped using a scripted attractor)
-extern char gSectorLists_c103f0[];                   // 0xc103f0 repeat sectors (8 bytes, 120 x 120)
-extern char gSectorsC_c2c5f0[];                      // 0xc2c5f0 16 x 16 sectors (12 bytes)
-extern char gScriptAttractorUsed_cc6090[];           // 0xcc6090
-extern int gScriptAttractorFilters_cc60d8[64][9];    // 0xcc60d8 4 models, 4 ped types, flag
-extern char gScriptAttractors_cc69d8[64][0x40];      // 0xcc69d8
+extern char gSectors[];                   // 0xc103f0 repeat sectors (8 bytes, 120 x 120)
+extern char gRepeatSectors[];                      // 0xc2c5f0 16 x 16 sectors (12 bytes)
+extern char g_cc6090[];           // 0xcc6090
+extern int gScrRecA[64][9];    // 0xcc60d8 4 models, 4 ped types, flag
+extern char gScriptAttractors[64][0x40];      // 0xcc69d8
 struct CSphere_622 {
     void Set(float r, CVector* c, char a, char b, char d); // 0x41aa80
     bool IntersectLine(CVector* a, CVector* b, CVector* in, CVector* out); // 0x41add0
@@ -56,7 +56,7 @@ bool Func_4fa550(float a, float b, float tol);        // 0x4fa550 |a - b| within
 bool Func_6399d0(CTask* t);                            // 0x6399d0 type 900 or 926
 static inline CVector* GetPosition_4701d0(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; } // as 0x4701d0 (a thiscall), inlined
 extern float g_8b7ac0;                                 // 0x8b7ac0 6.25
-extern char* gModelInfos_622[];                       // 0xb12818
+extern char* gModelInfos[];                       // 0xb12818
 extern unsigned g_c0fd74_622;                          // 0xc0fd74 game time (ms)
 bool Func_610fd0(CEntity* ped, CVector* target, CEntity* e, float* len); // 0x610fd0
 bool Func_60ed80(CVector* a, CVector* b, CEntity* e);  // 0x60ed80
@@ -124,14 +124,14 @@ void CIntelSub_622::Func_622610(CPed* ped) {
             if (cx > 0x76) cx = 0x77;
             int cy = y > 0 ? y : 0;
             if (cy > 0x76) cy = 0x77;
-            ScanList_61fa00(gSectorLists_c103f0 + (cx + cy * 0x78) * 8, ped);
-            ScanList_61fa00(gSectorsC_c2c5f0 + ((x & 0xf) + (y & 0xf) * 16) * 12 + 8, ped);
+            ScanList_61fa00(gSectors + (cx + cy * 0x78) * 8, ped);
+            ScanList_61fa00(gRepeatSectors + ((x & 0xf) + (y & 0xf) * 16) * 12 + 8, ped);
         }
     }
     for (int i = 0; i < 64; i++) {
-        if (!gScriptAttractorUsed_cc6090[i])
+        if (!g_cc6090[i])
             continue;
-        int* f = gScriptAttractorFilters_cc60d8[i];
+        int* f = gScrRecA[i];
         bool ok = !(char)f[8];
         if (!ok) {
             for (int k = 0; k < 4 && !ok; k++)
@@ -142,7 +142,7 @@ void CIntelSub_622::Func_622610(CPed* ped) {
                     ok = true;
         }
         if (ok)
-            Func_61c250(gScriptAttractors_cc69d8[i], 0, ped);
+            Func_61c250(gScriptAttractors[i], 0, ped);
     }
     char* fx = 0;
     CEntity* e = 0;
@@ -276,7 +276,7 @@ void CIntelSub_622::Func_622e30(CPed* ped) {
             float zLo = pp->z - 1.0f;
             pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
             float zHi = pp->z + 1.0f;
-            float r = *(float*)(*(char**)(gModelInfos_622[obj->m_modelIndex] + 0x14) + 0x24);
+            float r = *(float*)(*(char**)(gModelInfos[obj->m_modelIndex] + 0x14) + 0x24);
             float oLo = c->z - r;
             float oHi = c->z + r;
             if (zLo <= oHi && oLo <= zHi) {
@@ -318,16 +318,16 @@ struct CEventAcqRaw_622 {
     unsigned time;                 // +0x18 (badly lit: game time)
     CVector pos;                   // +0x1c (badly lit: the other ped's position)
 };
-extern char gVtblRespect_8b773c[], gVtblLike_8b7784[], gVtblSeenCop_8b785c[], gVtblDislike_8b77cc[]; // 0x8b773c 0x8b7784 0x8b785c 0x8b77cc
-extern char gVtblHate_8a2194[], gVtblHateBadlyLit_8b7814[]; // 0x8a2194 0x8b7814
-extern char gPedHatePlayer_9e0c67_622;                  // 0x9e0c67
-bool Func_4449a0();                                    // 0x4449a0
+extern char gVtbl_CEventAcquaintancePedRespect[], gVtblLike_8b7784[], gVtblSeenCop_8b785c[], gVtblDislike_8b77cc[]; // 0x8b773c 0x8b7784 0x8b785c 0x8b77cc
+extern char gVtbl_CEventAcquaintancePedHate[], gVtblHateBadlyLit_8b7814[]; // 0x8a2194 0x8b7814
+extern char gPedHatePlayer;                  // 0x9e0c67
+bool IsPlayerInSpecialArea();                                    // 0x4449a0
 bool Func_620010(CPed* ped, CPed* other);              // 0x620010
 struct CIntelLight_622 { float Func_621a80(CPed* other, int a); }; // 0x621a80 (on the intelligence; < 0 badly lit)
 struct CIntelScan_622 { bool Func_623150(CPed* ped, int type, CPed* other); };
 struct CPedGroup_622;
 struct CPedGroupIntel_622 { int AddEvent(CEvent* e); }; // 0x612ef0
-void* FindPedGroupOf_622(CPed* p);                      // 0x6139f0
+void* FindPedGroupOf(CPed* p);                      // 0x6139f0
 // an acquaintance event (respect, like, seen cop, dislike, hate) about other for the ped; hate
 // goes to the ped's group when it has one
 // 0x623150
@@ -336,7 +336,7 @@ bool CIntelScan_622::Func_623150(CPed* ped, int type, CPed* other) {
     CEventAcqRaw_622 ev;
     void* vt;
     switch (type) {
-    case 0: ev.Ctor_4b7090(other); vt = gVtblRespect_8b773c; break;
+    case 0: ev.Ctor_4b7090(other); vt = gVtbl_CEventAcquaintancePedRespect; break;
     case 1: ev.Ctor_4b7090(other); vt = gVtblLike_8b7784; break;
     case 2:
         if (other->m_pedType != 6)
@@ -358,13 +358,13 @@ bool CIntelScan_622::Func_623150(CPed* ped, int type, CPed* other) {
             lit.Dtor_4b7100();
             return r;
         }
-        if (!gPedHatePlayer_9e0c67_622 && (!Func_4449a0() || !Func_620010(ped, other))) {
-            ev.Ctor_4b7090(other); vt = gVtblHate_8a2194; break;
+        if (!gPedHatePlayer && (!IsPlayerInSpecialArea() || !Func_620010(ped, other))) {
+            ev.Ctor_4b7090(other); vt = gVtbl_CEventAcquaintancePedHate; break;
         }
         ev.Ctor_4b7090(other);
-        vt = gVtblHate_8a2194;
+        vt = gVtbl_CEventAcquaintancePedHate;
         ev.vtbl = vt;
-        CPedGroup_622* g = (CPedGroup_622*)FindPedGroupOf_622(ped);
+        CPedGroup_622* g = (CPedGroup_622*)FindPedGroupOf(ped);
         if (!g) {
             ev.field_e = 1000;
             break;
@@ -421,7 +421,7 @@ struct CDecisionMakers_5dcab0 {
     int eventMap[96];                  // +0xc034: event -> decision index (PedEvent.txt)
     CDecisionMaker_46a130 defaults[5]; // +0xc1b4
 };
-extern CDecisionMakers_5dcab0* gDecisionMakers_c97e78; // 0xc97e78
+extern CDecisionMakers_5dcab0* gDecisionMakers; // 0xc97e78
 extern unsigned char g_c97e28[20]; // 0xc97e28: type of each maker
 extern unsigned char g_c97e64[20]; // 0xc97e64: slot used
 
@@ -567,7 +567,7 @@ char* CPedIntelligence_623::Construct(void* ped) {
 // 0x6238f0
 void CPedIntelligence_623::Destruct() {
     char* b = (char*)this;
-    GetPedSlots_622()->Remove(*(CPed**)b);
+    GetPedSlots()->Remove(*(CPed**)b);
     CScanner_622* s = (CScanner_622*)(b + 0x124);
     s->vtbl = gEntityScannerVtbl_8b7a50;
     ((CEntityScanner_622*)s)->Clear();

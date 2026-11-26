@@ -13,9 +13,9 @@ struct CIKChains_65f {
     void Func_636750(const char* name, CPed* ped, void* target, int time, int bone, CVector* pos, bool a7,
                      float a8, int a9, int a10, char force); // 0x636750
 };
-extern CIKChains_65f g_ca21e0_65f;       // 0xca21e0
-int RandomRange_65f(int lo, int hi);    // 0x407320
-CPed* FindPlayerPed_65f(int player);    // 0x560ee0
+extern CIKChains_65f gIkMgr;       // 0xca21e0
+int RandomRange(int lo, int hi);    // 0x407320
+CPed* FindPlayerPed(int player);    // 0x560ee0
 extern unsigned g_c0fd74_65f;           // 0xc0fd74
 // a drive target (0x1c): position, a radius (0x8ba1e0), an end time and two values (unit_6749a5.cpp)
 struct CDriveTarget_65f {
@@ -304,7 +304,7 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CReferenced* veh, int a1, int a2) {
 int CTaskSimpleCarDrive::GetTaskType() { return 709; }
 
 struct CAnimAssocView_65f { void Func_4d8e10(void* cb, int data); }; // 0x4d8e10 sets an anim's finish callback
-void Func_4db9e0_65f(void* assoc, void* data);          // 0x4db9e0 (the callback)
+void AssocDeleteCB(void* assoc, void* data);          // 0x4db9e0 (the callback)
 struct CVehicleView_65f { void Func_70d1f0(int a); };   // 0x70d1f0
 // 0x65fc50
 CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
@@ -317,7 +317,7 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
         field_10 = 0;
     }
     if (field_5c & 0x20) {
-        ((CAnimAssocView_65f*)field_c)->Func_4d8e10((void*)Func_4db9e0_65f, 0);
+        ((CAnimAssocView_65f*)field_c)->Func_4d8e10((void*)AssocDeleteCB, 0);
         if (field_8)
             ((CVehicleView_65f*)field_8)->Func_70d1f0(1);
     }
@@ -336,24 +336,24 @@ void CTaskSimpleCarDrive::Func_65fcf0(CPed* ped) {
         return;
     char m = v[0x3ba];
     if (m == 2 || m == 3 || m == 4 || m == 5 || m == 6) {
-        if (g_ca21e0_65f.Func_635f30(ped))
+        if (gIkMgr.Func_635f30(ped))
             return;
         float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
         if ((int)(r * 100.0) < 5)
-            g_ca21e0_65f.Func_636750("DriveCar", ped, FindPlayerPed_65f(0), 3000, 5, 0, false, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750("DriveCar", ped, FindPlayerPed(0), 3000, 5, 0, false, 0.25f, 500, 3, 0);
     } else if (m == 0xf || m == 0x10) {
-        if (g_ca21e0_65f.Func_635f30(ped))
+        if (gIkMgr.Func_635f30(ped))
             return;
-        if (RandomRange_65f(0, 100) >= 5)
+        if (RandomRange(0, 100) >= 5)
             return;
         char* t = *(char**)((char*)field_8 + 0x41c);
         if (!t || (t[0x36] & 7) != 2)
             return;
         void* d = *(void**)(t + 0x460);
         if (d)
-            g_ca21e0_65f.Func_636750("DriveCar", ped, d, 3000, 5, 0, false, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750("DriveCar", ped, d, 3000, 5, 0, false, 0.25f, 500, 3, 0);
         else
-            g_ca21e0_65f.Func_636750("DriveCar", ped, t, 3000, -1, 0, false, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750("DriveCar", ped, t, 3000, -1, 0, false, 0.25f, 500, 3, 0);
     }
 }
 
@@ -369,8 +369,8 @@ bool CTaskSimpleCarDrive::Vfunc6(void* p, int prio, void* ev) {
                 t.field_12 = 1;
             t.Vfunc7(ped);
         }
-        if (g_ca21e0_65f.Func_635f30(ped))
-            g_ca21e0_65f.Func_636020(ped, 250);
+        if (gIkMgr.Func_635f30(ped))
+            gIkMgr.Func_636020(ped, 250);
         return true;
     }
     field_5c |= 8;
@@ -415,7 +415,7 @@ struct CAnimGroups_660 {
     int Func_71e250(int id); // 0x71e250
     char record[0x94];
 };
-extern CAnimGroups_660 gAnimGroups_cb9468_660[];     // 0xcb9468
+extern CAnimGroups_660 gVehicleAnimGroups[];     // 0xcb9468
 // 0x660030
 void Func_660030(void* assoc, void* data) {
     CTaskSimpleCarDrive* t = (CTaskSimpleCarDrive*)data;
@@ -427,7 +427,7 @@ void Func_660030(void* assoc, void* data) {
     ((CVehicleView_65f*)veh)->Func_70d1f0(1);
     if (!*(int*)((char*)veh + 0x460))
         return;
-    int anim = gAnimGroups_cb9468_660[*(unsigned char*)(*(char**)((char*)veh + 0x384) + 0xde)].Func_71e250(0x182);
+    int anim = gVehicleAnimGroups[*(unsigned char*)(*(char**)((char*)veh + 0x384) + 0xde)].Func_71e250(0x182);
     float one = 1.0f;
     veh->Vfunc28(*(int*)((char*)veh + 0x460), 10, anim, 0x182, *(int*)&one);
 }
@@ -498,8 +498,8 @@ CTaskComplexCarDriveWander::CTaskComplexCarDriveWander(CReferenced* veh, int sty
 // 0x660390
 int CTaskComplexCarDriveWander::GetTaskType() { return 711; }
 
-extern char g_9e0c02_660;             // 0x9e0c02
-void Func_4314d0_660(void* veh);      // 0x4314d0
+extern char g_9e0c02;             // 0x9e0c02
+void JoinCarWithRoadSystem(void* veh);      // 0x4314d0
 extern unsigned g_c0fd74_660;         // 0xc0fd74
 // the driving bytes saved, then (unless 0x9e0c02) the vehicle set to wander: status 3, the speed,
 // the driving style; its +0x428 bit 0x10 set unless +0x42d bit 2
@@ -510,8 +510,8 @@ void CTaskComplexCarDriveWander::Vfunc11() {
     field_1e = v[0x3ba];
     field_1f = v[0x3d0];
     field_20 = 1;
-    if (!g_9e0c02_660) {
-        Func_4314d0_660(v);
+    if (!g_9e0c02) {
+        JoinCarWithRoadSystem(v);
         v = (char*)field_c;
         v[0x36] = (v[0x36] & 7) | 0x18;
         ((char*)field_c)[0x3ba] = 1;
@@ -541,7 +541,7 @@ void CTaskComplexCarDriveMission::Vfunc11() {
     q[0x1e] = v[0x3ba];
     q[0x1f] = v[0x3d0];
     q[0x20] = 1;
-    Func_4314d0_660(v);
+    JoinCarWithRoadSystem(v);
     v = *(char**)(q + 0xc);
     v[0x36] = (v[0x36] & 7) | 0x18;
     (*(char**)(q + 0xc))[0x3ba] = q[0x28];

@@ -124,7 +124,7 @@ struct CAppState_77a {
 };
 extern CAppState_77a* gApp_ca3dc0; // 0xca3dc0
 // 0x77ae90
-void ReleaseMovieObject_77ae90() {
+void ReleaseMovieObject() {
     if (gApp_ca3dc0->com) {
         gApp_ca3dc0->com->Release();
         gApp_ca3dc0->com = 0;
@@ -166,13 +166,13 @@ public:
     char* Func_6cda20(const char* key); // 0x6cda20
     void  Func_6cd8f0(bool keepSecond); // 0x6cd8f0
 };
-extern CClass_949960 gObj_949960; // 0x949960
+extern CClass_949960 gText; // 0x949960
 
 class CClass_c33938 {
 public:
     void Func_590720(); // 0x590720
 };
-extern CClass_c33938 gObj_c33938; // 0xc33938
+extern CClass_c33938 gMenu; // 0xc33938
 
 void     Func_421900(const char* fmt, ...); // 0x421900: empty (debug printf, format strings only)
 void     Func_548680();                     // 0x548680 (unit_5483f0.cpp): current directory
@@ -312,15 +312,15 @@ int Func_77b340() {
             gOsType = 0;
         }
     }
-    gObj_c33938.Func_590720();
+    gMenu.Func_590720();
     gDxVersion = GetDirectXVersion();
     Func_421900("DirectX version 0x%x\n", gDxVersion);
     if (gOsType == 0) {
-        MessageBoxA(NULL, gObj_949960.Func_6cda20("WIN_95"), gObj_949960.Func_6cda20("WIN_TTL"), 0);
+        MessageBoxA(NULL, gText.Func_6cda20("WIN_95"), gText.Func_6cda20("WIN_TTL"), 0);
         return 0;
     }
     if (gDxVersion < 0x900) {
-        MessageBoxA(NULL, gObj_949960.Func_6cda20("WIN_DX"), gObj_949960.Func_6cda20("WIN_TTL"), 0);
+        MessageBoxA(NULL, gText.Func_6cda20("WIN_DX"), gText.Func_6cda20("WIN_TTL"), 0);
         return 0;
     }
     MEMORYSTATUS ms;
@@ -331,14 +331,14 @@ int Func_77b340() {
     gAvailVirtual = ms.dwAvailVirtual;
     GetVideoMemory(&gVideoMem, &gAvailVideoMem);
     if (!HaveSoundCard()) {
-        MessageBoxA(NULL, gObj_949960.Func_6cda20("WIN_NSC"), gObj_949960.Func_6cda20("WIN_TTL"), MB_ICONWARNING);
+        MessageBoxA(NULL, gText.Func_6cda20("WIN_NSC"), gText.Func_6cda20("WIN_TTL"), MB_ICONWARNING);
         return 0;
     }
     Func_421900("Physical memory size %d\n", gTotalPhys);
     Func_421900("Available physical memory %d\n", gAvailPhys);
     Func_421900("Video memory size %d\n", gVideoMem);
     Func_421900("Available video memory %d\n", gAvailVideoMem);
-    gObj_949960.Func_6cd8f0(0);
+    gText.Func_6cd8f0(0);
     return 1;
 }
 

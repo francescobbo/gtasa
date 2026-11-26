@@ -145,14 +145,14 @@ bool LoadCol_41b460(int slot, char* buf, int size) {
 }
 
 
-extern char* gModelInfos_41b[20000]; // 0xb12818
+extern char* gModelInfos[20000]; // 0xb12818
 // unloads a col slot: the col data of the owned col models that came from it
 // 0x41b4c0
 void RemoveCol_41b4c0(int slot) {
     CColDef_41b* d = gColPool_9e055c->flags[slot].free ? 0 : &gColPool_9e055c->objects[slot];
     *(char*)&d->field_28 = 0;
     for (int i = d->minId; i <= d->maxId; i++) {
-        char* mi = gModelInfos_41b[i];
+        char* mi = gModelInfos[i];
         if (!mi)
             continue;
         CColModel_41a* col = *(CColModel_41a**)(mi + 0x14);
@@ -164,14 +164,14 @@ void RemoveCol_41b4c0(int slot) {
 extern ObjectPool<CColDef_41b>* gColPool_41b5; // 0x9e055c
 // one more reference to the col slot (a free slot reads through NULL, sic)
 // 0x41b530
-void AddColRef_41b530(int slot) {
+void AddColRef(int slot) {
     CColDef_41b* d = gColPool_41b5->flags[slot].free ? 0 : &gColPool_41b5->objects[slot];
     d->field_26++;
 }
 
 // one reference less on the col slot (a free slot writes through NULL, sic)
 // 0x41b560
-void RemoveColRef_41b560(int slot) {
+void RemoveColRef(int slot) {
     CColDef_41b* d = gColPool_41b5->flags[slot].free ? 0 : &gColPool_41b5->objects[slot];
     d->field_26--;
 }
@@ -197,13 +197,13 @@ struct CColPool_41b {
 extern CColPool_41b* gColPool_41b9;    // 0x9e055c
 void RequestModel_41b(int id, int flags); // 0x408b00
 
-extern char gIplLoadingDisabled_41b5;              // 0x95c796
+extern char gIplLoadingDisabled;              // 0x95c796
 extern int  gCurrArea_41b5;                        // 0xbffbe4
 extern char g_9e0554_41b5;                         // 0x9e0554: extra position pending
 extern float gColExtraPos_9e0568[3];               // 0x9e0568
-extern char gMissionEntities_41b5[0x4b][8];        // 0xb081a8: type (1 vehicle, 2 ped), handle
+extern char gMissionEntities[0x4b][8];        // 0xb081a8: type (1 vehicle, 2 ped), handle
 struct CPool_41b5 { char* objects; signed char* flags; };
-extern CPool_41b5* gVehiclePool_41b5;              // 0xc018ac (0xa18)
+extern CPool_41b5* gVehiclePool;              // 0xc018ac (0xa18)
 extern CPool_41b5* gPedPool_41b5;                  // 0xc018a8 (0x7c4)
 char* FindPlayerVehicle_41b5(int player, bool remote); // 0x560da0
 void RequestModel_41b5(int id, int flags);          // 0x408b00 (alias)
@@ -217,8 +217,8 @@ static CVector* PosOf_41b5(char* e) {
 // position and the live mission entities are required; required ones are requested, the rest removed
 // unless referenced or procedural
 // 0x41b5f0
-void LoadCollisionAt_41b5f0(CVector pos, char noLookAhead) {
-    if (gIplLoadingDisabled_41b5)
+void LoadCollisionAt(CVector pos, char noLookAhead) {
+    if (gIplLoadingDisabled)
         return;
     if (FindPlayerPed_41b(-1) && !noLookAhead) {
         char* v = FindPlayerVehicle_41b5(-1, false);
@@ -241,13 +241,13 @@ void LoadCollisionAt_41b5f0(CVector pos, char noLookAhead) {
     if (g_9e0554_41b5)
         SetCollisionRequired_41b250(gColExtraPos_9e0568, gCurrArea_41b5);
     for (int k = 0; k < 0x4b; k++) {
-        char* m = gMissionEntities_41b5[k];
+        char* m = gMissionEntities[k];
         int h = *(int*)(m + 4);
         char* e;
         if (m[0] == 1) {
-            if (gVehiclePool_41b5->flags[h >> 8] != (char)h)
+            if (gVehiclePool->flags[h >> 8] != (char)h)
                 continue;
-            e = gVehiclePool_41b5->objects + (h >> 8) * 0xa18;
+            e = gVehiclePool->objects + (h >> 8) * 0xa18;
             if (!e || (e[0x36] & 0xf8) == 0x28)
                 continue;
         } else if (m[0] == 2) {
@@ -284,16 +284,16 @@ void LoadCollisionAt_41b5f0(CVector pos, char noLookAhead) {
 }
 
 struct CCamera_41b8 { int Func_517530(); };       // 0x517530
-extern CCamera_41b8 gCamera_41b8;                // 0xbfc448
+extern CCamera_41b8 gCamera;                // 0xbfc448
 struct CMenuMgr_41b8 { void ShowMessage(const char* key, int a, int b); }; // 0x58cfd0
-extern CMenuMgr_41b8 gMenu_41b8;                 // 0xc33938
-void SuspendCounter_41b8();                      // 0x57a7e0
-void ResumeCounter_41b8();                       // 0x57a810
+extern CMenuMgr_41b8 gMenu;                 // 0xc33938
+void SuspendCounter();                      // 0x57a7e0
+void ResumeCounter();                       // 0x57a810
 void LoadAllRequestedModels_41b8(bool onlyPriority); // 0x40fc00 (alias)
 // required collision slots around pos (110 m inside their bounds) that are not loaded are loaded now
 // 0x41b840
-void LoadCollisionNow_41b840(CVector* pos) {
-    if (gIplLoadingDisabled_41b5)
+void LoadCollisionNow(CVector* pos) {
+    if (gIplLoadingDisabled)
         return;
     if (FindPlayerPed_41b(-1) && (unsigned char)FindPlayerPed_41b(-1)[0x2f] != gCurrArea_41b5)
         return;
@@ -316,11 +316,11 @@ void LoadCollisionNow_41b840(CVector* pos) {
         float w[2] = {pos->x, pos->y};
         if (((CRect*)d)->IsPointInside(w, -110.0f) && gStreamingInfo_41b5[i + 25000].loadState != 1) {
             RequestModel_41b5(i + 25000, 0x18);
-            if (!gCamera_41b8.Func_517530())
-                gMenu_41b8.ShowMessage("LOADCOL", 0, 0);
-            SuspendCounter_41b8();
+            if (!gCamera.Func_517530())
+                gMenu.ShowMessage("LOADCOL", 0, 0);
+            SuspendCounter();
             LoadAllRequestedModels_41b8(true);
-            ResumeCounter_41b8();
+            ResumeCounter();
         }
         b[0x29] = 0;
     }
@@ -328,7 +328,7 @@ void LoadCollisionNow_41b840(CVector* pos) {
 
 // requests every collision slot (1..0xfe) marked required that contains pos (110 m margin)
 // 0x41b9c0
-void RequestCollision_41b9c0(float* pos, int area) {
+void RequestCollision(float* pos, int area) {
     SetCollisionRequired_41b250(pos, area);
     for (int i = 1, o = 0x2c; o < 0x2bd4; i++, o += 0x2c) {
         CColPool_41b* pool = gColPool_41b9;
@@ -342,7 +342,7 @@ void RequestCollision_41b9c0(float* pos, int area) {
 }
 
 // 0x41baa0
-bool HasCollisionLoaded_41baa0(float* pos, int area) {
+bool HasCollisionLoaded(float* pos, int area) {
     SetCollisionRequired_41b250(pos, area);
     for (int i = 1; i < 0xff; ++i) {
         CColPool_41bd30* pool = gColPool_9e055c;
@@ -369,7 +369,7 @@ bool HasCollisionLoaded_41baa0(float* pos, int area) {
 extern CStreamingInfo_407 gStreamingInfo_41bb[26316]; // 0x95c8a0
 // removes every col file that is not kept (streaming flags 2 / 4)
 // 0x41bbb0
-void RemoveUnusedCollision_41bbb0() {
+void RemoveUnusedCollision() {
     CColPool_41bd30* p = gColPool_9e055c;
     for (int i = 1; i < 0xff; i++) {
         if (!p->flags[i].free && &p->objects[i] && !(gStreamingInfo_41bb[i + 25000].flags & 6)) {
@@ -392,15 +392,15 @@ void LoadAllCollision_41bc10() {
     }
 }
 
-void StoreColBounds_41b(CColDef_41b d);  // 0x5cd400
-void LoadColBounds_41b(CColDef_41b* d);  // 0x5cd490
+void StoreColBounds(CColDef_41b d);  // 0x5cd400
+void LoadColBounds(CColDef_41b* d);  // 0x5cd490
 struct CQuadTreeNode_41b {
     void AddItem(void* item, const void* rect); // 0x5688b0
 };
 extern CQuadTreeNode_41b* gColQuadTree_41b; // 0x9e0558
 // col slots 1..254: bounds grown by 120 and cached (or taken from the cache), then put in the quad tree
 // 0x41bc70
-void SetupColBounds_41bc70() {
+void SetupColBounds() {
     CColPool_41bd30* p = gColPool_9e055c;
     for (int i = 1; i < 0xff; i++) {
         if (p->flags[i].free)
@@ -409,13 +409,13 @@ void SetupColBounds_41bc70() {
         if (!d)
             continue;
         if (ColAccelIsCached_404())
-            LoadColBounds_41b(d);
+            LoadColBounds(d);
         else {
             d->left -= 120.0f;
             d->right += 120.0f;
             d->top -= 120.0f;
             d->bottom += 120.0f;
-            StoreColBounds_41b(*d);
+            StoreColBounds(*d);
         }
         gColQuadTree_41b->AddItem(d, d);
         p = gColPool_9e055c;
@@ -573,11 +573,11 @@ void CColTrianglePlane_41c::Set(const char* verts, const char* tri_) {
         axis = n.y <= 0.0f ? 3 : 2;
 }
 
-extern char* gPathNodes_41c7[];  // 0x9e7294
-extern char* gNaviNodes_41c7[];  // 0x9e73b4 (0xe each: x, y shorts (1/8), direction chars +8 / +9 (1/100))
+extern char* gPathNodes[];  // 0x9e7294
+extern char* gCarPathLinks[];  // 0x9e73b4 (0xe each: x, y shorts (1/8), direction chars +8 / +9 (1/100))
 extern unsigned gTimeInMs_41c7;  // 0xc0fd74
 struct CCarPathLink_41c7 { float OneWayLaneOffset(); }; // 0x451470
-float PathLengthEstimate_41c7(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
+float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 struct CAutoPilot_41c7 {
     void AdvanceRoute();
     void ModifySpeed(float s); // 0x41c7d0
@@ -609,13 +609,13 @@ void CAutoPilot_41c7::ModifySpeed(float s) {
     float progress = (float)(unsigned)(gTimeInMs_41c7 - *(unsigned*)(a + 0xc)) / (float)*(int*)(a + 0x10);
     unsigned short n1a = *(unsigned short*)(a + 0x14);
     *(float*)(a + 0x38) = s;
-    if (!gPathNodes_41c7[n1a >> 10])
+    if (!gPathNodes[n1a >> 10])
         return;
     unsigned short n2a = *(unsigned short*)(a + 0x16);
-    if (!gPathNodes_41c7[n2a >> 10])
+    if (!gPathNodes[n2a >> 10])
         return;
-    char* n1 = gNaviNodes_41c7[n1a >> 10] + (n1a & 0x3ff) * 0xe;
-    char* n2 = gNaviNodes_41c7[n2a >> 10] + (n2a & 0x3ff) * 0xe;
+    char* n1 = gCarPathLinks[n1a >> 10] + (n1a & 0x3ff) * 0xe;
+    char* n2 = gCarPathLinks[n2a >> 10] + (n2a & 0x3ff) * 0xe;
     float k = (float)0.009999999776482582;
     float d1x = (signed char)n1[8] * k * (signed char)a[0x25], d1y = (signed char)n1[9] * k * (signed char)a[0x25];
     float d2x = (signed char)n2[8] * k * (signed char)a[0x26], d2y = (signed char)a[0x26] * (signed char)n2[9] * k;
@@ -628,7 +628,7 @@ void CAutoPilot_41c7::ModifySpeed(float s) {
     p1[0] = l1 * d1y + (float)(*(short*)n1 * 0.125);
     p1[1] = (float)(*(short*)(n1 + 2) * 0.125) - d1x * l1;
     p1[2] = 0.0f;
-    float len = PathLengthEstimate_41c7(p1, p2, (signed char)a[0x25] * (signed char)n1[8] * k, (signed char)n1[9] * k * (signed char)a[0x25],
+    float len = PathLengthEstimate(p1, p2, (signed char)a[0x25] * (signed char)n1[8] * k, (signed char)n1[9] * k * (signed char)a[0x25],
                                        (signed char)n2[8] * k * (signed char)a[0x26], (signed char)n2[9] * k * (signed char)a[0x26]);
     int t = (int)(1000.0 / *(float*)(a + 0x38) * len);
     *(int*)(a + 0x10) = t;
@@ -670,7 +670,7 @@ int CUnk_41cba0::Func_41cc30() { return *(int*)((char*)this + 0x14); }
 
 // a random float in [lo, hi) from rand() / 32767 (the ecx argument is unused); class unknown
 // 0x41cc40
-float GetRandomNumberInRange_41cc40(float lo, float hi) {
+float RandomFloat(float lo, float hi) {
     float r = rand() / 32767.0;
     return (hi - lo) * r + lo;
 }
@@ -701,25 +701,25 @@ class CVehicle;
 struct CPool_41e { char* objects; signed char* flags; int size; };
 extern CPool_41e* gPedPool_41e;          // 0xc018a8 (0x7c4)
 extern unsigned gTimeInMs_41e;           // 0xc0fd74
-extern unsigned gPrevTimeInMs_41e;       // 0xc0fd6c
-extern unsigned gFrameCounter_41e;       // 0xc0fd40
+extern unsigned gPrevTimeInMs;       // 0xc0fd6c
+extern unsigned gFrameCounter;       // 0xc0fd40
 extern float gTimeStep_41e;              // 0xc0fd50
-extern char g_9f50c0_41e[];              // 0x9f50c0 per car recording slot: AI stays on while set
-extern char g_c98fcc_41e;                // 0xc98fcc
-CVector* FindPlayerCoors_41e(CVector* out, int player); // 0x560ce0
+extern char g_9f50c0[];              // 0x9f50c0 per car recording slot: AI stays on while set
+extern char g_c98fcc;                // 0xc98fcc
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 char* FindPlayerVehicle_41e(int player, bool remote);  // 0x560da0
 char* FindPlayerPed_41e(int player);                    // 0x560ee0
-CVector* FindPlayerSpeed_41e(int player);               // 0x560d60
-char* FindPlayerWanted_41e(int player);                 // 0x560f00
+CVector* FindPlayerSpeed(int player);               // 0x560d60
+char* FindPlayerWanted(int player);                 // 0x560f00
 char* Func_560df0_41e(int player);                      // 0x560df0
 float Func_41ce30_41e(char* v);                         // 0x41ce30
 void Func_41ce70_41e(char* v);                          // 0x41ce70
 void Func_41d610_41e(char* v);                          // 0x41d610
 void Func_41e360_41e(char* v);                          // 0x41e360
 void Func_41da40_41e(char* v);                          // 0x41da40
-unsigned char Func_41d940_41e(char* v);                 // 0x41d940
-unsigned char Func_41d900_41e();                        // 0x41d900
-unsigned char Func_41d880_41e();                        // 0x41d880
+unsigned char Func_41d940(char* v);                 // 0x41d940
+unsigned char Func_41d900();                        // 0x41d900
+unsigned char Func_41d880();                        // 0x41d880
 unsigned Func_41cbe0_41e();                             // 0x41cbe0
 char Func_41dc50_41e(char* e, char* v);                 // 0x41dc50
 char Func_4317b0_41e(char* v, CVector* pos, int a, int b); // 0x4317b0
@@ -728,14 +728,14 @@ char Func_4317b0_41e(char* v, CVector* pos, int a, int b); // 0x4317b0
 void Func_41cf00_436(char* v) {
     *(unsigned*)(v + 0x3ac) = gTimeInMs_41e;
 }
-void Func_4314d0_41e(char* v);                          // 0x4314d0
+void JoinCarWithRoadSystem(char* v);                          // 0x4314d0
 float Func_429a70_41e(char* v);                         // 0x429a70 the vehicle's steer limit
-float GetFactor_41e(char v);                            // 0x425920
-char* Func_425790_41e(char* v);                         // 0x425790
-char Func_4a38e0_41e(char* v);                          // 0x4a38e0
-bool Func_760870_41e();                                 // 0x760870
-bool Func_760880_41e();                                 // 0x760880
-float GetATanOfXY_41e(float x, float y);                // 0x54cbd0
+float GetFactor(char v);                            // 0x425920
+char* SlowVehicleAtPathNode(char* v);                         // 0x425790
+char Func_4a38e0(char* v);                          // 0x4a38e0
+bool Func_760870();                                 // 0x760870
+bool Func_760880();                                 // 0x760880
+float GetATanOfXY(float x, float y);                // 0x54cbd0
 struct CVeh_41e {
     int  Func_70b040();               // 0x70b040 (1, 2, 4 compared: vehicle kinds)
     bool Func_70be30();               // 0x70be30
@@ -772,8 +772,8 @@ static int WantedLevel_41e() {
 static float PlayerDist2D_41e(char* v) {
     CVector t;
     CVector* p = Pos_41e(v);
-    float dy = FindPlayerCoors_41e(&t, -1)->y - p->y;
-    float dx = FindPlayerCoors_41e(&t, -1)->x - p->x;
+    float dy = FindPlayerCoors_560ce0(&t, -1)->y - p->y;
+    float dx = FindPlayerCoors_560ce0(&t, -1)->x - p->x;
     return (float)sqrt(dx * dx + dy * dy);
 }
 static float Dist2D_41e(const CVector* a, const CVector* b) {
@@ -845,9 +845,9 @@ float Func_41dd60(void* vehicle, CVector* target, int style, int setCruiseSpeed)
 // +0x42c bit 2, +0x42d bit 7, +0x42e bit 3, +0x460 driver, +0x494 steer angle, +0x4a4, +0x4dc stopped
 // counter, +0x514, +0x594 (3: no AI)
 // 0x41ea40
-void Func_41ea40(CVehicle* veh) {
+void UpdateSimpleBikeAI(CVehicle* veh) {
     char* v = (char*)veh;
-    if (C_41E(0x424) >= 0 && !g_9f50c0_41e[C_41E(0x424)])
+    if (C_41E(0x424) >= 0 && !g_9f50c0[C_41E(0x424)])
         return;
     if (I_41E(0x594) == 3)
         return;
@@ -860,7 +860,7 @@ void Func_41ea40(CVehicle* veh) {
     if (B_41E(0x428) & 1) {
         char m = C_41E(0x3ba);
         if (m == 4 || m == 2 || m == 5 || m == 3 || m == 0x2b || m == 0x2c || m == 0x36 || m == 0x37)
-            B_41E(0x3d0) = Func_41d940_41e(v);
+            B_41E(0x3d0) = Func_41d940(v);
     }
     CVector t;
     float d;
@@ -885,7 +885,7 @@ void Func_41ea40(CVehicle* veh) {
             double slow = five ? 0.04f : 0.05;
             d = PlayerDist2D_41e(v);
             if (Func_41ce30_41e(v) < d) {
-                if (!Func_4317b0_41e(v, FindPlayerCoors_41e(&t, -1), 1, 0)) {
+                if (!Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0)) {
                     B_41E(0x3ba) = five ? 4 : 2;
                     I_41E(0x514) = 0;
                     B_41E(0x42d) &= 0x7f;
@@ -931,7 +931,7 @@ void Func_41ea40(CVehicle* veh) {
                     Func_41d610_41e(v);
                     B_41E(0x42c) &= 0xfb;
                 }
-            } else if ((float)B_41E(0x3dd) + 5.0 < d && (gFrameCounter_41e & 7) == 0) {
+            } else if ((float)B_41E(0x3dd) + 5.0 < d && (gFrameCounter & 7) == 0) {
                 B_41E(0x3bb) = 0;
                 B_41E(0x3ba) = (Func_4317b0_41e(v, (CVector*)(v + 0x3ec), 1, 0) != 0) + (nine ? 8 : 0xc);
             }
@@ -972,7 +972,7 @@ void Func_41ea40(CVehicle* veh) {
             char* e = *(char**)(v + 0x41c);
             if (Dist2D_41e(Pos_41e(e), Pos_41e(v)) > Func_41ce30_41e(v)) {
                 B_41E(0x3ba) = 0xf;
-                Func_4314d0_41e(v);
+                JoinCarWithRoadSystem(v);
             } else if (((CVeh_41e*)v)->Func_554450(e) && SpeedMag_41e(v) < 0.04f) {
                 B_41E(0x3bb) = 3;
                 U_41E(0x3bc) = gTimeInMs_41e + 800;
@@ -994,7 +994,7 @@ void Func_41ea40(CVehicle* veh) {
                     I_41E(0x514) = 0;
                 } else
                     B_41E(0x3ba) = m == 0x3c ? 0x3d : m - 1;
-                Func_4314d0_41e(v);
+                JoinCarWithRoadSystem(v);
             }
             break;
         }
@@ -1018,10 +1018,10 @@ void Func_41ea40(CVehicle* veh) {
                 B_41E(0x3d0) = 0;
                 B_41E(0x3ba) = 0xb;
             }
-            if (d <= 70.0f && !(FindPlayerWanted_41e(-1)[0x1e] & 4)) {
+            if (d <= 70.0f && !(FindPlayerWanted(-1)[0x1e] & 4)) {
                 if (!(B_41E(0x428) & 1))
                     goto common;
-                if (WantedLevel_41e() != 0 && !(FindPlayerWanted_41e(-1)[0x1e] & 7) && !Func_760870_41e())
+                if (WantedLevel_41e() != 0 && !(FindPlayerWanted(-1)[0x1e] & 7) && !Func_760870())
                     break;
             }
             Func_41d610_41e(v);
@@ -1030,13 +1030,13 @@ void Func_41ea40(CVehicle* veh) {
             break;
         case 0x1a: {
             CVector* p = Pos_41e(v);
-            float dx = FindPlayerCoors_41e(&t, -1)->x - p->x;
-            float dy = FindPlayerCoors_41e(&t, -1)->y - Pos_41e(v)->y;
+            float dx = FindPlayerCoors_560ce0(&t, -1)->x - p->x;
+            float dy = FindPlayerCoors_560ce0(&t, -1)->y - Pos_41e(v)->y;
             float l = (float)sqrt(dy * dy + dx * dx);
             if (l < 0.001)
                 l = 0.001f;
             if (!FindPlayerVehicle_41e(-1, false)
-                || 0.05 < dx / l * FindPlayerSpeed_41e(-1)->x + FindPlayerSpeed_41e(-1)->y * (dy / l))
+                || 0.05 < dx / l * FindPlayerSpeed(-1)->x + FindPlayerSpeed(-1)->y * (dy / l))
                 B_41E(0x3ba) = 5;
             Func_41ce70_41e(v);
             break;
@@ -1047,7 +1047,7 @@ void Func_41ea40(CVehicle* veh) {
         case 0x20:
             if (B_41E(0x3dd) < 0xf0) {
                 d = PlayerDist2D_41e(v);
-                if (Func_41ce30_41e(v) < d && !Func_4317b0_41e(v, FindPlayerCoors_41e(&t, -1), 1, 0))
+                if (Func_41ce30_41e(v) < d && !Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0))
                     B_41E(0x3ba) += 0x24;
             }
             break;
@@ -1060,7 +1060,7 @@ void Func_41ea40(CVehicle* veh) {
         case 0x2c:
             d = PlayerDist2D_41e(v);
             if (Func_41ce30_41e(v) < d) {
-                if (!Func_4317b0_41e(v, FindPlayerCoors_41e(&t, -1), 1, 0)) {
+                if (!Func_4317b0_41e(v, FindPlayerCoors_560ce0(&t, -1), 1, 0)) {
                     B_41E(0x42d) &= 0x7f;
                     B_41E(0x3ba) = 0x2b;
                     I_41E(0x514) = 0;
@@ -1119,15 +1119,15 @@ void Func_41ea40(CVehicle* veh) {
         default: {
             if (!(B_41E(0x428) & 1))
                 goto common;
-            if (WantedLevel_41e() <= 0 || Func_760870_41e())
+            if (WantedLevel_41e() <= 0 || Func_760870())
                 break;
             CVector* p = Pos_41e(v);
-            float a = FindPlayerCoors_41e(&t, -1)->x - p->x;
+            float a = FindPlayerCoors_560ce0(&t, -1)->x - p->x;
             if (!(a >= 0.0))
                 a = -a;
             if (a <= 10.0) {
                 p = Pos_41e(v);
-                a = FindPlayerCoors_41e(&t, -1)->y - p->y;
+                a = FindPlayerCoors_560ce0(&t, -1)->y - p->y;
                 if (!(a >= 0.0))
                     a = -a;
                 if (a <= 10.0) {
@@ -1139,19 +1139,19 @@ void Func_41ea40(CVehicle* veh) {
                     break;
                 }
             }
-            B_41E(0x3d0) = Func_41d940_41e(v);
+            B_41E(0x3d0) = Func_41d940(v);
             if ((B_41E(0x36) & 0xf8) != 0x60)
                 B_41E(0x36) = (B_41E(0x36) & 7) | 0x18;
             unsigned char m;
             if (((CVeh_41e*)v)->Func_70b040() == 4)
-                m = Func_41d900_41e();
+                m = Func_41d900();
             else if (((CVeh_41e*)v)->Func_70b040() == 2) {
                 B_41E(0x3ba) = 0x2b;
                 B_41E(0x3bb) = 0;
                 B_41E(0x3b9) = 2;
                 break;
             } else
-                m = Func_41d880_41e();
+                m = Func_41d880();
             B_41E(0x3ba) = m;
             B_41E(0x3bb) = 0;
             B_41E(0x3b9) = 2;
@@ -1172,7 +1172,7 @@ void Func_41ea40(CVehicle* veh) {
         B_41E(0x3ba) = 0;
         break;
     }
-    if ((B_41E(0x428) & 1) && WantedLevel_41e() > 0 && Func_760880_41e()) {
+    if ((B_41E(0x428) & 1) && WantedLevel_41e() > 0 && Func_760880()) {
         Func_41d610_41e(v);
         B_41E(0x3d0) = 0;
         B_41E(0x3ba) = 0;
@@ -1233,9 +1233,9 @@ common:
         }
     }
     }
-    if (!(US_41E(0x20) & 7) && gTimeInMs_41e - U_41E(0x3b0) > 30000 && gPrevTimeInMs_41e - U_41E(0x3b0) <= 30000
-        && C_41E(0x3ba) == 1 && !Func_4a38e0_41e(v)) {
-        Func_425790_41e(v);
+    if (!(US_41E(0x20) & 7) && gTimeInMs_41e - U_41E(0x3b0) > 30000 && gPrevTimeInMs - U_41E(0x3b0) <= 30000
+        && C_41E(0x3ba) == 1 && !Func_4a38e0(v)) {
+        SlowVehicleAtPathNode(v);
         B_41E(0x3b9) = 2;
         B_41E(0x3bb) = 3;
         U_41E(0x3bc) = gTimeInMs_41e + 400;
@@ -1267,20 +1267,20 @@ common:
             vf.z = 0.0f;
             vf.Normalise();
             CMatrix* vm = *(CMatrix**)(v + 0x14);
-            if (FindPlayerSpeed_41e(-1)->Magnitude() > SpeedMag_41e(v) && FindPlayerSpeed_41e(-1)->Magnitude() > 0.1
+            if (FindPlayerSpeed(-1)->Magnitude() > SpeedMag_41e(v) && FindPlayerSpeed(-1)->Magnitude() > 0.1
                 && (*(CMatrix**)(FindPlayerVehicle_41e(-1, false) + 0x14))->up.y * vm->up.y + vm->up.x * pm->up.x > 0.0) {
                 CVector* p = Pos_41e(v);
                 double px = p->x;
-                float dx = (float)(px - FindPlayerCoors_41e(&t, -1)->x);
+                float dx = (float)(px - FindPlayerCoors_560ce0(&t, -1)->x);
                 double py = Pos_41e(v)->y;
-                float dy = (float)(py - FindPlayerCoors_41e(&t, -1)->y);
-                float sx = FindPlayerSpeed_41e(-1)->x;
-                float sy = FindPlayerSpeed_41e(-1)->y;
+                float dy = (float)(py - FindPlayerCoors_560ce0(&t, -1)->y);
+                float sx = FindPlayerSpeed(-1)->x;
+                float sy = FindPlayerSpeed(-1)->y;
                 double dot = dx * sx + dy * sy;
                 double half = (float)sqrt(dx * dx + dy * dy) * 0.5;
                 if ((float)sqrt((double)sx * sx + (double)sy * sy) * half < dot) {
                     CVector* q = Pos_41e(v);
-                    CVector* c = FindPlayerCoors_41e(&t, -1);
+                    CVector* c = FindPlayerCoors_560ce0(&t, -1);
                     CVector diff;
                     diff.x = c->x - q->x;
                     diff.y = c->y - q->y;
@@ -1290,22 +1290,22 @@ common:
                         U_41E(0x3bc) = gTimeInMs_41e + 250;
                     }
                     q = Pos_41e(v);
-                    c = FindPlayerCoors_41e(&t, -1);
+                    c = FindPlayerCoors_560ce0(&t, -1);
                     diff.x = c->x - q->x;
                     diff.y = c->y - q->y;
                     diff.z = c->z - q->z;
                     if (diff.Magnitude() < 20.0f && vf.x * pf.x + pf.y * vf.y + vf.z * pf.z > 0.8
-                        && FindPlayerSpeed_41e(-1)->Magnitude() > 0.6f
-                        && FindPlayerSpeed_41e(-1)->Magnitude() - 0.2 > SpeedMag_41e(v)) {
+                        && FindPlayerSpeed(-1)->Magnitude() > 0.6f
+                        && FindPlayerSpeed(-1)->Magnitude() - 0.2 > SpeedMag_41e(v)) {
                         B_41E(0x3bb) = 0x17;
                         U_41E(0x3bc) = gTimeInMs_41e + 250;
-                        CVector* s = FindPlayerSpeed_41e(-1);
+                        CVector* s = FindPlayerSpeed(-1);
                         float ox = s->x * 120.0, oy = 120.0 * s->y;
-                        c = FindPlayerCoors_41e(&t, -1);
+                        c = FindPlayerCoors_560ce0(&t, -1);
                         float tx = ox + c->x, ty = c->y + oy;
                         q = Pos_41e(v);
-                        double a = GetATanOfXY_41e(tx - q->x, ty - q->y);
-                        float ang = (float)(a - GetATanOfXY_41e(vm->up.x, (*(CMatrix**)(v + 0x14))->up.y));
+                        double a = GetATanOfXY(tx - q->x, ty - q->y);
+                        float ang = (float)(a - GetATanOfXY(vm->up.x, (*(CMatrix**)(v + 0x14))->up.y));
                         while (ang < -3.1415927410125732)
                             ang = (float)(ang + 6.2831854820251465);
                         while (ang > 3.1415927410125732)
@@ -1319,16 +1319,16 @@ common:
                     }
                 }
             }
-            if (vf.x * pf.x + pf.y * vf.y + vf.z * pf.z < -0.8 && FindPlayerSpeed_41e(-1)->Magnitude() > 0.3f) {
+            if (vf.x * pf.x + pf.y * vf.y + vf.z * pf.z < -0.8 && FindPlayerSpeed(-1)->Magnitude() > 0.3f) {
                 CVector* q = Pos_41e(v);
-                CVector* c = FindPlayerCoors_41e(&t, -1);
+                CVector* c = FindPlayerCoors_560ce0(&t, -1);
                 CVector diff;
                 diff.x = c->x - q->x;
                 diff.y = c->y - q->y;
                 diff.z = c->z - q->z;
                 if (diff.Magnitude() < 45.0f) {
                     q = Pos_41e(v);
-                    c = FindPlayerCoors_41e(&t, -1);
+                    c = FindPlayerCoors_560ce0(&t, -1);
                     diff.x = c->x - q->x;
                     diff.y = c->y - q->y;
                     diff.z = c->z - q->z;
@@ -1348,7 +1348,7 @@ common:
         I_41E(0x514) = 0x2d;
     float target = 1.0f;
     if (C_41E(0x3ba) == 1)
-        target = GetFactor_41e(B_41E(0x3d1));
+        target = GetFactor(B_41E(0x3d1));
     float step = gTimeStep_41e * 0.01;
     float diff = F_41E(0x3d4) - target;
     if (diff < 0.0f)
@@ -1381,8 +1381,8 @@ common:
         }
     }
     // every 16 frames, random cars while wanted: cruise speed 10 less one per nearby cop / gang ped
-    if ((gFrameCounter_41e & 0xf) == 0xe && (B_41E(0x428) & 1) && ((B_41E(0x36) >> 3) == 2 || (B_41E(0x36) >> 3) == 3)
-        && C_41E(0x3ba) == 1 && I_41E(0x594) == 0 && g_c98fcc_41e) {
+    if ((gFrameCounter & 0xf) == 0xe && (B_41E(0x428) & 1) && ((B_41E(0x36) >> 3) == 2 || (B_41E(0x36) >> 3) == 3)
+        && C_41E(0x3ba) == 1 && I_41E(0x594) == 0 && g_c98fcc) {
         int n = 0;
         for (int i = gPedPool_41e->size; i;) {
             i--;
@@ -1421,7 +1421,7 @@ common:
 void Func_421900(const char* fmt, ...) {}
 
 // 0x421950
-float Max_421950(float a, float b) {
+float Max(float a, float b) {
     if (a > b)
         return a;
     return b;
@@ -1496,15 +1496,15 @@ void CPlaceable::SetPosn(float x, float y, float z) {
 }
 
 struct CCamera_421 { bool IsSphereVisible(const CVector* c, float r, const void* m); bool IsSphereVisibleEither(const CVector* c, float r); }; // 0x421df0, 0x421f00 (the camera at 0xbfc448)
-void* RwV3dTransformPoints_421(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
-extern float gClipNear_ccef28, gClipFar_ccef2c; // 0xccef28, 0xccef2c: y range of the view
+void* RwV3dTransformPoints(CVector* out, const CVector* in, int n, const void* m); // 0x8225a0 (RenderWare)
+extern float gFarClip, gNearClip; // 0xccef28, 0xccef2c: y range of the view
 // the sphere (centre in world, transformed by the rw matrix into view space) is inside the view
 // frustum: y range, then the four side planes (normals at +0xb24.. of the camera)
 // 0x421df0
 bool CCamera_421::IsSphereVisible(const CVector* c, float r, const void* m) {
     CVector p = *c;
-    RwV3dTransformPoints_421(&p, &p, 1, m);
-    if (!(gClipFar_ccef2c <= p.y + r) || !(gClipNear_ccef28 >= p.y - r))
+    RwV3dTransformPoints(&p, &p, 1, m);
+    if (!(gNearClip <= p.y + r) || !(gFarClip >= p.y - r))
         return false;
     float* n = (float*)((char*)this + 0xb24);
     if (n[1] * p.y + p.x * n[0] > r)
@@ -1598,9 +1598,9 @@ float g_9e0ba8 = g_914188 * 10.0; // 0x9e0ba8
 // 0x8990f0 target: ??__EgColModel_9e09a0@@YAXXZ
 // 0x89d1c0 target: ??__FgColModel_9e09a0@@YAXXZ
 CColModel_41a gColModel_9e09a0; // 0x9e09a0
-// 0x8990a0 target: ??__EgColModel_9e05b0@@YAXXZ
-// 0x89d190 target: ??__FgColModel_9e05b0@@YAXXZ
-CColModel_41a gColModel_9e05b0[20]; // 0x9e05b0
+// 0x8990a0 target: ??__EgCutColModels@@YAXXZ
+// 0x89d190 target: ??__FgCutColModels@@YAXXZ
+CColModel_41a gCutColModels[20]; // 0x9e05b0
 
 
 // 0x41c650
@@ -1618,5 +1618,5 @@ void FreeSharedCollision() {
     gColModel_9e0b20.RemoveCollisionVolumes();
     gColModel_9e0b50.RemoveCollisionVolumes();
     for (int i = 0; i < 20; ++i)
-        gColModel_9e05b0[i].RemoveCollisionVolumes();
+        gCutColModels[i].RemoveCollisionVolumes();
 }

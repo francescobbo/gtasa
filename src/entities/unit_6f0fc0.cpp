@@ -76,11 +76,11 @@ void CBoat::Vfunc28(int a0, int a1, int a2, int a3, int a4) {}
 // 0x6f1220
 bool CBoat::Vfunc26(int a0) { return true; }
 
-extern CPlaceable gCamera_6f3;          // 0xbfc448
-extern float gCameraDirX_bfcdcc;        // 0xbfcdcc
-extern float gCameraDirY_bfcdd0;        // 0xbfcdd0
-extern ObjectPool<char[0xa18]>* gVehiclePool_6f3; // 0xc018ac
-extern CVehicle* gNearBoats_ca8944[4];  // 0xca8944
+extern CPlaceable gCamera;          // 0xbfc448
+extern float gCamFront_bfcdcc;        // 0xbfcdcc
+extern float gCamFrontY;        // 0xbfcdd0
+extern ObjectPool<char[0xa18]>* gVehiclePool; // 0xc018ac
+extern CVehicle* gNearBoats[4];  // 0xca8944
 static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 
 // Collects up to four vehicles of type 5 (+0x590) with +0x644 set that lie in front of the camera
@@ -88,23 +88,23 @@ static inline CVector* PosOf_6f3(CPlaceable* p) { return p->m_matrix ? &p->m_mat
 // by a nearer one or by one whose status bits are 0.
 // 0x6f3810
 void Func_6f3810() {
-    gNearBoats_ca8944[0] = 0;
-    gNearBoats_ca8944[1] = 0;
-    gNearBoats_ca8944[2] = 0;
-    gNearBoats_ca8944[3] = 0;
+    gNearBoats[0] = 0;
+    gNearBoats[1] = 0;
+    gNearBoats[2] = 0;
+    gNearBoats[3] = 0;
     short n = 0;
-    float camX = PosOf_6f3(&gCamera_6f3)->x;
-    float camY = PosOf_6f3(&gCamera_6f3)->y;
-    float dirX = gCameraDirX_bfcdcc;
-    float dirY = gCameraDirY_bfcdd0;
+    float camX = PosOf_6f3(&gCamera)->x;
+    float camY = PosOf_6f3(&gCamera)->y;
+    float dirX = gCamFront_bfcdcc;
+    float dirY = gCamFrontY;
     float len = sqrtf(dirX * dirX + dirY * dirY);
     if (len > 0.0f) {
         dirX /= len;
         dirY /= len;
     }
-    for (int i = gVehiclePool_6f3->size; i != 0;) {
+    for (int i = gVehiclePool->size; i != 0;) {
         i--;
-        CVehicle* v = (CVehicle*)gVehiclePool_6f3->GetAt(i);
+        CVehicle* v = (CVehicle*)gVehiclePool->GetAt(i);
         if (v == 0 || *(int*)((char*)v + 0x590) != 5 || *(unsigned short*)((char*)v + 0x644) == 0)
             continue;
         float dx = PosOf_6f3(v)->x - camX;
@@ -114,13 +114,13 @@ void Func_6f3810() {
             float d2 = dx * dx + dy * dy;
             if (d2 <= 6400.0) {
                 if (n < 4) {
-                    gNearBoats_ca8944[n++] = v;
+                    gNearBoats[n++] = v;
                 } else {
                     short best = -1;
                     float bestD2 = 999999.9f;
                     for (short j = 0; j < 4; j++) {
-                        float ex = PosOf_6f3(gNearBoats_ca8944[j])->x - camX;
-                        float ey = PosOf_6f3(gNearBoats_ca8944[j])->y - camY;
+                        float ex = PosOf_6f3(gNearBoats[j])->x - camX;
+                        float ey = PosOf_6f3(gNearBoats[j])->y - camY;
                         float e2 = ex * ex + ey * ey;
                         if (e2 < bestD2) {
                             best = j;
@@ -128,7 +128,7 @@ void Func_6f3810() {
                         }
                     }
                     if (best != -1 && (d2 < bestD2 || v->m_status == 0))
-                        gNearBoats_ca8944[best] = v;
+                        gNearBoats[best] = v;
                 }
             }
         }

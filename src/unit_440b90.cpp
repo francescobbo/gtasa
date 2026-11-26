@@ -219,7 +219,7 @@ extern CEntryExitPool_441* gEntryExits_441; // 0x9e22b0
 // entry exits (0x3c each, pool at 0x9e22b0): name (8 chars) +0, flags +0x30
 // sets or clears flag bits on every entry exit with this name
 // 0x4419d0
-void SetEntryExitFlagByName_4419d0(const char* name, unsigned short flag, char on) {
+void SetEntryExitFlagByName(const char* name, unsigned short flag, char on) {
     int n = gEntryExits_441->size;
     for (int i = 0; i < n; i++) {
         if ((signed char)gEntryExits_441->flags[i] < 0)
@@ -236,7 +236,7 @@ void SetEntryExitFlagByName_4419d0(const char* name, unsigned short flag, char o
 
 // sets or clears flag bits of one entry exit (a free slot writes through NULL, sic)
 // 0x441a40
-void SetEntryExitFlag_441a40(int i, unsigned short flag, char on) {
+void SetEntryExitFlag(int i, unsigned short flag, char on) {
     char* e = (signed char)gEntryExits_441->flags[i] < 0 ? 0 : gEntryExits_441->objects + i * 0x3c;
     if (on) {
         *(unsigned short*)(e + 0x30) |= flag;
@@ -261,7 +261,7 @@ int FindEntryExit_441a80(const char* name, unsigned char want, unsigned char rej
 
 // links every entry/exit with flag 4 and no partner to the one with its name
 // 0x441b50
-void LinkEntryExits_441b50() {
+void LinkEntryExits() {
     int i = gEntryExits_441->size;
     while (i) {
         i--;
@@ -284,7 +284,7 @@ extern char* gEntryExitStack_9e2200[];    // 0x9e2200
 // undoes the stacked entry exits' offsets on pos (newest first): +centre of the entrance rect and its z,
 // - the exit position (+0x20) of the linked one (+0x38, or itself) when it is enabled (+0x32)
 // 0x441c00
-void TransformEntryExitPosition_441c00(CVector* pos) {
+void TransformEntryExitPosition(CVector* pos) {
     for (int i = gNumEntryExitStack_9e22a0; i;) {
         char* e = gEntryExitStack_9e2200[--i];
         float* f = (float*)e;
@@ -312,7 +312,7 @@ extern CQuadTree_442* gEntryExitQuadTree_9e22a8;   // 0x9e22a8
 // the nearest entry exit (2D, from the centre of its entrance rect) within r of pos whose area (+0x32, the
 // linked one's) is not `area`; its pool index, or -1
 // 0x441ff0
-int FindNearestEntryExit_441ff0(const float* pos, float r, int area) {
+int FindNearestEntryExit(const float* pos, float r, int area) {
     char* best = 0;
     CPtrList_442 list;
     float rect[4];
@@ -378,7 +378,7 @@ struct CEntryExitPool_442 {
 extern CQuadTreeNode_442*  gEntryExitTree_9e22a8; // 0x9e22a8
 extern CEntryExitPool_442* gEntryExitPool_9e22b0; // 0x9e22b0
 extern int  g_9e22a4_442; // 0x9e22a4
-extern char g_9e2212_442; // 0x9e2212
+extern char g_9e2212; // 0x9e2212
 extern int  g_9e22a0_442; // 0x9e22a0
 extern char g_9e2210_442; // 0x9e2210
 // pool New (see include/Pool.h)
@@ -411,7 +411,7 @@ void Func_4423b0() {
         n->CQuadTreeNode_442::CQuadTreeNode_442(r, 4);
     gEntryExitTree_9e22a8 = n;
     g_9e22a4_442 = 0;
-    g_9e2212_442 = 0;
+    g_9e2212 = 0;
     g_9e22a0_442 = 0;
     g_9e2210_442 = 0;
     CEntryExitPool_442* p = new CEntryExitPool_442;
@@ -463,11 +463,11 @@ struct CQuadTreeNode_4426 {
 extern CQuadTreeNode_4426* gEntryExitTree_4426; // 0x9e22a8
 extern char gEntryExitsFlag_9e2210;            // 0x9e2210
 // 0x4425a0
-void SetEntryExitFlag4000ByName_4425a0(const char* name, char on) { SetEntryExitFlagByName_4419d0(name, 0x4000, on); }
+void SetEntryExitFlag4000ByName(const char* name, char on) { SetEntryExitFlagByName(name, 0x4000, on); }
 
 // adds an entry/exit (area centre, angle in degrees, size; exit point and angle); returns its index
 // 0x442610
-int AddEntryExit_442610(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
+int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
                         float ez, float eangle, char area, unsigned flags, char c1, char c2, char c3, char c4,
                         const char* name) {
     char* e = gEntryExits_441->New();
@@ -558,7 +558,7 @@ extern CQuadTree_4428* gEntryExitTree_4428; // 0x9e22a8
 extern ObjectPool<CEntryExit3c_442>* gEntryExitPool_442; // 0x9e22b0
 // deletes entry exit i (out of the quad tree, back to the pool) when in use
 // 0x4428b0
-void DeleteEntryExit_4428b0(int i) {
+void RemoveEntryExit(int i) {
     if ((signed char)*(char*)&gEntryExitPool_442->flags[i] < 0)
         return;
     CEntryExit3c_442* e = &gEntryExitPool_442->objects[i];

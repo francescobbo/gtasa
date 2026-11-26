@@ -172,7 +172,7 @@ use:
         if (f->stopAtEnd)
             return true;
     } else {
-        g_bd6f58++;
+        gNumBuffers++;
         b->AddRef();
         f->buffer = b;
     }
@@ -243,7 +243,7 @@ DWORD VolumeFadeThread_4faab0(void* param) { // sic: cdecl (plain ret) passed to
                         if (f->stopAtEnd)
                             f->buffer->Stop();
                     }
-                    g_bd6f58--;
+                    gNumBuffers--;
                     if (f->buffer)
                         f->buffer->Release();
                     f->state = 0;
@@ -260,7 +260,7 @@ DWORD VolumeFadeThread_4faab0(void* param) { // sic: cdecl (plain ret) passed to
                     f->buffer->SetVolume((LONG)(r * 100.0));
                 }
             } else if (f->state == 2) {
-                g_bd6f58--;
+                gNumBuffers--;
                 if (f->buffer)
                     f->buffer->Release();
                 f->state = 0;
@@ -442,7 +442,7 @@ CAESoundT_4fb* CAESoundT_4fb::Assign_4fb520(CAESoundT_4fb* o) {
 }
 
 extern CUnk_4e20f2_4fb gHardware_4fb; // 0xbd6f60
-float Func_4e4280_4fb(float lo, float hi); // 0x4e4280
+float RandomFloat_4e4280(float lo, float hi); // 0x4e4280
 // 0x4fb640
 void CAESoundT_4fb::Func_4fb640() {
     char* d = (char*)this;
@@ -453,7 +453,7 @@ void CAESoundT_4fb::Func_4fb640() {
     *(float*)(d + 0x6c) = gHardware_4fb.Func_4e32a0(*(short*)(d + 2), *(short*)d);
     float var = *(float*)(d + 0x20);
     if (0.0f < var && var < *(float*)(d + 0x1c)) {
-        *(float*)(d + 0x64) = Func_4e4280_4fb((float)(var * -1.0), var) + *(float*)(d + 0x1c);
+        *(float*)(d + 0x64) = RandomFloat_4e4280((float)(var * -1.0), var) + *(float*)(d + 0x1c);
         return;
     }
     *(float*)(d + 0x64) = *(float*)(d + 0x1c);
@@ -485,11 +485,11 @@ void CAESoundT_4fb::Func_4fb700() {
     }
 }
 
-extern int gFrameCounter_4fb;   // 0xc0fd40
+extern int gFrameCounter;   // 0xc0fd40
 extern unsigned gTimeInMs_4fb;  // 0xc0fd74
-extern CPlaceable gCamera_4fb;  // 0xbfc448 (its position)
+extern CPlaceable gCamera;  // 0xbfc448 (its position)
 static inline float CamDist_4fb(float x, float y, float z) {
-    CPlaceable* c = &gCamera_4fb;
+    CPlaceable* c = &gCamera;
     CVector* p = c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
     float dx = x - p->x, dy = y - p->y, dz = z - p->z;
     return sqrtf(dy * dy + dx * dx + dz * dz);
@@ -508,12 +508,12 @@ void CAESoundT_4fb::Func_4fb740(float x, float y, float z) {
         float dist = CamDist_4fb(x, y, z);
         *(float*)(d + 0x48) = dist;
         *(float*)(d + 0x4c) = dist;
-        *(int*)(d + 0x3c) = gFrameCounter_4fb;
+        *(int*)(d + 0x3c) = gFrameCounter;
         *(unsigned*)(d + 0x40) = gTimeInMs_4fb;
         *(unsigned*)(d + 0x44) = gTimeInMs_4fb;
         return;
     }
-    if (gFrameCounter_4fb != *(int*)(d + 0x3c)) {
+    if (gFrameCounter != *(int*)(d + 0x3c)) {
         *(int*)(d + 0x4c) = *(int*)(d + 0x48);
         *(int*)(d + 0x30) = *(int*)(d + 0x24);
         *(int*)(d + 0x34) = *(int*)(d + 0x28);
@@ -523,7 +523,7 @@ void CAESoundT_4fb::Func_4fb740(float x, float y, float z) {
         *(float*)(d + 0x28) = y;
         *(float*)(d + 0x2c) = z;
         *(float*)(d + 0x48) = CamDist_4fb(x, y, z);
-        *(int*)(d + 0x3c) = gFrameCounter_4fb;
+        *(int*)(d + 0x3c) = gFrameCounter;
         *(unsigned*)(d + 0x40) = gTimeInMs_4fb;
         return;
     }
@@ -534,8 +534,8 @@ void CAESoundT_4fb::Func_4fb740(float x, float y, float z) {
     *(unsigned*)(d + 0x40) = gTimeInMs_4fb;
 }
 
-float Func_4e2220_4fb(float x);       // 0x4e2220
-float Func_4e2280_4fb(CVector* d);     // 0x4e2280
+float Func_4e2220(float x);       // 0x4e2220
+float Func_4e2280(CVector* d);     // 0x4e2280
 void Func_4e2400_4fb(CVector* out, CVector* p); // 0x4e2400
 // the final volume: the base volume (flag 1: frontend) plus the distance and direction attenuation,
 // minus the head room
@@ -550,8 +550,8 @@ void CAESoundT_4fb::Func_4fb910() {
     CVector l;
     Func_4e2400_4fb(&l, (CVector*)(d + 0x24));
     float dist = sqrtf(l.z * l.z + l.x * l.x + l.y * l.y);
-    double v = Func_4e2220_4fb(dist / *(float*)(d + 0x18)) + *(float*)(d + 0x14);
-    *(float*)(d + 0x60) = (float)(Func_4e2280_4fb(&l) + v);
+    double v = Func_4e2220(dist / *(float*)(d + 0x18)) + *(float*)(d + 0x14);
+    *(float*)(d + 0x60) = (float)(Func_4e2280(&l) + v);
     *(float*)(d + 0x60) = *(float*)(d + 0x60) - *(float*)(d + 0x6c);
 }
 
@@ -693,15 +693,15 @@ void CAESoundT_4fb::Func_4fbd90(short slot, short sfx, void* owner, float x, flo
     *(short*)(d + 0x70) = -1;
 }
 
-extern char g_c0fd3a_4fb; // 0xc0fd3a (game paused / menu)
-extern char g_c0fd39_4fb; // 0xc0fd39
+extern char g_c0fd3a; // 0xc0fd3a (game paused / menu)
+extern char g_c0fd39; // 0xc0fd39
 extern unsigned gTimeInMs_4fbf;          // 0xc0fd74
-extern unsigned gTimeInMsNonPaused_4fbf; // 0xc0fd78
-extern char gCams_4fbf[];                // 0xbfc5c8 (0x238 per camera: +0 mode word)
-extern unsigned char gActiveCam_4fbf;    // 0xbfc4a1
+extern unsigned gTime2; // 0xc0fd78
+extern char gCams[];                // 0xbfc5c8 (0x238 per camera: +0 mode word)
+extern unsigned char gActiveCam;    // 0xbfc4a1
 extern float gF_93bd68;                  // 0x93bd68 (0.5: the slow-motion speed factor)
-bool Func_57a8e0_4fbf();                 // 0x57a8e0
-float Func_4e2110_4fbf(float d0, float d1, unsigned t0, unsigned t1, float scale); // 0x4e2110
+bool Func_57a8e0();                 // 0x57a8e0
+float Func_4e2110(float d0, float d1, unsigned t0, unsigned t1, float scale); // 0x4e2110
 struct CHardware_4fbf {
     void Func_4e2a90(short bank, unsigned short i, int a2, int a3, short a4, unsigned flags, float a6); // 0x4e2a90
     void Func_4e2c00(short bank, short* out);                    // 0x4e2c00
@@ -715,7 +715,7 @@ struct CHardware_4fbf {
 };
 extern CHardware_4fbf gHardware_4fbf; // 0xbd6f60
 #define SND_4FB(i) ((char*)this + 4 + (i) * 0x74)
-static inline bool Paused_4fbf(char* m) { return g_c0fd3a_4fb || g_c0fd39_4fb || m[0x8cb5]; }
+static inline bool Paused_4fbf(char* m) { return g_c0fd3a || g_c0fd39 || m[0x8cb5]; }
 static inline void FollowEntity_4fbf(char* s) {
     if (*(unsigned char*)(s + 0x56) & 0x80) {
         char* e = *(char**)(s + 8);
@@ -737,10 +737,10 @@ static inline void UpdateParams_4fbf(char* s, int pos) {
 static inline float ChannelSpeed_4fbf(char* s) {
     float f = *(float*)(s + 0x64);
     if (!(*(unsigned char*)(s + 0x56) & 1))
-        f = Func_4e2110_4fbf(*(float*)(s + 0x4c), *(float*)(s + 0x48), *(unsigned*)(s + 0x44), *(unsigned*)(s + 0x40),
+        f = Func_4e2110(*(float*)(s + 0x4c), *(float*)(s + 0x48), *(unsigned*)(s + 0x44), *(unsigned*)(s + 0x40),
                              *(float*)(s + 0x50)) * f;
-    float slow = (!(*(unsigned char*)(s + 0x56) & 0x10) && Func_57a8e0_4fbf()
-                  && *(short*)(gCams_4fbf + gActiveCam_4fbf * 0x238) != 0x2e)
+    float slow = (!(*(unsigned char*)(s + 0x56) & 0x10) && Func_57a8e0()
+                  && *(short*)(gCams + gActiveCam * 0x238) != 0x2e)
                      ? gF_93bd68
                      : 1.0f;
     return slow * f;
@@ -778,7 +778,7 @@ void CAESoundManager_4fb::Func_4fbf30() {
             delta = (unsigned short)((short)t - *(short*)(m + 0x8cb8));
         m[0x8cb4] = 0;
     } else {
-        t = gTimeInMsNonPaused_4fbf;
+        t = gTime2;
         if (!m[0x8cb4]) {
             *(unsigned*)(m + 0x8cb8) = *(unsigned*)(m + 0x8cb0);
             delta = 0;

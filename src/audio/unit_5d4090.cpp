@@ -39,13 +39,13 @@ public:
     bool  Func_4e3f40();                       // 0x4e3f40: hardware initialise
     int   Func_5d40a0(unsigned short n);       // 0x5d40a0: allocate n channels
 };
-extern CUnk_4e20f2 gSoundHw_bd6f60;            // 0xbd6f60
-int Func_4e4240(int lo, int hi);               // 0x4e4240: random in [lo, hi]
+extern CUnk_4e20f2 gAudioHardware;            // 0xbd6f60
+int RandomTrackIndex(int lo, int hi);               // 0x4e4240: random in [lo, hi]
 unsigned __int64 Func_4e44e0();                // 0x4e44e0: milliseconds since start
 void Func_4ee5f0();                            // 0x4ee5f0
 char Func_4ff7b0();                            // 0x4ff7b0
 int Func_56f620();                             // 0x56f620
-extern int g_c0fd74;                           // 0xc0fd74
+extern int gTimeMs;                           // 0xc0fd74
 
 
 class CUnk_5d4090_2 { // placeholder: class unknown (row 0x5d4090)
@@ -114,7 +114,7 @@ bool CClass_93b9e0::Func_5d40f0(int channel) {
         }
         AB(self, 8 + k) = 0;
     }
-    AB(self, 0xad) = (unsigned char)Func_4e4240(1, 13);
+    AB(self, 0xad) = (unsigned char)RandomTrackIndex(1, 13);
     AB(self, 0xae) = 0;
     AB(self, 0xac) = 2;
     for (int j = 0; j < 5; j++) {
@@ -175,13 +175,13 @@ bool CUnk_5d4090_2::Func_5d4460(int a0) {
 // 0x5d44a0
 bool CClass_bf2278::Func_5d44a0() {
     char* self = (char*)this;
-    unsigned short n = (unsigned short)gSoundHw_bd6f60.Func_4e2bf0();
+    unsigned short n = (unsigned short)gAudioHardware.Func_4e2bf0();
     if (n <= 10)
         return false;
     if (n >= 300)
         n = 300;
     AW(self, 0) = n;
-    AW(self, 2) = (short)gSoundHw_bd6f60.Func_5d40a0(n);
+    AW(self, 2) = (short)gAudioHardware.Func_5d40a0(n);
     if (AW(self, 2) == -1)
         return false;
     AD(self, 0x87f4) = (int)new CAEChannelSlot_5d4090[(unsigned short)AW(self, 0)];
@@ -193,7 +193,7 @@ bool CClass_bf2278::Func_5d44a0() {
     }
     for (short i = 0; i < (unsigned short)AW(self, 0); i++)
         ((short*)AD(self, 0x87f4))[i] = -1;
-    AD(self, 0x8cb0) = g_c0fd74;
+    AD(self, 0x8cb0) = gTimeMs;
     AD(self, 0x8cb8) = 0;
     AW(self, 0x8cb4) = 0;
     printf("Initialised SoundManager\n");
@@ -227,19 +227,19 @@ void Func_5d4620() {
 
 // 0x5d46e0
 void Func_5d46e0() {
-    gSoundHw_bd6f60.Func_4e2cb0(0, 0x29);
-    gSoundHw_bd6f60.Func_4e2cb0(0x80, 0x20);
+    gAudioHardware.Func_4e2cb0(0, 0x29);
+    gAudioHardware.Func_4e2cb0(0x80, 0x20);
 }
 
-extern unsigned char g_bf1258[6][0x1c]; // 0xbf1258
+extern unsigned char gSpeechSlots[6][0x1c]; // 0xbf1258
 extern short g_bf0a50[0x96][2];         // 0xbf0a50
 extern int g_bf0ca8[0x168];             // 0xbf0ca8
-extern short g_bf0a28[4][2];            // 0xbf0a28
+extern short gConversationLines[4][2];            // 0xbf0a28
 extern unsigned char g_bf0a10[0x40];    // 0xbf0a10: misc fields, by offset from 0xbf0a10
 // 0x5d4700
 void Func_5d4700() {
     for (int i = 0; i < 6; i++) {
-        unsigned char* e = g_bf1258[i];
+        unsigned char* e = gSpeechSlots[i];
         AW(e, 0) = 0;
         AW(e, 0xc) = -1;
         AW(e, 0xe) = -1;
@@ -256,7 +256,7 @@ void Func_5d4700() {
     AW(g_bf0a10, 0x3c) = 0;
     Func_4ee5f0();
     for (int i = 0; i < 0x168; i++)
-        g_bf0ca8[i] = g_c0fd74 + Func_4e4240(3000, 7000);
+        g_bf0ca8[i] = gTimeMs + RandomTrackIndex(3000, 7000);
     AW(g_bf0a10, 0x30) = -1;
     AD(g_bf0a10, 0x38) = 0;
     AD(g_bf0a10, 0x34) = 0;
@@ -265,7 +265,7 @@ void Func_5d4700() {
     AB(g_bf0a10, 0xa) = 0;
     AB(g_bf0a10, 7) = 0;
     for (int i = 0; i < 4; i++)
-        g_bf0a28[i][0] = g_bf0a28[i][1] = -1;
+        gConversationLines[i][0] = gConversationLines[i][1] = -1;
     AW(g_bf0a10, 0x3c) = 0;
     AW(g_bf0a10, 0xc) = -1;
     AB(g_bf0a10, 6) = 0;
@@ -277,17 +277,17 @@ void Func_5d4700() {
     AW(g_bf0a10, 0) = -1;
 }
 
-extern short g_bfaf64[10][2];       // 0xbfaf64
+extern short gVehBankSlots[10][2];       // 0xbfaf64
 extern unsigned char g_bfaf50[0x14]; // 0xbfaf50
 // 0x5d4840
 void Func_5d4840() {
     for (int i = 0; i < 10; i++) {
-        g_bfaf64[i][0] = -1;
-        g_bfaf64[i][1] = 0;
+        gVehBankSlots[i][0] = -1;
+        gVehBankSlots[i][1] = 0;
     }
-    gSoundHw_bd6f60.Func_4e2cb0(0x8a, 0x13);
-    gSoundHw_bd6f60.Func_4e2cb0(0xd, 0x12);
-    gSoundHw_bd6f60.Func_4e2cb0(0x4a, 0x11);
+    gAudioHardware.Func_4e2cb0(0x8a, 0x13);
+    gAudioHardware.Func_4e2cb0(0xd, 0x12);
+    gAudioHardware.Func_4e2cb0(0x4a, 0x11);
     AD(g_bfaf50, 0x10) = 0;
     AD(g_bfaf50, 0) = 0;
     AD(g_bfaf50, 4) = 0;
@@ -308,12 +308,12 @@ void CClass_5d4900::Func_5d4900() {
     AD(self, 0x94) = 0;
     AB(self, 0x7c) = 0;
     AD(self, 0x98) = 0;
-    gSoundHw_bd6f60.Func_4e2cb0(0x3c, 1);
-    gSoundHw_bd6f60.Func_4e2cb0(0x3b, 0);
-    gSoundHw_bd6f60.Func_4e2cb0(0x1c, 0x2a);
-    AB(self, 0x7d) = (unsigned char)Func_4e4240(0, 3);
-    gSoundHw_bd6f60.Func_4e3340(0x52, (unsigned short)((signed char)AB(self, 0x7d) * 2), 2);
-    gSoundHw_bd6f60.Func_4e3340(0x52, (unsigned short)((signed char)AB(self, 0x7d) * 2 + 1), 5);
+    gAudioHardware.Func_4e2cb0(0x3c, 1);
+    gAudioHardware.Func_4e2cb0(0x3b, 0);
+    gAudioHardware.Func_4e2cb0(0x1c, 0x2a);
+    AB(self, 0x7d) = (unsigned char)RandomTrackIndex(0, 3);
+    gAudioHardware.Func_4e3340(0x52, (unsigned short)((signed char)AB(self, 0x7d) * 2), 2);
+    gAudioHardware.Func_4e3340(0x52, (unsigned short)((signed char)AB(self, 0x7d) * 2 + 1), 5);
 }
 
 struct CClass_5d49b0 { void Func_5d49b0(); };
@@ -351,10 +351,10 @@ void CClass_5d4ad0::Func_5d4ad0() {
 
 // 0x5d4b30
 void Func_5d4b30() { g_bf1304 = 0.0f; g_bf135c = 0; g_bf1309 = 0; g_bf1358 = 0; g_bf1354 = 0; g_bf131c = 0; }
-extern CClass_93b9e0 gObj_93b9e0;   // 0x93b9e0
-extern CClass_bf2278 gObj_bf2278;   // 0xbf2278
-extern char* g_c5d0fc;              // 0xc5d0fc: AUDIO\CONFIG\EVENTVOL.DAT contents
-extern int g_91e68c[8];             // 0x91e68c..0x91e6a8 (word/int/byte fields by offset)
+extern CClass_93b9e0 gAERadio;   // 0x93b9e0
+extern CClass_bf2278 gSoundManager;   // 0xbf2278
+extern char* gFrontendVolumes;              // 0xc5d0fc: AUDIO\CONFIG\EVENTVOL.DAT contents
+extern int gAECutscene[8];             // 0x91e68c..0x91e6a8 (word/int/byte fields by offset)
 extern int g_91c220[10];            // 0x91c220..0x91c244
 void Func_59cbe0();                 // 0x59cbe0
 void Func_59cbf0();                 // 0x59cbf0
@@ -365,12 +365,12 @@ struct CClass_4efd50 {
 bool CClass_93c998_5d4b60::Func_5d4b60() {
     char* self = (char*)this;
     Func_59cbe0();
-    if (!gSoundHw_bd6f60.Func_4e3f40())
+    if (!gAudioHardware.Func_4e3f40())
         return false;
-    AD(self, 4) = (short)gSoundHw_bd6f60.Func_5d40a0(1);
-    if (!gObj_93b9e0.Func_5d40f0(AD(self, 4)))
+    AD(self, 4) = (short)gAudioHardware.Func_5d40a0(1);
+    if (!gAERadio.Func_5d40f0(AD(self, 4)))
         return false;
-    char* a = (char*)g_91e68c;
+    char* a = (char*)gAECutscene;
     AD(a, 4) = AD(self, 4);
     AD(a, 8) = 8;
     AW(a, 0) = 0;
@@ -387,13 +387,13 @@ bool CClass_93c998_5d4b60::Func_5d4b60() {
     AB(b, 0x24) = 3;
     AD(b, 0x1c) = -1;
     AD(b, 0x20) = -1;
-    if (!gObj_bf2278.Func_5d44a0())
+    if (!gSoundManager.Func_5d44a0())
         return false;
-    g_c5d0fc = new char[0xb159];
+    gFrontendVolumes = new char[0xb159];
     FILE* f = FileOpen("AUDIO\\CONFIG\\EVENTVOL.DAT", "r");
     if (!f)
         return false;
-    if (FileRead(f, g_c5d0fc, 0xb159) != 0xb159) {
+    if (FileRead(f, gFrontendVolumes, 0xb159) != 0xb159) {
         FileClose(f);
         return false;
     }
@@ -404,10 +404,10 @@ bool CClass_93c998_5d4b60::Func_5d4b60() {
     Func_5d46e0();
     Func_5d4700();
     Func_5d4840();
-    gSoundHw_bd6f60.Func_4e2cb0(0x34, 4);
-    gSoundHw_bd6f60.Func_4e2cb0(0x69, 6);
-    gSoundHw_bd6f60.Func_4e2cb0(0x33, 0x1f);
-    gSoundHw_bd6f60.Func_4e2cb0(0x34, 4);
+    gAudioHardware.Func_4e2cb0(0x34, 4);
+    gAudioHardware.Func_4e2cb0(0x69, 6);
+    gAudioHardware.Func_4e2cb0(0x33, 0x1f);
+    gAudioHardware.Func_4e2cb0(0x34, 4);
     Func_5d4b30();
     ((CClass_5d49b0*)(self + 0x2a0))->Func_5d49b0();
     ((CClass_4efd50*)(self + 0x1e38))->Func_4efd50();
@@ -430,13 +430,13 @@ void  AddTxdRef(int slot);                             // 0x766060
 void  PushCurrentTxd();                                // 0x765cd0
 void  SetCurrentTxd(int slot);                         // 0x766020
 void  PopCurrentTxd();                                 // 0x765ce0
-void* RwTextureRead_5d5(const char* name, const char* mask); // 0x828300
-unsigned HashKeyUpper_5d4(const char* s);              // 0x54d090
+void* RwTextureRead(const char* name, const char* mask); // 0x828300
+unsigned HashKeyUpper(const char* s);              // 0x54d090
 class CUnk_4b02b2_5d4 { // the effects memory pool at 0xb126fc
 public:
     int Func_4b12e0(int size, int align); // 0x4b12e0
 };
-extern CUnk_4b02b2_5d4 gFxPool_b126fc; // 0xb126fc
+extern CUnk_4b02b2_5d4 g_b126fc; // 0xb126fc
 
 class FxInfo_c_5d4 { // FxInfo_c (vtable 0x8a4180)
 public:
@@ -518,7 +518,7 @@ bool CFxSystemBP_5d4::Load(char* name, FILE* f, int version) {
     }
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %s", word, hashName);
-    field_8 = HashKeyUpper_5d4(hashName);
+    field_8 = HashKeyUpper(hashName);
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %f", word, &field_c);
     if (version >= 106) {
@@ -544,7 +544,7 @@ bool CFxSystemBP_5d4::Load(char* name, FILE* f, int version) {
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &n);
     field_1b = (signed char)n;
-    field_1c = (FxPrimBP_c_5d4**)gFxPool_b126fc.Func_4b12e0(field_1b * 4, 4);
+    field_1c = (FxPrimBP_c_5d4**)g_b126fc.Func_4b12e0(field_1b * 4, 4);
     for (int i = 0; i < field_1b; i++) {
         Func_4b2950(f, line, 256);
         sscanf(line, "%s", word);
@@ -575,17 +575,17 @@ bool CFxSystemBP_5d4::Load(char* name, FILE* f, int version) {
 bool FxEmitterBP_c_5d4::Func_5d51c0(char* textures, int version) {
     char mask[64];
     sprintf(mask, "%sm", textures);
-    field_c[0] = RwTextureRead_5d5(textures, mask);
+    field_c[0] = RwTextureRead(textures, mask);
     if (!field_c[0])
-        field_c[0] = RwTextureRead_5d5(textures, 0);
+        field_c[0] = RwTextureRead(textures, 0);
     if (version > 101) {
         for (int i = 1; i < 4; i++) {
             char* name = textures + i * 0x20;
             if (strcmp(name, "NULL") != 0) {
                 sprintf(mask, "%sm", name);
-                field_c[i] = RwTextureRead_5d5(name, mask);
+                field_c[i] = RwTextureRead(name, mask);
                 if (!field_c[i])
-                    field_c[i] = RwTextureRead_5d5(name, 0);
+                    field_c[i] = RwTextureRead(name, 0);
             }
         }
     }
@@ -621,7 +621,7 @@ void CFxInfoList_5d5::Load(FILE* f, int version) {
     Func_4b2950(f, line, 256);
     sscanf(line, "%s %d", word, &m_num);
     *(short*)&field_8 = -1;
-    m_infos = (FxInfo_c_5d4**)gFxPool_b126fc.Func_4b12e0(m_num * 4, 4);
+    m_infos = (FxInfo_c_5d4**)g_b126fc.Func_4b12e0(m_num * 4, 4);
     for (int i = 0; i < m_num; i++) {
         int flag = 1;
         Func_4b2950(f, line, 256);
@@ -688,8 +688,8 @@ void FxInterpInfo_c_5d4::Func_5d6260(FILE* f) {
         sscanf(line, "%s %d", word, &n);
         m_numKeys = (signed char)n;
         if (c == 0)
-            m_times = (short*)gFxPool_b126fc.Func_4b12e0((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxPool_b126fc.Func_4b12e0(m_numKeys * 4, 4);
+            m_times = (short*)g_b126fc.Func_4b12e0((signed char)n * 2, 2);
+        m_values[c] = (void*)g_b126fc.Func_4b12e0(m_numKeys * 4, 4);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);
@@ -720,8 +720,8 @@ void FxInterpInfo_c_5d4::Func_5d6480(FILE* f) {
         sscanf(line, "%s %d", word, &n);
         m_numKeys = (signed char)n;
         if (c == 0)
-            m_times = (short*)gFxPool_b126fc.Func_4b12e0((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxPool_b126fc.Func_4b12e0(m_numKeys * 2, 2);
+            m_times = (short*)g_b126fc.Func_4b12e0((signed char)n * 2, 2);
+        m_values[c] = (void*)g_b126fc.Func_4b12e0(m_numKeys * 2, 2);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);
@@ -753,8 +753,8 @@ void FxInterpInfo_c_5d4::Func_5d66c0(FILE* f) {
         sscanf(line, "%s %d", word, &n);
         m_numKeys = (signed char)n;
         if (c == 0)
-            m_times = (short*)gFxPool_b126fc.Func_4b12e0((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxPool_b126fc.Func_4b12e0(m_numKeys * 2, 2);
+            m_times = (short*)g_b126fc.Func_4b12e0((signed char)n * 2, 2);
+        m_values[c] = (void*)g_b126fc.Func_4b12e0(m_numKeys * 2, 2);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);
@@ -786,8 +786,8 @@ void FxInterpInfo_c_5d4::Func_5d68e0(FILE* f) {
         sscanf(line, "%s %d", word, &n);
         m_numKeys = (signed char)n;
         if (c == 0)
-            m_times = (short*)gFxPool_b126fc.Func_4b12e0((signed char)n * 2, 2);
-        m_values[c] = (void*)gFxPool_b126fc.Func_4b12e0(m_numKeys * 2, 2);
+            m_times = (short*)g_b126fc.Func_4b12e0((signed char)n * 2, 2);
+        m_values[c] = (void*)g_b126fc.Func_4b12e0(m_numKeys * 2, 2);
         for (int k = 0; k < m_numKeys; k++) {
             Func_4b2950(f, line, 256);
             sscanf(line, "%s", word);
@@ -818,7 +818,7 @@ bool FxPrimBP_c_5d4::Func_5d6ba0(FILE* f, int version, char* textures) {
         m[6] == 0.0 && m[7] == 0.0 && m[8] == 1.0 && m[9] == 0.0 && m[10] == 0.0 && m[11] == 0.0) {
         field_8 = 0;
     } else {
-        field_8 = (short*)gFxPool_b126fc.Func_4b12e0(0x18, 2);
+        field_8 = (short*)g_b126fc.Func_4b12e0(0x18, 2);
         float* p = m;
         for (int i = 0; i < 12; i++)
             field_8[i] = (short)(int)(*p++ * 32767.0);

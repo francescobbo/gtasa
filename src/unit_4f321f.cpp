@@ -167,12 +167,12 @@ int CUnk_4f321f::Func_4f3260() {
 }
 
 struct CRadioTime_4f3 { int w[14]; };      // what 0x56f620 returns (0x38 bytes, copied to +0x18)
-CRadioTime_4f3* Func_56f620_4f3();         // 0x56f620
-int Func_4e4240_4f3(int lo, int hi);       // 0x4e4240 random in [lo, hi]
-extern int gArr_bf2138[14][5];             // 0xbf2138 per-station history tables (placeholders)
-extern int gArr_bf1f78[14][8];             // 0xbf1f78
-extern int gArr_bf16b8[14][0x28];          // 0xbf16b8
-extern int gArr_bf1370[14][0xf];           // 0xbf1370
+CRadioTime_4f3* Func_56f620();         // 0x56f620
+int RandomTrackIndex(int lo, int hi);       // 0x4e4240 random in [lo, hi]
+extern int g_bf2138[14][5];             // 0xbf2138 per-station history tables (placeholders)
+extern int g_bf1f78[14][8];             // 0xbf1f78
+extern int g_bf16b8[14][0x28];          // 0xbf16b8
+extern int g_bf1370[14][0xf];           // 0xbf1370
 extern char g_bf226b; // 0xbf226b
 extern char g_bf226a; // 0xbf226a
 extern char g_bf2269; // 0xbf2269
@@ -197,12 +197,12 @@ bool Func_4f32c0(int t) {
 void CUnk_4f321f::Func_4f33b0() {
     char* d = (char*)this;
     *(short*)d = 0;
-    *(CRadioTime_4f3*)(d + 0x18) = *Func_56f620_4f3();
+    *(CRadioTime_4f3*)(d + 0x18) = *Func_56f620();
     for (int i = 0; i < 14; i++) {
-        for (int k = 0; k < 5; k++) gArr_bf2138[i][k] = -1;
-        for (int k = 0; k < 8; k++) gArr_bf1f78[i][k] = -1;
-        for (int k = 0; k < 0x28; k++) gArr_bf16b8[i][k] = -1;
-        for (int k = 0; k < 0xf; k++) gArr_bf1370[i][k] = -1;
+        for (int k = 0; k < 5; k++) g_bf2138[i][k] = -1;
+        for (int k = 0; k < 8; k++) g_bf1f78[i][k] = -1;
+        for (int k = 0; k < 0x28; k++) g_bf16b8[i][k] = -1;
+        for (int k = 0; k < 0xf; k++) g_bf1370[i][k] = -1;
         char* s = d + 0x110 + i * 0x2c;
         *(int*)(s - 4) = -1;
         *(int*)s = -1;
@@ -215,7 +215,7 @@ void CUnk_4f321f::Func_4f33b0() {
         }
         d[8 + i] = 0;
     }
-    d[0xad] = (char)Func_4e4240_4f3(1, 0xd);
+    d[0xad] = (char)RandomTrackIndex(1, 0xd);
     d[0xae] = 0;
     d[0xac] = 2;
     for (int i = 0; i < 5; i++) {
@@ -311,33 +311,33 @@ char CUnk_4f321f::Func_4f38d0() {
     return s == -1 ? 13 : s;
 }
 
-int Func_5008c0_4f4(); // 0x5008c0 the current user-track / cutscene request (char* really)
-float GetStatValue_4f3(int stat); // 0x56f540
-extern unsigned char gClock_bfd4c7; // 0xbfd4c7
-extern unsigned char gClock_bfd4c8; // 0xbfd4c8
-extern unsigned char gClock_bfd4c9; // 0xbfd4c9
+int Func_5008c0(); // 0x5008c0 the current user-track / cutscene request (char* really)
+float GetStatValue(int stat); // 0x56f540
+extern unsigned char gClockHours; // 0xbfd4c7
+extern unsigned char gClockDay; // 0xbfd4c8
+extern unsigned char gClockMonth; // 0xbfd4c9
 extern unsigned char gDaysInMonth_93f66c[12]; // 0x93f66c
 // the radio news: a story (0x93b9e0's +0x... byte at 0xbf226a) becomes due when its stat counter rises
 // (0xb5: mode 1 for 24 h, the others mode 2 for 168 h); mode 3 once the time has passed
 // 0x4f38f0
 void CUnk_4f321f::Func_4f38f0() {
     if (g_bf226b != 3) {
-        int days = gClock_bfd4c8 - g_bf2252;
+        int days = gClockDay - g_bf2252;
         if (days < 0) {
-            char m = gClock_bfd4c9 - 1;
+            char m = gClockMonth - 1;
             if (m < 0)
                 m += 12;
             days += gDaysInMonth_93f66c[m];
         }
-        if (days * 24 - g_bf2251 + gClock_bfd4c7 >= (int)(unsigned char)g_bf2250)
+        if (days * 24 - g_bf2251 + gClockHours >= (int)(unsigned char)g_bf2250)
             g_bf226b = 3;
     }
-    if ((float)g_bf2269 < GetStatValue_4f3(0xb5)) {
-        g_bf2269 = (char)(int)GetStatValue_4f3(0xb5);
+    if ((float)g_bf2269 < GetStatValue(0xb5)) {
+        g_bf2269 = (char)(int)GetStatValue(0xb5);
         if (g_bf2269 == 1 || g_bf2269 == 2) {
             g_bf226a = g_bf2269 - 1;
-            g_bf2252 = gClock_bfd4c8;
-            g_bf2251 = gClock_bfd4c7;
+            g_bf2252 = gClockDay;
+            g_bf2251 = gClockHours;
             g_bf2250 = 0x18;
             g_bf226b = 1;
         }
@@ -347,11 +347,11 @@ void CUnk_4f321f::Func_4f38f0() {
                                     0x134, 0x136, 0x14f, 0x150, 0x151, 0x12e, 0x152, 0x153, 0x154, 0x155, 0x156};
     for (int k = 0; k < 22; k++) {
         char& c = gArr_bf2253[0x15 - k];
-        if ((float)c < GetStatValue_4f3(stats[k])) {
-            c = (char)(int)GetStatValue_4f3(stats[k]);
+        if ((float)c < GetStatValue(stats[k])) {
+            c = (char)(int)GetStatValue(stats[k]);
             if (c == 1) {
-                g_bf2252 = gClock_bfd4c8;
-                g_bf2251 = gClock_bfd4c7;
+                g_bf2252 = gClockDay;
+                g_bf2251 = gClockHours;
                 g_bf2250 = (char)0xa8;
                 g_bf226b = 2;
                 g_bf226a = (char)k;
@@ -369,7 +369,7 @@ char CUnk_4f321f::Func_4f4300() {
     char list[0x1f];
     memset(list, -1, sizeof(list));
     char n = 0;
-#define ST(s) GetStatValue_4f3(s)
+#define ST(s) GetStatValue(s)
     if (ST(0x136) != 0.0f && ST(0x137) == 0.0f) {
         list[0] = 0xe;
         n = 1;
@@ -441,11 +441,11 @@ char CUnk_4f321f::Func_4f4300() {
     char pick;
     bool dup;
     do {
-        pick = list[Func_4e4240_4f3(0, cnt - 1)];
+        pick = list[RandomTrackIndex(0, cnt - 1)];
         dup = false;
         if (tries++ < gIdentCounts_9392e0[cnt])
             for (char k = 0; k < cnt - 1; k++)
-                if (pick == ((char*)gArr_bf2138[0xb])[k]) {
+                if (pick == ((char*)g_bf2138[0xb])[k]) {
                     dup = true;
                     break;
                 }
@@ -463,7 +463,7 @@ int CUnk_4f321f::Func_4f4a60(int station) {
     char st = (char)station;
     int tries = 0;
     for (;;) {
-        int id = Func_4e4240_4f3(g_938e58, g_938e5c);
+        int id = RandomTrackIndex(g_938e58, g_938e5c);
         bool found = false;
         int i;
         for (i = 0; i < 0x17; i++)
@@ -473,7 +473,7 @@ int CUnk_4f321f::Func_4f4a60(int station) {
             }
         if (!found && tries++ < 0x28) {
             for (i = 0; i < 0x28; i++)
-                if (id == gArr_bf16b8[st][i]) {
+                if (id == g_bf16b8[st][i]) {
                     found = true;
                     break;
                 }
@@ -499,8 +499,8 @@ int CUnk_4f321f::Func_4f4970(char station) {
         return r;
     bool dup;
     do {
-        r = Func_4e4240_4f3(gMusicRanges_939280[st][0], gMusicRanges_939280[st][1]);
-        if (station == 6 && r == 0x44c && GetStatValue_4f3(0x152) == 0.0f)
+        r = RandomTrackIndex(gMusicRanges_939280[st][0], gMusicRanges_939280[st][1]);
+        if (station == 6 && r == 0x44c && GetStatValue(0x152) == 0.0f)
             continue; // re-picked without counting (as the original)
         int n = tries++;
         dup = false;
@@ -508,7 +508,7 @@ int CUnk_4f321f::Func_4f4970(char station) {
         if (n < span) {
             int lim = span - 1 < 9 ? span - 1 : 8;
             for (int k = 0; k < lim; k++)
-                if (r == gArr_bf1f78[st][k]) {
+                if (r == g_bf1f78[st][k]) {
                     dup = true;
                     break;
                 }
@@ -530,7 +530,7 @@ int CUnk_4f321f::Func_4f4c00(char station, int* table) {
     if (lo == 0x782)
         return -1;
     int count = table[st * 2 + 1] - lo + 1;
-    int start = Func_4e4240_4f3(0, table[st * 2 + 1] - lo);
+    int start = RandomTrackIndex(0, table[st * 2 + 1] - lo);
     for (int i = 0; i < count; i++, seen++) {
         bad = 0;
         r = (i + start) % count + table[st * 2];
@@ -538,7 +538,7 @@ int CUnk_4f321f::Func_4f4c00(char station, int* table) {
             int span = gSpecialRanges_938f80[st][1] - gSpecialRanges_938f80[st][0] - 1;
             int lim = span < 0x10 ? span : 0xf;
             for (int k = 0; k < lim; k++)
-                if (r == gArr_bf1370[st][k]) {
+                if (r == g_bf1370[st][k]) {
                     bad = 1;
                     break;
                 }
@@ -555,7 +555,7 @@ int CUnk_4f321f::Func_4f4c00(char station, int* table) {
 void CUnk_4f321f::Func_4f4d00(char station, char id) {
     if (id < 0)
         return;
-    char* h = (char*)gArr_bf2138[station];
+    char* h = (char*)g_bf2138[station];
     if (h[0] == id)
         return;
     for (int i = 0x13; i > 0; i--)
@@ -566,7 +566,7 @@ void CUnk_4f321f::Func_4f4d00(char station, char id) {
 
 // 0x4f4d60
 void CUnk_4f321f::Func_4f4d60(char station, int track) {
-    int* h = gArr_bf1f78[station];
+    int* h = g_bf1f78[station];
     if (h[0] == track)
         return;
     for (int i = 7; i > 0; i--)
@@ -576,7 +576,7 @@ void CUnk_4f321f::Func_4f4d60(char station, int track) {
 
 // 0x4f4df0
 void CUnk_4f321f::Func_4f4df0(char station, int track) {
-    int* h = gArr_bf16b8[station];
+    int* h = g_bf16b8[station];
     if (h[0] == track)
         return;
     for (int i = 0x27; i > 0; i--)
@@ -587,7 +587,7 @@ void CUnk_4f321f::Func_4f4df0(char station, int track) {
 
 // 0x4f4e40
 void CUnk_4f321f::Func_4f4e40(char station, int track) {
-    int* h = gArr_bf1370[station];
+    int* h = g_bf1370[station];
     if (h[0] == track)
         return;
     for (int i = 0xe; i > 0; i--)
@@ -599,7 +599,7 @@ void CUnk_4f321f::Func_4f4e40(char station, int track) {
 // is a retune request pending (its state +0x1b 0, 2 or 3)?
 // 0x4f4ea0
 bool Func_4f4ea0() {
-    char* r = (char*)Func_5008c0_4f4();
+    char* r = (char*)Func_5008c0();
     if (r) {
         char st = r[0x1b];
         if (st == 0 || st == 3 || st == 2)
@@ -619,14 +619,14 @@ struct CAudioEngine_4f6 {                        // 0x93c998
     int Func_513470(int i);                      // 0x513470 (0x4f7980 on +0x2a0)
     void* Func_513480(int i);                    // 0x513480 (0x4f7e70 on +0x2a0)
 };
-extern CAudioEngine_4f6 gAudioEngine_4f6;        // 0x93c998
-extern char gPaused_c0fd3a; // 0xc0fd3a
-extern char gPaused_c0fd39; // 0xc0fd39
-extern int gTime_c0fd78;                         // 0xc0fd78
+extern CAudioEngine_4f6 gAudio;        // 0x93c998
+extern char g_c0fd3a; // 0xc0fd3a
+extern char g_c0fd39; // 0xc0fd39
+extern int gTime2;                         // 0xc0fd78
 extern char g_abaa48;                       // 0xabaa48
-extern unsigned char gClock_bfd4c7; // 0xbfd4c7 hour?
-extern unsigned char gClock_bfd4c8; // 0xbfd4c8 day?
-extern unsigned char gClock_bfd4c9; // 0xbfd4c9 month?
+extern unsigned char gClockHours; // 0xbfd4c7 hour?
+extern unsigned char gClockDay; // 0xbfd4c8 day?
+extern unsigned char gClockMonth; // 0xbfd4c9 month?
 extern unsigned char gDaysInMonth_93f66c[12]; // 0x93f66c
 extern unsigned gTimeInMs_4f6;             // 0xc0fd74
 extern int gArr_93b020[];   // 0x93b020 (indexed by +0xf7, for station 11)
@@ -649,11 +649,11 @@ void CUnk_4f321f::Func_4f4ec0(char* req, char force) {
             }
             char* s = d + d[0xe9] * 0x2c;
             *(unsigned*)(s + 0x110) = gTimeInMs_4f6;
-            s[0x127] = gClock_bfd4c8;
-            s[0x128] = gClock_bfd4c7;
+            s[0x127] = gClockDay;
+            s[0x128] = gClockHours;
             char e9 = d[0xe9];
             if (*(int*)(d + e9 * 0x2c + 0x10c) >= 0 && e9 != 0 && e9 != 0xd)
-                *(int*)(d + e9 * 4 + 0x18) += gTime_c0fd78 - *(int*)(d + e9 * 0x2c + 0x10c);
+                *(int*)(d + e9 * 4 + 0x18) += gTime2 - *(int*)(d + e9 * 0x2c + 0x10c);
             if (d[0xe9] == 0xd) {
                 *(int*)(d + 0x33c) = 0;
             } else {
@@ -710,12 +710,12 @@ void CUnk_4f321f::Func_4f4ec0(char* req, char force) {
                 }
             }
         }
-        if ((!gPaused_c0fd3a && !gPaused_c0fd39) || force)
+        if ((!g_c0fd3a && !g_c0fd39) || force)
             *(int*)(d + 0x68) = 3;
     }
     d[0] = 0;
     d[3] = 0;
-    if ((gPaused_c0fd3a || gPaused_c0fd39) && !force) {
+    if ((g_c0fd3a || g_c0fd39) && !force) {
         *(int*)(d + 0x78) = -1;
         *(int*)(d + 0x5c) = 0;
     }
@@ -732,19 +732,19 @@ void CUnk_4f321f::Func_4f4ec0(char* req, char force) {
     *(int*)(d + 0x7c) = -1;
     d[1] = 0;
     d[6] = 0;
-    gAudioEngine_4f6.Func_512f80(0x23, 0.0f, 1.0f);
+    gAudio.Func_512f80(0x23, 0.0f, 1.0f);
     if (d[0xe9] == -1)
         d[0xe9] = 0xd;
     req[0x1a] = d[0xe9];
     req[6] = d[0xea];
     if (*(int*)(d + 0x68) != 7 || d[0] || *(int*)(d + 0x6c) || *(int*)(d + 0x70)) {
         *(unsigned*)(d + 0x58) = gTimeInMs_4f6;
-        d[0x16] = gClock_bfd4c8;
-        d[0x17] = gClock_bfd4c7;
+        d[0x16] = gClockDay;
+        d[0x17] = gClockHours;
         *(int*)(d + 0x74) = d[0xe9];
     }
     if (d[0xe9] == 0)
-        d[0xe9] = (char)Func_4e4240_4f3(1, 0xd);
+        d[0xe9] = (char)RandomTrackIndex(1, 0xd);
 }
 
 // Sets +0x4; in state 2 copies +0xea/+0xec to +0xae/+0xb0 and passes them (or 0) to 0xbd6f60.
@@ -766,42 +766,42 @@ void CClass_93b9e0::Func_4f5470(char v) {
 // the stream channel's volume: full while playing; while paused only when +3 asks (+5 records the
 // pause); a radio with no retune request pending and no front-end hold (0x513420) stops
 struct CText_4f5 { char* Get(const char* key); }; // 0x6cda20
-extern CText_4f5 gText_4f5;                        // 0x949960
+extern CText_4f5 gText;                        // 0x949960
 // 0x4f54d0
 char* CUnk_4f321f::Func_4f54d0(char station) {
     char key[8];
     if (station <= 0)
         return 0;
     Func_4f3860(station, key);
-    return gText_4f5.Get(key);
+    return gText.Get(key);
 }
 
 struct CRGBA_4f5 { unsigned char r, g, b, a; CRGBA_4f5* Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
 struct CHudColours_4f5 { CRGBA_4f5* Get(CRGBA_4f5* out, unsigned char i); }; // 0x59c7a0
-extern CHudColours_4f5 gHudColours_4f5;            // 0xc3633c
-void FontSetStyle_4f5(unsigned char a);            // 0x736d30
-void FontSetBackground_4f5(unsigned char a);       // 0x736ee0
-void FontSetBackgroundOnly_4f5(unsigned char a, unsigned char b); // 0x736e90
-void FontSetScale_4f5(float x, float y);           // 0x736c00
-void FontSetCentre_4f5(unsigned char a);           // 0x736e80
-void FontSetRightJustify_4f5(unsigned char a);     // 0x736ef0
-void FontSetWrapX_4f5(float a);                    // 0x736d90
-void FontSetEdge_4f5(unsigned char a);             // 0x736e60
-void FontSetDropColour_4f5(CRGBA_4f5 c);           // 0x736db0
-void FontSetColour_4f5(CRGBA_4f5 c);               // 0x736ca0
-void FontPrint_4f5(float x, float y, const char* s); // 0x738180
-void FontRender_4f5();                             // 0x737b80
-void* FindPlayerVehicle_4f5(int player, bool b);  // 0x560da0
-extern char g_bfc485_4f5;                          // 0xbfc485
-extern int gScreenWidth_ca3db0; // 0xca3db0
-extern int gScreenHeight_ca3db4; // 0xca3db4
+extern CHudColours_4f5 gHudColours;            // 0xc3633c
+void Font_736d30(unsigned char a);            // 0x736d30
+void FontSetBackground(unsigned char a);       // 0x736ee0
+void Font_736e90(unsigned char a, unsigned char b); // 0x736e90
+void FontSetScale(float x, float y);           // 0x736c00
+void Font_736e80(unsigned char a);           // 0x736e80
+void Font_736ef0(unsigned char a);     // 0x736ef0
+void Font_736d90(float a);                    // 0x736d90
+void Font_736e60(unsigned char a);             // 0x736e60
+void Font_736db0(CRGBA_4f5 c);           // 0x736db0
+void FontSetColor(CRGBA_4f5 c);               // 0x736ca0
+void PrintString(float x, float y, const char* s); // 0x738180
+void FontRender();                             // 0x737b80
+void* FindPlayerVehicle_560da0(int player, bool b);  // 0x560da0
+extern char g_bfc485;                          // 0xbfc485
+extern int gScreenW; // 0xca3db0
+extern int gScreenH; // 0xca3db4
 // the station name while retuning (for 2.5 s after the radio starts), centred at the top
 // 0x4f5510
 void CUnk_4f321f::Func_4f5510() {
     char* d = (char*)this;
-    if (gPaused_c0fd3a || gPaused_c0fd39 || g_bfc485_4f5)
+    if (g_c0fd3a || g_c0fd39 || g_bfc485)
         return;
-    if (!FindPlayerVehicle_4f5(-1, false) || g_abaa48 == 1)
+    if (!FindPlayerVehicle_560da0(-1, false) || g_abaa48 == 1)
         return;
     if (d[1] && Func_4f4ea0()) {
         *(unsigned*)(d + 0x54) = gTimeInMs_4f6 + 0x9c4;
@@ -817,23 +817,23 @@ void CUnk_4f321f::Func_4f5510() {
     else if (st >= 0xe)
         st -= 0xd;
     char* name = Func_4f54d0((char)st);
-    FontSetStyle_4f5(2);
-    FontSetBackground_4f5(0);
-    FontSetBackgroundOnly_4f5(0, 0);
-    FontSetScale_4f5((float)(gScreenWidth_ca3db0 / 640.0 * 0.4), (float)(gScreenHeight_ca3db4 / 448.0 * 0.6));
-    FontSetCentre_4f5(1);
-    FontSetRightJustify_4f5(0);
-    FontSetWrapX_4f5(0.0f);
-    FontSetEdge_4f5(1);
+    Font_736d30(2);
+    FontSetBackground(0);
+    Font_736e90(0, 0);
+    FontSetScale((float)(gScreenW / 640.0 * 0.4), (float)(gScreenH / 448.0 * 0.6));
+    Font_736e80(1);
+    Font_736ef0(0);
+    Font_736d90(0.0f);
+    Font_736e60(1);
     CRGBA_4f5 c;
-    FontSetDropColour_4f5(*c.Set(0, 0, 0, 0xff));
+    Font_736db0(*c.Set(0, 0, 0, 0xff));
     CRGBA_4f5 h;
     if (!*(int*)(d + 0x6c) && !*(int*)(d + 0x70))
-        FontSetColour_4f5(*gHudColours_4f5.Get(&h, 6));
+        FontSetColor(*gHudColours.Get(&h, 6));
     else
-        FontSetColour_4f5(*gHudColours_4f5.Get(&h, 8));
-    FontPrint_4f5((float)(gScreenWidth_ca3db0 / 2), (float)(gScreenHeight_ca3db4 / 448.0 * 33.0), name);
-    FontRender_4f5();
+        FontSetColor(*gHudColours.Get(&h, 8));
+    PrintString((float)(gScreenW / 2), (float)(gScreenH / 448.0 * 33.0), name);
+    FontRender();
 }
 
 struct CAEHardwareVol_4f5 {                         // 0xbd6f60
@@ -842,8 +842,8 @@ struct CAEHardwareVol_4f5 {                         // 0xbd6f60
     void Func_4e2c50(short bank, unsigned short i, float v, int a3); // 0x4e2c50
 };
 extern CAEHardwareVol_4f5 gAEHardwareVol_4f5;       // 0xbd6f60
-bool Func_57a8e0_4f5();                             // 0x57a8e0
-void Func_4e2400_4f5(CVector* out, void* entity);   // 0x4e2400
+bool Func_57a8e0();                             // 0x57a8e0
+void Func_4e2400(CVector* out, void* entity);   // 0x4e2400
 struct CVecMag_4f5 { float Magnitude(); };          // 0x408600
 extern char g_bf0a12;                               // 0xbf0a12
 // the radio volume: ducked (by the hardware's two volumes, in dB) while 0xbf0a12 or a nearby script
@@ -852,23 +852,23 @@ extern char g_bf0a12;                               // 0xbf0a12
 void CUnk_4f321f::Func_4f56e0() {
     char* d = (char*)this;
     float vol = -4.0f;
-    if (!((gPaused_c0fd3a || gPaused_c0fd39) && d[3])) {
-        if (Func_57a8e0_4f5())
+    if (!((g_c0fd3a || g_c0fd39) && d[3])) {
+        if (Func_57a8e0())
             vol = -100.0f;
-        else if (g_bfc485_4f5)
+        else if (g_bfc485)
             vol = -16.0f;
         else if (gAEHardwareVol_4f5.Func_4e3ad0() > 0.0f && gAEHardwareVol_4f5.Func_4e3ae0() > 0.0f) {
             bool duck = g_bf0a12 != 0;
             for (int i = 0; !duck && i < 2; i++) {
-                if (gAudioEngine_4f6.Func_513460(i) || gAudioEngine_4f6.Func_513470(i) == 0xffff)
+                if (gAudio.Func_513460(i) || gAudio.Func_513470(i) == 0xffff)
                     continue;
-                void* e = gAudioEngine_4f6.Func_513480(i);
+                void* e = gAudio.Func_513480(i);
                 if (!e) {
                     duck = true;
                     break;
                 }
                 CVector p;
-                Func_4e2400_4f5(&p, e);
+                Func_4e2400(&p, e);
                 if (((CVecMag_4f5*)&p)->Magnitude() <= 15.0)
                     duck = true;
             }
@@ -892,7 +892,7 @@ void CUnk_4f321f::Func_4f56e0() {
                 vol = (float)(*f80 - 4.0);
             }
         }
-        if (gAudioEngine_4f6.Func_513420())
+        if (gAudio.Func_513420())
             vol = (float)(vol - 20.0);
     }
     if (d[4]) {
@@ -914,7 +914,7 @@ char CUnk_4f321f::Func_4f5930(char station) {
     int st = station;
     int tries = 0;
     for (;;) {
-        char pick = (char)Func_4e4240_4f3(0, gIdentCounts_9392e0[st] - 1);
+        char pick = (char)RandomTrackIndex(0, gIdentCounts_9392e0[st] - 1);
         int n = tries++;
         bool dup = false;
         if (n < gIdentCounts_9392e0[st]) {
@@ -924,7 +924,7 @@ char CUnk_4f321f::Func_4f5930(char station) {
                     lim = 0x14;
                 if (k >= lim)
                     break;
-                if (pick == ((char*)gArr_bf2138[st])[k]) {
+                if (pick == ((char*)g_bf2138[st])[k]) {
                     dup = true;
                     break;
                 }
@@ -945,10 +945,10 @@ extern int gTable_939220[]; // 0x939220
 extern int gTable_9390a0[]; // 0x9390a0
 extern int gTable_939040[]; // 0x939040
 extern int gTable_938f80[];                // 0x938f80
-extern unsigned gCurrArea_4f5;             // 0xbffbe4
-bool Func_4449a0_4f5();                    // 0x4449a0
+extern unsigned gCurrArea;             // 0xbffbe4
+bool IsPlayerInSpecialArea();                    // 0x4449a0
 bool Func_75cbf0_4f5(int weather, int a);  // 0x75cbf0
-bool Func_4e42c0_4f5(float p);             // 0x4e42c0
+bool RandomBool(float p);             // 0x4e42c0
 // the news story, the station's mission / weather / time-of-day specials, else a random advert
 // 0x4f59f0
 int CUnk_4f321f::Func_4f59f0(char station) {
@@ -972,7 +972,7 @@ int CUnk_4f321f::Func_4f59f0(char station) {
             r = -1;
         else if (r >= 0)
             for (int i = 0; i < 0xf; i++)
-                if (r == gArr_bf1370[st][i]) {
+                if (r == g_bf1370[st][i]) {
                     r = -1;
                     break;
                 }
@@ -980,19 +980,19 @@ int CUnk_4f321f::Func_4f59f0(char station) {
     if (tried && r != -1)
         return r;
     if (station == 0)
-        return Func_4f4c00(0, Func_4449a0_4f5() ? gTable_939100 : gTable_938f80);
-    unsigned char hour = gClock_bfd4c7;
-    if (!Func_4e42c0_4f5(0.6f) || gCurrArea_4f5 != 0)
+        return Func_4f4c00(0, IsPlayerInSpecialArea() ? gTable_939100 : gTable_938f80);
+    unsigned char hour = gClockHours;
+    if (!RandomBool(0.6f) || gCurrArea != 0)
         return r;
     int* t = 0;
     if (Func_75cbf0_4f5(0x10, 3) || Func_75cbf0_4f5(8, 3)) {
-        if (Func_4e42c0_4f5(0.5f))
+        if (RandomBool(0.5f))
             t = gTable_939160;
     } else if ((!Func_75cbf0_4f5(0, 3) && !Func_75cbf0_4f5(2, 3) && !Func_75cbf0_4f5(0xd, 3) && !Func_75cbf0_4f5(6, 3)
                 && !Func_75cbf0_4f5(0xb, 3) && !Func_75cbf0_4f5(0x11, 3)) || hour < 8 || hour > 5) {
-        if (Func_75cbf0_4f5(9, 3) && Func_4e42c0_4f5(0.5f))
+        if (Func_75cbf0_4f5(9, 3) && RandomBool(0.5f))
             t = gTable_939220;
-    } else if (Func_4e42c0_4f5(0.5f))
+    } else if (RandomBool(0.5f))
         t = gTable_9391c0;
     if (t) {
         r = Func_4f4c00(station, t);
@@ -1000,15 +1000,15 @@ int CUnk_4f321f::Func_4f59f0(char station) {
             return r;
     }
     if ((unsigned char)(hour - 6) < 3) {
-        if (!Func_4e42c0_4f5(0.3f))
+        if (!RandomBool(0.3f))
             return Func_4f4c00(station, gTable_938f80);
         t = gTable_9390a0;
     } else if ((unsigned char)(hour - 0x12) < 3) {
-        if (!Func_4e42c0_4f5(0.3f))
+        if (!RandomBool(0.3f))
             return Func_4f4c00(station, gTable_938f80);
         t = gTable_939040;
     } else {
-        if ((hour < 0x16 && hour > 2) || !Func_4e42c0_4f5(0.3f))
+        if ((hour < 0x16 && hour > 2) || !RandomBool(0.3f))
             return Func_4f4c00(station, gTable_938f80);
         t = gTable_939100;
     }
@@ -1060,7 +1060,7 @@ bool CUnk_4f321f::Func_4f5da0(char station, char* n, char kind, int* list) {
         if (station == 0xc)
             return false;
         sets[*n] = Func_4f5930(station);
-        list[*n] = Func_4e4240_4f3(gDjRanges_9398e0[sets[*n] + base][0], gDjRanges_9398e0[sets[*n] + base][1]);
+        list[*n] = RandomTrackIndex(gDjRanges_9398e0[sets[*n] + base][0], gDjRanges_9398e0[sets[*n] + base][1]);
         kinds[*n] = 3;
         ++*n;
         sets[*n] = sets[*n - 1];
@@ -1068,7 +1068,7 @@ bool CUnk_4f321f::Func_4f5da0(char station, char* n, char kind, int* list) {
         kinds[*n] = 4;
         ++*n;
         sets[*n] = sets[*n - 1];
-        list[*n] = Func_4e4240_4f3(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
+        list[*n] = RandomTrackIndex(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
         kinds[*n] = 5;
         ++*n;
         return true;
@@ -1085,14 +1085,14 @@ bool CUnk_4f321f::Func_4f5da0(char station, char* n, char kind, int* list) {
         kinds[*n] = 4;
         ++*n;
         sets[*n] = sets[*n - 1];
-        list[*n] = Func_4e4240_4f3(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
+        list[*n] = RandomTrackIndex(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
         if (Func_4f32c0(list[*n])) {
             for (int t = 4;; t++) {
                 if (t > 10) {
                     list[*n] = -1;
                     break;
                 }
-                list[*n] = Func_4e4240_4f3(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
+                list[*n] = RandomTrackIndex(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
                 if (!Func_4f32c0(list[*n]))
                     break;
             }
@@ -1105,7 +1105,7 @@ bool CUnk_4f321f::Func_4f5da0(char station, char* n, char kind, int* list) {
         if (station == 0xc)
             return false;
         sets[*n] = Func_4f5930(station);
-        list[*n] = Func_4e4240_4f3(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
+        list[*n] = RandomTrackIndex(gOutroRanges_93a480[sets[*n] + base][0], gOutroRanges_93a480[sets[*n] + base][1]);
         kinds[*n] = 5;
         ++*n;
         return true;
@@ -1113,7 +1113,7 @@ bool CUnk_4f321f::Func_4f5da0(char station, char* n, char kind, int* list) {
     return true;
 }
 
-extern char g_c339e4_4f6;                   // 0xc339e4 (user tracks: shuffle off?)
+extern char g_c339e4;                   // 0xc339e4 (user tracks: shuffle off?)
 // the queue advances when the hardware starts the second track: the next tracks are picked (music,
 // then DJ / advert / ident by the station's rules); user-track mode changes restart the queue
 // 0x4f60e0
@@ -1159,7 +1159,7 @@ void CUnk_4f321f::Func_4f60e0() {
     if (list[1] == -1) {
         char st = d[0xe9];
         if (st == 0xc) {
-            if (!g_c339e4_4f6 && Func_4e42c0_4f5(0.33f)) {
+            if (!g_c339e4 && RandomBool(0.33f)) {
                 list[n] = Func_4f4a60(0xc);
                 ((char*)list)[n + 0x2c] = 1;
                 n++;
@@ -1180,12 +1180,12 @@ void CUnk_4f321f::Func_4f60e0() {
                     kind = 2;
                     who = 0;
                 } else {
-                    if (d[st + 8] < 2 && Func_4e42c0_4f5(0.5f)) {
-                        if (Func_4e42c0_4f5(0.5f))
+                    if (d[st + 8] < 2 && RandomBool(0.5f)) {
+                        if (RandomBool(0.5f))
                             Func_4f5da0(d[0xe9], &n, 0, list);
                         kind = 3;
                     } else {
-                        if (Func_4e42c0_4f5(0.5f))
+                        if (RandomBool(0.5f))
                             Func_4f5da0(d[0xe9], &n, 0, list);
                         if (Func_4f5da0(d[0xe9], &n, 2, list))
                             goto queued;
@@ -1206,11 +1206,11 @@ queued:
 void CUnk_4f321f::Func_4f5cc0() {
     char* d = (char*)this;
     float v;
-    if (!gPaused_c0fd3a && !gPaused_c0fd39) {
-        char* r = (char*)Func_5008c0_4f4();
-        if ((!r || (r[0x1b] != 0 && r[0x1b] != 3 && r[0x1b] != 2)) && !gAudioEngine_4f6.Func_513420()) {
+    if (!g_c0fd3a && !g_c0fd39) {
+        char* r = (char*)Func_5008c0();
+        if ((!r || (r[0x1b] != 0 && r[0x1b] != 3 && r[0x1b] != 2)) && !gAudio.Func_513420()) {
             Func_4f4ec0(0, 0);
-            gAudioEngine_4f6.Func_512f80(0x23, 0.0f, 1.0f);
+            gAudio.Func_512f80(0x23, 0.0f, 1.0f);
             d[5] = 0;
             return;
         }
@@ -1241,14 +1241,14 @@ bool CUnk_4f321f::Func_4f6470(char station, int a) {
     char n = 0;
     int cum = 0;
     if (hour >= 0 && b[0x127] >= 0) {
-        int days = gClock_bfd4c8 - b[0x127];
+        int days = gClockDay - b[0x127];
         if (days < 0) {
-            char m = gClock_bfd4c9 - 1;
+            char m = gClockMonth - 1;
             if (m < 0)
-                m = gClock_bfd4c9 + 11;
+                m = gClockMonth + 11;
             days += gDaysInMonth_93f66c[m];
         }
-        if (days * 24 - hour + gClock_bfd4c7 > 5)
+        if (days * 24 - hour + gClockHours > 5)
             return false;
     }
     int elapsed = gTimeInMs_4f6 - *(int*)(b + 0x110);
@@ -1307,7 +1307,7 @@ bool CUnk_4f321f::Func_4f6470(char station, int a) {
                 Func_4f5da0(0, &n, 2, list);
                 return true;
             }
-            if (Func_4e42c0_4f5(0.5f))
+            if (RandomBool(0.5f))
                 Func_4f5da0(station, &n, 0, list);
             if (!Func_4f5da0(station, &n, 2, list))
                 Func_4f5da0(station, &n, 1, list);
@@ -1355,7 +1355,7 @@ bool CUnk_4f321f::Func_4f6470(char station, int a) {
         if (*(int*)(d + 0x328) != -1 && d[0x334] == 7)
             gUserTracks_4f5.Func_4ff7c0(*(int*)(d + 0x328));
         Func_4f5da0(0xc, &n, 4, list);
-        if (g_c339e4_4f6 || !Func_4e42c0_4f5(0.33f))
+        if (g_c339e4 || !RandomBool(0.33f))
             goto done;
         kindNext = 1;
     } else {
@@ -1363,14 +1363,14 @@ bool CUnk_4f321f::Func_4f6470(char station, int a) {
         Func_4f4d00(station, d[0xba + n]);
         if (station == 0)
             kindNext = 2;
-        else if (!Func_4e42c0_4f5(0.5f)) {
-            if (Func_4e42c0_4f5(0.5f))
+        else if (!RandomBool(0.5f)) {
+            if (RandomBool(0.5f))
                 Func_4f5da0(station, &n, 0, list);
             if (Func_4f5da0(station, &n, 2, list))
                 goto done;
             kindNext = 1;
         } else {
-            if (Func_4e42c0_4f5(0.5f))
+            if (RandomBool(0.5f))
                 Func_4f5da0(station, &n, 0, list);
             kindNext = 3;
         }
@@ -1392,13 +1392,13 @@ void CUnk_4f321f::Func_4f6a00(char station) {
         d[0xb4 + i] = 6;
         d[0xbb + i] = (char)0xff;
     }
-    if (!Func_4e42c0_4f5(0.95f)) {
+    if (!RandomBool(0.95f)) {
         if (station == 0) {
             Func_4f5da0(0, &n, 2, list);
             Func_4f5da0(station, &n, 3, list);
             return;
         }
-        if (Func_4e42c0_4f5(0.5f))
+        if (RandomBool(0.5f))
             Func_4f5da0(station, &n, 0, list);
         if (!Func_4f5da0(station, &n, 2, list))
             Func_4f5da0(station, &n, 1, list);
@@ -1410,23 +1410,23 @@ void CUnk_4f321f::Func_4f6a00(char station) {
         if (station == 0xc) {
             Func_4f5da0(0xc, &n, 4, list);
             Func_4f5da0(0xc, &n, 4, list);
-            if (!g_c339e4_4f6 && Func_4e42c0_4f5(0.33f))
+            if (!g_c339e4 && RandomBool(0.33f))
                 Func_4f5da0(0xc, &n, 1, list);
             return;
         }
-        if (Func_4e42c0_4f5(0.9f)) {
+        if (RandomBool(0.9f)) {
             Func_4f5da0(station, &n, 4, list);
             return;
         }
-        if (!Func_4e42c0_4f5(0.5f)) {
+        if (!RandomBool(0.5f)) {
             Func_4f5da0(station, &n, 5, list);
             Func_4f4d00(station, d[0xba + n]);
             if (station == 0) {
                 Func_4f5da0(0, &n, 2, list);
                 return;
             }
-            if (!Func_4e42c0_4f5(0.5f)) {
-                if (Func_4e42c0_4f5(0.5f))
+            if (!RandomBool(0.5f)) {
+                if (RandomBool(0.5f))
                     Func_4f5da0(station, &n, 0, list);
                 if (Func_4f5da0(station, &n, 2, list))
                     return;
@@ -1434,7 +1434,7 @@ void CUnk_4f321f::Func_4f6a00(char station) {
                 return;
             }
         }
-        if (Func_4e42c0_4f5(0.5f))
+        if (RandomBool(0.5f))
             Func_4f5da0(station, &n, 0, list);
     }
     Func_4f5da0(station, &n, 3, list);
@@ -1445,19 +1445,19 @@ void CUnk_4f321f::Func_4f6c60(char station, char a1, float a2, int a3) {
     char* d = (char*)this;
     if (station >= 0xe)
         station = 0xd;
-    if (gPaused_c0fd3a || gPaused_c0fd39) {
+    if (g_c0fd3a || g_c0fd39) {
         d[3] = 1;
         if ((*(int*)(d + 0x68) != 7 || d[0] || *(int*)(d + 0x6c) || *(int*)(d + 0x70)) && station == d[0xe9]) {
-            *(int*)(d + 0x10c + station * 0x2c) = gTime_c0fd78;
+            *(int*)(d + 0x10c + station * 0x2c) = gTime2;
             return;
         }
     }
-    if (station != 0xd && gAudioEngine_4f6.Func_5133a0()) {
-        if (!gPaused_c0fd3a && !gPaused_c0fd39 && gAudioEngine_4f6.Func_513410()) {
-            gAudioEngine_4f6.Func_512f80(0x23, 0.0f, 1.0f);
+    if (station != 0xd && gAudio.Func_5133a0()) {
+        if (!g_c0fd3a && !g_c0fd39 && gAudio.Func_513410()) {
+            gAudio.Func_512f80(0x23, 0.0f, 1.0f);
             return;
         }
-        gAudioEngine_4f6.Func_5133b0(0);
+        gAudio.Func_5133b0(0);
     }
     *(float*)(d + 0xb0) = a2;
     d[0xad] = station;
@@ -1470,7 +1470,7 @@ void CUnk_4f321f::Func_4f6c60(char station, char a1, float a2, int a3) {
         }
     } else if (*(int*)(d + 0x110 + station * 0x2c) < 0 || !Func_4f6470(station, a3)) {
         Func_4f6a00(d[0xad]);
-        *(int*)(d + 0xa4) = Func_4e4240_4f3(0, 300000);
+        *(int*)(d + 0xa4) = RandomTrackIndex(0, 300000);
     }
     int st = *(int*)(d + 0x68);
     d[0] = 1;
@@ -1495,15 +1495,15 @@ void CUnk_4f321f::Func_4f6df0(char* req) {
     int last = *(int*)(d + 0x74);
     if (d[7] && last >= 0 && last != req[0x1a] && last != 0xd && last != 0 &&
         gTimeInMs_4f6 <= *(unsigned*)(d + 0x58) + 60000 && d[0x17] >= 0 && d[0x16] >= 0) {
-        int days = gClock_bfd4c8 - d[0x16];
+        int days = gClockDay - d[0x16];
         if (days < 0) {
-            char m = gClock_bfd4c9 - 1;
+            char m = gClockMonth - 1;
             if (m < 0)
-                m = gClock_bfd4c9 + 11;
+                m = gClockMonth + 11;
             days += gDaysInMonth_93f66c[m];
         }
-        if (days * 24 - d[0x17] + gClock_bfd4c7 < 6) {
-            gAudioEngine_4f6.Func_512f80(0x22, 0.0f, 1.0f);
+        if (days * 24 - d[0x17] + gClockHours < 6) {
+            gAudio.Func_512f80(0x22, 0.0f, 1.0f);
             Func_4f6c60(d[0x74], req[6], *(float*)(req + 8), 0);
             return;
         }
@@ -1514,7 +1514,7 @@ void CUnk_4f321f::Func_4f6df0(char* req) {
 struct CUserTracks_4f7 { int Func_4ff700(); };  // 0x4ff700 the next user track
 extern CUserTracks_4f7 gUserTracks_4f7;         // 0xbfaf34
 char Func_4ff7b0();                             // 0x4ff7b0
-char* GetPad_4f7(int i);                        // 0x550530
+char* GetPad(int i);                        // 0x550530
 extern int g_93bd4c;                            // 0x93bd4c (the stream state of the last call)
 // plays the station track at `kind` (0..2 by Func_4f4d60/4df0/4e40, 3..5 / 7 by Func_4f4d00)
 static void PlayedKind_4f7(CUnk_4f321f* r, char kind, int track, char extra) {
@@ -1532,7 +1532,7 @@ struct CPad_4f6 { // radio next / previous pressed
     bool Func_550fe0(); // 0x550fe0
     bool Func_551010(); // 0x551010
 };
-char Func_513300_4f6();          // 0x513300 (the radio front end's state, 0x4e6730)
+char Func_513300();          // 0x513300 (the radio front end's state, 0x4e6730)
 extern unsigned short gUserTrackCount_bfaf4e; // 0xbfaf4e (user tracks found; placeholder)
 extern float g_bfc56c;            // 0xbfc56c
 // the station-change input: a scripted station (+0x7c) or the pad's next / previous buttons step
@@ -1547,20 +1547,20 @@ void CUnk_4f321f::Func_4f6f30() {
     d[6] = 0;
     if (st == 0 || st == 1 || st == 2 || d[0] || *(int*)(d + 0x6c) || *(int*)(d + 0x70) || d[0xe9] == 0xd) {
         char* r;
-        if (!Func_513300_4f6() && (r = (char*)Func_5008c0_4f4()) != 0 && (r[0x1b] == 0 || r[0x1b] == 3 || r[0x1b] == 2) &&
+        if (!Func_513300() && (r = (char*)Func_5008c0()) != 0 && (r[0x1b] == 0 || r[0x1b] == 3 || r[0x1b] == 2) &&
             g_abaa48 != 1) {
-            if (((char*)Func_5008c0_4f4())[0x1b] != 0)
+            if (((char*)Func_5008c0())[0x1b] != 0)
                 return;
             if (*(int*)(d + 0x7c) >= 0) {
                 *(int*)(d + 0x70) = *(int*)(d + 0x6c);
                 *(int*)(d + 0x6c) = *(int*)(d + 0x7c) - d[0xad];
                 *(int*)(d + 0x7c) = -1;
                 *(unsigned*)(d + 0x50) = gTimeInMs_4f6;
-            } else if (((CPad_4f6*)GetPad_4f7(0))->Func_550fe0()) {
+            } else if (((CPad_4f6*)GetPad(0))->Func_550fe0()) {
                 *(int*)(d + 0x70) = *(int*)(d + 0x6c);
                 *(int*)(d + 0x6c) += 1;
                 *(unsigned*)(d + 0x50) = gTimeInMs_4f6;
-            } else if (((CPad_4f6*)GetPad_4f7(0))->Func_551010()) {
+            } else if (((CPad_4f6*)GetPad(0))->Func_551010()) {
                 *(int*)(d + 0x70) = *(int*)(d + 0x6c);
                 *(int*)(d + 0x6c) -= 1;
                 *(unsigned*)(d + 0x50) = gTimeInMs_4f6;
@@ -1580,20 +1580,20 @@ change:
         s -= 0xd;
     if (s == 0xd || (s == 0xc && gUserTrackCount_bfaf4e < 2)) {
         Func_4f4ec0(0, 0);
-        gAudioEngine_4f6.Func_512f80(0x26, 0.0f, 1.0f);
-        gAudioEngine_4f6.Func_512f80(0x23, 0.0f, 1.0f);
+        gAudio.Func_512f80(0x26, 0.0f, 1.0f);
+        gAudio.Func_512f80(0x23, 0.0f, 1.0f);
         Func_4f6c60(s, d[0xea], *(float*)(d + 0xec), 0);
         *(int*)(d + 0x70) = 0;
         *(int*)(d + 0x6c) = 0;
         return;
     }
     if (d[0xe9] == 0xd) {
-        gAudioEngine_4f6.Func_512f80(0x25, 0.0f, 1.0f);
+        gAudio.Func_512f80(0x25, 0.0f, 1.0f);
         d[0xe9] = -1;
     } else {
         Func_4f4ec0(0, 0);
     }
-    gAudioEngine_4f6.Func_512f80(0x22, 0.0f, 1.0f);
+    gAudio.Func_512f80(0x22, 0.0f, 1.0f);
     unsigned wait = g_bfc56c > 0.9f ? 4000 : 2000;
     if (*(unsigned*)(d + 0x50) + 1500 < gTimeInMs_4f6 && *(unsigned*)(d + 0x60) + wait < gTimeInMs_4f6) {
         Func_4f6c60(s, d[0xea], *(float*)(d + 0xec), 0);
@@ -1610,8 +1610,8 @@ void CUnk_4f321f::Func_4f71b0() {
     if (!d[0xe9] && !(*(int*)(d + 0x68) == 7 && !d[0] && !*(int*)(d + 0x6c) && !*(int*)(d + 0x70)))
         return;
     if (*(int*)(d + 0x78) == 0xd) {
-        gAudioEngine_4f6.Func_512f80(0x26, 0.0f, 1.0f);
-        gAudioEngine_4f6.Func_512f80(0x23, 0.0f, 1.0f);
+        gAudio.Func_512f80(0x26, 0.0f, 1.0f);
+        gAudio.Func_512f80(0x23, 0.0f, 1.0f);
         Func_4f6c60(0xd, d[0xea], *(float*)(d + 0xec), 0);
         *(int*)(d + 0x78) = -1;
         return;
@@ -1619,13 +1619,13 @@ void CUnk_4f321f::Func_4f71b0() {
     if (*(int*)(d + 0x78) < 0)
         return;
     if (d[0xe9] == 0xd) {
-        gAudioEngine_4f6.Func_512f80(0x25, 0.0f, 1.0f);
+        gAudio.Func_512f80(0x25, 0.0f, 1.0f);
         d[0xe9] = -1;
     } else {
-        gAudioEngine_4f6.Func_5130f0(0, 1);
+        gAudio.Func_5130f0(0, 1);
     }
-    gAudioEngine_4f6.Func_512f80(0x22, 0.0f, 1.0f);
-    if (*(unsigned*)(d + 0x5c) + 700 < (unsigned)gTime_c0fd78) {
+    gAudio.Func_512f80(0x22, 0.0f, 1.0f);
+    if (*(unsigned*)(d + 0x5c) + 700 < (unsigned)gTime2) {
         Func_4f6c60(d[0x78], d[0xea], *(float*)(d + 0xec), 0);
         *(int*)(d + 0x78) = -1;
     }
@@ -1642,7 +1642,7 @@ void CUnk_4f321f::Func_4f72e0(int streamState) {
     *(int*)(d + 0xe0) = streamState;
     *(int*)(d + 0xe4) = g_bd6f60.Func_4e33f0();
     *(int*)(d + 0xd8) = g_bd6f60.Func_4e3410();
-    if (!gPaused_c0fd3a && !gPaused_c0fd39) {
+    if (!g_c0fd3a && !g_c0fd39) {
         Func_4f38f0();
         Func_4f6f30();
     } else {
@@ -1652,13 +1652,13 @@ void CUnk_4f321f::Func_4f72e0(int streamState) {
         if (d[0xad] == 0xd) {
             for (int i = 0; i < 0xf; i++)
                 *(int*)(d + 0xc4 + i * 4) = *(int*)(d + 0x88 + i * 4);
-            char* r = (char*)Func_5008c0_4f4();
+            char* r = (char*)Func_5008c0();
             if (r && (r[0x1b] == 0 || r[0x1b] == 3 || r[0x1b] == 2)) {
                 d[1] = 1;
                 goto service;
             }
         } else {
-            if (gAudioEngine_4f6.Func_5133a0())
+            if (gAudio.Func_5133a0())
                 goto service;
             for (int i = 0; i < 0xf; i++)
                 *(int*)(d + 0xc4 + i * 4) = *(int*)(d + 0x88 + i * 4);
@@ -1681,10 +1681,10 @@ service:
         return;
     case 1:
         if (*(int*)(d + 0xe0) == -2) {
-            gAudioEngine_4f6.Func_512f80(0x23, 0.0f, 1.0f);
+            gAudio.Func_512f80(0x23, 0.0f, 1.0f);
             Func_4f5d70();
             *(unsigned*)(d + 0x60) = gTimeInMs_4f6;
-            *(int*)(d + 0x10c + d[0xe9] * 0x2c) = gTime_c0fd78;
+            *(int*)(d + 0x10c + d[0xe9] * 0x2c) = gTime2;
             *(int*)(d + 0x68) = 2;
             return;
         }
@@ -1728,7 +1728,7 @@ service:
             d[0xfc] = d[0xfd];
         }
         if (d[0xe9] == 0xc && (d[0xf0] == 7 || !Func_4ff7b0())) {
-            if (((CUnk_4f321f*)GetPad_4f7(0))->Func_4f3260()) {
+            if (((CUnk_4f321f*)GetPad(0))->Func_4f3260()) {
                 Func_4f4ec0(0, 1);
                 while (Func_4f3830()) {
                     Func_4f72e0(g_bd6f60.Func_4e33e0());
@@ -1740,7 +1740,7 @@ service:
         Func_4f5cc0();
         Func_4f56e0();
         Func_4f60e0();
-        gAudioEngine_4f6.Func_512f80(0x23, 0.0f, 1.0f);
+        gAudio.Func_512f80(0x23, 0.0f, 1.0f);
         return;
     case 3:
     case 5:
@@ -1855,8 +1855,8 @@ void CUnk_4f7ab0::Func_4f7ab0() {
 }
 
 // keeps event 0x3fb's sound (bank 0x28 sfx 0x2c) going on the entity +0x110
-extern signed char* gEventVolumes_c5d0fc;      // 0xc5d0fc per-event volume offsets
-bool Func_46fd30_4f7(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
+extern signed char* gFrontendVolumes;      // 0xc5d0fc per-event volume offsets
+bool Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
 // 0x4f7b50
 void CUnk_4f7ab0::Func_4f7b50(int slot, int id) {
     unsigned char i = (unsigned char)slot;
@@ -1892,7 +1892,7 @@ void CUnk_4f7ab0::Func_4f7c30(int slot) {
     if (id == 0xffff)
         vol = -100.0f;
     else {
-        vol = (float)gEventVolumes_c5d0fc[id];
+        vol = (float)gFrontendVolumes[id];
         if (i < 2) {
             world = true;
             if (vol == -128.0f)
@@ -1911,7 +1911,7 @@ void CUnk_4f7ab0::Func_4f7c30(int slot) {
         CVector unset, zero;
         unset.x = unset.y = unset.z = -1000.0f;
         zero.x = zero.y = zero.z = 0.0f;
-        if (Func_46fd30_4f7((CVector*)t, &unset) || Func_46fd30_4f7((CVector*)t, &zero)) {
+        if (Func_46fd30((CVector*)t, &unset) || Func_46fd30((CVector*)t, &zero)) {
             frontEnd = true;
             x = 0.0f;
             y = 1.0f;
@@ -1940,7 +1940,7 @@ void CUnk_4f7ab0::Func_4f7f30(int bank, int sfx, int a2, unsigned short event, f
     bool frontEnd = false;
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(sfx, bank))
         return;
-    float vol = (float)gEventVolumes_c5d0fc[event] + a6;
+    float vol = (float)gFrontendVolumes[event] + a6;
     float x, y, z;
     if (entity) {
         char* e = (char*)entity;
@@ -1954,7 +1954,7 @@ void CUnk_4f7ab0::Func_4f7f30(int bank, int sfx, int a2, unsigned short event, f
         zero.x = 0.0f;
         zero.y = 0.0f;
         zero.z = 0.0f;
-        if ((pos[0] == -1000.0f && pos[1] == -1000.0f && pos[2] == -1000.0f) || Func_46fd30_4f7((CVector*)pos, &zero)) {
+        if ((pos[0] == -1000.0f && pos[1] == -1000.0f && pos[2] == -1000.0f) || Func_46fd30((CVector*)pos, &zero)) {
             x = 0.0f;
             y = 1.0f;
             z = 0.0f;
@@ -2041,13 +2041,13 @@ void CUnk_4f7ab0::Func_4f8340(CAESound_4fb* s, int playPos) {
                 }
             }
             if (now > start + 4800 && !d[0x7c]) {
-                Func_4f80c0(0x488, pos, 0, Func_4e4240_4f3(1, 3), 3, 0, 0.0f, 2.0f, 1.0f);
+                Func_4f80c0(0x488, pos, 0, RandomTrackIndex(1, 3), 3, 0, 0.0f, 2.0f, 1.0f);
                 d[0x7c] = 1;
             }
             break;
         case 0x459:
         case 0x45e: {
-            float target = (float)gEventVolumes_c5d0fc[ev];
+            float target = (float)gFrontendVolumes[ev];
             float mode = *(float*)(d + 0x8c);
             if (mode == 1.0f) {
                 if (target > *sv) {

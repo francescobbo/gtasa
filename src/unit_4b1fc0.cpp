@@ -3,15 +3,15 @@
 #include <new>
 #include "Fx.h"
 void Func_778680(int); // 0x778680
-void RwMatrixMultiply_fx2(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
+void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
-int Func_761890(int); // 0x761890
-int Func_7f99a0(int, int); // 0x7f99a0
-int Func_7f9920(int); // 0x7f9920
+int GetAnimHierarchyFromSkinClump(int); // 0x761890
+int RpHAnimIDGetIndex(int, int); // 0x7f99a0
+int RpHAnimHierarchyGetMatrixArray(int); // 0x7f9920
 int Func_778660(int, int); // 0x778660
 class CUnk_4b02b2;
 extern CUnk_4b02b2 g_b126fc; // 0xb126fc
-int Func_8260c0(int*); // 0x8260c0
+int RwMatrixUpdate_8260c0(int*); // 0x8260c0
 struct CThing {
     char pad[0x62];
     unsigned char bit0 : 1, bit1 : 1, bit2 : 1, bit3 : 1,
@@ -169,14 +169,14 @@ void CFxSystemBP::SetBoundingSphere(CVector* centre, float radius) {
 }
 
 void RwFree_fx1(void* p);              // 0x778680
-int RwMatrixDestroy_fx1(RwMatrix_fx* m); // 0x827260
+int RwMatrixDestroy(RwMatrix_fx* m); // 0x827260
 // 0x4b1880
 CFxSystem::~CFxSystem() {
     m_bp = 0;
     if (m_sphere)
         RwFree_fx1(m_sphere);
     if (m_ownsParent)
-        RwMatrixDestroy_fx1(m_parent);
+        RwMatrixDestroy(m_parent);
     // the sound entity's inline dtor (base CAEAudioEntity): its sound member
     ((CFxSound_4fb*)m_audio.m_sound)->~CFxSound_4fb();
 }
@@ -223,24 +223,24 @@ void CFxSystem::Func_4b1a10() {
 
 // 0x4b1a50
 void CUnk_4b155f_3::Func_4b1a50(CUnk_4b155f_3* p0, int a1) {
-    int r0 = Func_761890(p0->field_18);
-    int r1 = Func_7f99a0(r0, a1);
-    field_c = Func_7f9920(r0) + (r1 << 6);
+    int r0 = GetAnimHierarchyFromSkinClump(p0->field_18);
+    int r1 = RpHAnimIDGetIndex(r0, a1);
+    field_c = RpHAnimHierarchyGetMatrixArray(r0) + (r1 << 6);
 }
 
 class CUnk_b125e0_4b1 { // the effects front end object at 0xb125e0 (+0x54 the quality setting)
 public:
     int GetFxQuality(); // 0x4a4ff0
 };
-extern CUnk_b125e0_4b1 g_b125e0_4b1; // 0xb125e0
+extern CUnk_b125e0_4b1 gFx; // 0xb125e0
 // one particle in every enabled prim; at low quality only every other (or every fourth) one
 // 0x4b1a90
 void CFxSystem::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local) {
     float r = (rand() & 0xffff) * (1.0 / 32768.0);
     int pct = (int)(r * 100.0);
-    if (g_b125e0_4b1.GetFxQuality() == 0 && pct < 50)
+    if (gFx.GetFxQuality() == 0 && pct < 50)
         return;
-    if (g_b125e0_4b1.GetFxQuality() == 1 && pct < 25)
+    if (gFx.GetFxQuality() == 1 && pct < 25)
         return;
     float b = 1.0f;
     if (maxBrightness > brightness)
@@ -255,7 +255,7 @@ int CUnk_4b155f_2::Func_4b1ca0(CUnk_4b155f_2* p0) {
     field_40 = p0->field_0;
     field_44 = p0->field_4;
     field_48 = p0->field_8;
-    return Func_8260c0(&field_10);
+    return RwMatrixUpdate_8260c0(&field_10);
 }
 
 // 0x4b1cd0
@@ -263,7 +263,7 @@ int CUnk_4b155f_2::Func_4b1cd0(CUnk_4b155f_2* p0) {
     field_40 = p0->field_0 + field_40;
     field_44 = p0->field_4 + field_44;
     field_48 = p0->field_8 + field_48;
-    return Func_8260c0(&field_10);
+    return RwMatrixUpdate_8260c0(&field_10);
 }
 
 // 0x4b1d00
@@ -328,7 +328,7 @@ void CFxSystem::Exit() {
 // 0x4b1f70
 void CFxSystem::GetCompositeMatrix(RwMatrix_fx* out) {
     if (m_parent)
-        RwMatrixMultiply_fx2(out, &m_local, m_parent);
+        RwMatrixMultiply(out, &m_local, m_parent);
     else
         memcpy(out, &m_local, sizeof(RwMatrix_fx));
 }
@@ -339,17 +339,17 @@ int CUnk_4b155f::Func_4b1fb0() { return field_50; }
 // 0x4b1fc0
 void CThing::SetBit1(bool v) { bit1 = v; }
 
-void RwV3dTransformPoints_fx2(CVector* out, CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
+void RwV3dTransformPoints(CVector* out, CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
 // 0x4b21b0
 bool CFxSystem::GetBoundingSphereWld(CFxSphere* out) {
     if (!m_sphere)
         return false;
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
     if (m_parent)
-        RwMatrixMultiply_fx2(m, &m_local, m_parent);
+        RwMatrixMultiply(m, &m_local, m_parent);
     else
         memcpy(m, &m_local, sizeof(RwMatrix_fx));
-    RwV3dTransformPoints_fx2(&out->m_centre, &m_sphere->m_centre, 1, m);
+    RwV3dTransformPoints(&out->m_centre, &m_sphere->m_centre, 1, m);
     out->m_radius = m_sphere->m_radius;
     gFxManager.FxRwMatrixDestroy(m);
     return true;
@@ -361,23 +361,23 @@ void CUnk_4b155f::Func_4b2360(char a0) { field_62_b2 = a0; }
 // 0x4b2380
 void CThing::SetBit5(bool v) { bit5 = v; }
 
-unsigned HashKeyUpper_fx2(const char* s); // 0x54d090
+unsigned HashKeyUpper(const char* s); // 0x54d090
 // the audio event for the effects that make a sound, by blueprint name
 // 0x4b23a0
 void CFxSystem::DoFxAudio(CVector pos) {
-    unsigned fire = HashKeyUpper_fx2("fire");
-    unsigned fireMed = HashKeyUpper_fx2("fire_med");
-    unsigned fireLarge = HashKeyUpper_fx2("fire_large");
-    unsigned fireCar = HashKeyUpper_fx2("fire_car");
-    unsigned fireBike = HashKeyUpper_fx2("fire_bike");
-    unsigned flame = HashKeyUpper_fx2("Flame");
-    unsigned molotov = HashKeyUpper_fx2("molotov_flame");
-    unsigned hydrant = HashKeyUpper_fx2("water_hydrant");
-    unsigned fountain = HashKeyUpper_fx2("water_fountain");
-    unsigned fntTme = HashKeyUpper_fx2("water_fnt_tme");
-    unsigned flare = HashKeyUpper_fx2("smoke_flare");
-    unsigned teargas = HashKeyUpper_fx2("teargas");
-    unsigned heliDust = HashKeyUpper_fx2("heli_dust");
+    unsigned fire = HashKeyUpper("fire");
+    unsigned fireMed = HashKeyUpper("fire_med");
+    unsigned fireLarge = HashKeyUpper("fire_large");
+    unsigned fireCar = HashKeyUpper("fire_car");
+    unsigned fireBike = HashKeyUpper("fire_bike");
+    unsigned flame = HashKeyUpper("Flame");
+    unsigned molotov = HashKeyUpper("molotov_flame");
+    unsigned hydrant = HashKeyUpper("water_hydrant");
+    unsigned fountain = HashKeyUpper("water_fountain");
+    unsigned fntTme = HashKeyUpper("water_fnt_tme");
+    unsigned flare = HashKeyUpper("smoke_flare");
+    unsigned teargas = HashKeyUpper("teargas");
+    unsigned heliDust = HashKeyUpper("heli_dust");
     if (m_bp->m_nameKey == fire)
         m_audio.AddAudioEvent(0x82, &pos);
     if (m_bp->m_nameKey == fireMed)

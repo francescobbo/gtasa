@@ -22,11 +22,11 @@ public:
 };
 
 struct CObjectPoolSlot_5b9 { char data[0x19c]; };
-extern ObjectPool<CObjectPoolSlot_5b9>* gObjectPool_5b9; // 0xc018b4
+extern ObjectPool<CObjectPoolSlot_5b9>* gObjectPool; // 0xc018b4
 
 // 0x5b9e10
 bool IsValidPoolObject_5b9e10(CEntity* entity) {
-    ObjectPool<CObjectPoolSlot_5b9>* pool = gObjectPool_5b9;
+    ObjectPool<CObjectPoolSlot_5b9>* pool = gObjectPool;
     int index = ((char*)entity - (char*)pool->objects) / 0x19c;
     if (index < 0 || index >= pool->size || pool->flags[index].free)
         return false;
@@ -59,20 +59,20 @@ struct CObjectInfo_5b9 {
     char pad_1e[0x32];
 };
 typedef char CObjectInfo_5b9_size_check[sizeof(CObjectInfo_5b9) == 0x50 ? 1 : -1];
-extern CObjectInfo_5b9 gObjectInfo_c41b18[]; // 0xc41b18
-extern char* gModelInfos_5b9[];              // 0xb12818
+extern CObjectInfo_5b9 gObjectData[]; // 0xc41b18
+extern char* gModelInfos[];              // 0xb12818
 // the object's physics data from its model's record (the default one: immovable)
 // 0x5b9ef0
 void Func_5b9ef0(int model, CObject* o) {
-    short idx = *(short*)(gModelInfos_5b9[model] + 0x10);
+    short idx = *(short*)(gModelInfos[model] + 0x10);
     if (idx == -1) {
         o->field_8c = 99999.0f;
         o->field_90 = 99999.0f;
-        o->field_160 = gObjectInfo_c41b18;
+        o->field_160 = gObjectData;
         o->field_40 = (o->field_40 & ~2) | 0x80000c;
         return;
     }
-    CObjectInfo_5b9* r = &gObjectInfo_c41b18[idx];
+    CObjectInfo_5b9* r = &gObjectData[idx];
     o->field_160 = r;
     o->field_8c = r->mass;
     o->field_90 = r->turnMass;
@@ -98,7 +98,7 @@ void Func_5b9ef0(int model, CObject* o) {
         o->field_40 |= 0x40;
         o->field_a4 = 0.0f;
         o->field_a8 = 0.0f;
-        o->field_ac = (float)(*(float*)(*(char**)(gModelInfos_5b9[model] + 0x14) + 8) * 0.800000011920929);
+        o->field_ac = (float)(*(float*)(*(char**)(gModelInfos[model] + 0x14) + 8) * 0.800000011920929);
         return;
     case 9:
         o->field_40 = (o->field_40 & ~2) | 0x80;
@@ -130,15 +130,15 @@ typedef char CProcObjInfo_5ba_size_check[sizeof(CProcObjInfo_5ba) == 0x48 ? 1 : 
 CProcObjInfo_5ba::CProcObjInfo_5ba() {}
 
 struct CSurfaceInfos_5ba { int GetSurfaceIdFromName(const char* name); }; // 0x574070
-extern CSurfaceInfos_5ba gSurfaceInfos_5ba; // 0xc0c750
-void* GetModelInfoByName_5ba(const char* name, int* id); // 0x4cf9a0
+extern CSurfaceInfos_5ba gSurfaceInfos; // 0xc0c750
+void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 // false when the model is unknown
 // 0x5ba0c0
 bool CProcObjInfo_5ba::Init(const char* surfaceName, const char* modelName, float sp, float maxDist, int rot0, int rot1,
                             float f1c, float f20, float f24, float f28, float f2c, float f30, unsigned char b34,
                             unsigned char b38) {
-    surface = (unsigned char)gSurfaceInfos_5ba.GetSurfaceIdFromName(surfaceName);
-    if (!GetModelInfoByName_5ba(modelName, &model))
+    surface = (unsigned char)gSurfaceInfos.GetSurfaceIdFromName(surfaceName);
+    if (!GetModelInfoByName(modelName, &model))
         return false;
     if (maxDist > 80.0f)
         maxDist = 80.0f;
@@ -175,17 +175,17 @@ struct CProcObjMan_5bb {
     CProcObjNode_5ba nodes[0x200];   // +0x2408
     CList_4b0300 freeNodes;          // +0x4c08
 };
-FILE* FileOpen_5bb(const char* name, const char* mode); // 0x5488a0
-char* LoadLine_5bb(FILE* f);                            // 0x547000
-int FileClose_5bb(FILE* f);                             // 0x548970
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+char* LoadLine(FILE* f);                            // 0x547000
+int FileClose(FILE* f);                             // 0x548970
 // all nodes on the free list, then the types from data\procobj.dat
 // 0x5bb1f0
 bool CProcObjMan_5bb::Init() {
     for (int i = 0; i < 0x200; i++)
         freeNodes.AddToFront((CListNode_4b0300*)&nodes[i]);
     numInfos = 0;
-    FILE* f = FileOpen_5bb("data\\procobj.dat", "r");
-    for (char* l = LoadLine_5bb(f); l; l = LoadLine_5bb(f)) {
+    FILE* f = FileOpen("data\\procobj.dat", "r");
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || *l == '\0')
             continue;
         char surface[0x40], model[0x40];
@@ -197,7 +197,7 @@ bool CProcObjMan_5bb::Init() {
                              (unsigned char)b38);
         numInfos++;
     }
-    FileClose_5bb(f);
+    FileClose(f);
     field_0 = 0;
     return true;
 }

@@ -9,10 +9,10 @@
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
 extern unsigned gTimeMs_c0fd74_686; // 0xc0fd74
-extern float g_8a251c_686; // 0x8a251c
-extern float g_8badf4_686; // 0x8badf4
-extern float g_8badf8_686; // 0x8badf8
-extern float g_8a3244_686; // 0x8a3244
+extern float g_8a251c; // 0x8a251c
+extern float g_8badf4; // 0x8badf4
+extern float g_8badf8; // 0x8badf8
+extern float g_8a3244; // 0x8a3244
 struct CUnk_6120c0_686 { CPed* Func_6120c0(int i); }; // 0x6120c0 the group membership's member i
 struct CTaskCtor_686 {
     CTask* StandStill(int time, bool a, bool b, float r);          // 0x651550 CTaskSimpleStandStill (0x20)
@@ -20,8 +20,8 @@ struct CTaskCtor_686 {
     CTask* WanderGang(int a, unsigned char dir, int time, bool b, float r); // 0x699640 CTaskComplexWanderGang (0x38)
 };
 static float Rand01_686() { return (float)(unsigned short)rand() * (1.0 / 32768.0); }
-int Func_4ddac0(int); // 0x4ddac0
-void Func_4de160(int); // 0x4de160
+int GetAnimBlockIndex(int); // 0x4ddac0
+void RemoveAnimBlockRef(int); // 0x4de160
 
 // 0x6864f0
 CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup* g) {
@@ -47,8 +47,8 @@ int CTaskComplexGangLeader::GetTaskType() { return 1201; }
 // 0x686550
 CTaskComplexGangLeader::~CTaskComplexGangLeader() {
     if (field_34) {
-        int r0 = Func_4ddac0((int)"gangs");
-        Func_4de160(r0);
+        int r0 = GetAnimBlockIndex((int)"gangs");
+        RemoveAnimBlockRef(r0);
         field_34 = 0;
         return;
     }
@@ -75,14 +75,14 @@ void* CTaskComplexGangLeader::Vfunc8(void* p) {
         CPed* m = ((CUnk_6120c0_686*)&field_c->membership)->Func_6120c0((int)(n * f));
         if (m) {
             void* t = CTask::operator new(0x28);
-            return t ? ((CTaskCtor_686*)t)->TurnToFace(m, g_8badf4_686, g_8badf8_686) : 0;
+            return t ? ((CTaskCtor_686*)t)->TurnToFace(m, g_8badf4, g_8badf8) : 0;
         }
     }
     float f = Rand01_686();
     int r = (int)(f * 100.0);
     if (n >= 3 && r <= 95) {
         void* t = CTask::operator new(0x20);
-        return t ? ((CTaskCtor_686*)t)->StandStill(5000, 0, 0, g_8a251c_686) : 0;
+        return t ? ((CTaskCtor_686*)t)->StandStill(5000, 0, 0, g_8a251c) : 0;
     }
     f = Rand01_686();
     field_10 = gTimeMs_c0fd74_686;
@@ -92,7 +92,7 @@ void* CTaskComplexGangLeader::Vfunc8(void* p) {
     if (!t)
         return 0;
     f = Rand01_686();
-    return ((CTaskCtor_686*)t)->WanderGang(4, (unsigned char)(f * 8.0), 5000, 1, g_8a3244_686);
+    return ((CTaskCtor_686*)t)->WanderGang(4, (unsigned char)(f * 8.0), 5000, 1, g_8a3244);
 }
 
 // 0x686850
@@ -100,8 +100,8 @@ void* CTaskComplexGangLeader::Vfunc9(void* p) { return Vfunc8(p); }
 
 
 // ---- 0x686860
-CPed* FindPlayerPed_686(int player);            // 0x560ee0
-int RandomRange_686(int lo, int hi);            // 0x407320
+CPed* FindPlayerPed(int player);            // 0x560ee0
+int RandomRange(int lo, int hi);            // 0x407320
 struct CBeInGroupInit_686 { void* Func_655250(int group, char a); }; // 0x655250 CTaskComplexBeInGroup (0x28)
 struct CWanderView_686 { bool Func_6937d0(); }; // 0x6937d0 (task 0x390)
 struct CEventGroup_686 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
@@ -141,7 +141,7 @@ void CTaskComplexGangLeader::Vfunc11(void* p) {
             float h = (float)(vz - ped->GetPosition()->z);
             if (!(fabsf(h) < 5.0f))
                 continue;
-            int time = RandomRange_686(10000, 25000);
+            int time = RandomRange(10000, 25000);
             CEventLeanOnVehicle* lean = new CEventLeanOnVehicle(ve, time);
             CEventGroupEvent ge((CReferenced*)ped, (COwned*)lean);
             field_c->intel.AddEvent(&ge);
@@ -161,7 +161,7 @@ void CTaskComplexGangLeader::Vfunc11(void* p) {
         CPedGroup* og = FindPedGroupOf(o);
         if (og == field_c || (o->field_46c & 0x100))
             continue;
-        int pg = *(int*)(FindPlayerPed_686(-1)->m_playerData + 0x38);
+        int pg = *(int*)(FindPlayerPed(-1)->m_playerData + 0x38);
         if (gPedGroups[pg].membership.IsMember(o))
             continue;
         CTask* w = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x390);
@@ -197,7 +197,7 @@ void CTaskComplexGangLeader::Vfunc11(void* p) {
             }
         }
         if (best <= 100.0 && !(best < 16.0f)) {
-            int type = RandomRange_686(0, 7);
+            int type = RandomRange(0, 7);
             CEventCreatePartnerTask e1(type, closest, true, 0.5f);
             ((CEventGroup_686*)((char*)o->m_intelligence + 0x68))->Add(&e1, 0);
             CEventCreatePartnerTask e2(type, o, false, 0.5f);

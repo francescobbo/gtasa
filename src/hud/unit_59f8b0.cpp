@@ -10,12 +10,12 @@
 #include "Unk_70a21d.h"
 
 // Unit 0x59f8b0-0x5a6240 (split from unit_56061a.cpp; start: low objmap boundary, behaviour agrees): radar.
-extern char          gArr_c100d0[];  // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
-extern unsigned char gField_c100bc;  // 0xc100bc: current player index
-extern char gArr_c100d0[];      // 0xc100d0: player records (0x190 bytes)
-extern unsigned char gField_c100bc; // 0xc100bc
-char* Func_560ee0(int player);  // (unit_56061a.cpp)
-char* Func_560ee0(int player);        // 0x560ee0: player ped
+extern char          gPlayers[];  // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
+extern unsigned char gPlayerIndex;  // 0xc100bc: current player index
+extern char gPlayers[];      // 0xc100d0: player records (0x190 bytes)
+extern unsigned char gPlayerIndex; // 0xc100bc
+char* FindPlayerPed(int player);  // (unit_56061a.cpp)
+char* FindPlayerPed(int player);        // 0x560ee0: player ped
 
 // radar blips (175 of 0x28 at 0xc36858; names ours): +0 colour, +4 entity handle, +8 position,
 // +0x14 generation (ushort), +0x18 scale, +0x1c short, +0x20, +0x24 byte, +0x25 flags (bit 1 in use,
@@ -42,10 +42,10 @@ struct CSprite2d_59f {
 struct CRadarTexName_59f { const char* name; const char* mask; };
 extern CRadarTexName_59f gRadarBlipNames_943158[64]; // 0x943158
 extern CSprite2d_59f gRadarBlipSprites_c383b8[64];   // 0xc383b8
-int  FindTxdSlot_59f(const char* name);   // 0x765ea0
-void PushCurrentTxd_59f();                // 0x765cd0
-void SetCurrentTxd_59f(int slot);         // 0x766020
-void PopCurrentTxd_59f();                 // 0x765ce0
+int  FindTxdSlot(const char* name);   // 0x765ea0
+void PushCurrentTxd();                // 0x765cd0
+void SetCurrentTxd(int slot);         // 0x766020
+void PopCurrentTxd();                 // 0x765ce0
 class CUnk_59f8b0_2 { // placeholder: class unknown (row 0x59f8b0)
 public:
     float field_0; // +0x0
@@ -54,12 +54,12 @@ public:
 
 // the radar blip sprites from the "hud" dictionary
 // 0x59f8b0
-void LoadRadarTextures_59f8b0() {
-    PushCurrentTxd_59f();
-    SetCurrentTxd_59f(FindTxdSlot_59f("hud"));
+void LoadRadarTextures() {
+    PushCurrentTxd();
+    SetCurrentTxd(FindTxdSlot("hud"));
     for (int i = 0; i < 64; i++)
         gRadarBlipSprites_c383b8[i].SetTexture(gRadarBlipNames_943158[i].name);
-    PopCurrentTxd_59f();
+    PopCurrentTxd();
 }
 
 // a blip handle (generation << 16 | index) to its index, -1 when stale or free
@@ -196,25 +196,25 @@ struct CHudColours_5a1 {
     unsigned GetIntColour(unsigned char i);                 // 0x59c6c0
     CRGBA_72f340* Get(CRGBA_72f340* out, unsigned char i);  // 0x59c7a0
 };
-extern CHudColours_5a1 gHudColours_5a1;  // 0xc3633c
+extern CHudColours_5a1 gHudColours;  // 0xc3633c
 // a blip colour (0..8) as a HUD colour, the bright / friendly variant when set; other colours as given
 // 0x5a19e0
 unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
     switch (colour) {
-    case 0: case 5: return gHudColours_5a1.GetIntColour(bright ? 0 : 9);
-    case 1: return gHudColours_5a1.GetIntColour(bright ? 1 : 10);
-    case 2: case 6: return gHudColours_5a1.GetIntColour(bright ? 3 : 13);
-    case 3: return gHudColours_5a1.GetIntColour(bright ? 4 : 8);
-    case 4: return gHudColours_5a1.GetIntColour(bright ? 11 : 6);
-    case 7: return gHudColours_5a1.GetIntColour(friendly ? 13 : 0);
-    case 8: return gHudColours_5a1.GetIntColour(11);
+    case 0: case 5: return gHudColours.GetIntColour(bright ? 0 : 9);
+    case 1: return gHudColours.GetIntColour(bright ? 1 : 10);
+    case 2: case 6: return gHudColours.GetIntColour(bright ? 3 : 13);
+    case 3: return gHudColours.GetIntColour(bright ? 4 : 8);
+    case 4: return gHudColours.GetIntColour(bright ? 11 : 6);
+    case 7: return gHudColours.GetIntColour(friendly ? 13 : 0);
+    case 8: return gHudColours.GetIntColour(11);
     }
     return colour; // the original returns eax, still the colour
 }
 
 extern int gRadarTxds_c365f8[12 * 12];   // 0xc365f8: txd slot per radar section (y * 12 + x)
-void RemoveModel_5a1(int id);            // 0x408cd0
-void RequestModel_5a1(int id, int flags); // 0x408b00
+void RemoveModel(int id);            // 0x408cd0
+void RequestModel(int id, int flags); // 0x408b00
 // radar textures: the 3x3 sections around (x, y) requested, the others removed
 // 0x5a1f10
 void StreamRadarSections_5a1f10(int x, int y) {
@@ -223,12 +223,12 @@ void StreamRadarSections_5a1f10(int x, int y) {
             int id = gRadarTxds_c365f8[i + j * 12];
             if (i < x - 1 || x + 1 < i || j < y - 1 || y + 1 < j) {
                 if (id != -1)
-                    RemoveModel_5a1(id + 20000);
+                    RemoveModel(id + 20000);
             } else if (id != -1)
-                RequestModel_5a1(id + 20000, 10);
+                RequestModel(id + 20000, 10);
         }
 }
-extern char gIplLoadingDisabled_5a2; // 0x95c796
+extern char gIplLoadingDisabled; // 0x95c796
 // 0x5a1ff0
 bool Func_5a1ff0(CUnk_59f8b0_2* p0) {
     if (!(p0->field_0 < -1.0f)) {
@@ -247,18 +247,18 @@ bool Func_5a1ff0(CUnk_59f8b0_2* p0) {
 }
 
 // 0x5a2b80
-void RadarStreamAround_5a2b80(float* pos) {
+void RadarStreamAround(float* pos) {
     float x = (float)((pos[0] + 3000.0) / 500.0);
     float y = (float)ceil((float)(11.0 - (3000.0 + pos[1]) / 500.0));
     int iy = (int)y;
-    if (!gIplLoadingDisabled_5a2)
+    if (!gIplLoadingDisabled)
         StreamRadarSections_5a1f10((int)(float)floor(x), iy);
 }
 
 // map page: centres the map on the player
 // 0x5a2e50
 void Func_5a2e50() {
-    if (!Func_560ee0(-1))
+    if (!FindPlayerPed(-1))
         return;
     g_c33991 = 1;
     Func_5a2c80();
@@ -278,19 +278,19 @@ void Func_5a2e50() {
 }
 
 struct CPoolRaw_5a2 { char* objects; signed char* flags; };
-extern CPoolRaw_5a2* gPedPool_5a2;     // 0xc018a8
-extern CPoolRaw_5a2* gVehiclePool_5a2; // 0xc018ac
-extern CPoolRaw_5a2* gObjectPool_5a2;  // 0xc018b4
-extern char* gModelInfos_5a2[];        // 0xb12818
-extern int gCurrArea_5a2;              // 0xbffbe4
+extern CPoolRaw_5a2* gPedPool;     // 0xc018a8
+extern CPoolRaw_5a2* gVehiclePool; // 0xc018ac
+extern CPoolRaw_5a2* gObjectPool;  // 0xc018b4
+extern char* gModelInfos[];        // 0xb12818
+extern int gCurrArea;              // 0xbffbe4
 struct CEntityCol_5a2 { char* GetColModel(); }; // 0x545010
-int  GetActualPickupIndex_5a2(int handle);       // 0x4596a0
+int  GetActualPickupIndex(int handle);       // 0x4596a0
 struct CPickupPos_5a2 { CVector* GetPosn(CVector* out); }; // 0x458d50
-extern char gPickups_9f02d8_5a2[620][0x20];      // 0x9f02d8
-bool Func_469de0_5a2();                          // 0x469de0
-void PlaceMarker_5a2(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
+extern char gPickups[620][0x20];      // 0x9f02d8
+bool Func_469de0();                          // 0x469de0
+void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                      unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
-void PlaceMarkerSet_5a2(int id, short type, float* pos, float size, unsigned char r, unsigned char g,
+void PlaceMarkerSet(int id, short type, float* pos, float size, unsigned char r, unsigned char g,
                         unsigned char b, unsigned char a, unsigned short pulse, float pulseFrac, short rot); // 0x752240
 static char* AtHandle_5a2(CPoolRaw_5a2* p, int h, int size) {
     return p->flags[h >> 8] == (char)h ? p->objects + (h >> 8) * size : 0;
@@ -302,7 +302,7 @@ static CVector* EntPos_5a2(char* e) {
 // height), peds (their vehicle when in one), objects and pickups; coordinate blips (type 5, unless 0x469de0)
 // as red marker sets, outside or (+0x20) inside interiors
 // 0x5a2f10
-void DrawBlipMarkers_5a2f10() {
+void DrawBlipMarkers() {
     for (unsigned i = 0; i < 175; i++) {
         char* b = gBlips_c36858[i];
         unsigned char fl = b[0x25];
@@ -316,7 +316,7 @@ void DrawBlipMarkers_5a2f10() {
         float size;
         switch (d >> 2 & 0xf) {
         case 1: {
-            char* v = AtHandle_5a2(gVehiclePool_5a2, *(int*)(b + 4), 0xa18);
+            char* v = AtHandle_5a2(gVehiclePool, *(int*)(b + 4), 0xa18);
             if (!shown)
                 continue;
             float h = *(float*)(((CEntityCol_5a2*)v)->GetColModel() + 0x14);
@@ -328,7 +328,7 @@ void DrawBlipMarkers_5a2f10() {
             break;
         }
         case 2: {
-            char* p = AtHandle_5a2(gPedPool_5a2, *(int*)(b + 4), 0x7c4);
+            char* p = AtHandle_5a2(gPedPool, *(int*)(b + 4), 0x7c4);
             if (p && (*(unsigned*)(p + 0x46c) & 0x100))
                 p = *(char**)(p + 0x58c);
             if (!shown)
@@ -346,18 +346,18 @@ void DrawBlipMarkers_5a2f10() {
             pos.x = pos.y = pos.z = 0.0f;
             float h;
             if ((d & 0x3c) == 0xc) {
-                char* o = AtHandle_5a2(gObjectPool_5a2, *(int*)(b + 4), 0x19c);
-                h = *(float*)(*(char**)(gModelInfos_5a2[*(short*)(o + 0x22)] + 0x14) + 0x14);
+                char* o = AtHandle_5a2(gObjectPool, *(int*)(b + 4), 0x19c);
+                h = *(float*)(*(char**)(gModelInfos[*(short*)(o + 0x22)] + 0x14) + 0x14);
                 pos = *EntPos_5a2(o);
             } else {
                 h = 2.0f;
-                int k = GetActualPickupIndex_5a2(*(int*)(b + 4));
+                int k = GetActualPickupIndex(*(int*)(b + 4));
                 if (k >= 0) {
                     CVector t;
-                    pos = *((CPickupPos_5a2*)gPickups_9f02d8_5a2[k])->GetPosn(&t);
+                    pos = *((CPickupPos_5a2*)gPickups[k])->GetPosn(&t);
                 }
             }
-            if (!gCurrArea_5a2 && !Func_560ee0(-1)[0x2f])
+            if (!gCurrArea && !FindPlayerPed(-1)[0x2f])
                 h = (float)(h + 1.0 + 0.800000011920929);
             else
                 h = (float)(0.800000011920929 + h + 0.800000011920929);
@@ -366,31 +366,31 @@ void DrawBlipMarkers_5a2f10() {
             break;
         }
         case 5: {
-            if (Func_469de0_5a2() || !shown || !Func_560ee0(-1))
+            if (Func_469de0() || !shown || !FindPlayerPed(-1))
                 continue;
-            bool inside = Func_560ee0(-1)[0x2f] != 0;
+            bool inside = FindPlayerPed(-1)[0x2f] != 0;
             if (*(int*)(b + 0x20) ? inside : !inside)
-                PlaceMarkerSet_5a2(id, 1, (float*)(b + 8), 2.0f, 0xff, 0, 0, 0xe4, 0x800, 0.2f, 0);
+                PlaceMarkerSet(id, 1, (float*)(b + 8), 2.0f, 0xff, 0, 0, 0xe4, 0x800, 0.2f, 0);
             continue;
         }
         default:
             continue;
         }
-        PlaceMarker_5a2(id, &pos, size, (unsigned char)(c >> 24), (unsigned char)(c >> 16), (unsigned char)(c >> 8),
+        PlaceMarkerCone(id, &pos, size, (unsigned char)(c >> 24), (unsigned char)(c >> 16), (unsigned char)(c >> 8),
                         0xff, 0x400, 0.2f, 5, 1);
     }
 }
 
 void Func_5a0810();                                // 0x5a0810
-void* FindPlayerVehicle_5a3(int i, bool b);        // 0x560da0
+void* FindPlayerVehicle_560da0(int i, bool b);        // 0x560da0
 struct CPlayerInfo_5a3 { char Func_560780(); };    // 0x560780
-extern unsigned char g_abbe23_5a3;                 // 0xabbe23
-CVector* FindPlayerSpeed_5a3(int player);          // 0x560d60
-int  Func_444000_5a3();                            // 0x444000 (two players)
-extern int g_9146a8_5a3;                           // 0x9146a8
+extern unsigned char g_abbe23;                 // 0xabbe23
+CVector* FindPlayerSpeed(int player);          // 0x560d60
+int  Func_444000();                            // 0x444000 (two players)
+extern int g_9146a8;                           // 0x9146a8
 extern float g_c383b0_5a3;                         // 0xc383b0: radar centre x
 extern float g_c383b4_5a3;                         // 0xc383b4: radar centre y
-extern int g_c3395c_5a3;                           // 0xc3395c
+extern int g_c3395c;                           // 0xc3395c
 void Func_5a3cd0();                                // 0x5a3cd0
 extern float gRadarRange_c36494;                   // 0xc36494
 // the radar range (planes by height: 340..350 over 60..180 m; other vehicles by speed: 180..350; on foot
@@ -400,11 +400,11 @@ extern float gRadarRange_c36494;                   // 0xc36494
 void Func_5a3fb0() {
     Func_5a0810();
     float r;
-    if (!FindPlayerVehicle_5a3(-1, false) || ((CPlayerInfo_5a3*)(gArr_c100d0 + gField_c100bc * 0x190))->Func_560780()) {
-        r = g_abbe23_5a3 ? (float)(int)(180 - g_abbe23_5a3) : 180.0f;
-    } else if (FindPlayerVehicle_5a3(-1, false) && *(int*)((char*)FindPlayerVehicle_5a3(-1, false) + 0x594) == 4 &&
-               *(short*)((char*)FindPlayerVehicle_5a3(-1, false) + 0x22) != 0x21b) {
-        char* v = (char*)FindPlayerVehicle_5a3(-1, false);
+    if (!FindPlayerVehicle_560da0(-1, false) || ((CPlayerInfo_5a3*)(gPlayers + gPlayerIndex * 0x190))->Func_560780()) {
+        r = g_abbe23 ? (float)(int)(180 - g_abbe23) : 180.0f;
+    } else if (FindPlayerVehicle_560da0(-1, false) && *(int*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x594) == 4 &&
+               *(short*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x22) != 0x21b) {
+        char* v = (char*)FindPlayerVehicle_560da0(-1, false);
         CVector* p = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
         float z = (float)(p->z / 200.0);
         if (z < 0.3f)
@@ -414,7 +414,7 @@ void Func_5a3fb0() {
         else
             r = 350.0f;
     } else {
-        CVector* s = FindPlayerSpeed_5a3(-1);
+        CVector* s = FindPlayerSpeed(-1);
         float m = s->x * s->x + s->y * s->y + s->z * s->z;
         m = (float)sqrt(m);
         if (m < 0.3f)
@@ -426,15 +426,15 @@ void Func_5a3fb0() {
     }
     gRadarRange_c36494 = r;
     CVector t;
-    if (!Func_444000_5a3()) {
+    if (!Func_444000()) {
         Func_5610d0(&t.x, 0);
         g_c383b0_5a3 = t.x;
         g_c383b4_5a3 = t.y;
-    } else if (g_9146a8_5a3 == 0) {
+    } else if (g_9146a8 == 0) {
         CVector* q = (CVector*)Func_5610d0(&t.x, 0);
         g_c383b0_5a3 = q->x;
         g_c383b4_5a3 = q->y;
-    } else if (g_9146a8_5a3 == 1) {
+    } else if (g_9146a8 == 1) {
         CVector* q = (CVector*)Func_5610d0(&t.x, 1);
         g_c383b0_5a3 = q->x;
         g_c383b4_5a3 = q->y;
@@ -446,13 +446,13 @@ void Func_5a3fb0() {
         g_c383b0_5a3 = (float)(sx * 0.5);
         g_c383b4_5a3 = (float)(0.5 * sy);
     }
-    if (!gCurrArea_5a2 && !Func_560ee0(-1)[0x2f] && g_c3395c_5a3 != 1)
+    if (!gCurrArea && !FindPlayerPed(-1)[0x2f] && g_c3395c != 1)
         Func_5a3cd0();
 }
 
 // blips of a type and entity handle reset (scale 1, defaults, display and type cleared)
 // 0x5a52d0
-void Func_5a52d0(unsigned type, int entity) {
+void ClearBlip(unsigned type, int entity) {
     for (int i = 0; i < 175; i++) {
         char* b = gBlips_c36858[i];
         if ((((unsigned char)b[0x26] >> 2 & 0xf) == type) && *(int*)(b + 4) == entity) {
@@ -487,7 +487,7 @@ extern float gRadarRange_c36494;           // 0xc36494
 extern int  gRadarTxdSlots_c365f8[0x90];   // 0xc365f8
 // radar init: blips cleared, the radar tile dictionaries ("radarNN")
 // 0x5a5800
-void InitRadar_5a5800() {
+void InitRadar() {
     g_c36484_5a5 = 0;
     g_c36480_5a5 = 0;
     for (int i = 0; i < 0xaf; i++) {
@@ -503,15 +503,15 @@ void InitRadar_5a5800() {
     char name[16];
     for (int i = 0; i < 0x90; i++) {
         sprintf(name, "radar%02d", i);
-        gRadarTxdSlots_c365f8[i] = FindTxdSlot_59f(name);
+        gRadarTxdSlots_c365f8[i] = FindTxdSlot(name);
     }
 }
 
 #include "StaticObjects.h"
 extern CStatic_756970 g_c383b8[64];              // 0xc383b8: radar sprites
-extern int   gScreenW_ca3db0_5a5;                // 0xca3db0
-extern int   gField_ca3db4_5a5;                  // 0xca3db4
-extern char* gRwEngineInstance_5a5;              // 0xd23664
+extern int   gScreenW;                // 0xca3db0
+extern int   gScreenH;                  // 0xca3db4
+extern char* gRwEngineInstance;              // 0xd23664
 void Func_757690_5a5(const CRect& rc, const CRGBA_72f340& c); // 0x757690: filled rect
 void Func_5a55a0();                              // 0x5a55a0
 void Func_5a0620(float* screen, float* radar);   // 0x5a0620: radar -> screen
@@ -524,9 +524,9 @@ void Func_5a1bf0(float x, float y);              // 0x5a1bf0
 void Func_5a1ac0(CStatic_756970* s, float x, float y, float angle, int w, int h, CRGBA_72f340 c); // 0x5a1ac0
 float Func_561100(int player);                   // 0x561100: heading
 struct CPed_5a5 { bool Func_6261a0(); };         // 0x6261a0
-void* GetPad_5a5(int i);                         // 0x550530
+void* GetPad(int i);                         // 0x550530
 extern char  g_c339b0_5a5;                       // 0xc339b0
-extern char  g_c007b8_5a5;                       // 0xc007b8
+extern char  gMouseCur;                       // 0xc007b8
 extern int   g_c339f0_5a5;                       // 0xc339f0: map cursor x
 extern int   g_c339f4_5a5;                       // 0xc339f4: map cursor y
 extern char  g_c339ec_5a5;                       // 0xc339ec
@@ -536,8 +536,8 @@ extern char  g_c33980_5a5;                       // 0xc33980
 extern float g_c36488_5a5;                       // 0xc36488: radar rotation (cos?)
 extern float g_c3648c_5a5;                       // 0xc3648c: radar rotation (sin?)
 extern float g_c36490_5a5;                       // 0xc36490: radar angle
-extern unsigned char gActiveCam_5a5;             // 0xbfc4a1
-extern char  gCams_5a5[];                        // 0xbfc5c8 (0x238 each; +0 mode)
+extern unsigned char gActiveCam;             // 0xbfc4a1
+extern char  gCams[];                        // 0xbfc5c8 (0x238 each; +0 mode)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 struct RadarPoint { float x, y; };
@@ -547,10 +547,10 @@ int Im2DRenderPrimitive(int type, void* verts, int count); // 0x761d00
 void SetSpriteMaskVertices_757430(int count, const float* positions, float z); // 0x757430
 void SetTexturedSpriteVertices_757010(int count, const float* positions, const float* uv,
                                       CRGBA_72f340 color); // 0x757010
-void* Func_7617b0(void* dictionary); // 0x7617b0
+void* GetFirstTexture(void* dictionary); // 0x7617b0
 
 static void RadarRenderState(int state, unsigned value) {
-    (*(int (**)(int, unsigned))(gRwEngineInstance_5a5 + 0x20))(state, value);
+    (*(int (**)(int, unsigned))(gRwEngineInstance + 0x20))(state, value);
 }
 
 // 0x5a0420
@@ -571,12 +571,12 @@ void Func_5a0620(float* screen, float* radar) {
         screen[1] = g_c339a4 - radar[1] * g_c3399c;
         return;
     }
-    double sx = gScreenW_ca3db0_5a5 / 640.0;
-    double sy = gField_ca3db4_5a5 / 448.0;
+    double sx = gScreenW / 640.0;
+    double sy = gScreenH / 448.0;
     double width = sx * 94.0;
     double height = sy * 76.0;
     screen[0] = (float)(radar[0] * width * 0.5 + sx * 50.0 + width * 0.5);
-    screen[1] = (float)(height * 0.5 + (gField_ca3db4_5a5 - sy * 104.0) - height * radar[1] * 0.5);
+    screen[1] = (float)(height * 0.5 + (gScreenH - sy * 104.0) - height * radar[1] * 0.5);
 }
 
 // 0x5a06c0
@@ -591,8 +591,8 @@ void Func_5a06c0(float* radar, float* world) {
 }
 
 struct CRadarCamera_5a0 { int Func_5175b0(); }; // 0x5175b0
-extern CRadarCamera_5a0 gRadarCamera_5a0; // 0xbfc448
-extern CMatrix* gRadarCameraMatrix_5a0; // 0xbfc45c
+extern CRadarCamera_5a0 gCamera; // 0xbfc448
+extern CMatrix* gCamMatrix; // 0xbfc45c
 extern float gRadarCameraHeading_5a0; // 0xbfc458
 
 // 0x5a0810
@@ -602,14 +602,14 @@ void Func_5a0810() {
         g_c36488_5a5 = 1.0f;
         return;
     }
-    int state = gRadarCamera_5a0.Func_5175b0();
+    int state = gCamera.Func_5175b0();
     float angle;
     if (state == 3) {
-        CMatrix* matrix = gRadarCameraMatrix_5a0;
+        CMatrix* matrix = gCamMatrix;
         angle = matrix ? atan2f(-matrix->up.x, matrix->up.y) : gRadarCameraHeading_5a0;
         g_c36490_5a5 = angle;
     } else {
-        char* active = gCams_5a5 + gActiveCam_5a5 * 0x238;
+        char* active = gCams + gActiveCam * 0x238;
         CEntity* target = *(CEntity**)(active + 0x210);
         CVector direction;
         if (*(short*)active == 0x10) {
@@ -618,7 +618,7 @@ void Func_5a0810() {
         } else {
             direction = *target->GetPosition() - *(CVector*)(active + 0x19c);
         }
-        if (!gRadarCamera_5a0.Func_5175b0()) {
+        if (!gCamera.Func_5175b0()) {
             direction = target->GetMatrix()->up;
             direction.Normalise();
         }
@@ -708,7 +708,7 @@ void DrawRadarMask_5a29a0() {
     RadarRenderState(29, 8);
     for (int i = 0; i < 4; ++i)
         Func_5a0620(&screen[i].x, &corners[i].x);
-    SetSpriteMaskVertices_757430(4, &screen[0].x, *(float*)(gRwEngineInstance_5a5 + 0x1c));
+    SetSpriteMaskVertices_757430(4, &screen[0].x, *(float*)(gRwEngineInstance + 0x1c));
     Im2DRenderPrimitive(5, gSpriteVerts, 4);
     for (int i = 0; i < 4; ++i) {
         Func_5a0620(&screen[0].x, &corners[i].x);
@@ -724,7 +724,7 @@ void DrawRadarMask_5a29a0() {
 }
 
 struct RadarTxdSlot { void* dictionary; char field_4[8]; };
-extern ObjectPool<RadarTxdSlot>* gRadarTxdPool; // 0xd14018
+extern ObjectPool<RadarTxdSlot>* gTxdPool; // 0xd14018
 
 // 0x5a3570
 void DrawRadarTile_5a3570(int x, int y) {
@@ -736,10 +736,10 @@ void DrawRadarTile_5a3570(int x, int y) {
         int slot = gRadarTxdSlots_c365f8[x + 12 * y];
         if (slot == -1)
             return;
-        RadarTxdSlot* txd = gRadarTxdPool->GetAt(slot);
+        RadarTxdSlot* txd = gTxdPool->GetAt(slot);
         if (!txd || !txd->dictionary)
             return;
-        texture = (void**)Func_7617b0(txd->dictionary);
+        texture = (void**)GetFirstTexture(txd->dictionary);
         if (!texture)
             return;
     }
@@ -768,9 +768,9 @@ void DrawRadarTile_5a3570(int x, int y) {
         Im2DRenderPrimitive(5, gSpriteVerts, count);
 }
 
-extern char gRadarTerritoriesEnabled_5a3; // 0x9e2630
+extern char g_9e2630; // 0x9e2630
 extern char gRadarTerritoriesVisible_5a3; // 0xc33981
-extern unsigned short gRadarTerritoryCount_5a3; // 0xc30934
+extern unsigned short g_c30934; // 0xc30934
 extern float gRadarTerritoryBounds_5a3[4]; // 0xc384c4
 extern unsigned gRadarTerritoryBoundsInit_5a3; // 0xc384d4
 
@@ -783,7 +783,7 @@ void DrawRadarTerritories_5a3a80(int) {
         gRadarTerritoryBounds_5a3[1] = -1000000.0f;
         gRadarTerritoryBounds_5a3[2] = -1000000.0f;
     }
-    if (gRadarTerritoriesEnabled_5a3 && gRadarTerritoriesVisible_5a3 && gRadarTerritoryCount_5a3)
+    if (g_9e2630 && gRadarTerritoriesVisible_5a3 && g_c30934)
         gta_missing_at(0x5a3ae6, "draw the radar territory overlay");
 }
 
@@ -808,7 +808,7 @@ void Func_5a3cd0() {
         for (int dx = -1; dx <= 1; ++dx)
             DrawRadarTile_5a3570(x + dx, y + dy);
     DrawRadarTerritories_5a3a80(0);
-    CVehicle* vehicle = (CVehicle*)FindPlayerVehicle_5a3(-1, false);
+    CVehicle* vehicle = (CVehicle*)FindPlayerVehicle_560da0(-1, false);
     if (vehicle && *(int*)((char*)vehicle + 0x594) == 4 && vehicle->m_modelIndex != 0x21b)
         gta_missing_at(0x5a3e95, "draw the aircraft radar horizon");
     RadarRenderState(6, 0);
@@ -823,8 +823,8 @@ struct CRadarSpriteDraw {
 // 0x5a1ac0
 void Func_5a1ac0(CStatic_756970* sprite, float x, float y, float angle, int w, int h, CRGBA_72f340 color) {
     if (g_c33991) {
-        x = (float)(gScreenW_ca3db0_5a5 / 640.0 * x);
-        y = (float)(gField_ca3db4_5a5 / 448.0 * y);
+        x = (float)(gScreenW / 640.0 * x);
+        y = (float)(gScreenH / 448.0 * y);
         Func_5a04b0(&x, &y);
     }
     angle = (float)(angle - (double)0.7853981852531433f);
@@ -864,7 +864,7 @@ static bool RadarLayerEnabled(int layer) {
 
 // 0x5a0d20
 char Func_5a0d20(int sprite, char layer) {
-    if (gCurrArea_5a2 || Func_560ee0(-1)[0x2f])
+    if (gCurrArea || FindPlayerPed(-1)[0x2f])
         return RadarSpriteAllowedInside(sprite);
     int spriteLayer = RadarSpriteLayer(sprite);
     return !spriteLayer || spriteLayer == layer || (layer < 0 && RadarLayerEnabled(spriteLayer));
@@ -876,11 +876,11 @@ extern unsigned short gRadarLegendCount_5a3; // 0xc36838
 // 0x5a32f0
 void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
     if (g_c33991) {
-        x = (float)(gScreenW_ca3db0_5a5 / 640.0 * x);
-        y = (float)(gField_ca3db4_5a5 / 448.0 * y);
+        x = (float)(gScreenW / 640.0 * x);
+        y = (float)(gScreenH / 448.0 * y);
         Func_5a04b0(&x, &y);
     }
-    if (gCurrArea_5a2 || Func_560ee0(-1)[0x2f]) {
+    if (gCurrArea || FindPlayerPed(-1)[0x2f]) {
         if (!RadarSpriteAllowedInside(sprite))
             return;
     } else {
@@ -888,8 +888,8 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
         if (layer && !RadarLayerEnabled(layer))
             return;
     }
-    float w = (float)(unsigned)(int)(gScreenW_ca3db0_5a5 / 640.0 * 8.0);
-    float h = (float)(unsigned)(int)(gField_ca3db4_5a5 / 448.0 * 8.0);
+    float w = (float)(unsigned)(int)(gScreenW / 640.0 * 8.0);
+    float h = (float)(unsigned)(int)(gScreenH / 448.0 * 8.0);
     CRect rect;
     rect.left = x - w;
     rect.right = x + w;
@@ -905,13 +905,13 @@ void Func_5a32f0(int sprite, float x, float y, unsigned char alpha) {
     gRadarLegendSprites_5a3[gRadarLegendCount_5a3++] = legendId;
 }
 
-extern unsigned gRadarZonesRevealed_5a0; // 0xc2eff4
+extern unsigned g_c2eff4; // 0xc2eff4
 bool Func_585a70(float x, float y); // 0x585a70
 
 // 0x5a0cc0
 bool RadarBlipZoneVisible_5a0cc0(int index) {
     char* blip = gBlips_c36858[index];
-    if (g_c33991 && (blip[0x25] & 4) && gRadarZonesRevealed_5a0 < 80)
+    if (g_c33991 && (blip[0x25] & 4) && g_c2eff4 < 80)
         return Func_585a70(*(float*)(blip + 8), *(float*)(blip + 0xc));
     return true;
 }
@@ -922,16 +922,16 @@ bool RadarBlipZoneVisible_5a0cc0(int index) {
 void Func_5a04b0(float* x, float* y) {
     short half = g_c339b0_5a5 ? (short)(int)g_c3399c : 140;
     int k = half;
-    double v = ((g_c339a0 - k) * (gScreenW_ca3db0_5a5 / 640.0));
+    double v = ((g_c339a0 - k) * (gScreenW / 640.0));
     if (*x < v)
         *x = (float)v;
-    v = ((g_c339a0 + k) * (gScreenW_ca3db0_5a5 / 640.0));
+    v = ((g_c339a0 + k) * (gScreenW / 640.0));
     if (*x > v)
         *x = (float)v;
-    v = ((g_c339a4 - k) * (gField_ca3db4_5a5 / 448.0));
+    v = ((g_c339a4 - k) * (gScreenH / 448.0));
     if (*y < v)
         *y = (float)v;
-    v = ((g_c339a4 + k) * (gField_ca3db4_5a5 / 448.0));
+    v = ((g_c339a4 + k) * (gScreenH / 448.0));
     if (*y > v)
         *y = (float)v;
 }
@@ -946,13 +946,13 @@ unsigned char RadarBlipAlpha_5a0580(float distance) {
     return (unsigned char)(int)alpha;
 }
 
-extern char gRadarWorldMarkers_5a4; // 0x8a3648
+extern char gDbgScriptAreas; // 0x8a3648
 extern char gRadarHeightMarkersVisible_5a4; // 0xc3397f
 void DrawRadarMarker3D_5a16b0(float x, float y, float z, unsigned color, float scale); // 0x5a16b0
-void DrawQuad_758150_5a1(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
+void DrawQuad_758150(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4,
                          const CRGBA_72f340& c); // 0x758150
 
-extern int gTimeInMs_5a4; // 0xc0fd78
+extern int gTime2; // 0xc0fd78
 extern char gMapPlayerBlink_94337c; // 0x94337c: the player marker shown (blinks: 500 ms on, 200 ms off)
 extern unsigned gMapPlayerBlinkTime_c384c0; // 0xc384c0
 // a blip's height marker at (x, y) (map page: 640x448 coordinates): a black outline (size + 1..3) under
@@ -962,45 +962,45 @@ extern unsigned gMapPlayerBlinkTime_c384c0; // 0xc384c0
 void DrawRadarHeightMarker_5a1240(float x, float y, int size, unsigned char r, unsigned char g,
                                   unsigned char b, unsigned char a, char height) {
     if (g_c33991) {
-        x = (float)(gScreenW_ca3db0_5a5 / 640.0 * x);
-        y = (float)(gField_ca3db4_5a5 / 448.0 * y);
+        x = (float)(gScreenW / 640.0 * x);
+        y = (float)(gScreenH / 448.0 * y);
         Func_5a04b0(&x, &y);
     }
     RadarRenderState(1, 0);
     switch ((unsigned char)height) {
     case 0: {
         float s3 = (float)(unsigned)(size + 3);
-        float top = (float)(y - s3 * (gField_ca3db4_5a5 / 448.0));
-        float bottom = (float)((float)(unsigned)(size + 2) * (gField_ca3db4_5a5 / 448.0) + y);
-        double d = gScreenW_ca3db0_5a5 / 640.0 * s3;
-        DrawQuad_758150_5a1((float)(d + x), bottom, (float)(x - d), bottom, x, top, x, top, CRGBA_72f340(0, 0, 0, a));
+        float top = (float)(y - s3 * (gScreenH / 448.0));
+        float bottom = (float)((float)(unsigned)(size + 2) * (gScreenH / 448.0) + y);
+        double d = gScreenW / 640.0 * s3;
+        DrawQuad_758150((float)(d + x), bottom, (float)(x - d), bottom, x, top, x, top, CRGBA_72f340(0, 0, 0, a));
         float s1 = (float)(unsigned)(size + 1);
-        float h = (float)(s1 * (gField_ca3db4_5a5 / 448.0));
+        float h = (float)(s1 * (gScreenH / 448.0));
         top = y - h;
         bottom = y + h;
-        d = gScreenW_ca3db0_5a5 / 640.0 * s1;
-        DrawQuad_758150_5a1((float)(d + x), bottom, (float)(x - d), bottom, x, top, x, top, CRGBA_72f340(r, g, b, a));
+        d = gScreenW / 640.0 * s1;
+        DrawQuad_758150((float)(d + x), bottom, (float)(x - d), bottom, x, top, x, top, CRGBA_72f340(r, g, b, a));
         break;
     }
     case 1: {
-        float top = (float)(y - (float)(unsigned)(size + 2) * (gField_ca3db4_5a5 / 448.0));
+        float top = (float)(y - (float)(unsigned)(size + 2) * (gScreenH / 448.0));
         float s3 = (float)(unsigned)(size + 3);
-        double d = s3 * (gScreenW_ca3db0_5a5 / 640.0);
-        float bottom = (float)(y + s3 * (gField_ca3db4_5a5 / 448.0));
-        DrawQuad_758150_5a1(x, bottom, x, bottom, (float)(x + d), top, (float)(x - d), top, CRGBA_72f340(0, 0, 0, a));
+        double d = s3 * (gScreenW / 640.0);
+        float bottom = (float)(y + s3 * (gScreenH / 448.0));
+        DrawQuad_758150(x, bottom, x, bottom, (float)(x + d), top, (float)(x - d), top, CRGBA_72f340(0, 0, 0, a));
         float s1 = (float)(unsigned)(size + 1);
-        float h = (float)(s1 * (gField_ca3db4_5a5 / 448.0));
+        float h = (float)(s1 * (gScreenH / 448.0));
         top = y - h;
-        d = gScreenW_ca3db0_5a5 / 640.0 * s1;
+        d = gScreenW / 640.0 * s1;
         bottom = y + h;
-        DrawQuad_758150_5a1(x, bottom, x, bottom, (float)(x + d), top, (float)(x - d), top, CRGBA_72f340(r, g, b, a));
+        DrawQuad_758150(x, bottom, x, bottom, (float)(x + d), top, (float)(x - d), top, CRGBA_72f340(r, g, b, a));
         break;
     }
     case 2: {
         float s1 = (float)(unsigned)(size + 1);
         CRect rc;
-        float w = (float)(s1 * (gScreenW_ca3db0_5a5 / 640.0));
-        float h = (float)(gField_ca3db4_5a5 / 448.0 * s1);
+        float w = (float)(s1 * (gScreenW / 640.0));
+        float h = (float)(gScreenH / 448.0 * s1);
         rc.left = x - w;
         rc.top = y - h;
         rc.right = x + w;
@@ -1008,8 +1008,8 @@ void DrawRadarHeightMarker_5a1240(float x, float y, int size, unsigned char r, u
         Func_757690_5a5(rc, CRGBA_72f340(0, 0, 0, a));
         float s0 = (float)(unsigned)size;
         CRect inner;
-        w = (float)(s0 * (gScreenW_ca3db0_5a5 / 640.0));
-        h = (float)(gField_ca3db4_5a5 / 448.0 * s0);
+        w = (float)(s0 * (gScreenW / 640.0));
+        h = (float)(gScreenH / 448.0 * s0);
         inner.left = x - w;
         inner.top = y - h;
         inner.right = x + w;
@@ -1055,14 +1055,14 @@ struct CRadarEntryExit_5a4 { void Func_441440(CVector* position); }; // 0x441440
 // 0x5a4220
 void Func_5a4220(int index, char pass) {
     char* blip = gBlips_c36858[index];
-    if ((blip[0x26] & 0x3c) == 0x14 && Func_469de0_5a2())
+    if ((blip[0x26] & 0x3c) == 0x14 && Func_469de0())
         return;
     unsigned flags = (unsigned char)blip[0x25];
-    unsigned color = (flags >> 6) ? gHudColours_5a1.GetIntColour((flags >> 6) == 1 ? 13 : 0)
+    unsigned color = (flags >> 6) ? gHudColours.GetIntColour((flags >> 6) == 1 ? 13 : 0)
                                   : GetRadarTraceColour_5a19e0(*(int*)blip, flags & 1, 0);
     CVector position = *(CVector*)(blip + 8);
     int display = blip[0x26] & 3;
-    if ((display == 3 || display == 1) && gRadarWorldMarkers_5a4) {
+    if ((display == 3 || display == 1) && gDbgScriptAreas) {
         float& scale = *(float*)(blip + 0x18);
         DrawRadarMarker3D_5a16b0(position.x, position.y, position.z, color, scale);
         scale = (float)(scale - (double)0.1f);
@@ -1079,7 +1079,7 @@ void Func_5a4220(int index, char pass) {
     Func_5a06c0(&radar.x, &position.x);
     float length = Func_5a0420(&radar.x);
     unsigned char alpha = RadarBlipAlpha_5a0580(length);
-    if (g_abbe23_5a3)
+    if (g_abbe23)
         length = 255.0f;
     if (!(flags & 0x20))
         alpha = (unsigned char)color;
@@ -1105,23 +1105,23 @@ void Func_5a4220(int index, char pass) {
 // 0x5a1bf0
 void Func_5a1bf0(float x, float y) {
     if (gMapPlayerBlink_94337c) {
-        if ((unsigned)(gTimeInMs_5a4 - gMapPlayerBlinkTime_c384c0) > 500) {
-            gMapPlayerBlinkTime_c384c0 = gTimeInMs_5a4;
+        if ((unsigned)(gTime2 - gMapPlayerBlinkTime_c384c0) > 500) {
+            gMapPlayerBlinkTime_c384c0 = gTime2;
             gMapPlayerBlink_94337c = 0;
             goto legend;
         }
     } else {
-        if ((unsigned)(gTimeInMs_5a4 - gMapPlayerBlinkTime_c384c0) <= 200)
+        if ((unsigned)(gTime2 - gMapPlayerBlinkTime_c384c0) <= 200)
             goto legend;
-        gMapPlayerBlinkTime_c384c0 = gTimeInMs_5a4;
+        gMapPlayerBlinkTime_c384c0 = gTime2;
         gMapPlayerBlink_94337c = 1;
     }
     {
         float angle = (float)(Func_561100(0) + 3.1415927410125732);
         CRGBA_72f340 white(0xff, 0xff, 0xff, 0xff);
         float a = (float)(angle + 1.5707963705062866);
-        int h = (int)(gField_ca3db4_5a5 / 448.0 * 25.0);
-        int w = (int)(gScreenW_ca3db0_5a5 / 640.0 * 25.0);
+        int h = (int)(gScreenH / 448.0 * 25.0);
+        int w = (int)(gScreenW / 640.0 * 25.0);
         double py = y;
         float sy = (float)(py - sinf(a) * 17.0);
         float sx = (float)(cosf(a) * 17.0 + x);
@@ -1132,14 +1132,14 @@ legend:
 }
 
 extern float gRadarRunways_5a5[4][4]; // 0x943118: x, y, heading (degrees), approach length
-extern char gScriptThings_b0c6c0_5a4[][0x7c]; // 0xb0c6c0 (script things of type 2: +0x14 position, +0x20 radius)
-extern char g_abbe22_5a4; // 0xabbe22
+extern char gScrThings2[][0x7c]; // 0xb0c6c0 (script things of type 2: +0x14 position, +0x20 radius)
+extern char g_abbe22; // 0xabbe22
 extern char gRunwayApproachHidden_5a4; // 0xc384d8
 extern unsigned gRunwayApproachLast_5a4; // 0xc384dc
 extern short gRunwayApproachMark_5a4; // 0xc384e0 (function static)
 extern short gRunwayApproachDist_5a4; // 0xc384e4 (function static)
 extern unsigned gRunwayApproachInit_5a4; // 0xc384e8: the two statics' guard bits
-int GetScriptThingIndex_5a4(int handle, unsigned char type); // 0x488d00
+int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 struct CVector2D_5a4 { float x, y; float Magnitude(); }; // 0x4219e0
 void DrawRadarCircle_757890(float* centre, float radius, const CRGBA_72f340& color, int segments); // 0x757890
 
@@ -1159,10 +1159,10 @@ void Func_5a44b0(int index, char pass) {
     unsigned char r = *(unsigned char*)&g_c36480_5a5;
     switch ((unsigned char)blip[0x26] >> 2 & 0xf) {
     case 1:
-        entity = (CEntity*)AtHandle_5a2(gVehiclePool_5a2, *(int*)(blip + 4), 0xa18);
+        entity = (CEntity*)AtHandle_5a2(gVehiclePool, *(int*)(blip + 4), 0xa18);
         goto entity_position;
     case 2: {
-        char* ped = AtHandle_5a2(gPedPool_5a2, *(int*)(blip + 4), 0x7c4);
+        char* ped = AtHandle_5a2(gPedPool, *(int*)(blip + 4), 0x7c4);
         if (!ped)
             return;
         entity = (CEntity*)ped;
@@ -1171,7 +1171,7 @@ void Func_5a44b0(int index, char pass) {
         goto entity_position;
     }
     case 3:
-        entity = (CEntity*)AtHandle_5a2(gObjectPool_5a2, *(int*)(blip + 4), 0x19c);
+        entity = (CEntity*)AtHandle_5a2(gObjectPool, *(int*)(blip + 4), 0x19c);
     entity_position:
         if (!entity)
             return;
@@ -1180,20 +1180,20 @@ void Func_5a44b0(int index, char pass) {
             (*(CRadarEntryExit_5a4**)((char*)entity + 0x78c))->Func_441440(&position);
         break;
     case 6: {
-        int i = GetScriptThingIndex_5a4(*(int*)(blip + 4), 2);
+        int i = GetScriptThingIndex(*(int*)(blip + 4), 2);
         if (i < 0)
             return;
-        thing = gScriptThings_b0c6c0_5a4[i];
+        thing = gScrThings2[i];
         if (!thing)
             return;
         position = *(CVector*)(thing + 0x14);
         break;
     }
     case 7: {
-        int i = GetActualPickupIndex_5a2(*(int*)(blip + 4));
+        int i = GetActualPickupIndex(*(int*)(blip + 4));
         if (i < 0)
             return;
-        char* pickup = gPickups_9f02d8_5a2[i];
+        char* pickup = gPickups[i];
         if (!pickup)
             return;
         position.x = (float)(*(short*)(pickup + 0x10) * 0.125);
@@ -1203,10 +1203,10 @@ void Func_5a44b0(int index, char pass) {
     }
     case 8: {
         runway = 1;
-        CVector* a = ((CEntity*)FindPlayerVehicle_5a3(-1, false))->GetPosition();
-        CVector* b = ((CEntity*)FindPlayerVehicle_5a3(-1, false))->GetPosition();
-        CVector* c = ((CEntity*)FindPlayerVehicle_5a3(-1, false))->GetPosition();
-        CVector* d = ((CEntity*)FindPlayerVehicle_5a3(-1, false))->GetPosition();
+        CVector* a = ((CEntity*)FindPlayerVehicle_560da0(-1, false))->GetPosition();
+        CVector* b = ((CEntity*)FindPlayerVehicle_560da0(-1, false))->GetPosition();
+        CVector* c = ((CEntity*)FindPlayerVehicle_560da0(-1, false))->GetPosition();
+        CVector* d = ((CEntity*)FindPlayerVehicle_560da0(-1, false))->GetPosition();
         float* rw = gRadarRunways_5a5[r];
         runwayDistance = sqrtf((rw[1] - d->y) * (rw[1] - c->y) + (rw[0] - a->x) * (rw[0] - b->x));
         if (!(runwayDistance < 500.0)) {
@@ -1233,7 +1233,7 @@ void Func_5a44b0(int index, char pass) {
         RadarPoint moved = {position.x, position.y};
         Func_5a06c0(&radar.x, &moved.x);
         float length = sqrtf(radar.x * radar.x + radar.y * radar.y);
-        if (length < 0.8999999761581421 && (unsigned)(gTimeInMs_5a4 - gRunwayApproachLast_5a4) <= 3) {
+        if (length < 0.8999999761581421 && (unsigned)(gTime2 - gRunwayApproachLast_5a4) <= 3) {
             Func_5a0420(&radar.x);
             break;
         }
@@ -1249,7 +1249,7 @@ void Func_5a44b0(int index, char pass) {
             gRunwayApproachMark_5a4 = dist;
             gRunwayApproachHidden_5a4 = 1;
         }
-        gRunwayApproachLast_5a4 = gTimeInMs_5a4;
+        gRunwayApproachLast_5a4 = gTime2;
         Func_5a0420(&radar.x);
         break;
     }
@@ -1258,7 +1258,7 @@ void Func_5a44b0(int index, char pass) {
     }
     unsigned char flags = blip[0x25];
     unsigned color = GetRadarTraceColour_5a19e0(*(int*)blip, flags & 1, flags >> 3 & 1);
-    if (((blip[0x26] & 3) == 3 || (blip[0x26] & 3) == 1) && gRadarWorldMarkers_5a4) {
+    if (((blip[0x26] & 3) == 3 || (blip[0x26] & 3) == 1) && gDbgScriptAreas) {
         float& scale = *(float*)(blip + 0x18);
         DrawRadarMarker3D_5a16b0(position.x, position.y, position.z, color, scale);
         scale = (float)(scale - (double)0.1f);
@@ -1277,7 +1277,7 @@ void Func_5a44b0(int index, char pass) {
     if ((blip[0x25] & 4) && length > 1.0f && !g_c33991)
         return;
     int type = (unsigned char)blip[0x26] >> 2 & 0xf;
-    if (g_abbe23_5a3 && !FindPlayerVehicle_5a3(-1, false) && type != 3 && type != 7) {
+    if (g_abbe23 && !FindPlayerVehicle_560da0(-1, false) && type != 3 && type != 7) {
         if (pass)
             return;
         if (!(blip[0x25] & 0x10) && ((CVector2D_5a4*)&radar)->Magnitude() > 1.0f)
@@ -1292,20 +1292,20 @@ void Func_5a44b0(int index, char pass) {
         Func_5610d0(&player.x, 0);
         int height;
         if (z - 2.0 > player.z) {
-            if (!g_abbe22_5a4)
+            if (!g_abbe22)
                 return;
             height = 0;
         } else if (z + 4.0 < player.z) {
-            if (!g_abbe22_5a4)
+            if (!g_abbe22)
                 return;
             height = 1;
         } else {
             CRGBA_72f340 c((unsigned char)(color >> 24), (unsigned char)(color >> 16), (unsigned char)(color >> 8), 0xff);
-            float angle = *(short*)(gCams_5a5 + gActiveCam_5a5 * 0x238) == 1
+            float angle = *(short*)(gCams + gActiveCam * 0x238) == 1
                               ? (float)(heading + 3.1415927410125732)
                               : (float)(heading - (g_c36490_5a5 + 3.1415927410125732));
-            Func_5a1ac0(&g_c383b8[2], screen.x, screen.y, angle, (int)(gScreenW_ca3db0_5a5 / 640.0 * 8.0),
-                        (int)(gField_ca3db4_5a5 / 448.0 * 8.0), c);
+            Func_5a1ac0(&g_c383b8[2], screen.x, screen.y, angle, (int)(gScreenW / 640.0 * 8.0),
+                        (int)(gScreenH / 448.0 * 8.0), c);
             return;
         }
         DrawRadarHeightMarker_5a1240(screen.x, screen.y, *(short*)(blip + 0x1c), (unsigned char)(color >> 24),
@@ -1326,20 +1326,20 @@ void Func_5a44b0(int index, char pass) {
         if (sqrtf(radar.x * radar.x + radar.y * radar.y) <= 0.8999999761581421) {
             if (g_c33991)
                 return;
-            float radius = (float)(gScreenW_ca3db0_5a5 / 640.0 * 94.0 / gRadarRange_c36494 * *(float*)(thing + 0x20) *
+            float radius = (float)(gScreenW / 640.0 * 94.0 / gRadarRange_c36494 * *(float*)(thing + 0x20) *
                                    0.6000000238418579);
             RadarPoint centre = screen;
             DrawRadarCircle_757890(&centre.x, radius, CRGBA_72f340(0, 0, 0, 0x96), 15);
             centre = screen;
-            DrawRadarCircle_757890(&centre.x, (float)(radius - gScreenW_ca3db0_5a5 / 640.0),
+            DrawRadarCircle_757890(&centre.x, (float)(radius - gScreenW / 640.0),
                                    CRGBA_72f340(0xdc, 0xdc, 0xdc, 200), 15);
         }
         return; // the legend below is for height markers only
     }
     if (runway) {
         if (!g_c33991 && ((CVector2D_5a4*)&radar)->Magnitude() < 0.8999999761581421 && runwayDistance < 500.0)
-            Func_5a1ac0(&g_c383b8[56], screen.x, screen.y, 0.0f, (int)(gScreenW_ca3db0_5a5 / 640.0 * 8.0),
-                        (int)(gField_ca3db4_5a5 / 448.0 * 8.0), CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
+            Func_5a1ac0(&g_c383b8[56], screen.x, screen.y, 0.0f, (int)(gScreenW / 640.0 * 8.0),
+                        (int)(gScreenH / 448.0 * 8.0), CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
         position = *(CVector*)(blip + 8);
         RadarPoint at = {position.x, position.y};
         Func_5a06c0(&radar.x, &at.x);
@@ -1351,7 +1351,7 @@ void Func_5a44b0(int index, char pass) {
             if (rr != 1)
                 heading = (float)(heading - 90.0);
             Func_5a1ac0(&g_c383b8[57], screen.x, screen.y, (float)(heading * 3.1415927410125732 / 180.0),
-                        (int)(gScreenW_ca3db0_5a5 / 640.0 * 16.0), (int)(gField_ca3db4_5a5 / 448.0 * 16.0),
+                        (int)(gScreenW / 640.0 * 16.0), (int)(gScreenH / 448.0 * 16.0),
                         CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
             if (!g_c33991)
                 return;
@@ -1366,7 +1366,7 @@ void Func_5a44b0(int index, char pass) {
                 return;
             Func_5a1ac0(&g_c383b8[57], screen.x, screen.y,
                         (float)(-g_c36490_5a5 - (gRadarRunways_5a5[rr][2] - 90.0) * 3.1415927410125732 / 180.0),
-                        (int)(gScreenW_ca3db0_5a5 / 640.0 * 16.0), (int)(gField_ca3db4_5a5 / 448.0 * 16.0),
+                        (int)(gScreenW / 640.0 * 16.0), (int)(gScreenH / 448.0 * 16.0),
                         CRGBA_72f340(0xff, 0xff, 0xff, 0xff));
         }
         return;
@@ -1382,11 +1382,11 @@ void Func_5a44b0(int index, char pass) {
         AddRadarLegendMarker_5a2d10(1, index);
 }
 
-extern unsigned gRadarFrameCounter_5a5; // 0xc0fd40
+extern unsigned gFrameCounter; // 0xc0fd40
 
 // 0x5a55a0
 void Func_5a55a0() {
-    CVehicle* vehicle = (CVehicle*)FindPlayerVehicle_5a3(-1, false);
+    CVehicle* vehicle = (CVehicle*)FindPlayerVehicle_560da0(-1, false);
     if (!vehicle || *(int*)((char*)vehicle + 0x594) != 4 || vehicle->m_modelIndex == 0x21b) {
         if (g_c36484_5a5) {
             Func_5a5520(g_c36484_5a5);
@@ -1394,7 +1394,7 @@ void Func_5a55a0() {
         }
         return;
     }
-    if (gRadarFrameCounter_5a5 & 4) {
+    if (gFrameCounter & 4) {
         const CVector& position = *vehicle->GetPosition();
         float distances[4];
         for (int i = 0; i < 4; ++i) {
@@ -1438,19 +1438,19 @@ static void WorldToScreen_5a5(float* scr, float* p) {
 // then the player's position (map page) or each player's arrow (not in a plane, the 0x21b one excepted)
 // 0x5a59f0
 void Func_5a59f0() {
-    float fh = (float)gField_ca3db4_5a5;
+    float fh = (float)gScreenH;
     double ky = fh / 448.0 * 60.0;
     int y0 = (int)ky, y1 = (int)(fh - ky);
-    float fw = (float)gScreenW_ca3db0_5a5;
+    float fw = (float)gScreenW;
     double kx = fw / 640.0 * 60.0;
     int x0 = (int)kx, x1 = (int)(fw - kx);
     Func_5a55a0();
-    (*(int (**)(int, int))(gRwEngineInstance_5a5 + 0x20))(8, 0);
-    (*(int (**)(int, int))(gRwEngineInstance_5a5 + 0x20))(6, 0);
-    (*(int (**)(int, int))(gRwEngineInstance_5a5 + 0x20))(0xc, 1);
-    (*(int (**)(int, int))(gRwEngineInstance_5a5 + 0x20))(10, 5);
-    (*(int (**)(int, int))(gRwEngineInstance_5a5 + 0x20))(0xb, 6);
-    (*(int (**)(int, int))(gRwEngineInstance_5a5 + 0x20))(0xe, 0);
+    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(8, 0);
+    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(6, 0);
+    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xc, 1);
+    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(10, 5);
+    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xb, 6);
+    (*(int (**)(int, int))(gRwEngineInstance + 0x20))(0xe, 0);
     float zero[2] = {0.0f, 0.0f};
     float scr[2];
     Func_5a0620(scr, zero);
@@ -1465,8 +1465,8 @@ void Func_5a59f0() {
         Func_5a0620(scr, v);
         Func_5a32f0(4, scr[0], scr[1], 0xff);
     } else if (g_c339b0_5a5) {
-        GetPad_5a5(0);
-        if (!g_c007b8_5a5 && y0 < g_c339f4_5a5 && g_c339f4_5a5 < y1 && x0 < g_c339f0_5a5 && g_c339f0_5a5 < x1 ||
+        GetPad(0);
+        if (!gMouseCur && y0 < g_c339f4_5a5 && g_c339f4_5a5 < y1 && x0 < g_c339f0_5a5 && g_c339f0_5a5 < x1 ||
             !g_c339ec_5a5) {
             float c[2] = {g_c339a8, g_c339ac};
             Func_5a06c0(v, c);
@@ -1476,19 +1476,19 @@ void Func_5a59f0() {
             CRect r;
             unsigned tmp[2]; // Get fills them (the original's temporaries)
             CRGBA_72f340* col = (CRGBA_72f340*)&tmp[0];
-            float x = (float)(gScreenW_ca3db0_5a5 / 640.0 * scr[0]);
+            float x = (float)(gScreenW / 640.0 * scr[0]);
             r.left = x - 1.0f;
             r.top = 0.0f;
             r.right = x + 1.0f;
-            r.bottom = (float)gField_ca3db4_5a5;
-            Func_757690_5a5(r, *gHudColours_5a1.Get(col, 6));
+            r.bottom = (float)gScreenH;
+            Func_757690_5a5(r, *gHudColours.Get(col, 6));
             CRect r2;
             r2.left = 0.0f;
-            float y = (float)(gField_ca3db4_5a5 / 448.0 * scr[1]);
+            float y = (float)(gScreenH / 448.0 * scr[1]);
             r2.top = y - 1.0f;
-            r2.right = (float)gScreenW_ca3db0_5a5;
+            r2.right = (float)gScreenW;
             r2.bottom = y + 1.0f;
-            Func_757690_5a5(r2, *gHudColours_5a1.Get(col + 1, 6));
+            Func_757690_5a5(r2, *gHudColours.Get(col + 1, 6));
         }
     }
     char pass = 1;
@@ -1505,7 +1505,7 @@ void Func_5a59f0() {
                     break;
                 case 1: case 2: case 3: case 7: {
                     int s = b[0x24];
-                    if (!gCurrArea_5a2 && !Func_560ee0(-1)[0x2f]) {
+                    if (!gCurrArea && !FindPlayerPed(-1)[0x2f]) {
                         switch (s) {
                         case 0: case 1: case 2: case 3: case 4:
                             break;
@@ -1548,8 +1548,8 @@ void Func_5a59f0() {
         for (int i = 0; i < 175; i++) {
             char* b = gBlips_c36858[i];
             if ((b[0x25] & 2) && (unsigned char)((b[0x26] >> 2 & 0xf) - 4) <= 1 && b[0x24] == 0x29) {
-                if (!gCurrArea_5a2)
-                    Func_560ee0(-1);
+                if (!gCurrArea)
+                    FindPlayerPed(-1);
                 Func_5a4220(i, pass);
             }
         }
@@ -1564,18 +1564,18 @@ void Func_5a59f0() {
             return;
     }
     for (int i = 0; i < 2; i++) {
-        if (!Func_560ee0(i))
+        if (!FindPlayerPed(i))
             continue;
-        if (FindPlayerVehicle_5a3(i, false) && *(int*)((char*)FindPlayerVehicle_5a3(i, false) + 0x594) == 4 &&
-            *(short*)((char*)FindPlayerVehicle_5a3(i, false) + 0x22) != 0x21b)
+        if (FindPlayerVehicle_560da0(i, false) && *(int*)((char*)FindPlayerVehicle_560da0(i, false) + 0x594) == 4 &&
+            *(short*)((char*)FindPlayerVehicle_560da0(i, false) + 0x22) != 0x21b)
             continue;
         Func_5610d0(p, 0); // player 0 for both (as the original)
         WorldToScreen_5a5(scr, p);
         float h = Func_561100(i);
-        CRGBA_72f340 c = ((CPed_5a5*)*(char**)(gArr_c100d0 + i * 0x190))->Func_6261a0()
+        CRGBA_72f340 c = ((CPed_5a5*)*(char**)(gPlayers + i * 0x190))->Func_6261a0()
                              ? CRGBA_72f340(0x32, 0x32, 0x50, 0xff) : CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
-        int sz = (int)(gScreenW_ca3db0_5a5 / 640.0 * 8.0);
-        float a = *(short*)(gCams_5a5 + gActiveCam_5a5 * 0x238) == 1 ? (float)(h + 3.1415927410125732)
+        int sz = (int)(gScreenW / 640.0 * 8.0);
+        float a = *(short*)(gCams + gActiveCam * 0x238) == 1 ? (float)(h + 3.1415927410125732)
                                                                       : (float)(h - (g_c36490_5a5 + 3.1415927410125732));
         Func_5a1ac0(&g_c383b8[2], scr[0], scr[1], a, sz, sz, c);
     }

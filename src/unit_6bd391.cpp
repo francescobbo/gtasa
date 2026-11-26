@@ -50,7 +50,7 @@ struct CWanted_6be {
     char pad_0[0x2c];
     int field_2c; // +0x2c
 };
-CWanted_6be* FindPlayerWanted_6be(int player); // 0x560f00
+CWanted_6be* FindPlayerWanted(int player); // 0x560f00
 struct CEventGroup_6be { CEvent* Add(CEvent* e, bool b); }; // 0x4b2b30
 // the next choice: 0x44d (draw the weapon type 0x16 first when bit 0), then by the cop's car:
 // on foot 0xcb, a stealable one (wanted +0x2c clear) the steal event and a scratch-head, within 5
@@ -59,7 +59,7 @@ struct CEventGroup_6be { CEvent* Add(CEvent* e, bool b); }; // 0x4b2b30
 void* CTaskComplexPolicePursuit::Vfunc10(void* p) {
     CPed* ped = (CPed*)p;
     int type = 200;
-    CWanted_6be* wanted = FindPlayerWanted_6be(-1);
+    CWanted_6be* wanted = FindPlayerWanted(-1);
     if (!Func_6b8f70(ped)) {
         CWeapon* w;
         if ((field_c & 1)

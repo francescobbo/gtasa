@@ -27,30 +27,30 @@ struct CPedWeaponAudio_4f1 {
 #include "AEAudioEntity.h"
 struct CPedModelInfo_4f1 { void Func_4d1510(); };      // 0x4d1510 next voice of the model's range
 struct CSpeech_4f1 { bool Func_4ef030(int modelKey); }; // 0x4ef030
-extern char* gModelInfos_4f1[];                         // 0xb12818
+extern char* gModelInfos[];                         // 0xb12818
 // audio4S: what the ped says (event 0x34 only)
 extern int g_bf1248;                   // 0xbf1248 added to every delay
-extern unsigned gTimeInMs_4f1;         // 0xc0fd74
-extern signed char* gEventVolumes_4f2;  // 0xc5d0fc
-extern char g_bf0a16_4f1;              // 0xbf0a16
-extern char g_bfc485_4f1;              // 0xbfc485
-extern char g_9e2307_4f1;              // 0x9e2307
-extern unsigned gFrameCounter_4f1;     // 0xc0fd40
-extern char g_bf0a1a_4f1;              // 0xbf0a1a
-extern char g_bf0a17_4f1;              // 0xbf0a17
-extern char g_bf0a13_4f1;              // 0xbf0a13 the player is talking
-extern float gRain_4f1;                // 0xd0d07c
-extern int g_95c89c_4f1;               // 0x95c89c
-extern int g_bfaf50_4f1;               // 0xbfaf50
+extern unsigned gTimeMs;         // 0xc0fd74
+extern signed char* gFrontendVolumes;  // 0xc5d0fc
+extern char g_bf0a16;              // 0xbf0a16
+extern char g_bfc485;              // 0xbfc485
+extern char g_9e2307;              // 0x9e2307
+extern unsigned gFrameCounter;     // 0xc0fd40
+extern char g_bf0a1a;              // 0xbf0a1a
+extern char g_bf0a17;              // 0xbf0a17
+extern char g_bf0a13;              // 0xbf0a13 the player is talking
+extern float g_d0d07c;                // 0xd0d07c
+extern int gNumRequests;               // 0x95c89c
+extern int g_bfaf50;               // 0xbfaf50
 extern float g_9382b8;                 // 0x9382b8 the player's extra volume (3.0)
-extern char gSpeechSlots_4f1[6 * 0x1c]; // 0xbf1258
+extern char gSpeechSlots[6 * 0x1c]; // 0xbf1258
 struct CMatrix_4f17 { char pad[0x30]; CVector pos; };
-extern CMatrix_4f17* gCamMatrix_4f17;  // 0xbfc45c
-extern CVector gCamPlacement_4f17;     // 0xbfc44c
-bool Func_4e42c0(float p);             // 0x4e42c0 (random: true with probability p)
-bool Func_4078a0_4f1();                // 0x4078a0
-char* Func_560ee0(int player);         // 0x560ee0 the player's ped
-void* Func_4e4470_50d();               // 0x4e4470 (the player's vehicle)
+extern CMatrix_4f17* gCamMatrix;  // 0xbfc45c
+extern CVector gCamPos;     // 0xbfc44c
+bool RandomBool(float p);             // 0x4e42c0 (random: true with probability p)
+bool IsStreamingBusy();                // 0x4078a0
+char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
+void* Func_4e4470();               // 0x4e4470 (the player's vehicle)
 struct CPedV_4f17 { bool Func_5fbea0(); }; // 0x5fbea0
 struct CSpeechOld_4f17 {
     bool Func_4ef570(short s); // 0x4ef570
@@ -63,18 +63,18 @@ static bool HighPrio_4f17(CAEPedSpeechAudioEntity* e, short s) {
 int CAEPedSpeechAudioEntity::Func_4f1760(int a0, short a1, int a2, float a3, char a4, char a5, char a6) {
     char* d = (char*)this;
     a2 += g_bf1248;
-    if (!d[0x90] || g_bf0a16_4f1 || d[0x9a])
+    if (!d[0x90] || g_bf0a16 || d[0x9a])
         return -1;
-    if (g_bfc485_4f1 && !((CSpeechOld_4f17*)this)->Func_4ef570(a1))
+    if (g_bfc485 && !((CSpeechOld_4f17*)this)->Func_4ef570(a1))
         return -1;
-    if (g_9e2307_4f1 == 2)
+    if (g_9e2307 == 2)
         return -1;
     if (a1 == 0x2d) {
-        if ((gFrameCounter_4f1 & 0x3f) || g_bf0a1a_4f1 || g_bf0a17_4f1)
+        if ((gFrameCounter & 0x3f) || g_bf0a1a || g_bf0a17)
             return -1;
-    } else if (a1 == 0x165 && 0.5f > gRain_4f1)
+    } else if (a1 == 0x165 && 0.5f > g_d0d07c)
         return -1;
-    if (!Func_4e42c0(a3) || a0 != 0x34)
+    if (!RandomBool(a3) || a0 != 0x34)
         return -1;
     if (d[0x99] && !a4)
         return -1;
@@ -82,7 +82,7 @@ int CAEPedSpeechAudioEntity::Func_4f1760(int a0, short a1, int a2, float a3, cha
         if (d[0x98])
             return -1;
     } else if (d[0x98]) {
-        short cur = *(short*)(gSpeechSlots_4f1 + *(short*)(d + 0xa8) * 0x1c + 0x14);
+        short cur = *(short*)(gSpeechSlots + *(short*)(d + 0xa8) * 0x1c + 0x14);
         if (HighPrio_4f17(this, cur) && cur != 0x166)
             return -1;
         ((CSpeechOld_4f17*)this)->Func_4eee40();
@@ -91,17 +91,17 @@ int CAEPedSpeechAudioEntity::Func_4f1760(int a0, short a1, int a2, float a3, cha
     if (!((CPedV_4f17*)ped)->Func_5fbea0() && (unsigned short)(a1 - 0x154) > 0x12)
         return -1;
     if (!Func_4ef3d0(a1) && !a5 && !a6) {
-        if (Func_4078a0_4f1())
+        if (IsStreamingBusy())
             return -1;
-    } else if (g_95c89c_4f1 > 0xf && g_bfaf50_4f1)
+    } else if (gNumRequests > 0xf && g_bfaf50)
         return -1;
     if (*(short*)(d + 0x92) == 2) {
-        if (g_bf0a13_4f1 && !d[0x98] && *(char**)(d + 4) == Func_560ee0(0))
+        if (g_bf0a13 && !d[0x98] && *(char**)(d + 4) == FindPlayerPed(0))
             return -1;
-        if (*(char**)(d + 4) != Func_560ee0(0))
+        if (*(char**)(d + 4) != FindPlayerPed(0))
             return -1;
     }
-    CVector* c = gCamMatrix_4f17 ? &gCamMatrix_4f17->pos : &gCamPlacement_4f17;
+    CVector* c = gCamMatrix ? &gCamMatrix->pos : &gCamPos;
     ped = *(char**)(d + 4);
     char* m = *(char**)(ped + 0x14);
     CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(ped + 4);
@@ -113,7 +113,7 @@ int CAEPedSpeechAudioEntity::Func_4f1760(int a0, short a1, int a2, float a3, cha
         return -1;
     unsigned short slot;
     if (*(short*)(d + 0x92) == 2) {
-        if (gTimeInMs_4f1 < Func_4ef8f0(a1))
+        if (gTimeMs < Func_4ef8f0(a1))
             return -1;
         slot = 5;
     } else {
@@ -127,17 +127,17 @@ int CAEPedSpeechAudioEntity::Func_4f1760(int a0, short a1, int a2, float a3, cha
     Func_4ef940(a1);
     d[0x9c] = a5;
     d[0x9b] = a6;
-    *(float*)(d + 0xac) = (float)gEventVolumes_4f2[0x34];
+    *(float*)(d + 0xac) = (float)gFrontendVolumes[0x34];
     ped = *(char**)(d + 4);
     if (*(int*)(ped + 0x58c) && (*(unsigned*)(ped + 0x46c) & 0x100)
-        && Func_4e4470_50d() == *(void**)(*(char**)(d + 4) + 0x58c) && a1 != 0x151)
+        && Func_4e4470() == *(void**)(*(char**)(d + 4) + 0x58c) && a1 != 0x151)
         d[0x9b] = 1;
     if (*(short*)(d + 0x92) == 2)
         *(float*)(d + 0xac) = *(float*)(d + 0xac) + g_9382b8;
     *(short*)(d + 0xa8) = slot;
     d[0x98] = 1;
     if (*(short*)(d + 0x92) == 2)
-        g_bf0a13_4f1 = 1;
+        g_bf0a13 = 1;
     *(short*)(d + 0xb0) = a1;
     *(float*)(d + 0xac) = Func_4efa00(a1) + *(float*)(d + 0xac);
     Func_4ef710(a2);
@@ -161,7 +161,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     int m = ((CEntity*)ped)->m_modelIndex;
     if (m < 0)
         return;
-    char* mi = gModelInfos_4f1[m];
+    char* mi = gModelInfos[m];
     short type = *(short*)(mi + 0x3c);
     *(short*)(d + 0x92) = type;
     if (type < 0 || type >= 6)
@@ -176,7 +176,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
             return;
         ((CPedModelInfo_4f1*)mi)->Func_4d1510();
     }
-    mi = gModelInfos_4f1[m];
+    mi = gModelInfos[m];
     unsigned short t = *(unsigned short*)(mi + 0x3c);
     if (t > 5)
         return;
@@ -226,30 +226,30 @@ void CPedWeaponAudio_4f1::Func_4f1d60() {
 }
 
 struct CAudioEngineF_4f1 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
-extern CAudioEngineF_4f1 gAudioEngine_4f1; // 0x93c998
+extern CAudioEngineF_4f1 gAudio; // 0x93c998
 extern float g_bf1304;                     // 0xbf1304
 extern unsigned g_bf135c;                  // 0xbf135c
-extern unsigned gTimeInMs_4f1;             // 0xc0fd74
+extern unsigned gTimeMs;             // 0xc0fd74
 extern unsigned g_938388;                  // 0x938388
 extern int g_bf1320; // 0xbf1320
 extern int g_bf1324; // 0xbf1324
 extern int g_bf1328; // 0xbf1328
 extern int g_bf131c; // 0xbf131c
-extern char g_bf1308_4f1;                  // 0xbf1308
+extern char g_bf1308;                  // 0xbf1308
 extern short gArr_bf132c[20];              // 0xbf132c (5 records of 4 shorts)
 // resets the scripted speech (the pain voice state): front-end event 0x30, timers, the 5 records
 // 0x4f1eb0
 void Func_4f1eb0() {
-    gAudioEngine_4f1.Func_512f80(0x30, 0.0f, 1.0f);
+    gAudio.Func_512f80(0x30, 0.0f, 1.0f);
     g_bf1304 = 0.0f;
-    g_bf135c = gTimeInMs_4f1 + g_938388;
+    g_bf135c = gTimeMs + g_938388;
     g_bf1358 = 0;
     g_bf1320 = 0x10001;
     g_bf1324 = 0x10001;
     g_bf1328 = 1;
     g_bf1354 = 0;
     g_bf131c = 0;
-    g_bf1308_4f1 = 0;
+    g_bf1308 = 0;
     for (int i = 0; i < 5; i++) {
         gArr_bf132c[i * 2 + 11] = -1;
         gArr_bf132c[i * 2 + 10] = -1;
@@ -263,7 +263,7 @@ struct CHardware_4f1 {                     // 0xbd6f60
     bool Func_4e3360(int a0, int a1, int slot); // 0x4e3360 (is it loaded)
 };
 extern CHardware_4f1 gHardware_4f1;        // 0xbd6f60
-bool Func_4078a0_4f1();                    // 0x4078a0
+bool IsStreamingBusy();                    // 0x4078a0
 // loads the 5 report sounds (records at *0xbf131c, state per record at 0xbf1320: 0 to load,
 // 1 none, 2 loading, 3 loaded) into bank slots 0x21..0x25; state 4 once all are done
 // 0x4f1f50
@@ -278,7 +278,7 @@ void Func_4f1f50() {
             if (r[0] < 0 || r[1] < 0)
                 state[i] = 1;
             else {
-                if (!Func_4078a0_4f1()) {
+                if (!IsStreamingBusy()) {
                     gHardware_4f1.Func_4e3340(r[0], r[1], i + 0x21);
                     state[i] = 2;
                 }
@@ -300,7 +300,7 @@ extern CAESound_4f21* g_bf130c;               // 0xbf130c
 // 0x4f2120
 void Func_4f2120() {
     if (g_bf1358) {
-        g_bf1308_4f1 = 1;
+        g_bf1308 = 1;
         if (g_bf130c) {
             g_bf130c->Func_4fb700();
             g_bf130c = 0;
@@ -311,12 +311,12 @@ void Func_4f2120() {
 }
 
 #include "AESound.h"
-extern float g_bf1360_4f1;                 // 0xbf1360
+extern float g_bf1360;                 // 0xbf1360
 extern short g_bf1310;                     // 0xbf1310
-extern unsigned g_bf1314_4f1;              // 0xbf1314
-extern unsigned g_bf1318_4f1;              // 0xbf1318
+extern unsigned g_bf1314;              // 0xbf1314
+extern unsigned g_bf1318;              // 0xbf1318
 extern unsigned g_938390;                  // 0x938390
-extern signed char* gEventVolumes_4f2;     // 0xc5d0fc
+extern signed char* gFrontendVolumes;     // 0xc5d0fc
 // plays the next loaded report sound (state 3 -> 5, scanner state 7); none left: the intro / outro
 // events, and on the first call the records at 0xbf132c are taken (scanner state 2), else reset
 // 0x4f21f0
@@ -332,7 +332,7 @@ void Func_4f21f0() {
     for (; i < 5; i++) {
         if (state[i] != 3)
             continue;
-        float vol = (float)gEventVolumes_4f2[0xa4] + g_bf1304;
+        float vol = (float)gFrontendVolumes[0xa4] + g_bf1304;
         int k = i;
         // the original passes its incoming ecx (unset by the cdecl callers) as the entity
         s.Initialise(i + 0x21, ((short*)g_bf131c)[k * 2 + 1], 0, 0.0f, 1.0f, 0.0f, vol, 1.0f, 1.0f, 1.0f, false, 0,
@@ -347,15 +347,15 @@ void Func_4f21f0() {
         }
         return;
     }
-    gAudioEngine_4f1.Func_512f80(0x31, g_bf1360_4f1 + g_bf1304, 1.0f);
-    gAudioEngine_4f1.Func_512f80(0x30, 0.0f, 1.0f);
+    gAudio.Func_512f80(0x31, g_bf1360 + g_bf1304, 1.0f);
+    gAudio.Func_512f80(0x30, 0.0f, 1.0f);
     if (g_bf1310 == 0) {
         g_bf1310 = 1;
         g_bf131c = (int)gArr_bf132c;
         for (int j = 0; j < 5; j++)
             state[j] = (gArr_bf132c[j * 2] < 0 || gArr_bf132c[j * 2 + 1] < 0) ? 1 : 0;
-        g_bf1314_4f1 = gTimeInMs_4f1 + g_938390;
-        g_bf1318_4f1 = 0;
+        g_bf1314 = gTimeMs + g_938390;
+        g_bf1318 = 0;
         g_bf1358 = 2;
     } else
         Func_4f1eb0();

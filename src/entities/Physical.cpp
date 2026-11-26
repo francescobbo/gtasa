@@ -65,17 +65,17 @@ struct CEntryInfoNode_553 {
     CEntryInfoNode_553* prev;  // +0xc
     CEntryInfoNode_553* next;  // +0x10
 };
-void* PtrNodeDoubleNew_553(unsigned size); // 0x567e70
-void PtrNodeDoubleDelete_553(void* p);     // 0x567e80
-void EntryInfoNodeDelete_553(void* p);     // 0x546e70
-extern CPtrNodeDouble_553* gMovingList_c100cc; // 0xc100cc
+void* PtrNodeDoubleAlloc(unsigned size); // 0x567e70
+void PtrNodeDoubleFree(void* p);     // 0x567e80
+void EntryInfoNodeDelete(void* p);     // 0x546e70
+extern CPtrNodeDouble_553* gMovingList; // 0xc100cc
 struct CObj_cdb260_553 { void Func_745190(int a); }; // 0x745190
-extern CObj_cdb260_553 gObj_cdb260_553; // 0xcdb260
+extern CObj_cdb260_553 gRealTimeShadows; // 0xcdb260
 struct CEntryInfoList_553 { void Flush(); }; // 0x546eb0
 // 0x553420
 CPhysical::~CPhysical() {
     if (field_134)
-        gObj_cdb260_553.Func_745190(field_134);
+        gRealTimeShadows.Func_745190(field_134);
     ((CEntryInfoList_553*)&field_b0)->Flush();
 }
 
@@ -96,7 +96,7 @@ void CPhysical::Remove() {
             n->prev->next = n->next;
         if (n->next)
             n->next->prev = n->prev;
-        PtrNodeDoubleDelete_553(n);
+        PtrNodeDoubleFree(n);
         CEntryInfoNode_553* next = e->next;
         if ((CEntryInfoNode_553*)field_b0 == e)
             field_b0 = (int)next;
@@ -104,7 +104,7 @@ void CPhysical::Remove() {
             e->prev->next = e->next;
         if (e->next)
             e->next->prev = e->prev;
-        EntryInfoNodeDelete_553(e);
+        EntryInfoNodeDelete(e);
         e = next;
     }
 }
@@ -137,7 +137,7 @@ void CPhysical::Func_553530() {
             case 4: list = &sector[2]; break;
             }
             if (!e) {
-                CPtrNodeDouble_553* n = (CPtrNodeDouble_553*)PtrNodeDoubleNew_553(0xc);
+                CPtrNodeDouble_553* n = (CPtrNodeDouble_553*)PtrNodeDoubleAlloc(0xc);
                 if (n)
                     n->item = this;
                 else
@@ -186,7 +186,7 @@ void CPhysical::Func_553530() {
             n->prev->next = n->next;
         if (n->next)
             n->next->prev = n->prev;
-        PtrNodeDoubleDelete_553(n);
+        PtrNodeDoubleFree(n);
         CEntryInfoNode_553* next = e->next;
         if ((CEntryInfoNode_553*)field_b0 == e)
             field_b0 = (int)next;
@@ -194,7 +194,7 @@ void CPhysical::Func_553530() {
             e->prev->next = e->next;
         if (e->next)
             e->next->prev = e->prev;
-        EntryInfoNodeDelete_553(e);
+        EntryInfoNodeDelete(e);
         e = next;
     }
 }
@@ -203,17 +203,17 @@ void CPhysical::Func_553530() {
 void CPhysical::AddToMovingList() {
     if (field_b4 || (m_flags & 0x40000))
         return;
-    CPtrNodeDouble_553* n = (CPtrNodeDouble_553*)PtrNodeDoubleNew_553(0xc);
+    CPtrNodeDouble_553* n = (CPtrNodeDouble_553*)PtrNodeDoubleAlloc(0xc);
     if (n)
         n->item = this;
     else
         n = 0;
     field_b4 = n;
     n->prev = 0;
-    n->next = gMovingList_c100cc;
-    if (gMovingList_c100cc)
-        gMovingList_c100cc->prev = n;
-    gMovingList_c100cc = n;
+    n->next = gMovingList;
+    if (gMovingList)
+        gMovingList->prev = n;
+    gMovingList = n;
 }
 
 // 0x553850
@@ -221,17 +221,17 @@ void CPhysical::RemoveFromMovingList() {
     CPtrNodeDouble_553* n = (CPtrNodeDouble_553*)field_b4;
     if (!n)
         return;
-    if (gMovingList_c100cc == n)
-        gMovingList_c100cc = n->next;
+    if (gMovingList == n)
+        gMovingList = n->next;
     if (n->prev)
         n->prev->next = n->next;
     if (n->next)
         n->next->prev = n->prev;
-    PtrNodeDoubleDelete_553(field_b4);
+    PtrNodeDoubleFree(field_b4);
     field_b4 = 0;
 }
 
-extern unsigned short g_940004_553; // 0x940004 a model id
+extern unsigned short g_940004; // 0x940004 a model id
 // records the strongest collision of the frame: damage +0xd8, entity +0xdc (a reference), the col
 // point's position +0xec, its normal * dir +0xe0, piece +0xf8; an object hit by / hitting a 'A'
 // surface gets 0x80000 at +0x140; then a +0x148 byte for flag 0x80 hits by that model
@@ -256,7 +256,7 @@ void CPhysical::Func_5538b0(float a, CEntity* other, void* colPoint, float b) {
         else if ((other->m_typeStatus & 7) == 4 && cp[0x20] == 'A')
             *(unsigned*)((char*)other + 0x140) |= 0x80000;
     }
-    if ((field_40 & 0x80) && other->m_modelIndex == g_940004_553 && (m_typeStatus & 7) == 4)
+    if ((field_40 & 0x80) && other->m_modelIndex == g_940004 && (m_typeStatus & 7) == 4)
         *((unsigned char*)this + 0x148) = *((signed char*)this + 0x148) != -1 ? 0x32 : 0x35;
 }
 
@@ -375,14 +375,14 @@ void CPhysical::ApplyMoveSpeed() {
     m_moveSpeed[1] = 0.0f;
     m_moveSpeed[0] = 0.0f;
 }
-extern char* gModelInfos_555[20000]; // 0xb12818
-float Func_578e10_555(); // 0x578e10
-float Func_578e30_555(); // 0x578e30
-float Func_578e50_555(); // 0x578e50
-extern float g_c0f718_555, g_c0f71c_555, g_c0f720_555; // 0xc0f718 0xc0f71c 0xc0f720
+extern char* gModelInfos[20000]; // 0xb12818
+float Func_578e10(); // 0x578e10
+float Func_578e30(); // 0x578e30
+float Func_578e50(); // 0x578e50
+extern float gTcPostFx, g_c0f71c_555, g_c0f720_555; // 0xc0f718 0xc0f71c 0xc0f720
 extern float g_c0f728_555, g_c0f72c_555, g_c0f730_555; // 0xc0f728 0xc0f72c 0xc0f730
 extern float g_940060_555; // 0x940060
-extern int g_bffbe4_555; // 0xbffbe4
+extern int gCurrArea; // 0xbffbe4
 // rotates the matrix by the turn speed (+0x50) times the time step (zeroed with flag 0x2000),
 // about the centre of mass (+0xa4) unless flags 0x60
 // 0x553dd0
@@ -449,7 +449,7 @@ void CPhysical::Func_554020(CVector f) {
     field_50[5] += f.z;
 }
 
-extern int g_c0fd74_554; // 0xc0fd74
+extern int gTimeMs; // 0xc0fd74
 // like 0x553b20 (always with turn) but into the push speeds (+0x5c move, +0x68 turn)
 // 0x554180
 void CPhysical::Func_554180(CVector f, CVector point) {
@@ -510,7 +510,7 @@ void CPhysical::Func_5542f0() {
 // 0x5543a0
 void CPhysical::Func_5543a0(CEntity* e) {
     field_40 |= 0x200;
-    field_3c = g_c0fd74_554;
+    field_3c = gTimeMs;
     if (m_type == 2 && e->m_type == 2) {
         if (*(unsigned short*)((char*)this + 0x45c) == 0xffff)
             *(unsigned short*)((char*)this + 0x45c) = 15000;
@@ -549,7 +549,7 @@ static float EffMass_556(CPhysical* p, const CVector& r, CVector* dir, bool orig
     }
     return 1.0f / ((c.y * c.y + c.x * c.x + c.z * c.z) / p->field_90 + 1.0f / p->field_8c);
 }
-extern char gSuppressVehicleTurnImpulse_554; // 0xc100ba
+extern char g_c100ba; // 0xc100ba
 extern float gSoftContactMaximumDepth_554; // 0x940034
 extern float gSoftContactDepthScale_554; // 0x940038
 extern float gSoftContactDamping_554; // 0x94003c
@@ -588,7 +588,7 @@ bool CPhysical::Func_5544e0(CEntity* other, void* colPoint, float* impulse) {
         if (vehicle && direction.z < 0.7f)
             force.z = (float)(force.z * 0.3);
         if (!(field_40 & 4))
-            Func_553b20(force, r, !vehicle || !gSuppressVehicleTurnImpulse_554);
+            Func_553b20(force, r, !vehicle || !g_c100ba);
     }
     gAudio_93c998_556.Func_512fb0(this, other, cp[0x20], cp[0x23], cp, normal,
                                   *impulse / mass, 1.0f, false, false);
@@ -767,12 +767,12 @@ void CPhysical::Func_5551a0(CEntity* e) {
 // 0x5556a0
 float CPhysical::Func_5556a0(bool interior) {
     float l = field_12c;
-    double s = Func_578e10_555();
-    s += Func_578e30_555();
-    float a = (float)((Func_578e50_555() + s) * 0.33333298563957214);
+    double s = Func_578e10();
+    s += Func_578e30();
+    float a = (float)((Func_578e50() + s) * 0.33333298563957214);
     l += a;
     if (!interior) {
-        float c1 = (float)((g_c0f71c_555 + g_c0f718_555 + g_c0f720_555) / 765.0);
+        float c1 = (float)((g_c0f71c_555 + gTcPostFx + g_c0f720_555) / 765.0);
         float f = g_940060_555;
         l = (f * c1 + (1.0f - f)) * l;
         float c2 = (float)((g_c0f72c_555 + g_c0f728_555 + g_c0f730_555) / 765.0);
@@ -788,7 +788,7 @@ float CPhysical::Func_555750() {
         interior = true;
     else if (m_type == 3) {
         char* pd = *(char**)((char*)this + 0x480);
-        if (pd && (g_bffbe4_555 || pd[0x86]))
+        if (pd && (gCurrArea || pd[0x86]))
             interior = true;
     }
     return Func_5556a0(interior) + field_130;
@@ -799,7 +799,7 @@ float CPhysical::Func_555750() {
 CRect* CPhysical::GetBoundRect(CRect* rect) {
     CVector c;
     GetBoundCentre(&c);
-    float r = *(float*)(*(char**)(gModelInfos_555[m_modelIndex] + 0x14) + 0x24);
+    float r = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
     rect->left = c.x - r;
     rect->top = c.y - r;
     rect->right = c.x + r;
@@ -834,7 +834,7 @@ void CPhysical::Add() {
             }
             CEntryInfoNode_553* e = (CEntryInfoNode_553*)EntryInfoNodeNew_555(0x14);
             if (e) {
-                CPtrNodeDouble_553* n = (CPtrNodeDouble_553*)PtrNodeDoubleNew_553(0xc);
+                CPtrNodeDouble_553* n = (CPtrNodeDouble_553*)PtrNodeDoubleAlloc(0xc);
                 if (n)
                     n->item = this;
                 else
@@ -858,8 +858,8 @@ void CPhysical::Add() {
     }
 }
 
-int ProcessColModels_557(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
-bool Func_7608f0_555(); // 0x7608f0
+int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
+bool Func_7608f0(); // 0x7608f0
 extern float g_94b9e8_555; // 0x94b9e8
 // air resistance on the move (+0x44) and turn (+0x50) speeds with the coefficient +0x98: above
 // 0.1 (and not a vehicle) a plain decay, else by the speed (2.5x for some vehicles while 0x7608f0)
@@ -877,7 +877,7 @@ void CPhysical::Func_555b90() {
     }
     float s = (float)sqrt(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
     s *= field_98;
-    if (Func_7608f0_555() && m_type == 2) {
+    if (Func_7608f0() && m_type == 2) {
         int t = *(int*)((char*)this + 0x594);
         if (t == 0 || t == 9)
             s = g_94b9e8_555 * s;
@@ -892,7 +892,7 @@ void CPhysical::Func_555b90() {
     field_50[2] *= 0.99f;
 }
 
-CVector* DivVec_556(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
+CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
 // a collision with other at cp (point +0, normal +0x10, surfaces +0x20 / +0x23) against a body
 // that doesn't move: the impulse (elastic, or the slow-contact damping of objects / some
 // vehicles) into impulse; its speed changes go to moveOut / turnOut (flags 0xe0: applied at once,
@@ -973,7 +973,7 @@ bool CPhysical::Func_555cd0(CEntity* other, void* colPoint, float* impulse, CVec
     CVector f = { imp * nn.x, nn.y * imp, imp * nn.z };
     if (!(field_40 & 0xe0)) {
         CVector dv;
-        DivVec_556(&dv, &f, field_8c);
+        DivideVector(&dv, &f, field_8c);
         if ((m_typeStatus & 7) == 2) {
             if (!(m_flags & 0x1000) || (dv.MagnitudeSqr() <= 0.10000000149011612 && (((other->m_typeStatus & 7) == 1) || (((CPhysical*)other)->field_40 & 4)))) {
                 moveOut->x = (float)(dv.x * 1.2000000476837158) + moveOut->x;
@@ -997,7 +997,7 @@ bool CPhysical::Func_555cd0(CEntity* other, void* colPoint, float* impulse, CVec
         CVector rc = { r.x - com.x, r.y - com.y, r.z - com.z };
         CVector t, dt;
         CrossProduct_553(&t, &rc, &f);
-        DivVec_556(&dt, &t, field_90);
+        DivideVector(&dt, &t, field_90);
         turnOut->x = dt.x + turnOut->x;
         turnOut->y = turnOut->y + dt.y;
         turnOut->z = dt.z + turnOut->z;
@@ -1008,12 +1008,12 @@ bool CPhysical::Func_555cd0(CEntity* other, void* colPoint, float* impulse, CVec
 }
 
 struct CSurfaceInfos_556 { int Func_576df0(int surface); }; // 0x576df0 (the surface's adhesion group)
-extern CSurfaceInfos_556 gSurfaceInfos_c0c750_556; // 0xc0c750
+extern CSurfaceInfos_556 gSurfaceInfos; // 0xc0c750
 float DotProduct_556(const CVector* a, const void* b); // 0x410150
 struct CFx_b125e0_556 {
     void AddSparks_4a5630(CVector* pos, CVector* dir, float size, int n, CVector across, int a, float b, float c); // 0x4a5630
 };
-extern CFx_b125e0_556 gFx_b125e0_556; // 0xb125e0
+extern CFx_b125e0_556 gFx; // 0xb125e0
 // friction at a collision point (cp: point +0, normal +0x10, surfaces +0x20 / +0x23) limited by
 // maxImpulse: the tangential speed there is taken out (0x554180), with sparks for fast scrapes
 // on hard surfaces; with flag 0x10 only the move push (+0x5c) is changed. False when nothing moved.
@@ -1044,8 +1044,8 @@ bool CPhysical::Func_5563b0(float maxImpulse, void* colPoint) {
             imp = -maxImpulse;
         CVector f = { dir.x * imp, dir.y * imp, imp * dir.z };
         Func_554180(f, rel);
-        if (speed > 0.1 && gSurfaceInfos_c0c750_556.Func_576df0(*(unsigned char*)(cp + 0x23))
-            && (gSurfaceInfos_c0c750_556.Func_576df0(*(unsigned char*)(cp + 0x20)) == 1 || m_type == 2)) {
+        if (speed > 0.1 && gSurfaceInfos.Func_576df0(*(unsigned char*)(cp + 0x23))
+            && (gSurfaceInfos.Func_576df0(*(unsigned char*)(cp + 0x20)) == 1 || m_type == 2)) {
             if (m_type == 2 && *(int*)((char*)this + 0x594) == 10 && *(int*)((char*)this + 0x460)
                 && (float)fabs(DotProduct_556(n, m_matrix)) < 0.8666999936103821)
                 return true;
@@ -1059,7 +1059,7 @@ bool CPhysical::Func_5563b0(float maxImpulse, void* colPoint) {
             for (int i = 0; i < 8; i++) {
                 float k = (float)(rand() / 32767.0 * 0.4 - 0.2);
                 CVector p = { perp.x * k + point->x, perp.y * k + point->y, perp.z * k + point->z };
-                gFx_b125e0_556.AddSparks_4a5630(&p, &vel, size, 1, across, 0, 0.1f, 1.0f);
+                gFx.AddSparks_4a5630(&p, &vel, size, 1, across, 0, 0.1f, 1.0f);
             }
         }
         return true;
@@ -1218,8 +1218,8 @@ bool CPhysical::Func_5568e0(CEntity* otherE, float adhesion, void* colPoint) {
     return true;
 }
 
-extern void* gSectors_c103f0_557[120 * 120][2]; // 0xc103f0 (buildings, dummies: single lists item / next)
-extern short gScanCode_c100c0_557;               // 0xc100c0
+extern void* gSectors[120 * 120][2]; // 0xc103f0 (buildings, dummies: single lists item / next)
+extern short gScanCode;               // 0xc100c0
 extern float gShiftScale_9400a8_557;             // 0x9400a8
 extern float gShiftScaleUp_9400ac_557;           // 0x9400ac
 extern float gShiftSpeed_9400a4_557;             // 0x9400a4
@@ -1233,7 +1233,7 @@ bool CPhysical::Func_5575f0(int x, int y) {
     CVector shift = { 0.0f, 0.0f, 0.0f };
     float maxDepth = 0.0f;
     char skip = 0, skipCol = 0, b21 = 0, b29 = 0;
-    float radius = *(float*)(*(char**)(gModelInfos_555[m_modelIndex] + 0x14) + 0x24);
+    float radius = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
     int hits = 0;
     CVector centre;
     Func_543d50(&centre);
@@ -1246,7 +1246,7 @@ bool CPhysical::Func_5575f0(int x, int y) {
     int rep = (y & 15) * 16 + (x & 15);
     char cps[32][0x2c];
     for (int pass = 3; pass >= 0; pass--) {
-        void** list = pass == 0 ? &gSectors_c103f0_557[cx + cy * 120][0] : (void**)&gRepeatSectors_555[rep][pass - 1];
+        void** list = pass == 0 ? &gSectors[cx + cy * 120][0] : (void**)&gRepeatSectors_555[rep][pass - 1];
         for (void** n = (void**)*list; n;) {
             CEntity* e = (CEntity*)n[0];
             n = (void**)n[1];
@@ -1256,7 +1256,7 @@ bool CPhysical::Func_5575f0(int x, int y) {
             unsigned char et = e->m_typeStatus & 7;
             bool solid = et == 1 || (et == 4 && (er[0x40] & 4)) ||
                 ((m_typeStatus & 7) == 3 && et == 4 && ((e->m_flags & 4) || (e->m_flags & 0x40000)) && !(er[0x140] & 0x40));
-            if (e == this || *(short*)(er + 0x2c) == gScanCode_c100c0_557 || !(e->m_flags & 1)
+            if (e == this || *(short*)(er + 0x2c) == gScanCode || !(e->m_flags & 1)
                 || ((m_flags >> 12 & 1) && !solid) || !e->Func_544060(&centre, radius))
                 continue;
             if (et == 1) {
@@ -1281,7 +1281,7 @@ bool CPhysical::Func_5575f0(int x, int y) {
                 field_40 |= 0x1000;
             if (skipCol || skip)
                 continue;
-            *(short*)(er + 0x2c) = gScanCode_c100c0_557;
+            *(short*)(er + 0x2c) = gScanCode;
             int num = Vfunc22((int)e, (int)cps);
             for (int i = 0; i < num; i++) {
                 float* nrm = (float*)(cps[i] + 0x10);
@@ -1359,8 +1359,8 @@ int CPhysical::Vfunc22(int a0, int a1) {
         other->AllocateMatrix();
         other->m_placement.UpdateMatrix(other->m_matrix);
     }
-    void* col = *(char**)(gModelInfos_555[m_modelIndex] + 0x14);
-    int n = ProcessColModels_557(m_matrix, col, other->m_matrix, other->GetColModel(), (void*)a1, 0, 0, false);
+    void* col = *(char**)(gModelInfos[m_modelIndex] + 0x14);
+    int n = ProcessColModels_417140(m_matrix, col, other->m_matrix, other->GetColModel(), (void*)a1, 0, 0, false);
     if (n > 0) {
         Func_5543a0(other);
         if (other->m_type != 1)
@@ -1375,7 +1375,7 @@ int CPhysical::Vfunc22(int a0, int a1) {
 struct CColPoint_559 { CVector point; float pad_c; CVector normal; char rest[0x2c - 0x1c]; };
 extern float g_9400b8_558, g_9400bc_558; // 0x9400b8 0x9400bc (swing limit, rebound)
 extern float g_9408b8_558, g_9408bc_558, g_9408c4_558, g_9408c8_558, g_9408cc_558; // 0x9408b8 0x9408bc 0x9408c4 0x9408c8 0x9408cc
-void Func_552fc0_558(float step); // 0x552fc0 sets the time step (at least 1e-5)
+void Func_552fc0(float step); // 0x552fc0 sets the time step (at least 1e-5)
 struct CAudio_558 { void Func_5134f0(int ev, void* entity); }; // 0x5134f0
 extern CAudio_558 gAudio_93c998_558; // 0x93c998
 // moves by the speeds over the time step. A swinging object (flag 0x20, type 4, +0x158 the rest
@@ -1400,15 +1400,15 @@ void CPhysical::Func_558b70() {
             else if (field_50[2] < 0.0f && g_c0fd50 * field_50[2] + h < rest - g_9400bc_558)
                 t = (rest - g_9400bc_558 - h) / field_50[2];
             if (-g_c0fd50 < t) {
-                Func_552fc0_558(t);
+                Func_552fc0(t);
                 Func_553dd0();
                 field_50[2] = g_9400b8_558 * field_50[2];
-                Func_552fc0_558(step - t);
+                Func_552fc0(step - t);
                 field_40 |= 0x40000000;
             }
             ApplyMoveSpeed();
             Func_553dd0();
-            Func_552fc0_558(step);
+            Func_552fc0(step);
             if (*(unsigned*)((char*)this + 0x140) & 0x4000) {
                 float h2 = GetHeading();
                 if (rest > h2 + 3.1415927f)
@@ -1452,7 +1452,7 @@ void CPhysical::Func_558b70() {
             if (tx < ty && tx < 1000.0) {
                 impact = (float)fabs(m_moveSpeed[0]);
                 n.x = m_moveSpeed[0] <= 0.0f ? 1.0f : -1.0f;
-                Func_552fc0_558(tx);
+                Func_552fc0(tx);
                 ApplyMoveSpeed();
                 Func_553dd0();
                 m = m_matrix;
@@ -1473,7 +1473,7 @@ void CPhysical::Func_558b70() {
                     goto common;
                 impact = (float)fabs(m_moveSpeed[1]);
                 n.y = m_moveSpeed[1] <= 0.0f ? 1.0f : -1.0f;
-                Func_552fc0_558(ty);
+                Func_552fc0(ty);
                 ApplyMoveSpeed();
                 Func_553dd0();
                 m = m_matrix;
@@ -1490,9 +1490,9 @@ void CPhysical::Func_558b70() {
                     m_moveSpeed[1] *= -1.0f;
                 rem = step - ty;
             }
-            Func_552fc0_558(rem);
+            Func_552fc0(rem);
             if (impact > 0.0f) {
-                float r = *(float*)(*(char**)(gModelInfos_555[m_modelIndex] + 0x14) + 0x24);
+                float r = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
                 CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                 CColPoint_559 cp;
                 cp.point.x = p->x - r * n.x;
@@ -1536,7 +1536,7 @@ extern float g_9400c8_559; // 0x9400c8
 // 0x559450
 void CPhysical::Func_559450() {
     if (field_40 & 0x80) {
-        float r = *(float*)(*(char**)(gModelInfos_555[m_modelIndex] + 0x14) + 0x24);
+        float r = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
         float o = (float)(r * 0.0);
         CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         CColPoint_559 cp;

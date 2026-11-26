@@ -8,7 +8,7 @@
 #include "PedGroup.h"
 #include "events/EventClasses.h"
 struct CUpsideDownCheck_669 { bool Func_468750(CEntity* v); char b[0x30]; }; // 0x468750 (a local check object)
-extern char gVtbl_CTaskComplexEnterAnyCarAsDriver_669[]; // 0x8b9a2c
+extern char gVtbl_CTaskComplexEnterAnyCarAsDriver[]; // 0x8b9a2c
 struct CTaskComplexInit_669 { void Func_639a30(); };     // 0x639a30 CTaskComplex ctor
 void Func_4680f0(int); // 0x4680f0
 
@@ -40,12 +40,12 @@ CTask* CTaskComplexEnterCarAsPassenger::Clone() {
     return t;
 }
 // ---- 0x669290 CTaskSimpleCarDrive::Vfunc7 (process)
-char Func_513160_669();                        // 0x513160 (0x4f3850 on 0x93b9e0: its byte +6)
-extern CUpsideDownCheck_669 gUpsideDown_ac029c_669; // 0xac029c
+char Func_513160();                        // 0x513160 (0x4f3850 on 0x93b9e0: its byte +6)
+extern CUpsideDownCheck_669 gScrB; // 0xac029c
 struct CIkMgr_669 { bool Func_635f30(CPed* ped); void Func_636020(CPed* ped, int t); }; // 0x635f30, 0x636020
-extern CIkMgr_669 gIkMgr_ca21e0_669;           // 0xca21e0
-CPed* FindPlayerPed_669(int player);           // 0x560ee0
-unsigned Func_41cbe0_669();                    // 0x41cbe0 the frame's time step (ms)
+extern CIkMgr_669 gIkMgr;           // 0xca21e0
+CPed* FindPlayerPed(int player);           // 0x560ee0
+unsigned DrivingStatFrameTime();                    // 0x41cbe0 the frame's time step (ms)
 struct CTimer_669 { bool Func_422000(); };     // 0x422000 the (start, length, set) timer ran out
 struct CEventRaw_669 {
     void Func_4b9600(CEntity* veh);            // 0x4b9600 CEventCarUpsideDown
@@ -54,7 +54,7 @@ struct CEventRaw_669 {
     void Func_4b9110();                        // 0x4b9110 its dtor
 };
 struct CEventGroup_669 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
-CEventGroup_669* GetEventGlobalGroup_669();    // 0x4b31c0
+CEventGroup_669* GetEventGlobalGroup();    // 0x4b31c0
 extern char g_9e0ca1_669;                      // 0x9e0ca1
 struct CTaskInit_669 {
     void Ctor_641740(void* e, int a, float r, int b, int c, int d); // 0x641740 (0x44)
@@ -75,15 +75,15 @@ struct CVehDamage_669 { int Func_6f5530(int door); }; // 0x6f5530 (vehicle +0x5a
 int Func_65d7f0_669(int group, int id);        // 0x65d7f0 the anim of a vehicle anim group
 void* Func_4e07c0_669(void* clump, int id);    // 0x4e07c0 the clump's anim by id
 void* Func_4de870_669(void* clump, int group, int id, float delta); // 0x4de870 blends in an anim
-int Func_444000_669();                         // 0x444000
-extern char gCams_bfc5c8_669[];                // 0xbfc5c8 camera mode word, 0x238 apart
-extern unsigned char gActiveCam_669;           // 0xbfc4a1
+int Func_444000();                         // 0x444000
+extern char gCams[];                // 0xbfc5c8 camera mode word, 0x238 apart
+extern unsigned char gActiveCam;           // 0xbfc4a1
 struct CPedHeld_669 { char* Func_5fc010(); };  // 0x5fc010 (this: the ped) the held object
-extern unsigned short gModelId_93ffb4_669;     // 0x93ffb4 CJ_CIGGY
-int RandomRange_669(int lo, int hi);           // 0x407320
+extern unsigned short gModelId;     // 0x93ffb4 CJ_CIGGY
+int RandomRange(int lo, int hi);           // 0x407320
 struct CFacialView_669 { void Func_6bf910(int a0, int a1); }; // 0x6bf910
 extern unsigned g_c0fd74_669;                  // 0xc0fd74
-extern unsigned g_c0fd40_669;                  // 0xc0fd40 the frame counter
+extern unsigned gFrameCounter;                  // 0xc0fd40 the frame counter
 extern float g_8b965c_669;                     // 0x8b965c 0.7
 
 static void AddScriptCommand_669(CPed* ped, CTask* t) {
@@ -96,10 +96,10 @@ static bool PadIdle_669(char* pad) {
 }
 
 extern unsigned gTimeMs_6683; // 0xc0fd74
-bool Func_6755e0_6683(void* veh); // 0x6755e0
-int Func_675600_6683(void* ped);  // 0x675600
-bool Func_678d90_6683(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90
-void* EventNew_6683(int size); // 0x4bd3d0 CEvent operator new (event pool)
+bool Func_6755e0(void* veh); // 0x6755e0
+int Func_675600(void* ped);  // 0x675600
+bool Func_678d90(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90
+void* EventNew(int size); // 0x4bd3d0 CEvent operator new (event pool)
 struct CEventLeaderEnteredCarAsDriver_6683 { CEvent* Construct(CVehicle* v); }; // 0x493a30
 struct CEventGroupEvent_6683 {
     void Construct(CPed* p, CEvent* e); // 0x4b5800
@@ -116,7 +116,7 @@ void* CTaskComplexEnterCar::Vfunc9(void* p) {
     char* t = (char*)this;
     *(unsigned*)(t + 0x4c) = gTimeMs_6683;
     char* veh = (char*)field_c;
-    if (!veh || *(int*)(veh + 0x490) || !Func_6755e0_6683(veh) || !Func_675600_6683(ped)
+    if (!veh || *(int*)(veh + 0x490) || !Func_6755e0(veh) || !Func_675600(ped)
         || (!flag_10_0 && !veh[0x488]))
         return CreateSubTask(0x516, ped);
     veh = (char*)field_c;
@@ -124,7 +124,7 @@ void* CTaskComplexEnterCar::Vfunc9(void* p) {
         return CreateSubTask(0x516, ped);
     CPedGroup* g = FindPedGroupOf(ped);
     if (flag_10_0 && !flag_10_1 && !flag_10_2 && g && g->membership.Func_6120d0(ped)) {
-        void* m = EventNew_6683(0x18);
+        void* m = EventNew(0x18);
         CEvent* lev = m ? ((CEventLeaderEnteredCarAsDriver_6683*)m)->Construct((CVehicle*)field_c) : 0;
         CEventGroupEvent_6683 ge;
         ge.Construct(ped, lev);
@@ -139,7 +139,7 @@ void* CTaskComplexEnterCar::Vfunc9(void* p) {
     if (st && (*(unsigned*)((char*)ped + 0x40) & 0x100) && !(ped->field_46c & 1)) {
         short model = *(short*)((char*)field_c + 0x22);
         if ((model == 0x1cc || model == 0x21b || model == 0x1bf || model == 0x1a1)
-            && Func_678d90_6683(ped, (CVehicle*)field_c, (CVector*)(t + 0x2c), &field_14)) {
+            && Func_678d90(ped, (CVehicle*)field_c, (CVector*)(t + 0x2c), &field_14)) {
             *(int*)(st + 0x34) = field_14;
             *(CVector*)(st + 0x38) = *(CVector*)(t + 0x2c);
             *(st + 0x48) = 1;
@@ -159,7 +159,7 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
     CReferenced** veh = &field_8;
     char audio = 0;
     if (*veh && !*(int*)((char*)*veh + 0x594))
-        audio = Func_513160_669();
+        audio = Func_513160();
     if ((field_5c & 4) && (ped->field_46c & 0x100) && ped->field_58c && (CReferenced*)ped->field_58c != *veh) {
         if (*veh)
             ((CEntity*)*veh)->CleanUpOldReference((void**)veh);
@@ -169,19 +169,19 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
     }
     if (!*veh || !(ped->field_46c & 0x100)) {
         ped->field_46c &= ~0x100;
-        if (gIkMgr_ca21e0_669.Func_635f30(ped))
-            gIkMgr_ca21e0_669.Func_636020(ped, 0xfa);
+        if (gIkMgr.Func_635f30(ped))
+            gIkMgr.Func_636020(ped, 0xfa);
         return true;
     }
     char* v = (char*)*veh;
     CVehView_669* vv = (CVehView_669*)v;
     CPedGroup* group = FindPedGroupOf(ped);
-    if (gUpsideDown_ac029c_669.Func_468750((CEntity*)v)) {
-        CPed* pl = FindPlayerPed_669(-1);
-        if (ped != pl && (FindPlayerPed_669(-1)->field_46c & 0x100) && FindPlayerPed_669(-1)->field_58c == (int)*veh)
+    if (gScrB.Func_468750((CEntity*)v)) {
+        CPed* pl = FindPlayerPed(-1);
+        if (ped != pl && (FindPlayerPed(-1)->field_46c & 0x100) && FindPlayerPed(-1)->field_58c == (int)*veh)
             ped->Func_60bd00(0x22, 0, 1.0f, 0, 0, 0);
         if (!group || ((CPedGroupMembership*)((char*)group + 8))->Func_6120d0(ped)) {
-            field_4c += Func_41cbe0_669();
+            field_4c += DrivingStatFrameTime();
             if ((unsigned)field_4c > 2000) {
                 char ev[0x20];
                 ((CEventRaw_669*)ev)->Func_4b9600((CEntity*)*veh);
@@ -199,7 +199,7 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
         *(char*)&field_58 = 1;
         char ev[0x20];
         ((CEventRaw_669*)ev)->Func_4b9060(ped, (CEntity*)*veh);
-        GetEventGlobalGroup_669()->Add((CEvent*)ev, 0);
+        GetEventGlobalGroup()->Add((CEvent*)ev, 0);
         ((CEventRaw_669*)ev)->Func_4b9110();
     }
     v = (char*)*veh;
@@ -257,8 +257,8 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
             field_5c |= 0x10;
         }
         Func_6675d0(ped, true);
-        if (ped->IsPlayer() && Func_444000_669() && *(int*)((char*)ped + 0x610) && *(int*)((char*)ped + 0x61c) > 0
-            && ((CVehView_669*)*veh)->Func_70ff60(ped) && *(short*)(gCams_bfc5c8_669 + gActiveCam_669 * 0x238) == 0x31) {
+        if (ped->IsPlayer() && Func_444000() && *(int*)((char*)ped + 0x610) && *(int*)((char*)ped + 0x61c) > 0
+            && ((CVehView_669*)*veh)->Func_70ff60(ped) && *(short*)(gCams + gActiveCam * 0x238) == 0x31) {
             bool notRear = *(CPed**)((char*)*veh + 0x468) != ped;
             void* m = CTask::operator new(0x44);
             CTask* t = 0;
@@ -270,15 +270,15 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
         }
     }
     char* held = ((CPedHeld_669*)ped)->Func_5fc010();
-    if (held && *(short*)(held + 0x22) == gModelId_93ffb4_669 && !gIkMgr_ca21e0_669.Func_635f30(ped)
-        && RandomRange_669(0, 0x3c) == 0xf) {
+    if (held && *(short*)(held + 0x22) == gModelId && !gIkMgr.Func_635f30(ped)
+        && RandomRange(0, 0x3c) == 0xf) {
         CTask* f = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x133);
         if (f)
             ((CFacialView_669*)f)->Func_6bf910(((CVehView_669*)*veh)->Func_70bc60(ped) ? 0xaa : 0xa9, 0);
     }
     if (Func_4e07c0_669(ped->m_rwObject, 0xa9)) {
-        if (gIkMgr_ca21e0_669.Func_635f30(ped))
-            gIkMgr_ca21e0_669.Func_636020(ped, 0xfa);
+        if (gIkMgr.Func_635f30(ped))
+            gIkMgr.Func_636020(ped, 0xfa);
         if (field_20 != -1)
             field_20 = -1;
     } else
@@ -303,7 +303,7 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
         } else
             *(char*)&field_1c = 0;
     }
-    if (!(((unsigned short)ped->m_randomSeed + g_c0fd40_669) & 0x3fff)) {
+    if (!(((unsigned short)ped->m_randomSeed + gFrameCounter) & 0x3fff)) {
         CPed* drv = *(CPed**)((char*)*veh + 0x460);
         if (drv && drv != ped && drv->IsPlayer()) {
             CVector* speed = (CVector*)((char*)*veh + 0x44);
@@ -369,7 +369,7 @@ any_car:
     if (!m)
         return 0;
     ((CTaskComplexInit_669*)m)->Func_639a30();
-    *(void**)m = gVtbl_CTaskComplexEnterAnyCarAsDriver_669;
+    *(void**)m = gVtbl_CTaskComplexEnterAnyCarAsDriver;
     return m;
 }
 
@@ -405,7 +405,7 @@ void* CTaskComplexCarDrive::Vfunc9(void* p) {
     if (!m)
         return 0;
     ((CTaskComplexInit_669*)m)->Func_639a30();
-    *(void**)m = gVtbl_CTaskComplexEnterAnyCarAsDriver_669;
+    *(void**)m = gVtbl_CTaskComplexEnterAnyCarAsDriver;
     return m;
 }
 

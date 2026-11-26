@@ -4,9 +4,9 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
 int Func_4ddac0(int); // 0x4ddac0
-void Func_4de160(int); // 0x4de160
+void RemoveAnimBlockRef(int); // 0x4de160
 
 class CUnk_6533a0 { // placeholder: class unknown (row 0x6533a0)
 public:
@@ -25,7 +25,7 @@ int CTaskSimpleStandUp::GetTaskType() { return 222; }
 // 0x6533e0
 CTaskSimpleStandUp::~CTaskSimpleStandUp() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
     }
 }
 
@@ -36,14 +36,14 @@ bool CTaskSimpleStandUp::Vfunc6(void* ped, int prio, void* e) {
     if (prio == 2) {
         if (field_c) {
             ((CUnk_4d8050*)field_c)->field_1c = -1000.0f;
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;
     }
     if (prio == 1) {
         if (field_c) {
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;
@@ -77,7 +77,7 @@ int CTaskComplexSitDownThenIdleThenStandUp::GetTaskType() { return 223; }
 CTaskComplexSitDownThenIdleThenStandUp::~CTaskComplexSitDownThenIdleThenStandUp() {
     if (field_12) {
         int r0 = Func_4ddac0((int)"attractors");
-        Func_4de160(r0);
+        RemoveAnimBlockRef(r0);
         field_12 = 0;
     }
 }
@@ -102,19 +102,19 @@ void* CTaskComplexSitDownThenIdleThenStandUp::Vfunc9(void* ped) {
 
 // with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
 // requested (model 0x63e7 + block)
-extern char gAnimBlocks_bd4ba0_653[][0x20]; // 0xbd4ba0 (+0 loaded)
-void RequestModel_653(int id, int flags);   // 0x408b00
-void AddAnimBlockRef_653(int block);        // 0x4de140
+extern char gAnimBlocks_bd4ba0[][0x20]; // 0xbd4ba0 (+0 loaded)
+void RequestModel(int id, int flags);   // 0x408b00
+void AddAnimBlockRef(int block);        // 0x4de140
 int GetAnimBlockIndex_653(const char* name); // 0x4ddac0
 // 0x653800
 void* CTaskComplexSitDownThenIdleThenStandUp::Vfunc10(void* ped) {
     if (!field_12 && field_10) {
         int i = GetAnimBlockIndex_653("attractors");
-        if (gAnimBlocks_bd4ba0_653[i][0] == 1) {
-            AddAnimBlockRef_653(i);
+        if (gAnimBlocks_bd4ba0[i][0] == 1) {
+            AddAnimBlockRef(i);
             field_12 = 1;
         } else
-            RequestModel_653(i + 0x63e7, 8);
+            RequestModel(i + 0x63e7, 8);
     }
     return field_8;
 }

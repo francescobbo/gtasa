@@ -12,11 +12,11 @@
 #include <math.h>
 
 // Unit 0x775da0-0x7773a0 (split from platform/unit_70a21d.cpp; start: low objmap boundary): weapon effects, weapon info.
-int   FindTxdSlot_725t(const char* name);                    // 0x765ea0
-void  PushCurrentTxd_725t();                                 // 0x765cd0
-void  SetCurrentTxd_725t(int slot);                          // 0x766020
-void  PopCurrentTxd_725t();                                  // 0x765ce0
-char* RwTextureRead_725t(const char* name, const char* mask); // 0x828300
+int   FindTxdSlot(const char* name);                    // 0x765ea0
+void  PushCurrentTxd();                                 // 0x765cd0
+void  SetCurrentTxd(int slot);                          // 0x766020
+void  PopCurrentTxd();                                  // 0x765ce0
+char* RwTextureRead(const char* name, const char* mask); // 0x828300
 
 extern const char* gWeaponNames_94da20[0x31]; // 0x94da20: "UNARMED", ...
 extern int   gWeaponTargets_d16278[2][11]; // 0xd16278: two crosshair records (0x2c)
@@ -25,7 +25,7 @@ extern void* gLockonTex_d16268;            // 0xd16268
 extern void* gLockonFireTex_d1626c;        // 0xd1626c
 // the two lock-on records reset (size 1, colour 0x7f0000ff), crosshair textures
 // 0x775da0
-void InitWeaponEffects_775da0() {
+void InitWeaponEffects() {
     for (int r = 0; r < 2; r++) {
         int* p = gWeaponTargets_d16278[r];
         p[0] = 0;
@@ -39,25 +39,25 @@ void InitWeaponEffects_775da0() {
         p[9] = 0;
         p[10] = 0;
     }
-    PushCurrentTxd_725t();
-    SetCurrentTxd_725t(FindTxdSlot_725t("particle"));
-    gTargetTex_d16270 = RwTextureRead_725t("target256", "target256m");
-    gLockonTex_d16268 = RwTextureRead_725t("lockon", "lockonA");
-    gLockonFireTex_d1626c = RwTextureRead_725t("lockonFire", "lockonFireA");
-    PopCurrentTxd_725t();
+    PushCurrentTxd();
+    SetCurrentTxd(FindTxdSlot("particle"));
+    gTargetTex_d16270 = RwTextureRead("target256", "target256m");
+    gLockonTex_d16268 = RwTextureRead("lockon", "lockonA");
+    gLockonFireTex_d1626c = RwTextureRead("lockonFire", "lockonFireA");
+    PopCurrentTxd();
 }
 struct CRec_d16260_775 { char pad_0[0x1c]; unsigned time; char pad_20[0xc]; }; // 0x2c
 extern CRec_d16260_775 gRecs_d16260_775[]; // 0xd16260 (time +0x1c)
-extern unsigned gTimeMs_775;              // 0xc0fd74
+extern unsigned gTimeMs;              // 0xc0fd74
 // the record's time to 400 ms from now
 // 0x775fa0
-void Func_775fa0(int i) { gRecs_d16260_775[i].time = gTimeMs_775 + 400; }
+void Func_775fa0(int i) { gRecs_d16260_775[i].time = gTimeMs + 400; }
 
 
-extern char gCamFrozen_bfc485;           // 0xbfc485
-extern char* gRwEngineInstance_776;      // 0xd23664
-extern int gScreenW_776;                 // 0xca3db0
-extern int gScreenH_776;                 // 0xca3db4
+extern char g_bfc485;           // 0xbfc485
+extern char* gRwEngineInstance;      // 0xd23664
+extern int gScreenW;                 // 0xca3db0
+extern int gScreenH;                 // 0xca3db4
 extern float gCrosshairExtra_d162e0[2];  // 0xd162e0: per record ring growth
 extern char gCrosshairPulse_94da04[2];   // 0x94da04
 extern float gLockonOffX_d162dc;         // 0xd162dc
@@ -65,20 +65,20 @@ extern float gLockonOffY_d162d8;         // 0xd162d8
 extern float gArrowSize_94da00;          // 0x94da00
 extern float gSpreadScale_94da08;        // 0x94da08
 extern float gCamMatrix_bfcdbc[16];      // 0xbfcdbc: right +0, at +8 (floats), pos +12
-extern unsigned char gActiveCam_bfc4a1;  // 0xbfc4a1
-extern char gCams_bfc5c8[];              // 0xbfc5c8: camera mode word, 0x238 apart
+extern unsigned char gActiveCam;  // 0xbfc4a1
+extern char gCams[];              // 0xbfc5c8: camera mode word, 0x238 apart
 extern float gCamCrossX_bfc6c4;          // 0xbfc6c4 (+ cam * 0x238)
-extern char* gPlayerPeds_c100d0[];       // 0xc100d0: player infos, 0x190 apart (ped first)
+extern char* gPlayers[];       // 0xc100d0: player infos, 0x190 apart (ped first)
 extern void* gLockTarget_d162d4;         // 0xd162d4
 extern unsigned gLockTime_d162d0;        // 0xd162d0
 extern char gPlayerInfos_c10228[];       // 0xc10228 (2 of 0x190)
-bool CalcScreenCoors_776(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
-void DrawSpriteRotated_776(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
+bool CalcScreenCoors(CVector* in, CVector* out, float* w, float* h, bool checkFar, bool checkNear); // 0x7539f0
+void DrawSpriteRotated(float x, float y, float z, float w, float h, unsigned char r, unsigned char g,
                            unsigned char b, short intensity, float recipz, float angle, unsigned char a); // 0x754260
 void DrawTriangle_776(float x0, float y0, float x1, float y1, float x2, float y2, float z, unsigned char r,
                       unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
-float Min_776(float a, float b);         // 0x404350 (the smaller)
-int Func_444000_776();                   // 0x444000 (two players)
+float Min(float a, float b);         // 0x404350 (the smaller)
+int Func_444000();                   // 0x444000 (two players)
 struct CPedSpread_776 { float Func_6268d0(); unsigned char GetWeaponSkill(); }; // 0x6268d0, 0x602970
 char* GetWeaponInfo_776(int type, unsigned char skill); // 0x7771e0
 void* FindTarget_7715e0_776(float sx, float sy, float range, CVector pos, int a, int b); // 0x7715e0
@@ -97,7 +97,7 @@ struct CWeaponTarget_776 {
     char mode;              // +0x28: 1 lock-on sprite, else crosshair ring
     char pad_29[3];
 };
-#define RS_776(a, b) (*(void (**)(int, int))(gRwEngineInstance_776 + 0x20))(a, b)
+#define RS_776(a, b) (*(void (**)(int, int))(gRwEngineInstance + 0x20))(a, b)
 static CVector* EntityPos_776(char* e) {
     char* m = *(char**)(e + 0x14);
     return m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
@@ -105,13 +105,13 @@ static CVector* EntityPos_776(char* e) {
 // renders the weapon targets (lock-on sprites, crosshair rings, two-player edge arrows) and the
 // camera-weapon crosshair with its lock-on
 // 0x776040
-void RenderWeaponEffects_776040() {
-    if (gCamFrozen_bfc485)
+void RenderWeaponEffects() {
+    if (g_bfc485)
         return;
     CWeaponTarget_776* t = (CWeaponTarget_776*)gWeaponTargets_d16278;
     for (int i = 0; i < 2; i++, t++) {
-        char* ped = gPlayerPeds_c100d0[i * 100];
-        if (t->time && t->time < gTimeMs_775) {
+        char* ped = gPlayers[i * 100];
+        if (t->time && t->time < gTimeMs) {
             gCrosshairExtra_d162e0[i] = 0.0f;
             t->active = 0;
             t->time = 0;
@@ -126,7 +126,7 @@ void RenderWeaponEffects_776040() {
         float w, h;
         if (t->mode == 1) {
             CVector p = t->pos;
-            if (CalcScreenCoors_776(&p, &sc, &w, &h, 1, 1)) {
+            if (CalcScreenCoors(&p, &sc, &w, &h, 1, 1)) {
                 float f = (float)(20.0 / h);
                 if (f > 1.0f) {
                     w = f * w;
@@ -140,16 +140,16 @@ void RenderWeaponEffects_776040() {
                 RS_776(1, *(int*)gLockonTex_d16268);
                 float sc2[2] = {0.95f, 1.05f};
                 for (int k = 0; k < 2; k++) {
-                    float hh = (float)(Min_776(20.0f, h) * 1.8 * sc2[k]);
-                    float ww = (float)(Min_776(28.0f, w) * 1.8 * sc2[k]);
-                    DrawSpriteRotated_776(sc.x, sc.y, sc.z, ww, hh, 0, 0, 0, 0xff, 0.01f, 0.0f, 0xff);
+                    float hh = (float)(Min(20.0f, h) * 1.8 * sc2[k]);
+                    float ww = (float)(Min(28.0f, w) * 1.8 * sc2[k]);
+                    DrawSpriteRotated(sc.x, sc.y, sc.z, ww, hh, 0, 0, 0, 0xff, 0.01f, 0.0f, 0xff);
                 }
                 float hc = h > 20.0 ? 20.0f : h;
                 float wc = w > 28.0 ? 28.0f : w;
-                DrawSpriteRotated_776(sc.x, sc.y, sc.z, (float)(1.8 * wc), (float)(hc * 1.8), t->r, t->g, t->b, 0xff,
+                DrawSpriteRotated(sc.x, sc.y, sc.z, (float)(1.8 * wc), (float)(hc * 1.8), t->r, t->g, t->b, 0xff,
                                       0.01f, 0.0f, t->a);
                 RS_776(1, *(int*)gLockonFireTex_d1626c);
-                float ang = (float)((gTimeMs_775 & 0x3ff) * 0.006135923322290182);
+                float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
                 t->lockDist = (float)(t->lockDist - 20.0 * ang);
                 if (0.0f > t->lockDist)
                     t->lockDist = 0.0f;
@@ -157,14 +157,14 @@ void RenderWeaponEffects_776040() {
                 gLockonOffX_d162dc = sinf(ang) * t->lockDist;
                 gLockonOffY_d162d8 = cosf(ang) * t->lockDist;
                 for (int k = 0; k < 2; k++) {
-                    float hh = (float)(Min_776(20.0f, h) * 0.8 * sc2[k]);
-                    float ww = (float)(Min_776(28.0f, w) * 0.8 * sc2[k]);
-                    DrawSpriteRotated_776(sc.x - gLockonOffX_d162dc, sc.y - gLockonOffY_d162d8, sc.z, ww, hh, 0, 0, 0,
+                    float hh = (float)(Min(20.0f, h) * 0.8 * sc2[k]);
+                    float ww = (float)(Min(28.0f, w) * 0.8 * sc2[k]);
+                    DrawSpriteRotated(sc.x - gLockonOffX_d162dc, sc.y - gLockonOffY_d162d8, sc.z, ww, hh, 0, 0, 0,
                                           0xff, 0.01f, ang, 0xff);
                 }
                 hc = h > 20.0 ? 20.0f : h;
                 wc = w > 28.0 ? 28.0f : w;
-                DrawSpriteRotated_776(sc.x - gLockonOffX_d162dc, sc.y - gLockonOffY_d162d8, sc.z, (float)(0.8 * wc),
+                DrawSpriteRotated(sc.x - gLockonOffX_d162dc, sc.y - gLockonOffY_d162d8, sc.z, (float)(0.8 * wc),
                                       (float)(hc * 0.8), t->r, t->g, t->b, t->a, 0.01f, ang, 0xff);
             }
             RS_776(8, 1);
@@ -175,11 +175,11 @@ void RenderWeaponEffects_776040() {
         RS_776(6, 0);
         RS_776(0xc, 1);
         RS_776(1, 0);
-        CalcScreenCoors_776(&t->pos, &sc, &w, &h, 0, 0);
-        float W = (float)gScreenW_776, H = (float)gScreenH_776;
+        CalcScreenCoors(&t->pos, &sc, &w, &h, 0, 0);
+        float W = (float)gScreenW, H = (float)gScreenH;
         if (sc.x > W || sc.x < 0.0f || sc.y > H || sc.y < 0.0f || sc.z < 0.0f) {
             // off screen: in two-player mode an arrow at the screen edge towards the target
-            if (Func_444000_776()) {
+            if (Func_444000()) {
                 float* cm = gCamMatrix_bfcdbc;
                 CVector d;
                 d.x = t->pos.x - cm[12];
@@ -275,8 +275,8 @@ void RenderWeaponEffects_776040() {
         RS_776(8, 1);
         RS_776(6, 1);
     }
-    int cam = gActiveCam_bfc4a1;
-    if (*(short*)(gCams_bfc5c8 + cam * 0x238) == 0x31) {
+    int cam = gActiveCam;
+    if (*(short*)(gCams + cam * 0x238) == 0x31) {
         RS_776(8, 0);
         RS_776(6, 0);
         RS_776(0xc, 1);
@@ -284,12 +284,12 @@ void RenderWeaponEffects_776040() {
         RS_776(0xb, 6);
         RS_776(1, *(int*)gTargetTex_d16270);
         float* cross = (float*)((char*)&gCamCrossX_bfc6c4 + cam * 0x238);
-        float ang = (float)((gTimeMs_775 & 0x3ff) * 0.006135923322290182);
-        DrawSpriteRotated_776((float)((cross[0] + 1.0f) * gScreenW_776 * 0.5), (float)((cross[1] + 1.0f) * gScreenH_776 * 0.5),
+        float ang = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
+        DrawSpriteRotated((float)((cross[0] + 1.0f) * gScreenW * 0.5), (float)((cross[1] + 1.0f) * gScreenH * 0.5),
                               100.0f, 10.0f, 10.0f, 0xff, 0x80, 0, 0x80, 0.01f, ang, 0xff);
-        char* p0 = gPlayerPeds_c100d0[0];
+        char* p0 = gPlayers[0];
         char* veh = *(char**)(p0 + 0x58c);
-        char* who = gPlayerPeds_c100d0[100];
+        char* who = gPlayers[100];
         if (veh && *(char**)(veh + 0x460) != p0)
             who = p0;
         void* target = 0;
@@ -302,25 +302,25 @@ void RenderWeaponEffects_776040() {
         }
         if (target != gLockTarget_d162d4) {
             gLockTarget_d162d4 = target;
-            gLockTime_d162d0 = gTimeMs_775;
+            gLockTime_d162d0 = gTimeMs;
         }
         CVector sc;
         float w, h;
-        if (target && CalcScreenCoors_776(EntityPos_776((char*)target), &sc, &w, &h, 1, 1)) {
+        if (target && CalcScreenCoors(EntityPos_776((char*)target), &sc, &w, &h, 1, 1)) {
             float f = (float)(20.0 / h);
             if (f > 1.0f) {
                 w = f * w;
                 h = f * h;
             }
-            int dt = gTimeMs_775 - gLockTime_d162d0;
+            int dt = gTimeMs - gLockTime_d162d0;
             float k = (float)(3.0 - dt * 0.001953125);
             if (!(1.0f <= k))
                 k = 1.0f;
             int a = dt / 4 + 0x46;
             if (a > 0xff)
                 a = 0xff;
-            float ang2 = (float)((gTimeMs_775 & 0x3ff) * 0.006135923322290182);
-            DrawSpriteRotated_776(sc.x, sc.y, sc.z, k * w, k * h, (unsigned char)a, 0, 0, (short)a, 0.01f, ang2, 0xff);
+            float ang2 = (float)((gTimeMs & 0x3ff) * 0.006135923322290182);
+            DrawSpriteRotated(sc.x, sc.y, sc.z, k * w, k * h, (unsigned char)a, 0, 0, (short)a, 0.01f, ang2, 0xff);
         }
         RS_776(8, 1);
         RS_776(6, 1);
@@ -350,7 +350,7 @@ CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill) {
 
 // weapon type by name (0 if unknown)
 // 0x7772a0
-int FindWeaponType_7772a0(const char* name) {
+int FindWeaponType(const char* name) {
     for (int i = 0; i <= 0x30; i++)
         if (!_stricmp(name, gWeaponNames_94da20[i]))
             return i;

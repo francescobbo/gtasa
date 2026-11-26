@@ -154,9 +154,9 @@ void CFxManager::CalcFrustumInfo(RwCamera_fx* camera) {
     }
 }
 
-extern char* gRwEngineInstance_4b0; // 0xd23664: RenderWare engine instance (+0x20 render state set)
+extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (+0x20 render state set)
 typedef int (*RwRenderStateSet_4b0)(int state, int value);
-#define RS_4b0(s, v) ((RwRenderStateSet_4b0) * (void**)(gRwEngineInstance_4b0 + 0x20))(s, v)
+#define RS_4b0(s, v) ((RwRenderStateSet_4b0) * (void**)(gRwEngineInstance + 0x20))(s, v)
 extern float g_943ff0; // 0x943ff0 (0..1, darkens the effects)
 // 0x4b0810
 void CFxManager::Render(RwCamera_fx* cam, bool b) {
@@ -173,11 +173,11 @@ void CFxManager::Render(RwCamera_fx* cam, bool b) {
     RS_4b0(6, 1);
 }
 
-unsigned HashKeyUpper_fx0(const char* s); // 0x54d090
+unsigned HashKeyUpper(const char* s); // 0x54d090
 // blueprint by name (0 when unknown; the original also formats a "not found" message it never shows)
 // 0x4b0900
 CFxSystemBP* CFxManager::FindFxSystemBP(const char* name) {
-    unsigned key = HashKeyUpper_fx0(name);
+    unsigned key = HashKeyUpper(name);
     for (CFxSystemBP* b = (CFxSystemBP*)m_systemBPs.head; b; b = (CFxSystemBP*)b->next)
         if (key == b->m_nameKey)
             return b;
@@ -214,10 +214,10 @@ RwMatrix_fx* CFxManager::FxRwMatrixCreate() { return m_matrices[m_numMatrices++]
 // 0x4b0a00
 void CFxManager::FxRwMatrixDestroy(RwMatrix_fx* m) { m_numMatrices--; }
 
-void RwMatrixMultiply_fx0(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b);   // 0x8260d0
-void RwV3dTransformPoints_fx0(CVector* out, CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
-void RwMatrixUpdate_fx0(RwMatrix_fx* m);                                       // 0x8260c0
-RwMatrix_fx* RwMatrixCreate_fx0();                                             // 0x827290
+void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b);   // 0x8260d0
+void RwV3dTransformPoints(CVector* out, CVector* in, int n, RwMatrix_fx* m); // 0x8225a0
+void RwMatrixUpdate_8260c0(RwMatrix_fx* m);                                       // 0x8260c0
+RwMatrix_fx* RwMatrixCreate();                                             // 0x827290
 
 // 0x4b0a80 target: ??0CFxParticle@@QAE@XZ
 // (the implicit ctor; the implicit dtor 0x4b0a90 jumps to 0x4b02d0)
@@ -228,11 +228,11 @@ bool CFxManager::ShouldCreate(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* 
     if (!ignoreBounds && bp->m_sphere) {
         RwMatrix_fx* m = FxRwMatrixCreate();
         if (parent)
-            RwMatrixMultiply_fx0(m, local, parent);
+            RwMatrixMultiply(m, local, parent);
         else
             memcpy(m, local, sizeof(RwMatrix_fx));
         CFxSphere s;
-        RwV3dTransformPoints_fx0(&s.m_centre, &bp->m_sphere->m_centre, 1, m);
+        RwV3dTransformPoints(&s.m_centre, &bp->m_sphere->m_centre, 1, m);
         s.m_radius = bp->m_sphere->m_radius;
         FxRwMatrixDestroy(m);
         if (!m_frustum.IsCollision(&s))
@@ -245,7 +245,7 @@ class CUnk_b125e0 { // the effects front end object at 0xb125e0 (+0x54 the quali
 public:
     int GetFxQuality(); // 0x4a4ff0
 };
-extern CUnk_b125e0 g_b125e0; // 0xb125e0
+extern CUnk_b125e0 gFx; // 0xb125e0
 // 0x4b0c50
 CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds) {
     if (!bp)
@@ -267,7 +267,7 @@ CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx
     m[12] = pos->x;
     m[13] = pos->y;
     m[14] = pos->z;
-    RwMatrixUpdate_fx0((RwMatrix_fx*)m);
+    RwMatrixUpdate_8260c0((RwMatrix_fx*)m);
     if (!ShouldCreate(bp, (RwMatrix_fx*)m, parent, ignoreBounds)) {
         m_numMatrices--;
         return 0;
@@ -275,11 +275,11 @@ CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx
     CFxSystem* sys = new CFxSystem;
     sys->Init(bp, (RwMatrix_fx*)m, parent);
     m_systems.AddToFront((CListNode_4b0300*)sys);
-    if (g_b125e0.GetFxQuality() == 0)
+    if (gFx.GetFxQuality() == 0)
         sys->SetRateMult(0.5f);
-    else if (g_b125e0.GetFxQuality() == 1)
+    else if (gFx.GetFxQuality() == 1)
         sys->SetRateMult(0.75f);
-    else if (g_b125e0.GetFxQuality() >= 2)
+    else if (gFx.GetFxQuality() >= 2)
         sys->SetRateMult(1.0f);
     m_numMatrices--;
     return sys;
@@ -310,7 +310,7 @@ bool CFxManager::Init() {
     m_pool.Init();
     m_numMatrices = 0;
     for (int i = 0; i < 8; i++)
-        m_matrices[i] = RwMatrixCreate_fx0();
+        m_matrices[i] = RwMatrixCreate();
     m_particles = new CFxParticle[1000];
     for (int i = 0; i < 1000; i++)
         m_freeParticles.AddToFront((CListNode_4b0300*)&m_particles[i]);
@@ -342,13 +342,13 @@ CFxMemoryPool::CFxMemoryPool() {}
 // 0x4b1270
 void Func_4b1270() {}
 
-void* RwMalloc_fx1(int size, int hint);           // 0x778660
+void* RwMalloc(int size, int hint);           // 0x778660
 void* RwRealloc_fx1(void* p, int size, int hint); // 0x778690
 // 0x4b1280
 bool CFxMemoryPool::Init() {
     m_size = 0x100000;
     m_used = 0;
-    m_data = (char*)RwMalloc_fx1(0x100000, 0);
+    m_data = (char*)RwMalloc(0x100000, 0);
     if (!m_data)
         return false;
     memset(m_data, 0, m_size);

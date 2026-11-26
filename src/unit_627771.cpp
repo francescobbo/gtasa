@@ -7,8 +7,8 @@
 
 // Unit 0x627771-0x62d160 (no RTTI): player ped move anims and player setup. objmap puts 0x624f50-0x62d160
 // in one object with CPlayerPed, so this may be part of entities/PlayerPed.cpp.
-char* PedPoolNew_62a();                               // 0x600990 (CPed::operator new: a ped pool slot)
-void WorldAdd_62a(void* e);                           // 0x57c410
+char* PedPoolNew();                               // 0x600990 (CPed::operator new: a ped pool slot)
+void WorldAdd(void* e);                           // 0x57c410
 extern char gPlayers_62a[2][0x190];                   // 0xc100d0
 struct CPlayerDataCtor_62a {
     void Construct();                            // 0x564830 (CPlayerPedData, player info + 4)
@@ -25,8 +25,8 @@ struct CPedGroup_62a {
 extern char gPlayersD_62a[2][0x190];             // 0xc100d0
 extern char gPedGroups_c96780[8][0x2d4];         // 0xc96780
 extern int  gPlayerIdleAnimBlock_c98f94;         // 0xc98f94
-int   GetAnimBlockIndex_62a(const char* name);   // 0x4ddac0
-int   CreatePedGroup_62a();                      // 0x6173e0
+int   GetAnimBlockIndex(const char* name);   // 0x4ddac0
+int   AddPedGroup();                      // 0x6173e0
 float GetPlayerMaxHealth_62a(int stat);          // 0x570260 (from stat 9)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 struct CAssoc_627 {                          // CAnimBlendAssociation (see unit_4d8050.cpp)
@@ -40,10 +40,10 @@ struct CAssoc_627 {                          // CAnimBlendAssociation (see unit_
     unsigned short flags;
     void SetCurrentTime(float t);            // 0x4d8c70
 };
-CAssoc_627* GetAssociation_627(void* clump, int id);                       // 0x4e07c0
+CAssoc_627* GetAssociation(void* clump, int id);                       // 0x4e07c0
 void UpdateRunningStats_627(); // 0x5732c0
-CAssoc_627* AddAnimation_627(void* clump, int group, int id); // 0x4ddc10
-CAssoc_627* BlendAnimation_627(void* clump, int group, int id, float delta); // 0x4de870
+CAssoc_627* AddAnim(void* clump, int group, int id); // 0x4ddc10
+CAssoc_627* BlendAnimation(void* clump, int group, int id, float delta); // 0x4de870
 struct CPad_627 {
     char Func_551510();                      // 0x551510
 };
@@ -76,16 +76,16 @@ public:
 void CPlayerPedP_627::Func_627780() {
     char* b = (char*)this;
     void* clump = *(void**)(b + 0x18);
-    CAssoc_627* walk = GetAssociation_627(clump, 0);
-    CAssoc_627* run = GetAssociation_627(clump, 1);
-    CAssoc_627* sprint = GetAssociation_627(clump, 2);
-    CAssoc_627* a5 = GetAssociation_627(clump, 5);
-    CAssoc_627* idle = GetAssociation_627(clump, 3);
-    CAssoc_627* a6 = GetAssociation_627(clump, 6);
-    CAssoc_627* a7 = GetAssociation_627(clump, 7);
-    CAssoc_627* a89 = GetAssociation_627(clump, 0x89);
-    CAssoc_627* a8a = GetAssociation_627(clump, 0x8a);
-    CAssoc_627* a10 = GetAssociation_627(clump, 10);
+    CAssoc_627* walk = GetAssociation(clump, 0);
+    CAssoc_627* run = GetAssociation(clump, 1);
+    CAssoc_627* sprint = GetAssociation(clump, 2);
+    CAssoc_627* a5 = GetAssociation(clump, 5);
+    CAssoc_627* idle = GetAssociation(clump, 3);
+    CAssoc_627* a6 = GetAssociation(clump, 6);
+    CAssoc_627* a7 = GetAssociation(clump, 7);
+    CAssoc_627* a89 = GetAssociation(clump, 0x89);
+    CAssoc_627* a8a = GetAssociation(clump, 0x8a);
+    CAssoc_627* a10 = GetAssociation(clump, 10);
     char* pd = *(char**)(b + 0x480);
     if (*(unsigned*)(b + 0x470) & 1) {
         if (walk) walk->SetCurrentTime(0.0f);
@@ -105,7 +105,7 @@ void CPlayerPedP_627::Func_627780() {
         int group = *(int*)(b + 0x4d4);
         if (idle) {
             if (!a5)
-                a5 = AddAnimation_627(clump, group, 5);
+                a5 = AddAnim(clump, group, 5);
             else {
                 a5->blendAmount = 1.0f;
                 a5->blendDelta = 0.0f;
@@ -120,11 +120,11 @@ void CPlayerPedP_627::Func_627780() {
         if (a89) DeleteAssociation_627(a89);
         if (a8a) DeleteAssociation_627(a8a);
         if (!walk) {
-            walk = AddAnimation_627(clump, group, 0);
+            walk = AddAnim(clump, group, 0);
             walk->blendAmount = 0.0f;
         }
         if (!run) {
-            run = AddAnimation_627(clump, group, 1);
+            run = AddAnim(clump, group, 1);
             run->blendAmount = 0.0f;
         }
         if (a5 && (!(a5->flags & 1) ||
@@ -160,7 +160,7 @@ void CPlayerPedP_627::Func_627780() {
         if (GetPad()->Func_551510())
             gta_missing_at(0x6279a1, "player move anims: pad 0x551510");
         if (!idle)
-            BlendAnimation_627(clump, *(int*)(b + 0x4d4), 3, 4.0f);
+            BlendAnimation(clump, *(int*)(b + 0x4d4), 3, 4.0f);
         if (*(float*)(pd + 0x18) < 0.0f)
             gta_missing_at(0x627b4e, "player move anims: +0x18 < 0");
         if (a10 && a10->blendAmount > 0.0f && a10->blendDelta >= 0.0f) {
@@ -192,7 +192,7 @@ struct CWeaponView_6282 { void Func_76de50(); }; // 0x76de50
 struct CPedView_6282 { void Func_602660(int type); }; // 0x602660 (sets the current weapon)
 struct CCameraView_6282 { void Func_5171e0(); };      // 0x5171e0
 extern CCameraView_6282 gCamera_6282;                 // 0xbfc448
-void Func_775fa0_6282(int pedType);                   // 0x775fa0
+void Func_775fa0(int pedType);                   // 0x775fa0
 // the change to a new weapon type: the old one put away, the clip refilled up to its size, aiming
 // dropped for a weapon that cannot aim
 // 0x628270
@@ -215,11 +215,11 @@ void CPlayerPed::Func_628270(int type) {
             ((CEntity*)field_71c)->CleanUpOldReference((void**)&field_71c);
         field_71c = 0;
         gCamera_6282.Func_5171e0();
-        Func_775fa0_6282(m_pedType);
+        Func_775fa0(m_pedType);
     }
     if (!((*(unsigned*)(info + 0x18) >> 3) & 1))
         *(unsigned*)(m_playerData + 0x34) &= ~8;
-    char* a = (char*)GetAssociation_627(m_rwObject, 0xe0);
+    char* a = (char*)GetAssociation(m_rwObject, 0xe0);
     if (a)
         *(unsigned short*)(a + 0x2e) |= 9;
     gCamera_6282.Func_5171e0();
@@ -287,9 +287,9 @@ struct CEventGroupEv_629e {                            // event for the group (0
     char b[0x14];
 };
 void  Func_73b830_629e();                              // 0x73b830
-void  Func_4e0de0_629e(void* clump);                   // 0x4e0de0
-void* TaskNew_629e(int size);                          // 0x639c00
-void* EventNew_629e(int size);                         // 0x4bd3d0
+void  RemoveAllAssociations(void* clump);                   // 0x4e0de0
+void* TaskNew(int size);                          // 0x639c00
+void* EventNew(int size);                         // 0x4bd3d0
 struct CTaskCtor_629e {
     void* PlayerOnFoot();                              // 0x6b23a0
     void* Func_6beee0();                               // 0x6beee0
@@ -319,7 +319,7 @@ void CPlayerPedP_627::Func_629740(bool on) {
     *(void***)ev.b = gVtbl_CEventPlayerCommandToGroupAttack_8b739c;
     ev.Func_4bd620(gPedGroups_c96780[*(int*)(*(char**)(b + 0x480) + 0x38)]);
     if (ev.Func_4b3c90()) {
-        CEventCmd_629e* e = (CEventCmd_629e*)EventNew_629e(0x1c);
+        CEventCmd_629e* e = (CEventCmd_629e*)EventNew(0x1c);
         if (e) {
             e->Construct(2, 0);
             *(void***)e->b = gVtbl_CEventPlayerCommandToGroupGather_8b7e6c;
@@ -369,8 +369,8 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     *(unsigned*)(b + 0x46c) &= 0xfbffffff;
     *(unsigned*)(b + 0x474) = (*(unsigned*)(b + 0x474) & 0xffffffbd) | 0x4000000;
     (*(CIntel_629e**)(b + 0x47c))->Func_61e1a0();
-    Func_4e0de0_629e(*(void**)(b + 0x18));
-    void* t = TaskNew_629e(0x1c);
+    RemoveAllAssociations(*(void**)(b + 0x18));
+    void* t = TaskNew(0x1c);
     t = t ? ((CTaskCtor_629e*)t)->PlayerOnFoot() : 0;
     ((CTaskMgr_629e*)(*(char**)(b + 0x47c) + 4))->SetTask(t, 4, 0);
     char* data = *(char**)(b + 0x480);
@@ -384,7 +384,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         *(unsigned*)(b + 0x1c) |= 1;
     *(int*)(b + 0xfc) = 0;
     *(int*)(b + 0x784) = 0;
-    t = TaskNew_629e(0x20);
+    t = TaskNew(0x20);
     t = t ? ((CTaskCtor_629e*)t)->Func_6beee0() : 0;
     ((CTaskMgr_629e*)(*(char**)(b + 0x47c) + 4))->SetTaskSecondary(t, 3);
     data = *(char**)(b + 0x480);
@@ -398,7 +398,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         *(void***)ev.b = gVtbl_CEventPlayerCommandToGroupAttack_8b739c;
         ev.Func_4bd620(gPedGroups_c96780[*(int*)(*(char**)(b + 0x480) + 0x38)]);
         if (ev.Func_4b3c90()) {
-            CEventCmd_629e* e = (CEventCmd_629e*)EventNew_629e(0x1c);
+            CEventCmd_629e* e = (CEventCmd_629e*)EventNew(0x1c);
             if (e) {
                 e->Construct(2, 0);
                 *(void***)e->b = gVtbl_CEventPlayerCommandToGroupGather_8b7e6c;
@@ -441,15 +441,15 @@ struct CAcqView_62a5 { void Func_625330(int how, unsigned bits); }; // 0x625330 
 bool Func_625f00();               // 0x625f00
 int Func_560da0_62a5(int a, int b); // 0x560da0
 short Func_468270();              // 0x468270
-int Func_43fa60_62a5();           // 0x43fa60
-int Func_444000_62a5();           // 0x444000
-int Func_6251d0_62a5(int pedType); // 0x6251d0 the ped type's bit
-char* Func_560ee0_62a5(int player); // 0x560ee0 the player's ped
+int Func_43fa60();           // 0x43fa60
+int Func_444000();           // 0x444000
+int GetPedTypeBit(int pedType); // 0x6251d0 the ped type's bit
+char* FindPlayerPed(int player); // 0x560ee0 the player's ped
 struct CPedPool_62a5 { char* objects; unsigned char* flags; int size; };
-extern CPedPool_62a5* gPedPool_62a5;  // 0xc018a8
+extern CPedPool_62a5* gPedPool;  // 0xc018a8
 extern char g_abaa48;             // 0xabaa48
-extern char g_bfc063_62a5;        // 0xbfc063
-extern float g_c0fd4c;            // 0xc0fd4c
+extern char g_bfc063;        // 0xbfc063
+extern float gTimeStep_c0fd4c;            // 0xc0fd4c
 extern unsigned g_c0fd40_62a5;    // 0xc0fd40
 extern short g_bfcc78;            // 0xbfcc78 a camera mode
 static inline CPedGroupIntel_629e* GroupIntel_62a5(char* pd) { return (CPedGroupIntel_629e*)(gPedGroups_c96780[*(int*)(pd + 0x38)] + 0x30); }
@@ -464,12 +464,12 @@ void CPlayerPed::Func_62a550(void* p) {
     if (g_abaa48 == 1)
         return;
     CEntity* tgt = (CEntity*)field_71c;
-    if (g_bfc063_62a5 && !tgt)
+    if (g_bfc063 && !tgt)
         tgt = (CEntity*)field_79c;
     if (!Func_560da0_62a5(-1, 0)) {
         if (pad->Func_551bf0()) {
             char* pd = m_playerData;
-            *(unsigned short*)(pd + 0x8a) += (short)(int)(g_c0fd4c / 50.0 * 1000.0);
+            *(unsigned short*)(pd + 0x8a) += (short)(int)(gTimeStep_c0fd4c / 50.0 * 1000.0);
             pd = m_playerData;
             if (*(unsigned short*)(pd + 0x8a) == 1200 && !(*(unsigned*)(pd + 0x34) & 0x100))
                 ((CPlayerPedView_62a5*)this)->Func_626d00();
@@ -488,7 +488,7 @@ void CPlayerPed::Func_62a550(void* p) {
                     *(void***)ev.b = gVtbl_CEventPlayerCommandToGroupAttack_8b739c;
                     ev.Func_4bd620(gPedGroups_c96780[*(int*)(m_playerData + 0x38)]);
                     if (ev.Func_4b3c90()) {
-                        CEventCmd_629e* e = (CEventCmd_629e*)EventNew_629e(0x1c);
+                        CEventCmd_629e* e = (CEventCmd_629e*)EventNew(0x1c);
                         if (e) {
                             e->Construct(2, 0);
                             *(void***)e->b = gVtbl_CEventPlayerCommandToGroupGather_8b7e6c;
@@ -545,7 +545,7 @@ void CPlayerPed::Func_62a550(void* p) {
     }
     if ((g_c0fd40_62a5 & 0x1f) != 6)
         return;
-    CPedPool_62a5* pool = gPedPool_62a5;
+    CPedPool_62a5* pool = gPedPool;
     for (int i = pool->size; i; ) {
         i--;
         if (pool->flags[i] & 0x80)
@@ -553,13 +553,13 @@ void CPlayerPed::Func_62a550(void* p) {
         CPed* ped = (CPed*)(pool->objects + i * 0x7c4);
         if (!ped || ped->m_pedType != 8)
             continue;
-        char* pp = Func_560ee0_62a5(-1);
+        char* pp = FindPlayerPed(-1);
         char* w = ((CPed*)pp)->m_playerData ? *(char**)((CPed*)pp)->m_playerData : 0;
         if (*(int*)(w + 0x2c) > 0)
-            ped->m_acquaintance.SetAsAcquaintance(4, Func_6251d0_62a5(6));
+            ped->m_acquaintance.SetAsAcquaintance(4, GetPedTypeBit(6));
         else
-            ((CAcqView_62a5*)&ped->m_acquaintance)->Func_625330(4, Func_6251d0_62a5(6));
-        pool = gPedPool_62a5;
+            ((CAcqView_62a5*)&ped->m_acquaintance)->Func_625330(4, GetPedTypeBit(6));
+        pool = gPedPool;
     }
 }
 
@@ -579,10 +579,10 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
         ((CEntity*)*ref)->CleanUpOldReference(ref);
     *ref = 0;
     SetPedState(1);
-    gPlayerIdleAnimBlock_c98f94 = GetAnimBlockIndex_62a("playidles");
+    gPlayerIdleAnimBlock_c98f94 = GetAnimBlockIndex("playidles");
     if (!groupMember) {
         char* data = m_playerData;
-        *(int*)(data + 0x38) = CreatePedGroup_62a();
+        *(int*)(data + 0x38) = AddPedGroup();
         int g = *(int*)(m_playerData + 0x38);
         ((CPedGroupIntel_62a*)(gPedGroups_c96780[g] + 0x30))->SetDefaultTaskAllocatorType(5);
         gPedGroups_c96780[*(int*)(m_playerData + 0x38)][0x2d0] = 1;
@@ -608,8 +608,8 @@ CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {
 
 // player ped idx created (index 1: the second player's ped type) and added to the world
 // 0x62aca0
-void SetupPlayerPed_62aca0(int idx) {
-    void* m = PedPoolNew_62a();
+void SetupPlayerPed(int idx) {
+    void* m = PedPoolNew();
     char* p = 0;
     if (m)
         p = (char*)new (m) CPlayerPed(idx, false);
@@ -628,7 +628,7 @@ void SetupPlayerPed_62aca0(int idx) {
         *(float*)(m2 + 0x34) += y;
         *(float*)(m2 + 0x38) = z + *(float*)(m2 + 0x38);
     }
-    WorldAdd_62a(*(char**)gPlayers_62a[idx]);
+    WorldAdd(*(char**)gPlayers_62a[idx]);
     (*(char**)gPlayers_62a[idx])[0x71a] = 100;
     gPlayers_62a[idx][0xdc] = 0;
 }
@@ -641,7 +641,7 @@ static inline bool Usable_62a(CPed* ped, int i) {
 // 0x62adb0
 void CPlayerPed::Func_62adb0(void* p) {
     CPadView_62a5* pad = (CPadView_62a5*)p;
-    if (Func_43fa60_62a5() & 0xff)
+    if (Func_43fa60() & 0xff)
         return;
     if (field_fc)
         return;
@@ -655,7 +655,7 @@ void CPlayerPed::Func_62adb0(void* p) {
                 m_playerData[0x20] = m_currentWeaponSlot + 1;
                 for (; m_playerData[0x20] < 13; m_playerData[0x20]++) {
                     if (Usable_62a(this, m_playerData[0x20])) {
-                        if (!(Func_444000_62a5() & 0xff))
+                        if (!(Func_444000() & 0xff))
                             goto picked;
                         if (((CWeaponView_62a5*)&m_weapons[m_playerData[0x20]])->Func_771290())
                             goto picked;
@@ -673,7 +673,7 @@ void CPlayerPed::Func_62adb0(void* p) {
                     if (!m_playerData[0x20])
                         break;
                     if (Usable_62a(this, m_playerData[0x20])) {
-                        if (!(Func_444000_62a5() & 0xff))
+                        if (!(Func_444000() & 0xff))
                             break;
                         if (((CWeaponView_62a5*)&m_weapons[m_playerData[0x20]])->Func_771290())
                             break;
@@ -762,7 +762,7 @@ struct CPlayerPedView_62c {
 struct CWeaponView_62c { void Func_770c00(CPed* ped); }; // 0x770c00
 struct CIntelView_62c { void* Func_61d310(); void* Func_61d410(); }; // 0x61d310, 0x61d410
 struct CAudioFront_62c { void Func_512f80(int ev, float a, float b); }; // 0x512f80
-extern CAudioFront_62c gAudioFront_93c998; // 0x93c998
+extern CAudioFront_62c gAudio; // 0x93c998
 struct CCameraView_62c { bool Func_518770(); }; // 0x518770
 extern CCameraView_62c gCamera_62c; // 0xbfc448
 struct CGroupView_62c { float Func_616ae0(CPed** out); }; // 0x616ae0
@@ -772,20 +772,20 @@ void Func_73b7e0(float f);         // 0x73b7e0
 float Func_570260(int stat);       // 0x570260
 int Func_57d1a0(CPed* ped);        // 0x57d1a0 the player index
 void Func_4255a0(int veh);         // 0x4255a0
-bool GetWaterLevel_62c(float x, float y, float z, float* level, bool a, CVector* n); // 0x725b30
+bool GetWaterLevel(float x, float y, float z, float* level, bool a, CVector* n); // 0x725b30
 int Func_560da0(int a, int b);     // 0x560da0
-unsigned Func_41cbe0();            // 0x41cbe0
-float Func_41cc40(float lo, float hi); // 0x41cc40 random float
-int RandomRange_62c(int lo, int hi);   // 0x407320
+unsigned DrivingStatFrameTime();            // 0x41cbe0
+float RandomFloat(float lo, float hi); // 0x41cc40 random float
+int RandomRange(int lo, int hi);   // 0x407320
 bool Func_440df0();                // 0x440df0
-float LimitAngle_62c(float a);     // 0x54ca40
-extern float g_c0fd50_62c;         // 0xc0fd50 time step
+float LimitAngle(float a);     // 0x54ca40
+extern float gTimeStep;         // 0xc0fd50 time step
 extern unsigned g_c0fd74_62c;      // 0xc0fd74
 extern unsigned g_c0fd40_62c;      // 0xc0fd40
 extern unsigned char g_bfc4a1_62c; // 0xbfc4a1 the active camera
 extern char g_bfc5c8_62c[];        // 0xbfc5c8 the cameras (0x238 each)
 extern char gPlayers_c100d0_62c[][0x190]; // 0xc100d0 player records
-extern int g_bffbe4;               // 0xbffbe4
+extern int gCurrArea;               // 0xbffbe4
 extern char gPedGroupRaw_62c[][0x2d4];    // 0xc96780 the ped groups
 // the player's per-frame control: timers, the base ped control, aiming / heading from the
 // camera, standing still, breath under water and remarks to the group
@@ -813,7 +813,7 @@ void CPlayerPed::Vfunc10() {
     if (pd[0x34] & 0x80) {
         double v = *(float*)(pd + 0x44);
         if (Func_570260(8) > v)
-            *(float*)(m_playerData + 0x44) = g_c0fd50_62c + g_c0fd50_62c + *(float*)(m_playerData + 0x44);
+            *(float*)(m_playerData + 0x44) = gTimeStep + gTimeStep + *(float*)(m_playerData + 0x44);
         *(unsigned*)(m_playerData + 0x34) &= ~0x80;
     }
     *(unsigned*)(m_playerData + 0x34) |= 0x80;
@@ -858,9 +858,9 @@ void CPlayerPed::Vfunc10() {
             if ((!gCamera_62c.Func_518770() || m_weapons[m_currentWeaponSlot].state == 3)
                 && !((CIntelView_62c*)m_intelligence)->Func_61d410()) {
                 if (t == 0x22)
-                    gAudioFront_93c998.Func_512f80(0x29, 0.0f, 1.0f);
+                    gAudio.Func_512f80(0x29, 0.0f, 1.0f);
                 else if (t == 0x23 || t == 0x24)
-                    gAudioFront_93c998.Func_512f80(0x2a, 0.0f, 1.0f);
+                    gAudio.Func_512f80(0x2a, 0.0f, 1.0f);
             }
         }
         if (self->Func_5fb0a0() && m_pedState != 0x24 && !*(int*)(gPlayers_c100d0_62c[Func_57d1a0(this)] + 0xb0))
@@ -875,7 +875,7 @@ void CPlayerPed::Vfunc10() {
             float y = -*(float*)(cam + 0x184);
             float x = *(float*)(cam + 0x188);
             float h = (float)atan2(y, x);
-            float want = LimitAngle_62c(h);
+            float want = LimitAngle(h);
             float diff = fabsf(want - field_558);
             if (m_pedState == 0x10) {
                 self->Func_5fd600();
@@ -884,8 +884,8 @@ void CPlayerPed::Vfunc10() {
             } else {
                 float h2 = want;
                 if (2.6179940700531006f < diff && diff < 3.665191650390625) {
-                    float a = LimitAngle_62c((float)(field_558 - 2.6179940700531006));
-                    float b = LimitAngle_62c((float)(field_558 + 2.6179940700531006));
+                    float a = LimitAngle((float)(field_558 - 2.6179940700531006));
+                    float b = LimitAngle((float)(field_558 + 2.6179940700531006));
                     if (field_73c != 999999.0 && !(field_46c & 0x4000000)) {
                         float da = fabsf(a - field_73c);
                         float db = fabsf(b - field_73c);
@@ -895,7 +895,7 @@ void CPlayerPed::Vfunc10() {
                     }
                 }
                 self->Func_5fae60(h2, 1, 0);
-                double r = Func_41cbe0();
+                double r = DrivingStatFrameTime();
                 self->Func_5fb980((int)(__int64)(r * 5.0));
             }
         }
@@ -941,7 +941,7 @@ void CPlayerPed::Vfunc10() {
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         float x = p->x, y = p->y, z = p->z;
         float zz = (float)(z + 1.5);
-        if (GetWaterLevel_62c(x, y, zz, (float*)(m_playerData + 0x90), 1, 0)) {
+        if (GetWaterLevel(x, y, zz, (float*)(m_playerData + 0x90), 1, 0)) {
             float lo = *(float*)(self->Func_545010() + 0x8) + z;
             float hi = *(float*)(self->Func_545010() + 0x14) + z;
             float lvl = *(float*)(m_playerData + 0x90);
@@ -968,12 +968,12 @@ void CPlayerPed::Vfunc10() {
                 float a = ((CGroupView_62c*)gPedGroupRaw_62c[*(int*)(m_playerData + 0x38)])->Func_616ae0(0);
                 if (a > 20.0f) {
                     float b = ((CGroupView_62c*)gPedGroupRaw_62c[*(int*)(m_playerData + 0x38)])->Func_616ae0(0);
-                    if (b < 100.0 && !g_bffbe4) {
+                    if (b < 100.0 && !gCurrArea) {
                         Func_60bd00(n == 1 ? 0x9e : 0x9d, 0, 1.0f, 0, 0, 0);
                         for (int i = 0; i < 7; i++) {
                             CPed* m = ((CMembershipView_62c*)(gPedGroupRaw_62c[*(int*)(m_playerData + 0x38)] + 8))->Func_6120c0(i);
-                            if (m && Func_41cc40(0.0f, 1.0f) < 0.5f)
-                                m->Func_60bd00(0x5c, RandomRange_62c(3000, 4500), 1.0f, 0, 0, 0);
+                            if (m && RandomFloat(0.0f, 1.0f) < 0.5f)
+                                m->Func_60bd00(0x5c, RandomRange(3000, 4500), 1.0f, 0, 0, 0);
                         }
                     }
                 }

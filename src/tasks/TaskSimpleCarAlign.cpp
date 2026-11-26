@@ -20,7 +20,7 @@ CTaskSimpleCarAlign::CTaskSimpleCarAlign(CReferenced* veh, CVector* doorPos, int
 }
 
 struct CAnimAssoc_66a { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
-void AssocDeleteCB_66a(void* assoc, void* data); // 0x4db9e0
+void AssocDeleteCB(void* assoc, void* data); // 0x4db9e0
 // 0x66ab40
 int CTaskSimpleCarAlign::GetTaskType() { return 801; }
 
@@ -32,7 +32,7 @@ CTaskSimpleCarAlign::~CTaskSimpleCarAlign() {
     if (veh)
         veh->RemoveReference(&veh);
     if (*(void**)(t + 0xc))
-        (*(CAnimAssoc_66a**)(t + 0xc))->SetFinishCallback(AssocDeleteCB_66a, 0);
+        (*(CAnimAssoc_66a**)(t + 0xc))->SetFinishCallback(AssocDeleteCB, 0);
 }
 
 // 0x66abc0
@@ -47,19 +47,19 @@ bool CTaskSimpleCarAlign::Vfunc6(void* p0, int a1, void* p2) {
 }
 
 struct CLineUp_66a { void Func_677940(CPed* ped, CReferenced* veh, void* assoc); }; // 0x677940 (unwritten) lines the ped up with the vehicle
-CVector Func_674f20_66a(CVehicle* veh, int door); // 0x674f20 the door's world position
+CVector Func_674f20(CVehicle* veh, int door); // 0x674f20 the door's world position
 // the line-up helper (+0x24) moves the ped with the vehicle; the door position is computed and unused (sic)
 // 0x66abf0
 bool CTaskSimpleCarAlign::Vfunc8(void* p) {
     char* t = (char*)this;
-    Func_674f20_66a(*(CVehicle**)(t + 0x10), *(int*)(t + 0x20));
+    Func_674f20(*(CVehicle**)(t + 0x10), *(int*)(t + 0x20));
     (*(CLineUp_66a**)(t + 0x24))->Func_677940((CPed*)p, *(CReferenced**)(t + 0x10), *(void**)(t + 0xc));
     return true;
 }
 
 struct CPlaceableFwd_66a { CVector* GetForward(CVector* out); }; // 0x41dbf0
-float GetRadianAngleBetweenPoints_66a(float x1, float y1, float x2, float y2); // 0x54cae0
-float LimitRadianAngle_66a(float a); // 0x54ca40
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
+float LimitAngle(float a); // 0x54ca40
 // automobiles only: a ped facing slightly (0 < dot < 0.1) along the door's outward side (right, negated
 // for doors 10 / 11) turns to its forward minus twice that component (z not reflected, sic); the angle
 // becomes the current and the target heading (+0x55c, +0x558)
@@ -90,7 +90,7 @@ void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
     CVector g;
     fw = ((CPlaceableFwd_66a*)ped)->GetForward(&g);
     float nx = fw->x - v.x, ny = fw->y - v.y;
-    float a = LimitRadianAngle_66a(GetRadianAngleBetweenPoints_66a(nx - v.x, ny - v.y, 0.0f, 0.0f));
+    float a = LimitAngle(GetRadianAngleBetweenPoints_54cae0(nx - v.x, ny - v.y, 0.0f, 0.0f));
     *(float*)((char*)ped + 0x55c) = a;
     *(float*)((char*)ped + 0x558) = a;
 }

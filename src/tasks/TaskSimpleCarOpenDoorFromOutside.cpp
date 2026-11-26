@@ -19,8 +19,8 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CReferenced
 }
 
 struct CAnimAssoc_66b { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
-void AssocDeleteCB_66b(void* assoc, void* data); // 0x4db9e0
-char* FindPlayerPed_66b(int player); // 0x560ee0
+void AssocDeleteCB(void* assoc, void* data); // 0x4db9e0
+char* FindPlayerPed(int player); // 0x560ee0
 // 0x66ae60
 int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }
 
@@ -33,10 +33,10 @@ CTaskSimpleCarOpenDoorFromOutside::~CTaskSimpleCarOpenDoorFromOutside() {
     if (veh)
         veh->RemoveReference(&veh);
     if (*(void**)(t + 0xc))
-        (*(CAnimAssoc_66b**)(t + 0xc))->SetFinishCallback(AssocDeleteCB_66b, 0);
+        (*(CAnimAssoc_66b**)(t + 0xc))->SetFinishCallback(AssocDeleteCB, 0);
     if (t[0x19]) {
         t[0x19] = 0;
-        *(unsigned*)(FindPlayerPed_66b(-1) + 0x474) |= 0x4000000;
+        *(unsigned*)(FindPlayerPed(-1) + 0x474) |= 0x4000000;
     }
 }
 

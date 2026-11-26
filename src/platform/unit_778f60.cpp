@@ -20,9 +20,9 @@ struct CStruct_ca3dc0 {
     HWND hWnd; // +0x0
 };
 extern const char*     gWindowTitle; // 0xca3dac
-extern CStruct_ca3dc0* gp_ca3dc0;    // 0xca3dc0
+extern CStruct_ca3dc0* gApp;    // 0xca3dc0
 void Func_7437b0();  // (unit_73eab0.cpp)
-extern void* gp_ca3da8;             // 0xca3da8: main camera
+extern void* gRwCamera;             // 0xca3da8: main camera
 // Opens the path for reading with FILE_FLAG_BACKUP_SEMANTICS (works for directories); if that
 // fails, CreateDirectoryA creates it.
 // 0x778f60
@@ -69,7 +69,7 @@ char* GetUserFilesDir() {
 
 // SetWindowTextA on the main window (the HWND used by IsAlreadyRunning).
 // 0x779190
-void SetMainWindowText(const char* text) { SetWindowTextA(gp_ca3dc0->hWnd, text); }
+void SetMainWindowText(const char* text) { SetWindowTextA(gApp->hWnd, text); }
 
 // MessageBoxA with the window title as caption, MB_ICONERROR | MB_TASKMODAL | MB_TOPMOST.
 // 0x7791b0
@@ -83,12 +83,12 @@ int  Func_822b80(void* cam, HWND wnd, int vsync); // 0x822b80 (RenderWare): came
 extern bool gField_c33984; // 0xc33984: frame limiter / vsync setting?
 extern bool gLoadingInited; // 0xc36428
 
-void* RwCameraBeginUpdate_8229a0(void* cam); // 0x8229a0 (RenderWare)
+void* RwCameraBeginUpdate(void* cam); // 0x8229a0 (RenderWare)
 int Func_637a10(int msg, int arg);           // 0x637a10: event dispatcher
 // begins the main camera's update (the argument is unused); on failure sends event 0x26
 // 0x7791f0
 int CameraBeginUpdate_7791f0(void* unused) {
-    if (!RwCameraBeginUpdate_8229a0(gp_ca3da8)) {
+    if (!RwCameraBeginUpdate(gRwCamera)) {
         Func_637a10(0x26, 0);
         return 0;
     }
@@ -98,7 +98,7 @@ int CameraBeginUpdate_7791f0(void* unused) {
 // Shows the camera's frame in the window; flag 1 when 0xc33984 is set or the loading screens are up.
 // 0x779220
 int ShowCameraRaster(void* cam) {
-    return Func_822b80(cam, gp_ca3dc0->hWnd, gField_c33984 || gLoadingInited ? 1 : 0);
+    return Func_822b80(cam, gApp->hWnd, gField_c33984 || gLoadingInited ? 1 : 0);
 }
 
 // timeGetTime with the timer resolution raised to its minimum period around the call.
@@ -125,11 +125,11 @@ void SetMousePosition(CVector2_7793e0* v) {
     POINT pt;
     pt.x = (int)v->x;
     pt.y = (int)v->y;
-    ClientToScreen(gp_ca3dc0->hWnd, &pt);
+    ClientToScreen(gApp->hWnd, &pt);
     SetCursorPos(pt.x, pt.y);
     int x = (int)v->x, y = (int)v->y;
-    ((float*)gp_ca3dc0)[3] = (float)x;
-    ((float*)gp_ca3dc0)[4] = (float)y;
+    ((float*)gApp)[3] = (float)x;
+    ((float*)gApp)[4] = (float)y;
 }
 
 extern char gField_94db78[]; // 0x94db78: passed to 0x8279b0 by 0x637b20
@@ -286,7 +286,7 @@ int HaveSoundCard() {
 
 struct CVideoMode { int width, height, depth, flags, refRate, format; }; // flags & 1: fullscreen (exclusive)
 int  Func_8274a0();                        // 0x8274a0: current subsystem
-int  Func_827500();                        // 0x827500: number of video modes
+int  NumVideoModes();                        // 0x827500: number of video modes
 void Func_827530(CVideoMode* vm, int i);   // 0x827530: video mode info
 void Func_827530(CVideoMode_763d50* vm, int i);    // 0x827530 (RenderWare): video mode info (overload used by 0x779d00)
 extern DWORD gVideoMem;                    // 0xd18ae0: total video memory (0x7795e0)
@@ -301,7 +301,7 @@ void Func_779910() {}
 
 // 0x779ad0
 int FreeVideoModeNames() {
-    int n = Func_827500();
+    int n = NumVideoModes();
     if (gModeNames) {
         for (int i = 0; i < n; i++)
             (*(void (**)(void*))(gRwEngineInstance + 0x138))(gModeNames[i]);
@@ -321,7 +321,7 @@ char** GetVideoModeNames() {
         FreeVideoModeNames();
     }
     gModeNamesSub = Func_8274a0();
-    int n = Func_827500();
+    int n = NumVideoModes();
     if (n <= 0)
         return 0;
     gModeNames = (char**)MemCalloc(n, 4, 0);
@@ -389,7 +389,7 @@ extern int gField_ca3db4_779; // 0xca3db4
 void Func_779cc0(void* p) {
     Func_82ce90(p);
     Func_7437b0();
-    CCamera_763d50* cam = (CCamera_763d50*)gp_ca3da8;
+    CCamera_763d50* cam = (CCamera_763d50*)gRwCamera;
     gField_ca3db0_779 = cam->frameBuffer->width;
     gField_ca3db4_779 = cam->frameBuffer->height;
 }
@@ -407,7 +407,7 @@ bool Func_77a0f0() { return gField_94db20 != 0; }
 
 extern int gAppActive_d1dc4c; // 0xd1dc4c
 // 0x77a100
-bool IsAppActive_77a100() { return gAppActive_d1dc4c != 0; }
+bool IsAppActive() { return gAppActive_d1dc4c != 0; }
 
 // Lowest refresh rate >= 60 Hz the current adapter offers for w x h at the depth's format
 // (32: X8R8G8B8, 24: R8G8B8, else R5G6B5); 0 if one reports 0 Hz, -1 if none.
@@ -441,8 +441,8 @@ int SelectVideoDevice() {
     HWND hWnd;
     HINSTANCE hInst;
     if (!gField_d1dc5c) {
-        hWnd = gp_ca3dc0->hWnd;
-        hInst = (HINSTANCE)((void**)gp_ca3dc0)[1];
+        hWnd = gApp->hWnd;
+        hInst = (HINSTANCE)((void**)gApp)[1];
         gNumSubSystems = Func_827440();
         if (!gNumSubSystems)
             return 0;
@@ -473,12 +473,12 @@ int SelectVideoDevice() {
             return 0;
         if (!gField_d1dc5c) {
             char** usable = GetVideoModeNames();
-            if (usable && gField_c33a0c > 0 && gField_c33a0c < Func_827500() && usable[gField_c33a0c]) {
+            if (usable && gField_c33a0c > 0 && gField_c33a0c < NumVideoModes() && usable[gField_c33a0c]) {
                 gField_c33a08 = gField_c33a0c;
                 gVideoMode = gField_c33a0c;
             } else {
                 for (;;) {
-                    if (gVideoMode >= Func_827500()) {
+                    if (gVideoMode >= NumVideoModes()) {
                         MessageBoxA(NULL, "Cannot find 800x600x32 video mode", "GTA: San Andreas", 0);
                         return 0;
                     }
@@ -506,7 +506,7 @@ int SelectVideoDevice() {
         if (vm.flags & 1) {
             gField_ca3db0 = vm.width;
             gField_ca3db4 = vm.height;
-            ((int*)gp_ca3dc0)[2] = 1;
+            ((int*)gApp)[2] = 1;
         }
     }
     if (vm.depth == 32)
@@ -570,7 +570,7 @@ public:
     void Func_6cd8f0(bool keepSecond); // 0x6cd8f0
     void Func_6cdba0(bool a); // 0x6cdba0
 };
-extern CClass_949960 gObj_949960; // 0x949960
+extern CClass_949960 gText; // 0x949960
 extern int  gSystemLanguage;   // 0xc339b4: PRIMARYLANGID of the system LCID
 extern int  gKeyboardLanguage; // 0xc339b8: 0 other, 1 French, 2 German, 3 Italian, 4 Spanish
 extern char gLanguage;         // 0xc339bc: same coding, from the user LCID
@@ -611,8 +611,8 @@ void DetectLanguage() {
     case 0x10: gLanguage = 3; break;
     default:   gLanguage = 0; break;
     }
-    gObj_949960.Func_6cd8f0(0);
-    gObj_949960.Func_6cdba0(0);
+    gText.Func_6cd8f0(0);
+    gText.Func_6cdba0(0);
 }
 
 // DirectShow movie objects (0xd1dc38 is the IMediaControl, see unit_77c230.cpp).
@@ -648,12 +648,12 @@ extern float g_94db70; // 0x94db70
 float g_d1dc7c = g_94db70 * 10.0; // 0xd1dc7c
 
 #include "StaticObjects.h"
-// 0x89d0e0 target: ??__Eg_d189a8@@YAXXZ
-CStatic_762fc0 g_d189a8; // 0xd189a8
-// 0x89d0f0 target: ??__Eg_d189f0@@YAXXZ
-CStatic_762fc0 g_d189f0; // 0xd189f0
-// 0x89d100 target: ??__Eg_d18a38@@YAXXZ
-CStatic_762fc0 g_d18a38; // 0xd18a38
+// 0x89d0e0 target: ??__EgPool_d189a8@@YAXXZ
+CStatic_762fc0 gPool_d189a8; // 0xd189a8
+// 0x89d0f0 target: ??__EgPool_d189f0@@YAXXZ
+CStatic_762fc0 gPool_d189f0; // 0xd189f0
+// 0x89d100 target: ??__EgPool_d18a38@@YAXXZ
+CStatic_762fc0 gPool_d18a38; // 0xd18a38
 // the object is not identifiable: its dtor is empty
 // 0x89d130 target: ??__EgStatic_89d130@@YAXXZ
 // 0x89e160 target: ??__FgStatic_89d130@@YAXXZ

@@ -11,7 +11,7 @@
 #include "Placeable.h"
 #include <stdlib.h>
 #include <new>
-extern short gModelId_93ffb4; // 0x93ffb4 CJ_CIGGY
+extern short gModelId; // 0x93ffb4 CJ_CIGGY
 extern short gModelId_93ffb0; // 0x93ffb0 CJ_BEAR_BOTTLE
 extern float gGangFollowerOffsets_ca6da0[7][2]; // 0xca6da0 x, y per follower slot
 // shortcut: stand-ins for the gang task ctors (classes in tasks/TaskComplexClasses.h are still
@@ -31,10 +31,10 @@ static inline CVector Vec_611(float x, float y, float z) {
     return v;
 }
 int Func_6758b0(CVehicle* veh, int i); // 0x6758b0 the seat of passenger i
-extern float g_8badfc_613; // 0x8badfc 0.5
-extern float g_8bae00_613; // 0x8bae00 2.0
-extern float g_8badf4_613; // 0x8badf4 0.5
-extern float g_8badf8_613; // 0x8badf8 0.2
+extern float g_8badfc; // 0x8badfc 0.5
+extern float g_8bae00; // 0x8bae00 2.0
+extern float g_8badf4; // 0x8badf4 0.5
+extern float g_8badf8; // 0x8badf8 0.2
 extern char g_c96770; // 0xc96770
 extern int g_c96774; // 0xc96774
 
@@ -215,8 +215,8 @@ void CPedGroupDefaultTaskAllocatorChat::Vfunc0(int a0, int a1) {
         int i = idx[k];
         CPed* m = members[i];
         CVector* pos = m->m_matrix ? &m->m_matrix->pos : (CVector*)&m->m_placement;
-        seqs[i].AddTask(new CTaskComplexGoToPointAndStandStill(4, (int*)pos, g_8badfc_613, g_8bae00_613, 0, 0));
-        seqs[i].AddTask(new CTaskSimpleAchieveHeading(m->field_558, g_8badf4_613, g_8badf8_613));
+        seqs[i].AddTask(new CTaskComplexGoToPointAndStandStill(4, (int*)pos, g_8badfc, g_8bae00, 0, 0));
+        seqs[i].AddTask(new CTaskSimpleAchieveHeading(m->field_558, g_8badf4, g_8badf8));
         seqs[i].field_30 = 1;
     }
     if (n > 0) {
@@ -267,7 +267,7 @@ int Func_612050() {
     float r = (float)(rand() & 0xffff) * 3.0517578125e-05;
     int n = (int)(r * 100.0);
     if (n < 33)
-        return (unsigned short)gModelId_93ffb4;
+        return (unsigned short)gModelId;
     if (n < 66)
         return (unsigned short)gModelId_93ffb0;
     return -1;
@@ -645,7 +645,7 @@ void CPedGroupIntelligence::Func_6132f0() {
 // the group teleported (not while its current event is 0x4d): the leader to pos; when the leader is on
 // foot the followers in vehicles (not mission peds) are set out first; then each follower to pos plus
 // its offset (0xca6da0) and its primary task aborted
-int Func_675820_613(void* veh, CPed* ped); // 0x675820 the ped's door
+int Func_675820(void* veh, CPed* ped); // 0x675820 the ped's door
 extern float gGroupOffsets_ca6da0[7][2];          // 0xca6da0
 extern double g_8a1dd8_613;                       // 0x8a1dd8
 struct CPedV_613 { void Func_5fd040(); };          // 0x5fd040
@@ -666,7 +666,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
         for (int n = 7; n; n--, m++) {
             CPed* p = *m;
             if (p && (p->field_46c & 0x100) && p->m_createdBy != 2 && p->Func_5fbea0()) {
-                CTaskSimpleCarSetPedOut t((CReferenced*)p->field_58c, Func_675820_613((void*)p->field_58c, p), false);
+                CTaskSimpleCarSetPedOut t((CReferenced*)p->field_58c, Func_675820((void*)p->field_58c, p), false);
                 t.field_11 = 1;
                 t.Vfunc7(p);
             }
@@ -699,7 +699,7 @@ void Func_6139a0() {
 }
 // p leads one of the active groups
 // 0x6139b0
-bool IsGroupLeader_6139b0(CPed* p) {
+bool IsGroupLeader(CPed* p) {
     for (int i = 0; i < 8; i++)
         if (gPedGroupActive[i] && p && gPedGroups[i].membership.leader == p)
             return true;
@@ -750,8 +750,8 @@ bool PedsInSameGroup(CPed* a, CPed* b) {
 }
 
 struct CPedPoolV_613 { char* objects; unsigned char* flags; };   // the ped pool (0x7c4 slots)
-extern CPedPoolV_613* gPedPool_613;                                  // 0xc018a8
-void RemoveBlip_613(int type, int handle);                           // 0x5a52d0
+extern CPedPoolV_613* gPedPool;                                  // 0xc018a8
+void ClearBlip(int type, int handle);                           // 0x5a52d0
 // member i (7: the leader) dropped: its blip removed, its intelligence reset (0x61cee0) unless it is
 // a player, flag 0x100000 at +0x470 set when the leader is a player
 // 0x613d10
@@ -761,8 +761,8 @@ void CPedGroupMembership::RemoveMember(int i) {
         (*slot)->CleanUpOldReference((void**)slot);
     if (!(*slot)->IsPlayer()) {
         if ((*slot)->field_474 & 0x2000) {
-            int idx = ((char*)*slot - gPedPool_613->objects) / 0x7c4;
-            RemoveBlip_613(2, (idx << 8) + gPedPool_613->flags[idx]);
+            int idx = ((char*)*slot - gPedPool->objects) / 0x7c4;
+            ClearBlip(2, (idx << 8) + gPedPool->flags[idx]);
             (*slot)->field_474 &= ~0x2000u;
         }
         ((CUnk_61bb76*)(*slot)->m_intelligence)->Func_61cee0();

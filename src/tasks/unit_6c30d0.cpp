@@ -7,7 +7,7 @@
 #include "Placeable.h"
 #include "PedGroup.h"
 #include <new>
-extern int g_c0fd74; // 0xc0fd74
+extern int gTimeMs; // 0xc0fd74
 void Func_4680f0(int); // 0x4680f0
 
 class CUnk_6c30d0 { // placeholder: class unknown (row 0x6c30d0)
@@ -94,7 +94,7 @@ int CTaskComplexFollowPedFootsteps::GetTaskType() { return 936; }
 void CUnk_6c30d0_2::Func_6c3d10(float a0) {
     if (a0 != field_18) {
         field_18 = a0;
-        field_28 = g_c0fd74;
+        field_28 = gTimeMs;
         field_2c = 0;
         field_30 = 1;
         return;
@@ -145,13 +145,13 @@ struct CStandStillLocal_6c5 {
     bool Vfunc7(CPed* ped);        // 0x6515b0
     char b[0x20];
 };
-extern char* gModelInfos_6c5[]; // 0xb12818
-extern float g_8a1f38_6c5;      // 0x8a1f38 2.0
+extern char* gModelInfos[]; // 0xb12818
+extern float g_8a1f38;      // 0x8a1f38 2.0
 extern float g_8bbf68_6c5;      // 0x8bbf68 8.0
 
 // a seek of the leader at the formation offset (sic: written even when the allocation failed)
 static __forceinline CTask* NewSeek_6c5(CTaskComplexFollowLeaderInFormation* t) {
-    CSeekXYInit_6c5* s = new CSeekXYInit_6c5(t->field_10, 50000, 1000, 1.0f, g_8a1f38_6c5, g_8a1f38_6c5, 0, 1);
+    CSeekXYInit_6c5* s = new CSeekXYInit_6c5(t->field_10, 50000, 1000, 1.0f, g_8a1f38, g_8a1f38, 0, 1);
     s->offset = t->field_14;
     s->moveState = 7;
     return (CTask*)s;
@@ -170,15 +170,15 @@ static inline CVector Sub_6c5(CVector* a, CVector* b) {
 // the leader's vehicle's bounding radius (model info +0x14 col model, +0x24)
 static inline float VehicleRadius_6c5(CPed* leader) {
     char* veh = (char*)leader->field_58c;
-    return *(float*)(*(char**)(gModelInfos_6c5[*(short*)(veh + 0x22)] + 0x14) + 0x24);
+    return *(float*)(*(char**)(gModelInfos[*(short*)(veh + 0x22)] + 0x14) + 0x24);
 }
 
-int RandomRange_6c4(int lo, int hi);                           // 0x407320
-float Func_54cae0_6c4(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-float LimitAngle_6c4(float a);                                // 0x54ca40
+int RandomRange(int lo, int hi);                           // 0x407320
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float LimitAngle(float a);                                // 0x54ca40
 struct CMembership_6c4 { CPed* GetLeader(); };                // 0x6120b0
-extern float g_8badf4_6c4; // 0x8badf4 0.5
-extern float g_8badf8_6c4; // 0x8badf8 0.2
+extern float g_8badf4; // 0x8badf4 0.5
+extern float g_8badf8; // 0x8badf8 0.2
 
 // 0x6c4cb0
 CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(int type, void* p) {
@@ -193,16 +193,16 @@ CTask* CTaskComplexFollowLeaderInFormation::CreateSubTask(int type, void* p) {
     case 902: {
         // face a random other member (the leader when the pick is ped) one time in 50, else keep the heading
         CPedGroupMembership* g = &field_c->membership;
-        CPed* m = g->Func_6120c0(RandomRange_6c4(0, g->CountMembers()));
+        CPed* m = g->Func_6120c0(RandomRange(0, g->CountMembers()));
         if (m == ped)
             m = ((CMembership_6c4*)&field_c->membership)->GetLeader();
-        if (m && RandomRange_6c4(0, 50) == 20) {
+        if (m && RandomRange(0, 50) == 20) {
             CVector d = Sub_6c5(Pos_6c5(m), Pos_6c5(ped));
             d.Normalise();
-            float h = Func_54cae0_6c4(d.x, d.y, 0.0f, 0.0f);
-            return new CTaskSimpleAchieveHeading(LimitAngle_6c4(h), g_8badf4_6c4, g_8badf8_6c4);
+            float h = GetRadianAngleBetweenPoints_54cae0(d.x, d.y, 0.0f, 0.0f);
+            return new CTaskSimpleAchieveHeading(LimitAngle(h), g_8badf4, g_8badf8);
         }
-        return new CTaskSimpleAchieveHeading(ped->field_558, g_8badf4_6c4, g_8badf8_6c4);
+        return new CTaskSimpleAchieveHeading(ped->field_558, g_8badf4, g_8badf8);
     }
     case 202:
         return new CTaskSimplePause(2000);

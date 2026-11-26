@@ -2,7 +2,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
-extern int g_c0fd74; // 0xc0fd74
+extern int gTimeMs; // 0xc0fd74
 
 class CUnk_64d340 { // placeholder: class unknown (row 0x64d340)
 public:
@@ -15,7 +15,7 @@ public:
 // 0x650d40
 int CUnk_64d340::Func_650d40() {
     if (field_8) {
-        return field_4 - g_c0fd74 + field_0;
+        return field_4 - gTimeMs + field_0;
     }
     return 0;
 }

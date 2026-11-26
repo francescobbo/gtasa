@@ -15,7 +15,7 @@ extern short g_c00748; // 0xc00748
 extern char g_c007b9; // 0xc007b9
 extern char g_c007cd; // 0xc007cd
 class CUnk_56061a;
-extern int g_ca3c54[]; // 0xca3c54
+extern int gSaveSlotState[]; // 0xca3c54
 extern float g_940130; // 0x940130
 
 // Zones (0x20): name +0, text label +8, box as shorts +0x10 (x1 y1 z1 x2 y2 z2), +0x1c, type +0x1e.
@@ -32,10 +32,10 @@ extern CZone_586     gNavZones_c309a0[380];  // 0xc309a0
 extern CZoneInfo_586 gZoneInfo_c2eff8[380];  // 0xc2eff8
 extern CZone_586     gMapZones_c2eb10[39];   // 0xc2eb10
 extern short g_c30934_586;  // 0xc30934: nav zones in use
-extern short g_c2eff0_586;  // 0xc2eff0: zone infos in use
-extern int   g_c2eff4_586;  // 0xc2eff4
+extern short g_c2eff0;  // 0xc2eff0: zone infos in use
+extern int   g_c2eff4;  // 0xc2eff4
 extern char  g_c30938_586[100]; // 0xc30938
-extern int   g_c3099c_586;  // 0xc3099c
+extern int   g_c3099c;  // 0xc3099c
 extern short g_c2eb08_586;  // 0xc2eb08: map zones in use
 class CUnk_585a10 { // placeholder: class unknown (row 0x585a10)
 public:
@@ -84,7 +84,7 @@ void AssignZoneInfo_585ae0(unsigned short z) {
             return;
         }
     }
-    gNavZones_c309a0[z].field_1c = g_c2eff0_586++;
+    gNavZones_c309a0[z].field_1c = g_c2eff0++;
 }
 
 // 0x585b90
@@ -134,7 +134,7 @@ extern unsigned short gNumNavigZones_c30934;  // 0xc30934
 extern char gNavigZones_c309a0[][0x20];       // 0xc309a0: shorts x1 y1 z1 x2 y2 z2 at +0x10, flag +0x1e
 // the smallest navigation zone containing pos (zone 0 if none); skipFlagged ignores flagged zones
 // 0x585d70
-char* FindSmallestZone_585d70(float* pos, char skipFlagged) {
+char* FindSmallestZone(float* pos, char skipFlagged) {
     short* z0 = (short*)(gNavigZones_c309a0[0] + 0x10);
     unsigned best = z0[3] - z0[0] - z0[1] + z0[4];
     char* res = gNavigZones_c309a0[0];
@@ -155,8 +155,8 @@ char* FindSmallestZone_585d70(float* pos, char skipFlagged) {
 extern char gZoneInfos_c2eff8[][0x11];         // 0xc2eff8
 // the zone info of pos (and the zone)
 // 0x585e90
-char* GetZoneInfo_585e90(float* pos, char** zone) {
-    char* z = FindSmallestZone_585d70(pos, 0);
+char* GetZoneInfo(float* pos, char** zone) {
+    char* z = FindSmallestZone(pos, 0);
     if (z) {
         if (zone)
             *zone = z;
@@ -171,12 +171,12 @@ char* GetZoneInfo_585e90(float* pos, char** zone) {
 extern unsigned char gGangColR_586[12]; // 0x944164
 extern unsigned char gGangColG_586[12]; // 0x944170
 extern unsigned char gGangColB_586[12]; // 0x94417c
-bool Func_446e80(char* info); // 0x446e80
+bool IsZoneInfoListed(char* info); // 0x446e80
 // zone infos' radar colour from their gang densities (the first three gangs): weighted average colour
 // (+0xb..+0xd), alpha +0xe = 3 * total clamped to 55..120, flag bit 5 of +0xf when shown
 // 0x585ee0
 void Func_585ee0(bool off) {
-    for (int k = 0; k < (unsigned short)g_c2eff0_586; k++) {
+    for (int k = 0; k < (unsigned short)g_c2eff0; k++) {
         unsigned char* info = (unsigned char*)&gZoneInfo_c2eff8[k];
         int r = 0, g = 0, b = 0, total = 0;
         for (int i = 0; i < 10; i++)
@@ -187,7 +187,7 @@ void Func_585ee0(bool off) {
                 total += u;
                 b += gGangColB_586[i] * u;
             }
-        if (total && !off && Func_446e80((char*)info))
+        if (total && !off && IsZoneInfoListed((char*)info))
             info[0xf] = info[0xf] & 0xbf | 0x20;
         else
             info[0xf] &= 0x9f;
@@ -242,12 +242,12 @@ void Func_586200() {
         z.flags0f &= 0x1f;
     }
     g_c30934_586 = 1;
-    g_c2eff0_586 = 1;
-    g_c2eff4_586 = 0;
+    g_c2eff0 = 1;
+    g_c2eff4 = 0;
     memset(g_c30938_586, 0, 100);
     SetWholeMap_586(gNavZones_c309a0[0], "SAN_AND");
     *(short*)&gNavZones_c309a0[0].type = 0;
-    g_c3099c_586 = 0;
+    g_c3099c = 0;
     for (int i = 0; i < 39; i++)
         ClearZone_586(gMapZones_c2eb10[i], 3);
     g_c2eb08_586 = 1;
@@ -262,22 +262,22 @@ static void UpperZoneName_586(char* s) {
 }
 // a zone from an IPL zone line: types 0/1 are navigation zones, 3 map zones (names upper-cased, 7 chars)
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
-extern char g_abbe24_586;   // 0xabbe24
-extern int gCurrArea_586;   // 0xbffbe4
+extern char g_abbe24;   // 0xabbe24
+extern int gCurrArea;   // 0xbffbe4
 // the player's level (0xc3099c); outside interiors the map square under the player becomes visited
 // 0x5863a0
 void Func_5863a0() {
     float pos[3];
     FindPlayerCoors_560ce0(pos, -1);
-    g_c3099c_586 = GetLevelFromPosition_585c80(pos);
-    if (g_abbe24_586 || gCurrArea_586 || Func_585a70(pos[0], pos[1]))
+    g_c3099c = GetLevelFromPosition_585c80(pos);
+    if (g_abbe24 || gCurrArea || Func_585a70(pos[0], pos[1]))
         return;
     float x = pos[0] < 2999.0f ? pos[0] : 2999.0f;
     float y = pos[1] < 2999.0f ? pos[1] : 2999.0f;
     x = x > -2999.0f ? x : -2999.0f;
     y = y > -2999.0f ? y : -2999.0f;
     char row = (char)((y + 3000.0) / 600.0);
-    g_c2eff4_586++;
+    g_c2eff4++;
     g_c30938_586[(unsigned char)((3000.0 + x) / 600.0) * 10 + (unsigned char)(9 - row)] = 1;
 }
 
@@ -319,7 +319,7 @@ void CreateZone_5864d0(char* name, int type, float x1, float y1, float z1, float
 }
 
 // 0x586780
-void Func_586780() {}
+void AddParticles() {}
 
 // index of the navigation zone named name (only for type 2), -1 otherwise
 // 0x586840
@@ -333,18 +333,18 @@ int Func_586840(const char* name, int type) {
     return -1;
 }
 
-extern unsigned gTimeMs_586; // 0xc0fd74
+extern unsigned gTimeMs; // 0xc0fd74
 // every 5 s outside interiors: 0x5863a0
 // 0x586900
 void Func_586900() {
-    static unsigned last = gTimeMs_586 - 5000;
-    if (gCurrArea_586) {
-        last = gTimeMs_586;
+    static unsigned last = gTimeMs - 5000;
+    if (gCurrArea) {
+        last = gTimeMs;
         return;
     }
-    if (gTimeMs_586 - last > 5000) {
+    if (gTimeMs - last > 5000) {
         Func_5863a0();
-        last = gTimeMs_586;
+        last = gTimeMs;
     }
 }
 
@@ -371,4 +371,4 @@ bool Func_586a90() {
 void Func_586ab0(float a0) { g_940130 = a0; }
 
 // 0x586ac0
-int Func_586ac0(int a0) { return g_ca3c54[a0]; }
+int Func_586ac0(int a0) { return gSaveSlotState[a0]; }

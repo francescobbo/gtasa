@@ -4,8 +4,8 @@
 #include "Task.h"
 #include "events/EventClasses.h"
 
-char* Func_560ee0(int player); // 0x560ee0 the player's ped (-1: the current player)
-char* FindPlayerPed_560f00(int i); // 0x560f00 (+0x1e flags)
+char* FindPlayerPed(int player); // 0x560ee0 the player's ped (-1: the current player)
+char* FindPlayerWanted(int i); // 0x560f00 (+0x1e flags)
 
 // the task of p's pair in one of the 8-pair lists (0 when p has none)
 static inline CTask* FindTask_614(CPedTaskPair* pairs, CPed* p) {
@@ -79,14 +79,14 @@ bool CPedGroupIntelligence::Func_614370(CPed* p, CTask* t) {
 // group: its leader is the player, or the event's source is in a group the player leads
 // 0x6144b0
 void CPedGroupIntelligence::Func_6144b0() {
-    if (!(FindPlayerPed_560f00(-1)[0x1e] & 4))
+    if (!(FindPlayerWanted(-1)[0x1e] & 4))
         return;
     CPedGroup* g = group;
     if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->field_10)->GetEventType() == 0x4d)
         return;
     if (field_4 && ((CEvent*)((CEventGroupEvent*)field_4)->field_10)->GetEventType() == 0x36)
         return;
-    if ((char*)g->membership.leader != Func_560ee0(-1)) {
+    if ((char*)g->membership.leader != FindPlayerPed(-1)) {
         if (!field_4)
             return;
         CEntity* src = (CEntity*)((CEvent*)((CEventGroupEvent*)field_4)->field_10)->Vfunc10();
@@ -95,7 +95,7 @@ void CPedGroupIntelligence::Func_6144b0() {
         CPedGroup* other = FindPedGroupOf((CPed*)src);
         if (!other)
             return;
-        if ((char*)other->membership.leader != Func_560ee0(-1))
+        if ((char*)other->membership.leader != FindPlayerPed(-1))
             return;
     }
     if (!field_4)

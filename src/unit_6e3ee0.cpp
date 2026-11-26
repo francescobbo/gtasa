@@ -106,7 +106,7 @@ void gta_missing_at(unsigned addr, const char* what);
 struct CBikeBuoyancy_6e4 {
     bool Process(CEntity* e, float buoyancy, CVector* point, CVector* force); // 0x6f8240
 };
-extern CBikeBuoyancy_6e4 gBikeBuoyancy_6e4; // 0xcac938
+extern CBikeBuoyancy_6e4 gBuoyancy; // 0xcac938
 struct CBikeFloat_6e4 { void ApplyBuoyancy(); };
 
 // 0x6e4740
@@ -114,7 +114,7 @@ void CBikeFloat_6e4::ApplyBuoyancy() {
     CBike* vehicle = (CBike*)this;
     char* bike = (char*)this;
     CVector point, force;
-    if (!gBikeBuoyancy_6e4.Process(vehicle, *(float*)&vehicle->field_a0, &point, &force)) {
+    if (!gBuoyancy.Process(vehicle, *(float*)&vehicle->field_a0, &point, &force)) {
         bike[0x42b] &= ~0x40;
         vehicle->field_40 &= ~0x8000100;
         return;
@@ -201,13 +201,13 @@ void CBike::Vfunc40(int contact) {
         contacts[3] = 0;
 }
 
-float* RwFrameGetLTM_6e4(void* frame); // 0x8251a0
+float* RwFrameGetLTM(void* frame); // 0x8251a0
 // the world position of bike node a0 (frames at +0x5a0) into the CVector at a1; a missing node is reported
 // 0x6e40f0
 void CBike::Vfunc25(int a0, int a1) {
     void* frame = *(void**)((char*)this + 0x5a0 + a0 * 4);
     if (frame) {
-        float* ltm = RwFrameGetLTM_6e4(frame);
+        float* ltm = RwFrameGetLTM(frame);
         CVector* out = (CVector*)a1;
         out->x = ltm[12];
         out->y = ltm[13];
@@ -307,13 +307,13 @@ float CBike::Vfunc63(int a0) { return 0.15000000596046448f; }
 #include <string.h>
 
 extern char* gBikeModelInfos_b12818[]; // 0xb12818
-void RwMatrixTransform_6e72(void* matrix, const void* transform, int combine); // 0x826dc0
+void RwMatrixTransform(void* matrix, const void* transform, int combine); // 0x826dc0
 
 CVector GetBikeFramePosition(char* frame, char* root) {
     float matrix[16];
     memcpy(matrix, frame + 0x10, sizeof(matrix));
     for (char* parent = *(char**)(frame + 4); parent && parent != root; parent = *(char**)(parent + 4))
-        RwMatrixTransform_6e72(matrix, parent + 0x10, 2);
+        RwMatrixTransform(matrix, parent + 0x10, 2);
     CVector position = {matrix[12], matrix[13], matrix[14]};
     return position;
 }
@@ -413,8 +413,8 @@ void CBike::Vfunc48() {
 #undef BIKE_AT
 
 float Func_56f8c0(); // 0x56f8c0
-CVehicle* FindPlayerVehicle_6e7(int player, bool remote); // 0x560da0
-CPlayerPed* FindPlayerPed_6e7(int player); // 0x560ee0
+CVehicle* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
+CPlayerPed* FindPlayerPed(int player); // 0x560ee0
 struct CBikeRider_6e4 : public CPed {
     float Func_5fb600(); // 0x5fb600 (scales how hard the rider is to knock off)
 };
@@ -427,8 +427,8 @@ struct CEventKnockOff_6e4 {          // CEventKnockOffBike (0x4b7600) as raw sto
     char data[0x3c];
 };
 struct CEventGroup_6e4 { void* Add(void* e, bool unused); }; // 0x4b2b30
-bool Func_760850_6e4();  // 0x760850
-char* Func_760500_6e4(); // 0x760500
+bool Func_760850();  // 0x760850
+char* Func_760500(); // 0x760500
 extern double gBikeKnockOffLimit_8ad750; // 0x8ad750
 extern float gBikeKnockOffMin_8bc6a0;   // 0x8bc6a0
 extern float gBikeKnockOffSide_8bc6b0;  // 0x8bc6b0
@@ -442,7 +442,7 @@ extern float gBikeKnockOffMission_8bc6a8; // 0x8bc6a8
 // a collision's impulse (by its direction against the bike's axes) knocks the rider (and passenger) off:
 // CEventKnockOffBike (weapon 0x31) to each; false when nobody fell
 // 0x6e4170
-bool ApplyBikeImpact_6e4(CBike* bike, float impulse, unsigned short piece, CEntity* source,
+bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* source,
                          CVector* point, CVector* direction) {
     char* b = (char*)bike;
     CBikeRider_6e4* driver = *(CBikeRider_6e4**)(b + 0x460);
@@ -505,7 +505,7 @@ bool ApplyBikeImpact_6e4(CBike* bike, float impulse, unsigned short piece, CEnti
     driver = *(CBikeRider_6e4**)(b + 0x460);
     damage = (float)((rightAbs * (double)0.45f + upAbs * k + ahead * front - behind * back) * damage);
     bool knocked;
-    if (driver->IsPlayer() && Func_760850_6e4() && Func_760500_6e4()) {
+    if (driver->IsPlayer() && Func_760850() && Func_760500()) {
         damage = 0.0f;
         knocked = false;
     } else
@@ -560,7 +560,7 @@ void CBike::Vfunc56(int impulseBits, int, int, int, int, int) {
     if (impulse > 20.0f)
         bikeFlags &= ~0x10;
     CEntity* hit = (CEntity*)field_dc;
-    ApplyBikeImpact_6e4(this, field_d8, *(unsigned short*)(bike + 0xf8), hit,
+    ApplyBikeImpact(this, field_d8, *(unsigned short*)(bike + 0xf8), hit,
                        (CVector*)(bike + 0xec), (CVector*)(bike + 0xe0));
     hit = (CEntity*)field_dc;
     if (hit && (hit->m_typeStatus & 7) == 2) {
@@ -574,11 +574,11 @@ void CBike::Vfunc56(int impulseBits, int, int, int, int, int) {
 
     float& health = *(float*)(bike + 0x4c0);
     if (impulse > 25.0f && status != 5) {
-        CVehicle* playerVehicle = FindPlayerVehicle_6e7(-1, false);
+        CVehicle* playerVehicle = FindPlayerVehicle_560da0(-1, false);
         if ((bike[0x428] & 1) && playerVehicle && hit == playerVehicle && status != 4 &&
             ((CVector*)m_moveSpeed)->Magnitude() <= ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() &&
             ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() > (double)0.1f)
-            FindPlayerPed_6e7(-1)->Func_626b60(1);
+            FindPlayerPed(-1)->Func_626b60(1);
 
         float damage = (impulse - 25.0f) * *(float*)(*(char**)(bike + 0x384) + 0xc8);
         if (damage > 0.0f) {
@@ -609,8 +609,8 @@ void CBike::Vfunc56(int impulseBits, int, int, int, int, int) {
     }
 }
 
-extern char gBikeReplayMode_abaa48; // 0xabaa48
-extern char gWorldMovingOnly_6e; // 0xc100b6
+extern char g_abaa48; // 0xabaa48
+extern char g_c100b6; // 0xc100b6
 extern CVector gBikeAngularDamping_94a578; // 0x94a578
 extern float gBikePlayerDamping_8bc6e0; // 0x8bc6e0
 extern float gBikePlayerDampingBase_8bc6e4; // 0x8bc6e4
@@ -621,7 +621,7 @@ extern float gBikeWreckMaxDistance_8bc8e0; // 0x8bc8e0
 extern float gBikeRestMoveEpsilon_8adacc; // 0x8adacc
 extern float gBikeRestTurnEpsilon_8bc664; // 0x8bc664
 extern float gBikeRestMaxDistance_8ae860; // 0x8ae860
-float BikeStatModifier_6e(int kind); // 0x570260
+float GetStatModifier(int kind); // 0x570260
 bool Func_4258f0(float x, float y); // 0x4258f0
 struct BikeControlAudio_6e { void Service(); }; // 0x50de40
 struct BikeControlDriver_6e { void UpdatePreviousDriver(); }; // 0x70c6d0
@@ -632,8 +632,8 @@ struct CBikeSurfaceInfo_6e {
     int Func_576fb0(int surface); // 0x576fb0
     float Func_5772f0(void* point); // 0x5772f0
 };
-extern CBikeSurfaceInfo_6e gBikeSurfaceInfo_6e; // 0xc0c750
-extern float gBikeSuspensionWetRoads_6e; // 0xd0d058
+extern CBikeSurfaceInfo_6e gSurfaceInfos; // 0xc0c750
+extern float g_d0d058; // 0xd0d058
 extern float gBikeSuspensionMinimum_8bc714; // 0x8bc714
 extern float gBikeSuspensionSurfaceBase_8bc718; // 0x8bc718
 extern float gBikeSuspensionSurfaceMiddle_8bc71c; // 0x8bc71c
@@ -697,7 +697,7 @@ void CBike::Vfunc52() {
 
     for (int i = 0; i < 4; ++i) {
         if (!checkSurface[i] || !(ratio[i] < 1.0f) ||
-            gBikeSurfaceInfo_6e.Func_576d40(contactSurface[i * 0x2c]) != 4 || m_modelIndex == 0x1b0)
+            gSurfaceInfos.Func_576d40(contactSurface[i * 0x2c]) != 4 || m_modelIndex == 0x1b0)
             continue;
         float compressionRate = gBikeSuspensionSurfaceBase_8bc718;
         unsigned handling = *(unsigned*)(bike + 0x38c);
@@ -705,7 +705,7 @@ void CBike::Vfunc52() {
             compressionRate = gBikeSuspensionSurfaceLow_8bc720;
         else if (handling & 0x100000)
             compressionRate = gBikeSuspensionSurfaceMiddle_8bc71c;
-        double strength = 1.0 - speed * (double)0.7f / (double)0.3f - gBikeSuspensionWetRoads_6e * (double)0.7f;
+        double strength = 1.0 - speed * (double)0.7f / (double)0.3f - g_d0d058 * (double)0.7f;
         if (strength < (double)0.4f)
             strength = (double)0.4f;
         ratio[i] = (float)((rayLengths[i] - springs[i]) * compressionRate * strength / rayLengths[i] + ratio[i]);
@@ -721,8 +721,8 @@ struct CBikeDriveTransmission_6e {
     float CalcDriveAcceleration(float* gas, unsigned char* gear, float* gearTimer, float* speed,
         float* shiftProgress, float* shiftDamping, unsigned char driveWheels, unsigned char driveMode); // 0x70a3d0
 };
-extern unsigned char gBikeDriveCheat_9e0c74; // 0x9e0c74
-extern float gBikeGripScale_6e; // 0xca8898
+extern unsigned char gCheat; // 0x9e0c74
+extern float gBikeGripScale; // 0xca8898
 extern int gBikeFrontWheelState_6e; // 0xca82fc
 extern int gBikeRearWheelState_6e; // 0xca8300
 extern float gBikeWheelDrive_6e; // 0xca830c
@@ -738,10 +738,10 @@ extern float gBikeWheelieMoveScale_94a5dc; // 0x94a5dc
 struct CBikeVehicleTail_6e { void Func_70b320(); }; // 0x70b320
 struct CVehicleHorn_71a { void Func_71ab90(int enabled); }; // 0x71ab90
 struct CBikePad_6e { void Func_550480(int duration, unsigned char frequency, int time); }; // 0x550480
-CBikePad_6e* GetBikePad_6e(int pad); // 0x550530
+CBikePad_6e* GetPad(int pad); // 0x550530
 void Func_42ecb0(char* vehicle); // 0x42ecb0
 struct CBikeEventGroup_6e { CEvent* Add(CEvent* event, bool immediate); }; // 0x4b2b30
-CBikeEventGroup_6e* GetBikeEventGroup_6e(); // 0x4b31c0
+CBikeEventGroup_6e* GetEventGlobalGroup(); // 0x4b31c0
 
 // Vehicle control through the motion damping, resting-state check and collision damage.
 // 0x6e7b10
@@ -754,7 +754,7 @@ void CBike::Vfunc10() {
     bike[0x614] &= 0xdf;
     bike[0x5c8] = 0;
     *(short*)(bike + 0x7a8) = 0;
-    if (gBikeReplayMode_abaa48 == 1)
+    if (g_abaa48 == 1)
         return;
     Func_70c310();
     ((BikeControlDriver_6e*)this)->UpdatePreviousDriver();
@@ -792,7 +792,7 @@ void CBike::Vfunc10() {
             float* compression = (float*)(bike + 0x710);
             if (compression[0] < 1.0f || compression[1] < 1.0f) {
                 dampingScale = gBikePlayerDamping_8bc6e0;
-                float stat = (float)(BikeStatModifier_6e(13) * (double)0.2f);
+                float stat = (float)(GetStatModifier(13) * (double)0.2f);
                 if ((compression[2] >= 1.0f && compression[3] >= 1.0f) || m_matrix->up.z <= 0.0f)
                     damping.x = gBikePlayerDampingBase_8bc6e4;
                 else {
@@ -801,8 +801,8 @@ void CBike::Vfunc10() {
                 }
             } else if (*(float*)(bike + 0x738) <= 0.0f && *(float*)(bike + 0x73c) <= 0.0f) {
                 dampingScale = gBikePlayerDamping_8bc6e0;
-                float limit = BikeStatModifier_6e(13) * gBikePlayerDampingScale_8bc8e8;
-                float stat = (float)(BikeStatModifier_6e(13) * 0.25);
+                float limit = GetStatModifier(13) * gBikePlayerDampingScale_8bc8e8;
+                float stat = (float)(GetStatModifier(13) * 0.25);
                 if (m_matrix->up.z < 0.0f) {
                     float adjustment = stat * fabsf(bikeHandling[0x30 / 4] - m_matrix->up.z);
                     damping.x = (float)(damping.x * (1.0 + (adjustment > limit ? limit : adjustment)));
@@ -865,7 +865,7 @@ void CBike::Vfunc10() {
         if (!contact)
             continue;
         bike[0x42c] |= 2;
-        if (gWorldMovingOnly_6e && (contact->m_flags & 0x20)) {
+        if (g_c100b6 && (contact->m_flags & 0x20)) {
             m_flags |= 0x40;
             return;
         }
@@ -973,7 +973,7 @@ void CBike::Vfunc10() {
                 Func_554ba0(handling[0xac / 4], &axis[i], &points[i], ratio[i], bias, &springForce[i]);
             else
                 Func_554c70(handling[0xac / 4], &axis[i], &points[i], ratio[i], bias, normal, &springForce[i]);
-            int surface = gBikeSurfaceInfo_6e.Func_576dd0((unsigned char)hit[0x23]);
+            int surface = gSurfaceInfos.Func_576dd0((unsigned char)hit[0x23]);
             *(int*)(bike + 0x744 + (i / 2) * 4) = surface;
             if (surface == 2)
                 bike[0x74e + i / 2] = 1;
@@ -1011,7 +1011,7 @@ void CBike::Vfunc10() {
     float forwardSpeed = DotProduct(*(CVector*)m_moveSpeed, m_matrix->up);
     CBikeDriveTransmission_6e* transmission = (CBikeDriveTransmission_6e*)((char*)handling + 0x2c);
     float drive = transmission->CalcDriveAcceleration((float*)(bike + 0x49c), (unsigned char*)(bike + 0x4b4),
-        (float*)(bike + 0x4b8), &forwardSpeed, 0, 0, (unsigned char)bike[0x805], gBikeDriveCheat_9e0c74);
+        (float*)(bike + 0x4b8), &forwardSpeed, 0, 0, (unsigned char)bike[0x805], gCheat);
     drive /= field_94;
     float step = gBikeStep_c0fd50;
     float brake = handling[0x94 / 4] * *(float*)(bike + 0x4a0) * step;
@@ -1068,7 +1068,7 @@ void CBike::Vfunc10() {
     CVector wheelPoint[2];
     Func_5b3260(&wheelPoint[0], m_matrix, &frontLocal);
     Func_5b3260(&wheelPoint[1], m_matrix, &rearLocal);
-    float grip = *(float*)(bike + 0x794) * gBikeGripScale_6e * handling[0x28 / 4] * 0.25f;
+    float grip = *(float*)(bike + 0x794) * gBikeGripScale * handling[0x28 / 4] * 0.25f;
     float& lean = *(float*)(bike + 0x644);
     float steer = *(float*)(bike + 0x494);
     bool frontContact = contactTime[0] > 0.0f || contactTime[1] > 0.0f;
@@ -1086,9 +1086,9 @@ void CBike::Vfunc10() {
             char trialPoint[0x2c];
             trialPoint[0x20] = 0x3c;
             trialPoint[0x23] = 1;
-            float adhesion = bikeHandling[0x20 / 4] * 4.0f * grip * gBikeSurfaceInfo_6e.Func_5772f0(trialPoint);
+            float adhesion = bikeHandling[0x20 / 4] * 4.0f * grip * gSurfaceInfos.Func_5772f0(trialPoint);
             int surface = (unsigned char)bike[0x683 + rearLine * 0x2c];
-            int group = gBikeSurfaceInfo_6e.Func_576d40(surface);
+            int group = gSurfaceInfos.Func_576d40(surface);
             if (group == 3 || group == 4)
                 adhesion *= bikeHandling[0x24 / 4];
             float target = adhesion / (forwardSpeed * forwardSpeed);
@@ -1155,18 +1155,18 @@ void CBike::Vfunc10() {
                 gBikeWheelDrive_6e = 0.0f;
             }
             hit[0x20] = 0x3c;
-            float adhesion = gBikeSurfaceInfo_6e.Func_5772f0(hit) * axleGrip;
+            float adhesion = gSurfaceInfos.Func_5772f0(hit) * axleGrip;
             int surface = (unsigned char)hit[0x23];
             float sideGrip = 1.0f;
             if (*(float*)(bike + 0x7b0) > 0.0f) {
-                int group = gBikeSurfaceInfo_6e.Func_576d40(surface);
+                int group = gSurfaceInfos.Func_576d40(surface);
                 if (group == 1 || group == 3)
                     sideGrip = 0.9f;
                 else if (group == 2)
                     sideGrip = 0.7f;
             }
             if ((m_typeStatus & 0xf8) == 0)
-                adhesion *= gBikeSurfaceInfo_6e.Func_576d90(surface);
+                adhesion *= gSurfaceInfos.Func_576d90(surface);
             unsigned char wheelCondition = (unsigned char)bike[rear ? 0x65d : 0x65c];
             if (wheelCondition == 1)
                 adhesion = (float)(adhesion * (double)0.4f);
@@ -1280,7 +1280,7 @@ commonTail:
             if (fire) {
                 fire->Play();
                 CEventVehicleOnFire event(this);
-                GetBikeEventGroup_6e()->Add(&event, false);
+                GetEventGlobalGroup()->Add(&event, false);
             }
         }
         unsigned elapsed = (unsigned)(gBikeStep_c0fd50 / 50.0 * 1000.0);
@@ -1311,7 +1311,7 @@ commonTail:
             impact = delta;
         if (compression[i] < 1.0f && currentStatus == 0) {
             unsigned char surface = (unsigned char)bike[0x683 + i * 0x2c];
-            float value = (float)(gBikeSurfaceInfo_6e.Func_576fb0(surface) * (double)0.1f);
+            float value = (float)(gSurfaceInfos.Func_576fb0(surface) * (double)0.1f);
             if (roughness <= value)
                 roughness = value;
         }
@@ -1334,7 +1334,7 @@ commonTail:
             unsigned char frequency = (unsigned char)(int)(rate > limit ? limit : rate);
             float durationScale = hit ? 20000.0f : 5000.0f;
             unsigned short duration = (unsigned short)(int)(gBikeStep_c0fd50 * (double)durationScale / frequency);
-            GetBikePad_6e(0)->Func_550480(duration, frequency, 0);
+            GetPad(0)->Func_550480(duration, frequency, 0);
         }
     }
 
@@ -1348,7 +1348,7 @@ commonTail:
             field_50[i] = 0.0f;
     } else if (!rest && (*(float*)(bike + 0x49c) == 0.0f || (m_typeStatus & 0xf8) == 0x28) &&
                fabsf(moveSpeed.x) < 0.005f && fabsf(moveSpeed.y) < 0.005f && fabsf(moveSpeed.z) < 0.005f &&
-               (field_d8 <= 0.0f || field_dc != (int)FindPlayerPed_6e7(-1))) {
+               (field_d8 <= 0.0f || field_dc != (int)FindPlayerPed(-1))) {
         moveSpeed.x = moveSpeed.y = moveSpeed.z = 0.0f;
         field_50[2] = 0.0f;
     }
@@ -1385,7 +1385,7 @@ commonTail:
                 }
                 float speed = sqrtf(moveSpeed.MagnitudeSqrInline());
                 float limit = speed > 0.1f ? 0.1f : speed;
-                float correction = BikeStatModifier_6e(12) * (bikeHandling[0x38 / 4] * limit * error);
+                float correction = GetStatModifier(12) * (bikeHandling[0x38 / 4] * limit * error);
                 float step = gBikeStep_c0fd50;
                 Func_553a40((step * 0.5f * correction * field_90) * m_matrix->at, centre + m_matrix->up);
                 float lean = *(float*)(bike + 0x644);
@@ -1408,7 +1408,7 @@ commonTail:
                 }
                 float speed = sqrtf(moveSpeed.MagnitudeSqrInline());
                 float limit = speed > 0.1f ? 0.1f : speed;
-                float correction = BikeStatModifier_6e(12) * (bikeHandling[0x3c / 4] * limit * error);
+                float correction = GetStatModifier(12) * (bikeHandling[0x3c / 4] * limit * error);
                 float step = gBikeStep_c0fd50;
                 Func_553a40((step * 0.5f * correction * field_90) * m_matrix->at, centre + m_matrix->up);
                 float damping = gBikeStoppieDamping_94a5d4 * field_90 * step * DotProduct(moveSpeed, m_matrix->right);
@@ -1423,7 +1423,7 @@ commonTail:
 }
 
 extern float gBikeSandGasLimit_8bc730; // 0x8bc730
-extern float gBikeSandDrag_94b9ec;     // 0x94b9ec
+extern float g_94b9ec;     // 0x94b9ec
 
 // a wheel on an adhesion group 4 surface (0x576d40) drags the speed across the at axis (and, with
 // gas over 0.3, across the up axis; slow enough: *flags += 4); else a wheel on surface 0xb2 drags it
@@ -1435,7 +1435,7 @@ void CBike::Func_6e5500(int* flags) {
     CVector& moveSpeed = *(CVector*)m_moveSpeed;
     bool loose = false;
     for (int i = 0; i < 4 && !loose; ++i)
-        loose = suspension[i] < 1.0f && gBikeSurfaceInfo_6e.Func_576d40(surface[i * 0x2c]) == 4;
+        loose = suspension[i] < 1.0f && gSurfaceInfos.Func_576d40(surface[i * 0x2c]) == 4;
     if (loose) {
         CVector& at = m_matrix->at;
         float along = at.y * moveSpeed.y + moveSpeed.x * at.x + at.z * moveSpeed.z;
@@ -1462,7 +1462,7 @@ void CBike::Func_6e5500(int* flags) {
         CVector& at = m_matrix->at;
         float along = at.y * moveSpeed.y + at.x * moveSpeed.x + at.z * moveSpeed.z;
         CVector drag = {moveSpeed.x - along * at.x, moveSpeed.y - at.y * along, moveSpeed.z - along * at.z};
-        float scale = -gBikeSandDrag_94b9ec * field_8c * gBikeStep_c0fd50;
+        float scale = -g_94b9ec * field_8c * gBikeStep_c0fd50;
         CVector impulse = {scale * drag.x, drag.y * scale, scale * drag.z};
         Func_5539e0(impulse);
     }
@@ -1488,12 +1488,12 @@ struct CBikeRideAnims_6e5 {
     float pitch;     // +0x18 smoothed pitch (anims 0xc7 / 0xc6, the player only)
 };
 CBikeAnim_6e5* GetAnim_6e5(void* clump, int id); // 0x4e07c0
-CBikeAnim_6e5* BlendAnim_6e5(void* clump, int group, int id, float delta); // 0x4de870
-CBikeAnim_6e5* AddAnim_6e5(void* clump, int group, int id); // 0x4ddc10
-void* RwFrameRotate_6e5(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0
-extern CVector gRiderTwistAxisA_9456dc; // 0x9456dc
-extern CVector gRiderTwistAxisB_9456e8; // 0x9456e8
-extern float gTimeStep_c0fd4c_6e5;      // 0xc0fd4c: frame time / 20 ms
+CBikeAnim_6e5* BlendAnimation(void* clump, int group, int id, float delta); // 0x4de870
+CBikeAnim_6e5* AddAnim(void* clump, int group, int id); // 0x4ddc10
+void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0
+extern CVector gAxisX; // 0x9456dc
+extern CVector g_9456e8; // 0x9456e8
+extern float gTimeStep_c0fd4c;      // 0xc0fd4c: frame time / 20 ms
 extern unsigned gTimeMs_6e5;            // 0xc0fd74
 extern float gBikeStep_6e5;             // 0xc0fd50
 extern float gRiderStillSpeed_8bc734;   // 0x8bc734
@@ -1524,7 +1524,7 @@ static bool AnimNeedsBlendIn_6e5(CBikeAnim_6e5* anim) {
 // (0xc4 / 0xc5 by +0x14), pitch (0xc7 / 0xc6 by +0x18, from wheelies, braking and gas); spinning or
 // reversing fast throws the riders off; fast riding twists two of the rider's frames at random
 // 0x6e5ab0
-void Func_6e5ab0_6e5(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float* bikeHandling, int a4) {
+void Func_6e5ab0(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, float* bikeHandling, int a4) {
     char* v = (char*)vehicle;
     bool player = ped->IsPlayer();
     CVehicle* bmx = 0;
@@ -1573,7 +1573,7 @@ void Func_6e5ab0_6e5(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, fl
 
     if (!getOff && fabsf(forward) < gRiderStillSpeed_8bc734) {
         if (AnimNeedsBlendIn_6e5(still))
-            still = BlendAnim_6e5(ped->m_rwObject, anims->group, 0xc3, gRiderStillBlend_8bc6d8);
+            still = BlendAnimation(ped->m_rwObject, anims->group, 0xc3, gRiderStillBlend_8bc6d8);
     } else {
         bool fade = true;
         if (forward < 0.0f) {
@@ -1592,7 +1592,7 @@ void Func_6e5ab0_6e5(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, fl
                 fade = false;
             } else if (*(float*)(v + 0x49c) < 0.0f && mass * 1.5 < forward) {
                 if (AnimNeedsBlendIn_6e5(reverse))
-                    reverse = BlendAnim_6e5(ped->m_rwObject, anims->group, 0xc8, 4.0f);
+                    reverse = BlendAnimation(ped->m_rwObject, anims->group, 0xc8, 4.0f);
                 fade = false;
             } else if (player && forward < 1.5 * mass)
                 pitchTarget = -1.0f;
@@ -1607,21 +1607,21 @@ void Func_6e5ab0_6e5(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, fl
 
     double frames = 50.0;
     if (still) {
-        float step = (float)(gTimeStep_c0fd4c_6e5 / frames);
+        float step = (float)(gTimeStep_c0fd4c / frames);
         float amount = step * still->blendDelta + still->blend;
         if (1.0f < amount)
             amount = 1.0f;
         weight = 1.0f - amount;
     }
     if (getOff) {
-        float step = (float)(gTimeStep_c0fd4c_6e5 / frames);
+        float step = (float)(gTimeStep_c0fd4c / frames);
         float amount = step * getOff->blendDelta + getOff->blend;
         if (weight < amount)
             amount = weight;
         weight = weight - amount;
     }
     if (reverse) {
-        float step = (float)(gTimeStep_c0fd4c_6e5 / frames);
+        float step = (float)(gTimeStep_c0fd4c / frames);
         float amount = step * reverse->blendDelta + reverse->blend;
         weight = weight < amount ? 0.0f : weight - amount;
     }
@@ -1715,9 +1715,9 @@ void Func_6e5ab0_6e5(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, fl
 
     if (player) {
         if (!pitchForward)
-            pitchForward = AddAnim_6e5(ped->m_rwObject, anims->group, 0xc7);
+            pitchForward = AddAnim(ped->m_rwObject, anims->group, 0xc7);
         if (!pitchBack)
-            pitchBack = AddAnim_6e5(ped->m_rwObject, anims->group, 0xc6);
+            pitchBack = AddAnim(ped->m_rwObject, anims->group, 0xc6);
         if (0.0f <= anims->pitch) {
             pitchForward->blend = pitchWeight;
             pitchForward->SetCurrentTime(pitchForward->hier->duration * anims->pitch);
@@ -1731,9 +1731,9 @@ void Func_6e5ab0_6e5(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, fl
         }
     }
     if (!leanLeft)
-        leanLeft = AddAnim_6e5(ped->m_rwObject, anims->group, 0xc4);
+        leanLeft = AddAnim(ped->m_rwObject, anims->group, 0xc4);
     if (!leanRight)
-        leanRight = AddAnim_6e5(ped->m_rwObject, anims->group, 0xc5);
+        leanRight = AddAnim(ped->m_rwObject, anims->group, 0xc5);
     if (0.0f <= anims->lean) {
         leanRight->blend = leanWeight;
         leanRight->SetCurrentTime(leanRight->hier->duration * anims->lean);
@@ -1752,16 +1752,16 @@ void Func_6e5ab0_6e5(CPed* ped, CVehicle* vehicle, CBikeRideAnims_6e5* anims, fl
         float random = (float)(rand() / 32767.0);
         float high = (float)(forward * 6.0);
         double range = high - low;
-        RwFrameRotate_6e5(frame, &gRiderTwistAxisA_9456dc, (float)(range * random + low), 2);
+        RwFrameRotate_81ffd0(frame, &gAxisX, (float)(range * random + low), 2);
         random = (float)(rand() / 32767.0);
-        RwFrameRotate_6e5(frame, &gRiderTwistAxisB_9456e8, (float)(random * range + low), 2);
+        RwFrameRotate_81ffd0(frame, &g_9456e8, (float)(random * range + low), 2);
         *(unsigned*)((char*)ped + 0x470) |= 0x4000;
     }
 }
 
-void* GetAnimHierarchyFromSkinClump_6e6(void* clump); // 0x761890
-int RpHAnimIDGetIndex_6e6(void* hier, int id);        // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray_6e6(void* hier); // 0x7f9920
+void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
+int RpHAnimIDGetIndex(void* hier, int id);        // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* hier); // 0x7f9920
 extern char* gBikeModelInfos_6e6[];  // 0xb12818
 extern CVector gBmxGripRight_94a590; // 0x94a590 (model 510)
 extern CVector gMtbGripRight_94a59c; // 0x94a59c (model 509)
@@ -1774,7 +1774,7 @@ struct CBikeHands_6e6 { void Func_6e6780(CPed* ped); }; // this: the bike
 // two thirds, 0x16 and, for the player, 0x12d one third; +0x7b4 left, mirrored grip: 0x22..0x24, 0x21 3/4,
 // 0x20 and 0x12e 0.4); the grip from the model info (+0x5c, +0x78) or the per-model defaults
 static void MoveBone_6e6(void* hier, int id, const CVector& delta, float scale) {
-    float* pos = (float*)(RpHAnimHierarchyGetMatrixArray_6e6(hier) + RpHAnimIDGetIndex_6e6(hier, id) * 0x40 + 0x30);
+    float* pos = (float*)(RpHAnimHierarchyGetMatrixArray(hier) + RpHAnimIDGetIndex(hier, id) * 0x40 + 0x30);
     pos[0] = delta.x * scale + pos[0];
     pos[1] = pos[1] + delta.y * scale;
     pos[2] = pos[2] + delta.z * scale;
@@ -1784,7 +1784,7 @@ static void MoveArm_6e6(void* hier, CMatrix* handlebar, CVector grip, const int*
                         int playerBone, bool player) {
     CVector target;
     target = *Func_5b3320(&target, handlebar, &grip);
-    float* hand = (float*)(RpHAnimHierarchyGetMatrixArray_6e6(hier) + RpHAnimIDGetIndex_6e6(hier, bones[0]) * 0x40 + 0x30);
+    float* hand = (float*)(RpHAnimHierarchyGetMatrixArray(hier) + RpHAnimIDGetIndex(hier, bones[0]) * 0x40 + 0x30);
     CVector delta = {target.x - hand[0], target.y - hand[1], target.z - hand[2]};
     MoveBone_6e6(hier, bones[0], delta, 1.0f);
     MoveBone_6e6(hier, bones[1], delta, 1.0f);
@@ -1813,7 +1813,7 @@ void CBikeHands_6e6::Func_6e6780(CPed* ped) {
         CMatrix product;
         handlebar.Func_5b1e10(Func_5b2590(&product, &handlebar, &frame));
         product.Func_5b1130();
-        void* hier = GetAnimHierarchyFromSkinClump_6e6(ped->m_rwObject);
+        void* hier = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
         short model = *(short*)(bike + 0x22);
         CVector grip = *(CVector*)(*(char**)(gBikeModelInfos_6e6[model] + 0x5c) + 0x78);
         if (grip.x == 0.0f && grip.y == 0.0f && grip.z == 0.0f) {
@@ -1824,8 +1824,8 @@ void CBikeHands_6e6::Func_6e6780(CPed* ped) {
             else
                 grip = gBikeGripRight_94a584;
         } else {
-            int bone = RpHAnimIDGetIndex_6e6(hier, 0x18);
-            char* matrices = RpHAnimHierarchyGetMatrixArray_6e6(hier);
+            int bone = RpHAnimIDGetIndex(hier, 0x18);
+            char* matrices = RpHAnimHierarchyGetMatrixArray(hier);
             CVector local = gBikeGripBone_94a5b4;
             CMatrix hand((float*)(matrices + bone * 0x40), false);
             CVector out;

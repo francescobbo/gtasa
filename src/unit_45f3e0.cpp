@@ -8,7 +8,7 @@
 extern char g_abaa48; // 0xabaa48
 extern int g_9f7210[]; // 0x9f7210
 extern int g_9f7058[]; // 0x9f7058
-extern int g_bc612c; // 0xbc612c
+extern int gAnimAssocGroups; // 0xbc612c
 extern char g_914ac4; // 0x914ac4
 
 class CUnk_45f3e0 { // placeholder: class unknown (row 0x45f3e0)
@@ -39,7 +39,7 @@ void CUnk_4437ab::Func_45f5d0(float a0) { field_18 = a0; }
 void CUnk_4437ab::Func_45f5e0(float a0) { field_24 = a0; }
 
 // 0x45f640
-int Func_45f640(int a0) { return g_bc612c + (a0 + a0 * 4) * 4; }
+int Func_45f640(int a0) { return gAnimAssocGroups + (a0 + a0 * 4) * 4; }
 
 // 0x45f6b0
 void Func_45f6b0() { g_914ac4 = 0; }
@@ -52,8 +52,8 @@ struct CReplayRec_462 {
     void StoreTrain(char* v, int index);      // 0x461360
 };
 struct CCompressedMatrix_45f { void CompressFromFullMatrix(const void* m); }; // 0x5b1d30
-extern char g_bfc060_45f; // 0xbfc060
-char* FindPlayerVehicle_45f(int player, bool remote); // 0x560da0
+extern char g_bfc060; // 0xbfc060
+char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 static float Clamp4_45f(float v) {
     if (4.0 < v)
         return 4.0f;
@@ -62,8 +62,8 @@ static float Clamp4_45f(float v) {
     return v;
 }
 struct CAnimBlendAssoc_45f; // fields used by offset: +0xe group, +0x18 blend delta, +0x20 time, +0x24 speed, +0x2c anim id
-char* RpAnimBlendClumpGetMainAssociation_45f(void* clump, char** second, float* blend); // 0x4e0820
-char* RpAnimBlendClumpGetMainPartialAssociation_45f(void* clump);                     // 0x4e08b0
+char* RpAnimBlendClumpGetMainAssociation(void* clump, char** second, float* blend); // 0x4e0820
+char* RpAnimBlendClumpGetMainPartialAssociation(void* clump);                     // 0x4e08b0
 static char PackClamped_45f(float v, float max, double scale) {
     float r = v <= max ? v : max;
     if (!(0.0 <= r))
@@ -75,7 +75,7 @@ static char PackClamped_45f(float v, float max, double scale) {
 void StorePedAnimation_45f6d0(char* ped, char* out) {
     char* second;
     float blend;
-    char* a = RpAnimBlendClumpGetMainAssociation_45f(*(void**)(ped + 0x18), &second, &blend);
+    char* a = RpAnimBlendClumpGetMainAssociation(*(void**)(ped + 0x18), &second, &blend);
     if (!a) {
         *(int*)out = 0x55000003;
         out[4] = 0;
@@ -95,7 +95,7 @@ void StorePedAnimation_45f6d0(char* ped, char* out) {
         out[10] = PackClamped_45f(blend, 2.0f, 127.5);
         out[0xb] = second[0xe];
     }
-    char* p = RpAnimBlendClumpGetMainPartialAssociation_45f(*(void**)(ped + 0x18));
+    char* p = RpAnimBlendClumpGetMainPartialAssociation(*(void**)(ped + 0x18));
     if (p && *(short*)(p + 0x2c) >= 0) {
         *(short*)(out + 0xc) = *(short*)(p + 0x2c);
         out[0xe] = PackClamped_45f(*(float*)(p + 0x20), 4.0f, 63.75);
@@ -131,7 +131,7 @@ void CReplayRec_462::StoreVehicle(char* v, int index) {
     b[0x2f] ^= ((char)(f >> 7) * 2 ^ b[0x2f]) & 2;
     b[0x2f] ^= ((char)(f >> 30) * 4 ^ b[0x2f]) & 4;
     b[0x2f] ^= ((char)(f >> 31) * 8 ^ b[0x2f]) & 8;
-    if (v == FindPlayerVehicle_45f(-1, false) && g_bfc060_45f)
+    if (v == FindPlayerVehicle_560da0(-1, false) && g_bfc060)
         b[0x2f] &= 0xfd;
     if (*(short*)(v + 0x22) == 0x1b0)
         b[0x23] = (char)(int)(*(float*)(v + 0x94c) * 40.764328002929688);
@@ -160,18 +160,18 @@ void CReplayRec_462::StoreVehicle(char* v, int index) {
 int CUnk_4437ab::Func_4605d0(int a0, float a1) { return Func_460120(a0, a1); }
 
 extern unsigned short g_ababf0_460; // 0xababf0 blink counter
-extern int gScreenWidth_460, gScreenHeight_460; // 0xca3db0, 0xca3db4
-void FontSetScale_460(float w, float h); // 0x736c00
-void Font_736ef0_460(int a);             // 0x736ef0
-void Font_736e90_460(int a, int b);      // 0x736e90
-void Font_736d80_460(float a);           // 0x736d80
-void Font_736e80_460(int a);             // 0x736e80
+extern int gScreenW, gScreenH; // 0xca3db0, 0xca3db4
+void FontSetScale(float w, float h); // 0x736c00
+void Font_736ef0(int a);             // 0x736ef0
+void Font_736e90(int a, int b);      // 0x736e90
+void Font_736d80(float a);           // 0x736d80
+void Font_736e80(int a);             // 0x736e80
 struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
-void FontSetColor_460(CRGBA_72f340 c);   // 0x736ca0
-void Font_736d30_460(int a);             // 0x736d30
-void FontPrintString_460(float x, float y, const unsigned short* s); // 0x738180
+void FontSetColor(CRGBA_72f340 c);   // 0x736ca0
+void Font_736d30(int a);             // 0x736d30
+void PrintString(float x, float y, const unsigned short* s); // 0x738180
 struct CText_460 { const unsigned short* Get(const char* key); }; // 0x6cda20
-extern CText_460 gText_460; // 0x949960
+extern CText_460 gText; // 0x949960
 // the blinking "REPLAY" text while a replay plays
 // 0x4607e0
 void CUnk_45f3e0::Func_4607e0(CUnk_45f3e0* p0, float a1) { Func_460120(p0, a1); p0->field_9c8 = field_38; p0->field_9c4 = field_34; }
@@ -180,21 +180,21 @@ void CUnk_45f3e0::Func_4607e0(CUnk_45f3e0* p0, float a1) { Func_460120(p0, a1); 
 void CUnk_45f3e0::Func_460840(CUnk_45f3e0* p0, float a1) { Func_460120(p0, a1); p0->field_84c = field_34; }
 
 // 0x460870
-void DisplayReplayText_460870() {
+void DisplayReplayText() {
     if (!g_abaa48)
         return;
     g_ababf0_460 = g_ababf0_460 + 1;
     if (!(g_ababf0_460 & 0x20))
         return;
-    FontSetScale_460((float)((float)gScreenWidth_460 / 640.0 * 1.5), (float)((float)gScreenHeight_460 / 448.0 * 1.5));
-    Font_736ef0_460(1);
-    Font_736e90_460(0, 0);
-    Font_736d80_460((float)(gScreenWidth_460 - 20));
-    Font_736e80_460(1);
-    FontSetColor_460(CRGBA_72f340(0xff, 0xff, 200, 200));
-    Font_736d30_460(1);
+    FontSetScale((float)((float)gScreenW / 640.0 * 1.5), (float)((float)gScreenH / 448.0 * 1.5));
+    Font_736ef0(1);
+    Font_736e90(0, 0);
+    Font_736d80((float)(gScreenW - 20));
+    Font_736e80(1);
+    FontSetColor(CRGBA_72f340(0xff, 0xff, 200, 200));
+    Font_736d30(1);
     if (g_abaa48 == 1)
-        FontPrintString_460((float)(gScreenWidth_460 / 10), (float)(gScreenHeight_460 / 15), gText_460.Get("REPLAY"));
+        PrintString((float)(gScreenW / 10), (float)(gScreenH / 15), gText.Get("REPLAY"));
 }
 
 // 0x460aa0
@@ -216,8 +216,8 @@ struct CPool_462 {
     signed char* flags;
     int size;
 };
-extern CPool_462* gPedPool_462;     // 0xc018a8
-extern CPool_462* gVehiclePool_462; // 0xc018ac
+extern CPool_462* gPedPool;     // 0xc018a8
+extern CPool_462* gVehiclePool; // 0xc018ac
 extern int  g_9f7534_462;   // 0x9f7534
 extern int  g_9f7528_462;   // 0x9f7528
 extern int  g_9f752c_462;   // 0x9f752c
@@ -245,7 +245,7 @@ void MakeRecord13_460db0(const int* src, char* out) {
     *(short*)(out + 0x76) = (short)*(const float*)(src + 0x1d);
 }
 
-char* FindPlayerPed_460f(int player); // 0x560ee0
+char* FindPlayerPed(int player); // 0x560ee0
 void StorePedAnimation_45f6d0(char* ped, char* out); // 0x45f6d0
 // a ped record (4): index, heading, its vehicle's pool index + 1 (when in one), animation (0x45f6d0 at
 // +4), compressed matrix +0x18, two shorts, health and flags
@@ -262,12 +262,12 @@ void RecordPed_460fb0(char* p, int index) {
     b[0x31] ^= ((char)(f >> 7) ^ b[0x31]) & 1;
     b[0x31] ^= ((char)(f >> 30) * 2 ^ b[0x31]) & 2;
     b[0x31] ^= ((char)(f >> 31) * 4 ^ b[0x31]) & 4;
-    if (p == FindPlayerPed_460f(-1) && g_bfc060_45f)
+    if (p == FindPlayerPed(-1) && g_bfc060)
         b[0x31] &= 0xfe;
     char* v = *(char**)(p + 0x58c);
     if ((*(unsigned*)(p + 0x46c) & 0x100) && v) {
-        int i = (int)(v - gVehiclePool_462->objects) / 0xa18;
-        b[3] = (char)(((unsigned char)gVehiclePool_462->flags[i] + (i << 8)) >> 8) + 1;
+        int i = (int)(v - gVehiclePool->objects) / 0xa18;
+        b[3] = (char)(((unsigned char)gVehiclePool->flags[i] + (i << 8)) >> 8) + 1;
     } else
         b[3] = 0;
     *(short*)(b + 0x2c) = *(short*)(p + 0x740);
@@ -289,15 +289,15 @@ void CReplayRec_462::StoreTrain(char* v, int index) {
     *(int*)(rec + 0x40) = 0;
     *(int*)(rec + 0x44) = 0;
     if (*(char**)(v + 0x5d0))
-        *(int*)(rec + 0x40) = (*(char**)(v + 0x5d0) - (char*)gVehiclePool_462->objects) / 0xa18 + 1;
+        *(int*)(rec + 0x40) = (*(char**)(v + 0x5d0) - (char*)gVehiclePool->objects) / 0xa18 + 1;
     if (*(char**)(v + 0x5d4))
-        *(int*)(rec + 0x44) = (*(char**)(v + 0x5d4) - (char*)gVehiclePool_462->objects) / 0xa18 + 1;
+        *(int*)(rec + 0x44) = (*(char**)(v + 0x5d4) - (char*)gVehiclePool->objects) / 0xa18 + 1;
 }
 
 // a replay buffer was started: every ped's flag 0x2000 (+0x470) and every vehicle's flag 4 (+0x42b) cleared
 // 0x4619f0
 void Func_4619f0() {
-    CPool_462* peds = gPedPool_462;
+    CPool_462* peds = gPedPool;
     for (int i = peds->size; i;) {
         i--;
         if (!(peds->flags[i] & 0x80)) {
@@ -306,7 +306,7 @@ void Func_4619f0() {
                 *(unsigned*)(p + 0x470) &= ~0x2000u;
         }
     }
-    CPool_462* vehicles = gVehiclePool_462;
+    CPool_462* vehicles = gVehiclePool;
     for (int i = vehicles->size; i;) {
         i--;
         if (!(vehicles->flags[i] & 0x80)) {
@@ -320,7 +320,7 @@ void Func_4619f0() {
 // cutscene / replay-ish state reset; clears a ped flag (0x2000 at +0x470) and a vehicle flag (4 at +0x42b)
 // 0x462c70
 void Func_462c70() {
-    CPool_462* peds = gPedPool_462;
+    CPool_462* peds = gPedPool;
     g_9f7534_462 = 0;
     g_9f7528_462 = 0;
     g_9f752c_462 = 0;
@@ -342,7 +342,7 @@ void Func_462c70() {
         if (!(peds->flags[i] & 0x80) && peds->objects + i * 0x7c4)
             *(unsigned*)(peds->objects + i * 0x7c4 + 0x470) &= ~0x2000u;
     }
-    CPool_462* vehs = gVehiclePool_462;
+    CPool_462* vehs = gVehiclePool;
     for (int i = vehs->size; i;) {
         i--;
         if (!(vehs->flags[i] & 0x80) && vehs->objects + i * 0xa18)
@@ -354,15 +354,15 @@ void Func_462c70() {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_914abc; // 0x914abc
-extern char g_bd6f3e_464d, g_c33994_464d, g_c0fd39_464d, g_c0fd3a_464d; // 0xbd6f3e, 0xc33994, 0xc0fd39, 0xc0fd3a
-extern int  g_9e22a4_464d;            // 0x9e22a4
+extern char g_bd6f3e, g_c33994, g_c0fd39, g_c0fd3a; // 0xbd6f3e, 0xc33994, 0xc0fd39, 0xc0fd3a
+extern int  g_9e22a4;            // 0x9e22a4
 extern char gReplayMode_abaa48;       // 0xabaa48: 0 recording, 1 playback
 extern unsigned gTimeInMs_464d;       // 0xc0fd74
 extern unsigned gLastRecord_9f7504;   // 0x9f7504
-extern char g_ccef37_464d, g_914ac4_464d; // 0xccef37, 0x914ac4 (debug replay keys)
-char* GetPad_464d(int i);             // 0x550530
+extern char g_ccef37, g_914ac4_464d; // 0xccef37, 0x914ac4 (debug replay keys)
+char* GetPad(int i);             // 0x550530
 struct CControllerConfig_464d { char GetIsKeyboardKeyJustDown(int key); }; // 0x53c6a0 (name ours)
-extern CControllerConfig_464d gKeys_bfd4e0; // 0xbfd4e0
+extern CControllerConfig_464d gControls; // 0xbfd4e0
 void Func_464d40();     // 0x464d40 playback step
 void RecordThisFrame_462de0(); // 0x462de0
 void Func_464970(int a, float b, float c, float d, int e); // 0x464970
@@ -370,21 +370,21 @@ void Func_4609b0();     // 0x4609b0
 void Func_464c20();     // 0x464c20 (loads replay.rep)
 void Func_463900();     // 0x463900 finish playback
 void Func_462c70();     // 0x462c70
-CVector* FindPlayerCoors_462(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern char gReplayBufferState_9f7540[8]; // 0x9f7540: 1 full, 2 current
 struct CMatrixCopy_462 { void CopyFrom(const void* m); };  // 0x5b1230 (rows of a CMatrix)
-extern char gCameraMatrix_bfcdbc[];       // 0xbfcdbc
-extern float g_d0d07c_462, g_d0d05c_462;  // 0xd0d07c, 0xd0d05c
-extern char gPlayerInfos_c100d0_462[][0x190]; // 0xc100d0 (+0xb0 checked)
-extern unsigned char gCurrentPlayer_c100bc_462; // 0xc100bc
-extern char g_bfd4c7_462, g_bfd4c6_462;   // 0xbfd4c7, 0xbfd4c6
-extern short g_d0d070_462, g_d0d06c_462;  // 0xd0d070, 0xd0d06c (the record keeps the low bytes)
+extern char gCamMatrix_bfcdbc[];       // 0xbfcdbc
+extern float g_d0d07c, gInterp;  // 0xd0d07c, 0xd0d05c
+extern char gPlayers[][0x190]; // 0xc100d0 (+0xb0 checked)
+extern unsigned char gPlayerIndex; // 0xc100bc
+extern char gClockHours, gClockMinutes;   // 0xbfd4c7, 0xbfd4c6
+extern short gOldWeather, gNewWeather;  // 0xd0d070, 0xd0d06c (the record keeps the low bytes)
 extern unsigned gTimeInMs_462;            // 0xc0fd74
-extern char gRecords16_ce9510[16][0x2c];  // 0xce9510 (+0x18: active)
+extern char gRecords16[16][0x2c];  // 0xce9510 (+0x18: active)
 extern int  g_bfc4a4_462;                 // 0xbfc4a4
-extern float g_bfc574_462;                // 0xbfc574
-extern char g_ce94e9_462, g_ce94ea_462;   // 0xce94e9, 0xce94ea
-extern int gCurrArea_462;                 // 0xbffbe4 (the record keeps the low byte)
+extern float g_bfc574;                // 0xbfc574
+extern char g_ce94e9, g_ce94ea;   // 0xce94e9, 0xce94ea
+extern int gCurrArea;                 // 0xbffbe4 (the record keeps the low byte)
 void Func_4619f0();                       // 0x4619f0 (below)
 struct CPed_462 { char Func_5fb9a0(); };       // 0x5fb9a0
 // the vehicle's virtual at vtable +0xbc (returns a vector; class layout of the slot not declared yet)
@@ -396,8 +396,8 @@ void RecordPed_460fb0(char* ped, int index); // 0x460fb0
 // the end (8, 0)
 // 0x462de0
 void RecordThisFrame_462de0() {
-    CPool_462* vehs = gVehiclePool_462;
-    CPool_462* peds = gPedPool_462;
+    CPool_462* vehs = gVehiclePool;
+    CPool_462* peds = gPedPool;
     int size = 0x78;
     for (int i = 0; i < vehs->size; i++) {
         char* v = vehs->objects + i * 0xa18;
@@ -422,7 +422,7 @@ void RecordThisFrame_462de0() {
         size += 0x34;
     }
     for (int i = 0; i < 16; i++)
-        if (gRecords16_ce9510[i][0x18])
+        if (gRecords16[i][0x18])
             size += 0x1c;
     if ((unsigned)(g_9f7534_462 + 0x14 + size) > 100000) {
         g_9f7538_462[g_9f7534_462] = 0;
@@ -436,24 +436,24 @@ void RecordThisFrame_462de0() {
     }
     char* r = g_9f7538_462 + g_9f7534_462;
     r[0] = 5;
-    ((CMatrixCopy_462*)(r + 4))->CopyFrom(gCameraMatrix_bfcdbc);
+    ((CMatrixCopy_462*)(r + 4))->CopyFrom(gCamMatrix_bfcdbc);
     CVector t;
-    *(float*)(r + 0x4c) = FindPlayerCoors_462(&t, -1)->x;
-    *(float*)(r + 0x50) = FindPlayerCoors_462(&t, -1)->y;
-    *(float*)(r + 0x54) = FindPlayerCoors_462(&t, -1)->z;
-    *(float*)(r + 0x58) = g_d0d07c_462;
-    r[1] = *(int*)(gPlayerInfos_c100d0_462[gCurrentPlayer_c100bc_462] + 0xb0) != 0;
+    *(float*)(r + 0x4c) = FindPlayerCoors_560ce0(&t, -1)->x;
+    *(float*)(r + 0x50) = FindPlayerCoors_560ce0(&t, -1)->y;
+    *(float*)(r + 0x54) = FindPlayerCoors_560ce0(&t, -1)->z;
+    *(float*)(r + 0x58) = g_d0d07c;
+    r[1] = *(int*)(gPlayers[gPlayerIndex] + 0xb0) != 0;
     g_9f7534_462 += 0x5c;
     r = g_9f7538_462 + g_9f7534_462;
     r[0] = 6;
-    r[1] = g_bfd4c7_462;
-    r[2] = g_bfd4c6_462;
+    r[1] = gClockHours;
+    r[2] = gClockMinutes;
     g_9f7534_462 += 4;
     r = g_9f7538_462 + g_9f7534_462;
     r[0] = 7;
-    r[1] = (char)g_d0d070_462;
-    r[2] = (char)g_d0d06c_462;
-    *(float*)(r + 4) = g_d0d05c_462;
+    r[1] = (char)gOldWeather;
+    r[2] = (char)gNewWeather;
+    *(float*)(r + 4) = gInterp;
     g_9f7534_462 += 8;
     g_9f7538_462[g_9f7534_462] = 9;
     *(unsigned*)(g_9f7538_462 + g_9f7534_462 + 4) = gTimeInMs_462;
@@ -519,7 +519,7 @@ void RecordThisFrame_462de0() {
         RecordPed_460fb0(p, i);
     }
     for (int i = 0; i < 16; i++) {
-        char* s = gRecords16_ce9510[i];
+        char* s = gRecords16[i];
         if (!s[0x18])
             continue;
         char* b = g_9f7538_462 + g_9f7534_462;
@@ -532,10 +532,10 @@ void RecordThisFrame_462de0() {
     char* b = g_9f7538_462 + g_9f7534_462;
     b[0] = 0xc;
     *(int*)(b + 4) = g_bfc4a4_462;
-    *(float*)(b + 8) = g_bfc574_462;
-    b[0xd] ^= (b[0xd] ^ g_ce94e9_462) & 1;
-    b[0xd] ^= (g_ce94ea_462 * 2 ^ b[0xd]) & 2;
-    b[0xc] = (char)gCurrArea_462;
+    *(float*)(b + 8) = g_bfc574;
+    b[0xd] ^= (b[0xd] ^ g_ce94e9) & 1;
+    b[0xd] ^= (g_ce94ea * 2 ^ b[0xd]) & 2;
+    b[0xc] = (char)gCurrArea;
     g_9f7534_462 += 0x10;
     g_9f7538_462[g_9f7534_462] = 8;
     g_9f7534_462 += 4;
@@ -545,28 +545,28 @@ void RecordThisFrame_462de0() {
 void Func_462d80();     // 0x462d80 (the buffer is full)
 // while recording, a record 0xd with the vehicle's pool index
 // 0x4633e0
-void RecordVehicleDeleted_4633e0(char* v) {
+void RecordVehicleDeleted(char* v) {
     if (gReplayMode_abaa48 != 0)
         return;
     if ((unsigned)(g_9f7534_462 + 4) > 100000)
         Func_462d80();
     char* b = g_9f7538_462 + g_9f7534_462;
     b[0] = 0xd;
-    *(short*)(b + 2) = (short)((int)(v - gVehiclePool_462->objects) / 0xa18);
+    *(short*)(b + 2) = (short)((int)(v - gVehiclePool->objects) / 0xa18);
     g_9f7534_462 += 4;
     g_9f7538_462[g_9f7534_462] = 0;
 }
 
 // while recording, a record 0xe with the ped's pool index
 // 0x463450
-void RecordPedDeleted_463450(char* p) {
+void RecordPedDeleted(char* p) {
     if (gReplayMode_abaa48 != 0)
         return;
     if ((unsigned)(g_9f7534_462 + 4) > 100000)
         Func_462d80();
     char* b = g_9f7538_462 + g_9f7534_462;
     b[0] = 0xe;
-    *(short*)(b + 2) = (short)((int)(p - gPedPool_462->objects) / 0x7c4);
+    *(short*)(b + 2) = (short)((int)(p - gPedPool->objects) / 0x7c4);
     g_9f7534_462 += 4;
     g_9f7538_462[g_9f7534_462] = 0;
 }
@@ -575,13 +575,13 @@ void RecordPedDeleted_463450(char* p) {
 // stop a replay; in cutscenes, menus and the like playback ends and 0x462c70 runs
 // 0x464da0
 void UpdateReplay_464da0() {
-    if (g_bd6f3e_464d || *(short*)(GetPad_464d(0) + 0x10e) || g_c33994_464d || g_9e22a4_464d) {
+    if (g_bd6f3e || *(short*)(GetPad(0) + 0x10e) || g_c33994 || g_9e22a4) {
         if (gReplayMode_abaa48 == 1)
             Func_463900();
         Func_462c70();
         return;
     }
-    if (g_c0fd39_464d || g_c0fd3a_464d)
+    if (g_c0fd39 || g_c0fd3a)
         return;
     if (gReplayMode_abaa48 == 0) {
         if (gTimeInMs_464d - gLastRecord_9f7504 > 0x1a) {
@@ -590,17 +590,17 @@ void UpdateReplay_464da0() {
         }
     } else if (gReplayMode_abaa48 == 1)
         Func_464d40();
-    if (g_ccef37_464d || !g_914ac4_464d)
+    if (g_ccef37 || !g_914ac4_464d)
         return;
     if (gReplayMode_abaa48 == 0) {
-        if (gKeys_bfd4e0.GetIsKeyboardKeyJustDown(0x3e9))
+        if (gControls.GetIsKeyboardKeyJustDown(0x3e9))
             Func_464970(0, 0.0f, 0.0f, 0.0f, 0);
-        else if (gKeys_bfd4e0.GetIsKeyboardKeyJustDown(0x3ea))
+        else if (gControls.GetIsKeyboardKeyJustDown(0x3ea))
             Func_4609b0();
-        else if (gKeys_bfd4e0.GetIsKeyboardKeyJustDown(0x3eb))
+        else if (gControls.GetIsKeyboardKeyJustDown(0x3eb))
             Func_464c20();
     } else if (gReplayMode_abaa48 == 1
-               && (gKeys_bfd4e0.GetIsKeyboardKeyJustDown(0x3e9) || gKeys_bfd4e0.GetIsKeyboardKeyJustDown(0x3eb)))
+               && (gControls.GetIsKeyboardKeyJustDown(0x3e9) || gControls.GetIsKeyboardKeyJustDown(0x3eb)))
         Func_463900();
 }
 

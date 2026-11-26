@@ -104,7 +104,7 @@ CUnk_5ae470::CUnk_5ae470() {
     m_rect.bottom = -1000000.0f;
 }
 
-extern CPlaceable gCamera_5ae; // 0xbfc448 (the camera's placeable part)
+extern CPlaceable gCamera; // 0xbfc448 (the camera's placeable part)
 // the nearest-to-camera entries first; when all points together exceed max, entries are taken in that
 // order while they fit and lie within radius, the rest get skip
 // 0x5ae9d0
@@ -126,7 +126,7 @@ void CUnk_5ae470::Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius) {
             }
             CVector p;
             Func_5b3320(&p, ent->m_matrix, &e[i].points[j]->offset);
-            CVector* cam = gCamera_5ae.m_matrix ? &gCamera_5ae.m_matrix->pos : (CVector*)&gCamera_5ae.m_placement;
+            CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
             float dx = cam->x - p.x;
             float dy = cam->y - p.y;
             float dz = 0.0f;
@@ -154,8 +154,8 @@ void CUnk_5ae470::Func_5ae9d0(CEntry_5ae9d0* e, int n, int max, float radius) {
 
 #include "Task.h"
 struct CTaskMgr_5aef { CTask* Func_6ad8d0(); }; // 0x6ad8d0 first non-null primary task
-char* Func_560ee0(int player); // 0x560ee0
-extern int g_c0fd74; // 0xc0fd74
+char* FindPlayerPed(int player); // 0x560ee0
+extern int gTimeMs; // 0xc0fd74
 // rebuilds the active nodes from up to 0x20 candidates (none while field_4750 is set); true when a
 // record was handed out
 // 0x5aef60
@@ -165,7 +165,7 @@ bool CUnk_5ae470::Func_5aef60() {
         return false;
     int n = 0;
     bool added = false;
-    char* ped = Func_560ee0(-1);
+    char* ped = FindPlayerPed(-1);
     if (ped[0x2f] && field_4751) {
         CTaskMgr_5aef* tm = (CTaskMgr_5aef*)(*(char**)(ped + 0x47c) + 4);
         if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0x2c5)
@@ -215,7 +215,7 @@ bool CUnk_5ae470::Func_5aef60() {
             }
         }
         node->Func_5aaf50();
-        field_4754 = g_c0fd74;
+        field_4754 = gTimeMs;
     }
     for (CNode_5ae1b0* node = (CNode_5ae1b0*)active->head; node; node = node->next)
         node->Func_5ac5b0();

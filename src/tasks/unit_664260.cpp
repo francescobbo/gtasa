@@ -37,11 +37,11 @@ struct CDoorsV_665 {             // vehicle +0x5a0
     void Func_6f54e0(int door, int s); // 0x6f54e0
 };
 struct CPedV_665 { void Func_5fba70(); }; // 0x5fba70
-void Func_66bd80_665(void* veh, int door, char* a, char* b); // 0x66bd80
-bool Func_676ba0_665(void* veh, int door, int a);            // 0x676ba0
-bool Func_675530_665(CVehicle* veh, int door);               // 0x675530
+void Func_66bd80(void* veh, int door, char* a, char* b); // 0x66bd80
+bool Func_676ba0(void* veh, int door, int a);            // 0x676ba0
+bool Func_675530(CVehicle* veh, int door);               // 0x675530
 // CEventLeaderExitedCarAsDriver (0x14) built inline as the original does: its vtable isn't emitted here
-void* EventNew_665(int size);                               // 0x4bd3d0 CEvent operator new (event pool)
+void* EventNew(int size);                               // 0x4bd3d0 CEvent operator new (event pool)
 struct CEventEditableInit_665 { void Ctor_4b3c50(); };      // 0x4b3c50 CEventEditableResponse ctor
 extern void* gLeaderExitedCarAsDriverVtbl_8a53ec[];         // 0x8a53ec CEventLeaderExitedCarAsDriver vtable
 
@@ -56,8 +56,8 @@ struct CCloseDoorRaw_665 {
 };
 struct CEventV_665 { bool Func_4b33e0(); };          // 0x4b33e0
 struct CVecMag_665 { float Magnitude(); };           // 0x408600
-int Func_675820_6652(void* veh, CPed* ped);          // 0x675820 the ped's door
-bool ProcessVerticalLine_665(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
+int Func_675820(void* veh, CPed* ped);          // 0x675820 the ped's door
+bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                              bool b3, bool b4, bool b5, int* b6); // 0x5807f0
 void* BlendAnimation_665(void* clump, int group, int id, float delta); // 0x4de870
 extern float g_8a8e60_665; // 0x8a8e60 -10
@@ -72,7 +72,7 @@ bool CTaskComplexLeaveCar::Vfunc6(void* pp, int prio, void* ev) {
         sub->Vfunc6(ped, 2, ev);
         if (ped->field_46c & 0x100) {
             if (!field_10)
-                field_10 = Func_675820_6652((void*)field_c, ped);
+                field_10 = Func_675820((void*)field_c, ped);
             char close[0x1c];
             ((CCloseDoorRaw_665*)close)->Func_66b500((void*)field_c, field_10, 0);
             ((CCloseDoorRaw_665*)close)->Func_670970(ped, 2, ev);
@@ -130,7 +130,7 @@ bool CTaskComplexLeaveCar::Vfunc6(void* pp, int prio, void* ev) {
                     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                     char cp[0x2c];
                     CEntity* hit;
-                    if (ProcessVerticalLine_665(pos, g_8a8e60_665, cp, &hit, true, false, false, false, true, false, 0))
+                    if (ProcessVerticalLine(pos, g_8a8e60_665, cp, &hit, true, false, false, false, true, false, 0))
                         return false;
                 }
                 delta = 8.0f;
@@ -234,7 +234,7 @@ void* CTaskComplexLeaveCar::Vfunc8(void* p) {
         }
         ((CLeaveCarV_665*)this)->Func_65f2d0(ped);
         char a = 0, b = 0;
-        Func_66bd80_665((void*)field_c, field_10, &a, &b);
+        Func_66bd80((void*)field_c, field_10, &a, &b);
         if (!field_19) {
             if (b) {
                 void* m = CTask::operator new(0x14);
@@ -256,7 +256,7 @@ void* CTaskComplexLeaveCar::Vfunc8(void* p) {
             ped->SetPedState(0);
             return new CTaskSimpleCarJumpOut(field_c, field_10, (int)field_1c);
         }
-        if (!Func_676ba0_665((void*)field_c, field_10, 0)) {
+        if (!Func_676ba0((void*)field_c, field_10, 0)) {
             int door = 0;
             veh = (char*)field_c;
             switch (field_10) {
@@ -283,7 +283,7 @@ void* CTaskComplexLeaveCar::Vfunc8(void* p) {
                 door = 9;
                 break;
             }
-            if (!Func_676ba0_665((void*)field_c, door, 0))
+            if (!Func_676ba0((void*)field_c, door, 0))
                 goto force;
             veh = (char*)field_c;
             if ((*(unsigned*)(*(char**)(veh + 0x384) + 0xcc) & 0x8000) && *(int*)(veh + 0x590) == 0
@@ -314,11 +314,11 @@ void* CTaskComplexLeaveCar::Vfunc8(void* p) {
     }
     case 0x32d: {
         *(int*)((char*)field_1c + 0x14) = 2;
-        if (!(field_19 && *(int*)((char*)field_c + 0x4f8) == 1) && Func_675530_665((CVehicle*)field_c, field_10)) {
+        if (!(field_19 && *(int*)((char*)field_c + 0x4f8) == 1) && Func_675530((CVehicle*)field_c, field_10)) {
             void* m = CTask::operator new(0x1c);
             return m ? ((CTaskInit_665*)m)->Func_66b500((void*)field_c, field_10, field_1c) : 0;
         }
-        if (*(int*)((char*)field_c + 0x590) == 0 && Func_675530_665((CVehicle*)field_c, field_10)) {
+        if (*(int*)((char*)field_c + 0x590) == 0 && Func_675530((CVehicle*)field_c, field_10)) {
             CDoorsV_665* d = (CDoorsV_665*)((char*)field_c + 0x5a0);
             if (d->Func_6f5550(field_10) == 0 || ((CDoorsV_665*)((char*)field_c + 0x5a0))->Func_6f5550(field_10) == 2)
                 ((CDoorsV_665*)((char*)field_c + 0x5a0))->Func_6f54e0(field_10, ((CDoorsV_665*)((char*)field_c + 0x5a0))->Func_6f5550(field_10) + 1);
@@ -378,7 +378,7 @@ void* CTaskComplexLeaveCar::Vfunc9(void* p) {
     if (*(CPed**)((char*)field_c + 0x460) == ped) {
         CPedGroup* g = FindPedGroupOf(ped);
         if (g && g->membership.Func_6120d0(ped)) {
-            void* ev = EventNew_665(0x14);
+            void* ev = EventNew(0x14);
             if (ev) {
                 ((CEventEditableInit_665*)ev)->Ctor_4b3c50();
                 *(void***)ev = gLeaderExitedCarAsDriverVtbl_8a53ec;

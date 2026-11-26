@@ -8,7 +8,7 @@
 
 struct CTaskAllocatorPoolSlot { char data[0x20]; };
 extern ObjectPool<CTaskAllocatorPoolSlot>* gTaskAllocatorPool; // 0xc018d4
-extern unsigned gTaskAllocatorTime; // 0xc0fd74
+extern unsigned gTimeMs; // 0xc0fd74
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 
 class CTaskAllocatorKillOnFoot : public CTaskAllocator { // vtable 0x8bc19c
@@ -74,17 +74,17 @@ CTaskAllocatorKillThreatsDriveby::~CTaskAllocatorKillThreatsDriveby() {
 // 0x6ca600
 int CTaskAllocatorKillThreatsDriveby::Vfunc2(int a0) {
     if (!field_10) {
-        field_8 = gTaskAllocatorTime;
+        field_8 = gTimeMs;
         field_c = 0;
         field_10 = true;
     }
     if (field_10) {
         if (field_11) {
-            field_8 = gTaskAllocatorTime;
+            field_8 = gTimeMs;
             field_11 = false;
         }
-        if (field_8 + field_c <= gTaskAllocatorTime) {
-            field_8 = gTaskAllocatorTime;
+        if (field_8 + field_c <= gTimeMs) {
+            field_8 = gTimeMs;
             field_c = 5000;
             field_10 = true;
             Vfunc1(a0);

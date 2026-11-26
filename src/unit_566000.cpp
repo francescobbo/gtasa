@@ -464,11 +464,11 @@ void* CPtrNodeDoublePool_567::New() {
 
 // single-linked list node allocation (operator new in the original)
 // 0x567e30
-void* PtrNodeSingleAlloc_567e30(size_t) { return gPtrNodeSinglePool_c0189c->New(); }
+void* PtrNodeSingleAlloc(size_t) { return gPtrNodeSinglePool_c0189c->New(); }
 
 // single-linked list node free (operator delete in the original)
 // 0x567e40
-void PtrNodeSingleFree_567e40(void* p) {
+void PtrNodeSingleFree(void* p) {
     CPtrNodePool_567* pool = gPtrNodeSinglePool_c0189c;
     int i = (int)((char*)p - pool->objects) >> 3;
     pool->flags[i] |= 0x80;
@@ -478,11 +478,11 @@ void PtrNodeSingleFree_567e40(void* p) {
 
 // double-linked list node allocation (operator new in the original)
 // 0x567e70
-void* PtrNodeDoubleAlloc_567e70(size_t) { return gPtrNodeDoublePool_c018a0->New(); }
+void* PtrNodeDoubleAlloc(size_t) { return gPtrNodeDoublePool_c018a0->New(); }
 
 // double-linked list node free (operator delete in the original)
 // 0x567e80
-void PtrNodeDoubleFree_567e80(void* p) {
+void PtrNodeDoubleFree(void* p) {
     CPtrNodeDoublePool_567* pool = gPtrNodeDoublePool_c018a0;
     int i = (int)((char*)p - pool->objects) / 12;
     pool->flags[i] |= 0x80;

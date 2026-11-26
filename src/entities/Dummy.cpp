@@ -3,7 +3,7 @@
 #include "Placeable.h"
 #include "Pool.h"
 class CUnk_541e50;
-extern CUnk_541e50* g_c018b8; // 0xc018b8
+extern CUnk_541e50* gDummyPool; // 0xc018b8
 
 class CUnk_541e50 { // placeholder: class unknown (row 0x541e50)
 public:
@@ -67,11 +67,11 @@ void* CUnk_541e50::Func_541f50() {
 }
 
 // 0x541fe0 target: ??2CDummy@@SAPAXI@Z
-void* CDummy::operator new(unsigned int) { return g_c018b8->Func_541f50(); }
+void* CDummy::operator new(unsigned int) { return gDummyPool->Func_541f50(); }
 
 // 0x541ff0 target: ??3CDummy@@SAXPAX@Z
 void CDummy::operator delete(void* p) {
-    CUnk_541e50* pool = g_c018b8;
+    CUnk_541e50* pool = gDummyPool;
     int i = (int)((char*)p - pool->field_0) / 0x38;
     pool->field_4[i].free = 1;
     if (i < pool->field_c)
@@ -81,7 +81,7 @@ void CDummy::operator delete(void* p) {
 // 0x542030
 bool IsValidPoolDummy_542030(CEntity* entity) {
     if (entity) {
-        CUnk_541e50* pool = g_c018b8;
+        CUnk_541e50* pool = gDummyPool;
         int index = ((char*)entity - pool->field_0) / 0x38;
         if (index >= 0 && index <= pool->field_8)
             return true;

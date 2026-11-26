@@ -92,7 +92,7 @@ extern float gDriveBoostPower_94b9b4; // 0x94b9b4
 extern float gDriveBoostShift_94b9b8; // 0x94b9b8
 extern float gDriveBoostDamping_94b9bc; // 0x94b9bc
 extern float gDriveSpeedLimitBand_94b9d4; // 0x94b9d4
-extern float gDriveTimeStep_70a; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 
 // 0x70a3d0
 float CTransmission_70a230::CalcDriveAcceleration(float* gas, unsigned char* gear, float*, float* speed,
@@ -135,13 +135,13 @@ float CTransmission_70a230::CalcDriveAcceleration(float* gas, unsigned char* gea
     float power = driveMode == 2 ? gDriveBoostPower_94b9b4 : 1.0f;
     gDriveSpeedMultiplier_cb9218 = driveMode == 1 ? gDriveBoostSpeed_94b9b0 : 1.0f;
     float speedMultiplier = gDriveSpeedMultiplier_cb9218;
-    gDriveAcceleration_cb9214 = (float)(gDriveTimeStep_70a *
+    gDriveAcceleration_cb9214 = (float)(gTimeStep *
         ((speedMultiplier * TF(0x50) * power * multiplier) / 2.5) * *gas);
 
     if (shiftProgress && shiftDamping) {
         if (!driveWheels) {
             float progress = *shiftProgress + fabsf(*gas) * gDriveInAirProgress_94b9a8 *
-                gDriveTimeStep_70a / TF(0x54);
+                gTimeStep / TF(0x54);
             *shiftProgress = progress > 1.0f ? 1.0f : progress;
             *shiftDamping = 0.1f;
         } else {
@@ -216,14 +216,14 @@ void CVehicleColours_70a::Func_70ab20() {
     v[0x577] = v[0x570];
 }
 
-extern float gVehicleLightingBlend_70ab; // 0x943ff0
+extern float g_943ff0; // 0x943ff0
 struct CVehicleLighting_70a { void UpdateFromWheels(); };
 
 // 0x70ab50
 void CVehicleLighting_70a::UpdateFromWheels() {
     CPhysical* vehicle = (CPhysical*)this;
     const unsigned char* wheels = (const unsigned char*)this + 0x574;
-    float blend = gVehicleLightingBlend_70ab;
+    float blend = g_943ff0;
     double total = 0.0;
     for (int i = 3; i >= 0; --i) {
         double low = (wheels[i] & 0xf) * 0.5 / 15.0;
@@ -234,9 +234,9 @@ void CVehicleLighting_70a::UpdateFromWheels() {
 }
 #undef TF
 
-extern char* gVehicleRwEngine_70ac; // 0xd23664
-extern char* gVehicleModelInfos_70ac[]; // 0xb12818
-void RestoreVehicleMaterials_70ac(void* clump); // 0x4d2780
+extern char* gRwEngineInstance; // 0xd23664
+extern char* gModelInfos[]; // 0xb12818
+void RestoreVehicleMaterials(void* clump); // 0x4d2780
 struct CAutomobileRendering_70ac {
     void RestoreRemap(void* model); // 0x6d0b80
 };
@@ -248,11 +248,11 @@ struct CVehicleRendering_70ac {
 // 0x70acd0
 void CVehicleRendering_70ac::RestoreAfterRender() {
     typedef int (__cdecl *RenderStateSet)(int, int);
-    (*(RenderStateSet*)(gVehicleRwEngine_70ac + 0x20))(0x14, 2);
+    (*(RenderStateSet*)(gRwEngineInstance + 0x20))(0x14, 2);
     CVehicle* vehicle = (CVehicle*)this;
-    RestoreVehicleMaterials_70ac(vehicle->m_rwObject);
+    RestoreVehicleMaterials(vehicle->m_rwObject);
     if (*(int*)((char*)vehicle + 0x590) == 0)
-        ((CAutomobileRendering_70ac*)vehicle)->RestoreRemap(gVehicleModelInfos_70ac[vehicle->m_modelIndex]);
+        ((CAutomobileRendering_70ac*)vehicle)->RestoreRemap(gModelInfos[vehicle->m_modelIndex]);
 }
 
 void SetVehicleDirtLevel_5f1b40(void* model, int level); // 0x5f1b40
@@ -261,6 +261,6 @@ void SetVehicleDirtLevel_5f1b40(void* model, int level); // 0x5f1b40
 void CVehicleRendering_70ac::RenderWithDirt() {
     CVehicle* vehicle = (CVehicle*)this;
     int level = (int)*(float*)((char*)vehicle + 0x4b0) & 0xf;
-    SetVehicleDirtLevel_5f1b40(gVehicleModelInfos_70ac[vehicle->m_modelIndex], level);
+    SetVehicleDirtLevel_5f1b40(gModelInfos[vehicle->m_modelIndex], level);
     vehicle->CEntity::Vfunc18();
 }

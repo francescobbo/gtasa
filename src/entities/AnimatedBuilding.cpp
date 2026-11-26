@@ -30,7 +30,7 @@ struct CColData_548 {
     char* shadowVertices;    // +0x28
     char* shadowFaces;       // +0x2c
 };
-void* MemAlloc(size_t size, int hint); // 0x778660
+void* RwMalloc(size_t size, int hint); // 0x778660
 static char* RebaseCol_548(char* data, int off, int base) { return off ? data + off + base : 0; }
 static void LoadColVer234_548(const char* buf, int size, char* col, int hdr, int ver) {
     const int* h = (const int*)buf;
@@ -40,7 +40,7 @@ static void LoadColVer234_548(const char* buf, int size, char* col, int hdr, int
     col[0x29] ^= ((flags >> 1) ^ col[0x29]) & 1;
     if (size - hdr == 0)
         return;
-    char* data = (char*)MemAlloc(size + 0x30 - hdr, 0);
+    char* data = (char*)RwMalloc(size + 0x30 - hdr, 0);
     *(char**)(col + 0x2c) = data;
     memcpy(data + 0x30, buf + hdr, size - hdr);
     CColData_548* d = (CColData_548*)data;
@@ -83,19 +83,19 @@ static void LoadColVer234_548(const char* buf, int size, char* col, int hdr, int
 // 0x547a20 target: ??_GCAnimatedBuilding@@UAEPAXI@Z
 
 // 0x547ab0
-void LoadCollisionModelVer4_547ab0(const char* buf, int size, char* col, const char*) {
+void LoadCollisionModelVer4(const char* buf, int size, char* col, const char*) {
     LoadColVer234_548(buf, size, col, 0x5c, 4);
 }
 
 
 // 0x547ca0
-void LoadCollisionModelVer3_547ca0(const char* buf, int size, char* col, const char*) {
+void LoadCollisionModelVer3(const char* buf, int size, char* col, const char*) {
     LoadColVer234_548(buf, size, col, 0x58, 3);
 }
 
 
 // 0x547e90
-void LoadCollisionModelVer2_547e90(const char* buf, int size, char* col, const char*) {
+void LoadCollisionModelVer2(const char* buf, int size, char* col, const char*) {
     LoadColVer234_548(buf, size, col, 0x4c, 2);
 }
 
@@ -104,19 +104,19 @@ void LoadCollisionModelVer2_547e90(const char* buf, int size, char* col, const c
 struct CFileObjectInstance_548 { float pos[3]; float rot[4]; int model; unsigned flags; int lod; };
 struct CModelVirt_548 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual char GetModelType(); };
-bool  IsGlassModel_548(void* e);    // 0x46f6c0
+bool  IsGlassModel(void* e);    // 0x46f6c0
 void  SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0 (Object.cpp)
 CRect* GetColDef_41b590(int slot);    // 0x41b590
-extern char* gModelInfos_548b[20000];     // 0xb12818
-extern unsigned short gModelId_93ff3c_548;      // 0x93ff3c
+extern char* gModelInfos[20000];     // 0xb12818
+extern unsigned short gModelId_93ff3c;      // 0x93ff3c
 static inline float* GetPosition_548(CEntity* e) {
     return e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
 }
 // a building / animated building (no object data) or a dummy object for an IPL instance, placed and
 // flagged; its col slot's bounds grow by the entity's rect
 // 0x548020
-char* CreateEntityForInstance_548020(CFileObjectInstance_548* inst, const char*) {
-    char* mi = gModelInfos_548b[inst->model];
+char* CreateEntityForInstance(CFileObjectInstance_548* inst, const char*) {
+    char* mi = gModelInfos[inst->model];
     if (!mi)
         return 0;
     CEntity* e;
@@ -133,8 +133,8 @@ char* CreateEntityForInstance_548020(CFileObjectInstance_548* inst, const char*)
     } else {
         e = new CDummyObject;
         e->SetModelIndexNoCreate(inst->model);
-        if (!IsGlassModel_548(e) ||
-            (*(unsigned short*)(gModelInfos_548b[e->m_modelIndex] + 0x12) & 0x7800) == 0x2800)
+        if (!IsGlassModel(e) ||
+            (*(unsigned short*)(gModelInfos[e->m_modelIndex] + 0x12) & 0x7800) == 0x2800)
             goto placed;
     }
     e->m_flags &= 0xffffff7f;
@@ -169,7 +169,7 @@ placed:
     if (f & 0x100) e->m_flags |= 0x20000000;
     ((char*)e)[0x2f] = (char)f; // top byte of field_2c
     e->m_lod = (CEntity*)inst->lod; // the lod index; resolved to a pointer later
-    if ((unsigned)inst->model == gModelId_93ff3c_548) {
+    if ((unsigned)inst->model == gModelId_93ff3c) {
         if (!e->m_matrix) {
             e->AllocateMatrix();
             e->m_placement.UpdateMatrix(e->m_matrix);
@@ -181,7 +181,7 @@ placed:
         }
         SetTilt_5b60d0(e->m_matrix, 1.3508849143981934f);
     }
-    char* emi = gModelInfos_548b[e->m_modelIndex];
+    char* emi = gModelInfos[e->m_modelIndex];
     char* col = *(char**)(emi + 0x14);
     if (col) {
         if (!(col[0x29] & 1))

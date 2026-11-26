@@ -6,10 +6,10 @@
 #include "Placeable.h"
 #include "PedIntelligence.h"
 
-extern char g_abaa48_5fd;        // 0xabaa48
-extern float gTimeStep_5fd;      // 0xc0fd50
+extern char g_abaa48;        // 0xabaa48
+extern float gTimeStep;      // 0xc0fd50
 struct CSurfaceInfos_5fd { bool Func_576f10(int surface); }; // 0x576f10
-extern CSurfaceInfos_5fd gSurfaceInfos_5fd; // 0xc0c750
+extern CSurfaceInfos_5fd gSurfaceInfos; // 0xc0c750
 struct CVector2D_5fd { float x, y; void Normalise(); float Magnitude(); }; // 0x451f20, 0x4219e0
 
 static inline CVector* PosOf_5fd(CEntity* e) {
@@ -23,7 +23,7 @@ static inline CUnk_6ac4b8_2* Tasks_5fd(CPed* p) { return (CUnk_6ac4b8_2*)((char*
 // 0x5fd7b0
 void CPed::Func_5fd7b0() {
     char* self = (char*)this;
-    if (g_abaa48_5fd == 1)
+    if (g_abaa48 == 1)
         return;
     if (!(field_46c & 1)) {
         if (!Intel_5fd(this)->Func_61d410() && !Intel_5fd(this)->Func_61d4b0()) {
@@ -48,7 +48,7 @@ void CPed::Func_5fd7b0() {
     CPhysical* on = (CPhysical*)field_568;
     if (!on) {
         float* nrm = (float*)(self + 0x578);
-        if (!gSurfaceInfos_5fd.Func_576f10(*(unsigned char*)(self + 0xba)) || (nrm[0] == 0.0f && nrm[1] == 0.0f)) {
+        if (!gSurfaceInfos.Func_576f10(*(unsigned char*)(self + 0xba)) || (nrm[0] == 0.0f && nrm[1] == 0.0f)) {
             d.x = want[0] - m_moveSpeed[0];
             d.y = want[1] - m_moveSpeed[1];
         } else {
@@ -80,15 +80,15 @@ void CPed::Func_5fd7b0() {
             s.y = on->m_moveSpeed[1] + w->y;
             s.z = on->m_moveSpeed[2] + w->z;
             float k = (float)(((CVector*)on->field_50)->MagnitudeSqr() * -1.0);
-            s.x = gTimeStep_5fd * (k * r.x) + s.x;
-            s.y = r.y * k * gTimeStep_5fd + s.y;
-            s.z = gTimeStep_5fd * (k * r.z) + s.z;
+            s.x = gTimeStep * (k * r.x) + s.x;
+            s.y = r.y * k * gTimeStep + s.y;
+            s.z = gTimeStep * (k * r.z) + s.z;
             m_moveSpeed[2] = s.z;
         }
         d.x = want[0] + s.x - m_moveSpeed[0];
         d.y = want[1] + s.y - m_moveSpeed[1];
-        field_558 = ((CPhysical*)field_568)->field_50[2] * gTimeStep_5fd + field_558;
-        field_55c = ((CPhysical*)field_568)->field_50[2] * gTimeStep_5fd + field_55c;
+        field_558 = ((CPhysical*)field_568)->field_50[2] * gTimeStep + field_558;
+        field_55c = ((CPhysical*)field_568)->field_50[2] * gTimeStep + field_55c;
     }
     on = (CPhysical*)field_568;
     float mag, lim;
@@ -96,24 +96,24 @@ void CPed::Func_5fd7b0() {
         if (!(field_474 & 0x100000) || on)
             goto apply;
         mag = d.Magnitude();
-        lim = (float)(gTimeStep_5fd * 0.01);
+        lim = (float)(gTimeStep * 0.01);
         if (mag <= lim)
             goto apply;
     } else {
         mag = d.Magnitude();
         if ((on->m_typeStatus & 7) == 2) {
             if (m_pedState == 0x36)
-                lim = (float)(gTimeStep_5fd * 0.002);
+                lim = (float)(gTimeStep * 0.002);
             else {
                 int vt = *(int*)((char*)on + 0x590);
                 lim = mag;
                 if (vt == 9 && 0.04f < ((CVector*)on->m_moveSpeed)->MagnitudeSqr())
-                    lim = (float)(gTimeStep_5fd * 0.0002);
+                    lim = (float)(gTimeStep * 0.0002);
                 else if (vt == 0)
-                    lim = (float)(gTimeStep_5fd * 0.01);
+                    lim = (float)(gTimeStep * 0.01);
             }
         } else
-            lim = (float)(gTimeStep_5fd * 0.01);
+            lim = (float)(gTimeStep * 0.01);
         if (mag <= lim)
             goto apply;
     }
@@ -125,19 +125,19 @@ apply:
 }
 
 struct CBuoyancy_5fd { bool Func_6f8240(CPhysical* e, float f, CVector* centre, CVector* force); }; // 0x6f8240
-extern CBuoyancy_5fd gBuoyancy_5fd;  // 0xcac938
+extern CBuoyancy_5fd gBuoyancy;  // 0xcac938
 extern float gWaterLevel_5fd;        // 0xcac99c (set by 0x6f8240)
-bool ProcessVerticalLine_5fd(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
+bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                              bool b3, bool b4, bool b5, int* b6); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
 struct CPlaceable_410 { CMatrix* GetMatrix(); }; // 0x410120
-float Func_578d80_5fd();             // 0x578d80
-float Func_578da0_5fd();             // 0x578da0
-float Func_578dc0_5fd();             // 0x578dc0
-bool GetWaterLevel_5fd(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
+float Func_578d80();             // 0x578d80
+float Func_578da0();             // 0x578da0
+float Func_578dc0();             // 0x578dc0
+bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 struct CFx_5fd { void Func_4a7890(CVector* pos); }; // 0x4a7890 (splash)
-extern CFx_5fd gFx_5fd;              // 0xb125e0
+extern CFx_5fd gFx;              // 0xb125e0
 struct CAudio_5fd { void Func_513060(CPed* p, float v, int a); }; // 0x513060
-extern CAudio_5fd gAudio_5fd;        // 0x93c998
+extern CAudio_5fd gAudio;        // 0x93c998
 struct CEventGroup_5fd { void* Add(void* e, bool b); }; // 0x4b2b30
 // CEventInWater (EventClasses.h) is abstract there; built and destroyed by hand in a local buffer
 struct CEventInWater_5fd { void Ctor(float f); void Dtor(); char d[0x40]; }; // 0x4b8c80, 0x4b8cd0
@@ -155,7 +155,7 @@ void CPed::Func_5fdc70() {
         k = 1.8f;
     k = (float)(field_8c * 0.008 * k);
     CVector centre, force;
-    if (!gBuoyancy_5fd.Func_6f8240(this, k, &centre, &force)) {
+    if (!gBuoyancy.Func_6f8240(this, k, &centre, &force)) {
         field_40 &= ~0x8000000u;
         if (Intel_5fd(this)->Func_61d410())
             ((CTaskSwim_5fd*)Tasks_5fd(this)->Func_6adb90())->field_54 = 1000.0f;
@@ -166,7 +166,7 @@ void CPed::Func_5fdc70() {
         if ((v->m_typeStatus & 7) == 2 && *(int*)((char*)v + 0x590) == 5 && !(v->field_40 & 0x20000000)) {
             field_40 &= ~0x100u;
             if (Intel_5fd(this)->Func_61d410()) {
-                float ts = gTimeStep_5fd;
+                float ts = gTimeStep;
                 CTaskSwim_5fd* t = (CTaskSwim_5fd*)Tasks_5fd(this)->Func_6adb90();
                 t->field_54 = ts + t->field_54;
             }
@@ -177,19 +177,19 @@ void CPed::Func_5fdc70() {
         CVector pos = *PosOf_5fd(this);
         char colPoint[0x2c];
         CEntity* hit;
-        if (ProcessVerticalLine_5fd(&pos, (float)(pos.z - 3.0), colPoint, &hit, false, true, false, false, false, false, false)
+        if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), colPoint, &hit, false, true, false, false, false, false, false)
             && (hit->m_typeStatus & 7) == 2 && *(int*)((char*)hit + 0x590) == 5
             && !(((CPhysical*)hit)->field_40 & 0x20000000) && 0.0f < ((CPlaceable_410*)hit)->GetMatrix()->at.z) {
             field_40 &= ~0x100u;
             return;
         }
     }
-    Func_578d80_5fd();
-    Func_578da0_5fd();
-    Func_578dc0_5fd();
+    Func_578d80();
+    Func_578da0();
+    Func_578dc0();
     rand();
     if (!(field_40 & 0x8000000) && m_moveSpeed[2] < -0.01f) {
-        float ts = gTimeStep_5fd;
+        float ts = gTimeStep;
         CVector d = {ts * m_moveSpeed[0], m_moveSpeed[1] * ts, ts * m_moveSpeed[2]};
         d.x = (float)(d.x * 4.0);
         d.y = (float)(d.y * 4.0);
@@ -198,17 +198,17 @@ void CPed::Func_5fdc70() {
         CVector q = {d.x + p->x, p->y + d.y, p->z + d.z};
         CVector at = q;
         float level = q.z;
-        if (GetWaterLevel_5fd(q.x, q.y, q.z, &level, true, 0)) {
+        if (GetWaterLevel(q.x, q.y, q.z, &level, true, 0)) {
             at.z = level;
-            gFx_5fd.Func_4a7890(&at);
-            gAudio_5fd.Func_513060(this, -100.0f, 1);
+            gFx.Func_4a7890(&at);
+            gAudio.Func_513060(this, -100.0f, 1);
         }
     }
     field_40 |= 0x8000100;
     Func_5539e0(force);
-    if (!(gTimeStep_5fd * 0.008 < force.z / field_8c) && !(PosOf_5fd(this)->z + 0.6 < gWaterLevel_5fd)) {
+    if (!(gTimeStep * 0.008 < force.z / field_8c) && !(PosOf_5fd(this)->z + 0.6 < gWaterLevel_5fd)) {
         if ((field_46c & 1) && Intel_5fd(this)->Func_61d410()) {
-            float ts = gTimeStep_5fd;
+            float ts = gTimeStep;
             CTaskSwim_5fd* t = (CTaskSwim_5fd*)Tasks_5fd(this)->Func_6adb90();
             t->field_54 = ts + t->field_54;
             return;
@@ -238,7 +238,7 @@ void CPed::Func_5fdc70() {
             stop = true;
         else {
             CEventInWater_5fd ev;
-            ev.Ctor((float)(force.z / (field_8c * 0.008 * gTimeStep_5fd)));
+            ev.Ctor((float)(force.z / (field_8c * 0.008 * gTimeStep)));
             ((CEventGroup_5fd*)((char*)m_intelligence + 0x68))->Add(&ev, false);
             ev.Dtor();
         }
@@ -247,7 +247,7 @@ void CPed::Func_5fdc70() {
         if (stop)
             return;
     }
-    float f = (float)pow(0.9f, gTimeStep_5fd);
+    float f = (float)pow(0.9f, gTimeStep);
     m_moveSpeed[0] = f * m_moveSpeed[0];
     m_moveSpeed[1] = m_moveSpeed[1] * f;
     if (m_moveSpeed[2] < 0.0f)

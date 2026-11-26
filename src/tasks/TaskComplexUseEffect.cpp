@@ -11,11 +11,11 @@ struct CAttrMgr_654 {
     void Func_60a630(void* ped, CPedAttractor* a);                       // 0x60a630 deregisters it
     CPedAttractor* Func_608260(void* ped, char* fx, CEntity* e);         // 0x608260 the ped's attractor
 };
-CAttrMgr_654* GetPedAttractorManager_654(); // 0x608cd0
+CAttrMgr_654* GetPedAttractorManager(); // 0x608cd0
 struct CPedAttractorV_654 { CTask* Func_608c20(void* ped); }; // 0x608c20 the attractor's task for the ped
-int Func_7297f0_654(char* fx); // 0x7297f0 a script effect's index (< 0: none)
+int Func_7297f0(char* fx); // 0x7297f0 a script effect's index (< 0: none)
 struct CWanted_654 { int pad[11]; int field_2c; bool Func_57c1b0(void* ped); }; // 0x57c1b0
-CWanted_654* FindPlayerWanted_654(int player); // 0x560f00
+CWanted_654* FindPlayerWanted(int player); // 0x560f00
 struct CTaskSimpleNone_654 { void Construct(); }; // 0x639a10 (CTaskSimple ctor)
 extern char gTaskSimpleNoneVtbl_8a3650[]; // 0x8a3650
 
@@ -37,7 +37,7 @@ int CTaskComplexUseEffect::GetTaskType() { return 233; }
 // 0x654590
 CTaskComplexUseEffect::~CTaskComplexUseEffect() {
     if (field_18 && field_14)
-        GetPedAttractorManager_654()->Func_60a630(field_18, field_14);
+        GetPedAttractorManager()->Func_60a630(field_18, field_14);
     if (field_10)
         field_10->CleanUpOldReference((void**)&field_10);
 }
@@ -49,7 +49,7 @@ CTaskComplexUseEffect::~CTaskComplexUseEffect() {
 bool CTaskComplexUseEffect::Vfunc6(void* ped, int prio, void* event) {
     if (!field_8->Vfunc6(ped, prio, event))
         return false;
-    GetPedAttractorManager_654()->Func_60a630(ped, field_14);
+    GetPedAttractorManager()->Func_60a630(ped, field_14);
     field_14 = 0;
     field_18 = 0;
     if (event && field_8->GetTaskType() == 0x393) {
@@ -85,7 +85,7 @@ void* CTaskComplexUseEffect::Vfunc8(void* ped) {
     if (!field_14)
         return 0;
     CPedAttractor* a = field_14;
-    if (GetPedAttractorManager_654()->Func_608260(ped, field_c, field_10) != a)
+    if (GetPedAttractorManager()->Func_608260(ped, field_c, field_10) != a)
         return 0;
     return ((CPedAttractorV_654*)a)->Func_608c20(ped);
 }
@@ -101,12 +101,12 @@ void* CTaskComplexUseEffect::Vfunc9(void* ped) {
         ((CEntity*)ped)->Func_568e60((void**)&field_18);
     if (field_20)
         field_14 = 0;
-    else if (!field_10 && Func_7297f0_654(field_c) < 0)
+    else if (!field_10 && Func_7297f0(field_c) < 0)
         field_14 = 0;
     else if (field_10)
-        field_14 = GetPedAttractorManager_654()->Func_60ba50(ped, field_c, field_10, field_1c);
+        field_14 = GetPedAttractorManager()->Func_60ba50(ped, field_c, field_10, field_1c);
     else
-        field_14 = GetPedAttractorManager_654()->Func_60ba50(ped, field_c, 0, field_1c);
+        field_14 = GetPedAttractorManager()->Func_60ba50(ped, field_c, 0, field_1c);
     if (field_14)
         return ((CPedAttractorV_654*)field_14)->Func_608c20(ped);
     void* m = CTask::operator new(8);
@@ -120,9 +120,9 @@ void* CTaskComplexUseEffect::Vfunc9(void* ped) {
 // cops drop the effect when the player is wanted and 0x57c1b0 agrees (and the sub task aborts)
 // 0x654890
 void* CTaskComplexUseEffect::Vfunc10(void* ped) {
-    if (*(int*)((char*)ped + 0x598) == 6 && FindPlayerWanted_654(-1)->field_2c
-        && FindPlayerWanted_654(-1)->Func_57c1b0(ped) && field_8->Vfunc6(ped, 1, 0)) {
-        GetPedAttractorManager_654()->Func_60a630(ped, field_14);
+    if (*(int*)((char*)ped + 0x598) == 6 && FindPlayerWanted(-1)->field_2c
+        && FindPlayerWanted(-1)->Func_57c1b0(ped) && field_8->Vfunc6(ped, 1, 0)) {
+        GetPedAttractorManager()->Func_60a630(ped, field_14);
         return 0;
     }
     if (field_14)

@@ -13,13 +13,13 @@ struct CIkMgr_691 {
     void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
                      int a10, char force); // 0x636750 look at
 };
-extern CIkMgr_691 gIkMgr_ca21e0_691; // 0xca21e0
-char* GetPad_691(int i);            // 0x550530
-char* Func_560ee0(int player);      // 0x560ee0 the player's ped
+extern CIkMgr_691 gIkMgr; // 0xca21e0
+char* GetPad(int i);            // 0x550530
+char* FindPlayerPed(int player);      // 0x560ee0 the player's ped
 float DotProduct(const CVector& a, const CVector& b); // 0x410150
-extern float g_8a34c8_691; // 0x8a34c8 9.0
+extern float g_8a34c8; // 0x8a34c8 9.0
 extern float g_ca649c;     // 0xca649c
-extern float g_8a1f3c_691; // 0x8a1f3c 0.25
+extern float g_8a1f3c; // 0x8a1f3c 0.25
 
 // 0x6910b0
 bool CTaskSimpleGoTo::HasCircledTarget(CPed* ped) {
@@ -44,12 +44,12 @@ bool CTaskSimpleGoTo::HasCircledTarget(CPed* ped) {
 
 // 0x691170
 void CTaskSimpleGoTo::Func_691170(CPed* ped) {
-    char* pad = GetPad_691(0);
-    if (!((CEntity*)ped)->Func_544140() || (field_1c & 0x10) || gIkMgr_ca21e0_691.Func_635f70(ped))
+    char* pad = GetPad(0);
+    if (!((CEntity*)ped)->Func_544140() || (field_1c & 0x10) || gIkMgr.Func_635f70(ped))
         return;
     if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(5))
         return;
-    if ((char*)ped == Func_560ee0(-1) && !*(short*)(pad + 0x10e))
+    if ((char*)ped == FindPlayerPed(-1) && !*(short*)(pad + 0x10e))
         return;
     if (parent && (parent->GetTaskType() == 0x395 || parent->GetTaskType() == 0x3ab))
         return;
@@ -60,7 +60,7 @@ void CTaskSimpleGoTo::Func_691170(CPed* ped) {
     d.x = field_c.x - q->x;
     d.y = dy;
     d.z = dz;
-    if (!(d.MagnitudeSqr() > g_8a34c8_691))
+    if (!(d.MagnitudeSqr() > g_8a34c8))
         return;
     d.Normalise();
     CMatrixLink* m = ped->m_matrix;
@@ -72,14 +72,14 @@ void CTaskSimpleGoTo::Func_691170(CPed* ped) {
     at.y = field_c.y + d.y * 2.0;
     float z = (float)(2.0 * d.z + q->z);
     at.z = (float)(z + 0.6100000143051147);
-    gIkMgr_ca21e0_691.Func_636750((int)"TaskGoTo", ped, 0, 5000, -1, &at, 0, g_8a1f3c_691, 500, 3, 0);
+    gIkMgr.Func_636750((int)"TaskGoTo", ped, 0, 5000, -1, &at, 0, g_8a1f3c, 500, 3, 0);
     field_1c |= 0x10;
 }
 
 // 0x691350
 void CTaskSimpleGoTo::Func_691350(CPed* ped) {
-    if ((field_1c & 0x10) && gIkMgr_ca21e0_691.Func_635f30(ped))
-        gIkMgr_ca21e0_691.Func_636020(ped, 0xfa);
+    if ((field_1c & 0x10) && gIkMgr.Func_635f30(ped))
+        gIkMgr.Func_636020(ped, 0xfa);
 }
 
 // 0x691390

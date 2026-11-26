@@ -14,7 +14,7 @@
 // Unit 0x7773a0-0x777f30 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): keyboard.
 void* GetPad(int i);              // 0x550530
 extern char gKeyNew[0x270];       // 0xc00050: new keyboard state
-extern char gField_c007a0_777;    // 0xc007a0: debug pad on the keyboard
+extern char g_c007a0;    // 0xc007a0: debug pad on the keyboard
 
 // keyboard down event: sets the key's word in the new keyboard state 0xc00050 (F keys at +0,
 // characters at +0x18, the rest by the table); with the debug flag 0xc007a0, keys also drive pad 2.
@@ -167,7 +167,7 @@ int KeyboardDown_7773a0(int* event) {
             *(short*)(gKeyNew + 0x18 + key * 2) = 255;
         break;
     }
-    if (gField_c007a0_777) {
+    if (g_c007a0) {
         if (key == 0x44) { *(short*)((char*)pad1 + 0x78) = 128; return 1; }
         if (key == 0x41) { *(short*)((char*)pad1 + 0x78) = -128; return 1; }
         if (key == 0x57) { *(short*)((char*)pad1 + 0x7a) = 128; return 1; }
@@ -347,7 +347,7 @@ int KeyboardUp_7779e0(int* event) {
             *(short*)(gKeyNew + 0x18 + key * 2) = 0;
         break;
     }
-    if (gField_c007a0_777) {
+    if (g_c007a0) {
         if (key == 0x44) { *(short*)((char*)pad1 + 0x78) = 0; return 1; }
         if (key == 0x41) { *(short*)((char*)pad1 + 0x78) = 0; return 1; }
         if (key == 0x57) { *(short*)((char*)pad1 + 0x7a) = 0; return 1; }

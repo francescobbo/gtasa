@@ -67,7 +67,7 @@ void CObject::Func_5b6040(CEntity* e) {
 }
 
 extern int g_bc5bb8; // 0xbc5bb8
-extern CBaseModelInfo* gModelInfos_5b6[]; // 0xb12818
+extern CBaseModelInfo* gModelInfos[]; // 0xb12818
 struct CVehicleModelColours_5b6 {
     void SetColours(unsigned char a, unsigned char b, unsigned char c, unsigned char d); // 0x4d27b0
 };
@@ -78,7 +78,7 @@ void CObject::Vfunc18() {
     if (field_140 & 0x2000000)
         return;
     if (field_14a != -1 && m_objectType == 3 && (char)field_140 < 0) {
-        CVehicleModelColours_5b6* model = (CVehicleModelColours_5b6*)gModelInfos_5b6[field_14a];
+        CVehicleModelColours_5b6* model = (CVehicleModelColours_5b6*)gModelInfos[field_14a];
         g_bc5bb8 = field_16c;
         model->SetColours(field_14c[0], field_14c[1], field_14c[2], field_14c[3]);
     }
@@ -134,40 +134,40 @@ void CUnk_5b5ff0::Func_5b6490(char a0) { field_11 = a0; }
 // 0x5b64a0
 unsigned char CUnk_5b5ff0::Func_5b64a0(int a0) { return field_4[a0] & 127; }
 
-extern char gBrainData_5b6[][0x14];  // 0xb08648 script brains (0x14 each, model / script index +0)
-void Func_40a130(int id);              // 0x40a130
-void Func_46fc20(CObject* o, int brain); // 0x46fc20
-void Func_41b560(int slot);            // 0x41b560
-void Func_41b530(int slot);            // 0x41b530
-void Func_5a52d0(int type, int handle); // 0x5a52d0
+extern char gBrains[][0x14];  // 0xb08648 script brains (0x14 each, model / script index +0)
+void ClearModelFlag4(int id);              // 0x40a130
+void RemoveFromWaitingForBrain(CObject* o, int brain); // 0x46fc20
+void RemoveColRef(int slot);            // 0x41b560
+void AddColRef(int slot);            // 0x41b530
+void ClearBlip(int type, int handle); // 0x5a52d0
 struct CModelRef_5b6 { void RemoveRef(); }; // 0x4ceba0
-void Func_766090(int slot);            // 0x766090
+void RemoveTxdRef_766090(int slot);            // 0x766090
 extern unsigned short g_c41b10;        // 0xc41b10 count of type-3 objects
 // list node {object, next, prev} of the object list headed at 0xc2e000
 struct CObjNode_5b6 { CObject* obj; CObjNode_5b6* next; CObjNode_5b6* prev; };
 extern CObjNode_5b6* gObjectList_5b6;  // 0xc2e000 (declcheck-ok: the list head of g_c2e000)
-void* PtrNodeDoubleAlloc_5b6(unsigned size); // 0x567e70
-void PtrNodeDoubleFree_5b6(void* n);   // 0x567e80
+void* PtrNodeDoubleAlloc(unsigned size); // 0x567e70
+void PtrNodeDoubleFree(void* n);   // 0x567e80
 extern unsigned short g_93ff40;        // 0x93ff40 a model id
 struct CUnk_9e6a90 { void Func_4512c0(float x0, float x1, float y0, float y1, int a4); }; // 0x4512c0
-extern CUnk_9e6a90 g_9e6a90;           // 0x9e6a90
+extern CUnk_9e6a90 gPaths;           // 0x9e6a90
 struct CUnk_549220 { void Func_549220(); }; // 0x549220
 // 0x5b6510
 CObject::~CObject() {
     if (field_140 & 0x300000) {
-        Func_40a130(*(short*)gBrainData_5b6[field_168] + 0x6676);
+        ClearModelFlag4(*(short*)gBrains[field_168] + 0x6676);
         field_140 &= ~0x300000;
-        Func_46fc20(this, (unsigned short)field_168);
+        RemoveFromWaitingForBrain(this, (unsigned short)field_168);
         field_168 = -1;
     }
     if (field_140 & 0x10000)
-        Func_41b560(*((unsigned char*)*(char**)((char*)gModelInfos_5b6[m_modelIndex] + 0x14) + 0x28));
+        RemoveColRef(*((unsigned char*)*(char**)((char*)gModelInfos[m_modelIndex] + 0x14) + 0x28));
     int i = (CObjectPoolSlot_5b6*)this - gObjectPool_5b6->objects;
-    Func_5a52d0(3, (i << 8) + *(unsigned char*)&gObjectPool_5b6->flags[i]);
+    ClearBlip(3, (i << 8) + *(unsigned char*)&gObjectPool_5b6->flags[i]);
     if (field_14a != -1)
-        ((CModelRef_5b6*)gModelInfos_5b6[field_14a])->RemoveRef();
+        ((CModelRef_5b6*)gModelInfos[field_14a])->RemoveRef();
     if (field_16a != -1)
-        Func_766090(field_16a);
+        RemoveTxdRef_766090(field_16a);
     if (m_objectType == 3 && g_c41b10 > 0)
         g_c41b10--;
     CObjNode_5b6* n = (CObjNode_5b6*)m_listNode;
@@ -178,14 +178,14 @@ CObject::~CObject() {
             n->prev->next = n->next;
         if (n->next)
             n->next->prev = n->prev;
-        PtrNodeDoubleFree_5b6(m_listNode);
+        PtrNodeDoubleFree(m_listNode);
         m_listNode = 0;
     }
     if (m_modelIndex == g_93ff40) {
         CEntity* e = field_170;
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         float x = p->x, y = p->y;
-        g_9e6a90.Func_4512c0(x - 12.0, x + 12.0, y - 12.0, y + 12.0, 0);
+        gPaths.Func_4512c0(x - 12.0, x + 12.0, y - 12.0, y + 12.0, 0);
     }
     if (field_164)
         ((CUnk_549220*)field_164)->Func_549220();
@@ -194,26 +194,26 @@ CObject::~CObject() {
 void Func_5b9ef0(int model, CObject* o); // 0x5b9ef0 object data of the model into o
 struct CEntityCol_5b6 { char* GetColModel(); }; // 0x545010
 struct CAtomicMI_5b6 { int Func_4224b0(); }; // 0x4224b0 flags +0x12 & 0x7800 is 0x800 or 0x1000
-bool Func_44bae0(int model);            // 0x44bae0
+bool IsModelGarageDoor(int model);            // 0x44bae0
 extern unsigned short g_93fe90, g_93fd84, g_93fe9c, g_93fda0, g_93fda4, g_93fda8, g_93fdac, g_93fd8c, g_93fd88; // 0x93fe90 0x93fd84 0x93fe9c 0x93fda0 0x93fda4 0x93fda8 0x93fdac 0x93fd8c 0x93fd88
-extern unsigned short g_93ff34, g_93ff38, g_93ff3c, g_93ff44, g_93ff48, g_93ff4c; // 0x93ff34 0x93ff38 0x93ff3c 0x93ff44 0x93ff48 0x93ff4c
-extern char g_c41b18[]; // 0xc41b18
+extern unsigned short g_93ff34, g_93ff38, gModelId_93ff3c, g_93ff44, g_93ff48, g_93ff4c; // 0x93ff34 0x93ff38 0x93ff3c 0x93ff44 0x93ff48 0x93ff4c
+extern char gObjectData[]; // 0xc41b18
 // 0x5b6740
 void CObject::Func_5b6740() {
     m_typeStatus = (m_typeStatus & 0xfc) | 4;
-    field_160 = g_c41b18;
+    field_160 = gObjectData;
     field_144 = 0;
     m_objectType = 1;
     Vfunc4(1);
     field_140 = (field_140 & 0xfc040000) | 0x40000;
     if (m_modelIndex != -1) {
         Func_5b9ef0(m_modelIndex, this);
-        char* col = *(char**)((char*)gModelInfos_5b6[m_modelIndex] + 0x14);
+        char* col = *(char**)((char*)gModelInfos[m_modelIndex] + 0x14);
         if (col[0x29] & 1) {
-            Func_41b530((unsigned char)col[0x28]);
+            AddColRef((unsigned char)col[0x28]);
             field_140 |= 0x10000;
         }
-        char* ami = (char*)gModelInfos_5b6[m_modelIndex]->Vfunc1();
+        char* ami = (char*)gModelInfos[m_modelIndex]->Vfunc1();
         if (ami) {
             unsigned short f = *(unsigned short*)(ami + 0x12) & 0x7800;
             if ((f == 0x800 || f == 0x1000) && !(field_40 & 4))
@@ -237,13 +237,13 @@ void CObject::Func_5b6740() {
     field_164 = 0;
     if (m_modelIndex == g_93fe90)
         field_40 |= 0x8000000;
-    if (m_modelIndex != -1 && gModelInfos_5b6[m_modelIndex]->Vfunc4() == 4)
+    if (m_modelIndex != -1 && gModelInfos[m_modelIndex]->Vfunc4() == 4)
         m_flags |= 0x10000000;
     int mi = m_modelIndex;
     if (mi == g_93fd84 || mi == g_93fe9c || mi == g_93fda0 || mi == g_93fda4 || mi == g_93fda8 || mi == g_93fdac ||
         mi == g_93fd8c || mi == g_93fd88 ||
-        (m_modelIndex != -1 && gModelInfos_5b6[mi]->Vfunc1() &&
-         ((CAtomicMI_5b6*)gModelInfos_5b6[m_modelIndex]->Vfunc1())->Func_4224b0()))
+        (m_modelIndex != -1 && gModelInfos[mi]->Vfunc1() &&
+         ((CAtomicMI_5b6*)gModelInfos[m_modelIndex]->Vfunc1())->Func_4224b0()))
         field_140 |= 0x100;
     else
         field_140 &= ~0x100;
@@ -254,9 +254,9 @@ void CObject::Func_5b6740() {
     field_16c = 0;
     m_listNode = 0;
     mi = m_modelIndex;
-    if (mi == g_93ff34 || mi == g_93ff38 || mi == g_93ff3c || mi == g_93ff40 || mi == g_93ff44 || mi == g_93ff48 ||
-        mi == g_93ff4c || Func_44bae0(mi)) {
-        CObjNode_5b6* n = (CObjNode_5b6*)PtrNodeDoubleAlloc_5b6(0xc);
+    if (mi == g_93ff34 || mi == g_93ff38 || mi == gModelId_93ff3c || mi == g_93ff40 || mi == g_93ff44 || mi == g_93ff48 ||
+        mi == g_93ff4c || IsModelGarageDoor(mi)) {
+        CObjNode_5b6* n = (CObjNode_5b6*)PtrNodeDoubleAlloc(0xc);
         if (n)
             n->obj = this;
         else
@@ -276,17 +276,17 @@ void CObject::Func_5b6740() {
 
 struct CPhysSpeed_5b7 { CVector Func_553ca0(CVector offset); }; // 0x553ca0 the speed at a point (offset from the centre)
 float Func_548aa0(float f); // 0x548aa0 (rounds up)
-extern float gTimeStep_5b7; // 0xc0fd50
+extern float gTimeStep; // 0xc0fd50
 extern float g_9435d8;      // 0x9435d8 0.5
 struct CObjCheck_5b6 { bool Func_468240(); }; // 0x468240
-extern unsigned g_c0fd74; // 0xc0fd74
-bool Func_5807f0_5b6(CVector* pos, float zMin, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7,
+extern unsigned gTimeMs; // 0xc0fd74
+bool ProcessVerticalLine(CVector* pos, float zMin, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7,
                      bool a8, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer) vertical line test
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
-int GetClumpPluginInt_5b6(char* obj);          // 0x767220 (the clump's alpha)
-void SetClumpPluginInt_5b6(char* obj, int v);  // 0x767200
-void* RwMatrixScale_5b6(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
-void RwFrameUpdateObjects_5b6(void* f);        // 0x825120 (RenderWare)
+int GetClumpPluginInt(char* obj);          // 0x767220 (the clump's alpha)
+void SetClumpPluginInt(char* obj, int v);  // 0x767200
+void* RwMatrixScale(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
+void RwFrameUpdateObjects(void* f);        // 0x825120 (RenderWare)
 struct CEntityAnim_5b6 { void UpdateRpHAnim(); }; // 0x542480
 // before rendering: the lighting below it (flag 0x800000), a timed update (0x5b6a70), field_12c from
 // the lighting, fading clumps (flag 0x400000), the entity's slot 17, the scale (field_15c) into the frame
@@ -296,19 +296,19 @@ void CObject::Vfunc17() {
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         char colPoint[0x2c];
         CEntity* hit;
-        if (Func_5807f0_5b6(p, -1000.0f, colPoint, &hit, true, false, false, false, true, false, false))
+        if (ProcessVerticalLine(p, -1000.0f, colPoint, &hit, true, false, false, false, true, false, false))
             field_149 = colPoint[0x25];
     }
-    if ((unsigned)field_174 > (unsigned)g_c0fd74)
+    if ((unsigned)field_174 > (unsigned)gTimeMs)
         Func_5b6a70();
     if (!field_fc)
         field_12c = Func_5b5f80(field_149, 0.5f);
     char* rw = (char*)m_rwObject;
     if (rw && *rw == 2 && (field_140 & 0x400000)) {
-        int a = GetClumpPluginInt_5b6(rw) - 0x10;
+        int a = GetClumpPluginInt(rw) - 0x10;
         if (a < 0)
             a = 0;
-        SetClumpPluginInt_5b6((char*)m_rwObject, a);
+        SetClumpPluginInt((char*)m_rwObject, a);
     }
     CEntity::Vfunc17();
     if (field_15c != 1.0f || (field_140 & 0x20000)) {
@@ -323,8 +323,8 @@ void CObject::Vfunc17() {
             else
                 m_placement.UpdateRwMatrix((float*)(frame + 0x10));
         }
-        RwMatrixScale_5b6(frame + 0x10, &s, 1);
-        RwFrameUpdateObjects_5b6(frame);
+        RwMatrixScale(frame + 0x10, &s, 1);
+        RwFrameUpdateObjects(frame);
         field_140 |= 0x20000;
         unsigned b = (field_140 >> 17) & 1;
         if (1.0f == (float)b) // sic: always true right after setting the bit
@@ -457,10 +457,10 @@ unsigned char CObject::Vfunc16(int a0, int a1) {
     if ((char)field_40 < 0 || (kind = ((char*)field_160)[0x1d]) == 5) {
         CVector* v = (CVector*)m_moveSpeed;
         float d = v->y * v->y + v->x * v->x + v->z * v->z;
-        d = d * gTimeStep_5b7 * gTimeStep_5b7;
-        float r = *(float*)(*(char**)((char*)gModelInfos_5b6[m_modelIndex] + 0x14) + 0x24);
+        d = d * gTimeStep * gTimeStep;
+        float r = *(float*)(*(char**)((char*)gModelInfos[m_modelIndex] + 0x14) + 0x24);
         if (d >= r * r) {
-            r = *(float*)(*(char**)((char*)gModelInfos_5b6[m_modelIndex] + 0x14) + 0x24);
+            r = *(float*)(*(char**)((char*)gModelInfos[m_modelIndex] + 0x14) + 0x24);
             return (unsigned char)(int)ceil(sqrtf(d) / r);
         }
         return steps;
@@ -482,7 +482,7 @@ unsigned char CObject::Vfunc16(int a0, int a1) {
         Func_5b3260(&r, m_matrix, (CVector*)((CEntityCol_5b6*)this)->GetColModel());
         CVector s = ((CPhysSpeed_5b7*)this)->Func_553ca0(r);
         float d = s.y * s.y + s.x * s.x + s.z * s.z;
-        d = d * gTimeStep_5b7 * gTimeStep_5b7;
+        d = d * gTimeStep * gTimeStep;
         if (d >= 0.0225f)
             return (unsigned char)(int)Func_548aa0((float)(sqrtf(d) / 0.15000000596046448));
         return steps;
@@ -490,7 +490,7 @@ unsigned char CObject::Vfunc16(int a0, int a1) {
     if (m_objectType == 3 && !(field_140 & 0x2000))
         return steps;
     if (kind == 1) {
-        char* col = *(char**)((char*)gModelInfos_5b6[m_modelIndex] + 0x14);
+        char* col = *(char**)((char*)gModelInfos[m_modelIndex] + 0x14);
         CVector top, bottom, t;
         top.x = 0.0f;
         top.y = 0.0f;
@@ -505,11 +505,11 @@ unsigned char CObject::Vfunc16(int a0, int a1) {
         float m1 = top.MagnitudeSqr();
         float m2 = bottom.MagnitudeSqr();
         float d = m2 < m1 ? m1 : m2;
-        d = d * gTimeStep_5b7 * gTimeStep_5b7;
+        d = d * gTimeStep * gTimeStep;
         if (d >= 0.09f)
             return (unsigned char)(int)Func_548aa0((float)(sqrtf(d) / 0.30000001192092896));
     } else if (!(field_140 & 0x2000) && kind != 2 && kind != 4) {
-        float d = ((CVector*)m_moveSpeed)->MagnitudeSqr() * gTimeStep_5b7 * gTimeStep_5b7;
+        float d = ((CVector*)m_moveSpeed)->MagnitudeSqr() * gTimeStep * gTimeStep;
         if (d >= 0.09f)
             return (unsigned char)(int)Func_548aa0((float)(sqrtf(d) / 0.30000001192092896));
     } else {
@@ -520,7 +520,7 @@ unsigned char CObject::Vfunc16(int a0, int a1) {
         if (e > b[5] - b[2])
             e = b[5] - b[2];
         e = g_9435d8 * e;
-        float d = ((CVector*)m_moveSpeed)->MagnitudeSqr() * gTimeStep_5b7 * gTimeStep_5b7;
+        float d = ((CVector*)m_moveSpeed)->MagnitudeSqr() * gTimeStep * gTimeStep;
         if (d >= e * e)
             return (unsigned char)(int)Func_548aa0(sqrtf(d) / e);
     }
@@ -545,7 +545,7 @@ void CObject::Vfunc4(int a0) {
 }
 
 extern unsigned short g_93fe1c; // 0x93fe1c a model id
-void WorldRemove_5b8(CEntity* e); // 0x57c480
+void WorldRemove(CEntity* e); // 0x57c480
 // removes and deletes every type-3 object within radius of (x, y, z)
 // 0x5b8ae0
 void Func_5b8ae0(float x, float y, float z, float radius) {
@@ -559,7 +559,7 @@ void Func_5b8ae0(float x, float y, float z, float radius) {
             continue;
         CVector* p = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
         if ((z - p->z) * (z - p->z) + (x - p->x) * (x - p->x) + (y - p->y) * (y - p->y) < radius * radius) {
-            WorldRemove_5b8(o);
+            WorldRemove(o);
             delete o;
         }
     }
@@ -573,10 +573,10 @@ bool CObject::Func_5b8cf0() {
         return false;
     if (m_modelIndex == g_93fe1c)
         return true;
-    CBaseModelInfo* mi = gModelInfos_5b6[m_modelIndex];
+    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     if (mi->Vfunc1() && (*(unsigned short*)((char*)mi->Vfunc1() + 0x12) & 0x7800) == 0x5800)
         return false;
-    char* col = *(char**)((char*)gModelInfos_5b6[m_modelIndex] + 0x14);
+    char* col = *(char**)((char*)gModelInfos[m_modelIndex] + 0x14);
     float h = *(float*)(col + 0x14) - *(float*)(col + 8);
     if (h < 1.25f && h > 0.75f && m_matrix->at.z > 0.8999999761581421)
         return true;
@@ -607,8 +607,8 @@ struct CEntityRw_5b6 {
     void AttachToRwObject(void* rw, bool updateMatrix); // 0x5437b0
     void DetachFromRwObject();                          // 0x543890
 };
-void* GetFirstAtomic_5b6(void* clump); // 0x761690
-int IsBuildingAtomic_5b6(void* atomic); // 0x5f3a10
+void* GetFirstAtomic(void* clump); // 0x761690
+int IsBuildingAtomic(void* atomic); // 0x5f3a10
 // takes over the dummy's rw object (or its matrix)
 // 0x5b8fb0 target: ??0CObject@@QAE@PAVCDummyObject@@@Z
 CObject::CObject(CDummyObject* d) {
@@ -631,8 +631,8 @@ CObject::CObject(CDummyObject* d) {
     void* rw = m_rwObject;
     if (rw) {
         if (*(char*)rw != 1)
-            rw = GetFirstAtomic_5b6(rw);
-        if (!IsBuildingAtomic_5b6(rw))
+            rw = GetFirstAtomic(rw);
+        if (!IsBuildingAtomic(rw))
             m_flags |= 0x10000000;
     }
 }
@@ -649,7 +649,7 @@ extern CUnk_cba5c8 g_cba5c8; // 0xcba5c8
 // a new object of the model (not created yet); when the pool is full, frees some (0x5b8980, 0x71e840)
 // and tries once more
 // 0x5b9160
-CObject* Func_5b9160(int model) {
+CObject* CreateObject(int model) {
     gObjectPool_5b6->creating = true;
     CObject* o = new CObject(model, false);
     gObjectPool_5b6->creating = false;
@@ -679,20 +679,20 @@ CObject* Func_5b9260(CDummyObject* d) {
 struct CChain_5b9 { char pad_0[0x308]; float field_308; float segLength; char pad_310[0xc]; float field_31c; char pad_320[0x8]; };
 extern CChain_5b9 gChains_5b9[8]; // 0xc09ae0
 int FindRecord_5b9(int key); // 0x56c110 index of the chain with this id, else -1
-int SetupChain_5b9(int id, unsigned char type, float x, float y, float z, char timed, unsigned char count,
+int SetupChain(int id, unsigned char type, float x, float y, float z, char timed, unsigned char count,
                    unsigned char flag, CEntity* attached, int timeOffset); // 0x56d120
 struct CObjScript_5b9 { void Func_44d860(); }; // 0x44d860
 bool Func_5b5f10(int model); // 0x5b5f10
 bool Func_56c090(CEntity* e); // 0x56c090 e is the held entity of a chain
-CVector* Func_4102e0_5b9(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
+CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
 struct CPhysForce_5b9 {
     void Func_55e490(CEntity* e, int a1, int a2); // 0x55e490
     void Func_553a40(CVector f, CVector point);   // 0x553a40 (a turn impulse at a point)
 };
 struct CUnk_cac938 { bool Func_6f8240(CEntity* e, float f, CVector* point, CVector* force); }; // 0x6f8240
-extern CUnk_cac938 g_cac938; // 0xcac938
+extern CUnk_cac938 gBuoyancy; // 0xcac938
 struct CUnk_93c998 { void Func_5130d0(CObject* o); }; // 0x5130d0
-extern CUnk_93c998 g_93c998; // 0x93c998
+extern CUnk_93c998 gAudio; // 0x93c998
 extern unsigned short g_93febc; // 0x93febc a model id
 extern float g_9435e4; // 0x9435e4 0.3 the largest heading step of a swinging object
 extern float g_9435e0; // 0x9435e0 0.02 its largest turn speed
@@ -702,7 +702,7 @@ extern float g_9435dc; // 0x9435dc 0.002 its turn rate
 // objects (flag 0x20) turning back towards field_158
 // 0x5b9320
 void CObject::Vfunc10() {
-    CBaseModelInfo* mi = gModelInfos_5b6[m_modelIndex];
+    CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     bool animated = false;
     if (mi->Vfunc9() == 2 && (*(unsigned short*)((char*)mi + 0x12) & 0x100) && m_rwObject)
         animated = true;
@@ -745,12 +745,12 @@ void CObject::Vfunc10() {
             sum.x = avgMove->x + m_moveSpeed[0];
             sum.y = m_moveSpeed[1] + avgMove->y;
             sum.z = m_moveSpeed[2] + avgMove->z;
-            *avgMove = *Func_4102e0_5b9(&t, &sum, 2.0f);
+            *avgMove = *DivideVector(&t, &sum, 2.0f);
             sum.x = avgTurn->x + field_50[0];
             sum.y = field_50[1] + avgTurn->y;
             sum.z = field_50[2] + avgTurn->z;
-            *avgTurn = *Func_4102e0_5b9(&t, &sum, 2.0f);
-            float lim = (float)(gTimeStep_5b7 * 0.003000000026077032);
+            *avgTurn = *DivideVector(&t, &sum, 2.0f);
+            float lim = (float)(gTimeStep * 0.003000000026077032);
             double l = lim;
             float l2 = (float)(l * l);
             if (avgMove->MagnitudeSqr() < l2 && (l = lim, l2 = (float)(l * l), avgTurn->MagnitudeSqr() < l2)) {
@@ -775,12 +775,12 @@ void CObject::Vfunc10() {
     if (animated)
         Vfunc4(0);
     CVector point, force;
-    if (g_cac938.Func_6f8240(this, *(float*)&field_a0, &point, &force)) {
+    if (gBuoyancy.Func_6f8240(this, *(float*)&field_a0, &point, &force)) {
         field_40 |= 0x8000100;
         Vfunc4(0);
         Func_5539e0(force);
         ((CPhysForce_5b9*)this)->Func_553a40(force, point);
-        float k = (float)pow(0.9700000286102295, (double)gTimeStep_5b7);
+        float k = (float)pow(0.9700000286102295, (double)gTimeStep);
         m_moveSpeed[0] *= k;
         m_moveSpeed[1] *= k;
         m_moveSpeed[2] *= k;
@@ -809,7 +809,7 @@ void CObject::Vfunc10() {
         ((CPhysForce_5b9*)this)->Func_553a40(drag, back);
         float m = m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2];
         float b = (float)(1.0 - m * 0.20000000298023224);
-        float s = (float)pow((double)b, (double)gTimeStep_5b7);
+        float s = (float)pow((double)b, (double)gTimeStep);
         m_moveSpeed[0] *= s;
         m_moveSpeed[1] *= s;
         m_moveSpeed[2] *= s;
@@ -830,9 +830,9 @@ void CObject::Vfunc10() {
         else if (d < -g_9435e4)
             d = -g_9435e4;
         if ((d > 0.0f && field_50[2] < g_9435e0) || (d < 0.0f && -g_9435e0 < field_50[2]))
-            field_50[2] = g_9435dc * d * gTimeStep_5b7 + field_50[2];
+            field_50[2] = g_9435dc * d * gTimeStep + field_50[2];
         if (d != 0.0f && (field_140 & 0x4000))
-            g_93c998.Func_5130d0(this);
+            gAudio.Func_5130d0(this);
         f = m_flags;
         if (!((f >> 4) & 1) && !(f & 4) && !(f & 0x40000) && fabsf(d) < 0.01f &&
             ((field_140 & 0x4000) || fabsf(field_50[2]) < 0.01f)) {
@@ -855,7 +855,7 @@ void CObject::Vfunc10() {
 void CObject::Func_5b9b90() {
     if (m_modelIndex == g_93ff34 || m_modelIndex == g_93ff38)
         Func_5b7840();
-    if (m_modelIndex == g_93ff3c || m_modelIndex == g_93ff40)
+    if (m_modelIndex == gModelId_93ff3c || m_modelIndex == g_93ff40)
         Func_5b7c30();
     int mi = m_modelIndex;
     if (mi == g_93ff44 || mi == g_93ff48 || mi == g_93ff4c) {
@@ -887,9 +887,9 @@ void CObject::Func_5b9b90() {
         CVector p;
         Func_5b3320(&p, m_matrix, &v);
         p.z += zoff;
-        SetupChain_5b9((int)this, type, p.x, p.y, p.z, 0, count, 1, this, 20000);
+        SetupChain((int)this, type, p.x, p.y, p.z, 0, count, 1, this, 20000);
     }
-    if (Func_44bae0(m_modelIndex))
+    if (IsModelGarageDoor(m_modelIndex))
         ((CObjScript_5b9*)this)->Func_44d860();
 }
 

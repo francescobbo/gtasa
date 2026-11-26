@@ -219,7 +219,7 @@ extern int g_bd6f4c_4db; // 0xbd6f4c: rw plugin offset of the clump's anim blend
 bool Func_4e0670(void* clump); // 0x4e0670
 // the clump's first anim association (its list link is at +0x4), 0 without
 // 0x4dbc50
-void* Func_4dbc50(void* clump) {
+void* GetAnimHierarchy(void* clump) {
     char** data = *(char***)((char*)clump + g_bd6f4c_4db);
     if (Func_4e0670(clump) && *data)
         return *data - 4;
@@ -259,10 +259,10 @@ void CUnk_4d9422::Func_4dd9b0(short a0) { field_2e = a0; }
 // Animation blocks (0x20): name +0, refs +0x18, group +0x1c; 0xbc6128 in use, at 0xbd4b90.
 struct CAnimBlock_4dd { char name[0x10]; int pad_10[2]; int refs; int group; };
 extern CAnimBlock_4dd gAnimBlocks_bd4b90[]; // 0xbd4b90
-extern int g_bc6128_4dd;                    // 0xbc6128
+extern int g_bc6128;                    // 0xbc6128
 // 0x4dda70
-CAnimBlock_4dd* FindAnimBlock_4dda70(const char* name) {
-    for (int i = 0; i < g_bc6128_4dd; i++)
+CAnimBlock_4dd* FindAnimBlock(const char* name) {
+    for (int i = 0; i < g_bc6128; i++)
         if (!_stricmp(gAnimBlocks_bd4b90[i].name, name))
             return &gAnimBlocks_bd4b90[i];
     return 0;
@@ -270,8 +270,8 @@ CAnimBlock_4dd* FindAnimBlock_4dda70(const char* name) {
 
 // anim block index by name (-1 if none)
 // 0x4ddac0
-int GetAnimBlockIndex_4ddac0(const char* name) {
-    CAnimBlock_4dd* b = FindAnimBlock_4dda70(name);
+int GetAnimBlockIndex(const char* name) {
+    CAnimBlock_4dd* b = FindAnimBlock(name);
     if (!b)
         return -1;
     return (int)(b - gAnimBlocks_bd4b90);
@@ -288,11 +288,11 @@ int FindAnimGroup_4ddaf0(const char* block) {
 
 
 // 0x4ddb70
-const char* AnimGroupName_4ddb70(int i) { return gAnimGroups_91a640[i].group; }
+const char* AnimGroupName(int i) { return gAnimGroups_91a640[i].group; }
 
 extern char g_lit_91a650[]; // 0x91a650
 // 0x4ddb90
-int Func_4ddb90(int a0) { return (a0 + a0 * 2 << 4) + (int)g_lit_91a650; }
+int GetAnimBlockName(int a0) { return (a0 + a0 * 2 << 4) + (int)g_lit_91a650; }
 
 // next free group descriptor, filled from a ANIMGRP.DAT header line
 // 0x4ddd20
@@ -330,10 +330,10 @@ void AddAnimToGroup_4dde00(CAnimGroupDesc_4dd* d, const char* anim) {
 
 // index of the named animation block, registered if new
 // 0x4ddfe0
-int RegisterAnimBlock_4ddfe0(const char* name) {
-    CAnimBlock_4dd* b = FindAnimBlock_4dda70(name);
+int RegisterAnimBlock(const char* name) {
+    CAnimBlock_4dd* b = FindAnimBlock(name);
     if (!b) {
-        b = &gAnimBlocks_bd4b90[g_bc6128_4dd++];
+        b = &gAnimBlocks_bd4b90[g_bc6128++];
         strncpy(b->name, name, 0x10);
         b->refs = 0;
         b->group = FindAnimGroup_4ddaf0(b->name);
@@ -357,33 +357,33 @@ struct CArray32_4df {
     CArray32_4df(int capacity); // 0x541bb0
     char b[0x10];
 };
-extern char g_bd6f3d_4df; // 0xbd6f3d
-extern char g_bd6f3c_4df; // 0xbd6f3c
-extern char g_bd6f3e_4df; // 0xbd6f3e
-extern char g_bd6f3f_4df; // 0xbd6f3f
-extern char g_bd6f40_4df; // 0xbd6f40
+extern char g_bd6f3d; // 0xbd6f3d
+extern char gCutAnimsLoaded; // 0xbd6f3c
+extern char g_bd6f3e; // 0xbd6f3e
+extern char g_bd6f3f; // 0xbd6f3f
+extern char g_bd6f40; // 0xbd6f40
 extern char g_bd6f41_4df; // 0xbd6f41
 extern CArray32_4df* g_bd62b4_4df; // 0xbd62b4
 // 0x4dfba0
 void Func_4dfba0() {
     g_bd6f38 = 0;
-    g_bd6f3d_4df = 0;
-    g_bd6f3c_4df = 0;
-    g_bd6f3e_4df = 0;
-    g_bd6f3f_4df = 0;
-    g_bd6f40_4df = 0;
+    g_bd6f3d = 0;
+    gCutAnimsLoaded = 0;
+    g_bd6f3e = 0;
+    g_bd6f3f = 0;
+    g_bd6f40 = 0;
     g_bd6f41_4df = 0;
     g_bd62b4_4df = new CArray32_4df(0x200);
 }
 
-extern char gUncompressedAnims_c4fd30[][0x20]; // 0xc4fd30 names of the anims to keep uncompressed
-extern int  gNumUncompressedAnims_c51064;      // 0xc51064
+extern char g_c4fd30[][0x20]; // 0xc4fd30 names of the anims to keep uncompressed
+extern int  gNumUncompressedAnims;      // 0xc51064
 // adds name to the list (the next entry gets an empty name)
 // 0x4dfc30
 void Func_4dfc30(const char* name) {
-    strcpy(gUncompressedAnims_c4fd30[gNumUncompressedAnims_c51064], name);
-    gNumUncompressedAnims_c51064++;
-    gUncompressedAnims_c4fd30[gNumUncompressedAnims_c51064][0] = 0;
+    strcpy(g_c4fd30[gNumUncompressedAnims], name);
+    gNumUncompressedAnims++;
+    g_c4fd30[gNumUncompressedAnims][0] = 0;
 }
 
 // 0x4dfe90
@@ -394,10 +394,10 @@ void Func_4dfe90() {
     }
 }
 
-char* GetPad_4dfe(int i);            // 0x550530
-bool  IsAppActive_4dfe();            // 0x77a100
-extern char  gMouseNewL_c007b8;      // 0xc007b8
-extern char  gMouseOldL_c007cc;      // 0xc007cc
+char* GetPad(int i);            // 0x550530
+bool  IsAppActive();            // 0x77a100
+extern char  gMouseCur;      // 0xc007b8
+extern char  gMouseOld;      // 0xc007cc
 extern short gKeyNewA_c0076c;        // 0xc0076c
 extern short gKeyOldA_c004fc;        // 0xc004fc
 extern short gKeyNewB_c0078a;        // 0xc0078a
@@ -406,53 +406,53 @@ extern short gKeyNewC_c00588;        // 0xc00588
 extern short gKeyOldC_c00318;        // 0xc00318
 // a "skip" press this frame (pad cross, left mouse, enter / return / space keys), or the window lost focus
 // 0x4dfea0
-bool IsSkipPressed_4dfea0() {
-    char* pad = GetPad_4dfe(0);
+bool IsSkipPressed() {
+    char* pad = GetPad(0);
     if (*(short*)(pad + 0x20) && !*(short*)(pad + 0x50))
         return true;
-    GetPad_4dfe(0);
-    if (gMouseNewL_c007b8 && !gMouseOldL_c007cc)
+    GetPad(0);
+    if (gMouseCur && !gMouseOld)
         return true;
-    GetPad_4dfe(0);
+    GetPad(0);
     if (gKeyNewA_c0076c && !gKeyOldA_c004fc)
         return true;
     if (gKeyNewB_c0078a && !gKeyOldB_c0051a)
         return true;
-    GetPad_4dfe(0);
+    GetPad(0);
     if (gKeyNewC_c00588 && !gKeyOldC_c00318)
         return true;
-    return !IsAppActive_4dfe();
+    return !IsAppActive();
 }
 
-char* FindPlayerPed_4e0(int player);      // 0x560ee0
-void  Func_5bc2b0_4e0(char* ped);          // 0x5bc2b0 rebuilds the player for the current stats
-void  Func_5bc170_4e0(char* ped, int model); // 0x5bc170
-void  RequestModel_4e0(int id, int flags); // 0x408b00
-void  LoadAllRequestedModels_4e0(bool priorityOnly); // 0x40fc00
+char* FindPlayerPed(int player);      // 0x560ee0
+void  Func_5bc2b0(char* ped);          // 0x5bc2b0 rebuilds the player for the current stats
+void  Func_5bc170(char* ped, int model); // 0x5bc170
+void  RequestModel(int id, int flags); // 0x408b00
+void  LoadAllRequestedModels(bool priorityOnly); // 0x40fc00
 struct CDirectory_4e0 { void ReadDirFile(const char* name); int pad[2]; int numEntries; }; // 0x541c70
 extern CDirectory_4e0* gCutDir_4e0;        // 0xbd62b4
-void  Func_5cc3e0_4e0(const char* name);   // 0x5cc3e0 starts loading the cutscene
+void  Func_5cc3e0(const char* name);   // 0x5cc3e0 starts loading the cutscene
 // the player rebuilt and loaded for the cutscene name, the cutscene directory read once
 // 0x4e0010
 void Func_4e0010(const char* name) {
-    char* p = FindPlayerPed_4e0(-1);
-    Func_5bc2b0_4e0(p);
-    RequestModel_4e0(1, 0x1c);
-    LoadAllRequestedModels_4e0(true);
-    Func_5bc170_4e0(p, 1);
+    char* p = FindPlayerPed(-1);
+    Func_5bc2b0(p);
+    RequestModel(1, 0x1c);
+    LoadAllRequestedModels(true);
+    Func_5bc170(p, 1);
     if (gCutDir_4e0->numEntries == 0)
         gCutDir_4e0->ReadDirFile("ANIM\\CUTS.IMG");
-    Func_5cc3e0_4e0(name);
+    Func_5cc3e0(name);
 }
 
 void Func_5cac20();      // 0x5cac20
-void Func_40a130(int a); // 0x40a130
+void ClearModelFlag4(int a); // 0x40a130
 void Func_4dfda0();      // 0x4dfda0
 extern char g_bd6f42;    // 0xbd6f42
 // 0x4e0060
 void Func_4e0060() {
     Func_5cac20();
-    Func_40a130(1);
+    ClearModelFlag4(1);
     if (g_bd6f42)
         Func_4dfda0();
 }
@@ -522,7 +522,7 @@ CUnk_4d9422* Func_4e0560(CUnk_4d9422* p0) { p0->field_0 = 0; return p0; }
 
 // the clump's first association with any of the flags (+0x2e)
 // 0x4e09a0
-void* Func_4e09a0(void* clump, int flags) {
+void* FirstAssocWithFlag(void* clump, int flags) {
     for (char* l = **(char***)((char*)clump + g_bd6f4c_4db); l; l = *(char**)l) {
         if (*(unsigned short*)(l + 0x2a) & flags)
             return l - 4;
@@ -531,7 +531,7 @@ void* Func_4e09a0(void* clump, int flags) {
 }
 
 // 0x4e09e0
-int Func_4e09e0(CUnk_4d9422* p0) {
+int GetNextAnim(CUnk_4d9422* p0) {
     if (p0->field_4) {
         return p0->field_4 + -4;
     }
@@ -540,7 +540,7 @@ int Func_4e09e0(CUnk_4d9422* p0) {
 
 // The next association with any of the requested flags.
 // 0x4e0a00
-void* Func_4e0a00(void* assoc, int flags) {
+void* NextAssocWithFlag(void* assoc, int flags) {
     for (char* link = *reinterpret_cast<char**>(static_cast<char*>(assoc) + 4); link; link = *reinterpret_cast<char**>(link)) {
         char* next = link - 4;
         if (*reinterpret_cast<unsigned short*>(link + 0x2a) & flags)
@@ -628,28 +628,28 @@ struct CAEStreamBank_4e1 { // 0xbd6f60 (the stream channel object, as unit_4e4c3
     void Func_4e33c0();                                      // 0x4e33c0
     void Func_4e2cf0(short bank, unsigned short i);          // 0x4e2cf0
 };
-extern CAEStreamBank_4e1 gStreamBank_4e1; // 0xbd6f60
-extern char g_c0fd3a_4e1;   // 0xc0fd3a
-extern char g_c0fd39_4e1;   // 0xc0fd39
-extern char g_c33a1d_4e1;   // 0xc33a1d
-extern int  gTimeMs_4e1;    // 0xc0fd74
-int Func_4e4240_4e1(int lo, int hi); // 0x4e4240
+extern CAEStreamBank_4e1 gAudioHardware; // 0xbd6f60
+extern char g_c0fd3a;   // 0xc0fd3a
+extern char g_c0fd39;   // 0xc0fd39
+extern char g_c33a1d;   // 0xc33a1d
+extern int  gTimeMs;    // 0xc0fd74
+int RandomTrackIndex(int lo, int hi); // 0x4e4240
 
 // the track starts sounding: the channel at full speed, its volume, flags 0x21
 // 0x4e0f80
 void CRecord_4e0e80::Start_4e0f80() {
-    gStreamBank_4e1.Func_4e39c0();
-    gStreamBank_4e1.Func_4e2c50(field_4, 0, field_18, 0);
-    gStreamBank_4e1.Func_4e3a60(field_4, 0, 0x21);
-    gStreamBank_4e1.Func_4e33b0();
+    gAudioHardware.Func_4e39c0();
+    gAudioHardware.Func_4e2c50(field_4, 0, field_18, 0);
+    gAudioHardware.Func_4e3a60(field_4, 0, 0x21);
+    gAudioHardware.Func_4e33b0();
 }
 
 // the speed (0 while paused / in the menu)
 // 0x4e0fd0
 void CRecord_4e0e80::SetSpeed_4e0fd0() {
-    float v = (!g_c0fd3a_4e1 && !g_c0fd39_4e1 && !g_c33a1d_4e1) ? field_1c : 0.0f;
-    gStreamBank_4e1.Func_4e2d70(field_4, 0, v);
-    gStreamBank_4e1.Func_4e2d70(field_4, 0, v);
+    float v = (!g_c0fd3a && !g_c0fd39 && !g_c33a1d) ? field_1c : 0.0f;
+    gAudioHardware.Func_4e2d70(field_4, 0, v);
+    gAudioHardware.Func_4e2d70(field_4, 0, v);
 }
 
 struct CAudioEngine_4e1 { // 0x93c998
@@ -657,32 +657,32 @@ struct CAudioEngine_4e1 { // 0x93c998
     void Func_512f80(int ev, float a, float b);  // 0x512f80
     void Func_5140c0(unsigned char station, int a); // 0x5140c0
 };
-extern CAudioEngine_4e1 gAudioEngine_4e1; // 0x93c998
-bool Func_513150_4e1();     // 0x513150 (radio playing)
-char Func_5131c0_4e1();     // 0x5131c0 (current station)
+extern CAudioEngine_4e1 gAudio; // 0x93c998
+bool Func_513150();     // 0x513150 (radio playing)
+char Func_5131c0();     // 0x5131c0 (current station)
 bool Func_5131d0_4e1();     // 0x5131d0
-bool Func_5132f0_4e1();     // 0x5132f0
-bool Func_7608e0_4e1();     // 0x7608e0
-bool Func_7608d0_4e1();     // 0x7608d0
-bool Func_4449a0_4e1();     // 0x4449a0
-char Func_56f630_4e1();     // 0x56f630
-float Func_4e2220_4e1(float x);              // 0x4e2220
-void Func_4e2400_4e1(CVector* out, CVector* p); // 0x4e2400
-extern float g_d0d044_4e1;  // 0xd0d044
-extern float g_d0d07c_4e1;  // 0xd0d07c
-extern int   g_bffbe4_4e1;  // 0xbffbe4
-extern int   g_bfb100_4e1;  // 0xbfb100 active audio boxes
-extern int   g_bfb0d4_4e1;  // 0xbfb0d4 the current box
-extern char  gAudioBoxes_bfbfe8[];   // 0xbfbfe8 (0x1c each: short id, position +4)
-extern int   g_bfb0fc_4e1;  // 0xbfb0fc active audio spheres
-extern int   g_bfb0ac_4e1;  // 0xbfb0ac the current sphere
-extern char  gAudioSpheres_bfb118[]; // 0xbfb118 (0x18 each: short id)
-extern float* gCamMatrix_4e1;        // 0xbfc45c
-extern CVector gCamPos_4e1;          // 0xbfc44c
-extern float g_bfc52c_4e1;  // 0xbfc52c
-extern float g_bfc530_4e1;  // 0xbfc530
+bool Func_5132f0();     // 0x5132f0
+bool Func_7608e0();     // 0x7608e0
+bool WheelEffectsInterior();     // 0x7608d0
+bool IsPlayerInSpecialArea();     // 0x4449a0
+char Func_56f630();     // 0x56f630
+float Func_4e2220(float x);              // 0x4e2220
+void Func_4e2400(CVector* out, CVector* p); // 0x4e2400
+extern float g_d0d044;  // 0xd0d044
+extern float g_d0d07c;  // 0xd0d07c
+extern int   gCurrArea;  // 0xbffbe4
+extern int   g_bfb100;  // 0xbfb100 active audio boxes
+extern int   g_bfb0d4;  // 0xbfb0d4 the current box
+extern char  gZoneInfoA[];   // 0xbfbfe8 (0x1c each: short id, position +4)
+extern int   g_bfb0fc;  // 0xbfb0fc active audio spheres
+extern int   g_bfb0ac;  // 0xbfb0ac the current sphere
+extern char  gZoneInfoB[]; // 0xbfb118 (0x18 each: short id)
+extern float* gCamMatrix;        // 0xbfc45c
+extern CVector gCamPos;          // 0xbfc44c
+extern float g_bfc52c;  // 0xbfc52c
+extern float gWavyWaterLevel;  // 0xbfc530
 
-static inline float CamZ_4e1() { return gCamMatrix_4e1 ? gCamMatrix_4e1[14] : gCamPos_4e1.z; }
+static inline float CamZ_4e1() { return gCamMatrix ? gCamMatrix[14] : gCamPos.z; }
 
 // picks the track (script, ambient level, audio zone, or the sea / altitude one 0xae) and fades
 // its volume / speed; a zone may want a radio station instead
@@ -700,22 +700,22 @@ void CRecord_4e0e80::ChooseTrack_4e1040() {
         field_2 = 1;
         field_0 = 1;
         track = field_c;
-    } else if (g_d0d044_4e1 > 0.0f) {
-        if (!g_bffbe4_4e1 && !Func_7608e0_4e1() && !Func_7608d0_4e1()) {
+    } else if (g_d0d044 > 0.0f) {
+        if (!gCurrArea && !Func_7608e0() && !WheelEffectsInterior()) {
             track = 0xa7;
-            vol = (float)(log10(g_d0d044_4e1) * 20.0 - 6.0);
+            vol = (float)(log10(g_d0d044) * 20.0 - 6.0);
         }
         level = true;
     }
     if (track == -1) {
         short id;
         CVector zpos, d;
-        if (g_bfb100_4e1 > 0) {
-            char* b = gAudioBoxes_bfbfe8 + g_bfb0d4_4e1 * 0x1c;
+        if (g_bfb100 > 0) {
+            char* b = gZoneInfoA + g_bfb0d4 * 0x1c;
             zpos = *(CVector*)(b + 4);
             id = *(short*)b;
-        } else if (g_bfb0fc_4e1 > 0) {
-            id = *(short*)(gAudioSpheres_bfb118 + g_bfb0ac_4e1 * 0x18);
+        } else if (g_bfb0fc > 0) {
+            id = *(short*)(gZoneInfoB + g_bfb0ac * 0x18);
         } else
             goto chosen;
         if (id >= 0) {
@@ -733,8 +733,8 @@ void CRecord_4e0e80::ChooseTrack_4e1040() {
             case 10:
             case 13:
                 track = id == 5 ? 0x8c : id == 10 ? 0x8b : 0x9d;
-                Func_4e2400_4e1(&d, &zpos);
-                vol = (float)(Func_4e2220_4e1((float)(d.Magnitude() / 5.0)) - 6.0);
+                Func_4e2400(&d, &zpos);
+                vol = (float)(Func_4e2220((float)(d.Magnitude() / 5.0)) - 6.0);
                 if (id == 13)
                     field_0 = 1;
                 break;
@@ -751,7 +751,7 @@ void CRecord_4e0e80::ChooseTrack_4e1040() {
             case 0x1a: track = 0x9a; break;
             case 0x1c:
             case 0x1d: track = 0x93; break;
-            case 0x1e: field_3 = Func_56f630_4e1(); break;
+            case 0x1e: field_3 = Func_56f630(); break;
             case 0x22: track = 0xa2; break;
             case 0x24: track = 0x9b; break;
             case 0x25: track = 0x90; field_2 = 1; break;
@@ -773,25 +773,25 @@ void CRecord_4e0e80::ChooseTrack_4e1040() {
     }
 chosen:
     if (field_3 >= 0) {
-        if (!Func_513150_4e1()) {
-            gAudioEngine_4e1.Func_5140c0(field_3, 2);
+        if (!Func_513150()) {
+            gAudio.Func_5140c0(field_3, 2);
             return;
         }
-        if (Func_5131c0_4e1() == field_3)
+        if (Func_5131c0() == field_3)
             return;
-        gAudioEngine_4e1.Func_5130f0(0, 0);
+        gAudio.Func_5130f0(0, 0);
         return;
     }
-    bool radio = Func_513150_4e1();
+    bool radio = Func_513150();
     if (oldStation >= 0) {
         if (radio)
-            gAudioEngine_4e1.Func_5130f0(0, 0);
+            gAudio.Func_5130f0(0, 0);
         return;
     }
     if (radio) {
         if (field_0) {
-            gAudioEngine_4e1.Func_5130f0(0, 1);
-            gAudioEngine_4e1.Func_512f80(0x23, 0.0f, 1.0f);
+            gAudio.Func_5130f0(0, 1);
+            gAudio.Func_512f80(0x23, 0.0f, 1.0f);
         }
         field_1 = field_0;
         return;
@@ -826,13 +826,13 @@ chosen:
             Reset();
         return;
     }
-    if (g_d0d07c_4e1 < 0.5f) {
-        float dz = CamZ_4e1() - g_bfc530_4e1;
-        float dist = (float)(sqrtf(dz * dz + g_bfc52c_4e1 * g_bfc52c_4e1) / 1.75);
-        vol = (float)(Func_4e2220_4e1(dist) - 12.0);
+    if (g_d0d07c < 0.5f) {
+        float dz = CamZ_4e1() - gWavyWaterLevel;
+        float dist = (float)(sqrtf(dz * dz + g_bfc52c * g_bfc52c) / 1.75);
+        vol = (float)(Func_4e2220(dist) - 12.0);
         speed = 1.0f;
         if (vol <= -34.0f) {
-            if (!Func_4449a0_4e1() || g_bffbe4_4e1) {
+            if (!IsPlayerInSpecialArea() || gCurrArea) {
                 if (field_8 == 8)
                     return;
                 if (field_20 == 0xae) {
@@ -849,7 +849,7 @@ chosen:
                 }
                 Reset();
                 if (field_1 || Func_5131d0_4e1())
-                    gAudioEngine_4e1.Func_5140c0(Func_5131c0_4e1(), 0);
+                    gAudio.Func_5140c0(Func_5131c0(), 0);
                 field_1c = 1.0f;
                 return;
             }
@@ -879,7 +879,7 @@ chosen:
         field_20 = 0xae;
         field_8 = 0;
         field_18 = -34.0f;
-        field_1c = g_d0d07c_4e1 < 0.5f ? 1.0f : 0.0625f;
+        field_1c = g_d0d07c < 0.5f ? 1.0f : 0.0625f;
     } else if (field_20 == 0xae) {
         if (field_18 < vol) {
             float f = (float)(field_18 + 1.0);
@@ -905,7 +905,7 @@ chosen:
 // stream state with the channel's state (-2 ready, -6 stopped, -7 failed)
 // 0x4e1900
 void CRecord_4e0e80::Service_4e1900(int streamState) {
-    if (!Func_5132f0_4e1() && !g_c0fd3a_4e1 && !g_c0fd39_4e1 && !g_c33a1d_4e1)
+    if (!Func_5132f0() && !g_c0fd3a && !g_c0fd39 && !g_c33a1d)
         ChooseTrack_4e1040();
     switch (field_8) {
     case 0: {
@@ -913,15 +913,15 @@ void CRecord_4e0e80::Service_4e1900(int streamState) {
         if (field_2)
             at = 0;
         else if (field_10 < 0)
-            at = Func_4e4240_4e1(0, 600000);
+            at = RandomTrackIndex(0, 600000);
         else {
             at = field_10;
             if (field_14)
-                at += gTimeMs_4e1 - field_14;
+                at += gTimeMs - field_14;
             if (at <= field_10 + 7000)
                 at = field_10 + 7000;
         }
-        gStreamBank_4e1.Func_4e3380(field_20, -1, at, field_28, 0, 0);
+        gAudioHardware.Func_4e3380(field_20, -1, at, field_28, 0, 0);
         field_8 = 1;
         return;
     }
@@ -935,7 +935,7 @@ void CRecord_4e0e80::Service_4e1900(int streamState) {
         return;
     case 3:
         SetSpeed_4e0fd0();
-        gStreamBank_4e1.Func_4e2c50(field_4, 0, field_18, 0);
+        gAudioHardware.Func_4e2c50(field_4, 0, field_18, 0);
         return;
     case 4:
         if (field_20 == field_c) {
@@ -943,16 +943,16 @@ void CRecord_4e0e80::Service_4e1900(int streamState) {
             field_14 = 0;
         } else {
             field_10 = streamState;
-            field_14 = gTimeMs_4e1;
+            field_14 = gTimeMs;
         }
         field_18 = -100.0f;
         // fall through
     case 6:
-        gStreamBank_4e1.Func_4e33c0();
+        gAudioHardware.Func_4e33c0();
         field_8 = 7;
         return;
     case 5:
-        gStreamBank_4e1.Func_4e2cf0(field_4, 0);
+        gAudioHardware.Func_4e2cf0(field_4, 0);
         field_8 = 6;
         return;
     case 7:
@@ -961,7 +961,7 @@ void CRecord_4e0e80::Service_4e1900(int streamState) {
             return;
         }
         if (streamState == -7 || streamState == -2)
-            gStreamBank_4e1.Func_4e33c0();
+            gAudioHardware.Func_4e33c0();
         break;
     }
 }
@@ -1002,17 +1002,17 @@ struct CAnimHier_4de {
     float totalTime;
     int field_14;
 };
-extern CAnimHier_4de gAnimations_bc6130[];  // 0xbc6130
-extern int gNumAnimations_bc6124;           // 0xbc6124
-unsigned HashKeyUpper_4de(const char* s);   // 0x54d090
-void* RwMalloc_4de(int size, int hint);     // 0x778660
-void  RwFree_4de(void* p);                  // 0x778680
-int   RwStreamRead_4de(void* s, void* buf, int n); // 0x8211e0
+extern CAnimHier_4de gAnimations[];  // 0xbc6130
+extern int gNumAnimations;           // 0xbc6124
+unsigned HashKeyUpper(const char* s);   // 0x54d090
+void* RwMalloc(int size, int hint);     // 0x778660
+void  RwFree(void* p);                  // 0x778680
+int   RwStreamRead(void* s, void* buf, int n); // 0x8211e0
 
 // 0x4d9630
-void CAnimHier_4de::SetName(const char* n) { hash = HashKeyUpper_4de(n); }
+void CAnimHier_4de::SetName(const char* n) { hash = HashKeyUpper(n); }
 // 0x4db2a0
-void CAnimSeq_4de::SetName(const char* n) { hash = HashKeyUpper_4de(n); }
+void CAnimSeq_4de::SetName(const char* n) { hash = HashKeyUpper(n); }
 // frame storage: given data (from the file block) or allocated
 // 0x4db330
 void CAnimSeq_4de::SetNumFrames(int n, bool trans, bool compressed, void* data) {
@@ -1025,7 +1025,7 @@ void CAnimSeq_4de::SetNumFrames(int n, bool trans, bool compressed, void* data) 
         size = compressed ? n << 4 : n << 5;
     }
     if (!data)
-        data = RwMalloc_4de(size, 0);
+        data = RwMalloc(size, 0);
     frames = (char*)data;
     numFrames = (short)n;
     if (compressed)
@@ -1076,7 +1076,7 @@ void CAnimHier_4de::CalcTotalTime() {
 // 0x4db280
 void CAnimSeq_4de::FreeFrames() {
     if (!(flags & 8) && frames)
-        RwFree_4de(frames);
+        RwFree(frames);
 }
 static CAnimSeq_4de* NewSeqs_4de(int n) {
     int* p = (int*)operator new(n * 0xc + 4);
@@ -1093,54 +1093,54 @@ static CAnimSeq_4de* NewSeqs_4de(int n) {
     return s;
 }
 static void ReadChunk_4de(void* st, char* hdr, unsigned* size) {
-    RwStreamRead_4de(st, hdr, 8);
+    RwStreamRead(st, hdr, 8);
     *size = *(unsigned*)(hdr + 4);
     if (*size & 3)
         *size += 4 - (*size & 3);
 }
 static CAnimBlock_4dd* GetBlock_4de(const char* name, int count) {
-    CAnimBlock_4dd* b = FindAnimBlock_4dda70(name);
+    CAnimBlock_4dd* b = FindAnimBlock(name);
     if (!b) {
-        b = &gAnimBlocks_bd4b90[g_bc6128_4dd++];
+        b = &gAnimBlocks_bd4b90[g_bc6128++];
         strncpy(b->name, name, 0x10);
         *(int*)((char*)b + 0x18) = count;
-        *(int*)((char*)b + 0x14) = gNumAnimations_bc6124;
+        *(int*)((char*)b + 0x14) = gNumAnimations;
         *(int*)((char*)b + 0x1c) = FindAnimGroup_4ddaf0(b->name);
     } else if (!*(int*)((char*)b + 0x18)) {
         *(int*)((char*)b + 0x18) = count;
-        *(int*)((char*)b + 0x14) = gNumAnimations_bc6124;
+        *(int*)((char*)b + 0x14) = gNumAnimations;
     }
     return b;
 }
 // an IFP file (ANP2 / ANP3, or the old ANPK chunks) into its anim block; uncompressed names (0x20
 // apart, empty-terminated) stay uncompressed when compress is set
 // 0x4dea80
-void LoadAnimFile_4dea80(void* st, bool compress, const char* uncompressed) {
+void LoadAnimFile(void* st, bool compress, const char* uncompressed) {
     char hdr[8];
-    RwStreamRead_4de(st, hdr, 8);
+    RwStreamRead(st, hdr, 8);
     int next;
     if (!strncmp(hdr, "ANP2", 4) || !strncmp(hdr, "ANP3", 4)) {
         bool v3 = !strncmp(hdr, "ANP3", 4);
         char name[0x18];
         int count;
-        RwStreamRead_4de(st, name, 0x18);
-        RwStreamRead_4de(st, &count, 4);
+        RwStreamRead(st, name, 0x18);
+        RwStreamRead(st, &count, 4);
         CAnimBlock_4dd* b = GetBlock_4de(name, count);
         next = *(int*)((char*)b + 0x14);
         *((char*)b + 0x10) = 1;
         int blockIdx = (int)(b - gAnimBlocks_bd4b90);
         for (int a = 0; a < count; a++) {
-            CAnimHier_4de* h = &gAnimations_bc6130[next++];
+            CAnimHier_4de* h = &gAnimations[next++];
             char* data = 0;
             int nseq;
-            RwStreamRead_4de(st, name, 0x18);
-            RwStreamRead_4de(st, &nseq, 4);
+            RwStreamRead(st, name, 0x18);
+            RwStreamRead(st, &nseq, 4);
             if (v3) {
                 int size, comp;
-                RwStreamRead_4de(st, &size, 4);
-                RwStreamRead_4de(st, &comp, 4);
+                RwStreamRead(st, &size, 4);
+                RwStreamRead(st, &comp, 4);
                 h->compressed = comp & 1;
-                data = (char*)RwMalloc_4de(size, 0);
+                data = (char*)RwMalloc(size, 0);
             }
             h->SetName(name);
             h->block = blockIdx;
@@ -1150,10 +1150,10 @@ void LoadAnimFile_4dea80(void* st, bool compress, const char* uncompressed) {
             bool first = true;
             for (int i = 0; i < nseq; i++) {
                 int type, nf, tag;
-                RwStreamRead_4de(st, name, 0x18);
-                RwStreamRead_4de(st, &type, 4);
-                RwStreamRead_4de(st, &nf, 4);
-                RwStreamRead_4de(st, &tag, 4);
+                RwStreamRead(st, name, 0x18);
+                RwStreamRead(st, &type, 4);
+                RwStreamRead(st, &nf, 4);
+                RwStreamRead(st, &tag, 4);
                 CAnimSeq_4de* s = &h->seqs[i];
                 s->SetName(name);
                 s->SetBoneTag(tag);
@@ -1169,7 +1169,7 @@ void LoadAnimFile_4dea80(void* st, bool compress, const char* uncompressed) {
                 case 4: s->SetNumFrames(nf, true, true, data); size = nf << 4; break;
                 }
                 if (size)
-                    RwStreamRead_4de(st, s->frames, size);
+                    RwStreamRead(st, s->frames, size);
                 if (v3) {
                     data += size;
                     s->flags |= 8;
@@ -1184,7 +1184,7 @@ void LoadAnimFile_4dea80(void* st, bool compress, const char* uncompressed) {
         unsigned size;
         char buf[0x1d0];
         ReadChunk_4de(st, hdr, &size); // INFO
-        RwStreamRead_4de(st, buf, size);
+        RwStreamRead(st, buf, size);
         CAnimBlock_4dd* b = GetBlock_4de(buf + 4, *(int*)buf);
         next = *(int*)((char*)b + 0x14);
         *((char*)b + 0x10) = 1;
@@ -1192,14 +1192,14 @@ void LoadAnimFile_4dea80(void* st, bool compress, const char* uncompressed) {
         int count = *(int*)((char*)b + 0x18);
         for (int a = 0; a < count; a++) {
             ReadChunk_4de(st, hdr, &size); // NAME
-            RwStreamRead_4de(st, buf, size);
-            CAnimHier_4de* h = &gAnimations_bc6130[next++];
+            RwStreamRead(st, buf, size);
+            CAnimHier_4de* h = &gAnimations[next++];
             h->SetName(buf);
             h->block = blockIdx;
             bool comp = compress;
             if (uncompressed)
                 for (int k = 0; uncompressed[k * 0x20]; k++)
-                    if (HashKeyUpper_4de(uncompressed + k * 0x20) == h->hash)
+                    if (HashKeyUpper(uncompressed + k * 0x20) == h->hash)
                         comp = false;
             h->compressed = comp;
             h->field_b = 0;
@@ -1207,14 +1207,14 @@ void LoadAnimFile_4dea80(void* st, bool compress, const char* uncompressed) {
             unsigned dsize;
             ReadChunk_4de(st, dgan, &dsize); // DGAN
             ReadChunk_4de(st, hdr, &size);   // INFO
-            RwStreamRead_4de(st, buf, size);
+            RwStreamRead(st, buf, size);
             int nseq = *(int*)buf;
             h->numSeqs = (short)nseq;
             h->seqs = NewSeqs_4de(nseq);
             for (int i = 0; i < nseq; i++) {
                 ReadChunk_4de(st, hdr, &size); // CPAN
                 ReadChunk_4de(st, hdr, &size); // ANIM
-                RwStreamRead_4de(st, buf, size);
+                RwStreamRead(st, buf, size);
                 CAnimSeq_4de* s = &h->seqs[i];
                 s->SetName(buf);
                 if (size == 0x2c)
@@ -1223,7 +1223,7 @@ void LoadAnimFile_4dea80(void* st, bool compress, const char* uncompressed) {
                 if (!nf)
                     continue;
                 bool scale = false, trans = false;
-                RwStreamRead_4de(st, hdr, 8);
+                RwStreamRead(st, hdr, 8);
                 if (!strncmp(hdr, "KRTS", 4)) {
                     scale = true;
                     s->SetNumFrames(nf, true, comp, 0);
@@ -1237,15 +1237,15 @@ void LoadAnimFile_4dea80(void* st, bool compress, const char* uncompressed) {
                     float v[11];
                     float q[4], t[3] = {0, 0, 0}, time;
                     if (scale) {
-                        RwStreamRead_4de(st, v, 0x2c);
+                        RwStreamRead(st, v, 0x2c);
                         t[0] = v[4]; t[1] = v[5]; t[2] = v[6];
                         time = v[10];
                     } else if (trans) {
-                        RwStreamRead_4de(st, v, 0x20);
+                        RwStreamRead(st, v, 0x20);
                         t[0] = v[4]; t[1] = v[5]; t[2] = v[6];
                         time = v[7];
                     } else {
-                        RwStreamRead_4de(st, v, 0x14);
+                        RwStreamRead(st, v, 0x14);
                         time = v[4];
                     }
                     q[0] = -v[0]; q[1] = -v[1]; q[2] = -v[2]; q[3] = v[3];
@@ -1273,8 +1273,8 @@ void LoadAnimFile_4dea80(void* st, bool compress, const char* uncompressed) {
             }
         }
     }
-    if (gNumAnimations_bc6124 < next)
-        gNumAnimations_bc6124 = next;
+    if (gNumAnimations < next)
+        gNumAnimations = next;
 }
 
 // ---- clump anim data (exe bring-up), see unit_4d8050.cpp for the layout
@@ -1292,11 +1292,11 @@ struct CClumpAnimData_4e0 {
 extern int gPluginAnim_4e0;          // 0xbd6f4c
 extern CAnimFrame_4e0* gFoundFrame_bd6f50; // 0xbd6f50
 void* RwMallocAlign_4e0(int size, int align, int hint); // 0x778710
-void  RwFreeAlign_4e0(void* p);                         // 0x778740
+void  RwFreeAlign(void* p);                         // 0x778740
 // 0x4d9490
 void CClumpAnimData_4e0::SetNumFrames(int n) {
     if (frames)
-        RwFreeAlign_4e0(frames);
+        RwFreeAlign(frames);
     frames = (CAnimFrame_4e0*)RwMallocAlign_4e0(((n * 0x18 - 1u >> 6) + 1) * 0x40, 0x40, 0);
     numFrames = n;
 }
@@ -1374,8 +1374,8 @@ const char* GetBoneName_4df7a0(int id) {
 // the anim of a block by name
 // 0x4de4f0
 CAnimHier_4de* GetAnimationInBlock_4de4f0(const char* name, CAnimBlock_4dd* b) {
-    unsigned h = HashKeyUpper_4de(name);
-    CAnimHier_4de* a = &gAnimations_bc6130[*(int*)((char*)b + 0x14)];
+    unsigned h = HashKeyUpper(name);
+    CAnimHier_4de* a = &gAnimations[*(int*)((char*)b + 0x14)];
     for (int i = 0; i < *(int*)((char*)b + 0x18); i++, a++)
         if (a->hash == h)
             return a;
@@ -1392,12 +1392,12 @@ const char* GetFrameNodeName_4e0(void* frame);  // 0x763c00
 // 0x4e0440
 void FindByBoneNameCB_4e0440(CAnimFrame_4e0* f, void* key) {
     const char* n = GetBoneName_4df7a0(f->nodeId);
-    if (n && HashKeyUpper_4de(n) == (unsigned)key)
+    if (n && HashKeyUpper(n) == (unsigned)key)
         gFoundFrame_bd6f50 = f;
 }
 // 0x4e0470
 void FindByFrameNameCB_4e0470(CAnimFrame_4e0* f, void* key) {
-    if (HashKeyUpper_4de(GetFrameNodeName_4e0(f->frame)) == (unsigned)key)
+    if (HashKeyUpper(GetFrameNodeName_4e0(f->frame)) == (unsigned)key)
         gFoundFrame_bd6f50 = f;
 }
 // 0x4e04a0
@@ -1406,19 +1406,19 @@ void FindByBoneIdCB_4e04a0(CAnimFrame_4e0* f, void* id) {
         gFoundFrame_bd6f50 = f;
 }
 // 0x4e04c0
-CAnimFrame_4e0* FindFrameFromBoneId_4e04c0(char* clump, int bone) {
+CAnimFrame_4e0* FindFrameFromBoneId(char* clump, int bone) {
     gFoundFrame_bd6f50 = 0;
     (*(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump))->ForAllFrames(FindByBoneIdCB_4e04a0, (void*)bone);
     return gFoundFrame_bd6f50;
 }
-int   GetFrameNodeId_4e0(void* rwFrame);                 // 0x767110
+int   GetFrameHierarchyId(void* rwFrame);                 // 0x767110
 int   PedNodeToBoneTag_4e0(int node);                    // 0x4dfa10
-int   RpHAnimIDGetIndex_4e0(void* hier, int tag);        // 0x7f99a0
+int   RpHAnimIDGetIndex(void* hier, int tag);        // 0x7f99a0
 void* GetAnimHierarchyFromSkinClump_4e0(void* clump);  // 0x761890
 // ForAllFrames callback: frames[node id of the frame] = f
 // 0x4e04f0
 void StoreFrameByNodeIdCB_4e04f0(CAnimFrame_4e0* f, void* out) {
-    ((CAnimFrame_4e0**)out)[GetFrameNodeId_4e0(f->frame)] = f;
+    ((CAnimFrame_4e0**)out)[GetFrameHierarchyId(f->frame)] = f;
 }
 // skinned clump: out[1..18] = the anim frame of each ped node's bone (the original takes the clump in eax)
 // 0x4e0510
@@ -1426,15 +1426,15 @@ static void StoreSkinnedFrames_4e0510(char* clump, CAnimFrame_4e0** out) {
     CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
     void* h = GetAnimHierarchyFromSkinClump_4e0(clump);
     for (int i = 1; i < 19; i++)
-        out[i] = &d->frames[RpHAnimIDGetIndex_4e0(h, PedNodeToBoneTag_4e0(i))];
+        out[i] = &d->frames[RpHAnimIDGetIndex(h, PedNodeToBoneTag_4e0(i))];
 }
 // 0x4e0560 is the flags-clearing callback (above, harvest)
 void ClearFrameFlagsCB_4e0(CAnimFrame_4e0* f, void*); // 0x4e0560
-void  RwFrameForAllChildren_4e0(void* f, void* (*cb)(void*, void*), void* data); // 0x8255d0
+void  RwFrameForAllChildren(void* f, void* (*cb)(void*, void*), void* data); // 0x8255d0
 // 0x4e0570
 void* CountFramesCB_4e0570(void* frame, void* count) {
     (*(int*)count)++;
-    RwFrameForAllChildren_4e0(frame, CountFramesCB_4e0570, count);
+    RwFrameForAllChildren(frame, CountFramesCB_4e0570, count);
     return frame;
 }
 // 0x4e0590
@@ -1451,16 +1451,16 @@ void* FillFramesCB_4e05c0(void* frame, void* cursor) {
     CAnimFrame_4e0*& c = *(CAnimFrame_4e0**)cursor;
     c->frame = frame;
     c++;
-    RwFrameForAllChildren_4e0(frame, FillFramesCB_4e05c0, cursor);
+    RwFrameForAllChildren(frame, FillFramesCB_4e05c0, cursor);
     return frame;
 }
 void* GetFirstAtomic_4e0(void* clump);                 // 0x761690
 void* RpSkinGeometryGetSkin_4e0(void* geo);            // 0x7fbd60
-int   RpSkinGetNumBones_4e0(void* skin);               // 0x7fbff0
+int   RpSkinGetNumBones(void* skin);               // 0x7fbff0
 void* GetAnimHierarchyFromSkinClump_4e0(void* clump);  // 0x761890
-void  GetSkinBonePositions_4e0(void* clump, float* out); // 0x7621d0
+void  GetSkinBonePositions(void* clump, float* out); // 0x7621d0
 // 0x4e0be0
-CAnimFrame_4e0* FindFrameFromNameKey_4e0be0(char* clump, unsigned key) {
+CAnimFrame_4e0* FindFrameFromNameKey(char* clump, unsigned key) {
     gFoundFrame_bd6f50 = 0;
     CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
     char* a = (char*)GetFirstAtomic_4e0(clump);
@@ -1479,7 +1479,7 @@ static inline bool IsSkinned_4e0(char* clump) {
 }
 // the ped's node frames (out[1..18]) by bone for a skinned clump, else by frame node id
 // 0x4e0c50
-void GetPedNodeFrames_4e0c50(char* clump, CAnimFrame_4e0** out) {
+void GetPedNodeFrames(char* clump, CAnimFrame_4e0** out) {
     CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
     if (IsSkinned_4e0(clump)) {
         StoreSkinnedFrames_4e0510(clump, out);
@@ -1494,12 +1494,12 @@ void InitSkinnedClumpAnim_4e0cb0(char* clump) {
     CreateClumpAnimData_4e0100(clump);
     CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
     char* a = (char*)GetFirstAtomic_4e0(clump);
-    int n = RpSkinGetNumBones_4e0(RpSkinGeometryGetSkin_4e0(*(void**)(a + 0x18)));
+    int n = RpSkinGetNumBones(RpSkinGeometryGetSkin_4e0(*(void**)(a + 0x18)));
     d->SetNumFrames(n);
     char* h = (char*)GetAnimHierarchyFromSkinClump_4e0(clump);
     float pos[64 * 3];
     memset(pos, 0, sizeof pos);
-    GetSkinBonePositions_4e0(clump, pos);
+    GetSkinBonePositions(clump, pos);
     char* interp = *(char**)(h + 0x20);
     for (int i = 0; i < n; i++) {
         CAnimFrame_4e0& f = d->frames[i];
@@ -1520,15 +1520,15 @@ void InitClumpAnim_4e05f0(char* clump) {
     CreateClumpAnimData_4e0100(clump);
     CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
     void* root = *(void**)(clump + 4);
-    RwFrameForAllChildren_4e0(root, CountFramesCB_4e0570, &n);
+    RwFrameForAllChildren(root, CountFramesCB_4e0570, &n);
     d->SetNumFrames(n);
     CAnimFrame_4e0* c = d->frames;
-    RwFrameForAllChildren_4e0(root, FillFramesCB_4e05c0, &c);
+    RwFrameForAllChildren(root, FillFramesCB_4e05c0, &c);
     d->ForAllFrames(InitFrameCB_4e0590, 0);
     d->frames->flags |= 8;
 }
 // 0x4e0da0
-void InitClumpAnimData_4e0da0(char* clump) {
+void InitClumpAnimData(char* clump) {
     char* a = (char*)GetFirstAtomic_4e0(clump);
     if (a && RpSkinGeometryGetSkin_4e0(*(void**)(a + 0x18))) {
         InitSkinnedClumpAnim_4e0cb0(clump);
@@ -1539,7 +1539,7 @@ void InitClumpAnimData_4e0da0(char* clump) {
 // clump association list walks: links at assoc +4, blend amount +0x18, flags +0x2e (0x10 partial)
 // the two non-partial associations with the highest blend (second and its blend optional)
 // 0x4e0820
-char* RpAnimBlendClumpGetMainAssociation_4e0(void* clump, char** second, float* blend) {
+char* RpAnimBlendClumpGetMainAssociation(void* clump, char** second, float* blend) {
     float best = 0.0f, next = 0.0f;
     char* main = 0;
     char* sec = 0;
@@ -1565,7 +1565,7 @@ char* RpAnimBlendClumpGetMainAssociation_4e0(void* clump, char** second, float* 
 }
 // the partial association with the highest blend
 // 0x4e08b0
-char* RpAnimBlendClumpGetMainPartialAssociation_4e0(void* clump) {
+char* RpAnimBlendClumpGetMainPartialAssociation(void* clump) {
     float best = 0.0f;
     char* main = 0;
     for (char* l = **(char***)(gPluginAnim_4e0 + (char*)clump); l; l = *(char**)l)
@@ -1577,7 +1577,7 @@ char* RpAnimBlendClumpGetMainPartialAssociation_4e0(void* clump) {
 }
 // deletes the clump's associations and gives it the list headed by assoc (its link at +4)
 // 0x4e0e10
-void RpAnimBlendClumpGiveAssociations_4e0(void* clump, void* assoc) {
+void RpAnimBlendClumpGiveAssociations(void* clump, void* assoc) {
     char** head = *(char***)(gPluginAnim_4e0 + (char*)clump);
     for (char* l = *head; l;) {
         char* a = l - 4;
@@ -1604,25 +1604,25 @@ extern int gNumAnimAssocGroups_4dd;               // 0xbc6120
 struct CModelVirt_4dd { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
     virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8();
     virtual void v9(); virtual void v10(); virtual char* CreateInstance(); }; // slot 11 (+0x2c)
-extern CModelVirt_4dd* gModelInfos_4dd[20000];    // 0xb12818
-void  RpClumpForAllAtomics_4dd(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
-void* AtomicRemoveAnimFromSkin_4dd(void* a, void* d); // 0x762330
-void  RpClumpDestroy_4dd(void* c);                // 0x77eb00
+extern CModelVirt_4dd* gModelInfos[20000];    // 0xb12818
+void  RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
+void* AtomicRemoveAnimFromSkin(void* a, void* d); // 0x762330
+void  RpClumpDestroy(void* c);                // 0x77eb00
 struct CAnimDesc_4dd { int animId; int flags; };
 // association groups of every loaded block still without associations, made against a model
 // instance of the group's model (if any)
 // 0x4dde40
-void CreateAnimAssocGroups_4dde40() {
+void CreateAnimAssocGroups() {
     for (int g = 0; g < gNumAnimAssocGroups_4dd; g++) {
         CAnimGroupDesc_4dd& d = gAnimGroups_91a640[g];
-        for (int b = 0; b < g_bc6128_4dd; b++) {
+        for (int b = 0; b < g_bc6128; b++) {
             if (_stricmp(gAnimBlocks_bd4b90[b].name, d.block))
                 continue;
             if (*((char*)&gAnimBlocks_bd4b90[b] + 0x10) && !gAnimAssocGroups_bc612c[g].assocs) {
                 char* clump = 0;
                 if (d.modelType != -1) {
-                    clump = gModelInfos_4dd[d.modelType]->CreateInstance();
-                    InitClumpAnimData_4e0da0(clump);
+                    clump = gModelInfos[d.modelType]->CreateInstance();
+                    InitClumpAnimData(clump);
                 }
                 CAssocGroup_4dd& ag = gAnimAssocGroups_bc612c[g];
                 ag.groupId = g;
@@ -1634,16 +1634,16 @@ void CreateAnimAssocGroups_4dde40() {
                 if (clump) {
                     char* a = (char*)GetFirstAtomic_4e0(clump);
                     if (a && RpSkinGeometryGetSkin_4e0(*(void**)(a + 0x18)))
-                        RpClumpForAllAtomics_4dd(clump, AtomicRemoveAnimFromSkin_4dd, 0);
-                    RpClumpDestroy_4dd(clump);
+                        RpClumpForAllAtomics_77e360(clump, AtomicRemoveAnimFromSkin, 0);
+                    RpClumpDestroy(clump);
                 }
             }
             break;
         }
     }
 }
-void* RwStreamOpen_4df(int type, int access, const void* data); // 0x821700
-void  RwStreamClose_4df(void* s, void* data);                  // 0x821630
+void* RwStreamOpen(int type, int access, const void* data); // 0x821700
+void  RwStreamClose(void* s, void* data);                  // 0x821630
 struct CAssocGroupCtor_4df {
     CAssocGroupCtor_4df();  // 0x4d7f70
     void Destroy();         // 0x4d8330
@@ -1651,13 +1651,13 @@ struct CAssocGroupCtor_4df {
 };
 // ANIM\PED.IFP, then one association group per anim group
 // 0x4df6c0
-void LoadAnimFiles_4df6c0() {
+void LoadAnimFiles() {
     char name[260];
     sprintf(name, "%s", "ANIM\\PED.IFP");
     SetLastError(0);
-    void* s = RwStreamOpen_4df(2, 1, name);
-    LoadAnimFile_4dea80(s, true, 0);
-    RwStreamClose_4df(s, 0);
+    void* s = RwStreamOpen(2, 1, name);
+    LoadAnimFile(s, true, 0);
+    RwStreamClose(s, 0);
     int n = gNumAnimAssocGroups_4dd;
     int* p = (int*)operator new(n * 0x14 + 4);
     CAssocGroup_4dd* g = 0;
@@ -1668,13 +1668,13 @@ void LoadAnimFiles_4df6c0() {
             ((CAssocGroupCtor_4df*)&g[i])->CAssocGroupCtor_4df::CAssocGroupCtor_4df();
     }
     gAnimAssocGroups_bc612c = g;
-    CreateAnimAssocGroups_4dde40();
+    CreateAnimAssocGroups();
 }
 
 // the anim of a block by name hash
 // 0x4ddb30
-CAnimHier_4de* GetAnimationByHash_4ddb30(unsigned hash, CAnimBlock_4dd* b) {
-    CAnimHier_4de* a = &gAnimations_bc6130[*(int*)((char*)b + 0x14)];
+CAnimHier_4de* GetAnimationByHash(unsigned hash, CAnimBlock_4dd* b) {
+    CAnimHier_4de* a = &gAnimations[*(int*)((char*)b + 0x14)];
     for (int i = 0; i < *(int*)((char*)b + 0x18); i++, a++)
         if (a->hash == hash)
             return a;
@@ -1683,7 +1683,7 @@ CAnimHier_4de* GetAnimationByHash_4ddb30(unsigned hash, CAnimBlock_4dd* b) {
 void* RtAnimAnimationCreate_4e0(int type, int numFrames, int flags, float duration); // 0x801650
 // an empty RW animation (2 key frames per node) for the hierarchy
 // 0x4e0290
-void* CreateRtAnimation_4e0290(char* hanim) {
+void* CreateRtAnimation(char* hanim) {
     if (!hanim)
         return 0;
     int n = *(int*)(hanim + 4);
@@ -1709,12 +1709,12 @@ void CClumpAnimData_4e0::Destroy() {
     d[0] = 0;
     d[1] = 0;
     if (frames)
-        RwFreeAlign_4e0(frames);
+        RwFreeAlign(frames);
 }
 struct CAnimAssocDel_4e0 { virtual void DeletingDtor(unsigned flags); };
 // deletes every association playing on the clump (linked at +4 of each)
 // 0x4e0de0
-void RemoveAllAssociations_4e0de0(char* clump) {
+void RemoveAllAssociations(char* clump) {
     int* link = (int*)**(int**)(gPluginAnim_4e0 + clump);
     while (link) {
         int* next = (int*)*link;
@@ -1729,7 +1729,7 @@ void RemoveAllAssociations_4e0de0(char* clump) {
 void* AnimPluginDtor_4e02d0(char* clump, int, int) {
     CClumpAnimData_4e0* d = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + clump);
     if (d) {
-        RemoveAllAssociations_4e0de0(clump);
+        RemoveAllAssociations(clump);
         d->Destroy();
         operator delete(d);
         *(void**)(gPluginAnim_4e0 + clump) = 0;
@@ -1756,7 +1756,7 @@ void CAnimSeq_4de::Uncompress(char* data) {
     char* d = data;
     if (!(flags >> 1 & 1)) {
         if (!d)
-            d = (char*)RwMalloc_4de(numFrames * 0x14, 0);
+            d = (char*)RwMalloc(numFrames * 0x14, 0);
         for (int i = 0; i < numFrames; i++) {
             short* s = (short*)(frames + i * 10);
             float* o = (float*)(d + i * 0x14);
@@ -1768,7 +1768,7 @@ void CAnimSeq_4de::Uncompress(char* data) {
         }
     } else {
         if (!d)
-            d = (char*)RwMalloc_4de(numFrames << 5, 0);
+            d = (char*)RwMalloc(numFrames << 5, 0);
         for (int i = 0; i < numFrames; i++) {
             short* s = (short*)(frames + i * 0x10);
             float* o = (float*)(d + i * 0x20);
@@ -1783,7 +1783,7 @@ void CAnimSeq_4de::Uncompress(char* data) {
         }
     }
     if (!(flags >> 3 & 1))
-        RwFree_4de(frames);
+        RwFree(frames);
     frames = d;
     if (data)
         flags = (flags | 8) & 0xfffb;
@@ -1797,7 +1797,7 @@ void CAnimSeq_4de::Compress(char* data) {
     char* d = data;
     bool t = (flags >> 1 & 1) != 0;
     if (!d)
-        d = (char*)RwMalloc_4de(t ? numFrames << 4 : numFrames * 10, 0);
+        d = (char*)RwMalloc(t ? numFrames << 4 : numFrames * 10, 0);
     for (int i = 0; i < numFrames; i++) {
         float* s = (float*)(frames + i * (t ? 0x20 : 0x14));
         short* o = (short*)(d + i * (t ? 0x10 : 10));
@@ -1809,7 +1809,7 @@ void CAnimSeq_4de::Compress(char* data) {
                 o[5 + k] = (short)(int)(s[5 + k] * 1024.0);
     }
     if (!(flags >> 3 & 1))
-        RwFree_4de(frames);
+        RwFree(frames);
     frames = d;
     if (data)
         flags |= 0xc;
@@ -1827,7 +1827,7 @@ char* CAnimHier_4de::AllocSequenceBlock(bool compressed) {
     int n = 0;
     for (int i = 0; i < numSeqs; i++)
         n += seqs[i].GetDataSize(compressed);
-    return (char*)RwMalloc_4de(n, 0);
+    return (char*)RwMalloc(n, 0);
 }
 // 0x4d9a90
 void CAnimHier_4de::Uncompress() {
@@ -1838,7 +1838,7 @@ void CAnimHier_4de::Uncompress() {
         b += seqs[i].GetDataSize(false);
     }
     if (old)
-        RwFree_4de(old);
+        RwFree(old);
     compressed = 0;
     if (totalTime == 0.0f) {
         for (int i = 0; i < numSeqs; i++)
@@ -1855,7 +1855,7 @@ void CAnimHier_4de::RemoveUncompressedData() {
         b += seqs[i].GetDataSize(true);
     }
     if (old)
-        RwFree_4de(old);
+        RwFree(old);
     compressed = 1;
 }
 // total time from compressed frames; frame times become deltas
@@ -1878,7 +1878,7 @@ struct CAnimLinkList_4de {
     CAnimLink_4de* Insert(CAnimHier_4de** h);
     CAnimLink_4de usedHead, usedTail, freeHead, freeTail;
 };
-extern CAnimLinkList_4de gAnimCache_bd6210; // 0xbd6210
+extern CAnimLinkList_4de gAnimCache; // 0xbd6210
 static void Unlink_4de(CAnimLink_4de* l) {
     l->next->prev = l->prev;
     l->prev->next = l->next;
@@ -1910,27 +1910,27 @@ void UncompressAnimation_4de380(CAnimHier_4de* h) {
     }
     CAnimLink_4de*& link = *(CAnimLink_4de**)&h->field_14;
     if (h->compressed) {
-        CAnimLink_4de* l = gAnimCache_bd6210.freeHead.next;
-        if (l != &gAnimCache_bd6210.freeTail) {
+        CAnimLink_4de* l = gAnimCache.freeHead.next;
+        if (l != &gAnimCache.freeTail) {
             l->data = h;
             Unlink_4de(l);
-            LinkAfter_4de(l, &gAnimCache_bd6210.usedHead);
+            LinkAfter_4de(l, &gAnimCache.usedHead);
             link = l;
             h->Uncompress();
             return;
         }
-        CAnimLink_4de* lru = gAnimCache_bd6210.usedTail.prev;
+        CAnimLink_4de* lru = gAnimCache.usedTail.prev;
         lru->data->RemoveUncompressedData();
         Unlink_4de(lru);
-        LinkAfter_4de(lru, &gAnimCache_bd6210.freeHead);
+        LinkAfter_4de(lru, &gAnimCache.freeHead);
         *(int*)&lru->data->field_14 = 0;
-        link = gAnimCache_bd6210.Insert(&h);
+        link = gAnimCache.Insert(&h);
         h->Uncompress();
         return;
     }
     if (link) {
         Unlink_4de(link);
-        LinkAfter_4de(link, &gAnimCache_bd6210.usedHead);
+        LinkAfter_4de(link, &gAnimCache.usedHead);
     }
 }
 // the hierarchy out of the cache (its link back to the free list)
@@ -1940,7 +1940,7 @@ void RemoveFromUncompressedCache_4de4a0(CAnimHier_4de* h) {
     if (!link)
         return;
     Unlink_4de(link);
-    LinkAfter_4de(link, &gAnimCache_bd6210.freeHead);
+    LinkAfter_4de(link, &gAnimCache.freeHead);
     link = 0;
 }
 
@@ -1963,26 +1963,26 @@ void CUnk_4d9422::Func_4d9db0() {
     field_4 = 0;
     field_8 = 0;
     if (block)
-        RwFree_4de(block);
+        RwFree(block);
 }
 
 // the last anim file's block unloaded: its anims shut down
 // 0x4de060
 void Func_4de060() {
-    g_bc6128_4dd--;
-    char* b = (char*)&gAnimBlocks_bd4b90[g_bc6128_4dd];
-    gNumAnimations_bc6124 = *(int*)(b + 0x14);
-    for (int i = 0; i < *(int*)((char*)&gAnimBlocks_bd4b90[g_bc6128_4dd] + 0x18); i++)
-        ((CUnk_4d9422*)&gAnimations_bc6130[*(int*)((char*)&gAnimBlocks_bd4b90[g_bc6128_4dd] + 0x14) + i])->Func_4d9e50();
-    *((char*)&gAnimBlocks_bd4b90[g_bc6128_4dd] + 0x10) = 0;
+    g_bc6128--;
+    char* b = (char*)&gAnimBlocks_bd4b90[g_bc6128];
+    gNumAnimations = *(int*)(b + 0x14);
+    for (int i = 0; i < *(int*)((char*)&gAnimBlocks_bd4b90[g_bc6128] + 0x18); i++)
+        ((CUnk_4d9422*)&gAnimations[*(int*)((char*)&gAnimBlocks_bd4b90[g_bc6128] + 0x14) + i])->Func_4d9e50();
+    *((char*)&gAnimBlocks_bd4b90[g_bc6128] + 0x10) = 0;
 }
 
 // 0x4de160
-void RemoveAnimBlockRefWithoutDelete_4de160(int i) { (*(short*)((char*)&gAnimBlocks_bd4b90[i] + 0x12))--; }
+void RemoveAnimBlockRef(int i) { (*(short*)((char*)&gAnimBlocks_bd4b90[i] + 0x12))--; }
 
 // static association of an anim of a group
 // 0x4ddbd0
-char* GetAnimAssociation_4ddbd0(int group, int id) { return gAnimAssocGroups_bc612c[group].GetAnimation(id); }
+char* GetAnimAssociation(int group, int id) { return gAnimAssocGroups_bc612c[group].GetAnimation(id); }
 
 // ---- animation blend nodes and associations (exe bring-up; layouts as in unit_4d8050.cpp).
 // Sequence (0xc): flags +4 (1 rotation, 2 translation), frame count +6, frames +8. Frames:
@@ -2034,7 +2034,7 @@ struct CAnimBlendAssoc_4da {
     void Start(float t);                         // 0x4d8d90
     void SyncAnimation(CAnimBlendAssoc_4da* o);  // 0x4d8d40
 };
-extern void* const gVtbl_CAnimBlendAssociation_4da[];   // 0x8a6280
+extern void* const gVtbl_CAnimBlendAssociation[];   // 0x8a6280
 void* RwMallocAlign_4da(int size, int align, int hint); // 0x778710
 void  AddAnimBlockRef_4da(int block);                   // 0x4de140
 static inline float* SeqFrameF(CAnimSeq_4da* s, int i) {
@@ -2070,7 +2070,7 @@ CAnimBlendAssoc_4da* CAnimBlendAssoc_4da::Construct(CStaticAssoc_4da& s) {
     currentTime = 0.0f;
     callback = 0;
     timeStep = 0.0f;
-    vtbl = (void*)gVtbl_CAnimBlendAssociation_4da;
+    vtbl = (void*)gVtbl_CAnimBlendAssociation;
     speed = 1.0f;
     link[0] = link[1] = 0;
     Init(s);
@@ -2805,7 +2805,7 @@ static void ResetKeyFrames_4dbbe0(CAnimBlendNode_4da** list, CAnimFrame_4e0* fra
 void UncompressAnimation_4de380(struct CAnimHier_4de* h); // 0x4de380
 void* GetFirstAtomic_4dd(void* clump);       // 0x761690
 void* RpSkinGeometryGetSkin_4dd(void* geo);  // 0x7fbd60
-void RwFrameUpdateObjects_4dd(void* frame);  // 0x825120
+void RwFrameUpdateObjects(void* frame);  // 0x825120
 void FrameUpdateCB_4dd0a0(CAnimFrame_4e0* f, void* nodes); // 0x4dd0a0 (frames flag 0x40, skinned)
 void FrameUpdateCB_4dd470(CAnimFrame_4e0* f, void* nodes); // 0x4dd470 (frames flag 0x40)
 void FrameUpdateCB_4dd2a0(CAnimFrame_4e0* f, void* nodes); // 0x4dd2a0 (not skinned, below)
@@ -2818,7 +2818,7 @@ static bool IsSkinned_4dd(void* clump) {
 // every frame updated by the callback for its kind (only root motion when off screen) and the
 // times advanced
 // 0x4dd630
-void UpdateClumpAnimations_4dd630(void* clump, float ts, bool onScreen) {
+void UpdateClumpAnim(void* clump, float ts, bool onScreen) {
     CClumpAnimData_4e0* data = *(CClumpAnimData_4e0**)(gPluginAnim_4e0 + (char*)clump);
     gAnimGlobals_bc6118 = (CAnimGlobals_4db*)data;
     void** link = *(void***)data;
@@ -2880,11 +2880,11 @@ void UpdateClumpAnimations_4dd630(void* clump, float ts, bool onScreen) {
         CAnimBlendAssoc_4da* a = (CAnimBlendAssoc_4da*)((char*)link - 4);
         a->UpdateTime(ts, totalLength == 0.0f ? 1.0f : totalBlend / totalLength);
     }
-    RwFrameUpdateObjects_4dd(*(void**)((char*)clump + 4));
+    RwFrameUpdateObjects(*(void**)((char*)clump + 4));
 }
 
 struct CQuatGet_4dd { void Get(float* rwMatrix); }; // 0x5b27a0 (CQuaternion: rotation into the matrix)
-void RwMatrixUpdate_4dd(float* m);                // 0x8260c0
+void RwMatrixUpdate_8260c0(float* m);                // 0x8260c0
 // ---- root-motion variants (0x4dc060, 0x4dc5c0, 0x4dc890; they take the node list in eax in the
 // original, static here) sharing one blending core
 struct CRootSums_4dc {
@@ -3011,7 +3011,7 @@ static void FrameUpdateRootMatrix_4dc5c0(CAnimBlendNode_4da** nodes, CAnimFrame_
         m[13] = s.tr[1] - s.cur[1];
         m[14] = s.tr[2];
     }
-    RwMatrixUpdate_4dd(m);
+    RwMatrixUpdate_8260c0(m);
 }
 
 // the non-skinned root update with all three axes (frames flag 0x10)
@@ -3027,7 +3027,7 @@ static void FrameUpdateRootMatrix3_4dc890(CAnimBlendNode_4da** nodes, CAnimFrame
         for (int i = 0; i < 3; i++)
             m[12 + i] = s.tr[i] - s.cur[i] + frame->pos[i];
     }
-    RwMatrixUpdate_4dd(m);
+    RwMatrixUpdate_8260c0(m);
 }
 
 // the frame update callback for non-skinned clumps: the blended rotation into the frame's matrix
@@ -3088,7 +3088,7 @@ void FrameUpdateCB_4dd2a0(CAnimFrame_4e0* frame, void* list) {
         m[13] += frame->pos[1] * r;
         m[14] += r * frame->pos[2];
     }
-    RwMatrixUpdate_4dd(m);
+    RwMatrixUpdate_8260c0(m);
 }
 
 // the non-skinned root update on all three axes for compressed sequences (as 0x4dc890)
@@ -3104,7 +3104,7 @@ static void FrameUpdateRootMatrixCompressed_4dcb70(CAnimBlendNode_4da** nodes, C
         for (int i = 0; i < 3; i++)
             m[12 + i] = s.tr[i] - s.cur[i] + frame->pos[i];
     }
-    RwMatrixUpdate_4dd(m);
+    RwMatrixUpdate_8260c0(m);
 }
 
 // 0x4dd2a0 for compressed sequences (root-motion frames: 0x4dcb70)
@@ -3147,7 +3147,7 @@ void FrameUpdateCompressedCB_4dd470(CAnimFrame_4e0* frame, void* list) {
         m[13] = frame->pos[1] * r + tr[1];
         m[14] = r * frame->pos[2] + tr[2];
     }
-    RwMatrixUpdate_4dd(m);
+    RwMatrixUpdate_8260c0(m);
 }
 
 struct CAssocGroupA_4dd {
@@ -3254,7 +3254,7 @@ CAnimBlendAssoc_4da* BlendAnimation_4de620(char* clump, CAnimHier_4de* hier, int
 // a new association of the group's anim on the clump: a movement anim syncs to the clump's running
 // one, else it starts at 0; linked at the head of the clump's list
 // 0x4ddc10
-CAnimBlendAssoc_4da* AddAnimation_4ddc10(char* clump, int group, int id) {
+CAnimBlendAssoc_4da* AddAnim(char* clump, int group, int id) {
     CAnimBlendAssoc_4da* a = gAnimAssocGroupsA_bc612c[group].CopyAnimation(id);
     void** list = *(void***)(gPluginAnimA_4dd + clump);
     CAnimBlendAssoc_4da* sync = 0;
@@ -3315,7 +3315,7 @@ bool Func_4e0670(void* clump) {
 
 // the clump's association with the anim id (0 if none)
 // 0x4e07c0
-CAnimBlendAssoc_4da* RpAnimBlendClumpGetAssociation_4e07c0(char* clump, int id) {
+CAnimBlendAssoc_4da* GetAssociation(char* clump, int id) {
     for (void** l = (void**)**(void***)(gPluginAnimA_4dd + clump); l; l = (void**)*l)
         if (((CAnimBlendAssoc_4da*)((char*)l - 4))->animId == id)
             return (CAnimBlendAssoc_4da*)((char*)l - 4);
@@ -3323,7 +3323,7 @@ CAnimBlendAssoc_4da* RpAnimBlendClumpGetAssociation_4e07c0(char* clump, int id) 
 }
 
 // 0x4e07f0
-CAnimBlendAssoc_4da* GetAssoc_4e07f0(char* clump, int, CAnimHier_4da* hier) {
+CAnimBlendAssoc_4da* GetAssoc(char* clump, int, CAnimHier_4da* hier) {
     for (void** link = (void**)**(void***)(gPluginAnimA_4dd + clump); link; link = (void**)*link)
         if (link[4] == hier)
             return (CAnimBlendAssoc_4da*)((char*)link - 4);
@@ -3359,7 +3359,7 @@ CAnimBlendAssoc_4da* AddAnimationAndSync_4ddca0(char* clump, CAnimBlendAssoc_4da
 // (delta -blend*delta, at most -0.05; -1 when already out); an existing one blends back in.
 // behavioural
 // 0x4de870
-CAnimBlendAssoc_4da* BlendAnimation_4de870(char* clump, int group, int id, float delta) {
+CAnimBlendAssoc_4da* BlendAnimation(char* clump, int group, int id, float delta) {
     CStaticAssoc_4da* s = gAnimAssocGroupsB_bc612c[group].GetAnimation(id);
     bool isMove = (s->flags >> 5) & 1, isPartial = (s->flags >> 4) & 1, isKeep = (s->flags >> 15) & 1;
     CAnimBlendAssoc_4da *found = 0, *moveSync = 0;
@@ -3432,7 +3432,7 @@ void RemoveAnimBlock_4de0d0(int index) {
         if (gAnimAssocGroups_bc612c[i].block == &block)
             gAnimAssocGroups_bc612c[i].DestroyAssociations();
     for (int i = 0; i < block.refs; ++i)
-        ((CUnk_4d9422*)&gAnimations_bc6130[block.pad_10[1] + i])->Func_4d9e50();
+        ((CUnk_4d9422*)&gAnimations[block.pad_10[1] + i])->Func_4d9e50();
     *((char*)&block + 0x10) = 0;
     *(short*)((char*)&block + 0x12) = 0;
 }

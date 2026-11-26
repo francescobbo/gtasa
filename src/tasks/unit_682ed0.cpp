@@ -5,28 +5,28 @@
 #include "Referenced.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Placeable.h"
-extern unsigned gTimeMs_c0fd74; // 0xc0fd74
+extern unsigned gTimeMs; // 0xc0fd74
 extern float g_8a251c; // 0x8a251c
 extern float g_8a1f3c; // 0x8a1f3c
 extern float g_8a2564; // 0x8a2564
-unsigned char GetNodeHeadingFromVector_682(float x, float y); // 0x54cd90
+unsigned char GetNodeHeadingFromVector_54cd90(float x, float y); // 0x54cd90
 struct CObj_ca21e0_682 {
     bool Func_635f30(void* ped); // 0x635f30
     void Func_636020(void* ped, int a); // 0x636020
     void Func_636750(const char* name, void* ped, int a, int time, int b, CVector* pos, int c, float r, int d, int e, int f); // 0x636750
 };
-extern CObj_ca21e0_682 gObj_ca21e0_682; // 0xca21e0
+extern CObj_ca21e0_682 gIkMgr; // 0xca21e0
 struct CObj_c97e88_682 {
     void Func_61e970(int a, void* ped); // 0x61e970
 };
-extern CObj_c97e88_682 gObj_c97e88_682; // 0xc97e88
+extern CObj_c97e88_682 g_c97e88; // 0xc97e88
 struct CEventSeenPanickedPed_682 {      // CEventSeenPanickedPed (0x14 local)
     void Construct(void* ped);          // 0x4b9a70
     void Destruct();                    // 0x4b9b20
     char b[0x14];
 };
 struct CEventGroup_682 { void Add(void* ev, int b); }; // 0x4b2b30
-CEventGroup_682* GetEventGlobalGroup_682();            // 0x4b31c0
+CEventGroup_682* GetEventGlobalGroup();            // 0x4b31c0
 struct CTaskStandStillCtor_682 {        // CTaskSimpleStandStill (0x20)
     CTask* Construct(int time, bool a, bool b, float r); // 0x651550
 };
@@ -88,7 +88,7 @@ CTaskComplexSmartFleePoint::CTaskComplexSmartFleePoint(CVector* pos, bool a1, fl
     field_40 = 0;
     field_41 = 0;
     if (field_28 != -1) {
-        field_34 = gTimeMs_c0fd74;
+        field_34 = gTimeMs;
         field_38 = field_28;
         field_3c = 1;
     }
@@ -101,7 +101,7 @@ int CTaskComplexSmartFleePoint::GetTaskType() { return 910; }
 bool CTaskComplexSmartFleePoint::Vfunc6(void* ped, int priority, void* ev) {
     if (priority == 0) {
         field_28 = -1;
-        field_34 = gTimeMs_c0fd74;
+        field_34 = gTimeMs;
         field_38 = -1;
         field_3c = 1;
     }
@@ -117,7 +117,7 @@ void* CTaskComplexSmartFleePoint::Vfunc9(void* p) {
     CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float dy = pos->y - field_18.y;
     float dx = pos->x - field_18.x;
-    field_40 = GetNodeHeadingFromVector_682(dx, dy);
+    field_40 = GetNodeHeadingFromVector_54cd90(dx, dy);
     return new CTaskComplexWanderFlee(field_30, field_40);
 }
 
@@ -126,8 +126,8 @@ void* CTaskComplexSmartFleePoint::Vfunc10(void* p) {
     CPed* ped = (CPed*)p;
     CTask* r;
     if (field_8->GetTaskType() != 912) {
-        if (gObj_ca21e0_682.Func_635f30(ped))
-            gObj_ca21e0_682.Func_636020(ped, 250);
+        if (gIkMgr.Func_635f30(ped))
+            gIkMgr.Func_636020(ped, 250);
         return field_8;
     }
     if (field_24)
@@ -137,14 +137,14 @@ void* CTaskComplexSmartFleePoint::Vfunc10(void* p) {
     if (field_41) {
         field_41 = 0;
         if (field_3c) {
-            field_34 = gTimeMs_c0fd74;
+            field_34 = gTimeMs;
             field_38 = field_28;
             field_3c = 1;
         }
         CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         float dy = pos->y - field_18.y;
         float dx = pos->x - field_18.x;
-        unsigned char dir = GetNodeHeadingFromVector_682(dx, dy);
+        unsigned char dir = GetNodeHeadingFromVector_54cd90(dx, dy);
         if (field_40 != dir) {
             field_40 = dir;
             ((CWanderView_682*)wander)->Func_693540(dir);
@@ -153,10 +153,10 @@ void* CTaskComplexSmartFleePoint::Vfunc10(void* p) {
     } else {
         if (field_3c) {
             if (field_3d) {
-                field_34 = gTimeMs_c0fd74;
+                field_34 = gTimeMs;
                 field_3d = 0;
             }
-            if ((unsigned)(field_38 + field_34) <= gTimeMs_c0fd74) {
+            if ((unsigned)(field_38 + field_34) <= gTimeMs) {
                 Func_683a00(ped);
                 r = NewStandStill_682(0);
                 goto done;
@@ -180,8 +180,8 @@ void* CTaskComplexSmartFleePoint::Vfunc10(void* p) {
         }
     }
 done:
-    if (field_30 == 6 && !gObj_ca21e0_682.Func_635f30(ped) && RandomUpTo_682(100.0) <= 5)
-        gObj_ca21e0_682.Func_636750("TaskSmartFleePoint", ped, 0, 2000, -1, &field_18, 0, g_8a1f3c, 500, 3, 0);
+    if (field_30 == 6 && !gIkMgr.Func_635f30(ped) && RandomUpTo_682(100.0) <= 5)
+        gIkMgr.Func_636750("TaskSmartFleePoint", ped, 0, 2000, -1, &field_18, 0, g_8a1f3c, 500, 3, 0);
     return r;
 }
 
@@ -232,7 +232,7 @@ CTask* CTaskComplexSmartFleeEntity::CreateSubTask(int type) {
     case 203:
         return NewStandStill_682(RandomUpTo_682(50.0));
     case 910: {
-        field_34 = gTimeMs_c0fd74;
+        field_34 = gTimeMs;
         field_38 = field_28;
         field_3c = 1;
         CEntity* e = (CEntity*)field_c;
@@ -250,10 +250,10 @@ void* CTaskComplexSmartFleeEntity::Vfunc9(void* p) {
     if (!field_c)
         return 0;
     CPed* ped = (CPed*)p;
-    gObj_c97e88_682.Func_61e970(13, ped);
-    if (!(ped->field_46c & 0x100) && !gObj_ca21e0_682.Func_635f30(ped)) {
+    g_c97e88.Func_61e970(13, ped);
+    if (!(ped->field_46c & 0x100) && !gIkMgr.Func_635f30(ped)) {
         CEntity* e = (CEntity*)field_c;
-        gObj_ca21e0_682.Func_636750("TaskSmartFleeEntity", ped, (int)e, 3000, (e->m_typeStatus & 7) == 3 ? 5 : -1,
+        gIkMgr.Func_636750("TaskSmartFleeEntity", ped, (int)e, 3000, (e->m_typeStatus & 7) == 3 ? 5 : -1,
                                      0, 1, g_8a1f3c, 500, 3, 0);
     }
     return CreateSubTask(910);
@@ -270,10 +270,10 @@ void* CTaskComplexSmartFleeEntity::Vfunc10(void* ped) {
         sub->field_30 = field_30;
         if (field_3c) {
             if (field_3d) {
-                field_34 = gTimeMs_c0fd74;
+                field_34 = gTimeMs;
                 field_3d = 0;
             }
-            unsigned now = gTimeMs_c0fd74;
+            unsigned now = gTimeMs;
             if ((unsigned)(field_38 + field_34) <= now) {
                 CEntity* e = (CEntity*)field_c;
                 CVector* pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -289,7 +289,7 @@ void* CTaskComplexSmartFleeEntity::Vfunc10(void* ped) {
                     if (field_30 > 4) {
                         CEventSeenPanickedPed_682 ev;
                         ev.Construct(ped);
-                        GetEventGlobalGroup_682()->Add(&ev, 0);
+                        GetEventGlobalGroup()->Add(&ev, 0);
                         ev.Destruct();
                     }
                 }

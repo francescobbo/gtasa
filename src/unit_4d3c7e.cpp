@@ -7,7 +7,7 @@
 extern int g_bc6110; // 0xbc6110
 int Func_8361d0(int, int, int, int); // 0x8361d0
 extern int g_b26098; // 0xb26098
-int Func_4cf9a0(int, int); // 0x4cf9a0
+int GetModelInfoByName(int, int); // 0x4cf9a0
 extern int g_bc60f4; // 0xbc60f4
 
 class CUnk_4d3c7e { // placeholder: class unknown (row 0x4d3c7e)
@@ -133,36 +133,36 @@ void CWeaponModelInfo_4d3::Init() {
     *(int*)((char*)this + 0x24) = 0;
 }
 
-void  RpClumpForAllAtomics_4d3(void* c, int (*cb)(int, int), int data); // 0x77e360
-int   SetAtomicRenderCB_4d3c(int atomic, int cb);  // 0x4cf2e0
-void  RenderWeaponCB_767e90();                     // 0x767e90
-void* GetFrameFromName_4d3(void* clump, const char* name); // 0x4cf460
-char* GetFirstObject_4d3c(void* frame);            // 0x761730
-void  SetAtomicAlpha_4d3(void* atomic, int alpha); // 0x70caf0
+void  RpClumpForAllAtomics_77e360(void* c, int (*cb)(int, int), int data); // 0x77e360
+int   Fn_lit(int atomic, int cb);  // 0x4cf2e0
+void  RenderWeaponCB();                     // 0x767e90
+void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
+char* GetFirstObject(void* frame);            // 0x761730
+void  SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
 extern float gGunflashRadius_8a1f5c;               // 0x8a1f5c
 // weapon SetClump: weapon render callback; the gun flash starts invisible
 // 0x4d3ca0
 void CWeaponModelInfo_4d3::SetClump(void* clump) {
     ClumpSetClump(clump);
-    RpClumpForAllAtomics_4d3(clump, SetAtomicRenderCB_4d3c, (int)RenderWeaponCB_767e90);
-    void* f = GetFrameFromName_4d3(clump, "gunflash");
+    RpClumpForAllAtomics_77e360(clump, Fn_lit, (int)RenderWeaponCB);
+    void* f = GetFrameFromName(clump, "gunflash");
     if (!f)
         return;
-    char* a = GetFirstObject_4d3c(f);
+    char* a = GetFirstObject(f);
     if (!a)
         return;
-    SetAtomicAlpha_4d3(a, 0);
+    SetAtomicAlpha(a, 0);
     a[2] = 0;
     *(float*)(**(char***)(*(char**)(a + 0x18) + 0x20) + 0xc) = 16.0f;
 }
 
-long CreateIndexBuffer_4d3(int n, int unused, void** out); // 0x764880
+long CreateIndexBuffer_764880(int n, int unused, void** out); // 0x764880
 // a 16-bit index buffer for n indices (from the pool)
 // 0x4d3d10
-bool Func_4d3d10(int n, void** out) { return CreateIndexBuffer_4d3(n, 0x65, out) >= 0; }
+bool Func_4d3d10(int n, void** out) { return CreateIndexBuffer_764880(n, 0x65, out) >= 0; }
 
 void Func_7831d0_4d3(void* geometry);           // 0x7831d0
-void ReleaseIndexBuffer_4d3(void* ib);          // 0x764fd0
+void ReleaseIndexBuffer(void* ib);          // 0x764fd0
 void Func_82f460_4d3(void* p);                  // 0x82f460
 void Func_82a320_4d3(void* vb);                 // 0x82a320
 void Func_829ee0_4d3(int stride, int size, void* vb, int offset); // 0x829ee0
@@ -186,7 +186,7 @@ void Func_4d3d30(char* res) {
         }
     }
     if (*(void**)(res + 0x20)) {
-        ReleaseIndexBuffer_4d3(*(void**)(res + 0x20));
+        ReleaseIndexBuffer(*(void**)(res + 0x20));
         *(void**)(res + 0x20) = 0;
     }
     if (*(void**)(res + 0x4c)) {
@@ -493,8 +493,8 @@ int   BeginScene_82cb50();                              // 0x82cb50
 void  GetSamplerState_832060(int state, int* v);        // 0x832060
 void  SetSamplerState_832c70(int state, int v);         // 0x832c70
 void  GetRenderState_830b70(int state, int* v);         // 0x830b70
-void  SetRenderState_830b20(int state, unsigned v);     // 0x830b20
-void  SetAlpha_8328f0(int on);                          // 0x8328f0
+void  SetRenderState(int state, unsigned v);     // 0x830b20
+void  SetAlpha(int on);                          // 0x8328f0
 void  SetSrcBlend_832480(int v);                        // 0x832480
 void  SetDestBlend_8324d0(int v);                       // 0x8324d0
 void  DrawPrimitiveUP_830350(int type, void* verts, int count); // 0x830350
@@ -561,20 +561,20 @@ static void RasterRenderQuad_4d4780(CRaster* src, CRwRect_4d4* rect, int scaled,
         GetRenderState_830b70(0x16, &r22);
         RwD3D9SetTexture_832520(top, 0);
         if (!alpha || !ext->alpha)
-            SetAlpha_8328f0(0);
+            SetAlpha(0);
         else {
-            SetAlpha_8328f0(1);
+            SetAlpha(1);
             SetSrcBlend_832480(5);
             SetDestBlend_8324d0(6);
         }
         SetSamplerState_832c70(0xe, 0);
         SetSamplerState_832c70(9, (scaled != 0) + 1);
         SetSamplerState_832c70(2, 3);
-        SetRenderState_830b20(7, 0);
-        SetRenderState_830b20(0x16, 1);
+        SetRenderState(7, 0);
+        SetRenderState(0x16, 1);
         DrawPrimitiveUP_830350(4, gQuadVerts_bc5e80, 4);
-        SetRenderState_830b20(7, r7);
-        SetRenderState_830b20(0x16, r22);
+        SetRenderState(7, r7);
+        SetRenderState(0x16, r22);
         SetSamplerState_832c70(10, s10);
         SetSamplerState_832c70(0xb, s11);
         SetSamplerState_832c70(0xc, s12);
@@ -1366,17 +1366,17 @@ int RasterCreate(void* unused, CRaster* r, unsigned flags) {
 
 // ---- Native texture read (D3D9 platform id 9), like RenderWare's D3D9 driver.
 struct CTexture_828000 { unsigned char pad[0x50]; unsigned filterAddressing; }; // +0x50
-CRaster* Func_82fa80(int w, int h, int depth, unsigned flags);  // 0x82fa80 (RenderWare): raster create
-void     Func_82f870(CRaster* r);                             // 0x82f870 (RenderWare): raster destroy
-void*    Func_82fb20(CRaster* r, int level, int mode);        // 0x82fb20 (RenderWare): lock
-void*    Func_82f710(CRaster* r);                             // 0x82f710 (RenderWare): unlock
+CRaster* RwRasterCreate(int w, int h, int depth, unsigned flags);  // 0x82fa80 (RenderWare): raster create
+void     RasterDestroy(CRaster* r);                             // 0x82f870 (RenderWare): raster destroy
+void*    RwRasterLock(CRaster* r, int level, int mode);        // 0x82fb20 (RenderWare): lock
+void*    RwRasterUnlock(CRaster* r);                             // 0x82f710 (RenderWare): unlock
 void*    Func_82f930(CRaster* r, int mode);                   // 0x82f930 (RenderWare): lock palette
 void     Func_82f840(CRaster* r);                             // 0x82f840 (RenderWare): unlock palette
-CTexture_828000* Func_828000(CRaster* r);                     // 0x828000 (RenderWare): texture create
-void     Func_8280e0(CTexture_828000* t, const char* name);   // 0x8280e0 (RenderWare): set name
+CTexture_828000* RwTextureCreate(CRaster* r);                     // 0x828000 (RenderWare): texture create
+void     RwTextureSetName(CTexture_828000* t, const char* name);   // 0x8280e0 (RenderWare): set name
 void     Func_828150(CTexture_828000* t, const char* mask);   // 0x828150 (RenderWare): set mask name
-int      Func_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0 (RenderWare)
-unsigned Func_8211e0(void* stream, void* buf, unsigned len);  // 0x8211e0 (RenderWare): stream read
+int      RwStreamFindChunk_821ae0(void* stream, int type, unsigned* size, unsigned* version); // 0x821ae0 (RenderWare)
+unsigned RwStreamRead(void* stream, void* buf, unsigned len);  // 0x8211e0 (RenderWare): stream read
 CRaster* Func_4d71b0(int w, int h, D3DFORMAT fmt, unsigned flags); // 0x4d71b0: raster for a D3D format
 extern DWORD gCubeTextureCaps; // 0xd28404: & 0x30000 = mipmapped cube textures
 
@@ -1390,17 +1390,17 @@ int NativeTextureRead(void* stream, CTexture_828000** out, int length) {
     CRaster* r;
     CRasterExt* ext;
     unsigned levels;
-    if (!Func_821ae0(stream, 1, &size, &version) || version - 0x34000 > 0x2003)
+    if (!RwStreamFindChunk_821ae0(stream, 1, &size, &version) || version - 0x34000 > 0x2003)
         return 0;
-    if (Func_8211e0(stream, &h1, 0x48) != 0x48 || h1.platform != 9)
+    if (RwStreamRead(stream, &h1, 0x48) != 0x48 || h1.platform != 9)
         return 0;
-    if (Func_8211e0(stream, &h2, 0x10) != 0x10)
+    if (RwStreamRead(stream, &h2, 0x10) != 0x10)
         return 0;
     if (h2.flags & 8) {
         D3DFORMAT f = h2.d3dFormat;
         if (!CheckTextureFormat(f))
             return 0;
-        r = Func_82fa80(h2.width, h2.height, h2.depth, h2.rasterType | 0x80 | h2.rasterFormat);
+        r = RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | 0x80 | h2.rasterFormat);
         if (!r)
             return 0;
         ext = EXT(r);
@@ -1428,7 +1428,7 @@ int NativeTextureRead(void* stream, CTexture_828000** out, int length) {
         ext->autoMip = (ext->autoMip & 0xf) | 0x10; // compressed
         ext->d3dFormat = f;
     } else if (h2.flags & 2) {
-        r = Func_82fa80(h2.width, h2.height, h2.depth, h2.rasterType | 0x80 | h2.rasterFormat);
+        r = RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | 0x80 | h2.rasterFormat);
         if (!r)
             return 0;
         ext = EXT(r);
@@ -1444,7 +1444,7 @@ int NativeTextureRead(void* stream, CTexture_828000** out, int length) {
         r->flags &= 0x7f;
         ext->alpha = h2.flags & 1;
     } else if (h2.rasterFormat & ~0x9000u) {
-        r = Func_82fa80(h2.width, h2.height, h2.depth, h2.rasterType | h2.rasterFormat);
+        r = RwRasterCreate(h2.width, h2.height, h2.depth, h2.rasterType | h2.rasterFormat);
         if (!r)
             return 0;
         ext = EXT(r);
@@ -1463,10 +1463,10 @@ int NativeTextureRead(void* stream, CTexture_828000** out, int length) {
     if (h2.rasterFormat & 0x4000 || h2.rasterFormat & 0x2000) {
         unsigned n = (h2.rasterFormat & 0x4000) ? 0x80 : 0x400;
         void* pal = Func_82f930(r, 1);
-        unsigned got = Func_8211e0(stream, pal, n);
+        unsigned got = RwStreamRead(stream, pal, n);
         Func_82f840(r);
         if (got != n) {
-            Func_82f870(r);
+            RasterDestroy(r);
             return 0;
         }
     }
@@ -1479,14 +1479,14 @@ int NativeTextureRead(void* stream, CTexture_828000** out, int length) {
         ext->cube = cubeLow;
         do {
             for (unsigned i = 0; i < levels; i++) {
-                void* pixels = Func_82fb20(r, i, 1);
+                void* pixels = RwRasterLock(r, i, 1);
                 unsigned n;
-                if (Func_8211e0(stream, &n, 4) != 4 || Func_8211e0(stream, pixels, n) != n) {
-                    Func_82f710(r);
-                    Func_82f870(r);
+                if (RwStreamRead(stream, &n, 4) != 4 || RwStreamRead(stream, pixels, n) != n) {
+                    RwRasterUnlock(r);
+                    RasterDestroy(r);
                     return 0;
                 }
-                Func_82f710(r);
+                RwRasterUnlock(r);
             }
             if (ext->cube & 0xf)
                 ext->cube = (((ext->cube & 0xf0) + 0x10) & 0xf0) | (ext->cube & 0xf); // next face
@@ -1494,17 +1494,17 @@ int NativeTextureRead(void* stream, CTexture_828000** out, int length) {
         r->format |= autoMipBit;
     }
     {
-        CTexture_828000* tex = Func_828000(r);
+        CTexture_828000* tex = RwTextureCreate(r);
         if (!tex)
             goto fail;
         tex->filterAddressing = (tex->filterAddressing & 0xffff0000) | (h1.filterAddressing & 0xffff);
-        Func_8280e0(tex, h1.name);
+        RwTextureSetName(tex, h1.name);
         Func_828150(tex, h1.mask);
         *out = tex;
         return 1;
     }
 fail:
-    Func_82f870(r);
+    RasterDestroy(r);
     return 0;
 }
 
@@ -1519,7 +1519,7 @@ void CUnk_4d3c7e::Func_4d7f30(short a0) { field_8 = a0; }
 CUnk_4d3c7e_2* CUnk_4d3c7e_2::Func_4d7f70() { field_0 = 0; field_4 = 0; field_8 = 0; field_c = 0; field_10 = 0xffffffff; return this; }
 
 // 0x4d8030
-int Func_4d8030(int a0) { g_b26098 = 0; return Func_4cf9a0(a0, 0); }
+int Func_4d8030(int a0) { g_b26098 = 0; return GetModelInfoByName(a0, 0); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

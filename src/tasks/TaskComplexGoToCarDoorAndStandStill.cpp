@@ -49,14 +49,14 @@ bool CTaskComplexGoToCarDoorAndStandStill::Vfunc6(void* ped, int priority, void*
     return field_8->Vfunc6(ped, priority, event);
 }
 
-void Func_4680f0_66f(int route); // 0x4680f0 frees a route (pool 0xc018c8)
+void Func_4680f0(int route); // 0x4680f0 frees a route (pool 0xc018c8)
 // releases the vehicle reference and the +0x4c route
 // 0x66fb60
 CTaskComplexGoToCarDoorAndStandStill::~CTaskComplexGoToCarDoorAndStandStill() {
     if (field_c)
         ((CReferenced*)field_c)->RemoveReference((CReferenced**)&field_c);
     if (*(int*)((char*)this + 0x4c))
-        Func_4680f0_66f(*(int*)((char*)this + 0x4c));
+        Func_4680f0(*(int*)((char*)this + 0x4c));
 }
 
 // emitted with the vtable (outside the row)
@@ -68,16 +68,16 @@ CTaskComplexGoToCarDoorAndStandStill::~CTaskComplexGoToCarDoorAndStandStill() {
 #define GCD_B(o) (*((char*)this + (o)))
 #define GCD_V(o) (*(CVector*)((char*)this + (o)))
 
-CVector Func_674f20_66f(CEntity* veh, int door); // 0x674f20 world position to open the door from
-bool Func_6777f0_66f(CPed* ped, CEntity* entity, CVector* point); // 0x6777f0
-bool Func_678d90_66f(CPed* ped, CEntity* veh, CVector* outPos, int* outDoor); // 0x678d90
+CVector Func_674f20(CEntity* veh, int door); // 0x674f20 world position to open the door from
+bool Func_6777f0(CPed* ped, CEntity* entity, CVector* point); // 0x6777f0
+bool Func_678d90(CPed* ped, CEntity* veh, CVector* outPos, int* outDoor); // 0x678d90
 bool Func_6771e0_66f(CPed* ped, CEntity* veh, CVector* outPos, int* outDoor, bool a, bool b, bool c); // 0x6771e0 (unwritten) passenger door
-int Func_675900_66f(CEntity* veh, int door); // 0x675900 seat index for the door
-int Func_60f970_66f(const CVector* point, CEntity* entity); // 0x60f970 side of the entity's box
-void Func_60f550_66f(float z, CEntity* e, CVector* normals, float* dists); // 0x60f550 box side planes
-unsigned char Func_60fd00_66f(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
+int Func_675900(CEntity* veh, int door); // 0x675900 seat index for the door
+int FindObjectOutlineSide(const CVector* point, CEntity* entity); // 0x60f970 side of the entity's box
+void GetObjectOutlinePlanes(float z, CEntity* e, CVector* normals, float* dists); // 0x60f550 box side planes
+unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, const CVector* to,
                               void* route, int direction); // 0x60fd00 route round the obstacle
-void* Func_4680e0_66f(int size); // 0x4680e0 a route from the pool (0xc018c8)
+void* AllocateObjectDetourRoute(int size); // 0x4680e0 a route from the pool (0xc018c8)
 extern unsigned gTimeMs_66f; // 0xc0fd74
 struct CTaskCarGoToPointNearDoor_66f { CTask* Construct(CEntity* veh, int door, CVector* pos, int moveState); }; // 0x66be00 (unwritten) CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse (0x10)
 struct CGoToPointView_66f { void Func_66a600(CVector* p, float r, char force); }; // 0x66a600
@@ -105,7 +105,7 @@ bool CTaskComplexGoToCarDoorAndStandStill::IsNearVehicle(CPed* ped) {
 // 0x66a860
 void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
     if (!GCD_I(0x4c)) {
-        CRoute_66f* r = (CRoute_66f*)Func_4680e0_66f(0x64);
+        CRoute_66f* r = (CRoute_66f*)AllocateObjectDetourRoute(0x64);
         if (r)
             r->count = 0;
         GCD_I(0x4c) = (int)r;
@@ -113,11 +113,11 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
     CRoute_66f* route = (CRoute_66f*)GCD_I(0x4c);
     route->count = 0;
     CEntity* veh = (CEntity*)field_c;
-    int s1 = Func_60f970_66f(((CPlaceable*)ped)->GetPosition(), veh);
-    int s2 = Func_60f970_66f(&GCD_V(0x38), veh);
+    int s1 = FindObjectOutlineSide(((CPlaceable*)ped)->GetPosition(), veh);
+    int s2 = FindObjectOutlineSide(&GCD_V(0x38), veh);
     CVector normals[4];
     float dists[4];
-    Func_60f550_66f(((CPlaceable*)ped)->GetPosition()->z, veh, normals, dists);
+    GetObjectOutlinePlanes(((CPlaceable*)ped)->GetPosition()->z, veh, normals, dists);
     CVector* pp = ((CPlaceable*)ped)->GetPosition();
     CVector* n = &normals[s1];
     float d = -(pp->y * n->y + pp->x * n->x + pp->z * n->z + dists[s1]);
@@ -134,7 +134,7 @@ void CTaskComplexGoToCarDoorAndStandStill::ComputeRouteToDoor(CPed* ped) {
     to.z = door->z + n->z * d;
     CRoute_66f around;
     around.count = 0;
-    Func_60fd00_66f((CEntity*)ped, &from, veh, &to, &around, 0);
+    Func_60fd00((CEntity*)ped, &from, veh, &to, &around, 0);
     ((CRoute_66f*)GCD_I(0x4c))->Add(from);
     for (int i = 0; i < around.count; i++)
         ((CRoute_66f*)GCD_I(0x4c))->Add(around.pts[i]);
@@ -187,7 +187,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::Vfunc8(void* p) {
     case 0x33c:
         return new CTaskSimpleCarWaitForDoorNotToBeInUse((CReferenced*)field_c, GCD_I(0x34), 0);
     case 0x389:
-        GCD_V(0x38) = Func_674f20_66f((CEntity*)field_c, GCD_I(0x34));
+        GCD_V(0x38) = Func_674f20((CEntity*)field_c, GCD_I(0x34));
         ped->field_474 |= 8;
         return new CTaskSimpleGoToPoint(field_10, &GCD_V(0x38), field_18, true, false);
     case 0x384: {
@@ -217,8 +217,8 @@ void* CTaskComplexGoToCarDoorAndStandStill::Vfunc9(void* p) {
     if (field_14) {
         if (field_44) {
             GCD_I(0x34) = field_44;
-            GCD_V(0x38) = Func_674f20_66f(veh, field_44);
-        } else if (Func_678d90_66f(ped, veh, &GCD_V(0x38), &GCD_I(0x34))) {
+            GCD_V(0x38) = Func_674f20(veh, field_44);
+        } else if (Func_678d90(ped, veh, &GCD_V(0x38), &GCD_I(0x34))) {
             GCD_I(0x28) = gTimeMs_66f;
             GCD_I(0x2c) = field_24;
             GCD_B(0x30) = 1;
@@ -230,24 +230,24 @@ void* CTaskComplexGoToCarDoorAndStandStill::Vfunc9(void* p) {
             GCD_I(0x2c) = field_24;
             GCD_B(0x30) = 1;
         } else if (Func_6771e0_66f(ped, veh, &GCD_V(0x38), &GCD_I(0x34), true, false, true)) {
-            if (!Func_6777f0_66f(ped, (CEntity*)field_c, &GCD_V(0x38)))
+            if (!Func_6777f0(ped, (CEntity*)field_c, &GCD_V(0x38)))
                 return CreateSubTask(0x33c, ped);
             ComputeRouteToDoor(ped);
             return CreateSubTask(0x389, ped);
         } else
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
     } else {
-        int seat = Func_675900_66f(veh, field_44);
+        int seat = Func_675900(veh, field_44);
         char* occupant = ((char**)((char*)field_c + 0x464))[seat];
         if (occupant && (*(unsigned*)(occupant + 0x46c) & 0x20000000))
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
         GCD_I(0x34) = field_44;
-        GCD_V(0x38) = Func_674f20_66f((CEntity*)field_c, field_44);
+        GCD_V(0x38) = Func_674f20((CEntity*)field_c, field_44);
         GCD_I(0x28) = gTimeMs_66f;
         GCD_I(0x2c) = field_24;
         GCD_B(0x30) = 1;
     }
-    if (!Func_6777f0_66f(ped, (CEntity*)field_c, &GCD_V(0x38)))
+    if (!Func_6777f0(ped, (CEntity*)field_c, &GCD_V(0x38)))
         return CreateSubTask(0x384, ped);
     ComputeRouteToDoor(ped);
     return CreateSubTask(0x389, ped);
@@ -269,16 +269,16 @@ void* CTaskComplexGoToCarDoorAndStandStill::Vfunc10(void* p) {
     int type = field_8->GetTaskType();
     if (type == 0x33c || type == 0xca || type == 0xcb || type == 0x32a) {
         if (GCD_I(0x34))
-            GCD_V(0x38) = Func_674f20_66f((CEntity*)field_c, GCD_I(0x34));
+            GCD_V(0x38) = Func_674f20((CEntity*)field_c, GCD_I(0x34));
         return field_8;
     }
     if (type == 0x389) {
-        CVector door = Func_674f20_66f((CEntity*)field_c, GCD_I(0x34));
+        CVector door = Func_674f20((CEntity*)field_c, GCD_I(0x34));
         if (!IsNearVehicle(ped)) {
             GCD_V(0x38) = door;
             return new CTaskSimpleStandStill(1, false, false, 8.0f);
         }
-        if (!Func_6777f0_66f(ped, (CEntity*)field_c, &door)) {
+        if (!Func_6777f0(ped, (CEntity*)field_c, &door)) {
             GCD_V(0x38) = door;
             return CreateSubTask(0x384, ped);
         }
@@ -294,14 +294,14 @@ void* CTaskComplexGoToCarDoorAndStandStill::Vfunc10(void* p) {
     }
     if (type != 0x384)
         return 0;
-    CVector door = Func_674f20_66f((CEntity*)field_c, GCD_I(0x34));
+    CVector door = Func_674f20((CEntity*)field_c, GCD_I(0x34));
     void* st;
     if (!IsNearVehicle(ped)) {
         GCD_V(0x38) = door;
         st = new CTaskSimpleStandStill(1, false, false, 8.0f);
     } else if (!field_44) {
         int newDoor = 0;
-        bool ok = field_14 ? Func_678d90_66f(ped, (CEntity*)field_c, &door, &newDoor)
+        bool ok = field_14 ? Func_678d90(ped, (CEntity*)field_c, &door, &newDoor)
                            : Func_6771e0_66f(ped, (CEntity*)field_c, &door, &newDoor, true, true, true);
         if (ok) {
             st = field_8;
@@ -325,7 +325,7 @@ void* CTaskComplexGoToCarDoorAndStandStill::Vfunc10(void* p) {
             }
         }
     } else {
-        GCD_V(0x38) = Func_674f20_66f((CEntity*)field_c, GCD_I(0x34));
+        GCD_V(0x38) = Func_674f20((CEntity*)field_c, GCD_I(0x34));
         ((CGoToPointView_66f*)field_8)->Func_66a600(&GCD_V(0x38), field_18, 0);
         st = field_8;
     }

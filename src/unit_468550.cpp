@@ -369,14 +369,14 @@ struct CMenuManager_469 {
     void DrawText_58cbc0(float x, float y, float z, const char* text, const char* text2, char b); // 0x58cbc0
     void DrawWindow_587b40(CRect_469* r, const char* title, int a, CRGBA_72f340 c, int b, bool d); // 0x587b40
 };
-extern CMenuManager_469 gMenu_469;  // 0xc33938
+extern CMenuManager_469 gMenu;  // 0xc33938
 struct CSprite2d_469 {
     void Draw(CRect_469* r, CRGBA_72f340* c); // 0x757ee0
     void Draw(float x1, float y1, float x2, float y2, float x3, float y3, float x4, float y4, CRGBA_72f340* c); // 0x7580c0
     void* texture;
 };
 extern CSprite2d_469 gScriptSprites_b0c4c0[]; // 0xb0c4c0
-void DrawRect_469(CRect_469* r, CRGBA_72f340* c); // 0x757690
+void DrawRect(CRect_469* r, CRGBA_72f340* c); // 0x757690
 // script draw commands (0x80 of 0x3c at 0xb0a6c0: type +0, before-fade flag +4, sprite +6, x1 y1 x2 y2
 // +8..+0x14, angle +0x18, colour +0x1c, text +0x20 / +0x2a, flags +0x34 / +0x38) of one fade pass
 struct CScriptDraw_469 {
@@ -386,25 +386,25 @@ struct CScriptDraw_469 {
     char text[10], text2[10];
     char b34, pad35[3], b38, pad39[3];
 };
-extern CScriptDraw_469 gScriptDraws_b0a6c0[0x80]; // 0xb0a6c0
+extern CScriptDraw_469 gScrI[0x80]; // 0xb0a6c0
 // 0x469980
-void DrawScriptSpritesAndRectangles_469980(char pass) {
-    CScriptDraw_469* d = gScriptDraws_b0a6c0;
+void DrawScriptSprites(char pass) {
+    CScriptDraw_469* d = gScrI;
     for (int n = 0x80; n; n--, d++) {
         if (d->pass != pass)
             continue;
         switch (d->type) {
         case 1:
-            gMenu_469.DrawText_58cbc0(d->x1, d->y1, d->x2, d->text, d->text2, d->b34);
+            gMenu.DrawText_58cbc0(d->x1, d->y1, d->x2, d->text, d->text2, d->b34);
             break;
         case 2: {
             CRect_469 r = { d->x1, d->y2, d->x2, d->y1 };
-            gMenu_469.DrawWindow_587b40(&r, d->text, 0, CRGBA_72f340(0, 0, 0, 0xbe), d->b38, true);
+            gMenu.DrawWindow_587b40(&r, d->text, 0, CRGBA_72f340(0, 0, 0, 0xbe), d->b38, true);
             break;
         }
         case 3: {
             CRect_469 r = { d->x1, d->y2, d->x2, d->y1 };
-            DrawRect_469(&r, &d->color);
+            DrawRect(&r, &d->color);
             break;
         }
         case 4: {
@@ -426,7 +426,7 @@ void DrawScriptSpritesAndRectangles_469980(char pass) {
 }
 
 // 0x469c40
-void ClearMissionLocals_469c40() {
+void MissionCleanupInit() {
     for (int i = 0; i < 0x400; i++)
         gMissionLocals[i] = 0;
 }
@@ -501,11 +501,11 @@ void CRunningScript::UpdatePC(int target) {
         ip = gScriptSpace + target;
 }
 
-float FindGroundZFor2DCoord_469(float x, float y);               // 0x5829f0
+float FindGroundZFor2DCoord(float x, float y);               // 0x5829f0
 struct CEntityB_469 { float GetDistanceFromCentreOfMassToBase(); }; // 0x546c30
-void  ClearSpaceForMissionEntity_469(const CVector* pos, void* e); // 0x48bfe0
+void  ClearSpaceForMissionEntity(const CVector* pos, void* e); // 0x48bfe0
 struct CPedGroup_469;
-CPedGroup_469* FindPedGroupOf_469(char* ped);                     // 0x6139f0
+CPedGroup_469* FindPedGroupOf(char* ped);                     // 0x6139f0
 struct CPedGroupMembers_469 { int Func_6120d0(int ped); };       // 0x6120d0 ped is the leader
 struct CPedGroupT_469 { void Func_613630(CVector* pos); };       // 0x613630 the group teleported
 typedef void(__thiscall* TeleportFn_469)(void* e, CVector pos, char a); // vtable +0x38
@@ -515,17 +515,17 @@ typedef void(__thiscall* TeleportFn_469)(void* e, CVector pos, char a); // vtabl
 void CRunningScript::SetCharCoordinates(char* ped, CVector pos, bool a, bool b) {
     char* veh = (*(unsigned*)(ped + 0x46c) & 0x100) ? *(char**)(ped + 0x58c) : 0;
     if (pos.z <= -100.0)
-        pos.z = FindGroundZFor2DCoord_469(pos.x, pos.y);
+        pos.z = FindGroundZFor2DCoord(pos.x, pos.y);
     if (veh) {
         pos.z += ((CEntityB_469*)veh)->GetDistanceFromCentreOfMassToBase();
         (*(TeleportFn_469*)(*(char**)veh + 0x38))(veh, pos, 0);
-        ClearSpaceForMissionEntity_469(&pos, veh);
+        ClearSpaceForMissionEntity(&pos, veh);
         return;
     }
     if (b)
         pos.z += ((CEntityB_469*)ped)->GetDistanceFromCentreOfMassToBase();
-    ClearSpaceForMissionEntity_469(&pos, ped);
-    CPedGroup_469* g = FindPedGroupOf_469(ped);
+    ClearSpaceForMissionEntity(&pos, ped);
+    CPedGroup_469* g = FindPedGroupOf(ped);
     if (g && (char)((CPedGroupMembers_469*)((char*)g + 8))->Func_6120d0((int)ped) && a) {
         ((CPedGroupT_469*)g)->Func_613630(&pos);
         return;
@@ -561,27 +561,27 @@ void CRunningScript::Func_469fd0(int pedType, int* model) {
 }
 
 // 0x46a070
-bool Func_46a070() { return true; }
+bool FindChunk() { return true; }
 
 struct CCamera_46a0 {
     void Fade(float seconds, short direction); // 0x5172f0
 };
 extern CCamera_46a0 gCamera_46a0;   // 0xbfc448
-extern char gFadeInAfterMission_46a0; // 0xabb8f7
-extern char g_c101ac_46a0;          // 0xc101ac
-char* GetPad_46a0(int i);           // 0x550530
+extern char gFadeInAfterMission; // 0xabb8f7
+extern char g_c101ac;          // 0xc101ac
+char* GetPad(int i);           // 0x550530
 // the mission's pending fade-in (0xabb8f7): a 0.5 s fade in unless 0xc101ac is 1 or 2, and pad bit 5
 // of +0x10e cleared
 // 0x46a080
 void Func_46a080() {
-    if (!gFadeInAfterMission_46a0)
+    if (!gFadeInAfterMission)
         return;
-    char s = g_c101ac_46a0;
-    gFadeInAfterMission_46a0 = 0;
+    char s = g_c101ac;
+    gFadeInAfterMission = 0;
     if (s == 2 || s == 1)
         return;
     gCamera_46a0.Fade(0.5f, 1);
-    *(unsigned short*)(GetPad_46a0(0) + 0x10e) &= 0xffdf;
+    *(unsigned short*)(GetPad(0) + 0x10e) &= 0xffdf;
 }
 
 // ---- decision makers singleton (0xc97e78, see 0x5dcab0)
@@ -656,8 +656,8 @@ struct CEntity_46a3 {
     void AutomobileSetup();     // 0x6ddb50
     void BikeSetup();           // 0x6edb00
 };
-bool HasCollisionLoaded_46a3(CVec_46a* pos, int area); // 0x41baa0
-bool HasIplLoaded_46a3(CVec_46a* pos, int area);       // 0x4056f0
+bool HasCollisionLoaded(CVec_46a* pos, int area); // 0x41baa0
+bool HasIplLoaded(CVec_46a* pos, int area);       // 0x4056f0
 extern CPool_46a* gPedPool_46a3;    // 0xc018a8
 extern CPool_46a* gObjectPool_46a3; // 0xc018b4
 struct CMissionCleanup_46a {
@@ -688,8 +688,8 @@ void CMissionCleanup_46a::CheckCollisionLoaded() {
             continue;
         if (!e || !(*(unsigned*)(e + 0x1c) & 0x40000))
             continue;
-        if (!HasCollisionLoaded_46a3(EntityPos_46a(e), (unsigned char)e[0x2f])
-            || !HasIplLoaded_46a3(EntityPos_46a(e), (unsigned char)e[0x2f]))
+        if (!HasCollisionLoaded(EntityPos_46a(e), (unsigned char)e[0x2f])
+            || !HasIplLoaded(EntityPos_46a(e), (unsigned char)e[0x2f]))
             continue;
         *(unsigned*)(e + 0x1c) &= 0xfffbffff;
         CEntity_46a3* ent = (CEntity_46a3*)e;
@@ -705,7 +705,7 @@ void CMissionCleanup_46a::CheckCollisionLoaded() {
     }
 }
 
-extern float g_c0fd50_46a;          // 0xc0fd50: frame time step (50 = 1 s)
+extern float gTimeStep;          // 0xc0fd50: frame time step (50 = 1 s)
 typedef char(__thiscall* VehPred_46a)(void* self, int a);
 struct CUpsideDownCarCheck_46a {
     void UpdateTimers();
@@ -750,7 +750,7 @@ void CMissionEntities_4687::Remove(int handle, char type) {
 // upside-down car check (6 slots {vehicle handle, ms}): timer runs while the car is upside down
 // 0x46a690
 void CUpsideDownCarCheck_46a::UpdateTimers() {
-    int ms = (int)(g_c0fd50_46a / 50.0 * 1000.0);
+    int ms = (int)(gTimeStep / 50.0 * 1000.0);
     for (int k = 0; k < 6; k++) {
         int* e = (int*)(b + k * 8);
         char* v = GetVehicle_46a(e[0]);
@@ -775,7 +775,7 @@ void CUpsideDownCarCheck_46a::UpdateTimers() {
 }
 
 
-extern CUpsideDownCarCheck_46a7 gUpsideDownCheck_46a7; // 0xac029c
+extern CUpsideDownCarCheck_46a7 gScrB; // 0xac029c
 struct CStuckCarCheck_46a {
     void Process();
     bool WarpCar(char* v, CVec_46a* pos, float heading); // 0x468960
@@ -795,15 +795,15 @@ struct CPathFind_46a7 {
     CVec_46a* NodeCoors(CVec_46a* out, int node, bool* ok);                                // 0x454110
     float NodeHeading(int node);                                                          // 0x453e30
 };
-extern CPathFind_46a7 gPaths_46a7;   // 0x9e6a90
-extern unsigned gTimeMs_46a7;        // 0xc0fd74
-extern char* gModelInfos_46a7[];     // 0xb12818
+extern CPathFind_46a7 gPaths;   // 0x9e6a90
+extern unsigned gTimeMs;        // 0xc0fd74
+extern char* gModelInfos[];     // 0xb12818
 // stuck car check, 16 slots (0x24): vehicle handle, last position / time, radius, interval, stuck,
 // warp flags (when stuck / upside down / in water) and path-node attempts; stuck cars off screen are
 // warped to a road node
 // 0x46a790
 void CStuckCarCheck_46a::Process() {
-    unsigned now = gTimeMs_46a7;
+    unsigned now = gTimeMs;
     for (unsigned short k = 0; k < 0x10; k++) {
         char* e = b + k * 0x24;
         int h = *(int*)e;
@@ -837,11 +837,11 @@ void CStuckCarCheck_46a::Process() {
         if (!e[0x1d])
             continue;
         bool warp = e[0x1e] && e[0x1c];
-        if (e[0x1f] && gUpsideDownCheck_46a7.IsCarUpsideDown(v))
+        if (e[0x1f] && gScrB.IsCarUpsideDown(v))
             warp = true;
         if (!(e[0x20] && (*(unsigned*)(v + 0x40) & 0x100)) && !warp)
             continue;
-        float r = *(float*)(*(char**)(gModelInfos_46a7[*(short*)(v + 0x22)] + 0x14) + 0x24);
+        float r = *(float*)(*(char**)(gModelInfos[*(short*)(v + 0x22)] + 0x14) + 0x24);
         CVec_46a c;
         if (gCamera_46a7.IsSphereVisible(((CEntity_46a7*)v)->GetBoundCentre(&c), r))
             continue;
@@ -851,7 +851,7 @@ void CStuckCarCheck_46a::Process() {
             float heading;
             bool found;
             CVec_46a t;
-            pos = *gPaths_46a7.NodeCoorsForCar(&t, *(int*)(v + 0x390), *(int*)(v + 0x394), &heading, &found);
+            pos = *gPaths.NodeCoorsForCar(&t, *(int*)(v + 0x390), *(int*)(v + 0x394), &heading, &found);
             if (found)
                 WarpCar(v, &pos, heading);
             continue;
@@ -861,9 +861,9 @@ void CStuckCarCheck_46a::Process() {
             int node;
             CVec_46a t;
             bool ok;
-            node = *gPaths_46a7.FindNodeClosest(&node, *((CEntity_46a7*)v)->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
-            pos = *gPaths_46a7.NodeCoors(&t, node, &ok);
-            if (ok && WarpCar(v, &pos, gPaths_46a7.NodeHeading(node)))
+            node = *gPaths.FindNodeClosest(&node, *((CEntity_46a7*)v)->GetPosition(), 0, 999999.875f, 0, 1, n, 0, 0, 0);
+            pos = *gPaths.NodeCoors(&t, node, &ok);
+            if (ok && WarpCar(v, &pos, gPaths.NodeHeading(node)))
                 done = true;
         }
     }
@@ -874,9 +874,9 @@ void CStuckCarCheck_46a::Process() {
 struct CStreamedScripts_46ab {
     unsigned short FindByBase(char* base); // 0x476130
 };
-extern CStreamedScripts_46ab gStreamedScripts_46ab; // 0xabf4d0
+extern CStreamedScripts_46ab gStreamedScripts; // 0xabf4d0
 extern char gStreamedScriptRefs_abf4d4[][0x20];     // 0xabf4d4: use count per streamed script
-void SetScriptedBrainTask_46ab(char* ped, void* task); // 0x657c60
+void SetScriptedBrainTask(char* ped, void* task); // 0x657c60
 struct CTaskSimpleCtor_46ab {
     void Construct(); // 0x639a10 (CTaskSimple ctor)
 };
@@ -887,21 +887,21 @@ struct CSprite2dD_46a {
     void* texture;
 };
 extern CSprite2dD_46a gScriptSprites2_b0c4c0[0x80]; // 0xb0c4c0
-int  FindTxdSlot_46a(const char* name);    // 0x765ea0
-void RemoveTxd_46a(int slot);              // 0x7664d0
+int  FindTxdSlot(const char* name);    // 0x765ea0
+void RemoveTxd(int slot);              // 0x7664d0
 struct CTxdPool_46a { char* objects; signed char* flags; };
-extern CTxdPool_46a* gTxdPool_46a;         // 0xd14018 (0xc each, +0: the RwTexDictionary)
+extern CTxdPool_46a* gTxdPool;         // 0xd14018 (0xc each, +0: the RwTexDictionary)
 // the 0x80 script sprites deleted and the "script" txd removed when loaded
 // 0x46ab90
 void Func_46ab90() {
     for (int i = 0; i < 0x80; i++)
         gScriptSprites2_b0c4c0[i].Delete();
-    int s = FindTxdSlot_46a("script");
+    int s = FindTxdSlot("script");
     if (s == -1)
         return;
-    char* e = gTxdPool_46a->flags[s] & 0x80 ? 0 : gTxdPool_46a->objects + s * 0xc;
+    char* e = gTxdPool->flags[s] & 0x80 ? 0 : gTxdPool->objects + s * 0xc;
     if (*(int*)e)
-        RemoveTxd_46a(s);
+        RemoveTxd(s);
 }
 // stops the script: streamed-script use count, then its brain entity (ped brains: flag 0x800000 at
 // +0x474 cleared, type 5 gets a finish-brain task; object brains: 0x200000 -> 0x100000 at +0x140)
@@ -909,7 +909,7 @@ void Func_46ab90() {
 void CRunningScript::Shutdown() {
     active = 0;
     if (external)
-        gStreamedScriptRefs_abf4d4[gStreamedScripts_46ab.FindByBase(base)][0]--;
+        gStreamedScriptRefs_abf4d4[gStreamedScripts.FindByBase(base)][0]--;
     int h = isMission ? gMissionLocals[0] : locals[0];
     switch (brainType) {
     case 0:
@@ -931,7 +931,7 @@ void CRunningScript::Shutdown() {
                 ((CTaskSimpleCtor_46ab*)t)->Construct();
                 *(void***)t = gFinishBrainVtbl_8a3678;
             }
-            SetScriptedBrainTask_46ab(p, t);
+            SetScriptedBrainTask(p, t);
         }
         break;
     }

@@ -17,17 +17,17 @@ void UpdateVehicleRoadCollision_423650(CVehicle* vehicle); // 0x423650
 void SteerAlongPath_436da0(CVehicle* vehicle, float* steer, float* gas, float* brake, char* handbrake); // 0x436da0
 void SteerTowardDestination_435500(char* vehicle, char* ignore, float x, float y,
                                   float* steer, float* gas, float* brake, char* handbrake); // 0x435500
-CVector* FindPlayerCoors_434(CVector* out, int player); // 0x560ce0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 struct CPathLoadCheck_451 {
     bool ArePathsLoaded(float minX, float maxX, float minY, float maxY); // 0x451690
 };
-extern CPathLoadCheck_451 gPathLoadCheck_451; // 0x9e6a90
+extern CPathLoadCheck_451 gPaths; // 0x9e6a90
 void Func_434e70_4367(char* v); // 0x434e70
 float Func_429a70_41e(char* v); // 0x429a70
 struct CPlaceableFwd_43a { CVector* GetForward(CVector* out); }; // 0x41dbf0
-extern char gDriveRecordingUsesAI_43a[16]; // 0x9f50c0
-extern unsigned gDriveTimeMs_43a; // 0xc0fd74
-extern float gDriveTimeStep_43a; // 0xc0fd50
+extern char g_9f50c0[16]; // 0x9f50c0
+extern unsigned gTimeMs; // 0xc0fd74
+extern float gTimeStep; // 0xc0fd50
 
 // Complete the steering dispatch as the respective mission modes are reconstructed.
 // 0x439140
@@ -59,8 +59,8 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
     }
     case 0x19: {
         CVector playerX, playerY;
-        float x = FindPlayerCoors_434(&playerX, -1)->x;
-        float y = FindPlayerCoors_434(&playerY, -1)->y;
+        float x = FindPlayerCoors_560ce0(&playerX, -1)->x;
+        float y = FindPlayerCoors_560ce0(&playerY, -1)->y;
         SteerTowardDestination_435500(bytes, 0, x, y, steer, gas, brake, handbrake);
         return;
     }
@@ -85,10 +85,10 @@ void SetVehicleMissionInputs_439140(CVehicle* vehicle, float* steer, float* gas,
 }
 
 // 0x43a050
-void Func_43a050(CVehicle* vehicle) {
+void DriveBikeAI(CVehicle* vehicle) {
     char* v = (char*)vehicle;
     int recording = (signed char)v[0x424];
-    if (recording >= 0 && !gDriveRecordingUsesAI_43a[recording])
+    if (recording >= 0 && !g_9f50c0[recording])
         return;
     UpdateVehicleRoadCollision_423650(vehicle);
     *(int*)(v + 0x420) = 0;
@@ -113,12 +113,12 @@ void Func_43a050(CVehicle* vehicle) {
     float gas = 0.0f;
     float brake = 0.0f;
     char handbrake = 0;
-    unsigned now = gDriveTimeMs_43a;
+    unsigned now = gTimeMs;
     unsigned char& flags = *(unsigned char*)(v + 0x3dc);
     if (flags & 1) {
         brake = 0.2f;
         const CVector& p = *vehicle->GetPosition();
-        if (gPathLoadCheck_451.ArePathsLoaded((float)(p.x - 270.0), (float)(p.x + 270.0),
+        if (gPaths.ArePathsLoaded((float)(p.x - 270.0), (float)(p.x + 270.0),
                                              (float)(p.y - 270.0), (float)(p.y + 270.0))) {
             flags &= ~1;
             Func_434e70_4367(v);
@@ -202,7 +202,7 @@ void Func_43a050(CVehicle* vehicle) {
             break;
         case 0x13: {
             float current = *(float*)(v + 0x494);
-            float step = (float)(gDriveTimeStep_43a * 0.05);
+            float step = (float)(gTimeStep * 0.05);
             steer = current <= 0.0f ? current - step : current + step;
             if (current <= 0.0f && steer < -0.5f) steer = -0.5f;
             if (current > 0.0f && steer > 0.5f) steer = 0.5f;
@@ -217,7 +217,7 @@ void Func_43a050(CVehicle* vehicle) {
             gas = 1.0f;
             CVector forward;
             ((CPlaceableFwd_43a*)vehicle)->GetForward(&forward);
-            float impulse = (float)(gDriveTimeStep_43a * (double)0.012f);
+            float impulse = (float)(gTimeStep * (double)0.012f);
             vehicle->m_moveSpeed[0] += impulse * forward.x;
             vehicle->m_moveSpeed[1] += impulse * forward.y;
             vehicle->m_moveSpeed[2] += impulse * forward.z;
@@ -281,24 +281,24 @@ void CPlaceable::SetOrientation(float x, float y, float z) {
 
 extern int  gKeysNew_c00548[256];   // 0xc00548: key down this frame
 extern int  gKeysOld_c002d8[256];   // 0xc002d8: key down last frame
-extern char g_bd6f3d_43b;           // 0xbd6f3d
+extern char g_bd6f3d;           // 0xbd6f3d
 extern char gCheatString_9e0c38[30]; // 0x9e0c38: typed keys, newest first
 extern unsigned gCheatHashes_914448[0x5c]; // 0x914448
 extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8
 extern char gCheatActive_9e0c58[0x5c];     // 0x9e0c58
 extern char gCheatUsed_9e0cb4;             // 0x9e0cb4
-unsigned GetUppercaseKey_43b(const char* s); // 0x54d060
+unsigned GetUppercaseKey(const char* s); // 0x54d060
 struct CText_43b { char* Get(const char* key); }; // 0x6cda20
-extern CText_43b gText_43b;                 // 0x949960
-void SetHelpMessage_43b(const char* text, int a, int b, int c); // 0x594cb0
-void IncrementStat_43b(unsigned short stat, float v);           // 0x572cd0
+extern CText_43b gText;                 // 0x949960
+void SetHelpMessage(const char* text, int a, int b, int c); // 0x594cb0
+void IncrementStat(unsigned short stat, float v);           // 0x572cd0
 // keys pressed this frame go to the front of the cheat string; every suffix (6 keys or more) of it is
 // hashed against the cheat list: a hit shows CHEAT1 / CHEAT8, counts the stat 0x89 and runs (or toggles)
 // the cheat
 // 0x43bf50
-void DoCheats_43bf50() {
+void DoCheats() {
     for (int k = 0; k < 256; k++) {
-        if (!gKeysNew_c00548[k] || gKeysOld_c002d8[k] || g_bd6f3d_43b)
+        if (!gKeysNew_c00548[k] || gKeysOld_c002d8[k] || g_bd6f3d)
             continue;
         for (int i = 0x1c; i >= 0; i--)
             gCheatString_9e0c38[i + 1] = gCheatString_9e0c38[i];
@@ -310,14 +310,14 @@ void DoCheats_43bf50() {
         char s[32];
         strcpy(s, gCheatString_9e0c38);
         for (; len >= 6; len--) {
-            unsigned h = GetUppercaseKey_43b(s);
+            unsigned h = GetUppercaseKey(s);
             int i;
             for (i = 0; i < 0x5c; i++)
                 if (gCheatHashes_914448[i] == h)
                     break;
             if (i < 0x5c) {
-                SetHelpMessage_43b(gText_43b.Get(gCheatActive_9e0c58[i] ? "CHEAT8" : "CHEAT1"), 1, 0, 0);
-                IncrementStat_43b(0x89, 1.0f);
+                SetHelpMessage(gText.Get(gCheatActive_9e0c58[i] ? "CHEAT8" : "CHEAT1"), 1, 0, 0);
+                IncrementStat(0x89, 1.0f);
                 gCheatUsed_9e0cb4 = 1;
                 if (gCheatFuncs_9142d8[i])
                     gCheatFuncs_9142d8[i]();

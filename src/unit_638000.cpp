@@ -29,13 +29,13 @@ extern CRec_ca3e08 gRecs_ca3e08[100];         // 0xca3e08
 class CTask;
 struct CVehicleSlot_638 { char data[0xa18]; };
 struct CObjectSlot_638 { char data[0x19c]; };
-extern ObjectPool<CVehicleSlot_638>* gVehiclePool_638; // 0xc018ac
-extern ObjectPool<CObjectSlot_638>* gObjectPool_638;   // 0xc018b4
-extern unsigned g_c0fd40_638;                          // 0xc0fd40 frame counter
-extern unsigned short gScanCode_c100c0_638;            // 0xc100c0
-void ClearScanCodes_57c660();                          // 0x57c660 (called when the scan code wraps)
+extern ObjectPool<CVehicleSlot_638>* gVehiclePool; // 0xc018ac
+extern ObjectPool<CObjectSlot_638>* gObjectPool;   // 0xc018b4
+extern unsigned gFrameCounter;                          // 0xc0fd40 frame counter
+extern unsigned short gScanCode;            // 0xc100c0
+void ClearScanCodes();                          // 0x57c660 (called when the scan code wraps)
 struct CPtrNode_638 { CEntity* item; CPtrNode_638* next; };
-extern CPtrNode_638* gSectors_c103f0_638[120 * 120][2]; // 0xc103f0
+extern CPtrNode_638* gSectors[120 * 120][2]; // 0xc103f0
 struct CPtrNodeDouble_638 {
     CEntity* item;            // +0x0
     CPtrNodeDouble_638* next; // +0x4
@@ -45,10 +45,10 @@ struct CPtrNodeDouble_638 {
 };
 struct CPtrListDoubleHead_638 { bool IsMemberOfList(CEntity* e); }; // 0x567cb0
 extern CPtrNodeDouble_638* gListHead_ca3e04_638;       // 0xca3e04 (gList_ca3e04_638's head) declcheck-ok: the list object is its head pointer
-extern char gScriptsOff_abaa48_638;                    // 0xabaa48 (1: scripts not processed)
-extern char* gModelInfos_638[20000];                   // 0xb12818
-CVector* FindPlayerCoors_638(CVector* out, int player); // 0x560ce0
-void* Func_560da0(int player, int a);                  // 0x560da0: player's vehicle?
+extern char g_abaa48;                    // 0xabaa48 (1: scripts not processed)
+extern char* gModelInfos[20000];                   // 0xb12818
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+void* FindPlayerVehicle_560da0(int player, int a);                  // 0x560da0: player's vehicle?
 struct CTaskManager_638 { CTask* Func_6ad8d0(); };     // 0x6ad8d0 the first non-null primary task
 void Func_6c7bc0(CTask* t, char* a, char* b);          // 0x6c7bc0
 class CUnk_6c7ba2;
@@ -150,7 +150,7 @@ void Func_638870(int type, CEntity* e, CVector* pos, char a, unsigned char b) {
 // a record (type 3) for every 2d effect of type 9 of the entity's model, at its world position
 // 0x638aa0
 void Func_638aa0(CEntity* e) {
-    char* mi = gModelInfos_638[e->m_modelIndex];
+    char* mi = gModelInfos[e->m_modelIndex];
     int n = (unsigned char)mi[0xd];
     for (int i = 0; i < n; i++) {
         char* fx = ((CModelInfo2d_638*)mi)->Get2dEffect(i);
@@ -182,14 +182,14 @@ void Func_638aa0(CEntity* e) {
 // 0x638bc0
 bool Func_638bc0(CEntity* e) {
     CVector tmp;
-    CVector* pp = FindPlayerCoors_638(&tmp, -1);
+    CVector* pp = FindPlayerCoors_560ce0(&tmp, -1);
     CVector c;
     CVector* bc = e->GetBoundCentre(&c);
     float dx = bc->x - pp->x;
     float dy = bc->y - pp->y;
     float dz = bc->z - pp->z;
     float d = sqrt(dx * dx + dy * dy + dz * dz);
-    char* col = *(char**)(gModelInfos_638[e->m_modelIndex] + 0x14);
+    char* col = *(char**)(gModelInfos[e->m_modelIndex] + 0x14);
     if (*(float*)(col + 0x24) + 30.0 > d)
         return true;
     return false;
@@ -211,7 +211,7 @@ static void AddToListHead_639(CEntity* e) {
 // from the sectors around the player (adding at most one entity per call)
 // 0x6391f0
 void Func_6391f0() {
-    if (gScriptsOff_abaa48_638 == 1)
+    if (g_abaa48 == 1)
         return;
     for (int i = 0; i < 100; i++) {
         CRec_ca3e08* r = &gRecs_ca3e08[i];
@@ -248,9 +248,9 @@ void Func_6391f0() {
         g_ca3df4_638--;
         r->used = 0;
     }
-    unsigned phase = g_c0fd40_638 & 0x1f;
+    unsigned phase = gFrameCounter & 0x1f;
     if (phase == 0x1a) {
-        ObjectPool<CVehicleSlot_638>* pool = gVehiclePool_638;
+        ObjectPool<CVehicleSlot_638>* pool = gVehiclePool;
         for (int i = pool->size; i;) {
             i--;
             if (PoolIsFree(pool, i))
@@ -264,7 +264,7 @@ void Func_6391f0() {
                 continue;
             CVector* vp = v->m_matrix ? &v->m_matrix->pos : (CVector*)&v->m_placement;
             CVector tmp;
-            CVector* pp = FindPlayerCoors_638(&tmp, -1);
+            CVector* pp = FindPlayerCoors_560ce0(&tmp, -1);
             float dx = pp->x - vp->x;
             float dy = pp->y - vp->y;
             float d = sqrt(dx * dx + dy * dy);
@@ -272,7 +272,7 @@ void Func_6391f0() {
                 Func_638870(2, v, 0, 0, 0xff);
         }
     } else if (phase == 0x1c) {
-        ObjectPool<CObjectSlot_638>* pool = gObjectPool_638;
+        ObjectPool<CObjectSlot_638>* pool = gObjectPool;
         for (int i = pool->size; i;) {
             i--;
             if (PoolIsFree(pool, i))
@@ -282,14 +282,14 @@ void Func_6391f0() {
                 continue;
             CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
             CVector tmp;
-            CVector* pp = FindPlayerCoors_638(&tmp, -1);
+            CVector* pp = FindPlayerCoors_560ce0(&tmp, -1);
             float dx = pp->x - op->x;
             float dy = pp->y - op->y;
             float d = sqrt(dx * dx + dy * dy);
             if (d < 25.0)
                 Func_638870(1, o, 0, 0, 0xff);
         }
-    } else if ((g_c0fd40_638 & 7) == 5) {
+    } else if ((gFrameCounter & 7) == 5) {
         for (CPtrNodeDouble_638* n = gListHead_ca3e04_638; n;) {
             CEntity* e = n->item;
             CPtrNodeDouble_638* next = n->next;
@@ -305,13 +305,13 @@ void Func_6391f0() {
             }
             n = next;
         }
-        if (Func_560da0(-1, 0))
+        if (FindPlayerVehicle_560da0(-1, 0))
             return;
         CVector tmp;
-        float x0 = FindPlayerCoors_638(&tmp, -1)->x - 30.0;
-        float y0 = FindPlayerCoors_638(&tmp, -1)->y - 30.0;
-        float x1 = FindPlayerCoors_638(&tmp, -1)->x + 30.0;
-        float y1 = FindPlayerCoors_638(&tmp, -1)->y + 30.0;
+        float x0 = FindPlayerCoors_560ce0(&tmp, -1)->x - 30.0;
+        float y0 = FindPlayerCoors_560ce0(&tmp, -1)->y - 30.0;
+        float x1 = FindPlayerCoors_560ce0(&tmp, -1)->x + 30.0;
+        float y1 = FindPlayerCoors_560ce0(&tmp, -1)->y + 30.0;
         float t = x0 / 50.0 + 60.0;
         t = floor(t);
         int ix0 = (int)t;
@@ -331,20 +331,20 @@ void Func_6391f0() {
         if (iy1 >= 119)
             iy1 = 119;
         unsigned short code;
-        if (gScanCode_c100c0_638 < 0xffff) {
-            code = gScanCode_c100c0_638 + 1;
+        if (gScanCode < 0xffff) {
+            code = gScanCode + 1;
         } else {
-            ClearScanCodes_57c660();
+            ClearScanCodes();
             code = 1;
         }
-        gScanCode_c100c0_638 = code;
+        gScanCode = code;
         for (int y = iy0; y <= iy1; y++) {
             for (int x = ix0; x <= ix1; x++) {
                 int cx = x <= 0 ? 0 : x;
                 if (cx >= 119) cx = 119;
                 int cy = y <= 0 ? 0 : y;
                 if (cy >= 119) cy = 119;
-                for (CPtrNode_638* n = gSectors_c103f0_638[cy * 120 + cx][0]; n; n = n->next) {
+                for (CPtrNode_638* n = gSectors[cy * 120 + cx][0]; n; n = n->next) {
                     CEntity* e = n->item;
                     if (*(unsigned short*)((char*)e + 0x2c) == code)
                         continue;
@@ -354,7 +354,7 @@ void Func_6391f0() {
                         AddToListHead_639(e);
                         return;
                     }
-                    code = gScanCode_c100c0_638;
+                    code = gScanCode;
                 }
             }
         }
@@ -422,7 +422,7 @@ void CPedSlots_639::Update(CPed* ped) {
 }
 
 // 0x639950
-CPedSlots_639* GetPedSlots_639950() {
+CPedSlots_639* GetPedSlots() {
     if (!gPedSlots_ca48f8) {
         CPedSlots_639* p = (CPedSlots_639*)operator new(0x80);
         if (p) {

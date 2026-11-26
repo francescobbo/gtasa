@@ -45,4 +45,4 @@ static_assert(sizeof(tVolumeFade) == 0x20, "tVolumeFade size");
 static_assert(sizeof(CVolumeFader) == 0x81c, "CVolumeFader size");
 
 extern CVolumeFader gVolumeFader; // 0xbd7f78
-extern int g_bd6f58;              // 0xbd6f58: buffers held by fades
+extern int gNumBuffers;              // 0xbd6f58: buffers held by fades

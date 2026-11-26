@@ -22,13 +22,13 @@ extern int g_c5d118;               // 0xc5d118 file handle
 extern int* g_c5d110;              // 0xc5d110 raster pixel write pointer
 extern JSAMPLE g_c5d120[];         // 0xc5d120 decoded scanline (RGB_PIXELSIZE 4)
 
-int Func_5488a0(const char* name, const char* mode);  // 0x5488a0
-int Func_5488f0(int f, void* buf, int size);          // 0x5488f0
-int Func_548910(int f, const void* buf, int size);    // 0x548910
-int Func_548930(int f, long offset, int origin);      // 0x548930
-int Func_548970(int f);                               // 0x548970
+int FileOpen(const char* name, const char* mode);  // 0x5488a0
+int FileRead(int f, void* buf, int size);          // 0x5488f0
+int FileWrite(int f, const void* buf, int size);    // 0x548910
+int FileSeek(int f, long offset, int origin);      // 0x548930
+int FileClose(int f);                               // 0x548970
 CImage_5eb* Func_637980(void* camera);                // 0x637980
-int Func_836f90(CImage_5eb* image);                   // 0x836f90
+int RwImageDestroy(CImage_5eb* image);                   // 0x836f90
 int Func_837f90(CRGBA_5eb* rgba, int format);         // 0x837f90
 
 // 0x5ebb90
@@ -77,7 +77,7 @@ void Func_5ebcd0(j_decompress_ptr cinfo, long num_bytes) {}
 
 // 0x5ebce0
 boolean Func_5ebce0(j_decompress_ptr cinfo) {
-    int n = Func_5488f0(g_c5d118, g_c5db20, 0x32000);
+    int n = FileRead(g_c5d118, g_c5db20, 0x32000);
     if (n <= 0)
         return FALSE;
     cinfo->src->next_input_byte = g_c5db20;
@@ -86,7 +86,7 @@ boolean Func_5ebce0(j_decompress_ptr cinfo) {
 }
 
 // 0x5ebd20
-void Func_5ebd20(j_decompress_ptr cinfo, long num_bytes) { Func_548930(g_c5d118, num_bytes, 1); }
+void Func_5ebd20(j_decompress_ptr cinfo, long num_bytes) { FileSeek(g_c5d118, num_bytes, 1); }
 
 // 0x5ebd40
 void Func_5ebd40(j_compress_ptr cinfo) {
@@ -96,7 +96,7 @@ void Func_5ebd40(j_compress_ptr cinfo) {
 
 // 0x5ebd60
 boolean Func_5ebd60(j_compress_ptr cinfo) {
-    Func_548910(g_c5d118, g_c5db20, 0x32000);
+    FileWrite(g_c5d118, g_c5db20, 0x32000);
     cinfo->dest->next_output_byte = g_c5db20;
     cinfo->dest->free_in_buffer = 0x32000;
     return TRUE;
@@ -106,7 +106,7 @@ boolean Func_5ebd60(j_compress_ptr cinfo) {
 void Func_5ebda0(j_compress_ptr cinfo) {
     int n = cinfo->dest->next_output_byte - g_c5db20;
     if (n > 0)
-        Func_548910(g_c5d118, g_c5db20, n);
+        FileWrite(g_c5d118, g_c5db20, n);
 }
 
 // 0x5ebdd0
@@ -133,7 +133,7 @@ void Func_5ebdd0(void* camera, jpeg_destination_mgr* dest) {
     }
     jpeg_finish_compress(&cinfo);
     jpeg_destroy_compress(&cinfo);
-    Func_836f90(image);
+    RwImageDestroy(image);
 }
 
 // 0x5ebee0
@@ -217,14 +217,14 @@ bool Func_5ec120(CRaster_5eb* raster, char* buffer) {
 }
 
 // 0x5ec1a0
-void Func_5ec1a0(void* camera, const char* path) {
+void SaveScreenJpeg(void* camera, const char* path) {
     struct jpeg_destination_mgr dest;
-    g_c5d118 = Func_5488a0(path, "wb");
+    g_c5d118 = FileOpen(path, "wb");
     if (g_c5d118 > 0) {
         dest.init_destination = Func_5ebd40;
         dest.empty_output_buffer = Func_5ebd60;
         dest.term_destination = Func_5ebda0;
         Func_5ebdd0(camera, &dest);
-        Func_548970(g_c5d118);
+        FileClose(g_c5d118);
     }
 }

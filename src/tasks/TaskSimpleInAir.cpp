@@ -3,11 +3,11 @@
 #include "Task.h"
 #include "Event.h"
 #include "Placeable.h"
-void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 
-extern int g_c0fd74; // 0xc0fd74
+extern int gTimeMs; // 0xc0fd74
 
 // 0x6a4440
 CTaskSimpleInAir::CTaskSimpleInAir(unsigned char a0, unsigned char a1, unsigned char a2) {
@@ -22,7 +22,7 @@ CTaskSimpleInAir::CTaskSimpleInAir(unsigned char a0, unsigned char a1, unsigned 
     field_34 = 0;
     field_35 = 0;
     field_38 = 0;
-    field_2c = g_c0fd74;
+    field_2c = gTimeMs;
     field_30 = 500;
     field_34 = 1;
 }
@@ -33,7 +33,7 @@ int CTaskSimpleInAir::GetTaskType() { return 241; }
 // 0x6a44c0
 CTaskSimpleInAir::~CTaskSimpleInAir() {
     if (field_1c) {
-        field_1c->Func_4d8df0((int)Func_4db9e0, 0);
+        field_1c->Func_4d8df0((int)AssocDeleteCB, 0);
     }
     if (field_38) {
         field_38->RemoveReference(&field_38);
@@ -58,7 +58,7 @@ bool CTaskSimpleInAir::Vfunc6(void* p, int priority, void* cause) {
         char* association = reinterpret_cast<char*>(field_1c);
         *reinterpret_cast<float*>(association + 0x1c) = -8.0f;
         *reinterpret_cast<unsigned short*>(association + 0x2e) |= 4;
-        field_1c->Func_4d8e10((int)Func_4db9e0, 0);
+        field_1c->Func_4d8e10((int)AssocDeleteCB, 0);
         field_1c = 0;
     }
     ped->field_46c &= ~0x200u;

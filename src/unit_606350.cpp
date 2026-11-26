@@ -85,7 +85,7 @@ public:
     CAttractorList_606 lists[10];
 };
 extern CPedAttractorManager_606* gPedAttractorManager; // 0xc96714
-bool Func_583820(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
+bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 int Func_60edf0(CVector* a, CVector* b, float r, int d); // 0x60edf0
 extern float g_8b7194; // 0x8b7194
 extern float g_8a1f38; // 0x8a1f38
@@ -433,7 +433,7 @@ void CPedAttractor::Vfunc3(int a0, int a1) {
     }
 }
 
-float Func_54cae0_607(float x1, float y1, float x2, float y2);  // 0x54cae0 angle between points
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);  // 0x54cae0 angle between points
 // the heading a1 (a float*) for queue slot a0: along the use direction (+0x74) at the head, else
 // along the queue direction (+0x68) jittered by +0x58
 // 0x606b00
@@ -446,7 +446,7 @@ void CPedAttractor::Vfunc4(int a0, int a1) {
     else
         v = field_68;
     float* out = (float*)a1;
-    *out = Func_54cae0_607(v.x, v.y, 0.0f, 0.0f);
+    *out = GetRadianAngleBetweenPoints_54cae0(v.x, v.y, 0.0f, 0.0f);
     if (a0)
         *out += RandRange_606(-field_58, field_58);
 }
@@ -536,7 +536,7 @@ bool Func_606ff0(C2dEffectAttractor_606* fx, CMatrix* m, int unused, CEntity* pe
     if (fx->type == 4) {
         fxPos.Func_5b3160(m, &fx->pos);
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
-        return Func_583820(pp, &fxPos, 1, 0, 0, 0, 0, 0, 0);
+        return IsLineOfSightClear(pp, &fxPos, 1, 0, 0, 0, 0, 0, 0);
     }
     CVector tmp;
     fxPos = fx->dir;
@@ -563,9 +563,9 @@ bool Func_606ff0(C2dEffectAttractor_606* fx, CMatrix* m, int unused, CEntity* pe
 // puts the ped on the attractor: at the effect's world position moved f along its use direction
 // (+0x28; then onto the ground), facing its queue direction (+0x1c)
 CVector* Func_5b3260_607(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
-bool Func_624a40_607(CVector* pos);                             // 0x624a40
-float Func_54cae0_607(float x1, float y1, float x2, float y2);  // 0x54cae0 angle between points
-float LimitAngle_607(float a);                                  // 0x54ca40
+bool Func_624a40(CVector* pos);                             // 0x624a40
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2);  // 0x54cae0 angle between points
+float LimitAngle(float a);                                  // 0x54ca40
 #include "Matrix.h"
 // 0x607180
 void Func_607180(C2dEffectAttractor_606* fx, CEntity* e, CPed* ped, float f) {
@@ -599,16 +599,16 @@ void Func_607180(C2dEffectAttractor_606* fx, CEntity* e, CPed* ped, float f) {
     pos.x = wpos.x + o.x;
     pos.y = wpos.y + o.y;
     pos.z = wpos.z + o.z;
-    Func_624a40_607(&pos);
+    Func_624a40(&pos);
     if (ped->m_matrix)
         ped->m_matrix->pos = pos;
     else
         *(CVector*)&ped->m_placement = pos;
-    float h = LimitAngle_607(Func_54cae0_607(queue.x, queue.y, 0.0f, 0.0f));
+    float h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f));
     ped->field_55c = h;
     ped->field_558 = h;
     ped->SetHeading(h);
-    h = LimitAngle_607(Func_54cae0_607(queue.x, queue.y, 0.0f, 0.0f));
+    h = LimitAngle(GetRadianAngleBetweenPoints_54cae0(queue.x, queue.y, 0.0f, 0.0f));
     ped->field_55c = h;
     ped->field_558 = h;
     m.Func_5b1130();

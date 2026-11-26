@@ -8,7 +8,7 @@
 #include <string.h>
 
 class CEntity;
-bool Func_5807f0_6ed(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
                      bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
 CVector* CrossProduct_6ed(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 struct CBike_6ed {
@@ -37,7 +37,7 @@ void CBike_6ed::BikeSetup() {
     p.x = fx;
     p.y = fy;
     p.z = pos[2] + 5.0f;
-    if (Func_5807f0_6ed(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
+    if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         fz = *(float*)(col + 8);
         *(int*)(b + 0x544) = *(unsigned char*)(col + 0x25);
         *(CEntity**)(b + 0x48c) = hit;
@@ -50,7 +50,7 @@ void CBike_6ed::BikeSetup() {
     p.x = rx;
     p.y = ry;
     p.z = pos[2] + 5.0f;
-    if (Func_5807f0_6ed(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
+    if (ProcessVerticalLine(&p, pos[2] - 5.0f, col, &hit, 1, 0, 0, 0, 0, 0, 0)) {
         rz = *(float*)(col + 8);
         *(int*)(b + 0x570) = *(unsigned char*)(col + 0x25);
         *(CEntity**)(b + 0x48c) = hit;
@@ -140,14 +140,14 @@ CVector CBike_6ed::GetDoorPosition_6ede90(CVector offset, CVector seat) {
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_94a570; // 0x94a570
-// 0x89c5e0 target: ??__Eg_ca8898@@YAXXZ
-float g_ca8898 = g_94a570 * 10.0; // 0xca8898
+// 0x89c5e0 target: ??__EgBikeGripScale@@YAXXZ
+float gBikeGripScale = g_94a570 * 10.0; // 0xca8898
 
 // 0x6ee0a0 constructs a bike in a vehicle-pool slot.
 extern void* gCBikeVtbl_8bc76c[]; // 0x8bc76c
-extern char* gBikeModelInfos_b12818[]; // 0xb12818
+extern char* gModelInfos[]; // 0xb12818
 
-extern char* gBikeRwEngine_6ec; // 0xd23664
+extern char* gRwEngineInstance; // 0xd23664
 extern unsigned gBikeRenderTime_6ec; // 0xc0fd74
 struct CBikeRendering_6ec {
     void RenderWithDirt(); // 0x70ad10
@@ -160,8 +160,8 @@ void CBike::Vfunc18() {
     typedef int (__cdecl *RenderStateGet)(int, int*);
     typedef int (__cdecl *RenderStateSet)(int, int);
     int previous = 0;
-    (*(RenderStateGet*)(gBikeRwEngine_6ec + 0x24))(0x1e, &previous);
-    (*(RenderStateSet*)(gBikeRwEngine_6ec + 0x20))(0x1e, 1);
+    (*(RenderStateGet*)(gRwEngineInstance + 0x24))(0x1e, &previous);
+    (*(RenderStateSet*)(gRwEngineInstance + 0x20))(0x1e, 1);
     char* bike = (char*)this;
     *(unsigned*)(bike + 0x4d0) = gBikeRenderTime_6ec + 3000;
     CBikeRendering_6ec* rendering = (CBikeRendering_6ec*)this;
@@ -170,7 +170,7 @@ void CBike::Vfunc18() {
         rendering->UpdateLeanMatrix();
         rendering->RenderLights(0, (CMatrix*)(bike + 0x5cc), 1);
     }
-    (*(RenderStateSet*)(gBikeRwEngine_6ec + 0x20))(0x1e, previous);
+    (*(RenderStateSet*)(gRwEngineInstance + 0x20))(0x1e, previous);
 }
 
 int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char* points,
@@ -211,7 +211,7 @@ int CBike::Vfunc22(int entityValue, int pointsValue) {
         if (!(*(char**)(riderCol + 0x2c))[6]) {
             CMatrix riderMatrix;
             riderMatrix.Func_5b2440(m_matrix);
-            char* model = gBikeModelInfos_b12818[m_modelIndex];
+            char* model = gModelInfos[m_modelIndex];
             CVector* dummy = *(CVector**)(model + 0x5c);
             if (*(int*)(model + 0x3c) != 5)
                 dummy += 4;
@@ -278,11 +278,11 @@ extern char gHandling_caca24[][0xe0]; // 0xcaca24
 extern char gBikeHandling_cb5964[][0x40]; // 0xcb5964
 extern char gVehicleAnimGroups_bd4bac[][0x20]; // 0xbd4bac (group's bike animation ID)
 extern unsigned gBikeFrameTime_c0fd74; // 0xc0fd74
-int BikeClumpNodes_6ee(void* clump, void* out); // 0x4cf4a0
-void* BikeAlloc_6ee(unsigned size, int hint); // 0x778660
+int BikeClumpNodes(void* clump, void* out); // 0x4cf4a0
+void* RwMalloc(unsigned size, int hint); // 0x778660
 
 struct BikeHandlingManager_6ee { void* FindBikeHandling(unsigned char id); }; // 0x6f88f0
-extern BikeHandlingManager_6ee gBikeHandlingManager_caca10; // 0xcaca10
+extern BikeHandlingManager_6ee gHandlingMgr; // 0xcaca10
 
 struct BikeModelInfo_6ee { void ChooseColours(char*, char*, char*, char*, int); }; // 0x4d2800
 struct BikeAudio_6ee { void Initialise(void* vehicle); }; // 0x503200
@@ -304,7 +304,7 @@ BikeCtor_6ee* BikeCtor_6ee::Construct(int model, unsigned char createdBy) {
     BIKE_AT(void**, 0) = gCBikeVtbl_8bc76c;
     BIKE_AT(int, 0x60c) = BIKE_AT(int, 0x610) = 0;
     ((BikeAnimationInit_6ee*)(bike + 0x640))->Reset();
-    char* modelInfo = gBikeModelInfos_b12818[model];
+    char* modelInfo = gModelInfos[model];
     unsigned char handlingId = modelInfo[0x4a];
     if (*(int*)(modelInfo + 0x3c) == 9) {
         typedef int (__thiscall *GetGroup)(void*);
@@ -319,12 +319,12 @@ BikeCtor_6ee* BikeCtor_6ee::Construct(int model, unsigned char createdBy) {
     VehicleSetModelIndex(model);
     for (int i = 0; i < 10; ++i)
         BIKE_AT(void*, 0x5a0 + i * 4) = 0;
-    BikeClumpNodes_6ee(BIKE_AT(void*, 0x18), bike + 0x5a0);
+    BikeClumpNodes(BIKE_AT(void*, 0x18), bike + 0x5a0);
     char* handling = gHandling_caca24[handlingId];
     BIKE_AT(char*, 0x384) = handling;
     BIKE_AT(char*, 0x63c) = gBikeHandling_cb5964[handlingId];
     BIKE_AT(unsigned, 0x38c) = *(unsigned*)(handling + 0xd0);
-    BIKE_AT(void*, 0x388) = gBikeHandlingManager_caca10.FindBikeHandling(handlingId);
+    BIKE_AT(void*, 0x388) = gHandlingMgr.FindBikeHandling(handlingId);
     BIKE_AT(float, 0x740) = 20.0f;
     ((BikeModelInfo_6ee*)modelInfo)->ChooseColours(bike + 0x434, bike + 0x435, bike + 0x436, bike + 0x437, 1);
     BIKE_AT(float, 0x798) = BIKE_AT(float, 0x79c) = BIKE_AT(float, 0x7a0) = 0.0f;
@@ -367,7 +367,7 @@ BikeCtor_6ee* BikeCtor_6ee::Construct(int model, unsigned char createdBy) {
     const float uninitialisedLine = 99999.9921875f;
     if (!lines) {
         colData[6] = 4;
-        lines = (char*)BikeAlloc_6ee(0x80, 0);
+        lines = (char*)RwMalloc(0x80, 0);
         *(float*)(lines + 0x28) = uninitialisedLine;
     }
     *(float*)(lines + 8) = uninitialisedLine;
@@ -387,11 +387,11 @@ BikeCtor_6ee* BikeCtor_6ee::Construct(int model, unsigned char createdBy) {
 #undef BIKE_AT
 
 void gta_missing_at(unsigned addr, const char* what);
-void UpdateSimpleBikeAI_6eb(CVehicle* vehicle); // 0x41ea40
-void MoveSimpleBike_6eb(CVehicle* vehicle); // 0x438c50
-void DriveBikeAI_6eb(CVehicle* vehicle); // 0x43a050
-extern char gBikeRecordUseAI_9f50c0[16]; // 0x9f50c0
-extern float gBikeStep_c0fd50; // 0xc0fd50
+void UpdateSimpleBikeAI(CVehicle* vehicle); // 0x41ea40
+void MoveSimpleBike(CVehicle* vehicle); // 0x438c50
+void DriveBikeAI(CVehicle* vehicle); // 0x43a050
+extern char g_9f50c0[16]; // 0x9f50c0
+extern float gTimeStep; // 0xc0fd50
 struct BikeTransmission_6eb { void CalcGear(float speed, unsigned char& gear); }; // 0x70a320
 struct BikeVehicle_6eb {
     float WheelRotation(int type, CVector* forward, CVector* speed, float radius); // 0x70b200
@@ -403,7 +403,7 @@ struct BikeVehicle_6eb {
 bool CBike::Vfunc66(int* flags) {
     char* bike = (char*)this;
     CVehicle* vehicle = (CVehicle*)this;
-    char* model = gBikeModelInfos_b12818[vehicle->m_modelIndex];
+    char* model = gModelInfos[vehicle->m_modelIndex];
     unsigned char& input = BIKE_AT(unsigned char, 0x428);
     unsigned char& bikeFlags = BIKE_AT(unsigned char, 0x614);
     float& gas = BIKE_AT(float, 0x49c);
@@ -411,7 +411,7 @@ bool CBike::Vfunc66(int* flags) {
     int& hazardTimer = BIKE_AT(int, 0x514);
     BIKE_AT(unsigned char, 0x3db) &= 0xfc;
     int recording = BIKE_AT(signed char, 0x424);
-    if (recording >= 0 && !gBikeRecordUseAI_9f50c0[recording]) {
+    if (recording >= 0 && !g_9f50c0[recording]) {
         *flags += 2;
         return false;
     }
@@ -424,15 +424,15 @@ bool CBike::Vfunc66(int* flags) {
         *flags += 2;
         break;
     case 2: {
-        UpdateSimpleBikeAI_6eb(vehicle);
+        UpdateSimpleBikeAI(vehicle);
         vehicle->CPhysical::Vfunc10();
-        MoveSimpleBike_6eb(vehicle);
+        MoveSimpleBike(vehicle);
         BIKE_AT(char, 0x806) = BIKE_AT(char, 0x805);
         BIKE_AT(short, 0x804) = 0x202;
         BikeTransmission_6eb* transmission = (BikeTransmission_6eb*)(BIKE_AT(char*, 0x384) + 0x2c);
         transmission->CalcGear((float)(BIKE_AT(float, 0x3c8) / 50.0), BIKE_AT(unsigned char, 0x4b4));
         for (int i = 0; i < 2; ++i) {
-            float step = gBikeStep_c0fd50;
+            float step = gTimeStep;
             float radius = (float)(*(float*)(model + 0x40 + i * 4) * 0.5);
             float rotation = ((BikeVehicle_6eb*)this)->WheelRotation(
                 0, &vehicle->m_matrix->up, &BIKE_AT(CVector, 0x44), radius);
@@ -448,8 +448,8 @@ bool CBike::Vfunc66(int* flags) {
     }
     case 3:
     case 12:
-        UpdateSimpleBikeAI_6eb(vehicle);
-        DriveBikeAI_6eb(vehicle);
+        UpdateSimpleBikeAI(vehicle);
+        DriveBikeAI(vehicle);
         if (BIKE_AT(unsigned char, 0x3db) & 3)
             vehicle->Vfunc54();
         *flags += 2;
@@ -517,16 +517,16 @@ struct BikePad_6ec {
     short Func_550e10(); // 0x550e10 accelerate
     short Func_550a90(); // 0x550a90 brake
 };
-BikePad_6ec* GetPad_6ec(int i); // 0x550530
+BikePad_6ec* GetPad(int i); // 0x550530
 struct BikePlayer_6ec { void Func_6290b0(); }; // 0x6290b0
-BikePlayer_6ec* FindPlayerPed_6ec(int player); // 0x560ee0
-extern char g_bfc063_6ec;              // 0xbfc063
-extern char g_cb92d2_6ec;              // 0xcb92d2
+BikePlayer_6ec* FindPlayerPed(int player); // 0x560ee0
+extern char g_bfc063;              // 0xbfc063
+extern char g_cb92d2;              // 0xcb92d2
 extern int gBikeMouseSteer_cb92d4;     // 0xcb92d4 2 while the mouse steers
-extern float g_c007c4_6ec;             // 0xc007c4 (mouse x)
-extern float g_c007c8_6ec;             // 0xc007c8 (mouse y)
+extern float g_c007c4;             // 0xc007c4 (mouse x)
+extern float g_c007c8;             // 0xc007c8 (mouse y)
 extern float gBikeSteerSquared_ca8894; // 0xca8894
-extern int gGameLogicState_6ec;        // 0x9e2358
+extern int gGameLogicState;        // 0x9e2358
 extern unsigned gTimeInMs_6ec;         // 0xc0fd74
 extern float gBikeSpeedLimit_8bc5e0;   // 0x8bc5e0
 extern double gBikeSpeedLimit_8bc5d8;  // 0x8bc5d8
@@ -546,18 +546,18 @@ void CBike::Vfunc24(int a0) {
     float& gas = BIKE_AT(float, 0x49c);
     float& brake = BIKE_AT(float, 0x4a0);
     float forward = m_matrix->up.y * speed.y + m_matrix->up.x * speed.x + m_matrix->up.z * speed.z;
-    if (GetPad_6ec(padIndex)->Func_550ae0())
+    if (GetPad(padIndex)->Func_550ae0())
         input |= 0x20;
     else
-        input ^= (((GetPad_6ec(padIndex)->Func_550a50() != 0) << 5) ^ input) & 0x20;
+        input ^= (((GetPad(padIndex)->Func_550a50() != 0) << 5) ^ input) & 0x20;
 
-    if (g_bfc063_6ec && g_cb92d2_6ec) {
-        GetPad_6ec(padIndex);
+    if (g_bfc063 && g_cb92d2) {
+        GetPad(padIndex);
         bool mouse = true;
-        if (g_c007c4_6ec == 0.0f && (GetPad_6ec(padIndex), g_c007c8_6ec == 0.0f)) {
+        if (g_c007c4 == 0.0f && (GetPad(padIndex), g_c007c8 == 0.0f)) {
             if (!(0.0f < fabsf(steer)) || gBikeMouseSteer_cb92d4 != 2 ||
-                GetPad_6ec(padIndex)->Func_550550() || GetPad_6ec(padIndex)->Func_550590()) {
-                if (!GetPad_6ec(padIndex)->Func_550550() && !GetPad_6ec(padIndex)->Func_550590() &&
+                GetPad(padIndex)->Func_550550() || GetPad(padIndex)->Func_550590()) {
+                if (!GetPad(padIndex)->Func_550550() && !GetPad(padIndex)->Func_550590() &&
                     gBikeMouseSteer_cb92d4 == 2)
                     goto clamp;
                 mouse = false;
@@ -565,25 +565,25 @@ void CBike::Vfunc24(int a0) {
         }
         if (mouse) {
             gBikeMouseSteer_cb92d4 = 2;
-            if (!PAD_SHORT(GetPad_6ec(padIndex), 0x2c)) {
-                GetPad_6ec(padIndex);
-                steer = (float)(steer - g_c007c4_6ec * gBikeMouseScale_8bc5f0);
-                GetPad_6ec(padIndex);
-                lean = (float)(lean - g_c007c8_6ec * gBikeMouseScale_8bc5f0);
+            if (!PAD_SHORT(GetPad(padIndex), 0x2c)) {
+                GetPad(padIndex);
+                steer = (float)(steer - g_c007c4 * gBikeMouseScale_8bc5f0);
+                GetPad(padIndex);
+                lean = (float)(lean - g_c007c8 * gBikeMouseScale_8bc5f0);
             }
-            if (fabsf(steer) < 0.35f || PAD_SHORT(GetPad_6ec(padIndex), 0x2c))
-                steer *= (float)pow((double)0.98f, (double)gBikeStep_c0fd50);
-            if (fabsf(lean) < 0.35f || PAD_SHORT(GetPad_6ec(padIndex), 0x2c))
-                lean *= (float)pow((double)0.98f, (double)gBikeStep_c0fd50);
+            if (fabsf(steer) < 0.35f || PAD_SHORT(GetPad(padIndex), 0x2c))
+                steer *= (float)pow((double)0.98f, (double)gTimeStep);
+            if (fabsf(lean) < 0.35f || PAD_SHORT(GetPad(padIndex), 0x2c))
+                lean *= (float)pow((double)0.98f, (double)gTimeStep);
             goto clamp;
         }
         gBikeMouseSteer_cb92d4 = 0;
     }
     {
-        float step = gBikeStep_c0fd50;
-        steer = (float)((-GetPad_6ec(padIndex)->Func_550550() / 128.0 - steer) * 0.2f * step + steer);
-        step = gBikeStep_c0fd50;
-        lean = (float)((-GetPad_6ec(padIndex)->Func_550590() / 128.0 - lean) * 0.2f * step + lean);
+        float step = gTimeStep;
+        steer = (float)((-GetPad(padIndex)->Func_550550() / 128.0 - steer) * 0.2f * step + steer);
+        step = gTimeStep;
+        lean = (float)((-GetPad(padIndex)->Func_550590() / 128.0 - lean) * 0.2f * step + lean);
     }
 clamp:
     if (steer <= -1.0f)
@@ -595,13 +595,13 @@ clamp:
     else if (lean >= 1.0f)
         lean = 1.0f;
 
-    float pedal = (float)((GetPad_6ec(padIndex)->Func_550e10() - GetPad_6ec(padIndex)->Func_550a90()) / 255.0);
+    float pedal = (float)((GetPad(padIndex)->Func_550e10() - GetPad(padIndex)->Func_550a90()) / 255.0);
     float absForward = forward < 0.0f ? -forward : forward;
     if (absForward < 0.01f) {
-        if (GetPad_6ec(padIndex)->Func_550e10() > 150.0 && GetPad_6ec(padIndex)->Func_550a90() > 150.0 &&
+        if (GetPad(padIndex)->Func_550e10() > 150.0 && GetPad(padIndex)->Func_550a90() > 150.0 &&
             BIKE_AT(int, 0x594) != 10) {
-            gas = (float)(GetPad_6ec(padIndex)->Func_550e10() / 255.0);
-            brake = (float)(GetPad_6ec(padIndex)->Func_550a90() / 255.0);
+            gas = (float)(GetPad(padIndex)->Func_550e10() / 255.0);
+            brake = (float)(GetPad(padIndex)->Func_550a90() / 255.0);
             BIKE_AT(short, 0x7a8) = 1;
         } else {
             gas = pedal;
@@ -617,7 +617,7 @@ clamp:
 
     gBikeSteerSquared_ca8894 = steer >= 0.0f ? steer * steer : -steer * steer;
     int recording = BIKE_AT(signed char, 0x424);
-    if (recording < 0 || gBikeRecordUseAI_9f50c0[recording])
+    if (recording < 0 || g_9f50c0[recording])
         BIKE_AT(float, 0x494) = (float)(*(float*)(BIKE_AT(char*, 0x384) + 0xa0) * 3.1415927410125732 /
                                         180.0 * gBikeSteerSquared_ca8894);
     if (BIKE_AT(unsigned char, 0x429) & 0x10) {
@@ -631,11 +631,11 @@ clamp:
         else
             BIKE_AT(float, 0x494) = (float)(BIKE_AT(float, 0x494) - 0.03f);
     }
-    if (PAD_SHORT(GetPad_6ec(0), 0x10e) && gGameLogicState_6ec != 2) {
+    if (PAD_SHORT(GetPad(0), 0x10e) && gGameLogicState != 2) {
         input |= 0x20;
         brake = 1.0f;
         gas = 0.0f;
-        FindPlayerPed_6ec(-1)->Func_6290b0();
+        FindPlayerPed(-1)->Func_6290b0();
         float magnitude = sqrtf(speed.MagnitudeSqrInline());
         if (magnitude > gBikeSpeedLimit_8bc5e0) {
             float scale = (float)(gBikeSpeedLimit_8bc5d8 / magnitude);

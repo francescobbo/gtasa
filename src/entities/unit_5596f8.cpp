@@ -9,66 +9,66 @@
 #include <math.h>
 #include <stdlib.h>
 
-extern unsigned short gScanCode_c100c0; // 0xc100c0
-void ClearScanCodes_57c660();           // 0x57c660
-extern char* gModelInfos_55[20000];  // 0xb12818
-extern float* gTmpMatrixA_bffbf0;       // 0xbffbf0
-void RwMatrixUpdate_560(float* m);      // 0x8260c0
-void Func_8225d0(CVector* out, CVector* in, float* rw); // 0x8225d0
-void* Func_822570(CVector* out, CVector* in, float* rw); // 0x822570
+extern unsigned short gScanCode; // 0xc100c0
+void ClearScanCodes();           // 0x57c660
+extern char* gModelInfos[20000];  // 0xb12818
+extern float* gTmpMatrixA;       // 0xbffbf0
+void RwMatrixUpdate_8260c0(float* m);      // 0x8260c0
+void RwV3dTransformVector(CVector* out, CVector* in, float* rw); // 0x8225d0
+void* RwV3dTransformPoint(CVector* out, CVector* in, float* rw); // 0x822570
 struct CPedIntelligence_55e { char* Func_61d520(); }; // 0x61d520 (a task; +0xe its type byte)
 struct CColPoint_55 { char data[0x2c]; CColPoint_55() {} }; // name ours; 0x2c bytes, empty ctor (guard 0xc015a8)
 struct CSurfaceInfos_55 { float Func_5772f0(void* colPoint); }; // 0x5772f0
-extern CSurfaceInfos_55 gSurfaceInfos_c0c750; // 0xc0c750
+extern CSurfaceInfos_55 gSurfaceInfos; // 0xc0c750
 class CUnk_422467;
-CUnk_422467* Func_425790(CUnk_422467* p0); // 0x425790
-extern float gTimeStep_c0fd50; // 0xc0fd50
+CUnk_422467* SlowVehicleAtPathNode(CUnk_422467* p0); // 0x425790
+extern float gTimeStep; // 0xc0fd50
 extern float gF_940030;        // 0x940030 per-step damping base of 0x55e970
 extern char g_c100b4;          // 0xc100b4
-void Func_4074a0();            // 0x4074a0 bumps the scan code (the same as 0x55e910's inline code)
+void IncrementScanCode();            // 0x4074a0 bumps the scan code (the same as 0x55e910's inline code)
 extern float gF_94002c;        // 0x94002c (2.0: field_9c factor of 0x55ee80)
 void Func_552fc0(float step);  // 0x552fc0 (time step back, at least 1e-5)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern char gSectors_55c[];       // 0xc103f0 120 x 120 sectors of 8 bytes (buildings, dummies)
-extern char gRepeatSectors_55c[]; // 0xc2c5f0 16 x 16 sectors of 12 bytes (vehicles, peds, objects)
+extern char gSectors[];       // 0xc103f0 120 x 120 sectors of 8 bytes (buildings, dummies)
+extern char gRepeatSectors[]; // 0xc2c5f0 16 x 16 sectors of 12 bytes (vehicles, peds, objects)
 extern char g_c100ba;             // 0xc100ba
 extern float gF_940050;           // 0x940050 (150.0)
 extern float gF_940054;           // 0x940054 (1.0)
 extern float gF_940058;           // 0x940058 (0.02, move speed squared)
 extern float gF_94005c;           // 0x94005c (0.01, turn speed squared)
 float DotProduct_55c(CVector* a, CVector* b);            // 0x410150
-CVector* Func_4102e0(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
-char* Func_560ee0(int player);                           // 0x560ee0
+CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
+char* FindPlayerPed(int player);                           // 0x560ee0
 struct CSurfaceInfos_55c { int Func_576d40(int surface); }; // 0x576d40
 extern float gF_9400cc;           // 0x9400cc (4.0)
 extern float gF_9400d0;           // 0x9400d0 (0.2)
-extern unsigned short gModel_93fe1c, gModel_93fdd0, gModel_93fdd4; // 0x93fe1c 0x93fdd0 0x93fdd4 (model ids)
+extern unsigned short g_93fe1c, gModel_93fdd0, gModel_93fdd4; // 0x93fe1c 0x93fdd0 0x93fdd4 (model ids)
 extern char g_9e0c8e;             // 0x9e0c8e
-bool Func_46f6c0(CEntity* e);     // 0x46f6c0
+bool IsGlassModel(CEntity* e);     // 0x46f6c0
 void Func_738a10(CEntity* e, float f); // 0x738a10
 void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0x739910
 void Func_45d0c0(CVector pos, int a);  // 0x45d0c0
-void Func_572cd0(unsigned short stat, float v); // 0x572cd0
-void* Func_560da0(int i, bool b); // 0x560da0
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
+void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
 struct CFx_b125e0 { void Func_4a7570(CVector* pos); }; // 0x4a7570
-extern CFx_b125e0 gObj_b125e0;    // 0xb125e0
+extern CFx_b125e0 gFx;    // 0xb125e0
 struct CAudioCollisions_559 {
     void Func_512fb0(CEntity* a, CEntity* b, unsigned char surfA, unsigned char surfB, void* colPoint,
                      CVector* normal, float impulse, float volume, bool x, bool y); // 0x512fb0
 };
-extern CAudioCollisions_559 gObj_93c998; // 0x93c998
-extern char gArr_c100d0_559[];         // 0xc100d0 player infos (0x190 each)
-extern unsigned char gField_c100bc_559; // 0xc100bc current player
-static inline int gScanIdx_559() { return gField_c100bc_559; }
+extern CAudioCollisions_559 gAudio; // 0x93c998
+extern char gPlayers[];         // 0xc100d0 player infos (0x190 each)
+extern unsigned char gPlayerIndex; // 0xc100bc current player
+static inline int gScanIdx_559() { return gPlayerIndex; }
 
 
 // bumps the scan code (0x57c660 clears every entity's when it wraps)
 static inline void NextScanCode_55() {
-    if (gScanCode_c100c0 < 0xffff)
-        gScanCode_c100c0++;
+    if (gScanCode < 0xffff)
+        gScanCode++;
     else {
-        ClearScanCodes_57c660();
-        gScanCode_c100c0 = 1;
+        ClearScanCodes();
+        gScanCode = 1;
     }
 }
 
@@ -105,8 +105,8 @@ static inline float EffMass_559(CPhysical* e, CVector d, void* cp, float mf) {
     return 1.0f / (k / (mf * e->field_90));
 }
 static inline void StatHit_559() {
-    *(int*)(gArr_c100d0_559 + gScanIdx_559() * 0x190 + 0x140) += 2;
-    Func_572cd0(0x7d, (float)(rand() % 30 + 30));
+    *(int*)(gPlayers + gScanIdx_559() * 0x190 + 0x140) += 2;
+    IncrementStat(0x7d, (float)(rand() % 30 + 30));
 }
 
 // the collision response between this and other at colPoint; a / b get the two impulses
@@ -177,7 +177,7 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
                     *b = imp;
                     if ((other->field_40 & 4) || !(*(float*)(info + 0x14) < 9999.0f) || !(*(float*)(info + 0x14) < *a))
                         return Func_5544e0(other, cp, a);
-                    if (Func_46f6c0(other))
+                    if (IsGlassModel(other))
                         Func_739910(other, *a, *(CVector*)m_moveSpeed, *(CVector*)cp, 0);
                     else if (!(other->field_40 & 4)) {
                         other->Vfunc4(0);
@@ -213,9 +213,9 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
                         if (!(other->m_flags & 1)) {
                             if (!(field_40 & 4)) {
                                 CVector f = Scale_559(cp, *a), q;
-                                Func_553b20(*Func_4102e0(&q, &f, *(float*)(info + 0x18) + *(float*)(info + 0x18)), r, true);
+                                Func_553b20(*DivideVector(&q, &f, *(float*)(info + 0x18) + *(float*)(info + 0x18)), r, true);
                             }
-                            gObj_93c998.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, CpNormal_559(cp),
+                            gAudio.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, CpNormal_559(cp),
                                                     (*a / eff + *a / eff) * *(float*)(info + 0x18), 1.0f, false, false);
                             return false;
                         }
@@ -223,19 +223,19 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
                     float i14 = *(float*)(info + 0x14);
                     if ((other->field_40 & 4) || !(i14 < 9999.0f)
                         || (!(i14 < *a) && !(((m_flags >> 4) & 1) && ((m_flags >> 12) & 1)))) {
-                        if (Func_46f6c0(other))
+                        if (IsGlassModel(other))
                             Func_738a10(other, *a);
                         return Func_5544e0(other, cp, a);
                     }
-                    if (Func_46f6c0(other))
+                    if (IsGlassModel(other))
                         Func_739910(other, *a, *(CVector*)m_moveSpeed, *(CVector*)cp, 0);
                     else
                         other->Vfunc4(0);
                     unsigned mi = (unsigned)other->m_modelIndex;
                     CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
                     bool set40 = false;
-                    if (mi == gModel_93fe1c && !(*(unsigned char*)((char*)other + 0x140) & 0x40)) {
-                        gObj_b125e0.Func_4a7570(op);
+                    if (mi == g_93fe1c && !(*(unsigned char*)((char*)other + 0x140) & 0x40)) {
+                        gFx.Func_4a7570(op);
                         set40 = true;
                     } else if ((mi == gModel_93fdd0 || mi == gModel_93fdd4) && !(*(unsigned char*)((char*)other + 0x140) & 0x40)) {
                         int rr = rand();
@@ -290,7 +290,7 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
             CVector fA = Scale_559(cp, *a);
             if (!(field_40 & 4) && !(field_40 & 0x2000)) {
                 Func_5539e0(fA);
-                gObj_93c998.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
+                gAudio.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
             }
             if (both) {
                 float vB = ((other->m_flags >> 12) & 1) ? v : v - (uB - v) * e;
@@ -300,7 +300,7 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
                     if ((other->m_flags >> 5) & 1)
                         other->Func_5593d0();
                     other->Func_5539e0(fB);
-                    gObj_93c998.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
+                    gAudio.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
                 }
             }
             return true;
@@ -337,8 +337,8 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
                 other->Func_5593d0();
             other->Func_553b20(fB, rB, true);
         }
-        gObj_93c998.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
-        gObj_93c998.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
+        gAudio.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
+        gAudio.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
         return true;
     }
 
@@ -392,9 +392,9 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
             }
         }
         if (g_9e0c8e) {
-            if ((CPhysical*)Func_560da0(-1, false) == this && (other->m_typeStatus & 7) == 2 && ((char*)other)[0x4a4] != 2)
+            if ((CPhysical*)FindPlayerVehicle_560da0(-1, false) == this && (other->m_typeStatus & 7) == 2 && ((char*)other)[0x4a4] != 2)
                 other->field_40 &= ~2u;
-            if ((CPhysical*)Func_560da0(-1, false) == other && (m_typeStatus & 7) == 2 && ((char*)this)[0x4a4] != 2)
+            if ((CPhysical*)FindPlayerVehicle_560da0(-1, false) == other && (m_typeStatus & 7) == 2 && ((char*)this)[0x4a4] != 2)
                 field_40 &= ~2u;
         }
         if (!(field_40 & 4))
@@ -404,8 +404,8 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
                 other->Func_5593d0();
             other->Func_553b20(fB, pB, true);
         }
-        gObj_93c998.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
-        gObj_93c998.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
+        gAudio.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
+        gAudio.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
         return true;
     }
     // this turns, other doesn't
@@ -446,8 +446,8 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
             other->Func_5593d0();
         other->Func_5539e0(fB);
     }
-    gObj_93c998.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
-    gObj_93c998.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
+    gAudio.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
+    gAudio.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
     return true;
 }
 
@@ -460,7 +460,7 @@ static inline void CollideAll_55(CPhysical* self, CEntity* e, CColPoint_55* pts,
             self->Func_5538b0(*a, e, cp, 1.0f);
             ((CPhysical*)e)->Func_5538b0(*b, self, cp, -1.0f);
             if (apply) {
-                float f = gSurfaceInfos_c0c750.Func_5772f0(cp) / n;
+                float f = gSurfaceInfos.Func_5772f0(cp) / n;
                 if (self->Func_5568e0(e, f, cp)) {
                     self->m_flags |= 8;
                     e->m_flags |= 8;
@@ -483,7 +483,7 @@ static float ContactMass_55b(CPhysical* body, const CVector& offset, void* conta
 
 static void ContactSound_55b(CPhysical* first, CPhysical* second, void* contact, bool reverse, float speed) {
     unsigned char* surface = static_cast<unsigned char*>(contact);
-    gObj_93c998.Func_512fb0(first, second, surface[reverse ? 0x23 : 0x20], surface[reverse ? 0x20 : 0x23],
+    gAudio.Func_512fb0(first, second, surface[reverse ? 0x23 : 0x20], surface[reverse ? 0x20 : 0x23],
                            contact, CpNormal_559(contact), speed, 1.0f, false, false);
 }
 
@@ -556,7 +556,7 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
                 char* info = *reinterpret_cast<char**>(reinterpret_cast<char*>(other) + 0x160);
                 if ((*a <= *reinterpret_cast<float*>(info + 0x14) && !(m_flags & 0x10)) ||
                     (other->field_40 & 4)) {
-                    if (Func_46f6c0(other))
+                    if (IsGlassModel(other))
                         Func_738a10(other, *a);
                     CVector force = Scale_559(contact, *a);
                     bool vehicle = (m_typeStatus & 7) == 2;
@@ -567,21 +567,21 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
                     ContactSound_55b(this, other, contact, false, *a / mass);
                     return true;
                 }
-                if (Func_46f6c0(other))
+                if (IsGlassModel(other))
                     Func_739910(other, *a, *reinterpret_cast<CVector*>(m_moveSpeed),
                                  *static_cast<CVector*>(contact), 0);
                 else if (!(other->field_40 & 4))
                     other->Vfunc4(0);
                 unsigned model = other->m_modelIndex;
                 unsigned& objFlags = *reinterpret_cast<unsigned*>(reinterpret_cast<char*>(other) + 0x140);
-                if (model == gModel_93fe1c && !(objFlags & 0x40)) {
-                    gObj_b125e0.Func_4a7570(other->GetPosition());
+                if (model == g_93fe1c && !(objFlags & 0x40)) {
+                    gFx.Func_4a7570(other->GetPosition());
                     objFlags |= 0x40;
                 } else if ((model == gModel_93fdd0 || model == gModel_93fdd4) && !(objFlags & 0x40)) {
                     int count = rand() % 100;
                     Func_45d0c0(*other->GetPosition(), count);
                     objFlags |= 0x40;
-                } else if (!reinterpret_cast<CBaseModelInfo*>(gModelInfos_55[model])->Vfunc1()) {
+                } else if (!reinterpret_cast<CBaseModelInfo*>(gModelInfos[model])->Vfunc1()) {
                     objFlags |= 0x40;
                 }
             } else if (!(other->field_40 & 4)) {
@@ -696,7 +696,7 @@ static inline void CollideMoving_55c(CPhysical* self, CEntity* e, char* cp, int 
                     *maxB = *b;
                 self->Func_5538b0(*a, e, cp, 1.0f);
                 ((CPhysical*)e)->Func_5538b0(*b, self, cp, -1.0f);
-                float f = ((CSurfaceInfos_55*)&gSurfaceInfos_c0c750)->Func_5772f0(cp) / n;
+                float f = ((CSurfaceInfos_55*)&gSurfaceInfos)->Func_5772f0(cp) / n;
                 if ((self->m_typeStatus & 7) == 2 && (e->m_typeStatus & 7) == 2
                     && (gF_940058 < ((CVector*)self->m_moveSpeed)->MagnitudeSqr()
                         || gF_94005c < ((CVector*)self->field_50)->MagnitudeSqr()))
@@ -723,7 +723,7 @@ static inline void HitObjectFromAbove_55c(CEntity* obj, CEntity* veh, char* cp) 
     CMatrix inv;
     inv.m_attached = 0;
     inv.m_ownsAttached = 0;
-    float* box = *(float**)(gModelInfos_55[obj->m_modelIndex] + 0x14);
+    float* box = *(float**)(gModelInfos[obj->m_modelIndex] + 0x14);
     CVector d = {box[3] - box[0], box[4] - box[1], box[5] - box[2]};
     CVector t;
     d = *Func_5b3320(&t, obj->m_matrix, &d);
@@ -745,7 +745,7 @@ bool CPhysical::Func_55c9d0(int x, int y) {
     char* cps = (char*)colPoints;
     float a = -1.0f, b = -1.0f;
     char D = 0, f19 = 0, f2a = 0, E = 0;
-    float radius = *(float*)(*(char**)(gModelInfos_55[m_modelIndex] + 0x14) + 0x24);
+    float radius = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
     int list = 4;
     bool result = false;
     CVector centre;
@@ -756,8 +756,8 @@ bool CPhysical::Func_55c9d0(int x, int y) {
     int cy = y > 0 ? y : 0;
     if (cy >= 0x77)
         cy = 0x77;
-    char* sector = gSectors_55c + (cx + cy * 120) * 8;
-    char* rsector = gRepeatSectors_55c + ((y & 15) * 16 + (x & 15)) * 12;
+    char* sector = gSectors + (cx + cy * 120) * 8;
+    char* rsector = gRepeatSectors + ((y & 15) * 16 + (x & 15)) * 12;
     void** head;
     do {
         list--;
@@ -770,7 +770,7 @@ bool CPhysical::Func_55c9d0(int x, int y) {
         for (void** node = (void**)*head; node;) {
             CEntity* e = (CEntity*)node[0];
             node = (void**)node[1];
-            if (!(e->m_flags & 1) || e == this || *(unsigned short*)&e->field_2c == gScanCode_c100c0)
+            if (!(e->m_flags & 1) || e == this || *(unsigned short*)&e->field_2c == gScanCode)
                 continue;
             CPhysical* pe = (CPhysical*)e;
             if (!e->Func_544060(&centre, radius)) {
@@ -807,12 +807,12 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                 Vfunc15((int)e, 0, (int)&D, (int)&f19, (int)&f2a, (int)&E);
 
             if (!(m_flags & 1) || f19 || D) {
-                *(unsigned short*)&e->field_2c = gScanCode_c100c0;
+                *(unsigned short*)&e->field_2c = gScanCode;
                 if (!D) {
                     int n = Vfunc22((int)e, (int)cps);
                     if ((field_40 & 0x10000) && !f19 && n > 0)
                         return true;
-                    if (n == 0 && *(CEntity**)&field_128 == e && (CPhysical*)Func_560ee0(-1) == this)
+                    if (n == 0 && *(CEntity**)&field_128 == e && (CPhysical*)FindPlayerPed(-1) == this)
                         field_128 = 0;
                 }
                 continue;
@@ -820,7 +820,7 @@ bool CPhysical::Func_55c9d0(int x, int y) {
 
             if ((e->m_typeStatus & 7) == 1 || (pe->field_40 & 8) || f2a) {
                 // against a building / fixed entity: only this moves
-                *(unsigned short*)&e->field_2c = gScanCode_c100c0;
+                *(unsigned short*)&e->field_2c = gScanCode;
                 int n = Vfunc22((int)e, (int)cps);
                 if (n <= 0)
                     continue;
@@ -850,7 +850,7 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                             hits++;
                             if (maxA < a)
                                 maxA = a;
-                            f = gSurfaceInfos_c0c750.Func_5772f0(cp) / n;
+                            f = gSurfaceInfos.Func_5772f0(cp) / n;
                             if ((m_typeStatus & 7) == 2) {
                                 if (*(int*)((char*)this + 0x590) == 5 && cp[0x23] == 0x2b)
                                     f = 0.0f;
@@ -861,8 +861,8 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                                 else if (*(int*)((char*)this + 0x590) == 5) {
                                     if (!(0.6f < *(float*)(cp + 0x18)))
                                         f = 0.0f;
-                                    else if (((CSurfaceInfos_55c*)&gSurfaceInfos_c0c750)->Func_576d40((unsigned char)cp[0x23]) == 3
-                                             || ((CSurfaceInfos_55c*)&gSurfaceInfos_c0c750)->Func_576d40((unsigned char)cp[0x23]) == 4)
+                                    else if (((CSurfaceInfos_55c*)&gSurfaceInfos)->Func_576d40((unsigned char)cp[0x23]) == 3
+                                             || ((CSurfaceInfos_55c*)&gSurfaceInfos)->Func_576d40((unsigned char)cp[0x23]) == 4)
                                         f = f * 3.0f;
                                 } else if (*(int*)((char*)this + 0x594) != 6) {
                                     unsigned char st = m_status;
@@ -883,7 +883,7 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                         } else {
                             if (!Func_5547c0(e, cp, &a) || (cp[0x20] == 0x3c && cp[0x23] == 0x3c))
                                 continue;
-                            f = gSurfaceInfos_c0c750.Func_5772f0(cp);
+                            f = gSurfaceInfos.Func_5772f0(cp);
                         }
                         if (Func_5563b0(f, cp))
                             m_flags |= 8;
@@ -905,7 +905,7 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                     field_50[4] -= move.y * 0.3f / fn;
                     CVector tt = {turn.x * -0.3f, turn.y * -0.3f, turn.z * -0.3f};
                     CVector q;
-                    CVector* p = Func_4102e0(&q, &tt, fn);
+                    CVector* p = DivideVector(&q, &tt, fn);
                     field_50[6] += p->x;
                     field_50[7] += p->y;
                     field_50[8] += p->z;
@@ -919,7 +919,7 @@ bool CPhysical::Func_55c9d0(int x, int y) {
             }
 
             // both move
-            *(unsigned short*)&e->field_2c = gScanCode_c100c0;
+            *(unsigned short*)&e->field_2c = gScanCode;
             int n = Vfunc22((int)e, (int)cps);
             int count = 0;
             if (n <= 0)
@@ -997,7 +997,7 @@ bool CPhysical::Func_55c9d0(int x, int y) {
             if (e->m_status == 2) {
                 e->m_status = 3;
                 if (e->m_type == 2)
-                    Func_425790((CUnk_422467*)e);
+                    SlowVehicleAtPathNode((CUnk_422467*)e);
             }
             if (g_c100b4)
                 result = true;
@@ -1014,7 +1014,7 @@ bool CPhysical::Func_55de60(void* lists) {
     float a = -1.0f, b = -1.0f;
     if (!(m_flags & 1))
         return false;
-    float radius = *(float*)(*(char**)(gModelInfos_55[m_modelIndex] + 0x14) + 0x24);
+    float radius = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
     CVector centre;
     Func_543d50(&centre);
     int i = 2;
@@ -1037,10 +1037,10 @@ bool CPhysical::Func_55de60(void* lists) {
                 if (e->m_matrix->at.z < 0.66f)
                     skip = true;
             }
-            if (e == this || skip || *(short*)&e->field_2c == (short)gScanCode_c100c0 || !(e->m_flags & 1)
+            if (e == this || skip || *(short*)&e->field_2c == (short)gScanCode || !(e->m_flags & 1)
                 || !e->Func_544060(&centre, radius))
                 continue;
-            *(short*)&e->field_2c = gScanCode_c100c0;
+            *(short*)&e->field_2c = gScanCode;
             int n = Vfunc22((int)e, (int)colPoints);
             if (n <= 0)
                 continue;
@@ -1077,7 +1077,7 @@ bool CPhysical::Func_55de60(void* lists) {
             if (e->m_status == 2) {
                 e->m_status = 3;
                 if (e->m_type == 2)
-                    Func_425790((CUnk_422467*)e);
+                    SlowVehicleAtPathNode((CUnk_422467*)e);
             }
             return true;
         }
@@ -1148,11 +1148,11 @@ void CPhysical::Vfunc12() {
         } else
             damp = g_c100b4 != 0;
         if (damp) {
-            float f = pow(gF_940030, gTimeStep_c0fd50);
+            float f = pow(gF_940030, gTimeStep);
             m_moveSpeed[0] *= f;
             m_moveSpeed[1] *= f;
             m_moveSpeed[2] *= f;
-            f = pow(gF_940030, gTimeStep_c0fd50);
+            f = pow(gF_940030, gTimeStep);
             field_50[0] *= f;
             field_50[1] *= f;
             field_50[2] *= f;
@@ -1162,7 +1162,7 @@ void CPhysical::Vfunc12() {
     saved.Func_5b2440(m_matrix);
     Func_558b70();
     m_matrix->Func_5b1920();
-    Func_4074a0();
+    IncrementScanCode();
     bool hit = false;
     if ((m_typeStatus & 7) == 2)
         field_40 |= 0x8000;
@@ -1239,7 +1239,7 @@ void CPhysical::Vfunc11() {
         if (Func_55e910() && m_status == 2) {
             m_status = 3;
             if (m_type == 2)
-                Func_425790((CUnk_422467*)this);
+                SlowVehicleAtPathNode((CUnk_422467*)this);
         }
         m_flags = m_flags & ~0x10u | 0x20;
         Func_553530();
@@ -1249,7 +1249,7 @@ void CPhysical::Vfunc11() {
         gta_missing_at(0x55ef19, "CPhysical::Vfunc11 status 12 (wheel col points) branch");
     char* self = (char*)this;
     float saved9c = field_9c;
-    float step = gTimeStep_c0fd50;
+    float step = gTimeStep;
     CVector savedSpeed = *(CVector*)m_moveSpeed;
     char flagA = 0, flagB = 0;
     CMatrix saved;
@@ -1279,7 +1279,7 @@ void CPhysical::Vfunc11() {
         float t = i * subStep;
         if (!(0.00001f < t))
             t = 0.00001f;
-        gTimeStep_c0fd50 = t;
+        gTimeStep = t;
         Func_558b70();
         bool hit = Func_55e750();
         if (m_type == 3 && m_moveSpeed[2] == 0.0f && !((((CPed*)this)->field_46c >> 1) & 1)
@@ -1363,23 +1363,23 @@ CMatrixLink* CMatrixLinkList::AddToList() {
 // n points through the matrix's rw copy (0x8225d0), out[i] from in[i]
 // 0x55fac0
 void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in) {
-    m->Func_5b23e0(gTmpMatrixA_bffbf0);
-    RwMatrixUpdate_560(gTmpMatrixA_bffbf0);
+    m->Func_5b23e0(gTmpMatrixA);
+    RwMatrixUpdate_8260c0(gTmpMatrixA);
     for (; n; n--, in++)
-        Func_8225d0(out++, in, gTmpMatrixA_bffbf0);
+        RwV3dTransformVector(out++, in, gTmpMatrixA);
 }
 
 // the same through 0x822570
 // 0x55fb20
-void Func_55fb20(CVector* out, int n, CMatrix* m, CVector* in) {
-    m->Func_5b23e0(gTmpMatrixA_bffbf0);
-    RwMatrixUpdate_560(gTmpMatrixA_bffbf0);
+void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in) {
+    m->Func_5b23e0(gTmpMatrixA);
+    RwMatrixUpdate_8260c0(gTmpMatrixA);
     for (; n; n--, in++)
-        Func_822570(out++, in, gTmpMatrixA_bffbf0);
+        RwV3dTransformPoint(out++, in, gTmpMatrixA);
 }
 
 // 0x55fe30
-void TransformSimple_55fe30(float* out, const float* t, const float* v) {
+void TransformSimple(float* out, const float* t, const float* v) {
     float c = cosf(t[3]), s = sinf(t[3]);
     out[0] = t[0] + (c * v[0] - s * v[1]);
     out[1] = c * v[1] + v[0] * s + t[1];
@@ -1403,7 +1403,7 @@ void CSimpleTransform::UpdateRwMatrix(float* rw) {
     rw[12] = x;
     rw[13] = y;
     rw[14] = z;
-    RwMatrixUpdate_560(rw);
+    RwMatrixUpdate_8260c0(rw);
 }
 // 0x5600f0
 void CSimpleTransform::UpdateMatrix(CMatrix* m) {

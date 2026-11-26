@@ -25,7 +25,7 @@ extern CEventGlobalGroup* g_b12714; // 0xb12714: created once by 0x4b31c0
 
 // the global event group, created on first use
 // 0x4b31c0
-CEventGlobalGroup* Func_4b31c0() {
+CEventGlobalGroup* GetEventGlobalGroup() {
     if (!g_b12714)
         g_b12714 = new CEventGlobalGroup;
     return g_b12714;

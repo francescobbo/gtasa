@@ -21,26 +21,26 @@ extern float g_d0bb0c; // 0xd0bb0c
 extern float g_d0bb10; // 0xd0bb10
 extern float g_d0bb28; // 0xd0bb28
 extern float g_d0bb2c; // 0xd0bb2c
-void Func_828060(int); // 0x828060
+void RwTextureDestroy(int); // 0x828060
 
 // Unit 0x756aa0-0x7587d0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): 2d sprites
 // (rects, quads, bar chart).
 extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (function table)
-void GxtStrcpy_735c40(const char* src, char* dst);  // (unit_734240.cpp)
-int Func_761d10(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
-extern int gField_ca3db0; // 0xca3db0
-extern int gField_ca3db4; // 0xca3db4
-void Func_736c00(float x, float y);  // (unit_734240.cpp)
-void Func_736ca0(CRGBA_72f340 c);  // (unit_734240.cpp)
-void Func_736d30(unsigned char a);  // (unit_734240.cpp)
-void Func_736d70(float a);  // (unit_734240.cpp)
-void Func_736d90(float a);  // (unit_734240.cpp)
-void Func_736e60(unsigned char edge);  // (unit_734240.cpp)
-void Func_736ef0(unsigned char a);  // (unit_734240.cpp)
-void PrintString_738180(float x, float y, const char* s);  // (unit_734240.cpp)
-extern CIm2DVertex gQuadVerts_d012a8[]; // 0xd012a8
-extern unsigned short gQuadIdx_ced2a8[];   // 0xced2a8
-int Func_761d10(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
+void GxtStrcpy(const char* src, char* dst);  // (unit_734240.cpp)
+int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
+extern int gScreenW; // 0xca3db0
+extern int gScreenH; // 0xca3db4
+void FontSetScale(float x, float y);  // (unit_734240.cpp)
+void FontSetColor(CRGBA_72f340 c);  // (unit_734240.cpp)
+void Font_736d30(unsigned char a);  // (unit_734240.cpp)
+void Font_736d70(float a);  // (unit_734240.cpp)
+void Font_736d90(float a);  // (unit_734240.cpp)
+void Font_736e60(unsigned char edge);  // (unit_734240.cpp)
+void Font_736ef0(unsigned char a);  // (unit_734240.cpp)
+void PrintString(float x, float y, const char* s);  // (unit_734240.cpp)
+extern CIm2DVertex gQuadVerts[]; // 0xd012a8
+extern unsigned short gTempIndices[];   // 0xced2a8
+int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 
 // ---- 2D sprites: one RwIm2DVertex quad at 0xd0bac0 (x, y, z, rhw, colour, u, v; 0x1c bytes).
 extern CIm2DVertex gSpriteVerts[8]; // 0xd0bac0
@@ -112,7 +112,7 @@ __declspec(noinline) void FlushSpriteBuffer_756b20() { // 0x757d90 jumps here
     if (gField_d0bab4 <= 0)
         return;
     (*(int (**)(int, int))(gRwEngineInstance + 0x20))(9, 2);
-    Func_761d10(3, gQuadVerts_d012a8, gField_d0bab4, gQuadIdx_ced2a8, gField_d0bab0);
+    Im2DRenderIndexed(3, gQuadVerts, gField_d0bab4, gTempIndices, gField_d0bab0);
     gField_d0bab4 = 0;
     gField_d0bab0 = 0;
 }
@@ -202,7 +202,7 @@ void Func_757ce0(float a0, float a1) {
 // 0x757d70
 void CUnk_756aa0::Func_757d70() {
     if (field_0) {
-        Func_828060(field_0);
+        RwTextureDestroy(field_0);
         field_0 = 0;
     }
 }
@@ -211,8 +211,8 @@ void CUnk_756aa0::Func_757d70() {
 void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
                           float u2, float v2, float u3, float v3) {
     int b = gField_d0bab4;
-    SetQuadVertices_757520(&gQuadVerts_d012a8[b], rc, c, c, c, c, u0, v0, u1, v1, u2, v2, u3, v3);
-    unsigned short* i = &gQuadIdx_ced2a8[gField_d0bab0];
+    SetQuadVertices_757520(&gQuadVerts[b], rc, c, c, c, c, u0, v0, u1, v1, u2, v2, u3, v3);
+    unsigned short* i = &gTempIndices[gField_d0bab0];
     i[0] = (unsigned short)b;
     i[1] = (unsigned short)(b + 1);
     i[2] = (unsigned short)(b + 2);
@@ -269,7 +269,7 @@ void CSprite_757ee0::Func_7580c0(float x1, float y1, float x2, float y2, float x
 // progress bar: filled part in colour, rest at half brightness, optional shadow edge, border
 // (2 pixels at 640x448) and percentage text
 // 0x758200
-void DrawBarChart_758200(float x, float y, unsigned short width, unsigned char height, float progress,
+void DrawBarChart(float x, float y, unsigned short width, unsigned char height, float progress,
                          signed char shadow, char showPercent, char border, CRGBA_72f340 color,
                          CRGBA_72f340 bg) {
     (*(int (**)(int, int))(gRwEngineInstance + 0x20))(1, 0);
@@ -301,7 +301,7 @@ void DrawBarChart_758200(float x, float y, unsigned short width, unsigned char h
         DrawRect(r, CRGBA_72f340(bg.r, bg.g, bg.b, color.a));
     }
     if (border) {
-        float ky = (float)gField_ca3db4 / (float)448.0, kx = (float)gField_ca3db0 / (float)640.0;
+        float ky = (float)gScreenH / (float)448.0, kx = (float)gScreenW / (float)640.0;
         CRGBA_72f340 black(0, 0, 0, color.a);
         r.left = x; r.top = y; r.bottom = ky + ky + y; r.right = end;
         DrawRect(r, black);
@@ -315,26 +315,26 @@ void DrawBarChart_758200(float x, float y, unsigned short width, unsigned char h
     if (showPercent) {
         char s[16], g[16];
         sprintf(s, "%d%%", (int)progress);
-        GxtStrcpy_735c40(s, g);
-        Func_736d70(x);
-        Func_736d90(end);
-        Func_736ca0(CRGBA_72f340(0, 0, 0, color.a));
-        Func_736e60(0);
-        Func_736d30(1);
-        Func_736c00((float)(height * 0.029999999329447746), (float)(0.03999999910593033 * height));
+        GxtStrcpy(s, g);
+        Font_736d70(x);
+        Font_736d90(end);
+        FontSetColor(CRGBA_72f340(0, 0, 0, color.a));
+        Font_736e60(0);
+        Font_736d30(1);
+        FontSetScale((float)(height * 0.029999999329447746), (float)(0.03999999910593033 * height));
         unsigned short tx = (unsigned short)(int)fill;
         if (x + (float)50.0 <= (float)tx)
-            Func_736ef0(2);
+            Font_736ef0(2);
         else {
-            Func_736ef0(1);
+            Font_736ef0(1);
             tx += 5;
         }
-        PrintString_738180((float)tx, y + (float)2.0, g);
+        PrintString((float)tx, y + (float)2.0, g);
     }
 }
 
 struct CFxQuality_758 { int GetQuality(); }; // 0x4a4ff0
-extern CFxQuality_758 gFxQuality_b125e0;    // 0xb125e0
+extern CFxQuality_758 gFx;    // 0xb125e0
 extern char* gRwCamera_ca3da8_758;           // 0xca3da8
 // effects quality above 0 and a raster of at least 32 bits depth
 // 0x758680
@@ -346,7 +346,7 @@ void CUnk_756aa0_2::Func_758680(CUnk_756aa0_2* p0, CUnk_756aa0_2* p1) {
 
 // 0x7587a0
 bool Func_7587a0() {
-    if (gFxQuality_b125e0.GetQuality() < 1 || *(int*)(*(char**)(gRwCamera_ca3da8_758 + 0x60) + 0x14) < 0x20)
+    if (gFx.GetQuality() < 1 || *(int*)(*(char**)(gRwCamera_ca3da8_758 + 0x60) + 0x14) < 0x20)
         return false;
     return true;
 }

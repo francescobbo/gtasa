@@ -6,8 +6,8 @@
 // CTaskComplexSunbathe's ctor on a view (the class is abstract here; vtable 0x8b8fe8 stored as the original)
 #include "Referenced.h"
 extern char gVtbl_CTaskComplexSunbathe_8b8fe8[]; // 0x8b8fe8
-void* FindAnimBlock_654(const char* name);       // 0x4dda70
-int GetAnimBlockIndex_654(const char* name);     // 0x4ddac0
+void* FindAnimBlock(const char* name);       // 0x4dda70
+int GetAnimBlockIndex(const char* name);     // 0x4ddac0
 struct CSunbatheView_654 {
     void Ctor_639a30();                                       // 0x639a30 CTaskComplex ctor
     CSunbatheView_654* Init(CReferenced* towel, unsigned char b); // 0x6542a0
@@ -41,25 +41,25 @@ CSunbatheView_654* CSunbatheView_654::Init(CReferenced* t, unsigned char b) {
         t->AddReference(&towel);
         ((char*)towel)[0x13c] = 5;
     }
-    beachBlock = FindAnimBlock_654("beach");
-    beachIndex = GetAnimBlockIndex_654("beach");
-    sunbatheBlock = FindAnimBlock_654("sunbathe");
-    sunbatheIndex = GetAnimBlockIndex_654("sunbathe");
+    beachBlock = FindAnimBlock("beach");
+    beachIndex = GetAnimBlockIndex("beach");
+    sunbatheBlock = FindAnimBlock("sunbathe");
+    sunbatheIndex = GetAnimBlockIndex("sunbathe");
     return this;
 }
 
 // 0x654350
 int CTaskComplexSunbathe::GetTaskType() { return 417; }
 
-extern unsigned char gClockHours_bfd4c7_654; // 0xbfd4c7
-extern unsigned short g_d0d06c_654;          // 0xd0d06c the weather type
+extern unsigned char gClockHours; // 0xbfd4c7
+extern unsigned short gNewWeather;          // 0xd0d06c the weather type
 int Func_651510(short w);                    // 0x651510
 // sunbathing weather: 10:00 to 17:59 and a sunny weather type
 // 0x654450
 int Func_654450() {
-    if ((unsigned char)(gClockHours_bfd4c7_654 - 10) > 7)
+    if ((unsigned char)(gClockHours - 10) > 7)
         return 0;
-    unsigned short w = g_d0d06c_654;
+    unsigned short w = gNewWeather;
     if (w == 1 || w == 3 || w == 0xe || w == 5 || w == 0xa || w == 0x12 || Func_651510(w))
         return 1;
     return 0;

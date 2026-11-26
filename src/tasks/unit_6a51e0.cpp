@@ -10,7 +10,7 @@ extern float g_948e1c; // 0x948e1c
 extern float g_8a24c8; // 0x8a24c8
 extern float g_8a1f38; // 0x8a1f38
 void Func_6a4720(CUnk_4d8050* anim, char* data); // 0x6a4720
-float Func_570260(int which); // 0x570260
+float GetStatModifier(int which); // 0x570260
 struct CPad_6a9 {
     bool Func_5511d0(); // 0x5511d0
     bool Func_5511a0(); // 0x5511a0 (jump)
@@ -40,14 +40,14 @@ struct CSoundQuiet_6a8 {
 struct CEventGroupView_6a8 {
     void Add(void* ev, int b); // 0x4b2b30
 };
-CEventGroupView_6a8* Func_4b31c0(); // 0x4b31c0 the global event group
+CEventGroupView_6a8* GetEventGlobalGroup(); // 0x4b31c0 the global event group
 extern float g_8a3ed4; // 0x8a3ed4
 extern float g_8a2000; // 0x8a2000
 extern float g_8a24f0; // 0x8a24f0
 extern float g_8ae620; // 0x8ae620
 extern float g_8a4850; // 0x8a4850
 extern float g_8a1ff0; // 0x8a1ff0
-void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
 struct CPlayerPedView_6a9 {
     CPad_6a9* Func_6260e0(); // 0x6260e0 the player's pad
 };
@@ -102,7 +102,7 @@ CUnk_6a51e0* Func_6a5a90(int a0, CUnk_6a51e0* p1) { p1->field_2c = 0; return p1;
 int CTaskSimpleJetPack::GetTaskType() { return 1303; }
 
 void Func_45d1e0_6a6(float x, float y, float z, float* ox, float* oy, float* oz); // 0x45d1e0 (unwritten) pickup coords near a point
-int GenerateNewPickup_6a6(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
+int GenerateNewPickup(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
                           bool forced, const char* name); // 0x45b650
 // unless +0x8 is set, a jet pack pickup (model 0x172, type 5) near the ped; then MakeAbortable
 // (priority 1) and +0x10 / +0xd / +0xe cleared
@@ -113,7 +113,7 @@ void CTaskSimpleJetPack::DropJetPack(CPed* ped) {
         CVector* p = ((CPlaceable*)ped)->GetPosition();
         float x, y, z;
         Func_45d1e0_6a6(p->x, p->y, p->z, &x, &y, &z);
-        GenerateNewPickup_6a6(x, y, z, 0x172, 5, 0, 0, true, 0);
+        GenerateNewPickup(x, y, z, 0x172, 5, 0, 0, true, 0);
     }
     Vfunc6(ped, 1, 0);
     *(float*)(t + 0x10) = 0.0f;
@@ -142,9 +142,9 @@ int CTaskComplexStuckInAir::GetTaskType() { return 515; }
 #include <new>
 #include <math.h>
 struct CStandStillInit_6a7 { CStandStillInit_6a7(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
-float Func_54cae0_6a7(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-float LimitAngle_6a7(float a);                                 // 0x54ca40
-extern float g_bfc598_6a7;                                     // 0xbfc598 the camera heading
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float LimitAngle(float a);                                 // 0x54ca40
+extern float g_bfc598;                                     // 0xbfc598 the camera heading
 // 0x6a7830
 void* CTaskComplexStuckInAir::Vfunc9(void* p) {
     CPed* ped = (CPed*)p;
@@ -179,8 +179,8 @@ void* CTaskComplexStuckInAir::Vfunc10(void* p) {
             float x = (float)((CPadView_6a8*)pad)->Func_550650();
             float y = (float)((CPadView_6a8*)pad)->Func_550700();
             if (fabsf(x) > 0.0f || fabsf(y) > 0.0f) {
-                float a = Func_54cae0_6a7(0.0f, 0.0f, -x, y) - g_bfc598_6a7;
-                ped->field_55c = LimitAngle_6a7(a);
+                float a = GetRadianAngleBetweenPoints_54cae0(0.0f, 0.0f, -x, y) - g_bfc598;
+                ped->field_55c = LimitAngle(a);
             }
             if (pad->Func_5511a0()) {
                 ped->field_46c |= 1;
@@ -240,16 +240,16 @@ CTask* CTaskSimpleJetPack::Clone() { return new CTaskSimpleJetPack(&field_48, fi
 CTask* CTaskComplexStuckInAir::Clone() { return new CTaskComplexStuckInAir(); }
 
 CEntity* Func_624b60(CPed* ped);                // 0x624b60 a vehicle touching the ped, or 0
-bool Func_71df70_6a8(void* veh);                // 0x71df70
-int ProcessColModels_6a8(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
-extern char* gModelInfos_6a8[];                 // 0xb12818
+bool IsVehiclePointerValid(void* veh);                // 0x71df70
+int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* a, void* b, bool c); // 0x417140
+extern char* gModelInfos[];                 // 0xb12818
 extern char g_ca66c0_6a8[];                     // 0xca66c0 col points
-extern unsigned g_c0fd40_6a8;                   // 0xc0fd40 frame counter
+extern unsigned gFrameCounter;                   // 0xc0fd40 frame counter
 extern unsigned g_c0fd74_6a8;                   // 0xc0fd74 game time (ms)
-extern float g_c0fd50_6a8;                      // 0xc0fd50 time step
-extern float g_8a2444_6a8;                      // 0x8a2444 1000
-char* GetPad_6a8(int i);                        // 0x550530
-void* Func_4e09a0_6a8(void* clump, int flags);  // 0x4e09a0 first anim association with the flags
+extern float gTimeStep;                      // 0xc0fd50 time step
+extern float g_8a2444;                      // 0x8a2444 1000
+char* GetPad(int i);                        // 0x550530
+void* FirstAssocWithFlag(void* clump, int flags);  // 0x4e09a0 first anim association with the flags
 void Func_6a3770(CUnk_4d8050* assoc, CTaskSimpleGetUp* t); // 0x6a3770 (unit_6a35d0.cpp)
 struct CPedDamageCalc_6a8 {                     // the ctor 0x4b4bf0 writes up to +0x10
     void* Ctor_4b4bf0(CEntity* by, float dmg, int weapon, int piece, char b); // 0x4b4bf0
@@ -275,12 +275,12 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
         || veh == (char*)ped->field_568) {
         char* v = (char*)ped->field_128;
         if (!v || (*(unsigned char*)(v + 0x36) & 7) != 2 || *(int*)(v + 0x590) == 9 || *(int*)(v + 0x594) == 2
-            || !Func_71df70_6a8(v))
+            || !IsVehiclePointerValid(v))
             goto getup;
-        if (!((*(unsigned short*)((char*)ped + 0x20) + g_c0fd40_6a8 - 3) & 7)) {
+        if (!((*(unsigned short*)((char*)ped + 0x20) + gFrameCounter - 3) & 7)) {
             CEntity* e = (CEntity*)ped->field_128;
-            if (ProcessColModels_6a8(ped->m_matrix, *(void**)(gModelInfos_6a8[ped->m_modelIndex] + 0x14),
-                                     e->GetMatrix(), *(void**)(gModelInfos_6a8[e->m_modelIndex] + 0x14),
+            if (ProcessColModels_417140(ped->m_matrix, *(void**)(gModelInfos[ped->m_modelIndex] + 0x14),
+                                     e->GetMatrix(), *(void**)(gModelInfos[e->m_modelIndex] + 0x14),
                                      g_ca66c0_6a8, 0, 0, false) <= 0)
                 goto getup;
         }
@@ -289,13 +289,13 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
         ped->field_478 |= 8;
         float dmg;
         if (ped->IsPlayer()) {
-            dmg = g_c0fd50_6a8;
+            dmg = gTimeStep;
             if (!(0.0f < dmg))
                 return false;
         } else {
-            if (!*(short*)(GetPad_6a8(0) + 0x10e))
+            if (!*(short*)(GetPad(0) + 0x10e))
                 return false;
-            dmg = g_8a2444_6a8;
+            dmg = g_8a2444;
         }
         CPedDamageCalc_6a8 calc;
         calc.Ctor_4b4bf0((CEntity*)veh, dmg, 0x32, 3, 0);
@@ -313,10 +313,10 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
 getup:
     ped->field_128 = 0;
     CUnk_4d8050* a;
-    if (Func_4e09a0_6a8(ped->m_rwObject, 0x800))
-        a = Func_4de870(ped->m_rwObject, 0, 0x73, g_8a2444_6a8);
+    if (FirstAssocWithFlag(ped->m_rwObject, 0x800))
+        a = Func_4de870(ped->m_rwObject, 0, 0x73, g_8a2444);
     else
-        a = Func_4de870(ped->m_rwObject, 0, 0x70, g_8a2444_6a8);
+        a = Func_4de870(ped->m_rwObject, 0, 0x70, g_8a2444);
     field_c = (int)a;
     a->Func_4d8e10((int)Func_6a3770, (int)this);
     ped->SetPedState(1);
@@ -340,7 +340,7 @@ void* CTaskComplexInAirAndLand::Vfunc8(void* p) {
             if (air->field_1c) {
                 air->field_1c->field_2e |= 4;
                 air->field_1c->field_1c = g_8a3ed4;
-                air->field_1c->Func_4d8df0((int)Func_4db9e0, 0);
+                air->field_1c->Func_4d8df0((int)AssocDeleteCB, 0);
                 ((CTaskSimpleInAir*)field_8)->field_1c = 0;
             }
             if (ped->m_moveSpeed[2] < -0.1f)
@@ -363,7 +363,7 @@ void* CTaskComplexInAirAndLand::Vfunc8(void* p) {
                 zero.y = 0.0f;
                 zero.z = 0.0f;
                 CSoundQuiet_6a8 ev(ped, v, -1, &zero);
-                Func_4b31c0()->Add(&ev, 0);
+                GetEventGlobalGroup()->Add(&ev, 0);
             }
             break;
         }
@@ -391,7 +391,7 @@ void* CTaskComplexInAirAndLand::Vfunc8(void* p) {
             zero.y = 0.0f;
             zero.z = 0.0f;
             CSoundQuiet_6a8 ev(ped, v, -1, &zero);
-            Func_4b31c0()->Add(&ev, 0);
+            GetEventGlobalGroup()->Add(&ev, 0);
         }
         break;
     }
@@ -461,7 +461,7 @@ bool CTaskSimpleLand::Vfunc7(void* p) {
             if (ped->field_534 == 7 && pad->Func_5511d0())
                 field_8->field_24 = g_8a1f38;
             if (field_c != 10)
-                field_8->field_24 = Func_570260(2) * field_8->field_24;
+                field_8->field_24 = GetStatModifier(2) * field_8->field_24;
         }
         field_10 &= ~4;
         if (field_10 & 2)
@@ -472,18 +472,18 @@ bool CTaskSimpleLand::Vfunc7(void* p) {
 
 // 0x6a96b0 target: ??_GCTaskComplexJump@@UAEPAXI@Z
 
-void* GetAnimHierarchyFromSkinClump_6ab(void* clump);   // 0x761890
-char* RpHAnimHierarchyGetMatrixArray_6ab(void* h);      // 0x7f9920
-void* RwMatrixTranslate_6ab(void* m, const CVector* v, int op);           // 0x826c70
-void* RwMatrixRotate_6ab(void* m, const CVector* axis, float angle, int op); // 0x8267f0
-void* RwFrameUpdateObjects_6ab(void* f);                // 0x825120
-void* RpClumpRender_6ab(void* clump);                   // 0x77e310
-void* GetFrameFromName_6ab(void* clump, const char* name); // 0x4cf460
+void* GetAnimHierarchyFromSkinClump(void* clump);   // 0x761890
+char* RpHAnimHierarchyGetMatrixArray(void* h);      // 0x7f9920
+void* RwMatrixTranslate(void* m, const CVector* v, int op);           // 0x826c70
+void* RwMatrixRotate(void* m, const CVector* axis, float angle, int op); // 0x8267f0
+void* RwFrameUpdateObjects(void* f);                // 0x825120
+void* RpClumpRender(void* clump);                   // 0x77e310
+void* GetFrameFromName(void* clump, const char* name); // 0x4cf460
 struct CFx_6ab { void Func_4b1a10(); };                 // 0x4b1a10 (the fx system's kill)
 extern CVector g_948e50_6ab;                            // 0x948e50 jet pack offset from the bone
 extern CVector g_948e5c_6ab;                            // 0x948e5c its rotation axis
-extern CVector g_9456dc_6ab;                            // 0x9456dc an axis
-extern CVector g_9456e8_6ab;                            // 0x9456e8 an axis
+extern CVector gAxisX;                            // 0x9456dc an axis
+extern CVector g_9456e8;                            // 0x9456e8 an axis
 extern char g_str_jetball1_8bb860[];                    // 0x8bb860 "jetball1"
 extern char g_str_jetball2_8bb854[];                    // 0x8bb854 "jetball2"
 extern float g_949064_6ab;                              // 0x949064 0.2
@@ -497,7 +497,7 @@ struct CJetPackRender_6ab {                             // CTaskSimpleJetPack as
 // one jet ball frame turned: idle (+0xd) by the time's sine / cosine, else by +0x14 (degrees, plus or
 // minus the lean) clamped to +-90 and +0x10 * 45 clamped to one side of 0; its position kept
 static void JetBall_6ab(char* t, void* clump, const char* name, float lean, bool second) {
-    char* f = (char*)GetFrameFromName_6ab(clump, name);
+    char* f = (char*)GetFrameFromName(clump, name);
     if (!f)
         return;
     char* m = f + 0x10;
@@ -522,8 +522,8 @@ static void JetBall_6ab(char* t, void* clump, const char* name, float lean, bool
             y = 0.0f;
         b = y;
     }
-    RwMatrixRotate_6ab(m, &g_9456dc_6ab, a, 0);
-    RwMatrixRotate_6ab(m, &g_9456e8_6ab, b, 1);
+    RwMatrixRotate(m, &gAxisX, a, 0);
+    RwMatrixRotate(m, &g_9456e8, b, 1);
     *(int*)(m + 0x30) = px;
     *(int*)(m + 0x34) = py;
     *(int*)(m + 0x38) = pz;
@@ -548,12 +548,12 @@ void CJetPackRender_6ab::Func_6ab620(CPed* ped) {
         *(float*)(t + 0x3c) = ped->field_558;
         return;
     }
-    void* h = GetAnimHierarchyFromSkinClump_6ab(ped->m_rwObject);
-    char* mats = RpHAnimHierarchyGetMatrixArray_6ab(h);
+    void* h = GetAnimHierarchyFromSkinClump(ped->m_rwObject);
+    char* mats = RpHAnimHierarchyGetMatrixArray(h);
     char* frame = *(char**)((char*)clump + 4);
     memcpy(frame + 0x10, mats + 0xc0, 0x40);
-    RwMatrixTranslate_6ab(frame + 0x10, &g_948e50_6ab, 1);
-    RwMatrixRotate_6ab(frame + 0x10, &g_948e5c_6ab, 90.0f, 1);
+    RwMatrixTranslate(frame + 0x10, &g_948e50_6ab, 1);
+    RwMatrixRotate(frame + 0x10, &g_948e5c_6ab, 90.0f, 1);
     float cur = *(float*)(t + 0x3c);
     float hd = ped->field_55c;
     if (hd > cur + 3.1415927410125732)
@@ -569,8 +569,8 @@ void CJetPackRender_6ab::Func_6ab620(CPed* ped) {
     float lean = (float)(d * 180.0 / 3.1415927410125732 * g_949060_6ab);
     JetBall_6ab(t, clump, g_str_jetball1_8bb860, lean, false);
     JetBall_6ab(t, *(void**)(t + 0x40), g_str_jetball2_8bb854, lean, true);
-    RwFrameUpdateObjects_6ab(frame);
-    RpClumpRender_6ab(*(void**)(t + 0x40));
+    RwFrameUpdateObjects(frame);
+    RpClumpRender(*(void**)(t + 0x40));
     Func_6a70c0(ped);
     *(float*)(t + 0x3c) = ped->field_558;
 }

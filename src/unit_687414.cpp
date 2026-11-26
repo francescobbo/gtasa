@@ -3,7 +3,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Placeable.h"
-extern float gGangOffsets_ca6da0[][2]; // 0xca6da0 follower offsets on foot
+extern float gGangFollowerOffsets[][2]; // 0xca6da0 follower offsets on foot
 extern float gGangOffsets_ca6de0[][2]; // 0xca6de0 follower offsets, leader in a vehicle
 extern float g_8ba984; // 0x8ba984
 
@@ -34,8 +34,8 @@ CVector CTaskComplexGangFollower::Func_687420() {
             pos = leader->m_matrix ? &leader->m_matrix->pos : (CVector*)&leader->m_placement;
             field_14 = *pos;
             bit4 = 1;
-            field_20.x = gGangOffsets_ca6da0[field_3c][0];
-            field_20.y = gGangOffsets_ca6da0[field_3c][1];
+            field_20.x = gGangFollowerOffsets[field_3c][0];
+            field_20.y = gGangFollowerOffsets[field_3c][1];
             field_20.z = 0.0f;
         }
     } else {

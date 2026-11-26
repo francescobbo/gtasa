@@ -2,7 +2,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "tasks/TaskSimpleClasses.h"
 class CUnk_627771;
-extern CUnk_627771 g_ca21e0; // 0xca21e0
+extern CUnk_627771 gIkMgr; // 0xca21e0
 #include "Referenced.h"
 
 class CUnk_655e00 { // placeholder: class unknown (row 0x655e00)
@@ -28,9 +28,9 @@ struct CIKChain_656 {                           // the chain behind CTaskSimpleI
 };
 struct CTaskSimpleCtor_656 { void Construct(); }; // 0x639a10 CTaskSimple::CTaskSimple
 extern char gVtbl_CTaskSimpleIKLookAt_656[];    // 0x8b9304
-extern char g_str_8a1d6c_656[];                 // 0x8a1d6c
-extern int g_c0fd74_656;                        // 0xc0fd74 game time (ms)
-extern float g_c0fd50_656;                      // 0xc0fd50 time step
+extern char g_8a1d6c[];                 // 0x8a1d6c
+extern int gTimeMs;                        // 0xc0fd74 game time (ms)
+extern float gTimeStep;                      // 0xc0fd50 time step
 // CTaskSimpleIKLookAt's ctor as a raw view (no vtable of ours emitted: Clone / ??_G live elsewhere)
 struct CIKLookAtRaw_656 : CTaskSimpleIKLookAt {
     CIKLookAtRaw_656* Construct_656210(int a0, CReferenced* ent, int time, int bone, CVector offset, bool b,
@@ -40,7 +40,7 @@ struct CIKLookAtRaw_656 : CTaskSimpleIKLookAt {
 // 0x655ec0
 CTaskSimpleIKChain::~CTaskSimpleIKChain() {
     if (field_10) {
-        g_ca21e0.Func_635ed0(field_10);
+        gIkMgr.Func_635ed0(field_10);
     }
     if (field_28) {
         field_28->RemoveReference(&field_28);
@@ -53,7 +53,7 @@ void CTaskSimpleIKChain::StartBlendOut(int time) {
     if (!field_54) {
         if (field_8 == -1)
             field_8 = 0;
-        int end = time + g_c0fd74_656;
+        int end = time + gTimeMs;
         field_54 = 1;
         field_48 = end;
     }
@@ -66,8 +66,8 @@ int CUnk_655e00::Func_656090() { return field_10; }
 // over the blend time, lets go after the time (-1: never) or when the entity (+0x28) is gone
 // 0x6560a0
 bool CTaskSimpleIKChain::Vfunc7(void* ped) {
-    float dt = g_c0fd50_656 / 50.0;
-    int now = g_c0fd74_656;
+    float dt = gTimeStep / 50.0;
+    int now = gTimeMs;
     int step = (int)(dt * 1000.0);
     if (!field_10) {
         if (field_40 && !field_28)
@@ -77,15 +77,15 @@ bool CTaskSimpleIKChain::Vfunc7(void* ped) {
         if (field_8 == -1) {
             field_48 = -1;
             field_4c = 1.0f;
-            field_50 = field_c + g_c0fd74_656;
+            field_50 = field_c + gTimeMs;
         } else {
-            field_48 = field_8 + g_c0fd74_656;
+            field_48 = field_8 + gTimeMs;
             field_4c = 1.0f;
-            field_50 = field_c + g_c0fd74_656;
+            field_50 = field_c + gTimeMs;
         }
     } else {
         if (field_8 != -1 && now > field_48) {
-            g_ca21e0.Func_635ed0(field_10);
+            gIkMgr.Func_635ed0(field_10);
             field_10 = 0;
             return true;
         }
@@ -95,7 +95,7 @@ bool CTaskSimpleIKChain::Vfunc7(void* ped) {
             if (!field_54) {
                 if (field_8 == -1)
                     field_8 = 0;
-                field_48 = g_c0fd74_656 + 250;
+                field_48 = gTimeMs + 250;
                 field_54 = 1;
             }
         }
@@ -154,7 +154,7 @@ int CTaskSimpleIKLookAt::GetTaskType() { return 266; }
 // 0x656410
 bool CTaskSimpleIKLookAt::Vfunc9(void* ped) {
     field_16 = 4;
-    field_10 = g_ca21e0.Func_6364f0((int)g_str_8a1d6c_656, 0, (int)ped, field_18, field_1c, 4, (int)field_28,
+    field_10 = gIkMgr.Func_6364f0((int)g_8a1d6c, 0, (int)ped, field_18, field_1c, 4, (int)field_28,
                                     field_2c, field_30, field_3c, field_59);
     if (!field_10)
         return false;

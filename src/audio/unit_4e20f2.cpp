@@ -215,14 +215,14 @@ float Func_4e2280(CVector* d) {
 // the current reverb environment (type, level): 0x17 / -100 in menus or interiors, 0x16 / -12 in fog
 extern char g_c0fd3a; // 0xc0fd3a
 extern char g_c0fd39; // 0xc0fd39
-extern float g_d0d07c_4e2;        // 0xd0d07c
+extern float g_d0d07c;        // 0xd0d07c
 extern int g_bfb100; // 0xbfb100
 extern int g_bfb0fc; // 0xbfb0fc
 extern int g_bfb0ac; // 0xbfb0ac
 extern int g_bfb0d4; // 0xbfb0d4
-extern char gZoneInfoA_bfbfe8[];  // 0xbfbfe8 (0x1c per entry, short +0)
-extern char gZoneInfoB_bfb118[];  // 0xbfb118 (0x18 per entry, short +0)
-extern unsigned gCurrArea_4e2;    // 0xbffbe4
+extern char gZoneInfoA[];  // 0xbfbfe8 (0x1c per entry, short +0)
+extern char gZoneInfoB[];  // 0xbfb118 (0x18 per entry, short +0)
+extern unsigned gCurrArea;    // 0xbffbe4
 extern char gReverbTable_91d750[]; // 0x91d750 (8 per entry: type byte, level int at +4)
 // 0x4e2320
 void Func_4e2320(char* type, int* level) {
@@ -232,7 +232,7 @@ void Func_4e2320(char* type, int* level) {
         *level = -100;
         return;
     }
-    if (0.5f < g_d0d07c_4e2) {
+    if (0.5f < g_d0d07c) {
         *type = 0x16;
         *level = -12;
         return;
@@ -240,13 +240,13 @@ void Func_4e2320(char* type, int* level) {
     if (g_bfb100 < 1) {
         if (g_bfb0fc < 1)
             goto none;
-        z = *(short*)(gZoneInfoB_bfb118 + g_bfb0ac * 0x18);
+        z = *(short*)(gZoneInfoB + g_bfb0ac * 0x18);
     } else
-        z = *(short*)(gZoneInfoA_bfbfe8 + g_bfb0d4 * 0x1c);
+        z = *(short*)(gZoneInfoA + g_bfb0d4 * 0x1c);
     if (z != -1)
         goto found;
 none:
-    if (gCurrArea_4e2 == 0) {
+    if (gCurrArea == 0) {
         *type = 0x17;
         *level = -100;
         return;
@@ -257,8 +257,8 @@ found:
     *level = *(int*)(gReverbTable_91d750 + z * 8 + 4);
 }
 
-extern char gCams_4e24[];         // 0xbfc5c8 (0x238 per camera: +0 mode word)
-extern unsigned char gActiveCam_4e24; // 0xbfc4a1
+extern char gCams[];         // 0xbfc5c8 (0x238 per camera: +0 mode word)
+extern unsigned char gActiveCam; // 0xbfc4a1
 extern CMatrix gCamMatrix_bfcdbc; // 0xbfcdbc
 extern CPlaceable gCamera_4e24;   // 0xbfc448 (its position)
 extern float g_91c344; // 0x91c344
@@ -273,7 +273,7 @@ void Func_4e2400(CVector* out, CVector* p) {
     m.m_attached = 0;
     m.m_ownsAttached = 0;
     if (p) {
-        short mode = *(short*)(gCams_4e24 + gActiveCam_4e24 * 0x238);
+        short mode = *(short*)(gCams + gActiveCam * 0x238);
         CPlaceable* c = &gCamera_4e24;
         CVector d;
         if (mode < 7 || (mode > 8 && mode != 0x10)) {
@@ -327,8 +327,8 @@ void CUnk_4e20f2::Func_4e2790(int a0) { field_818 = a0; }
 
 // ---- EAX probe on a small 3D buffer: +0xda8 = 1 when the EAX property sets work, else 2.
 extern const GUID g_8a29ec;                 // 0x8a29ec: 3D algorithm GUID
-extern const GUID gIID_DSoundBuffer8_8a27ac; // 0x8a27ac
-extern const GUID gIID_KsPropertySet_8a27fc; // 0x8a27fc
+extern const GUID gIID_DSoundBuffer8; // 0x8a27ac
+extern const GUID gIID_IKsPropertySet; // 0x8a27fc
 extern const GUID g_8a8af4;                 // 0x8a8af4: EAX property set
 extern const GUID g_8a8b04;                 // 0x8a8b04: EAX property set
 // 0x4e27a0
@@ -380,12 +380,12 @@ void CUnk_4e20f2::Func_4e2860() {
     IKsPropertySet* ks;
     if (FAILED(ds->CreateSoundBuffer(&desc, &buf, 0)))
         return;
-    if (FAILED(buf->QueryInterface(gIID_DSoundBuffer8_8a27ac, (void**)&buf8)))
+    if (FAILED(buf->QueryInterface(gIID_DSoundBuffer8, (void**)&buf8)))
         return;
     if (buf) {
         if (!buf8)
             goto release_buf;
-        if (buf8->QueryInterface(gIID_KsPropertySet_8a27fc, (void**)&ks) == S_OK) {
+        if (buf8->QueryInterface(gIID_IKsPropertySet, (void**)&ks) == S_OK) {
             GUID g = g_8a8b04;
             DWORD two = 2;
             LONG room = -1000;
@@ -801,7 +801,7 @@ void CUnk_4e20f2::Func_4e3ba0() {
 #define HB(o) (*(unsigned char*)((char*)this + (o)))
 extern "C" HRESULT WINAPI EAXDirectSoundCreate8(LPCGUID guid, LPDIRECTSOUND8* ds, LPUNKNOWN outer); // 0x852be0: EAX.DLL #6
 struct CStruct_ca3dc0_hwnd { HWND hwnd; };
-extern CStruct_ca3dc0_hwnd* gp_ca3dc0;  // 0xca3dc0: window/app state, +0 window
+extern CStruct_ca3dc0_hwnd* gApp;  // 0xca3dc0: window/app state, +0 window
 struct CClass_bfaf34 {
     void Func_500470(); // 0x500470
     void Func_4ffa00(); // 0x4ffa00
@@ -810,9 +810,9 @@ struct CClass_e14 {
     bool Func_4feb60(void* streaming); // 0x4feb60
     void Func_4fe410(); // 0x4fe410
 };
-extern CClass_bfaf34 gObj_bfaf34;  // 0xbfaf34
+extern CClass_bfaf34 gUserTracks;  // 0xbfaf34
 extern CVolumeFader gObj_bd7f78;  // 0xbd7f78
-extern int g_bfaf44;               // 0xbfaf44
+extern int gUserTrackState;               // 0xbfaf44
 extern char g_c339f9;              // 0xc339f9
 extern int g_bd8790;               // 0xbd8790
 extern const GUID gIID_IDirectSound3DListener_8a279c; // 0x8a279c (same bytes as IID_IDirectSound3DListener)
@@ -940,7 +940,7 @@ bool CUnk_4e20f2::Func_4e3f40() {
     DSCAPS* caps = (DSCAPS*)((char*)this + 0xdac);
     caps->dwSize = sizeof(DSCAPS);
     (*ds)->GetCaps(caps);
-    if (FAILED((*ds)->SetCooperativeLevel(gp_ca3dc0->hwnd, DSSCL_PRIORITY)))
+    if (FAILED((*ds)->SetCooperativeLevel(gApp->hwnd, DSSCL_PRIORITY)))
         return false;
     if (!Func_4e3bb0(2, 48000, 16))
         return false;
@@ -967,11 +967,11 @@ bool CUnk_4e20f2::Func_4e3f40() {
     ((CAEAudioChannel*)HD(0xe10))->SetVolume(-100.0f);
     HW(6) = 0x37;
     if (g_c339f9) {
-        gObj_bfaf34.Func_500470();
+        gUserTracks.Func_500470();
         for (;;) {
-            int st = g_bfaf44;
+            int st = gUserTrackState;
             if ((unsigned)(st - 2) <= 1)
-                g_bfaf44 = 0;
+                gUserTrackState = 0;
             if (st != 1)
                 break;
             Sleep(100);
@@ -979,7 +979,7 @@ bool CUnk_4e20f2::Func_4e3f40() {
     }
     gObj_bd7f78.Initialise();
     gObj_bd7f78.Start();
-    gObj_bfaf34.Func_4ffa00();
+    gUserTracks.Func_4ffa00();
     ((CClass_e14*)((char*)this + 0xe14))->Func_4feb60((void*)HD(0xe10));
     ((CClass_e14*)((char*)this + 0xe14))->Func_4fe410();
     HW(0x8c) = HW(0x8e);
@@ -989,7 +989,7 @@ bool CUnk_4e20f2::Func_4e3f40() {
 
 
 // 0x4e4240
-int Func_4e4240(int lo, int hi) {
+int RandomTrackIndex(int lo, int hi) {
     float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
     return (int)(r * (hi - lo + 1)) + lo;
 }
@@ -998,10 +998,10 @@ int Func_4e4240(int lo, int hi) {
 extern LARGE_INTEGER g_bd8798;        // 0xbd8798: performance frequency
 extern unsigned __int64 g_bd87a0;     // 0xbd87a0: start time (ms)
 // 0x4e4280
-float Func_4e4280(float lo, float hi) { return (hi - lo) * ((float)rand() / 32767.0f) + lo; }
+float RandomFloat_4e4280(float lo, float hi) { return (hi - lo) * ((float)rand() / 32767.0f) + lo; }
 
 // 0x4e42c0
-bool Func_4e42c0(float p) {
+bool RandomBool(float p) {
     if (!(1.0f > p))
         return true;
     float r = (float)(rand() / 32767.0) * (1.0f - 0.0f) + 0.0f;
@@ -1048,13 +1048,13 @@ float Func_4e43e0(float x, short n, float* t) {
     return (p[1] - p[-1]) * ((x - t[k * 2 - 2]) / (p[0] - p[-2])) + p[-1];
 }
 
-void* FindPlayerVehicle_4e44(int player, bool b); // 0x560da0
+void* FindPlayerVehicle_560da0(int player, bool b); // 0x560da0
 char* FindPlayerPed_4e44(int player);             // 0x560ee0
-extern unsigned char gPlayerIndex_4e44;           // 0xc100bc
+extern unsigned char gPlayerIndex;           // 0xc100bc
 // the player's vehicle, else the vehicle the player ped stands on
 // 0x4e4470
 void* Func_4e4470() {
-    void* v = FindPlayerVehicle_4e44(gPlayerIndex_4e44, true);
+    void* v = FindPlayerVehicle_560da0(gPlayerIndex, true);
     char* p = FindPlayerPed_4e44(-1);
     char* s;
     if (v || !p || !(s = *(char**)(p + 0xfc)) || (s[0x36] & 7) != 2)
@@ -1136,10 +1136,10 @@ void Func_4e4790() {
 // the collision sound slots (300 of 0x14 at +0x208, count at +0x204): finished ones (state 2) past
 // their time are freed (the sound stopped through 0x4fb700)
 struct CAESound_4e4 { void Func_4fb700(); }; // 0x4fb700
-extern unsigned gTimeInMs_4e4a;              // 0xc0fd74
+extern unsigned gTimeMs;              // 0xc0fd74
 // 0x4e4a20
 void CCollisionSlots_4e4a::Func_4e4a20() {
-    unsigned now = gTimeInMs_4e4a;
+    unsigned now = gTimeMs;
     char* e = (char*)this + 0x208;
     for (int n = 300; n; n--, e += 0x14) {
         if (e[0x10] == 2 && *(unsigned*)(e + 0xc) <= now) {

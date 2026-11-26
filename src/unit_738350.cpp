@@ -46,7 +46,7 @@ extern float gLc_94d0e8; // 0x94d0e8
 extern float gLc_94d0ec; // 0x94d0ec
 // light records cleared; the averages of the three corner points of five light shapes
 // 0x738350
-void InitLights_738350() {
+void InitLights() {
     for (int i = 0; i < (0xcd3595 - 0xcd21e5) / 0x70; i++)
         gPointLights_cd21e0[i][5] = 0;
     float k = 3.0f;
@@ -63,13 +63,13 @@ void InitLights_738350() {
 }
 extern char gPieces_cd2178[45][0x70];   // 0xcd2178 (byte view of g_cd2178 below: matrix +0, velocity
                                          // +0x48, spin +0x54, start time +0x60, ground z +0x64, active +0x6d, flag +0x6f)
-extern unsigned gTimeMs_738;             // 0xc0fd74
-extern float gTimeStep_738;              // 0xc0fd50
+extern unsigned gTimeMs;             // 0xc0fd74
+extern float gTimeStep;              // 0xc0fd50
 CVector* CrossProduct_738(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 struct CAudio_738 { void Func_513040(int ev, CVector* pos); }; // 0x513040
-extern CAudio_738 gAudio_93c998;          // 0x93c998
+extern CAudio_738 gAudio;          // 0x93c998
 struct CFx_738 { void Func_4a6020(CVector* pos, unsigned* color, float size, int a); }; // 0x4a6020
-extern CFx_738 gFx_b125e0;                // 0xb125e0
+extern CFx_738 gFx;                // 0xb125e0
 #define PF_738(p, o) (*(float*)((p) + (o)))
 // moves and spins the active pieces (gravity; flag 0x6f: slowed); on reaching the ground: a sound and,
 // without the flag, four small particles
@@ -77,9 +77,9 @@ extern CFx_738 gFx_b125e0;                // 0xb125e0
 void UpdatePieces_738ba0() {
     for (int i = 0; i < 45; i++) {
         char* p = gPieces_cd2178[i];
-        if (!p[0x6d] || gTimeMs_738 < *(unsigned*)(p + 0x60))
+        if (!p[0x6d] || gTimeMs < *(unsigned*)(p + 0x60))
             continue;
-        float ts = gTimeStep_738;
+        float ts = gTimeStep;
         if (p[0x6f]) {
             PF_738(p, 0x30) = ts * PF_738(p, 0x48) * 0.35 + PF_738(p, 0x30);
             PF_738(p, 0x34) = PF_738(p, 0x4c) * ts * 0.35 + PF_738(p, 0x34);
@@ -106,13 +106,13 @@ void UpdatePieces_738ba0() {
             at.y = PF_738(p, 0x34);
             at.z = PF_738(p, 0x64);
             p[0x6d] = 0;
-            gAudio_93c998.Func_513040(0x7f, &at);
+            gAudio.Func_513040(0x7f, &at);
             if (!p[0x6f]) {
                 unsigned color = 0x20ffffff;
                 for (int k = 0; k < 4; k++) {
                     float size = (float)(rand() / 32767.0);
                     size = (float)(size * 0.04 + 0.02);
-                    gFx_b125e0.Func_4a6020(&at, &color, size, 1);
+                    gFx.Func_4a6020(&at, &color, size, 1);
                 }
             }
         }
@@ -120,39 +120,39 @@ void UpdatePieces_738ba0() {
 }
 
 
-void  SetDirMyDocs_73b(const char* dir);              // 0x548760
-FILE* FileOpen_73b(const char* name, const char* mode); // 0x5488a0
-char* LoadLine_73b(FILE* f);                          // 0x547000
-int   FileClose_73b(FILE* f);                         // 0x548970
+void  SetWorkDir(const char* dir);              // 0x548760
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+char* LoadLine(FILE* f);                          // 0x547000
+int   FileClose(FILE* f);                         // 0x548970
 extern char gGridRefNames_cd3530[][0x20];             // 0xcd3530
 // DATA\GRIDREF.DAT: "<letter><number> name" grid square names (lower case)
 // 0x73b050
-void LoadGridRefs_73b050() {
+void LoadGridRefs() {
     char c = 0;
     int n = 0;
     char name[0x20];
-    SetDirMyDocs_73b("");
-    FILE* f = FileOpen_73b("DATA\\GRIDREF.DAT", "rb");
-    for (char* l = LoadLine_73b(f); l; l = LoadLine_73b(f)) {
+    SetWorkDir("");
+    FILE* f = FileOpen("DATA\\GRIDREF.DAT", "rb");
+    for (char* l = LoadLine(f); l; l = LoadLine(f)) {
         if (*l == '#' || !*l)
             continue;
         sscanf(l, "%c%d %s", &c, &n, name);
         strcpy(gGridRefNames_cd3530[(unsigned char)c * 10 + n - 0x28b], _strlwr(name));
     }
-    FileClose_73b(f);
+    FileClose(f);
 }
 
-extern char* gRwEngineInstance_738;  // 0xd23664
-void* RwIm3DTransform_738(void* verts, int n, void* ltm, int flags); // 0x823c60
-int RwIm3DRenderIndexedPrimitive_738(int type, void* idx, int n);    // 0x823d60
-int RwIm3DEnd_738();                                                 // 0x823d30
+extern char* gRwEngineInstance;  // 0xd23664
+void* RwIm3DTransform(void* verts, int n, void* ltm, int flags); // 0x823c60
+int RwIm3DRenderIndexedPrimitive(int type, void* idx, int n);    // 0x823d60
+int RwIm3DEnd();                                                 // 0x823d30
 typedef void (*RS_738)(int, int);
-#define RENDERSTATE_738(a, b) (*(RS_738*)(gRwEngineInstance_738 + 0x20))(a, b)
-extern char gTempVerts_cef2a8[];     // 0xcef2a8
-extern short gTempIndices_ced2a8[];  // 0xced2a8
+#define RENDERSTATE_738(a, b) (*(RS_738*)(gRwEngineInstance + 0x20))(a, b)
+extern char gTempVerts[];     // 0xcef2a8
+extern short gTempIndices[];  // 0xced2a8
 extern int gNumVerts_cd20c0;         // 0xcd20c0
 extern int gNumIndices_cd20c4;       // 0xcd20c4
-extern int* gTex_cdb304;             // 0xcdb304
+extern int* gTex;             // 0xcdb304
 // flushes the buffered additive triangles (from vertex 0) with the texture at 0xcdb304
 // 0x738840
 void Func_738840() {
@@ -160,10 +160,10 @@ void Func_738840() {
         return;
     RENDERSTATE_738(10, 2);
     RENDERSTATE_738(0xb, 2);
-    RENDERSTATE_738(1, *gTex_cdb304);
-    if (RwIm3DTransform_738(gTempVerts_cef2a8, gNumVerts_cd20c0, 0, 1)) {
-        RwIm3DRenderIndexedPrimitive_738(3, gTempIndices_ced2a8, gNumIndices_cd20c4);
-        RwIm3DEnd_738();
+    RENDERSTATE_738(1, *gTex);
+    if (RwIm3DTransform(gTempVerts, gNumVerts_cd20c0, 0, 1)) {
+        RwIm3DRenderIndexedPrimitive(3, gTempIndices, gNumIndices_cd20c4);
+        RwIm3DEnd();
     }
     gNumIndices_cd20c4 = 0;
     gNumVerts_cd20c0 = 0;
@@ -182,9 +182,9 @@ void Func_7388d0() {
     RENDERSTATE_738(1, *gTex_cdb318);
     RENDERSTATE_738(10, 5);
     RENDERSTATE_738(0xb, 6);
-    if (RwIm3DTransform_738(gTempVerts_cf82a8, gNumVerts_cd20b8 - 0x400, 0, 1)) {
-        RwIm3DRenderIndexedPrimitive_738(3, gTempIndices_cee2a8, gNumIndices_cd20bc - 0x800);
-        RwIm3DEnd_738();
+    if (RwIm3DTransform(gTempVerts_cf82a8, gNumVerts_cd20b8 - 0x400, 0, 1)) {
+        RwIm3DRenderIndexedPrimitive(3, gTempIndices_cee2a8, gNumIndices_cd20bc - 0x800);
+        RwIm3DEnd();
     }
     gNumVerts_cd20b8 = 0x400;
     gNumIndices_cd20bc = 0x800;
@@ -203,9 +203,9 @@ void Func_738970() {
     RENDERSTATE_738(1, *gTex_cdb308);
     RENDERSTATE_738(10, 5);
     RENDERSTATE_738(0xb, 6);
-    if (RwIm3DTransform_738(gTempVerts_cfcaa8, gNumVerts_cd20b0 - 0x600, 0, 1)) {
-        RwIm3DRenderIndexedPrimitive_738(3, gTempIndices_ceeaa8, gNumIndices_cd20b4 - 0xc00);
-        RwIm3DEnd_738();
+    if (RwIm3DTransform(gTempVerts_cfcaa8, gNumVerts_cd20b0 - 0x600, 0, 1)) {
+        RwIm3DRenderIndexedPrimitive(3, gTempIndices_ceeaa8, gNumIndices_cd20b4 - 0xc00);
+        RwIm3DEnd();
     }
     gNumVerts_cd20b0 = 0x600;
     gNumIndices_cd20b4 = 0xc00;
@@ -226,9 +226,9 @@ CStatic_738330::CStatic_738330() { field_40 = 0; field_44 = 0; }
 CStatic_738330 g_cd2178[45]; // 0xcd2178
 
 struct CFire_738 { void Render(); }; // 0x738e50
-extern unsigned short gSkyR_738; // 0xc0f6ca
-extern unsigned short gSkyG_738; // 0xc0f6cc
-extern unsigned short gSkyB_738; // 0xc0f6ce
+extern unsigned short gSkyBot; // 0xc0f6ca
+extern unsigned short gSkyG; // 0xc0f6cc
+extern unsigned short gSkyB; // 0xc0f6ce
 // renders the 45 records at 0xcd2178 that are on (+0x6d), with fog in the sky colour, then the
 // three batches
 // 0x73a930
@@ -242,7 +242,7 @@ void Func_73a930() {
     RENDERSTATE_738(8, 0);
     RENDERSTATE_738(9, 2);
     RENDERSTATE_738(0xe, 1);
-    RENDERSTATE_738(0xf, (((unsigned)gSkyR_738 | 0xffffff00) << 8 | gSkyG_738) << 8 | gSkyB_738);
+    RENDERSTATE_738(0xf, (((unsigned)gSkyBot | 0xffffff00) << 8 | gSkyG) << 8 | gSkyB);
     RENDERSTATE_738(10, 2);
     RENDERSTATE_738(0xb, 2);
     RENDERSTATE_738(0xc, 1);

@@ -77,16 +77,16 @@ struct CWanted_6ba {
     int field_2c;              // +0x2c
     void RemoveCop(void* cop); // 0x57be20 a cop taken off the pursuit list
 };
-void* FindPlayerPed_6ba(int player);        // 0x560ee0
-CWanted_6ba* FindPlayerWanted_6ba(int player); // 0x560f00
+void* FindPlayerPed(int player);        // 0x560ee0
+CWanted_6ba* FindPlayerWanted(int player); // 0x560f00
 // off the player's pursuit (when the player is there), the target's reference dropped
 // 0x6ba020 target: ??_GCTaskComplexArrestPed@@UAEPAXI@Z
 
 // 0x6ba9d0
 CTaskComplexPolicePursuit::~CTaskComplexPolicePursuit() {
     void* cop = (void*)field_10;
-    if (cop && FindPlayerPed_6ba(-1))
-        FindPlayerWanted_6ba(-1)->RemoveCop(cop);
+    if (cop && FindPlayerPed(-1))
+        FindPlayerWanted(-1)->RemoveCop(cop);
     if (field_14)
         ((CReferenced*)field_14)->RemoveReference((CReferenced**)&field_14);
 }

@@ -74,19 +74,19 @@ public:
 // to a matching node within 30 m with no line-of-sight hit); then one of the 16 queued blocks (0xabb448,
 // 0x1c each) is placed once the player is back within 90 m
 extern int      gNumRoadBlockNodes_abaf20;  // 0xabaf20
-extern unsigned gRoadBlockNodes_abaf30[];   // 0xabaf30 (area | index << 16)
-extern char     gRoadBlockDone_abadd8[0x145]; // 0xabadd8
-extern char     gRoadBlocksActive_abaf24;   // 0xabaf24
+extern unsigned gRoadBlockNodes[];   // 0xabaf30 (area | index << 16)
+extern char     gRoadBlockDone[0x145]; // 0xabadd8
+extern char     gRoadBlocksActive;   // 0xabaf24
 struct CQueuedRoadBlock_467 { CVector a, b; char used, armed, flag, pad; };
 extern CQueuedRoadBlock_467 gQueuedRoadBlocks_abb448[16]; // 0xabb448
-extern char*    gPathNodes_467[];           // 0x9e7294 (ThePaths +0x804)
-extern unsigned gFrameCounter_467;          // 0xc0fd40
-char* FindPlayerWanted_467(int player);     // 0x560f00
-char* FindPlayerVehicle_467(int player, bool b); // 0x560da0
-CVector* FindPlayerCoors_467(CVector* out, int player); // 0x560ce0
+extern char*    gPathNodes[];           // 0x9e7294 (ThePaths +0x804)
+extern unsigned gFrameCounter;          // 0xc0fd40
+char* FindPlayerWanted(int player);     // 0x560f00
+char* FindPlayerVehicle_560da0(int player, bool b); // 0x560da0
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 bool GetRoadBlockNodeInfo_467(unsigned node, float* width, CVector* dir); // 0x4658c0
 void CreateRoadBlockBetween_467(CVector a, CVector b, char flag); // 0x466360
-bool ProcessLineOfSight_467(CVector* a, CVector* b, void* colPoint, void** hit, bool a4, bool a5, bool a6,
+bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, void** hit, bool a4, bool a5, bool a6,
                             bool a7, bool a8, bool a9, bool a10, bool a11); // 0x584a90
 struct CPathNode_467 { CVector GetPos(); }; // 0x421b80
 
@@ -100,38 +100,38 @@ static CVector Add_467(const CVector& p, const CVector& d, float s) {
 
 // 0x467280
 void GenerateRoadBlocks_467280() {
-    if (!*(short*)(FindPlayerWanted_467(-1) + 0x1c) || !FindPlayerVehicle_467(-1, false))
-        gRoadBlocksActive_abaf24 = 0;
+    if (!*(short*)(FindPlayerWanted(-1) + 0x1c) || !FindPlayerVehicle_560da0(-1, false))
+        gRoadBlocksActive = 0;
     else {
-        if (!gRoadBlocksActive_abaf24)
-            memset(gRoadBlockDone_abadd8, 1, 0x145);
-        int lo = (int)((gFrameCounter_467 & 0xf) * 0x145) / 16;
-        int hi = (int)((gFrameCounter_467 & 0xf) * 0x145 + 0x145) / 16;
-        gRoadBlocksActive_abaf24 = 1;
+        if (!gRoadBlocksActive)
+            memset(gRoadBlockDone, 1, 0x145);
+        int lo = (int)((gFrameCounter & 0xf) * 0x145) / 16;
+        int hi = (int)((gFrameCounter & 0xf) * 0x145 + 0x145) / 16;
+        gRoadBlocksActive = 1;
         for (int i = lo; i < (gNumRoadBlockNodes_abaf20 < hi ? gNumRoadBlockNodes_abaf20 : hi); i++) {
-            unsigned addr = gRoadBlockNodes_abaf30[i];
-            char* base = gPathNodes_467[addr & 0xffff];
+            unsigned addr = gRoadBlockNodes[i];
+            char* base = gPathNodes[addr & 0xffff];
             if (!base)
                 continue;
             CPathNode_467* node = (CPathNode_467*)(base + (addr >> 16) * 0x1c);
             CVector t;
             float nx = (float)(*(short*)((char*)node + 8) * 0.125);
-            float dx = FindPlayerCoors_467(&t, -1)->x - nx;
+            float dx = FindPlayerCoors_560ce0(&t, -1)->x - nx;
             float ny, dy;
             if (dx <= -90.0f || !(dx < 90.0f))
                 goto far;
             ny = (float)(*(short*)((char*)node + 10) * 0.125);
-            dy = FindPlayerCoors_467(&t, -1)->y - ny;
+            dy = FindPlayerCoors_560ce0(&t, -1)->y - ny;
             if (dy <= -90.0f || 90.0f <= dy)
                 goto far;
             if (!((float)sqrt(dx * dx + dy * dy) < 90.0f))
                 goto far;
-            if (gRoadBlockDone_abadd8[i])
+            if (gRoadBlockDone[i])
                 continue;
-            gRoadBlockDone_abadd8[i] = 1;
+            gRoadBlockDone[i] = 1;
             {
                 int r = rand() & 0x7f;
-                if (r >= *(unsigned short*)(FindPlayerWanted_467(-1) + 0x1c))
+                if (r >= *(unsigned short*)(FindPlayerWanted(-1) + 0x1c))
                     continue;
                 float width;
                 CVector dir;
@@ -152,10 +152,10 @@ void GenerateRoadBlocks_467280() {
                 }
                 int j;
                 for (j = 0; j < gNumRoadBlockNodes_abaf20; j++) {
-                    unsigned addr2 = gRoadBlockNodes_abaf30[j];
-                    if (i == j || gRoadBlockDone_abadd8[j] || !gPathNodes_467[addr2 & 0xffff])
+                    unsigned addr2 = gRoadBlockNodes[j];
+                    if (i == j || gRoadBlockDone[j] || !gPathNodes[addr2 & 0xffff])
                         continue;
-                    CPathNode_467* other = (CPathNode_467*)(gPathNodes_467[addr2 & 0xffff] + (addr2 >> 16) * 0x1c);
+                    CPathNode_467* other = (CPathNode_467*)(gPathNodes[addr2 & 0xffff] + (addr2 >> 16) * 0x1c);
                     double ox = node->GetPos().x;
                     float ddx = (float)(ox - other->GetPos().x);
                     if (!(-30.0 < ddx) || !(ddx < 30.0))
@@ -180,7 +180,7 @@ void GenerateRoadBlocks_467280() {
                     p2.z = (float)(p2.z + 1.0);
                     char cp[0x2c];
                     void* hit;
-                    if (ProcessLineOfSight_467(&p1, &p2, cp, &hit, true, false, false, false, false, false, false, false))
+                    if (ProcessLineOfSight(&p1, &p2, cp, &hit, true, false, false, false, false, false, false, false))
                         continue;
                     CVector from = node->GetPos();
                     CVector to = other->GetPos();
@@ -192,7 +192,7 @@ void GenerateRoadBlocks_467280() {
                     CVector e = Add_467(node->GetPos(), dir, -h);
                     CVector f = Add_467(other->GetPos(), dir, h);
                     CreateRoadBlockBetween_467(f, e, 0);
-                    gRoadBlockDone_abadd8[j] = 1;
+                    gRoadBlockDone[j] = 1;
                     break;
                 }
                 if (j != gNumRoadBlockNodes_abaf20)
@@ -204,10 +204,10 @@ void GenerateRoadBlocks_467280() {
                 continue;
             }
         far:
-            gRoadBlockDone_abadd8[i] = 0;
+            gRoadBlockDone[i] = 0;
         }
     }
-    CQueuedRoadBlock_467* q = &gQueuedRoadBlocks_abb448[gFrameCounter_467 & 0xf];
+    CQueuedRoadBlock_467* q = &gQueuedRoadBlocks_abb448[gFrameCounter & 0xf];
     if (!q->used)
         return;
     CVector t;
@@ -215,7 +215,7 @@ void GenerateRoadBlocks_467280() {
     mid.x = (q->a.x + q->b.x) * 0.5;
     mid.y = (q->a.y + q->b.y) * 0.5;
     mid.z = 0.5 * (q->a.z + q->b.z);
-    CVector* p = FindPlayerCoors_467(&t, -1);
+    CVector* p = FindPlayerCoors_560ce0(&t, -1);
     float dx = mid.x - p->x, dy = mid.y - p->y, dz = mid.z - p->z;
     float d = (float)sqrt(dx * dx + dy * dy + dz * dz);
     if (90.0f <= d)
@@ -289,7 +289,7 @@ void* CUnk_466292::Func_467f30() { return ((ObjectPool<CRoute100_467>*)this)->Ne
 void* CUnk_466292::Func_468050() { return ((ObjectPool<CRoute24_468>*)this)->New(); }
 
 // 0x4680e0
-void* Func_4680e0() { return g_c018c8->Func_467f30(); }
+void* AllocateObjectDetourRoute() { return g_c018c8->Func_467f30(); }
 
 // frees a route (pool 0xc018c8, 100 bytes)
 // 0x4680f0

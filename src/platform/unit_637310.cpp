@@ -7,7 +7,7 @@
 // Unit 0x637310-0x638000 (split from unit_627771.cpp; start: medium objmap boundary): platform event
 // dispatcher used by WinMain (message ids 0x15..0x26 from WinMain's calls), its handlers and the settings block at 0xca3dac.
 int  Func_54f000(int msg, int arg);   // 0x54f000: game-side handler, 2 = not handled
-int  Func_77a220();                  // 0x77a220
+int  SelectVideoDevice();                  // 0x77a220
 void Func_779910();                  // 0x779910
 int  Func_77b340();                  // 0x77b340
 void Func_827660();                  // 0x827660
@@ -19,16 +19,16 @@ void Func_779530();                  // 0x779530
 int  Func_8279b0(void* a, int b, int c); // 0x8279b0
 int  Func_8277b0(void* params);      // 0x8277b0
 int  Func_8276b0();                  // 0x8276b0
-void Func_827d70(int a);             // 0x827d70
+void SetMipmapping(int a);             // 0x827d70
 void Func_827da0(int a);             // 0x827da0
 int  Func_637b20(int hWnd);          // 0x637b20 (below)
 
 // Block of globals at 0xca3dac (see unit_77aab0.cpp); names from usage only.
 extern const char* gWindowTitle;  // 0xca3dac
-extern int gField_ca3db0;         // 0xca3db0 (width?)
-extern int gField_ca3db4;         // 0xca3db4 (height?)
+extern int gScreenW;         // 0xca3db0 (width?)
+extern int gScreenH;         // 0xca3db4 (height?)
 extern int gField_ca3db8;         // 0xca3db8 (frame rate? WinMain's timer is 1000 / this)
-extern int gField_ca3dbc;         // 0xca3dbc quit flag
+extern int g_ca3dbc;         // 0xca3dbc quit flag
 extern int gField_ca3dc4;         // 0xca3dc4
 extern int gField_ca3dd0;         // 0xca3dd0
 extern int gField_ca3ddc;         // 0xca3ddc
@@ -113,10 +113,10 @@ void Func_637440() {
 // 0x637460
 int Func_637460() {
     gWindowTitle = "GTA: San Andreas";
-    gField_ca3db0 = 640;
-    gField_ca3db4 = 480;
+    gScreenW = 640;
+    gScreenH = 480;
     gField_ca3db8 = 30;
-    gField_ca3dbc = 0;
+    g_ca3dbc = 0;
     gField_ca3dc4 = 0;
     gField_ca3dcc = 0;
     gField_ca3dc8 = 0;
@@ -135,11 +135,11 @@ int Func_637460() {
 int Func_637a10(int msg, int arg) {
     int r = Func_54f000(msg, arg);
     if (msg == 0x1e)
-        gField_ca3dbc = 1;
+        g_ca3dbc = 1;
     if (r != 2)
         return r;
     switch (msg) {
-    case 0x17: return Func_77a220() != 0;
+    case 0x17: return SelectVideoDevice() != 0;
     case 0x01: Func_637a10(2, arg); return 1;
     case 0x03:
     case 0x0a: return 1;
@@ -175,11 +175,11 @@ int Func_637b20(int hWnd) {
     if (Func_8277b0(&param)) {
         r = Func_54f000(0x17, hWnd);
         if (r == 2)
-            r = Func_77a220() != 0;
+            r = SelectVideoDevice() != 0;
         if (r && Func_8276b0()) {
             Func_54f000(0xa, 0);
             Func_779530();
-            Func_827d70(1);
+            SetMipmapping(1);
             Func_827da0(1);
             return 1;
         }
@@ -210,6 +210,6 @@ extern int          gField_ca3dd4; // 0xca3dd4
 extern InputHandler gField_ca3dd8; // 0xca3dd8
 extern int          gField_ca3de0; // 0xca3de0
 extern InputHandler gField_ca3de4; // 0xca3de4
-// 0x89beb0 target: ??__Eg_ca3e04@@YAXXZ
-// 0x89dd30 target: ??__Fg_ca3e04@@YAXXZ
-CStatic_d567f20 g_ca3e04; // 0xca3e04
+// 0x89beb0 target: ??__EgListHead@@YAXXZ
+// 0x89dd30 target: ??__FgListHead@@YAXXZ
+CStatic_d567f20 gListHead; // 0xca3e04

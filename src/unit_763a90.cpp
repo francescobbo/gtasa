@@ -21,7 +21,7 @@ extern char* gRwEngineInstance; // 0xd23664
 
 // ---- Plugin 0x253f2fe: a 0x18-byte name string (callbacks below, then the registration).
 void* Func_821340(void* stream, const void* buf, int len); // 0x821340 (RenderWare): stream write
-void* Func_8211e0(void* stream, void* buf, int len);       // 0x8211e0 (RenderWare): stream read
+void* RwStreamRead(void* stream, void* buf, int len);       // 0x8211e0 (RenderWare): stream read
 extern char* gRwEngineInstance; // 0xd23664: +0x120 strlen
 
 // ctor: empty string.
@@ -53,7 +53,7 @@ void* Func_763af0(void* stream, int len, void* obj) {
 // 0x763b20
 void* Func_763b20(void* stream, int len, void* obj) {
     char* name = (char*)obj + gPlugin_d13c6c;
-    Func_8211e0(stream, name, len);
+    RwStreamRead(stream, name, len);
     name[len] = 0;
     return stream;
 }
@@ -77,4 +77,4 @@ int Func_763b80() {
 
 // the frame's node name (frame plugin at 0xd13c6c), 0 without the plugin
 // 0x763c00
-char* GetFrameNodeName_763c00(char* frame) { return gPlugin_d13c6c > 0 ? frame + gPlugin_d13c6c : 0; }
+char* GetFrameNodeName(char* frame) { return gPlugin_d13c6c > 0 ? frame + gPlugin_d13c6c : 0; }

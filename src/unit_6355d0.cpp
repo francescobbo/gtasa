@@ -83,18 +83,18 @@ struct CIKNode_636 {
                      int a10); // 0x636130
 };
 struct CBonePool_636 { void Func_635080(void* bone); CIKBone_636* Func_635070(); }; // 0x635080 back on the free list, 0x635070 off it
-extern char g_945e60_636[];   // 0x945e60 bone records (0x28: +0 id, +2 parent id)
-int Func_634d50_636(int id);  // 0x634d50 the record of a bone id
-extern int g_bd6f4c_636;      // 0xbd6f4c the skin plugin's offset in a clump
-extern CBonePool_636 gBonePool_c9d5c8_636;  // 0xc9d5c8
-void* GetAnimHierarchyFromSkinClump_636(void* clump); // 0x761890
-int RpHAnimIDGetIndex_636(void* h, int id);           // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray_636(void* h);    // 0x7f9920
+extern char g_945e60[];   // 0x945e60 bone records (0x28: +0 id, +2 parent id)
+int Func_634d50(int id);  // 0x634d50 the record of a bone id
+extern int gPluginAnim;      // 0xbd6f4c the skin plugin's offset in a clump
+extern CBonePool_636 gBonePool;  // 0xc9d5c8
+void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
+int RpHAnimIDGetIndex(void* h, int id);           // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* h);    // 0x7f9920
 struct CPedV_636 { bool Func_5fbea0(); };         // 0x5fbea0
-extern unsigned short gScanCode_c100c0_636;       // 0xc100c0
-void ClearScanCodes_636();                        // 0x57c660
-extern short g_bfcc78_636;                        // 0xbfcc78
-extern CPlaceable gCamera_636;                    // 0xbfc448 (the camera's placeable part)
+extern unsigned short gScanCode;       // 0xc100c0
+void ClearScanCodes();                        // 0x57c660
+extern short g_bfcc78;                        // 0xbfcc78
+extern CPlaceable gCamera;                    // 0xbfc448 (the camera's placeable part)
 extern char g_ca21d4_636;                         // 0xca21d4
 void* GetAssociation_636(void* clump, int id);    // 0x4e07c0
 #include "Task.h"
@@ -102,14 +102,14 @@ struct CIKTask1c_636 { void* Ctor_655c20(); };   // 0x655c20 (0x1c task)
 static inline void* NewTask_655c20(CIKTask1c_636* m) { return m->Ctor_655c20(); }
 struct CIKTask5c_636 { void* Ctor_656210(int a1, int a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); }; // 0x656210 (0x5c task)
 struct CPedBone_636 { CVector* GetBonePosition_600510(CVector* out, int bone, bool update); }; // 0x600510
-CVector* RwV3dTransformVector_636(CVector* out, const CVector* in, const void* m); // 0x8225d0 (RenderWare)
-CVector* RwV3dTransformPoint_636(CVector* out, const CVector* in, const void* m);  // 0x822570 (RenderWare)
-float RwV3dLength_636(const CVector* v);                                          // 0x8222d0 (RenderWare)
-float RwV3dNormalize_636(CVector* out, const CVector* in);                        // 0x8221c0 (RenderWare)
+CVector* RwV3dTransformVector(CVector* out, const CVector* in, const void* m); // 0x8225d0 (RenderWare)
+CVector* RwV3dTransformPoint(CVector* out, const CVector* in, const void* m);  // 0x822570 (RenderWare)
+float RwV3dLength(const CVector* v);                                          // 0x8222d0 (RenderWare)
+float RwV3dNormalize(CVector* out, const CVector* in);                        // 0x8221c0 (RenderWare)
 struct RtQuat_636 { float x, y, z, w; };
-RtQuat_636* RtQuatConvertFromMatrix_636(RtQuat_636* q, const void* m);           // 0x81fdd0 (RenderWare)
+RtQuat_636* RtQuatConvertFromMatrix(RtQuat_636* q, const void* m);           // 0x81fdd0 (RenderWare)
 void RtQuatTransformVectors_636(CVector* out, const CVector* in, int n, const RtQuat_636* q); // 0x8203c0 (RenderWare)
-void* RtQuatRotate_636(void* q, const CVector* axis, float angle, int combine);   // 0x81ffd0 (RenderWare)
+void* RwFrameRotate_81ffd0(void* q, const CVector* axis, float angle, int combine);   // 0x81ffd0 (RenderWare)
 extern char g_946362_636;                                                          // 0x946362 clamp to the joint limits
 // one CCD pass: the target (+0x48) from the entity (+0x30; its bone +0x34 or matrix, offset +0x38) when +0x54,
 // then each bone turned so the end effector (+0x20 in the first bone's frame) points at the target
@@ -129,13 +129,13 @@ void CIKNode_636::Func_635630() {
                 ((CPedBone_636*)ent)->GetBonePosition_600510(target, *(int*)(q + 0x34), false);
                 if (m) {
                     CVector v;
-                    RwV3dTransformVector_636(&v, (CVector*)(q + 0x38), m);
+                    RwV3dTransformVector(&v, (CVector*)(q + 0x38), m);
                     target->x += v.x;
                     target->y += v.y;
                     target->z += v.z;
                 }
             } else if (m)
-                RwV3dTransformPoint_636(target, (CVector*)(q + 0x38), m);
+                RwV3dTransformPoint(target, (CVector*)(q + 0x38), m);
         }
     }
     for (int i = 0; i < *(int*)(q + 0xc); i++) {
@@ -144,18 +144,18 @@ void CIKNode_636::Func_635630() {
         CVector bpos = *(CVector*)(bb + 0x6c);
         CVector epos = *(CVector*)(first + 0x6c);
         CVector off;
-        RwV3dTransformVector_636(&off, (CVector*)(q + 0x20), first + 0x3c);
+        RwV3dTransformVector(&off, (CVector*)(q + 0x20), first + 0x3c);
         epos.x += off.x;
         epos.y += off.y;
         epos.z += off.z;
         CVector toEnd = {epos.x - bpos.x, epos.y - bpos.y, epos.z - bpos.z};
-        if (!(RwV3dLength_636(&toEnd) > 9.999999747378752e-06f))
+        if (!(RwV3dLength(&toEnd) > 9.999999747378752e-06f))
             continue;
-        RwV3dNormalize_636(&toEnd, &toEnd);
+        RwV3dNormalize(&toEnd, &toEnd);
         CVector toTarget = {target->x - bpos.x, target->y - bpos.y, target->z - bpos.z};
-        if (!(RwV3dLength_636(&toTarget) > 9.999999747378752e-06f))
+        if (!(RwV3dLength(&toTarget) > 9.999999747378752e-06f))
             continue;
-        RwV3dNormalize_636(&toTarget, &toTarget);
+        RwV3dNormalize(&toTarget, &toTarget);
         float d = toTarget.y * toEnd.y + toTarget.x * toEnd.x + toTarget.z * toEnd.z;
         if (!(d < 0.996999979019165))
             continue;
@@ -167,7 +167,7 @@ void CIKNode_636::Func_635630() {
         axis.z = toEnd.x * toTarget.y - toEnd.y * toTarget.x;
         char* parent = *(char**)(bb + 0x2c);
         RtQuat_636 pq, inv;
-        RtQuatConvertFromMatrix_636(&pq, parent ? parent + 0x3c : *(void**)(q + 0x14));
+        RtQuatConvertFromMatrix(&pq, parent ? parent + 0x3c : *(void**)(q + 0x14));
         float n = pq.x * pq.x + pq.y * pq.y + pq.z * pq.z + pq.w * pq.w;
         if (n > 0.0f) { // sic: inv stays uninitialised otherwise
             float r = 1.0f / n;
@@ -179,7 +179,7 @@ void CIKNode_636::Func_635630() {
         }
         CVector la;
         RtQuatTransformVectors_636(&la, &axis, 1, &inv);
-        RtQuatRotate_636(bb + 0x10, &la, ang, 2);
+        RwFrameRotate_81ffd0(bb + 0x10, &la, ang, 2);
         if (g_946362_636)
             b->Func_635420(*(float*)(q + 0x18));
         parent = *(char**)(bb + 0x2c);
@@ -209,18 +209,18 @@ void CIKNode_636::Func_635990(float f) { *(float*)((char*)this + 0x18) = f; }
 void CIKNode_636::Func_635a20(int boneId, CVector v, int endId, char* skin) {
     char* q = (char*)this;
     *(int*)(q + 0xc) = 0;
-    void* h = GetAnimHierarchyFromSkinClump_636(*(void**)(*(char**)(q + 8) + 0x18));
-    int idx = RpHAnimIDGetIndex_636(h, endId);
-    *(char**)(q + 0x14) = RpHAnimHierarchyGetMatrixArray_636(h) + idx * 0x40;
+    void* h = GetAnimHierarchyFromSkinClump(*(void**)(*(char**)(q + 8) + 0x18));
+    int idx = RpHAnimIDGetIndex(h, endId);
+    *(char**)(q + 0x14) = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
     *(short*)(q + 0x2c) = (short)endId;
     CIKBone_636* tmp[33];
     int id = boneId;
     while (id != endId) {
-        CIKBone_636* b = gBonePool_c9d5c8_636.Func_635070();
-        int k = RpHAnimIDGetIndex_636(h, id);
+        CIKBone_636* b = gBonePool.Func_635070();
+        int k = RpHAnimIDGetIndex(h, id);
         b->Func_6353c0(id, *(int**)(skin + k * 24 + 0x10));
         tmp[(*(int*)(q + 0xc))++] = b;
-        id = *(short*)(g_945e60_636 + Func_634d50_636(id) * 0x28 + 2);
+        id = *(short*)(g_945e60 + Func_634d50(id) * 0x28 + 2);
     }
     CIKBone_636** bones = new CIKBone_636*[*(int*)(q + 0xc)];
     *(CIKBone_636***)(q + 0x10) = bones;
@@ -229,7 +229,7 @@ void CIKNode_636::Func_635a20(int boneId, CVector v, int endId, char* skin) {
         (*(CIKBone_636***)(q + 0x10))[i] = tmp[i];
     for (i = 0; i < *(int*)(q + 0xc); i++) {
         CIKBone_636** bs = *(CIKBone_636***)(q + 0x10);
-        int parent = *(short*)(g_945e60_636 + Func_634d50_636(*(int*)((char*)bs[i] + 8)) * 0x28 + 2);
+        int parent = *(short*)(g_945e60 + Func_634d50(*(int*)((char*)bs[i] + 8)) * 0x28 + 2);
         if (parent > -1) {
             for (int j = 0; j < *(int*)(q + 0xc); j++) {
                 if (*(int*)((char*)bs[j] + 8) == parent) {
@@ -249,7 +249,7 @@ void CIKNode_636::Func_635bc0(char c) { ((char*)this)[0x54] = c; }
 void CClass_ca21e0::Func_635ed0(void* chain) {
     char* c = (char*)chain;
     for (int i = 0; i < *(int*)(c + 0xc); i++)
-        gBonePool_c9d5c8_636.Func_635080((*(void***)(c + 0x10))[i]);
+        gBonePool.Func_635080((*(void***)(c + 0x10))[i]);
     operator delete(*(void**)(c + 0x10));
     *(void**)(c + 0x10) = 0;
     ((CList_4b0300*)((char*)this + 0xb00))->Remove((CListNode_4b0300*)chain);
@@ -307,11 +307,11 @@ bool CIKNode_636::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6
     CPed* ped = (CPed*)a3;
     *(CPed**)(q + 8) = ped;
     void* clump = *(void**)((char*)ped + 0x18);
-    char* skin = *(char**)(*(char**)((char*)clump + g_bd6f4c_636) + 0x10);
+    char* skin = *(char**)(*(char**)((char*)clump + gPluginAnim) + 0x10);
     if ((*skin & 0x20) || !(*skin & 0x80) || !(*(unsigned*)((char*)ped + 0x474) & 0x20000000))
         return false;
-    void* h = GetAnimHierarchyFromSkinClump_636(clump);
-    int k = RpHAnimIDGetIndex_636(h, a4);
+    void* h = GetAnimHierarchyFromSkinClump(clump);
+    int k = RpHAnimIDGetIndex(h, a4);
     float* off = (float*)(*(char**)(skin + k * 24 + 0x10) + 0x10);
     if (off[0] == 0.0f && off[1] == 0.0f && off[2] == 0.0f)
         return false;
@@ -337,9 +337,9 @@ bool CIKNode_636::Func_636130(int a1, int a2, int a3, int a4, CVector v1, int a6
 // 0x636250
 void CIKNode_636::Func_636250(float t) {
     char* q = (char*)this;
-    void* h = GetAnimHierarchyFromSkinClump_636(*(void**)(*(char**)(q + 8) + 0x18));
-    int idx = RpHAnimIDGetIndex_636(h, *(short*)(q + 0x2c));
-    *(char**)(q + 0x14) = RpHAnimHierarchyGetMatrixArray_636(h) + idx * 0x40;
+    void* h = GetAnimHierarchyFromSkinClump(*(void**)(*(char**)(q + 8) + 0x18));
+    int idx = RpHAnimIDGetIndex(h, *(short*)(q + 0x2c));
+    *(char**)(q + 0x14) = RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40;
     (*(CIKBone_636***)(q + 0x10))[*(int*)(q + 0xc) - 1]->Func_634990(*(void**)(q + 0x14));
     Func_635630();
     for (int i = 0; i < *(int*)(q + 0xc); i++)
@@ -370,23 +370,23 @@ void CClass_ca21e0::Func_636460(float t) {
     char* self = (char*)this;
     for (int pass = 0; pass < 4; pass++) {
         unsigned short code;
-        if (gScanCode_c100c0_636 < 0xffff) {
-            code = gScanCode_c100c0_636 + 1;
+        if (gScanCode < 0xffff) {
+            code = gScanCode + 1;
         } else {
-            ClearScanCodes_636();
+            ClearScanCodes();
             code = 1;
         }
-        gScanCode_c100c0_636 = code;
+        gScanCode = code;
         for (char* n = *(char**)(self + 0xb00); n; n = *(char**)(n + 4)) {
             if (pass != (unsigned char)n[0x55])
                 continue;
             CEntity* e = *(CEntity**)(n + 8);
             if (e && *(unsigned short*)((char*)e + 0x2c) != code) {
                 e->UpdateRpHAnim();
-                *(unsigned short*)(*(char**)(n + 8) + 0x2c) = gScanCode_c100c0_636;
+                *(unsigned short*)(*(char**)(n + 8) + 0x2c) = gScanCode;
             }
             ((CIKNode_636*)n)->Func_636250(t);
-            code = gScanCode_c100c0_636;
+            code = gScanCode;
         }
     }
 }
@@ -414,11 +414,11 @@ bool CClass_ca21e0::Func_636590(CPed* ped, float range) {
         return false;
     if (!((CPedV_636*)ped)->Func_5fbea0() || !ped->Func_544140())
         return false;
-    if (g_bfcc78_636 == 7)
+    if (g_bfcc78 == 7)
         return true;
     if (!(range < 999.0))
         return true;
-    CVector* cp = gCamera_636.m_matrix ? &gCamera_636.m_matrix->pos : (CVector*)&gCamera_636.m_placement;
+    CVector* cp = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float dx = pp->x - cp->x;
     float dy = pp->y - cp->y;

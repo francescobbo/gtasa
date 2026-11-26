@@ -100,7 +100,7 @@ struct CQuadTreeNode_568 {
 };
 
 struct CPtrNode_568 { void* item; CPtrNode_568* next; };
-void* PtrNodeSingleAlloc_567e30(size_t); // 0x567e30
+void* PtrNodeSingleAlloc(size_t); // 0x567e30
 // sector rect: 0 top-left, 1 top-right, 2 bottom-left, 3 bottom-right
 static void SectorRect_568(CRect& q, int sector) {
     switch (sector) {
@@ -125,7 +125,7 @@ bool CQuadTreeNode_568::InSector(const CRect& r, int sector) {
 void CQuadTreeNode_568::GetAllMatching(const CRect& r, CPtrNode_568** out) {
     for (CPtrNode_568* l = (CPtrNode_568*)items; l; l = l->next) {
         void* item = l->item;
-        CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc_567e30(8);
+        CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc(8);
         if (n)
             n->item = item;
         else
@@ -146,7 +146,7 @@ void CQuadTreeNode_568::GetAllMatchingPos(float* pos, CPtrNode_568** out) {
     do {
         for (CPtrNode_568* l = (CPtrNode_568*)q->items; l; l = l->next) {
             void* item = l->item;
-            CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc_567e30(8);
+            CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc(8);
             if (n)
                 n->item = item;
             else
@@ -197,7 +197,7 @@ CQuadTreePool_5686f0::CQuadTreePool_5686f0(int n, const char*) {
     }
 }
 
-extern CQuadTreePool_5686f0* gQuadTreePool_c019b0; // 0xc019b0
+extern CQuadTreePool_5686f0* gQuadTreePool; // 0xc019b0
 // pool New (see include/Pool.h)
 // 0x568750
 void* CQuadTreePool_5686f0::New() {
@@ -219,18 +219,18 @@ void* CQuadTreePool_5686f0::New() {
 
 // 0x5687e0
 void Func_5687e0() {
-    if (!gQuadTreePool_c019b0)
-        gQuadTreePool_c019b0 = new CQuadTreePool_5686f0(400, "QuadTreeNodes");
+    if (!gQuadTreePool)
+        gQuadTreePool = new CQuadTreePool_5686f0(400, "QuadTreeNodes");
 }
 
 // 0x568860 target: ??2CQuadTreeNode_568@@SAPAXI@Z
-void* CQuadTreeNode_568::operator new(size_t) { return gQuadTreePool_c019b0->New(); }
+void* CQuadTreeNode_568::operator new(size_t) { return gQuadTreePool->New(); }
 
 // leaves keep the items; inner nodes pass them to every child sector the rect touches
 // 0x5688b0
 void CQuadTreeNode_568::AddItem(void* item, const CRect& r) {
     if (depth == 0) {
-        CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc_567e30(8);
+        CPtrNode_568* n = (CPtrNode_568*)PtrNodeSingleAlloc(8);
         if (n)
             n->item = item;
         n->next = (CPtrNode_568*)items;

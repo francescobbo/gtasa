@@ -43,7 +43,7 @@ struct CPedGroup_4b3 {
     CMembership_4b3 membership; // +0x8
     char pad_9[0x2d4 - 9];
 };
-extern CPedGroup_4b3 gPedGroups_4b3[8]; // 0xc96780
+extern CPedGroup_4b3 gPedGroups[8]; // 0xc96780
 struct CEntity_4b3 {
     CMatrix* GetMatrix(); // 0x410120
     CVector* GetPosition(); // 0x404b30
@@ -54,15 +54,15 @@ struct CObj_ca21e0 {
     void Func_636750(const char* name, void* ped, int a, int time, int b, CVector* pos, int c, float r, int d, int e, int f); // 0x636750
 };
 extern CObj_ca21e0 gObj_ca21e0_4b3; // 0xca21e0
-void* FindPedGroupOf_4b3(void* ped);          // 0x6139f0
-bool PedsInSameGroup_4b3(void* a, void* b);   // 0x613ac0
-char* FindPlayerPed_4b3(int i);               // 0x560ee0
-char* FindPlayerWanted_4b3(int i);            // 0x560f00
+void* FindPedGroupOf(void* ped);          // 0x6139f0
+bool PedsInSameGroup(void* a, void* b);   // 0x613ac0
+char* FindPlayerPed(int i);               // 0x560ee0
+char* FindPlayerWanted(int i);            // 0x560f00
 float DotProduct_4b3(CVector* a, CVector* b); // 0x410150
 bool Func_6399d0(CTask* t);                   // 0x6399d0
 bool Func_60dae0(void* ped);                  // 0x60dae0
 bool Func_62eac0(int model, void* pos);       // 0x62eac0
-int Func_407320(int lo, int hi);              // 0x407320 random int in [lo, hi)
+int RandomRange(int lo, int hi);              // 0x407320 random int in [lo, hi)
 CVector* Func_5b3320_4b3(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 extern const int g_8b764c; // 0x8b764c
 #define INTEL(p) ((CIntel_4b3*)*(char**)((char*)(p) + 0x47c))
@@ -405,7 +405,7 @@ bool CEventPedCollisionWithPed::Vfunc5(void* ped) {
     if (INTEL(ped)->Func_61e020(field_14))
         return false;
     if (field_30 < 4) {
-        void* g = FindPedGroupOf_4b3(field_14);
+        void* g = FindPedGroupOf(field_14);
         if (!g || !((CMembership_4b3*)((char*)g + 8))->Func_6120d0(field_14))
             return false;
     }
@@ -551,7 +551,7 @@ bool CEventBuildingCollision::TakesPriorityOver(CEvent* other) {
     return type != GetEventType();
 }
 
-extern float gBuildingCollisionNormalLimit_8b7608; // 0x8b7608
+extern float g_8b7608; // 0x8b7608
 extern double gBuildingCollisionFacingLimit_8a4798; // 0x8a4798
 
 // 0x4b4870
@@ -560,7 +560,7 @@ bool CEventBuildingCollision::Vfunc5(void* p) {
     char* bytes = (char*)p;
     if (ped->Func_5fb9a0() || !ped->Func_5fbea0() || *(short*)(pad_c + 2) == 1)
         return false;
-    if (!(field_18[2] <= gBuildingCollisionNormalLimit_8b7608) &&
+    if (!(field_18[2] <= g_8b7608) &&
         !(*(unsigned*)((char*)field_14 + 0x1c) & 0x400000))
         return false;
     if (*(void**)(bytes + 0xfc))
@@ -1124,7 +1124,7 @@ bool CEventAttractor::Vfunc5(void* ped) {
     if (INTEL(ped)->Func_61d280(0x4bf))
         return false;
     if (*(int*)((char*)ped + 0x598) == 6 && GetEventType() == 27) {
-        if (*(int*)(FindPlayerWanted_4b3(-1) + 0x2c))
+        if (*(int*)(FindPlayerWanted(-1) + 0x2c))
             return false;
         if (field_14[0x34] != 5 || !Func_62eac0(*(short*)((char*)ped + 0x22), field_14 + 0x38))
             return false;
@@ -1136,12 +1136,12 @@ bool CEventAttractor::Vfunc5(void* ped) {
         return false;
     if (field_1c)
         return true;
-    if (Func_407320(0, 100) >= *(unsigned char*)(field_14 + 0x35))
+    if (RandomRange(0, 100) >= *(unsigned char*)(field_14 + 0x35))
         return false;
-    if (Func_407320(0, 100) >= *(unsigned char*)(field_14 + 0x36))
+    if (RandomRange(0, 100) >= *(unsigned char*)(field_14 + 0x36))
         return true;
     if (!gObj_ca21e0_4b3.Func_635f30(ped)) {
-        int time = Func_407320(2000, 4000);
+        int time = RandomRange(2000, 4000);
         CVector pos;
         Func_5b3320_4b3(&pos, ((CEntity_4b3*)field_18)->GetMatrix(), (CVector*)field_14);
         gObj_ca21e0_4b3.Func_636750("CEventAttractor", ped, 0, time, -1, &pos, 0, 0.25f, 500, 3, 0);
@@ -1195,8 +1195,8 @@ bool CEventAcquaintancePed::Vfunc6(void* group) {
     if (GetEventType() == 0x27 || GetEventType() == 0x26) {
         if (m->Func_6120b0() && ((CPed_4b3*)m->Func_6120b0())->Func_5fb9a0())
             return false;
-        int idx = *(int*)(*(char**)(FindPlayerPed_4b3(-1) + 0x480) + 0x38);
-        if (gPedGroups_4b3[idx].membership.IsMember(field_14))
+        int idx = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
+        if (gPedGroups[idx].membership.IsMember(field_14))
             return false;
     }
     return true;
@@ -1208,7 +1208,7 @@ bool CEventAcquaintancePed::Vfunc5(void* ped) {
         return false;
     if (*(int*)((char*)ped + 0x730) || !ALIVE(ped) || !ALIVE(field_14))
         return false;
-    return !PedsInSameGroup_4b3(ped, field_14);
+    return !PedsInSameGroup(ped, field_14);
 }
 
 // 0x4b7410
@@ -1222,7 +1222,7 @@ bool CEventSeenCop::Vfunc5(void* ped) {
     if (!ALIVE(field_14))
         return false;
     // The ternary keeps MSVC from clearing ECX before the final test.
-    return PedsInSameGroup_4b3(ped, field_14) ? false : true;
+    return PedsInSameGroup(ped, field_14) ? false : true;
 }
 
 // 0x4b74e0
@@ -1701,7 +1701,7 @@ void Func_4ba560() { Func_4b3c00(); }
 struct CPedAcquaintances_4ba {
     int GetAcquaintances(int kind); // 0x625320
 };
-int GetEventPedTypeBit_4ba(int type); // 0x6251d0
+int GetPedTypeBit(int type); // 0x6251d0
 
 // 0x4ba6b0
 bool CEventEditableResponse::Func_4ba6b0(void* ped) {
@@ -1724,15 +1724,15 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
         if (type == 6) {
             if (otherType != 6)
                 continue;
-            char* playerData = *(char**)(FindPlayerPed_4b3(0) + 0x480);
+            char* playerData = *(char**)(FindPlayerPed(0) + 0x480);
             char* wanted = playerData ? *(char**)playerData : 0;
             if (*(int*)(wanted + 0x2c))
                 continue;
         } else if (((CPed_4b3*)ped)->Func_5fb9a0()) {
             int otherAcquaintances = ((CPedAcquaintances_4ba*)(other + 0x4e0))->GetAcquaintances(0);
-            if (!(GetEventPedTypeBit_4ba(*(int*)((char*)ped + 0x598)) & otherAcquaintances))
+            if (!(GetPedTypeBit(*(int*)((char*)ped + 0x598)) & otherAcquaintances))
                 continue;
-        } else if (!(GetEventPedTypeBit_4ba(*(int*)(other + 0x598)) & acquaintances)) {
+        } else if (!(GetPedTypeBit(*(int*)(other + 0x598)) & acquaintances)) {
             continue;
         }
         CMatrix* matrix = *(CMatrix**)(other + 0x14);
@@ -1759,8 +1759,8 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
 template struct ObjectPool<CEventPoolSlot>;
 struct CEventHandler_4b3 { CEvent* Func_4c1cf0(); }; // 0x4c1cf0 (intelligence + 0x38)
 struct CPedGroupIntel_4b3 { int AddEvent(CEvent* e); }; // 0x612ef0
-int GetPedGroupIndex_4b3(void* g); // 0x613a50
-extern char gPedGroupActive_4b3[8]; // 0xc96768
+int GetPedGroupIndex(void* g); // 0x613a50
+extern char gPedGroupActive[8]; // 0xc96768
 // group events whose time (+0xc) has come: a copy of each goes, wrapped in a CEventGroupEvent for
 // the ped, to its active group's intelligence (+0x30); then the slot is cleared
 // 0x4ba570
@@ -1772,10 +1772,10 @@ void Func_4ba570() {
         if (*ped) {
             if (*time >= (unsigned)g_c0fd74)
                 continue;
-            char* g = (char*)FindPedGroupOf_4b3(*ped);
+            char* g = (char*)FindPedGroupOf(*ped);
             if (g) {
-                int idx = GetPedGroupIndex_4b3(g);
-                if (idx >= 0 && gPedGroupActive_4b3[idx]) {
+                int idx = GetPedGroupIndex(g);
+                if (idx >= 0 && gPedGroupActive[idx]) {
                     CEventGroupEvent ge(*ped, (COwned*)(*ev)->Clone());
                     ((CPedGroupIntel_4b3*)(g + 0x30))->AddEvent(&ge);
                 }
@@ -1860,7 +1860,7 @@ bool CEventSoundQuiet::Vfunc5(void* ped) {
 // 0x4bd340 target: ?New@?$ObjectPool@UCEventPoolSlot@@@@QAEPAUCEventPoolSlot@@XZ
 
 // 0x4bd3d0
-void* Func_4bd3d0(int /*size*/) { return g_c018c4->Func_4bd340(); } // event operator new (pool)
+void* EventNew(int /*size*/) { return g_c018c4->Func_4bd340(); } // event operator new (pool)
 
 // event operator delete (the slot back to the pool), out of line
 // 0x4bd3e0
@@ -1872,7 +1872,7 @@ struct CDecisionMakers_4b3 {
     void Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0
     short Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3); // 0x6234f0
 };
-CDecisionMakers_4b3* GetDecisionMakers_4b3(); // 0x46d320 (creates the 0xf1c0-byte object at 0xc97e78 on first use)
+CDecisionMakers_4b3* GetDecisionMakers(); // 0x46d320 (creates the 0xf1c0-byte object at 0xc97e78 on first use)
 int Func_4c0da0(CEvent* e, void* ped); // 0x4c0da0
 #define IN_VEHICLE(p) ((*(unsigned*)((char*)(p) + 0x46c) >> 8) & 1)
 // 0x4bd470
@@ -1882,7 +1882,7 @@ void CEventEditableResponse::Func_4bd470(void* ped, int a) {
     int type = GetEventType();
     int rel = Func_4c0da0(this, ped);
     bool inVehicle = IN_VEHICLE(ped);
-    GetDecisionMakers_4b3()->Func_6233e0(ped, type, rel, inVehicle, 0x6a4, 0x4b0, 0x12c, -1, a, &field_e, &field_10);
+    GetDecisionMakers()->Func_6233e0(ped, type, rel, inVehicle, 0x6a4, 0x4b0, 0x12c, -1, a, &field_e, &field_10);
 }
 
 // 0x4bd550
@@ -1891,7 +1891,7 @@ bool CEventEditableResponse::Func_4bd550(void* ped, int b) {
     int rel = Func_4c0da0(this, ped);
     bool inVehicle = IN_VEHICLE(ped);
     short r1, r2;
-    GetDecisionMakers_4b3()->Func_6233e0(ped, type, rel, inVehicle, -1, -1, -1, b, 0, &r1, &r2);
+    GetDecisionMakers()->Func_6233e0(ped, type, rel, inVehicle, -1, -1, -1, b, 0, &r1, &r2);
     return b == r1;
 }
 
@@ -1908,13 +1908,13 @@ void CEventEditableResponse::Func_4bd620(void* group) {
         p = m->Func_6120c0(i);
     if (p) {
         int rel = Func_4c0da0(this, p);
-        field_e = GetDecisionMakers_4b3()->Func_6234f0(group, type, rel, IN_VEHICLE(p), 0x4b0, 0x6a4, 0x12c, -1);
+        field_e = GetDecisionMakers()->Func_6234f0(group, type, rel, IN_VEHICLE(p), 0x4b0, 0x6a4, 0x12c, -1);
     } else
         field_e = 200;
     if (field_e == 200 && m->Func_6120b0() && ((CPed_4b3*)m->Func_6120b0())->Func_5fb9a0()) {
         p = m->Func_6120b0();
         int rel = Func_4c0da0(this, p);
-        field_e = GetDecisionMakers_4b3()->Func_6234f0(group, type, rel, IN_VEHICLE(p), 0x4b0, 0x6a4, 0x12c, -1);
+        field_e = GetDecisionMakers()->Func_6234f0(group, type, rel, IN_VEHICLE(p), 0x4b0, 0x6a4, 0x12c, -1);
     }
 }
 
@@ -2082,8 +2082,8 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
     int delay = 0;
     if (ev->GetEventType() == 36 || ev->GetEventType() == 37) {
         ev->Func_4bd620(group);
-        int idx = *(int*)(*(char**)(FindPlayerPed_4b3(-1) + 0x480) + 0x38);
-        if (!gPedGroups_4b3[idx].membership.IsMember(ped) && *((unsigned char*)ped + 0x484) != 2
+        int idx = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
+        if (!gPedGroups[idx].membership.IsMember(ped) && *((unsigned char*)ped + 0x484) != 2
             && (*(unsigned*)(*(char**)((char*)ev + 0x14) + 0x46c) & 0x100)) {
             delay = 5000;
             if (ev->field_e == 200)
@@ -2103,7 +2103,7 @@ bool Func_4c0c00(void* ped, void* group, CEventEditableResponse* ev) {
 
 // 0x4c0d40
 bool CEventEditableResponse::Func_4c0d40(void* ped) {
-    void* g = FindPedGroupOf_4b3(ped);
+    void* g = FindPedGroupOf(ped);
     if (!g)
         return false;
     CEventEditableResponse* e = (CEventEditableResponse*)Clone();

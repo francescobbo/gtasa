@@ -38,7 +38,7 @@ public:
 };
 
 
-extern char gFlag_bffc14_49c; // 0xbffc14 (read by 0x443e60's area test)
+extern char g_bffc14; // 0xbffc14 (read by 0x443e60's area test)
 extern int gScriptParams[32]; // 0xabb610
 struct CVector_d17 { float x, y, z; };
 struct CVehPool_d17 {
@@ -47,19 +47,19 @@ struct CVehPool_d17 {
     unsigned char* flags;
 };
 extern CVehPool_d17* gVehiclePool_d17; // 0xc018ac
-extern int gCutsceneState_d17;         // 0xbd6f38 (2 running)
+extern int g_bd6f38;         // 0xbd6f38 (2 running)
 struct CPedPool_lb7 { char* AtHandle(int h); }; // 0x4049e0
-extern CPedPool_lb7* gPedPool_lb7;           // 0xc018a8
+extern CPedPool_lb7* gPedPool;           // 0xc018a8
 struct CVehPoolH_lb7 { char* AtHandle(int h); }; // 0x4049b0
 extern CVehPoolH_lb7* gVehPool_lb7;          // 0xc018ac
-extern char gFlag_9141ac_lb7;                // 0x9141ac
-extern char* gModelInfos_lb7[];              // 0xb12818
-extern char gUsedObjects_lb7[][0x1c];        // 0xabc4e0: name (0x18), model id
-void RequestVehicleUpgrade_lb7(int id, int flags); // 0x409010
-bool HasVehicleUpgradeLoaded_lb7(int id);    // 0x407a30
-void ClearModelFlag4_lb7(int id);            // 0x40a130
+extern char gFlag_9141ac;                // 0x9141ac
+extern char* gModelInfos[];              // 0xb12818
+extern char gUsedObjects[][0x1c];        // 0xabc4e0: name (0x18), model id
+void RequestVehicleUpgrade(int id, int flags); // 0x409010
+bool HasVehicleUpgradeLoaded(int id);    // 0x407a30
+void ClearModelFlag4(int id);            // 0x40a130
 struct CUpgradeLinks_lb7 { short Func_4d1700(int id); }; // 0x4d1700 the linked upgrade, -1 none
-extern CUpgradeLinks_lb7 gUpgradeLinks_lb7;  // 0xbc5e00
+extern CUpgradeLinks_lb7 gUpgradeLinks;  // 0xbc5e00
 struct CVehMI_lb7 { int Func_4d2990(); };    // 0x4d2990
 struct CVehicle_lb7 { void Func_70aa60(int a); }; // 0x70aa60
 struct CGroupMembers_lb7 {
@@ -68,19 +68,19 @@ struct CGroupMembers_lb7 {
     void Func_616d30(void* p); // 0x616d30
 };
 struct CPedGroup_lb7 { void Process(); };    // 0x618480
-char* GetPedGroup_lb7(char* ped);            // 0x6139f0
-extern char gGroupFlags_lb7[];               // 0xc96768: in use, per group
-extern char gPedGroups_lb7[][0x2d4];         // 0xc96788
-int GetScriptThingIndex_lb7(int handle, unsigned char type); // 0x488d00
+char* FindPedGroupOf(char* ped);            // 0x6139f0
+extern char gPedGroupActive[];               // 0xc96768: in use, per group
+extern char gPedGroups_c96788[][0x2d4];         // 0xc96788
+int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 struct CB08408_lb7 { bool Func_468b60(int h); }; // 0x468b60
-extern CB08408_lb7 g_b08408_lb7;             // 0xb08408
+extern CB08408_lb7 gList_b08408;             // 0xb08408
 void Func_45e380_lb7(char* veh, float f);    // 0x45e380
-static int ScriptModel_lb7(int m) { return m < 0 ? *(int*)(gUsedObjects_lb7[-m] + 0x18) : m; }
-void Func_706ce0_d17();                // 0x706ce0 (over the vehicle pool)
-void Func_706060_d17(char a0);         // 0x706060
-void Func_7060e0_d17(char* train, float speed); // 0x7060e0
-void Func_706120_d17(char* train, float v);     // 0x706120 byte +0x3d0
-void CreateMissionTrain_d17(CVector_d17 p, bool dir, int config, char** out, char** last, int node, int track, bool b); // 0x7078c0
+static int ScriptModel_lb7(int m) { return m < 0 ? *(int*)(gUsedObjects[-m] + 0x18) : m; }
+void Func_706ce0();                // 0x706ce0 (over the vehicle pool)
+void Func_706060(char a0);         // 0x706060
+void Func_7060e0(char* train, float speed); // 0x7060e0
+void Func_706120(char* train, float v);     // 0x706120 byte +0x3d0
+void CreateMissionTrain(CVector_d17 p, bool dir, int config, char** out, char** last, int node, int track, bool b); // 0x7078c0
 // commands 1700-1799; written lazily: a command not written yet stops at its original case label
 // 0x49ccb0
 char CRunningScript::ProcessCommands1700To1799(int command) {
@@ -102,8 +102,8 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     switch (command) {
     case 0x6c9: { // ped (handle) out of its group unless it leads it, the group processed
         CollectParameters(1);
-        char* ped = gPedPool_lb7->AtHandle(gScriptParams[0]);
-        char* g = GetPedGroup_lb7(ped);
+        char* ped = gPedPool->AtHandle(gScriptParams[0]);
+        char* g = FindPedGroupOf(ped);
         if (g && !((CGroupMembers_lb7*)(g + 8))->Func_6120d0((int)ped)) {
             ((CGroupMembers_lb7*)(g + 8))->Func_616d30(ped);
             ((CPedGroup_lb7*)g)->Process();
@@ -112,7 +112,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     }
     case 0x6d0: // flag 0x9141ac = param != 0
         CollectParameters(1);
-        gFlag_9141ac_lb7 = gScriptParams[0] != 0;
+        gFlag_9141ac = gScriptParams[0] != 0;
         return 0;
     case 0x6d2: { // long string var = label (16 chars)
         int* v = GetPointerToScriptVariable(1);
@@ -123,29 +123,29 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     }
     case 0x6e5: // vehicle (handle) model upgrade slot (param 1) -> model
         CollectParameters(2);
-        gScriptParams[0] = *(short*)(gModelInfos_lb7[*(short*)(gVehPool_lb7->AtHandle(gScriptParams[0]) + 0x22)] + 0x2d6 + gScriptParams[1] * 2);
+        gScriptParams[0] = *(short*)(gModelInfos[*(short*)(gVehPool_lb7->AtHandle(gScriptParams[0]) + 0x22)] + 0x2d6 + gScriptParams[1] * 2);
         StoreParameters(1);
         return 0;
     case 0x6e9: // request vehicle mod (model)
         CollectParameters(1);
-        RequestVehicleUpgrade_lb7(ScriptModel_lb7(gScriptParams[0]), 0xc);
+        RequestVehicleUpgrade(ScriptModel_lb7(gScriptParams[0]), 0xc);
         return 0;
     case 0x6ea: // condition: vehicle mod loaded (model)
         CollectParameters(1);
-        UpdateCompareFlag(HasVehicleUpgradeLoaded_lb7(ScriptModel_lb7(gScriptParams[0])));
+        UpdateCompareFlag(HasVehicleUpgradeLoaded(ScriptModel_lb7(gScriptParams[0])));
         return 0;
     case 0x6eb: { // mark vehicle mod as no longer needed (model and its linked one)
         CollectParameters(1);
         int m = ScriptModel_lb7(gScriptParams[0]);
-        ClearModelFlag4_lb7(m);
-        int l = gUpgradeLinks_lb7.Func_4d1700(m);
+        ClearModelFlag4(m);
+        int l = gUpgradeLinks.Func_4d1700(m);
         if (l != -1)
-            ClearModelFlag4_lb7(l);
+            ClearModelFlag4(l);
         return 0;
     }
     case 0x6ec: // vehicle (handle) model info 0x4d2990 -> value
         CollectParameters(1);
-        gScriptParams[0] = ((CVehMI_lb7*)gModelInfos_lb7[*(short*)(gVehPool_lb7->AtHandle(gScriptParams[0]) + 0x22)])->Func_4d2990();
+        gScriptParams[0] = ((CVehMI_lb7*)gModelInfos[*(short*)(gVehPool_lb7->AtHandle(gScriptParams[0]) + 0x22)])->Func_4d2990();
         StoreParameters(1);
         return 0;
     case 0x6ed: // vehicle (handle) 0x70aa60 (param 1)
@@ -154,13 +154,13 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         return 0;
     case 0x6ee: case 0x6ef: { // condition: ped (handle) member / leader of group (handle)
         CollectParameters(2);
-        char* ped = gPedPool_lb7->AtHandle(gScriptParams[0]);
-        unsigned i = GetScriptThingIndex_lb7(gScriptParams[1], 8);
+        char* ped = gPedPool->AtHandle(gScriptParams[0]);
+        unsigned i = GetScriptThingIndex(gScriptParams[1], 8);
         char r = 0;
         if (i <= 7) {
-            CGroupMembers_lb7* g = (CGroupMembers_lb7*)gPedGroups_lb7[i];
+            CGroupMembers_lb7* g = (CGroupMembers_lb7*)gPedGroups_c96788[i];
             if (command == 0x6ee)
-                r = gGroupFlags_lb7[i] && g->IsMember(ped);
+                r = gPedGroupActive[i] && g->IsMember(ped);
             else
                 r = g->Func_6120d0((int)ped) != 0;
         }
@@ -169,7 +169,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     }
     case 0x6fc: // condition: 0xb08408 0x468b60 (param)
         CollectParameters(1);
-        UpdateCompareFlag(g_b08408_lb7.Func_468b60(gScriptParams[0]));
+        UpdateCompareFlag(gList_b08408.Func_468b60(gScriptParams[0]));
         return 0;
     case 0x706: // vehicle (handle) 0x45e380 (float)
         CollectParameters(2);
@@ -183,20 +183,20 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
         skipTarget = 0;
         return 0;
     case 0x6b9: // has cutscene finished... (cutscene state 0xbd6f38 == 2)
-        UpdateCompareFlag(gCutsceneState_d17 == 2);
+        UpdateCompareFlag(g_bd6f38 == 2);
         return 0;
     case 0x6d9: // (0x706ce0)
-        Func_706ce0_d17();
+        Func_706ce0();
         return 0;
     case 0x6d7: // (0x706060 with !param)
         CollectParameters(1);
-        Func_706060_d17(gScriptParams[0] ? 0 : 1);
+        Func_706060(gScriptParams[0] ? 0 : 1);
         return 0;
     case 0x6d8: { // create mission train (config, x, y, z, direction) -> vehicle handle
         CollectParameters(5);
         CVector_d17 p = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
         char* train;
-        CreateMissionTrain_d17(p, gScriptParams[4] != 0, gScriptParams[0], &train, 0, -1, -1, true);
+        CreateMissionTrain(p, gScriptParams[4] != 0, gScriptParams[0], &train, 0, -1, -1, true);
         int i = (train - gVehiclePool_d17->objects) / 0xa18;
         gScriptParams[0] = (i << 8) + gVehiclePool_d17->flags[i];
         StoreParameters(1);
@@ -204,11 +204,11 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     }
     case 0x6dc: // set train speed (vehicle, speed)
         CollectParameters(2);
-        Func_7060e0_d17(gVehiclePool_d17->AtHandle(gScriptParams[0]), *(float*)&gScriptParams[1]);
+        Func_7060e0(gVehiclePool_d17->AtHandle(gScriptParams[0]), *(float*)&gScriptParams[1]);
         return 0;
     case 0x6dd: // (train byte +0x3d0 from a float) (vehicle, value)
         CollectParameters(2);
-        Func_706120_d17(gVehiclePool_d17->AtHandle(gScriptParams[0]), *(float*)&gScriptParams[1]);
+        Func_706120(gVehiclePool_d17->AtHandle(gScriptParams[0]), *(float*)&gScriptParams[1]);
         return 0;
     case 0x6d1: { // V (16-byte string) = text label
         char* v = (char*)GetPointerToScriptVariable(2);
@@ -219,7 +219,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     }
     case 0x6c8: // flag 0xbffc14 = parameter != 0
         CollectParameters(1);
-        gFlag_bffc14_49c = gScriptParams[0] != 0;
+        g_bffc14 = gScriptParams[0] != 0;
         return 0;
     case 0x6cf: // (one parameter, no effect on PC)
         CollectParameters(1);

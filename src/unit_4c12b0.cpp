@@ -5,7 +5,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "events/EventHandler_4cd.h"
-extern int g_c0fd74; // 0xc0fd74
+extern int gTimeMs; // 0xc0fd74
 
 class CUnk_4c12b0 { // placeholder: class unknown (row 0x4c12b0)
 public:
@@ -90,7 +90,7 @@ int CUnk_4c12b0_3::Func_4c1580() {
 // 0x4c1670
 bool CTaskSimpleStandStill::Vfunc6(void* p0, int a1, void* p2) {
     if (!a1) {
-        field_c = g_c0fd74;
+        field_c = gTimeMs;
         field_10 = -1;
         field_14 = 1;
     }
@@ -202,10 +202,10 @@ public:
 };
 #define INTEL_4C(p) (*(CIntel_4c**)((p) + 0x47c))
 struct CAttractorMgr_4c2 { bool HasSpace(void* fx, void* entity); }; // 0x607dd0
-CAttractorMgr_4c2* GetPedAttractorManager_4c2(); // 0x608cd0
+CAttractorMgr_4c2* GetPedAttractorManager(); // 0x608cd0
 struct CPedSay_4c2 { int Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5); }; // 0x60bd00
-extern float g_9484d4_4c2; // 0x9484d4
-extern int g_8ba7a8_4c2;   // 0x8ba7a8
+extern float g_9484d4; // 0x9484d4
+extern int g_8ba7a8;   // 0x8ba7a8
 struct CTaskCtors_4c2 {
     void Ctor_6b08c0(const char* name, void* target, char b, float f, int c, int d, int e, CVector v); // 0x6b08c0 (0x78)
     void Ctor_654510(void* fx, void* entity);                                // 0x654510 CTaskComplexUseEffect
@@ -245,7 +245,7 @@ void CEventHandler_4cd::Response_4c2c10(CEvent* ev, CTask* active, CTask* simple
     ((CPedSay_4c2*)ped)->Func_60bd00(0x45, 0, 1.0f, 0, 0, 0);
     CTaskCtors_4c2* t = (CTaskCtors_4c2*)CTask::operator new(0x40);
     if (t)
-        t->Ctor_6842c0(target, true, 100.0f, -1, g_8ba7a8_4c2, g_9484d4_4c2);
+        t->Ctor_6842c0(target, true, 100.0f, -1, g_8ba7a8, g_9484d4);
     field_24 = (CTask*)t;
 }
 
@@ -263,7 +263,7 @@ void CEventHandler_4cd::Response_4c2cb0(CEvent* ev, CTask* active, CTask* simple
         field_24 = 0;
         return;
     case 0xe9:
-        if (GetPedAttractorManager_4c2()->HasSpace(fx, entity)) {
+        if (GetPedAttractorManager()->HasSpace(fx, entity)) {
             CTaskCtors_4c2* t = (CTaskCtors_4c2*)CTask::operator new(0x24);
             if (t)
                 t->Ctor_654510(fx, entity);
@@ -386,7 +386,7 @@ char Func_4c5610(CEvent* e) {
 void CUnk_4c12b0_2::Func_4c5720(float a0) {
     if (a0 != field_18) {
         field_18 = a0;
-        field_28 = g_c0fd74;
+        field_28 = gTimeMs;
         field_2c = 0;
         field_30 = 1;
         return;
@@ -422,7 +422,7 @@ void CEventHistory_4c::Func_4c5770(int unused, CEvent* e) {
         if (field_4) {
             delete field_c;
             field_c = field_4;
-            field_10 = g_c0fd74;
+            field_10 = gTimeMs;
             field_14 = 2000;
             field_18 = true;
             field_4 = 0;

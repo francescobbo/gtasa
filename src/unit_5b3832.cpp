@@ -39,9 +39,9 @@ void* Func_5b3860(void* obj, int, int) {
     return obj;
 }
 
-int   RwStreamRead_5b3(void* s, void* buf, int len);          // 0x8211e0
-void* RwTextureRead_5b3(const char* name, const char* mask);  // 0x828300
-void RwTextureDestroy_5b3(void* t); // 0x828060 (RenderWare)
+int   RwStreamRead(void* s, void* buf, int len);          // 0x8211e0
+void* RwTextureRead(const char* name, const char* mask);  // 0x828300
+void RwTextureDestroy(void* t); // 0x828060 (RenderWare)
 // plugin destructor: the breakable data's textures, then its block
 // 0x5b3880
 void* Func_5b3880(void* obj, int, int) {
@@ -50,7 +50,7 @@ void* Func_5b3880(void* obj, int, int) {
         for (int i = 0; i < *(unsigned short*)(b + 0x20); i++) {
             void** t = (void**)*(int*)(b + 0x24) + i;
             if (*t)
-                RwTextureDestroy_5b3(*t);
+                RwTextureDestroy(*t);
         }
         operator delete(b);
     }
@@ -63,11 +63,11 @@ void* Func_5b3880(void* obj, int, int) {
 // 0x5b39c0
 void* BreakableRead_5b39c0(void* s, int, char* obj, int, int) {
     int* slot = (int*)(obj + gPlugin_c41300);
-    RwStreamRead_5b3(s, slot, 4);
+    RwStreamRead(s, slot, 4);
     if (!*slot)
         return s;
     int hdr[13];
-    RwStreamRead_5b3(s, hdr, 0x34);
+    RwStreamRead(s, hdr, 0x34);
     unsigned nv = *(unsigned short*)((char*)hdr + 4), nf = *(unsigned short*)((char*)hdr + 0x14),
              nm = *(unsigned short*)((char*)hdr + 0x20);
     int oUv = 0x34 + nv * 0xc, oCol = 0x34 + nv * 0x14, oTri = oCol + nv * 4, oMat = oTri + nf * 6,
@@ -77,25 +77,25 @@ void* BreakableRead_5b39c0(void* s, int, char* obj, int, int) {
     for (int i = 0; i < 13; i++)
         b[i] = hdr[i];
     b[2] = (int)(b + 13);
-    RwStreamRead_5b3(s, (void*)((int*)*slot)[2], nv * 0xc);
+    RwStreamRead(s, (void*)((int*)*slot)[2], nv * 0xc);
     b[3] = (int)b + oUv;
-    RwStreamRead_5b3(s, (void*)((int*)*slot)[3], nv * 8);
+    RwStreamRead(s, (void*)((int*)*slot)[3], nv * 8);
     b[4] = (int)b + oCol;
-    RwStreamRead_5b3(s, (void*)((int*)*slot)[4], nv * 4);
+    RwStreamRead(s, (void*)((int*)*slot)[4], nv * 4);
     b[6] = (int)b + oTri;
-    RwStreamRead_5b3(s, (void*)((int*)*slot)[6], nf * 6);
+    RwStreamRead(s, (void*)((int*)*slot)[6], nf * 6);
     b[7] = (int)b + oMat;
-    RwStreamRead_5b3(s, (void*)((int*)*slot)[7], nf * 2);
+    RwStreamRead(s, (void*)((int*)*slot)[7], nf * 2);
     b[10] = (int)b + oTex;
-    RwStreamRead_5b3(s, (void*)((int*)*slot)[10], nm * 0x20);
+    RwStreamRead(s, (void*)((int*)*slot)[10], nm * 0x20);
     b[11] = (int)b + oMask;
-    RwStreamRead_5b3(s, (void*)((int*)*slot)[11], nm * 0x20);
+    RwStreamRead(s, (void*)((int*)*slot)[11], nm * 0x20);
     b[12] = (int)b + oMatCol;
-    RwStreamRead_5b3(s, (void*)((int*)*slot)[12], nm * 0xc);
+    RwStreamRead(s, (void*)((int*)*slot)[12], nm * 0xc);
     b[9] = (int)b + oPtr;
     for (int i = 0; i < *(unsigned short*)(b + 8); i++) {
         char* mask = (char*)b[11] + i * 0x20;
-        void* t = RwTextureRead_5b3((char*)b[10] + i * 0x20, *mask ? mask : 0);
+        void* t = RwTextureRead((char*)b[10] + i * 0x20, *mask ? mask : 0);
         ((void**)b[9])[i] = t ? t : 0;
     }
     return s;
@@ -136,9 +136,9 @@ float g_c41b08 = g_94356c * 10.0; // 0xc41b08
 #include "StaticObjects.h"
 // 0x5b3c50
 CStatic_5b3c50::CStatic_5b3c50() { field_0 = 0; field_8 = 0; }
-// 0x89b570 target: ??__Eg_c41308@@YAXXZ
-// 0x89d990 target: ??__Fg_c41308@@YAXXZ
-CStatic_5b3c50 g_c41308[64]; // 0xc41308
+// 0x89b570 target: ??__EgBreakMgr@@YAXXZ
+// 0x89d990 target: ??__FgBreakMgr@@YAXXZ
+CStatic_5b3c50 gBreakMgr[64]; // 0xc41308
 
 // One piece of a broken object (0x74 bytes): an RwMatrix, its motion and triangles (placeholder names).
 struct CBreakPiece_5b5 {
@@ -160,7 +160,7 @@ struct CBreakPiece_5b5 {
     int life;                     // +0x70 frames left; alpha = 2 (x4 with brightAlpha) per frame
 };
 typedef char CBreakPiece_5b5_size_check[sizeof(CBreakPiece_5b5) == 0x74 ? 1 : -1];
-// A group of pieces (the 0x20-byte records of g_c41308, viewed with the fields these functions use)
+// A group of pieces (the 0x20-byte records of gBreakMgr, viewed with the fields these functions use)
 struct CBreakGroup_5b5 {
     void Func_5b4850();                                               // 0x5b4850 (all pieces done)
     void Func_5b48c0(CBreakPiece_5b5* p, float t, CVector* n, float z); // 0x5b48c0 (piece below z)
@@ -181,13 +181,13 @@ struct CBreakManager_5b5 {
     CBreakGroup_5b5 groups[64];
 };
 
-void   RwMatrixRotate_5b5(void* m, const CVector* axis, float angle, int combine); // 0x8267f0 (RenderWare)
-float  RwV3dNormalize_5b5(CVector* out, const CVector* in);                         // 0x8221c0 (RenderWare)
-void   RwV3dTransformPoints_5b5(CVector* out, const void* in, int n, const void* m); // 0x8225a0 (RenderWare)
+void   RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 0x8267f0 (RenderWare)
+float  RwV3dNormalize(CVector* out, const CVector* in);                         // 0x8221c0 (RenderWare)
+void   RwV3dTransformPoints(CVector* out, const void* in, int n, const void* m); // 0x8225a0 (RenderWare)
 extern char* gRwEngineInstance; // 0xd23664: RenderWare engine instance (+0x20 render state set)
-void Func_4a7ec0(); // 0x4a7ec0
-void Func_4a7cb0(void* tex, int a1, int a2); // 0x4a7cb0
-void Func_4a7d10(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2,
+void FxRenderEnd(); // 0x4a7ec0
+void FxRenderBegin(void* tex, int a1, int a2); // 0x4a7cb0
+void FxRenderAddTri(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2,
                  float u0, float v0, float u1, float v1, float u2, float v2,
                  int r0, int g0, int b0, int a0, int r1, int g1, int b1, int a1,
                  int r2, int g2, int b2, int a2); // 0x4a7d10 (colours read as dwords)
@@ -210,7 +210,7 @@ void CBreakManager_5b5::Update(float t) {
                 grp->pieces[i].pos.z += grp->pieces[i].speed.z * t;
                 p = &grp->pieces[i];
                 if (grp->frames < 5) {
-                    RwMatrixRotate_5b5(p, &p->spinAxis, t * p->spin, 1);
+                    RwMatrixRotate(p, &p->spinAxis, t * p->spin, 1);
                 } else {
                     if (p->axisSel == 0)
                         ax = &p->right;
@@ -225,9 +225,9 @@ void CBreakManager_5b5::Update(float t) {
                         c.x = ax->y * n.z - ax->z * n.y;
                         c.y = ax->z * n.x - ax->x * n.z;
                         c.z = ax->x * n.y - n.x * ax->y;
-                        RwV3dNormalize_5b5(&c, &c);
+                        RwV3dNormalize(&c, &c);
                         CVector keep = p->pos;
-                        RwMatrixRotate_5b5(p, &c, (float)(a * 180.0 / 3.1415927410125732 * 0.05000000074505806 * t), 2);
+                        RwMatrixRotate(p, &c, (float)(a * 180.0 / 3.1415927410125732 * 0.05000000074505806 * t), 2);
                         p->pos = keep;
                     }
                 }
@@ -262,32 +262,32 @@ void CBreakManager_5b5::Render(char pass) {
         for (int i = 0; i < grp->numPieces; i++) {
             void* tex = grp->pieces[i].material ? *grp->pieces[i].material : 0;
             if (cur != tex) {
-                Func_4a7ec0();
+                FxRenderEnd();
                 cur = tex;
-                Func_4a7cb0(tex, 0, 1);
+                FxRenderBegin(tex, 0, 1);
             }
             if (!tex && !cur) {
-                Func_4a7ec0();
+                FxRenderEnd();
                 cur = tex;
-                Func_4a7cb0(0, 0, 1);
+                FxRenderBegin(0, 0, 1);
             }
             CBreakPiece_5b5* p = &grp->pieces[i];
             for (int k = 0; k < p->numTris; k++) {
                 CVector v[3];
-                RwV3dTransformPoints_5b5(v, grp->pieces[i].tris + k * 0x48, 3, p);
+                RwV3dTransformPoints(v, grp->pieces[i].tris + k * 0x48, 3, p);
                 int a = grp->brightAlpha ? grp->pieces[i].life * 4 : grp->pieces[i].life;
                 a *= 2;
                 if (a > 0xff)
                     a = 0xff;
                 unsigned char* tr = (unsigned char*)grp->pieces[i].tris + k * 0x48;
                 float* uv = (float*)(tr + 0x24);
-                Func_4a7d10(v[0].x, v[0].y, v[0].z, v[1].x, v[1].y, v[1].z, v[2].x, v[2].y, v[2].z,
+                FxRenderAddTri(v[0].x, v[0].y, v[0].z, v[1].x, v[1].y, v[1].z, v[2].x, v[2].y, v[2].z,
                             uv[0], uv[1], uv[2], uv[3], uv[4], uv[5],
                             tr[0x3c], tr[0x3d], tr[0x3e], (unsigned char)a, tr[0x40], tr[0x41], tr[0x42], (unsigned char)a,
                             tr[0x44], tr[0x45], tr[0x46], (unsigned char)a);
             }
         }
-        Func_4a7ec0();
+        FxRenderEnd();
     }
 }
 

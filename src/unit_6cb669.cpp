@@ -55,7 +55,7 @@ struct CStruct_ca70c0 {
 };
 extern CStruct_ca70c0 gArr_ca70c0[0x14]; // 0xca70c0
 
-void  Func_6cb810(bool keep);                        // 0x6cb810
+void  ClearPrints(bool keep);                        // 0x6cb810
 void  Func_6cc7a0(bool keep);                        // 0x6cc7a0
 void  Func_594b00(bool keep);                        // 0x594b00
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
@@ -64,15 +64,15 @@ int   FileClose(FILE* f);                            // 0x548970
 void  SetWorkDir(const char* dir);                   // 0x548760
 void  SuspendCounter();                              // 0x57a7e0
 void  ResumeCounter();                               // 0x57a810
-bool  FileSeek_6cd(FILE* f, long offset, int origin); // 0x548930
+bool  FileSeek(FILE* f, long offset, int origin); // 0x548930
 char* GxtToAnsi(const char* text, unsigned char skip); // 0x6cd190
 unsigned HashKeyUpper(const char* s);                // 0x54d090 (unit_5483f0.cpp)
 extern char gGxtAnsiBuf[256];       // 0xca7e78
 extern char gMissingText[0x19];     // 0xca7a00: returned for unknown keys
-extern unsigned char gField_bffbe0; // 0xbffbe0
-extern unsigned gTimeMs_6cc;        // 0xc0fd74
+extern unsigned char g_bffbe0; // 0xbffbe0
+extern unsigned gTimeMs;        // 0xc0fd74
 void  Func_6cc5e0(char* text);      // 0x6cc5e0
-void  Func_6cb890(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
+void  AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 void  ExpandKeyTokens(char* s);     // 0x6cbc50
 extern float g_c3550c[7];           // 0xc3550c per message group
 extern char g_c35de8[7][0x80];      // 0xc35de8 per message group
@@ -109,7 +109,7 @@ class CClass_c33938 {
 public:
     bool Func_591590(); // 0x591590
 };
-extern CClass_c33938 gObj_c33938; // 0xc33938
+extern CClass_c33938 gMenu; // 0xc33938
 
 // 0x6ccee0
 void CUnk_6cb669_2::Func_6ccee0() {
@@ -181,7 +181,7 @@ int GxtStrlen(const char* s) {
 
 // copies at most n - 1 chars of src (none when NULL) and terminates
 // 0x6cb690
-void Func_6cb690(char* dst, const char* src, unsigned short n) {
+void GxtStrncpy(char* dst, const char* src, unsigned short n) {
     unsigned short i = 0;
     if (!src) {
         for (; i < n - 1; i++)
@@ -215,7 +215,7 @@ bool GxtStrncmp(const char* a, const char* b, unsigned short n) {
 
 // With keep set, groups 1 and 4 are left alone.
 // 0x6cb810
-void Func_6cb810(bool keep) {
+void ClearPrints(bool keep) {
     for (short g = 0; g < 7; g++) {
         if (keep && (g == 1 || g == 4))
             continue;
@@ -234,12 +234,12 @@ void Func_6cb810(bool keep) {
 struct CControls_6cbc50 {
     void Func_53ea30(unsigned short action, char* out, int size); // 0x53ea30
 };
-extern CControls_6cbc50 gControls_6cbc50;  // 0xbfd4e0
+extern CControls_6cbc50 gControls;  // 0xbfd4e0
 extern char gActionNames_bfd70d[0x3b][0x28]; // 0xbfd70d
-void GxtStrcpy_735c40(const char* src, char* dst); // 0x735c40
+void GxtStrcpy(const char* src, char* dst); // 0x735c40
 extern char gOnscreenTimers_ca7340[8][0x30]; // 0xca7340 (+0 and +0x28 cleared)
 // 0x6cb870
-void ClearScriptTimers_6cb870() {
+void ClearScriptTimers() {
     for (int i = 0; i < 8; i++) {
         *(int*)gOnscreenTimers_ca7340[i] = 0;
         *(int*)(gOnscreenTimers_ca7340[i] + 0x28) = 0;
@@ -249,7 +249,7 @@ void ClearScriptTimers_6cb870() {
 // copies s into out, replacing each ~1~ with the next number (n0 first)
 // the brief list (0xca70c0, newest first): text with its numbers and string, unless already there
 // 0x6cb890
-void Func_6cb890(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* str) {
+void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* str) {
     CStruct_ca70c0* a = gArr_ca70c0;
     unsigned short i = 0;
     if (a[0].field_0) {
@@ -280,7 +280,7 @@ void Func_6cb890(const char* text, int n1, int n2, int n3, int n4, int n5, int n
 }
 
 // 0x6cb9c0
-void InsertNumbers_6cb9c0(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out) {
+void InsertNumbers(const char* s, int n0, int n1, int n2, int n3, int n4, int n5, char* out) {
     if (!s) {
         *out = 0;
         return;
@@ -289,7 +289,7 @@ void InsertNumbers_6cb9c0(const char* s, int n0, int n1, int n2, int n3, int n4,
     char num[12], gxt[12];
     sprintf(num, "%d", n0);
     size_t n = strlen(num);
-    GxtStrcpy_735c40(num, gxt);
+    GxtStrcpy(num, gxt);
     unsigned len = 0;
     while (s[len])
         len++;
@@ -310,7 +310,7 @@ void InsertNumbers_6cb9c0(const char* s, int n0, int n1, int n2, int n3, int n4,
             case 5: sprintf(num, "%d", n5); break;
             }
             n = strlen(num);
-            GxtStrcpy_735c40(num, gxt);
+            GxtStrcpy(num, gxt);
         } else
             out[o++] = s[i++];
     }
@@ -376,7 +376,7 @@ void ExpandKeyTokens(char* s) {
                     n++;
                 if (n && GxtStrncmp(s + i, name, n) && s[n + i] == '~') {
                     found = true;
-                    gControls_6cbc50.Func_53ea30(a, keyName, 400);
+                    gControls.Func_53ea30(a, keyName, 400);
                     i += 1 + n;
                     for (char* p = keyName; *p; p++) {
                         out[o++] = *p;
@@ -405,12 +405,12 @@ void ExpandKeyTokens(char* s) {
 void Func_6cbfa0(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6,
                  char brief) {
     char buf[0x320];
-    InsertNumbers_6cb9c0(text, n1, n2, n3, n4, n5, n6, buf);
+    InsertNumbers(text, n1, n2, n3, n4, n5, n6, buf);
     ExpandKeyTokens(buf);
     CStruct_ca74c0& m = gArr_ca7340[0];
     m.field_0 = (char*)text;
     m.field_4 = style;
-    m.field_c = gTimeMs_6cc;
+    m.field_c = gTimeMs;
     m.field_8 = time;
     m.num[0] = n1;
     m.num[1] = n2;
@@ -421,20 +421,20 @@ void Func_6cbfa0(const char* text, int time, unsigned short style, int n1, int n
     m.field_28 = 0;
     m.field_2c = brief;
     if (brief)
-        Func_6cb890(text, n1, n2, n3, n4, n5, n6, 0);
+        AddToBrief(text, n1, n2, n3, n4, n5, n6, 0);
 }
 
 // text with numbers as the big message of a style (first of its 4 slots)
 // 0x6cc080
 void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6) {
     char buf[0x320];
-    InsertNumbers_6cb9c0(text, n1, n2, n3, n4, n5, n6, buf);
+    InsertNumbers(text, n1, n2, n3, n4, n5, n6, buf);
     ExpandKeyTokens(buf);
     CStruct_ca74c0& m = gArr_ca74c0[style][0];
     m.field_0 = (char*)text;
     m.field_4 = 0;
     m.field_8 = time;
-    m.field_c = gTimeMs_6cc;
+    m.field_c = gTimeMs;
     m.num[0] = n1;
     m.num[1] = n2;
     m.num[2] = n3;
@@ -481,10 +481,10 @@ void Func_6cc460(const char* text) {
                     break;
             }
             gArr_ca7340[j].field_0 = 0;
-            gArr_ca7340[0].field_c = gTimeMs_6cc;
+            gArr_ca7340[0].field_c = gTimeMs;
             CStruct_ca74c0& m = gArr_ca7340[0];
             if (m.field_0 && m.field_2c)
-                Func_6cb890(m.field_0, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], m.field_28);
+                AddToBrief(m.field_0, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], m.field_28);
         } else {
             gArr_ca7340[i].field_0 = 0;
             j = i;
@@ -511,7 +511,7 @@ void Func_6cc760(int g) {
 
 // 0x6cc7a0
 void Func_6cc7a0(bool keep) {
-    Func_6cb810(keep);
+    ClearPrints(keep);
     for (int i = 0; i < 0x14; i++) {
         gArr_ca70c0[i].field_0 = 0;
         gArr_ca70c0[i].field_1c = 0;
@@ -519,9 +519,9 @@ void Func_6cc7a0(bool keep) {
     Func_594b00(keep);
 }
 
-void SetBigMessage_5950f0(const char* s, int style); // 0x5950f0
+void SetBigMessage(const char* s, int style); // 0x5950f0
 void SetHelpMessage_595090(const char* s);           // 0x595090
-extern char g_abb8eb_6cc; // 0xabb8eb
+extern char g_abb8eb; // 0xabb8eb
 // clears every message slot
 // 0x6cc7e0
 void Func_6cc7e0() {
@@ -548,7 +548,7 @@ void Func_6cc840() {
     short k = 0;
     for (int g = 0; g < 7; g++) {
         CStruct_ca74c0* head = &all[g * 4];
-        if (head->field_0 && gTimeMs_6cc > head->field_8 + head->field_c) {
+        if (head->field_0 && gTimeMs > head->field_8 + head->field_c) {
             head->field_0 = 0;
             for (; k < 3; k++) {
                 if (!all[k + g * 4 + 1].field_0)
@@ -557,11 +557,11 @@ void Func_6cc840() {
             }
             all[k + g * 4].field_0 = 0;
             k = 0;
-            head->field_c = gTimeMs_6cc;
+            head->field_c = gTimeMs;
         }
     }
-    if (gArr_ca7340[0].field_0 && gTimeMs_6cc > gArr_ca7340[0].field_8 + gArr_ca7340[0].field_c) {
-        unsigned now = gTimeMs_6cc;
+    if (gArr_ca7340[0].field_0 && gTimeMs > gArr_ca7340[0].field_8 + gArr_ca7340[0].field_c) {
+        unsigned now = gTimeMs;
         gArr_ca7340[0].field_0 = 0;
         for (; k < 7; k++) {
             if (!gArr_ca7340[k + 1].field_0)
@@ -571,7 +571,7 @@ void Func_6cc840() {
         gArr_ca7340[k].field_0 = 0;
         gArr_ca7340[0].field_c = now;
         if (gArr_ca7340[0].field_0 && gArr_ca7340[0].field_2c)
-            Func_6cb890(gArr_ca7340[0].field_0, gArr_ca7340[0].num[0], gArr_ca7340[0].num[1], gArr_ca7340[0].num[2],
+            AddToBrief(gArr_ca7340[0].field_0, gArr_ca7340[0].num[0], gArr_ca7340[0].num[1], gArr_ca7340[0].num[2],
                         gArr_ca7340[0].num[3], gArr_ca7340[0].num[4], gArr_ca7340[0].num[5], gArr_ca7340[0].field_28);
     }
 }
@@ -582,15 +582,15 @@ void Func_6cc9a0(char all) {
     if (all) {
         for (unsigned short i = 0; i < 7; i++) {
             CStruct_ca74c0& m = gArr_ca74c0[i][0];
-            InsertNumbers_6cb9c0(m.field_0, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], s);
+            InsertNumbers(m.field_0, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], s);
             InsertString_6cbb40(s, m.field_28);
             ExpandKeyTokens(s);
-            SetBigMessage_5950f0(s, i);
+            SetBigMessage(s, i);
         }
     }
-    if (all == g_abb8eb_6cc) {
+    if (all == g_abb8eb) {
         CStruct_ca74c0& m = gArr_ca7340[0];
-        InsertNumbers_6cb9c0(m.field_0, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], s);
+        InsertNumbers(m.field_0, m.num[0], m.num[1], m.num[2], m.num[3], m.num[4], m.num[5], s);
         InsertString_6cbb40(s, m.field_28);
         ExpandKeyTokens(s);
         SetHelpMessage_595090(s);
@@ -600,9 +600,9 @@ void Func_6cc9a0(char all) {
 // text queued in the first free of the 8 message slots (numbers -1); the first slot starts now and, with
 // brief, goes to the brief list
 // 0x6ccaa0
-void Func_6ccaa0(const char* text, int time, short style, char brief) {
+void PrintMessageNow(const char* text, int time, short style, char brief) {
     char buf[0x320];
-    Func_6cb690(buf, text, 0x190);
+    GxtStrncpy(buf, text, 0x190);
     ExpandKeyTokens(buf);
     short i;
     for (i = 0; i < 8; i++)
@@ -613,7 +613,7 @@ void Func_6ccaa0(const char* text, int time, short style, char brief) {
     CStruct_ca74c0& m = gArr_ca7340[i];
     m.field_4 = style;
     m.field_8 = time;
-    m.field_c = gTimeMs_6cc;
+    m.field_c = gTimeMs;
     for (int k = 0; k < 6; k++)
         m.num[k] = -1;
     m.field_0 = (char*)text;
@@ -621,20 +621,20 @@ void Func_6ccaa0(const char* text, int time, short style, char brief) {
     m.field_2c = brief;
     if (i == 0 && brief) {
         CStruct_ca74c0& f = gArr_ca7340[0];
-        Func_6cb890(f.field_0, f.num[0], f.num[1], f.num[2], f.num[3], f.num[4], f.num[5], f.field_28);
+        AddToBrief(f.field_0, f.num[0], f.num[1], f.num[2], f.num[3], f.num[4], f.num[5], f.field_28);
     }
 }
 
 // Reads size bytes into a new array; with skipRead set nothing is read (sic: bytes stay garbage).
 // shows text now in the brief slot (0xca7340): duration, flag, optionally also in the brief list
 // 0x6ccbd0
-void Func_6ccbd0(char* text, unsigned duration, short flag, char addToBrief) {
+void PrintMessage(char* text, unsigned duration, short flag, char addToBrief) {
     char buf[0x320];
-    Func_6cb690(buf, text, 400);
+    GxtStrncpy(buf, text, 400);
     ExpandKeyTokens(buf);
     for (char* c = buf; *c; c++)
         ;
-    gArr_ca7340[0].field_c = gTimeMs_6cc;
+    gArr_ca7340[0].field_c = gTimeMs;
     gArr_ca7340[0].field_8 = duration;
     gArr_ca7340[0].field_0 = text;
     gArr_ca7340[0].field_4 = flag;
@@ -647,21 +647,21 @@ void Func_6ccbd0(char* text, unsigned duration, short flag, char addToBrief) {
     gArr_ca7340[0].field_28 = 0;
     gArr_ca7340[0].field_2c = addToBrief;
     if (addToBrief)
-        Func_6cb890(text, -1, -1, -1, -1, -1, -1, 0);
+        AddToBrief(text, -1, -1, -1, -1, -1, -1, 0);
 }
 
 // big message: text into group style's first slot (0xca74c0), from now for time ms (numbers -1)
 // 0x6ccc90
-void Func_6ccc90(char* text, unsigned time, unsigned short style) {
+void PrintBig(char* text, unsigned time, unsigned short style) {
     char buf[0x320];
-    Func_6cb690(buf, text, 0x190);
+    GxtStrncpy(buf, text, 0x190);
     ExpandKeyTokens(buf);
     for (char* c = buf; *c; c++)
         ;
     gArr_ca74c0[style][0].field_4 = 0;
     gArr_ca74c0[style][0].field_8 = time;
     gArr_ca74c0[style][0].field_0 = text;
-    gArr_ca74c0[style][0].field_c = gTimeMs_6cc;
+    gArr_ca74c0[style][0].field_c = gTimeMs;
     gArr_ca74c0[style][0].num[0] = -1;
     gArr_ca74c0[style][0].num[1] = -1;
     gArr_ca74c0[style][0].num[2] = -1;
@@ -792,7 +792,7 @@ void CClass_949960::CopyMissionTextName(char* out) {
 // second table pair; nothing when the name is not in the TABL
 // 0x6cd5a0
 void CClass_949960::LoadMissionText(const char* name) {
-    if (gField_bffbe0)
+    if (g_bffbe0)
         return;
     Func_6cc7a0(true);
     if (second.keys.keys) {
@@ -834,7 +834,7 @@ void CClass_949960::LoadMissionText(const char* name) {
     SuspendCounter();
     int off = tabl.entries[(short)i].offset;
     FILE* f = FileOpen(file, "rb");
-    FileSeek_6cd(f, off, 0);
+    FileSeek(f, off, 0);
     char hdr[8];
     for (int n = 0; n < 8; n++)
         FileRead(f, &hdr[n], 1);
@@ -929,7 +929,7 @@ char* CClass_949960::Func_6cda20(const char* key) {
         if (k)
             return (char*)k->offset;
         bool found = false;
-        if ((gField_bffbe0 && field_23) || (field_21 && field_23)) {
+        if ((g_bffbe0 && field_23) || (field_21 && field_23)) {
             char* t = second.Func_6cd9d0(key, &found);
             if (found)
                 return t;
@@ -997,9 +997,9 @@ void CClass_949960::Func_6cdba0(bool keepSecond) {
     strcpy(cdError, GxtToAnsi(Func_6cda20("CDERROR"), 0));
     field_22 = true;
     SetWorkDir("");
-    if (!keepSecond && gField_bffbe0 && !field_23) {
-        while (!field_23 && gField_bffbe0 > 0) {
-            if (gObj_c33938.Func_591590()) {
+    if (!keepSecond && g_bffbe0 && !field_23) {
+        while (!field_23 && g_bffbe0 > 0) {
+            if (gMenu.Func_591590()) {
                 SuspendCounter();
                 Func_6cd370();
                 SetWorkDir("");

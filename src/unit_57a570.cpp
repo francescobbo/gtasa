@@ -27,15 +27,15 @@ extern __int64 g_counterSuspended;     // 0xc0fd30, total counter ticks spent su
 extern bool    g_counterSuspendEnabled; // 0xc0fd38
 extern unsigned g_counterSuspendDepth;  // 0xc0fd3c
 
-extern float gF_c0fd58; // 0xc0fd58
-extern float gF_c0fd50; // 0xc0fd50
-extern float gF_c0fd48; // 0xc0fd48
+extern float g_c0fd58; // 0xc0fd58
+extern float gTimeStep; // 0xc0fd50
+extern float gTimeStepMin; // 0xc0fd48
 extern float gF_c0fd54; // 0xc0fd54
 extern float gF_c0fd44; // 0xc0fd44
 extern unsigned char gB_c0fd3a; // 0xc0fd3a
-extern unsigned char gB_c0fd39; // 0xc0fd39
-extern unsigned char gB_c0fd7c; // 0xc0fd7c
-extern unsigned char gB_c0fd7d; // 0xc0fd7d
+extern unsigned char g_c0fd39; // 0xc0fd39
+extern unsigned char g_c0fd7c; // 0xc0fd7c
+extern unsigned char gFlag_c0fd7d; // 0xc0fd7d
 extern unsigned char gB_c0fd38; // 0xc0fd38
 extern int gD_c0fd60; // 0xc0fd60
 extern int gD_c0fd64; // 0xc0fd64
@@ -43,10 +43,10 @@ extern int gD_c0fd68; // 0xc0fd68
 extern int gD_c0fd6c; // 0xc0fd6c
 extern int gD_c0fd5c; // 0xc0fd5c
 extern int gD_c0fd74; // 0xc0fd74
-extern int gD_c0fd40; // 0xc0fd40
+extern int gFrameCounter; // 0xc0fd40
 extern int gD_c0fd3c; // 0xc0fd3c
 extern int gD_c0fd70; // 0xc0fd70
-extern int gD_c0fd78; // 0xc0fd78
+extern int gTime2; // 0xc0fd78
 extern unsigned gCounterPerMs;          // 0xc0fd24
 extern __int64 (*g_pfnReadCounter)();   // 0xc0fd20
 extern __int64 gCounterStart;           // 0xc0fd30
@@ -64,13 +64,13 @@ __int64 GetPerformanceCounter() {
 // or the fallback at one tick per ms.
 // 0x57a5b0
 void Func_57a5b0() {
-    gF_c0fd58 = 1.0f;
+    g_c0fd58 = 1.0f;
     gB_c0fd3a = 0;
-    gF_c0fd50 = 1.0f;
-    gB_c0fd39 = 0;
-    gF_c0fd48 = 1.0f;
-    gB_c0fd7c = 0;
-    gB_c0fd7d = 0;
+    gTimeStep = 1.0f;
+    g_c0fd39 = 0;
+    gTimeStepMin = 1.0f;
+    g_c0fd7c = 0;
+    gFlag_c0fd7d = 0;
     gF_c0fd54 = -1.0f;
     gD_c0fd60 = 0;
     gD_c0fd64 = 0;
@@ -79,11 +79,11 @@ void Func_57a5b0() {
     gD_c0fd6c = 0;
     gD_c0fd5c = 0;
     gD_c0fd74 = 0;
-    gD_c0fd40 = 0;
+    gFrameCounter = 0;
     gD_c0fd3c = 0;
     gB_c0fd38 = 0;
     gD_c0fd70 = 1;
-    gD_c0fd78 = 1;
+    gTime2 = 1;
     LARGE_INTEGER f;
     if (QueryPerformanceFrequency(&f)) {
         g_pfnReadCounter = GetPerformanceCounter;
@@ -111,13 +111,13 @@ void Func_57a6a0(float ticks) {
     if (step > 300)
         step = 300;
     gD_c0fd74 += step;
-    if (gTimeStep_c0fd4c < 0.01f && !gB_c0fd3a && !gB_c0fd39 && !g_ce94eb)
+    if (gTimeStep_c0fd4c < 0.01f && !gB_c0fd3a && !g_c0fd39 && !g_ce94eb)
         gTimeStep_c0fd4c = 0.01f;
     float v = gTimeStep_c0fd4c;
-    gF_c0fd48 = gF_c0fd50;
+    gTimeStepMin = gTimeStep;
     if (v >= 3.0f)
         v = 3.0f;
-    gF_c0fd50 = v > 1e-5f ? v : 1e-5f;
+    gTimeStep = v > 1e-5f ? v : 1e-5f;
 }
 
 // 0x57a7e0
@@ -135,17 +135,17 @@ void ResumeCounter() {
 
 // QueryPerformanceCounter minus the suspended ticks (low 32 bits).
 // 0x57a840
-int Func_57a840() { return g_c0fd24; }
+int TimerFreq() { return g_c0fd24; }
 
 // 0x57a890
-DWORD GetPerformanceCounterUnsuspended() {
+DWORD TimerRead() {
     LARGE_INTEGER li;
     QueryPerformanceCounter(&li);
     return li.LowPart - (DWORD)g_counterSuspended;
 }
 
 // 0x57a8b0
-void Func_57a8b0() {
+void StreamingDisableTimer() {
     g_c0fd60 = g_c0fd74;
     g_c0fd64 = g_c0fd74;
     g_c0fd68 = g_c0fd74;
@@ -156,7 +156,7 @@ void Func_57a8b0() {
 
 // time scale below 1 (slow motion)
 // 0x57a8e0
-bool Func_57a8e0() { return gF_c0fd58 < 1.0f; }
+bool Func_57a8e0() { return g_c0fd58 < 1.0f; }
 
 // 0x57a900
 void Func_57a900() { g_c0fd3a = 1; }
@@ -166,7 +166,7 @@ void Func_57a910() { g_c0fd3a = 0; }
 
 // per-frame timer update: frame rate, time history, then the clock (scaled unless paused)
 // 0x57a920
-void Func_57a920() {
+void StreamingEnableTimer() {
     if (!g_pfnReadCounter)
         return;
     g_counterSuspendEnabled = true;
@@ -178,12 +178,12 @@ void Func_57a920() {
     gD_c0fd5c = gD_c0fd70;
     __int64 now = g_pfnReadCounter();
     float delta = (float)(unsigned __int64)(now - gCounterStart);
-    if (!gB_c0fd3a && !gB_c0fd39)
-        delta = gF_c0fd58 * delta;
+    if (!gB_c0fd3a && !g_c0fd39)
+        delta = g_c0fd58 * delta;
     gCounterStart = now;
-    gD_c0fd78 = (int)(__int64)((double)delta / gCounterPerMs + (unsigned)gD_c0fd78);
-    if (gB_c0fd3a || gB_c0fd39)
+    gTime2 = (int)(__int64)((double)delta / gCounterPerMs + (unsigned)gTime2);
+    if (gB_c0fd3a || g_c0fd39)
         delta = 0.0f;
     Func_57a6a0(delta);
-    gD_c0fd40++;
+    gFrameCounter++;
 }

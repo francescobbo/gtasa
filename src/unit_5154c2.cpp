@@ -18,8 +18,8 @@ extern unsigned short g_93fe9c; // 0x93fe9c
 extern unsigned short g_93fea8; // 0x93fea8
 extern char g_bfc063; // 0xbfc063
 float Func_516610(float, int); // 0x516610
-extern float g_ccef2c; // 0xccef2c
-extern float g_ccef28; // 0xccef28
+extern float gNearClip; // 0xccef2c
+extern float gFarClip; // 0xccef28
 extern char g_bfc472_516; // 0xbfc472: camera +0x2a (a cut this frame)
 
 class CUnk_5154c2 { // placeholder: class unknown (row 0x5154c2)
@@ -54,7 +54,7 @@ public:
 #define D(o) (*(int*)(this_ + (o)))
 #define F(o) (*(float*)(this_ + (o)))
 char* GetPad(int i);             // 0x550530 (unit_5483f0.cpp; returns the 0x134-byte pad record)
-extern int gField_c0fd74;        // 0xc0fd74: a time (copied to pad 0 +0x120)
+extern int gTimeMs;        // 0xc0fd74: a time (copied to pad 0 +0x120)
 class CClass_93f2d0 { public: void Func_516700(bool a); };
 
 // 8-byte entry of the 16-entry list at 0xbfc040 (ctor 0x515960, empty dtor 0x515970)
@@ -100,10 +100,10 @@ CList_515* Func_515ab0() {
 int CUnk_5154c2::Func_515c20(int a0, int a1) { return Func_515b40(a0, 0, a1); }
 
 // 0x515c40
-void Func_515c40(float a0) { g_ccef2c = a0; }
+void Func_515c40(float a0) { gNearClip = a0; }
 
 // 0x515c50
-void Func_515c50(float a0) { g_ccef28 = a0; }
+void Func_515c50(float a0) { gFarClip = a0; }
 
 // 0x515ed0
 void CUnk_5154c2::Func_515ed0(int a0, char a1) { field_30 = a0; field_14 = a1; }
@@ -276,7 +276,7 @@ void CClass_93f2d0::Func_516700(bool a) {
     F(0x80) = -1.0f;
     F(0x24) = 1.0f;
     if (a)
-        *(int*)(GetPad(0) + 0x120) = gField_c0fd74;
+        *(int*)(GetPad(0) + 0x120) = gTimeMs;
 }
 
 extern float gTimeStep_5167; // 0xc0fd50

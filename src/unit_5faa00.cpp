@@ -9,11 +9,11 @@
 class CUnk_627771;
 class CUnk_5faa00;
 CUnk_5faa00* Func_7771e0(int, int); // 0x7771e0
-extern int g_c0fd74; // 0xc0fd74
-extern int g_c98f84; // 0xc98f84
+extern int gTimeMs; // 0xc0fd74
+extern int gEntries; // 0xc98f84
 extern float g_c0f744; // 0xc0f744
-void Func_6258b0(); // 0x6258b0
-void Func_675fc0(); // 0x675fc0
+void InitPedRelations(); // 0x6258b0
+void InitInteriorAnimOffsets(); // 0x675fc0
 
 class CUnk_5faa00 { // placeholder: class unknown (row 0x5faa00)
 public:
@@ -107,10 +107,10 @@ float Func_5fab50() { return g_c0f744 * 255.0 * 0.00390625; }
 void CUnk_5faa00::Func_5fabf0(float a0) { field_54 = a0; }
 
 // 0x5fac50
-void Func_5fac50() { Func_6258b0(); Func_675fc0(); }
+void Func_5fac50() { InitPedRelations(); InitInteriorAnimOffsets(); }
 
 // 0x5fac60
-void CUnk_5faa00_2::Func_5fac60(int a0) { field_59c = a0 * 52 + g_c98f84; }
+void CUnk_5faa00_2::Func_5fac60(int a0) { field_59c = a0 * 52 + gEntries; }
 
 // 0x5fac90
 void CPed::DeleteRwObject() { CPhysical::DeleteRwObject(); }
@@ -135,12 +135,12 @@ void CPed::Func_5facb0(char* out) {
 }
 
 struct CAnimBlend_5fa { void* Next(); };                  // (0x4e09e0 below)
-char* GetFirstAnim_5fa(void* clump);                      // 0x4dbc50
-char* GetNextAnim_5fa(char* a);                           // 0x4e09e0
+char* GetAnimHierarchy(void* clump);                      // 0x4dbc50
+char* GetNextAnim(char* a);                           // 0x4e09e0
 // clears flag 1 (+0x2e) of the clump's anims that lack flag 0x10
 // 0x5fadb0
 void CPed::Func_5fadb0() {
-    for (char* a = GetFirstAnim_5fa(m_rwObject); a; a = GetNextAnim_5fa(a))
+    for (char* a = GetAnimHierarchy(m_rwObject); a; a = GetNextAnim(a))
         if (!(*(unsigned short*)(a + 0x2e) >> 4 & 1))
             *(unsigned short*)(a + 0x2e) &= 0xfffe;
 }
@@ -152,7 +152,7 @@ struct CPedAnimEjection_5fa {
 // 0x5fadf0
 void CPedAnimEjection_5fa::Func_5fadf0() {
     CPed* ped = (CPed*)this;
-    for (char* anim = GetFirstAnim_5fa(ped->m_rwObject); anim; anim = GetNextAnim_5fa(anim)) {
+    for (char* anim = GetAnimHierarchy(ped->m_rwObject); anim; anim = GetNextAnim(anim)) {
         unsigned short& flags = *(unsigned short*)(anim + 0x2e);
         if (!(flags & 0x10))
             flags |= 1;
@@ -161,7 +161,7 @@ void CPedAnimEjection_5fa::Func_5fadf0() {
 
 // 0x5fae60
 void CUnk_5faa00::Func_5fae60(float a0, int a1, char a2) {
-    if ((unsigned)field_748 >= g_c0fd74 && !a2) {
+    if ((unsigned)field_748 >= gTimeMs && !a2) {
         return;
     }
     field_73c = a0;
@@ -209,7 +209,7 @@ bool CUnk_5faa00::Func_5fb160() {
     return true;
 }
 
-CPed* FindPlayerPed_5fb(int player);                       // 0x560ee0
+CPed* FindPlayerPed(int player);                       // 0x560ee0
 struct CPedGroupMembership_5fb { bool IsFollower(CPed* p); }; // 0x6120f0
 extern char gPedGroups_c96788[][0x2d4];                    // 0xc96788 (membership at +0)
 // false in a vehicle (flag 0x100), for a follower of the player's group and for peds created by 2 or 3
@@ -217,7 +217,7 @@ extern char gPedGroups_c96788[][0x2d4];                    // 0xc96788 (membersh
 bool CPed::Func_5fb1d0() {
     if (field_46c & 0x100)
         return false;
-    CPed* player = FindPlayerPed_5fb(-1);
+    CPed* player = FindPlayerPed(-1);
     if (((CPedGroupMembership_5fb*)gPedGroups_c96788[*(int*)(player->m_playerData + 0x38)])->IsFollower(this))
         return false;
     switch (m_createdBy) {
@@ -229,23 +229,23 @@ bool CPed::Func_5fb1d0() {
 }
 
 struct CModelInfoRefs_5fb { void RemoveRef(); };           // 0x4ceba0
-CModelInfoRefs_5fb* Func_7671c0_5fb(void* clump);          // 0x7671c0 the clump's model info
-void* GetFirstAtomic_5fb(void* clump);                     // 0x761690
-int   Func_7fbd60_5fb(void* geometry);                     // 0x7fbd60 (skin)
-void  RpClumpForAllAtomics_5fb(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
-void* AtomicRemoveAnimFromSkin_5fb(void* a, void* d);      // 0x762330
-void  RpClumpDestroy_5fb(void* c);                         // 0x77eb00
+CModelInfoRefs_5fb* GetAtomicHierarchyId(void* clump);          // 0x7671c0 the clump's model info
+void* GetFirstAtomic(void* clump);                     // 0x761690
+int   RpSkinGeometryGetSkin(void* geometry);                     // 0x7fbd60 (skin)
+void  RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
+void* AtomicRemoveAnimFromSkin(void* a, void* d);      // 0x762330
+void  RpClumpDestroy(void* c);                         // 0x77eb00
 // destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
 // 0x5fb240
 void CPed::Func_5fb240() {
     void* clump = (void*)field_4f4[2];
     if (!clump)
         return;
-    Func_7671c0_5fb(clump)->RemoveRef();
-    void* a = GetFirstAtomic_5fb((void*)field_4f4[2]);
-    if (a && Func_7fbd60_5fb(*(void**)((char*)a + 0x18)) != 0)
-        RpClumpForAllAtomics_5fb((void*)field_4f4[2], AtomicRemoveAnimFromSkin_5fb, 0);
-    RpClumpDestroy_5fb((void*)field_4f4[2]);
+    GetAtomicHierarchyId(clump)->RemoveRef();
+    void* a = GetFirstAtomic((void*)field_4f4[2]);
+    if (a && RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)) != 0)
+        RpClumpForAllAtomics_77e360((void*)field_4f4[2], AtomicRemoveAnimFromSkin, 0);
+    RpClumpDestroy((void*)field_4f4[2]);
     field_4f4[2] = 0;
     if (field_4f4[3]) {
         *(char*)field_4f4[3] = 0;
@@ -256,8 +256,8 @@ void CPed::Func_5fb240() {
 // 0x5fb2d0
 int CUnk_5faa00::Func_5fb2d0(int a0) { return Func_7771e0(a0, 1)->field_14; }
 
-char* GetFirstObject_5fb4(void* frame);             // 0x761730
-void  SetAtomicAlpha_5fb4(void* atomic, int alpha); // 0x70caf0
+char* GetFirstObject(void* frame);             // 0x761730
+void  SetAtomicAlpha(void* atomic, int alpha); // 0x70caf0
 extern unsigned short g_944198_5fb4; // 0x944198 flash duration
 extern int g_94507c_5fb4;            // 0x94507c flash alpha scale
 struct CPedFlash_5fb {               // the ped (thiscall in the original), raw offsets
@@ -275,7 +275,7 @@ void CPedFlash_5fb::Func_5fb4e0(char left) {
         return;
     if (*(short*)(p + 0x504) < 0 && *(short*)(p + 0x508) < 0)
         return;
-    char* a = GetFirstObject_5fb4(fr);
+    char* a = GetFirstObject(fr);
     if (a) {
         float v = (float)(t * g_94507c_5fb4 / (int)g_944198_5fb4);
         if (v > 255.0)
@@ -283,7 +283,7 @@ void CPedFlash_5fb::Func_5fb4e0(char left) {
         int alpha = (int)v;
         if (t <= 0)
             alpha = 0;
-        SetAtomicAlpha_5fb4(a, alpha);
+        SetAtomicAlpha(a, alpha);
         a[2] = 4;
     }
     if (!left) {
@@ -300,14 +300,14 @@ void CPedFlash_5fb::Func_5fb5d0() {
     void* fr = *(void**)((char*)this + 0x4f8);
     if (!fr)
         return;
-    char* a = GetFirstObject_5fb4(fr);
+    char* a = GetFirstObject(fr);
     if (!a)
         return;
     a[2] = 0;
-    SetAtomicAlpha_5fb4(a, 0);
+    SetAtomicAlpha(a, 0);
 }
 
-float GetStatValue_5fb6(unsigned short stat); // 0x56f540
+float GetStatValue(unsigned short stat); // 0x56f540
 struct CPedBikeSkill_5fb { float Func_5fb600(); }; // this: the ped
 
 // the ped's bike skill 0..1: a player's stat 0xe5 / 1000 (at most 1), else 1 for ped type +0x484 2
@@ -316,7 +316,7 @@ float CPedBikeSkill_5fb::Func_5fb600() {
     char* ped = (char*)this;
     float skill = 0.0f;
     if (*(void**)(ped + 0x480)) {
-        skill = (float)(GetStatValue_5fb6(0xe5) / 1000.0);
+        skill = (float)(GetStatValue(0xe5) / 1000.0);
         if (skill > 1.0)
             skill = 1.0f;
     } else if (ped[0x484] == 2)
@@ -324,13 +324,13 @@ float CPedBikeSkill_5fb::Func_5fb600() {
     return skill;
 }
 
-void* GetAnimHierarchyFromSkinClump_5fb(void* clump); // 0x761890
-int RpHAnimIDGetIndex_5fb(void* hier, int tag);        // 0x7f99a0
-char* Func_7f9920_5fb(void* hier);                     // 0x7f9920 (the hierarchy's matrices)
+void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
+int RpHAnimIDGetIndex(void* hier, int tag);        // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* hier);                     // 0x7f9920 (the hierarchy's matrices)
 extern char g_945080;                                  // 0x945080 (halves the first angle)
 static inline float* BoneMatrix_5fb(void* hier, int tag) {
-    int i = RpHAnimIDGetIndex_5fb(hier, tag);
-    return (float*)(Func_7f9920_5fb(hier) + i * 0x40);
+    int i = RpHAnimIDGetIndex(hier, tag);
+    return (float*)(RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40);
 }
 // one twist-bone pass of 0x5fb660: twist = parent the copy of bone `src`, relative to bone `ref`,
 // with the Euler angles (order 0x15) round-tripped (the first halved while 0x945080)
@@ -354,7 +354,7 @@ static inline void TwistPass_5fb(CMatrix& a, CMatrix& ref, CMatrix& refInv) {
 // skinned clump's hierarchy
 // 0x5fb660
 void Func_5fb660(void* clump) {
-    void* hier = GetAnimHierarchyFromSkinClump_5fb(clump);
+    void* hier = GetAnimHierarchyFromSkinClump(clump);
     float* tw = BoneMatrix_5fb(hier, 0x12e);
     memcpy(tw, BoneMatrix_5fb(hier, 0x20), 0x40);
     CMatrix a(tw, false);
@@ -380,8 +380,8 @@ void Func_5fb660(void* clump) {
 
 // 0x5fb980
 void CUnk_5faa00::Func_5fb980(int a0) {
-    if ((unsigned)g_c0fd74 > field_748) {
-        field_748 = g_c0fd74 + a0;
+    if ((unsigned)gTimeMs > field_748) {
+        field_748 = gTimeMs + a0;
         return;
     }
 }
@@ -400,7 +400,7 @@ void CUnk_5faa00::Func_5fba40() { field_560 = field_59c->field_20; }
 // 0x5fba50
 CUnk_5faa00* Func_5fba50(int a0, CUnk_5faa00* p1) { p1->field_560 = p1->field_59c->field_20; return p1; }
 
-void WorldAdd_5fb(void* e); // 0x57c410
+void WorldAdd(void* e); // 0x57c410
 // re-sets the model (index -1 first, so it is set up again), state 1 unless 50, re-adds to the world
 // 0x5fbe50
 void CPed::Func_5fbe50() {
@@ -409,7 +409,7 @@ void CPed::Func_5fbe50() {
     SetModelIndex(model);
     if (m_pedState != 0x32)
         m_pedState = 1;
-    WorldAdd_5fb(this);
+    WorldAdd(this);
     field_560 = *(float*)(m_pedStats + 0x20);
 }
 
@@ -462,7 +462,7 @@ void CUnk_5faa00::Func_5fbfa0() {
     }
 }
 
-void WorldRemove_5fc(CEntity* entity); // 0x57c480
+void WorldRemove(CEntity* entity); // 0x57c480
 
 // Releases the held entity, optionally removing it from the world.
 // 0x5fc090
@@ -480,7 +480,7 @@ void CPed::Func_5fc090(int remove) {
     if (entity && static_cast<unsigned char>(remove) &&
         (entity->m_type != 4 || reinterpret_cast<unsigned char*>(entity)[0x13c] != 2)) {
         entity->DeleteRwObject();
-        WorldRemove_5fc(entity);
+        WorldRemove(entity);
         delete entity;
     }
 }
@@ -494,18 +494,18 @@ void CPedTasks_5fc::Func_5fc1b0() {
         task->Vfunc6(ped, 1, 0);
 }
 
-char* GetAnimAssociation_4ddbd0(int group, int id); // 0x4ddbd0
+char* GetAnimAssociation(int group, int id); // 0x4ddbd0
 struct CAnimHier_4de;
-void UncompressAnimation_4de380(CAnimHier_4de* hierarchy); // 0x4de380
+void UncompressAnimation(CAnimHier_4de* hierarchy); // 0x4de380
 
 // Y translation per second of the ped's walk animation (group animation 0).
 // 0x5fc1e0
 float CPedTasks_5fc::GetWalkAnimationSpeed() {
     CPed* ped = (CPed*)this;
-    char* association = GetAnimAssociation_4ddbd0(ped->m_animGroup, 0);
+    char* association = GetAnimAssociation(ped->m_animGroup, 0);
     char* hierarchy = *(char**)(association + 0x10);
     char* sequence = *(char**)(hierarchy + 4);
-    UncompressAnimation_4de380((CAnimHier_4de*)hierarchy);
+    UncompressAnimation((CAnimHier_4de*)hierarchy);
     short count = *(short*)(sequence + 6);
     if (count > 0) {
         char* frames = *(char**)(sequence + 8);
@@ -532,7 +532,7 @@ CEventSoundQuiet::CEventSoundQuiet(void* entity, float level, int time, CVector*
     if (entity)
         ((CReferenced*)field_14)->AddReference((CReferenced**)&field_14);
     if (field_1c == -1) {
-        field_1c = g_c0fd74;
+        field_1c = gTimeMs;
         CPlaceable* e = (CPlaceable*)field_14;
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         field_20 = *p;

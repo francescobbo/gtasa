@@ -4,32 +4,32 @@
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Placeable.h"
-void Func_778680(int); // 0x778680
-int Func_778690(int, int, int); // 0x778690
+void RwFree(int); // 0x778680
+int RwRealloc_fx1(int, int, int); // 0x778690
 
 // 0x50dfd0
-void Func_50dfd0(int a0) { Func_778680(a0); }
+void Func_50dfd0(int a0) { RwFree(a0); }
 
 // 0x50e020
-int Func_50e020(int a0, int a1) { return Func_778690(a0, a1, 0); }
+int Func_50e020(int a0, int a1) { return RwRealloc_fx1(a0, a1, 0); }
 
 // ---- the vehicle audio entity's per-frame sounds (audioV); params: see CAEVehicleAudioEntity
 #define VA(t, o) (*(t*)((char*)this + (o)))
 #define VP(t, o) (*(t*)(params + (o)))
 struct CVehBankSlot_507 { short bank; short users; };
-extern CVehBankSlot_507 gVehBankSlots_507[10]; // 0xbfaf64
-extern unsigned gTimeMs_507;                    // 0xc0fd74
-extern CPed* gPlayerPedAudio_bfaf54;            // 0xbfaf54
+extern CVehBankSlot_507 gVehBankSlots[10]; // 0xbfaf64
+extern unsigned gTimeMs;                    // 0xc0fd74
+extern CPed* gPlayerPedAudio;            // 0xbfaf54
 extern int g_bfaf60;                            // 0xbfaf60
 extern int g_bfaf50;                            // 0xbfaf50
 extern float g_93bf3c; // 0x93bf3c
 extern float g_93bf40; // 0x93bf40
 extern float g_93bf44; // 0x93bf44
 extern float g_93bf48; // 0x93bf48
-extern float g_93bf4c_507; // 0x93bf4c
-extern float g_93bf50_507; // 0x93bf50
+extern float g_93bf4c; // 0x93bf4c
+extern float g_93bf50; // 0x93bf50
 struct CAudioEngine_507 { void Func_5130f0(void* a, int b); }; // 0x5130f0
-extern CAudioEngine_507 gAudioEngine_507; // 0x93c998
+extern CAudioEngine_507 gAudio; // 0x93c998
 static inline void Stop_507(CAESound_4fb*& s) {
     if (s) {
         s->Func_4fb0f0(4, 0);
@@ -58,12 +58,12 @@ void CAEVehicleAudioEntity::Func_507550() {
             VA(CAESound_4fb*, o) = 0;
         }
     if (VA(char, 0xa5) && (VA(char, 0x9b) == 0 || VA(char, 0x9b) == 2 || VA(char, 0x9b) == 3))
-        gAudioEngine_507.Func_5130f0((char*)this + 0x80, 0);
+        gAudio.Func_5130f0((char*)this + 0x80, 0);
     if (VA(short, 0xe0) != -1) {
         unsigned short i = VA(short, 0xe0) - 7;
-        if (i < 10 && gVehBankSlots_507[(short)i].bank == VA(short, 0xdc)) {
-            short u = gVehBankSlots_507[(short)i].users;
-            gVehBankSlots_507[(short)i].users = u < 1 ? 0 : u - 1;
+        if (i < 10 && gVehBankSlots[(short)i].bank == VA(short, 0xdc)) {
+            short u = gVehBankSlots[(short)i].users;
+            gVehBankSlots[(short)i].users = u < 1 ? 0 : u - 1;
         }
         VA(short, 0xe0) = -1;
     }
@@ -73,7 +73,7 @@ void CAEVehicleAudioEntity::Func_507550() {
     VA(char, 0xa9) = 0;
     if (VA(char, 0xa5)) {
         VA(char, 0xa5) = 0;
-        gPlayerPedAudio_bfaf54 = 0;
+        gPlayerPedAudio = 0;
     } else {
         if (!VA(char, 0xa6))
             goto done;
@@ -100,7 +100,7 @@ static inline float Up_508(float v, float d) {
 // the engine state machine (+0xa9: 0 off, 1 gas off, 2 gas on, 10): cross-fades engine slots 1 / 2
 // 0x508400
 void CAEVehicleAudioEntity::Func_508400(short state, float a, char* params) {
-    VA(unsigned, 0x144) = gTimeMs_507;
+    VA(unsigned, 0x144) = gTimeMs;
     char cur = VA(char, 0xa9);
     if (cur == 1) {
         if (state == 1) {
@@ -203,15 +203,15 @@ void CAEVehicleAudioEntity::Func_508400(short state, float a, char* params) {
 void CAEVehicleAudioEntity::Func_50be90(char* params) {
     char horn = 0, siren = 0, siren2 = 0;
     Func_501d40(&siren, &siren2, params);
-    unsigned now = gTimeMs_507;
+    unsigned now = gTimeMs;
     if (!siren) {
         char* v = VP(char*, 0x10);
         short h = *(short*)(v + 0x45c);
         if (h == 0 || h == -1 || ((unsigned char)v[0x36] & 0xf8) == 0x28)
             Func_501c80(&horn, params);
         else {
-            if (*(unsigned*)(v + 0x514) < gTimeMs_507)
-                *(unsigned*)(v + 0x514) = gTimeMs_507 + 0x2ee;
+            if (*(unsigned*)(v + 0x514) < gTimeMs)
+                *(unsigned*)(v + 0x514) = gTimeMs + 0x2ee;
             horn = *(unsigned*)(VP(char*, 0x10) + 0x514) < now + 0x177;
         }
     }
@@ -232,7 +232,7 @@ void CAEVehicleAudioEntity::Func_50d070(char* params) {
     }
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(VA(unsigned short, 0xdc), VA(short, 0xe0))) {
         unsigned short i = VA(short, 0xe0) - 7;
-        if (i < 10 && gVehBankSlots_507[(short)i].bank == VA(short, 0xdc))
+        if (i < 10 && gVehBankSlots[(short)i].bank == VA(short, 0xdc))
             return;
         VA(short, 0xe0) = RequestBankSlot(VA(short, 0xdc));
         VA(char, 0xa9) = 0;
@@ -266,10 +266,10 @@ void CAEVehicleAudioEntity::Func_50d070(char* params) {
         case 0:
         case 1:
         case 10:
-            lim = g_93bf4c_507;
+            lim = g_93bf4c;
             break;
         case 2:
-            lim = g_93bf50_507;
+            lim = g_93bf50;
             break;
         default:
             state = 0;
@@ -282,7 +282,7 @@ out:
 }
 
 void __stdcall Func_501890(char* vehicle, int type); // 0x501890
-void* Func_4e4470_50d(); // 0x4e4470 (the player's vehicle)
+void* Func_4e4470(); // 0x4e4470 (the player's vehicle)
 
 // builds the per-frame params block and runs the sounds of the vehicle's audio type (+0x80)
 // 0x50da40
@@ -411,15 +411,15 @@ void CAEVehicleAudioEntity::Func_50de40() {
     if (!VA(char, 0xa4))
         return;
     char* veh = (char*)field_4;
-    if (VA(char, 0xa5) && gPlayerPedAudio_bfaf54 && !VA(char, 0xa7)
-        && (*(int*)((char*)gPlayerPedAudio_bfaf54 + 0x530) == 0x3f || !gPlayerPedAudio_bfaf54->Func_5fbea0()))
+    if (VA(char, 0xa5) && gPlayerPedAudio && !VA(char, 0xa7)
+        && (*(int*)((char*)gPlayerPedAudio + 0x530) == 0x3f || !gPlayerPedAudio->Func_5fbea0()))
         Func_501570();
     bool wreck = (((unsigned char*)field_4)[0x36] & 0xf8) == 0x28;
     if (wreck && !VA(char, 0xa8))
         Func_508b50();
     VA(char, 0xa8) = wreck;
     char player = *(CPed**)(veh + 0x460) && (*(CPed**)(veh + 0x460))->Func_5fb9a0();
-    bool notCur = Func_4e4470_50d() != field_4;
+    bool notCur = Func_4e4470() != field_4;
     char other = !notCur && !player;
     if (player) {
         if (!VA(char, 0xa5)) {

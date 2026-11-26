@@ -3,7 +3,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 extern int g_bc5dc8; // 0xbc5dc8
 extern int g_bc5dcc; // 0xbc5dcc
-int Func_828060(int); // 0x828060
+int RwTextureDestroy(int); // 0x828060
 extern int g_bc5ddc; // 0xbc5ddc
 void Func_827d10(int); // 0x827d10
 
@@ -19,11 +19,11 @@ public:
 // 0x4d1690
 void Func_4d1690() {
     if (g_bc5dc8) {
-        Func_828060(g_bc5dc8);
+        RwTextureDestroy(g_bc5dc8);
         g_bc5dc8 = 0;
     }
     if (g_bc5dcc) {
-        Func_828060(g_bc5dcc);
+        RwTextureDestroy(g_bc5dcc);
         g_bc5dcc = 0;
         return;
     }
@@ -46,22 +46,22 @@ short CUnk_4d159c::Func_4d1700(int id) {
 }
 
 extern void* gVehicleTxd_bc5dc4;                        // 0xbc5dc4: the common vehicle dictionary
-void* RwTexDictionaryFindNamedTexture_4d1(void* dict, const char* name); // 0x828230
-void* RwTexDictionaryGetCurrent_4d1(const char* unused);              // 0x8282d0
+void* RwTexDictionaryFindNamedTexture(void* dict, const char* name); // 0x828230
+void* RwTexDictionaryGetCurrent(const char* unused);              // 0x8282d0
 // texture-read callback while vehicles load: the common vehicle dictionary first, then the current
 // one; "remap*" textures fall back to "#..." and are flagged '#' (+0x10)
 // 0x4d1740
 void* FindVehicleTexture_4d1740(const char* name) {
-    void* t = RwTexDictionaryFindNamedTexture_4d1(gVehicleTxd_bc5dc4, name);
+    void* t = RwTexDictionaryFindNamedTexture(gVehicleTxd_bc5dc4, name);
     if (t)
         return t;
-    t = RwTexDictionaryFindNamedTexture_4d1(RwTexDictionaryGetCurrent_4d1(name), name);
+    t = RwTexDictionaryFindNamedTexture(RwTexDictionaryGetCurrent(name), name);
     if (!strncmp(name, "remap", 5)) {
         if (!t) {
             char buf[32];
             strcpy(buf, name);
             buf[0] = '#';
-            return RwTexDictionaryFindNamedTexture_4d1(RwTexDictionaryGetCurrent_4d1(buf), buf);
+            return RwTexDictionaryFindNamedTexture(RwTexDictionaryGetCurrent(buf), buf);
         }
         *((char*)t + 0x10) = '#';
     }
@@ -71,13 +71,13 @@ void* FindVehicleTexture_4d1740(const char* name) {
 int RwTextureGetFindCallBack_4d1();              // 0x827d30
 // installs the vehicle texture lookup (the previous one kept in 0xbc5ddc)
 // 0x4d17d0
-void Func_4d17d0() {
+void UseVehicleTextures() {
     g_bc5ddc = RwTextureGetFindCallBack_4d1();
     Func_827d10((int)FindVehicleTexture_4d1740);
 }
 
 // 0x4d17f0
-void Func_4d17f0() { Func_827d10(g_bc5ddc); g_bc5ddc = 0; }
+void StopVehicleTextures() { Func_827d10(g_bc5ddc); g_bc5ddc = 0; }
 
 struct CVehicleStructureExtras_4d1 {
     void Destroy();
@@ -85,15 +85,15 @@ struct CVehicleStructureExtras_4d1 {
     char* extras[6];
     signed char numExtras;
 };
-int DestroyVehicleExtraAtomic_4d1(void* atomic); // 0x77e5b0
-int DestroyVehicleExtraFrame_4d1(void* frame); // 0x824db0
+int RpAtomicDestroy(void* atomic); // 0x77e5b0
+int RwFrameDestroy(void* frame); // 0x824db0
 
 // 0x4d1620
 void CVehicleStructureExtras_4d1::Destroy() {
     for (int i = 0; i < numExtras; ++i) {
         char* frame = *(char**)(extras[i] + 4);
-        DestroyVehicleExtraAtomic_4d1(extras[i]);
-        DestroyVehicleExtraFrame_4d1(frame);
+        RpAtomicDestroy(extras[i]);
+        RwFrameDestroy(frame);
     }
     // The upgrade slots' destructor at 0x4d1610 is empty.
 }

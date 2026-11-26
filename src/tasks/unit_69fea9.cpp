@@ -76,7 +76,7 @@ struct CWanderCopView_6a0 : CTaskComplexWander {
     bool timerSet;          // +0x4c
     bool timerRestart;      // +0x4d
 };
-extern unsigned gTimeMs_6a0; // 0xc0fd74
+extern unsigned gTimeMs; // 0xc0fd74
 // a cop: a wanted player starts a pursuit (once the +0x44 timer ran out and the subtask aborts);
 // keeps a 0x44f subtask; without a +0x28 task the wander's control
 // 0x6a0090
@@ -87,10 +87,10 @@ void* CWanderCopView_6a0::Func_6a0090(CPed* ped) {
     if (Func_694990(ped)) {
         if (timerSet) {
             if (timerRestart) {
-                timerStart = gTimeMs_6a0;
+                timerStart = gTimeMs;
                 timerRestart = false;
             }
-            if (!(timerStart + timerLength <= gTimeMs_6a0))
+            if (!(timerStart + timerLength <= gTimeMs))
                 return sub;
         }
         if (!field_8->Vfunc6(ped, 1, 0))

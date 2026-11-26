@@ -14,7 +14,7 @@ extern int g_9e21e8; // 0x9e21e8
 extern int g_9e21ec; // 0x9e21ec
 extern int g_945cb4; // 0x945cb4
 extern int g_9e21d0; // 0x9e21d0
-void Func_594cb0(int, int, int, int); // 0x594cb0
+void SetHelpMessage(int, int, int, int); // 0x594cb0
 void Func_440040(); // 0x440040
 extern char g_9e2307; // 0x9e2307
 extern int g_9e2360; // 0x9e2360
@@ -37,7 +37,7 @@ public:
 
 // rampage (CDarkel-like; name unproven) state 0x9e21f4, start 0x9e21d0, time limit 0x9e21d8, kills left
 // 0x9e21dc, text 0x9e21c0, 0x9e153a: the KILLPA intro
-extern char     g_abaa48_43f;        // 0xabaa48
+extern char     g_abaa48;        // 0xabaa48
 extern short    gRampageState_9e21f4; // 0x9e21f4
 extern char     g_9e153a_43f;        // 0x9e153a
 extern unsigned gRampageStart_9e21d0; // 0x9e21d0
@@ -45,35 +45,35 @@ extern int      gRampageTime_9e21d8;  // 0x9e21d8
 extern int      gRampageKills_9e21dc; // 0x9e21dc
 extern unsigned short* gRampageText_9e21c0; // 0x9e21c0
 extern unsigned gTimeInMs_43f;       // 0xc0fd74
-extern unsigned gFrameCounter_43f;   // 0xc0fd40
-extern int      gScreenWidth_43f, gScreenHeight_43f; // 0xca3db0, 0xca3db4
-extern unsigned char gPlayerIndex_43f; // 0xc100bc
+extern unsigned gFrameCounter;   // 0xc0fd40
+extern int      gScreenW, gScreenH; // 0xca3db0, 0xca3db4
+extern unsigned char gPlayerIndex; // 0xc100bc
 extern int      g_c10260_43f;        // 0xc10260 second player
-extern char     gTextBuf_43f[];      // 0xbfe9b0
-extern unsigned short gGxtBuf_43f[]; // 0xca7c48
+extern char     g_bfe9b0[];      // 0xbfe9b0
+extern unsigned short gGxtBuf[]; // 0xca7c48
 struct CText_43f { unsigned short* Get(const char* key); }; // 0x6cda20
-extern CText_43f gText_43f;          // 0x949960
-void PrintBig_43f(const unsigned short* t, int time, int style); // 0x6ccc90
-void Font_736e80_43f(int a);          // 0x736e80
-void Font_736e90_43f(int a, int b);   // 0x736e90
-void FontSetScale_43f(float w, float h); // 0x736c00
-void Font_736ef0_43f(int a);          // 0x736ef0
-void Font_736d90_43f(float a);        // 0x736d90
-void Font_736d30_43f(int a);          // 0x736d30
-void Font_736d70_43f(float a);        // 0x736d70
-void Font_736e60_43f(int a);          // 0x736e60
+extern CText_43f gText;          // 0x949960
+void PrintBig(const unsigned short* t, int time, int style); // 0x6ccc90
+void Font_736e80(int a);          // 0x736e80
+void Font_736e90(int a, int b);   // 0x736e90
+void FontSetScale(float w, float h); // 0x736c00
+void Font_736ef0(int a);          // 0x736ef0
+void Font_736d90(float a);        // 0x736d90
+void Font_736d30(int a);          // 0x736d30
+void Font_736d70(float a);        // 0x736d70
+void Font_736e60(int a);          // 0x736e60
 struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
-void Font_736db0_43f(CRGBA_72f340 c); // 0x736db0 drop colour
-void FontSetColor_43f(CRGBA_72f340 c); // 0x736ca0
+void Font_736db0(CRGBA_72f340 c); // 0x736db0 drop colour
+void FontSetColor(CRGBA_72f340 c); // 0x736ca0
 struct CHudColours_43f { CRGBA_72f340* GetRGBA(CRGBA_72f340* out, unsigned char i); }; // 0x59c7a0
-extern CHudColours_43f gHudColours_43f; // 0xc3633c
-float HudOffsetY_43f(unsigned char player, float y, char a); // 0x594c20
-void AsciiToGxt_43f(const char* s, unsigned short* out); // 0x735c40
-void FontPrintString_43f(float x, float y, const unsigned short* s); // 0x738180
+extern CHudColours_43f gHudColours; // 0xc3633c
+float HudOffsetY(unsigned char player, float y, char a); // 0x594c20
+void GxtStrcpy(const char* s, unsigned short* out); // 0x735c40
+void PrintString(float x, float y, const unsigned short* s); // 0x738180
 // the rampage messages: the brief, the time left (blinking in the last 4 s) and the kills left
 // 0x43f700
-void DrawRampageMessages_43f700() {
-    if (g_abaa48_43f == 1)
+void DrawRampageMessages() {
+    if (g_abaa48 == 1)
         return;
     switch (gRampageState_9e21f4) {
     case 1:
@@ -81,7 +81,7 @@ void DrawRampageMessages_43f700() {
         break;
     case 2:
         if (g_9e153a_43f && gTimeInMs_43f - gRampageStart_9e21d0 < 5000)
-            PrintBig_43f(gText_43f.Get("KILLPA"), 3000, 0);
+            PrintBig(gText.Get("KILLPA"), 3000, 0);
     default:
         return;
     }
@@ -95,37 +95,37 @@ void DrawRampageMessages_43f700() {
         show = el < 11000;
     }
     if (show && gRampageText_9e21c0)
-        PrintBig_43f(gRampageText_9e21c0, 3000, 0);
+        PrintBig(gRampageText_9e21c0, 3000, 0);
 draw:
-    Font_736e80_43f(1);
-    Font_736e90_43f(0, 0);
-    FontSetScale_43f((float)((float)gScreenWidth_43f / 640.0 * 0.5), (float)((float)gScreenHeight_43f / 448.0));
-    Font_736ef0_43f(2);
-    Font_736d90_43f(0.0f);
-    Font_736d30_43f(2);
-    Font_736d70_43f((float)(640.0 * ((float)gScreenWidth_43f / 640.0)));
-    Font_736e60_43f(2);
-    Font_736db0_43f(CRGBA_72f340(0, 0, 0, 0xff));
+    Font_736e80(1);
+    Font_736e90(0, 0);
+    FontSetScale((float)((float)gScreenW / 640.0 * 0.5), (float)((float)gScreenH / 448.0));
+    Font_736ef0(2);
+    Font_736d90(0.0f);
+    Font_736d30(2);
+    Font_736d70((float)(640.0 * ((float)gScreenW / 640.0)));
+    Font_736e60(2);
+    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
     CRGBA_72f340 c(0, 0, 0, 0);
-    FontSetColor_43f(*gHudColours_43f.GetRGBA(&c, 4));
-    float y1 = HudOffsetY_43f(1, HudOffsetY_43f(gPlayerIndex_43f, (float)((float)gScreenHeight_43f / 448.0 * 148.0), 0xc), 0xc);
-    float y2 = HudOffsetY_43f(1, HudOffsetY_43f(gPlayerIndex_43f, (float)((float)gScreenHeight_43f / 448.0 * 20.0
-                                                                       + 148.0 * ((float)gScreenHeight_43f / 448.0)), 0xc), 0xc);
+    FontSetColor(*gHudColours.GetRGBA(&c, 4));
+    float y1 = HudOffsetY(1, HudOffsetY(gPlayerIndex, (float)((float)gScreenH / 448.0 * 148.0), 0xc), 0xc);
+    float y2 = HudOffsetY(1, HudOffsetY(gPlayerIndex, (float)((float)gScreenH / 448.0 * 20.0
+                                                                       + 148.0 * ((float)gScreenH / 448.0)), 0xc), 0xc);
     if (g_c10260_43f) {
-        double k = (float)gScreenHeight_43f / 448.0 * 72.0;
+        double k = (float)gScreenH / 448.0 * 72.0;
         y1 = (float)(y1 + k);
         y2 = (float)(k + y2);
     }
     if (gRampageTime_9e21d8 >= 0) {
         unsigned left = gRampageTime_9e21d8 - gTimeInMs_43f + gRampageStart_9e21d0;
-        sprintf(gTextBuf_43f, "%d:%02d", left / 60000, left % 60000 / 1000);
-        AsciiToGxt_43f(gTextBuf_43f, gGxtBuf_43f);
-        if (left > 4000 || (gFrameCounter_43f & 1))
-            FontPrintString_43f((float)((float)gScreenWidth_43f - (float)gScreenWidth_43f / 640.0 * 32.0), y1, gGxtBuf_43f);
+        sprintf(g_bfe9b0, "%d:%02d", left / 60000, left % 60000 / 1000);
+        GxtStrcpy(g_bfe9b0, gGxtBuf);
+        if (left > 4000 || (gFrameCounter & 1))
+            PrintString((float)((float)gScreenW - (float)gScreenW / 640.0 * 32.0), y1, gGxtBuf);
     }
-    sprintf(gTextBuf_43f, "%d", gRampageKills_9e21dc < 0 ? 0 : gRampageKills_9e21dc);
-    AsciiToGxt_43f(gTextBuf_43f, gGxtBuf_43f);
-    FontPrintString_43f((float)((float)gScreenWidth_43f - (float)gScreenWidth_43f / 640.0 * 32.0), y2, gGxtBuf_43f);
+    sprintf(g_bfe9b0, "%d", gRampageKills_9e21dc < 0 ? 0 : gRampageKills_9e21dc);
+    GxtStrcpy(g_bfe9b0, gGxtBuf);
+    PrintString((float)((float)gScreenW - (float)gScreenW / 640.0 * 32.0), y2, gGxtBuf);
 }
 
 // 0x43fa60
@@ -179,10 +179,10 @@ extern int      g_c10260_440;        // 0xc10260
 extern char     g_9e1538_440;        // 0x9e1538
 extern unsigned gTimeInMs_440;       // 0xc0fd74
 struct CFrontEndAudio_440 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
-extern CFrontEndAudio_440 gAudio_440; // 0x93c998
-void IncrementStat_440(unsigned short stat, float v); // 0x572cd0
+extern CFrontEndAudio_440 gAudio; // 0x93c998
+void IncrementStat(unsigned short stat, float v); // 0x572cd0
 struct CPed_440 { void Func_626b30(int a); };         // 0x626b30
-CPed_440* FindPlayerPed_440(int player);              // 0x560ee0
+CPed_440* FindPlayerPed(int player);              // 0x560ee0
 // the running timer (states 1 / 4): ticks the seconds (beeps under 12), runs out into state 3; then, unless
 // 0x9e21dc is positive, state 2 (stat 0xa8 with 0x9e1538, 0x626b30(0) on the player)
 // 0x440380
@@ -207,7 +207,7 @@ void UpdateTimer_440380() {
         int secs = remain / 1000;
         if (secs != gSecs_9e21d4_440) {
             if (gSecs_9e21d4_440 < 12) {
-                gAudio_440.Func_512f80(0x21, 0.0f, 1.0f);
+                gAudio.Func_512f80(0x21, 0.0f, 1.0f);
                 st = gState_9e21f4_440;
                 now = gTimeInMs_440;
             }
@@ -223,17 +223,17 @@ void UpdateTimer_440380() {
     gState_9e21f4_440 = 2;
     g_945cb4_440 = -1;
     if (g_9e1538_440) {
-        IncrementStat_440(0xa8, 1.0f);
+        IncrementStat(0xa8, 1.0f);
         now = gTimeInMs_440;
     }
     gStart_9e21d0_440 = now;
-    FindPlayerPed_440(-1)->Func_626b30(0);
+    FindPlayerPed(-1)->Func_626b30(0);
     Func_440040();
 }
 
 // 0x4404e0
 void Func_4404e0() {
-    Func_594cb0(0, 1, 0, 0);
+    SetHelpMessage(0, 1, 0, 0);
     if (g_9e21f4 != 1 && g_9e21f4 != 4) {
         return;
     }
@@ -249,7 +249,7 @@ void Func_440530() {
         g_9e2307 = 3;
         g_9e2360 = g_c0fd74;
     }
-    Func_594cb0(0, 1, 0, 0);
+    SetHelpMessage(0, 1, 0, 0);
     if (g_9e21f4 != 1 && g_9e21f4 != 4) {
         return;
     }

@@ -8,7 +8,7 @@ struct CIntelView_651 { void* Func_61d440(char a); }; // 0x61d440
 struct CFacialView_651 { void Func_6c06f0(float a, float b); }; // 0x6c06f0
 void* Func_4de870_651(void* clump, int group, int id, float delta); // 0x4de870 blend
 void* Func_4e07c0_651(void* clump, int id);  // 0x4e07c0
-extern unsigned g_c0fd74_651; // 0xc0fd74
+extern unsigned gTimeMs; // 0xc0fd74
 
 class CUnk_6513d0 { // placeholder: class unknown (row 0x6513d0)
 public:
@@ -82,7 +82,7 @@ void CTaskSimpleStandStillD_651::Destruct() {
 bool CTaskSimpleStandStill::Vfunc7(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_14 && field_8 >= 0) {
-        field_c = g_c0fd74_651;
+        field_c = gTimeMs;
         field_10 = field_8;
         field_14 = 1;
         if (!(ped->field_46c & 0x100)) {
@@ -108,10 +108,10 @@ bool CTaskSimpleStandStill::Vfunc7(void* p) {
     }
     if (!field_18 && field_14) {
         if (field_15) {
-            field_c = g_c0fd74_651;
+            field_c = gTimeMs;
             field_15 = 0;
         }
-        if ((unsigned)(field_10 + field_c) <= g_c0fd74_651)
+        if ((unsigned)(field_10 + field_c) <= gTimeMs)
             return 1;
     }
     return 0;

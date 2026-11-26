@@ -76,7 +76,7 @@ class CFxMemPool { // the effects memory pool (0xb126fc = +0xac of the effects m
 public:
     void* Alloc(int size, int align); // 0x4b12e0
 };
-extern CFxMemPool gFxMemPool; // 0xb126fc
+extern CFxMemPool g_b126fc; // 0xb126fc
 
 class FxInfo_c { // vtable 0x8a4180, 0x18 bytes with its curve data
 public:
@@ -84,7 +84,7 @@ public:
     virtual void Load(FILE* f, int version) = 0;
     virtual void GetValue(float time, float sysTime, float dt, float life, bool flag, void* out) = 0;
     // C4291 is expected: no matching delete, the original also unwinds with the global operator delete
-    static void* operator new(unsigned int size) { return gFxMemPool.Alloc(size, 4); }
+    static void* operator new(unsigned int size) { return g_b126fc.Alloc(size, 4); }
     unsigned short m_type; // +0x4 0x1000 emitter, 0x2000 movement, 0x4000/0x8000 render infos
     unsigned char m_flag;  // +0x6 (the "%s %d" line after 0x2000+ keywords)
 };

@@ -13,17 +13,17 @@
 // --- for CTaskSimpleInAir::Vfunc7 (0x6ac750)
 class CUnk_6a45cf;
 void Func_6a45d0(int a0, CUnk_6a45cf* p1); // 0x6a45d0 finish callback: clears the task's +0x1c
-void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
-extern unsigned g_c0fd74_6ac; // 0xc0fd74 game time (ms)
-extern float gTimeStep_6ac;   // 0xc0fd50
-extern int g_bffbe4_6ac;      // 0xbffbe4 current area
+void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
+extern unsigned gTimeMs; // 0xc0fd74 game time (ms)
+extern float gTimeStep;   // 0xc0fd50
+extern int gCurrArea;      // 0xbffbe4 current area
 extern float g_948de4;        // 0x948de4 (-0.05)
 extern int g_948de0;          // 0x948de0 (10)
 struct CColPoint_6ac { CVector pos; char rest[0x20]; };
 struct CEntity_6ac;
-bool Func_5807f0(CVector* pos, float zStop, void* colPoint, CEntity_6ac** hit, bool buildings, bool vehicles,
+bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity_6ac** hit, bool buildings, bool vehicles,
                  bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
-unsigned Func_41cbe0(); // 0x41cbe0 the time step in ms
+unsigned DrivingStatFrameTime(); // 0x41cbe0 the time step in ms
 CReferenced* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
 struct CMatrix_6ac { CVector right; float pad_c; CVector up; float pad_1c; CVector at; float pad_2c; CVector pos; };
 struct CPed_6ac {
@@ -160,10 +160,10 @@ bool CTaskSimpleInAir::Vfunc7(void* p) {
     float zStop = ped->matrix->pos.z - 4.0;
     if (field_34) {
         if (field_35) {
-            field_2c = g_c0fd74_6ac;
+            field_2c = gTimeMs;
             field_35 = 0;
         }
-        if ((unsigned)(field_30 + field_2c) <= g_c0fd74_6ac && ped->state != 0x27 && ped->moveSpeed.z * 50.0 <= -20.0) {
+        if ((unsigned)(field_30 + field_2c) <= gTimeMs && ped->state != 0x27 && ped->moveSpeed.z * 50.0 <= -20.0) {
             ped->Func_60bd00(ped->IsPlayer() ? 0x166 : 0x15a, 0, 1.0f, 0, 0, 0);
             field_34 = 0;
         }
@@ -195,7 +195,7 @@ bool CTaskSimpleInAir::Vfunc7(void* p) {
     CUnk_4d8050* a = field_1c;
     if (a && a->field_2c == 0x80 && !(ped->field_46c & 1) && a->field_20 < a->field_14->field_10
         && (a->field_18 >= 1.0f || a->field_1c > 0.0f)) {
-        float f = ped->mass * 0.0028 * gTimeStep_6ac;
+        float f = ped->mass * 0.0028 * gTimeStep;
         ped->Func_4b32e0(0.0f, 0.0f, f);
     } else if ((ped->moveSpeed.z > 0.0f && (ped->moveSpeed.x != 0.0f || ped->moveSpeed.y != 0.0f || ped->moveSpeed.z != 0.0f))
                || (!field_24_b1 && (ped->state == 0x36 || ped->state == 0x37))) {
@@ -209,7 +209,7 @@ bool CTaskSimpleInAir::Vfunc7(void* p) {
                 v.y = m->up.y * f;
                 v.z = f * m->up.z;
                 ped->Func_5539e0(v);
-                field_28 += Func_41cbe0();
+                field_28 += DrivingStatFrameTime();
             }
         }
     } else {
@@ -219,7 +219,7 @@ bool CTaskSimpleInAir::Vfunc7(void* p) {
         CEntity_6ac* hitEnt;
         bool hit = ped->field_46c & 1;
         if (!hit)
-            hit = Func_5807f0(&pos, zStop, &col, &hitEnt, true, true, false, true, false, false, 0);
+            hit = ProcessVerticalLine(&pos, zStop, &col, &hitEnt, true, true, false, true, false, false, 0);
         if (field_24_b1) {
             if (ped->moveSpeed.z <= 0.0f && ped->moveSpeed.z > g_948de4) {
                 if (++field_28 > g_948de0) {
@@ -235,19 +235,19 @@ bool CTaskSimpleInAir::Vfunc7(void* p) {
                 if (field_1c && field_24_b1) {
                     field_1c->field_1c = -1000.0f;
                     field_1c->field_2e |= 4;
-                    field_1c->Func_4d8e10((int)Func_4db9e0, 0);
+                    field_1c->Func_4d8e10((int)AssocDeleteCB, 0);
                     field_1c = 0;
                 }
                 ped->field_46c &= ~0x200;
                 return true;
             }
         } else if (ped->state != 0x27 && ped->moveSpeed.z < -0.1 && field_1c && field_1c->field_2c != 0x78 && field_1c) {
-            field_1c->Func_4d8df0((int)Func_4db9e0, 0);
+            field_1c->Func_4d8df0((int)AssocDeleteCB, 0);
             field_1c = Func_4de870(ped->clump, 0, 0x78, 4.0f);
             field_1c->Func_4d8df0((int)Func_6a45d0, (int)this);
         }
     }
-    if (field_24_b0 && !field_38 && ped->state != 0x36 && ped->state != 0x37 && ped->IsPlayer() && !g_bffbe4_6ac
+    if (field_24_b0 && !field_38 && ped->state != 0x36 && ped->state != 0x37 && ped->IsPlayer() && !gCurrArea
         && ped->moveSpeed.z > -0.2 && ped->moveSpeed.Magnitude2D() > 0.05) {
         CTaskComplexInAirAndLand* t = 0;
         if (parent && parent->GetTaskType() == 0xf0) {

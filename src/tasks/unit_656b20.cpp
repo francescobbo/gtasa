@@ -5,7 +5,7 @@
 #include "tasks/TaskComplexClasses.h"
 struct CTaskStandStillInit_658 { char* Construct(int time, char looped, char a2, float blend); }; // 0x651550 (staged in build/exe/pending)
 void Func_657d30(int); // 0x657d30
-extern int g_c0fd74; // 0xc0fd74
+extern int gTimeMs; // 0xc0fd74
 
 // 0x656b20
 CTaskSimpleClearLookAt::CTaskSimpleClearLookAt() {}
@@ -93,7 +93,7 @@ bool CTaskSimpleWaitUntilAreaCodesMatch::Vfunc6(void* p0, int a1, void* p2) { re
 struct CBrainEntry_657 { CReferenced* ped; int pad[2]; CTask* task; };
 extern CBrainEntry_657 gScriptedBrains_ca6108[48]; // 0xca6108
 // 0x657c60
-int Func_657c60(char* ped, void* t) {
+int SetScriptedBrainTask(char* ped, void* t) {
     CTask* task = (CTask*)t;
     int freeSlot = -1;
     for (int i = 0; i < 48; i++) {
@@ -184,16 +184,16 @@ bool CTaskSimpleStandUp::Vfunc7(void* p0) {
 // ---- 0x65b640 CTaskComplexUseAttractor::Vfunc9 (the class is in TaskComplexUseAttractor.cpp)
 struct CPedAttractorV_65b { virtual int GetType(); };
 struct CAttrMgr_65b { void Func_608fa0(void* ped, void* attractor); }; // 0x608fa0 the ped is done with it
-CAttrMgr_65b* GetPedAttractorManager_65b(); // 0x608cd0
+CAttrMgr_65b* GetPedAttractorManager(); // 0x608cd0
 struct CRemarks_65b { void Func_61e970(int what, void* ped); }; // 0x61e970
-extern CRemarks_65b g_c97e88_65b; // 0xc97e88
+extern CRemarks_65b g_c97e88; // 0xc97e88
 struct CBrains_65b {
     bool Func_46fb80(char* brain);                    // 0x46fb80 the brain's script is loaded
     void Func_4707c0(char* brain, void* ped, bool b); // 0x4707c0 starts it for the ped
 };
-extern CBrains_65b g_b08648_65b; // 0xb08648
+extern CBrains_65b gBrains; // 0xb08648
 void Func_657da0(void* ped); // 0x657da0
-int Func_407320_65b(int lo, int hi); // 0x407320 random int in [lo, hi)
+int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 struct CTaskInit_65b {
     char* Ctor_639fd0(int group, int id, float blend, short type, const char* name, char flag); // 0x639fd0 CTaskSimpleRunAnim
     void* Func_653540(int time, bool b, bool c);      // 0x653540 CTaskComplexSitDownThenIdleThenStandUp (0x14)
@@ -239,7 +239,7 @@ void* CTaskComplexSitDownThenIdleThenStandUp::Vfunc8(void* ped) {
 // ped's +0x474 bit 21 is cleared
 // 0x65b640
 void* CTaskComplexUseAttractor::Vfunc9(void* ped) {
-    g_c97e88_65b.Func_61e970(3, ped);
+    g_c97e88.Func_61e970(3, ped);
     void* t = 0;
     CPedAttractorV_65b* a = (CPedAttractorV_65b*)field_c;
     unsigned& flags = *(unsigned*)((char*)ped + 0x474);
@@ -255,7 +255,7 @@ void* CTaskComplexUseAttractor::Vfunc9(void* ped) {
     }
     case 1:
     case 9: {
-        int time = Func_407320_65b(0, 100) > 0x28 ? 9999999 : Func_407320_65b(15000, 60000);
+        int time = RandomRange(0, 100) > 0x28 ? 9999999 : RandomRange(15000, 60000);
         void* m = CTask::operator new(0x14);
         if (m) {
             bool b = (flags >> 21) & 1;
@@ -269,7 +269,7 @@ void* CTaskComplexUseAttractor::Vfunc9(void* ped) {
         break;
     }
     case 3: {
-        int time = Func_407320_65b(6000, 12000);
+        int time = RandomRange(6000, 12000);
         void* m = CTask::operator new(0x20);
         t = m ? ((CTaskInit_65b*)m)->Func_651550(time, 0, 0, 8.0f) : 0;
         break;
@@ -285,20 +285,20 @@ void* CTaskComplexUseAttractor::Vfunc9(void* ped) {
     }
     case 5: {
         char* brain = (char*)field_c + 0x84;
-        if ((flags & 0x800000) || !g_b08648_65b.Func_46fb80(brain))
+        if ((flags & 0x800000) || !gBrains.Func_46fb80(brain))
             break;
         char* e = *(char**)((char*)field_c + 8);
         if (!e)
             break;
         if ((*(unsigned char*)(e + 0x36) & 7) != 4 || (*(unsigned char*)(e + 0x143) & 1))
-            g_b08648_65b.Func_4707c0(brain, ped, (flags >> 21) & 1);
+            gBrains.Func_4707c0(brain, ped, (flags >> 21) & 1);
         Func_657da0(ped);
         void* m = CTask::operator new(0x1c);
         t = m ? ((CTaskInit_65b*)m)->Func_657e10(brain) : 0;
         break;
     }
     case 6: {
-        int time = Func_407320_65b(3000, 6000);
+        int time = RandomRange(3000, 6000);
         void* m = CTask::operator new(0x20);
         t = m ? ((CTaskInit_65b*)m)->Func_651550(time, 0, 0, 8.0f) : 0;
         break;
@@ -315,7 +315,7 @@ void* CTaskComplexUseAttractor::Vfunc9(void* ped) {
     }
     }
     if (!t)
-        GetPedAttractorManager_65b()->Func_608fa0(ped, (void*)field_c);
+        GetPedAttractorManager()->Func_608fa0(ped, (void*)field_c);
     flags &= ~0x200000u;
     return t;
 }
@@ -365,7 +365,7 @@ bool CTaskSimpleIKChain::Vfunc6(void* p0, int a1, void* p2) {
         if (field_8 == -1) {
             field_8 = 0;
         }
-        field_48 = g_c0fd74 + 250;
+        field_48 = gTimeMs + 250;
         field_54 = 1;
     }
     return false;
@@ -373,7 +373,7 @@ bool CTaskSimpleIKChain::Vfunc6(void* p0, int a1, void* p2) {
 
 // CTaskSimpleIKLookAt's deleting dtor with CTaskSimpleIKChain's dtor (0x655ec0) inlined
 struct CIKChainsMgr_65c { void Func_635ed0(void* chain); };     // 0x635ed0
-extern CIKChainsMgr_65c gIk_ca21e0_65c;                         // 0xca21e0
+extern CIKChainsMgr_65c gIkMgr;                         // 0xca21e0
 extern char gVtbl_CTaskSimpleIKChain_65c[];                      // 0x8b89ec
 struct CTaskSimpleDtor_65c { void Destruct(); };                // 0x639a20
 struct CIKLookAtRaw_65c { void* DeletingDtor_65c670(unsigned flags); };
@@ -382,7 +382,7 @@ void* CIKLookAtRaw_65c::DeletingDtor_65c670(unsigned flags) {
     char* b = (char*)this;
     *(char**)b = gVtbl_CTaskSimpleIKChain_65c;
     if (*(void**)(b + 0x10))
-        gIk_ca21e0_65c.Func_635ed0(*(void**)(b + 0x10));
+        gIkMgr.Func_635ed0(*(void**)(b + 0x10));
     if (*(CReferenced**)(b + 0x28))
         (*(CReferenced**)(b + 0x28))->RemoveReference((CReferenced**)(b + 0x28));
     ((CTaskSimpleDtor_65c*)b)->Destruct();

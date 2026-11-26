@@ -6,7 +6,7 @@
 void Func_8559f4(int); // 0x8559f4
 extern float g_bfc538; // 0xbfc538
 class CUnk_4ce300_2;
-void* Func_77d9e0(CUnk_4ce300_2*); // 0x77d9e0
+void* RpAtomicResyncSphere(CUnk_4ce300_2*); // 0x77d9e0
 void AddTxdRef(int); // 0x766060
 void Func_77e360(int, int, int); // 0x77e360
 int Func_5f3a10(int); // 0x5f3a10
@@ -16,7 +16,7 @@ void Func_5f18a0(int); // 0x5f18a0
 void Func_761690(int); // 0x761690
 void Func_761960(int); // 0x761960
 extern int g_b12818[]; // 0xb12818
-void Func_766fb0(int, int); // 0x766fb0
+void SetAtomicRenderCB(int, int); // 0x766fb0
 int Func_8255d0(int, int, int); // 0x8255d0
 
 class CUnk_4ce300 { // placeholder: class unknown (row 0x4ce300)
@@ -111,14 +111,14 @@ public:
 int  IsBuildingAtomic_4ce(char* atomic);    // 0x5f3a10
 void SetupBuildingAtomic_4ce(char* atomic); // 0x5f39d0
 int  IsMatFxAtomic_4ce(int atomic);         // 0x5f1910
-int  SetupMatFxAtomic_4ce(int atomic);      // 0x5f18f0
-int  SetupMatFxAtomic_4ce(int atomic, int unused); // 0x5f18f0
+int  SetupMatFxAtomic(int atomic);      // 0x5f18f0
+int  SetupMatFxAtomic(int atomic, int unused); // 0x5f18f0
 extern char* g_cc60d0_4ce3;               // 0xcc60d0: rw plugin offset of the 2d effects in a geometry
 struct CTxdRef_4ce3 {
     void AddTexDictRef(); // 0x4ceb70
 };
 void AddAnimBlockRef_4ce3(int i);         // 0x4de140
-void SetupTagAtomic_4ce3(char* atomic);   // 0x4a3290
+void SetupTagAtomic(char* atomic);   // 0x4a3290
 // takes the atomic: 2d effect count follows the geometry, txd / anim block refs, pipeline setup;
 // graffiti-tag models (flags 0x3000) get their tag setup
 // 0x4ce300
@@ -139,10 +139,10 @@ void CAtomicModelInfo::Vfunc15(int atomicArg) {
     if (IsBuildingAtomic_4ce(a))
         SetupBuildingAtomic_4ce(a);
     else if (IsMatFxAtomic_4ce((int)a))
-        SetupMatFxAtomic_4ce((int)a);
+        SetupMatFxAtomic((int)a);
     unsigned short f = *(unsigned short*)(self + 0x12);
     if (!(f & 0x8000) && (f & 0x7800) == 0x3000) {
-        SetupTagAtomic_4ce3(a);
+        SetupTagAtomic(a);
         *(unsigned short*)(self + 0x12) |= 1;
     }
 }
@@ -159,7 +159,7 @@ int CUnk_4ce300::Func_4ce460(float a0) {
 }
 
 // Time info of a time model (on hour +0, off hour +1, other model id +2).
-unsigned HashKeyUpper_4ce(const char* s); // 0x54d090
+unsigned HashKeyUpper(const char* s); // 0x54d090
 struct CTimeInfo_4ce {
     unsigned char on, off;
     short otherModel;
@@ -169,9 +169,9 @@ struct CRefs_4ce4 {
     void AddRef();    // 0x4ceb90
     void RemoveRef(); // 0x4ceba0
 };
-char* RpAtomicClone_4ce4(char* a);               // 0x77e650
-char* RwFrameCreate_4ce4();                      // 0x824c20
-void  RpAtomicSetFrame_4ce4(char* a, char* f);   // 0x780710
+char* RpAtomicClone(char* a);               // 0x77e650
+char* RwFrameCreate_824c20();                      // 0x824c20
+void  RpAtomicSetFrame_780710(char* a, char* f);   // 0x780710
 // an instance: the atomic cloned on a new frame with the given matrix
 // 0x4ce490
 void* CAtomicModelInfo::Vfunc10(int matrix) {
@@ -179,10 +179,10 @@ void* CAtomicModelInfo::Vfunc10(int matrix) {
     if (!*(char**)(self + 0x1c))
         return 0;
     ((CRefs_4ce4*)this)->AddRef();
-    char* a = RpAtomicClone_4ce4(*(char**)(self + 0x1c));
-    char* f = RwFrameCreate_4ce4();
+    char* a = RpAtomicClone(*(char**)(self + 0x1c));
+    char* f = RwFrameCreate_824c20();
     memcpy(f + 0x10, (void*)matrix, 0x40);
-    RpAtomicSetFrame_4ce4(a, f);
+    RpAtomicSetFrame_780710(a, f);
     ((CRefs_4ce4*)this)->RemoveRef();
     return a;
 }
@@ -193,8 +193,8 @@ char* CAtomicModelInfo::Vfunc11() {
     if (!*(char**)(self + 0x1c))
         return 0;
     ((CRefs_4ce4*)this)->AddRef();
-    char* a = RpAtomicClone_4ce4(*(char**)(self + 0x1c));
-    RpAtomicSetFrame_4ce4(a, RwFrameCreate_4ce4());
+    char* a = RpAtomicClone(*(char**)(self + 0x1c));
+    RpAtomicSetFrame_780710(a, RwFrameCreate_824c20());
     ((CRefs_4ce4*)this)->RemoveRef();
     return a;
 }
@@ -215,7 +215,7 @@ CTimeInfo_4ce* CTimeInfo_4ce::FindOtherTimeModel(const char* name) {
         other = "_nt";
     }
     strncpy(p, other, 4);
-    unsigned key = HashKeyUpper_4ce(buf);
+    unsigned key = HashKeyUpper(buf);
     CTimeInfo_4ce* t;
     int i;
     for (i = 0; i < 20000; i++) {
@@ -238,7 +238,7 @@ void CDamageAtomicModelInfo::SetDamagedAtomic(char* atomic) {
     if (IsBuildingAtomic_4ce(atomic))
         SetupBuildingAtomic_4ce(atomic);
     else if (IsMatFxAtomic_4ce((int)atomic))
-        SetupMatFxAtomic_4ce((int)atomic, 0);
+        SetupMatFxAtomic((int)atomic, 0);
 }
 
 // 0x4ce9c0
@@ -286,7 +286,7 @@ __declspec(noinline) void CBaseModelInfo::Vfunc6() { // kept out of line: 0x4ce3
     *(short*)(p + 0x12) = 0xc0;
 }
 
-void RemoveTxdRef_4ceb(int slot); // 0x766090
+void RemoveTxdRef_766090(int slot); // 0x766090
 // 0x4ceb60
 void CUnk_4ce300::Func_4ceb60() { field_a = -1; }
 
@@ -295,14 +295,14 @@ void CUnk_4ce300::Func_4ceb70() { AddTxdRef(field_a); }
 
 // one user less of the texture dictionary
 // 0x4ceb80
-void CUnk_4ce300::Func_4ceb80() { RemoveTxdRef_4ceb(field_a); }
+void CUnk_4ce300::Func_4ceb80() { RemoveTxdRef_766090(field_a); }
 
 // 0x4ceb90
 void CUnk_4ce300::Func_4ceb90() { field_8++; AddTxdRef(field_a); }
 
 // one user less of the model and its dictionary
 // 0x4ceba0
-void CUnk_4ce300::Func_4ceba0() { field_8--; RemoveTxdRef_4ceb(field_a); }
+void CUnk_4ce300::Func_4ceba0() { field_8--; RemoveTxdRef_766090(field_a); }
 
 // 0x4cee00
 void Func_4cee00(int a0) { Func_761690(a0); }
@@ -359,11 +359,11 @@ void CClumpModelInfo::Vfunc12(int a0) {
 }
 
 // 0x4cf2e0
-int Func_4cf2e0(int a0, int a1) { Func_766fb0(a0, a1); return a0; }
+int Func_4cf2e0(int a0, int a1) { SetAtomicRenderCB(a0, a1); return a0; }
 
 void Fn_lit_4cf3f0(); // 0x4cf3f0
 // 0x4cf4a0
-int Func_4cf4a0(CUnk_4ce300* p0, int a1) { return Func_8255d0(p0->field_4, (int)Fn_lit_4cf3f0, a1); }
+int BikeClumpNodes(CUnk_4ce300* p0, int a1) { return Func_8255d0(p0->field_4, (int)Fn_lit_4cf3f0, a1); }
 
 // 0x4cf540
 void CUnk_4ce300::Func_4cf540(float a0) { field_18 = a0; }
@@ -415,20 +415,20 @@ char CPedModelInfo::Vfunc4() { return 7; }
 
 extern char g_lit_bc3a20[]; // 0xbc3a20
 // 0x4cfac0
-int Func_4cfac0() { return (int)g_lit_bc3a20; }
+int Get2dEffectStore() { return (int)g_lit_bc3a20; }
 
 struct CModelVirt_4cfa { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual char GetModelType(); };
 extern CModelVirt_4cfa* gModelInfos_4cfa[20000]; // 0xb12818
 // vehicle model (type 6) of vehicle class 5 / 0
 // 0x4cfad0
-bool Func_4cfad0(int id) {
+bool IsBoatModel(int id) {
     if (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && *(int*)((char*)gModelInfos_4cfa[id] + 0x3c) == 5)
         return true;
     return false;
 }
 
 // 0x4cfb10
-bool Func_4cfb10(int id) {
+bool IsModelOfType(int id) {
     if (gModelInfos_4cfa[id] && gModelInfos_4cfa[id]->GetModelType() == 6 && *(int*)((char*)gModelInfos_4cfa[id] + 0x3c) == 0)
         return true;
     return false;
@@ -490,7 +490,7 @@ int Func_4d0f90(int a0, CUnk_4ce300* p1) { p1->field_0++; return a0; }
 // 0x4d1010
 int Func_4d1010(CUnk_4ce300_2* p0, CUnk_4ce300_2* p1) {
     if ((p0->field_4c & 2)) {
-        Func_77d9e0(p0);
+        RpAtomicResyncSphere(p0);
     }
     p1->field_0 = p0->field_28;
     return 0;
@@ -731,7 +731,7 @@ void CModelInfoSlot_4cea20::SetColModel(void* col, bool owns) {
     }
 }
 
-extern char gColModels_9e09d0[8][0x30]; // 0x9e09d0: 8 col models (unit_40418d.cpp)
+extern char gColModel_9e09d0[8][0x30]; // 0x9e09d0: 8 col models (unit_40418d.cpp)
 // clears the model table and the stores, then 8 generic atomic models (ids 374..381) using the
 // global col models
 // 0x4d0a90
@@ -752,7 +752,7 @@ void Func_4d0a90() {
         CAtomicModelInfoSlot* m = &gAtomicStore_b260c8.items[i ? gAtomicStore_b260c8.count++ : 0];
         ((CBaseModelInfo*)m)->Vfunc6();
         g_b12818[374 + i] = (int)m;
-        m->SetColModel(&gColModels_9e09d0[i], false);
+        m->SetColModel(&gColModel_9e09d0[i], false);
         m->SetTexDictionary("generic");
         *(float*)((char*)m + 0x18) = 80.0f;
     }
@@ -823,18 +823,18 @@ CPedModelInfoSlot* AddPedModel_4d0a10(int id) {
     return m;
 }
 
-extern int g_b26098_4cf; // 0xb26098: last model found
+extern int g_b26098; // 0xb26098: last model found
 // model info by name (searched up from the last hit, then down); index in *id
 // 0x4cf9a0
-CBaseModelInfo* GetModelInfoByName_4cf9a0(const char* name, int* id) {
-    unsigned key = HashKeyUpper_4ce(name);
+CBaseModelInfo* GetModelInfoByName(const char* name, int* id) {
+    unsigned key = HashKeyUpper(name);
     int i;
-    for (i = g_b26098_4cf; i < 20000; i++) {
+    for (i = g_b26098; i < 20000; i++) {
         int* m = (int*)g_b12818[i];
         if (m && (unsigned)m[1] == key)
             goto found;
     }
-    for (i = g_b26098_4cf; i >= 0; i--) {
+    for (i = g_b26098; i >= 0; i--) {
         int* m = (int*)g_b12818[i];
         if (m && (unsigned)m[1] == key)
             goto found;
@@ -843,7 +843,7 @@ CBaseModelInfo* GetModelInfoByName_4cf9a0(const char* name, int* id) {
 found:
     if (id)
         *id = i;
-    g_b26098_4cf = i;
+    g_b26098 = i;
     return (CBaseModelInfo*)g_b12818[i];
 }
 
@@ -852,7 +852,7 @@ found:
 // 0x4ced30
 void CModelInfoSlot_4cea20::Add2dEffect(void* fx) {
     if (*(short*)((char*)this + 0xe) < 0) {
-        *(short*)((char*)this + 0xe) = (short)(((char*)fx - (char*)Func_4cfac0()) - 4 >> 6);
+        *(short*)((char*)this + 0xe) = (short)(((char*)fx - (char*)Get2dEffectStore()) - 4 >> 6);
         *((char*)this + 0xd) = 1;
         return;
     }
@@ -863,7 +863,7 @@ void CModelInfoSlot_4cea20::Add2dEffect(void* fx) {
 // 0x4cfa50
 void GetModelId_4cfa50(const char* name, short* id) {
     int i = 0;
-    GetModelInfoByName_4cf9a0(name, &i);
+    GetModelInfoByName(name, &i);
     if (id)
         *id = (short)i;
 }
@@ -897,8 +897,8 @@ void CModelInfoSlot_4cea20::SetupVehicleUpgradeFlags(const char* name) {
 
 // model info by name within the id range [minId, maxId]
 // 0x4cfa80
-CBaseModelInfo* GetModelInfoInRange_4cfa80(const char* name, int minId, int maxId) {
-    unsigned key = HashKeyUpper_4ce(name);
+CBaseModelInfo* GetModelInfoInRange(const char* name, int minId, int maxId) {
+    unsigned key = HashKeyUpper(name);
     for (int i = minId; i <= maxId; i++) {
         int* m = (int*)g_b12818[i];
         if (m && (unsigned)m[1] == key)
@@ -907,14 +907,14 @@ CBaseModelInfo* GetModelInfoInRange_4cfa80(const char* name, int minId, int maxI
     return 0;
 }
 
-int GetAnimBlockIndex_4ce(const char* name); // 0x4ddac0
+int GetAnimBlockIndex(const char* name); // 0x4ddac0
 // the anim file name (+0x20) becomes the anim block index
 // 0x4cf2b0
 void CClumpModelInfo::Vfunc13() {
     char*& f = *(char**)((char*)this + 0x20);
     if ((int)f == -1)
         return;
-    int i = GetAnimBlockIndex_4ce(f);
+    int i = GetAnimBlockIndex(f);
     operator delete(f);
     *(int*)&f = i;
 }
@@ -936,7 +936,7 @@ char* CModelInfoSlot_4cea20::Get2dEffect(int i) {
             n -= **(int**)(g_cc60d0_4ce + geo);
     }
     if (i < (int)n)
-        return (char*)Func_4cfac0() + (*(short*)((char*)this + 0xe) + i) * 0x40 + 4;
+        return (char*)Get2dEffectStore() + (*(short*)((char*)this + 0xe) + i) * 0x40 + 4;
     return (i - n) * 0x40 + 4 + *(char**)(g_cc60d0_4ce + geo);
 }
 
@@ -963,11 +963,11 @@ int CClumpModelInfo::Vfunc15() { return *(int*)((char*)this + 0x14); }
 // 0x4cf7a0
 int CClumpModelInfo::Vfunc14() { return *(int*)((char*)this + 0x20); }
 
-void  RpSkinAtomicSetHAnimHierarchy_4cef(void* atomic, void* h);    // 0x7fbd30
-void* GetAnimHierarchyFromFrame_4cef(void* frame);                  // 0x761900
+void  RpSkinAtomicSetHAnimHierarchy(void* atomic, void* h);    // 0x7fbd30
+void* GetAnimHierarchyFromFrame(void* frame);                  // 0x761900
 void* GetFirstAtomic_4ceea0(void* clump); // 0x7616f0 (the atomic carrying the 2d effects)
-void  RpClumpDestroy_4ceea0(void* c);     // 0x77eb00
-void  RemoveAnimBlockRef_4ceea0(int i);   // 0x4de160
+void  RpClumpDestroy(void* c);     // 0x77eb00
+void  RemoveAnimBlockRef(int i);   // 0x4de160
 struct CModelInfo_4ceea0 {
     void Func_4ceb80();     // 0x4ceb80
     void DeleteCollision(); // 0x4cec50
@@ -986,11 +986,11 @@ void CClumpModelInfo::Vfunc8() {
         int* fx = *(int**)(g_cc60d0_4ceea0 + *(int*)(a + 0x18));
         *(unsigned char*)(self + 0xd) -= fx ? *fx : 0;
     }
-    RpClumpDestroy_4ceea0(clump);
+    RpClumpDestroy(clump);
     clump = 0;
     ((CModelInfo_4ceea0*)this)->Func_4ceb80();
     if (Vfunc14() != -1)
-        RemoveAnimBlockRef_4ceea0(Vfunc14());
+        RemoveAnimBlockRef(Vfunc14());
     if (*(unsigned short*)(self + 0x12) & 0x800)
         ((CModelInfo_4ceea0*)this)->DeleteCollision();
 }
@@ -999,19 +999,19 @@ void CClumpModelInfo::Vfunc8() {
 // 0x4cef30
 void* SetAtomicHierarchyCB_4cef30(char* atomic, void* h) {
     if (h) {
-        RpSkinAtomicSetHAnimHierarchy_4cef(atomic, h);
+        RpSkinAtomicSetHAnimHierarchy(atomic, h);
         return 0;
     }
-    RpSkinAtomicSetHAnimHierarchy_4cef(atomic, GetAnimHierarchyFromFrame_4cef(*(void**)(atomic + 4)));
+    RpSkinAtomicSetHAnimHierarchy(atomic, GetAnimHierarchyFromFrame(*(void**)(atomic + 4)));
     return atomic;
 }
 
 void* Get2dEffectAtomic_4cef(void* clump);                          // 0x7616f0
 void* GetFirstAtomic_4cef(void* clump);                             // 0x761690
 void* GetAnimHierarchyFromClump_4cef(void* clump);                  // 0x761960
-void* RpSkinGeometryGetSkin_4cef(void* geo);                        // 0x7fbd60
-float* RpSkinGetVertexBoneWeights_4cef(void* skin);                 // 0x7fc000
-void  SetClumpModelInfo_4cef(void* clump, void* mi);                // 0x767fb0
+void* RpSkinGeometryGetSkin(void* geo);                        // 0x7fbd60
+float* RpSkinGetVertexBoneWeights(void* skin);                 // 0x7fc000
+void  SetClumpModelInfo(void* clump, void* mi);                // 0x767fb0
 void  AddAnimBlockRef_4cef(int i);                                  // 0x4de140
 void  RpClumpForAllAtomics_4cef(void* c, void* (*cb)(char*, void*), void* data); // 0x77e360
 int   Func_4cef70(int a0);                                          // 0x4cef70
@@ -1034,13 +1034,13 @@ void CClumpModelInfo::Vfunc16(int clumpArg) {
         int* fx = *(int**)(g_cc60d0_4ce + *(int*)(a + 0x18));
         self[0xd] += fx ? (char)*fx : 0;
     }
-    SetClumpModelInfo_4cef(clump, this);
+    SetClumpModelInfo(clump, this);
     ((CTxdRef_4cef*)this)->AddTexDictRef();
     if (Vfunc14() != -1)
         AddAnimBlockRef_4cef(Vfunc14());
     RpClumpForAllAtomics_4cef((void*)clumpArg, (void* (*)(char*, void*))Func_4cef70, this);
     a = (char*)GetFirstAtomic_4cef((void*)clumpArg);
-    if (!a || !RpSkinGeometryGetSkin_4cef(*(void**)(a + 0x18)))
+    if (!a || !RpSkinGeometryGetSkin(*(void**)(a + 0x18)))
         return;
     if (*(unsigned short*)(self + 0x12) & 0x200) {
         RpClumpForAllAtomics_4cef((void*)clumpArg, SetAtomicHierarchyCB_4cef30, 0);
@@ -1052,9 +1052,9 @@ void CClumpModelInfo::Vfunc16(int clumpArg) {
     int* h = (int*)GetAnimHierarchyFromClump_4cef((void*)clumpArg);
     RpClumpForAllAtomics_4cef((void*)clumpArg, SetAtomicHierarchyCB_4cef30, h);
     geo = *(char**)((char*)GetFirstAtomic_4cef((void*)clumpArg) + 0x18);
-    void* skin = RpSkinGeometryGetSkin_4cef(geo);
+    void* skin = RpSkinGeometryGetSkin(geo);
     for (int i = 0; i < *(int*)(geo + 0x14); i++) {
-        float* w = RpSkinGetVertexBoneWeights_4cef(skin) + i * 4;
+        float* w = RpSkinGetVertexBoneWeights(skin) + i * 4;
         float sum = w[0] + w[1] + w[2] + w[3];
         w[0] /= sum;
         w[1] /= sum;
@@ -1064,29 +1064,29 @@ void CClumpModelInfo::Vfunc16(int clumpArg) {
     *h = 0x3000;
 }
 
-int   GetFrameHierarchyId_4cf(void* frame);                 // 0x767110
-void  SetFrameHierarchyId_4cf(void* frame, int id);         // 0x7670f0
-const char* GetFrameNodeName_4cf(void* frame);              // 0x763c00
+int   GetFrameHierarchyId(void* frame);                 // 0x767110
+void  SetFrameHierarchyId(void* frame, int id);         // 0x7670f0
+const char* GetFrameNodeName(void* frame);              // 0x763c00
 void  RwFrameForAllChildren_4cf(void* f, void* (*cb)(void*, void*), void* data); // 0x8255d0
 // searches the frame tree (frames without an id yet) for the frame named data[0], stored in data[1]
 // 0x4cf350
-void* FindFrameByNameCB_4cf350(void* frame, void* data) {
+void* FindFrameByNameCB(void* frame, void* data) {
     void** d = (void**)data;
-    if (!GetFrameHierarchyId_4cf(frame)) {
-        const char* nodeName = GetFrameNodeName_4cf(frame);
+    if (!GetFrameHierarchyId(frame)) {
+        const char* nodeName = GetFrameNodeName(frame);
         const char* name = (const char*)d[0];
         if (!_stricmp(name, nodeName)) {
             d[1] = frame;
             return 0;
         }
     }
-    RwFrameForAllChildren_4cf(frame, FindFrameByNameCB_4cf350, data);
+    RwFrameForAllChildren_4cf(frame, FindFrameByNameCB, data);
     return d[1] ? 0 : frame;
 }
 // fills table[id] with every frame that has an id
 // 0x4cf3f0
 void* FillFrameArrayCB_4cf3f0(void* frame, void* table) {
-    int id = GetFrameHierarchyId_4cf(frame);
+    int id = GetFrameHierarchyId(frame);
     if (id > 0)
         ((void**)table)[id] = frame;
     RwFrameForAllChildren_4cf(frame, FillFrameArrayCB_4cf3f0, table);
@@ -1103,17 +1103,17 @@ void CClumpFrameIds_4cf::SetFrameIds(CFrameIdEntry_4cf* t) {
         if (t[i].flags & 1)
             continue;
         void* d[2] = {(void*)t[i].name, 0};
-        RwFrameForAllChildren_4cf(*(void**)(*(char**)((char*)this + 0x1c) + 4), FindFrameByNameCB_4cf350, d);
+        RwFrameForAllChildren_4cf(*(void**)(*(char**)((char*)this + 0x1c) + 4), FindFrameByNameCB, d);
         if (d[1])
-            SetFrameHierarchyId_4cf(d[1], t[i].id);
+            SetFrameHierarchyId(d[1], t[i].id);
     }
 }
 
 // ped hit spheres: 12 bones (bone id, body piece, offset in the bone, radius) at 0x9162f4
 struct CPedHitSphere_4d1 { int bone; int piece; float x, y, z, radius; int pad; };
 extern CPedHitSphere_4d1 gPedHitSpheres_9162f4[12]; // 0x9162f4
-extern float* gTmpMatrixA_bffbf0;                   // 0xbffbf0
-extern float* gTmpMatrixB_bffbf4;                   // 0xbffbf4
+extern float* gTmpMatrixA;                   // 0xbffbf0
+extern float* gTmpMatrixB;                   // 0xbffbf4
 struct CColModel_4d1 {
     CColModel_4d1();                                                    // 0x41a8c0
     void AllocateData(int spheres, int lines, int boxes, int verts, int tris, bool disks); // 0x41a600
@@ -1123,33 +1123,33 @@ struct CColModel_4d1 {
 struct CColSphere_4d1 {
     void Set(float r, const CVector& c); // 0x41aa60
 };
-void* ColModelNew_4d1(size_t n);                          // 0x41a9b0
-void* GetAnimHierarchyFromSkinClump_4d1(void* clump);     // 0x761890
-void* RwMatrixInvert_4d1(float* out, const float* m);     // 0x826890
-int   RpHAnimIDGetIndex_4d1(void* h, int id);              // 0x7f99a0
-char* RpHAnimHierarchyGetMatrixArray_4d1(void* h);         // 0x7f9920
-void  RwMatrixTransform_4d1(float* m, const void* t, int combine); // 0x826dc0
-void  RwV3dTransformPoints_4d1(CVector* out, const CVector* in, int n, const float* m); // 0x8225a0
+void* ColModelNew(size_t n);                          // 0x41a9b0
+void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890
+void* RwMatrixInvert(float* out, const float* m);     // 0x826890
+int   RpHAnimIDGetIndex(void* h, int id);              // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* h);         // 0x7f9920
+void  RwMatrixTransform(float* m, const void* t, int combine); // 0x826dc0
+void  RwV3dTransformPoints(CVector* out, const CVector* in, int n, const float* m); // 0x8225a0
 // the ped's hit col model: one sphere per hit bone, positioned from the skinned pose of the clump
 // 0x4d1040
 void CPedModelInfo::Func_4d1040(int clump) {
-    void* h = GetAnimHierarchyFromSkinClump_4d1((void*)clump);
-    CColModel_4d1* col = (CColModel_4d1*)ColModelNew_4d1(0x30);
+    void* h = GetAnimHierarchyFromSkinClump((void*)clump);
+    CColModel_4d1* col = (CColModel_4d1*)ColModelNew(0x30);
     if (col)
         col->CColModel_4d1::CColModel_4d1();
-    float* inv = gTmpMatrixA_bffbf0;
-    float* m = gTmpMatrixB_bffbf4;
+    float* inv = gTmpMatrixA;
+    float* m = gTmpMatrixB;
     col->AllocateData(0xc, 0, 0, 0, 0, false);
-    RwMatrixInvert_4d1(inv, (float*)(*(char**)(clump + 4) + 0x10));
+    RwMatrixInvert(inv, (float*)(*(char**)(clump + 4) + 0x10));
     char* s = *(char**)(*(char**)(col->b + 0x2c) + 8);
     for (int i = 0; i < 12; i++, s += 0x14) {
         CPedHitSphere_4d1& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
         for (int k = 0; k < 16; k++)
             m[k] = inv[k];
-        int idx = RpHAnimIDGetIndex_4d1(h, e.bone);
-        RwMatrixTransform_4d1(m, RpHAnimHierarchyGetMatrixArray_4d1(h) + idx * 0x40, 1);
-        RwV3dTransformPoints_4d1(&p, &p, 1, m);
+        int idx = RpHAnimIDGetIndex(h, e.bone);
+        RwMatrixTransform(m, RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40, 1);
+        RwV3dTransformPoints(&p, &p, 1, m);
         *(CVector*)s = p;
         *(float*)(s + 0xc) = e.radius;
         s[0x10] = 0x3e;
@@ -1172,27 +1172,27 @@ char* CPedModelInfo::Func_4d11f0(void* clump) {
     }
     char* col = reinterpret_cast<char*>(field_34);
     char* spheres = *reinterpret_cast<char**>(*reinterpret_cast<char**>(col + 0x2c) + 8);
-    void* hierarchy = GetAnimHierarchyFromSkinClump_4d1(clump);
-    float* inverse = gTmpMatrixA_bffbf0;
-    float* combined = gTmpMatrixB_bffbf4;
+    void* hierarchy = GetAnimHierarchyFromSkinClump(clump);
+    float* inverse = gTmpMatrixA;
+    float* combined = gTmpMatrixB;
     char* frame = *reinterpret_cast<char**>(static_cast<char*>(clump) + 4);
-    RwMatrixInvert_4d1(inverse, reinterpret_cast<float*>(frame + 0x10));
+    RwMatrixInvert(inverse, reinterpret_cast<float*>(frame + 0x10));
     for (int i = 0; i < 12; ++i) {
         const CPedHitSphere_4d1& sphere = gPedHitSpheres_9162f4[i];
         CVector point = {sphere.x, sphere.y, sphere.z};
         for (int k = 0; k < 16; ++k)
             combined[k] = inverse[k];
-        int index = RpHAnimIDGetIndex_4d1(hierarchy, sphere.bone);
-        RwMatrixTransform_4d1(combined, RpHAnimHierarchyGetMatrixArray_4d1(hierarchy) + index * 0x40, 1);
-        RwV3dTransformPoints_4d1(&point, &point, 1, combined);
+        int index = RpHAnimIDGetIndex(hierarchy, sphere.bone);
+        RwMatrixTransform(combined, RpHAnimHierarchyGetMatrixArray(hierarchy) + index * 0x40, 1);
+        RwV3dTransformPoints(&point, &point, 1, combined);
         *reinterpret_cast<CVector*>(spheres + i * 0x14) = point;
     }
     CVector centre = {0.0f, 0.0f, 0.0f};
     for (int k = 0; k < 16; ++k)
         combined[k] = inverse[k];
-    int spine = RpHAnimIDGetIndex_4d1(hierarchy, 3);
-    RwMatrixTransform_4d1(combined, RpHAnimHierarchyGetMatrixArray_4d1(hierarchy) + spine * 0x40, 1);
-    RwV3dTransformPoints_4d1(&centre, &centre, 1, combined);
+    int spine = RpHAnimIDGetIndex(hierarchy, 3);
+    RwMatrixTransform(combined, RpHAnimHierarchyGetMatrixArray(hierarchy) + spine * 0x40, 1);
+    RwV3dTransformPoints(&centre, &centre, 1, combined);
     reinterpret_cast<CColSphere_4d1*>(col + 0x18)->Set(1.5f, centre);
     const CVector extent = {1.2f, 1.2f, 1.2f};
     reinterpret_cast<CColModel_4d1*>(col)->SetBox(centre - extent, centre + extent);
@@ -1206,17 +1206,17 @@ int CPedModelInfo::Func_4d13b0(int clump) {
     if (!field_34)
         Func_4d1040(clump);
     char* data = *(char**)((char*)field_34 + 0x2c);
-    void* h = GetAnimHierarchyFromSkinClump_4d1((void*)clump);
+    void* h = GetAnimHierarchyFromSkinClump((void*)clump);
     for (int i = 0; i < 12; i++) {
         CPedHitSphere_4d1& e = gPedHitSpheres_9162f4[i];
         CVector p = {e.x, e.y, e.z};
-        int idx = RpHAnimIDGetIndex_4d1(h, e.bone);
-        RwV3dTransformPoints_4d1(&p, &p, 1, (float*)(RpHAnimHierarchyGetMatrixArray_4d1(h) + idx * 0x40));
+        int idx = RpHAnimIDGetIndex(h, e.bone);
+        RwV3dTransformPoints(&p, &p, 1, (float*)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40));
         *(CVector*)(*(char**)(data + 8) + i * 0x14) = p;
     }
     CVector c = {0.0f, 0.0f, 0.0f};
-    int idx = RpHAnimIDGetIndex_4d1(h, 3);
-    RwV3dTransformPoints_4d1(&c, &c, 1, (float*)(RpHAnimHierarchyGetMatrixArray_4d1(h) + idx * 0x40));
+    int idx = RpHAnimIDGetIndex(h, 3);
+    RwV3dTransformPoints(&c, &c, 1, (float*)(RpHAnimHierarchyGetMatrixArray(h) + idx * 0x40));
     ((CColSphere_4d1*)((char*)field_34 + 0x18))->Set(1.5f, c);
     CVector mx = {(float)(c.x + 1.2000000476837158), (float)(c.y + 1.2000000476837158), (float)(c.z + 1.2000000476837158)};
     CVector mn = {(float)(c.x - 1.2000000476837158), (float)(c.y - 1.2000000476837158), (float)(c.z - 1.2000000476837158)};
@@ -1226,24 +1226,24 @@ int CPedModelInfo::Func_4d13b0(int clump) {
 
 // searches the frame tree for the frame with hierarchy id data[0], stored in data[1]
 // 0x4cf3b0
-void* FindFrameByIdCB_4cf3b0(void* frame, void* data) {
+void* FindFrameByIdCB(void* frame, void* data) {
     void** d = (void**)data;
-    if ((int)d[0] == GetFrameHierarchyId_4cf(frame)) {
+    if ((int)d[0] == GetFrameHierarchyId(frame)) {
         d[1] = frame;
         return 0;
     }
-    RwFrameForAllChildren_4cf(frame, FindFrameByIdCB_4cf3b0, data);
+    RwFrameForAllChildren_4cf(frame, FindFrameByIdCB, data);
     return d[1] ? 0 : frame;
 }
 
 void* RpClumpClone_4cf1(void* c);                     // 0x77e760
-void* CreateRtAnimation_4cf1(void* hanim);            // 0x4e0290
+void* CreateRtAnimation(void* hanim);            // 0x4e0290
 void  RtAnimInterpolatorSetCurrentAnim_4cf1(void* interp, void* anim); // 0x801db0
-void  InitClumpAnimData_4cf1(void* clump);            // 0x4e0da0
+void  InitClumpAnimData(void* clump);            // 0x4e0da0
 struct CAnimBlock_4cf1;
-void* GetAnimationByHash_4cf1(unsigned hash, CAnimBlock_4cf1* b); // 0x4ddb30
-void  BlendAnimation_4cf1(void* clump, void* hier, int flags, float blend); // 0x4de620
-extern char gAnimBlocks_4cf1[][0x20];                 // 0xbd4b90
+void* GetAnimationByHash(unsigned hash, CAnimBlock_4cf1* b); // 0x4ddb30
+void  BlendAnimation_4de620(void* clump, void* hier, int flags, float blend); // 0x4de620
+extern char gAnimBlocks[][0x20];                 // 0xbd4b90
 // a clone of the clump: skinned ones get their own hierarchy and RW animation; animated models
 // (flag 0x100) start their anim
 // 0x4cf190
@@ -1254,18 +1254,18 @@ char* CClumpModelInfo::Vfunc11() {
     ((CUnk_4ce300*)this)->Func_4ceb90();
     char* c = (char*)RpClumpClone_4cf1(*(void**)(self + 0x1c));
     char* a = (char*)GetFirstAtomic_4cef(c);
-    if (a && RpSkinGeometryGetSkin_4cef(*(void**)(a + 0x18)) && !(*(unsigned short*)(self + 0x12) & 0x200)) {
+    if (a && RpSkinGeometryGetSkin(*(void**)(a + 0x18)) && !(*(unsigned short*)(self + 0x12) & 0x200)) {
         int* h = (int*)GetAnimHierarchyFromClump_4cef(c);
         RpClumpForAllAtomics_4cef(c, SetAtomicHierarchyCB_4cef30, h);
-        RtAnimInterpolatorSetCurrentAnim_4cf1((void*)h[8], CreateRtAnimation_4cf1(h));
+        RtAnimInterpolatorSetCurrentAnim_4cf1((void*)h[8], CreateRtAnimation(h));
         *h = 0x3000;
     }
     if (*(unsigned short*)(self + 0x12) & 0x100) {
-        InitClumpAnimData_4cf1(c);
-        void* an = GetAnimationByHash_4cf1(*(unsigned*)(self + 4),
-                                           (CAnimBlock_4cf1*)gAnimBlocks_4cf1[*(int*)(self + 0x20)]);
+        InitClumpAnimData(c);
+        void* an = GetAnimationByHash(*(unsigned*)(self + 4),
+                                           (CAnimBlock_4cf1*)gAnimBlocks[*(int*)(self + 0x20)]);
         if (an)
-            BlendAnimation_4cf1(c, an, 2, 1.0f);
+            BlendAnimation_4de620(c, an, 2, 1.0f);
     }
     ((CUnk_4ce300*)this)->Func_4ceba0();
     return c;
@@ -1275,7 +1275,7 @@ char* CClumpModelInfo::Vfunc11() {
 // 0x4cf300
 void* FindFrameByNameAnyCB_4cf300(void* frame, void* data) {
     void** d = (void**)data;
-    const char* nodeName = GetFrameNodeName_4cf(frame);
+    const char* nodeName = GetFrameNodeName(frame);
     const char* name = (const char*)d[0];
     if (!_stricmp(name, nodeName)) {
         d[1] = frame;
@@ -1287,16 +1287,16 @@ void* FindFrameByNameAnyCB_4cf300(void* frame, void* data) {
 struct CFrameSearch_4cf420 { int id; void* found; };
 // the frame with id under the clump's frame (callback 0x4cf3b0)
 // 0x4cf420
-void* Func_4cf420(void* clump, int id) {
+void* GetFrameById(void* clump, int id) {
     CFrameSearch_4cf420 s;
     s.id = id;
     s.found = 0;
-    RwFrameForAllChildren_4cf(*(void**)((char*)clump + 4), FindFrameByIdCB_4cf3b0, &s);
+    RwFrameForAllChildren_4cf(*(void**)((char*)clump + 4), FindFrameByIdCB, &s);
     return s.found;
 }
 
 // 0x4cf460
-void* GetFrameFromName_4cf460(char* clump, const char* name) {
+void* GetFrameFromName(char* clump, const char* name) {
     void* d[2] = {(void*)name, 0};
     RwFrameForAllChildren_4cf(*(void**)(clump + 4), FindFrameByNameAnyCB_4cf300, d);
     return d[1];
@@ -1309,8 +1309,8 @@ extern float g_916104; // 0x916104
 // 0x899af0 target: ??__Eg_b1280c@@YAXXZ
 float g_b1280c = g_916104 * 10.0; // 0xb1280c
 
-int DestroyModelAtomic_4ce3(void* atomic); // 0x77e5b0
-int DestroyAtomicModelFrame_4ce3(void* frame); // 0x824db0
+int RpAtomicDestroy(void* atomic); // 0x77e5b0
+int RwFrameDestroy(void* frame); // 0x824db0
 
 // 0x4ce3e0
 void CAtomicModelInfo::Vfunc8() {
@@ -1321,11 +1321,11 @@ void CAtomicModelInfo::Vfunc8() {
     int* effects = *(int**)(g_cc60d0_4ceea0 + *(int*)(atomic + 0x18));
     self[0xd] -= effects ? *effects : 0;
     char* frame = *(char**)(atomic + 4);
-    RpAtomicSetFrame_4ce4(atomic, 0);
-    DestroyModelAtomic_4ce3(atomic);
-    DestroyAtomicModelFrame_4ce3(frame);
+    RpAtomicSetFrame_780710(atomic, 0);
+    RpAtomicDestroy(atomic);
+    RwFrameDestroy(frame);
     atomic = 0;
     ((CModelInfo_4ceea0*)this)->Func_4ceb80();
     if (Vfunc14() != -1)
-        RemoveAnimBlockRef_4ceea0(Vfunc14());
+        RemoveAnimBlockRef(Vfunc14());
 }

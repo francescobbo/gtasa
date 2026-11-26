@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
 
 // 0x6530d0
 CTaskSimpleSitDown::CTaskSimpleSitDown(char a0) { field_8 = a0; field_9 = 0; field_c = 0; }
@@ -14,7 +14,7 @@ int CTaskSimpleSitDown::GetTaskType() { return 220; }
 // 0x653110
 CTaskSimpleSitDown::~CTaskSimpleSitDown() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
     }
 }
 
@@ -23,14 +23,14 @@ bool CTaskSimpleSitDown::Vfunc6(void* ped, int prio, void* e) {
     if (prio == 2) {
         if (field_c) {
             ((CUnk_4d8050*)field_c)->field_1c = -1000.0f;
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;
     }
     if (prio == 1) {
         if (field_c) {
-            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
             field_c = 0;
         }
         return true;

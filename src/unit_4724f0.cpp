@@ -13,12 +13,12 @@ struct CScriptsForBrains_472 {
 };
 extern CScriptsForBrains_472 gBrains_b08648; // 0xb08648
 extern char gBrainData_b08648[][0x14];       // 0xb08648
-extern char gStreamedScriptLoaded_9dc9e8[][0x14]; // 0x9dc9e8: streaming info of the script models
-extern char gPlayers_c100d0[2][0x190];       // 0xc100d0
-extern unsigned char gPlayerIndex_c100bc;    // 0xc100bc
-extern char gWaitingForBrain_abf020[0x96][8]; // 0xabf020: entity, short brain index
-CVec_472* FindPlayerCoors_472(int player);   // 0x560f20
-void RequestModel_472(int id, int flags);    // 0x408b00
+extern char gStreamedScriptLoaded[][0x14]; // 0x9dc9e8: streaming info of the script models
+extern char gPlayers[2][0x190];       // 0xc100d0
+extern unsigned char gPlayerIndex;    // 0xc100bc
+extern char gWaitingEntities[0x96][8]; // 0xabf020: entity, short brain index
+CVec_472* FindPlayerCoors_560f20(int player);   // 0x560f20
+void RequestModel(int id, int flags);    // 0x408b00
 
 // starts the brain script of an entity once its streamed script is in (else requests it); flag
 // 0x100000 -> 0x200000 at +0x140 for type-1 brains
@@ -26,12 +26,12 @@ static void StartBrain_472(char type, char* e, unsigned char brain) {
     if (type == 1)
         *(unsigned*)(e + 0x140) = (*(unsigned*)(e + 0x140) & 0xffefffff) | 0x200000;
     int script = *(short*)gBrainData_b08648[brain];
-    if (gStreamedScriptLoaded_9dc9e8[script][0] == 1)
+    if (gStreamedScriptLoaded[script][0] == 1)
         gBrains_b08648.StartNewStreamedScriptBrain(brain, e, false);
     else
-        RequestModel_472(script + 0x6676, 4);
+        RequestModel(script + 0x6676, 4);
 }
-void AddToWaitingForBrain_472(char* e, short brain); // 0x46fbc0
+void AddToWaitingForBrain(char* e, short brain); // 0x46fbc0
 // starts (or, when its script is not loaded yet, requests and queues) brain `brain` for the entity; with
 // check, only active brains and entities without a running / pending brain (peds +0x474 bits 23-24,
 // objects +0x140 bits 20-21)
@@ -61,16 +61,16 @@ void CScriptsForBrains_472::StartBrain(unsigned char brain, char* e, char type, 
         else {
             *(short*)(e + 0x168) = brain;
             *(unsigned*)(e + 0x140) = (*(unsigned*)(e + 0x140) & 0xffdfffff) | 0x100000;
-            AddToWaitingForBrain_472(e, brain);
+            AddToWaitingForBrain(e, brain);
         }
     }
     int script = *(short*)gBrainData_b08648[brain];
-    if (gStreamedScriptLoaded_9dc9e8[script][0] != 1) {
-        RequestModel_472(script + 0x6676, 4);
+    if (gStreamedScriptLoaded[script][0] != 1) {
+        RequestModel(script + 0x6676, 4);
         if ((type == 0 || (type > 2 && type < 5)) && check) {
             *(unsigned*)(e + 0x474) |= 0x1000000;
             *(short*)(e + 0x794) = brain;
-            AddToWaitingForBrain_472(e, brain);
+            AddToWaitingForBrain(e, brain);
         }
         return;
     }
@@ -80,15 +80,15 @@ void CScriptsForBrains_472::StartBrain(unsigned char brain, char* e, char type, 
 // entities waiting for their script brain (peds: brain +0x794; objects: brain +0x168, mode in bits
 // 20-21 of +0x140: 1 = when the player is in range, 2 = always)
 // 0x472670
-void ProcessWaitingForScriptBrain_472670() {
-    if (!*(int*)gPlayers_c100d0[gPlayerIndex_c100bc])
+void ProcessWaitingForScriptBrain() {
+    if (!*(int*)gPlayers[gPlayerIndex])
         return;
-    CVec_472 player = *FindPlayerCoors_472(gPlayerIndex_c100bc);
+    CVec_472 player = *FindPlayerCoors_560f20(gPlayerIndex);
     for (int i = 0; i < 0x96; i++) {
-        char* e = *(char**)gWaitingForBrain_abf020[i];
+        char* e = *(char**)gWaitingEntities[i];
         if (!e)
             continue;
-        char type = gBrainData_b08648[*(short*)(gWaitingForBrain_abf020[i] + 4)][2];
+        char type = gBrainData_b08648[*(short*)(gWaitingEntities[i] + 4)][2];
         switch (type) {
         case 0:
         case 3:
@@ -111,26 +111,26 @@ void ProcessWaitingForScriptBrain_472670() {
 
 
 
-int  GetPedTypeBit_472(int pedType);                           // 0x6251d0
-void SetPedRelationship_472(int how, int pedType, int otherBit); // 0x625890
-void Func_5bc1d0_d18(int ped, char keepFatMuscle); // 0x5bc1d0 rebuilds the player clump from its clothes
-void Func_462c70_d18();                           // 0x462c70
-int  Func_586840_d18(const char* name, int type); // 0x586840 navigation zone index by name (type 2), -1
-extern char gNavigZones_d18[][0x20];              // 0xc309a0: zone info index (u16) at +0x1c
-extern char gZoneInfo_d18[][0x11];                // 0xc2eff8
+int  GetPedTypeBit(int pedType);                           // 0x6251d0
+void SetPedRelationship(int how, int pedType, int otherBit); // 0x625890
+void Func_5bc1d0(int ped, char keepFatMuscle); // 0x5bc1d0 rebuilds the player clump from its clothes
+void Func_462c70();                           // 0x462c70
+int  Func_586840(const char* name, int type); // 0x586840 navigation zone index by name (type 2), -1
+extern char gNavZones[][0x20];              // 0xc309a0: zone info index (u16) at +0x1c
+extern char gZoneInfos[][0x11];                // 0xc2eff8
 struct CPedPool_d18 { char* AtHandle(int h); };     // 0x4049e0
-extern CPedPool_d18* gPedPool_d18;                  // 0xc018a8
+extern CPedPool_d18* gPedPool;                  // 0xc018a8
 struct CObjectPool_d18 { char* AtHandle(int h); };  // 0x46a0d0
-extern CObjectPool_d18* gObjectPool_d18;            // 0xc018b4
+extern CObjectPool_d18* gObjectPool;            // 0xc018b4
 struct CPedIntelligence_d18 { bool Func_61d150(int type); }; // 0x61d150
-int  Func_59f940_d18(int handle);                   // 0x59f940 blip index of a handle, -1 when stale
-int  GetScriptThingIndex_d18(int handle, unsigned char type); // 0x488d00
+int  Func_59f940(int handle);                   // 0x59f940 blip index of a handle, -1 when stale
+int  GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 struct CDecisionMakers_d18 {
     void Func_6209c0(int index, int a);                                  // 0x6209c0
     void Func_620a10(int index, int a, int b, float* chances, int* tasks); // 0x620a10
 };
-CDecisionMakers_d18* GetDecisionMakers_d18();       // 0x46d320
-void* TaskNew_d18(unsigned size);                   // 0x639c00
+CDecisionMakers_d18* GetDecisionMakers();       // 0x46d320
+void* TaskNew(unsigned size);                   // 0x639c00
 struct CTaskComplexDie_d18 { void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); }; // 0x652310 ctor
 struct CTask656_d18 {
     void* Func_656d50(int a);  // 0x656d50 ctor (task type 0x640)
@@ -158,7 +158,7 @@ struct CVector_lb8 {
     float Magnitude(); // 0x408600
 };
 void Func_43cde0_lb8(char* ped);              // 0x43cde0
-void Func_43d3e0_lb8(int a);                  // 0x43d3e0
+void Func_43d3e0(int a);                  // 0x43d3e0
 bool Func_43d630_lb8(const char* name, char* ped); // 0x43d630
 struct CUnk_c019a8b_lb8 {
     bool Func_567c00(int a0, int a1, int a2); // 0x567c00 (always false)
@@ -169,7 +169,7 @@ extern CVehPoolH_lb8* gVehPoolH_lb8;          // 0xc018ac
 void Func_4a1850_lb8(const char* name);       // 0x4a1850
 void Func_4a1b80_lb8(const char* name);       // 0x4a1b80
 extern int g_b12038_lb8;                      // 0xb12038
-extern int g_b11b60_lb8[];                    // 0xb11b60
+extern int g_b11b60[];                    // 0xb11b60
 int  Func_4a0cd0_lb8(int a);                  // 0x4a0cd0
 struct CTask6c16e0_lb8 { void Func_6c16e0(char* ped, char flag); }; // 0x6c16e0
 struct CPedIntel_lb8 { CTask6c16e0_lb8* Func_61d390(char a); }; // 0x61d390
@@ -233,7 +233,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         return 0;
     case 0x70b: { // ped (handle): its 0x61d390(0) task gets 0x6c16e0(ped, param 1 != 0)
         CollectParameters(2);
-        char* ped = gPedPool_d18->AtHandle(gScriptParams[0]);
+        char* ped = gPedPool->AtHandle(gScriptParams[0]);
         char f = gScriptParams[1] != 0;
         if (((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0))
             ((CPedIntel_lb8*)*(char**)(ped + 0x47c))->Func_61d390(0)->Func_6c16e0(ped, f);
@@ -241,14 +241,14 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
     }
     case 0x717: // 0x43cde0 (ped handle)
         CollectParameters(1);
-        Func_43cde0_lb8(gPedPool_d18->AtHandle(gScriptParams[0]));
+        Func_43cde0_lb8(gPedPool->AtHandle(gScriptParams[0]));
         return 0;
     case 0x719: // 0x43d3e0 (0)
-        Func_43d3e0_lb8(0);
+        Func_43d3e0(0);
         return 0;
     case 0x71a: { // condition: 0x43d630 (label, ped handle)
         CollectParameters(1);
-        char* ped = gPedPool_d18->AtHandle(gScriptParams[0]);
+        char* ped = gPedPool->AtHandle(gScriptParams[0]);
         char s[8];
         ReadTextLabel(s, 8);
         UpdateCompareFlag(Func_43d630_lb8(s, ped));
@@ -285,7 +285,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         return 0;
     case 0x760: // 0xb11b60[param]
         CollectParameters(1);
-        gScriptParams[0] = g_b11b60_lb8[gScriptParams[0]];
+        gScriptParams[0] = g_b11b60[gScriptParams[0]];
         StoreParameters(1);
         return 0;
     case 0x761: // 0x4a0cd0 (param) -> value
@@ -296,31 +296,31 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
     case 0x749: // as 0x708
     case 0x708: { // (decision maker, a): 0x6209c0
         CollectParameters(2);
-        int i = GetScriptThingIndex_d18(gScriptParams[0], 7);
+        int i = GetScriptThingIndex(gScriptParams[0], 7);
         if (i <= 0x13)
-            GetDecisionMakers_d18()->Func_6209c0(i, gScriptParams[1]);
+            GetDecisionMakers()->Func_6209c0(i, gScriptParams[1]);
         return 0;
     }
     case 0x709: { // add decision maker event response (decision maker, event, task, 4 chances, 2 flags)
         CollectParameters(9);
-        int i = GetScriptThingIndex_d18(gScriptParams[0], 7);
+        int i = GetScriptThingIndex(gScriptParams[0], 7);
         float* f = (float*)gScriptParams;
         float chances[4] = {f[6], f[5], f[3], f[4]}; // the original's stack order
         int tasks[2] = {gScriptParams[8], gScriptParams[7]};
         if (i <= 0x13)
-            GetDecisionMakers_d18()->Func_620a10(i, gScriptParams[1], gScriptParams[2], chances, tasks);
+            GetDecisionMakers()->Func_620a10(i, gScriptParams[1], gScriptParams[2], chances, tasks);
         return 0;
     }
     case 0x729: { // (ped, on): on gives task 0x640, off ends a running one (0x656ee0)
         CollectParameters(2);
         int h = gScriptParams[0];
         if (gScriptParams[1] > 0) {
-            void* t = TaskNew_d18(0x20);
+            void* t = TaskNew(0x20);
             if (t)
                 t = ((CTask656_d18*)t)->Func_656d50(-1);
             Func_46ad60(h, t, command);
         } else {
-            char* ped = gPedPool_d18->AtHandle(h);
+            char* ped = gPedPool->AtHandle(h);
             CTask* t = ((CTaskMgr_d18*)(*(char**)(ped + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);
             if (t && t->GetTaskType() == 0x640)
                 ((CTask656_d18*)t)->Func_656ee0(ped);
@@ -329,11 +329,11 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
     }
     case 0x74f: // (ped, type): intelligence 0x61d150
         CollectParameters(2);
-        UpdateCompareFlag((*(CPedIntelligence_d18**)(gPedPool_d18->AtHandle(gScriptParams[0]) + 0x47c))->Func_61d150(gScriptParams[1]));
+        UpdateCompareFlag((*(CPedIntelligence_d18**)(gPedPool->AtHandle(gScriptParams[0]) + 0x47c))->Func_61d150(gScriptParams[1]));
         return 0;
     case 0x750: { // (object flag 0x80 at +0x1c) (object, on)
         CollectParameters(2);
-        char* o = gObjectPool_d18->AtHandle(gScriptParams[0]);
+        char* o = gObjectPool->AtHandle(gScriptParams[0]);
         if (gScriptParams[1])
             *(unsigned*)(o + 0x1c) |= 0x80;
         else
@@ -342,11 +342,11 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
     }
     case 0x75c: // does blip exist (handle)
         CollectParameters(1);
-        UpdateCompareFlag(Func_59f940_d18(gScriptParams[0]) != -1);
+        UpdateCompareFlag(Func_59f940(gScriptParams[0]) != -1);
         return 0;
     case 0x762: { // task die (ped)
         CollectParameters(1);
-        void* t = TaskNew_d18(0x28);
+        void* t = TaskNew(0x28);
         if (t)
             t = ((CTaskComplexDie_d18*)t)->Func_652310(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
         Func_46ad60(gScriptParams[0], t, command);
@@ -354,17 +354,17 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
     }
     case 0x70d: // rebuild player (player): clump from its clothes description
         CollectParameters(1);
-        Func_5bc1d0_d18(*(int*)gPlayers_c100d0[gScriptParams[0]], 0);
-        Func_462c70_d18();
+        Func_5bc1d0(*(int*)gPlayers[gScriptParams[0]], 0);
+        Func_462c70();
         return 0;
     case 0x767: case 0x76a: { // zone info of a navigation zone (name, value): 0x767 flags +0xf low 5 bits, 0x76a byte +0xa
         char name[8];
         ReadTextLabel(name, 8);
         CollectParameters(1);
-        short z = (short)Func_586840_d18(name, 2);
+        short z = (short)Func_586840(name, 2);
         if (z < 0)
             return 0;
-        char* info = gZoneInfo_d18[*(unsigned short*)(gNavigZones_d18[z] + 0x1c)];
+        char* info = gZoneInfos[*(unsigned short*)(gNavZones[z] + 0x1c)];
         if (command == 0x767)
             info[0xf] ^= (info[0xf] ^ (char)gScriptParams[0]) & 0x1f;
         else
@@ -373,7 +373,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
     }
     case 0x746: // set relationship (how, of ped type, to ped type)
         CollectParameters(3);
-        SetPedRelationship_472(gScriptParams[0], gScriptParams[1], GetPedTypeBit_472(gScriptParams[2]));
+        SetPedRelationship(gScriptParams[0], gScriptParams[1], GetPedTypeBit(gScriptParams[2]));
         return 0;
     }
     unsigned label = kCases_472860[command - 1800];

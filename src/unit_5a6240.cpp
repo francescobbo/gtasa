@@ -39,7 +39,7 @@ struct CRec_5a6560 {
     char pad_1b;
 };
 extern CRec_5a6560 gRecs_c3a570[0x80]; // 0xc3a570
-extern unsigned short gNumRecs_c384f4; // 0xc384f4
+extern unsigned short gNumRecs; // 0xc384f4
 struct CUnk_5a6560 {
     bool Func_5a6560(int a0, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7);
     CList_4b0300 m_list; // +0x0
@@ -48,8 +48,8 @@ struct CUnk_5a6560 {
 // a1..a4 are unused
 // 0x5a6560
 bool CUnk_5a6560::Func_5a6560(int a0, int a1, int a2, int a3, int a4, unsigned char a5, unsigned char a6, unsigned char a7) {
-    if (gNumRecs_c384f4 < 0x80) {
-        CRec_5a6560* r = &gRecs_c3a570[gNumRecs_c384f4++];
+    if (gNumRecs < 0x80) {
+        CRec_5a6560* r = &gRecs_c3a570[gNumRecs++];
         r->field_8 = a0;
         r->field_18 = a5;
         r->field_19 = a6;

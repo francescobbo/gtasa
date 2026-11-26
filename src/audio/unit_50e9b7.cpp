@@ -10,7 +10,7 @@ public:
 struct CUnk_93c998_50e { // placeholder: audio engine global 0x93c998
     char Func_512dd0(); // 0x512dd0
 };
-extern CUnk_93c998_50e g_93c998_50e; // 0x93c998
+extern CUnk_93c998_50e gAudio; // 0x93c998
 struct CUnk_bd6f60_50e { // placeholder: sound bank loader global 0xbd6f60
     void Func_4e2cb0(int bank, int slot); // 0x4e2cb0
 };
@@ -33,7 +33,7 @@ public:
 void CUnk_50e9b7::Func_50e9c0() {
     field_7f = 3;
     field_80 = 4;
-    if (!g_93c998_50e.Func_512dd0())
+    if (!gAudio.Func_512dd0())
         g_bd6f60_50e.Func_4e2cb0(0x8f, 5);
 }
 
@@ -55,18 +55,18 @@ void CUnk_50e9b7::Func_50ea50() {
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Placeable.h"
-extern unsigned gTimeMs_50f;       // 0xc0fd74
-extern char* gFrontendVolumes_50f; // 0xc5d0fc
+extern unsigned gTimeMs;       // 0xc0fd74
+extern char* gFrontendVolumes; // 0xc5d0fc
 extern float g_93c614[2];          // 0x93c614 (the alternating speed of event 0x95)
-void Func_4e26d0_50f(CVector* out, CEntity* e); // 0x4e26d0 (camera to entity)
-float Func_4e2220_50f(float dist);             // 0x4e2220 (distance attenuation, dB)
-float RandomFloat_50f(float lo, float hi);     // 0x4e4280
-bool RandomBool_50f(float chance);             // 0x4e42c0
+void Func_4e26d0(CVector* out, CEntity* e); // 0x4e26d0 (camera to entity)
+float Func_4e2220(float dist);             // 0x4e2220 (distance attenuation, dB)
+float RandomFloat_4e4280(float lo, float hi);     // 0x4e4280
+bool RandomBool(float chance);             // 0x4e42c0
 
 // the sound bank 0x8f in slot 5 (requested unless the engine is busy, 0x512dd0); false: not yet
 #define BANK_OR_LOAD_50F()                                                                       \
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5)) {                                     \
-        if (!g_93c998_50e.Func_512dd0())                                                         \
+        if (!gAudio.Func_512dd0())                                                         \
             gAudioHardware_bd6f60.LoadSoundBank(0x8f, 5);                                        \
         return;                                                                                  \
     }
@@ -76,12 +76,12 @@ bool RandomBool_50f(float chance);             // 0x4e42c0
 // 0x50ea70
 void CAEWeaponAudioEntity::Func_50ea70(int a, int ev) {
     CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
-    float vol = (float)gFrontendVolumes_50f[ev];
+    float vol = (float)gFrontendVolumes[ev];
     float lx = -1.0f, ly = 0.0f, lz = 0.0f;
     float rx = 1.0f, ry = 0.0f, rz = 0.0f;
     BANK_OR_LOAD_50F();
     float s1, s2;
-    if (RandomBool_50f(0.5f)) {
+    if (RandomBool(0.5f)) {
         s1 = 1.189210057258606f;
         s2 = 1.0f;
     } else {
@@ -107,14 +107,14 @@ void CAEWeaponAudioEntity::Func_50f280(CEntity* e, short sfx1, short sfx2, short
     float lx = -1.0f, ly = 0.0f, lz = 0.0f;
     float rx = 1.0f, ry = 0.0f, rz = 0.0f;
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5)) {
-        if (!g_93c998_50e.Func_512dd0())
+        if (!gAudio.Func_512dd0())
             gAudioHardware_bd6f60.LoadSoundBank(0x8f, 5);
         return;
     }
-    if (gTimeMs_50f < (unsigned)field_84[5] + 0x19)
+    if (gTimeMs < (unsigned)field_84[5] + 0x19)
         return;
-    field_84[5] = gTimeMs_50f;
-    vol = (float)gFrontendVolumes_50f[ev] + vol;
+    field_84[5] = gTimeMs;
+    vol = (float)gFrontendVolumes[ev] + vol;
     if (ev == 0x95) {
         field_7e = (char)((field_7e + 1) % 2);
         k = 1.6f;
@@ -145,18 +145,18 @@ void CAEWeaponAudioEntity::Func_50f280(CEntity* e, short sfx1, short sfx2, short
     float near, far;
     CVector d3;
     if (ev != 0x95 && ev != 0x98) {
-        Func_4e26d0_50f(&d3, e);
+        Func_4e26d0(&d3, e);
         float d = (float)(sqrtf(d3.x * d3.x + d3.y * d3.y + d3.z * d3.z) / (1.25 * k));
         float lo = (float)(5.0 / k), hi = (float)(12.0 / k);
         if (d <= lo) {
             double base = vol - 3.0;
-            near = (float)(Func_4e2220_50f(d) + base);
+            near = (float)(Func_4e2220(d) + base);
             far = (float)base;
             goto have;
         }
         if (d < hi) {
             float t = (hi - d) / (hi - lo);
-            float att = Func_4e2220_50f(d);
+            float att = Func_4e2220(d);
             near = (float)(log10((float)(t * 0.707099974155426)) * 20.0 + vol + att);
             far = (float)(log10((float)((1.0f - t) * 0.292900025844574 + 0.707099974155426)) * 20.0 + vol);
             goto have;
@@ -165,7 +165,7 @@ void CAEWeaponAudioEntity::Func_50f280(CEntity* e, short sfx1, short sfx2, short
     near = -100.0f;
     far = vol;
 have:
-    float sp = (float)((RandomFloat_50f(-0.02f, 0.02f) + 1.0) * speed);
+    float sp = (float)((RandomFloat_4e4280(-0.02f, 0.02f) + 1.0) * speed);
     if (sfx3 != -1) {
         s.Initialise(5, sfx3, this, lx, ly, lz, near, (float)(k * 1.25), sp, 1.0f, 0, 0x1005, 0.0f, 0);
         if (tag6)
@@ -196,14 +196,14 @@ have:
     }
     if (sfx5 != -1 && ev != 0x95 && ev != 0x98) {
         float s1, s2 = speed2;
-        if (!RandomBool_50f(0.5f)) {
+        if (!RandomBool(0.5f)) {
             s1 = speed2;
             s2 = (float)(speed2 * 1.189210057258606);
         } else
             s1 = (float)(1.189210057258606 * speed2);
-        Func_4e26d0_50f(&d3, e);
+        Func_4e26d0(&d3, e);
         double range = k * 3.5;
-        float ev2 = (float)(vol - 20.0 + Func_4e2220_50f((float)(d3.Magnitude() / range)));
+        float ev2 = (float)(vol - 20.0 + Func_4e2220((float)(d3.Magnitude() / range)));
         float v5 = 0.0f <= ev2 ? 0.0f : ev2;
         s.Initialise(5, sfx5, this, lx, ly, lz, v5, (float)range, s1, 1.0f, 0, 0x1405, 0.0f, 0);
         s.field_c = ev == 0x96 ? 7 : 1;
@@ -220,7 +220,7 @@ have:
 void CAEWeaponAudioEntity::Func_50fa40(CEntity* e, short sfx1, short sfx2, int ev, float vol, float speed) {
     CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
     BANK_OR_LOAD_50F();
-    vol = (float)gFrontendVolumes_50f[ev] + vol;
+    vol = (float)gFrontendVolumes[ev] + vol;
     if (sfx1 != -1) {
         CVector* p = EPOS_50F(e);
         s.Initialise(5, sfx1, this, p->x, p->y, p->z, (float)(vol - 6.0), 0.66f, speed, 1.0f, false, 0x84, 0.02f, 0);
@@ -246,7 +246,7 @@ void CAEWeaponAudioEntity::Func_50fa40(CEntity* e, short sfx1, short sfx2, int e
 void CAEWeaponAudioEntity::Func_50fc10(CEntity* e, short sfx, int ev, float vol, float speed, int a5) {
     CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
     BANK_OR_LOAD_50F();
-    vol = (float)gFrontendVolumes_50f[ev] + vol;
+    vol = (float)gFrontendVolumes[ev] + vol;
     CVector* p = EPOS_50F(e);
     s.Initialise(5, sfx, this, p->x, p->y, p->z, vol, 1.0f, speed, 1.0f, false, 0xa4, 0.0f, 0);
     s.Func_4fb6d0(e);
@@ -259,7 +259,7 @@ void CAEWeaponAudioEntity::Func_50fc10(CEntity* e, short sfx, int ev, float vol,
 void CAEWeaponAudioEntity::Func_50fcf0(CEntity* e, int ev, float vol) {
     CAESound_4fb& s = *(CAESound_4fb*)((char*)this + 8);
     BANK_OR_LOAD_50F();
-    vol = (float)gFrontendVolumes_50f[ev] + vol;
+    vol = (float)gFrontendVolumes[ev] + vol;
     CVector* p = EPOS_50F(e);
     s.Initialise(5, 0x2d, this, p->x, p->y, p->z, vol, 0.66f, 1.0f, 1.0f, false, 0x90, 0.0f, 0);
     s.Func_4fb6d0(e);
@@ -281,7 +281,7 @@ void CAEWeaponAudioEntity::Func_50fdd0(CEntity* e, int ev) {
         if (!d[0x7c]) {
             CAESound_4fb& s = *(CAESound_4fb*)(d + 8);
             BANK_OR_LOAD_50F();
-            float vol = (float)gFrontendVolumes_50f[0x97];
+            float vol = (float)gFrontendVolumes[0x97];
             CVector* p = EPOS_50F(e);
             s.Initialise(5, 0xe, this, p->x, p->y, p->z, vol, 0.66f, 1.0f, 0.0f, false, 0x84, 0.0f, 0);
             s.Func_4fb6d0(e);
@@ -291,7 +291,7 @@ void CAEWeaponAudioEntity::Func_50fdd0(CEntity* e, int ev) {
         }
         d[0x7f] = 0;
     }
-    field_84[3] = gTimeMs_50f;
+    field_84[3] = gTimeMs;
 }
 #undef EPOS_50F
 #undef BANK_OR_LOAD_50F

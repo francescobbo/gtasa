@@ -2,7 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
-extern int g_c0fd74; // 0xc0fd74
+extern int gTimeMs; // 0xc0fd74
 #include "tasks/TaskPlaceholders.h"
 #include "Placeable.h"
 #include <stdlib.h>
@@ -18,8 +18,8 @@ struct CIKChains_653 {
     void Func_636750(int name, void* ped, int entity, int time, int bone, CVector* pos, bool a7, float speed,
                      int blend, int prio, char force); // 0x636750 a look-at
 };
-extern CIKChains_653 g_ca21e0_653; // 0xca21e0
-void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
+extern CIKChains_653 gIkMgr; // 0xca21e0
+void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
 struct CTaskSimpleSitIdleRaw_653 {
     char* Ctor_653210(int time, bool flag);           // 0x653210
     bool Vfunc6_653290(void* ped, int prio, void* e); // 0x653290
@@ -57,7 +57,7 @@ public:
 int CTaskSimpleSitIdle::GetTaskType() { return 221; }
 
 // 0x653270
-void CUnk_653210::Func_653270(int a0) { field_c = a0; field_14 = g_c0fd74; field_18 = a0; field_1c = 1; }
+void CUnk_653210::Func_653270(int a0) { field_c = a0; field_14 = gTimeMs; field_18 = a0; field_1c = 1; }
 
 // urgent: the anim blended out fast (-1000) and dropped, the look-at ended within 750 ms, true;
 // else the timer made endless and restarted, false
@@ -68,16 +68,16 @@ bool CTaskSimpleSitIdleRaw_653::Vfunc6_653290(void* ped, int prio, void* e) {
         CUnk_4d8050* anim = *(CUnk_4d8050**)(b + 0x10);
         if (anim) {
             anim->field_1c = -1000.0f;
-            (*(CUnk_4d8050**)(b + 0x10))->Func_4d8e10((int)Func_4db9e0, 0);
+            (*(CUnk_4d8050**)(b + 0x10))->Func_4d8e10((int)AssocDeleteCB, 0);
             *(int*)(b + 0x10) = 0;
         }
-        if (g_ca21e0_653.Func_635f30(ped))
-            g_ca21e0_653.Func_636020(ped, 0x2ee);
+        if (gIkMgr.Func_635f30(ped))
+            gIkMgr.Func_636020(ped, 0x2ee);
         return true;
     }
     *(int*)(b + 0xc) = -1;
     *(int*)(b + 0x18) = -1;
-    *(int*)(b + 0x14) = g_c0fd74;
+    *(int*)(b + 0x14) = gTimeMs;
     b[0x1c] = 1;
     return false;
 }
@@ -97,7 +97,7 @@ void* CTaskSimpleSitIdleRaw_653::DeletingDtor_65a750(unsigned flags) {
 // the anim started on the first call; now and then (5%) a look-at, 3..8 s: the scanned closest ped
 // (intelligence +0x124) when in front and 25% luck, else a spot 1..5 ahead and up to 4 aside; done
 // when the timer runs out (the look-at ended)
-int Func_407320_65a(int lo, int hi); // 0x407320 random int in [lo, hi)
+int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 struct CPlaceableFwd_65a { CVector* Func_41dbf0(CVector* out); }; // 0x41dbf0 the forward vector
 struct CPedScan_65a { int Func_61c160(); };                        // 0x61c160 the closest ped
 struct CTaskSimpleSitIdleStart_65a { void Func_653310(void* ped); }; // 0x653310
@@ -107,7 +107,7 @@ bool CTaskSimpleSitIdleRaw_653::Vfunc7_65a780(void* p) {
     CPed* ped = (CPed*)p;
     if (!*(int*)(b + 0x10))
         ((CTaskSimpleSitIdleStart_65a*)b)->Func_653310(ped);
-    if (!g_ca21e0_653.Func_635f30(ped)) {
+    if (!gIkMgr.Func_635f30(ped)) {
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         if ((int)(r * 100.0) < 5) {
             CEntity* other = (CEntity*)((CPedScan_65a*)(*(char**)((char*)ped + 0x47c) + 0x124))->Func_61c160();
@@ -124,8 +124,8 @@ bool CTaskSimpleSitIdleRaw_653::Vfunc7_65a780(void* p) {
                 CVector fo;
                 CVector* f = ((CPlaceableFwd_65a*)ped)->Func_41dbf0(&fo);
                 float dot = f->y * d.y + f->x * d.x + f->z * d.z;
-                if (dot > 0.2 && Func_407320_65a(0, 100) < 0x19) {
-                    g_ca21e0_653.Func_636750((int)"TaskSitIdle", ped, (int)other, (int)time, 5, 0, 0, 0.25f, 0x2ee, 3, 0);
+                if (dot > 0.2 && RandomRange(0, 100) < 0x19) {
+                    gIkMgr.Func_636750((int)"TaskSitIdle", ped, (int)other, (int)time, 5, 0, 0, 0.25f, 0x2ee, 3, 0);
                     done = true;
                 }
             }
@@ -143,18 +143,18 @@ bool CTaskSimpleSitIdleRaw_653::Vfunc7_65a780(void* p) {
                 at.x = rt.x * s + at.x;
                 at.y = rt.y * s + at.y;
                 at.z = s * rt.z + at.z;
-                g_ca21e0_653.Func_636750((int)"TaskSitIdle", ped, 0, (int)time, -1, &at, 0, 0.25f, 0x2ee, 3, 0);
+                gIkMgr.Func_636750((int)"TaskSitIdle", ped, 0, (int)time, -1, &at, 0, 0.25f, 0x2ee, 3, 0);
             }
         }
     }
     if (b[0x1c]) {
         if (b[0x1d]) {
-            *(int*)(b + 0x14) = g_c0fd74;
+            *(int*)(b + 0x14) = gTimeMs;
             b[0x1d] = 0;
         }
-        if ((unsigned)(*(int*)(b + 0x18) + *(int*)(b + 0x14)) <= (unsigned)g_c0fd74) {
-            if (g_ca21e0_653.Func_635f30(ped))
-                g_ca21e0_653.Func_636020(ped, 0x2ee);
+        if ((unsigned)(*(int*)(b + 0x18) + *(int*)(b + 0x14)) <= (unsigned)gTimeMs) {
+            if (gIkMgr.Func_635f30(ped))
+                gIkMgr.Func_636020(ped, 0x2ee);
             return true;
         }
     }

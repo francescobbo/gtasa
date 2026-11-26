@@ -3,7 +3,7 @@
 
 // melee skill (anim style) index from WEAPON.DAT names; unknown names are unarmed (4)
 // 0x63d510
-int GetMeleeSkill_63d510(const char* s) {
+int GetMeleeSkill(const char* s) {
     if (!strcmp(s, "UNARMED")) return 4;
     if (!strcmp(s, "BBALLBAT")) return 8;
     if (!strcmp(s, "KNIFE")) return 9;

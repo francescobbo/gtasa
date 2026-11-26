@@ -15,17 +15,17 @@ CAEStaticChannel::CAEStaticChannel(IDirectSound8* ds, short index, bool hw3d, in
 #define SC_B(o) (*(unsigned char*)((char*)this + (o)))
 #define SC_W(o) (*(unsigned short*)((char*)this + (o)))
 #define SC_I(o) (*(unsigned*)((char*)this + (o)))
-extern int gNumBuffers_bd6f58;          // 0xbd6f58 (DirectSound buffers alive)
-extern unsigned gTimeInMs_4fc;           // 0xc0fd74
-extern GUID gDs3dAlgorithm_8a29ec;      // 0x8a29ec
-extern GUID gIID_IDirectSound3DBuffer_8a27ac; // 0x8a27ac
+extern int gNumBuffers;          // 0xbd6f58 (DirectSound buffers alive)
+extern unsigned gTimeMs;           // 0xc0fd74
+extern GUID g_8a29ec;      // 0x8a29ec
+extern GUID gIID_DSoundBuffer8; // 0x8a27ac
 struct CAEFader_4fc { bool Func_4fa620(void* buffer, float volume, int step, int a3); }; // 0x4fa620
-extern CAEFader_4fc gFader_4fc;          // 0xbd7f78
+extern CAEFader_4fc gVolumeFader;          // 0xbd7f78
 
 // 0x4fcb40
 CAEStaticChannel::~CAEStaticChannel() {
     if (m_pBuffer)
-        --gNumBuffers_bd6f58;
+        --gNumBuffers;
     if (m_pBuffer)
         m_pBuffer->Release();
     m_pBuffer = 0;
@@ -51,7 +51,7 @@ bool CAEStaticChannel::Func_4fcc40(void* data, unsigned size, short a3, short a4
     if (!data || !rate)
         return false;
     if (m_pBuffer)
-        gNumBuffers_bd6f58--;
+        gNumBuffers--;
     if (m_pBuffer)
         m_pBuffer->Release();
     m_pBuffer = 0;
@@ -94,7 +94,7 @@ bool CAEStaticChannel::Func_4fcc40(void* data, unsigned size, short a3, short a4
     desc.dwBufferBytes = bufBytes;
     desc.dwReserved = 0;
     desc.lpwfxFormat = &m_format;
-    desc.guid3DAlgorithm = gDs3dAlgorithm_8a29ec;
+    desc.guid3DAlgorithm = g_8a29ec;
     m_format.cbSize = 0;
     m_format.nChannels = 1;
     m_format.wBitsPerSample = 16;
@@ -106,7 +106,7 @@ bool CAEStaticChannel::Func_4fcc40(void* data, unsigned size, short a3, short a4
     m_nBufferFrequency = rate;
     if (((IDirectSound*)m_pDirectSound)->CreateSoundBuffer(&desc, &m_pBuffer, 0) < 0)
         return false;
-    gNumBuffers_bd6f58++;
+    gNumBuffers++;
     void* p;
     DWORD len;
     if (m_pBuffer->Lock(0, SC_I(0x2c), &p, &len, 0, 0, DSBLOCK_ENTIREBUFFER) < 0) {
@@ -140,7 +140,7 @@ bool CAEStaticChannel::Func_4fcc40(void* data, unsigned size, short a3, short a4
     }
     m_pBuffer->Unlock(p, len, 0, 0);
     m_pBuffer->SetCurrentPosition(start);
-    m_pBuffer->QueryInterface(gIID_IDirectSound3DBuffer_8a27ac, (void**)&field_c);
+    m_pBuffer->QueryInterface(gIID_DSoundBuffer8, (void**)&field_c);
     m_fVolume = -100.0f;
     m_pBuffer->SetVolume(-10000);
     return true;
@@ -153,11 +153,11 @@ void CAEStaticChannel::Vfunc6() {
     if (b && field_62 && !field_38) {
         if (SC_B(0x61)) {
             b->SetVolume(-10000);
-            if (!gFader_4fc.Func_4fa620(m_pBuffer, m_fVolume, -2, 0))
+            if (!gVolumeFader.Func_4fa620(m_pBuffer, m_fVolume, -2, 0))
                 m_pBuffer->SetVolume((LONG)(m_fVolume * 100.0));
         }
         m_pBuffer->Play(0, 0, field_44 != 0);
-        SC_I(0x70) = gTimeInMs_4fc;
+        SC_I(0x70) = gTimeMs;
         field_62 = 0;
     }
 }
@@ -170,7 +170,7 @@ void CAEStaticChannel::Service() {
         m_nBufferStatus = 0;
         return;
     }
-    if (field_60 && SC_I(0x74) < (unsigned)(gTimeInMs_4fc - SC_I(0x70))) {
+    if (field_60 && SC_I(0x74) < (unsigned)(gTimeMs - SC_I(0x70))) {
         void* p;
         DWORD len;
         b->Lock(SC_I(0x78), SC_I(0x7c), &p, &len, 0, 0, 0);
@@ -182,7 +182,7 @@ void CAEStaticChannel::Service() {
     UpdateStatus();
     if (!field_38 && !(m_nBufferStatus & DSBSTATUS_PLAYING)) {
         if (m_pBuffer)
-            gNumBuffers_bd6f58--;
+            gNumBuffers--;
         if (m_pBuffer)
             m_pBuffer->Release();
         m_pBuffer = 0;
@@ -215,11 +215,11 @@ int CAEStaticChannel::GetLength() { return (short)Func_4e1c40(SC_I(0x2c)); }
 // 0x4fd120
 void CAEStaticChannel::Stop() {
     if (m_pBuffer && (m_nBufferStatus & DSBSTATUS_PLAYING)) {
-        if (!gFader_4fc.Func_4fa620(m_pBuffer, -100.0f, -1, 1))
+        if (!gVolumeFader.Func_4fa620(m_pBuffer, -100.0f, -1, 1))
             m_pBuffer->Stop();
     }
     if (m_pBuffer)
-        gNumBuffers_bd6f58--;
+        gNumBuffers--;
     if (m_pBuffer)
         m_pBuffer->Release();
     m_pBuffer = 0;

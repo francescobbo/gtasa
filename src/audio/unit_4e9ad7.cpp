@@ -72,7 +72,7 @@ public:
     int field_14; // +0x14
 };
 
-int Func_4e4240_4e9(int lo, int hi); // 0x4e4240
+int RandomTrackIndex(int lo, int hi); // 0x4e4240
 // the global weapon audio entity (class CAEGlobalWeaponAudioEntity, RTTI); members by address
 struct CGlobalWeapon_4e9 {
     void Func_4e9ae0(int* count, int* type, int* delay);    // 0x4e9ae0
@@ -86,15 +86,15 @@ struct CGlobalWeapon_4e9 {
 // 500..1200 ms apart
 // 0x4e9ae0
 void CGlobalWeapon_4e9::Func_4e9ae0(int* count, int* type, int* delay) {
-    int k = Func_4e4240_4e9(0, 1);
+    int k = RandomTrackIndex(0, 1);
     if (k == 0) {
-        *count = Func_4e4240_4e9(4, 0xe);
+        *count = RandomTrackIndex(4, 0xe);
         *type = 0x1e;
-        *delay = Func_4e4240_4e9(0x5a, 0x15e);
+        *delay = RandomTrackIndex(0x5a, 0x15e);
     } else if (k == 1) {
-        *count = Func_4e4240_4e9(2, 4);
+        *count = RandomTrackIndex(2, 4);
         *type = 0x16;
-        *delay = Func_4e4240_4e9(500, 0x4b0);
+        *delay = RandomTrackIndex(500, 0x4b0);
     }
 }
 
@@ -106,22 +106,22 @@ struct CPlaceable_4e9 { void SetPosnV(CVector* p); };   // 0x4259e0
 struct CVecMag_4e9 { float Magnitude(); };              // 0x408600
 struct CAESoundStop_4e9 { void Func_4fafa0(); };        // 0x4fafa0
 struct CAudioEngine_4e9 { void Func_5130c0(int ev, int a, int b); }; // 0x5130c0
-extern CAudioEngine_4e9 gAudioEngine_4e9;               // 0x93c998
-float Func_41cc40(float lo, float hi);                  // 0x41cc40 (random float)
-int Func_407320(int lo, int hi);                        // 0x407320 (random int)
-CVector* FindPlayerCoors_4e9(CVector* out, int player); // 0x560ce0
-extern CPlaceable gCamera_4e9;                          // 0xbfc448 (its position)
-extern unsigned gTimeInMs_4e9;                          // 0xc0fd74
-extern unsigned gFrameCounter_4e9;                      // 0xc0fd40
-extern short gZone_d0d064;                              // 0xd0d064 (1, 3, 4: special areas)
-extern float gWind_d0d04c;                              // 0xd0d04c
+extern CAudioEngine_4e9 gAudio;               // 0x93c998
+float RandomFloat(float lo, float hi);                  // 0x41cc40 (random float)
+int RandomRange(int lo, int hi);                        // 0x407320 (random int)
+CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
+extern CPlaceable gCamera;                          // 0xbfc448 (its position)
+extern unsigned gTimeMs;                          // 0xc0fd74
+extern unsigned gFrameCounter;                      // 0xc0fd40
+extern short gWeatherRegion;                              // 0xd0d064 (1, 3, 4: special areas)
+extern float gLowFog;                              // 0xd0d04c
 extern int gState_bf098c;                               // 0xbf098c
 extern int gCount_bf0980;                               // 0xbf0980
 extern int gType_bf0984;                                // 0xbf0984
 extern int gDelay_bf0988;                               // 0xbf0988
 extern unsigned gLastTime_bf09cc;                       // 0xbf09cc
-extern CAESound_4fb* gPlaneSounds_bf096c[3];            // 0xbf096c
-extern CAESound_4fb* gGateSound_bf0978;                 // 0xbf0978
+extern CAESound_4fb* gPlaneSounds[3];            // 0xbf096c
+extern CAESound_4fb* gGateSound;                 // 0xbf0978
 extern unsigned gStatic_bf09d0;                         // 0xbf09d0 (guard bits of the static points below)
 extern CVector gPt_bf09c0, gPt_bf09b4, gPt_bf09a8, gPt_bf099c, gPt_bf0990; // 0xbf09c0 0xbf09b4 0xbf09a8 0xbf099c 0xbf0990
 extern unsigned gTimes_91e778[4];                       // 0x91e778 (+0 the gate's second delay, +8 fade start, +0xc stop)
@@ -129,7 +129,7 @@ extern float gF_91e77c;                                 // 0x91e77c (fade step)
 extern float gGate_91e79c, gGate_91e7a0, gGate_91e7a4, gGate_91e7a8, gGate_91e774; // 0x91e79c 0x91e7a0 0x91e7a4 0x91e7a8 0x91e774
 extern float gPlane_91e788, gPlane_91e78c, gPlane_91e790, gPlane_91e794, gPlane_91e798; // 0x91e788 0x91e78c 0x91e790 0x91e794 0x91e798
 static inline CVector* CamPos_4e9() {
-    CPlaceable* c = &gCamera_4e9;
+    CPlaceable* c = &gCamera;
     return c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
 }
 static inline CVector* PlPos_4e9(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
@@ -142,7 +142,7 @@ static inline float Dist2_4e9(CVector* a, CVector* b) {
 void CGlobalWeapon_4e9::Func_4e9d60() {
     if (!(gStatic_bf09d0 & 1)) {
         gStatic_bf09d0 |= 1;
-        gLastTime_bf09cc = gTimeInMs_4e9;
+        gLastTime_bf09cc = gTimeMs;
     }
     CAESound_4fb s;
     if (!(gStatic_bf09d0 & 2)) {
@@ -170,12 +170,12 @@ void CGlobalWeapon_4e9::Func_4e9d60() {
 #define PLANE (*(CPlaceable**)((char*)this + 0xa0))
     switch (gState_bf098c) {
     case 0:
-        if (gZone_d0d064 == 1) {
-            if (gFrameCounter_4e9 & 0x3ff)
+        if (gWeatherRegion == 1) {
+            if (gFrameCounter & 0x3ff)
                 break;
             ((CPlaceable_4e9*)PLANE)->SetPosnV(CamPos_4e9());
-            float a = Func_41cc40(0.0f, 6.2831854820251465f);
-            float r = Func_41cc40(40.0f, 80.0f);
+            float a = RandomFloat(0.0f, 6.2831854820251465f);
+            float r = RandomFloat(40.0f, 80.0f);
             PlPos_4e9(PLANE)->x = cosf(a) * r + PlPos_4e9(PLANE)->x;
             PlPos_4e9(PLANE)->y = sinf(a) * r + PlPos_4e9(PLANE)->y;
             float z = PlPos_4e9(PLANE)->z;
@@ -184,9 +184,9 @@ void CGlobalWeapon_4e9::Func_4e9d60() {
             PlPos_4e9(PLANE)->z = z;
             gState_bf098c = 1;
             Func_4e9ae0(&gCount_bf0980, &gType_bf0984, &gDelay_bf0988);
-        } else if (gZone_d0d064 == 3) {
+        } else if (gWeatherRegion == 3) {
             if (Dist2_4e9(CamPos_4e9(), &gPt_bf099c) < gPlane_91e798 && gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2)
-                && !gPlaneSounds_bf096c[0] && !gPlaneSounds_bf096c[1] && !gPlaneSounds_bf096c[2]) {
+                && !gPlaneSounds[0] && !gPlaneSounds[1] && !gPlaneSounds[2]) {
                 CVector* pts[3] = {&gPt_bf09a8, &gPt_bf099c, &gPt_bf0990};
                 float freq[3] = {gPlane_91e790, gPlane_91e788 + gPlane_91e790, gPlane_91e790 - gPlane_91e788};
                 for (int i = 0; i < 3; i++) {
@@ -194,88 +194,88 @@ void CGlobalWeapon_4e9::Func_4e9d60() {
                     *(float*)((char*)&s + 0x1c) = freq[i];
                     *(float*)((char*)&s + 0x18) = gPlane_91e78c;
                     s.field_56 = 4;
-                    gPlaneSounds_bf096c[i] = gSoundManager_bf2278.RequestNewSound(&s);
+                    gPlaneSounds[i] = gSoundManager_bf2278.RequestNewSound(&s);
                 }
                 gState_bf098c = 5;
             }
-        } else if (gZone_d0d064 != 4 && 0.5f <= gWind_d0d04c && !(gFrameCounter_4e9 & 0x3ff)) {
+        } else if (gWeatherRegion != 4 && 0.5f <= gLowFog && !(gFrameCounter & 0x3ff)) {
             if (Dist2_4e9(CamPos_4e9(), &gPt_bf09c0) < gGate_91e7a8 && gAudioHardware_bd6f60.IsSoundBankLoaded(0x3b, 0)
-                && !gGateSound_bf0978) {
+                && !gGateSound) {
                 s.Initialise(0x11, 0xd, this, gPt_bf09c0.x, gPt_bf09c0.y, gPt_bf09c0.z, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
                 *(float*)((char*)&s + 0x1c) = gGate_91e7a0;
                 *(float*)((char*)&s + 0x18) = gGate_91e79c;
                 s.field_56 = 4;
-                gGateSound_bf0978 = gSoundManager_bf2278.RequestNewSound(&s);
-                gLastTime_bf09cc = gTimeInMs_4e9;
+                gGateSound = gSoundManager_bf2278.RequestNewSound(&s);
+                gLastTime_bf09cc = gTimeMs;
                 gState_bf098c = 2;
             }
         }
         break;
     case 1: {
-        if (gTimeInMs_4e9 < gDelay_bf0988 + gLastTime_bf09cc)
+        if (gTimeMs < gDelay_bf0988 + gLastTime_bf09cc)
             break;
         CVector pc;
-        CVector* p = FindPlayerCoors_4e9(&pc, -1);
+        CVector* p = FindPlayerCoors_560ce0(&pc, -1);
         CVector* q = PlPos_4e9(PLANE);
         CVector d = {p->x - q->x, p->y - q->y, p->z - q->z};
         if (24.0f < ((CVecMag_4e9*)&d)->Magnitude()) {
             ((unsigned char*)PLANE)[0x36] = ((unsigned char*)PLANE)[0x36] & 0xfe | 6;
-            gAudioEngine_4e9.Func_5130c0(0x91, gType_bf0984, (int)PLANE);
+            gAudio.Func_5130c0(0x91, gType_bf0984, (int)PLANE);
             if (--gCount_bf0980) {
                 if (gType_bf0984 == 0x16)
-                    gDelay_bf0988 = Func_4e4240_4e9(500, 0x4b0);
+                    gDelay_bf0988 = RandomTrackIndex(500, 0x4b0);
                 else if (gType_bf0984 == 0x1e)
-                    gDelay_bf0988 = Func_4e4240_4e9(0x5a, 0x1c2);
-                gLastTime_bf09cc = gTimeInMs_4e9;
+                    gDelay_bf0988 = RandomTrackIndex(0x5a, 0x1c2);
+                gLastTime_bf09cc = gTimeMs;
                 break;
             }
-            if (Func_407320(0, 100) < 0x28) {
+            if (RandomRange(0, 100) < 0x28) {
                 Func_4e9ae0(&gCount_bf0980, &gType_bf0984, &gDelay_bf0988);
-                gLastTime_bf09cc = gTimeInMs_4e9;
+                gLastTime_bf09cc = gTimeMs;
                 break;
             }
         }
         gState_bf098c = 0;
-        gLastTime_bf09cc = gTimeInMs_4e9;
+        gLastTime_bf09cc = gTimeMs;
         break;
     }
     case 2:
-        if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeInMs_4e9) {
-            if (gGateSound_bf0978)
-                ((CAESoundStop_4e9*)gGateSound_bf0978)->Func_4fafa0();
+        if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeMs) {
+            if (gGateSound)
+                ((CAESoundStop_4e9*)gGateSound)->Func_4fafa0();
             gState_bf098c = 3;
             break;
         }
         goto fade;
     case 3:
-        if (gTimes_91e778[0] + gLastTime_bf09cc < gTimeInMs_4e9 && gAudioHardware_bd6f60.IsSoundBankLoaded(0x3b, 0)
-            && !gGateSound_bf0978) {
+        if (gTimes_91e778[0] + gLastTime_bf09cc < gTimeMs && gAudioHardware_bd6f60.IsSoundBankLoaded(0x3b, 0)
+            && !gGateSound) {
             s.Initialise(0x11, 0xd, this, gPt_bf09b4.x, gPt_bf09b4.y, gPt_bf09b4.z, gGate_91e7a4, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             *(float*)((char*)&s + 0x1c) = gGate_91e774;
             *(float*)((char*)&s + 0x18) = gGate_91e79c;
             s.field_56 = 4;
-            gGateSound_bf0978 = gSoundManager_bf2278.RequestNewSound(&s);
-            gLastTime_bf09cc = gTimeInMs_4e9;
+            gGateSound = gSoundManager_bf2278.RequestNewSound(&s);
+            gLastTime_bf09cc = gTimeMs;
             gState_bf098c = 4;
         }
         break;
     case 4:
-        if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeInMs_4e9) {
-            if (gGateSound_bf0978)
-                ((CAESoundStop_4e9*)gGateSound_bf0978)->Func_4fafa0();
+        if (gTimes_91e778[3] + gLastTime_bf09cc < gTimeMs) {
+            if (gGateSound)
+                ((CAESoundStop_4e9*)gGateSound)->Func_4fafa0();
             gState_bf098c = 0;
             break;
         }
     fade:
-        if (gTimes_91e778[2] + gLastTime_bf09cc < gTimeInMs_4e9 && gGateSound_bf0978)
-            *(float*)((char*)gGateSound_bf0978 + 0x14) -= gF_91e77c;
+        if (gTimes_91e778[2] + gLastTime_bf09cc < gTimeMs && gGateSound)
+            *(float*)((char*)gGateSound + 0x14) -= gF_91e77c;
         break;
     case 5:
-        if (gZone_d0d064 == 3 && !(gPlane_91e798 < Dist2_4e9(CamPos_4e9(), &gPt_bf099c)))
+        if (gWeatherRegion == 3 && !(gPlane_91e798 < Dist2_4e9(CamPos_4e9(), &gPt_bf099c)))
             break;
         for (int i = 0; i < 3; i++)
-            if (gPlaneSounds_bf096c[i])
-                ((CAESoundStop_4e9*)gPlaneSounds_bf096c[i])->Func_4fafa0();
+            if (gPlaneSounds[i])
+                ((CAESoundStop_4e9*)gPlaneSounds[i])->Func_4fafa0();
         gState_bf098c = 0;
         break;
     }
@@ -313,18 +313,18 @@ FILE* FileOpen(const char* name, const char* mode);  // 0x5488a0
 int   FileRead(FILE* f, void* buf, int size);        // 0x5488f0
 int   FileClose(FILE* f);                            // 0x548970
 int   FileGetSize(FILE* f);                          // 0x548980
-void* MemAlloc(size_t size, int hint);               // 0x778660
+void* RwMalloc(size_t size, int hint);               // 0x778660
 int   OpenFileSlot(const char* name, int unused);    // 0x4068d0
 char* FindGameCdDrive();                             // 0x77b1d0
 
-void MemFree_4ea(void* p); // 0x778680
+void RwFree(void* p); // 0x778680
 
 // 0x4ea780
 void CUnk_4e9ad7::Func_4ea780() {
     char* loader = (char*)this;
     if (field_14) {
         operator delete(*(void**)loader);
-        MemFree_4ea(*(void**)(loader + 0x1c));
+        RwFree(*(void**)(loader + 0x1c));
         operator delete(*(void**)(loader + 4));
         operator delete(*(void**)(loader + 0x20));
     }
@@ -409,9 +409,9 @@ bool CUnk_4e9ad7::Func_4ea8f0() {
     return true;
 }
 
-unsigned CdStreamGetStatus_4ea(int ch);                // 0x406460
-int ReadSectors_4ea(int ch, void* buf, unsigned pos, int count); // 0x406af0
-void MemFree_4ea(void* p);                             // 0x778680
+unsigned CdStreamGetStatus(int ch);                // 0x406460
+int ReadSectors(int ch, void* buf, unsigned pos, int count); // 0x406af0
+void RwFree(void* p);                             // 0x778680
 // the bank load requests: state 1 reads the bank's header sectors (or the sound's 4 sectors),
 // state 2 copies the header (a whole bank: also its data) into the slot, state 3 (single sound)
 // copies the sound's data
@@ -424,17 +424,17 @@ void CUnk_4e9ad7::Func_4eaad0() {
         short& slot = *(short*)(e + 0x3e);
         short& sound = *(short*)(e + 0x40);
         if (state == 1) {
-            if (!CdStreamGetStatus_4ea(QW(0x66a))) {
+            if (!CdStreamGetStatus(QW(0x66a))) {
                 int sectors = sound == -1 ? ((unsigned)(*(int*)(e + 0x2c) + 0x12c4) >> 11) + 2 : 4;
                 unsigned off = *(unsigned*)(e + 0x28);
-                char* buf = (char*)MemAlloc(sectors << 11, 0);
+                char* buf = (char*)RwMalloc(sectors << 11, 0);
                 *(char**)(e + 0x30) = buf + *(int*)(e + 0x28) - (off >> 11) * 0x800;
                 *(char**)(e + 0x34) = buf;
-                ReadSectors_4ea(QW(0x66a), buf, off >> 11 | ((unsigned*)QD(0x20))[*(unsigned char*)(e + 0x42)], sectors);
+                ReadSectors(QW(0x66a), buf, off >> 11 | ((unsigned*)QD(0x20))[*(unsigned char*)(e + 0x42)], sectors);
                 state = 2;
             }
         } else if (state == 2) {
-            if (!CdStreamGetStatus_4ea(QW(0x66a))) {
+            if (!CdStreamGetStatus(QW(0x66a))) {
                 char* sl = (char*)QD(0) + slot * 0x12d4;
                 if (sound == -1) {
                     memcpy((char*)QD(0x1c) + **(int**)(e + 0x24), *(char**)(e + 0x30) + 0x12c4, *(size_t*)(e + 0x2c));
@@ -442,7 +442,7 @@ void CUnk_4e9ad7::Func_4eaad0() {
                     *(short*)(sl + 0x10) = bank;
                     *(short*)(sl + 0x12) = **(short**)(e + 0x30);
                     *(short*)((char*)this + slot * 2 + 0x66c) = -1;
-                    MemFree_4ea(*(void**)(e + 0x34));
+                    RwFree(*(void**)(e + 0x34));
                     bank = -1;
                     slot = -1;
                     sound = -1;
@@ -462,22 +462,22 @@ void CUnk_4e9ad7::Func_4eaad0() {
                     *(unsigned*)(e + 0x2c) = size;
                     *(int*)(e + 0x28) = *(int*)(e + 0x28) + *(int*)(hdr + s * 6 + 2) + 0x12c4;
                     unsigned off = *(unsigned*)(e + 0x28);
-                    MemFree_4ea(*(void**)(e + 0x34));
-                    char* buf = (char*)MemAlloc(sectors * 0x800, 0);
+                    RwFree(*(void**)(e + 0x34));
+                    char* buf = (char*)RwMalloc(sectors * 0x800, 0);
                     *(char**)(e + 0x30) = buf + *(int*)(e + 0x28) - (off >> 11) * 0x800;
                     *(char**)(e + 0x34) = buf;
-                    ReadSectors_4ea(QW(0x66a), buf, off >> 11 | ((unsigned*)QD(0x20))[*(unsigned char*)(e + 0x42)], sectors);
+                    ReadSectors(QW(0x66a), buf, off >> 11 | ((unsigned*)QD(0x20))[*(unsigned char*)(e + 0x42)], sectors);
                     state = 3;
                 }
             }
-        } else if (state == 3 && !CdStreamGetStatus_4ea(QW(0x66a)) && sound != -1) {
+        } else if (state == 3 && !CdStreamGetStatus(QW(0x66a)) && sound != -1) {
             char* sl = (char*)QD(0) + slot * 0x12d4;
             memcpy((char*)QD(0x1c) + **(int**)(e + 0x24), *(void**)(e + 0x30), *(size_t*)(e + 0x2c));
             *(short*)(sl + 0x10) = bank;
             *(int*)(sl + sound * 0xc + 0x14) = 0;
             *(int*)(sl + ((sound + 1) % 400) * 0xc + 0x14) = *(int*)(e + 0x2c);
             *(short*)((char*)this + slot * 2 + 0x66c) = sound;
-            MemFree_4ea(*(void**)(e + 0x34));
+            RwFree(*(void**)(e + 0x34));
             bank = -1;
             slot = -1;
             sound = -1;
@@ -565,7 +565,7 @@ bool CUnk_4e9ad7::Func_4eb0d0(unsigned short bank, unsigned short sound, short s
     return *(short*)((char*)this + 0x66c + slot * 2) == sound;
 }
 
-int Func_4e4610_4eb(int bytes, int rate, unsigned short channels); // 0x4e4610
+int Func_4e4610(int bytes, int rate, unsigned short channels); // 0x4e4610
 // the lengths and loop starts (ms) of the 300 sounds whose (slot, sound) pairs are in ids (300 slots,
 // then 300 sounds)
 // 0x4eb120
@@ -585,13 +585,13 @@ void CUnk_4e9ad7::Func_4eb120(short* ids, short* lengths, short* loops) {
             size = *(int*)((char*)QD(4) + 8 + *(short*)(sl + 0x10) * 0xc) - *(int*)(sl + sound * 0xc + 0x14);
         else
             size = *(int*)(sl + sound * 0xc + 0x20) - *(int*)(sl + sound * 0xc + 0x14);
-        short len = (short)Func_4e4610_4eb(size, *(unsigned short*)(sl + sound * 0xc + 0x1c), 1);
+        short len = (short)Func_4e4610(size, *(unsigned short*)(sl + sound * 0xc + 0x1c), 1);
         short loop;
         sl = (char*)QD(0) + slot * 0x12d4;
         if (*(int*)(sl + (sound * 3 + 6) * 4) == -1)
             loop = -1;
         else
-            loop = (short)Func_4e4610_4eb(*(int*)(sl + (sound * 3 + 6) * 4) * 2, *(unsigned short*)(sl + sound * 0xc + 0x1c), 1);
+            loop = (short)Func_4e4610(*(int*)(sl + (sound * 3 + 6) * 4) * 2, *(unsigned short*)(sl + sound * 0xc + 0x1c), 1);
         lengths[i] = len;
         loops[i] = loop;
     }
@@ -624,7 +624,7 @@ bool CUnk_4e9ad7::Func_4eb2b0() {
     Func_4ea810();
     char* last = (char*)QD(0) + (QW(0xc) - 1) * 0x12d4;
     QD(0x18) = *(int*)last + *(int*)(last + 4);
-    QD(0x1c) = (int)MemAlloc(QD(0x18), 0);
+    QD(0x1c) = (int)RwMalloc(QD(0x18), 0);
     return true;
 }
 
@@ -706,8 +706,8 @@ CUnk_4e9ad7* CUnk_4e9ad7::Func_4eb6e0() { field_0 = 0; field_18 = 0; field_1c = 
 void CUnk_4e9ad7::Func_4eb700() {
     char* table = (char*)this;
     if (table[0]) {
-        MemFree_4ea(*(void**)(table + 0xc));
-        MemFree_4ea(*(void**)(table + 0x10));
+        RwFree(*(void**)(table + 0xc));
+        RwFree(*(void**)(table + 0x10));
     }
     if (*(void**)(table + 0x18))
         operator delete(*(void**)(table + 0x18));
@@ -719,7 +719,7 @@ bool CUnk_4e9ad7::Func_4eb730() {
     if (h == INVALID_HANDLE_VALUE)
         return false;
     DWORD n = GetFileSize(h, 0);
-    QD(0x10) = (int)MemAlloc(n, 0);
+    QD(0x10) = (int)RwMalloc(n, 0);
     ReadFile(h, (void*)QD(0x10), n, &n, 0);
     CloseHandle(h);
     QD(8) = n >> 4;
@@ -733,7 +733,7 @@ bool CUnk_4e9ad7::Func_4eb7b0() {
     if (h == INVALID_HANDLE_VALUE)
         return false;
     DWORD n = GetFileSize(h, 0), got;
-    QD(0xc) = (int)MemAlloc(n, 0);
+    QD(0xc) = (int)RwMalloc(n, 0);
     ReadFile(h, (void*)QD(0xc), n, &got, 0);
     QD(4) = n / 12;
     CloseHandle(h);
@@ -776,7 +776,7 @@ bool CUnk_4e9ad7::Func_4eb8f0() {
 }
 
 #include "AEDataStream.h"
-void SetWorkDir_4eb9(const char* dir); // 0x548760
+void SetWorkDir(const char* dir); // 0x548760
 // the data stream of track `track`: its pack file (AUDIO\STREAMS\, on the CD when +0x14), its offset
 // and size from the track table, the first 0x1f84 bytes (the header) read into +0x24, rewound
 // 0x4eb9c0
@@ -799,7 +799,7 @@ CAEDataStream* CUnk_4e9ad7::Func_4eb9c0(unsigned track) {
     lstrcatA(path, (char*)QD(0x10) + (unsigned char)((char*)QD(0xc) + track * 0xc)[0] * 0x10);
     CAEDataStream* s = new CAEDataStream(track, path, *(unsigned*)((char*)QD(0xc) + 4 + track * 0xc),
                                          *(unsigned*)((char*)QD(0xc) + 8 + track * 0xc) + 0x1f84, true);
-    SetWorkDir_4eb9("");
+    SetWorkDir("");
     if (!s->Initialise()) {
         if (s)
             delete s;

@@ -72,7 +72,7 @@ pattern was proven.
 - **Nested call arguments:** loading them into separate locals in the original's order reproduces its
   register assignment (two frame-name callbacks).
 - **Float fields copied with integer moves** come from a fixed-size `memcpy` (or struct copy), not
-  float assignments: it keeps the raw bits (`StoreColBounds_5cd400`).
+  float assignments: it keeps the raw bits (`StoreColBounds`).
 - **`strcpy` into a member:** read the destination back from the object field (`strcpy(this->name, s)` after
   storing it) to get the original's pointer-register setup (model-info SetAnimFile overrides `0x4cf260`, `0x4d18f0`).
 - **Record walks:** a base pointer starting 4 bytes into each record, with the stores spelled out in the

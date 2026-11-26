@@ -48,11 +48,11 @@ public:
 
 // ---- CAEPedAudioEntity (fields by offset: +0x94 the ped, +0x9c/+0xa0/+0xa4 sounds, +0xa8 the wind loop,
 // +0x158 the wind loop's current volume)
-extern signed char* g_c5d0fc;            // 0xc5d0fc per-event volume offsets (dB)
-int Func_4e4240(int lo, int hi);          // 0x4e4240 random in [lo, hi]
-char* Func_560ee0(int player);            // 0x560ee0 the player's ped (-1: the current player)
+extern signed char* gFrontendVolumes;            // 0xc5d0fc per-event volume offsets (dB)
+int RandomTrackIndex(int lo, int hi);          // 0x4e4240 random in [lo, hi]
+char* FindPlayerPed(int player);            // 0x560ee0 the player's ped (-1: the current player)
 float Func_4e44b0(float x);               // 0x4e44b0 linear to dB
-void* Func_4e0780(void* clump, const char* name); // 0x4e0780 the clump's anim association of that name
+void* GetAnimAssociation_4e0780(void* clump, const char* name); // 0x4e0780 the clump's anim association of that name
 struct CSurfaceInfos_4ec {                // 0xc0c750
     int Func_5771d0(int s); // 0x5771d0
     int Func_5771f0(int s); // 0x5771f0
@@ -64,7 +64,7 @@ struct CSurfaceInfos_4ec {                // 0xc0c750
     int Func_5772b0(int s); // 0x5772b0
     int Func_5772d0(int s); // 0x5772d0
 };
-extern CSurfaceInfos_4ec gSurfaceInfos_4ec; // 0xc0c750
+extern CSurfaceInfos_4ec gSurfaceInfos; // 0xc0c750
 struct CAESoundManager_4ec {              // 0xbf2278
     short Func_4fb390(short slot);         // 0x4fb390
     void Func_4fbb90(short slot, char a1); // 0x4fbb90 (stops the slot's sounds)
@@ -73,8 +73,8 @@ struct CAESoundManager_4ec {              // 0xbf2278
 };
 extern CAESoundManager_4ec gSoundManager_4ec; // 0xbf2278
 struct CAudioEngine_4ed { char Func_512dd0(); }; // 0x512dd0
-extern CAudioEngine_4ed gAudioEngine_4ed; // 0x93c998
-extern unsigned gTimeInMs_4ed; // 0xc0fd74
+extern CAudioEngine_4ed gAudio; // 0x93c998
+extern unsigned gTimeMs; // 0xc0fd74
 extern float g_bf09fc; // 0xbf09fc
 extern float g_bf0a00; // 0xbf0a00
 extern float g_bf0a0c; // 0xbf0a0c
@@ -116,42 +116,42 @@ void CAEPedAudioEntity::Func_4ec150(int ev, float vol, float speed, unsigned cha
     short a12 = 0;
     if (PED->field_46c & 0x200)
         return;
-    vol = (float)g_c5d0fc[ev] + vol;
-    vol = (float)Func_4e4240(-3, 3) + vol;
+    vol = (float)gFrontendVolumes[ev] + vol;
+    vol = (float)RandomTrackIndex(-3, 3) + vol;
     short slot, sfx;
-    if (Func_560ee0(-1) == (char*)PED) {
+    if (FindPlayerPed(-1) == (char*)PED) {
         int bank;
         int hi = 4;
         unsigned char s = *((unsigned char*)PED + 0xba);
-        if (gSurfaceInfos_4ec.Func_577270(surface) || gSurfaceInfos_4ec.Func_577270(s)) {
+        if (gSurfaceInfos.Func_577270(surface) || gSurfaceInfos.Func_577270(s)) {
             if (gAudioHardware_bd6f60.IsSoundBankLoaded(0x80, 0x20)) {
                 slot = 0x20;
-                sfx = (short)Func_4e4240(0, 4);
+                sfx = (short)RandomTrackIndex(0, 4);
                 a12 = 0x32;
                 goto play;
             }
             gAudioHardware_bd6f60.LoadSoundBank(0x80, 0x20);
             goto generic;
         }
-        if (gSurfaceInfos_4ec.Func_5771d0(s))
+        if (gSurfaceInfos.Func_5771d0(s))
             goto generic;
-        if (gSurfaceInfos_4ec.Func_5771f0(s) || gSurfaceInfos_4ec.Func_5772b0(s))
+        if (gSurfaceInfos.Func_5771f0(s) || gSurfaceInfos.Func_5772b0(s))
             bank = 1;
-        else if (gSurfaceInfos_4ec.Func_577210(s))
+        else if (gSurfaceInfos.Func_577210(s))
             bank = 4, hi = 3;
-        else if (gSurfaceInfos_4ec.Func_577230(s))
+        else if (gSurfaceInfos.Func_577230(s))
             bank = 2;
-        else if (gSurfaceInfos_4ec.Func_577250(s))
+        else if (gSurfaceInfos.Func_577250(s))
             bank = 6;
-        else if (gSurfaceInfos_4ec.Func_5772d0(s))
+        else if (gSurfaceInfos.Func_5772d0(s))
             bank = 5;
-        else if (gSurfaceInfos_4ec.Func_577290(s))
+        else if (gSurfaceInfos.Func_577290(s))
             bank = 3;
         else
             goto generic;
         if (gAudioHardware_bd6f60.IsSoundBankLoaded(bank, 0x1e)) {
             slot = 0x1e;
-            sfx = (short)Func_4e4240(0, hi);
+            sfx = (short)RandomTrackIndex(0, hi);
             goto play;
         }
         short st = gSoundManager_4ec.Func_4fb390(0x1e);
@@ -171,7 +171,7 @@ void CAEPedAudioEntity::Func_4ec150(int ev, float vol, float speed, unsigned cha
         vol = vol - 3.0;
     }
     slot = 0x29;
-    sfx = (short)Func_4e4240(1, 5);
+    sfx = (short)RandomTrackIndex(1, 5);
 play:
     CVector* pos = PedPos_4ec(PED);
     TEMPSOUND->Initialise(slot, (unsigned short)sfx, this, pos->x, pos->y, pos->z, vol, 1.0f, speed, 1.0f, false,
@@ -184,8 +184,8 @@ play:
 void CAEPedAudioEntity::Func_4ec590(int ev, float vol, float speed) {
     if (PED->field_46c & 0x200)
         return;
-    vol = (float)g_c5d0fc[ev] + vol;
-    vol = (float)Func_4e4240(-3, 3) + vol;
+    vol = (float)gFrontendVolumes[ev] + vol;
+    vol = (float)RandomTrackIndex(-3, 3) + vol;
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0, 0x29)) {
         gAudioHardware_bd6f60.LoadSoundBank(0, 0x29);
         return;
@@ -202,15 +202,15 @@ void CAEPedAudioEntity::Func_4ec6a0(int ev) {
     short a12 = 0;
     if (PED->field_46c & 0x200)
         return;
-    float vol = (float)g_c5d0fc[ev];
+    float vol = (float)gFrontendVolumes[ev];
     short slot, sfx;
-    if (gSurfaceInfos_4ec.Func_577270(*((unsigned char*)PED + 0xba))) {
+    if (gSurfaceInfos.Func_577270(*((unsigned char*)PED + 0xba))) {
         if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x80, 0x20)) {
             gAudioHardware_bd6f60.LoadSoundBank(0x80, 0x20);
             return;
         }
         slot = 0x20;
-        sfx = (short)Func_4e4240(0, 4);
+        sfx = (short)RandomTrackIndex(0, 4);
         a12 = 0x32;
         if (!(0.0f < vol))
             vol = 0.0f;
@@ -240,12 +240,12 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     if (!w)
         return;
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5)) {
-        if (gAudioEngine_4ed.Func_512dd0())
+        if (gAudio.Func_512dd0())
             return;
         gAudioHardware_bd6f60.LoadSoundBank(0x8f, 5);
         return;
     }
-    float vol = (float)g_c5d0fc[ev];
+    float vol = (float)gFrontendVolumes[ev];
     switch (*w) {
     case 0: case 1: case 9: case 14: case 16: case 17: case 18:
     case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33:
@@ -297,7 +297,7 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
     if (b) {
         *(float*)((char*)this + 0x28) = 0.0f;
         *(float*)((char*)this + 0x24) = 0.0f;
-        *(float*)((char*)this + 0x18) = (float)(unsigned)(gTimeInMs_4ed + b);
+        *(float*)((char*)this + 0x18) = (float)(unsigned)(gTimeMs + b);
         *(int*)((char*)this + 0x14) = ev;
         TEMPSOUND->Func_4fb0f0(4, 1);
     }
@@ -308,42 +308,42 @@ void CAEPedAudioEntity::Func_4ec820(int ev, int a, int b) {
 // 0x4ed120
 void CAEPedAudioEntity::Func_4ed120(int ev) {
     if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x8f, 5)) {
-        if (gAudioEngine_4ed.Func_512dd0())
+        if (gAudio.Func_512dd0())
             return;
         gAudioHardware_bd6f60.LoadSoundBank(0x8f, 5);
         return;
     }
-    float vol = (float)g_c5d0fc[ev];
-    unsigned t = gTimeInMs_4ed;
-    unsigned t3 = gTimeInMs_4ed;
+    float vol = (float)gFrontendVolumes[ev];
+    unsigned t = gTimeMs;
+    unsigned t3 = gTimeMs;
     int s1 = -1, s2 = -1;
     bool any = true;
     switch (ev) {
     case 69:
         s1 = 0x3a;
-        s2 = (unsigned short)Func_4e4240(0x28, 0x2b);
+        s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
         t += 500;
         t3 += 0x855;
         break;
     case 70:
         s1 = 0x32;
-        s2 = (unsigned short)Func_4e4240(0x24, 0x27);
+        s2 = (unsigned short)RandomTrackIndex(0x24, 0x27);
         t += 0x3a5;
         t3 += 0xa49;
         break;
     case 71:
-        s2 = (unsigned short)Func_4e4240(0x28, 0x2b);
+        s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
         t += 0x384;
         t3 += 0xaf0;
         break;
     case 72:
         s1 = 0x3a;
-        s2 = (unsigned short)Func_4e4240(0x28, 0x2b);
+        s2 = (unsigned short)RandomTrackIndex(0x28, 0x2b);
         t += 0x21;
         t3 += 0x16e;
         break;
     case 73:
-        s2 = (unsigned short)Func_4e4240(0x24, 0x27);
+        s2 = (unsigned short)RandomTrackIndex(0x24, 0x27);
         t += 0x10a;
         t3 += 0x341;
         break;
@@ -383,7 +383,7 @@ void CAEPedAudioEntity::Func_4ed480(int ev) {
         gAudioHardware_bd6f60.LoadSoundBank(0x80, 0x20);
         return;
     }
-    float vol = (float)g_c5d0fc[ev];
+    float vol = (float)gFrontendVolumes[ev];
     short& n = *(short*)((char*)this + 0x7e);
     short sfx = (short)(unsigned short)(n + 1);
     if (sfx > 4)
@@ -401,12 +401,12 @@ void CAEPedAudioEntity::Func_4ed480(int ev) {
 void CAEPedAudioEntity::Func_4ed570(int ev) {
     if (!gSoundManager_4ec.Func_4fb460((short)ev, this, PED)) {
         if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2)) {
-            if (gAudioEngine_4ed.Func_512dd0())
+            if (gAudio.Func_512dd0())
                 return;
             gAudioHardware_bd6f60.LoadSoundBank(0x27, 2);
             return;
         }
-        float vol = (float)((float)g_c5d0fc[ev] - 20.0);
+        float vol = (float)((float)gFrontendVolumes[ev] - 20.0);
         CVector* pos = PedPos_4ec(PED);
         TEMPSOUND->Initialise(2, 3, this, pos->x, pos->y, pos->z, vol, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
         *(float*)((char*)this + 0x24) = 0.75f;
@@ -415,7 +415,7 @@ void CAEPedAudioEntity::Func_4ed570(int ev) {
         TEMPSOUND->Func_4fb6d0(PED);
         gSoundManager_bf2278.RequestNewSound(TEMPSOUND);
     }
-    *(unsigned*)((char*)this + 0x80) = gTimeInMs_4ed;
+    *(unsigned*)((char*)this + 0x80) = gTimeMs;
 }
 
 // 0x4ed880
@@ -477,7 +477,7 @@ void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, int c, int d, int 
         Func_4ed570(ev);
         break;
     case 119: {
-        a = (float)g_c5d0fc[0x77] + a;
+        a = (float)gFrontendVolumes[0x77] + a;
         if (!gAudioHardware_bd6f60.IsSoundBankLoaded(0x27, 2))
             break;
         if (gSoundManager_bf2278.Func_4fb3f0(0x77, this))
@@ -492,7 +492,7 @@ void CAEPedAudioEntity::Func_4ed9e0(int ev, float a, float b, int c, int d, int 
         gSoundManager_bf2278.RequestNewSound(&sound);
         if (gSoundManager_bf2278.Func_4fb3f0(0x79, this))
             break;
-        unsigned short sfx = (unsigned short)Func_4e4240(0x2f, 0x31);
+        unsigned short sfx = (unsigned short)RandomTrackIndex(0x2f, 0x31);
         pos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         sound.Initialise(2, sfx, this, pos->x, pos->y, pos->z, a, 1.0f, 1.0f, 1.0f, false, 0, 0.0f, 0);
         *(float*)((char*)&sound + 0x1c) = b;
@@ -546,11 +546,11 @@ void CAEPedAudioEntity::Func_4edce0() {
             speed = speed >= 0.5f ? (speed - 0.5f) / g_bf0a0c : 0.0f;
         } else {
             vol = -7.0f;
-            char* as = (char*)Func_4e0780(*(void**)((char*)p + 0x18), "FALL_SkyDive_accel");
+            char* as = (char*)GetAnimAssociation_4e0780(*(void**)((char*)p + 0x18), "FALL_SkyDive_accel");
             if (as)
                 skydive = *(float*)(as + 0x18);
             skydive = Clamp01_4ed(skydive);
-            as = (char*)Func_4e0780(*(void**)((char*)PED + 0x18), "Para_decel");
+            as = (char*)GetAnimAssociation_4e0780(*(void**)((char*)PED + 0x18), "Para_decel");
             if (as)
                 para = *(float*)(as + 0x18);
             para = Clamp01_4ed(para);

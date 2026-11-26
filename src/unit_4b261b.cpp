@@ -5,8 +5,8 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include <stdio.h>
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950
-FILE* FileOpen_fx29(const char* name, const char* mode); // 0x5488a0
-int FileClose_fx29(FILE* f);                             // 0x548970
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+int FileClose(FILE* f);                             // 0x548970
 
 class CUnk_4b261b { // placeholder: class unknown (row 0x4b261b)
 public:
@@ -37,8 +37,8 @@ bool CFxSystem::IsVisible() {
     return true;
 }
 
-void RwMatrixMultiply_fx26(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
-float RwV3dLength_fx26(const CVector* v);                                    // 0x8222d0
+void RwMatrixMultiply(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
+float RwV3dLength(const CVector* v);                                    // 0x8222d0
 // per frame: kill states, distance culling (blueprint +0x1a nonzero), time and looping by play mode
 // (blueprint +0x1a: 0 once, 1 hold, 2 loop, 3 replay when the camera comes back), then the prims
 // 0x4b2660
@@ -51,7 +51,7 @@ bool CFxSystem::Update(RwCamera_fx* cam, float dt) {
     }
     RwMatrix_fx* m = gFxManager.FxRwMatrixCreate();
     if (m_parent)
-        RwMatrixMultiply_fx26(m, &m_local, m_parent);
+        RwMatrixMultiply(m, &m_local, m_parent);
     else
         memcpy(m, &m_local, sizeof(RwMatrix_fx));
     float prevDist = m_camDist;
@@ -62,7 +62,7 @@ bool CFxSystem::Update(RwCamera_fx* cam, float dt) {
     d.x = *(float*)(frame + 0x40) - pos->x;
     d.y = *(float*)(frame + 0x44) - pos->y;
     d.z = *(float*)(frame + 0x48) - pos->z;
-    m_camDist = RwV3dLength_fx26(&d);
+    m_camDist = RwV3dLength(&d);
     float cullDist = (unsigned short)m_bp->field_18 * 0.00390625;
     bool culled = false;
     if (m_bp->field_1a) {
@@ -117,13 +117,13 @@ bool CFxSystem::Update(RwCamera_fx* cam, float dt) {
 }
 
 // 0x4b2940
-FILE* Func_4b2940(const char* name, const char* mode) { return FileOpen_fx29(name, mode); }
+FILE* Func_4b2940(const char* name, const char* mode) { return FileOpen(name, mode); }
 
 // 0x4b2950
 bool Func_4b2950(FILE* f, char* buf, int size) { return FileReadLine(f, buf, size); }
 
 // 0x4b2960
-void Func_4b2960(FILE* f) { FileClose_fx29(f); }
+void Func_4b2960(FILE* f) { FileClose(f); }
 
 // 0x4b2970
 CUnk_4b261b_2* CUnk_4b261b_2::Func_4b2970() {

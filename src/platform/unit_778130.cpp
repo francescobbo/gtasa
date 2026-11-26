@@ -13,17 +13,17 @@
 #include "Rgba_72f340.h"
 
 // Unit 0x778130-0x778630 (split from platform/unit_70a21d.cpp; start: medium objmap boundary).
-void GxtStrcpy_735c40(const char* src, char* dst);  // (unit_734240.cpp)
-void Func_736c00(float x, float y);  // (unit_734240.cpp)
-void Func_736ca0(CRGBA_72f340 c);  // (unit_734240.cpp)
-void Func_736d30(unsigned char a);  // (unit_734240.cpp)
-void Func_736d70(float a);  // (unit_734240.cpp)
-void Func_736d90(float a);  // (unit_734240.cpp)
-void Func_736db0(CRGBA_72f340 c);  // (unit_734240.cpp)
-void Func_736e60(unsigned char edge);  // (unit_734240.cpp)
-void Func_736e80(unsigned char a);  // (unit_734240.cpp)
-void Func_736ef0(unsigned char a);  // (unit_734240.cpp)
-void PrintString_738180(float x, float y, const char* s);  // (unit_734240.cpp)
+void GxtStrcpy(const char* src, char* dst);  // (unit_734240.cpp)
+void FontSetScale(float x, float y);  // (unit_734240.cpp)
+void FontSetColor(CRGBA_72f340 c);  // (unit_734240.cpp)
+void Font_736d30(unsigned char a);  // (unit_734240.cpp)
+void Font_736d70(float a);  // (unit_734240.cpp)
+void Font_736d90(float a);  // (unit_734240.cpp)
+void Font_736db0(CRGBA_72f340 c);  // (unit_734240.cpp)
+void Font_736e60(unsigned char edge);  // (unit_734240.cpp)
+void Font_736e80(unsigned char a);  // (unit_734240.cpp)
+void Font_736ef0(unsigned char a);  // (unit_734240.cpp)
+void PrintString(float x, float y, const char* s);  // (unit_734240.cpp)
 struct CRGBA_72f340;
 
 extern int gTriggerA_d18880[16]; // 0xd18880: debug trigger display counters
@@ -35,8 +35,8 @@ static void PrintCounter_7782d0(int* counters, int i, const char* fmt, int n, fl
     if (!counters[i])
         return;
     sprintf(s, fmt, n);
-    GxtStrcpy_735c40(s, g);
-    PrintString_738180(x, (float)y, g);
+    GxtStrcpy(s, g);
+    PrintString(x, (float)y, g);
     counters[i]--;
 }
 class CUnk_778130 { // placeholder: class unknown (row 0x778130)
@@ -52,15 +52,15 @@ public:
 // debug overlay: "Trigger: n" / "Trap: n" while their counters run
 // 0x7782d0
 void Func_7782d0() {
-    Func_736ca0(CRGBA_72f340(200, 200, 200, 0xff));
-    Func_736d30(1);
-    Func_736c00(0.5f, 0.8f);
-    Func_736e60(2);
-    Func_736db0(CRGBA_72f340(0, 0, 0, 0xff));
-    Func_736e80(1);
-    Func_736d70(640.0f);
-    Func_736d90(0.0f);
-    Func_736ef0(1);
+    FontSetColor(CRGBA_72f340(200, 200, 200, 0xff));
+    Font_736d30(1);
+    FontSetScale(0.5f, 0.8f);
+    Font_736e60(2);
+    Font_736db0(CRGBA_72f340(0, 0, 0, 0xff));
+    Font_736e80(1);
+    Font_736d70(640.0f);
+    Font_736d90(0.0f);
+    Font_736ef0(1);
     unsigned y = 0x8c;
     for (int i = 0; y < 0x14c; i++, y += 0xc) {
         PrintCounter_7782d0(gTriggerA_d18880, i, "Trigger: %d", i, 30.0f, y);

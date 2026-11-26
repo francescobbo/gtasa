@@ -2,8 +2,8 @@
 // Fields by offset (include/AEAudioEntity.h).
 #include "AEAudioEntity.h"
 #include "AESound.h"
-extern char* g_c5d0fc_507;   // 0xc5d0fc (+0x5d: a volume offset byte)
-extern float gFade_d0d07c;   // 0xd0d07c
+extern char* gFrontendVolumes;   // 0xc5d0fc (+0x5d: a volume offset byte)
+extern float g_d0d07c;   // 0xd0d07c
 #define VA(t, o) (*(t*)((char*)this + (o)))
 static inline CVector* VehPos_507(char* v) {
     return *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
@@ -22,7 +22,7 @@ void CAEVehicleAudioEntity::Vfunc0(int sound, int playPos) {
     if (ev == 0x5d) {
         CAEAudioEntity* e = *(CAEAudioEntity**)((char*)s + 8);
         if (e) {
-            float base = (float)(int)g_c5d0fc_507[0x5d];
+            float base = (float)(int)gFrontendVolumes[0x5d];
             *(float*)((char*)s + 0x14) = Func_501be0(e) + base;
         }
         return;
@@ -32,7 +32,7 @@ void CAEVehicleAudioEntity::Vfunc0(int sound, int playPos) {
             return;
         CVector* vp = VehPos_507((char*)field_4);
         s->SetPosition(vp->x, vp->y, vp->z);
-        if (0.5f <= gFade_d0d07c)
+        if (0.5f <= g_d0d07c)
             s->Func_4fafa0();
     }
     if (pos == -1) {

@@ -22,13 +22,13 @@ void Func_5109c0() {
     }
 }
 
-float RandomFloat_510(float lo, float hi); // 0x4e4280
-bool RandomBool_510(float chance);         // 0x4e42c0
-bool Func_7608e0_510();                    // 0x7608e0
-bool Func_7608d0_510();                    // 0x7608d0
-extern unsigned gCurrArea_510;             // 0xbffbe4
-extern float gRain_d0d074;                 // 0xd0d074
-extern char* g_c5d0fc;                     // 0xc5d0fc (+0x8f: a volume offset byte)
+float RandomFloat_4e4280(float lo, float hi); // 0x4e4280
+bool RandomBool(float chance);         // 0x4e42c0
+bool Func_7608e0();                    // 0x7608e0
+bool WheelEffectsInterior();                    // 0x7608d0
+extern unsigned gCurrArea;             // 0xbffbe4
+extern float g_d0d074;                 // 0xd0d074
+extern char* gFrontendVolumes;                     // 0xc5d0fc (+0x8f: a volume offset byte)
 extern short g_93c69c;                     // 0x93c69c (last thunder-ish sfx index, 2..11)
 // weather sounds: the outdoor ambience banks (events 3 / 4 / 5 of bank 0x3b when not playing), then the
 // rain loops (two twin-loop entities in bank 0x69 slot 6) at a volume ramping 0.5 per call towards the
@@ -38,7 +38,7 @@ void CAEWeatherAudioEntity::Func_510a00() {
     CAESound_4fb sound;
     CVector a = {-0.906f, 0.423f, 0.0f}, b = {0.906f, 0.423f, 0.0f};
     CVector c = {-0.906f, -0.423f, 0.0f}, d = {0.906f, -0.423f, 0.0f};
-    if (gCurrArea_510 == 0) {
+    if (gCurrArea == 0) {
         if (!gSoundManager_bf2278.Func_4fb3f0(3, this)) {
             if (gAudioHardware_bd6f60.IsSoundBankLoaded(0x3b, 0)) {
                 sound.Initialise(0, 0, this, a.x, a.y, a.z, -50.0f, 1.0f, 1.0f, 1.0f, 0, 0x1005, 0.0f, 0);
@@ -68,14 +68,14 @@ void CAEWeatherAudioEntity::Func_510a00() {
         }
     }
     float level;
-    if (0.0f < gRain_d0d074 && !Func_7608e0_510() && !Func_7608d0_510() && gCurrArea_510 == 0) {
+    if (0.0f < g_d0d074 && !Func_7608e0() && !WheelEffectsInterior() && gCurrArea == 0) {
         if (g_93c698 <= -50.0)
             g_93c698 = -50.0f;
-        double r = gRain_d0d074 - 0.2;
+        double r = g_d0d074 - 0.2;
         if (!(0.0 < r))
             r = 0.0;
         float v = (float)(r / 0.8);
-        level = (float)(log10f(v) * 20.0 + (int)g_c5d0fc[0x8f]);
+        level = (float)(log10f(v) * 20.0 + (int)gFrontendVolumes[0x8f]);
     } else
         level = -100.0f;
     if (level < g_93c698) {
@@ -107,8 +107,8 @@ void CAEWeatherAudioEntity::Func_510a00() {
             short idx = (short)(g_93c69c + 1);
             if (idx > 11)
                 idx = 2;
-            float vol = (float)(g_93c698 - 15.0 + RandomFloat_510(-6.0f, 6.0f));
-            CVector p = RandomBool_510(0.5f) ? a : c;
+            float vol = (float)(g_93c698 - 15.0 + RandomFloat_4e4280(-6.0f, 6.0f));
+            CVector p = RandomBool(0.5f) ? a : c;
             sound.Initialise(6, idx, this, p.x, p.y, p.z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             sound.field_56 = 3;
             gSoundManager_bf2278.RequestNewSound(&sound);
@@ -129,8 +129,8 @@ void CAEWeatherAudioEntity::Func_510a00() {
         short idx = (short)(g_93c69c + 1);
         if (idx > 11)
             idx = 2;
-        float vol = (float)(g_93c698 - 15.0 + RandomFloat_510(-6.0f, 6.0f));
-        CVector p = RandomBool_510(0.5f) ? b : d;
+        float vol = (float)(g_93c698 - 15.0 + RandomFloat_4e4280(-6.0f, 6.0f));
+        CVector p = RandomBool(0.5f) ? b : d;
         sound.Initialise(6, idx, this, p.x, p.y, p.z, vol, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
         sound.field_56 = 3;
         gSoundManager_bf2278.RequestNewSound(&sound);
@@ -144,14 +144,14 @@ class CEntity;
 struct CCamPl_511 { CVector* GetRight(CVector* out); CVector* GetForward(CVector* out); }; // 0x41db90 0x41dbf0
 extern CCamPl_511 gCamera_511;           // 0xbfc448
 extern CPlaceable gCameraPlaceable_511;  // 0xbfc448 (its position)
-char* FindPlayerPed_511(int player);     // 0x560ee0
-int Func_46fd30_511(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
-bool Func_584a90_511(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o,
+char* FindPlayerPed(int player);     // 0x560ee0
+int Func_46fd30(const CVector* a, const CVector* b); // 0x46fd30 (vectors equal)
+bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o,
                      bool d, bool a9, bool a10, bool a11); // 0x584a90
 struct CEntPhys_511 { int Func_4e4770(); }; // 0x4e4770 (a physical: vehicle, ped, object)
 struct CVecMag_511 { float Magnitude(); };  // 0x408600
-float Func_4e43e0_511(float x, short n, float* table); // 0x4e43e0 (piecewise-linear table)
-extern unsigned gThunderTime_d0d018;        // 0xd0d018
+float Func_4e43e0(float x, short n, float* table); // 0x4e43e0 (piecewise-linear table)
+extern unsigned gLightningFlashLength;        // 0xd0d018
 extern float gWind_d0d03c;                  // 0xd0d03c
 extern CEntity* gWindHitA_bfb094;           // 0xbfb094
 extern float gWindAddA_bfb090;              // 0xbfb090
@@ -179,10 +179,10 @@ static void WindSide_511(char* snd, float base, CVector P, CVector F, float side
     CVector start = {P.x + F.x * side, P.y + F.y * side, P.z + F.z * side};
     CVector end = {P.x + F.x * 4.0f * side, P.y + F.y * 4.0f * side, P.z + F.z * 4.0f * side};
     float colPoint[0x2c / 4];
-    Func_584a90_511(&start, &end, colPoint, &hit, 1, 1, 0, 1, 1, 0, 0, 0);
+    ProcessLineOfSight(&start, &end, colPoint, &hit, 1, 1, 0, 1, 1, 0, 0, 0);
     if (hit && hit != *lastHit && fabsf(CamPos_511()->z - P.z) < 6.0f) {
         CVector v1 = {0.0f, 0.0f, 0.0f}, v2 = {0.0f, 0.0f, 0.0f};
-        char* ped = FindPlayerPed_511(-1);
+        char* ped = FindPlayerPed(-1);
         char* veh;
         if (ped && (*(unsigned*)(ped + 0x46c) & 0x100) && (veh = *(char**)(ped + 0x58c)) != 0 && *(int*)(veh + 0x590) == 10)
             v1 = *(CVector*)(veh + 0x44);
@@ -233,8 +233,8 @@ void CAEWeatherAudioEntity::Vfunc0(int sound, int playPos) {
         return;
     int ev = *(int*)(snd + 0xc);
     if (ev == 1) {
-        unsigned t = gThunderTime_d0d018;
-        float base = (float)(log10f((float)((double)t * 0.75 / 20.0 + 0.25)) * 20.0 + (int)g_c5d0fc[0x8d]);
+        unsigned t = gLightningFlashLength;
+        float base = (float)(log10f((float)((double)t * 0.75 / 20.0 + 0.25)) * 20.0 + (int)gFrontendVolumes[0x8d]);
         unsigned end = 600 - (t / 20) * 500;
         if ((unsigned)(int)pos <= end) {
             *(float*)(snd + 0x14) = (float)(log10f((float)(int)pos / (float)end) * 20.0 + base);
@@ -255,18 +255,18 @@ void CAEWeatherAudioEntity::Vfunc0(int sound, int playPos) {
             h = 1.0f;
         else if (!(0.0f <= h))
             h = 0.0f;
-        float lo = Func_4e43e0_511(h, 3, gAmbTableLow_93c65c);
-        float hi = Func_4e43e0_511(h, 3, gAmbTableHigh_93c674);
+        float lo = Func_4e43e0(h, 3, gAmbTableLow_93c65c);
+        float hi = Func_4e43e0(h, 3, gAmbTableHigh_93c674);
         float w = gWind_d0d03c <= 1.0f ? gWind_d0d03c : 1.0f;
         if (!(0.0 <= w))
             w = 0.0f;
         float f = lo + w * (hi - lo);
-        if (RandomBool_510(gAmbFlip_93c658))
+        if (RandomBool(gAmbFlip_93c658))
             gAmbOn_93c64c = gAmbOn_93c64c == 0;
         float on = (float)(unsigned char)gAmbOn_93c64c;
         gAmbVol_bfb080 = f * gAmb_93c63c * on;
         gAmbSpeed_bfb07c = f * gAmb_93c640 * on;
-        if (gCurrArea_510 != 0)
+        if (gCurrArea != 0)
             goto fade;
         float target = gAmb_93c630 + gAmbVol_bfb080;
         float v = *(float*)(snd + 0x14);
@@ -287,19 +287,19 @@ void CAEWeatherAudioEntity::Vfunc0(int sound, int playPos) {
     }
     if (ev != 3)
         return;
-    if (gCurrArea_510 != 0)
+    if (gCurrArea != 0)
         goto fade;
     {
-        float base = (float)(int)g_c5d0fc[0x90];
+        float base = (float)(int)gFrontendVolumes[0x90];
         CVector P = *CamPos_511();
-        char* ped = FindPlayerPed_511(-1);
+        char* ped = FindPlayerPed(-1);
         if (ped)
             P.z = EntPos_511(ped)->z;
         CVector F;
         gCamera_511.GetRight(&F);
         F.Normalise();
         CVector a = {-0.906f, 0.423f, 0.0f};
-        if (Func_46fd30_511((CVector*)(snd + 0x24), &a))
+        if (Func_46fd30((CVector*)(snd + 0x24), &a))
             WindSide_511(snd, base, P, F, 1.0f, &gWindHitA_bfb094, &gWindAddA_bfb090);
         else
             WindSide_511(snd, base, P, F, -1.0f, &gWindHitB_bfb08c, &gWindAddB_bfb088);
@@ -316,7 +316,7 @@ fade:
     }
 }
 
-extern unsigned gTimeMs_5106; // 0xc0fd74
+extern unsigned gTimeMs; // 0xc0fd74
 // the weapon fire sounds by weapon type (0x16-0x2d); +0x84 / +0x88 / +0x8c: the time a looped one was last fed
 // 0x510610
 void CAEWeaponAudioEntity::Func_510610(int weapon, CEntity* e, int ev) {
@@ -340,19 +340,19 @@ void CAEWeaponAudioEntity::Func_510610(int weapon, CEntity* e, int ev) {
     case 0x25:
         if (!field_84[0])
             Func_50fa40(e, 0x53, 0x1a, ev, -14.0f, 1.0f);
-        field_84[0] = gTimeMs_5106;
+        field_84[0] = gTimeMs;
         return;
     case 0x26: Func_50fdd0(e, ev); return;
     case 0x28: Func_50f280(e, 0x31, -1, -1, -1, -1, ev, -14.0f, 1.0f, 1.0f); return;
     case 0x29:
         if (!field_84[1])
             Func_50fc10(e, 0x1c, ev, -20.0f, 1.0f, 3);
-        field_84[1] = gTimeMs_5106;
+        field_84[1] = gTimeMs;
         return;
     case 0x2a:
         if (!field_84[2])
             Func_50fc10(e, 9, ev, -20.0f, 0.7936999797821045f, 4);
-        field_84[2] = gTimeMs_5106;
+        field_84[2] = gTimeMs;
         return;
     case 0x2b: Func_50fcf0(e, ev, -14.0f); return;
     case 0x2c:

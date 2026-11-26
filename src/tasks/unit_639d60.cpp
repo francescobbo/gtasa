@@ -25,12 +25,12 @@ CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
 #include "Event.h"
 #include "tasks/TaskPlaceholders.h"
 #include <math.h>
-void DefaultAnimCB_4db9e0(void* assoc, void* data); // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
+void AssocDeleteCB(void* assoc, void* data); // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
 CUnk_639d60* Func_639f60(int a0, CUnk_639d60* p1);  // 0x639f60 finish callback: the task is done
 // 0x639da0
 CTaskSimpleAnim::~CTaskSimpleAnim() {
     if (field_8) {
-        ((CUnk_4d8050*)field_8)->Func_4d8e10((int)DefaultAnimCB_4db9e0, 0);
+        ((CUnk_4d8050*)field_8)->Func_4d8e10((int)AssocDeleteCB, 0);
         ((CUnk_4d8050*)field_8)->field_2e |= 4;
         if (!(field_c & 4)) {
             CUnk_4d8050* a = (CUnk_4d8050*)field_8;
@@ -72,7 +72,7 @@ bool CTaskSimpleAnim::Vfunc6(void* p, int b, void* e) {
     }
     if (b == 1 || b == 2 || (field_c & 4)) {
         if (field_8) {
-            ((CUnk_4d8050*)field_8)->Func_4d8e10((int)DefaultAnimCB_4db9e0, 0);
+            ((CUnk_4d8050*)field_8)->Func_4d8e10((int)AssocDeleteCB, 0);
             field_c |= 1;
             field_8 = 0;
         }
@@ -123,8 +123,8 @@ char* CTaskSimpleRunAnimRaw_639::Ctor_639fd0(int group, int id, float blend, sho
     return b;
 }
 
-CAnimBlock_639* FindAnimBlock_639(const char* name);              // 0x4dda70
-void* GetAnimation_639(const char* name, CAnimBlock_639* b);        // 0x4de4f0
+CAnimBlock_639* FindAnimBlock(const char* name);              // 0x4dda70
+void* GetAnimation(const char* name, CAnimBlock_639* b);        // 0x4de4f0
 // 0x63a060
 CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(const char* anim, const char* block, int flags, float blend, int time,
                                                  bool b1, bool b4, bool b5, bool b2)
@@ -142,8 +142,8 @@ CTaskSimpleRunNamedAnim::CTaskSimpleRunNamedAnim(const char* anim, const char* b
     field_c = (field_c & 0x8d) | (b5 & 1) << 5 | (b4 & 1) << 4 | (b1 & 1) << 1;
     strcpy(q + 0x10, anim);
     strcpy(q + 0x28, block);
-    CAnimBlock_639* b = FindAnimBlock_639(q + 0x28);
-    *(void**)(q + 0x3c) = b ? GetAnimation_639(q + 0x10, b) : 0;
+    CAnimBlock_639* b = FindAnimBlock(q + 0x28);
+    *(void**)(q + 0x3c) = b ? GetAnimation(q + 0x10, b) : 0;
 }
 
 // 0x63a170
@@ -221,18 +221,18 @@ CTask* CHandSignalAnimRaw_63a::Construct(int animGroup, float blendDelta, char a
 // 0x63a590
 int CTaskSimplePlayHandSignalAnim::GetTaskType() { return 425; }
 
-extern unsigned short gHandSignalTempObjects_c41b10; // 0xc41b10
-void RemoveHandSignalObject_63a(CEntity* object); // 0x57c480
-void AddHandSignalObject_63a(CEntity* object); // 0x57c410
+extern unsigned short g_c41b10; // 0xc41b10
+void WorldRemove(CEntity* object); // 0x57c480
+void WorldAdd(CEntity* object); // 0x57c410
 
 // 0x63a5a0
 void CHandSignalAnimRaw_63a::Destroy() {
     *(void***)this = gHandSignalSimpleVtable_8b83b8;
     for (int i = 0; i < 2; ++i) {
         if (hands[i]) {
-            RemoveHandSignalObject_63a(hands[i]);
+            WorldRemove(hands[i]);
             delete hands[i];
-            --gHandSignalTempObjects_c41b10;
+            --g_c41b10;
         }
     }
     DestroyBase();
@@ -244,20 +244,20 @@ bool CHandSignalAnimRaw_63a::Abort(void* ped, int priority, void* event) {
 }
 
 struct CHandSignalIK_63a { bool HasChain(int chain, CPed* ped); }; // 0x636060
-extern CHandSignalIK_63a gHandSignalIK_ca21e0; // 0xca21e0
+extern CHandSignalIK_63a gIkMgr; // 0xca21e0
 struct CHandSignalHeld_63a { void* GetHeldObject(); }; // 0x5fc010
 struct CHandSignalObject_63a { CEntity* Construct(int model, CPed* ped, char left); }; // 0x5b5d60
-char* GetHandSignalAnimAssoc_63a(int group, int id); // 0x4ddbd0
+char* GetAnimAssociation(int group, int id); // 0x4ddbd0
 void* ApplyHandSignalAnim_63a(void* clump, void* hierarchy, unsigned short flags); // 0x4de540
 
 static CEntity* CreateAnimatedHand_63a(int model, CPed* ped, char left, int animGroup, int animId) {
     void* memory = CObject::operator new(0x18c);
     CEntity* object = memory ? ((CHandSignalObject_63a*)memory)->Construct(model, ped, left) : 0;
     if (object) {
-        AddHandSignalObject_63a(object);
-        char* association = GetHandSignalAnimAssoc_63a(animGroup, animId);
+        WorldAdd(object);
+        char* association = GetAnimAssociation(animGroup, animId);
         ApplyHandSignalAnim_63a(object->m_rwObject, *(void**)(association + 0x10), 0);
-        ++gHandSignalTempObjects_c41b10;
+        ++g_c41b10;
     }
     return object;
 }
@@ -266,7 +266,7 @@ static CEntity* CreateAnimatedHand_63a(int model, CPed* ped, char left, int anim
 void CHandSignalAnimRaw_63a::Start(CPed* ped) {
     float random = (float)((rand() & 0xffff) * 0.000030517578125);
     int animation = 0x140 - (int)(random * -5.0);
-    bool both = !((CHandSignalHeld_63a*)ped)->GetHeldObject() && !gHandSignalIK_ca21e0.HasChain(0, ped)
+    bool both = !((CHandSignalHeld_63a*)ped)->GetHeldObject() && !gIkMgr.HasChain(0, ped)
         && *(int*)((char*)ped + 0x5a0 + *(signed char*)((char*)ped + 0x718) * 0x1c) == 0;
     anim = Func_4de870(ped->m_rwObject, both ? 0x4d : 0x4e, animation, blend);
     anim->Func_4d8e10((int)Func_639f60, (int)this);
@@ -318,7 +318,7 @@ struct CHandSignalStandStill_63a { char* Construct(int time, char looped, char e
 // 0x63ac00
 void* CTaskComplexPlayHandSignalAnim::Vfunc9(void* actor) {
     CPed* ped = (CPed*)actor;
-    if (gHandSignalIK_ca21e0.HasChain(1, ped))
+    if (gIkMgr.HasChain(1, ped))
         return 0;
     if (field_c == -1) {
         field_c = ((CHandSignalSelection_63a*)this)->Group(ped);
@@ -341,12 +341,12 @@ struct CHandSignalModels_63a {
     void AddRef(); // 0x4ceb90
     void RemoveRef(); // 0x4ceba0
 };
-extern CHandSignalModels_63a* gHandSignalModels_b12818[]; // 0xb12818
-extern CStreamingInfo_407 gHandSignalStreaming_95c8a0[]; // 0x95c8a0
+extern CHandSignalModels_63a* gModelInfos[]; // 0xb12818
+extern CStreamingInfo_407 gStreamingInfo[]; // 0x95c8a0
 extern int gHandSignalAnimBlock_946644; // 0x946644
-void RequestHandSignalModel_63a(int model, int flags); // 0x408b00
-int GetHandSignalAnimBlock_63a(const char* name); // 0x4ddac0
-void AddHandSignalAnimBlockRef_63a(int block); // 0x4de140
+void RequestModel(int model, int flags); // 0x408b00
+int GetAnimBlockIndex(const char* name); // 0x4ddac0
+void AddAnimBlockRef(int block); // 0x4de140
 struct CBuildHandSignalTask_63a { CTask* Create(int type); };
 struct CSignalSequenceCtor_63a { CTaskComplexSequence* Construct(); }; // 0x654f40
 
@@ -382,21 +382,21 @@ void* CTaskComplexPlayHandSignalAnim::Vfunc10(void*) {
     for (int i = 0; i < 2; ++i) {
         int model = firstModel + i;
         unsigned mask = 1u << i;
-        if (gHandSignalStreaming_95c8a0[model].loadState != 1) {
-            RequestHandSignalModel_63a(model, 8);
+        if (gStreamingInfo[model].loadState != 1) {
+            RequestModel(model, 8);
         } else if (!(field_14 & mask)) {
-            gHandSignalModels_b12818[model]->AddRef();
+            gModelInfos[model]->AddRef();
             field_14 |= mask;
         }
     }
     if ((field_14 & 3) == 3) {
         if (gHandSignalAnimBlock_946644 == -1)
-            gHandSignalAnimBlock_946644 = GetHandSignalAnimBlock_63a("ghands");
+            gHandSignalAnimBlock_946644 = GetAnimBlockIndex("ghands");
         int anim = gHandSignalAnimBlock_946644 + 0x63e7;
-        if (gHandSignalStreaming_95c8a0[anim].loadState != 1) {
-            RequestHandSignalModel_63a(anim, 8);
+        if (gStreamingInfo[anim].loadState != 1) {
+            RequestModel(anim, 8);
         } else if (!(field_14 & 4)) {
-            AddHandSignalAnimBlockRef_63a(gHandSignalAnimBlock_946644);
+            AddAnimBlockRef(gHandSignalAnimBlock_946644);
             field_14 |= 4;
         }
     }
@@ -440,35 +440,35 @@ void* CHandSignalAnimRaw_63a::Delete(unsigned deleteFlags) {
 // 0x63b5c0
 bool CHandSignalAnimRaw_63a::Process(void* actor) {
     CPed* ped = (CPed*)actor;
-    if (gHandSignalIK_ca21e0.HasChain(1, ped) || (flags & 1))
+    if (gIkMgr.HasChain(1, ped) || (flags & 1))
         return true;
     if (!anim) {
-        if (gHandSignalTempObjects_c41b10 + 1 > 0x95)
+        if (g_c41b10 + 1 > 0x95)
             return true;
         Start(ped);
     }
     return (flags & 1) != 0;
 }
 
-extern char gHandSignalAnimBlocks_bd4b90[][0x20]; // 0xbd4b90
-void RemoveHandSignalAnimBlockRef_63a(int block); // 0x4de160
-void RemoveHandSignalModel_63a(int model); // 0x408cd0
+extern char gAnimBlocks[][0x20]; // 0xbd4b90
+void RemoveAnimBlockRef(int block); // 0x4de160
+void RemoveModel(int model); // 0x408cd0
 
 // 0x63b620
 CTaskComplexPlayHandSignalAnim::~CTaskComplexPlayHandSignalAnim() {
     int firstModel = field_14 & 8 ? 0x18c : 0x18a;
-    CHandSignalModels_63a* left = gHandSignalModels_b12818[firstModel];
-    CHandSignalModels_63a* right = gHandSignalModels_b12818[firstModel + 1];
+    CHandSignalModels_63a* left = gModelInfos[firstModel];
+    CHandSignalModels_63a* right = gModelInfos[firstModel + 1];
     if (field_14 & 1)
         left->RemoveRef();
     if (field_14 & 2)
         right->RemoveRef();
     int block = gHandSignalAnimBlock_946644;
     if (field_14 & 4) {
-        RemoveHandSignalAnimBlockRef_63a(block);
+        RemoveAnimBlockRef(block);
     } else if ((*(unsigned short*)((char*)left + 8) == 0 || *(unsigned short*)((char*)right + 8) == 0)
-        && block != -1 && *(unsigned short*)(gHandSignalAnimBlocks_bd4b90[block] + 0x12) == 0) {
-        RemoveHandSignalModel_63a(block + 0x63e7);
+        && block != -1 && *(unsigned short*)(gAnimBlocks[block] + 0x12) == 0) {
+        RemoveModel(block + 0x63e7);
     }
 }
 
@@ -508,22 +508,22 @@ bool CTaskSimpleRunAnim::Vfunc7(void* p) {
     return field_c & 1;
 }
 
-CUnk_4d8050* BlendAnimation_639(void* clump, void* hier, int flags, float blend); // 0x4de620
+CUnk_4d8050* BlendAnimation_4de620(void* clump, void* hier, int flags, float blend); // 0x4de620
 void Func_63a180(void* assoc, void* data);                                       // 0x63a180 finish callback (moves the ped, see 0x63a1f0)
-extern unsigned g_c0fd74_639;                                                    // 0xc0fd74 game time (ms)
+extern unsigned gTimeMs;                                                    // 0xc0fd74 game time (ms)
 // 0x63b300
 void CTaskSimpleRunNamedAnim::Func_63b300(void* p) {
     CPed* ped = (CPed*)p;
     char* q = (char*)this;
     int t = *(int*)(q + 0x40);
     if (t >= 0) {
-        *(unsigned*)(q + 0x44) = g_c0fd74_639;
+        *(unsigned*)(q + 0x44) = gTimeMs;
         *(int*)(q + 0x48) = t;
         q[0x4c] = 1;
     }
     if (!(*(int*)(q + 0x5c) & 8))
         *(int*)(q + 0x5c) |= 4;
-    CUnk_4d8050* a = BlendAnimation_639(ped->m_rwObject, *(void**)(q + 0x3c), *(int*)(q + 0x5c), *(float*)(q + 0x38));
+    CUnk_4d8050* a = BlendAnimation_4de620(ped->m_rwObject, *(void**)(q + 0x3c), *(int*)(q + 0x5c), *(float*)(q + 0x38));
     field_8 = (int)a;
     if (field_c & 0x20)
         a->Func_4d8e10((int)Func_63a180, (int)this);
@@ -544,14 +544,14 @@ bool CTaskSimpleRunTimedAnim::Vfunc7(void* p) {
         return true;
     if (q[0x2c]) {
         if (q[0x2d]) {
-            *(unsigned*)(q + 0x24) = g_c0fd74_639;
+            *(unsigned*)(q + 0x24) = gTimeMs;
             q[0x2d] = 0;
         }
-        if (*(unsigned*)(q + 0x28) + *(unsigned*)(q + 0x24) <= g_c0fd74_639)
+        if (*(unsigned*)(q + 0x28) + *(unsigned*)(q + 0x24) <= gTimeMs)
             Vfunc6(ped, 0, 0);
     }
     if (!field_8 && !Func_4e07c0(ped->m_rwObject, *(int*)(q + 0x14))) {
-        *(unsigned*)(q + 0x24) = g_c0fd74_639;
+        *(unsigned*)(q + 0x24) = gTimeMs;
         *(int*)(q + 0x28) = *(int*)(q + 0x20);
         q[0x2c] = 1;
         CUnk_4d8050* a = Func_4de870(ped->m_rwObject, *(int*)(q + 0x10), *(int*)(q + 0x14), *(float*)(q + 0x18));
@@ -563,7 +563,7 @@ bool CTaskSimpleRunTimedAnim::Vfunc7(void* p) {
 
 // 0x63b720 target: ??_GCTaskSimpleRunNamedAnim@@UAEPAXI@Z
 
-CUnk_4d8050* GetAssoc_4e07f0_639(void* clump, int a, void* hier);                // 0x4e07f0 the clump's anim of a hierarchy
+CUnk_4d8050* GetAssoc(void* clump, int a, void* hier);                // 0x4e07f0 the clump's anim of a hierarchy
 struct CPedBone_639 { void GetBonePosition(CVector* p, int bone, int b); };      // 0x600510
 struct CEventGroup_639 { void RemoveInvalidEvents(bool onlyScript); void Compact(); }; // 0x4b2e60, 0x4b2e00
 struct CTimer_639 { bool IsOutOfTime(); };                                       // 0x422000
@@ -576,7 +576,7 @@ bool CTaskSimpleRunNamedAnim::Vfunc7(void* p) {
     char c = field_c;
     if (c & 1) {
         if (!(c & 0x20)) {
-            CUnk_4d8050* a = GetAssoc_4e07f0_639(ped->m_rwObject, 1, *(void**)(q + 0x3c));
+            CUnk_4d8050* a = GetAssoc(ped->m_rwObject, 1, *(void**)(q + 0x3c));
             CVector bone;
             bone.x = bone.y = bone.z = 0.0f;
             ((CPedBone_639*)ped)->GetBonePosition(&bone, 3, 0);
@@ -601,7 +601,7 @@ bool CTaskSimpleRunNamedAnim::Vfunc7(void* p) {
     if (q[0x4c] && ((CTimer_639*)(q + 0x44))->IsOutOfTime()) {
         if (!(*(int*)(q + 0x5c) & 8)) {
             if (field_8)
-                ((CUnk_4d8050*)field_8)->Func_4d8e10((int)DefaultAnimCB_4db9e0, 0);
+                ((CUnk_4d8050*)field_8)->Func_4d8e10((int)AssocDeleteCB, 0);
             field_c |= 1;
             field_8 = 0;
             return true;
@@ -609,7 +609,7 @@ bool CTaskSimpleRunNamedAnim::Vfunc7(void* p) {
         Vfunc6(ped, 0, 0);
     }
     if (!field_8) {
-        CUnk_4d8050* a = GetAssoc_4e07f0_639(ped->m_rwObject, 1, *(void**)(q + 0x3c));
+        CUnk_4d8050* a = GetAssoc(ped->m_rwObject, 1, *(void**)(q + 0x3c));
         if (a && *(int*)((char*)a + 0x38))
             return true;
         Func_63b300(ped);

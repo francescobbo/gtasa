@@ -51,7 +51,7 @@ struct CPad_65d {
     short Func_550a90();          // 0x550a90
     short Func_550e10();          // 0x550e10
 };
-CPad_65d* GetPad_65d(int i); // 0x550530
+CPad_65d* GetPad(int i); // 0x550530
 struct CColModel_65d { CVector min; }; // bounding box min at +0
 struct CEntity_65d { CColModel_65d* GetColModel(); }; // 0x545010
 extern float gEnterCarCamStep_8b9644[3]; // 0x8b9644 per +0x29 mode
@@ -68,9 +68,9 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     char* this_ = (char*)this;
     if (!field_c || *(int*)((char*)field_c + 0x594) == 3)
         return;
-    CPad_65d* pad = GetPad_65d(0);
+    CPad_65d* pad = GetPad(0);
     if (*(int*)((char*)ped + 0x598) == 1)
-        pad = GetPad_65d(1);
+        pad = GetPad(1);
     if (!GetSubTask())
         return;
     if (GetSubTask()->GetTaskType() != 0x322 && GetSubTask()->GetTaskType() != 0x322
@@ -158,7 +158,7 @@ CReferenced* CTaskComplexEnterCar::Func_65df20() {
     return 0;
 }
 
-bool Func_675530_65d(void* veh, int door); // 0x675530 the door is usable
+bool Func_675530(void* veh, int door); // 0x675530 the door is usable
 
 // urgent (priority 2): the subtask aborts urgently and the ped is put out at the door (stand still,
 // 0x66c9a0 set out, the door closed when usable); otherwise only a 0x320 subtask decides
@@ -174,7 +174,7 @@ bool CTaskComplexEnterCar::Vfunc6(void* ped, int priority, void* event) {
             CTaskSimpleCarSetPedOut out(field_c, field_14, false);
             out.Vfunc7(ped);
         }
-        if (field_14 && Func_675530_65d(field_c, field_14)) {
+        if (field_14 && Func_675530(field_c, field_14)) {
             CTaskSimpleCarCloseDoorFromOutside close(field_c, field_14, 0);
             close.Vfunc6(ped, 2, event);
         }
@@ -185,11 +185,11 @@ bool CTaskComplexEnterCar::Vfunc6(void* ped, int priority, void* event) {
     return false;
 }
 
-bool Func_675960_65e(CPed* ped, CReferenced* veh, int startTime, CTask* sub); // 0x675960 (player gave up entering)
-CPed* Func_675780_65e(CReferenced* veh, int door); // 0x675780 the ped at the door's seat
-bool IsGroupLeader_65e(CPed* p); // 0x6139b0
-bool Func_6755e0_65e(void* veh); // 0x6755e0
-int Func_675600_65e(void* ped);  // 0x675600
+bool Func_675960(CPed* ped, CReferenced* veh, int startTime, CTask* sub); // 0x675960 (player gave up entering)
+CPed* Func_675780(CReferenced* veh, int door); // 0x675780 the ped at the door's seat
+bool IsGroupLeader(CPed* p); // 0x6139b0
+bool Func_6755e0(void* veh); // 0x6755e0
+int Func_675600(void* ped);  // 0x675600
 // the group of a leader entering as driver hears that the leader quit (CEventLeaderQuitEnteringCarAsDriver)
 static void TellGroupLeaderQuit_65e(CPed* ped) {
     CPedGroup* g = FindPedGroupOf(ped);
@@ -206,23 +206,23 @@ static void TellGroupLeaderQuit_65e(CPed* ped) {
 void* CTaskComplexEnterCar::Vfunc10(void* p) {
     CPed* ped = (CPed*)p;
     CTask* result = field_8;
-    if (ped->IsPlayer() && !flag_10_2 && field_c && Func_675960_65e(ped, field_c, *(int*)((char*)this + 0x4c), field_8)) {
-        if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader_65e(ped) && field_8->GetTaskType() != 0x327)
+    if (ped->IsPlayer() && !flag_10_2 && field_c && Func_675960(ped, field_c, *(int*)((char*)this + 0x4c), field_8)) {
+        if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped) && field_8->GetTaskType() != 0x327)
             TellGroupLeaderQuit_65e(ped);
         CPed* occupant;
-        if (field_14 > 0 && (occupant = Func_675780_65e(field_c, field_14)) != 0 && (occupant->field_46c & 0x20000000))
+        if (field_14 > 0 && (occupant = Func_675780(field_c, field_14)) != 0 && (occupant->field_46c & 0x20000000))
             flag_10_1 = 1;
         else
             flag_10_2 = 1;
     }
-    if (!field_c || !Func_6755e0_65e(field_c) || !Func_675600_65e(ped)) {
+    if (!field_c || !Func_6755e0(field_c) || !Func_675600(ped)) {
         field_3c = 1;
         field_8->Vfunc6(ped, 0, 0);
     } else if (flag_10_0 || ped->IsPlayer()) {
         int type = field_8->GetTaskType();
         if ((type == 0x320 || type == 0xc8 || type == 0x2cb || type == 0x32a) && ped->IsPlayer()
-            && Func_675960_65e(ped, field_c, *(int*)((char*)this + 0x4c), field_8)) {
-            if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader_65e(ped))
+            && Func_675960(ped, field_c, *(int*)((char*)this + 0x4c), field_8)) {
+            if (flag_10_0 && !flag_10_1 && !flag_10_2 && IsGroupLeader(ped))
                 TellGroupLeaderQuit_65e(ped);
             result = 0;
         }

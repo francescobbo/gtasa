@@ -18,14 +18,14 @@ extern CVec_464 g_abad30_464[10]; // 0xabad30
 extern int  g_abac0c_464; // 0xabac0c
 extern int  g_abac14_464; // 0xabac14
 extern int  g_abac10_464; // 0xabac10
-extern int  g_abac08_464; // 0xabac08
-extern int  g_abac00_464; // 0xabac00
+extern int  gFloat; // 0xabac08
+extern int  gFloat_abac00; // 0xabac00
 extern char g_ababfb_464; // 0xababfb
 extern int  g_abada8_464; // 0xabada8
 extern int  g_abadac_464; // 0xabadac
 extern int  g_abadb0_464; // 0xabadb0
-extern char g_ababfa_464; // 0xababfa
-extern char g_ababf9_464; // 0xababf9
+extern char g_ababfa; // 0xababfa
+extern char g_ababf9; // 0xababf9
 extern char g_ababf8_464; // 0xababf8
 
 // 0x464ef0
@@ -47,14 +47,14 @@ void Func_464ef0() {
     g_abac0c_464 = 0;
     g_abac14_464 = 0;
     g_abac10_464 = 0;
-    g_abac08_464 = 0;
-    g_abac00_464 = 0;
+    gFloat = 0;
+    gFloat_abac00 = 0;
     g_ababfb_464 = 0;
     g_abada8_464 = 0;
     g_abadac_464 = 0;
     g_abadb0_464 = 0;
-    g_ababfa_464 = 1;
-    g_ababf9_464 = 1;
+    g_ababfa = 1;
+    g_ababf9 = 1;
     g_ababf8_464 = 0;
 }
 
@@ -67,7 +67,7 @@ extern float gListBRadius_abac40[]; // 0xabac40 (declcheck-ok: Func_464ef0 zeroe
 extern int gListBValue_abac18[];    // 0xabac18
 // appends a position, a float and a value to list A (count 0xabac14)
 // 0x465030
-void AddToListA_465030(const CVector* pos, float r, int v) {
+void AddToListA(const CVector* pos, float r, int v) {
     unsigned short n = gNumListA_abac14;
     gListAPos_abacb8[n] = *pos;
     gNumListA_abac14 = n + 1;
@@ -77,7 +77,7 @@ void AddToListA_465030(const CVector* pos, float r, int v) {
 
 // the same for list B (count 0xabac10)
 // 0x465080
-void AddToListB_465080(const CVector* pos, float r, int v) {
+void AddToListB(const CVector* pos, float r, int v) {
     unsigned short n = gNumListB_abac10;
     gListBPos_abad30[n] = *pos;
     gNumListB_abac10 = n + 1;

@@ -10,27 +10,27 @@
 #include <stdlib.h>
 char __stdcall Func_619130(int pedType, int n, CVector* pos, int type); // 0x619130
 struct CCamera_619 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
-extern CCamera_619 gCamera_bfc448;     // 0xbfc448
-char* Func_560ee0(int player);         // 0x560ee0 the player's ped
+extern CCamera_619 gCamera;     // 0xbfc448
+char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
 float Func_62f090();                   // 0x62f090
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980
 int Func_62ef20(short type);           // 0x62ef20 a model for the ped type
-CPed* Func_6301e0(int pedType, int model, CVector* pos, bool b); // 0x6301e0 creates a ped
-void Func_62e8f0(CEntity* e);          // 0x62e8f0 removes a ped
-float Func_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-void SetClumpPluginInt_767200(void* obj, int v); // 0x767200
-float Func_582a50(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
-bool Func_583820(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
+CPed* AddPed(int pedType, int model, CVector* pos, bool b); // 0x6301e0 creates a ped
+void RemovePed_62e8f0(CEntity* e);          // 0x62e8f0 removes a ped
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+void SetClumpPluginInt(void* obj, int v); // 0x767200
+float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
+bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 extern char gPedGroupAllocator_94565c[4]; // 0x94565c (a CPedGroupDefaultTaskAllocator object)
-extern char* gModelInfos_617[]; // 0xb12818
+extern char* gModelInfos[]; // 0xb12818
 extern float g_8bae28; // 0x8bae28 0.5
 // shortcut: stand-in for the CTaskComplexBeInGroup ctor (the class is still abstract in
 // tasks/TaskComplexClasses.h); use `new CTaskComplexBeInGroup` once it declares its slots
 struct CBeInGroupInit_619 { CBeInGroupInit_619(int group, char a); }; // 0x655250
 #include <new>
 struct CPedPool_617 { char* objects; unsigned char* flags; int size; };
-extern CPedPool_617* gPedPool_c018a8;  // 0xc018a8 (0x7c4 per ped)
-void Func_5a52d0(int type, int handle); // 0x5a52d0 (blip removal for a ped handle)
+extern CPedPool_617* gPedPool;  // 0xc018a8 (0x7c4 per ped)
+void ClearBlip(int type, int handle); // 0x5a52d0 (blip removal for a ped handle)
 int Func_612050();                     // 0x612050 random held object model (-1 none)
 bool Func_469de0();                    // 0x469de0
 extern char g_c96770;                  // 0xc96770
@@ -68,8 +68,8 @@ struct CScriptMarker_617 {
     void ClearB();  // 0x612da0 (on record + 0x28)
 };
 extern char gMarkerActive_c96768[8];       // 0xc96768
-extern short gMarkerIds_c96758[8];         // 0xc96758
-extern char gMarkers_c96788[8][0x2d4];     // 0xc96788
+extern short gScrRefs8[8];         // 0xc96758
+extern char gPedGroups_c96788[8][0x2d4];     // 0xc96788
 // ---- group event responses (0x617e50): per event type, the response task (+0xe) against the
 // event's ped (+0x14), as a task allocator
 class CTaskAllocator* Func_614640(CEvent* e, CPedGroup* g, CPed* p); // 0x614640
@@ -100,9 +100,9 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p);              
 class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p);                  // 0x616500
 class CTaskAllocator* Func_616720(CEvent* e, CPedGroup* g, CPed* p);                // 0x616720
 class CTaskAllocator* Func_6171a0(CPedGroup* g, CPed* o, CPed* p, int b);           // 0x6171a0
-int Func_407320_617(int lo, int hi); // 0x407320 random int in [lo, hi)
+int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
 static inline CPedGroup* PlayerGroup_617() {
-    return &gPedGroups[*(int*)(*(char**)(Func_560ee0(-1) + 0x480) + 0x38)];
+    return &gPedGroups[*(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38)];
 }
 static inline bool InGroup_617(CPedGroup* g, CPed* o) {
     for (int i = 0; i < 7; i++)
@@ -211,8 +211,8 @@ struct CIKChains_615 {
     void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
                      int a10, char force); // 0x636750
 };
-extern CIKChains_615 gIKChains_ca21e0_615; // 0xca21e0
-extern float g_8a4448_615; // 0x8a4448 999999
+extern CIKChains_615 gIkMgr; // 0xca21e0
+extern float g_8a4448; // 0x8a4448 999999
 // 0x615fd0
 class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !((CUnk_6ac4b8_2*)((char*)o->m_intelligence + 4))->FindTaskByType(0x390))
@@ -224,7 +224,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     if (!type || type == 1)
         return 0;
     CPed* best = 0;
-    float bestD = g_8a4448_615;
+    float bestD = g_8a4448;
     CPed** m = g->membership.members;
     for (int n = 7; n; n--, m++) {
         CPed* q = *m;
@@ -255,7 +255,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
         if (q && q != best)
-            gIKChains_ca21e0_615.Func_636750((int)g_str_8b74e0, q, (int)best, Func_407320_617(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750((int)g_str_8b74e0, q, (int)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = (int)o;
     ((CTaskRaw_615f*)task)->Func_6b07f0();
@@ -280,7 +280,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     if (!type || type == 1)
         return 0;
     CPed* best = 0;
-    float bestD = g_8a4448_615;
+    float bestD = g_8a4448;
     CPed** m = g->membership.members;
     for (int n = 7; n; n--, m++) {
         CPed* q = *m;
@@ -300,7 +300,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     }
     if (!best || bestD < 16.0f || bestD > 100.0)
         return 0;
-    int greet = Func_407320_617(0, 6);
+    int greet = RandomRange(0, 6);
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
     char task[0x78];
@@ -312,7 +312,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     for (int n = 8; n; n--, m++) {
         CPed* q = *m;
         if (q && q != best)
-            gIKChains_ca21e0_615.Func_636750((int)g_str_8b74f0, q, (int)best, Func_407320_617(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
+            gIkMgr.Func_636750((int)g_str_8b74f0, q, (int)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = (int)o;
     ((CTaskRaw_6162*)task)->Func_6b08b0();
@@ -401,9 +401,9 @@ void CPedGroupMembership::Flush() {
         if (!(*slot)->IsPlayer()) {
             CPed* p = *slot;
             if (p->field_474 & 0x2000) {
-                CPedPool_617* pool = gPedPool_c018a8;
+                CPedPool_617* pool = gPedPool;
                 int i = ((char*)p - pool->objects) / 0x7c4;
-                Func_5a52d0(2, (i << 8) + pool->flags[i]);
+                ClearBlip(2, (i << 8) + pool->flags[i]);
                 (*slot)->field_474 &= ~0x2000;
             }
             ((CUnk_61bb76*)(*slot)->m_intelligence)->Func_61cee0();
@@ -428,9 +428,9 @@ void CPedGroupMembership::Func_616d30(CPed* p) {
         (*slot)->CleanUpOldReference((void**)slot);
     if (!(*slot)->IsPlayer()) {
         if ((*slot)->field_474 & 0x2000) {
-            CPedPool_617* pool = gPedPool_c018a8;
+            CPedPool_617* pool = gPedPool;
             int idx = ((char*)*slot - pool->objects) / 0x7c4;
-            Func_5a52d0(2, (idx << 8) + pool->flags[idx]);
+            ClearBlip(2, (idx << 8) + pool->flags[idx]);
             (*slot)->field_474 &= ~0x2000u;
         }
         ((CUnk_61bb76*)(*slot)->m_intelligence)->Func_61cee0();
@@ -501,7 +501,7 @@ class CTaskAllocator* Func_616fb0(CEvent* e, CPedGroup* g, CPed* p) {
     if (PlayerGroup_617()->membership.IsMember(o))
         return 0;
     if (task == 0x5e0)
-        return Func_615940(g, o, p, Func_407320_617(3000, 5000), 1000);
+        return Func_615940(g, o, p, RandomRange(3000, 5000), 1000);
     if (task == 0x5e4)
         return Func_615d70(g, o, p);
     return 0;
@@ -545,16 +545,16 @@ void RemoveAllFollowers(int i) {
 }
 
 // 0x6174c0
-void InitScriptMarkers_6174c0() {
+void InitScriptMarkers() {
     for (int i = 0; i < 8; i++) {
-        char* m = gMarkers_c96788[i];
+        char* m = gPedGroups_c96788[i];
         if (gMarkerActive_c96768[i]) {
             gMarkerActive_c96768[i] = 0;
             ((CScriptMarker_617*)m)->ClearA();
             ((CScriptMarker_617*)(m + 0x28))->ClearB();
             m[0x2c8] = 0;
         }
-        gMarkerIds_c96758[i] = 1;
+        gScrRefs8[i] = 1;
     }
 }
 
@@ -805,11 +805,11 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
     float step = (float)(6.2831854820251465 / n);
     float c = cosf(step);
     float r = sqrtf((float)(0.5 / (1.0f - c)));
-    if (!gCamera_bfc448.IsSphereVisible(pos, r)) {
+    if (!gCamera.IsSphereVisible(pos, r)) {
         if (!Func_624980(pos, r, -1, 0, 1, 1, 1))
             return false;
     } else {
-        char* player = Func_560ee0(-1);
+        char* player = FindPlayerPed(-1);
         CVector* pp = ((CEntity*)player)->m_matrix ? &((CEntity*)player)->m_matrix->pos : (CVector*)&((CEntity*)player)->m_placement;
         float dx = pos->x - pp->x;
         float dy = pos->y - pp->y;
@@ -835,7 +835,7 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
         float ox = (float)(cosf(a) * rad);
         float oy = (float)(sinf(a) * rad);
         bool found;
-        float z = (float)(Func_582a50((float)(pos->x + ox), (float)(pos->y + oy), (float)(pos->z + 1.0), &found, 0) + 1.0);
+        float z = (float)(GroundZ((float)(pos->x + ox), (float)(pos->y + oy), (float)(pos->z + 1.0), &found, 0) + 1.0);
         if (!found)
             continue;
         if (!(pos->z < z))
@@ -847,10 +847,10 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
         if (i == 0)
             first = at;
         int model = Func_62ef20((short)(pedType - 7));
-        if (!*(int*)(gModelInfos_617[model] + 0x1c))
+        if (!*(int*)(gModelInfos[model] + 0x1c))
             continue;
         CEntity* near_[9] = { 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-        Func_624980(&at, *(float*)(*(char**)(gModelInfos_617[model] + 0x14) + 0x24), 9, near_, 1, 1, 1);
+        Func_624980(&at, *(float*)(*(char**)(gModelInfos[model] + 0x14) + 0x24), 9, near_, 1, 1, 1);
         bool blocked = false;
         for (int k = 0; k < 9; k++) {
             if (!near_[k])
@@ -869,25 +869,25 @@ char __stdcall Func_619130(int pedType, int n, CVector* pos, int type) {
             clear = true;
             level = true;
         } else {
-            clear = Func_583820(&at, &first, 1, 0, 0, 0, 0, 0, 0);
+            clear = IsLineOfSightClear(&at, &first, 1, 0, 0, 0, 0, 0, 0);
             level = fabsf(at.z - first.z) < 1.0f;
         }
         if (blocked || !clear || !level)
             continue;
-        CPed* p = Func_6301e0(pedType, model, &at, 0);
+        CPed* p = AddPed(pedType, model, &at, 0);
         if (!p) {
-            Func_62e8f0(0); // sic: removes nothing
+            RemovePed_62e8f0(0); // sic: removes nothing
             continue;
         }
         peds[made++] = p;
-        float h = Func_54cae0(pos->x, pos->y, at.x, at.y);
+        float h = GetRadianAngleBetweenPoints_54cae0(pos->x, pos->y, at.x, at.y);
         p->field_558 = h;
         p->field_55c = h;
-        SetClumpPluginInt_767200(p->m_rwObject, 0);
+        SetClumpPluginInt(p->m_rwObject, 0);
     }
     if (made < 1) {
         for (int k = 0; k < made; k++)
-            Func_62e8f0(peds[k]);
+            RemovePed_62e8f0(peds[k]);
         return false;
     }
     CPedGroup* grp = &gPedGroups[g];
@@ -942,23 +942,23 @@ struct CMatrix_61a : CMatrix {
     CMatrix_61a(float* rw, bool owns); // 0x5b2770
     ~CMatrix_61a();                    // 0x5b1130
 };
-void* GetAnimHierarchyFromSkinClump_61a(void* clump); // 0x761890
-int RpHAnimIDGetIndex_61a(void* hier, int tag);       // 0x7f99a0
-char* Func_7f9920_61a(void* hier);                    // 0x7f9920 (the hierarchy's matrices, 0x40 each)
-void* Func_81ffd0_61a(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
-float LimitAngle_61a(float a);                        // 0x54ca40
-extern int gPluginAnim_61a;                           // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
+void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
+int RpHAnimIDGetIndex(void* hier, int tag);       // 0x7f99a0
+char* RpHAnimHierarchyGetMatrixArray(void* hier);                    // 0x7f9920 (the hierarchy's matrices, 0x40 each)
+void* RwFrameRotate_81ffd0(void* frame, const CVector* axis, float angle, int combine); // 0x81ffd0 rotates a frame
+float LimitAngle(float a);                        // 0x54ca40
+extern int gPluginAnim;                           // 0xbd6f4c clump anim data (frames +0x10, 0x18 each)
 extern char g_c97e20;                                 // 0xc97e20
 extern CVector g_9456f4;                              // 0x9456f4 (0, 0, 1)
 // the ped's anim frame (0x18-byte records, rw frame at +0x10) of a bone id
-#define BONE_FRAME_61A(data, hier, id) (*(void**)(*(char**)((data) + 0x10) + RpHAnimIDGetIndex_61a(hier, id) * 0x18 + 0x10))
+#define BONE_FRAME_61A(data, hier, id) (*(void**)(*(char**)((data) + 0x10) + RpHAnimIDGetIndex(hier, id) * 0x18 + 0x10))
 // +0xc / +0x14 / +0x18 clamped (outside +-0.01 only; +0xc scaled by +0x10, which eases to 1 or
 // 0.85); in states 0x36 / 0x37 or with +0x474 flag 0x100000 the whole clump frame is turned
 // instead; else bone 2 (or 0x33-0x35 and 0x29-0x2b with the frame) by +0xc, 0x2b / 0x35 by +0x14
 // 0x61a140
 void CPedMember_50c::Func_61a140() {
-    char* data = *(char**)((char*)m_ped->m_rwObject + gPluginAnim_61a);
-    void* hier = GetAnimHierarchyFromSkinClump_61a(m_ped->m_rwObject);
+    char* data = *(char**)((char*)m_ped->m_rwObject + gPluginAnim);
+    void* hier = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     CPed* ped = m_ped;
     int st = ped->m_pedState;
     bool whole = false;
@@ -1008,27 +1008,27 @@ void CPedMember_50c::Func_61a140() {
             void* frame = BONE_FRAME_61A(data, hier, 2);
             CTask* task = (CTask*)((CUnk_6ac4b8_2*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0();
             if (task && ((CTask*)((CUnk_6ac4b8_2*)((char*)m_ped->m_intelligence + 4))->Func_6ad8d0())->GetTaskType() == 0x403) {
-                Func_81ffd0_61a(frame, &g_9456f4, (float)(field_c * 180.0 / 3.1415927410125732), 1);
+                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(field_c * 180.0 / 3.1415927410125732), 1);
                 m_ped->field_470 |= 0x4000;
             } else {
-                Func_81ffd0_61a(frame, &g_9456f4, (float)(-field_c * 180.0 / 3.1415927410125732 * 0.75), 1);
+                RwFrameRotate_81ffd0(frame, &g_9456f4, (float)(-field_c * 180.0 / 3.1415927410125732 * 0.75), 1);
                 m_ped->field_470 |= 0x4000;
                 for (int side = 0; side < 2; side++) {
                     int b = side ? 0x29 : 0x33;
-                    int i = RpHAnimIDGetIndex_61a(hier, b);
-                    float a = (float)asin(*(float*)(Func_7f9920_61a(hier) + i * 0x40 + 0x18));
+                    int i = RpHAnimIDGetIndex(hier, b);
+                    float a = (float)asin(*(float*)(RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40 + 0x18));
                     float v = a;
                     if (g_c97e20)
                         v = (float)fabs(a);
-                    Func_81ffd0_61a(BONE_FRAME_61A(data, hier, b), &g_9456f4, (float)(v * 30.0 * field_c), 2);
+                    RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b), &g_9456f4, (float)(v * 30.0 * field_c), 2);
                     float t = -field_c * a;
                     if (t < 0.0)
                         t = 0.0f;
-                    Func_81ffd0_61a(BONE_FRAME_61A(data, hier, b + 1), &g_9456f4, (float)(t * -30.0), 2);
+                    RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b + 1), &g_9456f4, (float)(t * -30.0), 2);
                     t = a;
                     if (t < 0.0)
                         t = 0.0f;
-                    Func_81ffd0_61a(BONE_FRAME_61A(data, hier, b + 2), &g_9456f4, (float)(t * -30.0 * field_c), 2);
+                    RwFrameRotate_81ffd0(BONE_FRAME_61A(data, hier, b + 2), &g_9456f4, (float)(t * -30.0 * field_c), 2);
                 }
                 void* clump = m_ped->m_rwObject;
                 CMatrix_61a m(clump ? (float*)(*(char**)((char*)clump + 4) + 0x10) : 0, false);
@@ -1059,13 +1059,13 @@ void CPedMember_50c::Func_61a140() {
             axis.x = 0.0f;
             for (int k = 0; k < 2; k++) {
                 int b = k ? 0x35 : 0x2b;
-                int i = RpHAnimIDGetIndex_61a(hier, b);
+                int i = RpHAnimIDGetIndex(hier, b);
                 void* frame = *(void**)(*(char**)(data + 0x10) + i * 0x18 + 0x10);
-                float* mt = (float*)(Func_7f9920_61a(hier) + i * 0x40);
-                float h = LimitAngle_61a((float)atan2(mt[9], mt[8]) - m_ped->field_558);
+                float* mt = (float*)(RpHAnimHierarchyGetMatrixArray(hier) + i * 0x40);
+                float h = LimitAngle((float)atan2(mt[9], mt[8]) - m_ped->field_558);
                 axis.y = (float)cos(h);
                 axis.z = (float)sin(h);
-                Func_81ffd0_61a(frame, &axis, (float)(field_14 * 180.0 / 3.1415927410125732), 1);
+                RwFrameRotate_81ffd0(frame, &axis, (float)(field_14 * 180.0 / 3.1415927410125732), 1);
             }
             m_ped->field_470 |= 0x4000;
         } else

@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
 
 class CUnk_6a51e0 { // placeholder: class unknown (row 0x6a51e0)
 public:
@@ -23,7 +23,7 @@ int CTaskSimpleGetUp::GetTaskType() { return 205; }
 // 0x6a3600
 CTaskSimpleGetUp::~CTaskSimpleGetUp() {
     if (field_c) {
-        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+        ((CUnk_4d8050*)field_c)->Func_4d8e10((int)AssocDeleteCB, 0);
     }
 }
 

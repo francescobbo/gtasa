@@ -57,7 +57,7 @@ bool CRect::IsPointInside(float* p, float margin) {
 }
 
 // 0x404350
-float Min_404350(float a, float b) {
+float Min(float a, float b) {
     if (a < b)
         return a;
     return b;

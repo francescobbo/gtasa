@@ -69,11 +69,11 @@ void* CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc8(void* p) {
 }
 
 #include "tasks/TaskSimpleClasses.h"
-extern float g_8badf4_653; // 0x8badf4 0.5
-extern float g_8badf8_653; // 0x8badf8 0.2
+extern float g_8badf4; // 0x8badf4 0.5
+extern float g_8badf8; // 0x8badf8 0.2
 // 0x653c10
 void* CTaskComplexObserveTrafficLightsAndAchieveHeading::Vfunc9(void* p) {
-    return new CTaskSimpleAchieveHeading(field_10, g_8badf4_653, g_8badf8_653);
+    return new CTaskSimpleAchieveHeading(field_10, g_8badf4, g_8badf8);
 }
 
 // 0x653c90

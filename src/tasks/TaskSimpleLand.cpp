@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskPlaceholders.h"
 #include "tasks/TaskSimpleClasses.h"
-void Func_4db9e0(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
 
 // 0x6a4640
 int CTaskSimpleLand::GetTaskType() { return 242; }
@@ -11,7 +11,7 @@ int CTaskSimpleLand::GetTaskType() { return 242; }
 // 0x6a4650
 CTaskSimpleLand::~CTaskSimpleLand() {
     if (field_8) {
-        field_8->Func_4d8e10((int)Func_4db9e0, 0);
+        field_8->Func_4d8e10((int)AssocDeleteCB, 0);
     }
 }
 
@@ -23,8 +23,8 @@ bool CTaskSimpleLand::Vfunc6(void* ped, int priority, void* event) {
         if (field_8) {
             field_8->field_1c = -1000.0f;
             *(unsigned short*)((char*)field_8 + 0x2e) |= 4;
-            field_8->Func_4d8e10((int)Func_4db9e0, 0);
-            field_8->Func_4d8df0((int)Func_4db9e0, 0);
+            field_8->Func_4d8e10((int)AssocDeleteCB, 0);
+            field_8->Func_4d8df0((int)AssocDeleteCB, 0);
             field_8 = 0;
         }
         *(unsigned*)((char*)ped + 0x46c) &= ~0x400u;

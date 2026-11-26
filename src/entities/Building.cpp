@@ -68,14 +68,14 @@ struct CModelInfo_403 { // placeholder: entry of the table at 0xb12818
     char pad_0[0x8];
     short field_8; // +0x8
 };
-extern CModelInfo_403* g_b12818[]; // 0xb12818
-void Func_408cd0(int a0);          // 0x408cd0
-// calls Vfunc8, calls Func_408cd0 on the old index if its entry's field_8 is 0, stores the new index
+extern CModelInfo_403* gModelInfos[]; // 0xb12818
+void RemoveModel(int a0);          // 0x408cd0
+// calls Vfunc8, calls RemoveModel on the old index if its entry's field_8 is 0, stores the new index
 // 0x403ed0
 void CEntity::Func_403ed0(short a0) {
     DeleteRwObject();
-    if (g_b12818[m_modelIndex]->field_8 == 0)
-        Func_408cd0(m_modelIndex);
+    if (gModelInfos[m_modelIndex]->field_8 == 0)
+        RemoveModel(m_modelIndex);
     m_modelIndex = a0;
 }
 
@@ -147,7 +147,7 @@ void* CBuilding::operator new(unsigned int) { return g_c018b0->Func_403fd0(); }
 
 // true if p is a building-pool slot in use (null-safe)
 // 0x4040f0
-bool Func_4040f0(CPoolSlot_403* p) {
+bool IsBuildingPointerValid(CPoolSlot_403* p) {
     if (!p)
         return false;
     int i = p - g_c018b0->field_0;

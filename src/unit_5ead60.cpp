@@ -119,12 +119,12 @@ public:
 // 0x5ec2f0
 void CUnk_5cd0de::Func_5ec2f0(int a0) { field_0 = a0; }
 
-extern char g_lit_ca3100[]; // 0xca3100
+extern char gSaveSlotNames[]; // 0xca3100
 // 0x5ec940
-int Func_5ec940(int a0) { return a0 * 260 + (int)g_lit_ca3100; }
+int SaveSlotName(int a0) { return a0 * 260 + (int)gSaveSlotNames; }
 
-extern char g_lit_b0d05c[]; // 0xb0d05c
-extern char g_lit_b0d068[]; // 0xb0d068
+extern char g_b0d05c[]; // 0xb0d05c
+extern char g_b0d068[]; // 0xb0d068
 // 0x5edf70
 void CUnk_5ec2c7::Func_5edf70(CUnk_5ec2c7* p0) {
     field_0 = p0->field_b8;
@@ -171,10 +171,10 @@ void CUnk_5ec2c7_2::Func_5ee030(CUnk_5ec2c7_2* p0) {
 }
 
 // 0x5ef8e0
-bool Func_5ef8e0() { Func_5eccb0((int)g_lit_b0d05c, 4); Func_5eccb0((int)g_lit_b0d068, 6720); return true; }
+bool Func_5ef8e0() { Func_5eccb0((int)g_b0d05c, 4); Func_5eccb0((int)g_b0d068, 6720); return true; }
 
 // 0x5ef910
-bool Func_5ef910() { Func_5ecd30((int)g_lit_b0d05c, 4); Func_5ecd30((int)g_lit_b0d068, 6720); return true; }
+bool Func_5ef910() { Func_5ecd30((int)g_b0d05c, 4); Func_5ecd30((int)g_b0d068, 6720); return true; }
 
 // 0x5f1800
 int CUnk_5cd0de::Func_5f1800(int a0) { return field_230[a0]; }

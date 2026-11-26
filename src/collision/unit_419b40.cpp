@@ -56,15 +56,15 @@ void* ColPluginDtor_419b50(void* obj, int, int) { return obj; }
 // 0x419b60
 void* ColPluginCopy_419b60(void* obj, int, int) { return obj; }
 
-extern int  gColPluginBuf_d19c28[]; // 0xd19c28: scratch buffer the chunk is read into
+extern int  gColPluginBuf[]; // 0xd19c28: scratch buffer the chunk is read into
 extern char* gColPluginModelInfo_419; // 0x9e0548
-void Func_7786f0_419();             // 0x7786f0
-void Func_778700_419();             // 0x778700
-int  RwStreamRead_419(void* s, void* buf, int len); // 0x8211e0
-void LoadColVer1_419(const void* buf, void* col, const char* name);          // 0x547620
-void LoadColVer2_419(const void* buf, int size, void* col, const char* name); // 0x547e90
-void LoadColVer3_419(const void* buf, int size, void* col, const char* name); // 0x547ca0
-void LoadColVer4_419(const void* buf, int size, void* col, const char* name); // 0x547ab0
+void Func_7786f0();             // 0x7786f0
+void Func_778700();             // 0x778700
+int  RwStreamRead(void* s, void* buf, int len); // 0x8211e0
+void LoadCollisionModel(const void* buf, void* col, const char* name);          // 0x547620
+void LoadCollisionModelVer2(const void* buf, int size, void* col, const char* name); // 0x547e90
+void LoadCollisionModelVer3(const void* buf, int size, void* col, const char* name); // 0x547ca0
+void LoadCollisionModelVer4(const void* buf, int size, void* col, const char* name); // 0x547ab0
 struct CColModelNew_419 {
     CColModelNew_419(); // 0x41a8c0
     char b[0x30];
@@ -79,24 +79,24 @@ struct CColModelMA_419 {
 // collision chunk in a model file (COLL / COL2 / COL3 / COL4), given to the model info being read
 // 0x419b70
 void* ReadColPlugin_419b70(void* s, int len) {
-    Func_7786f0_419();
-    RwStreamRead_419(s, gColPluginBuf_d19c28, len);
+    Func_7786f0();
+    RwStreamRead(s, gColPluginBuf, len);
     CColModelNew_419* col = (CColModelNew_419*)ColModelNew_419(0x30);
     if (col)
         col->CColModelNew_419::CColModelNew_419();
-    char* body = (char*)gColPluginBuf_d19c28 + 0x20;
-    int size = gColPluginBuf_d19c28[1] - 0x18;
-    switch (gColPluginBuf_d19c28[0]) {
-    case 0x4c4c4f43: LoadColVer1_419(body, col, 0); break;            // "COLL"
-    case 0x324c4f43: LoadColVer2_419(body, size, col, 0); break;      // "COL2"
-    case 0x334c4f43: LoadColVer3_419(body, size, col, 0); break;      // "COL3"
-    case 0x344c4f43: LoadColVer4_419(body, size, col, 0); break;      // "COL4"
-    default: LoadColVer1_419(gColPluginBuf_d19c28, col, 0); break;
+    char* body = (char*)gColPluginBuf + 0x20;
+    int size = gColPluginBuf[1] - 0x18;
+    switch (gColPluginBuf[0]) {
+    case 0x4c4c4f43: LoadCollisionModel(body, col, 0); break;            // "COLL"
+    case 0x324c4f43: LoadCollisionModelVer2(body, size, col, 0); break;      // "COL2"
+    case 0x334c4f43: LoadCollisionModelVer3(body, size, col, 0); break;      // "COL3"
+    case 0x344c4f43: LoadCollisionModelVer4(body, size, col, 0); break;      // "COL4"
+    default: LoadCollisionModel(gColPluginBuf, col, 0); break;
     }
     ((CColModelMA_419*)col)->MakeMultipleAlloc();
     ((CModelInfoCol_419*)gColPluginModelInfo_419)->SetColModel(col, true);
     *(unsigned short*)(gColPluginModelInfo_419 + 0x12) |= 0x800;
-    Func_778700_419();
+    Func_778700();
     return s;
 }
 
@@ -140,7 +140,7 @@ void MemFree(void* p);                           // 0x778680
 void MemFree(void* p); // 0x778680
 extern void* g_9e0548_419; // 0x9e0548: model info whose collision is being read
 // 0x419d40
-void Func_419d40(void* mi) { g_9e0548_419 = mi; }
+void SetColModelInfo(void* mi) { g_9e0548_419 = mi; }
 
 // CColData_414 seen with its (out-of-line) default ctor: everything cleared, flags bits 0-2 too
 struct CColDataCtor_419 { CColDataCtor_419(); char b[0x30]; };
@@ -521,7 +521,7 @@ void* ColModelNew_41a9b0(size_t) { return gColModelPool_41a->New(); }
 
 // CColModel operator delete: back to the col model pool
 // 0x41a9c0
-void ColModelDelete_41a9c0(void* p) {
+void ColModelDelete(void* p) {
     CPoolRaw_41a* pool = gColModelPool_c018bc;
     int i = ((char*)p - (char*)pool->objects) / 0x30;
     pool->flags[i] |= 0x80;
@@ -562,7 +562,7 @@ void CColSphere_41aa60::Set(float r, const CVector& c, unsigned char m, unsigned
     light = l;
 }
 
-bool SolveQuadratic_41a(float a, float b, float c, float* t1, float* t2); // 0x54ce50
+bool SolveQuadratic(float a, float b, float c, float* t1, float* t2); // 0x54ce50
 // where the ray from + t * dir meets the sphere (both roots)
 // 0x41ab10
 void CUnk_419b40_4::Func_41ab10(CUnk_419b40_4* p0, CUnk_419b40_4* p1) {
@@ -585,7 +585,7 @@ bool CColSphere_41aa60::IntersectRay(const CVector* from, const CVector* dir, CV
     float bb = b + b;
     float c = (dz * dz + dx * dx + dy * dy) - radius * radius;
     float t1, t2;
-    if (!SolveQuadratic_41a(1.0f, bb, c, &t1, &t2))
+    if (!SolveQuadratic(1.0f, bb, c, &t1, &t2))
         return false;
     in->x = from->x + t1 * dir->x;
     in->y = from->y + dir->y * t1;

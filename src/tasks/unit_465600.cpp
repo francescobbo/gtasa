@@ -34,11 +34,11 @@ int CTaskComplexWanderCop::Vfunc11() { return 1; }
 
 // 0x465770 target: ??_GCTaskComplexWanderCop@@UAEPAXI@Z
 
-FILE* FileOpen_465(const char* name, const char* mode); // 0x5488a0
-int   FileRead_465(FILE* f, void* buf, int size);       // 0x5488f0
-int   FileClose_465(FILE* f);                           // 0x548970
-extern char gNumRoadBlocks_abaf24;      // 0xabaf24 (byte: road blocks active)
-extern char gRoadBlockFlags_abadd8[0x145]; // 0xabadd8
+FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
+int   FileRead(FILE* f, void* buf, int size);       // 0x5488f0
+int   FileClose(FILE* f);                           // 0x548970
+extern char gRoadBlocksActive;      // 0xabaf24 (byte: road blocks active)
+extern char gRoadBlockDone[0x145]; // 0xabadd8
 extern int  gNumRoadBlockNodes_abaf20;  // 0xabaf20
 extern char gRoadBlockNodes_abaf30[0x514]; // 0xabaf30
 extern char gRoadBlockCars_abb460[16][0x1c]; // 0xabb460
@@ -50,13 +50,13 @@ void Func_4658a0() {
 }
 // road blocks: node list from data\paths\roadblox.dat, no active blocks
 // 0x465b10
-void InitRoadBlocks_465b10() {
-    gNumRoadBlocks_abaf24 = 0;
-    memset(gRoadBlockFlags_abadd8, 1, 0x145);
-    FILE* f = FileOpen_465("data\\paths\\roadblox.dat", "rb");
-    FileRead_465(f, &gNumRoadBlockNodes_abaf20, 4);
-    FileRead_465(f, gRoadBlockNodes_abaf30, 0x514);
-    FileClose_465(f);
+void InitRoadBlocks() {
+    gRoadBlocksActive = 0;
+    memset(gRoadBlockDone, 1, 0x145);
+    FILE* f = FileOpen("data\\paths\\roadblox.dat", "rb");
+    FileRead(f, &gNumRoadBlockNodes_abaf20, 4);
+    FileRead(f, gRoadBlockNodes_abaf30, 0x514);
+    FileClose(f);
     for (int i = 0; i < 16; i++)
         gRoadBlockCars_abb460[i][0] = 0;
 }

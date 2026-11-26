@@ -37,7 +37,7 @@ public:
 
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-int Func_4e4240(int lo, int hi); // 0x4e4240: random in [lo, hi]
+int RandomTrackIndex(int lo, int hi); // 0x4e4240: random in [lo, hi]
 extern int g_c0fd74;             // 0xc0fd74
 extern int g_bf0ca8[0x168];      // 0xbf0ca8
 extern int g_bf0a20;             // 0xbf0a20
@@ -87,7 +87,7 @@ void Func_4ee550() {
 // 0x4ee5f0
 void Func_4ee5f0() {
     for (int i = 0; i < 0x168; i++)
-        g_bf0ca8[i] = g_c0fd74 + Func_4e4240(3000, 7000);
+        g_bf0ca8[i] = g_c0fd74 + RandomTrackIndex(3000, 7000);
     g_bf0a20 = 0;
 }
 
@@ -211,7 +211,7 @@ void CUnk_4ee340::Func_4eee40() {
 // 0x4eefe0
 short CAEPedSpeechAudioEntity::Vfunc4() { return *(short*)((char*)this + 0x94); }
 
-unsigned HashKeyUpper_4ef(const char* s);   // 0x54d090
+unsigned HashKeyUpper(const char* s);   // 0x54d090
 extern char gSpeechModelNames_936798[0x2d][0x14]; // 0x936798 model names with a fixed voice
 struct CSpeechModelVoice_4ef { unsigned short voice, type; unsigned char b; char pad; };
 extern CSpeechModelVoice_4ef gSpeechModelVoices_936b28[0x2d]; // 0x936b28
@@ -220,7 +220,7 @@ extern CSpeechModelVoice_4ef gSpeechModelVoices_936b28[0x2d]; // 0x936b28
 bool CAEPedSpeechAudioEntity::Func_4ef030(int modelKey) {
     short i;
     for (i = 0; i < 0x2d; i++)
-        if (HashKeyUpper_4ef(gSpeechModelNames_936798[i]) == (unsigned)modelKey)
+        if (HashKeyUpper(gSpeechModelNames_936798[i]) == (unsigned)modelKey)
             break;
     if (i == 0x2d)
         return false;
@@ -389,8 +389,8 @@ extern char g_bf0a17;                       // 0xbf0a17
 extern void* g_bf0a48;                      // 0xbf0a48 the conversation's two peds
 extern void* g_bf0a44;                      // 0xbf0a44
 struct CMatrix_4f0 { char pad[0x30]; CVector pos; };
-extern CMatrix_4f0* gCamMatrix_4f0;         // 0xbfc45c
-extern CVector gCamPlacement_4f0;           // 0xbfc44c
+extern CMatrix_4f0* gCamMatrix;         // 0xbfc45c
+extern CVector gCamPos;           // 0xbfc44c
 struct CPed_4f0 {
     bool Func_60bcc0(); // 0x60bcc0 its voice has sound 0xa9
     bool Func_60bc70(); // 0x60bc70 it is talking
@@ -421,8 +421,8 @@ bool Func_4ee630() {
     return false;
 }
 
-extern short gConversationExchanges_bf0a24; // 0xbf0a24
-extern short gConversationLines_bf0a28[8]; // 0xbf0a28
+extern short gConversationExchanges; // 0xbf0a24
+extern short gConversationLines[8]; // 0xbf0a28
 
 static bool UsesAlternateGreeting_4ee880(void* ped) {
     int type = *(int*)((char*)ped + 0x598);
@@ -431,45 +431,45 @@ static bool UsesAlternateGreeting_4ee880(void* ped) {
 
 // 0x4ee880
 void Func_4ee880() {
-    short* lines = gConversationLines_bf0a28;
+    short* lines = gConversationLines;
     for (int i = 0; i < 8; ++i)
         lines[i] = 0;
     lines[0] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa5 : 0xa6;
     lines[1] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa5 : 0xa6;
-    int topic = Func_4e4240(1, 10);
+    int topic = RandomTrackIndex(1, 10);
     switch (topic) {
     case 1: case 2: case 3: case 4: {
-        gConversationExchanges_bf0a24 = 3;
-        bool variant = Func_4e4240(0, 1) != 0;
+        gConversationExchanges = 3;
+        bool variant = RandomTrackIndex(0, 1) != 0;
         lines[2] = variant ? 0xab : 0xaa;
         lines[3] = variant ? 0xa2 : 0xa1;
         lines[4] = 0xa9;
-        int reply = Func_4e4240(0, 2);
+        int reply = RandomTrackIndex(0, 2);
         lines[5] = reply == 0 ? 0xa2 : (reply == 1 ? 0xa1 : 0xa3);
         lines[6] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa7 : 0xa8;
         lines[7] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa7 : 0xa8;
         break;
     }
     case 5: case 6: case 7: case 8: {
-        gConversationExchanges_bf0a24 = 2;
-        Func_4e4240(0, 1);
+        gConversationExchanges = 2;
+        RandomTrackIndex(0, 1);
         lines[2] = 0xa9;
-        int reply = Func_4e4240(0, 2);
+        int reply = RandomTrackIndex(0, 2);
         lines[3] = reply == 0 ? 0xa2 : (reply == 1 ? 0xa1 : 0xa3);
         lines[4] = UsesAlternateGreeting_4ee880(g_bf0a44) ? 0xa7 : 0xa8;
         lines[5] = UsesAlternateGreeting_4ee880(g_bf0a48) ? 0xa7 : 0xa8;
         break;
     }
     case 9: case 10:
-        gConversationExchanges_bf0a24 = 1;
-        lines[2] = Func_4e4240(0, 1) ? 0xab : 0xaa;
+        gConversationExchanges = 1;
+        lines[2] = RandomTrackIndex(0, 1) ? 0xab : 0xaa;
         lines[3] = 0xa4;
         break;
     }
 }
 
 static float CamDistSq_4f0(char* e) {
-    CVector* c = gCamMatrix_4f0 ? &gCamMatrix_4f0->pos : &gCamPlacement_4f0;
+    CVector* c = gCamMatrix ? &gCamMatrix->pos : &gCamPos;
     char* m = *(char**)(e + 0x14);
     CVector* p = m ? (CVector*)(m + 0x30) : (CVector*)(e + 4);
     CVector d;

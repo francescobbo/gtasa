@@ -47,12 +47,12 @@ public:
 
 // an extra position whose IPLs are kept required (0x405270)
 // 0x4045f0
-void SetIplExtraPos_4045f0(const CVector* pos) {
+void SetIplExtraPos(const CVector* pos) {
     gIplExtraPosV_95bbc8 = *pos;
     gIplExtraPosPendingB_95bb14 = true;
 }
 // 0x404620
-void ClearIplExtraPos_404620() { gIplExtraPosPendingB_95bb14 = false; }
+void ClearIplExtraPos() { gIplExtraPosPendingB_95bb14 = false; }
 
 // IPL def (0x34): rect +0, interior +0x2c, loaded +0x2d, required +0x2e, ignore +0x2f, ignore when
 // deleted +0x30
@@ -91,14 +91,14 @@ struct CQuadTreeSearch_404 {
     void ForAllMatching(float* pos, void (*cb)(float*, void*)); // 0x5685e0
 };
 extern CQuadTreeSearch_404* gIplQT_404; // 0x95bbb8
-char* FindPlayerPed_404(int player);              // 0x560ee0
-extern int gCurrArea_404;                         // 0xbffbe4
+char* FindPlayerPed(int player);              // 0x560ee0
+extern int gCurrArea;                         // 0xbffbe4
 // marks the IPLs around pos as required (area -1: the player's)
 // 0x404760
 void SetIplsRequired_404760(float* pos, int area) {
     if (area == -1) {
-        char* p = FindPlayerPed_404(-1);
-        area = gCurrArea_404;
+        char* p = FindPlayerPed(-1);
+        area = gCurrArea;
         if (p)
             area = (unsigned char)p[0x2f];
     }
@@ -106,7 +106,7 @@ void SetIplsRequired_404760(float* pos, int area) {
     float v[2] = {pos[0], pos[1]};
     if (area && 900.0f <= pos[2])
         gIplQT_404->ForAllMatching(v, SetIfInteriorIplIsRequired_4046b0);
-    else if (area != gCurrArea_404)
+    else if (area != gCurrArea)
         gIplQT_404->ForAllMatching(v, SetIfIplIsRequiredReducedBB_4046e0);
     else
         gIplQT_404->ForAllMatching(v, SetIfIplIsRequired_404630);
@@ -158,7 +158,7 @@ CVector* CPlaceable::GetPosition() { return m_matrix ? &m_matrix->pos : (CVector
 
 // IPL slot by name (-1 if none)
 // 0x404ba0
-int FindIplSlot_404ba0(const char* name) {
+int FindIplSlot(const char* name) {
     CIplPool_405a00* p = gIplPool_95bbbc_404;
     for (int i = 0; i < p->size; i++)
         if (!p->flags[i].free && &p->objects[i] && !_stricmp(name, p->objects[i].name))
@@ -166,9 +166,9 @@ int FindIplSlot_404ba0(const char* name) {
     return -1;
 }
 
-bool ColAccelIsCached_404(); // 0x5cd100
+bool ColAccelIsCached(); // 0x5cd100
 void RequestModel_408b00(int id, int flags); // 0x408b00
-void LoadAllRequestedModels_40fc00(bool onlyPriority); // 0x40fc00
+void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 struct CIplDefCopy_404 { int d[13]; };
 CIplDefCopy_404* GetCachedIplDef_5cd520(CIplDefCopy_404* out, int slot); // 0x5cd520
 struct CQuadTreeNode_404 {
@@ -186,24 +186,24 @@ struct CEntityPoolFull_404 {
     int firstFree;
 };
 extern CEntityPoolFull_404* gBuildingPoolF_404; // 0xc018b0
-extern CEntityPoolFull_404* gObjectPoolF_404;   // 0xc018b4
+extern CEntityPoolFull_404* gObjectPool;   // 0xc018b4
 extern CEntityPoolFull_404* gDummyPoolF_404;    // 0xc018b8
 struct CEntityDel_404 { virtual void* DeletingDtor(unsigned flags); };
-void WorldRemove_404(void* e);                  // 0x57c480
-void WorldAdd_404(void* e);                     // 0x57c410
-void RemoveCarGeneratorsForIpl_404(unsigned char ipl); // 0x6f4570
+void WorldRemove(void* e);                  // 0x57c480
+void WorldAdd(void* e);                     // 0x57c410
+void RemoveCarGeneratorsForIpl(unsigned char ipl); // 0x6f4570
 // deletes the IPL slot's buildings, objects (their dummies go back into the world) and dummies
 // 0x404c00
 void RemoveIpl_404c00(int slot) {
     CEntityPoolFull_404* bp = gBuildingPoolF_404;
-    CEntityPoolFull_404* op = gObjectPoolF_404;
+    CEntityPoolFull_404* op = gObjectPool;
     CEntityPoolFull_404* dp = gDummyPoolF_404;
     CIplDef_405* d = gIplPool_95bbbc_404->flags[slot].free ? 0 : &gIplPool_95bbbc_404->objects[slot];
     *((char*)d + 0x2d) = 0;
     for (int i = d->minBuilding; i <= d->maxBuilding; i++) {
         char* e = (bp->flags[i] & 0x80) ? 0 : bp->objects + i * 0x38;
         if (e && (unsigned char)e[0x2e] == (unsigned)slot) {
-            WorldRemove_404(e);
+            WorldRemove(e);
             ((CEntityDel_404*)e)->DeletingDtor(1);
         }
     }
@@ -211,19 +211,19 @@ void RemoveIpl_404c00(int slot) {
         char* e = (op->flags[i] & 0x80) ? 0 : op->objects + i * 0x19c;
         if (e && (unsigned char)e[0x2e] == (unsigned)slot) {
             if (*(void**)(e + 0x170))
-                WorldAdd_404(*(void**)(e + 0x170));
-            WorldRemove_404(e);
+                WorldAdd(*(void**)(e + 0x170));
+            WorldRemove(e);
             ((CEntityDel_404*)e)->DeletingDtor(1);
         }
     }
     for (int i = d->minDummy; i <= d->maxDummy; i++) {
         char* e = (dp->flags[i] & 0x80) ? 0 : dp->objects + i * 0x38;
         if (e && (unsigned char)e[0x2e] == (unsigned)slot) {
-            WorldRemove_404(e);
+            WorldRemove(e);
             ((CEntityDel_404*)e)->DeletingDtor(1);
         }
     }
-    RemoveCarGeneratorsForIpl_404((unsigned char)slot);
+    RemoveCarGeneratorsForIpl((unsigned char)slot);
 }
 
 
@@ -251,7 +251,7 @@ void AddEntityToIplRange_404da0(int slot, char* e) {
 // now (or their bounds taken from the cache and put in the quad tree); returns how many entities
 // were appended after end
 // 0x404f00
-int SetupRelatedIpls_404f00(const char* file, int lodArray, void** end) {
+int SetupIplEntities(const char* file, int lodArray, void** end) {
     bool interior = false;
     const char* base = strrchr(file, '\\');
     if (!base)
@@ -275,7 +275,7 @@ int SetupRelatedIpls_404f00(const char* file, int lodArray, void** end) {
     strcpy(name + n, "_stream");
     gIplEntityEnd_95bb0c = end;
     CIplPool_405a00* p = gIplPool_95bbbc_404;
-    if (!ColAccelIsCached_404()) {
+    if (!ColAccelIsCached()) {
         for (int i = 0; i < p->size; i++) {
             if (gIplPool_95bbbc_404->flags[i].free || !&gIplPool_95bbbc_404->objects[i])
                 continue;
@@ -288,7 +288,7 @@ int SetupRelatedIpls_404f00(const char* file, int lodArray, void** end) {
             }
             p = gIplPool_95bbbc_404;
         }
-        LoadAllRequestedModels_40fc00(false);
+        LoadAllRequestedModels(false);
     } else {
         for (int i = 0; i < p->size; i++) {
             if (p->flags[i].free || !&p->objects[i])
@@ -313,7 +313,7 @@ int SetupRelatedIpls_404f00(const char* file, int lodArray, void** end) {
 void RemoveModel_408cd0(int id); // 0x408cd0
 // unloads the streamed IPLs that use this lod array (they are loaded again when needed)
 // 0x405210
-void RemoveRelatedIpls_405210(int lodArray) {
+void RemoveRelatedIpls(int lodArray) {
     for (int i = 0; i < gIplPool_95bbbc_404->size; i++)
         if (!gIplPool_95bbbc_404->flags[i].free && &gIplPool_95bbbc_404->objects[i] &&
             gIplPool_95bbbc_404->objects[i].field_2a == lodArray)
@@ -321,27 +321,27 @@ void RemoveRelatedIpls_405210(int lodArray) {
 }
 
 void RemoveModel_4058(int id); // 0x408cd0
-char* FindPlayerVehicle_405(int player, bool remote); // 0x560da0
+char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 void  RemoveModel_405(int id);                        // 0x408cd0
 void  RequestModel_405(int id, int flags);            // 0x408b00
-extern char gIplLoadingDisabled_95c796;               // 0x95c796
+extern char gIplLoadingDisabled;               // 0x95c796
 extern char gIplExtraPosPending_95bb14;               // 0x95bb14
 extern float gIplExtraPos_95bbc8[3];                  // 0x95bbc8
-extern char gMissionEntities_b081a8[0x4b][8];         // 0xb081a8: type (1 vehicle, 2 ped), handle
+extern char gMissionEntities[0x4b][8];         // 0xb081a8: type (1 vehicle, 2 ped), handle
 struct CPool_405 {
     char* objects;
     signed char* flags;
 };
-extern CPool_405* gVehiclePool_405;                   // 0xc018ac
-extern CPool_405* gPedPool_405;                       // 0xc018a8
+extern CPool_405* gVehiclePool;                   // 0xc018ac
+extern CPool_405* gPedPool;                       // 0xc018a8
 // IPLs: those around pos (ahead of the player's vehicle), the pending extra position and every mission
 // entity are required; required ones are requested, unrequired loaded ones removed
 // 0x405270
-void LoadIpls_405270(float x, float y, float z, char noLookAhead) {
-    if (gIplLoadingDisabled_95c796)
+void LoadIpls(float x, float y, float z, char noLookAhead) {
+    if (gIplLoadingDisabled)
         return;
-    if (FindPlayerPed_404(-1) && !noLookAhead) {
-        char* v = FindPlayerVehicle_405(-1, false);
+    if (FindPlayerPed(-1) && !noLookAhead) {
+        char* v = FindPlayerVehicle_560da0(-1, false);
         if (v) {
             float d = (float)(*(float*)(v + 0x44) * 80.0);
             if (40.0 < d)
@@ -356,24 +356,24 @@ void LoadIpls_405270(float x, float y, float z, char noLookAhead) {
     float pos[3] = {x, y, z};
     SetIplsRequired_404760(pos, -1);
     if (gIplExtraPosPending_95bb14)
-        SetIplsRequired_404760(gIplExtraPos_95bbc8, gCurrArea_404);
+        SetIplsRequired_404760(gIplExtraPos_95bbc8, gCurrArea);
     for (int k = 0; k < 0x4b; k++) {
-        char* m = gMissionEntities_b081a8[k];
+        char* m = gMissionEntities[k];
         int h = *(int*)(m + 4);
         char* e = 0;
         if (m[0] == 1) {
-            if (gVehiclePool_405->flags[h >> 8] != (char)h)
+            if (gVehiclePool->flags[h >> 8] != (char)h)
                 continue;
-            e = gVehiclePool_405->objects + (h >> 8) * 0xa18;
+            e = gVehiclePool->objects + (h >> 8) * 0xa18;
             if (!e || *(int*)(e + 0xfc))
                 continue;
             unsigned char st = (unsigned char)e[0x36] >> 3;
             if (st != 3 && st != 2 && st != 4)
                 continue;
         } else if (m[0] == 2) {
-            if (gPedPool_405->flags[h >> 8] != (char)h)
+            if (gPedPool->flags[h >> 8] != (char)h)
                 continue;
-            e = gPedPool_405->objects + (h >> 8) * 0x7c4;
+            e = gPedPool->objects + (h >> 8) * 0x7c4;
             if (!e || *(int*)(e + 0xfc) || *(int*)(e + 0x530) == 0x36 || *(int*)(e + 0x530) == 0x37)
                 continue;
         } else
@@ -407,20 +407,20 @@ void LoadIpls_405270(float x, float y, float z, char noLookAhead) {
 }
 
 struct CCamera_4054 { int Func_517530(); };       // 0x517530
-extern CCamera_4054 gCamera_4054;                // 0xbfc448
+extern CCamera_4054 gCamera;                // 0xbfc448
 struct CMenuMgr_4054 { void ShowMessage(const char* key, int a, int b); }; // 0x58cfd0
-extern CMenuMgr_4054 gMenu_4054;                 // 0xc33938
-void SuspendCounter_4054();                      // 0x57a7e0
-void ResumeCounter_4054();                       // 0x57a810
+extern CMenuMgr_4054 gMenu;                 // 0xc33938
+void SuspendCounter();                      // 0x57a7e0
+void ResumeCounter();                       // 0x57a810
 extern float gIplLoadMargin_8a1be0;              // 0x8a1be0
 struct CStreamingInfo_4054 { char d[0x10]; unsigned char loadState; char pad[3]; };
-extern CStreamingInfo_4054 gStreamingInfo_4054[]; // 0x95c8a0
+extern CStreamingInfo_4054 gStreamingInfo[]; // 0x95c8a0
 // IPLs around pos (in the player's area) that are required and not loaded are loaded right away
 // 0x4054f0
-void LoadIplsNow_4054f0(float* pos) {
-    if (gIplLoadingDisabled_95c796)
+void LoadIplsNow(float* pos) {
+    if (gIplLoadingDisabled)
         return;
-    if (FindPlayerPed_404(-1) && (unsigned char)FindPlayerPed_404(-1)[0x2f] != gCurrArea_404)
+    if (FindPlayerPed(-1) && (unsigned char)FindPlayerPed(-1)[0x2f] != gCurrArea)
         return;
     SetIplsRequired_404760(pos, -1);
     for (int i = 1; i < 0x100; i++) {
@@ -429,20 +429,20 @@ void LoadIplsNow_4054f0(float* pos) {
         if (!d || b[0x2f] || !b[0x2e])
             continue;
         float v[2] = {pos[0], pos[1]};
-        if (((CRect*)d)->IsPointInside(v, gIplLoadMargin_8a1be0) && gStreamingInfo_4054[i + 0x62a7].loadState != 1) {
+        if (((CRect*)d)->IsPointInside(v, gIplLoadMargin_8a1be0) && gStreamingInfo[i + 0x62a7].loadState != 1) {
             RequestModel_405(i + 0x62a7, 0x18);
-            if (!gCamera_4054.Func_517530())
-                gMenu_4054.ShowMessage("LOADCOL", 0, 0);
-            SuspendCounter_4054();
-            LoadAllRequestedModels_40fc00(true);
-            ResumeCounter_4054();
+            if (!gCamera.Func_517530())
+                gMenu.ShowMessage("LOADCOL", 0, 0);
+            SuspendCounter();
+            LoadAllRequestedModels(true);
+            ResumeCounter();
         }
         b[0x2e] = 0;
     }
 }
 
 // 0x4056f0
-bool HasIplLoaded_4056f0(float* pos, int area) {
+bool HasIplLoaded(float* pos, int area) {
     SetIplsRequired_404760(pos, area);
     for (int i = 1; i < 0x100; ++i) {
         CIplPool_405a00* pool = gIplPool_95bbbc_404;
@@ -469,16 +469,16 @@ bool HasIplLoaded_4056f0(float* pos, int area) {
 // IPL slots 1..255 without bounds yet: loaded once (and removed again) to compute them, or their
 // bounds taken from the cache; then put in the quad tree
 // 0x405870
-void LoadMissingIplBounds_405870() {
+void LoadMissingIplBounds() {
     for (int i = 1; i < 0x100; i++) {
         if (gIplPool_95bbbc_404->flags[i].free)
             continue;
         CIplDef_405* d = &gIplPool_95bbbc_404->objects[i];
         if (!d || !(d->right < d->left || d->bottom < d->top))
             continue;
-        if (!ColAccelIsCached_404()) {
+        if (!ColAccelIsCached()) {
             RequestModel_408b00(i + 0x62a7, 0x18);
-            LoadAllRequestedModels_40fc00(true);
+            LoadAllRequestedModels(true);
             RemoveModel_4058(i + 0x62a7);
         } else {
             CIplDefCopy_404 c;
@@ -492,7 +492,7 @@ void LoadMissingIplBounds_405870() {
 
 // the slot's IPL requested (as a mission file) and marked ignored by the automatic loading
 // 0x405950
-void RequestIplAndIgnore_405950(int slot) {
+void RequestIplAndIgnore(int slot) {
     CIplDef_405* d = gIplPool_95bbbc_404->flags[slot].free ? 0 : &gIplPool_95bbbc_404->objects[slot];
     RequestModel_405(slot + 0x62a7, 8);
     d->field_2f = 1;
@@ -569,10 +569,10 @@ extern CQuadTreeNode_405* gIplQuadTree_95bbb8; // 0x95bbb8
 extern int g_95bb10_405; // 0x95bb10
 extern int g_95bb0c_405; // 0x95bb0c
 struct CFileObjectInstance_405;
-char* CreateEntityForInstance_405(CFileObjectInstance_405* inst, const char* name); // 0x548020
-void* LoadObjectInstance_405(const char* line);                                  // 0x548620
+char* CreateEntityForInstance(CFileObjectInstance_405* inst, const char* name); // 0x548020
+void* LoadObjectInstance(const char* line);                                  // 0x548620
 char* ReadLineFromBuffer_547070(char** buf, int* size);                          // 0x547070
-extern char* gModelInfos_405[20000]; // 0xb12818
+extern char* gModelInfos[20000]; // 0xb12818
 // lod pointer from the slot's lod array (the entity is counted as one of the lod's children)
 static void LinkLod_405(char* e, char** lods) {
     if (*(int*)(e + 0x30) == -1)
@@ -598,10 +598,10 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
         if (n > 0) {
             *(char**)(data + 0x1c) = data + *(int*)(data + 0x1c);
             for (unsigned i = 0; i < (unsigned)n; i++) {
-                char* e = CreateEntityForInstance_405((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0);
+                char* e = CreateEntityForInstance((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0);
                 e[0x2e] = (char)slot;
                 LinkLod_405(e, lods);
-                if (*(float*)(gModelInfos_405[*(short*)(e + 0x22)] + 0x18) > 150.0f)
+                if (*(float*)(gModelInfos[*(short*)(e + 0x22)] + 0x18) > 150.0f)
                     d->field_31 = 1;
                 ((CEntity*)e)->Add();
                 AddEntityToIplRange_404da0(slot, e);
@@ -626,10 +626,10 @@ bool LoadIplAndBounds_405cc0(int slot, char* data, int size) {
                 if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
                     inInst = false;
                 else {
-                    char* e = (char*)LoadObjectInstance_405(l);
+                    char* e = (char*)LoadObjectInstance(l);
                     e[0x2e] = (char)slot;
                     LinkLod_405(e, lods);
-                    if (*(float*)(gModelInfos_405[*(short*)(e + 0x22)] + 0x18) > 150.0f)
+                    if (*(float*)(gModelInfos[*(short*)(e + 0x22)] + 0x18) > 150.0f)
                         d->field_31 = 1;
                     ((CEntity*)e)->Add();
                     AddEntityToIplRange_404da0(slot, e);
@@ -693,7 +693,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
         if (*(short*)(data + 4) > 0) {
             *(char**)(data + 0x1c) = data + *(int*)(data + 0x1c);
             for (unsigned i = 0; i < (unsigned)*(short*)(data + 4); i++) {
-                char* e = CreateEntityForInstance_405((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0);
+                char* e = CreateEntityForInstance((CFileObjectInstance_405*)(*(char**)(data + 0x1c) + i * 0x28), 0);
                 e[0x2e] = (char)slot;
                 if (*(int*)(e + 0x30) == -1)
                     *(int*)(e + 0x30) = 0;
@@ -719,7 +719,7 @@ bool LoadIpl_406140(int slot, char* data, int size) {
                 if (l[0] == 'e' && l[1] == 'n' && l[2] == 'd')
                     inInst = false;
                 else {
-                    char* e = (char*)LoadObjectInstance_405(l);
+                    char* e = (char*)LoadObjectInstance(l);
                     e[0x2e] = (char)slot;
                     if (*(int*)(e + 0x30) == -1)
                         *(int*)(e + 0x30) = 0;

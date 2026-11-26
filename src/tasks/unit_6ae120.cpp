@@ -58,7 +58,7 @@ int CTaskComplexPartner::GetTaskType() { return 256; }
 #include <stdlib.h>
 #include <new>
 struct CPedIntel_6af { CTask* Func_61d280(int type); };   // 0x61d280 a task of that type in primary slots 4, 3, 1, 2
-bool Func_4f00a0_6ae(CPed* a, CPed* b); // 0x4f00a0 the two start a conversation
+bool Func_4f00a0(CPed* a, CPed* b); // 0x4f00a0 the two start a conversation
 struct CPedP_6ae { void Func_5fc1b0(); void Func_5fc090(int a0); }; // 0x5fc1b0, 0x5fc090
 struct CStandStillInit_6ae { CStandStillInit_6ae(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
 // 0x6ae250
@@ -66,7 +66,7 @@ void* CTaskComplexPartner::Vfunc9(void* p) {
     CPed* ped = (CPed*)p;
     char* q = (char*)this;
     if (q[0x58] && *(int*)(q + 0x34) == 0x4b4 && q[0x74]) {
-        bool r = Func_4f00a0_6ae(ped, *(CPed**)(q + 0x38));
+        bool r = Func_4f00a0(ped, *(CPed**)(q + 0x38));
         if (r)
             q[0x76] = 1;
         else if (q[0x75] == r)
@@ -150,34 +150,34 @@ int CTaskComplexPartner::Func_6ae610() {
 void CUnk_6ae120::Func_6ae640(CUnk_6ae120* p0) { field_40 = p0->field_0; field_44 = p0->field_4; field_48 = p0->field_8; }
 
 extern const char g_8a1d6c[];                  // 0x8a1d6c ""
-int GetAnimBlockIndex_6ae(const char* name);   // 0x4ddac0
-extern char gAnimBlocks_6ae[][0x20];           // 0xbd4b90 (+0x10 loaded)
-void RequestModel_6ae(int id, int flags);      // 0x408b00
-void AddAnimBlockRef_6ae(int i);               // 0x4de140
+int GetAnimBlockIndex(const char* name);   // 0x4ddac0
+extern char gAnimBlocks[][0x20];           // 0xbd4b90 (+0x10 loaded)
+void RequestModel(int id, int flags);      // 0x408b00
+void AddAnimBlockRef(int i);               // 0x4de140
 // 0x6ae680
 void CTaskComplexPartner::Vfunc11() {
     char* q = (char*)this;
     if (q[0x6e])
         return;
     if (strcmp(q + 0x5e, g_8a1d6c)) {
-        int i = GetAnimBlockIndex_6ae(q + 0x5e);
-        if (gAnimBlocks_6ae[i][0x10] != 1) {
-            RequestModel_6ae(i + 0x63e7, 8);
+        int i = GetAnimBlockIndex(q + 0x5e);
+        if (gAnimBlocks[i][0x10] != 1) {
+            RequestModel(i + 0x63e7, 8);
             return;
         }
-        AddAnimBlockRef_6ae(i);
+        AddAnimBlockRef(i);
     }
     q[0x6e] = 1;
 }
 
-void RemoveAnimBlockRef_6ae(int i);            // 0x4de160
+void RemoveAnimBlockRef(int i);            // 0x4de160
 // 0x6ae700
 void CTaskComplexPartner::Vfunc12() {
     char* q = (char*)this;
     if (!q[0x6e])
         return;
     if (strcmp(q + 0x5e, g_8a1d6c))
-        RemoveAnimBlockRef_6ae(GetAnimBlockIndex_6ae(q + 0x5e));
+        RemoveAnimBlockRef(GetAnimBlockIndex(q + 0x5e));
     q[0x6e] = 0;
 }
 
@@ -187,21 +187,21 @@ void* CTaskComplexPartnerDeal::Vfunc9(void* p0) { return Func_6ae250(p0); }
 // 0x6ae950
 void* CTaskComplexPartnerGreet::Vfunc9(void* p0) { return Func_6ae250(p0); }
 
-bool Func_686ed0_6ae(); // 0x686ed0 the gangs anim block is wanted
+bool Func_686ed0(); // 0x686ed0 the gangs anim block is wanted
 // 0x6ae960
 void CTaskComplexPartnerGreet::Vfunc11() {
     if (!field_6e) {
-        if (Func_686ed0_6ae()) {
-            int i = GetAnimBlockIndex_6ae(field_5e);
-            if (gAnimBlocks_6ae[i][0x10] != 1) {
-                RequestModel_6ae(i + 0x63e7, 8);
+        if (Func_686ed0()) {
+            int i = GetAnimBlockIndex(field_5e);
+            if (gAnimBlocks[i][0x10] != 1) {
+                RequestModel(i + 0x63e7, 8);
                 return;
             }
-            AddAnimBlockRef_6ae(i);
+            AddAnimBlockRef(i);
             field_6e = 1;
         }
-    } else if (!Func_686ed0_6ae()) {
-        RemoveAnimBlockRef_6ae(GetAnimBlockIndex_6ae(field_5e));
+    } else if (!Func_686ed0()) {
+        RemoveAnimBlockRef(GetAnimBlockIndex(field_5e));
         field_6e = 0;
     }
 }
@@ -301,7 +301,7 @@ CTask* CTaskComplexChat::Clone() {
 void* CTaskComplexChat::Vfunc8(void* p) { return 0; }
 
 struct CUnk_c97e88_6af { void Func_61e970(int what, CPed* ped); }; // 0x61e970
-extern CUnk_c97e88_6af g_c97e88_6af;                              // 0xc97e88
+extern CUnk_c97e88_6af g_c97e88;                              // 0xc97e88
 // slot 9: the speaker says its line (+0x18) and, for the lines 0xa4, 0xa7, 0xa8, plays one of the
 // anims 0xa6-0xa8 (or a chat anim for 4 s), else a chat anim; the listener stands still
 // 0x6af270
@@ -312,7 +312,7 @@ void* CTaskComplexChat::Vfunc9(void* p) {
     if (field_c) {
         if (field_18 > -1)
             ped->Func_60bd00(field_18, 0, 1.0f, 0, 0, 0);
-        g_c97e88_6af.Func_61e970(1, ped);
+        g_c97e88.Func_61e970(1, ped);
         switch (field_18) {
         case 0xa4:
         case 0xa7:
@@ -435,8 +435,8 @@ void* CTaskComplexWaitForPed::Vfunc9(void* p) {
 }
 
 struct CEventGroup_6af { CEvent* Add(CEvent* e, bool immediate); }; // 0x4b2b30
-float Func_54cae0_6af(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
-float LimitAngle_6af(float a);                                 // 0x54ca40
+float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
+float LimitAngle(float a);                                 // 0x54ca40
 // slot 10: the ped waited for failing 0x5fbea0 (dead): a dead ped event (response 600) for the ped, 0;
 // the timer (+0x1c) run out: 0; the ped within +0x10 of the other (or of its walk-alongside offset,
 // sic: taken through this ped's matrix): 0; else, with +0x18, the heading towards it every 11th call
@@ -487,8 +487,8 @@ void* CTaskComplexWaitForPed::Vfunc10(void* p) {
         CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
         float dx = op->x - pp->x;
         float dy = op->y - pp->y;
-        float a = Func_54cae0_6af(dx, dy, 0.0f, 0.0f);
-        ped->field_55c = LimitAngle_6af(a);
+        float a = GetRadianAngleBetweenPoints_54cae0(dx, dy, 0.0f, 0.0f);
+        ped->field_55c = LimitAngle(a);
     }
     if (++field_28 > 10)
         field_28 = 0;
@@ -565,7 +565,7 @@ void CBeInCoupleView_6af::Func_6afcb0(CPed* ped) {
         gIk_6af.Func_6360a0(1, ped, 250);
 }
 
-extern float g_8a1d68_6af; // 0x8a1d68 0
+extern float g_8a1d68; // 0x8a1d68 0
 // 0x6afd10
 int CBeInCoupleView_6af::Func_6afd10(CPed* ped) {
     CEntity* p = (CEntity*)partner;
@@ -576,7 +576,7 @@ int CBeInCoupleView_6af::Func_6afd10(CPed* ped) {
     CVector* mp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     float v = mp->y * r.y + mp->x * r.x + mp->z * r.z;
     v = v + d;
-    return v < g_8a1d68_6af ? 2 : 1;
+    return v < g_8a1d68 ? 2 : 1;
 }
 
 // 0x6afdc0
@@ -595,14 +595,14 @@ CTaskComplexPartner::~CTaskComplexPartner() {
     char* q = (char*)this;
     if (q[0x6e]) {
         if (strcmp(q + 0x5e, g_8a1d6c))
-            RemoveAnimBlockRef_6ae(GetAnimBlockIndex_6ae(q + 0x5e));
+            RemoveAnimBlockRef(GetAnimBlockIndex(q + 0x5e));
         q[0x6e] = 0;
     }
 }
 
 struct CPedFwd_6b0 { CVector* GetForward(CVector* out); };                  // 0x41dbf0
 struct CVector2D_6b0 { float x, y; void Normalise(); float Magnitude(); }; // 0x451f20, 0x4219e0
-unsigned char GetNodeHeadingFromVector_6b0(float x, float y);                // 0x54cd90
+unsigned char GetNodeHeadingFromVector_54cd90(float x, float y);                // 0x54cd90
 struct CWanderStdInit_6b0 { CWanderStdInit_6b0(int moveState, char dir, char b); void Func_694980(int t); }; // 0x493dd0 CTaskComplexWanderStandard (0x38), 0x694980
 struct CTurnToFaceInit_6b0 { CTurnToFaceInit_6b0(CReferenced* e, float a, float b); }; // 0x695120 CTaskComplexTurnToFaceEntityOrCoord (0x28)
 struct CGoToStandInit_6b0 { CGoToStandInit_6b0(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); }; // 0x691820 (0x28)
@@ -640,7 +640,7 @@ void* CTaskComplexPartner::Vfunc8(void* p) {
                     CVector a, b;
                     CVector* f1 = ((CPedFwd_6b0*)ped)->GetForward(&a);
                     CVector* f2 = ((CPedFwd_6b0*)ped)->GetForward(&b);
-                    unsigned char dir = GetNodeHeadingFromVector_6b0(-f1->x, -f2->y);
+                    unsigned char dir = GetNodeHeadingFromVector_54cd90(-f1->x, -f2->y);
                     void* m = CTask::operator new(0x38);
                     CWanderStdInit_6b0* w = m ? new (m) CWanderStdInit_6b0(4, dir, 1) : 0;
                     w->Func_694980(g_c0fd74_6b0 + g_8bae54_6b0);
@@ -790,8 +790,8 @@ CTaskComplexPartnerChat::~CTaskComplexPartnerChat() {
         Func_4f0270();
 }
 
-extern short gConversationLines_6b0[8];  // 0xbf0a28 the lines, two per exchange
-extern short gConversationExchanges_6b0; // 0xbf0a24
+extern short gConversationLines[8];  // 0xbf0a28 the lines, two per exchange
+extern short gConversationExchanges; // 0xbf0a24
 // the next exchange (+0x5b counts down): turn to the partner, then with a conversation (+0x74, the
 // leader's +0x74 for the other) the two chats of the exchange's line pair (the last one resets +0x5b),
 // else a chat anim and a stand still for random times (from the position and +0x5b)
@@ -808,9 +808,9 @@ void* CTaskComplexPartnerChat::Vfunc13() {
         field_74 = ((CTaskComplexPartnerChat*)((CPedIntel_6af*)((CPed*)field_38)->m_intelligence)->Func_61d280(0x4b4))->field_74;
     if (field_74) {
         int k = field_5b;
-        int l0 = (unsigned short)gConversationLines_6b0[(3 - k) * 2];
-        int l1 = (unsigned short)gConversationLines_6b0[(3 - k) * 2 + 1];
-        if (3 - k == gConversationExchanges_6b0)
+        int l0 = (unsigned short)gConversationLines[(3 - k) * 2];
+        int l1 = (unsigned short)gConversationLines[(3 - k) * 2 + 1];
+        if (3 - k == gConversationExchanges)
             field_5b = 0;
         if (field_58) {
             seq->AddTask(new CTaskComplexChat(1, field_38, field_5b, l0));
@@ -837,7 +837,7 @@ void* CTaskComplexPartnerChat::Vfunc13() {
 
 struct CWanderCtor_6b1 { CWanderCtor_6b1(int moveState, char dir, char b, float r); }; // 0x699480 CTaskComplexWander
 extern char gVtbl_CTaskComplexWanderStandard_6b1[]; // 0x8a3ab4
-extern float g_8bae28_6b1;                          // 0x8bae28
+extern float g_8bae28;                          // 0x8bae28
 // no partner: the IK chains stopped; else a standard wander (CTaskComplexWanderStandard's ctor
 // inlined) when +0x14, or a walk alongside the partner
 // 0x6b10c0
@@ -854,7 +854,7 @@ void* CTaskComplexBeInCouple::Vfunc8(void* p) {
         if (!m)
             return 0;
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-        new (m) CWanderCtor_6b1(4, (unsigned char)(int)(r * 8.0), 1, g_8bae28_6b1);
+        new (m) CWanderCtor_6b1(4, (unsigned char)(int)(r * 8.0), 1, g_8bae28);
         char* w = (char*)m;
         *(char**)w = gVtbl_CTaskComplexWanderStandard_6b1;
         *(int*)(w + 0x28) = 0;
@@ -876,7 +876,7 @@ struct CIk_6b1 {
                      float range); // 0x636940
 };
 extern CIk_6b1 gIk_6b1;             // 0xca21e0
-int RandomRange_6b1(int lo, int hi); // 0x407320
+int RandomRange(int lo, int hi); // 0x407320
 // slot 10: the couple's partner must hold a 0x4bf task naming this ped (on the same side, +0x14) and
 // both a 0x4bf; within +0x18 the arm of the ped's side points at the midpoint (+0x15, under 1.5 m),
 // the follower waits (0x6af7e0) beyond 2 m, and (+0x16) both look at each other now and then
@@ -947,10 +947,10 @@ void* CTaskComplexBeInCouple::Vfunc10(void* p) {
                 v->Func_6afcb0(ped);
         }
         if (v->field_16) {
-            if (!gIk_6b1.Func_635f30(ped) && RandomRange_6b1(0, 100) > 80)
-                gIk_6b1.Func_636750("TaskBeInCouple", ped, v->partner, RandomRange_6b1(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
-            if (!gIk_6b1.Func_635f30((CPed*)v->partner) && RandomRange_6b1(0, 100) > 80)
-                gIk_6b1.Func_636750("TaskBeInCouple", (CPed*)v->partner, ped, RandomRange_6b1(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
+            if (!gIk_6b1.Func_635f30(ped) && RandomRange(0, 100) > 80)
+                gIk_6b1.Func_636750("TaskBeInCouple", ped, v->partner, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
+            if (!gIk_6b1.Func_635f30((CPed*)v->partner) && RandomRange(0, 100) > 80)
+                gIk_6b1.Func_636750("TaskBeInCouple", (CPed*)v->partner, ped, RandomRange(2000, 4000), 5, 0, 0, 0.25f, 500, 3, 0);
         }
         return v->sub;
     }
@@ -1008,16 +1008,16 @@ CTask* CTaskComplexWalkAlongsidePed::Func_6b1a60(int type, void* p) {
 
 struct CIntelMs_6b1 { int Func_61e170(); };                // 0x61e170 the ped's move state
 char* GetAnimAssoc_6b1(void* clump, int id);                 // 0x4e07c0 the clump's anim by id
-float Max_6b1(float a, float b);                             // 0x421950 (the larger)
-float Min_6b1(float a, float b);                             // 0x404350 (the smaller)
-bool Func_4fa550_6b1(float a, float b, float tol);           // 0x4fa550 |a - b| within tol
+float Max(float a, float b);                             // 0x421950 (the larger)
+float Min(float a, float b);                             // 0x404350 (the smaller)
+bool Func_4fa550(float a, float b, float tol);           // 0x4fa550 |a - b| within tol
 struct CGoToPointView_6b1 { void Func_66a600(CVector* p, float r, bool force); }; // 0x66a600
 // the anim speed (+0x24) stepped by 0.0125 towards what 0x5facb0 wants for the ped
 static inline void StepAnimSpeed_6b1(CPed* ped, char* a) {
     float old = *(float*)(a + 0x24);
     ped->Func_5facb0(a);
     float want = *(float*)(a + 0x24);
-    if (!Func_4fa550_6b1(old, want, 0.013f))
+    if (!Func_4fa550(old, want, 0.013f))
         old = want < old ? old - 0.0125 : old + 0.0125;
     *(float*)(a + 0x24) = old;
 }
@@ -1078,17 +1078,17 @@ void* CTaskComplexWalkAlongsidePed::Vfunc10(void* p) {
                             target.z += z;
                         }
                         if (0.0625f > l2) {
-                            *(float*)(animA + 0x24) = Max_6b1(0.85f, (float)(*(float*)(animA + 0x24) - 0.0125));
+                            *(float*)(animA + 0x24) = Max(0.85f, (float)(*(float*)(animA + 0x24) - 0.0125));
                             spedA = true;
                             if (animB) {
-                                *(float*)(animB + 0x24) = Min_6b1(1.25f, (float)(*(float*)(animB + 0x24) + 0.0125));
+                                *(float*)(animB + 0x24) = Min(1.25f, (float)(*(float*)(animB + 0x24) + 0.0125));
                                 spedB = true;
                             }
                         } else if (0.0625f < l2) {
-                            *(float*)(animA + 0x24) = Min_6b1(1.25f, (float)(*(float*)(animA + 0x24) + 0.0125));
+                            *(float*)(animA + 0x24) = Min(1.25f, (float)(*(float*)(animA + 0x24) + 0.0125));
                             spedA = true;
                             if (animB) {
-                                *(float*)(animB + 0x24) = Max_6b1(0.85f, (float)(*(float*)(animB + 0x24) - 0.0125));
+                                *(float*)(animB + 0x24) = Max(0.85f, (float)(*(float*)(animB + 0x24) - 0.0125));
                                 spedB = true;
                             }
                         } else {

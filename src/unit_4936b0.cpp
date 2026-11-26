@@ -166,7 +166,7 @@ CTask* CTaskSimpleHandsUp::Clone() { return new CTaskSimpleHandsUp(field_20); }
 // 0x494390 target: ??_GCTaskSimpleLookAbout@@UAEPAXI@Z
 
 #include "Placeable.h"
-extern void* gSayTaskVtbl_8a3a8c[]; // 0x8a3a8c
+extern void* gSayTaskVtbl[]; // 0x8a3a8c
 
 struct CSayTask_493c {
     CSayTask_493c* Construct(int context, int duration);
@@ -189,7 +189,7 @@ struct CSayTask_493c {
 CSayTask_493c* CSayTask_493c::Construct(int topic, int delay) {
     ConstructBase();
     context = topic;
-    vtable = gSayTaskVtbl_8a3a8c;
+    vtable = gSayTaskVtbl;
     duration = delay;
     start = 0;
     timeout = 0;
@@ -222,7 +222,7 @@ bool CSayTask_493c::Process(CPed* ped) {
 
 // 0x493da0
 CSayTask_493c* CSayTask_493c::Delete(unsigned char flags) {
-    vtable = gSayTaskVtbl_8a3a8c;
+    vtable = gSayTaskVtbl;
     DestroyBase();
     if (flags & 1)
         CTask::operator delete(this);
