@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Weapon.h"
 #include "Pad.h"
 #include <windows.h>
 #include "Placeable.h"
@@ -4958,7 +4959,6 @@ extern char** g_c36314_59a;                  // 0xc36314 (the default crosshair 
 extern char* gModelInfos_59a[];              // 0xb12818
 extern char** gTxdPool_d14018_59a;           // 0xd14018 (0xc-byte slots, dictionary +0; +4 flags)
 void* FindPlayerVehicle_59a(int i, bool b);  // 0x560da0
-struct CWeapon_59a { bool Func_76dcb0(); };  // 0x76dcb0
 struct CPedIntel_59a {
     CTask* Func_61d310(); // 0x61d310
     CTask* Func_61d410(); // 0x61d410 (the swim task)
@@ -4989,7 +4989,7 @@ void Func_59a7f0() {
             (*(short*)((char*)FindPlayerVehicle_59a(-1, false) + 0x22) == 0x208 ||
              *(short*)((char*)FindPlayerVehicle_59a(-1, false) + 0x22) == 0x1a9))
             show = true;
-        if (CAMMODE_59A != 0x10 && ped && !((CWeapon_59a*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c))->Func_76dcb0())
+        if (CAMMODE_59A != 0x10 && ped && !((CWeapon*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c))->Func_76dcb0())
             show = true;
     }
     mode = CAMMODE_59A;

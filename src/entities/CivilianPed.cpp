@@ -8,7 +8,6 @@ public:
     virtual ~CCivilianPed() {}
     virtual void Vfunc10();
 };
-struct CWeapon_5f9 { void Func_770c00(CPed* owner); }; // 0x770c00
 
 // 0x5f9b50
 CCivilianPed::CCivilianPed(int pedType, int model) : CPed(pedType) {
@@ -24,7 +23,7 @@ void CCivilianPed::Vfunc10() {
         return;
     CPed::Vfunc10();
     if (!(m_flags >> 6 & 1) && m_pedState != 0x37)
-        ((CWeapon_5f9*)&m_weapons[m_currentWeaponSlot])->Func_770c00(this);
+        ((CWeapon*)&m_weapons[m_currentWeaponSlot])->Update(this);
 }
 
 // 0x5f9c10 target: ??_GCCivilianPed@@UAEPAXI@Z

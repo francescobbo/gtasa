@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Weapon.h"
 #include "PedGroup.h"
 #include "Pad.h"
 #include <string.h>
@@ -724,7 +725,6 @@ struct CPlayerPedView_62c {
     char* Func_545010();                    // 0x545010 the col model
     float Func_555750();                    // 0x555750
 };
-struct CWeaponView_62c { void Func_770c00(CPed* ped); }; // 0x770c00
 struct CIntelView_62c { void* Func_61d310(); void* Func_61d410(); }; // 0x61d310, 0x61d410
 struct CAudioFront_62c { void Func_512f80(int ev, float a, float b); }; // 0x512f80
 extern CAudioFront_62c gAudio; // 0x93c998
@@ -812,7 +812,7 @@ void CPlayerPed::Vfunc10() {
             self->Func_6271e0(0, 1.0f);
         }
     }
-    ((CWeaponView_62c*)&m_weapons[m_currentWeaponSlot])->Func_770c00(this);
+    ((CWeapon*)&m_weapons[m_currentWeaponSlot])->Update(this);
     if (m_pedState == 0x37 || m_pedState == 0x36) {
         self->Func_626880();
         return;

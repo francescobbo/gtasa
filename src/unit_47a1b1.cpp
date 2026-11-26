@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Weapon.h"
 #include "Pad.h"
 #include <stdio.h>
 #include <string.h>
@@ -2824,7 +2825,6 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48b
 char* FindPlayerPed_c7(int player);                 // 0x560ee0 (-1: the current player)
 struct CSurfaceInfos_c7 { int Func_576ed0(int s); }; // 0x576ed0 (flag bit 0 of surface s)
 extern CSurfaceInfos_c7 gSurfaceInfos;           // 0xc0c750
-struct CWeapon_c7 { bool Func_76dcb0(); };          // 0x76dcb0
 extern char g_c33994;                       // 0xc33994
 extern char gNoPhoto;                       // 0xc33997
 extern short gFlashItem;                    // 0xc36300
@@ -2931,7 +2931,7 @@ char CRunningScript::ProcessCommands700To799(int command) {
         char* ped = gPedPool_c7->AtHandle(gScriptParams[0]);
         char* w = ped + 0x5a0 + *(signed char*)(ped + 0x718) * 0x1c;
         char r = 0;
-        if (gScriptParams[1] == 0x38 && ((CWeapon_c7*)w)->Func_76dcb0())
+        if (gScriptParams[1] == 0x38 && ((CWeapon*)w)->Func_76dcb0())
             r = 1;
         else if (*(int*)w == gScriptParams[1])
             r = 1;
