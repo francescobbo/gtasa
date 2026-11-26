@@ -6,13 +6,17 @@ struct CVector;
 
 // weapon info record: 80 of 0x70 at 0xd164e8 (GetWeaponInfo_7771e0)
 struct CWeaponInfo {
-    char pad_0[0xc];
+    int fireType; // +0x0 (from TaskSimplePlayerOnFoot.cpp)
+    char pad_4[0x8];
     int model;      // +0xc  (-1: none)
     int model2;     // +0x10 (-1: none)
     int slot;       // +0x14 the ped weapon slot (CPed::m_weapons)
     unsigned flags; // +0x18
     int animGroup;  // +0x1c
     int Func_6b2350(); // 0x6b2350 anim 0xe3 when flags 0x1000 and 0x2000 are set, else 0
+    unsigned short Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)  (from unit_768cb0.cpp)
+    unsigned short Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2  (from unit_768cb0.cpp)
+    int Func_777310();                           // 0x777310 reload time  (from unit_768cb0.cpp)
     short clipSize; // +0x20
     char pad_22[0x70 - 0x22];
 };

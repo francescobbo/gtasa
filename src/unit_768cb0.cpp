@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Weapon.h"
 #include "Fx.h"
 #include "Pad.h"
 #include "Vector.h"
@@ -1013,12 +1014,6 @@ float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* di
 
 
 // ---- CWeapon::Update (callees by address; owner / info layouts by offset)
-struct CWeaponInfoX_770 {
-    unsigned short Func_76d590(unsigned char a); // 0x76d590 reload sound time 1 (ms)
-    unsigned short Func_76d5c0(unsigned char a); // 0x76d5c0 reload sound time 2
-    int Func_777310();                           // 0x777310 reload time
-    int Func_6b2350();                           // 0x6b2350 reload anim id
-};
 struct CPedX_770 { unsigned char Func_5ff890(int type); bool Func_5fb9a0(); }; // 0x5ff890, 0x5fb9a0
 struct CPedAudio_770 { void Func_4f1c70(int ev); };                           // 0x4f1c70
 struct CPedIntel_770 { void* Func_61d310(); };                                // 0x61d310
@@ -1036,7 +1031,7 @@ static inline void ReloadSound_770(char* owner, unsigned t, int ev) {
 void CWeapon::Update(CPed* ped) {
     char* owner = (char*)ped;
     unsigned char skill = owner ? ((CPedX_770*)owner)->Func_5ff890(type) : 1;
-    CWeaponInfoX_770* info = (CWeaponInfoX_770*)GetWeaponInfo_7771e0(type, skill);
+    CWeaponInfo* info = (CWeaponInfo*)GetWeaponInfo_7771e0(type, skill);
     switch (state) {
     case 1:
         if (owner && (type == 0x1b || type == 0x19)) {
