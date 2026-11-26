@@ -2,12 +2,32 @@
 #include "AEDataStream.h"
 #include "StreamXorTransform.h"
 
+class CUnk_4e6b10_t4706a0 { // placeholder: layout of CUnk_46f3a0 (copy of 0x4706a0)
+public:
+    void Func_4fec30(); // 0x4fec30
+    CUnk_4e6b10_t4706a0* Func_4e6bb0();
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+    char field_10; // +0x10
+    char pad_11[0xf];
+    float field_20; // +0x20
+    char pad_24[0xd];
+    char field_31; // +0x31
+    char pad_32[0x12];
+    int field_44; // +0x44
+};
+
 // Out-of-line copies of SDK inlines (guiddef.h, winerror.h), emitted here although every call is inlined:
 // 0x4e6b10 target: _IsEqualGUID
 // 0x4e6b80 target: _==
 // 0x4e6b90 target: _HRESULT_FROM_WIN32
 // Implicit ctors of the DECLSPEC_NOVTABLE interfaces (`mov eax,ecx; ret`, all identical bytes, so
 // which address is which is a guess):
+// 0x4e6bb0
+CUnk_4e6b10_t4706a0* CUnk_4e6b10_t4706a0::Func_4e6bb0() { Func_4fec30(); return this; }
+
 // 0x4e6bd0 target: ??0IUnknown@@QAE@XZ
 // 0x4e6ee0 target: ??0ISequentialStream@@QAE@XZ
 // 0x4e7020 target: ??0IStream@@QAE@XZ

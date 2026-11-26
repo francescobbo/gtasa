@@ -101,6 +101,9 @@ void* ReadColPlugin_419b70(void* s, int len) {
 }
 
 // Rockstar RenderWare plugin 0x253f2fa (no data) with stream callbacks.
+// 0x419ce0
+void* ColPluginCtor_419ce0(void* obj, int, int) { return obj; }
+
 // 0x419d00
 bool Func_419d00() {
     gPlugin_9e0544 = Func_7805c0(0, 0x253f2fa, Func_419b40, Func_419b60, Func_419b50);

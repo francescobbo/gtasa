@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <math.h>
 #include "Unk_70a21d.h"
+void Func_767140(int); // 0x767140
 void Func_7823b0(int, int); // 0x7823b0
 
 // Unit 0x7667c0-0x768cb0 (split from platform/unit_70a21d.cpp; start: low objmap boundary, behaviour agrees): atomic /
@@ -102,6 +103,11 @@ void* GetAtomicModelInfo_7668f0(char* atomic) {
 
 
 // sets atomic flags
+// 0x766920
+void SetAtomicFlags_766920(char* atomic, short flags) {
+    *(short*)(atomic + gAtomicIdOffset_94d87c + 2) = flags;
+}
+
 // 0x766940
 void SetAtomicFlag_766940(char* atomic, unsigned short flag) { *(unsigned short*)(gPlugin_94d87c + atomic + 2) |= flag; }
 extern float gLodMultiplier_766;  // 0xbfc538
@@ -266,6 +272,9 @@ void Func_766fe0(void* cam) {
     g_d14038 = (float)((a * 70.0) * (a * 70.0));
 }
 // the hierarchy id of the atomic's frame
+// 0x7671b0
+void Func_7671b0(int a0) { Func_767140(a0); }
+
 // 0x7671c0
 int GetAtomicHierarchyId_7671c0(char* atomic) { return *(int*)(gPlugin_94d880 + *(char**)(atomic + 4)); }
 
@@ -521,6 +530,22 @@ static char* RenderVehicleHiDetailAlpha_768(char* atomic, float lodDistance, dou
             data.key = depth + distance;
         if (!gSortedLists_d14068[0].list.InsertSorted(&data))
             AtomicDefaultRenderCB_766(atomic);
+    }
+    return atomic;
+}
+
+// 0x767ce0
+char* RenderVehicleLoDetailAlpha_767ce0(char* atomic) {
+    if (gVehicleCameraDistanceSquared_d1402c >= g_d14048) {
+        *(unsigned short*)(atomic + gPlugin_94d87c + 2) |= 0x2000;
+        char* clump = *(char**)(atomic + 0x3c);
+        int alpha = *(int*)(clump + gPlugin_94d884 + 4);
+        if (alpha == 255) {
+            AtomicDefaultRenderCB_766(atomic);
+            return atomic;
+        }
+        RenderAtomicWithAlpha_766b30(atomic, alpha);
+        return atomic;
     }
     return atomic;
 }

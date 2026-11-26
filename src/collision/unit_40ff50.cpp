@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "Pool.h"
 #include "ColModel_41a.h"
+void Func_411720(int); // 0x411720
 void ColDataFreePlanes_414ab0(CColData_414*); // 0x414ab0
 
 // Unit 0x40ff50-0x419b40 (split from unit_40418d.cpp; start: low objmap boundary, behaviour agrees):
@@ -213,6 +214,9 @@ float CUnk_40ff50_2::Func_410680() { return (float)(field_4 * 0.000244140625); }
 
 // 0x4106a0
 float CUnk_40ff50_2::Func_4106a0() { return (float)(field_6 * 0.0078125); }
+
+// 0x411b30
+void Func_411b30(int a0) { Func_411720(a0); }
 
 // 0x4148a0
 CLinkNode_414800* CLinkList_414800::Insert(void* const& item) {

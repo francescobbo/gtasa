@@ -3,6 +3,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include <string.h>
 #include "BaseModelInfo.h"
+void Func_8559f4(int); // 0x8559f4
 extern float g_bfc538; // 0xbfc538
 class CUnk_4ce300_2;
 void* Func_77d9e0(CUnk_4ce300_2*); // 0x77d9e0
@@ -310,6 +311,9 @@ void Func_4cee00(int a0) { Func_761690(a0); }
 void Func_4cee10(int a0) { Func_761960(a0); }
 
 // CClumpModelInfo init: base init, no anim file (+0x20)
+// 0x4cee50
+void Func_4cee50(int a0) { Func_8559f4(a0); }
+
 // 0x4cee70
 void CClumpModelInfo::Vfunc6() {
     CBaseModelInfo::Vfunc6();

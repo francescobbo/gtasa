@@ -1183,3 +1183,79 @@ void CUnk_56061a_4::Func_564cd0(int a0, char a1) {
 
 // 0x564d00
 void CUnk_56061a::Func_564d00(int a0, char a1) { field_4[a0].id = a1; }
+
+// 0x564d20 target: ?Flush@?$ObjectPool@UPoolSlot_564d20@@@@QAEXXZ
+struct PoolSlot_564d20;
+template void ObjectPool<PoolSlot_564d20>::Flush();
+
+// 0x564d60 target: ?Flush@?$ObjectPool@UPoolSlot_564d60@@@@QAEXXZ
+struct PoolSlot_564d60;
+template void ObjectPool<PoolSlot_564d60>::Flush();
+
+// 0x564da0 target: ?Flush@?$ObjectPool@UPoolSlot_564da0@@@@QAEXXZ
+struct PoolSlot_564da0;
+template void ObjectPool<PoolSlot_564da0>::Flush();
+
+// 0x564de0 target: ?Flush@?$ObjectPool@UPoolSlot_564de0@@@@QAEXXZ
+struct PoolSlot_564de0;
+template void ObjectPool<PoolSlot_564de0>::Flush();
+
+// 0x564e20 target: ?Flush@?$ObjectPool@UPoolSlot_564e20@@@@QAEXXZ
+struct PoolSlot_564e20;
+template void ObjectPool<PoolSlot_564e20>::Flush();
+
+// 0x564e60 target: ?Flush@?$ObjectPool@UPoolSlot_564e60@@@@QAEXXZ
+struct PoolSlot_564e60;
+template void ObjectPool<PoolSlot_564e60>::Flush();
+
+// 0x564ea0 target: ?Flush@?$ObjectPool@UPoolSlot_564ea0@@@@QAEXXZ
+struct PoolSlot_564ea0;
+template void ObjectPool<PoolSlot_564ea0>::Flush();
+
+// 0x564ee0 target: ?Flush@?$ObjectPool@UPoolSlot_564ee0@@@@QAEXXZ
+struct PoolSlot_564ee0;
+template void ObjectPool<PoolSlot_564ee0>::Flush();
+
+// 0x564f20 target: ?Flush@?$ObjectPool@UPoolSlot_564f20@@@@QAEXXZ
+struct PoolSlot_564f20;
+template void ObjectPool<PoolSlot_564f20>::Flush();
+
+// 0x564f60 target: ?Flush@?$ObjectPool@UPoolSlot_564f60@@@@QAEXXZ
+struct PoolSlot_564f60;
+template void ObjectPool<PoolSlot_564f60>::Flush();
+
+// 0x564fa0 target: ?Flush@?$ObjectPool@UPoolSlot_564fa0@@@@QAEXXZ
+struct PoolSlot_564fa0;
+template void ObjectPool<PoolSlot_564fa0>::Flush();
+
+// 0x564fe0 target: ?Flush@?$ObjectPool@UPoolSlot_564fe0@@@@QAEXXZ
+struct PoolSlot_564fe0;
+template void ObjectPool<PoolSlot_564fe0>::Flush();
+
+// 0x565020 target: ?Flush@?$ObjectPool@UPoolSlot_565020@@@@QAEXXZ
+struct PoolSlot_565020;
+template void ObjectPool<PoolSlot_565020>::Flush();
+
+// 0x565060 target: ?Flush@?$ObjectPool@UPoolSlot_565060@@@@QAEXXZ
+struct PoolSlot_565060;
+template void ObjectPool<PoolSlot_565060>::Flush();
+
+// 0x5650a0 target: ?Flush@?$ObjectPool@UPoolSlot_5650a0@@@@QAEXXZ
+struct PoolSlot_5650a0;
+template void ObjectPool<PoolSlot_5650a0>::Flush();
+
+// 0x5650e0 target: ?Flush@?$ObjectPool@UPoolSlot_5650e0@@@@QAEXXZ
+struct PoolSlot_5650e0;
+template void ObjectPool<PoolSlot_5650e0>::Flush();
+
+// 0x565120 target: ?Flush@?$ObjectPool@UPoolSlot_565120@@@@QAEXXZ
+struct PoolSlot_565120;
+template void ObjectPool<PoolSlot_565120>::Flush();
+
+// 0x5656e0 target: ?Flush@?$ObjectPool@UPoolSlot_5656e0@@@@QAEXXZ
+struct PoolSlot_5656e0;
+template void ObjectPool<PoolSlot_5656e0>::Flush();
+
+// 0x565840 target: ?Flush@?$ObjectPool@UPoolSlot_565840@@@@QAEXXZ
+struct PoolSlot_565840;
+template void ObjectPool<PoolSlot_565840>::Flush();

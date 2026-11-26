@@ -11,6 +11,264 @@
 #include <dinput.h>
 extern const float g_flt_8a32dc; // 0x8a32dc
 
+class CUnk_5483f0_t6061d0 { // placeholder: layout of CUnk_605a20 (copy of 0x6061d0)
+public:
+    CUnk_5483f0_t6061d0* Func_54c280(int a0, int a1);
+    CUnk_5483f0_t6061d0* Func_54c330(int a0, int a1);
+    int field_0; // +0x0
+    int field_4; // +0x4
+};
+
+class CUnk_5483f0_t6074d0 { // placeholder: layout of CUnk_606350 (copy of 0x6074d0)
+public:
+    bool Func_54c340(CUnk_5483f0_t6074d0* p0);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
+    char pad_1c[0x4];
+    int field_20; // +0x20
+    int field_24; // +0x24
+    int field_28; // +0x28
+    char pad_2c[0x4];
+    int field_30; // +0x30
+    int field_34; // +0x34
+    int field_38; // +0x38
+    char pad_3c[0x4];
+    int field_40; // +0x40
+    int field_44; // +0x44
+    int field_48; // +0x48
+    char pad_4c[0x4];
+    int field_50; // +0x50
+    int field_54; // +0x54
+    int field_58; // +0x58
+    char pad_5c[0x4];
+    int field_60; // +0x60
+    int field_64; // +0x64
+    int field_68; // +0x68
+    char pad_6c[0x4];
+    int field_70; // +0x70
+    int field_74; // +0x74
+    int field_78; // +0x78
+    char pad_7c[0x4];
+    int field_80; // +0x80
+    int field_84; // +0x84
+    int field_88; // +0x88
+    char pad_8c[0x4];
+    int field_90; // +0x90
+    int field_94; // +0x94
+    int field_98; // +0x98
+};
+
+class CUnk_5483f0_t608370 { // placeholder: layout of CUnk_606350 (copy of 0x608370)
+public:
+    CUnk_5483f0_t608370* Func_54c690(CUnk_5483f0_t608370* p0);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
+    char pad_1c[0x4];
+    int field_20; // +0x20
+    int field_24; // +0x24
+    int field_28; // +0x28
+    char pad_2c[0x4];
+    int field_30; // +0x30
+    int field_34; // +0x34
+    int field_38; // +0x38
+    char pad_3c[0x4];
+    int field_40; // +0x40
+    int field_44; // +0x44
+    int field_48; // +0x48
+    char pad_4c[0x4];
+    int field_50; // +0x50
+    int field_54; // +0x54
+    int field_58; // +0x58
+    char pad_5c[0x4];
+    int field_60; // +0x60
+    int field_64; // +0x64
+    int field_68; // +0x68
+    char pad_6c[0x4];
+    int field_70; // +0x70
+    int field_74; // +0x74
+    int field_78; // +0x78
+    char pad_7c[0x4];
+    int field_80; // +0x80
+    int field_84; // +0x84
+    int field_88; // +0x88
+    char pad_8c[0x4];
+    int field_90; // +0x90
+    int field_94; // +0x94
+    int field_98; // +0x98
+};
+
+class CUnk_5483f0_t608380 { // placeholder: layout of CUnk_606350 (copy of 0x608380)
+public:
+    CUnk_5483f0_t608380* Func_54c6a0(CUnk_5483f0_t608380* p0);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
+    char pad_1c[0x4];
+    int field_20; // +0x20
+    int field_24; // +0x24
+    int field_28; // +0x28
+    char pad_2c[0x4];
+    int field_30; // +0x30
+    int field_34; // +0x34
+    int field_38; // +0x38
+    char pad_3c[0x4];
+    int field_40; // +0x40
+    int field_44; // +0x44
+    int field_48; // +0x48
+    char pad_4c[0x4];
+    int field_50; // +0x50
+    int field_54; // +0x54
+    int field_58; // +0x58
+    char pad_5c[0x4];
+    int field_60; // +0x60
+    int field_64; // +0x64
+    int field_68; // +0x68
+    char pad_6c[0x4];
+    int field_70; // +0x70
+    int field_74; // +0x74
+    int field_78; // +0x78
+    char pad_7c[0x4];
+    int field_80; // +0x80
+    int field_84; // +0x84
+    int field_88; // +0x88
+    char pad_8c[0x4];
+    int field_90; // +0x90
+    int field_94; // +0x94
+    int field_98; // +0x98
+};
+
+class CUnk_5483f0_t608470 { // placeholder: layout of CUnk_606350 (copy of 0x608470)
+public:
+    bool Func_54c6d0(CUnk_5483f0_t608470* p0);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
+    char pad_1c[0x4];
+    int field_20; // +0x20
+    int field_24; // +0x24
+    int field_28; // +0x28
+    char pad_2c[0x4];
+    int field_30; // +0x30
+    int field_34; // +0x34
+    int field_38; // +0x38
+    char pad_3c[0x4];
+    int field_40; // +0x40
+    int field_44; // +0x44
+    int field_48; // +0x48
+    char pad_4c[0x4];
+    int field_50; // +0x50
+    int field_54; // +0x54
+    int field_58; // +0x58
+    char pad_5c[0x4];
+    int field_60; // +0x60
+    int field_64; // +0x64
+    int field_68; // +0x68
+    char pad_6c[0x4];
+    int field_70; // +0x70
+    int field_74; // +0x74
+    int field_78; // +0x78
+    char pad_7c[0x4];
+    int field_80; // +0x80
+    int field_84; // +0x84
+    int field_88; // +0x88
+    char pad_8c[0x4];
+    int field_90; // +0x90
+    int field_94; // +0x94
+    int field_98; // +0x98
+};
+
+class CUnk_5483f0_t608510 { // placeholder: layout of CUnk_606350 (copy of 0x608510)
+public:
+    CUnk_5483f0_t608510* Func_54c6b0(CUnk_5483f0_t608510* p0, int a1);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    int field_10; // +0x10
+    int field_14; // +0x14
+    int field_18; // +0x18
+    char pad_1c[0x4];
+    int field_20; // +0x20
+    int field_24; // +0x24
+    int field_28; // +0x28
+    char pad_2c[0x4];
+    int field_30; // +0x30
+    int field_34; // +0x34
+    int field_38; // +0x38
+    char pad_3c[0x4];
+    int field_40; // +0x40
+    int field_44; // +0x44
+    int field_48; // +0x48
+    char pad_4c[0x4];
+    int field_50; // +0x50
+    int field_54; // +0x54
+    int field_58; // +0x58
+    char pad_5c[0x4];
+    int field_60; // +0x60
+    int field_64; // +0x64
+    int field_68; // +0x68
+    char pad_6c[0x4];
+    int field_70; // +0x70
+    int field_74; // +0x74
+    int field_78; // +0x78
+    char pad_7c[0x4];
+    int field_80; // +0x80
+    int field_84; // +0x84
+    int field_88; // +0x88
+    char pad_8c[0x4];
+    int field_90; // +0x90
+    int field_94; // +0x94
+    int field_98; // +0x98
+};
+
+// 0x548a80
+float Func_548a80(float f) { return (float)ceil(f); }
+
+// 0x54c280
+CUnk_5483f0_t6061d0* CUnk_5483f0_t6061d0::Func_54c280(int a0, int a1) { field_0 = a0; return this; }
+
+// 0x54c2b0
+int Func_54c2b0(int* p0, int* p1, int a2) { int n = p1 - p0; memmove((void*)a2, p0, n * sizeof(int)); return n * sizeof(int) + a2; }
+
+// 0x54c330
+CUnk_5483f0_t6061d0* CUnk_5483f0_t6061d0::Func_54c330(int a0, int a1) { field_0 = a0; return this; }
+
+// 0x54c340
+bool CUnk_5483f0_t6074d0::Func_54c340(CUnk_5483f0_t6074d0* p0) { return field_0 == p0->field_0; }
+
+// 0x54c360
+int Func_54c360(int* p0, int* p1, int a2) { int n = p1 - p0; memmove((void*)a2, p0, n * sizeof(int)); return n * sizeof(int) + a2; }
+
+// 0x54c690
+CUnk_5483f0_t608370* CUnk_5483f0_t608370::Func_54c690(CUnk_5483f0_t608370* p0) { p0->field_0 = field_0; return p0; }
+
+// 0x54c6a0
+CUnk_5483f0_t608380* CUnk_5483f0_t608380::Func_54c6a0(CUnk_5483f0_t608380* p0) { p0->field_0 = field_4; return p0; }
+
+// 0x54c6b0
+CUnk_5483f0_t608510* CUnk_5483f0_t608510::Func_54c6b0(CUnk_5483f0_t608510* p0, int a1) { p0->field_0 = a1; return p0; }
+
+// 0x54c6d0
+bool CUnk_5483f0_t608470::Func_54c6d0(CUnk_5483f0_t608470* p0) { return field_0 != p0->field_0; }
+
 // 0x54fbe0 clears one of these (0x270 bytes, a hole at +0x23c it doesn't touch); three globals.
 class CClass_c00050 {
 public:

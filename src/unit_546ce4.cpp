@@ -52,6 +52,25 @@ public:
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950 (unit_5483f0.cpp)
 extern char gLineBuffer[0x200];                  // 0xbfeb38
 
+class CUnk_546ce4_t4706a0 { // placeholder: layout of CUnk_46f3a0 (copy of 0x4706a0)
+public:
+    void Func_41a870(); // 0x41a870
+    CUnk_546ce4_t4706a0* Func_5475f0();
+    CUnk_546ce4_t4706a0* Func_547600();
+    CUnk_546ce4_t4706a0* Func_547610();
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+    char field_10; // +0x10
+    char pad_11[0xf];
+    float field_20; // +0x20
+    char pad_24[0xd];
+    char field_31; // +0x31
+    char pad_32[0x12];
+    int field_44; // +0x44
+};
+
 // 0x546d40
 bool CUnk_546ce4_2::Func_546d40(int a0) { return field_4[a0].free; }
 
@@ -359,6 +378,15 @@ extern CCarGenerator_547 gCarGenerators_547[500]; // 0xca8a70
 int AddCarGenerator_6f4420(float x, float y, float z, float angle, int model, short c1, short c2,
                            unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
                            unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
+// 0x5475f0
+CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_5475f0() { Func_41a870(); return this; }
+
+// 0x547600
+CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_547600() { Func_41a870(); return this; }
+
+// 0x547610
+CUnk_546ce4_t4706a0* CUnk_546ce4_t4706a0::Func_547610() { Func_41a870(); return this; }
+
 // 0x547920
 void AddCarGenerator_547920(CFileCarGenerator_547* c, int ipl) {
     int i = AddCarGenerator_6f4420(c->x, c->y, c->z, c->angle * 180.0f / 3.1415927f, c->model, (short)c->c1,

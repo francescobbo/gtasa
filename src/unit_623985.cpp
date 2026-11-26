@@ -200,6 +200,9 @@ static CDecisionMakers_5dcab0* GetDecisionMakers_623cd0() {
 
 // the first relation type (4..0, before prev) under which the ped reacts to other; raises it
 // through 0x623150 and restarts the timer at +0x0
+// 0x623b40
+void Func_623b40(void* p) { gIntelPool_623->Delete((CIntelSlot_623*)p); }
+
 // 0x623b80
 int CIntelScan_623::Func_623b80(CPed* ped, int type, int prev, CPed* other, int* found, int* idx) {
     char* t = (char*)this;

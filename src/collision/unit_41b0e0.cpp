@@ -9,6 +9,7 @@
 #include "ColModel_41a.h"
 #include "Task.h"
 #include "events/EventClasses.h"
+void Func_853dfa(int); // 0x853dfa
 
 // Unit 0x41b0e0-0x422040 (split from unit_40418d.cpp; start: low, objmap's 0x41b0f0 moved down to
 // FindColSlot): collision store (slots, required cols, quad tree) and the global col models; the tail
@@ -29,6 +30,42 @@ struct CColPool_41bd30 : ObjectPool<CColDef_41b> {
     CColPool_41bd30(int n, const char* name); // 0x41bd30
     bool ownsArrays; // +0x10
 };
+class CUnk_41b0e0_t442540 { // placeholder: layout of CUnk_440b90_3 (copy of 0x442540)
+public:
+    CUnk_41b0e0_t442540* Func_41be60(char a0);
+    int field_0; // +0x0
+    int field_4; // +0x4
+    int field_8; // +0x8
+    int field_c; // +0xc
+    char field_10; // +0x10
+};
+
+class CUnk_41b0e0_t4681d0 { // placeholder: layout of CUnk_466292_3 (copy of 0x4681d0)
+public:
+    void Func_421c80(float a0, float a1, float a2);
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+};
+
+class CUnk_41b0e0_t7055e0 { // placeholder: layout of CUnk_70556b (copy of 0x7055e0)
+public:
+    float Func_41c710();
+    short field_0; // +0x0
+    short field_2; // +0x2
+    short field_4; // +0x4
+    unsigned short field_6; // +0x6
+};
+
+class CUnk_41b0e0_t705600 { // placeholder: layout of CUnk_70556b (copy of 0x705600)
+public:
+    float Func_41c730();
+    short field_0; // +0x0
+    short field_2; // +0x2
+    short field_4; // +0x4
+    unsigned short field_6; // +0x6
+};
+
 // col slot by name: always -1 in this build (every .col in an image gets a new slot)
 // 0x41b0e0
 int FindColSlot_41b0e0(const char*) { return -1; }
@@ -407,6 +444,24 @@ template void ObjectPool<PoolSlot_41bd90>::Flush();
 
 extern CColPool_41bd30* gColPool_9e055c; // 0x9e055c
 // new collision slot named name (empty bounds; flags from the name); returns its index
+// 0x41be60
+CUnk_41b0e0_t442540* CUnk_41b0e0_t442540::Func_41be60(char a0) {
+    if (field_8 > 0) {
+        if (field_10) {
+            operator delete[]((void*)field_0);
+            operator delete[]((void*)field_4);
+        }
+        field_0 = 0;
+        field_4 = 0;
+        field_8 = 0;
+        field_c = 0;
+    }
+    if ((a0 & 1)) {
+        operator delete(this);
+    }
+    return this;
+}
+
 // 0x41bed0
 int AddColSlot_41bed0(const char* name) {
     CColDef_41b* d = gColPool_9e055c->New();
@@ -527,6 +582,12 @@ struct CAutoPilot_41c7 {
     void AdvanceRoute();
     void ModifySpeed(float s); // 0x41c7d0
 };
+
+// 0x41c710
+float CUnk_41b0e0_t7055e0::Func_41c710() { return field_0 * 0.125; }
+
+// 0x41c730
+float CUnk_41b0e0_t705600::Func_41c730() { return field_2 * 0.125; }
 
 // 0x41c7a0
 void CAutoPilot_41c7::AdvanceRoute() {
@@ -1419,6 +1480,12 @@ CVector* CShortPair_421::ToVector(CVector* out) {
     out->z = 0.0f;
     return out;
 }
+
+// 0x421c60
+void Func_421c60(int a0) { Func_853dfa(a0); }
+
+// 0x421c80
+void CUnk_41b0e0_t4681d0::Func_421c80(float a0, float a1, float a2) { field_0 = a0; field_4 = a1; field_8 = a2; }
 
 // 0x421d10
 void CPlaceable::SetPosn(float x, float y, float z) {

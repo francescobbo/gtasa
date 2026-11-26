@@ -20,6 +20,8 @@ DEFAULT_FLAGS = "/nologo /c /O2 /Oy- /Gy /EHsc /GS-"
 SRC_DIRS = [os.path.join(ROOT, "src"), os.path.join(ROOT, "third_party")]
 # extra flags per third_party library (see its GTA.md)
 THIRD_PARTY_FLAGS = {"jpeg-6b": "/J"}
+# reproduced with another compiler (cl6), not integrated yet: the exe still copies their bytes
+THIRD_PARTY_PENDING = {"zlib-1.1.3", "libpng-1.0.12"}
 
 
 def win(path):

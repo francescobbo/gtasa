@@ -8,6 +8,7 @@
 extern float g_bfc538; // 0xbfc538
 
 #include "events/EventHandler_4cd.h"
+void Func_8551a0(int); // 0x8551a0
 
 class CUnk_4c5f0e { // placeholder: class unknown (row 0x4c5f0e)
 public:
@@ -1334,6 +1335,9 @@ done:
     group->RemoveInvalidEvents(false);
     group->Compact();
 }
+
+// 0x4ce280
+void Func_4ce280(int a0) { Func_8551a0(a0); }
 
 // 0x4ce290
 void CUnk_4c5f0e::Func_4ce290(int a0) {

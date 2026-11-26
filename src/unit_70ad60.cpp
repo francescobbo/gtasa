@@ -2781,6 +2781,9 @@ struct CVehicleLinkedUpgrades_71d { short Func_4d1700(int model); }; // 0x4d1700
 extern CVehicleLinkedUpgrades_71d gVehicleLinkedUpgrades_71d; // 0xbc5e00
 extern unsigned short gVehicleWheelUpgrade_71d; // 0x93ffe4
 
+// 0x71d320
+void VehicleDelete_71d320(void* p) { gVehiclePool_71d->Delete((CVehicleSlot_71c*)p); }
+
 // 0x71d740
 void CVehicleUpgrades_70d::Func_71d740(int model) {
     char* vehicle = (char*)this;

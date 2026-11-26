@@ -17,3 +17,27 @@ CTaskSimpleSitDown::~CTaskSimpleSitDown() {
         ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
     }
 }
+
+// 0x653170
+bool CTaskSimpleSitDown::Vfunc6(void* ped, int prio, void* e) {
+    if (prio == 2) {
+        if (field_c) {
+            ((CUnk_4d8050*)field_c)->field_1c = -1000.0f;
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+            field_c = 0;
+        }
+        return true;
+    }
+    if (prio == 1) {
+        if (field_c) {
+            ((CUnk_4d8050*)field_c)->Func_4d8e10((int)Func_4db9e0, 0);
+            field_c = 0;
+        }
+        return true;
+    }
+    if (field_c) {
+        ((CUnk_4d8050*)field_c)->field_2e |= 4;
+        ((CUnk_4d8050*)field_c)->field_1c = -4.0f;
+    }
+    return false;
+}

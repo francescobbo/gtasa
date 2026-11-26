@@ -475,6 +475,41 @@ bool CEventObjectCollision::IsHeadOnFor(void* ped) {
 // 0x4b46f0
 bool CEventObjectCollision::TakesPriorityOver(CEvent* other) { return true; }
 
+// 0x4b7570
+bool CEventVehicleThreat::Vfunc5(void* ped) {
+    // Keep the original explicit normalization of the predicate.
+    return ALIVE(ped) ? true : false;
+}
+
+// 0x4b8760
+bool CEventHealthLow::Vfunc5(void* ped) {
+    // Keep the original explicit normalization of the predicate.
+    return ALIVE(ped) ? true : false;
+}
+
+// 0x4b8780
+bool CEventHealthReallyLow::Vfunc5(void* ped) {
+    // Keep the original explicit normalization of the predicate.
+    return ALIVE(ped) ? true : false;
+}
+
+// 0x4b87a0
+bool CEventLowAngerAtPlayer::Vfunc5(void* ped) {
+    // Keep the original explicit normalization of the predicate.
+    return ALIVE(ped) ? true : false;
+}
+
+// 0x4b87c0
+bool CEventHighAngerAtPlayer::Vfunc5(void* ped) {
+    // Keep the original explicit normalization of the predicate.
+    return ALIVE(ped) ? true : false;
+}
+
+// 0x4b95e0
+void* CEventGotKnockedOverByCar::Vfunc10() {
+    return field_14 ? *(void**)((char*)field_14 + 0x460) : 0;
+}
+
 // 0x4bf830
 CEvent* CEventObjectCollision::Clone() {
     return new CEventObjectCollision(field_c, field_10, field_14, &field_18, &field_24, field_e);
@@ -1991,8 +2026,16 @@ CEvent* CEventPotentialWalkIntoObject::CloneEditable() {
 // 0x4bfcd0
 CEvent* CEventPotentialWalkIntoPed::CloneEditable() { return new CEventPotentialWalkIntoPed(field_20, &field_14, field_24); }
 
+// 0x4bfea0
+CEvent* CEventRevived::Clone() { return new CEventRevived; }
+
 // 0x4bfed0
 CEvent* CEventChatPartner::Clone() { return new CEventChatPartner(pad_c[0], field_10); }
+
+// 0x4c0510
+CEvent* CEventVehicleOnFire::CloneEditable() {
+    return new CEventVehicleOnFire((CVehicle*)field_14);
+}
 
 // 0x4c06b0
 CEvent* CEventCopCarBeingStolen::Clone() {

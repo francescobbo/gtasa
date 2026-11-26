@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <new>
 #include "Fx.h"
+void Func_778680(int); // 0x778680
 void RwMatrixMultiply_fx2(RwMatrix_fx* dst, RwMatrix_fx* a, RwMatrix_fx* b); // 0x8260d0
 // Unit around 0x4b1fc0..0x4b2380. Class unknown yet; flag byte at +0x62.
 int Func_761890(int); // 0x761890
@@ -87,6 +88,9 @@ int Func_4b1590(int a0, int a1) {
     }
     return Func_778660(a0, 0);
 }
+
+// 0x4b15c0
+void Func_4b15c0(int a0) { Func_778680(a0); }
 
 // 0x4b15d0
 bool CFxSphere::IsCollision(CFxSphere* s) {

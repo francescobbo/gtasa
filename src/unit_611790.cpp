@@ -96,6 +96,23 @@ public:
 };
 extern CPedGroupDefaultTaskAllocatorStandStill gPedGroupAllocStandStill_945654; // 0x945654
 
+class CUnk_611790_t4706a0 { // placeholder: layout of CUnk_46f3a0 (copy of 0x4706a0)
+public:
+    void Func_6c7cd0(); // 0x6c7cd0
+    CUnk_611790_t4706a0* Func_611f80();
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+    char field_10; // +0x10
+    char pad_11[0xf];
+    float field_20; // +0x20
+    char pad_24[0xd];
+    char field_31; // +0x31
+    char pad_32[0x12];
+    int field_44; // +0x44
+};
+
 // 0x611790
 CEventCreatePartnerTask::CEventCreatePartnerTask(int type, CPed* partner, bool leader, float dist) {
     field_18 = dist;
@@ -175,6 +192,9 @@ int CTaskComplexBeStill::GetTaskType() { return 274; }
 
 // the members (followers and leader) walk to where they are and face their heading, then
 // take turns: each of n rounds one random member chats while the others stand still (looped)
+// 0x611f80
+CUnk_611790_t4706a0* CUnk_611790_t4706a0::Func_611f80() { Func_6c7cd0(); return this; }
+
 // 0x613dc0
 void CPedGroupDefaultTaskAllocatorChat::Vfunc0(int a0, int a1) {
     CPedGroup* g = (CPedGroup*)a0;
@@ -787,4 +807,3 @@ void CPedGroupMembership::AddFollower(CPed* p) {
             p->Func_6005e0(model, 1);
     }
 }
-

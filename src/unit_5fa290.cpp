@@ -10,3 +10,5 @@ public:
 
 // 0x5fa290
 CDummyPed::CDummyPed() {}
+
+// 0x5fa2c0 target: ??_GCDummyPed@@UAEPAXI@Z

@@ -16,6 +16,23 @@ public:
     int field_8; // +0x8
 };
 
+class CUnk_4b02b2_t4706a0 { // placeholder: layout of CUnk_46f3a0 (copy of 0x4706a0)
+public:
+    void Func_4b1580(); // 0x4b1580
+    CUnk_4b02b2_t4706a0* Func_4b05a0();
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+    char field_10; // +0x10
+    char pad_11[0xf];
+    float field_20; // +0x20
+    char pad_24[0xd];
+    char field_31; // +0x31
+    char pad_32[0x12];
+    int field_44; // +0x44
+};
+
 // 0x4b02c0
 CFxListItem::CFxListItem() { prev = 0; next = 0; }
 
@@ -104,6 +121,9 @@ CListNode_4b0300* CList_4b0300::GetAt(bool fromHead, int i) {
     }
     return n;
 }
+
+// 0x4b05a0
+CUnk_4b02b2_t4706a0* CUnk_4b02b2_t4706a0::Func_4b05a0() { Func_4b1580(); return this; }
 
 // 0x4b0640
 CFxFrustum* CFxManager::GetFrustumInfo() { return &m_frustum; }

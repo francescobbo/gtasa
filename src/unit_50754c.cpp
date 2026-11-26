@@ -4,7 +4,11 @@
 #include "AEAudioEntity.h"
 #include "AESound.h"
 #include "Placeable.h"
+void Func_778680(int); // 0x778680
 int Func_778690(int, int, int); // 0x778690
+
+// 0x50dfd0
+void Func_50dfd0(int a0) { Func_778680(a0); }
 
 // 0x50e020
 int Func_50e020(int a0, int a1) { return Func_778690(a0, a1, 0); }

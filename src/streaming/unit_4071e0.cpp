@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include "Pool.h"
 #include "StreamingInfo_407.h"
+void RemoveModel_d10_408cd0(int id); // 0x408cd0
+void ClearModelFlag4_4758_408cd0(int id); // 0x408cd0
 extern char g_c07783; // 0xc07783
 extern int g_9140b8[]; // 0x9140b8
 extern int g_c3099c; // 0xc3099c
@@ -837,6 +839,12 @@ void RemoveModel_408cd0(int id) {
 }
 
 extern char g_bd6f3e_409;  // 0xbd6f3e
+// 0x40d3a0
+void Func_40d3a0(int block) { RemoveModel_d10_408cd0(block + 0x63e7); }
+
+// 0x40d3c0
+void ClearStreamedScriptFlag_40d3c0(int script) { ClearModelFlag4_4758_408cd0(script + 0x6676); }
+
 // 0x95c93c = gStreamingInfo_408[7].loadState: used through the array (one name, no alias assumption)
 struct RwMemory_409 { void* start; unsigned length; };
 void* RwStreamInitialize_409(void* stream, int owns, int type, int access, void* data); // 0x821020 (RenderWare)

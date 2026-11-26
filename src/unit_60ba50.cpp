@@ -524,6 +524,13 @@ struct CObstacleTestLine_60e {
 };
 bool TestLineOfSightColModel_415e40(const float* line, const CMatrix* m, const char* cm, char seeThrough, char shootThrough); // 0x415e40
 
+// 0x60e940
+void Func_60e940(float z, CEntity* e, CVector* normals, float* dists) {
+    CVector corners[4];
+    Func_60ddc0(z, e, corners);
+    Func_60d430(z, corners, normals, dists);
+}
+
 // 0x60ed80
 bool Func_60ed80(CVector* a, CVector* b, CEntity* e) {
     CObstacleTestLine_60e line(*a, *b);

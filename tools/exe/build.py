@@ -167,7 +167,8 @@ def compile_units(verbose):
         _lock = open(os.path.join(OBJ, ".lock"), "w")
         fcntl.flock(_lock, fcntl.LOCK_EX)
     srcs = sorted(f for d in match.SRC_DIRS for f in glob.glob(os.path.join(d, "**", "*.c*"), recursive=True)) + pending_sources()
-    srcs = [s for s in srcs if s.endswith((".c", ".cpp"))]
+    srcs = [s for s in srcs if s.endswith((".c", ".cpp"))
+            and os.path.relpath(s, os.path.join(ROOT, "third_party")).split(os.sep)[0] not in match.THIRD_PARTY_PENDING]
     hdr = max([os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "include", "**", "*"), recursive=True)] + [0])
     objs, failed = [], []
     for src in srcs:

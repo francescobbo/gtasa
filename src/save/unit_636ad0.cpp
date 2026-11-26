@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include "Placeable.h"
 #include <new>
+void Func_779190(int); // 0x779190
+extern char g_lit_ca3c54[]; // 0xca3c54
 void Func_779920(int); // 0x779920
 void ShowMouseCursor(BOOL); // 0x7793d0
 
@@ -37,6 +39,9 @@ void Func_636c50() {}
 
 // 0x636de0
 bool Func_636de0() { return false; }
+
+// 0x636e00
+int Func_636e00(int a0) { return a0 * 4 + (int)g_lit_ca3c54; }
 
 // 0x636e30
 void Func_636e30(const char* dir) { sprintf(gSaveFilePrefix, "%s\\%s", dir, "GTASAsf"); }
@@ -105,6 +110,9 @@ void Func_636f30() {
 DWORD Func_637260() { return GetTimeMsPrecise(); }
 
 int ShowCameraRaster(void* cam); // 0x779220 (platform/unit_778fa0.cpp)
+
+// 0x637270
+void Func_637270(int a0) { Func_779190(a0); }
 
 // 0x637290
 void Func_637290(void* cam) { ShowCameraRaster(cam); }

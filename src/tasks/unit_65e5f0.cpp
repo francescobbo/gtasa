@@ -116,6 +116,13 @@ CTaskComplexEnterBoatAsDriver::~CTaskComplexEnterBoatAsDriver() {
 }
 
 // emitted with the vtable (outside the row)
+// 0x65fb20
+bool CTaskComplexScreamInCarThenLeave::Vfunc6(void* a, int b, void* c) {
+    if (b == 2)
+        return field_8->Vfunc6(a, 2, c);
+    return false;
+}
+
 // 0x664e60 target: ??_GCTaskComplexEnterBoatAsDriver@@UAEPAXI@Z
 
 // 0x65eed0

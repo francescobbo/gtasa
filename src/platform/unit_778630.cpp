@@ -90,6 +90,17 @@ int Func_7787e0(int a0) { return g_d18988[a0]; }
 // 0x778800
 int Func_778800(int a0) { return g_d18984[a0]; }
 
+// 0x778820
+void* MallocAligned_778820(int size, int align, int unused) {
+    char* raw = (char*)malloc(size + align);
+    char* p = (char*)((int)(raw + align) & ~(align - 1));
+    ((void**)p)[-1] = raw;
+    return p;
+}
+
+// 0x778850
+void FreeAligned_778850(void* p) { free(((void**)p)[-1]); }
+
 // 0x778d30
 float Func_778d30(float a0, float a1) { return pow(a0, a1); }
 

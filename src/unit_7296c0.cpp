@@ -238,6 +238,9 @@ extern char  gScrBytes_cc6090[0x40]; // 0xcc6090
 extern char  gScrRecA_cc60d8[0x40][0x24]; // 0xcc60d8
 extern char  gScrRecB_cc79d8[0x40][0x94]; // 0xcc79d8
 // script-owned effects and decision tables reset
+// 0x729d60
+void* ColPluginCtor_729d60(void* obj, int, int) { return obj; }
+
 // 0x729e50
 void InitScriptEffects_729e50() {
     for (int i = 0; i < 0x40; i++)

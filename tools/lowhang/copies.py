@@ -11,6 +11,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 os.environ.setdefault("HARVEST_ME", "copies")
 import lowhang
+import match
+DATA = open(match.EXE, "rb").read()
+SIZE = {int(a, 16): int(n) for a, n, _ in (l.split("\t") for l in open("build/functions.tsv"))}
 
 
 def pool_flush(a):
@@ -37,7 +40,14 @@ def main():
     gen = GEN[rep]
     rows = lowhang.units()
     todo = collections.defaultdict(list)
-    for r in csv.DictReader(open("build/dupes.tsv"), delimiter="\t"):
+    R = list(csv.DictReader(open("build/dupes.tsv"), delimiter="\t"))
+    if rep != "G":  # the group's listed twin may be another matched member: select by group
+        groups = {r["group"] for r in R if r["rep"] and int(r["rep"], 16) == rep}
+        if not groups:  # rep itself matched and is no longer anyone's twin: find its group by bytes
+            import match
+            groups = {r["group"] for r in R if r["rep"] and match.exe_bytes(DATA, int(r["rep"], 16), 8) == match.exe_bytes(DATA, rep, 8)
+                      and int(r["size"]) == SIZE[rep]}
+    for r in R:
         a = int(r["addr"], 16)
         if r["status"] != "n":
             continue
@@ -45,7 +55,7 @@ def main():
             path, row = lowhang.rowfile(a, rows=rows)
             if os.path.exists(path) and re.search(rf"\b{r['class']}::~?{r['class']}\s*\(", open(path).read()):
                 todo[(path, row)].append(gen(a, r["class"]))
-        elif rep != "G" and r["rep"] and int(r["rep"], 16) == rep:
+        elif rep != "G" and r["group"] in groups:
             path, row = lowhang.rowfile(a, rows=rows)
             todo[(path, row)].append(gen(a))
     total = collections.Counter()

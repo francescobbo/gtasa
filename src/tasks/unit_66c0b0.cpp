@@ -472,6 +472,13 @@ CTaskComplexCarSlowBeDraggedOutAndStandUp::~CTaskComplexCarSlowBeDraggedOutAndSt
     }
 }
 
+// 0x66d830
+bool CTaskComplexCarSlowBeDraggedOutAndStandUp::Vfunc6(void* a, int b, void* c) {
+    if (b == 2)
+        return field_8->Vfunc6(a, 2, c);
+    return false;
+}
+
 // 0x66dd40
 void* CTaskComplexCarSlowBeDraggedOutAndStandUp::Vfunc10(void* p) { return field_8; }
 
@@ -554,6 +561,13 @@ CTaskComplexGetOnBoatSeat::~CTaskComplexGetOnBoatSeat() {
         field_c->RemoveReference(&field_c);
         return;
     }
+}
+
+// 0x66e490
+bool CTaskComplexGetOnBoatSeat::Vfunc6(void* a, int b, void* c) {
+    if (b == 2)
+        return field_8->Vfunc6(a, 2, c);
+    return false;
 }
 
 // 0x66e4c0
@@ -870,6 +884,30 @@ void CTaskSimpleCarJumpOut::Func_671b90(void* p) {
     field_c = Func_4de870(ped->m_rwObject, group, anim, 8.0f);
     field_c->Func_4d8e10((int)Func_66c7e0, (int)this);
 }
+
+// 0x671c20 target: ??_GCTaskSimpleCarForcePedOut@@UAEPAXI@Z
+
+// 0x671c90 target: ??_GCTaskSimpleCarSetPedOut@@UAEPAXI@Z
+
+// 0x671d00 target: ??_GCTaskSimpleCarSlowDragPedOut@@UAEPAXI@Z
+
+// 0x671ea0 target: ??_GCTaskSimpleCarSlowBeDraggedOut@@UAEPAXI@Z
+
+// 0x6720f0 target: ??_GCTaskSimpleCarSetPedSlowDraggedOut@@UAEPAXI@Z
+
+// 0x6729e0 target: ??_GCTaskComplexCarSlowBeDraggedOutAndStandUp@@UAEPAXI@Z
+
+// 0x672a50 target: ??_GCTaskSimpleBikeJacked@@UAEPAXI@Z
+
+// 0x672d60 target: ??_GCTaskSimpleCarFallOut@@UAEPAXI@Z
+
+// 0x672f40 target: ??_GCTaskComplexGoToBoatSteeringWheel@@UAEPAXI@Z
+
+// 0x6730a0 target: ??_GCTaskComplexGetOnBoatSeat@@UAEPAXI@Z
+
+// 0x673460 target: ??_GCTaskSimpleWaitUntilPedIsOutCar@@UAEPAXI@Z
+
+// 0x6734d0 target: ??_GCTaskSimpleWaitUntilPedIsInCar@@UAEPAXI@Z
 
 // 0x673540
 CTask* CTaskSimpleCarJumpOut::Clone() { return new CTaskSimpleCarJumpOut(field_10, field_18, field_20); }

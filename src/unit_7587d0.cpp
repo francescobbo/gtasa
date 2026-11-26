@@ -721,6 +721,9 @@ void Func_75cad0() {
 }
 
 // forces weather type t now (forced, old and new)
+// 0x75cb40
+void Func_75cb40(short a0) { g_d0d068 = a0; }
+
 // 0x75cb50
 void ForceWeatherNow_75cb50(short t) {
     extern short g_d0d070_75c; // 0xd0d070

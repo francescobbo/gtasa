@@ -167,6 +167,23 @@ struct SUnk_b0d068 {
 };
 extern SUnk_b0d068 g_b0d068[210]; // 0xb0d068
 
+class CUnk_49f47b_t4706a0 { // placeholder: layout of CUnk_46f3a0 (copy of 0x4706a0)
+public:
+    void Func_4b02c0(); // 0x4b02c0
+    CUnk_49f47b_t4706a0* Func_4a5020();
+    float field_0; // +0x0
+    float field_4; // +0x4
+    float field_8; // +0x8
+    float field_c; // +0xc
+    char field_10; // +0x10
+    char pad_11[0xf];
+    float field_20; // +0x20
+    char pad_24[0xd];
+    char field_31; // +0x31
+    char pad_32[0x12];
+    int field_44; // +0x44
+};
+
 // 0x49f480
 void Func_49f480() { g_b0d05c = 0; g_b0d058 = 0; }
 
@@ -1428,6 +1445,9 @@ void CUnk_49f47b::Func_4a4fe0(int a0) { field_54 = a0; }
 int CUnk_49f47b::Func_4a4ff0() { return field_54; }
 
 // loads models\\effects.fxp, then creates the named particle systems
+// 0x4a5020
+CUnk_49f47b_t4706a0* CUnk_49f47b_t4706a0::Func_4a5020() { Func_4b02c0(); return this; }
+
 // 0x4a5030
 bool CFx_b125e0::Func_4a5030() {
     gFxManager.Init();
