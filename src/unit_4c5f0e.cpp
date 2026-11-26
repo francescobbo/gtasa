@@ -93,7 +93,6 @@ struct CIntel2_4ca {
 struct CTaskMgr2_4ca { CTask* FindActiveTaskByType(int t); }; // 0x6ad8f0
 struct CWeaponInfo_4ca { int fireType; float range; };
 CWeaponInfo_4ca* GetWeaponInfo_4ca(int type, int skill);       // 0x7771e0
-struct CPedP_4ca { bool IsPlayer(); };                          // 0x5fb9a0
 #define TASK_NEW(sz) CTaskCtors_4ca* t = (CTaskCtors_4ca*)CTask::operator new(sz)
 static CTask* Flee_4ca(void* other) {
     TASK_NEW(0x40);
@@ -133,7 +132,6 @@ struct CObj_ca21e0_4c6 {
 extern CObj_ca21e0_4c6 gObj_ca21e0_4c6; // 0xca21e0
 struct CMembership_4c6 { void* GetLeader(); }; // 0x6120b0
 void* FindPedGroupOf(void* ped);            // 0x6139f0
-struct CPedP_4c6 { bool IsPlayer(); };          // 0x5fb9a0
 struct CIntel_4c6 {
     CTask* Func_61d280(int type);  // 0x61d280
     int Func_61e170();             // 0x61e170
@@ -233,7 +231,7 @@ void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simple
             if (me == myLeader)
                 *(unsigned*)(me + 0x474) |= 0x80000000;
         }
-        if (((CPedP_4c6*)other)->IsPlayer()) {
+        if (((CPed*)other)->IsPlayer()) {
             CTaskCtors_4c6* t = (CTaskCtors_4c6*)CTask::operator new(0x1c);
             if (t) {
                 t->Ctor_639a10();
@@ -364,7 +362,7 @@ rest:
     }
 done:
     field_24 = result;
-    if (result && ((CPedP_4c6*)other)->IsPlayer())
+    if (result && ((CPed*)other)->IsPlayer())
         (*(CIntel_4c6**)(me + 0x47c))->Func_422240(1);
 }
 
@@ -731,7 +729,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
         field_24 = Task_640c70_4ca(other, -1);
         return;
     case 0x451:
-        if (((CPedP_4ca*)other)->IsPlayer()) {
+        if (((CPed*)other)->IsPlayer()) {
             field_24 = 0;
             return;
         }

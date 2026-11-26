@@ -288,7 +288,6 @@ extern CPoolRaw_57b* gPedPool;     // 0xc018a8
 extern CPoolRaw_57b* gVehiclePool; // 0xc018ac
 struct CUnk_5faa00;
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
-struct CPed_57b { int Func_5fbea0(); }; // 0x5fbea0 (CUnk_5faa00 in unit_5faa00.cpp)
 // peds with +0x598 == 6 that pass 0x5fbea0, and vehicles (flag +0x428 bit 0 or model 0x1f1, not the
 // player's, status not 4/5) closer than radius to (x, y, z)
 // 0x57b690
@@ -312,7 +311,7 @@ int Func_57b710(float x, float y, float z, float radius) {
         char* e = pool->objects + i * 0x7c4;
         if (!e || *(int*)(e + 0x598) != 6)
             continue;
-        if (!((CPed_57b*)e)->Func_5fbea0())
+        if (!((CPed*)e)->Func_5fbea0())
             continue;
         float* v = *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4);
         float dx = x - v[0], dy = y - v[1], dz = z - v[2];

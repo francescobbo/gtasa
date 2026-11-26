@@ -59,7 +59,6 @@ int CTaskComplexPartner::GetTaskType() { return 256; }
 #include <new>
 struct CPedIntel_6af { CTask* Func_61d280(int type); };   // 0x61d280 a task of that type in primary slots 4, 3, 1, 2
 bool Func_4f00a0(CPed* a, CPed* b); // 0x4f00a0 the two start a conversation
-struct CPedP_6ae { void Func_5fc1b0(); void Func_5fc090(int a0); }; // 0x5fc1b0, 0x5fc090
 struct CStandStillInit_6ae { CStandStillInit_6ae(int time, char a, char b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
 // 0x6ae250
 void* CTaskComplexPartner::Vfunc9(void* p) {
@@ -74,7 +73,7 @@ void* CTaskComplexPartner::Vfunc9(void* p) {
         else
             q[0x74] = r;
     }
-    ((CPedP_6ae*)ped)->Func_5fc1b0();
+    ((CPed*)ped)->Func_5fc1b0();
     void* m = CTask::operator new(0x20);
     return m ? (void*)new (m) CStandStillInit_6ae(50, 0, 0, 8.0f) : 0;
 }
@@ -754,7 +753,7 @@ void* CTaskComplexPartner::Vfunc10(void* p) {
         if (++*(short*)(q + 0x70) > 150 && field_8->Vfunc6(ped, 1, 0))
             return 0;
     }
-    ((CPedP_6ae*)ped)->Func_5fc090(1);
+    ((CPed*)ped)->Func_5fc090(1);
     Vfunc11();
     if (gIkMgr_6b0.Func_635f30(ped))
         gIkMgr_6b0.Func_636020(ped, 500);

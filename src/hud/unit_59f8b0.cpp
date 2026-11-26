@@ -523,7 +523,6 @@ char Func_5a0d20(int sprite, char layer);        // 0x5a0d20
 void Func_5a1bf0(float x, float y);              // 0x5a1bf0
 void Func_5a1ac0(CStatic_756970* s, float x, float y, float angle, int w, int h, CRGBA_72f340 c); // 0x5a1ac0
 float Func_561100(int player);                   // 0x561100: heading
-struct CPed_5a5 { bool Func_6261a0(); };         // 0x6261a0
 void* GetPad(int i);                         // 0x550530
 extern char  g_c339b0_5a5;                       // 0xc339b0
 extern char  gMouseCur;                       // 0xc007b8
@@ -1572,7 +1571,7 @@ void Func_5a59f0() {
         Func_5610d0(p, 0); // player 0 for both (as the original)
         WorldToScreen_5a5(scr, p);
         float h = Func_561100(i);
-        CRGBA_72f340 c = ((CPed_5a5*)*(char**)(gPlayers + i * 0x190))->Func_6261a0()
+        CRGBA_72f340 c = ((CPed*)*(char**)(gPlayers + i * 0x190))->Func_6261a0()
                              ? CRGBA_72f340(0x32, 0x32, 0x50, 0xff) : CRGBA_72f340(0xff, 0xff, 0xff, 0xff);
         int sz = (int)(gScreenW / 640.0 * 8.0);
         float a = *(short*)(gCams + gActiveCam * 0x238) == 1 ? (float)(h + 3.1415927410125732)

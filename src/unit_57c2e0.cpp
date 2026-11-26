@@ -924,7 +924,6 @@ struct CEntity_581 { void Func_545cf0(); };  // 0x545cf0
 struct CPhysical_581 { void Func_553dd0(); }; // 0x553dd0
 struct CObject_581 { void Func_5b9b90(); };   // 0x5b9b90
 struct CPedIntel_581 { void Func_61dcd0(); }; // 0x61dcd0 (the ped's +0x47c)
-struct CPed_581 { void Func_5fbad0(); };      // 0x5fbad0
 struct CPlayerInfo_581 { void Func_5626e0(int i); char b[0x190]; }; // 0x5626e0
 struct CObj_bffc28_581 {
     void Func_54d1c0(int a); // 0x54d1c0
@@ -1112,7 +1111,7 @@ void Func_581770() {
         (*(CPedIntel_581**)((char*)e + 0x47c))->Func_61dcd0();
         if (*(int*)((char*)e + 0xfc)) {
             *(int*)((char*)e + 0x128) = *(int*)((char*)e + 0xfc);
-            ((CPed_581*)e)->Func_5fbad0();
+            ((CPed*)e)->Func_5fbad0();
             UpdateRW_57d(e);
         }
     }

@@ -1215,10 +1215,6 @@ struct CModelInfoS_40a {
     void ClearTexDictionary();               // 0x4ceb60
     void SetTexDictionary(const char* name); // 0x4ceb30
 };
-struct CPedS_40a {
-    bool IsPlayer();                         // 0x5fb9a0
-    bool CanBeDeleted();                     // 0x5fb220
-};
 struct CObjectS_40a {
     bool CanBeDeleted();                     // 0x5b6000
 };
@@ -1285,8 +1281,8 @@ void RequestSpecialModel(int id, const char* name, int flags) {
             if (*(short*)(mi + 8) < 1)
                 break;
             char* p = gPedPool->objects + i * 0x7c4;
-            if (!(gPedPool->flags[i] & 0x80) && p && *(short*)(p + 0x22) == id && !((CPedS_40a*)p)->IsPlayer()
-                && ((CPedS_40a*)p)->CanBeDeleted())
+            if (!(gPedPool->flags[i] & 0x80) && p && *(short*)(p + 0x22) == id && !((CPed*)p)->IsPlayer()
+                && ((CPed*)p)->CanBeDeleted())
                 RemovePed(p);
         }
         for (int i = gObjectPool_40a->size; i;) {

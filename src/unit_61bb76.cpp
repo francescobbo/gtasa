@@ -1782,10 +1782,6 @@ extern int g_c0fd74_621;                  // 0xc0fd74: game time (ms)
 struct CUnk_6217d0 { void Construct(); }; // CPedIntelligence +0x18c sub-object
 // behavioural: a timer at now + random 0..3000 ms, the rest cleared
 // ---- collision events (0x620a50)
-struct CPedColl_620 {
-    void Func_60c060(CEntity* veh, float imp, int a); // 0x60c060
-    int Func_5fb010(float* dir);                       // 0x5fb010
-};
 struct CEntityView_620 {
     float GetHeading();   // 0x444b40
     char* GetColModel();  // 0x545010 bounding box min +0, max +0xc
@@ -1870,7 +1866,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
         float vm2 = ms->MagnitudeSqr();
         if (*(int*)((char*)e + 0x594) == 6 && (*(unsigned char*)((char*)e + 0x40) & 4) && ((ped->m_flags >> 4) & 1)
             && (ped->field_46c & 1) && !ped->field_568 && vm2 > 0.0001)
-            ((CPedColl_620*)ped)->Func_60c060(e, 15.0f, 0);
+            ((CPed*)ped)->Func_60c060(e, 15.0f, 0);
         CEntity* fc = (CEntity*)ped->field_fc;
         if (0.0025f < vm2) {
             float imp = d8;
@@ -1925,7 +1921,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
                 }
                 if (!(dot > 0.1))
                     break;
-                ((CPedColl_620*)ped)->Func_60c060(e, imp, 0);
+                ((CPed*)ped)->Func_60c060(e, imp, 0);
                 break;
             }
             if (fc && fc->m_type == 2) {
@@ -1940,7 +1936,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
                 Func_4b4c20();
                 break;
             }
-            ((CPedColl_620*)ped)->Func_60c060(e, d8, 0);
+            ((CPed*)ped)->Func_60c060(e, d8, 0);
             break;
         }
         if (fc && fc->m_type == 2) {
@@ -2036,7 +2032,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
             float dir[2];
             dir[0] = -normal->x;
             dir[1] = -normal->y;
-            int dirIdx = ((CPedColl_620*)ped)->Func_5fb010(dir);
+            int dirIdx = ((CPed*)ped)->Func_5fb010(dir);
             GenerateDamageEvent(ped, other, 0x36, (int)imp, 3, dirIdx);
             *(CEntity**)(pp + 0x128) = other;
             break;

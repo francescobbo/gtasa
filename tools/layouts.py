@@ -92,8 +92,8 @@ def dump(e):
     return e["file"], r.stdout
 
 
-def parse_dump(text):
-    """{record name: (size, [(offset, type, name)])}, base classes' fields flattened in."""
+def parse_dump(text, keep_pads=False):
+    """{record name: (size, [(offset, type, name, bitfield)])}, base classes' fields flattened in."""
     out = {}
     for block in text.split("*** Dumping AST Record Layout")[1:]:
         lines = [l for l in block.split("\n") if "|" in l]
@@ -125,7 +125,7 @@ def parse_dump(text):
             if not fm:
                 continue
             o = off.strip().split(":")[0]
-            if fm.group(2).startswith(("pad", "_pad", "unk_pad")):
+            if fm.group(2).startswith(("pad", "_pad", "unk_pad")) and not keep_pads:
                 continue
             fields.append((int(o), fm.group(1), fm.group(2), ":" in off))
             if re.match(r"(struct|class|union) \w+$", fm.group(1)):
@@ -229,6 +229,11 @@ def main():
                 continue
             seen.add((o, o2, a.split()[0], b.split()[0]))
             lines.append(f"   +{o:#x} {a}   vs   +{o2:#x} {b}")
+    with open(os.path.join(OUT, "families.tsv"), "w") as f:  # family (its first name) <tab> member <tab> file
+        for n, ks, sizes, conflicts in report:
+            first = sorted(k[0] for k in ks)[0]
+            for k in sorted(ks):
+                f.write(f"{first}\t{k[0]}\t{os.path.relpath(k[1], ROOT)}\n")
     path = os.path.join(OUT, "families.txt")
     open(path, "w").write("\n".join(lines) + "\n")
     total = sum(r[0] for r in report)

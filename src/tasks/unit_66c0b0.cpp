@@ -124,7 +124,6 @@ CTaskSimpleCarJumpOut::~CTaskSimpleCarJumpOut() {
 // 0x66c5c0
 int CTaskSimpleCarJumpOut::GetTaskType() { return 814; }
 
-struct CPedP_66c { void Func_600090(); };    // 0x600090
 bool Func_624a40(CVector* pos);           // 0x624a40
 extern int gIgnoredEntity;                      // 0xc100b0 (the vehicle ignored by 0x624a40)
 extern float g_8a1f78_66c;                    // 0x8a1f78 0.07
@@ -136,7 +135,7 @@ bool CTaskSimpleCarJumpOut::Vfunc8(void* p) {
     CPed* ped = (CPed*)p;
     if (!(ped->field_46c & 0x100))
         return false;
-    ((CPedP_66c*)ped)->Func_600090();
+    ((CPed*)ped)->Func_600090();
     if (field_c) {
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector pos = *pp;

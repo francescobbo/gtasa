@@ -935,11 +935,6 @@ struct CPedInit_630 {
     void* Func_5fa300(int type, int model);   // 0x5fa300 (emergency ped ctor)
 };
 char* PedPoolNew(unsigned size);           // 0x600990 CPed::operator new (a ped pool slot)
-struct CPedWeapons_630 {
-    void Func_604eb0(int type, int ammo);     // 0x604eb0 gives the weapon
-    int Func_6025c0(int slot);                // 0x6025c0 the current slot
-    void Func_602660(int type);               // 0x602660 the current weapon by type
-};
 struct CMatrixRot_630 { void SetRotateXYZ(float x, float y, float z); }; // 0x5b20b0
 struct CTaskInit_630 {
     void* Func_465600(int moveState, unsigned char dir);            // 0x465600 CTaskComplexWanderCop (0x50)
@@ -961,8 +956,8 @@ struct CPedPool_630 { char* objects; unsigned char* flags; int size; };
 extern CPedPool_630* gPedPool_630;            // 0xc018a8
 extern unsigned gVtbl_CEventAcquaintancePedHate;                 // 0x8a2194 the CEventAcquaintancePedHate vtable
 static void GiveWeapon_630(CPed* ped, int w) {
-    ((CPedWeapons_630*)ped)->Func_604eb0(w, 25001);
-    ((CPedWeapons_630*)ped)->Func_6025c0(*(int*)((char*)GetWeaponInfo_7771e0_630(w, 1) + 0x14));
+    ((CPed*)ped)->Func_604eb0(w, 25001);
+    ((CPed*)ped)->Func_6025c0(*(int*)((char*)GetWeaponInfo_7771e0_630(w, 1) + 0x14));
 }
 // ---- 0x62fe50
 extern char* gModelInfos_62f[];      // 0xb12818
@@ -1161,8 +1156,8 @@ placed:
         ((CEventGroup_630*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         int w = 10 - (int)(r * -4.0);
-        ((CPedWeapons_630*)ped)->Func_604eb0(w, 0);
-        ((CPedWeapons_630*)ped)->Func_602660(w);
+        ((CPed*)ped)->Func_604eb0(w, 0);
+        ((CPed*)ped)->Func_602660(w);
         ((CEventRaw_630*)ev)->Func_4b6710();
     }
     if (g_9e0c66_630) {

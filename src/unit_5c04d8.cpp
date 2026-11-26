@@ -545,7 +545,6 @@ extern int gSavedWeaponAmmo_c4ed70[];           // 0xc4ed70
 char* GetWeaponInfo_5ca(int type, char skill);  // 0x7771e0
 extern unsigned char g_95c8a6[];     // 0x95c8a6 (+0x14 per model: flags)
 void SetModelIsDeletable(int id);           // 0x40a060
-struct CPedW_5ca { int GiveWeapon(int type, int ammo, int unused); }; // 0x602450
 struct CScripts_5ca { char Func_475e10(int model, int a); }; // 0x475e10
 extern CScripts_5ca gScriptModels;            // 0xabff18
 void ClearModelFlag4(int id);               // 0x40a130
@@ -634,7 +633,7 @@ void Func_5cac20() {
             }
             if (!(flags & 2))
                 SetModelIsDeletable(model);
-            ((CPedW_5ca*)ped)->GiveWeapon(gSavedWeaponTypes_c4eda4[i], gSavedWeaponAmmo_c4ed70[i], 1);
+            ((CPed*)ped)->GiveWeapon(gSavedWeaponTypes_c4eda4[i], gSavedWeaponAmmo_c4ed70[i], 1);
         }
         gNumSavedWeapons_c4ed6c = 0;
     }

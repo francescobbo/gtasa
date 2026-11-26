@@ -181,8 +181,7 @@ extern unsigned gTimeInMs_440;       // 0xc0fd74
 struct CFrontEndAudio_440 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
 extern CFrontEndAudio_440 gAudio; // 0x93c998
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
-struct CPed_440 { void Func_626b30(int a); };         // 0x626b30
-CPed_440* FindPlayerPed(int player);              // 0x560ee0
+CPed* FindPlayerPed(int player);              // 0x560ee0
 // the running timer (states 1 / 4): ticks the seconds (beeps under 12), runs out into state 3; then, unless
 // 0x9e21dc is positive, state 2 (stat 0xa8 with 0x9e1538, 0x626b30(0) on the player)
 // 0x440380

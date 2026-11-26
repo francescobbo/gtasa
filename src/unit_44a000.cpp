@@ -746,14 +746,13 @@ bool CGarage_44b::Func_44b490(char* sc) {
 // 0x44b520
 char Func_44b520() { return g_9e3a74; }
 
-struct CPed_44b5 { int GiveWeapon(int type, int ammo, int unused); }; // 0x602450
 char* GetWeaponInfo_44b(int type, int skill);  // 0x7771e0
 // the player gets a detonator (weapon 0x28) and switches to it
 // 0x44b530
 void GiveDetonator_44b530() {
     char* ped = (char*)FindPlayerPed_44b(-1);
     int slot = *(int*)(GetWeaponInfo_44b(0x28, 1) + 0x14);
-    ((CPed_44b5*)ped)->GiveWeapon(0x28, 1, 1);
+    ((CPed*)ped)->GiveWeapon(0x28, 1, 1);
     *(int*)(ped + 0x5a4 + slot * 0x1c) = 0;
     (*(char**)(ped + 0x480))[0x20] = (char)slot;
     if (*(int*)(ped + 0x70c) != 0x37)

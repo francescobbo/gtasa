@@ -301,14 +301,13 @@ struct CIk_6895 {
                      int a9, int a10, char force); // 0x636750 look at
 };
 extern CIk_6895 gIk_6895;                     // 0xca21e0
-struct CPedP_6895 { void Func_5fc1b0(); };    // 0x5fc1b0
 extern float g_8a240c_689;                    // 0x8a240c 0.15
 // 0x689510
 void* CTaskComplexSignalAtPed::Vfunc9(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_c || !Func_686ed0())
         return 0;
-    ((CPedP_6895*)ped)->Func_5fc1b0();
+    ((CPed*)ped)->Func_5fc1b0();
     gIk_6895.Func_636750("TaskSignalAtPed", ped, (CPed*)field_c, 5000, 5, 0, 1, g_8a240c_689, 500, 3, 0);
     void* m = CTask::operator new(0x28);
     return m ? (void*)new (m) CLookAtInit_689((CEntity*)field_c, g_8badf4, g_8badf8) : 0;

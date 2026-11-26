@@ -167,6 +167,10 @@ def find_decl(cls, member):
         for i, l in enumerate(lines):
             if (m := q.search(l)):
                 return p, i, m.start(1)
+        one = re.compile(r"^\s*(?:class|struct)\s+" + re.escape(cls) + r"\b[^{;]*\{(.*)\}\s*;")
+        for i, l in enumerate(lines):  # one-line body: `struct X { R F(); };`
+            if (m := one.match(l)) and (w := word(member).search(l, m.start(1))):
+                return p, i, w.start()
         for i, l in enumerate(lines):
             if head.match(l) and "{" in "".join(lines[i:i + 3]):
                 depth, w = 0, word(member)

@@ -3875,10 +3875,6 @@ struct CEnt_536 {
     float GetHeading();                       // 0x444b40
     float* GetPosition();                     // 0x404b30
 };
-struct CPed_536 {
-    bool Func_5ff670(); // 0x5ff670
-    bool Func_604db0(); // 0x604db0
-};
 struct CVeh_536 { int Func_70b040(); }; // 0x70b040
 struct CTaskMgr_536 {
     int Func_6ad9d0(int i);       // 0x6ad9d0 primary task i
@@ -4187,7 +4183,7 @@ void CCamera_536::Func_536010() {
             }
             B(0x1f) = 0;
         flag1f_done:
-            if (!((CPed_536*)FindPlayerPed_536(-1))->Func_5ff670()
+            if (!((CPed*)FindPlayerPed_536(-1))->Func_5ff670()
                 || 0.0f < *(float*)(*(char**)(FindPlayerPed_536(-1) + 0x480) + 0x14))
                 B(0x1f) = 0;
             if (B(0x1f)) {
@@ -4613,7 +4609,7 @@ after_37:
                     modeChange = 1;
             } else if (m == 4) {
                 bool turned = false;
-                if (cm == 0x35 && ((CPed_536*)TGT_536)->Func_604db0()
+                if (cm == 0x35 && ((CPed*)TGT_536)->Func_604db0()
                     && !(*(unsigned*)(TGT_536 + 0x46c) & 0x4000000)) {
                     char* t = TGT_536;
                     float a = (float)(((CEnt_536*)t)->GetHeading() - 1.5707963705062866);

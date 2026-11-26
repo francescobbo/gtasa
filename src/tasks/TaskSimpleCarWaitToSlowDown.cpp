@@ -37,7 +37,6 @@ static inline bool CallVehSlot_66b(void* veh, int slot, int a0) {
     *(void**)&f = (*(void***)veh)[slot];
     return (((CVehSlots_66b*)veh)->*f)(a0);
 }
-struct CPedP_66b { bool IsPlayer(); }; // 0x5fb9a0
 
 // 0x66bb30
 bool CTaskSimpleCarWaitToSlowDown::Vfunc8(void* ped) {
@@ -51,7 +50,7 @@ bool CTaskSimpleCarWaitToSlowDown::Vfunc7(void* ped) {
     char* v = (char*)field_8;
     if (!v || field_10 == 2)
         return true;
-    CPedP_66b* driver = *(CPedP_66b**)(v + 0x460);
+    CPed* driver = *(CPed**)(v + 0x460);
     if (driver && !driver->IsPlayer() && ped == *(void**)((char*)field_8 + 0x460)) {
         ((char*)field_8)[0x3d0] = 0;
         ((char*)field_8)[0x3ba] = 0;

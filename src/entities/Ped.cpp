@@ -26,7 +26,6 @@ extern unsigned char gActiveCam;             // 0xbfc4a1
 extern char gColModel_9e09a0[];        // 0x9e09a0 (a col model used while aiming)
 extern char* gPlayerColData;          // 0x9e09cc
 struct CCrouchTask_5fe { char pad[0x30]; char* field_30; };
-struct CPed_444 { float Func_444b40(); };        // 0x444b40
 struct CEntityCol_545 { void* GetColModel(); };  // 0x545010
 int ProcessColModels_5fe(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* lineCps, float* lineDists,
                          bool b);                // 0x417140
@@ -72,7 +71,7 @@ int CPed::Vfunc22(int a0, int a1) {
                 && ((CUnk_61bb76*)m_intelligence)->Func_61d310()
                 && ((CCrouchTask_5fe*)((CUnk_61bb76*)m_intelligence)->Func_61d310())->field_30
                 && ((*(unsigned*)(((CCrouchTask_5fe*)((CUnk_61bb76*)m_intelligence)->Func_61d310())->field_30 + 0x18) >> 1) & 1)) {
-                aimHeading = ((CPed_444*)this)->Func_444b40();
+                aimHeading = ((CPed*)this)->Func_444b40();
                 float fx = -*(float*)(gCams + gActiveCam * 0x238 + 0x184);
                 float fy = *(float*)(gCams + gActiveCam * 0x238 + 0x188);
                 SetHeading(atan2f(fx, fy));
@@ -1692,9 +1691,6 @@ unsigned HashKeyUpper(const char* s);                             // 0x54d090
 CVector* FindPlayerSpeed(int player);                             // 0x560d60
 float RandomFloat(float lo, float hi);                 // 0x41cc40
 void* GetAnimAssoc_6029(void* clump, int id);                          // 0x4e07c0
-struct CPedP_6029 {
-    char Func_60bfd0(float a); // 0x60bfd0
-};
 extern char gFlag_c0fd7d;          // 0xc0fd7d
 extern float gTimeStep;         // 0xc0fd50
 extern int gRtShadowIntensity; // 0xc0f6e8 (the original tests its low word)
@@ -1939,7 +1935,7 @@ void CPed::Func_602990() {
             CVector sp = *FindPlayerSpeed(-1);
             if (fabs(sp.x) > 0.05000000074505806 || fabs(sp.y) > 0.05000000074505806 || m_pedState == 0x2a
                 || m_pedState == 0x36 || m_pedState == 0x37 || m_pedState == 0x10 || m_pedState == 0x11
-                || !((CPedP_6029*)this)->Func_60bfd0(0.3f) || GetAnimAssoc_6029(m_rwObject, 10))
+                || !((CPed*)this)->Func_60bfd0(0.3f) || GetAnimAssoc_6029(m_rwObject, 10))
                 still = false;
             short* cd = *(short**)(col + 0x2c);
             if (still && *cd > 0) {
@@ -2625,14 +2621,11 @@ void CPed::Func_604eb0(int type, int ammo) {
     }
 }
 
-struct CPedPre_604 {
-    void Func_602990(); // 0x602990
-};
 // slot 17: 0x602990 unless in state 0x32
 // 0x604f20
 void CPed::Vfunc17() {
     if (m_pedState != 0x32)
-        ((CPedPre_604*)this)->Func_602990();
+        ((CPed*)this)->Func_602990();
 }
 
 bool IsEntityPointerValid(CEntity* entity); // 0x542c00

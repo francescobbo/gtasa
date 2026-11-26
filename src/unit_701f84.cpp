@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "Vector.h"
+#include "Placeable.h"
 
 extern unsigned gFrameCounter; // 0xc0fd40
 extern unsigned gTimeMs;       // 0xc0fd74
@@ -19,9 +20,8 @@ extern short gNewWeather;      // 0xd0d06c
 extern unsigned char gStreamingLoaded[][0x14]; // 0x95c8b0 (+0 == 1: loaded)
 struct CVehPool_702 { char* GetAt(int i); int pad[2]; int size; }; // 0x41dae0, size +0x8
 extern CVehPool_702* gVehiclePool;  // 0xc018ac
-struct CPedW_702 { int GetWantedLevel(); }; // 0x41cd20
 struct CVehT_702 { int Func_70b040(); };    // 0x70b040
-CPedW_702* FindPlayerPed(int n);        // 0x560ee0
+CPed* FindPlayerPed(int n);        // 0x560ee0
 CVehT_702* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
 int CountAircraft_7018c0();                 // 0x7018c0
 bool Func_701910();                         // 0x701910

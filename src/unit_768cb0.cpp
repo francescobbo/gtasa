@@ -548,7 +548,6 @@ struct CFxSystemP_76b { void AddParticle(CVector* p, CVector* vel, float t, CFxP
 extern CFxSystemP_76b* gFxSmoke;                        // 0xb12600
 struct CPlaceableP_76b { CVector* GetPosition(); };            // 0x404b30
 CVector* CrossProduct_76b(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
-struct CPedP_76b { bool IsPlayer(); int GetWeaponSlot(int wt); }; // 0x5fb9a0 0x5fb2d0
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 struct CPlaceableT_76b { void Teleport_4259e0(CVector* p); };  // 0x4259e0
 struct CObjAttach_76b { void Func_55e490(char* e, int a1, int a2); }; // 0x55e490
@@ -626,9 +625,9 @@ void UpdateProjectiles_76bc90() {
         if (gTimeMs_76d > r->endTime && r->endTime) {
             if (r->type == 0x27) {
                 char* o = r->owner;
-                if ((*(unsigned char*)(o + 0x36) & 7) == 3 && ((CPedP_76b*)o)->IsPlayer()) {
-                    if (*(int*)(o + 0x5a0 + ((CPedP_76b*)o)->GetWeaponSlot(0x28) * 0x1c) != 0x28 ||
-                        !*(int*)(o + 0x5ac + ((CPedP_76b*)o)->GetWeaponSlot(0x28) * 0x1c))
+                if ((*(unsigned char*)(o + 0x36) & 7) == 3 && ((CPed*)o)->IsPlayer()) {
+                    if (*(int*)(o + 0x5a0 + ((CPed*)o)->GetWeaponSlot(0x28) * 0x1c) != 0x28 ||
+                        !*(int*)(o + 0x5ac + ((CPed*)o)->GetWeaponSlot(0x28) * 0x1c))
                         r->endTime = 0;
                 }
                 goto store;

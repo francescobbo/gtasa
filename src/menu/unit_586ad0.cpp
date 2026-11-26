@@ -4971,7 +4971,6 @@ struct CPedIntel_59a {
     CTask* Func_61d310(); // 0x61d310
     CTask* Func_61d410(); // 0x61d410 (the swim task)
 };
-struct CPed_59a { float Func_6268d0(); };    // 0x6268d0
 CWeaponInfo* GetWeaponInfo_59a(int type, char skill); // 0x7771e0
 unsigned AppendKey(unsigned key, const char* s);  // 0x54d0d0
 char** FindTextureByKey_59a(void* dict, unsigned key); // 0x761cc0
@@ -5025,7 +5024,7 @@ void Func_59a7f0() {
     if (scope && (CAMMODE_59A == 0x35 || CAMMODE_59A == 0x37 || CAMMODE_59A == 0x41)) {
         float x = SW * g_bfc054;
         float y = SH * g_bfc050;
-        float f = ((CPed_59a*)ped)->Func_6268d0();
+        float f = ((CPed*)ped)->Func_6268d0();
         if (f == 0.2) {
             Set_59a(rc, x - 1.0f, y - 1.0f, x + 1.0f, y + 1.0f);
             DrawRect(rc, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));

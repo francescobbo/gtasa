@@ -745,7 +745,6 @@ struct CVeh_41e {
 };
 struct CTaskQ_41e { char Func_41cdd0(int id); };       // 0x41cdd0
 struct CIntel_41e { int Func_61d410(); };               // 0x61d410
-struct CPedW_41e { void Func_602660(int type); };       // 0x602660
 struct CTaskSeq_41e {
     CTaskSeq_41e* Ctor();                               // 0x654f40 (CTaskComplexSequence)
     bool AddTask(void* t);                              // 0x6550a0
@@ -1091,7 +1090,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         seq->AddTask(m ? ((CTaskMem_41e*)m)->Ctor_641740(FindPlayerPed_41e(-1), 0, 50.0f, 0x32, 8, 0) : 0);
                         CEventScriptCommand ev(3, (CTask*)seq, false);
                         ((CEventGroup_41e*)(*(char**)(*(char**)(v + 0x460) + 0x47c) + 0x68))->Add(&ev, false);
-                        ((CPedW_41e*)*(char**)(v + 0x460))->Func_602660(0x16);
+                        ((CPed*)*(char**)(v + 0x460))->Func_602660(0x16);
                     }
                 }
             }

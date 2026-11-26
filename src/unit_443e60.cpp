@@ -126,7 +126,6 @@ int IsPointInPolygon_444360(const float* v, int n, float x, float y, float) {
 
 extern unsigned gFrameCounter; // 0xc0fd40
 struct CPedIntelligence_4444 { int Func_61d410(); };  // 0x61d410
-struct CPed_4444 { void Func_626b30(int level); };    // 0x626b30
 float GetStatValue(unsigned short stat);          // 0x56f540
 char* FindPlayerPed_4444(int player);                  // 0x560ee0
 char* FindPlayerWanted(int player);               // 0x560f00
@@ -150,7 +149,7 @@ void CheckRestrictedAreas(char force) {
     if (GetStatValue(0xb5) < 1.0f) {
         CVector* p = FindPlayerCoors_4449(&t, -1);
         if (IsPointInPolygon_444360(&gArea1_914730[0][0], 10, p->x, p->y, p->z)) {
-            ((CPed_4444*)FindPlayerPed_4444(-1))->Func_626b30(4);
+            ((CPed*)FindPlayerPed_4444(-1))->Func_626b30(4);
             if (force)
                 *(int*)(FindPlayerWanted(-1) + 0xc) = 0;
         }
@@ -158,7 +157,7 @@ void CheckRestrictedAreas(char force) {
     if (GetStatValue(0xb5) <= 0.0f) {
         CVector* p = FindPlayerCoors_4449(&t, -1);
         if (IsPointInPolygon_444360(&gArea2_9146c0[0][0], 9, p->x, p->y, p->z)) {
-            ((CPed_4444*)FindPlayerPed_4444(-1))->Func_626b30(4);
+            ((CPed*)FindPlayerPed_4444(-1))->Func_626b30(4);
             if (force)
                 *(int*)(FindPlayerWanted(-1) + 0xc) = 0;
         }
@@ -794,7 +793,6 @@ void Func_446f00() {
 
 struct CPool_448 { char* objects; unsigned char* flags; int size; };
 extern CPool_448* gPedPool;     // 0xc018a8
-struct CPed_448 { void SetCharCreatedBy(int by); }; // 0x600a80
 void ClearBlip(int type, int handle);           // 0x5a52d0
 CTask* GetWanderTaskByPedType(char* ped);        // 0x69ece0
 int GetPedDecisionMaker(int pedType);            // 0x625370 (address of 0x14 bytes)
@@ -812,7 +810,7 @@ int ReleaseMissionPeds_448b40(char blips, char wander) {
             p = pool->objects + i * 0x7c4;
             if (p && (*(unsigned*)(p + 0x474) & 0x1000)) {
                 *(unsigned*)(p + 0x474) &= ~0x1000u;
-                ((CPed_448*)p)->SetCharCreatedBy(1);
+                ((CPed*)p)->SetCharCreatedBy(1);
                 count++;
                 int idx = (int)(p - gPedPool->objects) / 0x7c4;
                 ClearBlip(2, gPedPool->flags[idx] + (idx << 8));

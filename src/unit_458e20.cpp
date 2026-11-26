@@ -700,15 +700,6 @@ extern CVector g_9e244c;                 // 0x9e244c
 extern float g_9e2300;                   // 0x9e2300
 extern char gPropertyText_ca7c48[];          // 0xca7c48
 struct CVehicle_45b { char IsSphereTouchingVehicle(float x, float y, float z, float r); }; // 0x7125c0
-struct CPed_45b {
-    char Func_626110();                     // 0x626110
-    char Func_5fbea0();                     // 0x5fbea0
-    char* GetPad();                         // 0x6260e0
-    char CanPickUpWeapon(int wt, int b);    // 0x6262a0
-    void GiveWeapon(int wt, int ammo);      // 0x604eb0
-    int GetWeaponSlot(int wt);              // 0x5fb2d0
-    void Func_60bd00(int a, int b, float c, int d, int e, int f); // 0x60bd00
-};
 struct CPedIntelligence_45b { int Func_61d4b0(); }; // 0x61d4b0
 struct CWeapon_45b { void Func_76dc60(int a); };     // 0x76dc60
 struct CPad_45b { char Func_5510a0(); unsigned Func_54fcf0(); void Shake(int a, int b, int c); }; // 0x5510a0, 0x54fcf0, 0x550480
@@ -916,8 +907,8 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                 pedTest = true;
         } else if (m == gPickupModel_93fe60)
             touch = false;
-        else if ((m != gPickupModel_93fe6c && m != gPickupModel_93fe7c && m != gPickupModel_93fe80) || ((CPed_45b*)ped)->Func_626110())
-            pedTest = !vehicle && ((CPed_45b*)ped)->Func_5fbea0();
+        else if ((m != gPickupModel_93fe6c && m != gPickupModel_93fe7c && m != gPickupModel_93fe80) || ((CPed*)ped)->Func_626110())
+            pedTest = !vehicle && ((CPed*)ped)->Func_5fbea0();
         if (pedTest) {
             CVector* pp = PosOf_45b(ped);
             float dz = pp->z - op->z;
@@ -931,8 +922,8 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         }
         if (*(unsigned*)((char*)object + 0x140) & 0x2000000)
             touch = false;
-        char* pad = ((CPed_45b*)ped)->GetPad();
-        if (pad && *(short*)(((CPed_45b*)ped)->GetPad() + 0x10e) && ((CEntity*)object)->m_modelIndex == 0x172)
+        char* pad = ((CPed*)ped)->GetPad();
+        if (pad && *(short*)(((CPed*)ped)->GetPad() + 0x10e) && ((CEntity*)object)->m_modelIndex == 0x172)
             goto done;
         if (!touch)
             goto done;
@@ -1016,14 +1007,14 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         case 2:
         case 0xf:
             if (!Func_45ac00_45b(((CEntity*)object)->m_modelIndex, player)) {
-                if (!((CPed_45b*)ped)->CanPickUpWeapon(wt, 0))
+                if (!((CPed*)ped)->CanPickUpWeapon(wt, 0))
                     goto done;
                 if (wt) {
                     int am = ammo ? ammo : ((flags & 2) ? 0 : gDefaultAmmo_914878[wt]);
-                    ((CPed_45b*)ped)->GiveWeapon(wt, am);
+                    ((CPed*)ped)->Func_604eb0(wt, am);
                     char* pd = *(char**)(ped + 0x480);
-                    if (pd[0x20] == ((CPed_45b*)ped)->GetWeaponSlot(0))
-                        (*(char**)(ped + 0x480))[0x20] = (char)((CPed_45b*)ped)->GetWeaponSlot(wt);
+                    if (pd[0x20] == ((CPed*)ped)->GetWeaponSlot(0))
+                        (*(char**)(ped + 0x480))[0x20] = (char)((CPed*)ped)->GetWeaponSlot(wt);
                     gAudio_45b.ReportFrontendAudioEvent(6, 0.0f, 1.0f);
                 } else if (((CEntity*)object)->m_modelIndex == gPickupModel_93fe60 && vehicle) {
                     gAudio_45b.ReportFrontendAudioEvent(0xb, 0.0f, 1.0f);
@@ -1046,7 +1037,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         case 5:
         case 0x16:
             if (!Func_45ac00_45b(((CEntity*)object)->m_modelIndex, player)) {
-                if (!((CPed_45b*)ped)->CanPickUpWeapon(wt, 0)) {
+                if (!((CPed*)ped)->CanPickUpWeapon(wt, 0)) {
                     Func_459000((CEntity*)ped);
                     goto done;
                 }
@@ -1054,10 +1045,10 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                     int am = ammo;
                     if (!am && !(flags & 2))
                         am = gDefaultAmmo_914878[wt];
-                    ((CPed_45b*)ped)->GiveWeapon(wt, am);
+                    ((CPed*)ped)->Func_604eb0(wt, am);
                     char* pd = *(char**)(ped + 0x480);
-                    if (pd[0x20] == ((CPed_45b*)ped)->GetWeaponSlot(0))
-                        (*(char**)(ped + 0x480))[0x20] = (char)((CPed_45b*)ped)->GetWeaponSlot(wt);
+                    if (pd[0x20] == ((CPed*)ped)->GetWeaponSlot(0))
+                        (*(char**)(ped + 0x480))[0x20] = (char)((CPed*)ped)->GetWeaponSlot(wt);
                 }
                 if (((CEntity*)object)->m_modelIndex != gPickupModel_93fe6c) {
                     SetHelpMessage(0, 1, 0, 0);
@@ -1073,7 +1064,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
             collected = true;
             Remove();
             gAudio_45b.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
-            ((CPed_45b*)ped)->Func_60bd00(0xac, 0, 1.0f, 0, 0, 0);
+            ((CPed*)ped)->Func_60bd00(0xac, 0, 1.0f, 0, 0, 0);
             break;
         case 0x10: {
             int& money = *(int*)(gPlayerInfos_45b[player] + 0xb8);

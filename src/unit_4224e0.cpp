@@ -133,10 +133,9 @@ int GetRandomOrderItem(int i) {
     return (gSeqCount_9e0bb8 - i + gSeqStart_9e0bb4) % gSeqCount_9e0bb8;
 }
 
-struct CPed_4229 { void* Func_6005e0(int model, char replace); void Func_5fbed0(); }; // 0x6005e0, 0x5fbed0
 struct CVehicle_4229 {
     void* SetUpDriver(int pedType, int a, int b);                // 0x70bab0
-    CPed_4229* SetupPassenger(int seat, int pedType, int a, int b); // 0x70bb00
+    CPed* SetupPassenger(int seat, int pedType, int a, int b); // 0x70bb00
 };
 extern unsigned short gModelId; // 0x93ffb4 (an object model peds of types 14..23 may hold)
 bool IsModelOfType(int model);    // 0x4cfb10
@@ -148,7 +147,7 @@ extern char* gModelInfos_4229[];         // 0xb12818
 void SetUpCarOccupants(char* veh, int pedType, int minPass, int a, int b, int maxPass) {
     ((CVehicle_4229*)veh)->SetUpDriver(pedType, a, b);
     if ((unsigned)(pedType - 0xe) <= 9 && rand() < 0x3fff)
-        (*(CPed_4229**)(veh + 0x460))->Func_6005e0(gModelId, 1);
+        (*(CPed**)(veh + 0x460))->Func_6005e0(gModelId, 1);
     if ((unsigned char)veh[0x488] < maxPass)
         maxPass = (unsigned char)veh[0x488];
     int n = minPass;
@@ -170,7 +169,7 @@ void SetUpCarOccupants(char* veh, int pedType, int minPass, int a, int b, int ma
             n = 1;
     }
     for (int i = 0; i < n; i++) {
-        CPed_4229* p = ((CVehicle_4229*)veh)->SetupPassenger(i, pedType, a, b);
+        CPed* p = ((CVehicle_4229*)veh)->SetupPassenger(i, pedType, a, b);
         if (!p)
             continue;
         p->Func_5fbed0();

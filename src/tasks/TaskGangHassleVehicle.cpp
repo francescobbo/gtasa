@@ -71,7 +71,6 @@ void* CTaskGangHassleVehicle::Vfunc8(void* p) {
 
 struct CVehicleSeatFree_688 { int Func_70dd10(); };        // 0x70dd10 a free seat (-1: none)
 extern char* gModelInfos[];                             // 0xb12818
-struct CPedP_688 { void Func_5fc090(int a0); };             // 0x5fc090
 int RandomRange(int lo, int hi);                        // 0x407320
 extern unsigned gTimeMs;                               // 0xc0fd74 game time (ms)
 struct CLeaveCarInit_688 { CLeaveCarInit_688(void* veh, int a, int b, char c, char d); }; // 0x65f0d0 CTaskComplexLeaveCar (0x34)
@@ -98,7 +97,7 @@ void* CTaskGangHassleVehicle::Vfunc9(void* p) {
     ((CVehicleSeat_688*)field_10)->Func_70dd60(field_14, true);
     Func_68cdc0();
     field_31 = 0;
-    ((CPedP_688*)ped)->Func_5fc090(1);
+    ((CPed*)ped)->Func_5fc090(1);
     unsigned now = gTimeMs;
     int t = RandomRange(150000, 250000);
     field_38 = now;
