@@ -17,6 +17,7 @@
 #include "png.h"
 
 #if defined(PNG_bKGD_SUPPORTED)
+// 0x806040 target: _png_set_bKGD
 void PNGAPI
 png_set_bKGD(png_structp png_ptr, png_infop info_ptr, png_color_16p background)
 {
@@ -31,6 +32,7 @@ png_set_bKGD(png_structp png_ptr, png_infop info_ptr, png_color_16p background)
 
 #if defined(PNG_cHRM_SUPPORTED)
 #ifdef PNG_FLOATING_POINT_SUPPORTED
+// 0x806080 target: _png_set_cHRM
 void PNGAPI
 png_set_cHRM(png_structp png_ptr, png_infop info_ptr,
    double white_x, double white_y, double red_x, double red_y,
@@ -62,6 +64,7 @@ png_set_cHRM(png_structp png_ptr, png_infop info_ptr,
 }
 #endif
 #ifdef PNG_FIXED_POINT_SUPPORTED
+// 0x8062f0 target: _png_set_cHRM_fixed
 void PNGAPI
 png_set_cHRM_fixed(png_structp png_ptr, png_infop info_ptr,
    png_fixed_point white_x, png_fixed_point white_y, png_fixed_point red_x,
@@ -97,6 +100,7 @@ png_set_cHRM_fixed(png_structp png_ptr, png_infop info_ptr,
 
 #if defined(PNG_gAMA_SUPPORTED)
 #ifdef PNG_FLOATING_POINT_SUPPORTED
+// 0x8063f0 target: _png_set_gAMA
 void PNGAPI
 png_set_gAMA(png_structp png_ptr, png_infop info_ptr, double file_gamma)
 {
@@ -113,6 +117,7 @@ png_set_gAMA(png_structp png_ptr, png_infop info_ptr, double file_gamma)
       png_warning(png_ptr, "Setting gamma=0");
 }
 #endif
+// 0x806480 target: _png_set_gAMA_fixed
 void PNGAPI
 png_set_gAMA_fixed(png_structp png_ptr, png_infop info_ptr, png_fixed_point
    int_gamma)
@@ -134,6 +139,7 @@ png_set_gAMA_fixed(png_structp png_ptr, png_infop info_ptr, png_fixed_point
 #endif
 
 #if defined(PNG_hIST_SUPPORTED)
+// 0x8064d0 target: _png_set_hIST
 void PNGAPI
 png_set_hIST(png_structp png_ptr, png_infop info_ptr, png_uint_16p hist)
 {
@@ -168,6 +174,7 @@ png_set_hIST(png_structp png_ptr, png_infop info_ptr, png_uint_16p hist)
 }
 #endif
 
+// 0x806570 target: _png_set_IHDR
 void PNGAPI
 png_set_IHDR(png_structp png_ptr, png_infop info_ptr,
    png_uint_32 width, png_uint_32 height, int bit_depth,
@@ -264,6 +271,7 @@ png_set_IHDR(png_structp png_ptr, png_infop info_ptr,
 }
 
 #if defined(PNG_oFFs_SUPPORTED)
+// 0x806740 target: _png_set_oFFs
 void PNGAPI
 png_set_oFFs(png_structp png_ptr, png_infop info_ptr,
    png_int_32 offset_x, png_int_32 offset_y, int unit_type)
@@ -280,6 +288,7 @@ png_set_oFFs(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_pCAL_SUPPORTED)
+// 0x806770 target: _png_set_pCAL
 void PNGAPI
 png_set_pCAL(png_structp png_ptr, png_infop info_ptr,
    png_charp purpose, png_int_32 X0, png_int_32 X1, int type, int nparams,
@@ -330,6 +339,7 @@ png_set_pCAL(png_structp png_ptr, png_infop info_ptr,
 
 #if defined(PNG_READ_sCAL_SUPPORTED) || defined(PNG_WRITE_sCAL_SUPPORTED)
 #ifdef PNG_FLOATING_POINT_SUPPORTED
+// 0x8068c0 target: _png_set_sCAL
 void PNGAPI
 png_set_sCAL(png_structp png_ptr, png_infop info_ptr,
              int unit, double width, double height)
@@ -378,6 +388,7 @@ png_set_sCAL_s(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_pHYs_SUPPORTED)
+// 0x806910 target: _png_set_pHYs
 void PNGAPI
 png_set_pHYs(png_structp png_ptr, png_infop info_ptr,
    png_uint_32 res_x, png_uint_32 res_y, int unit_type)
@@ -393,6 +404,7 @@ png_set_pHYs(png_structp png_ptr, png_infop info_ptr,
 }
 #endif
 
+// 0x806940 target: _png_set_PLTE
 void PNGAPI
 png_set_PLTE(png_structp png_ptr, png_infop info_ptr,
    png_colorp palette, int num_palette)
@@ -426,6 +438,7 @@ png_set_PLTE(png_structp png_ptr, png_infop info_ptr,
 }
 
 #if defined(PNG_sBIT_SUPPORTED)
+// 0x8069d0 target: _png_set_sBIT
 void PNGAPI
 png_set_sBIT(png_structp png_ptr, png_infop info_ptr,
    png_color_8p sig_bit)
@@ -440,6 +453,7 @@ png_set_sBIT(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_sRGB_SUPPORTED)
+// 0x806a00 target: _png_set_sRGB
 void PNGAPI
 png_set_sRGB(png_structp png_ptr, png_infop info_ptr, int intent)
 {
@@ -451,6 +465,7 @@ png_set_sRGB(png_structp png_ptr, png_infop info_ptr, int intent)
    info_ptr->valid |= PNG_INFO_sRGB;
 }
 
+// 0x806a30 target: _png_set_sRGB_gAMA_and_cHRM
 void PNGAPI
 png_set_sRGB_gAMA_and_cHRM(png_structp png_ptr, png_infop info_ptr,
    int intent)
@@ -523,6 +538,7 @@ png_set_sRGB_gAMA_and_cHRM(png_structp png_ptr, png_infop info_ptr,
 
 
 #if defined(PNG_iCCP_SUPPORTED)
+// 0x806b40 target: _png_set_iCCP
 void PNGAPI
 png_set_iCCP(png_structp png_ptr, png_infop info_ptr,
              png_charp name, int compression_type,
@@ -556,6 +572,7 @@ png_set_iCCP(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_TEXT_SUPPORTED)
+// 0x806c20 target: _png_set_text
 void PNGAPI
 png_set_text(png_structp png_ptr, png_infop info_ptr, png_textp text_ptr,
    int num_text)
@@ -708,6 +725,7 @@ png_set_text(png_structp png_ptr, png_infop info_ptr, png_textp text_ptr,
 #endif
 
 #if defined(PNG_tIME_SUPPORTED)
+// 0x806e00 target: _png_set_tIME
 void PNGAPI
 png_set_tIME(png_structp png_ptr, png_infop info_ptr, png_timep mod_time)
 {
@@ -722,6 +740,7 @@ png_set_tIME(png_structp png_ptr, png_infop info_ptr, png_timep mod_time)
 #endif
 
 #if defined(PNG_tRNS_SUPPORTED)
+// 0x806e40 target: _png_set_tRNS
 void PNGAPI
 png_set_tRNS(png_structp png_ptr, png_infop info_ptr,
    png_bytep trans, int num_trans, png_color_16p trans_values)
@@ -763,6 +782,7 @@ png_set_tRNS(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_sPLT_SUPPORTED)
+// 0x806ef0 target: _png_set_sPLT
 void PNGAPI
 png_set_sPLT(png_structp png_ptr,
              png_infop info_ptr, png_sPLT_tp entries, int nentries)
@@ -804,6 +824,7 @@ png_set_sPLT(png_structp png_ptr,
 #endif /* PNG_sPLT_SUPPORTED */
 
 #if defined(PNG_UNKNOWN_CHUNKS_SUPPORTED)
+// 0x807040 target: _png_set_unknown_chunks
 void PNGAPI
 png_set_unknown_chunks(png_structp png_ptr,
    png_infop info_ptr, png_unknown_chunkp unknowns, int num_unknowns)
@@ -843,6 +864,7 @@ png_set_unknown_chunks(png_structp png_ptr,
     info_ptr->free_me |= PNG_FREE_UNKN;
 #endif
 }
+// 0x807180 target: _png_set_unknown_chunk_location
 void PNGAPI
 png_set_unknown_chunk_location(png_structp png_ptr, png_infop info_ptr,
    int chunk, int location)
@@ -855,6 +877,7 @@ png_set_unknown_chunk_location(png_structp png_ptr, png_infop info_ptr,
 
 #if defined(PNG_READ_EMPTY_PLTE_SUPPORTED) || \
     defined(PNG_WRITE_EMPTY_PLTE_SUPPORTED)
+// 0x8071c0 target: _png_permit_empty_plte
 void PNGAPI
 png_permit_empty_plte (png_structp png_ptr, int empty_plte_permitted)
 {
@@ -883,6 +906,7 @@ png_permit_mng_features (png_structp png_ptr, png_uint_32 mng_features)
 #endif
 
 #if defined(PNG_UNKNOWN_CHUNKS_SUPPORTED)
+// 0x8071f0 target: _png_set_keep_unknown_chunks
 void PNGAPI
 png_set_keep_unknown_chunks(png_structp png_ptr, int keep, png_bytep
    chunk_list, int num_chunks)
@@ -924,6 +948,7 @@ png_set_keep_unknown_chunks(png_structp png_ptr, int keep, png_bytep
 #endif
 
 #if defined(PNG_READ_USER_CHUNKS_SUPPORTED)
+// 0x807310 target: _png_set_read_user_chunk_fn
 void PNGAPI
 png_set_read_user_chunk_fn(png_structp png_ptr, png_voidp user_chunk_ptr,
    png_user_chunk_ptr read_user_chunk_fn)
@@ -935,6 +960,7 @@ png_set_read_user_chunk_fn(png_structp png_ptr, png_voidp user_chunk_ptr,
 #endif
 
 #if defined(PNG_INFO_IMAGE_SUPPORTED)
+// 0x807330 target: _png_set_rows
 void PNGAPI
 png_set_rows(png_structp png_ptr, png_infop info_ptr, png_bytepp row_pointers)
 {
@@ -951,6 +977,7 @@ png_set_rows(png_structp png_ptr, png_infop info_ptr, png_bytepp row_pointers)
 }
 #endif
 
+// 0x807380 target: _png_set_compression_buffer_size
 void PNGAPI
 png_set_compression_buffer_size(png_structp png_ptr, png_uint_32 size)
 {
@@ -962,6 +989,7 @@ png_set_compression_buffer_size(png_structp png_ptr, png_uint_32 size)
     png_ptr->zstream.avail_out = (uInt)png_ptr->zbuf_size;
 }
 
+// 0x8073d0 target: _png_set_invalid
 void PNGAPI
 png_set_invalid(png_structp png_ptr, png_infop info_ptr, int mask)
 {

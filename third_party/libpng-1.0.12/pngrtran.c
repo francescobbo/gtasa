@@ -17,6 +17,7 @@
 #include "png.h"
 
 /* Set the action on getting a CRC error for an ancillary or critical chunk. */
+// 0x809e50 target: _png_set_crc_action
 void PNGAPI
 png_set_crc_action(png_structp png_ptr, int crit_action, int ancil_action)
 {
@@ -72,6 +73,7 @@ png_set_crc_action(png_structp png_ptr, int crit_action, int ancil_action)
 #if defined(PNG_READ_BACKGROUND_SUPPORTED) && \
     defined(PNG_FLOATING_POINT_SUPPORTED)
 /* handle alpha and tRNS via a background color */
+// 0x809f00 target: _png_set_background
 void PNGAPI
 png_set_background(png_structp png_ptr,
    png_color_16p background_color, int background_gamma_code,
@@ -105,6 +107,7 @@ png_set_background(png_structp png_ptr,
 
 #if defined(PNG_READ_16_TO_8_SUPPORTED)
 /* strip 16 bit depth files to 8 bit depth */
+// 0x809fa0 target: _png_set_strip_16
 void PNGAPI
 png_set_strip_16(png_structp png_ptr)
 {
@@ -114,6 +117,7 @@ png_set_strip_16(png_structp png_ptr)
 #endif
 
 #if defined(PNG_READ_STRIP_ALPHA_SUPPORTED)
+// 0x809fb0 target: _png_set_strip_alpha
 void PNGAPI
 png_set_strip_alpha(png_structp png_ptr)
 {
@@ -141,6 +145,7 @@ typedef struct png_dsort_struct
 typedef png_dsort FAR *       png_dsortp;
 typedef png_dsort FAR * FAR * png_dsortpp;
 
+// 0x809fc0 target: _png_set_dither
 void PNGAPI
 png_set_dither(png_structp png_ptr, png_colorp palette,
    int num_palette, int maximum_colors, png_uint_16p histogram,
@@ -511,6 +516,7 @@ png_set_dither(png_structp png_ptr, png_colorp palette,
  * are not close reciprocals, otherwise it slows things down slightly, and
  * also needlessly introduces small errors.
  */
+// 0x80a7b0 target: _png_set_gamma
 void PNGAPI
 png_set_gamma(png_structp png_ptr, double scrn_gamma, double file_gamma)
 {
@@ -527,6 +533,7 @@ png_set_gamma(png_structp png_ptr, double scrn_gamma, double file_gamma)
  * less than 8-bit depth to 8-bit depth, and expand tRNS chunks
  * to alpha channels.
  */
+// 0x80a7f0 target: _png_set_expand
 void PNGAPI
 png_set_expand(png_structp png_ptr)
 {
@@ -549,6 +556,7 @@ png_set_expand(png_structp png_ptr)
  */
 
 /* Expand paletted images to RGB. */
+// 0x80a800 target: _png_set_palette_to_rgb
 void PNGAPI
 png_set_palette_to_rgb(png_structp png_ptr)
 {
@@ -557,6 +565,7 @@ png_set_palette_to_rgb(png_structp png_ptr)
 }
 
 /* Expand grayscale images of less than 8-bit depth to 8 bits. */
+// 0x80a810 target: _png_set_gray_1_2_4_to_8
 void PNGAPI
 png_set_gray_1_2_4_to_8(png_structp png_ptr)
 {
@@ -565,6 +574,7 @@ png_set_gray_1_2_4_to_8(png_structp png_ptr)
 }
 
 /* Expand tRNS chunks to alpha channels. */
+// 0x80a820 target: _png_set_tRNS_to_alpha
 void PNGAPI
 png_set_tRNS_to_alpha(png_structp png_ptr)
 {
@@ -574,6 +584,7 @@ png_set_tRNS_to_alpha(png_structp png_ptr)
 #endif /* defined(PNG_READ_EXPAND_SUPPORTED) */
 
 #if defined(PNG_READ_GRAY_TO_RGB_SUPPORTED)
+// 0x80a830 target: _png_set_gray_to_rgb
 void PNGAPI
 png_set_gray_to_rgb(png_structp png_ptr)
 {
@@ -588,6 +599,7 @@ png_set_gray_to_rgb(png_structp png_ptr)
  * for example, to convert a 24 bpp RGB image into an 8 bpp grayscale image.
  */
 
+// 0x80a840 target: _png_set_rgb_to_gray
 void PNGAPI
 png_set_rgb_to_gray(png_structp png_ptr, int error_action, double red,
    double green)
@@ -598,6 +610,7 @@ png_set_rgb_to_gray(png_structp png_ptr, int error_action, double red,
 }
 #endif
 
+// 0x80a8d0 target: _png_set_rgb_to_gray_fixed
 void PNGAPI
 png_set_rgb_to_gray_fixed(png_structp png_ptr, int error_action,
    png_fixed_point red, png_fixed_point green)
@@ -648,6 +661,7 @@ png_set_rgb_to_gray_fixed(png_structp png_ptr, int error_action,
 #if defined(PNG_READ_USER_TRANSFORM_SUPPORTED) || \
     defined(PNG_WRITE_USER_TRANSFORM_SUPPORTED) || \
     defined(PNG_LEGACY_SUPPORTED)
+// 0x80a990 target: _png_set_read_user_transform_fn
 void PNGAPI
 png_set_read_user_transform_fn(png_structp png_ptr, png_user_transform_ptr
    read_user_transform_fn)
@@ -669,6 +683,7 @@ png_set_read_user_transform_fn(png_structp png_ptr, png_user_transform_ptr
  * the palette.
  */
 void /* PRIVATE */
+// 0x80a9b0 target: _png_init_read_transformations
 png_init_read_transformations(png_structp png_ptr)
 {
    png_debug(1, "in png_init_read_transformations\n");
@@ -991,6 +1006,7 @@ png_init_read_transformations(png_structp png_ptr)
  * assuming the transformations result in valid PNG data.
  */
 void /* PRIVATE */
+// 0x80b680 target: _png_read_transform_info
 png_read_transform_info(png_structp png_ptr, png_infop info_ptr)
 {
    png_debug(1, "in png_read_transform_info\n");
@@ -1124,6 +1140,7 @@ defined(PNG_READ_USER_TRANSFORM_SUPPORTED)
  * decide how it fits in with the other transformations here.
  */
 void /* PRIVATE */
+// 0x80b800 target: _png_do_read_transformations
 png_do_read_transformations(png_structp png_ptr)
 {
    png_debug(1, "in png_do_read_transformations\n");
@@ -1354,6 +1371,7 @@ From Andreas Dilger e-mail to png-implement, 26 March 1998:
  * png_do_shift() after this.
  */
 void /* PRIVATE */
+// 0x80bc80 target: _png_do_unpack
 png_do_unpack(png_row_infop row_info, png_bytep row)
 {
    png_debug(1, "in png_do_unpack\n");
@@ -1444,6 +1462,7 @@ png_do_unpack(png_row_infop row_info, png_bytep row)
  * the values back to 0 through 31.
  */
 void /* PRIVATE */
+// 0x80bdb0 target: _png_do_unshift
 png_do_unshift(png_row_infop row_info, png_bytep row, png_color_8p sig_bits)
 {
    png_debug(1, "in png_do_unshift\n");
@@ -1550,6 +1569,7 @@ png_do_unshift(png_row_infop row_info, png_bytep row, png_color_8p sig_bits)
 #if defined(PNG_READ_16_TO_8_SUPPORTED)
 /* chop rows of bit depth 16 down to 8 */
 void /* PRIVATE */
+// 0x80bf80 target: _png_do_chop
 png_do_chop(png_row_infop row_info, png_bytep row)
 {
    png_debug(1, "in png_do_chop\n");
@@ -1604,6 +1624,7 @@ png_do_chop(png_row_infop row_info, png_bytep row)
 
 #if defined(PNG_READ_SWAP_ALPHA_SUPPORTED)
 void /* PRIVATE */
+// 0x80bfd0 target: _png_do_read_swap_alpha
 png_do_read_swap_alpha(png_row_infop row_info, png_bytep row)
 {
    png_debug(1, "in png_do_read_swap_alpha\n");
@@ -1696,6 +1717,7 @@ png_do_read_swap_alpha(png_row_infop row_info, png_bytep row)
 
 #if defined(PNG_READ_INVERT_ALPHA_SUPPORTED)
 void /* PRIVATE */
+// 0x80c0d0 target: _png_do_read_invert_alpha
 png_do_read_invert_alpha(png_row_infop row_info, png_bytep row)
 {
    png_debug(1, "in png_do_read_invert_alpha\n");
@@ -1795,6 +1817,7 @@ png_do_read_invert_alpha(png_row_infop row_info, png_bytep row)
 #if defined(PNG_READ_FILLER_SUPPORTED)
 /* Add filler channel if we have RGB color */
 void /* PRIVATE */
+// 0x80c1a0 target: _png_do_read_filler
 png_do_read_filler(png_row_infop row_info, png_bytep row,
    png_uint_32 filler, png_uint_32 flags)
 {
@@ -1971,6 +1994,7 @@ png_do_read_filler(png_row_infop row_info, png_bytep row,
 #if defined(PNG_READ_GRAY_TO_RGB_SUPPORTED)
 /* expand grayscale files to RGB, with or without alpha */
 void /* PRIVATE */
+// 0x80c410 target: _png_do_gray_to_rgb
 png_do_gray_to_rgb(png_row_infop row_info, png_bytep row)
 {
    png_uint_32 i;
@@ -2073,6 +2097,7 @@ png_do_gray_to_rgb(png_row_infop row_info, png_bytep row)
  *  Other integer coefficents can be used via png_set_rgb_to_gray().
  */
 int /* PRIVATE */
+// 0x80c550 target: _png_do_rgb_to_gray
 png_do_rgb_to_gray(png_structp png_ptr, png_row_infop row_info, png_bytep row)
 
 {
@@ -2313,6 +2338,7 @@ png_do_rgb_to_gray(png_structp png_ptr, png_row_infop row_info, png_bytep row)
  * of code.
  */
 void /* PRIVATE */
+// 0x80cca0 target: _png_build_grayscale_palette
 png_build_grayscale_palette(int bit_depth, png_colorp palette)
 {
    int num_palette;
@@ -2544,6 +2570,7 @@ png_correct_palette(png_structp png_ptr, png_colorp palette,
  * at a gamma of 1.0.  Paletted files have already been taken care of.
  */
 void /* PRIVATE */
+// 0x80cd30 target: _png_do_background
 png_do_background(png_row_infop row_info, png_bytep row,
    png_color_16p trans_values, png_color_16p background,
    png_color_16p background_1,
@@ -3215,6 +3242,7 @@ png_do_background(png_row_infop row_info, png_bytep row,
  * build_gamma_table().
  */
 void /* PRIVATE */
+// 0x80ddc0 target: _png_do_gamma
 png_do_gamma(png_row_infop row_info, png_bytep row,
    png_bytep gamma_table, png_uint_16pp gamma_16_table,
    int gamma_shift)
@@ -3397,6 +3425,7 @@ png_do_gamma(png_row_infop row_info, png_bytep row,
  * upon whether you supply trans and num_trans.
  */
 void /* PRIVATE */
+// 0x80e1b0 target: _png_do_expand_palette
 png_do_expand_palette(png_row_infop row_info, png_bytep row,
    png_colorp palette, png_bytep trans, int num_trans)
 {
@@ -3540,6 +3569,7 @@ png_do_expand_palette(png_row_infop row_info, png_bytep row,
  * transparency value is supplied, an alpha channel is built.
  */
 void /* PRIVATE */
+// 0x80e3e0 target: _png_do_expand
 png_do_expand(png_row_infop row_info, png_bytep row,
    png_color_16p trans_value)
 {
@@ -3739,6 +3769,7 @@ png_do_expand(png_row_infop row_info, png_bytep row,
 
 #if defined(PNG_READ_DITHER_SUPPORTED)
 void /* PRIVATE */
+// 0x80e770 target: _png_do_dither
 png_do_dither(png_row_infop row_info, png_bytep row,
     png_bytep palette_lookup, png_bytep dither_lookup)
 {
@@ -3841,6 +3872,7 @@ static int png_gamma_shift[] =
  * we don't need to allocate > 64K chunks for a full 16-bit table.
  */
 void /* PRIVATE */
+// 0x80e890 target: _png_build_gamma_table
 png_build_gamma_table(png_structp png_ptr)
 {
   png_debug(1, "in png_build_gamma_table\n");

@@ -26,6 +26,7 @@
    to write more than 64K on a 16 bit machine.  */
 
 void /* PRIVATE */
+// 0x8073f0 target: _png_write_data
 png_write_data(png_structp png_ptr, png_bytep data, png_size_t length)
 {
    if (png_ptr->write_data_fn != NULL )
@@ -119,6 +120,7 @@ png_default_write_data(png_structp png_ptr, png_bytep data, png_size_t length)
    writing in any buffers. */
 #if defined(PNG_WRITE_FLUSH_SUPPORTED)
 void /* PRIVATE */
+// 0x807410 target: _png_flush
 png_flush(png_structp png_ptr)
 {
    if (png_ptr->output_flush_fn != NULL)
@@ -161,6 +163,7 @@ png_default_flush(png_structp png_ptr)
                    PNG_WRITE_FLUSH_SUPPORTED is not defined at libpng compile
                    time, output_flush_fn will be ignored, although it must be
                    supplied for compatibility. */
+// 0x807430 target: _png_set_write_fn
 void PNGAPI
 png_set_write_fn(png_structp png_ptr, png_voidp io_ptr,
    png_rw_ptr write_data_fn, png_flush_ptr output_flush_fn)

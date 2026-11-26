@@ -14,8 +14,8 @@ Its objects carry `@comp.id` prodid 48 (`Utc12_2_C`, "VS6 SP5 PP") build 9044, t
 Set up as `msvc-6.0sp5pp/` + `./cl6` (not in git): `cl.exe`, `c1.dll`, `c1xx.dll` from Microsoft's
 `vs6sp5.exe` (VS 6.0 SP5, inner cab `VS6sp55.cab`), `c2.dll` from Microsoft's `vcpp5.exe` (Processor
 Pack 5; SP5 ships the same file as `vcpp.dll`). `mspdb60.dll` (only shipped with VC6 itself, used for
-`/Zi`/`/Gm` only) is a stub built from `msvc-6.0sp5pp/stub/`. CRT headers are a minimal C89 set in
-`msvc-6.0sp5pp/include/` (VS2010's don't parse under VC6; `longjmp`/`exit`/`abort` are
+`/Zi`/`/Gm` only) is a stub built from `tools/vc6/stub/` (recipe in `docs/setup.md`). CRT headers are our own minimal C89 set in
+`tools/vc6/include/` (VS2010's don't parse under VC6; `longjmp`/`exit`/`abort` are
 `__declspec(noreturn)`, which libpng's `png_error` needs).
 
 ## Flags

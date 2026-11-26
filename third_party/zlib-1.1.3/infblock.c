@@ -65,6 +65,7 @@ local const uInt border[] = { /* Order of the bit length code lengths */
  */
 
 
+// 0x81dc40 target: _inflate_blocks_reset
 void inflate_blocks_reset(s, z, c)
 inflate_blocks_statef *s;
 z_streamp z;
@@ -86,6 +87,7 @@ uLongf *c;
 }
 
 
+// 0x81dcc0 target: _inflate_blocks_new
 inflate_blocks_statef *inflate_blocks_new(z, c, w)
 z_streamp z;
 check_func c;
@@ -117,6 +119,7 @@ uInt w;
 }
 
 
+// 0x81dd80 target: _inflate_blocks
 int inflate_blocks(s, z, r)
 inflate_blocks_statef *s;
 z_streamp z;
@@ -364,6 +367,7 @@ int r;
 }
 
 
+// 0x81e9d0 target: _inflate_blocks_free
 int inflate_blocks_free(s, z)
 inflate_blocks_statef *s;
 z_streamp z;
@@ -377,6 +381,7 @@ z_streamp z;
 }
 
 
+// 0x81ea60 target: _inflate_set_dictionary
 void inflate_set_dictionary(s, d, n)
 inflate_blocks_statef *s;
 const Bytef *d;
@@ -391,6 +396,7 @@ uInt  n;
  * by Z_SYNC_FLUSH or Z_FULL_FLUSH. 
  * IN assertion: s != Z_NULL
  */
+// 0x81eaa0 target: _inflate_blocks_sync_point
 int inflate_blocks_sync_point(s)
 inflate_blocks_statef *s;
 {

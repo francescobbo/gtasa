@@ -124,6 +124,7 @@ local const uLongf crc_table[256] = {
 /* =========================================================================
  * This function can be used by asm versions of crc32()
  */
+// 0x8158a0 target: _get_crc_table
 const uLongf * ZEXPORT get_crc_table()
 {
 #ifdef DYNAMIC_CRC_TABLE
@@ -139,6 +140,7 @@ const uLongf * ZEXPORT get_crc_table()
 #define DO8(buf)  DO4(buf); DO4(buf);
 
 /* ========================================================================= */
+// 0x8158b0 target: _crc32
 uLong ZEXPORT crc32(crc, buf, len)
     uLong crc;
     const Bytef *buf;

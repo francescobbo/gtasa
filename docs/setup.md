@@ -11,6 +11,31 @@
   `7z x` it, `msiextract Setup/WinSDKBuild/WinSDKBuild_x86.msi`, copy
   `Microsoft SDKs/Windows/v7.1/Include` to `msvc/winsdk/Include` and the top-level `Lib/*.lib` (x86)
   to `msvc/winsdk/Lib`. `./cl` adds both paths.
+- **Second compiler for zlib/libpng** (MSVC 6.0 SP5 + Processor Pack back end, `c2.dll` 13.00.9044;
+  why: `third_party/zlib-1.1.3/GTA.md`). Into `msvc-6.0sp5pp/` (ignored), used by `./cl6`:
+  1. VS6 SP5 is gone from Microsoft's server; Wayback's raw copy is cut off at 104,857,312 of
+     136,410,832 bytes, but the cab we need is complete in it:
+     `curl -o vs6sp5.exe 'http://web.archive.org/web/20070630184954id_/http://download.microsoft.com/download/vstudio60ent/SP5/Wideband-Full/WIN98Me/EN-US/vs6sp5.exe'`
+  2. Cut out the embedded cabinet (`MSCF` at `0xec7c`) and unpack it (7z reports one error for the
+     truncated end; ignore it), then the inner `VS6sp55.cab` (10,010,624 bytes):
+     ```
+     python3 -I -c "import sys; d=open(sys.argv[1],'rb').read(); open('outer.cab','wb').write(d[0xec7c:])" vs6sp5.exe
+     7z x -y -oout outer.cab
+     7z x -y -ocab5 out/VS6sp55.cab
+     ```
+  3. `mkdir -p msvc-6.0sp5pp/bin`, copy `cab5/vc98/bin/{cl.exe,c1.dll,c1xx.dll}` there and
+     `cab5/os/system/vcpp.dll` as `c2.dll`: that is the Processor Pack back end (the same file is `c2.dll`
+     in `vcpp5.exe`, https://download.microsoft.com/download/vb60ent/update/6/w9x2kxp/en-us/vcpp5.exe).
+     Not `msvcep.dll`: that is SP5's own, older back end (12.00.8966).
+  4. `mspdb60.dll` (imported by `cl`/`c1`/`c2`, only ever shipped with VC6 itself): build our stub with
+     the VS2010 compiler from `tools/vc6/stub/`:
+     ```
+     cd tools/vc6/stub && ../../../cl /nologo /O1 /LD /GS- mspdb60.c /link /DEF:mspdb60.def /NODEFAULTLIB /NOENTRY /OUT:mspdb60.dll
+     mv mspdb60.dll ../../../msvc-6.0sp5pp/bin/ && rm -f mspdb60.lib mspdb60.exp mspdb60.obj
+     ```
+  No installer, no registry. Headers are our own minimal C89 set in `tools/vc6/include` (VS2010's don't
+  parse under VC6). Check: `./match 81db10` → `MATCH _adler32`. SHA-256 prefixes: `cl.exe`
+  `1bf99f206271ecdb`, `c1.dll` `0792033fc3d2fec2`, `c1xx.dll` `f014b3bee650224a`, `c2.dll` `6c8e3988a5ccd69a`.
 - **Ghidra project:** `/opt/ghidra/support/analyzeHeadless ghidra gta-sa -import ~/Projects/gta-sa/gta-sa.exe` (~2.5 min).
 
 ## Regenerating the maps

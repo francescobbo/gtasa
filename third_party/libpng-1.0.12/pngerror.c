@@ -28,6 +28,7 @@ png_default_warning PNGARG((png_structp png_ptr,
  * you should supply a replacement error function and use png_set_error_fn()
  * to replace the error function at run-time.
  */
+// 0x807d00 target: _png_error
 void PNGAPI
 png_error(png_structp png_ptr, png_const_charp message)
 {
@@ -76,6 +77,7 @@ png_error(png_structp png_ptr, png_const_charp message)
  * you should supply a replacement warning function and use
  * png_set_error_fn() to replace the warning function at run-time.
  */
+// 0x807d20 target: _png_warning
 void PNGAPI
 png_warning(png_structp png_ptr, png_const_charp message)
 {
@@ -109,6 +111,7 @@ static PNG_CONST char png_digit[16] = {
    'F' };
 
 static void /* PRIVATE */
+// 0x807da0 target: _png_format_buffer
 png_format_buffer(png_structp png_ptr, png_charp buffer, png_const_charp
    message)
 {
@@ -141,6 +144,7 @@ png_format_buffer(png_structp png_ptr, png_charp buffer, png_const_charp
    }
 }
 
+// 0x807d60 target: _png_chunk_error
 void PNGAPI
 png_chunk_error(png_structp png_ptr, png_const_charp message)
 {
@@ -149,6 +153,7 @@ png_chunk_error(png_structp png_ptr, png_const_charp message)
    png_error(png_ptr, msg);
 }
 
+// 0x807e30 target: _png_chunk_warning
 void PNGAPI
 png_chunk_warning(png_structp png_ptr, png_const_charp message)
 {
@@ -255,6 +260,7 @@ png_default_warning(png_structp png_ptr, png_const_charp message)
  * return to the calling routine or serious problems will occur.  The return
  * method used in the default routine calls longjmp(png_ptr->jmpbuf, 1)
  */
+// 0x807e80 target: _png_set_error_fn
 void PNGAPI
 png_set_error_fn(png_structp png_ptr, png_voidp error_ptr,
    png_error_ptr error_fn, png_error_ptr warning_fn)
@@ -269,6 +275,7 @@ png_set_error_fn(png_structp png_ptr, png_voidp error_ptr,
  * functions.  The application should free any memory associated with this
  * pointer before png_write_destroy and png_read_destroy are called.
  */
+// 0x807ea0 target: _png_get_error_ptr
 png_voidp PNGAPI
 png_get_error_ptr(png_structp png_ptr)
 {

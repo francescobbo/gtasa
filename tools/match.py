@@ -20,8 +20,9 @@ DEFAULT_FLAGS = "/nologo /c /O2 /Oy- /Gy /EHsc /GS-"
 SRC_DIRS = [os.path.join(ROOT, "src"), os.path.join(ROOT, "third_party")]
 # extra flags per third_party library (see its GTA.md)
 THIRD_PARTY_FLAGS = {"jpeg-6b": "/J"}
-# reproduced with another compiler (cl6), not integrated yet: the exe still copies their bytes
-THIRD_PARTY_PENDING = {"zlib-1.1.3", "libpng-1.0.12"}
+# libraries built by another compiler: (wrapper, full flags) replace ./cl and the game's flags
+_VC6 = ("cl6", "/nologo /c /O2 /Ob2")  # MSVC 6.0 SP5 + Processor Pack, see third_party/zlib-1.1.3/GTA.md
+THIRD_PARTY_CC = {"zlib-1.1.3": _VC6, "libpng-1.0.12": _VC6}
 
 
 def win(path):
@@ -139,11 +140,14 @@ def compile_unit(src, flags, obj=None):
         obj = os.path.join(build, os.path.splitext(os.path.basename(src))[0] + ".obj")
     if os.path.exists(obj):
         os.remove(obj)
-    inc = "/I" + win(os.path.join(ROOT, "include"))
+    cc, inc = "cl", ["/I" + win(os.path.join(ROOT, "include"))]
     rel = os.path.relpath(src, os.path.join(ROOT, "third_party")).split(os.sep)
     if rel[0] in THIRD_PARTY_FLAGS:
         flags += " " + THIRD_PARTY_FLAGS[rel[0]]
-    r = run([os.path.join(ROOT, "cl"), *flags.split(), inc, "/Fo" + win(obj), win(src)])
+    if rel[0] in THIRD_PARTY_CC:  # its own compiler, flags and headers (no game include/)
+        cc, flags = THIRD_PARTY_CC[rel[0]]
+        inc = []
+    r = run([os.path.join(ROOT, cc), *flags.split(), *inc, "/Fo" + win(obj), win(src)])
     msgs = [l for l in (r.stdout + r.stderr).splitlines()
             if l.strip() and not re.match(r"(MESA|pci id)", l) and l.strip() != os.path.basename(src)]
     ok = os.path.exists(obj) and os.path.getsize(obj) > 0
@@ -214,11 +218,12 @@ _STARTS = None
 
 
 def _starts():
-    """Function starts known to Ghidra (build/functions.tsv), for the end-of-function check."""
+    """Function starts known to Ghidra (build/functions.tsv) or annotated, for the end-of-function check."""
     global _STARTS
     if _STARTS is None:
         p = os.path.join(ROOT, "build", "functions.tsv")
         _STARTS = {int(l.split("\t")[0], 16) for l in open(p)} if os.path.exists(p) else set()
+        _STARTS |= {a for a, *_ in annotations()}  # starts Ghidra missed (e.g. VC6 code, nop-padded)
     return _STARTS
 
 

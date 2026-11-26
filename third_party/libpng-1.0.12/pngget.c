@@ -11,6 +11,7 @@
 #define PNG_INTERNAL
 #include "png.h"
 
+// 0x809390 target: _png_get_valid
 png_uint_32 PNGAPI
 png_get_valid(png_structp png_ptr, png_infop info_ptr, png_uint_32 flag)
 {
@@ -20,6 +21,7 @@ png_get_valid(png_structp png_ptr, png_infop info_ptr, png_uint_32 flag)
       return(0);
 }
 
+// 0x8093b0 target: _png_get_rowbytes
 png_uint_32 PNGAPI
 png_get_rowbytes(png_structp png_ptr, png_infop info_ptr)
 {
@@ -30,6 +32,7 @@ png_get_rowbytes(png_structp png_ptr, png_infop info_ptr)
 }
 
 #if defined(PNG_INFO_IMAGE_SUPPORTED)
+// 0x8093d0 target: _png_get_rows
 png_bytepp PNGAPI
 png_get_rows(png_structp png_ptr, png_infop info_ptr)
 {
@@ -42,6 +45,7 @@ png_get_rows(png_structp png_ptr, png_infop info_ptr)
 
 #ifdef PNG_EASY_ACCESS_SUPPORTED
 /* easy access to info, added in libpng-0.99 */
+// 0x8093f0 target: _png_get_image_width
 png_uint_32 PNGAPI
 png_get_image_width(png_structp png_ptr, png_infop info_ptr)
 {
@@ -52,6 +56,7 @@ png_get_image_width(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x809410 target: _png_get_image_height
 png_uint_32 PNGAPI
 png_get_image_height(png_structp png_ptr, png_infop info_ptr)
 {
@@ -62,6 +67,7 @@ png_get_image_height(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x809430 target: _png_get_bit_depth
 png_byte PNGAPI
 png_get_bit_depth(png_structp png_ptr, png_infop info_ptr)
 {
@@ -72,6 +78,7 @@ png_get_bit_depth(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x809450 target: _png_get_color_type
 png_byte PNGAPI
 png_get_color_type(png_structp png_ptr, png_infop info_ptr)
 {
@@ -82,6 +89,7 @@ png_get_color_type(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x809470 target: _png_get_filter_type
 png_byte PNGAPI
 png_get_filter_type(png_structp png_ptr, png_infop info_ptr)
 {
@@ -92,6 +100,7 @@ png_get_filter_type(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x809490 target: _png_get_interlace_type
 png_byte PNGAPI
 png_get_interlace_type(png_structp png_ptr, png_infop info_ptr)
 {
@@ -102,6 +111,7 @@ png_get_interlace_type(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x8094b0 target: _png_get_compression_type
 png_byte PNGAPI
 png_get_compression_type(png_structp png_ptr, png_infop info_ptr)
 {
@@ -112,6 +122,7 @@ png_get_compression_type(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x8094d0 target: _png_get_x_pixels_per_meter
 png_uint_32 PNGAPI
 png_get_x_pixels_per_meter(png_structp png_ptr, png_infop info_ptr)
 {
@@ -130,6 +141,7 @@ png_get_x_pixels_per_meter(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x809500 target: _png_get_y_pixels_per_meter
 png_uint_32 PNGAPI
 png_get_y_pixels_per_meter(png_structp png_ptr, png_infop info_ptr)
 {
@@ -148,6 +160,7 @@ png_get_y_pixels_per_meter(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x809530 target: _png_get_pixels_per_meter
 png_uint_32 PNGAPI
 png_get_pixels_per_meter(png_structp png_ptr, png_infop info_ptr)
 {
@@ -168,6 +181,7 @@ png_get_pixels_per_meter(png_structp png_ptr, png_infop info_ptr)
 }
 
 #ifdef PNG_FLOATING_POINT_SUPPORTED
+// 0x809560 target: _png_get_pixel_aspect_ratio
 float PNGAPI
 png_get_pixel_aspect_ratio(png_structp png_ptr, png_infop info_ptr)
    {
@@ -189,6 +203,7 @@ png_get_pixel_aspect_ratio(png_structp png_ptr, png_infop info_ptr)
 }
 #endif
 
+// 0x8095b0 target: _png_get_x_offset_microns
 png_int_32 PNGAPI
 png_get_x_offset_microns(png_structp png_ptr, png_infop info_ptr)
 {
@@ -207,6 +222,7 @@ png_get_x_offset_microns(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x8095e0 target: _png_get_y_offset_microns
 png_int_32 PNGAPI
 png_get_y_offset_microns(png_structp png_ptr, png_infop info_ptr)
 {
@@ -225,6 +241,7 @@ png_get_y_offset_microns(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x809610 target: _png_get_x_offset_pixels
 png_int_32 PNGAPI
 png_get_x_offset_pixels(png_structp png_ptr, png_infop info_ptr)
 {
@@ -243,6 +260,7 @@ png_get_x_offset_pixels(png_structp png_ptr, png_infop info_ptr)
    return (0);
 }
 
+// 0x809640 target: _png_get_y_offset_pixels
 png_int_32 PNGAPI
 png_get_y_offset_pixels(png_structp png_ptr, png_infop info_ptr)
 {
@@ -337,6 +355,7 @@ png_get_pHYs_dpi(png_structp png_ptr, png_infop info_ptr,
 
 #endif  /* PNG_EASY_ACCESS_SUPPORTED */
 
+// 0x809670 target: _png_get_channels
 png_byte PNGAPI
 png_get_channels(png_structp png_ptr, png_infop info_ptr)
 {
@@ -346,6 +365,7 @@ png_get_channels(png_structp png_ptr, png_infop info_ptr)
       return (0);
 }
 
+// 0x809690 target: _png_get_signature
 png_bytep PNGAPI
 png_get_signature(png_structp png_ptr, png_infop info_ptr)
 {
@@ -356,6 +376,7 @@ png_get_signature(png_structp png_ptr, png_infop info_ptr)
 }
 
 #if defined(PNG_bKGD_SUPPORTED)
+// 0x8096b0 target: _png_get_bKGD
 png_uint_32 PNGAPI
 png_get_bKGD(png_structp png_ptr, png_infop info_ptr,
    png_color_16p *background)
@@ -373,6 +394,7 @@ png_get_bKGD(png_structp png_ptr, png_infop info_ptr,
 
 #if defined(PNG_cHRM_SUPPORTED)
 #ifdef PNG_FLOATING_POINT_SUPPORTED
+// 0x8096e0 target: _png_get_cHRM
 png_uint_32 PNGAPI
 png_get_cHRM(png_structp png_ptr, png_infop info_ptr,
    double *white_x, double *white_y, double *red_x, double *red_y,
@@ -403,6 +425,7 @@ png_get_cHRM(png_structp png_ptr, png_infop info_ptr,
 }
 #endif
 #ifdef PNG_FIXED_POINT_SUPPORTED
+// 0x809790 target: _png_get_cHRM_fixed
 png_uint_32 PNGAPI
 png_get_cHRM_fixed(png_structp png_ptr, png_infop info_ptr,
    png_fixed_point *white_x, png_fixed_point *white_y, png_fixed_point *red_x,
@@ -437,6 +460,7 @@ png_get_cHRM_fixed(png_structp png_ptr, png_infop info_ptr,
 
 #if defined(PNG_gAMA_SUPPORTED)
 #ifdef PNG_FLOATING_POINT_SUPPORTED
+// 0x809840 target: _png_get_gAMA
 png_uint_32 PNGAPI
 png_get_gAMA(png_structp png_ptr, png_infop info_ptr, double *file_gamma)
 {
@@ -451,6 +475,7 @@ png_get_gAMA(png_structp png_ptr, png_infop info_ptr, double *file_gamma)
 }
 #endif
 #ifdef PNG_FIXED_POINT_SUPPORTED
+// 0x809870 target: _png_get_gAMA_fixed
 png_uint_32 PNGAPI
 png_get_gAMA_fixed(png_structp png_ptr, png_infop info_ptr,
     png_fixed_point *int_file_gamma)
@@ -468,6 +493,7 @@ png_get_gAMA_fixed(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_sRGB_SUPPORTED)
+// 0x8098a0 target: _png_get_sRGB
 png_uint_32 PNGAPI
 png_get_sRGB(png_structp png_ptr, png_infop info_ptr, int *file_srgb_intent)
 {
@@ -483,6 +509,7 @@ png_get_sRGB(png_structp png_ptr, png_infop info_ptr, int *file_srgb_intent)
 #endif
 
 #if defined(PNG_iCCP_SUPPORTED)
+// 0x8098d0 target: _png_get_iCCP
 png_uint_32 PNGAPI
 png_get_iCCP(png_structp png_ptr, png_infop info_ptr,
              png_charpp name, int *compression_type,
@@ -505,6 +532,7 @@ png_get_iCCP(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_sPLT_SUPPORTED)
+// 0x809940 target: _png_get_sPLT
 png_uint_32 PNGAPI
 png_get_sPLT(png_structp png_ptr, png_infop info_ptr,
              png_sPLT_tpp spalettes)
@@ -516,6 +544,7 @@ png_get_sPLT(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_hIST_SUPPORTED)
+// 0x809970 target: _png_get_hIST
 png_uint_32 PNGAPI
 png_get_hIST(png_structp png_ptr, png_infop info_ptr, png_uint_16p *hist)
 {
@@ -530,6 +559,7 @@ png_get_hIST(png_structp png_ptr, png_infop info_ptr, png_uint_16p *hist)
 }
 #endif
 
+// 0x8099a0 target: _png_get_IHDR
 png_uint_32 PNGAPI
 png_get_IHDR(png_structp png_ptr, png_infop info_ptr,
    png_uint_32 *width, png_uint_32 *height, int *bit_depth,
@@ -577,6 +607,7 @@ png_get_IHDR(png_structp png_ptr, png_infop info_ptr,
 }
 
 #if defined(PNG_oFFs_SUPPORTED)
+// 0x809a90 target: _png_get_oFFs
 png_uint_32 PNGAPI
 png_get_oFFs(png_structp png_ptr, png_infop info_ptr,
    png_int_32 *offset_x, png_int_32 *offset_y, int *unit_type)
@@ -595,6 +626,7 @@ png_get_oFFs(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_pCAL_SUPPORTED)
+// 0x809ae0 target: _png_get_pCAL
 png_uint_32 PNGAPI
 png_get_pCAL(png_structp png_ptr, png_infop info_ptr,
    png_charp *purpose, png_int_32 *X0, png_int_32 *X1, int *type, int *nparams,
@@ -620,6 +652,7 @@ png_get_pCAL(png_structp png_ptr, png_infop info_ptr,
 
 #if defined(PNG_sCAL_SUPPORTED)
 #ifdef PNG_FLOATING_POINT_SUPPORTED
+// 0x809ba0 target: _png_get_sCAL
 png_uint_32 PNGAPI
 png_get_sCAL(png_structp png_ptr, png_infop info_ptr,
              int *unit, double *width, double *height)
@@ -655,6 +688,7 @@ png_get_sCAL_s(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_pHYs_SUPPORTED)
+// 0x809c00 target: _png_get_pHYs
 png_uint_32 PNGAPI
 png_get_pHYs(png_structp png_ptr, png_infop info_ptr,
    png_uint_32 *res_x, png_uint_32 *res_y, int *unit_type)
@@ -685,6 +719,7 @@ png_get_pHYs(png_structp png_ptr, png_infop info_ptr,
 }
 #endif
 
+// 0x809c50 target: _png_get_PLTE
 png_uint_32 PNGAPI
 png_get_PLTE(png_structp png_ptr, png_infop info_ptr, png_colorp *palette,
    int *num_palette)
@@ -702,6 +737,7 @@ png_get_PLTE(png_structp png_ptr, png_infop info_ptr, png_colorp *palette,
 }
 
 #if defined(PNG_sBIT_SUPPORTED)
+// 0x809c90 target: _png_get_sBIT
 png_uint_32 PNGAPI
 png_get_sBIT(png_structp png_ptr, png_infop info_ptr, png_color_8p *sig_bit)
 {
@@ -717,6 +753,7 @@ png_get_sBIT(png_structp png_ptr, png_infop info_ptr, png_color_8p *sig_bit)
 #endif
 
 #if defined(PNG_TEXT_SUPPORTED)
+// 0x809cc0 target: _png_get_text
 png_uint_32 PNGAPI
 png_get_text(png_structp png_ptr, png_infop info_ptr, png_textp *text_ptr,
    int *num_text)
@@ -739,6 +776,7 @@ png_get_text(png_structp png_ptr, png_infop info_ptr, png_textp *text_ptr,
 #endif
 
 #if defined(PNG_tIME_SUPPORTED)
+// 0x809d10 target: _png_get_tIME
 png_uint_32 PNGAPI
 png_get_tIME(png_structp png_ptr, png_infop info_ptr, png_timep *mod_time)
 {
@@ -754,6 +792,7 @@ png_get_tIME(png_structp png_ptr, png_infop info_ptr, png_timep *mod_time)
 #endif
 
 #if defined(PNG_tRNS_SUPPORTED)
+// 0x809d40 target: _png_get_tRNS
 png_uint_32 PNGAPI
 png_get_tRNS(png_structp png_ptr, png_infop info_ptr,
    png_bytep *trans, int *num_trans, png_color_16p *trans_values)
@@ -793,6 +832,7 @@ png_get_tRNS(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_UNKNOWN_CHUNKS_SUPPORTED)
+// 0x809dc0 target: _png_get_unknown_chunks
 png_uint_32 PNGAPI
 png_get_unknown_chunks(png_structp png_ptr, png_infop info_ptr,
              png_unknown_chunkpp unknowns)
@@ -804,6 +844,7 @@ png_get_unknown_chunks(png_structp png_ptr, png_infop info_ptr,
 #endif
 
 #if defined(PNG_READ_RGB_TO_GRAY_SUPPORTED)
+// 0x809df0 target: _png_get_rgb_to_gray_status
 png_byte PNGAPI
 png_get_rgb_to_gray_status (png_structp png_ptr)
 {
@@ -812,6 +853,7 @@ png_get_rgb_to_gray_status (png_structp png_ptr)
 #endif
 
 #if defined(PNG_USER_CHUNKS_SUPPORTED)
+// 0x809e10 target: _png_get_user_chunk_ptr
 png_voidp PNGAPI
 png_get_user_chunk_ptr(png_structp png_ptr)
 {
@@ -820,6 +862,7 @@ png_get_user_chunk_ptr(png_structp png_ptr)
 #endif
 
 
+// 0x809e30 target: _png_get_compression_buffer_size
 png_uint_32 PNGAPI
 png_get_compression_buffer_size(png_structp png_ptr)
 {

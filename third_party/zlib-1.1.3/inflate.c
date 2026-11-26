@@ -50,6 +50,7 @@ struct internal_state {
 };
 
 
+// 0x8159f0 target: _inflateReset
 int ZEXPORT inflateReset(z)
 z_streamp z;
 {
@@ -64,6 +65,7 @@ z_streamp z;
 }
 
 
+// 0x815a40 target: _inflateEnd
 int ZEXPORT inflateEnd(z)
 z_streamp z;
 {
@@ -78,6 +80,7 @@ z_streamp z;
 }
 
 
+// 0x815a90 target: _inflateInit2_
 int ZEXPORT inflateInit2_(z, w, version, stream_size)
 z_streamp z;
 int w;
@@ -135,6 +138,7 @@ int stream_size;
 }
 
 
+// 0x815c00 target: _inflateInit_
 int ZEXPORT inflateInit_(z, version, stream_size)
 z_streamp z;
 const char *version;
@@ -147,6 +151,7 @@ int stream_size;
 #define NEEDBYTE {if(z->avail_in==0)return r;r=f;}
 #define NEXTBYTE (z->avail_in--,z->total_in++,*z->next_in++)
 
+// 0x815c20 target: _inflate
 int ZEXPORT inflate(z, f)
 z_streamp z;
 int f;
@@ -275,6 +280,7 @@ int f;
 }
 
 
+// 0x816050 target: _inflateSetDictionary
 int ZEXPORT inflateSetDictionary(z, dictionary, dictLength)
 z_streamp z;
 const Bytef *dictionary;
@@ -299,6 +305,7 @@ uInt  dictLength;
 }
 
 
+// 0x8160e0 target: _inflateSync
 int ZEXPORT inflateSync(z)
 z_streamp z;
 {
@@ -357,6 +364,7 @@ z_streamp z;
  * decompressing, PPP checks that at the end of input packet, inflate is
  * waiting for these length bytes.
  */
+// 0x8161d0 target: _inflateSyncPoint
 int ZEXPORT inflateSyncPoint(z)
 z_streamp z;
 {

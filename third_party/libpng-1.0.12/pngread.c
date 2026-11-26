@@ -15,6 +15,7 @@
 #include "png.h"
 
 /* Create a PNG structure for reading, and allocate any memory needed. */
+// 0x807eb0 target: _png_create_read_struct
 png_structp PNGAPI
 png_create_read_struct(png_const_charp user_png_ver, png_voidp error_ptr,
    png_error_ptr error_fn, png_error_ptr warn_fn)
@@ -26,6 +27,7 @@ png_create_read_struct(png_const_charp user_png_ver, png_voidp error_ptr,
 }
 
 /* Alternate create PNG structure for reading, and allocate any memory needed. */
+// 0x807ee0 target: _png_create_read_struct_2
 png_structp PNGAPI
 png_create_read_struct_2(png_const_charp user_png_ver, png_voidp error_ptr,
    png_error_ptr error_fn, png_error_ptr warn_fn, png_voidp mem_ptr,
@@ -173,6 +175,7 @@ png_create_read_struct_2(png_const_charp user_png_ver, png_voidp error_ptr,
    This interface is deprecated in favour of the png_create_read_struct(),
    and it will eventually disappear. */
 #undef png_read_init
+// 0x8080c0 target: _png_read_init
 void PNGAPI
 png_read_init(png_structp png_ptr)
 {
@@ -181,6 +184,7 @@ png_read_init(png_structp png_ptr)
 }
 
 #undef png_read_init_2
+// 0x808110 target: _png_read_init_2
 void PNGAPI
 png_read_init_2(png_structp png_ptr, png_const_charp user_png_ver,
    png_size_t png_struct_size, png_size_t png_info_size)
@@ -223,6 +227,7 @@ png_read_init_2(png_structp png_ptr, png_const_charp user_png_ver,
    png_read_init_3(&png_ptr, user_png_ver, png_struct_size);
 }
 
+// 0x808180 target: _png_read_init_3
 void PNGAPI
 png_read_init_3(png_structpp ptr_ptr, png_const_charp user_png_ver,
    png_size_t png_struct_size)
@@ -303,6 +308,7 @@ png_read_init_3(png_structpp ptr_ptr, png_const_charp user_png_ver,
  * here.  The application can then have access to the signature bytes we
  * read if it is determined that this isn't a valid PNG file.
  */
+// 0x8082c0 target: _png_read_info
 void PNGAPI
 png_read_info(png_structp png_ptr, png_infop info_ptr)
 {
@@ -514,6 +520,7 @@ png_read_info(png_structp png_ptr, png_infop info_ptr)
 }
 
 /* optional call to update the users info_ptr structure */
+// 0x808630 target: _png_read_update_info
 void PNGAPI
 png_read_update_info(png_structp png_ptr, png_infop info_ptr)
 {
@@ -532,6 +539,7 @@ png_read_update_info(png_structp png_ptr, png_infop info_ptr)
  * the user to obtain a gamma-corrected palette, for example.
  * If the user doesn't call this, we will do it ourselves.
  */
+// 0x808680 target: _png_start_read_image
 void PNGAPI
 png_start_read_image(png_structp png_ptr)
 {
@@ -541,6 +549,7 @@ png_start_read_image(png_structp png_ptr)
       png_read_start_row(png_ptr);
 }
 
+// 0x8086a0 target: _png_read_row
 void PNGAPI
 png_read_row(png_structp png_ptr, png_bytep row, png_bytep dsp_row)
 {
@@ -797,6 +806,7 @@ png_read_row(png_structp png_ptr, png_bytep row, png_bytep dsp_row)
  * [*] png_handle_alpha() does not exist yet, as of libpng version 1.0.12
  */
 
+// 0x808b00 target: _png_read_rows
 void PNGAPI
 png_read_rows(png_structp png_ptr, png_bytepp row,
    png_bytepp display_row, png_uint_32 num_rows)
@@ -845,6 +855,7 @@ png_read_rows(png_structp png_ptr, png_bytepp row,
  *
  * [*] png_handle_alpha() does not exist yet, as of libpng version 1.0.12
  */
+// 0x808b90 target: _png_read_image
 void PNGAPI
 png_read_image(png_structp png_ptr, png_bytepp image)
 {
@@ -883,6 +894,7 @@ png_read_image(png_structp png_ptr, png_bytepp image)
  * file, will verify the end is accurate, and will read any comments
  * or time information at the end of the file, if info is not NULL.
  */
+// 0x808bf0 target: _png_read_end
 void PNGAPI
 png_read_end(png_structp png_ptr, png_infop info_ptr)
 {
@@ -1065,6 +1077,7 @@ png_read_end(png_structp png_ptr, png_infop info_ptr)
 }
 
 /* free all memory used by the read */
+// 0x808e70 target: _png_destroy_read_struct
 void PNGAPI
 png_destroy_read_struct(png_structpp png_ptr_ptr, png_infopp info_ptr_ptr,
    png_infopp end_info_ptr_ptr)
@@ -1137,6 +1150,7 @@ png_destroy_read_struct(png_structpp png_ptr_ptr, png_infopp info_ptr_ptr,
 
 /* free all memory used by the read (old method) */
 void /* PRIVATE */
+// 0x808f30 target: _png_read_destroy
 png_read_destroy(png_structp png_ptr, png_infop info_ptr, png_infop end_info_ptr)
 {
 #ifdef PNG_SETJMP_SUPPORTED
@@ -1275,6 +1289,7 @@ png_read_destroy(png_structp png_ptr, png_infop info_ptr, png_infop end_info_ptr
 
 }
 
+// 0x809190 target: _png_set_read_status_fn
 void PNGAPI
 png_set_read_status_fn(png_structp png_ptr, png_read_status_ptr read_row_fn)
 {
@@ -1282,6 +1297,7 @@ png_set_read_status_fn(png_structp png_ptr, png_read_status_ptr read_row_fn)
 }
 
 #if defined(PNG_INFO_IMAGE_SUPPORTED)
+// 0x8091a0 target: _png_read_png
 void PNGAPI
 png_read_png(png_structp png_ptr, png_infop info_ptr,
                            int transforms,

@@ -26,6 +26,7 @@ const char *z_errmsg[10] = {
 ""};
 
 
+// 0x81bfa0 target: _zlibVersion
 const char * ZEXPORT zlibVersion()
 {
     return ZLIB_VERSION;
@@ -49,6 +50,7 @@ void z_error (m)
 /* exported to allow conversion of error code to string for compress() and
  * uncompress()
  */
+// 0x81bfb0 target: _zError
 const char * ZEXPORT zError(err)
     int err;
 {
@@ -124,6 +126,7 @@ local ptr_table table[MAX_PTR];
  * a protected system like OS/2. Use Microsoft C instead.
  */
 
+// 0x81bfd0 target: _zcalloc
 voidpf zcalloc (voidpf opaque, unsigned items, unsigned size)
 {
     voidpf buf = opaque; /* just to make some compilers happy */
@@ -148,6 +151,7 @@ voidpf zcalloc (voidpf opaque, unsigned items, unsigned size)
     return buf;
 }
 
+// 0x81bff0 target: _zcfree
 void  zcfree (voidpf opaque, voidpf ptr)
 {
     int n;

@@ -22,6 +22,7 @@
  * write a plain PNG file.  If you have long comments, I suggest writing
  * them in png_write_end(), and compressing them.
  */
+// 0x804610 target: _png_write_info_before_PLTE
 void PNGAPI
 png_write_info_before_PLTE(png_structp png_ptr, png_infop info_ptr)
 {
@@ -118,6 +119,7 @@ png_write_info_before_PLTE(png_structp png_ptr, png_infop info_ptr)
    }
 }
 
+// 0x8047b0 target: _png_write_info
 void PNGAPI
 png_write_info(png_structp png_ptr, png_infop info_ptr)
 {
@@ -285,6 +287,7 @@ png_write_info(png_structp png_ptr, png_infop info_ptr)
  * in png_write_info(), do not write them again here.  If you have long
  * comments, I suggest writing them here, and compressing them.
  */
+// 0x804a60 target: _png_write_end
 void PNGAPI
 png_write_end(png_structp png_ptr, png_infop info_ptr)
 {
@@ -418,6 +421,7 @@ png_convert_from_time_t(png_timep ptime, time_t ttime)
 #endif
 
 /* Initialize png_ptr structure, and allocate any memory needed */
+// 0x804b90 target: _png_create_write_struct
 png_structp PNGAPI
 png_create_write_struct(png_const_charp user_png_ver, png_voidp error_ptr,
    png_error_ptr error_fn, png_error_ptr warn_fn)
@@ -428,6 +432,7 @@ png_create_write_struct(png_const_charp user_png_ver, png_voidp error_ptr,
 }
 
 /* Alternate initialize png_ptr structure, and allocate any memory needed */
+// 0x804bc0 target: _png_create_write_struct_2
 png_structp PNGAPI
 png_create_write_struct_2(png_const_charp user_png_ver, png_voidp error_ptr,
    png_error_ptr error_fn, png_error_ptr warn_fn, png_voidp mem_ptr,
@@ -558,6 +563,7 @@ png_create_write_struct_2(png_const_charp user_png_ver, png_voidp error_ptr,
 
 /* Initialize png_ptr structure, and allocate any memory needed */
 #undef png_write_init
+// 0x804d20 target: _png_write_init
 void PNGAPI
 png_write_init(png_structp png_ptr)
 {
@@ -566,6 +572,7 @@ png_write_init(png_structp png_ptr)
 }
 
 #undef png_write_init_2
+// 0x804d70 target: _png_write_init_2
 void PNGAPI
 png_write_init_2(png_structp png_ptr, png_const_charp user_png_ver,
    png_size_t png_struct_size, png_size_t png_info_size)
@@ -609,6 +616,7 @@ png_write_init_2(png_structp png_ptr, png_const_charp user_png_ver,
 }
 
 
+// 0x804de0 target: _png_write_init_3
 void PNGAPI
 png_write_init_3(png_structpp ptr_ptr, png_const_charp user_png_ver,
    png_size_t png_struct_size)
@@ -673,6 +681,7 @@ png_write_init_3(png_structpp ptr_ptr, png_const_charp user_png_ver,
  * have called png_set_interlace_handling(), you will have to
  * "write" the image seven times.
  */
+// 0x804ea0 target: _png_write_rows
 void PNGAPI
 png_write_rows(png_structp png_ptr, png_bytepp row,
    png_uint_32 num_rows)
@@ -691,6 +700,7 @@ png_write_rows(png_structp png_ptr, png_bytepp row,
 /* Write the image.  You only need to call this function once, even
  * if you are writing an interlaced image.
  */
+// 0x804ed0 target: _png_write_image
 void PNGAPI
 png_write_image(png_structp png_ptr, png_bytepp image)
 {
@@ -718,6 +728,7 @@ png_write_image(png_structp png_ptr, png_bytepp image)
 }
 
 /* called by user to write a row of image data */
+// 0x804f30 target: _png_write_row
 void PNGAPI
 png_write_row(png_structp png_ptr, png_bytep row)
 {
@@ -887,6 +898,7 @@ png_write_row(png_structp png_ptr, png_bytep row)
 
 #if defined(PNG_WRITE_FLUSH_SUPPORTED)
 /* Set the automatic flush interval or 0 to turn flushing off */
+// 0x805150 target: _png_set_flush
 void PNGAPI
 png_set_flush(png_structp png_ptr, int nrows)
 {
@@ -895,6 +907,7 @@ png_set_flush(png_structp png_ptr, int nrows)
 }
 
 /* flush the current output buffers now */
+// 0x805170 target: _png_write_flush
 void PNGAPI
 png_write_flush(png_structp png_ptr)
 {
@@ -948,6 +961,7 @@ png_write_flush(png_structp png_ptr)
 #endif /* PNG_WRITE_FLUSH_SUPPORTED */
 
 /* free all memory used by the write */
+// 0x805250 target: _png_destroy_write_struct
 void PNGAPI
 png_destroy_write_struct(png_structpp png_ptr_ptr, png_infopp info_ptr_ptr)
 {
@@ -1008,6 +1022,7 @@ png_destroy_write_struct(png_structpp png_ptr_ptr, png_infopp info_ptr_ptr)
 
 /* Free any memory used in png_ptr struct (old method) */
 void /* PRIVATE */
+// 0x8052f0 target: _png_write_destroy
 png_write_destroy(png_structp png_ptr)
 {
 #ifdef PNG_SETJMP_SUPPORTED
@@ -1072,6 +1087,7 @@ png_write_destroy(png_structp png_ptr)
 }
 
 /* Allow the application to select one or more row filters to use. */
+// 0x805400 target: _png_set_filter
 void PNGAPI
 png_set_filter(png_structp png_ptr, int method, int filters)
 {
@@ -1176,6 +1192,7 @@ png_set_filter(png_structp png_ptr, int method, int filters)
  * better compression.
  */
 #if defined(PNG_WRITE_WEIGHTED_FILTER_SUPPORTED)      /* GRR 970116 */
+// 0x805600 target: _png_set_filter_heuristics
 void PNGAPI
 png_set_filter_heuristics(png_structp png_ptr, int heuristic_method,
    int num_weights, png_doublep filter_weights,
@@ -1292,6 +1309,7 @@ png_set_filter_heuristics(png_structp png_ptr, int heuristic_method,
 }
 #endif /* PNG_WRITE_WEIGHTED_FILTER_SUPPORTED */
 
+// 0x8058f0 target: _png_set_compression_level
 void PNGAPI
 png_set_compression_level(png_structp png_ptr, int level)
 {
@@ -1300,6 +1318,7 @@ png_set_compression_level(png_structp png_ptr, int level)
    png_ptr->zlib_level = level;
 }
 
+// 0x805910 target: _png_set_compression_mem_level
 void PNGAPI
 png_set_compression_mem_level(png_structp png_ptr, int mem_level)
 {
@@ -1308,6 +1327,7 @@ png_set_compression_mem_level(png_structp png_ptr, int mem_level)
    png_ptr->zlib_mem_level = mem_level;
 }
 
+// 0x805930 target: _png_set_compression_strategy
 void PNGAPI
 png_set_compression_strategy(png_structp png_ptr, int strategy)
 {
@@ -1316,6 +1336,7 @@ png_set_compression_strategy(png_structp png_ptr, int strategy)
    png_ptr->zlib_strategy = strategy;
 }
 
+// 0x805950 target: _png_set_compression_window_bits
 void PNGAPI
 png_set_compression_window_bits(png_structp png_ptr, int window_bits)
 {
@@ -1335,6 +1356,7 @@ png_set_compression_window_bits(png_structp png_ptr, int window_bits)
    png_ptr->zlib_window_bits = window_bits;
 }
 
+// 0x8059b0 target: _png_set_compression_method
 void PNGAPI
 png_set_compression_method(png_structp png_ptr, int method)
 {
@@ -1345,6 +1367,7 @@ png_set_compression_method(png_structp png_ptr, int method)
    png_ptr->zlib_method = method;
 }
 
+// 0x8059e0 target: _png_set_write_status_fn
 void PNGAPI
 png_set_write_status_fn(png_structp png_ptr, png_write_status_ptr write_row_fn)
 {
@@ -1352,6 +1375,7 @@ png_set_write_status_fn(png_structp png_ptr, png_write_status_ptr write_row_fn)
 }
 
 #if defined(PNG_WRITE_USER_TRANSFORM_SUPPORTED)
+// 0x8059f0 target: _png_set_write_user_transform_fn
 void PNGAPI
 png_set_write_user_transform_fn(png_structp png_ptr, png_user_transform_ptr
    write_user_transform_fn)
@@ -1364,6 +1388,7 @@ png_set_write_user_transform_fn(png_structp png_ptr, png_user_transform_ptr
 
 
 #if defined(PNG_INFO_IMAGE_SUPPORTED)
+// 0x805a10 target: _png_write_png
 void PNGAPI
 png_write_png(png_structp png_ptr, png_infop info_ptr,
               int transforms, voidp params)

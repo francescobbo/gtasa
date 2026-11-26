@@ -88,6 +88,7 @@ const int FARDATA png_pass_dsp_mask[]
  * or write any of the magic bytes before it starts on the IHDR.
  */
 
+// 0x807480 target: _png_set_sig_bytes
 void PNGAPI
 png_set_sig_bytes(png_structp png_ptr, int num_bytes)
 {
@@ -106,6 +107,7 @@ png_set_sig_bytes(png_structp png_ptr, int num_bytes)
  * respectively, to be less than, to match, or be greater than the correct
  * PNG signature (this is the same behaviour as strcmp, memcmp, etc).
  */
+// 0x8074b0 target: _png_sig_cmp
 int PNGAPI
 png_sig_cmp(png_bytep sig, png_size_t start, png_size_t num_to_check)
 {
@@ -128,6 +130,7 @@ png_sig_cmp(png_bytep sig, png_size_t start, png_size_t num_to_check)
  * to check a partial signature.  This function might be removed in the
  * future - use png_sig_cmp().  Returns true (nonzero) if the file is a PNG.
  */
+// 0x807530 target: _png_check_sig
 int PNGAPI
 png_check_sig(png_bytep sig, int num)
 {
@@ -136,6 +139,7 @@ png_check_sig(png_bytep sig, int num)
 
 /* Function to allocate memory for zlib and clear it to 0. */
 voidpf /* PRIVATE */
+// 0x8075b0 target: _png_zalloc
 png_zalloc(voidpf png_ptr, uInt items, uInt size)
 {
    png_uint_32 num_bytes = (png_uint_32)items * size;
@@ -158,6 +162,7 @@ png_zalloc(voidpf png_ptr, uInt items, uInt size)
 
 /* function to free memory for zlib */
 void /* PRIVATE */
+// 0x807610 target: _png_zfree
 png_zfree(voidpf png_ptr, voidpf ptr)
 {
    png_free((png_structp)png_ptr, (png_voidp)ptr);
@@ -167,6 +172,7 @@ png_zfree(voidpf png_ptr, voidpf ptr)
  * in case CRC is > 32 bits to leave the top bits 0.
  */
 void /* PRIVATE */
+// 0x807620 target: _png_reset_crc
 png_reset_crc(png_structp png_ptr)
 {
    png_ptr->crc = crc32(0, Z_NULL, 0);
@@ -178,6 +184,7 @@ png_reset_crc(png_structp png_ptr)
  * trouble of calculating it.
  */
 void /* PRIVATE */
+// 0x807640 target: _png_calculate_crc
 png_calculate_crc(png_structp png_ptr, png_bytep ptr, png_size_t length)
 {
    int need_crc = 1;
@@ -204,6 +211,7 @@ png_calculate_crc(png_structp png_ptr, png_bytep ptr, png_size_t length)
  * and png_info_init() so that applications that want to use a shared
  * libpng don't have to be recompiled if png_info changes size.
  */
+// 0x807690 target: _png_create_info_struct
 png_infop PNGAPI
 png_create_info_struct(png_structp png_ptr)
 {
@@ -229,6 +237,7 @@ png_create_info_struct(png_structp png_ptr)
  * png_destroy_write_struct() to free an info struct, but this may be
  * useful for some applications.
  */
+// 0x8076d0 target: _png_destroy_info_struct
 void PNGAPI
 png_destroy_info_struct(png_structp png_ptr, png_infopp info_ptr_ptr)
 {
@@ -257,6 +266,7 @@ png_destroy_info_struct(png_structp png_ptr, png_infopp info_ptr_ptr)
  * instead.
  */
 #undef png_info_init
+// 0x807750 target: _png_info_init
 void PNGAPI
 png_info_init(png_infop info_ptr)
 {
@@ -264,6 +274,7 @@ png_info_init(png_infop info_ptr)
    png_info_init_3(&info_ptr, 0);
 }
 
+// 0x807780 target: _png_info_init_3
 void PNGAPI
 png_info_init_3(png_infopp ptr_ptr, png_size_t png_info_struct_size)
 {
@@ -283,6 +294,7 @@ png_info_init_3(png_infopp ptr_ptr, png_size_t png_info_struct_size)
 }
 
 #ifdef PNG_FREE_ME_SUPPORTED
+// 0x8077c0 target: _png_data_freer
 void PNGAPI
 png_data_freer(png_structp png_ptr, png_infop info_ptr,
    int freer, png_uint_32 mask)
@@ -300,6 +312,7 @@ png_data_freer(png_structp png_ptr, png_infop info_ptr,
 }
 #endif
 
+// 0x807820 target: _png_free_data
 void PNGAPI
 png_free_data(png_structp png_ptr, png_infop info_ptr, png_uint_32 mask,
    int num)
@@ -541,6 +554,7 @@ if (mask & PNG_FREE_ROWS)
  * that png_free() checks for NULL pointers for us.
  */
 void /* PRIVATE */
+// 0x807be0 target: _png_info_destroy
 png_info_destroy(png_structp png_ptr, png_infop info_ptr)
 {
    png_debug(1, "in png_info_destroy\n");
@@ -563,6 +577,7 @@ png_info_destroy(png_structp png_ptr, png_infop info_ptr)
  * functions.  The application should free any memory associated with this
  * pointer before png_write_destroy() or png_read_destroy() are called.
  */
+// 0x807c40 target: _png_get_io_ptr
 png_voidp PNGAPI
 png_get_io_ptr(png_structp png_ptr)
 {
@@ -642,6 +657,7 @@ png_sig_bytes(void)
 }
 #endif
 
+// 0x807c50 target: _png_get_copyright
 png_charp PNGAPI
 png_get_copyright(png_structp png_ptr)
 {
@@ -659,6 +675,7 @@ png_get_copyright(png_structp png_ptr)
  * in png.h.
  */
 
+// 0x807c60 target: _png_get_libpng_ver
 png_charp PNGAPI
 png_get_libpng_ver(png_structp png_ptr)
 {
@@ -668,6 +685,7 @@ png_get_libpng_ver(png_structp png_ptr)
    return((png_charp) "1.0.12");
 }
 
+// 0x807c70 target: _png_get_header_ver
 png_charp PNGAPI
 png_get_header_ver(png_structp png_ptr)
 {
@@ -677,6 +695,7 @@ png_get_header_ver(png_structp png_ptr)
    return((png_charp) PNG_LIBPNG_VER_STRING);
 }
 
+// 0x807c80 target: _png_get_header_version
 png_charp PNGAPI
 png_get_header_version(png_structp png_ptr)
 {
@@ -688,6 +707,7 @@ png_get_header_version(png_structp png_ptr)
 
 #ifdef PNG_HANDLE_AS_UNKNOWN_SUPPORTED
 int /* PRIVATE */
+// 0x807c90 target: _png_handle_as_unknown
 png_handle_as_unknown(png_structp png_ptr, png_bytep chunk_name)
 {
    /* check chunk_name and return "keep" value if it's on the list, else 0 */
@@ -704,6 +724,7 @@ png_handle_as_unknown(png_structp png_ptr, png_bytep chunk_name)
 #endif
 
 /* This function, added to libpng-1.0.6g, is untested. */
+// 0x807ce0 target: _png_reset_zstream
 int PNGAPI
 png_reset_zstream(png_structp png_ptr)
 {
@@ -711,6 +732,7 @@ png_reset_zstream(png_structp png_ptr)
 }
 
 /* This function was added to libpng-1.0.7 */
+// 0x807cf0 target: _png_access_version_number
 png_uint_32 PNGAPI
 png_access_version_number(void)
 {

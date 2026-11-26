@@ -13,6 +13,7 @@
 
 #if defined(PNG_READ_BGR_SUPPORTED) || defined(PNG_WRITE_BGR_SUPPORTED)
 /* turn on BGR-to-RGB mapping */
+// 0x805b20 target: _png_set_bgr
 void PNGAPI
 png_set_bgr(png_structp png_ptr)
 {
@@ -23,6 +24,7 @@ png_set_bgr(png_structp png_ptr)
 
 #if defined(PNG_READ_SWAP_SUPPORTED) || defined(PNG_WRITE_SWAP_SUPPORTED)
 /* turn on 16 bit byte swapping */
+// 0x805b30 target: _png_set_swap
 void PNGAPI
 png_set_swap(png_structp png_ptr)
 {
@@ -34,6 +36,7 @@ png_set_swap(png_structp png_ptr)
 
 #if defined(PNG_READ_PACK_SUPPORTED) || defined(PNG_WRITE_PACK_SUPPORTED)
 /* turn on pixel packing */
+// 0x805b50 target: _png_set_packing
 void PNGAPI
 png_set_packing(png_structp png_ptr)
 {
@@ -48,6 +51,7 @@ png_set_packing(png_structp png_ptr)
 
 #if defined(PNG_READ_PACKSWAP_SUPPORTED)||defined(PNG_WRITE_PACKSWAP_SUPPORTED)
 /* turn on packed pixel swapping */
+// 0x805b70 target: _png_set_packswap
 void PNGAPI
 png_set_packswap(png_structp png_ptr)
 {
@@ -58,6 +62,7 @@ png_set_packswap(png_structp png_ptr)
 #endif
 
 #if defined(PNG_READ_SHIFT_SUPPORTED) || defined(PNG_WRITE_SHIFT_SUPPORTED)
+// 0x805b90 target: _png_set_shift
 void PNGAPI
 png_set_shift(png_structp png_ptr, png_color_8p true_bits)
 {
@@ -69,6 +74,7 @@ png_set_shift(png_structp png_ptr, png_color_8p true_bits)
 
 #if defined(PNG_READ_INTERLACING_SUPPORTED) || \
     defined(PNG_WRITE_INTERLACING_SUPPORTED)
+// 0x805bc0 target: _png_set_interlace_handling
 int PNGAPI
 png_set_interlace_handling(png_structp png_ptr)
 {
@@ -89,6 +95,7 @@ png_set_interlace_handling(png_structp png_ptr)
  * for 48-bit input data, as well as to avoid problems with some compilers
  * that don't like bytes as parameters.
  */
+// 0x805bf0 target: _png_set_filler
 void PNGAPI
 png_set_filler(png_structp png_ptr, png_uint_32 filler, int filler_loc)
 {
@@ -122,6 +129,7 @@ png_set_filler(png_structp png_ptr, png_uint_32 filler, int filler_loc)
 
 #if defined(PNG_READ_SWAP_ALPHA_SUPPORTED) || \
     defined(PNG_WRITE_SWAP_ALPHA_SUPPORTED)
+// 0x805c50 target: _png_set_swap_alpha
 void PNGAPI
 png_set_swap_alpha(png_structp png_ptr)
 {
@@ -132,6 +140,7 @@ png_set_swap_alpha(png_structp png_ptr)
 
 #if defined(PNG_READ_INVERT_ALPHA_SUPPORTED) || \
     defined(PNG_WRITE_INVERT_ALPHA_SUPPORTED)
+// 0x805c60 target: _png_set_invert_alpha
 void PNGAPI
 png_set_invert_alpha(png_structp png_ptr)
 {
@@ -141,6 +150,7 @@ png_set_invert_alpha(png_structp png_ptr)
 #endif
 
 #if defined(PNG_READ_INVERT_SUPPORTED) || defined(PNG_WRITE_INVERT_SUPPORTED)
+// 0x805c70 target: _png_set_invert_mono
 void PNGAPI
 png_set_invert_mono(png_structp png_ptr)
 {
@@ -150,6 +160,7 @@ png_set_invert_mono(png_structp png_ptr)
 
 /* invert monochrome grayscale data */
 void /* PRIVATE */
+// 0x805c80 target: _png_do_invert
 png_do_invert(png_row_infop row_info, png_bytep row)
 {
    png_debug(1, "in png_do_invert\n");
@@ -175,6 +186,7 @@ png_do_invert(png_row_infop row_info, png_bytep row)
 #if defined(PNG_READ_SWAP_SUPPORTED) || defined(PNG_WRITE_SWAP_SUPPORTED)
 /* swaps byte order on 16 bit depth images */
 void /* PRIVATE */
+// 0x805cb0 target: _png_do_swap
 png_do_swap(png_row_infop row_info, png_bytep row)
 {
    png_debug(1, "in png_do_swap\n");
@@ -306,6 +318,7 @@ static png_byte fourbppswaptable[256] = {
 
 /* swaps pixel packing order within bytes */
 void /* PRIVATE */
+// 0x805ce0 target: _png_do_packswap
 png_do_packswap(png_row_infop row_info, png_bytep row)
 {
    png_debug(1, "in png_do_packswap\n");
@@ -338,6 +351,7 @@ png_do_packswap(png_row_infop row_info, png_bytep row)
     defined(PNG_READ_STRIP_ALPHA_SUPPORTED)
 /* remove filler or alpha byte(s) */
 void /* PRIVATE */
+// 0x805d30 target: _png_do_strip_filler
 png_do_strip_filler(png_row_infop row_info, png_bytep row, png_uint_32 flags)
 {
    png_debug(1, "in png_do_strip_filler\n");
@@ -498,6 +512,7 @@ png_do_strip_filler(png_row_infop row_info, png_bytep row, png_uint_32 flags)
 #if defined(PNG_READ_BGR_SUPPORTED) || defined(PNG_WRITE_BGR_SUPPORTED)
 /* swaps red and blue bytes within a pixel */
 void /* PRIVATE */
+// 0x805f40 target: _png_do_bgr
 png_do_bgr(png_row_infop row_info, png_bytep row)
 {
    png_debug(1, "in png_do_bgr\n");
@@ -575,6 +590,7 @@ png_do_bgr(png_row_infop row_info, png_bytep row)
 #if defined(PNG_READ_USER_TRANSFORM_SUPPORTED) || \
     defined(PNG_WRITE_USER_TRANSFORM_SUPPORTED) || \
     defined(PNG_LEGACY_SUPPORTED)
+// 0x806010 target: _png_set_user_transform_info
 void PNGAPI
 png_set_user_transform_info(png_structp png_ptr, png_voidp
    user_transform_ptr, int user_transform_depth, int user_transform_channels)
@@ -597,6 +613,7 @@ png_set_user_transform_info(png_structp png_ptr, png_voidp
  * associated with this pointer before png_write_destroy and png_read_destroy
  * are called.
  */
+// 0x806030 target: _png_get_user_transform_ptr
 png_voidp PNGAPI
 png_get_user_transform_ptr(png_structp png_ptr)
 {

@@ -187,6 +187,7 @@ struct static_tree_desc_s {int dummy;}; /* for buggy compilers */
     zmemzero((Bytef *)s->head, (unsigned)(s->hash_size-1)*sizeof(*s->head));
 
 /* ========================================================================= */
+// 0x813c90 target: _deflateInit_
 int ZEXPORT deflateInit_(strm, level, version, stream_size)
     z_streamp strm;
     int level;
@@ -199,6 +200,7 @@ int ZEXPORT deflateInit_(strm, level, version, stream_size)
 }
 
 /* ========================================================================= */
+// 0x813cc0 target: _deflateInit2_
 int ZEXPORT deflateInit2_(strm, level, method, windowBits, memLevel, strategy,
 		  version, stream_size)
     z_streamp strm;
@@ -288,6 +290,7 @@ int ZEXPORT deflateInit2_(strm, level, method, windowBits, memLevel, strategy,
 }
 
 /* ========================================================================= */
+// 0x813fc0 target: _deflateSetDictionary
 int ZEXPORT deflateSetDictionary (strm, dictionary, dictLength)
     z_streamp strm;
     const Bytef *dictionary;
@@ -329,6 +332,7 @@ int ZEXPORT deflateSetDictionary (strm, dictionary, dictLength)
 }
 
 /* ========================================================================= */
+// 0x8140c0 target: _deflateReset
 int ZEXPORT deflateReset (strm)
     z_streamp strm;
 {
@@ -359,6 +363,7 @@ int ZEXPORT deflateReset (strm)
 }
 
 /* ========================================================================= */
+// 0x8141d0 target: _deflateParams
 int ZEXPORT deflateParams(strm, level, strategy)
     z_streamp strm;
     int level;
@@ -433,6 +438,7 @@ local void flush_pending(strm)
 }
 
 /* ========================================================================= */
+// 0x8142a0 target: _deflate
 int ZEXPORT deflate (strm, flush)
     z_streamp strm;
     int flush;
@@ -567,6 +573,7 @@ int ZEXPORT deflate (strm, flush)
 }
 
 /* ========================================================================= */
+// 0x814710 target: _deflateEnd
 int ZEXPORT deflateEnd (strm)
     z_streamp strm;
 {
@@ -597,6 +604,7 @@ int ZEXPORT deflateEnd (strm)
  * To simplify the source, this is not supported for 16-bit MSDOS (which
  * doesn't have enough memory anyway to duplicate compression states).
  */
+// 0x8147c0 target: _deflateCopy
 int ZEXPORT deflateCopy (dest, source)
     z_streamp dest;
     z_streamp source;
@@ -723,6 +731,7 @@ local void lm_init (s)
  * match.S. The code will be functionally equivalent.
  */
 #ifndef FASTEST
+// 0x8151c0 target: _longest_match
 local uInt longest_match(s, cur_match)
     deflate_state *s;
     IPos cur_match;                             /* current match */
@@ -958,6 +967,7 @@ local void check_match(s, start, match, length)
  *    performed for at least two bytes (required for the zip translate_eol
  *    option -- not supported here).
  */
+// 0x814c00 target: _fill_window
 local void fill_window(s)
     deflate_state *s;
 {
@@ -1078,6 +1088,7 @@ local void fill_window(s)
  * NOTE: this function should be optimized to avoid extra copying from
  * window to pending_buf.
  */
+// 0x814970 target: _deflate_stored
 local block_state deflate_stored(s, flush)
     deflate_state *s;
     int flush;
@@ -1136,6 +1147,7 @@ local block_state deflate_stored(s, flush)
  * new strings in the dictionary only for unmatched strings or for short
  * matches. It is used only for the fast compression options.
  */
+// 0x814da0 target: _deflate_fast
 local block_state deflate_fast(s, flush)
     deflate_state *s;
     int flush;
@@ -1232,6 +1244,7 @@ local block_state deflate_fast(s, flush)
  * evaluation for matches: a match is finally adopted only if there is
  * no better match at the next window position.
  */
+// 0x815330 target: _deflate_slow
 local block_state deflate_slow(s, flush)
     deflate_state *s;
     int flush;

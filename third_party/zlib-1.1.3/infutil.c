@@ -20,6 +20,7 @@ uInt inflate_mask[17] = {
 
 
 /* copy as much as possible from the sliding window to the output area */
+// 0x81f930 target: _inflate_flush
 int inflate_flush(s, z, r)
 inflate_blocks_statef *s;
 z_streamp z;

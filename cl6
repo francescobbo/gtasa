@@ -1,8 +1,8 @@
 #!/bin/sh
 # Run MSVC 6.0 SP5 cl.exe + Processor Pack c2.dll (13.00.9044, Rich prodid 48 "Utc12_2_C")
-# under Wine (zlib/libpng/RenderWare era). Headers: VS2010 CRT. Paths must be Z:\...
+# under Wine (zlib/libpng/RenderWare era). Headers: our minimal C89 set in tools/vc6/include. Paths must be Z:\...
 D=$(dirname "$(readlink -f "$0")")
 W='Z:'"$(echo "$D" | tr / '\\')"
 export WINEPREFIX="$D/prefix" WINEDEBUG=-all
-export INCLUDE="$W\\msvc-6.0sp5pp\\include"
+export INCLUDE="$W\\tools\\vc6\\include"
 exec wine "$D/msvc-6.0sp5pp/bin/cl.exe" "$@"

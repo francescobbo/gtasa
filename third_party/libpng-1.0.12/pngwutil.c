@@ -17,6 +17,7 @@
  * ancillary chunk uses signed (two's complement) numbers.
  */
 void /* PRIVATE */
+// 0x80f0d0 target: _png_save_uint_32
 png_save_uint_32(png_bytep buf, png_uint_32 i)
 {
    buf[0] = (png_byte)((i >> 24) & 0xff);
@@ -31,6 +32,7 @@ png_save_uint_32(png_bytep buf, png_uint_32 i)
  * be modified to write data in two's complement format.
  */
 void /* PRIVATE */
+// 0x80f100 target: _png_save_int_32
 png_save_int_32(png_bytep buf, png_int_32 i)
 {
    buf[0] = (png_byte)((i >> 24) & 0xff);
@@ -45,6 +47,7 @@ png_save_int_32(png_bytep buf, png_int_32 i)
  * just to avoid potential problems on pre-ANSI C compilers.
  */
 void /* PRIVATE */
+// 0x80f130 target: _png_save_uint_16
 png_save_uint_16(png_bytep buf, unsigned int i)
 {
    buf[0] = (png_byte)((i >> 8) & 0xff);
@@ -60,6 +63,7 @@ png_save_uint_16(png_bytep buf, unsigned int i)
  * png_write_chunk_start(), png_write_chunk_data(), and png_write_chunk_end()
  * functions instead.
  */
+// 0x80f150 target: _png_write_chunk
 void PNGAPI
 png_write_chunk(png_structp png_ptr, png_bytep chunk_name,
    png_bytep data, png_size_t length)
@@ -73,6 +77,7 @@ png_write_chunk(png_structp png_ptr, png_bytep chunk_name,
  * The total_length is the sum of the lengths of all the data you will be
  * passing in png_write_chunk_data().
  */
+// 0x80f200 target: _png_write_chunk_start
 void PNGAPI
 png_write_chunk_start(png_structp png_ptr, png_bytep chunk_name,
    png_uint_32 length)
@@ -96,6 +101,7 @@ png_write_chunk_start(png_structp png_ptr, png_bytep chunk_name,
  * sum of the lengths from these calls *must* add up to the total_length
  * given to png_write_chunk_start().
  */
+// 0x80f260 target: _png_write_chunk_data
 void PNGAPI
 png_write_chunk_data(png_structp png_ptr, png_bytep data, png_size_t length)
 {
@@ -108,6 +114,7 @@ png_write_chunk_data(png_structp png_ptr, png_bytep data, png_size_t length)
 }
 
 /* Finish a chunk started with png_write_chunk_start(). */
+// 0x80f290 target: _png_write_chunk_end
 void PNGAPI
 png_write_chunk_end(png_structp png_ptr)
 {
@@ -126,6 +133,7 @@ png_write_chunk_end(png_structp png_ptr)
  * bytes have already been written.
  */
 void /* PRIVATE */
+// 0x80f2d0 target: _png_write_sig
 png_write_sig(png_structp png_ptr)
 {
    png_byte png_signature[8] = {137, 80, 78, 71, 13, 10, 26, 10};
@@ -155,6 +163,7 @@ typedef struct
 
 /* compress given text into storage in the png_ptr structure */
 static int /* PRIVATE */
+// 0x80fd80 target: _png_text_compress
 png_text_compress(png_structp png_ptr,
         png_charp text, png_size_t text_len, int compression,
         compression_state *comp)
@@ -325,6 +334,7 @@ png_text_compress(png_structp png_ptr,
 
 /* ship the compressed text out via chunk writes */
 static void /* PRIVATE */
+// 0x810020 target: _png_write_compressed_data_out
 png_write_compressed_data_out(png_structp png_ptr, compression_state *comp)
 {
    int i;
@@ -363,6 +373,7 @@ png_write_compressed_data_out(png_structp png_ptr, compression_state *comp)
  * information being correct.
  */
 void /* PRIVATE */
+// 0x80f340 target: _png_write_IHDR
 png_write_IHDR(png_structp png_ptr, png_uint_32 width, png_uint_32 height,
    int bit_depth, int color_type, int compression_type, int filter_type,
    int interlace_type)
@@ -526,6 +537,7 @@ png_write_IHDR(png_structp png_ptr, png_uint_32 width, png_uint_32 height,
  * structure.
  */
 void /* PRIVATE */
+// 0x80f720 target: _png_write_PLTE
 png_write_PLTE(png_structp png_ptr, png_colorp palette, png_uint_32 num_pal)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -590,6 +602,7 @@ png_write_PLTE(png_structp png_ptr, png_colorp palette, png_uint_32 num_pal)
 
 /* write an IDAT chunk */
 void /* PRIVATE */
+// 0x80f850 target: _png_write_IDAT
 png_write_IDAT(png_structp png_ptr, png_bytep data, png_size_t length)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -602,6 +615,7 @@ png_write_IDAT(png_structp png_ptr, png_bytep data, png_size_t length)
 
 /* write an IEND chunk */
 void /* PRIVATE */
+// 0x80f910 target: _png_write_IEND
 png_write_IEND(png_structp png_ptr)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -616,6 +630,7 @@ png_write_IEND(png_structp png_ptr)
 /* write a gAMA chunk */
 #ifdef PNG_FLOATING_POINT_SUPPORTED
 void /* PRIVATE */
+// 0x80f9a0 target: _png_write_gAMA
 png_write_gAMA(png_structp png_ptr, double file_gamma)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -633,6 +648,7 @@ png_write_gAMA(png_structp png_ptr, double file_gamma)
 #endif
 #ifdef PNG_FIXED_POINT_SUPPORTED
 void /* PRIVATE */
+// 0x80faa0 target: _png_write_gAMA_fixed
 png_write_gAMA_fixed(png_structp png_ptr, png_fixed_point file_gamma)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -651,6 +667,7 @@ png_write_gAMA_fixed(png_structp png_ptr, png_fixed_point file_gamma)
 #if defined(PNG_WRITE_sRGB_SUPPORTED)
 /* write a sRGB chunk */
 void /* PRIVATE */
+// 0x80fb60 target: _png_write_sRGB
 png_write_sRGB(png_structp png_ptr, int srgb_intent)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -670,6 +687,7 @@ png_write_sRGB(png_structp png_ptr, int srgb_intent)
 #if defined(PNG_WRITE_iCCP_SUPPORTED)
 /* write an iCCP chunk */
 void /* PRIVATE */
+// 0x80fc20 target: _png_write_iCCP
 png_write_iCCP(png_structp png_ptr, png_charp name, int compression_type,
    png_charp profile, int profile_len)
 {
@@ -715,6 +733,7 @@ png_write_iCCP(png_structp png_ptr, png_charp name, int compression_type,
 #if defined(PNG_WRITE_sPLT_SUPPORTED)
 /* write a sPLT chunk */
 void /* PRIVATE */
+// 0x810120 target: _png_write_sPLT
 png_write_sPLT(png_structp png_ptr, png_sPLT_tp spalette)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -798,6 +817,7 @@ png_write_sPLT(png_structp png_ptr, png_sPLT_tp spalette)
 #if defined(PNG_WRITE_sBIT_SUPPORTED)
 /* write the sBIT chunk */
 void /* PRIVATE */
+// 0x810350 target: _png_write_sBIT
 png_write_sBIT(png_structp png_ptr, png_color_8p sbit, int color_type)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -855,6 +875,7 @@ png_write_sBIT(png_structp png_ptr, png_color_8p sbit, int color_type)
 /* write the cHRM chunk */
 #ifdef PNG_FLOATING_POINT_SUPPORTED
 void /* PRIVATE */
+// 0x8104c0 target: _png_write_cHRM
 png_write_cHRM(png_structp png_ptr, double white_x, double white_y,
    double red_x, double red_y, double green_x, double green_y,
    double blue_x, double blue_y)
@@ -919,6 +940,7 @@ png_write_cHRM(png_structp png_ptr, double white_x, double white_y,
 #endif
 #ifdef PNG_FIXED_POINT_SUPPORTED
 void /* PRIVATE */
+// 0x810a50 target: _png_write_cHRM_fixed
 png_write_cHRM_fixed(png_structp png_ptr, png_fixed_point white_x,
    png_fixed_point white_y, png_fixed_point red_x, png_fixed_point red_y,
    png_fixed_point green_x, png_fixed_point green_y, png_fixed_point blue_x,
@@ -974,6 +996,7 @@ png_write_cHRM_fixed(png_structp png_ptr, png_fixed_point white_x,
 #if defined(PNG_WRITE_tRNS_SUPPORTED)
 /* write the tRNS chunk */
 void /* PRIVATE */
+// 0x810d00 target: _png_write_tRNS
 png_write_tRNS(png_structp png_ptr, png_bytep trans, png_color_16p tran,
    int num_trans, int color_type)
 {
@@ -1017,6 +1040,7 @@ png_write_tRNS(png_structp png_ptr, png_bytep trans, png_color_16p tran,
 #if defined(PNG_WRITE_bKGD_SUPPORTED)
 /* write the background chunk */
 void /* PRIVATE */
+// 0x810f70 target: _png_write_bKGD
 png_write_bKGD(png_structp png_ptr, png_color_16p back, int color_type)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -1059,6 +1083,7 @@ png_write_bKGD(png_structp png_ptr, png_color_16p back, int color_type)
 #if defined(PNG_WRITE_hIST_SUPPORTED)
 /* write the histogram */
 void /* PRIVATE */
+// 0x8111c0 target: _png_write_hIST
 png_write_hIST(png_structp png_ptr, png_uint_16p hist, int num_hist)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -1099,6 +1124,7 @@ png_write_hIST(png_structp png_ptr, png_uint_16p hist, int num_hist)
  * static keywords without having to have duplicate copies of the strings.
  */
 png_size_t /* PRIVATE */
+// 0x8112c0 target: _png_check_keyword
 png_check_keyword(png_structp png_ptr, png_charp key, png_charpp new_key)
 {
    png_size_t key_len;
@@ -1213,6 +1239,7 @@ png_check_keyword(png_structp png_ptr, png_charp key, png_charpp new_key)
 #if defined(PNG_WRITE_tEXt_SUPPORTED)
 /* write a tEXt chunk */
 void /* PRIVATE */
+// 0x811460 target: _png_write_tEXt
 png_write_tEXt(png_structp png_ptr, png_charp key, png_charp text,
    png_size_t text_len)
 {
@@ -1254,6 +1281,7 @@ png_write_tEXt(png_structp png_ptr, png_charp key, png_charp text,
 #if defined(PNG_WRITE_zTXt_SUPPORTED)
 /* write a compressed text chunk */
 void /* PRIVATE */
+// 0x8115a0 target: _png_write_zTXt
 png_write_zTXt(png_structp png_ptr, png_charp key, png_charp text,
    png_size_t text_len, int compression)
 {
@@ -1385,6 +1413,7 @@ png_write_iTXt(png_structp png_ptr, int compression, png_charp key,
 #if defined(PNG_WRITE_oFFs_SUPPORTED)
 /* write the oFFs chunk */
 void /* PRIVATE */
+// 0x811830 target: _png_write_oFFs
 png_write_oFFs(png_structp png_ptr, png_uint_32 x_offset,
    png_uint_32 y_offset,
    int unit_type)
@@ -1409,6 +1438,7 @@ png_write_oFFs(png_structp png_ptr, png_uint_32 x_offset,
 #if defined(PNG_WRITE_pCAL_SUPPORTED)
 /* write the pCAL chunk (described in the PNG extensions document) */
 void /* PRIVATE */
+// 0x811940 target: _png_write_pCAL
 png_write_pCAL(png_structp png_ptr, png_charp purpose, png_int_32 X0,
    png_int_32 X1, int type, int nparams, png_charp units, png_charpp params)
 {
@@ -1506,6 +1536,7 @@ png_write_sCAL(png_structp png_ptr, int unit, double width,double height)
 #else
 #ifdef PNG_FIXED_POINT_SUPPORTED
 void /* PRIVATE */
+// 0x811bb0 target: _png_write_sCAL_s
 png_write_sCAL_s(png_structp png_ptr, int unit, png_charp width,
    png_charp height)
 {
@@ -1536,6 +1567,7 @@ png_write_sCAL_s(png_structp png_ptr, int unit, png_charp width,
 #if defined(PNG_WRITE_pHYs_SUPPORTED)
 /* write the pHYs chunk */
 void /* PRIVATE */
+// 0x811d10 target: _png_write_pHYs
 png_write_pHYs(png_structp png_ptr, png_uint_32 x_pixels_per_unit,
    png_uint_32 y_pixels_per_unit,
    int unit_type)
@@ -1591,6 +1623,7 @@ png_write_tIME(png_structp png_ptr, png_timep mod_time)
 
 /* initializes the row writing capability of libpng */
 void /* PRIVATE */
+// 0x811e20 target: _png_write_start_row
 png_write_start_row(png_structp png_ptr)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -1685,6 +1718,7 @@ png_write_start_row(png_structp png_ptr)
 
 /* Internal use only.  Called when finished processing a row of data. */
 void /* PRIVATE */
+// 0x811fc0 target: _png_write_finish_row
 png_write_finish_row(png_structp png_ptr)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -1802,6 +1836,7 @@ png_write_finish_row(png_structp png_ptr)
  * See the default: case for the easiest code to understand.
  */
 void /* PRIVATE */
+// 0x8122e0 target: _png_do_write_interlace
 png_do_write_interlace(png_row_infop row_info, png_bytep row, int pass)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -1973,6 +2008,7 @@ png_do_write_interlace(png_row_infop row_info, png_bytep row, int pass)
 #define PNG_LOMASK ((png_uint_32)0xffffL)
 #define PNG_HIMASK ((png_uint_32)(~PNG_LOMASK >> PNG_HISHIFT))
 void /* PRIVATE */
+// 0x812520 target: _png_write_find_filter
 png_write_find_filter(png_structp png_ptr, png_row_infop row_info)
 {
    png_bytep prev_row, best_row, row_buf;
@@ -2585,6 +2621,7 @@ png_write_find_filter(png_structp png_ptr, png_row_infop row_info)
 
 /* Do the actual writing of a previously filtered row. */
 void /* PRIVATE */
+// 0x813110 target: _png_write_filtered_row
 png_write_filtered_row(png_structp png_ptr, png_bytep filtered_row)
 {
    png_debug(1, "in png_write_filtered_row\n");

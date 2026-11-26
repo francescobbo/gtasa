@@ -24,6 +24,7 @@
 /* Allocate memory for a png_struct.  The malloc and memset can be replaced
    by a single call to calloc() if this is thought to improve performance. */
 png_voidp /* PRIVATE */
+// 0x813290 target: _png_create_struct
 png_create_struct(int type)
 {
 #ifdef PNG_USER_MEM_SUPPORTED
@@ -32,6 +33,7 @@ png_create_struct(int type)
 
 /* Alternate version of png_create_struct, for use with user-defined malloc. */
 png_voidp /* PRIVATE */
+// 0x8132e0 target: _png_create_struct_2
 png_create_struct_2(int type, png_malloc_ptr malloc_fn, png_voidp mem_ptr)
 {
 #endif /* PNG_USER_MEM_SUPPORTED */
@@ -72,6 +74,7 @@ png_create_struct_2(int type, png_malloc_ptr malloc_fn, png_voidp mem_ptr)
 
 /* Free memory allocated by a png_create_struct() call */
 void /* PRIVATE */
+// 0x813370 target: _png_destroy_struct
 png_destroy_struct(png_voidp struct_ptr)
 {
 #ifdef PNG_USER_MEM_SUPPORTED
@@ -80,6 +83,7 @@ png_destroy_struct(png_voidp struct_ptr)
 
 /* Free memory allocated by a png_create_struct() call */
 void /* PRIVATE */
+// 0x813390 target: _png_destroy_struct_2
 png_destroy_struct_2(png_voidp struct_ptr, png_free_ptr free_fn,
     png_voidp mem_ptr)
 {
@@ -119,6 +123,7 @@ png_destroy_struct_2(png_voidp struct_ptr, png_free_ptr free_fn,
  * result, we would be truncating potentially larger memory requests
  * (which should cause a fatal error) and introducing major problems.
  */
+// 0x8133e0 target: _png_malloc
 png_voidp PNGAPI
 png_malloc(png_structp png_ptr, png_uint_32 size)
 {
@@ -140,6 +145,7 @@ png_malloc(png_structp png_ptr, png_uint_32 size)
        return png_malloc_default(png_ptr, size);
 }
 
+// 0x813450 target: _png_malloc_default
 png_voidp PNGAPI
 png_malloc_default(png_structp png_ptr, png_uint_32 size)
 {
@@ -240,6 +246,7 @@ png_malloc_default(png_structp png_ptr, png_uint_32 size)
 /* free a pointer allocated by png_malloc().  In the default
    configuration, png_ptr is not used, but is passed in case it
    is needed.  If ptr is NULL, return without taking any action. */
+// 0x813480 target: _png_free
 void PNGAPI
 png_free(png_structp png_ptr, png_voidp ptr)
 {
@@ -255,6 +262,7 @@ png_free(png_structp png_ptr, png_voidp ptr)
    else png_free_default(png_ptr, ptr);
 }
 
+// 0x8134b0 target: _png_free_default
 void PNGAPI
 png_free_default(png_structp png_ptr, png_voidp ptr)
 {
@@ -480,6 +488,7 @@ png_free_default(png_structp png_ptr, png_voidp ptr)
 #endif /* Not Borland DOS special memory handler */
 
 png_voidp /* PRIVATE */
+// 0x8134d0 target: _png_memcpy_check
 png_memcpy_check (png_structp png_ptr, png_voidp s1, png_voidp s2,
    png_uint_32 length)
 {
@@ -493,6 +502,7 @@ png_memcpy_check (png_structp png_ptr, png_voidp s1, png_voidp s2,
 }
 
 png_voidp /* PRIVATE */
+// 0x813500 target: _png_memset_check
 png_memset_check (png_structp png_ptr, png_voidp s1, int value,
    png_uint_32 length)
 {
@@ -510,6 +520,7 @@ png_memset_check (png_structp png_ptr, png_voidp s1, int value,
 /* This function is called when the application wants to use another method
  * of allocating and freeing memory.
  */
+// 0x813540 target: _png_set_mem_fn
 void PNGAPI
 png_set_mem_fn(png_structp png_ptr, png_voidp mem_ptr, png_malloc_ptr
   malloc_fn, png_free_ptr free_fn)
@@ -523,6 +534,7 @@ png_set_mem_fn(png_structp png_ptr, png_voidp mem_ptr, png_malloc_ptr
  * functions.  The application should free any memory associated with this
  * pointer before png_write_destroy and png_read_destroy are called.
  */
+// 0x813570 target: _png_get_mem_ptr
 png_voidp PNGAPI
 png_get_mem_ptr(png_structp png_ptr)
 {

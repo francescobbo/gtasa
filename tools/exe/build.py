@@ -43,7 +43,9 @@ def is_code(a):
 # Statically linked third-party libraries we have no source or .lib for: the original's machine code
 # is carried over as-is (one section each, see docs/exe-build.md "Library code").
 LIBCODE = [(0x77d704, 0x7986b0, "RenderWare 3.6 world/plugins/toolkits (no frame pointers, no imports)"),
-           (0x7986b0, 0x840ca0, "D3DX, RenderWare 3.6 core + D3D9 driver, libpng, zlib"),
+           (0x7986b0, 0x804610, "D3DX, RenderWare 3.6 core + D3D9 driver"),
+           # 0x804610-0x81fdd0: libpng 1.0.12 + zlib 1.1.3, built from third_party/ (cl6)
+           (0x81fdd0, 0x840ca0, "RenderWare 3.6 D3D9 driver"),
            (0x841eb0, 0x852efd, "QuickTime glue + CPU detection"),
            (0x89f000, 0x89f451, "_rwcseg: RenderWare hand-written assembly")]
 
@@ -167,8 +169,7 @@ def compile_units(verbose):
         _lock = open(os.path.join(OBJ, ".lock"), "w")
         fcntl.flock(_lock, fcntl.LOCK_EX)
     srcs = sorted(f for d in match.SRC_DIRS for f in glob.glob(os.path.join(d, "**", "*.c*"), recursive=True)) + pending_sources()
-    srcs = [s for s in srcs if s.endswith((".c", ".cpp"))
-            and os.path.relpath(s, os.path.join(ROOT, "third_party")).split(os.sep)[0] not in match.THIRD_PARTY_PENDING]
+    srcs = [s for s in srcs if s.endswith((".c", ".cpp"))]
     hdr = max([os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "include", "**", "*"), recursive=True)] + [0])
     objs, failed = [], []
     for src in srcs:
@@ -986,23 +987,30 @@ def main():
     cmd = [LINK, "/nologo", "/OUT:" + win(out), "/MAP:" + win(os.path.splitext(out)[0] + ".map"),
            "/SUBSYSTEM:WINDOWS", "/DYNAMICBASE:NO", "/FIXED:NO", "/SAFESEH:NO", "/INCREMENTAL:NO",
            "/MANIFEST:NO",  # no /DEBUG: link.exe fails on mspdb100.dll under Wine (LNK1101)
-           "/OPT:NOREF", "/OPT:NOICF"]
+           "/OPT:NOREF", "/OPT:NOICF",
+           "/NODEFAULTLIB:LIBC"]  # VC6-built third_party objects name VC6's single-threaded CRT; the game uses libcmt
     cmd += [win(o) for _, o in objs] + [win(rt_obj), win(os.path.join(B, "data.obj")),
                                          win(os.path.join(B, "stubs.obj")), win(os.path.join(B, "gta.res"))]
     cmd += [l + ".lib" for l in SDK_LIBS if l in libs] + [win(l) for l in genlibs]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    # arguments in a response file: the command line passes Windows' 32767-character limit
+    rsp = os.path.join(B, "link.rsp")
+    with open(rsp, "w") as f:
+        f.write("\n".join(f'"{a}"' for a in cmd[1:]) + "\n")
+    r = subprocess.run([LINK, "@" + win(rsp)], capture_output=True, text=True)
     msgs = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()]
     # Units being edited by other agents can define the same symbol twice (LNK2005). Rather than
     # stop the bring-up, relink taking the first definition, and say so.
     errs = [l for l in msgs if " error LNK" in l]
     forced = False
     if r.returncode and errs and all("LNK2005" in l or "LNK1169" in l for l in errs):
-        r = subprocess.run(cmd + ["/FORCE:MULTIPLE"], capture_output=True, text=True)
+        r = subprocess.run([LINK, "@" + win(rsp), "/FORCE:MULTIPLE"], capture_output=True, text=True)
         warn(f"link: {len([l for l in errs if 'LNK2005' in l])} duplicate definitions, relinked with /FORCE:MULTIPLE")
         msgs = [l for l in msgs if "LNK2005" in l][:10]
         forced = True
     for l in msgs:
         warn("link: " + l)
+    if r.returncode and not msgs:  # e.g. link.exe crashing under Wine prints nothing
+        warn(f"link: exit code {r.returncode:#x}, no output")
     with open(os.path.join(B, "build.log"), "w") as f:
         f.write("\n".join(f"{k}: {v}" for k, v in stats.items()) + "\n")
         f.write("excluded data:\n" + "".join(f"  {l:#x}-{h:#x} {why}\n" for l, h, why in excl))

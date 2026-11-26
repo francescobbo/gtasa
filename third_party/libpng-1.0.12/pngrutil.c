@@ -41,6 +41,7 @@ __inline double strtod(const char *nptr, char **endptr)
 #ifndef PNG_READ_BIG_ENDIAN_SUPPORTED
 /* Grab an unsigned 32-bit integer from a buffer in big-endian format. */
 png_uint_32 /* PRIVATE */
+// 0x816200 target: _png_get_uint_32
 png_get_uint_32(png_bytep buf)
 {
    png_uint_32 i = ((png_uint_32)(*buf) << 24) +
@@ -56,6 +57,7 @@ png_get_uint_32(png_bytep buf)
  * data is stored in the PNG file in two's complement format, and it is
  * assumed that the machine format for signed integers is the same. */
 png_int_32 /* PRIVATE */
+// 0x816230 target: _png_get_int_32
 png_get_int_32(png_bytep buf)
 {
    png_int_32 i = ((png_int_32)(*buf) << 24) +
@@ -69,6 +71,7 @@ png_get_int_32(png_bytep buf)
 
 /* Grab an unsigned 16-bit integer from a buffer in big-endian format. */
 png_uint_16 /* PRIVATE */
+// 0x816260 target: _png_get_uint_16
 png_get_uint_16(png_bytep buf)
 {
    png_uint_16 i = (png_uint_16)(((png_uint_16)(*buf) << 8) +
@@ -80,6 +83,7 @@ png_get_uint_16(png_bytep buf)
 
 /* Read data, and (optionally) run it through the CRC. */
 void /* PRIVATE */
+// 0x816280 target: _png_crc_read
 png_crc_read(png_structp png_ptr, png_bytep buf, png_size_t length)
 {
    png_read_data(png_ptr, buf, length);
@@ -91,6 +95,7 @@ png_crc_read(png_structp png_ptr, png_bytep buf, png_size_t length)
    things up, we may calculate the CRC on the data and print a message.
    Returns '1' if there was a CRC error, '0' otherwise. */
 int /* PRIVATE */
+// 0x8162b0 target: _png_crc_finish
 png_crc_finish(png_structp png_ptr, png_uint_32 skip)
 {
    png_size_t i;
@@ -127,6 +132,7 @@ png_crc_finish(png_structp png_ptr, png_uint_32 skip)
 /* Compare the CRC stored in the PNG file with that calculated by libpng from
    the data it has read thus far. */
 int /* PRIVATE */
+// 0x816400 target: _png_crc_error
 png_crc_error(png_structp png_ptr)
 {
    png_byte crc_bytes[4];
@@ -166,6 +172,7 @@ png_crc_error(png_structp png_ptr)
  * trailing part (the malloc area passed in is freed).
  */
 png_charp /* PRIVATE */
+// 0x8164a0 target: _png_decompress_chunk
 png_decompress_chunk(png_structp png_ptr, int comp_type,
                               png_charp chunkdata, png_size_t chunklength,
                               png_size_t prefix_size, png_size_t *newlength)
@@ -303,6 +310,7 @@ png_decompress_chunk(png_structp png_ptr, int comp_type,
 
 /* read and check the IDHR chunk */
 void /* PRIVATE */
+// 0x816780 target: _png_handle_IHDR
 png_handle_IHDR(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_byte buf[13];
@@ -375,6 +383,7 @@ png_handle_IHDR(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 /* read and check the palette */
 void /* PRIVATE */
+// 0x816a00 target: _png_handle_PLTE
 png_handle_PLTE(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_color palette[PNG_MAX_PALETTE_LENGTH];
@@ -513,6 +522,7 @@ png_handle_PLTE(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 }
 
 void /* PRIVATE */
+// 0x816e10 target: _png_handle_IEND
 png_handle_IEND(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_debug(1, "in png_handle_IEND\n");
@@ -535,6 +545,7 @@ png_handle_IEND(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_gAMA_SUPPORTED)
 void /* PRIVATE */
+// 0x816f80 target: _png_handle_gAMA
 png_handle_gAMA(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_fixed_point igamma;
@@ -616,6 +627,7 @@ png_handle_gAMA(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_sBIT_SUPPORTED)
 void /* PRIVATE */
+// 0x817330 target: _png_handle_sBIT
 png_handle_sBIT(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_size_t truelen;
@@ -682,6 +694,7 @@ png_handle_sBIT(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_cHRM_SUPPORTED)
 void /* PRIVATE */
+// 0x8176f0 target: _png_handle_cHRM
 png_handle_cHRM(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_byte buf[4];
@@ -839,6 +852,7 @@ png_handle_cHRM(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_sRGB_SUPPORTED)
 void /* PRIVATE */
+// 0x8180b0 target: _png_handle_sRGB
 png_handle_sRGB(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    int intent;
@@ -947,6 +961,7 @@ png_handle_sRGB(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_iCCP_SUPPORTED)
 void /* PRIVATE */
+// 0x818500 target: _png_handle_iCCP
 png_handle_iCCP(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 /* Note: this does not properly handle chunks that are > 64K under DOS */
 {
@@ -1060,6 +1075,7 @@ png_handle_iCCP(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_sPLT_SUPPORTED)
 void /* PRIVATE */
+// 0x8189b0 target: _png_handle_sPLT
 png_handle_sPLT(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 /* Note: this does not properly handle chunks that are > 64K under DOS */
 {
@@ -1189,6 +1205,7 @@ png_handle_sPLT(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_tRNS_SUPPORTED)
 void /* PRIVATE */
+// 0x818d10 target: _png_handle_tRNS
 png_handle_tRNS(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_byte	readbuf[PNG_MAX_PALETTE_LENGTH];
@@ -1282,6 +1299,7 @@ png_handle_tRNS(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_bKGD_SUPPORTED)
 void /* PRIVATE */
+// 0x8190f0 target: _png_handle_bKGD
 png_handle_bKGD(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_size_t truelen;
@@ -1371,6 +1389,7 @@ png_handle_bKGD(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_hIST_SUPPORTED)
 void /* PRIVATE */
+// 0x819450 target: _png_handle_hIST
 png_handle_hIST(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    int num, i;
@@ -1424,6 +1443,7 @@ png_handle_hIST(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_pHYs_SUPPORTED)
 void /* PRIVATE */
+// 0x819770 target: _png_handle_pHYs
 png_handle_pHYs(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_byte buf[9];
@@ -1467,6 +1487,7 @@ png_handle_pHYs(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_oFFs_SUPPORTED)
 void /* PRIVATE */
+// 0x819a50 target: _png_handle_oFFs
 png_handle_oFFs(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_byte buf[9];
@@ -1511,6 +1532,7 @@ png_handle_oFFs(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 #if defined(PNG_READ_pCAL_SUPPORTED)
 /* read the pCAL chunk (described in the PNG Extensions document) */
 void /* PRIVATE */
+// 0x819d30 target: _png_handle_pCAL
 png_handle_pCAL(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_charp purpose;
@@ -1628,6 +1650,7 @@ png_handle_pCAL(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 #if defined(PNG_READ_sCAL_SUPPORTED)
 /* read the sCAL chunk */
 void /* PRIVATE */
+// 0x81a220 target: _png_handle_sCAL
 png_handle_sCAL(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_charp buffer, ep;
@@ -1740,6 +1763,7 @@ png_handle_sCAL(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 
 #if defined(PNG_READ_tIME_SUPPORTED)
 void /* PRIVATE */
+// 0x81a6a0 target: _png_handle_tIME
 png_handle_tIME(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_byte buf[7];
@@ -1784,6 +1808,7 @@ png_handle_tIME(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 #if defined(PNG_READ_tEXt_SUPPORTED)
 /* Note: this does not properly handle chunks that are > 64K under DOS */
 void /* PRIVATE */
+// 0x81a9e0 target: _png_handle_tEXt
 png_handle_tEXt(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_textp text_ptr;
@@ -1848,6 +1873,7 @@ png_handle_tEXt(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 #if defined(PNG_READ_zTXt_SUPPORTED)
 /* note: this does not correctly handle chunks that are > 64K under DOS */
 void /* PRIVATE */
+// 0x81ab80 target: _png_handle_zTXt
 png_handle_zTXt(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_textp text_ptr;
@@ -2026,6 +2052,7 @@ png_handle_iTXt(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
    -- unless the PNG_FLAG_UNKNOWN_CHUNKS_SUPPORTED flag is on in which
    case it will be saved away to be written out later. */
 void /* PRIVATE */
+// 0x81ad70 target: _png_handle_unknown
 png_handle_unknown(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 {
    png_uint_32 skip = 0;
@@ -2111,6 +2138,7 @@ png_handle_unknown(png_structp png_ptr, png_infop info_ptr, png_uint_32 length)
 #define isnonalpha(c) ((c) < 41 || (c) > 122 || ((c) > 90 && (c) < 97))
 
 void /* PRIVATE */
+// 0x81b020 target: _png_check_chunk_name
 png_check_chunk_name(png_structp png_ptr, png_bytep chunk_name)
 {
    png_debug(1, "in png_check_chunk_name\n");
@@ -2133,6 +2161,7 @@ png_check_chunk_name(png_structp png_ptr, png_bytep chunk_name)
    you want all pixels to be combined, pass 0xff (255) in mask.  */
 #ifndef PNG_HAVE_ASSEMBLER_COMBINE_ROW
 void /* PRIVATE */
+// 0x81b080 target: _png_combine_row
 png_combine_row(png_structp png_ptr, png_bytep row, int mask)
 {
    png_debug(1,"in png_combine_row\n");
@@ -2337,6 +2366,7 @@ png_combine_row(png_structp png_ptr, png_bytep row, int mask)
 
 #ifdef PNG_READ_INTERLACING_SUPPORTED
 #ifndef PNG_HAVE_ASSEMBLER_READ_INTERLACE   /* else in pngvcrd.c, pnggccrd.c */
+// 0x81b3a0 target: _png_do_read_interlace
 /* OLD pre-1.0.9 interface:
 void png_do_read_interlace(png_row_infop row_info, png_bytep row, int pass,
    png_uint_32 transformations)
@@ -2567,6 +2597,7 @@ png_do_read_interlace(png_structp png_ptr)
 
 #ifndef PNG_HAVE_ASSEMBLER_READ_FILTER_ROW
 void /* PRIVATE */
+// 0x81b7d0 target: _png_read_filter_row
 png_read_filter_row(png_structp png_ptr, png_row_infop row_info, png_bytep row,
    png_bytep prev_row, int filter)
 {
@@ -2691,6 +2722,7 @@ png_read_filter_row(png_structp png_ptr, png_row_infop row_info, png_bytep row,
 #endif /* !PNG_HAVE_ASSEMBLER_READ_FILTER_ROW */
 
 void /* PRIVATE */
+// 0x81b9b0 target: _png_read_finish_row
 png_read_finish_row(png_structp png_ptr)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS
@@ -2813,6 +2845,7 @@ png_read_finish_row(png_structp png_ptr)
 }
 
 void /* PRIVATE */
+// 0x81bd40 target: _png_read_start_row
 png_read_start_row(png_structp png_ptr)
 {
 #ifdef PNG_USE_LOCAL_ARRAYS

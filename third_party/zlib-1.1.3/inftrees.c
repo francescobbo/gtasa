@@ -90,6 +90,7 @@ local const uInt cpdext[30] = { /* Extra bits for distance codes */
 /* If BMAX needs to be larger than 16, then h and x[] should be uLong. */
 #define BMAX 15         /* maximum bit length of any code */
 
+// 0x81f2c0 target: _huft_build
 local int huft_build(b, n, s, d, e, t, m, hp, hn, v)
 uIntf *b;               /* code lengths in bits (all assumed <= BMAX) */
 uInt n;                 /* number of codes (assumed <= 288) */
@@ -291,6 +292,7 @@ uIntf *v;               /* working area: values in order of bit length */
 }
 
 
+// 0x81f210 target: _inflate_trees_bits
 int inflate_trees_bits(c, bb, tb, hp, z)
 uIntf *c;               /* 19 code lengths */
 uIntf *bb;              /* bits tree desired/actual depth */
@@ -318,6 +320,7 @@ z_streamp z;            /* for messages */
 }
 
 
+// 0x81f770 target: _inflate_trees_dynamic
 int inflate_trees_dynamic(nl, nd, c, bl, bd, tl, td, hp, z)
 uInt nl;                /* number of literal/length codes */
 uInt nd;                /* number of distance codes */
@@ -396,6 +399,7 @@ local inflate_huft *fixed_td;
 #endif
 
 
+// 0x81f900 target: _inflate_trees_fixed
 int inflate_trees_fixed(bl, bd, tl, td, z)
 uIntf *bl;               /* literal desired/actual bit depth */
 uIntf *bd;               /* distance desired/actual bit depth */

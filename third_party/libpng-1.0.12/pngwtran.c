@@ -16,6 +16,7 @@
  * transformations is significant.
  */
 void /* PRIVATE */
+// 0x813580 target: _png_do_write_transformations
 png_do_write_transformations(png_structp png_ptr)
 {
    png_debug(1, "in png_do_write_transformations\n");
@@ -84,6 +85,7 @@ png_do_write_transformations(png_structp png_ptr)
  * should be 1 (this only happens on grayscale and paletted images).
  */
 void /* PRIVATE */
+// 0x8136e0 target: _png_do_pack
 png_do_pack(png_row_infop row_info, png_bytep row, png_uint_32 bit_depth)
 {
    png_debug(1, "in png_do_pack\n");
@@ -210,6 +212,7 @@ png_do_pack(png_row_infop row_info, png_bytep row, png_uint_32 bit_depth)
  * data to 0 to 15.
  */
 void /* PRIVATE */
+// 0x8137f0 target: _png_do_shift
 png_do_shift(png_row_infop row_info, png_bytep row, png_color_8p bit_depth)
 {
    png_debug(1, "in png_do_shift\n");
@@ -334,6 +337,7 @@ png_do_shift(png_row_infop row_info, png_bytep row, png_color_8p bit_depth)
 
 #if defined(PNG_WRITE_SWAP_ALPHA_SUPPORTED)
 void /* PRIVATE */
+// 0x813a70 target: _png_do_write_swap_alpha
 png_do_write_swap_alpha(png_row_infop row_info, png_bytep row)
 {
    png_debug(1, "in png_do_write_swap_alpha\n");
@@ -422,6 +426,7 @@ png_do_write_swap_alpha(png_row_infop row_info, png_bytep row)
 
 #if defined(PNG_WRITE_INVERT_ALPHA_SUPPORTED)
 void /* PRIVATE */
+// 0x813b80 target: _png_do_write_invert_alpha
 png_do_write_invert_alpha(png_row_infop row_info, png_bytep row)
 {
    png_debug(1, "in png_do_write_invert_alpha\n");
