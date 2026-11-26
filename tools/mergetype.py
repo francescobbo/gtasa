@@ -4,6 +4,7 @@
   tools/mergetype.py LOCAL TARGET            show the plan (and the conflicts that block it)
   tools/mergetype.py LOCAL TARGET --apply    do it; undone again if any unit stops parsing
   --prefer-target: where a method's signature differs, take TARGET's (then --verify decides)
+  --prefer-local: ... take LOCAL's into TARGET (e.g. a typed pointer where TARGET says void*)
 
 LOCAL is a class/struct written in one src/ file (a partial copy: the fields and methods its unit
 uses); TARGET is the class in include/. Methods match by address, fields by offset (clang's record
@@ -159,13 +160,20 @@ def main():
 
     all_types = {n for n, ps in defs.items() if any("/include/" in p for p in ps)}
     forward = set()
+    retype = []  # (addr, local declaration) that replaces TARGET's (--prefer-local)
     renames, adds, inserts = [], [], []  # (old, new) | (decl line) | (pad name, new field text, offset, width)
     lm, tm = methods(llines, la, lb), methods(tlines, ta, tb)
     for addr, (name, _, text, _) in sorted(lm.items()):
         if addr in tm:
             tname, _, ttext, virt = tm[addr]
             sig = signature
-            if sig(text) != sig(ttext) and "--prefer-target" in sys.argv:
+            if sig(text) != sig(ttext) and "--prefer-local" in sys.argv:
+                print(f"  {name} ({addr:#x}): {target} takes `{text.split('//')[0].strip()}` "
+                      f"over `{ttext.split('//')[0].strip()}` (check with rename.py --verify)")
+                retype.append((addr, text.split("//")[0].strip().rstrip(";")))
+                if tname != name:
+                    renames.append((name, tname))
+            elif sig(text) != sig(ttext) and "--prefer-target" in sys.argv:
                 print(f"  {name} ({addr:#x}): taking {target}'s `{ttext.split('//')[0].strip()}` "
                       f"over `{text.split('//')[0].strip()}` (check with rename.py --verify)")
                 if tname != name:
@@ -261,6 +269,12 @@ def main():
             if po + ps > cur:
                 out.append(f"{ind}char pad_{cur:x}[{po + ps - cur:#x}];")
             new[i] = out
+        for addr, d in retype:  # TARGET's declaration gets the local's types, keeps its name and comment
+            i = tm_now = next(i for i in range(ta, tb) if re.search(r"//\s*0x%x\b" % addr, tlines[i]))
+            code, _, com = tlines[i].partition("//")
+            tname = re.search(r"([~\w]+)\s*\(", code).group(1)
+            ind = re.match(r"\s*", code).group(0)
+            tlines[i] = ind + re.sub(r"[~\w]+(\s*\()", tname + r"\1", d, 1) + "; //" + com
         tlines = [x for i, l in enumerate(tlines) for x in new.get(i, [l])]
         text = "\n".join(tlines)
         for t in sorted(forward):
