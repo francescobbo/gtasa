@@ -282,6 +282,8 @@ struct CFxSystem : CFxListItem {
     bool Update(RwCamera_fx* cam, float dt);   // 0x4b2660 (true: finished, destroy)
     void DoFxAudio(CVector pos);               // 0x4b23a0 the audio event for the effect's name
     bool IsVisible();                          // 0x4b2620
+    void Func_4b1f40(); // 0x4b1f40  (from Ped.cpp)
+    void Func_4b1fc0(int a0); // 0x4b1fc0  (from Ped.cpp)
     CFxSystemBP* m_bp;     // +0x8
     RwMatrix_fx* m_parent; // +0xc
     RwMatrix_fx m_local;   // +0x10

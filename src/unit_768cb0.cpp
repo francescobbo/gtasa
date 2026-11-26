@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Fx.h"
 #include "Pad.h"
 #include "Vector.h"
 #include <windows.h>
@@ -408,8 +409,7 @@ void AddExplosion(char* victim, char* creator, int type, float x, float y, float
                       int c); // 0x769940
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, void** hit, bool b, bool v, bool p, bool o,
                              bool d, bool a9, int* a10); // 0x5807f0
-struct CFxSystem_76a { void PlayAndKill(); };          // 0x4b19f0
-struct CFxManagerC_76a { CFxSystem_76a* CreateFx(const char* name, CVector* pos, void* m, int a); }; // 0x4b1200
+struct CFxManagerC_76a { CFxSystem* CreateFx(const char* name, CVector* pos, void* m, int a); }; // 0x4b1200
 extern CFxManagerC_76a gFxManagerC_76a;                 // 0xb12650
 // the explosions: delayed ones start (0x5847d0) when due; running ones grow, light up, set fires,
 // molotovs (type 7) chain, type 1 has its special effects; the fuel jets of types 4-7 for 200 ms
@@ -501,7 +501,7 @@ void UpdateExplosions_76a6d0() {
                 p.x = e->fuelDir[k].x * dist + x;
                 p.y = e->fuelDir[k].y * dist + y;
                 p.z = e->fuelDir[k].z * dist + z;
-                CFxSystem_76a* fx = gFxManagerC_76a.CreateFx("explosion_fuel_car", &p, 0, 0);
+                CFxSystem* fx = gFxManagerC_76a.CreateFx("explosion_fuel_car", &p, 0, 0);
                 if (fx)
                     fx->PlayAndKill();
             }
