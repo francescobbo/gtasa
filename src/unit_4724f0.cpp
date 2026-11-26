@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Vector.h"
 #include "Placeable.h"
 #include "Task.h"
 // units.txt row 0x4724f0-0x4747b0 (exe bring-up). Placeholder names; fields by offset.
@@ -150,10 +151,6 @@ struct CVehPool_lb8 {
     int size;
 };
 extern CVehPool_lb8* gVehPool_lb8; // 0xc018ac
-struct CVector_lb8 {
-    float x, y, z;
-    float Magnitude(); // 0x408600
-};
 void Func_43cde0_lb8(char* ped);              // 0x43cde0
 void Func_43d3e0(int a);                  // 0x43d3e0
 bool Func_43d630_lb8(const char* name, char* ped); // 0x43d630
@@ -214,7 +211,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
                 && (gScriptParams[4] >= 0 || !((CVehicle*)v)->CanBeDeleted()))
                 continue;
             float* p = *(float**)(v + 0x14) ? *(float**)(v + 0x14) + 12 : (float*)(v + 4);
-            CVector_lb8 d = {p[0] - px, p[1] - py, p[2] - pz};
+            CVector d = {p[0] - px, p[1] - py, p[2] - pz};
             float dist = d.Magnitude();
             if (r > dist && best > dist) {
                 best = dist;
