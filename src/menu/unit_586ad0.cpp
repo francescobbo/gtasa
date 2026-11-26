@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "AEUserTracks.h"
 #include "Weapon.h"
 #include "Pad.h"
 #include <windows.h>
@@ -2102,11 +2103,7 @@ void Func_7569a0();               // 0x7569a0
 void RenderFontBuffer();               // 0x737150: render the text buffer
 // escape just pressed
 CPad* GetPad_58f510(int i);    // 0x550530
-struct CUserTracks_58f510 {
-    bool Func_500470();               // 0x500470: scanning user tracks
-    void Func_4ffa00();               // 0x4ffa00
-};
-extern CUserTracks_58f510 gUserTracks; // 0xbfaf34
+extern CUserTracks gUserTracks; // 0xbfaf34
 // background (black, then the page's sprite), the page, error boxes, the user-track scan box, the cursor
 // 0x58f510
 void CClass_c33938::Func_58f510() {
@@ -2258,7 +2255,7 @@ void CClass_c33938::Func_58f510() {
     if (st >= 2 && st < 4)
         gUserTrackState = 0;
     if (st == 2 && !GetPad_58f510(MB(0xe6))->Func_5869a0()) {
-        gUserTracks.Func_4ffa00();
+        gUserTracks.Initialise();
         ev = 5;
     } else {
         st = gUserTrackState;
