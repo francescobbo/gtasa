@@ -1324,7 +1324,6 @@ void CGarage_44b::RemoveWreckedCarsInside() {
 }
 
 extern CGarage_44b gGarages_44d[50]; // 0x9e3ac0
-struct CPlaceable_44d5 { CVector* GetPosition(); }; // 0x404b30
 struct CObjPool_44d { char* objects; signed char* flags; int size; };
 extern CObjPool_44d* gObjectPool; // 0xc018b4 (0x19c)
 // the two door objects of this garage (+0x147 the garage index) nearest its centre (2D), 0 for none
@@ -1384,7 +1383,7 @@ int FindGarageForObject_44d5a0(char* obj) {
     int found = -1;
     for (unsigned i = 0; i < gNumGarages_9e3ab4; i++) {
         float* g = (float*)&gGarages_44d[i];
-        CVector* p = ((CPlaceable_44d5*)obj)->GetPosition();
+        CVector* p = ((CPlaceable*)obj)->GetPosition();
         if (!gGarages_44d[i].IsPointInsideGarage(p->x, p->y, p->z, 7.0f))
             continue;
         float a = (float)(g[8] * 0.5), b = (float)(g[9] * 0.5);
@@ -1395,7 +1394,7 @@ int FindGarageForObject_44d5a0(char* obj) {
         c.x = g[5] * b + c.x;
         c.y = g[6] * b + c.y;
         c.z = b * 0.0f + c.z;
-        p = ((CPlaceable_44d5*)obj)->GetPosition();
+        p = ((CPlaceable*)obj)->GetPosition();
         float dx = p->x - c.x, dy = p->y - c.y, dz = p->z - c.z;
         float d = (float)sqrt(dx * dx + dy * dy + dz * dz);
         if (best > d) {
@@ -1550,7 +1549,6 @@ struct CText_44d { const char* Get(const char* key); }; // 0x6cda20
 extern CText_44d gText_949960;         // 0x949960
 struct CWanted_44d { void Func_57b6c0(); }; // 0x57b6c0
 struct CModelInfo_44d { void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int a); }; // 0x4d2800
-struct CPlaceable_44d { CVector* GetPosition(); }; // 0x404b30
 CVector* FindPlayerCoors_44d(CVector* out, int player); // 0x560ce0
 char* FindPlayerWanted(int player);                 // 0x560f00 (+0x1e flags, +0x2c level)
 char* GetPad(int i);                                // 0x550530
@@ -1877,7 +1875,7 @@ void CGarage_44b::Update(int index) {
                         vel.y = 0.0f;
                         vel.z = 0.0f;
                         for (int n = 10; n; n--) {
-                            CVector pos = *((CPlaceable_44d*)v)->GetPosition();
+                            CVector pos = *((CPlaceable*)v)->GetPosition();
                             pos.x = RandomFloat(-3.0f, 3.0f) + pos.x;
                             pos.y = RandomFloat(-3.0f, 3.0f) + pos.y;
                             vel.z = RandomFloat(0.0f, 0.05f);

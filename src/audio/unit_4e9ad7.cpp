@@ -102,7 +102,6 @@ void CGlobalWeapon_4e9::Func_4e9ae0(int* count, int* type, int* delay) {
 #include "Placeable.h"
 #include "AESound.h"
 #include <math.h>
-struct CPlaceable_4e9 { void SetPosnV(CVector* p); };   // 0x4259e0
 struct CVecMag_4e9 { float Magnitude(); };              // 0x408600
 struct CAESoundStop_4e9 { void Func_4fafa0(); };        // 0x4fafa0
 struct CAudioEngine_4e9 { void Func_5130c0(int ev, int a, int b); }; // 0x5130c0
@@ -173,7 +172,7 @@ void CGlobalWeapon_4e9::Func_4e9d60() {
         if (gWeatherRegion == 1) {
             if (gFrameCounter & 0x3ff)
                 break;
-            ((CPlaceable_4e9*)PLANE)->SetPosnV(CamPos_4e9());
+            ((CPlaceable*)PLANE)->SetPosnV(CamPos_4e9());
             float a = RandomFloat(0.0f, 6.2831854820251465f);
             float r = RandomFloat(40.0f, 80.0f);
             PlPos_4e9(PLANE)->x = cosf(a) * r + PlPos_4e9(PLANE)->x;

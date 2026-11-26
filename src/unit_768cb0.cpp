@@ -547,10 +547,8 @@ void Func_57eaf0_76b(float x, float y, float z, float r, char* owner);  // 0x57e
 struct CFxPrtMult_76b { float r, g, b, a, size, f5, life; CFxPrtMult_76b* Init(float r, float g, float b, float a, float size, float f5, float life); }; // 0x4b2990
 struct CFxSystemP_76b { void AddParticle(CVector* p, CVector* vel, float t, CFxPrtMult_76b* mult, float a, float b, float c, int d); }; // 0x4b1a90
 extern CFxSystemP_76b* gFxSmoke;                        // 0xb12600
-struct CPlaceableP_76b { CVector* GetPosition(); };            // 0x404b30
 CVector* CrossProduct_76b(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
-struct CPlaceableT_76b { void Teleport_4259e0(CVector* p); };  // 0x4259e0
 struct CObjAttach_76b { void Func_55e490(char* e, int a1, int a2); }; // 0x55e490
 float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* dir, float a, char b, char* c);
 CVehicle* FindPlayerVehicle_560da0(int player, bool remote);     // 0x560da0
@@ -599,7 +597,7 @@ void UpdateProjectiles_76bc90() {
                 prt.r = prt.g = prt.b = g;
                 prt.life = (float)(rand() / 32767.0 * 0.04 + 0.08);
                 float f = 1.0f - (float)k / (float)n;
-                CVector* op = ((CPlaceableP_76b*)obj)->GetPosition();
+                CVector* op = ((CPlaceable*)obj)->GetPosition();
                 CVector pos;
                 pos.x = op->x - f * step.x;
                 pos.y = op->y - f * step.y;
@@ -660,7 +658,7 @@ void UpdateProjectiles_76bc90() {
                 mv[0] = 0.0f;
                 mv[1] = 0.0f;
                 mv[2] = 0.0f;
-                ((CPlaceableT_76b*)obj)->Teleport_4259e0(&r->lastPos);
+                ((CPlaceable*)obj)->SetPosnV(&r->lastPos);
             }
         } else if (t == 0x12 || t == 0x15) {
             CVector pos = *EntPos_76d(obj);
