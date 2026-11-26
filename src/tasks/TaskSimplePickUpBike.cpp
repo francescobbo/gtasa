@@ -8,7 +8,7 @@
 int CTaskSimplePickUpBike::GetTaskType() { return 804; }
 
 struct CAnimAssoc_66b2 { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
-void AssocDeleteCB(void* assoc, void* data); // 0x4db9e0
+void AssocDeleteCB(void*, void*); // 0x4db9e0
 // drops the bike reference; a running anim (+0xc) gets the delete callback
 // 0x66b230
 CTaskSimplePickUpBike::~CTaskSimplePickUpBike() {

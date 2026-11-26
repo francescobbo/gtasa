@@ -25,7 +25,7 @@ CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
 #include "Event.h"
 #include "tasks/TaskPlaceholders.h"
 #include <math.h>
-void AssocDeleteCB(void* assoc, void* data); // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
+void AssocDeleteCB(void*, void*); // 0x4db9e0 CDefaultAnimCallback (name from behaviour)
 CUnk_639d60* Func_639f60(int a0, CUnk_639d60* p1);  // 0x639f60 finish callback: the task is done
 // 0x639da0
 CTaskSimpleAnim::~CTaskSimpleAnim() {

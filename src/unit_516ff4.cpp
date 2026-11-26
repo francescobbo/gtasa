@@ -905,7 +905,7 @@ char CUnk_516ff4::Func_518a30(char a0) { field_44 = a0; return a0; }
 
 char* FindPlayerPed_518b(int player); // 0x560ee0
 char* FindPlayerVehicle_518b(int player, bool remote); // 0x560da0
-int Func_444000_518b(); // 0x444000
+int Func_444000(); // 0x444000
 struct CEntity_518b {
     void Func_568e60(void** ptr); // 0x568e60 registers a reference
     void Func_568cf0(void** ptr); // 0x568cf0 drops it
@@ -951,7 +951,7 @@ void CCamera_518b2::Func_518b30() {
     bool usePed = true;
     if (FindPlayerVehicle_518b(-1, false)) {
         usePed = false;
-        if (!Func_444000_518b()) {
+        if (!Func_444000()) {
             CTaskMgr_518b* tm = (CTaskMgr_518b*)(*(char**)(FindPlayerPed_518b(-1) + 0x47c) + 4);
             if (tm->Func_6adb90()) {
                 char* t = ((CTaskMgr_518b*)(*(char**)(FindPlayerPed_518b(-1) + 0x47c) + 4))->Func_6adb90();
@@ -2458,7 +2458,7 @@ void Func_5166b0(CUnk_5154c2_530* v, int n);    // 0x5166b0 the same on a vector
 char* GetPad_530(int i);                    // 0x550530
 void Func_5526e0();                     // 0x5526e0: clear mouse states
 float Max(float a, float b);    // 0x421950 (returns the larger)
-int Func_444000_530();                      // 0x444000
+int Func_444000();                      // 0x444000
 extern CUnk_516ff4 gCamera_530;             // 0xbfc448
 extern float g_93ebd0_530[];                // 0x93ebd0: two rows of 15 (outdoors, interiors)
 extern int gCurrArea;                   // 0xbffbe4
@@ -2953,7 +2953,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
     src->y = Func_516610(src->y, 4);
     src->z = Func_516610(src->z, 4);
     Func_516290();
-    if (!inside && g_bfc4f8_530 != 1 && (ped[0x46c] & 1) && !Func_444000_530() && !g_bfd0fd_530 && !g_bfd134_530
+    if (!inside && g_bfc4f8_530 != 1 && (ped[0x46c] & 1) && !Func_444000() && !g_bfd0fd_530 && !g_bfd134_530
         && !g_bfd0d4_530 && pspeed->MagnitudeSqr() <= 9.999999747378752e-05) {
         gObj_93f2d0_530.Func_5306d0();
         B(0xa) = 0;
@@ -3912,7 +3912,7 @@ CPad_536* GetPad_536(int i);                  // 0x550530
 char* FindPlayerPed_536(int player);          // 0x560ee0
 char* FindPlayerVehicle_536(int player, bool remote); // 0x560da0
 float GetATanOfXY(float x, float y);      // 0x54cbd0
-int Func_444000_536();                        // 0x444000
+int Func_444000();                        // 0x444000
 bool IsPointInsideAnyGarage_44cc60(float x, float y, float z); // 0x44cc60
 char Func_44b520();                       // 0x44b520
 bool Func_760840();                       // 0x760840
@@ -4060,7 +4060,7 @@ void CCamera_536::Func_536010() {
                 if (g_abaa48 != 1 && !B(0x3d)) {
                     if (B(0x54))
                         goto zoom_check;
-                    if ((B(0x2b) == 1 || D(0xb0) == 2) && !Func_444000_536()) {
+                    if ((B(0x2b) == 1 || D(0xb0) == 2) && !Func_444000()) {
                         // cycle the vehicle zoom (+0xb4) 0..5
                         if (GetPad_536(0)->Func_550ec0())
                             D(0xb4)--;
@@ -4154,7 +4154,7 @@ void CCamera_536::Func_536010() {
             // ---- target is a ped ----
             if (GetPad_536(0)->Func_550ec0() || GetPad_536(0)->Func_550f20()) {
                 if (g_abaa48 != 1 && !B(0x3d) && !B(0x54) && !B(0x1f) && (B(0x2b) == 1 || D(0xb0) == 2)
-                    && !Func_444000_536()) {
+                    && !Func_444000()) {
                     // cycle the ped zoom (+0xc8) 1..3
                     if (GetPad_536(0)->Func_550ec0())
                         D(0xc8)--;

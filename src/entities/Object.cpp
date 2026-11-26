@@ -146,7 +146,7 @@ extern unsigned short g_c41b10;        // 0xc41b10 count of type-3 objects
 // list node {object, next, prev} of the object list headed at 0xc2e000
 struct CObjNode_5b6 { CObject* obj; CObjNode_5b6* next; CObjNode_5b6* prev; };
 extern CObjNode_5b6* gObjectList_5b6;  // 0xc2e000 (declcheck-ok: the list head of g_c2e000)
-void* PtrNodeDoubleAlloc(unsigned size); // 0x567e70
+void* PtrNodeDoubleAlloc(size_t); // 0x567e70
 void PtrNodeDoubleFree(void* n);   // 0x567e80
 extern unsigned short g_93ff40;        // 0x93ff40 a model id
 struct CUnk_9e6a90 { void Func_4512c0(float x0, float x1, float y0, float y1, int a4); }; // 0x4512c0

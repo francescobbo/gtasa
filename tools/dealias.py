@@ -45,7 +45,8 @@ def declared():
     for p in files(["src", "include"], (".cpp", ".h")):
         lines = open(p, encoding="latin-1").read().split("\n")
         for i, l in enumerate(lines[:-1]):
-            if (m := ann.match(l)) and (d := re.match(r"[^(=;]*?([\w:~]+)\s*\(", lines[i + 1])):
+            if (m := ann.match(l)) and not lines[i + 1].lstrip().startswith(("//", "/*")) \
+                    and (d := re.match(r"[^(=;]*?([\w:~]+)\s*\(", lines[i + 1])):
                 parts = d.group(1).split("::")
                 decl[(tuple(parts[:-1]), parts[-1])].add(int(m.group(1), 16))
     return decl

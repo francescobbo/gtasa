@@ -580,7 +580,7 @@ extern short gModel_93ff58; // 0x93ff58
 extern short gModel_93ff5c; // 0x93ff5c
 extern short gModel_93ff60; // 0x93ff60
 extern short gModel_93ff64; // 0x93ff64
-extern short gModelId_93ff68; // 0x93ff68
+extern short g_93ff68; // 0x93ff68
 extern short g_93ff6c; // 0x93ff6c
 extern short gModelId_93ff70; // 0x93ff70
 extern short gModelId_93ff74; // 0x93ff74
@@ -978,7 +978,7 @@ void Func_5cfec0() {
     GetModelId_4cfa50("barrel4", &gModel_93ff5c);
     GetModelId_4cfa50("kmb_container_open", &gModel_93ff60);
     GetModelId_4cfa50("blockpallet", &gModel_93ff64);
-    GetModelId_4cfa50("magnocrane5_SFS", &gModelId_93ff68);
+    GetModelId_4cfa50("magnocrane5_SFS", &g_93ff68);
     GetModelId_4cfa50("kmb_deadarm", &g_93ff6c);
     GetModelId_4cfa50("kmb_deadleg", &gModelId_93ff70);
     GetModelId_4cfa50("kmb_deadhead", &gModelId_93ff74);

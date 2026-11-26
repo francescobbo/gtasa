@@ -899,7 +899,7 @@ void  DecrementStat(int stat, float v); // 0x570810
 unsigned DrivingStatFrameTime();       // 0x41cbe0 the frame time in ms
 void  Func_5a0f00(int blip, int a); // 0x5a0f00
 void  Func_5a5520(int blip);  // 0x5a5520
-void  StreamGangs(int unused); // 0x40b630
+void StreamGangs(int); // 0x40b630
 void  PrintMessageNow(const char* t, int time, int a, int b); // 0x6ccaa0
 void  AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 

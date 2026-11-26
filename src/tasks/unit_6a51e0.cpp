@@ -47,7 +47,7 @@ extern float g_8a24f0; // 0x8a24f0
 extern float g_8ae620; // 0x8ae620
 extern float g_8a4850; // 0x8a4850
 extern float g_8a1ff0; // 0x8a1ff0
-void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 struct CPlayerPedView_6a9 {
     CPad_6a9* Func_6260e0(); // 0x6260e0 the player's pad
 };

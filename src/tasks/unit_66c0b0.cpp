@@ -2,7 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include <math.h>
-void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"

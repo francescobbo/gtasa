@@ -13,7 +13,7 @@
 // --- for CTaskSimpleInAir::Vfunc7 (0x6ac750)
 class CUnk_6a45cf;
 void Func_6a45d0(int a0, CUnk_6a45cf* p1); // 0x6a45d0 finish callback: clears the task's +0x1c
-void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 extern unsigned gTimeMs; // 0xc0fd74 game time (ms)
 extern float gTimeStep;   // 0xc0fd50
 extern int gCurrArea;      // 0xbffbe4 current area

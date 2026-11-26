@@ -855,7 +855,7 @@ bool CUnk_4e20f2::Func_4e3bb0(int channels, int rate, int bits) {
     return true;
 }
 
-void Func_77a0f0();                // 0x77a0f0
+bool Func_77a0f0();                // 0x77a0f0
 struct CBankLoader2_4e3 {
     void Func_4eb120(void* a, void* b, void* c); // 0x4eb120
     void Func_4eaad0(); // 0x4eaad0

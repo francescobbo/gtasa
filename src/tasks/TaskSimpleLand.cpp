@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskPlaceholders.h"
 #include "tasks/TaskSimpleClasses.h"
-void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 
 // 0x6a4640
 int CTaskSimpleLand::GetTaskType() { return 242; }

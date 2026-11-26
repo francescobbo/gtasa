@@ -48,7 +48,7 @@ struct CMatrix_4f17 { char pad[0x30]; CVector pos; };
 extern CMatrix_4f17* gCamMatrix;  // 0xbfc45c
 extern CVector gCamPos;     // 0xbfc44c
 bool RandomBool(float p);             // 0x4e42c0 (random: true with probability p)
-bool IsStreamingBusy();                // 0x4078a0
+int IsStreamingBusy();                // 0x4078a0
 char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
 void* Func_4e4470();               // 0x4e4470 (the player's vehicle)
 struct CPedV_4f17 { bool Func_5fbea0(); }; // 0x5fbea0
@@ -263,7 +263,7 @@ struct CHardware_4f1 {                     // 0xbd6f60
     bool Func_4e3360(int a0, int a1, int slot); // 0x4e3360 (is it loaded)
 };
 extern CHardware_4f1 gHardware_4f1;        // 0xbd6f60
-bool IsStreamingBusy();                    // 0x4078a0
+int IsStreamingBusy();                    // 0x4078a0
 // loads the 5 report sounds (records at *0xbf131c, state per record at 0xbf1320: 0 to load,
 // 1 none, 2 loading, 3 loaded) into bank slots 0x21..0x25; state 4 once all are done
 // 0x4f1f50

@@ -236,7 +236,7 @@ void CVehicleLighting_70a::UpdateFromWheels() {
 
 extern char* gRwEngineInstance; // 0xd23664
 extern char* gModelInfos[]; // 0xb12818
-void RestoreVehicleMaterials(void* clump); // 0x4d2780
+void RestoreVehicleMaterials(void*); // 0x4d2780
 struct CAutomobileRendering_70ac {
     void RestoreRemap(void* model); // 0x6d0b80
 };

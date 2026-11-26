@@ -20,7 +20,7 @@ CTaskSimpleCarAlign::CTaskSimpleCarAlign(CReferenced* veh, CVector* doorPos, int
 }
 
 struct CAnimAssoc_66a { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
-void AssocDeleteCB(void* assoc, void* data); // 0x4db9e0
+void AssocDeleteCB(void*, void*); // 0x4db9e0
 // 0x66ab40
 int CTaskSimpleCarAlign::GetTaskType() { return 801; }
 

@@ -304,7 +304,7 @@ CTaskSimpleCarDrive::CTaskSimpleCarDrive(CReferenced* veh, int a1, int a2) {
 int CTaskSimpleCarDrive::GetTaskType() { return 709; }
 
 struct CAnimAssocView_65f { void Func_4d8e10(void* cb, int data); }; // 0x4d8e10 sets an anim's finish callback
-void AssocDeleteCB(void* assoc, void* data);          // 0x4db9e0 (the callback)
+void AssocDeleteCB(void*, void*);          // 0x4db9e0 (the callback)
 struct CVehicleView_65f { void Func_70d1f0(int a); };   // 0x70d1f0
 // 0x65fc50
 CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {

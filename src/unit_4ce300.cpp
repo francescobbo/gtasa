@@ -1123,7 +1123,7 @@ struct CColModel_4d1 {
 struct CColSphere_4d1 {
     void Set(float r, const CVector& c); // 0x41aa60
 };
-void* ColModelNew(size_t n);                          // 0x41a9b0
+void* ColModelNew(size_t);                          // 0x41a9b0
 void* GetAnimHierarchyFromSkinClump(void* clump);     // 0x761890
 void* RwMatrixInvert(float* out, const float* m);     // 0x826890
 int   RpHAnimIDGetIndex(void* h, int id);              // 0x7f99a0

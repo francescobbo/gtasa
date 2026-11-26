@@ -405,7 +405,7 @@ void AddTxdRef(int slot);                      // 0x766060
 void PushCurrentTxd();                         // 0x765cd0
 void SetCurrentTxd(int slot);                  // 0x766020
 void PopCurrentTxd();                          // 0x765ce0
-unsigned Func_637260();                        // 0x637260: time in ms
+DWORD Func_637260();                        // 0x637260: time in ms
 extern bool  gLoadingInited;                   // 0xc36428
 extern float gLoadingLastTime;                // 0xc3644c: seconds
 
@@ -3821,7 +3821,7 @@ extern unsigned char* gCurrentZoneInfo; // 0xc98fd8: zone info, colour at +0xb
 extern int   gScreenH;   // 0xca3db4
 struct CCamera_596e00 { char Func_5174f0(); int Func_517530(); }; // 0x5174f0, 0x517530
 extern CCamera_596e00 gCamera_596;  // 0xbfc448
-int  DrivingStatFrameTime();                 // 0x41cbe0: frame time (ms)
+unsigned DrivingStatFrameTime();                 // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);          // 0x736c90
 
 extern int g_c3395c;                  // 0xc3395c: radar mode (1 no frame, 2 off)

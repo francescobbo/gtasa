@@ -19,7 +19,7 @@ CTaskSimpleCarOpenDoorFromOutside::CTaskSimpleCarOpenDoorFromOutside(CReferenced
 }
 
 struct CAnimAssoc_66b { void SetFinishCallback(void (*cb)(void*, void*), void* data); }; // 0x4d8e10
-void AssocDeleteCB(void* assoc, void* data); // 0x4db9e0
+void AssocDeleteCB(void*, void*); // 0x4db9e0
 char* FindPlayerPed(int player); // 0x560ee0
 // 0x66ae60
 int CTaskSimpleCarOpenDoorFromOutside::GetTaskType() { return 802; }

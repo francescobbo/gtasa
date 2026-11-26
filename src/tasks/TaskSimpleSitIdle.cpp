@@ -19,7 +19,7 @@ struct CIKChains_653 {
                      int blend, int prio, char force); // 0x636750 a look-at
 };
 extern CIKChains_653 gIkMgr; // 0xca21e0
-void AssocDeleteCB(); // 0x4db9e0, an empty function used as a callback
+void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
 struct CTaskSimpleSitIdleRaw_653 {
     char* Ctor_653210(int time, bool flag);           // 0x653210
     bool Vfunc6_653290(void* ped, int prio, void* e); // 0x653290

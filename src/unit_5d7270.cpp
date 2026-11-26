@@ -336,9 +336,9 @@ void InitSkidmarks();  // 0x74c880
 void InitLights();  // 0x738350
 void InitGarages();  // 0x44bb60
 void InitScripts();  // 0x46dbb0
-void Func_5fa680();  // 0x5fa680
+int Func_5fa680();  // 0x5fa680
 void Func_53ae90(int n); // 0x53ae90
-void Func_6f8e10();  // 0x6f8e10
+int Func_6f8e10();  // 0x6f8e10
 void Func_6f52c0();  // 0x6f52c0
 void InitObjGroups();  // 0x735310
 void Func_43f6f0();  // 0x43f6f0
@@ -2556,7 +2556,7 @@ void Func_43cd50(); // 0x43cd50
 void Func_43d0e0(); // 0x43d0e0
 void Func_5687e0(); // 0x5687e0
 void Func_568ca0(); // 0x568ca0
-void Func_541b50(); // 0x541b50
+int Func_541b50(); // 0x541b50
 void Func_4a3090(); // 0x4a3090
 void Func_75cad0(); // 0x75cad0
 void Func_638000(); // 0x638000

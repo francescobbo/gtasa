@@ -65,7 +65,7 @@ struct CEntryInfoNode_553 {
     CEntryInfoNode_553* prev;  // +0xc
     CEntryInfoNode_553* next;  // +0x10
 };
-void* PtrNodeDoubleAlloc(unsigned size); // 0x567e70
+void* PtrNodeDoubleAlloc(size_t); // 0x567e70
 void PtrNodeDoubleFree(void* p);     // 0x567e80
 void EntryInfoNodeDelete(void* p);     // 0x546e70
 extern CPtrNodeDouble_553* gMovingList; // 0xc100cc

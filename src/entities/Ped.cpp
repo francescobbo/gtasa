@@ -1184,7 +1184,7 @@ extern float g_d0d074;                      // 0xd0d074
 bool WheelEffectsInterior();                         // 0x7608d0
 bool Func_7608e0();                         // 0x7608e0
 extern int g_bffbe4_601;                        // 0xbffbe4
-bool Func_440df0();                         // 0x440df0
+char Func_440df0();                         // 0x440df0
 struct CFxPrtMult_5ff { CFxPrtMult_5ff* Init(float r, float g, float b, float a, float size, float x, float life); char d[0x1c]; }; // 0x4b2990
 struct CFxSystem_5ff {
     void AddParticle(CVector* pos, CVector* vel, float t, CFxPrtMult_5ff* mult, float a, float b, float c, int d); // 0x4b1a90

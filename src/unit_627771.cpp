@@ -777,7 +777,7 @@ int Func_560da0(int a, int b);     // 0x560da0
 unsigned DrivingStatFrameTime();            // 0x41cbe0
 float RandomFloat(float lo, float hi); // 0x41cc40 random float
 int RandomRange(int lo, int hi);   // 0x407320
-bool Func_440df0();                // 0x440df0
+char Func_440df0();                // 0x440df0
 float LimitAngle(float a);     // 0x54ca40
 extern float gTimeStep;         // 0xc0fd50 time step
 extern unsigned g_c0fd74_62c;      // 0xc0fd74

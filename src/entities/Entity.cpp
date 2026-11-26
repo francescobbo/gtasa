@@ -197,7 +197,7 @@ extern CSector_544 gSectors[120 * 120];      // 0xc103f0
 extern CRepeatSector_544 gRepeatSectors[256]; // 0xc2c5f0
 extern CPtrNode_544* gLodLists[30 * 30];     // 0xc2d1f0
 void* PtrNodeSingleAlloc(size_t);  // 0x567e30
-void* PtrNodeDoubleAlloc_544(size_t);  // 0x567e70
+void* PtrNodeDoubleAlloc(size_t);  // 0x567e70
 struct CPtrList_542 {
     void DeleteItem(void* item);
     CPtrNode_544* head;
@@ -465,7 +465,7 @@ extern CPtrListD_543 gAnimatedBuildings_543; // 0xc100cc
 bool  IsGlassBreakable_543(void* e);       // 0x4a3130
 void  SetupBreakableGlass(void* e);    // 0x4a31c0
 void  SetupAtomicPipeline(char* atomic, int a); // 0x5f2cd0
-void* PtrNodeDoubleAlloc_543(unsigned size); // 0x567e70
+void* PtrNodeDoubleAlloc(size_t); // 0x567e70
 void* GetAnimHierarchy_543(char* clump);   // 0x4dbc50
 struct CAnimTime_543 {
     void SetCurrentTime(float t); // 0x4d8c70 (unit_4d8050.cpp)
@@ -563,7 +563,7 @@ void CEntity::CreateRwObject() {
                 ((CPhysical*)this)->AddToMovingList();
             Vfunc4(false);
         } else {
-            void** n = (void**)PtrNodeDoubleAlloc_543(0xc);
+            void** n = (void**)PtrNodeDoubleAlloc(0xc);
             if (n)
                 *n = this;
             gAnimatedBuildings_543.AddItem(n);
@@ -609,7 +609,7 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
                 ((CPhysical*)this)->AddToMovingList();
             Vfunc4(false);
         } else {
-            void** n = (void**)PtrNodeDoubleAlloc_543(0xc);
+            void** n = (void**)PtrNodeDoubleAlloc(0xc);
             if (n)
                 *n = this;
             gAnimatedBuildings_543.AddItem(n);
@@ -853,7 +853,7 @@ void CEntity::AddToSectors(const CRect* rect) {
             case 4: head = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[2]; break;
             case 5: head = &gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].dummies; break;
             }
-            CPtrNodeDouble_544* n = (CPtrNodeDouble_544*)PtrNodeDoubleAlloc_544(12);
+            CPtrNodeDouble_544* n = (CPtrNodeDouble_544*)PtrNodeDoubleAlloc(12);
             if (n)
                 n->item = this;
             n->prev = 0;
