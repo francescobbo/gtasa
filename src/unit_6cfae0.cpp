@@ -254,7 +254,6 @@ struct CEvInWater_6d6 {               // the event of 0x4b7600 as raw storage
     void Dtor_4b7760();               // 0x4b7760
     char data[0x60];
 };
-struct CPlayerPed2_6d6 { void Func_627620(int a, float f); }; // 0x627620
 // --- slot 70 (0x6de250): suspension springs ---
 extern char g_abaa48;          // 0xabaa48
 extern float g_94a428;                // 0x94a428
@@ -552,9 +551,9 @@ void CAutomobile::Func_6d1620() {
 // 0x6d17f0
 void CAutomobile::Func_6d17f0() {
     CPed* d = AF(CPed*, 0x460);
-    if (!d || !d->IsPlayer() || !((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0())
+    if (!d || !d->IsPlayer() || !((CPlayerPed*)AF(CPed*, 0x460))->GetPad())
         return;
-    if (!((CPad3_6d1*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0())->Func_550910())
+    if (!((CPad3_6d1*)((CPlayerPed*)AF(CPed*, 0x460))->GetPad())->Func_550910())
         return;
     // sic: the same wheel four times
     if (!(AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f))
@@ -595,7 +594,7 @@ void CAutomobile::Func_6d1c20(int a0) {
     signed char n = (signed char)a0;
     CPad* pad = 0;
     if (!(m_typeStatus & 0xf8) && AF(CPed*, 0x460)->IsPlayer())
-        pad = (CPad*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
+        pad = (CPad*)((CPlayerPed*)AF(CPed*, 0x460))->GetPad();
     if (n > 0) {
         AF(unsigned, 0x38c) |= 0x80000;
         AF(float, 0x8a4) = 1.0f;
@@ -660,7 +659,7 @@ killFx:
 void CAutomobile::Func_6d1ea0() {
     if ((m_typeStatus & 0xf8) || !AF(CPed*, 0x460) || !AF(CPed*, 0x460)->IsPlayer())
         return;
-    CPad* p = (CPad*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
+    CPad* p = (CPad*)((CPlayerPed*)AF(CPed*, 0x460))->GetPad();
     if (!p)
         return;
     if (fabsf((float)p->Func_5505d0()) > 10.0f) {
@@ -1837,12 +1836,12 @@ void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
             char* intel = *(char**)((char*)p + 0x47c);
             ((CEventGroup_6d5*)(intel + 0x68))->Add(&ev, 0);
             if (p->IsPlayer())
-                ((CPlayerPed2_6d6*)p)->Func_627620(1, 1.0f);
+                ((CPlayerPed*)p)->Func_627620(1, 1.0f);
             if (i < 0)
                 AF(unsigned char, 0x428) &= 0xef;
             ev.Dtor_4b7760();
         } else if (p->IsPlayer()) {
-            ((CPlayerPed2_6d6*)p)->Func_627620(1, 1.0f);
+            ((CPlayerPed*)p)->Func_627620(1, 1.0f);
         } else {
             CDmgCalc_6d6 calc;
             calc.Ctor_4b4bf0(this, gTimeStep, 0x35, 3, 0);
@@ -3953,7 +3952,7 @@ void CAutomobile::Vfunc10() {
             if (!apply && st == 0) {
                 CPed* driver = AF(CPed*, 0x460);
                 if (driver && driver->IsPlayer()) {
-                    CPad* pad = (CPad*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
+                    CPad* pad = (CPad*)((CPlayerPed*)AF(CPed*, 0x460))->GetPad();
                     if (fabsf((float)pad->Func_550610()) > 50.0 && fabsf((float)pad->Func_5505d0()) < 50.0)
                         apply = true;
                 }
@@ -4277,7 +4276,7 @@ flagsDone:
     control: {
         CPad* pad = 0;
         if (AF(CPed*, 0x460))
-            pad = (CPad*)((CPlayerPed*)AF(CPed*, 0x460))->Func_6260e0();
+            pad = (CPad*)((CPlayerPed*)AF(CPed*, 0x460))->GetPad();
         PruneReferences();
         int mode;
         if (remote) {

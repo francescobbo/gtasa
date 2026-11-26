@@ -472,7 +472,6 @@ static float* EntityPos_46e2(char* e) { return *(char**)(e + 0x14) ? (float*)(*(
 void WorldAdd(char* e);                          // 0x57c410
 float FindGroundZFor2DCoord(float x, float y);             // 0x5829f0
 void ClearSpaceForMissionEntity_46e2(float* pos, void* entity); // 0x48bfe0
-struct CPlayerPed_46e2 { void Func_626b60(int a0); }; // 0x626b60
 char* Func_560f00_46e2(int player);                   // 0x560f00
 static bool PedInVehicle_46e2(char* ped) { return (*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c); }
 struct CScriptHelp_46e2 { void Func_469fd0(int pedType, int* model); }; // 0x469fd0 (on the script)
@@ -1629,7 +1628,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         return 0;
     case 0x10e: // set player wanted level... (player, n): 0x626b60 on the player's ped
         CollectParameters(2);
-        (*(CPlayerPed_46e2**)gPlayers_46b[gScriptParams[0]])->Func_626b60(gScriptParams[1]);
+        (*(CPlayerPed**)gPlayers_46b[gScriptParams[0]])->Func_626b60(gScriptParams[1]);
         return 0;
     case 0x10f: // is wanted level greater (player, n)
         CollectParameters(2);

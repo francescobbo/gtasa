@@ -146,7 +146,7 @@ static inline CVector* PlayerPos_561(CPed* p) {
 // 0x561590
 void CPlayerInfo_562::Func_561590(char on, float radius) {
     CPlayerPed* ped = (CPlayerPed*)d[0];
-    char* pad = ped->Func_6260e0();
+    char* pad = (char *)(ped->GetPad());
     char* p1 = (char*)d[1];
     if (on) {
         p1[0x1e] |= 4;

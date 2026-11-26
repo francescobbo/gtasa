@@ -2133,7 +2133,6 @@ struct CTaskSetPedInAsPassenger_b3 { // CTaskSimpleCarSetPedInAsPassenger (0x20 
     char pad_1d[3];
 };
 char* GetWeaponInfo_b3(int type, char skill); // 0x7771e0
-struct CPlayerPedW_b3 { int GetWantedLevel(); }; // 0x41cd20
 extern float g_9141a4;                  // 0x9141a4
 struct CText_b3 { char* Get(const char* key); }; // 0x6cda20
 extern CText_b3 gText_b3;                        // 0x949960
@@ -2233,7 +2232,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
         return 0;
     case 0x1c0: // store wanted level (player)
         CollectParameters(1);
-        gScriptParams[0] = (*(CPlayerPedW_b3**)gPlayers_b3[gScriptParams[0]])->GetWantedLevel();
+        gScriptParams[0] = (*(CPlayerPed**)gPlayers_b3[gScriptParams[0]])->GetWantedLevel();
         StoreParameters(1);
         return 0;
     case 0x1c2: // mark char as no longer needed
@@ -4754,7 +4753,6 @@ struct CTaskMgr_d10 { void SetTask(void* task, int slot, int b); };  // 0x6add10
 int Func_6758b0_d10(char* veh, int seat);                           // 0x6758b0
 char* Func_631570(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
 extern int gPopulationCounts_d10[];                                 // 0xc9bf7c
-struct CPlayerPed_d10 { bool Func_626110(); };       // 0x626110
 bool Func_54d740();                              // 0x54d740 language byte 0xc339bc != 0
 extern char gCheat;                       // 0x9e0c74
 extern char gCheat_9e0c7a;                       // 0x9e0c7a
@@ -4858,7 +4856,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
     }
     case 0x3ee: // (player ped 0x626110) (player)
         CollectParameters(1);
-        UpdateCompareFlag((*(CPlayerPed_d10**)gPlayers_d10[gScriptParams[0]])->Func_626110() != 0);
+        UpdateCompareFlag((*(CPlayerPed**)gPlayers_d10[gScriptParams[0]])->Func_626110() != 0);
         return 0;
     case 0x3fe: { // (ped flag 0x20000 at +0x470, short +0x756 = param) (ped, value)
         CollectParameters(2);
@@ -5050,7 +5048,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
         CPlayerPed* player = *(CPlayerPed**)playerInfo;
         CEntity* target = (CEntity*)player->field_71c;
         bool matches = target && target->m_type == 3 && target == ped;
-        if (g_bfc063 && ((CPad*)player->Func_6260e0())->Func_5510a0()) {
+        if (g_bfc063 && ((CPad*)player->GetPad())->Func_5510a0()) {
             CPlayerPed* currentPlayer = *(CPlayerPed**)playerInfo;
             CPed* alternateTarget = (CPed*)currentPlayer->field_79c;
             if (alternateTarget && alternateTarget == ped)

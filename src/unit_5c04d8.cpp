@@ -136,7 +136,6 @@ extern CAudio_5cb gAudio_93c998_5cb;            // 0x93c998
 struct CCamera_5cb2 { void Func_518720(float a0); }; // 0x518720
 extern CCamera_5cb2 gCamera_bfc448_5cb;         // 0xbfc448
 struct CWanted_5cb { void Func_57b140(); };     // 0x57b140
-struct CPlayerPed_5cb { void Func_6271c0(); };  // 0x6271c0
 struct CPlayerInfo_5cb { void Func_561590(char on, float radius); }; // 0x561590
 extern char gPlayers[][0x190];          // 0xc100d0
 extern unsigned char gPlayerIndex;          // 0xc100bc
@@ -834,7 +833,7 @@ void Func_5cb4b0() {
     char* pd = *(char**)(ped + 0x480);
     ((CWanted_5cb*)(pd ? *(char**)pd : 0))->Func_57b140();
     *(unsigned*)(ped + 0x1c) &= ~0x80u;
-    ((CPlayerPed_5cb*)ped)->Func_6271c0();
+    ((CPlayerPed*)ped)->Func_6271c0();
     *(unsigned short*)(GetPad(0) + 0x10e) |= 0x80;
     ((CPlayerInfo_5cb*)info)->Func_561590(1, 10000.0f);
     sprintf(g_bfe9b0, "%s.CUT", gCutsceneName_c50f7c);

@@ -208,7 +208,6 @@ int Func_675820(CVehicle* veh, CPed* ped);        // 0x675820 the ped's seat
 int Func_675900_6627(CVehicle* veh, int door);         // 0x675900 seat index for the door
 void Func_675c90(void* veh, void* exclude, CPed* ped); // 0x675c90 tells the passengers
 bool PedsInSameGroup_6627(void* a, void* b);           // 0x613ac0
-struct CPlayerPed_6627 { void Func_627780(); };        // 0x627780
 struct CVehicleDriver_6627 { bool Func_70bcd0(void* ped); }; // 0x70bcd0 ped is the driver
 struct CDamage_6627 {
     int Func_6f5550(int door);             // 0x6f5550 door state
@@ -278,7 +277,7 @@ void* CTaskComplexEnterCar::Vfunc8(void* p) {
             if (ped->IsPlayer()) {
                 *(float*)(*(char**)((char*)ped + 0x480) + 0x14) = 0.0f;
                 ped->Func_5faca0(1);
-                ((CPlayerPed_6627*)ped)->Func_627780();
+                ((CPlayerPed*)ped)->Func_627780();
             } else {
                 ped->Func_5faca0(1);
                 ped->Vfunc23();

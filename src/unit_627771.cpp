@@ -45,14 +45,6 @@ CAssoc_627* GetAssociation(void* clump, int id);                       // 0x4e07
 void UpdateRunningStats_627(); // 0x5732c0
 CAssoc_627* AddAnim(void* clump, int group, int id); // 0x4ddc10
 CAssoc_627* BlendAnimation(void* clump, int group, int id, float delta); // 0x4de870
-struct CPlayerPedP_627 {
-    CPad* GetPad();                      // 0x6260e0
-    float Func_627570(int a);                // 0x627570
-    void Func_627780();
-    void Func_629410(CVector* target);
-    void Func_629740(bool on);
-    void Func_6298c0(bool on);
-};
 extern unsigned g_c0fd74_627;                // 0xc0fd74: game time (ms)
 extern char  g_9e0c9f_627;                   // 0x9e0c9f
 extern float g_c0fd58;                   // 0xc0fd58
@@ -71,7 +63,7 @@ public:
 
 // Player movement animation branches needed by the intro and ordinary on-foot movement.
 // 0x627780
-void CPlayerPedP_627::Func_627780() {
+void CPlayerPed::Func_627780() {
     char* b = (char*)this;
     void* clump = *(void**)(b + 0x18);
     CAssoc_627* walk = GetAssociation(clump, 0);
@@ -232,7 +224,7 @@ void CPlayerPed::Func_628900() {
 // move anim speed (player data +0x14): twice the 2d distance to target (at least 2), else by the
 // move state (+0x534: 4 -> 1, 6 -> 1.8, 7 -> 2.5, other 0); then 0x627780
 // 0x629410
-void CPlayerPedP_627::Func_629410(CVector* target) {
+void CPlayerPed::Func_629410(CVector* target) {
     CPed* ped = (CPed*)this;
     if (target) {
         CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
@@ -300,7 +292,7 @@ extern char gGroupUsed_c96784[];                       // 0xc96784 (stride 0x2d4
 // (allocator 5) with a gather command when the attack command test (0x4b3c90) allows it
 // behavioural (the original has an EH frame)
 // 0x629740
-void CPlayerPedP_627::Func_629740(bool on) {
+void CPlayerPed::Func_629740(bool on) {
     char* b = (char*)this;
     if (!on) {
         *(unsigned*)(*(char**)(b + 0x480) + 0x34) &= ~0x200u;
@@ -334,7 +326,7 @@ void CPlayerPedP_627::Func_629740(bool on) {
 
 // player data +0x34 flag 0x400 set / cleared; set (without 0x200) makes the player's group inactive
 // 0x6298c0
-void CPlayerPedP_627::Func_6298c0(bool on) {
+void CPlayerPed::Func_6298c0(bool on) {
     CPlayerPed* p = (CPlayerPed*)this;
     if (on) {
         *(unsigned*)(p->m_playerData + 0x34) |= 0x400;
@@ -376,7 +368,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     *(int*)(b + 0x4d4) = 0x36;
     if (data)
         *(unsigned*)(data + 0x34) &= ~2u;
-    ((CPlayerPedP_627*)this)->Func_627780();
+    ((CPlayerPed*)this)->Func_627780();
     (*(char**)(b + 0x59c))[0x25] = 0x32;
     if (*(int*)(b + 0xfc) && !(*(unsigned*)(b + 0x1c) & 1))
         *(unsigned*)(b + 0x1c) |= 1;
@@ -416,12 +408,6 @@ void CPlayerPed::SetInitialState(bool groupMember) {
 
 // ---- for 0x62a550 / 0x62adb0
 class CTask;
-struct CPlayerPedView_62a5 {
-    void Func_626d00();            // 0x626d00
-    void Func_629930(CEntity* e);  // 0x629930
-    void Func_60bf60(int slot, float f); // 0x60bf60
-    void Func_628270(int type);    // 0x628270
-};
 struct CGroupView_62a5 { float Func_616a20(); }; // 0x616a20
 struct CMembers_62a5 { int Func_6121a0(); };     // 0x6121a0 the follower count
 struct CWeaponView_62a5 { bool Func_76dda0(); bool Func_771290(); }; // 0x76dda0, 0x771290
@@ -463,14 +449,14 @@ void CPlayerPed::Func_62a550(void* p) {
             *(unsigned short*)(pd + 0x8a) += (short)(int)(gTimeStep_c0fd4c / 50.0 * 1000.0);
             pd = m_playerData;
             if (*(unsigned short*)(pd + 0x8a) == 1200 && !(*(unsigned*)(pd + 0x34) & 0x100))
-                ((CPlayerPedView_62a5*)this)->Func_626d00();
+                ((CPlayerPed*)this)->Func_626d00();
         } else {
             char* pd = m_playerData;
             unsigned short t = *(unsigned short*)(pd + 0x8a);
             if (t && t < 1200) {
                 if (tgt && tgt->m_type == 3 && (((CPed*)tgt)->m_pedType == 8 || Func_625f00())) {
                     if (!(*(unsigned*)(pd + 0x34) & 0x100))
-                        ((CPlayerPedView_62a5*)this)->Func_629930(tgt);
+                        ((CPlayerPed*)this)->Func_629930(tgt);
                 } else if (!(*(unsigned*)(pd + 0x34) & 0x400) && GroupMembers_62a5(pd)->Func_6121a0()) {
                     gPedGroups_c96780[*(int*)(m_playerData + 0x38)][4] = 1;
                     GroupIntel_62a5(m_playerData)->SetDefaultTaskAllocatorType(5);
@@ -514,13 +500,13 @@ void CPlayerPed::Func_62a550(void* p) {
             char* pd = m_playerData;
             *(unsigned short*)(pd + 0x88) += Func_468270();
             if (*(unsigned short*)(m_playerData + 0x88) >= 1200)
-                ((CPlayerPedView_62a5*)this)->Func_626d00();
+                ((CPlayerPed*)this)->Func_626d00();
         } else {
             char* pd = m_playerData;
             unsigned short t = *(unsigned short*)(pd + 0x88);
             if (t && t < 1200) {
                 if (tgt && tgt->m_type == 3 && ((CPed*)tgt)->m_pedType == 8) {
-                    ((CPlayerPedView_62a5*)this)->Func_629930(tgt);
+                    ((CPlayerPed*)this)->Func_629930(tgt);
                 } else if (!(*(unsigned*)(pd + 0x34) & 0x200) && GroupMembers_62a5(pd)->Func_6121a0()) {
                     gPedGroups_c96780[*(int*)(m_playerData + 0x38)][4] = 0;
                     GroupIntel_62a5(m_playerData)->SetDefaultTaskAllocatorType(5);
@@ -716,10 +702,10 @@ change:
                 return;
         }
     }
-    ((CPlayerPedView_62a5*)this)->Func_60bf60(m_currentWeaponSlot, -1000.0f);
+    ((CPlayerPed*)this)->Func_60bf60(m_currentWeaponSlot, -1000.0f);
     signed char s = m_playerData[0x20];
     if (s != -1)
-        ((CPlayerPedView_62a5*)this)->Func_628270(m_weapons[s].type);
+        ((CPlayerPed*)this)->Func_628270(m_weapons[s].type);
 }
 
 // ---- 0x62c1a0 the player's per-frame control

@@ -64,7 +64,6 @@ int RandomRange(int lo, int hi); // 0x407320
 struct CVector2D_697 { float x, y; void Normalise(); }; // 0x451f20
 struct CUnk_18c_697 { void Func_6218b0(CPed* ped, int a); }; // 0x6218b0 (CPedIntelligence +0x18c)
 struct CTaskV_697 { void Func_6c06f0(float a, float b); };   // 0x6c06f0 (the 0x19f task)
-struct CPlayerPedV_697 { void Func_629410(CVector* target); void Func_627780(); float Func_6272f0(int type); }; // 0x629410, 0x627780, 0x6272f0
 struct CWeaponInfo_697 { char pad_0[0x18]; unsigned flags; };   // +0x18
 CWeaponInfo_697* GetWeaponInfo_697(int type, char skill);      // 0x7771e0
 struct CAnimGroup_697 { char* GetAnimation(int id); };          // 0x4d8190 (0x14 per group)
@@ -580,7 +579,6 @@ void CUnk_6939c0::Func_694980(int a0) { field_34 = a0; }
 char* FindPlayerWanted(int player);                     // 0x560f00 the player's CWanted
 char* FindPlayerVehicle_560da0(int player, bool remote);       // 0x560da0
 struct CWanted_694 { bool Func_57c1b0(CPed* cop); };        // 0x57c1b0
-struct CPlayerPed_694 { void Func_626b60(int a0); };        // 0x626b60
 struct CWanderCopView_694 : CWanderView_694 {
     int Func_694990(CPed* ped);   // 0x694990
     void Func_6949f0(CPed* ped);  // 0x6949f0
@@ -631,7 +629,7 @@ void CWanderCopView_694::Func_6949f0(CPed* ped) {
     float z = vp->z - pp->z;
     float d2 = x * x + y * y + z * z;
     if (d2 < 400.0)
-        ((CPlayerPed_694*)FindPlayerPed(-1))->Func_626b60(1);
+        ((CPlayerPed*)FindPlayerPed(-1))->Func_626b60(1);
 }
 
 // not wanted, in a vehicle with flag 0x428 bit 0: wanted level 1
@@ -645,7 +643,7 @@ void CWanderCopView_694::Func_694af0(CPed* ped) {
         return;
     if (!((*(char**)(FindPlayerPed(-1) + 0x58c))[0x428] & 1))
         return;
-    ((CPlayerPed_694*)FindPlayerPed(-1))->Func_626b60(1);
+    ((CPlayerPed*)FindPlayerPed(-1))->Func_626b60(1);
 }
 
 // a gang ped (or a criminal other than the last one) of the ped scanner doing this task, within
@@ -934,7 +932,7 @@ bool CTaskSimpleGoToPoint::Vfunc7(void* p) {
         } else {
             ped->Func_5faca0(field_8);
             if (ped->IsPlayer()) {
-                CPlayerPedV_697* pl = (CPlayerPedV_697*)ped;
+                CPlayerPed* pl = (CPlayerPed*)ped;
                 if (*(short*)(GetPad(0) + 0x10e)) {
                     pl->Func_629410(0);
                     pl->Func_627780();

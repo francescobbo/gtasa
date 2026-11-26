@@ -155,7 +155,7 @@ void CAutomobile::Func_6ce1a0() {
     }
     float old[4];
     char* lines = *(char**)(data + 0x10);
-    if (ped && ((CPad*)((CPlayerPed*)ped)->Func_6260e0())->Func_550910()) {
+    if (ped && ((CPad*)((CPlayerPed*)ped)->GetPad())->Func_550910()) {
         // the hop button: all wheels raised (or back to normal)
         if (AF6(unsigned short, 0x86c) < 500)
             AF6(unsigned short, 0x86c) = 500;
@@ -198,7 +198,7 @@ void CAutomobile::Func_6ce1a0() {
             p[2] = H[8];
             p[3] = H[9];
         } else if (ped) {
-            CPad* pad = (CPad*)((CPlayerPed*)ped)->Func_6260e0();
+            CPad* pad = (CPad*)((CPlayerPed*)ped)->GetPad();
             if (!pad->Func_550980()) {
                 float x = pad->Func_550610();
                 float y = pad->Func_5505d0();

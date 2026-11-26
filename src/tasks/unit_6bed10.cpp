@@ -619,7 +619,7 @@ bool CTaskSimpleHoldEntity::Vfunc7(void* p) {
     case 0x133: {
         int a = field_24;
         if ((a == 0x51 || a == 0x52 || a == 0x53) && ped->IsPlayer()
-            && ((CPad_6c2*)((CPlayerPed*)ped)->Func_6260e0())->Func_550b30()) {
+            && ((CPad_6c2*)((CPlayerPed*)ped)->GetPad())->Func_550b30()) {
             void* m = CTask::operator new(0x40);
             CTask* t = m ? (CTask*)((CPutDownInit_6c2*)m)->Func_6bfb90() : 0;
             CEventScriptCommand ev(3, t, false);

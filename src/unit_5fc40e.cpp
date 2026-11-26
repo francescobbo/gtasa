@@ -142,7 +142,6 @@ struct CEventGroup_5fd { void* Add(void* e, bool b); }; // 0x4b2b30
 // CEventInWater (EventClasses.h) is abstract there; built and destroyed by hand in a local buffer
 struct CEventInWater_5fd { void Ctor(float f); void Dtor(); char d[0x40]; }; // 0x4b8c80, 0x4b8cd0
 struct CTaskSwim_5fd { char pad[0x54]; float field_54; };
-struct CPlayerPed_5fd { void Func_627620(int a, float f); }; // 0x627620
 
 // in water: buoyancy force, splash on entering, the in-water event or the swim task's timer
 // 0x5fdc70
@@ -219,7 +218,7 @@ void CPed::Func_5fdc70() {
         Func_5fbef0(&off, 5, 0);
         if (gWaterLevel_5fd <= off.z)
             return;
-        ((CPlayerPed_5fd*)this)->Func_627620(1, 1.0f);
+        ((CPlayerPed*)this)->Func_627620(1, 1.0f);
         return;
     }
     bool stop = false;

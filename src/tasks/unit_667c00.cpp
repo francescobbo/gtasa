@@ -206,7 +206,7 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
     if (*(int*)(v + 0x590) == 9 || *(int*)(v + 0x594) == 2 || *(short*)(v + 0x22) == 0x213)
         ped->field_478 |= 0x100000;
     if (ped->IsPlayer() && *(CPed**)((char*)*veh + 0x460) == ped) {
-        char* pad = ((CPlayerPed*)ped)->Func_6260e0();
+        char* pad = (char *)(((CPlayerPed*)ped)->GetPad());
         if (g_9e0ca1_669 && *(int*)((char*)ped + 0x610) && *(int*)((char*)ped + 0x61c) > 0
             && ((CVehView_669*)*veh)->Func_70ff60(ped)) {
             void* m = CTask::operator new(0x44);

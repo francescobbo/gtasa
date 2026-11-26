@@ -42,11 +42,6 @@ struct CPedIntelligenceView_6b3 {
     void* Func_61d390(int a0); // 0x61d390
     void Func_61d5d0(int a0);  // 0x61d5d0
 };
-struct CPlayerPedView_6b5 {
-    float Func_6272f0(int type); // 0x6272f0
-    void Func_627780();          // 0x627780
-    void Func_626880();          // 0x626880
-};
 struct CAnimGroupView_6b5 {
     char* Func_4d8190(int id); // 0x4d8190 the group's anim (its +0x10 is compared)
     char pad[0x14];
@@ -826,7 +821,7 @@ weapon:
                 CAnimGroupView_6b5* g = &g_bc612c[ped->m_animGroup];
                 if (!ped->m_playerData[0x84] && !gSurfaceInfos.Func_577010(((unsigned char*)ped)[0xba])
                     && *(int*)(g->Func_4d8190(1) + 0x10) != *(int*)(g->Func_4d8190(2) + 0x10)) {
-                    if (((CPlayerPedView_6b5*)ped)->Func_6272f0(0) >= g_8a1dcc)
+                    if (((CPlayerPed*)ped)->Func_6272f0(0) >= g_8a1dcc)
                         ped->field_534 = 7;
                 } else if (pad->Func_5511d0()) {
                     ped->field_534 = 6;
@@ -834,7 +829,7 @@ weapon:
             }
         }
     }
-    ((CPlayerPedView_6b5*)ped)->Func_627780();
+    ((CPlayerPed*)ped)->Func_627780();
     Func_4e07c0(ped->m_rwObject, 0xb);
     Func_4e07c0(ped->m_rwObject, 0xc);
     if (pad->Func_551150() && Func_6c0940(ped)) {
@@ -848,7 +843,7 @@ weapon:
         && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->field_fc) {
         unsigned short mode = *(unsigned short*)(g_bfc5c8 + gActiveCam * 0x238);
         if (mode != 7 && mode != 8 && mode != 0x33 && mode != 0x22 && mode != 0x2d && mode != 0x2e) {
-            ((CPlayerPedView_6b5*)ped)->Func_626880();
+            ((CPlayerPed*)ped)->Func_626880();
             CTaskManagerView_6b5* tm = (CTaskManagerView_6b5*)((char*)ped->m_intelligence + 4);
             if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0xd3)
                 tm->Func_6add10(new CTaskComplexJump(0), 3, 0);

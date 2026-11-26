@@ -296,7 +296,6 @@ struct CPlayerInfo_445 {
     CVector* GetPos(CVector* out); // 0x560c80
 };
 struct CTaskMgr_445 { void* Func_6adb90(); };            // 0x6adb90
-struct CPlayerPed_445 { void Func_602710(); };           // 0x602710
 struct CRefEntity_445 { void CleanUpOldReference(void** slot); }; // 0x568cf0
 struct CVehicle_445 { void RemovePassenger(char* ped); }; // 0x70b630
 struct CEntryExit_445 { void Func_441440(CVector* pos); }; // 0x441440
@@ -486,7 +485,7 @@ static void TakeMoney_445(int fine) {
         int m = *money - fine;
         *money = m < 0 ? 0 : m;
     }
-    ((CPlayerPed_445*)gPlayers)->Func_602710();
+    ((CPlayerPed*)gPlayers)->Func_602710();
 }
 
 // 0x445920

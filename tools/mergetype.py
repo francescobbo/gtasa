@@ -77,11 +77,20 @@ def methods(lines, a, b):
         for f, ad, d in zip(fs, ads, decls):
             out[ad] = (f, a, f"{d} // {ad:#x}", "virtual" in d)
         return out
+    cls = layouts.HEAD.match(lines[a].split("//")[0]).group(1)
+    defined = {}  # name -> address of an out-of-line definition `// 0x..` / `R Cls::name(...) {`
+    for j, l in enumerate(lines[:-1]):
+        if (an := re.match(r"\s*//\s*0x([0-9a-f]{6,8})\s*$", l)) and \
+                (d := re.search(r"\b%s::([~\w]+)\s*\(" % re.escape(cls), lines[j + 1])):
+            defined.setdefault(d.group(1), set()).add(int(an.group(1), 16))
     for i in range(a + 1, b + 1):
         code, _, com = lines[i].partition("//")
         m = re.search(r"([~\w]+)\s*\(", code)
         ad = re.match(r"\s*0x([0-9a-f]{6,8})\b", com)
-        if m and ad and ";" in code:
+        if m and ";" in code and not ad and len(defined.get(m.group(1), ())) == 1:
+            addr = next(iter(defined[m.group(1)]))  # declared bare, defined below with its address
+            out[addr] = (m.group(1), i, lines[i].rstrip() + f" // {addr:#x}", "virtual" in code)
+        elif m and ad and ";" in code:
             out[int(ad.group(1), 16)] = (m.group(1), i, lines[i], "virtual" in code)
     return out
 
@@ -161,7 +170,8 @@ def main():
     all_types = {n for n, ps in defs.items() if any("/include/" in p for p in ps)}
     forward = set()
     retype = []  # (addr, local declaration) that replaces TARGET's (--prefer-local)
-    renames, adds, inserts = [], [], []  # (old, new) | (decl line) | (pad name, new field text, offset, width)
+    renames, adds, inserts = [], [], []
+    trenames = []  # (old, new) on TARGET: its placeholder name gives way to the view's real one  # (old, new) | (decl line) | (pad name, new field text, offset, width)
     lm, tm = methods(llines, la, lb), methods(tlines, ta, tb)
     for addr, (name, _, text, _) in sorted(lm.items()):
         if addr in tm:
@@ -236,7 +246,14 @@ def main():
         sz = w
         decl = re.sub(r"\s*\[(\d+)\]", "", t) + f" {n}" + ("".join(f"[{x}]" for x in re.findall(r"\[(\d+)\]", t)))
         inserts.append((pad[0], decl, off, sz))
+    placeholder = re.compile(r"^(Func|Vfunc|field)_?[0-9a-f]*$")
+    for o, n in list(renames):
+        if placeholder.match(n) and not placeholder.match(o) and n in {v[0] for v in tm.values()}:
+            renames.remove((o, n))
+            trenames.append((n, o))
     print(f"{local} ({os.path.relpath(lf, ROOT)}, {lsize:#x}) -> {target} ({os.path.relpath(tf, ROOT)}, {tsize:#x})")
+    for o, n in trenames:
+        print(f"  rename {target}::{o} -> {n} (the view's name; {target}'s was a placeholder)")
     for o, n in renames:
         print(f"  rename {local}::{o} -> {n}")
     for d in adds:
@@ -250,9 +267,11 @@ def main():
 
     before = {p: open(p, encoding="latin-1").read() for p in files(["src", "include"], (".cpp", ".h"))}
     try:
-        if renames:
+        if renames or trenames:
             cd = Clangd()
             cd.wait_index(lf)
+            for o, n in trenames:
+                rename_member(cd, target, o, n)
             for o, n in renames:
                 rename_member(cd, local, o, n)
         # header: new methods after the last method line, fields in place of the padding they fill

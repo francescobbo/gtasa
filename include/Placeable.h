@@ -592,7 +592,7 @@ public:
     virtual void Vfunc23(); // 0x626010
     void SetInitialState(bool groupMember); // 0x629e50
     void Func_626cd0();                     // 0x626cd0
-    char* Func_6260e0();                    // 0x6260e0 the player's pad
+    CPad* GetPad(); // 0x6260e0 the player's pad
     bool Func_6261a0();
     void Func_628900();
     void Func_626880();                     // 0x626880
@@ -601,6 +601,20 @@ public:
     void Func_62a550(void* pad);            // 0x62a550 the group recruit / disband buttons
     void Func_62adb0(void* pad);            // 0x62adb0 weapon switching
     void Func_628270(int type);             // 0x628270 the change to a new weapon type
+    void Func_627620(int a, float f); // 0x627620  (from unit_6cfae0.cpp)
+    float Func_627570(int a);                // 0x627570  (from unit_627771.cpp)
+    void Func_627780(); // 0x627780  (from unit_627771.cpp)
+    void Func_629410(CVector* target); // 0x629410  (from unit_627771.cpp)
+    void Func_629740(bool on); // 0x629740  (from unit_627771.cpp)
+    void Func_6298c0(bool on); // 0x6298c0  (from unit_627771.cpp)
+    float Func_6272f0(int type); // 0x6272f0  (from unit_6939c0.cpp)
+    void Func_60bf60(int slot, float f); // 0x60bf60  (from unit_627771.cpp)
+    void Func_626d00();            // 0x626d00  (from unit_627771.cpp)
+    void Func_629930(CEntity* e);  // 0x629930  (from unit_627771.cpp)
+    int GetWantedLevel(); // 0x41cd20  (from unit_47a1b1.cpp)
+    void Func_602710(); // 0x602710  (from unit_443e60.cpp)
+    void Func_6271c0(); // 0x6271c0  (from unit_5c04d8.cpp)
+    bool Func_626110(); // 0x626110  (from unit_47a1b1.cpp)
 };
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c
