@@ -41,9 +41,6 @@ extern float g_8ae620; // 0x8ae620
 extern float g_8a4850; // 0x8a4850
 extern float g_8a1ff0; // 0x8a1ff0
 void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callback
-struct CPlayerPedView_6a9 {
-    CPad* Func_6260e0(); // 0x6260e0 the player's pad
-};
 class CUnk_40418d;
 extern CUnk_40418d g_ca6c40; // 0xca6c40
 extern CUnk_40418d g_ca6c70; // 0xca6c70
@@ -168,7 +165,7 @@ void* CTaskComplexStuckInAir::Vfunc10(void* p) {
             break;
         }
         if (ped->m_playerData) {
-            CPad* pad = ((CPlayerPedView_6a9*)ped)->Func_6260e0();
+            CPad* pad = ((CPed*)ped)->GetPad();
             float x = (float)((CPad*)pad)->Func_550650();
             float y = (float)((CPad*)pad)->Func_550700();
             if (fabsf(x) > 0.0f || fabsf(y) > 0.0f) {
@@ -363,7 +360,7 @@ void* CTaskComplexInAirAndLand::Vfunc8(void* p) {
         if (!ped->IsPlayer()) {
             t = new CTaskSimpleLand(0x7a);
         } else {
-            CPad* pad = (CPad*)((CPlayerPedView_6a9*)ped)->Func_6260e0();
+            CPad* pad = (CPad*)((CPed*)ped)->GetPad();
             CUnk_4d8050* anim = ((CTaskSimpleInAir*)field_8)->field_1c;
             if (anim && anim->field_2c == 9)
                 t = new CTaskSimpleLand(10);
@@ -450,7 +447,7 @@ bool CTaskSimpleLand::Vfunc7(void* p) {
         }
         ped->field_46c |= 0x400;
         if (ped->IsPlayer()) {
-            CPad* pad = ((CPlayerPedView_6a9*)ped)->Func_6260e0();
+            CPad* pad = ((CPed*)ped)->GetPad();
             if (ped->field_534 == 7 && pad->Func_5511d0())
                 field_8->field_24 = g_8a1f38;
             if (field_c != 10)

@@ -170,6 +170,11 @@ def main():
             if sig(text) != sig(ttext) and "--prefer-local" in sys.argv:
                 print(f"  {name} ({addr:#x}): {target} takes `{text.split('//')[0].strip()}` "
                       f"over `{ttext.split('//')[0].strip()}` (check with rename.py --verify)")
+                miss = visible(text.split("//")[0], shared) - {name}
+                ptr = {t for t in miss if re.search(r"\b%s\s*[*&]" % t, text.split("//")[0]) and t in all_types}
+                forward |= ptr
+                if miss - ptr:
+                    blocks.append(f"{name} ({addr:#x}): {', '.join(sorted(miss - ptr))} not visible in {target}'s header")
                 retype.append((addr, text.split("//")[0].strip().rstrip(";")))
                 if tname != name:
                     renames.append((name, tname))
@@ -297,7 +302,7 @@ def main():
             at = incs[0].end() if incs else 0  # the first: big units include more further down
             text = text[:at] + ("\n" if at else "") + f'#include "{inc}"' + ("" if at else "\n") + text[at:]
         open(lf, "w", encoding="latin-1", newline="").write(text)
-        bad = clangdb.failing(clangdb.write_db())
+        bad = cast_fixups(clangdb.write_db())
         if bad:
             raise RuntimeError("\n".join(f"{os.path.relpath(f, ROOT)}: {e[:200]}" for f, es in bad[:5] for e in es[:3]))
     except Exception as e:
@@ -306,6 +311,33 @@ def main():
                 open(p, "w", encoding="latin-1", newline="").write(s)
         sys.exit(f"undone: {e}")
     print("done; all units parse")
+
+
+CAST = re.compile(r"^(/[^:]+):\d+:\d+:\{(\d+):(\d+)-(\d+):(\d+)\}.*?: error: cannot initialize a (?:variable|parameter)"
+                  r" of type '([^']*\*)' with an [lr]value of type '([^']*\*)'")
+
+
+def cast_fixups(db, rounds=6):
+    """Where a typed pointer now meets code holding another pointer type (`char* pad = ped->GetPad()`),
+    cast it: `(char *)(ped->GetPad())`. Pointer casts emit nothing; the parentheses keep precedence.
+    Returns what still fails."""
+    for _ in range(rounds):
+        bad = clangdb.failing(db, ranges=True)
+        fixes = {}
+        for _, lines in bad:
+            for l in lines:
+                if (m := CAST.match(l)) and m.group(2) == m.group(4):
+                    fixes.setdefault(m.group(1), set()).add((int(m.group(2)), int(m.group(3)), int(m.group(5)), m.group(6)))
+        if not fixes:
+            return bad
+        for p, fs in fixes.items():
+            lines = open(p, encoding="latin-1").read().split("\n")
+            for ln, c0, c1, t in sorted(fs, key=lambda f: (f[0], -f[1])):  # right to left within a line
+                l = lines[ln - 1]  # clang columns: 1-based bytes, the range end one past the expression
+                end = c1 - 1
+                lines[ln - 1] = l[:c0 - 1] + f"({t})(" + l[c0 - 1:end] + ")" + l[end:]
+            open(p, "w", encoding="latin-1", newline="").write("\n".join(lines))
+    return clangdb.failing(db)
 
 
 def _group(inserts):

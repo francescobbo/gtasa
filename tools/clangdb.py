@@ -65,15 +65,16 @@ def write_db():
     return db
 
 
-def parse(e):
-    """(file, returncode, `path:line:col: error:` lines, headers' included)"""
-    r = subprocess.run(e["arguments"][:-2] + ["-fsyntax-only", e["file"]], capture_output=True, text=True)
+def parse(e, ranges=False):
+    """(file, returncode, `path:line:col: error:` lines, headers' included); ranges: `path:l:c:{l:c-l:c}: error:`"""
+    extra = ["-fdiagnostics-print-source-range-info"] if ranges else []
+    r = subprocess.run(e["arguments"][:-2] + ["-fsyntax-only", *extra, e["file"]], capture_output=True, text=True)
     return e["file"], r.returncode, [l for l in r.stderr.splitlines() if "error:" in l]
 
 
-def failing(db):
+def failing(db, ranges=False):
     """[(file, error lines)] of the units that don't parse"""
-    return [(f, errs) for f, rc, errs in ThreadPoolExecutor(os.cpu_count()).map(parse, db) if rc]
+    return [(f, errs) for f, rc, errs in ThreadPoolExecutor(os.cpu_count()).map(lambda e: parse(e, ranges), db) if rc]
 
 
 def check(db):

@@ -920,7 +920,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         }
         if (*(unsigned*)((char*)object + 0x140) & 0x2000000)
             touch = false;
-        char* pad = ((CPed*)ped)->GetPad();
+        char* pad = (char *)(((CPed*)ped)->GetPad());
         if (pad && *(short*)(((CPed*)ped)->GetPad() + 0x10e) && ((CEntity*)object)->m_modelIndex == 0x172)
             goto done;
         if (!touch)
