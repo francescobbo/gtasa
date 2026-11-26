@@ -195,7 +195,6 @@ extern CColPoint_6db gWheelColPoints_6db[4]; // 0xca8088 the suspension lines' c
 extern float g_ca82a4;                // 0xca82a4
 struct CSimpleTransform_6db { void UpdateMatrix(void* m); }; // 0x5600f0
 int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* lineCps, float* ratios, bool c); // 0x417140
-struct CPad3_6d1 { bool Func_550910(); }; // 0x550910
 extern unsigned short g_94a3f4;       // 0x94a3f4 tow arm: fully up
 extern unsigned short g_94a3f8;       // 0x94a3f8 tow arm: lowest while towing
 void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
@@ -553,7 +552,7 @@ void CAutomobile::Func_6d17f0() {
     CPed* d = AF(CPed*, 0x460);
     if (!d || !d->IsPlayer() || !((CPlayerPed*)AF(CPed*, 0x460))->GetPad())
         return;
-    if (!((CPad3_6d1*)((CPlayerPed*)AF(CPed*, 0x460))->GetPad())->Func_550910())
+    if (!((CPad*)((CPlayerPed*)AF(CPed*, 0x460))->GetPad())->Func_550910())
         return;
     // sic: the same wheel four times
     if (!(AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f))

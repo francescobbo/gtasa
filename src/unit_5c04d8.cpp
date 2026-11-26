@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Pad.h"
 #include "Camera.h"
 #include <math.h>
 #include <stdio.h>
@@ -534,7 +535,6 @@ extern CAudio2_5ca gAudio_93c998_5ca;           // 0x93c998
 void Func_4eed50();                         // 0x4eed50
 extern char g_c100b5;                           // 0xc100b5
 void Func_54c670(int a0);                   // 0x54c670
-struct CPad_5ca { void Clear(bool a, bool b); }; // 0x5524d0
 extern char g_c51075;                       // 0xc51075 (cutscene loaded from the script)
 void Func_40e580();                         // 0x40e580
 void Func_40a5b0();                         // 0x40a5b0
@@ -615,7 +615,7 @@ void Func_5cac20() {
     g_c100b5 = 0;
     if (gCutCamLoaded)
         Func_54c670(gCamera_bfc448_5ca2.Func_517530() == 2);
-    ((CPad_5ca*)GetPad(0))->Clear(false, false);
+    ((CPad*)GetPad(0))->Clear(false, false);
     if (g_c51075) {
         Func_40e580();
         Func_40a5b0();
