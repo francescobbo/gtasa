@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "GroupMembers.h"
 #include "FxQuality.h"
 #include "AudioEngine.h"
 #include "Text.h"
@@ -4223,7 +4224,6 @@ extern char  g_bfe9b0[]; // 0xbfe9b0
 extern char  gPlus_ca7c48_597[];   // 0xca7c48
 void  Func_736da0(float a);        // 0x736da0
 float GetStatValue(unsigned short stat); // 0x56f540
-struct CGroupMembers_597 { int Func_6121a0(); }; // 0x6121a0 the follower count
 extern char gPedGroups_c96788[][0x2d4];  // 0xc96788 (group + 8)
 void DrawBarChart_597(float x, float y, unsigned short width, unsigned char height, float progress, signed char shadow,
                       char showPercent, char border, CRGBA_72f340 color, CRGBA_72f340 bg); // 0x758200
@@ -4366,7 +4366,7 @@ void Func_597b40() {
             v = GetStatValue(gHelpStat_c35598);
         else {
             int g = *(int*)(*(char**)(FindPlayerPed(-1) + 0x480) + 0x38);
-            v = (float)((CGroupMembers_597*)gPedGroups_c96788[g])->Func_6121a0();
+            v = (float)((CGroupMembers*)gPedGroups_c96788[g])->Func_6121a0();
         }
         float maxv = (float)gHelpStatMax_c35594;
         float r = (float)(g_c35590 / maxv * 100.0);
