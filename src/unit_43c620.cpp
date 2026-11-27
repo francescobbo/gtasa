@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "PedIntel.h"
 #include "EventGroup.h"
 #include "Pad.h"
 #include <math.h>
@@ -172,7 +173,6 @@ void EndConversation_43d110() {
         gIkMgr.Func_636020((CPed_43d*)g_9e0cd0_43d, 0xfa);
 }
 
-struct CPedIntel_43d { int Func_61d2d0(); int Func_61d280(int type); }; // 0x61d2d0, 0x61d280
 // the ped is free to talk: on foot, no 0x61d2d0 / task 0x4b4 / event 0x13, not of ped type 5..7 (and,
 // with checkWanted, the player not wanted); ped +0x484 == 2 skips the task / event checks
 // 0x43d1a0
@@ -180,7 +180,7 @@ bool CPed_43d::CanTalkToPlayer(char checkWanted) {
     char* p = (char*)this;
     if (*(unsigned*)(p + 0x46c) & 0x100)
         return false;
-    if (((CPedIntel_43d*)*(char**)(p + 0x47c))->Func_61d2d0())
+    if (((CPedIntel*)*(char**)(p + 0x47c))->Func_61d2d0())
         return false;
     if (checkWanted) {
         char** d = *(char***)((char*)FindPlayerPed(-1) + 0x480);
@@ -192,7 +192,7 @@ bool CPed_43d::CanTalkToPlayer(char checkWanted) {
         return false;
     if (p[0x484] == 2)
         return true;
-    if (((CPedIntel_43d*)*(char**)(p + 0x47c))->Func_61d280(0x4b4))
+    if (((CPedIntel*)*(char**)(p + 0x47c))->Func_61d280(0x4b4))
         return false;
     if (((CEventGroup*)(*(char**)(p + 0x47c) + 0x68))->GetEventOfType(0x13))
         return false;
