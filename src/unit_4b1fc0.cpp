@@ -9,8 +9,8 @@ int GetAnimHierarchyFromSkinClump(int); // 0x761890
 int RpHAnimIDGetIndex(int, int); // 0x7f99a0
 int RpHAnimHierarchyGetMatrixArray(int); // 0x7f9920
 int Func_778660(int, int); // 0x778660
-class CUnk_4b02b2;
-extern CUnk_4b02b2 g_b126fc; // 0xb126fc
+class CFxManager;
+extern CFxManager g_b126fc; // 0xb126fc
 int RwMatrixUpdate_8260c0(int*); // 0x8260c0
 struct CThing {
     char pad[0x62];
@@ -45,10 +45,6 @@ public:
     int field_70; // +0x70
 };
 
-class CUnk_4b02b2 { // placeholder: class unknown
-public:
-    int Func_4b12e0(int, int); // 0x4b12e0
-};
 
 class CUnk_4b155f_2 { // placeholder: class unknown (row 0x4b155f)
 public:
