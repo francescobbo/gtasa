@@ -1324,8 +1324,7 @@ extern unsigned char gDecisionMakerUsed_f[20];   // 0xc97e64: slot used
 int  Func_446950();                            // 0x446950
 struct CPedIntel2_f { void* Func_61d4b0(); };    // 0x61d4b0
 extern char gPlayers_f[2][0x190];                // 0xc100d0
-struct CPedPool_f2 { char* AtHandle(int h); };   // 0x4049e0
-extern CPedPool_f2* gPedPool_f2;                 // 0xc018a8
+extern CPedPool* gPedPool_f2;                 // 0xc018a8
 // commands 2500-2599; written lazily: a command not written yet stops at its original case label
 // 0x47fef0
 char CRunningScript::ProcessCommands2500To2599(int command) {
