@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "EventGroup.h"
 #include "Task.h"
 #include "Camera.h"
 #include "Weapon.h"
@@ -2383,7 +2384,6 @@ struct CEventScriptCommand_b3 { // on the stack
     ~CEventScriptCommand_b3();                        // 0x4b8320
     char pad_0[0x18];
 };
-struct CEventGroup_b3 { void* Add(void* e, bool b); }; // 0x4b2b30
 int Func_57d1a0(CPed* ped); // 0x57d1a0 the player index
 // commands 500-599; written lazily: a command not written yet stops at its original case label
 // 0x483770
@@ -2455,7 +2455,7 @@ char CRunningScript::ProcessCommands500To599(int command) {
             void* m = TaskNew_b3(0x28);
             void* t = m ? ((CTaskDie_b3*)m)->Ctor(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0) : 0;
             CEventScriptCommand_b3 ev(3, t, false);
-            ((CEventGroup_b3*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, false);
+            ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add((CEvent *)(&ev), false);
             return 0;
         }
         if (((CPed*)ped)->IsPlayer()) {
