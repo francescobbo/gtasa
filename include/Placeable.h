@@ -766,6 +766,8 @@ public:
     void SetOrientation(float x, float y, float z); // 0x43bee0  (from unit_6f3e47.cpp)
     float Func_546c30();                         // 0x546c30  (from unit_6f3e47.cpp)
     void Func_70ab00(unsigned char a);           // 0x70ab00  (from unit_6f3e47.cpp)
+    bool Func_70b260(CEntity* by, int weapon, char* out); // 0x70b260  (from unit_6cfae0.cpp)
+    void Func_70f7b0(CPed* p);        // 0x70f7b0  (from unit_6cfae0.cpp)
 };
 
 class CAutomobile : public CVehicle { // vtable 0x8bc49c

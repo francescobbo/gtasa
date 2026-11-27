@@ -282,11 +282,6 @@ struct CEvVehDamage_6d5 {             // CEventVehicleDamage(Collision) as raw s
 struct CEventGroup_6d5 { void* Add(void* e, bool unused); }; // 0x4b2b30
 struct CSpeech_6d5 { void Func_61e970(int a, void* veh); }; // 0x61e970
 extern CSpeech_6d5 g_c97e88;          // 0xc97e88
-struct CVehOther_6d5 {
-    bool Func_70b260(CEntity* by, int weapon, char* out); // 0x70b260
-    CPed* Func_70cbb0();              // 0x70cbb0 a ped of this vehicle (driver or passenger) or null
-    void Func_70f7b0(CPed* p);        // 0x70f7b0
-};
 
 
 struct CDamageMgr2_6cf { int Func_6f5530(int door); }; // 0x6f5530 (read as an int here)
@@ -1475,7 +1470,7 @@ void CAutomobile::Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5) {
         }
     } else {
         char out = 0;
-        if (!((CVehOther_6d5*)this)->Func_70b260(by, weapon, &out))
+        if (!((CVehicle*)this)->Func_70b260(by, weapon, &out))
             return;
     }
     if (by && (by->m_typeStatus & 7) == 1) {
@@ -1643,7 +1638,7 @@ notBuilding:
                 *(void***)&ev = gCEventVehicleDamageCollisionVtbl_6d5;
                 char* intel = *(char**)(*(char**)((char*)a + 0x460) + 0x47c);
                 ((CEventGroup_6d5*)(intel + 0x68))->Add(&ev, 0);
-                ((CVehOther_6d5*)this)->Func_70f7b0(*(CPed**)((char*)a + 0x460));
+                ((CVehicle*)this)->Func_70f7b0(*(CPed**)((char*)a + 0x460));
                 *(void***)&ev = gCEventVehicleDamageCollisionVtbl_6d5;
                 ev.Dtor_4b92b0();
             }
@@ -1655,7 +1650,7 @@ notBuilding:
                     AF(CPed*, 0x460)->Say(s == 0 ? 0x43 : s == 1 ? 0x42 : 0x44, 0, 0.66f, 0, 0, 0);
                 }
                 if (FindPlayerVehicle_560da0(-1, 0) == this && o) {
-                    CPed* p = ((CVehOther_6d5*)this)->Func_70cbb0();
+                    CPed* p = ((CVehicle*)this)->Func_70cbb0();
                     if (p)
                         p->Say((o->m_typeStatus & 7) == 3 ? 0x24 : 0x1d, 0, 1.0f, 0, 0, 0);
                 }
@@ -1705,7 +1700,7 @@ notBuilding:
             AF(CEntity*, 0x928) = o;
             if (o)
                 o->RegisterReference((void**)((char*)this + 0x928));
-            CPed* p = ((CVehOther_6d5*)this)->Func_70cbb0();
+            CPed* p = ((CVehicle*)this)->Func_70cbb0();
             if (p)
                 p->Say(0x21, 0x5dc, 1.0f, 0, 0, 0);
         }
