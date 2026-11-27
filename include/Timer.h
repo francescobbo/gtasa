@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CTimer {
 public:
+    bool IsOutOfTime(); // 0x422000  (from unit_639d60.cpp)
 };
