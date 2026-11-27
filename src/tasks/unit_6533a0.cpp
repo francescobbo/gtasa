@@ -93,11 +93,10 @@ bool CTaskComplexSitDownThenIdleThenStandUp::Vfunc6(void* ped, int prio, void* e
 }
 
 // a stand-still of 100 ms (blend 8) first
-struct CTaskStandStillRaw_653 { void* Func_651550(int time, bool a, bool b, float r); }; // 0x651550
 // 0x653770
 void* CTaskComplexSitDownThenIdleThenStandUp::Vfunc9(void* ped) {
     void* m = CTask::operator new(0x20);
-    return m ? ((CTaskStandStillRaw_653*)m)->Func_651550(100, 0, 0, 8.0f) : 0;
+    return m ? ((CTask*)m)->Func_651550(100, 0, 0, 8.0f) : 0;
 }
 
 // with the seat anims wanted (+0x10): the "attractors" anim block referenced once loaded, else
