@@ -2435,7 +2435,6 @@ struct CCam_530 {
     void Func_516290(); // 0x516290
     char b[0x238];
 };
-struct CPlaceable_530 { CVector* Func_41dbf0(CVector* out); }; // 0x41dbf0 (a direction of the matrix)
 struct CClass_ca21e0_530 {
     void Func_636750(int a1, char* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8,
                      int a9, int a10, char force); // 0x636750 look at
@@ -2800,7 +2799,7 @@ void CCam_530::Func_530790(CVector* target, float a2, float a3, float a4, bool a
         CMatrix* pm = *(CMatrix**)(pl + 0x14);
         CVector up = pm->up;
         CVector dir;
-        ((CPlaceable_530*)&gCamera_530)->Func_41dbf0(&dir);
+        ((CPlaceable*)&gCamera_530)->GetForward(&dir);
         float dot = dir.y * up.y + dir.x * up.x + dir.z * up.z;
         if (dot > 0.3f) {
             CVector* p = pm ? &pm->pos : (CVector*)(pl + 4);

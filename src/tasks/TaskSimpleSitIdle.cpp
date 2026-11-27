@@ -98,7 +98,6 @@ void* CTaskSimpleSitIdleRaw_653::DeletingDtor_65a750(unsigned flags) {
 // (intelligence +0x124) when in front and 25% luck, else a spot 1..5 ahead and up to 4 aside; done
 // when the timer runs out (the look-at ended)
 int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
-struct CPlaceableFwd_65a { CVector* Func_41dbf0(CVector* out); }; // 0x41dbf0 the forward vector
 struct CPedScan_65a { int Func_61c160(); };                        // 0x61c160 the closest ped
 struct CTaskSimpleSitIdleStart_65a { void Func_653310(void* ped); }; // 0x653310
 // 0x65a780
@@ -122,7 +121,7 @@ bool CTaskSimpleSitIdleRaw_653::Vfunc7_65a780(void* p) {
                 d.y = op->y - pp->y;
                 d.z = op->z - pp->z;
                 CVector fo;
-                CVector* f = ((CPlaceableFwd_65a*)ped)->Func_41dbf0(&fo);
+                CVector* f = ((CPlaceable*)ped)->GetForward(&fo);
                 float dot = f->y * d.y + f->x * d.x + f->z * d.z;
                 if (dot > 0.2 && RandomRange(0, 100) < 0x19) {
                     gIkMgr.Func_636750((int)"TaskSitIdle", ped, (int)other, (int)time, 5, 0, 0, 0.25f, 0x2ee, 3, 0);
@@ -134,7 +133,7 @@ bool CTaskSimpleSitIdleRaw_653::Vfunc7_65a780(void* p) {
                 CVector at = *pp;
                 float s = (float)(rand() / 32767.0 * 4.0 + 1.0);
                 CVector fo;
-                CVector* f = ((CPlaceableFwd_65a*)ped)->Func_41dbf0(&fo);
+                CVector* f = ((CPlaceable*)ped)->GetForward(&fo);
                 at.x = f->x * s + at.x;
                 at.y = at.y + f->y * s;
                 at.z = at.z + s * f->z;

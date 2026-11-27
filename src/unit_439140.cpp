@@ -24,7 +24,6 @@ struct CPathLoadCheck_451 {
 extern CPathLoadCheck_451 gPaths; // 0x9e6a90
 void Func_434e70_4367(char* v); // 0x434e70
 float Func_429a70_41e(char* v); // 0x429a70
-struct CPlaceableFwd_43a { CVector* GetForward(CVector* out); }; // 0x41dbf0
 extern char g_9f50c0[16]; // 0x9f50c0
 extern unsigned gTimeMs; // 0xc0fd74
 extern float gTimeStep; // 0xc0fd50
@@ -216,7 +215,7 @@ void DriveBikeAI(CVehicle* vehicle) {
             steer = *(float*)(v + 0x494);
             gas = 1.0f;
             CVector forward;
-            ((CPlaceableFwd_43a*)vehicle)->GetForward(&forward);
+            ((CPlaceable*)vehicle)->GetForward(&forward);
             float impulse = (float)(gTimeStep * (double)0.012f);
             vehicle->m_moveSpeed[0] += impulse * forward.x;
             vehicle->m_moveSpeed[1] += impulse * forward.y;

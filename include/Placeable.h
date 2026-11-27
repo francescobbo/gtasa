@@ -59,6 +59,8 @@ public:
     bool IsWithinArea_5601c0(float x1, float y1, float x2, float y2); // 0x5601c0 position inside the 2d box (corners in any order)
     bool IsWithinArea_560290(float x1, float y1, float z1, float x2, float y2, float z2); // 0x560290 the same in 3d
     void SetMatrix_560620(CMatrix* m); // 0x560620 the placement when m is upright (at.z 1) and there's no matrix yet, else the matrix
+    CVector* GetForward(CVector* out); // 0x41dbf0  (from unit_439140.cpp)
+    void UpdateRwMatrix(float* rw);   // 0x560070  (from unit_4986a0.cpp)
     CSimpleTransform m_placement; // +0x4
     CMatrixLink* m_matrix;        // +0x14 (0 until allocated)
 };

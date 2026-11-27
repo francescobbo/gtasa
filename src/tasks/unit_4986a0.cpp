@@ -137,9 +137,6 @@ struct CVec_499 {
     float x, y, z;
     void Normalise(); // 0x5b3380
 };
-struct CPlaceable_499 {
-    void UpdateRwMatrix(float* rw);   // 0x560070
-};
 static CVec_499* EntityPos_499(char* e) {
     return *(char**)(e + 0x14) ? (CVec_499*)(*(char**)(e + 0x14) + 0x30) : (CVec_499*)(e + 4);
 }
@@ -156,7 +153,7 @@ static void Face_499(char* e, float pitch, float heading, CVec_499 p) {
         if (*(char**)(e + 0x14))
             (*(CMatrix**)(e + 0x14))->UpdateRwMatrix(rw);
         else
-            ((CPlaceable_499*)(e + 4))->UpdateRwMatrix(rw);
+            ((CPlaceable*)(e + 4))->UpdateRwMatrix(rw);
     }
     ((CEntity*)e)->UpdateRwFrame();
 }

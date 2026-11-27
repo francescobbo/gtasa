@@ -57,7 +57,6 @@ bool CTaskSimpleCarAlign::Vfunc8(void* p) {
     return true;
 }
 
-struct CPlaceableFwd_66a { CVector* GetForward(CVector* out); }; // 0x41dbf0
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 float LimitAngle(float a); // 0x54ca40
 // automobiles only: a ped facing slightly (0 < dot < 0.1) along the door's outward side (right, negated
@@ -78,17 +77,17 @@ void CTaskSimpleCarAlign::TurnPed_66ac30(CPed* ped) {
         r.z = (float)(r.z * -1.0);
     }
     CVector f;
-    CVector* fw = ((CPlaceableFwd_66a*)ped)->GetForward(&f);
+    CVector* fw = ((CPlaceable*)ped)->GetForward(&f);
     float d = fw->y * r.y + fw->x * r.x + fw->z * r.z;
     if (!(d > 0.0f) || !(d < 0.1))
         return;
-    fw = ((CPlaceableFwd_66a*)ped)->GetForward(&f);
+    fw = ((CPlaceable*)ped)->GetForward(&f);
     d = fw->y * r.y + fw->x * r.x + fw->z * r.z;
     CVector v;
     v.x = d * r.x;
     v.y = d * r.y;
     CVector g;
-    fw = ((CPlaceableFwd_66a*)ped)->GetForward(&g);
+    fw = ((CPlaceable*)ped)->GetForward(&g);
     float nx = fw->x - v.x, ny = fw->y - v.y;
     float a = LimitAngle(GetRadianAngleBetweenPoints_54cae0(nx - v.x, ny - v.y, 0.0f, 0.0f));
     *(float*)((char*)ped + 0x55c) = a;
