@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "EventGroup.h"
 #include "Camera.h"
 #include "Pad.h"
 #include <windows.h>
@@ -566,7 +567,6 @@ void UpdateDrivingStat_562(CVehicle* vehicle); // 0x5737b0
 void UpdateFlyingStat_562(CVehicle* vehicle); // 0x573960
 void UpdateBikeStat_562(CVehicle* vehicle); // 0x573b00
 bool Func_41cb00(int model); // 0x41cb00 (always false)
-struct CEventGroup_562 { CEvent* Add(CEvent* e, bool flag); }; // 0x4b2b30
 struct CJetPack_562 { void Func_6a6f00(CPed* ped); }; // 0x6a6f00 CTaskSimpleJetPack: drops the jet pack
 extern int g_c10260; // 0xc10260 the second player's ped
 extern char g_9e2366_562; // 0x9e2366
@@ -635,7 +635,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
         CTask* t = new CTaskComplexGoPickUpEntity(pickUp, 0x51);
         CEventScriptCommand ev(3, t, false);
         CPed* cur = *(CPed**)gPlayers[(unsigned char)gPlayerIndex];
-        ((CEventGroup_562*)((char*)cur->m_intelligence + 0x68))->Add(&ev, 0);
+        ((CEventGroup*)((char*)cur->m_intelligence + 0x68))->Add(&ev, 0);
         return;
     }
 
