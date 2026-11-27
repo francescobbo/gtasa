@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "FrontEndAudio.h"
 #include "VecMag.h"
 #include "TaskManager.h"
 #include "Text.h"
@@ -769,8 +770,7 @@ void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrie
 void Func_6ccd40_4a2(const char* text, int time, unsigned short style); // 0x6ccd40
 void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6); // 0x6cc080
 extern CText gText;                              // 0x949960
-struct CFrontEndAudio_4a2 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
-extern CFrontEndAudio_4a2 gAudio;            // 0x93c998
+extern CFrontEndAudio gAudio;            // 0x93c998
 extern CCamera gCamera;                         // 0xbfc448
 struct CEntPos_4a2 { CVector* GetPosition(); }; // 0x404b30
 
