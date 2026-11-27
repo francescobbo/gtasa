@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "MenuMgr.h"
 #include "CarPathLink.h"
 #include "QuadTreeNode.h"
 #include "Intel.h"
@@ -290,8 +291,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
 }
 
 extern CCamera gCamera;                // 0xbfc448
-struct CMenuMgr_41b8 { void ShowMessage(const char* key, int a, int b); }; // 0x58cfd0
-extern CMenuMgr_41b8 gMenu;                 // 0xc33938
+extern CMenuMgr gMenu;                 // 0xc33938
 void SuspendCounter();                      // 0x57a7e0
 void ResumeCounter();                       // 0x57a810
 void LoadAllRequestedModels_41b8(bool onlyPriority); // 0x40fc00 (alias)
