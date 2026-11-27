@@ -2572,5 +2572,5 @@ bool IsPedPointerValid(CPed* ped) {
         if (vehicle)
             return IsEntityPointerValid(vehicle);
     }
-    return ped->field_b0 || (char*)ped == FindPlayerPed_604(-1);
+    return ped->field_b0.first || (char*)ped == FindPlayerPed_604(-1);
 }

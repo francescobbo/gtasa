@@ -43,6 +43,7 @@ public:
     void ScaleRotation_45db80(float s);        // 0x45db80 right, up, at scaled by s (unit_458e20.cpp)
     void Func_5b1920();                        // 0x5b1920 (two sqrt: re-orthonormalises the rows)
     CMatrix* Func_5b1e10(CMatrix* m);          // 0x5b1e10 copies m (assignment), then 0x5b11d0; returns this
+    void Func_552eb0(CVector* v);              // 0x552eb0 0x5b16b0 with v's x, y, z (unit_5483f0.cpp)
     void Func_5b1230(CMatrix* m);              // 0x5b1230 copies the first 0x40 bytes
     CMatrix* Func_5b2440(CMatrix* m);           // 0x5b2440 the copy ctor (attached 0), called as a member on a local
     CVector right;     // +0x0
@@ -62,6 +63,15 @@ typedef char CMatrix_size_check[sizeof(CMatrix) == 0x48 ? 1 : -1];
 CVector* Func_5b3260(CVector* out, CMatrix* m, CVector* v); // 0x5b3260 rotation only
 CVector* Func_5b32c0(CVector* out, CVector* v, CMatrix* m); // 0x5b32c0 transposed rotation
 CVector* Func_5b3320(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation plus translation
+// the same functions as the original declared them, returning by value (callers' result
+// temporaries then share stack slots as in the original), and the inline wrappers the original
+// called them through (they give its argument register order)
+CVector MulRotation_5b3260(const CMatrix& m, const CVector& v); // 0x5b3260 Func_5b3260 by value
+CVector MulPoint_5b3320(const CMatrix& m, const CVector& v);    // 0x5b3320 Func_5b3320 by value
+inline CVector RotateVector(const CMatrix& m, const CVector& v) { return MulRotation_5b3260(m, v); }
+inline CVector* RotateVectorTo(CVector* out, const CMatrix& m, const CVector& v) { return Func_5b3260(out, (CMatrix*)&m, (CVector*)&v); }
+inline CVector operator*(const CMatrix& m, const CVector& v) { return MulPoint_5b3320(m, v); }
 CMatrix* Func_5b1b70(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of the rigid transform m
+inline void Invert(const CMatrix& m, CMatrix& out) { Func_5b1b70((CMatrix*)&m, &out); }
 CMatrix* Func_5b2530(CMatrix* out, CMatrix* m);
 CMatrix* Func_5b2590(CMatrix* out, CMatrix* a, CMatrix* b); // 0x5b2590 out = a * b, returned by value // 0x5b2530 the inverse returned by value

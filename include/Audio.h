@@ -36,6 +36,8 @@ public:
     void Func_5134e0(int sfx, float* pos); // 0x5134e0  (from unit_47a1b1.cpp)
     char Func_5131c0(); // 0x5131c0 (current station)  (from unit_47a1b1.cpp)
     char* Func_513350(); // 0x513350  (from unit_46f3a0.cpp)
+    void Func_512fb0(CEntity* a, CEntity* b, unsigned char surfA, unsigned char surfB, void* colPoint,
+                     CVector* normal, float impulse, float volume, bool x, bool y); // 0x512fb0 a collision sound  (from Physical.cpp)
     void Func_513030(CObject* o); // 0x513030 (an object breaking, 0x5b86b0)
     void Func_5130d0(CObject* o); // 0x5130d0 (a swinging object, 0x5b9320)
     void Func_5130f0(int a, int b);              // 0x5130f0  (from unit_4d9422.cpp)

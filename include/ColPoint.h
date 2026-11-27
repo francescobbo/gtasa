@@ -1,8 +1,21 @@
 #pragma once
+#include "Vector.h"
 // CColPoint: shared class of the units' copies CColPoint_41a, CColPoint_55, CColPoint_559, CColPoint_6ac, CColPoint_6db, CColPoint_768 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CColPoint {
 public:
+    CColPoint() {}                // empty (0x55de60's static array has a guard)  (from Physical.cpp)
+    CVector point;                // +0x0
+    float field_c;                // +0xc
+    CVector normal;               // +0x10
+    float field_1c;               // +0x1c
+    unsigned char surfaceA;       // +0x20 surface type of this side (name from behaviour)
+    unsigned char field_21;       // +0x21
+    unsigned char field_22;       // +0x22
+    unsigned char surfaceB;       // +0x23 surface type of the other side (name from behaviour)
+    unsigned char field_24[4];    // +0x24
+    float field_28;               // +0x28 depth (0x5547c0, name from behaviour pending)
     void Assign(void* o); // 0x41aa00  (from Ped.cpp)
 };
+typedef char CColPoint_size_check[sizeof(CColPoint) == 0x2c ? 1 : -1];

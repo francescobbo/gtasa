@@ -247,3 +247,41 @@ pattern was proven.
   are defined earlier in the same file gets no EH frame / fewer unwind states (0x89ab30 matched only
   with the global next to the record ctor/dtor and `Init`; an empty out-of-line dtor in the same TU
   also drops the atexit registration, 0x899e40 needed the global in another file).
+
+## Seen in CPhysical (2026-11, match-physical)
+
+- **`mov eax,[flags]; shr eax,N; test al,1`** for a single flag bit came from a bool conversion:
+  `if (!(bool)((m_physicalFlags >> 28) & 1))` (also `(char)`/`(unsigned char)` casts); a plain
+  `(x >> 28) & 1` or a 1-bit bitfield gives `test DWORD PTR [..],0x10000000` (`0x554450`, `0x5543a0`).
+- **Argument registers swapped** (`mov eax,[esi+0x14]; lea ecx,[..]` in the original, ecx/eax in ours)
+  before a call to an out-of-line matrix helper: the original called it through an inline wrapper.
+  `RotateVector(m, v)` / `m * v` (Matrix.h, inline around the by-value `MulRotation_5b3260` /
+  `MulPoint_5b3320`) fixed it (`0x557ce0`, `0x554080`, `0x553a40`).
+- **Result temporaries sharing a slot with a later local** = the callee returned by value; a named
+  out-pointer local never shares. Hence the by-value declarations next to the pointer ones in Matrix.h /
+  Camera.h (`MatrixMul_5b2590` returns `CCamMatrix`, whose dtor gives the original's EH state for it).
+- **A function defined later in the same file gets inlined** where the original calls it: wrap its
+  definition in `#pragma auto_inline(off)` / `(on)` (bytes of the function itself unchanged; `0x5600f0`).
+- **EH states in a ctor/dtor without visible members** = a member with an inline ctor/dtor: CPhysical's
+  `CEntryInfoList` at +0xb0 (`first = 0` / `Flush()`) made `0x553420` and `??_G` `0x5558a0` match.
+- **`float` param stores to the caller's dead argument slots** then copied to a local vector come from
+  separate float temporaries: `float hx = v.x * 0.5, ...; CVector half = { hx, hy, hz };` (`0x555210`).
+- **A result temporary sharing the slot of a later local** (the pointer form `*Func_5b3260(&tmp, ..)` in an
+  `if` branch): pass that later local itself as the out pointer, through an inline wrapper
+  (`com = *RotateVectorTo(&r, *m_matrix, centre)`, Matrix.h); `r` is then overwritten. With
+  `unsigned flags = m_physicalFlags; if (flags & 0x10) return;` this matched 0x553a40 / 0x554080
+  (permute.py found the flags local).
+- **A member re-read after float stores** (`mov eax,[esi+0x40]` again) = the stores went through a pointer
+  (`CVector* ms = (CVector*)m_moveSpeed; ms->x += ..`): the compiler then assumes they may alias
+  (`0x553b20`, `0x555210`). Loop `while (n) { void* s = n->sector; ..; n = n->next; }` fixed a register
+  choice in `0x55e910`.
+- **`fldz; fcomp st(N); fnstsw; test 0x41; jne; fchs`** on a value not stored first = an ABS macro over the
+  whole expression: `float g = f / (m * vn) < 0.0f ? -(f / (m * vn)) : f / (m * vn);` (CSE'd; `0x554ff0`).
+  A `float x = expr; if (x < 0) x = -x;` stores x first.
+- **min written as a ternary** `float step = gTimeStep < 3.0f ? gTimeStep : 3.0f;` gives `fld 3; fld ts;
+  fcom; jp; fstp st(1)`; the `step = 3; if (ts < step) step = ts;` form stores 3 first (`0x554ba0`).
+- **A pool node's `new` + ctor + list insertion inline** (`if (p) p->item = this; else p = 0;` around
+  `call new`, an EH state around the outer `new`): class `operator new` / ctor / `InsertItem` inline in
+  the shared headers (PtrNodeDouble.h, PtrListDouble.h, EntryInfoNode.h, EntryInfoList.h; `0x555980`).
+- **Two adjacent byte members zeroed with one `mov WORD`** made the ctor pick ebx (byte-capable) for its
+  zero register: +0xb8 / +0xb9 of CPhysical are two bytes, not a short (`0x5531f0`).

@@ -1,6 +1,7 @@
 #pragma once
 // CPhysical (split out of Placeable.h). Conventions: see Placeable.h.
 #include "Entity.h"
+#include "EntryInfoList.h"
 
 // fields from the ctor (0x5531f0, its last store is +0x134) and 0x553d70
 class CPhysical : public CEntity { // vtable 0x8ae7c4
@@ -28,6 +29,7 @@ public:
     bool Func_55b230(CEntity* other, void* colPoint, float* a, float* b); // 0x55b230
     void ApplyMoveForce(CVector f);     // 0x5539e0 (a move impulse) (name from behaviour)
     void ApplyFrictionMoveForce(CVector f);     // 0x554020 (the same into the push move speed +0x5c) (name from behaviour)
+    void ApplyFrictionTurnForce(CVector f, CVector point); // 0x554080 (the turn part of 0x554180) (name from behaviour)
     void ApplyForce(CVector f, CVector point, bool turn); // 0x553b20 (an impulse at a point) (name from behaviour)
     CVector* GetSpeedAtPoint(CVector* out, CVector point); // 0x553ca0 the speed at a point (by value in the original; same ABI: hidden result pointer) (name from behaviour)
     void ApplyFrictionForce(CVector f, CVector point); // 0x554180 (name from behaviour)
@@ -39,12 +41,15 @@ public:
     void ApplyFrictionSpeeds();              // 0x559450 (name from behaviour)
     void ApplyAirResistance();              // 0x555b90 air resistance (name from behaviour)
     void AddCollidedEntity(CEntity* e);    // 0x5543a0 remembers a collided entity (name from behaviour)
+    bool HasCollidedWith(CEntity* e);       // 0x554450 (name from behaviour)
+    bool HasCollidedWithObject();           // 0x5544a0 (name from behaviour)
     void RemoveCollidedEntity(CEntity* e);    // 0x5551a0 forgets a collided entity (name from behaviour)
     void SkipPhysics();              // 0x5542f0 (instead of the physics step when standing still) (name from behaviour)
     void ApplyTurnForce(CVector f, CVector point); // 0x553a40 (a turn impulse at a point) (name from behaviour)
     bool ApplySpringForce(float strength, CVector* dir, CVector* point, float frac, float bias, float* force);
     bool ApplySpringCollision(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force); // 0x554c70 spring force (name from behaviour)
     bool ApplySpringDamping(float damping, float speedLimit, CVector* normal, CVector* point, CVector* springDir); // 0x554da0 spring damping (name from behaviour)
+    bool Func_554ff0(float damping, float unused, CVector* normal, CVector* point, CVector* dir); // 0x554ff0 another spring damping
     void Func_685fd0(CVector f, CVector point); // 0x685fd0 0x553a40 with copies of both (unit_685fca.cpp)
     void ApplyTurnSpeed();              // 0x553dd0 (name from behaviour)
     void Func_55e490(CEntity* e, int a1, int a2); // 0x55e490
@@ -57,6 +62,13 @@ public:
     virtual void ProcessShift(); // 0x55e970 (name from behaviour)
     virtual bool TestCollision(int a0); // 0x55eda0 (name from behaviour)
     virtual int ProcessEntityCollision(int a0, int a1); // 0x557c30 (returns a count of col points, see 0x55de60) (name from behaviour)
+    void DetachFromEntityWithPush(float a, float b, float strength, bool push); // 0x555210 (name from behaviour)
+    void DetachFromEntity(); // 0x5555a0 (name from behaviour)
+    bool Func_5557b0(int type, bool* flag); // 0x5557b0 whether a hit of that type affects it
+    static void PlaceAttached(CPhysical* a, CPhysical* b, CVector offset); // 0x557ce0 (name from behaviour)
+    float ApplyStaticHit(CVector normal, float elasticity, float friction, CVector* point); // 0x557df0 (name from behaviour)
+    CPhysical* AttachToEntity(CPhysical* e, float ox, float oy, float oz, float rx, float ry, float rz); // 0x55e370 (name from behaviour)
+    CPhysical* AttachToEntityKeeping(CPhysical* e, CVector* offset, float* quat); // 0x55e490 (name from behaviour)
     void UpdateAttachedPosition(); // 0x557f10  (from unit_57c2e0.cpp) (name from behaviour)
     float field_38;         // +0x38 100.0 in the ctor
     int m_lastCollisionTime;           // +0x3c (name from behaviour)
@@ -72,9 +84,10 @@ public:
     float m_centreOfMass;         // +0xa4 (name from behaviour)
     float field_a8;         // +0xa8
     float field_ac;         // +0xac
-    int field_b0;           // +0xb0
+    CEntryInfoList field_b0; // +0xb0 the sector lists it is on (nodes CEntryInfoNode_553 in Physical.cpp)
     void* field_b4;         // +0xb4 node in the moving list (0x5537f0 adds it, see CEntity::CreateRwObject)
-    short m_restFrames;         // +0xb8 (name from behaviour)
+    unsigned char m_restFrames; // +0xb8 (name from behaviour; a byte: Object.cpp, 0x5555a0)
+    unsigned char m_numCollidedEntities; // +0xb9 count of m_collidedEntities (name from behaviour)
     short field_ba;         // +0xba
     int m_collidedEntities[6];        // +0xbc..+0xd0 (name from behaviour)
     float m_movedDistance;         // +0xd4 (name from behaviour)
@@ -95,4 +108,7 @@ public:
     int m_shadow;          // +0x134 (name from behaviour)
 };
 // 0x138: the CPed ctor (0x6044a0) has its first member object (ped audio entity) at +0x138
+// tuning of 0x557f10 (attached entities turned towards the heading of what they are attached to)
+extern float g_9400b0_558; // 0x9400b0 turn rate
+extern float g_9400b4_558; // 0x9400b4 heading difference limit
 typedef char CPhysical_size_check[sizeof(CPhysical) == 0x138 ? 1 : -1];

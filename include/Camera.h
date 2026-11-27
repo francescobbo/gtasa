@@ -22,8 +22,11 @@ struct CCamElem4_960 {
 // a CMatrix whose ctor clears the attached rw matrix and that destroys it (0x5b1130)
 struct CCamMatrix : CMatrix {
     CCamMatrix() { m_attached = 0; m_ownsAttached = 0; }
+    CCamMatrix(const CMatrix& m); // 0x5b2440 a copy (attached 0)
     ~CCamMatrix(); // 0x5b1130
 };
+// Func_5b2590 (Matrix.h) by value, as the original declared it (its result a temporary with a dtor)
+CCamMatrix MatrixMul_5b2590(const CMatrix& a, const CMatrix& b); // 0x5b2590
 // 0x10-byte element of the camera's array at +0xcf4 (defaults from its ctor 0x51adf0)
 struct CCamElem16_cf4 {
     CCamElem16_cf4() { field_0 = -1; field_4 = 1.0f; field_8 = 1.0f; field_c = 0.0f; } // 0x51adf0

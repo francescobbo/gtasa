@@ -2,6 +2,21 @@
 // CEntryInfoList: shared class of the units' copies CEntryInfoList_546, CEntryInfoList_553 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+#include "EntryInfoNode.h"
 class CEntryInfoList {
 public:
+    CEntryInfoList() { first = 0; } // inline: CPhysical's ctor 0x5531f0 (EH state for the member)
+    ~CEntryInfoList() { Flush(); }  // inline: CPhysical's dtor 0x553420
+    void Flush();                   // 0x546eb0 every node freed
+    // a new entry for item on the sector list (inline in 0x555980)
+    CEntryInfoNode* InsertItem(CPtrListDouble* list, void* item, void* sector) {
+        CEntryInfoNode* e = new CEntryInfoNode(list, list->InsertItem(item), sector);
+        e->prev = 0;
+        e->next = first;
+        if (first)
+            first->prev = e;
+        first = e;
+        return e;
+    }
+    CEntryInfoNode* first;          // +0x0
 };
