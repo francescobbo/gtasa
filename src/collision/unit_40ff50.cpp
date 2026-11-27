@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Camera.h"
 #include "Task.h"
 #include "Vector.h"
 #include <math.h>
@@ -2078,8 +2079,7 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
 extern int   g_9dd150_4196;   // 0x9dd150: records in the sweep list
 extern char  g_9dd15c_4196;   // 0x9dd15c
 extern char* gColBufB_9dd144; // 0x9dd144
-struct CCamera_4189 { char Func_519690(CEntity* e); }; // 0x519690
-extern CCamera_4189 gCamera;                      // 0xbfc448
+extern CCamera gCamera;                      // 0xbfc448
 bool TestLineBox_4189(const CColLineAlias_413* line, const float* box); // 0x411720 (alias: called)
 // a hit record in the sweep list (0x10 each): type (1 triangle, 2 sphere, 3 box), the entity (first record
 // of an entity only), triangle +8 (negative: back face), sphere +0xa, box +0xc

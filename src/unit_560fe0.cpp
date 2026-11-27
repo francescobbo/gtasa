@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Camera.h"
 #include "Pad.h"
 #include <windows.h>
 #include "Placeable.h"
@@ -192,11 +193,10 @@ void CPlayerInfo_562::Func_561590(char on, float radius) {
 extern float gTimeStep;   // 0xc0fd50
 extern char g_c007a2;     // 0xc007a2
 extern float g_ccef30;    // 0xccef30
-struct CCamera_561 { float Func_5173f0(); }; // 0x5173f0 (a float of the active cam: used as the fov)
-extern CCamera_561 gCamera_bfc448; // 0xbfc448
+extern CCamera gCamera_bfc448; // 0xbfc448
 extern CMatrix* gCamMatrix; // 0xbfc45c
 extern CVector gCamPos; // 0xbfc44c
-void Func_517000(CCamera_561* cam, float f); // 0x517000
+void Func_517000(CCamera* cam, float f); // 0x517000
 extern CVector gCamMatrix_bfcdbc; // 0xbfcdbc
 extern CVector gCamFront_bfcdcc; // 0xbfcdcc
 extern CVector gCamUp_bfcddc;    // 0xbfcddc
@@ -205,8 +205,7 @@ struct CCrosshair_561 { char on; float x, y; void Func_561a10(int player, CPad* 
 // a crosshair moved by the pad; on fire, a camera weapon (type 0x1f, 5000 shots) fires from the
 // camera through it (the ped's +0x470 bit 25 is cleared meanwhile)
 unsigned DrivingStatFrameTime();                     // 0x41cbe0
-struct CCamera_5618 { float Func_521af0(int a); }; // 0x521af0
-extern CCamera_5618 gCamera_5618;                 // 0xbfc448
+extern CCamera gCamera_5618;                 // 0xbfc448
 void RequestModel(int id, int flags);       // 0x408b00
 // model 0x173 (requested) while the player is in a vehicle of +0x594 type 3 / 4 high enough above 0x521af0,
 // with a 5 s hold in +0x18c; removed again otherwise

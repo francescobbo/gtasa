@@ -1,5 +1,6 @@
 // units.txt row 0x5f9c50-0x5fa281: CCopPed (RTTI, vtable 0x8b6d04).
 #include "Placeable.h"
+#include "Camera.h"
 #include "Weapon.h"
 #include "Pool.h"
 #include "Unk_56061a.h"
@@ -119,10 +120,7 @@ CCopPed::~CCopPed() {
 struct CPedIntel_5fa {
     void Func_61ce70(int a); // 0x61ce70
 };
-struct CCamera_5fa {
-    CVector* Func_517570(); // 0x517570 (camera position)
-};
-extern CCamera_5fa gCamera;    // 0xbfc448
+extern CCamera gCamera;    // 0xbfc448
 extern unsigned gFrameCounter; // 0xc0fd40
 bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, bool b, bool v, bool p, bool o, bool d,
                  bool a11, bool a12, bool a13); // 0x584a90 line of sight

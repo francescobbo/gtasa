@@ -1,4 +1,5 @@
 #include <math.h>
+#include "Camera.h"
 #include "Pool.h"
 #include "Placeable.h"
 #include <string.h>
@@ -604,11 +605,7 @@ extern CPaths_425 gPaths;                    // 0x9e6a90
 extern char* gPathLinks[];                   // 0x9e74d4 (ThePaths +0xa44: links per area)
 extern unsigned short* gPathCarLinks[];     // 0x9e7834 (ThePaths +0xda4)
 extern char* gCarPathLinks[];               // 0x9e73b4 (ThePaths +0x924, 0xe each)
-struct CCamera_425 {
-    bool IsSphereVisible(CVector* c, float r);           // 0x421f00
-    bool IsSphereVisibleM(CVector* c, float r, void* m); // 0x421df0 (own name: overloads with two addresses resolve to neither)
-};
-extern CCamera_425 gCamera_425;                  // 0xbfc448
+extern CCamera gCamera_425;                  // 0xbfc448
 extern char gCamMat[];               // 0xbfce94
 extern char gCamMatrix2[];               // 0xbfcedc
 extern char g_bfcdb8;                        // 0xbfcdb8
@@ -863,8 +860,7 @@ extern float g_bfc53c;             // 0xbfc53c
 extern float g_bfcdd4;               // 0xbfcdd4
 CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 struct CEntity_4269 { char Func_544140(); };       // 0x544140 (visible?)
-struct CCamera_4269 { int Func_5175b0(); };        // 0x5175b0
-extern CCamera_4269 gCamera_4269;                  // 0xbfc448
+extern CCamera gCamera_4269;                  // 0xbfc448
 char Func_6f5300(char* v);                   // 0x6f5300
 int  GetClumpPluginInt(void* rw);                   // 0x767220
 char IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0

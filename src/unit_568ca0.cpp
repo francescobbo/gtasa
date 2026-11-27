@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Camera.h"
 #include "Pad.h"
 #include <windows.h>
 #include "Placeable.h"
@@ -597,8 +598,7 @@ void Func_569a80() {
 // ---- the main entity render pass (slice3 round 3)
 int GetClumpPluginInt(void* rwObject);              // 0x767220 (the object's alpha, 0xff opaque)
 bool Func_768410(CEntity* e, float d);        // 0x768410
-struct CCamera_569b { int Func_5175b0(); };   // 0x5175b0
-extern CCamera_569b gCamera_569b;             // 0xbfc448
+extern CCamera gCamera_569b;             // 0xbfc448
 extern char gCams_569b[];                     // 0xbfc5c8 (0x238 per camera: +0 mode word)
 extern unsigned char gActiveCam_569b;         // 0xbfc4a1
 extern char* gRwCamera;                   // 0xca3da8 (the RenderWare camera; +0x90 its z shift)
@@ -1188,8 +1188,7 @@ void RequestModelsInList_56b730(CPtrNode_56b** list) {
 }
 
 extern CPtrNode_56b* gRepeatSectors_c2c5f8[16 * 16][3]; // 0xc2c5f8
-struct CCamera_56b { float Func_521af0(int a); };   // 0x521af0 (a ground / water height for the camera)
-extern CCamera_56b gCamera_56b8;                     // 0xbfc448
+extern CCamera gCamera_56b8;                     // 0xbfc448
 extern CPlaceable gCameraPlaceable_56b8;             // 0xbfc448 (its position)
 int CullZoneAttribs(CVector pos);                        // 0x760270 (zone flags of the point)
 char* FindPlayerPed_56b8(int player);                // 0x560ee0

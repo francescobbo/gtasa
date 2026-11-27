@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Camera.h"
 #include "AEUserTracks.h"
 #include "Weapon.h"
 #include "Pad.h"
@@ -3808,8 +3809,7 @@ extern float g_c35514; // 0xc35514
 extern char  g_9e2630;       // 0x9e2630
 extern unsigned char* gCurrentZoneInfo; // 0xc98fd8: zone info, colour at +0xb
 extern int   gScreenH;   // 0xca3db4
-struct CCamera_596e00 { char Func_5174f0(); int Func_517530(); }; // 0x5174f0, 0x517530
-extern CCamera_596e00 gCamera_596;  // 0xbfc448
+extern CCamera gCamera_596;  // 0xbfc448
 unsigned DrivingStatFrameTime();                 // 0x41cbe0: frame time (ms)
 void Func_736c90(float a);          // 0x736c90
 

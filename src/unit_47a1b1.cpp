@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Camera.h"
 #include "Weapon.h"
 #include "Pad.h"
 #include <stdio.h>
@@ -768,8 +769,7 @@ extern CIdList_f gAppropriateCars;               // 0xc9bd50
 extern char* gModelInfos_f[];                    // 0xb12818
 struct CVehPool_f { char* AtHandle(int h); };    // 0x4049b0
 extern CVehPool_f* gVehiclePool_f;               // 0xc018ac
-struct CCamera_f { void Func_519a60(float dur, int a, float target); }; // 0x519a60
-extern CCamera_f gCamera_f;                      // 0xbfc448
+extern CCamera gCamera_f;                      // 0xbfc448
 extern char gFlag;                      // 0xabbe28
 struct CPedPool_f { char* AtHandle(int h); };    // 0x4049e0
 extern CPedPool_f* gPedPool_f;                   // 0xc018a8
@@ -1756,10 +1756,7 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a5
 struct CBoundEntity_la {
     CVector* GetBoundCentre(CVector* out); // 0x543cd0
 };
-struct CCamera_la {
-    bool IsSphereVisible(CVector* c, float r); // 0x421f00
-};
-extern CCamera_la gCamera_la;    // 0xbfc448
+extern CCamera gCamera_la;    // 0xbfc448
 extern char* gModelInfos_la[];   // 0xb12818
 extern char g_93ea10;         // 0x93ea10
 char* FindPlayerPed_la(int player); // 0x560ee0
@@ -2797,8 +2794,7 @@ void  Func_594cb0_c7(const char* text, char quick, bool permanent, bool addToBri
 void  AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 void  Func_6cc460(const char* text);            // 0x6cc460
 void  Func_583470(CVector* centre, float radius, bool a3); // 0x583470 clear area
-struct CCamera_c7 { void Func_518230(); };          // 0x518230
-extern CCamera_c7 gCamera_c7;                       // 0xbfc448
+extern CCamera gCamera_c7;                       // 0xbfc448
 extern char g_abbe27;                    // 0xabbe27
 extern char gFlag;                    // 0xabbe28
 extern char gHelpFlag;                    // 0xabb9fa
@@ -3087,10 +3083,7 @@ struct CRunningScript_48a {
     char b[0xe0];
 };
 
-struct CCamera_488 {
-    void SetCameraDirectlyBehindForFollowPed(); // 0x518480
-};
-extern CCamera_488 gCamera_488;                 // 0xbfc448
+extern CCamera gCamera_488;                 // 0xbfc448
 extern char* gObjects[20]; // 0xabc350
 // adds (or with remove, takes out) an object (+0x2e clear) in the list
 // 0x486690
@@ -4722,8 +4715,7 @@ extern int g_bd6f38;                    // 0xbd6f38 (2 running)
 extern char g_bd6f40;                         // 0xbd6f40
 struct CAudio_d10 { void Func_513490(int slot); };   // 0x513490
 extern CAudio_d10 gAudio_d10;                        // 0x93c998
-struct CCamera_d10 { void Func_518720(float a0); };  // 0x518720
-extern CCamera_d10 gCamera_d10;                      // 0xbfc448
+extern CCamera gCamera_d10;                      // 0xbfc448
 struct CPedIntelligence_d10 { void Func_61da30(bool setDefault); }; // 0x61da30
 struct CTaskMgr_d10 { void SetTask(void* task, int slot, int b); };  // 0x6add10
 int Func_6758b0_d10(char* veh, int seat);                           // 0x6758b0

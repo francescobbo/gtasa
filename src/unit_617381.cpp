@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Camera.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"
 #include "Task.h"
@@ -9,8 +10,7 @@
 #include <math.h>
 #include <stdlib.h>
 char __stdcall Func_619130(int pedType, int n, CVector* pos, int type); // 0x619130
-struct CCamera_619 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
-extern CCamera_619 gCamera;     // 0xbfc448
+extern CCamera gCamera;     // 0xbfc448
 char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
 float Func_62f090();                   // 0x62f090
 bool Func_624980(CVector* pos, float radius, int max, CEntity** out, bool vehicles, bool peds, bool objects); // 0x624980

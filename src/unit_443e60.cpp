@@ -295,8 +295,7 @@ struct CPlayerInfo_445 {
 struct CTaskMgr_445 { void* Func_6adb90(); };            // 0x6adb90
 struct CRefEntity_445 { void CleanUpOldReference(void** slot); }; // 0x568cf0
 struct CEntryExit_445 { void Func_441440(CVector* pos); }; // 0x441440
-struct CCamera_445 { void Func_5186d0(int a, int b, int c, int d, int e); }; // 0x5186d0
-extern CCamera_445 gCamera_445; // 0xbfc448
+extern CCamera gCamera_445; // 0xbfc448
 struct CPad_445 { void Func_550510(int a); };            // 0x550510
 
 static CVector* PosOf_445(char* e) {

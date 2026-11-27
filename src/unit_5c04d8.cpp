@@ -135,8 +135,7 @@ struct CCutAudioEntry_5c { const char* name; short track; };
 extern CCutAudioEntry_5c gCutAudio_9436e8[];    // 0x9436e8 (cutscene name -> audio track)
 struct CAudio_5cb { void Func_514130(int track, int a); }; // 0x514130
 extern CAudio_5cb gAudio_93c998_5cb;            // 0x93c998
-struct CCamera_5cb2 { void Func_518720(float a0); }; // 0x518720
-extern CCamera_5cb2 gCamera_bfc448_5cb;         // 0xbfc448
+extern CCamera gCamera_bfc448_5cb;         // 0xbfc448
 struct CWanted_5cb { void Func_57b140(); };     // 0x57b140
 struct CPlayerInfo_5cb { void Func_561590(char on, float radius); }; // 0x561590
 extern char gPlayers[][0x190];          // 0xc100d0
@@ -519,13 +518,7 @@ void WorldRemove(CEntity* e);               // 0x57c480
 void Func_4de060();                             // 0x4de060
 struct CAnimMgr2_5ca { void Func_4d80f0(); };   // 0x4d80f0
 extern CAnimMgr2_5ca gObj_c5107c_5ca2;          // 0xc5107c
-struct CCamera2_5ca {
-    void Func_518230(); // 0x518230
-    void Func_5188d0(); // 0x5188d0
-    int Func_517530();  // 0x517530
-    void Func_5ca000(); // 0x5ca000
-};
-extern CCamera2_5ca gCamera_bfc448_5ca2;        // 0xbfc448
+extern CCamera gCamera_bfc448_5ca2;        // 0xbfc448
 void ClearIplExtraPos();                    // 0x404620
 struct CAudio2_5ca {
     void Func_513220(int a); // 0x513220
@@ -764,11 +757,7 @@ struct CCamera_5cb {
 };
 extern CCamera_5cb gCamera_5cb; // 0xbfc448
 extern char gCutCamLoaded;           // 0xc51076
-struct CCamera_5cb3 {
-    unsigned Func_5174a0(); // 0x5174a0
-    void Func_521860();     // 0x521860
-};
-extern CCamera_5cb3 gCamera_bfc448_5cb3; // 0xbfc448
+extern CCamera gCamera_bfc448_5cb3; // 0xbfc448
 // the cutscene skipped: with the cutscene camera loaded the cutscene time jumps to the camera's end
 // (ms / 1000) and the camera is finished (0x521860); the player ped's flag 0x80 (+0x1c) is set and
 // the player info's 0x561590 runs with (0, 10000.0)

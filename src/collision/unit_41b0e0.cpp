@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Camera.h"
 #include "Vector.h"
 #include <math.h>
 #include <windows.h>
@@ -283,8 +284,7 @@ void LoadCollisionAt(CVector pos, char noLookAhead) {
         g_9e0554 = 0;
 }
 
-struct CCamera_41b8 { int Func_517530(); };       // 0x517530
-extern CCamera_41b8 gCamera;                // 0xbfc448
+extern CCamera gCamera;                // 0xbfc448
 struct CMenuMgr_41b8 { void ShowMessage(const char* key, int a, int b); }; // 0x58cfd0
 extern CMenuMgr_41b8 gMenu;                 // 0xc33938
 void SuspendCounter();                      // 0x57a7e0

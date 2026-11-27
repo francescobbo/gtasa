@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Camera.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -1853,8 +1854,7 @@ extern int gCamChangedFrames_ccdfcc;     // 0xccdfcc
 extern unsigned gCamState_cceed8;        // 0xcceed8
 extern unsigned char gActiveCam;  // 0xbfc4a1
 extern char gCams_bfc5bc[3][0x238];      // 0xbfc5bc (the camera's cams, +7..+9 flags)
-struct CCamera_72f { int Func_5175b0(); }; // 0x5175b0
-extern CCamera_72f gCameraObj_72f;       // 0xbfc448
+extern CCamera gCameraObj_72f;       // 0xbfc448
 bool GetIsLineOfSightClear_72f(CVector* a, CVector* b, bool buildings, bool vehicles, bool peds, bool objects,
                                bool dummies, void* ignore, bool camIgnore); // 0x583820
 // fades the corona's alpha towards its target (out when occluded, below the camera with flag 1, or

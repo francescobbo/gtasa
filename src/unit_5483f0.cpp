@@ -1607,8 +1607,7 @@ bool Func_54da10(char r, char g, char b, char r2, char g2, char b2, short a) {
 }
 
 void Func_7612a0();                  // 0x7612a0
-struct CCamera_54db { void Func_5b1db0(); }; // 0x5b1db0
-extern CCamera_54db gViewMatrix;  // 0xbfce4c
+extern CCamera gViewMatrix;  // 0xbfce4c
 void RenderSkyBackdrop();                  // 0x72c930
 extern char g_bfff40[4];  // 0xbfff40
 // begins the 3d frame (the colours are unused): view window from the fov, cleared to 0xbfff40
@@ -2049,12 +2048,7 @@ extern int gNumPointLights;                   // 0xcda008
 void Func_54bc50();                         // 0x54bc50
 void SetLightsFromTimeCycle(void* a);             // 0x762380 (lights from the time cycle; the argument is unused)
 extern void* gWorld;                 // 0xca3da4
-struct CCamera_54ec {
-    int Func_517530();                      // 0x517530
-    void Func_518710(int a);                // 0x518710
-    void Func_518060();                     // 0x518060
-};
-extern CCamera_54ec gCamera_54ec;           // 0xbfc448
+extern CCamera gCamera_54ec;           // 0xbfc448
 struct CVector2_54ec { float x, y; };
 void Func_6372f0(CVector2_54ec* v);    // 0x6372f0
 void Func_56b890();                         // 0x56b890 (the game-world update)

@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Camera.h"
 #include "Vector.h"
 #include <math.h>
 #include <windows.h>
@@ -406,8 +407,7 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
         gIplExtraPosPending_95bb14 = 0;
 }
 
-struct CCamera_4054 { int Func_517530(); };       // 0x517530
-extern CCamera_4054 gCamera;                // 0xbfc448
+extern CCamera gCamera;                // 0xbfc448
 struct CMenuMgr_4054 { void ShowMessage(const char* key, int a, int b); }; // 0x58cfd0
 extern CMenuMgr_4054 gMenu;                 // 0xc33938
 void SuspendCounter();                      // 0x57a7e0

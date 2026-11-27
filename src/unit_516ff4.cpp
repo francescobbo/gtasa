@@ -3084,11 +3084,7 @@ extern char* g_c100b0_532;         // 0xc100b0: the vehicle for the collision pu
 extern int g_bfd090_532;           // 0xbfd090
 extern unsigned char g_9dd15d_532; // 0x9dd15d
 extern CVector g_bfc438_532;       // 0xbfc438: the target of the last call
-struct CCamera_532 {
-    void Func_516a80(char* veh);   // 0x516a80
-    void Func_5195f0(char* veh);   // 0x5195f0
-};
-extern CCamera_532 gCamera_532;    // 0xbfc448
+extern CCamera gCamera_532;    // 0xbfc448
 typedef float(__thiscall* VehSlot53_532)(char*);
 #define T_532(i) (g_93ec88_532[kind][i])
 // the first non-null primary task of ped's task manager (intelligence +0x47c, +4)

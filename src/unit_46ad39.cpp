@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Camera.h"
 #include "Vector.h"
 #include "Task.h"
 #include "StaticObjects.h"
@@ -421,8 +422,7 @@ struct CVehLa_46c {
 };
 extern float gTimeStep; // 0xc0fd50
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
-struct CCamera_c2 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
-extern CCamera_c2 gCamera_c2;           // 0xbfc448
+extern CCamera gCamera_c2;           // 0xbfc448
 struct CPedPool_46e2 { char* AtHandle(int h); };      // 0x4049e0
 struct CVehPool_46e2 { char* AtHandle(int h); };      // 0x4049b0
 struct CEntPool_46e2 { char* objects; unsigned char* flags; int size; };

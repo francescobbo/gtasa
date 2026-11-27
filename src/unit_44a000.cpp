@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Camera.h"
 #include "Placeable.h"
 #include <stdlib.h>
 #include <math.h>
@@ -2881,11 +2882,7 @@ CVector* FindPlayerCoors_454(CVector* out, int player); // 0x560ce0
 void RequestModel_454(int id, int flags);    // 0x408b00
 void RemoveModel(int id);                // 0x408cd0
 float DistSqPointSegment(const CVector& a, const CVector& b, const CVector& p); // 0x411230
-struct CCamera_452 {
-    bool IsSphereVisible(CVector* c, float r);           // 0x421f00
-    bool IsSphereVisibleM(CVector* c, float r, void* m); // 0x421df0 (own name: overloads with two addresses resolve to neither)
-};
-extern CCamera_452 gCamera; // 0xbfc448
+extern CCamera gCamera; // 0xbfc448
 float GroundZ(float x, float y, float z, bool* found, void* e); // 0x582a50
 // a ped spawn point on a random link of a random node of the area around (px, py): up to 300 nodes
 // (spawn rate above a random density), 5 points on each link; a visible point lies between minR and maxR,

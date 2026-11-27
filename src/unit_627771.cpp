@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Camera.h"
 #include "Weapon.h"
 #include "PedGroup.h"
 #include "Pad.h"
@@ -178,8 +179,7 @@ void CPlayerPed::Func_627780() {
 struct CWeaponInfoView_62a5;
 CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
 struct CWeaponView_6282 { void Func_76de50(); }; // 0x76de50
-struct CCameraView_6282 { void Func_5171e0(); };      // 0x5171e0
-extern CCameraView_6282 gCamera_6282;                 // 0xbfc448
+extern CCamera gCamera_6282;                 // 0xbfc448
 void Func_775fa0(int pedType);                   // 0x775fa0
 // the change to a new weapon type: the old one put away, the clip refilled up to its size, aiming
 // dropped for a weapon that cannot aim
@@ -727,8 +727,7 @@ struct CPlayerPedView_62c {
 struct CIntelView_62c { void* Func_61d310(); void* Func_61d410(); }; // 0x61d310, 0x61d410
 struct CAudioFront_62c { void Func_512f80(int ev, float a, float b); }; // 0x512f80
 extern CAudioFront_62c gAudio; // 0x93c998
-struct CCameraView_62c { bool Func_518770(); }; // 0x518770
-extern CCameraView_62c gCamera_62c; // 0xbfc448
+extern CCamera gCamera_62c; // 0xbfc448
 struct CGroupView_62c { float Func_616ae0(CPed** out); }; // 0x616ae0
 struct CMembershipView_62c { int Func_6121a0(); CPed* Func_6120c0(int i); }; // 0x6121a0, 0x6120c0
 void Func_73b830();                // 0x73b830

@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Camera.h"
 #include "Event.h"
 #include "Matrix.h"
 #include <string.h>
@@ -1521,8 +1522,7 @@ void Func_632380(CEntity* dummy) {
 
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
 struct CEntity2dfx_633 { char* Get2dEffect(int type, int i); }; // 0x542d10 (thiscall on the entity)
-struct CCamera_633 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
-extern CCamera_633 gCamera_633;            // 0xbfc448
+extern CCamera gCamera_633;            // 0xbfc448
 extern unsigned char gClockHours_633;      // 0xbfd4c7
 extern char g_c9d00e;                  // 0xc9d00e
 int GetLoadedCopPed();                         // 0x407ea0
@@ -1537,8 +1537,7 @@ struct CPaths_632 {
 };
 extern CPaths_632 gPaths;                    // 0x9e6a90
 extern char* gPathNodes[];            // 0x9e7294 the node arrays per area (0x1c per node, +0x1a density)
-struct CCamera_632 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
-extern CCamera_632 gCamera_632;                  // 0xbfc448
+extern CCamera gCamera_632;                  // 0xbfc448
 struct CTaskInit_632 {
     void* Func_6afbb0(CPed* partner, char a, char b, char c, float r);                  // 0x6afbb0 (0x20)
     void* Func_6542a0(CEntity* towel, unsigned char b);                                  // 0x6542a0 CTaskComplexSunbathe (0x38)

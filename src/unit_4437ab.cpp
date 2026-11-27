@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Camera.h"
 #include "Placeable.h"
 #include <math.h>
 #include <string.h>
@@ -30,8 +31,7 @@ extern char* gCamMatrix; // 0xbfc45c
 extern CVector gCamPos;  // 0xbfc44c
 extern float gCamFront_bfcdcc, gCamFrontY; // 0xbfcdcc, 0xbfcdd0
 extern char  gCamMat[], gCamMatrix2[]; // 0xbfce94, 0xbfcedc
-struct CCamera_443 { bool IsSphereVisible(CVector* c, float r, void* m); }; // 0x421df0
-extern CCamera_443 gCamera; // 0xbfc448
+extern CCamera gCamera; // 0xbfc448
 char* GetPad(int i);         // 0x550530
 int   Func_444000();         // 0x444000
 bool  GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
@@ -72,8 +72,8 @@ void UpdateEntryExits_443960() {
             p.x = (*(float*)(e + 0x10) + *(float*)(e + 8)) * 0.5;
             p.y = (*(float*)(e + 0x14) + *(float*)(e + 0xc)) * 0.5;
             p.z = *(float*)(e + 0x18);
-            if (!gCamera.IsSphereVisible(&p, 1.0f, gCamMat)
-                && (!g_bfcdb8 || !gCamera.IsSphereVisible(&p, 1.0f, gCamMatrix2)))
+            if (!gCamera.IsSphereVisibleM(&p, 1.0f, gCamMat)
+                && (!g_bfcdb8 || !gCamera.IsSphereVisibleM(&p, 1.0f, gCamMatrix2)))
                 continue;
             if (busy || !GetIsTimeInRange(e[0x34], e[0x35]))
                 continue;
