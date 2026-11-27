@@ -1317,6 +1317,26 @@ extern unsigned short g_93febc; // 0x93febc a model id
 extern float g_9435e4; // 0x9435e4 0.3 the largest heading step of a swinging object
 extern float g_9435e0; // 0x9435e0 0.02 its largest turn speed
 extern float g_9435dc; // 0x9435dc 0.002 its turn rate
+// a square through a double, as the original inlines it (a float parameter copy, then x * x in double)
+static inline float Sqr_5b9(float x) {
+    double d = x;
+    return (float)(d * d);
+}
+// move / turn speeds and their friction parts zeroed through two zero vectors (as in 0x5b6390)
+static inline void ResetSpeeds_5b9(CPhysical* p) {
+    CVector a;
+    a.x = 0.0f;
+    a.y = 0.0f;
+    a.z = 0.0f;
+    *(CVector*)&p->m_moveSpeed = a;
+    *(CVector*)&p->m_turnSpeed[3] = a;
+    CVector b;
+    b.x = 0.0f;
+    b.y = 0.0f;
+    b.z = 0.0f;
+    *(CVector*)&p->m_turnSpeed[0] = b;
+    *(CVector*)&p->m_turnSpeed[6] = b;
+}
 // per frame: pushed off a carrying vehicle hook, resting detection (static after 10 still frames),
 // the physical slot 10, forces from 0xcac938, random breaking, model g_93febc's drag, and swinging
 // objects (flag 0x20) turning back towards field_158
@@ -1327,25 +1347,25 @@ void CObject::ProcessControl() {
     if (mi->Vfunc9() == 2 && (*(unsigned short*)((char*)mi + 0x12) & 0x100) && m_rwObject)
         animated = true;
     if (m_collisionImpulse > 0.0f && (m_objectFlags & 0x80000) && !m_attachedTo && !Func_5b5f10(m_modelIndex) && !(m_physicalFlags & 0x60)) {
-        CEntity* d = (CEntity*)m_collisionEntity;
-        if (d && ((unsigned short)d->m_modelIndex == 0x196 ||
-                  ((unsigned short)d->m_modelIndex == 0x212 && *(unsigned short*)((char*)d + 0x86c) > 0)) &&
+        if (m_collisionEntity && ((unsigned short)((CEntity*)m_collisionEntity)->m_modelIndex == 0x196 ||
+                                  ((unsigned short)((CEntity*)m_collisionEntity)->m_modelIndex == 0x212 &&
+                                   *(unsigned short*)((char*)m_collisionEntity + 0x86c) > 0)) &&
             !Func_56c090(this)) {
             if ((unsigned char)m_damageEffect && m_collisionImpulse > 5.0f)
-                TakeDamage(m_collisionImpulse, &m_collisionNormal[3], &m_collisionNormal[0], d, 0x31);
+                TakeDamage(m_collisionImpulse, &m_collisionNormal[3], &m_collisionNormal[0], (CEntity*)m_collisionEntity, 0x31);
             if (m_collisionNormal[2] > 0.3f) {
                 CPhysical* e = (CPhysical*)m_collisionEntity;
                 *(unsigned char*)&m_restFrames = 0;
                 CVector* ep = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
                 CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-                CVector off, s, rel;
+                CVector off, rel;
                 off.x = p->x - ep->x;
                 off.y = p->y - ep->y;
                 off.z = p->z - ep->z;
-                e->GetSpeedAtPoint(&s, off);
-                rel.x = s.x - m_moveSpeed[0];
-                rel.y = s.y - m_moveSpeed[1];
-                rel.z = s.z - m_moveSpeed[2];
+                CVector* sp = e->GetSpeedAtPoint(&off, off);
+                rel.x = sp->x - m_moveSpeed[0];
+                rel.y = sp->y - m_moveSpeed[1];
+                rel.z = sp->z - m_moveSpeed[2];
                 if (rel.MagnitudeSqr() < 9.999999747378752e-05 &&
                     ((CVector*)&m_turnSpeed[0])->MagnitudeSqr() < 9.999999747378752e-05) {
                     Func_55e490(e, 0, 0);
@@ -1356,34 +1376,27 @@ void CObject::ProcessControl() {
     }
     m_objectFlags &= ~0x80000;
     unsigned f = m_flags;
-    if (!((f >> 4) & 1) && !(f & 4) && !(f & 0x40000)) {
+    if (!m_flagBits.bit4 && !(f & 4) && !(f & 0x40000)) {
         unsigned f40 = m_physicalFlags;
         if (!(f40 & 0xe0)) {
             CVector* avgMove = (CVector*)&m_turnSpeed[9];
             CVector* avgTurn = (CVector*)&m_turnSpeed[12];
-            CVector t, sum;
-            sum.x = avgMove->x + m_moveSpeed[0];
-            sum.y = m_moveSpeed[1] + avgMove->y;
-            sum.z = m_moveSpeed[2] + avgMove->z;
+            CVector sum, t;
+            sum.x = m_moveSpeed[0] + avgMove->x;
+            sum.y = avgMove->y + m_moveSpeed[1];
+            sum.z = avgMove->z + m_moveSpeed[2];
             *avgMove = *DivideVector(&t, &sum, 2.0f);
-            sum.x = avgTurn->x + m_turnSpeed[0];
-            sum.y = m_turnSpeed[1] + avgTurn->y;
-            sum.z = m_turnSpeed[2] + avgTurn->z;
+            sum.x = m_turnSpeed[0] + avgTurn->x;
+            sum.y = avgTurn->y + m_turnSpeed[1];
+            sum.z = avgTurn->z + m_turnSpeed[2];
             *avgTurn = *DivideVector(&t, &sum, 2.0f);
             float lim = (float)(gTimeStep * 0.003000000026077032);
-            double l = lim;
-            float l2 = (float)(l * l);
-            if (avgMove->MagnitudeSqr() < l2 && (l = lim, l2 = (float)(l * l), avgTurn->MagnitudeSqr() < l2)) {
+            if (avgMove->MagnitudeSqr() < Sqr_5b9(lim) && avgTurn->MagnitudeSqr() < Sqr_5b9(lim)) {
                 if (++*(unsigned char*)&m_restFrames > 10 && !((f40 >> 25) & 1)) {
                     *(unsigned char*)&m_restFrames = 10;
                     if (!animated)
                         SetIsStatic(1);
-                    for (int i = 0; i < 3; i++) {
-                        m_moveSpeed[i] = 0.0f;
-                        m_turnSpeed[3 + i] = 0.0f;
-                        m_turnSpeed[i] = 0.0f;
-                        m_turnSpeed[6 + i] = 0.0f;
-                    }
+                    ResetSpeeds_5b9(this);
                     return;
                 }
             } else
@@ -1457,12 +1470,7 @@ void CObject::ProcessControl() {
         if (!((f >> 4) & 1) && !(f & 4) && !(f & 0x40000) && fabsf(d) < 0.01f &&
             ((m_objectFlags & 0x4000) || fabsf(m_turnSpeed[2]) < 0.01f)) {
             SetIsStatic(1);
-            for (int i = 0; i < 3; i++) {
-                m_moveSpeed[i] = 0.0f;
-                m_turnSpeed[3 + i] = 0.0f;
-                m_turnSpeed[i] = 0.0f;
-                m_turnSpeed[6 + i] = 0.0f;
-            }
+            ResetSpeeds_5b9(this);
             if ((m_objectFlags & 0x4000) && (m_objectFlags & 0x8000))
                 Func_5b6470();
         }
