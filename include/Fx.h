@@ -327,6 +327,7 @@ struct CFxManager {
     void ReturnParticle(CFxParticle* p);              // 0x4b0950
     void FreeUpParticle();                            // 0x4b09a0 frees one particle of a random system
     CFxSystem* CreateFxSystemByName(const char* name, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b1200
+    int Func_4b12e0(int, int); // 0x4b12e0  (from unit_4ab0fb.cpp)
     CList_4b0300 m_systemBPs;     // +0x0
     CList_4b0300 m_systems;       // +0xc
     CFxParticle* m_particles;     // +0x18
