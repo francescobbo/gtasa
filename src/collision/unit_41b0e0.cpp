@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "Intel.h"
 #include "Vehicle.h"
 #include "EventGroup.h"
 #include "Camera.h"
@@ -739,7 +740,6 @@ bool Func_760870();                                 // 0x760870
 bool Func_760880();                                 // 0x760880
 float GetATanOfXY(float x, float y);                // 0x54cbd0
 struct CTaskQ_41e { char Func_41cdd0(int id); };       // 0x41cdd0
-struct CIntel_41e { int Func_61d410(); };               // 0x61d410
 struct CTaskSeq_41e {
     CTaskSeq_41e* Ctor();                               // 0x654f40 (CTaskComplexSequence)
     bool AddTask(void* t);                              // 0x6550a0
@@ -1357,7 +1357,7 @@ common:
                 || ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 2)
                 air = true;
             boat = ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 4;
-        } else if (((CIntel_41e*)*(char**)(FindPlayerPed_41e(-1) + 0x47c))->Func_61d410())
+        } else if (((CIntel*)*(char**)(FindPlayerPed_41e(-1) + 0x47c))->Func_61d410())
             boat = true;
         else
             air = true;
