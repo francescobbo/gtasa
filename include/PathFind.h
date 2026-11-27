@@ -15,4 +15,5 @@ public:
     CVector* Func_454540(CVector* out, int node, unsigned short seed); // 0x454540  (from unit_693738.cpp)
     bool Func_450b10(int nodeA, int nodeB);   // 0x450b10  (from unit_6939c0.cpp)
     void Func_4564e0(int a, CVector* from, CVector* to, int* lastNode, int* route); // 0x4564e0 a node route  (from unit_6939c0.cpp)
+    char Func_4549a0(CVector pos, float radius); // 0x4549a0  (from unit_4071e0.cpp)
 };

@@ -2426,8 +2426,7 @@ extern CCamera_40f8 gCamera;            // 0xbfc448
 // CPlaceable::GetPosition (0x404b30) as the original inlines it
 static inline CVector* PosOf_40f8(CPlaceable* p) { return p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement; }
 static inline CVector* CamPos_40f8() { return PosOf_40f8(&gCamera); }
-struct CPathFind_40f8 { char Func_4549a0(CVector pos, float radius); }; // 0x4549a0
-extern CPathFind_40f8 gPaths_40f8;           // 0x9e6a90
+extern CPathFind gPaths_40f8;           // 0x9e6a90
 extern int  gNumRequests_40f8_copy;          // 0xbffc6c
 extern char g_c0fd3a, g_c0fd39;    // 0xc0fd3a, 0xc0fd39
 extern char g_c07781;                   // 0xc07781
