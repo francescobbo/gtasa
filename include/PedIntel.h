@@ -12,4 +12,5 @@ public:
     void Func_61d810(bool primary, bool secondary); // 0x61d810  (from unit_4986a0.cpp)
     void Func_61dcd0(); // 0x61dcd0  (from unit_57c2e0.cpp)
     char* Func_61d520(); // 0x61d520  (from Ped.cpp)
+    char* Func_61d390(int a0); // 0x61d390  (from Ped.cpp)
 };

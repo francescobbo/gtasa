@@ -2562,11 +2562,10 @@ void CPed::GivePendingWeapon() {
     }
 }
 
-struct CPedIntel_604 { char* Func_61d390(int a0); }; // 0x61d390
 // 0x604eb0
 void CPed::SetPendingWeapon(int type, int ammo) {
     if (m_pedType != 0 && m_pedType != 1) {
-        char* t = ((CPedIntel_604*)m_intelligence)->Func_61d390(0);
+        char* t = ((CPedIntel*)m_intelligence)->Func_61d390(0);
         if (t && *(int*)(t + 8) && t[0x18] == 6)
             ReleaseHeldEntity(1);
     }
