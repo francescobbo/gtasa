@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Text.h"
 #include "Camera.h"
 #include "Placeable.h"
 #include <stdlib.h>
@@ -1542,8 +1543,7 @@ struct CFxSystem_44d { void AddParticle(CVector* p, CVector* vel, float t, CFxPr
 extern CFxSystem_44d* gFxSmoke; // 0xb12600
 struct CAudioFront_44d { void ReportFrontendAudioEvent(int ev, float a, float b); }; // 0x512f80
 extern CAudioFront_44d gAudioFront_93c998; // 0x93c998
-struct CText_44d { const char* Get(const char* key); }; // 0x6cda20
-extern CText_44d gText_949960;         // 0x949960
+extern CText gText_949960;         // 0x949960
 struct CWanted_44d { void Func_57b6c0(); }; // 0x57b6c0
 struct CModelInfo_44d { void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int a); }; // 0x4d2800
 CVector* FindPlayerCoors_44d(CVector* out, int player); // 0x560ce0
