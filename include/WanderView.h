@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CWanderView {
 public:
+    void Func_693540(unsigned dir); // 0x693540  (from unit_682ed0.cpp)
 };
