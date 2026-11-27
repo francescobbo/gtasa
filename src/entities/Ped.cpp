@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "PedAudio.h"
 #include "PedModelInfo.h"
 #include "ColPoint.h"
 #include "PedIntel.h"
@@ -1151,7 +1152,6 @@ vel:
     }
 }
 
-struct CPedAudio_601 { void Func_4ed9e0(int e, float a, float b, int c, int d, int f, int g); }; // 0x4ed9e0
 bool BloodOn();                         // 0x54d750
 void AddParticle_601(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e,
                      int f, int g, float h, int life, float i); // 0x746680
@@ -1302,7 +1302,7 @@ void CPed::AddFootstepEffects(int foot, int moving) {
         target = &q;
     }
     gFx_601.Func_4a79b0(target);
-    ((CPedAudio_601*)&m_audio)->Func_4ed9e0(0x36, 0.0f, 1.0f, 0, 0x27, 0, 0);
+    ((CPedAudio*)&m_audio)->Func_4ed9e0(0x36, 0.0f, 1.0f, 0, 0x27, 0, 0);
 }
 
 void* GetAnimHierarchy(void* clump);                // 0x4dbc50
@@ -1316,7 +1316,7 @@ struct CTaskLand_601 { bool Func_6a4760(); bool Func_6a47a0(); }; // 0x6a4760, 0
 // 0x601ba0
 void CPed::ProcessFootsteps() {
     char* self = (char*)this;
-    CPedAudio_601* au = (CPedAudio_601*)&m_audio;
+    CPedAudio* au = (CPedAudio*)&m_audio;
     char* a = (char*)GetAnimHierarchy(m_rwObject);
     float sumOther = 0.0f, sumWalk = 0.0f;
     char* walk = 0;

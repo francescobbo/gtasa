@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CPedAudio {
 public:
+    void Func_4ed9e0(int e, float a, float b, int c, int d, int f, int g); // 0x4ed9e0  (from Ped.cpp)
 };
