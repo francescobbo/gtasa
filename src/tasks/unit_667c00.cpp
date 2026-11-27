@@ -73,7 +73,6 @@ void* Func_4de870_669(void* clump, int group, int id, float delta); // 0x4de870 
 int Func_444000();                         // 0x444000
 extern char gCams[];                // 0xbfc5c8 camera mode word, 0x238 apart
 extern unsigned char gActiveCam;           // 0xbfc4a1
-struct CPedHeld_669 { char* Func_5fc010(); };  // 0x5fc010 (this: the ped) the held object
 extern unsigned short gModelId;     // 0x93ffb4 CJ_CIGGY
 int RandomRange(int lo, int hi);           // 0x407320
 struct CFacialView_669 { void Func_6bf910(int a0, int a1); }; // 0x6bf910
@@ -263,7 +262,7 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
             AddScriptCommand_669(ped, t);
         }
     }
-    char* held = ((CPedHeld_669*)ped)->Func_5fc010();
+    char* held = (char *)(((CPed*)ped)->Func_5fc010());
     if (held && *(short*)(held + 0x22) == gModelId && !gIkMgr.Func_635f30(ped)
         && RandomRange(0, 0x3c) == 0xf) {
         CTask* f = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x133);
