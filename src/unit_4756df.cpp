@@ -574,7 +574,6 @@ struct CVehPoolM_477 { char* AtHandle(int h); }; // 0x4049b0
 extern CVehPoolM_477* gVehPoolM_477;            // 0xc018ac
 struct CPedPoolM_477 { char* AtHandle(int h); }; // 0x4049e0
 extern CPedPoolM_477* gPedPoolM_477;            // 0xc018a8
-struct CPedM_477 { char Func_5fb9a0(); };       // 0x5fb9a0 (the player)
 extern int g_9e22a0;                        // 0x9e22a0
 void Func_4a0db0_87c();                         // 0x4a0db0
 void Func_53b1c0_88e(int a);                    // 0x53b1c0
@@ -762,7 +761,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         if (gScriptParams[1])
             return 0;
         *(int*)(p + 0x78c) = 0;
-        if (((CPedM_477*)p)->Func_5fb9a0()) {
+        if (((CPed*)p)->IsPlayer()) {
             g_9e22a0 = 0;
             Func_578940(0);
         }
