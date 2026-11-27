@@ -427,9 +427,6 @@ extern CSequence_lb gSequences[0x40];              // 0xca5108
 extern char gSequenceInUse[0x40];                  // 0xca50c0
 extern int  gOpenSequence;                         // 0x946bb8
 extern char gScrThings4[0x40][4];         // 0xabb8f8
-struct CTaskUseSequence_lb {
-    void Ctor_657940(int i); // 0x657940
-};
 struct CMissionEntitiesA_lb {
     void Add(int handle, char type); // 0x468700
 };
@@ -627,7 +624,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             return 0;
         void* t = TaskNew(0x1c);
         if (t)
-            ((CTaskUseSequence_lb*)t)->Ctor_657940(i);
+            ((CTask*)t)->Ctor_657940(i);
         Func_46ad60(ped, t, command);
         return 0;
     }
