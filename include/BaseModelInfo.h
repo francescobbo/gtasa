@@ -20,6 +20,8 @@ public:
     virtual void Vfunc12(int a0); // 0x4cea90
     virtual void Vfunc13(); // 0x4ceaa0
     virtual int Vfunc14(); // 0x4ceab0
+    void AddRef();    // 0x4ceb90 (Entity.cpp: CreateRwObject)
+    void RemoveRef(); // 0x4ceba0 (Entity.cpp: DeleteRwObject)
 };
 
 class CAtomicModelInfo : public CBaseModelInfo { // vtable 0x8a576c

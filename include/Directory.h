@@ -2,6 +2,12 @@
 // CDirectory: shared class of the units' copies CDirectory_40a, CDirectory_4e0, CDirectory_541, CDirectory_5bc, CDirectory_5bf, CDirectory_5cc (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+// cd image directory: entries (0x20: offset +0, size +4 (u16), name +8)
 class CDirectory {
 public:
+    char* Find(const char* name);                                     // 0x541d60
+    bool FindItem(const char* name, unsigned* offset, unsigned* size); // 0x541db0
+    char* entries; // +0x0
+    int capacity;  // +0x4
+    int count;     // +0x8
 };

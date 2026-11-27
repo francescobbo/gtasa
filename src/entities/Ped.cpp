@@ -1655,7 +1655,6 @@ int RpHAnimIDGetIndex_6029(void* hier, int tag);                       // 0x7f99
 char* RpHAnimHierarchyGetMatrixArray_6029(void* h);                    // 0x7f9920
 void Func_747290(CEntity* e, float a, float b, float c, float d, float e2, float f); // 0x747290
 void Func_5fb660(void* clump);                                    // 0x5fb660
-bool Func_75efd0(float x, float y, float z, float* dx, float* dy); // 0x75efd0
 bool Func_7608e0();                                               // 0x7608e0
 bool WheelEffectsInterior();                                               // 0x7608d0
 unsigned HashKeyUpper(const char* s);                             // 0x54d090
@@ -1806,7 +1805,7 @@ void CPed::DoPreRender() {
     char nearBlast = 0, onBoat = 0;
     if (*(int*)(p + 0x598) == 0 || *(int*)(p + 0x598) == 1) {
         CVector pos = *Pos_6029(this);
-        if (Func_75efd0(pos.x, pos.y, pos.z, &wobble, &wobble) && !Func_7608e0())
+        if (Func_75efd0(pos, &wobble, &wobble) && !Func_7608e0())
             nearBlast = 1;
     }
     if (m_pedState == 0x32) {

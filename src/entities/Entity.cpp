@@ -5,23 +5,13 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "Ped.h"
 #include "PtrList.h"
+#include "BaseModelInfo.h"
+#include "ModelInfo.h"
+#include "AnimAssoc.h"
+#include "Directory.h"
 #include "PtrListDouble.h"
 void* Func_825120(int); // 0x825120
-struct CModelInfo_5423 { // placeholder: model info entry, flags word at +0x12
-    char pad_0[0x12];
-    unsigned short field_12; // +0x12
-};
-extern CModelInfo_5423* g_b12818[]; // 0xb12818
-struct RwObject_5423 { // placeholder: the entity's rw object, its frame at +0x4
-    int pad_0;
-    int field_4; // +0x4
-};
 
-class CUnk_5423e0 { // placeholder: class unknown (row 0x5423e0)
-public:
-    char pad_0[0x7];
-    char field_7; // +0x7
-};
 
 
 // ---- CEntity (exe bring-up). Layout: include/Placeable.h.
@@ -29,28 +19,18 @@ public:
 extern char* gModelInfos_542[20000];       // 0xb12818
 bool IsGlassModel(void* entity);   // 0x46f6c0
 bool IsTrafficLight(int model);    // 0x4a3ae0
-struct CModelInfo2dfx_542 {
-    char* Get2dEffect(int i);             // 0x4cec80
-};
 void AddPreRenderEntity_4a30d0(void* e);  // 0x4a30d0
 
 // cd image directory: entries (0x20: offset +0, size +4 (u16), name +8), count +8
-struct CDirectory_541 {
-    char* entries;
-    int capacity;
-    int count;
-    char* Find(const char* name);
-    bool FindItem(const char* name, unsigned* offset, unsigned* size);
-};
 // 0x541d60
-char* CDirectory_541::Find(const char* name) {
+char* CDirectory::Find(const char* name) {
     for (int i = 0; i < count; i++)
         if (!_stricmp(entries + i * 0x20 + 8, name))
             return entries + i * 0x20;
     return 0;
 }
 // 0x541db0
-bool CDirectory_541::FindItem(const char* name, unsigned* offset, unsigned* size) {
+bool CDirectory::FindItem(const char* name, unsigned* offset, unsigned* size) {
     char* e = Find(name);
     if (!e)
         return false;
@@ -81,7 +61,7 @@ void CEntity::SetModelIndex(int a0) { SetModelIndexNoCreate(a0); CreateRwObject(
 // 0x542460
 void CEntity::UpdateRwFrame() {
     if (m_rwObject) {
-        Func_825120(((RwObject_5423*)m_rwObject)->field_4);
+        Func_825120(*(int*)((char*)m_rwObject + 4));
         return;
     }
 }
@@ -146,7 +126,7 @@ bool CEntity::HasPreRenderEffects() {
         return true;
     mi = gModelInfos_542[id];
     for (int i = 0; i < (unsigned char)mi[0xd]; i++)
-        if (!((CModelInfo2dfx_542*)mi)->Get2dEffect(i)[0xc])
+        if (!((CModelInfo*)mi)->Get2dEffect(i)[0xc])
             return true;
     return false;
 }
@@ -240,10 +220,19 @@ bool CEntity::Func_5429a0(int x, int y) {
 }
 
 // 0x542a40
-void CEntity::MarkAsLodEntity() { m_flags = m_flags & -2 | 0x10100; g_b12818[m_modelIndex]->field_12 |= 32; }
+void CEntity::MarkAsLodEntity() { m_flags = m_flags & -2 | 0x10100; *(unsigned short*)(gModelInfos_542[m_modelIndex] + 0x12) |= 32; }
+
+// 0x542b30
+void CEntity::Func_542b30() {
+    if ((*(short*)(gModelInfos_542[m_modelIndex] + 0x12) & 0x7800) != 0x2800) {
+        Func_738740(this);
+        m_flagBits.bit7 = 0;
+    }
+}
 
 // 0x542b70
-CUnk_5423e0* Func_542b70(CUnk_5423e0* p0, char a1) { p0->field_7 = a1; return p0; }
+// material callback: byte +7 (the colour's alpha) = data
+void* Func_542b70(void* material, void* data) { ((char*)material)[7] = (char)(int)data; return material; }
 
 void  RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
 void  RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
@@ -252,7 +241,7 @@ void  RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* 
 void* Func_542b80(void* atomic, void* data) {
     char* geo = *(char**)((char*)atomic + 0x18);
     *(unsigned*)(geo + 8) |= 0x40;
-    RpGeometryForAllMaterials(geo, (void* (*)(void*, void*))Func_542b70, data);
+    RpGeometryForAllMaterials(geo, Func_542b70, data);
     return atomic;
 }
 
@@ -293,7 +282,6 @@ bool IsEntityPointerValid(CEntity* entity) {
     return false;
 }
 
-struct CModelVirt_543 { virtual void v0(); virtual char* AsAtomic(); };
 // World sectors: 120 x 120 of 50 units (buildings single list +0, dummies double list +4) at
 // 0xc103f0, 16 x 16 repeat sectors (vehicles, peds, objects double lists) at 0xc2c5f0, and
 // 30 x 30 lod lists of 200 units at 0xc2d1f0.
@@ -316,7 +304,7 @@ CVector* CEntity::Get2dEffectPosById(CVector* out, int id) {
     char* mi = gModelInfos_542[m_modelIndex];
     int n = *(unsigned char*)(mi + 0xd);
     for (int i = 0; i < n; i++) {
-        char* fx = ((CModelInfo2dfx_542*)mi)->Get2dEffect(i);
+        char* fx = ((CModelInfo*)mi)->Get2dEffect(i);
         if (*(unsigned char*)(fx + 0xc) == 8 && *(int*)(fx + 0x10) == id) {
             if (!m_matrix) {
                 AllocateMatrix();
@@ -340,7 +328,7 @@ char* CEntity::Get2dEffect(unsigned type, bool check) {
     char* found[32];
     int n = 0;
     for (int i = 0; i < *(unsigned char*)(mi + 0xd); i++) {
-        char* fx = ((CModelInfo2dfx_542*)mi)->Get2dEffect(i);
+        char* fx = ((CModelInfo*)mi)->Get2dEffect(i);
         if (*(unsigned char*)(fx + 0xc) != type)
             continue;
         if (check && !GetPedAttractorManager()->HasSpace(fx, this))
@@ -445,9 +433,9 @@ void CEntity::SetModelIndexNoCreate(int id) {
         m_flagBits.bit14 = 1;
     if (!(mi[0x12] & 0x40))
         m_flagBits.bit27 = 0;
-    CModelVirt_543* v = (CModelVirt_543*)mi;
-    if (v->AsAtomic() && !(*(short*)(v->AsAtomic() + 0x12) & 0x8000) &&
-        (*(short*)(v->AsAtomic() + 0x12) & 0x7800) == 0x3000)
+    CBaseModelInfo* v = (CBaseModelInfo*)mi;
+    if (((char*)v->Vfunc1()) && !(*(short*)(((char*)v->Vfunc1()) + 0x12) & 0x8000) &&
+        (*(short*)(((char*)v->Vfunc1()) + 0x12) & 0x7800) == 0x3000)
         AddPreRenderEntity_4a30d0(this);
 }
 
@@ -481,7 +469,7 @@ void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool e, CEntity
 // 0x5430a0
 void CEntity::Process2dEffects() {
     m_flags &= 0xfeffffff;
-    CModelInfo2dfx_542* mi = (CModelInfo2dfx_542*)gModelInfos_542[m_modelIndex];
+    CModelInfo* mi = (CModelInfo*)gModelInfos_542[m_modelIndex];
     int n = ((unsigned char*)mi)[0xd];
     for (int i = 0; i < n; i++) {
         char* fx = mi->Get2dEffect(i);
@@ -583,23 +571,10 @@ void* RpSkinGeometryGetSkin_543(void* geo);    // 0x7fbd60
 void  RpClumpForAllAtomics_77e360(void* clump, void* (*cb)(void*, void*), void* data); // 0x77e360
 void* AtomicRemoveAnimFromSkin(void*, void*); // 0x762330
 void  RpClumpDestroy(void* clump);         // 0x77eb00
-struct CModelInfoRef_543 {
-    void RemoveRef(); // 0x4ceba0
-};
 void  RemoveTxdRef_409b50(int slot);              // 0x409b50 (placeholder: callee of +0x28)
 extern int gNumBuildingsWithRw;         // 0xbfeb1c
 extern CPtrListDouble gAnimatedBuildings_c100cc; // 0xc100cc
 void  Func_734b90(void* e);                // 0x734b90
-struct CModelVirt_5439 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
-    virtual char GetModelType(); };
-struct CModelInfoV_543 {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9();
-    virtual void v10();
-    virtual char* CreateInstance(); // +0x2c
-    void AddRef();                   // 0x4ceb90
-};
-extern CModelInfoV_543* gModelInfos_543[]; // 0xb12818
 extern char gCreatingDamaged;       // 0xb12810
 extern int  gNumBuildingsWithRw;  // 0xbfeb1c
 bool  IsGlassBreakable_543(void* e);       // 0x4a3130
@@ -607,9 +582,6 @@ void  SetupBreakableGlass(void* e);    // 0x4a31c0
 void  SetupAtomicPipeline(char* atomic, int a); // 0x5f2cd0
 void* PtrNodeDoubleAlloc(size_t); // 0x567e70
 void* GetAnimHierarchy_543(char* clump);   // 0x4dbc50
-struct CAnimTime_543 {
-    void SetCurrentTime(float t); // 0x4d8c70 (unit_4d8050.cpp)
-};
 int   GetLodIndex(void* e);            // 0x409a30
 char* GetFirstAtomic_543(char* clump);     // 0x761690
 int   IsBuildingAtomic(char* atomic);  // 0x5f3a10
@@ -627,7 +599,7 @@ void CEntity::Remove2dEffects() {
     char* mi = gModelInfos_542[m_modelIndex];
     int n = *(unsigned char*)(mi + 0xd);
     for (int i = 0; i < n; i++) {
-        char* fx = ((CModelInfo2dfx_542*)mi)->Get2dEffect(i);
+        char* fx = ((CModelInfo*)mi)->Get2dEffect(i);
         char type = fx[0xc];
         if (type == 3) {
             if (fx[0x34] == 5)
@@ -667,13 +639,13 @@ void CEntity::Remove2dEffects() {
 void CEntity::CreateRwObject() {
     if (!m_flagBits.bit7)
         return;
-    CModelInfoV_543* mi = gModelInfos_543[m_modelIndex];
+    CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos_542[m_modelIndex];
     if (m_flagBits.bit9) {
         gCreatingDamaged = 1;
-        m_rwObject = mi->CreateInstance();
+        m_rwObject = mi->Vfunc11();
         gCreatingDamaged = 0;
     } else
-        m_rwObject = mi->CreateInstance();
+        m_rwObject = mi->Vfunc11();
     if (!m_rwObject)
         return;
     if (m_type == 1)
@@ -708,7 +680,7 @@ void CEntity::CreateRwObject() {
             if (h) {
                 void* mine = GetAnimHierarchy_543((char*)m_rwObject);
                 if (mine)
-                    ((CAnimTime_543*)mine)->SetCurrentTime(*(float*)((char*)h + 0x20));
+                    ((CAnimAssoc*)mine)->SetCurrentTime(*(float*)((char*)h + 0x20));
             }
         }
     }
@@ -739,7 +711,7 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
         m_matrix->Func_5b1180((CMatrix*)(*(char**)((char*)m_rwObject + 4) + 0x10));
     }
     char r = *(char*)m_rwObject;
-    if (r != 1 && r == 2 && (*(unsigned short*)((char*)gModelInfos_543[m_modelIndex] + 0x12) & 0x100)) {
+    if (r != 1 && r == 2 && (*(unsigned short*)(gModelInfos_542[m_modelIndex] + 0x12) & 0x100)) {
         if ((m_typeStatus & 7) == 4) {
             if (!((CPhysical*)this)->field_b4)
                 ((CPhysical*)this)->AddToMovingList();
@@ -755,7 +727,7 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
             n->AddToList(&gAnimatedBuildings_c100cc);
         }
     }
-    gModelInfos_543[m_modelIndex]->AddRef();
+    ((CBaseModelInfo*)gModelInfos_542[m_modelIndex])->AddRef();
     m_rwObjectListNode = GetLodIndex(this);
     Process2dEffects();
 }
@@ -764,11 +736,11 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
 // 0x543890
 void CEntity::DetachFromRwObject() {
     if (m_rwObject) {
-        ((CModelInfoRef_543*)gModelInfos_542[m_modelIndex])->RemoveRef();
+        ((CBaseModelInfo*)gModelInfos_542[m_modelIndex])->RemoveRef();
         RemoveTxdRef_409b50(m_rwObjectListNode);
         m_rwObjectListNode = 0;
         char* mi = gModelInfos_542[m_modelIndex];
-        if (((CModelVirt_5439*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
+        if (((CBaseModelInfo*)mi)->Vfunc4() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
             (m_typeStatus & 7) != 4)
             gAnimatedBuildings_c100cc.DeleteItem(this);
         Remove2dEffects();
@@ -793,13 +765,13 @@ void CEntity::DeleteRwObject() {
         RpClumpDestroy(rw);
     }
     m_rwObject = 0;
-    ((CModelInfoRef_543*)gModelInfos_542[m_modelIndex])->RemoveRef();
+    ((CBaseModelInfo*)gModelInfos_542[m_modelIndex])->RemoveRef();
     RemoveTxdRef_409b50(m_rwObjectListNode);
     m_rwObjectListNode = 0;
     if ((m_typeStatus & 7) == 1)
         gNumBuildingsWithRw--;
     char* mi = gModelInfos_542[m_modelIndex];
-    if (((CModelVirt_5439*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
+    if (((CBaseModelInfo*)mi)->Vfunc4() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
         (m_typeStatus & 7) != 4)
         gAnimatedBuildings_c100cc.DeleteItem(this);
     Remove2dEffects();
@@ -891,7 +863,7 @@ void* RenderRoadSign_734130(void* fx, CVector* cam); // 0x734130 (2d effect type
 void CEntity::RenderRoadSigns() {
     if (!m_flagBits.bit24)
         return;
-    CModelInfo2dfx_542* mi = (CModelInfo2dfx_542*)gModelInfos_542[m_modelIndex];
+    CModelInfo* mi = (CModelInfo*)gModelInfos_542[m_modelIndex];
     int n = ((unsigned char*)mi)[0xd];
     if (n <= 0)
         return;
@@ -1070,8 +1042,6 @@ extern char  g_c0fd3a;          // 0xc0fd3a
 extern char  g_c0fd39;          // 0xc0fd39
 extern unsigned gTimeMs;        // 0xc0fd74
 extern float gWind;             // 0xd0d040 wind strength
-extern float gWindTable_93f6f8[];   // 0x93f6f8 (16 + 1)
-bool Func_75efd0(CVector pos, float* dx, float* dy); // 0x75efd0 wind sources
 // trees sway in the wind: the frame's at vector gets an x / y lean (a table walk in strong wind,
 // else a sine of time), stronger for model kind 0x1000, plus the local wind sources
 // 0x544b50
@@ -1105,7 +1075,6 @@ void CEntity::ApplyWindSway() {
     UpdateRwFrame();
 }
 
-extern float gWindTable_93f738[]; // 0x93f738 (32 entries)
 // leans the matrix's at vector: a table walk over (x + y, time) scaled by the wind strength
 // 0x544d30
 void CEntity::Func_544d30() {
@@ -1189,17 +1158,6 @@ void CEntity::UpdateAnim() {
     UpdateClumpAnim(m_rwObject, (float)(gTimeStep / 50.0), !m_flagBits.bit17);
 }
 
-struct CMiV_545 {
-    virtual void v0();
-    virtual char* AsAtomicModelInfo(); // +4
-    virtual void v2(); virtual void v3();
-    virtual char GetModelType();       // +0x10
-};
-struct CEntityPR_545 {
-    void Func_731390(); // 0x731390 (lights of the model's 2d effects)
-    void Func_542a60(); // 0x542a60
-    void Func_542b30(); // 0x542b30
-};
 int   Func_846460_545(void* atomic);                       // 0x846460
 void  RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
 void* Func_5426f0_545(void* material, void* data);         // 0x5426f0
@@ -1269,11 +1227,11 @@ static void Flicker_545(CEntity* e, float c, unsigned char r, unsigned char g, u
 // flickering lamps, shadows, glass, moving-part frames), and the pole shadows of some models
 // 0x545dc0
 void CEntity::PreRender() {
-    CMiV_545* mi = (CMiV_545*)gModelInfos_542[m_modelIndex];
-    char* ami = mi->AsAtomicModelInfo();
+    CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos_542[m_modelIndex];
+    char* ami = (char*)mi->Vfunc1();
     char* mb = (char*)mi;
     if (mb[0xd])
-        ((CEntityPR_545*)this)->Func_731390();
+        Func_731390();
     if (!(*(unsigned short*)(mb + 0x12) & 1)) {
         *(unsigned short*)(mb + 0x12) |= 1;
         char* atomic;
@@ -1283,7 +1241,7 @@ void CEntity::PreRender() {
         alpha = alpha < 0xef ? alpha + 0x10 : 0xff;
         if (ami)
             SetupAtomicPipeline(*(char**)(ami + 0x1c), 0);
-        else if (mi->GetModelType() == 5)
+        else if (mi->Vfunc4() == 5)
             SetupClumpPipeline(*(void**)(mb + 0x1c), 0);
     }
     if (!(m_flags & 0x200000))
@@ -1302,7 +1260,7 @@ void CEntity::PreRender() {
     int type = m_typeStatus & 7;
     if (type == 1) {
         if (ami && (*(unsigned short*)(ami + 0x12) & 0x7800) == 0x4800)
-            ((CEntityPR_545*)this)->Func_542a60();
+            Func_542a60();
         return;
     }
     if (type != 4 && type != 5)
@@ -1340,7 +1298,7 @@ void CEntity::PreRender() {
             unsigned char w = (unsigned char)(int)(c * 255.0);
             Flicker_545(this, c, v, v, v, 32.0f, c, c, c, w, w, w);
         } else if (IsGlassModel(this)) {
-            ((CEntityPR_545*)this)->Func_542b30();
+            Func_542b30();
         } else if (objFlags & 1) {
             Func_459c10_545(this);
             UpdateRW();

@@ -211,6 +211,17 @@ pattern was proven.
   `X() : CTaskSimpleRunAnim(0, 143, 4.0f, 412, "Cower", 0) {}` inline in X, the base ctor only declared with a `// 0x` comment;
   pushed zeros come from the null-test register, string pushes are literals (`0x4936b0`, 24 such, `clone4.py`).
 
+- **`mov eax,1` / `xor eax,eax` for a bool function** (callers `test al,al`) comes from `return a < b;`,
+  not from `if (a < b) return true; return false;` (that gives `mov al,1`). CEntity `0x544060`, `0x5429a0`,
+  `0x543f10`.
+- **Inlined `new` of a node with a 1-member ctor** (`call alloc; test; je; mov [eax],x; jmp; xor eax,eax`):
+  `T* p = (T*)Alloc(n); T* q; if (p) { p->item = x; q = p; } else q = 0;`. Plain `if (p) p->item = x;`
+  falls through instead (`0x542ec0`, `0x542f60`, CreateRwObject `0x543600`).
+- **Entity position read twice** (`lea ecx,[m+0x30]` / `lea eax,[this+4]` on both paths) is two separate
+  `(m_matrix ? m_matrix->pos : placement)` expressions, one per coordinate (GetPosition inlined,
+  `0x544d30`); a single `p = &m_matrix->pos; if (!m_matrix) p = &placement;` gives the
+  `lea ecx,[eax+0x30]; test eax,eax; jne` form (`0x544b50`).
+
 ## Idioms seen in this codebase
 
 - COM release: `if (p) p->Release(); p = NULL;` (NULL store outside the if).

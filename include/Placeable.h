@@ -26,7 +26,6 @@ class CPlaceable;
 // a CMatrix in the list at 0xc01600, with its owner and list links (unit_56061a.cpp 0x55fcb0, 0x55fcc0)
 struct CMatrixLink : CMatrix {
     CMatrixLink();       // 0x55fcb0
-    ~CMatrixLink();      // 0x5b1130 (destroys the attached rw matrix it owns)
     CPlaceable* owner;   // +0x48
     CMatrixLink* prev;   // +0x4c
     CMatrixLink* next;   // +0x50
