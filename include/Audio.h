@@ -35,4 +35,6 @@ public:
     void Func_5134e0(int sfx, float* pos); // 0x5134e0  (from unit_47a1b1.cpp)
     char Func_5131c0(); // 0x5131c0 (current station)  (from unit_47a1b1.cpp)
     char* Func_513350(); // 0x513350  (from unit_46f3a0.cpp)
+    void Func_5130f0(int a, int b);              // 0x5130f0  (from unit_4d9422.cpp)
+    void Func_5140c0(unsigned char station, int a); // 0x5140c0  (from unit_4d9422.cpp)
 };
