@@ -1773,10 +1773,7 @@ struct CScriptList_b08408_la {
 extern CScriptList_b08408_la gList_b08408; // 0xb08408
 extern char g_bfc46d_la;             // 0xbfc46d
 extern float gCamPos_bfcbc8_la[3];  // 0xbfcbc8
-struct CAudio_la {
-    char Func_5131c0(); // 0x5131c0 (current station)
-};
-extern CAudio_la gAudio_la;         // 0x93c998
+extern CAudio gAudio_la;         // 0x93c998
 extern char g_916448;            // 0x916448
 extern char g_916449;            // 0x916449
 extern CCamera gCameraY_la;     // 0xbfc448
