@@ -1175,8 +1175,7 @@ struct CFxSystem_5ff {
 };
 extern CFxSystem_5ff* gFxSys_b12610;            // 0xb12610 (footstep dust)
 extern CFxSystem_5ff* gWheelDustFx;            // 0xb12604 (footstep surface particles)
-struct CSurfaceInfos_5ff { bool Func_577050(int s); }; // 0x577050
-extern CSurfaceInfos_5ff gSurfaceInfos_5ff;     // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos_5ff;     // 0xc0c750
 extern char g_bfff22;                           // 0xbfff22 (no footstep particles)
 static inline float Jitter_5ff(double k, double c) {
     float r = (float)(rand() / 32767.0);

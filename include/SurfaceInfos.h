@@ -24,4 +24,5 @@ public:
     int IsProcObjSurface2(int surface); // 0x577190  (from unit_5f1820.cpp)
     bool Func_576f10(int surface); // 0x576f10  (from unit_5fc40e.cpp)
     bool Func_576e30(int s); // 0x576e30  (from Ped.cpp)
+    bool Func_577050(int s); // 0x577050  (from Ped.cpp)
 };
