@@ -1,4 +1,5 @@
 #include <math.h>
+#include "VehCtor.h"
 #include "IdList.h"
 #include "Wanted.h"
 #include "PedIntel.h"
@@ -63,18 +64,6 @@ extern unsigned short gPedGroups_c9c090[][23]; // 0xc9c090
 extern char gStreamingLoaded_4229[][0x14];   // 0x95c8b0
 void* VehicleNew(unsigned size); // 0x71d270 (vehicle pool operator new)
 // vehicle class ctors by model type (model info +0x3c); thiscall on the new memory
-struct CVehCtor_4226 {
-    char* Ctor1(int model, int createdBy);         // 0x6fd7a0
-    char* Ctor2(int model, int createdBy);         // 0x7032e0
-    char* Ctor3(int model, int createdBy);         // 0x6f8a10
-    char* Ctor4(int model, int createdBy);         // 0x6fdb00
-    char* Ctor5(int model, int createdBy);         // 0x6f3a90
-    char* Ctor6(int model, int createdBy);         // 0x706300
-    char* Ctor9(int model, int createdBy);         // 0x6ee0a0
-    char* Ctor10(int model, int createdBy);        // 0x6ee540
-    char* Ctor11(int model, int createdBy);        // 0x7054c0
-    char* CtorDefault(int model, int createdBy, int a); // 0x6def80
-};
 extern char* gModelInfos_4226[20000]; // 0xb12818
 // a new vehicle of the model's vehicle type (+0x3c), or 0 when the pool is full (types 9 and 10 get flag
 // 0x10 of +0x614, also through NULL then, sic)
@@ -85,38 +74,38 @@ char* CreateVehicleForModel(int model, int createdBy) {
     switch (*(int*)(gModelInfos_4226[model] + 0x3c)) {
     case 1:
         m = VehicleNew(0x99c);
-        return m ? ((CVehCtor_4226*)m)->Ctor1(model, createdBy) : 0;
+        return m ? ((CVehCtor*)m)->Ctor1(model, createdBy) : 0;
     case 2:
         m = VehicleNew(0x9bc);
-        return m ? ((CVehCtor_4226*)m)->Ctor2(model, createdBy) : 0;
+        return m ? ((CVehCtor*)m)->Ctor2(model, createdBy) : 0;
     case 3:
         m = VehicleNew(0xa18);
-        return m ? ((CVehCtor_4226*)m)->Ctor3(model, createdBy) : 0;
+        return m ? ((CVehCtor*)m)->Ctor3(model, createdBy) : 0;
     case 4:
         m = VehicleNew(0xa04);
-        return m ? ((CVehCtor_4226*)m)->Ctor4(model, createdBy) : 0;
+        return m ? ((CVehCtor*)m)->Ctor4(model, createdBy) : 0;
     case 5:
         m = VehicleNew(0x7e8);
-        return m ? ((CVehCtor_4226*)m)->Ctor5(model, createdBy) : 0;
+        return m ? ((CVehCtor*)m)->Ctor5(model, createdBy) : 0;
     case 6:
         m = VehicleNew(0x6ac);
-        return m ? ((CVehCtor_4226*)m)->Ctor6(model, createdBy) : 0;
+        return m ? ((CVehCtor*)m)->Ctor6(model, createdBy) : 0;
     case 9:
         m = VehicleNew(0x814);
-        v = m ? ((CVehCtor_4226*)m)->Ctor9(model, createdBy) : 0;
+        v = m ? ((CVehCtor*)m)->Ctor9(model, createdBy) : 0;
         v[0x614] |= 0x10;
         return v;
     case 10:
         m = VehicleNew(0x838);
-        v = m ? ((CVehCtor_4226*)m)->Ctor10(model, createdBy) : 0;
+        v = m ? ((CVehCtor*)m)->Ctor10(model, createdBy) : 0;
         v[0x614] |= 0x10;
         return v;
     case 11:
         m = VehicleNew(0x9f4);
-        return m ? ((CVehCtor_4226*)m)->Ctor11(model, createdBy) : 0;
+        return m ? ((CVehCtor*)m)->Ctor11(model, createdBy) : 0;
     default:
         m = VehicleNew(0x988);
-        return m ? ((CVehCtor_4226*)m)->CtorDefault(model, createdBy, 1) : 0;
+        return m ? ((CVehCtor*)m)->CtorDefault(model, createdBy, 1) : 0;
     }
 }
 
