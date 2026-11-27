@@ -4662,7 +4662,6 @@ extern char g_bd6f40;                         // 0xbd6f40
 extern CAudio gAudio_d10;                        // 0x93c998
 extern CCamera gCamera_d10;                      // 0xbfc448
 struct CPedIntelligence_d10 { void Func_61da30(bool setDefault); }; // 0x61da30
-struct CTaskMgr_d10 { void SetTask(void* task, int slot, int b); };  // 0x6add10
 int Func_6758b0_d10(char* veh, int seat);                           // 0x6758b0
 char* Func_631570(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
 extern int gPopulationCounts_d10[];                                 // 0xc9bf7c
@@ -5488,7 +5487,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         char* veh = gVehiclePool_f->AtHandle(gScriptParams[0]);
         char* ped = Func_631570(veh, 1, -1, 0, 0, 0);
         ((CPed*)ped)->SetCharCreatedBy(2);
-        ((CTaskMgr_d10*)(*(char**)(ped + 0x47c) + 4))->SetTask(0, 3, 0);
+        ((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->SetTask(0, 3, 0);
         *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
         gPopulationCounts_d10[0]++;
         int i = (ped - gPedPool_483->objects) / 0x7c4;
