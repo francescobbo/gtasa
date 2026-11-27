@@ -1,5 +1,6 @@
 // Unit row 0x4ff2d9-0x507360 (no RTTI; among audio classes): CUserTracks (AEUserTracks.h), a thread starter, small helpers of unknown classes.
 #include <windows.h>
+#include "AESoundManager.h"
 #include "AudioEngine.h"
 #include "SurfaceInfos.h"
 #include "Pad.h"
@@ -578,8 +579,7 @@ bool CUnk_4ff2d9::Func_5005a0() { return field_428_b5; }
 struct CVehBankSlot_500 { short bank; short users; };
 extern CVehBankSlot_500 gVehBankSlots[10]; // 0xbfaf64
 extern short gVehBankNext_bfaf5c;                 // 0xbfaf5c (round-robin start)
-struct CAESoundManager_500 { void Func_4fbb90(short slot, char a1); }; // 0x4fbb90 (stops the slot's sounds)
-extern CAESoundManager_500 gSoundManager_500;     // 0xbf2278
+extern CAESoundManager gSoundManager_500;     // 0xbf2278
 // a vehicle bank slot holding bank (one more user if it already does; else a free one, loaded), -1 when none
 // 0x500610
 short CAEVehicleAudioEntity::RequestBankSlot(short bank) {
