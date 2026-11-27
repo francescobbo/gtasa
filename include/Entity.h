@@ -75,6 +75,7 @@ public:
     void Func_542730();            // 0x542730 the matrix leans against the wind
     void Func_542a60();            // 0x542a60 the rw frame turns about z with the time
     void Func_542b30();            // 0x542b30 0x738740 unless the model kind is 5, clears bit7
+    void* Func_46f200();           // 0x46f200 the rw object's frame matrix (+0x10)
     void Func_731390();            // 0x731390 (lights of the model's 2d effects)
     bool Func_5429a0(int x, int y);
     bool Func_544210();            // 0x544210 the col box is not beyond the frustum planes

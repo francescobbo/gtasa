@@ -299,8 +299,6 @@ bool IsEntityPointerValid(CEntity* entity) {
 // World sectors: 120 x 120 of 50 units (buildings single list +0, dummies double list +4) at
 // 0xc103f0, 16 x 16 repeat sectors (vehicles, peds, objects double lists) at 0xc2c5f0, and
 // 30 x 30 lod lists of 200 units at 0xc2d1f0.
-struct CPtrNode_544 { void* item; CPtrNode_544* next; };
-struct CPtrNodeDouble_544 { void* item; CPtrNodeDouble_544* next; CPtrNodeDouble_544* prev; };
 struct CSector_544 { CPtrList buildings; CPtrListDouble dummies; };
 struct CRepeatSector_544 { CPtrListDouble lists[3]; };
 extern CSector_544 gSectors[120 * 120];      // 0xc103f0
@@ -458,7 +456,6 @@ struct CEscalators_543 {
     void Func_46fae0(void* data); // 0x46fae0
 };
 extern CEscalators_543 g_b08648_543; // 0xb08648
-struct CEntityRw_543 { void* Func_46f200(); }; // 0x46f200 the rw object's frame matrix (+0x10)
 struct CFx_b125e0_543 { void Func_4a7a70(void* entity, void* fxData, void* fx, void* matrix); }; // 0x4a7a70
 extern CFx_b125e0_543 gFx_b125e0_543; // 0xb125e0
 unsigned char Func_729df0(unsigned short id); // 0x729df0
@@ -493,7 +490,7 @@ void CEntity::Process2dEffects() {
                 g_b08648_543.Func_46fae0(fx + 0x38);
             break;
         case 1:
-            gFx_b125e0_543.Func_4a7a70(this, fx + 0x10, fx, ((CEntityRw_543*)this)->Func_46f200());
+            gFx_b125e0_543.Func_4a7a70(this, fx + 0x10, fx, Func_46f200());
             break;
         case 7: {
             m_flagBits.bit24 = 1;
