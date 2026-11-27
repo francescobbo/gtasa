@@ -214,11 +214,10 @@ struct CDamage_6627 {
 };
 extern CPad gPad0Stick; // 0xc007e8 pad 0
 extern int gGameLogicState;   // 0x9e2358
-struct CEventGroup_6627 { CEvent* Add(CEvent* e, bool flag); }; // 0x4b2b30
 
 static inline CUnk_61bb76* Intel_6627(void* ped) { return (CUnk_61bb76*)((CPed*)ped)->m_intelligence; }
-static inline CEventGroup_6627* Events_6627(void* ped) {
-    return (CEventGroup_6627*)((char*)((CPed*)ped)->m_intelligence + 0x68);
+static inline CEventGroup* Events_6627(void* ped) {
+    return (CEventGroup*)((char*)((CPed*)ped)->m_intelligence + 0x68);
 }
 
 // next subtask after the finished one (field_8): quitting (+0x3c) ends through 0x516 / 0x330; else
