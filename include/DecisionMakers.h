@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CDecisionMakers {
 public:
+    int Func_623650(int a0, int a1, int a2); // 0x623650  (from unit_4756df.cpp)
 };

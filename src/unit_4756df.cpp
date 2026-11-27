@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "DecisionMakers.h"
 #include "ObjectPool.h"
 #include "StreamedScripts.h"
 #include "MissionEntities.h"
@@ -847,8 +848,7 @@ extern unsigned char gClockDayOfWeek;          // 0xbfd4c3
 void Func_5a10a0(int handle, char on);      // 0x5a10a0
 int  GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 int  GetScriptThingHandle(int index, unsigned char type); // 0x488ad0
-struct CDecisionMakers_477 { int Func_623650(int a0, int a1, int a2); }; // 0x623650
-CDecisionMakers_477* GetDecisionMakers();   // 0x46d320
+CDecisionMakers* GetDecisionMakers();   // 0x46d320
 extern CMissionEntities gMissionEntities; // 0xb081a8
 extern CObjectPool* gObjectPool_477;        // 0xc018b4
 void SetEntryExitFlag4000ByName(const char* name, char on); // 0x4425a0
@@ -1194,7 +1194,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         if (gScriptParams[0] != -1)
             from = GetScriptThingIndex(gScriptParams[0], 7);
         GetScriptThingIndex(PeekIntParam(), 7); // result unused, as in the original
-        int h = ((CDecisionMakers_477*)GetDecisionMakers())->Func_623650(from, 0, missionCleanup);
+        int h = ((CDecisionMakers*)GetDecisionMakers())->Func_623650(from, 0, missionCleanup);
         gScriptParams[0] = GetScriptThingHandle(h, 7);
         StoreParameters(1);
         if (missionCleanup)
