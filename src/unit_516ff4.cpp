@@ -2985,41 +2985,6 @@ struct CPedIntel_534 {
     CTask* Func_61d2d0(); // 0x61d2d0
 };
 // the CCam mode functions (target, heading, +0xd4, speed[, flag])
-struct CCam_534 {
-    bool Func_516ee0(); // 0x516ee0
-    void Func_516290(); // 0x516290
-    void Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov); // 0x516380
-    void Func_5321c0(CVector* t, float h, float a, float s, bool f); // 0x5321c0
-    void Func_530790(CVector* t, float h, float a, float s, bool f); // 0x530790
-    void Func_51c3f0(CVector* t, float h, float a, float s); // 0x51c3f0
-    void Func_51d100(CVector* t, float h, float a, float s); // 0x51d100
-    void Func_51e840(CVector* t, float h, float a, float s, bool f); // 0x51e840
-    void Func_52ed00(CVector* t, float h, float a, float s); // 0x52ed00
-    void Func_51ee50(CVector* t, float h, float a, float s); // 0x51ee50
-    void Func_52aac0(CVector* t, float h, float a, float s); // 0x52aac0
-    void Func_524550(CVector* t, float h, float a, float s); // 0x524550
-    void Func_525070(CVector* t, float h, float a, float s); // 0x525070
-    void Func_5ca180(CVector* t, float h, float a, float s); // 0x5ca180
-    void Func_51be80(CVector* t, float h, float a, float s); // 0x51be80
-    void Func_51b570(CVector* t, float h, float a, float s); // 0x51b570
-    void Func_526710(); // 0x526710
-    void Func_533d20(); // 0x533d20
-    void Func_526c90(); // 0x526c90
-    void Func_5202c0(); // 0x5202c0
-    void Func_520960(); // 0x520960
-    void Func_525760(); // 0x525760
-    void Func_51f890(); // 0x51f890
-    void Func_527df0(int a); // 0x527df0
-    void Func_528820(int a); // 0x528820
-    void Func_528f70(int a); // 0x528f70
-    void Func_5298b0(int a); // 0x5298b0
-    void Func_529e00(int a); // 0x529e00
-    void Func_52a2b0(int a); // 0x52a2b0
-    void Func_52a750(int a); // 0x52a750
-    void Func_52dde0(); // 0x52dde0
-    void Func_52e610(int a); // 0x52e610
-    void Func_534e40();
-};
 extern unsigned char gCameraBytes_534[]; // 0xbfc448, the camera (bytes: +0x59 active sub-camera, +0x174 the sub-cameras)
 #define CAM_534(o) (*(unsigned char*)(gCameraBytes_534 + (o)))
 // the matrix of a placeable, allocated from its placement on first use
@@ -3096,7 +3061,7 @@ static CTask_530* Task_532(char* ped) {
 // movement, the pad and the mouse; fov +0xb4 from the forward speed; front +0x190, source +0x19c,
 // the look-from points +0x1d8 / +0x1e4; then the collision pull-in (0x52d7c0) and near clip (0x523a30)
 // 0x5321c0
-void CCam_534::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
+void CCam::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
     char* this_ = (char*)this;
     char* veh = *(char**)(this_ + 0x21c);
     if ((veh[0x36] & 7) != 2)
@@ -3552,7 +3517,7 @@ void CCam_534::Func_5321c0(CVector* t, float h, float a, float s, bool f) {
 // The sub-camera's per-frame update: works out the target position, heading and speed of the
 // target entity (+0x21c), then runs the function of the mode (+0xc).
 // 0x534e40
-void CCam_534::Func_534e40() {
+void CCam::Func_534e40() {
     char* this_ = (char*)this;
     if (!(g_93f2f8_534 < (float)g_93f364))
         g_c97fb4 &= 0xfe;
