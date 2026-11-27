@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Clothes.h"
 #include "PedIntel.h"
 #include "EventGroup.h"
 #include "Pad.h"
@@ -220,7 +221,6 @@ int   RandomRange(int lo, int hi);             // 0x407320
 bool  Func_4ee730_43d(CPed_43d* ped);              // 0x4ee730
 struct CVec_43d { float x, y, z; float Magnitude(); float Magnitude2D(); }; // 0x408600, 0x406ec0
 struct CVehicleRef_43d { void RegisterReference(char** ref); }; // 0x568e60
-struct CClothes_43d { bool Func_5bb6b0(int a); bool Func_5bb710(); }; // 0x5bb6b0, 0x5bb710
 CPad* GetPad(int i);                       // 0x550530
 void* TaskNew(unsigned size);                  // 0x639c00
 struct CTaskInit_43d {
@@ -298,7 +298,7 @@ static bool PickLine_43d(CPed_43d* ped, CPed_43d* player, short* line) {
     case 2: {
         int v = (int)(GetStatValue(0x42) + (seed & 0x1ff) - 256.0);
         char** d = *(char***)((char*)FindPlayerPed(-1) + 0x480);
-        if (!((CClothes_43d*)d[1])->Func_5bb6b0(0))
+        if (!((CClothes*)d[1])->Func_5bb6b0(0))
             return false;
         if (v > 500) {
             if (!Func_4ee730_43d(ped))
@@ -341,7 +341,7 @@ static bool PickLine_43d(CPed_43d* ped, CPed_43d* player, short* line) {
             v = (int)(GetStatValue(0x19) + (seed & 0x1ff) - 256.0);
         else {
             char** d = *(char***)((char*)FindPlayerPed(-1) + 0x480);
-            if (!((CClothes_43d*)d[1])->Func_5bb710())
+            if (!((CClothes*)d[1])->Func_5bb710())
                 return false;
             v = RandomRange(0, 1000);
         }
