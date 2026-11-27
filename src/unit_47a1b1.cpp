@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "PlayerInfo.h"
 #include "PedIntel.h"
 #include "SurfaceInfos.h"
 #include "Vehicle.h"
@@ -3016,11 +3017,7 @@ void DrawScriptSpheres() {
     }
 }
 
-struct CPlayerInfo_48a {
-    bool IsWasted();  // 0x561250
-    bool IsBusted();  // 0x561260
-};
-extern CPlayerInfo_48a gPlayers_48a[2];  // 0xc100d0 (0x190 each)
+extern CPlayerInfo gPlayers_48a[2];  // 0xc100d0 (0x190 each)
 extern unsigned char gPlayerIndex_48a;   // 0xc100bc
 extern int  gOnMissionFlag_abf01c;       // 0xabf01c: offset of $ONMISSION in the script space
 extern char gScriptSpace_48a[];          // 0xac12d0
@@ -3835,8 +3832,8 @@ void CRunningScript::UpdateCompareFlag(char flag) {
 void CRunningScript_48a::DoDeathArrestCheck() {
     if (!b[0xd3] || !gOnMissionFlag_abf01c || *(int*)(gScriptSpace_48a + gOnMissionFlag_abf01c) != 1)
         return;
-    CPlayerInfo_48a* p = (CPlayerInfo_48a*)((char*)gPlayers_48a + gPlayerIndex_48a * 0x190);
-    if (!p->IsWasted() && !((CPlayerInfo_48a*)((char*)gPlayers_48a + gPlayerIndex_48a * 0x190))->IsBusted())
+    CPlayerInfo* p = (CPlayerInfo*)((char*)gPlayers_48a + gPlayerIndex_48a * 0x190);
+    if (!p->IsWasted() && !((CPlayerInfo*)((char*)gPlayers_48a + gPlayerIndex_48a * 0x190))->IsBusted())
         return;
     unsigned short& sp = *(unsigned short*)(b + 0x38);
     while (sp > 1)
