@@ -72,19 +72,10 @@ public:
 };
 class CClass_b125e0 { public: void Func_4a4fe0(int a); };             // 0x4a4fe0
 class CClass_d1dc80 { public: void Func_77b0b0(float a, int b); };    // 0x77b0b0
-class CClass_93c998 {
-public:
-    void Func_512e80(char a); // 0x512e80
-    void Func_512eb0(char a); // 0x512eb0
-    void Func_513100(char a); // 0x513100
-    void Func_513110(char a); // 0x513110
-    const char* RadioStationName(unsigned char station); // 0x513180
-    void Func_514110(char a); // 0x514110
-};
 extern CClass_bfd4e0 gObj_bfd4e0; // 0xbfd4e0
 extern CClass_b125e0 gObj_b125e0; // 0xb125e0
 extern CClass_d1dc80 gObj_d1dc80; // 0xd1dc80
-extern CClass_93c998 gObj_93c998; // 0x93c998
+extern CAudio gObj_93c998; // 0x93c998
 extern CCamera gCamera_bfc448;      // 0xbfc448
 extern unsigned char gMenuPages_940a32[]; // 0x940a32: pages of 0xe2 bytes, 12 entries of 0x12 (+0 action)
 extern unsigned char g_bffbe0;    // 0xbffbe0
