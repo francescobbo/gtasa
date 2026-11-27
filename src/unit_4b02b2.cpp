@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "FxQuality.h"
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
@@ -241,11 +242,7 @@ bool CFxManager::ShouldCreate(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* 
     return true;
 }
 
-class CUnk_b125e0 { // the effects front end object at 0xb125e0 (+0x54 the quality setting)
-public:
-    int GetFxQuality(); // 0x4a4ff0
-};
-extern CUnk_b125e0 gFx; // 0xb125e0
+extern CFxQuality gFx; // 0xb125e0
 // 0x4b0c50
 CFxSystem* CFxManager::CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds) {
     if (!bp)
