@@ -1,4 +1,5 @@
 #include "Rect.h"
+#include "AudioEngine.h"
 #include "ModelInfo.h"
 #include "TaskMgr.h"
 #include "Intel.h"
@@ -1657,10 +1658,7 @@ struct CClass_c33938 {
     void Func_5900c0(); // 0x5900c0
 };
 extern CClass_c33938 gObj_c33938; // 0xc33938: front-end menu manager
-struct CAudioEngine_54eaf0 {
-    void Func_513970(); // 0x513970
-};
-extern CAudioEngine_54eaf0 gAudioEngine_93c998; // 0x93c998
+extern CAudioEngine gAudioEngine_93c998; // 0x93c998
 void Func_766fe0(void* cam);                     // 0x766fe0
 void* RwCameraClear(void* cam, void* color, int mode); // 0x822b50 (RenderWare)
 void* RwCameraEndUpdate_822990(void* cam);       // 0x822990 (RenderWare)
