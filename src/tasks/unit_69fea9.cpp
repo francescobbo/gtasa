@@ -1,5 +1,6 @@
 // units.txt row 0x69fea9-0x6a01d0: CTaskComplexWander slot 10.
 #include "Task.h"
+#include "GoToPointView.h"
 #include "Ped.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
@@ -23,9 +24,6 @@ struct CWanderView_69f : CTaskComplexWander {
     unsigned char flags; // +0x24
 };
 // the go-to-point subtask (type 900)
-struct CGoToPointView_69f {
-    void Func_66a600(CVector* target, float radius, char force); // 0x66a600
-};
 extern float g_8a1e20; // 0x8a1e20
 extern float g_8bae8c; // 0x8bae8c
 extern int g_8b764c;   // 0x8b764c
@@ -46,7 +44,7 @@ void* CTaskComplexWander::Vfunc10(void* ped) {
         self->flags &= ~4;
         CVector target;
         self->Func_693780(ped, &target, &self->field_1c);
-        ((CGoToPointView_69f*)field_8)->Func_66a600(&target, g_8a1e20, 0);
+        ((CGoToPointView*)field_8)->Func_66a600(&target, g_8a1e20, 0);
         sub = field_8;
     } else {
         self->Func_69f7d0(ped);
