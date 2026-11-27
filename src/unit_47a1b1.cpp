@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "PathFind.h"
 #include "PlayerInfo.h"
 #include "PedIntel.h"
 #include "SurfaceInfos.h"
@@ -2352,8 +2353,7 @@ int  RandomRange(int lo, int hi);          // 0x407320
 bool RemoveFromList_b3(int v);                // 0x458f50 pickup collected (the handle's)
 void RemovePickup(int handle);             // 0x45ba60
 void Func_5fa550_b3(unsigned short a0, int a1, int a2, int a3); // 0x5fa550 (cdecl)
-struct CPathFind2_b3 { void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7); }; // 0x456ce0 ped roads in area
-extern CPathFind2_b3 gPaths2_b3; // 0x9e6a90
+extern CPathFind gPaths2_b3; // 0x9e6a90
 void* TaskNew_b3(unsigned size); // 0x639c00
 struct CTaskDie_b3 { void* Ctor(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); }; // 0x652310 CTaskComplexDie ctor
 struct CEventScriptCommand_b3 { // on the stack
