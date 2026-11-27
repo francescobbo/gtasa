@@ -1463,7 +1463,6 @@ void UpdateCarRecordings() {
 }
 
 extern int gRecIndex[16]; // 0x9f5070: car recording index per slot
-struct CEntityRef_45f { void RegisterReference(char** ref); }; // 0x568e60
 void Func_45e900_45f(CVector pos, int slot); // 0x45e900
 // starts playing car recording `path` on veh in the first free slot; useCarAI (stored at 0x9f50c0) keeps
 // the vehicle's AI driving (mission 0x22) instead of the physics flags
@@ -1479,7 +1478,7 @@ void StartPlaybackRecordedCar(char* veh, int path, int useCarAI, int looped) {
     while (gRecActive_9f50f0[s] && ++s < 16) {
     }
     gRecVehicle_9f5240[s] = veh;
-    ((CEntityRef_45f*)veh)->RegisterReference(&gRecVehicle_9f5240[s]);
+    ((CEntity*)veh)->RegisterReference((void **)(&gRecVehicle_9f5240[s]));
     gRecTime_9f5140[s] = 0.0f;
     gRecLooped_9f50e0[s] = (char)looped;
     gRecIndex[s] = idx;
