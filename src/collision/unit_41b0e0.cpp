@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "QuadTreeSearch.h"
 #include "MenuMgr.h"
 #include "CarPathLink.h"
 #include "QuadTreeNode.h"
@@ -84,10 +85,7 @@ void RemoveModel_408cd0(int id);              // 0x408cd0
 bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot); // 0x5cf6a0
 bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot); // 0x5483f0
 char* FindPlayerPed_41b(int player);                         // 0x560ee0
-struct CQuadTreeSearch_41b {
-    void ForAllMatching(float* pos, void (*cb)(float*, void*)); // 0x5685e0
-};
-extern CQuadTreeSearch_41b* gColQuadTree_41b2; // 0x9e0558
+extern CQuadTreeSearch* gColQuadTree_41b2; // 0x9e0558
 extern int gColRequestArea_9e0550;                           // 0x9e0550
 // a collision slot (rect +0, required +0x29, interior +0x2b) is required if pos is inside it
 // 0x41b120
