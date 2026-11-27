@@ -75,9 +75,6 @@ struct CTaskFollowRoute_lb { void Ctor_69bc90(int a, void* pts, int b, float c, 
 extern float g_8bae10;           // 0x8bae10
 extern float g_8bae14;           // 0x8bae14
 struct CTask46fc70_lb { void Ctor_46fc70(char* ped, int time, int a, float r, float b, float c, char d, char e); }; // 0x46fc70
-struct CTaskLeaveCar_lb {
-    void Ctor_65f0d0(void* veh, int a, int b, char c, char d); // 0x65f0d0 CTaskComplexLeaveCar
-};
 // commands 1400-1499; written lazily: a command not written yet stops at its original case label
 // 0x4943c0
 char CRunningScript::ProcessCommands1400To1499(int command) {
@@ -299,7 +296,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         char* veh = gVehiclePool->AtHandle(gScriptParams[1]);
         void* t = TaskNew(0x34);
         if (t)
-            ((CTaskLeaveCar_lb*)t)->Ctor_65f0d0(veh, 0, 0, 1, 0);
+            ((CTask*)t)->Ctor_65f0d0(veh, 0, 0, 1, 0);
         Func_46ad60(ped, t, command);
         return 0;
     }
