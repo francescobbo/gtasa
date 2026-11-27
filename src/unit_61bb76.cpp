@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "EventGroup.h"
 #include "Event.h"
 #include <stdlib.h>
 #include <math.h>
@@ -402,10 +403,6 @@ void CDecisionChoice_61c::Choose(int preferred, short* type, int* index) {
 void CDecisionMakers_5dcab0::Func_61cb60() { LoadEventMap(eventMap, "PedEvent.txt"); }
 
 // ---- 0x61cbc0
-struct CEventGroupView_61f {
-    CEvent* GetEventOfType(int type); // 0x4b2d70
-    CEvent* Add(CEvent* e, int b);    // 0x4b2b30
-};
 // the intelligence's health/anger tracker (+0x174): events when the ped's health (or a mission
 // ped's vehicle health) or the anger level crosses a threshold since the last call
 struct CPedLevels_61c {
@@ -420,7 +417,7 @@ struct CPedLevels_61c {
 };
 // 0x61cbc0
 void CPedLevels_61c::Func_61cbc0(CPed* ped) {
-    CEventGroupView_61f* events = (CEventGroupView_61f*)((char*)ped->m_intelligence + 0x68);
+    CEventGroup* events = (CEventGroup*)((char*)ped->m_intelligence + 0x68);
     health = (unsigned char)(int)ped->field_540;
     if (ped->field_46c & 0x100) {
         if (CEntity* veh = *(CEntity**)((char*)ped + 0x58c))
@@ -689,13 +686,13 @@ void CUnk_61bb76::Func_61d810(bool primary, bool secondary) {
                     t = m ? (CTask*)((CTaskInit_61d*)m)->Func_65fb50((void*)((CPed*)field_0)->field_58c, 0, 0) : 0;
                 }
                 CEventScriptCommand ev(3, t, false);
-                ((CEventGroupView_61f*)events)->Add(&ev, 0);
+                ((CEventGroup*)events)->Add(&ev, 0);
             }
         } else if (!events->HasScriptCommandOfTaskType(0xcb)) {
             void* m = CTask::operator new(0x20);
             CTask* t = m ? (CTask*)((CTaskInit_61d*)m)->Func_651550(0, 0, 0, 8.0f) : 0;
             CEventScriptCommand ev(3, t, false);
-            ((CEventGroupView_61f*)events)->Add(&ev, 0);
+            ((CEventGroup*)events)->Add(&ev, 0);
         }
         ((CEventHandler_61d*)((char*)this + 0x34))->HandleEvents();
         ((CTaskMgr_61d*)((char*)this + 4))->ManageTasks();
@@ -1150,7 +1147,7 @@ struct CEventStuckInAirRaw_61f {
     void Func_4b8e40();           // 0x4b8e40 dtor
 };
 struct CStuckChecker_61f {
-    bool Func_61f030(CPed* ped, CEventGroupView_61f* events); // 0x61f030
+    bool Func_61f030(CPed* ped, CEventGroup* events); // 0x61f030
     CVector lastPos;     // +0x0
     unsigned short count; // +0xc frames since lastPos
     unsigned short state; // +0xe 1 stuck on the ground, 2 stuck on a building
@@ -1165,7 +1162,7 @@ static inline CVector* Pos_61f(CEntity* e) { return e->m_matrix ? &e->m_matrix->
 // a ped that has hardly moved for a while (on the ground: put back onto it; on a building: pushed
 // sideways towards the lower side): a CEventStuckInAir, unless one with +0xc over 1 is pending
 // 0x61f030
-bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroupView_61f* events) {
+bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
     char* pp = (char*)ped;
     if (!(ped->m_flags & 1) || ped->field_fc || ped->m_pedState == 0x36 || ped->m_pedState == 0x37) {
         *(int*)&count = 0;
@@ -1471,7 +1468,7 @@ void CTimer_61fc::Func_61fc70(CPed* ped, CEntity** list, int n) {
     int mode = ((CUnk_61bb76*)ped->m_intelligence)->Func_61e170();
     char ev[0x40];
     ((CEventWalkIntoVehRaw_61f*)ev)->Func_4b5b50(veh, mode);
-    ((CEventGroupView_61f*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+    ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
     ((CEventWalkIntoVehRaw_61f*)ev)->Func_4b5c00();
 }
 
@@ -1570,7 +1567,7 @@ void CTimer_61fc::Func_620120(CPed* ped, CPed** peds, int n) {
     if (n > 0 && found) {
         char ev[0x40];
         ((CEventSexyPed*)ev)->Func_4b6660(found);
-        ((CEventGroupView_61f*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
         start = g_c0fd74;
         length = 3000;
         set = true;
@@ -1623,7 +1620,7 @@ void CTimer_61fc::Func_620380(CPed* ped) {
         if (d2 < 400.0 && fabsf(dz) < 2.0f) {
             char ev[0x20];
             ((CEventFireRaw_620*)ev)->Func_4b9840(fp);
-            ((CEventGroupView_61f*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
             ((CEventFireRaw_620*)ev)->Func_4b98b0();
         }
     }
@@ -1632,7 +1629,7 @@ void CTimer_61fc::Func_620380(CPed* ped) {
         if (g && Func_6399d0(g) && fire && d2 < 16.0f && fabsf(dz) < 2.0f) {
             char ev[0x2c];
             ((CEventFireRaw_620*)ev)->Func_4b9770((CVector*)(fire + 4), *(float*)(fire + 0x1c), move);
-            ((CEventGroupView_61f*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
             ((CEventFireRaw_620*)ev)->Func_4b9830();
         }
     }
@@ -1797,13 +1794,13 @@ struct CEventDamageRaw_620 {
 extern char gVtbl_CEventAcquaintancePedHate[]; // 0x8a2194
 struct CIntelHate_620 { void Func_422240(int a); }; // 0x422240
 struct CPlayerDataView_620 { bool Func_5bb690(); }; // 0x5bb690 (on the player data's +0x4)
-CEventGroupView_61f* GetEventGlobalGroup(); // 0x4b31c0
+CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 extern float g_9459b0, g_9459b4, g_9459b8, g_9459bc, g_9459c0, g_9459c4; // 0x9459b0.. (each a float)
 extern unsigned g_c97fe0, g_c97fe4; // 0xc97fe0, 0xc97fe4 last rumble times
 extern float g_8a1bc4_620; // 0x8a1bc4 40.0
 extern unsigned g_c0fd74_620; // 0xc0fd74
 struct CCollisionHandler_620 {
-    void Func_620a50(CPed* ped, CEventGroupView_61f* events); // 0x620a50
+    void Func_620a50(CPed* ped, CEventGroup* events); // 0x620a50
     char busy; // +0x0 (cleared at the end)
 };
 // the maker's decision for the event cleared
@@ -1821,7 +1818,7 @@ void CDecisionMakers_5dcab0::Func_620a10(int index, int event, int task, const f
 // the ped's last collision (+0xd8 impulse, +0xdc entity, +0xe0 normal, +0xec point, +0xf8 piece)
 // turned into collision / damage events, then a player's rumble with a sound event
 // 0x620a50
-void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) {
+void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
     char* pp = (char*)ped;
     float& d8 = *(float*)(pp + 0xd8);
     CEntity* other = *(CEntity**)(pp + 0xdc);
@@ -1973,7 +1970,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
         n.x = normal->x * -1.0;
         n.y = normal->y * -1.0;
         n.z = -1.0 * normal->z;
-        CEventGroupView_61f* oe = (CEventGroupView_61f*)((char*)op->m_intelligence + 0x68);
+        CEventGroup* oe = (CEventGroup*)((char*)op->m_intelligence + 0x68);
         if (op->IsPlayer()) {
             CEventPlayerCollisionWithPed ev(piece, d8, (CReferenced*)ped, &n, point, (short)mode, (short)r);
             oe->Add(&ev, 0);
