@@ -68,15 +68,12 @@ void Func_498980(int handle) {
     }
 }
 
-struct CEntityRef_4989 {
-    void CleanUpOldReference(CEntityRef_4989** ref); // 0x568cf0
-};
 extern char gScriptRecs_b0c6c0_4989[][0x7c]; // 0xb0c6c0 (type 2 script things)
 extern short g_b02d9c;     // 0xb02d9c
 static void DropRef_4989(char* p) {
-    CEntityRef_4989** r = (CEntityRef_4989**)p;
+    CEntity** r = (CEntity**)p;
     if (*r)
-        (*r)->CleanUpOldReference(r);
+        (*r)->CleanUpOldReference((void **)(r));
     *r = 0;
 }
 // a type 2 script thing (handle) reset: flags 0, 0, 1, 0, its 15 floats 0, its 5 entity references dropped
