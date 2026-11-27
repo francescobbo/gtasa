@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "HudColours.h"
 #include <stdio.h>
 #include "Pool.h"
 #include "Ped.h"
@@ -65,8 +66,7 @@ void Font_736e60(int a);          // 0x736e60
 struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
 void Font_736db0(CRGBA_72f340 c); // 0x736db0 drop colour
 void FontSetColor(CRGBA_72f340 c); // 0x736ca0
-struct CHudColours_43f { CRGBA_72f340* GetRGBA(CRGBA_72f340* out, unsigned char i); }; // 0x59c7a0
-extern CHudColours_43f gHudColours; // 0xc3633c
+extern CHudColours gHudColours; // 0xc3633c
 float HudOffsetY(unsigned char player, float y, char a); // 0x594c20
 void GxtStrcpy(const char* s, unsigned short* out); // 0x735c40
 void PrintString(float x, float y, const unsigned short* s); // 0x738180
