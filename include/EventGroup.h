@@ -7,4 +7,7 @@ class CEventGroup {
 public:
     CEvent* Add(CEvent* e, bool unused); // 0x4b2b30  (from unit_41b0e0.cpp)
     void* GetEventOfType(int type); // 0x4b2d70  (from unit_43c620.cpp)
+    void Flush(bool keepScriptCommand); // 0x4b2a80  (from unit_57c2e0.cpp)
+    void Func_4b2fd0(void* a);    // 0x4b2fd0  (from unit_57c2e0.cpp)
+    void Func_4b3130(void* ped);  // 0x4b3130  (from unit_57c2e0.cpp)
 };

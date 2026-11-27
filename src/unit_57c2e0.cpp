@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "EventGroup.h"
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
@@ -902,12 +903,7 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hi
                        colPoint, hit, buildings, vehicles, peds, objects, dummies, a9, a10);
 }
 
-struct CEventGroup_581 {
-    void Func_4b3130(void* ped);  // 0x4b3130
-    void Func_4b2fd0(void* a);    // 0x4b2fd0
-    void Flush(bool keepScriptCommand); // 0x4b2a80
-};
-CEventGroup_581* GetEventGlobalGroup(); // 0x4b31c0
+CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 void Func_4b3ac0(); // 0x4b3ac0
 void Func_4ba570(); // 0x4ba570
 void PruneAllReferences(); // 0x568fb0
