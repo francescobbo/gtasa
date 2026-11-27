@@ -8,4 +8,5 @@ public:
     short Func_4fb460(short a, void* entity, void* b); // 0x4fb460 (nonzero: such a sound is playing)  (from unit_4ec0a8.cpp)
     void Func_4fbb90(short slot, char a1); // 0x4fbb90 (stops the slot's sounds)  (from unit_4ec0a8.cpp)
     void Func_4fbc00(void* entity, bool stopNow); // 0x4fbc00 (cancels the entity's sounds)  (from unit_4ec0a8.cpp)
+    int Func_4fb3f0(short event, void* owner);   // 0x4fb3f0 sounds of this event and owner  (from unit_4f321f.cpp)
 };

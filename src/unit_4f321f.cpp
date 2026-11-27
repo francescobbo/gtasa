@@ -1,4 +1,5 @@
 #include "AESound.h"
+#include "AESoundManager.h"
 #include "Audio.h"
 #include "VecMag.h"
 #include "Text.h"
@@ -1750,12 +1751,7 @@ void CUnk_4f321f::Func_4f7890(short a0) { field_5c = a0; }
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_938dd8; // 0x938dd8
-struct CAESoundManager_4f7 {                     // 0xbf2278
-    int Func_4fb3f0(short event, void* owner);   // 0x4fb3f0 sounds of this event and owner
-    void Func_4fbb90(short slot, bool stopNow);  // 0x4fbb90
-    short Func_4fb390(short slot);               // 0x4fb390 (the slot's sounds)
-};
-extern CAESoundManager_4f7 gSoundManager_4f7;    // 0xbf2278
+extern CAESoundManager gSoundManager_4f7;    // 0xbf2278
 struct CAEHw_4f7 {                               // 0xbd6f60
     bool Func_4e2ce0(int bank, int slot);        // 0x4e2ce0 (bank loaded in the slot)
     bool Func_4e3370(int bank, int sfx, int slot); // 0x4e3370 (that single sound loaded in the slot)
