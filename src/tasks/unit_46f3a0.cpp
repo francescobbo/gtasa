@@ -1,4 +1,5 @@
 #include <math.h>
+#include "StreamedScripts.h"
 #include "TaskMgr.h"
 #include "PedPool.h"
 #include "Audio.h"
@@ -645,8 +646,7 @@ struct CScriptsForBrains_472 {
     bool IsWithinActivationRange(char* entity, CVec_472* playerPos);           // 0x470800
 };
 extern char gBrains[][0x14]; // 0xb08648
-struct CStreamedScripts_470 { char* StartNewStreamedScript(int index); }; // 0x476090
-extern CStreamedScripts_470 gStreamedScripts; // 0xabf4d0
+extern CStreamedScripts gStreamedScripts; // 0xabf4d0
 struct CPool_470 { char* objects; unsigned char* flags; int size; };
 extern CPool_470* gPedPool_470;    // 0xc018a8
 extern CPool_470* gObjectPool_470; // 0xc018b4

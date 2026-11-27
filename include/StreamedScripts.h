@@ -7,4 +7,5 @@ public:
     void Init(); // 0x475e50  (from unit_5cddb0.cpp)
     bool LoadStreamedScript(void* stream, int id); // 0x476040  (from unit_4071e0.cpp)
     unsigned short FindByBase(char* base); // 0x476130  (from unit_468550.cpp)
+    char* StartNewStreamedScript(int index); // 0x476090  (from unit_46f3a0.cpp)
 };
