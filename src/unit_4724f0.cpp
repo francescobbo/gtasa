@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "DecisionMakers.h"
 #include "ObjectPool.h"
 #include "TaskMgr.h"
 #include "PedPool.h"
@@ -129,11 +130,7 @@ extern CObjectPool* gObjectPool;            // 0xc018b4
 struct CPedIntelligence_d18 { bool Func_61d150(int type); }; // 0x61d150
 int  Func_59f940(int handle);                   // 0x59f940 blip index of a handle, -1 when stale
 int  GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
-struct CDecisionMakers_d18 {
-    void Func_6209c0(int index, int a);                                  // 0x6209c0
-    void Func_620a10(int index, int a, int b, float* chances, int* tasks); // 0x620a10
-};
-CDecisionMakers_d18* GetDecisionMakers();       // 0x46d320
+CDecisionMakers* GetDecisionMakers();       // 0x46d320
 void* TaskNew(unsigned size);                   // 0x639c00
 struct CUnk_c019a8_lb8 {
     bool Func_567bf0(int a0, int a1, int a2); // 0x567bf0 (always false)
