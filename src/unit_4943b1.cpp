@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "MissionEntities.h"
 #include "VehPool.h"
 #include "AnimAssoc.h"
 #include "PedIntel.h"
@@ -414,8 +415,7 @@ struct CPedGroup_497 { char* GetLeader(); };          // 0x6120b0
 extern char gPedGroups_c96788[][0x2d4];                  // 0xc96788
 void RemoveAllFollowers(int group);                      // 0x617470
 void RemoveGroup(int group);                      // 0x617430
-struct CMissionEntities_497 { void Remove(int handle, char type); }; // 0x46a570
-extern CMissionEntities_497 gMissionEntities_497;     // 0xb081a8
+extern CMissionEntities gMissionEntities_497;     // 0xb081a8
 void* GetAnimAssociation_4e0780(void* clump, const char* name); // 0x4e0780 the clump's anim association of that name
 int  GetScriptThingHandle(int index, unsigned char type); // 0x488ad0
 int  FindFreeSequence(char missionCleanup);        // 0x655200
