@@ -1,4 +1,5 @@
 #include "PointRoute.h"
+#include "IkMgr.h"
 #include "PathNode.h"
 #include "Wanted.h"
 #include "PathFind.h"
@@ -76,14 +77,7 @@ extern float g_8a3e6c; // 0x8a3e6c FLT_MAX
 extern float g_8a22e0_697;                                      // 0x8a22e0
 extern float g_8a1f38;                                      // 0x8a1f38 2.0
 extern float g_8a1dcc;                                      // 0x8a1dcc 1.0
-struct CIkMgr_697 {
-    bool Func_635f30(CPed* ped);        // 0x635f30
-    void Func_636020(CPed* ped, int t); // 0x636020
-    int Func_635f70(CPed* ped);         // 0x635f70
-    void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
-                     int a10, char force); // 0x636750 look at
-};
-extern CIkMgr_697 gIkMgr;                                   // 0xca21e0
+extern CIkMgr gIkMgr;                                   // 0xca21e0
 #include <new>
 // shortcut: stand-ins for wander task ctors whose classes are still abstract in
 // tasks/TaskComplexClasses.h; use `new X(...)` once they declare their slots
