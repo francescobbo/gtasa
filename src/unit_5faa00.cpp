@@ -1,4 +1,5 @@
 #include <math.h>
+#include "ModelInfoRefs.h"
 #include "TaskManager.h"
 #include "PedGroup.h"
 #include <string.h>
@@ -226,8 +227,7 @@ bool CPed::CanBeRemoved() {
     return true;
 }
 
-struct CModelInfoRefs_5fb { void RemoveRef(); };           // 0x4ceba0
-CModelInfoRefs_5fb* GetAtomicHierarchyId(void* clump);          // 0x7671c0 the clump's model info
+CModelInfoRefs* GetAtomicHierarchyId(void* clump);          // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                     // 0x761690
 int   RpSkinGeometryGetSkin(void* geometry);                     // 0x7fbd60 (skin)
 void  RpClumpForAllAtomics_77e360(void* c, void* (*cb)(void*, void*), void* data); // 0x77e360
