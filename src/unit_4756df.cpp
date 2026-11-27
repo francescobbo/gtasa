@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Fx.h"
 #include "Placeable.h"
 #include "Vector.h"
 #include <string.h>
@@ -585,8 +586,7 @@ void* TaskNew_859(unsigned size);               // 0x639c00
 struct CTaskWalkAlongside_859 { void Ctor(char* ped, float r); }; // 0x6af6d0 CTaskComplexWalkAlongsidePed
 struct CTaskFollowFootsteps_850 { void Ctor(char* ped); };       // 0x6c3560 CTaskComplexFollowPedFootsteps
 int  GetScriptThingIndex(int handle, unsigned char type);    // 0x488d00
-struct CFxSystem_883 { void Func_4b1a50(char* ped, int bone); }; // 0x4b1a50 attach to a ped bone
-extern CFxSystem_883* gScriptFx_abbaa4[][2];                // 0xabbaa4 (8-byte records, the fx system first)
+extern CFxSystem* gScriptFx_abbaa4[][2];                // 0xabbaa4 (8-byte records, the fx system first)
 void* GetAnimAssociation_4e0780(void* clump, const char* name);            // 0x4e0780 the clump's anim association of that name
 struct CAnimAssoc_83a { void Func_4d8c70(float t); };               // 0x4d8c70 (set the current time)
 bool Func_4e0670(void* clump);                               // 0x4e0670

@@ -284,6 +284,7 @@ struct CFxSystem : CFxListItem {
     bool IsVisible();                          // 0x4b2620
     void Func_4b1f40(); // 0x4b1f40  (from Ped.cpp)
     void Func_4b1fc0(int a0); // 0x4b1fc0  (from Ped.cpp)
+    void Func_4b1a50(char* ped, int bone); // 0x4b1a50  (from unit_4756df.cpp)
     CFxSystemBP* m_bp;     // +0x8
     RwMatrix_fx* m_parent; // +0xc
     RwMatrix_fx m_local;   // +0x10
