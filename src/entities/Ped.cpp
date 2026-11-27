@@ -2156,9 +2156,6 @@ struct CTaskMgr_604 {
     void SetTaskSecondary(void* t, int slot);       // 0x6adda0
     void SetTask(void* t, int slot, int b);         // 0x6add10
 };
-struct CEventGroup_604 {
-    void Add(void* ev, int b);                      // 0x4b2b30
-};
 struct CEventAcqPed_604 {
     void Construct(void* ped);                      // 0x4b7090 (CEventAcquaintancePed ctor)
     void Destruct();                                // 0x4b7100
@@ -2297,7 +2294,7 @@ CPed::CPed(int pedType) : m_member50c(this) {
         ev.Construct(FindPlayerPed_604(-1));
         *(void***)ev.b = gVtbl_CEventAcquaintancePedHate;
         *(short*)(ev.b + 0xe) = 1000;
-        ((CEventGroup_604*)((char*)m_intelligence + 0x68))->Add(&ev, 0);
+        ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent *)(&ev), 0);
         *(void***)ev.b = gVtbl_CEventAcquaintancePedHate;
         ev.Destruct();
     }
