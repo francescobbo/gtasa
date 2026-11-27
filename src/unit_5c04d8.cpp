@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Audio.h"
 #include "Pad.h"
 #include "Camera.h"
 #include <math.h>
@@ -133,8 +134,7 @@ extern char* gModelInfos[];                 // 0xb12818
 extern char g_bfe9b0[];                     // 0xbfe9b0
 struct CCutAudioEntry_5c { const char* name; short track; };
 extern CCutAudioEntry_5c gCutAudio_9436e8[];    // 0x9436e8 (cutscene name -> audio track)
-struct CAudio_5cb { void Func_514130(int track, int a); }; // 0x514130
-extern CAudio_5cb gAudio_93c998_5cb;            // 0x93c998
+extern CAudio gAudio_93c998_5cb;            // 0x93c998
 extern CCamera gCamera_bfc448_5cb;         // 0xbfc448
 struct CWanted_5cb { void Func_57b140(); };     // 0x57b140
 struct CPlayerInfo_5cb { void Func_561590(char on, float radius); }; // 0x561590
