@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "QuadTreeNode.h"
 #include "Intel.h"
 #include "Vehicle.h"
 #include "EventGroup.h"
@@ -397,10 +398,7 @@ void LoadAllCollision_41bc10() {
 
 void StoreColBounds(CColDef_41b d);  // 0x5cd400
 void LoadColBounds(CColDef_41b* d);  // 0x5cd490
-struct CQuadTreeNode_41b {
-    void AddItem(void* item, const void* rect); // 0x5688b0
-};
-extern CQuadTreeNode_41b* gColQuadTree_41b; // 0x9e0558
+extern CQuadTreeNode* gColQuadTree_41b; // 0x9e0558
 // col slots 1..254: bounds grown by 120 and cached (or taken from the cache), then put in the quad tree
 // 0x41bc70
 void SetupColBounds() {
