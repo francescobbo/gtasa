@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "ObjPool.h"
 #include "VecMag.h"
 #include "HudColours.h"
 #include "ObjectPool.h"
@@ -2727,10 +2728,9 @@ char CRunningScript::ProcessCommands600To699(int command) {
 void SetStatValue_485(unsigned short stat, float v); // 0x570900
 // pools and callees of commands 700-999 (placeholder names unless the codebase names them)
 struct CVehPool_c7 { char* AtHandle(int h); char* objects; unsigned char* flags; }; // 0x4049b0
-struct CObjPool_c7 { char* AtHandle(int h); };     // 0x46a0d0
 extern CPedPool* gPedPool_c7;                   // 0xc018a8 (0x7c4 each)
 extern CVehPool_c7* gVehPool_c7;                   // 0xc018ac (0xa18 each)
-extern CObjPool_c7* gObjPool_c7;                   // 0xc018b4 (0x19c each)
+extern CObjPool* gObjPool_c7;                   // 0xc018b4 (0x19c each)
 extern char gUsedObjects_c7[][0x1c];               // 0xabc4e0: name (0x18), model id
 float FindGroundZFor2DCoord(float x, float y);  // 0x5829f0
 short FindGarageIndex(const char* name);        // 0x44a550
