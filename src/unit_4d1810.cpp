@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "ModelInfoRefs.h"
 #include <math.h>
 #include "Vector.h"
 extern char* gModelInfos[20000];  // 0xb12818
@@ -1160,16 +1161,12 @@ struct CClumpFrameIds_4d3 {
 };
 bool  GeneratePlateText(char* s, int len);                          // 0x7322a0
 void* SetupClumpPlates(void* clump, const char* text, unsigned char type); // 0x732e60
-struct CModelInfoRefs_4d3 {
-    void AddRef();     // 0x4ceb90
-    void RemoveRef();  // 0x4ceba0
-};
 // vehicle SetClump: a vehicle structure, the clump, frame ids by type, pipelines, the component
 // hierarchy and materials, a random plate
 // 0x4d38f0
 void CVehicleModelInfo::Vfunc16(int clump) {
     char* self = (char*)this;
-    ((CModelInfoRefs_4d3*)this)->AddRef();
+    ((CModelInfoRefs*)this)->AddRef();
     CVehicleStructure_4d3* vs = (CVehicleStructure_4d3*)gVehicleStructPool->New();
     if (vs)
         vs->CVehicleStructure_4d3::CVehicleStructure_4d3();
@@ -1191,7 +1188,7 @@ void CVehicleModelInfo::Vfunc16(int clump) {
     void* m = SetupClumpPlates(*(void**)(self + 0x1c), plate, (unsigned char)self[0x31]);
     if (m)
         *(void**)(self + 0x24) = m;
-    ((CModelInfoRefs_4d3*)this)->RemoveRef();
+    ((CModelInfoRefs*)this)->RemoveRef();
 }
 
 void* RpAtomicClone_4d39(void* a);            // 0x77e650

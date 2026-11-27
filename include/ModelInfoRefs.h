@@ -4,4 +4,6 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CModelInfoRefs {
 public:
+    void AddRef();     // 0x4ceb90  (from unit_4d1810.cpp)
+    void RemoveRef();  // 0x4ceba0  (from unit_4d1810.cpp)
 };
