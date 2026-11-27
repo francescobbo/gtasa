@@ -1694,7 +1694,6 @@ struct CCorona_731 {
 };
 typedef char CCorona_731_size_check[sizeof(CCorona_731) == 0x3c ? 1 : -1];
 extern int gNumCoronas;           // 0xccdfd0
-struct CEntityRef_730 { void RegisterReference(char** ref); void AllocateMatrix(); }; // 0x568e60, 0x560570
 struct CSimpleTransform_730 { void UpdateMatrix(void* m); }; // 0x5600f0
 CVector* MulMatVec_730(CVector* out, void* m, CVector* v); // 0x5b3320
 extern CCorona_731 gCoronas_ccdfd8[64];  // 0xccdfd8
@@ -1747,7 +1746,7 @@ void RenderCoronas() {
             pos = *MulMatVec_730(&pos, e + 0x5cc, &c->pos);
         else {
             if (!*(void**)(e + 0x14)) {
-                ((CEntityRef_730*)e)->AllocateMatrix();
+                ((CEntity*)e)->AllocateMatrix();
                 ((CSimpleTransform_730*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
             }
             pos = *MulMatVec_730(&pos, *(void**)(e + 0x14), &c->pos);
@@ -1979,7 +1978,7 @@ void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned 
     char* e = (char*)entity;
     if (e) {
         if (*(void**)(e + 0x14) == 0) {
-            ((CEntityRef_730*)e)->AllocateMatrix();
+            ((CEntity*)e)->AllocateMatrix();
             ((CSimpleTransform_730*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
         }
         at = MulMatVec_730(&tmp, *(void**)(e + 0x14), pos);
@@ -2047,7 +2046,7 @@ void RegisterCorona_730ca0(unsigned id, void* entity, unsigned char r, unsigned 
     if (e) {
         k->flags36 = f | 0x10;
         k->entity = e;
-        ((CEntityRef_730*)e)->RegisterReference(&k->entity);
+        ((CEntity*)e)->RegisterReference((void **)(&k->entity));
         return;
     }
     k->flags36 = f & ~0x10;
@@ -2195,7 +2194,7 @@ void RenderCoronaReflections() {
         char* e = c->entity;
         if (e) {
             if (!*(void**)(e + 0x14)) {
-                ((CEntityRef_730*)e)->AllocateMatrix();
+                ((CEntity*)e)->AllocateMatrix();
                 ((CSimpleTransform_730*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
             }
             CVector tmp;
