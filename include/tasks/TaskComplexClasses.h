@@ -410,6 +410,7 @@ public:
     CTaskComplexDie(int, int, int, float, float, unsigned char, unsigned char, int, unsigned char);
     int GetTaskType();
     void* Vfunc10(void* p);
+    void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); // 0x652310  (from unit_4724f0.cpp)
     int field_c; // +0xc
     int field_10; // +0x10
     int field_14; // +0x14

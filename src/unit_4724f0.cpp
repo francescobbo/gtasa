@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "tasks/TaskComplexClasses.h"
 #include "Vector.h"
 #include "Placeable.h"
 #include "Task.h"
@@ -133,7 +134,6 @@ struct CDecisionMakers_d18 {
 };
 CDecisionMakers_d18* GetDecisionMakers();       // 0x46d320
 void* TaskNew(unsigned size);                   // 0x639c00
-struct CTaskComplexDie_d18 { void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); }; // 0x652310 ctor
 struct CTaskMgr_d18 { CTask* FindTaskByTypeInSlot(int slot, int type); }; // 0x6ad990
 struct CUnk_c019a8_lb8 {
     bool Func_567bf0(int a0, int a1, int a2); // 0x567bf0 (always false)
@@ -338,7 +338,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         CollectParameters(1);
         void* t = TaskNew(0x28);
         if (t)
-            t = ((CTaskComplexDie_d18*)t)->Func_652310(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
+            t = ((CTaskComplexDie*)t)->Func_652310(0, 0, 0xf, 4.0f, 0.0f, 0, 0, 0, 0);
         Func_46ad60(gScriptParams[0], t, command);
         return 0;
     }
