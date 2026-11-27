@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "ScrObj.h"
 #include "MissionCleanup.h"
 #include "MissionEntities.h"
 #include "TaskInit.h"
@@ -95,9 +96,6 @@ struct CScrObj_abf4d0 {
 struct CMenuMgr_46d {
     bool CheckMissionPackValidMenu(); // 0x591590
 };
-struct CScrObj_949960 {
-    void Func_6cdba0(int a); // 0x6cdba0
-};
 struct CSprite2d_46d : CStatic_756970 {
     void Delete(); // 0x756980
 };
@@ -112,7 +110,7 @@ extern CScrObj_b08648 gBrains;      // 0xb08648
 extern CScrObj_abff18 gScriptModels;      // 0xabff18
 extern CScrObj_abf4d0 gStreamedScripts;      // 0xabf4d0
 extern CMenuMgr_46d gMenu;          // 0xc33938
-extern CScrObj_949960 gScrObj_949960;      // 0x949960
+extern CScrObj gScrObj_949960;      // 0x949960
 extern CSprite2d_46d gScriptSprites[0x80]; // 0xb0c4c0
 void SetUserFilesWorkDir();            // 0x548800
 void SetWorkDir(const char* dir);    // 0x548760
