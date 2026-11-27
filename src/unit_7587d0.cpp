@@ -344,7 +344,6 @@ bool DrawShadowVolumes_759a00(unsigned char* rgba) {
     return true;
 }
 
-struct CEntityRefC_75a { void CleanUpOldReference(char** ref); }; // 0x568cf0
 void MemFree_75a(void* p);                                       // 0x778680
 extern CListRec_759* gFreeRecs_d0bba0;                           // 0xd0bba0
 // releases the record (entity reference, data at +0x10) and moves it to the free list
@@ -353,7 +352,7 @@ void CListRec_759::Release() {
     CListRec_759* r = this;
     int* f = (int*)r;
     if (f[0])
-        ((CEntityRefC_75a*)f[0])->CleanUpOldReference((char**)r);
+        ((CEntity*)f[0])->CleanUpOldReference((void **)((char**)r));
     f[0] = 0;
     ((char*)r)[6] = 0;
     f[3] = 0;
