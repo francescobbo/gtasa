@@ -262,5 +262,5 @@ void CVehicleRendering_70ac::RenderWithDirt() {
     CVehicle* vehicle = (CVehicle*)this;
     int level = (int)*(float*)((char*)vehicle + 0x4b0) & 0xf;
     SetVehicleDirtLevel_5f1b40(gModelInfos[vehicle->m_modelIndex], level);
-    vehicle->CEntity::Vfunc18();
+    vehicle->CEntity::Render();
 }

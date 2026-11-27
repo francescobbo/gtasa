@@ -656,15 +656,15 @@ CTaskAllocator* Func_613550(CPedGroup*, CPed* target, CPed*) {
 // 0x613630
 void CPedGroup::Teleport_613630(CVector* pos) {
     CPed* l = membership.leader;
-    if (l && l->Func_5fbea0())
-        l->Vfunc14(*(int*)&pos->x, *(int*)&pos->y, *(int*)&pos->z, 0);
+    if (l && l->IsAlive())
+        l->Teleport(*(int*)&pos->x, *(int*)&pos->y, *(int*)&pos->z, 0);
     if (intel.field_4 && (*(CEvent**)((char*)intel.field_4 + 0x10))->GetEventType() == 0x4d)
         return;
     if (l && !(l->field_46c & 0x100)) {
         CPed** m = membership.members;
         for (int n = 7; n; n--, m++) {
             CPed* p = *m;
-            if (p && (p->field_46c & 0x100) && p->m_createdBy != 2 && p->Func_5fbea0()) {
+            if (p && (p->field_46c & 0x100) && p->m_createdBy != 2 && p->IsAlive()) {
                 CTaskSimpleCarSetPedOut t((CReferenced*)p->field_58c, Func_675820((void*)p->field_58c, p), false);
                 t.field_11 = 1;
                 t.Vfunc7(p);
@@ -674,13 +674,13 @@ void CPedGroup::Teleport_613630(CVector* pos) {
     CPed** m = membership.members;
     for (int i = 0; i < 7; i++, m++) {
         CPed* p = *m;
-        if (!p || !p->Func_5fbea0())
+        if (!p || !p->IsAlive())
             continue;
         float x = pos->x + gGroupOffsets_ca6da0[i][0];
         float y = pos->y + gGroupOffsets_ca6da0[i][1];
         float z = (float)(pos->z + g_8a1dd8_613);
-        p->Vfunc14(*(int*)&x, *(int*)&y, *(int*)&z, 0);
-        ((CPed*)p)->Func_5fd040();
+        p->Teleport(*(int*)&x, *(int*)&y, *(int*)&z, 0);
+        ((CPed*)p)->MoveToNearbyFreeSpot();
         char* intelp = (char*)p->m_intelligence;
         CTask** prim = (CTask**)(intelp + 4);
         if (prim[0] || prim[1] || prim[2]) {
@@ -803,6 +803,6 @@ void CPedGroupMembership::AddFollower(CPed* p) {
     if (!group->field_2d0 && p->m_weapons[p->m_currentWeaponSlot].type == 0) {
         int model = Func_612050();
         if (model != -1)
-            p->Func_6005e0(model, 1);
+            p->CreateHeldObject(model, 1);
     }
 }

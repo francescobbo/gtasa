@@ -275,10 +275,10 @@ void* CTaskComplexEnterCar::Vfunc8(void* p) {
         if (Func_6753b0(field_c, field_14, field_18)) {
             if (ped->IsPlayer()) {
                 *(float*)(*(char**)((char*)ped + 0x480) + 0x14) = 0.0f;
-                ped->Func_5faca0(1);
+                ped->SetMoveState(1);
                 ((CPlayerPed*)ped)->Func_627780();
             } else {
-                ped->Func_5faca0(1);
+                ped->SetMoveState(1);
                 ped->Vfunc23();
             }
             return CreateSubTask(0x32a, ped);
@@ -436,7 +436,7 @@ void* CTaskComplexEnterCar::Vfunc8(void* p) {
             Events_6627(*(CPed**)((char*)field_c + 0x460))->Add(&ev, 1);
             CTask* t;
             CPed* d = *(CPed**)((char*)field_c + 0x460);
-            if (d->Func_5fbea0())
+            if (d->IsAlive())
                 t = new CTaskComplexLeaveCarAndDie((int)field_c, Func_675820((CVehicle*)field_c, d), 0);
             else
                 t = new CTaskComplexLeaveCar((int)field_c, Func_675820((CVehicle*)field_c, d), 0, 0, 1);
@@ -454,7 +454,7 @@ void* CTaskComplexEnterCar::Vfunc8(void* p) {
                 Events_6627(*(CPed**)((char*)field_c + 0x460))->Add(&ev, 1);
                 CTask* t;
                 CPed* d = *(CPed**)((char*)field_c + 0x460);
-                if (d->Func_5fbea0() && 0.0f < (*(CPed**)((char*)field_c + 0x460))->field_540)
+                if (d->IsAlive() && 0.0f < (*(CPed**)((char*)field_c + 0x460))->field_540)
                     t = new CTaskComplexLeaveCar((int)field_c,
                                                  Func_675820((CVehicle*)field_c, *(CPed**)((char*)field_c + 0x460)),
                                                  0, 0, 1);

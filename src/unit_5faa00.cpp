@@ -19,13 +19,13 @@ void InitInteriorAnimOffsets(); // 0x675fc0
 class CUnk_5faa00 { // placeholder: class unknown (row 0x5faa00)
 public:
     void Func_5fabf0(float a0);
-    void Func_5faca0(int a0);
+    void SetMoveState(int a0);
     unsigned char Func_5fc260(int a0);
     void Func_5fb980(int a0);
     char Func_5fb0a0();
-    void Func_5fba40();
-    bool Func_5fb9a0();
-    int Func_5fbea0();
+    void ResetTurnSpeed();
+    bool IsPlayer();
+    int IsAlive();
     bool Func_5fb100();
     bool Func_5fb160();
     int Func_5fb2d0(int a0);
@@ -117,12 +117,12 @@ void CUnk_5faa00_2::Func_5fac60(int a0) { field_59c = a0 * 52 + gEntries; }
 void CPed::DeleteRwObject() { CPhysical::DeleteRwObject(); }
 
 // 0x5faca0
-void CUnk_5faa00::Func_5faca0(int a0) { field_534 = a0; }
+void CUnk_5faa00::SetMoveState(int a0) { field_534 = a0; }
 
 // out+0x24 = field_518 clamped to -0.3..0.3, plus 1.0 for mission peds (created by 2), else plus 1.2
 // less 0.4 x the random seed / 32767
 // 0x5facb0
-void CPed::Func_5facb0(char* out) {
+void CPed::SetMoveAnimSpeed(char* out) {
     float v = *(float*)((char*)this + 0x518);
     float c = v <= 0.3 ? v : 0.3f;
     if (c >= -0.3)
@@ -140,7 +140,7 @@ char* GetAnimHierarchy(void* clump);                      // 0x4dbc50
 char* GetNextAnim(char* a);                           // 0x4e09e0
 // clears flag 1 (+0x2e) of the clump's anims that lack flag 0x10
 // 0x5fadb0
-void CPed::Func_5fadb0() {
+void CPed::StopNonPartialAnims() {
     for (char* a = GetAnimHierarchy(m_rwObject); a; a = GetNextAnim(a))
         if (!(*(unsigned short*)(a + 0x2e) >> 4 & 1))
             *(unsigned short*)(a + 0x2e) &= 0xfffe;
@@ -176,7 +176,7 @@ void CUnk_5faa00::Func_5fae60(float a0, int a1, char a2) {
 
 // the quadrant of dir relative to the ped's heading (+0x558): 0..3 by quarter turns from -45 degrees
 // 0x5fb010
-int CPed::Func_5fb010(float* dir) {
+int CPed::GetDirectionQuadrant(float* dir) {
     float a = atan2f(-dir[0], dir[1]);
     a = a - field_558;
     a = (float)(a + 0.7853981852531433);
@@ -211,7 +211,7 @@ CPed* FindPlayerPed(int player);                       // 0x560ee0
 extern char gPedGroups_c96788[][0x2d4];                    // 0xc96788 (membership at +0)
 // false in a vehicle (flag 0x100), for a follower of the player's group and for peds created by 2 or 3
 // 0x5fb1d0
-bool CPed::Func_5fb1d0() {
+bool CPed::CanBeRemoved() {
     if (field_46c & 0x100)
         return false;
     CPed* player = FindPlayerPed(-1);
@@ -234,7 +234,7 @@ void* AtomicRemoveAnimFromSkin(void* a, void* d);      // 0x762330
 void  RpClumpDestroy(void* c);                         // 0x77eb00
 // destroys the clump at +0x4fc (model ref dropped, skin anims removed) and clears the byte at *+0x500
 // 0x5fb240
-void CPed::Func_5fb240() {
+void CPed::RemoveHeadClump() {
     void* clump = (void*)field_4f4[2];
     if (!clump)
         return;
@@ -384,7 +384,7 @@ void CUnk_5faa00::Func_5fb980(int a0) {
 }
 
 // 0x5fb9a0
-bool CUnk_5faa00::Func_5fb9a0() {
+bool CUnk_5faa00::IsPlayer() {
     if (field_598 && field_598 != 1) {
         return false;
     }
@@ -392,7 +392,7 @@ bool CUnk_5faa00::Func_5fb9a0() {
 }
 
 // 0x5fba40
-void CUnk_5faa00::Func_5fba40() { field_560 = field_59c->field_20; }
+void CUnk_5faa00::ResetTurnSpeed() { field_560 = field_59c->field_20; }
 
 // 0x5fba50
 CUnk_5faa00* Func_5fba50(int a0, CUnk_5faa00* p1) { p1->field_560 = p1->field_59c->field_20; return p1; }
@@ -400,7 +400,7 @@ CUnk_5faa00* Func_5fba50(int a0, CUnk_5faa00* p1) { p1->field_560 = p1->field_59
 void WorldAdd(void* e); // 0x57c410
 // re-sets the model (index -1 first, so it is set up again), state 1 unless 50, re-adds to the world
 // 0x5fbe50
-void CPed::Func_5fbe50() {
+void CPed::ReloadModel() {
     short model = m_modelIndex;
     m_modelIndex = -1;
     SetModelIndex(model);
@@ -413,13 +413,13 @@ void CPed::Func_5fbe50() {
 struct CTaskManager_5fc { void* FindTaskByType(int type); }; // 0x6ad8f0
 // a task's target: +8 of task 0x133/0x134/0x135, else +0xc of task 0x136 (0 without)
 struct CPedTasks_5fc {
-    void* Func_5fc010();
-    void Func_5fc1b0();
+    void* GetHeldEntity();
+    void StopHandSignalAnim();
     float GetWalkAnimationSpeed();
     bool HasHeldEntityTask();
 }; // this: the ped
 // 0x5fc010
-void* CPedTasks_5fc::Func_5fc010() {
+void* CPedTasks_5fc::GetHeldEntity() {
     CPed* ped = (CPed*)this;
     CTaskManager_5fc* tm = (CTaskManager_5fc*)((char*)ped->m_intelligence + 4);
     char* t = (char*)tm->FindTaskByType(0x133);
@@ -437,7 +437,7 @@ void* CPedTasks_5fc::Func_5fc010() {
 }
 
 // 0x5fbea0
-int CUnk_5faa00::Func_5fbea0() {
+int CUnk_5faa00::IsAlive() {
     if (field_530 != 54 && field_530 != 55) {
         return 1;
     }
@@ -463,7 +463,7 @@ void WorldRemove(CEntity* entity); // 0x57c480
 
 // Releases the held entity, optionally removing it from the world.
 // 0x5fc090
-void CPed::Func_5fc090(int remove) {
+void CPed::ReleaseHeldEntity(int remove) {
     CTaskManager_5fc* tasks = reinterpret_cast<CTaskManager_5fc*>(static_cast<char*>(m_intelligence) + 4);
     CTaskSimpleHoldEntity* task = static_cast<CTaskSimpleHoldEntity*>(tasks->FindTaskByType(0x133));
     if (!task)
@@ -483,7 +483,7 @@ void CPed::Func_5fc090(int remove) {
 }
 
 // 0x5fc1b0
-void CPedTasks_5fc::Func_5fc1b0() {
+void CPedTasks_5fc::StopHandSignalAnim() {
     CPed* ped = reinterpret_cast<CPed*>(this);
     CTaskManager_5fc* tasks = reinterpret_cast<CTaskManager_5fc*>(static_cast<char*>(ped->m_intelligence) + 4);
     CTask* task = static_cast<CTask*>(tasks->FindTaskByType(0x1aa));

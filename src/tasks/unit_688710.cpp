@@ -306,7 +306,7 @@ void* CTaskComplexSignalAtPed::Vfunc9(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_c || !Func_686ed0())
         return 0;
-    ((CPed*)ped)->Func_5fc1b0();
+    ((CPed*)ped)->StopHandSignalAnim();
     gIk_6895.Func_636750("TaskSignalAtPed", ped, (CPed*)field_c, 5000, 5, 0, 1, g_8a240c_689, 500, 3, 0);
     void* m = CTask::operator new(0x28);
     return m ? (void*)new (m) CLookAtInit_689((CEntity*)field_c, g_8badf4, g_8badf8) : 0;
@@ -441,7 +441,7 @@ void* CTaskComplexPassObject::Vfunc8(void* p) {
 void* CTaskComplexPassObject::Vfunc9(void* p) {
     CPed* ped = (CPed*)p;
     if (field_c && !((CPed*)ped)->IsPlayer() && !((CPed*)field_c)->IsPlayer()) {
-        field_2c = ((CPed*)(field_10 ? (CReferenced*)ped : field_c))->Func_5fc010();
+        field_2c = ((CPed*)(field_10 ? (CReferenced*)ped : field_c))->GetHeldEntity();
         if (field_2c)
             field_2c->AddReference(&field_2c);
         CPed* partner = (CPed*)field_c;
@@ -679,7 +679,7 @@ void* CTaskGangHasslePed::Vfunc10(void* p) {
     }
     CPed* ped = static_cast<CPed*>(p);
     CTaskMgr2_689* manager = reinterpret_cast<CTaskMgr2_689*>(reinterpret_cast<char*>(ped->m_intelligence) + 4);
-    if (field_1c && !reinterpret_cast<CPed*>(ped)->Func_5fc190() && !manager->Func_6ad9d0(4)) {
+    if (field_1c && !reinterpret_cast<CPed*>(ped)->IsPlayingHandSignalAnim() && !manager->Func_6ad9d0(4)) {
         int roll = RandomStareRoll_688(0, 200);
         if (roll >= 51 && roll < 56) {
             void* mem = CTask::operator new(0x20);
@@ -693,7 +693,7 @@ void* CTaskGangHasslePed::Vfunc10(void* p) {
         }
     }
     if (mode == 0)
-        ped->Func_60bd00(0x56, 0, 1.0f, 0, 0, 0);
+        ped->Say(0x56, 0, 1.0f, 0, 0, 0);
     else if (mode == 1 || mode == 2)
         StareAtPedSpeech_688(ped, target);
     return field_8;
@@ -873,9 +873,9 @@ void* CTaskComplexGangLeader::Vfunc10(void* p) {
     }
     if (!field_34 || ped->field_534 >= 6)
         return field_8;
-    CEntity* held = (CEntity*)((CPed*)ped)->Func_5fc010();
+    CEntity* held = (CEntity*)((CPed*)ped)->GetHeldEntity();
     if (!held) {
-        if (((CPed*)ped)->Func_5fc190() || ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(4))
+        if (((CPed*)ped)->IsPlayingHandSignalAnim() || ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(4))
             return field_8;
         int r = RandomRange_68b(0, 500);
         CTask* t;
@@ -906,9 +906,9 @@ void* CTaskComplexGangLeader::Vfunc10(void* p) {
     }
     short model = *(short*)((char*)held + 0x22);
     if (model == (short)gModelId_93ffb0)
-        ped->Func_60bd00(0x17, 0, 0.2f, 0, 0, 0);
+        ped->Say(0x17, 0, 0.2f, 0, 0, 0);
     else if (model == (short)gModelId)
-        ped->Func_60bd00(200, 0, 0.2f, 0, 0, 0);
+        ped->Say(200, 0, 0.2f, 0, 0, 0);
     if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x4bb))
         return field_8;
     if (RandomRange_68b(0, 500) != 200) {
@@ -922,13 +922,13 @@ void* CTaskComplexGangLeader::Vfunc10(void* p) {
     if (a12b || a12c || a12d || a12e)
         return field_8;
     CPed* partner = Func_687150(ped, field_c);
-    if (!partner || ((CPed*)partner)->Func_5fc010()
+    if (!partner || ((CPed*)partner)->GetHeldEntity()
         || *(int*)((char*)partner + 0x5a0 + *(char*)((char*)partner + 0x718) * 0x1c))
         return field_8;
     if (model == (short)gModelId_93ffb0)
-        partner->Func_60bd00(0x18, 0, 1.0f, 0, 0, 0);
+        partner->Say(0x18, 0, 1.0f, 0, 0, 0);
     else if (model == (short)gModelId)
-        partner->Func_60bd00(0xc9, 0, 1.0f, 0, 0, 0);
+        partner->Say(0xc9, 0, 1.0f, 0, 0, 0);
     CEventPassObject ev(ped, false);
     ((CEventGroup_68b*)((char*)partner->m_intelligence + 0x68))->Add(&ev, 0);
     void* m = CTask::operator new(0x30);
@@ -1228,7 +1228,7 @@ void* CTaskComplexSeekEntityXY_68a::Vfunc9(void* p) {
     float d2 = dx * dx + dy * dy + 0.0f;
     if (d2 < radius * radius) {
         flags |= 4;
-        ped->Func_5faca0(1);
+        ped->SetMoveState(1);
         return CreateSubTask(0xf4, ped);
     }
     if (radius3 != 0.0f && d2 <= radius3 * radius3) {
@@ -1273,7 +1273,7 @@ void* CTaskComplexSeekEntityXY_68a::Vfunc10(void* p) {
             if (veh && field_8->GetTaskType() != 0xcb && field_8->Vfunc6(ped, 1, 0))
                 gta_missing_at(0x68ec15, "CTaskComplexSeekEntity XY: follower placed by the leader's vehicle");
         } else if (!veh) {
-            ped->Func_604310();
+            ped->DetachFromEntity();
         }
     }
     int sub = field_8->GetTaskType();
@@ -1354,7 +1354,7 @@ tail:
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->field_534;
             if ((st == 5 || st == 6 || st == 7) && !((*(unsigned short*)((char*)ped + 0x20) + gFrameCounter) & 0x3fff))
-                ped->Func_60bd00(0x5b, 0, 1.0f, 0, 0, 0);
+                ped->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }
     return result;
@@ -1413,7 +1413,7 @@ void* CTaskComplexGangFollower::Vfunc8(void* p) {
             return t;
         }
     } else if (field_10 && ((CPed*)field_10)->IsPlayer())
-        ped->Func_60bd00(0x5a, 0, g_8a1e10_68f, 0, 0, 0);
+        ped->Say(0x5a, 0, g_8a1e10_68f, 0, 0, 0);
     void* m = CTask::operator new(0x20);
     return m ? (CTask*)new (m) CStandStillInit_68d(500, 0, 0, g_8a251c) : 0;
 }

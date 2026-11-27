@@ -87,7 +87,7 @@ int CAEPedSpeechAudioEntity::Func_4f1760(int a0, short a1, int a2, float a3, cha
         ((CSpeechOld_4f17*)this)->Func_4eee40();
     }
     char* ped = *(char**)(d + 4);
-    if (!((CPed*)ped)->Func_5fbea0() && (unsigned short)(a1 - 0x154) > 0x12)
+    if (!((CPed*)ped)->IsAlive() && (unsigned short)(a1 - 0x154) > 0x12)
         return -1;
     if (!Func_4ef3d0(a1) && !a5 && !a6) {
         if (IsStreamingBusy())

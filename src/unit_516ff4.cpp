@@ -6632,7 +6632,7 @@ struct CWanted_541 { // the player's wanted state (*(ped + 0x480)); only what 0x
     int   field_2c;           // +0x2c
 };
 struct CPlayerPed_541 {
-    void Func_626b60(int a); // 0x626b60
+    void RaiseWantedLevel(int a); // 0x626b60
     char pad_0[0x480];
     CWanted_541** playerData; // +0x480: first member = wanted
 };
@@ -6683,9 +6683,9 @@ void ReportCrime(int type, CEntity* victim, CPed* by) {
         }
     }
     if (type == 3)
-        FindPlayerPed_541(-1)->Func_626b60(1);
+        FindPlayerPed_541(-1)->RaiseWantedLevel(1);
     else if (type == 5 || type == 0x13)
-        FindPlayerPed_541(-1)->Func_626b60(2);
+        FindPlayerPed_541(-1)->RaiseWantedLevel(2);
 }
 
 // 0x541b50

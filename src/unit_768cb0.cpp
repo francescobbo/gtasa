@@ -132,7 +132,7 @@ void UpdateBullets_768e40() {
                     float dir[2];
                     dir[0] = hp->x - cp.pos.x;
                     dir[1] = hp->y - cp.pos.y;
-                    unsigned char ld = (unsigned char)((CPed*)hit)->Func_5fb010(dir);
+                    unsigned char ld = (unsigned char)((CPed*)hit)->GetDirectionQuadrant(dir);
                     GenerateDamageEvent_768(hit, r->owner, r->weapon, r->damage, cp.pieceB, ld);
                     ReportCrime(*(int*)(hit + 0x598) == 6 ? 5 : 4, hit, r->owner);
                     to = cp.pos;
@@ -854,7 +854,7 @@ void Func_76d130() {
                         CVector dir;
                         dir.x = o->x - a->x;
                         dir.y = o->y - a->y;
-                        int side = ((CPed*)p)->Func_5fb010((float *)(&dir));
+                        int side = ((CPed*)p)->GetDirectionQuadrant((float *)(&dir));
                         Func_76d6f0_76d(p, r->owner, r->type, *(short*)((char*)info + 0x22), 3, side);
                         r->flag = 1;
                     }

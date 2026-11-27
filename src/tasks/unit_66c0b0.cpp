@@ -133,7 +133,7 @@ bool CTaskSimpleCarJumpOut::Vfunc8(void* p) {
     CPed* ped = (CPed*)p;
     if (!(ped->field_46c & 0x100))
         return false;
-    ((CPed*)ped)->Func_600090();
+    ((CPed*)ped)->SetPositionInVehicle();
     if (field_c) {
         CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
         CVector pos = *pp;
@@ -251,27 +251,27 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
             m->pos.y += y;
             m->pos.z += z;
         }
-        if (ped->Vfunc13(0)) {
+        if (ped->TestCollision(0)) {
             CMatrixLink* m = ped->m_matrix;
             if (*(unsigned char*)(v + 0x42b) & 0x40) {
                 m->pos.z -= 0.3;
-                if (!ped->Vfunc13(0))
+                if (!ped->TestCollision(0))
                     return;
                 ped->m_matrix->pos.z += 0.3;
-                ((CPed*)ped)->Func_5fc570(door, veh, true);
+                ((CPed*)ped)->PlaceClearOfVehicle(door, veh, true);
                 return;
             }
             float x = m->up.x * 0.3, y = m->up.y * 0.3, z = m->up.z * 0.3;
             m->pos.x -= x;
             m->pos.y -= y;
             m->pos.z -= z;
-            if (ped->Vfunc13(0)) {
+            if (ped->TestCollision(0)) {
                 m = ped->m_matrix;
                 x = m->up.x * 0.3, y = m->up.y * 0.3, z = m->up.z * 0.3;
                 m->pos.x += x;
                 m->pos.y += y;
                 m->pos.z += z;
-                ((CPed*)ped)->Func_5fc570(door, veh, true);
+                ((CPed*)ped)->PlaceClearOfVehicle(door, veh, true);
                 return;
             }
         }
@@ -301,7 +301,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
     if (!IsLineOfSightClear(vp, pp, 1, 0, 0, 1, 0, 0, 0) || blocked)
-        ((CPed*)ped)->Func_5fc570(door, veh, true);
+        ((CPed*)ped)->PlaceClearOfVehicle(door, veh, true);
     gIgnoredEntity = 0;
 }
 
@@ -367,7 +367,7 @@ bool CTaskSimpleCarSetPedOut::Vfunc7(void* pp) {
     } else
         t = GetWanderTaskByPedType(ped);
     ((CTaskManager_66c*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
-    ((CPed*)ped)->Func_602890();
+    ((CPed*)ped)->RestoreSavedWeapon();
     ped->field_474 |= 8;
     *(int*)((char*)ped + 0x530) = 1;
     if (field_8 && (*(unsigned*)((char*)field_8 + 0x40) & 0x8000000))
@@ -658,12 +658,12 @@ bool CTaskSimpleCarSetPedInAsPassenger::Vfunc7(void* p) {
     ped->field_46c |= 0x100;
     float h = ped->field_558;
     ped->field_55c = h;
-    if (ped->Func_5fb9a0()) {
+    if (ped->IsPlayer()) {
         ped->m_playerData[0x8d] = 1;
         ((CPlayerPed*)ped)->Func_626cd0();
     }
     char* v = (char*)field_10;
-    if (ped->Func_5fb9a0() && !(v[0x42a] & 2)) {
+    if (ped->IsPlayer() && !(v[0x42a] & 2)) {
         v[0x42a] |= 2;
         ReportCrime(6, (CVehicle*)field_10, FindPlayerPed(-1));
     }
@@ -704,7 +704,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::Vfunc7(void* p) {
     else
         ((CVehicle*)field_10)->Func_70b3a0(ped);
     ped->Func_5fbed0();
-    ped->Func_5faca0(0);
+    ped->SetMoveState(0);
     ped->Vfunc23();
     ped->m_flags &= ~1u;
     if (*(short*)((char*)field_10 + 0x45c) == -1)
@@ -714,7 +714,7 @@ bool CTaskSimpleCarSetPedInAsPassenger::Vfunc7(void* p) {
         ((CVehicle*)field_10)->Func_70d1d0(field_1d);
     if (field_1e)
         ((char*)field_10)[0x485] -= field_1e;
-    ped->Func_602760(0);
+    ped->SelectWeaponForVehicle(0);
     if (((char*)field_10)[0x429] & 2)
         ped->field_46c &= ~0x2000u;
     else
@@ -774,17 +774,17 @@ bool CTaskSimpleCarSetPedInAsDriver::Vfunc7(void* p) {
     }
     ((CVehicle*)field_10)->Func_70b6c0(ped);
     ped->field_46c |= 0x100;
-    if (ped->Func_5fb9a0()) {
+    if (ped->IsPlayer()) {
         ped->m_playerData[0x8d] = 1;
         ((CPlayerPed*)ped)->Func_626cd0();
     }
     char* v = (char*)field_10;
-    if (ped->Func_5fb9a0() && !(v[0x42a] & 2)) {
+    if (ped->IsPlayer() && !(v[0x42a] & 2)) {
         v[0x42a] |= 2;
         ReportCrime(6, (CVehicle*)field_10, FindPlayerPed(-1));
     }
     ped->Func_5fbed0();
-    ped->Func_5faca0(0);
+    ped->SetMoveState(0);
     ped->Vfunc23();
     ped->m_flags &= ~1u;
     if (*(short*)((char*)field_10 + 0x45c) == -1)
@@ -796,7 +796,7 @@ bool CTaskSimpleCarSetPedInAsDriver::Vfunc7(void* p) {
         v[0x428] &= ~0x10;
     ped->SetPedState(50);
     CEntity* ve = (CEntity*)field_10;
-    if (ped->Func_5fb9a0()) {
+    if (ped->IsPlayer()) {
         ve->m_status = 0;
     } else if ((ve->m_typeStatus & 0xf8) != 0x10 || ped->m_createdBy == 2) {
         if (*(int*)((char*)ve + 0x594) == 6)
@@ -810,7 +810,7 @@ bool CTaskSimpleCarSetPedInAsDriver::Vfunc7(void* p) {
         ((char*)field_10)[0x485] -= field_1a;
     Func_675e30(ped);
     Func_675e70((CVehicle*)field_10, ped, 1);
-    ped->Func_602760(0);
+    ped->SelectWeaponForVehicle(0);
     if (!(((char*)field_10)[0x429] & 2) || ((CEntity*)field_10)->m_modelIndex == 431)
         ped->field_46c |= 0x2000;
     else
@@ -821,7 +821,7 @@ bool CTaskSimpleCarSetPedInAsDriver::Vfunc7(void* p) {
     else
         drive = new CTaskSimpleCarDrive(field_10, 0, 0);
     ((CTaskManager_66c*)((char*)ped->m_intelligence + 4))->SetTask(drive, 4, 0);
-    if (ped->Func_5fb9a0() && field_10 && ((CVehicle*)field_10)->Func_70c4c0()) {
+    if (ped->IsPlayer() && field_10 && ((CVehicle*)field_10)->Func_70c4c0()) {
         CEventCopCarBeingStolen_66c ev;
         ev.Construct(ped, (CVehicle*)field_10);
         GetEventGlobalGroup()->Add(&ev, 0);
@@ -1149,7 +1149,7 @@ bool CTaskSimpleCarGetIn::Vfunc7(void* p) {
     if (!field_18)
         return true;
     if (field_8) {
-        ped->Func_602760(0);
+        ped->SelectWeaponForVehicle(0);
         if (gCheat_9e0c8c && ped->IsPlayer() && field_18) {
             *(unsigned*)((char*)field_18 + 0x40) |= 0x800000;
             *(unsigned*)((char*)field_18 + 0x40) |= 0x40000;

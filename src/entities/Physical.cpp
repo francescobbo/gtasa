@@ -1275,13 +1275,13 @@ bool CPhysical::Func_5575f0(int x, int y) {
                 } else
                     skip = 1;
             } else
-                Vfunc15((int)e, 1, (int)&skip, (int)&skipCol, (int)&b21, (int)&b29);
+                GetCollisionFlags((int)e, 1, (int)&skip, (int)&skipCol, (int)&b21, (int)&b29);
             if ((m_typeStatus & 7) == 3)
                 field_40 |= 0x1000;
             if (skipCol || skip)
                 continue;
             *(short*)(er + 0x2c) = gScanCode;
-            int num = Vfunc22((int)e, (int)cps);
+            int num = ProcessEntityCollision((int)e, (int)cps);
             for (int i = 0; i < num; i++) {
                 float* nrm = (float*)(cps[i] + 0x10);
                 float depth = *(float*)(cps[i] + 0x28);
@@ -1352,7 +1352,7 @@ bool CPhysical::Func_5575f0(int x, int y) {
 // collision points against another entity (its matrix made if missing); both remember the hit,
 // and a building / fixed entity marks this one (0x1000)
 // 0x557c30
-int CPhysical::Vfunc22(int a0, int a1) {
+int CPhysical::ProcessEntityCollision(int a0, int a1) {
     CEntity* other = (CEntity*)a0;
     if (!other->m_matrix) {
         other->AllocateMatrix();
@@ -1590,7 +1590,7 @@ void CPhysical::Func_5593d0() {
 }
 
 // 0x559670
-void CPhysical::Vfunc10() {
+void CPhysical::ProcessControl() {
     if (m_type != 3)
         field_40 &= ~0x100u;
     m_flags &= 0xffffef97;

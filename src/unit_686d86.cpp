@@ -66,16 +66,16 @@ void StareAtPedSpeech_688(CPed* ped, CPed* target) {
     if ((target->m_pedType < 7 || target->m_pedType > 16) && !target->IsPlayer())
         return;
     if (target->m_pedType == 7) {
-        ped->Func_60bd00(1, 0, 1.0f, 0, 0, 0);
+        ped->Say(1, 0, 1.0f, 0, 0, 0);
     } else if (target->m_pedType == 8 || target->IsPlayer()) {
-        ped->Func_60bd00(4, 0, 1.0f, 0, 0, 0);
+        ped->Say(4, 0, 1.0f, 0, 0, 0);
     } else {
         switch (target->m_pedType) {
-        case 10: ped->Func_60bd00(7, 0, 1.0f, 0, 0, 0); break;
-        case 11: ped->Func_60bd00(8, 0, 1.0f, 0, 0, 0); break;
-        case 12: ped->Func_60bd00(6, 0, 1.0f, 0, 0, 0); break;
-        case 13: ped->Func_60bd00(5, 0, 1.0f, 0, 0, 0); break;
-        case 14: ped->Func_60bd00(3, 0, 1.0f, 0, 0, 0); break;
+        case 10: ped->Say(7, 0, 1.0f, 0, 0, 0); break;
+        case 11: ped->Say(8, 0, 1.0f, 0, 0, 0); break;
+        case 12: ped->Say(6, 0, 1.0f, 0, 0, 0); break;
+        case 13: ped->Say(5, 0, 1.0f, 0, 0, 0); break;
+        case 14: ped->Say(3, 0, 1.0f, 0, 0, 0); break;
         }
     }
 }

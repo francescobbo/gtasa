@@ -235,7 +235,7 @@ void CEventHandler_4cd::Response_4c2c10(CEvent* ev, CTask* active, CTask* simple
     void* target = *(void**)((char*)ev + 0xc);
     if (!target)
         return;
-    ((CPed*)ped)->Func_60bd00(0x45, 0, 1.0f, 0, 0, 0);
+    ((CPed*)ped)->Say(0x45, 0, 1.0f, 0, 0, 0);
     CTask* t = (CTask*)CTask::operator new(0x40);
     if (t)
         t->Ctor_6842c0(target, true, 100.0f, -1, g_8ba7a8, g_9484d4);

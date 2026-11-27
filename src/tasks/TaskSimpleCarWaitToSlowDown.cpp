@@ -41,7 +41,7 @@ static inline bool CallVehSlot_66b(void* veh, int slot, int a0) {
 // 0x66bb30
 bool CTaskSimpleCarWaitToSlowDown::Vfunc8(void* ped) {
     if (field_8)
-        ((CPed*)ped)->Func_600090();
+        ((CPed*)ped)->SetPositionInVehicle();
     return true;
 }
 

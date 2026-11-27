@@ -184,7 +184,7 @@ void CIntelSub_622::Func_622b40(CPed* ped, int a) {
     CPed* closest = 0;
     for (int i = 0; i < 16; i++) {
         CPed* o = *(CPed**)(in + 0x130 + i * 4);
-        if (!o || !o->Func_5fbea0() || !(o->m_flags & 1))
+        if (!o || !o->IsAlive() || !(o->m_flags & 1))
             continue;
         CVector* op = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
         CVector* mp = GetPosition_4701d0(ped);

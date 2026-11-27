@@ -12,7 +12,7 @@ public:
     bool Vfunc44(int a0, int a1);
     void Vfunc51();
     void Func_70ad10(); // 0x70ad10
-    void Vfunc18();
+    void Render();
     char pad_138[0x2f2];
     unsigned char field_42a; // +0x42a
     char pad_42b[0xa5];
@@ -33,7 +33,7 @@ bool CPlane::Vfunc43(int a0) { return false; }
 bool CPlane::Vfunc44(int a0, int a1) { return false; }
 
 // 0x6ff910
-void CPlane::Vfunc18() { field_4d0 = gTimeMs + 3000; Func_70ad10(); }
+void CPlane::Render() { field_4d0 = gTimeMs + 3000; Func_70ad10(); }
 
 // 0x6ff930
 void CUnk_6fdb00::Func_6ff930() { field_9c0 = gTimeMs + -20000; }

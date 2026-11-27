@@ -149,7 +149,7 @@ extern char* gRwEngineInstance; // 0xd23664
 extern unsigned gBikeRenderTime_6ec; // 0xc0fd74
 
 // 0x6eca70
-void CBike::Vfunc18() {
+void CBike::Render() {
     typedef int (__cdecl *RenderStateGet)(int, int*);
     typedef int (__cdecl *RenderStateSet)(int, int);
     int previous = 0;
@@ -175,7 +175,7 @@ struct CBikeCollisionPoint_6ec {
 };
 
 // 0x6ecb00
-int CBike::Vfunc22(int entityValue, int pointsValue) {
+int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
     CEntity* other = (CEntity*)entityValue;
     char* points = (char*)pointsValue;
     char* bike = (char*)this;
@@ -418,7 +418,7 @@ bool CBike::Vfunc66(int* flags) {
         break;
     case 2: {
         UpdateSimpleBikeAI(vehicle);
-        vehicle->CPhysical::Vfunc10();
+        vehicle->CPhysical::ProcessControl();
         MoveSimpleBike(vehicle);
         BIKE_AT(char, 0x806) = BIKE_AT(char, 0x805);
         BIKE_AT(short, 0x804) = 0x202;

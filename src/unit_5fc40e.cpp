@@ -21,7 +21,7 @@ static inline CUnk_6ac4b8_2* Tasks_5fd(CPed* p) { return (CUnk_6ac4b8_2*)((char*
 // the move speed towards the wanted one (+0x550), relative to what the ped stands on (+0x568), with a
 // per-step limit; the heading from +0x558
 // 0x5fd7b0
-void CPed::Func_5fd7b0() {
+void CPed::UpdateMoveSpeed() {
     char* self = (char*)this;
     if (g_abaa48 == 1)
         return;
@@ -145,7 +145,7 @@ struct CTaskSwim_5fd { char pad[0x54]; float field_54; };
 
 // in water: buoyancy force, splash on entering, the in-water event or the swim task's timer
 // 0x5fdc70
-void CPed::Func_5fdc70() {
+void CPed::ProcessBuoyancy() {
     char* self = (char*)this;
     float k = 1.1f;
     if (field_46c & 0x100)
@@ -215,7 +215,7 @@ void CPed::Func_5fdc70() {
         if (!m_playerData)
             return;
         CVector off = {0.0f, 0.0f, 0.1f};
-        Func_5fbef0(&off, 5, 0);
+        GetTransformedBonePosition(&off, 5, 0);
         if (gWaterLevel_5fd <= off.z)
             return;
         ((CPlayerPed*)this)->Func_627620(1, 1.0f);

@@ -20,7 +20,7 @@ extern float gTimeStep; // 0xc0fd50
 // collision sub-steps for this frame from the distance moved (bike type 9 finer); *a0 when even the
 // widest axis moves less than its size, *a1 when between 1 and 2 sizes
 // 0x70ad60
-unsigned char CVehicle::Vfunc16(int a0, int a1) {
+unsigned char CVehicle::GetCollisionSubSteps(int a0, int a1) {
     char* v = (char*)this;
     unsigned char n = 1;
     if (v[0x40] & 4)
@@ -302,7 +302,7 @@ struct CPed_70b9 {
     bool IsPlayer();                         // 0x5fb9a0
     char CanPickUpWeapon(int wt, int b);     // 0x6262a0
     int GiveWeapon(int type, int ammo, int unused); // 0x602450
-    void Func_5fb2f0(int type, int ammo);    // 0x5fb2f0
+    void AddWeaponAmmo(int type, int ammo);    // 0x5fb2f0
     void CleanUpOldReference(CPed_70b9** ref); // 0x568cf0
 };
 char* FindPlayerPed_70b9(int player);        // 0x560ee0
@@ -334,7 +334,7 @@ void CVehicle_70b9::Func_70b9a0(int keepEngine) {
                     (*drv)->GiveWeapon(0x19, 5, 1);
                     v[0x428] &= 0x7f;
                 } else {
-                    (*drv)->Func_5fb2f0(0x19, 5);
+                    (*drv)->AddWeaponAmmo(0x19, 5);
                     v[0x428] &= 0x7f;
                 }
             }
@@ -1134,11 +1134,11 @@ struct CVehicleOccupants_70e {
 // 0x70e020
 void CVehicleOccupants_70e::PreRenderOccupants() {
     if (driver && driver->m_pedState == 0x32)
-        driver->Func_602990();
+        driver->DoPreRender();
     CPed** occupant = passengers;
     for (int count = 8; count; --count, ++occupant) {
         if (*occupant && (*occupant)->m_pedState == 0x32)
-            (*occupant)->Func_602990();
+            (*occupant)->DoPreRender();
     }
 }
 
@@ -1149,12 +1149,12 @@ void CVehicle_70df::Func_70dfc0() {
     char* vehicle = (char*)this;
     CPed* driver = *(CPed**)(vehicle + 0x460);
     if (driver && driver->m_pedState == 50)
-        driver->Vfunc18();
+        driver->Render();
     CPed** passenger = (CPed**)(vehicle + 0x464);
     for (int i = 8; i != 0; --i, ++passenger) {
         CPed* ped = *passenger;
         if (ped && ped->m_pedState == 50)
-            ped->Vfunc18();
+            ped->Render();
     }
 }
 
@@ -1519,7 +1519,7 @@ struct CVehicleModelLighting_4d3 { void UpdatePreRenderLighting(float light); };
 struct CVehicleLights_710 { void Func_731390(); }; // 0x731390
 
 // 0x7104f0
-void CVehicle::Vfunc17() {
+void CVehicle::PreRender() {
     char* vehicle = (char*)this;
     if (*(int*)(vehicle + 0x590) != 6)
         ((CVehicleLighting_70a*)this)->UpdateFromWheels();
@@ -1595,7 +1595,7 @@ CVector* MulMatVec_710(CVector* out, CMatrix* m, CVector* v);        // 0x5b3320
 // which collision handling the pair (this, e) gets: *skip (a2), *skipOther (a3), *a4 (e's flag 4
 // at +0x1c), *a5 (no response); a1: e counts as touchable
 // 0x7106a0
-void CVehicle::Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5) {
+void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
     char* v = (char*)this;
     char* e = (char*)a0;
     char* p4 = (char*)a2;

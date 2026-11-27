@@ -561,7 +561,7 @@ void CEntity::CreateRwObject() {
         if ((m_typeStatus & 7) == 4) {
             if (!((CPhysical*)this)->field_b4)
                 ((CPhysical*)this)->AddToMovingList();
-            Vfunc4(false);
+            SetIsStatic(false);
         } else {
             void** n = (void**)PtrNodeDoubleAlloc(0xc);
             if (n)
@@ -607,7 +607,7 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
         if ((m_typeStatus & 7) == 4) {
             if (!((CPhysical*)this)->field_b4)
                 ((CPhysical*)this)->AddToMovingList();
-            Vfunc4(false);
+            SetIsStatic(false);
         } else {
             void** n = (void**)PtrNodeDoubleAlloc(0xc);
             if (n)
@@ -738,7 +738,7 @@ typedef int (*RwRenderStateFn_543)(int state, void* value);
 // draws the rw object (breakable glass its own way); models with flag 8 (and two ids) with
 // render state 0x1e off; flag 0x2000 while drawing
 // 0x543e20
-void CEntity::Vfunc18() {
+void CEntity::Render() {
     if (!m_rwObject)
         return;
     if (*(char*)m_rwObject == 1 && IsGlassBreakable_543(this)) {
@@ -1090,7 +1090,7 @@ static void Flicker_545(CEntity* e, float c, unsigned char r, unsigned char g, u
 // sway, then per type: buildings' kind 0x4800 effect, objects' specific effects (lights,
 // flickering lamps, shadows, glass, moving-part frames), and the pole shadows of some models
 // 0x545dc0
-void CEntity::Vfunc17() {
+void CEntity::PreRender() {
     CMiV_545* mi = (CMiV_545*)gModelInfos_542[m_modelIndex];
     char* ami = mi->AsAtomicModelInfo();
     char* mb = (char*)mi;

@@ -131,7 +131,7 @@ void* CTaskComplexSmartFleePoint::Vfunc10(void* p) {
         return field_8;
     }
     if (field_24)
-        ped->Func_60bd00(0x15b, 0, g_8a2564, 0, 0, 0);
+        ped->Say(0x15b, 0, g_8a2564, 0, 0, 0);
     CTask* wander = field_8;
     *(int*)((char*)wander + 0xc) = field_30;
     if (field_41) {

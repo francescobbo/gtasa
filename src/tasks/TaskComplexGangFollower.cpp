@@ -113,7 +113,7 @@ static inline CVector* Pos_687(CEntity* e) { return e->m_matrix ? &e->m_matrix->
 static void Chat_687(CPed* ped, int r) {
     static const short ids[] = { 0x2d, 0x2d, 0x2d, 0xa6, 0xa6, 0xa6, 0xa6, 0xa6, 0x18, 0xc9 };
     if ((unsigned)r <= 9)
-        ped->Func_60bd00(ids[r], 0, 1.0f, 0, 0, 0);
+        ped->Say(ids[r], 0, 1.0f, 0, 0, 0);
 }
 
 // following the leader: keeps the follow-the-leader subtask's offset / target and anim speed in
@@ -183,7 +183,7 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
                             }
                         } else if (walk) {
                             float sp = *(float*)(walk + 0x24);
-                            ped->Func_5facb0(walk);
+                            ped->SetMoveAnimSpeed(walk);
                             float want = *(float*)(walk + 0x24);
                             if (!Func_4fa550(sp, want, 0.013f)) {
                                 if (want < sp)
@@ -256,7 +256,7 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
     }
     if (!bit0 || ped->field_534 >= 6)
         return field_8;
-    CEntity* held = (CEntity *)(((CPed*)ped)->Func_5fc010());
+    CEntity* held = (CEntity *)(((CPed*)ped)->GetHeldEntity());
     if (held) {
         char* a1 = (char*)GetAssociation(ped->m_rwObject, 0x12b);
         char* a2 = (char*)GetAssociation(ped->m_rwObject, 0x12c);
@@ -281,19 +281,19 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
             if (anim)
                 return field_8;
             CPed* partner = Func_687150(ped, field_c);
-            if (!partner || ((CPed*)partner)->Func_5fc010() || partner->m_weapons[partner->m_currentWeaponSlot].type)
+            if (!partner || ((CPed*)partner)->GetHeldEntity() || partner->m_weapons[partner->m_currentWeaponSlot].type)
                 return field_8;
             int model = held->m_modelIndex;
             if (model == gModelId_93ffb0) {
                 if (RandomRange(0, 500) < 250)
-                    partner->Func_60bd00(0x18, 0, 1.0f, 0, 0, 0);
+                    partner->Say(0x18, 0, 1.0f, 0, 0, 0);
                 else
-                    ped->Func_60bd00(0x17, 0x5dc, 1.0f, 0, 0, 0);
+                    ped->Say(0x17, 0x5dc, 1.0f, 0, 0, 0);
             } else if (model == gModelId) {
                 if (RandomRange(0, 500) < 250)
-                    partner->Func_60bd00(0xc9, 0, 1.0f, 0, 0, 0);
+                    partner->Say(0xc9, 0, 1.0f, 0, 0, 0);
                 else
-                    ped->Func_60bd00(0xc8, 0x5dc, 1.0f, 0, 0, 0);
+                    ped->Say(0xc8, 0x5dc, 1.0f, 0, 0, 0);
             }
             char ev[0x40];
             ((CEvent*)ev)->Func_686230(ped, 0);
@@ -310,7 +310,7 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
         }
         return field_8;
     }
-    if (((CPed*)ped)->Func_5fc190() || tm->Func_6ad9d0(4))
+    if (((CPed*)ped)->IsPlayingHandSignalAnim() || tm->Func_6ad9d0(4))
         return field_8;
     int r = RandomRange(0, 500);
     if ((unsigned)(r - 0x33) <= 4) {

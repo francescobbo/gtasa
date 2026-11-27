@@ -1076,8 +1076,8 @@ void CMissionCleanup_46d::Process() {
     (*(char**)(gPlayerPed_c100d0_46d3 + 0x480))[0x43] = 0x63;
     *(float*)(gPlayerPed_c100d0_46d3 + 0x734) = 1.0f;
     g_c10115_46d3 = 1;
-    ((CPed*)gPlayerPed_c100d0_46d3)->Func_60bc90();
-    ((CPed*)gPlayerPed_c100d0_46d3)->Func_60bcb0();
+    ((CPed*)gPlayerPed_c100d0_46d3)->EnableSpeech();
+    ((CPed*)gPlayerPed_c100d0_46d3)->EnableAllSpeech();
     ((CPad*)GetPad_46d3(0))->Func_550470(0);
     for (int k = 0x118; k <= 0x11f; k++)
         GetPad_46d3(0)[k] = 0;
@@ -1607,7 +1607,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         return 0;
     case 0x10e: // set player wanted level... (player, n): 0x626b60 on the player's ped
         CollectParameters(2);
-        (*(CPlayerPed**)gPlayers_46b[gScriptParams[0]])->Func_626b60(gScriptParams[1]);
+        (*(CPlayerPed**)gPlayers_46b[gScriptParams[0]])->RaiseWantedLevel(gScriptParams[1]);
         return 0;
     case 0x10f: // is wanted level greater (player, n)
         CollectParameters(2);
@@ -1640,11 +1640,11 @@ char CRunningScript::ProcessCommands200To299(int command) {
     }
     case 0x110: // player (index) ped 0x626b30 (0)
         CollectParameters(1);
-        (*(CPed**)gPlayers_46b[gScriptParams[0]])->Func_626b30(0);
+        (*(CPed**)gPlayers_46b[gScriptParams[0]])->SetWantedLevel(0);
         return 0;
     case 0x114: // char (handle) 0x5fb2f0 (params 1, 2)
         CollectParameters(3);
-        ((CPed*)gPedPool_46e2->AtHandle(gScriptParams[0]))->Func_5fb2f0(gScriptParams[1], gScriptParams[2]);
+        ((CPed*)gPedPool_46e2->AtHandle(gScriptParams[0]))->AddWeaponAmmo(gScriptParams[1], gScriptParams[2]);
         return 0;
     case 0x10b: // player (index) money (+0xb8)
         CollectParameters(1);

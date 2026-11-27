@@ -566,7 +566,7 @@ void Func_675e70(CVehicle* veh, CPed* ped, bool inside) {
         else
             Func_4de870(ped->m_rwObject, 0, 0x40, g_8a2444);
     }
-    ped->Func_5fadb0();
+    ped->StopNonPartialAnims();
 }
 
 // 0x675fc0
@@ -928,7 +928,7 @@ bool Func_6776b0(CVehicle* veh, CPed* ped) {
         return false;
     CPed* drv = *(CPed**)(v + 0x460);
     if (drv) {
-        if (drv->m_createdBy == 2 || drv->Func_5fb9a0()
+        if (drv->m_createdBy == 2 || drv->IsPlayer()
             || ((CPedIntelligence_677*)ped->m_intelligence)->Func_61dfb0(*(CPed**)(v + 0x460))
             || PedsInSameGroup(ped, *(CPed**)(v + 0x460)))
             return false;

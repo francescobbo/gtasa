@@ -559,7 +559,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
     case 0x947: // ped (handle) says phrase (param 1) -> the result
         CollectParameters(2);
         gScriptParams[0] = (short)((CPed*)gPedPoolN_47a->AtHandle(gScriptParams[0]))
-                               ->Func_60bd00((short)gScriptParams[1], 0, 1.0f, 0, 0, 0);
+                               ->Say((short)gScriptParams[1], 0, 1.0f, 0, 0, 0);
         StoreParameters(1);
         return 0;
     case 0x93d: // flag 0xbfd138 = param != 0
@@ -698,15 +698,15 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
     }
     case 0x94d: // ped (handle) 0x60bc70
         CollectParameters(1);
-        UpdateCompareFlag(((CPed*)gPedPool_47b->AtHandle(gScriptParams[0]))->Func_60bc70());
+        UpdateCompareFlag(((CPed*)gPedPool_47b->AtHandle(gScriptParams[0]))->IsSpeaking());
         return 0;
     case 0x94e: // ped (handle) 0x60bc80 (param 2)
         CollectParameters(2);
-        ((CPed*)gPedPool_47b->AtHandle(gScriptParams[0]))->Func_60bc80((unsigned short)gScriptParams[1]);
+        ((CPed*)gPedPool_47b->AtHandle(gScriptParams[0]))->DisableSpeech((unsigned short)gScriptParams[1]);
         return 0;
     case 0x94f: // ped (handle) 0x60bc90
         CollectParameters(1);
-        ((CPed*)gPedPool_47b->AtHandle(gScriptParams[0]))->Func_60bc90();
+        ((CPed*)gPedPool_47b->AtHandle(gScriptParams[0]))->EnableSpeech();
         return 0;
     case 0x952: // audio 0x514250 (track)
         CollectParameters(1);
@@ -1114,7 +1114,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         CollectParameters(2);
         CPed* p = ((CVehicle*)gVehiclePool_f->AtHandle(gScriptParams[0]))->Func_70cbb0();
         if (p)
-            p->Func_60bd00((short)gScriptParams[1], 0, 1.0f, 0, 0, 0);
+            p->Say((short)gScriptParams[1], 0, 1.0f, 0, 0, 0);
         return 0;
     }
     case 0x97b: // audio 0x5134f0 (sound param 1, object handle param 0)
@@ -1397,7 +1397,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
     case 0x9d5: // ped (handle) says phrase (param 1) with flags (params 2..4) -> the result
         CollectParameters(5);
         gScriptParams[0] = (short)((CPed*)gPedPool_f->AtHandle(gScriptParams[0]))
-                               ->Func_60bd00((short)gScriptParams[1], 0, 1.0f, (char)gScriptParams[2],
+                               ->Say((short)gScriptParams[1], 0, 1.0f, (char)gScriptParams[2],
                                              (char)gScriptParams[3], (char)gScriptParams[4]);
         StoreParameters(1);
         return 0;
@@ -1598,9 +1598,9 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         CPed* p = (CPed*)gPedPool_f2->AtHandle(gScriptParams[0]);
         if (gScriptParams[1]) {
             if (p)
-                p->Func_60bca0(0);
+                p->DisableAllSpeech(0);
         } else if (p) {
-            p->Func_60bcb0();
+            p->EnableAllSpeech();
         }
         return 0;
     }
@@ -2125,7 +2125,7 @@ static void SetCurrentWeapon_b3(CPed* ped, int slot) {
     if (ped->IsPlayer())
         *(char*)(*(char**)((char*)ped + 0x480) + 0x20) = (char)slot;
     else
-        ped->Func_6025c0(slot);
+        ped->SetCurrentWeaponSlot(slot);
 }
 // commands 400-499; written lazily: a command not written yet stops at its original case label
 // 0x4829e0
@@ -2158,11 +2158,11 @@ char CRunningScript::ProcessCommands400To499(int command) {
             *(char*)(*(char**)((char*)ped + 0x480) + 0x20) = (char)slot;
             return 0;
         }
-        ped->Func_6025c0(slot);
+        ped->SetCurrentWeaponSlot(slot);
         char* p = (char*)ped;
         if ((*(unsigned*)(p + 0x46c) & 0x100) && *(int*)(p + 0x58c)) {
             char* wi = GetWeaponInfo_b3(*(int*)(p + 0x5a0 + *(char*)(p + 0x718) * 0x1c), 1);
-            ped->Func_5ff6a0(*(int*)(wi + 0xc));
+            ped->RemoveWeaponModel(*(int*)(wi + 0xc));
         }
         return 0;
     }
@@ -2203,7 +2203,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
         v.x = *(float*)&gScriptParams[1];
         v.y = *(float*)&gScriptParams[2];
         v.z = GroundZ_b3(v.x, v.y, *(float*)&gScriptParams[3]);
-        obj->Vfunc14(*(int*)&v.x, *(int*)&v.y, *(int*)&v.z, 0); // slot 14: teleport (pos by value, 0)
+        obj->Teleport(*(int*)&v.x, *(int*)&v.y, *(int*)&v.z, 0); // slot 14: teleport (pos by value, 0)
         ClearSpaceForMissionEntity_b3(&v, obj);
         return 0;
     }
@@ -3369,7 +3369,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
         p.x = x;
         p.y = y;
         p.z = z;
-        ped->Vfunc14(*(int*)&p.x, *(int*)&p.y, *(int*)&p.z, 0); // teleport (pos by value, 0)
+        ped->Teleport(*(int*)&p.x, *(int*)&p.y, *(int*)&p.z, 0); // teleport (pos by value, 0)
         CVector q = p;
         ClearSpaceForMissionEntity_48bfe0(&q, ped);
         return 0;
@@ -3563,11 +3563,11 @@ char CRunningScript::ProcessCommands900To999(int command) {
         CPhysical* obj = (CPhysical*)gObjPool_c7->AtHandle(gScriptParams[0]);
         if (gScriptParams[1]) {
             if (obj->m_flags & 4) {
-                obj->Vfunc4(0);
+                obj->SetIsStatic(0);
                 obj->AddToMovingList();
             }
         } else if (!(obj->m_flags & 4)) {
-            obj->Vfunc4(1);
+            obj->SetIsStatic(1);
             obj->RemoveFromMovingList();
         }
         return 0;
@@ -4269,7 +4269,7 @@ void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e) {
             RemoveKeptCar(b);
             WorldRemove_48b(o);
             ((CEntityV_48b*)o)->DeletingDtor(1);
-        } else if (type == 3 && !((CPed*)o)->IsPlayer() && ((CPed*)o)->Func_5fb1d0())
+        } else if (type == 3 && !((CPed*)o)->IsPlayer() && ((CPed*)o)->CanBeRemoved())
             RemovePed_62e8f0(b);
     }
     if (e->m_matrix) {
@@ -5049,9 +5049,9 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
         CPed* ped = (CPed*)gPedPool_482->AtHandle(gScriptParams[0]);
         if (gScriptParams[1]) {
             if (ped)
-                ped->Func_60bc80(0);
+                ped->DisableSpeech(0);
         } else if (ped)
-            ped->Func_60bc90();
+            ped->EnableSpeech();
         return 0;
     }
     case 0x494: { // get joystick (pad) -> the 4 shorts at the pad record (the last negated)
@@ -5078,7 +5078,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
     }
     case 0x48f: // remove all char weapons (ped)
         CollectParameters(1);
-        ((CPed*)gPedPool_482->AtHandle(gScriptParams[0]))->Func_602710();
+        ((CPed*)gPedPool_482->AtHandle(gScriptParams[0]))->RemoveAllWeapons();
         return 0;
     case 0x4af: { // V = N (int, local)
         int* v = GetPointerToScriptVariable(1);
@@ -5152,7 +5152,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
         CollectParameters(1);
         char* p = AtHandle_la(gPedPool_la, gScriptParams[0], 0x7c4);
         if (p && *(int*)(p + 0xfc))
-            ((CPed*)p)->Func_604310();
+            ((CPed*)p)->DetachFromEntity();
         return 0;
     }
     case 0x454: // camera position (0xbfcbc8)
@@ -5624,7 +5624,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
     }
     case 0x555: // char (handle) 0x602690 (param 1)
         CollectParameters(2);
-        ((CPed*)AtHandle_la(gPedPool_la, gScriptParams[0], 0x7c4))->Func_602690(gScriptParams[1]);
+        ((CPed*)AtHandle_la(gPedPool_la, gScriptParams[0], 0x7c4))->RemoveWeapon(gScriptParams[1]);
         return 0;
     case 0x519: { // vehicle (handle) frozen (param 1: flags 0x200c set, physics step 0x5542f0, speeds 0) or not
         CollectParameters(2);

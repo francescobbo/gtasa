@@ -28,7 +28,7 @@ CReferenced* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, in
 struct CMatrix_6ac { CVector right; float pad_c; CVector up; float pad_1c; CVector at; float pad_2c; CVector pos; };
 struct CPed_6ac {
     bool IsPlayer();                                     // 0x5fb9a0
-    int Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00
+    int Say(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00
     void Func_4b32e0(float x, float y, float z);         // 0x4b32e0 0x5539e0 with a built vector
     void Func_5539e0(CVector f);                         // 0x5539e0 (a move impulse)
     char pad_0[0x14];
@@ -164,7 +164,7 @@ bool CTaskSimpleInAir::Vfunc7(void* p) {
             field_35 = 0;
         }
         if ((unsigned)(field_30 + field_2c) <= gTimeMs && ped->state != 0x27 && ped->moveSpeed.z * 50.0 <= -20.0) {
-            ped->Func_60bd00(ped->IsPlayer() ? 0x166 : 0x15a, 0, 1.0f, 0, 0, 0);
+            ped->Say(ped->IsPlayer() ? 0x166 : 0x15a, 0, 1.0f, 0, 0, 0);
             field_34 = 0;
         }
     }

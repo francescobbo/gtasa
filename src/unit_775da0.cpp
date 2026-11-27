@@ -220,7 +220,7 @@ void RenderWeaponEffects() {
             float outer = (float)(sz * 25.0);
             if (!(2.5f <= sc.z))
                 sc.z = 2.5f;
-            float spread = ((CPed*)ped)->Func_6268d0();
+            float spread = ((CPed*)ped)->GetCrosshairScale();
             if (spread > 0.0f) {
                 inner = spread * gSpreadScale_94da08;
                 outer = (float)(t->size * 20.0 + inner);
@@ -294,7 +294,7 @@ void RenderWeaponEffects() {
         void* target = 0;
         if (who) {
             int type = *(int*)(who + 0x5a0 + (signed char)who[0x718] * 0x1c);
-            char* info = GetWeaponInfo_776(type, ((CPed*)who)->Func_602970());
+            char* info = GetWeaponInfo_776(type, ((CPed*)who)->GetCurrentWeaponSkill());
             CVector* wp = EntityPos_776(who);
             float range = *(float*)(info + 8);
             target = FindTarget_7715e0_776(cross[0], cross[1], range + range, *wp, 0, 0);

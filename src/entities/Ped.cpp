@@ -53,7 +53,7 @@ extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const
 // collision of the ped with e: the ped's col model lines are set up for standing, the points against e
 // computed (into cps), the ground taken from the line hit, body part points dropped; returns the count
 // 0x5fe210
-int CPed::Vfunc22(int a0, int a1) {
+int CPed::ProcessEntityCollision(int a0, int a1) {
     char* self = (char*)this;
     CPhysical* e = (CPhysical*)a0;
     char* cps = (char*)a1;
@@ -72,7 +72,7 @@ int CPed::Vfunc22(int a0, int a1) {
                 && ((CUnk_61bb76*)m_intelligence)->Func_61d310()
                 && ((CCrouchTask_5fe*)((CUnk_61bb76*)m_intelligence)->Func_61d310())->field_30
                 && ((*(unsigned*)(((CCrouchTask_5fe*)((CUnk_61bb76*)m_intelligence)->Func_61d310())->field_30 + 0x18) >> 1) & 1)) {
-                aimHeading = ((CPed*)this)->Func_444b40();
+                aimHeading = ((CPed*)this)->GetHeading();
                 float fx = -*(float*)(gCams + gActiveCam * 0x238 + 0x184);
                 float fy = *(float*)(gCams + gActiveCam * 0x238 + 0x188);
                 SetHeading(atan2f(fx, fy));
@@ -259,7 +259,7 @@ int CPed::Vfunc22(int a0, int a1) {
             char dir = 2;
             if (0.01f < rel.x || rel.x < -0.01f || 0.01f < rel.y || rel.y < -0.01f) {
                 float d2[2] = {(float)(rel.x * -1.0), (float)(rel.y * -1.0)};
-                dir = Func_5fb010(d2);
+                dir = GetDirectionQuadrant(d2);
             }
             CEventDamageRaw_5fe ev;
             ev.Ctor(e, g_c0fd74_5fe, 0x36, 3, dir, false, false);
@@ -336,7 +336,7 @@ points:
         for (int i = 0; i < n; i++) {
             char* cp = cps + i * 0x2c;
             CVector v = *(CVector*)(cp + 0x10);
-            if (v.z < -0.99 && cp[0x21] == 2 && Func_5fb9a0()) {
+            if (v.z < -0.99 && cp[0x21] == 2 && IsPlayer()) {
                 float sp = sqrtf(m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[1] * m_moveSpeed[1]);
                 float d = sp < 0.001f ? 0.001f : sp;
                 v.x = -m_moveSpeed[0] / d;
@@ -402,7 +402,7 @@ void  RpClumpDestroy(void* c);                         // 0x77eb00
 // drops the held weapon clump (+0x4f4) unless it is of another model than model (-1: any); for players
 // also the current weapon's fx system
 // 0x5ff6a0
-void CPed::Func_5ff6a0(int model) {
+void CPed::RemoveWeaponModel(int model) {
     if (m_pedType == 0 || m_pedType == 1) {
         char slot = m_currentWeaponSlot;
         if (m_weapons[slot].field_18) {
@@ -464,7 +464,7 @@ void CPed::Func_5ff940(int a0, char a1) {
 struct CPedIntel_5ff { char* Func_61d520(); }; // 0x61d520
 // collision flags for the pair (this, e): out flags D / f19 / f2a / E as read by 0x55c9d0
 // 0x5ff960
-void CPed::Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5) {
+void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
     char* e = (char*)a0;
     char quiet = (char)a1;
     char* pD = (char*)a2; char* p19 = (char*)a3; char* p2a = (char*)a4; char* pE = (char*)a5;
@@ -543,7 +543,7 @@ void WorldAdd_5ff(CEntity* e);    // 0x57c410
 // slot 14 (teleport to x, y, z): tasks flushed (players, or with task 0x2c0), out of the world, moved,
 // +0x46c bit 0 and the +0xdc reference cleared, back in the world, move and turn speeds zeroed
 // 0x5fff30
-void CPed::Vfunc14(int a0, int a1, int a2, int) {
+void CPed::Teleport(int a0, int a1, int a2, int) {
     int type = *(int*)((char*)this + 0x598);
     if (type == 0 || type == 1 || ((CTaskMgr_5ff*)((char*)m_intelligence + 4))->FindTaskByType(0x2c0))
         ((CUnk_61bb76*)m_intelligence)->Func_61da30(true);
@@ -570,7 +570,7 @@ void CPed::Vfunc14(int a0, int a1, int a2, int) {
 
 // number of physics sub-steps for this frame (from the distance moved)
 // 0x5ffbd0
-unsigned char CPed::Vfunc16(int, int) {
+unsigned char CPed::GetCollisionSubSteps(int, int) {
     if (field_fc)
         return 1;
     float ts = gTimeStep;
@@ -733,7 +733,7 @@ static inline float Heading_600(CPlaceable* p) {
 // vehicle's matrix moved by the seat offset of the vehicle model (bike lean / model 0x214 tilt
 // applied first), turned for the seat kind 0xd, and the heading
 // 0x600090
-void CPed::Func_600090() {
+void CPed::SetPositionInVehicle() {
     if (g_abaa48 == 1)
         return;
     char* v = (char*)field_58c;
@@ -864,12 +864,12 @@ void* TaskNew(unsigned int size);                  // 0x639c00
 // a new object of model at the ped, added to the world and held (task 0x133 secondary slot 4); 0 when
 // the ped already holds one (unless replace)
 // 0x6005e0
-CObject* CPed::Func_6005e0(int model, char replace) {
+CObject* CPed::CreateHeldObject(int model, char replace) {
     CTaskMgr_6005* tm = (CTaskMgr_6005*)((char*)m_intelligence + 4);
     void* held = tm->FindTaskByType(0x133);
     bool dropped = false;
-    if (((CPed*)this)->Func_5fc010() && replace) {
-        Func_5fc090(1);
+    if (((CPed*)this)->GetHeldEntity() && replace) {
+        ReleaseHeldEntity(1);
         dropped = true;
     }
     if (held && !dropped)
@@ -991,7 +991,7 @@ void CPed::Vfunc23() {
             id = 2;
         char* a = (char*)GetAnimAssoc_600(m_rwObject, id);
         if (a && !(field_478 & 0x10000))
-            Func_5facb0(a);
+            SetMoveAnimSpeed(a);
         return;
     }
     if (ms == 0) {
@@ -1033,7 +1033,7 @@ void CPed::Vfunc23() {
         return;
     }
     if (a && !(field_478 & 0x10000))
-        Func_5facb0((char*)a);
+        SetMoveAnimSpeed((char*)a);
 }
 
 class CModelInfoVirt_602 {
@@ -1057,7 +1057,7 @@ static inline float Clamp1_600f(float x) { return x < -1.0 ? -1.0f : (x > 1.0 ? 
 // turns the heading (+0x558) towards the wanted one (+0x55c) at the turn rate (+0x560, degrees), the
 // move state's turn variants, the slope lean (+0x518 / +0x520) and the wanted move speed (+0x550)
 // 0x600f10
-void CPed::Func_600f10() {
+void CPed::UpdateHeadingAndLean() {
     char* self = (char*)this;
     float& lean518 = *(float*)(self + 0x518);
     float& lean520 = *(float*)(self + 0x520);
@@ -1252,7 +1252,7 @@ extern CFx_601 gFx_601;                         // 0xb125e0
 // a footstep of foot (1 left, 0 right): footprint / blood / dust particles, 0x5ff2b0 / 0x5ff490 at the
 // foot, the step timers when moving, and a splash in water
 // 0x601700
-void CPed::Func_601700(int foot, int moving) {
+void CPed::AddFootstepEffects(int foot, int moving) {
     if (!(field_474 & 0x400) || (m_flags & 0x800000))
         return;
     CVector pos;
@@ -1334,7 +1334,7 @@ struct CTaskLand_601 { bool Func_6a4760(); bool Func_6a47a0(); }; // 0x6a4760, 0
 // a footstep: player loudness event, footstep sound (0x36 left / 0x37 right) and 0x601700; the fat
 // stats (record +0x820) walk with other sounds (0x38 / 0x39); landing (task 0xf2) also steps
 // 0x601ba0
-void CPed::Func_601ba0() {
+void CPed::ProcessFootsteps() {
     char* self = (char*)this;
     CPedAudio_601* au = (CPedAudio_601*)&m_audio;
     char* a = (char*)GetAnimHierarchy(m_rwObject);
@@ -1419,7 +1419,7 @@ void CPed::Func_601ba0() {
         int foot;
         if (!(cur < t1) && cur - step < t1) {
             foot = 1;
-            if (Func_5fb9a0() && m_playerData) {
+            if (IsPlayer() && m_playerData) {
                 bool b = ((CPlayerClothes_601*)*(void**)(m_playerData + 4))->Func_5bb690();
                 int ms = field_534;
                 float loud;
@@ -1467,16 +1467,16 @@ void CPed::Func_601ba0() {
         }
         if (*(char*)(self + 0x1b4))
             au->Func_4ed9e0(foot ? 0x36 : 0x37, s1, s2, 0, 0, 0, 0);
-        Func_601700(foot, idleId);
+        AddFootstepEffects(foot, idleId);
     }
 land:
     if (field_46c & 0x400) {
         CTask* t = ((CUnk_6ac4b8_2*)((char*)m_intelligence + 4))->Func_6adb90();
         if (t->GetTaskType() == 0xf2) {
             if (((CTaskLand_601*)t)->Func_6a4760())
-                Func_601700(0, 1);
+                AddFootstepEffects(0, 1);
             else if (((CTaskLand_601*)t)->Func_6a47a0())
-                Func_601700(1, 1);
+                AddFootstepEffects(1, 1);
         }
     }
 }
@@ -1484,12 +1484,12 @@ land:
 // the held weapon clump of model (frame "gunflash"); a player with a molotov (0x12, model 0x158) also
 // gets the molotov_flame effect on bone 0x18
 // 0x602290
-void CPed::Func_602290(int model) {
+void CPed::AddWeaponModel(int model) {
     if (model == -1 || *((char*)&m_weapons[m_currentWeaponSlot] + 0x15))
         return;
     CModelInfoVirt_602* mi = (CModelInfoVirt_602*)gModelInfos_b12818_600[model];
     if (field_4f4[0])
-        Func_5ff6a0(-1);
+        RemoveWeaponModel(-1);
     field_4f4[0] = (int)mi->CreateInstance();
     if (field_4f4[0])
         field_4f4[1] = (int)GetFrameFromName((void*)field_4f4[0], "gunflash");
@@ -1518,16 +1518,16 @@ void CPed::Func_602290(int model) {
 // makes slot current: the old weapon's clump dropped, the new one's created; the player data's +0x20
 // follows (the original returns no value; callers ignore it)
 // 0x6025c0
-int CPed::Func_6025c0(int slot) {
+int CPed::SetCurrentWeaponSlot(int slot) {
     if (slot == -1)
         return 0;
     if (m_weapons[m_currentWeaponSlot].type)
-        Func_5ff6a0(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
+        RemoveWeaponModel(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
     m_currentWeaponSlot = (char)slot;
     if (m_playerData)
         m_playerData[0x20] = (char)slot;
     if (m_weapons[slot].type)
-        Func_602290(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
+        AddWeaponModel(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
     return 0;
 }
 
@@ -1552,15 +1552,15 @@ int CPed::GiveWeapon(int type, int ammo, int unused) {
         if (W[slot].type) {
             if (slot == 3 || slot == 4 || slot == 5)
                 ammo += W[slot].total;
-            Func_5ff6a0(GetWeaponInfo_7771e0(W[slot].type, 1)->model);
+            RemoveWeaponModel(GetWeaponInfo_7771e0(W[slot].type, 1)->model);
             int newSlot = GetWeaponInfo_7771e0(type, 1)->slot;
             if (newSlot == GetWeaponInfo_7771e0(0x2d, 1)->slot)
-                Func_5fb240();
+                RemoveHeadClump();
             W[slot].Shutdown();
         }
         W[slot].Initialise(type, ammo, this);
         if (slot == m_currentWeaponSlot && !(field_46c & 0x100))
-            Func_602290(GetWeaponInfo_7771e0(W[m_currentWeaponSlot].type, 1)->model);
+            AddWeaponModel(GetWeaponInfo_7771e0(W[m_currentWeaponSlot].type, 1)->model);
     }
     if (W[slot].state != 3)
         W[slot].state = 0;
@@ -1569,22 +1569,22 @@ int CPed::GiveWeapon(int type, int ammo, int unused) {
 }
 
 // 0x602660
-void CPed::Func_602660(int type) { Func_6025c0(GetWeaponInfo_7771e0(type, 1)->slot); }
+void CPed::SetCurrentWeapon(int type) { SetCurrentWeaponSlot(GetWeaponInfo_7771e0(type, 1)->slot); }
 
 // all weapons removed: held clump dropped, every slot shut down, the unarmed slot made current
 // 0x602710
-void CPed::Func_602710() {
-    Func_5ff6a0(-1);
-    Func_5fb240();
+void CPed::RemoveAllWeapons() {
+    RemoveWeaponModel(-1);
+    RemoveHeadClump();
     for (int i = 0; i < 13; i++)
         m_weapons[i].Shutdown();
-    Func_6025c0(GetWeaponInfo_7771e0(0, 1)->slot);
+    SetCurrentWeaponSlot(GetWeaponInfo_7771e0(0, 1)->slot);
 }
 
 // entering a vehicle (player data +0x34 |= 0x800): a player may keep a drive-by weapon (slot 4 types
 // 0x1c/0x20, 0x1d unless a0 is 1; else with a0 1 the slot 2 one); the others drop the held clump
 // 0x602760
-void CPed::Func_602760(int a0) {
+void CPed::SelectWeaponForVehicle(int a0) {
     if (m_playerData)
         *(unsigned*)(m_playerData + 0x34) |= 0x800;
     if (field_70c != 0x37)
@@ -1604,33 +1604,33 @@ void CPed::Func_602760(int a0) {
             goto give;
         }
     }
-    Func_5ff6a0(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
+    RemoveWeaponModel(GetWeaponInfo_7771e0(m_weapons[m_currentWeaponSlot].type, 1)->model);
     return;
 give:
     if (field_70c == 0x37)
         field_70c = m_weapons[m_currentWeaponSlot].type;
-    Func_6025c0(GetWeaponInfo_7771e0(m_weapons[slot].type, 1)->slot);
+    SetCurrentWeaponSlot(GetWeaponInfo_7771e0(m_weapons[slot].type, 1)->slot);
 }
 
 
 // 0x602890
-void CPed::Func_602890() {
+void CPed::RestoreSavedWeapon() {
     CPed* ped = (CPed*)this;
     if (ped->m_playerData)
         *(unsigned*)(ped->m_playerData + 0x34) &= ~0x800u;
     if ((ped->m_pedType == 0 || ped->m_pedType == 1) && ped->field_70c != 0x37) {
-        ped->Func_6025c0(GetWeaponInfo_7771e0(ped->field_70c, 1)->slot);
+        ped->SetCurrentWeaponSlot(GetWeaponInfo_7771e0(ped->field_70c, 1)->slot);
         ped->field_70c = 0x37;
         return;
     }
-    ped->Func_602290(GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model);
+    ped->AddWeaponModel(GetWeaponInfo_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->model);
 }
 
 // 0x602910
-int CPed::Func_602910() { field_70c = m_weapons[m_currentWeaponSlot].type; return Func_6025c0(0); }
+int CPed::SaveWeaponAndSelectUnarmed() { field_70c = m_weapons[m_currentWeaponSlot].type; return SetCurrentWeaponSlot(0); }
 
 // 0x602970
-unsigned char CPed::Func_602970() { return GetWeaponSkill(m_weapons[m_currentWeaponSlot].type); }
+unsigned char CPed::GetCurrentWeaponSkill() { return GetWeaponSkill(m_weapons[m_currentWeaponSlot].type); }
 
 struct CPedIntel_6029 {
     CTask* Func_61d410(); // 0x61d410
@@ -1723,7 +1723,7 @@ static void RotateBone_6029(void* hier, int bone, CVector* axis, float a, int co
 // hit recoil (+0x758) and the camera shake twitch, blood from a wounded head, water splashes from the
 // player's collision spheres when standing in shallow water, a fire's smoke and the car's lighting
 // 0x602990
-void CPed::Func_602990() {
+void CPed::DoPreRender() {
     char* p = (char*)this;
     CPedIntel_6029* intel = (CPedIntel_6029*)m_intelligence;
     if (intel->Func_61d410()) {
@@ -1795,7 +1795,7 @@ void CPed::Func_602990() {
                 }
                 GetBonePosition_600510(&b, 3, false);
                 bool sel;
-                if (Func_5fbea0() && !(Pos_6029(this)->z - 0.20000000298023224 > b.z))
+                if (IsAlive() && !(Pos_6029(this)->z - 0.20000000298023224 > b.z))
                     sel = bl != 0;
                 else
                     sel = (*(unsigned*)(p + 0x46c) & 0x4000000) != 0;
@@ -1992,7 +1992,7 @@ struct CPedR_603 {
 // via 0x600940), the head-attached clump (+0x4fc at bone 5) and the 0x517 task's 0x6ab620; render
 // state 0x1e kept for ped types 0 / 1
 // 0x603ae0
-void CPed::Vfunc18() {
+void CPed::Render() {
     char* p = (char*)this;
     int saved = 1;
     int type = *(int*)(p + 0x598);
@@ -2023,10 +2023,10 @@ void CPed::Vfunc18() {
     if (PickupSpecialCoronaZone()) {
         Func_7404e0(this);
         Func_7404a0();
-        CEntity::Vfunc18();
+        CEntity::Render();
         Func_7405d0();
     } else {
-        CEntity::Vfunc18();
+        CEntity::Render();
     }
     bool showWeapon = !(m_playerData && !(*(unsigned*)(m_playerData + 0x34) & 0x1000));
     if (field_4f4[0] && showWeapon && (!(field_40 & 0x100) || !((CUnk_61bb76*)m_intelligence)->Func_61d410())
@@ -2109,7 +2109,7 @@ extern CPedPool_604* gPedPool_604;                   // 0xc018a8
 bool IsVehiclePointerValid(char* veh);                        // 0x71df70
 // leaves the vehicle the ped is in (driver or passenger); mission peds (created by 2) go to state 0x37
 // 0x603fc0
-void CPed::Vfunc21() {
+void CPed::MarkForRemoval() {
     m_flags |= 0x800;
     if (!(field_46c & 0x100))
         return;
@@ -2337,11 +2337,11 @@ CPed::~CPed() {
         ((CThing788_604*)field_788)->Func_638830(this);
         field_788 = 0;
     }
-    Func_5ff6a0(-1);
-    Func_5fb240();
+    RemoveWeaponModel(-1);
+    RemoveHeadClump();
     for (int i = 0; i < 13; i++)
         m_weapons[i].Shutdown();
-    Func_6025c0(GetWeaponInfo_604d(0, 1)->slot);
+    SetCurrentWeaponSlot(GetWeaponInfo_604d(0, 1)->slot);
     if (field_470 & 0x10000)
         g_c9d010_604--;
     Func_62ef40_604(this, 1);
@@ -2390,7 +2390,7 @@ extern CPlaceable gCamPlaceable_605;                     // 0xbfc448
 void Func_62ef40_605(CPed* p, int a);                    // 0x62ef40
 
 // 0x605200
-void CPed::Vfunc10() {
+void CPed::ProcessControl() {
     char* self = (char*)this;
     ((CPedAudio_605*)&m_audio)->Func_4edce0();
     if (m_pedType == 0 || m_pedType == 1) {
@@ -2489,7 +2489,7 @@ void CPed::Vfunc10() {
         if (((CPedGroupMembership_605*)(gPedGroups_c96788 + *(int*)(pd + 0x38) * 0x2d4))->IsMember(this))
             field_478 &= ~0x100u;
     }
-    Func_5fdc70();
+    ProcessBuoyancy();
     if (m_playerData) {
         char* pd = m_playerData;
         if ((field_40 & 0x100) && *(unsigned char*)(pd + 0x8e) > 0x32) {
@@ -2521,14 +2521,14 @@ void CPed::Vfunc10() {
         && m_pedState != 0x29 && !(field_46c & 0x200) && !field_568)
         Func_5542f0();
     else
-        CPhysical::Vfunc10();
-    Func_604e10();
-    Func_601ba0();
+        CPhysical::ProcessControl();
+    GivePendingWeapon();
+    ProcessFootsteps();
     field_474 &= 0xffef7fff;
     ((CPedIntel_605*)m_intelligence)->Func_624900();
     if (m_pedState != 0x37)
-        Func_600f10();
-    Func_5fd7b0();
+        UpdateHeadingAndLean();
+    UpdateMoveSpeed();
     Vfunc23();
     field_474 &= 0xfff0ffff;
     if (((field_46c & 0x40000) || field_72f) && BloodOn() && !(field_46c & 0x100)) {
@@ -2563,7 +2563,7 @@ void CPed::Vfunc10() {
         Func_62ef40_605(this, 0);
 said:
     if ((((unsigned short)m_randomSeed + g_c0fd40_605) & 0x3fff) == 0 && (field_478 & 0x400))
-        Func_60bd00(0x51, 0, 1.0f, 0, 0, 0);
+        Say(0x51, 0, 1.0f, 0, 0, 0);
     if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(field_46c & 0x100)
         && !((CUnk_61bb76*)m_intelligence)->Func_61d410())
         ((CPedWeaponAudio_605*)&m_weaponAudio)->Func_4f1c70(0x99);
@@ -2574,7 +2574,7 @@ said:
 void RequestModel(int id, int flags);        // 0x408b00
 extern unsigned char gStreamingLoaded[][0x14]; // 0x95c8b0 (1: loaded)
 // 0x604e10
-void CPed::Func_604e10() {
+void CPed::GivePendingWeapon() {
     if (field_710 == 0x37)
         return;
     int m1 = GetWeaponInfo_7771e0(field_710, 1)->model;
@@ -2591,24 +2591,24 @@ void CPed::Func_604e10() {
 
 struct CPedIntel_604 { char* Func_61d390(int a0); }; // 0x61d390
 // 0x604eb0
-void CPed::Func_604eb0(int type, int ammo) {
+void CPed::SetPendingWeapon(int type, int ammo) {
     if (m_pedType != 0 && m_pedType != 1) {
         char* t = ((CPedIntel_604*)m_intelligence)->Func_61d390(0);
         if (t && *(int*)(t + 8) && t[0x18] == 6)
-            Func_5fc090(1);
+            ReleaseHeldEntity(1);
     }
     if (field_710 == 0x37) {
         *(int*)pad_714 = ammo;
         field_710 = type;
-        Func_604e10();
+        GivePendingWeapon();
     }
 }
 
 // slot 17: 0x602990 unless in state 0x32
 // 0x604f20
-void CPed::Vfunc17() {
+void CPed::PreRender() {
     if (m_pedState != 0x32)
-        ((CPed*)this)->Func_602990();
+        ((CPed*)this)->DoPreRender();
 }
 
 bool IsEntityPointerValid(CEntity* entity); // 0x542c00

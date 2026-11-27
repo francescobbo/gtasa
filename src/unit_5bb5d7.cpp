@@ -396,7 +396,7 @@ void Func_5bc1d0(int pedArg, char keepFatMuscle) {
         (*(CUnk_5bb5f0**)(pd + 4))->field_74 = f;
     }
     Func_5bc0e0(((CEntity*)ped)->m_modelIndex, *(CUnk_5bb5f0**)(*(char**)(ped + 0x480) + 4), &gOldClothesDesc_c4a2a8, 0);
-    ((CPed*)ped)->Func_5fbe50();
+    ((CPed*)ped)->ReloadModel();
     RpAnimBlendClumpGiveAssociations(*(void**)(ped + 0x18), assoc);
     memcpy(&gOldClothesDesc_c4a2a8, *(CUnk_5bb5f0**)(*(char**)(ped + 0x480) + 4), 0x78);
 }

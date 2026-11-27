@@ -26,9 +26,9 @@ public:
     int Func_6260e0();
     void Func_626cd0();
     void Func_626c80();
-    void Func_626af0();
+    void ClearAimedAtPed();
     float Func_627570(int a0);
-    void Func_626880();
+    void ClearWeaponTarget();
     bool Func_626110();               // 0x626110
     void Func_6271c0();               // 0x6271c0
     bool Func_6271e0(bool use, float rate); // 0x6271e0
@@ -37,7 +37,7 @@ public:
     bool Func_5fb160();               // 0x5fb160 (CPed)
     void Func_6261d0();               // 0x6261d0
     bool Func_5ff670();               // 0x5ff670 (CPed)
-    bool Func_5fbea0();               // 0x5fbea0 (CPed)
+    bool IsAlive();               // 0x5fbea0 (CPed)
     void Func_627140();               // 0x627140
     char pad_0[0x1c];
     float field_1c; // +0x1c
@@ -132,7 +132,7 @@ bool CUnk_625f30::Func_626110() {
         return false;
     if (((CTaskMgr_626*)(intel + 4))->Func_6ad9d0(0))
         return false;
-    if (!Func_5fbea0())
+    if (!IsAlive())
         return false;
     return ((CEventGroup_626*)(*(char**)((char*)this + 0x47c) + 0x68))->Func_4b2d70(0x20) == 0;
 }
@@ -224,7 +224,7 @@ set:
         Func_6261d0();
     }
     int weapon = *(int*)(self + 0x5a0 + *(char*)(self + 0x718) * 0x1c);
-    int* wi = (int*)GetWeaponInfo_626(weapon, ((CPed*)this)->Func_602970());
+    int* wi = (int*)GetWeaponInfo_626(weapon, ((CPed*)this)->GetCurrentWeaponSkill());
     bool drop48 = false;
     bool drop4c = false;
     if (*wi == 0 && !(*(unsigned*)(self + 0x46c) & 0x100)) {
@@ -277,7 +277,7 @@ skip48:
 }
 
 // 0x626880
-void CUnk_625f30::Func_626880() {
+void CUnk_625f30::ClearWeaponTarget() {
     if (!field_598 || field_598 == 1) {
         if (field_71c) {
             field_71c->RemoveReference(&field_71c);
@@ -289,7 +289,7 @@ void CUnk_625f30::Func_626880() {
 }
 
 // 0x626af0
-void CUnk_625f30::Func_626af0() {
+void CUnk_625f30::ClearAimedAtPed() {
     if (field_79c) {
         field_79c->RemoveReference(&field_79c);
         field_79c = 0;

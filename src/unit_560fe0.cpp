@@ -95,7 +95,7 @@ void CPlayerInfo_562::Func_561310() {
     else {
         if (gClockHours == lastHour)
             return;
-        ped->Func_60bd00(0x151, 0, 1.0f, 0, 0, 0);
+        ped->Say(0x151, 0, 1.0f, 0, 0, 0);
         GetPad(0)->Func_550480(400, 0x6e, 0);
         b[0x146] = 1;
         if (!g_c017fc) {
@@ -174,7 +174,7 @@ void CPlayerInfo_562::Func_561590(char on, float radius) {
         v = PlayerPos_561((CPed*)d[0]);
         Func_57fba0(v->x, v->y, v->z, radius);
         Func_45f6b0();
-        ((CPlayerPed*)d[0])->Func_626880();
+        ((CPlayerPed*)d[0])->ClearWeaponTarget();
         return;
     }
     p1[0x1e] &= ~4;

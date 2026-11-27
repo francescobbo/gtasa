@@ -31,31 +31,31 @@ CBuilding::CBuilding() {
 
 // sets flag bit 2 at +0x1c; the argument is a byte (movzx), Placeable.h declares it int
 // 0x403e20
-void CEntity::Vfunc4(int a0) { m_flagBits.bit2 = (unsigned char)a0; }
+void CEntity::SetIsStatic(int a0) { m_flagBits.bit2 = (unsigned char)a0; }
 
 // 0x403e40
-void CEntity::Vfunc10() {}
+void CEntity::ProcessControl() {}
 
 // 0x403e50
-void CEntity::Vfunc11() {}
+void CEntity::ProcessCollision() {}
 
 // 0x403e60
-void CEntity::Vfunc12() {}
+void CEntity::ProcessShift() {}
 
 // 0x403e70
-bool CEntity::Vfunc13(int a0) { return false; }
+bool CEntity::TestCollision(int a0) { return false; }
 
 // 0x403e80
-void CEntity::Vfunc14(int a0, int a1, int a2, int a3) {}
+void CEntity::Teleport(int a0, int a1, int a2, int a3) {}
 
 // 0x403e90
-void CEntity::Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5) {}
+void CEntity::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {}
 
 // 0x403ea0
-unsigned char CEntity::Vfunc16(int a0, int a1) { return 1; }
+unsigned char CEntity::GetCollisionSubSteps(int a0, int a1) { return 1; }
 
 // 0x403eb0
-void CEntity::Vfunc21() {}
+void CEntity::MarkForRemoval() {}
 
 struct CBuildingDtor_404 { // placeholder
     void Dtor_403ec0();
@@ -80,11 +80,11 @@ void CEntity::Func_403ed0(short a0) {
 }
 
 // 0x403f20
-void CAnimatedBuilding::Vfunc17() {
+void CAnimatedBuilding::PreRender() {
     if (!m_rwObject) {
         return;
     }
-    CEntity::Vfunc17();
+    CEntity::PreRender();
     UpdateRwFrame();
     UpdateRpHAnim();
 }

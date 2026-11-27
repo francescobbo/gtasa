@@ -73,7 +73,7 @@ void* CTaskComplexPartner::Vfunc9(void* p) {
         else
             q[0x74] = r;
     }
-    ((CPed*)ped)->Func_5fc1b0();
+    ((CPed*)ped)->StopHandSignalAnim();
     void* m = CTask::operator new(0x20);
     return m ? (void*)new (m) CStandStillInit_6ae(50, 0, 0, 8.0f) : 0;
 }
@@ -310,7 +310,7 @@ void* CTaskComplexChat::Vfunc9(void* p) {
         return 0;
     if (field_c) {
         if (field_18 > -1)
-            ped->Func_60bd00(field_18, 0, 1.0f, 0, 0, 0);
+            ped->Say(field_18, 0, 1.0f, 0, 0, 0);
         g_c97e88.Func_61e970(1, ped);
         switch (field_18) {
         case 0xa4:
@@ -350,7 +350,7 @@ void* CTaskComplexChat::Vfunc10(void* p) {
         if (!t->field_1a && field_c == t->field_c)
             field_1a = 1;
     }
-    if (field_c && !((CPed*)ped)->Func_60bc70()) {
+    if (field_c && !((CPed*)ped)->IsSpeaking()) {
         if (t && !t->field_1a && !t->field_c) {
             field_1a = 1;
             t->field_1a = 1;
@@ -443,7 +443,7 @@ void* CTaskComplexWaitForPed::Vfunc10(void* p) {
     CPed* ped = (CPed*)p;
     if (!field_c)
         return 0;
-    if (!((CPed*)field_c)->Func_5fbea0()) {
+    if (!((CPed*)field_c)->IsAlive()) {
         CEventDeadPed ev(field_c, 0, g_c0fd74_6af);
         ev.field_e = 600;
         ((CEventGroup_6af*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
@@ -751,7 +751,7 @@ void* CTaskComplexPartner::Vfunc10(void* p) {
         if (++*(short*)(q + 0x70) > 150 && field_8->Vfunc6(ped, 1, 0))
             return 0;
     }
-    ((CPed*)ped)->Func_5fc090(1);
+    ((CPed*)ped)->ReleaseHeldEntity(1);
     Vfunc11();
     if (gIkMgr_6b0.Func_635f30(ped))
         gIkMgr_6b0.Func_636020(ped, 500);
@@ -882,7 +882,7 @@ void* CTaskComplexBeInCouple::Vfunc10(void* p) {
     CPed* ped = (CPed*)p;
     CBeInCoupleView_6af* v = (CBeInCoupleView_6af*)this;
     CPed* partner = (CPed*)v->partner;
-    if (!partner || !partner->Func_5fbea0()) {
+    if (!partner || !partner->IsAlive()) {
         v->Func_6afcb0(ped);
         return 0;
     }
@@ -1012,7 +1012,7 @@ struct CGoToPointView_6b1 { void Func_66a600(CVector* p, float r, bool force); }
 // the anim speed (+0x24) stepped by 0.0125 towards what 0x5facb0 wants for the ped
 static inline void StepAnimSpeed_6b1(CPed* ped, char* a) {
     float old = *(float*)(a + 0x24);
-    ped->Func_5facb0(a);
+    ped->SetMoveAnimSpeed(a);
     float want = *(float*)(a + 0x24);
     if (!Func_4fa550(old, want, 0.013f))
         old = want < old ? old - 0.0125 : old + 0.0125;

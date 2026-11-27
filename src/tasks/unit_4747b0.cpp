@@ -133,7 +133,7 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc9(void* p) {
     float d2 = DistSqr2D_475(EntityPos_475(ped), pos);
     if (d2 < Sq_475(radius)) {
         bit2 = 1;
-        ped->Func_5faca0(1);
+        ped->SetMoveState(1);
         return CreateSubTask(0xf4, ped);
     }
     if (radius3 != 0.0f) {
@@ -201,7 +201,7 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc10(void* p) {
                 return CreateSubTask(0xcb, ped);
             }
         } else if (!veh) {
-            ped->Func_604310();
+            ped->DetachFromEntity();
         }
     }
     if (field_8->GetTaskType() == 0x38a || field_8->GetTaskType() == 0x387) {
@@ -253,7 +253,7 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc10(void* p) {
         if (gPedGroups[g].membership.IsMember(ped)) {
             int st = ped->field_534;
             if ((st == 5 || st == 6 || st == 7) && !((*(unsigned short*)((char*)ped + 0x20) + gFrameCounter) & 0x3fff))
-                ped->Func_60bd00(0x5b, 0, 1.0f, 0, 0, 0);
+                ped->Say(0x5b, 0, 1.0f, 0, 0, 0);
         }
     }
     return result;

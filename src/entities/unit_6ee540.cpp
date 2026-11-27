@@ -7,8 +7,8 @@
 class CBmx : public CBike { // vtable 0x8bc974
 public:
     ~CBmx();
-    void Vfunc10();
-    void Vfunc17(); // 0x6ef610
+    void ProcessControl();
+    void PreRender(); // 0x6ef610
     void Vfunc41(int a0, int a1);
     bool Vfunc43(int a0);
     bool Vfunc44(int a0, int a1);
@@ -91,8 +91,8 @@ static float BmxAnimationSine_6ee(const char* animation, float phase) {
 }
 
 // 0x6ee730
-void CBmx::Vfunc10() {
-    CBike::Vfunc10();
+void CBmx::ProcessControl() {
+    CBike::ProcessControl();
     char* bmx = (char*)this;
     char* driver = *(char**)(bmx + 0x460);
     if ((*(unsigned*)(bmx + 0x1c) & 0x40) || (bmx[0x36] & 0xf8) || !driver)
@@ -148,7 +148,7 @@ void CBmx::Vfunc46(int a0, int a1) {
         crank = (float)((1.0f - standing->field_18) * crank + standing->field_18 * 1.5707963705062866);
     } else {
         if (ped->m_playerData)
-            ped->Func_5faca0(0);
+            ped->SetMoveState(0);
         CVector& speed = BMX_FIELD(CVector, 0x44);
         float forward = speed.y * m_matrix->up.y + m_matrix->up.x * speed.x + speed.z * m_matrix->up.z;
         CUnk_4d8050* pedal = Func_4e07c0(ped->m_rwObject, 0xcf);
@@ -436,8 +436,8 @@ extern char gBmxSuspensionRenderMode_ca88a4; // 0xca88a4
 void UpdateBmxVehicleShadow(CVehicle* vehicle, int kind); // 0x74b5d0
 
 // 0x6ef610
-void CBmx::Vfunc17() {
-    CVehicle::Vfunc17();
+void CBmx::PreRender() {
+    CVehicle::PreRender();
     char* bike = (char*)this;
     char* colModel = GetColModel();
     char* colData = *(char**)(colModel + 0x2c);
@@ -734,7 +734,7 @@ bool CBmx::Vfunc66(int* flags) {
         break;
     case 2: {
         UpdateSimpleBikeAI(this);
-        CPhysical::Vfunc10();
+        CPhysical::ProcessControl();
         MoveSimpleBike(this);
         BMX_FIELD(char, 0x806) = BMX_FIELD(char, 0x805);
         BMX_FIELD(short, 0x804) = 0x202;

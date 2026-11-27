@@ -553,7 +553,7 @@ void CPedGroupMembership::SetLeader(CPed* p) {
     if (!group->field_2d0 && p->m_weapons[p->m_currentWeaponSlot].type == 0) {
         int model = Func_612050();
         if (model != -1)
-            p->Func_6005e0(model, 1);
+            p->CreateHeldObject(model, 1);
     }
 }
 
@@ -561,7 +561,7 @@ void CPedGroupMembership::SetLeader(CPed* p) {
 void CPedGroupMembership::Process() {
     for (int i = 0; i < 8; i++) {
         CPed* p = members[i];
-        if (p && !p->Func_5fbea0() && (i != 7 || !leader->IsPlayer()))
+        if (p && !p->IsAlive() && (i != 7 || !leader->IsPlayer()))
             RemoveMember(i);
     }
     if (!leader) {

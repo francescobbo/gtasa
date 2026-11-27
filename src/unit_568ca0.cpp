@@ -246,7 +246,7 @@ extern char g_cdb1e7;        // 0xcdb1e7
 void RenderOneEntity_569290(CEntity* e) {
     if (e->m_type == 3 && *(int*)((char*)e + 0x530) == 0x32)
         return;
-    bool r = e->Vfunc19();
+    bool r = e->SetupLighting();
     if (e->m_type == 2) {
         Func_767900(e->m_rwObject);
         Func_768bd0();
@@ -261,26 +261,26 @@ void RenderOneEntity_569290(CEntity* e) {
         if (g_cdb1e7)
             Func_7405f0();
         Func_742710();
-        e->Vfunc18();
+        e->Render();
         Func_742740();
     } else {
-        e->Vfunc18();
+        e->Render();
     }
     if (e->m_type == 2) {
         e->m_flags |= 0x2000;
         RenderQueuedVehicleAtomics();
         e->m_flags &= 0xffffdfff;
         ((CVehView_569*)e)->Func_70acd0();
-        e->Vfunc20(r);
+        e->RemoveLighting(r);
         return;
     }
     if (!(e->m_flags & 0x8000000))
         RW_STATE_569(0x14, 2);
-    e->Vfunc20(r);
+    e->RemoveLighting(r);
 }
 
 // 0x5693b0
-void CEntity::Vfunc20(int a0) {
+void CEntity::RemoveLighting(int a0) {
     if ((char)a0) {
         Func_762be0();
         Func_762b10();
@@ -289,7 +289,7 @@ void CEntity::Vfunc20(int a0) {
 }
 
 // 0x5693f0
-void CPed::Vfunc20(int) {
+void CPed::RemoveLighting(int) {
     if (!(field_40 & 0x20000000))
         Func_73f080();
     Func_762be0();
@@ -338,7 +338,7 @@ void Func_569dd0() {
 }
 
 // 0x569ea0
-bool CEntity::Vfunc19() {
+bool CEntity::SetupLighting() {
     if (!(m_flags & 0x10000000))
         return false;
     Func_762b20();
@@ -349,7 +349,7 @@ bool CEntity::Vfunc19() {
 }
 
 // 0x569f00
-void CObject::Vfunc20(int a0) {
+void CObject::RemoveLighting(int a0) {
     if ((char)a0) {
         if (!(field_40 & 0x20000000))
             Func_73f080();
@@ -359,7 +359,7 @@ void CObject::Vfunc20(int a0) {
 }
 
 // 0x569410
-void CVehicle::Vfunc20(int) {
+void CVehicle::RemoveLighting(int) {
     if (!(field_40 & 0x20000000))
         Func_73f080();
     Func_762be0();
@@ -386,13 +386,13 @@ bool Func_569f30(CEntity* e) {
 }
 
 // 0x56a000
-bool CPed::Vfunc19() {
+bool CPed::SetupLighting() {
     Func_762b20();
     return Func_569f30(this);
 }
 
 // 0x56a020
-bool CVehicle::Vfunc19() {
+bool CVehicle::SetupLighting() {
     Func_762b20();
     return Func_569f30(this);
 }
@@ -586,10 +586,10 @@ void Func_569a80() {
         if (e->m_type == 1 && (*(unsigned short*)((char*)gModelInfos_56b[e->m_modelIndex] + 0x12) & 0x100)) {
             if (PickupSpecialCoronaZone()) {
                 Func_742710();
-                e->Vfunc18();
+                e->Render();
                 Func_742740();
             } else {
-                e->Vfunc18();
+                e->Render();
             }
         }
     }
@@ -672,7 +672,7 @@ bool IsEntityInRange(char* e, float* pos, float range) {
 }
 
 // 0x56b180
-bool CObject::Vfunc19() {
+bool CObject::SetupLighting() {
     if (field_40 & 0x20000000) {
         Func_762650(gWorld, 0.18f);
         return true;
@@ -1425,7 +1425,7 @@ void CUnk_56061a_2::Func_56c180() {
     (*obj)->RegisterReference((void**)obj);
     (*obj)->SetPosnV((CVector*)((char*)this + 0x174));
     ((unsigned char*)*obj)[0x13c] = 5;
-    (*obj)->Vfunc4(0);
+    (*obj)->SetIsStatic(0);
     (*obj)->field_40 |= 0x2000000;
     WorldAdd(*obj);
     field_318 = 0;
@@ -1998,7 +1998,7 @@ void CUnk_56061a_2::Func_56da80() {
                     c->object->m_flags &= ~1u;
                     unsigned f = c->held->m_flags;
                     if ((f & 4) || (f & 0x40000)) {
-                        ((CObject*)c->held)->Vfunc4(0);
+                        ((CObject*)c->held)->SetIsStatic(0);
                         ((CPhysical*)c->held)->AddToMovingList();
                     }
                     ((CPhysical*)c->held)->field_40 |= 0x2000000;

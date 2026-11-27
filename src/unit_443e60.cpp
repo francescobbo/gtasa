@@ -147,7 +147,7 @@ void CheckRestrictedAreas(char force) {
     if (GetStatValue(0xb5) < 1.0f) {
         CVector* p = FindPlayerCoors_4449(&t, -1);
         if (IsPointInPolygon_444360(&gArea1_914730[0][0], 10, p->x, p->y, p->z)) {
-            ((CPed*)FindPlayerPed_4444(-1))->Func_626b30(4);
+            ((CPed*)FindPlayerPed_4444(-1))->SetWantedLevel(4);
             if (force)
                 *(int*)(FindPlayerWanted(-1) + 0xc) = 0;
         }
@@ -155,7 +155,7 @@ void CheckRestrictedAreas(char force) {
     if (GetStatValue(0xb5) <= 0.0f) {
         CVector* p = FindPlayerCoors_4449(&t, -1);
         if (IsPointInPolygon_444360(&gArea2_9146c0[0][0], 9, p->x, p->y, p->z)) {
-            ((CPed*)FindPlayerPed_4444(-1))->Func_626b30(4);
+            ((CPed*)FindPlayerPed_4444(-1))->SetWantedLevel(4);
             if (force)
                 *(int*)(FindPlayerWanted(-1) + 0xc) = 0;
         }
@@ -479,7 +479,7 @@ static void TakeMoney_445(int fine) {
         int m = *money - fine;
         *money = m < 0 ? 0 : m;
     }
-    ((CPlayerPed*)gPlayers)->Func_602710();
+    ((CPlayerPed*)gPlayers)->RemoveAllWeapons();
 }
 
 // 0x445920
@@ -538,7 +538,7 @@ void UpdateGameLogic_445920() {
         if (*(int*)(ped + 0x530) == 0x3f) {
             ((CPlayerPed*)ped)->Func_626cd0();
             ((CPlayerInfo_445*)pi)->Func_5612d0();
-            ((CPed*)*(char**)pi)->Func_60bd00(0xf, 0x8fc, 1.0f, 1, 1, 1);
+            ((CPed*)*(char**)pi)->Say(0xf, 0x8fc, 1.0f, 1, 1, 1);
             g_9e2307 = 2;
             g_9e2360 = gTimeInMs_445;
             if (i == 1 && !g_c35ee8)

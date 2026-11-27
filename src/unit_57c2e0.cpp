@@ -820,7 +820,7 @@ bool Func_5801d0(CPtrNode_57c** list, void* line, void* colPoint, float* dist, C
         float d2 = best;
         char* col = 0;
         if ((e->m_typeStatus & 7) == 3) {
-            if ((e->m_flags & 1) || *(int*)((char*)e + 0xfc) || (deadPeds && !((CPed*)e)->Func_5fbea0())
+            if ((e->m_flags & 1) || *(int*)((char*)e + 0xfc) || (deadPeds && !((CPed*)e)->IsAlive())
                 || (flaggedPeds && (*(unsigned*)((char*)e + 0x478) & 0x100000)))
                 col = ((CPedModelInfo_580*)gModelInfos_580[e->m_modelIndex])->Func_4d11f0(e->m_rwObject);
         } else if (e->m_flags & 1)
@@ -959,7 +959,7 @@ static inline void ControlOne_581(CEntity* e) {
             delete e;
         }
     } else {
-        e->Vfunc10();
+        e->ProcessControl();
         if (e->m_flags & 4 || e->m_flags & 0x40000)
             ((CPhysical*)e)->RemoveFromMovingList();
     }
@@ -988,8 +988,8 @@ void Func_581770() {
             CEntity* e = *p;
             if (e && *(int*)((char*)e + 0xb0)) {
                 ((CEntity*)e)->Func_545cf0();
-                e->Vfunc10();
-                e->Vfunc11();
+                e->ProcessControl();
+                e->ProcessCollision();
                 UpdateRW_57d(e);
             }
         }
@@ -1033,7 +1033,7 @@ void Func_581770() {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
             if (!(e->m_flags >> 5 & 1)) {
-                e->Vfunc11();
+                e->ProcessCollision();
                 UpdateRW_57d(e);
             }
         }
@@ -1043,7 +1043,7 @@ void Func_581770() {
                 CEntity* e = (CEntity*)n->item;
                 n = n->next;
                 if (!(e->m_flags >> 5 & 1)) {
-                    e->Vfunc11();
+                    e->ProcessCollision();
                     UpdateRW_57d(e);
                 }
             }
@@ -1052,7 +1052,7 @@ void Func_581770() {
             n = n->next;
             if (!(e->m_flags >> 5 & 1)) {
                 e->m_flags |= 0x10;
-                e->Vfunc11();
+                e->ProcessCollision();
                 UpdateRW_57d(e);
                 if (!(e->m_flags >> 5 & 1))
                     e->m_flags |= 0x10;
@@ -1063,7 +1063,7 @@ void Func_581770() {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
             if (!(e->m_flags >> 5 & 1)) {
-                e->Vfunc12();
+                e->ProcessShift();
                 UpdateRW_57d(e);
                 if (!(e->m_flags >> 5 & 1))
                     e->m_flags |= 0x10;
@@ -1074,7 +1074,7 @@ void Func_581770() {
             CEntity* e = (CEntity*)n->item;
             n = n->next;
             if (!(e->m_flags >> 5 & 1)) {
-                e->Vfunc12();
+                e->ProcessShift();
                 UpdateRW_57d(e);
                 if (!(e->m_flags >> 5 & 1)) {
                     e->m_flags |= 0x10;
@@ -1103,7 +1103,7 @@ void Func_581770() {
         (*(CPedIntel_581**)((char*)e + 0x47c))->Func_61dcd0();
         if (*(int*)((char*)e + 0xfc)) {
             *(int*)((char*)e + 0x128) = *(int*)((char*)e + 0xfc);
-            ((CPed*)e)->Func_5fbad0();
+            ((CPed*)e)->PositionOnAttachedEntity();
             UpdateRW_57d(e);
         }
     }
@@ -1251,7 +1251,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         if (peds->flags[i] & 0x80)
             continue;
         char* ped = peds->objects + i * 0x7c4;
-        if (!ped || ((CPed*)ped)->Func_5fb9a0() || !((CPed*)ped)->Func_5fb1d0())
+        if (!ped || ((CPed*)ped)->IsPlayer() || !((CPed*)ped)->CanBeRemoved())
             continue;
         CVector* p = EntPos_583(ped);
         if ((p->x - centre->x) * (p->x - centre->x) + (p->y - centre->y) * (p->y - centre->y) < radius * radius) {

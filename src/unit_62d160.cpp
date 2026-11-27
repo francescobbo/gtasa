@@ -870,7 +870,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
     char* b = (char*)ped;
     if (ped->IsPlayer())
         return;
-    if (!((CPed*)ped)->Func_5fb1d0())
+    if (!((CPed*)ped)->CanBeRemoved())
         return;
     if (ped->field_46c & 0x100)
         return;
@@ -951,8 +951,8 @@ struct CPedPool_630 { char* objects; unsigned char* flags; int size; };
 extern CPedPool_630* gPedPool_630;            // 0xc018a8
 extern unsigned gVtbl_CEventAcquaintancePedHate;                 // 0x8a2194 the CEventAcquaintancePedHate vtable
 static void GiveWeapon_630(CPed* ped, int w) {
-    ((CPed*)ped)->Func_604eb0(w, 25001);
-    ((CPed*)ped)->Func_6025c0(*(int*)((char*)GetWeaponInfo_7771e0_630(w, 1) + 0x14));
+    ((CPed*)ped)->SetPendingWeapon(w, 25001);
+    ((CPed*)ped)->SetCurrentWeaponSlot(*(int*)((char*)GetWeaponInfo_7771e0_630(w, 1) + 0x14));
 }
 // ---- 0x62fe50
 extern char* gModelInfos_62f[];      // 0xb12818
@@ -1150,8 +1150,8 @@ placed:
         ((CEventGroup_630*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         int w = 10 - (int)(r * -4.0);
-        ((CPed*)ped)->Func_604eb0(w, 0);
-        ((CPed*)ped)->Func_602660(w);
+        ((CPed*)ped)->SetPendingWeapon(w, 0);
+        ((CPed*)ped)->SetCurrentWeapon(w);
         ((CEvent*)ev)->Func_4b6710();
     }
     if (g_9e0c66_630) {
@@ -1510,7 +1510,7 @@ void Func_632380(CEntity* dummy) {
         return;
     }
     if (obj->m_modelIndex == g_93fe90 || (obj->field_40 >> 25 & 1)) {
-        obj->Vfunc4(0);
+        obj->SetIsStatic(0);
         obj->field_40 |= 0x8000000;
         obj->m_moveSpeed[0] = 0.0f;
         obj->m_moveSpeed[1] = 0.0f;
@@ -1751,8 +1751,8 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         CPed* b = AddPed(5, model2, &at, 1);
         if (!b)
             return underBudget;
-        float fb = ((CPed*)b)->Func_5fc1e0();
-        float fa = ((CPed*)a)->Func_5fc1e0();
+        float fb = ((CPed*)b)->GetWalkAnimationSpeed();
+        float fa = ((CPed*)a)->GetWalkAnimationSpeed();
         if (fb < 0.75f || fa < 0.75f)
             return underBudget;
         float diff = fabsf(fb - fa);
@@ -2258,7 +2258,7 @@ void Func_634220() {
         if (PoolIsFree(pool, i))
             continue;
         CPed* p = (CPed*)&pool->objects[i];
-        if (!p || !((CPed*)p)->Func_5fb1d0())
+        if (!p || !((CPed*)p)->CanBeRemoved())
             continue;
         CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
         CVector* cp = gCamera_62d.m_matrix ? &gCamera_62d.m_matrix->pos : (CVector*)&gCamera_62d.m_placement;

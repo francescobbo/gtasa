@@ -9,7 +9,7 @@ class CCopPed : public CPed { // vtable 0x8b6d04
 public:
     CCopPed(int copType);
     virtual ~CCopPed();
-    virtual void Vfunc10();
+    virtual void ProcessControl();
     void Func_5fa030(); // 0x5fa030
 };
 
@@ -32,22 +32,22 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     case 2:
     case 3:
         CPed::SetModelIndex(0x11d);
-        Func_604eb0(0x1c, 1000);
-        Func_602660(0x1c);
+        SetPendingWeapon(0x1c, 1000);
+        SetCurrentWeapon(0x1c);
         sight = 50.0f;
         *(short*)(p + 0x719) = 0x4446;
         break;
     case 4:
         CPed::SetModelIndex(0x11e);
-        Func_604eb0(0x1d, 1000);
-        Func_602660(0x1d);
+        SetPendingWeapon(0x1d, 1000);
+        SetCurrentWeapon(0x1d);
         sight = 100.0f;
         *(short*)(p + 0x719) = 0x4c3c;
         break;
     case 5:
         CPed::SetModelIndex(0x11f);
-        Func_604eb0(0x1f, 1000);
-        Func_602660(0x1f);
+        SetPendingWeapon(0x1f, 1000);
+        SetCurrentWeapon(0x1f);
         sight = 100.0f;
         *(short*)(p + 0x719) = 0x5450;
         break;
@@ -58,7 +58,7 @@ CCopPed::CCopPed(int copType) : CPed(6) {
         CPed::SetModelIndex(copType);
     plain:
         GiveWeapon(3, 1000, 1);
-        Func_604eb0(0x16, 1000);
+        SetPendingWeapon(0x16, 1000);
         sight = 0.0f;
         p[0x71a] = 0x3c;
         *(short*)(p + 0x718) = 0x1e00;
@@ -125,10 +125,10 @@ bool ProcessLineOfSight(CVector* s, CVector* e, void* colPoint, CEntity** hit, b
 // update; speech 0xdc when +0x71c is set; with +0x79d set, slot 21 when off screen or (every 32nd
 // frame) when the line from the camera to 0.7 above the cop is blocked
 // 0x5fa110
-void CCopPed::Vfunc10() {
+void CCopPed::ProcessControl() {
     if (*(int*)((char*)FindPlayerWanted(-1) + 0x2c) && *(int*)((char*)m_intelligence + 0xb4) == 7)
         ((CPedIntel_5fa*)m_intelligence)->Func_61ce70(1);
-    CPed::Vfunc10();
+    CPed::ProcessControl();
     if (m_flags >> 6 & 1)
         return;
     if (m_pedState == 0x37)
@@ -137,7 +137,7 @@ void CCopPed::Vfunc10() {
     if (m_pedState == 0x36)
         return;
     if (field_71c)
-        Func_60bd00(0xdc, 0, 1.0f, 0, 0, 0);
+        Say(0xdc, 0, 1.0f, 0, 0, 0);
     if (!((char*)this)[0x79d])
         return;
     if (Func_544140()) {
@@ -154,5 +154,5 @@ void CCopPed::Vfunc10() {
         if (!hit)
             return;
     }
-    Vfunc21();
+    MarkForRemoval();
 }

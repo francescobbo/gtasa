@@ -90,24 +90,24 @@ public:
     virtual void AddToSectors(const CRect* rect); // 0x544450 the world sectors the rect covers
     virtual void Add();                           // 0x542970 AddToSectors(GetBoundRect())
     virtual void Remove();                        // 0x5447d0 out of the sectors again
-    virtual void Vfunc4(int a0); // 0x403e20
+    virtual void SetIsStatic(int a0); // 0x403e20 (name from behaviour)
     virtual void SetModelIndex(int id);           // 0x542430 SetModelIndexNoCreate + CreateRwObject
     virtual void SetModelIndexNoCreate(int id);   // 0x543000
     virtual void CreateRwObject();                // 0x543600
     virtual void DeleteRwObject();                // 0x543910
     virtual CRect* GetBoundRect(CRect* rect);     // 0x543a00 world rect of the col model's box
-    virtual void Vfunc10(); // 0x403e40
-    virtual void Vfunc11(); // 0x403e50
-    virtual void Vfunc12(); // 0x403e60
-    virtual bool Vfunc13(int a0); // 0x403e70
-    virtual void Vfunc14(int a0, int a1, int a2, int a3); // 0x403e80
-    virtual void Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5); // 0x403e90
-    virtual unsigned char Vfunc16(int a0, int a1); // 0x403ea0 collision sub-steps for this frame (a count, 1 by default)
-    virtual void Vfunc17(); // 0x545dc0
-    virtual void Vfunc18(); // 0x543e20
-    virtual bool Vfunc19(); // 0x569ea0
-    virtual void Vfunc20(int a0); // 0x5693b0
-    virtual void Vfunc21(); // 0x403eb0
+    virtual void ProcessControl(); // 0x403e40 (name from behaviour)
+    virtual void ProcessCollision(); // 0x403e50 (name from behaviour)
+    virtual void ProcessShift(); // 0x403e60 (name from behaviour)
+    virtual bool TestCollision(int a0); // 0x403e70 (name from behaviour)
+    virtual void Teleport(int a0, int a1, int a2, int a3); // 0x403e80 (name from behaviour)
+    virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5); // 0x403e90 (name from behaviour)
+    virtual unsigned char GetCollisionSubSteps(int a0, int a1); // 0x403ea0 collision sub-steps for this frame (a count, 1 by default) (name from behaviour)
+    virtual void PreRender(); // 0x545dc0 (name from behaviour)
+    virtual void Render(); // 0x543e20 (name from behaviour)
+    virtual bool SetupLighting(); // 0x569ea0 (name from behaviour)
+    virtual void RemoveLighting(int a0); // 0x5693b0 (name from behaviour)
+    virtual void MarkForRemoval(); // 0x403eb0 (name from behaviour)
     void Func_403ed0(short a0); // 0x403ed0
     CVector* Func_543d50(CVector* out); // 0x543d50 (0x55de60: centre for the 0x544060 test)
     bool Func_544060(CVector* centre, float radius); // 0x544060
@@ -199,9 +199,9 @@ public:
 class CAnimatedBuilding : public CBuilding { // vtable 0x8ae574
 public:
     CAnimatedBuilding(); // 0x5479b0
-    virtual void Vfunc10(); // 0x5479f0
-    virtual void Vfunc11(); // 0x547a00
-    virtual void Vfunc17(); // 0x403f20
+    virtual void ProcessControl(); // 0x5479f0 (name from behaviour)
+    virtual void ProcessCollision(); // 0x547a00 (name from behaviour)
+    virtual void PreRender(); // 0x403f20 (name from behaviour)
 };
 
 // fields from the ctor (0x5531f0, its last store is +0x134) and 0x553d70
@@ -252,11 +252,11 @@ public:
     virtual void Add(); // 0x555980
     virtual void Remove(); // 0x553490
     virtual CRect* GetBoundRect(CRect* rect); // 0x555920
-    virtual void Vfunc10(); // 0x559670
-    virtual void Vfunc11(); // 0x55ee80
-    virtual void Vfunc12(); // 0x55e970
-    virtual bool Vfunc13(int a0); // 0x55eda0
-    virtual int Vfunc22(int a0, int a1); // 0x557c30 (returns a count of col points, see 0x55de60)
+    virtual void ProcessControl(); // 0x559670 (name from behaviour)
+    virtual void ProcessCollision(); // 0x55ee80 (name from behaviour)
+    virtual void ProcessShift(); // 0x55e970 (name from behaviour)
+    virtual bool TestCollision(int a0); // 0x55eda0 (name from behaviour)
+    virtual int ProcessEntityCollision(int a0, int a1); // 0x557c30 (returns a count of col points, see 0x55de60) (name from behaviour)
     char Func_468240(); // 0x468240  (from unit_468550.cpp)
     void Func_557f10(); // 0x557f10  (from unit_57c2e0.cpp)
     float field_38;         // +0x38 100.0 in the ctor
@@ -315,16 +315,16 @@ public:
     void Func_5b9b90();              // 0x5b9b90 per-model setup (chains, scripts)
     void Func_5b6a70();              // 0x5b6a70 (while field_174 is a time ahead)
     virtual ~CObject();              // 0x5b6510 (slot 0: 0x5b9dc0)
-    virtual void Vfunc4(int a0); // 0x5b77d0
+    virtual void SetIsStatic(int a0); // 0x5b77d0 (name from behaviour)
     virtual void CreateRwObject(); // 0x5b5ff0
-    virtual void Vfunc10(); // 0x5b9320
-    virtual void Vfunc14(int a0, int a1, int a2, int a3); // 0x5b88f0
-    virtual void Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5); // 0x5b6e30
-    virtual unsigned char Vfunc16(int a0, int a1); // 0x5b7220
-    virtual void Vfunc17(); // 0x5b6c80
-    virtual void Vfunc18(); // 0x5b6060
-    virtual bool Vfunc19(); // 0x56b180
-    virtual void Vfunc20(int a0); // 0x569f00
+    virtual void ProcessControl(); // 0x5b9320 (name from behaviour)
+    virtual void Teleport(int a0, int a1, int a2, int a3); // 0x5b88f0 (name from behaviour)
+    virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5); // 0x5b6e30 (name from behaviour)
+    virtual unsigned char GetCollisionSubSteps(int a0, int a1); // 0x5b7220 (name from behaviour)
+    virtual void PreRender(); // 0x5b6c80 (name from behaviour)
+    virtual void Render(); // 0x5b6060 (name from behaviour)
+    virtual bool SetupLighting(); // 0x56b180 (name from behaviour)
+    virtual void RemoveLighting(int a0); // 0x569f00 (name from behaviour)
     void Func_5b6280(float f); // 0x5b6280  (from unit_46f3a0.cpp)
     char* Func_5b62a0();       // 0x5b62a0 an entity of the object  (from unit_46f3a0.cpp)
     void Func_5b62c0();        // 0x5b62c0  (from unit_46f3a0.cpp)
@@ -361,10 +361,10 @@ public:
     CCutsceneObject();                  // 0x5cca20
     ~CCutsceneObject() {}               // ??_G at 0x5cce50
     virtual void SetModelIndex(int id); // 0x5ccb80
-    virtual void Vfunc10();             // 0x5ccbf0 (follows its attachment, else moves by its speed)
-    virtual void Vfunc17();             // 0x5cce80
-    virtual bool Vfunc19();             // 0x56a040
-    virtual void Vfunc20(int a0);       // 0x569430
+    virtual void ProcessControl();             // 0x5ccbf0 (follows its attachment, else moves by its speed) (name from behaviour)
+    virtual void PreRender();             // 0x5cce80 (name from behaviour)
+    virtual bool SetupLighting();             // 0x56a040 (name from behaviour)
+    virtual void RemoveLighting(int a0);       // 0x569430 (name from behaviour)
     int m_attachBone;                   // +0x17c bone index (with +0x180) or an rw frame (alone)
     CObject* m_attachTo;                // +0x180
     CVector m_offset;                   // +0x184
@@ -402,16 +402,16 @@ public:
     virtual ~CPed(); // 0x604a80 (stores the CPed and CAEPedAudioEntity vtables; slot 0: 0x6051b0)
     virtual void SetModelIndex(int id); // 0x600b20
     virtual void DeleteRwObject(); // 0x5fac90
-    virtual void Vfunc10(); // 0x605200
-    virtual void Vfunc14(int a0, int a1, int a2, int a3); // 0x5fff30
-    virtual void Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5); // 0x5ff960
-    virtual unsigned char Vfunc16(int a0, int a1); // 0x5ffbd0
-    virtual void Vfunc17(); // 0x604f20
-    virtual void Vfunc18(); // 0x603ae0
-    virtual bool Vfunc19(); // 0x56a000
-    virtual void Vfunc20(int a0); // 0x5693f0
-    virtual void Vfunc21(); // 0x603fc0
-    virtual int Vfunc22(int a0, int a1); // 0x5fe210 (returns a count of col points, see 0x55de60)
+    virtual void ProcessControl(); // 0x605200 (name from behaviour)
+    virtual void Teleport(int a0, int a1, int a2, int a3); // 0x5fff30 (name from behaviour)
+    virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5); // 0x5ff960 (name from behaviour)
+    virtual unsigned char GetCollisionSubSteps(int a0, int a1); // 0x5ffbd0 (name from behaviour)
+    virtual void PreRender(); // 0x604f20 (name from behaviour)
+    virtual void Render(); // 0x603ae0 (name from behaviour)
+    virtual bool SetupLighting(); // 0x56a000 (name from behaviour)
+    virtual void RemoveLighting(int a0); // 0x5693f0 (name from behaviour)
+    virtual void MarkForRemoval(); // 0x603fc0 (name from behaviour)
+    virtual int ProcessEntityCollision(int a0, int a1); // 0x5fe210 (returns a count of col points, see 0x55de60) (name from behaviour)
     virtual void Vfunc23(); // 0x600cb0
     virtual void Vfunc24(); // 0x5f1450
     virtual void Vfunc25(); // 0x5f0350
@@ -419,60 +419,58 @@ public:
     void Func_5fafd0();               // 0x5fafd0 clears flag 0x10 (sets 0x20)
     void Func_5fd600();               // 0x5fd600 clears flag 4 (sets 8) with a timer
     bool Func_5ff670();               // 0x5ff670
-    bool Func_5fb9a0();               // 0x5fb9a0
-    void Func_60c060(CEntity* by, float f, int a); // 0x60c060 (hit by a vehicle, from 0x55c9d0)
+    void HandleHitByVehicle(CEntity* by, float f, int a); // 0x60c060 (hit by a vehicle, from 0x55c9d0) (name from behaviour)
     void Func_5fbed0();               // 0x5fbed0
-    void Func_5facb0(char* out);      // 0x5facb0 out+0x24 from field_518 (clamped to +-0.3)
-    void Func_5fadb0();               // 0x5fadb0
-    bool Func_5fb1d0();               // 0x5fb1d0
-    void Func_5fbe50();               // 0x5fbe50
-    void Func_602760(int a0);         // 0x602760
-    void Func_604e10();               // 0x604e10 gives the pending weapon (+0x710/+0x714) once its models are in
-    void Func_604eb0(int type, int ammo); // 0x604eb0 sets the pending weapon
-    void Func_5fc090(int a0);         // 0x5fc090
-    int Func_5fb010(float* dir);      // 0x5fb010 the quadrant (0 front .. 3) of the 2d direction relative to the heading
-    void Func_600090();               // 0x600090 the ped's matrix and heading from its vehicle seat
-    CObject* Func_6005e0(int model, char replace); // 0x6005e0 a new object held by the ped
-    void Func_5fd7b0();               // 0x5fd7b0 move speed towards the wanted one (+0x550)
-    void Func_5fdc70();               // 0x5fdc70 in water (buoyancy, in-water event)
-    void Func_5fbef0(CVector* pos, int bone, bool b); // 0x5fbef0 (a bone position, pos in/out)
-    void Func_601ba0();               // 0x601ba0
-    void Func_600f10();               // 0x600f10
-    void Func_601700(int foot, int a); // 0x601700 (a footstep: 1 left / 0 right)
+    void SetMoveAnimSpeed(char* out);      // 0x5facb0 out+0x24 from field_518 (clamped to +-0.3) (name from behaviour)
+    void StopNonPartialAnims();               // 0x5fadb0 (name from behaviour)
+    bool CanBeRemoved();               // 0x5fb1d0 (name from behaviour)
+    void ReloadModel();               // 0x5fbe50 (name from behaviour)
+    void SelectWeaponForVehicle(int a0);         // 0x602760 (name from behaviour)
+    void GivePendingWeapon();               // 0x604e10 gives the pending weapon (+0x710/+0x714) once its models are in (name from behaviour)
+    void SetPendingWeapon(int type, int ammo); // 0x604eb0 sets the pending weapon (name from behaviour)
+    void ReleaseHeldEntity(int a0);         // 0x5fc090 (name from behaviour)
+    int GetDirectionQuadrant(float* dir);      // 0x5fb010 the quadrant (0 front .. 3) of the 2d direction relative to the heading (name from behaviour)
+    void SetPositionInVehicle();               // 0x600090 the ped's matrix and heading from its vehicle seat (name from behaviour)
+    CObject* CreateHeldObject(int model, char replace); // 0x6005e0 a new object held by the ped (name from behaviour)
+    void UpdateMoveSpeed();               // 0x5fd7b0 move speed towards the wanted one (+0x550) (name from behaviour)
+    void ProcessBuoyancy();               // 0x5fdc70 in water (buoyancy, in-water event) (name from behaviour)
+    void GetTransformedBonePosition(CVector* pos, int bone, bool b); // 0x5fbef0 (a bone position, pos in/out) (name from behaviour)
+    void ProcessFootsteps();               // 0x601ba0 (name from behaviour)
+    void UpdateHeadingAndLean();               // 0x600f10 (name from behaviour)
+    void AddFootstepEffects(int foot, int a); // 0x601700 (a footstep: 1 left / 0 right) (name from behaviour)
     CVector* GetBonePosition_600510(CVector* out, int bone, bool update); // 0x600510
     unsigned char GetWeaponSkill(int type); // 0x5ff890 (name from use: the skill argument of 0x7771e0)
     void Func_5ff940(int a0, char a1); // 0x5ff940
-    void Func_5ff6a0(int model);      // 0x5ff6a0
-    void Func_5fb240();               // 0x5fb240
+    void RemoveWeaponModel(int model);      // 0x5ff6a0 (name from behaviour)
+    void RemoveHeadClump();               // 0x5fb240 (name from behaviour)
     void SetPedState(int s);          // 0x600740
-    void Func_5faca0(int a);          // 0x5faca0 sets field_534
+    void SetMoveState(int a);          // 0x5faca0 sets field_534 (name from behaviour)
     void SetCharCreatedBy(char by);   // 0x600a80
-    void Func_602290(int model);      // 0x602290
+    void AddWeaponModel(int model);      // 0x602290 (name from behaviour)
     int GiveWeapon(int type, int ammo, int unused); // 0x602450 returns the weapon slot
-    int Func_6025c0(int a0);          // 0x6025c0
-    void Func_602660(int type);       // 0x602660 makes the weapon type's slot current
-    void Func_602710();               // 0x602710 all weapons removed
-    void Func_602990();               // 0x602990 per-frame pre-render (slot 17's body)
-    int Func_602910();                // 0x602910
-    unsigned char Func_602970();      // 0x602970 the current weapon's skill
+    int SetCurrentWeaponSlot(int a0);          // 0x6025c0 (name from behaviour)
+    void SetCurrentWeapon(int type);       // 0x602660 makes the weapon type's slot current (name from behaviour)
+    void RemoveAllWeapons();               // 0x602710 all weapons removed (name from behaviour)
+    void DoPreRender();               // 0x602990 per-frame pre-render (slot 17's body) (name from behaviour)
+    int SaveWeaponAndSelectUnarmed();                // 0x602910 (name from behaviour)
+    unsigned char GetCurrentWeaponSkill();      // 0x602970 the current weapon's skill (name from behaviour)
     void Func_603e00(float a0);       // 0x603e00
-    bool Func_5fbea0();               // 0x5fbea0 (members failing it leave their group)
-    void Func_5fba40();               // 0x5fba40 (after a heading change)
+    bool IsAlive();               // 0x5fbea0 (members failing it leave their group) (name from behaviour)
+    void ResetTurnSpeed();               // 0x5fba40 (after a heading change) (name from behaviour)
     bool IsPlayer();                  // 0x5fb9a0 m_pedType 0 or 1 (name from behaviour)
-    void Func_604310();               // 0x604310 (when +0xfc is set, 0x68eae0)
-    int Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio
-    void Func_60bca0(int a); // 0x60bca0  (from unit_47a1b1.cpp)
-    void Func_60bcb0();      // 0x60bcb0  (from unit_47a1b1.cpp)
-    void Func_5fb2f0(int type, int ammo); // 0x5fb2f0  (from unit_46ad39.cpp)
-    void Func_626b30(int a);              // 0x626b30  (from unit_46ad39.cpp)
+    void DetachFromEntity();               // 0x604310 (when +0xfc is set, 0x68eae0) (name from behaviour)
+    int Say(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00 0x4f1760(0x34, ...) on m_speechAudio (name from behaviour)
+    void DisableAllSpeech(int a); // 0x60bca0  (from unit_47a1b1.cpp) (name from behaviour)
+    void EnableAllSpeech();      // 0x60bcb0  (from unit_47a1b1.cpp) (name from behaviour)
+    void AddWeaponAmmo(int type, int ammo); // 0x5fb2f0  (from unit_46ad39.cpp) (name from behaviour)
+    void SetWantedLevel(int a);              // 0x626b30  (from unit_46ad39.cpp) (name from behaviour)
     char Func_60bfd0(float a); // 0x60bfd0  (from Ped.cpp)
-    void Func_5fc1b0(); // 0x5fc1b0  (from unit_688710.cpp)
+    void StopHandSignalAnim(); // 0x5fc1b0  (from unit_688710.cpp) (name from behaviour)
     int GetWeaponSlot(int wt); // 0x5fb2d0  (from unit_768cb0.cpp)
     bool CanBeDeleted();                     // 0x5fb220  (from unit_4071e0.cpp)
     int GetWantedLevel(); // 0x41cd20  (from unit_701f84.cpp)
-    void Func_60bc80(int a); // 0x60bc80  (from unit_47a1b1.cpp)
-    void Func_60bc90();      // 0x60bc90  (from unit_47a1b1.cpp)
-    float Func_444b40(); // 0x444b40  (from Ped.cpp)
+    void DisableSpeech(int a); // 0x60bc80  (from unit_47a1b1.cpp) (name from behaviour)
+    void EnableSpeech();      // 0x60bc90  (from unit_47a1b1.cpp) (name from behaviour)
     CPad* GetPad(); // 0x6260e0  (from unit_458e20.cpp)
     char Func_626110();                     // 0x626110  (from unit_458e20.cpp)
     char CanPickUpWeapon(int wt, int b);    // 0x6262a0  (from unit_458e20.cpp)
@@ -481,36 +479,36 @@ public:
     void Func_627140();      // 0x627140  (from unit_46ad39.cpp)
     void Func_629740(int a); // 0x629740  (from unit_46ad39.cpp)
     void Func_6298c0(int a); // 0x6298c0  (from unit_46ad39.cpp)
-    char Func_60bc70();                                  // 0x60bc70  (from unit_47a1b1.cpp)
+    char IsSpeaking();                                  // 0x60bc70  (from unit_47a1b1.cpp) (name from behaviour)
     bool Func_604db0(); // 0x604db0  (from unit_516ff4.cpp)
-    void Func_5fbad0(); // 0x5fbad0  (from unit_57c2e0.cpp)
-    float Func_6268d0(); // 0x6268d0  (from unit_586ad0.cpp)
+    void PositionOnAttachedEntity(); // 0x5fbad0  (from unit_57c2e0.cpp) (name from behaviour)
+    float GetCrosshairScale(); // 0x6268d0  (from unit_586ad0.cpp) (name from behaviour)
     bool Func_6261a0(); // 0x6261a0  (from unit_59f8b0.cpp)
     void Func_60bcd0(int a, unsigned char b, unsigned char c, unsigned char d); // 0x60bcd0  (from unit_47a1b1.cpp)
-    void Func_602690(int a); // 0x602690  (from unit_47a1b1.cpp)
-    void Func_628900(); // 0x628900  (from unit_5483f0.cpp)
+    void RemoveWeapon(int a); // 0x602690  (from unit_47a1b1.cpp) (name from behaviour)
+    void RenderAimedAtPedMarker(); // 0x628900  (from unit_5483f0.cpp) (name from behaviour)
     void SetPosn(CVector* p);       // 0x4259e0  (from unit_47a1b1.cpp)
     void SetOrientation(float x, float y, float z); // 0x43bee0  (from unit_47a1b1.cpp)
     CVector* GetBoundCentre(CVector* out); // 0x543cd0  (from unit_40ff50.cpp)
     bool Func_60bcc0(); // 0x60bcc0 its voice has sound 0xa9  (from AEPedSpeechAudioEntity.cpp)
     CVector* GetForward(CVector* out); // 0x41dbf0 (forward)  (from TaskSimplePlayerOnFoot.cpp)
-    void Func_626880();           // 0x626880  (from TaskSimplePlayerOnFoot.cpp)
-    void Func_626af0();           // 0x626af0  (from TaskSimplePlayerOnFoot.cpp)
-    void Func_6284a0(bool b);     // 0x6284a0  (from TaskSimplePlayerOnFoot.cpp)
-    bool Func_628f80(CEntity* target, CWeapon* w); // 0x628f80  (from TaskSimplePlayerOnFoot.cpp)
+    void ClearWeaponTarget();           // 0x626880  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
+    void ClearAimedAtPed();           // 0x626af0  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
+    void UpdateAimedAtPed(bool b);     // 0x6284a0  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
+    bool ShouldDropTarget(CEntity* target, CWeapon* w); // 0x628f80  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
     void Func_62aac0();           // 0x62aac0  (from TaskSimplePlayerOnFoot.cpp)
-    void Func_62b200();           // 0x62b200  (from TaskSimplePlayerOnFoot.cpp)
-    void Func_62bc00(CEntity* target, int b); // 0x62bc00  (from TaskSimplePlayerOnFoot.cpp)
-    void Func_626b60(int a); // 0x626b60  (from unit_7587d0.cpp)
+    void AcquireTarget();           // 0x62b200  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
+    void SwitchTarget(CEntity* target, int b); // 0x62bc00  (from TaskSimplePlayerOnFoot.cpp) (name from behaviour)
+    void RaiseWantedLevel(int a); // 0x626b60  (from unit_7587d0.cpp) (name from behaviour)
     void Func_626c80(); // 0x626c80  (from unit_5483f0.cpp)
-    CReferenced* Func_5fc010(); // 0x5fc010  (from unit_688710.cpp)
-    void Func_5fc570(int door, CVehicle* v, bool b); // 0x5fc570  (from unit_66c0b0.cpp)
-    void Func_5fd040(); // 0x5fd040  (from unit_611790.cpp)
+    CReferenced* GetHeldEntity(); // 0x5fc010  (from unit_688710.cpp) (name from behaviour)
+    void PlaceClearOfVehicle(int door, CVehicle* v, bool b); // 0x5fc570  (from unit_66c0b0.cpp) (name from behaviour)
+    void MoveToNearbyFreeSpot(); // 0x5fd040  (from unit_611790.cpp) (name from behaviour)
     void Func_5fba70(); // 0x5fba70  (from unit_664260.cpp)
     void Func_5fadf0(); // 0x5fadf0  (from unit_66c0b0.cpp)
-    void Func_602890(); // 0x602890  (from unit_66c0b0.cpp)
-    float Func_5fc1e0(); // 0x5fc1e0  (from unit_62d160.cpp)
-    bool Func_5fc190(); // 0x5fc190  (from unit_688710.cpp)
+    void RestoreSavedWeapon(); // 0x602890  (from unit_66c0b0.cpp) (name from behaviour)
+    float GetWalkAnimationSpeed(); // 0x5fc1e0  (from unit_62d160.cpp) (name from behaviour)
+    bool IsPlayingHandSignalAnim(); // 0x5fc190  (from unit_688710.cpp) (name from behaviour)
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138
     CAEPedSpeechAudioEntity m_speechAudio; // +0x294
@@ -612,7 +610,7 @@ class CPlayerPed : public CPed { // vtable 0x8b7eb4
 public:
     CPlayerPed(int playerIndex, bool groupMember); // 0x62aad0
     char* Func_626c50(); // 0x626c50 the player info (0xc100d0, 2 x 0x190) whose ped (+0) is this, or 0
-    virtual void Vfunc10(); // 0x62c1a0 (ProcessControl-like; name unproven)
+    virtual void ProcessControl(); // 0x62c1a0 (ProcessControl-like; name unproven) (name from behaviour)
     virtual void Vfunc24(); // 0x5f1500
     virtual void Vfunc25(); // 0x5f03f0
     virtual void Vfunc23(); // 0x626010
@@ -620,10 +618,10 @@ public:
     void Func_626cd0();                     // 0x626cd0
     CPad* GetPad(); // 0x6260e0 the player's pad
     bool Func_6261a0();
-    void Func_628900();
-    void Func_626880();                     // 0x626880
+    void RenderAimedAtPedMarker();
+    void ClearWeaponTarget();                     // 0x626880
     void Func_6275f0();                     // 0x6275f0
-    void Func_626b60(int a0);               // 0x626b60
+    void RaiseWantedLevel(int a0);               // 0x626b60
     void Func_62a550(void* pad);            // 0x62a550 the group recruit / disband buttons
     void Func_62adb0(void* pad);            // 0x62adb0 weapon switching
     void Func_628270(int type);             // 0x628270 the change to a new weapon type
@@ -638,7 +636,7 @@ public:
     void Func_626d00();            // 0x626d00  (from unit_627771.cpp)
     void Func_629930(CEntity* e);  // 0x629930  (from unit_627771.cpp)
     int GetWantedLevel(); // 0x41cd20  (from unit_47a1b1.cpp)
-    void Func_602710(); // 0x602710  (from unit_443e60.cpp)
+    void RemoveAllWeapons(); // 0x602710  (from unit_443e60.cpp)
     void Func_6271c0(); // 0x6271c0  (from unit_5c04d8.cpp)
     bool Func_626110(); // 0x626110  (from unit_47a1b1.cpp)
     void Func_542480();                     // 0x542480 UpdateRpHAnim  (from unit_627771.cpp)
@@ -678,13 +676,13 @@ public:
     virtual ~CVehicle();
     virtual void SetModelIndex(int id); // 0x710b50
     virtual void DeleteRwObject(); // 0x7104a0
-    virtual void Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5); // 0x7106a0
-    virtual unsigned char Vfunc16(int a0, int a1); // 0x70ad60
-    virtual void Vfunc17(); // 0x7104f0
-    virtual void Vfunc18(); // 0x70ad10
-    virtual bool Vfunc19(); // 0x56a020
-    virtual void Vfunc20(int a0); // 0x569410
-    virtual void Vfunc21(); // 0x6d4190
+    virtual void GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5); // 0x7106a0 (name from behaviour)
+    virtual unsigned char GetCollisionSubSteps(int a0, int a1); // 0x70ad60 (name from behaviour)
+    virtual void PreRender(); // 0x7104f0 (name from behaviour)
+    virtual void Render(); // 0x70ad10 (name from behaviour)
+    virtual bool SetupLighting(); // 0x56a020 (name from behaviour)
+    virtual void RemoveLighting(int a0); // 0x569410 (name from behaviour)
+    virtual void MarkForRemoval(); // 0x6d4190 (name from behaviour)
     virtual void Vfunc23(int a0); // 0x6f1060
     virtual void Vfunc24(int a0); // 0x705740
     virtual void Vfunc25(int a0, int a1); // 0x705750
@@ -770,11 +768,11 @@ class CAutomobile : public CVehicle { // vtable 0x8bc49c
 public:
     virtual ~CAutomobile();
     virtual void SetModelIndex(int id); // 0x6d44b0
-    virtual void Vfunc10(); // 0x6dfe40
-    virtual void Vfunc14(int a0, int a1, int a2, int a3); // 0x6d7e60
-    virtual void Vfunc17(); // 0x6d8e40
-    virtual void Vfunc18(); // 0x6d0760
-    virtual int Vfunc22(int a0, int a1); // 0x6db560 (returns a count of col points, see 0x55de60)
+    virtual void ProcessControl(); // 0x6dfe40 (name from behaviour)
+    virtual void Teleport(int a0, int a1, int a2, int a3); // 0x6d7e60 (name from behaviour)
+    virtual void PreRender(); // 0x6d8e40 (name from behaviour)
+    virtual void Render(); // 0x6d0760 (name from behaviour)
+    virtual int ProcessEntityCollision(int a0, int a1); // 0x6db560 (returns a count of col points, see 0x55de60) (name from behaviour)
     virtual void Vfunc23(int a0); // 0x6d05d0
     virtual void Vfunc24(int a0); // 0x6dbd20
     virtual void Vfunc25(int a0, int a1); // 0x6cfe00
@@ -852,11 +850,11 @@ public:
     virtual ~CBike();
     void Func_6e5500(int* flags); // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp)
     virtual void SetModelIndex(int id); // 0x6e71a0
-    virtual void Vfunc10(); // 0x6e7b10
-    virtual void Vfunc14(int a0, int a1, int a2, int a3); // 0x6ebac0
-    virtual void Vfunc17(); // 0x6ebbd0
-    virtual void Vfunc18(); // 0x6eca70
-    virtual int Vfunc22(int a0, int a1); // 0x6ecb00 (returns a count of col points, see 0x55de60)
+    virtual void ProcessControl(); // 0x6e7b10 (name from behaviour)
+    virtual void Teleport(int a0, int a1, int a2, int a3); // 0x6ebac0 (name from behaviour)
+    virtual void PreRender(); // 0x6ebbd0 (name from behaviour)
+    virtual void Render(); // 0x6eca70 (name from behaviour)
+    virtual int ProcessEntityCollision(int a0, int a1); // 0x6ecb00 (returns a count of col points, see 0x55de60) (name from behaviour)
     virtual void Vfunc23(int a0); // 0x6e4d40
     virtual void Vfunc24(int a0); // 0x6ecef0
     virtual void Vfunc25(int a0, int a1); // 0x6e40f0

@@ -64,7 +64,7 @@ CVector* Func_5b3320_4b3(CVector* out, CMatrix* m, CVector* v); // 0x5b3320
 extern const int g_8b764c; // 0x8b764c
 #define INTEL(p) ((CIntel_4b3*)*(char**)((char*)(p) + 0x47c))
 #define TASKMGR(p) (&INTEL(p)->taskMgr)
-#define ALIVE(p) (((CPed*)(p))->Func_5fbea0())
+#define ALIVE(p) (((CPed*)(p))->IsAlive())
 extern float g_d0d074; // 0xd0d074
 char Func_4c5610(CEvent*); // 0x4c5610
 class CUnk_4ba135;
@@ -453,7 +453,7 @@ bool CEventObjectCollision::Vfunc5(void* p) {
         return false;
     if (((unsigned char*)field_14)[0x40] & 0x20)
         return false;
-    return !ped->IsPlayer() && ped->Func_5fbea0();
+    return !ped->IsPlayer() && ped->IsAlive();
 }
 
 // 0x4b4680
@@ -552,7 +552,7 @@ extern double gBuildingCollisionFacingLimit_8a4798; // 0x8a4798
 bool CEventBuildingCollision::Vfunc5(void* p) {
     CPed* ped = (CPed*)p;
     char* bytes = (char*)p;
-    if (ped->IsPlayer() || !ped->Func_5fbea0() || *(short*)(pad_c + 2) == 1)
+    if (ped->IsPlayer() || !ped->IsAlive() || *(short*)(pad_c + 2) == 1)
         return false;
     if (!(field_18[2] <= g_8b7608) &&
         !(*(unsigned*)((char*)field_14 + 0x1c) & 0x400000))
@@ -958,7 +958,7 @@ CEventChatPartner::~CEventChatPartner() { if (field_10) field_10->RemoveReferenc
 
 // 0x4b6630
 bool CEventChatPartner::Vfunc5(void* ped) {
-    if (static_cast<CPed*>(ped)->Func_5fbea0() && field_10)
+    if (static_cast<CPed*>(ped)->IsAlive() && field_10)
         return true;
     return false;
 }
@@ -995,7 +995,7 @@ static CTask* FindMatchingPedTask_4b67(void* ped) {
 
 // 0x4b6770
 bool CEventSexyPed::Vfunc5(void* ped) {
-    if (!((CPed*)ped)->Func_5fbea0() || !field_14 || !((CPed*)field_14)->Func_5fbea0())
+    if (!((CPed*)ped)->IsAlive() || !field_14 || !((CPed*)field_14)->IsAlive())
         return false;
     if (gObj_ca21e0_4b3.Func_635f30(ped) && gObj_ca21e0_4b3.Func_635f70(ped) == field_14)
         return false;
@@ -1304,13 +1304,13 @@ CTask* CEventScriptCommand::Vfunc16() {
 }
 
 struct CScriptCommandPed_4b8 {
-    int Func_5fbea0(); // 0x5fbea0
+    int IsAlive(); // 0x5fbea0
 };
 
 // 0x4b8390
 int CEventScriptCommand::Vfunc14(void* ped) {
     if (ped)
-        return static_cast<CScriptCommandPed_4b8*>(ped)->Func_5fbea0();
+        return static_cast<CScriptCommandPed_4b8*>(ped)->IsAlive();
     if (!field_8 && field_4 > Vfunc3())
         return 0;
     return 1;
@@ -1540,8 +1540,8 @@ CEventCopCarBeingStolen::~CEventCopCarBeingStolen() { if (field_c) field_c->Remo
 
 // 0x4b9180
 bool CEventCopCarBeingStolen::Vfunc5(void* ped) {
-    if (!field_c || !field_10 || !((CPed*)field_c)->Func_5fbea0() ||
-        !((CPed*)ped)->Func_5fbea0())
+    if (!field_c || !field_10 || !((CPed*)field_c)->IsAlive() ||
+        !((CPed*)ped)->IsAlive())
         return false;
     char* p = (char*)ped;
     return *(int*)(p + 0x598) == 6 && *(CReferenced**)(p + 0x58c) == field_10 &&
@@ -1813,7 +1813,7 @@ bool Func_4bacc0(void* building) {
 // 0x4bc4e0
 bool CEventPotentialWalkIntoObject::Vfunc5(void* ped) {
     char* object = (char*)field_14;
-    if (((CPed*)ped)->IsPlayer() || !((CPed*)ped)->Func_5fbea0() || !object ||
+    if (((CPed*)ped)->IsPlayer() || !((CPed*)ped)->IsAlive() || !object ||
         moveState == 1 || *(void**)((char*)ped + 0xfc) || *(void**)(object + 0xfc) == ped ||
         (object[0x40] & 0x20))
         return false;

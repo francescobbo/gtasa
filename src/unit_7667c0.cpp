@@ -307,13 +307,13 @@ void Func_767260(CEntity* e, float dist) {
         e->m_flags |= 0x2000;
         if (!(e->m_flags & 0x8000000))
             (*(RS*)(gRwEngineInstance_766 + 0x20))(0x14, 1);
-        bool lighting = e->Vfunc19();
+        bool lighting = e->SetupLighting();
         char* object = static_cast<char*>(e->m_rwObject);
         if (object[0] == 1)
             Func_766ce0(model, object, alpha);
         else
             RenderClumpWithAlpha_766d60(model, object, alpha);
-        e->Vfunc20(lighting);
+        e->RemoveLighting(lighting);
         e->m_flags &= ~0x2000;
         if (!(e->m_flags & 0x8000000))
             (*(RS*)(gRwEngineInstance_766 + 0x20))(0x14, 2);

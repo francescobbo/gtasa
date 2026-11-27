@@ -22,7 +22,7 @@ CCutsceneObject::CCutsceneObject() {
     m_objectType = 4;
     m_attachBone = 0;
     m_attachTo = 0;
-    CObject::Vfunc4(0);
+    CObject::SetIsStatic(0);
     m_flags &= ~0x08000000u;
     field_12c = 0.5f;
 }
@@ -81,12 +81,12 @@ static void FollowAttachment_5cca(CCutsceneObject* o, bool updateBones) {
 }
 
 // 0x5ccbf0
-void CCutsceneObject::Vfunc10() {
+void CCutsceneObject::ProcessControl() {
     if (m_attachBone && m_attachTo && !((m_flags >> 6) & 1)) {
         m_flags |= 0x40;
         return;
     }
-    CPhysical::Vfunc10();
+    CPhysical::ProcessControl();
     if (m_attachBone) {
         FollowAttachment_5cca(this, true);
         if (m_attachTo)
@@ -132,7 +132,7 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hi
                       bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 (last arg: passed on as 0x4162c0's stored-triangle pointer)
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
 // 0x5cce80
-void CCutsceneObject::Vfunc17() {
+void CCutsceneObject::PreRender() {
     if (m_attachBone) {
         FollowAttachment_5cca(this, false);
         char* clump = (char*)m_rwObject;

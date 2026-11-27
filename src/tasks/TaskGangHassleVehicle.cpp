@@ -97,7 +97,7 @@ void* CTaskGangHassleVehicle::Vfunc9(void* p) {
     ((CVehicleSeat_688*)field_10)->Func_70dd60(field_14, true);
     Func_68cdc0();
     field_31 = 0;
-    ((CPed*)ped)->Func_5fc090(1);
+    ((CPed*)ped)->ReleaseHeldEntity(1);
     unsigned now = gTimeMs;
     int t = RandomRange(150000, 250000);
     field_38 = now;

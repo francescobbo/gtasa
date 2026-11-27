@@ -290,7 +290,7 @@ CTask* CTaskComplexFollowNodeRoute::CreateSubTask(int type, void* p) {
         void* m = CTask::operator new(0x20);
         CTask* t = m ? (CTask*)new (m) CStandStillInit_692(0, 0, 0, 8.0f) : 0;
         CVector* tg = (CVector*)(q + 0xc);
-        ((CEntity*)p)->Vfunc14(*(int*)&tg->x, *(int*)&tg->y, *(int*)&tg->z, 0); // a CVector and 0
+        ((CEntity*)p)->Teleport(*(int*)&tg->x, *(int*)&tg->y, *(int*)&tg->z, 0); // a CVector and 0
         return t;
     }
     case 0x387: {
@@ -628,7 +628,7 @@ void CWanderCopView_694::Func_6949f0(CPed* ped) {
     float z = vp->z - pp->z;
     float d2 = x * x + y * y + z * z;
     if (d2 < 400.0)
-        ((CPlayerPed*)FindPlayerPed(-1))->Func_626b60(1);
+        ((CPlayerPed*)FindPlayerPed(-1))->RaiseWantedLevel(1);
 }
 
 // not wanted, in a vehicle with flag 0x428 bit 0: wanted level 1
@@ -642,7 +642,7 @@ void CWanderCopView_694::Func_694af0(CPed* ped) {
         return;
     if (!((*(char**)(FindPlayerPed(-1) + 0x58c))[0x428] & 1))
         return;
-    ((CPlayerPed*)FindPlayerPed(-1))->Func_626b60(1);
+    ((CPlayerPed*)FindPlayerPed(-1))->RaiseWantedLevel(1);
 }
 
 // a gang ped (or a criminal other than the last one) of the ped scanner doing this task, within
@@ -929,7 +929,7 @@ bool CTaskSimpleGoToPoint::Vfunc7(void* p) {
                 v = g_8a22e0_697;
             ((CTask*)intel->Func_61d440(0))->Func_6c06f0(0.0f, -v);
         } else {
-            ped->Func_5faca0(field_8);
+            ped->SetMoveState(field_8);
             if (ped->IsPlayer()) {
                 CPlayerPed* pl = (CPlayerPed*)ped;
                 if (*(short*)(GetPad(0) + 0x10e)) {
@@ -945,14 +945,14 @@ bool CTaskSimpleGoToPoint::Vfunc7(void* p) {
                             if (!ped->m_playerData[0x84] && !gSurfaceInfos2_c0c750.Func_577010(*(unsigned char*)((char*)ped + 0xba))) {
                                 int a = *(int*)(g->GetAnimation(1) + 0x10);
                                 if (a != *(int*)(g->GetAnimation(2) + 0x10) && !(pl->Func_6272f0(0) < g_8a1dcc)) {
-                                    ped->Func_5faca0(7);
+                                    ped->SetMoveState(7);
                                     walk = true;
                                 }
                             }
                         }
                     }
                     if (!walk && ped->field_534 == 7)
-                        ped->Func_5faca0(6);
+                        ped->SetMoveState(6);
                     pl->Func_629410(bit0 ? &field_c : 0);
                     pl->Func_627780();
                 }
@@ -1749,7 +1749,7 @@ void* CTaskComplexFollowNodeRoute::Vfunc8(void* p) {
         }
         if (*(unsigned*)(q + 0x44) + *(unsigned*)(q + 0x40) <= gTimeMs_699 && field_8->GetTaskType() == 0xcb) {
             int* pos = (int*)(q + 0xc);
-            ped->Vfunc14(pos[0], pos[1], pos[2], 0); // slot 14: put at the target
+            ped->Teleport(pos[0], pos[1], pos[2], 0); // slot 14: put at the target
             return 0;
         }
     }
@@ -1811,7 +1811,7 @@ void* CTaskComplexFollowNodeRoute::Vfunc10(void* p) {
             void* m = CTask::operator new(0x20);
             CTask* t = m ? (CTask*)new (m) CStandStillInit_692(0, 0, 0, 8.0f) : 0;
             CVector* tg = (CVector*)(q + 0xc);
-            ((CEntity*)p)->Vfunc14(*(int*)&tg->x, *(int*)&tg->y, *(int*)&tg->z, 0); // a CVector and 0
+            ((CEntity*)p)->Teleport(*(int*)&tg->x, *(int*)&tg->y, *(int*)&tg->z, 0); // a CVector and 0
             return t;
         }
     }

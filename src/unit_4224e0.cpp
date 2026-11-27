@@ -144,7 +144,7 @@ extern char* gModelInfos_4229[];         // 0xb12818
 void SetUpCarOccupants(char* veh, int pedType, int minPass, int a, int b, int maxPass) {
     ((CVehicle*)veh)->SetUpDriver(pedType, a, b);
     if ((unsigned)(pedType - 0xe) <= 9 && rand() < 0x3fff)
-        (*(CPed**)(veh + 0x460))->Func_6005e0(gModelId, 1);
+        (*(CPed**)(veh + 0x460))->CreateHeldObject(gModelId, 1);
     if ((unsigned char)veh[0x488] < maxPass)
         maxPass = (unsigned char)veh[0x488];
     int n = minPass;
@@ -171,7 +171,7 @@ void SetUpCarOccupants(char* veh, int pedType, int minPass, int a, int b, int ma
             continue;
         p->Func_5fbed0();
         if ((unsigned)(pedType - 0xe) <= 9 && rand() < 0x3fff)
-            p->Func_6005e0(gModelId, 1);
+            p->CreateHeldObject(gModelId, 1);
     }
 }
 

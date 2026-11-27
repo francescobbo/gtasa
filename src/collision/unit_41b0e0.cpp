@@ -1090,7 +1090,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         seq->AddTask(m ? ((CTaskMem_41e*)m)->Ctor_641740(FindPlayerPed_41e(-1), 0, 50.0f, 0x32, 8, 0) : 0);
                         CEventScriptCommand ev(3, (CTask*)seq, false);
                         ((CEventGroup_41e*)(*(char**)(*(char**)(v + 0x460) + 0x47c) + 0x68))->Add(&ev, false);
-                        ((CPed*)*(char**)(v + 0x460))->Func_602660(0x16);
+                        ((CPed*)*(char**)(v + 0x460))->SetCurrentWeapon(0x16);
                     }
                 }
             }

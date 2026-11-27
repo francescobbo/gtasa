@@ -230,7 +230,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
     CPed* ped = (CPed*)p;
     CPad* pad = ((CPed*)ped)->GetPad();
     CWeapon* w = &ped->m_weapons[ped->m_currentWeaponSlot];
-    CWeaponInfo* info = Func_7771e0_6b26(w->type, ped->Func_602970());
+    CWeaponInfo* info = Func_7771e0_6b26(w->type, ped->GetCurrentWeaponSkill());
     char* pd = ped->m_playerData;
     CIntelView_6b26* intel = (CIntelView_6b26*)ped->m_intelligence;
     CTaskMgrView_6b26* tm = (CTaskMgrView_6b26*)((char*)ped->m_intelligence + 4);
@@ -336,7 +336,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
                         ReportCrime(0x12, tgt, ped);
                         ((CAEPedWeaponAudioEntity_6b26*)&ped->m_weaponAudio)->Func_4f1c70(0x9c);
                     }
-                    ((CPed*)ped)->Func_626880();
+                    ((CPed*)ped)->ClearWeaponTarget();
                     ((CEventDamageRaw_6b26*)ev)->Func_4b5190();
                     Func_4b4c20();
                     goto tail;
@@ -502,9 +502,9 @@ tail:
             if (!ped->field_71c) {
                 if (!g_bfc063) {
                     if (pad->Func_5510e0() || g_bfc468 || field_c < g_c0fd40_6b26 - 1)
-                        ((CPed*)ped)->Func_62b200();
+                        ((CPed*)ped)->AcquireTarget();
                 } else {
-                    ((CPed*)ped)->Func_626880();
+                    ((CPed*)ped)->ClearWeaponTarget();
                 }
             } else {
                 float sx = fabsf((float)pad->Func_551a80(ped));
@@ -519,22 +519,22 @@ tail:
                         drop = true;
                     } else if (t->m_type == 3 && (!Func_6269c0(t) || (!Func_54d790() && (((CPed*)t)->m_pedState == 0x36 || ((CPed*)t)->m_pedState == 0x37)))) {
                         drop = true;
-                    } else if (((CPed*)ped)->Func_628f80((CEntity*)ped->field_71c, &ped->m_weapons[ped->m_currentWeaponSlot])) {
+                    } else if (((CPed*)ped)->ShouldDropTarget((CEntity*)ped->field_71c, &ped->m_weapons[ped->m_currentWeaponSlot])) {
                         drop = true;
                     } else if (!(ped->field_46c & 0x40)
-                               && !(Func_7771e0_6b26(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->Func_602970())->flags & 1)) {
+                               && !(Func_7771e0_6b26(ped->m_weapons[ped->m_currentWeaponSlot].type, ped->GetCurrentWeaponSkill())->flags & 1)) {
                         drop = true;
                     }
                 }
                 if (drop) {
-                    ((CPed*)ped)->Func_626880();
+                    ((CPed*)ped)->ClearWeaponTarget();
                     *(unsigned*)(ped->m_playerData + 0x34) |= 8;
                 }
                 if (ped->field_71c) {
                     if (pad->Func_551280())
-                        ((CPed*)ped)->Func_62bc00((CEntity*)ped->field_71c, 1);
+                        ((CPed*)ped)->SwitchTarget((CEntity*)ped->field_71c, 1);
                     if (pad->Func_5512b0())
-                        ((CPed*)ped)->Func_62bc00((CEntity*)ped->field_71c, 0);
+                        ((CPed*)ped)->SwitchTarget((CEntity*)ped->field_71c, 0);
                 }
                 CPed* tp = (CPed*)ped->field_71c;
                 if (Func_7771e0_6b26(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->fireType == 1 && tp && tp->m_type == 3
@@ -542,7 +542,7 @@ tail:
                     CTask* tt = ((CIntelView_6b26*)tp->m_intelligence)->Func_4c1580();
                     if (!tt || tt->GetTaskType() != 0x259) {
                         if (ped->m_weapons[ped->m_currentWeaponSlot].type != 0x17)
-                            ped->Func_60bd00(0xb0, 0, 1.0f, 0, 0, 0);
+                            ped->Say(0xb0, 0, 1.0f, 0, 0, 0);
                         CPedGroup* g = FindPedGroupOf(tp);
                         if (g) {
                             if (!PedsInSameGroup(tp, ped)) {
@@ -565,16 +565,16 @@ tail:
         } else if ((pdat[0x34] & 8) && aimFlag && (pad->Func_551280() || pad->Func_5512b0()) && !g_bfc063) {
             if (ped->field_71c) {
                 if (pad->Func_551280())
-                    ((CPed*)ped)->Func_62bc00((CEntity*)ped->field_71c, 1);
+                    ((CPed*)ped)->SwitchTarget((CEntity*)ped->field_71c, 1);
                 if (pad->Func_5512b0())
-                    ((CPed*)ped)->Func_62bc00((CEntity*)ped->field_71c, 0);
+                    ((CPed*)ped)->SwitchTarget((CEntity*)ped->field_71c, 0);
             } else {
-                ((CPed*)ped)->Func_62bc00(0, pad->Func_551280());
+                ((CPed*)ped)->SwitchTarget(0, pad->Func_551280());
             }
         } else if (((info->flags >> 3) & 1) && !ped->field_71c && !(pdat[0x34] & 8)) {
             *(unsigned*)(pdat + 0x34) |= 8;
         } else if (g_bfc063 && (pdat[0x34] & 8)) {
-            ((CPed*)ped)->Func_6284a0(info->fireType != 0);
+            ((CPed*)ped)->UpdateAimedAtPed(info->fireType != 0);
         }
         // the aim camera
         if (!ped->field_71c && (info->fireType == 0 || info->fireType == 2 || info->fireType == 5))
@@ -641,8 +641,8 @@ tail:
             intel->Func_61d310()->Func_63dad0(ped);
     }
     if (ped->field_71c)
-        ((CPed*)ped)->Func_626880();
-    ((CPed*)ped)->Func_626af0();
+        ((CPed*)ped)->ClearWeaponTarget();
+    ((CPed*)ped)->ClearAimedAtPed();
     *(unsigned*)(ped->m_playerData + 0x34) &= ~8;
 look:
     {
@@ -737,7 +737,7 @@ void CTaskSimplePlayerOnFoot::Func_6b3ee0(void* p) {
     g_ca6d64 = idle;
     g_949288 = n;
     if (0.0f != GetStatValue(0x12f) && g_c0fd74 > 1200000)
-        ped->Func_60bd00(0x150, 0, g_8a23c4, 0, 0, 0);
+        ped->Say(0x150, 0, g_8a23c4, 0, 0, 0);
 }
 
 // the walk control from the stick (move blend, heading from the camera), sprint/jump states
@@ -815,7 +815,7 @@ weapon:
         && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->field_fc) {
         unsigned short mode = *(unsigned short*)(g_bfc5c8 + gActiveCam * 0x238);
         if (mode != 7 && mode != 8 && mode != 0x33 && mode != 0x22 && mode != 0x2d && mode != 0x2e) {
-            ((CPlayerPed*)ped)->Func_626880();
+            ((CPlayerPed*)ped)->ClearWeaponTarget();
             CTaskManagerView_6b5* tm = (CTaskManagerView_6b5*)((char*)ped->m_intelligence + 4);
             if (tm->Func_6ad8d0() && tm->Func_6ad8d0()->GetTaskType() != 0xd3)
                 tm->Func_6add10(new CTaskComplexJump(0), 3, 0);
@@ -839,7 +839,7 @@ bool CTaskSimplePlayerOnFoot::Vfunc7(void* p) {
         if (in->Func_61d2d0() && in->Func_61d2d0()[0x25] == 4)
             b = true;
     }
-    ped->Func_5faca0(1);
+    ped->SetMoveState(1);
     CPedIntelligenceView_6b2* in = (CPedIntelligenceView_6b2*)ped->m_intelligence;
     if (ped->field_46c & 0x4000000)
         Func_6b4c50(ped);

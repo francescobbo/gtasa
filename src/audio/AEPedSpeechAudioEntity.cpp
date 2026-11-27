@@ -489,7 +489,7 @@ bool Func_4f00a0(char* a, char* b) {
         return false;
     if (!((CPed*)a)->Func_60bcc0() || !((CPed*)b)->Func_60bcc0())
         return false;
-    if (((CPed*)a)->Func_60bc70() || ((CPed*)b)->Func_60bc70())
+    if (((CPed*)a)->IsSpeaking() || ((CPed*)b)->IsSpeaking())
         return false;
     if (CamDistSq_4f0(a) > 1600.0)
         return false;

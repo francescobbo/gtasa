@@ -74,7 +74,7 @@ struct CVehicleModelColours_5b6 {
 // with the 0x2000000 flag clear: sets the colour of field_14a's model for type-3 objects with flag 0x80,
 // then the entity's slot 18
 // 0x5b6060
-void CObject::Vfunc18() {
+void CObject::Render() {
     if (field_140 & 0x2000000)
         return;
     if (field_14a != -1 && m_objectType == 3 && (char)field_140 < 0) {
@@ -82,7 +82,7 @@ void CObject::Vfunc18() {
         g_bc5bb8 = field_16c;
         model->SetColours(field_14c[0], field_14c[1], field_14c[2], field_14c[3]);
     }
-    CEntity::Vfunc18();
+    CEntity::Render();
 }
 
 // tilts the matrix by angle about its right axis, from upright
@@ -203,7 +203,7 @@ void CObject::Func_5b6740() {
     field_160 = gObjectData;
     field_144 = 0;
     m_objectType = 1;
-    Vfunc4(1);
+    SetIsStatic(1);
     field_140 = (field_140 & 0xfc040000) | 0x40000;
     if (m_modelIndex != -1) {
         Func_5b9ef0(m_modelIndex, this);
@@ -289,7 +289,7 @@ void RwFrameUpdateObjects(void* f);        // 0x825120 (RenderWare)
 // before rendering: the lighting below it (flag 0x800000), a timed update (0x5b6a70), field_12c from
 // the lighting, fading clumps (flag 0x400000), the entity's slot 17, the scale (field_15c) into the frame
 // 0x5b6c80
-void CObject::Vfunc17() {
+void CObject::PreRender() {
     if (field_140 & 0x800000) {
         CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         char colPoint[0x2c];
@@ -308,7 +308,7 @@ void CObject::Vfunc17() {
             a = 0;
         SetClumpPluginInt((char*)m_rwObject, a);
     }
-    CEntity::Vfunc17();
+    CEntity::PreRender();
     if (field_15c != 1.0f || (field_140 & 0x20000)) {
         CVector s;
         s.x = field_15c;
@@ -335,7 +335,7 @@ void CObject::Vfunc17() {
 // how this object and other should treat their collision (a0 other, a1 a bool, then four bool outputs:
 // a2 ignore, a3 skip (also: other kept in field_128), a4, a5)
 // 0x5b6e30
-void CObject::Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5) {
+void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
     CPhysical* e = (CPhysical*)a0;
     char flag = (char)a1;
     bool* ignore = (bool*)a2;
@@ -449,7 +449,7 @@ end:
 // a swinging part, the top / bottom of a type-1 object, the centre, or against the smallest box
 // extent) over a per-case step length, rounded up; 1 when it moves less than one step
 // 0x5b7220
-unsigned char CObject::Vfunc16(int a0, int a1) {
+unsigned char CObject::GetCollisionSubSteps(int a0, int a1) {
     unsigned char steps = 1;
     char kind;
     if ((char)field_40 < 0 || (kind = ((char*)field_160)[0x1d]) == 5) {
@@ -528,7 +528,7 @@ unsigned char CObject::Vfunc16(int a0, int a1) {
 // static flag (bit 2 of the entity flags); when cleared on an object with flag 0x20 and no field_158
 // yet (< 0), field_158 takes the current heading
 // 0x5b77d0
-void CObject::Vfunc4(int a0) {
+void CObject::SetIsStatic(int a0) {
     unsigned char s = (unsigned char)a0; // a bool in the original (al)
     m_flagBits.bit2 = s;
     if (!s && (field_40 & 0x20) && field_158 < 0.0) {
@@ -695,7 +695,7 @@ extern float g_9435dc; // 0x9435dc 0.002 its turn rate
 // the physical slot 10, forces from 0xcac938, random breaking, model g_93febc's drag, and swinging
 // objects (flag 0x20) turning back towards field_158
 // 0x5b9320
-void CObject::Vfunc10() {
+void CObject::ProcessControl() {
     CBaseModelInfo* mi = gModelInfos[m_modelIndex];
     bool animated = false;
     if (mi->Vfunc9() == 2 && (*(unsigned short*)((char*)mi + 0x12) & 0x100) && m_rwObject)
@@ -751,7 +751,7 @@ void CObject::Vfunc10() {
                 if (++*(unsigned char*)&field_b8 > 10 && !((f40 >> 25) & 1)) {
                     *(unsigned char*)&field_b8 = 10;
                     if (!animated)
-                        Vfunc4(1);
+                        SetIsStatic(1);
                     for (int i = 0; i < 3; i++) {
                         m_moveSpeed[i] = 0.0f;
                         field_50[3 + i] = 0.0f;
@@ -765,13 +765,13 @@ void CObject::Vfunc10() {
         }
     }
     if (!(m_flags & 4) && !(m_flags & 0x40000))
-        CPhysical::Vfunc10();
+        CPhysical::ProcessControl();
     if (animated)
-        Vfunc4(0);
+        SetIsStatic(0);
     CVector point, force;
     if (gBuoyancy.Func_6f8240(this, *(float*)&field_a0, &point, &force)) {
         field_40 |= 0x8000100;
-        Vfunc4(0);
+        SetIsStatic(0);
         Func_5539e0(force);
         ((CPhysForce_5b9*)this)->Func_553a40(force, point);
         float k = (float)pow(0.9700000286102295, (double)gTimeStep);
@@ -830,7 +830,7 @@ void CObject::Vfunc10() {
         f = m_flags;
         if (!((f >> 4) & 1) && !(f & 4) && !(f & 0x40000) && fabsf(d) < 0.01f &&
             ((field_140 & 0x4000) || fabsf(field_50[2]) < 0.01f)) {
-            Vfunc4(1);
+            SetIsStatic(1);
             for (int i = 0; i < 3; i++) {
                 m_moveSpeed[i] = 0.0f;
                 field_50[3 + i] = 0.0f;

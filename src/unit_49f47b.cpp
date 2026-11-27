@@ -850,7 +850,7 @@ void Func_4a2820() {
         if (gUSJTimer_b120c4 > 1000 && before <= 1000 && FindPlayerVehicle_4a2(-1, false)) {
             CPed* p = ((CVehUSJ_4a2*)FindPlayerVehicle_4a2(-1, false))->Func_70cbb0();
             if (p)
-                p->Func_60bd00(0x25, 0, 1.0f, 0, 0, 0);
+                p->Say(0x25, 0, 1.0f, 0, 0, 0);
         }
         return;
     }

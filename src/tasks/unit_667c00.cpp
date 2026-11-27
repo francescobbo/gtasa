@@ -172,7 +172,7 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
     if (gScrB.Func_468750((CEntity*)v)) {
         CPed* pl = FindPlayerPed(-1);
         if (ped != pl && (FindPlayerPed(-1)->field_46c & 0x100) && FindPlayerPed(-1)->field_58c == (int)*veh)
-            ped->Func_60bd00(0x22, 0, 1.0f, 0, 0, 0);
+            ped->Say(0x22, 0, 1.0f, 0, 0, 0);
         if (!group || ((CPedGroupMembership*)((char*)group + 8))->Func_6120d0(ped)) {
             field_4c += DrivingStatFrameTime();
             if ((unsigned)field_4c > 2000) {
@@ -262,7 +262,7 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
             AddScriptCommand_669(ped, t);
         }
     }
-    char* held = (char *)(((CPed*)ped)->Func_5fc010());
+    char* held = (char *)(((CPed*)ped)->GetHeldEntity());
     if (held && *(short*)(held + 0x22) == gModelId && !gIkMgr.Func_635f30(ped)
         && RandomRange(0, 0x3c) == 0xf) {
         CTask* f = ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->FindTaskByType(0x133);
@@ -301,10 +301,10 @@ bool CTaskSimpleCarDrive::Vfunc7(void* p) {
         if (drv && drv != ped && drv->IsPlayer()) {
             CVector* speed = (CVector*)((char*)*veh + 0x44);
             if (speed->Magnitude2D() > g_8b965c_669)
-                ped->Func_60bd00(0x20, 0, 1.0f, 0, 0, 0);
+                ped->Say(0x20, 0, 1.0f, 0, 0, 0);
             if (speed->Magnitude2D() < 0.1)
-                ped->Func_60bd00(0x27, 0, 1.0f, 0, 0, 0);
-            ped->Func_60bd00(0x29, 0, 1.0f, 0, 0, 0);
+                ped->Say(0x27, 0, 1.0f, 0, 0, 0);
+            ped->Say(0x29, 0, 1.0f, 0, 0, 0);
         }
     }
     return false;

@@ -13,12 +13,12 @@ extern char gTrain; // 0xcb91b9
 
 class CTrain : public CVehicle { // vtable 0x8bd524
 public:
-    void Vfunc10();
-    void Vfunc18();
+    void ProcessControl();
+    void Render();
     bool Vfunc45(int a0, int a1);
     void Func_7104f0(); // 0x7104f0
     void Func_71be90(CMatrix*, unsigned); // 0x71be90
-    void Vfunc17();
+    void PreRender();
     char pad_138[0x480];
     char field_5b8; // +0x5b8
 };
@@ -44,7 +44,7 @@ bool CVehicle::Vfunc26(int a0) { return false; }
 void CVehicle::Vfunc41(int a0, int a1) {}
 
 // 0x7057e0
-void CTrain::Vfunc17() {
+void CTrain::PreRender() {
     Func_7104f0();
     if ((field_5b8 & 8)) {
         if (m_modelIndex == 449) {
@@ -63,7 +63,7 @@ void CTrain::Vfunc17() {
 }
 
 // 0x705830
-void CTrain::Vfunc18() { CVehicle::Vfunc18(); }
+void CTrain::Render() { CVehicle::Render(); }
 
 // Train track nodes (10 bytes): position * 8 (shorts), distance along the track * 3 (+6), flags (+9)
 struct CTrainNode_705 {
@@ -758,7 +758,7 @@ void MarkEntitiesForPlayback_705fa0(RecordingSectorNode_705** list, char* vehicl
             int model = entity->m_modelIndex;
             if (model == gModel_93ff50 || model == gModel_93ff54 ||
                 model == gModel_93ff58) {
-                entity->Vfunc4(0);
+                entity->SetIsStatic(0);
                 entity->AddToMovingList();
                 *((char*)entity + 0xb8) = 0;
             }
@@ -915,7 +915,7 @@ static float ClampTrainSpeedComponent_708(float value, float low, float high) {
 }
 
 // 0x708a20
-void CTrain::Vfunc10() {
+void CTrain::ProcessControl() {
     char* train = (char*)this;
     train[0x429] &= ~0x20;
     CAEVehicleAudioEntity* audio = (CAEVehicleAudioEntity*)(train + 0x138);

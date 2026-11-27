@@ -329,7 +329,7 @@ public:
     static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* CloneEditable(); // 0x61b6a0
-    bool Vfunc5(void* ped); // 0x4b8760 (ped->Func_5fbea0() != 0)
+    bool Vfunc5(void* ped); // 0x4b8760 (ped->IsAlive() != 0)
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
@@ -342,7 +342,7 @@ public:
     static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* CloneEditable(); // 0x61b770
-    bool Vfunc5(void* ped); // 0x4b8780 (ped->Func_5fbea0() != 0)
+    bool Vfunc5(void* ped); // 0x4b8780 (ped->IsAlive() != 0)
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
@@ -355,7 +355,7 @@ public:
     static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* CloneEditable(); // 0x61b910
-    bool Vfunc5(void* ped); // 0x4b87c0 (ped->Func_5fbea0() != 0)
+    bool Vfunc5(void* ped); // 0x4b87c0 (ped->IsAlive() != 0)
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();
@@ -497,7 +497,7 @@ public:
     static void* operator new(unsigned int size); // 0x4bd3d0 the event pool
     static void operator delete(void* p);         // 0x4bd3e0
     CEvent* CloneEditable(); // 0x61b840
-    bool Vfunc5(void* ped); // 0x4b87a0 (ped->Func_5fbea0() != 0)
+    bool Vfunc5(void* ped); // 0x4b87a0 (ped->IsAlive() != 0)
     int GetEventType();
     int GetEventPriority();
     int Vfunc3();

@@ -226,7 +226,7 @@ void UpdateTimer_440380() {
         now = gTimeInMs_440;
     }
     gStart_9e21d0_440 = now;
-    FindPlayerPed(-1)->Func_626b30(0);
+    FindPlayerPed(-1)->SetWantedLevel(0);
     Func_440040();
 }
 

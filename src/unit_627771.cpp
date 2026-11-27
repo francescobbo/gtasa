@@ -189,10 +189,10 @@ void CPlayerPed::Func_628270(int type) {
         ((CWeapon*)w)->Func_76de50();
     if (m_pedState == 0xc)
         gCamera_6282.Func_5171e0();
-    ((CPed*)this)->Func_602660(type);
+    ((CPed*)this)->SetCurrentWeapon(type);
     m_playerData[0x20] = m_currentWeaponSlot;
     *(float*)(m_playerData + 0x2c) = 0.0f;
-    char* info = (char*)GetWeaponInfo_62a5(m_weapons[m_currentWeaponSlot].type, Func_602970());
+    char* info = (char*)GetWeaponInfo_62a5(m_weapons[m_currentWeaponSlot].type, GetCurrentWeaponSkill());
     CWeapon* cw = &m_weapons[m_currentWeaponSlot];
     int clip = *(short*)(info + 0x20);
     cw->inClip = cw->total < clip ? cw->total : clip;
@@ -213,7 +213,7 @@ void CPlayerPed::Func_628270(int type) {
 }
 
 // 0x628900
-void CPlayerPed::Func_628900() {
+void CPlayerPed::RenderAimedAtPedMarker() {
     if (field_79c)
         gta_missing_at(0x628916, "draw the alternate targeting marker");
 }
@@ -352,7 +352,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     if (*(void**)(b + 0x730))
         (*(CUnk730_629e**)(b + 0x730))->Func_549220();
     p->SetPedState(1);
-    p->Func_5faca0(1);
+    p->SetMoveState(1);
     *(unsigned*)(b + 0x46c) &= 0xfbffffff;
     *(unsigned*)(b + 0x474) = (*(unsigned*)(b + 0x474) & 0xffffffbd) | 0x4000000;
     (*(CIntel_629e**)(b + 0x47c))->Func_61e1a0();
@@ -482,7 +482,7 @@ void CPlayerPed::Func_62a550(void* p) {
                             id = d < 3.0f ? 0x9c : d < 10.0f ? 0x9a : 0x98;
                         else
                             id = d < 3.0f ? 0x9b : d < 10.0f ? 0x99 : 0x97;
-                        Func_60bd00(id, 0, 1.0f, 0, 0, 0);
+                        Say(id, 0, 1.0f, 0, 0, 0);
                     }
                 }
             }
@@ -509,7 +509,7 @@ void CPlayerPed::Func_62a550(void* p) {
                     int n = GroupMembers_62a5(m_playerData)->Func_6121a0();
                     if (n > 0) {
                         ((CGroupView_62a5*)gPedGroups_c96780[*(int*)(m_playerData + 0x38)])->Func_616a20();
-                        Func_60bd00(n <= 1 ? 0xa0 : 0x9f, 0, 1.0f, 0, 0, 0);
+                        Say(n <= 1 ? 0xa0 : 0x9f, 0, 1.0f, 0, 0, 0);
                     }
                 }
             }
@@ -735,7 +735,7 @@ extern char gPedGroupRaw_62c[][0x2d4];    // 0xc96780 the ped groups
 // the player's per-frame control: timers, the base ped control, aiming / heading from the
 // camera, standing still, breath under water and remarks to the group
 // 0x62c1a0
-void CPlayerPed::Vfunc10() {
+void CPlayerPed::ProcessControl() {
     CPlayerPed* self = (CPlayerPed*)this;
     char* pd = m_playerData;
     if (*(unsigned char*)(pd + 0x21))
@@ -762,7 +762,7 @@ void CPlayerPed::Vfunc10() {
         *(unsigned*)(m_playerData + 0x34) &= ~0x80;
     }
     *(unsigned*)(m_playerData + 0x34) |= 0x80;
-    CPed::Vfunc10();
+    CPed::ProcessControl();
     field_478 |= 0x100;
     if ((m_flags >> 6) & 1)
         return;
@@ -794,7 +794,7 @@ void CPlayerPed::Vfunc10() {
     }
     ((CWeapon*)&m_weapons[m_currentWeaponSlot])->Update(this);
     if (m_pedState == 0x37 || m_pedState == 0x36) {
-        self->Func_626880();
+        self->ClearWeaponTarget();
         return;
     }
     if (pad) {
@@ -914,11 +914,11 @@ void CPlayerPed::Vfunc10() {
                 if (a > 20.0f) {
                     float b = ((CGroupView_62c*)gPedGroupRaw_62c[*(int*)(m_playerData + 0x38)])->Func_616ae0(0);
                     if (b < 100.0 && !gCurrArea) {
-                        Func_60bd00(n == 1 ? 0x9e : 0x9d, 0, 1.0f, 0, 0, 0);
+                        Say(n == 1 ? 0x9e : 0x9d, 0, 1.0f, 0, 0, 0);
                         for (int i = 0; i < 7; i++) {
                             CPed* m = ((CMembershipView_62c*)(gPedGroupRaw_62c[*(int*)(m_playerData + 0x38)] + 8))->Func_6120c0(i);
                             if (m && RandomFloat(0.0f, 1.0f) < 0.5f)
-                                m->Func_60bd00(0x5c, RandomRange(3000, 4500), 1.0f, 0, 0, 0);
+                                m->Say(0x5c, RandomRange(3000, 4500), 1.0f, 0, 0, 0);
                         }
                     }
                 }
@@ -926,5 +926,5 @@ void CPlayerPed::Vfunc10() {
         }
     }
     if (!(field_46c & 0x100) && self->Func_555750() <= 0.05 && !Func_440df0())
-        Func_60bd00(0x152, 0, 1.0f, 0, 0, 0);
+        Say(0x152, 0, 1.0f, 0, 0, 0);
 }

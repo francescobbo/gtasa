@@ -403,7 +403,7 @@ bool CTaskSimpleCarDrive::Vfunc8(void* p) {
         return true;
     }
     if (field_8 && (CReferenced*)ped->field_58c == field_8 && (ped->field_46c & 0x100))
-        ped->Func_600090();
+        ped->SetPositionInVehicle();
     return true;
 }
 

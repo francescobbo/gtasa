@@ -11,10 +11,10 @@ CAnimatedBuilding::CAnimatedBuilding() {}
 void CEntity::Func_5479d0(unsigned char a0) { m_flagBits.bit5 = a0; }
 
 // 0x5479f0
-void CAnimatedBuilding::Vfunc10() {}
+void CAnimatedBuilding::ProcessControl() {}
 
 // 0x547a00
-void CAnimatedBuilding::Vfunc11() { m_flags |= 0x20; }
+void CAnimatedBuilding::ProcessCollision() { m_flags |= 0x20; }
 
 // Collision models in COL2 / COL3 / COL4 form: a header (bounds, counts, flags, file offsets of the
 // arrays), then the arrays, copied into one block after a 0x30-byte CColData whose pointers are

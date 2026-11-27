@@ -127,7 +127,7 @@ bool CTaskComplexFacial::Vfunc6(void* a, int b, void* c) {
 // 0x6bef90
 void* CTaskComplexFacial::Vfunc8(void* p) {
     CPed* ped = (CPed*)p;
-    if (!ped->Func_5fbea0() && field_8->Vfunc6(ped, 2, 0))
+    if (!ped->IsAlive() && field_8->Vfunc6(ped, 2, 0))
         return new CTaskSimplePause(5000);
     if (field_18 != -1) {
         int type = field_18;
@@ -151,7 +151,7 @@ void* CTaskComplexFacial::Vfunc9(void* p) {
 // 0x6bf1d0
 void* CTaskComplexFacial::Vfunc10(void* p) {
     CPed* ped = (CPed*)p;
-    if (!ped->Func_5fbea0() && field_8->Vfunc6(ped, 2, 0))
+    if (!ped->IsAlive() && field_8->Vfunc6(ped, 2, 0))
         return new CTaskSimplePause(5000);
     if (field_e && field_8->Vfunc6(ped, 1, 0)) {
         *(short*)&field_d = 0;
@@ -477,7 +477,7 @@ void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
             if (a) {
                 unsigned f1c = *(unsigned*)(e + 0x1c);
                 if ((f1c & 4) || (f1c & 0x40000)) {
-                    ((CEntity*)e)->Vfunc4(0);
+                    ((CEntity*)e)->SetIsStatic(0);
                     ((CPhysical*)e)->AddToMovingList();
                 }
                 *vel = *(CVector*)((char*)ped + 0x44);
@@ -497,7 +497,7 @@ void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
                 vel->x += m->at.x * (float)0.01;
                 vel->y += m->at.y * (float)0.01;
                 vel->z += m->at.z * (float)0.01;
-                if (((CEntity*)e)->Vfunc13(0))
+                if (((CEntity*)e)->TestCollision(0))
                     place = true;
             } else {
                 vel->x = 0.0f;
@@ -518,7 +518,7 @@ void CTaskSimpleHoldEntity::Func_6c16e0(CPed* ped, bool a) {
             vel2->x = 0.0f;
             vel2->y = 0.0f;
             vel2->z = 0.0f;
-            ((CEntity*)e)->Vfunc4(1);
+            ((CEntity*)e)->SetIsStatic(1);
             ((CPhysical*)e)->RemoveFromMovingList();
             CVector pos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
             char* col = ((CEntity*)e)->GetColModel();
@@ -595,7 +595,7 @@ bool CTaskSimpleHoldEntity::Vfunc7(void* p) {
             if (type == 4) {
                 unsigned f = *(unsigned*)((char*)e + 0x1c);
                 if ((type & f) || (f & 0x40000)) {
-                    e->Vfunc4(0);
+                    e->SetIsStatic(0);
                     ((CPhysical*)field_8)->AddToMovingList();
                 }
                 *(unsigned*)((char*)field_8 + 0x40) |= 0x2000000;

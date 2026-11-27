@@ -145,9 +145,9 @@ struct CPedConv_43d { // 0xca21e0
 };
 extern CPedConv_43d gIkMgr; // 0xca21e0
 struct CPed_43d {
-    void Func_60bc90();                      // 0x60bc90
-    bool Func_60bc70();                      // 0x60bc70
-    void Func_60bc80(int a);                 // 0x60bc80
+    void EnableSpeech();                      // 0x60bc90
+    bool IsSpeaking();                      // 0x60bc70
+    void DisableSpeech(int a);                 // 0x60bc80
     int  Say(short id, int a, float vol, char b, char c, char d); // 0x60bd00
     bool CanTalkToPlayer(char checkWanted);  // 0x43d1a0
     void RegisterReference(CPed_43d** ref);  // 0x568e60
@@ -164,7 +164,7 @@ void EndConversation_43d110() {
     g_9e1528_43d = 0;
     Func_4ee7d0();
     if (g_9e0cd0_43d)
-        ((CPed_43d*)g_9e0cd0_43d)->Func_60bc90();
+        ((CPed_43d*)g_9e0cd0_43d)->EnableSpeech();
     if (gIkMgr.Func_635f30(player))
         gIkMgr.Func_636020(player, 0xfa);
     if (g_9e0cd0_43d && gIkMgr.Func_635f30((CPed_43d*)g_9e0cd0_43d))
@@ -443,7 +443,7 @@ void UpdatePedToPlayerConversations_43d720() {
                 ped->RegisterReference((CPed_43d**)&g_9e0cd0_43d);
                 g_9e0cc4_43d = gTimeInMs_43d;
                 g_9e0cc8_43d = gTimeInMs_43d;
-                ped->Func_60bc80(0);
+                ped->DisableSpeech(0);
                 gIkMgr.Func_636750("Ped2Pl_Conversation", ped, player, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
                 gIkMgr.Func_636750("Ped2Pl_ConversationP", player, ped, 100000, 5, 0, 0, 0.25f, 500, 8, 0);
                 return;
@@ -461,7 +461,7 @@ void UpdatePedToPlayerConversations_43d720() {
         if (gTimeInMs_43d > (unsigned)g_9e0cc8_43d + 4000) {
             g_9e1528_43d = 0;
             Func_4ee7d0();
-            conv->Func_60bc90();
+            conv->EnableSpeech();
             if (gIkMgr.Func_635f30(player))
                 gIkMgr.Func_636020(player, 0xfa);
             if (!gIkMgr.Func_635f30((CPed_43d*)g_9e0cd0_43d))
@@ -513,7 +513,7 @@ void UpdatePedToPlayerConversations_43d720() {
     case 2:
         if (!conv)
             break;
-        if (gTimeInMs_43d <= (unsigned)g_9e0cc8_43d + 3000 || conv->Func_60bc70())
+        if (gTimeInMs_43d <= (unsigned)g_9e0cc8_43d + 3000 || conv->IsSpeaking())
             return;
         conv->Say(0x85, 0, 1.0f, 1, 0, 0);
         g_9e1528_43d = 3;

@@ -64,7 +64,7 @@ void* CTaskComplexPolicePursuit::Vfunc10(void* p) {
         CWeapon* w;
         if ((field_c & 1)
             && (!(ped->field_46c & 0x200000) || !(w = &ped->m_weapons[ped->m_currentWeaponSlot]) || w->type != 0x16)) {
-            ped->Func_602660(0x16);
+            ped->SetCurrentWeapon(0x16);
             ped->field_46c |= 0x200000;
             type = 0x44d;
         } else if (field_8->GetTaskType() == 0x44d) {

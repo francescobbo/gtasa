@@ -210,7 +210,7 @@ bool CSayTask_493c::Process(CPed* ped) {
         timeout = duration;
         started = true;
     }
-    ped->Func_60bd00((short)context, 0, 1.0f, 0, 0, 0);
+    ped->Say((short)context, 0, 1.0f, 0, 0, 0);
     if (!started)
         return false;
     if (reset) {

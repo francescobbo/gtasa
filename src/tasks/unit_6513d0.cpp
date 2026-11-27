@@ -86,7 +86,7 @@ bool CTaskSimpleStandStill::Vfunc7(void* p) {
         field_10 = field_8;
         field_14 = 1;
         if (!(ped->field_46c & 0x100)) {
-            ped->Func_5faca0(1);
+            ped->SetMoveState(1);
             ped->field_538 = 1;
             CIntelView_651* in = (CIntelView_651*)ped->m_intelligence;
             if ((ped->field_46c & 0x4000000) && in->Func_61d440(0))
@@ -100,7 +100,7 @@ bool CTaskSimpleStandStill::Vfunc7(void* p) {
     if ((ped->field_46c & 0x4000000) && ((CIntelView_651*)ped->m_intelligence)->Func_61d440(0))
         ((CFacialView_651*)((CIntelView_651*)ped->m_intelligence)->Func_61d440(0))->Func_6c06f0(0.0f, 0.0f);
     else
-        ped->Func_5faca0(1);
+        ped->SetMoveState(1);
     if (field_19) {
         void* a = Func_4e07c0_651(ped->m_rwObject, 3);
         if (a && *(float*)((char*)a + 0x18) > 0.99000001f)

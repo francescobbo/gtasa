@@ -55,7 +55,7 @@ void* CTaskComplexWander::Vfunc10(void* ped) {
     if (field_8->GetTaskType() == 900) {
         *(int*)((char*)field_8 + 8) = self->field_c;
         if (self->field_c <= 4)
-            ((CPed*)ped)->Func_60bd00(45, 0, g_8bae8c, 0, 0, 0);
+            ((CPed*)ped)->Say(45, 0, g_8bae8c, 0, 0, 0);
     }
     if (*(int*)((char*)((CPed*)ped)->m_intelligence + 0x274) > g_8b764c) {
         if (field_8->Vfunc6(ped, 1, 0))

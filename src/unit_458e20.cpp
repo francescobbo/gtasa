@@ -121,11 +121,11 @@ void CPickup_459::Func_459000(CEntity* ped) {
     if (type == 1 || (slot != 3 && slot != 4 && slot != 5))
         return;
     if (ammo)
-        ((CPed*)ped)->Func_5fb2f0(w, ammo);
+        ((CPed*)ped)->AddWeaponAmmo(w, ammo);
     else {
         if (flags & 2)
             goto done;
-        ((CPed*)ped)->Func_5fb2f0(w, gDefaultAmmo_914878[w]);
+        ((CPed*)ped)->AddWeaponAmmo(w, gDefaultAmmo_914878[w]);
     }
     gAudio_4590.Func_512f80(6, 0.0f, 1.0f);
 done:
@@ -905,7 +905,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         } else if (m == gPickupModel_93fe60)
             touch = false;
         else if ((m != gPickupModel_93fe6c && m != gPickupModel_93fe7c && m != gPickupModel_93fe80) || ((CPed*)ped)->Func_626110())
-            pedTest = !vehicle && ((CPed*)ped)->Func_5fbea0();
+            pedTest = !vehicle && ((CPed*)ped)->IsAlive();
         if (pedTest) {
             CVector* pp = PosOf_45b(ped);
             float dz = pp->z - op->z;
@@ -1008,7 +1008,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                     goto done;
                 if (wt) {
                     int am = ammo ? ammo : ((flags & 2) ? 0 : gDefaultAmmo_914878[wt]);
-                    ((CPed*)ped)->Func_604eb0(wt, am);
+                    ((CPed*)ped)->SetPendingWeapon(wt, am);
                     char* pd = *(char**)(ped + 0x480);
                     if (pd[0x20] == ((CPed*)ped)->GetWeaponSlot(0))
                         (*(char**)(ped + 0x480))[0x20] = (char)((CPed*)ped)->GetWeaponSlot(wt);
@@ -1042,7 +1042,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                     int am = ammo;
                     if (!am && !(flags & 2))
                         am = gDefaultAmmo_914878[wt];
-                    ((CPed*)ped)->Func_604eb0(wt, am);
+                    ((CPed*)ped)->SetPendingWeapon(wt, am);
                     char* pd = *(char**)(ped + 0x480);
                     if (pd[0x20] == ((CPed*)ped)->GetWeaponSlot(0))
                         (*(char**)(ped + 0x480))[0x20] = (char)((CPed*)ped)->GetWeaponSlot(wt);
@@ -1061,7 +1061,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
             collected = true;
             Remove();
             gAudio_45b.ReportFrontendAudioEvent(7, 0.0f, 1.0f);
-            ((CPed*)ped)->Func_60bd00(0xac, 0, 1.0f, 0, 0, 0);
+            ((CPed*)ped)->Say(0xac, 0, 1.0f, 0, 0, 0);
             break;
         case 0x10: {
             int& money = *(int*)(gPlayerInfos_45b[player] + 0xb8);

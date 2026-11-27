@@ -364,7 +364,7 @@ struct CVehShadow_6d0 { void Func_71b1b0(int a0, CMatrix* m, char a2); }; // 0x7
 #define RENDER_FIRST_6d0(frame) (*(void* (**)(void*))((char*)GetFirstObject(frame) + 0x48))(GetFirstObject(frame))
 
 // 0x6d0760
-void CAutomobile::Vfunc18() {
+void CAutomobile::Render() {
     AF(unsigned, 0x4d0) = gTimeInMs_6df + 3000;
     int saved = 1;
     (*(RSGet_6d0*)(gRwEngineInstance + 0x24))(0x1e, &saved);
@@ -379,7 +379,7 @@ void CAutomobile::Vfunc18() {
         if (AF(void*, 0x660))
             RENDER_FIRST_6d0(AF(void*, 0x660));
     } else {
-        CVehicle::Vfunc18();
+        CVehicle::Render();
     }
     if (m_modelIndex == 0x1b0) {
         // the tank: its wheel frame drawn once at each of 8 suspension lines (4..7 the left frame, 8..11 the right)
@@ -498,10 +498,10 @@ void CAutomobile::Vfunc54() {
                 AF(int, 0x514) = 0x2d;
             } else if (k < 4) {
                 if (AF(CPed*, 0x460) && (AF(unsigned char, 0x3db) & 1))
-                    AF(CPed*, 0x460)->Func_60bd00(0x16, 0, 1.0f, 0, 0, 0);
+                    AF(CPed*, 0x460)->Say(0x16, 0, 1.0f, 0, 0, 0);
                 AF(int, 0x514) = 0x2d;
             } else if (AF(CPed*, 0x460)) {
-                AF(CPed*, 0x460)->Func_60bd00(0x16, 0, 1.0f, 0, 0, 0);
+                AF(CPed*, 0x460)->Say(0x16, 0, 1.0f, 0, 0, 0);
             }
         }
     }
@@ -1033,7 +1033,7 @@ void CAutomobile_6df::Dtor() {
 void* CVehicle::Vfunc47() { return 0; }
 
 // 0x6d4190
-void CVehicle::Vfunc21() {}
+void CVehicle::MarkForRemoval() {}
 
 // 0x6d41b0
 float CAutomobile::Vfunc53() { return *(float*)((char*)this + 0x898); }
@@ -1502,7 +1502,7 @@ notBuilding:
             float a = ((CVector*)m_moveSpeed)->Magnitude();
             if (a <= ((CVector*)pv->m_moveSpeed)->Magnitude() &&
                 ((CVector*)((CPhysical*)FindPlayerVehicle_560da0(-1, 0))->m_moveSpeed)->Magnitude() > 0.1)
-                ((CPlayerPed*)FindPlayerPed(-1))->Func_626b60(1);
+                ((CPlayerPed*)FindPlayerPed(-1))->RaiseWantedLevel(1);
         }
         if (!(m_typeStatus & 0xf8) && imp > 50.0) {
             float f = imp * 0.4 * 2000.0 / field_8c + 100.0;
@@ -1652,12 +1652,12 @@ notBuilding:
                 if (AF(CPed*, 0x460) && o && (o->m_typeStatus & 7) == 2 &&
                     (FindPlayerVehicle_560da0(-1, 0) != this || *((char*)o + 0x4a4) != 2) && *(CPed**)((char*)o + 0x460)) {
                     short s = ((CVehAudio_6df*)((char*)this + 0x138))->Func_5008f0();
-                    AF(CPed*, 0x460)->Func_60bd00(s == 0 ? 0x43 : s == 1 ? 0x42 : 0x44, 0, 0.66f, 0, 0, 0);
+                    AF(CPed*, 0x460)->Say(s == 0 ? 0x43 : s == 1 ? 0x42 : 0x44, 0, 0.66f, 0, 0, 0);
                 }
                 if (FindPlayerVehicle_560da0(-1, 0) == this && o) {
                     CPed* p = ((CVehOther_6d5*)this)->Func_70cbb0();
                     if (p)
-                        p->Func_60bd00((o->m_typeStatus & 7) == 3 ? 0x24 : 0x1d, 0, 1.0f, 0, 0, 0);
+                        p->Say((o->m_typeStatus & 7) == 3 ? 0x24 : 0x1d, 0, 1.0f, 0, 0, 0);
                 }
                 g_c97e88.Func_61e970(0x11, this);
             }
@@ -1707,7 +1707,7 @@ notBuilding:
                 o->RegisterReference((void**)((char*)this + 0x928));
             CPed* p = ((CVehOther_6d5*)this)->Func_70cbb0();
             if (p)
-                p->Func_60bd00(0x21, 0x5dc, 1.0f, 0, 0, 0);
+                p->Say(0x21, 0x5dc, 1.0f, 0, 0, 0);
         }
     } else if (m_modelIndex == 0x1a8) {
         if (h < 400.0)
@@ -2257,8 +2257,8 @@ extern char* g_b13060;                // 0xb13060
 void* GetFrameById(void* clump, int id); // 0x4cf420 a clump's frame by id
 
 // 0x6d8e40
-void CAutomobile::Vfunc17() {
-    CVehicle::Vfunc17();
+void CAutomobile::PreRender() {
+    CVehicle::PreRender();
     if (gCheat_9e0c7a)
         Vfunc69();
     char* col = *(char**)(GetColModel() + 0x2c);
@@ -2763,7 +2763,7 @@ void CAutomobile::Vfunc17() {
 }
 
 // 0x6db560
-int CAutomobile::Vfunc22(int a0, int a1) {
+int CAutomobile::ProcessEntityCollision(int a0, int a1) {
     CEntity* other = (CEntity*)a0;
     CColPoint_6db* cps = (CColPoint_6db*)a1;
     if ((m_typeStatus & 0xf8) != 0x10)
@@ -2927,7 +2927,7 @@ void CAutomobile::Func_6dc660() {
     d.y = pp->y - me->y;
     d.z = pp->z - me->z;
     if (d.y * d.y + d.x * d.x + d.z * d.z < 400.0)
-        (*(CPlayerPed**)(gPlayers + gPlayerIndex * 0x190))->Func_626b60(1);
+        (*(CPlayerPed**)(gPlayers + gPlayerIndex * 0x190))->RaiseWantedLevel(1);
 }
 
 
@@ -3431,7 +3431,7 @@ CAutomobile_6df* CAutomobile_6df::DeletingDtor(unsigned char f) {
 }
 
 // 0x6dfe40
-void CAutomobile::Vfunc10() {
+void CAutomobile::ProcessControl() {
     char extraHandbrake = 0; // [ebp-0x24] for 0x6d5000
     int flags = 0;
     if (AF(unsigned char, 0x42f) & 2)
@@ -3649,7 +3649,7 @@ void CAutomobile::Vfunc10() {
         char onGround = 0;
         if (0.0f < AF(float, 0xd8) && AF(float, 0xe8) > 0.1)
             onGround = 1;
-        CPhysical::Vfunc10();
+        CPhysical::ProcessControl();
         if (m_modelIndex == 0x1cc) {
             void* fh = gHandlingMgr.Func_6f8920(*(short*)(gModelInfos[0x1cc] + 0x4a));
             ((CVehOther_6df*)this)->Func_715e30(fh, &AF(float, 0x94c), flag1c, onGround);
@@ -4382,7 +4382,7 @@ flagsDone:
     }
     case 2: {
         UpdateSimpleBikeAI(this);
-        CPhysical::Vfunc10();
+        CPhysical::ProcessControl();
         MoveSimpleBike(this);
         float speed = AF(float, 0x3c8) / 50.0;
         AF(char, 0x962) = AF(char, 0x961);

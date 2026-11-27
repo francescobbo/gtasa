@@ -4,9 +4,9 @@ class CHandObject : public CObject { // vtable 0x8b1d5c
 public:
     CHandObject(int model, CPed* ped, char left);
     ~CHandObject() {}
-    void Vfunc10();
-    void Vfunc17();
-    void Vfunc18();
+    void ProcessControl();
+    void PreRender();
+    void Render();
 
     CPed* m_ped;        // +0x17c
     int m_boneIndex;    // +0x180 index in the ped's HAnim matrix array
@@ -32,7 +32,7 @@ struct CHandTexturePool_5b5 {
 extern CHandTexturePool_5b5* gTxdPool; // 0xd14018
 
 // 0x5b5b20
-void CHandObject::Vfunc10() {
+void CHandObject::ProcessControl() {
     void* hierarchy = GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     float* matrices = RpHAnimHierarchyGetMatrixArray(hierarchy);
     CMatrix hand(matrices + m_boneIndex * 16, false);
@@ -43,7 +43,7 @@ void CHandObject::Vfunc10() {
 }
 
 // 0x5b5bb0
-void CHandObject::Vfunc17() {
+void CHandObject::PreRender() {
     char* hierarchy = (char*)GetAnimHierarchyFromSkinClump(m_ped->m_rwObject);
     m_ped->UpdateRpHAnim();
     m_ped->m_flags |= 0x800000;
@@ -87,11 +87,11 @@ void CHandObject::Vfunc17() {
 }
 
 // 0x5b5d30
-void CHandObject::Vfunc18() {
+void CHandObject::Render() {
     char* atomic = (char*)GetFirstAtomic(m_rwObject);
     char* geometry = *(char**)(atomic + 0x18);
     RpMaterialSetTexture_7823b0(**(void***)(geometry + 0x20), m_texture);
-    CObject::Vfunc18();
+    CObject::Render();
 }
 
 // 0x5b5d60
@@ -115,7 +115,7 @@ CHandObject::CHandObject(int model, CPed* ped, char left) {
     m_flags = (m_flags & ~1u) | 0x10000400;
     m_typeStatus = (m_typeStatus & 7) | 0x10;
     m_objectType = 5;
-    CObject::Vfunc4(0);
+    CObject::SetIsStatic(0);
     gModelInfos[model][0xc] = (char)0xff;
     m_firstFrame = true;
 }

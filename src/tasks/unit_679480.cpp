@@ -44,7 +44,7 @@ public:
 
 class CUnk_5faa00 { // placeholder: class unknown
 public:
-    bool Func_5fb9a0(); // 0x5fb9a0
+    bool IsPlayer(); // 0x5fb9a0
 };
 
 #include "Placeable.h"
@@ -264,7 +264,7 @@ void* CTaskComplexHitPedWithCar::Vfunc10(void* p) { return field_8; }
 
 // 0x67a0f0
 bool CUnk_679480::Func_67a0f0(CUnk_5faa00* p0) {
-    if (field_10 > (p0->Func_5fb9a0() ? 20.0f : 12.0f)) {
+    if (field_10 > (p0->IsPlayer() ? 20.0f : 12.0f)) {
         return true;
     }
     return false;
@@ -818,7 +818,7 @@ bool CTaskSimpleEvasiveStep::Vfunc7(void* p) {
     if (!field_10) {
         CPed* ped = (CPed*)p;
         if ((((CEntity*)field_8)->m_typeStatus & 7) == 2)
-            ped->Func_60bd00(0x4a, 0, 1.0f, 0, 0, 0);
+            ped->Say(0x4a, 0, 1.0f, 0, 0, 0);
         field_10 = Func_4de870(ped->m_rwObject, 0, 0x7e, g_8a251c);
         field_10->field_2e &= ~4;
         field_10->Func_4d8e10((int)Func_679770, (int)this);

@@ -147,35 +147,35 @@ struct CPedSpeechV_60b {
 };
 // forwarders on a ped to its speech audio entity (+0x294)
 struct CPedV_60b {
-    char Func_60bc70();
-    void Func_60bc80(short a);
-    void Func_60bc90();
-    void Func_60bca0(short a);
-    void Func_60bcb0();
+    char IsSpeaking();
+    void DisableSpeech(short a);
+    void EnableSpeech();
+    void DisableAllSpeech(short a);
+    void EnableAllSpeech();
     bool Func_60bcc0();
     char pad[0x294];
     CPedSpeechV_60b speech; // +0x294
 };
 // 0x60bc70
-char CPedV_60b::Func_60bc70() { return speech.Func_4eede0(); }
+char CPedV_60b::IsSpeaking() { return speech.Func_4eede0(); }
 
 // 0x60bc80
-void CPedV_60b::Func_60bc80(short a) { speech.Func_4f06f0(a); }
+void CPedV_60b::DisableSpeech(short a) { speech.Func_4f06f0(a); }
 
 // 0x60bc90
-void CPedV_60b::Func_60bc90() { speech.Func_4eee00(); }
+void CPedV_60b::EnableSpeech() { speech.Func_4eee00(); }
 
 // 0x60bca0
-void CPedV_60b::Func_60bca0(short a) { speech.Func_4f0720(a); }
+void CPedV_60b::DisableAllSpeech(short a) { speech.Func_4f0720(a); }
 
 // 0x60bcb0
-void CPedV_60b::Func_60bcb0() { speech.Func_4eee20(); }
+void CPedV_60b::EnableAllSpeech() { speech.Func_4eee20(); }
 
 // 0x60bcc0
 bool CPedV_60b::Func_60bcc0() { return speech.Func_4f1c60(); }
 
 // 0x60bd00
-int CPed::Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5) {
+int CPed::Say(short a0, int a1, float a2, char a3, char a4, char a5) {
     if (a0)
         return m_speechAudio.Func_4f1760(0x34, a0, a1, a2, a3, a4, a5);
     return -1;

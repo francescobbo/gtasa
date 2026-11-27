@@ -744,7 +744,7 @@ void CUnk_549a70::Func_54a290() {
             if ((*(unsigned*)(e + 0x46c) & 0x100) && (v = *(char**)(e + 0x58c)) != 0) {
                 if (*(short*)(v + 0x22) != 0x197 && !*(int*)(v + 0x590))
                     *(float*)(v + 0x4c0) = 75.0f;
-            } else if (!((CPed*)e)->IsPlayer() && !((CPed*)e)->Func_5fbea0())
+            } else if (!((CPed*)e)->IsPlayer() && !((CPed*)e)->IsAlive())
                 *(unsigned*)(e + 0x40) |= 0x20000000;
         } else if (type == 2) {
             if (*(CUnk_549a70**)(e + 0x490) != this) {
@@ -1862,7 +1862,7 @@ void Func_54e510() {
     }
     RenderWeaponEffects();
     if (g_abaa48 != 1 && !*(short*)(GetPad_54e(0) + 0x10e))
-        ((CPed*)FindPlayerPed_54e(-1))->Func_628900();
+        ((CPed*)FindPlayerPed_54e(-1))->RenderAimedAtPedMarker();
     Func_7531a0();
     Func_45e5a0();
     RenderFogEffect_73f370();

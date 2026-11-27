@@ -412,13 +412,13 @@ void CAEVehicleAudioEntity::Func_50de40() {
         return;
     char* veh = (char*)field_4;
     if (VA(char, 0xa5) && gPlayerPedAudio && !VA(char, 0xa7)
-        && (*(int*)((char*)gPlayerPedAudio + 0x530) == 0x3f || !gPlayerPedAudio->Func_5fbea0()))
+        && (*(int*)((char*)gPlayerPedAudio + 0x530) == 0x3f || !gPlayerPedAudio->IsAlive()))
         Func_501570();
     bool wreck = (((unsigned char*)field_4)[0x36] & 0xf8) == 0x28;
     if (wreck && !VA(char, 0xa8))
         Func_508b50();
     VA(char, 0xa8) = wreck;
-    char player = *(CPed**)(veh + 0x460) && (*(CPed**)(veh + 0x460))->Func_5fb9a0();
+    char player = *(CPed**)(veh + 0x460) && (*(CPed**)(veh + 0x460))->IsPlayer();
     bool notCur = Func_4e4470() != field_4;
     char other = !notCur && !player;
     if (player) {

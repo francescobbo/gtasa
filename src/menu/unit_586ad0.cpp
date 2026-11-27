@@ -3743,7 +3743,7 @@ extern char g_ca7c48_595[]; // 0xca7c48
 void Func_595580(char* ped, int x, int y, float alpha) {
     int type = WSLOT_595(ped)->type;
     int total = WSLOT_595(ped)->total;
-    int clipSize = *(short*)((char*)GetWeaponInfo_595(type, ((CPed*)ped)->Func_602970()) + 0x20);
+    int clipSize = *(short*)((char*)GetWeaponInfo_595(type, ((CPed*)ped)->GetCurrentWeaponSkill()) + 0x20);
     if (clipSize >= 2 && clipSize < 1000) {
         if (WSLOT_595(ped)->type == 0x25) {
             int clip = WSLOT_595(ped)->clip;
@@ -5012,7 +5012,7 @@ void Func_59a7f0() {
     if (scope && (CAMMODE_59A == 0x35 || CAMMODE_59A == 0x37 || CAMMODE_59A == 0x41)) {
         float x = SW * g_bfc054;
         float y = SH * g_bfc050;
-        float f = ((CPed*)ped)->Func_6268d0();
+        float f = ((CPed*)ped)->GetCrosshairScale();
         if (f == 0.2) {
             Set_59a(rc, x - 1.0f, y - 1.0f, x + 1.0f, y + 1.0f);
             DrawRect(rc, CRGBA_72f340(0xff, 0xff, 0xff, 0xff));

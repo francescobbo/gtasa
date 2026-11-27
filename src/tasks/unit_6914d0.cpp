@@ -42,7 +42,7 @@ bool CTaskSimpleAchieveHeading::Vfunc6(void* p, int priority, void* ev) {
         gIkMgr.Func_636020(ped, 250);
     if (priority == 2) {
         ped->field_55c = ped->field_558;
-        ped->Func_5fba40();
+        ped->ResetTurnSpeed();
         return true;
     }
     field_10 = 6.2831855f;
@@ -81,9 +81,9 @@ bool CTaskSimpleAchieveHeading::Vfunc7(void* p) {
     CPed* ped = (CPed*)p;
     if (ped->field_46c & 0x100)
         return true;
-    ped->Func_5fba40();
+    ped->ResetTurnSpeed();
     ped->field_560 = field_c * ped->field_560;
-    ped->Func_5faca0(1);
+    ped->SetMoveState(1);
     ped->Vfunc23();
     ped->field_55c = field_8;
     float diff = fabsf(LimitAngle(fabsf(field_8 - ped->field_558)));
@@ -92,7 +92,7 @@ bool CTaskSimpleAchieveHeading::Vfunc7(void* p) {
         return false;
     }
     ped->field_55c = ped->field_558;
-    ped->Func_5fba40();
+    ped->ResetTurnSpeed();
     if ((field_14 & 1) && gIkMgr.Func_635f30(ped))
         gIkMgr.Func_636020(ped, 250);
     return true;

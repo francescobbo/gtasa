@@ -255,10 +255,10 @@ void CBike::Vfunc54() {
             *(int*)(b + 0x514) = 0x2d;
             return;
         }
-        driver->Func_60bd00(0x16, 0, 1.0f, 0, 0, 0);
+        driver->Say(0x16, 0, 1.0f, 0, 0, 0);
     } else {
         if (driver)
-            driver->Func_60bd00(0x16, 0, 1.0f, 0, 0, 0);
+            driver->Say(0x16, 0, 1.0f, 0, 0, 0);
         return;
     }
     *(int*)(b + 0x514) = 0x2d;
@@ -525,7 +525,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
     float flat[2] = {(float)(dir.x * -1.0), (float)(dir.y * -1.0)};
     int quadrant = -10;
     if (driver) {
-        quadrant = driver->Func_5fb010(flat);
+        quadrant = driver->GetDirectionQuadrant(flat);
         CEventKnockOff_6e4 ev;
         ev.Ctor_4b7600(bike, (CVector*)bike->m_moveSpeed, direction, impulse, (float)(damage * (double)0.05f), 0x31,
                        quadrant, 0, 0, 1, 0);
@@ -535,7 +535,7 @@ bool ApplyBikeImpact(CBike* bike, float impulse, unsigned short piece, CEntity* 
     passenger = *(CPed**)(b + 0x464);
     if (passenger) {
         if (quadrant == -10)
-            quadrant = passenger->Func_5fb010(flat);
+            quadrant = passenger->GetDirectionQuadrant(flat);
         CEventKnockOff_6e4 ev;
         ev.Ctor_4b7600(bike, (CVector*)bike->m_moveSpeed, direction, impulse, (float)(damage * (double)0.05f), 0x31,
                        quadrant, 0, 0, 0, 0);
@@ -578,14 +578,14 @@ void CBike::Vfunc56(int impulseBits, int, int, int, int, int) {
         if ((bike[0x428] & 1) && playerVehicle && hit == playerVehicle && status != 4 &&
             ((CVector*)m_moveSpeed)->Magnitude() <= ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() &&
             ((CVector*)playerVehicle->m_moveSpeed)->Magnitude() > (double)0.1f)
-            FindPlayerPed(-1)->Func_626b60(1);
+            FindPlayerPed(-1)->RaiseWantedLevel(1);
 
         float damage = (impulse - 25.0f) * *(float*)(*(char**)(bike + 0x384) + 0xc8);
         if (damage > 0.0f) {
             CPed* driver = *(CPed**)(bike + 0x460);
             if (damage > 20.0f && driver && hit && (hit->m_typeStatus & 7) == 2 &&
                 (playerVehicle != this || ((char*)hit)[0x4a4] != 2) && *(CPed**)((char*)hit + 0x460))
-                driver->Func_60bd00(0x42, 0, 1.0f, 0, 0, 0);
+                driver->Say(0x42, 0, 1.0f, 0, 0, 0);
             float oldHealth = health;
             if (playerVehicle == this)
                 damage = bike[0x429] & 0x80 ? damage / 6.0f : damage * 0.5f;
@@ -744,7 +744,7 @@ CBikeEventGroup_6e* GetEventGlobalGroup(); // 0x4b31c0
 
 // Vehicle control through the motion damping, resting-state check and collision damage.
 // 0x6e7b10
-void CBike::Vfunc10() {
+void CBike::ProcessControl() {
     char* bike = (char*)this;
     int flags = 0;
     ((BikeControlAudio_6e*)(bike + 0x138))->Service();
@@ -927,7 +927,7 @@ void CBike::Vfunc10() {
         }
     }
     unsigned oldPhysicalFlags = field_40;
-    CPhysical::Vfunc10();
+    CPhysical::ProcessControl();
     field_98 = savedResistance;
     ((CBikeFloat_6e4*)this)->ApplyBuoyancy();
     if (!(oldPhysicalFlags & 0x100) && (field_40 & 0x100)) {

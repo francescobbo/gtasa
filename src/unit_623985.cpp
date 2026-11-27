@@ -271,7 +271,7 @@ void CIntelScan_623::Func_6240a0(CPed* ped, int type, void* list, int n, int* fo
     for (int k = 0; k < n;) {
         CPed* other = ((CPed**)list)[k];
         k++;
-        if (!other || !((CPed*)other)->Func_5fbea0())
+        if (!other || !((CPed*)other)->IsAlive())
             continue;
         CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
         CVector* pp = ped->GetPosition();
@@ -441,7 +441,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             ((CEvent*)ev)->Dtor_4b63f0();
         }
     }
-    if (0.0f >= *(float*)(ped + 0x540) && ((CPed*)ped)->Func_5fbea0() && gTimeMs > g_c97e80_623) {
+    if (0.0f >= *(float*)(ped + 0x540) && ((CPed*)ped)->IsAlive() && gTimeMs > g_c97e80_623) {
         char ev[0x44];
         ((CEvent*)ev)->Ctor_4b5070(0, 0, 0x37, 3, 0, 0, 0);
         if (!((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Func_4b2d00(ev)) {
@@ -458,7 +458,7 @@ void CIntel_623::Func_624900() {
     g_bffc28.Func_54d1c0(0);
     ((CIntelSub_623*)(intel + 0xd4))->Func_61c0a0(*(CPed**)intel);
     CPed* ped = *(CPed**)intel;
-    if (((CPed*)ped)->Func_5fbea0())
+    if (((CPed*)ped)->IsAlive())
         ((CIntelSub_623*)(intel + 0x124))->Func_61bc40(1, ped);
     ((CIntel18c_623*)(intel + 0x18c))->Func_624510(*(CPed**)intel);
     ((CIntelSub_623*)(intel + 0x34))->Func_4cdf00();

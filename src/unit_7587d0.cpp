@@ -1871,8 +1871,8 @@ void Func_7609e0() {
         break;
     case 6:
         *(int*)&gCullBitsA_760 = Func_760130(*(CVector*)FindPlayerCoors_760(tmp, -1));
-        if (!g_d13785 && (*(int*)&gCullBitsA_760 & 0x1000) && FindPlayerPed_760(-1)->Func_5fbea0())
-            FindPlayerPed_760(-1)->Func_626b60(5);
+        if (!g_d13785 && (*(int*)&gCullBitsA_760 & 0x1000) && FindPlayerPed_760(-1)->IsAlive())
+            FindPlayerPed_760(-1)->RaiseWantedLevel(5);
         break;
     }
 }
