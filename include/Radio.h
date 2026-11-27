@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CRadio {
 public:
+    void Func_4f6df0(int a); // 0x4f6df0  (from unit_512cae.cpp)
 };

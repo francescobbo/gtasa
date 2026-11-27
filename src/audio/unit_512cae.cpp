@@ -1,4 +1,5 @@
 #include "Physical.h"
+#include "Radio.h"
 #include "Audio.h"
 #include "AEAudioChannel.h"
 #include <new>
@@ -605,9 +606,8 @@ void CAudio::Func_5140c0(unsigned char station, int mode) {
         gAERadio_513.Func_4f6c60(station, (char)mode, 0.0f, 0);
 }
 
-struct CRadio_5140 { void Func_4f6df0(int a); }; // 0x4f6df0
 struct CUnk_91e68c_5140 { char Func_4e6730(); }; // 0x4e6730
-extern CRadio_5140 gRadio_5140;             // 0x93b9e0
+extern CRadio gRadio_5140;             // 0x93b9e0
 extern CUnk_91e68c_5140 gObj_91e68c_5140;   // 0x91e68c
 // 0x5140f0
 void CAudio::Func_5140f0(int a) {
