@@ -1,4 +1,5 @@
 #include <math.h>
+#include "PedGroupIntel.h"
 #include "EventHandler.h"
 #include "TaskManager.h"
 #include "EventGroup.h"
@@ -328,7 +329,6 @@ bool Func_620010(CPed* ped, CPed* other);              // 0x620010
 struct CIntelLight_622 { float Func_621a80(CPed* other, int a); }; // 0x621a80 (on the intelligence; < 0 badly lit)
 struct CIntelScan_622 { bool Func_623150(CPed* ped, int type, CPed* other); };
 struct CPedGroup_622;
-struct CPedGroupIntel_622 { int AddEvent(CEvent* e); }; // 0x612ef0
 void* FindPedGroupOf(CPed* p);                      // 0x6139f0
 // an acquaintance event (respect, like, seen cop, dislike, hate) about other for the ped; hate
 // goes to the ped's group when it has one
@@ -372,7 +372,7 @@ bool CIntelScan_622::Func_623150(CPed* ped, int type, CPed* other) {
             break;
         }
         ev.field_e = 0x5de;
-        r = ((CPedGroupIntel_622*)((char*)g + 0x30))->AddEvent((CEvent*)&ev) != 0;
+        r = ((CPedGroupIntel*)((char*)g + 0x30))->AddEvent((CEvent*)&ev) != 0;
         ev.vtbl = vt;
         ev.Dtor_4b7100();
         return r;
