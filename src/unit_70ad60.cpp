@@ -722,18 +722,13 @@ bool CVehicle::Vfunc58(int a0) {
     return false;
 }
 
-struct CVehicleExitDoors_70d {
-    void Func_70d1b0(unsigned char mask); // 0x70d1b0
-    void Func_70d1c0(int mask);
-    void Func_70d1f0(int mask);
-};
 
 // sets door bits in +0x486
 // 0x70d1b0
-void CVehicleExitDoors_70d::Func_70d1b0(unsigned char mask) { ((unsigned char*)this)[0x486] |= mask; }
+void CVehicle::Func_70d1b0(unsigned char mask) { ((unsigned char*)this)[0x486] |= mask; }
 
 // 0x70d1c0
-void CVehicleExitDoors_70d::Func_70d1c0(int mask) {
+void CVehicle::Func_70d1c0(int mask) {
     ((unsigned char*)this)[0x487] |= (unsigned char)mask;
 }
 
@@ -742,7 +737,7 @@ void CVehicleExitDoors_70d::Func_70d1c0(int mask) {
 void CVehicle::Func_70d1d0(unsigned char n) { ((unsigned char*)this)[0x486] &= ~n; }
 
 // 0x70d1f0
-void CVehicleExitDoors_70d::Func_70d1f0(int mask) {
+void CVehicle::Func_70d1f0(int mask) {
     ((unsigned char*)this)[0x487] &= ~(unsigned char)mask;
 }
 

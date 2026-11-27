@@ -750,6 +750,8 @@ public:
     void Func_6ff9d0(); // 0x6ff9d0  (from unit_47a1b1.cpp)
     void Func_6ffa10(); // 0x6ffa10  (from unit_47a1b1.cpp)
     CPed* Func_70cbb0(); // 0x70cbb0  (from unit_47a1b1.cpp)
+    void Func_70d1b0(unsigned char mask); // 0x70d1b0  (from unit_70ad60.cpp)
+    void Func_70d1c0(int mask); // 0x70d1c0  (from unit_70ad60.cpp)
 };
 
 class CAutomobile : public CVehicle { // vtable 0x8bc49c
