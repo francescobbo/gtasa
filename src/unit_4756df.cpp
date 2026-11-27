@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "StreamedScripts.h"
 #include "MissionEntities.h"
 #include "AnimAssoc.h"
 #include "PedPool.h"
@@ -366,10 +367,6 @@ int CUnk_4756df_3::Func_475e50() {
 }
 
 // Script streaming info at 0xabf4d0: 0x52 entries of 0x20 (+8 name), +0xa40, count +0xa44.
-struct CStreamedScripts_475 {
-    int  RegisterScript(const char* name);
-    int  FindByName(const char* name);
-};
 
 // 0x475e90
 void CUnk_4756df_5::Func_475e90() {
@@ -381,7 +378,7 @@ void CUnk_4756df_5::Func_475e90() {
 
 // next script slot gets the name; returns its index
 // 0x475eb0
-int CStreamedScripts_475::RegisterScript(const char* name) {
+int CStreamedScripts::RegisterScript(const char* name) {
     char* p = (char*)this;
     unsigned short& n = *(unsigned short*)(p + 0xa44);
     char* d = p + n * 0x20 + 8;
@@ -392,7 +389,7 @@ int CStreamedScripts_475::RegisterScript(const char* name) {
 
 // the index of the script named name (case-insensitive), -1 when none
 // 0x475ef0
-int CStreamedScripts_475::FindByName(const char* name) {
+int CStreamedScripts::FindByName(const char* name) {
     char* p = (char*)this;
     for (int i = 0; i < *(unsigned short*)(p + 0xa44); i++)
         if (!_stricmp(p + 8 + i * 0x20, name))

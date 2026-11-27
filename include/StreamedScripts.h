@@ -8,4 +8,6 @@ public:
     bool LoadStreamedScript(void* stream, int id); // 0x476040  (from unit_4071e0.cpp)
     unsigned short FindByBase(char* base); // 0x476130  (from unit_468550.cpp)
     char* StartNewStreamedScript(int index); // 0x476090  (from unit_46f3a0.cpp)
+    int  RegisterScript(const char* name); // 0x475eb0  (from unit_4756df.cpp)
+    int  FindByName(const char* name); // 0x475ef0  (from unit_4756df.cpp)
 };
