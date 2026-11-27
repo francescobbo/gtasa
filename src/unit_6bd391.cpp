@@ -21,6 +21,7 @@ void CUnk_6bd391::Func_6bed00(float a0) { field_3c = a0; }
 // CTaskComplexPolicePursuit slots 9 and 10 (its ctor, dtor and ??_G 0x6be920 are in
 // src/tasks/unit_6b8810.cpp: this row looks like the end of that object)
 #include "Task.h"
+#include "EventGroup.h"
 #include "Placeable.h"
 #include "Vector.h"
 #include "events/EventClasses.h"
@@ -51,7 +52,6 @@ struct CWanted_6be {
     int field_2c; // +0x2c
 };
 CWanted_6be* FindPlayerWanted(int player); // 0x560f00
-struct CEventGroup_6be { CEvent* Add(CEvent* e, bool b); }; // 0x4b2b30
 // the next choice: 0x44d (draw the weapon type 0x16 first when bit 0), then by the cop's car:
 // on foot 0xcb, a stealable one (wanted +0x2c clear) the steal event and a scratch-head, within 5
 // of it 0x38b, else 0xcb; in a car 0x516; 200 keeps the subtask
@@ -102,7 +102,7 @@ chosen:
         return sub;
     if (type == 0x2bd) {
         CEventVehicleToSteal ev((CVehicle*)ped->field_58c);
-        ((CEventGroup_6be*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
+        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, false);
         return new CTaskSimpleScratchHead();
     }
     return CreateSubTask(type, ped);
