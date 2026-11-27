@@ -480,10 +480,6 @@ extern float g_949064_6ab;                              // 0x949064 0.2
 extern float g_949060_6ab;                              // 0x949060 10
 extern float g_94905c_6ab;                              // 0x94905c 79.58
 extern unsigned g_c0fd74_6ab;                           // 0xc0fd74 game time (ms)
-struct CJetPackRender_6ab {                             // CTaskSimpleJetPack as rendered (raw offsets)
-    void Func_6a70c0(CPed* ped);                        // 0x6a70c0
-    void Func_6ab620(CPed* ped);
-};
 // one jet ball frame turned: idle (+0xd) by the time's sine / cosine, else by +0x14 (degrees, plus or
 // minus the lean) clamped to +-90 and +0x10 * 45 clamped to one side of 0; its position kept
 static void JetBall_6ab(char* t, void* clump, const char* name, float lean, bool second) {
@@ -523,7 +519,7 @@ static void JetBall_6ab(char* t, void* clump, const char* name, float lean, bool
 // finished (+0x8) the two fx systems (+0x64, +0x68) are killed; +0x3c keeps the heading
 // behavioural (the original inlines both jet balls)
 // 0x6ab620
-void CJetPackRender_6ab::Func_6ab620(CPed* ped) {
+void CTask::Func_6ab620(CPed* ped) {
     char* t = (char*)this;
     void* clump = *(void**)(t + 0x40);
     if (!clump || t[8]) {

@@ -91,6 +91,7 @@ public:
     void* Func_654c80();                              // 0x654c80 CTaskComplexWaitForBus (0x10)  (from unit_656b20.cpp)
     void* Func_655760(void* attractor);               // 0x655760 CTaskComplexUseScriptedAttractor (0x10)  (from unit_656b20.cpp)
     void* Func_657e10(char* brain);                   // 0x657e10 CTaskComplexUseScriptedBrain (0x1c)  (from unit_656b20.cpp)
+    void Func_6a70c0(CPed* ped);                        // 0x6a70c0  (from unit_6a51e0.cpp)
 
     CTask* parent; // +0x4, set by CTaskComplex::SetSubTask (0x639ab0)
 };
