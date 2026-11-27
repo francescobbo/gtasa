@@ -257,6 +257,7 @@ public:
     virtual bool Vfunc13(int a0); // 0x55eda0
     virtual int Vfunc22(int a0, int a1); // 0x557c30 (returns a count of col points, see 0x55de60)
     char Func_468240(); // 0x468240  (from unit_468550.cpp)
+    void Func_557f10(); // 0x557f10  (from unit_57c2e0.cpp)
     float field_38;         // +0x38 100.0 in the ctor
     int field_3c;           // +0x3c
     unsigned field_40;      // +0x40 flags (2 in the ctor; 0x20 / 0x2000 stop ApplyMoveSpeed)

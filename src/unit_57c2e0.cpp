@@ -252,7 +252,6 @@ bool Func_57d780(CPtrNode_57c** sector, CPtrNode_57c** repeat, void* line, void*
 struct CPoolRaw_57d { char* objects; unsigned char* flags; int size; };
 extern CPoolRaw_57d* gVehiclePool; // 0xc018ac
 extern CPoolRaw_57d* gObjectPool;  // 0xc018b4
-struct CPhysical_57d { void Func_557f10(); }; // 0x557f10
 // the entity's rw frame matrix from its matrix (or placement), then the frame update
 static inline void UpdateRW_57d(CEntity* e) {
     char* rw = (char*)e->m_rwObject;
@@ -278,7 +277,7 @@ void Func_57da00() {
         if (!e || !*(int*)((char*)e + 0xfc))
             continue;
         *(int*)((char*)e + 0x128) = *(int*)((char*)e + 0xfc);
-        ((CPhysical_57d*)e)->Func_557f10();
+        ((CPhysical*)e)->Func_557f10();
         UpdateRW_57d(e);
     }
     pool = gObjectPool;
@@ -293,7 +292,7 @@ void Func_57da00() {
         unsigned char t = e->m_typeStatus & 7;
         if (t > 1 && t < 5)
             ((CPhysical*)e)->RemoveFromMovingList();
-        ((CPhysical_57d*)e)->Func_557f10();
+        ((CPhysical*)e)->Func_557f10();
         UpdateRW_57d(e);
         UpdateRW_57d(e); // sic: twice
         e->Add();
