@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Fx.h"
 #include "Wanted.h"
 #include "PlayerInfo.h"
 #include "ModelInfo.h"
@@ -1194,10 +1195,6 @@ void SetIplExtraPos(const CVector* pos);    // 0x4045f0
 extern CAudio gAudio_93c998_5cc;            // 0x93c998
 void Func_4eed40();                             // 0x4eed40
 extern float gTimeStep_c0fd4c;              // 0xc0fd4c
-struct CFx_5cc {
-    void Func_4b19b0(); // 0x4b19b0 stop
-    void Func_4b1910(); // 0x4b1910 play
-};
 extern CText gText;              // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
 void Func_5cb0b0(void* clump, int model);       // 0x5cb0b0
@@ -1242,12 +1239,12 @@ void Func_5cc740() {
     for (int i = 0; i < gNumCutParticles_c5106c; i++) {
         CCutParticle_5c* r = &gCutParticles_c4ede0[i];
         if (r->started && r->duration != -1 && r->fx && ms > r->start + r->duration) {
-            ((CFx_5cc*)r->fx)->Func_4b19b0();
+            ((CFxSystem*)r->fx)->Stop();
             r->started = 0;
             r->stopped = 1;
         }
         if (r->fx && !r->started && ms >= r->start && !r->stopped) {
-            ((CFx_5cc*)r->fx)->Func_4b1910();
+            ((CFxSystem*)r->fx)->Play();
             r->started = 1;
         }
     }
