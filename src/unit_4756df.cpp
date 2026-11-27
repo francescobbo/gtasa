@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Clothes.h"
 #include "DecisionMakers.h"
 #include "ObjectPool.h"
 #include "StreamedScripts.h"
@@ -570,7 +571,6 @@ extern char g_8a1d6c[];                 // 0x8a1d6c
 extern char gZones[][0x20];                 // 0xc309bc (+0: zone info index, word)
 extern char gZoneInfo[][0x11];              // 0xc2f008
 int Func_586840(const char* name, int type); // 0x586840 zone index by name
-struct CClothes_4762 { void Func_5bbef0(const char* tex, const char* model, int slot); }; // 0x5bbef0
 unsigned HashKeyUpper(const char* s);       // 0x54d090
 void Func_4a15a0(int id);                   // 0x4a15a0
 struct CVehPoolM_477 { char* AtHandle(int h); }; // 0x4049b0
@@ -823,7 +823,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         ReadTextLabel(tex, 0x10);
         ReadTextLabel(model, 0x10);
         CollectParameters(1);
-        (*(CClothes_4762**)(player + 8))->Func_5bbef0(tex, model, gScriptParams[0]);
+        (*(CClothes**)(player + 8))->Func_5bbef0(tex, model, gScriptParams[0]);
         Func_4a15a0(HashKeyUpper(tex));
         return 0;
     }
