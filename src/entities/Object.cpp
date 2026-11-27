@@ -1139,7 +1139,7 @@ void Func_5b8a70() {
 }
 
 // CPlaceable::GetPosition (0x404b30) as the original inlines it
-static inline CVector& PosOf_5b8(CEntity* e) { return e->m_matrix ? e->m_matrix->pos : *(CVector*)&e->m_placement; }
+static inline CVector* PosOf_5b8(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 // removes and deletes every type-3 object within radius of (x, y, z)
 // 0x5b8ae0
 void Func_5b8ae0(float x, float y, float z, float radius) {
@@ -1148,8 +1148,8 @@ void Func_5b8ae0(float x, float y, float z, float radius) {
     for (int i = 0; i < n; i++) {
         CObject* o = (CObject*)pool->GetAt(i);
         if (o && o->m_objectType == 3) {
-            float d = (x - PosOf_5b8(o).x) * (x - PosOf_5b8(o).x) + (y - PosOf_5b8(o).y) * (y - PosOf_5b8(o).y) +
-                      (z - PosOf_5b8(o).z) * (z - PosOf_5b8(o).z);
+            float d = (x - PosOf_5b8(o)->x) * (x - PosOf_5b8(o)->x) + (y - PosOf_5b8(o)->y) * (y - PosOf_5b8(o)->y) +
+                      (z - PosOf_5b8(o)->z) * (z - PosOf_5b8(o)->z);
             if (d < radius * radius) {
                 WorldRemove(o);
                 delete o;
