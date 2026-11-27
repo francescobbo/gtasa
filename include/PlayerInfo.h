@@ -9,4 +9,5 @@ public:
     void Func_561280();          // 0x561280  (from unit_443e60.cpp)
     void Func_5612d0();          // 0x5612d0  (from unit_443e60.cpp)
     void Func_561580(char* v); // 0x561580  (from unit_44a000.cpp)
+    void Func_561590(char on, float radius); // 0x561590  (from unit_46ad39.cpp)
 };

@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "PlayerInfo.h"
 #include "PedPool.h"
 #include "Text.h"
 #include "Audio.h"
@@ -842,10 +843,7 @@ struct CTaskMgr_46d3 {
     char* Func_6ad990(int a, int b); // 0x6ad990
 };
 extern CUnk_bff250 gFireManager; // 0xbff250
-struct CPlayerInfo_46d3 {
-    void Func_561590(char on, float radius); // 0x561590
-};
-extern CPlayerInfo_46d3 gPlayers_46d3; // 0xc100d0
+extern CPlayerInfo gPlayers_46d3; // 0xc100d0
 struct CFx_46d3 {
     void Func_4b1a10(); // 0x4b1a10
 };
