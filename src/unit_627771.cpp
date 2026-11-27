@@ -55,11 +55,6 @@ static void DeleteAssociation_627(CAssoc_627* association) {
     reinterpret_cast<CAnimAssociationDelete_627*>(association)->DeletingDestructor(1);
 }
 
-class CUnk_627771 { // placeholder: class unknown (row 0x627771)
-public:
-    void Func_629d70(); // 0x629d70
-    void Func_62aac0();
-};
 
 // Player movement animation branches needed by the intro and ordinary on-foot movement.
 // 0x627780
@@ -539,7 +534,7 @@ void CPlayerPed::Func_62a550(void* p) {
 // CPlayerPed ctor: player data, model 0, initial state; a non-group player gets its own ped group
 // (led by it); health from the stats
 // 0x62aac0
-void CUnk_627771::Func_62aac0() { Func_629d70(); }
+void CPed::Func_62aac0() { Func_629d70(); }
 
 // 0x62aad0
 CPlayerPed::CPlayerPed(int idx, bool groupMember) : CPed(0) {

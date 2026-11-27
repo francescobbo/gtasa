@@ -510,6 +510,7 @@ public:
     float GetWalkAnimationSpeed(); // 0x5fc1e0  (from unit_62d160.cpp) (name from behaviour)
     bool IsPlayingHandSignalAnim(); // 0x5fc190  (from unit_688710.cpp) (name from behaviour)
     char* Func_600870(); // 0x600870  (from Ped.cpp)
+    void Func_629d70(); // 0x629d70  (from unit_627771.cpp)
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138
     CAEPedSpeechAudioEntity m_speechAudio; // +0x294
