@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CQuadTreeNode {
 public:
+    void AddItem(void* item, const void* rect); // 0x5688b0  (from unit_4045f0.cpp)
 };

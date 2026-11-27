@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "QuadTreeNode.h"
 #include "Camera.h"
 #include "Vector.h"
 #include <math.h>
@@ -172,10 +173,7 @@ void RequestModel_408b00(int id, int flags); // 0x408b00
 void LoadAllRequestedModels(bool onlyPriority); // 0x40fc00
 struct CIplDefCopy_404 { int d[13]; };
 CIplDefCopy_404* GetCachedIplDef_5cd520(CIplDefCopy_404* out, int slot); // 0x5cd520
-struct CQuadTreeNode_404 {
-    void AddItem(void* item, const void* rect); // 0x5688b0
-};
-extern CQuadTreeNode_404* gIplQuadTree_404;  // 0x95bbb8
+extern CQuadTreeNode* gIplQuadTree_404;  // 0x95bbb8
 extern void** gIplEntityEnd_95bb0c;          // 0x95bb0c: where the streamed IPLs append entities
 struct CEntityPoolBase_404 { char* objects; };
 extern CEntityPoolBase_404* gBuildingPool_404; // 0xc018b0
