@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "TaskMgr.h"
 #include "Text.h"
 #include "EventGroup.h"
 #include "Pad.h"
@@ -294,7 +295,6 @@ struct CPlayerInfo_445 {
     void Func_5612d0();          // 0x5612d0
     CVector* GetPos(CVector* out); // 0x560c80
 };
-struct CTaskMgr_445 { void* Func_6adb90(); };            // 0x6adb90
 struct CRefEntity_445 { void CleanUpOldReference(void** slot); }; // 0x568cf0
 struct CEntryExit_445 { void Func_441440(CVector* pos); }; // 0x441440
 extern CCamera gCamera_445; // 0xbfc448
@@ -526,7 +526,7 @@ void UpdateGameLogic_445920() {
         char* ped = *(char**)pi;
         if (!ped || pi[0xdc])
             continue;
-        ((CTaskMgr_445*)(*(char**)(ped + 0x47c) + 4))->Func_6adb90();
+        ((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->Func_6adb90();
         ped = *(char**)pi;
         int st = *(int*)(ped + 0x530);
         if (st == 0x37 || (st == 0x36 && (ped[0x478] & 0x20))) {

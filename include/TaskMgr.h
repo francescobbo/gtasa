@@ -5,4 +5,5 @@
 class CTaskMgr {
 public:
     void SetTask(void* t, int slot, int b); // 0x6add10  (from unit_47a1b1.cpp)
+    void* Func_6adb90(); // 0x6adb90  (from unit_443e60.cpp)
 };
