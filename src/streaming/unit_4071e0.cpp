@@ -1,4 +1,5 @@
 #include "Object.h"
+#include "Directory.h"
 #include "StreamedScripts.h"
 #include "IdList.h"
 #include "PathFind.h"
@@ -1208,10 +1209,7 @@ void SetModelTxdIsDeletable(int id) {
         RemoveModel_408cd0(t);
 }
 
-struct CDirectory_40a {
-    bool FindItem(const char* name, unsigned* offset, unsigned* size); // 0x541db0
-};
-extern CDirectory_40a* g_95c4c8;   // 0x95c4c8
+extern CDirectory* g_95c4c8;   // 0x95c4c8
 struct CModelInfoS_40a {
     void ClearTexDictionary();               // 0x4ceb60
     void SetTexDictionary(const char* name); // 0x4ceb30
