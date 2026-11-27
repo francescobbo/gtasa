@@ -107,8 +107,7 @@ extern int gScreenH;                          // 0xca3db4
 struct CVehPoolN_47a { char* AtHandle(int h); };       // 0x4049b0
 extern CVehPoolN_47a* gVehPoolN_47a;                   // 0xc018ac
 extern char* gModelInfosN_47a[];                       // 0xb12818
-struct CPedPoolN_47a { char* AtHandle(int h); };       // 0x4049e0
-extern CPedPoolN_47a* gPedPoolN_47a;                   // 0xc018a8
+extern CPedPool* gPedPoolN_47a;                   // 0xc018a8
 void ClearConversationsForPed(char* p);                         // 0x43cef0
 void Func_4dff40_8f0(const char* a, const char* b);    // 0x4dff40
 char Func_43d6d0_89b(char* ped, int a);                // 0x43d6d0
