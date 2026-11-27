@@ -73,7 +73,8 @@ def drop(sha, why):
     skipping those that no longer apply."""
     subj = git("log", "-1", "--format=%s", sha).stdout
     unit = [f for f in git("show", "--name-only", "--format=", sha).stdout.split() if f.startswith("src/")]
-    if (m := re.match(r"(\w+): fold in (\w+)", subj)):
+    if why.startswith("functions changed") and (m := re.match(r"(\w+): fold in (\w+)", subj)):
+        # only merges that changed code; one that stopped parsing may just have lost a merge it built on
         with open(BAD, "a") as f:
             f.write(f"{m.group(1)}\t{m.group(2)}\t{unit[0] if unit else ''}\n")
     later = git("rev-list", "--reverse", f"{sha}..HEAD").stdout.split()
