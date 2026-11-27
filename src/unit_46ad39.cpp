@@ -437,8 +437,7 @@ extern CModelInfo_46e2* gModelInfos[];           // 0xb12818
 extern char gUsedObjects_46e2[][0x1c];                // 0xabc4e0: name (0x18), model id
 char* CreateObject(int model);                   // 0x5b9160
 typedef CVector CVec_46e2;
-struct CText_46e2 { char* Get(const char* key); };   // 0x6cda20
-extern CText_46e2 gText_46e2;                         // 0x949960
+extern CText gText_46e2;                         // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
 void PrintBig(const char* text, int time, int style); // 0x6ccc90
 void ClearPrints(bool keep);                     // 0x6cb810
