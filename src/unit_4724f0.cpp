@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "ObjectPool.h"
 #include "TaskMgr.h"
 #include "PedPool.h"
 #include "tasks/TaskComplexClasses.h"
@@ -124,8 +125,7 @@ int  Func_586840(const char* name, int type); // 0x586840 navigation zone index 
 extern char gNavZones[][0x20];              // 0xc309a0: zone info index (u16) at +0x1c
 extern char gZoneInfos[][0x11];                // 0xc2eff8
 extern CPedPool* gPedPool;                  // 0xc018a8
-struct CObjectPool_d18 { char* AtHandle(int h); };  // 0x46a0d0
-extern CObjectPool_d18* gObjectPool;            // 0xc018b4
+extern CObjectPool* gObjectPool;            // 0xc018b4
 struct CPedIntelligence_d18 { bool Func_61d150(int type); }; // 0x61d150
 int  Func_59f940(int handle);                   // 0x59f940 blip index of a handle, -1 when stale
 int  GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
