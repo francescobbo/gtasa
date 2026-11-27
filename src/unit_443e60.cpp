@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Text.h"
 #include "EventGroup.h"
 #include "Pad.h"
 #include "Camera.h"
@@ -265,8 +266,7 @@ extern CVector  g_9e244c;   // 0x9e244c restart position
 extern float    g_bfc574;   // 0xbfc574
 extern char     g_9e0c00;   // 0x9e0c00
 extern char     g_c9bd1f;   // 0xc9bd1f
-struct CText_445 { char* Get(const char* key); }; // 0x6cda20
-extern CText_445 gText;     // 0x949960
+extern CText gText;     // 0x949960
 void SetHelpMessage(const char* text, int a, int b, int c); // 0x594cb0
 void PrintBig(const char* text, int time, int style);        // 0x6ccc90
 void Func_572640(int a);    // 0x572640
