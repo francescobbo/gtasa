@@ -858,7 +858,6 @@ char Func_4317b0_41e(char* v, CVector* destination, int, int water) {
 // 0x431910
 // --- 0x431fb0 and what it calls (declarations by address; conventions from the call sites)
 struct CNodeAddr_431 { unsigned short area, node; };
-struct CPathNode_431 { CVector GetPos(); };                              // 0x421b80 (1/8 units)
 struct CShortPair_431 {
     int IsEqual(const void* o);                                          // 0x421a90
     int IsLess(const void* o);                                           // 0x421af0
@@ -1209,7 +1208,7 @@ void GenerateOneRandomCar_431fb0() {
     float half = (float)(*(float*)(cm + 0x10) - *(float*)(cm + 4));
     half = (float)(half * 0.5 + 1.0);
     {
-        CVector a = ((CPathNode_431*)na)->GetPos(), b = ((CPathNode_431*)nb)->GetPos();
+        CVector a = ((CPathNode*)na)->GetPos(), b = ((CPathNode*)nb)->GetPos();
         double ddy = (double)a.y - b.y;
         double ddx = (double)a.x - b.x;
         float d = sqrt((float)(ddx * ddx + ddy * ddy));
@@ -1242,7 +1241,7 @@ void GenerateOneRandomCar_431fb0() {
     v[0x3b5] = ((CShortPair_431*)&gPathLinks_9e74d4[nodeA.area][*(short*)(na + 0x10) + kk])->IsLess(&nodeA) ? (char)0xff : 1;
     // orientation along A -> B
     {
-        CVector a = ((CPathNode_431*)na)->GetPos(), b = ((CPathNode_431*)nb)->GetPos();
+        CVector a = ((CPathNode*)na)->GetPos(), b = ((CPathNode*)nb)->GetPos();
         CVector d;
         d.x = b.x - a.x;
         d.y = b.y - a.y;
@@ -1271,13 +1270,13 @@ void GenerateOneRandomCar_431fb0() {
         CNodeAddr_431 n0 = *(CNodeAddr_431*)(v + 0x390), n1 = *(CNodeAddr_431*)(v + 0x394);
         CVector lo, t1;
         ((CShortPair_431*)CarLink_431(*(unsigned short*)(v + 0x3a6)))->ToVector(&lo);
-        CVector p0 = ((CPathNode_431*)NodeOf_431(n0))->GetPos();
+        CVector p0 = ((CPathNode*)NodeOf_431(n0))->GetPos();
         CVector u;
         u.x = lo.x - p0.x;
         u.y = lo.y - p0.y;
         u.z = lo.z - p0.z;
         float d1 = u.Magnitude2D();
-        CVector p1 = ((CPathNode_431*)NodeOf_431(n1))->GetPos();
+        CVector p1 = ((CPathNode*)NodeOf_431(n1))->GetPos();
         CVector u2;
         u2.x = lo.x - p1.x;
         u2.y = lo.y - p1.y;
@@ -1286,14 +1285,14 @@ void GenerateOneRandomCar_431fb0() {
         CVector ln;
         if (f > t) {
             ((CShortPair_431*)CarLink_431(*(unsigned short*)(v + 0x3a4)))->ToVector(&ln);
-            p0 = ((CPathNode_431*)NodeOf_431(n0))->GetPos();
+            p0 = ((CPathNode*)NodeOf_431(n0))->GetPos();
             CVector e;
             e.x = ln.x - p0.x;
             e.y = ln.y - p0.y;
             e.z = ln.z - p0.z;
             float el = e.Magnitude2D();
             CVector g;
-            p0 = ((CPathNode_431*)NodeOf_431(n0))->GetPos();
+            p0 = ((CPathNode*)NodeOf_431(n0))->GetPos();
             g.x = pos.x - p0.x;
             g.y = pos.y - p0.y;
             g.z = pos.z - p0.z;
@@ -1301,7 +1300,7 @@ void GenerateOneRandomCar_431fb0() {
         } else {
             Func_42fcf0(v);
             n0 = *(CNodeAddr_431*)(v + 0x390);
-            p0 = ((CPathNode_431*)NodeOf_431(n0))->GetPos();
+            p0 = ((CPathNode*)NodeOf_431(n0))->GetPos();
             ((CShortPair_431*)CarLink_431(*(unsigned short*)(v + 0x3a6)))->ToVector(&lo);
             CVector uu;
             uu.x = lo.x - p0.x;
@@ -1313,7 +1312,7 @@ void GenerateOneRandomCar_431fb0() {
             e.y = ln.y - p0.y;
             e.z = ln.z - p0.z;
             float el = e.Magnitude2D();
-            p0 = ((CPathNode_431*)NodeOf_431(n0))->GetPos();
+            p0 = ((CPathNode*)NodeOf_431(n0))->GetPos();
             CVector g;
             g.x = pos.x - p0.x;
             g.y = pos.y - p0.y;
@@ -1368,7 +1367,7 @@ void GenerateOneRandomCar_431fb0() {
     // a probe 2 m towards A, on the ground (or the water) at the node heights
     CVector pr;
     {
-        CVector pb = ((CPathNode_431*)nb)->GetPos(), pa = ((CPathNode_431*)na)->GetPos();
+        CVector pb = ((CPathNode*)nb)->GetPos(), pa = ((CPathNode*)na)->GetPos();
         CVector d;
         d.x = pa.x - pb.x;
         d.y = pa.y - pb.y;
@@ -1377,8 +1376,8 @@ void GenerateOneRandomCar_431fb0() {
         pr.x = pos.x + d.x * s;
         pr.y = s * d.y + pos.y;
         pr.z = d.z * s + pos.z;
-        double za = (1.0 - t) * ((CPathNode_431*)na)->GetPos().z;
-        pr.z = (float)(((CPathNode_431*)nb)->GetPos().z * t + za);
+        double za = (1.0 - t) * ((CPathNode*)na)->GetPos().z;
+        pr.z = (float)(((CPathNode*)nb)->GetPos().z * t + za);
     }
     float ground = 1000000000.0f;
     if (boat) {
