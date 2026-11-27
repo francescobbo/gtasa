@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "StreamedScripts.h"
 #include "MissionEntities.h"
 #include "Wanted.h"
 #include "VehPool.h"
@@ -78,8 +79,7 @@ public:
 
 
 
-struct CStreamedScripts_47a { int Find(short id); };  // 0x476010
-extern CStreamedScripts_47a gStreamedScripts_47a;      // 0xabf4d0
+extern CStreamedScripts gStreamedScripts_47a;      // 0xabf4d0
 extern char gStreamedScriptLoaded[][0x14];          // 0x9dc9e8 (+0: load state)
 void RequestStreamedScript(int index, int flags);           // 0x46f4b0 streamed script requested
 void Func_585a10();                                // 0x585a10
