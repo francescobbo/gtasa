@@ -1,0 +1,7 @@
+#pragma once
+// The world's entity add / remove (unit_57c2e0.cpp, names from behaviour) and its col point scratch.
+#include "ColPoint.h"
+class CEntity;
+void WorldAdd(CEntity* e);    // 0x57c410 rw matrix updated, into its sectors (and the moving list)
+void WorldRemove(CEntity* e); // 0x57c480 out of its sectors (and the moving list)
+extern CColPoint g_c2e008[];  // 0xc2e008 col points (0x417140's output when the caller only tests)
