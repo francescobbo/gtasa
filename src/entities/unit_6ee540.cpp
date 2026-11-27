@@ -325,14 +325,14 @@ void BmxHopFinished_6ef(CUnk_4d8050* anim, void* data) {
         hop *= GetStatModifier(6);
     if (g_9e0c89_6ef)
         hop = (float)(hop * 5.0);
-    float force = (float)(hop * 0.05999999865889549 * bmx->field_8c);
+    float force = (float)(hop * 0.05999999865889549 * bmx->m_mass);
     CVector& at = bmx->m_matrix->at;
     CVector push = {force * at.x, force * at.y, force * at.z};
-    bmx->Func_5539e0(push);
-    float turn = (float)(hop * 0.009999999776482582 * bmx->field_90);
+    bmx->ApplyMoveForce(push);
+    float turn = (float)(hop * 0.009999999776482582 * bmx->m_turnMass);
     CVector point = bmx->m_matrix->up;
     CVector spin = {turn * bmx->m_matrix->at.x, turn * bmx->m_matrix->at.y, turn * bmx->m_matrix->at.z};
-    bmx->Func_553a40(spin, point);
+    bmx->ApplyTurnForce(spin, point);
 }
 
 // the player's bunny hop: holding the button (pad +0x8) charges +0x814 (to 25) through the 0xce anim,
@@ -511,7 +511,7 @@ void CBmx::PreRender() {
         CVector point = {0.0f, (float)((lines[i * 8 + 9] + lines[i * 8 + 1]) * 0.5),
                          (float)(lines[i * 8 + 2] - springLength[i] * fraction - model[0x10] * 0.5)};
         CVector speed;
-        Func_553ca0(&speed, point);
+        GetSpeedAtPoint(&speed, point);
         wheelTurn[wheel] = wheels->WheelRotation(wheel == 0 ? 0 : BMX_FIELD(int, 0x810),
                                                 wheel == 0 ? &frontDirection : &rearDirection, &speed, radius);
         wheelAngle[wheel] += wheelTurn[wheel] * gTimeStep;
@@ -662,22 +662,22 @@ bool CBmx::Vfunc66(int* flags) {
                 if ((brake == 0.0f && !(input & 0x20)) || !BMX_FIELD(char, 0x804)) {
                     float limit = speed.Magnitude() > 0.1 ? 0.1f : speed.Magnitude();
                     float force = BMX_FIELD(short, 0x22) == 468
-                        ? (float)((gas * 0.7 + 0.3) * lean * field_90 * bikeHandling[4] * limit)
-                        : (float)((gas * 0.5 + 0.5) * lean * field_90 * bikeHandling[4] * limit);
+                        ? (float)((gas * 0.7 + 0.3) * lean * m_turnMass * bikeHandling[4] * limit)
+                        : (float)((gas * 0.5 + 0.5) * lean * m_turnMass * bikeHandling[4] * limit);
                     CVector point = {com.x + m_matrix->up.x, com.y + m_matrix->up.y, com.z + m_matrix->up.z};
                     force = -force * gTimeStep;
                     CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
-                    Func_553a40(turn, point);
+                    ApplyTurnForce(turn, point);
                 }
             } else {
                 com.y = bikeHandling[1] * lean + *(float*)(handling + 0x18);
                 if (brake < 0.0f || !BMX_FIELD(char, 0x804)) {
                     float limit = speed.Magnitude() > 0.1 ? 0.1f : speed.Magnitude();
                     CVector point = {com.x + m_matrix->up.x, m_matrix->up.y + com.y, m_matrix->up.z + com.z};
-                    float force = field_90 * lean * bikeHandling[2] * limit;
+                    float force = m_turnMass * lean * bikeHandling[2] * limit;
                     force = -force * gTimeStep;
                     CVector turn = {force * m_matrix->at.x, force * m_matrix->at.y, force * m_matrix->at.z};
-                    Func_553a40(turn, point);
+                    ApplyTurnForce(turn, point);
                 }
             }
             PruneReferences();
@@ -686,15 +686,15 @@ bool CBmx::Vfunc66(int* flags) {
             Func_6e5500(flags);
             float* suspension = &BMX_FIELD(float, 0x710);
             if (suspension[0] == 1.0f && suspension[1] == 1.0f && suspension[2] == 1.0f && suspension[3] == 1.0f) {
-                float spin = DotProduct(*(CVector*)&field_50[0], m_matrix->at);
+                float spin = DotProduct(*(CVector*)&m_turnSpeed[0], m_matrix->at);
                 if ((spin < gBmxSpinLimit_8bc90c && pad->Func_550550() < 0.0) ||
                     (spin > gBmxSpinLimitNeg_8bca84 && pad->Func_550550() > 0.0)) {
                     float step = gTimeStep;
                     CMatrixLink* matrix = m_matrix;
                     CVector point = matrix->up;
-                    float force = (float)(pad->Func_550550() * 0.0078125 * step * 0.002f * field_90);
+                    float force = (float)(pad->Func_550550() * 0.0078125 * step * 0.002f * m_turnMass);
                     CVector turn = {force * matrix->right.x, force * matrix->right.y, force * matrix->right.z};
-                    Func_553a40(turn, point);
+                    ApplyTurnForce(turn, point);
                 }
             }
             Func_6ef340();
@@ -847,9 +847,9 @@ bool CBmx::Vfunc66(int* flags) {
             scale *= GetStatModifier(5);
         else if (BMX_FIELD(unsigned char, 0x42f) & 2)
             scale *= 1.25f;
-        scale = (float)(scale * 0.30000001192092896 * field_8c * 0.00800000037997961 * gTimeStep);
+        scale = (float)(scale * 0.30000001192092896 * m_mass * 0.00800000037997961 * gTimeStep);
         CVector impulse = {scale * m_matrix->up.x, scale * m_matrix->up.y, scale * m_matrix->up.z};
-        Func_5539e0(impulse);
+        ApplyMoveForce(impulse);
     }
     return true;
 }

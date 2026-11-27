@@ -550,7 +550,7 @@ void SetObjectLod_476250(int a, int b) {
     *(char**)(ea + 0x30) = eb;
     eb[0x34]++;
     WorldRemove_4762(eb);
-    ((CEntity*)eb)->Func_542a40();
+    ((CEntity*)eb)->MarkAsLodEntity();
     WorldAdd_4762(eb);
 }
 
@@ -864,7 +864,7 @@ extern CPoolL_478* gVehPoolRaw_478;             // 0xc018ac
 struct CPedPoolL_478 { char* AtHandle(int h); }; // 0x4049e0
 extern CPedPoolL_478* gPedPoolL_478;            // 0xc018a8
 struct CObjectL_478 {
-    CVector* Func_542c80(CVector* out, int i); // 0x542c80 (an object's i-th 2d effect position)
+    CVector* Get2dEffectPosById(CVector* out, int i); // 0x542c80 (an object's i-th 2d effect position)
 };
 struct CTaskMgrL_478 {
     char* FindTaskByType(int type); // 0x6ad8f0
@@ -948,7 +948,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         float m = CrossProduct_478(&cr, &r, &dir)->MagnitudeSqr() / *(float*)(v + 0x90);
         float k = 1.0f / (m + 1.0f / *(float*)(v + 0x8c));
         CVector imp = {k * f.x, k * f.y, k * f.z};
-        ((CPhysical*)v)->Func_553b20(imp, off, true);
+        ((CPhysical*)v)->ApplyForce(imp, off, true);
         return 0;
     }
     case 0x815: { // object (handle) moved towards (x, y, z; ground when z <= -100) at a speed reaching it this
@@ -1118,7 +1118,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         CollectParameters(2);
         char* o = gObjectPool_477->AtHandle(gScriptParams[0]);
         CVector t;
-        CVector* r = ((CObjectL_478*)o)->Func_542c80(&t, gScriptParams[1]);
+        CVector* r = ((CObjectL_478*)o)->Get2dEffectPosById(&t, gScriptParams[1]);
         gScriptParams[0] = *(int*)&r->x;
         gScriptParams[1] = *(int*)&r->y;
         gScriptParams[2] = *(int*)&r->z;

@@ -87,7 +87,7 @@ public:
     void Func_518720(float a0); // 0x518720  (from unit_5c04d8.cpp)
     void Func_521860();     // 0x521860  (from unit_5c04d8.cpp)
     CVector* Func_517570(); // 0x517570 (camera position)  (from CopPed.cpp)
-    CVector* Func_41dbf0(CVector* out); // 0x41dbf0 the forward vector  (from unit_6cfae0.cpp)
+    CVector* GetForward(CVector* out); // 0x41dbf0 the forward vector  (from unit_6cfae0.cpp)
     bool Func_5175f0();               // 0x5175f0  (from unit_6cfae0.cpp)
     void Func_519a60(float dur, int a, float target); // 0x519a60  (from unit_47a1b1.cpp)
     void Func_517c50(bool on, float x, float y, float z, float w, CMatrix* m); // 0x517c50  (from unit_74c880.cpp)

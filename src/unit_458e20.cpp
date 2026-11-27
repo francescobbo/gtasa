@@ -1393,7 +1393,7 @@ void RestoreFrame_45e0c0(char* v, char* frame, bool stop); // 0x45e0c0
 void InterpolateFrame_45e1b0(char* v, char* frame, float t); // 0x45e1b0
 struct CVehicleRec_45e {
     void Func_706f90();       // 0x706f90 (trains)
-    void Func_553530();       // 0x553530
+    void UpdateSectorEntries();       // 0x553530
     void UpdateRW();          // 0x449e50
     void UpdateRwFrame();     // 0x542460
 };
@@ -1447,7 +1447,7 @@ void UpdateCarRecordings() {
             if (*(int*)(v + 0x594) == 6)
                 ((CVehicleRec_45e*)v)->Func_706f90();
             ((void (__thiscall*)(char*, int))(*(void***)gRecVehicle_9f5240[i])[0x5c / 4])(gRecVehicle_9f5240[i], 0);
-            ((CVehicleRec_45e*)gRecVehicle_9f5240[i])->Func_553530();
+            ((CVehicleRec_45e*)gRecVehicle_9f5240[i])->UpdateSectorEntries();
             ((CVehicleRec_45e*)gRecVehicle_9f5240[i])->UpdateRW();
             ((CVehicleRec_45e*)gRecVehicle_9f5240[i])->UpdateRwFrame();
             v = gRecVehicle_9f5240[i];

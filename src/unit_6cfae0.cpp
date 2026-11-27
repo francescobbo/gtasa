@@ -260,9 +260,9 @@ extern char g_abaa48;          // 0xabaa48
 extern float g_94a428;                // 0x94a428
 CVector* CrossProduct_6de(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 struct CPhysSpring_6de { // CPhysical members (unit 0x5531f0)
-    void Func_554ba0(float force, CVector* dir, CVector* point, float ratio, float bias, float* out); // 0x554ba0 spring collision
-    void Func_554c70(float force, CVector* dir, CVector* point, float ratio, float bias, CVector* normal, float* out); // 0x554c70 (with the contact normal)
-    void Func_554da0(float damping, float spring, CVector* dir, CVector* point, CVector* speed); // 0x554da0 spring dampening
+    void ApplySpringForce(float force, CVector* dir, CVector* point, float ratio, float bias, float* out); // 0x554ba0 spring collision
+    void ApplySpringCollision(float force, CVector* dir, CVector* point, float ratio, float bias, CVector* normal, float* out); // 0x554c70 (with the contact normal)
+    void ApplySpringDamping(float damping, float spring, CVector* dir, CVector* point, CVector* speed); // 0x554da0 spring dampening
 };
 // --- slot 56 (0x6d5600): collision damage ---
 extern char gCheat_9e0c8c;            // 0x9e0c8c
@@ -322,25 +322,25 @@ void CAutomobile::Vfunc23(int a0) {
     CMatrix saved;
     saved.Func_5b2440(m_matrix);
     m_flags &= ~0x10;
-    Func_5542f0();
-    field_40 &= 0xffff6fff;
+    SkipPhysics();
+    m_physicalFlags &= 0xffff6fff;
     *(float*)((char*)this + 0xd4) = 0.0f;
     float* f = (float*)((char*)this + 0x7d4);
     f[0] = f[1] = f[2] = f[3] = 1.0f;
     if ((char)a0) {
         ApplyMoveSpeed();
-        Func_553dd0();
-        for (unsigned short i = 0; Func_55e750(); ) {
+        ApplyTurnSpeed();
+        for (unsigned short i = 0; ProcessCollisionSectors(); ) {
             if (i++ >= 5)
                 break;
             m_matrix->Func_5b1e10(&saved);
             ApplyMoveSpeed();
-            Func_553dd0();
+            ApplyTurnSpeed();
         }
     } else {
         unsigned b = m_flags & 1;
         m_flags &= ~1;
-        Func_55e750();
+        ProcessCollisionSectors();
         m_flags = (m_flags & ~1) | b;
     }
     m_flags = (m_flags & ~0x10) | 0x20;
@@ -553,21 +553,21 @@ void CAutomobile::Func_6d17f0() {
     // sic: the same wheel four times
     if (!(AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f && AF(float, 0x7d4) < 1.0f))
         return;
-    float k = field_8c * 0.15000000596046448;
+    float k = m_mass * 0.15000000596046448;
     float z = 0.0 * k;
     CVector up;
     up.x = z;
     up.y = z;
     up.z = k;
-    Func_5539e0(up);
+    ApplyMoveForce(up);
     CMatrix* m = m_matrix;
     CVector point = m->up;
-    float t = field_90 * 0.009999999776482582;
+    float t = m_turnMass * 0.009999999776482582;
     CVector f;
     f.x = m->at.x * t;
     f.y = m->at.y * t;
     f.z = m->at.z * t;
-    Func_553a40(f, point);
+    ApplyTurnForce(f, point);
 }
 
 // 0x6d1be0
@@ -802,12 +802,12 @@ void CAutomobile::Func_6d2890(int* flags) {
             k = k * 0.6000000238418579;
         if (0.2 < g_d0d058)
             k = (1.2000000476837158 - g_d0d058) * k;
-        k = field_8c * -k * gTimeStep;
+        k = m_mass * -k * gTimeStep;
         CVector f;
         f.x = h.x * k;
         f.y = h.y * k;
         f.z = h.z * k;
-        Func_5539e0(f);
+        ApplyMoveForce(f);
         *flags |= 8;
         return;
     }
@@ -823,12 +823,12 @@ void CAutomobile::Func_6d2890(int* flags) {
     h.x = m_moveSpeed[0] - mt->at.x * d;
     h.y = m_moveSpeed[1] - mt->at.y * d;
     h.z = m_moveSpeed[2] - mt->at.z * d;
-    float k = field_8c * -g_94b9ec * gTimeStep;
+    float k = m_mass * -g_94b9ec * gTimeStep;
     CVector f;
     f.x = h.x * k;
     f.y = h.y * k;
     f.z = h.z * k;
-    Func_5539e0(f);
+    ApplyMoveForce(f);
 }
 
 // one axle (front: wheels 0 and 2, rear: 1 and 3): drive, brake and steering forces through 0x710d00 per wheel on the
@@ -852,11 +852,11 @@ void CAutomobile::Func_6d2c90(int w1, int w2, float steer, CVector* speeds, CVec
         } else if (driven && AF(unsigned short, 0x86a)) {
             brake = 0.0f;
             traction = 0.0f;
-            double f = -0.002f * field_90;
-            float q = (float)(3000.0 / field_90);
+            double f = -0.002f * m_turnMass;
+            float q = (float)(3000.0 / m_turnMass);
             float s = (float)((1.0f <= q ? 1.0f : q) * f);
             CVector force = (AF(float, 0x494) * s) * m_matrix->right;
-            Func_553a40(points[w1], force); // sic: argument order as the original
+            ApplyTurnForce(points[w1], force); // sic: argument order as the original
         } else if (!(AF(unsigned, 0x38c) & 0x80000) && gHandling_caca24[*(unsigned char*)AF(char*, 0x384)][0x74] != 'F') {
             traction = traction * AF(float, 0x8a4);
         }
@@ -993,9 +993,9 @@ float CAutomobile::Vfunc63(int a0) {
 // in the air: no wheel touching and moving (flag 0x2000: always; 0x100: never)
 // 0x6d4060
 bool CAutomobile::Func_6d4060() {
-    if (field_40 & 0x2000)
+    if (m_physicalFlags & 0x2000)
         return true;
-    if (field_40 & 0x100)
+    if (m_physicalFlags & 0x100)
         return false;
     if (AF(float, 0x7d4) < 1.0f || AF(float, 0x7d8) < 1.0f || AF(float, 0x7dc) < 1.0f || AF(float, 0x7e0) < 1.0f)
         return false;
@@ -1229,7 +1229,7 @@ void CAutomobile::Vfunc27(int a0, int a1, int a2, int a3, int a4) {
 // a hit at pos: sparks (unless weapon 0 / 0xe), smoke puffs, and debris in the car's first colour when fast
 // 0x6d4cc0
 void CAutomobile::Func_6d4cc0(CVector* pos, float imp, int weapon) {
-    if (!Func_544140())
+    if (!IsOnScreen())
         return;
     int n = (int)imp;
     if (weapon != 0 && weapon != 0xe) {
@@ -1414,14 +1414,14 @@ void CAutomobile::Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5) {
         scale = 1.0f;
         pos = &AF(CVector, 0xec);
         normal = &AF(CVector, 0xe0);
-        minImpulse = field_8c / 1500.0 * 25.0;
+        minImpulse = m_mass / 1500.0 * 25.0;
         if (m_matrix->at.z < 0.0f && FindPlayerVehicle_560da0(-1, 0) != this) {
             if (AF(unsigned char, 0x868) & 8)
                 return;
             unsigned char st = m_typeStatus >> 3;
             if (st == 8)
                 return;
-            if (field_40 & 0x100)
+            if (m_physicalFlags & 0x100)
                 return;
             if (st != 5) {
                 float h = AF(float, 0x4c0) - gTimeStep * 4.0;
@@ -1432,14 +1432,14 @@ void CAutomobile::Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5) {
         }
         if (imp == 0.0f)
             return;
-        if (field_40 & 0x100000)
+        if (m_physicalFlags & 0x100000)
             return;
         if (AF(int, 0x594) == 2 &&
             ApplyBikeImpact(this, AF(float, 0xd8), AF(unsigned short, 0xf8), AF(CEntity*, 0xdc), pos, normal))
             return;
         float d = DotProduct(*normal, m_matrix->up);
         float lim = g_94a4f4;
-        if ((m_typeStatus & 0xf8) == 0x18 && AF(char, 0x4a4) != 2 && d < -lim && g_94a4f0 < imp / field_8c) {
+        if ((m_typeStatus & 0xf8) == 0x18 && AF(char, 0x4a4) != 2 && d < -lim && g_94a4f0 < imp / m_mass) {
             AF(char, 0x3bb) = 0x13;
             AF(unsigned, 0x3bc) = gTimeInMs_6df + 4000;
         }
@@ -1464,7 +1464,7 @@ void CAutomobile::Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5) {
             v.z = bm->up.z * k;
             float dd = DotProduct(v, *normal);
             if (dd < 0.0f) {
-                float n = dd * ((CPhysical*)by)->field_8c + imp;
+                float n = dd * ((CPhysical*)by)->m_mass + imp;
                 imp = 0.0f <= n ? n : 0.0f;
             }
         }
@@ -1481,7 +1481,7 @@ void CAutomobile::Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5) {
     }
 notBuilding:
     if (m_typeStatus & 0xf8) {
-        if ((field_40 & 0x400000) && by && by != FindPlayerPed(-1) && by != FindPlayerVehicle_560da0(-1, 0))
+        if ((m_physicalFlags & 0x400000) && by && by != FindPlayerPed(-1) && by != FindPlayerVehicle_560da0(-1, 0))
             return;
     }
     if (!(m_typeStatus & 0xf8)) {
@@ -1500,7 +1500,7 @@ notBuilding:
                 ((CPlayerPed*)FindPlayerPed(-1))->RaiseWantedLevel(1);
         }
         if (!(m_typeStatus & 0xf8) && imp > 50.0) {
-            float f = imp * 0.4 * 2000.0 / field_8c + 100.0;
+            float f = imp * 0.4 * 2000.0 / m_mass + 100.0;
             if (250.0 < f)
                 f = 250.0;
             unsigned char freq = (unsigned char)(int)f;
@@ -1541,13 +1541,13 @@ notBuilding:
                 rel.z = pos->z - p->z;
                 float q = DotProduct(rel, m->right);
                 q = q / *(float*)(GetColModel() + 0xc);
-                if (q > 0.7f || (q > 0.5f && dn < -0.5f && field_8c * g_94a410 < imp))
+                if (q > 0.7f || (q > 0.5f && dn < -0.5f && m_mass * g_94a410 < imp))
                     flags = 8;
-                else if (q < -0.7f || (q < -0.5f && dn > 0.5f && imp > field_8c * g_94a410))
+                else if (q < -0.7f || (q < -0.5f && dn > 0.5f && imp > m_mass * g_94a410))
                     flags = 4;
-                if (dm->Func_6f5470(5) >= 1 && (field_8c * g_94a408 < imp || (weapon < 0x2f && !(rand() & 3))))
+                if (dm->Func_6f5470(5) >= 1 && (m_mass * g_94a408 < imp || (weapon < 0x2f && !(rand() & 3))))
                     flags |= 1;
-                if (dm->Func_6f5470(5) >= 2 && field_8c * g_94a40c < imp)
+                if (dm->Func_6f5470(5) >= 2 && m_mass * g_94a40c < imp)
                     flags |= 2;
                 if (flags & 1)
                     dm->Func_6f57d0(this, 5, (float)(imp * 4.0), *(float*)(AF(char*, 0x384) + 0xc8));
@@ -1570,9 +1570,9 @@ notBuilding:
                 float q = DotProduct(rel, m->right);
                 q = q / *(float*)(GetColModel() + 0xc);
                 bool c = AF(unsigned char, 0x429) & 1;
-                if (c && q > 0.1 && field_8c * g_94a410 < imp)
+                if (c && q > 0.1 && m_mass * g_94a410 < imp)
                     flags = 0x40;
-                else if (c && q < -0.1 && imp > field_8c * g_94a410)
+                else if (c && q < -0.1 && imp > m_mass * g_94a410)
                     flags = 0x20;
                 if (dm->Func_6f5470(6) < 2)
                     flags |= 0x10;
@@ -1733,15 +1733,15 @@ void CAutomobile::Vfunc68() {
 void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
     if (AF(int, 0x594) == 4 && m_moveSpeed[2] < -1.0f)
         Vfunc41((int)this, 0);
-    field_40 |= 0x8000000;
+    m_physicalFlags |= 0x8000000;
     float k = gTimeStep;
     if (k < 0.009999999776482582)
         k = 0.01f;
-    double a = field_8c * 0.00800000037997961;
+    double a = m_mass * 0.00800000037997961;
     float r = force->z / (k * a);
-    if (*(float*)&field_a0 < a)
-        r = a * 1.0499999523162842 / *(float*)&field_a0 * r;
-    if (field_40 & 1)
+    if (*(float*)&m_buoyancyConstant < a)
+        r = a * 1.0499999523162842 / *(float*)&m_buoyancyConstant * r;
+    if (m_physicalFlags & 1)
         r = r * 1.5;
     float d = 1.0 - r * 0.05000000074505806;
     if (d < 0.5)
@@ -1751,9 +1751,9 @@ void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
         m_moveSpeed[0] *= d;
         m_moveSpeed[1] *= d;
         m_moveSpeed[2] *= d;
-        field_50[0] *= d;
-        field_50[1] *= d;
-        field_50[2] *= d;
+        m_turnSpeed[0] *= d;
+        m_turnSpeed[1] *= d;
+        m_turnSpeed[2] *= d;
     }
     bool skip = false; // bl
     if ((*(unsigned*)(AF(char*, 0x384) + 0xcc) & 0x2000000) && 0.15f < AF(float, 0x84c)) {
@@ -1770,53 +1770,53 @@ void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
             v.x = force->x * -2.0;
             v.y = force->y * -2.0;
             v.z = force->z * -2.0;
-            Func_5539e0(*DivideVector(&out, &v, q));
-            field_50[0] *= d;
-            field_50[1] *= d;
-            field_50[2] *= d;
+            ApplyMoveForce(*DivideVector(&out, &v, q));
+            m_turnSpeed[0] *= d;
+            m_turnSpeed[1] *= d;
+            m_turnSpeed[2] *= d;
             if (!(r > 0.8999999761581421))
                 return;
             skip = true;
             AF(float, 0x84c) = 0.0f;
         }
     }
-    field_40 |= 0x8000000;
-    Func_5539e0(*force);
-    Func_553a40(*force, *point);
+    m_physicalFlags |= 0x8000000;
+    ApplyMoveForce(*force);
+    ApplyTurnForce(*force, *point);
     short m = m_modelIndex;
     if ((m == 0x1bf || m == 0x1a1) && r < 3.0f && (-0.5f < m_matrix->at.z || r < 0.6f)) {
-        field_40 &= ~0x100;
+        m_physicalFlags &= ~0x100;
         AF(unsigned char, 0x42b) &= 0xbf;
         return;
     }
     if ((gCheat_9e0c7a || m == 0x21b) && !(m_typeStatus & 0xf8) && 0.3f < m_matrix->at.z && !(AF(unsigned char, 0x42b) & 0x40)) {
-        field_40 &= ~0x100;
+        m_physicalFlags &= ~0x100;
         AF(unsigned char, 0x42b) &= 0xbf;
         return;
     }
     if (!skip && r < 1.0f) {
         if (r <= 0.6f || (AF(float, 0x7d4) != 1.0f && AF(float, 0x7d8) != 1.0f && AF(float, 0x7dc) != 1.0f && AF(float, 0x7e0) != 1.0f)) {
-            field_40 &= ~0x100;
+            m_physicalFlags &= ~0x100;
             AF(unsigned char, 0x42b) &= 0xbf;
             return;
         }
     }
     // in water
-    field_40 |= 0x100;
+    m_physicalFlags |= 0x100;
     AF(unsigned char, 0x42b) |= 0x40;
     if (m_moveSpeed[2] < -0.1)
         m_moveSpeed[2] = -0.1f;
-    double a2 = field_8c * 0.00800000037997961;
-    if (a2 * 100.0 / 125.0 < *(float*)&field_a0)
-        *(float*)&field_a0 = *(float*)&field_a0 - field_8c * 0.0010000000474974513 * a2;
-    if (*(float*)&field_a0 < a2)
+    double a2 = m_mass * 0.00800000037997961;
+    if (a2 * 100.0 / 125.0 < *(float*)&m_buoyancyConstant)
+        *(float*)&m_buoyancyConstant = *(float*)&m_buoyancyConstant - m_mass * 0.0010000000474974513 * a2;
+    if (*(float*)&m_buoyancyConstant < a2)
         AF(unsigned char, 0x428) &= 0xef;
     // the occupants: drowning damage (peds), or a hit when a bike-type vehicle lands in water
     for (int i = -1; i < (int)AF(unsigned char, 0x488); i++) {
         CPed* p = i < 0 ? AF(CPed*, 0x460) : AF(CPed*, 0x464 + 4 * i);
         if (!p)
             continue;
-        ((CPhysical*)p)->field_40 |= 0x8000000;
+        ((CPhysical*)p)->m_physicalFlags |= 0x8000000;
         if (!p->IsPlayer() && (AF(unsigned char, 0x868) & 4))
             continue;
         if (AF(int, 0x594) == 2 && AF(float, 0x7d4) == 1.0f && AF(float, 0x7d8) == 1.0f && AF(float, 0x7dc) == 1.0f &&
@@ -1827,7 +1827,7 @@ void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
             dir.z = -m_moveSpeed[2];
             dir.Normalise();
             CEvInWater_6d6 ev;
-            ev.Ctor_4b7600(this, (CVector*)m_moveSpeed, &dir, ((CVector*)m_moveSpeed)->Magnitude() * field_8c, 0.0f, 0x35, 0, 0, 0, 0, 0);
+            ev.Ctor_4b7600(this, (CVector*)m_moveSpeed, &dir, ((CVector*)m_moveSpeed)->Magnitude() * m_mass, 0.0f, 0x35, 0, 0, 0, 0, 0);
             char* intel = *(char**)((char*)p + 0x47c);
             ((CEventGroup*)(intel + 0x68))->Add((CEvent *)(&ev), 0);
             if (p->IsPlayer())
@@ -1862,13 +1862,13 @@ void CAutomobile::Func_6d6d70() {
     Func_578e00();
     rand();
     CVector point, force;
-    if (gBuoyancy.Func_6f8240(this, *(float*)&field_a0, &point, &force)) {
+    if (gBuoyancy.Func_6f8240(this, *(float*)&m_buoyancyConstant, &point, &force)) {
         Func_6d6d70_water(&point, &force);
         return;
     }
     AF(unsigned char, 0x42b) &= 0xbf;
-    field_40 &= 0xf7fffeff;
-    *(float*)&field_a0 = *(float*)(AF(char*, 0x384) + 0x24);
+    m_physicalFlags &= 0xf7fffeff;
+    *(float*)&m_buoyancyConstant = *(float*)(AF(char*, 0x384) + 0x24);
     for (int i = 0; i < 4; i++) {
         if (AF(float, 0x7d4 + 4 * i) < 1.0f && gSurfaceInfos.Func_576eb0(AF(unsigned char, 0x747 + 0x2c * i))) {
             CMatrix* m = m_matrix;
@@ -1885,7 +1885,7 @@ void CAutomobile::Func_6d6d70() {
             rel.x = p.x - pos->x;
             rel.y = p.y - pos->y;
             rel.z = p.z - pos->z;
-            Func_553ca0(&tmp, rel); // sic: unused
+            GetSpeedAtPoint(&tmp, rel); // sic: unused
         }
     }
 }
@@ -1901,7 +1901,7 @@ struct CVehOther_6d7 {
     bool Func_70bf10();               // 0x70bf10
     void Func_70c870(int a0, int a1); // 0x70c870
 };
-struct CPhysForce_6d7 { void Func_553a40(CVector f, CVector p); }; // 0x553a40
+struct CPhysForce_6d7 { void ApplyTurnForce(CVector f, CVector p); }; // 0x553a40
 extern float g_94a4f8;                // 0x94a4f8
 
 // a door (node a0, door a1): shut ones knocked open by a hard hit, open ones swung (the bonnet catches the
@@ -1994,7 +1994,7 @@ void CAutomobile::Func_6d7f30(int node, int door) {
                     t.x = (float)(m3->at.x * 10.0);
                     t.y = (float)(m3->at.y * 10.0);
                     t.z = (float)(m3->at.z * 10.0);
-                    ((CPhysForce_6d7*)obj)->Func_553a40(t, m3->up);
+                    ((CPhysForce_6d7*)obj)->ApplyTurnForce(t, m3->up);
                 }
             }
         }
@@ -2225,7 +2225,7 @@ struct CVehPre_6d8 {                  // CVehicle members called by PreRender
     void Func_70cc20();               // 0x70cc20
     void Func_71be90(CMatrix* m, unsigned a1); // 0x71be90
     void Func_715b80(void* frame, int axis, float angle, bool a3); // 0x715b80 a component's rotation
-    CVector Func_553ca0(CVector offset); // 0x553ca0 the speed at a point (offset from the centre)
+    CVector GetSpeedAtPoint(CVector offset); // 0x553ca0 the speed at a point (offset from the centre)
 };
 struct CPanel_6d8 { void Func_6f64d0(CAutomobile* v, void* frame, CVector speed, CVector turn, float a, float b); }; // 0x6f64d0
 bool WheelEffectsInterior();               // 0x7608d0
@@ -2465,7 +2465,7 @@ void CAutomobile::PreRender() {
             if (gTimeInMs_6df & 0x100) {
                 CMatrixLink* m = m_matrix;
                 CVector cf;
-                CVector* f = ((CCamera*)&gCamera)->Func_41dbf0(&cf);
+                CVector* f = ((CCamera*)&gCamera)->GetForward(&cf);
                 float d = m->up.x * f->x + m->up.y * f->y + m->up.z * f->z;
                 if (d < 0.0f) {
                     float far = (float)(g_bfc538 * 150.0);
@@ -2529,7 +2529,7 @@ void CAutomobile::PreRender() {
             d.x = cp->x - c0->x;
             d.y = cp->y - c0->y;
             d.z = cp->z - c0->z;
-            wheelSpeed[i] = veh->Func_553ca0(d);
+            wheelSpeed[i] = veh->GetSpeedAtPoint(d);
             CVector* dir;
             float r;
             if (i == 0 || i == 2) {
@@ -2781,7 +2781,7 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
         for (int k = 0; k < 8; k++)
             oldDoors[k] = doors[k];
     }
-    if ((field_40 & 0x9000) || (other->m_typeStatus & 7) == 3 ||
+    if ((m_physicalFlags & 0x9000) || (other->m_typeStatus & 7) == 3 ||
         ((unsigned short)m == 0xfffe && (other->m_typeStatus & 7) == 2))
         data[6] = 0; // no suspension lines against this one
     int savedThis = -1, savedOther = -1;
@@ -2857,12 +2857,12 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
     }
     if (n <= 0 && wheelHits <= 0)
         return n;
-    Func_5543a0(other);
+    AddCollidedEntity(other);
     if ((other->m_typeStatus & 7) != 1)
-        ((CPhysical*)other)->Func_5543a0(this);
+        ((CPhysical*)other)->AddCollidedEntity(this);
     if (n > 0) {
         unsigned char t = other->m_typeStatus & 7;
-        if (t == 1 || (t == 4 && (*(unsigned char*)&((CPhysical*)other)->field_40 & 4)))
+        if (t == 1 || (t == 4 && (*(unsigned char*)&((CPhysical*)other)->m_physicalFlags & 4)))
             m_flags |= 0x1000;
     }
     if (wheelHits > 0 && (other->m_typeStatus & 7) == 1 && 0.0f < *(float*)(AF(char*, 0x384) + 0xb4)) {
@@ -3082,16 +3082,16 @@ void CAutomobile::Vfunc70() {
                 force = (fabsf(AF(float, 0x994)) * 0.25 + 1.0) * force;
             }
             if (!gCheat_9e0c7a && m_modelIndex != 0x21b)
-                ph->Func_554c70(force, &dirs[i], &pts[i], r[i], bias, &AF(CVector, 0x734 + 0x2c * i), &spring[i]);
+                ph->ApplySpringCollision(force, &dirs[i], &pts[i], r[i], bias, &AF(CVector, 0x734 + 0x2c * i), &spring[i]);
             else
-                ph->Func_554ba0(force, &dirs[i], &pts[i], r[i], bias, &spring[i]);
+                ph->ApplySpringForce(force, &dirs[i], &pts[i], r[i], bias, &spring[i]);
         }
         for (int i = 0; i < 4; i++) {
             CVector tmp;
-            speeds[i] = *Func_553ca0(&tmp, pts[i]);
+            speeds[i] = *GetSpeedAtPoint(&tmp, pts[i]);
             CPhysical* other = AF(CPhysical*, 0x8e8 + 4 * i);
             if (other) {
-                CVector* s = other->Func_553ca0(&tmp, AF(CVector, 0x8f8 + 12 * i));
+                CVector* s = other->GetSpeedAtPoint(&tmp, AF(CVector, 0x8f8 + 12 * i));
                 speeds[i].x = speeds[i].x - s->x;
                 speeds[i].y = speeds[i].y - s->y;
                 speeds[i].z = speeds[i].z - s->z;
@@ -3108,7 +3108,7 @@ void CAutomobile::Vfunc70() {
             if ((AF(unsigned, 0x38c) & 0x20000) && damp > 0.1 && fabsf(fwd) < 0.15f)
                 damp = 0.1f;
             if (r[i] < 0.9999899864196777 && !(AF(unsigned char, 0x868) & 0x80))
-                ph->Func_554da0(damp, spring[i], &dirs[i], &pts[i], &speeds[i]);
+                ph->ApplySpringDamping(damp, spring[i], &dirs[i], &pts[i], &speeds[i]);
         }
         passes--;
         if (m_modelIndex == 0x1b0 && passes > 0) {
@@ -3170,7 +3170,7 @@ void CAutomobile::Vfunc70() {
     if (!(d < 0.6f))
         return;
     double kk = k * side;
-    float t = kk * field_90;
+    float t = kk * m_turnMass;
     CVector force, point;
     force.x = t * mt->at.x;
     force.y = mt->at.y * t;
@@ -3179,18 +3179,18 @@ void CAutomobile::Vfunc70() {
     point.x = w * mt->right.x;
     point.y = mt->right.y * w;
     point.z = w * mt->right.z;
-    Func_553a40(force, point);
+    ApplyTurnForce(force, point);
     CVector z2, c2;
     z2.x = 0.0f;
     z2.y = 0.0f;
     z2.z = 1.0f;
     CVector* cr = CrossProduct_6de(&c2, &z2, &m_matrix->up);
-    float u = field_8c * kk;
+    float u = m_mass * kk;
     CVector push;
     push.x = u * cr->x;
     push.y = cr->y * u;
     push.z = u * cr->z;
-    Func_5539e0(push);
+    ApplyMoveForce(push);
 }
 
 // 0x6def80
@@ -3444,7 +3444,7 @@ void CAutomobile::ProcessControl() {
              ((m_typeStatus & 0xf8) == 0 && AF(float, 0x4c0) < 250.0 && AF(char, 0x981) == 2)) &&
             (m_typeStatus & 0xf8) != 0x28 &&
             ((0.0f < AF(float, 0xd8) && 0.0f < AF(float, 0xe8)) || !Func_6d4060()) &&
-            (0.0f <= m_moveSpeed[2] || (field_40 & 0x100)))
+            (0.0f <= m_moveSpeed[2] || (m_physicalFlags & 0x100)))
             extraHandbrake = 1;
     }
     if (gCheat_9e0cb3 && (m_typeStatus & 0xf8) == 0 && (m_modelIndex == 0x1a4 || m_modelIndex == 0x1b6))
@@ -3527,7 +3527,7 @@ void CAutomobile::ProcessControl() {
             CEntity* g = AF(CEntity*, 0xdc);
             if (!(0.0f < AF(float, 0xd8) && g && (g->m_typeStatus & 7) == 3)) {
                 still = true;
-                if (field_40 & 0x100) {
+                if (m_physicalFlags & 0x100) {
                     CVector* cam = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
                     CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
                     CVector d;
@@ -3633,13 +3633,13 @@ void CAutomobile::ProcessControl() {
     }
 
     if (stopped) {
-        Func_5542f0();
+        SkipPhysics();
         AF(unsigned char, 0x42b) &= 0xde;
         AF(float, 0x8a4) = 1.0f;
     } else {
         if (!(AF(unsigned char, 0x42b) & 1))
             Vfunc23(1);
-        bool wasCollided = (field_40 >> 8) & 1;
+        bool wasCollided = (m_physicalFlags >> 8) & 1;
         char flag1c = (m_flags >> 12) & 1;
         char onGround = 0;
         if (0.0f < AF(float, 0xd8) && AF(float, 0xe8) > 0.1)
@@ -3648,14 +3648,14 @@ void CAutomobile::ProcessControl() {
         if (m_modelIndex == 0x1cc) {
             void* fh = gHandlingMgr.Func_6f8920(*(short*)(gModelInfos[0x1cc] + 0x4a));
             ((CVehOther_6df*)this)->Func_715e30(fh, &AF(float, 0x94c), flag1c, onGround);
-            if (field_40 & 0x100)
-                field_40 |= 0x8000000;
+            if (m_physicalFlags & 0x100)
+                m_physicalFlags |= 0x8000000;
             else
-                field_40 &= ~0x8000000;
+                m_physicalFlags &= ~0x8000000;
         } else {
             Func_6d6d70();
         }
-        if (!wasCollided && (field_40 & 0x100)) {
+        if (!wasCollided && (m_physicalFlags & 0x100)) {
             CPed* driver = AF(CPed*, 0x460);
             if (driver && driver->IsPlayer()) {
                 ((CPlayerPed*)AF(CPed*, 0x460))->Func_6275f0();
@@ -3707,10 +3707,10 @@ void CAutomobile::ProcessControl() {
         }
         for (int i = 0; i < 4; i++) {
             CVector tmp;
-            speeds[i] = *Func_553ca0(&tmp, pts[i]);
+            speeds[i] = *GetSpeedAtPoint(&tmp, pts[i]);
             CPhysical* other = AF(CPhysical*, 0x8e8 + 4 * i);
             if (other) {
-                CVector* s = other->Func_553ca0(&tmp, AF(CVector, 0x8f8 + 12 * i));
+                CVector* s = other->GetSpeedAtPoint(&tmp, AF(CVector, 0x8f8 + 12 * i));
                 speeds[i].x = speeds[i].x - s->x;
                 speeds[i].y = speeds[i].y - s->y;
                 speeds[i].z = speeds[i].z - s->z;
@@ -3741,14 +3741,14 @@ void CAutomobile::ProcessControl() {
                 point.x = fwd[0] * -1.0;
                 point.y = fwd[1] * -1.0;
                 point.z = fwd[2] * -1.0;
-                float k = field_90;
+                float k = m_turnMass;
                 if (!(k < 2500.0f))
                     k = 2500.0f;
                 k = k * -0.008;
                 force.x = up[0] * k;
                 force.y = up[1] * k;
                 force.z = up[2] * k;
-                Func_553a40(force, point);
+                ApplyTurnForce(force, point);
             }
         }
         float brakeForce = *(float*)(AF(char*, 0x384) + 0x94) * AF(float, 0x4a0) * gTimeStep;
@@ -3909,14 +3909,14 @@ void CAutomobile::ProcessControl() {
         if (s > 0.01f) {
             s = sqrtf(s);
             if (!(maxCompress <= 0.0f)) {
-                float f = maxCompress * 200.0 * s * 2000.0 / field_8c + 100.0;
+                float f = maxCompress * 200.0 * s * 2000.0 / m_mass + 100.0;
                 if (250.0 < f)
                     f = 250.0;
                 unsigned char freq = (unsigned char)(int)f;
                 unsigned short time = (unsigned short)(int)(gTimeStep * 20000.0 / (int)freq);
                 GetPad(0)->Func_550480(time, freq, 0);
             } else {
-                float f = maxSkid * 200.0 * s * 2000.0 / field_8c + 40.0;
+                float f = maxSkid * 200.0 * s * 2000.0 / m_mass + 40.0;
                 if (150.0 < f)
                     f = 150.0;
                 unsigned char freq = (unsigned char)(int)f;
@@ -3966,15 +3966,15 @@ void CAutomobile::ProcessControl() {
                 v.x = d * n.x;
                 v.y = n.y * d;
                 v.z = d * n.z;
-                float k = field_90;
+                float k = m_turnMass;
                 force.x = v.x * k;
                 force.y = v.y * k;
                 force.z = k * v.z;
-                CVector* com = Func_5b3260_6df(&tmp, mt, (CVector*)&field_a4);
+                CVector* com = Func_5b3260_6df(&tmp, mt, (CVector*)&m_centreOfMass);
                 point.x = com->x + mt->pos.x;
                 point.y = com->y + mt->pos.y;
                 point.z = com->z + mt->pos.z;
-                Func_553a40(force, point);
+                ApplyTurnForce(force, point);
             }
         }
     }
@@ -4011,17 +4011,17 @@ void CAutomobile::ProcessControl() {
         }
     }
 
-    if ((field_40 & 4) && (field_40 & 8)) {
+    if ((m_physicalFlags & 4) && (m_physicalFlags & 8)) {
         m_moveSpeed[0] = m_moveSpeed[1] = m_moveSpeed[2] = 0.0f;
         for (int i = 0; i < 9; i++) // +0x50..+0x70
-            field_50[i] = 0.0f;
+            m_turnSpeed[i] = 0.0f;
     } else if (!stopped && (AF(float, 0x49c) == 0.0f || (m_typeStatus & 0xf8) == 0x28) &&
                fabsf(m_moveSpeed[0]) < 0.005f && fabsf(m_moveSpeed[1]) < 0.005f && fabsf(m_moveSpeed[2]) < 0.005f &&
                !(0.0f < AF(float, 0xd8) && AF(CEntity*, 0xdc) == FindPlayerPed(-1)) &&
                !(AF(int, 0x594) == 4 && AF(float, 0x994) != 0.0f) &&
                !(AF(int, 0x594) == 3 && AF(float, 0x998) != 0.0f) &&
                ((float)AF(unsigned short, 0x86c) == 0.0f || AF(unsigned short, 0x86c) == AF(unsigned short, 0x86e)) &&
-               !(field_40 & 0x100) &&
+               !(m_physicalFlags & 0x100) &&
                (!AF(CPhysical*, 0x4c4) || (AF(CPhysical*, 0x4c4)->m_moveSpeed[0] == 0.0f &&
                                           AF(CPhysical*, 0x4c4)->m_moveSpeed[1] == 0.0f &&
                                           AF(CPhysical*, 0x4c4)->m_moveSpeed[2] == 0.0f)) &&
@@ -4190,7 +4190,7 @@ flagsDone:
                         field_a8 = (*(float*)(l + 0x24) + *(float*)(l + 4)) * 0.5;
                     } else {
                         hd = AF(char*, 0x384);
-                        *(int*)&field_a4 = *(int*)(hd + 0x14);
+                        *(int*)&m_centreOfMass = *(int*)(hd + 0x14);
                         *(int*)&field_a8 = *(int*)(hd + 0x18);
                         *(int*)&field_ac = *(int*)(hd + 0x1c);
                         f &= ~8;
@@ -4203,7 +4203,7 @@ flagsDone:
                 }
             } else {
                 hd = AF(char*, 0x384);
-                *(int*)&field_a4 = *(int*)(hd + 0x14);
+                *(int*)&m_centreOfMass = *(int*)(hd + 0x14);
                 *(int*)&field_a8 = *(int*)(hd + 0x18);
                 *(int*)&field_ac = *(int*)(hd + 0x1c);
             }
@@ -4246,7 +4246,7 @@ flagsDone:
         if (m_modelIndex == 0x1b9 && !g_cb92d1) {
             CVector tmp;
             FindPlayerCoors_560ce0(&tmp, -1); // sic: unused
-            if (Func_6e2c30() || (field_40 & 0x100)) {
+            if (Func_6e2c30() || (m_physicalFlags & 0x100)) {
                 Func_45f3e0(1);
                 Vfunc41((int)FindPlayerPed(-1), 0);
             }
@@ -4311,10 +4311,10 @@ flagsDone:
                 k = 0.0025f;
             else
                 k = GetStatModifier(0xe) * 0.000699999975040555;
-            float q = 3000.0 / field_90;
+            float q = 3000.0 / m_turnMass;
             if (!(q <= 1.0))
                 q = 1.0f;
-            float c = field_90 * q * k;
+            float c = m_turnMass * q * k;
             float sx = pad->Func_550550() * 0.0078125;
             float sy = pad->Func_550590() * 0.0078125;
             if (g_bfc063 && fabsf(sx) < 0.05 && fabsf(sy) < 0.05) {
@@ -4328,32 +4328,32 @@ flagsDone:
                 sy = v > 1.5 ? 1.5f : v;
             }
             CMatrix* mt = m_matrix;
-            CVector* turn = (CVector*)&field_50[0];
+            CVector* turn = (CVector*)&m_turnSpeed[0];
             if (pad->Func_550a50()) {
                 float d = DotProduct(*turn, mt->at);
                 if ((d < 0.02f && sx < 0.0f) || (-0.02f < d && 0.0f < sx)) {
                     CVector point, force;
-                    point.x = mt->up.x + field_a4;
+                    point.x = mt->up.x + m_centreOfMass;
                     point.y = field_a8 + mt->up.y;
                     point.z = field_ac + mt->up.z;
                     float t = sx * gTimeStep * c;
                     force.x = mt->right.x * t;
                     force.y = mt->right.y * t;
                     force.z = mt->right.z * t;
-                    Func_553a40(force, point);
+                    ApplyTurnForce(force, point);
                 }
             } else if (!pad->Func_550e10()) {
                 float d = DotProduct(*turn, mt->up);
                 if ((d < 0.02f && sx < 0.0f) || (-0.02f < d && 0.0f < sx)) {
                     CVector point, force;
-                    point.x = mt->at.x + field_a4;
+                    point.x = mt->at.x + m_centreOfMass;
                     point.y = field_a8 + mt->at.y;
                     point.z = field_ac + mt->at.z;
                     float t = sx * gTimeStep * c;
                     force.x = mt->right.x * t;
                     force.y = mt->right.y * t;
                     force.z = mt->right.z * t;
-                    Func_553a40(force, point);
+                    ApplyTurnForce(force, point);
                 }
             }
             if (!pad->Func_550e10()) {
@@ -4361,14 +4361,14 @@ flagsDone:
                 float d = DotProduct(*turn, mt->right);
                 if ((d < 0.02f && sy < 0.0f) || (-0.02f < d && 0.0f < sy)) {
                     CVector point, force;
-                    point.x = mt->up.x + field_a4;
+                    point.x = mt->up.x + m_centreOfMass;
                     point.y = field_a8 + mt->up.y;
                     point.z = field_ac + mt->up.z;
                     float t = sy * gTimeStep * c;
                     force.x = t * mt->at.x;
                     force.y = mt->at.y * t;
                     force.z = t * mt->at.z;
-                    Func_553a40(force, point);
+                    ApplyTurnForce(force, point);
                 }
             }
         }
@@ -4415,14 +4415,14 @@ flagsDone:
             AF(unsigned char, 0x868) |= 0x40;
             float k;
             if (0.0f < g_d0d058)
-                k = (1.0f - g_d0d058) * -0.004999999888241291 * field_8c * gTimeStep;
+                k = (1.0f - g_d0d058) * -0.004999999888241291 * m_mass * gTimeStep;
             else
-                k = field_8c * -0.004999999888241291 * gTimeStep;
+                k = m_mass * -0.004999999888241291 * gTimeStep;
             CVector f;
             f.x = m_moveSpeed[0] * k;
             f.y = m_moveSpeed[1] * k;
             f.z = m_moveSpeed[2] * k;
-            Func_5539e0(f);
+            ApplyMoveForce(f);
         }
         return false;
     }

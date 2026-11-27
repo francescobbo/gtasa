@@ -101,7 +101,7 @@ void CCutsceneObject::ProcessControl() {
     m_moveSpeed[0] *= f;
     m_moveSpeed[1] *= f;
     m_moveSpeed[2] *= f;
-    if (!(field_40 & 0x2000) && !(field_40 & 0x20)) {
+    if (!(m_physicalFlags & 0x2000) && !(m_physicalFlags & 0x20)) {
         m_moved.x += gTimeStep * m_moveSpeed[0];
         m_moved.y += m_moveSpeed[1] * gTimeStep;
         m_moved.z += gTimeStep * m_moveSpeed[2];
@@ -149,7 +149,7 @@ void CCutsceneObject::PreRender() {
     if (*(char*)m_rwObject == 2)
         UpdateRpHAnim();
     gRealTimeShadows.Func_7462e0(this);
-    if (field_134 == 0) {
+    if (m_shadow == 0) {
         int i = gTimeCycleIndex;
         Func_747290(this, gTc_c0d0a8[i], gTc_c0d068[i], gTc[i], gTc_c0d168[i], gTc_c0d128[i], gTc_c0d0e8[i]);
     }

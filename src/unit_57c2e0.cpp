@@ -278,7 +278,7 @@ void Func_57da00() {
         if (!e || !*(int*)((char*)e + 0xfc))
             continue;
         *(int*)((char*)e + 0x128) = *(int*)((char*)e + 0xfc);
-        ((CPhysical*)e)->Func_557f10();
+        ((CPhysical*)e)->UpdateAttachedPosition();
         UpdateRW_57d(e);
     }
     pool = gObjectPool;
@@ -293,7 +293,7 @@ void Func_57da00() {
         unsigned char t = e->m_typeStatus & 7;
         if (t > 1 && t < 5)
             ((CPhysical*)e)->RemoveFromMovingList();
-        ((CPhysical*)e)->Func_557f10();
+        ((CPhysical*)e)->UpdateAttachedPosition();
         UpdateRW_57d(e);
         UpdateRW_57d(e); // sic: twice
         e->Add();
@@ -440,7 +440,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         char* p = pool->objects + i * 0x7c4;
         if (!p || p == (char*)e)
             continue;
-        ((CPhysical*)p)->Func_5551a0(e);
+        ((CPhysical*)p)->RemoveCollidedEntity(e);
         if (*(CEntity**)(p + 0x568) == e)
             *(CEntity**)(p + 0x568) = 0;
     }
@@ -452,7 +452,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         char* v = pool->objects + i * 0xa18;
         if (!v || v == (char*)e)
             continue;
-        ((CPhysical*)v)->Func_5551a0(e);
+        ((CPhysical*)v)->RemoveCollidedEntity(e);
         typedef void(__thiscall * Slot40)(char*, CEntity*);
         (*(Slot40*)(*(char**)v + 0xa0))(v, e);
     }
@@ -464,7 +464,7 @@ void RemoveReferencesToDeletedObject(CEntity* e) {
         char* o = pool->objects + i * 0x19c;
         if (!o || o == (char*)e)
             continue;
-        ((CPhysical*)o)->Func_5551a0(e);
+        ((CPhysical*)o)->RemoveCollidedEntity(e);
     }
 }
 
@@ -982,7 +982,7 @@ void Func_581770() {
         for (CEntity** p = g_c50f88_581; p < g_c50f88_581 + 50; p++) {
             CEntity* e = *p;
             if (e && *(int*)((char*)e + 0xb0)) {
-                ((CEntity*)e)->Func_545cf0();
+                ((CEntity*)e)->UpdateAnim();
                 e->ProcessControl();
                 e->ProcessCollision();
                 UpdateRW_57d(e);
@@ -994,7 +994,7 @@ void Func_581770() {
         CEntity* e = (CEntity*)n->item;
         n = n->next;
         if (!(e->m_flags & 0x800))
-            ((CEntity*)e)->Func_545cf0();
+            ((CEntity*)e)->UpdateAnim();
     }
     for (n = gMovingList_57c; n;) {
         CEntity* e = (CEntity*)n->item;
@@ -1012,7 +1012,7 @@ void Func_581770() {
     for (n = gObjectList_581; n;) {
         CObject* o = (CObject*)n->item;
         n = n->next;
-        o->Func_5b9b90();
+        o->ProcessSpecialObject();
     }
     g_bffc28.Func_54d1c0(1);
     if (g_abaa48 == 1) {
@@ -1080,7 +1080,7 @@ void Func_581770() {
                         sp[1] *= f;
                         sp[2] *= f;
                         ((CPhysical*)e)->ApplyMoveSpeed();
-                        ((CPhysical*)e)->Func_553dd0();
+                        ((CPhysical*)e)->ApplyTurnSpeed();
                     }
                 }
             }

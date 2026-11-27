@@ -39,7 +39,7 @@ void CHandObject::ProcessControl() {
     m_matrix->Func_5b1e10(&hand);
     hand.Func_5b1130();
     m_flags |= 0x20;
-    Func_553530();
+    UpdateSectorEntries();
 }
 
 // 0x5b5bb0

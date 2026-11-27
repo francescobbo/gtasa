@@ -105,7 +105,7 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc8(void* p) {
     case 0x2cf:
         return Vfunc9(ped);
     case 0xcb:
-        if (ped->field_fc)
+        if (ped->m_attachedTo)
             return CreateSubTask(0xcb, ped);
         return Vfunc9(ped);
     }
@@ -167,7 +167,7 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc10(void* p) {
                     veh = v;
             }
         }
-        if (!ped->field_fc) {
+        if (!ped->m_attachedTo) {
             if (veh && field_8->GetTaskType() != 0xcb && field_8->Vfunc6(ped, 1, 0)) {
                 CVector* pp = EntityPos_475(ped);
                 CVector* vp = EntityPos_475(veh);

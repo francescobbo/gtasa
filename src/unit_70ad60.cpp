@@ -167,7 +167,7 @@ void CVehicle_70b3::Func_70b320() {
         (*(void (__thiscall**)(void*, int, int))(*(char**)v + 0xa4))(v, *(int*)(v + 0x4e0), 0);
 }
 
-struct CPhysForce_70b { void Func_553a40(CVector f, CVector p); void Func_685fd0(CVector f, CVector p); }; // 0x553a40, 0x685fd0
+struct CPhysForce_70b { void ApplyTurnForce(CVector f, CVector p); void Func_685fd0(CVector f, CVector p); }; // 0x553a40, 0x685fd0
 struct CVehicle_70b4 { bool Func_70b3a0(char* ped); bool Func_70b4e0(char* ped, unsigned char seat); }; // 0x70b3a0
 // puts ped into passenger seat `seat` (if free) with a push on the vehicle (bikes: along their axes);
 // vehicles with flag 2 at +0x429 go through 0x70b3a0
@@ -187,7 +187,7 @@ bool CVehicle_70b4::Func_70b4e0(char* ped, unsigned char seat) {
         f.x = m[8] * k;
         f.y = m[9] * k;
         f.z = k * m[10];
-        ((CPhysForce_70b*)v)->Func_553a40(f, p);
+        ((CPhysForce_70b*)v)->ApplyTurnForce(f, p);
     } else {
         float* pm = *(float**)(ped + 0x14);
         CVector p;
@@ -237,7 +237,7 @@ extern unsigned char gPlayerIndex;        // 0xc100bc
 char* FindPlayerPed_70b(int n);             // 0x560ee0
 void RequestModel_70b(int id, int flags);   // 0x408b00
 void IncrementStat(int a, float b);       // 0x572cd0
-struct CPhysMove_70b { void Func_5539e0(CVector f); };                   // 0x5539e0
+struct CPhysMove_70b { void ApplyMoveForce(CVector f); };                   // 0x5539e0
 struct CVehicle_70b6 { void SetDriver_70b6c0(char* ped); };
 // the driver (+0x460, referenced); with flag 0x80 at +0x428 and the player entering: the vehicle's
 // one-time reward (health, money, armour, weapons by model); then the push of the ped getting in
@@ -284,7 +284,7 @@ void CVehicle_70b6::SetDriver_70b6c0(char* ped) {
         f.x = k * m[8];
         f.y = m[9] * k;
         f.z = k * m[10];
-        ((CPhysMove_70b*)v)->Func_5539e0(f);
+        ((CPhysMove_70b*)v)->ApplyMoveForce(f);
         return;
     }
     float* pm = *(float**)(ped + 0x14);
@@ -295,7 +295,7 @@ void CVehicle_70b6::SetDriver_70b6c0(char* ped) {
     CVector f;
     f.z = (float)(*(float*)(ped + 0x8c) * -0.019999999552965164);
     f.x = f.y = 0.0f;
-    ((CPhysForce_70b*)v)->Func_553a40(f, p);
+    ((CPhysForce_70b*)v)->ApplyTurnForce(f, p);
 }
 
 struct CPed_70b9 {
@@ -578,7 +578,7 @@ void CVehicle_70cb::Func_70cc20() {
         return;
     CFxSystem*& effect = *(CFxSystem**)(v + 0x578);
     float health = *(float*)(v + 0x4c0);
-    if (health >= 650.0f || health < 250.0 || (vehicle->field_40 & 0x100)) {
+    if (health >= 650.0f || health < 250.0 || (vehicle->m_physicalFlags & 0x100)) {
         if (effect) {
             effect->Func_4b1a10();
             effect = 0;
@@ -695,14 +695,14 @@ bool CVehicle::Vfunc58(int a0) {
     float speedSquared = move[1] * move[1] + move[0] * move[0];
     int subType = *(int*)(v + 0x594);
     if (subType != 4 && subType != 3 &&
-        !(type == 0 && m_matrix->at.z < 0.3f && (unsigned)field_3c > gTimeMs_70c - 1000))
+        !(type == 0 && m_matrix->at.z < 0.3f && (unsigned)m_lastCollisionTime > gTimeMs_70c - 1000))
         return !(speedSquared < (double)0.1f) && !(speedSquared > 0.5f);
     if (!(speedSquared < (double)0.1f))
         return true;
     if (Vfunc57(0))
         return false;
     for (int i = 0; i < 3; ++i)
-        field_50[i] = (float)(field_50[i] * (double)0.9f);
+        m_turnSpeed[i] = (float)(m_turnSpeed[i] * (double)0.9f);
     float speed3d = move[1] * move[1] + move[0] * move[0] + move[2] * move[2];
     float brake = (float)(gTimeStep * (double)0.008f);
     if (brake * brake < speed3d * (double)0.01f) {
@@ -1527,7 +1527,7 @@ void CVehicle::PreRender() {
     if (gModelInfos_70f[m_modelIndex][0xd])
         ((CVehicleLights_710*)this)->Func_731390();
     ((unsigned char*)vehicle)[0x584] &= 0xf0;
-    float light = (float)(Func_5556a0(false) * (double)0.4f);
+    float light = (float)(GetLighting(false) * (double)0.4f);
     ((CVehicleModelLighting_4d3*)gModelInfos_70f[m_modelIndex])->UpdatePreRenderLighting(light);
 }
 
@@ -1652,7 +1652,7 @@ void CVehicle::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5)
             *(char**)(e + 0x128) = v;
         } else if (*(unsigned short*)(e + 0x22) >= 0x176 && *(unsigned short*)(e + 0x22) <= 0x17d) {
             *p4 = 1;
-        } else if (e[0x13c] == 3 || (f & 0x40) || !((CEntity*)e)->Func_468240()) {
+        } else if (e[0x13c] == 3 || (f & 0x40) || !((CEntity*)e)->IsStaticOrWaitingForCollision()) {
             short m = *(short*)(v + 0x22);
             if (m == 0x196 || m == 0x1e6 || m == 0x212) {
                 if (mine || ((*(unsigned*)(e + 0x1c) >> 4) & 1))
@@ -2053,15 +2053,15 @@ void CVehicleBikeWheel_711::Func_711490(CVector* fwd, CVector* right, CVector* s
     CVector direction = force;
     direction.Normalise();
     float length = sqrtf(force.MagnitudeSqrInline());
-    float mass = vehicle->field_8c;
+    float mass = vehicle->m_mass;
     CVector cross;
     CrossProduct_5b3220(&cross, point, &direction);
     float crossSquared = cross.MagnitudeSqrInline();
     float moveScale = length * mass;
-    float turnScale = (float)(length * (1.0 / (crossSquared / vehicle->field_90 + 1.0 / vehicle->field_8c)));
+    float turnScale = (float)(length * (1.0 / (crossSquared / vehicle->m_turnMass + 1.0 / vehicle->m_mass)));
     CVector move = {direction.x * moveScale, direction.y * moveScale, direction.z * moveScale};
     CVector turn = {direction.x * turnScale, direction.y * turnScale, direction.z * turnScale};
-    vehicle->Func_5539e0(move);
+    vehicle->ApplyMoveForce(move);
 
     CMatrix* matrix = vehicle->m_matrix;
     float turnRight = turn.x * matrix->right.x + turn.y * matrix->right.y + turn.z * matrix->right.z;
@@ -2079,12 +2079,12 @@ void CVehicleBikeWheel_711::Func_711490(CVector* fwd, CVector* right, CVector* s
             scale * (turn.y - matrix->right.y * turnRight),
             scale * (turn.z - matrix->right.z * turnRight)
         };
-        vehicle->Func_553a40(turnImpulse, turnPoint);
+        vehicle->ApplyTurnForce(turnImpulse, turnPoint);
     }
     matrix = vehicle->m_matrix;
     CVector sidePoint = {matrix->up.x * pointUp, matrix->up.y * pointUp, matrix->up.z * pointUp};
     CVector sideImpulse = {matrix->right.x * turnRight, matrix->right.y * turnRight, matrix->right.z * turnRight};
-    vehicle->Func_553a40(sideImpulse, sidePoint);
+    vehicle->ApplyTurnForce(sideImpulse, sidePoint);
 }
 
 struct CVehicleModel_712 { bool Func_7124a0(); }; // placeholder view of CVehicle
@@ -2295,13 +2295,13 @@ void CVehicleExhaust_718::Func_718490() {
         Func_5b3320(&point[0], &exhaustMatrix, &primary);
         bool underwater[2] = {false, false};
         float water;
-        if ((vehicle->field_40 & 0x8000000) &&
+        if ((vehicle->m_physicalFlags & 0x8000000) &&
             GetWaterLevel(point[0].x, point[0].y, point[0].z, &water, true, 0) &&
             point[0].z <= water)
             underwater[0] = true;
         if (dual) {
             Func_5b3320(&point[1], &exhaustMatrix, &secondary);
-            if ((vehicle->field_40 & 0x8000000) &&
+            if ((vehicle->m_physicalFlags & 0x8000000) &&
                 GetWaterLevel(point[1].x, point[1].y, point[1].z, &water, true, 0) &&
                 point[1].z <= water)
                 underwater[1] = true;
@@ -2433,7 +2433,7 @@ int CVehicleWheelEffects_718::Update(int surface, int damage, float contact, flo
 
     const unsigned char* collision = (unsigned char*)point;
     bool wet = gSurfaceInfos.Func_576eb0(collision[0x23]) != 0;
-    if (!wet && (vehicle->field_40 & 0x8000000)) {
+    if (!wet && (vehicle->m_physicalFlags & 0x8000000)) {
         float waterZ;
         if (GetWaterLevel(position->x, position->y, position->z, &waterZ, true, 0) &&
             position->z < waterZ)

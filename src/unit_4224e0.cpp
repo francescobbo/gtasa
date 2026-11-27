@@ -270,7 +270,7 @@ struct CVehicleWheelDamage_423 { void Func_6f5490(int wheel, char status); }; //
 // 0x423650
 void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
     char* v = (char*)vehicle;
-    if (!(vehicle->field_40 & 0x4000) || v[0x4a4] != 2)
+    if (!(vehicle->m_physicalFlags & 0x4000) || v[0x4a4] != 2)
         return;
     int subtype = *(int*)(v + 0x594);
     if (subtype == 3 || subtype == 4 || subtype == 5)
@@ -891,7 +891,7 @@ void RemoveDistantCar(char* v) {
         float dist = (float)sqrt(dy * dy + dx * dx);
         float range;
         char* cam = gCams_bfc5c3[gActiveCam];
-        if (((CEntity*)v)->Func_544140() || cam[1] || cam[2] || cam[0] || !gCamera_4269.Func_5175b0()
+        if (((CEntity*)v)->IsOnScreen() || cam[1] || cam[2] || cam[0] || !gCamera_4269.Func_5175b0()
             || v[0x4a4] == 3 || *(short*)(v + 0x22) == 0x1a0 || *(short*)(v + 0x22) == 0x197 || (v[0x428] & 1)
             || (v[0x42b] & 2) || gTimeInMs_4269 < *(unsigned*)(v + 0x4d0) || (v[0x42c] & 0x40))
             range = g_bfc53c * 170.0f;
@@ -909,7 +909,7 @@ void RemoveDistantCar(char* v) {
                     v[0xb8] = 10;
                     return;
                 }
-                if (((CEntity*)v)->Func_544140()) {
+                if (((CEntity*)v)->IsOnScreen()) {
                     v[0x42a] |= 4;
                     return;
                 }
@@ -932,7 +932,7 @@ void RemoveDistantCar(char* v) {
     CVector c = *FindPlayerCoors_560f20(gCurrentPlayer_4269);
     if (*(int*)(v + 0x594) != 3 && *(int*)(v + 0x594) != 4 && v[0x3bb] != 0xc
         && (st == 2 || (st == 3 && (v[0x3b9] == 0 || v[0x3b9] == 4))) && gTimeInMs_4269 - *(unsigned*)(v + 0x3b0) > 5000
-        && *(int*)(v + 0x4d0) == 0 && gTimeInMs_4269 && !((CEntity*)v)->Func_544140()) {
+        && *(int*)(v + 0x4d0) == 0 && gTimeInMs_4269 && !((CEntity*)v)->IsOnScreen()) {
         CVector d;
         d.x = PosOf_4269(v)->x - c.x;
         d.y = PosOf_4269(v)->y - c.y;
@@ -947,7 +947,7 @@ void RemoveDistantCar(char* v) {
         }
     }
     if (((unsigned char)v[0x36] & 0xf8) == 0x28 && *(unsigned*)(v + 0x4d8) && *(unsigned*)(v + 0x4d8) + 60000 < gTimeInMs_4269
-        && *(unsigned*)(v + 0x4d0) < gTimeInMs_4269 && !((CEntity*)v)->Func_544140()) {
+        && *(unsigned*)(v + 0x4d0) < gTimeInMs_4269 && !((CEntity*)v)->IsOnScreen()) {
         CVector d;
         d.x = PosOf_4269(v)->x - c.x;
         d.y = PosOf_4269(v)->y - c.y;

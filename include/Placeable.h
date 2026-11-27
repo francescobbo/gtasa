@@ -32,7 +32,7 @@ struct CMatrixLink : CMatrix {
 };
 // used (may be taken back), keep (static) and free lists, each between a head and a tail link
 struct CMatrixLinkList {
-    void Init(int n);         // 0x55fcc0
+    void Init(int n);         // 0x55fcc0 (name from behaviour)
     CMatrixLink* AddToList(); // 0x55f850
     CMatrixLink usedHead, usedTail; // +0x0, +0x54
     CMatrixLink keepHead, keepTail; // +0xa8, +0xfc
@@ -108,20 +108,20 @@ public:
     virtual bool SetupLighting(); // 0x569ea0 (name from behaviour)
     virtual void RemoveLighting(int a0); // 0x5693b0 (name from behaviour)
     virtual void MarkForRemoval(); // 0x403eb0 (name from behaviour)
-    void Func_403ed0(short a0); // 0x403ed0
-    CVector* Func_543d50(CVector* out); // 0x543d50 (0x55de60: centre for the 0x544060 test)
-    bool Func_544060(CVector* centre, float radius); // 0x544060
+    void ReplaceModelIndex(short a0); // 0x403ed0 (name from behaviour)
+    CVector* GetBoundCentreNoReturn(CVector* out); // 0x543d50 (0x55de60: centre for the 0x544060 test) (name from behaviour)
+    bool IsPointInBoundSphere(CVector* centre, float radius); // 0x544060 (name from behaviour)
     bool Func_5426b0();            // 0x5426b0
-    int Func_468240();             // 0x468240 (tests m_flags 4 / 0x40000)
+    int IsStaticOrWaitingForCollision();             // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)
     bool HasPreRenderEffects();   // 0x5424d0
     void UpdateRwFrame();         // 0x542460 0x825120 on the rw object's frame (+4)
     void UpdateRW();              // 0x449e50 the rw frame's matrix from m_matrix (or the placement)
     void Func_5479d0(unsigned char a0); // 0x5479d0 sets flag bit 5
     void UpdateRpHAnim();         // 0x542480
-    void Func_542a40();           // 0x542a40
+    void MarkAsLodEntity();           // 0x542a40 (name from behaviour)
     void Process2dEffects();      // 0x5430a0
-    bool Func_544140();           // 0x544140
-    bool Func_546c10();           // 0x546c10
+    bool IsOnScreen();           // 0x544140 (name from behaviour)
+    bool IsVisibleOnScreen();           // 0x546c10 (name from behaviour)
     void CleanUpOldReference(void** ptr); // 0x568cf0 unregisters ptr (node back to the free list)
     void ResolveReferences();             // 0x568d30 clears every registered pointer, frees the nodes
     void PruneReferences();               // 0x568d80 drops references whose pointer no longer points here
@@ -131,25 +131,24 @@ public:
     bool IsInCurrentArea(); // 0x4071a0 area byte +0x2f is the current area or 13
     CVector* GetBoundCentre(CVector* out); // 0x543cd0 (name as in unit_468550.cpp)
     char* GetColModel(); // 0x545010 a vehicle's own (0xcb9338) or the model's (+0x14)
-    void Func_545cf0();                       // 0x545cf0 clump animation step
-    void Func_5434c0();                       // 0x5434c0 removes what 0x5430a0 set up for the 2d effects
+    void UpdateAnim();                       // 0x545cf0 clump animation step (name from behaviour)
+    void Remove2dEffects();                       // 0x5434c0 removes what 0x5430a0 set up for the 2d effects (name from behaviour)
     void AttachToRwObject(void* rw, bool updateMatrix); // 0x5437b0 as CreateRwObject's setup for a given rw object
     void DetachFromRwObject();                // 0x543890
-    void Func_543dc0();                       // 0x543dc0 (2d effects of type 7, after rendering)
-    void Func_544b50();                       // 0x544b50 tree sway in the wind (the rw frame's at vector)
-    CVector* Func_542c80(CVector* out, int id); // 0x542c80 world position of the model's 2d effect (type 8) id
+    void RenderRoadSigns();                       // 0x543dc0 (2d effects of type 7, after rendering) (name from behaviour)
+    void ApplyWindSway();                       // 0x544b50 tree sway in the wind (the rw frame's at vector) (name from behaviour)
+    CVector* Get2dEffectPosById(CVector* out, int id); // 0x542c80 world position of the model's 2d effect (type 8) id (name from behaviour)
     char* Get2dEffect(unsigned type, bool check); // 0x542d10 a random 2d effect of the type
     void GetOffset_542de0(CVector* out, CVector* v);     // 0x542de0 matrix (or simple transform) * v
     CVector* GetOffset_542e50(CVector* out, CVector* v); // 0x542e50 the same, returning out
     float GetDistanceFromCentreOfMassToBase(); // 0x546c30 deletes the rw object, drops an unused model (0x408cd0), sets the index
     void AllocateMatrix(); // 0x560570  (from unit_7587d0.cpp)
     float GetHeading();   // 0x444b40  (from unit_61bb76.cpp)
-    bool Func_73dda0(); // 0x73dda0  (from unit_568ca0.cpp)
+    bool IsOccluded(); // 0x73dda0  (from unit_568ca0.cpp) (name from behaviour)
     void SetPosn(float x, float y, float z);          // 0x421d10  (from unit_46ad39.cpp)
     void SetOrientation(float x, float y, float z);   // 0x43bee0  (from unit_46ad39.cpp)
     bool IsWithinArea(float x1, float y1, float x2, float y2);                     // 0x5601c0  (from unit_46ad39.cpp)
     bool IsWithinArea3D(float x1, float y1, float z1, float x2, float y2, float z2); // 0x560290  (from unit_46ad39.cpp)
-    CVector* Func_41dbf0(CVector* out); // 0x41dbf0  (from unit_6f3e47.cpp)
     void* m_rwObject; // +0x18 RpAtomic (type byte 1) or RpClump (2), from the model's CreateInstance
     union {
         unsigned m_flags;         // +0x1c
@@ -158,11 +157,11 @@ public:
     short m_randomSeed;           // +0x20 rand() in the ctor
     short m_modelIndex;           // +0x22 index into the model infos at 0xb12818
     CReference* m_references;     // +0x24
-    int field_28;                 // +0x28 from 0x409a30 in CreateRwObject, released through 0x409b50
+    int m_rwObjectListNode;                 // +0x28 from 0x409a30 in CreateRwObject, released through 0x409b50 (name from behaviour)
     int field_2c;                 // +0x2c
     CEntity* m_lod;               // +0x30
     unsigned char m_numLodChildren; // +0x34 (the lod's count drops in ~CEntity)
-    unsigned char field_35;       // +0x35
+    unsigned char m_numLodChildrenRendered;       // +0x35 (name from behaviour)
     union {
         unsigned char m_typeStatus; // +0x36
         struct {
@@ -214,41 +213,41 @@ public:
     void AddToMovingList();      // 0x5537f0 (node in field_b4)
     void RemoveFromMovingList(); // 0x553850
     // collision against the sector lists (unit_5596f8.cpp)
-    bool Func_559700(CEntity* other, void* colPoint, float* a, float* b); // 0x559700
-    bool Func_55c9d0(int x, int y);  // 0x55c9d0 one sector
-    bool Func_55de60(void* lists);   // 0x55de60 a sector's two entity lists
-    bool Func_55e750();              // 0x55e750 every sector under the bound rect
-    bool Func_55e910();              // 0x55e910 the entities on field_b0's list
-    void Func_5538b0(float a, CEntity* other, void* colPoint, float b); // 0x5538b0
-    bool Func_5568e0(CEntity* other, float f, void* colPoint); // 0x5568e0
-    void Func_553530();              // 0x553530 (end of 0x55e970 / 0x55ee80)
-    bool Func_5575f0(int x, int y);  // 0x5575f0 one sector (0x55e970's first pass)
-    void Func_558b70();              // 0x558b70 (moves by the speeds and the time step)
-    bool Func_5547c0(CEntity* other, void* colPoint, float* a); // 0x5547c0
-    bool Func_555cd0(CEntity* other, void* colPoint, float* a, CVector* moveOut, CVector* turnOut); // 0x555cd0
-    bool Func_5563b0(float f, void* colPoint); // 0x5563b0
+    bool ApplyCollision(CEntity* other, void* colPoint, float* a, float* b); // 0x559700 (name from behaviour)
+    bool ProcessCollisionSector(int x, int y);  // 0x55c9d0 one sector (name from behaviour)
+    bool ProcessCollisionRepeatSector(void* lists);   // 0x55de60 a sector's two entity lists (name from behaviour)
+    bool ProcessCollisionSectors();              // 0x55e750 every sector under the bound rect (name from behaviour)
+    bool ProcessCollisionEntrySectors();              // 0x55e910 the entities on field_b0's list (name from behaviour)
+    void RecordCollision(float a, CEntity* other, void* colPoint, float b); // 0x5538b0 (name from behaviour)
+    bool ApplyFrictionBetween(CEntity* other, float f, void* colPoint); // 0x5568e0 (name from behaviour)
+    void UpdateSectorEntries();              // 0x553530 (end of 0x55e970 / 0x55ee80) (name from behaviour)
+    bool ProcessShiftSector(int x, int y);  // 0x5575f0 one sector (0x55e970's first pass) (name from behaviour)
+    void ApplySpeed();              // 0x558b70 (moves by the speeds and the time step) (name from behaviour)
+    bool ApplySoftCollision(CEntity* other, void* colPoint, float* a); // 0x5547c0 (name from behaviour)
+    bool ApplyBuildingCollision(CEntity* other, void* colPoint, float* a, CVector* moveOut, CVector* turnOut); // 0x555cd0 (name from behaviour)
+    bool ApplyFriction(float f, void* colPoint); // 0x5563b0 (name from behaviour)
     bool Func_55b230(CEntity* other, void* colPoint, float* a, float* b); // 0x55b230
-    void Func_5539e0(CVector f);     // 0x5539e0 (a move impulse)
-    void Func_554020(CVector f);     // 0x554020 (the same into the push move speed +0x5c)
-    void Func_553b20(CVector f, CVector point, bool turn); // 0x553b20 (an impulse at a point)
-    CVector* Func_553ca0(CVector* out, CVector point); // 0x553ca0 the speed at a point (by value in the original; same ABI: hidden result pointer)
-    void Func_554180(CVector f, CVector point); // 0x554180
-    bool Func_5544e0(CEntity* other, void* colPoint, float* a); // 0x5544e0
-    void Func_5593d0();              // 0x5593d0
-    void Func_553f70();              // 0x553f70 gravity
-    float Func_5556a0(bool interior); // 0x5556a0 lighting from the collision and the time cycle
-    float Func_555750();             // 0x555750 that, interior by area / player, plus +0x130
-    void Func_559450();              // 0x559450
-    void Func_555b90();              // 0x555b90 air resistance
-    void Func_5543a0(CEntity* e);    // 0x5543a0 remembers a collided entity
-    void Func_5551a0(CEntity* e);    // 0x5551a0 forgets a collided entity
-    void Func_5542f0();              // 0x5542f0 (instead of the physics step when standing still)
-    void Func_553a40(CVector f, CVector point); // 0x553a40 (a turn impulse at a point)
-    bool Func_554ba0(float strength, CVector* dir, CVector* point, float frac, float bias, float* force);
-    bool Func_554c70(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force); // 0x554c70 spring force
-    bool Func_554da0(float damping, float speedLimit, CVector* normal, CVector* point, CVector* springDir); // 0x554da0 spring damping
+    void ApplyMoveForce(CVector f);     // 0x5539e0 (a move impulse) (name from behaviour)
+    void ApplyFrictionMoveForce(CVector f);     // 0x554020 (the same into the push move speed +0x5c) (name from behaviour)
+    void ApplyForce(CVector f, CVector point, bool turn); // 0x553b20 (an impulse at a point) (name from behaviour)
+    CVector* GetSpeedAtPoint(CVector* out, CVector point); // 0x553ca0 the speed at a point (by value in the original; same ABI: hidden result pointer) (name from behaviour)
+    void ApplyFrictionForce(CVector f, CVector point); // 0x554180 (name from behaviour)
+    bool ApplyStaticCollision(CEntity* other, void* colPoint, float* a); // 0x5544e0 (name from behaviour)
+    void UnapplySpeed();              // 0x5593d0 (name from behaviour)
+    void ApplyGravity();              // 0x553f70 gravity (name from behaviour)
+    float GetLighting(bool interior); // 0x5556a0 lighting from the collision and the time cycle (name from behaviour)
+    float GetTotalLighting();             // 0x555750 that, interior by area / player, plus +0x130 (name from behaviour)
+    void ApplyFrictionSpeeds();              // 0x559450 (name from behaviour)
+    void ApplyAirResistance();              // 0x555b90 air resistance (name from behaviour)
+    void AddCollidedEntity(CEntity* e);    // 0x5543a0 remembers a collided entity (name from behaviour)
+    void RemoveCollidedEntity(CEntity* e);    // 0x5551a0 forgets a collided entity (name from behaviour)
+    void SkipPhysics();              // 0x5542f0 (instead of the physics step when standing still) (name from behaviour)
+    void ApplyTurnForce(CVector f, CVector point); // 0x553a40 (a turn impulse at a point) (name from behaviour)
+    bool ApplySpringForce(float strength, CVector* dir, CVector* point, float frac, float bias, float* force);
+    bool ApplySpringCollision(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force); // 0x554c70 spring force (name from behaviour)
+    bool ApplySpringDamping(float damping, float speedLimit, CVector* normal, CVector* point, CVector* springDir); // 0x554da0 spring damping (name from behaviour)
     void Func_685fd0(CVector f, CVector point); // 0x685fd0 0x553a40 with copies of both (unit_685fca.cpp)
-    void Func_553dd0();              // 0x553dd0
+    void ApplyTurnSpeed();              // 0x553dd0 (name from behaviour)
     virtual void Add(); // 0x555980
     virtual void Remove(); // 0x553490
     virtual CRect* GetBoundRect(CRect* rect); // 0x555920
@@ -257,63 +256,62 @@ public:
     virtual void ProcessShift(); // 0x55e970 (name from behaviour)
     virtual bool TestCollision(int a0); // 0x55eda0 (name from behaviour)
     virtual int ProcessEntityCollision(int a0, int a1); // 0x557c30 (returns a count of col points, see 0x55de60) (name from behaviour)
-    char Func_468240(); // 0x468240  (from unit_468550.cpp)
-    void Func_557f10(); // 0x557f10  (from unit_57c2e0.cpp)
+    void UpdateAttachedPosition(); // 0x557f10  (from unit_57c2e0.cpp) (name from behaviour)
     float field_38;         // +0x38 100.0 in the ctor
-    int field_3c;           // +0x3c
-    unsigned field_40;      // +0x40 flags (2 in the ctor; 0x20 / 0x2000 stop ApplyMoveSpeed)
+    int m_lastCollisionTime;           // +0x3c (name from behaviour)
+    unsigned m_physicalFlags;      // +0x40 flags (2 in the ctor; 0x20 / 0x2000 stop ApplyMoveSpeed) (name from behaviour)
     float m_moveSpeed[3];   // +0x44
-    float field_50[15];     // +0x50..+0x88 zeroed in the ctor
-    float field_8c;         // +0x8c 1.0
-    float field_90;         // +0x90 1.0
+    float m_turnSpeed[15];     // +0x50..+0x88 zeroed in the ctor (name from behaviour)
+    float m_mass;         // +0x8c 1.0 (name from behaviour)
+    float m_turnMass;         // +0x90 1.0 (name from behaviour)
     float field_94;         // +0x94 1.0
-    float field_98;         // +0x98 0.1
-    float field_9c;         // +0x9c (0.05 in the CPed ctor)
-    int field_a0;           // +0xa0
-    float field_a4;         // +0xa4
+    float m_airResistance;         // +0x98 0.1 (name from behaviour)
+    float m_elasticity;         // +0x9c (0.05 in the CPed ctor) (name from behaviour)
+    int m_buoyancyConstant;           // +0xa0 (name from behaviour)
+    float m_centreOfMass;         // +0xa4 (name from behaviour)
     float field_a8;         // +0xa8
     float field_ac;         // +0xac
     int field_b0;           // +0xb0
     void* field_b4;         // +0xb4 node in the moving list (0x5537f0 adds it, see CEntity::CreateRwObject)
-    short field_b8;         // +0xb8
+    short m_restFrames;         // +0xb8 (name from behaviour)
     short field_ba;         // +0xba
-    int field_bc[6];        // +0xbc..+0xd0
-    float field_d4;         // +0xd4
-    float field_d8;         // +0xd8
-    int field_dc;           // +0xdc
-    float field_e0[6];      // +0xe0..+0xf4
-    short field_f8;         // +0xf8
+    int m_collidedEntities[6];        // +0xbc..+0xd0 (name from behaviour)
+    float m_movedDistance;         // +0xd4 (name from behaviour)
+    float m_collisionImpulse;         // +0xd8 (name from behaviour)
+    int m_collisionEntity;           // +0xdc (name from behaviour)
+    float m_collisionNormal[6];      // +0xe0..+0xf4 (name from behaviour)
+    short m_collisionPiece;         // +0xf8 (name from behaviour)
     short field_fa;         // +0xfa
-    int field_fc;           // +0xfc
-    int field_100[6];       // +0x100..+0x114
-    float field_118;        // +0x118
-    float field_11c;        // +0x11c
-    float field_120;        // +0x120
-    float field_124;        // +0x124
-    int field_128;          // +0x128
+    int m_attachedTo;           // +0xfc (name from behaviour)
+    int m_attachOffset[6];       // +0x100..+0x114 (name from behaviour)
+    float m_attachQuatX;        // +0x118 (name from behaviour)
+    float m_attachQuatY;        // +0x11c (name from behaviour)
+    float m_attachQuatZ;        // +0x120 (name from behaviour)
+    float m_attachQuatW;        // +0x124 (name from behaviour)
+    int m_ignoredCollisionEntity;          // +0x128 (name from behaviour)
     float field_12c;        // +0x12c 1.0
-    float field_130;        // +0x130
-    int field_134;          // +0x134
+    float m_dynamicLighting;        // +0x130 (name from behaviour)
+    int m_shadow;          // +0x134 (name from behaviour)
 };
 
 class CDummyObject;
 // fields from 0x5b6740 (the ctors' common init) and ~CObject (0x5b6510); pool slots are 0x19c (larger subclasses)
 class CObject : public CPhysical { // vtable 0x8b1ddc
 public:
-    void Func_5b7ee0(float f, void* colPoint, void* normal, CEntity* by, int type); // 0x5b7ee0 (hit by a vehicle: 0x32, 0x37 from 0x55c9d0)
+    void TakeDamage(float f, void* colPoint, void* normal, CEntity* by, int type); // 0x5b7ee0 (hit by a vehicle: 0x32, 0x37 from 0x55c9d0) (name from behaviour)
     CObject();                       // 0x5b8ee0
     CObject(int model, bool b); // 0x5b8f40 (b: SetModelIndex, else SetModelIndexNoCreate)
     CObject(CDummyObject* d);        // 0x5b8fb0 from a dummy: its model, matrix or rw object
     static void* operator new(unsigned int size); // 0x5b90b0 a slot of the object pool (0xc018b4)
     static void operator delete(void* p);         // 0x5b9120 back to the object pool
     bool CanBeDeleted();              // 0x5b6000 false for object types 2, 4, 5, 6
-    void Func_5b6040(CEntity* e);    // 0x5b6040 field_170 = e, registered as a reference to e
-    void Func_5b6740();              // 0x5b6740 the ctors' common init
+    void SetDummy(CEntity* e);    // 0x5b6040 field_170 = e, registered as a reference to e (name from behaviour)
+    void Init();              // 0x5b6740 the ctors' common init (name from behaviour)
     bool Func_5b8cf0();              // 0x5b8cf0
-    void Func_5b7840();              // 0x5b7840
-    void Func_5b7c30();              // 0x5b7c30
-    void Func_5b9b90();              // 0x5b9b90 per-model setup (chains, scripts)
-    void Func_5b6a70();              // 0x5b6a70 (while field_174 is a time ahead)
+    void ProcessSamSite();              // 0x5b7840 (name from behaviour)
+    void ProcessTrainCrossing();              // 0x5b7c30 (name from behaviour)
+    void ProcessSpecialObject();              // 0x5b9b90 per-model setup (chains, scripts) (name from behaviour)
+    void EmitParticles();              // 0x5b6a70 (while field_174 is a time ahead) (name from behaviour)
     virtual ~CObject();              // 0x5b6510 (slot 0: 0x5b9dc0)
     virtual void SetIsStatic(int a0); // 0x5b77d0 (name from behaviour)
     virtual void CreateRwObject(); // 0x5b5ff0
@@ -325,30 +323,30 @@ public:
     virtual void Render(); // 0x5b6060 (name from behaviour)
     virtual bool SetupLighting(); // 0x56b180 (name from behaviour)
     virtual void RemoveLighting(int a0); // 0x569f00 (name from behaviour)
-    void Func_5b6280(float f); // 0x5b6280  (from unit_46f3a0.cpp)
-    char* Func_5b62a0();       // 0x5b62a0 an entity of the object  (from unit_46f3a0.cpp)
-    void Func_5b62c0();        // 0x5b62c0  (from unit_46f3a0.cpp)
+    void SetChainLength(float f); // 0x5b6280  (from unit_46f3a0.cpp) (name from behaviour)
+    char* GetChainHeldEntity();       // 0x5b62a0 an entity of the object  (from unit_46f3a0.cpp) (name from behaviour)
+    void ReleaseChainHeldEntity();        // 0x5b62c0  (from unit_46f3a0.cpp) (name from behaviour)
     void* m_listNode;          // +0x138 node {object, next, prev} in the list at 0xc2e000 (some models)
     unsigned char m_objectType; // +0x13c 1 after init (3: counted in 0xc41b10)
-    unsigned char field_13d;   // +0x13d
+    unsigned char m_pickupAmmo;   // +0x13d (name from behaviour)
     unsigned short field_13e;  // +0x13e
-    unsigned field_140;        // +0x140 flags
-    unsigned short field_144;  // +0x144
+    unsigned m_objectFlags;        // +0x140 flags (name from behaviour)
+    unsigned short m_damageEffect;  // +0x144 (name from behaviour)
     char pad_146;
-    unsigned char field_147;   // +0x147 (0xff, set with +0x148 as one word)
-    unsigned char field_148;   // +0x148
+    unsigned char m_garageIndex;   // +0x147 (0xff, set with +0x148 as one word) (name from behaviour)
+    unsigned char m_lastDamageType;   // +0x148 (name from behaviour)
     unsigned char field_149;   // +0x149 0x48 after init
-    short field_14a;           // +0x14a a model index (-1: none)
+    short m_vehicleModelIndex;           // +0x14a a model index (-1: none) (name from behaviour)
     unsigned char field_14c[4]; // +0x14c
-    int field_150;             // +0x150
-    float field_154;           // +0x154 1000.0 after init
-    float field_158;           // +0x158 -1001.0 after init
-    float field_15c;           // +0x15c 1.0 after init
-    void* field_160;           // +0x160 0xc41b18 after init
-    void* field_164;           // +0x164
-    short field_168;           // +0x168 script brain index (-1: none)
-    short field_16a;           // +0x16a (-1: none)
-    int field_16c;             // +0x16c
+    int m_removalTime;             // +0x150 (name from behaviour)
+    float m_health;           // +0x154 1000.0 after init (name from behaviour)
+    float m_restHeading;           // +0x158 -1001.0 after init (name from behaviour)
+    float m_scale;           // +0x15c 1.0 after init (name from behaviour)
+    void* m_objectData;           // +0x160 0xc41b18 after init (name from behaviour)
+    void* m_fire;           // +0x164 (name from behaviour)
+    short m_brainIndex;           // +0x168 script brain index (-1: none) (name from behaviour)
+    short m_vehicleTxd;           // +0x16a (-1: none) (name from behaviour)
+    int m_vehicleTexture;             // +0x16c (name from behaviour)
     CEntity* field_170;        // +0x170
     int field_174;             // +0x174
     char pad_178[0x4];         // (size 0x17c: new CObject in 0x56c180)
@@ -643,7 +641,7 @@ public:
     bool Func_626110(); // 0x626110  (from unit_47a1b1.cpp)
     void Func_542480();                     // 0x542480 UpdateRpHAnim  (from unit_627771.cpp)
     char* Func_545010();                    // 0x545010 the col model  (from unit_627771.cpp)
-    float Func_555750();                    // 0x555750  (from unit_627771.cpp)
+    float GetTotalLighting();                    // 0x555750  (from unit_627771.cpp) (name from behaviour)
     void Func_568d80();                     // 0x568d80  (from unit_627771.cpp)
     void Func_57beb0();                     // 0x57beb0 (on the player data's +0x0)  (from unit_627771.cpp)
     void Func_5fae60(float heading, int a, int b); // 0x5fae60  (from unit_627771.cpp)

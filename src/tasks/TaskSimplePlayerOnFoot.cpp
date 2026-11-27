@@ -134,7 +134,7 @@ tail:
     if (!ev || (ev->GetEventType() != 9 && ev->GetEventType() != 0x42))
         return r;
     if (ev->GetEventType() == 9 && !(((char*)ev)[0x40] && ((char*)ev)[0xc])) {
-        if (ped->field_fc)
+        if (ped->m_attachedTo)
             return r;
         if (!(((char*)ev)[0x25] & 2)) {
             int w = *(int*)((char*)ev + 0x1c);
@@ -605,7 +605,7 @@ tail:
             goto new_aim;
         goto aim_update;
     }
-    if ((pad->Func_5510a0() || ped->field_fc) && ped->m_playerData[0x20] == ped->m_currentWeaponSlot && ped->field_534 != 7
+    if ((pad->Func_5510a0() || ped->m_attachedTo) && ped->m_playerData[0x20] == ped->m_currentWeaponSlot && ped->field_534 != 7
         && gCamera_6b26.Func_518770()) {
         if (!tm->Func_6ad9d0(0)) {
         new_aim:
@@ -753,7 +753,7 @@ void CTaskSimplePlayerOnFoot::Func_6b50f0(void* p, char noJump) {
     float y = (float)pad->Func_550700();
     float len = (float)sqrt(y * y + x * x);
     float speed = len / 60.0;
-    if (ped->field_fc)
+    if (ped->m_attachedTo)
         speed = 0.0f;
     if (pad->field_2a && speed > 1.0f) {
         speed = 1.0f;
@@ -812,7 +812,7 @@ weapon:
         goto idle;
     }
     if (!(ped->field_46c & 0x200) && !((Func_7771e0(ped->m_weapons[ped->m_currentWeaponSlot].type, 1)->flags >> 9) & 1)
-        && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->field_fc) {
+        && pad->Func_5511a0() && !pad->Func_5510a0() && !ped->m_attachedTo) {
         unsigned short mode = *(unsigned short*)(g_bfc5c8 + gActiveCam * 0x238);
         if (mode != 7 && mode != 8 && mode != 0x33 && mode != 0x22 && mode != 0x2d && mode != 0x2e) {
             ((CPlayerPed*)ped)->ClearWeaponTarget();

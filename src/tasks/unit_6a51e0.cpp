@@ -261,12 +261,12 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
     char* veh = (char*)Func_624b60(ped);
     if (!veh || *(int*)(veh + 0x590) == 9 || *(int*)(veh + 0x594) == 2 || veh == *(char**)((char*)ped + 0xfc)
         || veh == (char*)ped->field_568) {
-        char* v = (char*)ped->field_128;
+        char* v = (char*)ped->m_ignoredCollisionEntity;
         if (!v || (*(unsigned char*)(v + 0x36) & 7) != 2 || *(int*)(v + 0x590) == 9 || *(int*)(v + 0x594) == 2
             || !IsVehiclePointerValid(v))
             goto getup;
         if (!((*(unsigned short*)((char*)ped + 0x20) + gFrameCounter - 3) & 7)) {
-            CEntity* e = (CEntity*)ped->field_128;
+            CEntity* e = (CEntity*)ped->m_ignoredCollisionEntity;
             if (ProcessColModels_417140(ped->m_matrix, *(void**)(gModelInfos[ped->m_modelIndex] + 0x14),
                                      e->GetMatrix(), *(void**)(gModelInfos[e->m_modelIndex] + 0x14),
                                      g_ca66c0_6a8, 0, 0, false) <= 0)
@@ -299,7 +299,7 @@ bool CTaskSimpleGetUp::Func_6a8370(void* p) {
         return false;
     }
 getup:
-    ped->field_128 = 0;
+    ped->m_ignoredCollisionEntity = 0;
     CUnk_4d8050* a;
     if (FirstAssocWithFlag(ped->m_rwObject, 0x800))
         a = Func_4de870(ped->m_rwObject, 0, 0x73, g_8a2444);
@@ -432,12 +432,12 @@ bool CTaskSimpleLand::Vfunc7(void* p) {
         field_8->Func_4d8e10((int)Func_6a4720, (int)this);
     }
     if (field_10 & 4) {
-        if (ped->m_matrix->at.z != 1.0f || ped->field_50[0] != 0.0f || ped->field_50[1] != 0.0f || ped->field_50[2] != 0.0f) {
+        if (ped->m_matrix->at.z != 1.0f || ped->m_turnSpeed[0] != 0.0f || ped->m_turnSpeed[1] != 0.0f || ped->m_turnSpeed[2] != 0.0f) {
             CVector zero;
             zero.x = 0.0f;
             zero.y = 0.0f;
             zero.z = 0.0f;
-            *(CVector*)ped->field_50 = zero;
+            *(CVector*)ped->m_turnSpeed = zero;
             if (ped->m_matrix)
                 ped->m_matrix->SetRotateZOnly(ped->field_558);
             else

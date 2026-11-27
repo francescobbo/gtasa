@@ -152,7 +152,7 @@ struct CPed_43d {
     int  Say(short id, int a, float vol, char b, char c, char d); // 0x60bd00
     bool CanTalkToPlayer(char checkWanted);  // 0x43d1a0
     void RegisterReference(CPed_43d** ref);  // 0x568e60
-    char Func_544140();                      // 0x544140
+    char IsOnScreen();                      // 0x544140
     int  Func_41cd20();                      // 0x41cd20
     CVector* GetForward(CVector* out);       // 0x41dbf0
     CVector* GetPosition();                  // 0x404b30
@@ -402,7 +402,7 @@ void UpdatePedToPlayerConversations_43d720() {
             CPed_43d* ped = gPedPool->GetAt(g_9e1530_43d);
             if (!ped || ((char*)ped)[0x484] != 1)
                 continue;
-            if (!ped->CanTalkToPlayer(1) || (*(unsigned*)((char*)ped + 0x474) & 0x800000) || !ped->Func_544140())
+            if (!ped->CanTalkToPlayer(1) || (*(unsigned*)((char*)ped + 0x474) & 0x800000) || !ped->IsOnScreen())
                 continue;
             CVector f, d;
             CVector* pp = PosOf_43d(ped);

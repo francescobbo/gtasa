@@ -24,7 +24,7 @@ public:
     void Func_467fc0(); // 0x467fc0
     void* Func_468050(); // 0x468050
     void Func_468390(char a0);
-    int Func_468240();
+    int IsStaticOrWaitingForCollision();
     bool Func_467d80(int a0);
     bool Func_467e10(int a0);
     bool Func_467ea0(int a0);
@@ -309,7 +309,7 @@ void Func_468190(int route) { ((ObjectPool<CRoute24_468>*)g_c018d0)->Delete((CRo
 void CUnk_466292_3::Func_4681d0(float a0, float a1, float a2) { field_0 = a0; field_4 = a1; field_8 = a2; }
 
 // 0x468240
-int CUnk_466292::Func_468240() {
+int CUnk_466292::IsStaticOrWaitingForCollision() {
     if (!(field_1c & 4) && !(field_1c & 0x40000)) {
         return 0;
     }

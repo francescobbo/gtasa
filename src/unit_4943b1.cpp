@@ -40,7 +40,7 @@ extern int gGoToTime_8bae04;                          // 0x8bae04
 extern char g_abbe24; // 0xabbe24
 extern char g_c35528; // 0xc35528
 struct CPhysical_lb {
-    int Func_468240();     // 0x468240
+    int IsStaticOrWaitingForCollision();     // 0x468240
     void AddToMovingList(); // 0x5537f0
 };
 void WorldRemove(char* e); // 0x57c480
@@ -130,7 +130,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
             unsigned f = *(unsigned*)(v + 0x1c);
             if (f & 0x40000) {
                 *(unsigned*)(v + 0x1c) = f & ~0x40000u;
-                if (!((CPhysical_lb*)v)->Func_468240())
+                if (!((CPhysical_lb*)v)->IsStaticOrWaitingForCollision())
                     ((CPhysical_lb*)v)->AddToMovingList();
             }
         }

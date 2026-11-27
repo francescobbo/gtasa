@@ -39,7 +39,7 @@ void CPed::UpdateMoveSpeed() {
             m_placement.heading = field_558;
         return;
     }
-    if (field_fc)
+    if (m_attachedTo)
         return;
     if (m_matrix)
         m_matrix->SetRotateZOnly(field_558);
@@ -71,17 +71,17 @@ void CPed::UpdateMoveSpeed() {
         CVector s;
         if (m_pedType == 0 || m_pedType == 1 || (on->m_typeStatus & 7) != 2 || *(int*)((char*)on + 0x590) != 5) {
             CVector out;
-            s = *on->Func_553ca0(&out, *(CVector*)(self + 0x56c));
+            s = *on->GetSpeedAtPoint(&out, *(CVector*)(self + 0x56c));
         } else {
             CVector* p = PosOf_5fd(this);
             CVector* q = PosOf_5fd(on);
             CVector r = {p->x - q->x, p->y - q->y, (float)(p->z - 1.0) - q->z};
             CVector c;
-            CVector* w = CrossProduct_5b3220(&c, (CVector*)on->field_50, &r);
+            CVector* w = CrossProduct_5b3220(&c, (CVector*)on->m_turnSpeed, &r);
             s.x = on->m_moveSpeed[0] + w->x;
             s.y = on->m_moveSpeed[1] + w->y;
             s.z = on->m_moveSpeed[2] + w->z;
-            float k = (float)(((CVector*)on->field_50)->MagnitudeSqr() * -1.0);
+            float k = (float)(((CVector*)on->m_turnSpeed)->MagnitudeSqr() * -1.0);
             s.x = gTimeStep * (k * r.x) + s.x;
             s.y = r.y * k * gTimeStep + s.y;
             s.z = gTimeStep * (k * r.z) + s.z;
@@ -89,12 +89,12 @@ void CPed::UpdateMoveSpeed() {
         }
         d.x = want[0] + s.x - m_moveSpeed[0];
         d.y = want[1] + s.y - m_moveSpeed[1];
-        field_558 = ((CPhysical*)field_568)->field_50[2] * gTimeStep + field_558;
-        field_55c = ((CPhysical*)field_568)->field_50[2] * gTimeStep + field_55c;
+        field_558 = ((CPhysical*)field_568)->m_turnSpeed[2] * gTimeStep + field_558;
+        field_55c = ((CPhysical*)field_568)->m_turnSpeed[2] * gTimeStep + field_55c;
     }
     on = (CPhysical*)field_568;
     float mag, lim;
-    if (!on || on->field_fc || ((on->field_40 & 4) && !(on->field_40 & 8))) {
+    if (!on || on->m_attachedTo || ((on->m_physicalFlags & 4) && !(on->m_physicalFlags & 8))) {
         if (!(field_474 & 0x100000) || on)
             goto apply;
         mag = d.Magnitude();
@@ -152,18 +152,18 @@ void CPed::ProcessBuoyancy() {
         return;
     if (m_pedState == 0x37 || m_pedState == 0x36)
         k = 1.8f;
-    k = (float)(field_8c * 0.008 * k);
+    k = (float)(m_mass * 0.008 * k);
     CVector centre, force;
     if (!gBuoyancy.Func_6f8240(this, k, &centre, &force)) {
-        field_40 &= ~0x8000000u;
+        m_physicalFlags &= ~0x8000000u;
         if (Intel_5fd(this)->Func_61d410())
             ((CTaskSwim_5fd*)Tasks_5fd(this)->Func_6adb90())->field_54 = 1000.0f;
         return;
     }
     if ((field_46c & 1) && field_584) {
         CPhysical* v = (CPhysical*)field_584;
-        if ((v->m_typeStatus & 7) == 2 && *(int*)((char*)v + 0x590) == 5 && !(v->field_40 & 0x20000000)) {
-            field_40 &= ~0x100u;
+        if ((v->m_typeStatus & 7) == 2 && *(int*)((char*)v + 0x590) == 5 && !(v->m_physicalFlags & 0x20000000)) {
+            m_physicalFlags &= ~0x100u;
             if (Intel_5fd(this)->Func_61d410()) {
                 float ts = gTimeStep;
                 CTaskSwim_5fd* t = (CTaskSwim_5fd*)Tasks_5fd(this)->Func_6adb90();
@@ -178,8 +178,8 @@ void CPed::ProcessBuoyancy() {
         CEntity* hit;
         if (ProcessVerticalLine(&pos, (float)(pos.z - 3.0), colPoint, &hit, false, true, false, false, false, false, false)
             && (hit->m_typeStatus & 7) == 2 && *(int*)((char*)hit + 0x590) == 5
-            && !(((CPhysical*)hit)->field_40 & 0x20000000) && 0.0f < ((CPlaceable_410*)hit)->GetMatrix()->at.z) {
-            field_40 &= ~0x100u;
+            && !(((CPhysical*)hit)->m_physicalFlags & 0x20000000) && 0.0f < ((CPlaceable_410*)hit)->GetMatrix()->at.z) {
+            m_physicalFlags &= ~0x100u;
             return;
         }
     }
@@ -187,7 +187,7 @@ void CPed::ProcessBuoyancy() {
     Func_578da0();
     Func_578dc0();
     rand();
-    if (!(field_40 & 0x8000000) && m_moveSpeed[2] < -0.01f) {
+    if (!(m_physicalFlags & 0x8000000) && m_moveSpeed[2] < -0.01f) {
         float ts = gTimeStep;
         CVector d = {ts * m_moveSpeed[0], m_moveSpeed[1] * ts, ts * m_moveSpeed[2]};
         d.x = (float)(d.x * 4.0);
@@ -203,9 +203,9 @@ void CPed::ProcessBuoyancy() {
             gAudio.Func_513060(this, -100.0f, 1);
         }
     }
-    field_40 |= 0x8000100;
-    Func_5539e0(force);
-    if (!(gTimeStep * 0.008 < force.z / field_8c) && !(PosOf_5fd(this)->z + 0.6 < gWaterLevel_5fd)) {
+    m_physicalFlags |= 0x8000100;
+    ApplyMoveForce(force);
+    if (!(gTimeStep * 0.008 < force.z / m_mass) && !(PosOf_5fd(this)->z + 0.6 < gWaterLevel_5fd)) {
         if ((field_46c & 1) && Intel_5fd(this)->Func_61d410()) {
             float ts = gTimeStep;
             CTaskSwim_5fd* t = (CTaskSwim_5fd*)Tasks_5fd(this)->Func_6adb90();
@@ -237,7 +237,7 @@ void CPed::ProcessBuoyancy() {
             stop = true;
         else {
             CEventInWater_5fd ev;
-            ev.Ctor((float)(force.z / (field_8c * 0.008 * gTimeStep)));
+            ev.Ctor((float)(force.z / (m_mass * 0.008 * gTimeStep)));
             ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent *)(&ev), false);
             ev.Dtor();
         }

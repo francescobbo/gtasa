@@ -86,8 +86,8 @@ static inline CVector Scale_559(void* cp, float k) {
 // the speed of e at the offset r (plus the vehicle slot-49 extra on surface 0x41)
 static inline CVector SpeedAt_559(CPhysical* e, CVector r, unsigned char surf) {
     CVector out, v;
-    v = *e->Func_553ca0(&out, r);
-    if ((e->field_40 & 0x4000000) && (e->m_typeStatus & 7) == 2 && surf == 0x41) {
+    v = *e->GetSpeedAtPoint(&out, r);
+    if ((e->m_physicalFlags & 0x4000000) && (e->m_typeStatus & 7) == 2 && surf == 0x41) {
         typedef CVector* (__thiscall * Slot49)(CPhysical*, CVector*, CVector*);
         CVector* w = ((Slot49)(*(void***)e)[49])(e, &out, &r);
         v.x += w->x;
@@ -100,9 +100,9 @@ static inline CVector SpeedAt_559(CPhysical* e, CVector r, unsigned char surf) {
 static inline float EffMass_559(CPhysical* e, CVector d, void* cp, float mf) {
     CVector c;
     float k = CrossProduct_5b3220(&c, &d, CpNormal_559(cp))->MagnitudeSqr();
-    if (!(e->field_40 & 0x20))
-        return 1.0f / (k / (mf * e->field_90) + 1.0f / (e->field_8c * mf));
-    return 1.0f / (k / (mf * e->field_90));
+    if (!(e->m_physicalFlags & 0x20))
+        return 1.0f / (k / (mf * e->m_turnMass) + 1.0f / (e->m_mass * mf));
+    return 1.0f / (k / (mf * e->m_turnMass));
 }
 static inline void StatHit_559() {
     *(int*)(gPlayers + gScanIdx_559() * 0x190 + 0x140) += 2;
@@ -111,26 +111,26 @@ static inline void StatHit_559() {
 
 // the collision response between this and other at colPoint; a / b get the two impulses
 // 0x559700
-bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
+bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
     CPhysical* other = (CPhysical*)otherE;
     unsigned char* ucp = (unsigned char*)cp;
     float mfOther = 1.0f, mfThis;
     char lockOther = 0, f3d = 0, f2a = 0;
-    unsigned of40 = other->field_40;
-    if ((of40 & 0x10) && !(field_40 & 0x20)) {
+    unsigned of40 = other->m_physicalFlags;
+    if ((of40 & 0x10) && !(m_physicalFlags & 0x20)) {
         mfThis = 10.0f;
         if ((other->m_typeStatus & 7) == 3 && *(CPhysical**)&((CPed*)other)->field_568 == this)
             f3d = 1;
     } else
-        mfThis = (field_40 & 1) ? 2.0f : 1.0f;
-    if (field_40 & 0x10) {
+        mfThis = (m_physicalFlags & 1) ? 2.0f : 1.0f;
+    if (m_physicalFlags & 0x10) {
         if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && (other->m_typeStatus & 7) == 2
             && (other->m_status == 4 || other->m_status == 5 || (m_flags & 0x1000))) {
-            float d = (float)(other->field_8c - 2000.0);
+            float d = (float)(other->m_mass - 2000.0);
             if (!(0.0f <= d))
                 d = 0.0f;
             mfOther = (float)(1.0 / (d * 0.0002 + 1.0));
-        } else if (!(other->field_40 & 0x20))
+        } else if (!(other->m_physicalFlags & 0x20))
             mfOther = 10.0f;
         if ((m_typeStatus & 7) == 3 && *(CPhysical**)&((CPed*)this)->field_568 == other) {
             lockOther = 1;
@@ -139,22 +139,22 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
     } else {
         char* towed = *(char**)((char*)this + 0x4c8);
         if ((m_typeStatus & 7) == 2 && towed)
-            mfOther = (*(float*)(towed + 0x8c) + field_8c) / field_8c;
+            mfOther = (*(float*)(towed + 0x8c) + m_mass) / m_mass;
         else if (of40 & 1)
             mfOther = 2.0f;
     }
-    of40 = other->field_40;
-    if (((of40 & 4) && !(of40 & 8)) || (other->field_fc && !(of40 & 0x40))) {
+    of40 = other->m_physicalFlags;
+    if (((of40 & 4) && !(of40 & 8)) || (other->m_attachedTo && !(of40 & 0x40))) {
         f2a = 1;
         lockOther = 0;
     }
     CVector comThis, comOther;
-    Func_5b3260(&comThis, m_matrix, (CVector*)&field_a4);
-    Func_5b3260(&comOther, other->m_matrix, (CVector*)&other->field_a4);
+    Func_5b3260(&comThis, m_matrix, (CVector*)&m_centreOfMass);
+    Func_5b3260(&comOther, other->m_matrix, (CVector*)&other->m_centreOfMass);
     CVector zero = {0.0f, 0.0f, 0.0f};
-    if (field_40 & 0x40)
+    if (m_physicalFlags & 0x40)
         comThis = zero;
-    if (other->field_40 & 0x40)
+    if (other->m_physicalFlags & 0x40)
         comOther = zero;
     unsigned char tt = m_typeStatus & 7;
     if ((tt == 2 && (other->m_typeStatus & 7) == 4 && (*(unsigned*)((char*)other + 0x140) & 0x100))
@@ -164,22 +164,22 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
     if (((other->m_flags & 4) || (other->m_flags & 0x40000)) && !f2a) {
         // other is fixed
         char* info = *(char**)((char*)other + 0x160);
-        if (field_40 & 0x10) {
+        if (m_physicalFlags & 0x10) {
             float vn = DotN_559(*(CVector*)m_moveSpeed, cp);
             if (vn < 0.0f) {
                 if ((other->m_typeStatus & 7) != 4) {
-                    if (other->field_40 & 4)
-                        return Func_5544e0(other, cp, a);
+                    if (other->m_physicalFlags & 4)
+                        return ApplyStaticCollision(other, cp, a);
                     other->SetIsStatic(0);
                 } else {
-                    float imp = -vn * field_8c;
+                    float imp = -vn * m_mass;
                     *a = imp;
                     *b = imp;
-                    if ((other->field_40 & 4) || !(*(float*)(info + 0x14) < 9999.0f) || !(*(float*)(info + 0x14) < *a))
-                        return Func_5544e0(other, cp, a);
+                    if ((other->m_physicalFlags & 4) || !(*(float*)(info + 0x14) < 9999.0f) || !(*(float*)(info + 0x14) < *a))
+                        return ApplyStaticCollision(other, cp, a);
                     if (IsGlassModel(other))
                         Func_739910(other, *a, *(CVector*)m_moveSpeed, *(CVector*)cp, 0);
-                    else if (!(other->field_40 & 4)) {
+                    else if (!(other->m_physicalFlags & 4)) {
                         other->SetIsStatic(0);
                         StatHit_559();
                     }
@@ -191,29 +191,29 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
             float vn = DotN_559(v, cp);
             if (vn < 0.0f) {
                 if ((other->m_typeStatus & 7) != 4) {
-                    if (other->field_40 & 4)
-                        return Func_5544e0(other, cp, a);
+                    if (other->m_physicalFlags & 4)
+                        return ApplyStaticCollision(other, cp, a);
                     other->SetIsStatic(0);
                     StatHit_559();
                 } else {
                     CVector d = {r.x - comThis.x, r.y - comThis.y, r.z - comThis.z};
                     CVector c;
-                    float k = CrossProduct_5b3220(&c, &d, CpNormal_559(cp))->MagnitudeSqr() / field_90;
-                    float eff = 1.0f / (k + 1.0f / field_8c);
+                    float k = CrossProduct_5b3220(&c, &d, CpNormal_559(cp))->MagnitudeSqr() / m_turnMass;
+                    float eff = 1.0f / (k + 1.0f / m_mass);
                     if ((m_flags >> 12) & 1)
                         *a = (float)(vn * -1.0) * eff;
                     else
-                        *a = -((1.0f + field_9c) * vn * eff);
+                        *a = -((1.0f + m_elasticity) * vn * eff);
                     *b = *a;
                     float mult = 1.0f;
                     if ((m_typeStatus & 7) == 2 && *(int*)((char*)this + 0x594) == 9)
                         mult = 3.0f;
                     if (((char*)other)[0x144] && 20.0 < *a * mult) {
-                        ((CObject*)other)->Func_5b7ee0(*a * mult, cp, CpNormal_559(cp), this, 0x37);
+                        ((CObject*)other)->TakeDamage(*a * mult, cp, CpNormal_559(cp), this, 0x37);
                         if (!(other->m_flags & 1)) {
-                            if (!(field_40 & 4)) {
+                            if (!(m_physicalFlags & 4)) {
                                 CVector f = Scale_559(cp, *a), q;
-                                Func_553b20(*DivideVector(&q, &f, *(float*)(info + 0x18) + *(float*)(info + 0x18)), r, true);
+                                ApplyForce(*DivideVector(&q, &f, *(float*)(info + 0x18) + *(float*)(info + 0x18)), r, true);
                             }
                             gAudio.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, CpNormal_559(cp),
                                                     (*a / eff + *a / eff) * *(float*)(info + 0x18), 1.0f, false, false);
@@ -221,11 +221,11 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
                         }
                     }
                     float i14 = *(float*)(info + 0x14);
-                    if ((other->field_40 & 4) || !(i14 < 9999.0f)
+                    if ((other->m_physicalFlags & 4) || !(i14 < 9999.0f)
                         || (!(i14 < *a) && !(((m_flags >> 4) & 1) && ((m_flags >> 12) & 1)))) {
                         if (IsGlassModel(other))
                             Func_738a10(other, *a);
-                        return Func_5544e0(other, cp, a);
+                        return ApplyStaticCollision(other, cp, a);
                     }
                     if (IsGlassModel(other))
                         Func_739910(other, *a, *(CVector*)m_moveSpeed, *(CVector*)cp, 0);
@@ -245,30 +245,30 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
                         set40 = true;
                     if (set40)
                         *(unsigned*)((char*)other + 0x140) |= 0x40;
-                    if (!(field_40 & 4) && 200.0 < *(float*)(info + 0x14)) {
+                    if (!(m_physicalFlags & 4) && 200.0 < *(float*)(info + 0x14)) {
                         CVector n2 = Scale_559(cp, gF_9400d0);
                         float imp = *a;
                         CVector f = {imp * n2.x, n2.y * imp, imp * n2.z};
-                        Func_553b20(f, r, true);
+                        ApplyForce(f, r, true);
                     }
                 }
             }
         }
         if ((other->m_flags & 4) || (other->m_flags & 0x40000))
             return false;
-        if (!(other->field_40 & 4))
+        if (!(other->m_physicalFlags & 4))
             other->AddToMovingList();
     }
 
-    unsigned tf40 = field_40;
+    unsigned tf40 = m_physicalFlags;
     CVector* n = CpNormal_559(cp);
     if ((tf40 >> 4) & 1) {
-        of40 = other->field_40;
+        of40 = other->m_physicalFlags;
         if (of40 & 0x10) {
             // neither turns
             bool both = false;
             float uA = DotN_559(*(CVector*)m_moveSpeed, cp), uB = DotN_559(*(CVector*)other->m_moveSpeed, cp);
-            float mA = field_8c, mB = other->field_8c, v;
+            float mA = m_mass, mB = other->m_mass, v;
             if (!(tf40 & 4) && !(tf40 & 0x2000)) {
                 v = uB;
                 if (!(of40 & 4) && !(of40 & 0x2000)) {
@@ -284,22 +284,22 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
             }
             if (!(uA - v < 0.0f))
                 return false;
-            float e = (float)((other->field_9c + field_9c) * 0.5);
+            float e = (float)((other->m_elasticity + m_elasticity) * 0.5);
             float vA = ((m_flags >> 12) & 1) ? v : v - e * (uA - v);
             *a = (vA - uA) * mA;
             CVector fA = Scale_559(cp, *a);
-            if (!(field_40 & 4) && !(field_40 & 0x2000)) {
-                Func_5539e0(fA);
+            if (!(m_physicalFlags & 4) && !(m_physicalFlags & 0x2000)) {
+                ApplyMoveForce(fA);
                 gAudio.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
             }
             if (both) {
                 float vB = ((other->m_flags >> 12) & 1) ? v : v - (uB - v) * e;
                 *b = -(mB * (vB - uB));
                 CVector fB = Scale_559(cp, -*b);
-                if (!(other->field_40 & 4) && !(other->field_40 & 0x2000)) {
+                if (!(other->m_physicalFlags & 4) && !(other->m_physicalFlags & 0x2000)) {
                     if ((other->m_flags >> 5) & 1)
-                        other->Func_5593d0();
-                    other->Func_5539e0(fB);
+                        other->UnapplySpeed();
+                    other->ApplyMoveForce(fB);
                     gAudio.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
                 }
             }
@@ -310,32 +310,32 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
                       ((float*)cp)[2] - other->m_matrix->pos.z};
         CVector vB = SpeedAt_559(other, rB, ucp[0x23]);
         float uA = DotN_559(*(CVector*)m_moveSpeed, cp), uB = DotN_559(vB, cp);
-        float mA = field_8c * mfThis;
+        float mA = m_mass * mfThis;
         CVector dB = {rB.x - comOther.x, rB.y - comOther.y, rB.z - comOther.z};
         float mB = EffMass_559(other, dB, cp, mfOther);
         float v = f2a ? uB : (mA * uA + uB * mB) / (mA + mB);
         if (!(uA - v < 0.0f))
             return false;
-        float e = (float)((other->field_9c + field_9c) * 0.5);
+        float e = (float)((other->m_elasticity + m_elasticity) * 0.5);
         float vA = ((m_flags >> 12) & 1) ? v : v - e * (uA - v);
         float vB2 = ((other->m_flags >> 12) & 1) ? v : v - (uB - v) * e;
         *a = mA * (vA - uA);
         *b = -(mB * (vB2 - uB));
         CVector fA = Scale_559(cp, *a / mfThis);
         CVector fB = Scale_559(cp, -(*b / mfOther));
-        if (!(field_40 & 4)) {
+        if (!(m_physicalFlags & 4)) {
             if (fA.z < 0.0f)
                 fA.z = 0.0f;
             if (lockOther) {
                 fA.x = (float)(fA.x * 2.0);
                 fA.y = (float)(2.0 * fA.y);
             }
-            Func_5539e0(fA);
+            ApplyMoveForce(fA);
         }
-        if (!(other->field_40 & 4) && !lockOther) {
+        if (!(other->m_physicalFlags & 4) && !lockOther) {
             if ((other->m_flags >> 5) & 1)
-                other->Func_5593d0();
-            other->Func_553b20(fB, rB, true);
+                other->UnapplySpeed();
+            other->ApplyForce(fB, rB, true);
         }
         gAudio.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
         gAudio.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
@@ -343,7 +343,7 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
     }
 
     CVector rA = {((float*)cp)[0] - m_matrix->pos.x, ((float*)cp)[1] - m_matrix->pos.y, ((float*)cp)[2] - m_matrix->pos.z};
-    if (!(other->field_40 & 0x10)) {
+    if (!(other->m_physicalFlags & 0x10)) {
         // both turn
         CVector rB = {((float*)cp)[0] - other->m_matrix->pos.x, ((float*)cp)[1] - other->m_matrix->pos.y,
                       ((float*)cp)[2] - other->m_matrix->pos.z};
@@ -357,7 +357,7 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
         float v = (uB * mB + uA * mA) / (mB + mA);
         if (!(uA - v < 0.0f))
             return false;
-        float e = (float)((other->field_9c + field_9c) * 0.5);
+        float e = (float)((other->m_elasticity + m_elasticity) * 0.5);
         float vA2 = ((m_flags >> 12) & 1) ? v : v - e * (uA - v);
         float vB2 = ((other->m_flags >> 12) & 1) ? v : v - (uB - v) * e;
         *a = mA * (vA2 - uA);
@@ -365,7 +365,7 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
         CVector fA = Scale_559(cp, *a / mfThis);
         CVector fB = Scale_559(cp, -*b / mfOther);
         CVector pA = rA, pB = rB;
-        if ((m_typeStatus & 7) == 2 && !((m_flags >> 12) & 1) && !(field_40 & 4)) {
+        if ((m_typeStatus & 7) == 2 && !((m_flags >> 12) & 1) && !(m_physicalFlags & 4)) {
             if (n->z < 0.7f)
                 fA.z = (float)(fA.z * 0.3);
             if (m_status == 0) {
@@ -375,10 +375,10 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
             }
             if (g_c100ba) {
                 CVector t = {(float)(fA.x * -0.3), (float)(fA.y * -0.3), (float)(-0.3 * fA.z)};
-                Func_554180(t, pA);
+                ApplyFrictionForce(t, pA);
             }
         }
-        if ((other->m_typeStatus & 7) == 2 && !((other->m_flags >> 12) & 1) && !(other->field_40 & 4)) {
+        if ((other->m_typeStatus & 7) == 2 && !((other->m_flags >> 12) & 1) && !(other->m_physicalFlags & 4)) {
             if (n->z * -1.0 < 0.7)
                 fB.z = (float)(fB.z * 0.3);
             if (other->m_status == 0) {
@@ -388,21 +388,21 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
             }
             if (g_c100ba) {
                 CVector t = {(float)(fB.x * -0.3), (float)(fB.y * -0.3), (float)(-0.3 * fB.z)};
-                other->Func_554180(t, pB);
+                other->ApplyFrictionForce(t, pB);
             }
         }
         if (g_9e0c8e) {
             if ((CPhysical*)FindPlayerVehicle_560da0(-1, false) == this && (other->m_typeStatus & 7) == 2 && ((char*)other)[0x4a4] != 2)
-                other->field_40 &= ~2u;
+                other->m_physicalFlags &= ~2u;
             if ((CPhysical*)FindPlayerVehicle_560da0(-1, false) == other && (m_typeStatus & 7) == 2 && ((char*)this)[0x4a4] != 2)
-                field_40 &= ~2u;
+                m_physicalFlags &= ~2u;
         }
-        if (!(field_40 & 4))
-            Func_553b20(fA, pA, true);
-        if (!(other->field_40 & 4)) {
+        if (!(m_physicalFlags & 4))
+            ApplyForce(fA, pA, true);
+        if (!(other->m_physicalFlags & 4)) {
             if ((other->m_flags >> 5) & 1)
-                other->Func_5593d0();
-            other->Func_553b20(fB, pB, true);
+                other->UnapplySpeed();
+            other->ApplyForce(fB, pB, true);
         }
         gAudio.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
         gAudio.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
@@ -413,23 +413,23 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
     float uA = DotN_559(vA, cp), uB = DotN_559(*(CVector*)other->m_moveSpeed, cp);
     CVector dA = {rA.x - comThis.x, rA.y - comThis.y, rA.z - comThis.z};
     float mA = EffMass_559(this, dA, cp, mfThis);
-    float mB = other->field_8c * mfOther;
+    float mB = other->m_mass * mfOther;
     float v = (uB * mB + uA * mA) / (mB + mA);
     if (!(uA - v < 0.0f))
         return false;
-    float e = (float)((other->field_9c + field_9c) * 0.5);
+    float e = (float)((other->m_elasticity + m_elasticity) * 0.5);
     float vA2 = ((m_flags >> 12) & 1) ? v : v - e * (uA - v);
     float vB2 = ((other->m_flags >> 12) & 1) ? v : v - (uB - v) * e;
     *a = (vA2 - uA) * mA;
     *b = -((vB2 - uB) * mB);
     CVector fA = Scale_559(cp, *a / mfThis);
     CVector fB = Scale_559(cp, -*b / mfOther);
-    if (!(field_40 & 4) && !f3d) {
+    if (!(m_physicalFlags & 4) && !f3d) {
         if (fA.z < 0.0f)
             fA.z = 0.0f;
-        Func_553b20(fA, rA, true);
+        ApplyForce(fA, rA, true);
     }
-    if (!(other->field_40 & 4)) {
+    if (!(other->m_physicalFlags & 4)) {
         if (fB.z < 0.0f) {
             fB.z = 0.0f;
             if (fabs(uA) < 0.01) {
@@ -443,8 +443,8 @@ bool CPhysical::Func_559700(CEntity* otherE, void* cp, float* a, float* b) {
             fB.y = (float)(2.0 * fB.y);
         }
         if ((other->m_flags >> 5) & 1)
-            other->Func_5593d0();
-        other->Func_5539e0(fB);
+            other->UnapplySpeed();
+        other->ApplyMoveForce(fB);
     }
     gAudio.Func_512fb0(this, other, ucp[0x20], ucp[0x23], cp, n, *a / mA, 1.0f, false, false);
     gAudio.Func_512fb0(other, this, ucp[0x23], ucp[0x20], cp, n, *b / mB, 1.0f, false, false);
@@ -456,12 +456,12 @@ static inline void CollideAll_55(CPhysical* self, CEntity* e, CColPoint_55* pts,
                                  float* a, float* b) {
     for (int i = 0; i < n; i++) {
         CColPoint_55* cp = &pts[i];
-        if (self->Func_559700(e, cp, a, b)) {
-            self->Func_5538b0(*a, e, cp, 1.0f);
-            ((CPhysical*)e)->Func_5538b0(*b, self, cp, -1.0f);
+        if (self->ApplyCollision(e, cp, a, b)) {
+            self->RecordCollision(*a, e, cp, 1.0f);
+            ((CPhysical*)e)->RecordCollision(*b, self, cp, -1.0f);
             if (apply) {
                 float f = gSurfaceInfos.Func_5772f0(cp) / n;
-                if (self->Func_5568e0(e, f, cp)) {
+                if (self->ApplyFrictionBetween(e, f, cp)) {
                     self->m_flags |= 8;
                     e->m_flags |= 8;
                 }
@@ -477,8 +477,8 @@ static inline bool InRange13to16_55c(unsigned char v) { return v >= 0xd && v <= 
 static float ContactMass_55b(CPhysical* body, const CVector& offset, void* contact, float scale) {
     CVector cross;
     CrossProduct_5b3220(&cross, &offset, CpNormal_559(contact));
-    return (float)(1.0 / (cross.MagnitudeSqrInline() / (scale * body->field_90)
-                       + 1.0 / (body->field_8c * scale)));
+    return (float)(1.0 / (cross.MagnitudeSqrInline() / (scale * body->m_turnMass)
+                       + 1.0 / (body->m_mass * scale)));
 }
 
 static void ContactSound_55b(CPhysical* first, CPhysical* second, void* contact, bool reverse, float speed) {
@@ -495,7 +495,7 @@ static void ScaleVehicleContact_55b(CPhysical* body, CVector& force, CVector& of
         if (!body->m_status)
             offset = 0.8f * offset;
         if (g_c100ba)
-            body->Func_554180(-0.3f * force, offset);
+            body->ApplyFrictionForce(-0.3f * force, offset);
     }
 }
 
@@ -503,24 +503,24 @@ static void ScaleVehicleContact_55b(CPhysical* body, CVector& force, CVector& of
 bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) {
     CPhysical* other = static_cast<CPhysical*>(entity);
     unsigned char* surfaces = static_cast<unsigned char*>(contact);
-    bool linearA = (field_40 & 0x10) != 0;
-    bool linearB = (other->field_40 & 0x10) != 0;
-    bool fixedB = (other->field_40 & 4) && !(other->field_40 & 8);
-    float factorA = (field_40 & 1) ? 2.0f : 1.0f;
-    float factorB = (other->field_40 & 1) ? 2.0f : 1.0f;
+    bool linearA = (m_physicalFlags & 0x10) != 0;
+    bool linearB = (other->m_physicalFlags & 0x10) != 0;
+    bool fixedB = (other->m_physicalFlags & 4) && !(other->m_physicalFlags & 8);
+    float factorA = (m_physicalFlags & 1) ? 2.0f : 1.0f;
+    float factorB = (other->m_physicalFlags & 1) ? 2.0f : 1.0f;
     bool onA = false, onB = false;
-    if (linearB && !(field_40 & 0x60)) {
+    if (linearB && !(m_physicalFlags & 0x60)) {
         factorA = 10.0f;
         onA = reinterpret_cast<CPed*>(other)->field_568 == (int)this;
     }
-    if (linearA && !(other->field_40 & 0x60)) {
+    if (linearA && !(other->m_physicalFlags & 0x60)) {
         factorB = 10.0f;
         if ((m_typeStatus & 7) == 3) {
             CPed* ped = reinterpret_cast<CPed*>(this);
             onB = ped->field_568 == (int)other;
             if (ped->IsPlayer() && (other->m_typeStatus & 7) == 2 &&
                 (other->m_status == 4 || other->m_status == 5 || (m_flags & 0x1000))) {
-                double excess = other->field_8c - 2000.0;
+                double excess = other->m_mass - 2000.0;
                 factorB = (float)(1.0 / ((excess > 0.0 ? excess : 0.0) * (double)0.0002f + 1.0));
             }
         }
@@ -530,47 +530,47 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
 
     CVector offsetA = *static_cast<CVector*>(contact) - m_matrix->pos;
     CVector centreA = {0.0f, 0.0f, 0.0f}, centreB = centreA;
-    if (!(field_40 & 0x40))
-        Func_5b3260(&centreA, m_matrix, reinterpret_cast<CVector*>(&field_a4));
-    if (!(other->field_40 & 0x40))
-        Func_5b3260(&centreB, other->m_matrix, reinterpret_cast<CVector*>(&other->field_a4));
+    if (!(m_physicalFlags & 0x40))
+        Func_5b3260(&centreA, m_matrix, reinterpret_cast<CVector*>(&m_centreOfMass));
+    if (!(other->m_physicalFlags & 0x40))
+        Func_5b3260(&centreB, other->m_matrix, reinterpret_cast<CVector*>(&other->m_centreOfMass));
     if ((other->m_flags & 0x40004) && !fixedB) {
         if (linearA)
-            return Func_5547c0(other, contact, a);
-        CVector speed = *Func_553ca0(&speed, offsetA);
+            return ApplySoftCollision(other, contact, a);
+        CVector speed = *GetSpeedAtPoint(&speed, offsetA);
         float normalSpeed = DotN_559(speed, contact);
         if (normalSpeed < 0.0f) {
             if ((other->m_typeStatus & 7) == 4) {
                 float mass = ContactMass_55b(this, offsetA - centreA, contact, 1.0f);
-                *a = (m_flags & 0x1000) ? -normalSpeed * mass : -(1.0f + field_9c) * normalSpeed * mass;
+                *a = (m_flags & 0x1000) ? -normalSpeed * mass : -(1.0f + m_elasticity) * normalSpeed * mass;
                 *b = *a;
                 if (reinterpret_cast<char*>(other)[0x144] && *a > 20.0f) {
-                    reinterpret_cast<CObject*>(other)->Func_5b7ee0(*a, contact, CpNormal_559(contact), this, 0x37);
+                    reinterpret_cast<CObject*>(other)->TakeDamage(*a, contact, CpNormal_559(contact), this, 0x37);
                     if (!(other->m_flags & 1)) {
-                        if (!(field_40 & 4))
-                            Func_553b20(Scale_559(contact, *a * 0.2f), offsetA, true);
+                        if (!(m_physicalFlags & 4))
+                            ApplyForce(Scale_559(contact, *a * 0.2f), offsetA, true);
                         ContactSound_55b(this, other, contact, false, 0.2f * *a / mass);
                         return false;
                     }
                 }
                 char* info = *reinterpret_cast<char**>(reinterpret_cast<char*>(other) + 0x160);
                 if ((*a <= *reinterpret_cast<float*>(info + 0x14) && !(m_flags & 0x10)) ||
-                    (other->field_40 & 4)) {
+                    (other->m_physicalFlags & 4)) {
                     if (IsGlassModel(other))
                         Func_738a10(other, *a);
                     CVector force = Scale_559(contact, *a);
                     bool vehicle = (m_typeStatus & 7) == 2;
                     if (vehicle && CpNormal_559(contact)->z < 0.7f)
                         force.z *= 0.3f;
-                    if (!(field_40 & 4))
-                        Func_553b20(force, offsetA, !(vehicle && g_c100ba));
+                    if (!(m_physicalFlags & 4))
+                        ApplyForce(force, offsetA, !(vehicle && g_c100ba));
                     ContactSound_55b(this, other, contact, false, *a / mass);
                     return true;
                 }
                 if (IsGlassModel(other))
                     Func_739910(other, *a, *reinterpret_cast<CVector*>(m_moveSpeed),
                                  *static_cast<CVector*>(contact), 0);
-                else if (!(other->field_40 & 4))
+                else if (!(other->m_physicalFlags & 4))
                     other->SetIsStatic(0);
                 unsigned model = other->m_modelIndex;
                 unsigned& objFlags = *reinterpret_cast<unsigned*>(reinterpret_cast<char*>(other) + 0x140);
@@ -584,39 +584,39 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
                 } else if (!reinterpret_cast<CBaseModelInfo*>(gModelInfos[model])->Vfunc1()) {
                     objFlags |= 0x40;
                 }
-            } else if (!(other->field_40 & 4)) {
+            } else if (!(other->m_physicalFlags & 4)) {
                 other->SetIsStatic(0);
                 StatHit_559();
             }
         }
         if (other->m_flags & 0x40004)
             return false;
-        if (!(other->field_40 & 4))
+        if (!(other->m_physicalFlags & 4))
             other->AddToMovingList();
     }
 
     CVector speedA = linearA ? *reinterpret_cast<CVector*>(m_moveSpeed)
                             : SpeedAt_559(this, offsetA, surfaces[0x20]);
     float uA = DotN_559(speedA, contact);
-    float restitution = (float)((field_9c + other->field_9c) * 0.5);
+    float restitution = (float)((m_elasticity + other->m_elasticity) * 0.5);
     if (linearA && linearB) {
         float uB = DotN_559(*reinterpret_cast<CVector*>(other->m_moveSpeed), contact);
         bool both = reinterpret_cast<CPed*>(this)->m_pedState == 0xb;
-        float massA = field_8c, massB = other->field_8c;
+        float massA = m_mass, massB = other->m_mass;
         float shared = both ? (uA * (massA + massA) + massB * uB) / (massB + massA + massA)
                             : (uB < 0.0f ? uB : 0.0f);
         if (!(uA - shared < 0.0f))
             return false;
         float vA = (m_flags & 0x1000) ? shared : shared - restitution * (uA - shared);
         *a = (vA - uA) * massA;
-        if (!(field_40 & 4))
-            Func_5539e0(Scale_559(contact, *a));
+        if (!(m_physicalFlags & 4))
+            ApplyMoveForce(Scale_559(contact, *a));
         ContactSound_55b(this, other, contact, false, *a / massA);
         if (both && uB - shared < 0.0f) {
             float vB = (other->m_flags & 0x1000) ? shared : shared - restitution * (uB - shared);
             *b = -((vB - uB) * massB);
-            if (!(other->field_40 & 4))
-                other->Func_5539e0(Scale_559(contact, -*b));
+            if (!(other->m_physicalFlags & 4))
+                other->ApplyMoveForce(Scale_559(contact, -*b));
             ContactSound_55b(other, this, contact, true, *b / massB);
         }
         return true;
@@ -626,8 +626,8 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
     CVector speedB = linearB ? *reinterpret_cast<CVector*>(other->m_moveSpeed)
                             : SpeedAt_559(other, offsetB, surfaces[0x23]);
     float uB = DotN_559(speedB, contact);
-    float massA = linearA ? field_8c * factorA : ContactMass_55b(this, offsetA - centreA, contact, factorA);
-    float massB = linearB ? other->field_8c * factorB : ContactMass_55b(other, offsetB - centreB, contact, factorB);
+    float massA = linearA ? m_mass * factorA : ContactMass_55b(this, offsetA - centreA, contact, factorA);
+    float massB = linearB ? other->m_mass * factorB : ContactMass_55b(other, offsetB - centreB, contact, factorB);
     float shared = linearA && fixedB ? uB : (uA * massA + uB * massB) / (massA + massB);
     if (!(uA - shared < 0.0f))
         return false;
@@ -638,22 +638,22 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
     CVector forceA = Scale_559(contact, *a / factorA);
     CVector forceB = Scale_559(contact, -*b / factorB);
     if (linearA) {
-        if (!(field_40 & 4)) {
+        if (!(m_physicalFlags & 4)) {
             if (forceA.z < 0.0f) forceA.z = 0.0f;
             if (onB) {
                 forceA.x *= 2.0f;
                 forceA.y *= 2.0f;
             }
-            Func_5539e0(forceA);
+            ApplyMoveForce(forceA);
         }
-        if (!(other->field_40 & 4) && !onB)
-            other->Func_553b20(forceB, offsetB, true);
+        if (!(other->m_physicalFlags & 4) && !onB)
+            other->ApplyForce(forceB, offsetB, true);
     } else if (linearB) {
-        if (!(field_40 & 4) && !onA) {
+        if (!(m_physicalFlags & 4) && !onA) {
             if (forceA.z < 0.0f) forceA.z = 0.0f;
-            Func_553b20(forceA, offsetA, true);
+            ApplyForce(forceA, offsetA, true);
         }
-        if (!(other->field_40 & 4)) {
+        if (!(other->m_physicalFlags & 4)) {
             if (forceB.z < 0.0f) {
                 forceB.z = 0.0f;
                 if (fabs(uA) < 0.01) {
@@ -665,18 +665,18 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
                 forceB.x *= 2.0f;
                 forceB.y *= 2.0f;
             }
-            other->Func_5539e0(forceB);
+            other->ApplyMoveForce(forceB);
         }
     } else {
         float normalZ = CpNormal_559(contact)->z;
         ScaleVehicleContact_55b(this, forceA, offsetA, normalZ, (double)0.7f);
         ScaleVehicleContact_55b(other, forceB, offsetB, -normalZ, (double)0.7f);
-        if (!(field_40 & 4))
-            Func_553b20(forceA, offsetA, true);
-        if (!(other->field_40 & 4)) {
+        if (!(m_physicalFlags & 4))
+            ApplyForce(forceA, offsetA, true);
+        if (!(other->m_physicalFlags & 4)) {
             if (other->m_flags & 0x20)
-                other->Func_5593d0();
-            other->Func_553b20(forceB, offsetB, true);
+                other->UnapplySpeed();
+            other->ApplyForce(forceB, offsetB, true);
         }
     }
     ContactSound_55b(this, other, contact, false, *a / massA);
@@ -689,22 +689,22 @@ static inline void CollideMoving_55c(CPhysical* self, CEntity* e, char* cp, int 
     for (int i = 0; i < n; i++, cp += 0x2c) {
         if (!ignoreE && !InRange13to16_55c(cp[0x21])
             && !(test24 ? InRange13to16_55c(cp[0x24]) : InRange13to16_55c(cp[0x21]))) { // sic: 2nd test of +0x21 in one case
-            if (self->Func_559700(e, cp, a, b)) {
+            if (self->ApplyCollision(e, cp, a, b)) {
                 if (*maxA < *a)
                     *maxA = *a;
                 if (*maxB < *b)
                     *maxB = *b;
-                self->Func_5538b0(*a, e, cp, 1.0f);
-                ((CPhysical*)e)->Func_5538b0(*b, self, cp, -1.0f);
+                self->RecordCollision(*a, e, cp, 1.0f);
+                ((CPhysical*)e)->RecordCollision(*b, self, cp, -1.0f);
                 float f = ((CSurfaceInfos_55*)&gSurfaceInfos)->Func_5772f0(cp) / n;
                 if ((self->m_typeStatus & 7) == 2 && (e->m_typeStatus & 7) == 2
                     && (gF_940058 < ((CVector*)self->m_moveSpeed)->MagnitudeSqr()
-                        || gF_94005c < ((CVector*)self->field_50)->MagnitudeSqr()))
+                        || gF_94005c < ((CVector*)self->m_turnSpeed)->MagnitudeSqr()))
                     f = gF_940054 * *a * f;
-                if (e->Func_468240()) {
-                    if (self->Func_5563b0(f, cp))
+                if (e->IsStaticOrWaitingForCollision()) {
+                    if (self->ApplyFriction(f, cp))
                         self->m_flags |= 8;
-                } else if (self->Func_5568e0(e, f, cp)) {
+                } else if (self->ApplyFrictionBetween(e, f, cp)) {
                     self->m_flags |= 8;
                     e->m_flags |= 8;
                 }
@@ -713,7 +713,7 @@ static inline void CollideMoving_55c(CPhysical* self, CEntity* e, char* cp, int 
             (*count)++;
             self->Func_55b230(e, cp, a, b);
             if (InRange13to16_55c(cp[0x24]))
-                ((CPhysical*)e)->Func_5538b0(*b, self, cp, -1.0f);
+                ((CPhysical*)e)->RecordCollision(*b, self, cp, -1.0f);
         }
     }
 }
@@ -734,13 +734,13 @@ static inline void HitObjectFromAbove_55c(CEntity* obj, CEntity* veh, char* cp) 
             return;
         }
     }
-    ((CObject*)obj)->Func_5b7ee0(50.0f, cp, cp + 0x10, veh, 0x32);
+    ((CObject*)obj)->TakeDamage(50.0f, cp, cp + 0x10, veh, 0x32);
     inv.Func_5b1130();
 }
 
 // collision of this against the entity lists of sector (x, y) and its repeat sector
 // 0x55c9d0
-bool CPhysical::Func_55c9d0(int x, int y) {
+bool CPhysical::ProcessCollisionSector(int x, int y) {
     static CColPoint_55 colPoints[32]; // 0xc00aa0
     char* cps = (char*)colPoints;
     float a = -1.0f, b = -1.0f;
@@ -749,7 +749,7 @@ bool CPhysical::Func_55c9d0(int x, int y) {
     int list = 4;
     bool result = false;
     CVector centre;
-    Func_543d50(&centre);
+    GetBoundCentreNoReturn(&centre);
     int cx = x > 0 ? x : 0;
     if (cx >= 0x77)
         cx = 0x77;
@@ -773,16 +773,16 @@ bool CPhysical::Func_55c9d0(int x, int y) {
             if (!(e->m_flags & 1) || e == this || *(unsigned short*)&e->field_2c == gScanCode)
                 continue;
             CPhysical* pe = (CPhysical*)e;
-            if (!e->Func_544060(&centre, radius)) {
-                if (*(CEntity**)&field_128 == e && *(CEntity**)&field_fc != e)
-                    field_128 = 0;
+            if (!e->IsPointInBoundSphere(&centre, radius)) {
+                if (*(CEntity**)&m_ignoredCollisionEntity == e && *(CEntity**)&m_attachedTo != e)
+                    m_ignoredCollisionEntity = 0;
                 unsigned char t = e->m_typeStatus & 7;
-                if (t > 1 && t < 5 && *(CPhysical**)&pe->field_128 == this && *(CPhysical**)&pe->field_fc != this)
-                    pe->field_128 = 0;
+                if (t > 1 && t < 5 && *(CPhysical**)&pe->m_ignoredCollisionEntity == this && *(CPhysical**)&pe->m_attachedTo != this)
+                    pe->m_ignoredCollisionEntity = 0;
                 continue;
             }
-            field_40 &= ~0x1000u;
-            unsigned f40 = field_40;
+            m_physicalFlags &= ~0x1000u;
+            unsigned f40 = m_physicalFlags;
             D = 0;
             f19 = 0;
             f2a = 0;
@@ -794,10 +794,10 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                 char* v;
                 if ((f40 & 4) && ((m_typeStatus & 7) != 2 || *(int*)((char*)this + 0x594) == 6))
                     D = 1;
-                else if ((v = *(char**)&field_fc) != 0 && (v[0x36] & 7) > 1 && (v[0x36] & 7) < 5
+                else if ((v = *(char**)&m_attachedTo) != 0 && (v[0x36] & 7) > 1 && (v[0x36] & 7) < 5
                          && (*(unsigned char*)(v + 0x40) & 4))
                     D = 1;
-                else if (*(CEntity**)&field_128 == e)
+                else if (*(CEntity**)&m_ignoredCollisionEntity == e)
                     D = 1;
                 else if ((f40 & 0x80) && !(f40 & 2))
                     D = 1;
@@ -810,15 +810,15 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                 *(unsigned short*)&e->field_2c = gScanCode;
                 if (!D) {
                     int n = ProcessEntityCollision((int)e, (int)cps);
-                    if ((field_40 & 0x10000) && !f19 && n > 0)
+                    if ((m_physicalFlags & 0x10000) && !f19 && n > 0)
                         return true;
-                    if (n == 0 && *(CEntity**)&field_128 == e && (CPhysical*)FindPlayerPed(-1) == this)
-                        field_128 = 0;
+                    if (n == 0 && *(CEntity**)&m_ignoredCollisionEntity == e && (CPhysical*)FindPlayerPed(-1) == this)
+                        m_ignoredCollisionEntity = 0;
                 }
                 continue;
             }
 
-            if ((e->m_typeStatus & 7) == 1 || (pe->field_40 & 8) || f2a) {
+            if ((e->m_typeStatus & 7) == 1 || (pe->m_physicalFlags & 8) || f2a) {
                 // against a building / fixed entity: only this moves
                 *(unsigned short*)&e->field_2c = gScanCode;
                 int n = ProcessEntityCollision((int)e, (int)cps);
@@ -831,21 +831,21 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                 if ((m_flags >> 3) & 1) {
                     for (int i = n; i; i--, cp += 0x2c) {
                         if (!E && !InRange13to16_55c(cp[0x21])) {
-                            if (Func_555cd0(e, cp, &a, &move, &turn)) {
+                            if (ApplyBuildingCollision(e, cp, &a, &move, &turn)) {
                                 hits++;
                                 if (maxA < a)
                                     maxA = a;
                                 if (!((m_typeStatus & 7) == 2 && *(int*)((char*)this + 0x590) == 5 && cp[0x23] == 0x2b))
-                                    Func_5538b0(a, e, cp, 1.0f);
+                                    RecordCollision(a, e, cp, 1.0f);
                             }
                         } else
-                            Func_5547c0(e, cp, &a);
+                            ApplySoftCollision(e, cp, &a);
                     }
                 } else {
                     for (int i = n; i; i--, cp += 0x2c) {
                         float f;
                         if (!E && !InRange13to16_55c(cp[0x21])) {
-                            if (!Func_555cd0(e, cp, &a, &move, &turn))
+                            if (!ApplyBuildingCollision(e, cp, &a, &move, &turn))
                                 continue;
                             hits++;
                             if (maxA < a)
@@ -855,7 +855,7 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                                 if (*(int*)((char*)this + 0x590) == 5 && cp[0x23] == 0x2b)
                                     f = 0.0f;
                                 else
-                                    Func_5538b0(a, e, cp, 1.0f);
+                                    RecordCollision(a, e, cp, 1.0f);
                                 if (m_modelIndex == 0x1b9)
                                     f = f * 0.2f;
                                 else if (*(int*)((char*)this + 0x590) == 5) {
@@ -869,23 +869,23 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                                     if (st == 5)
                                         f = f * 3.0f;
                                     else if (0.3f < m_matrix->at.z && !(gF_940058 <= ((CVector*)m_moveSpeed)->MagnitudeSqr())
-                                             && !(gF_94005c <= ((CVector*)field_50)->MagnitudeSqr()))
+                                             && !(gF_94005c <= ((CVector*)m_turnSpeed)->MagnitudeSqr()))
                                         f = 0.0f;
                                     else if (st == 4 || DotProduct_55c((CVector*)(cp + 0x10), &m_matrix->at) < 0.707f)
-                                        f = gF_940050 * a / field_8c * f;
+                                        f = gF_940050 * a / m_mass * f;
                                 }
                                 if ((m_typeStatus & 7) == 2 && *(int*)((char*)this + 0x594) == 6)
                                     f = f + f;
                             } else {
                                 f = gF_940050 * a * f;
-                                Func_5538b0(a, e, cp, 1.0f);
+                                RecordCollision(a, e, cp, 1.0f);
                             }
                         } else {
-                            if (!Func_5547c0(e, cp, &a) || (cp[0x20] == 0x3c && cp[0x23] == 0x3c))
+                            if (!ApplySoftCollision(e, cp, &a) || (cp[0x20] == 0x3c && cp[0x23] == 0x3c))
                                 continue;
                             f = gSurfaceInfos.Func_5772f0(cp);
                         }
-                        if (Func_5563b0(f, cp))
+                        if (ApplyFriction(f, cp))
                             m_flags |= 8;
                     }
                 }
@@ -895,23 +895,23 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                 m_moveSpeed[0] += move.x * inv;
                 m_moveSpeed[1] += move.y * inv;
                 m_moveSpeed[2] += move.z * inv;
-                field_50[0] += turn.x * inv;
-                field_50[1] += turn.y * inv;
-                field_50[2] += turn.z * inv;
+                m_turnSpeed[0] += turn.x * inv;
+                m_turnSpeed[1] += turn.y * inv;
+                m_turnSpeed[2] += turn.z * inv;
                 if (!g_c100ba && m_status == 0 && (m_typeStatus & 7) == 2 && 0.2f < fabsf(m_moveSpeed[0])
-                    && 0.2f < fabsf(m_moveSpeed[1]) && !(field_40 & 0x100)) {
+                    && 0.2f < fabsf(m_moveSpeed[1]) && !(m_physicalFlags & 0x100)) {
                     float fn = (float)n;
-                    field_50[3] -= move.x * 0.3f / fn;
-                    field_50[4] -= move.y * 0.3f / fn;
+                    m_turnSpeed[3] -= move.x * 0.3f / fn;
+                    m_turnSpeed[4] -= move.y * 0.3f / fn;
                     CVector tt = {turn.x * -0.3f, turn.y * -0.3f, turn.z * -0.3f};
                     CVector q;
                     CVector* p = DivideVector(&q, &tt, fn);
-                    field_50[6] += p->x;
-                    field_50[7] += p->y;
-                    field_50[8] += p->z;
+                    m_turnSpeed[6] += p->x;
+                    m_turnSpeed[7] += p->y;
+                    m_turnSpeed[8] += p->z;
                 }
                 if ((e->m_typeStatus & 7) == 4 && ((char*)e)[0x144] && 20.0f < maxA)
-                    ((CObject*)e)->Func_5b7ee0(maxA, cps, cps + 0x10, this, 0x37);
+                    ((CObject*)e)->TakeDamage(maxA, cps, cps + 0x10, this, 0x37);
                 if (!g_c100b4)
                     return true;
                 result = true;
@@ -930,44 +930,44 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                 char* cp = cps;
                 for (int i = n; i; i--, cp += 0x2c) {
                     if (!E && !InRange13to16_55c(cp[0x21]) && !InRange13to16_55c(cp[0x24])) {
-                        if (!Func_559700(e, cp, &a, &b))
+                        if (!ApplyCollision(e, cp, &a, &b))
                             continue;
                         if (maxA < a)
                             maxA = a;
                         if (maxB < b)
                             maxB = b;
-                        Func_5538b0(a, e, cp, 1.0f);
+                        RecordCollision(a, e, cp, 1.0f);
                     } else {
                         count++;
                         Func_55b230(e, cp, &a, &b);
                         if (!InRange13to16_55c(cp[0x24]))
                             continue;
                     }
-                    pe->Func_5538b0(b, this, cp, -1.0f);
+                    pe->RecordCollision(b, this, cp, -1.0f);
                 }
             } else if (mine) {
-                CVector v5c = *(CVector*)&field_50[3], v68 = *(CVector*)&field_50[6];
+                CVector v5c = *(CVector*)&m_turnSpeed[3], v68 = *(CVector*)&m_turnSpeed[6];
                 m_flags &= ~8u;
                 CVector zero = {0.0f, 0.0f, 0.0f};
-                *(CVector*)&field_50[3] = zero;
-                *(CVector*)&field_50[6] = zero;
+                *(CVector*)&m_turnSpeed[3] = zero;
+                *(CVector*)&m_turnSpeed[6] = zero;
                 CollideMoving_55c(this, e, cps, n, E, true, &a, &b, &maxA, &maxB, &count);
                 if (!(m_flags & 8)) {
                     m_flags |= 8;
-                    *(CVector*)&field_50[3] = v5c;
-                    *(CVector*)&field_50[6] = v68;
+                    *(CVector*)&m_turnSpeed[3] = v5c;
+                    *(CVector*)&m_turnSpeed[6] = v68;
                 }
             } else if ((e->m_flags >> 3) & 1) {
-                CVector v5c = *(CVector*)&pe->field_50[3], v68 = *(CVector*)&pe->field_50[6];
+                CVector v5c = *(CVector*)&pe->m_turnSpeed[3], v68 = *(CVector*)&pe->m_turnSpeed[6];
                 e->m_flags &= ~8u;
                 CVector zero = {0.0f, 0.0f, 0.0f};
-                *(CVector*)&pe->field_50[3] = zero;
-                *(CVector*)&pe->field_50[6] = zero;
+                *(CVector*)&pe->m_turnSpeed[3] = zero;
+                *(CVector*)&pe->m_turnSpeed[6] = zero;
                 CollideMoving_55c(this, e, cps, n, E, true, &a, &b, &maxA, &maxB, &count);
                 if (!(e->m_flags & 8)) {
                     e->m_flags |= 8;
-                    *(CVector*)&pe->field_50[3] = v5c;
-                    *(CVector*)&pe->field_50[6] = v68;
+                    *(CVector*)&pe->m_turnSpeed[3] = v5c;
+                    *(CVector*)&pe->m_turnSpeed[6] = v68;
                 }
             } else
                 CollideMoving_55c(this, e, cps, n, E, false, &a, &b, &maxA, &maxB, &count);
@@ -978,19 +978,19 @@ bool CPhysical::Func_55c9d0(int x, int y) {
                     || ((e->m_flags & 0x1000) && 0.0025f < ((CVector*)m_moveSpeed)->MagnitudeSqr())))
                 ((CPed*)e)->HandleHitByVehicle(this, maxB, 0);
             else if (tt == 3 && te == 2 && *(int*)((char*)e + 0x594) == 6
-                     && (0.2f < DotProduct_55c((CVector*)pe->m_moveSpeed, (CVector*)&field_e0[0])
+                     && (0.2f < DotProduct_55c((CVector*)pe->m_moveSpeed, (CVector*)&m_collisionNormal[0])
                          || ((((CPed*)this)->field_474 & 0x100000)
                              && 0.0005f < ((CVector*)pe->m_moveSpeed)->MagnitudeSqr())))
                 ((CPed*)this)->HandleHitByVehicle(e, maxA + maxA, 0);
             else if (te == 4 && (e->m_flags & 1) && tt == 2) {
                 unsigned char c = ((unsigned char*)e)[0x144];
                 if (c && 20.0f < maxB)
-                    ((CObject*)e)->Func_5b7ee0(maxB, cps, cps + 0x10, this, 0x32);
+                    ((CObject*)e)->TakeDamage(maxB, cps, cps + 0x10, this, 0x32);
                 else if (c >= 0x14)
                     HitObjectFromAbove_55c(e, this, cps);
             } else if (tt == 4 && (m_flags & 1) && te == 2) {
                 if (((unsigned char*)this)[0x144] && 20.0f < maxB)
-                    ((CObject*)this)->Func_5b7ee0(maxB, cps, cps + 0x10, e, 0x32);
+                    ((CObject*)this)->TakeDamage(maxB, cps, cps + 0x10, e, 0x32);
                 else if (((unsigned char*)e)[0x144] >= 0x14) // sic: the vehicle's byte +0x144
                     HitObjectFromAbove_55c(this, e, cps);
             }
@@ -1009,14 +1009,14 @@ bool CPhysical::Func_55c9d0(int x, int y) {
 }
 
 // 0x55de60
-bool CPhysical::Func_55de60(void* lists) {
+bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
     static CColPoint_55 colPoints[32]; // 0xc01028
     float a = -1.0f, b = -1.0f;
     if (!(m_flags & 1))
         return false;
     float radius = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
     CVector centre;
-    Func_543d50(&centre);
+    GetBoundCentreNoReturn(&centre);
     int i = 2;
     void** list;
     do {
@@ -1038,7 +1038,7 @@ bool CPhysical::Func_55de60(void* lists) {
                     skip = true;
             }
             if (e == this || skip || *(short*)&e->field_2c == (short)gScanCode || !(e->m_flags & 1)
-                || !e->Func_544060(&centre, radius))
+                || !e->IsPointInBoundSphere(&centre, radius))
                 continue;
             *(short*)&e->field_2c = gScanCode;
             int n = ProcessEntityCollision((int)e, (int)colPoints);
@@ -1049,28 +1049,28 @@ bool CPhysical::Func_55de60(void* lists) {
             if (mine && ((e->m_flags >> 3) & 1))
                 CollideAll_55(this, e, colPoints, n, false, &a, &b);
             else if (mine) {
-                CVector v5c = *(CVector*)&field_50[3], v68 = *(CVector*)&field_50[6];
+                CVector v5c = *(CVector*)&m_turnSpeed[3], v68 = *(CVector*)&m_turnSpeed[6];
                 m_flags &= ~8u;
                 CVector zero = {0.0f, 0.0f, 0.0f};
-                *(CVector*)&field_50[3] = zero;
-                *(CVector*)&field_50[6] = zero;
+                *(CVector*)&m_turnSpeed[3] = zero;
+                *(CVector*)&m_turnSpeed[6] = zero;
                 CollideAll_55(this, e, colPoints, n, true, &a, &b);
                 if (!(m_flags & 8)) {
                     m_flags |= 8;
-                    *(CVector*)&field_50[3] = v5c;
-                    *(CVector*)&field_50[6] = v68;
+                    *(CVector*)&m_turnSpeed[3] = v5c;
+                    *(CVector*)&m_turnSpeed[6] = v68;
                 }
             } else if ((e->m_flags >> 3) & 1) {
-                CVector v5c = *(CVector*)&p->field_50[3], v68 = *(CVector*)&p->field_50[6];
+                CVector v5c = *(CVector*)&p->m_turnSpeed[3], v68 = *(CVector*)&p->m_turnSpeed[6];
                 e->m_flags &= ~8u;
                 CVector zero = {0.0f, 0.0f, 0.0f};
-                *(CVector*)&p->field_50[3] = zero;
-                *(CVector*)&p->field_50[6] = zero;
+                *(CVector*)&p->m_turnSpeed[3] = zero;
+                *(CVector*)&p->m_turnSpeed[6] = zero;
                 CollideAll_55(this, e, colPoints, n, true, &a, &b);
                 if (!(e->m_flags & 8)) {
                     e->m_flags |= 8;
-                    *(CVector*)&p->field_50[3] = v5c;
-                    *(CVector*)&p->field_50[6] = v68;
+                    *(CVector*)&p->m_turnSpeed[3] = v5c;
+                    *(CVector*)&p->m_turnSpeed[6] = v68;
                 }
             } else
                 CollideAll_55(this, e, colPoints, n, true, &a, &b);
@@ -1086,11 +1086,11 @@ bool CPhysical::Func_55de60(void* lists) {
 }
 
 // 0x55e750
-bool CPhysical::Func_55e750() {
+bool CPhysical::ProcessCollisionSectors() {
     m_flags &= ~2u;
     if ((m_typeStatus & 7) == 3) {
         CPed* ped = (CPed*)this;
-        if (field_fc == 0 && !(field_40 & 0x19000)) {
+        if (m_attachedTo == 0 && !(m_physicalFlags & 0x19000)) {
             ped->field_568 = 0;
             if (ped->field_46c & 1)
                 ped->field_46c = ped->field_46c & ~1u | 2;
@@ -1100,7 +1100,7 @@ bool CPhysical::Func_55e750() {
         && ((CPedIntelligence_55e*)((CPed*)this)->m_intelligence)->Func_61d520()) {
         char t = ((CPedIntelligence_55e*)((CPed*)this)->m_intelligence)->Func_61d520()[0xe];
         if (t == 1 || t == 2 || t == 3 || t == 5)
-            field_40 |= 0x1000;
+            m_physicalFlags |= 0x1000;
     }
     NextScanCode_55();
     CRect r;
@@ -1109,17 +1109,17 @@ bool CPhysical::Func_55e750() {
     int y1 = (int)floor((float)(r.bottom / 50.0 + 60.0)), y0 = (int)floor((float)(r.top / 50.0 + 60.0));
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++)
-            if (Func_55c9d0(x, y))
+            if (ProcessCollisionSector(x, y))
                 return true;
     return false;
 }
 
 // 0x55e910
-bool CPhysical::Func_55e910() {
+bool CPhysical::ProcessCollisionEntrySectors() {
     m_flags &= ~2u;
     NextScanCode_55();
     for (char* n = (char*)field_b0; n; n = *(char**)(n + 0x10))
-        if (Func_55de60(*(void**)(n + 8)))
+        if (ProcessCollisionRepeatSector(*(void**)(n + 8)))
             return true;
     return false;
 }
@@ -1130,14 +1130,14 @@ static inline int Sector_55(float f) { return (int)floor((float)(f / 50.0 + 60.0
 void CPhysical::ProcessShift() {
     CRect r;
     GetBoundRect(&r);
-    field_d4 = 0.0f;
-    if (m_status == 2 || (field_40 & 0xe0)) {
-        if (field_40 & 0xe0) {
+    m_movedDistance = 0.0f;
+    if (m_status == 2 || (m_physicalFlags & 0xe0)) {
+        if (m_physicalFlags & 0xe0) {
             CVector zero = {0.0f, 0.0f, 0.0f};
-            *(CVector*)&field_50[0] = zero;
+            *(CVector*)&m_turnSpeed[0] = zero;
         }
         m_flags = m_flags & ~0x10u | 0x20;
-        Func_553530();
+        UpdateSectorEntries();
         return;
     }
     if ((m_flags >> 12) & 1) {
@@ -1153,32 +1153,32 @@ void CPhysical::ProcessShift() {
             m_moveSpeed[1] *= f;
             m_moveSpeed[2] *= f;
             f = pow(gF_940030, gTimeStep);
-            field_50[0] *= f;
-            field_50[1] *= f;
-            field_50[2] *= f;
+            m_turnSpeed[0] *= f;
+            m_turnSpeed[1] *= f;
+            m_turnSpeed[2] *= f;
         }
     }
     CMatrix saved;
     saved.Func_5b2440(m_matrix);
-    Func_558b70();
+    ApplySpeed();
     m_matrix->Func_5b1920();
     IncrementScanCode();
     bool hit = false;
     if ((m_typeStatus & 7) == 2)
-        field_40 |= 0x8000;
+        m_physicalFlags |= 0x8000;
     int x0 = Sector_55(r.left), y0 = Sector_55(r.top), x1 = Sector_55(r.right), y1 = Sector_55(r.bottom);
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++)
-            if (Func_5575f0(x, y))
+            if (ProcessShiftSector(x, y))
                 hit = true;
-    field_40 &= ~0x8000u;
+    m_physicalFlags &= ~0x8000u;
     if (hit || (m_typeStatus & 7) == 2) {
         NextScanCode_55();
         hit = false;
         x0 = Sector_55(r.left), y0 = Sector_55(r.top), x1 = Sector_55(r.right), y1 = Sector_55(r.bottom);
         for (int y = y0; y <= y1; y++)
             for (int x = x0; x <= x1; x++)
-                if (Func_55c9d0(x, y)) {
+                if (ProcessCollisionSector(x, y)) {
                     if (!g_c100b4)
                         goto restore;
                     hit = true;
@@ -1193,9 +1193,9 @@ void CPhysical::ProcessShift() {
     m_flags = m_flags & ~0x10u | 0x20;
     {
         float dx = m_matrix->pos.x - saved.pos.x, dy = m_matrix->pos.y - saved.pos.y, dz = m_matrix->pos.z - saved.pos.z;
-        field_d4 = sqrtf(dx * dx + dy * dy + dz * dz);
+        m_movedDistance = sqrtf(dx * dx + dy * dy + dz * dz);
     }
-    Func_553530();
+    UpdateSectorEntries();
     saved.Func_5b1130();
 }
 
@@ -1207,7 +1207,7 @@ bool CPhysical::TestCollision(int moveFirst) {
     saved.Func_5b2440(m_matrix);
     unsigned keep = m_flags & 1;
     m_flags &= ~1u;
-    field_40 |= 0x11000;
+    m_physicalFlags |= 0x11000;
     bool flagged = false;
     unsigned* f474 = (unsigned*)((char*)this + 0x474);
     if ((((unsigned char*)this)[0x36] & 7) == 3 && (*f474 & 0x8000)) {
@@ -1215,9 +1215,9 @@ bool CPhysical::TestCollision(int moveFirst) {
         flagged = true;
     }
     if ((char)moveFirst)
-        Func_558b70();
-    bool r = Func_55e750();
-    field_40 &= ~0x11000u;
+        ApplySpeed();
+    bool r = ProcessCollisionSectors();
+    m_physicalFlags &= ~0x11000u;
     m_flags ^= (keep ^ m_flags) & 1;
     m_matrix->Func_5b1e10(&saved);
     if (flagged)
@@ -1228,27 +1228,27 @@ bool CPhysical::TestCollision(int moveFirst) {
 
 // 0x55ee80
 void CPhysical::ProcessCollision() {
-    field_40 &= ~0x9000u;
-    field_d4 = 0.0f;
-    if (!(m_flags & 1) || (field_40 & 0x20000)) {
+    m_physicalFlags &= ~0x9000u;
+    m_movedDistance = 0.0f;
+    if (!(m_flags & 1) || (m_physicalFlags & 0x20000)) {
         m_flags = m_flags & ~0x10u | 0x20;
-        Func_553530();
+        UpdateSectorEntries();
         return;
     }
     if (m_status == 2) {
-        if (Func_55e910() && m_status == 2) {
+        if (ProcessCollisionEntrySectors() && m_status == 2) {
             m_status = 3;
             if (m_type == 2)
                 SlowVehicleAtPathNode((CUnk_422467*)this);
         }
         m_flags = m_flags & ~0x10u | 0x20;
-        Func_553530();
+        UpdateSectorEntries();
         return;
     }
     if (m_status == 12)
         gta_missing_at(0x55ef19, "CPhysical::ProcessCollision status 12 (wheel col points) branch");
     char* self = (char*)this;
-    float saved9c = field_9c;
+    float saved9c = m_elasticity;
     float step = gTimeStep;
     CVector savedSpeed = *(CVector*)m_moveSpeed;
     char flagA = 0, flagB = 0;
@@ -1257,13 +1257,13 @@ void CPhysical::ProcessCollision() {
     unsigned char steps = (unsigned char)GetCollisionSubSteps((int)&flagA, (int)&flagB);
     float subStep = step / steps;
     if (flagA) {
-        Func_558b70();
+        ApplySpeed();
         m_matrix->Func_5b1920();
         unsigned usesCol = m_flags & 1;
         m_flags &= ~1u;
-        field_40 = field_40 & ~0x9000u | 0x10000;
-        bool hit = Func_55e750();
-        field_40 &= ~0x10000u;
+        m_physicalFlags = m_physicalFlags & ~0x9000u | 0x10000;
+        bool hit = ProcessCollisionSectors();
+        m_physicalFlags &= ~0x10000u;
         m_flags ^= (usesCol ^ m_flags) & 1;
         if (!hit) {
             if (m_type == 2)
@@ -1273,22 +1273,22 @@ void CPhysical::ProcessCollision() {
         m_matrix->Func_5b1e10(&saved);
         *(CVector*)m_moveSpeed = savedSpeed;
         if (m_type == 2 && (self[0x428] & 1))
-            field_9c *= gF_94002c;
+            m_elasticity *= gF_94002c;
     }
     for (unsigned short i = 1; i < steps; i++) {
         float t = i * subStep;
         if (!(0.00001f < t))
             t = 0.00001f;
         gTimeStep = t;
-        Func_558b70();
-        bool hit = Func_55e750();
+        ApplySpeed();
+        bool hit = ProcessCollisionSectors();
         if (m_type == 3 && m_moveSpeed[2] == 0.0f && !((((CPed*)this)->field_46c >> 1) & 1)
             && (((CPed*)this)->field_46c & 1))
             saved.pos.z = m_matrix->pos.z;
         m_matrix->Func_5b1e10(&saved);
         Func_552fc0(step);
         if (hit) {
-            field_9c = saved9c;
+            m_elasticity = saved9c;
             saved.Func_5b1130();
             return;
         }
@@ -1311,11 +1311,11 @@ void CPhysical::ProcessCollision() {
             }
         }
     }
-    Func_558b70();
+    ApplySpeed();
     m_matrix->Func_5b1920();
-    field_40 &= ~0x9000u;
-    if (m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f && field_50[0] == 0.0f
-        && field_50[1] == 0.0f && field_50[2] == 0.0f && !(field_40 & 0x800) && m_status != 0
+    m_physicalFlags &= ~0x9000u;
+    if (m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f && m_moveSpeed[2] == 0.0f && m_turnSpeed[0] == 0.0f
+        && m_turnSpeed[1] == 0.0f && m_turnSpeed[2] == 0.0f && !(m_physicalFlags & 0x800) && m_status != 0
         && !(m_type == 2 && (self[0x42c] & 2))
         && !(m_type == 3 && (((CPed*)this)->IsPlayer() || (((CPed*)this)->field_474 & 0x8000)
                              || !(((CPed*)this)->field_46c & 1)))) {
@@ -1325,22 +1325,22 @@ void CPhysical::ProcessCollision() {
     }
     if (m_type == 2)
         self[0x42b] |= 1;
-    if (Func_55e750()) {
+    if (ProcessCollisionSectors()) {
         m_matrix->Func_5b1e10(&saved);
-        field_9c = saved9c;
+        m_elasticity = saved9c;
         saved.Func_5b1130();
         return;
     }
 done:
     m_flags = m_flags & ~0x10u | 0x20;
-    field_40 &= ~0x800u;
+    m_physicalFlags &= ~0x800u;
     {
         float dx = m_matrix->pos.x - saved.pos.x, dy = m_matrix->pos.y - saved.pos.y, dz = m_matrix->pos.z - saved.pos.z;
-        field_d4 = sqrtf(dx * dx + dy * dy + dz * dz);
+        m_movedDistance = sqrtf(dx * dx + dy * dy + dz * dz);
     }
-    field_40 &= ~0x1000u;
-    field_9c = saved9c;
-    Func_553530();
+    m_physicalFlags &= ~0x1000u;
+    m_elasticity = saved9c;
+    UpdateSectorEntries();
     saved.Func_5b1130();
 }
 

@@ -227,7 +227,7 @@ void Func_762650(void* world, float a); // 0x762650
 void Func_5f1930(float a);  // 0x5f1930
 float GenerateLightsAffectingObject_73eb90(CVector* pos, float* out, CEntity* e); // 0x73eb90
 extern void* gWorld; // 0xca3da4
-struct CPhysView_569 { float Func_5556a0(bool b); }; // 0x5556a0
+struct CPhysView_569 { float GetLighting(bool b); }; // 0x5556a0
 // placeholder view of CCutsceneObject (RTTI) for its slots 19 / 20
 struct CCutsceneObjectView_569 { bool Func_56a040(); void Func_569430(int a0); };
 
@@ -292,7 +292,7 @@ void CEntity::RemoveLighting(int a0) {
 
 // 0x5693f0
 void CPed::RemoveLighting(int) {
-    if (!(field_40 & 0x20000000))
+    if (!(m_physicalFlags & 0x20000000))
         Func_73f080();
     Func_762be0();
     Func_762b10();
@@ -300,7 +300,7 @@ void CPed::RemoveLighting(int) {
 
 // 0x569430
 void CCutsceneObjectView_569::Func_569430(int a0) {
-    if (!(((CPhysical*)this)->field_40 & 0x20000000))
+    if (!(((CPhysical*)this)->m_physicalFlags & 0x20000000))
         Func_73f080();
     Func_762be0();
     Func_762b10();
@@ -353,7 +353,7 @@ bool CEntity::SetupLighting() {
 // 0x569f00
 void CObject::RemoveLighting(int a0) {
     if ((char)a0) {
-        if (!(field_40 & 0x20000000))
+        if (!(m_physicalFlags & 0x20000000))
             Func_73f080();
         Func_762be0();
         Func_762b10();
@@ -362,7 +362,7 @@ void CObject::RemoveLighting(int a0) {
 
 // 0x569410
 void CVehicle::RemoveLighting(int) {
-    if (!(field_40 & 0x20000000))
+    if (!(m_physicalFlags & 0x20000000))
         Func_73f080();
     Func_762be0();
     Func_762b10();
@@ -372,14 +372,14 @@ void CVehicle::RemoveLighting(int) {
 // 0x569f30
 bool Func_569f30(CEntity* e) {
     Func_5f1930(1.0f);
-    if (((CPhysical*)e)->field_40 & 0x20000000) {
+    if (((CPhysical*)e)->m_physicalFlags & 0x20000000) {
         Func_762650(gWorld, 0.18f);
         return false;
     }
     CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
     *(float*)((char*)e + 0x130) = 0;
     float l = GenerateLightsAffectingObject_73eb90(&p, (float*)((char*)e + 0x130), e);
-    float k = ((CPhysView_569*)e)->Func_5556a0(true) * 0.95f;
+    float k = ((CPhysView_569*)e)->GetLighting(true) * 0.95f;
     k = k + 0.05f;
     l = k * l;
     Func_5f1930(l);
@@ -631,7 +631,7 @@ void Func_569b30() {
                     if (!(mode == 0xe || (mode == 0x10 && (k = gCamera_569b.Func_5175b0()) != 3 && gCamera_569b.Func_5175b0() != 0))
                         && GetClumpPluginInt(e->m_rwObject) == 0xff)
                         byAlpha = false;
-                } else if (((CPhysical*)e)->field_40 & 0x8000000)
+                } else if (((CPhysical*)e)->m_physicalFlags & 0x8000000)
                     byAlpha = false;
             }
             CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
@@ -675,7 +675,7 @@ bool IsEntityInRange(char* e, float* pos, float range) {
 
 // 0x56b180
 bool CObject::SetupLighting() {
-    if (field_40 & 0x20000000) {
+    if (m_physicalFlags & 0x20000000) {
         Func_762650(gWorld, 0.18f);
         return true;
     }
@@ -771,7 +771,7 @@ int Func_56a060(CEntity* e, char* mi, float dist, bool timeOk) {
         }
         if (!(e->m_flags & 0x80))
             return 0;
-        if (!e->Func_544140() || ((CEntity*)e)->Func_73dda0()) {
+        if (!e->IsOnScreen() || ((CEntity*)e)->IsOccluded()) {
             if (!(*(unsigned short*)(mi + 0x12) & 1))
                 mi[0xc] = (char)0xff;
             *(unsigned short*)(mi + 0x12) &= 0xfffe;
@@ -810,7 +810,7 @@ int Func_56a060(CEntity* e, char* mi, float dist, bool timeOk) {
     }
     if (!(e->m_flags & 0x80))
         return 0;
-    if (!e->Func_544140() || ((CEntity*)e)->Func_73dda0()) {
+    if (!e->IsOnScreen() || ((CEntity*)e)->IsOccluded()) {
         if (!(*(unsigned short*)(mi + 0x12) & 1))
             mi[0xc] = (char)0xff;
         *(unsigned short*)(mi + 0x12) &= 0xfffe;
@@ -863,7 +863,7 @@ int Func_56a350(CEntity* e, float* dist) {
                 return 0;
             if (!((CEntity*)e)->IsInCurrentArea() && (e->m_typeStatus & 7) == 2)
                 return 0;
-            if (!e->Func_544140() || ((CEntity*)e)->Func_73dda0())
+            if (!e->IsOnScreen() || ((CEntity*)e)->IsOccluded())
                 return 2;
             if (!(e->m_flags & 0x4000))
                 return 1;
@@ -887,7 +887,7 @@ int Func_56a350(CEntity* e, float* dist) {
             return 0;
         if (!(e->m_flags & 0x80) && (!gMirrorsOn || e->m_modelIndex != 0))
             return 0;
-        if (!e->Func_544140() || ((CEntity*)e)->Func_73dda0())
+        if (!e->IsOnScreen() || ((CEntity*)e)->IsOccluded())
             return 2;
         if (!(e->m_flags & 0x4000))
             return 1;
@@ -931,9 +931,9 @@ int Func_56a7b0(CEntity* e, float* dist) {
         } else if (other != -1 && *(void**)((char*)gModelInfos_56b[other] + 0x1c))
             mi[0xc] = (char)0xff;
     } else if (MiType_56a(mi) == 6) {
-        if (!e->Func_546c10())
+        if (!e->IsVisibleOnScreen())
             return 0;
-        if (((CEntity*)e)->Func_73dda0())
+        if (((CEntity*)e)->IsOccluded())
             return 0;
         return 1;
     }
@@ -1021,11 +1021,11 @@ void Func_56a9b0(int x, int y) {
                 }
                 break;
             case 3:
-                if (!gIplLoadingDisabled && e->Func_544140() && !g_c09aa0) {
+                if (!gIplLoadingDisabled && e->IsOnScreen() && !g_c09aa0) {
                     bool req;
                     if (gStreamingLoaded[e->m_modelIndex * 0x14] == 1)
                         req = inView || !(g_c07783 && gNumRequests > 0);
-                    else if (!((CEntity*)e)->Func_73dda0() && inView) {
+                    else if (!((CEntity*)e)->IsOccluded() && inView) {
                         g_c07783 = 1;
                         req = true;
                     } else
@@ -1428,7 +1428,7 @@ void CUnk_56061a_2::Func_56c180() {
     (*obj)->SetPosnV((CVector*)((char*)this + 0x174));
     ((unsigned char*)*obj)[0x13c] = 5;
     (*obj)->SetIsStatic(0);
-    (*obj)->field_40 |= 0x2000000;
+    (*obj)->m_physicalFlags |= 0x2000000;
     WorldAdd(*obj);
     field_318 = 0;
     field_326 = 0;
@@ -1587,7 +1587,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
 
 // what 0x56da80 calls (thiscall helpers declared on local views; names unknown)
 CPad* GetPad_56d(int i);      // 0x550530 (+0x1c / +0x20 shorts: two analogue values)
-struct CPhysView_56d { CVector Func_553ca0(CVector offset); }; // 0x553ca0 the speed at a point (offset from the centre)
+struct CPhysView_56d { CVector GetSpeedAtPoint(CVector offset); }; // 0x553ca0 the speed at a point (offset from the centre)
 struct CMatView_56d { void Func_5b1ab0(CVector dir); }; // 0x5b1ab0
 extern CAudio gAudio_56d;     // 0x93c998
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
@@ -1632,7 +1632,7 @@ static inline bool IsHookModel_56d(int m) {
 static inline void Grab_56d(CChain_c09ae0* c, CEntity* e) {
     c->held = e;
     e->RegisterReference((void**)&c->held);
-    ((CPhysical*)c->held)->field_40 |= 0x80000000;
+    ((CPhysical*)c->held)->m_physicalFlags |= 0x80000000;
 }
 static inline void Shorten_56d(CChain_c09ae0* c, float rise) {
     if (rise > 0) {
@@ -1734,7 +1734,7 @@ void CUnk_56061a_2::Func_56da80() {
         float k;
         CPhysical* e = (CPhysical*)c->held;
         if (e) {
-            float mass = e->field_8c;
+            float mass = e->m_mass;
             if (e->m_modelIndex == 0x1ac)
                 mass = 750.0f;
             k = gChainK1_9401f8 / 1200.0 * mass + gChainK0_9401f4;
@@ -1755,7 +1755,7 @@ void CUnk_56061a_2::Func_56da80() {
                 off.x = c->pos[0].x - ap->x;
                 off.y = c->pos[0].y - ap->y;
                 off.z = c->pos[0].z - ap->z;
-                CVector base = ((CPhysView_56d*)c->attached)->Func_553ca0(off);
+                CVector base = ((CPhysView_56d*)c->attached)->GetSpeedAtPoint(off);
                 if (t >= 4 && t <= 7) {
                     base.x = 0;
                     base.y = 0;
@@ -1836,9 +1836,9 @@ void CUnk_56061a_2::Func_56da80() {
             if (controlled && g_abb9fb && GetPad_56d(0)->Func_5509f0())
                 Func_56c140();
             CPhysical* h = (CPhysical*)c->held;
-            if (h && (h->field_40 & 0x20000000)) {
-                h->field_40 &= 0xfdffffff;
-                ((CPhysical*)c->held)->field_40 &= 0x7fffffff;
+            if (h && (h->m_physicalFlags & 0x20000000)) {
+                h->m_physicalFlags &= 0xfdffffff;
+                ((CPhysical*)c->held)->m_physicalFlags &= 0x7fffffff;
                 c->held = 0;
                 c->object->m_flags |= 1;
                 c->field_326 = 60;
@@ -1905,7 +1905,7 @@ void CUnk_56061a_2::Func_56da80() {
                 if (!(kind == 0 || (kind == 9 && *(int*)((char*)veh + 0x460)) || kind == 1
                       || veh->m_modelIndex == 0x1d9 || veh->m_modelIndex == 0x21b))
                     continue;
-                if (((CPhysical*)veh)->field_40 & 0x20000000)
+                if (((CPhysical*)veh)->m_physicalFlags & 0x20000000)
                     continue;
                 if (!(*((unsigned char*)veh + 0x42d) & 0x10))
                     continue;
@@ -2001,7 +2001,7 @@ void CUnk_56061a_2::Func_56da80() {
                         ((CObject*)c->held)->SetIsStatic(0);
                         ((CPhysical*)c->held)->AddToMovingList();
                     }
-                    ((CPhysical*)c->held)->field_40 |= 0x2000000;
+                    ((CPhysical*)c->held)->m_physicalFlags |= 0x2000000;
                     Shorten_56d(c, hook.z - v.z);
                     // turn the held object a quarter turn per side about its up axis
                     for (; side > 0; side--) {

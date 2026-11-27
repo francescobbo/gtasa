@@ -740,7 +740,7 @@ void Func_5cf8a0(void* extra) {
         }
         char* e = (char*)gInstances[i];
         if (e[0x34] || *(float*)((char*)gModelInfos_5cf[*(short*)(e + 0x22)] + 0x18) * g_bfc538 > 300.0f)
-            ((CEntity*)e)->Func_542a40(); // sets flags 0x10100 (clears bit 0) and a model flag
+            ((CEntity*)e)->MarkAsLodEntity(); // sets flags 0x10100 (clears bit 0) and a model flag
         n = gNumInstances;
         char* l = *(char**)(e + 0x30);
         if (l) {

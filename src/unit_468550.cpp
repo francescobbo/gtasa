@@ -735,7 +735,7 @@ void CMissionEntities_4687::Remove(int handle, char type) {
         }
         if (type && ent && (*(unsigned*)(ent + 0x1c) & 0x40000)) {
             *(unsigned*)(ent + 0x1c) &= ~0x40000u;
-            if (!((CPhysical*)ent)->Func_468240())
+            if (!((CPhysical*)ent)->IsStaticOrWaitingForCollision())
                 ((CPhysical*)ent)->AddToMovingList();
         }
         e[i].handle = 0;

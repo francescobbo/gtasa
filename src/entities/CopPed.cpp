@@ -140,7 +140,7 @@ void CCopPed::ProcessControl() {
         Say(0xdc, 0, 1.0f, 0, 0, 0);
     if (!((char*)this)[0x79d])
         return;
-    if (Func_544140()) {
+    if (IsOnScreen()) {
         if (((unsigned)m_randomSeed + gFrameCounter & 0x1f) != 0x11)
             return;
         CEntity* hit = 0;

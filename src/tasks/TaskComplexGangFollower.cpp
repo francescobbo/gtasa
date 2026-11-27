@@ -243,7 +243,7 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
             }
         }
     }
-    if (!((CEntity*)ped)->Func_546c10())
+    if (!((CEntity*)ped)->IsVisibleOnScreen())
         return field_8;
     if (!gIkMgr.Func_635f30(ped) && RandomRange(0, 100) > 0x5f) {
         float t = (float)RandomRange(3000, 5000);

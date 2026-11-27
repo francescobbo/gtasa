@@ -843,11 +843,11 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
     }
     case 0x797: // object (handle) 0x5b6280 (float)
         CollectParameters(2);
-        ((CObject*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->Func_5b6280(*(float*)&gScriptParams[1]);
+        ((CObject*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->SetChainLength(*(float*)&gScriptParams[1]);
         return 0;
     case 0x798: { // object (handle): the entity 0x5b62a0 -> its handle as vehicle, ped or object (others -1)
         CollectParameters(1);
-        char* e = ((CObject*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->Func_5b62a0();
+        char* e = ((CObject*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->GetChainHeldEntity();
         gScriptParams[0] = gScriptParams[1] = gScriptParams[2] = -1;
         if (e) {
             switch (e[0x36] & 7) {
@@ -873,7 +873,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
     }
     case 0x799: // object (handle) 0x5b62c0
         CollectParameters(1);
-        ((CObject*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->Func_5b62c0();
+        ((CObject*)gObjectPool_lb9->AtHandle(gScriptParams[0]))->ReleaseChainHeldEntity();
         return 0;
     case 0x7b1: { // audio 0x513350 record (param <0, >0 or 0) -> 3 values (-1 when none)
         CollectParameters(1);

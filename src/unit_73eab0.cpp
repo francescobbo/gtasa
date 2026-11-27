@@ -1336,7 +1336,7 @@ extern int g_ce94f0;     // 0xce94f0
 extern char g_bfe9b0[]; // 0xbfe9b0
 extern void* gRwCamera_bfcd9c;     // 0xbfcd9c
 char* FindPlayerPed_pfx(int player);              // 0x560ee0
-struct CPedPfx_743 { float Func_5556a0(int a); }; // 0x5556a0
+struct CPedPfx_743 { float GetLighting(int a); }; // 0x5556a0
 CVehicle* FindPlayerVehicle_pfx(int player, bool remote); // 0x560da0
 float DotProduct_pfx(const CVector* a, const CVector* b); // 0x410150
 bool WheelEffectsInterior();                           // 0x7608d0
@@ -1397,12 +1397,12 @@ void RenderPostEffects() {
         s1[i] = (float)(unsigned char)(int)(c1[i] * g_93f8ac);
     if (FindPlayerPed_pfx(-1)) {
         float step = gTimeStep * g_94d290;
-        float v = ((CPedPfx_743*)FindPlayerPed_pfx(-1))->Func_5556a0(0);
+        float v = ((CPedPfx_743*)FindPlayerPed_pfx(-1))->GetLighting(0);
         if (!(step > fabsf(v - gPfxPedValue_cdb24c))) {
-            v = ((CPedPfx_743*)FindPlayerPed_pfx(-1))->Func_5556a0(0);
+            v = ((CPedPfx_743*)FindPlayerPed_pfx(-1))->GetLighting(0);
             gPfxPedValue_cdb24c = v > gPfxPedValue_cdb24c ? gPfxPedValue_cdb24c + step : gPfxPedValue_cdb24c - step;
         } else
-            gPfxPedValue_cdb24c = ((CPedPfx_743*)FindPlayerPed_pfx(-1))->Func_5556a0(0);
+            gPfxPedValue_cdb24c = ((CPedPfx_743*)FindPlayerPed_pfx(-1))->GetLighting(0);
         if (gPfxPedMax < gPfxPedValue_cdb24c)
             gPfxPedValue_cdb24c = gPfxPedMax;
         tint = g_94d298 * (1.0f - gPfxPedValue_cdb24c / gPfxPedMax) + 1.0f;

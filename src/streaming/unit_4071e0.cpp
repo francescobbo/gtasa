@@ -2598,7 +2598,7 @@ bool RemoveDistantStreamingObject_409ba0(bool requireOnScreen, unsigned char fla
         CVector delta = *position - *CamPos_40f8();
         float distance = delta.Magnitude();
         unsigned char area = *((unsigned char*)entity + 0x2f);
-        if (!gLoadingScene_9dd099 && (!requireOnScreen || entity->Func_544140()) &&
+        if (!gLoadingScene_9dd099 && (!requireOnScreen || entity->IsOnScreen()) &&
             (area == gCurrArea_408 || area == 0xd) && distance <= lodRange + 50.0 &&
             distance <= *(float*)(*(char**)(model + 0x14) + 0x24) + farClip)
             continue;

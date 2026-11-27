@@ -991,7 +991,7 @@ void CUnk_61bb76::Func_61e4c0() {
         return;
     if (gIkMgr.Func_635f30((CPed*)field_0))
         return;
-    if (!((CEntity*)field_0)->Func_544140())
+    if (!((CEntity*)field_0)->IsOnScreen())
         return;
     if (RandomRange(0, 100) != 0x32)
         return;
@@ -1137,7 +1137,7 @@ class CEvent;
 // ---- the stuck check (0x61f030)
 struct CPhysView_61f {
     void Teleport_4259e0(CVector* p);          // 0x4259e0 (placeholder name: moves the entity to p)
-    void Func_5539e0(CVector f);                // 0x5539e0 (a push)
+    void ApplyMoveForce(CVector f);                // 0x5539e0 (a push)
     void SetOrientation(float x, float y, float z); // 0x43bee0
 };
 struct CEventStuckInAirRaw_61f {
@@ -1162,7 +1162,7 @@ static inline CVector* Pos_61f(CEntity* e) { return e->m_matrix ? &e->m_matrix->
 // 0x61f030
 bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
     char* pp = (char*)ped;
-    if (!(ped->m_flags & 1) || ped->field_fc || ped->m_pedState == 0x36 || ped->m_pedState == 0x37) {
+    if (!(ped->m_flags & 1) || ped->m_attachedTo || ped->m_pedState == 0x36 || ped->m_pedState == 0x37) {
         *(int*)&count = 0;
         return false;
     }
@@ -1314,7 +1314,7 @@ bool CStuckChecker_61f::Func_61f030(CPed* ped, CEventGroup* events) {
             push.x = side.x * 4.0;
             push.y = side.y * 4.0;
             push.z = 4.0f;
-            ((CPhysView_61f*)ped)->Func_5539e0(push);
+            ((CPhysView_61f*)ped)->ApplyMoveForce(push);
             if (side_ > -1) {
                 p = Pos_61f(ped);
                 CVector np;
@@ -1839,7 +1839,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
         if (*(int*)((char*)e + 0x594) == 6 && (*(unsigned char*)((char*)e + 0x40) & 4) && ((ped->m_flags >> 4) & 1)
             && (ped->field_46c & 1) && !ped->field_568 && vm2 > 0.0001)
             ((CPed*)ped)->HandleHitByVehicle(e, 15.0f, 0);
-        CEntity* fc = (CEntity*)ped->field_fc;
+        CEntity* fc = (CEntity*)ped->m_attachedTo;
         if (0.0025f < vm2) {
             float imp = d8;
             if (ped->field_46c & 1) {
@@ -1990,7 +1990,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
     case 4: { // an object
         bool moving = ped->field_46c & 1;
         float imp = d8;
-        if (moving && !((CEntity*)e)->Func_468240()) {
+        if (moving && !((CEntity*)e)->IsStaticOrWaitingForCollision()) {
             float dot = *(float*)(pp + 0x554) * normal->y + normal->x * *(float*)(pp + 0x550);
             if (dot < 0.0f) {
                 float v = dot * *(float*)(pp + 0x8c) + imp;
@@ -1998,7 +1998,7 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroup* events) {
             }
         }
         float limit = ped->m_playerData ? g_9459c0 : g_9459c4;
-        if (limit < imp && !((CEntity*)e)->Func_468240() && moving && e != *(CEntity**)(pp + 0x584)
+        if (limit < imp && !((CEntity*)e)->IsStaticOrWaitingForCollision() && moving && e != *(CEntity**)(pp + 0x584)
             && !(*(CEntity**)((char*)e + 0xfc) && e == *(CEntity**)((char*)e + 0xfc))) {
             imp = g_9459bc / limit * imp;
             float dir[2];
@@ -2113,7 +2113,7 @@ struct CIntelLight_621 { float Func_621a80(CPed* other, int a); CPed* ped; }; //
 float CIntelLight_621::Func_621a80(CPed* other, int a) {
     if ((*((unsigned char*)other + 0x36) & 7) != 3 || !other->IsPlayer())
         return g_945744_621;
-    float light = other->Func_555750();
+    float light = other->GetTotalLighting();
     if (g_945744_621 < light)
         return g_945744_621;
     CVector* mp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;

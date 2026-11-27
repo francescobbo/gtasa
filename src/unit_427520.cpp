@@ -1435,7 +1435,7 @@ void GenerateOneRandomCar_431fb0() {
     // visibility: seen cars between 150 and the limit (scaled), unseen ones not too far
     CMatrixLink* m = ((CPlaceable*)v)->m_matrix;
     CVector* vp = m ? &m->pos : (CVector*)(v + 4);
-    if (((CEntity*)v)->Func_544140()) {
+    if (((CEntity*)v)->IsOnScreen()) {
         CVector d;
         d.x = pc.x - vp->x;
         d.y = pc.y - vp->y;

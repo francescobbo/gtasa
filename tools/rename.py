@@ -180,7 +180,7 @@ def find_decl(cls, member):
                     depth += lines[j].count("{") - lines[j].count("}")
                     if depth <= 0 and j > i and "}" in lines[j]:
                         break
-    sys.exit(f"{cls}::{member}: declaration not found")
+    raise LookupError(f"{cls}::{member}: declaration not found")
 
 
 def owner(lines, li, col):
@@ -305,7 +305,11 @@ def main():
                 cd = Clangd()
                 cd.wait_index(clangdb.sources()[0])
             cls, member = old.rsplit("::", 1)
-            n, classes = rename_member(cd, cls, member, new)
+            try:
+                n, classes = rename_member(cd, cls, member, new)
+            except (LookupError, RuntimeError) as e:  # gone already (an earlier run), or clangd refused
+                print(f"{old}: skipped ({e})")
+                continue
             print(old, "->", new, f"({n} places; classes: {', '.join(classes)})")
         else:
             sys.exit(f"{old}: use Class::{old} for a shared name")

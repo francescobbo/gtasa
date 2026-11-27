@@ -904,7 +904,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
             ped->field_54c = gTimeMs + (t == 6 ? 10000 : 4000);
             return;
         }
-        bool seen = ped->Func_544140();
+        bool seen = ped->IsOnScreen();
         unsigned now = gTimeMs;
         if (now > (unsigned)ped->field_54c) {
             if (!seen) {
@@ -920,7 +920,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
         return;
     }
 offscreen:
-    if (ped->Func_544140()) {
+    if (ped->IsOnScreen()) {
         ped->field_470 |= 8;
         return;
     }
@@ -995,7 +995,7 @@ bool Func_62fe50(CEntity* e) {
     int y1 = SectorIndex_62f(p->y, r, true) >= 0x78 ? 0x78 : SectorIndex_62f((e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement)->y, r, true);
     float radius = *(float*)(col + 0x24);
     CVector centre;
-    e->Func_543d50(&centre);
+    e->GetBoundCentreNoReturn(&centre);
     if (!(gStaticInit_c9d5c0 & 1))
         gStaticInit_c9d5c0 |= 1;
     for (int y = y0; y <= y1; y++) {
@@ -1005,7 +1005,7 @@ bool Func_62fe50(CEntity* e) {
                 node = (void**)node[1];
                 if (*(unsigned short*)((char*)o + 0x2c) == gScanCode)
                     continue;
-                if (!o->Func_544060(&centre, radius))
+                if (!o->IsPointInBoundSphere(&centre, radius))
                     continue;
                 *(unsigned short*)((char*)o + 0x2c) = gScanCode;
                 if (!o->m_matrix) {
@@ -1502,15 +1502,15 @@ void Func_632380(CEntity* dummy) {
     WorldRemove_57c480(dummy);
     dummy->m_flags &= ~0x80;
     dummy->ResolveReferences();
-    obj->Func_5b6040(dummy);
+    obj->SetDummy(dummy);
     WorldAdd_57c410_62d(obj);
     if (IsGlassModel_46f6c0(obj) && (*(unsigned short*)(gModelInfos_62d[obj->m_modelIndex] + 0x12) & 0x7800) != 0x2800) {
         obj->m_flags &= ~0x80;
         return;
     }
-    if (obj->m_modelIndex == g_93fe90 || (obj->field_40 >> 25 & 1)) {
+    if (obj->m_modelIndex == g_93fe90 || (obj->m_physicalFlags >> 25 & 1)) {
         obj->SetIsStatic(0);
-        obj->field_40 |= 0x8000000;
+        obj->m_physicalFlags |= 0x8000000;
         obj->m_moveSpeed[0] = 0.0f;
         obj->m_moveSpeed[1] = 0.0f;
         obj->m_moveSpeed[2] = -0.001f;
@@ -2141,16 +2141,16 @@ void Func_633c40(CEntity* e, CVector* player) {
         if (!(dist > 64.5f)) {
             if (!(dist > 35.0f))
                 return;
-            if (e->Func_544140())
+            if (e->IsOnScreen())
                 return;
         }
     } else if (!(dist > 54.5)) {
-        if (!(dist > 25.0) || e->Func_544140()) {
+        if (!(dist > 25.0) || e->IsOnScreen()) {
             if (!(gTimeMs > *(unsigned*)(b + 0x150))) {
                 char* rw = (char*)e->m_rwObject;
                 if (!rw || *rw != 2 || !(*(unsigned*)(b + 0x140) & 0x400000))
                     return;
-                if (GetClumpPluginInt(rw) && e->Func_546c10())
+                if (GetClumpPluginInt(rw) && e->IsVisibleOnScreen())
                     return;
             }
         }

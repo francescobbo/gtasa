@@ -222,7 +222,7 @@ struct CTaskInit_689 {
 // 0x689190
 bool CTaskSimpleDoHandSignal::Vfunc7(void* p) {
     CPed* ped = (CPed*)p;
-    if (!((CEntity*)ped)->Func_544140())
+    if (!((CEntity*)ped)->IsOnScreen())
         return true;
     CTask* t = ((CTaskMgr2_689*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(4);
     if (!field_8) {
@@ -860,7 +860,7 @@ void* CTaskComplexGangLeader::Vfunc10(void* p) {
         }
     }
     Vfunc11(ped);
-    if (!ped->Func_546c10())
+    if (!ped->IsVisibleOnScreen())
         return field_8;
     if (!gIk_ca21e0_68b.Func_635f30(ped)) {
         float f = (float)((unsigned short)rand() * (1.0 / 32768.0));
@@ -1097,7 +1097,7 @@ void* CTaskGoToVehicleAndLean::Vfunc10(void* p) {
     rel.y = pp->y - vp->y;
     rel.z = pp->z - vp->z;
     CVector sp;
-    CVector* s = veh->Func_553ca0(&sp, rel);
+    CVector* s = veh->GetSpeedAtPoint(&sp, rel);
     if (*(int*)((char*)field_c + 0x460) || sqrtf(s->y * s->y + s->x * s->x + s->z * s->z) > 0.01f) {
         if (field_8->Vfunc6(ped, 1, 0)) {
             Func_6897c0(ped);

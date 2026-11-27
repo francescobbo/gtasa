@@ -410,7 +410,7 @@ bool CClass_ca21e0::Func_636590(CPed* ped, float range) {
     char* rw = *(char**)((char*)ped + 0x18);
     if (!rw || !(*(char**)(rw + 4) + 0x10))
         return false;
-    if (!((CPed*)ped)->IsAlive() || !ped->Func_544140())
+    if (!((CPed*)ped)->IsAlive() || !ped->IsOnScreen())
         return false;
     if (g_bfcc78 == 7)
         return true;

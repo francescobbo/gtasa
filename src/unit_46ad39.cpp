@@ -1553,7 +1553,7 @@ char CRunningScript::ProcessCommands200To299(int command) {
         e->UpdateRW();
         e->UpdateRwFrame();
         if (mi->v3())
-            e->Func_542a40();
+            e->MarkAsLodEntity();
         float pos[3] = {x, y, z};
         ClearSpaceForMissionEntity_46e2(pos, obj);
         WorldAdd(obj);

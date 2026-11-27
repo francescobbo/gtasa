@@ -187,7 +187,7 @@ int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
     float* ratios = (float*)(bike + 0x710);
     float previous[4];
     memcpy(previous, ratios, sizeof previous);
-    if (field_40 & 0x9000 || otherType == 3)
+    if (m_physicalFlags & 0x9000 || otherType == 3)
         data[6] = 0;
     if (!other->m_matrix) {
         other->AllocateMatrix();
@@ -258,10 +258,10 @@ int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
         }
     }
     if (count > 0 || wheelHits > 0) {
-        Func_5543a0(other);
+        AddCollidedEntity(other);
         if (otherType != 1)
-            ((CPhysical*)other)->Func_5543a0(this);
-        if (count > 0 && (otherType == 1 || (otherType == 4 && (((CPhysical*)other)->field_40 & 4))))
+            ((CPhysical*)other)->AddCollidedEntity(this);
+        if (count > 0 && (otherType == 1 || (otherType == 4 && (((CPhysical*)other)->m_physicalFlags & 4))))
             m_flags |= 0x1000;
     }
     return count;

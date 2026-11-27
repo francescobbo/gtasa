@@ -66,42 +66,42 @@ extern char* gModelInfos[];              // 0xb12818
 void Func_5b9ef0(int model, CObject* o) {
     short idx = *(short*)(gModelInfos[model] + 0x10);
     if (idx == -1) {
-        o->field_8c = 99999.0f;
-        o->field_90 = 99999.0f;
-        o->field_160 = gObjectData;
-        o->field_40 = (o->field_40 & ~2) | 0x80000c;
+        o->m_mass = 99999.0f;
+        o->m_turnMass = 99999.0f;
+        o->m_objectData = gObjectData;
+        o->m_physicalFlags = (o->m_physicalFlags & ~2) | 0x80000c;
         return;
     }
     CObjectInfo_5b9* r = &gObjectData[idx];
-    o->field_160 = r;
-    o->field_8c = r->mass;
-    o->field_90 = r->turnMass;
-    *(float*)&o->field_98 = r->field_8;
-    o->field_9c = r->field_c;
-    *(float*)&o->field_a0 = r->field_10;
-    *(unsigned char*)&o->field_144 = r->field_1c;
+    o->m_objectData = r;
+    o->m_mass = r->mass;
+    o->m_turnMass = r->turnMass;
+    *(float*)&o->m_airResistance = r->field_8;
+    o->m_elasticity = r->field_c;
+    *(float*)&o->m_buoyancyConstant = r->field_10;
+    *(unsigned char*)&o->m_damageEffect = r->field_1c;
     if (r->mass >= 99998.0f) {
-        o->field_40 = (o->field_40 & ~2) | 0xc;
+        o->m_physicalFlags = (o->m_physicalFlags & ~2) | 0xc;
         if (!r->field_1c)
-            o->field_40 |= 0x800000;
+            o->m_physicalFlags |= 0x800000;
     }
     switch (r->kind) {
     case 6:
-        o->field_40 |= 0x20;
-        o->field_140 &= ~0xc000;
+        o->m_physicalFlags |= 0x20;
+        o->m_objectFlags &= ~0xc000;
         return;
     case 7:
-        o->field_40 |= 0x2c;
-        o->field_140 = (o->field_140 & ~0x8000) | 0x4000;
+        o->m_physicalFlags |= 0x2c;
+        o->m_objectFlags = (o->m_objectFlags & ~0x8000) | 0x4000;
         return;
     case 8:
-        o->field_40 |= 0x40;
-        o->field_a4 = 0.0f;
+        o->m_physicalFlags |= 0x40;
+        o->m_centreOfMass = 0.0f;
         o->field_a8 = 0.0f;
         o->field_ac = (float)(*(float*)(*(char**)(gModelInfos[model] + 0x14) + 8) * 0.800000011920929);
         return;
     case 9:
-        o->field_40 = (o->field_40 & ~2) | 0x80;
+        o->m_physicalFlags = (o->m_physicalFlags & ~2) | 0x80;
         return;
     }
 }

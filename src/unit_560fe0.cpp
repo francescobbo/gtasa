@@ -83,7 +83,7 @@ void CPlayerInfo_562::Func_561310() {
         || d[0x2c])
         return;
     CPed* ped = (CPed*)d[0];
-    if (!ped || ped->field_fc)
+    if (!ped || ped->m_attachedTo)
         return;
     short& n = *(short*)(b + 0x144);
     if (gClockHours != lastHour) {
@@ -155,12 +155,12 @@ void CPlayerInfo_562::Func_561590(char on, float radius) {
         Func_57fea0();
         *(unsigned short*)(pad + 0x10e) |= 0x20;
         Func_552b40();
-        ((CPed*)d[0])->field_40 |= 0x400000;
-        ((CPed*)d[0])->field_40 |= 0x40000;
-        ((CPed*)d[0])->field_40 |= 0x80000;
-        ((CPed*)d[0])->field_40 |= 0x800000;
-        ((CPed*)d[0])->field_40 |= 0x100000;
-        ((CPed*)d[0])->field_40 |= 0x200000;
+        ((CPed*)d[0])->m_physicalFlags |= 0x400000;
+        ((CPed*)d[0])->m_physicalFlags |= 0x40000;
+        ((CPed*)d[0])->m_physicalFlags |= 0x80000;
+        ((CPed*)d[0])->m_physicalFlags |= 0x800000;
+        ((CPed*)d[0])->m_physicalFlags |= 0x100000;
+        ((CPed*)d[0])->m_physicalFlags |= 0x200000;
         *(unsigned*)(((CPed*)d[0])->m_playerData + 0x34) &= ~0x10u;
         ((CPlayerPed*)d[0])->Func_626cd0();
         if (*(float*)&d[7] < 0.0f)
@@ -180,12 +180,12 @@ void CPlayerInfo_562::Func_561590(char on, float radius) {
     }
     p1[0x1e] &= ~4;
     *(unsigned short*)(pad + 0x10e) &= 0xffdf;
-    ((CPed*)d[0])->field_40 &= ~0x400000u;
-    ((CPed*)d[0])->field_40 &= ~0x40000u;
-    ((CPed*)d[0])->field_40 &= ~0x80000u;
-    ((CPed*)d[0])->field_40 &= ~0x800000u;
-    ((CPed*)d[0])->field_40 &= ~0x100000u;
-    ((CPed*)d[0])->field_40 &= ~0x200000u;
+    ((CPed*)d[0])->m_physicalFlags &= ~0x400000u;
+    ((CPed*)d[0])->m_physicalFlags &= ~0x40000u;
+    ((CPed*)d[0])->m_physicalFlags &= ~0x80000u;
+    ((CPed*)d[0])->m_physicalFlags &= ~0x800000u;
+    ((CPed*)d[0])->m_physicalFlags &= ~0x100000u;
+    ((CPed*)d[0])->m_physicalFlags &= ~0x200000u;
     *(unsigned*)(((CPed*)d[0])->m_playerData + 0x34) |= 0x10;
     Func_57fb50(1);
     Func_45f6c0();
@@ -619,7 +619,7 @@ void CPlayerInfo_562::EnterExitButton_562(CPed* ped, int player) {
     }
 
     // 0x563409: on foot
-    if (ped->field_fc)
+    if (ped->m_attachedTo)
         return;
     CEntity* pickUp = ((CUnk_56061a*)this)->Func_5608f0(ped);
     CTask* simplest = TaskMgr_562((CPed*)d[0])->Func_6adb90();
@@ -921,7 +921,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
             currentVehicle->m_matrix->at.z < 0.0f &&
             ((CVector*)currentVehicle->m_moveSpeed)->Magnitude() < (double)0.05f &&
             (*(int*)(currentCarData + 0x590) == 0 || *(int*)(currentCarData + 0x590) == 5) &&
-            !(currentVehicle->field_40 & 0x100)) {
+            !(currentVehicle->m_physicalFlags & 0x100)) {
             d[0x3c] += currentVehicle->m_matrix->at.z < -0.5f ? 2 : 1;
         } else
             d[0x3c] = 0;
@@ -929,7 +929,7 @@ void CPlayerInfo_562::Func_5626e0(int player) {
             gta_missing_at(0x563d24, "CPlayerInfo vehicle damage while overturned");
     }
     if (currentVehicle) {
-        float distance = currentVehicle->field_d4;
+        float distance = currentVehicle->m_movedDistance;
         int subtype = *(int*)(currentCarData + 0x594);
         int kind = 0;
         if (currentVehicle->m_modelIndex == 0x1c9)

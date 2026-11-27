@@ -75,15 +75,15 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
             }
             colModel = gColModel_9e09a0;
             colData = gPlayerColData;
-        } else if (!(field_40 & 0x10000))
+        } else if (!(m_physicalFlags & 0x10000))
             return 0;
-    } else if (!(m_flags & 1) && !(field_40 & 0x10000))
+    } else if (!(m_flags & 1) && !(m_physicalFlags & 0x10000))
         return 0;
     unsigned char et = e->m_typeStatus & 7;
     if (et == 2 && *(int*)((char*)e + 0x590) == 5)
         boat = 1;
     float minZ;
-    if (!(field_40 & 0x19000) && !field_fc && et != 3) {
+    if (!(m_physicalFlags & 0x19000) && !m_attachedTo && et != 3) {
         if (!((m_flags >> 1) & 1))
             m_flags |= 2;
         char* lines = *(char**)(colData + 0x10);
@@ -116,7 +116,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
         minZ = -1.0f;
     }
     *(float*)(colModel + 8) = minZ;
-    bool seaBed = ((m_flags >> 4) & 1) && (et == 1 || (e->field_40 & 4));
+    bool seaBed = ((m_flags >> 4) & 1) && (et == 1 || (e->m_physicalFlags & 4));
     if (!e->m_matrix) {
         e->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);
@@ -134,7 +134,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
     *(float*)(colModel + 0x14) = 0.95f;
     if (!(1.0f > dist[0])) {
         if ((field_478 & 0x100) && 1.0f > dist[1] && *(float*)(lineCp[1] + 8) < field_588
-            && (!((CEntity_4e4*)e)->Func_4e4770() || (e->field_40 & 8))) {
+            && (!((CEntity_4e4*)e)->Func_4e4770() || (e->m_physicalFlags & 8))) {
             field_588 = *(float*)(lineCp[1] + 8);
             if (field_46c & 1) {
                 CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
@@ -179,7 +179,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
             }
             unsigned char t3 = e->m_typeStatus & 7;
             if ((field_478 & 0x100) && 1.0f > dist[1] && *(float*)(lineCp[1] + 8) < field_588
-                && (t3 < 2 || t3 > 4 || (e->field_40 & 8)))
+                && (t3 < 2 || t3 > 4 || (e->m_physicalFlags & 8)))
                 field_588 = *(float*)(lineCp[1] + 8);
             unsigned bit21 = (field_470 >> 21) & 1;
             float* nrm = lp + 4;
@@ -232,7 +232,7 @@ int CPed::ProcessEntityCollision(int a0, int a1) {
         float v = 0.0f;
         if (!ducking) {
             v = sqrtf(rel.x * rel.x + rel.y * rel.y);
-            hitHard = !(((v <= thrV || (field_470 & 0x8000000)) && thrZ <= rel.z) || *(CPhysical**)&field_128 == e
+            hitHard = !(((v <= thrV || (field_470 & 0x8000000)) && thrZ <= rel.z) || *(CPhysical**)&m_ignoredCollisionEntity == e
                         || *(CPhysical**)&field_58c == e);
         }
         if (hitHard) {
@@ -316,7 +316,7 @@ points:
                 ((CColPoint_41a*)(cps + j * 0x2c))->Assign(cps + (j + 1) * 0x2c);
             i--;
             n--;
-        } else if ((e->m_typeStatus & 7) == 2 && *(int*)((char*)e + 0x594) == 6 && (e->field_40 & 4)
+        } else if ((e->m_typeStatus & 7) == 2 && *(int*)((char*)e + 0x594) == 6 && (e->m_physicalFlags & 4)
                    && *(float*)(cp + 0x18) < 0.0f) {
             *(float*)(cp + 0x18) = 0.0f;
             ((CVector*)(cp + 0x10))->Normalise();
@@ -368,9 +368,9 @@ points:
         n++;
     }
     if (n > 0 || 1.0f > dist[0]) {
-        Func_5543a0(e);
+        AddCollidedEntity(e);
         if ((e->m_typeStatus & 7) != 1)
-            e->Func_5543a0(this);
+            e->AddCollidedEntity(this);
         if (n > 0 && ((e->m_typeStatus & 7) == 1 || (e->m_flags & 4) || (e->m_flags & 0x40000)))
             m_flags |= 0x1000;
     }
@@ -525,10 +525,10 @@ void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
         } else
             *p2a = 1;
     }
-    field_40 |= 0x1000;
+    m_physicalFlags |= 0x1000;
 tail:
     if ((m_pedType == 0 || m_pedType == 1) && ((CPedIntel_5ff*)m_intelligence)->Func_61d520())
-        field_40 |= 0x1000;
+        m_physicalFlags |= 0x1000;
 }
 
 struct CTaskMgr_5ff {
@@ -555,19 +555,19 @@ void CPed::Teleport(int a0, int a1, int a2, int) {
         m_placement.z = z;
     }
     field_46c &= ~1u;
-    CEntity** ref = (CEntity**)&field_dc;
+    CEntity** ref = (CEntity**)&m_collisionEntity;
     if (*ref)
         (*ref)->CleanUpOldReference((void **)(ref));
     *ref = 0;
     WorldAdd_5ff(this);
     m_moveSpeed[0] = m_moveSpeed[1] = m_moveSpeed[2] = 0.0f;
-    field_50[0] = field_50[1] = field_50[2] = 0.0f;
+    m_turnSpeed[0] = m_turnSpeed[1] = m_turnSpeed[2] = 0.0f;
 }
 
 // number of physics sub-steps for this frame (from the distance moved)
 // 0x5ffbd0
 unsigned char CPed::GetCollisionSubSteps(int, int) {
-    if (field_fc)
+    if (m_attachedTo)
         return 1;
     float ts = gTimeStep;
     CVector* v = (CVector*)m_moveSpeed;
@@ -594,7 +594,7 @@ unsigned char CPed::GetCollisionSubSteps(int, int) {
     } else
         n = (unsigned char)(int)ceil((float)(d * 1.5 / 0.3f));
     if (!m_playerData)
-        field_9c = field_9c + field_9c;
+        m_elasticity = m_elasticity + m_elasticity;
     return n;
 }
 
@@ -971,7 +971,7 @@ struct CPedGroupMembership_600 { CPed* GetLeader(); };            // 0x6120b0
 // 0x600cb0
 void CPed::Vfunc23() {
     char* self = (char*)this;
-    if (m_pedState == 0x36 || m_pedState == 0x37 || (field_46c & 0x4000000) || field_fc)
+    if (m_pedState == 0x36 || m_pedState == 0x37 || (field_46c & 0x4000000) || m_attachedTo)
         return;
     int ms = field_534;
     if (field_538 == ms) {
@@ -1190,7 +1190,7 @@ static inline float Jitter_5ff(double k, double c) {
     return (float)(r * k - c);
 }
 static inline bool NearCamera_5ff(CPed* p, CVector* foot) {
-    if (!p->Func_544140())
+    if (!p->IsOnScreen())
         return false;
     CPlaceable* cam = &gCamPlaceable_601;
     CVector* c = cam->m_matrix ? &cam->m_matrix->pos : (CVector*)&cam->m_placement;
@@ -1241,7 +1241,7 @@ static void Func_5ff490(CPed* p, CVector* foot, int count) {
 }
 extern float gF_94508c_601;                     // 0x94508c
 extern float gF_945088_601;                     // 0x945088
-struct CPlaceable_41d { CVector* Func_41dbf0(CVector* out); }; // 0x41dbf0 (a direction of the matrix)
+struct CPlaceable_41d { CVector* GetForward(CVector* out); }; // 0x41dbf0 (a direction of the matrix)
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 struct CFx_601 { void Func_4a79b0(CVector* pos); }; // 0x4a79b0
 extern CFx_601 gFx_601;                         // 0xb125e0
@@ -1291,14 +1291,14 @@ void CPed::AddFootstepEffects(int foot, int moving) {
     }
     CVector* target;
     CVector q;
-    if (!(field_40 & 0x100)) {
+    if (!(m_physicalFlags & 0x100)) {
         if (!gSurfaceInfos_601.Func_576ed0(*(unsigned char*)((char*)this + 0xba)))
             return;
         q.x = pos.x;
         q.y = pos.y;
         q.z = gF_94508c_601 + pos.z;
         CVector t;
-        CVector* f = ((CPlaceable_41d*)this)->Func_41dbf0(&t);
+        CVector* f = ((CPlaceable_41d*)this)->GetForward(&t);
         float k = gF_945088_601;
         q.x = f->x * k + q.x;
         q.y = q.y + f->y * k;
@@ -1767,7 +1767,7 @@ void CPed::DoPreRender() {
             GetBonePosition_600510(&b, 0, false);
             CVector* c = Pos_6029(&gCamera_6029);
             float d2 = (b.y - c->y) * (b.y - c->y) + (b.x - c->x) * (b.x - c->x);
-            if (gRtShadowRange2 < d2 || (field_40 & 0x100)) {
+            if (gRtShadowRange2 < d2 || (m_physicalFlags & 0x100)) {
                 doStatic = false;
             } else {
                 char bl = 1;
@@ -1799,7 +1799,7 @@ void CPed::DoPreRender() {
                     doStatic = false;
                 } else {
                     gRealTimeShadows.DoShadowThisFrame(p);
-                    if (field_134)
+                    if (m_shadow)
                         doStatic = false;
                 }
             }
@@ -2025,7 +2025,7 @@ void CPed::Render() {
         CEntity::Render();
     }
     bool showWeapon = !(m_playerData && !(*(unsigned*)(m_playerData + 0x34) & 0x1000));
-    if (field_4f4[0] && showWeapon && (!(field_40 & 0x100) || !((CUnk_61bb76*)m_intelligence)->Func_61d410())
+    if (field_4f4[0] && showWeapon && (!(m_physicalFlags & 0x100) || !((CUnk_61bb76*)m_intelligence)->Func_61d410())
         && !((CUnk_61bb76*)m_intelligence)->Func_61d390(0)) {
         Func_600940_603(this);
         if (*(short*)(p + 0x504) > 0 || *(short*)(p + 0x508) > 0)
@@ -2180,7 +2180,7 @@ CPed::CPed(int pedType) : m_member50c(this) {
     field_544 = 100.0f;
     field_548 = 0;
     m_pedType = pedType;
-    field_40 |= 0x10000010;
+    m_physicalFlags |= 0x10000010;
     m_typeStatus = (m_typeStatus & 0xfb) | 3;
     m_createdBy = 1;
     field_58c = 0;
@@ -2196,7 +2196,7 @@ CPed::CPed(int pedType) : m_member50c(this) {
     field_719 = 0x28;
     field_560 = 15.0f;
     field_594 = 0;
-    field_128 = 0;
+    m_ignoredCollisionEntity = 0;
     field_564 = 0.1f;
     field_538 = 0;
     field_730 = 0;
@@ -2212,14 +2212,14 @@ CPed::CPed(int pedType) : m_member50c(this) {
     field_57c = 0;
     field_588 = 99999.9921875f;
     field_580 = 1.0f;
-    field_8c = 70.0f;
-    field_90 = 100.0f;
+    m_mass = 70.0f;
+    m_turnMass = 100.0f;
     m_pedState = 1;
     field_534 = 1;
-    field_98 = 0.0057142856530845165f;
+    m_airResistance = 0.0057142856530845165f;
     field_584 = 0;
     field_754 = (char)0xff;
-    field_9c = 0.05f;
+    m_elasticity = 0.05f;
     field_46c = (field_46c & 0xfffe2000) | 0x2000;
     int r = rand();
     field_474 = (field_474 & 0x20000000) | 0x4000000;
@@ -2250,7 +2250,7 @@ CPed::CPed(int pedType) : m_member50c(this) {
     field_760 = (char)0xff;
     field_764 = 0;
     field_768 = 0;
-    field_fc = 0;
+    m_attachedTo = 0;
     field_784 = 0;
     field_460 = 0;
     field_740 = -1;
@@ -2389,7 +2389,7 @@ void CPed::ProcessControl() {
     if (m_pedType == 0 || m_pedType == 1) {
         CWeapon* w = &m_weapons[m_currentWeaponSlot];
         if (w->type == 0x12) {
-            if (!(field_474 & 2) && (m_flags & 0x80) && (!(field_40 & 0x100) || !((CUnk_61bb76*)m_intelligence)->Func_61d410())
+            if (!(field_474 & 2) && (m_flags & 0x80) && (!(m_physicalFlags & 0x100) || !((CUnk_61bb76*)m_intelligence)->Func_61d410())
                 && field_4f4[0]) {
                 if (!w->field_18) {
                     void* h = Func_761890_602(m_rwObject);
@@ -2441,7 +2441,7 @@ void CPed::ProcessControl() {
             int n = ProcessColModels_605(m_matrix, mcol, *(CMatrix**)(veh + 0x14), vcol, gColPoints_c96190_605, 0, 0, false);
             if (!n) {
                 field_470 &= 0x7fffffff;
-                field_128 = 0;
+                m_ignoredCollisionEntity = 0;
             }
         } else
             field_470 = f470 & 0x7fffffff;
@@ -2454,7 +2454,7 @@ void CPed::ProcessControl() {
     short t = *(short*)(self + 0x504);
     field_46c &= 0xfffefffd;
     field_588 = 99999.992f;
-    field_40 &= ~0x100u;
+    m_physicalFlags &= ~0x100u;
     field_470 &= ~0x80000u;
     field_474 &= 0x7ffffffe;
     field_478 &= 0xffefbeff;
@@ -2485,7 +2485,7 @@ void CPed::ProcessControl() {
     ProcessBuoyancy();
     if (m_playerData) {
         char* pd = m_playerData;
-        if ((field_40 & 0x100) && *(unsigned char*)(pd + 0x8e) > 0x32) {
+        if ((m_physicalFlags & 0x100) && *(unsigned char*)(pd + 0x8e) > 0x32) {
             if (pd[0x8c] < 0x64)
                 pd[0x8c]++;
         } else if (pd[0x8c] > 0)
@@ -2512,7 +2512,7 @@ void CPed::ProcessControl() {
     if (m_pedType != 0 && m_pedType != 1 && standing && m_moveSpeed[0] == 0.0f && m_moveSpeed[1] == 0.0f
         && m_moveSpeed[2] == 0.0f && (field_534 == 1 || field_534 == 0) && field_4d8 == 0.0f && field_4dc == 0.0f
         && m_pedState != 0x29 && !(field_46c & 0x200) && !field_568)
-        Func_5542f0();
+        SkipPhysics();
     else
         CPhysical::ProcessControl();
     GivePendingWeapon();

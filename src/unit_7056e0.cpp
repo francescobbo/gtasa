@@ -753,7 +753,7 @@ void MarkEntitiesForPlayback_705fa0(RecordingSectorNode_705** list, char* vehicl
         node = node->next;
         if ((char*)entity == vehicle)
             continue;
-        entity->field_40 |= 0x800;
+        entity->m_physicalFlags |= 0x800;
         if ((entity->m_typeStatus & 7) == 4 && (entity->m_flags & 0x40004)) {
             int model = entity->m_modelIndex;
             if (model == gModel_93ff50 || model == gModel_93ff54 ||
@@ -1033,13 +1033,13 @@ void CTrain::ProcessControl() {
 
     UpdateRW();
     UpdateRwFrame();
-    Func_553530();
+    UpdateSectorEntries();
     m_flags = (m_flags & ~0x50u) | 0x20u;
     CVector currentPosition = *GetPosition();
     CVector movement = {previousPosition.x - currentPosition.x,
                         previousPosition.y - currentPosition.y,
                         previousPosition.z - currentPosition.z};
-    field_d4 = sqrtf(movement.MagnitudeSqrInline());
+    m_movedDistance = sqrtf(movement.MagnitudeSqrInline());
     if (train[0x5b8] & 0x18) {
         float front = *(float*)(collision + 0x10);
         CVector probe = {

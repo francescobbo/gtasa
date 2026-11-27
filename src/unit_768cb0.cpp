@@ -81,7 +81,7 @@ struct CCam_768 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
 extern CCam_768 gCamera;                                   // 0xbfc448
 float Func_5b5f80(unsigned char packed, float scale);      // 0x5b5f80
 struct CObjHit_768 {
-    void Func_5b7ee0(float f, void* colPoint, void* normal, char* by, int type); // 0x5b7ee0 (object damage)
+    void TakeDamage(float f, void* colPoint, void* normal, char* by, int type); // 0x5b7ee0 (object damage)
     bool IsStatic_468240();                                    // 0x468240
     void AddToMovingList();                                    // 0x5537f0
     void ApplyMoveForce(CVector f);                            // 0x5539e0
@@ -178,9 +178,9 @@ void UpdateBullets_768e40() {
                         if (*(unsigned char*)(hit + 0x144) >= 200) {
                             int dt = *(int*)(info + 0x48);
                             if (dt == 1)
-                                o->Func_5b7ee0(151.0f, &cp.pos, &cp.normal, r->owner, r->weapon);
+                                o->TakeDamage(151.0f, &cp.pos, &cp.normal, r->owner, r->weapon);
                             else if (dt == 2)
-                                o->Func_5b7ee0((float)(*(float*)(info + 0x34) * 151.0), &cp.pos, &cp.normal, r->owner,
+                                o->TakeDamage((float)(*(float*)(info + 0x34) * 151.0), &cp.pos, &cp.normal, r->owner,
                                                r->weapon);
                         } else if (!(*(unsigned char*)(hit + 0x40) & 4) && !(99.9f <= *(float*)(info + 0x18))) {
                             if (o->IsStatic_468240() && !(0.0f < *(float*)(info + 0x14))) {
@@ -196,7 +196,7 @@ void UpdateBullets_768e40() {
                                 o->ApplyMoveForce(f);
                             }
                         }
-                        o->Func_5b7ee0(50.0f, &cp.pos, &cp.normal, r->owner, r->weapon);
+                        o->TakeDamage(50.0f, &cp.pos, &cp.normal, r->owner, r->weapon);
                     } else if (t == 1 && own && (*(unsigned char*)(own + 0x36) & 7) == 3 && *(char**)(own + 0x480))
                         *(int*)(*(char**)(own + 0x480) + 0x9c) = *(short*)(hit + 0x22);
                 }

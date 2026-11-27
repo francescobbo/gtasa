@@ -66,9 +66,9 @@ CEntity::CEntity() {
     field_2c = 0;
     m_randomSeed = (short)rand();
     m_references = 0;
-    field_28 = 0;
+    m_rwObjectListNode = 0;
     m_numLodChildren = 0;
-    field_35 = 0;
+    m_numLodChildrenRendered = 0;
     m_lod = 0;
 }
 
@@ -159,7 +159,7 @@ void CEntity::Add() {
 }
 
 // 0x542a40
-void CEntity::Func_542a40() { m_flags = m_flags & -2 | 0x10100; g_b12818[m_modelIndex]->field_12 |= 32; }
+void CEntity::MarkAsLodEntity() { m_flags = m_flags & -2 | 0x10100; g_b12818[m_modelIndex]->field_12 |= 32; }
 
 // 0x542b70
 CUnk_5423e0* Func_542b70(CUnk_5423e0* p0, char a1) { p0->field_7 = a1; return p0; }
@@ -209,7 +209,7 @@ CPedAttractorManager_542* GetPedAttractorManager(); // 0x608cd0
 // the world position of the model's 2d effect of type 8 with this id (+0x10), (0, 0, 0) if none; the
 // entity gets a matrix if it has none
 // 0x542c80
-CVector* CEntity::Func_542c80(CVector* out, int id) {
+CVector* CEntity::Get2dEffectPosById(CVector* out, int id) {
     char* mi = gModelInfos_542[m_modelIndex];
     int n = *(unsigned char*)(mi + 0xd);
     for (int i = 0; i < n; i++) {
@@ -484,7 +484,7 @@ void  RemoveEntryExit(int i);                        // 0x4428b0
 // undoes 0x5430a0 for the model's 2d effects: escalators (3, kind 5), fx systems (1), road-sign
 // atomics (7) and entry/exits near the effect (6; marked 0x8000 instead when flagged 0x2000)
 // 0x5434c0
-void CEntity::Func_5434c0() {
+void CEntity::Remove2dEffects() {
     char* mi = gModelInfos_542[m_modelIndex];
     int n = *(unsigned char*)(mi + 0xd);
     for (int i = 0; i < n; i++) {
@@ -578,7 +578,7 @@ void CEntity::CreateRwObject() {
             ((CAnimTime_543*)mine)->SetCurrentTime(*(float*)((char*)h + 0x20));
     }
     mi->AddRef();
-    field_28 = GetLodIndex(this);
+    m_rwObjectListNode = GetLodIndex(this);
     Process2dEffects();
     char* a = rw;
     if (*a != 1)
@@ -617,7 +617,7 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
         }
     }
     gModelInfos_543[m_modelIndex]->AddRef();
-    field_28 = GetLodIndex(this);
+    m_rwObjectListNode = GetLodIndex(this);
     Process2dEffects();
 }
 
@@ -626,13 +626,13 @@ void CEntity::AttachToRwObject(void* rw, bool updateMatrix) {
 void CEntity::DetachFromRwObject() {
     if (m_rwObject) {
         ((CModelInfoRef_543*)gModelInfos_542[m_modelIndex])->RemoveRef();
-        RemoveTxdRef_409b50(field_28);
-        field_28 = 0;
+        RemoveTxdRef_409b50(m_rwObjectListNode);
+        m_rwObjectListNode = 0;
         char* mi = gModelInfos_542[m_modelIndex];
         if (((CModelVirt_5439*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
             (m_typeStatus & 7) != 4)
             gAnimatedBuildings_c100cc.Remove(this);
-        Func_5434c0();
+        Remove2dEffects();
     }
     m_rwObject = 0;
 }
@@ -655,15 +655,15 @@ void CEntity::DeleteRwObject() {
     }
     m_rwObject = 0;
     ((CModelInfoRef_543*)gModelInfos_542[m_modelIndex])->RemoveRef();
-    RemoveTxdRef_409b50(field_28);
-    field_28 = 0;
+    RemoveTxdRef_409b50(m_rwObjectListNode);
+    m_rwObjectListNode = 0;
     if ((m_typeStatus & 7) == 1)
         gNumBuildingsWithRw--;
     char* mi = gModelInfos_542[m_modelIndex];
     if (((CModelVirt_5439*)mi)->GetModelType() == 5 && (*(unsigned short*)(mi + 0x12) & 0x100) &&
         (m_typeStatus & 7) != 4)
         gAnimatedBuildings_c100cc.Remove(this);
-    Func_5434c0();
+    Remove2dEffects();
     Func_734b90(this);
 }
 
@@ -703,7 +703,7 @@ CVector* CEntity::GetBoundCentre(CVector* out) {
 
 // the bound centre into out (the original leaves eax undefined; out returned here)
 // 0x543d50
-CVector* CEntity::Func_543d50(CVector* out) {
+CVector* CEntity::GetBoundCentreNoReturn(CVector* out) {
     CVector* v = (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18);
     if (m_matrix) {
         CVector tmp, c = *v;
@@ -718,7 +718,7 @@ extern CVector gCamPos;              // 0xbfc44c
 void* RenderRoadSign_734130(void* fx, CVector* cam); // 0x734130 (2d effect type 7)
 // the model's 2d effects of type 7 (flag 0x1000000 set) against the camera position
 // 0x543dc0
-void CEntity::Func_543dc0() {
+void CEntity::RenderRoadSigns() {
     if (!(m_flags & 0x1000000))
         return;
     int n = *(unsigned char*)(gModelInfos_542[m_modelIndex] + 0xd);
@@ -760,8 +760,8 @@ void CEntity::Render() {
         (*(void* (**)(void*))(rw + 0x48))(rw);
     else
         RpClumpRender(rw);
-    SetTxdCurrent(field_28);
-    Func_543dc0();
+    SetTxdCurrent(m_rwObjectListNode);
+    RenderRoadSigns();
     if (set)
         (*(RwRenderStateFn_543*)(gRwEngineInstance + 0x20))(0x1e, (void*)old);
     m_flags &= 0xffffdfff;
@@ -769,7 +769,7 @@ void CEntity::Render() {
 
 // does the bounding sphere, grown by r, contain p?
 // 0x544060
-bool CEntity::Func_544060(CVector* p, float r) {
+bool CEntity::IsPointInBoundSphere(CVector* p, float r) {
     CVector c;
     CVector* v = (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18);
     if (m_matrix) {
@@ -792,7 +792,7 @@ extern char gCamMat[];      // 0xbfce94
 extern char gCamMatrix2[];      // 0xbfcedc
 extern char g_bfcdb8;      // 0xbfcdb8
 // 0x544140
-bool CEntity::Func_544140() {
+bool CEntity::IsOnScreen() {
     CVector c;
     CVector* v = (CVector*)(*(char**)(gModelInfos_542[m_modelIndex] + 0x14) + 0x18);
     if (m_matrix) {
@@ -937,7 +937,7 @@ bool Func_75efd0(float x, float y, float z, float* dx, float* dy); // 0x75efd0 w
 // trees sway in the wind: the frame's at vector gets an x / y lean (a table walk in strong wind,
 // else a sine of time), stronger for model kind 0x1000, plus the local wind sources
 // 0x544b50
-void CEntity::Func_544b50() {
+void CEntity::ApplyWindSway() {
     if (g_c0fd3a || g_c0fd39 || !m_rwObject)
         return;
     char* frame = *(char**)((char*)m_rwObject + 4);
@@ -997,7 +997,7 @@ extern float gTimeStep;           // 0xc0fd50
 // animates the clump: objects of type 4 at +0x13c with 0xc0fd4c, else with the time step and
 // whether the entity is on screen (flag 0x20000: offscreen, set here unless forced)
 // 0x545cf0
-void CEntity::Func_545cf0() {
+void CEntity::UpdateAnim() {
     m_flags &= 0xff7fffff;
     if (!m_rwObject || *(char*)m_rwObject != 2 || !GetAnimHierarchy_545(m_rwObject))
         return;
@@ -1006,7 +1006,7 @@ void CEntity::Func_545cf0() {
         return;
     }
     if (!(m_flags & 0x20000))
-        m_flags ^= ((Func_544140() ? 0 : 1) << 17 ^ m_flags) & 0x20000;
+        m_flags ^= ((IsOnScreen() ? 0 : 1) << 17 ^ m_flags) & 0x20000;
     UpdateClumpAnim(m_rwObject, (float)(gTimeStep / 50.0), !((m_flags >> 17) & 1));
 }
 
@@ -1118,7 +1118,7 @@ void CEntity::PreRender() {
             float d = sqrtf((c->y - pos->y) * (c->y - pos->y) + (c->x - pos->x) * (c->x - pos->x));
             if (d <= gNearestTreeDist_9435c0)
                 gNearestTreeDist_9435c0 = d;
-            Func_544b50();
+            ApplyWindSway();
         }
     }
     int type = m_typeStatus & 7;
@@ -1232,10 +1232,10 @@ void CEntity::PreRender() {
 }
 
 // 0x546c10
-bool CEntity::Func_546c10() {
+bool CEntity::IsVisibleOnScreen() {
     if (m_rwObject) {
         if ((m_flags & 128)) {
-            return Func_544140();
+            return IsOnScreen();
         }
         return false;
     }

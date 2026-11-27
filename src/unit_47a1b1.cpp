@@ -109,7 +109,7 @@ char Func_43d6d0_89b(char* ped, int a);                // 0x43d6d0
 int  Func_5bbd20(int a);                           // 0x5bbd20
 extern char gPlayers_c100d0_8f7[][0x190];              // 0xc100d0
 char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
-struct CPhysical_95b { int Func_468240(); };           // 0x468240
+struct CPhysical_95b { int IsStaticOrWaitingForCollision(); };           // 0x468240
 char* GetPad_901(int i);                               // 0x550530
 void Func_59ee00_8ee(int menu, int col, int row, const char* text, int n1, int n2); // 0x59ee00 menu item text
 struct CPickupPos_9da { CVector* GetPosn(CVector* out); }; // 0x458d50
@@ -544,7 +544,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
         return 0;
     case 0x95b: // condition: object (handle) 0x468240 false
         CollectParameters(1);
-        UpdateCompareFlag(!((CPhysical_95b*)gObjPoolN_47a->AtHandle(gScriptParams[0]))->Func_468240());
+        UpdateCompareFlag(!((CPhysical_95b*)gObjPoolN_47a->AtHandle(gScriptParams[0]))->IsStaticOrWaitingForCollision());
         return 0;
     case 0x901: // pad (param 0) +0x11e = param 1 ? 0 : 1
         CollectParameters(2);
@@ -2646,7 +2646,7 @@ char CRunningScript::ProcessCommands600To699(int command) {
         ((CEntity*)obj)->UpdateRW();
         ((CEntity*)obj)->UpdateRwFrame();
         if (((ModelInfoVfunc_b3)(*(void***)mi)[3])(mi))
-            ((CEntity*)obj)->Func_542a40();
+            ((CEntity*)obj)->MarkAsLodEntity();
         ClearSpaceForMissionEntity_b3(&v, (CEntity*)obj);
         WorldAdd_b3(obj);
         gScriptParams[0] = Handle_b3(gObjPool_b3, obj, 0x19c);
@@ -5585,7 +5585,7 @@ char CRunningScript::ProcessCommands1300To1399(int command) {
         char* v = AtHandle_la(gVehiclePool_la, gScriptParams[0], 0xa18);
         if (gScriptParams[1]) {
             *(unsigned*)(v + 0x40) |= 0x200c;
-            ((CPhysical*)v)->Func_5542f0();
+            ((CPhysical*)v)->SkipPhysics();
             for (int i = 0; i < 6; i++)
                 *(float*)(v + 0x44 + i * 4) = 0.0f;
         } else {

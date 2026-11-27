@@ -136,7 +136,7 @@ bool CUnk_625f30::Func_626110() {
 
 // 0x6261a0
 bool CPlayerPed::Func_6261a0() {
-    return !(field_46c & 0x100) && Func_555750() <= (double)0.05f;
+    return !(field_46c & 0x100) && GetTotalLighting() <= (double)0.05f;
 }
 
 // the anim block of group id: referenced into *slot once loaded, else requested

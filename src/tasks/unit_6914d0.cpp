@@ -58,7 +58,7 @@ void CTaskSimpleAchieveHeading::Func_6915d0(void* p) {
     char* pad = GetPad(0);
     if ((char*)ped == FindPlayerPed(-1) && !*(short*)(pad + 0x10e))
         return;
-    if (!((CEntity*)ped)->Func_544140() || (field_14 & 1) || gIkMgr.Func_635f70(ped))
+    if (!((CEntity*)ped)->IsOnScreen() || (field_14 & 1) || gIkMgr.Func_635f70(ped))
         return;
     if (*(int*)((char*)ped->m_intelligence + 4 + 0x14 + 5 * 4)) // the task manager's 0x6ad9d0(5)
         return;

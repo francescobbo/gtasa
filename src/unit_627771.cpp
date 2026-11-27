@@ -611,7 +611,7 @@ void CPlayerPed::Func_62adb0(void* p) {
     CPad* pad = (CPad*)p;
     if (Func_43fa60() & 0xff)
         return;
-    if (field_fc)
+    if (m_attachedTo)
         return;
     if (((CIntelView_62a5*)m_intelligence)->Func_61d4b0())
         return;
@@ -920,6 +920,6 @@ void CPlayerPed::ProcessControl() {
             }
         }
     }
-    if (!(field_46c & 0x100) && self->Func_555750() <= 0.05 && !Func_440df0())
+    if (!(field_46c & 0x100) && self->GetTotalLighting() <= 0.05 && !Func_440df0())
         Say(0x152, 0, 1.0f, 0, 0, 0);
 }

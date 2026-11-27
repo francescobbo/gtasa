@@ -30,7 +30,7 @@ struct CPed_6ac {
     bool IsPlayer();                                     // 0x5fb9a0
     int Say(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00
     void Func_4b32e0(float x, float y, float z);         // 0x4b32e0 0x5539e0 with a built vector
-    void Func_5539e0(CVector f);                         // 0x5539e0 (a move impulse)
+    void ApplyMoveForce(CVector f);                         // 0x5539e0 (a move impulse)
     char pad_0[0x14];
     CMatrix_6ac* matrix; // +0x14
     void* clump;         // +0x18
@@ -208,7 +208,7 @@ bool CTaskSimpleInAir::Vfunc7(void* p) {
                 v.x = m->up.x * f;
                 v.y = m->up.y * f;
                 v.z = f * m->up.z;
-                ped->Func_5539e0(v);
+                ped->ApplyMoveForce(v);
                 field_28 += DrivingStatFrameTime();
             }
         }

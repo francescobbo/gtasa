@@ -754,7 +754,7 @@ bool CDoorSwing_6f5::Func_6f5ab0(CAutomobile* automobile, CVector* previousMove,
     unsigned char axis = door->field_a;
 
     CVector movement;
-    automobile->Func_553ca0(&movement, *position);
+    automobile->GetSpeedAtPoint(&movement, *position);
     CVector turning;
     CrossProduct_5b3220(&turning, previousTurn, position);
     CVector delta = movement - (turning + *previousMove);
@@ -853,7 +853,7 @@ bool CDoorSwing_6f5::Func_6f5ff0(CAutomobile* automobile, CVector* previousMove,
     char* data = (char*)this;
     CDoor_6cf* door = (CDoor_6cf*)this;
     CVector movement;
-    automobile->Func_553ca0(&movement, *position);
+    automobile->GetSpeedAtPoint(&movement, *position);
     CVector turning;
     CrossProduct_5b3220(&turning, previousTurn, position);
     CVector delta = movement - (turning + *previousMove);
@@ -990,7 +990,7 @@ bool CFloat_6f8::Process(char* e, float buoyancy, CVector* force, CVector* torqu
             at.y = 0.0f;
             at.z = *level - p3->z;
             CVector tmp;
-            CVector* f = ((CEntity*)e)->Func_41dbf0(&tmp);
+            CVector* f = ((CEntity*)e)->GetForward(&tmp);
             CVector n;
             n.x = -f->x;
             n.y = -f->y;

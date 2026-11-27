@@ -457,7 +457,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::Func_693fe0(CPed* ped) {
     char* pad = GetPad(0);
     if ((char*)ped == FindPlayerPed(-1) && !*(short*)(pad + 0x10e))
         return;
-    if (!((CEntity*)ped)->Func_544140() || (field_5c & 1) || gIkMgr.Func_635f70(ped))
+    if (!((CEntity*)ped)->IsOnScreen() || (field_5c & 1) || gIkMgr.Func_635f70(ped))
         return;
     if (((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(5))
         return;

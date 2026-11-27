@@ -967,7 +967,7 @@ bool CTaskSimpleCarJumpOut::Vfunc7(void* p) {
         ((int*)ped->m_moveSpeed)[1] = ((int*)v->m_moveSpeed)[1];
         ((int*)ped->m_moveSpeed)[2] = ((int*)v->m_moveSpeed)[2];
         ped->field_470 |= 0x80000000;
-        ped->field_128 = field_10;
+        ped->m_ignoredCollisionEntity = field_10;
         veh = (char*)field_10;
         if (*(int*)(veh + 0x590) == 0) {
             CDamageManager_674* dm = (CDamageManager_674*)(veh + 0x5a0);
@@ -1169,7 +1169,7 @@ bool CTaskSimpleCarGetIn::Vfunc7(void* p) {
             force.x = m->up.x * f;
             force.y = m->up.y * f;
             force.z = m->up.z * f;
-            ((CPhysical*)veh)->Func_5539e0(force);
+            ((CPhysical*)veh)->ApplyMoveForce(force);
         }
     }
     return false;
