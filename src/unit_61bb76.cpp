@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "IkMgr.h"
 #include "TaskInit.h"
 #include "AttrMgr.h"
 #include "EventHandler.h"
@@ -962,12 +963,7 @@ public:
 typedef char CUnk_c97e88_size_check[sizeof(CUnk_c97e88) == 0x158 ? 1 : -1];
 extern int gFrameCounter_c0fd40; // 0xc0fd40
 // the IK manager at 0xca21e0 (class in unit_6355d0.cpp)
-struct CIkMgr_61e {
-    bool Func_635f30(CPed* ped); // 0x635f30 the ped has an IK task
-    void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
-                     int a10, char force); // 0x636750 look at
-};
-extern CIkMgr_61e gIkMgr; // 0xca21e0
+extern CIkMgr gIkMgr; // 0xca21e0
 int RandomRange(int lo, int hi); // 0x407320
 void FindObjectsInRange_57dc80(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x57dc80
