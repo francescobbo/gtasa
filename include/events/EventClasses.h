@@ -1,4 +1,5 @@
 #pragma once
+class CVehicle;
 // Event classes derived from CEvent / CEventEditableResponse (RTTI names; vtable addresses in comments).
 // One declaration per class, unified from the per-unit declarations of the bulk lifters
 // (tools/lowhang). Members are only what matched code proves; slot names: see the base headers.
@@ -440,6 +441,7 @@ public:
     bool Vfunc5(void* p);
     bool TakesPriorityOver(CEvent* other);
     bool Vfunc15();
+    CEvent* Construct(CVehicle* v); // 0x493a30  (from unit_667c00.cpp)
 };
 
 class CEventLeaderEntryExit : public CEventAreaCodes { // vtable 0x8a2ab4

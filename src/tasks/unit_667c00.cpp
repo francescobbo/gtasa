@@ -95,7 +95,6 @@ bool Func_6755e0(void* veh); // 0x6755e0
 int Func_675600(void* ped);  // 0x675600
 bool Func_678d90(CPed* ped, CVehicle* veh, CVector* outPos, int* outDoor); // 0x678d90
 void* EventNew(int size); // 0x4bd3d0 CEvent operator new (event pool)
-struct CEventLeaderEnteredCarAsDriver_6683 { CEvent* Construct(CVehicle* v); }; // 0x493a30
 struct CEventGroupEvent_6683 {
     void Construct(CPed* p, CEvent* e); // 0x4b5800
     void Destruct();                    // 0x4b58a0
@@ -120,7 +119,7 @@ void* CTaskComplexEnterCar::Vfunc9(void* p) {
     CPedGroup* g = FindPedGroupOf(ped);
     if (flag_10_0 && !flag_10_1 && !flag_10_2 && g && g->membership.Func_6120d0(ped)) {
         void* m = EventNew(0x18);
-        CEvent* lev = m ? ((CEventLeaderEnteredCarAsDriver_6683*)m)->Construct((CVehicle*)field_c) : 0;
+        CEvent* lev = m ? ((CEventLeaderEnteredCarAsDriver*)m)->Construct((CVehicle*)field_c) : 0;
         CEventGroupEvent_6683 ge;
         ge.Construct(ped, lev);
         g->intel.AddEvent((CEvent*)&ge);
