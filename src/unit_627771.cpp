@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "TaskMgr.h"
 #include "Intel.h"
 #include "Camera.h"
 #include "Weapon.h"
@@ -241,10 +242,6 @@ void CPlayerPed::Func_629410(CVector* target) {
 struct CUnk730_629e {
     void Func_549220(); // 0x549220 (ped +0x730)
 };
-struct CTaskMgr_629e {
-    void SetTask(void* task, int slot, int a);        // 0x6add10
-    void SetTaskSecondary(void* task, int slot);      // 0x6adda0
-};
 struct CPlayerData_629e {
     void Func_562070(); // 0x562070
 };
@@ -352,7 +349,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     RemoveAllAssociations(*(void**)(b + 0x18));
     void* t = TaskNew(0x1c);
     t = t ? ((CTaskCtor_629e*)t)->PlayerOnFoot() : 0;
-    ((CTaskMgr_629e*)(*(char**)(b + 0x47c) + 4))->SetTask(t, 4, 0);
+    ((CTaskMgr*)(*(char**)(b + 0x47c) + 4))->SetTask(t, 4, 0);
     char* data = *(char**)(b + 0x480);
     *(unsigned*)(b + 0x46c) &= 0xffefffff;
     *(int*)(b + 0x4d4) = 0x36;
@@ -366,7 +363,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     *(int*)(b + 0x784) = 0;
     t = TaskNew(0x20);
     t = t ? ((CTaskCtor_629e*)t)->Func_6beee0() : 0;
-    ((CTaskMgr_629e*)(*(char**)(b + 0x47c) + 4))->SetTaskSecondary(t, 3);
+    ((CTaskMgr*)(*(char**)(b + 0x47c) + 4))->SetTaskSecondary((CTask *)(t), 3);
     data = *(char**)(b + 0x480);
     if (!groupMember && !(*(unsigned*)(data + 0x34) & 0x400)) {
         int g = *(int*)(data + 0x38);
