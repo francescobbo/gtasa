@@ -177,12 +177,11 @@ CTaskComplexLeaveCar::~CTaskComplexLeaveCar() {
 }
 
 int Func_674d30(void* veh, int door, bool b);                // 0x674d30 the anim flags of a door
-struct CVehicleDoorOpen_65f { void Func_70d1c0(int door); }; // 0x70d1c0
 // 0x65f210
 void CTaskComplexLeaveCar::Func_65f210(void* ped) {
     unsigned char d = (unsigned char)Func_674d30((void*)field_c, field_10, true);
     field_20 = d;
-    ((CVehicleDoorOpen_65f*)field_c)->Func_70d1c0(d);
+    ((CVehicle*)field_c)->Func_70d1c0(d);
     field_21 = 1;
     (*((unsigned char*)field_c + 0x485))++;
     CPed* driver = *(CPed**)((char*)field_c + 0x460);
