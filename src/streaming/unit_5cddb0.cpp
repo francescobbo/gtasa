@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "ModelInfo.h"
 #include "Vector.h"
 #include <windows.h>
 #include <math.h>
@@ -702,10 +703,6 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
     return true;
 }
 
-struct CModelInfo_5cf8 {
-    void DeleteCollision();  // 0x4cec50
-    void SetColModel(void* col, bool owns); // 0x4cebb0
-};
 void ColAccelAddIplEntities_5cd680(void** ents, int n, int i); // 0x5cd680
 void ColAccelFinish_5cd550(void** ents, int n);               // 0x5cd550
 void WorldAdd(void* entity);                            // 0x57c410
@@ -750,8 +747,8 @@ void Func_5cf8a0(void* extra) {
                 if (*(unsigned*)(e + 0x1c) & 0x100000)
                     *(unsigned*)(l + 0x1c) |= 0x100000;
                 if (*(void**)(lmi + 0x14) != *(void**)(mi + 0x14) && *(void**)(mi + 0x14)) {
-                    ((CModelInfo_5cf8*)lmi)->DeleteCollision();
-                    ((CModelInfo_5cf8*)lmi)->SetColModel(*(void**)(mi + 0x14), false);
+                    ((CModelInfo*)lmi)->DeleteCollision();
+                    ((CModelInfo*)lmi)->SetColModel(*(void**)(mi + 0x14), false);
                     n = gNumInstances;
                 }
             } else if (!(mi[0x12] & 0x20)) {
