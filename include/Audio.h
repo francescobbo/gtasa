@@ -48,4 +48,10 @@ public:
     void Func_513110(char v); // 0x513110  (from unit_512cae.cpp)
     const char* RadioStationName(unsigned char station); // 0x513180  (from unit_512cae.cpp)
     void Func_5140f0(int a); // 0x5140f0  (from unit_512cae.cpp)
+    bool Func_513370(); // 0x513370  (from unit_77c230.cpp)
+    void Func_513640(); // 0x513640  (from unit_77c230.cpp)
+    void Func_513670(); // 0x513670  (from unit_77c230.cpp)
+    void Func_513680(); // 0x513680  (from unit_77c230.cpp)
+    void Func_513b50(); // 0x513b50  (from unit_77c230.cpp)
+    void Func_513f40(); // 0x513f40  (from unit_77c230.cpp)
 };

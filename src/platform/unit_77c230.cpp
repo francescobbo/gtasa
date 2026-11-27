@@ -4,6 +4,7 @@
 // 0x77ce10 is static: MSVC gave it a custom convention (hInstance in esi), which WinMain's code depends on.
 // WinMain is called by the CRT startup at 0x858e50 as WinMain(0x400000, NULL, cmdline, nShow).
 #include <windows.h>
+#include "Audio.h"
 #include <stdio.h>
 #include <stdlib.h>
 #define DIRECTINPUT_VERSION 0x0800
@@ -65,15 +66,6 @@ public:
 };
 
 // 0x93c998 (global object)
-class CClass_93c998 {
-public:
-    void Func_513670(); // 0x513670
-    void Func_513680(); // 0x513680
-    bool Func_513370(); // 0x513370
-    void Func_513640(); // 0x513640
-    void Func_513b50(); // 0x513b50
-    void Func_513f40(); // 0x513f40
-};
 
 extern unsigned char gMouseCur; // byte
 extern unsigned char gMouseOld; // byte
@@ -184,7 +176,7 @@ void           Func_778600();                         // 0x778600 (empty)
 extern CClass_bfd4e0   gControls;
 extern CClass_c33930   gMouseInvert;
 extern CClass_c33938   gMenu;
-extern CClass_93c998   gAudio;
+extern CAudio   gAudio;
 extern CStruct_ca3dc0* gApp;     // 0xca3dc0
 // 0xd1dc38: slots Run/Pause/Stop/GetState (+0x1c..+0x28) with "Failed to run/pause the MPEG"
 // and State_Running checks in the window proc, so a DirectShow IMediaControl (movies).
