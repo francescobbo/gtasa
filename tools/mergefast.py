@@ -31,9 +31,23 @@ def parses():
     return not clangdb.failing(clangdb.write_db())
 
 
-def matches():
+def changed_functions():
+    """[(addr, baseline status)] of functions whose ./match status differs from the baseline."""
     r = subprocess.run(["python3", "-I", "tools/rename.py", "--verify"], cwd=ROOT, capture_output=True, text=True)
-    return r.returncode == 0, r.stdout[-400:]
+    out = []
+    for l in r.stdout.splitlines():
+        if (m := re.match(r"(0x[0-9a-f]+) (\(.*?\)) ->", l)):
+            out.append((m.group(1), m.group(2)))
+    return out
+
+
+def status_now(addr):
+    r = subprocess.run(["./match", addr], cwd=ROOT, capture_output=True, text=True)
+    for l in r.stdout.splitlines():
+        f = l.split()
+        if f and f[0] == addr:
+            return (f[1], f[3:] if f[1] != "can't" else [])
+    return None
 
 
 def first_bad(commits, good):
@@ -43,8 +57,7 @@ def first_bad(commits, good):
     while lo < hi:
         mid = (lo + hi) // 2
         git("checkout", commits[mid], "--", "src", "include")
-        ok = good()
-        if ok:
+        if good():
             lo = mid + 1
         else:
             hi = mid
@@ -53,13 +66,8 @@ def first_bad(commits, good):
 
 
 def drop(sha, why):
-    """Take one merge out: revert it, or (when that conflicts) rebuild from before it, replaying the later
-    merges one by one and skipping only those that no longer apply."""
-    r = git("revert", "--no-edit", sha)
-    if not r.returncode:
-        mergeall.log(f"  reverted {sha[:8]} ({why})")
-        return
-    git("revert", "--abort")
+    """Take one merge out, keeping history linear: rebuild from before it and replay the later merges,
+    skipping those that no longer apply."""
     later = git("rev-list", "--reverse", f"{sha}..HEAD").stdout.split()
     git("reset", "-q", "--hard", f"{sha}~1")
     lost = 0
@@ -68,27 +76,38 @@ def drop(sha, why):
             git("cherry-pick", "--abort")
             lost += 1
     mergeall.log(f"  dropped {sha[:8]} ({why}); replayed {len(later) - lost}, {lost} no longer applied")
+    return lost
 
 
-def settle(chunk):
-    """chunk: [(sha, label)] committed since the baseline. Returns how many survived."""
-    shas = [s for s, _ in chunk]
+def settle(start):
+    """Check the merges committed since `start` (a sha); drop bad ones. Returns how many survived."""
+    def chunk():
+        return git("rev-list", "--reverse", f"{start}..HEAD").stdout.split()
+    drops = 0
+    def give_up():
+        git("reset", "-q", "--hard", start)
+        mergeall.log(f"  gave up on this chunk after {drops} drops: reset to {start[:8]}")
+        return 0
     while not parses():
-        live = [s for s in shas if git("merge-base", "--is-ancestor", s, "HEAD").returncode == 0]
-        if not live:
+        drops += 1
+        if drops > 10:
+            return give_up()
+        cs = chunk()
+        if not cs:
             sys.exit("units don't parse and no merge of this chunk is left to blame")
-        i = first_bad(live, parses)
-        drop(live[i], "a unit stopped parsing")
-    while True:
-        ok, tail = matches()
-        if ok:
-            break
-        live = [s for s in shas if git("merge-base", "--is-ancestor", s, "HEAD").returncode == 0]
-        if not live:
-            sys.exit("./match changed and no merge of this chunk is left to blame:\n" + tail)
-        i = first_bad(live, lambda: matches()[0])
-        drop(live[i], "functions changed")
-    return sum(1 for s in shas if git("merge-base", "--is-ancestor", s, "HEAD").returncode == 0)
+        drop(cs[first_bad(cs, parses)], "a unit stopped parsing")
+    while (bad := changed_functions()):
+        drops += 1
+        if drops > 10:
+            return give_up()
+        base = {a: eval(s) for a, s in bad}  # ('MATCH', ['30b']) as printed by --verify
+        def good():  # only the functions that changed: seconds per probe instead of a full ./match
+            return all(tuple(status_now(a) or ()) == (v[0], v[1] if v[0] != "can't" else []) for a, v in base.items())
+        cs = chunk()
+        if not cs:
+            sys.exit("functions changed and no merge of this chunk is left to blame: " + ", ".join(base))
+        drop(cs[first_bad(cs, good)], "functions changed: " + ", ".join(list(base)[:4]))
+    return len(chunk())
 
 
 def main():
@@ -108,7 +127,7 @@ def main():
     subprocess.run(["python3", "-I", "tools/rename.py", "--baseline"], cwd=ROOT, capture_output=True)
     cd = Clangd()
     cd.wait_index(clangdb.sources()[0])
-    chunk, total, t0 = [], 0, time.time()
+    chunk, total, t0, start = [], 0, time.time(), head()
     for t in order:
         strict = re.compile(r"^%s(View|V|P|W|Fwd|Raw|Ptr)?\d?_[0-9A-Za-z]+$" % re.escape(t))
         for v in sorted(groups.get(t, [])):
@@ -129,7 +148,7 @@ def main():
                                                   out=lambda *_: None)
                         git("add", "--", *changed)
                         git("commit", "-q", "-m", f"{t}: fold in {v}, {t}'s signatures (tools/mergefast.py)")
-                        chunk.append((head(), f"{v} -> {t}"))
+                        chunk.append(v)
                         continue
                     except mergetype.Blocked:
                         pass
@@ -142,16 +161,16 @@ def main():
                 continue
             git("add", "--", *changed)
             git("commit", "-q", "-m", f"{t}: fold in {v} (tools/mergefast.py)")
-            chunk.append((head(), f"{v} -> {t}"))
+            chunk.append(v)
             if len(chunk) >= chunk_n:
-                kept = settle(chunk)
+                kept = settle(start)
                 total += kept
                 mergeall.log(f"chunk: {kept}/{len(chunk)} kept, {total} so far, {(time.time() - t0) / 60:.0f} min")
-                chunk = []
+                chunk, start = [], head()
                 subprocess.run(["python3", "-I", "tools/rename.py", "--baseline"], cwd=ROOT, capture_output=True)
                 cd.changed(clangdb.sources())
     if chunk:
-        kept = settle(chunk)
+        kept = settle(start)
         total += kept
         mergeall.log(f"chunk: {kept}/{len(chunk)} kept, {total} in all, {(time.time() - t0) / 60:.0f} min")
 
