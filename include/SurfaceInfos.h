@@ -16,4 +16,5 @@ public:
     int Func_577290(int s); // 0x577290  (from unit_4ec0a8.cpp)
     int Func_5772b0(int s); // 0x5772b0  (from unit_4ec0a8.cpp)
     int Func_5772d0(int s); // 0x5772d0  (from unit_4ec0a8.cpp)
+    float Func_5772f0(void* colPoint); // 0x5772f0  (from Physical.cpp)
 };
