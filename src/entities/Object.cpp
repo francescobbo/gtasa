@@ -937,8 +937,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         gFx_b125e0.Func_4a4ef0(m, (CVector*)colPoint, (CVector*)normal);
         fx = gFxManager.Func_4b0b50(*(CFxSystemBP**)((char*)m_objectData + 0x30), &m, 0, false);
     } else {
-        CMatrix m;
-        m.Func_5b2440(m_matrix);
+        CMatrix m(*m_matrix);
         CVector off = *(CVector*)((char*)m_objectData + 0x24);
         CVector t;
         CVector r = *Func_5b3260(&t, &m, &off);
@@ -988,8 +987,7 @@ void CObject::Func_5b8490() {
         }
     }
     if (((char*)m_objectData)[0x20] == 2) {
-        CMatrix m;
-        m.Func_5b2440(m_matrix);
+        CMatrix m(*m_matrix);
         CVector off = *(CVector*)((char*)m_objectData + 0x24);
         CVector t;
         CVector r = *Func_5b3260(&t, &m, &off);
