@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CHandlingMgr {
 public:
+    short GetHandlingId(const char* name); // 0x6f8500  (from unit_5cddb0.cpp)
 };

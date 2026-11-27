@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "HandlingMgr.h"
 #include "ModelInfoSlot.h"
 #include "Fx.h"
 #include "StreamedScripts.h"
@@ -255,10 +256,7 @@ int LoadAnimatedClump_5ce740(const char* l) {
 
 char* AddVehicleModel_4d09d0(int id);   // 0x4d09d0
 int  FindTxdSlot(const char* name); // 0x765ea0
-struct CHandlingMgr_5d1 {
-    short GetHandlingId(const char* name); // 0x6f8500
-};
-extern CHandlingMgr_5d1 gHandlingMgr;  // 0xcaca10
+extern CHandlingMgr gHandlingMgr;  // 0xcaca10
 struct CTxdDef_5d1 { void* txd; short refs; short parent; unsigned hash; };
 struct CTxdPool_5d1 { CTxdDef_5d1* objects; unsigned char* flags; };
 extern CTxdPool_5d1* gTxdPool;      // 0xd14018
