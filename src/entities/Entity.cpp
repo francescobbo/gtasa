@@ -81,8 +81,10 @@ static inline bool IsClumpSkinned_5424(void* clump) {
 // a skinned clump's bone matrices (unless flag 0x800000 at +0x1c)
 // 0x542480
 void CEntity::UpdateRpHAnim() {
-    if (IsClumpSkinned_5424(m_rwObject) && !m_flagBits.bit23)
-        RpHAnimHierarchyUpdateMatrices_5424(GetAnimHierarchyFromSkinClump(m_rwObject));
+    if (IsClumpSkinned_5424(m_rwObject) && !m_flagBits.bit23) {
+        void* clump = m_rwObject;
+        RpHAnimHierarchyUpdateMatrices_5424(GetAnimHierarchyFromSkinClump(clump));
+    }
 }
 
 // special model ids (from 0x5cfec0 / 0x5d9f00), 16-bit (movzx word in the original)
