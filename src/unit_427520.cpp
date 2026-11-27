@@ -868,7 +868,6 @@ struct CShortPair_431 {
     int IsLess(const void* o);                                           // 0x421af0
     CVector* ToVector(CVector* out);                                     // 0x421bd0
 };
-struct CCarPathLink_431 { float GetLaneOffset(); };                      // 0x451470
 extern char* gPathNodes_9e7294[];          // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern unsigned* gPathLinks_9e74d4[];      // 0x9e74d4 (+0xa44): link addresses per area
 extern unsigned short* gPathCarLinks[]; // 0x9e7834 (+0xda4): car path link index per link
@@ -1342,8 +1341,8 @@ void GenerateOneRandomCar_431fb0() {
     float nyNew = (float)(cNew[9] * 0.009999999776482582 * v[0x3b5]);
     float nxOld = (float)(cOld[8] * 0.009999999776482582 * v[0x3b6]);
     float nyOld = (float)(cOld[9] * 0.009999999776482582 * v[0x3b6]);
-    float laneNew = (float)((((CCarPathLink_431*)cNew)->GetLaneOffset() + v[0x3b7]) * 5.400000095367432);
-    float laneOld = (float)((((CCarPathLink_431*)cOld)->GetLaneOffset() + v[0x3b8]) * 5.400000095367432);
+    float laneNew = (float)((((CCarPathLink*)cNew)->OneWayLaneOffset() + v[0x3b7]) * 5.400000095367432);
+    float laneOld = (float)((((CCarPathLink*)cOld)->OneWayLaneOffset() + v[0x3b8]) * 5.400000095367432);
     if (*(int*)(v + 0x594) == 10) {
         laneNew = (float)(laneNew + 1.4580000638961792);
         laneOld = (float)(1.4580000638961792 + laneOld);
