@@ -8,4 +8,5 @@ public:
     void  LoadMissionText(const char* name); // 0x6cd5a0  (from unit_47a1b1.cpp)
     void CopyMissionTextName(char* out); // 0x6cd580  (from unit_586ad0.cpp)
     void Func_6cdba0(bool keepSecond); // 0x6cdba0  (from unit_586ad0.cpp)
+    void Func_6cd8f0(bool keepSecond); // 0x6cd8f0  (from unit_778f60.cpp)
 };

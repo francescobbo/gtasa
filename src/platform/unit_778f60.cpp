@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Text.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -565,12 +566,7 @@ void Func_54d6a0(); // 0x54d6a0 (unit_5483f0.cpp)
 void Func_54d6c0(); // 0x54d6c0
 void Func_54d6e0(); // 0x54d6e0
 void Func_54d700(); // 0x54d700
-class CClass_949960 {
-public:
-    void Func_6cd8f0(bool keepSecond); // 0x6cd8f0
-    void Func_6cdba0(bool a); // 0x6cdba0
-};
-extern CClass_949960 gText; // 0x949960
+extern CText gText; // 0x949960
 extern int  gSystemLanguage;   // 0xc339b4: PRIMARYLANGID of the system LCID
 extern int  gKeyboardLanguage; // 0xc339b8: 0 other, 1 French, 2 German, 3 Italian, 4 Spanish
 extern char gLanguage;         // 0xc339bc: same coding, from the user LCID
