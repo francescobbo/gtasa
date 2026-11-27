@@ -2,6 +2,7 @@
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
 #include "Vector.h"
+#include "ColPoint.h"
 #include "Bike.h"
 #include "Ped.h"
 
@@ -171,9 +172,6 @@ int ProcessColModels_417140(CMatrix* mA, char* cmA, CMatrix* mB, char* cmB, char
                            char* linePoints, float* lineDists, bool split); // 0x417140
 extern unsigned gBikeRiderCollisionInit_ca8890; // 0xca8890
 extern char gBikeRiderCollisionPoints_ca8310[32][0x2c]; // 0xca8310
-struct CBikeCollisionPoint_6ec {
-    void Assign(const CBikeCollisionPoint_6ec* source); // 0x41aa00
-};
 
 // 0x6ecb00
 int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
@@ -224,7 +222,7 @@ int CBike::ProcessEntityCollision(int entityValue, int pointsValue) {
                 for (int i = 0; i < hits && count < 31; ++i) {
                     char* hit = gBikeRiderCollisionPoints_ca8310[i];
                     if (hit[0x21]) {
-                        ((CBikeCollisionPoint_6ec*)(points + count * 0x2c))->Assign((CBikeCollisionPoint_6ec*)hit);
+                        ((CColPoint*)(points + count * 0x2c))->Assign((CColPoint*)hit);
                         ++count;
                     }
                 }
