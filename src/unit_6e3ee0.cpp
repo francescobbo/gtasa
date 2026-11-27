@@ -735,7 +735,6 @@ extern unsigned gBikeFrameCounter_6e; // 0xc0fd74
 extern float gBikeStoppieDamping_94a5d4; // 0x94a5d4
 extern float gBikeWheelieLean_94a5d8; // 0x94a5d8
 extern float gBikeWheelieMoveScale_94a5dc; // 0x94a5dc
-struct CBikeVehicleTail_6e { void Func_70b320(); }; // 0x70b320
 struct CVehicleHorn_71a { void Func_71ab90(int enabled); }; // 0x71ab90
 struct CBikePad_6e { void Func_550480(int duration, unsigned char frequency, int time); }; // 0x550480
 CBikePad_6e* GetPad(int pad); // 0x550530
@@ -1295,7 +1294,7 @@ commonTail:
             fire = 0;
         }
     }
-    ((CBikeVehicleTail_6e*)this)->Func_70b320();
+    ((CBike*)this)->Func_70b320();
 
     float* compression = (float*)(bike + 0x710);
     float* lastCompression = (float*)(bike + 0x720);

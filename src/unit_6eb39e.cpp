@@ -2,6 +2,8 @@
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
 #include "Vector.h"
+#include "Placeable.h"
+#include "Placeable.h"
 #include "Pad.h"
 #include "Placeable.h"
 #include "Matrix.h"
@@ -12,17 +14,12 @@ class CEntity;
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool buildings, bool vehicles,
                      bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0 vertical line test
 CVector* CrossProduct_6ed(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
-struct CBike_6ed {
-    char* GetColModel(); // 0x545010 bounding box min +0, max +0xc
-    void BikeSetup();
-    CVector GetDoorPosition_6ede90(CVector offset, CVector seat); // 0x6ede90
-};
 // the bike put on the ground: vertical line tests (5 above to 5 below) under its front (col max y) and
 // rear (col min y) ends give the wheels' surfaces (+0x544 / +0x570), the touched entity (+0x48c, its
 // +0x1c bits 30 / 31 copied) and heights; the matrix pitched to them, the position halfway plus the
 // vtable's height above road (slot 53)
 // 0x6edb00
-void CBike_6ed::BikeSetup() {
+void CBike::BikeSetup() {
     char* b = (char*)this;
     float front = *(float*)(GetColModel() + 0x10);
     float rear = -*(float*)(GetColModel() + 4);
@@ -96,7 +93,7 @@ void CBike_6ed::BikeSetup() {
 // side x up, all of seat - offset, then the bike's position (called from 0x674f20 with the
 // entry-point offset and the seat position)
 // 0x6ede90
-CVector CBike_6ed::GetDoorPosition_6ede90(CVector offset, CVector seat) {
+CVector CBike::GetDoorPosition_6ede90(CVector offset, CVector seat) {
     char* b = (char*)this;
     CMatrix* m = *(CMatrix**)(b + 0x14);
     CVector z;
@@ -150,11 +147,6 @@ extern char* gModelInfos[]; // 0xb12818
 
 extern char* gRwEngineInstance; // 0xd23664
 extern unsigned gBikeRenderTime_6ec; // 0xc0fd74
-struct CBikeRendering_6ec {
-    void RenderWithDirt(); // 0x70ad10
-    void UpdateLeanMatrix(); // 0x6e5920
-    void RenderLights(int mode, CMatrix* matrix, char mask); // 0x71b1b0
-};
 
 // 0x6eca70
 void CBike::Vfunc18() {
@@ -165,7 +157,7 @@ void CBike::Vfunc18() {
     (*(RenderStateSet*)(gRwEngineInstance + 0x20))(0x1e, 1);
     char* bike = (char*)this;
     *(unsigned*)(bike + 0x4d0) = gBikeRenderTime_6ec + 3000;
-    CBikeRendering_6ec* rendering = (CBikeRendering_6ec*)this;
+    CBike* rendering = (CBike*)this;
     rendering->RenderWithDirt();
     if (bike[0x584] & 1) {
         rendering->UpdateLeanMatrix();

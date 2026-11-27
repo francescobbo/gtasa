@@ -90,9 +90,6 @@ struct CVehicleAnimGroup_6749 {
     char d[0x94];
 };
 extern CVehicleAnimGroup_6749 gVehicleAnimGroups[]; // 0xcb9468 (index: handling +0xde)
-struct CBike_6749 {
-    CVector GetDoorPosition_6ede90(CVector offset, CVector seat); // 0x6ede90
-};
 bool PedsInSameGroup_6749(void* a, void* b); // 0x613ac0
 bool TestLineSphere(const float* line, const char* sphere); // 0x415ae0
 
@@ -203,7 +200,7 @@ CVector Func_674f20(CVehicle* vehicle, int door) {
         if (*(int*)(veh + 0x590) == 9) {
             if (door == 9 || door == 8)
                 off.x = (float)(e.x * -1.0);
-            return ((CBike_6749*)veh)->GetDoorPosition_6ede90(off, seat);
+            return ((CBike*)veh)->GetDoorPosition_6ede90(off, seat);
         }
         float add = *(float*)(*(char**)(veh + 0x384) + 0xd4);
         if (door == 9 || door == 8) {
@@ -730,7 +727,7 @@ CVector CLineUp_6749::Func_676350(CVehicle* vehicle, float scale, char* assoc) {
         out.z = seat.z - e.z;
     }
     if (*(int*)(veh + 0x590) == 9 && door != 0x12) {
-        out = ((CBike_6749*)veh)->GetDoorPosition_6ede90(e, seat);
+        out = ((CBike*)veh)->GetDoorPosition_6ede90(e, seat);
         CVector* vp = PosOf_6749(veh);
         out.x -= vp->x;
         out.y -= vp->y;
