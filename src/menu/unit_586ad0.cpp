@@ -3558,6 +3558,9 @@ bool GxtStrncmp(const char* a, const char* b, unsigned short n); // 0x6cb700
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 // a help box text (not during cutscenes and similar): unless the same permanent text is up, the box
 // restarts with it (quick, permanent; optionally also added to the brief list via 0x6cb890)
+// 0x594860
+int Func_594860(int value) { return (unsigned)value - 10 <= 5; }
+
 // 0x594cb0
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief) {
     if (g_c35fe8_594 || g_9e3aa4_594 || g_abaa48 == 1 || g_bd6f3d)
@@ -5539,6 +5542,10 @@ void Func_59cc50() {
 }
 
 // one loading screen frame
+extern char g_c36378[]; // 0xc36378
+// 0x59cae0
+void Func_59cae0(const char* text) { strcpy(g_c36378, text); }
+
 // 0x59ce60
 void RenderLoadingScreen_59ce60(int unused) {
     if (!RwCameraBeginUpdate(gRwCamera))
@@ -5678,6 +5685,37 @@ extern char gMenuUsed_c36478[2];        // 0xc36478
 void Func_59ea50_59f(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
                      char j, char k, char l); // 0x59ea50 (rows enabled)
 void Func_59f170_59f(unsigned char menu); // 0x59f170
+// 0x59d7c0
+char Func_59d7c0_8d8(int id) {
+    unsigned char menu = (unsigned char)id;
+    if (gMenuUsed_c36478[menu])
+        return gMenus_c36470[menu][0x416];
+    return (char)0x9d;
+}
+
+// 0x59d7f0
+char Func_59d7f0_8d7(int id) {
+    unsigned char menu = (unsigned char)id;
+    if (gMenuUsed_c36478[menu])
+        return gMenus_c36470[menu][0x415];
+    return (char)0x9d;
+}
+
+// 0x59eca0
+void Func_59eca0(unsigned char menu, unsigned char row, char flag) {
+    gMenus_c36470[menu][row + 0x3e2] = flag;
+    gMenus_c36470[menu][row + 0x3d6] = 1;
+}
+
+// 0x59ed20
+void Func_59ed20(unsigned char menu, char value) { gMenus_c36470[menu][0x3f9] = value; }
+
+// 0x59ed40
+void Func_59ed40(unsigned char menu, float* x, float* y) {
+    *x = *(float*)(gMenus_c36470[menu] + 0x40c);
+    *y = *(float*)(gMenus_c36470[menu] + 0x410);
+}
+
 // a menu's column (head and 12 row labels, NULL = empty); its row numbers -1; column 0 sets the row
 // count (up to the last labelled row)
 // 0x59ee90
@@ -5712,6 +5750,31 @@ void Func_59ee90(unsigned char menu, unsigned char col, const char* head, const 
             n = 0;
         }
     }
+}
+
+// 0x59f0e0
+void Func_59f0e0_9db(unsigned char menu, unsigned char col, unsigned short width) {
+    *(float*)(gMenus_c36470[menu] + 0x3fc + col * sizeof(float)) = width;
+}
+
+// 0x59f110
+void Func_59f110_8d6(unsigned char menu, unsigned char col, unsigned char value) {
+    gMenus_c36470[menu][col + 0x3ee] = value;
+}
+
+// 0x59f130
+void Func_59f130(unsigned char menu, unsigned char col, unsigned char value) {
+    gMenus_c36470[menu][col + 0x3f2] = value;
+}
+
+// 0x59f150
+void Func_59f150_90e(unsigned char menu, unsigned char value) {
+    gMenus_c36470[menu][0x415] = value;
+}
+
+// 0x59f330
+unsigned char Func_59f330_a22(unsigned char menu, unsigned char index) {
+    return (unsigned char)gMenus_c36470[menu][index];
 }
 
 // a new script menu (id = the count 0xc3647b): type 0 a list (title, up to 4 columns of width w), type 1 a

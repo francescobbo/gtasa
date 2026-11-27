@@ -913,6 +913,10 @@ void CUnk_bff250::Func_54ac90() {
         gta_missing_at(0x54af67, "0x54ac90 lights / coronas of active records");
 }
 
+extern float g_ccef24_5d7; // 0xccef24
+// 0x54b850
+void Func_54b850(float value) { g_ccef24_5d7 = value; }
+
 // 0x54b8c0
 bool Func_54b8c0() {
     Func_7785f0();
@@ -1594,7 +1598,31 @@ void* RwCameraEndUpdate_822990(void* cam);    // 0x822990 (RenderWare)
 int  RsCameraBeginUpdate(void* cam);                  // 0x6372a0
 extern char gLanguage;                    // 0xc339bc
 // 0x54d740
-bool Func_54d740() { return gLanguage != 0; }
+bool Func_54d740() { return gLanguage ? true : false; }
+
+// 0x54d750
+bool BloodOn() { return true; }
+
+// 0x54d790
+bool Func_54d790() { return true; }
+
+// 0x54d7a0
+bool Func_54d7a0() { return gFlag_bffed8 ? true : false; }
+
+// 0x54d7b0
+bool Func_54d7b0() { return gFlag_bffed8 ? true : false; }
+
+// 0x54d7c0
+char Func_54d7c0() { return (char)(gFlag_bffed8 ? true : false); }
+
+// 0x54d7d0
+bool Func_54d7d0() { return gFlag_bffed8 ? true : false; }
+
+// 0x54d7e0
+bool Func_54d7e0() { return gFlag_bffed8 ? true : false; }
+
+// 0x54d7f0
+bool Func_54d7f0() { return gFlag_bffed8 ? true : false; }
 
 void Sprite2dInitPerFrame();                  // 0x756aa0
 void Func_541b70();                           // 0x541b70
@@ -1845,6 +1873,10 @@ extern short g_b02d9c;  // 0xb02d9c (a count; word accesses, 0x54e1b1)
 extern char g_abaa48;   // 0xabaa48
 char* GetPad_54e(int i);            // 0x550530
 char* FindPlayerPed_54e(int player); // 0x560ee0
+extern int g_93fd60[]; // 0x93fd60
+// 0x54e230
+int Func_54e230(int index) { return g_93fd60[index]; }
+
 // the effects drawn after the scene
 // 0x54e510
 void Func_54e510() {
@@ -2065,7 +2097,20 @@ extern CObj_cdb260_54ec gRealTimeShadows;   // 0xcdb260
 void RenderMirror();                         // 0x7538c0
 extern char gLightningFlash;                  // 0xd0d001
 extern int gSkyBot;                   // 0xc0f6ca (two words)
-extern unsigned short g_c0f6c4_54ec, g_c0f6c6_54ec, g_c0f6c8_54ec, g_c0f6cc_54ec, g_c0f6ce_54ec; // 0xc0f6c4.. (time-cycle sky colours)
+extern unsigned short g_c0f6c4_54ec; // 0xc0f6c4
+extern unsigned short g_c0f6c6_54ec; // 0xc0f6c6
+extern unsigned short g_c0f6c8_54ec; // 0xc0f6c8
+extern unsigned short g_c0f6cc_54ec; // 0xc0f6cc
+extern unsigned short g_c0f6ce_54ec; // 0xc0f6ce
+
+// 0x54d8d0
+void Func_54d8d0(unsigned short red) { *(unsigned short*)&gSkyBot = red; }
+
+// 0x54d8e0
+void Func_54d8e0(unsigned short green) { g_c0f6cc_54ec = green; }
+
+// 0x54d8f0
+void Func_54d8f0(unsigned short blue) { g_c0f6ce_54ec = blue; }
 bool Func_54db10(char r, char g, char b, char r2, char g2, char b2, short a); // 0x54db10 begin the frame
 void RwCameraSetFarClipPlane(void* cam, float d);  // 0x822ab0 far clip
 extern float g_c0f6f0_54ec;                 // 0xc0f6f0 far clip
@@ -2219,11 +2264,23 @@ void Func_54f140() {}
 
 extern int gTime_54fcf0; // 0xc0fd74
 #define PW2(o) (*(short*)(data + (o)))
+// 0x54f8e0
+void Func_54f8e0(char value) { g_c007a0 = value; }
+
+// 0x54f8f0
+void Func_54f8f0(char value) { gField_c007a1 = value; }
+
 // 0x54f930 target: ?Func_54f930@CStruct_c007e8@@QAE_NXZ
 __declspec(noinline) bool CStruct_c007e8::Func_54f930() { return PW2(0x8) && !PW2(0x38); }
 
+// 0x54f990
+bool CStruct_c007e8::Func_54f990() { return PW2(0xc) && !PW2(0x3c); }
+
 // 0x54f9d0
 bool CStruct_c007e8::Func_54f9d0() { return PW2(0x10) && !PW2(0x40); }
+
+// 0x54fad0
+bool CStruct_c007e8::Func_54fad0() { return PW2(0x1e) && !PW2(0x4e); }
 
 // 0x54faf0
 bool CStruct_c007e8::Func_54faf0() { return PW2(0x22) && !PW2(0x52); }
@@ -2406,6 +2463,7 @@ struct CPad_5504 {
     char pad_0[0x74];
     int field_74; // +0x74
 };
+
 // 0x550470
 void CPad_5504::Func_550470(int a) { field_74 = a; }
 
@@ -2433,6 +2491,9 @@ void CPad::Func_550480(int dur, unsigned char freq, int time) {
     p[0x130] = freq;
     *(unsigned*)(p + 0x12c) = gTimeMs_5504 + time;
 }
+
+// 0x550510
+void CPad::Func_550510(int) {}
 
 // &gArr_c007e8[i] (pads, by the WinMain unit's use).
 // 0x550530
@@ -2542,6 +2603,13 @@ bool CStruct_c007e8::Func_5508c0() {
         }
     }
     return false;
+}
+
+// 0x550980
+bool CPad::Func_550980() {
+    if (field_10e)
+        return false;
+    return *(short*)((char*)this + 0x26) ? true : false;
 }
 
 // 0x5509f0
@@ -2740,6 +2808,20 @@ bool CStruct_c007e8::Func_550f60() {
     return Func_550ec0() || Func_550f20();
 }
 
+// 0x550fe0
+bool CPad::Func_550fe0() {
+    if (field_10e)
+        return false;
+    return !*(short*)((char*)this + 0x10) && *(short*)((char*)this + 0x40);
+}
+
+// 0x551010
+bool CPad::Func_551010() {
+    if (field_10e)
+        return false;
+    return !field_12 && field_42;
+}
+
 // 0x551040
 bool CStruct_c007e8::Func_551040() {
     if (PDISABLED)
@@ -2817,6 +2899,20 @@ bool CStruct_c007e8::Func_551220() {
 
 // the skip button (+8) held, unless the pad is disabled (+0x10e / +0x11f), in a mode above 3, or the ped
 // is busy (intelligence 0x61d310, or its simplest active task is 0x3fe)
+// 0x551280
+bool CPad::Func_551280() {
+    if (field_10e)
+        return false;
+    return *(short*)((char*)this + 0xa) && !*(short*)((char*)this + 0x3a);
+}
+
+// 0x5512b0
+bool CPad::Func_5512b0() {
+    if (field_10e)
+        return false;
+    return *(short*)((char*)this + 0xe) && !*(short*)((char*)this + 0x3e);
+}
+
 // 0x5512e0
 short CStruct_c007e8::Func_5512e0(char* ped) {
     if (PDISABLED || data[0x11f])
@@ -2886,6 +2982,7 @@ bool CStruct_c007e8::Func_5514a0() {
     }
     return false;
 }
+
 
 // a pad button by control mode (+0x10a: 0/1 +0x8, 2 +0x1e, 3 +0x22); none while disabled (+0x10e)
 // 0x551510

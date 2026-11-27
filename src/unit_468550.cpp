@@ -613,12 +613,18 @@ extern unsigned char g_c97e28[20]; // 0xc97e28
 extern short g_c97e3c[20];         // 0xc97e3c
 extern unsigned char g_c97e64[20]; // 0xc97e64
 
-struct CObjectPool_46a { char* AtHandle(int h); char* objects; signed char* flags; }; // 0x19c per object
+struct CObjectPool_46a { char* AtHandle(int h); int GetHandle(char* object); char* objects; signed char* flags; }; // 0x19c per object
 // 0x46a0d0
 char* CObjectPool_46a::AtHandle(int h) {
     if (flags[h >> 8] == (char)h)
         return objects + (h >> 8) * 0x19c;
     return 0;
+}
+
+// 0x46a100
+int CObjectPool_46a::GetHandle(char* object) {
+    int index = (object - objects) / 0x19c;
+    return (index << 8) + (unsigned char)flags[index];
 }
 
 // 0x46a130

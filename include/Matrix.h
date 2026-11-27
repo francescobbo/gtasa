@@ -22,10 +22,13 @@ public:
     void UpdateRW();                        // 0x5b1e00 0x5b11d0 into the attached rw matrix, if any
     void SetRotateX(float a);                  // 0x5b1f60 (translation cleared)
     void SetRotateY(float a);                  // 0x5b1fd0 (translation cleared)
+    void SetRotateXOnly(float angle);         // 0x5b1e40 rotation only
+    void SetRotateYOnly(float angle);         // 0x5b1ea0 rotation only
     void SetRotateZOnly(float heading);        // 0x5b1f00 (translation kept)
     void SetRotateZ(float heading);            // 0x5b2040 (translation cleared)
     void SetRotateXYZ(float x, float y, float z); // 0x5b20b0 (own name: an overload of SetRotate would leave build.py without its address)
     void SetRotate(const float* quat);         // 0x5b21c0 (x, y, z, w)
+    void AttachAndUpdateRwMatrix(float* rw, bool owns); // 0x5b24f0 attaches and writes our rows to rw
     void Attach(float* rw, bool owns);         // 0x5b2470 (destroys an owned previous one), copies its rows
     float* Func_5b23e0(float* rw);             // 0x5b23e0 rows into rw, then 0x8260c0 on it; returns rw
     void Func_5b1150();                        // 0x5b1150 drops the attached rw matrix (destroyed when owned)

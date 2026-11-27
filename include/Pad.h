@@ -4,6 +4,7 @@ class CPed;
 // Members: the union of the units' own views of it (tools/mergetype.py), each noted with its source.
 class CPad {
 public:
+    bool IsCutsceneSkipKeyPressed(); // 0x4dfb00 tests two keyboard edge transitions
     short Func_550550(); // 0x550550 the steering stick  (from unit_6eb39e.cpp)
     short Func_550590(); // 0x550590 the lean stick  (from unit_6eb39e.cpp)
     short Func_550a50(); // 0x550a50 (the handbrake bit 0x20 of +0x428 follows it)  (from unit_6eb39e.cpp)

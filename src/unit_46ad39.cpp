@@ -1,4 +1,6 @@
+#include "PedIntelligence.h"
 #include "RunningScript.h"
+#include "unk/CUnk_46f270.h"
 #include "TaskCtor.h"
 #include "MenuMgr.h"
 #include "ScrObj.h"
@@ -1777,8 +1779,31 @@ char CEntity::Func_46f220() {
 // 0x46f240
 void CUnk_46ad39::Func_46f240(char a0) { field_42a_b5 = a0; }
 
+// 0x46f270
+CUnk_46f270::CUnk_46f270(const char* first, const char* second) {
+    strcpy(field_0, first);
+    strcpy(field_18, second);
+}
+
+// 0x46f2d0
+void CUnk_46f270::CopyFrom(const CUnk_46f270* source) {
+    strcpy(field_0, source->field_0);
+    strcpy(field_18, source->field_18);
+}
+
 // 0x46f320
 void CUnk_46ad39_2::Func_46f320(char a0) { field_e = a0; }
 
 // 0x46f330
 void CUnk_46ad39::Func_46f330(float a0, int a1) { field_c8 = a0; field_c4 = a1; }
+
+
+// 0x46f350
+void CUnk_61bb76::SetSecondaryTask0(CTask* task) {
+    ((CUnk_6ac4b8_2*)&field_4)->SetTaskSecondary(task, 0);
+}
+
+// 0x46f370
+void CUnk_61bb76::SetSecondaryTask4(CTask* task) {
+    ((CUnk_6ac4b8_2*)&field_4)->SetTaskSecondary(task, 4);
+}

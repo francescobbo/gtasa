@@ -1225,7 +1225,6 @@ public:
 
 class CTaskSimpleSetCharDecisionMaker : public CTaskSimple { // vtable 0x8a3720
 public:
-    ~CTaskSimpleSetCharDecisionMaker() {}
     CTaskSimpleSetCharDecisionMaker(int);
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
@@ -1236,7 +1235,6 @@ public:
 
 class CTaskSimpleSetCharIgnoreWeaponRangeFlag : public CTaskSimple { // vtable 0x8a3864
 public:
-    ~CTaskSimpleSetCharIgnoreWeaponRangeFlag() {}
     CTaskSimpleSetCharIgnoreWeaponRangeFlag(char);
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
