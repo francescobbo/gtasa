@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "HudColours.h"
 #include "PlayerInfo.h"
 #include <windows.h>
 #include "Ped.h"
@@ -194,11 +195,7 @@ void Func_5a10a0(int handle, char on) {
 }
 
 #include "Rgba_72f340.h"
-struct CHudColours_5a1 {
-    unsigned GetIntColour(unsigned char i);                 // 0x59c6c0
-    CRGBA_72f340* Get(CRGBA_72f340* out, unsigned char i);  // 0x59c7a0
-};
-extern CHudColours_5a1 gHudColours;  // 0xc3633c
+extern CHudColours gHudColours;  // 0xc3633c
 // a blip colour (0..8) as a HUD colour, the bright / friendly variant when set; other colours as given
 // 0x5a19e0
 unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
@@ -1480,14 +1477,14 @@ void Func_5a59f0() {
             r.top = 0.0f;
             r.right = x + 1.0f;
             r.bottom = (float)gScreenH;
-            Func_757690_5a5(r, *gHudColours.Get(col, 6));
+            Func_757690_5a5(r, *gHudColours.GetRGBA(col, 6));
             CRect r2;
             r2.left = 0.0f;
             float y = (float)(gScreenH / 448.0 * scr[1]);
             r2.top = y - 1.0f;
             r2.right = (float)gScreenW;
             r2.bottom = y + 1.0f;
-            Func_757690_5a5(r2, *gHudColours.Get(col + 1, 6));
+            Func_757690_5a5(r2, *gHudColours.GetRGBA(col + 1, 6));
         }
     }
     char pass = 1;
