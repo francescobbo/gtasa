@@ -10,4 +10,5 @@ public:
     void Flush(bool keepScriptCommand); // 0x4b2a80  (from unit_57c2e0.cpp)
     void Func_4b2fd0(void* a);    // 0x4b2fd0  (from unit_57c2e0.cpp)
     void Func_4b3130(void* ped);  // 0x4b3130  (from unit_57c2e0.cpp)
+    int HasScriptCommandOfTaskType(int taskType); // 0x4b2f70  (from unit_61bb76.cpp)
 };

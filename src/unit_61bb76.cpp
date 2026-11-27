@@ -666,7 +666,6 @@ struct CTaskInit_61d {
     void* Func_65fb50(void* veh, int a1, int a2);     // 0x65fb50 CTaskSimpleCarDrive (0x60)
     void* Func_651550(int time, bool a, bool b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
 };
-struct CEventGroup_61d { int HasScriptCommandOfTaskType(int taskType); void Flush(bool keepScriptCommand); }; // 0x4b2f70, 0x4b2a80
 struct CEventHandler_61d { void HandleEvents(); void Flush_4cd400(); };     // 0x4cdf00, 0x4cd400
 struct CTaskMgr_61d { void ManageTasks(); void Flush_6ada60(); };           // 0x6ade70, 0x6ada60
 void Func_624f50(); // 0x624f50
@@ -674,7 +673,7 @@ void Func_624f50(); // 0x624f50
 void CUnk_61bb76::Func_61d810(bool primary, bool secondary) {
     if (primary) {
         CPed* ped = (CPed*)field_0;
-        CEventGroup_61d* events = (CEventGroup_61d*)((char*)this + 0x68);
+        CEventGroup* events = (CEventGroup*)((char*)this + 0x68);
         if ((ped->field_46c & 0x100) && ped->field_58c) {
             if (!events->HasScriptCommandOfTaskType(0x2c5)) {
                 CTask* t;
@@ -745,7 +744,7 @@ void CUnk_61bb76::Func_61da30(bool setDefault) {
     CTask* sec3 = 0;
     if (t && t->GetTaskType() == 0x131)
         sec3 = t->Clone();
-    ((CEventGroup_61d*)((char*)this + 0x68))->Flush(true);
+    ((CEventGroup*)((char*)this + 0x68))->Flush(true);
     ((CEventHandler_61d*)((char*)this + 0x34))->Flush_4cd400();
     ((CTaskMgr_61d*)tm)->Flush_6ada60();
     Func_624f50();
