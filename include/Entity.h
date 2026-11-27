@@ -15,7 +15,32 @@ struct CEntityFlags {
     unsigned bit3 : 1;
     unsigned bit4 : 1;
     unsigned bit5 : 1;
-    unsigned : 26;
+    unsigned bit6 : 1;
+    unsigned bit7 : 1;
+    unsigned bit8 : 1;
+    unsigned bit9 : 1;
+    unsigned bit10 : 1;
+    unsigned bit11 : 1;
+    unsigned bit12 : 1;
+    unsigned bit13 : 1;
+    unsigned bit14 : 1;
+    unsigned bit15 : 1;
+    unsigned bit16 : 1;
+    unsigned bit17 : 1;
+    unsigned bit18 : 1;
+    unsigned bit19 : 1;
+    unsigned bit20 : 1;
+    unsigned bit21 : 1;
+    unsigned bit22 : 1;
+    unsigned bit23 : 1;
+    unsigned bit24 : 1;
+    unsigned bit25 : 1;
+    unsigned bit26 : 1;
+    unsigned bit27 : 1;
+    unsigned bit28 : 1;
+    unsigned bit29 : 1;
+    unsigned bit30 : 1;
+    unsigned bit31 : 1;
 };
 // slot names from behaviour (Entity.cpp)
 class CEntity : public CPlaceable { // vtable 0x8ae4b4
@@ -44,9 +69,12 @@ public:
     virtual void RemoveLighting(int a0); // 0x5693b0 (name from behaviour)
     virtual void MarkForRemoval(); // 0x403eb0 (name from behaviour)
     void ReplaceModelIndex(short a0); // 0x403ed0 (name from behaviour)
-    CVector* GetBoundCentreNoReturn(CVector* out); // 0x543d50 (0x55de60: centre for the 0x544060 test) (name from behaviour)
+    void GetBoundCentreNoReturn(CVector* out); // 0x543d50 (0x55de60: centre for the 0x544060 test) (name from behaviour)
     bool IsPointInBoundSphere(CVector* centre, float radius); // 0x544060 (name from behaviour)
     bool Func_5426b0();            // 0x5426b0
+    bool Func_5429a0(int x, int y); // 0x5429a0 the bound rect's centre is in sector (x, y)
+    void Func_542bb0(int a);       // 0x542bb0 0x542b70 on every material of the rw object
+    bool Func_543f10(CEntity* e);  // 0x543f10 the col models' bounding spheres overlap
     int IsStaticOrWaitingForCollision();             // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)
     bool HasPreRenderEffects();   // 0x5424d0
     void UpdateRwFrame();         // 0x542460 0x825120 on the rw object's frame (+4)
