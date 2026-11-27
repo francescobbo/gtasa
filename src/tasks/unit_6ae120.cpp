@@ -863,7 +863,6 @@ void* CTaskComplexBeInCouple::Vfunc8(void* p) {
     return new CTaskComplexWalkAlongsidePed(field_10, field_18);
 }
 
-struct CPedIntel_6b1 { CTask* Func_61d280(int type); }; // 0x61d280 a task of that type in primary slots 4, 3, 1, 2
 struct CIk_6b1 {
     bool Func_635f30(CPed* ped); // 0x635f30 the ped has an IK task
     void Func_636750(const char* name, CPed* ped, void* target, int time, int bone, CVector* pos, bool a7,
@@ -885,7 +884,7 @@ void* CTaskComplexBeInCouple::Vfunc10(void* p) {
         v->Func_6afcb0(ped);
         return 0;
     }
-    char* t = (char*)((CPedIntel_6b1*)partner->m_intelligence)->Func_61d280(0x4bf);
+    char* t = (char*)((CPedIntel*)partner->m_intelligence)->Func_61d280(0x4bf);
     if (v->field_14) {
         if (!t || t[0x14])
             goto stop;
@@ -900,7 +899,7 @@ void* CTaskComplexBeInCouple::Vfunc10(void* p) {
         CTask* theirs = ((CTaskMgr_6b0*)((char*)((CPed*)v->partner)->m_intelligence + 4))->FindTaskByType(0x4bf);
         int side = v->Func_6afd10(ped);
         if (!v->field_14) {
-            char* w = (char*)((CPedIntel_6b1*)ped->m_intelligence)->Func_61d280(0x4b8);
+            char* w = (char*)((CPedIntel*)ped->m_intelligence)->Func_61d280(0x4b8);
             if (w) {
                 *(float*)(w + 0x14) = side == 2 ? -1.05f : 1.05f;
                 *(float*)(w + 0x18) = 0.0f;
@@ -917,7 +916,7 @@ void* CTaskComplexBeInCouple::Vfunc10(void* p) {
             goto stop;
         if (d2 > 4.0f && v->field_14) {
             v->Func_6afcb0(ped);
-            if (!((CPedIntel_6b1*)ped->m_intelligence)->Func_61d280(0x4bd)) {
+            if (!((CPedIntel*)ped->m_intelligence)->Func_61d280(0x4bd)) {
                 void* m = CTask::operator new(0x2c);
                 return m ? ::new (m) CTaskComplexWaitForPed(v->partner, 0.75f, 20000, 0) : 0;
             }
