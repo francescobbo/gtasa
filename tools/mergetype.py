@@ -6,6 +6,7 @@
   --prefer-target: where a method's signature differs, take TARGET's (then --verify decides)
   --prefer-local: ... take LOCAL's into TARGET (e.g. a typed pointer where TARGET says void*)
   --trust: LOCAL may add to TARGET without a shared method address (say why in the commit)
+  --file=PATH: LOCAL is written in several units: fold in the copy in this one
 
 LOCAL is a class/struct written in one src/ file (a partial copy: the fields and methods its unit
 uses); TARGET is the class in include/. Methods match by address, fields by offset (clang's record
@@ -155,19 +156,20 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(args) != 2:
         sys.exit(__doc__)
+    f = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--file=")), None)
     try:
-        merge(args[0], args[1], set(sys.argv[1:]))
+        merge(args[0], args[1], set(sys.argv[1:]), file=f and os.path.abspath(f))
     except Blocked as e:
         sys.exit(1 if str(e) == "blocked" else f"{e}")
 
 
-def merge(local, target, flags, cd=None, check="all", defs=None, out=print):
+def merge(local, target, flags, cd=None, check="all", defs=None, out=print, file=None):
     """Plan, and with "--apply" in flags do, one merge. Raises Blocked. check: "all" units must parse,
     "local" only the view's own unit (the caller checks the rest later). Returns the files changed."""
     apply = "--apply" in flags
     print = out
     defs = defs or layouts.definitions()
-    lf = [p for p in defs.get(local, ()) if "/src/" in p]
+    lf = [p for p in defs.get(local, ()) if "/src/" in p and (file is None or p == file)]
     tf = [p for p in defs.get(target, ()) if "/include/" in p]
     if len(lf) != 1 or len(tf) != 1:
         raise Blocked(f"{local}: defined in {lf}; {target}: defined in {tf} (need one src file and one header)")

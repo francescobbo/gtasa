@@ -17,6 +17,8 @@ import clangdb, layouts, mergeall, mergetype  # noqa: E402
 from rename import ROOT, Clangd  # noqa: E402
 
 BASE = os.path.join(ROOT, "build", "rename", "match_base.txt")
+BAD = os.path.join(ROOT, "build", "layouts", "badmerges.tsv")  # target <tab> view <tab> unit: never again
+TARGETS = os.path.join(ROOT, "build", "layouts", "targets.tsv")  # tools/targets.py
 
 
 def git(*a):
@@ -56,6 +58,7 @@ def first_bad(commits, good):
     tip = head()
     while lo < hi:
         mid = (lo + hi) // 2
+        mergeall.log(f"  bisect: probing {mid + 1} of {len(commits)} ({lo + 1}..{hi + 1} left)")
         git("checkout", commits[mid], "--", "src", "include")
         if good():
             lo = mid + 1
@@ -68,6 +71,11 @@ def first_bad(commits, good):
 def drop(sha, why):
     """Take one merge out, keeping history linear: rebuild from before it and replay the later merges,
     skipping those that no longer apply."""
+    subj = git("log", "-1", "--format=%s", sha).stdout
+    unit = [f for f in git("show", "--name-only", "--format=", sha).stdout.split() if f.startswith("src/")]
+    if (m := re.match(r"(\w+): fold in (\w+)", subj)):
+        with open(BAD, "a") as f:
+            f.write(f"{m.group(1)}\t{m.group(2)}\t{unit[0] if unit else ''}\n")
     later = git("rev-list", "--reverse", f"{sha}..HEAD").stdout.split()
     git("reset", "-q", "--hard", f"{sha}~1")
     lost = 0
@@ -134,7 +142,26 @@ def main():
     casts = set()
     if os.path.exists(mergeall.CASTS):
         casts = {tuple(l.split("\t")[:2]) for l in open(mergeall.CASTS).read().split("\n") if l}
+    subprocess.run(["python3", "-I", "tools/targets.py"], cwd=ROOT, capture_output=True)  # fresh after merges
     groups = mergeall.views_by_class()
+    by_evidence = {}  # local -> target from method addresses (tools/targets.py): wins over the name
+    if os.path.exists(TARGETS):
+        for l in open(TARGETS).read().split("\n"):
+            if l:
+                v, t = l.split("\t")[:2]
+                by_evidence[v] = t
+    for t in groups:
+        groups[t] = [v for v in groups[t] if by_evidence.get(v, t) == t]
+    for v, t in by_evidence.items():
+        if v not in groups.setdefault(t, []):
+            groups[t].append(v)
+    bad = set()
+    if os.path.exists(BAD):
+        for l in open(BAD).read().split("\n"):
+            if l:
+                t, v, u = (l.split("\t") + ["", ""])[:3]
+                bad |= {(t, v), (t, "unit:" + u)}
+    defs = layouts.definitions()
     order = args or sorted(groups, key=lambda t: -len(groups[t]))
     subprocess.run(["python3", "-I", "tools/rename.py", "--baseline"], cwd=ROOT, capture_output=True)
     cd = Clangd()
@@ -142,22 +169,28 @@ def main():
     chunk, total, t0, start = [], 0, time.time(), head()
     for t in order:
         strict = re.compile(r"^%s(View|V|P|W|Fwd|Raw|Ptr)?\d?_[0-9A-Za-z]+$" % re.escape(t))
-        for v in sorted(groups.get(t, [])):
-            trust = (t, v) in casts or bool(strict.match(v))
+        jobs = [(v, f) for v in sorted(groups.get(t, []))
+                for f in sorted(p for p in defs.get(v, ()) if "/src/" in p)]  # several units: one copy each
+        for v, f in jobs:
+            rel = os.path.relpath(f, ROOT)
+            if (t, v) in bad or (t, "unit:" + rel) in bad:
+                mergeall.log(f"  skip {v} -> {t}: a merge into {t} in {rel} broke functions before")
+                continue
+            trust = (t, v) in casts or bool(strict.match(v)) or by_evidence.get(v) == t
             flags = {"--trust"} if trust else set()
             notes = []
             try:
-                mergetype.merge(v, t, flags, out=lambda *a: notes.append(" ".join(map(str, a))))
+                mergetype.merge(v, t, flags, out=lambda *a: notes.append(" ".join(map(str, a))), file=f)
                 ev = next((int(m.group(1)) for n in notes if (m := re.search(r"evidence: (\d+)", n))), 0)
                 if not ev and not trust:
                     raise mergetype.Blocked("no evidence (shared method, cast or exact name)")
-                changed = mergetype.merge(v, t, flags | {"--apply"}, cd=cd, check="all", out=lambda *_: None)
+                changed = mergetype.merge(v, t, flags | {"--apply"}, cd=cd, check="all", out=lambda *_: None, file=f)
             except mergetype.Blocked as e:
                 blocked = [n for n in notes if "BLOCKED" in n]
                 if blocked and all("which one does the original" in n for n in blocked):
                     try:  # only signatures disagree: take the class's; the chunk's ./match check reverts it if wrong
                         changed = mergetype.merge(v, t, flags | {"--apply", "--prefer-target"}, cd=cd, check="all",
-                                                  out=lambda *_: None)
+                                                  out=lambda *_: None, file=f)
                         git("add", "--", *changed)
                         git("commit", "-q", "-m", f"{t}: fold in {v}, {t}'s signatures (tools/mergefast.py)")
                         chunk.append(v)
