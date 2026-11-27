@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "SurfaceInfos.h"
 #include "Camera.h"
 #include "Task.h"
 #include "Vector.h"
@@ -1405,11 +1406,7 @@ bool ProcessLineBox_411bd0(const float* line, const char* box, char* cp, float* 
 bool ProcessLineTriangle_412b10(const float* line, const char* verts, const char* tri, const char* plane, char* cp, float* minT, int* stored); // 0x412b10
 CVector* Func_5b3260_4162(CVector* out, const CMatrix* m, const CVector* v); // 0x5b3260 rotation only
 CVector* Func_5b3320_4162(CVector* out, const CMatrix* m, const CVector* v); // 0x5b3320
-struct CSurfaceInfos_415 {
-    int Func_576e50(int surface); // 0x576e50 see-through
-    int Func_576e70(int surface); // 0x576e70 shoot-through
-};
-extern CSurfaceInfos_415 gSurfaceInfos_415;  // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos_415;  // 0xc0c750
 bool ProcessLineSphere_4150(const float* line, const char* sphere, char* cp, float* minT); // 0x411500 (alias)
 // 0x415ae0
 bool TestLineSphere(const float* line, const char* sphere) {
