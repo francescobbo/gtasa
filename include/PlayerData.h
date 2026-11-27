@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CPlayerData {
 public:
+    void Func_562070(); // 0x562070  (from unit_627771.cpp)
 };

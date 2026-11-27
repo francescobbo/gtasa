@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "PlayerData.h"
 #include "Membership.h"
 #include "IntelView.h"
 #include "TaskMgr.h"
@@ -244,9 +245,6 @@ void CPlayerPed::Func_629410(CVector* target) {
 struct CUnk730_629e {
     void Func_549220(); // 0x549220 (ped +0x730)
 };
-struct CPlayerData_629e {
-    void Func_562070(); // 0x562070
-};
 struct CPedGroupIntel_629e {
     void SetDefaultTaskAllocatorType(int t);          // 0x617720
 };
@@ -392,7 +390,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
         ev.Destruct();
     }
     if (*(char**)(b + 0x480))
-        (*(CPlayerData_629e**)(b + 0x480))->Func_562070();
+        (*(CPlayerData**)(b + 0x480))->Func_562070();
 }
 
 // ---- for 0x62a550 / 0x62adb0
