@@ -1,4 +1,5 @@
 #include "Automobile.h"
+#include "IdList.h"
 #include "Bike.h"
 #include "Ped.h"
 #include "Matrix.h"
@@ -968,8 +969,7 @@ bool  IsPlayerInSpecialArea();         // 0x4449a0
 char  FindSpawnPoint_425a60(CVector pos, float dx, float dy, float angle, int flag, float dist, float range,
                             CVector* out, CNodeAddr_431* a, CNodeAddr_431* b, float* t, bool c, int d); // 0x425a60
 void  RequestModel(int id, int flags); // 0x408b00
-struct CIdList_431 { int Func_62f910(int a); }; // 0x62f910
-extern CIdList_431 gSpecialCars;       // 0xc9bcf0
+extern CIdList gSpecialCars;       // 0xc9bcf0
 void  FindObjectsInRange_431(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
                              bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
 char* GetZoneInfo(const CVector* pos, int a); // 0x585e90
