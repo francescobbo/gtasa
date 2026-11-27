@@ -9,4 +9,5 @@ public:
     void Func_612ef0(CEvent* e); // 0x612ef0  (from CEventGroup.cpp)
     void Flush_4cd400(); // 0x4cd400  (from unit_61bb76.cpp)
     void HandleEvents(); // 0x4cdf00  (from unit_61bb76.cpp)
+    void Construct(void* ped); // 0x4cde70  (from unit_622500.cpp)
 };
