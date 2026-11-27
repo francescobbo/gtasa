@@ -1803,9 +1803,6 @@ struct CTaskV_la {
     virtual void v3();
     virtual int GetTaskType(); // slot 4
 };
-struct CTaskMgrV_la {
-    CTaskV_la* GetSimplestActiveTask(); // 0x6adb90
-};
 const char* AnimGroupName(int i);  // 0x4ddb70
 extern int g_bc6120;  // 0xbc6120
 void Func_57fb50(bool on);         // 0x57fb50
@@ -5081,7 +5078,7 @@ char CRunningScript::ProcessCommands1100To1199(int command) {
         char* p = AtHandle_la(gPedPool_la, gScriptParams[0], 0x7c4);
         char r = 0;
         if (*(unsigned*)(p + 0x46c) & 0x100) {
-            CTaskV_la* t = ((CTaskMgrV_la*)(*(char**)(p + 0x47c) + 4))->GetSimplestActiveTask();
+            CTaskV_la* t = (CTaskV_la *)(((CTaskMgr*)(*(char**)(p + 0x47c) + 4))->GetSimplestActiveTask());
             if (t && (t->GetTaskType() == 0x2c5 || t->GetTaskType() == 0x3fe))
                 r = 1;
         }

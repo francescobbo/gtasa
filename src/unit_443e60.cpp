@@ -526,7 +526,7 @@ void UpdateGameLogic_445920() {
         char* ped = *(char**)pi;
         if (!ped || pi[0xdc])
             continue;
-        ((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->Func_6adb90();
+        ((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
         ped = *(char**)pi;
         int st = *(int*)(ped + 0x530);
         if (st == 0x37 || (st == 0x36 && (ped[0x478] & 0x20))) {
