@@ -8,4 +8,5 @@ public:
     void Func_4d2040(int i, CVector* out, bool local); // 0x4d2040 a wheel position  (from unit_6cfae0.cpp)
     float Func_6ce0b0(bool front);    // 0x6ce0b0 the front / rear wheel size  (from unit_6cfae0.cpp)
     void SetPlateText(const char* t); // 0x4d2c70  (from unit_6f3e47.cpp)
+    int Func_4d2990(); // 0x4d2990  (from unit_49ccaf.cpp)
 };

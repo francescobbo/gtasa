@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "VehMI.h"
 #include "PedPool.h"
 #include "PedGroup.h"
 #include "Vehicle.h"
@@ -62,7 +63,6 @@ bool HasVehicleUpgradeLoaded(int id);    // 0x407a30
 void ClearModelFlag4(int id);            // 0x40a130
 struct CUpgradeLinks_lb7 { short Func_4d1700(int id); }; // 0x4d1700 the linked upgrade, -1 none
 extern CUpgradeLinks_lb7 gUpgradeLinks;  // 0xbc5e00
-struct CVehMI_lb7 { int Func_4d2990(); };    // 0x4d2990
 struct CGroupMembers_lb7 {
     int Func_6120d0(int ped);  // 0x6120d0 ped is the leader
     bool IsMember(void* ped);  // 0x612120
@@ -145,7 +145,7 @@ char CRunningScript::ProcessCommands1700To1799(int command) {
     }
     case 0x6ec: // vehicle (handle) model info 0x4d2990 -> value
         CollectParameters(1);
-        gScriptParams[0] = ((CVehMI_lb7*)gModelInfos[*(short*)(gVehPool_lb7->AtHandle(gScriptParams[0]) + 0x22)])->Func_4d2990();
+        gScriptParams[0] = ((CVehMI*)gModelInfos[*(short*)(gVehPool_lb7->AtHandle(gScriptParams[0]) + 0x22)])->Func_4d2990();
         StoreParameters(1);
         return 0;
     case 0x6ed: // vehicle (handle) 0x70aa60 (param 1)
