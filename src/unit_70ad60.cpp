@@ -16,7 +16,6 @@
 #include "Unk_548b80.h"
 #include "Fx.h"
 #include "Unk_56061a.h"
-struct CEntityCol_70a { float* GetColModel(); }; // 0x545010 (bounding box min +0, max +0xc)
 extern float gTimeStep; // 0xc0fd50
 // collision sub-steps for this frame from the distance moved (bike type 9 finer); *a0 when even the
 // widest axis moves less than its size, *a1 when between 1 and 2 sizes
@@ -40,7 +39,7 @@ unsigned char CVehicle::Vfunc16(int a0, int a1) {
         n = (unsigned char)ceil(d / 0.4000000059604645);
     else
         n = (unsigned char)ceil(d / 0.30000001192092896);
-    float* box = ((CEntityCol_70a*)this)->GetColModel();
+    float* box = (float *)(((CEntity*)this)->GetColModel());
     float* m = *(float**)(v + 0x14);
     float f = gTimeStep * fabsf(m[6] * sp[2] + m[4] * sp[0] + m[5] * sp[1]) / (box[4] - box[1]);
     float g = fabsf(m[2] * sp[2] + sp[0] * m[0] + m[1] * sp[1]) * gTimeStep / (box[3] - box[0]);
