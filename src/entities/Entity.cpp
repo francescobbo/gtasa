@@ -299,11 +299,11 @@ struct CModelVirt_543 { virtual void v0(); virtual char* AsAtomic(); };
 // 30 x 30 lod lists of 200 units at 0xc2d1f0.
 struct CPtrNode_544 { void* item; CPtrNode_544* next; };
 struct CPtrNodeDouble_544 { void* item; CPtrNodeDouble_544* next; CPtrNodeDouble_544* prev; };
-struct CSector_544 { CPtrNode_544* buildings; CPtrNodeDouble_544* dummies; };
-struct CRepeatSector_544 { CPtrNodeDouble_544* lists[3]; };
+struct CSector_544 { CPtrList buildings; CPtrListDouble dummies; };
+struct CRepeatSector_544 { CPtrListDouble lists[3]; };
 extern CSector_544 gSectors[120 * 120];      // 0xc103f0
 extern CRepeatSector_544 gRepeatSectors[256]; // 0xc2c5f0
-extern CPtrNode_544* gLodLists[30 * 30];     // 0xc2d1f0
+extern CPtrList gLodLists[30 * 30];     // 0xc2d1f0
 void* PtrNodeSingleAlloc(size_t);  // 0x567e30
 void* PtrNodeDoubleAlloc(size_t);  // 0x567e70
 void PtrNodeSingleFree(void* n); // 0x567e40
@@ -813,13 +813,50 @@ CRect* CEntity::GetBoundRect(CRect* r) {
     r->top = 1000000.0f;
     char* mi = gModelInfos_542[m_modelIndex];
     r->right = -1000000.0f;
-    float* box = *(float**)(mi + 0x14);
     r->bottom = -1000000.0f;
-    float mn[3] = {box[0], box[1], box[2]}, mx[3] = {box[3], box[4], box[5]};
-    Corner_543(this, r, mn[0], mn[1], mn[2]);
-    Corner_543(this, r, mx[0], mx[1], mx[2]);
-    Corner_543(this, r, mx[0], mn[1], mn[2]);
-    Corner_543(this, r, mn[0], mx[1], mx[2]);
+    CVector mn = *(CVector*)*(char**)(mi + 0x14);
+    char* col = *(char**)(mi + 0x14);
+    CVector mx = *(CVector*)(col + 0xc);
+    CVector c;
+    GetOffset_542de0(&c, &mn);
+    if (c.x < r->left)
+        r->left = c.x;
+    if (c.x > r->right)
+        r->right = c.x;
+    if (c.y < r->top)
+        r->top = c.y;
+    if (c.y > r->bottom)
+        r->bottom = c.y;
+    GetOffset_542de0(&c, &mx);
+    if (c.x < r->left)
+        r->left = c.x;
+    if (c.x > r->right)
+        r->right = c.x;
+    if (c.y < r->top)
+        r->top = c.y;
+    if (c.y > r->bottom)
+        r->bottom = c.y;
+    float t = mn.x;
+    mn.x = mx.x;
+    mx.x = t;
+    GetOffset_542de0(&c, &mn);
+    if (c.x < r->left)
+        r->left = c.x;
+    if (c.x > r->right)
+        r->right = c.x;
+    if (c.y < r->top)
+        r->top = c.y;
+    if (c.y > r->bottom)
+        r->bottom = c.y;
+    GetOffset_542de0(&c, &mx);
+    if (c.x < r->left)
+        r->left = c.x;
+    if (c.x > r->right)
+        r->right = c.x;
+    if (c.y < r->top)
+        r->top = c.y;
+    if (c.y > r->bottom)
+        r->bottom = c.y;
     return r;
 }
 
@@ -954,119 +991,78 @@ bool CEntity::IsOnScreen() {
 // the entity goes into the list of every sector (or lod sector, flag 0x100) its rect covers
 // 0x544450
 void CEntity::AddToSectors(const CRect* rect) {
-    float left = rect->left, bottom = rect->bottom, right = rect->right, top = rect->top;
-    if (left < -3000.0f)
-        left = -3000.0f;
-    if (right >= 3000.0f)
-        right = 2999.0f;
-    if (top < -3000.0f)
-        top = -3000.0f;
-    if (bottom > 3000.0f)
-        bottom = 2999.0f;
-    if (m_flags & 0x100) {
-        int x0 = (int)(left / 200.0 + 15.0), x1 = (int)(right / 200.0 + 15.0);
-        int y1 = (int)(bottom / 200.0 + 15.0), y0 = (int)(top / 200.0 + 15.0);
+    CRect r = *rect;
+    if (r.left < -3000.0f)
+        r.left = -3000.0f;
+    if (r.right >= 3000.0f)
+        r.right = 2999.0f;
+    if (r.top < -3000.0f)
+        r.top = -3000.0f;
+    if (r.bottom > 3000.0f)
+        r.bottom = 2999.0f;
+    if (m_flagBits.bit8) {
+        int x0 = (int)(r.left / 200.0f + 15.0f), x1 = (int)(r.right / 200.0f + 15.0f);
+        int y1 = (int)(r.bottom / 200.0f + 15.0f), y0 = (int)(r.top / 200.0f + 15.0f);
         for (int y = y0; y <= y1; y++)
-            for (int x = x0; x <= x1; x++) {
-                CPtrNode_544* n = (CPtrNode_544*)PtrNodeSingleAlloc(8);
-                if (n)
-                    n->item = this;
-                n->next = gLodLists[y * 30 + x];
-                gLodLists[y * 30 + x] = n;
-            }
+            for (int x = x0; x <= x1; x++)
+                gLodLists[y * 30 + x].AddItem(this);
         return;
     }
-    int x0 = (int)floor(left / 50.0 + 60.0), x1 = (int)floor(right / 50.0 + 60.0);
-    int y1 = (int)floor(bottom / 50.0 + 60.0), y0 = (int)floor(top / 50.0 + 60.0);
+    int x0 = (int)floorf(r.left / 50.0f + 60.0f), x1 = (int)floorf(r.right / 50.0f + 60.0f);
+    int y1 = (int)floorf(r.bottom / 50.0f + 60.0f), y0 = (int)floorf(r.top / 50.0f + 60.0f);
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++) {
-            CPtrNodeDouble_544** head;
-            switch (m_typeStatus & 7) {
-            case 1: {
-                CPtrNode_544** h = &gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].buildings;
-                CPtrNode_544* n = (CPtrNode_544*)PtrNodeSingleAlloc(8);
-                if (n)
-                    n->item = this;
-                n->next = *h;
-                *h = n;
+            CPtrListDouble* list;
+            switch (m_type) {
+            case 1:
+                gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].buildings.AddItem(this);
                 continue;
+            case 2: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0]; break;
+            case 3: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[1]; break;
+            case 4: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[2]; break;
+            case 5: list = &gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].dummies; break;
             }
-            case 2: head = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0]; break;
-            case 3: head = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[1]; break;
-            case 4: head = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[2]; break;
-            case 5: head = &gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].dummies; break;
-            }
-            CPtrNodeDouble_544* n = (CPtrNodeDouble_544*)PtrNodeDoubleAlloc(12);
-            if (n)
-                n->item = this;
-            n->prev = 0;
-            n->next = *head;
-            if (*head)
-                (*head)->prev = n;
-            *head = n;
+            list->AddItem(this);
         }
 }
 
-void PtrNodeDoubleFree(void* n); // 0x567e80
 // takes the entity out of every sector (or lod sector) list its rect covers
 // 0x5447d0
 void CEntity::Remove() {
-    CRect r;
-    GetBoundRect(&r);
-    float left = r.left, bottom = r.bottom, right = r.right, top = r.top;
-    if (left < -3000.0f)
-        left = -3000.0f;
-    if (right >= 3000.0f)
-        right = 2999.0f;
-    if (top < -3000.0f)
-        top = -3000.0f;
-    if (bottom > 3000.0f)
-        bottom = 2999.0f;
-    if (m_flags & 0x100) {
-        int x0 = (int)(left / 200.0 + 15.0), x1 = (int)(right / 200.0 + 15.0);
-        int y1 = (int)(bottom / 200.0 + 15.0), y0 = (int)(top / 200.0 + 15.0);
+    CRect bound;
+    GetBoundRect(&bound);
+    CRect r = bound;
+    if (r.left < -3000.0f)
+        r.left = -3000.0f;
+    if (r.right >= 3000.0f)
+        r.right = 2999.0f;
+    if (r.top < -3000.0f)
+        r.top = -3000.0f;
+    if (r.bottom > 3000.0f)
+        r.bottom = 2999.0f;
+    if (m_flagBits.bit8) {
+        int x0 = (int)(r.left / 200.0f + 15.0f), x1 = (int)(r.right / 200.0f + 15.0f);
+        int y1 = (int)(r.bottom / 200.0f + 15.0f), y0 = (int)(r.top / 200.0f + 15.0f);
         for (int y = y0; y <= y1; y++)
-            for (int x = x0; x <= x1; x++) {
-                CPtrNode_544** h = &gLodLists[y * 30 + x];
-                CPtrNode_544* prev = 0;
-                for (CPtrNode_544* n = *h; n; prev = n, n = n->next)
-                    if (n->item == this) {
-                        if (*h == n)
-                            *h = n->next;
-                        else if (prev)
-                            prev->next = n->next;
-                        PtrNodeSingleFree(n);
-                        break;
-                    }
-            }
+            for (int x = x0; x <= x1; x++)
+                gLodLists[y * 30 + x].DeleteItem(this);
         return;
     }
-    int x0 = (int)floor(left / 50.0 + 60.0), x1 = (int)floor(right / 50.0 + 60.0);
-    int y1 = (int)floor(bottom / 50.0 + 60.0), y0 = (int)floor(top / 50.0 + 60.0);
+    int x0 = (int)floorf(r.left / 50.0f + 60.0f), x1 = (int)floorf(r.right / 50.0f + 60.0f);
+    int y1 = (int)floorf(r.bottom / 50.0f + 60.0f), y0 = (int)floorf(r.top / 50.0f + 60.0f);
     for (int y = y0; y <= y1; y++)
         for (int x = x0; x <= x1; x++) {
-            CPtrNodeDouble_544** head;
-            switch (m_typeStatus & 7) {
+            CPtrListDouble* list;
+            switch (m_type) {
             case 1:
-                ((CPtrList*)&gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].buildings)
-                    ->DeleteItem(this);
+                gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].buildings.DeleteItem(this);
                 continue;
-            case 2: head = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0]; break;
-            case 3: head = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[1]; break;
-            case 4: head = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[2]; break;
-            case 5: head = &gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].dummies; break;
+            case 2: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[0]; break;
+            case 3: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[1]; break;
+            case 4: list = &gRepeatSectors[(y & 15) * 16 + (x & 15)].lists[2]; break;
+            case 5: list = &gSectors[ClampSector_544(x) + ClampSector_544(y) * 120].dummies; break;
             }
-            for (CPtrNodeDouble_544* n = *head; n; n = n->next)
-                if (n->item == this) {
-                    if (*head == n)
-                        *head = n->next;
-                    if (n->prev)
-                        n->prev->next = n->next;
-                    if (n->next)
-                        n->next->prev = n->prev;
-                    PtrNodeDoubleFree(n);
-                    break;
-                }
+            list->DeleteItem(this);
         }
 }
 
