@@ -4,4 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CAudioEntity {
 public:
+    void Func_50e410();     // 0x50e410  (from unit_7587d0.cpp)
+    void Init(void* owner); // 0x50e570  (from unit_7587d0.cpp)
+    void Service();         // 0x50e5f0  (from unit_7587d0.cpp)
 };

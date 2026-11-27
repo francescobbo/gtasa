@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "AudioEntity.h"
 #include "Cam.h"
 #include "Bike.h"
 #include "Veh.h"
@@ -34,11 +35,6 @@ extern int g_94d56c; // 0x94d56c
 extern char  g_d0d000;                                // 0xd0d000
 extern short g_d0d068;                                // 0xd0d068
 
-struct CAudioEntity_75b {
-    void Init(void* owner); // 0x50e570
-    void Service();         // 0x50e5f0
-    void Func_50e410();     // 0x50e410
-};
 extern char gScriptSounds_d0c498[3][0x3cc]; // 0xd0c498
 extern int  g_c0fd74_75b;                    // 0xc0fd74
 extern int  gSoundIdx_d0c470[9];             // 0xd0c470
@@ -640,7 +636,7 @@ void InitScriptSounds() {
         gSoundIdx_d0c470[6] = 0x90008;
         gSoundIdx_d0c470[7] = 0x9000a;
         gSoundIdx_d0c470[8] = 0xa000b;
-        ((CAudioEntity_75b*)(r + 0x32c))->Init(r);
+        ((CAudioEntity*)(r + 0x32c))->Init(r);
     }
 }
 struct CWaterJet2_75b { void Func_75b290(); }; // 0x75b290
@@ -649,7 +645,7 @@ struct CWaterJet2_75b { void Func_75b290(); }; // 0x75b290
 void Func_75bf50() {
     for (int i = 0; i < 3; i++) {
         char* r = gScriptSounds_d0c498[i];
-        ((CAudioEntity_75b*)(r + 0x32c))->Func_50e410();
+        ((CAudioEntity*)(r + 0x32c))->Func_50e410();
         if (*(int*)r)
             ((CWaterJet2_75b*)r)->Func_75b290();
     }
@@ -667,7 +663,7 @@ struct CWaterJet_75c { void Func_75ba00(); }; // 0x75ba00
 void Func_75c8c0() {
     for (int i = 0; i < 3; i++) {
         char* r = gScriptSounds_d0c498[i];
-        ((CAudioEntity_75b*)(r + 0x32c))->Service();
+        ((CAudioEntity*)(r + 0x32c))->Service();
         if (*(int*)r == 0)
             continue;
         if ((unsigned)g_c0fd74_75b > *(unsigned*)(r + 8) + 150) {
