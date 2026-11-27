@@ -798,8 +798,7 @@ extern int gUnderWaterFlags_75d;       // 0xd13774 (cull-zone attribute bits, wo
 extern unsigned g_d0d0f4;              // 0xd0d0f4 (static guards)
 extern CVector gStaticA_d0d0e8;        // 0xd0d0e8
 extern CVector gStaticB_d0d0dc;        // 0xd0d0dc
-struct CAudioEntity_75d { void Func_511fc0(int ev); void Func_510a00(); }; // 0x511fc0, 0x510a00
-extern CAudioEntity_75d gWeatherAudio_94d6c8; // 0x94d6c8
+extern CAudioEntity gWeatherAudio_94d6c8; // 0x94d6c8
 CPad* GetPad(int n);           // 0x550530
 char* FindPlayerPed_75d(int n);        // 0x560ee0
 char* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0

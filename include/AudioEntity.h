@@ -7,4 +7,6 @@ public:
     void Func_50e410();     // 0x50e410  (from unit_7587d0.cpp)
     void Init(void* owner); // 0x50e570  (from unit_7587d0.cpp)
     void Service();         // 0x50e5f0  (from unit_7587d0.cpp)
+    void Func_510a00(); // 0x510a00  (from unit_7587d0.cpp)
+    void Func_511fc0(int ev); // 0x511fc0  (from unit_7587d0.cpp)
 };
