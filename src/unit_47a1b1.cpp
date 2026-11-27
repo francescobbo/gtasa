@@ -2789,19 +2789,11 @@ extern short gFlashItem;                    // 0xc36300
 void Func_6cbe50_c7(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6,
                     bool flag);                     // 0x6cbe50 (print with numbers, big)
 void IncrementStat_c7(unsigned short stat, float v); // 0x572cd0
-struct CAudio_c7 {
-    void Func_514250(int track);  // 0x514250
-    void Func_513320(char a);     // 0x513320
-    void Func_513430(int slot, int id); // 0x513430
-    char Func_513440(int slot);   // 0x513440
-    void Func_513450(int slot);   // 0x513450
-    bool Func_513460(int slot);   // 0x513460
-};
 void SuspendCounter();                           // 0x57a7e0
 void ResumeCounter();                            // 0x57a810
 void LoadAllRequestedModels(bool onlyPriority);  // 0x40fc00
 void Func_57fea0();                              // 0x57fea0
-extern CAudio_c7 gAudio_c7;                         // 0x93c998
+extern CAudio gAudio_c7;                         // 0x93c998
 int  FindTxdSlot(const char* name);              // 0x765ea0
 int  AddTxdSlot(const char* name);               // 0x7662c0
 bool LoadTxd(int slot, const char* path);        // 0x7666f0

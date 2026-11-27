@@ -28,4 +28,8 @@ public:
     void Func_513390(unsigned char a); // 0x513390  (from unit_47a1b1.cpp)
     void Func_513520(unsigned short sfx, char* ped); // 0x513520  (from unit_47a1b1.cpp)
     void Func_514110(char v); // 0x514110  (from unit_47a1b1.cpp)
+    void Func_513430(int slot, int id); // 0x513430  (from unit_47a1b1.cpp)
+    char Func_513440(int slot);   // 0x513440  (from unit_47a1b1.cpp)
+    void Func_513450(int slot);   // 0x513450  (from unit_47a1b1.cpp)
+    bool Func_513460(int slot);   // 0x513460  (from unit_47a1b1.cpp)
 };
