@@ -368,7 +368,8 @@ void CObject::EmitParticles() {
         pos.y = r * (max.y - min.y) + min.y;
         r = (float)(rand() / 32767.0);
         pos.z = r * (max.z - min.z) + min.z;
-        pos = *Func_5b3320(&t, m_matrix, &pos);
+        CMatrix* m = m_matrix;
+        pos = *Func_5b3320(&t, m, &pos);
         CFxPrtMult mult;
         mult = CFxPrtMult(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f);
         CVector vel;
@@ -1174,7 +1175,8 @@ void CObject::Func_5b8c10(CEntity* e) {
     v.y = 0.0f;
     v.z = top;
     CVector t;
-    CVector* r = Func_5b3320(&t, (*held)->m_matrix, &v);
+    CMatrix* hm = (*held)->m_matrix;
+    CVector* r = Func_5b3320(&t, hm, &v);
     SetPosnInline((CEntity*)gChains_5b9[i].object, r->x, r->y, r->z);
     ((CEntity*)gChains_5b9[i].object)->m_flags &= ~1;
 }
