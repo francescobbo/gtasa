@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "MissionEntities.h"
 #include "TaskInit.h"
 #include "VehPool.h"
 #include "PlayerInfo.h"
@@ -425,8 +426,7 @@ struct CEntPool_46e2 { char* objects; unsigned char* flags; int size; };
 extern CPedPool* gPedPool_46e2;                  // 0xc018a8
 extern CVehPool* gVehPool_46e2;                  // 0xc018ac
 extern CEntPool_46e2* gObjPool_46e2;                  // 0xc018b4
-struct CMissionEntities_46e2 { void Add(int handle, char type); };   // 0x468700
-extern CMissionEntities_46e2 gMissionEntities_46e2;   // 0xb081a8
+extern CMissionEntities gMissionEntities_46e2;   // 0xb081a8
 struct CMissionCleanup_46e2 { void Process(); };      // 0x46d390
 extern CMissionCleanup_46e2 gMissionCleanup_46e2;     // 0xb081a8
 struct CScriptPad_46e2 { short GetPadState(unsigned short pad, unsigned short button); }; // 0x48b040
