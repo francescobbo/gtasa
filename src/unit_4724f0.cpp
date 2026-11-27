@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "PedPool.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Vector.h"
 #include "Placeable.h"
@@ -121,8 +122,7 @@ void Func_462c70();                           // 0x462c70
 int  Func_586840(const char* name, int type); // 0x586840 navigation zone index by name (type 2), -1
 extern char gNavZones[][0x20];              // 0xc309a0: zone info index (u16) at +0x1c
 extern char gZoneInfos[][0x11];                // 0xc2eff8
-struct CPedPool_d18 { char* AtHandle(int h); };     // 0x4049e0
-extern CPedPool_d18* gPedPool;                  // 0xc018a8
+extern CPedPool* gPedPool;                  // 0xc018a8
 struct CObjectPool_d18 { char* AtHandle(int h); };  // 0x46a0d0
 extern CObjectPool_d18* gObjectPool;            // 0xc018b4
 struct CPedIntelligence_d18 { bool Func_61d150(int type); }; // 0x61d150
