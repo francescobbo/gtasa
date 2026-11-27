@@ -104,16 +104,18 @@ void CPhysical::Remove() {
         if (n->next)
             n->next->prev = n->prev;
         PtrNodeDoubleFree(n);
-        CEntryInfoNode_553* next = e->next;
-        if ((CEntryInfoNode_553*)field_b0.first == e)
-            field_b0.first = (CEntryInfoNode*)next;
-        if (e->prev)
-            e->prev->next = e->next;
-        if (e->next)
-            e->next->prev = e->prev;
-        EntryInfoNodeDelete(e);
-        e = next;
+        CEntryInfoNode_553* node = e;
+        e = node->next;
+
+        if ((CEntryInfoNode_553*)field_b0.first == node)
+            field_b0.first = (CEntryInfoNode*)e;
+        if (node->prev)
+            node->prev->next = node->next;
+        if (node->next)
+            node->next->prev = node->prev;
+        EntryInfoNodeDelete(node);
     }
+
 }
 
 void* EntryInfoNodeNew(unsigned size); // 0x546e60
@@ -290,10 +292,8 @@ void CPhysical::ApplyTurnForce(CVector f, CVector point) {
     if (m_physicalFlags & 0x10)
         return;
     CVector com = { 0.0f, 0.0f, 0.0f };
-    if (!(m_physicalFlags & 0x40)) {
-        CVector tmp;
+    if (!(m_physicalFlags & 0x40))
         com = RotateVector(*m_matrix, *(CVector*)&m_centreOfMass);
-    }
     if (m_physicalFlags & 0x20) {
         f.z = 0.0f;
         point.z = 0.0f;
@@ -303,10 +303,10 @@ void CPhysical::ApplyTurnForce(CVector f, CVector point) {
     CVector t;
     CVector* c = CrossProduct_553(&t, &r, &f);
     float inv = 1.0f / turnMass;
-    float cy = c->y, cz = c->z;
-    m_turnSpeed[0] += inv * c->x;
-    m_turnSpeed[1] += cy * inv;
-    m_turnSpeed[2] = inv * cz + m_turnSpeed[2];
+    CVector d = { c->x * inv, c->y * inv, c->z * inv };
+    m_turnSpeed[0] += d.x;
+    m_turnSpeed[1] += d.y;
+    m_turnSpeed[2] += d.z;
 }
 
 // an impulse f at a point: move speed += f / mass (none with flags 0x60, no z with 0x80); with
@@ -355,18 +355,18 @@ void CPhysical::ApplyForce(CVector f, CVector point, bool turn) {
 // 0x553ca0
 CVector* CPhysical::GetSpeedAtPoint(CVector* out, CVector p) {
     CVector com = { 0.0f, 0.0f, 0.0f };
-    if (!(m_physicalFlags & 0x40)) {
-        CVector tmp;
+    if (!(m_physicalFlags & 0x40))
         com = RotateVector(*m_matrix, *(CVector*)&m_centreOfMass);
-    }
     CVector r = { p.x - com.x, p.y - com.y, p.z - com.z };
     CVector w = { m_turnSpeed[6] + m_turnSpeed[0], m_turnSpeed[7] + m_turnSpeed[1], m_turnSpeed[8] + m_turnSpeed[2] };
-    CVector c;
-    CrossProduct_553(&c, &w, &r);
-    CVector s = { m_moveSpeed[0] + c.x, c.y + m_moveSpeed[1], c.z + m_moveSpeed[2] };
-    out->x = m_turnSpeed[3] + s.x;
-    out->y = m_turnSpeed[4] + s.y;
-    out->z = m_turnSpeed[5] + s.z;
+    CVector t;
+    CVector* c = CrossProduct_553(&t, &w, &r);
+    com.x = m_moveSpeed[0] + c->x;
+    com.y = c->y + m_moveSpeed[1];
+    com.z = c->z + m_moveSpeed[2];
+    out->x = m_turnSpeed[3] + com.x;
+    out->y = m_turnSpeed[4] + com.y;
+    out->z = m_turnSpeed[5] + com.z;
     return out;
 }
 
@@ -442,10 +442,9 @@ void CPhysical::ApplyGravity() {
 // a push impulse (into +0x5c) divided by the mass; none with flags 0x60, no z with flag 0x80
 // 0x554020
 void CPhysical::ApplyFrictionMoveForce(CVector f) {
-    unsigned fl = m_physicalFlags;
-    if (fl & 0x60)
+    if (m_physicalFlags & 0x60)
         return;
-    if ((char)fl < 0)
+    if (m_physicalFlags & 0x80)
         f.z = 0.0f;
     float inv = 1.0f / m_mass;
     f.x *= inv;
@@ -991,10 +990,11 @@ float CPhysical::GetLighting(bool interior) {
     l += a;
     if (!interior) {
         float c1 = (float)((g_c0f71c_555 + gTcPostFx + g_c0f720_555) / 765.0);
-        float f = g_940060_555;
-        l = (f * c1 + (1.0f - f)) * l;
+        l = (c1 * g_940060_555 + (1.0f - g_940060_555)) * l;
         float c2 = (float)((g_c0f72c_555 + g_c0f728_555 + g_c0f730_555) / 765.0);
-        l = f * c2 + l;
+        l += g_940060_555 * c2;
+
+
     }
     return l;
 }
@@ -1009,7 +1009,10 @@ float CPhysical::GetTotalLighting() {
         if (pd && (gCurrArea || pd[0x86]))
             interior = true;
     }
-    return GetLighting(interior) + m_dynamicLighting;
+    float l = GetLighting(interior);
+    float total = m_dynamicLighting + l;
+    return total;
+
 }
 
 // whether a hit of the given type (0..0x36) affects the entity: false when the flag that covers
@@ -1276,6 +1279,7 @@ extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 float DotProduct_556(const CVector* a, const void* b); // 0x410150
 struct CFx_b125e0_556 {
     void AddSparks_4a5630(CVector* pos, CVector* dir, float size, int n, CVector across, int a, float b, float c); // 0x4a5630
+    void Func_4a7570(CVector* pos); // 0x4a7570
 };
 extern CFx_b125e0_556 gFx; // 0xb125e0
 // friction at a collision point (cp: point +0, normal +0x10, surfaces +0x20 / +0x23) limited by
@@ -1483,7 +1487,7 @@ bool CPhysical::ApplyFrictionBetween(CEntity* otherE, float adhesion, void* colP
 }
 
 extern void* gSectors[120 * 120][2]; // 0xc103f0 (buildings, dummies: single lists item / next)
-extern short gScanCode;               // 0xc100c0
+extern unsigned short gScanCode;      // 0xc100c0 (unsigned: the original compares it with jae)
 extern float gShiftScale_9400a8_557;             // 0x9400a8
 extern float gShiftScaleUp_9400ac_557;           // 0x9400ac
 extern float gShiftSpeed_9400a4_557;             // 0x9400a4
@@ -1520,7 +1524,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
             unsigned char et = e->m_typeStatus & 7;
             bool solid = et == 1 || (et == 4 && (er[0x40] & 4)) ||
                 ((m_typeStatus & 7) == 3 && et == 4 && ((e->m_flags & 4) || (e->m_flags & 0x40000)) && !(er[0x140] & 0x40));
-            if (e == this || *(short*)(er + 0x2c) == gScanCode || !(e->m_flags & 1)
+            if (e == this || *(unsigned short*)(er + 0x2c) == gScanCode || !(e->m_flags & 1)
                 || ((m_flags >> 12 & 1) && !solid) || !e->IsPointInBoundSphere(&centre, radius))
                 continue;
             if (et == 1) {
@@ -1545,7 +1549,7 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
                 m_physicalFlags |= 0x1000;
             if (skipCol || skip)
                 continue;
-            *(short*)(er + 0x2c) = gScanCode;
+            *(unsigned short*)(er + 0x2c) = gScanCode;
             int num = ProcessEntityCollision((int)e, (int)cps);
             for (int i = 0; i < num; i++) {
                 float* nrm = (float*)(cps[i] + 0x10);
@@ -2132,9 +2136,7 @@ void CPhysical::ProcessControl() {
 }
 
 // ---- 0x5596f8-0x5601a0: CPhysical collision (was src/entities/unit_5596f8.cpp; one object with the
-// above: CPhysical's vtable slots 0x55e970/0x55ee80/0x55eda0 are here, objmap.py finds no boundary). gScanCode_5596, gSurfaceInfos_5596, gSectors_5596, gFx_5596: the same
-// globals as above under other types, kept apart until their types are unified (byte-identical merge first)
-extern unsigned short gScanCode_5596; // 0xc100c0
+// above: CPhysical's vtable slots 0x55e970/0x55ee80/0x55eda0 are here, objmap.py finds no boundary). (the globals of both halves have one name and type each)
 void ClearScanCodes();           // 0x57c660
 extern char* gModelInfos[20000];  // 0xb12818
 extern float* gTmpMatrixA;       // 0xbffbf0
@@ -2143,7 +2145,6 @@ void RwV3dTransformVector(CVector* out, CVector* in, float* rw); // 0x8225d0
 void* RwV3dTransformPoint(CVector* out, CVector* in, float* rw); // 0x822570
 struct CPedIntelligence_55e { char* Func_61d520(); }; // 0x61d520 (a task; +0xe its type byte)
 struct CColPoint_55 { char data[0x2c]; CColPoint_55() {} }; // name ours; 0x2c bytes, empty ctor (guard 0xc015a8)
-extern CSurfaceInfos gSurfaceInfos_5596; // 0xc0c750
 class CUnk_422467;
 CUnk_422467* SlowVehicleAtPathNode(CUnk_422467* p0); // 0x425790
 extern float gTimeStep; // 0xc0fd50
@@ -2153,7 +2154,6 @@ void IncrementScanCode();            // 0x4074a0 bumps the scan code (the same a
 extern float gF_94002c;        // 0x94002c (2.0: field_9c factor of 0x55ee80)
 void Func_552fc0(float step);  // 0x552fc0 (time step back, at least 1e-5)
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
-extern char gSectors_5596[];       // 0xc103f0 120 x 120 sectors of 8 bytes (buildings, dummies)
 extern char gRepeatSectors[]; // 0xc2c5f0 16 x 16 sectors of 12 bytes (vehicles, peds, objects)
 extern char g_c100ba;             // 0xc100ba
 extern float gF_940050;           // 0x940050 (150.0)
@@ -2173,8 +2173,6 @@ void Func_739910(CEntity* e, float f, CVector speed, CVector point, int a); // 0
 void Func_45d0c0(CVector pos, int a);  // 0x45d0c0
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 void* FindPlayerVehicle_560da0(int i, bool b); // 0x560da0
-struct CFx_b125e0 { void Func_4a7570(CVector* pos); }; // 0x4a7570
-extern CFx_b125e0 gFx_5596;    // 0xb125e0
 struct CAudioCollisions_559 {
     void Func_512fb0(CEntity* a, CEntity* b, unsigned char surfA, unsigned char surfB, void* colPoint,
                      CVector* normal, float impulse, float volume, bool x, bool y); // 0x512fb0
@@ -2187,11 +2185,11 @@ static inline int gScanIdx_559() { return gPlayerIndex; }
 
 // bumps the scan code (0x57c660 clears every entity's when it wraps)
 static inline void NextScanCode_55() {
-    if (gScanCode_5596 < 0xffff)
-        gScanCode_5596++;
+    if (gScanCode < 0xffff)
+        gScanCode++;
     else {
         ClearScanCodes();
-        gScanCode_5596 = 1;
+        gScanCode = 1;
     }
 }
 
@@ -2358,7 +2356,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
                     CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
                     bool set40 = false;
                     if (mi == g_93fe1c && !(*(unsigned char*)((char*)other + 0x140) & 0x40)) {
-                        gFx_5596.Func_4a7570(op);
+                        gFx.Func_4a7570(op);
                         set40 = true;
                     } else if ((mi == gModel_93fdd0 || mi == gModel_93fdd4) && !(*(unsigned char*)((char*)other + 0x140) & 0x40)) {
                         int rr = rand();
@@ -2583,7 +2581,7 @@ static inline void CollideAll_55(CPhysical* self, CEntity* e, CColPoint_55* pts,
             self->RecordCollision(*a, e, cp, 1.0f);
             ((CPhysical*)e)->RecordCollision(*b, self, cp, -1.0f);
             if (apply) {
-                float f = gSurfaceInfos_5596.Func_5772f0(cp) / n;
+                float f = gSurfaceInfos.Func_5772f0(cp) / n;
                 if (self->ApplyFrictionBetween(e, f, cp)) {
                     self->m_flags |= 8;
                     e->m_flags |= 8;
@@ -2698,7 +2696,7 @@ bool CPhysical::Func_55b230(CEntity* entity, void* contact, float* a, float* b) 
                 unsigned model = other->m_modelIndex;
                 unsigned& objFlags = *reinterpret_cast<unsigned*>(reinterpret_cast<char*>(other) + 0x140);
                 if (model == g_93fe1c && !(objFlags & 0x40)) {
-                    gFx_5596.Func_4a7570(other->GetPosition());
+                    gFx.Func_4a7570(other->GetPosition());
                     objFlags |= 0x40;
                 } else if ((model == gModel_93fdd0 || model == gModel_93fdd4) && !(objFlags & 0x40)) {
                     int count = rand() % 100;
@@ -2819,7 +2817,7 @@ static inline void CollideMoving_55c(CPhysical* self, CEntity* e, char* cp, int 
                     *maxB = *b;
                 self->RecordCollision(*a, e, cp, 1.0f);
                 ((CPhysical*)e)->RecordCollision(*b, self, cp, -1.0f);
-                float f = ((CSurfaceInfos*)&gSurfaceInfos_5596)->Func_5772f0(cp) / n;
+                float f = gSurfaceInfos.Func_5772f0(cp) / n;
                 if ((self->m_typeStatus & 7) == 2 && (e->m_typeStatus & 7) == 2
                     && (gF_940058 < ((CVector*)self->m_moveSpeed)->MagnitudeSqr()
                         || gF_94005c < ((CVector*)self->m_turnSpeed)->MagnitudeSqr()))
@@ -2879,7 +2877,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
     int cy = y > 0 ? y : 0;
     if (cy >= 0x77)
         cy = 0x77;
-    char* sector = gSectors_5596 + (cx + cy * 120) * 8;
+    char* sector = (char*)gSectors[cx + cy * 120];
     char* rsector = gRepeatSectors + ((y & 15) * 16 + (x & 15)) * 12;
     void** head;
     do {
@@ -2893,7 +2891,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
         for (void** node = (void**)*head; node;) {
             CEntity* e = (CEntity*)node[0];
             node = (void**)node[1];
-            if (!(e->m_flags & 1) || e == this || *(unsigned short*)&e->field_2c == gScanCode_5596)
+            if (!(e->m_flags & 1) || e == this || *(unsigned short*)&e->field_2c == gScanCode)
                 continue;
             CPhysical* pe = (CPhysical*)e;
             if (!e->IsPointInBoundSphere(&centre, radius)) {
@@ -2930,7 +2928,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                 GetCollisionFlags((int)e, 0, (int)&D, (int)&f19, (int)&f2a, (int)&E);
 
             if (!(m_flags & 1) || f19 || D) {
-                *(unsigned short*)&e->field_2c = gScanCode_5596;
+                *(unsigned short*)&e->field_2c = gScanCode;
                 if (!D) {
                     int n = ProcessEntityCollision((int)e, (int)cps);
                     if ((m_physicalFlags & 0x10000) && !f19 && n > 0)
@@ -2943,7 +2941,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
 
             if ((e->m_typeStatus & 7) == 1 || (pe->m_physicalFlags & 8) || f2a) {
                 // against a building / fixed entity: only this moves
-                *(unsigned short*)&e->field_2c = gScanCode_5596;
+                *(unsigned short*)&e->field_2c = gScanCode;
                 int n = ProcessEntityCollision((int)e, (int)cps);
                 if (n <= 0)
                     continue;
@@ -2973,7 +2971,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                             hits++;
                             if (maxA < a)
                                 maxA = a;
-                            f = gSurfaceInfos_5596.Func_5772f0(cp) / n;
+                            f = gSurfaceInfos.Func_5772f0(cp) / n;
                             if ((m_typeStatus & 7) == 2) {
                                 if (*(int*)((char*)this + 0x590) == 5 && cp[0x23] == 0x2b)
                                     f = 0.0f;
@@ -2984,8 +2982,8 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 else if (*(int*)((char*)this + 0x590) == 5) {
                                     if (!(0.6f < *(float*)(cp + 0x18)))
                                         f = 0.0f;
-                                    else if (((CSurfaceInfos*)&gSurfaceInfos_5596)->Func_576d40((unsigned char)cp[0x23]) == 3
-                                             || ((CSurfaceInfos*)&gSurfaceInfos_5596)->Func_576d40((unsigned char)cp[0x23]) == 4)
+                                    else if (gSurfaceInfos.Func_576d40((unsigned char)cp[0x23]) == 3
+                                             || gSurfaceInfos.Func_576d40((unsigned char)cp[0x23]) == 4)
                                         f = f * 3.0f;
                                 } else if (*(int*)((char*)this + 0x594) != 6) {
                                     unsigned char st = m_status;
@@ -3006,7 +3004,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                         } else {
                             if (!ApplySoftCollision(e, cp, &a) || (cp[0x20] == 0x3c && cp[0x23] == 0x3c))
                                 continue;
-                            f = gSurfaceInfos_5596.Func_5772f0(cp);
+                            f = gSurfaceInfos.Func_5772f0(cp);
                         }
                         if (ApplyFriction(f, cp))
                             m_flags |= 8;
@@ -3042,7 +3040,7 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
             }
 
             // both move
-            *(unsigned short*)&e->field_2c = gScanCode_5596;
+            *(unsigned short*)&e->field_2c = gScanCode;
             int n = ProcessEntityCollision((int)e, (int)cps);
             int count = 0;
             if (n <= 0)
@@ -3160,10 +3158,10 @@ bool CPhysical::ProcessCollisionRepeatSector(void* lists) {
                 if (e->m_matrix->at.z < 0.66f)
                     skip = true;
             }
-            if (e == this || skip || *(short*)&e->field_2c == (short)gScanCode_5596 || !(e->m_flags & 1)
+            if (e == this || skip || *(short*)&e->field_2c == (short)gScanCode || !(e->m_flags & 1)
                 || !e->IsPointInBoundSphere(&centre, radius))
                 continue;
-            *(short*)&e->field_2c = gScanCode_5596;
+            *(short*)&e->field_2c = gScanCode;
             int n = ProcessEntityCollision((int)e, (int)colPoints);
             if (n <= 0)
                 continue;
@@ -3337,8 +3335,9 @@ bool CPhysical::ProcessCollisionSectors() {
 bool CPhysical::ProcessCollisionEntrySectors() {
     m_flags &= ~2u;
     NextScanCode_55();
-    for (char* n = (char*)field_b0.first; n; n = *(char**)(n + 0x10))
-        if (ProcessCollisionRepeatSector(*(void**)(n + 8)))
+    for (CEntryInfoNode_553* n = (CEntryInfoNode_553*)field_b0.first; n; n = n->next)
+        if (ProcessCollisionRepeatSector(n->sector))
+
             return true;
     return false;
 }
