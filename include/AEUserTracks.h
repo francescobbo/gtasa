@@ -10,6 +10,9 @@ public:
     void Initialise();                        // 0x4ffa00
     CAEStreamingDecoder* OpenTrack(int track); // 0x4ffa40: decoder for user track `track`
     bool Func_500470();               // 0x500470: scanning user tracks  (from unit_586ad0.cpp)
+    int Func_4ff700(); // 0x4ff700  (from unit_4f321f.cpp)
+    bool Func_4ff7b0(); // 0x4ff7b0  (from unit_4f321f.cpp)
+    void Func_4ff7c0(int t); // 0x4ff7c0  (from unit_4f321f.cpp)
 
     unsigned char  field_0;          // +0x0
     unsigned char  field_1;          // +0x1

@@ -1,4 +1,5 @@
 #include "AESound.h"
+#include "AEUserTracks.h"
 #include "Pad.h"
 #include <math.h>
 #include "Vector.h"
@@ -1019,12 +1020,7 @@ int CUnk_4f321f::Func_4f59f0(char station) {
     return Func_4f4c00(station, gTable_938f80);
 }
 
-struct CUserTracks_4f5 {
-    int Func_4ff700(); // 0x4ff700
-    bool Func_4ff7b0(); // 0x4ff7b0
-    void Func_4ff7c0(int t); // 0x4ff7c0
-};
-extern CUserTracks_4f5 gUserTracks_4f5;     // 0xbfaf34
+extern CUserTracks gUserTracks_4f5;     // 0xbfaf34
 // a track of the kind into list[*n] (kind byte at list+0x2c, set index at list+0x33): 0 music, 1 the
 // kind of 0x4f4a60, 2 advert / news, 3 DJ intro + ident + outro, 4 ident + outro (user tracks on 12),
 // 5 outro
@@ -1512,8 +1508,7 @@ void CUnk_4f321f::Func_4f6df0(char* req) {
     Func_4f6c60(req[0x1a], req[6], *(float*)(req + 8), 0);
 }
 
-struct CUserTracks_4f7 { int Func_4ff700(); };  // 0x4ff700 the next user track
-extern CUserTracks_4f7 gUserTracks_4f7;         // 0xbfaf34
+extern CUserTracks gUserTracks_4f7;         // 0xbfaf34
 char Func_4ff7b0();                             // 0x4ff7b0
 char* GetPad(int i);                        // 0x550530
 extern int g_93bd4c;                            // 0x93bd4c (the stream state of the last call)
