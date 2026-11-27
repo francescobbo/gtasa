@@ -54,21 +54,21 @@ CPhysical::CPhysical() {
         m_collidedEntities[i] = 0;
     m_collisionImpulse = 0.0f;
     CVector z6 = { 0.0f, 0.0f, 0.0f };
-    *(CVector*)&m_collisionNormal[0] = z6;
-    m_flags |= 1;
     m_collisionPiece = 0;
+    m_flags |= 1;
+    *(CVector*)&m_collisionNormal[0] = z6;
     CVector z7 = { 0.0f, 0.0f, 0.0f };
     *(CVector*)&m_collisionNormal[3] = z7;
     field_38 = 100.0f;
+    CVector z8 = { 0.0f, 0.0f, 0.0f };
     m_movedDistance = 0.0f;
     m_attachQuatW = 0.0f;
     m_attachQuatX = 0.0f;
     m_attachQuatY = 0.0f;
     m_attachQuatZ = 0.0f;
     m_dynamicLighting = 0.0f;
-    CVector z8 = { 0.0f, 0.0f, 0.0f };
-    *(CVector*)&m_centreOfMass = z8;
     field_12c = 1.0f;
+    *(CVector*)&m_centreOfMass = z8;
     m_collisionEntity = 0;
     m_attachedTo = 0;
     m_ignoredCollisionEntity = 0;
@@ -606,104 +606,116 @@ extern float gSoftContactWheelDamping_554; // 0x940044
 
 // 0x5544e0
 bool CPhysical::ApplyStaticCollision(CEntity* other, void* colPoint, float* impulse) {
-    unsigned char* cp = (unsigned char*)colPoint;
-    CVector* normal = (CVector*)(cp + 0x10);
-    float mass;
+    CColPoint* cp = (CColPoint*)colPoint;
     if (m_physicalFlags & 0x10) {
-        float velocity = m_moveSpeed[1] * normal->y + m_moveSpeed[0] * normal->x
-            + m_moveSpeed[2] * normal->z;
-        if (!(velocity < 0.0f))
-            return false;
-        *impulse = -velocity * m_mass;
-        CVector force = { *impulse * normal->x, *impulse * normal->y, *impulse * normal->z };
-        ApplyMoveForce(force);
-        mass = m_mass;
+        CVector* normal = &cp->normal;
+        float velocity = m_moveSpeed[1] * normal->y + m_moveSpeed[0] * normal->x + m_moveSpeed[2] * normal->z;
+        if (velocity < 0.0f) {
+            float imp = *impulse = -velocity * m_mass;
+            CVector force = { normal->x * imp, normal->y * imp, imp * normal->z };
+            ApplyMoveForce(force);
+            gAudio.Func_512fb0(this, other, cp->surfaceA, cp->surfaceB, cp, normal, *impulse / m_mass, 1.0f, false, false);
+            return true;
+        }
     } else {
-        CVector point = *(CVector*)cp;
-        CVector r = { point.x - m_matrix->pos.x, point.y - m_matrix->pos.y,
-                      point.z - m_matrix->pos.z };
-        CVector speed;
+        CVector r, speed, direction;
+        r.x = cp->point.x - m_matrix->pos.x;
+        r.y = cp->point.y - m_matrix->pos.y;
+        r.z = cp->point.z - m_matrix->pos.z;
         GetSpeedAtPoint(&speed, r);
-        CVector direction = *normal;
-        float velocity = speed.y * direction.y + speed.x * direction.x + speed.z * direction.z;
-        if (!(velocity < 0.0f))
-            return false;
-        mass = EffMass_556(this, r, &direction, false, true);
-        *impulse = -((m_elasticity + 1.0f) * velocity * mass);
-        CVector force = { *impulse * direction.x, *impulse * direction.y,
-                          *impulse * direction.z };
-        const bool vehicle = m_type == 2;
-        if (vehicle && direction.z < 0.7f)
-            force.z = (float)(force.z * 0.3);
-        if (!(m_physicalFlags & 4))
-            ApplyForce(force, r, !vehicle || !g_c100ba);
+        direction = cp->normal;
+        float velocity = speed.y * direction.y + direction.x * speed.x + speed.z * direction.z;
+        if (velocity < 0.0f) {
+            CVector com;
+            Func_5b3260_553(&com, m_matrix, (CVector*)&m_centreOfMass);
+            speed.x = r.x - com.x;
+            speed.y = r.y - com.y;
+            speed.z = r.z - com.z;
+            CVector t;
+            CVector* c = CrossProduct_553(&t, &speed, &direction);
+            float mass = c->y * c->y + c->x * c->x + c->z * c->z;
+            mass = 1.0f / (mass / m_turnMass + 1.0f / m_mass);
+            float imp = *impulse = -((1.0f + m_elasticity) * velocity * mass);
+            speed.x = imp * direction.x;
+            speed.y = direction.y * imp;
+            speed.z = direction.z * imp;
+            if (m_type == 2 && direction.z < 0.7f)
+                speed.z = speed.z * 0.3;
+            if (!(m_physicalFlags & 4))
+                ApplyForce(speed, r, !(m_type == 2 && g_c100ba));
+            gAudio.Func_512fb0(this, other, cp->surfaceA, cp->surfaceB, cp, &cp->normal, *impulse / mass, 1.0f, false, false);
+            return true;
+        }
     }
-    gAudio.Func_512fb0(this, other, cp[0x20], cp[0x23], cp, normal,
-                                  *impulse / mass, 1.0f, false, false);
-    return true;
+    return false;
 }
 
 // 0x5547c0
 bool CPhysical::ApplySoftCollision(CEntity* other, void* colPoint, float* impulse) {
+    CColPoint* cp = (CColPoint*)colPoint;
     if (m_physicalFlags & 0x10)
         ApplyStaticCollision(other, colPoint, impulse);
-
-    unsigned char* cp = (unsigned char*)colPoint;
-    CVector point = *(CVector*)cp;
-    CVector r = { point.x - m_matrix->pos.x, point.y - m_matrix->pos.y,
-                  point.z - m_matrix->pos.z };
-    CVector speed;
+    CVector r, speed, com;
+    r.x = cp->point.x - m_matrix->pos.x;
+    r.y = cp->point.y - m_matrix->pos.y;
+    r.z = cp->point.z - m_matrix->pos.z;
     GetSpeedAtPoint(&speed, r);
-    CVector normal = *(CVector*)(cp + 0x10);
     float damping = gSoftContactDamping_554;
+    CVector normal = cp->normal;
     if (m_type == 2 && *(int*)((char*)this + 0x594) == 1) {
-        const CVector& up = m_matrix->at;
-        float upward = normal.y * up.y + normal.x * up.x + normal.z * up.z;
-        if (upward < -0.8999999761581421)
+        CVector* up = &m_matrix->at;
+        float upward = up->y * normal.y + up->x * normal.x + up->z * normal.z;
+        if (upward < (double)-0.9f)
             return false;
         if (upward < 0.0f) {
-            normal.x -= upward * up.x;
-            normal.y -= upward * up.y;
-            normal.z -= upward * up.z;
+            CVector d = { upward * up->x, up->y * upward, upward * up->z };
+            normal.x -= d.x;
+            normal.y -= d.y;
+            normal.z -= d.z;
             normal.Normalise();
-        } else if (upward > 0.5f) {
+        } else if (upward > 0.5f)
             damping = gSoftContactUpwardDamping_554;
-        }
     }
-
     float velocity = speed.y * normal.y + speed.x * normal.x + speed.z * normal.z;
-    float mass = EffMass_556(this, r, &normal, true, true);
-    float depth = *(float*)(cp + 0x28);
-    if (m_type == 2 && *(int*)((char*)this + 0x594) == 0 && cp[0x21] >= 13 && cp[0x21] <= 16) {
-        *impulse = (float)(depth * gSoftContactDepthScale_554 * mass
-                            * 0.00800000037997961 * gTimeStep);
+    Func_5b3260_553(&com, m_matrix, (CVector*)&m_centreOfMass);
+    if (m_physicalFlags & 0x40) {
+        CVector zero = { 0.0f, 0.0f, 0.0f };
+        com = zero;
+    }
+    speed.x = r.x - com.x;
+    speed.y = r.y - com.y;
+    speed.z = r.z - com.z;
+    CVector t;
+    CVector* c = CrossProduct_553(&t, &speed, &normal);
+    float sq = c->y * c->y + c->x * c->x + c->z * c->z;
+    float mass = 1.0f / (sq / m_turnMass + 1.0f / m_mass);
+    if (m_type == 2 && *(int*)((char*)this + 0x594) == 0 && cp->field_21 >= 13 && cp->field_21 <= 16) {
+        float imp = *impulse = cp->field_28 * gSoftContactDepthScale_554 * mass * (double)0.008f * gTimeStep;
         if (velocity < 0.0f)
-            *impulse -= velocity * gSoftContactWheelDamping_554 * mass;
-        const CVector& right = m_matrix->right;
-        float side = (float)((normal.y * right.y + normal.x * right.x + normal.z * right.z)
-                              * 0.8999999761581421);
-        normal.x -= side * right.x;
-        normal.y -= side * right.y;
-        normal.z -= side * right.z;
+            *impulse = imp - velocity * gSoftContactWheelDamping_554 * mass;
+        CVector* right = &m_matrix->right;
+        float side = right->y * normal.y + right->x * normal.x + right->z * normal.z;
+        side = side * (double)0.9f;
+        CVector d = { right->x * side, right->y * side, side * right->z };
+        normal.x -= d.x;
+        normal.y -= d.y;
+        normal.z -= d.z;
     } else {
-        if (depth > gSoftContactMaximumDepth_554)
-            depth = gSoftContactMaximumDepth_554;
-        *impulse = (float)(depth * gSoftContactDepthScale_554 * mass
-                            * 0.00800000037997961 * gTimeStep);
+        float depth = cp->field_28 > gSoftContactMaximumDepth_554 ? gSoftContactMaximumDepth_554 : cp->field_28;
+        float imp = *impulse = depth * gSoftContactDepthScale_554 * mass * (double)0.008f * gTimeStep;
         if (!(velocity < 0.0f)) {
             *impulse = 0.0f;
             return false;
         }
-        *impulse -= velocity * damping * mass;
+        *impulse = imp - velocity * damping * mass;
     }
-
-    float strength = *impulse;
-    if (!(strength < 0.0f || strength > 0.0f))
+    if (*impulse == 0.0f)
         return false;
-    CVector force = { strength * normal.x, strength * normal.y, strength * normal.z };
+    float imp = *impulse;
+    CVector force = { imp * normal.x, normal.y * imp, imp * normal.z };
     ApplyForce(force, r, true);
     if (*impulse < 0.0f)
-        *impulse = -*impulse;
+        *impulse *= -1.0;
     return true;
 }
 
@@ -3363,9 +3375,7 @@ bool CPhysical::TestCollision(int moveFirst) {
     m_physicalFlags |= 0x11000;
     bool flagged = false;
     unsigned* f474 = (unsigned*)((char*)this + 0x474);
-    if (m_type == 3 && (*f474 & 0x8000)) {
-        *f474 &= ~0x8000u; flagged = true;
-    }
+    unsigned char type = m_type; if (type == 3 && (*f474 & 0x8000)) { flagged = true; *f474 &= ~0x8000u; }
     if ((char)moveFirst)
         ApplySpeed();
     bool r = ProcessCollisionSectors();

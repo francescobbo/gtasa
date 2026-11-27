@@ -14,6 +14,7 @@ public:
     unsigned char field_21;       // +0x21
     unsigned char field_22;       // +0x22
     unsigned char surfaceB;       // +0x23 surface type of the other side (name from behaviour)
-    unsigned char field_24[8];    // +0x24
+    unsigned char field_24[4];    // +0x24
+    float field_28;               // +0x28 depth (0x5547c0, name from behaviour pending)
 };
 typedef char CColPoint_size_check[sizeof(CColPoint) == 0x2c ? 1 : -1];
