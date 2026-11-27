@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "AttrMgr.h"
 #include "EventHandler.h"
 #include "TaskMgr.h"
 #include "EventGroup.h"
@@ -209,8 +210,7 @@ void CUnk_61c1d0::Init() {
 
 // per attractor type (fx +0x34; shelters (4) only in rain >= 0.2, the others only without) the
 // nearest effect (at e's place, or a script one) with space whose position the ped may use
-struct CAttrMgr_61c { bool HasSpace(char* fx, CEntity* e); }; // 0x607dd0
-CAttrMgr_61c* GetPedAttractorManager();                    // 0x608cd0
+CAttrMgr* GetPedAttractorManager();                    // 0x608cd0
 bool Func_606ff0(char* fx, CMatrix* m, int unused, CPed* ped); // 0x606ff0
 int Func_7297f0(char* fx);    // 0x7297f0 the effect's index (for the radii at 0xcc5dd0)
 extern float gScrPos[];  // 0xcc5dd0
