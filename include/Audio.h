@@ -25,4 +25,5 @@ public:
     void Func_513210(); // 0x513210  (from unit_5c04d8.cpp)
     void Func_513060(CPed* p, float v, int a); // 0x513060  (from unit_5fc40e.cpp)
     void Func_513040(int ev, CVector* pos); // 0x513040  (from unit_738350.cpp)
+    void Func_513390(unsigned char a); // 0x513390  (from unit_47a1b1.cpp)
 };

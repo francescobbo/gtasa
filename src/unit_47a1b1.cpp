@@ -148,8 +148,7 @@ char Func_4a1570_942(int a);                           // 0x4a1570
 void Func_4a1210_96b();                                // 0x4a1210
 void Func_4a1350_96c();                                // 0x4a1350
 extern float g_9409e8;                             // 0x9409e8
-struct CAudio_991 { void Func_513390(unsigned char a); }; // 0x513390
-extern CAudio_991 gAudio_991;                          // 0x93c998
+extern CAudio gAudio_991;                          // 0x93c998
 unsigned HashKeyUpper_9a9(const char* s);              // 0x54d090
 void CreatePopulationAround();                     // 0x633fc0
 char Func_56f630();                                // 0x56f630
