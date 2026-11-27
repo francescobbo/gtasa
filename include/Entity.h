@@ -84,7 +84,7 @@ public:
     void Func_545050(CVector* o1, CVector* o2, CVector* o3, CVector* o4); // 0x545050 the col box's ground corners
     void Func_542bb0(int a);       // 0x542bb0 0x542b70 on every material of the rw object
     bool Func_543f10(CEntity* e);  // 0x543f10 the col models' bounding spheres overlap
-    int IsStaticOrWaitingForCollision();             // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)
+    bool IsStaticOrWaitingForCollision();            // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)
     bool HasPreRenderEffects();   // 0x5424d0
     void UpdateRwFrame();         // 0x542460 0x825120 on the rw object's frame (+4)
     void UpdateRW();              // 0x449e50 the rw frame's matrix from m_matrix (or the placement)
