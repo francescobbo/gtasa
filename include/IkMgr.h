@@ -9,4 +9,5 @@ public:
     bool Func_635f30(CPed* ped); // 0x635f30  (from unit_667c00.cpp)
     void Func_636020(CPed* ped, int t); // 0x636020  (from unit_667c00.cpp)
     void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9, int a10, char force); // 0x636750  (from TaskComplexGangFollower.cpp)
+    int Func_635f70(CPed* ped);  // 0x635f70  (from unit_691060.cpp)
 };
