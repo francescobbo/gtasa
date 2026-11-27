@@ -1167,8 +1167,7 @@ bool  LoadTxd_766410(int slot, void* stream);             // 0x766410 (streaming
 bool  StartLoadTxd_765f80(int slot, void* stream);        // 0x765f80
 bool  LoadCol_41b460(int slot, char* buf, int size);      // 0x41b460
 bool  LoadIpl_406140(int slot, char* buf, int size);      // 0x406140
-struct CPathFind_40d { void LoadNodes(void* stream, int area); }; // 0x456780 (unit_44a000.cpp)
-extern CPathFind_40d gPaths_40d;                          // 0x9e6a90
+extern CPathFind gPaths_40d;                          // 0x9e6a90
 void  LoadAnimFile(void* stream, bool a, int b);   // 0x4dea80
 void  CreateAnimAssocGroups();                                      // 0x4dde40
 void  LoadCarRecording_45ef00(void* stream, int id, int size); // 0x45ef00
