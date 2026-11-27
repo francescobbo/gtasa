@@ -62,7 +62,6 @@ extern void* gVtbl[];                     // 0x8a3968
 extern void* gVtbl_CTaskComplexCarDriveMissionFleeScene_4ca[]; // 0x8a54c0
 extern int g_ca5118_4ca[];                                     // 0xca5118 (64-byte records, +0 in use)
 bool Func_4c5680(void* ped, void* other, CEvent* e);           // 0x4c5680
-struct CVehicle_4ca { bool Func_70bcd0(void* ped); };           // 0x70bcd0
 struct CIntel2_4ca {
     void* Func_61d440(char a);  // 0x61d440
     float Func_4b35f0();        // 0x4b35f0
@@ -632,7 +631,7 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
             field_24 = FleeCop_4ca(other);
             return;
         }
-        if ((*(unsigned*)(ped + 0x46c) & 0x100) && veh && ((CVehicle_4ca*)veh)->Func_70bcd0(ped)) {
+        if ((*(unsigned*)(ped + 0x46c) & 0x100) && veh && ((CVehicle*)veh)->Func_70bcd0((CPed *)(ped))) {
             TASK_NEW(0x2c);
             if (t) {
                 t->Ctor_6604a0(veh, 0, 1, 2, 40.0f);
