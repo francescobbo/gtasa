@@ -38,6 +38,7 @@ public:
     void Func_5b6470();               // 0x5b6470
     void Func_5b6c20();               // 0x5b6c20 field_149 from the ground below (vertical line test)
     void Func_5b8490();               // 0x5b8490
+    void Func_5b86b0(float damage, CEntity* creator); // 0x5b86b0 damage to the breakable models
     void Func_5b8c10(CEntity* e);     // 0x5b8c10 e becomes the chain record's held entity (+0x318), placed below it
     virtual ~CObject();              // 0x5b6510 (slot 0: 0x5b9dc0)
     virtual void SetIsStatic(int a0); // 0x5b77d0 (name from behaviour)
@@ -80,7 +81,7 @@ public:
     int m_vehicleTexture;             // +0x16c (name from behaviour)
     CEntity* field_170;        // +0x170
     int field_174;             // +0x174
-    char pad_178[0x4];         // (size 0x17c: new CObject in 0x56c180)
+    float field_178;           // +0x178 (1 - health / 2000 on damage, 0x5b86b0) (size 0x17c: new CObject in 0x56c180)
 };
 void Func_5b8980(int n);    // 0x5b8980
 void Func_5b8a00();         // 0x5b8a00

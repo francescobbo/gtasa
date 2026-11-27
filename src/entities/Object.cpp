@@ -5,8 +5,16 @@
 #include "Object.h"
 #include "Pool.h"
 #include "BaseModelInfo.h"
+#include "Audio.h"
+#include "unk/CUnk_5b5110.h"
+#include "unk/CUnk_4a4ef0.h"
+#include "Fx.h"
+#include "Vehicle.h"
+#include "Ped.h"
+#include "PedIntelligence.h"
 #include <math.h>
 #include <stdlib.h>
+extern CAudio gAudio; // 0x93c998
 struct CObjectPoolSlot_5b6 { char data[0x19c]; };
 typedef ObjectPool<CObjectPoolSlot_5b6> CObjectPool_5b6; // the object pool
 extern CObjectPool_5b6* gObjectPool_5b6; // 0xc018b4
@@ -341,6 +349,35 @@ int GetClumpPluginInt(char* obj);          // 0x767220 (the clump's alpha)
 void SetClumpPluginInt(char* obj, int v);  // 0x767200
 void* RwMatrixScale(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
 void RwFrameUpdateObjects(void* f);        // 0x825120 (RenderWare)
+extern CFxSystem* gFxSystem_b12604; // 0xb12604 an effect system (particles of 0x5b6a70)
+// while field_174 is ahead of the time: particles at random points of the col model's box, as many as the
+// box volume * field_178 / 20
+// 0x5b6a70
+void CObject::EmitParticles() {
+    char* col = *(char**)((char*)gModelInfos[m_modelIndex] + 0x14);
+    CVector min = *(CVector*)col;
+    CVector max = *(CVector*)(col + 0xc);
+    float vol = (max.x - min.x) * (max.y - min.y) * (max.z - min.z);
+    int n = (int)(vol * field_178 / 20.0);
+    for (int i = 0; i < n; i++) {
+        CVector pos, t;
+        float r = (float)(rand() / 32767.0);
+        pos.x = r * (max.x - min.x) + min.x;
+        r = (float)(rand() / 32767.0);
+        pos.y = r * (max.y - min.y) + min.y;
+        r = (float)(rand() / 32767.0);
+        pos.z = r * (max.z - min.z) + min.z;
+        pos = *Func_5b3320(&t, m_matrix, &pos);
+        CFxPrtMult mult;
+        mult = CFxPrtMult(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f);
+        CVector vel;
+        vel.x = 0.0f;
+        vel.y = 0.0f;
+        vel.z = 0.02f;
+        gFxSystem_b12604->AddParticle(&pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, false);
+    }
+}
+
 // 0x5b6c20
 void CObject::Func_5b6c20() {
     CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
@@ -603,9 +640,432 @@ void CObject::SetIsStatic(int a0) {
     m_physicalFlags &= ~0x40000000;
 }
 
+float GetATanOfXY(float x, float y); // 0x54cbd0
+char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
+char* FindPlayerPed(int player); // 0x560ee0
+extern unsigned char g_9435be; // 0x9435be sam sites off (x < -1000)
+extern unsigned char g_c41b12; // 0xc41b12 sam sites off (elsewhere)
+extern unsigned gPrevTimeInMs; // 0xc0fd6c
+bool Func_76aeb0(CEntity* creator, int type, CVector pos, float force, CVector* dir, CEntity* target); // 0x76aeb0 a projectile
+// turns towards the player's vehicle (not kinds 1 / 2) or the player with task 0x517, when not more than 2
+// below and y < 2100; idles round otherwise; fires a projectile (type 0x14) once a second when within
+// 120 and aimed to 0.1
+// 0x5b7840
+void CObject::ProcessSamSite() {
+    CEntity* target = 0;
+    if (m_objectFlags & 0x400)
+        return;
+    CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+    if (0 != (p->x < -1000.0 ? g_9435be : g_c41b12))
+        return;
+    float heading = GetATanOfXY(m_matrix->up.x, m_matrix->up.y);
+    float diff;
+    if (FindPlayerVehicle_560da0(-1, false) &&
+        ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->Func_70b040() != 2 &&
+        ((CVehicle*)FindPlayerVehicle_560da0(-1, false))->Func_70b040() != 1)
+        target = (CEntity*)FindPlayerVehicle_560da0(-1, false);
+    else if (((CUnk_61bb76*)((CPed*)FindPlayerPed(-1))->m_intelligence)->Func_61d4b0())
+        target = (CEntity*)FindPlayerPed(-1);
+    if (target) {
+        CVector* tp = target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement;
+        CVector* op = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+        if (!(tp->z < op->z - 2.0) && !((target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement)->y > 2100.0f)) {
+            CVector* a = target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement;
+            CVector* b = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+            float dx = a->x - b->x;
+            CVector* c = target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement;
+            CVector* d = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+            float dy = c->y - d->y;
+            float angle = GetATanOfXY(dx, dy);
+            diff = angle - heading;
+            while (diff > 3.1415927410125732)
+                diff = (float)(diff - 6.2831854820251465);
+            while (diff < -3.1415927410125732)
+                diff = (float)(diff + 6.2831854820251465);
+            float step = (float)(gTimeStep * 0.05000000074505806);
+            float ad = diff < 0.0f ? -diff : diff;
+            if (ad > step) {
+                if (diff < 0.0f)
+                    heading -= step;
+                else
+                    heading += step;
+            } else
+                heading = angle;
+        } else {
+            target = 0;
+            heading = (float)(gTimeStep * 0.004999999888241291 + heading);
+        }
+    } else
+        heading = (float)(gTimeStep * 0.004999999888241291 + heading);
+    m_matrix->SetRotateZOnly((float)(heading - 1.5707963705062866));
+    if (m_rwObject) {
+        float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+        if (m_matrix)
+            m_matrix->UpdateRwMatrix(rw);
+        else
+            m_placement.UpdateRwMatrix(rw);
+    }
+    UpdateRwFrame();
+    if (!target)
+        return;
+    CVector* tp = target->m_matrix ? &target->m_matrix->pos : (CVector*)&target->m_placement;
+    CVector* op = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+    CVector d;
+    d.x = op->x - tp->x;
+    d.y = op->y - tp->y;
+    float dist = sqrtf(d.x * d.x + d.y * d.y);
+    if (dist < 120.0) {
+        if (diff < 0.0f)
+            diff = -diff;
+        if (diff < 0.10000000149011612 && gTimeMs / 4000 != gPrevTimeInMs / 4000) {
+            CMatrix* m = m_matrix;
+            float y = m->at.y + m->up.y;
+            float z = m->at.z + m->up.z;
+            CVector dir;
+            dir.x = m->at.x + m->up.x;
+            dir.y = y;
+            dir.z = z;
+            d.x = 0.0f;
+            d.y = 2.0f;
+            d.z = 4.0f;
+            CVector t;
+            Func_76aeb0(this, 0x14, *Func_5b3320(&t, m_matrix, &d), 0.0f, &dir, target);
+        }
+    }
+}
+
+CEntity* FindNearestTrain_7073a0(CVector pos, int a1); // 0x7073a0 (CTrain's unit) the nearest train to pos
+extern unsigned gFrameCounter; // 0xc0fd40
+void SetTilt_5b60d0(CMatrix* m, float angle); // 0x5b60d0
+// every 16 frames (by the random seed): closed (flag 0x800) while a train is within 120; model
+// g_93ff40 marks the road at its dummy (field_170) closed / open in 0x9e6a90 as that changes; the other
+// models tilt their barrier (acos of at.z) down while closed, up to 1.35 when open
+// 0x5b7c30
+void CObject::ProcessTrainCrossing() {
+    if (!(((unsigned short)m_randomSeed + gFrameCounter) & 0x10)) {
+        CEntity* train = FindNearestTrain_7073a0(*(m_matrix ? &m_matrix->pos : (CVector*)&m_placement), 1);
+        unsigned f = m_objectFlags;
+        bool wasClosed = (f >> 11) & 1;
+        f &= ~0x800;
+        m_objectFlags = f;
+        if (train) {
+            CVector* op = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+            CVector* tp = train->m_matrix ? &train->m_matrix->pos : (CVector*)&train->m_placement;
+            CVector d;
+            d.x = tp->x - op->x;
+            d.y = tp->y - op->y;
+            float dist = sqrtf(d.x * d.x + d.y * d.y);
+            if (dist < 120.0)
+                m_objectFlags = f | 0x800;
+        }
+        if (m_modelIndex == g_93ff40) {
+            if (wasClosed) {
+                if (!(m_objectFlags & 0x800)) {
+                    CEntity* e = field_170;
+                    CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
+                    gPaths.Func_4512c0(p.x - 12.0, p.x + 12.0, p.y - 12.0, p.y + 12.0, 0);
+                }
+            } else if (m_objectFlags & 0x800) {
+                CEntity* e = field_170;
+                CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
+                gPaths.Func_4512c0(p.x - 12.0, p.x + 12.0, p.y - 12.0, p.y + 12.0, 1);
+            }
+        }
+    }
+    if (m_modelIndex == g_93ff40)
+        return;
+    CMatrix* m = m_matrix;
+    float a = acosf(m->at.z);
+    if (m_objectFlags & 0x800) {
+        double t = a - gTimeStep * 0.004999999888241291;
+        a = (float)(t > 0.0 ? t : 0.0);
+    } else {
+        double t = gTimeStep * 0.004999999888241291 + a;
+        a = (float)(t < 1.3508849143981934 ? t : 1.3508849143981934);
+    }
+    SetTilt_5b60d0(m, a);
+    if (m_rwObject) {
+        float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+        if (m_matrix)
+            m_matrix->UpdateRwMatrix(rw);
+        else
+            m_placement.UpdateRwMatrix(rw);
+    }
+    UpdateRwFrame();
+}
+
+extern unsigned short g_93ffd0; // 0x93ffd0 a model id (only damaged by model 0x259)
+// damage of a type (0x37 from a vehicle counts as 0x32) by an entity: m_health down by damage times the
+// object data's multiplier (+0x18); on a big hit (> 150) or at 0 health the m_damageEffect: 1 hides it,
+// 20 / 21 / 200 / 202 make it static (200 / 202 also break it, 0xc41308); then the object data's effect
+// (+0x30, kind +0x20) at the hit point or at the offset +0x24
+// 0x5b7ee0
+void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by, int type) {
+    if (!m_flagBits.bit0)
+        return;
+    if (type == 0x37 && by && by->m_type == 2)
+        type = 0x32;
+    if (!Func_5557b0(type, 0))
+        return;
+    float h = m_health - ((float*)m_objectData)[6] * damage;
+    m_health = h;
+    if (h < 0.0f)
+        m_health = 0.0f;
+    if (!(unsigned char)m_damageEffect)
+        return;
+    if ((m_physicalFlags & 0x400000) && by != (CEntity*)FindPlayerPed(-1) && by != (CEntity*)FindPlayerVehicle_560da0(-1, false))
+        return;
+    if (m_modelIndex == g_93ffd0) {
+        if (!by)
+            return;
+        CEntity* v;
+        if (by->m_type == 3) {
+            if (!(((CPed*)by)->field_46c & 0x100))
+                return;
+            v = (CEntity*)((CPed*)by)->field_58c;
+            if (!v)
+                return;
+        } else if (by->m_type == 2)
+            v = by;
+        else
+            return;
+        if (!v || v->m_modelIndex != 0x259)
+            return;
+    }
+    if (by && by->m_modelIndex == 0x212)
+        return;
+    m_lastDamageType = type;
+    char* d = (char*)m_objectData;
+    int broke = 0;
+    if (damage * *(float*)(d + 0x18) > 150.0 || m_health == 0.0f) {
+        switch ((unsigned char)m_damageEffect) {
+        case 1:
+            if (!(m_flags & 0x200)) {
+                DeleteRwObject();
+                broke = 1;
+            }
+            m_flags |= 0x200;
+            break;
+        case 20:
+            m_flags &= ~0x81;
+            if (!IsStaticOrWaitingForCollision())
+                RemoveFromMovingList();
+            m_flags |= 4;
+            m_moveSpeed[0] = 0.0f;
+            m_moveSpeed[1] = 0.0f;
+            m_moveSpeed[2] = 0.0f;
+            m_turnSpeed[0] = 0.0f;
+            m_turnSpeed[1] = 0.0f;
+            m_turnSpeed[2] = 0.0f;
+            m_physicalFlags |= 0x800000;
+            DeleteRwObject();
+            broke = 1;
+            break;
+        case 21:
+            if (m_flags & 0x200) {
+                m_flags &= ~0x81;
+                if (!IsStaticOrWaitingForCollision())
+                    RemoveFromMovingList();
+                m_flags |= 4;
+                m_moveSpeed[0] = 0.0f;
+                m_moveSpeed[1] = 0.0f;
+                m_moveSpeed[2] = 0.0f;
+                m_turnSpeed[0] = 0.0f;
+                m_turnSpeed[1] = 0.0f;
+                m_turnSpeed[2] = 0.0f;
+                m_physicalFlags |= 0x800000;
+                DeleteRwObject();
+                broke = 1;
+            } else {
+                DeleteRwObject();
+                m_flags |= 0x200;
+            }
+            break;
+        case 200:
+        case 202: {
+            CVector v;
+            v.x = *(float*)(d + 0x38);
+            v.y = *(float*)(d + 0x3c);
+            v.z = *(float*)(d + 0x40);
+            gBreakMgr_5b5110.Func_5b58a0(this, &v, *(float*)(d + 0x44),
+                                          damage * *(float*)(d + 0x18) > 150.0f * *(float*)(d + 0x34));
+            m_flags &= ~0x81;
+            if (!IsStaticOrWaitingForCollision())
+                RemoveFromMovingList();
+            m_flags |= 4;
+            m_moveSpeed[0] = 0.0f;
+            m_moveSpeed[1] = 0.0f;
+            m_moveSpeed[2] = 0.0f;
+            m_turnSpeed[0] = 0.0f;
+            m_turnSpeed[1] = 0.0f;
+            m_turnSpeed[2] = 0.0f;
+            m_physicalFlags |= 0x800000;
+            m_objectFlags |= 0x400;
+            DeleteRwObject();
+            broke = 1;
+            break;
+        }
+        }
+        if (!(m_flags & 0x81))
+            m_health = 0.0f;
+    }
+    bool exploded = false;
+    if (broke == 1) {
+        if (Func_5b61b0())
+            exploded = true;
+        gAudio.Func_513030(this);
+        if (exploded)
+            return;
+    }
+    d = (char*)m_objectData;
+    char kind = d[0x20];
+    if (!kind)
+        return;
+    if (kind != 3) {
+        if (broke == 0) {
+            if (kind != 1 || !(damage > 30.0))
+                return;
+        } else if (broke != 1 || kind != 2)
+            return;
+    }
+    CFxSystem* fx;
+    if (*(float*)(d + 0x24) < -500.0) {
+        if (!colPoint)
+            return;
+        RwMatrix_fx m;
+        gFx_b125e0.Func_4a4ef0(m, (CVector*)colPoint, (CVector*)normal);
+        fx = gFxManager.Func_4b0b50(*(CFxSystemBP**)((char*)m_objectData + 0x30), &m, 0, false);
+    } else {
+        CMatrix m;
+        m.Func_5b2440(m_matrix);
+        CVector off = *(CVector*)((char*)m_objectData + 0x24);
+        CVector t;
+        CVector r = *Func_5b3260(&t, &m, &off);
+        CVector* q = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+        r.x = q->x + r.x;
+        r.y = q->y + r.y;
+        r.z = q->z + r.z;
+        fx = gFxManager.CreateFxSystem(*(CFxSystemBP**)((char*)m_objectData + 0x30), &r, 0, false);
+        m.Func_5b1130(); // sic: the original's local CMatrix has a real dtor (EH state); Matrix.h has none
+    }
+    if (fx)
+        fx->PlayAndKill();
+}
+
 extern unsigned short g_93fe1c; // 0x93fe1c a model id
 void WorldRemove(CEntity* e); // 0x57c480
 void WorldAdd(CEntity* e); // 0x57c410
+char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
+void AddParticle_5b8(int type, void* tex, CVector* pos, float a, float b, float c, float d, int alpha, int e, int f, int g,
+                     float h, int life, float i); // 0x746680
+extern void* g_cdb2f8; // 0xcdb2f8 a texture
+extern unsigned short gModelId_93ff80; // 0x93ff80
+extern unsigned short gModelC; // 0x93ff7c
+char* FindPlayerPed(int player); // 0x560ee0
+void AddExplosion(CEntity* victim, CEntity* creator, int type, CVector pos, int time, int a, float b, int c); // 0x769940 (pos by value)
+// an explosion (type 9) half a metre above the object (from the player); then damage effects 200 / 202 take
+// 10000 damage, others not static get a random push up; object data +0x20 == 2: its effect (+0x30) at +0x24
+// 0x5b8490
+void CObject::Func_5b8490() {
+    CVector* pp = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+    CVector p = *pp;
+    p.z += 0.5;
+    AddExplosion(this, (CEntity*)FindPlayerPed(-1), 9, p, 100, 1, -1.0f, 0);
+    if ((unsigned char)m_damageEffect == 202 || (unsigned char)m_damageEffect == 200) {
+        p.z -= 1.0;
+        CVector up;
+        up.x = 0.0f;
+        up.y = 0.0f;
+        up.z = 1.0f;
+        TakeDamage(10000.0f, &p, &up, this, 0x33);
+    } else if (!(m_physicalFlags & 4)) {
+        m_moveSpeed[2] += 0.5;
+        m_moveSpeed[0] += ((rand() & 0xff) - 128) * 0.0002f;
+        m_moveSpeed[1] += ((rand() & 0xff) - 128) * 0.0002f;
+        if ((m_flags & 4) || (m_flags & 0x40000)) {
+            SetIsStatic(0);
+            AddToMovingList();
+        }
+    }
+    char* d = (char*)m_objectData;
+    if (d[0x20] == 2) {
+        CMatrix m;
+        m.Func_5b2440(m_matrix);
+        CVector off = *(CVector*)(d + 0x24);
+        CVector t;
+        CVector r = *Func_5b3260(&t, &m, &off);
+        CVector* q = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+        r.x = q->x + r.x;
+        r.y = q->y + r.y;
+        r.z = q->z + r.z;
+        CFxSystem* fx = gFxManager.CreateFxSystem(*(CFxSystemBP**)((char*)m_objectData + 0x30), &r, 0, false);
+        if (fx)
+            fx->PlayAndKill();
+        m.Func_5b1130(); // sic: the original's local CMatrix has a real dtor (EH state); Matrix.h has none
+    }
+}
+
+// damage to the two breakable models (0x93ff80, 0x93ff7c): m_health down by damage (not below 0); for
+// flag 0x400000 only from the player or the player's vehicle; at 0 the m_damageEffect: 1 hides it with a
+// particle, 200 / 202 break it (0xc41308) and make it static
+// 0x5b86b0
+void CObject::Func_5b86b0(float damage, CEntity* creator) {
+    if (m_modelIndex != gModelId_93ff80 && m_modelIndex != gModelC)
+        return;
+    float h = m_health - damage;
+    m_health = h;
+    if (h < 0.0f)
+        m_health = 0.0f;
+    if (!(unsigned char)m_damageEffect)
+        return;
+    if ((m_physicalFlags & 0x400000) && creator != (CEntity*)FindPlayerPed(-1) &&
+        creator != (CEntity*)FindPlayerVehicle_560da0(-1, false))
+        return;
+    if (m_modelIndex == gModelId_93ff80) {
+        field_174 = gTimeMs + 3000;
+        field_178 = 1.0 - m_health / 2000.0;
+    }
+    if (m_health == 0.0f) {
+        field_174 = 0;
+        switch ((unsigned char)m_damageEffect) {
+        case 1:
+            if (!(m_flags & 0x200)) {
+                m_flags |= 0x200;
+                DeleteRwObject();
+                CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+                CVector pos = *p;
+                AddParticle_5b8(1, g_cdb2f8, &pos, 3.0f, 0.0f, 0.0f, -3.0f, 200, 0, 0, 0, 10.0f, 30000, 1.0f);
+            }
+            break;
+        case 200:
+        case 202: {
+            if (!(m_objectFlags & 0x400))
+                gAudio.Func_513030(this);
+            char* d = (char*)m_objectData;
+            CVector v;
+            v.x = *(float*)(d + 0x38);
+            v.y = *(float*)(d + 0x3c);
+            v.z = *(float*)(d + 0x40);
+            gBreakMgr_5b5110.Func_5b58a0(this, &v, *(float*)(d + 0x44), 1);
+            m_flags &= ~0x81;
+            if (!(m_flags & 4) && !(m_flags & 0x40000))
+                RemoveFromMovingList();
+            m_flags |= 4;
+            m_moveSpeed[0] = 0.0f;
+            m_moveSpeed[1] = 0.0f;
+            m_moveSpeed[2] = 0.0f;
+            m_turnSpeed[0] = 0.0f;
+            m_turnSpeed[1] = 0.0f;
+            m_turnSpeed[2] = 0.0f;
+            m_physicalFlags |= 0x800000;
+            m_objectFlags |= 0x400;
+            DeleteRwObject();
+            break;
+        }
+        }
+    }
+}
+
 // out of the world, to (x, y, z), back in (a3 unused)
 // 0x5b88f0
 void CObject::Teleport(int a0, int a1, int a2, int a3) {
@@ -853,8 +1313,6 @@ struct CPhysForce_5b9 {
 };
 struct CUnk_cac938 { bool Func_6f8240(CEntity* e, float f, CVector* point, CVector* force); }; // 0x6f8240
 extern CUnk_cac938 gBuoyancy; // 0xcac938
-struct CUnk_93c998 { void Func_5130d0(CObject* o); }; // 0x5130d0
-extern CUnk_93c998 gAudio; // 0x93c998
 extern unsigned short g_93febc; // 0x93febc a model id
 extern float g_9435e4; // 0x9435e4 0.3 the largest heading step of a swinging object
 extern float g_9435e0; // 0x9435e0 0.02 its largest turn speed
