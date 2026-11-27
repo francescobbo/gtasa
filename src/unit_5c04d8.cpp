@@ -1,4 +1,5 @@
 #include <string.h>
+#include "ModelInfo.h"
 #include "Text.h"
 #include "Audio.h"
 #include "Pad.h"
@@ -685,14 +686,13 @@ void Func_5cb0b0(void* clump, int model) {
     b[5] = r;
 }
 
-struct CModelInfo_5cb { void SetColModel(void* col, bool owns); }; // 0x4cebb0
 // creates a cutscene object of the model (special models get their col model fitted first)
 // 0x5cb180
 void* Func_5cb180(int model) {
     Func_407e80();
     if ((unsigned)(model - 300) < 0x14) {
         char* cm = gCutColModels + (model * 3 - 900) * 0x10;
-        ((CModelInfo_5cb*)gModelInfos[model])->SetColModel(cm, false);
+        ((CModelInfo*)gModelInfos[model])->SetColModel(cm, false);
         *(float*)(cm + 0x24) = 0.0f;
         Func_5cb0b0(*(void**)(gModelInfos[model] + 0x1c), model);
     }
