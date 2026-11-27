@@ -1554,7 +1554,6 @@ struct CTaskMgr_632 {
     void SetTask(CTask* t, int slot, int a);    // 0x6add10
     void SetTaskSecondary(CTask* t, int slot);  // 0x6adda0
 };
-struct CPedView_632 { float Func_5fc1e0(); };   // 0x5fc1e0
 struct CScriptBrains_632 { void CheckBrains(char* e, char type, int unused); }; // 0x4756e0
 extern CScriptBrains_632 gBrains;     // 0xb08648
 struct CObjectInit_632 { static void* operator new(unsigned size); void* Ctor(int model, bool create); }; // 0x5b90b0 / 0x5b8f40
@@ -1759,8 +1758,8 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         CPed* b = AddPed(5, model2, &at, 1);
         if (!b)
             return underBudget;
-        float fb = ((CPedView_632*)b)->Func_5fc1e0();
-        float fa = ((CPedView_632*)a)->Func_5fc1e0();
+        float fb = ((CPed*)b)->Func_5fc1e0();
+        float fa = ((CPed*)a)->Func_5fc1e0();
         if (fb < 0.75f || fa < 0.75f)
             return underBudget;
         float diff = fabsf(fb - fa);

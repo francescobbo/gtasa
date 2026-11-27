@@ -36,7 +36,6 @@ struct CDoorsV_665 {             // vehicle +0x5a0
     int Func_6f5550(int door);         // 0x6f5550
     void Func_6f54e0(int door, int s); // 0x6f54e0
 };
-struct CPedV_665 { void Func_5fba70(); }; // 0x5fba70
 void Func_66bd80(void* veh, int door, char* a, char* b); // 0x66bd80
 bool Func_676ba0(void* veh, int door, int a);            // 0x676ba0
 bool Func_675530(CVehicle* veh, int door);               // 0x675530
@@ -387,7 +386,7 @@ void* CTaskComplexLeaveCar::Vfunc9(void* p) {
             g->intel.AddEvent(&ge);
         }
         if (!ped->IsPlayer())
-            ((CPedV_665*)ped)->Func_5fba70();
+            ((CPed*)ped)->Func_5fba70();
         else if (ped->field_58c)
             ((CAEVehicleAudioEntity*)((char*)ped->field_58c + 0x138))->Func_501570();
     }

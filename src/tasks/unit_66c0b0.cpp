@@ -220,7 +220,6 @@ CTaskSimpleCarSetPedOut::~CTaskSimpleCarSetPedOut() {
     }
 }
 
-struct CPedV2_66c { void Func_5fc570(int door, CVehicle* v, bool b); }; // 0x5fc570
 CEntity* Func_5831a0(CVector pos, float radius, CEntity* ignore, bool a3, bool a4, bool a5, bool a6, bool a7, bool a8); // 0x5831a0 first entity in a sphere
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820 line of sight
 // the ped placed beside the vehicle (or its current one): heading from the vehicle; a boat (type 5)
@@ -261,7 +260,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
                 if (!ped->Vfunc13(0))
                     return;
                 ped->m_matrix->pos.z += 0.3;
-                ((CPedV2_66c*)ped)->Func_5fc570(door, veh, true);
+                ((CPed*)ped)->Func_5fc570(door, veh, true);
                 return;
             }
             float x = m->up.x * 0.3, y = m->up.y * 0.3, z = m->up.z * 0.3;
@@ -274,7 +273,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
                 m->pos.x += x;
                 m->pos.y += y;
                 m->pos.z += z;
-                ((CPedV2_66c*)ped)->Func_5fc570(door, veh, true);
+                ((CPed*)ped)->Func_5fc570(door, veh, true);
                 return;
             }
         }
@@ -304,7 +303,7 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
     CVector* pp = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
     CVector* vp = veh->m_matrix ? &veh->m_matrix->pos : (CVector*)&veh->m_placement;
     if (!IsLineOfSightClear(vp, pp, 1, 0, 0, 1, 0, 0, 0) || blocked)
-        ((CPedV2_66c*)ped)->Func_5fc570(door, veh, true);
+        ((CPed*)ped)->Func_5fc570(door, veh, true);
     gIgnoredEntity = 0;
 }
 
@@ -314,7 +313,6 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
 // (player on foot, a stand-still for mission peds, else its wander) and +0x474 |= 8
 void Func_5fbee0();                                // 0x5fbee0
 void Func_675dc0(CPed* ped);                       // 0x675dc0
-struct CPedV_66c { void Func_5fadf0(); void Func_602890(); }; // 0x5fadf0, 0x602890
 struct CVehicleV_66c {
     void Func_70d1f0(int door);  // 0x70d1f0
     void Func_70b9a0(int a);     // 0x70b9a0 the driver removed
@@ -335,7 +333,7 @@ bool CTaskSimpleCarSetPedOut::Vfunc7(void* pp) {
     if (!field_13)
         Func_66ca90(ped, 0, field_c);
     Func_675dc0(ped);
-    ((CPedV_66c*)ped)->Func_5fadf0();
+    ((CPed*)ped)->Func_5fadf0();
     if (!field_13 && !field_12 && *(int*)((char*)field_8 + 0x594) != 5) {
         *(float*)((char*)ped + 0x44) = 0.0f;
         *(float*)((char*)ped + 0x48) = 0.0f;
@@ -378,7 +376,7 @@ bool CTaskSimpleCarSetPedOut::Vfunc7(void* pp) {
     } else
         t = GetWanderTaskByPedType(ped);
     ((CTaskManager_66c*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
-    ((CPedV_66c*)ped)->Func_602890();
+    ((CPed*)ped)->Func_602890();
     ped->field_474 |= 8;
     *(int*)((char*)ped + 0x530) = 1;
     if (field_8 && (*(unsigned*)((char*)field_8 + 0x40) & 0x8000000))

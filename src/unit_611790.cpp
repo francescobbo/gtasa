@@ -648,7 +648,6 @@ void CPedGroupIntelligence::Func_6132f0() {
 int Func_675820(void* veh, CPed* ped); // 0x675820 the ped's door
 extern float gGroupOffsets_ca6da0[7][2];          // 0xca6da0
 extern double g_8a1dd8_613;                       // 0x8a1dd8
-struct CPedV_613 { void Func_5fd040(); };          // 0x5fd040
 // 0x613550
 CTaskAllocator* Func_613550(CPedGroup*, CPed* target, CPed*) {
     return new CTaskAllocatorKillThreatsDriveby(target);
@@ -681,7 +680,7 @@ void CPedGroup::Teleport_613630(CVector* pos) {
         float y = pos->y + gGroupOffsets_ca6da0[i][1];
         float z = (float)(pos->z + g_8a1dd8_613);
         p->Vfunc14(*(int*)&x, *(int*)&y, *(int*)&z, 0);
-        ((CPedV_613*)p)->Func_5fd040();
+        ((CPed*)p)->Func_5fd040();
         char* intelp = (char*)p->m_intelligence;
         CTask** prim = (CTask**)(intelp + 4);
         if (prim[0] || prim[1] || prim[2]) {

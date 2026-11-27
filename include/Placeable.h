@@ -497,6 +497,12 @@ public:
     void Func_626b60(int a); // 0x626b60  (from unit_7587d0.cpp)
     void Func_626c80(); // 0x626c80  (from unit_5483f0.cpp)
     CReferenced* Func_5fc010(); // 0x5fc010  (from unit_688710.cpp)
+    void Func_5fc570(int door, CVehicle* v, bool b); // 0x5fc570  (from unit_66c0b0.cpp)
+    void Func_5fd040(); // 0x5fd040  (from unit_611790.cpp)
+    void Func_5fba70(); // 0x5fba70  (from unit_664260.cpp)
+    void Func_5fadf0(); // 0x5fadf0  (from unit_66c0b0.cpp)
+    void Func_602890(); // 0x602890  (from unit_66c0b0.cpp)
+    float Func_5fc1e0(); // 0x5fc1e0  (from unit_62d160.cpp)
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138
     CAEPedSpeechAudioEntity m_speechAudio; // +0x294
