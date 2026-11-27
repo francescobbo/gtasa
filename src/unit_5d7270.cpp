@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "HandlingMgr.h"
 #include "InteriorMgr.h"
 #include "Text.h"
 #include "PathFind.h"
@@ -2014,12 +2015,6 @@ bool Func_5dac70() {
 // into the 0xcaca10 object's tables. Behaviour, not matched.
 extern CAnimGroupSlot_5d7270 gVehicleAnimGroups[]; // 0xcb9468
 extern char gVehicleNames[];                // 0x94a7d0: 0xd2 names of 14 chars
-struct CHandlingMgr_6f8470 {
-    int   Func_6f8470(const char* word, const char* names, int len, int count); // 0x6f8470: index of word
-    void  Func_6f8860(void* boat);    // 0x6f8860
-    void* Func_6f8920(int index);     // 0x6f8920: flying entry
-    void  Func_6f85b0(void* car);     // 0x6f85b0
-};
 FILE* FileOpen(const char* name, const char* mode); // 0x5488a0
 int   FileClose(FILE* f);                           // 0x548970
 void  SetWorkDir(const char* dir);                  // 0x548760
@@ -2028,7 +2023,7 @@ char* LoadLine(FILE* f);                            // 0x547000
 
 // 0x5daeb0
 void CClass_caca10::Func_5daeb0() {
-    CHandlingMgr_6f8470* mgr = (CHandlingMgr_6f8470*)this;
+    CHandlingMgr* mgr = (CHandlingMgr*)this;
     char* self = (char*)this;
     SetWorkDir("DATA");
     FILE* f = FileOpen("HANDLING.CFG", "rb");
