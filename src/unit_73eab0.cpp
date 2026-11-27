@@ -2548,7 +2548,6 @@ void* RwMatrixScale(void* m, const CVector* s, int op);                // 0x826a
 void* RwMatrixTranslate(void* m, const CVector* t, int op);            // 0x826c70
 struct CMatrixRw_749 { void UpdateRwMatrix(void* rw); };                   // 0x5b23e0
 struct CColSphere_749 { float c[3]; float r; char pad[4]; void Set(float r, CVector* c, char a, char b, unsigned char l); }; // 0x41aa80
-struct CColData_749 { void GetTrianglePoint(CVector* out, int i); };       // 0x41a380
 struct CSurfaceInfos_749 {
     int IsShootThrough(int s); // 0x576e70
     int IsSeeThrough(int s);   // 0x576e50
@@ -2617,9 +2616,9 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
         if (gSurfaceInfos.IsShootThrough(surf) || gSurfaceInfos.IsSeeThrough(surf))
             continue;
         CVector v[3];
-        ((CColData_749*)col)->GetTrianglePoint(&v[0], *(unsigned short*)t);
-        ((CColData_749*)col)->GetTrianglePoint(&v[1], *(unsigned short*)(t + 2));
-        ((CColData_749*)col)->GetTrianglePoint(&v[2], *(unsigned short*)(t + 4));
+        ((CColData*)col)->GetVertex(&v[0], *(unsigned short*)t);
+        ((CColData*)col)->GetVertex(&v[1], *(unsigned short*)(t + 2));
+        ((CColData*)col)->GetVertex(&v[2], *(unsigned short*)(t + 4));
         char* plane = *(char**)(col + 0x1c) + i * 10;
         if (!TestSphereTriangle(&sphere, *(void**)(col + 0x14), t, plane))
             continue;
