@@ -28,16 +28,12 @@ struct CDriveTarget_65f {
 class CUnk_65e5f0;
 void Func_4680f0(CUnk_65e5f0*); // 0x4680f0
 int Func_675820(int, int); // 0x675820
-class CUnk_5fe210;
+class CPed;
 
-class CUnk_5fe210 { // placeholder: class unknown
-public:
-    void Func_600740(int); // 0x600740
-};
 
 class CUnk_65e5f0 { // placeholder: class unknown (row 0x65e5f0)
 public:
-    void Func_65f2b0(CUnk_5fe210* p0);
+    void Func_65f2b0(CPed* p0);
     void Func_65f2d0(int a0);
     CUnk_65e5f0* Func_660870(char a0);
     char pad_0[0xc];
@@ -197,7 +193,7 @@ void CTaskComplexLeaveCar::Func_65f210(void* ped) {
 }
 
 // 0x65f2b0
-void CUnk_65e5f0::Func_65f2b0(CUnk_5fe210* p0) { p0->Func_600740(0); }
+void CUnk_65e5f0::Func_65f2b0(CPed* p0) { p0->SetPedState(0); }
 
 // 0x65f2d0
 void CUnk_65e5f0::Func_65f2d0(int a0) {
