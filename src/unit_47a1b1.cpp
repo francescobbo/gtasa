@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "MenuMgr.h"
 #include "MissionCleanup.h"
 #include "GroupMembers.h"
 #include "DecisionMakers.h"
@@ -4600,10 +4601,7 @@ int   FileClose(FILE* f);                                  // 0x548970
 void  MissionCleanupInit();                                // 0x469c40
 void  ResetGameLogicState(int a);                                  // 0x4441f0
 CRunningScript* StartNewScript(char* ip);                  // 0x469cb0
-struct CMenuMgr_48f {
-    bool CheckMissionPackValidMenu();                          // 0x591590
-};
-extern CMenuMgr_48f gMenu_48f;                                 // 0xc33938
+extern CMenuMgr gMenu_48f;                                 // 0xc33938
 extern short gNumExclusive;                        // 0xabbe34
 extern int   gMissionOffsets_48f[];                            // 0xabbe48
 extern unsigned char g_bffbe0;                         // 0xbffbe0
