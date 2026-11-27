@@ -163,6 +163,7 @@ def main():
                 t, v, u = (l.split("\t") + ["", ""])[:3]
                 bad |= {(t, v), (t, "unit:" + u)}
     defs = layouts.definitions()
+    skip_files = set(filter(None, os.environ.get("MERGEFAST_SKIP_FILES", "").split(":")))
     order = args or sorted(groups, key=lambda t: -len(groups[t]))
     subprocess.run(["python3", "-I", "tools/rename.py", "--baseline"], cwd=ROOT, capture_output=True)
     cd = Clangd()
@@ -174,6 +175,8 @@ def main():
                 for f in sorted(p for p in defs.get(v, ()) if "/src/" in p)]  # several units: one copy each
         for v, f in jobs:
             rel = os.path.relpath(f, ROOT)
+            if rel in skip_files:  # files someone else is editing right now (MERGEFAST_SKIP_FILES)
+                continue
             if (t, v) in bad or (t, "unit:" + rel) in bad:
                 mergeall.log(f"  skip {v} -> {t}: a merge into {t} in {rel} broke functions before")
                 continue
