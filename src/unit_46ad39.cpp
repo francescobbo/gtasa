@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Pad.h"
 #include "Camera.h"
 #include "Vector.h"
 #include "Task.h"
@@ -845,9 +846,6 @@ struct CGroup_46d3 {
     void SetDefaultTaskAllocatorType(int t); // 0x617720
     void Func_612d90(int a);                 // 0x612d90
 };
-struct CPad_46d3 {
-    void Func_550470(int a); // 0x550470
-};
 struct CTaskMgr_46d3 {
     char* Func_6ad990(int a, int b); // 0x6ad990
 };
@@ -1086,7 +1084,7 @@ void CMissionCleanup_46d::Process() {
     g_c10115_46d3 = 1;
     ((CPed*)gPlayerPed_c100d0_46d3)->Func_60bc90();
     ((CPed*)gPlayerPed_c100d0_46d3)->Func_60bcb0();
-    ((CPad_46d3*)GetPad_46d3(0))->Func_550470(0);
+    ((CPad*)GetPad_46d3(0))->Func_550470(0);
     for (int k = 0x118; k <= 0x11f; k++)
         GetPad_46d3(0)[k] = 0;
     g_c10223_46d3 = 1;

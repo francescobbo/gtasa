@@ -62,6 +62,10 @@ public:
     bool Func_551280();           // 0x551280  (from TaskSimplePlayerOnFoot.cpp)
     bool Func_5512b0();           // 0x5512b0  (from TaskSimplePlayerOnFoot.cpp)
     char Func_5514a0(); // 0x5514a0  (from unit_458e20.cpp)
+    void Func_550510(int a); // 0x550510  (from unit_443e60.cpp)
+    void Func_550470(int a); // 0x550470  (from unit_46ad39.cpp)
+    bool Func_550fe0(); // 0x550fe0  (from unit_4f321f.cpp)
+    bool Func_551010(); // 0x551010  (from unit_4f321f.cpp)
     char pad_0[0x12];
     short field_12; // +0x12 (from unit_627771.cpp)
     char pad_14[0x16];

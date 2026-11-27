@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Pad.h"
 #include "Camera.h"
 #include "events/EventClasses.h"
 #include <math.h>
@@ -296,7 +297,6 @@ struct CTaskMgr_445 { void* Func_6adb90(); };            // 0x6adb90
 struct CRefEntity_445 { void CleanUpOldReference(void** slot); }; // 0x568cf0
 struct CEntryExit_445 { void Func_441440(CVector* pos); }; // 0x441440
 extern CCamera gCamera_445; // 0xbfc448
-struct CPad_445 { void Func_550510(int a); };            // 0x550510
 
 static CVector* PosOf_445(char* e) {
     return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
@@ -465,7 +465,7 @@ static void RestartPlayer_445(int kind) {
     Func_4440c0_445(p, ((CPlaceable*)ped)->GetHeading());
     g_bfc574 = 0.0f;
     gCamera_445.Func_5186d0(0, 0, 0, 0, 0);
-    ((CPad_445*)GetPad(0))->Func_550510(0);
+    ((CPad*)GetPad(0))->Func_550510(0);
     Func_568dc0_445();
     g_9e0c00 = 10;
     g_c9bd1f = 10;
