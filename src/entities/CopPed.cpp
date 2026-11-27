@@ -14,9 +14,6 @@ public:
 };
 
 int GetLoadedCopPed(); // 0x407ea0 (model of a cop for the current zone)
-struct CEntityRef_5f9 {
-    void CleanUpOldReference(CEntityRef_5f9** ref); // 0x568cf0
-};
 
 // a cop of copType (0 zone cop, 1 / 7 fixed models, 2 / 3 SWAT, 4 FBI, 5 army): model, weapons,
 // sight (+0x548) and the cop state from +0x79c on
@@ -71,9 +68,9 @@ CCopPed::CCopPed(int copType) : CPed(6) {
     field_74c = 0;
     *(short*)(p + 0x79c) = 0;
     *(int*)(p + 0x7a4) = 0;
-    CEntityRef_5f9** ref = (CEntityRef_5f9**)(p + 0x71c);
+    CEntity** ref = (CEntity**)(p + 0x71c);
     if (*ref)
-        (*ref)->CleanUpOldReference(ref);
+        (*ref)->CleanUpOldReference((void **)(ref));
     *ref = 0;
     m_speechAudio.Initialise(this);
     char* intel = (char*)m_intelligence;
@@ -91,7 +88,7 @@ extern unsigned gTimeMs; // 0xc0fd74
 // +0x470 and +0x790 = 1, and the reference is dropped
 // 0x5fa030
 void CCopPed::Func_5fa030() {
-    CEntityRef_5f9** r = (CEntityRef_5f9**)((char*)this + 0x7ac);
+    CEntity** r = (CEntity**)((char*)this + 0x7ac);
     for (int i = 5; i; i--, r++) {
         char* c = (char*)*r;
         if (!c)
@@ -100,7 +97,7 @@ void CCopPed::Func_5fa030() {
         *(unsigned*)((char*)*r + 0x470) &= ~0x40u;
         *(float*)((char*)*r + 0x790) = 1.0f;
         if (*r)
-            (*r)->CleanUpOldReference(r);
+            (*r)->CleanUpOldReference((void **)(r));
         *r = 0;
     }
 }
@@ -111,9 +108,9 @@ CUnk_56061a* FindPlayerWanted(int player); // 0x560f00
 CCopPed::~CCopPed() {
     if (FindPlayerPed(-1))
         FindPlayerWanted(-1)->Func_57be20((int)this);
-    CEntityRef_5f9** r = (CEntityRef_5f9**)((char*)this + 0x7a8);
+    CEntity** r = (CEntity**)((char*)this + 0x7a8);
     if (*r)
-        (*r)->CleanUpOldReference(r);
+        (*r)->CleanUpOldReference((void **)(r));
     Func_5fa030();
 }
 
