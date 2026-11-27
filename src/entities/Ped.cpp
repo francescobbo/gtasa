@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "ColPoint.h"
 #include "PedIntel.h"
 #include "SurfaceInfos.h"
 #include "TaskMgr.h"
@@ -48,7 +49,6 @@ struct CDamageCalcRaw_5fe { // the damage response calculator (0x14); its dtor 0
 extern int g_c0fd74_5fe; // 0xc0fd74 game time (ms)
 extern CSurfaceInfos gSurfaceInfos_5fe;      // 0xc0c750
 struct CEntity_4e4 { bool Func_4e4770(); };      // 0x4e4770
-struct CColPoint_41a { void Assign(void* o); };  // 0x41aa00
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
 // collision of the ped with e: the ped's col model lines are set up for standing, the points against e
 // computed (into cps), the ground taken from the line hit, body part points dropped; returns the count
@@ -317,7 +317,7 @@ points:
             else if (piece == 4 && legs)
                 field_474 = f474 | 0x80000;
             for (int j = i; j < n - 1; j++)
-                ((CColPoint_41a*)(cps + j * 0x2c))->Assign(cps + (j + 1) * 0x2c);
+                ((CColPoint*)(cps + j * 0x2c))->Assign(cps + (j + 1) * 0x2c);
             i--;
             n--;
         } else if ((e->m_typeStatus & 7) == 2 && *(int*)((char*)e + 0x594) == 6 && (e->m_physicalFlags & 4)
