@@ -8,4 +8,6 @@ public:
     void UnLoadNodes(int area); // 0x4509e0  (from unit_4071e0.cpp)
     void LoadNodes(void* stream, int area); // 0x456780  (from unit_4071e0.cpp)
     void LoadSceneForPathNodes(float x, float y, float z); // 0x451780  (from unit_4071e0.cpp)
+    int ColumnFromCoordinate(float x); // 0x4511f0  (from unit_44a000.cpp)
+    int RowFromCoordinate(float y); // 0x451220  (from unit_44a000.cpp)
 };

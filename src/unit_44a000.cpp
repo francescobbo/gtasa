@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "PathFind.h"
 #include "PlayerInfo.h"
 #include "ModelInfo.h"
 #include "Text.h"
@@ -2783,11 +2784,6 @@ bool CVehicle::Func_450e40() {
         && HasTrafficLightOnPathLink_450(previous, current);
 }
 
-struct CPathFind_451 {
-    int ColumnFromCoordinate(float x);
-    int RowFromCoordinate(float y);
-    void LoadSceneForPathNodes(float x, float y, float z);
-};
 
 extern double gPathAreaOrigin_8a32a8; // 0x8a32a8
 
@@ -2798,18 +2794,18 @@ static int ClampPathCoordinate_4511(float coordinate) {
 }
 
 // 0x4511f0
-int CPathFind_451::ColumnFromCoordinate(float x) {
+int CPathFind::ColumnFromCoordinate(float x) {
     return ClampPathCoordinate_4511(x);
 }
 
 // 0x451220
-int CPathFind_451::RowFromCoordinate(float y) {
+int CPathFind::RowFromCoordinate(float y) {
     return ClampPathCoordinate_4511(y);
 }
 
 // requests the path node areas (750 m squares) within 350 m of the position
 // 0x451780
-void CPathFind_451::LoadSceneForPathNodes(float x, float y, float) {
+void CPathFind::LoadSceneForPathNodes(float x, float y, float) {
     memset(gPathAreaRequested_9e6a28, 0, 0x40);
     int x0 = PathArea_451((float)((x - 350.0 - -3000.0) / 750.0));
     int x1 = PathArea_451((float)((x + 350.0 - -3000.0) / 750.0));
