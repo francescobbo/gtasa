@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "StreamedScripts.h"
 #include "Camera.h"
 #include "Physical.h"
 #include "RunningScript.h"
@@ -865,10 +866,7 @@ void CStuckCarCheck_46a::Process() {
 
 
 
-struct CStreamedScripts_46ab {
-    unsigned short FindByBase(char* base); // 0x476130
-};
-extern CStreamedScripts_46ab gStreamedScripts; // 0xabf4d0
+extern CStreamedScripts gStreamedScripts; // 0xabf4d0
 extern char gStreamedScriptRefs_abf4d4[][0x20];     // 0xabf4d4: use count per streamed script
 void SetScriptedBrainTask(char* ped, void* task); // 0x657c60
 struct CTaskSimpleCtor_46ab {
