@@ -730,7 +730,6 @@ extern unsigned gBikeFrameCounter_6e; // 0xc0fd74
 extern float gBikeStoppieDamping_94a5d4; // 0x94a5d4
 extern float gBikeWheelieLean_94a5d8; // 0x94a5d8
 extern float gBikeWheelieMoveScale_94a5dc; // 0x94a5dc
-struct CVehicleHorn_71a { void Func_71ab90(int enabled); }; // 0x71ab90
 struct CBikePad_6e { void Func_550480(int duration, unsigned char frequency, int time); }; // 0x550480
 CBikePad_6e* GetPad(int pad); // 0x550530
 void Func_42ecb0(char* vehicle); // 0x42ecb0
@@ -1257,7 +1256,7 @@ void CBike::ProcessControl() {
     if (*(float*)(bike + 0x49c) < 0.0f && *(int*)(bike + 0x810) == 1)
         *(int*)(bike + 0x810) = 0;
     if ((m_typeStatus & 0xf8) == 0)
-        ((CVehicleHorn_71a*)this)->Func_71ab90(1);
+        ((CBike*)this)->Func_71ab90(1);
     else if (*(int*)(bike + 0x514) != 0)
         --*(int*)(bike + 0x514);
     }
