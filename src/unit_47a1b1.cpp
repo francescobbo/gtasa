@@ -1632,7 +1632,6 @@ extern int gOnMissionFlagVar_b3;              // 0xabf01c (global variable offse
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 void  ForceWeatherNow(short t);                // 0x75cb50
 void  Func_75cb70();                           // 0x75cb70 release weather
-struct CPlayerInfo_b3 { void Func_561590(char on, float radius); }; // 0x561590 (MakePlayerSafe-like: on = safe)
 int   AddCarGenerator_b3(float x, float y, float z, float angle, int model, short c1, short c2,
                          unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
                          unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
@@ -2134,7 +2133,7 @@ char CRunningScript::ProcessCommands400To499(int command) {
     }
     case 0x1b4: // set player control (player, on): makes the player safe when off
         CollectParameters(2);
-        ((CPlayerInfo_b3*)gPlayers_b3[gScriptParams[0]])->Func_561590(gScriptParams[1] ? 0 : 1, 10.0f);
+        ((CPlayerInfo*)gPlayers_b3[gScriptParams[0]])->Func_561590(gScriptParams[1] ? 0 : 1, 10.0f);
         return 0;
     case 0x1b6: // force weather now
         CollectParameters(1);
