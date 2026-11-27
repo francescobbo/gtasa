@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "VehPool.h"
 #include "PlayerInfo.h"
 #include "PedPool.h"
 #include "Text.h"
@@ -408,10 +409,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
 
 
 void SetTimeOfDay(int hours, int minutes, int seconds); // 0x53b260
-struct CVehPool_46c {
-    char* AtHandle(int h); // 0x4049b0
-};
-extern CVehPool_46c* gVehPool_46c; // 0xc018ac
+extern CVehPool* gVehPool_46c; // 0xc018ac
 void SetCarCoordinates(char* veh, float x, float y, float z, int a, int b); // 0x4367a0
 extern CText gText_46c;      // 0x949960
 extern char gSubtitles;      // 0xc3397c (menu: subtitles on)
