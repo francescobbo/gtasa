@@ -86,12 +86,7 @@ extern CClass_bfd4e0 gObj_bfd4e0; // 0xbfd4e0
 extern CClass_b125e0 gObj_b125e0; // 0xb125e0
 extern CClass_d1dc80 gObj_d1dc80; // 0xd1dc80
 extern CClass_93c998 gObj_93c998; // 0x93c998
-struct CCamera_58a690 {
-    void Func_518690(int a, int b, int c); // 0x518690
-    void Func_5172f0(float a, int b);      // 0x5172f0
-    void Func_517d00();                    // 0x517d00
-};
-extern CCamera_58a690 gCamera_bfc448;      // 0xbfc448
+extern CCamera gCamera_bfc448;      // 0xbfc448
 extern unsigned char gMenuPages_940a32[]; // 0x940a32: pages of 0xe2 bytes, 12 entries of 0x12 (+0 action)
 extern unsigned char g_bffbe0;    // 0xbffbe0
 extern CClass_949960 gObj_949960; // 0x949960
@@ -565,10 +560,10 @@ void CClass_c33938::Func_586f50() {
     Func_572640(1);
     g_9e0cb4 = 0;
     Func_594c80(0, 1);
-    gCamera_bfc448.Func_518690(0, 0, 0);
-    gCamera_bfc448.Func_5172f0(0.0f, 0);
+    gCamera_bfc448.RestoreWithJumpCut(0, 0, 0);
+    gCamera_bfc448.Fade(0.0f, 0);
     gCamera_bfc448.Func_517d00();
-    gCamera_bfc448.Func_5172f0(2.0f, 1);
+    gCamera_bfc448.Fade(2.0f, 1);
 }
 
 void Func_54d6c0(); // 0x54d6c0
@@ -1266,10 +1261,10 @@ do_toggle:
             char* ped = FindPlayerPed(-1);
             signed char t = *(signed char*)(ped + 0x718);
             if (*(int*)(ped + 0x5a0 + t * 0x1c) != 0x2b || *(unsigned*)(ped + (t + 0x34) * 0x1c) <= (unsigned)g_c0fd74_58a) {
-                gCamera_bfc448.Func_518690(0, 0, 0);
-                gCamera_bfc448.Func_5172f0(0.0f, 0);
+                gCamera_bfc448.RestoreWithJumpCut(0, 0, 0);
+                gCamera_bfc448.Fade(0.0f, 0);
                 gCamera_bfc448.Func_517d00();
-                gCamera_bfc448.Func_5172f0(0.2f, 1);
+                gCamera_bfc448.Fade(0.2f, 1);
             }
         }
         MB(0xf0) = 0;
