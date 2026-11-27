@@ -1,6 +1,7 @@
 // units.txt row 0x6fc28b-0x6fc670 (between CHeli and CMonsterTruck): the two script-less helicopters
 // (police model 497 / news model 488) that follow the player. Placeholder names; layouts by offset.
 #include "Vector.h"
+#include "Wanted.h"
 #include "Entity.h"
 #include <math.h>
 
@@ -15,8 +16,7 @@ extern char g_95ef84_6fc;            // 0x95ef84
 extern char g_95eed0_6fc;            // 0x95eed0
 extern short gOldWeather;        // 0xd0d070
 extern short gNewWeather;        // 0xd0d06c
-struct CWanted_6fc { int Func_57b100(); }; // 0x57b100 (helicopters the wanted level allows)
-CWanted_6fc* FindPlayerWanted(int player); // 0x560f00
+CWanted* FindPlayerWanted(int player); // 0x560f00
 char* FindPlayerPed(int player);           // 0x560ee0
 float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 char* Func_6fad60(char* ped, bool police);     // 0x6fad60 creates a helicopter

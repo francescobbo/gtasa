@@ -12,4 +12,5 @@ public:
     void Func_57b6c0(); // 0x57b6c0  (from unit_44a000.cpp)
     void Func_57b140(); // 0x57b140  (from unit_5c04d8.cpp)
     bool Func_57c1b0(CPed* cop); // 0x57c1b0  (from unit_6939c0.cpp)
+    int Func_57b100(); // 0x57b100  (from unit_6fc28b.cpp)
 };
