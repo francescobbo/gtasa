@@ -1,4 +1,5 @@
 #include <math.h>
+#include "TaskMgr.h"
 #include "PedPool.h"
 #include "Audio.h"
 #include "Object.h"
@@ -578,9 +579,6 @@ struct CTaskPickUp_4703 {
 struct CTaskAffect_4703 {
     void Ctor(char a0, int a1, int a2); // 0x6bf460 CTaskSimpleAffectSecondaryBehaviour
 };
-struct CTaskMgr_4703 {
-    void SetTaskSecondary(void* t, int slot); // 0x6adda0
-};
 int  GetScriptedTaskSlot();                    // 0x624ec0
 struct CScriptedTasks_4703 {
     void Func_624d60(char* ped, int command, void* task); // 0x624d60
@@ -623,7 +621,7 @@ void CRunningScript::Func_470360(int command) {
     }
     if (pedHandle != -1) {
         char* ped = AtHandle_4703(gPedPoolT_4703, pedHandle, 0x7c4);
-        ((CTaskMgr_4703*)(*(char**)(ped + 0x47c) + 4))->SetTaskSecondary(t, command == 0x70a ? 4 : 0);
+        ((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->SetTaskSecondary((CTask *)(t), command == 0x70a ? 4 : 0);
         ((CScriptedTasks_4703*)g_c98580[GetScriptedTaskSlot()])->Func_624d60(ped, command, t);
         return;
     }
