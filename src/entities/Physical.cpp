@@ -1554,21 +1554,22 @@ bool CPhysical::ProcessShiftSector(int x, int y) {
             *(unsigned short*)(er + 0x2c) = gScanCode;
             int num = ProcessEntityCollision((int)e, (int)cps);
             for (int i = 0; i < num; i++) {
+                CVector& nrm = cps[i].normal;
                 if (!(cps[i].field_28 > 0.0f) || (cps[i].field_24[0] >= 13 && cps[i].field_24[0] <= 16))
                     continue;
                 hits++;
-                if ((m_typeStatus & 7) == 2 && (e->m_typeStatus & 7) == 3 && cps[i].normal.z < 0.0f) {
-                    CVector t = { cps[i].normal.x, cps[i].normal.y, cps[i].normal.z * 0.0f };
+                if ((m_typeStatus & 7) == 2 && (e->m_typeStatus & 7) == 3 && nrm.z < 0.0f) {
+                    CVector t = { nrm.x, nrm.y, nrm.z * 0.0f };
                     shift.x = t.x + shift.x;
                     shift.y = t.y + shift.y;
                     shift.z = t.z + shift.z;
                 } else {
                     if ((m_typeStatus & 7) == 3 && (e->m_typeStatus & 7) == 4 && (er[0x40] & 0x20)
-                        && fabsf(cps[i].normal.z) > 0.1)
+                        && fabsf(nrm.z) > 0.1)
                         continue;
-                    shift.x = cps[i].normal.x + shift.x;
-                    shift.y = cps[i].normal.y + shift.y;
-                    shift.z = cps[i].normal.z + shift.z;
+                    shift.x = nrm.x + shift.x;
+                    shift.y = nrm.y + shift.y;
+                    shift.z = nrm.z + shift.z;
                 }
                 if (cps[i].field_28 > maxDepth)
                     maxDepth = cps[i].field_28;
@@ -1651,6 +1652,8 @@ int CPhysical::ProcessEntityCollision(int a0, int a1) {
 // vehicles (models 0x196, 0x212, others when tipped over or hit hard) drop it again (0x5555a0,
 // a random push; vehicles on vehicles 0x555210). With flag 0x40 it is pulled there by forces and
 // turned towards the attached entity's heading, else it gets that entity's speeds
+// the collision impulse as a float return (the original reads it through a rounded temporary)
+static inline float Impulse_558(CPhysical* p) { return p->m_collisionImpulse; }
 // 0x557f10
 void CPhysical::UpdateAttachedPosition() {
     CPhysical* to = (CPhysical*)m_attachedTo;
@@ -1726,19 +1729,19 @@ void CPhysical::UpdateAttachedPosition() {
             if (mi == 0x196) {
                 if (pair[0] != 0 && pair[0] != pair[1])
                     goto drop;
-                if (0.0f < m_collisionImpulse && m_collisionEntity && ((CEntity*)m_collisionEntity)->m_type == 1)
+                if (0.0f < Impulse_558(this) && m_collisionEntity && ((CEntity*)m_collisionEntity)->m_type == 1)
                     goto drop;
             } else if (mi == 0x212) {
                 if (pair[0] == 0 && pair[1] != 0)
                     goto drop;
-                if (m_collisionImpulse > m_mass * 0.1 && m_collisionEntity && ((CEntity*)m_collisionEntity)->m_type == 1)
+                if (Impulse_558(this) > m_mass * 0.1 && m_collisionEntity && ((CEntity*)m_collisionEntity)->m_type == 1)
                     goto drop;
             }
-            if (0.0f < to->m_collisionImpulse && to->m_matrix->at.z < 0.1)
+            if (0.0f < Impulse_558(to) && to->m_matrix->at.z < 0.1)
                 goto drop;
-            if (1.0f < to->m_collisionImpulse && to->m_matrix->up.z > 0.87)
+            if (1.0f < Impulse_558(to) && to->m_matrix->up.z > 0.87)
                 goto drop;
-            if (to->m_collisionImpulse > 500.0 && DotProduct(*(CVector*)to->m_collisionNormal, to->m_matrix->at) < 0.7f
+            if (Impulse_558(to) > 500.0 && DotProduct(*(CVector*)to->m_collisionNormal, to->m_matrix->at) < 0.7f
                 && ((CVector*)to->m_moveSpeed)->MagnitudeSqr() < 0.09f)
                 goto drop;
             goto attached;
@@ -1764,7 +1767,7 @@ void CPhysical::UpdateAttachedPosition() {
             return;
         }
         if (m_type == 2) {
-            if (fabsf(to->GetMatrix()->right.z) > 0.707f || fabsf(to->GetMatrix()->up.z) > 0.707f) {
+            if (fabs(to->GetMatrix()->right.z) > 0.707f || fabs(to->GetMatrix()->up.z) > 0.707f) {
                 DetachFromEntityWithPush(0.0f, 0.0f, 1.0f, false);
                 return;
             }
@@ -1904,10 +1907,92 @@ void Func_552fc0(float step); // 0x552fc0 sets the time step (at least 1e-5)
 // The bounded path follows the decompiler draft closely; its compares were not all re-checked.
 // 0x558b70
 void CPhysical::ApplySpeed() {
+    float tx, ty, rem;
     float step = gTimeStep;
     unsigned f = m_physicalFlags;
-    if (!(f & 0x80)) {
-        if ((f & 0x20) && m_type == 4 && *(float*)((char*)this + 0x158) > -1000.0) {
+    if (f & 0x80) {
+        CMatrix* m = m_matrix;
+        if (f & 2) {
+            if (m_moveSpeed[2] * gTimeStep + m->pos.z < g_9408cc_558) {
+                m->pos.z = g_9408cc_558;
+                { CVector zero = { 0.0f, 0.0f, 0.0f }; *(CVector*)m_moveSpeed = zero; }
+                { CVector zero = { 0.0f, 0.0f, 0.0f }; *(CVector*)m_turnSpeed = zero; }
+            }
+        } else {
+            tx = 1000.0f;
+            ty = 1000.0f;
+            if (m_moveSpeed[0] * gTimeStep + m->pos.x > g_9408b8_558 && m_moveSpeed[0] > 0.0f)
+                tx = (g_9408b8_558 - m->pos.x) / m_moveSpeed[0];
+            else if (m_moveSpeed[0] * gTimeStep + m->pos.x < g_9408c4_558 && m_moveSpeed[0] < 0.0f)
+                tx = (g_9408c4_558 - m->pos.x) / m_moveSpeed[0];
+            if (m_moveSpeed[1] * gTimeStep + m->pos.y > g_9408bc_558 && m_moveSpeed[1] > 0.0f)
+                ty = (g_9408bc_558 - m->pos.y) / m_moveSpeed[1];
+            else if (m_moveSpeed[1] * gTimeStep + m->pos.y < g_9408c8_558 && m_moveSpeed[1] < 0.0f)
+                ty = (g_9408c8_558 - m->pos.y) / m_moveSpeed[1];
+            bool wideY = true;
+            if (g_9408bc_558 - g_9408c8_558 > g_9408b8_558 - g_9408c4_558)
+                wideY = false;
+            CVector n = { 0.0f, 0.0f, 0.0f };
+            float impact = 0.0f;
+            if (tx < ty && tx < 1000.0) {
+                impact = (float)fabs(m_moveSpeed[0]);
+                n.x = m_moveSpeed[0] <= 0.0f ? 1.0f : -1.0f;
+                Func_552fc0(tx);
+                ApplyMoveSpeed();
+                ApplyTurnSpeed();
+                m = m_matrix;
+                if (g_9408bc_558 - 0.06f < m->pos.y || m->pos.y < g_9408c8_558 + 0.06f
+                    || (!wideY && m->pos.y > (g_9408c8_558 + g_9408bc_558) * 0.5f - 0.06f
+                        && m->pos.y < (g_9408c8_558 + g_9408bc_558) * 0.5f + 0.06f)) {
+                    m_physicalFlags |= 2;
+                    float v = step * m_moveSpeed[0];
+                    if (v > 0.03f)
+                        m_moveSpeed[0] = 0.03f / step;
+                    else if (v < -0.03f)
+                        m_moveSpeed[0] = -0.03f / step;
+                } else
+                    m_moveSpeed[0] *= -1.0f;
+                rem = step - tx;
+            } else {
+                if (ty >= 1000.0)
+                    goto common;
+                impact = (float)fabs(m_moveSpeed[1]);
+                n.y = m_moveSpeed[1] <= 0.0f ? 1.0f : -1.0f;
+                Func_552fc0(ty);
+                ApplyMoveSpeed();
+                ApplyTurnSpeed();
+                m = m_matrix;
+                if (g_9408b8_558 - 0.06f < m->pos.x || m->pos.x < g_9408c4_558 + 0.06f
+                    || (wideY && m->pos.x > (g_9408c4_558 + g_9408b8_558) * 0.5f - 0.06f
+                        && m->pos.x < (g_9408c4_558 + g_9408b8_558) * 0.5f + 0.06f)) {
+                    m_physicalFlags |= 2;
+                    float v = step * m_moveSpeed[1];
+                    if (v > 0.03f)
+                        m_moveSpeed[1] = 0.03f / step;
+                    else if (v < -0.03f)
+                        m_moveSpeed[1] = -0.03f / step;
+                } else
+                    m_moveSpeed[1] *= -1.0f;
+                rem = step - ty;
+            }
+            Func_552fc0(rem);
+            if (impact > 0.0f) {
+                float r = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
+                CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+                CColPoint cp;
+                cp.point.x = p->x - r * n.x;
+                cp.point.y = p->y - r * n.y;
+                cp.point.z = p->z - (float)(r * 0.0);
+                cp.normal = n;
+                ApplyFriction(impact * 10.0f, &cp);
+                if (m_type == 4) {
+                    gAudio.Func_5134f0(0x3f8, this);
+                    unsigned char& b = *((unsigned char*)this + 0x148);
+                    b = (b == 0xff) * 4 + 0x32;
+                }
+            }
+        }
+    } else if ((f & 0x20) && m_type == 4 && *(float*)((char*)this + 0x158) > -1000.0) {
             float rest = *(float*)((char*)this + 0x158);
             float h = GetHeading();
             if (h > rest + 3.1415927f)
@@ -1944,89 +2029,6 @@ void CPhysical::ApplySpeed() {
                     m_turnSpeed[2] = 0.0f;
             }
             return;
-        }
-    } else {
-        CMatrix* m = m_matrix;
-        if (f & 2) {
-            if (m_moveSpeed[2] * gTimeStep + m->pos.z < g_9408cc_558) {
-                m->pos.z = g_9408cc_558;
-                m_moveSpeed[0] = m_moveSpeed[1] = m_moveSpeed[2] = 0.0f;
-                m_turnSpeed[0] = m_turnSpeed[1] = m_turnSpeed[2] = 0.0f;
-            }
-        } else {
-            float tx = 1000.0f, ty = 1000.0f;
-            float nx = m_moveSpeed[0] * gTimeStep + m->pos.x;
-            if (nx > g_9408b8_558 && m_moveSpeed[0] > 0.0f)
-                tx = (g_9408b8_558 - m->pos.x) / m_moveSpeed[0];
-            else if (nx < g_9408c4_558 && m_moveSpeed[0] < 0.0f)
-                tx = (g_9408c4_558 - m->pos.x) / m_moveSpeed[0];
-            float ny = m_moveSpeed[1] * gTimeStep + m->pos.y;
-            if (ny > g_9408bc_558 && m_moveSpeed[1] > 0.0f)
-                ty = (g_9408bc_558 - m->pos.y) / m_moveSpeed[1];
-            else if (ny < g_9408c8_558 && m_moveSpeed[1] < 0.0f)
-                ty = (g_9408c8_558 - m->pos.y) / m_moveSpeed[1];
-            float sy = g_9408bc_558 - g_9408c8_558;
-            float sx = g_9408b8_558 - g_9408c4_558;
-            CVector n = { 0.0f, 0.0f, 0.0f };
-            float impact = 0.0f, rem;
-            if (tx < ty && tx < 1000.0) {
-                impact = (float)fabs(m_moveSpeed[0]);
-                n.x = m_moveSpeed[0] <= 0.0f ? 1.0f : -1.0f;
-                Func_552fc0(tx);
-                ApplyMoveSpeed();
-                ApplyTurnSpeed();
-                m = m_matrix;
-                if (g_9408bc_558 - 0.06f < m->pos.y || m->pos.y < g_9408c8_558 + 0.06f
-                    || (sy < sx && m->pos.y > (g_9408c8_558 + g_9408bc_558) * 0.5f - 0.06f
-                        && m->pos.y < (g_9408c8_558 + g_9408bc_558) * 0.5f + 0.06f)) {
-                    m_physicalFlags |= 2;
-                    float v = step * m_moveSpeed[0];
-                    if (v > 0.03f)
-                        m_moveSpeed[0] = 0.03f / step;
-                    else if (v < -0.03f)
-                        m_moveSpeed[0] = -0.03f / step;
-                } else
-                    m_moveSpeed[0] *= -1.0f;
-                rem = step - tx;
-            } else {
-                if (ty >= 1000.0)
-                    goto common;
-                impact = (float)fabs(m_moveSpeed[1]);
-                n.y = m_moveSpeed[1] <= 0.0f ? 1.0f : -1.0f;
-                Func_552fc0(ty);
-                ApplyMoveSpeed();
-                ApplyTurnSpeed();
-                m = m_matrix;
-                if (g_9408b8_558 - 0.06f < m->pos.x || m->pos.x < g_9408c4_558 + 0.06f
-                    || (sx < sy && m->pos.x > (g_9408c4_558 + g_9408b8_558) * 0.5f - 0.06f
-                        && m->pos.x < (g_9408c4_558 + g_9408b8_558) * 0.5f + 0.06f)) {
-                    m_physicalFlags |= 2;
-                    float v = step * m_moveSpeed[1];
-                    if (v > 0.03f)
-                        m_moveSpeed[1] = 0.03f / step;
-                    else if (v < -0.03f)
-                        m_moveSpeed[1] = -0.03f / step;
-                } else
-                    m_moveSpeed[1] *= -1.0f;
-                rem = step - ty;
-            }
-            Func_552fc0(rem);
-            if (impact > 0.0f) {
-                float r = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
-                CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-                CColPoint cp;
-                cp.point.x = p->x - r * n.x;
-                cp.point.y = p->y - r * n.y;
-                cp.point.z = p->z - (float)(r * 0.0);
-                cp.normal = n;
-                ApplyFriction(impact * 10.0f, &cp);
-                if (m_type == 4) {
-                    gAudio.Func_5134f0(0x3f8, this);
-                    unsigned char& b = *((unsigned char*)this + 0x148);
-                    b = (b == 0xff) * 4 + 0x32;
-                }
-            }
-        }
     }
 common:
     if (!(m_physicalFlags & 0x2000) && !(m_physicalFlags & 0x20)) {
