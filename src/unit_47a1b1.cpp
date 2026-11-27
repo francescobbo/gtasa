@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Task.h"
 #include "Camera.h"
 #include "Weapon.h"
 #include "Pad.h"
@@ -117,7 +118,6 @@ void RpClumpForAllAtomics_77e360(void* c, void* cb, void* data); // 0x77e360
 void Fn_lit();                            // 0x4cf2e0 (a callback, passed by address)
 void RenderCutsceneAtomic();                                // 0x767e50 (passed by address as the callback's data)
 void* TaskNew_a1d(unsigned size);                      // 0x639c00
-struct CTaskSignalAtPed_a1d { void Ctor(char* ped, int a, int b); }; // 0x689290 CTaskComplexSignalAtPed (0x18)
 void Func_59f0e0_9db(unsigned char a, unsigned char b, unsigned short c); // 0x59f0e0
 int  GetScriptThingIndex_92b(int handle, unsigned char type); // 0x488d00
 struct CGroupMembers_92b { void* Func_6120c0(int i); };  // 0x6120c0 follower i
@@ -1394,7 +1394,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         char* other = gPedPool_f->AtHandle(gScriptParams[1]);
         void* t = TaskNew_a1d(0x18);
         if (t)
-            ((CTaskSignalAtPed_a1d*)t)->Ctor(other, -1, 0);
+            ((CTask*)t)->Ctor((CPed *)(other), -1, 0);
         Func_46ad60(ped, t, command);
         return 0;
     }

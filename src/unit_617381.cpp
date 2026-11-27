@@ -308,7 +308,7 @@ class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p) {
             CPed* q = *m;
             if (q && !q->IsPlayer()) {
                 char task[0x18];
-                ((CTask*)task)->Func_689290(o, -1, 0);
+                ((CTask*)task)->Ctor(o, -1, 0);
                 g->intel.SetTask_612fe0(q, (CTask*)task, g->intel.pairs_c, -1, false);
                 ((CTask*)task)->Func_689310();
             }

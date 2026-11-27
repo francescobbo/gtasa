@@ -38,7 +38,7 @@ public:
     void Func_689740();                // 0x689740 dtor  (from unit_617381.cpp)
     void* Func_6882d0(void* veh, int a, int b, float c, float d); // 0x6882d0 CTaskGangHassleVehicle (0x18)  (from unit_617381.cpp)
     void Func_688370();                                // 0x688370 dtor  (from unit_617381.cpp)
-    void* Func_689290(CPed* o, int a, int b);          // 0x689290 CTaskComplexSignalAtPed (0x18)  (from unit_617381.cpp)
+    void* Ctor(CPed* o, int a, int b);          // 0x689290 CTaskComplexSignalAtPed (0x18)  (from unit_617381.cpp)
     void Func_689310();                                // 0x689310 dtor  (from unit_617381.cpp)
     void Func_6c06f0(float a, float b); // 0x6c06f0  (from unit_6939c0.cpp)
     bool Func_63bc20();                           // 0x63bc20  (from TaskSimplePlayerOnFoot.cpp)
