@@ -462,7 +462,6 @@ struct CDeletable_707 { virtual void Delete(int flags); };
 void* VehicleNew(unsigned size);                             // 0x71d270
 struct CTrainCtor_707 { char* Ctor_706300(int model, int createdBy); }; // 0x706300
 struct CTrainF_707 { void Func_706f90(); };                     // 0x706f90
-struct CEntityRef_707 { void RegisterReference(char** ref); };   // 0x568e60
 void WorldAdd(char* e);                                      // 0x57c410
 char* Func_631570(char* veh, int a, int b, int c, int d, int e); // 0x631570 (creates a driver)
 struct CPedIntel_707 { void Func_61ce70(int a0); };              // 0x61ce70
@@ -523,11 +522,11 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
             *last = t;
         *(char**)(t + 0x5d0) = prev;
         if (prev)
-            ((CEntityRef_707*)prev)->RegisterReference((char**)(t + 0x5d0));
+            ((CEntity*)prev)->RegisterReference((void **)((char**)(t + 0x5d0)));
         *(char**)(t + 0x5d4) = 0;
         if (prev) {
             *(char**)(prev + 0x5d4) = t;
-            ((CEntityRef_707*)t)->RegisterReference((char**)(prev + 0x5d4));
+            ((CEntity*)t)->RegisterReference((void **)((char**)(prev + 0x5d4)));
         }
         (*(void(__thiscall**)(char*))(*(char**)t + 0x28))(t);
         prev = t;
