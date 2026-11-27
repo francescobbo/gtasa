@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Audio.h"
 #include "EventGroup.h"
 #include "Task.h"
 #include "Camera.h"
@@ -808,8 +809,7 @@ extern CScriptModelList_f gScriptModelList_f;    // 0xabff18
 struct CTaskMgr_f { CTask* Func_6ad9d0(int slot); }; // 0x6ad9d0 secondary task
 extern unsigned gArr_cacaf4_f[];                 // 0xcacaf4 (0xe0-byte records)
 struct CTask6c16e0_9a1 { void Func_6c16e0(char* ped, char flag); }; // 0x6c16e0
-struct CAudio3_97c { void Func_5134c0(unsigned char slot, char* obj); }; // 0x5134c0
-extern CAudio3_97c gAudio3_97c;                  // 0x93c998
+extern CAudio gAudio3_97c;                  // 0x93c998
 void SetEntryExitFlagByName(const char* name, int a, bool b); // 0x4419d0
 void Func_43ce10_9a4(const char* a, const char* b, const char* c, int d, int e, int f); // 0x43ce10
 extern char gFlag;                        // 0xabbe28

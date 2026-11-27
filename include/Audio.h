@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CAudio {
 public:
+    void Func_5134c0(unsigned char slot, char* obj); // 0x5134c0  (from unit_47a1b1.cpp)
 };
