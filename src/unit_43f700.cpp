@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "FrontEndAudio.h"
 #include "HudColours.h"
 #include <stdio.h>
 #include "Pool.h"
@@ -178,8 +179,7 @@ extern int      g_945cb4;        // 0x945cb4
 extern int      g_c10260_440;        // 0xc10260
 extern char     g_9e1538_440;        // 0x9e1538
 extern unsigned gTimeInMs_440;       // 0xc0fd74
-struct CFrontEndAudio_440 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
-extern CFrontEndAudio_440 gAudio; // 0x93c998
+extern CFrontEndAudio gAudio; // 0x93c998
 void IncrementStat(unsigned short stat, float v); // 0x572cd0
 CPed* FindPlayerPed(int player);              // 0x560ee0
 // the running timer (states 1 / 4): ticks the seconds (beeps under 12), runs out into state 3; then, unless
