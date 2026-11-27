@@ -2042,8 +2042,7 @@ void  SetWorkDir(const char* dir);                    // 0x548760
 FILE* FileOpen(const char* name, const char* mode);   // 0x5488a0
 char* LoadLine(FILE* f);                              // 0x547000
 int   FileClose(FILE* f);                             // 0x548970
-struct CSurfaceInfos_5f9 { int GetSurfaceIdFromName(const char* name); }; // 0x574070
-extern CSurfaceInfos_5f9 gSurfaceInfos2_c0c750;           // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos2_c0c750;           // 0xc0c750
 struct CRGBA_5f9 {
     CRGBA_5f9(unsigned char r, unsigned char g, unsigned char b, unsigned char a); // 0x72f340
     unsigned char r, g, b, a;
