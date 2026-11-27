@@ -696,7 +696,6 @@ change:
 
 // ---- 0x62c1a0 the player's per-frame control
 CPad* GetPad_550530(int i);  // 0x550530
-struct CIntelView_62c { void* Func_61d310(); void* Func_61d410(); }; // 0x61d310, 0x61d410
 struct CAudioFront_62c { void Func_512f80(int ev, float a, float b); }; // 0x512f80
 extern CAudioFront_62c gAudio; // 0x93c998
 extern CCamera gCamera_62c; // 0xbfc448
@@ -768,7 +767,7 @@ void CPlayerPed::ProcessControl() {
     if (m_weapons[m_currentWeaponSlot].type == 0x26)
         gta_missing_at(0x62c304, "player control: sniper rifle zoom");
     if (m_weapons[m_currentWeaponSlot].type == 9 && m_pedState != 0x10 && !(field_46c & 0x100))
-        ((CIntelView_62c*)m_intelligence)->Func_61d410();
+        ((CIntelView*)m_intelligence)->Func_61d410();
     if (field_71c)
         gta_missing_at(0x62c49e, "player control: a locked-on target");
     {
@@ -791,7 +790,7 @@ void CPlayerPed::ProcessControl() {
         if (pad->Func_550c60(this)) {
             int t = m_weapons[m_currentWeaponSlot].type;
             if ((!gCamera_62c.Func_518770() || m_weapons[m_currentWeaponSlot].state == 3)
-                && !((CIntelView_62c*)m_intelligence)->Func_61d410()) {
+                && !((CIntelView*)m_intelligence)->Func_61d410()) {
                 if (t == 0x22)
                     gAudio.Func_512f80(0x29, 0.0f, 1.0f);
                 else if (t == 0x23 || t == 0x24)
