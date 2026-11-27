@@ -875,7 +875,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
             }
             m_flags |= 0x200;
             break;
-        case 20:
+        case 20: // broke set before DeleteRwObject here: the same statements as in case 21 get folded into one block
             m_flags &= ~0x81;
             if (!IsStaticOrWaitingForCollision())
                 RemoveFromMovingList();
@@ -887,8 +887,8 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
             m_turnSpeed[1] = 0.0f;
             m_turnSpeed[2] = 0.0f;
             m_physicalFlags |= 0x800000;
-            DeleteRwObject();
             broke = 1;
+            DeleteRwObject();
             break;
         case 21:
             if (m_flags & 0x200) {
@@ -1302,8 +1302,8 @@ CObject* Func_5b9260(CDummyObject* d) {
 
 // the chain records at 0xc09ae0 (unit_568ca0.cpp): +0x308, +0x30c segment length, +0x31c
 int FindRecord_5b9(int key); // 0x56c110 index of the chain with this id, else -1
-int SetupChain(int id, unsigned char type, float x, float y, float z, char timed, unsigned char count,
-                   unsigned char flag, CEntity* attached, int timeOffset); // 0x56d120
+int SetupChain(int id, unsigned char type, CVector pos, char timed, unsigned char count, unsigned char flag,
+               CEntity* attached, int timeOffset); // 0x56d120 (pos by value: the callers copy a struct)
 bool Func_5b5f10(int model); // 0x5b5f10
 bool Func_56c090(CEntity* e); // 0x56c090 e is the held entity of a chain
 CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
@@ -1490,27 +1490,27 @@ void CObject::ProcessSpecialObject() {
         }
         int type;
         if (m_modelIndex == g_93ff44) {
+            type = 4;
             CVector w;
             w.x = 0.0f;
             w.y = 36.64f;
             w.z = -1.69f;
             v = w;
-            type = 4;
         } else if (m_modelIndex == g_93ff48) {
             CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-            type = 0.0f > p->x ? 5 : 7;
+            type = p->x < 0.0f ? 5 : 7;
         } else {
+            type = 6;
             CVector w;
             w.x = 0.0f;
             w.y = 0.0f;
             w.z = 59.0f;
             v = w;
-            type = 6;
         }
         CVector p;
-        p = *Func_5b3320(&p, m_matrix, &v);
+        Func_5b3320(&p, m_matrix, &v);
         p.z += zoff;
-        SetupChain((int)this, type, p.x, p.y, p.z, 0, count, 1, this, 20000);
+        SetupChain((int)this, type, p, 0, count, 1, this, 20000);
     }
     if (IsModelGarageDoor(m_modelIndex))
         Func_44d860();
