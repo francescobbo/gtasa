@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CInteriorMgr {
 public:
+    bool Func_5de7d0(); // 0x5de7d0  (from unit_5d7270.cpp)
 };

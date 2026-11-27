@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "InteriorMgr.h"
 #include "Text.h"
 #include "PathFind.h"
 #include "SurfaceInfos.h"
@@ -435,8 +436,7 @@ bool Func_5d75c0(const char*) {
 
 void Func_764d40(int a);                           // 0x764d40
 CPad* GetPad(int i);                       // 0x550530
-struct CInteriorMgr_5d7 { bool Func_5de7d0(); };   // 0x5de7d0 (below)
-extern CInteriorMgr_5d7 gInteriorMgr_c3c788;       // 0xc3c788
+extern CInteriorMgr gInteriorMgr_c3c788;       // 0xc3c788
 struct CUnk_c44d20_5d7 { bool Func_5bb1f0(); };     // 0x5bb1f0
 extern CUnk_c44d20_5d7 g_c44d20;            // 0xc44d20
 struct CUnk_cba5c8_5d7 { bool Func_71e6d0(); };     // 0x71e6d0
@@ -2935,7 +2935,7 @@ extern CInteriorMgr2_5de gInteriorMgr2_c3c788; // 0xc3c788
 struct CFurnitureMgrAlias_5de { void Func_5de2f0(); }; // 0x5de2f0
 extern CFurnitureMgrAlias_5de gFurnitureMgrAlias_c384f8; // 0xc384f8
 // 0x5de7d0
-bool CInteriorMgr_5d7::Func_5de7d0() {
+bool CInteriorMgr::Func_5de7d0() {
     char* self = (char*)this;
     *(short*)(self + 0x4750) = 0x100;
     self[0x4752] = 1;
