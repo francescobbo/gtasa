@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "EventGroup.h"
 #include "Unk_548b80.h"
 #include "Pad.h"
 #include "Camera.h"
@@ -196,7 +197,6 @@ struct CEventScriptCommand_46ad {
     ~CEventScriptCommand_46ad();                            // 0x4b8320
     char pad[0x18];
 };
-struct CEventGroup_46ad { void* Add(void* e, int b); };     // 0x4b2b30
 typedef char CSequence_46ad_size_check[sizeof(CTaskComplexSequence) == 0x40 ? 1 : -1];
 extern CTaskComplexSequence gSequences_46ad[];             // 0xca5108 (0x40 each)
 extern int gOpenSequence;                              // 0x946bb8
@@ -237,7 +237,7 @@ void CRunningScript::Func_46ad60(int pedHandle, void* task, int command) {
         return;
     }
     CEventScriptCommand_46ad ev(3, task, false);
-    void* e = ((CEventGroup_46ad*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
+    void* e = ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add((CEvent *)(&ev), 0);
     if (e)
         g_c98580[GetScriptedTaskSlot()].AddEventTask(ped, command, e);
 }
