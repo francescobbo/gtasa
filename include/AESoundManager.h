@@ -4,4 +4,8 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CAESoundManager {
 public:
+    short Func_4fb390(short slot);         // 0x4fb390  (from unit_4ec0a8.cpp)
+    short Func_4fb460(short a, void* entity, void* b); // 0x4fb460 (nonzero: such a sound is playing)  (from unit_4ec0a8.cpp)
+    void Func_4fbb90(short slot, char a1); // 0x4fbb90 (stops the slot's sounds)  (from unit_4ec0a8.cpp)
+    void Func_4fbc00(void* entity, bool stopNow); // 0x4fbc00 (cancels the entity's sounds)  (from unit_4ec0a8.cpp)
 };
