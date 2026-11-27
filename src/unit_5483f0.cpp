@@ -1,4 +1,5 @@
 #include "Rect.h"
+#include "TaskMgr.h"
 #include "Intel.h"
 #include "Audio.h"
 #include "Camera.h"
@@ -2805,7 +2806,6 @@ bool CStruct_c007e8::Func_551220() {
     return false;
 }
 
-struct CTaskMgr_5512 { void* GetSimplestActiveTask(); }; // 0x6adb90
 // the skip button (+8) held, unless the pad is disabled (+0x10e / +0x11f), in a mode above 3, or the ped
 // is busy (intelligence 0x61d310, or its simplest active task is 0x3fe)
 // 0x5512e0
@@ -2817,8 +2817,8 @@ short CStruct_c007e8::Func_5512e0(char* ped) {
         char* intel = *(char**)(ped + 0x47c);
         if (((CIntel*)intel)->Func_61d310())
             busy = true;
-        else if (((CTaskMgr_5512*)(intel + 4))->GetSimplestActiveTask()) {
-            char* t = (char*)((CTaskMgr_5512*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
+        else if (((CTaskMgr*)(intel + 4))->GetSimplestActiveTask()) {
+            char* t = (char*)((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->GetSimplestActiveTask();
             typedef int(__thiscall * GetType)(char*);
             if ((*(GetType*)(*(char**)t + 0x10))(t) == 0x3fe)
                 busy = true;
