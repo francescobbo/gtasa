@@ -34,4 +34,5 @@ public:
     bool Func_513460(int slot);   // 0x513460  (from unit_47a1b1.cpp)
     void Func_5134e0(int sfx, float* pos); // 0x5134e0  (from unit_47a1b1.cpp)
     char Func_5131c0(); // 0x5131c0 (current station)  (from unit_47a1b1.cpp)
+    char* Func_513350(); // 0x513350  (from unit_46f3a0.cpp)
 };
