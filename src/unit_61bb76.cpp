@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "EventHandler.h"
 #include "TaskMgr.h"
 #include "EventGroup.h"
 #include "Event.h"
@@ -1480,7 +1481,6 @@ extern float g_8a2014; // 0x8a2014 10000
 // with +0xe) may react; when the current event is 0x24 it must also pass 0x4bd550 (response 0x6a4)
 // and 0x61d070
 int Func_6250b0(CPed* ped); // 0x6250b0
-struct CEventHandlerView_61f { CEvent* Func_4c1cf0(); }; // 0x4c1cf0 (intelligence +0x38)
 struct CScan_61ff {
     bool Func_61ff50(CPed* ped); // 0x61ff50
     unsigned start;  // +0x0
@@ -1506,7 +1506,7 @@ bool CScan_61ff::Func_61ff50(CPed* ped) {
             r = true;
     }
     if (r) {
-        CEvent* ev = ((CEventHandlerView_61f*)((char*)ped->m_intelligence + 0x38))->Func_4c1cf0();
+        CEvent* ev = ((CEventHandler*)((char*)ped->m_intelligence + 0x38))->Func_4c1cf0();
         if (ev && ev->GetEventType() == 0x24) {
             if (!((CUnk_61bb76*)ped->m_intelligence)->field_c4 || !((CEventEditableResponse*)ev)->Func_4bd550(ped, 0x6a4))
                 return false;
