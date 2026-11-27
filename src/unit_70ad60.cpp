@@ -1,6 +1,7 @@
 
 
 #include "Automobile.h"
+#include "Bike.h"
 
 
 #include "Ped.h"
@@ -2231,7 +2232,6 @@ extern unsigned gExhaustIdleInit_718; // 0xcb9464
 extern float gExhaustChanceThreshold_718; // 0x94bbe0
 extern float gExhaustThrottleThreshold_718; // 0x94bbdc
 bool VectorsDiffer(const CVector* a, const CVector* b); // 0x46fd70
-struct CBikeExhaustMatrix_718 { void CalculateLeanMatrix(); }; // 0x6e5920
 struct CVehicleExhaust_718 { void Func_718490(); };
 
 // 0x718490
@@ -2259,7 +2259,7 @@ void CVehicleExhaust_718::Func_718490() {
     const char* handling = *(char**)(data + 0x384);
     bool dual = (*(const unsigned*)(handling + 0xcc) & 0x2000) != 0;
     if (*(int*)(data + 0x594) == 9) {
-        ((CBikeExhaustMatrix_718*)this)->CalculateLeanMatrix();
+        ((CBike*)this)->UpdateLeanMatrix();
         exhaustMatrix.Func_5b1e10((CMatrix*)(data + 0x5cc));
         unsigned char variant = (unsigned char)data[0x438];
         switch (vehicle->m_modelIndex) {
