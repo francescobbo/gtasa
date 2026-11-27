@@ -5,4 +5,5 @@
 class CScrObj {
 public:
     void Func_6cdba0(int a); // 0x6cdba0  (from unit_46ad39.cpp)
+    void Init(); // 0x475f50  (from unit_46ad39.cpp)
 };

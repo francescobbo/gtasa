@@ -90,9 +90,6 @@ struct CScrObj_b08648 {
 struct CScrObj_abff18 {
     void Init(); // 0x475c80
 };
-struct CScrObj_abf4d0 {
-    void Init(); // 0x475f50
-};
 struct CMenuMgr_46d {
     bool CheckMissionPackValidMenu(); // 0x591590
 };
@@ -108,7 +105,7 @@ struct CStoredScripts_46d {
 };
 extern CScrObj_b08648 gBrains;      // 0xb08648
 extern CScrObj_abff18 gScriptModels;      // 0xabff18
-extern CScrObj_abf4d0 gStreamedScripts;      // 0xabf4d0
+extern CScrObj gStreamedScripts;      // 0xabf4d0
 extern CMenuMgr_46d gMenu;          // 0xc33938
 extern CScrObj gScrObj_949960;      // 0x949960
 extern CSprite2d_46d gScriptSprites[0x80]; // 0xb0c4c0
