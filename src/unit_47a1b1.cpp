@@ -804,11 +804,7 @@ struct CMissionEntities_f { void Add(int handle, char type); }; // 0x468700
 extern CMissionEntities_f gMissionEntities_f;    // 0xb081a8
 struct CScriptModelList_f { void Add(int model, unsigned short id, int a); }; // 0x475cb0
 extern CScriptModelList_f gScriptModelList_f;    // 0xabff18
-struct CTask_f {
-    void Func_6bf440();                               // 0x6bf440
-    int Func_6bf420(int a0, int a1, int a2, int a3);  // 0x6bf420
-};
-struct CTaskMgr_f { CTask_f* Func_6ad9d0(int slot); }; // 0x6ad9d0 secondary task
+struct CTaskMgr_f { CTask* Func_6ad9d0(int slot); }; // 0x6ad9d0 secondary task
 extern unsigned gArr_cacaf4_f[];                 // 0xcacaf4 (0xe0-byte records)
 struct CTask6c16e0_9a1 { void Func_6c16e0(char* ped, char flag); }; // 0x6c16e0
 struct CAudio3_97c { void Func_5134c0(unsigned char slot, char* obj); }; // 0x5134c0
