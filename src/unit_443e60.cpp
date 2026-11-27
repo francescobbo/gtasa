@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "EntryExit.h"
 #include "PlayerInfo.h"
 #include "Intel.h"
 #include "Vehicle.h"
@@ -293,7 +294,6 @@ void Func_4440c0_445(CVector* pos, float heading);           // 0x4440c0
 void Func_443ef0_445(int player, CVector dir);               // 0x443ef0
 void Func_568dc0_445();          // 0x568dc0
 struct CRefEntity_445 { void CleanUpOldReference(void** slot); }; // 0x568cf0
-struct CEntryExit_445 { void Func_441440(CVector* pos); }; // 0x441440
 extern CCamera gCamera_445; // 0xbfc448
 
 static CVector* PosOf_445(char* e) {
@@ -439,7 +439,7 @@ static void RestartPlayer_445(int kind) {
     ped = (char*)gPlayers;
     CVector pos = *PosOf_445(ped);
     if (*(char**)(ped + 0x78c))
-        ((CEntryExit_445*)*(char**)(ped + 0x78c))->Func_441440(&pos);
+        ((CEntryExit*)*(char**)(ped + 0x78c))->Func_441440(&pos);
     CVector rp;
     float heading;
     if (kind == 1)
