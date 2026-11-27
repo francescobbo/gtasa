@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Audio.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -66,8 +67,7 @@ extern char gPieces_cd2178[45][0x70];   // 0xcd2178 (byte view of g_cd2178 below
 extern unsigned gTimeMs;             // 0xc0fd74
 extern float gTimeStep;              // 0xc0fd50
 CVector* CrossProduct_738(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
-struct CAudio_738 { void Func_513040(int ev, CVector* pos); }; // 0x513040
-extern CAudio_738 gAudio;          // 0x93c998
+extern CAudio gAudio;          // 0x93c998
 struct CFx_738 { void Func_4a6020(CVector* pos, unsigned* color, float size, int a); }; // 0x4a6020
 extern CFx_738 gFx;                // 0xb125e0
 #define PF_738(p, o) (*(float*)((p) + (o)))
