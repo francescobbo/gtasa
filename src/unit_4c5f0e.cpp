@@ -56,29 +56,6 @@ static CVector* EntityPos_4cb(char* e) {
 }
 // task ctors the responses call (thiscall on the new task's storage); classes in
 // tasks/TaskComplexClasses.h, abstract there
-struct CTaskCtors_4ca {
-    void Ctor_683500(void* e, bool a, float b, int c, int d, float f);   // 0x683500
-    void Ctor_6842c0(void* e, bool a, float b, int c, int d, float f);   // 0x6842c0 CTaskComplexSmartFleeEntity
-    void Ctor_684b40(void* e, bool a, float b, int c, int d, int g, float h, int i, float j); // 0x684b40
-    void Ctor_640c70(void* e, int time, int a, int b, int c, int d);     // 0x640c70
-    void Ctor_6604a0(void* veh, int a, int b, int c, float d);           // 0x6604a0 CTaskComplexCarDriveMission
-    void Ctor_639fd0(int a, int b, float c, short d, const char* name, char e); // 0x639fd0 CTaskSimpleRunAnim
-    void Ctor_63eff0(void* e, int a, int b, int c, int d, int time);     // 0x63eff0
-    void Ctor_641740(void* e, int a, float r, int b, int c, int d);      // 0x641740
-    void Ctor_6c0290(int a, int time, int b);                            // 0x6c0290
-    void Ctor_6c32b0(void* e, float a, float b);                         // 0x6c32b0
-    void Ctor_65f0d0(void* veh, int a, int b, char c, char d);           // 0x65f0d0 CTaskComplexLeaveCar
-    void Ctor_660310(void* veh, int style, float speed);                 // 0x660310 CTaskComplexCarDriveWander
-    void Ctor_6b9020(int a, int b);                                      // 0x6b9020 CTaskComplexKillCriminal
-    void Ctor_657940(int i);                                             // 0x657940
-    void Ctor_656ba0(int a);                                             // 0x656ba0 CTaskComplexUseClosestFreeScriptedAttractor
-    void Ctor_494270(int time);                                          // 0x494270
-    void Ctor_640da0(void* e);                                           // 0x640da0
-    void Ctor_654f40();                                                  // 0x654f40 CTaskComplexSequence
-    bool AddTask_6550a0(CTask* t);                                       // 0x6550a0 (on a sequence)
-    void Ctor_4c1780();                                                  // 0x4c1780
-    void Ctor_4c1850();                                                  // 0x4c1850
-};
 extern float g_9484c8_4ca, g_9484d0_4ca, g_9484d4, g_8ba798_4ca, g_8ba7bc_4ca; // 0x9484c8 0x9484d0 0x9484d4 0x8ba798 0x8ba7bc
 extern int g_8ba790_4ca, g_8ba794_4ca, g_8ba7a4, g_8ba7a8, g_8ba7b4_4ca, g_8ba7b8_4ca; // 0x8ba790 0x8ba794 0x8ba7a4 0x8ba7a8 0x8ba7b4 0x8ba7b8
 extern void* gVtbl[];                     // 0x8a3968
@@ -93,7 +70,7 @@ struct CIntel2_4ca {
 struct CTaskMgr2_4ca { CTask* FindActiveTaskByType(int t); }; // 0x6ad8f0
 struct CWeaponInfo_4ca { int fireType; float range; };
 CWeaponInfo_4ca* GetWeaponInfo_4ca(int type, int skill);       // 0x7771e0
-#define TASK_NEW(sz) CTaskCtors_4ca* t = (CTaskCtors_4ca*)CTask::operator new(sz)
+#define TASK_NEW(sz) CTask* t = (CTask*)CTask::operator new(sz)
 static CTask* Flee_4ca(void* other) {
     TASK_NEW(0x40);
     if (t)
@@ -716,9 +693,9 @@ void CEventHandler_4cd::Response_4cafa0(CEvent* ev, CTask* active, CTask* simple
             TASK_NEW(0x40);
             if (t)
                 t->Ctor_654f40();
-            CTaskCtors_4ca* seq = t;
+            CTask* seq = t;
             seq->AddTask_6550a0(Task_640c70_4ca(other, -1));
-            CTaskCtors_4ca* w = (CTaskCtors_4ca*)CTask::operator new(0x24);
+            CTask* w = (CTask*)CTask::operator new(0x24);
             if (w)
                 w->Ctor_660310(*(void**)(ped + 0x58c), 0, 10.0f);
             seq->AddTask_6550a0((CTask*)w);
@@ -913,14 +890,14 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
         int random = RandomInt_4ca0(0, 1000);
         if (random < 25 && pedestrian->m_pedType != 6) {
             int duration = RandomInt_4ca0(0, 500) + 750;
-            CTaskCtors_4ca* task = (CTaskCtors_4ca*)CTask::operator new(0x3c);
+            CTask* task = (CTask*)CTask::operator new(0x3c);
             if (task)
                 task->Ctor_683500(vehicle, false, g_9484c8_4ca, duration, g_8ba794_4ca, g_8ba798_4ca);
             field_24 = (CTask*)task;
             return;
         }
         if (random < 100) {
-            CTaskCtors_4ca* sequence = (CTaskCtors_4ca*)CTask::operator new(0x40);
+            CTask* sequence = (CTask*)CTask::operator new(0x40);
             if (sequence)
                 sequence->Ctor_654f40();
             field_24 = (CTask*)sequence;
@@ -968,7 +945,7 @@ void CEventHandler_4cd::Response_4ca0b0(CEvent* e, CTask*, CTask*) {
             *(float*)(ped + 0x55c) = heading;
             *(float*)(ped + 0x558) = heading;
             pedestrian->SetHeading(heading);
-            CTaskCtors_4ca* task = (CTaskCtors_4ca*)CTask::operator new(0x34);
+            CTask* task = (CTask*)CTask::operator new(0x34);
             if (task)
                 task->Ctor_494270(3000);
             field_24 = (CTask*)task;
