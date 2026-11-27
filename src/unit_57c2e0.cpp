@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "PedIntel.h"
 #include "EventGroup.h"
 #include <windows.h>
 #include "Object.h"
@@ -912,7 +913,6 @@ void UpdateCarRecordings(); // 0x45ec20
 void Func_6cc840(); // 0x6cc840
 void Func_624f50(); // 0x624f50
 void ProcessPedGroups(); // 0x6184a0
-struct CPedIntel_581 { void Func_61dcd0(); }; // 0x61dcd0 (the ped's +0x47c)
 struct CPlayerInfo_581 { void Func_5626e0(int i); char b[0x190]; }; // 0x5626e0
 struct CObj_bffc28_581 {
     void Func_54d1c0(int a); // 0x54d1c0
@@ -1097,7 +1097,7 @@ void Func_581770() {
         n = n->next;
         if ((e->m_typeStatus & 7) != 3)
             continue;
-        (*(CPedIntel_581**)((char*)e + 0x47c))->Func_61dcd0();
+        (*(CPedIntel**)((char*)e + 0x47c))->Func_61dcd0();
         if (*(int*)((char*)e + 0xfc)) {
             *(int*)((char*)e + 0x128) = *(int*)((char*)e + 0xfc);
             ((CPed*)e)->PositionOnAttachedEntity();
