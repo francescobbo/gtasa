@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Text.h"
 #include "Audio.h"
 #include "EventGroup.h"
 #include "Unk_548b80.h"
@@ -410,10 +411,7 @@ struct CVehPool_46c {
 };
 extern CVehPool_46c* gVehPool_46c; // 0xc018ac
 void SetCarCoordinates(char* veh, float x, float y, float z, int a, int b); // 0x4367a0
-struct CText_46c {
-    char* Get(const char* key); // 0x6cda20
-};
-extern CText_46c gText_46c;      // 0x949960
+extern CText gText_46c;      // 0x949960
 extern char gSubtitles;      // 0xc3397c (menu: subtitles on)
 void PrintMessageNow(const char* t, int time, int a, int b); // 0x6ccaa0
 struct CVehLa_46c {
