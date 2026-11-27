@@ -6,4 +6,5 @@ class CTask;
 class CTaskManager {
 public:
     CTask* FindActiveTaskByType(int type); // 0x6ad8f0  (from unit_40ff50.cpp)
+    void SetTask(void* t, int slot, int unused); // 0x6add10  (from unit_49f47b.cpp)
 };

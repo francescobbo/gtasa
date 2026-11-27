@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "TaskManager.h"
 #include "Text.h"
 #include "Camera.h"
 #include <stdio.h>
@@ -333,7 +334,6 @@ float FindGroundZFor2DCoord(float x, float y);             // 0x5829f0
 void* TaskNew(int size);                         // 0x639c00
 struct CTaskGoToStandStill_49f { CTaskGoToStandStill_49f* Ctor(int moveState, CVector* p, float r, float r2, unsigned char a, unsigned char b); }; // 0x691820
 struct CTaskBeCop_49f { CTaskBeCop_49f* Ctor(int a, int b, void* sub); }; // 0x49f280 CTaskComplexBeCop
-struct CTaskManager_49f { void SetTask(void* t, int slot, int unused); }; // 0x6add10
 extern float g_8badfc; // 0x8badfc (0.5)
 extern float g_8bae00; // 0x8bae00 (2.0)
 extern unsigned gTimeInMs_c0fd74_49f; // 0xc0fd74
@@ -382,7 +382,7 @@ static void SetupCop_49f(char* ped, float zx, float zy, float tx, float ty) {
     }
     mem = TaskNew(0x50);
     void* cop = mem ? ((CTaskBeCop_49f*)mem)->Ctor(4, 0, go) : 0;
-    ((CTaskManager_49f*)(*(char**)(ped + 0x47c) + 4))->SetTask(cop, 3, 0);
+    ((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->SetTask(cop, 3, 0);
 }
 
 // (point - player) . player speed: < 0 when the player drives towards the point
