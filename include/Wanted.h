@@ -5,4 +5,7 @@
 class CWanted {
 public:
     bool Func_5bb690(); // 0x5bb690  (from unit_6a51e0.cpp)
+    int Func_57b0a0(); // 0x57b0a0 level 4 or flag 8  (from unit_4224e0.cpp)
+    int Func_57b0c0(); // 0x57b0c0 level 5 or flag 0x10  (from unit_4224e0.cpp)
+    int Func_57b0e0(); // 0x57b0e0 level 6 or flag 0x20  (from unit_4224e0.cpp)
 };

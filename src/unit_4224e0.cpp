@@ -1,4 +1,5 @@
 #include <math.h>
+#include "Wanted.h"
 #include "PedIntel.h"
 #include "EventGroup.h"
 #include "Camera.h"
@@ -191,12 +192,7 @@ int ChooseCarModelFromGroup(int group) {
     return -1;
 }
 
-struct CWanted_422 {
-    int Func_57b0a0(); // 0x57b0a0 level 4 or flag 8
-    int Func_57b0c0(); // 0x57b0c0 level 5 or flag 0x10
-    int Func_57b0e0(); // 0x57b0e0 level 6 or flag 0x20
-};
-CWanted_422* FindPlayerWanted(int i); // 0x560f00
+CWanted* FindPlayerWanted(int i); // 0x560f00
 extern char g_95ea0c_422, g_95def4_422, g_95eef8_422, g_95df08_422, g_95ea70_422, g_95ea84_422, g_95df1c_422;
 // 0x95ea0c, 0x95def4, 0x95eef8, 0x95df08, 0x95ea70, 0x95ea84, 0x95df1c: load states of the models below
 int GetLoadedCopCar(int noFifth); // 0x407ef0
