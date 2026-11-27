@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "PickupPos.h"
 #include "Menu.h"
 #include "MenuMgr.h"
 #include "MissionCleanup.h"
@@ -130,7 +131,6 @@ char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 struct CPhysical_95b { int IsStaticOrWaitingForCollision(); };           // 0x468240
 char* GetPad_901(int i);                               // 0x550530
 void Func_59ee00_8ee(int menu, int col, int row, const char* text, int n1, int n2); // 0x59ee00 menu item text
-struct CPickupPos_9da { CVector* GetPosn(CVector* out); }; // 0x458d50
 extern char gPickups[620][0x20];                // 0x9f02d8
 void Func_43d030_89c(char* ped, int a);                // 0x43d030
 void ReleaseMissionObject_9a2(char* o);                // 0x48bbe0 object no longer needed
@@ -1355,7 +1355,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             if (p[0x1c] != 8)
                 continue;
             CVector t;
-            CVector* q = ((CPickupPos_9da*)p)->GetPosn(&t);
+            CVector* q = ((CPickupPos*)p)->GetPosn(&t);
             CVector d = {q->x - x, q->y - y, q->z - z};
             if (((CVecMag*)&d)->Magnitude() < 0.5f)
                 found = true;
