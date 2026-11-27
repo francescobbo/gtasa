@@ -519,7 +519,6 @@ CTaskComplexBeInCouple::CTaskComplexBeInCouple(CReferenced* p, char a, char b, c
         p->AddReference(&field_10);
 }
 
-struct CEventGroup_6b1 { CEvent* Add(CEvent* e, bool immediate); }; // 0x4b2b30
 // 0x6b0f20 target: ??_GCTaskComplexWaitForPed@@UAEPAXI@Z
 
 // 0x6b1000
@@ -532,7 +531,7 @@ bool CTaskComplexBeInCouple::Vfunc6(void* a, int b, void* c) {
         char saved = eb[0xc];
         eb[0xc] = 0;
         if (e->GetEventType() == 9 || e->GetEventType() == 0x1f || e->GetEventType() == 0xf)
-            ((CEventGroup_6b1*)((char*)((CPed*)field_10)->m_intelligence + 0x68))->Add(e, false);
+            ((CEventGroup*)((char*)((CPed*)field_10)->m_intelligence + 0x68))->Add(e, false);
         eb[0xc] = saved;
     }
     ((CBeInCoupleView_6af*)this)->Func_6afcb0((CPed*)a);
