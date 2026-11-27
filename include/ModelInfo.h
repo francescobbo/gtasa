@@ -8,4 +8,5 @@ public:
     char* Get2dEffect(int i); // 0x4cec80  (from unit_4b3370.cpp)
     void Func_4ceb80();     // 0x4ceb80  (from unit_4ce300.cpp)
     void DeleteCollision(); // 0x4cec50  (from unit_4ce300.cpp)
+    void Func_4d13b0(void* rwObject); // 0x4d13b0  (from unit_516ff4.cpp)
 };
