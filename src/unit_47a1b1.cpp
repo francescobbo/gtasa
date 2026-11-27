@@ -99,10 +99,6 @@ extern char* gModelInfosN_47a[];                       // 0xb12818
 struct CPedPoolN_47a { char* AtHandle(int h); };       // 0x4049e0
 extern CPedPoolN_47a* gPedPoolN_47a;                   // 0xc018a8
 void ClearConversationsForPed(char* p);                         // 0x43cef0
-struct CVehicle_8e6 {
-    void Func_6ff9d0(); // 0x6ff9d0
-    void Func_6ffa10(); // 0x6ffa10
-};
 void Func_4dff40_8f0(const char* a, const char* b);    // 0x4dff40
 char Func_43d6d0_89b(char* ped, int a);                // 0x43d6d0
 int  Func_5bbd20(int a);                           // 0x5bbd20
@@ -225,7 +221,7 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
     }
     case 0x8e6: { // vehicle (handle): param 1 ? 0x6ff9d0 : 0x6ffa10
         CollectParameters(2);
-        CVehicle_8e6* v = (CVehicle_8e6*)gVehPoolN_47a->AtHandle(gScriptParams[0]);
+        CVehicle* v = (CVehicle*)gVehPoolN_47a->AtHandle(gScriptParams[0]);
         if (gScriptParams[1])
             v->Func_6ff9d0();
         else
@@ -798,7 +794,6 @@ void ExpandKeyTokens(char* s);                 // 0x6cbc50
 int  GxtStrlen(const char* s);                 // 0x6cb670
 bool GxtStrncmp(const char* a, const char* b, unsigned short n); // 0x6cb700
 extern char gHelpShown[];                    // 0xc355a8
-struct CVehicle_f { CPed* Func_70cbb0(); };   // 0x70cbb0 a ped of this vehicle or null
 struct CAudio2_f { void Func_5134f0(int ev, void* entity); }; // 0x5134f0
 extern CAudio2_f gAudio2_f;                      // 0x93c998
 int  GetScriptThingIndex_f(int handle, unsigned char type); // 0x488d00
@@ -1121,7 +1116,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         return 0;
     case 0x9ab: { // vehicle (handle): its ped 0x70cbb0, if any, gets 0x60bd00 (param 1, 0, 1.0, 0, 0, 0)
         CollectParameters(2);
-        CPed* p = ((CVehicle_f*)gVehiclePool_f->AtHandle(gScriptParams[0]))->Func_70cbb0();
+        CPed* p = ((CVehicle*)gVehiclePool_f->AtHandle(gScriptParams[0]))->Func_70cbb0();
         if (p)
             p->Func_60bd00((short)gScriptParams[1], 0, 1.0f, 0, 0, 0);
         return 0;
@@ -4109,7 +4104,6 @@ done:
 
 void RemoveKeptCar(char* v);           // 0x425690
 void StopPlaybackOfVehicle(char* v);   // 0x45e9c0
-struct CVehicle_g1 { void Func_70ffe0(int a); }; // 0x70ffe0
 // a script vehicle (created by 2) handed back to the traffic
 // 0x48bba0
 void CleanUpThisVehicle_48bba0(char* v) {
@@ -4119,7 +4113,7 @@ void CleanUpThisVehicle_48bba0(char* v) {
     *(unsigned*)(v + 0x40) &= 0xffffdffb;
     RemoveKeptCar(v);
     StopPlaybackOfVehicle(v);
-    ((CVehicle_g1*)v)->Func_70ffe0(1);
+    ((CVehicle*)v)->Func_70ffe0(1);
 }
 
 // SCM header (main.scm at 0xac12d0): each segment starts with a jump whose target is at +3; segment

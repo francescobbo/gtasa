@@ -305,7 +305,6 @@ int CTaskSimpleCarDrive::GetTaskType() { return 709; }
 
 struct CAnimAssocView_65f { void Func_4d8e10(void* cb, int data); }; // 0x4d8e10 sets an anim's finish callback
 void AssocDeleteCB(void*, void*);          // 0x4db9e0 (the callback)
-struct CVehicleView_65f { void Func_70d1f0(int a); };   // 0x70d1f0
 // 0x65fc50
 CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     if (field_8)
@@ -319,7 +318,7 @@ CTaskSimpleCarDrive::~CTaskSimpleCarDrive() {
     if (field_5c & 0x20) {
         ((CAnimAssocView_65f*)field_c)->Func_4d8e10((void*)AssocDeleteCB, 0);
         if (field_8)
-            ((CVehicleView_65f*)field_8)->Func_70d1f0(1);
+            ((CVehicle*)field_8)->Func_70d1f0(1);
     }
 }
 
@@ -424,7 +423,7 @@ void Func_660030(void* assoc, void* data) {
     CVehicle* veh = (CVehicle*)t->field_8;
     if (!veh)
         return;
-    ((CVehicleView_65f*)veh)->Func_70d1f0(1);
+    ((CVehicle*)veh)->Func_70d1f0(1);
     if (!*(int*)((char*)veh + 0x460))
         return;
     int anim = gVehicleAnimGroups[*(unsigned char*)(*(char**)((char*)veh + 0x384) + 0xde)].Func_71e250(0x182);

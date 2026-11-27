@@ -27,11 +27,6 @@ struct CLeaveCarV_665 {
     void Func_65f2d0(CPed* ped); // 0x65f2d0
     void Func_65f300(CPed* ped); // 0x65f300
 };
-struct CVehicleV_665 {
-    bool Func_70bc60(CPed* ped); // 0x70bc60 ped is one of the passengers
-    bool Func_70bcd0(CPed* ped); // 0x70bcd0
-    void Func_70d1f0(int door);  // 0x70d1f0
-};
 struct CDoorsV_665 {             // vehicle +0x5a0
     int Func_6f5550(int door);         // 0x6f5550
     void Func_6f54e0(int door, int s); // 0x6f54e0
@@ -81,7 +76,7 @@ bool CTaskComplexLeaveCar::Vfunc6(void* pp, int prio, void* ev) {
             }
             ((CCloseDoorRaw_665*)close)->Func_66b580();
         }
-        ((CVehicleV_665*)field_c)->Func_70d1f0(field_20);
+        ((CVehicle*)field_c)->Func_70d1f0(field_20);
         field_20 = 0;
         *((char*)field_c + 0x485) -= field_21;
         field_21 = 0;
@@ -101,7 +96,7 @@ bool CTaskComplexLeaveCar::Vfunc6(void* pp, int prio, void* ev) {
     if (abort) {
         bool r = sub->Vfunc6(ped, 1, e);
         if (r) {
-            ((CVehicleV_665*)field_c)->Func_70d1f0(field_20);
+            ((CVehicle*)field_c)->Func_70d1f0(field_20);
             field_20 = 0;
             *((char*)field_c + 0x485) -= field_21;
             field_21 = 0;
@@ -226,8 +221,8 @@ void* CTaskComplexLeaveCar::Vfunc8(void* p) {
     case 0x2cf: {
         if (!(ped->field_46c & 0x100))
             return 0;
-        CVehicleV_665* v = (CVehicleV_665*)ped->field_58c;
-        if (!v->Func_70bc60(ped) && !((CVehicleV_665*)ped->field_58c)->Func_70bcd0(ped)) {
+        CVehicle* v = (CVehicle*)ped->field_58c;
+        if (!v->Func_70bc60(ped) && !((CVehicle*)ped->field_58c)->Func_70bcd0(ped)) {
             ped->field_46c &= ~0x100u;
             return 0;
         }
@@ -339,7 +334,7 @@ void* CTaskComplexLeaveCar::Vfunc8(void* p) {
             return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
         if (ped->field_470 & 0x80000)
             return new CTaskSimpleCarSetPedOut((CReferenced*)field_c, field_10, field_18 != 0);
-        ((CVehicleV_665*)veh)->Func_70d1f0(field_20);
+        ((CVehicle*)veh)->Func_70d1f0(field_20);
         unsigned char n = field_21;
         field_20 = 0;
         *(unsigned char*)((char*)field_c + 0x485) -= n;

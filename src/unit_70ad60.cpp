@@ -760,14 +760,6 @@ unsigned GetAtomicFlags(char* atomic);     // 0x766a00
 int GetAtomicModel(void* atomic);          // 0x7668d0 (-1 none)
 struct CFindNode_70d { int kind; void* found; };
 // atomic callback: the first upgrade atomic (flag 0x800) whose model's kind (+0x12 bits 10-14) is data's
-struct CVehicleUpgrades_70d {
-    bool Func_70d270(unsigned model, int slot, int* replaced);
-    void Func_70d9c0(int model, int node);
-    void Func_719c90(int model, int node);
-    void* Func_70d6c0(char* model, char* attachment, void* parent, bool damaged);
-    void* Func_70d8a0(char* model, void* parent, unsigned flags, bool damaged, bool keepFrame);
-    void Func_71d740(int model);
-};
 struct CVehicleUpgradeAudio_70d { void Func_513120(int setting, float value); }; // 0x513120
 extern CVehicleUpgradeAudio_70d gVehicleUpgradeAudio_70d; // 0x93c998
 extern unsigned short gModel_93fff0; // 0x93fff0
@@ -775,7 +767,7 @@ extern unsigned short gModel_93fff4; // 0x93fff4
 extern unsigned short gModel_93ffec; // 0x93ffec
 
 // 0x70d270
-bool CVehicleUpgrades_70d::Func_70d270(unsigned model, int slot, int* replaced) {
+bool CVehicle::Func_70d270(unsigned model, int slot, int* replaced) {
     char* vehicle = (char*)this;
     unsigned& flags = *(unsigned*)(vehicle + 0x38c);
     if (slot == 16) {
@@ -955,7 +947,7 @@ static void SetUpgradeRender_70d(char* atomic, bool alphaFlag) {
 }
 
 // 0x70d6c0
-void* CVehicleUpgrades_70d::Func_70d6c0(char* model, char* attachment, void* parent, bool damaged) {
+void* CVehicle::Func_70d6c0(char* model, char* attachment, void* parent, bool damaged) {
     if (damaged)
         gCreatingDamaged = 1;
     char* atomic = CreateUpgradeAtomic_70d(model);
@@ -975,7 +967,7 @@ void* CVehicleUpgrades_70d::Func_70d6c0(char* model, char* attachment, void* par
 }
 
 // 0x70d8a0
-void* CVehicleUpgrades_70d::Func_70d8a0(char* model, void* parent, unsigned flags, bool damaged, bool keepFrame) {
+void* CVehicle::Func_70d8a0(char* model, void* parent, unsigned flags, bool damaged, bool keepFrame) {
     if (damaged)
         gCreatingDamaged = 1;
     char* atomic = CreateUpgradeAtomic_70d(model);
@@ -1003,7 +995,7 @@ void* CVehicleUpgrades_70d::Func_70d8a0(char* model, void* parent, unsigned flag
 }
 
 // 0x70d9c0
-void CVehicleUpgrades_70d::Func_70d9c0(int model, int node) {
+void CVehicle::Func_70d9c0(int model, int node) {
     char* vehicle = (char*)this;
     void* clump = *(void**)(vehicle + 0x18);
     char* parent = (char*)GetFrameById(clump, node);
@@ -1034,7 +1026,7 @@ void CVehicleUpgrades_70d::Func_70d9c0(int model, int node) {
 }
 
 // 0x719c90
-void CVehicleUpgrades_70d::Func_719c90(int model, int node) {
+void CVehicle::Func_719c90(int model, int node) {
     char* vehicle = (char*)this;
     char* upgradeModel = gModelInfos_70f[model];
     char* vehicleModel = gModelInfos_70f[*(short*)(vehicle + 0x22)];
@@ -2780,7 +2772,7 @@ extern unsigned short gModelId_93ffe4; // 0x93ffe4
 void VehicleDelete_71d320(void* p) { gVehiclePool->Delete((CVehicleSlot_71c*)p); }
 
 // 0x71d740
-void CVehicleUpgrades_70d::Func_71d740(int model) {
+void CVehicle::Func_71d740(int model) {
     char* vehicle = (char*)this;
     char* modelInfo = gModelInfos_70f[model];
     int replaced = -1;

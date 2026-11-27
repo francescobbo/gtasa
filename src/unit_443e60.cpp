@@ -323,7 +323,6 @@ void  LoadScene_40fd60(CVector* pos);  // 0x40fd60
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 void  SetHelpMessage_595090(const char* s); // 0x595090
 struct CTaskMgr_4452 { void* FindTaskByType(int type); }; // 0x6ad8f0
-struct CVehicle_4452 { void Func_6edb00(); void Func_6ddb50(); }; // 0x6edb00 (type 9), 0x6ddb50 (type 0)
 // 0x445230
 void UpdateSkip_445230() {
     int st = gGameLogicState;
@@ -377,9 +376,9 @@ sw:
             float h = (float)(gSkipHeading_9e235c * 3.1415927410125732 / 180.0);
             ((CPlaceable*)FindPlayerVehicle_4452(-1, false))->SetHeading(h);
             if (*(int*)(FindPlayerVehicle_4452(-1, false) + 0x590) == 9)
-                ((CVehicle_4452*)FindPlayerVehicle_4452(-1, false))->Func_6edb00();
+                ((CVehicle*)FindPlayerVehicle_4452(-1, false))->BikeSetup();
             else if (*(int*)(FindPlayerVehicle_4452(-1, false) + 0x590) == 0)
-                ((CVehicle_4452*)FindPlayerVehicle_4452(-1, false))->Func_6ddb50();
+                ((CVehicle*)FindPlayerVehicle_4452(-1, false))->AutomobileSetup();
             char* m = *(char**)(FindPlayerVehicle_4452(-1, false) + 0x14);
             CVector sp;
             sp.x = *(float*)(m + 0x10) * 0.4000000059604645;
@@ -706,7 +705,6 @@ void AddGangNearPosition(unsigned* mask) {
 
 struct CPool_4489 { char* objects; signed char* flags; int size; };
 extern CPool_4489* gVehiclePool; // 0xc018ac (0xa18)
-struct CVehicle_4489 { void Func_70ffe0(int a); }; // 0x70ffe0
 extern char g_9e2631;          // 0x9e2631
 extern int  g_9147a8_446;          // 0x9147a8
 extern char gZoneInfos[][0x11]; // 0xc2eff8
@@ -836,7 +834,7 @@ void Func_448d10() {
         char* v = p->objects + i * 0xa18;
         if (!(p->flags[i] & 0x80) && v && (v[0x42d] & 8)) {
             v[0x42d] &= 0xf7;
-            ((CVehicle_4489*)v)->Func_70ffe0(1);
+            ((CVehicle*)v)->Func_70ffe0(1);
         }
     }
 }

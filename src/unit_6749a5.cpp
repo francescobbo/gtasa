@@ -283,9 +283,6 @@ int Func_675600(CUnk_6749a5_1* p0) {
     return 0;
 }
 
-struct CVehicleDoors_6754 {
-    char Func_70bec0(CPed* ped); // 0x70bec0 (unwritten)
-};
 typedef bool(__thiscall* VehDoorQuery_6754)(CVehicle* veh, int door);
 static inline bool VehSlot_6754(CVehicle* veh, int offset, int door) {
     return ((VehDoorQuery_6754)(*(void***)veh)[offset / 4])(veh, door);
@@ -296,7 +293,7 @@ static inline bool VehSlot_6754(CVehicle* veh, int offset, int door) {
 // 0x675620
 bool Func_675620(CVehicle* veh, int door, CPed* ped) {
     if (door == 10 && *(int*)((char*)veh + 0x590) == 0 && !VehSlot_6754(veh, 0x94, 10)
-        && VehSlot_6754(veh, 0x8c, 10) && ((CVehicleDoors_6754*)veh)->Func_70bec0(ped))
+        && VehSlot_6754(veh, 0x8c, 10) && ((CVehicle*)veh)->Func_70bec0(ped))
         (void)*(int*)((char*)veh + 0x460);
     return false;
 }

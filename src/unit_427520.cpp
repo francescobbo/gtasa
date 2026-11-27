@@ -663,7 +663,6 @@ bool ProcessLineSphere(const float* line, const float* sphere, char* cp, float* 
 bool ProcessVerticalLineStoredTri(const float* pos, float z, char* cp, void* tri);    // 0x4165f0
 bool ProcessVerticalLine_430(CVector* pos, float zMin, char* cp, char** hit, bool b, bool v, bool p, bool o,
                              bool d, bool a9, void* tri); // 0x5807f0
-struct CVehicle_430 { void Func_70ab20(); }; // 0x70ab20
 // the ground height under (x, y) from z: the vehicle's stored triangle, else a vertical line from 1.5 above
 // to 2 below, else from +margin to -margin; a hit records the ground entity (+0x48c, flags 0x40000000 /
 // 0x80000000 of +0x1c) and resets +0x3e1; no hit keeps the previous height
@@ -740,7 +739,7 @@ void Func_430be0(char* v, CVector* target) {
     p.y = (ty + by) * 0.5f;
     float mz = (zr + zf) * 0.5f;
     p.z = ((float (__thiscall*)(char*))(*(void***)v)[0xd4 / 4])(v) + mz;
-    ((CVehicle_430*)v)->Func_70ab20();
+    ((CVehicle*)v)->Func_70ab20();
     if (*(float**)(v + 0x14))
         *(CVector*)(*(char**)(v + 0x14) + 0x30) = p;
     else
@@ -1626,7 +1625,6 @@ char* CreateCar(int model, CVector pos, bool missionCleanup) {
 
 extern unsigned gFrameCounter_434;          // 0xc0fd40
 extern char* g_9e0bc4[2];           // 0x9e0bc4
-struct CVehicle_434 { char CanBeDeleted(); }; // 0x70b150
 char Func_6f5300(char* v);              // 0x6f5300
 struct CCamera_434 : CPlaceable {};
 extern CCamera_434 gCamera_434;             // 0xbfc448
@@ -1658,7 +1656,7 @@ void RemoveCarsIfThePoolGetsFull_4344a0() {
                 break;
         if (k < 2)
             continue;
-        if ((v[0x428] & 8) || !((CVehicle_434*)v)->CanBeDeleted() || Func_6f5300(v))
+        if ((v[0x428] & 8) || !((CVehicle*)v)->CanBeDeleted() || Func_6f5300(v))
             continue;
         CVector* q = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
         CVector* c = gCamera_434.m_matrix ? &gCamera_434.m_matrix->pos : (CVector*)&gCamera_434.m_placement;

@@ -133,10 +133,6 @@ int GetRandomOrderItem(int i) {
     return (gSeqCount_9e0bb8 - i + gSeqStart_9e0bb4) % gSeqCount_9e0bb8;
 }
 
-struct CVehicle_4229 {
-    void* SetUpDriver(int pedType, int a, int b);                // 0x70bab0
-    CPed* SetupPassenger(int seat, int pedType, int a, int b); // 0x70bb00
-};
 extern unsigned short gModelId; // 0x93ffb4 (an object model peds of types 14..23 may hold)
 bool IsModelOfType(int model);    // 0x4cfb10
 int  GetAnimBlockIndex(const char* name);   // 0x4ddac0
@@ -145,7 +141,7 @@ extern char* gModelInfos_4229[];         // 0xb12818
 // 1/8; at most the seats +0x488; one when the model of 0x4cfb10 uses the "van" anim block); peds of types 14..23 may hold the object
 // 0x422980
 void SetUpCarOccupants(char* veh, int pedType, int minPass, int a, int b, int maxPass) {
-    ((CVehicle_4229*)veh)->SetUpDriver(pedType, a, b);
+    ((CVehicle*)veh)->SetUpDriver(pedType, a, b);
     if ((unsigned)(pedType - 0xe) <= 9 && rand() < 0x3fff)
         (*(CPed**)(veh + 0x460))->Func_6005e0(gModelId, 1);
     if ((unsigned char)veh[0x488] < maxPass)
@@ -169,7 +165,7 @@ void SetUpCarOccupants(char* veh, int pedType, int minPass, int a, int b, int ma
             n = 1;
     }
     for (int i = 0; i < n; i++) {
-        CPed* p = ((CVehicle_4229*)veh)->SetupPassenger(i, pedType, a, b);
+        CPed* p = ((CVehicle*)veh)->SetupPassenger(i, pedType, a, b);
         if (!p)
             continue;
         p->Func_5fbed0();
@@ -267,10 +263,6 @@ char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp) {
 }
 
 bool HasCollisionLoaded(float* pos, int area); // 0x41baa0
-struct CVehicleRoadSetup_423 {
-    void AutomobileSetup(); // 0x6ddb50
-    void BikeSetup(); // 0x6edb00
-};
 struct CVehicleWheelDamage_423 { void Func_6f5490(int wheel, char status); }; // 0x6f5490
 
 // 0x423650
@@ -296,7 +288,7 @@ void UpdateVehicleRoadCollision_423650(CVehicle* vehicle) {
         }
     } else if (HasCollisionLoaded(&position->x, 0)) {
         vehicle->m_typeStatus = (vehicle->m_typeStatus & 7) | 0x18;
-        CVehicleRoadSetup_423* road = (CVehicleRoadSetup_423*)vehicle;
+        CVehicle* road = (CVehicle*)vehicle;
         int type = *(int*)(v + 0x590);
         if (type == 0)
             road->AutomobileSetup();
@@ -873,7 +865,6 @@ CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 struct CEntity_4269 { char Func_544140(); };       // 0x544140 (visible?)
 struct CCamera_4269 { int Func_5175b0(); };        // 0x5175b0
 extern CCamera_4269 gCamera_4269;                  // 0xbfc448
-struct CVehicle_4269 { char CanBeDeleted(); };     // 0x70b150
 char Func_6f5300(char* v);                   // 0x6f5300
 int  GetClumpPluginInt(void* rw);                   // 0x767220
 char IsPointInsideAnyGarage(const CVector* p); // 0x44b7e0
@@ -894,7 +885,7 @@ static void Delete_4269(char* v) {
 void RemoveDistantCar(char* v) {
     if (v[0x485] || ((v[0x42b] & 8) && *(int*)(v + 0x41c)))
         return;
-    if (!(v[0x428] & 8) && ((CVehicle_4269*)v)->CanBeDeleted() && !Func_6f5300(v)) {
+    if (!(v[0x428] & 8) && ((CVehicle*)v)->CanBeDeleted() && !Func_6f5300(v)) {
         if ((v[0x42a] & 4) && !GetClumpPluginInt(*(void**)(v + 0x18))) {
             Delete_4269(v);
             return;
@@ -950,7 +941,7 @@ void RemoveDistantCar(char* v) {
         d.x = PosOf_4269(v)->x - c.x;
         d.y = PosOf_4269(v)->y - c.y;
         d.z = PosOf_4269(v)->z - c.z;
-        if (22.0f < d.Magnitude2D() && !Func_425660_4269(v) && !(v[0x428] & 8) && ((CVehicle_4269*)v)->CanBeDeleted()
+        if (22.0f < d.Magnitude2D() && !Func_425660_4269(v) && !(v[0x428] & 8) && ((CVehicle*)v)->CanBeDeleted()
             && !Func_4a3b60(v, 1) && !Func_4a38e0(v)) {
             CVector p = *PosOf_4269(v);
             if (!IsPointInsideAnyGarage(&p)) {

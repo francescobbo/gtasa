@@ -523,7 +523,6 @@ struct CVehCtor_44ad {
     char* Ctor_6ee540(int m, int c);     // 0x6ee540
     char* Ctor_6def80(int m, int c, int a); // 0x6def80 (the default)
 };
-struct CVehicle_44ad { void Func_71d8c0(); void Func_70aa60(int a); }; // 0x71d8c0, 0x70aa60
 // a stored car back as a vehicle once its model and upgrades are loaded (else requested, 0 returned): type
 // by the model's vehicle type, position, forward, flags, upgrades and colours from the record
 // 0x44ad30
@@ -639,8 +638,8 @@ char* CStoredCar_44b::RestoreCar() {
         *(unsigned*)(v + 0x38c) |= 0x80000;
     for (int i = 0; i < 15; i++)
         *(short*)(v + 0x43a + i * 2) = *(short*)(r + 0x14 + i * 2);
-    ((CVehicle_44ad*)v)->Func_71d8c0();
-    ((CVehicle_44ad*)v)->Func_70aa60((signed char)r[0x3a]);
+    ((CVehicle*)v)->Func_71d8c0();
+    ((CVehicle*)v)->Func_70aa60((signed char)r[0x3a]);
     v[0x428] &= 0xef;
     v[0x48a] = r[0x3b];
     v[0x434] = r[0x32];
@@ -715,7 +714,6 @@ bool CGarage_44b::Func_44b420(char* sc) {
     return true;
 }
 
-struct CVehicle_44b4 { void Func_6ddb50(); void Func_6edb00(); }; // 0x6ddb50 (type 0), 0x6edb00 (type 9)
 // the three stored cars (0x40 each) back into the world, flagged (+0x42d bit 0x20) and set down; true when
 // none is left
 // 0x44b490
@@ -730,9 +728,9 @@ bool CGarage_44b::Func_44b490(char* sc) {
         v[0x42d] |= 0x20;
         WorldAdd(v);
         if (*(int*)(v + 0x594) == 0)
-            ((CVehicle_44b4*)v)->Func_6ddb50();
+            ((CVehicle*)v)->AutomobileSetup();
         else if (*(int*)(v + 0x594) == 9)
-            ((CVehicle_44b4*)v)->Func_6edb00();
+            ((CVehicle*)v)->BikeSetup();
         *(short*)(r + 0x12) = 0;
     }
     for (int i = 0; i < 3; i++)
@@ -1131,7 +1129,6 @@ struct CPlayerInfo_44c9 { void Func_561580(char* v); }; // 0x561580
 extern char gPlayers[][0x190];                  // 0xc100d0
 extern unsigned char gPlayerIndex_44c9;              // 0xc100bc
 void WorldRemove_44c9(char* e);                      // 0x57c480
-struct CVehicle_44c8 { int Func_70a9c0(); }; // 0x70a9c0
 // a stored car record (0x40): position +0, the vehicle's +0x38c flags +0xc, packed flags +0x10, model
 // +0x12, the upgrades (+0x43a, 15 shorts) +0x14, colours / extras +0x32..+0x3b, forward x/y/z * 100 +0x3c
 // 0x44c810
@@ -1179,7 +1176,7 @@ void CStoredCar_44b::StoreCar(char* v) {
         r[0x39] = v[0x4a8] & 7;
     for (int i = 0; i < 15; i++)
         *(short*)(r + 0x14 + i * 2) = *(short*)(v + 0x43a + i * 2);
-    r[0x3a] = (char)((CVehicle_44c8*)v)->Func_70a9c0();
+    r[0x3a] = (char)((CVehicle*)v)->Func_70a9c0();
     r[0x3b] = v[0x48a];
 }
 

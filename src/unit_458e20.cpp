@@ -698,7 +698,6 @@ extern char gHudOn;                    // 0xc3552a
 extern CVector g_9e244c;                 // 0x9e244c
 extern float g_9e2300;                   // 0x9e2300
 extern char gPropertyText_ca7c48[];          // 0xca7c48
-struct CVehicle_45b { char IsSphereTouchingVehicle(float x, float y, float z, float r); }; // 0x7125c0
 struct CPedIntelligence_45b { int Func_61d4b0(); }; // 0x61d4b0
 struct CWeapon_45b { void Func_76dc60(int a); };     // 0x76dc60
 CPad* GetPad_45b(int i);                // 0x550530
@@ -810,7 +809,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         float gz;
         switch (type) {
         case 9: // waiting for the vehicle that dropped it to leave
-            if (vehicle && !((CVehicle_45b*)vehicle)->IsSphereTouchingVehicle(op->x, op->y, op->z, 2.0f)) {
+            if (vehicle && !((CVehicle*)vehicle)->IsSphereTouchingVehicle(op->x, op->y, op->z, 2.0f)) {
                 type = 10;
                 timer = gTimeInMsU_45b + 10000;
             }
@@ -830,7 +829,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                 if (vp->flags[i] & 0x80 || !v)
                     continue;
                 CVector* q = PosOf_45b(object);
-                if (((CVehicle_45b*)v)->IsSphereTouchingVehicle(q->x, q->y, q->z, 1.5f))
+                if (((CVehicle*)v)->IsSphereTouchingVehicle(q->x, q->y, q->z, 1.5f))
                     boom = true;
             }
             if (boom) {
@@ -853,7 +852,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                 if (vp->flags[i] & 0x80 || !v)
                     continue;
                 CVector* q = PosOf_45b(object);
-                if (((CVehicle_45b*)v)->IsSphereTouchingVehicle(q->x, q->y, q->z, 2.0f))
+                if (((CVehicle*)v)->IsSphereTouchingVehicle(q->x, q->y, q->z, 2.0f))
                     touching = true;
             }
             if (!touching) {
@@ -884,7 +883,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
             obj->UpdateRwFrame();
             if (vehicle) {
                 CVector* q = PosOf_45b(object);
-                if (((CVehicle_45b*)vehicle)->IsSphereTouchingVehicle(q->x, q->y, q->z, 2.0f)) {
+                if (((CVehicle*)vehicle)->IsSphereTouchingVehicle(q->x, q->y, q->z, 2.0f)) {
                     Remove();
                     collected = true;
                     gAudio_45b.ReportFrontendAudioEvent(0xc, 0.0f, 1.0f);
@@ -900,7 +899,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
         bool pedTest = false;
         if (m == gPickupModel_93fe58) {
             if (vehicle)
-                touch = ((CVehicle_45b*)vehicle)->IsSphereTouchingVehicle(op->x, op->y, op->z, 2.0f) != 0;
+                touch = ((CVehicle*)vehicle)->IsSphereTouchingVehicle(op->x, op->y, op->z, 2.0f) != 0;
             else
                 pedTest = true;
         } else if (m == gPickupModel_93fe60)

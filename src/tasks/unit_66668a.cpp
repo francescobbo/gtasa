@@ -10,11 +10,6 @@
 #include "tasks/TaskPlaceholders.h"
 
 // in-car idle helpers of CTaskSimpleCarDrive (0x666ea0..0x6675d0)
-struct CVehicleView_667 {
-    void Func_70d210(int window); // 0x70d210
-    void Func_70d240(int window); // 0x70d240
-    bool Func_70ff60(CPed* ped);  // 0x70ff60
-};
 struct CDoorsView_667 { int Func_6f5550(int door); }; // 0x6f5550 (vehicle +0x5a0)
 int Func_675820(void* veh, CPed* ped);  // 0x675820 the ped's door
 bool Func_675530(void* veh, int door);  // 0x675530
@@ -168,19 +163,19 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         return;
     char* v = (char*)ped->field_58c;
     if (0.0f < g_d0d074) {
-        ((CVehicleView_667*)v)->Func_70d240(10);
-        ((CVehicleView_667*)ped->field_58c)->Func_70d240(8);
-        ((CVehicleView_667*)ped->field_58c)->Func_70d240(11);
-        ((CVehicleView_667*)ped->field_58c)->Func_70d240(9);
+        ((CVehicle*)v)->Func_70d240(10);
+        ((CVehicle*)ped->field_58c)->Func_70d240(8);
+        ((CVehicle*)ped->field_58c)->Func_70d240(11);
+        ((CVehicle*)ped->field_58c)->Func_70d240(9);
         a = false;
     } else if (*(CPed**)(v + 0x460) == ped)
-        ((CVehicleView_667*)v)->Func_70d210(10);
+        ((CVehicle*)v)->Func_70d210(10);
     else if (*(CPed**)(v + 0x464) == ped)
-        ((CVehicleView_667*)v)->Func_70d210(8);
+        ((CVehicle*)v)->Func_70d210(8);
     else if (*(CPed**)(v + 0x468) == ped)
-        ((CVehicleView_667*)v)->Func_70d210(11);
+        ((CVehicle*)v)->Func_70d210(11);
     else if (*(CPed**)(v + 0x46c) == ped)
-        ((CVehicleView_667*)v)->Func_70d210(9);
+        ((CVehicle*)v)->Func_70d210(9);
     int anim = 0xa2;
     v = (char*)ped->field_58c;
     if (*(CPed**)(v + 0x464) == ped || *(CPed**)(v + 0x46c) == ped)
@@ -201,7 +196,7 @@ void CTaskSimpleCarDrive::Func_667220(CPed* ped, bool a, float distSq) {
         if (*(int*)(veh + 0x594) == 0) {
             int door = Func_675820(veh, ped);
             if (((CDoorsView_667*)((char*)field_8 + 0x5a0))->Func_6f5550(door) || Func_675530(field_8, door)
-                || !((CVehicleView_667*)field_8)->Func_70ff60(ped))
+                || !((CVehicle*)field_8)->Func_70ff60(ped))
                 ok = false;
             veh = (char*)field_8;
             char* seats = *(char**)(gModelInfos_667[*(short*)(veh + 0x22)] + 0x5c);
