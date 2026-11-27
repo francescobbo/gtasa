@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Unk_70a21d.h"
 #include "Matrix.h"
 #include "Vector.h"
 #include <windows.h>
@@ -1671,8 +1672,7 @@ set:
 }
 
 struct CIm3DVertex_752 { CVector pos; CVector normal; unsigned color; float u, v; }; // 0x24
-struct CIm2DVertex_752 { float x, y, z, rhw; unsigned color; float u, v; };     // 0x1c
-extern CIm2DVertex_752 gMirrorScreenQuad_ce9390[4]; // 0xce9390
+extern CIm2DVertex gMirrorScreenQuad_ce9390[4]; // 0xce9390
 extern short gQuadIndices_94d424[6];               // 0x94d424
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10
 // four white Im3D vertices with u, v (0, 0) (1, 0) (1, 1) (0, 1), as two triangles
@@ -1716,7 +1716,7 @@ void DrawMirror() {
     RS_752(10, 2);
     RS_752(0xb, 1);
     if (!(gMirrorFlags & 2) && !gMirrorMatrix_ce9506) {
-        CIm2DVertex_752* v = gMirrorScreenQuad_ce9390;
+        CIm2DVertex* v = gMirrorScreenQuad_ce9390;
         float z = *(float*)(gRwEngine_753 + 0x18);
         float rhw = 1.0f / *(float*)(gRwCamera + 0x80);
         v[0].x = 0.0f; v[0].y = 0.0f; v[0].u = 1.0f; v[0].v = 0.0f;

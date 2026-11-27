@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Unk_70a21d.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -1784,7 +1785,6 @@ typedef void (*RS_744)(int, int);
 void* RwFrameOrthoNormalize(void* frame);  // 0x825980
 int Im2DRenderPrimitive(int type, void* verts, int n); // 0x761d00 (unit_760c90)
 int Im2DRenderIndexed(int prim, void* verts, int nv, void* idx, int ni); // 0x761d10 (unit_760c90)
-struct CIm2DVertex_744 { float x, y, z, rhw; unsigned color; float u, v; };
 // the camera frame to centre, pulled back along its at vector by half the far plane; the camera
 // 0x744c70
 void* CShadowCamera_745::SetCenter(CVector* c) {
@@ -1809,7 +1809,7 @@ void CShadowCamera_745::DrawOutline() {
     float h = (float)*(int*)(r + 0x10);
     float rhw = 1.0f / *(float*)(camera + 0x80);
     float z = *(float*)(gRwEngineInstance + 0x18);
-    CIm2DVertex_744 v[4];
+    CIm2DVertex v[4];
     v[0].x = 0.0f; v[0].y = 0.0f; v[0].z = z; v[0].rhw = rhw; v[0].color = 0xffffffff;
     v[1].x = 0.0f; v[1].y = h; v[1].z = z; v[1].rhw = rhw; v[1].color = 0xffffffff;
     v[2].x = w; v[2].y = 0.0f; v[2].z = z; v[2].rhw = rhw; v[2].color = 0xffffffff;
@@ -1833,7 +1833,7 @@ void* CShadowCamera_745::DrawBorder(unsigned char* rgba) {
     float z = *(float*)(gRwEngineInstance + 0x18);
     float rhw = 1.0f / *(float*)(camera + 0x80);
     unsigned col = (unsigned)rgba[3] << 24 | (unsigned)rgba[0] << 16 | (unsigned)rgba[1] << 8 | rgba[2];
-    CIm2DVertex_744 v[4];
+    CIm2DVertex v[4];
     v[0].x = 0.0f; v[0].y = 0.0f; v[0].z = z; v[0].rhw = rhw; v[0].color = col;
     v[1].x = e; v[1].y = 0.0f; v[1].z = z; v[1].rhw = rhw; v[1].color = col;
     v[2].x = e; v[2].y = e; v[2].z = z; v[2].rhw = rhw; v[2].color = col;
@@ -2120,7 +2120,7 @@ void CShadowOwner_745::Detach(char** owner) {
 // a textured white quad (uv from o to 1 + o)
 // 0x7450d0
 int Func_7450d0(float x0, float y0, float x1, float y1, float z, float rhw, float o) {
-    CIm2DVertex_744 v[4];
+    CIm2DVertex v[4];
     v[0].x = x0; v[0].y = y0; v[0].z = z; v[0].rhw = rhw; v[0].color = 0xffffffff; v[0].u = o; v[0].v = o;
     v[1].x = x0; v[1].y = y1; v[1].z = z; v[1].rhw = rhw; v[1].color = 0xffffffff; v[1].u = o; v[1].v = (float)(1.0 + o);
     v[2].x = x1; v[2].y = y0; v[2].z = z; v[2].rhw = rhw; v[2].color = 0xffffffff; v[2].u = v[1].v; v[2].v = o;
