@@ -782,10 +782,7 @@ struct CEntity_46a7 {
     CVec_46a* GetBoundCentre(CVec_46a* out); // 0x543cd0
     CVec_46a* GetPosition();                 // 0x404b30
 };
-struct CCamera_46a7 {
-    bool IsSphereVisible(CVec_46a* c, float r); // 0x421f00
-};
-extern CCamera_46a7 gCamera_46a7; // 0xbfc448
+extern CCamera gCamera_46a7; // 0xbfc448
 struct CPathFind_46a7 {
     CVec_46a* NodeCoorsForCar(CVec_46a* out, int a, int b, float* heading, bool* found);     // 0x4542d0
     int* FindNodeClosest(int* out, CVec_46a pos, int type, float maxDist, int, int, int nth, int, int, int); // 0x4533f0
@@ -840,7 +837,7 @@ void CStuckCarCheck_46a::Process() {
             continue;
         float r = *(float*)(*(char**)(gModelInfos[*(short*)(v + 0x22)] + 0x14) + 0x24);
         CVec_46a c;
-        if (gCamera_46a7.IsSphereVisible(((CEntity_46a7*)v)->GetBoundCentre(&c), r))
+        if (gCamera_46a7.IsSphereVisible((CVector *)(((CEntity_46a7*)v)->GetBoundCentre(&c)), r))
             continue;
         signed char tries = e[0x21];
         CVec_46a pos;
