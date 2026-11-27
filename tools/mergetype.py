@@ -201,6 +201,10 @@ def main():
                 blocks.append(f"{name} ({addr:#x}) is virtual in {target}: the call would become a virtual call")
             elif tname != name:
                 renames.append((name, tname))
+        elif name in {v[0] for v in tm.values()}:
+            other = next(a for a, v in tm.items() if v[0] == name)
+            blocks.append(f"{name} ({addr:#x}): {target} already has a {name} at {other:#x}: two functions, one name "
+                          "(the exe build resolves by name); rename one first")
         else:
             miss = visible(text.split("//")[0], shared) - {name}
             ptr = {t for t in miss if re.search(r"\b%s\s*[*&]" % t, text.split("//")[0]) and t in all_types}
@@ -249,7 +253,8 @@ def main():
         inserts.append((pad[0], decl, off, sz))
     placeholder = re.compile(r"^(Func|Vfunc|field)_?[0-9a-f]*$")
     for o, n in list(renames):
-        if placeholder.match(n) and not placeholder.match(o) and n in {v[0] for v in tm.values()}:
+        if placeholder.match(n) and not placeholder.match(o) and n in {v[0] for v in tm.values()} \
+                and o not in {v[0] for v in tm.values()}:  # the real name must not be taken by another method
             renames.remove((o, n))
             trenames.append((n, o))
     print(f"{local} ({os.path.relpath(lf, ROOT)}, {lsize:#x}) -> {target} ({os.path.relpath(tf, ROOT)}, {tsize:#x})")
