@@ -2266,6 +2266,25 @@ bool CVehicleModel_712::Func_7124a0() {
     return false;
 }
 
+// 0x7125c0
+char CVehicle::IsSphereTouchingVehicle(float x, float y, float z, float radius) {
+    const CVector delta = {
+        x - (m_matrix ? m_matrix->pos.x : m_placement.x),
+        y - (m_matrix ? m_matrix->pos.y : m_placement.y),
+        z - (m_matrix ? m_matrix->pos.z : m_placement.z)
+    };
+    const float* bounds = (const float*)GetColModel();
+    const CMatrix& matrix = *m_matrix;
+    const float localX = delta.y * matrix.right.y + delta.x * matrix.right.x + delta.z * matrix.right.z;
+    if ((float)(bounds[0] - radius) > localX || !((float)(bounds[3] + radius) >= localX))
+        return 0;
+    const float localY = delta.y * matrix.up.y + delta.x * matrix.up.x + delta.z * matrix.up.z;
+    if ((float)(bounds[1] - radius) > localY || !((float)(bounds[4] + radius) >= localY))
+        return 0;
+    const float localZ = delta.y * matrix.at.y + delta.x * matrix.at.x + delta.z * matrix.at.z;
+    return !((float)(bounds[2] - radius) > localZ) && (float)(bounds[5] + radius) >= localZ;
+}
+
 // 0x715cf0
 void CVehicle::UpdateComponentTilt(void* frame, float heightA, float heightB, CVector anchor, bool flip) {
     if (!frame)

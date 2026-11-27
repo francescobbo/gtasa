@@ -4787,3 +4787,14 @@ flagsDone:
 extern float g_94a438; // 0x94a438
 // 0x89c580 target: ??__Eg_ca8084@@YAXXZ
 float g_ca8084 = g_94a438 * 10.0; // 0xca8084
+
+extern CVector g_94a458; // 0x94a458
+extern CVector g_94a464; // 0x94a464
+extern CVector g_ca8298; // 0xca8298
+
+// 0x89c5a0
+void InitVehicleVector_89c5a0() {
+    g_ca8298.x = g_94a464.x - g_94a458.x;
+    g_ca8298.y = g_94a464.y - g_94a458.y;
+    g_ca8298.z = g_94a464.z - g_94a458.z;
+}

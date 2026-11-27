@@ -114,7 +114,7 @@ public:
     void Func_593ec0();         // 0x593ec0: user input
     void Func_592ff0(char* a, char* b);  // 0x592ff0
     void Func_58b040(char* a, char* b);  // 0x58b040
-    void MapPageInput_58b040(char* a, char* b); // rest of 0x58b040 (map page); not written yet
+    void MapPageInput_58b040(); // map page branch of 0x58b040
     void Func_591c50();                  // 0x591c50
     bool Func_592560();                  // 0x592560: redefining a control (waits for a key)
     void Func_591980(int kind);          // 0x591980
@@ -1107,6 +1107,204 @@ void CClass_c33938::Func_5882f0() {
 }
 
 
+void Func_5a2c80(); // 0x5a2c80
+const CVector* FindMapPlayerPosition(int player); // 0x560fe0
+void Func_5a06c0(float* radar, float* world); // 0x5a06c0
+float Func_5a0420(float* radar); // 0x5a0420
+void Func_5a0620(float* screen, float* radar); // 0x5a0620
+void DrawRadarMapTile(int x, int y, CRect rect); // 0x5a3950
+void DrawRadarTerritories_5a3a80(int map); // 0x5a3a80
+void Func_5a59f0(); // 0x5a59f0
+bool Func_585a70(float x, float y); // 0x585a70
+void DrawRadarLegendEntry(int x, int y, int sprite); // 0x59f980
+void Func_59f6f0(int sprite); // 0x59f6f0
+void Func_736e40(unsigned char enable); // 0x736e40
+extern CUnk_56061a gPauseMapZone; // 0xc0fed8
+extern unsigned short gMapKey_c005fc; // 0xc005fc
+extern unsigned short gMapKey_c0063c; // 0xc0063c
+extern unsigned gMapRevealCount; // 0xc2eff4
+extern char gMapRevealed[10][10]; // 0xc30938
+extern char gMapTilesVisible; // 0xc3545c
+extern unsigned gMapTilesStart; // 0xc35460
+extern char g_abbe21; // 0xabbe21
+extern char g_abbe24; // 0xabbe24
+extern short gRadarLegendSprites_5a3[175]; // 0xc36498
+extern unsigned short gRadarLegendCount_5a3; // 0xc36838
+
+// 0x588dc0
+void CClass_c33938::Func_588dc0() {
+    GetPad_593ec0(MB(0xe6));
+    if (gMapKey_c005fc || (GetPad_593ec0(MB(0xe6)), gMapKey_c0063c)) {
+        MB(0x78) = 0;
+        MB(0xb4) = 0;
+    }
+    MB(0x59) = 1;
+    Func_5a2c80();
+    const bool fullMap = MB(0x78) != 0;
+    if (!fullMap) {
+        if ((signed char)MB(0x30) >= 0) {
+            Func_59d750(MB(0x30));
+            MB(0x30) = 0x9d;
+        }
+        MF(0x68) = 320.0f;
+        MF(0x6c) = 206.0f;
+        MF(0x64) = 140.0f;
+        const CVector* position = FindMapPlayerPosition(0);
+        float world[2] = {position->x, position->y};
+        float radar[2], screen[2];
+        Func_5a06c0(radar, world);
+        Func_5a0420(radar);
+        Func_5a0620(screen, radar);
+        if (screen[0] > 460.0f)
+            MF(0x64) -= screen[0] - 460.0f;
+        else if (screen[1] > 346.0f)
+            MF(0x64) -= screen[1] - 346.0f;
+        else if (screen[0] < 180.0f)
+            MF(0x64) -= 180.0f - screen[0];
+        else if (screen[1] < 66.0f)
+            MF(0x64) -= 66.0f - screen[1];
+        if (MF(0x64) < 70.0f)
+            MF(0x64) = 70.0f;
+    }
+
+    const int left = (int)Func_587040(60.0f), right = (int)Func_587040(580.0f);
+    const int top = (int)Func_587080(40.0f), bottom = (int)Func_587080(368.0f);
+    const float zoom = MF(0x64);
+    const float originX = Func_587040(MF(0x68) - zoom);
+    const float originY = Func_587080(MF(0x6c) - zoom);
+    const CRGBA_72f340 black(0, 0, 0, 255), grey(100, 100, 100, 255), water(111, 137, 170, 255);
+    const float width = (float)gScreenW_ca3db0_587, height = (float)gScreenH;
+    const CRect fullScreen = {0.0f, height, width, 0.0f};
+    if (!fullMap || (MB(0x5a) && !MB(0x5b))) {
+        gMapTilesStart = gTime2_c0fd78;
+        gMapTilesVisible = 0;
+    } else if (gTime2_c0fd78 - gMapTilesStart > 400) {
+        gMapTilesVisible = 1;
+    }
+
+    if (!fullMap) {
+        const float radii[] = {145.0f, 141.0f, 140.0f, zoom};
+        const CRGBA_72f340 colors[] = {grey, black, water, CRGBA_72f340(255, 255, 255, 255)};
+        for (int i = 0; i < 4; ++i) {
+            const float radius = radii[i];
+            const CRect rect = {Func_587040(MF(0x68) - radius), Func_587080(MF(0x6c) + radius),
+                                Func_587040(MF(0x68) + radius), Func_587080(MF(0x6c) - radius)};
+            if (i == 3)
+                SPR(0x144)->Func_757ee0(rect, colors[i]);
+            else
+                DrawRect(rect, colors[i]);
+        }
+    } else {
+        if (MB(0x5b))
+            MB(0x5a) = 0;
+        if (!gMapTilesVisible) {
+            DrawRect(fullScreen, black);
+            Func_587c90("FEM_PWT", -99);
+            MB(0x5b) = 1;
+        } else {
+            DrawRect(fullScreen, water);
+            const float tileW = Func_587040((float)(zoom / 6.0));
+            const float tileH = Func_587080((float)(zoom / 6.0));
+            for (int x = 0; x < 12; ++x) {
+                for (int y = 0; y < 12; ++y) {
+                    const CRect tile = {originX + tileW * x, originY + tileH * (y + 1),
+                                        originX + tileW * (x + 1), originY + tileH * y};
+                    if (tile.left > left - tileW && tile.top > top - tileH &&
+                        tile.right < right + tileW && tile.bottom < bottom + tileH)
+                        DrawRadarMapTile(x, y, tile);
+                }
+            }
+        }
+    }
+
+    if (!fullMap || gMapTilesVisible) {
+        DrawRadarTerritories_5a3a80(1);
+        if (gMapRevealCount < 80) {
+            const float cellW = Func_587040((float)(zoom / 5.0));
+            const float cellH = Func_587080((float)(zoom / 5.0));
+            const CRGBA_72f340 hidden(111, 137, 170, 200);
+            for (int x = 0; x < 10; ++x) {
+                for (int y = 0; y < 10; ++y) {
+                    if (!gMapRevealed[x][y]) {
+                        const CRect cell = {originX + cellW * x, originY + cellH * (y + 1),
+                                            originX + cellW * (x + 1), originY + cellH * y};
+                        DrawRect(cell, hidden);
+                    }
+                }
+            }
+        }
+        if (!g_abbe21 && !g_abbe24)
+            Func_5a59f0();
+    }
+
+    if (fullMap) {
+        const char* zone = gPauseMapZone.GetPauseMapZoneName(MF(0x70), MF(0x74));
+        const unsigned char frameX = (unsigned char)(int)floorf(Func_587040(4.0f) + 0.5f);
+        const unsigned char frameY = (unsigned char)(int)floorf(Func_587080(4.0f) + 0.5f);
+        const CRect border[] = {{0.0f, (float)top, width, 0.0f}, {0.0f, height, width, (float)bottom},
+                                {0.0f, height, (float)left, 0.0f}, {(float)right, height, width, 0.0f}};
+        for (int i = 0; i < 4; ++i)
+            DrawRect(border[i], grey);
+        const CRect mask[] = {{0.0f, (float)(top - frameY), width, 0.0f},
+                              {0.0f, height, width, (float)(bottom + frameY)},
+                              {0.0f, height, (float)(left - frameX), 0.0f},
+                              {(float)(right + frameX), height, width, 0.0f}};
+        for (int i = 0; i < 4; ++i)
+            DrawRect(mask[i], black);
+
+        if (gMapTilesVisible) {
+            if (gMapRevealCount >= 80 || (Func_585a70(MF(0x70), MF(0x74)) &&
+                                         (GetPad_593ec0(MB(0xe6)), !gMouseCur[0]))) {
+                Font_736d30(3);
+                Font_736d70(640.0f);
+                Font_736db0(black);
+                FontSetScale(Func_587040(0.8f), Func_587080(0.8f));
+                FontSetColor(CRGBA_72f340(225, 225, 225, 255));
+                Font_736e60(2);
+                Font_736ef0(2);
+                PrintString(right - Func_587040(30.0f), bottom - Func_587080(30.0f), zone);
+            }
+            if (MB(0x4a)) {
+                const int midpoint = ((int)gRadarLegendCount_5a3 - 1) / 2;
+                const float entryHeight = Func_587080(19.0f);
+                int legendBottom = (int)Func_587080(100.0f);
+                for (int i = 0; i < midpoint + 3; ++i)
+                    legendBottom = (int)(legendBottom + entryHeight);
+                const CRect legend = {Func_587040(95.0f), (float)legendBottom,
+                                      Func_587040(555.0f), Func_587080(100.0f)};
+                DrawWindow_587b40(&legend, "FE_MLG", 0, CRGBA_72f340(0, 0, 0, 190), 3, true);
+                Font_736d70(width - 40.0f);
+                Font_736d90(84.0f);
+                Func_736e40(1);
+                Font_736db0(black);
+                Font_736ef0(1);
+                Font_736d30(2);
+                FontSetScale(Func_587040(0.3f), Func_587080(0.55f));
+                FontSetColor(CRGBA_72f340(172, 203, 241, 255));
+                int x = (int)Func_587040(160.0f);
+                int y = (int)Func_587080(127.0f);
+                for (int i = 0; i < gRadarLegendCount_5a3; ++i) {
+                    DrawRadarLegendEntry(x, y, gRadarLegendSprites_5a3[i]);
+                    if (i == midpoint) {
+                        x = (int)Func_587040(350.0f);
+                        y = (int)Func_587080(127.0f);
+                    } else {
+                        y = (int)(y + entryHeight);
+                    }
+                }
+            }
+            if ((signed char)MB(0x30) >= 0)
+                Func_59f6f0(MB(0x30));
+        }
+    }
+    MB(0x59) = 0;
+    Font_736d70(width - 10.0f);
+    Font_736d90(10.0f);
+    if (fullMap)
+        Func_5920a0((signed char)MB(0x30) >= 0 ? "FEH_MPB" : "FEH_MPH");
+    MB(0x78) = 1;
+}
+
 // 0x5883c0
 void CClass_c33938::Func_5883c0() {
     for (int station = 1; station <= 12; ++station) {
@@ -1465,7 +1663,7 @@ void CClass_c33938::Func_58b040(char* up, char* down) {
     }
     if (page != 5 || MB(0x5b))
         return;
-    MapPageInput_58b040(up, down);
+    MapPageInput_58b040();
 }
 
 bool Func_5ecdb0(int slot);        // 0x5ecdb0: load slot
@@ -2375,6 +2573,8 @@ void CClass_c33938::Func_590720() {
     int prevLang;
     int v10;
     unsigned char m1, m2, m3;
+    // The skipped 0x89af80 frontend initializer normally sets these via 0x587770.
+    field_45 = field_46 = field_47 = field_48 = field_49 = 1;
     SetUserFilesWorkDir();
     FILE* f = FileOpen("gta_sa.set", "rb");
     if (f) {
@@ -2487,6 +2687,178 @@ extern unsigned gTime2_c0fd78; // 0xc0fd78
 extern int gScreenW_ca3db0;    // 0xca3db0
 #define PG(i) gMenuPages_940a32[(signed char)MB(0x159) * 0xe2 + (i) * 0x12]
 #define PW(p, o) (*(short*)((p)->data + (o)))
+extern char gMapDrawing; // 0xc33991
+extern unsigned gMapLastInput; // 0xc35474
+bool Func_586a90(); // 0x586a90
+int Func_5a09f0(unsigned char type, CVector pos, int color, unsigned char display); // 0x5a09f0
+void Func_5a0f50(int handle, char sprite); // 0x5a0f50
+extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
+
+static void ProjectMapCursor(float x, float y, float (&screen)[2]) {
+    float world[2] = {x, y};
+    float radar[2];
+    Func_5a06c0(radar, world);
+    Func_5a0420(radar);
+    Func_5a0620(screen, radar);
+}
+
+void CClass_c33938::MapPageInput_58b040() {
+    CPad_593ec0* pad = GetPad_593ec0(MB(0xe6));
+    if ((signed char)MB(0x30) >= 0 || (gKeyCur_c00530w[0x58 / 2] && gKeyOld_c002c0w[0x58 / 2]))
+        gta_missing_at(0x58c505, "map blip filter menu");
+
+    gMapDrawing = 1;
+    if (((PW(pad, 0x22) && !PW(pad, 0x52)) || (Func_586a90() && !gMouseCur[0]) ||
+         KEYJUST(0xc0) || KEYJUST(0x100)) && !g_abbe21 && !g_abbe24) {
+        if (!MD(0x2c)) {
+            gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
+            const CVector position = {MF(0x70), MF(0x74), 0.0f};
+            MD(0x2c) = Func_5a09f0(4, position, 0, 2);
+            Func_5a0f50(MD(0x2c), 0x29);
+        } else {
+            gAudio_93c998_593.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
+            Func_5a5520(MD(0x2c));
+            MD(0x2c) = 0;
+        }
+    }
+
+    const unsigned now = gTime2_c0fd78;
+    const bool tick = now - gMapLastInput > 20;
+    const bool zoomIn = (PW(pad, 0xa) && !PW(pad, 0xe)) || gMouseCur[3] || gKeyCur_c00530w[0x222 / 2];
+    const bool zoomOut = (PW(pad, 0xe) && !PW(pad, 0xa)) || gMouseCur[4] || gKeyCur_c00530w[0x224 / 2];
+    float& zoom = MF(0x64);
+    float& centreX = MF(0x68);
+    float& centreY = MF(0x6c);
+    float& cursorX = MF(0x70);
+    float& cursorY = MF(0x74);
+    bool constrainCursor = false;
+    if (tick && zoomIn) {
+        if (zoom >= 1100.0f) {
+            zoom = 1100.0f;
+        } else {
+            const float oldZoom = zoom;
+            zoom += gMouseCur[3] ? 28.0f : 7.0f;
+            centreX = 320.0f - (320.0f - centreX) * (zoom / oldZoom);
+            centreY = 224.0f - (224.0f - centreY) * (zoom / oldZoom);
+        }
+        constrainCursor = true;
+    }
+    float screen[2];
+    if (constrainCursor) {
+        ProjectMapCursor(cursorX, cursorY, screen);
+        while (screen[0] > 576.0f) { cursorX -= 1.0f; ProjectMapCursor(cursorX, cursorY, screen); }
+        while (screen[0] < 64.0f) { cursorX += 1.0f; ProjectMapCursor(cursorX, cursorY, screen); }
+        while (screen[1] < 44.0f) { cursorY -= 1.0f; ProjectMapCursor(cursorX, cursorY, screen); }
+        while (screen[1] > 364.0f) { cursorY += 1.0f; ProjectMapCursor(cursorX, cursorY, screen); }
+    }
+    if (tick && zoomOut) {
+        if (zoom <= 300.0f) {
+            zoom = 300.0f;
+        } else {
+            const float oldZoom = zoom;
+            zoom -= gMouseCur[4] ? 28.0f : 7.0f;
+            centreX = 320.0f - (320.0f - centreX) * (zoom / oldZoom);
+            centreY = 224.0f - (224.0f - centreY) * (zoom / oldZoom);
+        }
+    }
+
+    ProjectMapCursor(cursorX, cursorY, screen);
+    int horizontal = gKeyCur_c00530w[0x22c / 2] ? 128 : gKeyCur_c00530w[0x22a / 2] ? -128 : 0;
+    int vertical = gKeyCur_c00530w[0x228 / 2] ? 128 : gKeyCur_c00530w[0x226 / 2] ? -128 : 0;
+    if (PW(pad, 0)) horizontal = PW(pad, 0);
+    if (PW(pad, 2)) vertical = PW(pad, 2);
+    if (PW(pad, 0x10)) vertical = (int)(PW(pad, 0x10) * -0.5f);
+    if (PW(pad, 0x12)) vertical = (int)(PW(pad, 0x12) * 0.5f);
+    if (PW(pad, 0x14)) horizontal = (int)(PW(pad, 0x14) * -0.5f);
+    if (PW(pad, 0x16)) horizontal = (int)(PW(pad, 0x16) * 0.5f);
+
+    int speed = MB(0xb4) ? 50 : 2;
+    bool canPan = !MB(0xb4);
+    const int mouseX = MD(0xb8), mouseY = MD(0xbc);
+    if (MB(0xb4) && mouseX > Func_587040(60.0f) && mouseX < Func_587040(580.0f) &&
+        mouseY > Func_587080(40.0f) && mouseY < Func_587080(368.0f)) {
+        if (gMouseCur[0]) {
+            canPan = true;
+            if (mouseX != gScreenW_ca3db0_587 / 2)
+                horizontal = (int)(mouseX - Func_587040(320.0f));
+            if (mouseY != gScreenH / 2)
+                vertical = (int)(mouseY - Func_587080(224.0f));
+        } else {
+            while (mouseX < Func_587040(screen[0]) && screen[0] > 64.0f) {
+                cursorX -= 14.0f;
+                ProjectMapCursor(cursorX, cursorY, screen);
+            }
+            while (mouseX > Func_587040(screen[0]) && screen[0] < 576.0f) {
+                cursorX += 14.0f;
+                ProjectMapCursor(cursorX, cursorY, screen);
+            }
+            while (mouseY < Func_587080(screen[1]) && screen[1] > 44.0f) {
+                cursorY += 14.0f;
+                ProjectMapCursor(cursorX, cursorY, screen);
+            }
+            while (mouseY > Func_587080(screen[1]) && screen[1] < 364.0f) {
+                cursorY -= 14.0f;
+                ProjectMapCursor(cursorX, cursorY, screen);
+            }
+            horizontal = vertical = 0;
+        }
+    }
+
+    if (horizontal > 0) {
+        if (canPan && centreX + zoom >= 580.0f && screen[0] >= 320.0f) {
+            if (tick) centreX -= horizontal * (7.0f / 128.0f);
+            ProjectMapCursor(cursorX, cursorY, screen);
+            while (centreX + zoom > 580.0f && screen[0] < 320.0f) {
+                cursorX += 1.0f;
+                ProjectMapCursor(cursorX, cursorY, screen);
+            }
+        } else if (tick && screen[0] < 576.0f) cursorX += horizontal * (speed * 7.0f / 128.0f);
+    } else if (horizontal < 0) {
+        if (canPan && centreX - zoom < 60.0f && screen[0] <= 320.0f) {
+            if (tick) centreX -= horizontal * (7.0f / 128.0f);
+            ProjectMapCursor(cursorX, cursorY, screen);
+            while (centreX - zoom < 60.0f && screen[0] > 320.0f) {
+                cursorX -= 1.0f;
+                ProjectMapCursor(cursorX, cursorY, screen);
+            }
+        } else if (tick && screen[0] > 64.0f) cursorX += horizontal * (speed * 7.0f / 128.0f);
+    }
+    if (vertical > 0) {
+        if (canPan && centreY + zoom >= 368.0f && screen[1] >= 224.0f) {
+            if (tick) centreY -= vertical * (7.0f / 128.0f);
+            ProjectMapCursor(cursorX, cursorY, screen);
+            while (centreY + zoom > 368.0f && screen[1] < 224.0f) {
+                cursorY -= 1.0f;
+                ProjectMapCursor(cursorX, cursorY, screen);
+            }
+        } else if (tick && screen[1] < 364.0f) cursorY -= vertical * (speed * 7.0f / 128.0f);
+    } else if (vertical < 0) {
+        if (canPan && centreY - zoom < 40.0f && screen[1] <= 224.0f) {
+            if (tick) centreY -= vertical * (7.0f / 128.0f);
+            ProjectMapCursor(cursorX, cursorY, screen);
+            while (centreY - zoom < 40.0f && screen[1] > 224.0f) {
+                cursorY += 1.0f;
+                ProjectMapCursor(cursorX, cursorY, screen);
+            }
+        } else if (tick && screen[1] > 44.0f) cursorY -= vertical * (speed * 7.0f / 128.0f);
+    }
+
+    if (centreX - zoom > 60.0f) centreX = 60.0f + zoom;
+    if (centreX + zoom < 580.0f) centreX = 580.0f - zoom;
+    if (centreY - zoom > 40.0f) centreY = 40.0f + zoom;
+    if (centreY + zoom < 368.0f) centreY = 368.0f - zoom;
+    if (cursorX > 3000.0f) cursorX = 3000.0f;
+    if (cursorX < -3000.0f) cursorX = -3000.0f;
+    if (cursorY > 3000.0f) cursorY = 3000.0f;
+    if (cursorY < -3000.0f) cursorY = -3000.0f;
+
+    if (KEYJUST(0xb0) || KEYJUST(0xf0))
+        MB(0x4a) = !MB(0x4a);
+    if (tick)
+        gMapLastInput = now;
+    gMapDrawing = 0;
+}
+
 static bool IsSliderAction_593ec0(unsigned char a) {
     return a == 0x15 || a == 0x1b || a == 0x1c || a == 0x1d || a == 0x3d || a == 0x3e;
 }
@@ -5682,6 +6054,20 @@ extern char gMenuUsed_c36478[2];        // 0xc36478
 void Func_59ea50_59f(unsigned char menu, char a, char b, char c, char d, char e, char f, char g, char h, char i,
                      char j, char k, char l); // 0x59ea50 (rows enabled)
 void Func_59f170_59f(unsigned char menu); // 0x59f170
+extern char gActiveScriptMenu; // 0xc3647a
+
+// 0x59d750
+void Func_59d750(unsigned char menu) {
+    if (!gMenuUsed_c36478[menu])
+        return;
+    operator delete(gMenus_c36470[menu]);
+    --g_c3647b;
+    gMenuUsed_c36478[menu] = 0;
+    gActiveScriptMenu = 0;
+    if (!gMenuUsed_c36478[0] && gMenuUsed_c36478[1])
+        gActiveScriptMenu = 1;
+}
+
 // 0x59d7c0
 char Func_59d7c0_8d8(int id) {
     unsigned char menu = (unsigned char)id;

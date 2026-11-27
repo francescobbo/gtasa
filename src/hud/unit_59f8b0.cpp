@@ -1,3 +1,4 @@
+#include "Text.h"
 #include "Vector.h"
 #include "PickupPos.h"
 #include "HudColours.h"
@@ -215,6 +216,25 @@ unsigned GetRadarTraceColour_5a19e0(int colour, char bright, char friendly) {
 extern int gRadarTxds_c365f8[12 * 12];   // 0xc365f8: txd slot per radar section (y * 12 + x)
 void RemoveModel(int id);            // 0x408cd0
 void RequestModel(int id, int flags); // 0x408b00
+
+// 0x5a1e20
+void Func_5a1e20(int x, int y) {
+    if ((unsigned)x >= 12 || (unsigned)y >= 12)
+        return;
+    const int id = gRadarTxds_c365f8[x + y * 12];
+    if (id != -1)
+        RequestModel(id + 20000, 10);
+}
+
+// 0x5a1e70
+void Func_5a1e70(int x, int y) {
+    if ((unsigned)x >= 12 || (unsigned)y >= 12)
+        return;
+    const int id = gRadarTxds_c365f8[x + y * 12];
+    if (id != -1)
+        RemoveModel(id + 20000);
+}
+
 // radar textures: the 3x3 sections around (x, y) requested, the others removed
 // 0x5a1f10
 void StreamRadarSections_5a1f10(int x, int y) {
@@ -722,6 +742,28 @@ void DrawRadarMask_5a29a0() {
 struct RadarTxdSlot { void* dictionary; char field_4[8]; };
 extern ObjectPool<RadarTxdSlot>* gTxdPool; // 0xd14018
 
+void SetSpriteVertices(const CRect& rect, const CRGBA_72f340& bl, const CRGBA_72f340& br,
+                       const CRGBA_72f340& tl, const CRGBA_72f340& tr); // 0x756b70
+
+// 0x5a3950
+void DrawRadarMapTile(int x, int y, CRect rect) {
+    if (x < 0 || x >= 12 || y < 0 || y >= 12)
+        return;
+    const int slot = gRadarTxdSlots_c365f8[x + 12 * y];
+    if (slot == -1)
+        return;
+    RadarTxdSlot* txd = gTxdPool->GetAt(slot);
+    if (!txd || !txd->dictionary)
+        return;
+    void** texture = (void**)GetFirstTexture(txd->dictionary);
+    if (!texture)
+        return;
+    RadarRenderState(1, (unsigned)*texture);
+    const CRGBA_72f340 white(255, 255, 255, 255);
+    SetSpriteVertices(rect, white, white, white, white);
+    Im2DRenderPrimitive(5, gSpriteVerts, 4);
+}
+
 // 0x5a3570
 void DrawRadarTile_5a3570(int x, int y) {
     RadarPoint world[4];
@@ -1016,6 +1058,86 @@ void DrawRadarHeightMarker_5a1240(float x, float y, int size, unsigned char r, u
     }
 }
 extern CStatic_468200 g_c36840[6]; // 0xc36840: legend colours of the blip markers (by -legend id)
+
+extern CText gRadarText; // 0x949960
+void PrintString(float x, float y, const char* text); // 0x738180
+extern unsigned char gRadarLegendPhase; // 0xc384b8
+extern unsigned gRadarLegendPhaseTime; // 0xc384bc
+
+// 0x59f980
+void DrawRadarLegendEntry(int x, int y, int sprite) {
+    static const char* const keys[] = {
+        "LG_56", "LG_55", "LG_54", "LG_50", "LG_49", 0, 0,
+        0, "LG_01", 0, "LG_02", "LG_03", "LG_04", "LG_05",
+        "LG_06", "LG_07", "LG_66", "LG_09", "LG_10", "LG_11", "LG_12",
+        "LG_13", "LG_67", "LG_15", "LG_16", "LG_17", "LG_18", "LG_19",
+        "LG_20", "LG_21", "LG_22", "LG_23", "LG_24", "LG_25", "LG_26",
+        "LG_27", "LG_28", "LG_29", "LG_30", "LG_31", "LG_32", "LG_33",
+        "LG_63", "LG_35", "LG_36", "LG_37", "LG_64", "LG_39", "LG_40",
+        "LG_41", "LG_42", "LG_43", "LG_44", "LG_45", "LG_46", "LG_47",
+        "LG_48", "LG_51", "LG_52", "LG_53", "LG_57", 0, "LG_65",
+        "LG_58", "LG_59", "LG_60", "LG_61", "LG_62", "LG_34",
+    };
+    if (sprite < -5 || sprite >= 64 || !keys[sprite + 5])
+        return;
+
+    const double sx = gScreenW / 640.0;
+    const double sy = gScreenH / 448.0;
+    PrintString((float)(x + sx * 20.0), (float)(y + sy * 3.0), gRadarText.Get(keys[sprite + 5]));
+    if (sprite >= 0) {
+        const float size = (float)(sx * 16.0);
+        const CRect icon = {(float)x, y + size, x + size, (float)y};
+        ((CRadarSpriteDraw*)&g_c383b8[sprite])->DrawRect(icon, CRGBA_72f340(255, 255, 255, 255));
+        return;
+    }
+
+    const unsigned now = (unsigned)gTime2;
+    if (now - gRadarLegendPhaseTime > 600) {
+        gRadarLegendPhaseTime = now;
+        gRadarLegendPhase = gRadarLegendPhase == 2 ? 0 : gRadarLegendPhase + 1;
+    }
+    const float cx = (float)(int)(x + sx * 8.0);
+    const float cy = (float)(int)(y + sy * 8.0);
+    CRGBA_72f340 color(0, 0, 0, 0);
+    memcpy(&color, g_c36840[-sprite].pad_0, sizeof(color));
+    const CRGBA_72f340 black(0, 0, 0, 255);
+    if (gRadarLegendPhase == 2) {
+        const CRect outer = {(float)(cx - sx * 5.0), (float)(cy + sy * 5.0),
+                             (float)(cx + sx * 5.0), (float)(cy - sy * 5.0)};
+        const CRect inner = {(float)(cx - sx * 4.0), (float)(cy + sy * 4.0),
+                             (float)(cx + sx * 4.0), (float)(cy - sy * 4.0)};
+        Func_757690_5a5(outer, black);
+        Func_757690_5a5(inner, color);
+    } else {
+        const float outerX = (float)(sx * 7.0);
+        const float innerX = (float)(sx * 5.0);
+        const float innerY = (float)(sy * 5.0);
+        if (gRadarLegendPhase == 0) {
+            const float base = (float)(cy + sy * 6.0), tip = (float)(cy - sy * 7.0);
+            DrawQuad_758150(cx + outerX, base, cx - outerX, base, cx, tip, cx, tip, black);
+            DrawQuad_758150(cx + innerX, cy + innerY, cx - innerX, cy + innerY, cx, cy - innerY, cx, cy - innerY, color);
+        } else {
+            const float base = (float)(cy - sy * 6.0), tip = (float)(cy + sy * 7.0);
+            DrawQuad_758150(cx, tip, cx, tip, cx + outerX, base, cx - outerX, base, black);
+            DrawQuad_758150(cx, cy + innerY, cx, cy + innerY, cx + innerX, cy - innerY, cx - innerX, cy - innerY, color);
+        }
+    }
+}
+
+// 0x5a2c80
+void Func_5a2c80() {
+    Func_5a0810();
+    g_c383b4_5a3 = g_c383b0_5a3 = 0.0f;
+    gRadarRange_c36494 = 3000.0f;
+    for (int i = 0; i < 175; ++i)
+        gRadarLegendSprites_5a3[i] = 0;
+    gRadarLegendCount_5a3 = 0;
+    for (int i = 0; i < 6; ++i) {
+        const CRGBA_72f340 blank(0, 0, 0, 0);
+        memcpy(g_c36840[i].pad_0, &blank, sizeof(blank));
+    }
+}
+
 // map page: a legend entry (the sprite id, or for blip markers the negative id: -4 / -3 vehicle or ped
 // (by the friendly bit), -2 object, -1 coordinate, -5 others, with its colour stored)
 // 0x5a2d10

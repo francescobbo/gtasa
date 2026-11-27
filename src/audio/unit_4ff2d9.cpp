@@ -3023,6 +3023,13 @@ extern int g_93bfb8; // 0x93bfb8
 extern int g_93bfb4; // 0x93bfb4
 // 0x89a280 target: ??__Eg_bfafcc@@YAXXZ
 short g_bfafcc = g_93bfb8 - g_93bfb4; // 0xbfafcc
+extern short g_bfafd0; // 0xbfafd0
+
+// 0x89a2a0
+void InitAudioRangeMidpoint_89a2a0() {
+    g_bfafd0 = (short)(int)(g_bfafcc * 0.5 + (short)g_93bfb4);
+}
+
 extern float g_93bfc4; // 0x93bfc4
 extern float g_93bfc0; // 0x93bfc0
 // 0x89a2e0 target: ??__Eg_bfafd4@@YAXXZ
@@ -3051,6 +3058,16 @@ extern float g_93bff0; // 0x93bff0
 extern float g_93bfec; // 0x93bfec
 // 0x89a3b0 target: ??__Eg_bfaff0@@YAXXZ
 float g_bfaff0 = g_93bff0 - g_93bfec; // 0xbfaff0
+extern short g_93bff4; // 0x93bff4
+extern float g_bfaff4; // 0xbfaff4
+extern float g_bfaff8; // 0xbfaff8
+
+// 0x89a3d0
+void InitAudioRangeStep_89a3d0() { g_bfaff4 = g_bfafec / g_93bff4; }
+
+// 0x89a400
+void InitAudioRangeStep_89a400() { g_bfaff8 = g_bfaff0 / g_93bff4; }
+
 extern float g_93bfd0; // 0x93bfd0
 // 0x89a430 target: ??__Eg_bfaffc@@YAXXZ
 float g_bfaffc = g_93bfd0; // 0xbfaffc
@@ -3164,3 +3181,12 @@ CStatic_449ec0 g_bf227c[300]; // 0xbf227c
 // 0x89a1d0 target: ??__EgStatic_89a1d0@@YAXXZ
 // 0x89d5d0 target: ??__FgStatic_89a1d0@@YAXXZ
 CStaticE_89a1d0 gStatic_89a1d0;
+
+extern float g_93c438; // 0x93c438
+extern float g_93c440; // 0x93c440
+
+// 0x89a5e0
+void InitAudioRanges_89a5e0() {
+    g_93c438 = g_93c2e0;
+    g_93c440 = g_93c2e4;
+}

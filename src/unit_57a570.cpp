@@ -2,6 +2,7 @@
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
+#include "Unk_56061a.h"
 #include <stdio.h>
 #include <new>
 #include <string.h>
@@ -186,4 +187,24 @@ void StreamingEnableTimer() {
         delta = 0.0f;
     Func_57a6a0(delta);
     gFrameCounter++;
+}
+
+extern unsigned char gPlayerIndex; // 0xc100bc
+extern char* gPlayers[]; // 0xc100d0
+void TransformEntryExitPosition(float* pos); // 0x441c00
+char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
+
+// 0x57aaa0
+const char* CUnk_56061a::GetPauseMapZoneName(float x, float y) {
+    char* ped = gPlayers[gPlayerIndex * 100];
+    const bool inVehicle = (*(unsigned*)(ped + 0x46c) & 0x100) != 0;
+    char* entity = inVehicle ? *(char**)(ped + 0x58c) : ped;
+    char* matrix = *(char**)(entity + 0x14);
+    float* pos = (float*)(matrix ? matrix + 0x30 : entity + 4);
+    float playerPosition[3] = {pos[0], pos[1], pos[2]};
+    if (!inVehicle)
+        TransformEntryExitPosition(playerPosition);
+    float mapPosition[3] = {x, y, playerPosition[2]};
+    char* zone = FindSmallestZone(mapPosition, 0);
+    return (const char*)((CUnk_56061a*)zone)->Func_585a00();
 }

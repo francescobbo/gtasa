@@ -56,7 +56,7 @@
 004b31b9 004b31c0      0  ?     unit_4b31b9
 004b31c0 004b3259      2  class CEventGlobalGroup  CEventGlobalGroup
 004b3259 004b3370      5  ?     unit_4b3259
-004b3370 004b9905    361  wip   events/unit_4b3370.cpp (254 annotated, including scripted event validity, trivial virtuals, dtors, pool delete; ??_G at 0x4bd420-0x4bf690 annotated here)  CEvent,CEventAcquaintancePed,CEventAttractor,CEventBuildingCollision,CEventCarUpsideDown,CEventChatPartner,CEventCopCarBeingStolen,CEventDamage,CEventDeadPed,CEventDeath,CEventDraggedOutCar,CEventFireNearby,CEventGotKnockedOverByCar,CEventGroupEvent,CEventGunAimedAt,CEventGunShot,CEventHitByWaterCannon,CEventInAir,CEventInWater,CEventKnockOffBike,CEventObjectCollision,CEventPedCollisionWithPed,CEventPedEnteredMyVehicle,CEventPedToChase,CEventPedToFlee,CEventPotentialGetRunOver,CEventPotentialWalkIntoFire,CEventPotentialWalkIntoObject,CEventPotentialWalkIntoPed,CEventPotentialWalkIntoVehicle,CEventRevived,CEventScriptCommand,CEventSexyPed,CEventSexyVehicle,CEventSpecial,CEventStuckInAir,CEventVehicleCollision,CEventVehicleDamage,CEventVehicleDied,CEventVehicleHitAndRun,CEventVehicleOnFire,CEventVehicleThreat,CEventVehicleToSteal
+004b3370 004b9905    361  wip   events/unit_4b3370.cpp (254 annotated, including scripted event validity, bike knock-off eligibility, trivial virtuals, dtors, pool delete; ??_G at 0x4bd420-0x4bf690 annotated here)  CEvent,CEventAcquaintancePed,CEventAttractor,CEventBuildingCollision,CEventCarUpsideDown,CEventChatPartner,CEventCopCarBeingStolen,CEventDamage,CEventDeadPed,CEventDeath,CEventDraggedOutCar,CEventFireNearby,CEventGotKnockedOverByCar,CEventGroupEvent,CEventGunAimedAt,CEventGunShot,CEventHitByWaterCannon,CEventInAir,CEventInWater,CEventKnockOffBike,CEventObjectCollision,CEventPedCollisionWithPed,CEventPedEnteredMyVehicle,CEventPedToChase,CEventPedToFlee,CEventPotentialGetRunOver,CEventPotentialWalkIntoFire,CEventPotentialWalkIntoObject,CEventPotentialWalkIntoPed,CEventPotentialWalkIntoVehicle,CEventRevived,CEventScriptCommand,CEventSexyPed,CEventSexyVehicle,CEventSpecial,CEventStuckInAir,CEventVehicleCollision,CEventVehicleDamage,CEventVehicleDied,CEventVehicleHitAndRun,CEventVehicleOnFire,CEventVehicleThreat,CEventVehicleToSteal
 004b9905 004b99d0      1  ?     unit_4b9905
 004b99d0 004b9a06      4  class CEventGunShotWhizzedBy  CEventGunShotWhizzedBy
 004b9a06 004b9a70      1  ?     unit_4b9a06
@@ -107,7 +107,7 @@
 004fe340 004fe3e2      3  done  audio/AEStreamingDecoder.cpp  CAEStreamingDecoder  (3/3 matched; file name inferred; slot 8 0x4f2a70 lives elsewhere)
 004fe3e2 004fef00     21  wip   audio/unit_4fe3e2.cpp  (7 annotated, 4 MATCH; CStreamThread + CStreamXorTransform key); stream-thread shutdown
 004fef00 004ff2d9      6  class CAETwinLoopSoundEntity  CAETwinLoopSoundEntity
-004ff2d9 00507360    120  wip   audio/unit_4ff2d9.cpp  (41 annotated; CUserTracks 0x4ff3f0/0x4ffa00, AEUserTracks.h); user-track selection, scanning, decoder creation and shutdown; sound-bank slots, vehicle audio selection and sound stop helpers match
+004ff2d9 00507360    120  wip   audio/unit_4ff2d9.cpp  (41 annotated; CUserTracks 0x4ff3f0/0x4ffa00, AEUserTracks.h); user-track selection, scanning, decoder creation and shutdown; sound-bank slots, vehicle audio selection, sound stop helpers, and four audio range initializers match
 00507360 0050754c      1  class CAEVehicleAudioEntity  CAEVehicleAudioEntity
 0050754c 0050e040     35  ?     unit_50754c
 0050e040 0050e3c5     15  done  audio/AEVorbisDecoder.cpp  CAEVorbisDecoder  (15/15; Initialise via zero aggregate)
@@ -137,17 +137,17 @@
 005531f0 005601a0     83  class CPhysical  CPhysical, including hard and soft contact response (0x5544e0, 0x5547c0) and collision (0x559700 response, 0x55b230 soft contact, 0x55c9d0 sector, 0x55e750/0x55e970/0x55ee80) [src/entities/Physical.cpp]; one object: its vtable slots 0x55e970/0x55ee80/0x55eda0 lie past 0x5596f8 and objmap.py finds no boundary there (the 0x5596f8 split was a bring-up work slice); end uncertain: objmap.py starts the next object at 0x55f720; 0x55ee80 status-12 branch is gta_missing_at; 0x55f6f0/0x55f700/0x55f710 (getters +0x4c/+0x50/&+0x54: CMatrixLink prev/next, CMatrixLinkList used tail) and 0x55f720- belong to the matrix-link object, not CPhysical
 005601a0 0056061a      9  class CPlaceable  CPlaceable [src/entities/Placeable.cpp]  (8 annotated); slice3 bring-up (mostly behavioural)
 0056061a 00560fe0     17  wip   unit_56061a.cpp  matrix link list and FindPlayer helpers; end: low objmap boundary; vehicle lookup and vehicle-or-ped lookup match
-00560fe0 00566000    113  wip   unit_560fe0.cpp  (40 annotated) player info; 0x5626e0 covers on-foot and car stats, with remaining branches marked at their original addresses; player skin texture destruction
+00560fe0 00566000    113  wip   unit_560fe0.cpp  (41 annotated) player info; 0x5626e0 covers on-foot and car stats, with remaining branches marked at their original addresses; player skin texture destruction
 00566000 00567fe0     39  wip   unit_566000.cpp  (14 annotated) pools; start: low objmap boundary (behaviour agrees); trace: 2 hit, not ours; slice3 bring-up (mostly behavioural)
 00567fe0 00568ca0     29  wip   unit_567fe0.cpp  (17 annotated) quad tree; start: medium objmap boundary; trace: 3 hit, not ours; slice3 bring-up (mostly behavioural)
 00568ca0 00578960    181  wip   unit_568ca0.cpp  (115 annotated) entity references, stats (including exercise and running updates), surface infos (likely several objects); start: low objmap boundary (behaviour agrees); trace: 53 hit, not ours; slice3 bring-up (mostly behavioural): render list (0x56b890 world scan entry, 0x56b1d0, 0x56a060-0x56acc0 visibility, 0x5697e0 lods, 0x569980 / 0x569b30 passes); reference count, render and LOD helpers, and interpolation helpers match; entity chain membership, signed stat updates and surface grip helpers match
 00578960 0057a570     17  wip   unit_578960.cpp  (16 annotated) time cycle boxes; start: low objmap boundary (behaviour agrees); trace: 4 hit, not ours; slice3 bring-up (mostly behavioural): 0x578e80 colours for a point
-0057a570 0057abf0     17  wip   unit_57a570.cpp  (13 annotated) timer; start: high objmap boundary; trace: 1 hit, not ours; slice3 bring-up (mostly behavioural)
+0057a570 0057abf0     17  wip   unit_57a570.cpp  (14 annotated) timer and pause-map zone label; start: high objmap boundary; trace: 1 hit, not ours; slice3 bring-up (mostly behavioural)
 0057abf0 0057c2e0     35  wip   unit_57abf0.cpp  (19 annotated) wanted level; start: low objmap boundary (behaviour agrees); trace: 10 hit, not ours; slice3 bring-up (mostly behavioural)
 0057c2e0 00585a10     81  wip   unit_57c2e0.cpp  world add/remove; start: low objmap boundary; WorldRemove and line-of-sight sector helpers 0x57c4b0/0x57d780/0x584640 match; ceiling queries and additional sector helpers match
 00585a10 00586ad0     26  wip   unit_585a10.cpp  (20 annotated) zones; start: low objmap boundary (behaviour agrees); trace: 6 hit, not ours; slice3 bring-up (mostly behavioural)
-00586ad0 0059f8b0    154  wip   menu/unit_586ad0.cpp  (105 annotated) frontend menu, HUD colours, loading screens; start: low objmap boundary (behaviour agrees); trace: 23 hit, not ours; slice3 bring-up (mostly behavioural): settings save 0x590490, slider draw 0x58a400 and footer draw 0x5920a0 reconstructed from disassembly; not written: 597b40 598c10; boot menu sliders, language reload, controls, radio, scan progress and quit confirmation; script-menu getters and setters match
-0059f8b0 005a6240     65  wip   hud/unit_59f8b0.cpp  radar map, tiles, masks, coordinate blips; start: low objmap boundary (behaviour agrees); trace: 33 hit, not ours; slice3 bring-up (mostly behavioural); 5a44b0 5a2d10 5a1240 5a04b0 5a1bf0 written behaviourally; not written: 5a16b0 (and 757890 outside)
+00586ad0 0059f8b0    154  wip   menu/unit_586ad0.cpp  (105 annotated) frontend menu, HUD colours, loading screens; pause-map drawing and navigation at 0x588dc0 and 0x58b040 implemented; blip filter submenu remains; start: low objmap boundary (behaviour agrees); trace: 23 hit, not ours; slice3 bring-up (mostly behavioural): settings save 0x590490, slider draw 0x58a400 and footer draw 0x5920a0 reconstructed from disassembly; not written: 597b40 598c10; boot menu sliders, language reload, controls, radio, scan progress and quit confirmation; script-menu getters and setters match
+0059f8b0 005a6240     65  wip   hud/unit_59f8b0.cpp  radar map, tiles, masks, coordinate blips; pause-map streaming wrappers, tile drawing, and legend drawing implemented; start: low objmap boundary (behaviour agrees); trace: 33 hit, not ours; slice3 bring-up (mostly behavioural); 5a44b0 5a2c80 5a2d10 5a1240 5a04b0 5a1bf0 written behaviourally; not written: 5a16b0 (and 757890 outside)
 005a6240 005a74b0     33  wip   unit_5a6240.cpp  (7 annotated) start: high objmap boundary; trace: 5 hit, not ours; slice3 bring-up (mostly behavioural)
 005a74b0 005b0b80     88  wip   unit_5a74b0.cpp  (13 annotated) start: medium objmap boundary; trace: 7 hit, not ours; slice3 bring-up (mostly behavioural)
 005b0b80 005b3620     65  wip   unit_5b0b80.cpp  CMatrix/CVector math; start: medium objmap boundary; Normalise and NormaliseAndMag match; axis rotations and RW matrix attachment helpers match
@@ -424,7 +424,7 @@
 006cb669 006cdfd0     57  wip   unit_6cb669.cpp  GXT lookup and mission text; Get, mission lookup and copy helpers match; text buffer and key rebasing helpers match
 006cdfd0 006ce0a7      5  class CEventVehicleDamageCollision  CEventVehicleDamageCollision
 006ce0a7 006cfae0      6  ?     unit_6ce0a7
-006cfae0 006e3e57    108  class CAutomobile  CAutomobile; eight additional automobile methods match; door dispatch and tilt queries match; bonnet detachment 0x6d8450 matches; flying-component spawn 0x6d6670 implemented
+006cfae0 006e3e57    108  class CAutomobile  CAutomobile; eight additional automobile methods match; door dispatch and tilt queries match; bonnet detachment 0x6d8450 matches; flying-component spawn 0x6d6670 implemented; static vehicle vector initializer 0x89c5a0 matches
 006e3e57 006e3ee0      2  ?     unit_6e3e57
 006e3ee0 006eb39e     46  wip   unit_6e3ee0.cpp  (32 annotated) CBike, including contact cleanup (0x6e4ec0)
 006eb39e 006ee540     12  wip   unit_6eb39e.cpp  CBike constructor and placement on the road
@@ -444,7 +444,7 @@
 0070556b 007056e0      9  ?     unit_70556b
 007056e0 0070a21d     48  wip   unit_7056e0.cpp  (28 annotated) CTrain (mission train creation, on-rails control, and destruction)
 0070a21d 0070ad60     21  wip   unit_70a21d.cpp  car transmission, wheel lighting and vehicle render setup/restore
-0070ad60 0071fe90    188  wip   unit_70ad60.cpp  (94 annotated) vehicle physics and component tilt (0x715cf0); start: low objmap boundary; trace: 66 hit, not ours; 12 additional vehicle methods match; vehicle flags, appearance and contact helpers match; free-seat lookup 0x70dd10 matches
+0070ad60 0071fe90    188  wip   unit_70ad60.cpp  (94 annotated) vehicle physics and component tilt (0x715cf0); start: low objmap boundary; trace: 66 hit, not ours; 12 additional vehicle methods match; vehicle flags, appearance and contact helpers match; free-seat lookup 0x70dd10 matches; sphere overlap 0x7125c0 implemented
 0071fe90 007296c0     55  wip   unit_71fe90.cpp  (29 annotated) water level; start: medium objmap boundary; trace: 27 hit, not ours
 007296c0 00734240     87  wip   unit_7296c0.cpp  (65 annotated) script effects, clouds, coronas, plates (likely several objects); start: low objmap boundary (behaviour agrees); trace: 40 hit, not ours
 00734240 00738350     69  wip   unit_734240.cpp  (43 annotated) road signs, obj groups, GXT strings, font (likely several objects); start: medium objmap boundary; trace: 10 hit, not ours; font sprite shutdown
@@ -452,7 +452,7 @@
 0073b280 0073be00     30  wip   unit_73b280.cpp  (2 annotated) start: high objmap boundary; trace: 4 hit, not ours
 0073be00 0073e810     12  wip   unit_73be00.cpp  (10 annotated) occluders; start: low objmap boundary (behaviour agrees); trace: 8 hit, not ours
 0073e810 0073eab0      4  wip   unit_73e810.cpp  (2 annotated) player skin txd; start: high objmap boundary; trace: 0 hit, not ours
-0073eab0 0074c880    126  wip   unit_73eab0.cpp  (7 annotated) shadows; start: medium objmap boundary; trace: 63 hit, not ours
+0073eab0 0074c880    126  wip   unit_73eab0.cpp  (7 annotated) shadows, including pedestrian shadow submission at 0x747290 and the 0x89cda0 range initializer; start: medium objmap boundary; trace: 63 hit, not ours
 0074c880 00753ae0     70  wip   unit_74c880.cpp  (4 annotated) skidmarks, markers, checkpoints; start: medium objmap boundary; trace: 29 hit, not ours
 00753ae0 00756aa0     24  wip   render/unit_753ae0.cpp  (7 annotated) sprites; start: low objmap boundary (behaviour agrees); trace: 6 hit, not ours
 00756aa0 007587d0     33  wip   render/unit_756aa0.cpp  2d sprites, radar quad and polygon vertices; start: low objmap boundary (behaviour agrees); trace: 5 hit, not ours

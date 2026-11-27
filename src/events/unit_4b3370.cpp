@@ -1275,6 +1275,30 @@ CEventKnockOffBike::CEventKnockOffBike(CReferenced* bike, CVector* a, CVector* b
 // 0x4b7760
 CEventKnockOffBike::~CEventKnockOffBike() { if (field_38) field_38->RemoveReference(&field_38); if (field_30) field_30->RemoveReference(&field_30); }
 
+// 0x4b77d0
+bool CEventKnockOffBike::Vfunc5(void* p) {
+    CPed* ped = (CPed*)p;
+    if (!ped->IsAlive())
+        return false;
+
+    CVehicle* bike = (CVehicle*)field_38;
+    if (bike && bike->m_status == 12)
+        return false;
+    if ((ped->field_474 & 0x18000000) == 0x08000000 && !field_35_b1)
+        return false;
+
+    if (!bike)
+        return false;
+
+    CPed* driver = *(CPed**)((char*)bike + 0x460);
+    CPed** passengers = (CPed**)((char*)bike + 0x464);
+    if (driver != ped && passengers[0] != ped && passengers[1] != ped && passengers[2] != ped)
+        return false;
+    if (driver == ped)
+        field_35_b0 = true;
+    return true;
+}
+
 // 0x4b7f50
 bool CEventKnockOffBike::Vfunc7() { return true; }
 

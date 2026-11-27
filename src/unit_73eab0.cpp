@@ -3806,6 +3806,38 @@ extern float gSunDir_c0fc58[][3];        // 0xc0fc58 (time cycle)
 char* FindPlayerPed_747(int n);          // 0x560ee0
 extern CPlaceable gCameraP_747;          // 0xbfc448
 struct CCamVis_747 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
+
+// 0x747290
+void Func_747290(CEntity* entity, float offsetX, float offsetY, float frontX, float frontY, float sideX, float sideY) {
+    CVector pos;
+    ((CPed*)entity)->GetBonePosition_600510(&pos, 0, false);
+    const CVector* camera = gCameraP_747.m_matrix ? &gCameraP_747.m_matrix->pos : (CVector*)&gCameraP_747.m_placement;
+    const float distanceSquared = (pos.y - camera->y) * (pos.y - camera->y) +
+                                  (pos.x - camera->x) * (pos.x - camera->x);
+    if (!(distanceSquared < gRtShadowRange2))
+        return;
+
+    const bool isPlayer = (char*)entity == FindPlayerPed_747(-1);
+    if (!isPlayer) {
+        CVector* center = entity->m_matrix ? &entity->m_matrix->pos : (CVector*)&entity->m_placement;
+        if (!((CCamVis_747*)&gCameraP_747)->IsSphereVisible(center, 2.0f))
+            return;
+    }
+
+    const float distance = (float)sqrt(distanceSquared);
+    const double halfRange = gRtShadowFade_94d39c * 0.5;
+    short intensity;
+    if (distance < halfRange)
+        intensity = (short)gRtShadowIntensity;
+    else
+        intensity = (short)(int)((1.0 - (distance - halfRange) / halfRange) * (short)gRtShadowIntensity);
+    const unsigned char color = (unsigned char)intensity;
+    pos.x += offsetX;
+    pos.y += offsetY;
+    StoreShadowToBeRendered(1, gShadowTextures_cdb2f0[1], &pos, frontX, frontY, sideX, sideY,
+                            intensity, color, color, color, 4.0f, 0, 1.0f, 0, isPlayer);
+}
+
 // the entity's real-time shadow as a ground shadow: within range and on screen (or the player),
 // light from the sun direction, intensity fading with distance
 // 0x747400
@@ -4013,3 +4045,8 @@ float g_cdb2b4 = g_94d374 * 10.0; // 0xcdb2b4
 extern float g_94d3ac; // 0x94d3ac
 // 0x89cd80 target: ??__Eg_cdb328@@YAXXZ
 float g_cdb328 = g_94d3ac * 10.0; // 0xcdb328
+
+// 0x89cda0
+void InitRtShadowRange_89cda0() {
+    gRtShadowRange2 = gRtShadowFade_94d39c * gRtShadowFade_94d39c;
+}

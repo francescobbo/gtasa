@@ -63,6 +63,7 @@ public:
     int Func_5772b0(int a0);
     int Func_5772d0(int a0);
     int Func_585a00();
+    const char* GetPauseMapZoneName(float x, float y); // 0x57aaa0
     void Func_57ac30(); // 0x57ac30
     void Func_57ad50(); // 0x57ad50
     int Func_57b100(); // 0x57b100

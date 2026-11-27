@@ -25,6 +25,34 @@ class CUnk_56061a;
 extern int gTimeInMs_562;                 // 0xc0fd74
 extern char gPlayerIndex;             // 0xc100bc
 extern char gPlayers[][400];      // 0xc100d0
+extern char g_9e0c01; // 0x9e0c01
+extern CPlaceable gCamera; // 0xbfc448
+
+static const CVector* MapEntityPosition(char* entity) {
+    char* matrix = *(char**)(entity + 0x14);
+    return (const CVector*)(matrix ? matrix + 0x30 : entity + 4);
+}
+
+extern CVector gMapFallbackPosition; // 0xc0187c
+
+// 0x560fe0
+const CVector* FindMapPlayerPosition(int player) {
+    if (g_9e0c01)
+        return gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+    char* entity = *(char**)(gPlayers[player] + 0xb0);
+    if (entity)
+        return MapEntityPosition(entity);
+    const int index = player < 0 ? (unsigned char)gPlayerIndex : player;
+    char* ped = *(char**)gPlayers[index];
+    if (ped && (*(unsigned*)(ped + 0x46c) & 0x100)) {
+        char* vehicle = *(char**)(ped + 0x58c);
+        if (vehicle)
+            return MapEntityPosition(vehicle);
+    }
+    ped = *(char**)gPlayers[player];
+    return ped ? MapEntityPosition(ped) : &gMapFallbackPosition;
+}
+
 int Func_444000();                    // 0x444000
 void SetModelIsDeletable(int id);             // 0x40a060
 struct CPlayerInfo_562 {
