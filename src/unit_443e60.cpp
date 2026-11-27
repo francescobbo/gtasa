@@ -322,7 +322,6 @@ void  Func_40ff50_445(CVector* pos); // 0x40ff50
 void  LoadScene_40fd60(CVector* pos);  // 0x40fd60
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 void  SetHelpMessage_595090(const char* s); // 0x595090
-struct CTaskMgr_4452 { void* FindTaskByType(int type); }; // 0x6ad8f0
 // 0x445230
 void UpdateSkip_445230() {
     int st = gGameLogicState;
@@ -349,7 +348,7 @@ sw:
         if (!*(short*)(pad + 0x16) || *(short*)(pad + 0x46))
             return;
         char* ped = FindPlayerPed_445(-1);
-        if (((CTaskMgr_4452*)(*(char**)(ped + 0x47c) + 4))->FindTaskByType(0x2c0))
+        if (((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->FindTaskByType(0x2c0))
             return;
         gGameLogicState = 2;
         *(unsigned short*)(GetPad(0) + 0x10e) |= 0x100;
