@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Audio.h"
 #include "Camera.h"
 #include "Pad.h"
 #include <windows.h>
@@ -1587,8 +1588,7 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
 CPad* GetPad_56d(int i);      // 0x550530 (+0x1c / +0x20 shorts: two analogue values)
 struct CPhysView_56d { CVector Func_553ca0(CVector offset); }; // 0x553ca0 the speed at a point (offset from the centre)
 struct CMatView_56d { void Func_5b1ab0(CVector dir); }; // 0x5b1ab0
-struct CAudioView_56d { void Func_513580(int event, CEntity* e, float a, float b); }; // 0x513580
-extern CAudioView_56d gAudio_56d;     // 0x93c998
+extern CAudio gAudio_56d;     // 0x93c998
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 struct CCameraView_56d { void* vtbl; CVector placementPos; float heading; CMatrix* matrix; };
 extern CCameraView_56d gCamera_56d;   // 0xbfc448
