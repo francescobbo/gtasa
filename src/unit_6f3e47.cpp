@@ -1,4 +1,5 @@
 #include <string.h>
+#include "VehCtor.h"
 #include "HandlingMgr.h"
 #include "VehMI.h"
 #include "Camera.h"
@@ -348,18 +349,6 @@ bool IsBoatModel(int model);                // 0x4cfad0
 bool ProcessVerticalLine(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
                              bool o, bool d, bool a9, int* a10); // 0x5807f0
 void* VehicleNew(unsigned size);            // 0x71d270
-struct CVehCtor_6f4 {
-    char* Ctor_6fd7a0(int model, int createdBy); // 0x6fd7a0
-    char* Ctor_7032e0(int model, int createdBy); // 0x7032e0
-    char* Ctor_6f8a10(int model, int createdBy); // 0x6f8a10
-    char* Ctor_6fdb00(int model, int createdBy); // 0x6fdb00
-    char* Ctor_6ee0a0(int model, int createdBy); // 0x6ee0a0
-    char* Ctor_6ee540(int model, int createdBy); // 0x6ee540
-    char* Ctor_7054c0(int model, int createdBy); // 0x7054c0
-    char* Ctor_706300(int model, int createdBy); // 0x706300
-    char* Ctor_6def80(int model, int createdBy, bool a); // 0x6def80
-    char* Ctor_6f3a90(int model, int createdBy); // 0x6f3a90
-};
 float FindGroundZFor2DCoord(float x, float y);        // 0x5829f0
 struct CNodeAddr_6f4 { CNodeAddr_6f4() {} unsigned short area, node; }; // returned through a hidden pointer
 struct CPaths_6f4 { CNodeAddr_6f4 FindNodeClosestToCoors(CVector p, unsigned char type, float r, bool a, bool b, bool c, bool d, bool e); }; // 0x453020
@@ -429,15 +418,15 @@ void CCarGenerator_6f4::Func_6f4810() {
         switch (gModelInfosV_6f4[mi]->vehType) {
         case 3:
             mem = (char*)VehicleNew(0xa18);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6f8a10(mi, 3) : 0;
+            v = mem ? ((CVehCtor*)mem)->Ctor3(mi, 3) : 0;
             break;
         case 4:
             mem = (char*)VehicleNew(0xa04);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6fdb00(mi, 3) : 0;
+            v = mem ? ((CVehCtor*)mem)->Ctor4(mi, 3) : 0;
             break;
         case 5:
             mem = (char*)VehicleNew(0x7e8);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6f3a90(mi, 3) : 0;
+            v = mem ? ((CVehCtor*)mem)->Ctor5(mi, 3) : 0;
             break;
         default:
             gta_missing_at(0x6f4d30, "car generator: boat-path vehicle of another type (uninitialised in the original)");
@@ -465,41 +454,41 @@ void CCarGenerator_6f4::Func_6f4810() {
         switch (gModelInfosV_6f4[mi]->vehType) {
         case 1:
             mem = (char*)VehicleNew(0x99c);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6fd7a0(mi, 3) : 0;
+            v = mem ? ((CVehCtor*)mem)->Ctor1(mi, 3) : 0;
             break;
         case 2:
             mem = (char*)VehicleNew(0x9bc);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_7032e0(mi, 3) : 0;
+            v = mem ? ((CVehCtor*)mem)->Ctor2(mi, 3) : 0;
             break;
         case 3:
             mem = (char*)VehicleNew(0xa18);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6f8a10(mi, 3) : 0;
+            v = mem ? ((CVehCtor*)mem)->Ctor3(mi, 3) : 0;
             break;
         case 4:
             mem = (char*)VehicleNew(0xa04);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6fdb00(mi, 3) : 0;
+            v = mem ? ((CVehCtor*)mem)->Ctor4(mi, 3) : 0;
             break;
         case 6:
             mem = (char*)VehicleNew(0x6ac);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_706300(mi, 3) : 0;
+            v = mem ? ((CVehCtor*)mem)->Ctor6(mi, 3) : 0;
             break;
         case 9:
             mem = (char*)VehicleNew(0x814);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6ee0a0(mi, 3) : 0;
+            v = mem ? ((CVehCtor*)mem)->Ctor9(mi, 3) : 0;
             v[0x614] |= 0x10; // sic: also when the pool was full
             break;
         case 10:
             mem = (char*)VehicleNew(0x838);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6ee540(mi, 3) : 0;
+            v = mem ? ((CVehCtor*)mem)->Ctor10(mi, 3) : 0;
             v[0x614] |= 0x10; // sic
             break;
         case 11:
             mem = (char*)VehicleNew(0x9f4);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_7054c0(mi, 3) : 0;
+            v = mem ? ((CVehCtor*)mem)->Ctor11(mi, 3) : 0;
             break;
         default:
             mem = (char*)VehicleNew(0x988);
-            v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6def80(mi, 3, true) : 0;
+            v = mem ? ((CVehCtor*)mem)->CtorDefault(mi, 3, true) : 0;
             break;
         }
         ((CVehicle*)v)->Func_546c30();
