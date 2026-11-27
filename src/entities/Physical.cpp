@@ -226,26 +226,23 @@ extern unsigned short g_940004; // 0x940004 a model id
 // surface gets 0x80000 at +0x140; then a +0x148 byte for flag 0x80 hits by that model
 // 0x5538b0
 void CPhysical::RecordCollision(float a, CEntity* other, void* colPoint, float b) {
-    char* cp = (char*)colPoint;
-    if (m_collisionImpulse < a) {
+    CColPoint* cp = (CColPoint*)colPoint;
+    if (a > m_collisionImpulse) {
+        m_collisionPiece = cp->field_21;
         m_collisionImpulse = a;
-        m_collisionPiece = *(unsigned char*)(cp + 0x21);
         if (m_collisionEntity)
             ((CEntity*)m_collisionEntity)->CleanUpOldReference((void**)&m_collisionEntity);
         m_collisionEntity = (int)other;
         other->RegisterReference((void**)&m_collisionEntity);
-        m_collisionNormal[3] = *(float*)(cp + 0);
-        m_collisionNormal[4] = *(float*)(cp + 4);
-        m_collisionNormal[5] = *(float*)(cp + 8);
-        m_collisionNormal[0] = b * *(float*)(cp + 0x10);
-        m_collisionNormal[1] = *(float*)(cp + 0x14) * b;
-        m_collisionNormal[2] = b * *(float*)(cp + 0x18);
-        if ((m_typeStatus & 7) == 4 && cp[0x23] == 'A')
+        CVector n = { b * cp->normal.x, cp->normal.y * b, b * cp->normal.z };
+        *(CVector*)&m_collisionNormal[3] = cp->point;
+        *(CVector*)&m_collisionNormal[0] = n;
+        if (m_type == 4 && cp->surfaceB == 'A')
             *(unsigned*)((char*)this + 0x140) |= 0x80000;
-        else if ((other->m_typeStatus & 7) == 4 && cp[0x20] == 'A')
+        else if (other->m_type == 4 && cp->surfaceA == 'A')
             *(unsigned*)((char*)other + 0x140) |= 0x80000;
     }
-    if ((m_physicalFlags & 0x80) && other->m_modelIndex == g_940004 && (m_typeStatus & 7) == 4)
+    if ((m_physicalFlags & 0x80) && other->m_modelIndex == g_940004 && m_type == 4)
         *((unsigned char*)this + 0x148) = *((signed char*)this + 0x148) != -1 ? 0x32 : 0x35;
 }
 
@@ -330,8 +327,11 @@ void CPhysical::ApplyForce(CVector f, CVector point, bool turn) {
     CVector t;
     CVector* c = CrossProduct_553(&t, &r, &f);
     float inv = 1.0f / turnMass;
-    CVector d = { c->x * (inv * 1), c->y * inv, c->z * inv };
-    CVector* ts = (CVector*)m_turnSpeed; ts->x += d.x; ts->y += d.y; ts->z += d.z;
+    CVector d = { c->x * inv, c->y * inv, c->z * inv };
+    m_turnSpeed[0] += d.x;
+    float y = m_turnSpeed[1]; // a local only to match (the add operand order)
+    m_turnSpeed[1] = d.y + y;
+    m_turnSpeed[2] += d.z;
 }
 
 // the speed of the body at point p (relative to the matrix position): move + push speeds plus
@@ -3214,7 +3214,8 @@ CPhysical* CPhysical::AttachToEntityKeeping(CPhysical* e, CVector* offset, float
         e->AllocateMatrix();
         e->m_placement.UpdateMatrix(e->m_matrix);
     }
-    CCamMatrix m(*e->m_matrix);
+    CMatrix* em = e->m_matrix;
+    CCamMatrix m(*em);
     if (m_type == 4 && e->m_modelIndex == 0x212 && *(void**)((char*)e + 0x698))
         m.Func_5b1180((CMatrix*)RwFrameGetLTM(*(void**)((char*)e + 0x698)));
     if (offset)
