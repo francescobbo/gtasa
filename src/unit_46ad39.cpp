@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Audio.h"
 #include "EventGroup.h"
 #include "Unk_548b80.h"
 #include "Pad.h"
@@ -835,10 +836,7 @@ struct CPaths_46d3 {
     void Func_450cb0(); // 0x450cb0
 };
 extern CPaths_46d3 gPaths; // 0x9e6a90
-struct CAudio_46d3 {
-    void Func_513490(int slot); // 0x513490
-};
-extern CAudio_46d3 gAudio; // 0x93c998
+extern CAudio gAudio; // 0x93c998
 struct CGroup_46d3 {
     void SetDefaultTaskAllocatorType(int t); // 0x617720
     void Func_612d90(int a);                 // 0x612d90

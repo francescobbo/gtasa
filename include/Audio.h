@@ -8,4 +8,5 @@ public:
     void Func_5134c0(unsigned char slot, char* obj); // 0x5134c0  (from unit_47a1b1.cpp)
     void Func_513580(int event, CEntity* e, float a, float b); // 0x513580  (from unit_568ca0.cpp)
     void ReportFrontendAudioEvent(int ev, float a, float b); // 0x512f80  (from unit_458e20.cpp)
+    void Func_513490(int slot); // 0x513490  (from unit_46ad39.cpp)
 };
