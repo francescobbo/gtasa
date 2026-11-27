@@ -5,4 +5,8 @@
 class CRadio {
 public:
     void Func_4f6df0(int a); // 0x4f6df0  (from unit_512cae.cpp)
+    bool Func_4f3830();             // 0x4f3830  (from unit_512cae.cpp)
+    char Func_4f38d0();             // 0x4f38d0: current radio station  (from unit_512cae.cpp)
+    void Func_4f4ec0(int a, int b); // 0x4f4ec0  (from unit_512cae.cpp)
+    void Func_4f72e0(int t);        // 0x4f72e0  (from unit_512cae.cpp)
 };

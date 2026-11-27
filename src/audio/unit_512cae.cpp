@@ -621,17 +621,11 @@ void CAudio::Func_514110(char v) {
         gObj_93b9e0.Func_4f3760(v);
 }
 
-struct CRadio_5141 { // 0x93b9e0
-    bool Func_4f3830();             // 0x4f3830
-    char Func_4f38d0();             // 0x4f38d0: current radio station
-    void Func_4f4ec0(int a, int b); // 0x4f4ec0
-    void Func_4f72e0(int t);        // 0x4f72e0
-};
 struct CStream_5141 { int Func_4e33e0(); void Func_4e3e40(); };   // 0x4e33e0 0x4e3e40 (0xbd6f60)
 struct CUnk_91e68c_5141 { bool Func_4e6720(); void Func_4e66f0(); void Func_4e6820(int t); void Func_4e6950(int a, int b); void Func_4e6af0(int a, int b); }; // 0x4e6720 0x4e66f0 0x4e6820 0x4e6950 0x4e6af0
 struct CUnk_91c21c_5141 { char Func_4e0ed0(); };                 // 0x4e0ed0
 struct CUnk_b4_5141 { void Func_4e8030(int a, float b, float c); }; // 0x4e8030
-extern CRadio_5141 gRadio_5141;        // 0x93b9e0
+extern CRadio gRadio_5141;        // 0x93b9e0
 extern CStream_5141 gStream_5141;      // 0xbd6f60
 extern CUnk_91e68c_5141 gObj_91e68c_5141; // 0x91e68c
 extern CUnk_91c21c_5141 gObj_91c21c_5141; // 0x91c21c
