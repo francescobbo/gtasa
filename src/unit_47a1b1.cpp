@@ -160,8 +160,7 @@ extern char g_d16229;                              // 0xd16229
 extern char gPhotoFlag;                              // 0xcdb1fe
 void IncrementStat_a10(unsigned short stat, float v);  // 0x572cd0
 void Func_707630_a07(char* v);                         // 0x707630
-struct CText_a19 { char* Get(const char* key); };      // 0x6cda20
-extern CText_a19 gText_a19;                            // 0x949960
+extern CText gText_a19;                            // 0x949960
 void Func_594c80(int v, int force);                // 0x594c80
 struct CWanted_9d4 { void Func_57b6c0(); };            // 0x57b6c0
 CWanted_9d4* FindPlayerWanted_9d4(int i);              // 0x560f00
