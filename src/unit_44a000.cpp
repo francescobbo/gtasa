@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "TaskManager.h"
 #include "Wanted.h"
 #include "PathFind.h"
 #include "PlayerInfo.h"
@@ -1271,7 +1272,6 @@ bool IsPointInsideAnyGarage_44cc60(float x, float y, float z) {
     return false;
 }
 
-struct CTaskManager_44d { void* FindActiveTaskByType(int type); }; // 0x6ad8f0
 void WorldRemove_44c(char* e); // 0x57c480
 // vehicles (types 0 / 9) inside the garage that are wrecked or tipped over (up.z below 0.5) are removed
 // 0x44cdf0
@@ -1503,7 +1503,7 @@ bool CGarage_44b::IsStaticPlayerCarEntirelyInside() {
     if (*(int*)(FindPlayerVehicle_560da0(-1, false) + 0x590) != 0 && *(int*)(FindPlayerVehicle_560da0(-1, false) + 0x590) != 9)
         return false;
     char* ped = (char*)FindPlayerPed_44b(-1);
-    if (((CTaskManager_44d*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2c0))
+    if (((CTaskManager*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2c0))
         return false;
     CEntity* v = (CEntity*)FindPlayerVehicle_560da0(-1, false);
     CVector* p = PosOf_44b(v);
