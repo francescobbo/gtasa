@@ -27,7 +27,6 @@ struct CCamMatrix : CMatrix {
 };
 // Func_5b2590 (Matrix.h) by value, as the original declared it (its result a temporary with a dtor)
 CCamMatrix MatrixMul_5b2590(const CMatrix& a, const CMatrix& b); // 0x5b2590
-inline CCamMatrix operator*(const CMatrix& a, const CMatrix& b) { return MatrixMul_5b2590(a, b); }
 // 0x10-byte element of the camera's array at +0xcf4 (defaults from its ctor 0x51adf0)
 struct CCamElem16_cf4 {
     CCamElem16_cf4() { field_0 = -1; field_4 = 1.0f; field_8 = 1.0f; field_c = 0.0f; } // 0x51adf0

@@ -84,7 +84,8 @@ public:
     float field_ac;         // +0xac
     CEntryInfoList field_b0; // +0xb0 the sector lists it is on (nodes CEntryInfoNode_553 in Physical.cpp)
     void* field_b4;         // +0xb4 node in the moving list (0x5537f0 adds it, see CEntity::CreateRwObject)
-    short m_restFrames;         // +0xb8 (name from behaviour)
+    unsigned char m_restFrames; // +0xb8 (name from behaviour; a byte: Object.cpp, 0x5555a0)
+    unsigned char m_numCollidedEntities; // +0xb9 count of m_collidedEntities (name from behaviour)
     short field_ba;         // +0xba
     int m_collidedEntities[6];        // +0xbc..+0xd0 (name from behaviour)
     float m_movedDistance;         // +0xd4 (name from behaviour)
