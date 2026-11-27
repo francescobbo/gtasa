@@ -5,4 +5,6 @@
 class CDecisionMakers {
 public:
     int Func_623650(int a0, int a1, int a2); // 0x623650  (from unit_4756df.cpp)
+    void Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0  (from unit_4b3370.cpp)
+    short Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3); // 0x6234f0  (from unit_4b3370.cpp)
 };

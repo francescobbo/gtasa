@@ -1,4 +1,5 @@
 #include <math.h>
+#include "DecisionMakers.h"
 #include "EventHandler.h"
 #include "ModelInfo.h"
 #include "EventGroup.h"
@@ -1859,11 +1860,7 @@ void Func_4bd3e0(void* p) { g_eventPool->Delete((CEventPoolSlot*)p); }
 
 // 0x4bd420 target: ??_GCEventEditableResponse@@UAEPAXI@Z
 
-struct CDecisionMakers_4b3 {
-    void Func_6233e0(void* ped, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3, int a, short* out1, short* out2); // 0x6233e0
-    short Func_6234f0(void* group, int type, int rel, bool inVehicle, int t0, int t1, int t2, int t3); // 0x6234f0
-};
-CDecisionMakers_4b3* GetDecisionMakers(); // 0x46d320 (creates the 0xf1c0-byte object at 0xc97e78 on first use)
+CDecisionMakers* GetDecisionMakers(); // 0x46d320 (creates the 0xf1c0-byte object at 0xc97e78 on first use)
 int Func_4c0da0(CEvent* e, void* ped); // 0x4c0da0
 #define IN_VEHICLE(p) ((*(unsigned*)((char*)(p) + 0x46c) >> 8) & 1)
 // 0x4bd470
