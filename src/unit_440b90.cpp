@@ -1,4 +1,5 @@
 #include "Matrix.h"
+#include "EntryExit.h"
 #include "Rect.h"
 #include <math.h>
 #include <string.h>
@@ -97,12 +98,8 @@ char Func_440df0() { return g_9e22a4 != 0; }
 
 // entry exit area test: the rect (+8 x0, +0xc y1, +0x10 x1, +0x14 y0) rotated by +0x1c about its centre, and
 // within 1 m of z (+0x18)
-struct CEntryExit_440 {
-    bool IsInArea(const CVector* p);   // 0x440e50
-    void Func_441440(CVector* pos);    // 0x441440
-};
 // 0x440e50
-bool CEntryExit_440::IsInArea(const CVector* p) {
+bool CEntryExit::IsInArea(const CVector* p) {
     float* f = (float*)this;
     if (f[7] != 0.0f) {
         CMatrix m;
@@ -131,7 +128,7 @@ bool CEntryExit_440::IsInArea(const CVector* p) {
 // a position moved by the entry's rect centre (x, y; +0x18 z) less the linked entry's (+0x38, else this)
 // +0x20 position, when that entry's byte +0x32 is set (the interior <-> outside world offset, name ours)
 // 0x441440
-void CEntryExit_440::Func_441440(CVector* pos) {
+void CEntryExit::Func_441440(CVector* pos) {
     float* f = (float*)this;
     CVector v;
     v.x = (float)((f[4] + f[2]) * 0.5);
