@@ -1,4 +1,5 @@
 #include "PointRoute.h"
+#include "Wanted.h"
 #include "PathFind.h"
 #include "SurfaceInfos.h"
 #include "EventGroup.h"
@@ -573,7 +574,6 @@ void CUnk_6939c0::Func_694980(int a0) { field_34 = a0; }
 // ---- CTaskComplexWanderCop's helpers (its fields after the wander ones)
 char* FindPlayerWanted(int player);                     // 0x560f00 the player's CWanted
 char* FindPlayerVehicle_560da0(int player, bool remote);       // 0x560da0
-struct CWanted_694 { bool Func_57c1b0(CPed* cop); };        // 0x57c1b0
 struct CWanderCopView_694 : CWanderView_694 {
     int Func_694990(CPed* ped);   // 0x694990
     void Func_6949f0(CPed* ped);  // 0x6949f0
@@ -597,7 +597,7 @@ struct CWanderCopView_694 : CWanderView_694 {
 int CWanderCopView_694::Func_694990(CPed* ped) {
     if (*(int*)(FindPlayerWanted(-1) + 0x2c) > 0) {
         if (!field_8 || field_8->GetTaskType() != 0x44f) {
-            if (((CWanted_694*)FindPlayerWanted(-1))->Func_57c1b0(ped))
+            if (((CWanted*)FindPlayerWanted(-1))->Func_57c1b0(ped))
                 return 1;
         }
     }
