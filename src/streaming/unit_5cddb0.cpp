@@ -1271,9 +1271,6 @@ int LoadPedObject_5d1e20(const char* l) {
 
 struct C2dEffectStore_5d2 { int count; char effects[1][0x40]; };
 C2dEffectStore_5d2* Get2dEffectStore(); // 0x4cfac0
-struct CModelInfoSlot3_5d2 {
-    void Add2dEffect(void* fx); // 0x4ced30
-};
 void* RwTextureRead(const char* name, const char* mask); // 0x828300 (RenderWare)
 void* RwMalloc(size_t size, int hint);                         // 0x778660
 extern char* gModelInfoPtrs_5d2[20000];                         // 0xb12818
@@ -1315,7 +1312,7 @@ void Load2dEffect_5d2050(const char* l) {
     char* mi = gModelInfoPtrs_5d2[id];
     C2dEffectStore_5d2* st = Get2dEffectStore();
     char* fx = st->effects[st->count++];
-    ((CModelInfoSlot3_5d2*)mi)->Add2dEffect(fx);
+    ((CModelInfoSlot*)mi)->Add2dEffect(fx);
     *(float*)(fx + 0) = x;
     *(float*)(fx + 4) = y;
     *(float*)(fx + 8) = z;
