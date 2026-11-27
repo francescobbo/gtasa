@@ -1434,8 +1434,7 @@ void CUnk_56061a_2::Func_56c180() {
 
 extern unsigned gTime_c0fd74_56d;       // 0xc0fd74
 // sets up (or, for a known id, resets to pos) the chain id; returns 0 when all 8 are in use
-struct CCamera_56cd { bool IsSphereVisible(const CVector* c, float r, const void* m); }; // 0x421df0
-extern CCamera_56cd gCamera_56cd;              // 0xbfc448
+extern CCamera gCamera_56cd;              // 0xbfc448
 extern CPlaceable gCameraPlaceable_56cd;       // 0xbfc448 (its position)
 extern char gCamMat[], gCamMatrix2[]; // 0xbfce94 0xbfcedc
 extern char g_bfcdb8;                          // 0xbfcdb8 (the second matrix is used)
@@ -1453,8 +1452,8 @@ void Func_56cdc0() {
     for (char* r = gRecords_c09ba0; r < gRecords_c09ba0 + 8 * 0x328; r += 0x328) {
         if (!r[0x265])
             continue;
-        if (!gCamera_56cd.IsSphereVisible((CVector*)r, 20.0f, gCamMat)
-            && !(g_bfcdb8 && gCamera_56cd.IsSphereVisible((CVector*)r, 20.0f, gCamMatrix2)))
+        if (!gCamera_56cd.IsSphereVisibleM((CVector*)r, 20.0f, gCamMat)
+            && !(g_bfcdb8 && gCamera_56cd.IsSphereVisibleM((CVector*)r, 20.0f, gCamMatrix2)))
             continue;
         CPlaceable* c = &gCameraPlaceable_56cd;
         CVector* cp = c->m_matrix ? &c->m_matrix->pos : (CVector*)&c->m_placement;
