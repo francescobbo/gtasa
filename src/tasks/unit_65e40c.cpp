@@ -6,7 +6,6 @@
 #include "PedIntelligence.h"
 
 int Func_674d30(void* veh, int door, bool b);       // 0x674d30 the anim flags of a door
-struct CVehicleDoors_65e { void Func_70d1b0(unsigned char mask); }; // 0x70d1b0 sets door bits in +0x486
 bool Func_6754f0(CVehicle* veh, int door);          // 0x6754f0
 char Func_675570(void* veh, int door, CPed* ped);   // 0x675570
 CVector Func_674f20(CVehicle* veh, int door);       // 0x674f20 door position
@@ -19,14 +18,14 @@ int CTaskComplexEnterCar::Func_65e410() { return flag_10_0 && field_14 == 8 ? 10
 void CTaskComplexEnterCar::Func_65e430(CPed* ped) {
     char* t = (char*)this;
     unsigned char f = (unsigned char)Func_674d30(field_c, field_14, true);
-    ((CVehicleDoors_65e*)field_c)->Func_70d1b0(f);
+    ((CVehicle*)field_c)->Func_70d1b0(f);
     field_44 = f;
     t[0x28] = 1;
     ((unsigned char*)field_c)[0x485]++;
     if (field_18) {
         unsigned char g = (unsigned char)Func_674d30(field_c, field_18, true);
         if (g != f) {
-            ((CVehicleDoors_65e*)field_c)->Func_70d1b0(g);
+            ((CVehicle*)field_c)->Func_70d1b0(g);
             field_44 |= g;
         }
     }
