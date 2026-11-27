@@ -9,4 +9,5 @@ public:
     int Func_57b0c0(); // 0x57b0c0 level 5 or flag 0x10  (from unit_4224e0.cpp)
     int Func_57b0e0(); // 0x57b0e0 level 6 or flag 0x20  (from unit_4224e0.cpp)
     void Func_57b6c0(); // 0x57b6c0  (from unit_44a000.cpp)
+    void Func_57b140(); // 0x57b140  (from unit_5c04d8.cpp)
 };

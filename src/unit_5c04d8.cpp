@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Wanted.h"
 #include "PlayerInfo.h"
 #include "ModelInfo.h"
 #include "Text.h"
@@ -140,7 +141,6 @@ struct CCutAudioEntry_5c { const char* name; short track; };
 extern CCutAudioEntry_5c gCutAudio_9436e8[];    // 0x9436e8 (cutscene name -> audio track)
 extern CAudio gAudio_93c998_5cb;            // 0x93c998
 extern CCamera gCamera_bfc448_5cb;         // 0xbfc448
-struct CWanted_5cb { void Func_57b140(); };     // 0x57b140
 extern char gPlayers[][0x190];          // 0xc100d0
 extern unsigned char gPlayerIndex;          // 0xc100bc
 struct CDir_5cb { bool FindItem(const char* name, unsigned* offset, unsigned* size); }; // 0x541db0
@@ -508,7 +508,7 @@ void Func_5caa90() {
     gCutsceneTime_c50f78 = 0.0f;
     g_bd6f38 = 2;
     char* pd = *(char**)(FindPlayerPed(-1) + 0x480);
-    ((CWanted_5cb*)(pd ? *(char**)pd : 0))->Func_57b140();
+    ((CWanted*)(pd ? *(char**)pd : 0))->Func_57b140();
 }
 
 struct CFxMan2_5ca { void Func_4b0db0(void* fx); }; // 0x4b0db0 destroys an fx system
@@ -823,7 +823,7 @@ void Func_5cb4b0() {
     char* ped = FindPlayerPed(-1);
     char* info = gPlayers[gPlayerIndex];
     char* pd = *(char**)(ped + 0x480);
-    ((CWanted_5cb*)(pd ? *(char**)pd : 0))->Func_57b140();
+    ((CWanted*)(pd ? *(char**)pd : 0))->Func_57b140();
     *(unsigned*)(ped + 0x1c) &= ~0x80u;
     ((CPlayerPed*)ped)->Func_6271c0();
     *(unsigned short*)(GetPad(0) + 0x10e) |= 0x80;
