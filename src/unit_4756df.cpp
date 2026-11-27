@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "TaskMgr.h"
 #include "Fx.h"
 #include "Ped.h"
 #include "Vector.h"
@@ -900,7 +901,6 @@ struct CGroupMembers_7f6 {
 };
 extern char gPedGroups_c96788[][0x2d4];                // 0xc96788 (group + 8)
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50
-struct CTaskMgr_818 { void* GetSimplestActiveTask(); }; // 0x6adb90
 void* TaskNew_829(unsigned size);                         // 0x639c00
 struct CTaskRunAnimLoop_829 {
     void Ctor(const char* anim, const char* block, int flags, float blend, float f); // 0x651c70
@@ -1015,7 +1015,7 @@ char CRunningScript::ProcessCommands2000To2099(int command) {
         } else if (!(*(unsigned char*)(p + 0x46c) & 1)) {
             int f = *(int*)(p + 0x470);
             if ((f & 0x10) || f < 0) {
-                CTaskMgr_818* tm = (CTaskMgr_818*)(*(char**)(p + 0x47c) + 4);
+                CTaskMgr* tm = (CTaskMgr*)(*(char**)(p + 0x47c) + 4);
                 if (tm->GetSimplestActiveTask()) {
                     char* t = (char*)tm->GetSimplestActiveTask();
                     typedef int(__thiscall * GetType)(char*);
