@@ -6,4 +6,5 @@ struct CVector;
 class CPathNode {
 public:
     void Func_690970(CVector* out); // 0x690970  (from unit_6939c0.cpp)
+    CVector GetPos(); // 0x421b80  (from unit_4224e0.cpp)
 };

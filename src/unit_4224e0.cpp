@@ -1,4 +1,5 @@
 #include <math.h>
+#include "PathNode.h"
 #include "VehCtor.h"
 #include "IdList.h"
 #include "Wanted.h"
@@ -207,10 +208,9 @@ int ChoosePoliceCarModel_422b70(int noFifth) {
 void Func_422c70(int a0) { Func_632290(a0); }
 
 extern char* gPathNodes_9e7294[0x48]; // 0x9e7294 (ThePaths +0x804: nodes per area)
-struct CPathNode_4234 { CVector GetPos(); }; // 0x421b80
 extern char* gPathNodes_4234[0x48];          // 0x9e7294 (ThePaths +0x804)
-static CPathNode_4234* Node_4234(unsigned a) {
-    return (CPathNode_4234*)(gPathNodes_4234[a & 0xffff] + (a >> 16) * 0x1c);
+static CPathNode* Node_4234(unsigned a) {
+    return (CPathNode*)(gPathNodes_4234[a & 0xffff] + (a >> 16) * 0x1c);
 }
 // the turn at node b on the way a -> b -> c: 0 (unknown), 1 straight (dot above 0.4), else 2 / 4 by the
 // side (cross product), sharp set below -0.3
@@ -222,13 +222,13 @@ char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp) {
     if ((unsigned short)c == 0xffff || !gPathNodes_4234[a & 0xffff] || !gPathNodes_4234[b & 0xffff]
         || !gPathNodes_4234[c & 0xffff])
         return 0;
-    CPathNode_4234* nb = Node_4234(b);
-    CPathNode_4234* na = Node_4234(a);
+    CPathNode* nb = Node_4234(b);
+    CPathNode* na = Node_4234(a);
     double t = nb->GetPos().x;
     float d1x = (float)(t - na->GetPos().x);
     t = nb->GetPos().y;
     float d1y = (float)(t - na->GetPos().y);
-    CPathNode_4234* nc = Node_4234(c);
+    CPathNode* nc = Node_4234(c);
     t = nc->GetPos().x;
     float d2x = (float)(t - nb->GetPos().x);
     t = nc->GetPos().y;
