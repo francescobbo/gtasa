@@ -848,7 +848,7 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
             v.y = *(float*)(d + 0x3c);
             v.z = *(float*)(d + 0x40);
             gBreakMgr_5b5110.Func_5b58a0(this, &v, *(float*)(d + 0x44),
-                                          damage * *(float*)(d + 0x18) > 150.0f * *(float*)(d + 0x34));
+                                          damage * *(float*)(d + 0x18) > 150.0 * *(float*)(d + 0x34));
             m_flags &= ~0x81;
             if (!IsStaticOrWaitingForCollision())
                 RemoveFromMovingList();
@@ -938,10 +938,12 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         gFx_b125e0.Func_4a4ef0(m, (CVector*)colPoint, (CVector*)normal);
         fx = gFxManager.Func_4b0b50(*(CFxSystemBP**)((char*)m_objectData + 0x30), &m, 0, false);
     } else {
-        CMatrix m(*m_matrix);
+        CMatrix* mm = m_matrix;
+        CMatrix m(*mm);
         CVector off = *(CVector*)((char*)m_objectData + 0x24);
         CVector t;
-        CVector r = *Func_5b3260(&t, &m, &off);
+        CVector* rp = Func_5b3260(&t, &m, &off);
+        CVector r = *rp;
         CVector* q = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         r.x = q->x + r.x;
         r.y = q->y + r.y;
@@ -988,10 +990,12 @@ void CObject::Func_5b8490() {
         }
     }
     if (((char*)m_objectData)[0x20] == 2) {
-        CMatrix m(*m_matrix);
+        CMatrix* mm = m_matrix;
+        CMatrix m(*mm);
         CVector off = *(CVector*)((char*)m_objectData + 0x24);
         CVector t;
-        CVector r = *Func_5b3260(&t, &m, &off);
+        CVector* rp = Func_5b3260(&t, &m, &off);
+        CVector r = *rp;
         CVector* q = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         r.x = q->x + r.x;
         r.y = q->y + r.y;
