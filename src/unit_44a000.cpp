@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "VehCtor.h"
 #include "FrontEndAudio.h"
 #include "Fx.h"
 #include "HudColours.h"
@@ -522,17 +523,6 @@ extern char gStreamingInfo[][0x14];       // 0x95c8a0 (+0x10 load state)
 extern char g_916448, g_916449;      // 0x916448, 0x916449 (the next vehicle's colours)
 extern char* gModelInfos_44ad[];               // 0xb12818
 void* VehicleNew(unsigned size);          // 0x71d270
-struct CVehCtor_44ad {
-    char* Ctor_6fd7a0(int m, int c);     // 0x6fd7a0
-    char* Ctor_7032e0(int m, int c);     // 0x7032e0
-    char* Ctor_6f8a10(int m, int c);     // 0x6f8a10
-    char* Ctor_6fdb00(int m, int c);     // 0x6fdb00
-    char* Ctor_7054c0(int m, int c);     // 0x7054c0
-    char* Ctor_6f3a90(int m, int c);     // 0x6f3a90
-    char* Ctor_6ee0a0(int m, int c);     // 0x6ee0a0
-    char* Ctor_6ee540(int m, int c);     // 0x6ee540
-    char* Ctor_6def80(int m, int c, int a); // 0x6def80 (the default)
-};
 // a stored car back as a vehicle once its model and upgrades are loaded (else requested, 0 returned): type
 // by the model's vehicle type, position, forward, flags, upgrades and colours from the record
 // 0x44ad30
@@ -559,41 +549,41 @@ char* CStoredCar_44b::RestoreCar() {
     switch (*(int*)(gModelInfos_44ad[model] + 0x3c)) {
     case 1:
         m = VehicleNew(0x99c);
-        v = m ? ((CVehCtor_44ad*)m)->Ctor_6fd7a0(model, 1) : 0;
+        v = m ? ((CVehCtor*)m)->Ctor1(model, 1) : 0;
         break;
     case 2:
         m = VehicleNew(0x9bc);
-        v = m ? ((CVehCtor_44ad*)m)->Ctor_7032e0(model, 1) : 0;
+        v = m ? ((CVehCtor*)m)->Ctor2(model, 1) : 0;
         break;
     case 3:
         m = VehicleNew(0xa18);
-        v = m ? ((CVehCtor_44ad*)m)->Ctor_6f8a10(model, 1) : 0;
+        v = m ? ((CVehCtor*)m)->Ctor3(model, 1) : 0;
         break;
     case 4:
         m = VehicleNew(0xa04);
-        v = m ? ((CVehCtor_44ad*)m)->Ctor_6fdb00(model, 1) : 0;
+        v = m ? ((CVehCtor*)m)->Ctor4(model, 1) : 0;
         break;
     case 5:
         m = VehicleNew(0x7e8);
-        v = m ? ((CVehCtor_44ad*)m)->Ctor_6f3a90(model, 1) : 0;
+        v = m ? ((CVehCtor*)m)->Ctor5(model, 1) : 0;
         break;
     case 9:
         m = VehicleNew(0x814);
-        v = m ? ((CVehCtor_44ad*)m)->Ctor_6ee0a0(model, 1) : 0;
+        v = m ? ((CVehCtor*)m)->Ctor9(model, 1) : 0;
         v[0x614] |= 0x10; // also through NULL, sic
         break;
     case 10:
         m = VehicleNew(0x838);
-        v = m ? ((CVehCtor_44ad*)m)->Ctor_6ee540(model, 1) : 0;
+        v = m ? ((CVehCtor*)m)->Ctor10(model, 1) : 0;
         v[0x614] |= 0x10;
         break;
     case 11:
         m = VehicleNew(0x9f4);
-        v = m ? ((CVehCtor_44ad*)m)->Ctor_7054c0(model, 1) : 0;
+        v = m ? ((CVehCtor*)m)->Ctor11(model, 1) : 0;
         break;
     default:
         m = VehicleNew(0x988);
-        v = m ? ((CVehCtor_44ad*)m)->Ctor_6def80(model, 1, 1) : 0;
+        v = m ? ((CVehCtor*)m)->CtorDefault(model, 1, 1) : 0;
         break;
     }
     float px = *(float*)r, py = *(float*)(r + 4), pz = *(float*)(r + 8);
