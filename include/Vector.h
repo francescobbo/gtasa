@@ -9,12 +9,15 @@ struct CVector {
     float NormaliseAndMag();                  // 0x5b33f0 the same, returning the old length (1 when zero)
     float Magnitude2D();                      // 0x406ec0 sqrt(x*x + y*y)
     CVector& operator-=(const CVector& v);    // 0x406f00
+    CVector& operator+=(const CVector& v) { x += v.x; y += v.y; z += v.z; return *this; } // inline in the original (0x555cd0)
     CVector& operator/=(float f);             // 0x410410
     float MagnitudeSqr();                     // 0x406f30
     float Magnitude();                        // 0x408600
     float MagnitudeSqrInline() const { return x * x + y * y + z * z; } // MagnitudeSqr (0x406f30) where the original inlines it
 };
 float DotProduct(const CVector& a, const CVector& b);     // 0x410150
+// DotProduct where the original inlines it (CPhysical collision code: y term first, as 0x410150)
+inline float DotProductInline(const CVector& a, const CVector& b) { return a.y * b.y + a.x * b.x + a.z * b.z; }
 CVector operator+(const CVector& a, const CVector& b);    // 0x410200
 CVector operator-(const CVector& a, const CVector& b);    // 0x410240
 CVector operator*(float f, const CVector& v);             // 0x410280
