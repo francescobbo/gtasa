@@ -1,4 +1,5 @@
 #include "Matrix.h"
+#include "Rect.h"
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
@@ -361,9 +362,8 @@ void CUnk_440b90_3::Func_4422e0() {
     }
 }
 
-struct CRect_442 { float left, bottom, right, top; };
 struct CQuadTreeNode_442 {
-    CQuadTreeNode_442(const CRect_442& r, int depth); // 0x568320
+    CQuadTreeNode_442(const CRect& r, int depth); // 0x568320
 };
 // quad tree node pool allocation (operator new in the original)
 void* QuadTreeNodeAlloc_568860(size_t size); // 0x568860
@@ -401,7 +401,7 @@ char* CEntryExitPool_441::New() {
 // entry/exit manager: a 4-level quad tree over the map and a pool of 400 entry/exits (0x3c bytes)
 // 0x4423b0
 void Func_4423b0() {
-    CRect_442 r;
+    CRect r;
     r.left = -3000.0f;
     r.top = -3000.0f;
     r.right = 3000.0f;
@@ -456,9 +456,8 @@ struct CMatrix_442 {
     int ownsRw;
 };
 float* TransformPoint_442(float* out, CMatrix_442* m, const float* v); // 0x5b3320
-struct CRect_4426 { float left, bottom, right, top; };
 struct CQuadTreeNode_4426 {
-    void AddItem(void* item, const CRect_4426& r); // 0x5688b0
+    void AddItem(void* item, const CRect& r); // 0x5688b0
 };
 extern CQuadTreeNode_4426* gEntryExitTree_4426; // 0x9e22a8
 extern char g_9e2210;            // 0x9e2210
@@ -521,7 +520,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
         c[i][0] += x;
         c[i][1] += y;
     }
-    CRect_4426 r;
+    CRect r;
     r.right = c[0][0];
     r.left = c[1][0];
     if (c[0][0] < c[1][0]) {
