@@ -191,10 +191,6 @@ class CTaskAllocator* Func_615d70(CPedGroup* g, CPed* o, CPed* p) {
 // CEventCreatePartnerTask for it and the group +0 o; the other members look at that follower
 extern const char g_str_8b74e0[]; // 0x8b74e0 "CompDoDealResp"
 struct CEventGroupView_617 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
-struct CTaskRaw_615f {
-    void* Ctor_6b0740(const char* name, void* target, unsigned char b, float f, CVector v); // 0x6b0740 (0x74)
-    void Func_6b07f0();                                                                      // 0x6b07f0 dtor
-};
 struct CIKChains_615 {
     void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9,
                      int a10, char force); // 0x636750
@@ -235,7 +231,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
     char task[0x74];
-    ((CTaskRaw_615f*)task)->Ctor_6b0740(g_str_8b74e0, o, 1, 0.0f, zero);
+    ((CTask*)task)->Ctor_6b0740(g_str_8b74e0, o, 1, 0.0f, zero);
     g->intel.SetTask_612fe0(best, (CTask*)task, g->intel.pairs_c, -1, false);
     CEventCreatePartnerTask ev(0, best, false, 0.0f);
     ((CEventGroupView_617*)((char*)o->m_intelligence + 0x68))->Add(&ev, 0);
@@ -246,7 +242,7 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
             gIkMgr.Func_636750((int)g_str_8b74e0, q, (int)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = (int)o;
-    ((CTaskRaw_615f*)task)->Func_6b07f0();
+    ((CTask*)task)->Func_6b07f0();
     return 0;
 }
 

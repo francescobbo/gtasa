@@ -56,6 +56,8 @@ public:
     void Func_6a6fd0(CPed* ped); // 0x6a6fd0  (from Ped.cpp)
     void Func_6b7940(CPed* ped); // 0x6b7940  (from Ped.cpp)
     void Func_6ab620(CPed* ped); // 0x6ab620  (from Ped.cpp)
+    void* Ctor_6b0740(const char* name, void* target, unsigned char b, float f, CVector v); // 0x6b0740 (0x74)  (from unit_617381.cpp)
+    void Func_6b07f0();                                                                      // 0x6b07f0 dtor  (from unit_617381.cpp)
 
     CTask* parent; // +0x4, set by CTaskComplex::SetSubTask (0x639ab0)
 };
