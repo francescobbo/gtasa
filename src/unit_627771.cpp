@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Intel.h"
 #include "Camera.h"
 #include "Weapon.h"
 #include "PedGroup.h"
@@ -240,9 +241,6 @@ void CPlayerPed::Func_629410(CVector* target) {
 struct CUnk730_629e {
     void Func_549220(); // 0x549220 (ped +0x730)
 };
-struct CIntel_629e {
-    void Func_61e1a0(); // 0x61e1a0
-};
 struct CTaskMgr_629e {
     void SetTask(void* task, int slot, int a);        // 0x6add10
     void SetTaskSecondary(void* task, int slot);      // 0x6adda0
@@ -350,7 +348,7 @@ void CPlayerPed::SetInitialState(bool groupMember) {
     p->SetMoveState(1);
     *(unsigned*)(b + 0x46c) &= 0xfbffffff;
     *(unsigned*)(b + 0x474) = (*(unsigned*)(b + 0x474) & 0xffffffbd) | 0x4000000;
-    (*(CIntel_629e**)(b + 0x47c))->Func_61e1a0();
+    (*(CIntel**)(b + 0x47c))->Func_61e1a0();
     RemoveAllAssociations(*(void**)(b + 0x18));
     void* t = TaskNew(0x1c);
     t = t ? ((CTaskCtor_629e*)t)->PlayerOnFoot() : 0;
