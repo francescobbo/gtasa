@@ -937,13 +937,6 @@ bool CDoor_6cf::Func_6f6300() {
 struct CTransmission_70a230 {
     void InitGears(); // 0x70a230
 };
-struct CHandlingMgr_6f8470 {
-    int   Func_6f8470(const char* word, const char* names, int len, int count);
-    void  Func_6f85b0(void* car);
-    void  Func_6f8860(void* boat);
-    void* Func_6f8920(int index);
-    void* Func_6f88f0(unsigned char index);
-};
 #define HF(p, o) (*(float*)((char*)(p) + (o)))
 
 // ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
@@ -1009,7 +1002,7 @@ bool CFloat_6f8::Process(char* e, float buoyancy, CVector* force, CVector* torqu
 
 // index of `word` in a table of `count` fixed-width names (count if absent)
 // 0x6f8470
-int CHandlingMgr_6f8470::Func_6f8470(const char* word, const char* names, int len, int count) {
+int CHandlingMgr::Func_6f8470(const char* word, const char* names, int len, int count) {
     char buf[20];
     for (int i = 0; i < count; i++, names += len) {
         int n = strlen(names);
@@ -1033,7 +1026,7 @@ short CHandlingMgr::GetHandlingId(const char* name) {
 
 // derived car handling values
 // 0x6f85b0
-void CHandlingMgr_6f8470::Func_6f85b0(void* p) {
+void CHandlingMgr::Func_6f85b0(void* p) {
     char* car = (char*)p;
     int gears = car[0x20] & 0xff;
     float a = HF(car, 0x7c) * 0.0004f;
@@ -1095,7 +1088,7 @@ void CUnk_6f3e47_2::Func_6f87e0(CUnk_6f3e47_2* p0) {
 }
 
 // 0x6f8860
-void CHandlingMgr_6f8470::Func_6f8860(void* p) {
+void CHandlingMgr::Func_6f8860(void* p) {
     char* boat = (char*)p;
     HF(boat, 0x14) = sinf((float)(HF(boat, 0x14) * 3.1415927410125732 / 180.0));
     HF(boat, 0x18) = (float)(HF(boat, 0x18) * 3.1415927410125732 / 180.0);
@@ -1105,7 +1098,7 @@ void CHandlingMgr_6f8470::Func_6f8860(void* p) {
 
 // bike handling entry for a vehicle index (0xba..0xd1), else the first entry
 // 0x6f88f0
-void* CHandlingMgr_6f8470::Func_6f88f0(unsigned char i) {
+void* CHandlingMgr::Func_6f88f0(unsigned char i) {
     if ((unsigned char)(i + 0x46) <= 0x17)
         return (char*)this + 0x7b24 + i * 0x58;
     return (char*)this + 0xbb14;
@@ -1113,7 +1106,7 @@ void* CHandlingMgr_6f8470::Func_6f88f0(unsigned char i) {
 
 // flying handling entry for a vehicle index (0xaf..0xba), else the default entry
 // 0x6f8920
-void* CHandlingMgr_6f8470::Func_6f8920(int index) {
+void* CHandlingMgr::Func_6f8920(int index) {
     unsigned char i = (unsigned char)index;
     if ((unsigned char)(i + 0x51) <= 0xb)
         return (char*)this + 0x9a50 + i * 0x3c;
