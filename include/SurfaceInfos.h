@@ -26,4 +26,6 @@ public:
     bool Func_576e30(int s); // 0x576e30  (from Ped.cpp)
     bool Func_577050(int s); // 0x577050  (from Ped.cpp)
     bool Func_576f50(int s); // 0x576f50  (from Ped.cpp)
+    bool Func_576ed0(int s); // 0x576ed0  (from Ped.cpp)
+    bool Func_577030(int s); // 0x577030  (from Ped.cpp)
 };

@@ -1160,8 +1160,7 @@ void AddParticle_601(int type, void* tex, CVector* pos, float a, float b, float 
                      int f, int g, float h, int life, float i); // 0x746680
 extern void* gTex_cdb310;                   // 0xcdb310
 extern void* gShadowTex;                   // 0xcdb2f4
-struct CSurfaceInfos_601 { bool Func_577030(int s); bool Func_576ed0(int s); }; // 0x577030, 0x576ed0
-extern CSurfaceInfos_601 gSurfaceInfos_601;     // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos_601;     // 0xc0c750
 extern CPlaceable gCamPlaceable_601;            // 0xbfc448
 extern float g_d0d074;                      // 0xd0d074
 bool WheelEffectsInterior();                         // 0x7608d0
