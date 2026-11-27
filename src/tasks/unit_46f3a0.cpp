@@ -1,4 +1,5 @@
 #include <math.h>
+#include "PedPool.h"
 #include "Audio.h"
 #include "Placeable.h"
 #include <string.h>
@@ -702,8 +703,7 @@ extern char gZoneInfo[][0x11];               // 0xc2f008
 extern char gOnscreenTimers[8][0x30];        // 0xca7340
 int  FindIplSlot(const char* name);          // 0x404ba0
 void RequestIplAndIgnore(int slot);          // 0x405950
-struct CPedPool_470 { char* AtHandle(int h); };  // 0x4049e0
-extern CPedPool_470* gPedPool_470_h;             // 0xc018a8
+extern CPedPool* gPedPool_470_h;             // 0xc018a8
 struct CAcquaintance_470 { void SetAsAcquaintance(int how, unsigned bits); }; // 0x625800
 int  GetPedTypeBit(int a0);                    // 0x6251d0
 extern int gCurrArea;                        // 0xbffbe4
