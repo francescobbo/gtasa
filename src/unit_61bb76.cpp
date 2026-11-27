@@ -667,7 +667,6 @@ struct CTaskInit_61d {
     void* Func_65fb50(void* veh, int a1, int a2);     // 0x65fb50 CTaskSimpleCarDrive (0x60)
     void* Func_651550(int time, bool a, bool b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
 };
-struct CEventHandler_61d { void HandleEvents(); void Flush_4cd400(); };     // 0x4cdf00, 0x4cd400
 void Func_624f50(); // 0x624f50
 // 0x61d810
 void CUnk_61bb76::Func_61d810(bool primary, bool secondary) {
@@ -693,7 +692,7 @@ void CUnk_61bb76::Func_61d810(bool primary, bool secondary) {
             CEventScriptCommand ev(3, t, false);
             ((CEventGroup*)events)->Add(&ev, 0);
         }
-        ((CEventHandler_61d*)((char*)this + 0x34))->HandleEvents();
+        ((CEventHandler*)((char*)this + 0x34))->HandleEvents();
         ((CTaskMgr*)((char*)this + 4))->ManageTasks();
         Func_624f50();
     }
@@ -745,7 +744,7 @@ void CUnk_61bb76::Func_61da30(bool setDefault) {
     if (t && t->GetTaskType() == 0x131)
         sec3 = t->Clone();
     ((CEventGroup*)((char*)this + 0x68))->Flush(true);
-    ((CEventHandler_61d*)((char*)this + 0x34))->Flush_4cd400();
+    ((CEventHandler*)((char*)this + 0x34))->Flush_4cd400();
     ((CTaskMgr*)tm)->Flush_6ada60();
     Func_624f50();
     CPed* ped = (CPed*)field_0;
@@ -874,7 +873,7 @@ void CUnk_61bb76::Func_61dd90() {
 }
 
 // 0x61dfa0
-void CUnk_61bb76::Func_61dfa0() { ((CEventHandler_61d*)((char*)this + 0x34))->HandleEvents(); }
+void CUnk_61bb76::Func_61dfa0() { ((CEventHandler*)((char*)this + 0x34))->HandleEvents(); }
 
 // 0x61dfb0
 int CUnk_61bb76::Func_61dfb0(CPed* p) {

@@ -7,4 +7,6 @@ class CEventHandler {
 public:
     CEvent* Func_4c1cf0(); // 0x4c1cf0  (from unit_623985.cpp)
     void Func_612ef0(CEvent* e); // 0x612ef0  (from CEventGroup.cpp)
+    void Flush_4cd400(); // 0x4cd400  (from unit_61bb76.cpp)
+    void HandleEvents(); // 0x4cdf00  (from unit_61bb76.cpp)
 };
