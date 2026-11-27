@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CPedIntel {
 public:
+    void* Func_61d4b0(); // 0x61d4b0  (from unit_47a1b1.cpp)
 };

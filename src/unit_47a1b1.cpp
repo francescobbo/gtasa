@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "PedIntel.h"
 #include "SurfaceInfos.h"
 #include "Vehicle.h"
 #include "TaskMgr.h"
@@ -1324,7 +1325,6 @@ struct CDecisionMakers_f2;
 CDecisionMakers_f2* GetDecisionMakers_f2();      // 0x46d320
 extern unsigned char gDecisionMakerUsed_f[20];   // 0xc97e64: slot used
 int  Func_446950();                            // 0x446950
-struct CPedIntel2_f { void* Func_61d4b0(); };    // 0x61d4b0
 extern char gPlayers_f[2][0x190];                // 0xc100d0
 extern CPedPool* gPedPool_f2;                 // 0xc018a8
 // commands 2500-2599; written lazily: a command not written yet stops at its original case label
@@ -1582,7 +1582,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
         return 0;
     case 0xa0c: // condition: player (index) ped intelligence 0x61d4b0 non-null
         CollectParameters(1);
-        UpdateCompareFlag(((CPedIntel2_f*)*(char**)(*(char**)gPlayers_f[gScriptParams[0]] + 0x47c))->Func_61d4b0() != 0);
+        UpdateCompareFlag(((CPedIntel*)*(char**)(*(char**)gPlayers_f[gScriptParams[0]] + 0x47c))->Func_61d4b0() != 0);
         return 0;
     case 0xa09: { // ped (handle): param 1 ? 0x60bca0(0) : 0x60bcb0
         CollectParameters(2);
