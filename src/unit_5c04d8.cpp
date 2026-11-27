@@ -1,4 +1,5 @@
 #include <string.h>
+#include "PlayerInfo.h"
 #include "ModelInfo.h"
 #include "Text.h"
 #include "Audio.h"
@@ -140,7 +141,6 @@ extern CCutAudioEntry_5c gCutAudio_9436e8[];    // 0x9436e8 (cutscene name -> au
 extern CAudio gAudio_93c998_5cb;            // 0x93c998
 extern CCamera gCamera_bfc448_5cb;         // 0xbfc448
 struct CWanted_5cb { void Func_57b140(); };     // 0x57b140
-struct CPlayerInfo_5cb { void Func_561590(char on, float radius); }; // 0x561590
 extern char gPlayers[][0x190];          // 0xc100d0
 extern unsigned char gPlayerIndex;          // 0xc100bc
 struct CDir_5cb { bool FindItem(const char* name, unsigned* offset, unsigned* size); }; // 0x541db0
@@ -601,7 +601,7 @@ void Func_5cac20() {
     g_bd6f3d = 0;
     *(unsigned*)(FindPlayerPed(-1) + 0x1c) |= 0x80;
     *(unsigned short*)(GetPad(0) + 0x10e) &= 0xff7f;
-    ((CPlayerInfo_5cb*)gPlayers[gPlayerIndex])->Func_561590(0, 10000.0f);
+    ((CPlayerInfo*)gPlayers[gPlayerIndex])->Func_561590(0, 10000.0f);
     if (_stricmp(gCutsceneName_c50f7c, "finale")) {
         gAudio_93c998_5ca.Func_513220(1);
         gAudio_93c998_5ca.Func_512f70();
@@ -770,7 +770,7 @@ void Func_5cb3c0() {
         gCamera_bfc448_5cb3.Func_521860();
     }
     *(unsigned*)(FindPlayerPed(-1) + 0x1c) |= 0x80;
-    ((CPlayerInfo_5cb*)gPlayers[gPlayerIndex])->Func_561590(0, 10000.0f);
+    ((CPlayerInfo*)gPlayers[gPlayerIndex])->Func_561590(0, 10000.0f);
 }
 
 // true unless the cutscene camera (gCutCamLoaded) is still running (0x5176a0 below 1)
@@ -827,7 +827,7 @@ void Func_5cb4b0() {
     *(unsigned*)(ped + 0x1c) &= ~0x80u;
     ((CPlayerPed*)ped)->Func_6271c0();
     *(unsigned short*)(GetPad(0) + 0x10e) |= 0x80;
-    ((CPlayerInfo_5cb*)info)->Func_561590(1, 10000.0f);
+    ((CPlayerInfo*)info)->Func_561590(1, 10000.0f);
     sprintf(g_bfe9b0, "%s.CUT", gCutsceneName_c50f7c);
     unsigned offset, size;
     if (!gCutDir_bd62b4->FindItem(g_bfe9b0, &offset, &size)) {
