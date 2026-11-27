@@ -321,6 +321,9 @@ public:
     virtual void Vfunc18(); // 0x5b6060
     virtual bool Vfunc19(); // 0x56b180
     virtual void Vfunc20(int a0); // 0x569f00
+    void Func_5b6280(float f); // 0x5b6280  (from unit_46f3a0.cpp)
+    char* Func_5b62a0();       // 0x5b62a0 an entity of the object  (from unit_46f3a0.cpp)
+    void Func_5b62c0();        // 0x5b62c0  (from unit_46f3a0.cpp)
     void* m_listNode;          // +0x138 node {object, next, prev} in the list at 0xc2e000 (some models)
     unsigned char m_objectType; // +0x13c 1 after init (3: counted in 0xc41b10)
     unsigned char field_13d;   // +0x13d
