@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "FxQuality.h"
 #include "Placeable.h"
 #include "Vector.h"
 #include <windows.h>
@@ -333,8 +334,7 @@ void DrawBarChart(float x, float y, unsigned short width, unsigned char height, 
     }
 }
 
-struct CFxQuality_758 { int GetQuality(); }; // 0x4a4ff0
-extern CFxQuality_758 gFx;    // 0xb125e0
+extern CFxQuality gFx;    // 0xb125e0
 extern char* gRwCamera_ca3da8_758;           // 0xca3da8
 // effects quality above 0 and a raster of at least 32 bits depth
 // 0x758680
@@ -346,7 +346,7 @@ void CUnk_756aa0_2::Func_758680(CUnk_756aa0_2* p0, CUnk_756aa0_2* p1) {
 
 // 0x7587a0
 bool Func_7587a0() {
-    if (gFx.GetQuality() < 1 || *(int*)(*(char**)(gRwCamera_ca3da8_758 + 0x60) + 0x14) < 0x20)
+    if (gFx.GetFxQuality() < 1 || *(int*)(*(char**)(gRwCamera_ca3da8_758 + 0x60) + 0x14) < 0x20)
         return false;
     return true;
 }
