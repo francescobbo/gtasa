@@ -1842,10 +1842,7 @@ void RenderSkidmarks() {
 }
 
 extern char g_abaa48; // 0xabaa48
-struct CSkidmarkCamera_74c {
-    bool IsSphereVisible(const CVector* center, float radius); // 0x421f00
-};
-extern CSkidmarkCamera_74c gSkidmarkCamera_74c; // 0xbfc448
+extern CCamera gSkidmarkCamera_74c; // 0xbfc448
 
 // 0x74cd20
 void RegisterWheelSkidmark_718(void* key, CVector* point, float dirX, float dirY, int type, char* flags,
