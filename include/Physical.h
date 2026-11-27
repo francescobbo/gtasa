@@ -65,7 +65,6 @@ public:
     virtual int ProcessEntityCollision(int a0, int a1); // 0x557c30 (returns a count of col points, see 0x55de60) (name from behaviour)
     void DetachFromEntityWithPush(float a, float b, float strength, bool push); // 0x555210 (name from behaviour)
     void DetachFromEntity(); // 0x5555a0 (name from behaviour)
-    bool Func_5557b0(int type, bool* flag); // 0x5557b0 whether a hit of that type affects it
     static void PlaceAttached(CPhysical* a, CPhysical* b, CVector offset); // 0x557ce0 (name from behaviour)
     float ApplyStaticHit(CVector normal, float elasticity, float friction, CVector* point); // 0x557df0 (name from behaviour)
     CPhysical* AttachToEntity(CPhysical* e, float ox, float oy, float oz, float rx, float ry, float rz); // 0x55e370 (name from behaviour)
