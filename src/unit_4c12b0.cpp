@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "TaskMgr.h"
 #include "EventGroup.h"
 #include "Task.h"
 #include "Ped.h"
@@ -164,16 +165,10 @@ int CEventHandler_4cd::GetCurrentEventType() {
 }
 
 // placeholders for the ped intelligence (ped +0x47c) and its task manager (+0x4)
-struct CTaskMgr_4c {
-    CTask* GetTaskPrimary(int i);            // 0x6ad9d0
-    void SetTask(CTask* t, int slot, int b); // 0x6add10
-    void SetTaskSecondary(CTask* t, int slot); // 0x6adda0
-    void Func_6ade20();                      // 0x6ade20
-};
 struct CIntel_4c {
     char pad_0[4];
-    CTaskMgr_4c taskMgr;  // +0x4
-    char pad_[0x10 - 4 - sizeof(CTaskMgr_4c)];
+    CTaskMgr taskMgr;  // +0x4
+    char pad_[0x10 - 4 - sizeof(CTaskMgr)];
     CTask* field_10;      // +0x10
     CTask* field_14;      // +0x14
     char pad_18[0x68 - 0x18];
