@@ -311,13 +311,6 @@ void Func_66ca90(CPed* ped, CVehicle* veh, int door) {
 // (player on foot, a stand-still for mission peds, else its wander) and +0x474 |= 8
 void Func_5fbee0();                                // 0x5fbee0
 void Func_675dc0(CPed* ped);                       // 0x675dc0
-struct CVehicleV_66c {
-    void Func_70d1f0(int door);  // 0x70d1f0
-    void Func_70b9a0(int a);     // 0x70b9a0 the driver removed
-    void Func_70b630(CPed* ped); // 0x70b630 a passenger removed
-    bool Func_70c4c0();          // 0x70c4c0
-    void Func_70c480(int a);     // 0x70c480
-};
 bool Func_44b8f0(CVector* pos);                        // 0x44b8f0
 CTask* GetWanderTaskByPedType(CPed* ped);          // 0x69ece0
 struct CStandStillInit_66c { void* Func_651550(int time, bool a, bool b, float r); }; // 0x651550
@@ -339,20 +332,20 @@ bool CTaskSimpleCarSetPedOut::Vfunc7(void* pp) {
     }
     if (ped->field_58c) {
         if (field_14)
-            ((CVehicleV_66c*)field_8)->Func_70d1f0(field_14);
+            ((CVehicle*)field_8)->Func_70d1f0(field_14);
         if (field_15)
             *((char*)field_8 + 0x485) -= field_15;
         char* veh = (char*)ped->field_58c;
         if (*(CPed**)(veh + 0x460) == ped) {
-            ((CVehicleV_66c*)veh)->Func_70b9a0(!field_10);
+            ((CVehicle*)veh)->Func_70b9a0(!field_10);
             veh = (char*)ped->field_58c;
             *(unsigned char*)(veh + 0x36) = (*(unsigned char*)(veh + 0x36) & 7) | 0x20;
             if (*(int*)((char*)ped->field_58c + 0x4f8) == 5)
                 *(int*)((char*)ped->field_58c + 0x4f8) = 1;
-            if (*(int*)((char*)ped + 0x598) == 6 && ((CVehicleV_66c*)ped->field_58c)->Func_70c4c0())
-                ((CVehicleV_66c*)ped->field_58c)->Func_70c480(0);
+            if (*(int*)((char*)ped + 0x598) == 6 && ((CVehicle*)ped->field_58c)->Func_70c4c0())
+                ((CVehicle*)ped->field_58c)->Func_70c480(0);
         } else
-            ((CVehicleV_66c*)veh)->Func_70b630(ped);
+            ((CVehicle*)veh)->RemovePassenger((char *)(ped));
         CVector pos = *(ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement);
         if (Func_44b8f0(&pos)) {
             *((unsigned char*)ped->field_58c + 0x4a8) &= 0xe7;
