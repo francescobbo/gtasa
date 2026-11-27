@@ -740,8 +740,7 @@ struct CObjectF_lb9 { float Func_5b6260(); }; // 0x5b6260
 extern int gChainControl;               // 0xc09ad8
 extern char g_94bd45;              // 0x94bd45
 void* TaskNew_lb9(unsigned size);      // 0x639c00
-struct CPedPoolH_lb9 { char* AtHandle(int h); }; // 0x4049e0
-extern CPedPoolH_lb9* gPedPoolH_lb9;   // 0xc018a8
+extern CPedPool* gPedPoolH_lb9;   // 0xc018a8
 // commands 1900-1999; written lazily: a command not written yet stops at its original case label
 // 0x4708b0
 char CRunningScript::ProcessCommands1900To1999(int command) {
