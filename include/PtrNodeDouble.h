@@ -5,8 +5,8 @@
 class CPtrListDouble;
 class CPtrNodeDouble {
 public:
+    void* item;            // +0x0
+    CPtrNodeDouble* next;  // +0x4
+    CPtrNodeDouble* prev;  // +0x8
     void AddToList(CPtrListDouble* list); // 0x5422e0 links this node in at the list's head
-    void* item;           // +0x0
-    CPtrNodeDouble* next; // +0x4
-    CPtrNodeDouble* prev; // +0x8
 };

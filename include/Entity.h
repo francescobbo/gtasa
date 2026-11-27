@@ -18,7 +18,7 @@ struct CEntityFlags {
     unsigned bit6 : 1;
     unsigned bit7 : 1;
     unsigned bit8 : 1;
-    unsigned bit9 : 1;
+    unsigned bit9 : 1; // copied from a dummy by CObject(CDummyObject*) (0x5b8fb0)
     unsigned bit10 : 1;
     unsigned bit11 : 1;
     unsigned bit12 : 1;

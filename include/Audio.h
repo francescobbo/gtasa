@@ -2,6 +2,7 @@
 struct CVector;
 class CPed;
 class CEntity;
+class CObject;
 // CAudio: shared class of the units' copies CAudio_45b, CAudio_46d3, CAudio_47b, CAudio_5141, CAudio_517e30, CAudio_536, CAudio_54e920, CAudio_558, CAudio_586f50, CAudio_59d, CAudio_5cb, CAudio_5cc, CAudio_5fd, CAudio_738, CAudio_76d, CAudio_991, CAudio_9f1, CAudio_a26, CAudio_c7, CAudio_d10, CAudio_f, CAudio_la, CAudio_lb9 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
@@ -35,6 +36,8 @@ public:
     void Func_5134e0(int sfx, float* pos); // 0x5134e0  (from unit_47a1b1.cpp)
     char Func_5131c0(); // 0x5131c0 (current station)  (from unit_47a1b1.cpp)
     char* Func_513350(); // 0x513350  (from unit_46f3a0.cpp)
+    void Func_513030(CObject* o); // 0x513030 (an object breaking, 0x5b86b0)
+    void Func_5130d0(CObject* o); // 0x5130d0 (a swinging object, 0x5b9320)
     void Func_5130f0(int a, int b);              // 0x5130f0  (from unit_4d9422.cpp)
     void Func_5140c0(unsigned char station, int a); // 0x5140c0  (from unit_4d9422.cpp)
     char Func_5133a0();                          // 0x5133a0  (from unit_4f321f.cpp)

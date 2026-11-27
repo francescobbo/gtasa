@@ -2,8 +2,27 @@
 // CChain: shared class of the units' copies CChain_5b9, CChain_c09ae0 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is a copy's size check.
+#include "Vector.h"
+class CEntity;
+class CObject;
+// layout from unit_568ca0.cpp's copy (CChain_c09ae0) and Object.cpp
 class CChain {
 public:
-    char pad_0[0x328];
+    void Func_56c140();     // 0x56c140 drops the held entity (+0x318)
+    CVector pos[32];        // +0x0
+    CVector speed[32];      // +0x180
+    int id;                 // +0x300
+    float field_304;        // +0x304
+    float field_308;        // +0x308
+    float segLength;        // +0x30c
+    CEntity* attached;      // +0x310 (registered reference)
+    CObject* object;        // +0x314 (0x56c180)
+    CEntity* held;          // +0x318 what the hook carries (registered reference)
+    float field_31c;        // +0x31c 0.9 when attached to a vehicle (type 2), else 0.5
+    unsigned time;          // +0x320 0 or a time (0xc0fd74 based)
+    unsigned char count;    // +0x324
+    unsigned char type;     // +0x325 0 = unused
+    unsigned char field_326; // +0x326
+    unsigned char flags;    // +0x327 bit 0 set up, bit 2 from the caller
 };
 typedef char CChain_size_check[sizeof(CChain) == 0x328 ? 1 : -1];

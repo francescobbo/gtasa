@@ -4,4 +4,6 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CObjectPoolSlot {
 public:
+    char data[0x19c]; // a slot of the object pool (0xc018b4); CObject and the larger subclasses
 };
+typedef char CObjectPoolSlot_size_check[sizeof(CObjectPoolSlot) == 0x19c ? 1 : -1];

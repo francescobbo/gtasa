@@ -225,6 +225,7 @@ struct CFxRenderValues {
 // the multipliers a creator passes for a particle (7 floats; ctor 0x4b2970 sets all 1.0)
 struct CFxPrtMult {
     CFxPrtMult(); // 0x4b2970
+    CFxPrtMult(float r, float g, float b, float a, float size, float rotation, float life); // 0x4b2990
     float m_mult[6]; // +0x0 r, g, b, a, size, rotation speed
     float m_life;    // +0x18
 };
@@ -320,6 +321,7 @@ struct CFxManager {
     RwMatrix_fx* FxRwMatrixCreate();                  // 0x4b09e0 (from the 8-matrix stack)
     void FxRwMatrixDestroy(RwMatrix_fx* m);           // 0x4b0a00
     bool ShouldCreate(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b0aa0
+    CFxSystem* Func_4b0b50(CFxSystemBP* bp, RwMatrix_fx* local, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b0b50 the same at a matrix
     CFxSystem* CreateFxSystem(CFxSystemBP* bp, CVector* pos, RwMatrix_fx* parent, bool ignoreBounds); // 0x4b0c50
     void DestroyFxSystem(CFxSystem* sys);             // 0x4b0db0
     void Update(RwCamera_fx* cam, float dt);          // 0x4b1080

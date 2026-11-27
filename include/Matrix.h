@@ -7,6 +7,7 @@ class CMatrix {
 public:
     CMatrix() {}
     CMatrix(float* rw, bool owns);             // 0x5b2770 (attached = 0, then Attach)
+    CMatrix(const CMatrix& m);                 // 0x5b2440 the copy ctor (attached 0); Func_5b2440 is its member-call spelling
     ~CMatrix();                                // 0x5b1130 destroys the attached rw matrix it owns
     void Func_5b0b80(float* x, float* y, float* z, unsigned order); // 0x5b0b80 Euler angles (Shoemake order code)
     void Func_5b0e10(float x, float y, float z, unsigned order);    // 0x5b0e10 rotation from Euler angles
