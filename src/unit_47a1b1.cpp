@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "VehPool.h"
 #include "PathFind.h"
 #include "PlayerInfo.h"
 #include "PedIntel.h"
@@ -766,8 +767,7 @@ extern char gZoneInfos[][0x11];                // 0xc2eff8
 struct CIdList_f { int Func_62f680(char lowWanted, char filtered); }; // 0x62f680
 extern CIdList_f gAppropriateCars;               // 0xc9bd50
 extern char* gModelInfos_f[];                    // 0xb12818
-struct CVehPool_f { char* AtHandle(int h); };    // 0x4049b0
-extern CVehPool_f* gVehiclePool_f;               // 0xc018ac
+extern CVehPool* gVehiclePool_f;               // 0xc018ac
 extern CCamera gCamera_f;                      // 0xbfc448
 extern char gFlag;                      // 0xabbe28
 extern CPedPool* gPedPool_f;                   // 0xc018a8
