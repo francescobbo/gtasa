@@ -563,7 +563,6 @@ bool CTaskSimpleRunTimedAnim::Vfunc7(void* p) {
 // 0x63b720 target: ??_GCTaskSimpleRunNamedAnim@@UAEPAXI@Z
 
 CUnk_4d8050* GetAssoc(void* clump, int a, void* hier);                // 0x4e07f0 the clump's anim of a hierarchy
-struct CPedBone_639 { void GetBonePosition(CVector* p, int bone, int b); };      // 0x600510
 struct CEventGroup_639 { void RemoveInvalidEvents(bool onlyScript); void Compact(); }; // 0x4b2e60, 0x4b2e00
 struct CTimer_639 { bool IsOutOfTime(); };                                       // 0x422000
 // 0x63b750
@@ -578,7 +577,7 @@ bool CTaskSimpleRunNamedAnim::Vfunc7(void* p) {
             CUnk_4d8050* a = GetAssoc(ped->m_rwObject, 1, *(void**)(q + 0x3c));
             CVector bone;
             bone.x = bone.y = bone.z = 0.0f;
-            ((CPedBone_639*)ped)->GetBonePosition(&bone, 3, 0);
+            ((CPed*)ped)->GetBonePosition_600510(&bone, 3, 0);
             if (*(float*)(q + 0x38) > 100.0 && a) {
                 CVector* pos = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
                 float dx = pos->x - bone.x, dy = pos->y - bone.y, dz = pos->z - bone.z;
