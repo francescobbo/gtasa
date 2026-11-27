@@ -4703,10 +4703,6 @@ bool Func_760850(); // 0x760850
 bool ProcessLineOfSight(CVector* a, CVector* b, void* colPoint, void** hit, bool a4, bool a5, bool a6, bool a7,
                       bool a8, bool a9, bool a10, bool a11); // 0x584a90 line of sight
 bool Func_725b30_5397(float x, float y, float z, float* level, bool a4, CVector* a5); // 0x725b30 water level
-struct CCam_5397 {
-    void Func_534e40(); // 0x534e40
-    void Func_516380(CVector* pos, CVector* target, CVector* up, float* elev, float* heading, float* fov); // 0x516380
-};
 extern CCamera gCamera_5397; // 0xbfc448
 extern void* gRwCamera_5397; // 0xca3da8
 extern unsigned gTimeMs_5397; // 0xc0fd74
@@ -4802,7 +4798,7 @@ void CCamera::Func_5397c0() {
     float h0 = 0.0f;
     if (*(float*)(c + 0x190) != 0.0f || *(float*)(c + 0x194) != 0.0f)
         h0 = GetATanOfXY(*(float*)(c + 0x190), *(float*)(c + 0x194));
-    ((CCam_5397*)c)->Func_534e40();
+    ((CCam*)c)->Func_534e40();
     c = this_ + 0x174 + B(0x59) * 0x238;
     float h1 = 0.0f;
     if (*(float*)(c + 0x190) != 0.0f || *(float*)(c + 0x194) != 0.0f)
@@ -4964,7 +4960,7 @@ void CCamera::Func_5397c0() {
         d.z = pos.z - target.z;
         float elev = GetATanOfXY((float)sqrt(d.x * d.x + d.y * d.y), d.z);
         float heading = GetATanOfXY(d.x, d.y);
-        ((CCam_5397*)(this_ + 0x174 + B(0x59) * 0x238))->Func_516380(&pos, &target, &up, &elev, &heading, &fov);
+        ((CCam*)(this_ + 0x174 + B(0x59) * 0x238))->Func_516380(&pos, &target, &up, &elev, &heading, &fov);
     }
     if (B(0x58) && !B(0x2c) && B(0x2b) == 1 && !Func_760850() && !B(0x26)) {
         void* hit = 0;
