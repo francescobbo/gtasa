@@ -52,4 +52,10 @@ public:
     CVector GetDoorPosition_6ede90(CVector offset, CVector seat); // 0x6ede90  (from unit_6749a5.cpp)
     char* GetColModel(); // 0x545010 bounding box min +0, max +0xc  (from unit_6eb39e.cpp)
     void UpdateHornTimer(); // 0x6e4720  (from unit_6ee540.cpp)
+    void Func_70d7d0(int a0);         // 0x70d7d0  (from unit_6cfae0.cpp)
+    void Func_715e30(void* flyingHandling, float* a, int b, int c); // 0x715e30  (from unit_6cfae0.cpp)
+    void Func_719ed0(int a0, int a1); // 0x719ed0  (from unit_6cfae0.cpp)
+    void Func_71a2c0(int a0, int a1); // 0x71a2c0  (from unit_6cfae0.cpp)
+    void Func_71ab90(int a0);         // 0x71ab90  (from unit_6cfae0.cpp)
+    void Func_75bf90(int a0);         // 0x75bf90  (from unit_6cfae0.cpp)
 };
