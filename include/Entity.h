@@ -77,6 +77,7 @@ public:
     void Func_542b30();            // 0x542b30 0x738740 unless the model kind is 5, clears bit7
     void Func_731390();            // 0x731390 (lights of the model's 2d effects)
     bool Func_5429a0(int x, int y);
+    bool Func_544210();            // 0x544210 the col box is not beyond the frustum planes
     void Func_544d30();            // 0x544d30 the matrix sways (wind table walk) // 0x5429a0 the bound rect's centre is in sector (x, y)
     void Func_542bb0(int a);       // 0x542bb0 0x542b70 on every material of the rw object
     bool Func_543f10(CEntity* e);  // 0x543f10 the col models' bounding spheres overlap
