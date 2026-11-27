@@ -1,4 +1,5 @@
 #include "unk/CUnk_4d159c.h"
+#include "Wanted.h"
 #include "StaticObjects.h"
 #include "Object.h"
 #include "Directory.h"
@@ -1877,13 +1878,7 @@ void StreamVehiclesAndPeds_40c600(int a) {
 void SetModelIsDeletable_40ca(int id); // 0x40a060
 void StreamZoneModels_40c6(int level);   // 0x40a5e0
 void SetModelIsDeletable_40c6(int id);   // 0x40a060 (called, not inlined)
-struct CWanted_40c6 {                    // unit_57abf0.cpp (CUnk_56061a)
-    int Func_57b0a0(); // 0x57b0a0 level 4 or flag 8
-    int Func_57b0c0(); // 0x57b0c0 level 5 or flag 0x10
-    int Func_57b0e0(); // 0x57b0e0 level 6 or flag 0x20
-    int Func_57b100(); // 0x57b100 0 / 1 (level 3) / 2 (levels 4-6)
-};
-CWanted_40c6* FindPlayerWanted_40c6(int i); // 0x560f00
+CWanted* FindPlayerWanted_40c6(int i); // 0x560f00
 // 0x95ea0c / 0x95eef8 / 0x95ea84 / 0x95ea70 = gStreamingInfo_408[427 / 490 / 433 / 432].loadState (one name)
 extern char g_c0fee4;               // 0xc0fee4
 extern float g_c9bce8;              // 0xc9bce8
