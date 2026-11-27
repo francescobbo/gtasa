@@ -609,45 +609,57 @@ bool CPhysical::ApplyStaticCollision(CEntity* other, void* colPoint, float* impu
     CColPoint* cp = (CColPoint*)colPoint;
     if (m_physicalFlags & 0x10) {
         CVector* normal = &cp->normal;
-        float velocity = m_moveSpeed[1] * normal->y + m_moveSpeed[0] * normal->x + m_moveSpeed[2] * normal->z;
+        float velocity = DotProductInline(*(CVector*)m_moveSpeed, *normal);
         if (velocity < 0.0f) {
-            float imp = *impulse = -velocity * m_mass;
+            float imp = *impulse = m_mass * -velocity;
             CVector force = { normal->x * imp, normal->y * imp, imp * normal->z };
             ApplyMoveForce(force);
             gAudio.Func_512fb0(this, other, cp->surfaceA, cp->surfaceB, cp, normal, *impulse / m_mass, 1.0f, false, false);
             return true;
         }
+        return false;
     } else {
-        CVector r, speed, direction;
-        r.x = cp->point.x - m_matrix->pos.x;
-        r.y = cp->point.y - m_matrix->pos.y;
-        r.z = cp->point.z - m_matrix->pos.z;
-        GetSpeedAtPoint(&speed, r);
-        direction = cp->normal;
-        float velocity = speed.y * direction.y + direction.x * speed.x + speed.z * direction.z;
-        if (velocity < 0.0f) {
-            CVector com;
-            Func_5b3260_553(&com, m_matrix, (CVector*)&m_centreOfMass);
-            speed.x = r.x - com.x;
-            speed.y = r.y - com.y;
-            speed.z = r.z - com.z;
-            CVector t;
-            CVector* c = CrossProduct_553(&t, &speed, &direction);
-            float mass = c->y * c->y + c->x * c->x + c->z * c->z;
-            mass = 1.0f / (mass / m_turnMass + 1.0f / m_mass);
-            float imp = *impulse = -((1.0f + m_elasticity) * velocity * mass);
-            speed.x = imp * direction.x;
-            speed.y = direction.y * imp;
-            speed.z = direction.z * imp;
-            if (m_type == 2 && direction.z < 0.7f)
-                speed.z = speed.z * 0.3;
-            if (!(m_physicalFlags & 4))
-                ApplyForce(speed, r, !(m_type == 2 && g_c100ba));
-            gAudio.Func_512fb0(this, other, cp->surfaceA, cp->surfaceB, cp, &cp->normal, *impulse / mass, 1.0f, false, false);
-            return true;
-        }
+    CVector r;
+    r.x = cp->point.x - m_matrix->pos.x;
+    r.y = cp->point.y - m_matrix->pos.y;
+    r.z = cp->point.z - m_matrix->pos.z;
+    CVector* normal;
+    CVector direction;
+    float velocity;
+    {
+    CVector speed = GetSpeedAtPointV(r);
+    normal = &cp->normal;
+    direction = *normal;
+    velocity = DotProductInline(speed, direction);
+    }
+    if (velocity < 0.0f) {
+    CVector com;
+    Func_5b3260_553(&com, m_matrix, (CVector*)&m_centreOfMass);
+    CVector t;
+    float mass;
+    {
+    CVector dist;
+    dist.x = r.x - com.x;
+    dist.y = r.y - com.y;
+    dist.z = r.z - com.z;
+    CVector* c = CrossProduct_553(&t, &dist, &direction);
+    mass = c->y * c->y + c->x * c->x + c->z * c->z;
+    }
+    mass = 1.0f / (mass / m_turnMass + 1.0f / m_mass);
+    float imp = *impulse = -((1.0f + m_elasticity) * velocity * mass);
+    CVector force;
+    force.x = direction.x * imp;
+    force.y = direction.y * imp;
+    force.z = direction.z * imp;
+    if (m_type == 2 && direction.z < 0.7f)
+        force.z = force.z * 0.3;
+    if (!(m_physicalFlags & 4))
+        ApplyForce(force, r, !(m_type == 2 && g_c100ba));
+    gAudio.Func_512fb0(this, other, cp->surfaceA, cp->surfaceB, cp, normal, *impulse / mass, 1.0f, false, false);
+    return true;
     }
     return false;
+    }
 }
 
 // 0x5547c0
@@ -655,59 +667,70 @@ bool CPhysical::ApplySoftCollision(CEntity* other, void* colPoint, float* impuls
     CColPoint* cp = (CColPoint*)colPoint;
     if (m_physicalFlags & 0x10)
         ApplyStaticCollision(other, colPoint, impulse);
-    CVector r, speed, com;
+    CVector r;
     r.x = cp->point.x - m_matrix->pos.x;
     r.y = cp->point.y - m_matrix->pos.y;
     r.z = cp->point.z - m_matrix->pos.z;
-    GetSpeedAtPoint(&speed, r);
-    float damping = gSoftContactDamping_554;
-    CVector normal = cp->normal;
-    if (m_type == 2 && *(int*)((char*)this + 0x594) == 1) {
-        CVector* up = &m_matrix->at;
-        float upward = up->y * normal.y + up->x * normal.x + up->z * normal.z;
-        if (upward < (double)-0.9f)
-            return false;
-        if (upward < 0.0f) {
-            CVector d = { upward * up->x, up->y * upward, upward * up->z };
-            normal.x -= d.x;
-            normal.y -= d.y;
-            normal.z -= d.z;
-            normal.Normalise();
-        } else if (upward > 0.5f)
-            damping = gSoftContactUpwardDamping_554;
+    float velocity;
+    float damping;
+    CVector normal;
+    {
+        CVector speed = GetSpeedAtPointV(r);
+        damping = gSoftContactDamping_554;
+        normal = cp->normal;
+        if (m_type == 2 && *(int*)((char*)this + 0x594) == 1) {
+            CVector* up = &m_matrix->at;
+            float upward = DotProductInline(*up, normal);
+            if (upward < (double)-0.9f)
+                return false;
+            if (upward < 0.0f) {
+                CVector d = { upward * up->x, up->y * upward, upward * up->z };
+                normal.x -= d.x;
+                normal.y -= d.y;
+                normal.z -= d.z;
+                normal.Normalise();
+            } else if (upward > 0.5f)
+                damping = gSoftContactUpwardDamping_554;
+        }
+        velocity = DotProductInline(speed, normal);
     }
-    float velocity = speed.y * normal.y + speed.x * normal.x + speed.z * normal.z;
+    CVector com;
     Func_5b3260_553(&com, m_matrix, (CVector*)&m_centreOfMass);
     if (m_physicalFlags & 0x40) {
         CVector zero = { 0.0f, 0.0f, 0.0f };
         com = zero;
     }
-    speed.x = r.x - com.x;
-    speed.y = r.y - com.y;
-    speed.z = r.z - com.z;
-    CVector t;
-    CVector* c = CrossProduct_553(&t, &speed, &normal);
-    float sq = c->y * c->y + c->x * c->x + c->z * c->z;
+    float sq;
+    {
+        CVector dist;
+        dist.x = r.x - com.x;
+        dist.y = r.y - com.y;
+        dist.z = r.z - com.z;
+        CVector t;
+        CVector* c = CrossProduct_553(&t, &dist, &normal);
+        sq = c->y * c->y + c->x * c->x + c->z * c->z;
+    }
     float mass = 1.0f / (sq / m_turnMass + 1.0f / m_mass);
     if (m_type == 2 && *(int*)((char*)this + 0x594) == 0 && cp->field_21 >= 13 && cp->field_21 <= 16) {
         float imp = *impulse = cp->field_28 * gSoftContactDepthScale_554 * mass * (double)0.008f * gTimeStep;
         if (velocity < 0.0f)
             *impulse = imp - velocity * gSoftContactWheelDamping_554 * mass;
         CVector* right = &m_matrix->right;
-        float side = right->y * normal.y + right->x * normal.x + right->z * normal.z;
+        float side = DotProductInline(*right, normal);
         side = side * (double)0.9f;
         CVector d = { right->x * side, right->y * side, side * right->z };
         normal.x -= d.x;
         normal.y -= d.y;
         normal.z -= d.z;
     } else {
-        float depth = cp->field_28 > gSoftContactMaximumDepth_554 ? gSoftContactMaximumDepth_554 : cp->field_28;
+        float depth = gSoftContactMaximumDepth_554 < cp->field_28 ? gSoftContactMaximumDepth_554 : cp->field_28;
         float imp = *impulse = depth * gSoftContactDepthScale_554 * mass * (double)0.008f * gTimeStep;
-        if (!(velocity < 0.0f)) {
+        if (velocity < 0.0f)
+            *impulse = imp - velocity * damping * mass;
+        else {
             *impulse = 0.0f;
             return false;
         }
-        *impulse = imp - velocity * damping * mass;
     }
     if (*impulse == 0.0f)
         return false;
@@ -1142,111 +1165,129 @@ CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / 
 // flag 0x10: only a move impulse); the collision sound. False when already moving apart.
 // 0x555cd0
 bool CPhysical::ApplyBuildingCollision(CEntity* other, void* colPoint, float* impulse, CVector* moveOut, CVector* turnOut) {
-    char* cp = (char*)colPoint;
-    CVector* n = (CVector*)(cp + 0x10);
+    CColPoint* cp = (CColPoint*)colPoint;
     CEntity* att = (CEntity*)m_attachedTo;
-    if (att) {
-        unsigned char t = att->m_typeStatus & 7;
-        if (t > 1 && t < 5 && (att->m_typeStatus & 7) != 3) {
-            float dummy = 0.0f;
-            ((CPhysical*)att)->ApplySoftCollision(other, colPoint, &dummy); // receiver is the attachment (ecx = [esi+0xfc])
-        }
+    if (att && att->m_type > 1 && att->m_type < 5 && att->m_type != 3) {
+        float dummy = 0.0f;
+        ((CPhysical*)att)->ApplySoftCollision(other, colPoint, &dummy); // receiver is the attachment (ecx = [esi+0xfc])
     }
     if (m_physicalFlags & 0x10) {
-        float vn = m_moveSpeed[1] * n->y + m_moveSpeed[0] * n->x + m_moveSpeed[2] * n->z;
-        if (!(vn < 0.0f))
-            return false;
-        float imp = -vn * m_mass;
-        *impulse = imp;
-        CVector f = { n->x * imp, n->y * imp, n->z * imp };
-        ApplyMoveForce(f);
-        gAudio.Func_512fb0(this, other, cp[0x20], cp[0x23], cp, n, *impulse / m_mass, 1.0f, false, false);
-        return true;
+        CVector* normal = &cp->normal;
+        float vn = DotProductInline(*(CVector*)m_moveSpeed, *normal);
+        if (vn < 0.0f) {
+            float imp = *impulse = -vn * m_mass;
+            CVector f = { normal->x * imp, normal->y * imp, imp * normal->z };
+            ApplyMoveForce(f);
+            gAudio.Func_512fb0(this, other, cp->surfaceA, cp->surfaceB, cp, normal, *impulse / m_mass, 1.0f, false, false);
+            return true;
+        }
+        return false;
     }
-    CVector r = { ((CVector*)cp)->x - m_matrix->pos.x, ((CVector*)cp)->y - m_matrix->pos.y, ((CVector*)cp)->z - m_matrix->pos.z };
-    CVector v;
-    GetSpeedAtPoint(&v, r);
-    if ((m_physicalFlags & 0x4000000) && (m_typeStatus & 7) == 2 && cp[0x20] == 'A') {
-        typedef CVector* (__thiscall* SpeedFn)(void*, CVector*, CVector*);
-        CVector tmp;
-        CVector* w = (*(SpeedFn*)(*(char**)this + 0xc4))(this, &tmp, &r);
-        v.x += w->x;
-        v.y += w->y;
-        v.z += w->z;
+    float ry = cp->point.y - m_matrix->pos.y;
+    float rz = cp->point.z - m_matrix->pos.z;
+    float rx = cp->point.x - m_matrix->pos.x;
+    CVector r = { rx, ry, rz };
+    CVector nn;
+    float vn;
+    {
+        CVector speed = GetSpeedAtPointV(r);
+        if ((m_physicalFlags & 0x4000000) && m_type == 2 && cp->surfaceA == 'A') {
+            typedef CVector* (__thiscall* SpeedFn)(void*, CVector*, CVector*);
+            CVector tmp;
+            CVector* w = (*(SpeedFn*)(*(char**)this + 0xc4))(this, &tmp, &r);
+            speed.x += w->x;
+            speed.y += w->y;
+            speed.z += w->z;
+        }
+        nn = cp->normal;
+        vn = nn.x * speed.x + nn.y * speed.y + speed.z * nn.z;
     }
-    CVector nn = *n;
-    float vn = v.z * nn.z + nn.y * v.y + nn.x * v.x;
     if (!(vn < 0.0f))
         return false;
-    float mass = EffMass_556(this, r, &nn, true);
-    float limit = (float)(gTimeStep * 0.00800000037997961);
-    int mode = 0;
-    unsigned char type = m_typeStatus & 7;
-    int vtype = *(int*)((char*)this + 0x590);
-    if (type == 4) {
+    float mass;
+    {
+        CVector com;
+        Func_5b3260_553(&com, m_matrix, (CVector*)&m_centreOfMass);
+        if (m_physicalFlags & 0x40) {
+            CVector zero = { 0.0f, 0.0f, 0.0f };
+            com = zero;
+        }
+        CVector dist;
+        dist.x = r.x - com.x;
+        dist.y = r.y - com.y;
+        dist.z = r.z - com.z;
+        CVector t;
+        CVector* c = CrossProduct_553(&t, &dist, &nn);
+        float sq = c->y * c->y + c->x * c->x + c->z * c->z;
+        mass = 1.0f / (sq / m_turnMass + 1.0f / m_mass);
+    }
+    float limit = gTimeStep * 0.008f;
+    short mode = 0;
+    if (m_type == 4) {
         mode = 1;
-        limit = (float)(limit * 1.2999999523162842);
-    } else if (type == 2 && !(m_physicalFlags & 0x100)) {
-        unsigned char st = m_typeStatus >> 3;
-        if (vtype == 9 && (st == 4 || st == 5)) {
+        limit = limit * 1.3f;
+    } else if (m_type == 2 && !(m_physicalFlags & 0x100)) {
+        int vtype = *(int*)((char*)this + 0x590);
+        if (vtype == 9 && ((unsigned char)(m_typeStatus >> 3) == 4 || (unsigned char)(m_typeStatus >> 3) == 5)) {
             mode = 3;
-            limit = (float)(limit * 1.7000000476837158);
+            limit = limit * 1.7f;
         } else if (vtype == 5) {
             mode = 4;
-            limit = (float)(limit * 1.5);
+            limit = limit * 1.5f;
         } else if (m_matrix->at.z < -0.3f) {
             mode = 2;
-            limit = (float)(limit * 1.399999976158142);
+            limit = limit * 1.4f;
         }
     }
     float volume = 1.0f;
-    bool slow = fabsf(m_moveSpeed[0]) < limit && fabsf(m_moveSpeed[1]) < limit && fabsf(m_moveSpeed[2]) < limit * 2.0;
-    if (mode >= 2 && slow) {
-        *impulse = (float)(vn * -0.949999988079071 * mass);
+    if (mode == 1) {
+        if (!(bool)((m_flags >> 3) & 1) && fabsf(m_moveSpeed[0]) < limit && fabsf(m_moveSpeed[1]) < limit && fabsf(m_moveSpeed[2]) < limit * 2.0f) {
+            *impulse = vn * -0.98f * mass; // sic: overwritten by the elastic impulse below
+            volume = 0.0f;
+        }
+    } else if (mode == 3 && fabsf(m_moveSpeed[0]) < limit && fabsf(m_moveSpeed[1]) < limit && fabsf(m_moveSpeed[2]) < limit * 2.0f
+            || mode == 2 && fabsf(m_moveSpeed[0]) < limit && fabsf(m_moveSpeed[1]) < limit && fabsf(m_moveSpeed[2]) < limit * 2.0f
+            || mode == 4 && fabsf(m_moveSpeed[0]) < limit && fabsf(m_moveSpeed[1]) < limit && fabsf(m_moveSpeed[2]) < limit * 2.0f) {
+        *impulse = vn * -0.95f * mass;
         volume = 0.0f;
-    } else {
-        if (mode == 1 && !(m_flags & 8) && slow)
-            volume = 0.0f; // the original stores a damped impulse here, then overwrites it below
-        float e = m_elasticity;
-        if (type == 2 && vtype == 5 && (cp[0x23] == '+' || nn.z < 0.5f))
-            e = m_elasticity * 2.0f;
-        *impulse = -(mass * vn * (e + 1.0f));
+        goto applied;
     }
+    {
+        *impulse = -((1.0f + (m_type == 2 && *(int*)((char*)this + 0x590) == 5 && (cp->surfaceB == '+' || nn.z < 0.5f) ? m_elasticity * 2.0f : m_elasticity)) * vn * mass);
+    }
+applied:
     float imp = *impulse;
-    CVector f = { imp * nn.x, nn.y * imp, imp * nn.z };
+    CVector force = { imp * nn.x, nn.y * imp, imp * nn.z };
     if (!(m_physicalFlags & 0xe0)) {
         CVector dv;
-        DivideVector(&dv, &f, m_mass);
-        if ((m_typeStatus & 7) == 2) {
-            if (!(m_flags & 0x1000) || (dv.MagnitudeSqr() <= 0.10000000149011612 && (((other->m_typeStatus & 7) == 1) || (((CPhysical*)other)->m_physicalFlags & 4)))) {
-                moveOut->x = (float)(dv.x * 1.2000000476837158) + moveOut->x;
-                moveOut->y = (float)(dv.y * 1.2000000476837158) + moveOut->y;
-                moveOut->z = (float)(1.2000000476837158 * dv.z) + moveOut->z;
+        DivideVector(&dv, &force, m_mass);
+        if (m_type == 2) {
+            if ((bool)((m_flags >> 12) & 1) && (((CVector*)m_moveSpeed)->MagnitudeSqr() > 0.1f || other->m_type != 1 && !(((CPhysical*)other)->m_physicalFlags & 4))) {
+                *moveOut += dv;
             } else {
-                moveOut->x = dv.x + moveOut->x;
-                moveOut->y = dv.y + moveOut->y;
-                moveOut->z = dv.z + moveOut->z;
+                CVector s = { dv.x * 1.2f, dv.y * 1.2f, 1.2f * dv.z };
+                *moveOut += s;
             }
-            f.x = (float)(f.x * 0.800000011920929);
-            f.y = (float)(f.y * 0.800000011920929);
-            f.z = (float)(0.800000011920929 * f.z);
+            force.x = force.x * 0.8f;
+            force.y = force.y * 0.8f;
+            force.z = 0.8f * force.z;
         } else {
-            moveOut->x = dv.x + moveOut->x;
-            moveOut->y = dv.y + moveOut->y;
-            moveOut->z = dv.z + moveOut->z;
+            *moveOut += dv;
         }
-        CVector tmp;
-        CVector com = *Func_5b3260_553(&tmp, m_matrix, (CVector*)&m_centreOfMass);
-        CVector rc = { r.x - com.x, r.y - com.y, r.z - com.z };
+        CVector com;
+        Func_5b3260_553(&com, m_matrix, (CVector*)&m_centreOfMass);
+        CVector dist;
+        dist.x = r.x - com.x;
+        dist.y = r.y - com.y;
+        dist.z = r.z - com.z;
         CVector t, dt;
-        CrossProduct_553(&t, &rc, &f);
-        DivideVector(&dt, &t, m_turnMass);
-        turnOut->x = dt.x + turnOut->x;
-        turnOut->y = turnOut->y + dt.y;
-        turnOut->z = dt.z + turnOut->z;
+        DivideVector(&dt, CrossProduct_553(&t, &dist, &force), m_turnMass);
+        turnOut->x = turnOut->x + dt.x;
+        turnOut->y = dt.y + turnOut->y;
+        turnOut->z = turnOut->z + dt.z;
     } else
-        ApplyForce(f, r, true);
-    gAudio.Func_512fb0(this, other, cp[0x20], cp[0x23], cp, n, *impulse / mass, volume, false, false);
+        ApplyForce(force, r, true);
+    gAudio.Func_512fb0(this, other, cp->surfaceA, cp->surfaceB, cp, &cp->normal, *impulse / mass, volume, false, false);
     return true;
 }
 
@@ -2202,10 +2243,7 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
     if (m_physicalFlags & 0x10) {
         if ((m_typeStatus & 7) == 3 && ((CPed*)this)->IsPlayer() && (other->m_typeStatus & 7) == 2
             && (other->m_status == 4 || other->m_status == 5 || (m_flags & 0x1000))) {
-            float d = (float)(other->m_mass - 2000.0);
-            if (!(0.0f <= d))
-                d = 0.0f;
-            mfOther = (float)(1.0 / (d * 0.0002 + 1.0));
+            mfOther = 1.0f / ((other->m_mass - 2000.0 < 0.0f ? 0.0f : other->m_mass - 2000.0) * 0.0002f + 1.0f);
         } else if (!(other->m_physicalFlags & 0x20))
             mfOther = 10.0f;
         if ((m_typeStatus & 7) == 3 && *(CPhysical**)&((CPed*)this)->field_568 == other) {
@@ -2213,9 +2251,8 @@ bool CPhysical::ApplyCollision(CEntity* otherE, void* cp, float* a, float* b) {
             mfOther = 10.0f;
         }
     } else {
-        char* towed = *(char**)((char*)this + 0x4c8);
-        if ((m_typeStatus & 7) == 2 && towed)
-            mfOther = (*(float*)(towed + 0x8c) + m_mass) / m_mass;
+        if ((m_typeStatus & 7) == 2 && *(char**)((char*)this + 0x4c8))
+            mfOther = (*(float*)(*(char**)((char*)this + 0x4c8) + 0x8c) + m_mass) / m_mass;
         else if (of40 & 1)
             mfOther = 2.0f;
     }
