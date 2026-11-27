@@ -31,6 +31,10 @@ BUILTIN = {"void", "char", "short", "int", "long", "float", "double", "bool", "u
            "static", "size_t"}
 
 
+class Blocked(Exception):
+    pass
+
+
 def body(path, name):
     """(first line, last line, text lines) of `class/struct name { ... };` in path."""
     lines = open(path, encoding="latin-1").read().split("\n")
@@ -44,14 +48,20 @@ def body(path, name):
                 started = started or "{" in code
                 if started and depth <= 0:
                     return i, j, lines
-    sys.exit(f"{name}: no body in {os.path.relpath(path, ROOT)}")
+    raise Blocked(f"{name}: no body in {os.path.relpath(path, ROOT)}")
+
+
+_dumps = {}  # (tu, mtime) -> parsed layouts: one clang run per unit while it doesn't change
 
 
 def layout_of(name, tu):
-    e = next(e for e in clangdb.write_db() if e["file"] == tu)
-    lay = layouts.parse_dump(layouts.dump(e)[1], keep_pads=True)
+    key = (tu, os.path.getmtime(tu))
+    if key not in _dumps:
+        e = {"file": tu, "arguments": clangdb.flags() + ["-c", tu]}
+        _dumps[key] = layouts.parse_dump(layouts.dump(e)[1], keep_pads=True)
+    lay = _dumps[key]
     if name not in lay:
-        sys.exit(f"{name}: clang laid out no such record in {os.path.relpath(tu, ROOT)}")
+        raise Blocked(f"{name}: clang laid out no such record in {os.path.relpath(tu, ROOT)}")
     return lay[name]
 
 
@@ -73,7 +83,7 @@ def methods(lines, a, b):
         fs = re.findall(r"([~\w]+)\s*\(", code.split("{", 1)[1])
         ads = [int(x, 16) for x in re.findall(r"0x([0-9a-f]{6,8})", com)]
         if len(fs) != len(ads):
-            sys.exit(f"line {a + 1}: {len(fs)} methods, {len(ads)} addresses")
+            raise Blocked(f"line {a + 1}: {len(fs)} methods, {len(ads)} addresses")
         decls = [d.strip() + ";" for d in code.split("{", 1)[1].rsplit("}", 1)[0].split(";") if "(" in d]
         for f, ad, d in zip(fs, ads, decls):
             out[ad] = (f, a, f"{d} // {ad:#x}", "virtual" in d)
@@ -145,13 +155,22 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(args) != 2:
         sys.exit(__doc__)
-    local, target = args
-    apply = "--apply" in sys.argv
-    defs = layouts.definitions()
+    try:
+        merge(args[0], args[1], set(sys.argv[1:]))
+    except Blocked as e:
+        sys.exit(1 if str(e) == "blocked" else f"{e}")
+
+
+def merge(local, target, flags, cd=None, check="all", defs=None, out=print):
+    """Plan, and with "--apply" in flags do, one merge. Raises Blocked. check: "all" units must parse,
+    "local" only the view's own unit (the caller checks the rest later). Returns the files changed."""
+    apply = "--apply" in flags
+    print = out
+    defs = defs or layouts.definitions()
     lf = [p for p in defs.get(local, ()) if "/src/" in p]
     tf = [p for p in defs.get(target, ()) if "/include/" in p]
     if len(lf) != 1 or len(tf) != 1:
-        sys.exit(f"{local}: defined in {lf}; {target}: defined in {tf} (need one src file and one header)")
+        raise Blocked(f"{local}: defined in {lf}; {target}: defined in {tf} (need one src file and one header)")
     lf, tf = lf[0], tf[0]
     la, lb, llines = body(lf, local)
     ta, tb, tlines = body(tf, target)
@@ -178,7 +197,7 @@ def main():
         if addr in tm:
             tname, _, ttext, virt = tm[addr]
             sig = signature
-            if sig(text) != sig(ttext) and "--prefer-local" in sys.argv:
+            if sig(text) != sig(ttext) and "--prefer-local" in flags:
                 print(f"  {name} ({addr:#x}): {target} takes `{text.split('//')[0].strip()}` "
                       f"over `{ttext.split('//')[0].strip()}` (check with rename.py --verify)")
                 miss = visible(text.split("//")[0], shared) - {name}
@@ -189,7 +208,7 @@ def main():
                 retype.append((addr, text.split("//")[0].strip().rstrip(";")))
                 if tname != name:
                     renames.append((name, tname))
-            elif sig(text) != sig(ttext) and "--prefer-target" in sys.argv:
+            elif sig(text) != sig(ttext) and "--prefer-target" in flags:
                 print(f"  {name} ({addr:#x}): taking {target}'s `{ttext.split('//')[0].strip()}` "
                       f"over `{text.split('//')[0].strip()}` (check with rename.py --verify)")
                 if tname != name:
@@ -260,7 +279,7 @@ def main():
     print(f"{local} ({os.path.relpath(lf, ROOT)}, {lsize:#x}) -> {target} ({os.path.relpath(tf, ROOT)}, {tsize:#x})")
     shared_m = len(set(lm) & set(tm))
     print(f"  evidence: {shared_m} method address(es) shared with {target}")
-    if not shared_m and (adds or inserts) and "--trust" not in sys.argv:
+    if not shared_m and (adds or inserts) and "--trust" not in flags:
         blocks.append(f"nothing ties {local} to {target} (no shared method address) but it would add to it: "
                       "--trust if another fact does")
     for o, n in trenames:
@@ -273,14 +292,17 @@ def main():
         print(f"  add to {target} at +{off:#x} (in {pn}): {d}")
     for b in blocks:
         print("  BLOCKED:", b)
-    if blocks or not apply:
-        sys.exit(1 if blocks else 0)
+    if blocks:
+        raise Blocked("blocked")
+    if not apply:
+        return []
 
     before = {p: open(p, encoding="latin-1").read() for p in files(["src", "include"], (".cpp", ".h"))}
     try:
-        if renames or trenames:
+        if (renames or trenames) and cd is None:
             cd = Clangd()
             cd.wait_index(lf)
+        if renames or trenames:
             for o, n in trenames:
                 rename_member(cd, target, o, n)
             for o, n in renames:
@@ -332,15 +354,22 @@ def main():
             at = incs[0].end() if incs else 0  # the first: big units include more further down
             text = text[:at] + ("\n" if at else "") + f'#include "{inc}"' + ("" if at else "\n") + text[at:]
         open(lf, "w", encoding="latin-1", newline="").write(text)
-        bad = cast_fixups(clangdb.write_db())
+        db = clangdb.write_db()
+        bad = cast_fixups(db if check == "all" else [e for e in db if e["file"] == lf])
         if bad:
             raise RuntimeError("\n".join(f"{os.path.relpath(f, ROOT)}: {e[:200]}" for f, es in bad[:5] for e in es[:3]))
     except Exception as e:
         for p, s in before.items():
             if open(p, encoding="latin-1").read() != s:
                 open(p, "w", encoding="latin-1", newline="").write(s)
-        sys.exit(f"undone: {e}")
-    print("done; all units parse")
+        if cd:
+            cd.changed(list(before))
+        raise Blocked(f"undone: {e}")
+    changed = [p for p, s in before.items() if open(p, encoding="latin-1").read() != s]
+    if cd:
+        cd.changed(changed)
+    print("done; " + ("all units parse" if check == "all" else "its unit parses"))
+    return changed
 
 
 CAST = re.compile(r"^(/[^:]+):\d+:\d+:\{(\d+):(\d+)-(\d+):(\d+)\}.*?: error: cannot initialize a (?:variable|parameter)"
