@@ -1,5 +1,6 @@
 // units.txt row 0x65da60-0x65e40c: CTaskComplexEnterCar (class name from RTTI; slot names are placeholders)
 #include <math.h>
+#include "Pad.h"
 #include "Task.h"
 #include "Referenced.h"
 #include "tasks/TaskComplexClasses.h"
@@ -45,13 +46,7 @@ CVector CTaskComplexEnterCar::Func_65db50() {
     return r;
 }
 
-struct CPad_65d {
-    short Func_551a80(CPed* ped); // 0x551a80
-    short Func_551b10(CPed* ped); // 0x551b10
-    short Func_550a90();          // 0x550a90
-    short Func_550e10();          // 0x550e10
-};
-CPad_65d* GetPad(int i); // 0x550530
+CPad* GetPad(int i); // 0x550530
 struct CColModel_65d { CVector min; }; // bounding box min at +0
 struct CEntity_65d { CColModel_65d* GetColModel(); }; // 0x545010
 extern float gEnterCarCamStep_8b9644[3]; // 0x8b9644 per +0x29 mode
@@ -68,7 +63,7 @@ void CTaskComplexEnterCar::Func_65dbc0(CPed* ped, float dist, float* pitch, floa
     char* this_ = (char*)this;
     if (!field_c || *(int*)((char*)field_c + 0x594) == 3)
         return;
-    CPad_65d* pad = GetPad(0);
+    CPad* pad = GetPad(0);
     if (*(int*)((char*)ped + 0x598) == 1)
         pad = GetPad(1);
     if (!GetSubTask())
