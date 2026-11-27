@@ -1689,10 +1689,7 @@ template <class P> static inline int Handle_b3(P* pool, char* e, int size) {
 }
 extern CCamera gCamera_481;      // 0xbfc448
 extern char gFadeInAfterMission; // 0xabb8f7
-struct CPedPool_482 {
-    char* AtHandle(int h); // 0x4049e0
-};
-extern CPedPool_482* gPedPool_482; // 0xc018a8
+extern CPedPool* gPedPool_482; // 0xc018a8
 // declarations for the commands written from the full linear decode (suffix _la)
 struct CPool_la {
     char* objects;
