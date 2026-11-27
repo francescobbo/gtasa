@@ -410,7 +410,6 @@ int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 struct CPedIntel_497 { void Func_61ce70(int dm); };   // 0x61ce70
 extern char gScriptText[];                              // 0xb08d40: text draw settings (0x44 each)
 extern unsigned short gScriptTextIndex;              // 0xabc4d8
-struct CTaskLeaveCar_497 { void Ctor_65f0d0(void* veh, int a, int b, char c, char d); }; // 0x65f0d0 CTaskComplexLeaveCar
 void IncrementStat_497(unsigned short stat, float v); // 0x572cd0
 void DecrementStat(int stat, float v);              // 0x570810
 void Func_572f40(unsigned short stat, float v);   // 0x572f40
@@ -720,7 +719,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         char* veh = ((CVehPool_494*)gVehiclePool)->AtHandle(gScriptParams[1]);
         void* t = TaskNew(0x34);
         if (t)
-            ((CTaskLeaveCar_497*)t)->Ctor_65f0d0(veh, 0, 0, 0, 0);
+            ((CTask*)t)->Ctor_65f0d0(veh, 0, 0, 0, 0);
         Func_46ad60(ped, t, command);
         return 0;
     }
