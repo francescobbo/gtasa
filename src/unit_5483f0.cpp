@@ -1278,18 +1278,33 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 float GetATanOfXY(float x, float y) {
     if (x == 0.0f && y == 0.0f)
         return 0.0f;
+
+    // The original uses double constants rounded to float precision.
+    const double halfPi = 1.5707963267948966f;
+    const double pi = 3.1415926535897932f;
+    const double threeHalfPi = 4.71238898038469f;
+    const double twoPi = 6.283185307179586f;
+
     float ax = x < 0.0f ? -x : x;
-    float ay = 0.0f <= y ? y : -y;
-    if (ay <= ax) {
-        float t = (float)atan(ay / ax);
-        if (y <= 0.0f)
-            return x <= 0.0f ? (float)(t + 3.1415927410125732) : (float)(6.2831854820251465 - t);
-        return x <= 0.0f ? (float)(3.1415927410125732 - t) : t;
+    float ay = y < 0.0f ? -y : y;
+    if (ax < ay) {
+        if (y > 0.0f) {
+            if (x > 0.0f)
+                return (float)(halfPi - atanf(x / y));
+            return (float)(halfPi + atanf(-x / y));
+        }
+        if (x > 0.0f)
+            return (float)(threeHalfPi + atanf(x / -y));
+        return (float)(threeHalfPi - atanf(x / y));
     }
-    float t = (float)atan(ax / ay);
-    if (y <= 0.0f)
-        return x <= 0.0f ? (float)(4.71238899230957 - t) : (float)(t + 4.71238899230957);
-    return x <= 0.0f ? (float)(t + 1.5707963705062866) : (float)(1.5707963705062866 - t);
+    if (y > 0.0f) {
+        if (x > 0.0f)
+            return atanf(y / x);
+        return (float)(pi - atanf(y / -x));
+    }
+    if (x > 0.0f)
+        return (float)(twoPi - atanf(-y / x));
+    return (float)(pi + atanf(y / x));
 }
 
 // optional gta3.ini in the game folder: two scale factors

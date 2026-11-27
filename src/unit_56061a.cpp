@@ -229,13 +229,25 @@ CVector* FindPlayerSpeed(int player) {
 void* FindPlayerVehicle_560da0(int i, bool b) {
     if (i < 0)
         i = gField_c100bc;
-    char* rec = gArr_c100d0 + i * 0x190;
-    char* ped = *(char**)rec;
+    int offset = i * 0x190;
+    char* ped = *(char**)(gArr_c100d0 + offset);
     if (!ped || !(*(unsigned*)(ped + 0x46c) & 0x100))
         return 0;
-    if (b && *(void**)(rec + 0xb0))
-        return *(void**)(rec + 0xb0);
+    if (b && *(void**)(gArr_c100d0 + 0xb0 + offset))
+        return *(void**)(gArr_c100d0 + 0xb0 + offset);
     return *(void**)(ped + 0x58c);
+}
+
+// Returns the player's current vehicle when occupied, otherwise the player ped.
+// 0x560df0
+char* Func_560df0_41e(int player) {
+    if (player < 0)
+        player = gField_c100bc;
+    char* ped = *(char**)(gArr_c100d0 + player * 0x190);
+    char* vehicle;
+    if ((*(unsigned*)(ped + 0x46c) & 0x100) && (vehicle = *(char**)(ped + 0x58c)))
+        return vehicle;
+    return ped;
 }
 
 // the player's vehicle when its +0x590 type is 6, else 0

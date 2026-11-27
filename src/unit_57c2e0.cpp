@@ -82,7 +82,11 @@ void WorldAdd(CEntity* e) {
 void WorldRemove(CEntity* e) {
     e->Remove();
     unsigned char t = e->m_typeStatus & 7;
-    if (t > 1 && t < 5)
+    if (t <= 1)
+        return;
+    // Keep the two comparisons emitted by the original compiler.
+    __assume(t <= 7);
+    if (t < 5)
         ((CPhysical*)e)->RemoveFromMovingList();
 }
 
@@ -120,7 +124,7 @@ bool Func_57c4b0(CPtrNode_57c** list, void* line, void* colPoint, float* dist, C
             }
         }
     }
-    if (*dist > best) {
+    if (best < *dist) {
         *dist = best;
         return true;
     }
@@ -230,7 +234,8 @@ extern char* gPlayerPeds_57d[];  // 0xc100d0 (0x190 per player)
 // 0x57d1a0
 int Func_57d1a0(char* p) {
     int i = 0;
-    for (char** r = gPlayerPeds_57d; r < gPlayerPeds_57d + 2 * 100; r += 100, i++)
+    // The original compares the record addresses as signed 32-bit values.
+    for (char** r = gPlayerPeds_57d; (int)r < (int)(gPlayerPeds_57d + 2 * 100); r += 100, i++)
         if (*r == p)
             return i;
     return -1;
@@ -252,7 +257,9 @@ bool Func_57d780(CPtrNode_57c** sector, CPtrNode_57c** repeat, void* line, void*
         Func_57c4b0(repeat + 2, line, colPoint, &dist, hit, a10, a11);
     if (dummies)
         Func_57c4b0(sector + 1, line, colPoint, &dist, hit, a10, a11);
-    return dist < 1.0f;
+    if (dist < 1.0f)
+        return true;
+    return false;
 }
 
 struct CPoolRaw_57d { char* objects; unsigned char* flags; int size; };
@@ -1434,7 +1441,7 @@ bool Func_584640(CPtrNode_57c** sector, CPtrNode_57c** repeat, void* line, void*
         Func_5801d0(sector + 1, line, colPoint, &best, hit, a11, 0, a13);
     g_c100b9 = b9;
     g_c100b7 = b7;
-    if (*dist > best) {
+    if (best < *dist) {
         *dist = best;
         return true;
     }

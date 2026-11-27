@@ -188,6 +188,11 @@ pattern was proven.
   instead (`0x46f800`). Small constant loops written as `arr[i]` get fully unrolled by this compiler where the original
   kept the loop (`0x479fe0`, unresolved).
 - **Loop guard `je` instead of `jle`** before a down-counted loop = unsigned counter/bound (`0x44bb30`).
+- **Shared terminator after two copy paths** (`GxtStrncpy`, `0x6cb690`): keep the null-source fill and the copy in an if/else with one terminator store afterward. Read the source byte into a local and break on zero inside the copy loop. Together these shapes reproduce the original's register allocation and branch layout.
+- **Text lookup call order** (`0x6cd9d0`, `0x6cda20`): compute the hash in its own statement before passing it to the table search. This makes MSVC call the hash function before loading the search bounds. In `0x6cda20`, scope `#pragma function(memcpy)` to the lookup to reproduce the out-of-line CRT call.
+- **x87 normalization guard** (`0x5b3380`, `0x5b33f0`): use an early `lenSq <= 0.0f` fallback. Negating a greater-than comparison changes the branch and the behavior for unordered comparisons.
+- **Inline a search that returns the first hit** (`GetSimplestActiveTask`, `0x6adb90`): return the selected pointer directly from an inline helper. Breaking out of the loop with an index and then selecting the pointer emitted an extra bounds check.
+- **Separate range comparisons** (`WorldRemove`, `0x57c480`, and `UpdateCompareFlag`, `0x48af00`): split the lower and upper guards, then put an `__assume` of the already-proven value range between them. MSVC preserves both comparisons. Use a bound guaranteed by the value's type or mask.
 
 - **x87 intermediates are rounded only at casts/assignments:** `fstp DWORD [tmp]; fld DWORD [tmp]` between
   float ops means a float temporary or a `(float)(a - b)` cast in the source; a plain float expression stays on

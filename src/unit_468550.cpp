@@ -44,16 +44,19 @@ extern char g_lit_ac02d0[]; // 0xac02d0
 struct CMissionEntities_4687 {
     void Add(int handle, char type); // 0x468700
     void Remove(int handle, char type); // 0x46a570
-    struct { char type; char pad[3]; int handle; } e[0x4b];
+    struct Entry { char type; char pad[3]; int handle; };
+    Entry e[0x4b];
     unsigned char count; // +0x258
 };
 // first free entry
 // 0x468700
 void CMissionEntities_4687::Add(int handle, char type) {
-    for (unsigned short i = 0; i < 0x4b; i++)
-        if (!e[i].type) {
-            e[i].handle = handle;
-            e[i].type = type;
+    unsigned short i = 0;
+    Entry* entry = e;
+    for (; i < 0x4b; i++, entry++)
+        if (!entry->type) {
+            entry->handle = handle;
+            entry->type = type;
             count++;
             return;
         }
@@ -94,8 +97,10 @@ struct CRunningScript_469 {
 };
 
 // 0x468bc0
-int* CRunningScript::GetLocalArrayElement(unsigned short base, int index, unsigned char size) {
-    int i = (unsigned short)index * size + base;
+int* CRunningScript::GetLocalArrayElement(int base, int index, unsigned char size) {
+    int i = (unsigned short)index;
+    i *= size;
+    i += base;
     return isMission ? &gMissionLocals[i] : &locals[i];
 }
 
@@ -543,10 +548,6 @@ void CRunningScript::Func_469fd0(int pedType, int* model) {
         if (pedType == 6)
             *model = 0;
         break;
-    case 283:
-        if (pedType == 6)
-            *model = 7;
-        break;
     case 285:
         if (pedType == 6)
             *model = 2;
@@ -558,6 +559,10 @@ void CRunningScript::Func_469fd0(int pedType, int* model) {
     case 287:
         if (pedType == 6)
             *model = 5;
+        break;
+    case 283:
+        if (pedType == 6)
+            *model = 7;
         break;
     }
 }

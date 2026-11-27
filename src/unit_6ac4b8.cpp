@@ -307,26 +307,29 @@ int CUnk_6ac4b8_2::Func_6ad8d0() {
     return 0;
 }
 
+static inline CTaskV_6ad* FirstPrimaryTask(CTaskV_6ad* const* primary) {
+    for (int i = 0; i < 5; i++) {
+        if (primary[i])
+            return primary[i];
+    }
+    return 0;
+}
+
 // 0x6ad8f0
 CTaskV_6ad* CTaskManager_6ad::FindTaskByType(int type) {
     CTaskV_6ad* found = 0;
-    int i;
-    for (i = 0; i < 5; i++)
-        if (primary[i])
-            break;
-    if (i < 5) {
-        for (CTaskV_6ad* t = primary[i]; t && !found; t = t->GetSubTask())
+    if (CTaskV_6ad* t = FirstPrimaryTask(primary)) {
+        for (; t && !found; t = t->GetSubTask())
             if (t->GetTaskType() == type)
                 found = t;
         if (found)
             return found;
     }
-    for (int j = 0; j < 6; j++) {
-        for (CTaskV_6ad* t = secondary[j]; t && !found; t = t->GetSubTask())
+    CTaskV_6ad** slot = secondary;
+    for (int j = 0; j < 6; ++j, ++slot) {
+        for (CTaskV_6ad* t = *slot; t && !found; t = t->GetSubTask())
             if (t->GetTaskType() == type)
                 found = t;
-        if (found)
-            return found;
     }
     return found;
 }
@@ -407,25 +410,21 @@ void CTaskManager_6ad::Func_6adb60(void* p) {
             primary[i]->v5(p);
 }
 
-// 0x6adb90
-CTaskV_6ad* CTaskManager_6ad::GetSimplestActiveTask() {
-    int i;
-    for (i = 0; i < 5; i++)
-        if (primary[i])
-            break;
-    CTaskV_6ad* t = i < 5 ? primary[i] : 0;
+static inline CTaskV_6ad* Simplest_6ad(CTaskV_6ad* t) {
     CTaskV_6ad* last = 0;
     for (; t; t = t->GetSubTask())
         last = t;
     return last;
 }
 
+// 0x6adb90
+CTaskV_6ad* CTaskManager_6ad::GetSimplestActiveTask() {
+    return Simplest_6ad(FirstPrimaryTask(primary));
+}
+
 // 0x6adbc0
 CTaskV_6ad* CTaskManager_6ad::GetSimplestTask(int slot) {
-    CTaskV_6ad* last = 0;
-    for (CTaskV_6ad* t = primary[slot]; t; t = t->GetSubTask())
-        last = t;
-    return last;
+    return Simplest_6ad(primary[slot]);
 }
 
 // 0x6adbf0
@@ -468,9 +467,8 @@ void CTaskManager_6ad::ManageTask(CTaskV_6ad* t) {
 
 // 0x6add10
 void CTaskManager_6ad::SetTask(CTaskV_6ad* t, int slot, int) {
-    if (!t) {
-        if (primary[slot])
-            primary[slot]->DeletingDtor(1);
+    if (!t && primary[slot]) {
+        primary[slot]->DeletingDtor(1);
         primary[slot] = 0;
         return;
     }
@@ -480,8 +478,7 @@ void CTaskManager_6ad::SetTask(CTaskV_6ad* t, int slot, int) {
         primary[slot]->DeletingDtor(1);
     primary[slot] = t;
     AddSubTasks(t);
-    CTaskV_6ad* c = primary[slot];
-    if (c && !c->GetSubTask() && !c->IsSimple()) {
+    if (primary[slot] && !Simplest_6ad(primary[slot])->IsSimple()) {
         if (primary[slot])
             primary[slot]->DeletingDtor(1);
         primary[slot] = 0;
@@ -495,8 +492,7 @@ void CTaskManager_6ad::SetTaskSecondary(CTaskV_6ad* t, int slot) {
         secondary[slot]->DeletingDtor(1);
     secondary[slot] = t;
     AddSubTasks(t);
-    CTaskV_6ad* c = secondary[slot];
-    if (c && !c->GetSubTask() && !c->IsSimple()) {
+    if (secondary[slot] && !Simplest_6ad(secondary[slot])->IsSimple()) {
         if (secondary[slot])
             secondary[slot]->DeletingDtor(1);
         secondary[slot] = 0;
@@ -524,13 +520,6 @@ void CUnk_6ade20::Func_6ade20() {
         field_8->DeletingDtor(1);
         field_8 = 0;
     }
-}
-
-static inline CTaskV_6ad* Simplest_6ad(CTaskV_6ad* t) {
-    CTaskV_6ad* last = 0;
-    for (; t; t = t->GetSubTask())
-        last = t;
-    return last;
 }
 
 // the finished simple task s: its parent moves on to the next sub task

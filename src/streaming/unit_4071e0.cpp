@@ -109,6 +109,9 @@ void CUnk_4071e0::Func_407240(char a0) { field_6 &= ~a0; }
 // 0x407250
 void CUnk_4071e0::Func_407250(char a0) { field_6 |= a0; }
 
+// 0x407260
+int CStreamingInfo_407::GetFlags(int mask) { return flags & mask; }
+
 // 0x407280
 void CUnk_4071e0::Func_407280(short a0) { field_4 = a0; }
 
@@ -179,6 +182,10 @@ void Func_407530(char a0) { g_c07783 = a0; }
 
 // 0x4075b0
 void CUnk_4071e0::Func_4075b0(int a0, int a1) { field_3c[a0] = a1; }
+
+extern char gCheatActive_9e0c58[0x5c]; // 0x9e0c58
+// 0x4075d0
+char GetCheatActive_4075d0(int id) { return gCheatActive_9e0c58[id]; }
 
 // 0x4075e0
 bool AnySpecialCarFlag_4075e0() {
@@ -486,13 +493,18 @@ bool IsCarModelNeededInCurrentZone_408080(unsigned model) {
         return IsModelInGroup_4070f0(0x20, model);
     if (g_9e0c9e)
         return IsModelInGroup_4070f0(0x21, model);
-    unsigned char* w = gPedGroupChances + ((zone[0xf] & 0x1f) + (g_c98fe0 + g_c98fe4 * 2) * 0x14) * 0x12;
-    for (int g = 0; g < 0x12; g++)
-        if (w[g] && IsModelInGroup_4070f0(g, model))
+    int groupSet = g_c98fe4;
+    int groupIndex = g_c98fe0 + groupSet * 2;
+    unsigned char zoneType = (unsigned char)zone[0xf];
+    int g = 0;
+    unsigned char* w = gPedGroupChances + ((zoneType & 0x1f) + groupIndex * 0x14) * 0x12;
+    for (; g < 0x12; g++, w++)
+        if (*w > 0 && IsModelInGroup_4070f0(g, model))
             return true;
-    for (int g = 0x12; g - 0x12 < 10; g++)
-        if (zone[g - 0x12] && IsModelInGroup_4070f0(g, model))
+    for (g = 0; g < 10; ++g) {
+        if ((unsigned char)zone[g] > 0 && IsModelInGroup_4070f0(g + 0x12, model))
             return true;
+    }
     return false;
 }
 
@@ -843,6 +855,9 @@ void RemoveModel_408cd0(int id) {
 }
 
 extern char g_bd6f3e_409;  // 0xbd6f3e
+// 0x40d380
+void RemoveTxdAndModels_40d380(int slot) { RemoveModel_d10_408cd0(slot + 20000); }
+
 // 0x40d3a0
 void Func_40d3a0(int block) { RemoveModel_d10_408cd0(block + 0x63e7); }
 
@@ -1751,9 +1766,9 @@ void StreamVehiclesAndPeds_40c600(int a) {
     if (!(gFrameCounter & 0x3f) && gAppropriateCars_40c6.CountMembers() < 3)
         Func_40c4a0();
     StreamGangs(a);
-    if (gCurrentZoneInfo_40c6 && (gCurrentZoneInfo_40c6[0xf] & 0x1f) != gLastZoneType_9dd0f4) {
+    if (gCurrentZoneInfo_40c6 && ((unsigned char)gCurrentZoneInfo_40c6[0xf] & 0x1f) != gLastZoneType_9dd0f4) {
         ResortCarLists_40bc10();
-        gLastZoneType_9dd0f4 = gCurrentZoneInfo_40c6[0xf] & 0x1f;
+        gLastZoneType_9dd0f4 = (unsigned char)gCurrentZoneInfo_40c6[0xf] & 0x1f;
     }
 }
 

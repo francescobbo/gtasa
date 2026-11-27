@@ -3788,21 +3788,32 @@ void CRunningScript::UpdateCompareFlag(char flag) {
         condResult = flag;
         return;
     }
-    if (st >= 1 && st <= 8) {
-        condResult &= flag;
-        if (st == 1) {
-            andOrState = 0;
-            return;
-        }
-    } else {
-        if (st < 0x15 || st > 0x1c)
-            return;
-        condResult |= flag;
-        if (st == 0x15) {
-            andOrState = 0;
-            return;
+    // Keep the original lower- and upper-bound comparisons separate.
+    if (st >= 1) {
+        __assume(st <= 0xffff);
+        if (st <= 8) {
+            condResult &= flag;
+            if (st == 1) {
+                andOrState = 0;
+                return;
+            }
+            goto decrement;
         }
     }
+    if (st >= 0x15) {
+        __assume(st <= 0xffff);
+        if (st <= 0x1c) {
+            condResult |= flag;
+            if (st == 0x15) {
+                andOrState = 0;
+                return;
+            }
+            goto decrement;
+        }
+    }
+    return;
+
+decrement:
     andOrState = st - 1;
 }
 

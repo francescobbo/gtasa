@@ -344,7 +344,10 @@ int RegisterAnimBlock(const char* name) {
 
 // one more user of anim block i (ref count, short at +0x12)
 // 0x4de140
-void AddAnimBlockRef_4de140(int i) { (*(short*)((char*)&gAnimBlocks_bd4b90[i] + 0x12))++; }
+void AddAnimBlockRef_4de140(int i) {
+    char* block = (char*)&gAnimBlocks_bd4b90[i];
+    ++*(short*)(block + 0x12);
+}
 
 // 0x4dfb60
 int CUnk_4d9422::Func_4dfb60() {
@@ -595,7 +598,8 @@ struct CRecord_4e0e80 {
 // 0x4e0e80
 void CRecord_4e0e80::Init() {
     field_c = -1;
-    *(short*)&field_0 = 0;
+    field_0 = 0;
+    field_1 = 0;
     field_10 = -1;
     field_14 = 0;
     field_2 = 0;
@@ -607,6 +611,7 @@ void CRecord_4e0e80::Reset() {
     if (field_8 == 0 || field_8 == 1 || field_8 == 2 || field_8 == 3)
         field_8 = 4;
     field_0 = 0;
+    field_1 = 0;
     field_2 = 0;
 }
 
@@ -1735,7 +1740,10 @@ void* AnimPluginDtor_4e02d0(char* clump, int, int) {
 
 // one user less of anim block i
 // 0x4de180
-void RemoveAnimBlockRef_4de180(int i) { (*(short*)((char*)&gAnimBlocks_bd4b90[i] + 0x12))--; }
+void RemoveAnimBlockRef_4de180(int i) {
+    char* block = (char*)&gAnimBlocks_bd4b90[i];
+    --*(short*)(block + 0x12);
+}
 
 // ---- anim (de)compression (exe bring-up)
 // frame data size of the sequence, compressed or not
@@ -1932,12 +1940,12 @@ void UncompressAnimation_4de380(CAnimHier_4de* h) {
 // the hierarchy out of the cache (its link back to the free list)
 // 0x4de4a0
 void RemoveFromUncompressedCache_4de4a0(CAnimHier_4de* h) {
-    CAnimLink_4de*& link = *(CAnimLink_4de**)&h->field_14;
+    CAnimLink_4de* link = *(CAnimLink_4de**)&h->field_14;
     if (!link)
         return;
     Unlink_4de(link);
     LinkAfter_4de(link, &gAnimCache.freeHead);
-    link = 0;
+    h->field_14 = 0;
 }
 
 // ~sequences: out of the cache, the sequences freed (and the block of their frames when they share
@@ -1974,7 +1982,10 @@ void Func_4de060() {
 }
 
 // 0x4de160
-void RemoveAnimBlockRef(int i) { (*(short*)((char*)&gAnimBlocks_bd4b90[i] + 0x12))--; }
+void RemoveAnimBlockRef(int i) {
+    char* block = (char*)&gAnimBlocks_bd4b90[i];
+    --*(short*)(block + 0x12);
+}
 
 // static association of an anim of a group
 // 0x4ddbd0

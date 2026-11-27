@@ -854,28 +854,29 @@ CVector* MulMatVec(CVector* p0, CMatrix* p1, CVector* p2) {
 // 0x5b3380
 void CVector::Normalise() {
     float lenSq = x * x + y * y + z * z;
-    if (lenSq > 0.0f) {
-        float inv = 1.0f / (float)sqrt(lenSq);
-        x *= inv;
-        y *= inv;
-        z *= inv;
-    } else
+    if (lenSq <= 0.0f) {
         x = 1.0f;
+        return;
+    }
+    float inv = 1.0f / (float)sqrt(lenSq);
+    x *= inv;
+    y *= inv;
+    z *= inv;
 }
 
 // to unit length, returning the old length (x = 1 and 1 when zero)
 // 0x5b33f0
 float CVector::NormaliseAndMag() {
     float lenSq = y * y + x * x + z * z;
-    if (lenSq > 0.0f) {
-        float inv = 1.0f / sqrtf(lenSq);
-        x *= inv;
-        y *= inv;
-        z *= inv;
-        return 1.0f / inv;
+    if (lenSq <= 0.0f) {
+        x = 1.0f;
+        return 1.0f;
     }
-    x = 1.0f;
-    return 1.0f;
+    float inv = 1.0f / sqrtf(lenSq);
+    x *= inv;
+    y *= inv;
+    z *= inv;
+    return 1.0f / inv;
 }
 
 // 0x5b34b0

@@ -81,7 +81,7 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
                 keep = false;
         }
         if (!e->Vfunc5(field_4))
-            return 0;
+            goto reject;
         if (e->Vfunc9()) {
             CEventEditableResponse* r = (CEventEditableResponse*)e;
             if (a)
@@ -95,17 +95,19 @@ CEvent* CEventGroup::Add(CEvent* e, bool flag) {
         CPedIntelligence_4b2* pi = *(CPedIntelligence_4b2**)((char*)field_4 + 0x47c);
         pi->Func_61e440(e->GetEventType(), e->GetEventPriority());
         if (!keep)
-            return 0;
+            goto reject;
     }
-    if (field_8 >= 16)
-        return 0;
-    CEvent* n = e->Clone();
-    n->field_8 = flag;
-    if (field_4)
-        n->Vfunc8(field_4);
-    field_c[field_8] = n;
-    field_8++;
-    return n;
+    if (field_8 < 16) {
+        CEvent* n = e->Clone();
+        n->field_8 = flag;
+        if (field_4)
+            n->Vfunc8(field_4);
+        field_c[field_8] = n;
+        field_8++;
+        return n;
+    }
+reject:
+    return 0;
 }
 
 // deletes the event if it is in the group (its slot becomes 0)

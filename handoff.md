@@ -1,5 +1,38 @@
 # Handoff
 
+## 2026-11-27 matching work packages
+
+The second parallel batch matched five world functions including
+`WorldRemove`, four task and event functions including `SetTask` and
+`CEventGroup::Add`, six animation helpers, and five streaming functions.
+`UpdateCompareFlag` also matches. `RequestModel` and `BlendAnimation`
+remain open. The full isolated scan rose from 6,180 to 6,201 matches with
+none lost, and the relocation checker verified all 21 additions.
+
+The first parallel batch took separate source packages from
+`docs/next-matching-targets.md`. Script VM matched `0x468700`, `0x468bc0` and
+`0x469fd0`. Text matched `0x6cd580`, `0x6cd9d0` and `0x6cda20`.
+Math matched `0x54cbd0`, `0x5b3380` and `0x5b33f0`. Player lookups matched
+`0x560da0` and added the previously unwritten `0x560df0`.
+
+The full scan rose from 6,169 to 6,180 matches with all previous matches
+retained. The relocation checker reported no mismatches in the new matches.
+The CRT calls it marked unknown use the `memcpy`, `__CIatan` and `__CIsqrt`
+targets documented in `docs/binary-facts.md`.
+
+Remaining packages can be assigned by source ownership:
+
+| Package | First targets |
+|---|---|
+| Script VM | Parameter, variable and text-label helpers |
+| Math and player lookups | Remaining math functions, `FindPlayerCoors` and `AllocateMatrix`. Coordinate CMatrix layout edits with the existing branches. |
+| World queries and references | Main line-of-sight and vertical-line queries. Keep `RegisterReference` with the CEntity owner. |
+| Tasks and events | `ManageTasks` and remaining event group functions |
+| Animation and streaming | Separate owners for `BlendAnimation` and `RequestModel` |
+| Audio and weapon info | Separate owners for the sound manager and `GetWeaponInfo` |
+| Traffic, paths and garages | Separate traffic and path/garage owners. Split original objects before matching mixed units. |
+| Large gameplay classes | Separate CPed, CAutomobile and vehicle physics owners. Coordinate edits to shared layouts. |
+
 ## 2026-11-26: Boot menu settings and quit
 
 Quit Game now reaches the end of WinMain and the CRT shutdown without a

@@ -186,11 +186,14 @@ void GxtStrncpy(char* dst, const char* src, unsigned short n) {
     if (!src) {
         for (; i < n - 1; i++)
             dst[i] = 0;
-        dst[i] = 0;
-        return;
+    } else {
+        for (; i < n - 1; i++) {
+            char ch = src[i];
+            if (!ch)
+                break;
+            dst[i] = ch;
+        }
     }
-    for (; i < n - 1 && src[i]; i++)
-        dst[i] = src[i];
     dst[i] = 0;
 }
 
@@ -780,12 +783,7 @@ char* GxtToAnsi(const char* text, unsigned char skip) {
 
 // 0x6cd580
 void CClass_949960::CopyMissionTextName(char* out) {
-    const char* name = (const char*)&field_24;
-    char c;
-    do {
-        c = *name++;
-        *out++ = c;
-    } while (c);
+    strcpy(out, (const char*)&field_24);
 }
 
 // the mission's TKEY / TDAT pair from the language's GXT file (TABL entry `name`) into the
@@ -912,7 +910,8 @@ void CClass_949960::Func_6cd8f0(bool keepSecond) {
 // the mission text: key lookup in the second table
 // 0x6cd9d0
 char* CTable_6cd9d0::Func_6cd9d0(const char* key, bool* found) {
-    CTable_6cce50::Key* k = keys.Func_6ccf30(HashKeyUpper(key), keys.keys, 0, (unsigned short)(keys.nKeys - 1));
+    unsigned hash = HashKeyUpper(key);
+    CTable_6cce50::Key* k = keys.Func_6ccf30(hash, keys.keys, 0, (unsigned short)(keys.nKeys - 1));
     if (!k) {
         *found = false;
         return 0;
@@ -921,24 +920,31 @@ char* CTable_6cd9d0::Func_6cd9d0(const char* key, bool* found) {
     return (char*)k->offset;
 }
 
+#pragma function(memcpy)
 // 0x6cda20
 char* CClass_949960::Get(const char* key) {
     char tmp[28];
-    if (*key != ' ' && *key) {
-        CTable_6cce50::Key* k = keys.Func_6ccf30(HashKeyUpper(key), keys.keys, 0, (unsigned short)(keys.nKeys - 1));
-        if (k)
-            return (char*)k->offset;
+    if (*key == ' ' || !*key) {
+        sprintf(tmp, "");
+        memcpy(gMissingText, tmp, 0x19);
+        return gMissingText;
+    }
+    unsigned hash = HashKeyUpper(key);
+    CTable_6cce50::Key* k = keys.Func_6ccf30(hash, keys.keys, 0, (unsigned short)(keys.nKeys - 1));
+    if (!k) {
         bool found = false;
         if ((g_bffbe0 && field_23) || (field_21 && field_23)) {
             char* t = second.Func_6cd9d0(key, &found);
             if (found)
                 return t;
         }
+        sprintf(tmp, "");
+        memcpy(gMissingText, tmp, 0x19);
+        return gMissingText;
     }
-    sprintf(tmp, "");
-    memcpy(gMissingText, tmp, 0x19);
-    return gMissingText;
+    return (char*)k->offset;
 }
+#pragma intrinsic(memcpy)
 
 // Loads TEXT\<language>.GXT: two 16-bit header words, then chunks (4-char tag, 32-bit size) until
 // both TKEY and TDAT have been read; TABL goes to +0x12c, other chunks are skipped byte by byte.

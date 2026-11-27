@@ -4,7 +4,7 @@
 0040418d 004045f0     18  wip   unit_40418d.cpp  (6 annotated) CRect helpers and float minimum; end: low objmap boundary; trace: 4 hit, not ours
 004045f0 004063e0     54  wip   streaming/unit_4045f0.cpp  (28 annotated) IPL store, including the mission IPL availability check (0x4056f0)
 004063e0 004071e0     40  wip   streaming/unit_4063e0.cpp  (16 annotated) file handles, streaming reads; start: high objmap boundary; trace: 4 hit, not ours
-004071e0 0040ff50    145  wip   streaming/unit_4071e0.cpp  (86 annotated) model streaming, regional ped model lookup (0x408000); start: low objmap boundary; trace: 39 hit, not ours
+004071e0 0040ff50    145  wip   streaming/unit_4071e0.cpp  model streaming, regional ped model lookup (0x408000); zone car model query (0x408080) and per-frame car streaming (0x40c600) match
 0040ff50 00419b40    113  wip   collision/unit_40ff50.cpp  (63 annotated) collision helpers, including swept-sphere tests; start: low objmap boundary
 00419b40 0041b0e0     48  wip   collision/unit_419b40.cpp  (32 annotated) col plugin, col model; start: medium objmap boundary; trace: 13 hit, not ours
 0041b0e0 00422040    135  wip   collision/unit_41b0e0.cpp  collision store, mission collision availability, global col models, vehicle destination assignment, and float maximum
@@ -26,14 +26,14 @@
 00464ef0 00465600     10  wip   unit_464ef0.cpp  (7 annotated) start: high objmap boundary; trace: 2 hit, not ours
 00465600 00466292     12  wip   tasks/unit_465600.cpp  (4 annotated) CTaskComplexWanderCop
 00466292 00468550     50  ?     unit_466292
-00468550 0046ad39     54  class CTaskSimpleFinishBrain  CTaskSimpleFinishBrain
+00468550 0046ad39     54  wip   unit_468550.cpp  CTaskSimpleFinishBrain, mission entities and script VM core; Add, local array lookup and model adjustment match
 0046ad39 0046f3a0     19  ?     unit_46ad39
 0046f3a0 004724f0     67  wip   tasks/unit_46f3a0.cpp  (46 annotated) CEntitySeekPosCalculator,CEntitySeekPosCalculatorStandard,CTaskComplexClimb,CTaskSimpleCarDriveTimed,CTaskSimpleSetCharDecisionMaker
 004724f0 004747b0      4  ?     unit_4724f0
 004747b0 004756df      4  wip   tasks/unit_4747b0.cpp  CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> Clone (MATCH), slots 8-10 (partial; template in include/tasks/TaskComplexSeekEntity.h)
 004756df 00479eb0     45  ?     unit_4756df
 00479eb0 0047a1b1     12  wip   tasks/TaskSimpleSetCharIgnoreWeaponRangeFlag.cpp  (10 annotated) CTaskSimpleSetCharIgnoreWeaponRangeFlag
-0047a1b1 004936b0     79  wip   unit_47a1b1.cpp  (82 annotated) script dispatchers, including player ped targeting opcode 0x457
+0047a1b1 004936b0     79  wip   unit_47a1b1.cpp  (82 annotated) script dispatchers, including player ped targeting opcode 0x457; UpdateCompareFlag matches
 004936b0 004943b1     52  wip   unit_4936b0.cpp  (33 annotated)  CEventLeaderEnteredCarAsDriver,CTaskComplexWanderCriminal,CTaskComplexWanderStandard,CTaskSimpleCower,CTaskSimpleHandsUp,CTaskSimpleLookAbout,CTaskSimplePause,CTaskSimpleSay,CTaskSimpleScratchHead,CTaskSimpleUseAtm
 004943b1 004986a0      6  ?     unit_4943b1
 004986a0 0049ccaf     46  wip   tasks/unit_4986a0.cpp  (14 annotated) ::::VCEntitySeekPosCalculatorRadiusAngleOffset::?$CTaskComplexSeekEntity,CEntitySeekPosCalculatorRadiusAngleOffset,CTaskComplexDiveFromAttachedEntityAndGetUp,CTaskSimpleTogglePedThreatScanner
@@ -52,7 +52,7 @@
 004b155f 004b25f0     46  wip   unit_4b1fc0.cpp  effects sphere/frustum, system blueprint, system (include/Fx.h)
 004b25f0 004b261b      1  wip   unit_4b25f0.cpp  CFxSystem ctor (stores the CAEFireAudioEntity vtable)
 004b261b 004b2a30      9  wip   unit_4b261b.cpp  CFxSystem Update/IsVisible, file wrappers
-004b2a30 004b31b9     17  class CEventGroup  CEventGroup
+004b2a30 004b31b9     17  class CEventGroup  CEventGroup; Add matches
 004b31b9 004b31c0      0  ?     unit_4b31b9
 004b31c0 004b3259      2  class CEventGlobalGroup  CEventGlobalGroup
 004b3259 004b3370      5  ?     unit_4b3259
@@ -75,7 +75,7 @@
 004d1810 004d3c7e     77  class CVehicleModelInfo  CVehicleModelInfo
 004d3c7e 004d8050     68  wip   unit_4d3c7e.cpp  raster tracking shutdown at 0x4d5620 and 0x4d6240
 004d8050 004d9422     43  class CAnimBlendAssociation  CAnimBlendAssociation,CAnimBlendStaticAssociation
-004d9422 004e1ae0    210  wip   unit_4d9422.cpp  (156 annotated); clump hierarchy lookup and animation blend
+004d9422 004e1ae0    210  wip   unit_4d9422.cpp  clump hierarchy lookup and animation blend; animation block refs and cache removal (0x4de4a0) match
 004e1ae0 004e20f2     16  class CAEAudioChannel  CAEAudioChannel [src/audio/AEAudioChannel.cpp]; DirectSound buffer teardown at 0x4e1b60
 004e20f2 004e4ae0     87  wip   audio/unit_4e20f2.cpp  audio hardware shutdown at 0x4e3d50
 004e4ae0 004e4c3b      1  class CAECollisionAudioEntity  CAECollisionAudioEntity
@@ -133,10 +133,10 @@
 005423e0 00546ce4     53  class CEntity  CEntity [src/entities/Entity.cpp]
 00546ce4 005479b0     33  ?     unit_546ce4
 005479b0 005483f0     11  class CAnimatedBuilding  CAnimatedBuilding [src/entities/AnimatedBuilding.cpp]
-005483f0 005531f0    257  wip   unit_5483f0.cpp  keyboard capture and front-end render shutdown
+005483f0 005531f0    257  wip   unit_5483f0.cpp  keyboard capture and front-end render shutdown; GetATanOfXY matches
 005531f0 005601a0     83  class CPhysical  CPhysical, including hard and soft contact response (0x5544e0, 0x5547c0) and collision (0x559700 response, 0x55b230 soft contact, 0x55c9d0 sector, 0x55e750/0x55e970/0x55ee80) [src/entities/Physical.cpp]; one object: its vtable slots 0x55e970/0x55ee80/0x55eda0 lie past 0x5596f8 and objmap.py finds no boundary there (the 0x5596f8 split was a bring-up work slice); end uncertain: objmap.py starts the next object at 0x55f720; 0x55ee80 status-12 branch is gta_missing_at
 005601a0 0056061a      9  class CPlaceable  CPlaceable [src/entities/Placeable.cpp]  (8 annotated); slice3 bring-up (mostly behavioural)
-0056061a 00560fe0     17  wip   unit_56061a.cpp  (10 annotated) matrix link list, FindPlayer helpers; end: low objmap boundary; trace: 4 hit, not ours; slice3 bring-up (mostly behavioural)
+0056061a 00560fe0     17  wip   unit_56061a.cpp  matrix link list and FindPlayer helpers; end: low objmap boundary; vehicle lookup and vehicle-or-ped lookup match
 00560fe0 00566000    113  wip   unit_560fe0.cpp  (40 annotated) player info; 0x5626e0 covers on-foot and car stats, with remaining branches marked at their original addresses; player skin texture destruction
 00566000 00567fe0     39  wip   unit_566000.cpp  (14 annotated) pools; start: low objmap boundary (behaviour agrees); trace: 2 hit, not ours; slice3 bring-up (mostly behavioural)
 00567fe0 00568ca0     29  wip   unit_567fe0.cpp  (17 annotated) quad tree; start: medium objmap boundary; trace: 3 hit, not ours; slice3 bring-up (mostly behavioural)
@@ -144,13 +144,13 @@
 00578960 0057a570     17  wip   unit_578960.cpp  (16 annotated) time cycle boxes; start: low objmap boundary (behaviour agrees); trace: 4 hit, not ours; slice3 bring-up (mostly behavioural): 0x578e80 colours for a point
 0057a570 0057abf0     17  wip   unit_57a570.cpp  (13 annotated) timer; start: high objmap boundary; trace: 1 hit, not ours; slice3 bring-up (mostly behavioural)
 0057abf0 0057c2e0     35  wip   unit_57abf0.cpp  (19 annotated) wanted level; start: low objmap boundary (behaviour agrees); trace: 10 hit, not ours; slice3 bring-up (mostly behavioural)
-0057c2e0 00585a10     81  wip   unit_57c2e0.cpp  (38 annotated) world add/remove; start: low objmap boundary; trace: 31 hit, not ours; slice3 bring-up (mostly behavioural): line of sight 0x583820/0x584a90 + sector lists 0x5801d0/0x57f3f0
+0057c2e0 00585a10     81  wip   unit_57c2e0.cpp  world add/remove; start: low objmap boundary; WorldRemove and line-of-sight sector helpers 0x57c4b0/0x57d780/0x584640 match
 00585a10 00586ad0     26  wip   unit_585a10.cpp  (20 annotated) zones; start: low objmap boundary (behaviour agrees); trace: 6 hit, not ours; slice3 bring-up (mostly behavioural)
 00586ad0 0059f8b0    154  wip   menu/unit_586ad0.cpp  (105 annotated) frontend menu, HUD colours, loading screens; start: low objmap boundary (behaviour agrees); trace: 23 hit, not ours; slice3 bring-up (mostly behavioural): settings save 0x590490, slider draw 0x58a400 and footer draw 0x5920a0 reconstructed from disassembly; not written: 597b40 598c10; boot menu sliders, language reload, controls, radio, scan progress and quit confirmation
 0059f8b0 005a6240     65  wip   hud/unit_59f8b0.cpp  radar map, tiles, masks, coordinate blips; start: low objmap boundary (behaviour agrees); trace: 33 hit, not ours; slice3 bring-up (mostly behavioural); 5a44b0 5a2d10 5a1240 5a04b0 5a1bf0 written behaviourally; not written: 5a16b0 (and 757890 outside)
 005a6240 005a74b0     33  wip   unit_5a6240.cpp  (7 annotated) start: high objmap boundary; trace: 5 hit, not ours; slice3 bring-up (mostly behavioural)
 005a74b0 005b0b80     88  wip   unit_5a74b0.cpp  (13 annotated) start: medium objmap boundary; trace: 7 hit, not ours; slice3 bring-up (mostly behavioural)
-005b0b80 005b3620     65  wip   unit_5b0b80.cpp  (47 annotated) CMatrix/CVector math; start: medium objmap boundary; trace: 24 hit, not ours; slice3 bring-up (mostly behavioural)
+005b0b80 005b3620     65  wip   unit_5b0b80.cpp  CMatrix/CVector math; start: medium objmap boundary; Normalise and NormaliseAndMag match
 005b3620 005b3642      1  class CBugstarNetwork  CBugstarNetwork
 005b3642 005b3730      2  ?     unit_5b3642
 005b3730 005b3832      5  class CNetworkPC  CNetworkPC
@@ -405,7 +405,7 @@
 006a47e0 006a4e46      6  wip   tasks/TaskComplexFallToDeath.cpp  (1 annotated) CTaskComplexFallToDeath
 006a4e46 006a51e0      1  ?     unit_6a4e46
 006a51e0 006ac4b8     86  wip   tasks/unit_6a35d0.cpp,tasks/unit_6a51e0.cpp  (9 annotated) CTaskComplexInAirAndLand,CTaskComplexJump,CTaskComplexStuckInAir,CTaskSimpleClimb,CTaskSimpleJetPack,CTaskSimpleJump
-006ac4b8 006ae120     26  ?     unit_6ac4b8
+006ac4b8 006ae120     26  wip   unit_6ac4b8  task manager and nearby helpers; FindTaskByType, both simplest-task queries and both task setters match
 006ae120 006b2336     82  wip   tasks/unit_6ae120.cpp  (67 annotated; BeInCouple now a real class: ctor 0x6afbb0, slot 8, ??_G) CTaskComplexBeInCouple,CTaskComplexChat,CTaskComplexPartner,CTaskComplexPartnerChat,CTaskComplexPartnerDeal,CTaskComplexPartnerGreet,CTaskComplexPartnerShove,CTaskComplexWaitForPed,CTaskComplexWalkAlongsidePed
 006b2336 006b23a0      1  ?     unit_6b2336
 006b23a0 006b260a      3  wip   tasks/TaskSimplePlayerOnFoot.cpp  (1 annotated) CTaskSimplePlayerOnFoot
@@ -421,7 +421,7 @@
 006c5ce0 006c7ba2     36  wip   tasks/unit_6c5ce0.cpp  (5 annotated) CTaskComplexExtinguishFires,CTaskComplexInvestigateDeadPed,CTaskComplexReactToGunAimedAt,CTaskComplexWaitForBackup
 006c7ba2 006c9550     26  ?     unit_6c7ba2
 006c9550 006cb669     41  class CTaskAllocatorKillThreatsDriveby  CTaskAllocator,CTaskAllocatorAttack,CTaskAllocatorKillOnFoot,CTaskAllocatorKillThreatsBasic,CTaskAllocatorKillThreatsDriveby,CTaskAllocatorPlayerCommandAttack; drive-by allocation path through pool and timer, task assignment pending
-006cb669 006cdfd0     57  wip   unit_6cb669.cpp  mission text name copy
+006cb669 006cdfd0     57  wip   unit_6cb669.cpp  GXT lookup and mission text; Get, mission lookup and copy helpers match
 006cdfd0 006ce0a7      5  class CEventVehicleDamageCollision  CEventVehicleDamageCollision
 006ce0a7 006cfae0      6  ?     unit_6ce0a7
 006cfae0 006e3e57    108  class CAutomobile  CAutomobile
