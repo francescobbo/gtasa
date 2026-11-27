@@ -6,4 +6,5 @@ class CEvent;
 class CEventHandler {
 public:
     CEvent* Func_4c1cf0(); // 0x4c1cf0  (from unit_623985.cpp)
+    void Func_612ef0(CEvent* e); // 0x612ef0  (from CEventGroup.cpp)
 };

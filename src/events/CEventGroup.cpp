@@ -1,4 +1,5 @@
 #include "EventEditableResponse.h"
+#include "EventHandler.h"
 // units.txt row 0x4b2a30-0x4b31b9: CEventGroup (RTTI, vtable 0x8a4500).
 class CEventGroup {
 public:
@@ -63,7 +64,6 @@ void CEventGroup::Flush(bool keep) {
 }
 
 struct CPedIntelligence_4b2 { void Func_61e440(int type, int priority); }; // 0x61e440
-struct CEventHandler_4b2 { void Func_612ef0(CEvent* e); };            // 0x612ef0
 // a clone of e joins the group (16 at most); with a ped, editable responses are worked out first
 // (decision makers, group / vehicle copies) and the ped must accept the event (Vfunc5)
 // 0x4b2b30
@@ -194,7 +194,7 @@ int CEventGroup::HasScriptCommandOfTaskType(int taskType) {
 
 // 0x4b2fd0
 void CEventGroup::AddToEventHandler(char* group) {
-    CEventHandler_4b2* h = (CEventHandler_4b2*)(group + 0x30);
+    CEventHandler* h = (CEventHandler*)(group + 0x30);
     for (int i = 0; i < field_8; i++) {
         CEvent* c = ((CEvent*)field_c[i])->Clone();
         h->Func_612ef0(c);
