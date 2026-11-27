@@ -861,7 +861,6 @@ struct CTaskMgr_6005 {
     void* FindTaskByType(int type);         // 0x6ad8f0
     void SetTaskSecondary(void* t, int slot); // 0x6adda0
 };
-struct CPedTasks_6005 { void* Func_5fc010(); };          // 0x5fc010 (this: the ped)
 void WorldAdd_6005(CEntity* e);                         // 0x57c410
 struct CTaskHold_6005 { CTaskHold_6005* Ctor(CEntity* e, CVector* off, int bone, int flags, int anim, int group, int b); }; // 0x6bf5a0
 void* TaskNew(unsigned int size);                  // 0x639c00
@@ -872,7 +871,7 @@ CObject* CPed::Func_6005e0(int model, char replace) {
     CTaskMgr_6005* tm = (CTaskMgr_6005*)((char*)m_intelligence + 4);
     void* held = tm->FindTaskByType(0x133);
     bool dropped = false;
-    if (((CPedTasks_6005*)this)->Func_5fc010() && replace) {
+    if (((CPed*)this)->Func_5fc010() && replace) {
         Func_5fc090(1);
         dropped = true;
     }
