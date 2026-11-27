@@ -160,6 +160,9 @@ void* Func_5426f0_545(void* material, void* data) {
 
 // adds the entity to the world sectors its bounding rect covers
 extern float gWindX, gWindY; // 0xd0d098 0xd0d09c wind direction
+extern char  g_c0fd3a;          // 0xc0fd3a
+extern char  g_c0fd39;          // 0xc0fd39
+extern unsigned gTimeMs;        // 0xc0fd74
 // the matrix, allocated from the placement on first use (CPlaceable::GetMatrix 0x410120, inlined here)
 static inline CMatrixLink* GetMatrixInl_542(CEntity* e) {
     if (!e->m_matrix) {
@@ -221,6 +224,17 @@ bool CEntity::Func_5429a0(int x, int y) {
 
 // 0x542a40
 void CEntity::MarkAsLodEntity() { m_flags = m_flags & -2 | 0x10100; *(unsigned short*)(gModelInfos_542[m_modelIndex] + 0x12) |= 32; }
+
+// turns the rw frame about z with the time (a full turn every 1024 ms)
+// 0x542a60
+void CEntity::Func_542a60() {
+    if (!g_c0fd3a && !g_c0fd39 && m_rwObject && (float*)(*(char**)((char*)m_rwObject + 4) + 0x10)) {
+        CMatrix m((float*)(*(char**)((char*)m_rwObject + 4) + 0x10), false);
+    m.SetRotateZOnly((float)(gTimeMs & 0x3ff) * 0.0061328127f);
+    m.UpdateRW();
+    UpdateRwFrame();
+    }
+}
 
 // 0x542b30
 void CEntity::Func_542b30() {
@@ -447,16 +461,16 @@ extern CEscalators_543 g_b08648_543; // 0xb08648
 struct CEntityRw_543 { void* Func_46f200(); }; // 0x46f200 the rw object's frame matrix (+0x10)
 struct CFx_b125e0_543 { void Func_4a7a70(void* entity, void* fxData, void* fx, void* matrix); }; // 0x4a7a70
 extern CFx_b125e0_543 gFx_b125e0_543; // 0xb125e0
-unsigned int Func_729df0(unsigned short id); // 0x729df0
-unsigned int Func_729db0(unsigned short id); // 0x729db0
-unsigned int Func_729d80(unsigned short id); // 0x729d80
+unsigned char Func_729df0(unsigned short id); // 0x729df0
+unsigned short Func_729db0(unsigned short id); // 0x729db0
+unsigned short Func_729d80(unsigned short id); // 0x729d80
 char* Func_7340b0(float w, float h, unsigned short a, void* l0, void* l1, void* l2, void* l3, unsigned short b, unsigned char c); // 0x7340b0 (an atomic)
 void RwFrameSetIdentity(void* frame); // 0x8258c0
 void RwFrameRotate_825820(void* frame, const float* axis, float angle, int combine); // 0x825820
 void* RwFrameTranslate(void* frame, const float* v, int combine); // 0x825640
 void RwFrameUpdateObjects_543(void* frame); // 0x825120
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
-                     float ez, float eangle, char area, unsigned flags, char c1, char c2, char c3, char c4,
+                     float ez, float eangle, int area, unsigned flags, char c1, char c2, char c3, char c4,
                      const char* name); // 0x442610
 struct CEntryExitPool_543 { char* objects; unsigned char* flags; };
 extern CEntryExitPool_543* gEntryExits; // 0x9e22b0 (0x3c-byte entries)
@@ -468,24 +482,40 @@ void Func_734fe0(CVector* a, CVector* b, CVector* c, CVector* d, bool e, CEntity
 // road sign atomic (flag 0x1000000), 10 a 0x734fe0 record from four offset points
 // 0x5430a0
 void CEntity::Process2dEffects() {
-    m_flags &= 0xfeffffff;
+    m_flagBits.bit24 = 0;
     CModelInfo* mi = (CModelInfo*)gModelInfos_542[m_modelIndex];
     int n = ((unsigned char*)mi)[0xd];
     for (int i = 0; i < n; i++) {
         char* fx = mi->Get2dEffect(i);
         switch ((unsigned char)fx[0xc]) {
-        case 0:
-            m_flags |= 0x200000;
-            break;
-        case 1:
-            gFx_b125e0_543.Func_4a7a70(this, fx + 0x10, fx, ((CEntityRw_543*)this)->Func_46f200());
-            break;
         case 3:
             if (fx[0x34] == 5)
                 g_b08648_543.Func_46fae0(fx + 0x38);
             break;
+        case 1:
+            gFx_b125e0_543.Func_4a7a70(this, fx + 0x10, fx, ((CEntityRw_543*)this)->Func_46f200());
+            break;
+        case 7: {
+            m_flagBits.bit24 = 1;
+            char* lines = *(char**)(fx + 0x28);
+            char* atomic = Func_7340b0(*(float*)(fx + 0x10), *(float*)(fx + 0x14),
+                                       Func_729d80(*(unsigned short*)(fx + 0x24)), lines, lines + 0x10,
+                                       lines + 0x20, lines + 0x30, Func_729db0(*(unsigned short*)(fx + 0x24)),
+                                       Func_729df0(*(unsigned short*)(fx + 0x24)));
+            void* frame = *(void**)(atomic + 4);
+            RwFrameSetIdentity(frame);
+            float ax[3] = {1.0f, 0.0f, 0.0f}, ay[3] = {0.0f, 1.0f, 0.0f}, az[3] = {0.0f, 0.0f, 1.0f};
+            RwFrameRotate_825820(frame, az, *(float*)(fx + 0x20), 0);
+            RwFrameRotate_825820(frame, ax, *(float*)(fx + 0x18), 2);
+            RwFrameRotate_825820(frame, ay, *(float*)(fx + 0x1c), 2);
+            float pos[3] = {((float*)fx)[0], ((float*)fx)[1], ((float*)fx)[2]};
+            RwFrameTranslate(frame, pos, 2);
+            RwFrameUpdateObjects_543(frame);
+            *(char**)(fx + 0x2c) = atomic;
+            break;
+        }
         case 6: {
-            CVector exitOff = *(CVector*)(fx + 0x1c);
+            CVector exitOff = {((float*)fx)[7], ((float*)fx)[8], ((float*)fx)[9]};
             CVector p = { ((float*)fx)[0] + exitOff.x, ((float*)fx)[1] + exitOff.y, ((float*)fx)[2] + exitOff.z };
             CVector pos, tmp;
             GetOffset_542de0(&pos, (CVector*)fx);
@@ -497,11 +527,12 @@ void CEntity::Process2dEffects() {
                     day--;
                 srand(day + (unsigned)this);
             }
-            float a1 = GetHeading() * 180.0 / (double)3.1415927f + *(float*)(fx + 0x28);
-            float a2 = GetHeading() * 180.0 / (double)3.1415927f + *(float*)(fx + 0x10);
-            int idx = AddEntryExit(pos.x, pos.y, pos.z, a2, *(float*)(fx + 0x14), *(float*)(fx + 0x18), 0.0f,
-                                       p.x, p.y, p.z, a1, (char)*(short*)(fx + 0x2c), b[0x2e] + (b[0x3a] << 8),
-                                       b[0x2f], b[0x38], b[0x39], 0, fx + 0x30);
+            int idx = AddEntryExit(pos.x, pos.y, pos.z,
+                                   (float)(GetHeading() * 180.0 / 3.1415927f + *(float*)(fx + 0x10)),
+                                   *(float*)(fx + 0x14), *(float*)(fx + 0x18), 0.0f, p.x, p.y, p.z,
+                                   (float)(GetHeading() * 180.0 / 3.1415927f + *(float*)(fx + 0x28)),
+                                   *(short*)(fx + 0x2c), (b[0x3a] << 8) + b[0x2e], b[0x2f], b[0x38],
+                                   b[0x39], 0, fx + 0x30);
             if (idx != -1) {
                 char* e = (gEntryExits->flags[idx] & 0x80) ? 0 : gEntryExits->objects + idx * 0x3c;
                 char* link = *(char**)(e + 0x38);
@@ -510,60 +541,25 @@ void CEntity::Process2dEffects() {
             }
             break;
         }
-        case 7: {
-            m_flags |= 0x1000000;
-            char* lines = *(char**)(fx + 0x28);
-            unsigned short id = *(unsigned short*)(fx + 0x24);
-            unsigned char c = Func_729df0(id);
-            unsigned short bb = Func_729db0(id);
-            unsigned short a = Func_729d80(id);
-            char* atomic = Func_7340b0(*(float*)(fx + 0x10), *(float*)(fx + 0x14), a, lines, lines + 0x10,
-                                       lines + 0x20, lines + 0x30, bb, c);
-            void* frame = *(void**)(atomic + 4);
-            RwFrameSetIdentity(frame);
-            float az[3] = {0.0f, 0.0f, 1.0f}, ax[3] = {1.0f, 0.0f, 0.0f}, ay[3] = {0.0f, 1.0f, 0.0f};
-            RwFrameRotate_825820(frame, az, *(float*)(fx + 0x20), 0);
-            RwFrameRotate_825820(frame, ax, *(float*)(fx + 0x18), 2);
-            RwFrameRotate_825820(frame, ay, *(float*)(fx + 0x1c), 2);
-            float pos[3] = {((float*)fx)[0], ((float*)fx)[1], ((float*)fx)[2]};
-            RwFrameTranslate(frame, pos, 2);
-            RwFrameUpdateObjects_543(frame);
-            *(char**)(fx + 0x2c) = atomic;
-            break;
-        }
         case 10: {
             CVector a, bb, c, d;
             GetOffset_542de0(&a, (CVector*)fx);
-            CVector v1 = *(CVector*)(fx + 0x10);
+            CVector v1 = {((float*)fx)[4], ((float*)fx)[5], ((float*)fx)[6]};
             GetOffset_542de0(&bb, &v1);
-            CVector v2 = *(CVector*)(fx + 0x1c);
+            CVector v2 = {((float*)fx)[7], ((float*)fx)[8], ((float*)fx)[9]};
             GetOffset_542de0(&c, &v2);
-            CVector v3 = *(CVector*)(fx + 0x28);
+            CVector v3 = {((float*)fx)[10], ((float*)fx)[11], ((float*)fx)[12]};
             GetOffset_542de0(&d, &v3);
             Func_734fe0(&a, &bb, &c, &d, fx[0x34] == 0, this);
             break;
         }
+        case 0:
+            m_flagBits.bit21 = 1;
+            break;
         }
     }
 }
 
-static void Corner_543(CEntity* e, CRect* r, float x, float y, float z) {
-    float v[3] = {x, y, z}, p[3];
-    CMatrix* m = e->m_matrix;
-    if (!m)
-        TransformSimple_55fe30(p, (const float*)&e->m_placement, v);
-    else {
-        float tmp[3];
-        float* q = &Func_5b3320((CVector*)tmp, m, (CVector*)v)->x;
-        p[0] = q[0];
-        p[1] = q[1];
-        p[2] = q[2];
-    }
-    if (p[0] < r->left) r->left = p[0];
-    if (r->right < p[0]) r->right = p[0];
-    if (p[1] < r->top) r->top = p[1];
-    if (r->bottom < p[1]) r->bottom = p[1];
-}
 int  RpAtomicDestroy(void* a);            // 0x77e5b0
 void  RwFrameDestroy(void* f);             // 0x824db0
 void* GetFirstAtomic_543(void* clump);         // 0x761690
@@ -1038,9 +1034,6 @@ void CEntity::Remove() {
         }
 }
 
-extern char  g_c0fd3a;          // 0xc0fd3a
-extern char  g_c0fd39;          // 0xc0fd39
-extern unsigned gTimeMs;        // 0xc0fd74
 extern float gWind;             // 0xd0d040 wind strength
 // trees sway in the wind: the frame's at vector gets an x / y lean (a table walk in strong wind,
 // else a sine of time), stronger for model kind 0x1000, plus the local wind sources
