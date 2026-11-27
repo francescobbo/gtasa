@@ -11,6 +11,11 @@ $ ./next --timeout 120      # default 60 s; wineserver -k runs afterwards either
 $ python3 -I tools/exe/build.py [-v]   # build only; -v lists every unresolved name
 ```
 
+If a worktree symlinks its build directory to another checkout, its executable,
+map, and object cache use a worktree-specific subdirectory under
+`build/exe/worktrees/`. The shared build metadata and pending sources remain
+available. Use a separate directory per worktree if setting `GTA_EXE_BUILD_DIR`.
+
 Report (milestone 1, first run):
 ```
 MISSING 0x4fec30 ?InitKey@CStreamXorTransform@@QAEXXZ   <- original address + the name our code uses

@@ -123,7 +123,6 @@ public:
     void AllocateMatrix(); // 0x560570  (from unit_7587d0.cpp)
     float GetHeading();   // 0x444b40  (from unit_61bb76.cpp)
     bool IsOccluded(); // 0x73dda0  (from unit_568ca0.cpp) (name from behaviour)
-    void SetPosn(float x, float y, float z);          // 0x421d10  (from unit_46ad39.cpp)
     void SetOrientation(float x, float y, float z);   // 0x43bee0  (from unit_46ad39.cpp)
     bool IsWithinArea(float x1, float y1, float x2, float y2);                     // 0x5601c0  (from unit_46ad39.cpp)
     bool IsWithinArea3D(float x1, float y1, float z1, float x2, float y2, float z2); // 0x560290  (from unit_46ad39.cpp)

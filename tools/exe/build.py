@@ -8,11 +8,13 @@ gta-sa-decomp.exe/.map, symbols.tsv (stub records for ./next), build.log (warnin
 """
 import collections, glob, os, re, struct, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import match, relocs  # noqa: E402
+from build_path import executable_build_dir  # noqa: E402
 
 ROOT = match.ROOT
-B = os.path.abspath(os.environ.get("GTA_EXE_BUILD_DIR", os.path.join(ROOT, "build", "exe")))
+B = executable_build_dir(ROOT)
 OBJ = os.path.join(B, "obj")
 LINK = os.path.join(ROOT, "tools", "exe", "link")
 EXE_NAME = "gta-sa-decomp.exe"

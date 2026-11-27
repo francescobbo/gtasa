@@ -3149,7 +3149,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
         pos.x = *(float*)&gScriptParams[0];
         pos.y = *(float*)&gScriptParams[1];
         pos.z = GroundZ_b3(pos.x, pos.y, *(float*)&gScriptParams[2]) + 1.0f;
-        ((CPed*)ped)->SetPosn(&pos);
+        ((CPed*)ped)->SetPosnV(&pos);
         ((CPed*)ped)->SetOrientation(0.0f, 0.0f, 0.0f);
         ClearSpaceForMissionEntity_b3(&pos, (CEntity*)ped);
         if (missionCleanup)

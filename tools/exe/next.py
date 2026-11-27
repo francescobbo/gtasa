@@ -7,8 +7,11 @@ Wine with a timeout, then reads gta-sa-decomp.log there. See docs/exe-build.md.
 """
 import bisect, os, re, shutil, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_path import executable_build_dir  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-B = os.path.abspath(os.environ.get("GTA_EXE_BUILD_DIR", os.path.join(ROOT, "build", "exe")))
+B = executable_build_dir(ROOT)
 GAME = os.path.expanduser(os.environ.get("GTA_DIR", "~/Projects/gta-sa"))
 NAME = "gta-sa-decomp"
 REGIONS = [(0x401000, 0x77d704, "game code"), (0x77d704, 0x7986b0, "platform layer (no frame pointers)"),
