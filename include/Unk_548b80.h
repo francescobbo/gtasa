@@ -28,6 +28,7 @@ public:
     void Func_54ac90(); // 0x54ac90 per-frame update (partly written, see unit_5483f0.cpp)
     void Func_549280(float x, float y, float z, float r); // 0x549280 puts out the records within r
     CUnk_549a70* Func_548eb0(CVector* pos, bool skip8, bool skip2); // 0x548eb0 nearest active record in 2d (not on a ped)
+    void Func_5495e0(); // 0x5495e0  (from unit_46ad39.cpp)
     CUnk_549a70 records[60]; // +0x0
     int field_960;           // +0x960
 };

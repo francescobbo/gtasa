@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "Unk_548b80.h"
 #include "Pad.h"
 #include "Camera.h"
 #include "Vector.h"
@@ -846,10 +847,7 @@ struct CGroup_46d3 {
 struct CTaskMgr_46d3 {
     char* Func_6ad990(int a, int b); // 0x6ad990
 };
-struct CUnk_bff250_46d3 {
-    void Func_5495e0(); // 0x5495e0
-};
-extern CUnk_bff250_46d3 gFireManager; // 0xbff250
+extern CUnk_bff250 gFireManager; // 0xbff250
 struct CPlayerInfo_46d3 {
     void Func_561590(char on, float radius); // 0x561590
 };
