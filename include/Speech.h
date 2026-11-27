@@ -5,4 +5,5 @@
 class CSpeech {
 public:
     bool Func_4ef030(int modelKey); // 0x4ef030  (from unit_4f1760.cpp)
+    void Func_61e970(int a, void* veh); // 0x61e970  (from unit_6cfae0.cpp)
 };
