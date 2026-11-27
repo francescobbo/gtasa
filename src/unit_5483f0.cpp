@@ -1,4 +1,5 @@
 #include "Rect.h"
+#include "ModelInfo.h"
 #include "TaskMgr.h"
 #include "Intel.h"
 #include "Audio.h"
@@ -391,9 +392,6 @@ struct CColModel_548 {
     CColModel_548(); // 0x41a8c0
     char b[0x30];
 };
-struct CModelInfo_548 {
-    void SetColModel(void* col, bool owns); // 0x4cebb0
-};
 struct CColPool_548 { char* objects; unsigned char* flags; };
 extern CColPool_548* gColPool;            // 0x9e055c
 extern char* gModelInfos[20000];           // 0xb12818
@@ -438,7 +436,7 @@ bool LoadColFromBuffer_5483f0(const char* buf, int size, unsigned char slot) {
                 if (n)
                     n->CColModel_548::CColModel_548();
                 col = (char*)n;
-                ((CModelInfo_548*)mi)->SetColModel(col, true);
+                ((CModelInfo*)mi)->SetColModel(col, true);
             }
             switch (ver) {
             case 0: LoadCollisionModel(body, col, name); break;
