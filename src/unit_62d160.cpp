@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "SurfaceInfos.h"
 #include "Intel.h"
 #include "TaskMgr.h"
 #include "EventGroup.h"
@@ -561,8 +562,7 @@ bool Func_62e930(int a, int b) {
     return true;
 }
 
-struct CSurfaceInfos_62e { int Func_576f70(int surface); }; // 0x576f70
-extern CSurfaceInfos_62e gSurfaceInfos_62e;    // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos_62e;    // 0xc0c750
 bool Func_5807f0_62e(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool a4, bool a5, bool a6, bool a7, bool a8, bool a9, int* a10); // 0x5807f0
 // whether a ped model may use an attractor script: cops (ped type 6 of the model info +0x28) only
 // COPSIT / COPLOOK / BROWSE, which only they use; listed models for DANCER, STRIPW and the casino /
