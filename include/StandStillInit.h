@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CStandStillInit {
 public:
+    void* Func_651550(int time, bool a, bool b, float r); // 0x651550  (from unit_66c0b0.cpp)
 };
