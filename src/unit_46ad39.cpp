@@ -440,8 +440,7 @@ void RemovePed(char* ped);                       // 0x48b780
 void WorldRemove(char* e);                       // 0x57c480
 void RemoveReferencesToDeletedObject(char* e);   // 0x57e7e0
 struct CDeletable_46e2 { virtual void DeletingDtor(int flags); };
-struct CMissionEntitiesR_46e2 { void Remove(int handle, char type); }; // 0x46a570
-extern CMissionEntitiesR_46e2 gMissionEntitiesR_46e2; // 0xb081a8
+extern CMissionEntities gMissionEntitiesR_46e2; // 0xb081a8
 void HighlightImportantArea(int id, float x1, float y1, float x2, float y2, float z); // 0x48b370
 // an entity's position: its matrix's, else the placement's
 static float* EntityPos_46e2(char* e) { return *(char**)(e + 0x14) ? (float*)(*(char**)(e + 0x14) + 0x30) : (float*)(e + 4); }
