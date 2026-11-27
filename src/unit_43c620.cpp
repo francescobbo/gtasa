@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "EventGroup.h"
 #include "Pad.h"
 #include <math.h>
 #include "Pool.h"
@@ -172,7 +173,6 @@ void EndConversation_43d110() {
 }
 
 struct CPedIntel_43d { int Func_61d2d0(); int Func_61d280(int type); }; // 0x61d2d0, 0x61d280
-struct CEventGroup_43d { void* GetEventOfType(int type); void Add(void* ev, int b); }; // 0x4b2d70, 0x4b2b30
 // the ped is free to talk: on foot, no 0x61d2d0 / task 0x4b4 / event 0x13, not of ped type 5..7 (and,
 // with checkWanted, the player not wanted); ped +0x484 == 2 skips the task / event checks
 // 0x43d1a0
@@ -194,7 +194,7 @@ bool CPed_43d::CanTalkToPlayer(char checkWanted) {
         return true;
     if (((CPedIntel_43d*)*(char**)(p + 0x47c))->Func_61d280(0x4b4))
         return false;
-    if (((CEventGroup_43d*)(*(char**)(p + 0x47c) + 0x68))->GetEventOfType(0x13))
+    if (((CEventGroup*)(*(char**)(p + 0x47c) + 0x68))->GetEventOfType(0x13))
         return false;
     return true;
 }
@@ -245,7 +245,7 @@ static void AttackPlayer_43d(CPed_43d* player) {
     m = TaskNew(0x38);
     seq->AddTask(m ? (CTask*)((CTaskInit_43d*)m)->KillPedOnFoot(player, -1, 0, 0, 0, 0) : 0);
     CEventScriptCommand ev(3, seq, false);
-    ((CEventGroup_43d*)(*(char**)((char*)g_9e0cd0_43d + 0x47c) + 0x68))->Add(&ev, 0);
+    ((CEventGroup*)(*(char**)((char*)g_9e0cd0_43d + 0x47c) + 0x68))->Add(&ev, 0);
 }
 
 // a ped's opening line (1: a question): the topic's test for the ped

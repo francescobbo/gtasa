@@ -6,4 +6,5 @@ class CEvent;
 class CEventGroup {
 public:
     CEvent* Add(CEvent* e, bool unused); // 0x4b2b30  (from unit_41b0e0.cpp)
+    void* GetEventOfType(int type); // 0x4b2d70  (from unit_43c620.cpp)
 };
