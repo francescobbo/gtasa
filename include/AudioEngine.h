@@ -5,4 +5,5 @@
 class CAudioEngine {
 public:
     void Func_5130c0(int ev, int a, int b); // 0x5130c0  (from unit_4e9ad7.cpp)
+    char Func_512dd0(); // 0x512dd0  (from unit_4ec0a8.cpp)
 };
