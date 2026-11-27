@@ -2755,8 +2755,7 @@ short FindGarageIndex(const char* name);        // 0x44a550
 bool  IsGarageDoorState1Or4(short i);           // 0x44abf0
 void  UpdateObjectList_c7(char* obj, char remove); // 0x486690
 void  SetGarageType(short i, unsigned char type); // 0x44a5a0 (the original pushes a third 0)
-struct CText_c7 { char* Get(const char* key); };    // 0x6cda20
-extern CText_c7 gText_c7;                           // 0x949960
+extern CText gText_c7;                           // 0x949960
 void  Func_594cb0_c7(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0 help message
 void  AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890
 void  Func_6cc460(const char* text);            // 0x6cc460
