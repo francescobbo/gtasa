@@ -2110,7 +2110,6 @@ struct CWeaponInfo_604d { char pad[0x14]; int slot; };
 CWeaponInfo_604d* GetWeaponInfo_604d(int type, int skill); // 0x7771e0
 struct CPedPool_604 { char* objects; unsigned char* flags; int size; int firstFree; };
 extern CPedPool_604* gPedPool_604;                   // 0xc018a8
-struct CVehicle_603 { void RemovePassenger(CPed* p); }; // 0x70b630
 bool IsVehiclePointerValid(char* veh);                        // 0x71df70
 // leaves the vehicle the ped is in (driver or passenger); mission peds (created by 2) go to state 0x37
 // 0x603fc0
@@ -2131,7 +2130,7 @@ void CPed::Vfunc21() {
                 v[0x36] = v[0x36] & 7 | 0x20;
         }
     } else
-        ((CVehicle_603*)veh)->RemovePassenger(this);
+        ((CVehicle*)veh)->RemovePassenger((char *)(this));
     field_46c &= ~0x100u;
     if (IsVehiclePointerValid((char*)field_58c) && field_58c)
         ((CEntity*)field_58c)->CleanUpOldReference((void**)&field_58c);
