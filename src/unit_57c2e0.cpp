@@ -684,7 +684,6 @@ void Func_57fb50(bool on) {
     }
 }
 
-struct CVehicle_57f { void Func_70c5b0(); }; // 0x70c5b0
 // 0x70c5b0 for every vehicle within radius of (x, y, z)
 // 0x57fba0
 void Func_57fba0(float x, float y, float z, float radius) {
@@ -698,7 +697,7 @@ void Func_57fba0(float x, float y, float z, float radius) {
             continue;
         CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
         if ((z - p->z) * (z - p->z) + (x - p->x) * (x - p->x) + (y - p->y) * (y - p->y) < radius * radius)
-            ((CVehicle_57f*)e)->Func_70c5b0();
+            ((CVehicle*)e)->Func_70c5b0();
     }
 }
 

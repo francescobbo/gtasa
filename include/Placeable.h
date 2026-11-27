@@ -769,6 +769,7 @@ public:
     bool Func_70b260(CEntity* by, int weapon, char* out); // 0x70b260  (from unit_6cfae0.cpp)
     void Func_70f7b0(CPed* p);        // 0x70f7b0  (from unit_6cfae0.cpp)
     char Func_554450(char* other);    // 0x554450  (from unit_41b0e0.cpp)
+    void Func_70c5b0(); // 0x70c5b0  (from unit_57c2e0.cpp)
 };
 
 class CAutomobile : public CVehicle { // vtable 0x8bc49c
