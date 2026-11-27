@@ -1676,8 +1676,7 @@ int Func_5f68b0(int a0) {
 
 void* RwFrameTranslate(void* frame, CVector* v, int combine); // 0x825640
 void RwMatrixUpdate_8260c0(float* m);                                  // 0x8260c0
-struct CFxQuality_5f6 { int Func_4a4ff0(); };                       // 0x4a4ff0
-extern CFxQuality_5f6 gFx_5f6;                                      // 0xb125e0
+extern CFxQuality gFx_5f6;                                      // 0xb125e0
 static inline float Rand01_5f6() { return (float)(rand() / 32767.0); }
 // draws count batched plants (0x5c each): within the fade distance (0x944064, halved at low fx
 // quality, + 20), alpha faded over the last 20 m, the colour by the light byte; each instance (count
