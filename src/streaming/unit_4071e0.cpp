@@ -1,4 +1,5 @@
 #include "Object.h"
+#include "PathFind.h"
 #include "Ped.h"
 #include "Vector.h"
 #include <math.h>
@@ -765,8 +766,7 @@ void RemoveCarModel_4083f0(int id);   // 0x4083f0
 void RemoveTxd(int slot);      // 0x7664d0
 void RemoveCol_41b4c0(int slot);      // 0x41b4c0
 void RemoveIpl_404c00(int slot);      // 0x404c00
-struct CPathFind_408 { void UnLoadNodes(int area); }; // 0x4509e0
-extern CPathFind_408 gPaths_408; // 0x9e6a90
+extern CPathFind gPaths_408; // 0x9e6a90
 void RemoveAnimBlock_4de0d0(int block); // 0x4de0d0
 struct CStreamedScriptRemoval_407 { void Remove(int index); }; // 0x4760e0
 extern CStreamedScriptRemoval_407 gStreamedScriptRemoval_407; // 0xabf4d0
