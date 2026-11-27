@@ -4,4 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CPtrNodeDouble {
 public:
+    void* item;            // +0x0
+    CPtrNodeDouble* next;  // +0x4
+    CPtrNodeDouble* prev;  // +0x8
 };

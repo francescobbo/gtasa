@@ -40,6 +40,7 @@ public:
     void Func_5b6470();               // 0x5b6470
     void Func_5b6c20();               // 0x5b6c20 field_149 from the ground below (vertical line test)
     void Func_5b8490();               // 0x5b8490
+    void Func_44d860();               // 0x44d860 (garage door objects; garage unit)
     void Func_5b86b0(float damage, CEntity* creator); // 0x5b86b0 damage to the breakable models
     void Func_5b8c10(CEntity* e);     // 0x5b8c10 e becomes the chain record's held entity (+0x318), placed below it
     virtual ~CObject();              // 0x5b6510 (slot 0: 0x5b9dc0)

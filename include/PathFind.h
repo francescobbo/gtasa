@@ -5,6 +5,7 @@ struct CVector;
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CPathFind {
 public:
+    void Func_4512c0(float x0, float x1, float y0, float y1, int a4); // 0x4512c0 (from Object.cpp)
     void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7); // 0x456ce0  (from unit_47a1b1.cpp)
     void UnLoadNodes(int area); // 0x4509e0  (from unit_4071e0.cpp)
     void LoadNodes(void* stream, int area); // 0x456780  (from unit_4071e0.cpp)

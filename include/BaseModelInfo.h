@@ -35,6 +35,7 @@ public:
     virtual void* Vfunc10(int a0); // 0x4ce490
     virtual char* Vfunc11(); // 0x4ce4f0
     virtual void Vfunc15(int a0); // 0x4ce300
+    int Func_4224b0(); // 0x4224b0 flags +0x12 & 0x7800 is 0x800 or 0x1000 (from Object.cpp)
 };
 
 class CClumpModelInfo : public CBaseModelInfo { // vtable 0x8a58d4
