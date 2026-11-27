@@ -208,7 +208,6 @@ int Func_675820(CVehicle* veh, CPed* ped);        // 0x675820 the ped's seat
 int Func_675900_6627(CVehicle* veh, int door);         // 0x675900 seat index for the door
 void Func_675c90(void* veh, void* exclude, CPed* ped); // 0x675c90 tells the passengers
 bool PedsInSameGroup_6627(void* a, void* b);           // 0x613ac0
-struct CVehicleDriver_6627 { bool Func_70bcd0(void* ped); }; // 0x70bcd0 ped is the driver
 struct CDamage_6627 {
     int Func_6f5550(int door);             // 0x6f5550 door state
     void Func_6f54e0(int door, int state); // 0x6f54e0
@@ -342,7 +341,7 @@ void* CTaskComplexEnterCar::Vfunc8(void* p) {
         if (!flag_10_2) {
             CPed* o = *occupant;
             if (!o || PedsInSameGroup_6627(o, ped) || (o->field_46c & 0x20000000)) {
-                if (*occupant && flag_10_0 && ((CVehicleDriver_6627*)field_c)->Func_70bcd0(*occupant)) {
+                if (*occupant && flag_10_0 && ((CVehicle*)field_c)->Func_70bcd0(*occupant)) {
                     if (Func_675530_6627(field_c, field_14))
                         return CreateSubTask(0x326, ped);
                     return CreateSubTask(0x516, ped);
