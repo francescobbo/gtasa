@@ -1470,10 +1470,7 @@ struct CArray32b_5d2 {
     void Add(const CDirEntry_5d2* e); // 0x541c30
 };
 extern CArray32b_5d2* gUnknownDffs_95c4c8; // 0x95c4c8: directory entries without a model
-struct CStreamedScripts_5d2 {
-    int RegisterScript(const char* name); // 0x475eb0
-};
-extern CStreamedScripts_5d2 gStreamedScripts_abf4d0; // 0xabf4d0
+extern CStreamedScripts gStreamedScripts_abf4d0; // 0xabf4d0
 extern int  g_95c874_5d2;            // 0x95c874
 extern int  g_95c878_5d2[5];         // 0x95c878
 extern unsigned g_95c850_5d2;        // 0x95c850: size of GTA3.IMG (bytes, then sectors)
