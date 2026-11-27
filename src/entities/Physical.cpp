@@ -1648,7 +1648,6 @@ extern float gF_94005c;           // 0x94005c (0.01, turn speed squared)
 float DotProduct_55c(CVector* a, CVector* b);            // 0x410150
 CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
 char* FindPlayerPed(int player);                           // 0x560ee0
-struct CSurfaceInfos_55c { int Func_576d40(int surface); }; // 0x576d40
 extern float gF_9400cc;           // 0x9400cc (4.0)
 extern float gF_9400d0;           // 0x9400d0 (0.2)
 extern unsigned short g_93fe1c, gModel_93fdd0, gModel_93fdd4; // 0x93fe1c 0x93fdd0 0x93fdd4 (model ids)
@@ -2470,8 +2469,8 @@ bool CPhysical::ProcessCollisionSector(int x, int y) {
                                 else if (*(int*)((char*)this + 0x590) == 5) {
                                     if (!(0.6f < *(float*)(cp + 0x18)))
                                         f = 0.0f;
-                                    else if (((CSurfaceInfos_55c*)&gSurfaceInfos_5596)->Func_576d40((unsigned char)cp[0x23]) == 3
-                                             || ((CSurfaceInfos_55c*)&gSurfaceInfos_5596)->Func_576d40((unsigned char)cp[0x23]) == 4)
+                                    else if (((CSurfaceInfos*)&gSurfaceInfos_5596)->Func_576d40((unsigned char)cp[0x23]) == 3
+                                             || ((CSurfaceInfos*)&gSurfaceInfos_5596)->Func_576d40((unsigned char)cp[0x23]) == 4)
                                         f = f * 3.0f;
                                 } else if (*(int*)((char*)this + 0x594) != 6) {
                                     unsigned char st = m_status;
