@@ -797,8 +797,7 @@ int  GetScriptThingIndex_f(int handle, unsigned char type); // 0x488d00
 int  GetScriptThingHandle_f(int index, unsigned char type); // 0x488ad0
 struct CDecisionMakers_f { int Func_623650(int a0, int a1, int a2); }; // 0x623650
 CDecisionMakers_f* GetDecisionMakers_f();        // 0x46d320
-struct CMissionEntities_f { void Add(int handle, char type); }; // 0x468700
-extern CMissionEntities_f gMissionEntities_f;    // 0xb081a8
+extern CMissionEntities gMissionEntities_f;    // 0xb081a8
 struct CScriptModelList_f { void Add(int model, unsigned short id, int a); }; // 0x475cb0
 extern CScriptModelList_f gScriptModelList_f;    // 0xabff18
 extern unsigned gArr_cacaf4_f[];                 // 0xcacaf4 (0xe0-byte records)
