@@ -2068,10 +2068,7 @@ void Func_736da0(float a); // 0x736da0
 void Sprite2dInitPerFrame(); // 0x756aa0
 void Func_737110();        // 0x737110
 void Func_7615a0();        // 0x7615a0
-struct CAudioEngine_5900c0 {
-    bool Func_513170(); // 0x513170
-};
-extern CAudioEngine_5900c0 gAudio_93c998_590;      // 0x93c998
+extern CAudioEngine gAudio_93c998_590;      // 0x93c998
 extern unsigned char g_c3548c;        // 0xc3548c: background sprite of the page
 extern unsigned g_c35488;             // 0xc35488
 extern unsigned g_c35484; // 0xc35484
