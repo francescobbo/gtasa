@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Text.h"
 #include "Audio.h"
 #include "EventGroup.h"
 #include "Task.h"
@@ -5418,11 +5419,7 @@ char CRunningScript::ProcessCommands1200To1299(int command) {
 }
 
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
-struct CText_492 {
-    char* Get(const char* key);              // 0x6cda20
-    void  LoadMissionText(const char* name); // 0x6cd5a0
-};
-extern CText_492 gText_949960_492;                 // 0x949960
+extern CText gText_949960_492;                 // 0x949960
 int GetActualPickupIndex(int handle);          // 0x4596a0 (result unused here, as in the original)
 int GenerateNewPickup_492(float px, float py, float pz, short model, unsigned char type, int ammo, short money,
                           bool forced, const char* name); // 0x45b650

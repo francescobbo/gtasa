@@ -5,4 +5,5 @@
 class CText {
 public:
     char* Get(const char* key); // 0x6cda20  (from unit_439140.cpp)
+    void  LoadMissionText(const char* name); // 0x6cd5a0  (from unit_47a1b1.cpp)
 };
