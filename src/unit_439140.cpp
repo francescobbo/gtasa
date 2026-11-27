@@ -242,6 +242,17 @@ void DriveBikeAI(CVehicle* vehicle) {
     }
 }
 
+extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8
+extern char gCheatActive_9e0c58[0x5c];     // 0x9e0c58
+
+// 0x43a770
+void ToggleCheat(int index) {
+    if (gCheatFuncs_9142d8[index])
+        gCheatFuncs_9142d8[index]();
+    else
+        gCheatActive_9e0c58[index] = !gCheatActive_9e0c58[index];
+}
+
 // 0x43a7a0
 void CUnk_422467::Func_43a7a0(float a0) { field_c = a0; }
 
@@ -284,8 +295,7 @@ extern int  gKeysOld_c002d8[256];   // 0xc002d8: key down last frame
 extern char g_bd6f3d;           // 0xbd6f3d
 extern char gCheatString_9e0c38[30]; // 0x9e0c38: typed keys, newest first
 extern unsigned gCheatHashes_914448[0x5c]; // 0x914448
-extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8
-extern char gCheatActive_9e0c58[0x5c];     // 0x9e0c58
+
 extern char g_9e0cb4;             // 0x9e0cb4
 unsigned GetUppercaseKey(const char* s); // 0x54d060
 extern CText gText;                 // 0x949960

@@ -14,6 +14,7 @@ public:
     void Func_450860(int a0);
     void Func_451680();
     void Func_451fa0();
+    float Func_458140(); // 0x458140
     void Func_458150(float a0);
     void Func_45f570(float a0);
     void Func_45f590(float a0);
@@ -26,6 +27,7 @@ public:
     void Func_451650(CUnk_4437ab* p0);
     CUnk_4437ab* Func_444b70(CUnk_4437ab* p0);
     int Func_450820(int a0);
+    void Func_458130(unsigned short flags); // 0x458130
     unsigned short Func_458120(unsigned short a0);
     void Func_4519e0(int a0, int a1);
     int Func_460120(int, float); // 0x460120
@@ -34,6 +36,7 @@ public:
     void Func_44ac60();
     int Func_443d40();
     char Func_458500(int a0);
+    void Func_451290(int xi, int yi, float* x, float* y); // 0x451290
     float Func_451250(int a0);
     float Func_451270(int a0);
     int Func_449ea0(unsigned char a0);

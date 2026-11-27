@@ -147,6 +147,10 @@ public:
     CAEVehicleAudioEntity();                    // 0x501e80
     virtual void Vfunc0(int sound, int playPos); // 0x507360 sound update callback
     void Initialise(CVehicle* vehicle);         // 0x503200
+    int GetVehicleSoundCategory();             // 0x5008f0
+    bool Func_5009e0(const char* params);        // 0x5009e0
+    void* CopyModelAudioSettings(void* out, short model); // 0x5015e0
+    void StopVehicleSoundSlot(short slot);      // 0x501dc0
     static short RequestBankSlot(short bank);   // 0x500610 (one of the 10 vehicle bank slots 7..16, ref counted)
     float Func_501be0(CAEAudioEntity* e);       // 0x501be0
     CVector* Func_505350(CVector* out);         // 0x505350

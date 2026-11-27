@@ -4,6 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CPedIntel {
 public:
+    void* GetEventOfType(int type); // 0x43cc60
     void* Func_61d4b0(); // 0x61d4b0  (from unit_47a1b1.cpp)
     void Func_422240(int a); // 0x422240  (from unit_4224e0.cpp)
     int Func_61d280(int type); // 0x61d280  (from unit_43c620.cpp)

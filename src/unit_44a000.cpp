@@ -183,6 +183,7 @@ struct CPathFind_456 {
     void DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes, short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode, float maxSteps, char checkLanes, unsigned forbidden, char anyDir, char water); // 0x455230
     void ComputeRoute(int type, CVector* a, CVector* b, unsigned* aNode, int* route); // 0x4564e0
     void TrimRouteStart(CVector position, unsigned* route, short* count);
+    void Func_450aa0(char* node); // 0x450aa0
     void UnLoadNodes(int area); // 0x4509e0
     bool Func_4549a0(CVector pos, float radius); // 0x4549a0
     bool LinkFlag2_450d70(unsigned a, unsigned b); // 0x450d70
@@ -234,6 +235,18 @@ char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
 CEntity* FindPlayerPed_44b(int player);                // 0x560ee0
 static float Min4_44a(float a, float b, float c, float d) { float m = a < b ? a : b; m = m < c ? m : c; return m < d ? m : d; }
 static float Max4_44a(float a, float b, float c, float d) { float m = a > b ? a : b; m = m > c ? m : c; return m > d ? m : d; }
+struct CAEDoorAudio_44b {
+    void Initialise(); // 0x4e7150
+};
+
+// 0x44a090
+void InitialiseGarageAudio() {
+    gNumGarages_9e3ab4 = 0;
+    char* audio = gGarages_9e3ac0[0] + 0x50;
+    for (; (int)audio < (int)(gGarages_9e3ac0[50] + 0x50); audio += 0xd8)
+        ((CAEDoorAudio_44b*)audio)->Initialise();
+}
+
 // adds a garage (corner p1, neighbours p2 and p3, top z); returns its index
 // 0x44a0c0
 unsigned short AddGarage_44a0c0(float x1, float y1, float z1, float x2, float y2, float x3, float y3, float ztop,
@@ -878,9 +891,6 @@ void Func_44bb30(char a0) {
     }
 }
 
-struct CAEDoorAudio_44b {
-    void Initialise(); // 0x4e7150
-};
 extern char g_9e3a75;        // 0x9e3a75
 extern short gGarageCars_9e267a[]; // 0x9e267a: 4 x 20 stored cars (0x100 apart, groups 0x40 apart)
 // garages back to their initial state (types 2-5 start closed with a full door)
@@ -1128,6 +1138,11 @@ void CGarage_44b::Func_44c720() {
 extern char gPlayers[][0x190];                  // 0xc100d0
 extern unsigned char gPlayerIndex_44c9;              // 0xc100bc
 void WorldRemove_44c9(char* e);                      // 0x57c480
+// 0x44c7e0
+bool IsEntityEntirelyInsideGarage(short index, CEntity* entity) {
+    return ((CGarage_44b*)gGarages_9e3ac0)[index].IsEntityEntirelyInside3D(entity, 0.0f);
+}
+
 // a stored car record (0x40): position +0, the vehicle's +0x38c flags +0xc, packed flags +0x10, model
 // +0x12, the upgrades (+0x43a, 15 shorts) +0x14, colours / extras +0x32..+0x3b, forward x/y/z * 100 +0x3c
 // 0x44c810
@@ -1266,6 +1281,12 @@ bool IsPointInsideAnyGarage_44cc60(float x, float y, float z) {
 }
 
 void WorldRemove_44c(char* e); // 0x57c480
+// 0x44cdc0
+float GarageDoorTravel(int model) {
+    char* box = *(char**)(gModelInfos_44ad[model] + 0x14);
+    return (float)((*(float*)(box + 0x14) - *(float*)(box + 8)) - 0.10000000149011612);
+}
+
 // vehicles (types 0 / 9) inside the garage that are wrecked or tipped over (up.z below 0.5) are removed
 // 0x44cdf0
 void CGarage_44b::RemoveWreckedOrTippedCarsInside() {
@@ -2448,6 +2469,9 @@ struct COnscreenCmds_450 {
     void Func_4505c0(int var, const char* label, bool down);
     void Func_450610(int var, int type, const char* label, int slot);
     void Func_4506e0(int var);
+    void Func_450740(int var, char value);
+    void Func_450770(int var, int value);
+    void Func_4507a0(int var, char value);
     void Func_450700(int var);
 };
 // the timer (one) on script variable var with a text label, counting down when down; nothing if one is on
@@ -2509,6 +2533,30 @@ void COnscreenCmds_450::Func_450700(int var) {
     }
 }
 
+// 0x450740
+void COnscreenCmds_450::Func_450740(int var, char value) {
+    char* c = (char*)this + 0x7f;
+    for (int n = 4; n; --n, c += 0x44)
+        if (*(int*)(c - 0x3f) == var)
+            *c = value;
+}
+
+// 0x450770
+void COnscreenCmds_450::Func_450770(int var, int value) {
+    char* t = (char*)this;
+    for (int n = 4; n; --n, t += 0x40)
+        if (*(int*)t == var)
+            *(int*)(t + 0x3c) = value;
+}
+
+// 0x4507a0
+void COnscreenCmds_450::Func_4507a0(int var, char value) {
+    char* c = (char*)this + 0x80;
+    for (int n = 4; n; --n, c += 0x44)
+        if (*(int*)(c - 0x40) == var)
+            *c = value;
+}
+
 // 0x4507d0
 void CUnk_44a000::Func_4507d0(float a0, float a1, float a2) { field_8 = (int)(a0 * 8.0); field_a = (int)(a1 * 8.0); field_c = (int)(8.0 * a2); }
 
@@ -2536,6 +2584,9 @@ bool CUnk_4437ab_4::Func_4508f0(CUnk_4437ab_4* p0) {
     }
     return false;
 }
+
+// 0x450920
+void RequestPathDataModel(int area, int flags) { RequestModel_44d(area + 0x63a7, flags); }
 
 extern int g_9e6a84_450; // 0x9e6a84
 struct CObj_9e6a90 { void Func_450940(); };
@@ -2571,8 +2622,19 @@ void CPathFind_456::UnLoadNodes(int area) {
         *(void**)(s + offs[k] + area * 4) = 0;
 }
 
+// 0x450aa0
+void CPathFind_456::Func_450aa0(char* node) {
+    char* previous = *(char**)(node + 4);
+    *(char**)previous = *(char**)node;
+    char* next = *(char**)node;
+    if (next)
+        *(char**)(next + 4) = *(char**)(node + 4);
+    --*(int*)((char*)this + 0x3544);
+}
+
 // 0x450b90
 void Func_450b90() {}
+
 
 // 0x450ba0
 void CUnk_4437ab::Func_450ba0(int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13, int a14, int a15, int a16) {}
@@ -2648,6 +2710,12 @@ float CUnk_4437ab::Func_451250(int a0) { return a0 * 750.0 - 3000.0; }
 
 // 0x451270
 float CUnk_4437ab::Func_451270(int a0) { return a0 * 750.0 - 3000.0; }
+
+// 0x451290
+void CUnk_4437ab::Func_451290(int xi, int yi, float* x, float* y) {
+    *x = (float)(xi * 750.0 - 3000.0);
+    *y = (float)(yi * 750.0 - 3000.0);
+}
 
 extern char gPathAreaRequested_9e6a28[8][8]; // 0x9e6a28
 static int PathAreaD_4514(double v) {
@@ -2816,6 +2884,21 @@ void CUnk_4437ab::Func_4519e0(int a0, int a1) { g_9e64f8[g_9e6518] = a0; g_9ef5b
 
 struct CVector2D_451 { float x, y; void Normalise(); }; // (unit_5fc40e.cpp calls it CVector2D_5fd)
 // to unit length; (1, y) when zero
+// 0x451a60
+void AddPathInteriorLink(char a, char id) {
+    extern signed char gInteriorLinks_9e6520[][6]; // 0x9e6520
+    int i;
+    for (i = 0; i < 6; ++i)
+        if (gInteriorLinks_9e6520[(signed char)id][i] == a)
+            return;
+    for (i = 0; i < 6; ++i)
+        if (gInteriorLinks_9e6520[(signed char)id][i] < 0) {
+            gInteriorLinks_9e6520[(signed char)id][i] = a;
+            return;
+        }
+}
+
+
 // 0x451f00
 float Func_451f00(float a0) { return (float)(1.0f / sqrt(a0)); }
 
@@ -2830,6 +2913,12 @@ void CVector2D_451::Normalise() {
     x = x * inv;
     y = inv * y;
 }
+
+void RemoveModel(int id); // 0x408cd0
+
+// 0x451f80
+void RemovePathDataModel(int area) { RemoveModel(area + 0x63a7); }
+
 
 // 0x451fa0
 void CUnk_4437ab::Func_451fa0() { field_3c6c = 0; field_3568 = 0; }
@@ -3334,6 +3423,8 @@ extern unsigned gPathVisited_9ea710[5000]; // 0x9ea710 nodes whose distance (+0x
 // reached, then a's node and the chain back towards b into outNodes (at most maxNodes); outDist the
 // distance (100000 when there is no path); checkLanes skips links without lanes that way, forbidden
 // a node, anyDir allows links whose +0x18 bit 7 differs
+
+
 // 0x455230
 void CPathFind_456::DoPathSearch(int type, CVector a, unsigned aNode, CVector b, unsigned* outNodes,
                                  short* outCount, int maxNodes, float* outDist, float maxDist, unsigned* bNode,
@@ -3813,8 +3904,26 @@ void CPathFind_456::SwitchRoadsInArea(float x0, float x1, float y0, float y1, fl
 // 0x456ce0
 void CUnk_4437ab::Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7) { Func_456a60(a0, a1, a2, a3, a4, a5, a6, 0, a7); }
 
+// 0x456da0
+void UnlinkPathRecord(char* node) {
+    char* previous = *(char**)(node + 0xc);
+    *(char**)(previous + 8) = *(char**)(node + 8);
+    char* next = *(char**)(node + 8);
+    if (next)
+        *(char**)(next + 0xc) = *(char**)(node + 0xc);
+}
+
+
 // 0x458120
 unsigned short CUnk_4437ab::Func_458120(unsigned short a0) { field_2e |= a0; return a0; }
+
+// 0x458130
+void CUnk_4437ab::Func_458130(unsigned short flags) { field_2e &= ~flags; }
+
+
+// 0x458140
+float CUnk_4437ab::Func_458140() { return field_18; }
+
 
 // 0x458150
 void CUnk_4437ab::Func_458150(float a0) { field_1c = a0; }

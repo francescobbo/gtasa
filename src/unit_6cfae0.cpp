@@ -36,6 +36,7 @@ extern char gHandling_caca24[][0xe0];   // 0xcaca24 handling records (+0xcc mode
 extern CHandlingMgr gHandlingMgr; // 0xcaca10
 void* GetFirstObject(void* frame); // 0x761730
 struct CDamageMgr_6df {
+    void Func_6f5490(int wheel, char status); // 0x6f5490
     void Reset();                            // 0x6f53d0
     void Func_6f54c0(int a0, char a1);       // 0x6f54c0
     int Func_6f54b0(int wheel);              // 0x6f54b0
@@ -270,8 +271,40 @@ int Func_4d1eb0(int a0, int a1);      // 0x4d1eb0
 void RwFrameForAllObjects(void* frame, int (*cb)(int, int), int data); // 0x825a10
 struct CDamageMgr_6cf { unsigned char Func_6f5530(int door); }; // 0x6f5530 door status (4: missing)
 
+CMatrix* RwFrameGetLTM(void* frame); // 0x8251a0
+// 0x6cfe00
+void CAutomobile::Vfunc25(int component, int out) {
+    void* frame = ((void**)((char*)this + 0x648))[component];
+    if (frame)
+    {
+        CVector position = RwFrameGetLTM(frame)->pos;
+        *(CVector*)out = position;
+    }
+}
+
+// 0x6cfe40
+bool CAutomobile::Vfunc26(int component) {
+    if (((void**)((char*)this + 0x648))[component] != 0)
+        return true;
+    return false;
+}
+
 // 0x6cfe60
 float CAutomobile::Vfunc30(int a0) { return ((CDoor_6cf*)((char*)this + 0x5b8))[a0].Func_6f62d0(); }
+
+// 0x6cfe80
+bool CAutomobile::Vfunc32(int door) {
+    if (((CDoor_6cf*)((char*)this + 0x5b8))[door].Func_6f6300() || Vfunc38(door))
+        return true;
+    return false;
+}
+
+// 0x6cfec0
+bool CAutomobile::Vfunc34(int door) {
+    if (((CDoor_6cf*)((char*)this + 0x5b8))[door].Func_6f6320() || Vfunc38(door))
+        return true;
+    return false;
+}
 
 // 0x6cff00
 bool CAutomobile::Vfunc36(int a0) { return ((CDoor_6cf*)((char*)this + 0x5b8))[a0].Func_6f6300() ? true : false; }
@@ -450,6 +483,11 @@ void CAutomobile::Vfunc40(int a0) {
         AF(int, 0x8f0) = 0;
     if (AF(int, 0x8f4) == a0)
         AF(int, 0x8f4) = 0;
+}
+
+// 0x6d12b0
+void CAutomobile::Func_6d12b0(int wheel) {
+    ((CDamageMgr_6df*)((char*)this + 0x5a0))->Func_6f5490(wheel, 0);
 }
 
 // 0x6d14b0
@@ -687,6 +725,24 @@ void CAutomobile::Func_6d1ea0() {
 
 // 0x6d2200
 int CUnk_6cfae0::Func_6d2200(int a0, int a1, int a2) { return a2; }
+
+extern float g_8a33e8; // 0x8a33e8
+// 0x6d2210
+void CAutomobile::Func_6d2210() {
+    CDamageMgr_6df* damage = (CDamageMgr_6df*)((char*)this + 0x5a0);
+    switch (((CDamageMgr2_6cf*)damage)->Func_6f5530(1)) {
+    case 0:
+        damage->Func_6f54c0(1, 1);
+        // Fall through to advance the door state again.
+    case 2:
+        damage->Func_6f54c0(1, 3);
+        AF(float, 0x5e4) = g_8a33e8;
+        return;
+    default:
+        AF(float, 0x5e4) = g_8a33e8;
+        return;
+    }
+}
 
 // per wheel: the suspension compression (+0x7d4) jolted: full for a missing wheel, random bumps for a burst
 // tyre, bumpiness on surface class 4 (handling flags 0x100000 / 0x200000 soften it, model 0x1b0 exempt), and
@@ -935,6 +991,30 @@ void CAutomobile::Func_6d2c90(int w1, int w2, float steer, CVector* speeds, CVec
 }
 
 // the front / rear wheel size scaled by the handling's wheel-size flags (+0x38c), model 0x23b x 1.5
+extern double gMinusOne_8a1df8; // 0x8a1df8
+// 0x6d3ef0
+float CAutomobile::Func_6d3ef0() {
+    CMatrix* matrix = m_matrix;
+    float flat = (float)(matrix->up.x * matrix->up.x + matrix->up.y * matrix->up.y);
+    flat = (float)sqrt(flat);
+    if (matrix->at.z < 0.0f)
+        flat = (float)(flat * gMinusOne_8a1df8);
+    return (float)atan2(matrix->up.z, flat);
+}
+
+extern double gDegrees_8a2b68; // 0x8a2b68
+extern double gPi_8a1fa8; // 0x8a1fa8
+// 0x6d3e80
+float CAutomobile::Func_6d3e80() {
+    CMatrix* matrix = m_matrix;
+    float flat = (float)(matrix->right.x * matrix->right.x + matrix->right.y * matrix->right.y);
+    flat = (float)sqrt(flat);
+    if (matrix->at.z < 0.0f)
+        flat = (float)(flat * gMinusOne_8a1df8);
+    float radians = (float)atan2(matrix->right.z, flat);
+    return (float)(radians * gDegrees_8a2b68 / gPi_8a1fa8);
+}
+
 // 0x6d3f50
 float CAutomobile::Vfunc63(int a0) {
     short id = m_modelIndex;
@@ -1010,8 +1090,24 @@ void* CVehicle::Vfunc47() { return 0; }
 // 0x6d4190
 void CVehicle::MarkForRemoval() {}
 
+// 0x6d41a0
+int CAutomobile::Vfunc55() { return AF(unsigned char, 0x960); }
+
 // 0x6d41b0
 float CAutomobile::Vfunc53() { return *(float*)((char*)this + 0x898); }
+
+// 0x6d4270
+bool CAutomobile::Vfunc31(int component) {
+    bool result = false;
+    switch (component) {
+    case 10: return Vfunc32(2);
+    case 8: return Vfunc32(3);
+    case 11: return Vfunc32(4);
+    case 9: return Vfunc32(5);
+    case 18: result = true; break;
+    }
+    return result;
+}
 
 // 0x6d4390
 bool CAutomobile::Vfunc35(int a0) {
@@ -1037,6 +1133,12 @@ bool CAutomobile::Vfunc37(int a0) {
     case 18: r = true; break;
     }
     return r;
+}
+
+// 0x6d44b0
+void CAutomobile::SetModelIndex(int model) {
+    CVehicle::SetModelIndex(model);
+    ((CVehView_6ce140*)this)->Func_6ce140();
 }
 
 void* RwMalloc(int size, int hint); // 0x778660
@@ -2886,6 +2988,30 @@ int CAutomobile::ProcessEntityCollision(int a0, int a1) {
 }
 
 // the player's car (driven, with a siren/horn word at +0x45c, not wrecked) closer than 20: wanted level from 0x626b60
+// 0x6dc560
+void CAutomobile::Func_6dc560(int node, int door, bool detach) {
+    CDamageMgr_6df* damage = (CDamageMgr_6df*)((char*)this + 0x5a0);
+    if (((CDamageMgr_6cf*)damage)->Func_6f5530(door) != 4) {
+        if (detach) {
+            switch (node) {
+            case 0: {
+                CPhysical* flying = ((CAutoFly_6d7*)this)->Func_6d6670(0, 3);
+                ((CVehAudio2_6d7*)((char*)this + 0x138))->Func_503100(0x5d, flying);
+                break;
+            }
+            case 1:
+                ((CAutoFly_6d7*)this)->Func_6d6670(1, 4);
+                break;
+            default:
+                ((CAutoFly_6d7*)this)->Func_6d6670(node, 2);
+                break;
+            }
+        }
+        damage->Func_6f54c0(door, 4);
+        CVehicle::Func_70c870(((void**)((char*)this + 0x648))[node], 0);
+    }
+}
+
 // 0x6dc660
 void CAutomobile::Func_6dc660() {
     if (!FindPlayerVehicle_560da0(-1, 0) || *(int*)((char*)FindPlayerVehicle_560da0(-1, 0) + 0x590))

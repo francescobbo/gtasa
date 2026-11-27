@@ -85,6 +85,16 @@ void AddToListB(const CVector* pos, float r, int v) {
     gListBValue_abac18[n] = v;
 }
 
+// 0x4650d0
+void SetInfluencePosition(const CVector* pos, float radius) {
+    g_abada8_464 = *(int*)&pos->x;
+    g_abadac_464 = *(int*)&pos->y;
+    g_abadb0_464 = *(int*)&pos->z;
+    *(float*)&g_abac0c_464 = radius;
+    g_ababfb = 1;
+}
+
+
 // 0x465110
 void Func_465110() { g_ababfb = 0; }
 
@@ -100,3 +110,8 @@ void Func_465150() { g_ababf8 = 0; }
 extern float g_914ad4; // 0x914ad4
 // 0x899560 target: ??__Eg_abaa58@@YAXXZ
 float g_abaa58 = g_914ad4 * 10.0; // 0xabaa58
+
+// 0x4655c0
+void CMatrix::SetTranslationFromVector(const CVector* pos) {
+    SetTranslateOnly(pos->x, pos->y, pos->z);
+}

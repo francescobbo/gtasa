@@ -33,7 +33,12 @@ int Func_43cc30(int a0) {
     return 1;
 }
 
-struct CRec_9e0ce0 { int a, b, c, d, e, pad[2]; };                       // 0x1c bytes
+// 0x43cc60
+void* CPedIntel::GetEventOfType(int type) {
+    return ((CEventGroup*)((char*)this + 0x68))->GetEventOfType(type);
+}
+
+struct CRec_9e0ce0 { int a, b, c, d, e, pad[2]; void Reset(char keepNode); };                       // 0x1c bytes
 struct CRec_9e1078 { char a; char pad[7]; short w8, wa; int c, d, e; }; // 0x18 bytes
 extern CRec_9e0ce0 gRecs_9e0ce0[14]; // 0x9e0ce0
 extern CRec_9e1078 gRecs_9e1078[50]; // 0x9e1078
@@ -51,9 +56,20 @@ void CConvNode_43c::Clear() {
     name[0] = 0;
     no = -1;
     yes = -1;
-    noSpeech = 0;
     yesSpeech = 0;
+    noSpeech = 0;
     speech = 0;
+}
+
+// 0x43cd00
+void CRec_9e0ce0::Reset(char keepNode) {
+    if (!keepNode)
+        gConvNodes_43c[a].Clear();
+    a = -1;
+    b = -1;
+    c = 0;
+    e = 0;
+    d = 0;
 }
 
 // clears two record tables (ids -1, the rest 0)
@@ -115,11 +131,21 @@ void ClearConversationsForPed(int ped) {
 // some record (0x9e0ce0, 14 of 0x1c) is in use
 // 0x43d0c0
 bool AnyRecordInUse_43d0c0() {
-    for (int* p = g_9e0cf4_43d; p < g_9e0cf4_43d + 14 * 7; p += 7)
+    for (int* p = g_9e0cf4_43d; (int)p < (int)(g_9e0cf4_43d + 14 * 7); p += 7)
         if (*p)
             return true;
     return false;
 }
+
+// 0x43cfb0
+CRec_9e0ce0* FindConversationRecord(int handle) {
+    CRec_9e0ce0* entry = gRecs_9e0ce0;
+    for (int i = 0; (int)&entry->c < (int)&gRecs_9e0ce0[14].c; ++entry, ++i)
+        if (entry->c == handle)
+            return &gRecs_9e0ce0[i];
+    return 0;
+}
+
 
 // 0x43d0e0
 void Func_43d0e0() {

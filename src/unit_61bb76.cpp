@@ -7,6 +7,7 @@
 #include "EventGroup.h"
 #include "Event.h"
 #include <stdlib.h>
+#include <stdio.h>
 #include <math.h>
 #include <string.h>
 #include "PedIntelligence.h"
@@ -172,6 +173,12 @@ void CUnk_61bb76::Func_61c0a0(CPed* p) {
 // 0x61c120
 int CUnk_61bb76::Func_61c120() { return field_4c; }
 
+// 0x61c130
+void CUnk_61bb76::Func_61c130(CPed* ped) {
+    if (ped->IsAlive())
+        Func_61bc40(1, ped);
+}
+
 // 0x61c160
 int CUnk_61bb76::Func_61c160() { return field_4c; }
 
@@ -296,7 +303,13 @@ struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
     unsigned char probs[6][4];         // +0x18
     unsigned char flags[6][2];         // +0x30
 };
-struct CDecisionMaker_46a130 { CDecisionMaker_46a130(); ~CDecisionMaker_46a130(); CDecision_5dcab0 decisions[41]; };
+struct CDecisionMaker_46a130 {
+    CDecisionMaker_46a130();
+    ~CDecisionMaker_46a130();
+    void SetDecision(int event, const CDecision_5dcab0* source); // 0x61eee0
+    void AddDecisionResponse(int event, int task, const float* probs, const int* flags); // 0x61ef40
+    CDecision_5dcab0 decisions[41];
+};
 struct CDecisionMakers_5dcab0 {
     CDecisionMakers_5dcab0();
     void LoadEventMap(int* map, const char* name);                       // 0x5d8ea0
@@ -487,6 +500,15 @@ void CUnk_61bb76::Func_61ce70(int a0) {
     }
 }
 
+extern const char* gPedDecisionFiles_945728[]; // 0x945728
+extern const char* gGroupDecisionFiles_94573c[]; // 0x94573c
+
+// 0x61cb80
+void Func_61cb80(int index, char* out) { sprintf(out, gPedDecisionFiles_945728[index]); }
+
+// 0x61cba0
+void Func_61cba0(int index, char* out) { sprintf(out, gGroupDecisionFiles_94573c[index]); }
+
 // 0x61ced0
 void CUnk_61bb76::Func_61ced0(int a0) { field_b8 = a0; }
 
@@ -532,6 +554,9 @@ bool CUnk_61bb76::Func_61d070() {
 
 // 0x61d150
 bool CUnk_61bb76::Func_61d150(int type) { return ((CEventHistory_4cd*)((char*)this + 0x38))->HasEventOfType(type); }
+
+// 0x61d160
+void CUnk_61bb76::Func_61d160(CTask* t, int a) { ((CUnk_6ac4b8_2*)&field_4)->SetTask(t, 0, a); }
 
 // 0x61d180
 void CUnk_61bb76::Func_61d180(CTask* t, int a) { ((CUnk_6ac4b8_2*)&field_4)->SetTask(t, 1, a); }
@@ -1124,6 +1149,16 @@ void CUnk_c97e88::Func_61e970(int what, CPed* ped) {
 
 // 0x61ee70
 unsigned char CUnk_61bb76_2::Func_61ee70(int a0) { return field_4[a0] & 127; }
+
+// 0x61eee0
+void CDecisionMaker_46a130::SetDecision(int event, const CDecision_5dcab0* source) {
+    decisions[event].Set(source);
+}
+
+// 0x61ef40
+void CDecisionMaker_46a130::AddDecisionResponse(int event, int task, const float* probs, const int* flags) {
+    decisions[event].Func_61c8f0(task, probs, flags);
+}
 
 class CEvent;
 // ---- the stuck check (0x61f030)

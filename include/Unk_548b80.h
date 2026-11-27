@@ -23,6 +23,10 @@ struct CUnk_549a70 { // 0x28 bytes
 typedef char CUnk_549a70_size_check[sizeof(CUnk_549a70) == 0x28 ? 1 : -1];
 class CUnk_bff250 {
 public:
+    CVector* GetFirePosition(short slot); // 0x549620
+    CUnk_549a70* SetFireFlagBit2(short slot, unsigned char enabled); // 0x5495f0
+    void ClearMarkedFire(short slot); // 0x549540
+    int CountActiveUnmarkedFires(); // 0x548e90
     CUnk_bff250() { Init(); }
     void Init(); // 0x548b80: every record reset, field_960 = 999999
     void Func_54ac90(); // 0x54ac90 per-frame update (partly written, see unit_5483f0.cpp)

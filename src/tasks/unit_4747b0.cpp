@@ -22,7 +22,6 @@ struct CStandStillLocal_474 { // CTaskSimpleStandStill (0x20) on the stack
 };
 struct CGoToSetTarget_475 { void SetTarget(CVector* p, float r, float r2, char force); };       // 0x46fdd0 CTaskComplexGoToPointAndStandStill
 struct CFollowSetTarget_475 { void SetTarget(CPed* ped, CVector* p, float r, float r2, float r3, bool force); }; // 0x69bf60 CTaskComplexFollowNodeRoute
-struct CPedAttach_475 { void AttachToVehicle(CEntity* veh, CVector offset, int heading, float b, int weapon); }; // 0x6040f0
 struct CSeekMatrix_475 : CMatrix { // a CMatrix with the attached rw matrix cleared, destroyed at the end
     CSeekMatrix_475() { m_attached = 0; m_ownsAttached = 0; }
     ~CSeekMatrix_475(); // 0x5b1130
@@ -196,8 +195,8 @@ template <class T> void* CTaskComplexSeekEntity<T>::Vfunc10(void* p) {
                 CVector local;
                 local.Func_5b31c0(&inv, &off);
                 float heading = LimitAngle(GetRadianAngleBetweenPoints_54cae0(dir.x, dir.y, 0.0f, 0.0f));
-                ((CPedAttach_475*)ped)->AttachToVehicle(veh, local, (unsigned short)heading, 0.2f,
-                                                        ped->m_weapons[ped->m_currentWeaponSlot].type);
+                ped->Func_6040f0(veh, local, (unsigned short)heading, 0.2f,
+                                 ped->m_weapons[ped->m_currentWeaponSlot].type);
                 return CreateSubTask(0xcb, ped);
             }
         } else if (!veh) {

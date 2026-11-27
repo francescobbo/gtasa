@@ -1,3 +1,4 @@
+#include "Weapon.h"
 #include "Ped.h"
 #include "FrontEndAudio.h"
 #include "Weapon.h"
@@ -73,6 +74,12 @@ struct CModelInfoV_458 { virtual void v0(); virtual void v1(); virtual void v2()
 extern CModelInfoV_458* gModelInfos_458[20000]; // 0xb12818
 // the weapon type of a pickup model: 0x30 for 0x93fe48 / 0x93fe44, 0x2f for 0x93fe50 / 0x172, a weapon
 // model's +0x24, else 0
+// 0x458ec0
+int GetWeaponModelForPickup(int type) {
+    return GetWeaponInfo_7771e0(type, 1)->model;
+}
+
+
 // 0x458ee0
 int GetWeaponTypeForPickupModel_458ee0(int model) {
     if (model == gModel_93fe48_458)
@@ -290,6 +297,16 @@ const char* GetPropertyKey_459970(int i) {
 }
 
 // its radar blip and its object (removed from the world and deleted) go; marked removed (flags bit 0)
+// 0x459920
+int PickupPropertyType(const char* name) {
+    if (!name)
+        return 0;
+    if (_stricmp("PROP_3", name) == 0)
+        return 1;
+    return _stricmp("PROP_4", name) == 0 ? 2 : 0;
+}
+
+
 // 0x459b20
 void CPickup_459::Remove() {
     unsigned i = (unsigned)(this - gPickups);
@@ -1262,6 +1279,7 @@ void StopPlayback_45dd00(int slot) {
 }
 
 // a car recording playback slot drives this vehicle
+
 // 0x45dd80
 bool IsPlaybackGoingOnForCar(char* veh) {
     for (int i = 0; i < 16; i++)
@@ -1318,7 +1336,8 @@ int RegisterCarRecording_45e5b0(const char* name) {
 
 void RequestModel(int id, int flags); // 0x408b00
 // index of car recording number n (0 when not registered)
-static int FindCarRecording_45e(int n) {
+// 0x45e620
+int FindCarRecording_45e(int n) {
     for (int i = 0; i < gNumCarRecs_9f7030; i++)
         if (gCarRecs_9f5280[i].number == n)
             return i;

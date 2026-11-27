@@ -38,6 +38,10 @@ struct CCamElem16_cf4 {
 // placeholder structs with raw offsets (B/W/D/F in src/unit_516ff4.cpp).
 class CCamera : public CPlaceable {
 public:
+    void Func_527c30(); // 0x527c30
+    void Func_527bf0(); // 0x527bf0
+    void Func_5184c0(); // 0x5184c0
+    float GetSourceHeightAboveGround_523a00(); // 0x523a00
     CCamera();  // 0x527ae0
     ~CCamera(); // 0x516f00
     void Func_519b00();

@@ -5,6 +5,21 @@ void VehicleDelete_71d2e0(void* p); // 0x71d2e0 (the vehicle pool's delete)
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c
 public:
+    void ClearVehicleTexture_70b120(); // 0x70b120
+    bool DriverMatchesModel_70bcf0(int model); // 0x70bcf0
+    bool Func_70bf10(); // 0x70bf10
+    bool Func_70c730(); // 0x70c730
+    void RemoveUpgradesAtSlot_70d7d0(int slot); // 0x70d7d0
+    void Func_70dd60(int index, bool enable); // 0x70dd60
+    int Func_70e170(); // 0x70e170
+    void Func_70c870(void* frame, int variant); // 0x70c870
+    void Func_70dd90(unsigned char value); // 0x70dd90
+    void Func_70deb0(); // 0x70deb0
+    void Func_70def0(); // 0x70def0
+    CEntity* Func_70df40(); // 0x70df40
+    void Func_70df80(float value); // 0x70df80
+    float Func_70e070(); // 0x70e070
+    bool PassengerMatchesModel_70bc90(int model); // 0x70bc90
     CVehicle(unsigned char createdBy); // 0x710170
     bool Func_70b3a0(CPed* p);          // 0x70b3a0
     void Func_70b4e0(CPed* p, int seat); // 0x70b4e0

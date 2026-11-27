@@ -68,6 +68,14 @@ void Func_568ca0() {
 
 // References (CReference, Placeable.h): nodes at 0xc019b8, free list 0xc07778
 extern CReference* gFreeReferences_568; // 0xc07778
+// 0x568cd0
+int CountReferences(CReference* entry) {
+    int count = 0;
+    for (; entry; entry = entry->next)
+        ++count;
+    return count;
+}
+
 // unregisters the reference at ptr (node back to the free list)
 // 0x568cf0
 void CEntity::CleanUpOldReference(void** ptr) {
@@ -246,6 +254,18 @@ void Func_742710();           // 0x742710
 void Func_742740();           // 0x742740
 extern char g_cdb1e6;        // 0xcdb1e6
 extern char g_cdb1e7;        // 0xcdb1e7
+
+// 0x569260
+void RenderEntityWithCoronaState(CEntity* entity) {
+    if (PickupSpecialCoronaZone()) {
+        Func_742710();
+        entity->Render();
+        Func_742740();
+        return;
+    }
+    entity->Render();
+}
+
 // renders one entity (not a ped with +0x530 == 50) between its slot 19 / 20 calls, with the vehicle
 // (type 2) set-up around it
 // 0x569290
@@ -292,6 +312,12 @@ void CEntity::RemoveLighting(int a0) {
         Func_762b10();
         Func_73f080();
     }
+}
+
+// 0x5693d0
+void Func_5693d0(CPhysical* entity) {
+    if (!(entity->m_physicalFlags & 0x20000000))
+        Func_73f080();
 }
 
 // 0x5693f0
@@ -415,6 +441,11 @@ extern CEntity* gListA[];  // 0xc07b40
 extern int gNumListA;      // 0xc0779c
 extern CEntity* gListB[];  // 0xc08b00
 extern int gNumListB;      // 0xc077a0
+// 0x569450
+float Func_569450(const float* from, const float* to) {
+    return (float)((to[0] - from[0]) / (to[1] - from[1]));
+}
+
 // sorts an entity to render: 0x768c10 may take it (flag bits 15 / 14), else lod parents with children
 // (not flag bit 20) go to list A, the rest to list B
 // 0x5694f0
@@ -486,6 +517,22 @@ void StoreCarLightShadows();                      // 0x747730
 void RequestModel_5697(int model, int flags); // 0x408b00
 void Func_5694f0_5697(CEntity* e, float d);   // 0x5694f0
 static inline void PreRender_5697(CEntity* e) { ((void(__thiscall*)(CEntity*))(*(void***)e)[17])(e); }
+
+extern char** gLodPairs_c0778c; // 0xc0778c (pointer into (entity, distance) pairs)
+extern char** gLodPairs_c07788; // 0xc07788
+// 0x569780
+void Func_569780(CEntity* entity, float distance) {
+    *(CEntity**)gLodPairs_c0778c = entity;
+    *(float*)(gLodPairs_c0778c + 1) = distance;
+    gLodPairs_c0778c += 2;
+}
+
+// 0x5697b0
+void Func_5697b0(CEntity* entity, float distance) {
+    *(CEntity**)gLodPairs_c07788 = entity;
+    *(float*)(gLodPairs_c07788 + 1) = distance;
+    gLodPairs_c07788 += 2;
+}
 
 // settles the lod parents collected this frame: children visible this frame count up the parent's
 // +0x35; parents with all children in view are dropped, the rest rendered (fading while not opaque)
@@ -712,7 +759,6 @@ extern float gStreamRange;           // 0xc077a4
 extern float gF_940134_56a;              // 0x940134
 extern float gCamHeading;            // 0xc077a8
 extern CEntity* gEntity_c07790_56a;      // 0xc07790
-extern char** gLodPairs_c0778c;          // 0xc0778c (pointer into (entity, distance) pairs)
 extern CPtrNode_56b* gLodLists[30 * 30]; // 0xc2d1f0
 extern void* gCurLists_d19c28[5];        // 0xd19c28
 float LimitAngle(float a);           // 0x54ca40
@@ -1407,6 +1453,19 @@ struct CChain_c09ae0 {
 };
 typedef char CChain_c09ae0_size_check[sizeof(CChain_c09ae0) == 0x328 ? 1 : -1];
 extern CChain_c09ae0 gChains_c09ae0[8]; // 0xc09ae0 (the same records as gRecords_c09ae0)
+// 0x56c090
+bool Func_56c090(CEntity* entity) {
+    if (entity) {
+        char* held = (char*)&gChains_c09ae0[0].held;
+        do {
+            if (held[0xd] && *(CEntity**)held == entity)
+                return true;
+            held += sizeof(CChain_c09ae0);
+        } while ((int)held < (int)((char*)&gChains_c09ae0[0].held + sizeof(gChains_c09ae0)));
+    }
+    return false;
+}
+
 extern unsigned short g_93ff88; // 0x93ff88
 extern unsigned short g_93ff84; // 0x93ff84
 extern unsigned short g_93ffc8; // 0x93ffc8
@@ -1625,7 +1684,8 @@ extern unsigned short gModel_93ffc4; // 0x93ffc4
 
 static inline CVector* EntPos_56d(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline CVector* Speed_56d(CEntity* e) { return (CVector*)((CPhysical*)e)->m_moveSpeed; }
-static inline float ColTop_56d(CEntity* e) {
+// 0x56c910
+float ColTop_56d(CEntity* e) {
     return *(float*)(*(char**)((char*)gModelInfos_56b[e->m_modelIndex] + 0x14) + 0x14);
 }
 static inline bool IsHookModel_56d(int m) {
@@ -2048,6 +2108,9 @@ float Func_56f540(unsigned short a0) {
     return gIntStats[a0];
 }
 
+// 0x56f570
+char Func_56f570(unsigned char index) { return (char)g_c0bef0[index]; }
+
 // 0x56f580
 void Func_56f580(unsigned char a0) {
     if (g_c0bef0[a0] != -1) {
@@ -2073,6 +2136,23 @@ float Func_56f8c0() {
     return v;
 }
 
+// 0x56fc30
+unsigned Func_56fc30(int steps) {
+    unsigned result = 0;
+    if (steps > 59)
+        result = (unsigned)(steps - 60) / 60 + 1;
+    return result;
+}
+
+// 0x56fc50
+int Func_56fc50(int steps) {
+    if (steps > 59)
+        steps += -60 - (unsigned)(steps - 60) / 60 * 60;
+    if (steps < 0)
+        steps = -steps;
+    return steps;
+}
+
 // 0x56fd40
 bool Func_56fd40(short a0) {
     if (a0 != 65 && a0 != 66 && a0 != 67 && a0 != 21 && a0 != 22 && a0 != 23 && a0 != 24 && a0 != 25 && a0 != 69 && a0 != 70 && a0 != 71 && a0 != 72 && a0 != 73 && a0 != 74 && a0 != 75 && a0 != 76 && a0 != 77 && a0 != 78 && a0 != 79 && a0 != 80 && a0 != 164 && a0 != 165 && a0 != 160 && a0 != 223 && a0 != 225 && a0 != 229 && a0 != 233 && a0 != 241 && a0 != 242 && a0 != 243 && a0 != 244 && a0 != 230) {
@@ -2094,6 +2174,7 @@ struct CSurfaceEntry_c0c750 {
 struct CSurfaceInfos_c0c750 {
     void LoadAdhesionTable();                // 0x573f40
     int  GetSurfaceIdFromName(const char* name); // 0x574070
+    float Func_576d60(int surface);
     float Func_576d90(int surface);
     void LoadSurfaceInfos();                 // 0x577330
     void LoadSurfaceAudioInfos();            // 0x577a90
@@ -2747,6 +2828,16 @@ void UpdateBikeStat_562(CVehicle* vehicle) {
     }
 }
 
+void IncrementStat_573ee0(unsigned short stat, float value); // 0x572cd0
+void DecrementStat_573ee0(int stat, float value); // 0x570810
+// 0x573ee0
+void AddSignedStatDelta(int stat, float value) {
+    if (value >= 0.0f)
+        IncrementStat_573ee0(stat, value);
+    else
+        DecrementStat_573ee0(stat, -value);
+}
+
 // 0x573f40
 void CSurfaceInfos_c0c750::LoadAdhesionTable() {
     char name[0x100];
@@ -2969,6 +3060,11 @@ int CSurfaceInfos_c0c750::GetSurfaceIdFromName(const char* name) {
 int CUnk_56061a::Func_576d40(int a0) { return field_94[a0 + a0 * 2] & 7; }
 
 extern float g_d0d058; // 0xd0d058
+
+// 0x576d60
+float CSurfaceInfos_c0c750::Func_576d60(int surface) {
+    return (float)((signed char)entries[surface].grip / 10.0);
+}
 
 // 0x576d90
 float CSurfaceInfos_c0c750::Func_576d90(int surface) {
@@ -3292,6 +3388,26 @@ CColourSet_577::CColourSet_577(int hour, int weather) {
     field_a0 = gTimeCyc_c0d2a0[hour][weather];
     field_a4 = gTimeCyc_c0d1e8[hour][weather] / 100.0;
     field_a8 = 1.0f;
+}
+
+// 0x577f50
+float Func_577f50(float a, float fa, float b, float fb) {
+    return (float)((float)(a * fa) + (float)(b * fb));
+}
+
+// 0x577f80
+float Func_577f80(float a, float fa, float b, float fb) {
+    return (float)((float)(a * fa) + (float)(b * fb));
+}
+
+// 0x577fb0
+int Func_577fb0(int a, float fa, int b, float fb) {
+    return (int)(float)((float)(a * fa) + (float)(b * fb));
+}
+
+// 0x577fe0
+int Func_577fe0(int a, float fa, int b, float fb) {
+    return (int)(float)((float)(a * fa) + (float)(b * fb));
 }
 
 // this = a * fa + b * fb, field by field (the 0x24-0x3c and 0x5c-0x66 fields only without skipSome)

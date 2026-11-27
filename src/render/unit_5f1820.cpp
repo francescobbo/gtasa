@@ -31,8 +31,9 @@ extern int g_c8fb80; // 0xc8fb80
 extern int gPlugin; // 0x943fec
 extern int g_c8fb78; // 0xc8fb78
 extern int g_c8fb7c; // 0xc8fb7c
-void Func_5f2e80(); // 0x5f2e80
-void Func_5f1d60(); // 0x5f1d60
+__declspec(noinline) void Func_5f2e80(); // 0x5f2e80
+void  Func_83a070(void* pipe);                              // 0x83a070
+__declspec(noinline) void Func_5f1d60(); // 0x5f1d60
 int Func_830d20(int, int, int); // 0x830d20
 void RpClumpForAllAtomics_77e360(int, int, int); // 0x77e360
 void SetupAtomicPipeline(int, int); // 0x5f2cd0
@@ -59,6 +60,9 @@ public:
 
 class CUnk_5cd0de_5 { // placeholder: class unknown (row 0x5cd0de)
 public:
+    void Func_5f4a40(int index, char id); // 0x5f4a40
+    void Func_5f4ad0(int index, char id); // 0x5f4ad0
+    void Func_5f4b60(int index, char id); // 0x5f4b60
     unsigned char Func_5f49f0(int a0);
     unsigned char Func_5f4a80(int a0);
     unsigned char Func_5f4b10(int a0);
@@ -96,15 +100,15 @@ int Func_782410(unsigned id, void* read, void* write, void* getSize);           
 int Func_780590(int size, unsigned id, PluginCB ctor, PluginCB dtor, PluginCB copy); // 0x780590 (RenderWare)
 void* Func_5f27a0(void*, int, int); // 0x5f27a0
 void* Func_5f27c0(void*, int, int); // 0x5f27c0
-void Func_5f2820(); // 0x5f2820
-void Func_5f2860(); // 0x5f2860
+void* Func_5f2820(void* stream, int size, const char* geometry); // 0x5f2820
+int Func_5f2860(const char* geometry); // 0x5f2860
 void Func_5f2880(); // 0x5f2880
 void* Func_5f4780(void*, int, int); // 0x5f4780
 void* Func_5f5130(void*, int, int); // 0x5f5130
 void* Func_5f5190(void*, int, int); // 0x5f5190
 void Func_5f51f0(); // 0x5f51f0
 void Func_5f48a0(); // 0x5f48a0
-void Func_5f48e0(); // 0x5f48e0
+int Func_5f48e0(int data); // 0x5f48e0
 void* Func_5f4910(void*, int, int); // 0x5f4910
 void* Func_5f52d0(void*, int, int); // 0x5f52d0
 void* Func_5f5320(void*, int, int); // 0x5f5320
@@ -235,6 +239,12 @@ void SetVehicleDirtLevel_5f1b40(void* model, int level) {
     }
 }
 
+// 0x5f1b80
+signed char EncodeEnvMapComponent_5f1b80(float component) {
+    return (signed char)(component * 8.0);
+}
+
+
 // 0x5f1ba0
 float Func_5f1ba0(char a0) { return a0 * 0.125; }
 
@@ -271,6 +281,15 @@ void CUnk_5cd0de_5::Func_5f1cc0(float a0) { field_3 = (int)(a0 * 8.0); }
 // 0x5f1ce0
 float CUnk_5cd0de_2::Func_5f1ce0() { return field_4 * 0.003921568859368563; }
 
+// 0x5f1d60
+void Func_5f1d60() {
+    if (g_c8fb80) {
+        Func_83a070((void*)g_c8fb80);
+        g_c8fb80 = 0;
+    }
+}
+
+
 // 0x5f1d80
 bool Func_5f1d80(CUnk_5cd0de* p0) { return g_c8fb80 == p0->field_6c; }
 
@@ -285,10 +304,9 @@ void  Func_78bb70(void* node, int a);                       // 0x78bb70
 void  Func_78bb90(void* node, void* cb);                    // 0x78bb90
 void* Func_78bba0(void* node);                              // 0x78bba0
 void  Func_78bbd0(void* node, void* cb);                    // 0x78bbd0
-void  Func_83a070(void* pipe);                              // 0x83a070
-void  Func_5f2160();                                        // 0x5f2160
+int Func_5f2160(void*, char*, int (*)(void*, char*, int)); // 0x5f2160
 void  Func_5f2200(char* repEntry, void* object, unsigned char type, unsigned flags); // 0x5f2200
-void  Func_5f3260();                                        // 0x5f3260
+int Func_5f3260(void*, char*, int (*)(void*, char*, int)); // 0x5f3260
 void  Func_5f3290();                                        // 0x5f3290
 extern int gField_c8fb84; // 0xc8fb84
 
@@ -304,6 +322,14 @@ void Func_82e7c0(int indices);                        // 0x82e7c0
 void SetAlpha(int alpha);                          // 0x8328f0
 extern char* g_d23664;                                // 0xd23664 a table of functions (+0x20 called with 2, 1)
 extern float g_c8fb88, g_c8fb9c, g_c8fbb0, g_c8fbc4;  // 0xc8fb88 0xc8fb9c 0xc8fbb0 0xc8fbc4 (env-map texture matrix)
+// 0x5f2160
+int Func_5f2160(void* atomic, char* object, int (*callback)(void*, char*, int)) {
+    if (callback && !callback(atomic, object + 0x18, 1))
+        return 0;
+    return 1;
+}
+
+
 // the env-map pipeline's render callback: per mesh (0x24 each from +0x58) the env-map stage (texture
 // factor from the material's shininess, scales into 0xc8fb88 / 0xc8fb9c), then 0x5f6200 (no lighting,
 // texturing off) or 0x5f6260
@@ -445,6 +471,7 @@ void* Func_5f27a0(void* obj, int, int) {
 // (vehicle), 0x53f2009c (building); per-material env-map data (plugin 0x943ff8, 0xc-byte pool
 // entries, default 0xc8fc78), per-geometry extra colours (0x943fec), specular data (0x944000).
 struct CEnvMatPool_5f4 {
+    void Delete(void* object); // 0x5f4d40
     void* New();
     char* objects;
     unsigned char* flags;
@@ -483,6 +510,25 @@ void* Func_5f27c0(char* geo) {
     return geo;
 }
 
+void* Func_821340(void* stream, const void* data, int size); // 0x821340
+
+// 0x5f2820
+void* Func_5f2820(void* stream, int, const char* geometry) {
+    const void* const* colours = *(const void* const**)(gPlugin + geometry);
+    Func_821340(stream, colours, 4);
+    if (*colours)
+        Func_821340(stream, *colours, *(const int*)(geometry + 0x14) * 4);
+    return stream;
+}
+
+// 0x5f2860
+int Func_5f2860(const char* geometry) {
+    if (!geometry)
+        return 0;
+    return *(const int*)(geometry + 0x14) * 8 + 4;
+}
+
+
 // extra vertex colours read: a flag, then the night colours; the day colours start as the prelit ones
 // 0x5f2880
 void* ReadExtraColours_5f2880(void* s, int, char* geo) {
@@ -517,6 +563,47 @@ int GetExtraColours_5f2940(char* geo) { return *(int*)(gPlugin + geo); }
 
 // 0x5f2960
 int Func_5f2960(int a0) { return gPlugin + a0 + 8; }
+
+// 0x5f2a50
+float GetEnvMapScaleX_5f2a50(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[0] * 0.125);
+}
+
+// 0x5f2a80
+float GetEnvMapScaleY_5f2a80(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[1] * 0.125);
+}
+
+// 0x5f2af0
+float GetEnvMapTranslationX_5f2af0(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[2] * 0.125);
+}
+
+// 0x5f2b20
+float GetEnvMapTranslationY_5f2b20(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[3] * 0.125);
+}
+
+// 0x5f2ba0
+float GetEnvMapShininess_5f2ba0(const char* material) {
+    const unsigned char* env = *(const unsigned char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[4] * 0.003921568859368563);
+}
+
 
 // 0x5f2bd0
 int Func_5f2bd0() {
@@ -579,6 +666,12 @@ void SetupAtomicPipeline(char* atomic, int force) {
 // 0x5f2da0
 int Func_5f2da0(int a0, CUnk_5cd0de* p1) { SetupAtomicPipeline(a0, p1->field_0); return a0; }
 
+// 0x5f2dc0
+void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline) {
+    RpClumpForAllAtomics_77e360(clump, (int)Func_5f2da0, (int)&pipeline);
+}
+
+
 // Plugin 0x253f2f9 (0xc bytes) with stream callbacks.
 // 0x5f2de0
 int Func_5f2de0() {
@@ -587,6 +680,14 @@ int Func_5f2de0() {
     if (gPlugin != -1 && Func_781590(0x253f2f9, Func_5f2880, Func_5f2820, Func_5f2860) < 0)
         gPlugin = -1;
     return gPlugin != -1;
+}
+
+// 0x5f2e80
+void Func_5f2e80() {
+    if (gPipeBuilding) {
+        Func_83a070((void*)gPipeBuilding);
+        gPipeBuilding = 0;
+    }
 }
 
 // Pipeline with callbacks 0x5f3260 / 0x5f3290; plugin id 0x53f2009c.
@@ -782,6 +883,63 @@ static bool Func_5f40a0(char* atomic, float* out, float* state, signed char* env
 
 extern float gLight_c8fc10[26]; // 0xc8fc10 a D3DLIGHT9 (0x68 bytes) as floats
 extern char* gDirLight_5f4;     // 0xd13c44 RpLight (+4 its frame)
+// 0x5f3260
+int Func_5f3260(void* atomic, char* object, int (*callback)(void*, char*, int)) {
+    if (callback && !callback(atomic, object + 0x18, 1))
+        return 0;
+    return 1;
+}
+
+
+// 0x5f3fa0
+int Func_5f3fa0(void* atomic, char* object, int (*callback)(void*, char*, int)) {
+    if (callback && !callback(atomic, object + 0x18, 1))
+        return 0;
+    return 1;
+}
+
+
+// 0x5f36d0
+float GetEnvMapScaleX_5f36d0(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[0] * 0.125);
+}
+
+// 0x5f3700
+float GetEnvMapScaleY_5f3700(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[1] * 0.125);
+}
+
+// 0x5f3770
+float GetEnvMapTranslationX_5f3770(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[2] * 0.125);
+}
+
+// 0x5f37a0
+float GetEnvMapTranslationY_5f37a0(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[3] * 0.125);
+}
+
+// 0x5f3820
+float GetEnvMapShininess_5f3820(const char* material) {
+    const unsigned char* env = *(const unsigned char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[4] * 0.003921568859368563);
+}
+
+
 // the directional light 0xc8fc10 from the RW directional light's frame "at" (normalised), fixed colours
 // 0x5f4440
 void Func_5f4440() {
@@ -816,6 +974,63 @@ int Func_5f4530() {
     return 0;
 }
 
+// 0x5f45c0
+float GetEnvMapScaleX_5f45c0(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[0] * 0.125);
+}
+
+// 0x5f45f0
+float GetEnvMapScaleY_5f45f0(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[1] * 0.125);
+}
+
+// 0x5f4620
+float GetEnvMapTranslationX_5f4620(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[2] * 0.125);
+}
+
+// 0x5f4650
+float GetEnvMapTranslationY_5f4650(const char* material) {
+    const signed char* env = *(const signed char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[3] * 0.125);
+}
+
+// 0x5f4680
+float GetEnvMapShininess_5f4680(const char* material) {
+    const unsigned char* env = *(const unsigned char**)(gPlugin_943ff8 + material);
+    if (!env)
+        return 0.0f;
+    return (float)(env[4] * 0.003921568859368563);
+}
+
+
+// 0x5f4720
+void SetSpecularity_5f4720(char* material, float value) {
+    float* spec = *(float**)(gPlugin_944000 + material);
+    if (spec)
+        *spec = value;
+}
+
+// 0x5f4740
+float GetSpecularity_5f4740(const char* material) {
+    const float* spec = *(const float**)(gPlugin_944000 + material);
+    if (!spec)
+        return 0.0f;
+    return *spec;
+}
+
+
 // 0x5f4760
 CUnk_5cd0de* Func_5f4760(CUnk_5cd0de* p0) { p0->field_0 = 0x8080808; p0->field_4 = 255; p0->field_8 = 0; p0->field_6 = 0; return p0; }
 
@@ -849,6 +1064,10 @@ void* Func_5f4930(void* obj, int, int) {
     return obj;
 }
 
+// 0x5f48e0
+int Func_5f48e0(int data) { return data ? 0x18 : 0; }
+
+
 // 0x5f48f0
 CUnk_5cd0de_3* Func_5f48f0(CUnk_5cd0de_3* p0) { p0->field_0 = 0.0f; p0->field_8 = 0.0f; p0->field_4 = 0.0f; return p0; }
 
@@ -864,6 +1083,12 @@ void CUnk_5cd0de_5::Func_5f4a10(int a0, char a1) {
     field_4[a0] &= 127;
 }
 
+// 0x5f4a40
+void CUnk_5cd0de_5::Func_5f4a40(int index, char id) {
+    field_4[index] ^= (field_4[index] ^ id) & 0x7f;
+}
+
+
 // 0x5f4a80
 unsigned char CUnk_5cd0de_5::Func_5f4a80(int a0) { return field_4[a0] & 127; }
 
@@ -876,6 +1101,12 @@ void CUnk_5cd0de_5::Func_5f4aa0(int a0, char a1) {
     field_4[a0] &= 127;
 }
 
+// 0x5f4ad0
+void CUnk_5cd0de_5::Func_5f4ad0(int index, char id) {
+    field_4[index] ^= (field_4[index] ^ id) & 0x7f;
+}
+
+
 // 0x5f4b10
 unsigned char CUnk_5cd0de_5::Func_5f4b10(int a0) { return field_4[a0] & 127; }
 
@@ -886,6 +1117,11 @@ void CUnk_5cd0de_5::Func_5f4b30(int a0, char a1) {
         return;
     }
     field_4[a0] &= 127;
+}
+
+// 0x5f4b60
+void CUnk_5cd0de_5::Func_5f4b60(int index, char id) {
+    field_4[index] ^= (field_4[index] ^ id) & 0x7f;
 }
 
 // Pool constructors (all slots free; the name is unused).
@@ -937,6 +1173,15 @@ void* CEnvMatPool_5f4::New() {
     return objects + firstFree * 12;
 }
 
+// 0x5f4d40
+void CEnvMatPool_5f4::Delete(void* object) {
+    int index = ((char*)object - objects) / 12;
+    flags[index] |= 0x80;
+    if (index < firstFree)
+        firstFree = index;
+}
+
+
 // 0x5f4d70
 CPool_5f4d70::CPool_5f4d70(int n, const char* name) {
     objects = new CEnvAtmDataAlloc_8535ae[n];
@@ -951,6 +1196,7 @@ CPool_5f4d70::CPool_5f4d70(int n, const char* name) {
 }
 
 struct CEnvAtmPool_5f4 {
+    void Delete(void* object); // 0x5f4e70
     void* New();
     char* objects;
     unsigned char* flags;
@@ -981,6 +1227,15 @@ void* CEnvAtmPool_5f4::New() {
     return objects + firstFree * 12;
 }
 
+// 0x5f4e70
+void CEnvAtmPool_5f4::Delete(void* object) {
+    int index = ((char*)object - objects) / 12;
+    flags[index] |= 0x80;
+    if (index < firstFree)
+        firstFree = index;
+}
+
+
 // 0x5f4ea0
 CPool_5f4ea0::CPool_5f4ea0(int n, const char* name) {
     objects = new CSpecMatDataAlloc_8535ae[n];
@@ -1005,7 +1260,7 @@ void  Func_78bb70(void* node, int a);                       // 0x78bb70
 void  Func_78bb90(void* node, void* cb);                    // 0x78bb90
 void  Func_78bbd0(void* node, void* cb);                    // 0x78bbd0
 void  Func_83a070(void* pipe);                              // 0x83a070: pipeline destroy
-void  Func_5f3fa0();                                        // 0x5f3fa0
+int Func_5f3fa0(void*, char*, int (*)(void*, char*, int)); // 0x5f3fa0
 void  Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flags); // 0x5f5490
 int   Func_5f4530();                                        // 0x5f4530: device supports the effect?
 
@@ -1602,6 +1857,17 @@ bool Func_5f6350(float* surf, unsigned char* colour, unsigned flags, float specu
 int Func_5f6650() { return Func_830d20((int)g_lit_944054, (int)g_lit_944060, 32); }
 
 // the point of triangle (a, b, c) at barycentric (u, v), folded back into the triangle when u + v > 1
+// 0x5f6670
+void CUnk_5cd0de::SetPlantTextureSet(int set) {
+    *(int*)((char*)this + 0xb84) = set;
+}
+
+// The adjacent getter supplies the exact boundary of 0x5f6670.
+// 0x5f6680
+int CUnk_5cd0de::GetPlantTextureSet() {
+    return *(int*)((char*)this + 0xb84);
+}
+
 // 0x5f6690
 void Func_5f6690(CVector* out, CVector* a, CVector* b, CVector* c, float u, float v) {
     if (1.0f < u + v) {
@@ -1783,6 +2049,24 @@ int CUnk_5cd0de::Func_5f6df0(int a0) {
     return field_0 * 92 + (int)this + 4;
 }
 
+// 0x5f6e20
+void CUnk_5cd0de::FlushForNewTextureSet(int set) {
+    int& activeSet = *(int*)((char*)this + 0xb84);
+    if (activeSet != set) {
+        Func_5f6d70();
+        activeSet = set;
+    }
+}
+
+// 0x5f6e50
+void CUnk_5cd0de::AdvancePlantCount(int set, int count) {
+    if (*(int*)((char*)this + 0xb84) == set) {
+        field_0 += count;
+        if (field_0 >= 32)
+            Func_5f6d70();
+    }
+}
+
 // adds a plant (0x5c bytes) to the batch 0xc8fd38, flushing it on a new texture set and when full
 // 0x5f6e80
 void Func_5f6e80(void* plant, int set) {
@@ -1850,6 +2134,16 @@ extern CPlantRec14_5f9* gPlantFree14_c908e8;     // 0xc908e8
 extern CPlantRec14_5f9* gPlantUsed14_c908ec;     // 0xc908ec
 extern CPlantRec54_5f9 gPlantRecs54_c90998[256]; // 0xc90998
 extern CPlantRec14_5f9 gPlantRecs14_c95d98[40];  // 0xc95d98
+
+// 0x5f7270
+CPlantRec14_5f9* FindPlantRecordForEntity(CEntity* entity) {
+    for (CPlantRec14_5f9* record = gPlantUsed14_c908ec; record; record = record->m_next) {
+        if (record->m_entity == entity)
+            return record;
+    }
+    return 0;
+}
+
 struct CPlantSurf_5f9;
 CPlantSurf_5f9* GetSurfaceEntry(unsigned short surface); // 0x729660
 struct CUnk_c44d20_5f7 {

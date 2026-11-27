@@ -69,6 +69,15 @@ template <class T> struct ObjectPool {
         PoolSetId(this, firstFree, PoolGetId(this, firstFree) + 1);
         return &objects[firstFree];
     }
+    bool IsValidPointer(T* object) {
+        // The pointer may come from outside this pool. Compare 32-bit addresses first.
+        int offset = (int)((unsigned)object - (unsigned)objects);
+        int index = offset / (int)sizeof(T);
+        if (index < 0 || index >= size)
+            return false;
+        return !flags[index].free;
+    }
+
     // 0x639be0 (task pool)
     void Delete(T* p) {
         int i = p - objects;

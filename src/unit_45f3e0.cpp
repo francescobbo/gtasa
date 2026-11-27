@@ -1,3 +1,5 @@
+#include "VehPool.h"
+#include "PedPool.h"
 #include "Ped.h"
 #include <math.h>
 #include <string.h>
@@ -41,6 +43,15 @@ void CUnk_4437ab::Func_45f5e0(float a0) { field_24 = a0; }
 // 0x45f640
 int Func_45f640(int a0) { return gAnimAssocGroups + (a0 + a0 * 4) * 4; }
 
+// 0x45f690
+unsigned char GetAnimAssociationFlag(int index) {
+    unsigned char* associations = *(unsigned char**)(gAnimAssocGroups + index * 0x14);
+    if (!associations)
+        return 0;
+    return associations[0x10];
+}
+
+
 // 0x45f6b0
 void Func_45f6b0() { g_914ac4 = 0; }
 
@@ -49,6 +60,9 @@ void Func_45f6c0() { g_914ac4 = 1; }
 
 struct CReplayRec_462 {
     void StoreVehicle(char* v, int index);    // 0x45fdc0
+    void StoreAutomobile(char* v, int index); // 0x4605c0
+    void Func_4607b0(char* v, int index); // 0x4607b0
+    void Func_460810(char* v, int index); // 0x460810
     void StoreTrain(char* v, int index);      // 0x461360
 };
 struct CCompressedMatrix_45f { void CompressFromFullMatrix(const void* m); }; // 0x5b1d30
@@ -156,6 +170,13 @@ void CReplayRec_462::StoreVehicle(char* v, int index) {
     b[0x30] = v[0x594];
 }
 
+// 0x4605c0
+void CReplayRec_462::StoreAutomobile(char* v, int index) {
+    ((char*)this)[0] = 1;
+    StoreVehicle(v, index);
+}
+
+
 // 0x4605d0
 int CUnk_4437ab::Func_4605d0(int a0, float a1) { return Func_460120(a0, a1); }
 
@@ -175,6 +196,23 @@ extern CText_460 gText; // 0x949960
 // the blinking "REPLAY" text while a replay plays
 // 0x4607e0
 void CUnk_45f3e0::Func_4607e0(CUnk_45f3e0* p0, float a1) { Func_460120(p0, a1); p0->field_9c8 = field_38; p0->field_9c4 = field_34; }
+
+// 0x4607b0
+void CReplayRec_462::Func_4607b0(char* v, int index) {
+    ((char*)this)[0] = 0x11;
+    StoreVehicle(v, index);
+    *(float*)((char*)this + 0x38) = *(float*)(v + 0x9c8);
+    *(float*)((char*)this + 0x34) = *(float*)(v + 0x9c4);
+}
+
+
+// 0x460810
+void CReplayRec_462::Func_460810(char* v, int index) {
+    ((char*)this)[0] = 0x10;
+    StoreVehicle(v, index);
+    *(float*)((char*)this + 0x34) = *(float*)(v + 0x84c);
+}
+
 
 // 0x460840
 void CUnk_45f3e0::Func_460840(CUnk_45f3e0* p0, float a1) { Func_460120(p0, a1); p0->field_84c = field_34; }
@@ -249,6 +287,13 @@ char* FindPlayerPed(int player); // 0x560ee0
 void StorePedAnimation_45f6d0(char* ped, char* out); // 0x45f6d0
 // a ped record (4): index, heading, its vehicle's pool index + 1 (when in one), animation (0x45f6d0 at
 // +4), compressed matrix +0x18, two shorts, health and flags
+// 0x460f70
+int CVehPool::GetIndex(const char* vehicle) { return (vehicle - objects) / 0xa18; }
+
+// 0x460f90
+int CPedPool::GetIndex(const char* ped) { return (ped - objects) / 0x7c4; }
+
+
 // 0x460fb0
 void RecordPed_460fb0(char* p, int index) {
     char* b = g_9f7538_462 + g_9f7534_462;

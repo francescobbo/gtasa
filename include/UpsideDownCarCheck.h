@@ -4,4 +4,11 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CUpsideDownCarCheck {
 public:
+    bool IsCarUpsideDown(char* vehicle); // 0x468750
+    void Add(int handle); // 0x4687f0
+    void Remove(int handle); // 0x468830
+    char HasBeenUpsideDown(int handle); // 0x468860
+    void UpdateTimers(); // 0x46a690
+
+    char b[0x30]; // Six (handle, elapsed milliseconds) pairs.
 };

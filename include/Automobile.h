@@ -4,6 +4,11 @@
 
 class CAutomobile : public CVehicle { // vtable 0x8bc49c
 public:
+    void Func_6d12b0(int wheel); // 0x6d12b0
+    void Func_6d2210(); // 0x6d2210
+    float Func_6d3e80(); // 0x6d3e80
+    float Func_6d3ef0(); // 0x6d3ef0
+    void Func_6dc560(int node, int door, bool detach); // 0x6dc560
     virtual ~CAutomobile();
     virtual void SetModelIndex(int id); // 0x6d44b0
     virtual void ProcessControl(); // 0x6dfe40 (name from behaviour)

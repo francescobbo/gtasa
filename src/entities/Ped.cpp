@@ -1,3 +1,5 @@
+#include "BaseModelInfo.h"
+#include "Pool.h"
 #include <stdlib.h>
 #include "FxQuality.h"
 #include "ModelInfoRefs.h"
@@ -433,6 +435,36 @@ int  Func_777250_5ff(int type);  // 0x777250 the stat of the weapon type
 float GetStatValue(unsigned short stat); // 0x56f540 stat value
 // skill 0..2 from the player's stat against the weapon infos' thresholds (+0x34 of skills 2 and 1);
 // others: 3 for pistols of ped type 6, else +0x72c; 1 outside types 22..32
+// 0x5ff7b0
+void CPed::AttachHeadClump_5ff7b0(int model, char* visible) {
+    if (model != -1) {
+        CBaseModelInfo* info = (CBaseModelInfo*)gModelInfos_b12818_5ff[model];
+        if (field_4f4[2])
+            RemoveHeadClump();
+        field_4f4[2] = (int)info->Vfunc11();
+        ((CModelInfoRefs*)info)->AddRef();
+        field_4f4[3] = (int)visible;
+        *visible = 1;
+    }
+}
+
+extern char g_cdb1e6; // 0xcdb1e6
+extern char g_cdb1e7; // 0xcdb1e7
+// 0x5ff800
+void CPed::Func_5ff800() {
+    CWeapon* weapon = &m_weapons[GetWeaponInfo_7771e0(0x2d, 1)->slot];
+    if (weapon && (weapon->type == 0x2d || weapon->type == 0x2c)) {
+        int model = GetWeaponInfo_7771e0(weapon->type, 1)->model;
+        if (weapon->type == 0x2d)
+            AttachHeadClump_5ff7b0(model, &g_cdb1e7);
+        else
+            AttachHeadClump_5ff7b0(model, &g_cdb1e6);
+        weapon->field_15 = 1;
+        if (weapon == &m_weapons[m_currentWeaponSlot])
+            RemoveWeaponModel(model);
+    }
+}
+
 // 0x5ff890
 unsigned char CPed::GetWeaponSkill(int type) {
     if ((unsigned)(type - 0x16) > 10)
@@ -621,6 +653,9 @@ char* CPed::Func_600870() {
     return *objects + first * 0x7c4;
 }
 
+// 0x6008d0 target: ?Delete@?$ObjectPool@VCPed@@@@QAEXPAVCPed@@@Z
+template void ObjectPool<CPed>::Delete(CPed*);
+
 struct CLinkNode_6009 {
     CPed* data;
     CLinkNode_6009* prev;
@@ -656,6 +691,11 @@ void CPed::operator delete(void* p) {
     pool[1][i] |= 0x80;
     if (i < ((int*)pool)[3])
         ((int*)pool)[3] = i;
+}
+
+// 0x600a40
+void PedPoolDelete_600a40(CPed* ped) {
+    ((ObjectPool<CPed>*)g_c018a8)->Delete(ped);
 }
 
 // created by (1 random, 2 mission): the decision maker follows (mission peds -1, player types -2)
@@ -1227,6 +1267,14 @@ struct CFx_601 { void Func_4a79b0(CVector* pos); }; // 0x4a79b0
 extern CFx_601 gFx_601;                         // 0xb125e0
 // a footstep of foot (1 left, 0 right): footprint / blood / dust particles, 0x5ff2b0 / 0x5ff490 at the
 // foot, the step timers when moving, and a splash in water
+extern char g_abaa48_601650; // 0xabaa48
+// 0x601650
+void CPed::ApplyPedHeading_601650() {
+    if (g_abaa48_601650 != 1 && !(field_46c & 0x600) &&
+        m_pedState != 0x36 && m_pedState != 0x37 && m_pedState != 0x3f)
+        SetOrientation(0.0f, 0.0f, field_558);
+}
+
 // 0x601700
 void CPed::AddFootstepEffects(int foot, int moving) {
     if (!(field_474 & 0x400) || (m_flags & 0x800000))
@@ -1507,6 +1555,18 @@ int CPed::SetCurrentWeaponSlot(int slot) {
     return 0;
 }
 
+// 0x6023d0
+void CPed::Func_6023d0() {
+    CWeapon* weapon = &m_weapons[GetWeaponInfo_7771e0(0x2d, 1)->slot];
+    if (weapon && (weapon->type == 0x2d || weapon->type == 0x2c)) {
+        int model = GetWeaponInfo_7771e0(weapon->type, 1)->model;
+        RemoveHeadClump();
+        weapon->field_15 = 0;
+        if (weapon == &m_weapons[m_currentWeaponSlot])
+            AddWeaponModel(model);
+    }
+}
+
 // gives the ped a weapon: same type adds ammo (max 99999), else the slot's old weapon is replaced
 // (ammo kept for slots 3-5); returns the slot
 // 0x602450
@@ -1536,7 +1596,11 @@ int CPed::GiveWeapon(int type, int ammo, int unused) {
         }
         W[slot].Initialise(type, ammo, this);
         if (slot == m_currentWeaponSlot && !(field_46c & 0x100))
-            AddWeaponModel(GetWeaponInfo_7771e0(W[m_currentWeaponSlot].type, 1)->model);
+        {
+            int active = W[m_currentWeaponSlot].type;
+            CWeaponInfo* info = GetWeaponInfo_7771e0(active, 1);
+            AddWeaponModel(info->model);
+        }
     }
     if (W[slot].state != 3)
         W[slot].state = 0;
@@ -1545,7 +1609,24 @@ int CPed::GiveWeapon(int type, int ammo, int unused) {
 }
 
 // 0x602660
-void CPed::SetCurrentWeapon(int type) { SetCurrentWeaponSlot(GetWeaponInfo_7771e0(type, 1)->slot); }
+void CPed::SetCurrentWeapon(int type) { int slot = GetWeaponInfo_7771e0(type, 1)->slot; SetCurrentWeaponSlot(slot); }
+
+// 0x602690
+void CPed::RemoveWeapon(int type) {
+    int slot = GetWeaponInfo_7771e0(type, 1)->slot;
+    if (slot != -1) {
+        CWeapon* weapon = &m_weapons[slot];
+        if (weapon->type == type) {
+            if (m_currentWeaponSlot == slot) {
+                CWeaponInfo* info = GetWeaponInfo_7771e0(0, 1);
+                SetCurrentWeaponSlot(info->slot);
+            }
+            weapon->Shutdown();
+            if (type == 0x2c || type == 0x2d)
+                RemoveHeadClump();
+        }
+    }
+}
 
 // all weapons removed: held clump dropped, every slot shut down, the unarmed slot made current
 // 0x602710
@@ -1604,6 +1685,14 @@ void CPed::RestoreSavedWeapon() {
 
 // 0x602910
 int CPed::SaveWeaponAndSelectUnarmed() { field_70c = m_weapons[m_currentWeaponSlot].type; return SetCurrentWeaponSlot(0); }
+
+// 0x602940
+void CPed::RestoreSavedWeaponSlot_602940() {
+    if (field_70c != 0x37) {
+        SetCurrentWeaponSlot(GetWeaponInfo_7771e0(field_70c, 1)->slot);
+        field_70c = 0x37;
+    }
+}
 
 // 0x602970
 unsigned char CPed::GetCurrentWeaponSkill() { return GetWeaponSkill(m_weapons[m_currentWeaponSlot].type); }
@@ -2067,6 +2156,11 @@ struct CPedPool_604 { char* objects; unsigned char* flags; int size; int firstFr
 extern CPedPool_604* gPedPool_604;                   // 0xc018a8
 bool IsVehiclePointerValid(char* veh);                        // 0x71df70
 // leaves the vehicle the ped is in (driver or passenger); mission peds (created by 2) go to state 0x37
+// 0x603f80
+bool IsPedPoolPointerValid_603f80(CPed* ped) {
+    return ((ObjectPool<CPed>*)g_c018a8)->IsValidPointer(ped);
+}
+
 // 0x603fc0
 void CPed::MarkForRemoval() {
     m_flags |= 0x800;
@@ -2129,6 +2223,14 @@ struct CIntelCtor_604 {
 // CPed ctor: physical base, audio entities, weapons, flags, ped type's acquaintances, intelligence
 // and its default tasks (non-player peds hate the player when 0x9e0c67). The member objects
 // (audio entities, +0x50c, weapons) are constructed before the body, in offset order as in the original.
+// 0x6042b0
+CEntity* CPed::Func_6042b0(CEntity* entity, CVector offset, int heading, float angle, float extra, int weapon) {
+    if (!Func_6040f0(entity, offset, heading, angle, weapon))
+        return 0;
+    *(float*)((char*)this + 0x780) = extra;
+    return entity;
+}
+
 // 0x6044a0
 CPed::CPed(int pedType) : m_member50c(this) {
     field_4d8 = 0;
@@ -2547,8 +2649,8 @@ void CPed::SetPendingWeapon(int type, int ammo) {
             ReleaseHeldEntity(1);
     }
     if (field_710 == 0x37) {
-        *(int*)pad_714 = ammo;
         field_710 = type;
+        *(int*)pad_714 = ammo;
         GivePendingWeapon();
     }
 }

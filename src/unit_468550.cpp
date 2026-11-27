@@ -1,3 +1,5 @@
+#include "UpsideDownCarCheck.h"
+#include "StuckCarCheck.h"
 #include "StaticObjects.h"
 #include "PedGroupMembers.h"
 #include "PedGroup.h"
@@ -59,12 +61,9 @@ void CMissionEntities_4687::Add(int handle, char type) {
         }
 }
 
-struct CUpsideDownCarCheck_46a7 {
-    bool IsCarUpsideDown(char* v);
-};
 // Check the vehicle's up vector and number of wheels on the ground.
 // 0x468750
-bool CUpsideDownCarCheck_46a7::IsCarUpsideDown(char* v) {
+bool CUpsideDownCarCheck::IsCarUpsideDown(char* v) {
     unsigned char wheels = 0;
     if (*(int*)(v + 0x590) == 0)
         wheels = (unsigned char)v[0x960];
@@ -77,6 +76,69 @@ bool CUpsideDownCarCheck_46a7::IsCarUpsideDown(char* v) {
         return false;
     return true;
 }
+
+// 0x4687f0
+void CUpsideDownCarCheck::Add(int handle) {
+    unsigned short i;
+    for (i = 0; i < 6; ++i)
+        if (*(int*)(b + i * 8) < 0)
+            break;
+
+    if (i < 6) {
+        char* entry = b + i * 8;
+        *(int*)entry = handle;
+        *(int*)(entry + 4) = 0;
+    }
+}
+
+// 0x468830
+void CUpsideDownCarCheck::Remove(int handle) {
+    char* entry = b;
+    int i = 6;
+    do {
+        if (*(int*)entry == handle) {
+            *(int*)entry = -1;
+            *(int*)(entry + 4) = 0;
+        }
+        entry += 8;
+    } while (--i);
+}
+
+// 0x468860
+char CUpsideDownCarCheck::HasBeenUpsideDown(int handle) {
+    for (unsigned short i = 0; i < 6; ++i)
+        if (*(int*)(b + i * 8) == handle)
+            return *(unsigned*)(b + i * 8 + 4) > 2000;
+    return 0;
+}
+
+// 0x468af0
+char CStuckCarCheck_46a::IsStuck(int handle) {
+    for (unsigned short i = 0; i < 16; ++i)
+        if (*(int*)(b + i * 0x24) == handle)
+            return b[i * 0x24 + 0x1c] != 0;
+    return 0;
+}
+
+// 0x468b30
+void CStuckCarCheck_46a::ClearStuckFlag(int handle) {
+    char* entry = b;
+    int i = 16;
+    do {
+        if (*(int*)entry == handle)
+            entry[0x1c] = 0;
+        entry += 0x24;
+    } while (--i);
+}
+
+// 0x468b60
+char CStuckCarCheck_46a::HasCar(int handle) {
+    for (unsigned short i = 0; i < 16; ++i)
+        if (*(int*)(b + i * 0x24) == handle)
+            return 1;
+    return 0;
+}
+
 
 // 0x468b90
 int CUnk_468550::Func_468b90(int a0) {
@@ -720,10 +782,6 @@ void CMissionCleanup_46a::CheckCollisionLoaded() {
 
 extern float gTimeStep;          // 0xc0fd50: frame time step (50 = 1 s)
 typedef char(__thiscall* VehPred_46a)(void* self, int a);
-struct CUpsideDownCarCheck_46a {
-    void UpdateTimers();
-    char b[0x30];
-};
 
 struct CPool_46a5 { char* objects; signed char* flags; };
 extern CPool_46a5* gVehiclePool_46a5; // 0xc018ac
@@ -761,7 +819,7 @@ void CMissionEntities_4687::Remove(int handle, char type) {
 
 // upside-down car check (6 slots {vehicle handle, ms}): timer runs while the car is upside down
 // 0x46a690
-void CUpsideDownCarCheck_46a::UpdateTimers() {
+void CUpsideDownCarCheck::UpdateTimers() {
     int ms = (int)(gTimeStep / 50.0 * 1000.0);
     for (int k = 0; k < 6; k++) {
         int* e = (int*)(b + k * 8);
@@ -787,12 +845,7 @@ void CUpsideDownCarCheck_46a::UpdateTimers() {
 }
 
 
-extern CUpsideDownCarCheck_46a7 gScrB; // 0xac029c
-struct CStuckCarCheck_46a {
-    void Process();
-    bool WarpCar(char* v, CVec_46a* pos, float heading); // 0x468960
-    char b[0x10 * 0x24];
-};
+extern CUpsideDownCarCheck gScrB; // 0xac029c
 struct CEntity_46a7 {
     CVec_46a* GetBoundCentre(CVec_46a* out); // 0x543cd0
     CVec_46a* GetPosition();                 // 0x404b30

@@ -319,6 +319,17 @@ void  Func_40ff50_445(CVector* pos); // 0x40ff50
 void  LoadScene_40fd60(CVector* pos);  // 0x40fd60
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 void  SetHelpMessage_595090(const char* s); // 0x595090
+// 0x444dd0
+char IsOtherPlayerPed(const CPed* ped) {
+    if (gPlayers && g_c10260) {
+        if (g_9146a8 == 2)
+            return 1;
+        return ped != (const CPed*)*(int*)((char*)&gPlayers + g_9146a8 * 0x190);
+    }
+    return 0;
+}
+
+
 // 0x445230
 void UpdateSkip_445230() {
     int st = gGameLogicState;
@@ -699,9 +710,18 @@ void AddGangNearPosition(unsigned* mask) {
         *mask |= 1 << (g_9e2624_446 & 0x1f);
 }
 
+
 struct CPool_4489 { char* objects; signed char* flags; int size; };
 extern CPool_4489* gVehiclePool; // 0xc018ac (0xa18)
 extern char g_9e2631;          // 0x9e2631
+// 0x446970
+char Func_446970(const unsigned char* fields) {
+    int count = fields[1];
+    if (count && count >= fields[2] + fields[0])
+        return 1;
+    return 0;
+}
+
 extern int  g_9147a8_446;          // 0x9147a8
 extern char gZoneInfos[][0x11]; // 0xc2eff8
 extern int  g_9e2634;          // 0x9e2634: count
@@ -778,6 +798,12 @@ void Func_585ee0_446f(bool off); // 0x585ee0
 void Func_446f00() {
     g_9e2634 = 0;
     Func_585ee0_446f(0);
+}
+
+// 0x446f20
+void AddGangWarZone(int zone) {
+    g_9e2608_446[g_9e2634++] = zone;
+    Func_585ee0_446f(false);
 }
 
 struct CPool_448 { char* objects; unsigned char* flags; int size; };

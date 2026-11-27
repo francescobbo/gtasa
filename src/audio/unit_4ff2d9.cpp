@@ -144,6 +144,9 @@ bool  Func_4f2fb0();                                // 0x4f2fb0: QuickTime start
 extern int g_93beb4;                                // 0x93beb4
 
 
+// 0x4ff2e0
+const char* Func_4ff2e0(const char* text, int character) { return strrchr(text, character); }
+
 // 0x4ff350
 int Func_4ff350(int a0, int a1) { return a1; }
 
@@ -612,6 +615,26 @@ short CAEVehicleAudioEntity::RequestBankSlot(short bank) {
     return s + 7;
 }
 
+// 0x500700
+void ReleaseVehicleBankSlot(int slot) {
+    unsigned short index = (unsigned short)(slot - 7);
+    if (index > 9)
+        return;
+    short users = gVehBankSlots[(short)index].users;
+    if (users > 0)
+        gVehBankSlots[(short)index].users = users - 1;
+    else
+        gVehBankSlots[(short)index].users = 0;
+}
+
+// 0x500740
+bool VehicleBankSlotHasBank(int slot, short bank) {
+    unsigned short index = (unsigned short)(slot - 7);
+    if (index <= 9)
+        return gVehBankSlots[(short)index].bank == bank ? true : false;
+    return false;
+}
+
 // 0x5008c0
 int Func_5008c0() { return g_bfaf60; }
 
@@ -621,12 +644,34 @@ void Func_5008d0() { g_bfaf58 = 1; }
 // 0x5008e0
 void Func_5008e0() { g_bfaf58 = 0; }
 
+// 0x5008f0
+int CAEVehicleAudioEntity::GetVehicleSoundCategory() {
+    if (*((char*)this + 0xa4) && field_4) {
+        switch (*((signed char*)this + 0x9c)) {
+        case 0: case 1: case 2: case 4: case 5: case 9: case 10: case 14:
+        case 22: case 23: case 31: case 38:
+            return 0;
+        case 25: case 29: case 30:
+            return 1;
+        }
+    }
+    return 2;
+}
+
 // 0x5009b0
 bool CUnk_4ff2d9::Func_5009b0(CUnk_4ff2d9* p0) {
     if (!(p0->field_40 > 5.0f) && p0->field_46) {
         return false;
     }
     return true;
+}
+
+extern float g_93c03c; // 0x93c03c (0.1f)
+// 0x5009e0
+bool CAEVehicleAudioEntity::Func_5009e0(const char* params) {
+    if (!*((char*)this + 0xb0) && *(const float*)(params + 0x1c) < g_93c03c)
+        return true;
+    return false;
 }
 
 // 0x500a20
@@ -640,6 +685,12 @@ void CUnk_4ff2d9::Func_5015c0() { field_bd = 1; }
 
 // 0x5015d0
 void CUnk_4ff2d9::Func_5015d0() { field_bd = 0; }
+
+extern char gVehAudioSettings_8ab410[]; // 0x8ab410 (0x24 bytes per vehicle model, from model 400)
+// 0x5015e0
+void* CAEVehicleAudioEntity::CopyModelAudioSettings(void* out, short model) {
+    return memcpy(out, gVehAudioSettings_8ab410 + (model - 400) * 0x24, 0x24);
+}
 
 extern float gVehSpeedUp_93bf84, gVehSpeedDown_93bf88; // 0x93bf84 0x93bf88
 // the vehicle's (+0x49c) absolute speed into its smoothed copy (+0x964 for type 0, +0x808 for type 9),
@@ -697,6 +748,19 @@ void CUnk_4ff2d9_2::Func_501d40(CUnk_4ff2d9_2* p0, CUnk_4ff2d9_2* p1, CUnk_4ff2d
     p0->field_0 = 0;
 }
 
+
+// 0x501dc0
+void CAEVehicleAudioEntity::StopVehicleSoundSlot(short slot) {
+    CAESound_4fb*& sound = *(CAESound_4fb**)((char*)this + 0xe8 + slot * 8);
+    if (sound) {
+        sound->Func_4fb0f0(4, 0);
+        sound->Func_4fafa0();
+        sound = 0;
+    }
+}
+
+// 0x501df0
+void __stdcall Func_501df0(int) {}
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // 0x501e80
@@ -900,7 +964,6 @@ void CAEVehicleAudioEntity::Func_501ec0(int ev, float a) {
 #undef POS_
 #undef INIT_
 
-extern char gVehAudioSettings_8ab410[]; // 0x8ab410 (0x24 bytes per vehicle model, from model 400)
 extern char* g_c5d0fc_503;              // 0xc5d0fc (+0x4d: the engine volume offset byte)
 extern float gVehVolDrop;        // 0x93c0bc
 #define VA(t, o) (*(t*)((char*)this + (o)))

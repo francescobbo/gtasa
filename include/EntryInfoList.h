@@ -19,4 +19,5 @@ public:
         return e;
     }
     CEntryInfoNode* first;          // +0x0
+    void FlushDetached_553000(); // 0x553000
 };

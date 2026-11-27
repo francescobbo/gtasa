@@ -5,6 +5,7 @@
 #include "PathNode.h"
 #include <string.h>
 #include <stdlib.h>
+#include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Pool.h"
 class CUnk_466292_4_e4;
@@ -330,6 +331,9 @@ void Func_468190(int route) { ((ObjectPool<CRoute24_468>*)g_c018d0)->Delete((CRo
 // 0x4681d0
 void CUnk_466292_3::Func_4681d0(float a0, float a1, float a2) { field_0 = a0; field_4 = a1; field_8 = a2; }
 
+extern float gTimeStep_c0fd4c; // 0xc0fd4c
+
+
 // 0x468240
 int CUnk_466292::IsStaticOrWaitingForCollision() {
     if (!(field_1c & 4) && !(field_1c & 0x40000)) {
@@ -337,6 +341,12 @@ int CUnk_466292::IsStaticOrWaitingForCollision() {
     }
     return 1;
 }
+
+// 0x468270
+unsigned GetRealFrameMilliseconds() {
+    return (unsigned)(gTimeStep_c0fd4c / 50.0 * 1000.0);
+}
+
 
 // 0x4682d0
 void CUnk_466292_4::Func_4682d0(int a0, char a1) { field_4[a0].field_0 = a1; }
@@ -440,6 +450,17 @@ bool CTaskSimpleNone::Vfunc6(void* a, int b, void* c) { return true; }
 bool CTaskSimpleNone::Vfunc7(void* p) { return true; }
 
 // 0x4684f0 target: ??_GCTaskSimpleNone@@UAEPAXI@Z
+
+// 0x468520
+void CTaskComplexSequence::SetClosed(char closed) {
+    if (!field_3c && closed == 1) {
+        field_38 = 0;
+        Func_654f90();
+        return;
+    }
+    field_38 = closed;
+}
+
 
 // 0x468550
 CTaskSimpleFinishBrain::CTaskSimpleFinishBrain() {}

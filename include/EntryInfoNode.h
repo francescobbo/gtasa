@@ -12,6 +12,10 @@ public:
         this->sector = sector;
         this->list = list;
     }
+    CEntryInfoNode(void* sector, CPtrListDouble* list, CPtrNodeDouble* node); // 0x5530c0
+    void SetSector(void* sector); // 0x553110
+    void SetList(CPtrListDouble* list); // 0x553120
+    void InsertAtHead(CEntryInfoNode** head); // 0x553130
     static void* operator new(unsigned size) { return EntryInfoNodeNew(size); }
     static void operator delete(void* p) { EntryInfoNodeDelete(p); }
     CPtrListDouble* list;  // +0x0 the sector list the entity is on  (from Physical.cpp)

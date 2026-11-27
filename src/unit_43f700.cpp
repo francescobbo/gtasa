@@ -129,6 +129,10 @@ draw:
     PrintString((float)((float)gScreenW - (float)gScreenW / 640.0 * 32.0), y2, gGxtBuf);
 }
 
+// 0x43fa50
+short GetRampageState() { return g_9e21f4; }
+
+
 // 0x43fa60
 int Func_43fa60() {
     if (g_9e21f4 != 1 && g_9e21f4 != 4) {
