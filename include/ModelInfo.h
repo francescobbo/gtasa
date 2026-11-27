@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CModelInfo {
 public:
+    void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int a); // 0x4d2800  (from unit_44a000.cpp)
 };

@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "ModelInfo.h"
 #include "Text.h"
 #include "Camera.h"
 #include "Ped.h"
@@ -1546,7 +1547,6 @@ struct CAudioFront_44d { void ReportFrontendAudioEvent(int ev, float a, float b)
 extern CAudioFront_44d gAudioFront_93c998; // 0x93c998
 extern CText gText_949960;         // 0x949960
 struct CWanted_44d { void Func_57b6c0(); }; // 0x57b6c0
-struct CModelInfo_44d { void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int a); }; // 0x4d2800
 CVector* FindPlayerCoors_44d(CVector* out, int player); // 0x560ce0
 char* FindPlayerWanted(int player);                 // 0x560f00 (+0x1e flags, +0x2c level)
 char* GetPad(int i);                                // 0x550530
@@ -1852,7 +1852,7 @@ void CGarage_44b::Update(int index) {
                 char* v = FindPlayerVehicle_560da0(-1, false);
                 if (!(v[0x868] & 2) && ((CVehicle*)v)->Func_70a9c0() < 0) {
                     char c1, c2, c3, c4;
-                    ((CModelInfo_44d*)gModelInfos_44d[*(short*)(v + 0x22)])->ChooseVehicleColour(&c1, &c2, &c3, &c4, 1);
+                    ((CModelInfo*)gModelInfos_44d[*(short*)(v + 0x22)])->ChooseVehicleColour(&c1, &c2, &c3, &c4, 1);
                     if (v[0x434] != c1 || v[0x435] != c2 || v[0x436] != c3 || v[0x437] != c4)
                         changed = 1;
                     v[0x434] = c1;
