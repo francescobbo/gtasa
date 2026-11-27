@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "FrontEndAudio.h"
 #include "Fx.h"
 #include "HudColours.h"
 #include "TaskManager.h"
@@ -2380,8 +2381,7 @@ extern char  g_abaa48;      // 0xabaa48
 extern float gTimeStep;     // 0xc0fd50
 extern char  g_bfc485;      // 0xbfc485
 extern char  gScriptSpace_ac12d0[]; // 0xac12d0: script globals (the timer's variable at offset +0)
-struct CFrontEndAudio_4504 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
-extern CFrontEndAudio_4504 gAudio_4504; // 0x93c998
+extern CFrontEndAudio gAudio_4504; // 0x93c998
 // an on-screen script timer (+0 variable offset, +0x39 counts down, +0x3c beep below n seconds, +0x151
 // paused): the variable moves by the frame time in ms; a countdown stops at 0 and beeps near its end
 struct COnscreenTimer_450 { void Process(); };
