@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "ColData.h"
 #include "Vector.h"
 #include <math.h>
 #include <windows.h>
@@ -425,9 +426,6 @@ struct CColSphere_41aa60 {
     unsigned char light;     // +0x12
 };
 void ColDataFreePlanes_41a(void* d); // 0x414ab0
-struct CColData2_41a {
-    void RemoveVolumes(); // 0x419dc0
-};
 // frees the collision data (+0x2c): one block, or the separate arrays
 // 0x41a750
 void CColModel_41a::RemoveCollisionVolumes() {
@@ -439,7 +437,7 @@ void CColModel_41a::RemoveCollisionVolumes() {
         data = 0;
         return;
     }
-    ((CColData2_41a*)data)->RemoveVolumes();
+    ((CColData*)data)->RemoveVolumes();
     operator delete(data);
     data = 0;
 }

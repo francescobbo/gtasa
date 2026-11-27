@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CColData {
 public:
+    void RemoveVolumes(); // 0x419dc0  (from unit_419b40.cpp)
 };
