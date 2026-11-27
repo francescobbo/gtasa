@@ -1805,105 +1805,94 @@ void* CTaskComplexHitPedWithCar::Vfunc8(void* p) {
 
 // 0x67ecb0 target: ??_GCTaskComplexWalkRoundCar@@UAEPAXI@Z
 
-extern double g_8a1f70_67e; // 0x8a1f70
-extern double g_8a2238_67e; // 0x8a2238
-extern double g_8a1fc0_67e; // 0x8a1fc0
-extern double g_8a2270_67e; // 0x8a2270
 struct CPlaceableDetourPosition_67e {
     CVector* GetPosition(); // 0x4701d0
 };
+static inline void AddPoint_67e(CPointRoute* route, const CVector& point) {
+    if (route->count < 8)
+        route->points[route->count++] = point;
+}
 
 // Try one or both sides of the obstacle. Keep the first usable partial
 // route as a fallback if the direct search runs out of attempts.
 // 0x67ed50
 void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(void* p) {
-    CPed* ped = (CPed*)p;
+    int blocked = 0;
+    int sides = field_49_0 ? 2 : 1;
     ((CPointRoute*)field_c)->count = 0;
-    int sides = field_49_0 + 1;
     if (++field_4a < 20) {
-        int blocked = 0;
         int side = 1;
-        const CVector forwardOffset = {
-            (float)(field_2c.x * g_8a1f70_67e), (float)(field_2c.y * g_8a1f70_67e),
-            (float)(g_8a1f70_67e * field_2c.z)
-        };
+        CVector forwardOffset = {field_2c.x * 2.0f, field_2c.y * 2.0f, field_2c.z * 2.0f};
         do {
-            CVector lateral;
-            Func_67b1c0(ped, &lateral);
-            float random = (float)(rand() / g_8a1f20);
-            float jitter = (float)(random * g_8a2238_67e - g_8a1fc0_67e);
-            float offset = field_4a + jitter;
+            CPed* ped = (CPed*)p;
+            CVector out;
+            Func_67b1c0(ped, &out);
+            CVector lateral = out;
+            float r = (float)(rand() / 32767.0);
+            float offset = (float)(r * 0.4f - 0.2f) + field_4a;
+            lateral.x *= offset;
+            lateral.y *= offset;
+            lateral.z *= offset;
             float sign = (float)side;
-            const CVector displacement = {
-                (float)(field_2c.x * g_8a1e18) + sign * (float)(offset * lateral.x),
-                (float)(field_2c.y * g_8a1e18) + (float)(lateral.y * offset) * sign,
-                (float)(g_8a1e18 * field_2c.z) + sign * (float)(offset * lateral.z)
-            };
-            CVector direction = displacement;
-            direction.Normalise();
-            const CVector setback = {
-                (float)(direction.x * g_8a2270_67e), (float)(direction.y * g_8a2270_67e),
-                (float)(g_8a2270_67e * direction.z)
-            };
+            lateral.x *= sign;
+            lateral.y *= sign;
+            lateral.z *= sign;
+            CVector ahead = {field_2c.x * 0.35f, field_2c.y * 0.35f, field_2c.z * 0.35f};
+            lateral.x = ahead.x + lateral.x;
+            lateral.y = ahead.y + lateral.y;
+            lateral.z = ahead.z + lateral.z;
+            CVector setback = lateral;
+            setback.Normalise();
+            setback.x *= 0.7f;
+            setback.y *= 0.7f;
+            setback.z *= 0.7f;
             if (field_49_0)
                 side -= 2;
             else
                 side -= 3;
-            CVector candidate = {
-                field_20.x + displacement.x, field_20.y + displacement.y,
-                (float)((float)(field_20.z + displacement.z) - g_8a1dd0)
-            };
-            CVector rear = {
-                candidate.x - setback.x, candidate.y - setback.y, candidate.z - setback.z
-            };
+            CVector candidate = {field_20.x + lateral.x, field_20.y + lateral.y,
+                                 (float)((float)(field_20.z + lateral.z) - 0.5)};
+            CVector rear = {candidate.x - setback.x, candidate.y - setback.y, candidate.z - setback.z};
             const CVector& pos = *((CPlaceableDetourPosition_67e*)ped)->GetPosition();
-            CVector start = pos;
-            start.z -= (float)g_8a1dd0;
-            if (!IsLineOfSightClear(&start, &candidate, true, false, false, false, false, false, false)) {
+            float startY = pos.y - 0.0f;
+            float startZ = (float)(pos.z - 0.5);
+            CVector start = {pos.x - 0.0f, startY, startZ};
+            if (IsLineOfSightClear(&start, &candidate, true, false, false, false, false, false, false)) {
+                if (IsLineOfSightClear(&candidate, &field_14, true, false, false, false, false, false, false)) {
+                    AddPoint_67e((CPointRoute*)field_c, candidate);
+                    field_49_1 = 1;
+                    return;
+                }
+                CVector forward = {candidate.x - forwardOffset.x, candidate.y - forwardOffset.y,
+                                   candidate.z - forwardOffset.z};
+                CVector rearForward = {rear.x - forwardOffset.x, rear.y - forwardOffset.y, rear.z - forwardOffset.z};
+                if (IsLineOfSightClear(&candidate, &forward, true, false, false, false, false, false, false)
+                    && IsLineOfSightClear(&rear, &rearForward, true, false, false, false, false, false, false)) {
+                    if (!field_49_3) {
+                        ((CPointRoute*)field_10)->count = 0;
+                        AddPoint_67e((CPointRoute*)field_10, candidate);
+                        AddPoint_67e((CPointRoute*)field_10, forward);
+                        field_49_3 = 1;
+                    }
+                    if (IsLineOfSightClear(&forward, &field_14, true, false, false, false, false, false, false)) {
+                        AddPoint_67e((CPointRoute*)field_c, candidate);
+                        AddPoint_67e((CPointRoute*)field_c, forward);
+                        field_49_1 = 1;
+                    }
+                }
+            } else {
                 ++blocked;
-                continue;
             }
-            if (IsLineOfSightClear(&candidate, &field_14, true, false, false, false, false, false, false)) {
-                if (((CPointRoute*)field_c)->count < 8)
-                    ((CPointRoute*)field_c)->points[((CPointRoute*)field_c)->count++] = candidate;
-                field_49_1 = 1;
-                return;
-            }
-            CVector forward = {
-                candidate.x - forwardOffset.x, candidate.y - forwardOffset.y,
-                candidate.z - forwardOffset.z
-            };
-            CVector rearForward = {
-                rear.x - forwardOffset.x, rear.y - forwardOffset.y, rear.z - forwardOffset.z
-            };
-            if (!IsLineOfSightClear(&candidate, &forward, true, false, false, false, false, false, false)
-                || !IsLineOfSightClear(&rear, &rearForward, true, false, false, false, false, false, false))
-                continue;
-            if (!field_49_3) {
-                CPointRoute* fallback = (CPointRoute*)field_10;
-                fallback->count = 0;
-                fallback->points[fallback->count++] = candidate;
-                fallback->points[fallback->count++] = forward;
-                field_49_3 = 1;
-            }
-            if (IsLineOfSightClear(&forward, &field_14, true, false, false, false, false, false, false)) {
-                if (((CPointRoute*)field_c)->count < 8)
-                    ((CPointRoute*)field_c)->points[((CPointRoute*)field_c)->count++] = candidate;
-                if (((CPointRoute*)field_c)->count < 8)
-                    ((CPointRoute*)field_c)->points[((CPointRoute*)field_c)->count++] = forward;
-                field_49_1 = 1;
-            }
-        } while (side > -2);
-        if (field_4a == 1 && blocked == sides)
+        } while (side >= -1);
+        if (field_4a == 1 && sides == blocked)
             field_4a = 20;
     } else {
         if (!field_49_3)
-            Func_67de80(ped);
+            Func_67de80((CPed*)p);
         CPointRoute* route = (CPointRoute*)field_c;
         CPointRoute* fallback = (CPointRoute*)field_10;
-        int count = fallback->count;
-        route->count = count;
-        for (int i = 0; i < count; ++i)
+        route->count = fallback->count;
+        for (int i = 0; i < route->count; ++i)
             route->points[i] = fallback->points[i];
         field_49_1 = 1;
     }
