@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "PedGroup.h"
 #include "ObjectPool.h"
 #include "MissionEntities.h"
 #include "VehPool.h"
@@ -411,7 +412,6 @@ void IncrementStat_497(unsigned short stat, float v); // 0x572cd0
 void DecrementStat(int stat, float v);              // 0x570810
 void Func_572f40(unsigned short stat, float v);   // 0x572f40
 extern char gPedGroupActive[];                        // 0xc96768: in use, per group
-struct CPedGroup_497 { char* GetLeader(); };          // 0x6120b0
 extern char gPedGroups_c96788[][0x2d4];                  // 0xc96788
 void RemoveAllFollowers(int group);                      // 0x617470
 void RemoveGroup(int group);                      // 0x617430
@@ -740,7 +740,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         int g = GetScriptThingIndex(h, 8);
         if ((unsigned)g <= 7) {
             if (gPedGroupActive[g]) {
-                CPedGroup_497* grp = (CPedGroup_497*)gPedGroups_c96788[g];
+                CPedGroup* grp = (CPedGroup*)gPedGroups_c96788[g];
                 if (grp->GetLeader() && ((CPed*)grp->GetLeader())->IsPlayer()) {
                     RemoveAllFollowers(g);
                     return 0;
