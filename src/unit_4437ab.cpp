@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "EntryExit.h"
 #include "Camera.h"
 #include "Physical.h"
 #include <math.h>
@@ -38,11 +39,6 @@ bool  GetIsTimeInRange(unsigned char from, unsigned char to); // 0x53aff0
 void  PlaceMarkerCone(char* id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
                           unsigned char a, unsigned short pulse, float pulseFrac, short rot, char e); // 0x753480
 char* FindPlayerPed(int player); // 0x560ee0
-struct CEntryExit_443 {
-    bool IsInArea(CVector* p);          // 0x440e50
-    bool TransitionStarted(char* ped);  // 0x442b40
-    bool TransitionFinished(char* ped); // 0x443080
-};
 // entry exits: markers for the enabled ones (flag 0x4000) within 40 m in view ahead of the camera (time
 // window, area), then the one the player stands in starts its transition; state 3 -> 4 when none
 // 0x443960
@@ -88,7 +84,7 @@ void UpdateEntryExits_443960() {
     }
     char* player = FindPlayerPed(-1);
     if (gEntryExitActive_9e22ac) {
-        if (((CEntryExit_443*)gEntryExitActive_9e22ac)->TransitionFinished(player))
+        if (((CEntryExit*)gEntryExitActive_9e22ac)->TransitionFinished(player))
             gEntryExitActive_9e22ac = 0;
         return;
     }
@@ -103,7 +99,7 @@ void UpdateEntryExits_443960() {
     gEntryExitTree->GetAllMatchingPoint(&p2, &list);
     bool inside = false;
     for (CPtrList_443::Node* n = list.head; n; n = n->next) {
-        CEntryExit_443* e = (CEntryExit_443*)n->item;
+        CEntryExit* e = (CEntryExit*)n->item;
         if (!e->IsInArea(&pos) || !(*(unsigned short*)((char*)e + 0x30) & 0x4000))
             continue;
         inside = true;

@@ -7,4 +7,6 @@ class CEntryExit {
 public:
     bool IsInArea(const CVector* p);   // 0x440e50  (from unit_440b90.cpp)
     void Func_441440(CVector* pos);    // 0x441440  (from unit_440b90.cpp)
+    bool TransitionStarted(char* ped);  // 0x442b40  (from unit_4437ab.cpp)
+    bool TransitionFinished(char* ped); // 0x443080  (from unit_4437ab.cpp)
 };
