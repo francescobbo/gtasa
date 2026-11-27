@@ -178,7 +178,6 @@ struct CIntelView_6b26 {
     bool Func_61cfb0(CVector* p);    // 0x61cfb0
     CTask* Func_4c1580();            // 0x4c1580
 };
-struct CWeaponView_6b26 { void Func_775590(CPed* ped, CVector* a, CVector* b, CEntity* c, CVector* d, CVector* e); }; // 0x775590 fire
 struct CDamageCalc_6b26 {
     void* Func_4b4bf0(CPed* ped, float dmg, int weapon, int piece, char b); // 0x4b4bf0 ctor
     void Func_4bdb30(CEntity* target, void* resp, bool b);                  // 0x4bdb30
@@ -388,7 +387,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
             CWeapon* cw = &ped->m_weapons[ped->m_currentWeaponSlot];
             if (cw->type == 0x28) {
                 CVector* pos = PosOf_6b26(ped);
-                ((CWeaponView_6b26*)cw)->Func_775590(ped, pos, pos, 0, 0, 0);
+                ((CWeapon*)cw)->Func_775590(ped, pos, pos, 0, 0, 0);
             } else if ((unsigned)(cw->type - 0x2c) <= 1 && !*(int*)((char*)ped->m_intelligence + 0x10)) {
                 void* m = CTask::operator new(0xc);
                 CTask* task = m ? (CTask*)((CTaskInit_6b26*)m)->Func_6573f0() : 0;
@@ -480,7 +479,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
             v.z = 0.6f;
             CVector out;
             v = *Func_5b3320_6b26(&out, ped->m_matrix, &v);
-            ((CWeaponView_6b26*)&ped->m_weapons[ped->m_currentWeaponSlot])->Func_775590(ped, &v, 0, 0, 0, 0);
+            ((CWeapon*)&ped->m_weapons[ped->m_currentWeaponSlot])->Func_775590(ped, &v, 0, 0, 0, 0);
         }
         break;
     }

@@ -178,7 +178,6 @@ void CPlayerPed::Func_627780() {
 
 struct CWeaponInfoView_62a5;
 CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
-struct CWeaponView_6282 { void Func_76de50(); }; // 0x76de50
 extern CCamera gCamera_6282;                 // 0xbfc448
 void Func_775fa0(int pedType);                   // 0x775fa0
 // the change to a new weapon type: the old one put away, the clip refilled up to its size, aiming
@@ -187,7 +186,7 @@ void Func_775fa0(int pedType);                   // 0x775fa0
 void CPlayerPed::Func_628270(int type) {
     CWeapon* w = &m_weapons[m_currentWeaponSlot];
     if (w)
-        ((CWeaponView_6282*)w)->Func_76de50();
+        ((CWeapon*)w)->Func_76de50();
     if (m_pedState == 0xc)
         gCamera_6282.Func_5171e0();
     ((CPed*)this)->Func_602660(type);
@@ -408,7 +407,6 @@ void CPlayerPed::SetInitialState(bool groupMember) {
 class CTask;
 struct CGroupView_62a5 { float Func_616a20(); }; // 0x616a20
 struct CMembers_62a5 { int Func_6121a0(); };     // 0x6121a0 the follower count
-struct CWeaponView_62a5 { bool Func_76dda0(); bool Func_771290(); }; // 0x76dda0, 0x771290
 struct CIntelView_62a5 { CTask* Func_61d4b0(); char* Func_61d310(); }; // 0x61d4b0, 0x61d310
 struct CWeaponInfoView_62a5 { int fireType; };
 CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
@@ -609,7 +607,7 @@ void SetupPlayerPed(int idx) {
 }
 
 static inline bool Usable_62a(CPed* ped, int i) {
-    return ped->m_weapons[i].type && ((CWeaponView_62a5*)&ped->m_weapons[i])->Func_76dda0();
+    return ped->m_weapons[i].type && ((CWeapon*)&ped->m_weapons[i])->Func_76dda0();
 }
 // the weapon switch buttons: the next / previous usable weapon slot (+0x20 of the player data); an
 // empty gun falls back to a lower slot; the change is made unless an aim task blocks it
@@ -632,7 +630,7 @@ void CPlayerPed::Func_62adb0(void* p) {
                     if (Usable_62a(this, m_playerData[0x20])) {
                         if (!(Func_444000() & 0xff))
                             goto picked;
-                        if (((CWeaponView_62a5*)&m_weapons[m_playerData[0x20]])->Func_771290())
+                        if (((CWeapon*)&m_weapons[m_playerData[0x20]])->Func_771290())
                             goto picked;
                     }
                 }
@@ -650,7 +648,7 @@ void CPlayerPed::Func_62adb0(void* p) {
                     if (Usable_62a(this, m_playerData[0x20])) {
                         if (!(Func_444000() & 0xff))
                             break;
-                        if (((CWeaponView_62a5*)&m_weapons[m_playerData[0x20]])->Func_771290())
+                        if (((CWeapon*)&m_weapons[m_playerData[0x20]])->Func_771290())
                             break;
                     }
                     m_playerData[0x20]--;

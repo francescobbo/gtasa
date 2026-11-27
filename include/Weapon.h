@@ -1,4 +1,5 @@
 #pragma once
+class CVehicle;
 // Weapons (names ours unless noted). Fields only as far as matched code proves them.
 class CPed;
 class CEntity;
@@ -35,6 +36,11 @@ public:
     bool Func_76dcb0(); // 0x76dcb0 the weapon info (skill 1) +0 is 0
     void Initialise(int type, int ammo, CPed* ped); // 0x76df90
     void Update(CPed* owner); // 0x770c00 fire / reload state, reload sounds, the effect
+    void Func_772d40(CVehicle* vehicle, bool left, bool right); // 0x772d40  (from unit_768cb0.cpp)
+    void Func_76de50(); // 0x76de50  (from unit_627771.cpp)
+    bool Func_76dda0(); // 0x76dda0  (from unit_627771.cpp)
+    bool Func_771290(); // 0x771290  (from unit_627771.cpp)
+    void Func_775590(CPed* ped, CVector* a, CVector* b, CEntity* c, CVector* d, CVector* e); // 0x775590  (from TaskSimplePlayerOnFoot.cpp)
     int type;      // +0x0
     int state;     // +0x4 (3: out of ammo, see CPed::GiveWeapon)
     int inClip;    // +0x8

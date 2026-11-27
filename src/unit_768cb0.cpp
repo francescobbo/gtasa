@@ -1106,7 +1106,6 @@ struct CPlayerPed_775 : public CPed {
     CPad* GetPad();  // 0x6260e0
     void Func_5fb420(int a0, int a1); // 0x5fb420
 };
-struct CWeaponDriveBy_775 { void Func_772d40(CVehicle* vehicle, bool left, bool right); }; // 0x772d40
 struct CVehicleDriveBy_775 { void Func_775260(); }; // this: the vehicle
 struct CUnk_4d8050_775 { // an anim association (as CUnk_4d8050, tasks/TaskPlaceholders.h)
     char pad_0[0x18];
@@ -1199,7 +1198,7 @@ void CVehicleDriveBy_775::Func_775260() {
         }
         if (!fire || gTimeMs_770 <= (unsigned)weapon->field_10)
             return;
-        ((CWeaponDriveBy_775*)weapon)->Func_772d40(vehicle, left, right);
+        ((CWeapon*)weapon)->Func_772d40(vehicle, left, right);
         weapon->field_10 = gTimeMs_770 + 70;
         ped->Func_5fb420(0xfa, 0);
         return;
