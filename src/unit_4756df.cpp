@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "VehPool.h"
 #include "Clothes.h"
 #include "DecisionMakers.h"
 #include "ObjectPool.h"
@@ -856,8 +857,7 @@ struct CBlock18_477 { int v[6]; };
 struct CBlockC_477 { int v[3]; };
 int  Func_4a2f50(CBlock18_477* a, CBlock18_477* b, CBlockC_477* c, int d); // 0x4a2f50
 struct CPoolL_478 { char* objects; signed char* flags; int size; };
-struct CVehPoolL_478 { char* AtHandle(int h); }; // 0x4049b0
-extern CVehPoolL_478* gVehPoolL_478;            // 0xc018ac
+extern CVehPool* gVehPoolL_478;            // 0xc018ac
 extern CPoolL_478* gVehPoolRaw_478;             // 0xc018ac
 extern CPedPool* gPedPoolL_478;            // 0xc018a8
 struct CObjectL_478 {
