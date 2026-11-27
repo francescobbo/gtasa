@@ -28,7 +28,6 @@ extern CVehPool_494* gVehiclePool;                    // 0xc018ac
 void* TaskNew(unsigned size);                     // 0x639c00
 float FindGroundZFor2DCoord(float x, float y);              // 0x5829f0
 float Func_56f8c0();                              // 0x56f8c0
-struct CTaskStandStill_494 { void* Func_651550(int time, bool a, bool b, float r); }; // 0x651550
 extern int gStandStillTime_8b89c4;                    // 0x8b89c4
 struct CTaskDriveTo_494 { void* Func_6606b0(char* veh, float* pos, float speed, int a, int model, float b, int c); }; // 0x6606b0
 struct CTaskGoToStand_494 { void* Func_691820(int moveState, float* p, float r, float r2, unsigned char a, unsigned char b); }; // 0x691820
@@ -343,11 +342,11 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         void* t = TaskNew(0x20);
         if (t) {
             if (time == -1)
-                t = ((CTaskStandStill_494*)t)->Func_651550(gStandStillTime_8b89c4, false, false, 8.0f);
+                t = ((CTask*)t)->Func_651550(gStandStillTime_8b89c4, false, false, 8.0f);
             else if (time == -2)
-                t = ((CTaskStandStill_494*)t)->Func_651550(999999, true, false, 8.0f);
+                t = ((CTask*)t)->Func_651550(999999, true, false, 8.0f);
             else
-                t = ((CTaskStandStill_494*)t)->Func_651550(time, false, false, 8.0f);
+                t = ((CTask*)t)->Func_651550(time, false, false, 8.0f);
         }
         Func_46ad60(ped, t, command);
         return 0;
