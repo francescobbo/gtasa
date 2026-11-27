@@ -268,6 +268,7 @@ void CObject::Init() {
     m_typeStatus = (m_typeStatus & 0xfc) | 4;
     m_objectData = gObjectData;
     m_damageEffect = 0;
+    field_145 = 0;
     m_objectType = 1;
     SetIsStatic(1);
     m_objectFlags = (m_objectFlags & 0xfc040000) | 0x40000;

@@ -66,7 +66,8 @@ public:
         unsigned m_objectFlags;        // +0x140 flags (name from behaviour)
         CObjectFlags m_objectFlagBits; // +0x140 (single-bit accessors compile to bitfield code)
     };
-    unsigned short m_damageEffect;  // +0x144 (name from behaviour)
+    unsigned char m_damageEffect;  // +0x144 (name from behaviour)
+    unsigned char field_145;       // +0x145 (cleared with +0x144 as one word in Init)
     char pad_146;
     unsigned char m_garageIndex;   // +0x147 (0xff, set with +0x148 as one word) (name from behaviour)
     unsigned char m_lastDamageType;   // +0x148 (name from behaviour)
