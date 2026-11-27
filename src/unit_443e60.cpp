@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "Intel.h"
 #include "Vehicle.h"
 #include "TaskMgr.h"
 #include "Text.h"
@@ -74,7 +75,6 @@ extern char g_bfc499_4442;           // 0xbfc499
 extern char* gSkipVehicle_9e2350_4442; // 0x9e2350 (0: any)
 char* FindPlayerVehicle_4442(int player, bool remote); // 0x560da0
 char* FindPlayerPed_4442(int player);  // 0x560ee0
-struct CIntel_4442 { void* Func_61d410(); }; // 0x61d410
 // the "skip" prompt may show: outside, in game-logic state 1 or 4, in a car / bike / boat-like vehicle
 // (kinds 9, 0, 1, 2, 10; the given one if set), or in state 4 with the player's intelligence 0x61d410 task
 // 0x444250
@@ -92,7 +92,7 @@ bool Func_444250() {
         }
     }
     if (gGameLogicState == 4
-        && ((CIntel_4442*)*(char**)(FindPlayerPed_4442(-1) + 0x47c))->Func_61d410())
+        && ((CIntel*)*(char**)(FindPlayerPed_4442(-1) + 0x47c))->Func_61d410())
         return true;
     return false;
 }
