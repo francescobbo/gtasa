@@ -404,7 +404,6 @@ struct CTaskMgr_6c2 { CTask* Func_6ad9d0(int slot); }; // 0x6ad9d0 a secondary t
 struct CPutDownInit_6c2 { void* Func_6bfb90(); };    // 0x6bfb90 CTaskSimplePutDownEntity (0x40)
 CVector* MulMatVec_6c2(CVector* out, void* m, CVector* v); // 0x5b3320
 extern float gTimeStep;                          // 0xc0fd50 the time step
-struct CEventGroup_6c2 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
 // ---- 0x6c15d0
 extern char* gAnimAssocGroups;                         // 0xbc612c anim groups (0x14, +0 the block)
 char* GetAnimBlockName(int group);                  // 0x4ddb90 the group's block name
@@ -623,7 +622,7 @@ bool CTaskSimpleHoldEntity::Vfunc7(void* p) {
             void* m = CTask::operator new(0x40);
             CTask* t = m ? (CTask*)((CPutDownInit_6c2*)m)->Func_6bfb90() : 0;
             CEventScriptCommand ev(3, t, false);
-            ((CEventGroup_6c2*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
         }
         return false;
     }
