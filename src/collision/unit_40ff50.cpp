@@ -1157,10 +1157,6 @@ struct CColSphere_4192 {
     float radius;
     unsigned char material, flag, light, pad;
 };
-struct CEntity_4192 {
-    CVector* GetBoundCentre(CVector* out); // 0x543cd0
-    char Func_5426b0();                    // 0x5426b0
-};
 struct CPtrNode_4192 { char* item; CPtrNode_4192* next; };
 extern CPtrNode_4192* gSectors[120 * 120][2]; // 0xc103f0: buildings, dummies
 extern unsigned short gCurrentScanCode_4192;       // 0xc100c0
@@ -2209,14 +2205,14 @@ bool TestSphereSectorBuildings_419230(int x, int y, int unused, const float* sph
         if (*(unsigned short*)(e + 0x2c) == gCurrentScanCode_4192)
             continue;
         *(unsigned short*)(e + 0x2c) = gCurrentScanCode_4192;
-        if (skipFlagged && ((CEntity_4192*)e)->Func_5426b0())
+        if (skipFlagged && ((CEntity*)e)->Func_5426b0())
             continue;
         if (gIgnoredEntity_c100b0 == e)
             continue;
         float r = *(float*)(*(char**)(gModelInfos[*(short*)(e + 0x22)] + 0x14) + 0x24);
         CVector c;
         CColSphere_4192 s;
-        s.Set(r, *((CEntity_4192*)e)->GetBoundCentre(&c), 0, 0, 0xff);
+        s.Set(r, *((CEntity*)e)->GetBoundCentre(&c), 0, 0, 0xff);
         if (TestSphereSphere_4107d0(sphere, &s.center.x) && TestSphereEntity_418950(a, b, e))
             hit = true;
     }
@@ -2275,7 +2271,7 @@ bool TestSphereSectorVehicles_419350(int x, int y, int unused, const float* sphe
         float r = *(float*)(*(char**)(gModelInfos[*(short*)(e + 0x22)] + 0x14) + 0x24);
         CVector c;
         CColSphere_4192 s;
-        s.Set(r, *((CEntity_4192*)e)->GetBoundCentre(&c), 0, 0, 0xff);
+        s.Set(r, *((CEntity*)e)->GetBoundCentre(&c), 0, 0, 0xff);
         if (TestSphereSphere_4107d0(sphere, &s.center.x) && TestSphereEntity_418950(a, b, e))
             hit = true;
     }
@@ -2296,7 +2292,7 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
         float r = *(float*)(*(char**)(gModelInfos[*(short*)(e + 0x22)] + 0x14) + 0x24);
         CVector c;
         CColSphere_4192 s;
-        s.Set(r, *((CEntity_4192*)e)->GetBoundCentre(&c), 0, 0, 0xff);
+        s.Set(r, *((CEntity*)e)->GetBoundCentre(&c), 0, 0, 0xff);
         if (TestSphereSphere_4107d0(sphere, &s.center.x) && TestSphereEntity_418950(a, b, e))
             hit = true;
     }
