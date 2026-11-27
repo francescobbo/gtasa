@@ -7,4 +7,5 @@ public:
     int CountMembers(); // 0x62f660  (from unit_4071e0.cpp)
     int ChooseModel(int a, int b); // 0x62f680  (from unit_4224e0.cpp)
     int Func_62f910(int a); // 0x62f910  (from unit_427520.cpp)
+    void Clear(); // 0x62f590  (from unit_5cddb0.cpp)
 };
