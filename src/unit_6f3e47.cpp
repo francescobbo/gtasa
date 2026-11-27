@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Camera.h"
 #include <math.h>
 #include <stdlib.h>
 #include "Vector.h"
@@ -161,8 +162,7 @@ CVector* FindPlayerCoors_560f20(int player); // 0x560f20
 CVector* FindPlayerSpeed(int player);     // 0x560d60
 void* Func_560e30(int player);        // 0x560e30
 bool Func_73e3d0_6f4(CVector p, float r); // 0x73e3d0
-class CCamera_6f4 { public: bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
-extern CCamera_6f4 gCamera;           // 0xbfc448
+extern CCamera gCamera;           // 0xbfc448
 
 // whether the generator may create its vehicle now: player in range (and not looking at a vehicle
 // model's spot), area matches (z >= 950 = interior), and the player not heading towards it when near
