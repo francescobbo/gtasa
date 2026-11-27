@@ -165,11 +165,10 @@ CTaskComplexLeaveCar::CTaskComplexLeaveCar(int veh, int a, int b, char c, char d
 // 0x65f170
 int CTaskComplexLeaveCar::GetTaskType() { return 704; }
 
-struct CVehicleDoor_65f { void Func_70d1f0(int door); }; // 0x70d1f0
 // 0x65f180
 CTaskComplexLeaveCar::~CTaskComplexLeaveCar() {
     if (field_c) {
-        ((CVehicleDoor_65f*)field_c)->Func_70d1f0(field_20);
+        ((CVehicle*)field_c)->Func_70d1f0(field_20);
         *((unsigned char*)field_c + 0x485) -= field_21;
         ((CReferenced*)field_c)->RemoveReference((CReferenced**)&field_c);
     }
