@@ -5,4 +5,6 @@
 class CHandlingMgr {
 public:
     short GetHandlingId(const char* name); // 0x6f8500  (from unit_5cddb0.cpp)
+    void* Func_6f88f0(unsigned char id); // 0x6f88f0  (from unit_6cfae0.cpp)
+    void* Func_6f8920(int index);        // 0x6f8920 flying handling  (from unit_6cfae0.cpp)
 };
