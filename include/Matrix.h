@@ -40,6 +40,7 @@ public:
     CMatrix* Func_5b1e10(CMatrix* m);          // 0x5b1e10 copies m (assignment), then 0x5b11d0; returns this
     void Func_552eb0(CVector* v);              // 0x552eb0 0x5b16b0 with v's x, y, z (unit_5483f0.cpp)
     void Func_5b1230(CMatrix* m);              // 0x5b1230 copies the first 0x40 bytes
+    void Func_5b1ab0(CVector v);                // 0x5b1ab0 (0x55ee80 passes (0, 0, 1))
     CMatrix* Func_5b2440(CMatrix* m);           // 0x5b2440 the copy ctor (attached 0), called as a member on a local
     CVector right;     // +0x0
     unsigned field_c;  // +0xc
