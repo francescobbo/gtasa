@@ -5,4 +5,5 @@
 class CFire {
 public:
     void Func_549220(); // 0x549220  (from unit_70ad60.cpp)
+    void Render(); // 0x738e50  (from unit_738350.cpp)
 };

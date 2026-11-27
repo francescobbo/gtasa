@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Fire.h"
 #include "Audio.h"
 #include "Vector.h"
 #include <windows.h>
@@ -225,7 +226,6 @@ CStatic_738330::CStatic_738330() { field_40 = 0; field_44 = 0; }
 // 0x89e020 target: ??__Fg_cd2178@@YAXXZ
 CStatic_738330 g_cd2178[45]; // 0xcd2178
 
-struct CFire_738 { void Render(); }; // 0x738e50
 extern unsigned short gSkyBot; // 0xc0f6ca
 extern unsigned short gSkyG; // 0xc0f6cc
 extern unsigned short gSkyB; // 0xc0f6ce
@@ -248,7 +248,7 @@ void Func_73a930() {
     RENDERSTATE_738(0xc, 1);
     for (int i = 0; i < 45; i++)
         if (((char*)&g_cd2178[i])[0x6d])
-            ((CFire_738*)&g_cd2178[i])->Render();
+            ((CFire*)&g_cd2178[i])->Render();
     Func_738840();
     Func_7388d0();
     Func_738970();
