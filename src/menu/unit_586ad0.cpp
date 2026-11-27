@@ -5623,10 +5623,7 @@ void Func_59d2b0(int unused) {
 }
 extern bool gLoadingInited;          // 0xc36428
 // (audio: loading music fade)
-struct CAudio_59d {
-    void SetMusicVolume_513ae0(float v); // 0x513ae0
-};
-extern CAudio_59d gAudio_93c998_59d; // 0x93c998
+extern CAudio gAudio_93c998_59d; // 0x93c998
 void  RemoveTxdSlot(int slot);       // 0x766310
 // 0x59c820
 void FreeLoadingSprites_54b(int unused) {

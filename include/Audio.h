@@ -18,4 +18,5 @@ public:
     void Func_512df0(); // 0x512df0  (from unit_5483f0.cpp)
     void Func_5134f0(int ev, void* entity); // 0x5134f0  (from Physical.cpp)
     void Func_513cf0(); // 0x513cf0  (from unit_586ad0.cpp)
+    void SetMusicVolume_513ae0(float v); // 0x513ae0  (from unit_586ad0.cpp)
 };
