@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "TaskManager.h"
 #include <string.h>
 #include <stdio.h>
 #include "Object.h"
@@ -50,7 +51,6 @@ extern char g_abaa48;                    // 0xabaa48 (1: scripts not processed)
 extern char* gModelInfos[20000];                   // 0xb12818
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 void* FindPlayerVehicle_560da0(int player, int a);                  // 0x560da0: player's vehicle?
-struct CTaskManager_638 { CTask* Func_6ad8d0(); };     // 0x6ad8d0 the first non-null primary task
 void Func_6c7bc0(CTask* t, char* a, char* b);          // 0x6c7bc0
 class CUnk_6c7ba2;
 CUnk_6c7ba2* Func_6c7bf0(int a0, CUnk_6c7ba2* p1, CUnk_6c7ba2* p2); // 0x6c7bf0 clears both flags
@@ -397,7 +397,7 @@ void CPedSlots_639::Update(CPed* ped) {
             break;
         }
     }
-    CTask* t = ((CTaskManager_638*)((char*)ped->m_intelligence + 4))->Func_6ad8d0();
+    CTask* t = ((CTaskManager*)((char*)ped->m_intelligence + 4))->Func_6ad8d0();
     if (!t)
         return;
     char a = 0, b = 0;
