@@ -1396,8 +1396,7 @@ bool ProcessSphereTriangle_415290(const float* s, const char* verts, const char*
     return true;
 }
 
-struct CSurfaceInfos_4162 { int Func_576e50(int surface); }; // 0x576e50 see-through flag
-extern CSurfaceInfos_4162 gSurfaceInfos_4162;                // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos_4162;                // 0xc0c750
 extern unsigned gStoredTriGuard_9dd590;                       // 0x9dd590: init guard of the function static below
 extern int gStoredTri_9dd564[11];                             // 0x9dd564
 #define gStoredTriSet_9dd588 (((char*)gStoredTri_9dd564)[0x24]) // 0x9dd588 (set by 0x412b10): one name with the array (no alias assumption)
