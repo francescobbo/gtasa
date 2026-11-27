@@ -4660,8 +4660,7 @@ struct CVector2D_d10 {
     float Magnitude(); // 0x4219e0
     float x, y;
 };
-struct CText_d10 { char* Get(const char* key); };   // 0x6cda20
-extern CText_d10 gText_d10;                          // 0x949960
+extern CText gText_d10;                          // 0x949960
 void Func_594cb0_d10(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0 help message
 void AddToBrief(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, const char* s); // 0x6cb890 add to brief
 extern char g_abbe27;                    // 0xabbe27
