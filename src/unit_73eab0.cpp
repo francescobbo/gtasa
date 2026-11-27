@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "Matrix.h"
 #include "ColData.h"
 #include "Vehicle.h"
 #include "Unk_70a21d.h"
@@ -2546,7 +2547,6 @@ void* RwMatrixRotate(void* m, const CVector* axis, float angle, int op); // 0x82
 void* RwMatrixInvert(void* out, const void* in);                       // 0x826890
 void* RwMatrixScale(void* m, const CVector* s, int op);                // 0x826ae0
 void* RwMatrixTranslate(void* m, const CVector* t, int op);            // 0x826c70
-struct CMatrixRw_749 { void UpdateRwMatrix(void* rw); };                   // 0x5b23e0
 struct CColSphere_749 { float c[3]; float r; char pad[4]; void Set(float r, CVector* c, char a, char b, unsigned char l); }; // 0x41aa80
 struct CSurfaceInfos_749 {
     int IsShootThrough(int s); // 0x576e70
@@ -2580,7 +2580,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
         ((CShadowEntity_749*)e)->AllocateMatrix();
         ((CSimpleTransform_749*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
     }
-    ((CMatrixRw_749*)*(char**)(e + 0x14))->UpdateRwMatrix(info.world);
+    ((CMatrix*)*(char**)(e + 0x14))->Func_5b23e0(info.world);
     RwMatrixInvert(info.proj, camM);
     float vw = *(float*)(cam->camera + 0x68);
     CVector sc;
@@ -2600,7 +2600,7 @@ void CastRtShadowOnEntity_749840(char* e, CVector* pos, float fx, float fy, floa
         ((CSimpleTransform_749*)(e + 4))->UpdateMatrix(*(void**)(e + 0x14));
     }
     float rw[16], inv[16];
-    ((CMatrixRw_749*)*(char**)(e + 0x14))->UpdateRwMatrix(rw);
+    ((CMatrix*)*(char**)(e + 0x14))->Func_5b23e0(rw);
     RwMatrixInvert(inv, rw);
     CVector c = *(CVector*)(shadow + 0x3c);
     c.x += -fx * 1.1;
