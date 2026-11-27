@@ -1105,7 +1105,6 @@ int CGarage_44b::Func_44c690(char* v) {
 }
 
 void WorldRemove_44c7(char* e); // 0x57c480
-struct CVehicle_44c7 { bool CanBeDeleted(); }; // 0x70b150
 // the first deletable non-mission vehicle in the garage's way (touching, but its position outside) is removed
 // 0x44c720
 void CGarage_44b::Func_44c720() {
@@ -1118,7 +1117,7 @@ void CGarage_44b::Func_44c720() {
         if (!v || !Func_44bf80(v))
             continue;
         CVector* q = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
-        if (IsPointInside(*q) || (v[0x428] & 8) || !((CVehicle_44c7*)v)->CanBeDeleted())
+        if (IsPointInside(*q) || (v[0x428] & 8) || !((CVehicle*)v)->CanBeDeleted())
             continue;
         WorldRemove_44c7(v);
         ((void (__thiscall*)(char*, int))(**(void***)v))(v, 1);
