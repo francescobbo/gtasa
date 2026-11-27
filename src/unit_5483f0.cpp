@@ -1,4 +1,5 @@
 #include "Rect.h"
+#include "Pad.h"
 #include "AudioEngine.h"
 #include "ModelInfo.h"
 #include "TaskMgr.h"
@@ -2396,13 +2397,10 @@ void CPad_5504::Func_550470(int a) { field_74 = a; }
 extern char gVibration_c33958_5504; // 0xc33958 (menu: vibration on)
 extern char g_bd6f3d;          // 0xbd6f3d
 extern unsigned gTimeMs_5504;       // 0xc0fd74
-struct CPadShake_5504 {
-    void Func_550480(int dur, unsigned char freq, int time);
-};
 // pad shake: freq 0 stops it; otherwise (unless a stronger one still runs) the longer duration and its
 // frequency (+0x10c / +0x110), the frequency and end time (+0x130 / +0x12c) of this one
 // 0x550480
-void CPadShake_5504::Func_550480(int dur, unsigned char freq, int time) {
+void CPad::Func_550480(int dur, unsigned char freq, int time) {
     char* p = (char*)this;
     if (!gVibration_c33958_5504 || g_bd6f3d)
         return;
