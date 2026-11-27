@@ -1,4 +1,5 @@
 #include <string.h>
+#include "FxQuality.h"
 #include <stdlib.h>
 #include <new>
 #include "Fx.h"
@@ -224,11 +225,7 @@ void CUnk_4b155f_3::Func_4b1a50(CUnk_4b155f_3* p0, int a1) {
     field_c = RpHAnimHierarchyGetMatrixArray(r0) + (r1 << 6);
 }
 
-class CUnk_b125e0_4b1 { // the effects front end object at 0xb125e0 (+0x54 the quality setting)
-public:
-    int GetFxQuality(); // 0x4a4ff0
-};
-extern CUnk_b125e0_4b1 gFx; // 0xb125e0
+extern CFxQuality gFx; // 0xb125e0
 // one particle in every enabled prim; at low quality only every other (or every fourth) one
 // 0x4b1a90
 void CFxSystem::AddParticle(CVector* pos, CVector* vel, float time, CFxPrtMult* mult, float rotation, float brightness, float maxBrightness, bool local) {
