@@ -1,4 +1,5 @@
 #include "Object.h"
+#include "IdList.h"
 #include "PathFind.h"
 #include "Ped.h"
 #include "Vector.h"
@@ -1441,8 +1442,7 @@ extern CIdList_40c6 gAppropriateCars_40c6;   // 0xc9bd50
 extern unsigned gFrameCounter;          // 0xc0fd40
 extern char* gCurrentZoneInfo_40c6;          // 0xc98fd8
 extern int gLastZoneType_9dd0f4;             // 0x9dd0f4
-struct CIdList_40c4 { int CountMembers(); };  // 0x62f660
-extern CIdList_40c4 gSpecialCars_40c4;        // 0xc9bcf0
+extern CIdList gSpecialCars_40c4;        // 0xc9bcf0
 extern char g_9dd098;                    // 0x9dd098
 extern char g_95e980_40c4;                    // 0x95e980
 extern char g_95eae8_40c4;                    // 0x95eae8
