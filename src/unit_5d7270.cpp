@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "PathFind.h"
 #include "SurfaceInfos.h"
 #include "Pad.h"
 #include "Vector.h"
@@ -301,10 +302,7 @@ bool Func_5d7580() {
 void LoadingScreen_5d7(const char* a, const char* b, const char* c); // 0x54e240
 void AddParticles();       // 0x586780 (placeholder names from the loading-screen captions)
 void LinkEntryExits();           // 0x441b50
-struct CPathFind_5d7 {
-    void Init();                  // 0x4509d0
-};
-extern CPathFind_5d7 gPaths_9e6a90; // 0x9e6a90
+extern CPathFind gPaths_9e6a90; // 0x9e6a90
 struct CPlayerInfo_5d7 {
     void Clear();                 // 0x562170
     void LoadPlayerSkin();        // 0x5625d0
