@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CStreamedScripts {
 public:
+    void Init(); // 0x475e50  (from unit_5cddb0.cpp)
 };

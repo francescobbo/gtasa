@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "StreamedScripts.h"
 #include "IdList.h"
 #include "ModelInfo.h"
 #include "Vector.h"
@@ -1711,10 +1712,7 @@ struct CArray32_5d3 {
     CArray32_5d3(int capacity); // 0x541bb0
     char b[0x10];
 };
-struct CStreamedScripts2_5d3 {
-    void Init(); // 0x475e50
-};
-extern CStreamedScripts2_5d3 gStreamedScripts2_abf4d0; // 0xabf4d0
+extern CStreamedScripts gStreamedScripts2_abf4d0; // 0xabf4d0
 extern CIdList gLoadedVehicles;     // 0x95c80c
 struct CStreamListNode_5d3 { short ids[2]; char pad[0x10]; }; // 0x14, list sentinels
 // the four list sentinels at 0x9dd040 are gStreamingInfo[26312..26315]: one name (no alias assumption)
