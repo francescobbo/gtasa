@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "EventGroup.h"
 #include "Camera.h"
 #include "Vector.h"
 #include <math.h>
@@ -753,7 +754,6 @@ struct CTaskMem_41e {
     void* Ctor_664120(char* vehicle);                   // 0x664120 (0x50 bytes)
     void* Ctor_641740(char* ped, int a, float r, int b, int c, int d); // 0x641740 (0x44 bytes)
 };
-struct CEventGroup_41e { CEvent* Add(CEvent* e, bool unused); }; // 0x4b2b30
 #define B_41E(o) (*(unsigned char*)(v + (o)))
 #define C_41E(o) (*(char*)(v + (o)))
 #define I_41E(o) (*(int*)(v + (o)))
@@ -1089,7 +1089,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                         m = CTask::operator new(0x44);
                         seq->AddTask(m ? ((CTaskMem_41e*)m)->Ctor_641740(FindPlayerPed_41e(-1), 0, 50.0f, 0x32, 8, 0) : 0);
                         CEventScriptCommand ev(3, (CTask*)seq, false);
-                        ((CEventGroup_41e*)(*(char**)(*(char**)(v + 0x460) + 0x47c) + 0x68))->Add(&ev, false);
+                        ((CEventGroup*)(*(char**)(*(char**)(v + 0x460) + 0x47c) + 0x68))->Add(&ev, false);
                         ((CPed*)*(char**)(v + 0x460))->SetCurrentWeapon(0x16);
                     }
                 }
