@@ -7,4 +7,6 @@ public:
     void Func_5130c0(int ev, int a, int b); // 0x5130c0  (from unit_4e9ad7.cpp)
     char Func_512dd0(); // 0x512dd0  (from unit_4ec0a8.cpp)
     void Func_512f80(int ev, float a, float b); // 0x512f80  (from unit_4f28bf.cpp)
+    void Func_5130f0(int a, int b); // 0x5130f0  (from unit_4ff2d9.cpp)
+    void Func_5140f0(int a);        // 0x5140f0  (from unit_4ff2d9.cpp)
 };

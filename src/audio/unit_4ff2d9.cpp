@@ -1,5 +1,6 @@
 // Unit row 0x4ff2d9-0x507360 (no RTTI; among audio classes): CUserTracks (AEUserTracks.h), a thread starter, small helpers of unknown classes.
 #include <windows.h>
+#include "AudioEngine.h"
 #include "SurfaceInfos.h"
 #include "Pad.h"
 #include <shlobj.h>
@@ -2342,11 +2343,7 @@ void CAEVehicleAudioEntity::Func_50b990(char* params) {
 }
 
 
-struct CAudioEngine_501 {
-    void Func_5130f0(int a, int b); // 0x5130f0
-    void Func_5140f0(int a);        // 0x5140f0
-};
-extern CAudioEngine_501 gAudio; // 0x93c998
+extern CAudioEngine gAudio; // 0x93c998
 extern int g_bfaf50; // 0xbfaf50 (the driver of the vehicle the radio follows)
 
 // a vehicle becomes the radio's: its driver (+0x460) and its settings (+0x80) to 0xbfaf50 / 0xbfaf60
