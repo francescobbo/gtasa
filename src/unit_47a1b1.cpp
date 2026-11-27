@@ -475,7 +475,6 @@ char CRunningScript::ProcessCommands2200To2299(int command) {
 
 char Func_594c10();                                  // 0x594c10
 void ClearStreamedScriptFlag(int script);            // 0x4758c0
-struct CStreamedScripts_47b { CRunningScript* StartNewStreamedScript(int index); }; // 0x476090
 extern char gStreamedScriptEntries_47b[][0x20];          // 0xabf4d0 (+4: users)
 struct CUnk_9e6a90_47b { void Func_456ce0(float a0, float a1, float a2, float a3, float a4, float a5, int a6, int a7); }; // 0x456ce0
 extern CUnk_9e6a90_47b g_9e6a90_47b;                     // 0x9e6a90
@@ -604,7 +603,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
     case 0x913: { // start streamed script (id) with parameters
         CollectParameters(1);
         gScriptParams[0] = (short)gStreamedScripts_47a.Find((short)gScriptParams[0]);
-        ReadParametersForNewScript(((CStreamedScripts_47b*)&gStreamedScripts_47a)->StartNewStreamedScript(gScriptParams[0]));
+        ReadParametersForNewScript((CRunningScript *)(((CStreamedScripts*)&gStreamedScripts_47a)->StartNewStreamedScript(gScriptParams[0])));
         return 0;
     }
     case 0x914: // (1 ignored)
