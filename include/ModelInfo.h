@@ -10,4 +10,5 @@ public:
     void DeleteCollision(); // 0x4cec50  (from unit_4ce300.cpp)
     void Func_4d13b0(void* rwObject); // 0x4d13b0  (from unit_516ff4.cpp)
     void SetColModel(void* col, bool owns); // 0x4cebb0  (from unit_5483f0.cpp)
+    void Func_422310();                   // 0x422310  (from unit_427520.cpp)
 };

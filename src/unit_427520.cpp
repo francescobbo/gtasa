@@ -1,4 +1,5 @@
 #include "Automobile.h"
+#include "ModelInfo.h"
 #include "AutoPilot.h"
 #include "CarPathLink.h"
 #include "MissionEntities.h"
@@ -996,10 +997,6 @@ char  Func_42e580_431(char* veh, int type); // 0x42e580
 void  SetUpCarOccupants(char* veh, int type, int a, int b, int c, int d); // 0x422980
 void  Func_41cf20(char* veh, bool a); // 0x41cf20
 void  MaybeSetModelDeletable(int id); // 0x40ca50
-struct CVehicleModelInfo_431 {
-    void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int a); // 0x4d2800
-    void Func_422310();                   // 0x422310
-};
 struct CVehicleV_431 { virtual void DeletingDtor(int flags); };
 // the vehicle's virtual at vtable +0xd4 (a height above its base)
 static float VehHeight_431(char* v) { return ((float (__thiscall*)(char*))(*(void***)v)[0xd4 / 4])(v); }
@@ -1477,7 +1474,7 @@ void GenerateOneRandomCar_431fb0() {
         Delete_431(v);
         return;
     }
-    ((CVehicleModelInfo_431*)gModelInfos_431[*(short*)(v + 0x22)])->ChooseVehicleColour(v + 0x434, v + 0x435, v + 0x436, v + 0x437, 1);
+    ((CModelInfo*)gModelInfos_431[*(short*)(v + 0x22)])->ChooseVehicleColour(v + 0x434, v + 0x435, v + 0x436, v + 0x437, 1);
     WorldAdd_431(v);
     if (*(unsigned short*)(v + 0x22) == 0x213 || *(unsigned short*)(v + 0x22) == 0x214 || *(int*)(v + 0x594) == 10)
         cruise = cruise / 3;
@@ -1543,7 +1540,7 @@ void GenerateOneRandomCar_431fb0() {
     if (type == 0xd || type == 0x18)
         ((CVehicle*)v)->Func_70c480(1);
     MaybeSetModelDeletable(*(short*)(v + 0x22));
-    ((CVehicleModelInfo_431*)gModelInfos_431[*(short*)(v + 0x22)])->Func_422310();
+    ((CModelInfo*)gModelInfos_431[*(short*)(v + 0x22)])->Func_422310();
 }
 
 float FindGroundZFor2DCoord(float x, float y);  // 0x5829f0
