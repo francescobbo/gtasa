@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "IkMgr.h"
 #include "HandlingMgr.h"
 #include "InteriorMgr.h"
 #include "Text.h"
@@ -2485,15 +2486,12 @@ struct CClass_c41308 {
 struct CClass_c9d5c8 {
     bool Func_635000(); // 0x635000
 };
-struct CClass_ca21e0 {
-    bool Func_635e00(); // 0x635e00
-};
 extern CClass_caca10 gHandlingMgr;               // 0xcaca10
 extern CSurfaceInfos gSurfaceInfos;               // 0xc0c750
 extern CClass_93c998_5d4b60 gAudio;      // 0x93c998
 extern CClass_c41308 gBreakMgr;               // 0xc41308
 extern CClass_c9d5c8 gBonePool;               // 0xc9d5c8
-extern CClass_ca21e0 gIkMgr;               // 0xca21e0
+extern CIkMgr gIkMgr;               // 0xca21e0
 
 void Func_5d8d50();                    // 0x5d8d50
 // ---- 0x5dcab0: loads the default decision makers (*.ped / *.grp files, names from the strings).
