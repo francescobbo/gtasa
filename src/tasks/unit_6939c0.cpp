@@ -63,7 +63,6 @@ struct CEventGroupT_699 { CEvent* GetEventOfType(int type); }; // 0x4b2d70
 int RandomRange(int lo, int hi); // 0x407320
 struct CVector2D_697 { float x, y; void Normalise(); }; // 0x451f20
 struct CUnk_18c_697 { void Func_6218b0(CPed* ped, int a); }; // 0x6218b0 (CPedIntelligence +0x18c)
-struct CTaskV_697 { void Func_6c06f0(float a, float b); };   // 0x6c06f0 (the 0x19f task)
 struct CWeaponInfo_697 { char pad_0[0x18]; unsigned flags; };   // +0x18
 CWeaponInfo_697* GetWeaponInfo_697(int type, char skill);      // 0x7771e0
 struct CAnimGroup_697 { char* GetAnimation(int id); };          // 0x4d8190 (0x14 per group)
@@ -928,7 +927,7 @@ bool CTaskSimpleGoToPoint::Vfunc7(void* p) {
             float v = g_8b3390_697;
             if (field_8 == 4)
                 v = g_8a22e0_697;
-            ((CTaskV_697*)intel->Func_61d440(0))->Func_6c06f0(0.0f, -v);
+            ((CTask*)intel->Func_61d440(0))->Func_6c06f0(0.0f, -v);
         } else {
             ped->Func_5faca0(field_8);
             if (ped->IsPlayer()) {

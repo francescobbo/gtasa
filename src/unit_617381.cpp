@@ -113,34 +113,22 @@ static inline bool InGroup_617(CPedGroup* g, CPed* o) {
 
 // event 0x5c: the leader gets the event's lean-on-vehicle task (a stand-in local; the original
 // also builds an unused CTaskSimpleNone, sic)
-struct CTaskRaw_615 {
-    void* Func_6896d0(void* a, int b); // 0x6896d0 (0x24 bytes)
-    void Func_689740();                // 0x689740 dtor
-};
 // 0x6158a0
 class CTaskAllocator* Func_6158a0(CEvent* e, CPedGroup* g, CPed* p) {
     CPed* leader = g->membership.leader;
     if (leader) {
         char task[0x24];
-        ((CTaskRaw_615*)task)->Func_6896d0(*(void**)((char*)e + 0xc), *(int*)((char*)e + 0x10));
+        ((CTask*)task)->Func_6896d0(*(void**)((char*)e + 0xc), *(int*)((char*)e + 0x10));
         g->intel.SetTask_612fe0(leader, (CTask*)task, g->intel.pairs_c, -1, false);
-        ((CTaskRaw_615*)task)->Func_689740();
+        ((CTask*)task)->Func_689740();
     }
     return 0;
 }
 
 // response 0x5e4: about a quarter of the followers hassle o (CTaskGangHasslePed, 8-12 s); the
 // original also builds an unused CTaskSimpleNone each time (sic)
-struct CTaskRaw_615d {
-    void* Func_689290(CPed* o, int a, int b);          // 0x689290 CTaskComplexSignalAtPed (0x18)
-    void Func_689310();                                // 0x689310 dtor
-};
 // responses 0x5e5 / 0x5ed: o within 12 of the leader: every member hassles o's car (an automobile
 // with a free seat, only when b is clear) or o (mode 2 when b, else 1; 12-20 s)
-struct CTaskRaw_615a {
-    void* Func_6882d0(void* veh, int a, int b, float c, float d); // 0x6882d0 CTaskGangHassleVehicle (0x18)
-    void Func_688370();                                // 0x688370 dtor
-};
 struct CVehicleSeat_615 { int Func_70dd10(); }; // 0x70dd10 (-1: none)
 extern float g_8b74dc_615; // 0x8b74dc 144
 extern float g_8a2318_615; // 0x8a2318 0.65
@@ -167,9 +155,9 @@ class CTaskAllocator* Func_615ac0(CPedGroup* g, CPed* o, CPed* p, bool b) {
         for (int n = 8; n; n--, m++) {
             if (*m && ((CVehicleSeat_615*)o->field_58c)->Func_70dd10() != -1) {
                 char task[0x18];
-                ((CTaskRaw_615a*)task)->Func_6882d0((void*)o->field_58c, -1, 0, 0.25f, g_8a2318_615);
+                ((CTask*)task)->Func_6882d0((void*)o->field_58c, -1, 0, 0.25f, g_8a2318_615);
                 g->intel.SetTask_612fe0(*m, (CTask*)task, g->intel.pairs_c, -1, false);
-                ((CTaskRaw_615a*)task)->Func_688370();
+                ((CTask*)task)->Func_688370();
             }
         }
         return 0;
@@ -328,9 +316,9 @@ class CTaskAllocator* Func_616500(CPedGroup* g, CPed* o, CPed* p) {
             CPed* q = *m;
             if (q && !q->IsPlayer()) {
                 char task[0x18];
-                ((CTaskRaw_615d*)task)->Func_689290(o, -1, 0);
+                ((CTask*)task)->Func_689290(o, -1, 0);
                 g->intel.SetTask_612fe0(q, (CTask*)task, g->intel.pairs_c, -1, false);
-                ((CTaskRaw_615d*)task)->Func_689310();
+                ((CTask*)task)->Func_689310();
             }
         }
     }

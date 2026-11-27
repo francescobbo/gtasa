@@ -1639,15 +1639,10 @@ int CPed::Func_602910() { field_70c = m_weapons[m_currentWeaponSlot].type; retur
 // 0x602970
 unsigned char CPed::Func_602970() { return GetWeaponSkill(m_weapons[m_currentWeaponSlot].type); }
 
-struct CTask_6029 {
-    void Func_6b7940(CPed* ped); // 0x6b7940
-    void Func_6a6fd0(CPed* ped); // 0x6a6fd0
-    void Func_6a45f0(int ped);   // 0x6a45f0
-};
 struct CPedIntel_6029 {
-    CTask_6029* Func_61d410(); // 0x61d410
-    CTask_6029* Func_61d4b0(); // 0x61d4b0
-    CTask_6029* Func_61d4f0(); // 0x61d4f0
+    CTask* Func_61d410(); // 0x61d410
+    CTask* Func_61d4b0(); // 0x61d4b0
+    CTask* Func_61d4f0(); // 0x61d4f0
 };
 struct CTaskMgr_6029 {
     void* FindTaskByType(int type); // 0x6ad8f0
@@ -1985,9 +1980,6 @@ extern int gMirrorsOn;                   // 0xce9500
 struct CTaskMgr_603 {
     void* FindTaskByType(int type); // 0x6ad8f0
 };
-struct CTask_603 {
-    void Func_6ab620(CPed* ped); // 0x6ab620
-};
 bool PickupSpecialCoronaZone();                     // 0x742760
 void Func_7404e0(CPed* ped);            // 0x7404e0
 void Func_7404a0();                     // 0x7404a0
@@ -2068,7 +2060,7 @@ void CPed::Vfunc18() {
         RpClumpRender(*(void**)(p + 0x4fc));
     }
     if (((CUnk_61bb76*)m_intelligence)->Func_61d4b0())
-        ((CTask_603*)((CUnk_61bb76*)m_intelligence)->Func_61d4b0())->Func_6ab620(this);
+        ((CTask*)((CUnk_61bb76*)m_intelligence)->Func_61d4b0())->Func_6ab620(this);
     field_474 |= 0x20000000;
     type = *(int*)(p + 0x598);
     if (type == 0 || type == 1)

@@ -166,14 +166,6 @@ struct CCameraView_6b26 {
 };
 extern CCameraView_6b26 gCamera_6b26; // 0xbfc448
 CWeaponInfo* Func_7771e0_6b26(int type, int skill); // 0x7771e0 the weapon info
-struct CTaskView_6b26 {
-    void Func_63be20(CEntity* target, char mode); // 0x63be20
-    bool Func_63dbc0();                           // 0x63dbc0
-    void Func_63db60(CPed* ped, CEntity* target, char mode); // 0x63db60
-    bool Func_63bc20();                           // 0x63bc20
-    void Func_63f430(char a, int b, int c);       // 0x63f430
-    void Func_63dad0(CPed* ped);                  // 0x63dad0
-};
 struct CTaskInit_6b26 {
     void* Func_6425b0(char a, CEntity* target, int group);       // 0x6425b0 (0x20)
     void* Func_63bcc0(CEntity* target, char mode, int time);     // 0x63bcc0 (0x28)
@@ -187,10 +179,10 @@ struct CTaskMgrView_6b26 {
     void Func_6adda0(CTask* t, int slot);           // 0x6adda0 secondary
 };
 struct CIntelView_6b26 {
-    CTaskView_6b26* Func_61d2d0();   // 0x61d2d0
-    CTaskView_6b26* Func_61d310();   // 0x61d310
-    CTaskView_6b26* Func_61d350();   // 0x61d350
-    CTaskView_6b26* Func_61d440(char a); // 0x61d440
+    CTask* Func_61d2d0();   // 0x61d2d0
+    CTask* Func_61d310();   // 0x61d310
+    CTask* Func_61d350();   // 0x61d350
+    CTask* Func_61d440(char a); // 0x61d440
     bool Func_61e200(CEntity* e, bool b); // 0x61e200
     bool Func_61cfb0(CVector* p);    // 0x61cfb0
     CTask* Func_4c1580();            // 0x4c1580
@@ -385,12 +377,12 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
             CTask* task = m ? (CTask*)((CTaskInit_6b26*)m)->Func_63bcc0((CEntity*)ped->field_71c, mode, 2000) : 0;
             tm->Func_6adda0(task, 0);
         } else if (intel->Func_61d2d0()) {
-            ((CTaskView_6b26*)tm->Func_6ad9d0(0))->Func_63be20((CEntity*)ped->field_71c, mode);
+            ((CTask*)tm->Func_6ad9d0(0))->Func_63be20((CEntity*)ped->field_71c, mode);
         }
         goto tail;
     melee_idle:
         if (intel->Func_61d2d0()) {
-            CTaskView_6b26* t = (CTaskView_6b26*)tm->Func_6ad9d0(0);
+            CTask* t = (CTask*)tm->Func_6ad9d0(0);
             if (ped->field_534 == 1 && pad->Func_5511d0())
                 t->Func_63be20((CEntity*)ped->field_71c, 0xf);
             else if (pd[0x20] == ped->m_currentWeaponSlot)
@@ -417,7 +409,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
     }
     if (!pad->Func_550b90(ped)) {
         if (intel->Func_61d350())
-            ((CTaskView_6b26*)tm->Func_6ad9d0(0))->Func_63f430(1, 0, 0);
+            ((CTask*)tm->Func_6ad9d0(0))->Func_63f430(1, 0, 0);
         goto tail;
     }
     if (ped->field_534 == 7 || ped->m_playerData[0x20] != ped->m_currentWeaponSlot)
@@ -443,7 +435,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
         } else if (tm->Func_6ad9d0(0)->GetTaskType() != 0x3f9) {
             tm->Func_6ad9d0(0)->Vfunc6(ped, 1, 0);
         } else if (intel->Func_61d310()) {
-            ((CTaskView_6b26*)tm->Func_6ad9d0(0))->Func_63db60(ped, (CEntity*)ped->field_71c, how);
+            ((CTask*)tm->Func_6ad9d0(0))->Func_63db60(ped, (CEntity*)ped->field_71c, how);
         }
         if (!pad->Func_5510a0()) {
             if (ped->m_weapons[ped->m_currentWeaponSlot].type == 0x2a)
@@ -466,7 +458,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
             } else if (tm->Func_6ad9d0(0)->GetTaskType() != 0x3f9) {
                 tm->Func_6ad9d0(0)->Vfunc6(ped, 1, 0);
             } else if (intel->Func_61d310()) {
-                ((CTaskView_6b26*)tm->Func_6ad9d0(0))->Func_63db60(ped, (CEntity*)ped->field_71c, how);
+                ((CTask*)tm->Func_6ad9d0(0))->Func_63db60(ped, (CEntity*)ped->field_71c, how);
             }
             break;
         }
@@ -483,7 +475,7 @@ void CTaskSimplePlayerOnFoot::Func_6b2610(void* p) {
             break;
         }
         if (intel->Func_61d350()) {
-            CTaskView_6b26* t = (CTaskView_6b26*)tm->Func_6ad9d0(0);
+            CTask* t = (CTask*)tm->Func_6ad9d0(0);
             t->Func_63f430(pad->Func_550c60(ped), 0, 0);
         }
         break;
@@ -505,7 +497,7 @@ tail:
     // the reload / crouch anim
     if (ped->m_weapons[ped->m_currentWeaponSlot].state == 2 && ((info->flags >> 12) & 1)) {
         if (intel->Func_61d310()) {
-            ((CTaskView_6b26*)tm->Func_6ad9d0(0))->Func_63db60(ped, (CEntity*)ped->field_71c, 4);
+            ((CTask*)tm->Func_6ad9d0(0))->Func_63db60(ped, (CEntity*)ped->field_71c, 4);
         } else if (ped->field_46c & 0x4000000) {
             if (info->Func_6b2350() && g_949286 && intel->Func_61d440(1) && !intel->Func_61d440(1)->Func_63bc20()
                 && !Func_4e07c0_6b26(ped->m_rwObject, info->Func_6b2350()))
@@ -640,7 +632,7 @@ tail:
         }
     aim_update:
         if (intel->Func_61d310())
-            ((CTaskView_6b26*)tm->Func_6ad9d0(0))->Func_63db60(ped, (CEntity*)ped->field_71c, 1);
+            ((CTask*)tm->Func_6ad9d0(0))->Func_63db60(ped, (CEntity*)ped->field_71c, 1);
         goto look;
     }
     if ((ped->field_71c || (ped->m_playerData[0x34] & 8)) && intel->Func_61d2d0())

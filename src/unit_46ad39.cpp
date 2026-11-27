@@ -848,9 +848,6 @@ struct CGroup_46d3 {
 struct CPad_46d3 {
     void Func_550470(int a); // 0x550470
 };
-struct CTask_46d3 {
-    void Func_656ee0(char* ped); // 0x656ee0
-};
 struct CTaskMgr_46d3 {
     char* Func_6ad990(int a, int b); // 0x6ad990
 };
@@ -1097,7 +1094,7 @@ void CMissionCleanup_46d::Process() {
     if (t) {
         typedef int(__thiscall * GetTaskType)(char*);
         if ((*(GetTaskType*)(*(char**)t + 0x10))(t) == 0x640)
-            ((CTask_46d3*)t)->Func_656ee0(gPlayerPed_c100d0_46d3);
+            ((CTask*)t)->Func_656ee0(gPlayerPed_c100d0_46d3);
     }
     g_cb92d0 = 0;
     g_cb92d1 = 0;

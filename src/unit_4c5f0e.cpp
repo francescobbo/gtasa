@@ -141,7 +141,6 @@ struct CTaskMgrF_4c6 {
     CTask* FindActiveTaskByType(int t); // 0x6ad8f0
     CTask* GetSimplestActiveTask();     // 0x6adb90
 };
-struct CTaskY_4c6 { void Func_4c5720(float a); }; // 0x4c5720
 float RandomFloat(float lo, float hi);      // 0x41cc40
 bool Func_6399d0_4c6(CTask* t);                 // 0x6399d0
 void BuildObjectDetour(void* a, void* b, void* c, void* pts, int d); // 0x611710
@@ -280,7 +279,7 @@ void CEventHandler_4cd::Response_4c6fe0(CEvent* ev, CTask* active, CTask* simple
                         *((unsigned char*)walk + 0x5c) |= 2;
                     if (tx)
                         *(float*)((char*)tx + 0x18) = (float)(dist + 0.1);
-                    ((CTaskY_4c6*)ty)->Func_4c5720((float)(dist + 0.1));
+                    ((CTask*)ty)->Func_4c5720((float)(dist + 0.1));
                     if (dist < 8.0f)
                         *(CVector*)((char*)follow + 0x20) = dl;
                     goto done;

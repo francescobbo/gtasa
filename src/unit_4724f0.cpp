@@ -134,10 +134,6 @@ struct CDecisionMakers_d18 {
 CDecisionMakers_d18* GetDecisionMakers();       // 0x46d320
 void* TaskNew(unsigned size);                   // 0x639c00
 struct CTaskComplexDie_d18 { void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); }; // 0x652310 ctor
-struct CTask656_d18 {
-    void* Func_656d50(int a);  // 0x656d50 ctor (task type 0x640)
-    void Func_656ee0(char* ped); // 0x656ee0
-};
 struct CTaskMgr_d18 { CTask* FindTaskByTypeInSlot(int slot, int type); }; // 0x6ad990
 struct CUnk_c019a8_lb8 {
     bool Func_567bf0(int a0, int a1, int a2); // 0x567bf0 (always false)
@@ -311,13 +307,13 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
         if (gScriptParams[1] > 0) {
             void* t = TaskNew(0x20);
             if (t)
-                t = ((CTask656_d18*)t)->Func_656d50(-1);
+                t = ((CTask*)t)->Func_656d50(-1);
             Func_46ad60(h, t, command);
         } else {
             char* ped = gPedPool->AtHandle(h);
             CTask* t = ((CTaskMgr_d18*)(*(char**)(ped + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);
             if (t && t->GetTaskType() == 0x640)
-                ((CTask656_d18*)t)->Func_656ee0(ped);
+                ((CTask*)t)->Func_656ee0(ped);
         }
         return 0;
     }

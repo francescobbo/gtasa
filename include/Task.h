@@ -1,4 +1,7 @@
 #pragma once
+struct CVector;
+class CEntity;
+class CPed;
 // Bases of the AI task classes (RTTI: CTask, CTaskSimple, CTaskComplex). The base unit is
 // 0x6399c0-0x639d37 (src/tasks/Task.cpp): out-of-line ctors/dtors, CTaskComplex slot 7,
 // the task pool instances and CTask::operator new/delete (derived ??_G call 0x639c10).
@@ -29,6 +32,30 @@ public:
 
     static void* operator new(unsigned int size); // 0x639c00
     static void operator delete(void* p);         // 0x639c10
+    void* Func_656d50(int a);  // 0x656d50 ctor (task type 0x640)  (from unit_4724f0.cpp)
+    void Func_656ee0(char* ped); // 0x656ee0  (from unit_4724f0.cpp)
+    void* Func_6896d0(void* a, int b); // 0x6896d0 (0x24 bytes)  (from unit_617381.cpp)
+    void Func_689740();                // 0x689740 dtor  (from unit_617381.cpp)
+    void* Func_6882d0(void* veh, int a, int b, float c, float d); // 0x6882d0 CTaskGangHassleVehicle (0x18)  (from unit_617381.cpp)
+    void Func_688370();                                // 0x688370 dtor  (from unit_617381.cpp)
+    void* Func_689290(CPed* o, int a, int b);          // 0x689290 CTaskComplexSignalAtPed (0x18)  (from unit_617381.cpp)
+    void Func_689310();                                // 0x689310 dtor  (from unit_617381.cpp)
+    void Func_6c06f0(float a, float b); // 0x6c06f0  (from unit_6939c0.cpp)
+    bool Func_63bc20();                           // 0x63bc20  (from TaskSimplePlayerOnFoot.cpp)
+    void Func_63be20(CEntity* target, char mode); // 0x63be20  (from TaskSimplePlayerOnFoot.cpp)
+    void Func_63dad0(CPed* ped);                  // 0x63dad0  (from TaskSimplePlayerOnFoot.cpp)
+    void Func_63db60(CPed* ped, CEntity* target, char mode); // 0x63db60  (from TaskSimplePlayerOnFoot.cpp)
+    bool Func_63dbc0();                           // 0x63dbc0  (from TaskSimplePlayerOnFoot.cpp)
+    void Func_63f430(char a, int b, int c);       // 0x63f430  (from TaskSimplePlayerOnFoot.cpp)
+    void Func_4c5720(float a); // 0x4c5720  (from unit_4c5f0e.cpp)
+    char* Func_65df20(); // 0x65df20  (from unit_40ff50.cpp)
+    void Func_6bf420(int a, int b, int c, int d); // 0x6bf420  (from unit_4c12b0.cpp)
+    void Func_6bf440(); // 0x6bf440  (from AEPedSpeechAudioEntity.cpp)
+    void Func_6a5aa0(char* ped, CVector* pos); // 0x6a5aa0  (from unit_516ff4.cpp)
+    void Func_6a45f0(int ped);   // 0x6a45f0  (from Ped.cpp)
+    void Func_6a6fd0(CPed* ped); // 0x6a6fd0  (from Ped.cpp)
+    void Func_6b7940(CPed* ped); // 0x6b7940  (from Ped.cpp)
+    void Func_6ab620(CPed* ped); // 0x6ab620  (from Ped.cpp)
 
     CTask* parent; // +0x4, set by CTaskComplex::SetSubTask (0x639ab0)
 };

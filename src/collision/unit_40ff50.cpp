@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Task.h"
 #include "Vector.h"
 #include <math.h>
 #include <windows.h>
@@ -2306,8 +2307,7 @@ extern int g_9dd108_4196, g_9dd10c_4196, g_9dd110_4196, g_9dd114_4196; // 0x9dd1
 extern int  g_9dd150_4196;          // 0x9dd150
 extern char g_9dd15c_4196;          // 0x9dd15c
 extern char g_91411c, gTestBuildings_91411d, g_914117; // 0x91411c, 0x91411d, 0x914117
-struct CTask_4196 { char* Func_65df20(); }; // 0x65df20
-struct CTaskManager_4196 { CTask_4196* FindActiveTaskByType(int type); }; // 0x6ad8f0
+struct CTaskManager_4196 { CTask* FindActiveTaskByType(int type); }; // 0x6ad8f0
 char* FindPlayerPed(int player);       // 0x560ee0
 CVector* FindPlayerSpeed(int player);      // 0x560d60
 void ClearScanCodes();              // 0x57c660
@@ -2363,7 +2363,7 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     char* saved = gIgnoredEntity_c100b0;
     if (!gIgnoredEntity_c100b0) {
         char* ped = FindPlayerPed(0);
-        CTask_4196* task = ((CTaskManager_4196*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2bd);
+        CTask* task = ((CTaskManager_4196*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2bd);
         if (task || (task = ((CTaskManager_4196*)(*(char**)(ped + 0x47c) + 4))->FindActiveTaskByType(0x2bc)))
             gIgnoredEntity_c100b0 = task->Func_65df20();
     }
