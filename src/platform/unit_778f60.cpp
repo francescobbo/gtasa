@@ -607,7 +607,7 @@ void DetectLanguage() {
     case 0x10: gLanguage = 3; break;
     default:   gLanguage = 0; break;
     }
-    gText.Func_6cd8f0(0);
+    gText.Unload(0);
     gText.Func_6cdba0(0);
 }
 

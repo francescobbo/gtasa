@@ -1,4 +1,5 @@
 #include "Rect.h"
+#include "Text.h"
 #include "Menu.h"
 #include "Pad.h"
 #include "AudioEngine.h"
@@ -971,8 +972,7 @@ extern CPathShutdown_54b gPathsForShutdown; // 0x9e6a90
 void FreeSharedCollision(); // 0x41c650
 void FreeTextureDictionaryPool(); // 0x766640
 void FreePedStats(); // 0x6251f0
-struct CTextShutdown_54b { void Unload(bool keepMission); }; // 0x6cd8f0
-extern CTextShutdown_54b gText; // 0x949960
+extern CText gText; // 0x949960
 void CloseStreamChannels(); // 0x4063f0
 
 // 0x54b990

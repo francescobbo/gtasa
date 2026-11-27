@@ -334,7 +334,7 @@ int Func_77b340() {
     Func_421900("Available physical memory %d\n", gAvailPhys);
     Func_421900("Video memory size %d\n", gVideoMem);
     Func_421900("Available video memory %d\n", gAvailVideoMem);
-    gText.Func_6cd8f0(0);
+    gText.Unload(0);
     return 1;
 }
 
