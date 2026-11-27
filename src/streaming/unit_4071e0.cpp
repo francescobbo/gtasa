@@ -2194,10 +2194,7 @@ void Func_40f2e0(unsigned size) {
     } while (gStreamMemUsed_95c898 >= g_914074 - size);
 }
 
-struct CIdList_40f {
-    int Count(); // 0x62f660
-};
-extern CIdList_40f gLoadedVehicles_95c80c; // 0x95c80c
+extern CIdList gLoadedVehicles_95c80c; // 0x95c80c
 extern int g_914078;        // 0x914078
 bool RemoveLoadedVehicle_40d220();         // 0x40d220
 int  GetTxdNumRefs_766100(int slot);       // 0x766100
@@ -2223,7 +2220,7 @@ bool ProcessLoadingChannel_40f330(int ch) {
                     continue;
                 int size = gStreamingInfo_408[id].cdSize;
                 if (id < 20000 && gModelInfos_408[id]->GetModelType() == 6 &&
-                    gLoadedVehicles_95c80c.Count() >= g_914078 && !RemoveLoadedVehicle_40d220() &&
+                    gLoadedVehicles_95c80c.CountMembers() >= g_914078 && !RemoveLoadedVehicle_40d220() &&
                     !(gStreamingInfo_408[id].flags & 6)) {
                     short txd = *(short*)((char*)gModelInfos_408[id] + 0xa);
                     RemoveModel_408cd0(id);
@@ -2638,7 +2635,7 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
     if (CamPos_40f8()->z - gCamera.Func_521af0(0) > 50.0) {
         if (gNumPedModels >= 5 && RemoveLoadedPed_40c1c0())
             return true;
-        if (gLoadedVehicles_95c80c.Count() >= 5 && RemoveLoadedVehicle_40d220())
+        if (gLoadedVehicles_95c80c.CountMembers() >= 5 && RemoveLoadedVehicle_40d220())
             return true;
     }
     if (!gLoadingScene_9dd099) {
@@ -2646,13 +2643,13 @@ __declspec(noinline) bool Func_40e1a0(int flags) {
             return true;
         if (gNumPedModels >= 5 && RemoveLoadedPed_40c1c0())
             return true;
-        if ((gLoadedVehicles_95c80c.Count() >= 8 || (gCurrArea_408 && gLoadedVehicles_95c80c.Count() >= 5)) &&
+        if ((gLoadedVehicles_95c80c.CountMembers() >= 8 || (gCurrArea_408 && gLoadedVehicles_95c80c.CountMembers() >= 5)) &&
             RemoveLoadedVehicle_40d220())
             return true;
     }
     if (RemoveDistantStreamingObject_409ba0(true, (unsigned char)flags))
         return true;
-    if ((gLoadedVehicles_95c80c.Count() >= 8 || (gCurrArea_408 && gLoadedVehicles_95c80c.Count() >= 5)) &&
+    if ((gLoadedVehicles_95c80c.CountMembers() >= 8 || (gCurrArea_408 && gLoadedVehicles_95c80c.CountMembers() >= 5)) &&
         RemoveLoadedVehicle_40d220())
         return true;
     return gNumPedModels >= 5 && RemoveLoadedPed_40c1c0();
