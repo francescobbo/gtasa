@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "SurfaceInfos.h"
 #include "Pad.h"
 #include "Vector.h"
 #include <windows.h>
@@ -2481,9 +2482,6 @@ int Func_5dca20(int hWnd) {
 
 void Func_5d7d50();                           // 0x5d7d50 (above)
 
-struct CSurfaceInfos_c0c750 {
-    void Func_577bb0(); // 0x577bb0
-};
 void Func_5dd1c0();                           // 0x5dd1c0
 void Func_5d8f70(int a);                      // 0x5d8f70
 void Func_5d95f0();                           // 0x5d95f0
@@ -2498,7 +2496,7 @@ struct CClass_ca21e0 {
     bool Func_635e00(); // 0x635e00
 };
 extern CClass_caca10 gHandlingMgr;               // 0xcaca10
-extern CSurfaceInfos_c0c750 gSurfaceInfos;               // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos;               // 0xc0c750
 extern CClass_93c998_5d4b60 gAudio;      // 0x93c998
 extern CClass_c41308 gBreakMgr;               // 0xc41308
 extern CClass_c9d5c8 gBonePool;               // 0xc9d5c8

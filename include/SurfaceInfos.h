@@ -35,4 +35,5 @@ public:
     int Func_576dd0(int surface);    // 0x576dd0  (from unit_6cfae0.cpp)
     bool Func_576eb0(int surface);   // 0x576eb0  (from unit_6cfae0.cpp)
     int Func_576fb0(int surface);    // 0x576fb0  (from unit_6cfae0.cpp)
+    void Func_577bb0(); // 0x577bb0  (from unit_5d7270.cpp)
 };
