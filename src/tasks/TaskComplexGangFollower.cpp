@@ -97,10 +97,6 @@ struct CIkMgr_687 {
     void Func_636020(CPed* ped, int t); // 0x636020
 }; // 0x635f30
 extern CIkMgr_687 gIkMgr;             // 0xca21e0
-struct CPedView_687 {
-    CEntity* Func_5fc010(); // 0x5fc010 the held entity
-    bool Func_5fc190();     // 0x5fc190
-};
 CPed* Func_687150(CPed* ped, CPedGroup* g); // 0x687150 a partner in the group
 int ChooseStareGesture(CPed* ped, CEntity* held);  // 0x686dd0
 extern unsigned short gModelId_93ffb0;  // 0x93ffb0 CJ_BEAR_BOTTLE
@@ -260,7 +256,7 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
     }
     if (!bit0 || ped->field_534 >= 6)
         return field_8;
-    CEntity* held = ((CPedView_687*)ped)->Func_5fc010();
+    CEntity* held = (CEntity *)(((CPed*)ped)->Func_5fc010());
     if (held) {
         char* a1 = (char*)GetAssociation(ped->m_rwObject, 0x12b);
         char* a2 = (char*)GetAssociation(ped->m_rwObject, 0x12c);
@@ -285,7 +281,7 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
             if (anim)
                 return field_8;
             CPed* partner = Func_687150(ped, field_c);
-            if (!partner || ((CPedView_687*)partner)->Func_5fc010() || partner->m_weapons[partner->m_currentWeaponSlot].type)
+            if (!partner || ((CPed*)partner)->Func_5fc010() || partner->m_weapons[partner->m_currentWeaponSlot].type)
                 return field_8;
             int model = held->m_modelIndex;
             if (model == gModelId_93ffb0) {
@@ -314,7 +310,7 @@ void* CTaskComplexGangFollower::Vfunc10(void* p) {
         }
         return field_8;
     }
-    if (((CPedView_687*)ped)->Func_5fc190() || tm->Func_6ad9d0(4))
+    if (((CPed*)ped)->Func_5fc190() || tm->Func_6ad9d0(4))
         return field_8;
     int r = RandomRange(0, 500);
     if ((unsigned)(r - 0x33) <= 4) {
