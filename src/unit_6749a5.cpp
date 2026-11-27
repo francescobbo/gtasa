@@ -437,7 +437,6 @@ int Func_675900(CVehicle* veh, int door) {
 
 extern unsigned gTimeMs_6759;  // 0xc0fd74
 extern float g_bfc598; // 0xbfc598 camera heading
-struct CPlayerPed_6759 { char* GetPad(); }; // 0x6260e0
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0
 // the player gives up entering: always with the vehicle's +0x490 set; never while the pad's +0x10e is
 // set; else (after 0.5 s, or at once with 0x550db0 during subtask 0x2c0 / 0x322..0x324 / 0x331 / 0x334)
@@ -447,7 +446,7 @@ float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2)
 // 0x675960
 bool Func_675960(CPed* ped, CVehicle* vehicle, unsigned startTime, CTask* sub) {
     char* v = (char*)vehicle;
-    CPad* pad = (CPad*)((CPlayerPed_6759*)ped)->GetPad();
+    CPad* pad = (CPad*)((CPlayerPed*)ped)->GetPad();
     float heading = *(float*)((char*)ped + 0x558);
     bool instant = false;
     if (sub) {
