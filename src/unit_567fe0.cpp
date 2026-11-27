@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "PtrList.h"
 #include <windows.h>
 #include "Placeable.h"
 #include "Pool.h"
@@ -170,13 +171,12 @@ void CQuadTreeSearch_568::ForAllMatching(float* pos, void (*cb)(float*, void*)) 
     } while (s != -1 && (n = n->child[s]) != 0);
 }
 
-struct CPtrList_568 { void DeleteItem(void* item); }; // 0x542f00
 // removes item from this node's list (first hit) and from every child
 // 0x568630
 void CQuadTreeNode_568::DeleteItem(void* item) {
     for (CPtrNode_568* l = (CPtrNode_568*)items; l; l = l->next)
         if (l->item == item) {
-            ((CPtrList_568*)&items)->DeleteItem(item);
+            ((CPtrList*)&items)->DeleteItem(item);
             break;
         }
     for (int i = 0; i < 4; i++)
