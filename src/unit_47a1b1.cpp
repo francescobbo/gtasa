@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "MissionEntities.h"
 #include "Wanted.h"
 #include "VehPool.h"
 #include "PathFind.h"
@@ -2784,11 +2785,7 @@ void PushCurrentTxd();                           // 0x765cd0
 void SetCurrentTxd(int slot);                    // 0x766020
 void PopCurrentTxd();                            // 0x765ce0
 void Func_46ab90();                              // 0x46ab90 (the script txd released)
-struct CMissionEntities_c7 {
-    void Add(int handle, char type);    // 0x468700
-    void Remove(int handle, char type); // 0x46a570
-};
-extern CMissionEntities_c7 gMissionEntities_c7;     // 0xb081a8
+extern CMissionEntities gMissionEntities_c7;     // 0xb081a8
 struct CSprite_c7 { void Func_7569b0(const char* name); void* texture; }; // 0x7569b0 set texture
 extern CSprite_c7 gScriptSprites_c7[];              // 0xb0c4bc
 struct CGarage_c7 { void Func_44ac60(); char b[0xd8]; }; // 0x44ac60
