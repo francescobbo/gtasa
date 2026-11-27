@@ -441,10 +441,9 @@ void CStreamedScripts_4759::ReadStreamedScriptData() {
 }
 
 // 0x52 entries of 0x20 bytes with an id short at +6 (streamed scripts?); placeholder
-struct CUnk_476010 { int Find(short id); }; // 0x476010
 // index of the entry with this id, -1 if none
 // 0x476010
-int CUnk_476010::Find(short id) {
+int CStreamedScripts::Find(short id) {
     for (short i = 0; i < 0x52; i++)
         if (*(short*)((char*)this + i * 0x20 + 6) == id)
             return i;
@@ -565,7 +564,7 @@ struct CBrains_4762 {
     void AddNamed(short id, const char* name, char c);             // 0x46fa20
 };
 extern CBrains_4762 gBrains;                // 0xb08648
-extern CUnk_476010 gStreamedScripts;        // 0xabf4d0
+extern CStreamedScripts gStreamedScripts;        // 0xabf4d0
 extern int g_c3099c;                      // 0xc3099c
 extern char gPlayers[2][0x190];             // 0xc100d0
 extern char g_8a1d6c[];                 // 0x8a1d6c
