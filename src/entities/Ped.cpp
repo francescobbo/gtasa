@@ -27,7 +27,6 @@ extern unsigned char gActiveCam;             // 0xbfc4a1
 extern char gColModel_9e09a0[];        // 0x9e09a0 (a col model used while aiming)
 extern char* gPlayerColData;          // 0x9e09cc
 struct CCrouchTask_5fe { char pad[0x30]; char* field_30; };
-struct CEntityCol_545 { void* GetColModel(); };  // 0x545010
 int ProcessColModels_5fe(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void* cps, void* lineCps, float* lineDists,
                          bool b);                // 0x417140
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
@@ -127,7 +126,7 @@ int CPed::Vfunc22(int a0, int a1) {
     }
     CMatrix* em = e->m_matrix;
     CMatrix* mm = m_matrix;
-    int n = ProcessColModels_5fe(mm, colModel, em, ((CEntityCol_545*)e)->GetColModel(), cps, lineCp, dist, seaBed);
+    int n = ProcessColModels_5fe(mm, colModel, em, ((CEntity*)e)->GetColModel(), cps, lineCp, dist, seaBed);
     float oldZ = m_matrix->pos.z;
     float* lp = (float*)lineCp[0];
     if (!ground)
@@ -290,7 +289,7 @@ int CPed::Vfunc22(int a0, int a1) {
                 e->m_placement.UpdateMatrix(e->m_matrix);
             }
             CMatrix* m2 = e->m_matrix;
-            n = ProcessColModels_5fe(m_matrix, colModel, m2, ((CEntityCol_545*)e)->GetColModel(), cps, 0, 0, false);
+            n = ProcessColModels_5fe(m_matrix, colModel, m2, ((CEntity*)e)->GetColModel(), cps, 0, 0, false);
         }
     }
 points:
