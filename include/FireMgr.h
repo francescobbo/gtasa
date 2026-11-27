@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CFireMgr {
 public:
+    void StartFire(char* e, char* creator, float size, int a, int time, int b); // 0x549da0  (from unit_768cb0.cpp)
 };

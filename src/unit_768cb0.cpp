@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "FireMgr.h"
 #include "Cam.h"
 #include "AnimAssoc.h"
 #include "PedIntel.h"
@@ -78,8 +79,7 @@ extern CFx_768 gFx;                                     // 0xb125e0
 void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0
 CAnimAssoc* BlendAnimation_768(void* clump, int group, int id, float delta); // 0x4de870
 struct CVehDamage_768 { void InflictDamage(char* by, int weapon, float amount, CVector at); }; // 0x711d10
-struct CFireMgr_768 { void StartFire(char* e, char* creator, float size, int a, int time, int b); }; // 0x549da0
-extern CFireMgr_768 gFireManager_768;                          // 0xbff250
+extern CFireMgr gFireManager_768;                          // 0xbff250
 extern CCam gCamera;                                   // 0xbfc448
 float Func_5b5f80(unsigned char packed, float scale);      // 0x5b5f80
 struct CObjHit_768 {
