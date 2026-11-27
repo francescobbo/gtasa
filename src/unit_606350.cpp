@@ -1736,7 +1736,6 @@ bool CPedAttractor::Func_60abb0(CPed* ped) {
     return true;
 }
 
-struct CTaskStandStillV_60a { CTask* Ctor(int time, bool a, bool b, float r); }; // 0x651550 CTaskSimpleStandStill (0x20)
 extern float g_8a251c; // 0x8a251c 8.0
 // 0x60aee0
 bool CPedAttractor::Vfunc5(int a0) {
@@ -1759,7 +1758,7 @@ bool CPedAttractor::Vfunc5(int a0) {
         float f = field_48;
         CTaskComplexSequence* seq = new CTaskComplexSequence();
         void* m = CTask::operator new(0x20);
-        seq->AddTask(m ? ((CTaskStandStillV_60a*)m)->Ctor(k * 2000, false, false, g_8a251c) : 0);
+        seq->AddTask((CTask *)(m ? ((CTask*)m)->Func_651550(k * 2000, false, false, g_8a251c) : 0));
         m = CTask::operator new(0x2c);
         seq->AddTask(m ? ((CTaskGoToAttractorV_60a*)m)->Ctor(this, &pos, heading, f, k - 1, 4) : 0);
         Func_60a8b0(p, seq);
