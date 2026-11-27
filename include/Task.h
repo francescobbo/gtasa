@@ -60,6 +60,10 @@ public:
     void Func_6b07f0();                                                                      // 0x6b07f0 dtor  (from unit_617381.cpp)
     void* Ctor_6b0800(const char* name, void* target, unsigned char b, float f, int n, CVector v); // 0x6b0800 (0x78)  (from unit_617381.cpp)
     void Func_6b08b0();                                                                             // 0x6b08b0 dtor  (from unit_617381.cpp)
+    void Ctor_654510(void* fx, void* entity);                                // 0x654510 CTaskComplexUseEffect  (from unit_4c12b0.cpp)
+    void Ctor_6842c0(void* e, bool a, float b, int c, int d, float f);       // 0x6842c0 CTaskComplexSmartFleeEntity  (from unit_4c12b0.cpp)
+    void Ctor_689a60(void* a, unsigned char b);                              // 0x689a60 (0x30)  (from unit_4c12b0.cpp)
+    void Ctor_6b08c0(const char* name, void* target, char b, float f, int c, int d, int e, CVector v); // 0x6b08c0 (0x78)  (from unit_4c12b0.cpp)
 
     CTask* parent; // +0x4, set by CTaskComplex::SetSubTask (0x639ab0)
 };

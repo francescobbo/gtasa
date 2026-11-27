@@ -207,14 +207,6 @@ struct CAttractorMgr_4c2 { bool HasSpace(void* fx, void* entity); }; // 0x607dd0
 CAttractorMgr_4c2* GetPedAttractorManager(); // 0x608cd0
 extern float g_9484d4; // 0x9484d4
 extern int g_8ba7a8;   // 0x8ba7a8
-struct CTaskCtors_4c2 {
-    void Ctor_6b08c0(const char* name, void* target, char b, float f, int c, int d, int e, CVector v); // 0x6b08c0 (0x78)
-    void Ctor_654510(void* fx, void* entity);                                // 0x654510 CTaskComplexUseEffect
-    void Ctor_6842c0(void* e, bool a, float b, int c, int d, float f);       // 0x6842c0 CTaskComplexSmartFleeEntity
-    void Ctor_689a60(void* a, unsigned char b);                              // 0x689a60 (0x30)
-    void Ctor_6b0740(const char* name, void* target, unsigned char b, float f, CVector v); // 0x6b0740 (0x74)
-    void Ctor_6b0800(const char* name, void* target, unsigned char b, float f, int n, CVector v); // 0x6b0800 (0x78)
-};
 struct CIntelR_4c2 { CTask* Func_61d280(int type); }; // 0x61d280
 // response to a chat partner event: a chat task with the partner (+0x10) unless chatting (0x4b4)
 // 0x4c29a0
@@ -229,7 +221,7 @@ void CEventHandler_4cd::Response_4c29a0(CEvent* ev, CTask* active, CTask* simple
         return;
     }
     rand();
-    CTaskCtors_4c2* t = (CTaskCtors_4c2*)CTask::operator new(0x78);
+    CTask* t = (CTask*)CTask::operator new(0x78);
     if (t) {
         CVector z = { 0.0f, 0.0f, 0.0f };
         t->Ctor_6b08c0("EventChatPartnerResponse", target, b, 0.5f, 4, 1, 0, z);
@@ -244,7 +236,7 @@ void CEventHandler_4cd::Response_4c2c10(CEvent* ev, CTask* active, CTask* simple
     if (!target)
         return;
     ((CPed*)ped)->Func_60bd00(0x45, 0, 1.0f, 0, 0, 0);
-    CTaskCtors_4c2* t = (CTaskCtors_4c2*)CTask::operator new(0x40);
+    CTask* t = (CTask*)CTask::operator new(0x40);
     if (t)
         t->Ctor_6842c0(target, true, 100.0f, -1, g_8ba7a8, g_9484d4);
     field_24 = (CTask*)t;
@@ -265,7 +257,7 @@ void CEventHandler_4cd::Response_4c2cb0(CEvent* ev, CTask* active, CTask* simple
         return;
     case 0xe9:
         if (GetPedAttractorManager()->HasSpace(fx, entity)) {
-            CTaskCtors_4c2* t = (CTaskCtors_4c2*)CTask::operator new(0x24);
+            CTask* t = (CTask*)CTask::operator new(0x24);
             if (t)
                 t->Ctor_654510(fx, entity);
             field_24 = (CTask*)t;
@@ -328,7 +320,7 @@ void CEventHandler_4cd::Response_4c2350(CEvent* event, CTask*, CTask* simplest) 
 // 0x4c4230
 void CEventHandler_4cd::Response_4c4230(CEvent* ev, CTask* active, CTask* simplest) {
     char* e = (char*)ev;
-    CTaskCtors_4c2* t = (CTaskCtors_4c2*)CTask::operator new(0x30);
+    CTask* t = (CTask*)CTask::operator new(0x30);
     if (t)
         t->Ctor_689a60(*(void**)(e + 0xc), *(unsigned char*)(e + 0x10));
     field_24 = (CTask*)t;
@@ -345,13 +337,13 @@ void CEventHandler_4cd::Response_4c42b0(CEvent* ev, CTask* active, CTask* simple
     }
     int n = *(int*)(e + 0xc);
     CVector z = { 0.0f, 0.0f, 0.0f };
-    CTaskCtors_4c2* t;
+    CTask* t;
     if (n == 0) {
-        t = (CTaskCtors_4c2*)CTask::operator new(0x74);
+        t = (CTask*)CTask::operator new(0x74);
         if (t)
             t->Ctor_6b0740("CompPartnerTaskResp", target, *(unsigned char*)(e + 0x14), *(float*)(e + 0x18), z);
     } else if (n >= 1 && n <= 6) {
-        t = (CTaskCtors_4c2*)CTask::operator new(0x78);
+        t = (CTask*)CTask::operator new(0x78);
         if (t)
             t->Ctor_6b0800("CompPartnerTaskResp", target, *(unsigned char*)(e + 0x14), *(float*)(e + 0x18), n - 1, z);
     } else
