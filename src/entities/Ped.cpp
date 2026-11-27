@@ -391,8 +391,7 @@ bool CPed::Func_5ff670() {
 
 extern char* gModelInfos_b12818_5ff[]; // 0xb12818
 struct CModelInfoRefs_5ff { void AddRef(); void RemoveRef(); }; // 0x4ceb90, 0x4ceba0
-struct CFxManager_5ff { void Func_4b0db0(void* fx); };     // 0x4b0db0 kills the weapon's fx system
-extern CFxManager_5ff gFxManager_5ff;                      // 0xb12650
+extern CFxManager gFxManager_5ff;                      // 0xb12650
 char* GetAtomicHierarchyId(void* clump);                        // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                     // 0x761690
 int   RpSkinGeometryGetSkin(void* geometry);                     // 0x7fbd60 (skin)
@@ -406,7 +405,7 @@ void CPed::RemoveWeaponModel(int model) {
     if (m_pedType == 0 || m_pedType == 1) {
         char slot = m_currentWeaponSlot;
         if (m_weapons[slot].field_18) {
-            gFxManager_5ff.Func_4b0db0((void*)m_weapons[slot].field_18);
+            gFxManager_5ff.DestroyFxSystem((CFxSystem *)((void*)m_weapons[slot].field_18));
             m_weapons[slot].field_18 = 0;
         }
     }
@@ -2383,7 +2382,7 @@ void CPed::ProcessControl() {
                     }
                 }
             } else if (w->field_18) {
-                gFxManager_5ff.Func_4b0db0((void*)w->field_18);
+                gFxManager_5ff.DestroyFxSystem((CFxSystem *)((void*)w->field_18));
                 w->field_18 = 0;
             }
         }
