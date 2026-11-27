@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "ObjectPool.h"
 #include "StreamedScripts.h"
 #include "MissionEntities.h"
 #include "Wanted.h"
@@ -1296,8 +1297,7 @@ char CRunningScript::ProcessCommands2600To2699(int command) {
 }
 
 extern signed char gLanguage; // 0xc339bc
-struct CObjectPool_f { char* AtHandle(int h); }; // 0x46a0d0
-extern CObjectPool_f* gObjectPool_f;            // 0xc018b4
+extern CObjectPool* gObjectPool_f;            // 0xc018b4
 extern char gCarGenerators_f[][0x20];          // 0xca8a70
 int AddCarGenerator_f(float x, float y, float z, float angle, int model, short c1, short c2,
                       unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
