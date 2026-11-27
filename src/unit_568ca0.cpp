@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "VecMag.h"
 #include "AudioEngine.h"
 #include "Text.h"
 #include "Audio.h"
@@ -696,7 +697,6 @@ extern CVector gStreamPos;     // 0xc09aac
 extern int gStreamFlags_c07784;       // 0xc07784
 void RequestModel_56b(int model, int flags); // 0x408b00
 // ---- render list setup (slice3 round 3); model info virtuals: +4 atomic info, +0x10 type, +0x14 time info
-struct CVecMag_56a { float Magnitude(); };                         // 0x408600
 void Func_569780(CEntity* e, float d);   // 0x569780
 extern int gMirrorsOn;          // 0xce9500
 extern char g_bfc060, g_abaa48, g_bfc46a, g_bfc4a1; // 0xbfc060 0xabaa48 0xbfc46a 0xbfc4a1
@@ -726,7 +726,7 @@ static inline void EntVirt_56a(CEntity* e, int slot) { ((void(__thiscall*)(CEnti
 static inline CVector* EntPos_56a(CEntity* e) { return e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement; }
 static inline float CamDist_56a(CVector* p) {
     CVector d = {p->x - gStreamPos.x, p->y - gStreamPos.y, p->z - gStreamPos.z};
-    return ((CVecMag_56a*)&d)->Magnitude();
+    return ((CVecMag*)&d)->Magnitude();
 }
 static inline void PushLodPair_56a(CEntity* e, float d) {
     *(CEntity**)gLodPairs_c0778c = e;
