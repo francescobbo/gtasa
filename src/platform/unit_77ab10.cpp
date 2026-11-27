@@ -1,5 +1,6 @@
 // Unit row 0x77ab10-0x77c230 (no RTTI; boundaries not determined): platform helpers.
 #include <windows.h>
+#include "Text.h"
 #include <math.h>
 #include <d3d9.h>
 #define DIRECTINPUT_VERSION 0x0800
@@ -161,12 +162,7 @@ int Func_77afd0(CUnk_77ab10_2* p0) { return p0->field_2 & 255; }
 int Func_77aff0(CUnk_77ab10* p0) { return p0->field_0 & -0x20000001; }
 
 // 0x949960: looks up text by key ("WIN_TTL", "WIN_95", ...) for the message boxes.
-class CClass_949960 {
-public:
-    char* Func_6cda20(const char* key); // 0x6cda20
-    void  Func_6cd8f0(bool keepSecond); // 0x6cd8f0
-};
-extern CClass_949960 gText; // 0x949960
+extern CText gText; // 0x949960
 
 class CClass_c33938 {
 public:
@@ -316,11 +312,11 @@ int Func_77b340() {
     gDxVersion = GetDirectXVersion();
     Func_421900("DirectX version 0x%x\n", gDxVersion);
     if (gOsType == 0) {
-        MessageBoxA(NULL, gText.Func_6cda20("WIN_95"), gText.Func_6cda20("WIN_TTL"), 0);
+        MessageBoxA(NULL, gText.Get("WIN_95"), gText.Get("WIN_TTL"), 0);
         return 0;
     }
     if (gDxVersion < 0x900) {
-        MessageBoxA(NULL, gText.Func_6cda20("WIN_DX"), gText.Func_6cda20("WIN_TTL"), 0);
+        MessageBoxA(NULL, gText.Get("WIN_DX"), gText.Get("WIN_TTL"), 0);
         return 0;
     }
     MEMORYSTATUS ms;
@@ -331,7 +327,7 @@ int Func_77b340() {
     gAvailVirtual = ms.dwAvailVirtual;
     GetVideoMemory(&gVideoMem, &gAvailVideoMem);
     if (!HaveSoundCard()) {
-        MessageBoxA(NULL, gText.Func_6cda20("WIN_NSC"), gText.Func_6cda20("WIN_TTL"), MB_ICONWARNING);
+        MessageBoxA(NULL, gText.Get("WIN_NSC"), gText.Get("WIN_TTL"), MB_ICONWARNING);
         return 0;
     }
     Func_421900("Physical memory size %d\n", gTotalPhys);

@@ -154,7 +154,7 @@ public:
     void  Func_6cd8f0(bool keepSecond);
     void  CopyMissionTextName(char* out);
     void  LoadMissionText(const char* name); // 0x6cd5a0 (name from behaviour)
-    char* Func_6cda20(const char* key);
+    char* Get(const char* key);
     void  Func_6cd370(); // 0x6cd370
     CTable_6cce50 keys;     // +0x0
     CTable_6ccf90 tdat;     // +0x8
@@ -922,7 +922,7 @@ char* CTable_6cd9d0::Func_6cd9d0(const char* key, bool* found) {
 }
 
 // 0x6cda20
-char* CClass_949960::Func_6cda20(const char* key) {
+char* CClass_949960::Get(const char* key) {
     char tmp[28];
     if (*key != ' ' && *key) {
         CTable_6cce50::Key* k = keys.Func_6ccf30(HashKeyUpper(key), keys.keys, 0, (unsigned short)(keys.nKeys - 1));
@@ -994,7 +994,7 @@ void CClass_949960::Func_6cdba0(bool keepSecond) {
     for (unsigned i = 0; i < keys.nKeys; i++)
         keys.keys[i].offset += (unsigned)tdat.data;
     FileClose(f);
-    strcpy(cdError, GxtToAnsi(Func_6cda20("CDERROR"), 0));
+    strcpy(cdError, GxtToAnsi(Get("CDERROR"), 0));
     field_22 = true;
     SetWorkDir("");
     if (!keepSecond && g_bffbe0 && !field_23) {
