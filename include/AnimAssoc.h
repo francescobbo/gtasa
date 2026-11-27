@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CAnimAssoc {
 public:
+    void Func_4d8e10(void* cb, int data); // 0x4d8e10  (from unit_65e5f0.cpp)
 };
