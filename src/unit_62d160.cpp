@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "TaskMgr.h"
 #include "EventGroup.h"
 #include "Camera.h"
 #include "Event.h"
@@ -930,7 +931,6 @@ remove:
 
 #include "Task.h"
 class CEvent;
-struct CTaskMgr_630 { void SetTask(CTask* t, int slot, int a); }; // 0x6add10
 // ---- 0x6301e0: a new ped of the type at pos (in the world; with its default tasks when asked)
 struct CPedInit_630 {
     void* Func_5f9b50(int type, int model);   // 0x5f9b50 CCivilianPed ctor
@@ -1125,7 +1125,7 @@ placed:
     if (!tasks)
         return ped;
     {
-        CTaskMgr_630* tm = (CTaskMgr_630*)((char*)ped->m_intelligence + 4);
+        CTaskMgr* tm = (CTaskMgr*)((char*)ped->m_intelligence + 4);
         CTask* t;
         if (ped->m_pedType == 6) {
             void* m = CTask::operator new(0x50);
@@ -1137,7 +1137,7 @@ placed:
             tm->SetTask(w, 3, 0);
             void* m2 = CTask::operator new(0x20);
             t = m2 ? (CTask*)((CTaskInit_630*)m2)->Func_651550(0, 1, 0, 8.0f) : 0;
-            tm = (CTaskMgr_630*)((char*)ped->m_intelligence + 4);
+            tm = (CTaskMgr*)((char*)ped->m_intelligence + 4);
         } else {
             t = GetWanderTaskByPedType_69ece0_630(ped);
         }
