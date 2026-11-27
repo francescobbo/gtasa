@@ -770,7 +770,6 @@ extern CVehPool_f* gVehiclePool_f;               // 0xc018ac
 extern CCamera gCamera_f;                      // 0xbfc448
 extern char gFlag;                      // 0xabbe28
 extern CPedPool* gPedPool_f;                   // 0xc018a8
-struct CPedIntel_f { void* Func_61d410(); };     // 0x61d410
 extern CAudio gAudio_f;                        // 0x93c998
 struct CObjectPool_f2 { char* AtHandle(int h); }; // 0x46a0d0
 extern CObjectPool_f2* gObjectPool_f2;           // 0xc018b4
@@ -1086,7 +1085,7 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         return 0;
     case 0x965: // condition: ped (handle) intelligence 0x61d410 non-null
         CollectParameters(1);
-        UpdateCompareFlag(((CPedIntel_f*)*(char**)(gPedPool_f->AtHandle(gScriptParams[0]) + 0x47c))->Func_61d410() != 0);
+        UpdateCompareFlag(((CPedIntel*)*(char**)(gPedPool_f->AtHandle(gScriptParams[0]) + 0x47c))->Func_61d410() != 0);
         return 0;
     case 0x97a: { // audio 0x5134e0 (sound param 3 at x, y, z)
         CollectParameters(4);

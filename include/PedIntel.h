@@ -17,4 +17,5 @@ public:
     void Func_624900(); // 0x624900  (from Ped.cpp)
     void* Func_61d310(); // 0x61d310  (from unit_768cb0.cpp)
     void Func_61da30(bool setDefault); // 0x61da30  (from unit_47a1b1.cpp)
+    void* Func_61d410(); // 0x61d410  (from unit_47a1b1.cpp)
 };
