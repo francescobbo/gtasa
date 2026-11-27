@@ -773,8 +773,7 @@ extern CCamera gCamera_f;                      // 0xbfc448
 extern char gFlag;                      // 0xabbe28
 extern CPedPool* gPedPool_f;                   // 0xc018a8
 extern CAudio gAudio_f;                        // 0x93c998
-struct CObjectPool_f2 { char* AtHandle(int h); }; // 0x46a0d0
-extern CObjectPool_f2* gObjectPool_f2;           // 0xc018b4
+extern CObjectPool* gObjectPool_f2;           // 0xc018b4
 struct CVehNodes_96d {
     int Func_70d7f0(int kind); // 0x70d7f0
     int Func_70dc60(int kind); // 0x70dc60
