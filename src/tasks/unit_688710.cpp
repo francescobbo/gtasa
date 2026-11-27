@@ -615,7 +615,6 @@ CTask* CTaskComplexSignalAtPed::Clone() { return new CTaskComplexSignalAtPed(fie
 CTask* CTaskComplexProstituteSolicit::Clone() { return new CTaskComplexProstituteSolicit(field_c); }
 
 // ---- 0x68add0 CTaskComplexGangLeader::Vfunc10 (control)
-struct CPedHeld_68b { char* Func_5fc010(); bool Func_5fc190(); }; // 0x5fc010 the held object, 0x5fc190 (this: the ped)
 bool Func_686ed0();                         // 0x686ed0 the gangs anim block is wanted
 int GetAnimBlockIndex_68b(const char* name);    // 0x4ddac0
 extern char gAnimBlocks_68b[][0x20];            // 0xbd4b90 (+0x10 loaded)
@@ -680,7 +679,7 @@ void* CTaskGangHasslePed::Vfunc10(void* p) {
     }
     CPed* ped = static_cast<CPed*>(p);
     CTaskMgr2_689* manager = reinterpret_cast<CTaskMgr2_689*>(reinterpret_cast<char*>(ped->m_intelligence) + 4);
-    if (field_1c && !reinterpret_cast<CPedHeld_68b*>(ped)->Func_5fc190() && !manager->Func_6ad9d0(4)) {
+    if (field_1c && !reinterpret_cast<CPed*>(ped)->Func_5fc190() && !manager->Func_6ad9d0(4)) {
         int roll = RandomStareRoll_688(0, 200);
         if (roll >= 51 && roll < 56) {
             void* mem = CTask::operator new(0x20);
@@ -874,9 +873,9 @@ void* CTaskComplexGangLeader::Vfunc10(void* p) {
     }
     if (!field_34 || ped->field_534 >= 6)
         return field_8;
-    CEntity* held = (CEntity*)((CPedHeld_68b*)ped)->Func_5fc010();
+    CEntity* held = (CEntity*)((CPed*)ped)->Func_5fc010();
     if (!held) {
-        if (((CPedHeld_68b*)ped)->Func_5fc190() || ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(4))
+        if (((CPed*)ped)->Func_5fc190() || ((CUnk_6ac4b8_2*)((char*)ped->m_intelligence + 4))->Func_6ad9d0(4))
             return field_8;
         int r = RandomRange_68b(0, 500);
         CTask* t;
@@ -923,7 +922,7 @@ void* CTaskComplexGangLeader::Vfunc10(void* p) {
     if (a12b || a12c || a12d || a12e)
         return field_8;
     CPed* partner = Func_687150(ped, field_c);
-    if (!partner || ((CPedHeld_68b*)partner)->Func_5fc010()
+    if (!partner || ((CPed*)partner)->Func_5fc010()
         || *(int*)((char*)partner + 0x5a0 + *(char*)((char*)partner + 0x718) * 0x1c))
         return field_8;
     if (model == (short)gModelId_93ffb0)

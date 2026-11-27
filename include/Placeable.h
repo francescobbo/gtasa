@@ -509,6 +509,7 @@ public:
     void Func_5fadf0(); // 0x5fadf0  (from unit_66c0b0.cpp)
     void Func_602890(); // 0x602890  (from unit_66c0b0.cpp)
     float Func_5fc1e0(); // 0x5fc1e0  (from unit_62d160.cpp)
+    bool Func_5fc190(); // 0x5fc190  (from unit_688710.cpp)
     // fields: offsets proven by Ped.cpp and the ctor (0x6044a0); names only where behaviour shows them
     CAEPedAudioEntity m_audio;             // +0x138
     CAEPedSpeechAudioEntity m_speechAudio; // +0x294
