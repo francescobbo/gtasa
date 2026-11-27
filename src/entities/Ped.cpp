@@ -1616,12 +1616,9 @@ give:
     Func_6025c0(GetWeaponInfo_7771e0(m_weapons[slot].type, 1)->slot);
 }
 
-struct CPedEjectionWeapon_602 {
-    void Func_602890();
-};
 
 // 0x602890
-void CPedEjectionWeapon_602::Func_602890() {
+void CPed::Func_602890() {
     CPed* ped = (CPed*)this;
     if (ped->m_playerData)
         *(unsigned*)(ped->m_playerData + 0x34) &= ~0x800u;
