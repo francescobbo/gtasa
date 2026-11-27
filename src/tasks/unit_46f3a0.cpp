@@ -1,4 +1,5 @@
 #include <math.h>
+#include "Sequence.h"
 #include "ObjectPool.h"
 #include "StreamedScripts.h"
 #include "TaskMgr.h"
@@ -586,9 +587,6 @@ struct CScriptedTasks_4703 {
     void Func_624d60(char* ped, int command, void* task); // 0x624d60
 };
 extern char g_c98580[][0x14];     // 0xc98580
-struct CSequence_4703 {
-    bool AddTask(void* t); // 0x6550a0
-};
 extern char gSequences[][0x40];         // 0xca5108
 extern int gOpenSequence;               // 0x946bb8
 // the hold / pick-up object task commands (0x70a, 0x9a0): ped (-1: the open sequence), object, offset, bone,
@@ -632,7 +630,7 @@ void CRunningScript::Func_470360(int command) {
     void* s = TaskNew_4703(0x14);
     if (s)
         ((CTaskAffect_4703*)s)->Ctor(1, 4, (int)t);
-    ((CSequence_4703*)gSequences[gOpenSequence])->AddTask(s);
+    ((CSequence*)gSequences[gOpenSequence])->AddTask(s);
 }
 
 // 0x4706a0
