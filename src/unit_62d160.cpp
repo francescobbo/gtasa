@@ -1414,7 +1414,6 @@ struct CEventAttractorRaw_631 {
     void* Func_4b6bc0(char* fx, CEntity* e, bool b); // 0x4b6bc0 CEventAttractor ctor
     void Func_4b6c70();                               // 0x4b6c70 dtor
 };
-struct CEventGroup_631 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
 extern float g_8a5624_631; // 0x8a5624 0.02
 // a scripted-population ped of the model at pos for the attractor fx (of e), when no ped is within
 // 0.35 in 2d and the attractor has space: created by the population (1), state mode (-1: 2),
@@ -1454,7 +1453,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     char ev[0x20];
     ((CEventAttractorRaw_631*)ev)->Func_4b6bc0(fx, e, 1);
     *(short*)(ev + 0xe) = 0xe9;
-    ((CEventGroup_631*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add((CEvent*)ev, 0);
+    ((CEventGroup*)(*(char**)((char*)ped + 0x47c) + 0x68))->Add((CEvent*)ev, 0);
     (*(CIntel_631**)((char*)ped + 0x47c))->Func_61dfa0();
     (*(CIntel_631**)((char*)ped + 0x47c))->Func_624900();
     ((CEventAttractorRaw_631*)ev)->Func_4b6c70();
