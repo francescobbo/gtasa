@@ -7,4 +7,5 @@ class CMembership {
 public:
     CPed* Func_6120c0(int i); // 0x6120c0  (from unit_627771.cpp)
     int Func_6121a0(); // 0x6121a0  (from unit_627771.cpp)
+    void* GetLeader(); // 0x6120b0  (from unit_4c5f0e.cpp)
 };
