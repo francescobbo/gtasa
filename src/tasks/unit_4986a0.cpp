@@ -240,9 +240,6 @@ struct CPickup_lb6 {
     char d[0x20];
 };
 extern CPickup_lb6 gPickups[];   // 0x9f02d8
-struct CTask63eff0_lb6 {
-    void Ctor_63eff0(void* e, int a, int b, int c, int d, int time); // 0x63eff0
-};
 struct CTask660a30_lb6 {
     void Ctor_660a30(char* veh); // 0x660a30
 };
@@ -346,7 +343,7 @@ char CRunningScript::ProcessCommands1600To1699(int command) {
         float pos[3] = {*(float*)&gScriptParams[1], *(float*)&gScriptParams[2], *(float*)&gScriptParams[3]};
         void* t = TaskNew(0x3c);
         if (t)
-            ((CTask63eff0_lb6*)t)->Ctor_63eff0(0, (int)pos, 0, 0, 500, gScriptParams[4]);
+            ((CTask*)t)->Ctor_63eff0(0, (int)pos, 0, 0, 500, gScriptParams[4]);
         Func_46ad60(ped, t, command);
         return 0;
     }
