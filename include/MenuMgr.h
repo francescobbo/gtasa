@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CMenuMgr {
 public:
+    void ShowMessage(const char* key, int a, int b); // 0x58cfd0  (from unit_4045f0.cpp)
 };

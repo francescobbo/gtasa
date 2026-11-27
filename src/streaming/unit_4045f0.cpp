@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "MenuMgr.h"
 #include "QuadTreeNode.h"
 #include "Camera.h"
 #include "Vector.h"
@@ -406,8 +407,7 @@ void LoadIpls(float x, float y, float z, char noLookAhead) {
 }
 
 extern CCamera gCamera;                // 0xbfc448
-struct CMenuMgr_4054 { void ShowMessage(const char* key, int a, int b); }; // 0x58cfd0
-extern CMenuMgr_4054 gMenu;                 // 0xc33938
+extern CMenuMgr gMenu;                 // 0xc33938
 void SuspendCounter();                      // 0x57a7e0
 void ResumeCounter();                       // 0x57a810
 extern float gIplLoadMargin_8a1be0;              // 0x8a1be0
