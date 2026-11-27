@@ -2354,7 +2354,6 @@ char* FindPlayerPed_605(int player);                     // 0x560ee0
 struct CPedGroupMembership_605 { bool IsMember(CPed* p); }; // 0x612120
 extern char gPedGroups_c96788[];                     // 0xc96788 (group membership, 0x2d4 per group)
 extern char g_c100b6;                                // 0xc100b6
-struct CPedIntel_605 { void Process(); void Func_624900(); }; // 0x623990, 0x624900
 bool BloodOn();                                  // 0x54d750
 void AddParticle_605(int type, void* tex, CVector* pos, float size, float a, float b, float c, int alpha, int d,
                      int e, int f, float g, int life, float h); // 0x746680
@@ -2478,7 +2477,7 @@ void CPed::ProcessControl() {
             return;
         }
     }
-    ((CPedIntel_605*)m_intelligence)->Process();
+    ((CPedIntel*)m_intelligence)->Process();
     bool standing = field_46c & 1;
     if (!standing && 0.25f < m_moveSpeed[2]) {
         if (m_playerData)
@@ -2498,7 +2497,7 @@ void CPed::ProcessControl() {
     GivePendingWeapon();
     ProcessFootsteps();
     field_474 &= 0xffef7fff;
-    ((CPedIntel_605*)m_intelligence)->Func_624900();
+    ((CPedIntel*)m_intelligence)->Func_624900();
     if (m_pedState != 0x37)
         UpdateHeadingAndLean();
     UpdateMoveSpeed();
