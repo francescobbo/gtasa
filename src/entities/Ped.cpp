@@ -851,10 +851,6 @@ CVector* CPed::GetBonePosition_600510(CVector* out, int bone, bool update) {
     return out;
 }
 
-struct CTaskMgr_6005 {
-    void* FindTaskByType(int type);         // 0x6ad8f0
-    void SetTaskSecondary(void* t, int slot); // 0x6adda0
-};
 void WorldAdd_6005(CEntity* e);                         // 0x57c410
 struct CTaskHold_6005 { CTaskHold_6005* Ctor(CEntity* e, CVector* off, int bone, int flags, int anim, int group, int b); }; // 0x6bf5a0
 void* TaskNew(unsigned int size);                  // 0x639c00
@@ -862,7 +858,7 @@ void* TaskNew(unsigned int size);                  // 0x639c00
 // the ped already holds one (unless replace)
 // 0x6005e0
 CObject* CPed::CreateHeldObject(int model, char replace) {
-    CTaskMgr_6005* tm = (CTaskMgr_6005*)((char*)m_intelligence + 4);
+    CTaskMgr* tm = (CTaskMgr*)((char*)m_intelligence + 4);
     void* held = tm->FindTaskByType(0x133);
     bool dropped = false;
     if (((CPed*)this)->GetHeldEntity() && replace) {
@@ -885,7 +881,7 @@ CObject* CPed::CreateHeldObject(int model, char replace) {
     CVector off = {0.0f, 0.0f, 0.0f};
     void* t = TaskNew(0x3c);
     t = t ? ((CTaskHold_6005*)t)->Ctor(o, &off, 6, 0x10, 0xbf, 0, 1) : 0;
-    ((CTaskMgr_6005*)((char*)m_intelligence + 4))->SetTaskSecondary(t, 4);
+    ((CTaskMgr*)((char*)m_intelligence + 4))->SetTaskSecondary((CTask *)(t), 4);
     return o;
 }
 
