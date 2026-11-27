@@ -1,6 +1,6 @@
 // units.txt row 0x5cca20-0x5cd0de: CCutsceneObject (RTTI; layout include/Placeable.h).
 // Placeholder names (Func_<addr>, field_<off>, g_<addr>) wherever no evidence names them.
-#include "Placeable.h"
+#include "Object.h"
 
 void Func_5f18a0(int); // 0x5f18a0
 void* GetAnimHierarchyFromClump(void* clump);  // 0x761960

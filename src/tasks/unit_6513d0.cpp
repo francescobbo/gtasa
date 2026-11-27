@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
 struct CIntelView_651 { void* Func_61d440(char a); }; // 0x61d440
 struct CFacialView_651 { void Func_6c06f0(float a, float b); }; // 0x6c06f0
 void* Func_4de870_651(void* clump, int group, int id, float delta); // 0x4de870 blend

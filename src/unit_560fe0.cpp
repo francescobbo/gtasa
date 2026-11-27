@@ -3,7 +3,8 @@
 #include "Camera.h"
 #include "Pad.h"
 #include <windows.h>
-#include "Placeable.h"
+#include "PlayerPed.h"
+#include "Vehicle.h"
 #include "Pool.h"
 #include <stdio.h>
 #include <new>

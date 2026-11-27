@@ -54,7 +54,7 @@ void CUnk_50e9b7::Func_50ea50() {
 #include <math.h>
 #include "AEAudioEntity.h"
 #include "AESound.h"
-#include "Placeable.h"
+#include "Entity.h"
 extern unsigned gTimeMs;       // 0xc0fd74
 extern char* gFrontendVolumes; // 0xc5d0fc
 extern float g_93c614[2];          // 0x93c614 (the alternating speed of event 0x95)

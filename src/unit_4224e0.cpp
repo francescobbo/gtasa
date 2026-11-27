@@ -2,7 +2,8 @@
 #include "EventGroup.h"
 #include "Camera.h"
 #include "Pool.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>

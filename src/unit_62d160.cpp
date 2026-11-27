@@ -6,7 +6,9 @@
 #include "Matrix.h"
 #include <string.h>
 #include <stdio.h>
-#include "Placeable.h"
+#include "Dummy.h"
+#include "Object.h"
+#include "Ped.h"
 #include <new>
 
 // Unit 0x62d160-0x6347f0 (split from unit_627771.cpp; start: low objmap boundary, behaviour agrees):

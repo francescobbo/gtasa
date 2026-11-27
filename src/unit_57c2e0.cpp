@@ -1,7 +1,9 @@
 #include "Vector.h"
 #include "EventGroup.h"
 #include <windows.h>
-#include "Placeable.h"
+#include "Object.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include "Pool.h"
 #include <stdio.h>
 #include <new>

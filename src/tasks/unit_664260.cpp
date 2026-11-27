@@ -7,7 +7,9 @@
 // 0x664320
 int CTaskComplexDragPedFromCar::GetTaskType() { return 703; }
 
-#include "Placeable.h"
+#include "Ped.h"
+
+#include "Vehicle.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedGroup.h"
 #include "AEAudioEntity.h"

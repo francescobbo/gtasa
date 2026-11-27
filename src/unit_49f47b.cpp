@@ -71,7 +71,8 @@ public:
 };
 
 #include "Vector.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 extern float gWind;    // 0xd0d040 wind strength
 extern CVector gWindX;  // 0xd0d098 wind direction
 class CUnk_4b02b2 { // placeholder: class unknown

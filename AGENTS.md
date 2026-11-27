@@ -62,7 +62,7 @@ details in `docs/binary-facts.md`.
 - **Names need evidence:** RTTI class names, strings, a real API/SDK, or clear behaviour (say so in a
   comment). Otherwise `field_<offset>` / placeholders. Never fill in names from memory.
 - **Layouts come from the binary:** declare only what matched code proves; comment offsets (`// +0xc`).
-  One shared header per class or family (`include/Placeable.h` for the entity hierarchy,
+  One shared header per class or family (`include/Placeable.h`, `Entity.h`, `Physical.h`, `Ped.h`, `PlayerPed.h`, `Object.h`, `Vehicle.h`, `Automobile.h`, `Bike.h`, `Building.h`, `Dummy.h` for the entity hierarchy, each including its base;
   `Matrix.h`, `Vector.h`, `Rect.h`, `Weapon.h`, `include/tasks/`, `include/events/`, `include/AE*.h`) with a size check
   (`typedef char X_size_check[sizeof(X) == 0x38 ? 1 : -1];`). No per-file copies of a class.
 - `tools/exe/build.py` resolves addresses by name: overloaded functions need distinct names.

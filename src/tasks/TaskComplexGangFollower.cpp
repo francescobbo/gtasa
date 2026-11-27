@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "Event.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
 CReferenced* FindPlayerPed(int player); // 0x560ee0
 int GetAnimBlockIndex(const char* name); // 0x4ddac0
 void RemoveAnimBlockRef(int i);          // 0x4de160

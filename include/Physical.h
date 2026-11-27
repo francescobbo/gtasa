@@ -1,0 +1,96 @@
+#pragma once
+// CPhysical (split out of Placeable.h). Conventions: see Placeable.h.
+#include "Entity.h"
+
+// fields from the ctor (0x5531f0, its last store is +0x134) and 0x553d70
+class CPhysical : public CEntity { // vtable 0x8ae7c4
+public:
+    CPhysical();           // 0x5531f0
+    virtual ~CPhysical();  // 0x553420 (slot 0: 0x5558a0)
+    void ApplyMoveSpeed(); // 0x553d70 position += move speed * time step (0xc0fd50)
+    void SetMoveSpeed(float x, float y, float z); // 0x443d90
+    void AddToMovingList();      // 0x5537f0 (node in field_b4)
+    void RemoveFromMovingList(); // 0x553850
+    // collision against the sector lists (unit_5596f8.cpp)
+    bool ApplyCollision(CEntity* other, void* colPoint, float* a, float* b); // 0x559700 (name from behaviour)
+    bool ProcessCollisionSector(int x, int y);  // 0x55c9d0 one sector (name from behaviour)
+    bool ProcessCollisionRepeatSector(void* lists);   // 0x55de60 a sector's two entity lists (name from behaviour)
+    bool ProcessCollisionSectors();              // 0x55e750 every sector under the bound rect (name from behaviour)
+    bool ProcessCollisionEntrySectors();              // 0x55e910 the entities on field_b0's list (name from behaviour)
+    void RecordCollision(float a, CEntity* other, void* colPoint, float b); // 0x5538b0 (name from behaviour)
+    bool ApplyFrictionBetween(CEntity* other, float f, void* colPoint); // 0x5568e0 (name from behaviour)
+    void UpdateSectorEntries();              // 0x553530 (end of 0x55e970 / 0x55ee80) (name from behaviour)
+    bool ProcessShiftSector(int x, int y);  // 0x5575f0 one sector (0x55e970's first pass) (name from behaviour)
+    void ApplySpeed();              // 0x558b70 (moves by the speeds and the time step) (name from behaviour)
+    bool ApplySoftCollision(CEntity* other, void* colPoint, float* a); // 0x5547c0 (name from behaviour)
+    bool ApplyBuildingCollision(CEntity* other, void* colPoint, float* a, CVector* moveOut, CVector* turnOut); // 0x555cd0 (name from behaviour)
+    bool ApplyFriction(float f, void* colPoint); // 0x5563b0 (name from behaviour)
+    bool Func_55b230(CEntity* other, void* colPoint, float* a, float* b); // 0x55b230
+    void ApplyMoveForce(CVector f);     // 0x5539e0 (a move impulse) (name from behaviour)
+    void ApplyFrictionMoveForce(CVector f);     // 0x554020 (the same into the push move speed +0x5c) (name from behaviour)
+    void ApplyForce(CVector f, CVector point, bool turn); // 0x553b20 (an impulse at a point) (name from behaviour)
+    CVector* GetSpeedAtPoint(CVector* out, CVector point); // 0x553ca0 the speed at a point (by value in the original; same ABI: hidden result pointer) (name from behaviour)
+    void ApplyFrictionForce(CVector f, CVector point); // 0x554180 (name from behaviour)
+    bool ApplyStaticCollision(CEntity* other, void* colPoint, float* a); // 0x5544e0 (name from behaviour)
+    void UnapplySpeed();              // 0x5593d0 (name from behaviour)
+    void ApplyGravity();              // 0x553f70 gravity (name from behaviour)
+    float GetLighting(bool interior); // 0x5556a0 lighting from the collision and the time cycle (name from behaviour)
+    float GetTotalLighting();             // 0x555750 that, interior by area / player, plus +0x130 (name from behaviour)
+    void ApplyFrictionSpeeds();              // 0x559450 (name from behaviour)
+    void ApplyAirResistance();              // 0x555b90 air resistance (name from behaviour)
+    void AddCollidedEntity(CEntity* e);    // 0x5543a0 remembers a collided entity (name from behaviour)
+    void RemoveCollidedEntity(CEntity* e);    // 0x5551a0 forgets a collided entity (name from behaviour)
+    void SkipPhysics();              // 0x5542f0 (instead of the physics step when standing still) (name from behaviour)
+    void ApplyTurnForce(CVector f, CVector point); // 0x553a40 (a turn impulse at a point) (name from behaviour)
+    bool ApplySpringForce(float strength, CVector* dir, CVector* point, float frac, float bias, float* force);
+    bool ApplySpringCollision(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force); // 0x554c70 spring force (name from behaviour)
+    bool ApplySpringDamping(float damping, float speedLimit, CVector* normal, CVector* point, CVector* springDir); // 0x554da0 spring damping (name from behaviour)
+    void Func_685fd0(CVector f, CVector point); // 0x685fd0 0x553a40 with copies of both (unit_685fca.cpp)
+    void ApplyTurnSpeed();              // 0x553dd0 (name from behaviour)
+    virtual void Add(); // 0x555980
+    virtual void Remove(); // 0x553490
+    virtual CRect* GetBoundRect(CRect* rect); // 0x555920
+    virtual void ProcessControl(); // 0x559670 (name from behaviour)
+    virtual void ProcessCollision(); // 0x55ee80 (name from behaviour)
+    virtual void ProcessShift(); // 0x55e970 (name from behaviour)
+    virtual bool TestCollision(int a0); // 0x55eda0 (name from behaviour)
+    virtual int ProcessEntityCollision(int a0, int a1); // 0x557c30 (returns a count of col points, see 0x55de60) (name from behaviour)
+    void UpdateAttachedPosition(); // 0x557f10  (from unit_57c2e0.cpp) (name from behaviour)
+    float field_38;         // +0x38 100.0 in the ctor
+    int m_lastCollisionTime;           // +0x3c (name from behaviour)
+    unsigned m_physicalFlags;      // +0x40 flags (2 in the ctor; 0x20 / 0x2000 stop ApplyMoveSpeed) (name from behaviour)
+    float m_moveSpeed[3];   // +0x44
+    float m_turnSpeed[15];     // +0x50..+0x88 zeroed in the ctor (name from behaviour)
+    float m_mass;         // +0x8c 1.0 (name from behaviour)
+    float m_turnMass;         // +0x90 1.0 (name from behaviour)
+    float field_94;         // +0x94 1.0
+    float m_airResistance;         // +0x98 0.1 (name from behaviour)
+    float m_elasticity;         // +0x9c (0.05 in the CPed ctor) (name from behaviour)
+    int m_buoyancyConstant;           // +0xa0 (name from behaviour)
+    float m_centreOfMass;         // +0xa4 (name from behaviour)
+    float field_a8;         // +0xa8
+    float field_ac;         // +0xac
+    int field_b0;           // +0xb0
+    void* field_b4;         // +0xb4 node in the moving list (0x5537f0 adds it, see CEntity::CreateRwObject)
+    short m_restFrames;         // +0xb8 (name from behaviour)
+    short field_ba;         // +0xba
+    int m_collidedEntities[6];        // +0xbc..+0xd0 (name from behaviour)
+    float m_movedDistance;         // +0xd4 (name from behaviour)
+    float m_collisionImpulse;         // +0xd8 (name from behaviour)
+    int m_collisionEntity;           // +0xdc (name from behaviour)
+    float m_collisionNormal[6];      // +0xe0..+0xf4 (name from behaviour)
+    short m_collisionPiece;         // +0xf8 (name from behaviour)
+    short field_fa;         // +0xfa
+    int m_attachedTo;           // +0xfc (name from behaviour)
+    int m_attachOffset[6];       // +0x100..+0x114 (name from behaviour)
+    float m_attachQuatX;        // +0x118 (name from behaviour)
+    float m_attachQuatY;        // +0x11c (name from behaviour)
+    float m_attachQuatZ;        // +0x120 (name from behaviour)
+    float m_attachQuatW;        // +0x124 (name from behaviour)
+    int m_ignoredCollisionEntity;          // +0x128 (name from behaviour)
+    float field_12c;        // +0x12c 1.0
+    float m_dynamicLighting;        // +0x130 (name from behaviour)
+    int m_shadow;          // +0x134 (name from behaviour)
+};
+// 0x138: the CPed ctor (0x6044a0) has its first member object (ped audio entity) at +0x138
+typedef char CPhysical_size_check[sizeof(CPhysical) == 0x138 ? 1 : -1];

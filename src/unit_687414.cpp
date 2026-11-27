@@ -2,7 +2,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
 extern float gGangFollowerOffsets[][2]; // 0xca6da0 follower offsets on foot
 extern float gGangOffsets_ca6de0[][2]; // 0xca6de0 follower offsets, leader in a vehicle
 extern float g_8ba984; // 0x8ba984

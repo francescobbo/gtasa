@@ -46,7 +46,8 @@ void CVehView_6ce140::Func_6ce140() {
 
 
 // --- 0x6ce1a0: hydraulics ---
-#include "Placeable.h"
+#include "Automobile.h"
+#include "PlayerPed.h"
 #include "Pad.h"
 #include <math.h>
 #define AF6(T, off) (*(T*)((char*)this + (off)))

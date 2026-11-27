@@ -4,7 +4,8 @@
 #include "TaskMgr.h"
 #include "Matrix.h"
 #include "Task.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include <math.h>
 extern float g_bfc538; // 0xbfc538
 

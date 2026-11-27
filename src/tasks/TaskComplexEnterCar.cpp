@@ -5,7 +5,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskPlaceholders.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "PedGroup.h"
 #include "events/EventClasses.h"
 

@@ -7,7 +7,9 @@
 extern int g_c0fd74; // 0xc0fd74
 #include "Referenced.h"
 #include "Task.h"
-#include "Placeable.h"
+#include "Object.h"
+#include "PlayerPed.h"
+#include "Vehicle.h"
 #include "events/EventClasses.h"
 struct CSurfaceInfos_5f7c { int Func_576d40(int surface); }; // 0x576d40
 extern CSurfaceInfos_5f7c gSurfaceInfos_5f7c; // 0xc0c750

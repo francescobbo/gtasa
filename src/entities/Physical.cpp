@@ -5,7 +5,9 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 extern float gTimeStep; // 0xc0fd50
 
-#include "Placeable.h"
+#include "Object.h"
+
+#include "Ped.h"
 #include "StaticObjects.h"
 #include "BaseModelInfo.h"
 #include "Rect.h"

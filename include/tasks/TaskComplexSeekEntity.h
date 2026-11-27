@@ -7,7 +7,7 @@
 // The other instances (XYOffset 0x8bad2c, FixedPos 0x8bb224, RadiusAngleOffset 0x8a3c4c) are not
 // on this template yet (CTaskComplexSeekEntityXY_68a in src/tasks/unit_688710.cpp is a view).
 #include "Task.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "EntitySeekPosCalculator.h"
 #include "tasks/TaskSimpleClasses.h" // CTaskSimpleCarDriveTimed
 

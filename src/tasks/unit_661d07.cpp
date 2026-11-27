@@ -8,7 +8,8 @@
 #include <stdlib.h>
 #include <math.h>
 #include "tasks/TaskComplexClasses.h"
-#include "Placeable.h"
+#include "PlayerPed.h"
+#include "Vehicle.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "PedIntelligence.h"
 #include "PedGroup.h"

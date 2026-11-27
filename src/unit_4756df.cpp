@@ -1,6 +1,6 @@
 #include "RunningScript.h"
 #include "Fx.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "Vector.h"
 #include <string.h>
 #include <stdlib.h>

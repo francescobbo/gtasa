@@ -21,7 +21,7 @@ CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot() {
 // 0x6b2410
 int CTaskSimplePlayerOnFoot::GetTaskType() { return 0; }
 
-#include "Placeable.h"
+#include "PlayerPed.h"
 #include "tasks/TaskPlaceholders.h"
 #include "Event.h"
 #include <math.h>

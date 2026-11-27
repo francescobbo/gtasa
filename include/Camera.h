@@ -2,7 +2,7 @@
 // The camera (0xbfc448; CCamera is its RTTI name) and its parts. Layout from the matched ctor 0x527ae0
 // and the camera functions in src/unit_516ff4.cpp; fields not listed are still read by offset there.
 #include "Matrix.h"
-#include "Placeable.h"
+#include "Entity.h"
 
 // a sub-camera (three of them in the camera object, 0x238 bytes each; layout not reconstructed).
 // Offsets used so far: +0xc mode (short), +0x28 state, +0xb4 fov, +0x148 target position,

@@ -4,7 +4,8 @@
 #include "EventGroup.h"
 #include "Pad.h"
 class CUnk_70a21d;
-#include "Placeable.h"
+#include "Bike.h"
+#include "PlayerPed.h"
 void* FirstAssocWithFlag(void* clump, int flags);          // 0x4e09a0 first anim association with the flags
 void* NextAssocWithFlag(void* assoc, int flags);          // 0x4e0a00 next one
 #include "tasks/TaskSimpleClasses.h"

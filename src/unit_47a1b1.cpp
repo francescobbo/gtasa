@@ -1,4 +1,5 @@
-#include "Placeable.h"
+#include "PlayerPed.h"
+#include "Vehicle.h"
 #include "TaskMgr.h"
 #include "PedPool.h"
 #include "Text.h"

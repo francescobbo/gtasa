@@ -3,7 +3,8 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "Referenced.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include "Matrix.h"
 
 // 0x66aab0

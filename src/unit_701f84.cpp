@@ -4,7 +4,7 @@
 #include "EventGroup.h"
 #include <math.h>
 #include "Vector.h"
-#include "Placeable.h"
+#include "Ped.h"
 
 extern unsigned gFrameCounter; // 0xc0fd40
 extern unsigned gTimeMs;       // 0xc0fd74

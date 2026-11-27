@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
 
 // 0x66ba60
 int CTaskSimpleCarWaitToSlowDown::GetTaskType() { return 809; }

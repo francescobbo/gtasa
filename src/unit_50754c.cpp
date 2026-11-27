@@ -3,7 +3,8 @@
 #include <math.h>
 #include "AEAudioEntity.h"
 #include "AESound.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 void RwFree(int); // 0x778680
 int RwRealloc_fx1(int, int, int); // 0x778690
 

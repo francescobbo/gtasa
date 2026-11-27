@@ -4,7 +4,7 @@
 #include "tasks/TaskSimpleClasses.h"
 extern int gTimeMs; // 0xc0fd74
 #include "tasks/TaskPlaceholders.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include <stdlib.h>
 
 // CTaskSimpleSitIdle (0x20) as raw views: the header's class has no fields or slots yet, so the

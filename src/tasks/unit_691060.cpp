@@ -3,7 +3,7 @@
 #include "Task.h"
 #include <math.h>
 #include "tasks/TaskSimpleClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "PedIntelligence.h"
 // the IK manager at 0xca21e0 (class in unit_6355d0.cpp)
 struct CIkMgr_691 {

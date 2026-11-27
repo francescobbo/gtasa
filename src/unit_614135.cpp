@@ -1,6 +1,6 @@
 // units.txt row 0x614135-0x614eb0: ped group intelligence (group + 0x30), see include/PedGroup.h.
 #include "PedGroup.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "Task.h"
 #include "events/EventClasses.h"
 

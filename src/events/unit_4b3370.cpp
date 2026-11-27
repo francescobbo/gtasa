@@ -1,6 +1,7 @@
 #include <math.h>
 #include "EventGroup.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include <stdlib.h>
 // CEvent unit (units.txt row 0x4b3370-0x4b9905): the AI event classes (RTTI names).
 // Trivial virtual overrides, ctors and dtors; slot names are placeholders (see include/Event.h).

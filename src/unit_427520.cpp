@@ -1,4 +1,6 @@
-#include "Placeable.h"
+#include "Automobile.h"
+#include "Bike.h"
+#include "Ped.h"
 #include "Matrix.h"
 #include "Pool.h"
 #include "Unk_422467.h"

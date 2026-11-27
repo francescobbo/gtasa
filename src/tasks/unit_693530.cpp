@@ -2,7 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
 extern char* gPathNodes[]; // 0x9e7294 path nodes per area (0x1c each)
 extern unsigned gFrameCounter; // 0xc0fd40
 struct CPathFind_693 {

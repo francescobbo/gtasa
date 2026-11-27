@@ -140,7 +140,7 @@ void CAEWeatherAudioEntity::Func_510a00() {
 
 // ---- 0x511160 and its helpers
 class CEntity;
-#include "Placeable.h"
+#include "Entity.h"
 struct CCamPl_511 { CVector* GetRight(CVector* out); CVector* GetForward(CVector* out); }; // 0x41db90 0x41dbf0
 extern CCamPl_511 gCamera_511;           // 0xbfc448
 extern CPlaceable gCameraPlaceable_511;  // 0xbfc448 (its position)

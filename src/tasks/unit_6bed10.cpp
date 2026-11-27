@@ -11,7 +11,7 @@ void AssocDeleteCB(void*, void*); // 0x4db9e0, an empty function used as a callb
 #include "tasks/TaskPlaceholders.h"
 extern int gTimeMs; // 0xc0fd74
 #include <stdlib.h>
-#include "Placeable.h"
+#include "PlayerPed.h"
 #include "events/EventClasses.h"
 #include "PedIntelligence.h"
 #include <math.h>

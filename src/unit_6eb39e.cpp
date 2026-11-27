@@ -2,10 +2,11 @@
 // temporary home, to be merged into the unit's file.
 // Also the first game function of the unit written so far (CBike, by the callers' use).
 #include "Vector.h"
-#include "Placeable.h"
-#include "Placeable.h"
+#include "Bike.h"
+#include "Ped.h"
+
 #include "Pad.h"
-#include "Placeable.h"
+
 #include "Matrix.h"
 #include <math.h>
 #include <string.h>

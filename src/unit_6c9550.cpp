@@ -3,7 +3,7 @@
 #include "TaskAllocator.h"
 #include "Pool.h"
 #include "PedGroup.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "Task.h"
 
 struct CTaskAllocatorPoolSlot { char data[0x20]; };

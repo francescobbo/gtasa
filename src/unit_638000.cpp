@@ -1,7 +1,8 @@
 #include <windows.h>
 #include <string.h>
 #include <stdio.h>
-#include "Placeable.h"
+#include "Object.h"
+#include "Ped.h"
 #include <new>
 #include <math.h>
 #include "Pool.h"

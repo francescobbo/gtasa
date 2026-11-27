@@ -3,7 +3,7 @@
 #include "Event.h"
 #include "EventEditableResponse.h"
 #include "events/EventClasses.h"
-#include "Placeable.h"
+#include "Entity.h"
 
 // 0x686050
 CEventLeanOnVehicle::CEventLeanOnVehicle(CEntity* veh, int time) {

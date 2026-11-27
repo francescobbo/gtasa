@@ -1,5 +1,5 @@
 // units.txt row 0x5f9b50-0x5f9c37: CCivilianPed (RTTI, vtable 0x8b6c8c).
-#include "Placeable.h"
+#include "Ped.h"
 #include "Weapon.h"
 
 class CCivilianPed : public CPed { // vtable 0x8b6c8c

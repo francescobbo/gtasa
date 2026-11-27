@@ -1,6 +1,6 @@
 // Group event responses in the 0x614eb0–0x617381 range.
 #include "PedGroup.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexSeekEntity.h"

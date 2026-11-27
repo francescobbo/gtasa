@@ -1,6 +1,6 @@
 #include "StaticObjects.h"
 #include "Camera.h"
-#include "Placeable.h"
+#include "Physical.h"
 #include "RunningScript.h"
 extern int gScriptParams[32];          // 0xabb610
 extern char gScriptSpace[];            // 0xac12d0

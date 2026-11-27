@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include <stdlib.h>
 
 // the attractor (+0xc) as seen from here: slot 0 its type

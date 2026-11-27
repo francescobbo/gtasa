@@ -4,7 +4,7 @@
 #include "Referenced.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "PedGroup.h"
 #include <new>
 extern int gTimeMs; // 0xc0fd74

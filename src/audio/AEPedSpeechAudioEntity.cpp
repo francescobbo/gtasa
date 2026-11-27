@@ -3,7 +3,7 @@
 #include <string.h>
 #include "TaskMgr.h"
 #include "Task.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "AEAudioEntity.h"
 extern char g_bf0a16; // 0xbf0a16
 

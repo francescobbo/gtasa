@@ -2,7 +2,7 @@
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 #include "PedAttractor.h"
 #include <string.h>
-#include "Placeable.h"
+#include "Ped.h"
 #include "PedIntelligence.h"
 #include "Matrix.h"
 #include "Task.h"

@@ -1,7 +1,7 @@
 // units.txt row 0x6fc28b-0x6fc670 (between CHeli and CMonsterTruck): the two script-less helicopters
 // (police model 497 / news model 488) that follow the player. Placeholder names; layouts by offset.
 #include "Vector.h"
-#include "Placeable.h"
+#include "Entity.h"
 #include <math.h>
 
 extern char* gHelis[2];       // 0xcb903c, 0xcb9040

@@ -2,7 +2,7 @@
 // Class names from RTTI; slot names are placeholders (see the base headers).
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Placeable.h"
+#include "Entity.h"
 #include "Event.h"
 
 // the attractor manager as seen from here (0x608cd0 creates it)

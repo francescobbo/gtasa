@@ -1,0 +1,54 @@
+#pragma once
+// CBike (split out of Placeable.h). Conventions: see Placeable.h.
+#include "Vehicle.h"
+
+class CBike : public CVehicle { // vtable 0x8bc76c
+public:
+    static void operator delete(void* bike) { VehicleDelete_71d2e0(bike); }
+    virtual ~CBike();
+    void Func_6e5500(int* flags); // 0x6e5500 drag on loose surfaces (unit_6e3ee0.cpp)
+    virtual void SetModelIndex(int id); // 0x6e71a0
+    virtual void ProcessControl(); // 0x6e7b10 (name from behaviour)
+    virtual void Teleport(int a0, int a1, int a2, int a3); // 0x6ebac0 (name from behaviour)
+    virtual void PreRender(); // 0x6ebbd0 (name from behaviour)
+    virtual void Render(); // 0x6eca70 (name from behaviour)
+    virtual int ProcessEntityCollision(int a0, int a1); // 0x6ecb00 (returns a count of col points, see 0x55de60) (name from behaviour)
+    virtual void Vfunc23(int a0); // 0x6e4d40
+    virtual void Vfunc24(int a0); // 0x6ecef0
+    virtual void Vfunc25(int a0, int a1); // 0x6e40f0
+    virtual bool Vfunc26(int a0); // 0x6e4140
+    virtual void Vfunc28(int a0, int a1, int a2, int a3, int a4); // 0x6e4010
+    virtual bool Vfunc31(int a0); // 0x6e4060
+    virtual bool Vfunc32(int a0); // 0x6e4020
+    virtual bool Vfunc33(int a0); // 0x6e4070
+    virtual bool Vfunc34(int a0); // 0x6e4030
+    virtual bool Vfunc35(int a0); // 0x6e4080
+    virtual bool Vfunc36(int a0); // 0x6e4040
+    virtual bool Vfunc37(int a0); // 0x6e4090
+    virtual bool Vfunc38(int a0); // 0x6e4050
+    virtual void Vfunc40(int a0); // 0x6e4ec0
+    virtual void Vfunc41(int a0, int a1); // 0x6ed600
+    virtual bool Vfunc43(int a0); // 0x6e4f10
+    virtual bool Vfunc44(int a0, int a1); // 0x6ed710
+    virtual bool Vfunc45(int a0, int a1); // 0x6e5aa0
+    virtual void Vfunc46(int a0, int a1); // 0x6ee060
+    virtual void* Vfunc47(); // 0x6e4000
+    virtual void Vfunc48(); // 0x6e7210
+    virtual void Vfunc50(); // 0x6e5810
+    virtual void Vfunc51(); // 0x6e5830
+    virtual void Vfunc52(); // 0x6e5090
+    virtual float Vfunc53(); // 0x6e3ff0
+    virtual void Vfunc54(); // 0x6e5840
+    virtual int Vfunc55(); // 0x6e3fe0
+    virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6e7780
+    virtual float Vfunc63(int a0); // 0x6e7100
+    virtual bool Vfunc66(int* flags); // 0x6eb3b0
+    void Func_6e5900(); // 0x6e5900 Vfunc54 when +0x3db & 3
+    void UpdateLeanMatrix(); // 0x6e5920  (from unit_6eb39e.cpp)
+    void RenderWithDirt(); // 0x70ad10  (from unit_6eb39e.cpp)
+    void RenderLights(int mode, CMatrix* matrix, char mask); // 0x71b1b0  (from unit_6eb39e.cpp)
+    void Func_70b320(); // 0x70b320  (from unit_6e3ee0.cpp)
+    void BikeSetup(); // 0x6edb00  (from unit_427520.cpp)
+    CVector GetDoorPosition_6ede90(CVector offset, CVector seat); // 0x6ede90  (from unit_6749a5.cpp)
+    char* GetColModel(); // 0x545010 bounding box min +0, max +0xc  (from unit_6eb39e.cpp)
+};

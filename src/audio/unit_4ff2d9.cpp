@@ -15,7 +15,7 @@
 #include "AEWMADecoder.h"
 #include "AEAudioEntity.h"
 #include "AESound.h"
-#include "Placeable.h"
+#include "Vehicle.h"
 
 struct CVehicleSiren_500 {
     int Func_5005e0();

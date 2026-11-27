@@ -2,7 +2,7 @@
 // 0x68c370; the deleting dtor at 0x68c340). Class names from RTTI; slot names are placeholders.
 #include "Task.h"
 #include "Referenced.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "tasks/TaskComplexClasses.h"
 #include <new>
 

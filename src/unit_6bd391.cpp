@@ -22,7 +22,8 @@ void CUnk_6bd391::Func_6bed00(float a0) { field_3c = a0; }
 // src/tasks/unit_6b8810.cpp: this row looks like the end of that object)
 #include "Task.h"
 #include "EventGroup.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include "Vector.h"
 #include "events/EventClasses.h"
 #include "tasks/TaskSimpleClasses.h"

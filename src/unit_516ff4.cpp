@@ -12,7 +12,8 @@
 #include <windows.h>
 #include <dinput.h>
 #include "Matrix.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 // Placeholder names (Func_<addr>, CUnk_<row>, field_<off>, g_<addr>) wherever no evidence names them.
 extern char gMouseNew; // 0xc007a4

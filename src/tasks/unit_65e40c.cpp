@@ -2,7 +2,8 @@
 // 0x662780). Bring-up code (behavioural, by raw offsets).
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include "PedIntelligence.h"
 
 int Func_674d30(void* veh, int door, bool b);       // 0x674d30 the anim flags of a door

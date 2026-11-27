@@ -1,7 +1,7 @@
 #include "Rect.h"
 #include "Audio.h"
 #include "Camera.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "Unk_548b80.h"
 // Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
 #include <math.h>

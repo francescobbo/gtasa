@@ -5,7 +5,7 @@
 #include "Referenced.h"
 #include "events/EventClasses.h"
 #include "tasks/TaskSimpleClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include <math.h>
 
 // 0x66a6a0

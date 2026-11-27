@@ -1,5 +1,5 @@
 // units.txt row 0x5f9c50-0x5fa281: CCopPed (RTTI, vtable 0x8b6d04).
-#include "Placeable.h"
+#include "Ped.h"
 #include "Camera.h"
 #include "Weapon.h"
 #include "Pool.h"

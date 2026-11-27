@@ -23,7 +23,7 @@ struct CPedWeaponAudio_4f1 {
     void Func_4f1d60(); // 0x4f1d60
     char b[0xa8];
 };
-#include "Placeable.h"
+#include "Ped.h"
 #include "AEAudioEntity.h"
 struct CPedModelInfo_4f1 { void Func_4d1510(); };      // 0x4d1510 next voice of the model's range
 struct CSpeech_4f1 { bool Func_4ef030(int modelKey); }; // 0x4ef030

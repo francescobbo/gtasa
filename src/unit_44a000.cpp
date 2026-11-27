@@ -1,7 +1,8 @@
 #include "StaticObjects.h"
 #include "Text.h"
 #include "Camera.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>

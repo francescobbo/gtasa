@@ -2,7 +2,8 @@
 #include "Task.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include <new>
 #include <stdlib.h>
 #include <math.h>

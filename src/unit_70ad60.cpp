@@ -1,6 +1,9 @@
 
 
-#include "Placeable.h"
+#include "Automobile.h"
+
+
+#include "Ped.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>

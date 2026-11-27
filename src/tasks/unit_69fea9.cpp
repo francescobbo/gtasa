@@ -1,6 +1,6 @@
 // units.txt row 0x69fea9-0x6a01d0: CTaskComplexWander slot 10.
 #include "Task.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 

@@ -1,5 +1,6 @@
 // units.txt row 0x5b58f0-0x5b5a57: CDummyObject (exe bring-up). Layout: include/Placeable.h.
-#include "Placeable.h"
+#include "Dummy.h"
+#include "Object.h"
 
 // 0x5b58f0
 CDummyObject::CDummyObject() {}

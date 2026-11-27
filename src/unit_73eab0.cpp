@@ -1,4 +1,5 @@
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include "Unk_70a21d.h"
 #include "Vector.h"
 #include <windows.h>

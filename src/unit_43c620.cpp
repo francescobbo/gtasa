@@ -3,7 +3,7 @@
 #include "Pad.h"
 #include <math.h>
 #include "Pool.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "PedGroup.h"
 #include "tasks/TaskComplexClasses.h"
 #include "events/EventClasses.h"

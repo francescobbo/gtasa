@@ -54,7 +54,7 @@ void CUnk_6ae120::Func_6ae180(int a0, int a1, int a2) { field_14 = a0; field_18 
 // 0x6ae240
 int CTaskComplexPartner::GetTaskType() { return 256; }
 
-#include "Placeable.h"
+#include "Ped.h"
 #include <string.h>
 #include <stdlib.h>
 #include <new>

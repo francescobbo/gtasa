@@ -7,7 +7,7 @@
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
 #include "tasks/TaskPlaceholders.h"
-#include "Placeable.h"
+#include "Ped.h"
 extern float g_948e1c; // 0x948e1c
 extern float g_8a24c8; // 0x8a24c8
 extern float g_8a1f38; // 0x8a1f38

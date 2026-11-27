@@ -1,4 +1,5 @@
-#include "Placeable.h"
+#include "Object.h"
+#include "Ped.h"
 #include "Vector.h"
 #include <math.h>
 #include <windows.h>

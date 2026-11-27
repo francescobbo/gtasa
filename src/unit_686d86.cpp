@@ -1,5 +1,5 @@
 // units.txt row 0x686d86-0x6871a0 (class unknown).
-#include "Placeable.h"
+#include "Ped.h"
 extern unsigned char gPlayerIndex; // 0xc100bc
 extern char gPlayers[][0x190];          // 0xc100d0 player infos (the ped at +0)
 extern float g_8add80; // 0x8add80

@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include "Referenced.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Placeable.h"
+#include "Ped.h"
 extern unsigned gTimeMs; // 0xc0fd74
 extern float g_8a251c; // 0x8a251c
 extern float g_8a1f3c; // 0x8a1f3c

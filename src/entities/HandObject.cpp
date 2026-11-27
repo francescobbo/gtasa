@@ -1,4 +1,5 @@
-#include "Placeable.h"
+#include "Object.h"
+#include "Ped.h"
 
 class CHandObject : public CObject { // vtable 0x8b1d5c
 public:

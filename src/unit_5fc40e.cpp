@@ -5,7 +5,7 @@
 #include "EventGroup.h"
 #include <stdlib.h>
 #include "Task.h"
-#include "Placeable.h"
+#include "PlayerPed.h"
 #include "PedIntelligence.h"
 
 extern char g_abaa48;        // 0xabaa48

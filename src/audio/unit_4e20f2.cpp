@@ -12,7 +12,7 @@
 #include <math.h>
 #include <float.h>
 #include "Vector.h"
-#include "Placeable.h"
+#include "Entity.h"
 // the collision audio entity's sound slots (thiscall at the audio engine +0x4bc; class name unknown)
 struct CCollisionSlots_4e4a {
     void Func_4e4a20(); // 0x4e4a20

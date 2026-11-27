@@ -3,7 +3,7 @@
 #include "Task.h"
 #include "tasks/TaskComplexClasses.h"
 #include "PedGroup.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "PedIntelligence.h"
 bool IsInTaskPool(void* p); // 0x639b30
 

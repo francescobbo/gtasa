@@ -6,7 +6,7 @@
 #include "Weapon.h"
 #include "Pad.h"
 #include <windows.h>
-#include "Placeable.h"
+#include "Ped.h"
 #include "Pool.h"
 #include <stdio.h>
 #include <new>

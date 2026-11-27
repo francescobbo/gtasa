@@ -66,7 +66,8 @@ public:
 // ---- the cutscene manager's data (statics at 0xc4ede0-0xc510a0; layout from 0x5cb4b0 / 0x5cc1d0 / 0x5cc740)
 #include <stdio.h>
 #include <stdlib.h>
-#include "Placeable.h"
+#include "Object.h"
+#include "PlayerPed.h"
 #include <new>
 // CTaskSimpleCarSetPedOut (include/tasks/TaskSimpleClasses.h; that header clashes with this unit's placeholders)
 struct CTaskCarSetPedOut_5cb {

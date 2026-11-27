@@ -9,7 +9,8 @@
 #include "Referenced.h"
 #include "tasks/TaskSimpleClasses.h"
 #include "tasks/TaskComplexClasses.h"
-#include "Placeable.h"
+#include "PlayerPed.h"
+#include "Vehicle.h"
 struct CPathFind_699 {
     void Func_4564e0(int a, CVector* from, CVector* to, int* lastNode, int* route); // 0x4564e0 a node route
     bool Func_450b10(int nodeA, int nodeB);   // 0x450b10

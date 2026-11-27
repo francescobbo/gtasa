@@ -1,7 +1,7 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
-#include "Placeable.h"
+#include "Ped.h"
 #include "Pool.h"
 #include "StaticObjects.h"
 #include "PedGroup.h"

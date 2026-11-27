@@ -1,4 +1,5 @@
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include "Text.h"
 #include "Audio.h"
 #include "Pad.h"

@@ -8,7 +8,8 @@
 #include "EventEditableResponse.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"
-#include "Placeable.h"
+#include "Ped.h"
+#include "Vehicle.h"
 #include <stdlib.h>
 #include <new>
 extern short gModelId; // 0x93ffb4 CJ_CIGGY

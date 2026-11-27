@@ -1,6 +1,6 @@
 #include <math.h>
 #include "EventGroup.h"
-#include "Placeable.h"
+#include "Ped.h"
 #include "Task.h"
 #include "PedIntelligence.h"
 #include "events/EventClasses.h"

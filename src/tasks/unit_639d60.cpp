@@ -22,7 +22,9 @@ CTaskSimpleAnim::CTaskSimpleAnim(char a0) {
     field_8 = 0;
 }
 
-#include "Placeable.h"
+#include "Object.h"
+
+#include "Ped.h"
 #include "Event.h"
 #include "tasks/TaskPlaceholders.h"
 #include <math.h>

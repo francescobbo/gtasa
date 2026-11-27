@@ -165,7 +165,7 @@ CTask* CTaskSimpleHandsUp::Clone() { return new CTaskSimpleHandsUp(field_20); }
 
 // 0x494390 target: ??_GCTaskSimpleLookAbout@@UAEPAXI@Z
 
-#include "Placeable.h"
+#include "Ped.h"
 extern void* gSayTaskVtbl[]; // 0x8a3a8c
 
 struct CSayTask_493c {
