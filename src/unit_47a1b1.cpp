@@ -798,7 +798,6 @@ struct CMissionEntities_f { void Add(int handle, char type); }; // 0x468700
 extern CMissionEntities_f gMissionEntities_f;    // 0xb081a8
 struct CScriptModelList_f { void Add(int model, unsigned short id, int a); }; // 0x475cb0
 extern CScriptModelList_f gScriptModelList_f;    // 0xabff18
-struct CTaskMgr_f { CTask* Func_6ad9d0(int slot); }; // 0x6ad9d0 secondary task
 extern unsigned gArr_cacaf4_f[];                 // 0xcacaf4 (0xe0-byte records)
 struct CTask6c16e0_9a1 { void Func_6c16e0(char* ped, char flag); }; // 0x6c16e0
 extern CAudio gAudio3_97c;                  // 0x93c998
@@ -955,14 +954,14 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
         CollectParameters(2);
         char* p = gPedPool_f->AtHandle(gScriptParams[0]);
         char flag = gScriptParams[1] != 0;
-        CTaskMgr_f* tm = (CTaskMgr_f*)(*(char**)(p + 0x47c) + 4);
-        if (!tm->Func_6ad9d0(0))
+        CTaskMgr* tm = (CTaskMgr*)(*(char**)(p + 0x47c) + 4);
+        if (!tm->GetTaskPrimary(0))
             return 0;
-        char* t = (char*)tm->Func_6ad9d0(0);
+        char* t = (char*)tm->GetTaskPrimary(0);
         typedef int(__thiscall * GetType)(char*);
         if ((*(GetType*)(*(char**)t + 0x10))(t) != 0x133)
             return 0;
-        t = (char*)tm->Func_6ad9d0(0);
+        t = (char*)tm->GetTaskPrimary(0);
         ((CTask6c16e0_9a1*)t)->Func_6c16e0(p, flag);
         typedef bool(__thiscall * Abort)(char*, char*, int, int);
         (*(Abort*)(*(char**)t + 0x18))(t, p, 1, 0);
@@ -1136,13 +1135,13 @@ char CRunningScript::ProcessCommands2400To2499(int command) {
     case 0x968: { // ped (handle): secondary task 3 -> 0x6bf440
         CollectParameters(1);
         char* p = gPedPool_f->AtHandle(gScriptParams[0]);
-        ((CTaskMgr_f*)(*(char**)(p + 0x47c) + 4))->Func_6ad9d0(3)->Func_6bf440();
+        ((CTaskMgr*)(*(char**)(p + 0x47c) + 4))->GetTaskPrimary(3)->Func_6bf440();
         return 0;
     }
     case 0x967: { // ped (handle): secondary task 3 -> 0x6bf420 (7, param 1, -1, 0)
         CollectParameters(2);
         char* p = gPedPool_f->AtHandle(gScriptParams[0]);
-        ((CTaskMgr_f*)(*(char**)(p + 0x47c) + 4))->Func_6ad9d0(3)->Func_6bf420(7, gScriptParams[1], -1, 0);
+        ((CTaskMgr*)(*(char**)(p + 0x47c) + 4))->GetTaskPrimary(3)->Func_6bf420(7, gScriptParams[1], -1, 0);
         return 0;
     }
     case 0x96e: { // condition: vehicle (handle) model info +0x4a record bit 25 of 0xcacaf4
