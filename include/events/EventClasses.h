@@ -792,6 +792,8 @@ public:
     void* Vfunc10();
     bool Vfunc5(void* p); // 0x4b6770
     CEvent* CloneEditable(); // 0x4bff60
+    void* Func_4b6660(CPed* ped); // 0x4b6660 CEventSexyPed ctor  (from unit_61bb76.cpp)
+    void Func_4b6710();           // 0x4b6710 dtor  (from unit_61bb76.cpp)
     CReferenced* field_14; // +0x14
 };
 

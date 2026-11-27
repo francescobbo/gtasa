@@ -1477,10 +1477,6 @@ void CTimer_61fc::Func_61fc70(CPed* ped, CEntity** list, int n) {
 // every 500 ms (then 3 s after a hit): the nearest prostitute (ped type 5) more attractive than the
 // ped (stats +0x27), within 100, in front and in sight: a CEventSexyPed (not in a vehicle unless a
 // mission ped); players also note each one in range to 0xc97e88
-struct CEventSexyPedRaw_620 {
-    void* Func_4b6660(CPed* ped); // 0x4b6660 CEventSexyPed ctor
-    void Func_4b6710();           // 0x4b6710 dtor
-};
 extern CUnk_c97e88 g_c97e88;
 extern float g_8b7500; // 0x8b7500 1e10
 extern float g_8a2014; // 0x8a2014 10000
@@ -1572,12 +1568,12 @@ void CTimer_61fc::Func_620120(CPed* ped, CPed** peds, int n) {
     }
     if (n > 0 && found) {
         char ev[0x40];
-        ((CEventSexyPedRaw_620*)ev)->Func_4b6660(found);
+        ((CEventSexyPed*)ev)->Func_4b6660(found);
         ((CEventGroupView_61f*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
         start = g_c0fd74;
         length = 3000;
         set = true;
-        ((CEventSexyPedRaw_620*)ev)->Func_4b6710();
+        ((CEventSexyPed*)ev)->Func_4b6710();
     }
 }
 
