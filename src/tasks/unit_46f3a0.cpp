@@ -1,4 +1,5 @@
 #include <math.h>
+#include "PlayerData.h"
 #include "Sequence.h"
 #include "ObjectPool.h"
 #include "StreamedScripts.h"
@@ -727,7 +728,6 @@ extern unsigned char gZoneInfos[][0x11]; // 0xc2eff8
 struct CWeaponInfo_lb9 { int f0, f4, f8, fc, f10, slot; }; // +0xc, +0x14 read here
 CWeaponInfo_lb9* GetWeaponInfo_lb9(int type, char skill); // 0x7771e0
 int  Func_4a0d60_lb9(int a, int b);    // 0x4a0d60
-struct CPlayerData_lb9 { void Func_5bbec0(int tex, int model, int slot); }; // 0x5bbec0
 extern char gPlayerInfos_lb9[][0x190]; // 0xc100d0
 char* Func_4a0d20_lb9(int i);          // 0x4a0d20
 void Func_4a1fe0_lb9(int a, int b);    // 0x4a1fe0
@@ -780,7 +780,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         return 0;
     case 0x784: // player (index) data +8: 0x5bbec0 (texture, model, slot)
         CollectParameters(4);
-        (*(CPlayerData_lb9**)(gPlayerInfos_lb9[gScriptParams[0]] + 8))->Func_5bbec0(gScriptParams[1], gScriptParams[2], gScriptParams[3]);
+        (*(CPlayerData**)(gPlayerInfos_lb9[gScriptParams[0]] + 8))->Func_5bbec0(gScriptParams[1], gScriptParams[2], gScriptParams[3]);
         return 0;
     case 0x78c: { // string var = 0x4a0d20 (param) (8 chars)
         CollectParameters(1);

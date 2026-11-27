@@ -5,4 +5,5 @@
 class CPlayerData {
 public:
     void Func_562070(); // 0x562070  (from unit_627771.cpp)
+    void Func_5bbec0(int tex, int model, int slot); // 0x5bbec0  (from unit_46f3a0.cpp)
 };
