@@ -1566,8 +1566,7 @@ char* FindPlayerWanted(int i);              // 0x560f00 (+0x2c)
 bool IsPlayerInSpecialArea();            // 0x4449a0
 bool Func_446840();                             // 0x446840
 bool Func_7608b0();                             // 0x7608b0
-struct CSurfaceInfos_632 { int Func_576ef0(int surface); }; // 0x576ef0
-extern CSurfaceInfos_632 gSurfaceInfos_632;     // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos_632;     // 0xc0c750
 CWeaponInfo* GetWeaponInfo_7771e0(int type, char skill); // 0x7771e0
 extern char g_9e0ca2;                       // 0x9e0ca2
 extern int g_c9bfc0_632;                        // 0xc9bfc0

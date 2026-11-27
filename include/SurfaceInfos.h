@@ -29,4 +29,5 @@ public:
     bool Func_576ed0(int s); // 0x576ed0  (from Ped.cpp)
     bool Func_577030(int s); // 0x577030  (from Ped.cpp)
     int Func_576f70(int surface); // 0x576f70  (from unit_62d160.cpp)
+    int Func_576ef0(int surface); // 0x576ef0  (from unit_62d160.cpp)
 };
