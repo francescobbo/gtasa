@@ -1,4 +1,5 @@
 #pragma once
+class CTask;
 // CIntel: shared class of the units' copies CIntel_41e, CIntel_4442, CIntel_4b3, CIntel_4c, CIntel_4c6, CIntel_4f1, CIntel_519, CIntel_5197, CIntel_536, CIntel_5512, CIntel_600b, CIntel_61e1a0, CIntel_623, CIntel_626, CIntel_629e, CIntel_631, CIntel_633, CIntel_68a (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
@@ -9,4 +10,5 @@ public:
     void Func_61ce70(int dm);         // 0x61ce70  (from Ped.cpp)
     void Func_623990(); // 0x623990  (from unit_623985.cpp)
     void Func_624900(); // 0x624900  (from unit_623985.cpp)
+    CTask* Func_61d4b0(); // 0x61d4b0  (from PlayerPed.cpp)
 };
