@@ -20,6 +20,8 @@ public:
     virtual void Vfunc12(int a0); // 0x4cea90
     virtual void Vfunc13(); // 0x4ceaa0
     virtual int Vfunc14(); // 0x4ceab0
+    void AddRef();    // 0x4ceb90 (+0x8 count up, adds a ref to the txd +0xa)
+    void RemoveRef(); // 0x4ceba0 (+0x8 count down, releases the txd +0xa)
 };
 
 class CAtomicModelInfo : public CBaseModelInfo { // vtable 0x8a576c

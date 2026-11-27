@@ -21,8 +21,6 @@ class CUnk_5b5ff0 { // placeholder: class unknown (row 0x5b5ff0)
 public:
     void Func_5b6490(char a0);
     unsigned char Func_5b64a0(int a0);
-    void Func_5b6390(); // 0x5b6390
-    void Func_5b6470();
     char pad_0[0x4];
     unsigned char* field_4; // +0x4
     char pad_8[0x9];
@@ -31,15 +29,6 @@ public:
     unsigned int field_40; // +0x40
     char pad_44[0xfc];
     unsigned int field_140; // +0x140
-};
-
-class CUnk_5b5ff0_2 { // placeholder: class unknown (row 0x5b5ff0)
-public:
-    void Func_5b61e0(unsigned char a0);
-    char pad_0[0x140];
-    unsigned int : 9;
-    unsigned int field_140_b9 : 1; // +0x140
-    unsigned int : 22;
 };
 
 // 0x5b5ff0
@@ -101,8 +90,36 @@ void SetTilt_5b60d0(CMatrix* m, float angle) {
     m->up = up;
 }
 
+// 0x5b61b0
+bool CObject::Func_5b61b0() {
+    if (((char*)m_objectData)[0x1f] && !(m_objectFlags & 0x40)) {
+        m_objectFlags |= 0x40;
+        Func_5b8490();
+        return true;
+    }
+    return false;
+}
+
 // 0x5b61e0
-void CUnk_5b5ff0_2::Func_5b61e0(unsigned char a0) { field_140_b9 = a0; }
+void CObject::Func_5b61e0(unsigned char b) { m_objectFlagBits.bit9 = b; }
+
+// 0x5b6200
+bool CObject::Func_5b6200() { return m_objectFlagBits.bit9 ? true : false; }
+
+// 0x5b6210
+void CObject::Func_5b6210(int model) {
+    m_vehicleModelIndex = model;
+    gModelInfos[model]->AddRef();
+}
+
+void AddTxdRef(int slot); // 0x766060
+// 0x5b6230
+void CObject::Func_5b6230(int texture, int txd) {
+    m_vehicleTexture = texture;
+    m_vehicleTxd = txd;
+    if (txd != -1)
+        AddTxdRef(txd);
+}
 
 // the object's record (0xc09ae0, 0x328 each, keyed by the object at +0x300; see 0x56c110)
 int FindRecord_5b62(int key);                   // 0x56c110
@@ -127,7 +144,7 @@ char* CObjectRec_5b62::GetChainHeldEntity() { return *(char**)(gRecords_5b62[Fin
 void CObjectRec_5b62::ReleaseChainHeldEntity() { ((CRecord_5b62*)gRecords_5b62[FindRecord_5b62((int)this)])->Func_56c140(); }
 
 // 0x5b6470
-void CUnk_5b5ff0::Func_5b6470() { field_40 |= 12; field_140 &= 0xffff7fff; Func_5b6390(); }
+void CObject::Func_5b6470() { m_physicalFlags |= 12; m_objectFlags &= 0xffff7fff; Func_5b6390(); }
 
 // 0x5b6490
 void CUnk_5b5ff0::Func_5b6490(char a0) { field_11 = a0; }
@@ -149,6 +166,68 @@ struct CObjNode_5b6 { CObject* obj; CObjNode_5b6* next; CObjNode_5b6* prev; };
 extern CObjNode_5b6* gObjectList_5b6;  // 0xc2e000 (declcheck-ok: the list head of g_c2e000)
 void* PtrNodeDoubleAlloc(size_t); // 0x567e70
 void PtrNodeDoubleFree(void* n);   // 0x567e80
+
+// 0x5b62e0
+void CObject::Func_5b62e0() {
+    CObjNode_5b6* n = (CObjNode_5b6*)PtrNodeDoubleAlloc(0xc);
+    if (n)
+        n->obj = this;
+    else
+        n = 0;
+    m_listNode = n;
+    n->prev = 0;
+    n->next = gObjectList_5b6;
+    if (gObjectList_5b6)
+        gObjectList_5b6->prev = n;
+    gObjectList_5b6 = n;
+}
+
+// 0x5b6330
+void CObject::Func_5b6330() {
+    CObjNode_5b6* n = (CObjNode_5b6*)m_listNode;
+    if (n) {
+        if (gObjectList_5b6 == n)
+            gObjectList_5b6 = n->next;
+        if (n->prev)
+            n->prev->next = n->next;
+        if (n->next)
+            n->next->prev = n->prev;
+        PtrNodeDoubleFree(m_listNode);
+        m_listNode = 0;
+    }
+}
+
+// 0x5b6390
+void CObject::Func_5b6390() {
+    if ((m_physicalFlags & 0x20) && !(m_restHeading <= -1000.0)) {
+        float h = m_restHeading;
+        if (m_matrix)
+            m_matrix->SetRotateZOnly(h);
+        else
+            m_placement.heading = h;
+        SetIsStatic(1);
+        CVector a;
+        a.x = 0.0f;
+        a.y = 0.0f;
+        a.z = 0.0f;
+        *(CVector*)&m_moveSpeed = a;
+        *(CVector*)&m_turnSpeed[3] = a;
+        CVector b;
+        b.x = 0.0f;
+        b.y = 0.0f;
+        b.z = 0.0f;
+        *(CVector*)&m_turnSpeed[0] = b;
+        *(CVector*)&m_turnSpeed[6] = b;
+        if (m_rwObject) {
+            float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+            if (m_matrix)
+                m_matrix->UpdateRwMatrix(rw);
+            else
+                m_placement.UpdateRwMatrix(rw);
+        }
+        UpdateRwFrame();
+    }
+}
 extern unsigned short g_93ff40;        // 0x93ff40 a model id
 struct CUnk_9e6a90 { void Func_4512c0(float x0, float x1, float y0, float y1, int a4); }; // 0x4512c0
 extern CUnk_9e6a90 gPaths;           // 0x9e6a90
@@ -287,6 +366,15 @@ int GetClumpPluginInt(char* obj);          // 0x767220 (the clump's alpha)
 void SetClumpPluginInt(char* obj, int v);  // 0x767200
 void* RwMatrixScale(void* m, const CVector* s, int combine); // 0x826ae0 (RenderWare)
 void RwFrameUpdateObjects(void* f);        // 0x825120 (RenderWare)
+// 0x5b6c20
+void CObject::Func_5b6c20() {
+    CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+    char colPoint[0x2c];
+    CEntity* hit;
+    if (ProcessVerticalLine(p, -1000.0f, colPoint, &hit, true, false, false, false, true, false, false))
+        field_149 = colPoint[0x25];
+}
+
 // before rendering: the lighting below it (flag 0x800000), a timed update (0x5b6a70), field_12c from
 // the lighting, fading clumps (flag 0x400000), the entity's slot 17, the scale (field_15c) into the frame
 // 0x5b6c80
@@ -545,6 +633,52 @@ void CObject::SetIsStatic(int a0) {
 
 extern unsigned short g_93fe1c; // 0x93fe1c a model id
 void WorldRemove(CEntity* e); // 0x57c480
+// removes and deletes up to n type-3 objects that are not visible on screen, from the last pool slot down
+// 0x5b8980
+void Func_5b8980(int n) {
+    CObjectPool_5b6* pool = gObjectPool_5b6;
+    int i = pool->size;
+    while (i) {
+        i--;
+        if (n <= 0)
+            break;
+        CObject* o = (CObject*)pool->GetAt(i);
+        if (o && o->m_objectType == 3 && !o->IsVisibleOnScreen()) {
+            WorldRemove(o);
+            delete o;
+            n--;
+        }
+    }
+}
+
+// removes and deletes every type-3 object
+// 0x5b8a00
+void Func_5b8a00() {
+    CObjectPool_5b6* pool = gObjectPool_5b6;
+    int n = pool->size;
+    for (int i = 0; i < n; i++) {
+        CObject* o = (CObject*)pool->GetAt(i);
+        if (o && o->m_objectType == 3) {
+            WorldRemove(o);
+            delete o;
+        }
+    }
+}
+
+// removes and deletes every type-2 and type-6 object
+// 0x5b8a70
+void Func_5b8a70() {
+    CObjectPool_5b6* pool = gObjectPool_5b6;
+    int n = pool->size;
+    for (int i = 0; i < n; i++) {
+        CObject* o = (CObject*)pool->GetAt(i);
+        if (o && (o->m_objectType == 2 || o->m_objectType == 6)) {
+            WorldRemove(o);
+            delete o;
+        }
+    }
+}
+
 // removes and deletes every type-3 object within radius of (x, y, z)
 // 0x5b8ae0
 void Func_5b8ae0(float x, float y, float z, float radius) {
@@ -583,6 +717,10 @@ bool CObject::Func_5b8cf0() {
 }
 
 template struct ObjectPool<CObjectPoolSlot_5b6>;
+// 0x5b64c0 target: ?SetUsedAt@?$ObjectPool@UCObjectPoolSlot_5b6@@@@QAEXH@Z
+// 0x5b8db0 target: ?NewAt@?$ObjectPool@UCObjectPoolSlot_5b6@@@@QAEPAUCObjectPoolSlot_5b6@@H@Z
+// 0x5b8e70 target: ?Delete@?$ObjectPool@UCObjectPoolSlot_5b6@@@@QAEXPAUCObjectPoolSlot_5b6@@@Z
+// 0x5b8ea0 target: ?IsValidPtr@?$ObjectPool@UCObjectPoolSlot_5b6@@@@QAE_NPAUCObjectPoolSlot_5b6@@@Z
 // 0x5b8e10 target: ?New@?$ObjectPool@UCObjectPoolSlot_5b6@@@@QAEPAUCObjectPoolSlot_5b6@@XZ
 
 // 0x5b8ee0 target: ??0CObject@@QAE@XZ
@@ -635,10 +773,12 @@ CObject::CObject(CDummyObject* d) {
 // 0x5b90b0 target: ??2CObject@@SAPAXI@Z
 void* CObject::operator new(unsigned int size) { return gObjectPool_5b6->New(); }
 
+// 0x5b90c0 target: ??2CObject@@SAPAXIH@Z
+void* CObject::operator new(unsigned int size, int handle) { return gObjectPool_5b6->NewAt(handle); }
+
 // 0x5b9120 target: ??3CObject@@SAXPAX@Z
 void CObject::operator delete(void* p) { gObjectPool_5b6->Delete((CObjectPoolSlot_5b6*)p); }
 
-void Func_5b8980(int n); // 0x5b8980
 struct CUnk_cba5c8 { void Func_71e840(int n); }; // 0x71e840
 extern CUnk_cba5c8 g_cba5c8; // 0xcba5c8
 // a new object of the model (not created yet); when the pool is full, frees some (0x5b8980, 0x71e840)
@@ -839,7 +979,7 @@ void CObject::ProcessControl() {
                 m_turnSpeed[6 + i] = 0.0f;
             }
             if ((m_objectFlags & 0x4000) && (m_objectFlags & 0x8000))
-                ((CUnk_5b5ff0*)this)->Func_5b6470();
+                Func_5b6470();
         }
     }
 }
@@ -887,5 +1027,8 @@ void CObject::ProcessSpecialObject() {
     if (IsModelGarageDoor(m_modelIndex))
         ((CObjScript_5b9*)this)->Func_44d860();
 }
+
+// 0x5b9d80
+bool Func_5b9d80(CObject* o) { return gObjectPool_5b6->IsValidPtr((CObjectPoolSlot_5b6*)o); }
 
 // 0x5b9dc0 target: ??_GCObject@@UAEPAXI@Z

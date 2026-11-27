@@ -72,4 +72,26 @@ template <class T> struct ObjectPool {
         flags[i].free = 1;
         if (i < firstFree) firstFree = i;
     }
+    // 0x5b64c0 (object pool): slot handle >> 8 used, with the handle's id; firstFree back to the
+    // first free slot (name from behaviour)
+    void SetUsedAt(int handle) {
+        int i = handle >> 8;
+        PoolSetFree(this, i, false);
+        PoolSetId(this, i, handle);
+        for (firstFree = 0; !PoolIsFree(this, firstFree); firstFree++)
+            ;
+    }
+    // 0x5b8db0 (object pool): that slot (name from behaviour)
+    T* NewAt(int handle) {
+        T* p = &objects[handle >> 8];
+        SetUsedAt(handle);
+        return p;
+    }
+    // 0x5b8ea0 (object pool): p is a used slot of this pool (name from behaviour)
+    bool IsValidPtr(T* p) {
+        int i = p - objects;
+        if (i >= 0 && i < size)
+            return flags[i].free ? false : true;
+        return false;
+    }
 };
