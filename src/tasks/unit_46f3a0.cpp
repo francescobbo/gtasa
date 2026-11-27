@@ -398,14 +398,13 @@ void AddToWaitingForBrain(char* e, short brain) {
     }
 }
 
-struct CEntityRef_46fc { void CleanUpOldReference(char** slot); }; // 0x568cf0
 // drops the entity from the brain waiting list (entries for that brain)
 // 0x46fc20
 void RemoveFromWaitingForBrain(char* e, short brain) {
     for (int i = 0; i < 0x96; i++) {
         if (gWaitingEntities[i][0] == e && *(short*)&gWaitingEntities[i][1] == brain) {
             if (gWaitingEntities[i][0])
-                ((CEntityRef_46fc*)gWaitingEntities[i][0])->CleanUpOldReference(&gWaitingEntities[i][0]);
+                ((CEntity*)gWaitingEntities[i][0])->CleanUpOldReference((void **)(&gWaitingEntities[i][0]));
             gWaitingEntities[i][0] = 0;
             *(short*)&gWaitingEntities[i][1] = -1;
         }
