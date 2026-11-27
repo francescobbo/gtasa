@@ -1,3 +1,4 @@
+#include "ScriptsForBrains.h"
 #include <math.h>
 #include "PlayerData.h"
 #include "Sequence.h"
@@ -638,6 +639,43 @@ void CRunningScript::Func_470360(int command) {
     ((CSequence*)gSequences[gOpenSequence])->AddTask(s);
 }
 
+// 0x4705e0
+void AddToListA_4705e0(int value) {
+    for (unsigned char i = 0; i < 0x28; ++i)
+        if (gListA_abc2b0[i] == value)
+            return;
+    unsigned char i = 0;
+    bool found = false;
+    do {
+        if (found)
+            break;
+        if (gListA_abc2b0[i] == -1)
+            found = true;
+        else
+            ++i;
+    } while (i < 0x28);
+    gListA_abc2b0[i] = value; // sic: the original also writes when the list is full.
+}
+
+// 0x470640
+void AddToListB_470640(int value) {
+    for (unsigned char i = 0; i < 0x14; ++i)
+        if (gListB_abc260[i] == value)
+            return;
+    unsigned char i = 0;
+    bool found = false;
+    do {
+        if (found)
+            break;
+        if (gListB_abc260[i] == -1)
+            found = true;
+        else
+            ++i;
+    } while (i < 0x14);
+    gListB_abc260[i] = value; // sic: the original also writes when the list is full.
+}
+
+
 // 0x4706a0
 CUnk_46f3a0* CUnk_46f3a0::Func_4706a0() { Func_46f930(); return this; }
 
@@ -645,11 +683,44 @@ int GetScriptHandle(int index, int type); // 0x486550
 extern char gPlayers_470[2][0x190];           // 0xc100d0
 // the script brains (same classes as in unit_4724f0.cpp)
 struct CVec_472 { float x, y, z; };
-struct CScriptsForBrains_472 {
-    void StartNewStreamedScriptBrain(unsigned char brain, char* entity, bool b); // 0x4706b0
-    bool IsWithinActivationRange(char* entity, CVec_472* playerPos);           // 0x470800
-};
+extern char gStreamedScriptLoaded[][0x14]; // 0x9dc9e8
 extern char gBrains[][0x14]; // 0xb08648
+extern char gScriptBrainUsers[][0x20]; // 0xabf4d4
+
+// 0x46fa90
+short CScriptsForBrains_472::FindBrainByName(const char* name, char type) {
+    for (unsigned short i = 0; i < 0x46; ++i) {
+        char* brain = (char*)this + i * 0x14;
+        if (brain[2] == type && !_stricmp(brain + 0xc, name))
+            return i;
+    }
+    return -1;
+}
+
+// 0x46fae0
+void CScriptsForBrains_472::RequestBrainByName(const char* name) {
+    short index = FindBrainByName(name, 5);
+    if (index < 0)
+        return;
+
+    short* brain = (short*)((char*)this + index * 0x14);
+    int script = *brain;
+    if (gStreamedScriptLoaded[script][0] != 1)
+        RequestModel(script + 0x6676, 0x10);
+    ++gScriptBrainUsers[*brain][0];
+}
+
+// 0x46fb80
+char CScriptsForBrains_472::IsBrainLoadedByName(const char* name) {
+    short index = FindBrainByName(name, 5);
+    if (index >= 0) {
+        short script = *(short*)((char*)this + index * 0x14);
+        if (gStreamedScriptLoaded[script][0] == 1)
+            return 1;
+    }
+    return 0;
+}
+
 extern CStreamedScripts gStreamedScripts; // 0xabf4d0
 struct CPool_470 { char* objects; unsigned char* flags; int size; };
 extern CPool_470* gPedPool_470;    // 0xc018a8
@@ -683,6 +754,15 @@ void CScriptsForBrains_472::StartNewStreamedScriptBrain(unsigned char brain, cha
         *(unsigned*)(e + 0x140) |= 0x300000;
         return;
     }
+    }
+}
+
+// 0x4707c0
+void CScriptsForBrains_472::StartPedBrainByName(const char* name, char* ped, bool b) {
+    if ((*(unsigned*)(ped + 0x474) & 0x1800000) == 0) {
+        short index = FindBrainByName(name, 5);
+        if (index >= 0)
+            StartNewStreamedScriptBrain(index, ped, b);
     }
 }
 

@@ -158,6 +158,10 @@ pattern was proven.
   (`template struct ObjectPool<CTaskPoolSlot>;`, `0x639ae0-0x639be0`).
 - **Switch with a preset result:** `xor al,al` before the jump table and every case storing the result
   then `break` (not `return`) gave the original's 4-entry table (`0x500470`).
+- **Switch return-block order:** In `0x70e070`, listing the cases in the order of their original
+  return blocks reproduced the table targets and floating-point operands. `./match` reported
+  MATCH with swapped blocks because it masks both sets of relocated addresses. Check them with
+  `relocs.py`.
 
 ## Seen in bulk lifting (tools/lowhang/leaf.py)
 

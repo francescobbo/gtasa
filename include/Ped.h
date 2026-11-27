@@ -27,6 +27,13 @@ public:
 typedef char CPedMember_50c_size_check[sizeof(CPedMember_50c) == 0x20 ? 1 : -1];
 class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
+    void AttachHeadClump_5ff7b0(int model, char* visible); // 0x5ff7b0
+    void Func_5ff800(); // 0x5ff800
+    void Func_6023d0(); // 0x6023d0
+    CEntity* Func_6040f0(CEntity* entity, CVector offset, int heading, float angle, int weapon); // 0x6040f0
+    CEntity* Func_6042b0(CEntity* entity, CVector offset, int heading, float angle, float extra, int weapon); // 0x6042b0
+    void ApplyPedHeading_601650(); // 0x601650
+    void RestoreSavedWeaponSlot_602940(); // 0x602940
     void SetTargetReference(CEntity* target); // 0x4864e0
 
     CPed(int pedType); // 0x6044a0

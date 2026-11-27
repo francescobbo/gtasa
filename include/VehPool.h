@@ -4,5 +4,7 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CVehPool {
 public:
+    int GetIndex(const char* vehicle); // 0x460f70
+    char* objects; // +0x0
     char* AtHandle(int h); // 0x4049b0  (from unit_46ad39.cpp)
 };

@@ -1,3 +1,4 @@
+#include "Physical.h"
 #include "RunningScript.h"
 #include "Clothes.h"
 #include "DecisionMakers.h"
@@ -440,10 +441,10 @@ void CStreamedScripts_4759::ReadStreamedScriptData() {
 }
 
 // 0x52 entries of 0x20 bytes with an id short at +6 (streamed scripts?); placeholder
-struct CUnk_476010 { int Find(short id); }; // 0x476010
+struct CUnk_476010 { short Find(short id); }; // 0x476010
 // index of the entry with this id, -1 if none
 // 0x476010
-int CUnk_476010::Find(short id) {
+short CUnk_476010::Find(short id) {
     for (short i = 0; i < 0x52; i++)
         if (*(short*)((char*)this + i * 0x20 + 6) == id)
             return i;
@@ -1270,6 +1271,21 @@ void CUnk_4756df::Func_479e10(char a0) { field_ced = a0; }
 
 // 0x479e20
 int CUnk_4756df::Func_479e20(int a0) { return field_28[a0]; }
+
+// 0x479e30
+void CPhysical::SetMass(float mass) { m_mass = mass; }
+
+// 0x479e40
+float CPhysical::GetMass() { return m_mass; }
+
+
+// 0x479e50
+void CPhysical::SetTurnMass(float mass) { m_turnMass = mass; }
+
+
+// 0x479e60
+float CPhysical::GetTurnMass() { return m_turnMass; }
+
 
 // 0x479e90
 char CUnk_4756df::Func_479e90(int a0) { return (1 << a0 & field_32) != 0; }

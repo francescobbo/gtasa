@@ -5,6 +5,7 @@
 // RwMatrix's), then an attached RwMatrix that it may own. CMatrixLink (Placeable.h) extends it.
 class CMatrix {
 public:
+    void RotateByVector_552eb0(const CVector* angles); // 0x552eb0
     CMatrix() {}
     CMatrix(float* rw, bool owns);             // 0x5b2770 (attached = 0, then Attach)
     void Func_5b0b80(float* x, float* y, float* z, unsigned order); // 0x5b0b80 Euler angles (Shoemake order code)
@@ -17,6 +18,7 @@ public:
     void Func_5b1320(float s);                 // 0x5b1320 uniform scale, translation cleared
     void Func_5b1350(float x, float y, float z); // 0x5b1350 scale per axis, translation cleared
     void SetTranslate(float x, float y, float z); // 0x5b1390 identity rotation plus translation
+    void SetTranslationFromVector(const CVector* pos); // 0x4655c0
     void SetTranslateOnly(float x, float y, float z); // 0x5b13d0 translation only
     void Func_5b1db0();                        // 0x5b1db0 rows back from the attached rw matrix
     void UpdateRW();                        // 0x5b1e00 0x5b11d0 into the attached rw matrix, if any

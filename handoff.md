@@ -21,6 +21,25 @@ prior match and verified one adjacent function outside the scope. The
 remaining scope is 1,030 started but unmatched and 1,075 unstarted.
 See `build/matching-scope-batch2.txt`.
 
+After fast-forwarding the prior batch into main at `8283ae6`, the next
+worktree batch added **107** in-scope matches, bringing the total to
+**1,417 / 3,415**. Rendering added 36, traffic and world logic 27,
+pedestrian and vehicle gameplay 25, and references, stats, and pedestrian
+decisions 19. Two adjacent function boundaries also matched outside the
+scope. The full scan retained every earlier match. The remaining scope is
+1,029 started but unmatched and 969 unstarted.
+See `build/matching-scope-batch3.txt`.
+
+The fourth worktree batch added **114** in-scope matches, bringing the
+total to **1,531 / 3,415**. Camera and controller work added 41,
+traffic and Script VM added 30, pedestrian and vehicle gameplay added 28,
+and audio, stats, references and text added 15. Four adjacent function
+boundaries also matched. The full byte comparison retained every earlier
+match. The remaining scope is 1,012 started but unmatched and 872 unstarted.
+Both older callers of `0x6040f0` now use the shared declaration with its
+original pointer return type.
+See `build/matching-scope-batch4.txt`.
+
 The second parallel batch matched five world functions including
 `WorldRemove`, four task and event functions including `SetTask` and
 `CEventGroup::Add`, six animation helpers, and five streaming functions.

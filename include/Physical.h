@@ -5,6 +5,9 @@
 // fields from the ctor (0x5531f0, its last store is +0x134) and 0x553d70
 class CPhysical : public CEntity { // vtable 0x8ae7c4
 public:
+    void SetPhysicalFlagBit25_553040(unsigned char value); // 0x553040
+    unsigned GetPhysicalFlagBit23_553030(); // 0x553030
+    void SetElasticity_553020(float value); // 0x553020
     CPhysical();           // 0x5531f0
     virtual ~CPhysical();  // 0x553420 (slot 0: 0x5558a0)
     void ApplyMoveSpeed(); // 0x553d70 position += move speed * time step (0xc0fd50)
@@ -58,9 +61,20 @@ public:
     void UpdateAttachedPosition(); // 0x557f10  (from unit_57c2e0.cpp) (name from behaviour)
     float field_38;         // +0x38 100.0 in the ctor
     int m_lastCollisionTime;           // +0x3c (name from behaviour)
-    unsigned m_physicalFlags;      // +0x40 flags (2 in the ctor; 0x20 / 0x2000 stop ApplyMoveSpeed) (name from behaviour)
+    union {
+        unsigned m_physicalFlags;      // +0x40 flags (2 in the ctor; 0x20 / 0x2000 stop ApplyMoveSpeed) (name from behaviour)
+        struct {
+            unsigned : 25;
+            unsigned m_physicalFlagBit25 : 1;
+            unsigned : 6;
+        };
+    };
     float m_moveSpeed[3];   // +0x44
     float m_turnSpeed[15];     // +0x50..+0x88 zeroed in the ctor (name from behaviour)
+    void SetMass(float mass); // 0x479e30
+    void SetTurnMass(float mass); // 0x479e50
+    float GetMass(); // 0x479e40
+    float GetTurnMass(); // 0x479e60
     float m_mass;         // +0x8c 1.0 (name from behaviour)
     float m_turnMass;         // +0x90 1.0 (name from behaviour)
     float field_94;         // +0x94 1.0

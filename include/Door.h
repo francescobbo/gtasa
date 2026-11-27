@@ -3,6 +3,7 @@
 // A door at vehicle +0x5b8.
 struct CDoor_6cf {
     float Func_6f62d0();              // 0x6f62d0 the open ratio
+    bool Func_6f6320(); // 0x6f6320
     bool Func_6f6300();               // 0x6f6300 fully shut
     void Func_6f6270(float ratio);    // 0x6f6270
     float field_0;                    // +0x0 open angle

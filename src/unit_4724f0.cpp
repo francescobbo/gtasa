@@ -1,3 +1,4 @@
+#include "ScriptsForBrains.h"
 #include "RunningScript.h"
 #include "DecisionMakers.h"
 #include "ObjectPool.h"
@@ -13,11 +14,6 @@ struct CVec_472 {
     float x, y, z;
 };
 // script brains (0xb08648, 0x14 per brain: model / streamed script index +0, type +2, ...)
-struct CScriptsForBrains_472 {
-    void StartNewStreamedScriptBrain(unsigned char brain, char* entity, bool b); // 0x4706b0
-    bool IsWithinActivationRange(char* entity, CVec_472* playerPos);           // 0x470800
-    void StartBrain(unsigned char brain, char* entity, char type, char check); // 0x4724f0
-};
 extern CScriptsForBrains_472 gBrains_b08648; // 0xb08648
 extern char gBrainData_b08648[][0x14];       // 0xb08648
 extern char gStreamedScriptLoaded[][0x14]; // 0x9dc9e8: streaming info of the script models
@@ -86,6 +82,14 @@ void CScriptsForBrains_472::StartBrain(unsigned char brain, char* e, char type, 
 
 // entities waiting for their script brain (peds: brain +0x794; objects: brain +0x168, mode in bits
 // 20-21 of +0x140: 1 = when the player is in range, 2 = always)
+// 0x472630
+void CScriptsForBrains_472::StartBrainByName(const char* name, char* entity, char type) {
+    short index = FindBrainByName(name, type);
+    if (index >= 0)
+        StartBrain(index, entity, type, 1);
+}
+
+
 // 0x472670
 void ProcessWaitingForScriptBrain() {
     if (!*(int*)gPlayers[gPlayerIndex])

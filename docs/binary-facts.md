@@ -102,6 +102,8 @@ callers inside located libcmt functions (2026-11 harvest3; also in `tools/lowhan
 | `0x855f40` / `0x856580` | `memcpy` / `memmove` | identical bytes; libcmt functions calling `_memcpy` (6 sites) reach 0x855f40, `_memmove` (3) 0x856580 |
 | `0x8533d0` | `strchr` | `_strchr` callers in libcmt reach it |
 | `0x8559f4` | `_stricmp` | same bytes as `_wcscoll`; its callee 0x8558fb matches only `___ascii_stricmp` |
+| `0x853aab` | `printf` | passes its format at `[ebp+8]` to the formatter at `0x85ebf1`, which reads one byte per format character |
+| `0x856e69` | `fopen` | forwards the path, mode and share flag `0x40` to `0x856dad`, which tests the path and mode as byte strings |
 | `0x853d40` | `__CIsqrt` | 20-byte `_default` stub shape shared by 6 `_CI*`; the game calls it 842 times and has no `fsqrt`; MSVC 10 compiles `sqrt` to `call __CIsqrt` |
 | `0x854700` | `__CIatan` | SSE2 dispatcher jumps to 0x861570 = `__CIatan_pentium4` (unique) |
 | `0x858970` | `__CIlog` | dispatcher; the x87 fallback uses `fldln2; fyl2x` (log10 is 0x855090) |

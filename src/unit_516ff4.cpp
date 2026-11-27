@@ -210,6 +210,7 @@ public:
         Func_53ed00();
         Func_53b3d0();
     }
+    int GetMouseBindingKey(int action); // 0x53d850
     void Func_53d8d0(int action);
     char* Func_53d620(int action);
     char* Func_53d6f0(int action);
@@ -408,6 +409,9 @@ struct CCamera_517s {
     void Func_519a60(float dur, int a, float target);
     void Func_519060(CVector* v, short a, int mode);
 };
+// 0x5173f0
+float CCamera::Func_5173f0() { return *(float*)(m_cams[field_59].pad + 0xb4); }
+
 // +0x184 of whichever sub-camera (active first) is in mode 0x11, else 0
 // 0x5174a0
 int CCamera_517s::Func_5174a0() {
@@ -468,12 +472,12 @@ int CCamera_517s::Func_5175b0() {
     return 3;
 }
 
-// the active sub-camera is in mode 0x10 and not in state 3
+// the active sub-camera is in mode 0x10 and in state 3
 // 0x5175f0
 bool CCamera_517s::Func_5175f0() {
     char* this_ = (char*)this;
     char* c = this_ + B(0x59) * 0x238;
-    if (*(short*)(c + 0x180) == 0x10 && *(int*)(c + 0x19c) != 3)
+    if (*(short*)(c + 0x180) == 0x10 && *(int*)(c + 0x19c) == 3)
         return true;
     return false;
 }
@@ -786,10 +790,23 @@ void CUnk_516ff4::Func_518450(CUnk_516ff4* p0) { field_884 = p0->field_0; field_
 
 char* FindPlayerPed_518(int player);          // 0x560ee0
 float GetATanOfXY(float x, float y);      // 0x54cbd0
+
+// 0x5184c0
+void CCamera::Func_5184c0() {
+    char* this_ = (char*)this;
+    B(0x1b) = 1;
+    char* ped = FindPlayerPed_518(-1);
+    if (ped) {
+        CMatrix* matrix = *(CMatrix**)(ped + 0x14);
+        F(0x120) = GetATanOfXY(matrix->up.x, matrix->up.y);
+    }
+}
+
 struct CCamera_518 {
     void SetCameraDirectlyBehindForFollowPed();
     char b[0x200];
 };
+
 // 0x518480
 void CCamera_518::SetCameraDirectlyBehindForFollowPed() {
     b[0x1a] = 1;
@@ -838,7 +855,15 @@ void CUnk_516ff4::Func_518720(float a0) { field_31 = 1; field_138 = a0; }
 // 0x518740
 short CUnk_516ff4::Func_518740(short a0, short a1, short a2) { field_834 = 0.0f; field_830 = a0; field_83a = a2; field_838 = a1; return a1; }
 
-// Attaches the RenderWare camera (+0x954) and copies its frame matrix (camera + 0x20) to +0xa04.
+// 0x5187b0
+void CCamera::Func_5187b0(float a, float b, int c) {
+    char* this_ = (char*)this;
+    D(0xc2c) = c;
+    B(0x50) = 1;
+    F(0xc24) = (float)(a / 100.0);
+    F(0xc28) = (float)(b / 100.0);
+}
+
 // is the scripted mode (+0x830) one of 7, 0x22, 8, 0x33, 0x2d, 0x2e, 0x41?
 // 0x518770
 bool CCamera_517s::Func_518770() {
@@ -862,6 +887,7 @@ void CUnk_516ff4::Func_5187e0(float pct) {
         c->cams[(c->active + 1) % 2].field_90 = (float)c->cams[(c->active + 1) % 2].field_10 * (pct / 100.0);
 }
 
+// Attaches the RenderWare camera (+0x954) and copies its frame matrix (camera + 0x20) to +0xa04.
 // 0x518880
 void CCamera::Func_518880(void* rwCamera) {
     char* this_ = (char*)this;
@@ -1981,6 +2007,13 @@ struct CCamera_523 {
 };
 // 0x14-byte plane (normal, d, a type byte at +0x11)
 struct CPlane_523 { CVector n; float d; unsigned char f10, type; char pad[2]; };
+// 0x523a00
+float CCamera::GetSourceHeightAboveGround_523a00() {
+    float groundZ = Func_521af0(0);
+    const float sourceZ = *(const float*)(m_cams[field_59].pad + 0x1a4);
+    return sourceZ - groundZ;
+}
+
 // near clip plane for the frame: lowered for a distant a-b, near boats/planes (veh +0x594 4 or 3)
 // and peds (in a vehicle: from the ped model's planes against the active sub-camera; else
 // by tasks / water), then the peds around a are taken out of the sweep (0x413980)
@@ -5245,6 +5278,16 @@ void GxtStrcpy(const char* src, char* dst);                    // 0x735c40
 void GxtStrncpy_53b(char* dst, const char* src, unsigned short n); // 0x6cb690
 // the action names (GXT strings of 0x28 bytes from +0x22d, index (offset - 0x22d) / 0x28)
 int FileWrite(FILE* f, const void* buf, int size); // 0x548910
+// 0x53b130
+void StoreClock() {
+    g_bfd4c2 = gClockMonth_bfd4c9;
+    g_bfd4bf = gClockDay_bfd4c8;
+    g_bfd4be = gClockHours_bfd4c7;
+    g_bfd4bd = gClockMinutes_bfd4c6;
+    g_bfd4c0 = gClockSeconds_bfd4c4;
+    g_bfd4bc = 1;
+}
+
 // writes the bindings: for each slot 0..3, every action's index then its 8-byte binding
 // 0x53b320
 int CClass_bfd4e0::Func_53b320() {
@@ -5590,6 +5633,11 @@ int CUnk_516ff4::Func_53d820(int a0) {
         return 0;
     }
     return g_949960.Func_6cda20((int)g_lit_8ae2bc);
+}
+
+// 0x53d850
+int CClass_bfd4e0::GetMouseBindingKey(int action) {
+    return field_b78[action][2].key;
 }
 
 // Renumbers the priorities of one action's four bindings: for each rank 1..4 that no binding
@@ -6711,8 +6759,7 @@ void CDirectory_541::ReadDirFile(const char* name) {
     int n;
     FileRead_541(f, ver, 4);
     FileRead_541(f, &n, 4);
-    while (n) {
-        n--;
+    while (n--) {
         CDirEntry_541 e;
         FileRead_541(f, &e, 0x20);
         if (count < capacity)
@@ -6788,4 +6835,19 @@ SUnk_93ef60* g_bfc444 = &g_93ef60[g_93eb11]; // 0xbfc444
 CStatic_541ba0::~CStatic_541ba0() {
     if (field_0 && ownsMemory)
         operator delete((void*)field_0);
+}
+
+// 0x527bf0
+void CCamera::Func_527bf0() {
+    ((CMatrix*)&g_bfd1c0)->Func_5b1e10(&field_974);
+    field_974.Func_5b1e10(&field_adc);
+    Func_5176c0(1);
+    Func_521f00(1, 0);
+}
+
+// 0x527c30
+void CCamera::Func_527c30() {
+    SetMatrix_560620((CMatrix*)&g_bfd1c0);
+    Func_5176c0(1);
+    Func_521f00(0, 0);
 }

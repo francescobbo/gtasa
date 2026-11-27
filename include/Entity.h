@@ -15,11 +15,19 @@ struct CEntityFlags {
     unsigned bit3 : 1;
     unsigned bit4 : 1;
     unsigned bit5 : 1;
-    unsigned : 26;
+    unsigned bit6 : 1;
+    unsigned : 5;
+    unsigned bit12 : 1;
+    unsigned : 19;
 };
 // slot names from behaviour (Entity.cpp)
 class CEntity : public CPlaceable { // vtable 0x8ae4b4
 public:
+    void SetFlagBit12_552(unsigned char value); // 0x552f90
+    void SetFlagBit6_552(unsigned char value); // 0x552f70
+    void SetFlagBit4_552(unsigned char value); // 0x552f40
+    void SetFlagBit3_552(unsigned char value); // 0x552f10
+    void SetFlagBit1_552(unsigned char value); // 0x552ef0
     CEntity();                                    // 0x5423e0
     virtual ~CEntity();                           // 0x545c80 (slot 0: 0x546c70)
     virtual void AddToSectors(const CRect* rect); // 0x544450 the world sectors the rect covers

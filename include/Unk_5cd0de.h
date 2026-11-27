@@ -40,6 +40,10 @@ public:
     void Func_5cdb90(int a0);
     bool Func_5f6840(int a0, int a1);
     void Func_5f6f20(int a0);
+    void SetPlantTextureSet(int set); // 0x5f6670
+    int GetPlantTextureSet(); // 0x5f6680
+    void FlushForNewTextureSet(int set); // 0x5f6e20
+    void AdvancePlantCount(int set, int count); // 0x5f6e50
     void Func_5f6d70(); // 0x5f6d70
     int Func_5f6df0(int a0);
     int field_0; // +0x0

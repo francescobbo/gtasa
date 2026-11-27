@@ -1,3 +1,5 @@
+#include "unk/CUnk_71fa50.h"
+#include "unk/CVehicleFlags4a8_70d.h"
 
 
 #include "Automobile.h"
@@ -108,6 +110,16 @@ bool CVehicle::Func_70b0a0(char* mi) {
     return true;
 }
 
+void RwTextureDestroy(void* texture); // 0x828060
+// 0x70b120
+void CVehicle::ClearVehicleTexture_70b120() {
+    void*& texture = *(void**)((char*)this + 0x588);
+    if (texture) {
+        RwTextureDestroy(texture);
+        texture = 0;
+    }
+}
+
 struct CVehicle_70b1 { bool Func_70b150(); };
 // whether the vehicle takes a new occupant: not while +0x485 / +0x487, the driver and passengers (when
 // any) not dead (+0x484 2) and of ped types 0x32 / 0x37, and +0x4a4 not 2 or 4
@@ -165,11 +177,11 @@ void CVehicle_70b3::Func_70b320() {
     if (t == 0)
         return;
     unsigned d = (unsigned)(gTimeStep * 16.66666603088379);
-    if (t > d)
-        *(unsigned short*)(v + 0x4de) = (unsigned short)(t - d);
-    else
+    if (t <= d)
         *(unsigned short*)(v + 0x4de) = 0;
-    if (*(unsigned short*)(v + 0x4de) == 0)
+    else
+        *(unsigned short*)(v + 0x4de) = (unsigned short)(t - d);
+    if (*(unsigned short*)(v + 0x4de) <= 0)
         (*(void (__thiscall**)(void*, int, int))(*(char**)v + 0xa4))(v, *(int*)(v + 0x4e0), 0);
 }
 
@@ -419,6 +431,18 @@ bool CVehicle_70bb::Func_70bc60(char* ped) {
     return false;
 }
 
+// 0x70bc90
+bool CVehicle::PassengerMatchesModel_70bc90(int model) {
+    int i = 0;
+    CPed** passenger = (CPed**)((char*)this + 0x464);
+    for (; i < 8; ++i, ++passenger) {
+        if (*passenger && (*passenger)->m_modelIndex == model)
+            return true;
+    }
+    return false;
+}
+
+
 // ped (non-null) is the driver (+0x460)
 // 0x70bcd0
 bool CVehicle_70bb::Func_70bcd0(char* ped) {
@@ -428,6 +452,14 @@ bool CVehicle_70bb::Func_70bcd0(char* ped) {
 }
 
 // whether the matrix's up vector (+0x20) points down (z <= -0.9)
+// 0x70bcf0
+bool CVehicle::DriverMatchesModel_70bcf0(int model) {
+    CPed* driver = *(CPed**)((char*)this + 0x460);
+    if (driver && driver->m_modelIndex == model)
+        return true;
+    return false;
+}
+
 // 0x70be30
 bool CVehicle_70bb::Func_70be30() {
     CVector up = *(CVector*)(*(char**)((char*)this + 0x14) + 0x20);
@@ -630,11 +662,11 @@ void CVehicle_70cb::Func_70cb20() {
 // 0x70cb80
 void CVehicle_70cb::Func_70cb80() {
     char* v = (char*)this;
-    if (!(unsigned char)v[0x484])
-        return;
-    for (int i = 0; i < 8; i++)
-        if (((void**)(v + 0x464))[i])
-            return;
+    if ((unsigned char)v[0x484] > 0) {
+        for (int i = 0; i < 8; i++)
+            if (((void**)(v + 0x464))[i])
+                return;
+    }
     v[0x484] = 0;
 }
 
@@ -649,6 +681,14 @@ char* CVehicle_70cb::Func_70cbb0() {
             return p;
     }
     return 0;
+}
+
+// 0x70bf10
+bool CVehicle::Func_70bf10() {
+    int state = *(int*)((char*)this + 0x4f8);
+    if (state == 0 || state == 1 || state == 7)
+        return true;
+    return false;
 }
 
 void* GetFrameById(void* clump, int id);                             // 0x4cf420
@@ -751,6 +791,14 @@ void CVehicle_70bb::Func_70d210(unsigned char id) {
         RwFrameForAllObjects(f, Func_4d1e90, (void*)0x1000);
 }
 
+void* Func_4d1eb0(void* object, void* data); // 0x4d1eb0
+// 0x70d240
+void CVehicle::Func_70d240(int window) {
+    void* frame = GetFrameById(m_rwObject, (unsigned char)window);
+    if (frame)
+        RwFrameForAllObjects(frame, Func_4d1eb0, (void*)0x1000);
+}
+
 void* GetAtomicModelInfo(void* atomic);           // 0x7668f0 the atomic's model info
 unsigned GetAtomicFlags(char* atomic);     // 0x766a00
 int GetAtomicModel(void* atomic);          // 0x7668d0 (-1 none)
@@ -810,11 +858,25 @@ bool CVehicle::Func_70d270(unsigned model, int slot, int* replaced) {
 void* Func_70d520(void* atomic, void* data) {
     CFindNode_70d* f = (CFindNode_70d*)data;
     if ((GetAtomicFlags((char*)atomic) & 0x800)
-        && (*(unsigned short*)((char*)GetAtomicModelInfo(atomic) + 0x12) >> 10 & 0x1f) == (unsigned)f->kind) {
+        && (unsigned)f->kind == (*(unsigned short*)((char*)GetAtomicModelInfo(atomic) + 0x12) >> 10 & 0x1f)) {
         f->found = atomic;
         return 0;
     }
     return atomic;
+}
+
+void* RpAtomicClone(void* atomic); // 0x77e650
+extern void* gClump_cb9228_70d; // 0xcb9228
+void RpClumpAddAtomic(void* clump, void* atomic); // 0x77ec80
+void RpAtomicSetFrame_780710(void* atomic, void* frame); // 0x780710
+// 0x70d600
+void* CloneAtomicOntoFrame_70d600(void* object, void* frame) {
+    if (*(char*)object == 1) {
+        void* clone = RpAtomicClone(object);
+        RpClumpAddAtomic(gClump_cb9228_70d, clone);
+        RpAtomicSetFrame_780710(clone, frame);
+    }
+    return object;
 }
 
 // frame-object callback: the first atomic (type 1) that is not an upgrade and has a model
@@ -866,6 +928,15 @@ bool ReplaceClumpPlates_732d20(void* clump, void* material, unsigned char type);
 extern char gCreatingDamaged; // 0xb12810
 struct CUpgradeQuaternion_70d { void Get(float* matrix); }; // 0x5b27a0
 
+// 0x70c730
+bool CVehicle::Func_70c730() {
+    char* vehicle = (char*)this;
+    const unsigned* modelFlags = (const unsigned*)(*(char**)(vehicle + 0x384) + 0xcc);
+    if ((*modelFlags & 0x800) && vehicle[0x438] && vehicle[0x439])
+        return false;
+    return true;
+}
+
 // 0x70c800
 void* SetUpgradeObjectVisibility_70c(void* object, void* variant) {
     if (GetAtomicFlags((char*)object) & 3) {
@@ -882,12 +953,22 @@ void* SetUpgradeFrameVisibility_70c(void* frame, void* variant) {
     return frame;
 }
 
+// 0x70c870
+void CVehicle::Func_70c870(void* frame, int variant) {
+    if (frame) {
+        if (variant == 2)
+            ((unsigned char*)this)[0x42a] |= 1;
+        RwFrameForAllObjects(frame, SetUpgradeObjectVisibility_70c, (void*)variant);
+        RwFrameForAllChildren(frame, SetUpgradeFrameVisibility_70c, (void*)variant);
+    }
+}
+
 // 0x70d4a0
 void* RemoveUpgradeAtSlot_70d(void* object, void* slot) {
     if (GetAtomicFlags((char*)object) & 0x800) {
         char* model = (char*)GetAtomicModelInfo(object);
         unsigned short flags = *(unsigned short*)(model + 0x12);
-        if (((flags >> 10) & 0x1f) == (unsigned)slot && !(flags & 0x100)) {
+        if ((unsigned)slot == ((flags >> 10) & 0x1f) && !(flags & 0x100)) {
             CModelRef_70d* reference = (CModelRef_70d*)GetAtomicModelInfo(object);
             void* frame = *(void**)((char*)object + 4);
             RpClumpRemoveAtomic(*(void**)((char*)object + 0x3c), object);
@@ -960,6 +1041,11 @@ void* CVehicle::Func_70d6c0(char* model, char* attachment, void* parent, bool da
     SetUpgradeRender_70d(atomic, true);
     gCreatingDamaged = 0;
     return atomic;
+}
+
+// 0x70d7d0
+void CVehicle::RemoveUpgradesAtSlot_70d7d0(int slot) {
+    RpClumpForAllAtomics_77e360(m_rwObject, RemoveUpgradeAtSlot_70d, (void*)slot);
 }
 
 // 0x70d8a0
@@ -1130,6 +1216,21 @@ void CVehicle_70b3::Func_70dcb0() {
         ((short*)(v + 0x43a))[i] = -1;
 }
 
+// 0x70dd60
+void CVehicle::Func_70dd60(int index, bool enable) {
+    unsigned char& flags = ((unsigned char*)this)[0x51b];
+    unsigned char mask = (unsigned char)(1 << index);
+    if (enable)
+        flags |= mask;
+    else
+        flags ^= mask;
+}
+
+// 0x70dd90
+void CVehicle::Func_70dd90(unsigned char value) {
+    ((CVehicleFlags4a8_70d*)((char*)this + 0x4a8))->field_5 = value;
+}
+
 struct CVehicleOccupants_70e {
     void PreRenderOccupants();
     char pad_0[0x460];
@@ -1148,6 +1249,10 @@ void CVehicleOccupants_70e::PreRenderOccupants() {
     }
 }
 
+extern float gQuarter_8a1f3c; // 0x8a1f3c (0.25)
+// 0x70dfb0
+float CVehicle::Vfunc63(int) { return gQuarter_8a1f3c; }
+
 struct CVehicle_70df { void Func_70dfc0(); };
 
 // 0x70dfc0
@@ -1161,6 +1266,44 @@ void CVehicle_70df::Func_70dfc0() {
         CPed* ped = *passenger;
         if (ped && ped->m_pedState == 50)
             ped->Render();
+    }
+}
+
+extern float g_8bd794_70e; // 0x8bd794
+extern float g_8bd798_70e; // 0x8bd798
+extern float g_8bd79c_70e; // 0x8bd79c
+extern float g_8bd7b4_70e; // 0x8bd7b4
+extern float g_8bd770_70e; // 0x8bd770
+// 0x70e070
+float CVehicle::Func_70e070() {
+    switch (m_modelIndex) {
+    case 425: return g_8bd794_70e;
+    case 447: return g_8bd798_70e;
+    case 476: return g_8bd79c_70e;
+    case 487: return g_8bd79c_70e;
+    case 497: return g_8bd79c_70e;
+    case 520: return g_8bd79c_70e;
+    case 548: return g_8bd79c_70e;
+    case 576: return g_8bd79c_70e;
+    case 564: return g_8bd7b4_70e;
+    case 464: return g_8bd770_70e;
+    default: return 0.0f;
+    }
+}
+
+// 0x70e170
+int CVehicle::Func_70e170() {
+    switch (m_modelIndex) {
+    case 425: return 1;
+    case 447: return 1;
+    case 464: return 1;
+    case 476: return 6;
+    case 487: return 1;
+    case 497: return 1;
+    case 520: return 2;
+    case 548: return 1;
+    case 576: return 2;
+    default: return 0;
     }
 }
 
@@ -2652,19 +2795,37 @@ void CVehicle::Vfunc46(int a0, int a1) {
 
 
 struct CVehicleSlot_71c { char d[0xa18]; };
+// 0x710020 target: ?GetId@?$ObjectPool@UCVehicleSlot_71c@@@@QAEHH@Z
+template int ObjectPool<CVehicleSlot_71c>::GetId(int);
+
+// 0x71cf80 target: ?Delete@?$ObjectPool@UCVehicleSlot_71c@@@@QAEXPAUCVehicleSlot_71c@@@Z
+template void ObjectPool<CVehicleSlot_71c>::Delete(CVehicleSlot_71c*);
+
 // Out-of-line ObjectPool<0xa18>::New (Pool.h) for the vehicle pool.
 // 0x71cf20 target: ?New@?$ObjectPool@UCVehicleSlot_71c@@@@QAEPAUCVehicleSlot_71c@@XZ
 template CVehicleSlot_71c* ObjectPool<CVehicleSlot_71c>::New();
 extern ObjectPool<CVehicleSlot_71c>* gVehiclePool; // 0xc018ac
+
+// 0x71d360
+bool IsVehiclePoolPointerValid_71d360(CVehicleSlot_71c* vehicle) {
+    return gVehiclePool->IsValidPointer(vehicle);
+}
 
 // ---- CVehicle dtor (callees by address, layout by offset)
 void RecordVehicleDeleted(CVehicle* v);             // 0x4633e0
 void RemoveTxdRef_766090(int slot);                // 0x766090
 void ClearBlip(int type, int handle);    // 0x5a52d0
 extern CFxManager gFxManager_71c;          // 0xb12650
-void RwTextureDestroy(void* t);            // 0x828060
-int FindRecord(void* p);                  // 0x56c110
-struct CRec_c09ae0_71c { void Func_56c930(); char pad[0x328]; }; // 0x56c930
+int FindRecord(int key); // 0x56c110
+struct CRec_c09ae0_71c {
+    void Func_56c930(); // 0x56c930
+    void Func_56c140(); // 0x56c140
+    char pad_0[0x318];
+    CEntity* held; // +0x318
+    float field_31c; // +0x31c
+    char pad_320[8];
+};
+typedef char CRec_c09ae0_71c_size_check[sizeof(CRec_c09ae0_71c) == 0x328 ? 1 : -1];
 extern CRec_c09ae0_71c gRecords[];     // 0xc09ae0
 void Func_4408d0_71c(CVehicle* v, int a);      // 0x4408d0
 extern int g_9e0be8;                       // 0x9e0be8
@@ -2675,6 +2836,29 @@ extern char gVtbl_CAEAudioEntity[];        // 0x8a3170
 struct CAEVehAudio_71c { void Func_507550(); };   // 0x507550
 struct CAESound_71c { void Func_4fefa0(); };      // 0x4fefa0 (dtor of the member at +0x184)
 struct CAEBase_71c { void Func_4fb500(); };       // 0x4fb500 (dtor of the member at +0x8)
+// 0x70deb0
+void CVehicle::Func_70deb0() {
+    int index = FindRecord((int)this + 0xa320);
+    if (index >= 0)
+        gRecords[index].Func_56c930();
+    ((unsigned char*)this)[0x4a8] &= 0x9f;
+}
+
+// 0x70def0
+void CVehicle::Func_70def0() {
+    gRecords[FindRecord((int)this + 0x1d)].Func_56c140();
+}
+
+// 0x70df40
+CEntity* CVehicle::Func_70df40() {
+    return gRecords[FindRecord((int)this + 0x1d)].held;
+}
+
+// 0x70df80
+void CVehicle::Func_70df80(float value) {
+    gRecords[FindRecord((int)this + 0x1d)].field_31c = value;
+}
+
 // 0x71cff0
 CVehicle::~CVehicle() {
     char* v = (char*)this;
@@ -2725,7 +2909,7 @@ CVehicle::~CVehicle() {
         RwTextureDestroy(*(void**)(v + 0x588));
         *(void**)(v + 0x588) = 0;
     }
-    int r = FindRecord(v + 0x1d);
+    int r = FindRecord((int)v + 0x1d);
     if (r >= 0)
         gRecords[r].Func_56c930();
     if (!(*(unsigned*)(v + 0x40) & 0x20000000) && *(float*)(v + 0x4c0) < 250.0)
@@ -3559,4 +3743,21 @@ void CVehicleDriverState_70c::UpdatePreviousDriver() {
             ((CEntity*)*reference)->RegisterReference((void **)(reference));
     }
     flags |= 0x20;
+}
+
+
+extern double gOffsetInvScale_8a4170; // 0x8a4170 (1.0 / 64.0)
+
+// 0x71fa90
+CUnk_71fa50::CUnk_71fa50(float x, float y, float z, signed char a, signed char b)
+    : x(x), y(y), z(z), field_c(a), field_d(b) {}
+
+// 0x71fbe0
+float CUnk_71fa50::Func_71fbe0() {
+    return (float)(field_c * gOffsetInvScale_8a4170);
+}
+
+// 0x71fc00
+float CUnk_71fa50::Func_71fc00() {
+    return (float)(field_d * gOffsetInvScale_8a4170);
 }

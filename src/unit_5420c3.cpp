@@ -3,7 +3,7 @@
 class CUnk_5420c3_2;
 extern CUnk_5420c3_2* gModelInfos[]; // 0xb12818
 void SetupAtomicPipeline(char* atomic, int a); // 0x5f2cd0
-void SetupClumpPipeline(int); // 0x5f2dc0
+void SetupClumpAtomicPipelines_5f2dc0(int clump, int pipeline); // 0x5f2dc0
 extern float gTimeStep_c0fd4c; // 0xc0fd4c
 extern char gCreatingDamaged; // 0xb12810
 
@@ -35,7 +35,7 @@ public:
 void Func_5420d0(char* a0, int a1) { SetupAtomicPipeline(a0, a1); } // both arguments passed on (tail jump)
 
 // 0x5420e0
-void Func_5420e0(int a0) { SetupClumpPipeline(a0); }
+void Func_5420e0(int clump, int pipeline) { SetupClumpAtomicPipelines_5f2dc0(clump, pipeline); }
 
 // 0x542100
 CUnk_5420c3_2* CUnk_5420c3_2::Func_542100(float a0, float a1) {

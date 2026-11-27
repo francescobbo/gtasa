@@ -8,6 +8,10 @@
 #include "Audio.h"
 #include "Camera.h"
 #include "Ped.h"
+#include "Physical.h"
+#include "ColData.h"
+#include "EntryInfoNode.h"
+#include "EntryInfoList.h"
 #include "Unk_548b80.h"
 // Unit row 0x5483f0-0x5531f0 (no RTTI; boundaries not determined).
 #include <math.h>
@@ -536,6 +540,10 @@ FILE* FileOpen(const char* name, const char* mode) { return fopen(name, mode); }
 // 0x5488b0
 FILE* FileOpenWrite(const char* name) { return fopen(name, "wb"); }
 
+// 0x5488d0
+FILE* FileOpenAppend(const char* name) { return fopen(name, "a"); }
+
+
 // 0x5488f0
 int FileRead(FILE* f, void* buf, int size) { return fread(buf, 1, size, f); }
 
@@ -562,6 +570,17 @@ int FileGetSize(FILE* f) {
     fseek(f, pos, SEEK_SET);
     return size;
 }
+
+void** RwOsGetFileInterface(); // 0x838980
+
+// 0x5489d0
+long FileTell(FILE* stream) {
+    return ((long (*)(FILE*))RwOsGetFileInterface()[10])(stream);
+}
+
+// 0x548a00
+int FileError(FILE* stream) { return ferror(stream); }
+
 
 // rounds up
 // 0x548aa0
@@ -642,6 +661,20 @@ void CUnk_549a70::Func_549220() {
     }
 }
 
+// 0x548e90
+int CUnk_bff250::CountActiveUnmarkedFires() {
+    int count = 0;
+    CUnk_549a70* fire = records;
+    int remaining = 60;
+    do {
+        if ((fire->flags & 1) && !(fire->flags & 2))
+            ++count;
+        ++fire;
+    } while (--remaining);
+    return count;
+}
+
+
 // 0x549280
 void CUnk_bff250::Func_549280(float x, float y, float z, float r) {
     for (int i = 0; i < 60; i++) {
@@ -657,12 +690,36 @@ struct CFireManager_5495 {
     void Func_5495e0();
     char fires[0x3c][0x28];
 };
+// 0x549540
+void CUnk_bff250::ClearMarkedFire(short slot) {
+    CUnk_549a70* fire = &records[slot];
+    if (fire->flags & 2) {
+        fire->flags &= 0xfd;
+        fire->Func_549220();
+    }
+}
+
+
 // every fire's +0 bit 1 cleared
 // 0x5495e0
 void CFireManager_5495::Func_5495e0() {
     for (int i = 0; i < 0x3c; i++)
         fires[i][0] &= 0xfd;
 }
+
+// 0x5495f0
+CUnk_549a70* CUnk_bff250::SetFireFlagBit2(short slot, unsigned char enabled) {
+    if (enabled) {
+        records[slot].flags |= 4;
+        return &records[slot];
+    }
+    records[slot].flags &= 0xfb;
+    return &records[slot];
+}
+
+// 0x549620
+CVector* CUnk_bff250::GetFirePosition(short slot) { return &records[slot].pos; }
+
 
 // 0x549960
 void Func_549960() {
@@ -1214,9 +1271,7 @@ bool Func_54c250() { return gCurrArea == 0; }
 
 // 0x54c260
 bool Func_54c260() {
-    if (gCurrArea == 0 || gCurrArea == 5)
-        return true;
-    return false;
+    return gCurrArea == 0 || gCurrArea == 5;
 }
 
 // 0x54c2f0
@@ -1349,6 +1404,15 @@ void Func_54cf20() {
     g_9141a8 = 0xc;
     g_945cb8 = 0x19;
 }
+
+// 0x54d030
+unsigned HashBytesWithLength(const char* text, int length) {
+    unsigned key = ~0u;
+    for (; length > 0; ++text, --length)
+        key = (key >> 8) ^ gCrcTable[((unsigned char)*text ^ key) & 0xff];
+    return key;
+}
+
 
 // CRC-32 of a string as it is (initial ~0, no final xor); 0x54d090 is the case-insensitive one
 // 0x54d060
@@ -2118,13 +2182,39 @@ extern float g_c0f6f4_54ec;                 // 0xc0f6f4 fog distance (camera +0x
 void DrawMirror();                         // 0x7527d0
 void Func_54e2b0();                         // 0x54e2b0
 void RenderPedWeapons();                         // 0x7676a0
-struct CLink_54ec { int data; CLink_54ec* prev; CLink_54ec* next; };
+struct CLink_54ec {
+    void InsertAfter(CLink_54ec* link); // 0x54e960
+    int data;
+    CLink_54ec* prev;
+    CLink_54ec* next;
+};
 // two link lists with head / tail sentinels: used (+0, +0xc), free (+0x18, +0x24)
 struct CObj_d1421c_54ec {
+    void RecycleLink(CLink_54ec* link); // 0x54ec30
     void Func_54ec70(); // 0x54ec70
     CLink_54ec usedHead, usedTail, freeHead, freeTail;
 };
 extern CObj_d1421c_54ec gList;   // 0xd1421c
+// 0x54e960
+void CLink_54ec::InsertAfter(CLink_54ec* link) {
+    link->next = next;
+    next->prev = link;
+    link->prev = this;
+    next = link;
+}
+
+// 0x54ec30
+void CObj_d1421c_54ec::RecycleLink(CLink_54ec* link) {
+    link->next->prev = link->prev;
+    link->prev->next = link->next;
+    CLink_54ec* head = &freeHead;
+    link->next = head->next;
+    head->next->prev = link;
+    link->prev = head;
+    head->next = link;
+}
+
+
 // every used link back to the free list (after the free head)
 // 0x54ec70
 void CObj_d1421c_54ec::Func_54ec70() {
@@ -3021,7 +3111,7 @@ short CStruct_c007e8::Func_551a80(void* ped) {
     if (PDISABLED)
         return 0;
     short r = PW(0x4), l = PW(0x0);
-    if (UsesBothSticks_551((char*)ped) && fabs((float)r) <= fabs((float)l))
+    if (UsesBothSticks_551((char*)ped) && fabs((float)l) > fabs((float)r))
         r = l;
     return r;
 }
@@ -3032,7 +3122,7 @@ short CStruct_c007e8::Func_551b10(void* ped) {
     if (PDISABLED)
         return 0;
     short r = PW(0x6), l = PW(0x2);
-    if (UsesBothSticks_551((char*)ped) && fabs((float)r) <= fabs((float)l))
+    if (UsesBothSticks_551((char*)ped) && fabs((float)l) > fabs((float)r))
         r = l;
     if (g_c007a2)
         r = -r;
@@ -3173,6 +3263,24 @@ struct CClass_bfd4e0 {              // 0xbfd4e0: controller configuration
     void Func_540990();                        // 0x540990
 };
 extern CClass_bfd4e0 gControls; // 0xbfd4e0
+// 0x551c30
+bool CPad::Func_551c30() {
+    const char* self = (const char*)this;
+    if (field_10e)
+        return false;
+    return !*(const short*)(self + 0x16) && *(const short*)(self + 0x46);
+}
+
+
+// 0x551c60
+bool CPad::Func_551c60() {
+    const char* self = (const char*)this;
+    if (field_10e)
+        return false;
+    return !*(const short*)(self + 0x14) && *(const short*)(self + 0x44);
+}
+
+
 // per-frame pad update: mouse, joystick, controller config, both pads; keyboard states shift
 // 0x552d70
 void Func_552d70() {
@@ -3189,16 +3297,99 @@ void Func_552d70() {
 
 extern float gTimeStep; // 0xc0fd50
 struct CEntityStatus_552 { bool Func_552ee0(); unsigned char pad[0x36]; unsigned char typeStatus; };
+// 0x552df0
+void UpdatePads_552df0() { Func_552d70(); }
+
+// 0x552e30
+int CColData::GetLineCount() {
+    const char* self = (const char*)this;
+    if (self[7] & 1)
+        return 0;
+    return (signed char)self[6];
+}
+
+// 0x552eb0
+void CMatrix::RotateByVector_552eb0(const CVector* angles) {
+    Func_5b16b0(angles->x, angles->y, angles->z);
+}
+
+
 // is the entity's status (+0x36 bits 3..7) 0, i.e. the player?
 // 0x552ee0
 bool CEntityStatus_552::Func_552ee0() { return (typeStatus & 0xf8) == 0; }
 
+// 0x552ef0
+void CEntity::SetFlagBit1_552(unsigned char value) {
+    m_flagBits.bit1 = value;
+}
+
+
+// 0x552f10
+void CEntity::SetFlagBit3_552(unsigned char value) {
+    m_flagBits.bit3 = value;
+}
+
+
+// 0x552f40
+void CEntity::SetFlagBit4_552(unsigned char value) {
+    m_flagBits.bit4 = value;
+}
+
+
+// 0x552f70
+void CEntity::SetFlagBit6_552(unsigned char value) {
+    m_flagBits.bit6 = value;
+}
+
+
+// 0x552f90
+void CEntity::SetFlagBit12_552(unsigned char value) {
+    m_flagBits.bit12 = value;
+}
+
+
 // the time step, at least 1e-5
 // 0x552fc0
 void Func_552fc0(float step) {
-    if (step < 0.00001f)
+    if (step <= 0.00001f)
         step = 0.00001f;
     gTimeStep = step;
+}
+
+// 0x553000
+void CEntryInfoList::FlushDetached_553000() { Flush(); }
+
+// 0x553020
+void CPhysical::SetElasticity_553020(float value) { m_elasticity = value; }
+
+// 0x553030
+unsigned CPhysical::GetPhysicalFlagBit23_553030() { return (m_physicalFlags >> 23) & 1; }
+
+// 0x553040
+void CPhysical::SetPhysicalFlagBit25_553040(unsigned char value) {
+    m_physicalFlagBit25 = value;
+}
+
+// 0x5530c0
+CEntryInfoNode::CEntryInfoNode(void* sectorValue, CPtrListDouble* listValue, CPtrNodeDouble* nodeValue) {
+    sector = sectorValue;
+    list = listValue;
+    node = nodeValue;
+}
+
+// 0x553110
+void CEntryInfoNode::SetSector(void* value) { sector = value; }
+
+// 0x553120
+void CEntryInfoNode::SetList(CPtrListDouble* value) { list = value; }
+
+// 0x553130
+void CEntryInfoNode::InsertAtHead(CEntryInfoNode** head) {
+    prev = 0;
+    next = *head;
+    if (*head)
+        (*head)->prev = this;
+    *head = this;
 }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set

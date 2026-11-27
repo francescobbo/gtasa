@@ -86,6 +86,13 @@ CTask* CTaskSimpleUninterruptable::Clone() { return new CTaskSimpleUninterruptab
 // 0x440d70
 int CTaskSimpleUninterruptable::GetTaskType() { return 201; }
 
+// 0x440d80
+bool CTaskSimpleUninterruptable::Vfunc6(void*, int priority, void*) {
+    // The original writes the comparison into AL without clearing the upper bytes.
+    char abort = priority == 2;
+    return *(bool*)&abort;
+}
+
 // 0x440d90
 bool CTaskSimpleUninterruptable::Vfunc7(void* p) { return false; }
 
@@ -152,11 +159,14 @@ void CEntryExit::Func_441440(CVector* pos) {
     }
 }
 
+
 // 0x441860
 bool CUnk_440b90_4::Func_441860(int a0) { return field_4[a0].free; }
 
 // 0x441880
 void CUnk_440b90::Func_441880(char a0) { field_11 = a0; }
+
+
 
 // 0x4418c0
 int CUnk_440b90::Func_4418c0(int a0) {
@@ -212,8 +222,14 @@ struct CEntryExitPool_441 {
     unsigned char* flags;
     int size;
     int firstFree;
+    int GetIndex(const char* entry); // 0x441890
     char* New();
 };
+// 0x441890
+int CEntryExitPool_441::GetIndex(const char* entry) {
+    return (entry - objects) / 0x3c;
+}
+
 extern CEntryExitPool_441* gEntryExits_441; // 0x9e22b0
 // entry exits (0x3c each, pool at 0x9e22b0): name (8 chars) +0, flags +0x30
 // sets or clears flag bits on every entry exit with this name
@@ -236,7 +252,7 @@ void SetEntryExitFlagByName(const char* name, unsigned short flag, char on) {
 // sets or clears flag bits of one entry exit (a free slot writes through NULL, sic)
 // 0x441a40
 void SetEntryExitFlag(int i, unsigned short flag, char on) {
-    char* e = (signed char)gEntryExits_441->flags[i] < 0 ? 0 : gEntryExits_441->objects + i * 0x3c;
+    char* e = (gEntryExits_441->flags[i] & 0x80) ? 0 : gEntryExits_441->objects + i * 0x3c;
     if (on) {
         *(unsigned short*)(e + 0x30) |= flag;
         return;
@@ -463,6 +479,12 @@ extern char g_9e2210;            // 0x9e2210
 void SetEntryExitFlag4000ByName(const char* name, char on) { SetEntryExitFlagByName(name, 0x4000, on); }
 
 // adds an entry/exit (area centre, angle in degrees, size; exit point and angle); returns its index
+// 0x4425c0
+void SetEntryExitFlag4000(int i, char on) {
+    SetEntryExitFlag(i, 0x4000, on);
+}
+
+
 // 0x442610
 int AddEntryExit(float x, float y, float z, float angle, float w, float h, float, float ex, float ey,
                         float ez, float eangle, char area, unsigned flags, char c1, char c2, char c3, char c4,
@@ -553,6 +575,10 @@ struct CEntryExit3c_442 { char b[0x3c]; };
 extern CQuadTree* gEntryExitTree_4428; // 0x9e22a8
 extern ObjectPool<CEntryExit3c_442>* gEntryExitPool_442; // 0x9e22b0
 // deletes entry exit i (out of the quad tree, back to the pool) when in use
+// 0x442380 target: ?Delete@?$ObjectPool@UCEntryExit3c_442@@@@QAEXPAUCEntryExit3c_442@@@Z
+template void ObjectPool<CEntryExit3c_442>::Delete(CEntryExit3c_442*);
+
+
 // 0x4428b0
 void RemoveEntryExit(int i) {
     if ((signed char)*(char*)&gEntryExitPool_442->flags[i] < 0)

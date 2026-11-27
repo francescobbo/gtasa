@@ -1734,6 +1734,7 @@ public:
     void* Vfunc10(void* p);
     bool Vfunc6(void* a, int b, void* c); // 0x654f80 forwards to the sub task
     void* Func_654fe0(void*, int*, int*); // 0x654fe0 clone of the next task (wraps per field_30)
+    void SetClosed(char closed); // 0x468520
     void Func_654f90(); // 0x654f90 deletes the tasks, resets the index and repeat fields
     void* Vfunc8(void*);
     int field_c; // +0xc current index
