@@ -3977,10 +3977,6 @@ struct CPedGroupMembership_g1 {
     bool IsFollower(char* p);  // 0x6120f0
     void Func_616d30(char* p); // 0x616d30
 };
-struct CEventGroup_g1 {
-    char* GetEventOfType(int type);  // 0x4b2d70
-    void* Add(void* e, bool b);      // 0x4b2b30
-};
 void* TaskNew_g1(unsigned size);                // 0x639c00
 struct CTaskComplexSequence_g1 {
     void Ctor();                // 0x654f40
@@ -4041,9 +4037,9 @@ void CleanUpThisPed_48b840(char* ped) {
         ((CPedGroupMembership_g1*)(g + 8))->Func_616d30(ped);
     if (wander) {
         char* intel = *(char**)(ped + 0x47c);
-        CEventGroup_g1* events = (CEventGroup_g1*)(intel + 0x68);
+        CEventGroup* events = (CEventGroup*)(intel + 0x68);
         if ((*(unsigned*)(ped + 0x46c) & 0x100) && *(char**)(ped + 0x58c)) {
-            char* e = events->GetEventOfType(0x20);
+            char* e = (char *)(events->GetEventOfType(0x20));
             if (e && *(void**)(e + 0x10) && TaskType_g1(*(void**)(e + 0x10)) == 0xf4)
                 goto done;
             if (*(void**)(intel + 0x10) && TaskType_g1(*(void**)(intel + 0x10)) == 0xf4)
@@ -4061,15 +4057,15 @@ void CleanUpThisPed_48b840(char* ped) {
             seq->AddTask(leave);
             seq->AddTask(w);
             CEventScriptCommand_g1 ev(3, seq, false);
-            events->Add(&ev, false);
+            events->Add((CEvent *)(&ev), false);
         } else {
-            char* e = events->GetEventOfType(0x20);
+            char* e = (char *)(events->GetEventOfType(0x20));
             if (e && *(void**)(e + 0x10) && TaskType_g1(*(void**)(e + 0x10)) == 0x390)
                 goto done;
             if (*(void**)(intel + 0x10) && TaskType_g1(*(void**)(intel + 0x10)) == 0x390)
                 goto done;
             CEventScriptCommand_g1 ev(3, GetWanderTaskByPedType(ped), false);
-            events->Add(&ev, false);
+            events->Add((CEvent *)(&ev), false);
         }
     }
 done:
