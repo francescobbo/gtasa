@@ -168,7 +168,6 @@ void CVehicle_70b3::Func_70b320() {
 }
 
 struct CPhysForce_70b { void Func_553a40(CVector f, CVector p); void Func_685fd0(CVector f, CVector p); }; // 0x553a40, 0x685fd0
-struct CEntityRef_70b { void RegisterReference(char** ref); };                                    // 0x568e60
 struct CVehicle_70b4 { bool Func_70b3a0(char* ped); bool Func_70b4e0(char* ped, unsigned char seat); }; // 0x70b3a0
 // puts ped into passenger seat `seat` (if free) with a push on the vehicle (bikes: along their axes);
 // vehicles with flag 2 at +0x429 go through 0x70b3a0
@@ -203,7 +202,7 @@ bool CVehicle_70b4::Func_70b4e0(char* ped, unsigned char seat) {
     if (seat < (unsigned char)v[0x488] && ((char**)(v + 0x464))[seat] == 0) {
         char** slot = &((char**)(v + 0x464))[seat];
         *slot = ped;
-        ((CEntityRef_70b*)ped)->RegisterReference(slot);
+        ((CEntity*)ped)->RegisterReference((void **)(slot));
         v[0x484]++;
         return true;
     }
@@ -249,7 +248,7 @@ void CVehicle_70b6::SetDriver_70b6c0(char* ped) {
     if (*drv)
         ((CEntity*)*drv)->CleanUpOldReference((void **)(drv));
     *drv = ped;
-    ((CEntityRef_70b*)ped)->RegisterReference(drv);
+    ((CEntity*)ped)->RegisterReference((void **)(drv));
     if ((v[0x428] & 0x80) && ped == FindPlayerPed_70b(-1)) {
         v[0x428] &= 0x7f;
         switch (*(short*)(v + 0x22)) {
@@ -3565,7 +3564,7 @@ void CVehicleDriverState_70c::UpdatePreviousDriver() {
         char** reference = (char**)(vehicle + 0x4e0);
         *reference = *(char**)(vehicle + 0x4cc);
         if (*reference)
-            ((CEntityRef_70b*)*reference)->RegisterReference(reference);
+            ((CEntity*)*reference)->RegisterReference((void **)(reference));
     }
     flags |= 0x20;
 }
