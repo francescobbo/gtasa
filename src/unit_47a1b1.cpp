@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "SurfaceInfos.h"
 #include "Vehicle.h"
 #include "TaskMgr.h"
 #include "PedPool.h"
@@ -2766,8 +2767,7 @@ void Func_4e0060();                              // 0x4e0060
 struct CPedIntel_c7 { void Func_61da30(bool setDefault); }; // 0x61da30 flushes tasks and events at once
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
 char* FindPlayerPed_c7(int player);                 // 0x560ee0 (-1: the current player)
-struct CSurfaceInfos_c7 { int Func_576ed0(int s); }; // 0x576ed0 (flag bit 0 of surface s)
-extern CSurfaceInfos_c7 gSurfaceInfos;           // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos;           // 0xc0c750
 extern char g_c33994;                       // 0xc33994
 extern char gNoPhoto;                       // 0xc33997
 extern short gFlashItem;                    // 0xc36300
