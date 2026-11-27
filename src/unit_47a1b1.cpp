@@ -485,13 +485,7 @@ extern char gByte_bfd137_47b;                            // 0xbfd137
 extern char gByte_bfd136_47b;                            // 0xbfd136
 short FindGarageIndex(const char* name);             // 0x44a550
 extern char gGarages_47b[][0xd8];                        // 0x9e3ac0
-struct CAudio_47b {
-    void Func_5134b0(unsigned char slot, char* ped);     // 0x5134b0
-    void Func_514250(int track);                         // 0x514250
-    void Func_513320(char a);                            // 0x513320
-    int  Func_513340();                                  // 0x513340
-};
-extern CAudio_47b gAudio_47b;                            // 0x93c998
+extern CAudio gAudio_47b;                            // 0x93c998
 char Func_513310();                                  // 0x513310
 struct CPedPool_47b { char* AtHandle(int h); };          // 0x4049e0
 extern CPedPool_47b* gPedPool_47b;                       // 0xc018a8

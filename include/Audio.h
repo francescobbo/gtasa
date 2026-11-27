@@ -9,4 +9,8 @@ public:
     void Func_513580(int event, CEntity* e, float a, float b); // 0x513580  (from unit_568ca0.cpp)
     void ReportFrontendAudioEvent(int ev, float a, float b); // 0x512f80  (from unit_458e20.cpp)
     void Func_513490(int slot); // 0x513490  (from unit_46ad39.cpp)
+    void Func_513320(char a);                            // 0x513320  (from unit_47a1b1.cpp)
+    int  Func_513340();                                  // 0x513340  (from unit_47a1b1.cpp)
+    void Func_5134b0(unsigned char slot, char* ped);     // 0x5134b0  (from unit_47a1b1.cpp)
+    void Func_514250(int track);                         // 0x514250  (from unit_47a1b1.cpp)
 };
