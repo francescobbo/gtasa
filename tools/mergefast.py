@@ -113,8 +113,19 @@ def main():
                 ev = next((int(m.group(1)) for n in notes if (m := re.search(r"evidence: (\d+)", n))), 0)
                 if not ev and not trust:
                     raise mergetype.Blocked("no evidence (shared method, cast or exact name)")
-                changed = mergetype.merge(v, t, flags | {"--apply"}, cd=cd, check="local", out=lambda *_: None)
+                changed = mergetype.merge(v, t, flags | {"--apply"}, cd=cd, check="all", out=lambda *_: None)
             except mergetype.Blocked as e:
+                blocked = [n for n in notes if "BLOCKED" in n]
+                if blocked and all("which one does the original" in n for n in blocked):
+                    try:  # only signatures disagree: take the class's; the chunk's ./match check reverts it if wrong
+                        changed = mergetype.merge(v, t, flags | {"--apply", "--prefer-target"}, cd=cd, check="all",
+                                                  out=lambda *_: None)
+                        git("add", "--", *changed)
+                        git("commit", "-q", "-m", f"{t}: fold in {v}, {t}'s signatures (tools/mergefast.py)")
+                        chunk.append((head(), f"{v} -> {t}"))
+                        continue
+                    except mergetype.Blocked:
+                        pass
                 why = str(e) if str(e) != "blocked" else next((n for n in notes if "BLOCKED" in n), "blocked")
                 mergeall.log(f"  skip {v} -> {t}: {why.strip()[:160]}")
                 continue

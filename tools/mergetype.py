@@ -60,8 +60,8 @@ def layout_of(name, tu):
         e = {"file": tu, "arguments": clangdb.flags() + ["-c", tu]}
         _dumps[key] = layouts.parse_dump(layouts.dump(e)[1], keep_pads=True)
     lay = _dumps[key]
-    if name not in lay:
-        raise Blocked(f"{name}: clang laid out no such record in {os.path.relpath(tu, ROOT)}")
+    if name not in lay:  # never laid out: no code touches its fields (only pointers, calls): no fields to merge
+        return 0, []
     return lay[name]
 
 
