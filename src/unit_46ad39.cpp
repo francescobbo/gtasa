@@ -187,7 +187,6 @@ struct CScriptedTasks_46ad : CStatic_624cb0 {
 };
 typedef char CScriptedTasks_46ad_size_check[sizeof(CScriptedTasks_46ad) == 0x14 ? 1 : -1];
 extern CScriptedTasks_46ad g_c98580[];           // 0xc98580 (0x14 each)
-struct CPedIsPlayer_46ad { char Func_5fb9a0(); };           // 0x5fb9a0
 struct CGroupIntel_46ad {
     void SetScriptCommandTask(char* ped, void* task);       // 0x6141a0
     void* GetTaskScriptCommand(char* ped);                  // 0x6142f0
@@ -228,7 +227,7 @@ void CRunningScript::Func_46ad60(int pedHandle, void* task, int command) {
             g_c98580[GetScriptedTaskSlot()].AddBrainTask(ped, command, task);
         return;
     }
-    if (group && !((CPedIsPlayer_46ad*)ped)->Func_5fb9a0()) {
+    if (group && !((CPed*)ped)->IsPlayer()) {
         CGroupIntel_46ad* gi = (CGroupIntel_46ad*)(group + 0x30);
         gi->SetScriptCommandTask(ped, task);
         void* t = gi->GetTaskScriptCommand(ped);
