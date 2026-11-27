@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CPedGroupMembers {
 public:
+    int Func_6120d0(int ped); // 0x6120d0  (from unit_468550.cpp)
 };
