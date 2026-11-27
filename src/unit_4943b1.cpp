@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "VehPool.h"
 #include "AnimAssoc.h"
 #include "PedIntel.h"
 #include "PedPool.h"
@@ -25,9 +26,8 @@ public:
 
 
 #include <string.h>
-struct CVehPool_494 { char* AtHandle(int h); };       // 0x4049b0
 extern CPedPool* gPedPool;                    // 0xc018a8
-extern CVehPool_494* gVehiclePool;                    // 0xc018ac
+extern CVehPool* gVehiclePool;                    // 0xc018ac
 void* TaskNew(unsigned size);                     // 0x639c00
 float FindGroundZFor2DCoord(float x, float y);              // 0x5829f0
 float Func_56f8c0();                              // 0x56f8c0
@@ -657,7 +657,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
     }
     case 0x5eb: // start playback recorded car (vehicle, path)
         CollectParameters(2);
-        StartPlaybackRecordedCar(((CVehPool_494*)gVehiclePool)->AtHandle(gScriptParams[0]), gScriptParams[1], 0, 0);
+        StartPlaybackRecordedCar(((CVehPool*)gVehiclePool)->AtHandle(gScriptParams[0]), gScriptParams[1], 0, 0);
         return 0;
     case 0x602: { // is char in taxi (vehicle model 0x1a4 or 0x1b6)
         CollectParameters(1);
@@ -702,12 +702,12 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
     }
     case 0x60e: // is playback going on for car
         CollectParameters(1);
-        UpdateCompareFlag(IsPlaybackGoingOnForCar(((CVehPool_494*)gVehiclePool)->AtHandle(gScriptParams[0])) ? 1 : 0);
+        UpdateCompareFlag(IsPlaybackGoingOnForCar(((CVehPool*)gVehiclePool)->AtHandle(gScriptParams[0])) ? 1 : 0);
         return 0;
     case 0x622: { // task leave car (ped, vehicle)
         CollectParameters(2);
         int ped = gScriptParams[0];
-        char* veh = ((CVehPool_494*)gVehiclePool)->AtHandle(gScriptParams[1]);
+        char* veh = ((CVehPool*)gVehiclePool)->AtHandle(gScriptParams[1]);
         void* t = TaskNew(0x34);
         if (t)
             ((CTask*)t)->Ctor_65f0d0(veh, 0, 0, 0, 0);
