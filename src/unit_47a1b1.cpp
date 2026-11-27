@@ -1798,11 +1798,7 @@ struct CAudio_la {
 extern CAudio_la gAudio_la;         // 0x93c998
 extern char g_916448;            // 0x916448
 extern char g_916449;            // 0x916449
-struct CCameraY_la {
-    void Func_518f70(void* entity, short mode, int a2, int a3); // 0x518f70
-    void Func_5187b0(float a, float b, int c);                 // 0x5187b0
-};
-extern CCameraY_la gCameraY_la;     // 0xbfc448
+extern CCamera gCameraY_la;     // 0xbfc448
 struct CAudioY_la {
     void Func_514110(char v); // 0x514110
 };
