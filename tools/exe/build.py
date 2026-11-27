@@ -157,6 +157,24 @@ def annotations():
 _lock = None
 
 
+def unit_dependencies(srcs):
+    """{src: [headers it includes]} via `clang -MM` (game units, ~5 s for all); None where clang can't tell,
+    so the unit falls back to "any header changed". A unit is rebuilt only when its own inputs changed."""
+    import clangdb
+    from concurrent.futures import ThreadPoolExecutor
+    clangdb.write_db()
+    def one(src):
+        if not src.endswith(".cpp") or os.sep + "third_party" + os.sep in src:
+            return src, None
+        r = subprocess.run(clangdb.flags() + ["-MM", "-MG", src], capture_output=True, text=True)
+        if r.returncode:
+            return src, None
+        files = r.stdout.replace("\\\n", " ").split(":", 1)[1].split()
+        return src, [os.path.join(ROOT, f) if not os.path.isabs(f) else f for f in files[1:]]
+    with ThreadPoolExecutor(os.cpu_count()) as ex:
+        return dict(ex.map(one, srcs))
+
+
 def compile_units(verbose):
     global _lock
     os.makedirs(OBJ, exist_ok=True)
@@ -167,13 +185,16 @@ def compile_units(verbose):
     srcs = sorted(f for d in match.SRC_DIRS for f in glob.glob(os.path.join(d, "**", "*.c*"), recursive=True)) + pending_sources()
     srcs = [s for s in srcs if s.endswith((".c", ".cpp"))]
     hdr = max([os.path.getmtime(h) for h in glob.glob(os.path.join(ROOT, "include", "**", "*"), recursive=True)] + [0])
+    deps = unit_dependencies(srcs)  # per unit: the headers it really includes (None: unknown, use `hdr`)
     objs, failed = [], []
     for src in srcs:
         rel = os.path.relpath(src, PENDING) if src.startswith(PENDING + os.sep) else os.path.relpath(src, os.path.join(ROOT, "src"))
         rel = rel.replace(".." + os.sep, "")  # third_party/...: keep it distinct from src/ names
         prefix = "pending_" if src.startswith(PENDING + os.sep) else ""
         obj = os.path.join(OBJ, prefix + os.path.splitext(rel.replace("/", "_"))[0] + ".obj")
-        if not os.path.exists(obj) or os.path.getmtime(obj) < max(os.path.getmtime(src), hdr):
+        newest = max([os.path.getmtime(src)] + [os.path.getmtime(h) for h in deps[src] if os.path.exists(h)]) \
+            if deps.get(src) is not None else max(os.path.getmtime(src), hdr)
+        if not os.path.exists(obj) or os.path.getmtime(obj) < newest:
             print("  cl", os.path.relpath(src, ROOT), flush=True)
             parsed, msgs = match.compile_unit(src, FLAGS, obj=obj)
             if parsed is None:
