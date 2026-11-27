@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "ColData.h"
 #include "Vehicle.h"
 #include "Unk_70a21d.h"
 #include "Vector.h"
@@ -3184,7 +3185,6 @@ extern CVector gClipTexA_ce65b0[10];    // 0xce65b0
 extern CVector gClipPtsB_ce6718[10];    // 0xce6718
 extern CVector gClipTexB_ce6628[10];    // 0xce6628
 extern char* gShadowPolyFree;      // 0xcdb2e8
-struct CColData_747 { void GetTrianglePoint(CVector* out, int i); }; // 0x41a380
 void ColModelGetTrianglePlanes(char* col);        // 0x417100
 // the static shadow rectangle (centre pos, front f, side s) clipped to each collision triangle of e
 // that faces up (|n.z| > 0.1) inside the rectangle's bounds and the z range [pos.z - zDist, pos.z]; the
@@ -3246,9 +3246,9 @@ void CastShadowOnEntity_747e70(char* e, float minX, float minY, float maxX, floa
                 continue;
             unsigned short* tri = (unsigned short*)(*(char**)(col + 0x18) + ti * 8);
             CVector a, b2, c;
-            ((CColData_747*)col)->GetTrianglePoint(&a, tri[0]);
-            ((CColData_747*)col)->GetTrianglePoint(&b2, tri[1]);
-            ((CColData_747*)col)->GetTrianglePoint(&c, tri[2]);
+            ((CColData*)col)->GetVertex(&a, tri[0]);
+            ((CColData*)col)->GetVertex(&b2, tri[1]);
+            ((CColData*)col)->GetVertex(&c, tri[2]);
             if (!(bx0 < a.x || bx0 < b2.x || bx0 < c.x) || !(a.x < bx1 || b2.x < bx1 || c.x < bx1) ||
                 !(by0 < a.y || by0 < b2.y || by0 < c.y) || !(a.y < by1 || b2.y < by1 || c.y < by1) ||
                 !(a.z < lz || b2.z < lz || c.z < lz))
