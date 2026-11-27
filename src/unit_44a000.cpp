@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "PathNode.h"
 #include "PickupPos.h"
 #include "VehCtor.h"
 #include "FrontEndAudio.h"
@@ -159,7 +160,6 @@ void Func_44a000() {
 // The path finder at 0x9e6a90 (fields by offset, per area 0..63: nodes +0x804, +0x924, +0xa44, +0xb64,
 // +0xc84, +0xda4; counts: nodes +0xfa4, vehicle nodes +0x10c4, +0x11e4, +0x1304, links +0x1424).
 // Node: 0x1c bytes, compressed position (shorts, 1/8 m) at +8, flags +0x18 (bit 5) / +0x19 (bit 0).
-struct CPathNode_456 { CVector GetPos(); }; // 0x421b80 (out of line in the pending 421b80.cpp: CPathNode_421)
 // a node address (area, node index); returned through a hidden pointer, so not POD (user ctor)
 struct CNodeAddress_456 {
     CNodeAddress_456() {}
@@ -2921,10 +2921,10 @@ bool CPathFind_456::GeneratePedCreationCoors(float px, float py, float minR, flo
             if ((int)(other[0x1a] & 0xf) <= density)
                 continue;
             float d1 = (float)sqrt(dSq);
-            double oy = ((CPathNode_456*)other)->GetPos().y - py;
-            double sy = (((CPathNode_456*)other)->GetPos().y - py) * oy;
-            double ox = ((CPathNode_456*)other)->GetPos().x - px;
-            float d2Sq = (float)((((CPathNode_456*)other)->GetPos().x - px) * ox + sy);
+            double oy = ((CPathNode*)other)->GetPos().y - py;
+            double sy = (((CPathNode*)other)->GetPos().y - py) * oy;
+            double ox = ((CPathNode*)other)->GetPos().x - px;
+            float d2Sq = (float)((((CPathNode*)other)->GetPos().x - px) * ox + sy);
             if (!(maxR > d1) && !((float)sqrt(d2Sq) < maxR))
                 continue;
             for (int n = 0; n < 5; n++) {
@@ -3705,7 +3705,7 @@ void CPathFind_456::SwitchNodesInBox(float x0, float x1, float y0, float y1, flo
         if (!(z0 <= z))
             continue;
         CVector p;
-        if (z1 < ((CPathNode_456*)n)->GetPos().z || !Func_450ce0(n))
+        if (z1 < ((CPathNode*)n)->GetPos().z || !Func_450ce0(n))
             continue;
         bool same;
         if ((char)c)
