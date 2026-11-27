@@ -1359,15 +1359,11 @@ void CVehicle::Vfunc28(int ped, int component, int group, int animation, int pro
     Vfunc27(ped, component, door, *(int*)&amount, sound);
 }
 
-struct CVehicleOccupant_70f {
-    bool Func_70ff60(CPed* ped);
-    void Func_70ffe0(int createdBy);
-};
 
 void UpdateCarCount(CVehicle* v, int a); // 0x4257d0
 
 // 0x70ff60
-bool CVehicleOccupant_70f::Func_70ff60(CPed* ped) {
+bool CVehicle::Func_70ff60(CPed* ped) {
     char* vehicle = (char*)this;
     int animGroup = (*(unsigned char**)(vehicle + 0x384))[0xde] + 88;
     if (animGroup == 101)
@@ -1381,7 +1377,7 @@ bool CVehicleOccupant_70f::Func_70ff60(CPed* ped) {
 }
 
 // 0x70ffe0
-void CVehicleOccupant_70f::Func_70ffe0(int createdBy) {
+void CVehicle::Func_70ffe0(int createdBy) {
     CVehicle* vehicle = (CVehicle*)this;
     unsigned char& current = *(unsigned char*)((char*)this + 0x4a4);
     if (current != createdBy) {
