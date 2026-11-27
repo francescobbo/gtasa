@@ -1848,7 +1848,6 @@ int   ChooseCivilianModel(char a0, char a1, int a2, int a3, int a4, char a5, cha
 void* PedNew_376(unsigned size);                              // 0x600990 (CPed::operator new)
 struct CCivilianPed_376 { void* Ctor(int type, int model); }; // 0x5f9b50 CCivilianPed ctor
 void* TaskNew_376(unsigned size);                             // 0x639c00
-struct CTaskStandStill_376 { void* Ctor(int time, char a, char b, float r); }; // 0x651550
 struct CTaskMgr_376 { void SetTask(void* t, int slot, int b); };            // 0x6add10
 // commands 300-399; written lazily: a command not written yet stops at its original case label
 // 0x481890
@@ -3200,7 +3199,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
         char* ped = m ? (char*)((CCivilianPed_376*)m)->Ctor(type, model) : 0;
         void* t = TaskNew_376(0x20);
         if (t)
-            t = ((CTaskStandStill_376*)t)->Ctor(999999, 1, 0, 8.0f);
+            t = ((CTask*)t)->Func_651550(999999, 1, 0, 8.0f);
         ((CTaskMgr_376*)(*(char**)(ped + 0x47c) + 4))->SetTask(t, 4, 0);
         ((CPed*)ped)->SetCharCreatedBy(2);
         *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
