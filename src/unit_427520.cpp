@@ -1,4 +1,5 @@
 #include "Automobile.h"
+#include "CarPathLink.h"
 #include "MissionEntities.h"
 #include "IdList.h"
 #include "Bike.h"
@@ -474,7 +475,6 @@ void InitRandomOrder(int n);              // 0x422900
 int  GetRandomOrderItem(int i);           // 0x422930
 char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp); // 0x423410
 struct CAutoPilot_42f { void ModifySpeed(float s); };   // 0x41c7d0
-struct CCarPathLink_42f { float OneWayLaneOffset(); };   // 0x451470
 float PathLengthEstimate_42f(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 static char* CarLink_42f(unsigned short l) { return gCarPathLinks_42f[l >> 10] + (l & 0x3ff) * 0xe; }
 
@@ -652,8 +652,8 @@ found:
         v[0x3b8] = numLanes - 1 < 0 ? 0 : (char)(numLanes - 1);
     if ((v[0x36] & 0xf8) != 0x10)
         return;
-    float offA = (float)((v[0x3b7] + ((CCarPathLink_42f*)la)->OneWayLaneOffset()) * 5.400000095367432);
-    float offB = (float)((v[0x3b8] + ((CCarPathLink_42f*)lb)->OneWayLaneOffset()) * 5.400000095367432);
+    float offA = (float)((v[0x3b7] + ((CCarPathLink*)la)->OneWayLaneOffset()) * 5.400000095367432);
+    float offB = (float)((v[0x3b8] + ((CCarPathLink*)lb)->OneWayLaneOffset()) * 5.400000095367432);
     float p2[3] = { offB * dyB + *(short*)lb * 0.125f, *(short*)(lb + 2) * 0.125f - dxB * offB, 0.0f };
     float p1[3] = { offA * dyA + *(short*)la * 0.125f, *(short*)(la + 2) * 0.125f - dxA * offA, 0.0f };
     float len = PathLengthEstimate_42f(p1, p2, v[0x3b5] * la[8] * k, la[9] * k * v[0x3b5], lb[8] * k * v[0x3b6],
@@ -1761,8 +1761,8 @@ bool Func_429140_434(char* vehicle) {
     if (!(vehicle[0x3db] & 8) && (vehicle[0x3db] & 0x10))
         vehicle[0x3b8] = maxLane < 0 ? 0 : (char)maxLane;
 
-    float offsetA = (float)((vehicle[0x3b7] + ((CCarPathLink_42f*)current)->OneWayLaneOffset()) * (double)5.4f);
-    float offsetB = (float)((vehicle[0x3b8] + ((CCarPathLink_42f*)next)->OneWayLaneOffset()) * (double)5.4f);
+    float offsetA = (float)((vehicle[0x3b7] + ((CCarPathLink*)current)->OneWayLaneOffset()) * (double)5.4f);
+    float offsetB = (float)((vehicle[0x3b8] + ((CCarPathLink*)next)->OneWayLaneOffset()) * (double)5.4f);
     const float pointA[3] = {offsetA * currentDy + currentX, currentY - offsetA * currentDx, 0.0f};
     const float pointB[3] = {offsetB * nextDy + nextX, nextY - offsetB * nextDx, 0.0f};
     float length = PathLengthEstimate_42f(pointA, pointB, currentDx, currentDy, nextDx, nextDy);
@@ -2499,7 +2499,7 @@ static CVector RouteLinkDirection_436(char* link, signed char direction) {
 }
 
 static float RouteLaneOffset_436(char* link, signed char lane) {
-    return (float)((lane + ((CCarPathLink_42f*)link)->OneWayLaneOffset()) * 5.400000095367432);
+    return (float)((lane + ((CCarPathLink*)link)->OneWayLaneOffset()) * 5.400000095367432);
 }
 
 static CVector RouteLanePosition_436(char* link, const CVector& direction, float offset) {
@@ -2713,8 +2713,8 @@ void MoveSimpleBike(char* v) {
     float k = (float)0.009999999776482582;
     float dxA = la[8] * k * v[0x3b5], dyA = la[9] * k * v[0x3b5];
     float dxB = lb[8] * k * v[0x3b6], dyB = v[0x3b6] * lb[9] * k;
-    float offA = (float)((v[0x3b7] + ((CCarPathLink_42f*)la)->OneWayLaneOffset()) * 5.400000095367432);
-    float offB = (float)((v[0x3b8] + ((CCarPathLink_42f*)lb)->OneWayLaneOffset()) * 5.400000095367432);
+    float offA = (float)((v[0x3b7] + ((CCarPathLink*)la)->OneWayLaneOffset()) * 5.400000095367432);
+    float offB = (float)((v[0x3b8] + ((CCarPathLink*)lb)->OneWayLaneOffset()) * 5.400000095367432);
     if (*(int*)(v + 0x594) == 10) {
         offA += 1.4580000638961792f;
         offB += 1.4580000638961792f;
