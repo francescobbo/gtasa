@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "PedPool.h"
 #include "TaskMgr.h"
 #include "Fx.h"
 #include "Ped.h"
@@ -862,8 +863,7 @@ struct CPoolL_478 { char* objects; signed char* flags; int size; };
 struct CVehPoolL_478 { char* AtHandle(int h); }; // 0x4049b0
 extern CVehPoolL_478* gVehPoolL_478;            // 0xc018ac
 extern CPoolL_478* gVehPoolRaw_478;             // 0xc018ac
-struct CPedPoolL_478 { char* AtHandle(int h); }; // 0x4049e0
-extern CPedPoolL_478* gPedPoolL_478;            // 0xc018a8
+extern CPedPool* gPedPoolL_478;            // 0xc018a8
 struct CObjectL_478 {
     CVector* Get2dEffectPosById(CVector* out, int i); // 0x542c80 (an object's i-th 2d effect position)
 };
