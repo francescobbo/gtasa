@@ -1,5 +1,6 @@
 // Unit row 0x4ff2d9-0x507360 (no RTTI; among audio classes): CUserTracks (AEUserTracks.h), a thread starter, small helpers of unknown classes.
 #include <windows.h>
+#include "SurfaceInfos.h"
 #include "Pad.h"
 #include <shlobj.h>
 #include <string.h>
@@ -1019,14 +1020,7 @@ void CAEVehicleAudioEntity::Initialise(CVehicle* vehicle) {
 #ifndef VA
 #define VA(t, o) (*(t*)((char*)this + (o)))
 #endif
-struct CSurfaceInfos_504 { // 0xc0c750
-    int Func_5771f0(int s); // 0x5771f0
-    int Func_5772b0(int s); // 0x5772b0
-    int Func_577230(int s); // 0x577230
-    int Func_577210(int s); // 0x577210
-    int Func_577270(int s); // 0x577270
-};
-extern CSurfaceInfos_504 gSurfaceInfos; // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 struct CVehDamage_504 { int Func_6f54b0(int wheel); }; // 0x6f54b0 (a wheel's state, 1 burst?)
 float Func_4e44b0(float a);                 // 0x4e44b0 (linear to dB)
 int Func_4e4240_504(int a, int b);          // 0x4e4240 (random in [a, b])
