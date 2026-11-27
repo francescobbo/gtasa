@@ -384,7 +384,6 @@ CWeaponInfo* GetWeaponInfo_76d(int type, char skill); // 0x7771e0
 extern unsigned gTimeMs_76d;        // 0xc0fd74
 extern float gTimeStep;         // 0xc0fd50
 extern unsigned gFrameCounter;  // 0xc0fd40
-struct CPedShot_76d { bool Func_5ff670(); int Func_5fb010(CVector* dir); }; // 0x5ff670, 0x5fb010
 struct CFireMgr_76d {
     void StartFire(char* e, char* creator, float size, int a, int time, int b); // 0x549da0
     bool Extinguish(CVector p, float r, float a);                                // 0x549300
@@ -843,7 +842,7 @@ void Func_76d130() {
                 d.x = pp->x - r->pos.x;
                 d.y = pp->y - r->pos.y;
                 d.z = pp->z - r->pos.z;
-                if ((*(unsigned*)(p + 0x40) & 0x80000) || !((CPedShot_76d*)p)->Func_5ff670())
+                if ((*(unsigned*)(p + 0x40) & 0x80000) || !((CPed*)p)->Func_5ff670())
                     continue;
                 float d2 = d.x * d.x + d.y * d.y + d.z * d.z;
                 if (!(lim > d2))
@@ -855,7 +854,7 @@ void Func_76d130() {
                         CVector dir;
                         dir.x = o->x - a->x;
                         dir.y = o->y - a->y;
-                        int side = ((CPedShot_76d*)p)->Func_5fb010(&dir);
+                        int side = ((CPed*)p)->Func_5fb010((float *)(&dir));
                         Func_76d6f0_76d(p, r->owner, r->type, *(short*)((char*)info + 0x22), 3, side);
                         r->flag = 1;
                     }
