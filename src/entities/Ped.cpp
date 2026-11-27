@@ -537,9 +537,6 @@ tail:
 struct CTaskMgr_5ff {
     void* FindTaskByType(int type); // 0x6ad8f0
 };
-struct CEntityRef_5ff {
-    void CleanUpOldReference(CEntityRef_5ff** ref); // 0x568cf0
-};
 void WorldRemove_5ff(CEntity* e); // 0x57c480
 void WorldAdd_5ff(CEntity* e);    // 0x57c410
 // slot 14 (teleport to x, y, z): tasks flushed (players, or with task 0x2c0), out of the world, moved,
@@ -561,9 +558,9 @@ void CPed::Vfunc14(int a0, int a1, int a2, int) {
         m_placement.z = z;
     }
     field_46c &= ~1u;
-    CEntityRef_5ff** ref = (CEntityRef_5ff**)&field_dc;
+    CEntity** ref = (CEntity**)&field_dc;
     if (*ref)
-        (*ref)->CleanUpOldReference(ref);
+        (*ref)->CleanUpOldReference((void **)(ref));
     *ref = 0;
     WorldAdd_5ff(this);
     m_moveSpeed[0] = m_moveSpeed[1] = m_moveSpeed[2] = 0.0f;
