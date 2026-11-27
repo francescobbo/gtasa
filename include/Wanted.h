@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CWanted {
 public:
+    bool Func_5bb690(); // 0x5bb690  (from unit_6a51e0.cpp)
 };
