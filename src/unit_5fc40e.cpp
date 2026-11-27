@@ -1,6 +1,7 @@
 // units.txt row 0x5fc40e-0x5fe210: CPed movement helpers (move speed from the wanted one, buoyancy).
 // Placeholder names wherever no evidence names them; fields by offset.
 #include <math.h>
+#include "SurfaceInfos.h"
 #include "Audio.h"
 #include "EventGroup.h"
 #include <stdlib.h>
@@ -10,8 +11,7 @@
 
 extern char g_abaa48;        // 0xabaa48
 extern float gTimeStep;      // 0xc0fd50
-struct CSurfaceInfos_5fd { bool Func_576f10(int surface); }; // 0x576f10
-extern CSurfaceInfos_5fd gSurfaceInfos; // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 struct CVector2D_5fd { float x, y; void Normalise(); float Magnitude(); }; // 0x451f20, 0x4219e0
 
 static inline CVector* PosOf_5fd(CEntity* e) {
