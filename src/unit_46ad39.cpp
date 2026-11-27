@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "TaskCtor.h"
 #include "MenuMgr.h"
 #include "ScrObj.h"
 #include "MissionCleanup.h"
@@ -171,9 +172,6 @@ void  ClearSpaceForMissionEntity_46b(float* pos, void* entity);     // 0x48bfe0
 struct CTaskMgr_46b {
     void SetTask(void* task, int slot, int b);     // 0x6add10
 };
-struct CTaskCtor_46b {
-    void Construct();                              // 0x6b23a0 (player on-foot task)
-};
 extern char gCamera_46b[];                         // 0xbfc448
 void Func_517000(void* camera, float strength); // 0x517000 (cdecl)
 extern char gStreamingLoaded;             // 0x95c8b0
@@ -275,7 +273,7 @@ char CRunningScript::ProcessCommands0To99(int command) {
         StoreParameters(1);
         void* t = CTask::operator new(0x1c);
         if (t)
-            ((CTaskCtor_46b*)t)->Construct();
+            ((CTaskCtor*)t)->Construct();
         ((CTaskMgr_46b*)(*(char**)(*(char**)info + 0x47c) + 4))->SetTask(t, 4, 0);
         return 0;
     }
