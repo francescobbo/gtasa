@@ -1,4 +1,5 @@
 #include <math.h>
+#include "PedIntel.h"
 #include "EventGroup.h"
 #include "Camera.h"
 #include "Pool.h"
@@ -974,7 +975,6 @@ char* FindPlayerVehicle_560da0(int player, bool b); // 0x560da0
 char* FindPlayerPed(int player);             // 0x560ee0
 float DistAlongLine2D(float px, float py, float dx, float dy, float qx, float qy); // 0x4114d0
 float DotProduct_426(const CVector* a, const CVector* b); // 0x410150
-struct CPedIntel_426 { void Func_422240(int a); };     // 0x422240
 struct CDriver_426 { bool IsPlayer(); };               // 0x5fb9a0
 extern char* gModelInfos_426[];                        // 0xb12818
 
@@ -1085,7 +1085,7 @@ void SlowCarDownForPeds(CPtrNode_426** list, char* veh, float x1, float y1, floa
         CEventPotentialGetRunOver ev((CVehicle*)veh);
         ((CEventGroup*)(*(char**)(ped + 0x47c) + 0x68))->Add(&ev, 0);
         if (*(char**)(veh + 0x460) && ((CDriver_426*)*(char**)(veh + 0x460))->IsPlayer())
-            ((CPedIntel_426*)*(char**)(ped + 0x47c))->Func_422240(2);
+            ((CPedIntel*)*(char**)(ped + 0x47c))->Func_422240(2);
     }
 }
 

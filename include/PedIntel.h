@@ -5,4 +5,5 @@
 class CPedIntel {
 public:
     void* Func_61d4b0(); // 0x61d4b0  (from unit_47a1b1.cpp)
+    void Func_422240(int a); // 0x422240  (from unit_4224e0.cpp)
 };
