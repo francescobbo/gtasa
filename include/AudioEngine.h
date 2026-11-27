@@ -12,4 +12,6 @@ public:
     void Func_513970(); // 0x513970  (from unit_5483f0.cpp)
     int* GetRadioStats(); // 0x5131a0  (from unit_568ca0.cpp)
     bool Func_513170();               // 0x513170  (from unit_586ad0.cpp)
+    void Func_513100(bool on); // 0x513100  (from unit_586ad0.cpp)
+    void Func_513110(bool on); // 0x513110  (from unit_586ad0.cpp)
 };

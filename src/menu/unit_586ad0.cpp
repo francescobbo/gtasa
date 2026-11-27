@@ -1024,11 +1024,7 @@ CPad_593ec0* GetPad_593ec0(int i); // 0x550530
 extern short gKeyCur_c00530w[0x138]; // 0xc00530
 extern short gKeyOld_c002c0w[0x138]; // 0xc002c0
 extern int gBriefs_ca70e0[][8]; // 0xca70e0: 0x20-byte brief records, +0 nonzero = used
-struct CAudioEngine_58ac40 {
-    void Func_513100(bool on); // 0x513100
-    void Func_513110(bool on); // 0x513110
-};
-extern CAudioEngine_58ac40 gAudio_93c998_58a; // 0x93c998
+extern CAudioEngine gAudio_93c998_58a; // 0x93c998
 extern char g_c007a2;             // 0xc007a2
 extern CAudioEngine gAudio_93c998_58a690; // 0x93c998
 struct CPad_58a690 {
