@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Membership.h"
 #include "IntelView.h"
 #include "TaskMgr.h"
 #include "Intel.h"
@@ -700,7 +701,6 @@ struct CAudioFront_62c { void Func_512f80(int ev, float a, float b); }; // 0x512
 extern CAudioFront_62c gAudio; // 0x93c998
 extern CCamera gCamera_62c; // 0xbfc448
 struct CGroupView_62c { float Func_616ae0(CPed** out); }; // 0x616ae0
-struct CMembershipView_62c { int Func_6121a0(); CPed* Func_6120c0(int i); }; // 0x6121a0, 0x6120c0
 void Func_73b830();                // 0x73b830
 void Func_73b7e0(float f);         // 0x73b7e0
 float Func_570260(int stat);       // 0x570260
@@ -897,7 +897,7 @@ void CPlayerPed::ProcessControl() {
     if (!(g_c0fd40_62c & 0x7f) && !Func_560da0(-1, 0)) {
         int g = *(int*)(m_playerData + 0x38);
         if (gPedGroupRaw_62c[g][4]) {
-            int n = ((CMembershipView_62c*)(gPedGroupRaw_62c[g] + 8))->Func_6121a0();
+            int n = ((CMembership*)(gPedGroupRaw_62c[g] + 8))->Func_6121a0();
             if (n > 0) {
                 float a = ((CGroupView_62c*)gPedGroupRaw_62c[*(int*)(m_playerData + 0x38)])->Func_616ae0(0);
                 if (a > 20.0f) {
@@ -905,7 +905,7 @@ void CPlayerPed::ProcessControl() {
                     if (b < 100.0 && !gCurrArea) {
                         Say(n == 1 ? 0x9e : 0x9d, 0, 1.0f, 0, 0, 0);
                         for (int i = 0; i < 7; i++) {
-                            CPed* m = ((CMembershipView_62c*)(gPedGroupRaw_62c[*(int*)(m_playerData + 0x38)] + 8))->Func_6120c0(i);
+                            CPed* m = ((CMembership*)(gPedGroupRaw_62c[*(int*)(m_playerData + 0x38)] + 8))->Func_6120c0(i);
                             if (m && RandomFloat(0.0f, 1.0f) < 0.5f)
                                 m->Say(0x5c, RandomRange(3000, 4500), 1.0f, 0, 0, 0);
                         }
