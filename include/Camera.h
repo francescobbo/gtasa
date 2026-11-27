@@ -92,6 +92,9 @@ public:
     void Func_519a60(float dur, int a, float target); // 0x519a60  (from unit_47a1b1.cpp)
     void Func_517c50(bool on, float x, float y, float z, float w, CMatrix* m); // 0x517c50  (from unit_74c880.cpp)
     void Func_5187b0(float a, float b, int c);                 // 0x5187b0  (from unit_47a1b1.cpp)
+    void Func_5180a0();                        // 0x5180a0  (from unit_47a1b1.cpp)
+    void Func_5188c0();                        // 0x5188c0  (from unit_47a1b1.cpp)
+    void Func_519060(CVector* v, short a, int mode); // 0x519060  (from unit_47a1b1.cpp)
     char pad_18[0x2a - 0x18];
     unsigned char field_2a;           // +0x2a set on a cut (heading jump, mode change), cleared each frame
     char pad_2b[0x53 - 0x2b];

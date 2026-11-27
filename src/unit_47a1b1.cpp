@@ -1620,16 +1620,6 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
 }
 void Func_5a0f00(int handle, unsigned char display); // 0x5a0f00
 
-struct CCamera_481 {
-    void Fade(float seconds, short direction); // 0x5172f0
-    char Func_5174f0();                        // 0x5174f0 fading
-    void Func_518690(char a0, char a1, char a2); // 0x518690 fade colour
-    void Func_5188c0();                        // 0x5188c0
-    void Func_5188d0();                        // 0x5188d0
-    void Func_5180a0();                        // 0x5180a0
-    void Func_518640(CVector* p0, CVector* p1); // 0x518640
-    void Func_519060(CVector* v, short a, int mode); // 0x519060
-};
 // pools and callees of commands 300-699 (placeholder names unless the codebase names them)
 struct CPool_b3 { char* objects; unsigned char* flags; int size; };
 struct CPedPool_b3 : CPool_b3 { char* AtHandle(int h); }; // 0x4049e0
@@ -1706,7 +1696,7 @@ template <class P> static inline int Handle_b3(P* pool, char* e, int size) {
     int i = (e - pool->objects) / size;
     return (i << 8) + pool->flags[i];
 }
-extern CCamera_481 gCamera_481;      // 0xbfc448
+extern CCamera gCamera_481;      // 0xbfc448
 extern char gFadeInAfterMission; // 0xabb8f7
 struct CPedPool_482 {
     char* AtHandle(int h); // 0x4049e0
@@ -1944,7 +1934,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
         return 0;
     case 0x169: // set fading colour (r, g, b)
         CollectParameters(3);
-        gCamera_481.Func_518690((char)gScriptParams[0], (char)gScriptParams[1], (char)gScriptParams[2]);
+        gCamera_481.RestoreWithJumpCut((char)gScriptParams[0], (char)gScriptParams[1], (char)gScriptParams[2]);
         return 0;
     case 0x16b: // is fading
         UpdateCompareFlag(gCamera_481.Func_5174f0() != 0);
