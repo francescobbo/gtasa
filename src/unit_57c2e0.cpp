@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "GroupMembers.h"
 #include "PedIntel.h"
 #include "EventGroup.h"
 #include <windows.h>
@@ -1221,7 +1222,6 @@ CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildin
 }
 
 char* FindPedGroupOf(char* ped);                      // 0x6139f0 the ped's group (0 when none)
-struct CGroupMembers_583 { bool Func_6120f0(char* ped); }; // 0x6120f0 member of the group (+8)
 bool IsPointInsideAnyGarage(CVector* p);                      // 0x44b7e0 (visible on screen)
 bool IsKeptCar(char* v);                         // 0x425660
 void Func_44d740_583(char* v);                         // 0x44d740
@@ -1253,7 +1253,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         CVector* p = EntPos_583(ped);
         if ((p->x - centre->x) * (p->x - centre->x) + (p->y - centre->y) * (p->y - centre->y) < radius * radius) {
             char* group = FindPedGroupOf((char*)FindPlayerPed(-1));
-            if (!group || !((CGroupMembers_583*)(group + 8))->Func_6120f0(ped))
+            if (!group || !((CGroupMembers*)(group + 8))->Func_6120f0(ped))
                 RemovePed_62e8f0(ped);
         }
     }
@@ -1267,7 +1267,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         bool keep = false;
         for (int k = 0; k < (unsigned char)v[0x488]; k++) {
             char* occ = *(char**)(v + 0x464 + k * 4);
-            if (occ && group && ((CGroupMembers_583*)(group + 8))->Func_6120f0(occ)) {
+            if (occ && group && ((CGroupMembers*)(group + 8))->Func_6120f0(occ)) {
                 keep = true;
                 break;
             }

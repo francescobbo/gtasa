@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CGroupMembers {
 public:
+    bool Func_6120f0(char* ped); // 0x6120f0  (from unit_57c2e0.cpp)
 };
