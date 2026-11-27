@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "FxQuality.h"
 #include "ColData.h"
 #include "SurfaceInfos.h"
 #include "Camera.h"
@@ -1205,8 +1206,7 @@ unsigned GetAtomicFlags(void* atomic);           // 0x766a00 (pipeline flags: 0x
 void Func_82eeb0(int index, void* light);     // 0x82eeb0 (RwD3D9SetLight)
 void Func_82f0b0(int index, int enable);      // 0x82f0b0 (RwD3D9EnableLight)
 void Func_82ebe0(int state, void* matrix);    // 0x82ebe0 (RwD3D9SetTransform)
-struct CFxQuality_5f5 { int Func_4a4ff0(); }; // 0x4a4ff0
-extern CFxQuality_5f5 gFx_5f5;                // 0xb125e0
+extern CFxQuality gFx_5f5;                // 0xb125e0
 extern char* gDirLight_5f5;                   // 0xd13c44
 extern float gEnvMatrix_c8fcd8[16];           // 0xc8fcd8 texture matrix of the env map stage
 extern float gEnvMatrix_c8fc98[16];           // 0xc8fc98 texture matrix of the moving env map stage
