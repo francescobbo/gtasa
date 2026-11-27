@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Fx.h"
 #include "HudColours.h"
 #include "TaskManager.h"
 #include "Wanted.h"
@@ -1543,8 +1544,7 @@ extern char  gStoredCars[][0x100]; // 0x9e2668
 extern unsigned gCarColours[];  // 0xbc5bc0 (RGBA)
 extern char* gModelInfos_44d[];        // 0xb12818
 struct CFxPrtMult_44d { float r, g, b, a, size, f5, life; CFxPrtMult_44d* Init(float r, float g, float b, float a, float size, float f5, float life); }; // 0x4b2990
-struct CFxSystem_44d { void AddParticle(CVector* p, CVector* vel, float t, CFxPrtMult_44d* mult, float a, float b, float c, int d); }; // 0x4b1a90
-extern CFxSystem_44d* gFxSmoke; // 0xb12600
+extern CFxSystem* gFxSmoke; // 0xb12600
 struct CAudioFront_44d { void ReportFrontendAudioEvent(int ev, float a, float b); }; // 0x512f80
 extern CAudioFront_44d gAudioFront_93c998; // 0x93c998
 extern CText gText_949960;         // 0x949960
@@ -1878,7 +1878,7 @@ void CGarage_44b::Update(int index) {
                             pos.x = RandomFloat(-3.0f, 3.0f) + pos.x;
                             pos.y = RandomFloat(-3.0f, 3.0f) + pos.y;
                             vel.z = RandomFloat(0.0f, 0.05f);
-                            gFxSmoke->AddParticle(&pos, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, 0);
+                            gFxSmoke->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult *)(&prt), -1.0f, 1.2f, 0.6f, 0);
                         }
                     }
                 }
