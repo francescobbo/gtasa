@@ -2927,15 +2927,6 @@ void CEntryPool_71e::Update(float t) {
     }
 }
 
-struct CVehicleRenderLights_71b {
-    void Func_71be90(CMatrix* matrix, unsigned mode);
-    bool Func_71ada0(int index, CMatrix* matrix, bool right, bool disabled);
-    void Func_71b1b0(int index, CMatrix* matrix, char side);
-    bool Func_71bb90(int index, CMatrix* matrix, bool right, bool disabled, unsigned mode, bool lights);
-    void Func_71bb30(CMatrix* matrix, unsigned char mode, bool left, bool right);
-    void Func_71b9c0(CMatrix* matrix);
-    void Func_71b7b0(CMatrix* matrix, bool right);
-};
 
 extern char* gLampModelInfo_71ad[]; // 0xb12818
 extern CPlaceable gLampCamera_71ad; // 0xbfc448
@@ -2972,7 +2963,7 @@ static float LampCameraDirection_71ad(CVector* direction, CMatrix* matrix, CVect
 }
 
 // 0x71ada0
-bool CVehicleRenderLights_71b::Func_71ada0(int index, CMatrix* matrix, bool right, bool disabled) {
+bool CBike::Func_71ada0(int index, CMatrix* matrix, bool right, bool disabled) {
     CVehicle* vehicle = (CVehicle*)this;
     char* v = (char*)vehicle;
     CVector position = LampOffset_71ad(vehicle, index, false);
@@ -3023,7 +3014,7 @@ bool CVehicleRenderLights_71b::Func_71ada0(int index, CMatrix* matrix, bool righ
 }
 
 // 0x71bb90
-bool CVehicleRenderLights_71b::Func_71bb90(int index, CMatrix* matrix, bool right, bool disabled,
+bool CBike::Func_71bb90(int index, CMatrix* matrix, bool right, bool disabled,
                                          unsigned mode, bool lights) {
     CVehicle* vehicle = (CVehicle*)this;
     char* v = (char*)vehicle;
@@ -3097,7 +3088,7 @@ static CVector VehicleBeamOffset_71b(const CVector& point, const CVector& direct
 }
 
 // 0x71b1b0
-void CVehicleRenderLights_71b::Func_71b1b0(int index, CMatrix* matrix, char side) {
+void CBike::RenderLights(int index, CMatrix* matrix, char side) {
     CVehicle* vehicle = (CVehicle*)this;
     CVector offset = LampOffset_71ad(vehicle, index, false);
     if (index == 1 && offset.x == 0.0f && offset.y == 0.0f && offset.z == 0.0f)
@@ -3181,7 +3172,7 @@ static CVector FlatLightAxis_71b(const CVector& axis) {
 }
 
 // 0x71b7b0
-void CVehicleRenderLights_71b::Func_71b7b0(CMatrix* matrix, bool right) {
+void CBike::Func_71b7b0(CMatrix* matrix, bool right) {
     CVehicle* vehicle = (CVehicle*)this;
     CVector offset = LampOffset_71ad(vehicle, 0, false);
     if (!right)
@@ -3204,7 +3195,7 @@ void CVehicleRenderLights_71b::Func_71b7b0(CMatrix* matrix, bool right) {
 }
 
 // 0x71b9c0
-void CVehicleRenderLights_71b::Func_71b9c0(CMatrix* matrix) {
+void CBike::Func_71b9c0(CMatrix* matrix) {
     CVehicle* vehicle = (CVehicle*)this;
     CVector offset = LampOffset_71ad(vehicle, 0, false);
     CVector front = FlatLightAxis_71b(matrix->up);
@@ -3220,7 +3211,7 @@ void CVehicleRenderLights_71b::Func_71b9c0(CMatrix* matrix) {
 }
 
 // 0x71bb30
-void CVehicleRenderLights_71b::Func_71bb30(CMatrix* matrix, unsigned char mode, bool left, bool right) {
+void CBike::Func_71bb30(CMatrix* matrix, unsigned char mode, bool left, bool right) {
     if (!(mode & 1)) {
         if (((CVehicle*)this)->m_modelIndex != 0x214) {
             Func_71b7b0(matrix, true);
@@ -3248,7 +3239,7 @@ void AddLight(char type, float x, float y, float z, float dx, float dy, float dz
     float distance, float r, float g, float b, char fog, char shadows, void* entity); // 0x73f180
 
 // 0x71be90
-void CVehicleRenderLights_71b::Func_71be90(CMatrix* matrix, unsigned mode) {
+void CBike::Func_71be90(CMatrix* matrix, unsigned mode) {
     if (g_cb92e8)
         return;
     CVehicle* vehicle = (CVehicle*)this;

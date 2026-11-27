@@ -58,4 +58,10 @@ public:
     void Func_71a2c0(int a0, int a1); // 0x71a2c0  (from unit_6cfae0.cpp)
     void Func_71ab90(int a0);         // 0x71ab90  (from unit_6cfae0.cpp)
     void Func_75bf90(int a0);         // 0x75bf90  (from unit_6cfae0.cpp)
+    bool Func_71ada0(int index, CMatrix* matrix, bool right, bool disabled); // 0x71ada0  (from unit_70ad60.cpp)
+    void Func_71b7b0(CMatrix* matrix, bool right); // 0x71b7b0  (from unit_70ad60.cpp)
+    void Func_71b9c0(CMatrix* matrix); // 0x71b9c0  (from unit_70ad60.cpp)
+    void Func_71bb30(CMatrix* matrix, unsigned char mode, bool left, bool right); // 0x71bb30  (from unit_70ad60.cpp)
+    bool Func_71bb90(int index, CMatrix* matrix, bool right, bool disabled, unsigned mode, bool lights); // 0x71bb90  (from unit_70ad60.cpp)
+    void Func_71be90(CMatrix* matrix, unsigned mode); // 0x71be90  (from unit_70ad60.cpp)
 };
