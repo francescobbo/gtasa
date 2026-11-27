@@ -1,7 +1,7 @@
 """Progress grid: one square per function, in address order.
 
 Usage: ./match | python3 tools/progress.py   ->  build/progress.html
-green = MATCH, orange = annotated but not matching, striped gray = linked library (units.txt lib/crt), gray = not started.
+green = MATCH or linked from the original .lib (build/libcmt_hits.txt), orange = annotated but not matching, striped gray = linked library (units.txt lib/crt), gray = not started.
 EH funclets (units.txt eh) are left out: the compiler emits them with their game functions.
 """
 import json, os, re, sys
@@ -25,14 +25,19 @@ for l in sys.stdin:
         status[int(m[1], 16)] = "m" if m[2] == "MATCH" else "w"
 assert status, "no ./match output on stdin"
 
+# runtime functions byte-identical to the original libcmt.lib (tools/libscan.py): linked from that .lib
+orig_lib = set()
+if os.path.exists(f"{ROOT}/build/libcmt_hits.txt"):
+    orig_lib = {int(l.split()[0], 16) for l in open(f"{ROOT}/build/libcmt_hits.txt") if l.startswith("0x")}
+
 cells = []
 for a, name in funcs:
     k = kind(a)
     if k == "eh":
         continue
-    cells.append([a, name, status.get(a) or ("l" if k in ("lib", "crt") else "n")])
+    cells.append([a, name, status.get(a) or ("o" if a in orig_lib else "l" if k in ("lib", "crt") else "n")])
 
-counts = {s: sum(c[2] == s for c in cells) for s in "mwln"}
+counts = {s: sum(c[2] == s for c in cells) for s in "mowln"}
 html = """<!doctype html><meta charset="utf-8"><title>Decomp Progress</title>
 <style>
 body{background:#111;color:#ddd;font:14px system-ui;margin:16px}
@@ -43,13 +48,13 @@ canvas{display:block;image-rendering:pixelated;max-width:100%}
 <p>__SUMMARY__</p><canvas id="c"></canvas><div id="tip"></div>
 <script>
 const D=__DATA__, COLS=100, S=7, G=1;
-const C={m:"#3fb950",w:"#f0883e",n:"#555",l:"#333"};
+const C={m:"#3fb950",o:"#3fb950",w:"#f0883e",n:"#555",l:"#333"};
 const c=document.getElementById("c"), x=c.getContext("2d"), rows=Math.ceil(D.length/COLS);
 c.width=COLS*S; c.height=rows*S;
 D.forEach(([a,n,s],i)=>{const px=i%COLS*S, py=(i/COLS|0)*S;
   x.fillStyle=C[s]; x.fillRect(px,py,S-G,S-G);
   if(s=="l"){x.strokeStyle="#aaa";x.beginPath();x.moveTo(px,py+S-G);x.lineTo(px+S-G,py);x.stroke();}});
-const tip=document.getElementById("tip"), L={m:"match",w:"started",n:"not started",l:"library"};
+const tip=document.getElementById("tip"), L={m:"match",o:"original libcmt.lib",w:"started",n:"not started",l:"library"};
 c.onmousemove=e=>{const r=c.getBoundingClientRect(), k=c.width/r.width,
   i=((e.clientY-r.top)*k/S|0)*COLS+((e.clientX-r.left)*k/S|0), d=D[i];
   if(!d){tip.style.display="none";return}
@@ -59,7 +64,7 @@ c.onmouseleave=()=>tip.style.display="none";
 </script>"""
 key = lambda col, extra="": f'<span class="k" style="background:{col}{extra}"></span>'
 stripe = ";background-image:linear-gradient(135deg,transparent 45%,#aaa 45%,#aaa 55%,transparent 55%)"
-summary = (f"{len(cells)} functions:" + key("#3fb950") + f"{counts['m']} match" + key("#f0883e") + f"{counts['w']} started"
+summary = (f"{len(cells)} functions:" + key("#3fb950") + f"{counts['m']} match, {counts['o']} linked from the original libcmt.lib" + key("#f0883e") + f"{counts['w']} started"
            + key("#333", stripe) + f"{counts['l']} library" + key("#555") + f"{counts['n']} not started")
 out = f"{ROOT}/build/progress.html"
 open(out, "w").write(html.replace("__SUMMARY__", summary).replace("__DATA__", json.dumps(cells)))
