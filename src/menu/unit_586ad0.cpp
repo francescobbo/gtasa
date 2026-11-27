@@ -1051,10 +1051,7 @@ void RwRasterDestroy_82d2e0(void* r);  // 0x82d2e0 (RenderWare)
 void Func_779cc0(void* p);             // 0x779cc0
 void Func_5a2e50();                    // 0x5a2e50
 void Func_552b40();                    // 0x552b40
-struct CAudioEngine_588190 {
-    char Func_5131c0(); // 0x5131c0
-};
-extern CAudioEngine_588190 gAudio_93c998_588; // 0x93c998
+extern CAudio gAudio_93c998_588; // 0x93c998
 void SetWorkDir_588(const char* dir);  // 0x548760
 void Func_636f30(); // 0x636f30: scan the save slots
 void Func_57a900();                    // 0x57a900: pause the timer
