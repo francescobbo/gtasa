@@ -1,4 +1,5 @@
 #include "Automobile.h"
+#include "PathNode.h"
 #include "PathFind.h"
 #include "ModelInfo.h"
 #include "AutoPilot.h"
@@ -256,7 +257,6 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
 
 extern char* gPathNodes_42f[];        // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern char* gModelInfos_42f[];       // 0xb12818
-struct CPathNode_42f { CVector GetPos(); }; // 0x421b80
 bool  Func_42e090_42f();              // 0x42e090
 float DotProduct_42f(const CVector* a, const CVector* b); // 0x410150
 void  FindObjectsInRange_42f(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
@@ -407,10 +407,10 @@ bool Func_42f900(char* v, unsigned prev, unsigned cur, unsigned next, char block
                 return false;
             if (!blocked) {
                 CVector* vp = Pos_42f(v);
-                CVector np = ((CPathNode_42f*)n)->GetPos();
+                CVector np = ((CPathNode*)n)->GetPos();
                 CVector d1 = { np.x - vp->x, np.y - vp->y, np.z - vp->z };
-                CVector cp = ((CPathNode_42f*)c)->GetPos();
-                np = ((CPathNode_42f*)n)->GetPos();
+                CVector cp = ((CPathNode*)c)->GetPos();
+                np = ((CPathNode*)n)->GetPos();
                 CVector d2 = { np.x - cp.x, np.y - cp.y, np.z - cp.z };
                 CVector x;
                 if (!(0.0f <= CrossProduct_5b3220(&x, &d2, &d1)->z))
@@ -418,7 +418,7 @@ bool Func_42f900(char* v, unsigned prev, unsigned cur, unsigned next, char block
             }
         } else if (!blocked) {
             CVector* vp = Pos_42f(v);
-            CVector np = ((CPathNode_42f*)n)->GetPos();
+            CVector np = ((CPathNode*)n)->GetPos();
             CVector d = { np.x - vp->x, np.y - vp->y, np.z - vp->z };
             CVector r;
             if (!(DotProduct_42f(((CVehicle*)v)->GetRight(&r), &d) >= 0.0f))
@@ -434,7 +434,7 @@ bool Func_42f900(char* v, unsigned prev, unsigned cur, unsigned next, char block
         if (Func_42e090_42f())
             return false;
         short count;
-        CVector np = ((CPathNode_42f*)n)->GetPos();
+        CVector np = ((CPathNode*)n)->GetPos();
         FindObjectsInRange_42f(&np, 5.0f, true, &count, 2, 0, false, true, false, false, false);
         return count == 0;
     }
