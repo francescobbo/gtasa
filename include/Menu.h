@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CMenu {
 public:
+    void Func_58f1f0(); // 0x58f1f0  (from unit_5483f0.cpp)
 };

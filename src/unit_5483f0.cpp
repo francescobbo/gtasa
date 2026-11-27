@@ -1,4 +1,5 @@
 #include "Rect.h"
+#include "Menu.h"
 #include "Pad.h"
 #include "AudioEngine.h"
 #include "ModelInfo.h"
@@ -1036,8 +1037,7 @@ void Func_552d70();         // 0x552d70
 void Func_7569a0();         // 0x7569a0
 void Sprite2dInitPerFrame(); // 0x756aa0
 void Func_737110();         // 0x737110
-struct CMenu_54b { void Func_58f1f0(); }; // 0x58f1f0
-extern CMenu_54b gMenu_c33938_54b; // 0xc33938
+extern CMenu gMenu_c33938_54b; // 0xc33938
 struct CTimer_54b { void Func_54d1a0(); void Func_54d210(); }; // 0x54d1a0, 0x54d210 (the 0xbffc28 timing object)
 extern CTimer_54b gTimer_bffc28_54b;      // 0xbffc28
 void Update();  // 0x40f870
