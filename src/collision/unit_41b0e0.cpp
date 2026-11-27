@@ -737,13 +737,6 @@ char Func_4a38e0(char* v);                          // 0x4a38e0
 bool Func_760870();                                 // 0x760870
 bool Func_760880();                                 // 0x760880
 float GetATanOfXY(float x, float y);                // 0x54cbd0
-struct CVeh_41e {
-    int  Func_70b040();               // 0x70b040 (1, 2, 4 compared: vehicle kinds)
-    bool Func_70be30();               // 0x70be30
-    bool Func_7124a0();               // 0x7124a0
-    char Func_554450(char* other);    // 0x554450
-    CVector* GetForward(CVector* out); // 0x41dbf0
-};
 struct CTaskQ_41e { char Func_41cdd0(int id); };       // 0x41cdd0
 struct CIntel_41e { int Func_61d410(); };               // 0x61d410
 struct CTaskSeq_41e {
@@ -891,7 +884,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 }
             } else {
                 if (!five && FindPlayerVehicle_41e(-1, false)
-                    && ((CVeh_41e*)v)->Func_554450(FindPlayerVehicle_41e(-1, false))
+                    && ((CVehicle*)v)->Func_554450(FindPlayerVehicle_41e(-1, false))
                     && B_41E(0x3bb) != 7 && B_41E(0x3bb) != 8) {
                     float sp = SpeedMag_41e(FindPlayerVehicle_41e(-1, false));
                     B_41E(0x3bb) = 3;
@@ -902,7 +895,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 else
                     US_41E(0x4dc) = 0;
                 pv = FindPlayerVehicle_41e(-1, false);
-                if (!pv || ((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70be30()
+                if (!pv || ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70be30()
                     || (SpeedMag_41e(FindPlayerVehicle_41e(-1, false)) < slow && US_41E(0x4dc) > 2500)) {
                     if (!(B_41E(0x428) & 1))
                         goto common;
@@ -956,7 +949,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
             if (Dist2D_41e(Pos_41e(e), Pos_41e(v)) < (float)B_41E(0x3dd)) {
                 char m = C_41E(0x3ba);
                 B_41E(0x3ba) = m == 0x3d ? 0x3c : m + 1;
-                if (m == 0x11 && ((CVeh_41e*)v)->Func_7124a0())
+                if (m == 0x11 && ((CVehicle*)v)->Func_7124a0())
                     B_41E(0x42d) |= 0x80;
             }
             break;
@@ -972,7 +965,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
             if (Dist2D_41e(Pos_41e(e), Pos_41e(v)) > Func_41ce30_41e(v)) {
                 B_41E(0x3ba) = 0xf;
                 JoinCarWithRoadSystem(v);
-            } else if (((CVeh_41e*)v)->Func_554450(e) && SpeedMag_41e(v) < 0.04f) {
+            } else if (((CVehicle*)v)->Func_554450(e) && SpeedMag_41e(v) < 0.04f) {
                 B_41E(0x3bb) = 3;
                 U_41E(0x3bc) = gTimeInMs_41e + 800;
             }
@@ -1070,7 +1063,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
                 else
                     US_41E(0x4dc) = 0;
                 float lim = *(short*)(v + 0x22) == 0x20b ? 20000.0f : 2500.0f;
-                if (!FindPlayerVehicle_41e(-1, false) || ((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70be30()
+                if (!FindPlayerVehicle_41e(-1, false) || ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70be30()
                     || lim < (float)US_41E(0x4dc)) {
                     if ((B_41E(0x428) & 1) && d < 10.0f) {
                         StopCar_41e(v);
@@ -1142,9 +1135,9 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
             if ((B_41E(0x36) & 0xf8) != 0x60)
                 B_41E(0x36) = (B_41E(0x36) & 7) | 0x18;
             unsigned char m;
-            if (((CVeh_41e*)v)->Func_70b040() == 4)
+            if (((CVehicle*)v)->Func_70b040() == 4)
                 m = Func_41d900();
-            else if (((CVeh_41e*)v)->Func_70b040() == 2) {
+            else if (((CVehicle*)v)->Func_70b040() == 2) {
                 B_41E(0x3ba) = 0x2b;
                 B_41E(0x3bb) = 0;
                 B_41E(0x3b9) = 2;
@@ -1157,7 +1150,7 @@ void UpdateSimpleBikeAI(CVehicle* veh) {
             break;
         }
         siren:
-            if (((CVeh_41e*)v)->Func_7124a0())
+            if (((CVehicle*)v)->Func_7124a0())
                 B_41E(0x42d) |= 0x80;
         think:
             Func_41ce70_41e(v);
@@ -1240,7 +1233,7 @@ common:
         U_41E(0x3bc) = gTimeInMs_41e + 400;
     }
     if ((B_41E(0x428) & 1) && (C_41E(0x3ba) == 2 || C_41E(0x3ba) == 3) && FindPlayerVehicle_41e(-1, false)
-        && ((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 2)
+        && ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 2)
         B_41E(0x3ba) = 4;
     if (-0.7f > (*(CMatrix**)(v + 0x14))->at.z) {
         B_41E(0x3bb) = 1;
@@ -1262,7 +1255,7 @@ common:
             pf.z = 0.0f;
             pf.Normalise();
             CVector vf;
-            ((CVeh_41e*)v)->GetForward(&vf);
+            ((CVehicle*)v)->GetForward(&vf);
             vf.z = 0.0f;
             vf.Normalise();
             CMatrix* vm = *(CMatrix**)(v + 0x14);
@@ -1359,21 +1352,21 @@ common:
     if ((B_41E(0x428) & 1) && WantedLevel_41e() > 0) {
         bool air = false, boat = false;
         if (FindPlayerVehicle_41e(-1, false)) {
-            if (((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 1
-                || ((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 2)
+            if (((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 1
+                || ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 2)
                 air = true;
-            boat = ((CVeh_41e*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 4;
+            boat = ((CVehicle*)FindPlayerVehicle_41e(-1, false))->Func_70b040() == 4;
         } else if (((CIntel_41e*)*(char**)(FindPlayerPed_41e(-1) + 0x47c))->Func_61d410())
             boat = true;
         else
             air = true;
         if (air) {
-            if (((CVeh_41e*)v)->Func_70b040() == 4) {
+            if (((CVehicle*)v)->Func_70b040() == 4) {
                 B_41E(0x3bb) = 1;
                 U_41E(0x3bc) = gTimeInMs_41e + 1000;
             }
         } else if (boat) {
-            if (((CVeh_41e*)v)->Func_70b040() == 1 || ((CVeh_41e*)v)->Func_70b040() == 2) {
+            if (((CVehicle*)v)->Func_70b040() == 1 || ((CVehicle*)v)->Func_70b040() == 2) {
                 B_41E(0x3bb) = 1;
                 U_41E(0x3bc) = gTimeInMs_41e + 1000;
             }
