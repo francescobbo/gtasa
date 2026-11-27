@@ -87,6 +87,10 @@ void CEntity::UpdateRpHAnim() {
     }
 }
 
+// the model info flag word's kind (+0x12, 0x7800) is 1 or 2
+static inline bool IsKind12_5426(char* mi) {
+    return (*(short*)(mi + 0x12) & 0x7800) == 0x800 || (*(short*)(mi + 0x12) & 0x7800) == 0x1000;
+}
 // special model ids (from 0x5cfec0 / 0x5d9f00), 16-bit (movzx word in the original)
 extern unsigned short g_93fe20_542; // 0x93fe20
 extern unsigned short g_93fe24_542; // 0x93fe24
@@ -109,28 +113,18 @@ extern unsigned short g_93fdac_542; // 0x93fdac
 // model with 2d effects that are not plain lights
 // 0x5424d0
 bool CEntity::HasPreRenderEffects() {
-    short s = m_modelIndex;
-    unsigned id = (unsigned)s;
-    char* mi = gModelInfos_542[id];
-    unsigned short k = *(unsigned short*)(mi + 0x12) & 0x7800;
-    if (k == 0x800 || k == 0x1000 || k == 0x4800)
+    char* mi = gModelInfos_542[m_modelIndex];
+    if (IsKind12_5426(mi) || (*(short*)(mi + 0x12) & 0x7800) == 0x4800 || m_modelIndex == g_93fe20_542 ||
+        m_modelIndex == g_93fe24_542 || m_modelIndex == g_93fe28_542 || m_modelIndex == g_93fe2c_542 ||
+        m_modelIndex == g_93fe34_542 || m_modelIndex == 0x159 || m_modelIndex == 0x156 || m_modelIndex == 0x158 ||
+        m_modelIndex == g_93fec0_542 || m_modelIndex == g_93ff68_542 || m_modelIndex == g_93ffa4_542 ||
+        m_modelIndex == g_93ff88_542 || m_modelIndex == g_93ffc8_542 || m_modelIndex == g_93ff84_542 ||
+        m_modelIndex == g_93ffa0_542 || m_modelIndex == g_93ffe8_542 || IsGlassModel(this) ||
+        m_type == 4 && (((char*)this)[0x140] & 1) || IsTrafficLight(m_modelIndex) || // +0x140: a CObject field
+        m_modelIndex == g_93fda0_542 || m_modelIndex == g_93fda4_542 || m_modelIndex == g_93fda8_542 ||
+        m_modelIndex == g_93fdac_542)
         return true;
-    if (id == g_93fe20_542 || id == g_93fe24_542 || id == g_93fe28_542 || id == g_93fe2c_542 || id == g_93fe34_542)
-        return true;
-    if (s == 0x159 || s == 0x156 || s == 0x158)
-        return true;
-    if (id == g_93fec0_542 || id == g_93ff68_542 || id == g_93ffa4_542 || id == g_93ff88_542 || id == g_93ffc8_542 || id == g_93ff84_542 || id == g_93ffa0_542 || id == g_93ffe8_542)
-        return true;
-    if (IsGlassModel(this))
-        return true;
-    if ((m_typeStatus & 7) == 4 && (((char*)this)[0x140] & 1)) // +0x140: a CObject field
-        return true;
-    if (IsTrafficLight(m_modelIndex))
-        return true;
-    id = (unsigned)m_modelIndex;
-    if (id == g_93fda0_542 || id == g_93fda4_542 || id == g_93fda8_542 || id == g_93fdac_542)
-        return true;
-    mi = gModelInfos_542[id];
+    mi = gModelInfos_542[m_modelIndex];
     for (int i = 0; i < (unsigned char)mi[0xd]; i++)
         if (!((CModelInfo*)mi)->Get2dEffect(i)[0xc])
             return true;
@@ -143,10 +137,9 @@ bool CEntity::HasPreRenderEffects() {
 // 0x5426b0
 bool CEntity::Func_5426b0() {
     char* mi = gModelInfos_542[m_modelIndex];
-    unsigned short k = *(unsigned short*)(mi + 0x12) & 0x7800;
-    if (k == 0x800 || k == 0x1000)
+    if (IsKind12_5426(mi))
         return true;
-    return (*(unsigned short*)(mi + 0x12) >> 10) & 1; // the original reloads the word (a bitfield, unresolved)
+    return ((CBaseModelInfo::Flags12*)(mi + 0x12))->bit10;
 }
 
 extern float gTimeStep;           // 0xc0fd50
