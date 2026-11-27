@@ -31,4 +31,8 @@ public:
     int Func_576f70(int surface); // 0x576f70  (from unit_62d160.cpp)
     int Func_576ef0(int surface); // 0x576ef0  (from unit_62d160.cpp)
     int Func_576f90(int surface); // 0x576f90  (from unit_6939c0.cpp)
+    float Func_576d90(int surface);  // 0x576d90 (a per-surface factor / 100)  (from unit_6cfae0.cpp)
+    int Func_576dd0(int surface);    // 0x576dd0  (from unit_6cfae0.cpp)
+    bool Func_576eb0(int surface);   // 0x576eb0  (from unit_6cfae0.cpp)
+    int Func_576fb0(int surface);    // 0x576fb0  (from unit_6cfae0.cpp)
 };
