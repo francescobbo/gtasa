@@ -7,4 +7,6 @@ public:
     int Func_61d410(); // 0x61d410  (from unit_41b0e0.cpp)
     void* Func_61d310(); // 0x61d310  (from unit_5483f0.cpp)
     void Func_61ce70(int dm);         // 0x61ce70  (from Ped.cpp)
+    void Func_623990(); // 0x623990  (from unit_623985.cpp)
+    void Func_624900(); // 0x624900  (from unit_623985.cpp)
 };

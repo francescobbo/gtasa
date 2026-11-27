@@ -1,4 +1,5 @@
 #include <new>
+#include "Intel.h"
 #include <stdio.h>
 #include <string.h>
 #include "Ped.h"
@@ -27,10 +28,6 @@ struct CIntelSub_623 {
     float Func_621a80(CPed* other, int a);     // 0x621a80 (on the intelligence)
     void ManageTasks();                        // 0x6ade70 (task manager +0x4)
     void Func_61e4c0();                        // 0x61e4c0 (on the intelligence)
-};
-struct CIntel_623 { // CPedIntelligence (see include/PedIntelligence.h)
-    void Func_623990(); // 0x623990
-    void Func_624900(); // 0x624900
 };
 struct CIntel18c_623 { void Func_624510(CPed* ped); }; // CPedIntelligence +0x18c
 struct CIntelTimer_623 { void Func_624470(CPed* ped, void* list, int n); }; // 0x624470 (+0x18c +0xac)
@@ -110,7 +107,7 @@ public:
 };
 
 // 0x623990
-void CIntel_623::Func_623990() {
+void CIntel::Func_623990() {
     char* intel = (char*)this;
     g_bffc28.Func_54d1c0(0);
     ((CIntelSub_623*)intel)->Func_621bd0();
@@ -453,7 +450,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
 }
 
 // 0x624900
-void CIntel_623::Func_624900() {
+void CIntel::Func_624900() {
     char* intel = (char*)this;
     g_bffc28.Func_54d1c0(0);
     ((CIntelSub_623*)(intel + 0xd4))->Func_61c0a0(*(CPed**)intel);
