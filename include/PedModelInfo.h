@@ -7,4 +7,5 @@ public:
     void Func_4d1510(); // 0x4d1510  (from unit_4f1760.cpp)
     char* Func_4d11f0(void* clump); // 0x4d11f0  (from unit_57c2e0.cpp)
     void Func_4d1040(void* clump);    // 0x4d1040  (from Ped.cpp)
+    int Func_4d13b0(int clump); // 0x4d13b0  (from Ped.cpp)
 };

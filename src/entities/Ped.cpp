@@ -1629,9 +1629,6 @@ struct CRealTimeShadows_6029 {
     void DoShadowThisFrame(char* e); // 0x7462e0
 };
 extern CRealTimeShadows_6029 gRealTimeShadows; // 0xcdb260
-struct CPedModelInfo_6029 {
-    int Func_4d13b0(int clump); // 0x4d13b0
-};
 struct CFxPrtMult_6029 {
     float r, g, b, a, size, f5, life;
     CFxPrtMult_6029* Init(float r, float g, float b, float a, float size, float f5, float life); // 0x4b2990
@@ -1891,7 +1888,7 @@ void CPed::DoPreRender() {
         CVector d = {c->x - me->x, c->y - me->y, c->z - me->z};
         if (d.Magnitude() < 25.0) {
             char* mi = gModelInfos_6029[*(short*)(p + 0x22)];
-            ((CPedModelInfo_6029*)mi)->Func_4d13b0((int)m_rwObject);
+            ((CPedModelInfo*)mi)->Func_4d13b0((int)m_rwObject);
             char* col = *(char**)(mi + 0x34);
             bool still = true;
             CVector sp = *FindPlayerSpeed(-1);
