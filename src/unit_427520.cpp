@@ -124,7 +124,6 @@ extern CPool_42e* gVehiclePool;        // 0xc018ac
 void RemoveDistantCar(char* v);        // 0x426990
 CVector* FindPlayerCentreOfWorld_42e(int player); // 0x560f20
 extern unsigned char gCurrentPlayer_42e;   // 0xc100bc
-struct CVehicle_42e { char Func_70c4c0(); }; // 0x70c4c0
 void Func_465b80_42e(char* v, char a, int b); // 0x465b80
 // every vehicle: distant ones removed; those with flag 0x10 of +0x42a within 54.5 m (2D) of the player get
 // 0x465b80 (6 or 7 by 0x70c4c0) and lose the flag
@@ -143,7 +142,7 @@ void RemoveDistantCars_42eb80() {
         CVector* q = *(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4);
         float d = (float)sqrt((q->y - c.y) * (q->y - c.y) + (q->x - c.x) * (q->x - c.x));
         if (d < 54.5) {
-            Func_465b80_42e(v, v[0x4ad], ((CVehicle_42e*)v)->Func_70c4c0() ? 6 : 7);
+            Func_465b80_42e(v, v[0x4ad], ((CVehicle*)v)->Func_70c4c0() ? 6 : 7);
             v[0x42a] &= 0xef;
         }
     }
