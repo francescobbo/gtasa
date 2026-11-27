@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CSpeech {
 public:
+    bool Func_4ef030(int modelKey); // 0x4ef030  (from unit_4f1760.cpp)
 };

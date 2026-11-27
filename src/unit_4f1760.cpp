@@ -24,11 +24,11 @@ struct CPedWeaponAudio_4f1 {
     char b[0xa8];
 };
 #include "Ped.h"
+#include "Speech.h"
 #include "PedModelInfo.h"
 #include "Matrix.h"
 #include "Intel.h"
 #include "AEAudioEntity.h"
-struct CSpeech_4f1 { bool Func_4ef030(int modelKey); }; // 0x4ef030
 extern char* gModelInfos[];                         // 0xb12818
 // audio4S: what the ped says (event 0x34 only)
 extern int g_bf1248;                   // 0xbf1248 added to every delay
@@ -167,7 +167,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
     if (type < 0 || type >= 6)
         return;
     if (type == 5) {
-        if (!((CSpeech_4f1*)this)->Func_4ef030(*(int*)(mi + 4)))
+        if (!((CSpeech*)this)->Func_4ef030(*(int*)(mi + 4)))
             return;
     } else {
         short v = *(short*)(mi + 0x42);
