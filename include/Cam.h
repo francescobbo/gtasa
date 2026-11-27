@@ -43,4 +43,5 @@ public:
     bool IsSphereVisible(CVector* c, float r); // 0x421f00  (from unit_768cb0.cpp)
     CVector* GetRight(CVector* out); // 0x41db90  (from unit_5105d8.cpp)
     bool Func_516350(); // 0x516350  (from unit_516ff4.cpp)
+    CVector* GetUp(CVector* out); // 0x51adb0  (from unit_7296c0.cpp)
 };

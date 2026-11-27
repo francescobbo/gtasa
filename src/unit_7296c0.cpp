@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "Cam.h"
 #include "Camera.h"
 #include "Vector.h"
 #include <windows.h>
@@ -1362,7 +1363,6 @@ extern float gUnderWaterLevel;  // 0x94d274
 char* FindPlayerPed(int player); // 0x560ee0
 bool WheelEffectsInterior();             // 0x7608d0
 bool Func_7608e0();             // 0x7608e0
-struct CCamDirs_72e { CVector* GetUp(CVector* out); CVector* GetRight(CVector* out); }; // 0x51adb0 0x41db90
 void SaveRenderStates();    // 0x73fe40
 void SetRenderStates();     // 0x73ff00
 void RestoreRenderStates(); // 0x73ffa0
@@ -1393,8 +1393,8 @@ void RenderLowFog() {
     if (gLowFogFade_94c400 == 0.0f)
         return;
     CVector up, right;
-    ((CCamDirs_72e*)&gCamera_72b)->GetUp(&up);
-    ((CCamDirs_72e*)&gCamera_72b)->GetRight(&right);
+    ((CCam*)&gCamera_72b)->GetUp(&up);
+    ((CCam*)&gCamera_72b)->GetRight(&right);
     SaveRenderStates();
     SetRenderStates();
     (*(RS*)(gRwEngineInstance_72e + 0x20))(6, 1);
