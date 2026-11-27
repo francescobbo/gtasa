@@ -15,7 +15,32 @@ struct CEntityFlags {
     unsigned bit3 : 1;
     unsigned bit4 : 1;
     unsigned bit5 : 1;
-    unsigned : 26;
+    unsigned bit6 : 1;
+    unsigned bit7 : 1;
+    unsigned bit8 : 1;
+    unsigned bit9 : 1;
+    unsigned bit10 : 1;
+    unsigned bit11 : 1;
+    unsigned bit12 : 1;
+    unsigned bit13 : 1;
+    unsigned bit14 : 1;
+    unsigned bit15 : 1;
+    unsigned bit16 : 1;
+    unsigned bit17 : 1;
+    unsigned bit18 : 1;
+    unsigned bit19 : 1;
+    unsigned bit20 : 1;
+    unsigned bit21 : 1;
+    unsigned bit22 : 1;
+    unsigned bit23 : 1;
+    unsigned bit24 : 1;
+    unsigned bit25 : 1;
+    unsigned bit26 : 1;
+    unsigned bit27 : 1;
+    unsigned bit28 : 1;
+    unsigned bit29 : 1;
+    unsigned bit30 : 1;
+    unsigned bit31 : 1;
 };
 // slot names from behaviour (Entity.cpp)
 class CEntity : public CPlaceable { // vtable 0x8ae4b4
@@ -44,11 +69,23 @@ public:
     virtual void RemoveLighting(int a0); // 0x5693b0 (name from behaviour)
     virtual void MarkForRemoval(); // 0x403eb0 (name from behaviour)
     void ReplaceModelIndex(short a0); // 0x403ed0 (name from behaviour)
-    CVector* GetBoundCentreNoReturn(CVector* out); // 0x543d50 (0x55de60: centre for the 0x544060 test) (name from behaviour)
+    void GetBoundCentreNoReturn(CVector* out); // 0x543d50 (0x55de60: centre for the 0x544060 test) (name from behaviour)
     bool IsPointInBoundSphere(CVector* centre, float radius); // 0x544060 (name from behaviour)
     bool Func_5426b0();            // 0x5426b0
+    void Func_542730();            // 0x542730 the matrix leans against the wind
+    void Func_542a60();            // 0x542a60 the rw frame turns about z with the time
+    void Func_542b30();            // 0x542b30 0x738740 unless the model kind is 5, clears bit7
+    void* Func_46f200();           // 0x46f200 the rw object's frame matrix (+0x10)
+    void Func_734b90();            // 0x734b90 deactivates the object groups this entity owns (unit_734240.cpp)
+    void Func_731390();            // 0x731390 (lights of the model's 2d effects)
+    bool Func_5429a0(int x, int y); // 0x5429a0 the bound rect's centre is in sector (x, y)
+    bool Func_544210();            // 0x544210 the col box is not beyond the frustum planes
+    void Func_544d30();            // 0x544d30 the matrix sways (wind table walk)
+    void Func_545050(CVector* o1, CVector* o2, CVector* o3, CVector* o4); // 0x545050 the col box's ground corners
+    void Func_542bb0(int a);       // 0x542bb0 0x542b70 on every material of the rw object
+    bool Func_543f10(CEntity* e);  // 0x543f10 the col models' bounding spheres overlap
+    bool IsStaticOrWaitingForCollision();            // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)
     char Func_46f220();              // 0x46f220
-    int IsStaticOrWaitingForCollision();             // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)
     bool HasPreRenderEffects();   // 0x5424d0
     void UpdateRwFrame();         // 0x542460 0x825120 on the rw object's frame (+4)
     void UpdateRW();              // 0x449e50 the rw frame's matrix from m_matrix (or the placement)
@@ -94,7 +131,8 @@ public:
     short m_modelIndex;           // +0x22 index into the model infos at 0xb12818
     CReference* m_references;     // +0x24
     int m_rwObjectListNode;                 // +0x28 from 0x409a30 in CreateRwObject, released through 0x409b50 (name from behaviour)
-    int field_2c;                 // +0x2c
+    unsigned short field_2c;      // +0x2c (Physical.cpp: compared with / set to a scan code)
+    short field_2e;               // +0x2e
     CEntity* m_lod;               // +0x30
     unsigned char m_numLodChildren; // +0x34 (the lod's count drops in ~CEntity)
     unsigned char m_numLodChildrenRendered;       // +0x35 (name from behaviour)
@@ -107,5 +145,9 @@ public:
     };
     unsigned char field_37;       // +0x37
 };
+bool Func_75efd0(CVector pos, float* dx, float* dy); // 0x75efd0 the wind sources' push added to *dx / *dy (unit_7587d0.cpp)
+void Func_738740(CEntity* e); // 0x738740 (CEntity::Func_542b30)
+extern float gWindTable_93f6f8[]; // 0x93f6f8 wind sway table (16 + 1; CEntity::ApplyWindSway)
+extern float gWindTable_93f738[]; // 0x93f738 wind sway table (32; CEntity::Func_544d30)
 // size check: pool slot sizes (buildings and dummies 0x38, see Building.cpp / Dummy.cpp)
 typedef char CEntity_size_check[sizeof(CEntity) == 0x38 ? 1 : -1];

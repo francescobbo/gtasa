@@ -1431,7 +1431,7 @@ extern int g_d0d108;           // 0xd0d108
 // the push of the type-1 wind sources (within 40 vertically of z + 15, 50 around; fading from 20)
 // added to *dx / *dy with a little noise; false when none applies
 // 0x75efd0
-bool Func_75efd0(float x, float y, float z, float* dx, float* dy) {
+bool Func_75efd0(CVector pos, float* dx, float* dy) {
     float oy = 0.0f;
     bool found = false;
     float ox = 0.0f;
@@ -1439,16 +1439,16 @@ bool Func_75efd0(float x, float y, float z, float* dx, float* dy) {
         CWindSource_75e* w = &gWindSources_d0d110[i];
         if (w->type != 1)
             continue;
-        float v = (float)(15.0 + z - w->z);
+        float v = (float)(15.0 + pos.z - w->z);
         if (0.0f > v)
             v = -v;
         float h = v;
         if (!(h < 40.0f))
             continue;
         float f1 = (float)(1.0 - h / 40.0);
-        float ddx = x - w->x;
-        float ddy = y - w->y;
-        float ddz = z - w->z;
+        float ddx = pos.x - w->x;
+        float ddy = pos.y - w->y;
+        float ddz = pos.z - w->z;
         float dist = sqrtf(ddx * ddx + ddy * ddy + ddz * ddz);
         if (!(dist < 50.0))
             continue;

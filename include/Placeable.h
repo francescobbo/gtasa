@@ -17,16 +17,18 @@ class CPad;
 struct CSimpleTransform { // 0x10
     void UpdateMatrix(CMatrix* m);  // 0x5600f0 translation, then rotation about z
     void UpdateRwMatrix(float* rw); // 0x560070 the same into a RenderWare matrix
+    void Func_560130(const CSimpleTransform* t); // 0x560130 this = the inverse transform of t
     float x, y, z; // +0x0
     float heading; // +0xc
 };
 // point v transformed by a simple transform t (rotation about z by heading, then translation)
 void TransformSimple_55fe30(float* out, const float* t, const float* v); // 0x55fe30
+void Func_55fff0(CVector* out, int n, CSimpleTransform* t, CVector* in); // 0x55fff0 n vectors rotated by t's heading
+void Func_55fac0(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fac0 n vectors through the matrix (Physical.cpp)
 class CPlaceable;
 // a CMatrix in the list at 0xc01600, with its owner and list links (unit_56061a.cpp 0x55fcb0, 0x55fcc0)
 struct CMatrixLink : CMatrix {
     CMatrixLink();       // 0x55fcb0
-    ~CMatrixLink();      // 0x5b1130 (destroys the attached rw matrix it owns)
     CPlaceable* owner;   // +0x48
     CMatrixLink* prev;   // +0x4c
     CMatrixLink* next;   // +0x50

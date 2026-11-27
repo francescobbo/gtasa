@@ -20,6 +20,15 @@ public:
     virtual void Vfunc12(int a0); // 0x4cea90
     virtual void Vfunc13(); // 0x4ceaa0
     virtual int Vfunc14(); // 0x4ceab0
+    void AddRef();    // 0x4ceb90 (Entity.cpp: CreateRwObject)
+    // the flag word at +0x12 as bits (a type only; the class declares no fields yet): kind = bits 11-14
+    struct Flags12 {
+        unsigned short low : 10;
+        unsigned short bit10 : 1;
+        unsigned short kind : 4;
+        unsigned short bit15 : 1;
+    };
+    void RemoveRef(); // 0x4ceba0 (Entity.cpp: DeleteRwObject)
 };
 
 class CAtomicModelInfo : public CBaseModelInfo { // vtable 0x8a576c

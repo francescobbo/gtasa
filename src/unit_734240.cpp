@@ -1,3 +1,4 @@
+#include "Entity.h"
 #include "Placeable.h"
 #include "HudColours.h"
 #include "Vector.h"
@@ -258,12 +259,12 @@ extern CUnk_ccef50 gRecs_ccef50[32]; // 0xccef50
 extern char gDeletingObjects;            // 0xccef44 (set while deleting)
 void WorldRemove(char* e);       // 0x57c480
 struct CDeletable_734 { virtual void Delete(int flags); };
-// deactivates the record(s) with that id, deleting their objects
+// deactivates the record(s) this entity owns (+0xa4), deleting their objects
 // 0x734b90
-void Func_734b90(int id) {
+void CEntity::Func_734b90() {
     for (int i = 0; i < 32; i++) {
         CUnk_ccef50* r = &gRecs_ccef50[i];
-        if (!r->active || r->id != id)
+        if (!r->active || r->id != (int)this)
             continue;
         if (r->created) {
             for (int k = 0; k < r->count[2] + r->count[0] + r->count[1]; k++) {
