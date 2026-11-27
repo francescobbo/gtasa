@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Audio.h"
 #include "Camera.h"
 #include "AEUserTracks.h"
 #include "Weapon.h"
@@ -509,10 +510,7 @@ int  RandomTrackIndex(int lo, int hi); // 0x4e4240: random int
 void Func_5a5520(int p);          // 0x5a5520
 void Func_572640(int a);          // 0x572640
 void Func_594c80(int a, int b);   // 0x594c80
-struct CAudio_586f50 {
-    void Func_513cf0(); // 0x513cf0
-};
-extern CAudio_586f50 gAudio_93c998_586; // 0x93c998
+extern CAudio gAudio_93c998_586; // 0x93c998
 void RemoveTxd(int slot); // 0x7664d0
 extern char g_c35454; // 0xc35454: background set in use (0 = frontend2)
 extern CSpriteName_586ad0 gFrontendSprites3_940988[2]; // 0x940988: "back8_top", "back8_right" (FRONTEN3.TXD)
