@@ -32,4 +32,5 @@ public:
     char Func_513440(int slot);   // 0x513440  (from unit_47a1b1.cpp)
     void Func_513450(int slot);   // 0x513450  (from unit_47a1b1.cpp)
     bool Func_513460(int slot);   // 0x513460  (from unit_47a1b1.cpp)
+    void Func_5134e0(int sfx, float* pos); // 0x5134e0  (from unit_47a1b1.cpp)
 };

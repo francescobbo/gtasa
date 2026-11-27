@@ -768,8 +768,7 @@ extern char gFlag;                      // 0xabbe28
 struct CPedPool_f { char* AtHandle(int h); };    // 0x4049e0
 extern CPedPool_f* gPedPool_f;                   // 0xc018a8
 struct CPedIntel_f { void* Func_61d410(); };     // 0x61d410
-struct CAudio_f { void Func_5134e0(int sfx, float* pos); }; // 0x5134e0
-extern CAudio_f gAudio_f;                        // 0x93c998
+extern CAudio gAudio_f;                        // 0x93c998
 struct CObjectPool_f2 { char* AtHandle(int h); }; // 0x46a0d0
 extern CObjectPool_f2* gObjectPool_f2;           // 0xc018b4
 struct CVehNodes_96d {
