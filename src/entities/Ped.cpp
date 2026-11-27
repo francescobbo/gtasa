@@ -16,13 +16,9 @@ extern CSurfaceInfos_5f7c gSurfaceInfos_5f7c; // 0xc0c750
 extern float gTimeStep; // 0xc0fd50
 void* GetAnimAssoc_600(void* clump, int id); // 0x4e07c0
 extern char* gModelInfos_b12818_600[]; // 0xb12818
-class CUnk_5fe210;
-extern CUnk_5fe210* g_c018a8; // 0xc018a8
+class CPed;
+extern CPed* g_c018a8; // 0xc018a8
 
-class CUnk_5fe210 { // placeholder: the ped pool (0xc018a8; slot 0x7c4)
-public:
-    char* Func_600870();
-};
 
 extern char gCams[];                         // 0xbfc5c8 camera modes (0x238 per cam); +0x184/+0x188 front xy
 extern unsigned char gActiveCam;             // 0xbfc4a1
@@ -604,7 +600,7 @@ unsigned char CPed::GetCollisionSubSteps(int, int) {
 
 // the ped pool's next free slot after the last one (wrapping once), marked used with a new generation
 // 0x600870
-char* CUnk_5fe210::Func_600870() {
+char* CPed::Func_600870() {
     char** objects = (char**)this;
     unsigned char* flags = *(unsigned char**)((char*)this + 4);
     int size = *(int*)((char*)this + 8);
@@ -900,7 +896,7 @@ void CPed::SetPedState(int s) {
             field_788 = 0;
         }
         if (field_474 & 0x2000) {
-            CUnk_5fe210* pool = g_c018a8;
+            CPed* pool = g_c018a8;
             int i = (int)((char*)this - *(char**)pool) / 0x7c4;
             ClearBlip(2, (i << 8) + (*(unsigned char**)((char*)pool + 4))[i]);
         }
