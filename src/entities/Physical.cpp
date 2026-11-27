@@ -1256,6 +1256,7 @@ bool CPhysical::ApplyBuildingCollision(CEntity* other, void* colPoint, float* im
         *impulse = -((1.0f + (m_type == 2 && *(int*)((char*)this + 0x590) == 5 && (cp->surfaceB == '+' || nn.z < 0.5f) ? m_elasticity * 2.0f : m_elasticity)) * vn * mass);
     }
 applied:
+    {
     float imp = *impulse;
     CVector force = { imp * nn.x, nn.y * imp, imp * nn.z };
     if (!(m_physicalFlags & 0xe0)) {
@@ -1287,6 +1288,7 @@ applied:
         turnOut->z = turnOut->z + dt.z;
     } else
         ApplyForce(force, r, true);
+    }
     gAudio.Func_512fb0(this, other, cp->surfaceA, cp->surfaceB, cp, &cp->normal, *impulse / mass, volume, false, false);
     return true;
 }
@@ -2192,12 +2194,10 @@ static inline void NextScanCode_55() {
 // col point layout used here: +0 point, +0x10 normal, +0x18 normal.z, +0x20 / +0x23 surfaces (A / B)
 static inline CVector* CpNormal_559(void* cp) { return (CVector*)((char*)cp + 0x10); }
 static inline float DotN_559(const CVector& v, void* cp) {
-    CVector* n = CpNormal_559(cp);
-    return v.x * n->x + v.y * n->y + v.z * n->z;
+    return v.x * CpNormal_559(cp)->x + v.y * CpNormal_559(cp)->y + v.z * CpNormal_559(cp)->z;
 }
 static inline CVector Scale_559(void* cp, float k) {
-    CVector* n = CpNormal_559(cp);
-    CVector r = {n->x * k, n->y * k, n->z * k};
+    CVector r = {CpNormal_559(cp)->x * k, CpNormal_559(cp)->y * k, CpNormal_559(cp)->z * k};
     return r;
 }
 // the speed of e at the offset r (plus the vehicle slot-49 extra on surface 0x41)
@@ -2216,10 +2216,9 @@ static inline CVector SpeedAt_559(CPhysical* e, CVector r, unsigned char surf) {
 // the effective mass of e at the offset d from its centre of mass
 static inline float EffMass_559(CPhysical* e, CVector d, void* cp, float mf) {
     CVector c;
-    float k = CrossProduct_5b3220(&c, &d, CpNormal_559(cp))->MagnitudeSqr();
-    if (!(e->m_physicalFlags & 0x20))
-        return 1.0f / (k / (mf * e->m_turnMass) + 1.0f / (e->m_mass * mf));
-    return 1.0f / (k / (mf * e->m_turnMass));
+    if (e->m_physicalFlags & 0x20)
+        return 1.0f / (CrossProduct_5b3220(&c, &d, CpNormal_559(cp))->MagnitudeSqrInline() / (e->m_turnMass * mf));
+    return 1.0f / (CrossProduct_5b3220(&c, &d, CpNormal_559(cp))->MagnitudeSqrInline() / (e->m_turnMass * mf) + 1.0f / (e->m_mass * mf));
 }
 static inline void StatHit_559() {
     *(int*)(gPlayers + gScanIdx_559() * 0x190 + 0x140) += 2;
