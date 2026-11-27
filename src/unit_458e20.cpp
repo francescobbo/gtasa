@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Text.h"
 #include "Audio.h"
 #include "Pad.h"
 #include <new>
@@ -702,8 +703,7 @@ extern char gPropertyText_ca7c48[];          // 0xca7c48
 struct CPedIntelligence_45b { int Func_61d4b0(); }; // 0x61d4b0
 struct CWeapon_45b { void Func_76dc60(int a); };     // 0x76dc60
 CPad* GetPad_45b(int i);                // 0x550530
-struct CText_45b { char* Get(const char* key); }; // 0x6cda20
-extern CText_45b gText_45b;                 // 0x949960
+extern CText gText_45b;                 // 0x949960
 extern CAudio gAudio_45b;               // 0x93c998
 void SetHelpMessage(const char* text, int a, int b, int c); // 0x594cb0
 char Func_594c10();                     // 0x594c10
