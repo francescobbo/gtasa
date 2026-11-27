@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "Veh.h"
 #include "Pad.h"
 #include "Vector.h"
 #include <windows.h>
@@ -805,7 +806,6 @@ extern CAudioEntity_75d gWeatherAudio_94d6c8; // 0x94d6c8
 CPad* GetPad(int n);           // 0x550530
 char* FindPlayerPed_75d(int n);        // 0x560ee0
 char* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
-struct CVeh_75d { bool Func_70c730(); }; // 0x70c730
 struct CCam_75d { bool Func_517580(); void GetForward(CVector* out); }; // 0x517580, 0x41dbf0
 extern CCam_75d gCameraObj_75d;        // 0xbfc448
 struct CTask_75d { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual int GetTaskType(); };
@@ -870,7 +870,7 @@ void Func_75d000() {
         return;
     if (gCameraObj_75d.Func_517580()) {
         char* v = FindPlayerVehicle_560da0(-1, false);
-        if (v && ((CVeh_75d*)v)->Func_70c730())
+        if (v && ((CVeh*)v)->Func_70c730())
             return;
     }
     if (g_d0d074 > 0.0f) {
