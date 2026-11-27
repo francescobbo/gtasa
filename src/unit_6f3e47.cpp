@@ -359,13 +359,6 @@ struct CVehCtor_6f4 {
     char* Ctor_6def80(int model, int createdBy, bool a); // 0x6def80
     char* Ctor_6f3a90(int model, int createdBy); // 0x6f3a90
 };
-struct CVehMisc_6f4 {
-    float Func_546c30();                         // 0x546c30
-    void Func_70ab00(unsigned char a);           // 0x70ab00
-    void SetPosn(float x, float y, float z);     // 0x421d10
-    void SetOrientation(float x, float y, float z); // 0x43bee0
-    void Func_70ffe0(int a);                     // 0x70ffe0
-};
 float FindGroundZFor2DCoord(float x, float y);        // 0x5829f0
 struct CNodeAddr_6f4 { CNodeAddr_6f4() {} unsigned short area, node; }; // returned through a hidden pointer
 struct CPaths_6f4 { CNodeAddr_6f4 FindNodeClosestToCoors(CVector p, unsigned char type, float r, bool a, bool b, bool c, bool d, bool e); }; // 0x453020
@@ -508,17 +501,17 @@ void CCarGenerator_6f4::Func_6f4810() {
             v = mem ? ((CVehCtor_6f4*)mem)->Ctor_6def80(mi, 3, true) : 0;
             break;
         }
-        ((CVehMisc_6f4*)v)->Func_546c30();
+        ((CVehicle*)v)->Func_546c30();
         v[0x4a8] &= 0xe7;
         v[0x428] &= 0xbf;
-        ((CVehMisc_6f4*)v)->Func_70ab00(cp[0x25]);
+        ((CVehicle*)v)->Func_70ab00(cp[0x25]);
     }
     (*(void (__thiscall**)(void*, int))(*(char**)v + 0x10))(v, 0);
     v[0x428] &= 0xef;
-    float h = ((CVehMisc_6f4*)v)->Func_546c30();
+    float h = ((CVehicle*)v)->Func_546c30();
     h = h + z;
-    ((CVehMisc_6f4*)v)->SetPosn((float)(x * 0.125), (float)(y * 0.125), h);
-    ((CVehMisc_6f4*)v)->SetOrientation(0.0f, 0.0f, (float)(angle * 0.02454369328916073));
+    ((CVehicle*)v)->SetPosn((float)(x * 0.125), (float)(y * 0.125), h);
+    ((CVehicle*)v)->SetOrientation(0.0f, 0.0f, (float)(angle * 0.02454369328916073));
     v[0x36] = (v[0x36] & 7) | 0x20;
     *(int*)(v + 0x4f8) = 1;
     v[0x42a] ^= ((flags >> 2) ^ v[0x42a]) & 2;
@@ -531,7 +524,7 @@ void CCarGenerator_6f4::Func_6f4810() {
             if (node[0x18] & 0xf) {
                 CNodeAddr_6f4 link = gPathLinks[n.area][*(short*)(node + 0x10)];
                 if (gPathNodes[link.area]) {
-                    ((CVehMisc_6f4*)v)->Func_70ffe0(1);
+                    ((CVehicle*)v)->Func_70ffe0(1);
                     v[0x42c] |= 0x40;
                     v[0x3d0] = 7;
                     v[0x3ba] = 1;

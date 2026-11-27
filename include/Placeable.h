@@ -762,6 +762,10 @@ public:
     CPed* Func_70cbb0(); // 0x70cbb0  (from unit_47a1b1.cpp)
     void Func_70d1b0(unsigned char mask); // 0x70d1b0  (from unit_70ad60.cpp)
     void Func_70d1c0(int mask); // 0x70d1c0  (from unit_70ad60.cpp)
+    void SetPosn(float x, float y, float z);     // 0x421d10  (from unit_6f3e47.cpp)
+    void SetOrientation(float x, float y, float z); // 0x43bee0  (from unit_6f3e47.cpp)
+    float Func_546c30();                         // 0x546c30  (from unit_6f3e47.cpp)
+    void Func_70ab00(unsigned char a);           // 0x70ab00  (from unit_6f3e47.cpp)
 };
 
 class CAutomobile : public CVehicle { // vtable 0x8bc49c
