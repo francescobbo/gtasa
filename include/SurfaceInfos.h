@@ -19,4 +19,5 @@ public:
     float Func_5772f0(void* colPoint); // 0x5772f0  (from Physical.cpp)
     int Func_576df0(int surface); // 0x576df0  (from Physical.cpp)
     int Func_576d40(int surface); // 0x576d40  (from Physical.cpp)
+    int GetSurfaceIdFromName(const char* name); // 0x574070  (from unit_5b9e0b.cpp)
 };

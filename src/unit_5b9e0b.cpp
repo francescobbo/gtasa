@@ -1,4 +1,5 @@
 #include "Object.h"
+#include "SurfaceInfos.h"
 #include "List_4b0300.h"
 #include "Pool.h"
 #include <stdio.h>
@@ -129,8 +130,7 @@ typedef char CProcObjInfo_5ba_size_check[sizeof(CProcObjInfo_5ba) == 0x48 ? 1 : 
 // 0x5ba0a0
 CProcObjInfo_5ba::CProcObjInfo_5ba() {}
 
-struct CSurfaceInfos_5ba { int GetSurfaceIdFromName(const char* name); }; // 0x574070
-extern CSurfaceInfos_5ba gSurfaceInfos; // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 void* GetModelInfoByName(const char* name, int* id); // 0x4cf9a0
 // false when the model is unknown
 // 0x5ba0c0
