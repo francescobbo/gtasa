@@ -535,7 +535,6 @@ void CUnk_61bb76::Func_61d180(CTask* t, int a) { ((CUnk_6ac4b8_2*)&field_4)->Set
 // 0x61d1a0
 void CUnk_61bb76::Func_61d1a0(CTask* t, int a) { ((CUnk_6ac4b8_2*)&field_4)->SetTask(t, 2, a); }
 
-struct CEventGroup_61d1 { CEvent* Add(CEvent* e, bool flag); }; // 0x4b2b30
 // for a non-player group member the group gets it (and t is deleted), else a CEventScriptCommand
 // (3, t, b) into the event group
 // 0x61d1c0
@@ -548,7 +547,7 @@ void CUnk_61bb76::Func_61d1c0(CTask* t, bool b) {
         return;
     }
     CEventScriptCommand ev(3, t, b);
-    ((CEventGroup_61d1*)((char*)this + 0x68))->Add(&ev, 0);
+    ((CEventGroup*)((char*)this + 0x68))->Add(&ev, 0);
 }
 
 // 0x61d280
