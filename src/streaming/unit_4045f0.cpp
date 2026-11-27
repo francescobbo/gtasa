@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "QuadTreeSearch.h"
 #include "MenuMgr.h"
 #include "QuadTreeNode.h"
 #include "Camera.h"
@@ -90,10 +91,7 @@ void SetIfIplIsRequiredReducedBB_4046e0(float* pos, void* item) {
         ((char*)d)[0x2e] = 1;
     }
 }
-struct CQuadTreeSearch_404 {
-    void ForAllMatching(float* pos, void (*cb)(float*, void*)); // 0x5685e0
-};
-extern CQuadTreeSearch_404* gIplQT_404; // 0x95bbb8
+extern CQuadTreeSearch* gIplQT_404; // 0x95bbb8
 char* FindPlayerPed(int player);              // 0x560ee0
 extern int gCurrArea;                         // 0xbffbe4
 // marks the IPLs around pos as required (area -1: the player's)
