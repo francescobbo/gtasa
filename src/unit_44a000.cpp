@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "PickupPos.h"
 #include "VehCtor.h"
 #include "FrontEndAudio.h"
 #include "Fx.h"
@@ -3877,14 +3878,11 @@ int Func_458cd0(int a0) {
 void CUnk_4437ab_2::Func_458cf0(unsigned char a0) { field_40_b23 = a0; }
 
 // a pickup's position (shorts at +0x10, 1/8 units)
-struct CPickupPos_458 {
-    CVector* GetPosn(CVector* out);
-};
 // 0x458d10
 void CUnk_44a000::Func_458d10(float a0, float a1, float a2) { field_10 = (int)(a0 * 8.0); field_12 = (int)(a1 * 8.0); field_14 = (int)(8.0 * a2); }
 
 // 0x458d50
-CVector* CPickupPos_458::GetPosn(CVector* out) {
+CVector* CPickupPos::GetPosn(CVector* out) {
     short* p = (short*)((char*)this + 0x10);
     out->x = (float)p[0] * 0.125f;
     out->y = (float)p[1] * 0.125f;
