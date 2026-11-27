@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "HudColours.h"
 #include "TaskManager.h"
 #include "Wanted.h"
 #include "PathFind.h"
@@ -326,8 +327,7 @@ extern unsigned short gGxtBuf[]; // 0xca7c48
 struct CText_44a6 { unsigned short* Get(const char* key); }; // 0x6cda20
 extern CText_44a6 gText_44a6;       // 0x949960
 struct CRGBA_72f340 { unsigned char r, g, b, a; CRGBA_72f340(unsigned char r, unsigned char g, unsigned char b, unsigned char a); }; // 0x72f340
-struct CHudColours_44a6 { CRGBA_72f340* GetRGBA(CRGBA_72f340* out, unsigned char i); }; // 0x59c7a0
-extern CHudColours_44a6 gHudColours; // 0xc3633c
+extern CHudColours gHudColours; // 0xc3633c
 void FontSetScale(float w, float h); // 0x736c00
 void Font_736e80(int a);       // 0x736e80
 void Font_736e90(int a, int b); // 0x736e90
