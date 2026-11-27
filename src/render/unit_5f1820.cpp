@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "ColData.h"
 #include "SurfaceInfos.h"
 #include "Camera.h"
 #include "Vector.h"
@@ -2387,7 +2388,6 @@ struct CSphere_5f8 {
 bool TestSphereBox(CSphere_5f8* s, CBox_5f8* b); // 0x4109f0
 void Func_5f7d40(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last); // 0x5f7d40
 void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last); // 0x5f86e0
-struct CColData_5f8 { void GetVertex(CVector* out, int i); }; // 0x41a380
 // takes triangle records for first..last (frame slot a2, or all for 0xfafafafa) that have none, when a
 // corner, the centre or an edge midpoint is within 100 of cam and the surface grows plants or objects
 // 0x5f86e0
@@ -2401,9 +2401,9 @@ void Func_5f86e0(CPlantRec14_5f9* r, CVector* cam, int a2, int first, int last) 
             continue;
         unsigned short* tri = (unsigned short*)(*(char**)(data + 0x18) + i * 8);
         CVector in[3];
-        ((CColData_5f8*)data)->GetVertex(&in[0], tri[0]);
-        ((CColData_5f8*)data)->GetVertex(&in[1], tri[1]);
-        ((CColData_5f8*)data)->GetVertex(&in[2], tri[2]);
+        ((CColData*)data)->GetVertex(&in[0], tri[0]);
+        ((CColData*)data)->GetVertex(&in[1], tri[1]);
+        ((CColData*)data)->GetVertex(&in[2], tri[2]);
         if (!e->m_matrix) {
             e->AllocateMatrix();
             e->m_placement.UpdateMatrix(e->m_matrix);
