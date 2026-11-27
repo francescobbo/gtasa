@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "ObjectPool.h"
 #include "MissionEntities.h"
 #include "VehPool.h"
 #include "AnimAssoc.h"
@@ -55,8 +56,7 @@ extern unsigned gTimeMs;          // 0xc0fd74
 extern unsigned gTime_abf018_lb;     // 0xabf018
 extern short gShuffle_abbba0_lb[0x138]; // 0xabbba0
 extern short gShuffleNext_abb9fc_lb; // 0xabb9fc
-struct CObjectPool_lb { char* AtHandle(int h); }; // 0x46a0d0
-extern CObjectPool_lb* gObjectPool; // 0xc018b4
+extern CObjectPool* gObjectPool; // 0xc018b4
 CVector* Multiply3x3(CVector* out, CVector* v, void* m); // 0x5b32c0 transposed rotation
 struct CTaskPause_lb { void Ctor_494050(int duration); };        // 0x494050 CTaskSimplePause
 struct CTaskDie_lb { void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); }; // 0x652310
