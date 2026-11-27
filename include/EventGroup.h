@@ -12,4 +12,6 @@ public:
     void Func_4b3130(void* ped);  // 0x4b3130  (from unit_57c2e0.cpp)
     int HasScriptCommandOfTaskType(int taskType); // 0x4b2f70  (from unit_61bb76.cpp)
     void Construct(void* ped); // 0x4b2a30  (from unit_622500.cpp)
+    void Compact(); // 0x4b2e00  (from unit_639d60.cpp)
+    void RemoveInvalidEvents(bool onlyScript); // 0x4b2e60  (from unit_639d60.cpp)
 };
