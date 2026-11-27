@@ -1,6 +1,7 @@
 // units.txt row 0x5fc40e-0x5fe210: CPed movement helpers (move speed from the wanted one, buoyancy).
 // Placeholder names wherever no evidence names them; fields by offset.
 #include <math.h>
+#include "Audio.h"
 #include "EventGroup.h"
 #include <stdlib.h>
 #include "Task.h"
@@ -137,8 +138,7 @@ float Func_578dc0();             // 0x578dc0
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 struct CFx_5fd { void Func_4a7890(CVector* pos); }; // 0x4a7890 (splash)
 extern CFx_5fd gFx;              // 0xb125e0
-struct CAudio_5fd { void Func_513060(CPed* p, float v, int a); }; // 0x513060
-extern CAudio_5fd gAudio;        // 0x93c998
+extern CAudio gAudio;        // 0x93c998
 // CEventInWater (EventClasses.h) is abstract there; built and destroyed by hand in a local buffer
 struct CEventInWater_5fd { void Ctor(float f); void Dtor(); char d[0x40]; }; // 0x4b8c80, 0x4b8cd0
 struct CTaskSwim_5fd { char pad[0x54]; float field_54; };
