@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "AnimAssoc.h"
 #include "PedPool.h"
 #include "TaskMgr.h"
 #include "Fx.h"
@@ -588,7 +589,6 @@ struct CTaskFollowFootsteps_850 { void Ctor(char* ped); };       // 0x6c3560 CTa
 int  GetScriptThingIndex(int handle, unsigned char type);    // 0x488d00
 extern CFxSystem* gScriptFx_abbaa4[][2];                // 0xabbaa4 (8-byte records, the fx system first)
 void* GetAnimAssociation_4e0780(void* clump, const char* name);            // 0x4e0780 the clump's anim association of that name
-struct CAnimAssoc_83a { void Func_4d8c70(float t); };               // 0x4d8c70 (set the current time)
 bool Func_4e0670(void* clump);                               // 0x4e0670
 void WorldRemove_83e(char* e);                                    // 0x57c480
 void WorldAdd_83e(char* e);                                       // 0x57c410
@@ -668,7 +668,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         char* a = (char*)GetAnimAssociation_4e0780(*(void**)(o + 0x18), name);
         CollectParameters(1);
         if (a)
-            ((CAnimAssoc_83a*)a)->Func_4d8c70(*(float*)(*(char**)(a + 0x14) + 0x10) * *(float*)&gScriptParams[0]);
+            ((CAnimAssoc*)a)->SetCurrentTime(*(float*)(*(char**)(a + 0x14) + 0x10) * *(float*)&gScriptParams[0]);
         return 0;
     }
     case 0x837: { // condition: object (handle) clump (rw type 2, 0x4e0670) plays anim (name)
