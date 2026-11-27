@@ -1,5 +1,20 @@
 # Handoff
 
+## 2026-11-27 unskipped intro control handoff
+
+A New Game replay with `./next --timeout 240` used Enter only in the menus.
+It reached train control at 119 s, completed the scripted police ride, and
+passed the player-control handoff at `INTRO +0x1a1e` around 206 s. The pad
+mask was zero and CJ was on foot. A second W press moved him from rest at
+`(2252.30, -1261.93, 23.96)` to `(2259.49, -1261.58, 23.97)`.
+The next stop was the unwritten script command `0x89e` at `0x47a2f5`, at
+224 s. See `/tmp/gta-unskipped-baseline.log` and
+`/tmp/gta-unskipped-baseline-control-repeat.log`.
+
+Earlier runs could stop during the intro at the missing vehicle-seat lookup
+`0x70dd10`. Its reconstruction matches all 72 bytes. The successful replay
+used the preceding executable and did not hit that missing path.
+
 ## 2026-11-27 matching work packages
 
 The [fixed matching scope](docs/matching-scope.tsv) contains 3,415 addresses

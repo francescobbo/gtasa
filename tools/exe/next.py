@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """./next: build our exe, run it in the game folder, report the first missing function.
 
-Usage: next.py [--no-build] [--timeout SEC]
 Copies build/exe/gta-sa-decomp.exe to ~/Projects/gta-sa/ (override: GTA_DIR), runs it under
-Wine with a timeout, then reads gta-sa-decomp.log there. See docs/exe-build.md.
+Wine, then reads gta-sa-decomp.log there. See docs/exe-build.md.
 """
-import bisect, os, re, shutil, subprocess, sys
+import argparse, bisect, os, re, shutil, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_path import executable_build_dir  # noqa: E402
@@ -32,9 +31,15 @@ def load_map():
 
 
 def main():
-    args = sys.argv[1:]
-    timeout = int(args[args.index("--timeout") + 1]) if "--timeout" in args else 60
-    if "--no-build" not in args:
+    parser = argparse.ArgumentParser(description="Build and run the reconstructed GTA SA executable.")
+    parser.add_argument("--no-build", action="store_true", help="reuse the last build")
+    parser.add_argument("--timeout", type=int, metavar="SEC", help="stop Wine after SEC seconds (default: 60 with watchdog enabled)")
+    parser.add_argument("--no-watchdog", action="store_true", help="disable the game watchdog and the default timeout")
+    args = parser.parse_args()
+    timeout = args.timeout
+    if timeout is None and not args.no_watchdog:
+        timeout = 60
+    if not args.no_build:
         r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "exe", "build.py")],
                            capture_output=True, text=True)
         sys.stdout.write(r.stdout)
@@ -45,20 +50,24 @@ def main():
     if os.path.exists(log):
         os.remove(log)
     env = dict(os.environ, WINEDLLOVERRIDES=os.environ.get("WINEDLLOVERRIDES", "d3d9=n"),
-               WINEPREFIX=os.path.join(GAME, "prefix"), WINEDEBUG="-all",
-               GTA_WATCHDOG=str(max(5, timeout - 10)))
+               WINEPREFIX=os.path.join(GAME, "prefix"), WINEDEBUG="-all")
+    if args.no_watchdog:
+        env.pop("GTA_WATCHDOG", None)
+    else:
+        env["GTA_WATCHDOG"] = str(max(5, timeout - 10))
     for l in open(os.path.join(B, NAME + ".map"), errors="replace"):  # player infos for the STATE log
         if "?gCurrentPlayer_c100bc@@3EA " in l:
             env["GTA_STATE"] = "%x" % (int(l.split()[2], 16) - 0xc100bc + 0xc100d0)
             break
-    print(f"run (timeout {timeout}s)", flush=True)
+    print(f"run (timeout {timeout}s)" if timeout is not None else "run (no timeout)", flush=True)
     try:
         r = subprocess.run(["wine", NAME + ".exe"], cwd=GAME, env=env, capture_output=True, text=True,
                            timeout=timeout)
         status = f"exit code {r.returncode:#x}"
     except subprocess.TimeoutExpired:
         status = f"TIMEOUT after {timeout}s (killed)"
-    subprocess.run(["wineserver", "-k"], env=env, capture_output=True)
+    finally:
+        subprocess.run(["wineserver", "-k"], env=env, capture_output=True)
 
     syms = load_map()
     addrs = [s[0] for s in syms]

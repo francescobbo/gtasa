@@ -346,6 +346,24 @@ CTask* CTaskComplexFacial::Clone() { return new CTaskComplexFacial(); }
 
 // 0x6c11d0 target: ??_GCTaskSimpleShakeFist@@UAEPAXI@Z
 
+// 0x6c12c0
+bool CTaskSimpleFacial::Vfunc6(void* p, int, void*) {
+    int anim;
+    switch (field_14) {
+    case 0: anim = 0x9a; break;
+    case 1: anim = 0x9b; break;
+    case 2: case 4: anim = 0x9c; break;
+    case 3: case 5: anim = 0x9d; break;
+    case 7: anim = 0xa0; break;
+    case 8: anim = 0xa1; break;
+    default: anim = -1; break;
+    }
+    CUnk_4d8050* a = Func_4e07c0(((CPed*)p)->m_rwObject, anim);
+    if (a)
+        a->field_1c = -4.0f;
+    return true;
+}
+
 // 0x6c1350
 bool CTaskSimpleFacial::Vfunc7(void* p) {
     CPed* ped = (CPed*)p;

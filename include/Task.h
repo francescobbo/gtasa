@@ -56,8 +56,6 @@ public:
     void Func_6a6fd0(CPed* ped); // 0x6a6fd0  (from Ped.cpp)
     void Func_6b7940(CPed* ped); // 0x6b7940  (from Ped.cpp)
     void Func_6ab620(CPed* ped); // 0x6ab620  (from Ped.cpp)
-    void* Ctor_6b0740(const char* name, void* target, unsigned char b, float f, CVector v); // 0x6b0740 (0x74)  (from unit_617381.cpp)
-    void Func_6b07f0();                                                                      // 0x6b07f0 dtor  (from unit_617381.cpp)
     void* Ctor_6b0800(const char* name, void* target, unsigned char b, float f, int n, CVector v); // 0x6b0800 (0x78)  (from unit_617381.cpp)
     void Func_6b08b0();                                                                             // 0x6b08b0 dtor  (from unit_617381.cpp)
     void Ctor_654510(void* fx, void* entity);                                // 0x654510 CTaskComplexUseEffect  (from unit_4c12b0.cpp)

@@ -109,7 +109,7 @@ struct CTaskMgrF_4c6 {
 };
 float RandomFloat(float lo, float hi);      // 0x41cc40
 bool Func_6399d0_4c6(CTask* t);                 // 0x6399d0
-void BuildObjectDetour(void* a, void* b, void* c, void* pts, int d); // 0x611710
+unsigned char BuildObjectDetour(void* a, void* b, void* c, void* pts, int d); // 0x611710
 void* Func_60fa40(void* a, void* b);            // 0x60fa40
 extern float g_8bae10, g_8bae14;        // 0x8bae10 0x8bae14
 extern void* gSayTaskVtbl[];        // 0x8a3a8c

@@ -700,11 +700,9 @@ public:
 
 class CTaskSimpleEvasiveStep : public CTaskSimple { // vtable 0x8ba2e4
 public:
-    CTaskSimpleEvasiveStep(CReferenced* e) : field_8(e), field_c(0), field_10(0) {
-        if (field_8)
-            field_8->AddReference(&field_8);
-    } // inline (0x6798c0)
+    CTaskSimpleEvasiveStep(CReferenced* e); // 0x679640
     ~CTaskSimpleEvasiveStep();
+    void Func_67c860(CPed* ped); // 0x67c860
     CTask* Clone();                       // 0x67bf90
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c); // 0x679720
@@ -922,11 +920,12 @@ class CTaskSimpleHitHead : public CTaskSimple { // vtable 0x8ba2bc
 public:
     ~CTaskSimpleHitHead();
     CTaskSimpleHitHead();
+    void Func_67c7a0(CPed* ped); // 0x67c7a0
     int GetTaskType();
     CTask* Clone();
     bool Vfunc6(void*, int, void*);
     bool Vfunc7(void*);
-    char field_8; // +0x8
+    bool field_8; // +0x8
     char pad_9[0x3];
     int field_c; // +0xc
 };
@@ -935,6 +934,7 @@ class CTaskSimpleHitWall : public CTaskSimpleRunAnim { // vtable 0x8ba288
 public:
     CTaskSimpleHitWall() : CTaskSimpleRunAnim(0, 38, 4.0f, 411, "HitWall", 0) {} // inline: rebuilt from the copy in Vfunc1
     CTask* Clone();
+    virtual bool Vfunc9(void* p); // 0x6794f0
 };
 
 class CTaskSimpleHoldEntity : public CTaskSimple { // vtable 0x8bbe40
@@ -968,12 +968,15 @@ public:
 
 class CTaskSimpleHurtPedWithCar : public CTaskSimple { // vtable 0x8ba3ec
 public:
+    CTaskSimpleHurtPedWithCar(CReferenced* vehicle, float speed); // 0x67a510
     bool Vfunc7(void* p); // 0x67a5f0
     CTask* Clone(); // 0x67c300
     ~CTaskSimpleHurtPedWithCar();
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
     CReferenced* field_8; // +0x8
+    float field_c; // +0xc
+    char field_10; // +0x10
 };
 
 class CTaskSimpleIKChain : public CTaskSimple { // vtable 0x8b89ec
@@ -1085,12 +1088,16 @@ public:
 
 class CTaskSimpleKillPedWithCar : public CTaskSimple { // vtable 0x8ba3c4
 public:
+    void RumblePlayerPad(); // 0x67d190
+    CTaskSimpleKillPedWithCar(CReferenced* vehicle, float speed); // 0x67a250
+    void ApplyWheelDetachImpulse(CPed* ped); // 0x67a330
     bool Vfunc7(void* p); // 0x67d290
     CTask* Clone(); // 0x67c270
     ~CTaskSimpleKillPedWithCar();
     int GetTaskType();
     bool Vfunc6(void* a, int b, void* c);
     CReferenced* field_8; // +0x8
+    float field_c; // +0xc
 };
 
 class CTaskSimpleLand : public CTaskSimple { // vtable 0x8bb72c

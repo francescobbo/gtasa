@@ -1025,6 +1025,32 @@ float SweepEdgeDistanceSq_4140e0(const CVector& start, const CVector& a, const C
     return separation.MagnitudeSqrInline();
 }
 
+// 0x413fc0
+void SelectClosestOfThree(const CVector* candidates, CVector* point) {
+    const CVector first = {
+        point->x - candidates[0].x, point->y - candidates[0].y, point->z - candidates[0].z
+    };
+    float firstDistance = first.MagnitudeSqrInline();
+    const CVector second = {
+        point->x - candidates[1].x, point->y - candidates[1].y, point->z - candidates[1].z
+    };
+    float secondDistance = second.MagnitudeSqrInline();
+    const CVector third = {
+        point->x - candidates[2].x, point->y - candidates[2].y, point->z - candidates[2].z
+    };
+    float thirdDistance = third.MagnitudeSqrInline();
+    if (firstDistance < secondDistance) {
+        if (thirdDistance > firstDistance) {
+            *point = candidates[0];
+            return;
+        }
+    } else if (thirdDistance > secondDistance) {
+        *point = candidates[1];
+        return;
+    }
+    *point = candidates[2];
+}
+
 // Face intersection first, then the distances to the three edges.
 // 0x4143c0
 bool TestSphereSweepTriangle_4143c0(const float* a, const float* b, const char* tri,
@@ -1651,7 +1677,147 @@ bool TestSphereSweepSphere_416ad0(const float* a, const float* b, const char* sp
     CColLineAlias_413 line(*(const CVector*)a, *(const CVector*)b);
     CColSphere_4192 expanded = target;
     expanded.radius += a[3];
-    return TestLineSphere(&line.a.x, (const char*)&expanded) != 0;
+    if (TestLineSphere(&line.a.x, (const char*)&expanded))
+        return true;
+    return false;
+}
+
+// 0x416b50
+void ClosestPointOnSegment_416b50(const CVector* point, const CVector* start, const CVector* end, CVector* out) {
+    CVector offset = {point->x - start->x, point->y - start->y, point->z - start->z};
+    CVector direction = {end->x - start->x, end->y - start->y, end->z - start->z};
+    float length = (float)sqrt(direction.MagnitudeSqrInline());
+    float reciprocalLength = 1.0f / length;
+    // The original normalises even a zero-length segment.
+    direction.x *= reciprocalLength;
+    direction.y *= reciprocalLength;
+    direction.z *= reciprocalLength;
+    float projection = direction.x * offset.x + direction.y * offset.y + direction.z * offset.z;
+    if (projection < 0.0f) {
+        *out = *start;
+        return;
+    }
+    if (projection > length) {
+        *out = *end;
+        return;
+    }
+    CVector projected = {
+        direction.x * projection, direction.y * projection, direction.z * projection
+    };
+    CVector result = {start->x + projected.x, projected.y + start->y, start->z + projected.z};
+    *out = result;
+}
+
+// 0x416cc0
+void ClosestPointsOnTriangleEdges_416cc0(const void*, const CVector* corners,
+                                       const CVector* point, CVector* closest) {
+    ClosestPointOnSegment_416b50(point, &corners[1], &corners[0], &closest[0]);
+    ClosestPointOnSegment_416b50(point, &corners[2], &corners[1], &closest[1]);
+    ClosestPointOnSegment_416b50(point, &corners[0], &corners[2], &closest[2]);
+}
+
+// 0x416d10
+void ProjectPointOntoTriangleEdges_416d10(const void*, const CVector* corners, CVector* point) {
+    CVector closest[3];
+    ClosestPointOnSegment_416b50(point, &corners[1], &corners[0], &closest[0]);
+    ClosestPointOnSegment_416b50(point, &corners[2], &corners[1], &closest[1]);
+    ClosestPointOnSegment_416b50(point, &corners[0], &corners[2], &closest[2]);
+    SelectClosestOfThree(closest, point);
+}
+
+// The candidate list is grouped by entity. Continuation records carry a null entity;
+// the triangle index is complemented for a test in the reverse direction.
+struct CSphereSweepCandidate {
+    enum Type { End = 0, Triangle = 1, Sphere = 2, Box = 3 };
+    unsigned char type; // +0
+    CEntity* entity; // +4
+    unsigned short triangle; // +8
+    unsigned short sphere; // +0xa
+    unsigned short box; // +0xc
+};
+typedef char CSphereSweepCandidate_size_check[sizeof(CSphereSweepCandidate) == 0x10 ? 1 : -1];
+
+// 0x416d60
+bool TestSphereSweepList_416d60(const CColSphere_4192* sphere, const CVector* move,
+                              int count, const CSphereSweepCandidate* in, int* countOut,
+                              CSphereSweepCandidate* out) {
+    const CVector end = {sphere->center.x + move->x, sphere->center.y + move->y, sphere->center.z + move->z};
+    CColSphere_4192 startSphere = *sphere;
+    CColSphere_4192 endSphere = *sphere;
+    endSphere.center = end;
+    const CColData_414* data = 0;
+
+    for (int i = 0; i < count; ++i) {
+        const CSphereSweepCandidate& candidate = in[i];
+        if (candidate.entity) {
+            CEntity* entity = candidate.entity;
+            if (!entity->m_matrix) {
+                entity->CPlaceable::AllocateMatrix();
+                entity->m_placement.UpdateMatrix(entity->m_matrix);
+            }
+            CMatrix* transform = entity->m_matrix;
+            data = (const CColData_414*)((const CColModel_41a*)entity->GetColModel())->data;
+            if (!data)
+                continue;
+            CMatrix inverse;
+            inverse.m_attached = 0;
+            inverse.m_ownsAttached = 0;
+            Invert(*transform, inverse);
+            CColLineAlias_413 world(sphere->center, end);
+            CColLineAlias_413 local(inverse * world.a, inverse * world.b);
+            startSphere.center = local.a;
+            endSphere.center = local.b;
+            out[*countOut].entity = entity;
+            out[*countOut].type = CSphereSweepCandidate::End;
+        }
+        if (!data)
+            continue;
+
+        const float* start = &startSphere.center.x;
+        const float* finish = &endSphere.center.x;
+        CSphereSweepCandidate& hit = out[*countOut];
+        switch (candidate.type) {
+        case CSphereSweepCandidate::Triangle: {
+            unsigned short index = candidate.triangle;
+            if (index >= 0x7fff) {
+                index = 0xffff - index;
+                const float* swap = start;
+                start = finish;
+                finish = swap;
+            }
+            const char* vertices = *(const char* const*)(data->b + 0x14);
+            const char* triangles = *(const char* const*)(data->b + 0x18);
+            const char* planes = *(const char* const*)(data->b + 0x1c);
+            if (!TestSphereSweepTriangle_4143c0(start, finish, triangles + index * 8,
+                                                planes + index * 10, vertices))
+                continue;
+            hit.triangle = candidate.triangle;
+            break;
+        }
+        case CSphereSweepCandidate::Sphere: {
+            const char* spheres = *(const char* const*)(data->b + 8);
+            if (!TestSphereSweepSphere_416ad0(start, finish, spheres + candidate.sphere * 0x14))
+                continue;
+            hit.sphere = candidate.sphere;
+            break;
+        }
+        case CSphereSweepCandidate::Box: {
+            const char* boxes = *(const char* const*)(data->b + 0xc);
+            if (!TestSphereSweepBox_413bf0(start, endSphere.center,
+                                          (const float*)(boxes + candidate.box * 0x1c)))
+                continue;
+            hit.box = candidate.box;
+            break;
+        }
+        default:
+            continue;
+        }
+        hit.type = candidate.type;
+        ++*countOut;
+        out[*countOut].type = CSphereSweepCandidate::End;
+        out[*countOut].entity = 0;
+    }
+    return *countOut > 0;
 }
 
 // 0x417100
@@ -2210,7 +2376,7 @@ bool TestSphereSectorBuildings_419230(int x, int y, int unused, const float* sph
         CVector c;
         CColSphere_4192 s;
         s.Set(r, *((CEntity*)e)->GetBoundCentre(&c), 0, 0, 0xff);
-        if (TestSphereSphere_4107d0(sphere, &s.center.x) && TestSphereEntity_418950(a, b, e))
+        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.center.x) && TestSphereEntity_418950(a, b, e))
             hit = true;
     }
     return hit;
@@ -2290,7 +2456,7 @@ bool TestSphereSectorObjects_419550(int x, int y, int unused, const float* spher
         CVector c;
         CColSphere_4192 s;
         s.Set(r, *((CEntity*)e)->GetBoundCentre(&c), 0, 0, 0xff);
-        if (TestSphereSphere_4107d0(sphere, &s.center.x) && TestSphereEntity_418950(a, b, e))
+        if ((unsigned char)TestSphereSphere_4107d0(sphere, &s.center.x) && TestSphereEntity_418950(a, b, e))
             hit = true;
     }
     return hit;
@@ -2322,7 +2488,7 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
     c.y = half.y + box[1];
     c.z = half.z + box[2];
     CColSphere_4192 s;
-    s.Set(sqrt(d.z * d.z + d.x * d.x + d.y * d.y) * 0.5, c, 0, 0, 0xff);
+    s.Set(sqrt(d.x * d.x + d.y * d.y + d.z * d.z) * 0.5, c, 0, 0, 0xff);
     float t = box[0] / 50.0 + 60.0;
     int x0 = (int)(float)floor(t);
     x0 = x0 > 0 ? x0 : 0;
@@ -2373,7 +2539,7 @@ bool TestSphereSweepWorld_419630(const float* sphere, const float* p) {
                     hit = true;
                 g_9dd15c_4196 = 0;
             }
-            if (testVehicles && TestSphereSectorVehicles_419350(x, y, (int)box, &s.center.x, (void*)sphere, (void*)p, &pv->x))
+            if (testVehicles && TestSphereSectorVehicles_419350(x, y, (int)box, &s.center.x, (void*)sphere, (void*)p, (const float*)pv))
                 hit = true;
             if (testObjects && TestSphereSectorObjects_419550(x, y, (int)box, &s.center.x, (void*)sphere, (void*)p))
                 hit = true;
@@ -2386,42 +2552,41 @@ extern char* gColBufA_9dd140;   // 0x9dd140
 extern char* gColBufB_9dd144;   // 0x9dd144
 extern float gSweepEpsilon_914118; // 0x914118
 extern float g_bfc0a0;  // 0xbfc0a0
-bool TestSphereSweepList_416d60(const float* sphere, const CVector* move, int n, char* in, int* nOut, char* out); // 0x416d60
 // the sphere moving from its centre to p: on a hit, the first fraction (from t0) where it collides is found
 // by bisection over the entities collected by 0x419630 (two 1600-byte buffers on the stack)
 // 0x4199c0
 bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t0) {
-    char bufA[1600], bufB[1600];
-    gColBufB_9dd144 = bufB;
-    gColBufA_9dd140 = bufA;
+    CSphereSweepCandidate bufA[100], bufB[100];
+    gColBufB_9dd144 = (char*)bufB;
+    gColBufA_9dd140 = (char*)bufA;
     bool hit = TestSphereSweepWorld_419630(sphere, p);
     if (hit) {
         CVector dir;
         dir.x = p[0] - sphere[0];
-        float s[4];
-        s[0] = sphere[0];
-        s[1] = sphere[1];
+        CColSphere_4192 s = {};
+        s.center.x = sphere[0];
+        s.center.y = sphere[1];
         int n = g_9dd150_4196;
-        s[2] = sphere[2];
+        s.center.z = sphere[2];
         dir.y = p[1] - sphere[1];
         dir.z = p[2] - sphere[2];
         float lo = t0, hi = 1.0f, range = 1.0f - t0, mid;
         float eps = gSweepEpsilon_914118;
         float r = sphere[3];
-        char* cur = gColBufB_9dd144;
-        char* other = gColBufA_9dd140;
+        CSphereSweepCandidate* cur = (CSphereSweepCandidate*)gColBufB_9dd144;
+        CSphereSweepCandidate* other = (CSphereSweepCandidate*)gColBufA_9dd140;
         do {
             mid = range * 0.5 + lo;
-            s[3] = mid * r;
+            s.radius = mid * r;
             int nOut = 0;
             CVector move;
             move.x = dir.x * mid;
             move.y = dir.y * mid;
             move.z = mid * dir.z;
-            if (TestSphereSweepList_416d60(s, &move, n, cur, &nOut, other)) {
+            if (TestSphereSweepList_416d60(&s, &move, n, cur, &nOut, other)) {
                 hi = mid;
                 n = nOut;
-                char* t = cur;
+                CSphereSweepCandidate* t = cur;
                 cur = other;
                 other = t;
             } else
@@ -2429,7 +2594,7 @@ bool SphereCastVsWorld(const float* sphere, const float* p, float* outT, float t
             range = hi - lo;
         } while (eps < range);
         *outT = mid;
-        g_bfc0a0 = s[3];
+        g_bfc0a0 = s.radius;
     }
     return hit;
 }

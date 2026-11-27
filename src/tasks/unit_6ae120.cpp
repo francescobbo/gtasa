@@ -187,10 +187,37 @@ void CTaskComplexPartner::Vfunc12() {
 // 0x6ae760
 void* CTaskComplexPartnerDeal::Vfunc9(void* p0) { return Func_6ae250(p0); }
 
+bool Func_686ed0(); // 0x686ed0 the gangs anim block is wanted
+
+// 0x6ae770
+void CTaskComplexPartnerDeal::Vfunc11() {
+    if (!field_6e) {
+        if (Func_686ed0()) {
+            int i = GetAnimBlockIndex(field_5e);
+            if (gAnimBlocks[i][0x10] != 1) {
+                RequestModel(i + 0x63e7, 8);
+                return;
+            }
+            AddAnimBlockRef(i);
+            field_6e = 1;
+        }
+    } else if (!Func_686ed0()) {
+        RemoveAnimBlockRef(GetAnimBlockIndex(field_5e));
+        field_6e = 0;
+    }
+}
+
+// 0x6ae7e0
+void* CTaskComplexPartnerDeal::Vfunc13() {
+    CTaskComplexSequence* seq = new CTaskComplexSequence();
+    seq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(field_38, 0.5f, 0.02f));
+    seq->AddTask(new CTaskSimpleRunAnim(0x34, field_58 ? 0x11f : 0x120, 4.0f, 0));
+    return seq;
+}
+
 // 0x6ae950
 void* CTaskComplexPartnerGreet::Vfunc9(void* p0) { return Func_6ae250(p0); }
 
-bool Func_686ed0(); // 0x686ed0 the gangs anim block is wanted
 // 0x6ae960
 void CTaskComplexPartnerGreet::Vfunc11() {
     if (!field_6e) {
@@ -758,6 +785,19 @@ void* CTaskComplexPartner::Vfunc10(void* p) {
     return field_8;
 }
 
+extern const char g_partnerDealAnimBlock[]; // 0x8baa88 "gangs"
+
+// 0x6b0740
+CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(const char* name, CReferenced* partner,
+                                               bool lead, float distance, CVector point)
+    : CTaskComplexPartner(name, partner, lead, distance, 1, true, point) {
+    field_34 = 1202;
+    memcpy(field_5e, g_partnerDealAnimBlock, 6);
+}
+
+// 0x6b07f0
+CTaskComplexPartnerDeal::~CTaskComplexPartnerDeal() {}
+
 // 0x6b0800
 CTaskComplexPartnerGreet::CTaskComplexPartnerGreet(const char* name, CReferenced* partner, bool b58, float f3c, int a74, CVector pt)
     : CTaskComplexPartner(name, partner, b58, f3c, 1, 1, pt) {
@@ -955,6 +995,11 @@ stop:
     return 0;
 }
 
+// 0x6b16e0
+CTask* CTaskComplexPartnerDeal::Clone() {
+    return new CTaskComplexPartnerDeal(field_14, field_38, field_58, field_3c, field_40);
+}
+
 // 0x6b1770
 CTask* CTaskComplexPartnerGreet::Clone() {
     return new CTaskComplexPartnerGreet(field_14, field_38, field_58, field_3c, field_74, field_40);
@@ -966,6 +1011,8 @@ CTask* CTaskComplexPartnerChat::Clone() {
 }
 
 // 0x6b1930 target: ??_GCTaskComplexPartner@@UAEPAXI@Z
+
+// 0x6b1960 target: ??_GCTaskComplexPartnerDeal@@UAEPAXI@Z
 
 // 0x6b1990 target: ??_GCTaskComplexPartnerGreet@@UAEPAXI@Z
 

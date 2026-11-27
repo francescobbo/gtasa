@@ -5,3 +5,5 @@
 
 // 0x6793c0
 CTask* CTaskSimpleHitFromBehind::Clone() { return new CTaskSimpleHitFromBehind(); }
+
+// 0x67c680 target: ??_GCTaskSimpleHitFromBehind@@UAEPAXI@Z

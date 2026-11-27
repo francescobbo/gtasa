@@ -12,6 +12,10 @@
 #include "Camera.h"
 #include "Pad.h"
 #include "Door.h"
+#include "Object.h"
+#include "Pool.h"
+#include "ObjectPoolSlot.h"
+#include "World.h"
 class CUnk_4b155f;
 extern int g_ca8080; // 0xca8080
 void RpMaterialSetTexture_7823b0(int, int); // 0x7823b0
@@ -1811,6 +1815,166 @@ void CAutomobile::Vfunc68() {
     Func_712740(3, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
 }
 
+void* FindRenderableComponentAtomic(void* atomic, void* out); // 0x6ce120
+void* RwFrameForAllObjects(void* frame, void* (*callback)(void*, void*), void* data); // 0x825a10
+void* RwFrameCreate_824c20(); // 0x824c20
+void* RpAtomicClone(void* atomic); // 0x77e650
+void RpAtomicSetFrame_780710(void* atomic, void* frame); // 0x780710
+void SetAtomicRenderCB(char* atomic, void (*callback)()); // 0x766fb0
+extern ObjectPool<CObjectPoolSlot>* gObjectPool_5b6; // 0xc018b4
+extern unsigned short g_c41b10; // 0xc41b10
+
+// 0x6d6670
+CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
+    if (g_c41b10 >= 150)
+        return 0;
+    void** frames = (void**)((char*)this + 0x648);
+    if (!frames[node])
+        return 0;
+    void* atomic = 0;
+    RwFrameForAllObjects(frames[node], FindRenderableComponentAtomic, &atomic);
+    if (!atomic)
+        return 0;
+
+    gObjectPool_5b6->creating = true;
+    CObject* component = new CObject;
+    gObjectPool_5b6->creating = false;
+    if (!component)
+        return 0;
+
+    CMatrix* frameMatrix = RwFrameGetLTM(frames[node]);
+    if (node == 0x12) {
+        component->SetModelIndexNoCreate(0x179);
+    } else {
+        switch (type) {
+        case 0: {
+            component->SetModelIndexNoCreate(0x177);
+            CMatrix transform((float*)frameMatrix, false);
+            const CVector& pos = *GetPosition();
+            CVector offset = {transform.pos.x - pos.x, transform.pos.y - pos.y, transform.pos.z - pos.z};
+            component->m_centreOfMass = -DotProduct(offset, m_matrix->right);
+            component->field_a8 = 0.0f;
+            component->field_ac = 0.0f;
+            break;
+        }
+        case 1:
+            component->SetModelIndexNoCreate(0x17b);
+            break;
+        case 2:
+            component->SetModelIndexNoCreate(0x176);
+            component->m_centreOfMass = 0.0f;
+            component->field_a8 = -0.5f;
+            component->field_ac = 0.0f;
+            component->m_flags |= 0x4000;
+            break;
+        case 3:
+            component->SetModelIndexNoCreate(0x179);
+            component->m_centreOfMass = 0.0f;
+            component->field_a8 = 0.4f;
+            component->field_ac = 0.0f;
+            break;
+        case 4:
+            component->SetModelIndexNoCreate(0x17a);
+            component->m_centreOfMass = 0.0f;
+            component->field_a8 = -0.3f;
+            component->field_ac = 0.0f;
+            break;
+        default:
+            component->SetModelIndexNoCreate(0x178);
+            break;
+        }
+    }
+    component->Func_5b6210(m_modelIndex);
+
+    void* frame = RwFrameCreate_824c20();
+    void* copy = RpAtomicClone(atomic);
+    memcpy((char*)frame + 0x10, frameMatrix, 0x40);
+    RpAtomicSetFrame_780710(copy, frame);
+    SetAtomicRenderCB((char*)copy, 0);
+    component->AttachToRwObject(copy, true);
+
+    component->m_mass = 10.0f;
+    component->m_turnMass = 25.0f;
+    component->m_flags |= 0x80000;
+    component->m_airResistance = 0.97f;
+    component->m_objectType = 3;
+    component->m_elasticity = 0.1f;
+    const float buoyancy = 0.1066666767001152f;
+    memcpy(&component->m_buoyancyConstant, &buoyancy, sizeof(buoyancy));
+    component->SetIsStatic(0);
+    component->m_objectFlags = (component->m_objectFlags & ~1u) | 0x80;
+    component->field_14c[0] = AF(unsigned char, 0x434);
+    component->field_14c[1] = AF(unsigned char, 0x435);
+    component->Func_5b6230(AF(int, 0x59c), AF(short, 0x598));
+
+    ++g_c41b10;
+    unsigned lifetime = g_c41b10 > 20 ? 4000 : g_c41b10 > 10 ? 10000 : 20000;
+    component->m_removalTime = gTimeInMs_6df + lifetime;
+
+    bool liftComponent = type == 3 || type == 4 || node == 0x12;
+    component->m_moveSpeed[0] = m_moveSpeed[0];
+    component->m_moveSpeed[1] = m_moveSpeed[1];
+    component->m_moveSpeed[2] = m_moveSpeed[2];
+    if (component->m_moveSpeed[2] > 0.0f) {
+        component->m_moveSpeed[2] *= 1.5;
+    } else if (m_matrix->at.z > 0.0f && liftComponent) {
+        float scaled = (float)(component->m_moveSpeed[2] * 1.5);
+        component->m_moveSpeed[2] = (float)(0.03999999910593033 - scaled);
+    } else {
+        component->m_moveSpeed[2] *= 0.25;
+    }
+    component->m_moveSpeed[0] *= 0.75;
+    component->m_moveSpeed[1] *= 0.75;
+    component->m_turnSpeed[0] = m_turnSpeed[0] * 2.0f;
+    component->m_turnSpeed[1] = m_turnSpeed[1] * 2.0f;
+    component->m_turnSpeed[2] = m_turnSpeed[2] * 2.0f;
+
+    const CVector& pos = *GetPosition();
+    const CVector& partPos = *component->GetPosition();
+    CVector direction = {partPos.x - pos.x, partPos.y - pos.y, partPos.z - pos.z};
+    direction.Normalise();
+    if (liftComponent) {
+        const CVector& up = m_matrix->at;
+        direction.x += up.x;
+        direction.y += up.y;
+        direction.z += up.z;
+        if (up.z > 0.0f) {
+            float speed = sqrtf(m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[1] * m_moveSpeed[1]);
+            component->m_matrix->pos.x += up.x * speed;
+            component->m_matrix->pos.y += up.y * speed;
+            component->m_matrix->pos.z += up.z * speed;
+        }
+    }
+    component->ApplyMoveForce(direction);
+
+    if (type == 1) {
+        component->m_turnMass = 5.0f;
+        component->m_turnSpeed[0] = 0.5f;
+        component->m_airResistance = 0.99f;
+    }
+    if ((m_typeStatus & 0xf8) == 0x28 && IsVisibleOnScreen()) {
+        const CVector& camera = *gCamera.GetPosition();
+        const CVector& vehicle = *GetPosition();
+        CVector towardCamera = {camera.x - vehicle.x, camera.y - vehicle.y, camera.z - vehicle.z};
+        if (DotProductInline(towardCamera, direction) > -0.5f) {
+            towardCamera.Normalise();
+            towardCamera.z += 0.30000001192092896;
+            CVector impulse = {towardCamera.x * 5.0f, towardCamera.y * 5.0f, towardCamera.z * 5.0f};
+            component->ApplyMoveForce(impulse);
+        }
+    }
+    char* partCollision = *(char**)(gModelInfos[component->m_modelIndex] + 0x14);
+    CMatrix* partMatrix = component->m_matrix;
+    CMatrix* vehicleMatrix = m_matrix;
+    if (ProcessColModels_417140(partMatrix, partCollision, vehicleMatrix, GetColModel(),
+                                g_c2e008, 0, 0, false) > 0)
+        component->m_ignoredCollisionEntity = (int)this;
+    if (m_physicalFlags & 0x20000000)
+        component->m_physicalFlags |= 0x20000000;
+    WorldAdd(component);
+    return component;
+}
+
 // the in-water part of 0x6d6d70 (one function in the original; split here for readability)
 void CAutomobile::Func_6d6d70_water(CVector* point, CVector* force) {
     if (AF(int, 0x594) == 4 && m_moveSpeed[2] < -1.0f)
@@ -1977,7 +2141,6 @@ struct CDoorPhys_6d7 {                // a door (vehicle +0x5b8 + 0x18 * door)
     bool Func_6f5ff0(CAutomobile* v, CVector* a, CVector* b, CVector* pos); // 0x6f5ff0 knocked open
     bool Func_6f5ab0(CAutomobile* v, CVector* a, CVector* b, CVector* pos); // 0x6f5ab0 swung shut
 };
-struct CAutoFly_6d7 { CPhysical* Func_6d6670(int node, int type); }; // 0x6d6670 a flying component (unit 0x6cfae0)
 struct CVehAudio2_6d7 { void Func_503100(int ev, CPhysical* obj); }; // 0x503100
 struct CVehOther_6d7 {
     bool Func_70bf10();               // 0x70bf10
@@ -2051,7 +2214,7 @@ void CAutomobile::Func_6d7f30(int node, int door) {
             CMatrixLink* m = m_matrix;
             float fwd = m->up.x * m_moveSpeed[0] + m->up.y * m_moveSpeed[1] + m->up.z * m_moveSpeed[2];
             if (fwd > 0.4000000059604645) {
-                CPhysical* obj = ((CAutoFly_6d7*)this)->Func_6d6670(0x10, 2);
+                CPhysical* obj = SpawnFlyingComponent(0x10, 2);
                 ((CVehAudio2_6d7*)((char*)this + 0x138))->Func_503100(0x5d, obj);
                 ((CVehOther_6d7*)this)->Func_70c870(AF(int, 0x688), 0);
                 ((CDamageMgr_6df*)dm)->Func_6f54c0(0, 4);
@@ -2083,6 +2246,20 @@ void CAutomobile::Func_6d7f30(int node, int door) {
         m2.Func_5b1130();
     }
     m1.Func_5b1130();
+}
+
+// 0x6d8450
+CPhysical* CAutomobile::DetachBonnet() {
+    CDamageMgr2_6cf* damage = (CDamageMgr2_6cf*)((char*)this + 0x5a0);
+    if (AF(void*, 0x688) && (damage->Func_6f5530(0) == 1 || damage->Func_6f5530(0) == 3)
+        && AF(float, 0x5c4) > AF(float, 0x5b8) * 0.4000000059604645) {
+        CPhysical* bonnet = SpawnFlyingComponent(0x10, 2);
+        ((CVehAudio2_6d7*)((char*)this + 0x138))->Func_503100(0x5d, bonnet);
+        Func_70c870(AF(void*, 0x688), 0);
+        ((CDamageMgr_6df*)damage)->Func_6f54c0(0, 4);
+        return bonnet;
+    }
+    return 0;
 }
 
 extern CFxSystem_6d4* gFx_b12618; // 0xb12618 (a particle system)
@@ -2995,15 +3172,15 @@ void CAutomobile::Func_6dc560(int node, int door, bool detach) {
         if (detach) {
             switch (node) {
             case 0: {
-                CPhysical* flying = ((CAutoFly_6d7*)this)->Func_6d6670(0, 3);
+                CPhysical* flying = SpawnFlyingComponent(0, 3);
                 ((CVehAudio2_6d7*)((char*)this + 0x138))->Func_503100(0x5d, flying);
                 break;
             }
             case 1:
-                ((CAutoFly_6d7*)this)->Func_6d6670(1, 4);
+                SpawnFlyingComponent(1, 4);
                 break;
             default:
-                ((CAutoFly_6d7*)this)->Func_6d6670(node, 2);
+                SpawnFlyingComponent(node, 2);
                 break;
             }
         }

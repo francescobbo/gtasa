@@ -332,9 +332,8 @@ void CEventHandler_4cd::Response_4c42b0(CEvent* ev, CTask* active, CTask* simple
     CVector z = { 0.0f, 0.0f, 0.0f };
     CTask* t;
     if (n == 0) {
-        t = (CTask*)CTask::operator new(0x74);
-        if (t)
-            t->Ctor_6b0740("CompPartnerTaskResp", target, *(unsigned char*)(e + 0x14), *(float*)(e + 0x18), z);
+        t = new CTaskComplexPartnerDeal("CompPartnerTaskResp", (CReferenced*)target,
+                                      *(bool*)(e + 0x14), *(float*)(e + 0x18), z);
     } else if (n >= 1 && n <= 6) {
         t = (CTask*)CTask::operator new(0x78);
         if (t)

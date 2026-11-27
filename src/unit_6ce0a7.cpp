@@ -34,6 +34,13 @@ public:
 // 0x6ce0f0
 char CUnk_6ce0a7::Func_6ce0f0(int a0) { return (field_5c->field_310 & 1 << a0) != 0; }
 
+// 0x6ce120
+void* FindRenderableComponentAtomic(void* atomic, void* out) {
+    if (((unsigned char*)atomic)[2] & 4)
+        *(void**)out = atomic;
+    return atomic;
+}
+
 // 0x6ce140
 void CVehView_6ce140::Func_6ce140() {
     int* p = field_648;

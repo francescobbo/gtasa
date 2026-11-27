@@ -8,8 +8,11 @@ prints the first function the run needs that we haven't written. Implement it in
 $ ./next                    # build (incremental) + run + report
 $ ./next --no-build         # rerun the last build
 $ ./next --timeout 120      # default 60 s; wineserver -k runs afterwards either way
+$ ./next --no-watchdog      # run until the game exits
 $ python3 -I tools/exe/build.py [-v]   # build only; -v lists every unresolved name
 ```
+
+With `--no-watchdog`, only an explicit `--timeout SEC` sets a time limit.
 
 If a worktree symlinks its build directory to another checkout, its executable,
 map, and object cache use a worktree-specific subdirectory under

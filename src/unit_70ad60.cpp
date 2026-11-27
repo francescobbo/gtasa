@@ -1216,6 +1216,20 @@ void CVehicle_70b3::Func_70dcb0() {
         ((short*)(v + 0x43a))[i] = -1;
 }
 
+// 0x70dd10
+int CVehicle::FindFreeSeat_70dd10() {
+    int type = *(int*)((char*)this + 0x594);
+    int seats = 0;
+    if (type == 0)
+        seats = 6;
+    else if (type == 9 || type == 10 || type == 2)
+        seats = 2;
+    for (int i = 0; i < seats; ++i)
+        if (!(((unsigned char*)this)[0x51b] & (unsigned char)(1 << i)))
+            return i;
+    return -1;
+}
+
 // 0x70dd60
 void CVehicle::Func_70dd60(int index, bool enable) {
     unsigned char& flags = ((unsigned char*)this)[0x51b];

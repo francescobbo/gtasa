@@ -10,6 +10,7 @@ public:
     bool Func_70bf10(); // 0x70bf10
     bool Func_70c730(); // 0x70c730
     void RemoveUpgradesAtSlot_70d7d0(int slot); // 0x70d7d0
+    int FindFreeSeat_70dd10(); // 0x70dd10
     void Func_70dd60(int index, bool enable); // 0x70dd60
     int Func_70e170(); // 0x70e170
     void Func_70c870(void* frame, int variant); // 0x70c870

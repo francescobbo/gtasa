@@ -806,6 +806,31 @@ int Func_60d200(const CVector* p, const CVector* normals, const float* offsets) 
     return 0;
 }
 
+// 0x60d2d0
+void GetAttachedEntitySideDirections_67e(CPhysical* entity, CVector* directions) {
+    CVector forward, right;
+    if (entity->m_matrix) {
+        forward = entity->m_matrix->up;
+        right = entity->m_matrix->right;
+    } else {
+        float heading = entity->m_placement.heading;
+        forward.x = -(float)sin(heading);
+        forward.y = (float)cos(heading);
+        forward.z = 0.0f;
+        right.x = forward.y;
+        right.y = -forward.x;
+        right.z = 0.0f;
+    }
+    directions[0] = forward;
+    directions[1].x = -right.x;
+    directions[1].y = -right.y;
+    directions[1].z = -right.z;
+    directions[2].x = -forward.x;
+    directions[2].y = -forward.y;
+    directions[2].z = -forward.z;
+    directions[3] = right;
+}
+
 // 0x60e980
 int Func_60e980(float z, int entity, int normals, int offsets) {
     CVector corners[4];
@@ -884,6 +909,15 @@ bool NearestObjectOutlinePointToPed(CEntity* subject, CEntity* entity, CVector* 
     CVector corners[4];
     Func_60ddc0(point->z, entity, corners);
     return Func_60ea20(point, corners, closest);
+}
+
+// 0x60fa40
+int FindAttachedEntitySide_67e(CPed* ped, CPhysical* entity) {
+    const CVector* point = ped->m_matrix ? &ped->m_matrix->pos : (CVector*)&ped->m_placement;
+    CVector normals[4];
+    float offsets[4];
+    Func_60e980(point->z, (int)entity, (int)normals, (int)offsets);
+    return Func_60d200(point, normals, offsets);
 }
 
 static CEntity* CheckDetour_60fd(CEntity* ped, CEntity* obstacle, CVector* path, int count,
@@ -1057,10 +1091,10 @@ unsigned char Func_60fd00(CEntity* ped, const CVector* from, CEntity* obstacle, 
 }
 
 // 0x611710
-void BuildObjectDetour(void* ped, void* obstacle, void* to, void* route, int direction) {
+unsigned char BuildObjectDetour(void* ped, void* obstacle, void* to, void* route, int direction) {
     CEntity* entity = static_cast<CEntity*>(ped);
     CVector* from = entity->m_matrix ? &entity->m_matrix->pos : reinterpret_cast<CVector*>(&entity->m_placement);
-    Func_60fd00(entity, from, static_cast<CEntity*>(obstacle), static_cast<CVector*>(to),
+    return Func_60fd00(entity, from, static_cast<CEntity*>(obstacle), static_cast<CVector*>(to),
                 static_cast<CPointRoute*>(route), direction);
 }
 

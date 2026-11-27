@@ -881,6 +881,7 @@ public:
 
 class CEventVehicleHitAndRun : public CEvent { // vtable 0x8a4a54
 public:
+    CEventVehicleHitAndRun(CReferenced* ped, CReferenced* vehicle); // 0x4b61e0
     ~CEventVehicleHitAndRun();
     int GetEventType();
     int GetEventPriority();

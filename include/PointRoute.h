@@ -3,6 +3,7 @@
 
 // Point-route pool record at 0xc018c8 (0x64 bytes per slot).
 struct CPointRoute {
+    CPointRoute& CopyFrom_67c6e0(const CPointRoute& source);
     int count;
     CVector points[8];
 };

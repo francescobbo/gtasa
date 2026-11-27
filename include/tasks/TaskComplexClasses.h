@@ -445,6 +445,8 @@ public:
 
 class CTaskComplexDiveFromAttachedEntityAndGetUp : public CTaskComplexEvasiveDiveAndGetUp { // vtable 0x8a3c10
 public:
+    void* Vfunc8(void* p);
+    void* Vfunc9(void* p);
     int GetTaskType();
     void* Vfunc10(void* p);
 };
@@ -617,13 +619,15 @@ public:
 
 class CTaskComplexEvasiveCower : public CTaskComplex { // vtable 0x8ba4d4
 public:
+    CTaskComplexEvasiveCower(CReferenced* entity, CVector* direction); // 0x67bb50
+    CTask* CreateSubTask(int type); // 0x67bc60
     void* Vfunc9(void* p); // 0x67bde0
     void* Vfunc8(void* p); // 0x67bda0
     CTask* Clone(); // 0x67c570
     ~CTaskComplexEvasiveCower();
     int GetTaskType();
     void* Vfunc10(void* p);
-    char pad_c[0xc];
+    CVector field_c; // +0xc
     CReferenced* field_18; // +0x18
 };
 
@@ -1143,6 +1147,7 @@ class CTaskComplexHitPedWithCar : public CTaskComplex { // vtable 0x8ba394
 public:
     void* Vfunc9(void* p); // 0x67cfd0
     void* Vfunc8(void* p); // 0x67ebb0
+    CTask* CreateSubTask(int type); // 0x67cd80
     CTask* Clone(); // 0x67c1d0
     CTaskComplexHitPedWithCar(CReferenced* e, float f); // 0x67a000
     ~CTaskComplexHitPedWithCar();
@@ -1544,10 +1549,16 @@ public:
 
 class CTaskComplexPartnerDeal : public CTaskComplexPartner { // vtable 0x8bba00
 public:
+    CTaskComplexPartnerDeal(const char* name, CReferenced* partner, bool lead, float distance, CVector point); // 0x6b0740
+    ~CTaskComplexPartnerDeal(); // 0x6b07f0
+    CTask* Clone(); // 0x6b16e0
     int GetTaskType();
     void* Func_6ae250(void*); // 0x6ae250
     void* Vfunc9(void*);
+    void Vfunc11(); // 0x6ae770
+    void* Vfunc13(); // 0x6ae7e0
 };
+typedef char CTaskComplexPartnerDeal_size_check[sizeof(CTaskComplexPartnerDeal) == 0x74 ? 1 : -1];
 
 class CTaskComplexPartnerGreet : public CTaskComplexPartner { // vtable 0x8bba3c
 public:
@@ -2187,6 +2198,9 @@ public:
     ~CTaskComplexWalkRoundBuildingAttempt();
     int GetTaskType();
     CTask* CreateSubTask(int type, void* ped); // 0x67b300
+    void OffsetAlongDetourDirection(CVector* point); // 0x67b2b0
+    void Func_67b1c0(CPed* ped, CVector* out); // 0x67b1c0
+    void Func_67de80(CPed* ped); // 0x67de80
     void Func_67ed50(void* ped);               // 0x67ed50 (slot 10 while bit 1 is clear)
     int field_c; // +0xc point route (pool 0xc018c8)
     int field_10; // +0x10 point route
@@ -2208,22 +2222,55 @@ typedef char CTaskComplexWalkRoundBuildingAttempt_size_check[sizeof(CTaskComplex
 
 class CTaskComplexWalkRoundCar : public CTaskComplex { // vtable 0x8ba414
 public:
+    CTaskComplexWalkRoundCar(char moveState, CVector* target, CReferenced* car,
+                             bool adjustTarget, unsigned char side); // 0x67a7e0
+    void SetCar(CReferenced* car, unsigned char side); // 0x67a8c0
+    CTask* FollowRoute(CPed* ped); // 0x67a900
+    float BuildRoute(CPed* ped); // 0x67ab70
+    float BuildUprightRoute(CPed* ped); // 0x67d9f0
+    float Func_67ed30(CPed* ped); // 0x67ed30
     void* Vfunc10(void* p); // 0x67a990
     void* Vfunc9(void* p); // 0x67f410
     void* Vfunc8(void* p); // 0x67d9b0
     CTask* Clone(); // 0x67c3a0
     ~CTaskComplexWalkRoundCar();
     int GetTaskType();
-    char pad_c[0x10];
+    char field_c; // +0xc
+    unsigned char field_d; // +0xd
+    unsigned char field_e; // +0xe
+    char pad_f;
+    CVector field_10; // +0x10
     CReferenced* field_1c; // +0x1c
     int field_20; // +0x20
+    unsigned field_24; // +0x24
+    unsigned field_28; // +0x28
+    char field_2c; // +0x2c
+    char field_2d; // +0x2d
+    char pad_2e[2];
+    CVector field_30; // +0x30
+    CVector field_3c; // +0x3c
+    CVector field_48; // +0x48
+    int field_54; // +0x54
 };
+typedef char CTaskComplexWalkRoundCar_size_check[sizeof(CTaskComplexWalkRoundCar) == 0x58 ? 1 : -1];
 
 class CTaskComplexWalkRoundFire : public CTaskComplex { // vtable 0x8ba504
 public:
+    CTaskComplexWalkRoundFire(int moveState, CVector* fireCenter, float fireRadius, CVector* destination);
+    ~CTaskComplexWalkRoundFire();
+    CTask* Clone();
     int GetTaskType();
     void* Vfunc8(void* p);
+    void* Vfunc9(void* p);
+    void* Vfunc10(void* p);
+    void FindDetourPoint(CPed* ped, CVector* out);
+    int moveState; // +0xc
+    CVector fireCenter; // +0x10
+    float fireRadius; // +0x1c
+    CVector destination; // +0x20
+    CVector start; // +0x2c
 };
+typedef char CTaskComplexWalkRoundFire_size_check[sizeof(CTaskComplexWalkRoundFire) == 0x38 ? 1 : -1];
 
 class CTaskComplexWalkRoundObject : public CTaskComplex { // vtable 0x8ba474
 public:

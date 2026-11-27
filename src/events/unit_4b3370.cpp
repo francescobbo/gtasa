@@ -889,6 +889,13 @@ bool CEventPotentialWalkIntoPed::TakesPriorityOver(CEvent* p0) {
     return GetEventPriority() >= r0;
 }
 
+// 0x4b61e0
+CEventVehicleHitAndRun::CEventVehicleHitAndRun(CReferenced* ped, CReferenced* vehicle)
+    : field_c(ped), field_10(vehicle) {
+    field_10->AddReference(&field_10);
+    field_c->AddReference(&field_c);
+}
+
 // 0x4b6250
 int CEventVehicleHitAndRun::GetEventType() { return 14; }
 

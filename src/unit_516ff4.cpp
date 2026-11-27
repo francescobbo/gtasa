@@ -2159,7 +2159,7 @@ struct CColSphere_527 {
     float radius;
     unsigned char material, flag, light, pad;
 };
-bool SphereCastVsWorld(CColSphere_527* from, CColSphere_527* to, float* frac, float a); // 0x4199c0 (placeholder name)
+bool SphereCastVsWorld(const float* from, const float* to, float* frac, float a); // 0x4199c0 (placeholder name)
 // a sphere of radius r moved from b to a: on a hit (0x4199c0), out = the point at the fraction it
 // returns; else out = a, fraction 1
 // 0x527c60
@@ -2169,7 +2169,7 @@ bool CUnk_516ff4::Func_527c60(CVector* a, CVector* b, CVector* out, float r, flo
     CColSphere_527 s1, s2;
     s1.Set_41aa80(r, *b, 0, 0, 0xff);
     s2.Set_41aa80(r, *a, 0, 0, 0xff);
-    if (SphereCastVsWorld(&s1, &s2, frac, p)) {
+    if (SphereCastVsWorld(&s1.center.x, &s2.center.x, frac, p)) {
         CVector d = { a->x - b->x, a->y - b->y, a->z - b->z };
         float f = *frac;
         out->x = b->x + d.x * f;

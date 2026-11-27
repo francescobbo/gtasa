@@ -257,7 +257,28 @@ void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsign
 
 extern char* gPathNodes_42f[];        // 0x9e7294 (ThePaths +0x804): 0x1c-byte nodes per area
 extern char* gModelInfos_42f[];       // 0xb12818
-bool  Func_42e090_42f();              // 0x42e090
+// 0x42e090
+bool Func_42e090_42f() {
+    CPool_42e* pool = gVehiclePool;
+    int index = pool->size;
+    if (index) {
+        const signed char* flags = pool->flags;
+        int offset = index * 0xa18;
+        do {
+            --index;
+            offset -= 0xa18;
+            if (!(flags[index] & 0x80)) {
+                const char* vehicle = pool->objects + offset;
+                if (vehicle) {
+                    const unsigned char mission = vehicle[0x3ba];
+                    if (mission == 0x2d || mission == 0x2e || mission == 0x31 || mission == 0x32)
+                        return true;
+                }
+            }
+        } while (index);
+    }
+    return false;
+}
 float DotProduct_42f(const CVector* a, const CVector* b); // 0x410150
 void  FindObjectsInRange_42f(const CVector* pos, float range, bool b2d, short* count, short max, CEntity** out,
                              bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0

@@ -4,6 +4,8 @@
 
 class CAutomobile : public CVehicle { // vtable 0x8bc49c
 public:
+    CPhysical* SpawnFlyingComponent(int node, int type); // 0x6d6670
+    CPhysical* DetachBonnet(); // 0x6d8450 (door 0, node 0x10)
     void Func_6d12b0(int wheel); // 0x6d12b0
     void Func_6d2210(); // 0x6d2210
     float Func_6d3e80(); // 0x6d3e80

@@ -5,7 +5,7 @@
 004045f0 004063e0     54  wip   streaming/unit_4045f0.cpp  (28 annotated) IPL store, including the mission IPL availability check (0x4056f0)
 004063e0 004071e0     40  wip   streaming/unit_4063e0.cpp  (16 annotated) file handles, streaming reads; start: high objmap boundary; trace: 4 hit, not ours
 004071e0 0040ff50    145  wip   streaming/unit_4071e0.cpp  model streaming, regional ped model lookup (0x408000); zone car query, per-frame car streaming, sector accessors and upgrade wrappers match; sector eviction and zone car request helpers match
-0040ff50 00419b40    113  wip   collision/unit_40ff50.cpp  (63 annotated) collision helpers, including swept-sphere tests; start: low objmap boundary
+0040ff50 00419b40    113  wip   collision/unit_40ff50.cpp  (91 annotated) collision helpers, including swept-sphere tests; start: low objmap boundary
 00419b40 0041b0e0     48  wip   collision/unit_419b40.cpp  (32 annotated) col plugin, col model; start: medium objmap boundary; trace: 13 hit, not ours
 0041b0e0 00422040    135  wip   collision/unit_41b0e0.cpp  collision store, mission collision availability, global col models, vehicle destination assignment, and float maximum
 00422040 004221c6     15  class CEventAcquaintancePedHate  CEventAcquaintancePedHate,CEventEditableResponse
@@ -13,7 +13,7 @@
 00422340 00422467      9  wip   tasks/unit_422340.cpp  (9 annotated) CTaskComplex,CTaskComplexLeaveAnyCar
 00422467 004224e0      1  wip   unit_422467.cpp  (1 annotated) objmap: 0x422340-0x4224e0 is one object (may belong to tasks/unit_422340.cpp); trace: 0 hit, not ours
 004224e0 00427520     48  wip   unit_4224e0.cpp  kept-car registration, road collision availability, and steering speed and footprint checks
-00427520 00439140     72  wip   unit_427520.cpp  car generation, path steering, nearby road-link search, and obstacle avoidance, including traffic collision prediction
+00427520 00439140     72  wip   unit_427520.cpp  car generation, path steering, nearby road-link search, and obstacle avoidance, including traffic collision prediction and the vehicle autopilot mission scan at 0x42e090
 00439140 0043c620     29  wip   unit_439140.cpp  (9 annotated) vehicle AI inputs (0x43a050), mission steering dispatch (0x439140, partial, including destination steering), and cheat input; additional vehicle AI helpers match
 0043c620 0043f700     31  wip   unit_43c620.cpp  (25 annotated) scripted pedestrian conversations and related vehicle placement logic; additional scripted conversation helper matches; conversation node cleanup and record lookup match
 0043f700 00440b90     27  wip   unit_43f700.cpp  (18 annotated) start: low objmap boundary; trace: 2 hit, not ours; additional world-logic helpers match
@@ -360,7 +360,7 @@
 006749a5 006793c0     48  wip   unit_6749a5.cpp  car door positions (0x674f20), door usable (0x676ba0), door a ped would use (0x678d90); bring-up (behavioural)
 006793c0 00679435      2  class CTaskSimpleHitFromBehind  CTaskSimpleHitFromBehind
 00679435 00679480      0  ?     unit_679435
-00679480 0067f891    148  wip   tasks/unit_679480.cpp  (66 annotated) CTaskComplexEvasiveCower,CTaskComplexEvasiveDiveAndGetUp,CTaskComplexEvasiveStep,CTaskComplexHitPedWithCar,CTaskComplexMoveBackAndJump,CTaskComplexWalkRoundBuildingAttempt,CTaskComplexWalkRoundCar,CTaskComplexWalkRoundFire,CTaskComplexWalkRoundObject,CTaskSimpleEvasiveDive,CTaskSimpleEvasiveStep,CTaskSimpleHitHead,CTaskSimpleHitWall,CTaskSimpleHurtPedWithCar,CTaskSimpleKillPedWithCar
+00679480 0067f891    148  wip   tasks/unit_679480.cpp  (148 annotated across task sources) CTaskComplexEvasiveCower,CTaskComplexEvasiveDiveAndGetUp,CTaskComplexEvasiveStep,CTaskComplexHitPedWithCar,CTaskComplexMoveBackAndJump,CTaskComplexWalkRoundBuildingAttempt,CTaskComplexWalkRoundCar,CTaskComplexWalkRoundFire,CTaskComplexWalkRoundObject,CTaskSimpleEvasiveDive,CTaskSimpleEvasiveStep,CTaskSimpleHitHead,CTaskSimpleHitWall,CTaskSimpleHurtPedWithCar,CTaskSimpleKillPedWithCar; building detour route search, fallback and subtask factory reconstructed
 0067f891 0067f8f0      1  ?     unit_67f891
 0067f8f0 00682ea0     89  wip   tasks/unit_67f8f0.cpp  (10 annotated) CTaskComplexDriveFireTruck,CTaskComplexExtinguishFireOnFoot,CTaskComplexMedicTreatInjuredPed,CTaskComplexPresentIDToCop,CTaskComplexTreatAccident,CTaskComplexUseSwatRope,CTaskComplexUseWaterCannon,CTaskComplexWanderMedic,CTaskSimpleAbseil,CTaskSimpleGiveCPR
 00682ea0 00682ed0      2  ?     unit_682ea0
@@ -406,7 +406,7 @@
 006a4e46 006a51e0      1  ?     unit_6a4e46
 006a51e0 006ac4b8     86  wip   tasks/unit_6a35d0.cpp,tasks/unit_6a51e0.cpp  (9 annotated) CTaskComplexInAirAndLand,CTaskComplexJump,CTaskComplexStuckInAir,CTaskSimpleClimb,CTaskSimpleJetPack,CTaskSimpleJump
 006ac4b8 006ae120     26  wip   unit_6ac4b8  task manager and nearby helpers; FindTaskByType, both simplest-task queries and both task setters match
-006ae120 006b2336     82  wip   tasks/unit_6ae120.cpp  (67 annotated; BeInCouple now a real class: ctor 0x6afbb0, slot 8, ??_G) CTaskComplexBeInCouple,CTaskComplexChat,CTaskComplexPartner,CTaskComplexPartnerChat,CTaskComplexPartnerDeal,CTaskComplexPartnerGreet,CTaskComplexPartnerShove,CTaskComplexWaitForPed,CTaskComplexWalkAlongsidePed
+006ae120 006b2336     82  wip   tasks/unit_6ae120.cpp  (74 annotated; PartnerDeal lifecycle reconstructed; BeInCouple now a real class: ctor 0x6afbb0, slot 8, ??_G) CTaskComplexBeInCouple,CTaskComplexChat,CTaskComplexPartner,CTaskComplexPartnerChat,CTaskComplexPartnerDeal,CTaskComplexPartnerGreet,CTaskComplexPartnerShove,CTaskComplexWaitForPed,CTaskComplexWalkAlongsidePed
 006b2336 006b23a0      1  ?     unit_6b2336
 006b23a0 006b260a      3  wip   tasks/TaskSimplePlayerOnFoot.cpp  (1 annotated) CTaskSimplePlayerOnFoot
 006b260a 006b5690      7  ?     unit_6b260a
@@ -424,7 +424,7 @@
 006cb669 006cdfd0     57  wip   unit_6cb669.cpp  GXT lookup and mission text; Get, mission lookup and copy helpers match; text buffer and key rebasing helpers match
 006cdfd0 006ce0a7      5  class CEventVehicleDamageCollision  CEventVehicleDamageCollision
 006ce0a7 006cfae0      6  ?     unit_6ce0a7
-006cfae0 006e3e57    108  class CAutomobile  CAutomobile; eight additional automobile methods match; door dispatch and tilt queries match
+006cfae0 006e3e57    108  class CAutomobile  CAutomobile; eight additional automobile methods match; door dispatch and tilt queries match; bonnet detachment 0x6d8450 matches; flying-component spawn 0x6d6670 implemented
 006e3e57 006e3ee0      2  ?     unit_6e3e57
 006e3ee0 006eb39e     46  wip   unit_6e3ee0.cpp  (32 annotated) CBike, including contact cleanup (0x6e4ec0)
 006eb39e 006ee540     12  wip   unit_6eb39e.cpp  CBike constructor and placement on the road
@@ -444,7 +444,7 @@
 0070556b 007056e0      9  ?     unit_70556b
 007056e0 0070a21d     48  wip   unit_7056e0.cpp  (28 annotated) CTrain (mission train creation, on-rails control, and destruction)
 0070a21d 0070ad60     21  wip   unit_70a21d.cpp  car transmission, wheel lighting and vehicle render setup/restore
-0070ad60 0071fe90    188  wip   unit_70ad60.cpp  (94 annotated) vehicle physics and component tilt (0x715cf0); start: low objmap boundary; trace: 66 hit, not ours; 12 additional vehicle methods match; vehicle flags, appearance and contact helpers match
+0070ad60 0071fe90    188  wip   unit_70ad60.cpp  (94 annotated) vehicle physics and component tilt (0x715cf0); start: low objmap boundary; trace: 66 hit, not ours; 12 additional vehicle methods match; vehicle flags, appearance and contact helpers match; free-seat lookup 0x70dd10 matches
 0071fe90 007296c0     55  wip   unit_71fe90.cpp  (29 annotated) water level; start: medium objmap boundary; trace: 27 hit, not ours
 007296c0 00734240     87  wip   unit_7296c0.cpp  (65 annotated) script effects, clouds, coronas, plates (likely several objects); start: low objmap boundary (behaviour agrees); trace: 40 hit, not ours
 00734240 00738350     69  wip   unit_734240.cpp  (43 annotated) road signs, obj groups, GXT strings, font (likely several objects); start: medium objmap boundary; trace: 10 hit, not ours; font sprite shutdown

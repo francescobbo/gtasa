@@ -230,9 +230,8 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
         return 0;
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
-    char task[0x74];
-    ((CTask*)task)->Ctor_6b0740(g_str_8b74e0, o, 1, 0.0f, zero);
-    g->intel.SetTask_612fe0(best, (CTask*)task, g->intel.pairs_c, -1, false);
+    CTaskComplexPartnerDeal task(g_str_8b74e0, (CReferenced*)o, true, 0.0f, zero);
+    g->intel.SetTask_612fe0(best, &task, g->intel.pairs_c, -1, false);
     CEventCreatePartnerTask ev(0, best, false, 0.0f);
     ((CEventGroupView_617*)((char*)o->m_intelligence + 0x68))->Add(&ev, 0);
     m = g->membership.members;
@@ -242,7 +241,6 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
             gIkMgr.Func_636750((int)g_str_8b74e0, q, (int)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = (int)o;
-    ((CTask*)task)->Func_6b07f0();
     return 0;
 }
 
