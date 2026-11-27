@@ -328,8 +328,7 @@ extern CProjectileRec_76b gProjectileRecs_d14c20[32]; // 0xd14c20
 extern char* gProjectileObjects_d14b98[32];           // 0xd14b98
 extern char g_abaa48;                          // 0xabaa48
 
-struct CFxManager_76c { void DestroyFx(void* fx); }; // 0x4b0db0
-extern CFxManager_76c gFxManager_b12650;          // 0xb12650
+extern CFxManager gFxManager_b12650;          // 0xb12650
 extern ObjectPool<char[0x19c]>* gObjectPool;   // 0xc018b4
 void ClearBlip(int type, int handle);        // 0x5a52d0
 void WorldRemove(char* e);                     // 0x57c480
@@ -344,7 +343,7 @@ void Func_76cc60() {
             continue;
         r->active = 0;
         if (r->fx) {
-            gFxManager_b12650.DestroyFx(r->fx);
+            gFxManager_b12650.DestroyFxSystem((CFxSystem *)(r->fx));
             r->fx = 0;
         }
         int idx = (char(*)[0x19c])obj - gObjectPool->objects;
