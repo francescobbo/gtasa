@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "TaskMgr.h"
 #include "EventGroup.h"
 #include "Event.h"
 #include <stdlib.h>
@@ -666,7 +667,6 @@ struct CTaskInit_61d {
     void* Func_651550(int time, bool a, bool b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
 };
 struct CEventHandler_61d { void HandleEvents(); void Flush_4cd400(); };     // 0x4cdf00, 0x4cd400
-struct CTaskMgr_61d { void ManageTasks(); void Flush_6ada60(); };           // 0x6ade70, 0x6ada60
 void Func_624f50(); // 0x624f50
 // 0x61d810
 void CUnk_61bb76::Func_61d810(bool primary, bool secondary) {
@@ -693,7 +693,7 @@ void CUnk_61bb76::Func_61d810(bool primary, bool secondary) {
             ((CEventGroup*)events)->Add(&ev, 0);
         }
         ((CEventHandler_61d*)((char*)this + 0x34))->HandleEvents();
-        ((CTaskMgr_61d*)((char*)this + 4))->ManageTasks();
+        ((CTaskMgr*)((char*)this + 4))->ManageTasks();
         Func_624f50();
     }
     if (secondary) {
@@ -745,7 +745,7 @@ void CUnk_61bb76::Func_61da30(bool setDefault) {
         sec3 = t->Clone();
     ((CEventGroup*)((char*)this + 0x68))->Flush(true);
     ((CEventHandler_61d*)((char*)this + 0x34))->Flush_4cd400();
-    ((CTaskMgr_61d*)tm)->Flush_6ada60();
+    ((CTaskMgr*)tm)->Flush_6ada60();
     Func_624f50();
     CPed* ped = (CPed*)field_0;
     if (group) {

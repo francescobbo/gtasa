@@ -10,4 +10,6 @@ public:
     void* FindTaskByType(int type); // 0x6ad8f0  (from unit_443e60.cpp)
     CTask* GetTaskPrimary(int i); // 0x6ad9d0  (from unit_4c5f0e.cpp)
     int Func_6ad8d0(); // 0x6ad8d0  (from unit_516ff4.cpp)
+    void Flush_6ada60(); // 0x6ada60  (from unit_61bb76.cpp)
+    void ManageTasks(); // 0x6ade70  (from unit_61bb76.cpp)
 };
