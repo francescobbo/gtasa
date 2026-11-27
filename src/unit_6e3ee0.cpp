@@ -267,7 +267,7 @@ void CBike::Vfunc54() {
 }
 
 // 0x6e5900
-void CBike::Func_6e5900() {
+void CBike::UpdateHorn() {
     if (*((unsigned char*)this + 0x3db) & 3)
         Vfunc54();
 }

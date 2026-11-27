@@ -43,7 +43,7 @@ public:
     virtual void Vfunc56(int a0, int a1, int a2, int a3, int a4, int a5); // 0x6e7780
     virtual float Vfunc63(int a0); // 0x6e7100
     virtual bool Vfunc66(int* flags); // 0x6eb3b0
-    void Func_6e5900(); // 0x6e5900 Vfunc54 when +0x3db & 3
+    void UpdateHorn(); // 0x6e5900 Vfunc54 when +0x3db & 3
     void UpdateLeanMatrix(); // 0x6e5920  (from unit_6eb39e.cpp)
     void RenderWithDirt(); // 0x70ad10  (from unit_6eb39e.cpp)
     void RenderLights(int mode, CMatrix* matrix, char mask); // 0x71b1b0  (from unit_6eb39e.cpp)
@@ -51,4 +51,5 @@ public:
     void BikeSetup(); // 0x6edb00  (from unit_427520.cpp)
     CVector GetDoorPosition_6ede90(CVector offset, CVector seat); // 0x6ede90  (from unit_6749a5.cpp)
     char* GetColModel(); // 0x545010 bounding box min +0, max +0xc  (from unit_6eb39e.cpp)
+    void UpdateHornTimer(); // 0x6e4720  (from unit_6ee540.cpp)
 };

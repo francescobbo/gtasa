@@ -413,10 +413,6 @@ void UpdateSimpleBikeAI(CVehicle* bike); // 0x41ea40
 void MoveSimpleBike(CVehicle* bike); // 0x438c50
 void DriveBikeAI(CVehicle* bike); // 0x43a050
 void gta_missing_at(unsigned addr, const char* what);
-struct CBmxHorn_6f0 {
-    void UpdateHorn(); // 0x6e5900
-    void UpdateHornTimer(); // 0x6e4720
-};
 struct BikeTransmission_6eb { void CalcGear(float speed, unsigned char& gear); }; // 0x70a320
 struct CBmxWheels_6f0 {
     float WheelRotation(int type, CVector* forward, CVector* speed, float radius); // 0x70b200
@@ -747,8 +743,8 @@ bool CBmx::Vfunc66(int* flags) {
             BMX_FIELD(float, 0x750 + wheel * 4) +=
                 ((CBmxWheels_6f0*)this)->WheelRotation(0, &m_matrix->up, &speed, radius);
         }
-        ((CBmxHorn_6f0*)this)->UpdateHorn();
-        ((CBmxHorn_6f0*)this)->UpdateHornTimer();
+        ((CBike*)this)->UpdateHorn();
+        ((CBike*)this)->UpdateHornTimer();
         BMX_FIELD(unsigned char, 0x42b) &= 0xde;
         sprint = 0.0f;
         bikeFlags &= ~0x80;
@@ -757,7 +753,7 @@ bool CBmx::Vfunc66(int* flags) {
     case 3:
         UpdateSimpleBikeAI(this);
         DriveBikeAI(this);
-        ((CBmxHorn_6f0*)this)->UpdateHorn();
+        ((CBike*)this)->UpdateHorn();
         *flags += 2;
         bikeFlags &= ~0x80;
         if (BMX_FIELD(unsigned char, 0x42a) & 8) {
