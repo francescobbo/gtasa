@@ -1314,8 +1314,7 @@ extern char g_c354d3;      // 0xc354d3
 extern char gRecs_cacafc_9e1[]; // 0xcacafc (0xe0-byte records)
 char Func_7075a0_a06(char* v);  // 0x7075a0
 CPed* FindPlayerPed_a20(int i);           // 0x560ee0
-struct CAudio_9f1 { void Func_513520(unsigned short sfx, char* ped); }; // 0x513520
-extern CAudio_9f1 gAudio_9f1;                // 0x93c998
+extern CAudio gAudio_9f1;                // 0x93c998
 struct CAttractorMgr_9c5 { bool Func_607fa0(char* ped); }; // 0x607fa0
 CAttractorMgr_9c5* GetPedAttractorManager();           // 0x608cd0
 unsigned char Func_59f330_a22(unsigned char a, unsigned char b); // 0x59f330
