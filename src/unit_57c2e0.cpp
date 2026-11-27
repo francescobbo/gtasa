@@ -1225,7 +1225,6 @@ CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildin
 
 char* FindPedGroupOf(char* ped);                      // 0x6139f0 the ped's group (0 when none)
 struct CGroupMembers_583 { bool Func_6120f0(char* ped); }; // 0x6120f0 member of the group (+8)
-struct CVehicle_583 { bool Func_70b150(); void Func_70b630(char* ped); }; // 0x70b150 can be deleted, 0x70b630 remove passenger
 bool IsPointInsideAnyGarage(CVector* p);                      // 0x44b7e0 (visible on screen)
 bool IsKeptCar(char* v);                         // 0x425660
 void Func_44d740_583(char* v);                         // 0x44d740
@@ -1282,7 +1281,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
             continue;
         CVector p = *EntPos_583(v);
         if (!((p.y - centre->y) * (p.y - centre->y) + (p.x - centre->x) * (p.x - centre->x) < radius * radius)
-            || (v[0x428] & 8) || !((CVehicle_583*)v)->Func_70b150() || IsPointInsideAnyGarage(EntPos_583(v)))
+            || (v[0x428] & 8) || !((CVehicle*)v)->CanBeDeleted() || IsPointInsideAnyGarage(EntPos_583(v)))
             continue;
         char** driver = (char**)(v + 0x460);
         if (*driver) {
@@ -1294,7 +1293,7 @@ void Func_583470(CVector* centre, float radius, bool a3) {
         for (int k = 0; k < (unsigned char)v[0x488]; k++) {
             char* occ = *(char**)(v + 0x464 + k * 4);
             if (occ) {
-                ((CVehicle_583*)v)->Func_70b630(occ);
+                ((CVehicle*)v)->RemovePassenger(occ);
                 RemovePed_62e8f0(occ);
             }
         }
