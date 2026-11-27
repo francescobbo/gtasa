@@ -2136,10 +2136,6 @@ struct CTaskCtorA_604 {
 struct CTaskCtorB_604 {
     void Construct(int a, int b, int c, float d);   // 0x651550
 };
-struct CTaskMgr_604 {
-    void SetTaskSecondary(void* t, int slot);       // 0x6adda0
-    void SetTask(void* t, int slot, int b);         // 0x6add10
-};
 struct CEventAcqPed_604 {
     void Construct(void* ped);                      // 0x4b7090 (CEventAcquaintancePed ctor)
     void Destruct();                                // 0x4b7100
@@ -2260,12 +2256,12 @@ CPed::CPed(int pedType) : m_member50c(this) {
         void* t = CTask::operator new(0x20);
         if (t)
             ((CTaskCtorA_604*)t)->Construct();
-        ((CTaskMgr_604*)((char*)m_intelligence + 4))->SetTaskSecondary(t, 3);
+        ((CTaskMgr*)((char*)m_intelligence + 4))->SetTaskSecondary((CTask *)(t), 3);
     }
     void* t = CTask::operator new(0x20);
     if (t)
         ((CTaskCtorB_604*)t)->Construct(0, 1, 0, 8.0f);
-    ((CTaskMgr_604*)((char*)m_intelligence + 4))->SetTask(t, 4, 0);
+    ((CTaskMgr*)((char*)m_intelligence + 4))->SetTask(t, 4, 0);
     field_758 = 0;
     field_790 = 1.0f;
     field_794 = -1;
