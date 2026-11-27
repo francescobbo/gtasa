@@ -233,7 +233,6 @@ void CVehicle_70b63::Func_70b630(char* ped) {
 }
 
 
-struct CEntityRefC_70b { void CleanUpOldReference(char** ref); }; // 0x568cf0
 struct CPlayerInfo_70b { void Func_561860(int a); char pad[0x190]; }; // 0x561860
 extern CPlayerInfo_70b gPlayers[2];  // 0xc100d0 (+0xb8 money, +0x150 max armour)
 extern unsigned char gPlayerIndex;        // 0xc100bc
@@ -249,7 +248,7 @@ void CVehicle_70b6::SetDriver_70b6c0(char* ped) {
     char* v = (char*)this;
     char** drv = (char**)(v + 0x460);
     if (*drv)
-        ((CEntityRefC_70b*)*drv)->CleanUpOldReference(drv);
+        ((CEntity*)*drv)->CleanUpOldReference((void **)(drv));
     *drv = ped;
     ((CEntityRef_70b*)ped)->RegisterReference(drv);
     if ((v[0x428] & 0x80) && ped == FindPlayerPed_70b(-1)) {
