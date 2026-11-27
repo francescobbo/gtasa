@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CPedModelInfo {
 public:
+    void Func_4d1510(); // 0x4d1510  (from unit_4f1760.cpp)
 };

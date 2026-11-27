@@ -24,10 +24,10 @@ struct CPedWeaponAudio_4f1 {
     char b[0xa8];
 };
 #include "Ped.h"
+#include "PedModelInfo.h"
 #include "Matrix.h"
 #include "Intel.h"
 #include "AEAudioEntity.h"
-struct CPedModelInfo_4f1 { void Func_4d1510(); };      // 0x4d1510 next voice of the model's range
 struct CSpeech_4f1 { bool Func_4ef030(int modelKey); }; // 0x4ef030
 extern char* gModelInfos[];                         // 0xb12818
 // audio4S: what the ped says (event 0x34 only)
@@ -174,7 +174,7 @@ void CAEPedSpeechAudioEntity::Initialise(CPed* ped) {
         *(short*)(d + 0x94) = v;
         if (v < 0)
             return;
-        ((CPedModelInfo_4f1*)mi)->Func_4d1510();
+        ((CPedModelInfo*)mi)->Func_4d1510();
     }
     mi = gModelInfos[m];
     unsigned short t = *(unsigned short*)(mi + 0x3c);
