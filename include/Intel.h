@@ -14,4 +14,6 @@ public:
     void Func_61e1a0(); // 0x61e1a0  (from unit_627771.cpp)
     CTask* Func_61d390(char a); // 0x61d390  (from unit_62d160.cpp)
     CTask* Func_61d280(int type); // 0x61d280  (from unit_688710.cpp)
+    float Func_4b35f0();        // 0x4b35f0  (from unit_4c5f0e.cpp)
+    void* Func_61d440(char a);  // 0x61d440  (from unit_4c5f0e.cpp)
 };
