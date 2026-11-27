@@ -1,7 +1,7 @@
+#include "AudioEngine.h"
 // units.txt row 0x4f28bf-0x4f2a20 (follows CAEPoliceScannerAudioEntity; its static state at 0xbf1300..).
 // Placeholder names (Func_<addr>, g_<addr>) wherever no evidence names them.
-struct CAudioEngine_4f28 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
-extern CAudioEngine_4f28 gAudio; // 0x93c998
+extern CAudioEngine gAudio; // 0x93c998
 extern char g_bfc485;          // 0xbfc485
 extern short g_bf1358;         // 0xbf1358 the scanner state
 extern char g_bf1308;          // 0xbf1308 abort request
