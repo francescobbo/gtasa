@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "Wanted.h"
 #include "VehPool.h"
 #include "PathFind.h"
 #include "PlayerInfo.h"
@@ -169,8 +170,7 @@ void IncrementStat_a10(unsigned short stat, float v);  // 0x572cd0
 void Func_707630_a07(char* v);                         // 0x707630
 extern CText gText_a19;                            // 0x949960
 void Func_594c80(int v, int force);                // 0x594c80
-struct CWanted_9d4 { void Func_57b6c0(); };            // 0x57b6c0
-CWanted_9d4* FindPlayerWanted_9d4(int i);              // 0x560f00
+CWanted* FindPlayerWanted_9d4(int i);              // 0x560f00
 void Func_59eca0_a23(unsigned char a, unsigned char b, unsigned char c); // 0x59eca0
 void Func_43d3e0(int a);                           // 0x43d3e0
 extern char g_c3396c;                              // 0xc3396c
