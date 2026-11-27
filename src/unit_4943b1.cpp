@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "PedIntel.h"
 #include "PedPool.h"
 #include "Ped.h"
 #include "Task.h"
@@ -402,7 +403,6 @@ void StartPlaybackRecordedCar(char* veh, int path, int a, int b); // 0x45ef80
 bool IsPlaybackGoingOnForCar(char* veh);          // 0x45dd80
 float GetATanOfXY(float x, float y);              // 0x54cbd0
 int GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
-struct CPedIntel_497 { void Func_61ce70(int dm); };   // 0x61ce70
 extern char gScriptText[];                              // 0xb08d40: text draw settings (0x44 each)
 extern unsigned short gScriptTextIndex;              // 0xabc4d8
 void IncrementStat_497(unsigned short stat, float v); // 0x572cd0
@@ -687,7 +687,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         int dm = -1;
         if (gScriptParams[1] != -1)
             dm = GetScriptThingIndex(gScriptParams[1], 7);
-        (*(CPedIntel_497**)(ped + 0x47c))->Func_61ce70(dm);
+        (*(CPedIntel**)(ped + 0x47c))->Func_61ce70(dm);
         return 0;
     }
     case 0x60d: { // text draw edge (size, r, g, b, a) of the next text draw

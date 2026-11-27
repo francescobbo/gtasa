@@ -8,4 +8,5 @@ public:
     void Func_422240(int a); // 0x422240  (from unit_4224e0.cpp)
     int Func_61d280(int type); // 0x61d280  (from unit_43c620.cpp)
     int Func_61d2d0(); // 0x61d2d0  (from unit_43c620.cpp)
+    void Func_61ce70(int dm); // 0x61ce70  (from unit_4943b1.cpp)
 };
