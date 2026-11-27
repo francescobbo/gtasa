@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "TaskInit.h"
 #include "VehPool.h"
 #include "PlayerInfo.h"
 #include "PedPool.h"
@@ -468,7 +469,6 @@ struct CPedInit_46e2 {
 };
 char* PedPoolNew(unsigned size);                 // 0x600990 CPed::operator new
 void* TaskNew(unsigned size);                    // 0x639c00
-struct CTaskInit_46e2 { void* Func_651550(int time, bool a, bool b, float r); }; // 0x651550 CTaskSimpleStandStill
 struct CTaskMgr_46e2 { void SetTask(void* task, int slot, int b); };            // 0x6add10
 struct CTaskSetDriver_46e2 { // CTaskSimpleCarSetPedInAsDriver (on the stack)
     CTaskSetDriver_46e2(void* veh, int a1);           // 0x66c1a0
@@ -606,7 +606,7 @@ char CRunningScript::ProcessCommands100To199(int command) {
         CollectParameters(5);
         char* ped = NewScriptPed_46e2(this, gScriptParams[0], &gScriptParams[1]);
         void* t = TaskNew(0x20);
-        t = t ? ((CTaskInit_46e2*)t)->Func_651550(999999, true, false, 8.0f) : 0;
+        t = t ? ((CTaskInit*)t)->Func_651550(999999, true, false, 8.0f) : 0;
         ((CTaskMgr_46e2*)(*(char**)(ped + 0x47c) + 4))->SetTask(t, 4, 0);
         ((CPedInit_46e2*)ped)->SetCharCreatedBy(2);
         *(unsigned*)(ped + 0x46c) &= 0x7fffffff;
