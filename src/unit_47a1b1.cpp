@@ -765,8 +765,7 @@ struct CVehPool_f { char* AtHandle(int h); };    // 0x4049b0
 extern CVehPool_f* gVehiclePool_f;               // 0xc018ac
 extern CCamera gCamera_f;                      // 0xbfc448
 extern char gFlag;                      // 0xabbe28
-struct CPedPool_f { char* AtHandle(int h); };    // 0x4049e0
-extern CPedPool_f* gPedPool_f;                   // 0xc018a8
+extern CPedPool* gPedPool_f;                   // 0xc018a8
 struct CPedIntel_f { void* Func_61d410(); };     // 0x61d410
 extern CAudio gAudio_f;                        // 0x93c998
 struct CObjectPool_f2 { char* AtHandle(int h); }; // 0x46a0d0
