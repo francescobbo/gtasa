@@ -149,6 +149,7 @@ public:
     void SetOrientation(float x, float y, float z);   // 0x43bee0  (from unit_46ad39.cpp)
     bool IsWithinArea(float x1, float y1, float x2, float y2);                     // 0x5601c0  (from unit_46ad39.cpp)
     bool IsWithinArea3D(float x1, float y1, float z1, float x2, float y2, float z2); // 0x560290  (from unit_46ad39.cpp)
+    CVector* Func_41dbf0(CVector* out); // 0x41dbf0  (from unit_6f3e47.cpp)
     void* m_rwObject; // +0x18 RpAtomic (type byte 1) or RpClump (2), from the model's CreateInstance
     union {
         unsigned m_flags;         // +0x1c

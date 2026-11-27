@@ -955,7 +955,6 @@ struct CHandlingMgr_6f8470 {
 // ---- floating (object at 0xc1c890 in its callers; placeholder), layouts by offset
 bool GetWaterLevel(float x, float y, float z, float* level, bool waves, CVector* normal); // 0x725b30
 struct CMatrixCopy_6f8 { void Copy(void* m); };            // 0x5b1e10
-struct CEntityFwd_6f8 { CVector* Func_41dbf0(CVector* out); void* GetColModel(); }; // 0x41dbf0, 0x545010
 struct CFloat_6f8 {
     void Func_6f6fe0(char* e, float buoyancy);              // 0x6f6fe0
     void Func_6f78a0(char* e, CVector p, CVector n, int a); // 0x6f78a0
@@ -976,7 +975,7 @@ bool CFloat_6f8::Process(char* e, float buoyancy, CVector* force, CVector* torqu
     ((CMatrixCopy_6f8*)(b + 0xc))->Copy(*(void**)(e + 0x14));
     Func_6f6fe0(e, buoyancy);
     if ((e[0x36] & 7) == 3) {
-        ((CEntityFwd_6f8*)e)->GetColModel();
+        ((CEntity*)e)->GetColModel();
         CVector* p2 = *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4);
         b[0x98] = 1;
         float t = (float)(*level - p2->z - -1.0);
@@ -998,7 +997,7 @@ bool CFloat_6f8::Process(char* e, float buoyancy, CVector* force, CVector* torqu
             at.y = 0.0f;
             at.z = *level - p3->z;
             CVector tmp;
-            CVector* f = ((CEntityFwd_6f8*)e)->Func_41dbf0(&tmp);
+            CVector* f = ((CEntity*)e)->Func_41dbf0(&tmp);
             CVector n;
             n.x = -f->x;
             n.y = -f->y;
