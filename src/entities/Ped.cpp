@@ -33,7 +33,6 @@ int ProcessColModels_5fe(CMatrix* m1, void* col1, CMatrix* m2, void* col2, void*
                          bool b);                // 0x417140
 float Func_5b5f80(unsigned char packed, float scale); // 0x5b5f80
 extern float gF_945084_5fe;                      // 0x945084 (0.1: lighting blend per step)
-struct CSurfaceInfos_5fe { bool Func_576f10(int s); bool Func_576e30(int s); }; // 0x576f10, 0x576e30
 struct CEventDamageRaw_5fe { // a CEventDamage built on the stack (0xc0 bytes; damage response at +0x38)
     void Ctor(CEntity* src, int timeMs, int weapon, int piece, char dir, bool a, bool b); // 0x4b5070
     bool AffectsPed(CPed* p);                                                              // 0x4bb140
@@ -46,7 +45,7 @@ struct CDamageCalcRaw_5fe { // the damage response calculator (0x14); its dtor 0
     char d[0x14];
 };
 extern int g_c0fd74_5fe; // 0xc0fd74 game time (ms)
-extern CSurfaceInfos_5fe gSurfaceInfos_5fe;      // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos_5fe;      // 0xc0c750
 struct CEntity_4e4 { bool Func_4e4770(); };      // 0x4e4770
 struct CColPoint_41a { void Assign(void* o); };  // 0x41aa00
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what);
