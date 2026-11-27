@@ -1,4 +1,5 @@
 #include "AESound.h"
+#include "Audio.h"
 #include "VecMag.h"
 #include "Text.h"
 #include "AEUserTracks.h"
@@ -612,18 +613,7 @@ bool Func_4f4ea0() {
     return false;
 }
 
-struct CAudioEngine_4f6 {                        // 0x93c998
-    char Func_5133a0();                          // 0x5133a0
-    bool Func_513410();                          // 0x513410
-    void Func_5133b0(int a);                     // 0x5133b0
-    void Func_512f80(int ev, float a, float b);  // 0x512f80
-    void Func_5130f0(int a, int b);              // 0x5130f0
-    bool Func_513420();                          // 0x513420
-    bool Func_513460(int i);                     // 0x513460 (0x4f7930 on +0x2a0)
-    int Func_513470(int i);                      // 0x513470 (0x4f7980 on +0x2a0)
-    void* Func_513480(int i);                    // 0x513480 (0x4f7e70 on +0x2a0)
-};
-extern CAudioEngine_4f6 gAudio;        // 0x93c998
+extern CAudio gAudio;        // 0x93c998
 extern char g_c0fd3a; // 0xc0fd3a
 extern char g_c0fd39; // 0xc0fd39
 extern int gTime2;                         // 0xc0fd78
@@ -736,7 +726,7 @@ void CUnk_4f321f::Func_4f4ec0(char* req, char force) {
     *(int*)(d + 0x7c) = -1;
     d[1] = 0;
     d[6] = 0;
-    gAudio.Func_512f80(0x23, 0.0f, 1.0f);
+    gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
     if (d[0xe9] == -1)
         d[0xe9] = 0xd;
     req[0x1a] = d[0xe9];
@@ -1207,7 +1197,7 @@ void CUnk_4f321f::Func_4f5cc0() {
         char* r = (char*)Func_5008c0();
         if ((!r || (r[0x1b] != 0 && r[0x1b] != 3 && r[0x1b] != 2)) && !gAudio.Func_513420()) {
             Func_4f4ec0(0, 0);
-            gAudio.Func_512f80(0x23, 0.0f, 1.0f);
+            gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
             d[5] = 0;
             return;
         }
@@ -1451,7 +1441,7 @@ void CUnk_4f321f::Func_4f6c60(char station, char a1, float a2, int a3) {
     }
     if (station != 0xd && gAudio.Func_5133a0()) {
         if (!g_c0fd3a && !g_c0fd39 && gAudio.Func_513410()) {
-            gAudio.Func_512f80(0x23, 0.0f, 1.0f);
+            gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
             return;
         }
         gAudio.Func_5133b0(0);
@@ -1500,7 +1490,7 @@ void CUnk_4f321f::Func_4f6df0(char* req) {
             days += gDaysInMonth_93f66c[m];
         }
         if (days * 24 - d[0x17] + gClockHours < 6) {
-            gAudio.Func_512f80(0x22, 0.0f, 1.0f);
+            gAudio.ReportFrontendAudioEvent(0x22, 0.0f, 1.0f);
             Func_4f6c60(d[0x74], req[6], *(float*)(req + 8), 0);
             return;
         }
@@ -1572,20 +1562,20 @@ change:
         s -= 0xd;
     if (s == 0xd || (s == 0xc && gUserTrackCount_bfaf4e < 2)) {
         Func_4f4ec0(0, 0);
-        gAudio.Func_512f80(0x26, 0.0f, 1.0f);
-        gAudio.Func_512f80(0x23, 0.0f, 1.0f);
+        gAudio.ReportFrontendAudioEvent(0x26, 0.0f, 1.0f);
+        gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
         Func_4f6c60(s, d[0xea], *(float*)(d + 0xec), 0);
         *(int*)(d + 0x70) = 0;
         *(int*)(d + 0x6c) = 0;
         return;
     }
     if (d[0xe9] == 0xd) {
-        gAudio.Func_512f80(0x25, 0.0f, 1.0f);
+        gAudio.ReportFrontendAudioEvent(0x25, 0.0f, 1.0f);
         d[0xe9] = -1;
     } else {
         Func_4f4ec0(0, 0);
     }
-    gAudio.Func_512f80(0x22, 0.0f, 1.0f);
+    gAudio.ReportFrontendAudioEvent(0x22, 0.0f, 1.0f);
     unsigned wait = g_bfc56c > 0.9f ? 4000 : 2000;
     if (*(unsigned*)(d + 0x50) + 1500 < gTimeInMs_4f6 && *(unsigned*)(d + 0x60) + wait < gTimeInMs_4f6) {
         Func_4f6c60(s, d[0xea], *(float*)(d + 0xec), 0);
@@ -1602,8 +1592,8 @@ void CUnk_4f321f::Func_4f71b0() {
     if (!d[0xe9] && !(*(int*)(d + 0x68) == 7 && !d[0] && !*(int*)(d + 0x6c) && !*(int*)(d + 0x70)))
         return;
     if (*(int*)(d + 0x78) == 0xd) {
-        gAudio.Func_512f80(0x26, 0.0f, 1.0f);
-        gAudio.Func_512f80(0x23, 0.0f, 1.0f);
+        gAudio.ReportFrontendAudioEvent(0x26, 0.0f, 1.0f);
+        gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
         Func_4f6c60(0xd, d[0xea], *(float*)(d + 0xec), 0);
         *(int*)(d + 0x78) = -1;
         return;
@@ -1611,12 +1601,12 @@ void CUnk_4f321f::Func_4f71b0() {
     if (*(int*)(d + 0x78) < 0)
         return;
     if (d[0xe9] == 0xd) {
-        gAudio.Func_512f80(0x25, 0.0f, 1.0f);
+        gAudio.ReportFrontendAudioEvent(0x25, 0.0f, 1.0f);
         d[0xe9] = -1;
     } else {
         gAudio.Func_5130f0(0, 1);
     }
-    gAudio.Func_512f80(0x22, 0.0f, 1.0f);
+    gAudio.ReportFrontendAudioEvent(0x22, 0.0f, 1.0f);
     if (*(unsigned*)(d + 0x5c) + 700 < (unsigned)gTime2) {
         Func_4f6c60(d[0x78], d[0xea], *(float*)(d + 0xec), 0);
         *(int*)(d + 0x78) = -1;
@@ -1673,7 +1663,7 @@ service:
         return;
     case 1:
         if (*(int*)(d + 0xe0) == -2) {
-            gAudio.Func_512f80(0x23, 0.0f, 1.0f);
+            gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
             Func_4f5d70();
             *(unsigned*)(d + 0x60) = gTimeInMs_4f6;
             *(int*)(d + 0x10c + d[0xe9] * 0x2c) = gTime2;
@@ -1732,7 +1722,7 @@ service:
         Func_4f5cc0();
         Func_4f56e0();
         Func_4f60e0();
-        gAudio.Func_512f80(0x23, 0.0f, 1.0f);
+        gAudio.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
         return;
     case 3:
     case 5:

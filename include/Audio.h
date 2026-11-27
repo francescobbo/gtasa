@@ -37,4 +37,9 @@ public:
     char* Func_513350(); // 0x513350  (from unit_46f3a0.cpp)
     void Func_5130f0(int a, int b);              // 0x5130f0  (from unit_4d9422.cpp)
     void Func_5140c0(unsigned char station, int a); // 0x5140c0  (from unit_4d9422.cpp)
+    char Func_5133a0();                          // 0x5133a0  (from unit_4f321f.cpp)
+    bool Func_513410();                          // 0x513410  (from unit_4f321f.cpp)
+    bool Func_513420();                          // 0x513420  (from unit_4f321f.cpp)
+    int Func_513470(int i);                      // 0x513470 (0x4f7980 on +0x2a0)  (from unit_4f321f.cpp)
+    void* Func_513480(int i);                    // 0x513480 (0x4f7e70 on +0x2a0)  (from unit_4f321f.cpp)
 };
