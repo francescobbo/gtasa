@@ -1,6 +1,7 @@
 // units.txt row 0x701f84-0x702b60 (between CPlane and CQuadBike): ambient plane / helicopter generation.
 // Placeholder names; globals and layouts by offset.
 #include <stdlib.h>
+#include "EventGroup.h"
 #include <math.h>
 #include "Vector.h"
 #include "Placeable.h"
@@ -49,7 +50,6 @@ char* Func_580060_702(CVector a, CVector b);        // 0x580060
 char* FindPedGroupOf(char* ped);            // 0x6139f0
 struct CEvent_702 { void Ctor(char* veh, float r); void Dtor(); char d[0x1c]; }; // 0x4ba010, 0x4ba0b0
 struct CGroupEvents_702 { void Func_612ef0(CEvent_702* e); };  // 0x612ef0
-struct CEventGroup_702 { void Func_4b2b30(CEvent_702* e, int a); }; // 0x4b2b30
 void SetModelIsDeletable(int id);               // 0x40a060
 void SetModelTxdIsDeletable(int id);            // 0x40a0c0
 static CVector EntPos_702(char* e) { return *(*(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4)); }
@@ -120,7 +120,7 @@ static void CreateAircraft_702() {
                     CEvent_702 ev;
                     ev.Ctor(h, 200.0f);
                     *(short*)(ev.d + 0xe) = 0x38f;
-                    ((CEventGroup_702*)(*(char**)(t + 0x47c) + 0x68))->Func_4b2b30(&ev, 0);
+                    ((CEventGroup*)(*(char**)(t + 0x47c) + 0x68))->Add((CEvent *)(&ev), 0);
                     ev.Dtor();
                 }
             }
