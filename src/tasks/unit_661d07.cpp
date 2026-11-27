@@ -487,7 +487,6 @@ CPed* Func_675780_6637(void* veh, int door);            // 0x675780 the ped in t
 int Func_675900_6637(CVehicle* veh, int door);          // 0x675900 seat index or -1
 bool Func_675530_6637(void* veh, int door);             // 0x675530 the door is usable
 bool PedsInSameGroup_6637(void* a, void* b);            // 0x613ac0
-struct CVehicleDriver_6637 { bool Func_70bcd0(CPed* ped); }; // 0x70bcd0 ped is the driver
 extern int gGameLogicState; // 0x9e2358 game logic state (2: two players)
 struct CIKChains_6637 {
     void Func_636750(const char* name, CPed* ped, CPed* other, int time, int a5, int a6, int a7, float a8,
@@ -577,7 +576,7 @@ void* CTaskComplexEnterCar::Vfunc11(void* p) {
         }
         if (!flag_10_2) {
             if (!occupant || PedsInSameGroup_6637(occupant, ped) || (occupant->field_46c & 0x20000000)) {
-                if (occupant && flag_10_0 && ((CVehicleDriver_6637*)field_c)->Func_70bcd0(occupant)) {
+                if (occupant && flag_10_0 && ((CVehicle*)field_c)->Func_70bcd0(occupant)) {
                     res = CreateSubTask(Func_675530_6637(field_c, field_14) ? 0x326 : 0x516, ped);
                     goto tail;
                 }
