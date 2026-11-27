@@ -1535,12 +1535,6 @@ struct CPaths_632 {
 extern CPaths_632 gPaths;                    // 0x9e6a90
 extern char* gPathNodes[];            // 0x9e7294 the node arrays per area (0x1c per node, +0x1a density)
 extern CCamera gCamera_632;                  // 0xbfc448
-struct CTaskInit_632 {
-    void* Func_6afbb0(CPed* partner, char a, char b, char c, float r);                  // 0x6afbb0 (0x20)
-    void* Func_6542a0(CEntity* towel, unsigned char b);                                  // 0x6542a0 CTaskComplexSunbathe (0x38)
-    void* Func_493f00(int moveState, unsigned char dir, bool b);                         // 0x493f00 (0x38)
-    void* Func_6bf5a0(CEntity* e, CVector* offset, char bone, char flags, int animId, int animGroup, bool b); // 0x6bf5a0 CTaskSimpleHoldEntity (0x3c)
-};
 struct CScriptBrains_632 { void CheckBrains(char* e, char type, int unused); }; // 0x4756e0
 extern CScriptBrains_632 gBrains;     // 0xb08648
 struct CObjectInit_632 { static void* operator new(unsigned size); void* Ctor(int model, bool create); }; // 0x5b90b0 / 0x5b8f40
@@ -1762,10 +1756,10 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
         }
         {
             void* m = CTask::operator new(0x20);
-            CTask* t = m ? (CTask*)((CTaskInit_632*)m)->Func_6afbb0(fb > fa ? b : a, 0, 1, 1, 10.0f) : 0;
+            CTask* t = m ? (CTask*)((CTaskInit*)m)->Func_6afbb0(fb > fa ? b : a, 0, 1, 1, 10.0f) : 0;
             ((CTaskMgr*)((char*)first->m_intelligence + 4))->SetTask(t, 3, 0);
             m = CTask::operator new(0x20);
-            t = m ? (CTask*)((CTaskInit_632*)m)->Func_6afbb0(fb > fa ? a : b, 1, 1, 1, 10.0f) : 0;
+            t = m ? (CTask*)((CTaskInit*)m)->Func_6afbb0(fb > fa ? a : b, 1, 1, 1, 10.0f) : 0;
             ((CTaskMgr*)((char*)second->m_intelligence + 4))->SetTask(t, 3, 0);
         }
         CVector* ap = Pos_632(a);
@@ -1956,9 +1950,9 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                                 void* mm = CTask::operator new(0x38);
                                 CTask* t = 0;
                                 if (rand() & 3)
-                                    t = mm ? (CTask*)((CTaskInit_632*)mm)->Func_6542a0(obj, 0) : 0;
+                                    t = mm ? (CTask*)((CTaskInit*)mm)->Func_6542a0(obj, 0) : 0;
                                 else
-                                    t = mm ? (CTask*)((CTaskInit_632*)mm)->Func_6542a0(obj, 1) : 0;
+                                    t = mm ? (CTask*)((CTaskInit*)mm)->Func_6542a0(obj, 1) : 0;
                                 ((CTaskMgr*)((char*)ped->m_intelligence + 4))->SetTask(t, 3, 0);
                             }
                         }
@@ -1970,7 +1964,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
             if (IsPlayerInSpecialArea()) {
                 if (rand() & 3) {
                     void* m = CTask::operator new(0x38);
-                    CTask* t = m ? (CTask*)((CTaskInit_632*)m)->Func_493f00(6, (unsigned char)Func_407320_62d(0, 8), 1) : 0;
+                    CTask* t = m ? (CTask*)((CTaskInit*)m)->Func_493f00(6, (unsigned char)Func_407320_62d(0, 8), 1) : 0;
                     ((CTaskMgr*)((char*)ped->m_intelligence + 4))->SetTask(t, 4, 0);
                 } else if (type != 6) {
                     void* m = ObjectNew_632(0x17c);
@@ -1982,7 +1976,7 @@ bool Func_632500(float near1, float near2, float far1, float far2) {
                     off.y = 0.45f;
                     off.z = 0.35f;
                     void* m2 = CTask::operator new(0x3c);
-                    CTask* t = m2 ? (CTask*)((CTaskInit_632*)m2)->Func_6bf5a0(obj, &off, 1, 1, 0x13e, 0x51, 0) : 0;
+                    CTask* t = m2 ? (CTask*)((CTaskInit*)m2)->Func_6bf5a0(obj, &off, 1, 1, 0x13e, 0x51, 0) : 0;
                     ((CTaskMgr*)((char*)ped->m_intelligence + 4))->SetTaskSecondary(t, 4);
                 }
             } else {
