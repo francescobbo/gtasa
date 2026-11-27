@@ -5,8 +5,8 @@
 class CSurfaceInfos {
 public:
     bool Func_577010(int surface); // 0x577010  (from TaskSimplePlayerOnFoot.cpp)
-    int Func_576e50(int surface); // 0x576e50 see-through  (from unit_40ff50.cpp)
-    int Func_576e70(int surface); // 0x576e70 shoot-through  (from unit_40ff50.cpp)
+    int IsSeeThrough(int surface); // 0x576e50 see-through  (from unit_40ff50.cpp)
+    int IsShootThrough(int surface); // 0x576e70 shoot-through  (from unit_40ff50.cpp)
     int Func_5771d0(int s); // 0x5771d0  (from unit_4ec0a8.cpp)
     int Func_5771f0(int s); // 0x5771f0  (from unit_4ec0a8.cpp)
     int Func_577210(int s); // 0x577210  (from unit_4ec0a8.cpp)

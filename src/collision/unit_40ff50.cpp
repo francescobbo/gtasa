@@ -1462,7 +1462,7 @@ float DistToLine(const CVector* a, const CVector* b, const CVector* p) {
     return (float)sqrt(r);
 }
 static bool SkipSurface_415(char seeThrough, char shootThrough, int s) {
-    return (seeThrough && gSurfaceInfos_415.Func_576e50(s)) || (shootThrough && gSurfaceInfos_415.Func_576e70(s));
+    return (seeThrough && gSurfaceInfos_415.IsSeeThrough(s)) || (shootThrough && gSurfaceInfos_415.IsShootThrough(s));
 }
 // the line (world space) hits anything of the col model placed by m (optionally ignoring see-through /
 // shoot-through surfaces)
@@ -1558,19 +1558,19 @@ bool ProcessLineOfSightColModel(const float* line, const CMatrix* m, const char*
     float t = *minT;
     for (int i = 0; i < *(short*)data; i++) {
         char* s = *(char**)(data + 8) + i * 0x14;
-        if (!seeThrough || !gSurfaceInfos_4162.Func_576e50((unsigned char)s[0x10]))
+        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough((unsigned char)s[0x10]))
             ProcessLineSphere_4162(l, s, cp, &t);
     }
     for (int i = 0; i < *(short*)(data + 2); i++) {
         char* b = *(char**)(data + 0xc) + i * 0x1c;
-        if (!seeThrough || !gSurfaceInfos_4162.Func_576e50((unsigned char)b[0x18]))
+        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough((unsigned char)b[0x18]))
             ProcessLineBox_411bd0(l, b, cp, &t);
     }
     ColDataGetTrianglePlanes_4149b0((CColData_414*)data);
     gStoredTriSet_9dd588 = 0;
     for (int i = 0; i < *(short*)(data + 4); i++) {
         char* tri = *(char**)(data + 0x18) + i * 8;
-        if (!seeThrough || !gSurfaceInfos_4162.Func_576e50((unsigned char)tri[6]))
+        if (!seeThrough || !gSurfaceInfos_4162.IsSeeThrough((unsigned char)tri[6]))
             ProcessLineTriangle_412b10(l, *(char**)(data + 0x14), tri, *(char**)(data + 0x1c) + i * 10, cp, &t, gStoredTri_9dd564);
     }
     if (!(t < *minT))
