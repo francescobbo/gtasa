@@ -15,4 +15,5 @@ public:
     char* Func_61d390(int a0); // 0x61d390  (from Ped.cpp)
     void Process(); // 0x623990  (from Ped.cpp)
     void Func_624900(); // 0x624900  (from Ped.cpp)
+    void* Func_61d310(); // 0x61d310  (from unit_768cb0.cpp)
 };

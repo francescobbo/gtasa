@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "PedIntel.h"
 #include "Vehicle.h"
 #include "Audio.h"
 #include "Weapon.h"
@@ -1014,7 +1015,6 @@ float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* di
 
 // ---- CWeapon::Update (callees by address; owner / info layouts by offset)
 struct CPedAudio_770 { void Func_4f1c70(int ev); };                           // 0x4f1c70
-struct CPedIntel_770 { void* Func_61d310(); };                                // 0x61d310
 struct CFx_770 { void Func_4b1a10(); };                                       // 0x4b1a10
 char* RpAnimBlendClumpGetAssociation_770(void* clump, int id);               // 0x4e07c0
 extern unsigned gPrevTimeInMs;   // 0xc0fd6c
@@ -1058,7 +1058,7 @@ void CWeapon::Update(CPed* ped) {
                     char* anim = RpAnimBlendClumpGetAssociation_770(*(void**)(owner + 0x18), id);
                     if (!anim)
                         anim = RpAnimBlendClumpGetAssociation_770(*(void**)(owner + 0x18), info->Func_6b2350());
-                    bool busy = ((CPedIntel_770*)*(char**)(owner + 0x47c))->Func_61d310() != 0;
+                    bool busy = ((CPedIntel*)*(char**)(owner + 0x47c))->Func_61d310() != 0;
                     if (anim) {
                         float t = (float)(info->Func_76d590((*(unsigned*)(owner + 0x46c) >> 26) & 1) * 0.001f);
                         if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
