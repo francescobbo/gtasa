@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Text.h"
 #include "Audio.h"
 #include "Pad.h"
 #include "Camera.h"
@@ -1196,8 +1197,7 @@ struct CFx_5cc {
     void Func_4b19b0(); // 0x4b19b0 stop
     void Func_4b1910(); // 0x4b1910 play
 };
-struct CText_5cc { char* Func_6cda20(const char* key); }; // 0x6cda20
-extern CText_5cc gText;              // 0x949960
+extern CText gText;              // 0x949960
 void PrintMessage(char* text, unsigned duration, short flag, char addToBrief); // 0x6ccbd0
 void Func_5cb0b0(void* clump, int model);       // 0x5cb0b0
 extern CCamera gCamera_bfc448_5cc;          // 0xbfc448
@@ -1251,7 +1251,7 @@ void Func_5cc740() {
         }
     }
     if (gNextCutText_c51060 < gNumCutText_c5105c && ms > gCutTextStart_c4ff30[gNextCutText_c51060]) {
-        char* t = gText.Func_6cda20(gCutTextKeys_c50030[gNextCutText_c51060]);
+        char* t = gText.Get(gCutTextKeys_c50030[gNextCutText_c51060]);
         PrintMessage(t, gCutTextDur_c4fe30[gNextCutText_c51060], 1, 1);
         gNextCutText_c51060++;
     }
