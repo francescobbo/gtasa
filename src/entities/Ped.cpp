@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "PedModelInfo.h"
 #include "ColPoint.h"
 #include "PedIntel.h"
 #include "SurfaceInfos.h"
@@ -903,9 +904,6 @@ void  InitClumpAnimData(void* clump);                     // 0x4e0da0
 void  GetPedNodeFrames(void* clump, void* frames);       // 0x4e0c50
 void* AddAnim(void* clump, int group, int anim); // 0x4ddc10
 char  IsModelInGroupOfType(int model, int group);            // 0x62dbf0
-struct CPedModelInfo_600b {
-    void Func_4d1040(void* clump);    // 0x4d1040
-};
 extern char* gModelInfos_b12818_600[]; // 0xb12818
 extern char* gPedStats_c98f84;         // 0xc98f84: 0x34 per stat type
 extern int gPluginAnim;    // 0xbd6f4c
@@ -947,7 +945,7 @@ void CPed::SetModelIndex(int id) {
         m_member50c.m_flags |= 2;
     *(char**)(*(char**)(gPluginAnim + (char*)m_rwObject) + 0xc) = (char*)this + 0x4d8;
     if (!*(int*)(mi + 0x34))
-        ((CPedModelInfo_600b*)mi)->Func_4d1040(m_rwObject);
+        ((CPedModelInfo*)mi)->Func_4d1040(m_rwObject);
     UpdateRpHAnim();
 }
 
