@@ -3808,10 +3808,6 @@ struct CTaskMgr_536 {
     int Func_6ad9d0(int i);       // 0x6ad9d0 primary task i
     char* FindTaskByType(int t);  // 0x6ad8f0
 };
-struct CIntel_536 {
-    char* Func_61d390(char a); // 0x61d390
-    char* Func_61d4b0();       // 0x61d4b0
-};
 struct CSubCam_536 {
     bool Func_516ee0(); // 0x516ee0
     bool Func_516350(); // 0x516350
@@ -4451,7 +4447,7 @@ after_37:
             goto check_30;
         }
         if ((m == 0x35 || m == 0x37 || m == 0x41) && TGT_536 && TYPE_536(TGT_536) == 3) {
-            bool hasTask = ((CIntel_536*)*(char**)(TGT_536 + 0x47c))->Func_61d4b0() != 0;
+            bool hasTask = ((CIntel*)*(char**)(TGT_536 + 0x47c))->Func_61d4b0() != 0;
             if (gMode_bfd4b8_536 == 0x35 && *(short*)AC_536(0x180) == 4 && !hasTask) {
                 char* t = TGT_536;
                 char* o = *(char**)(t + 0x71c);
@@ -4658,7 +4654,7 @@ done:
             // first person: hide the player (+0x1c bit 7) and what he holds
             if (*(unsigned char*)(FindPlayerPed_536(-1) + 0x1c) & 0x80) {
                 *(unsigned*)(FindPlayerPed_536(-1) + 0x1c) &= 0xffffff7f;
-                char* task = ((CIntel_536*)*(char**)(FindPlayerPed_536(-1) + 0x47c))->Func_61d390(0);
+                char* task = (char *)(((CIntel*)*(char**)(FindPlayerPed_536(-1) + 0x47c))->Func_61d390(0));
                 if (task && *(char**)(task + 8))
                     *(unsigned*)(*(char**)(task + 8) + 0x1c) &= 0xffffff7f;
             }
