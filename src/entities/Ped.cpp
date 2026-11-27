@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "TaskMgr.h"
 #include "Intel.h"
 #include "EventGroup.h"
 #include "Weapon.h"
@@ -534,9 +535,6 @@ tail:
         m_physicalFlags |= 0x1000;
 }
 
-struct CTaskMgr_5ff {
-    void* FindTaskByType(int type); // 0x6ad8f0
-};
 void WorldRemove_5ff(CEntity* e); // 0x57c480
 void WorldAdd_5ff(CEntity* e);    // 0x57c410
 // slot 14 (teleport to x, y, z): tasks flushed (players, or with task 0x2c0), out of the world, moved,
@@ -544,7 +542,7 @@ void WorldAdd_5ff(CEntity* e);    // 0x57c410
 // 0x5fff30
 void CPed::Teleport(int a0, int a1, int a2, int) {
     int type = *(int*)((char*)this + 0x598);
-    if (type == 0 || type == 1 || ((CTaskMgr_5ff*)((char*)m_intelligence + 4))->FindTaskByType(0x2c0))
+    if (type == 0 || type == 1 || ((CTaskMgr*)((char*)m_intelligence + 4))->FindTaskByType(0x2c0))
         ((CUnk_61bb76*)m_intelligence)->Func_61da30(true);
     WorldRemove_5ff(this);
     float x = *(float*)&a0, y = *(float*)&a1, z = *(float*)&a2;
