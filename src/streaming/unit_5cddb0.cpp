@@ -125,9 +125,6 @@ void SetAtomicModelInfoFlags_5ce1b0(char* m, unsigned f) {
 char* AddAtomicModel_4d0810(int id);       // 0x4d0810
 char* AddDamageAtomicModel_4d0850(int id); // 0x4d0850
 unsigned HashKeyUpper(const char* s);      // 0x54d090
-struct CModelInfoSlot_5ce {
-    void SetTexDictionary(const char* name); // 0x4ceb30
-};
 // objs line: "id model txd [count] dist.. flags"; 0x1000 = damage atomic
 // 0x5ce340
 int LoadObject_5ce340(const char* l) {
@@ -148,7 +145,7 @@ int LoadObject_5ce340(const char* l) {
     char* m = (flags & 0x1000) ? AddDamageAtomicModel_4d0850(id) : AddAtomicModel_4d0810(id);
     *(float*)(m + 0x18) = dist;
     *(unsigned*)(m + 4) = HashKeyUpper(model);
-    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    ((CModelInfoSlot*)m)->SetTexDictionary(txd);
     SetAtomicModelInfoFlags_5ce1b0(m, flags);
     return id;
 }
@@ -187,7 +184,7 @@ int LoadTimeObject_5ce4a0(const char* l) {
     CTimeInfo_5ce* t = (CTimeInfo_5ce*)((CClumpVirt_5ce*)m)->v5_GetTimeInfo();
     *(float*)(m + 0x18) = dist;
     *(unsigned*)(m + 4) = HashKeyUpper(model);
-    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    ((CModelInfoSlot*)m)->SetTexDictionary(txd);
     t->on = (unsigned char)on;
     t->off = (unsigned char)off;
     SetAtomicModelInfoFlags_5ce1b0(m, flags);
@@ -207,7 +204,7 @@ int LoadWeaponObject_5ce640(const char* l) {
     char* m = AddWeaponModel_4d0950(id);
     *(unsigned*)(m + 4) = HashKeyUpper(model);
     *(float*)(m + 0x18) = dist;
-    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    ((CModelInfoSlot*)m)->SetTexDictionary(txd);
     ((CClumpVirt_5ce*)m)->SetAnimFile(anim);
     ((CModelInfoSlot*)m)->SetColModel(gColModel_9e0b50, false);
     return id;
@@ -224,7 +221,7 @@ int LoadClumpObject_5ce6c0(const char* l) {
         return -1;
     char* m = AddClumpModel_4d0990(id);
     *(unsigned*)(m + 4) = HashKeyUpper(model);
-    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    ((CModelInfoSlot*)m)->SetTexDictionary(txd);
     ((CModelInfoSlot*)m)->SetColModel(gColModel_9e057c, false);
     return id;
 }
@@ -242,7 +239,7 @@ int LoadAnimatedClump_5ce740(const char* l) {
         return -1;
     char* m = AddClumpModel_4d0990(id);
     *(unsigned*)(m + 4) = HashKeyUpper(model);
-    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    ((CModelInfoSlot*)m)->SetTexDictionary(txd);
     *(float*)(m + 0x18) = dist;
     ((CClumpVirt_5ce*)m)->SetAnimFile(anim);
     SetBaseModelInfoFlags_5ce130(m, flags);
@@ -1175,7 +1172,7 @@ int LoadVehicleObject_5d1570(const char* l) {
            &frq, &flags, &comprules, &wheel, &front, &rear, &upgrade);
     char* m = AddVehicleModel_4d09d0(id);
     *(unsigned*)(m + 4) = HashKeyUpper(model);
-    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    ((CModelInfoSlot*)m)->SetTexDictionary(txd);
     short slot = *(short*)(m + 0xa);
     CTxdDef_5d1* d = (gTxdPool->flags[slot] & 0x80) ? 0 : &gTxdPool->objects[slot];
     d->parent = (short)vehTxd;
@@ -1241,7 +1238,7 @@ int LoadPedObject_5d1e20(const char* l) {
            anims, &radio1, &radio2, voiceType, voice1, voice2);
     char* m = AddPedModel_4d0a10(id);
     *(unsigned*)(m + 4) = HashKeyUpper(model);
-    ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
+    ((CModelInfoSlot*)m)->SetTexDictionary(txd);
     ((CClumpVirt_5ce*)m)->SetAnimFile(anims);
     ((CModelInfoSlot*)m)->SetColModel(gColModel_9e0970, false);
     *(int*)(m + 0x28) = FindPedType_6250f0(type);
