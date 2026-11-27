@@ -249,10 +249,6 @@ class CTaskAllocator* Func_615fd0(CPedGroup* g, CPed* o, CPed* p) {
 // response 0x5e3 (a greeting): as 0x615fd0 with "CompGreetResp" and a random greeting 0..5 (the
 // partner event's type is that + 1)
 extern const char g_str_8b74f0[]; // 0x8b74f0 "CompGreetResp"
-struct CTaskRaw_6162 {
-    void* Ctor_6b0800(const char* name, void* target, unsigned char b, float f, int n, CVector v); // 0x6b0800 (0x78)
-    void Func_6b08b0();                                                                             // 0x6b08b0 dtor
-};
 // 0x616260
 class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     if (!o || !((CUnk_6ac4b8_2*)((char*)o->m_intelligence + 4))->FindTaskByType(0x390))
@@ -288,7 +284,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
     CVector zero;
     zero.x = zero.y = zero.z = 0.0f;
     char task[0x78];
-    ((CTaskRaw_6162*)task)->Ctor_6b0800(g_str_8b74f0, o, 1, 0.0f, greet, zero);
+    ((CTask*)task)->Ctor_6b0800(g_str_8b74f0, o, 1, 0.0f, greet, zero);
     g->intel.SetTask_612fe0(best, (CTask*)task, g->intel.pairs_c, -1, false);
     CEventCreatePartnerTask ev(greet + 1, best, false, 0.0f);
     ((CEventGroupView_617*)((char*)o->m_intelligence + 0x68))->Add(&ev, 0);
@@ -299,7 +295,7 @@ class CTaskAllocator* Func_616260(CPedGroup* g, CPed* o, CPed* p) {
             gIkMgr.Func_636750((int)g_str_8b74f0, q, (int)best, RandomRange(3000, 6000), 5, 0, true, 0.25f, 500, 3, 0);
     }
     g->field_0 = (int)o;
-    ((CTaskRaw_6162*)task)->Func_6b08b0();
+    ((CTask*)task)->Func_6b08b0();
     return 0;
 }
 
