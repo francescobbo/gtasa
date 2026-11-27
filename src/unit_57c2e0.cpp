@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "PedModelInfo.h"
 #include "GroupMembers.h"
 #include "PedIntel.h"
 #include "EventGroup.h"
@@ -745,7 +746,6 @@ struct CColDataTmp_580 {
     char rest[0x30 - 0xc];
 };
 struct CColPointTmp_580 { void Assign(CColPointTmp_580* o); float point[4]; char rest[0x2c - 0x10]; }; // 0x41aa00
-struct CPedModelInfo_580 { char* Func_4d11f0(void* clump); }; // 0x4d11f0 (the ped's col model for its clump)
 bool ProcessLineOfSightColModel2(void* line, CMatrix* m, void* col, void* colPoint, float* dist, bool a5, bool a6); // 0x416040
 extern char* gModelInfos_580[];                               // 0xb12818
 extern unsigned char g_93eb11;                               // 0x93eb11
@@ -826,7 +826,7 @@ bool Func_5801d0(CPtrNode_57c** list, void* line, void* colPoint, float* dist, C
         if ((e->m_typeStatus & 7) == 3) {
             if ((e->m_flags & 1) || *(int*)((char*)e + 0xfc) || (deadPeds && !((CPed*)e)->IsAlive())
                 || (flaggedPeds && (*(unsigned*)((char*)e + 0x478) & 0x100000)))
-                col = ((CPedModelInfo_580*)gModelInfos_580[e->m_modelIndex])->Func_4d11f0(e->m_rwObject);
+                col = ((CPedModelInfo*)gModelInfos_580[e->m_modelIndex])->Func_4d11f0(e->m_rwObject);
         } else if (e->m_flags & 1)
             col = (char*)((CEntityCol_57c*)e)->GetColModel();
         if (col && *(char**)(col + 0x2c)) {
