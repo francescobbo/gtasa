@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "PedPool.h"
 #include "Text.h"
 #include "Audio.h"
 #include "EventGroup.h"
@@ -485,8 +486,7 @@ short FindGarageIndex(const char* name);             // 0x44a550
 extern char gGarages_47b[][0xd8];                        // 0x9e3ac0
 extern CAudio gAudio_47b;                            // 0x93c998
 char Func_513310();                                  // 0x513310
-struct CPedPool_47b { char* AtHandle(int h); };          // 0x4049e0
-extern CPedPool_47b* gPedPool_47b;                       // 0xc018a8
+extern CPedPool* gPedPool_47b;                       // 0xc018a8
 int GetFatAndMuscle();                               // 0x5701b0
 extern unsigned short gPickupModel_93fe60_47b;           // 0x93fe60
 extern unsigned short g_93ffe0;           // 0x93ffe0
