@@ -1,6 +1,7 @@
 
 
 #include "Automobile.h"
+#include "EntityDel.h"
 #include "Bike.h"
 
 
@@ -2658,7 +2659,6 @@ extern ObjectPool<CVehicleSlot_71c>* gVehiclePool; // 0xc018ac
 // ---- CVehicle dtor (callees by address, layout by offset)
 void RecordVehicleDeleted(CVehicle* v);             // 0x4633e0
 void RemoveTxdRef_766090(int slot);                // 0x766090
-struct CEntityDel_71c { void Func_543910(); }; // 0x543910
 void ClearBlip(int type, int handle);    // 0x5a52d0
 struct CFire_71c { void Func_549220(); };      // 0x549220
 extern CFxManager gFxManager_71c;          // 0xb12650
@@ -2687,7 +2687,7 @@ CVehicle::~CVehicle() {
         *(short*)(v + 0x59a) = -1;
     }
     ((CVehicle_70b3*)this)->Func_70dcb0();
-    ((CEntityDel_71c*)this)->Func_543910();
+    ((CEntityDel*)this)->Func_543910();
     int idx = (char(*)[0xa18])v - (char(*)[0xa18])gVehiclePool->objects;
     ClearBlip(1, *(unsigned char*)&gVehiclePool->flags[idx] + (idx << 8));
     typedef void (__thiscall* VF)(void*);
