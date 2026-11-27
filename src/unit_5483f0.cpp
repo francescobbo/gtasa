@@ -1680,13 +1680,7 @@ extern float g_ccef30;       // 0xccef30: aspect ratio
 extern char g_bfff40[4];     // 0xbfff40: clear colour
 extern char g_cceee0;        // 0xcceee0
 
-struct CClass_bfc448_54e {
-    void Func_5172f0(float a, short b); // 0x5172f0
-    void Func_517d00();                // 0x517d00
-    void Func_517e30();                // 0x517e30
-    void Func_518690(char a, char b, char c); // 0x518690
-};
-extern CClass_bfc448_54e gCamera_54e; // 0xbfc448
+extern CCamera gCamera_54e; // 0xbfc448
 void DrawRect(const CRect& r, const unsigned char* c); // 0x757690
 extern char g_c0fd3a_54e; // 0xc0fd3a
 extern char g_c0fd39_54e; // 0xc0fd39
@@ -1973,12 +1967,12 @@ void Func_54e9a0() {
     if (g_ca3c75_54e == 1) {
         if (g_c0fd74_54e - g_ca3c78_54e > g_946378_54e) {
             g_ca3c75_54e = 0;
-            gCamera_54e.Func_5172f0(3.0f, 1);
+            gCamera_54e.Fade(3.0f, 1);
             gCamera_54e.Func_517d00();
             gCamera_54e.Func_517e30();
         } else {
-            gCamera_54e.Func_518690(0, 0, 0);
-            gCamera_54e.Func_5172f0(0.0f, 0);
+            gCamera_54e.RestoreWithJumpCut(0, 0, 0);
+            gCamera_54e.Fade(0.0f, 0);
             gCamera_54e.Func_517d00();
         }
     }
