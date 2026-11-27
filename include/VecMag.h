@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CVecMag {
 public:
+    float Magnitude(); // 0x408600  (from unit_49f47b.cpp)
 };

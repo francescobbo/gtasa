@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "VecMag.h"
 #include "TaskManager.h"
 #include "Text.h"
 #include "Camera.h"
@@ -771,7 +772,6 @@ extern CText gText;                              // 0x949960
 struct CFrontEndAudio_4a2 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
 extern CFrontEndAudio_4a2 gAudio;            // 0x93c998
 extern CCamera gCamera;                         // 0xbfc448
-struct CVecMag_4a2 { float Magnitude(); };                 // 0x408600
 struct CEntPos_4a2 { CVector* GetPosition(); }; // 0x404b30
 
 // unique stunt jumps: start when the player's vehicle is fast in a start box, slow motion and a
@@ -791,7 +791,7 @@ void Func_4a2820() {
         if (v->Func_70b040() == 4 || *(char**)(veh + 0x460) != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
             veh[0xb9])
             return;
-        float speed = ((CVecMag_4a2*)(veh + 0x44))->Magnitude() * 50.0;
+        float speed = ((CVecMag*)(veh + 0x44))->Magnitude() * 50.0;
         if (speed < 20.0f)
             return;
         ObjectPool<CPoolSlot_4a2>* pool = gPool_b120b8_2;
