@@ -1,4 +1,5 @@
 #include "AESound.h"
+#include "Text.h"
 #include "AEUserTracks.h"
 #include "Pad.h"
 #include <math.h>
@@ -767,8 +768,7 @@ void CClass_93b9e0::Func_4f5470(char v) {
 
 // the stream channel's volume: full while playing; while paused only when +3 asks (+5 records the
 // pause); a radio with no retune request pending and no front-end hold (0x513420) stops
-struct CText_4f5 { char* Get(const char* key); }; // 0x6cda20
-extern CText_4f5 gText;                        // 0x949960
+extern CText gText;                        // 0x949960
 // 0x4f54d0
 char* CUnk_4f321f::Func_4f54d0(char station) {
     char key[8];
