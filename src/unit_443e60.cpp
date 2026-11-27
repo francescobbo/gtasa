@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "EventGroup.h"
 #include "Pad.h"
 #include "Camera.h"
 #include "events/EventClasses.h"
@@ -788,7 +789,6 @@ extern CPool_448* gPedPool;     // 0xc018a8
 void ClearBlip(int type, int handle);           // 0x5a52d0
 CTask* GetWanderTaskByPedType(char* ped);        // 0x69ece0
 int GetPedDecisionMaker(int pedType);            // 0x625370 (address of 0x14 bytes)
-struct CEventGroup_448 { void Add(void* ev, int b); }; // 0x4b2b30
 // mission peds (+0x474 bit 12) become random peds (blip removed; with wander, a wander task and their type's
 // decision maker); with blips, the blips of flagged (bit 13) peds go too; returns the count
 // 0x448b40
@@ -809,7 +809,7 @@ int ReleaseMissionPeds_448b40(char blips, char wander) {
                 *(unsigned*)(p + 0x474) &= ~0x2000u;
                 if (wander) {
                     CEventScriptCommand ev(3, GetWanderTaskByPedType(p), false);
-                    ((CEventGroup_448*)(*(char**)(p + 0x47c) + 0x68))->Add(&ev, 0);
+                    ((CEventGroup*)(*(char**)(p + 0x47c) + 0x68))->Add(&ev, 0);
                     char* dm = (char*)GetPedDecisionMaker(*(int*)(p + 0x598));
                     memcpy(p + 0x4e0, dm, 0x14);
                 }
