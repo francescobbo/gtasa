@@ -1,4 +1,5 @@
 #include "Object.h"
+#include "StreamedScripts.h"
 #include "IdList.h"
 #include "PathFind.h"
 #include "Ped.h"
@@ -1172,8 +1173,7 @@ extern CPathFind gPaths_40d;                          // 0x9e6a90
 void  LoadAnimFile(void* stream, bool a, int b);   // 0x4dea80
 void  CreateAnimAssocGroups();                                      // 0x4dde40
 void  LoadCarRecording_45ef00(void* stream, int id, int size); // 0x45ef00
-struct CStreamedScripts_407 { bool LoadStreamedScript(void* stream, int id); }; // 0x476040
-extern CStreamedScripts_407 gStreamedScripts_407; // 0xabf4d0
+extern CStreamedScripts gStreamedScripts_407; // 0xabf4d0
 extern char gAnimBlocks_bd4ba0[][0x20];              // 0xbd4ba0: +0 of each 0x20-byte anim block (+0x10 of the record)
 // the model may be removed again: off the "keep" flag (2); already loaded ones go back on the
 // loaded list, others are removed unless still wanted (8)

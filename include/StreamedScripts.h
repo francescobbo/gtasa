@@ -5,4 +5,5 @@
 class CStreamedScripts {
 public:
     void Init(); // 0x475e50  (from unit_5cddb0.cpp)
+    bool LoadStreamedScript(void* stream, int id); // 0x476040  (from unit_4071e0.cpp)
 };
