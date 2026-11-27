@@ -1,4 +1,5 @@
 #include "Automobile.h"
+#include "PathFind.h"
 #include "ModelInfo.h"
 #include "AutoPilot.h"
 #include "CarPathLink.h"
@@ -39,13 +40,7 @@ extern int gVehiclePathNodeCount_42d[]; // 0x9e7b54 (count per area, used by the
 float DistToLine(const CVector* a, const CVector* b, const CVector* p); // 0x415cd0
 static short FirstLink_42d(unsigned a) { return *(short*)(gPathNodes_42d[a & 0xffff] + (a >> 16) * 0x1c + 0x10); }
 static int NumLinks_42d(unsigned a) { return gPathNodes_42d[a & 0xffff][(a >> 16) * 0x1c + 0x18] & 0xf; }
-struct CPathTileCoords_42d {
-    int Column(float x); // 0x4511f0
-    int Row(float y); // 0x451220
-    float ColumnMin(int column); // 0x451250
-    float RowMin(int row); // 0x451270
-};
-extern CPathTileCoords_42d gPathTileCoords_42d; // 0x9e6a90
+extern CPathFind gPathTileCoords_42d; // 0x9e6a90
 
 static CVector LinkNodePosition_42d(const char* node) {
     const short* xyz = (const short*)(node + 8);
@@ -198,8 +193,8 @@ void Func_42ecb0(char* v) {
 // 0x42dbc0
 void FindNearbyDirectedRoadLink_42dbc0(CVehicle* vehicle, unsigned* from, unsigned* to) {
     const CVector position = *vehicle->GetPosition();
-    int column = gPathTileCoords_42d.Column(position.x);
-    int row = gPathTileCoords_42d.Row(position.y);
+    int column = gPathTileCoords_42d.ColumnFromCoordinate(position.x);
+    int row = gPathTileCoords_42d.RowFromCoordinate(position.y);
     float offsetX = position.x - gPathTileCoords_42d.ColumnMin(column);
     float offsetY = position.y - gPathTileCoords_42d.RowMin(row);
     int firstColumn = column - (offsetX < 200.0);

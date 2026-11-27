@@ -17,4 +17,6 @@ public:
     void Func_4564e0(int a, CVector* from, CVector* to, int* lastNode, int* route); // 0x4564e0 a node route  (from unit_6939c0.cpp)
     char Func_4549a0(CVector pos, float radius); // 0x4549a0  (from unit_4071e0.cpp)
     void Func_4557c0(int a, CVector pos, int* prevNode, int* curNode, unsigned char dir, unsigned char* outDir); // 0x4557c0  (from unit_693530.cpp)
+    float ColumnMin(int column); // 0x451250  (from unit_427520.cpp)
+    float RowMin(int row); // 0x451270  (from unit_427520.cpp)
 };
