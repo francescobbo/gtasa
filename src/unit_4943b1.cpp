@@ -59,7 +59,6 @@ struct CTaskPause_lb { void Ctor_494050(int duration); };        // 0x494050 CTa
 struct CTaskDie_lb { void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); }; // 0x652310
 extern char gVtbl[];       // 0x8a3968 (the run-anim task's vtable for 0x5c3)
 extern const char gAnimName_8a3990_lb[]; // 0x8a3990
-struct CTask494270_lb { void Ctor_494270(int time); }; // 0x494270
 struct CTask4938d0_lb { CTask4938d0_lb* Ctor_4938d0(int time); }; // 0x4938d0
 struct CTask65e5f0_lb { void Ctor_65e5f0(char* veh, int time); }; // 0x65e5f0
 extern int gTime_8b9664_lb;          // 0x8b9664
@@ -212,7 +211,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         void* t = TaskNew(0x34);
         if (t) {
             if (command == 0x5c4)
-                ((CTask494270_lb*)t)->Ctor_494270(time);
+                ((CTask*)t)->Ctor_494270(time);
             else
                 t = ((CTask4938d0_lb*)t)->Ctor_4938d0(time);
         }
