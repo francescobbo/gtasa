@@ -1,4 +1,5 @@
 #include "Matrix.h"
+#include "QuadTree.h"
 #include "EntryExit.h"
 #include "Rect.h"
 #include <math.h>
@@ -549,8 +550,7 @@ int AddEntryExit(float x, float y, float z, float angle, float w, float h, float
 // as that header's 0.0004f * 10.0 (230 copies; placeholder names, the header is unknown).
 extern float g_9145ec; // 0x9145ec
 struct CEntryExit3c_442 { char b[0x3c]; };
-struct CQuadTree_4428 { void DeleteItem(void* item); }; // 0x568630
-extern CQuadTree_4428* gEntryExitTree_4428; // 0x9e22a8
+extern CQuadTree* gEntryExitTree_4428; // 0x9e22a8
 extern ObjectPool<CEntryExit3c_442>* gEntryExitPool_442; // 0x9e22b0
 // deletes entry exit i (out of the quad tree, back to the pool) when in use
 // 0x4428b0
