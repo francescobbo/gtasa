@@ -5,4 +5,6 @@
 class CDirectory {
 public:
     bool FindItem(const char* name, unsigned* offset, unsigned* size); // 0x541db0  (from unit_4071e0.cpp)
+    void Init(int n, void* entries); // 0x541c10  (from unit_5bb5d7.cpp)
+    void ReadDirFile(const char* name); // 0x541c70  (from unit_5bb5d7.cpp)
 };

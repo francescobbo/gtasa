@@ -1,4 +1,5 @@
 #include <string.h>
+#include "Directory.h"
 #include "TaskMgr.h"
 #include <stdio.h>
 #include "Ped.h"
@@ -916,7 +917,6 @@ void** Func_5beb10(void** tex, int slot, unsigned key, int* nextSlot) {
 }
 
 // RenderWare (and RpSkin / RpHAnim plugin) calls of the builder; placeholder names
-struct CDirectory_5bf { void Init(int n, void* entries); void ReadDirFile(const char* name); }; // 0x541c10 0x541c70
 extern char gPlayerImgEntries_c4a820[]; // 0xc4a820
 extern char* gDefaultClothes_943634[5]; // 0x943634 model names for empty slots 0-4
 extern char* gClothesTexNames_943678[10]; // 0x943678 texture names of the 10 materials
@@ -1163,8 +1163,8 @@ void Func_5bf2c0(int* hier, char** geomOut, void** weightsOut, void** indicesOut
 // 0x5bf730
 void* Func_5bf730(void* clump, void* txd, CUnk_5bb5f0* desc, CUnk_5bb5f0* old, int a4) {
     CUnk_5bb5f0 local;
-    ((CDirectory_5bf*)&gPlayerImgDir)->Init(0x226, gPlayerImgEntries_c4a820);
-    ((CDirectory_5bf*)&gPlayerImgDir)->ReadDirFile("MODELS\\PLAYER.IMG");
+    ((CDirectory*)&gPlayerImgDir)->Init(0x226, gPlayerImgEntries_c4a820);
+    ((CDirectory*)&gPlayerImgDir)->ReadDirFile("MODELS\\PLAYER.IMG");
     for (int s = 0; s < 5; s++)
         if (!desc->field_0[s])
             ((CUnk_5bb5d7*)desc)->Func_5bb660(gDefaultClothes_943634[s], s);
