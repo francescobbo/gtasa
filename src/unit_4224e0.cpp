@@ -1,4 +1,5 @@
 #include <math.h>
+#include "IdList.h"
 #include "Wanted.h"
 #include "PedIntel.h"
 #include "EventGroup.h"
@@ -587,8 +588,7 @@ extern int g_abbe10;             // 0xabbe10: a forced car model (-1 none)
 extern unsigned char* gCurrentZoneInfo; // 0xc98fd8 (bytes 0..9: gang densities)
 extern unsigned short gGangCarModels[][23]; // 0xc9c3cc
 extern char gStreamingLoaded_426[][0x14];  // 0x95c8b0
-struct CIdList_426 { int ChooseModel(int a, int b); }; // 0x62f680
-extern CIdList_426 gAppropriateCars_426;    // 0xc9bd50
+extern CIdList gAppropriateCars_426;    // 0xc9bd50
 char Func_446950();                     // 0x446950
 int  Func_632290_426(int gang);             // 0x632290
 int  ChoosePoliceCarModel_426(int noFifth); // 0x422b70

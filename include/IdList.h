@@ -5,4 +5,5 @@
 class CIdList {
 public:
     int CountMembers(); // 0x62f660  (from unit_4071e0.cpp)
+    int ChooseModel(int a, int b); // 0x62f680  (from unit_4224e0.cpp)
 };
