@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Text.h"
 #include "EventGroup.h"
 #include "Camera.h"
 #include "Pad.h"
@@ -65,8 +66,7 @@ extern unsigned char gClockHours; // 0xbfd4c7 (the clock hour, judging by the on
 extern char g_c017fc;          // 0xc017fc
 extern unsigned char g_c017fd; // 0xc017fd
 CPad* GetPad(int i);               // 0x550530
-class CClass_949960 { public: char* Get(const char* key); }; // 0x6cda20
-extern CClass_949960 gText;          // 0x949960
+extern CText gText;          // 0x949960
 void SetHelpMessage(const char* text, int, int, int); // 0x594cb0
 float GetStatValue(unsigned short a0);       // 0x56f540
 void DecrementStat(int stat, float v);        // 0x570810
