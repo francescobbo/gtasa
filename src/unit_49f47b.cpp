@@ -771,10 +771,6 @@ struct CFrontEndAudio_4a2 { void Func_512f80(int ev, float a, float b); }; // 0x
 extern CFrontEndAudio_4a2 gAudio;            // 0x93c998
 extern CCamera gCamera;                         // 0xbfc448
 struct CVecMag_4a2 { float Magnitude(); };                 // 0x408600
-struct CVehUSJ_4a2 {
-    int Func_70b040();       // 0x70b040
-    CPed* Func_70cbb0(); // 0x70cbb0 a ped of this vehicle or null
-};
 struct CEntPos_4a2 { CVector* GetPosition(); }; // 0x404b30
 
 // unique stunt jumps: start when the player's vehicle is fast in a start box, slow motion and a
@@ -790,7 +786,7 @@ void Func_4a2820() {
     case 0: {
         if (!g_b120c0 || info[0xdc] || !(*(unsigned*)(ped + 0x46c) & 0x100) || !veh)
             return;
-        CVehUSJ_4a2* v = (CVehUSJ_4a2*)veh;
+        CVehicle* v = (CVehicle*)veh;
         if (v->Func_70b040() == 4 || *(char**)(veh + 0x460) != ped || v->Func_70b040() == 5 || v->Func_70b040() == 3 ||
             veh[0xb9])
             return;
@@ -848,7 +844,7 @@ void Func_4a2820() {
         }
         gUSJTimer_b120c4 = before + DrivingStatFrameTime();
         if (gUSJTimer_b120c4 > 1000 && before <= 1000 && FindPlayerVehicle_4a2(-1, false)) {
-            CPed* p = ((CVehUSJ_4a2*)FindPlayerVehicle_4a2(-1, false))->Func_70cbb0();
+            CPed* p = ((CVehicle*)FindPlayerVehicle_4a2(-1, false))->Func_70cbb0();
             if (p)
                 p->Say(0x25, 0, 1.0f, 0, 0, 0);
         }
