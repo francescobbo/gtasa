@@ -1,4 +1,5 @@
 #include <new>
+#include "EventHandler.h"
 #include "Intel.h"
 #include <stdio.h>
 #include <string.h>
@@ -36,7 +37,6 @@ class CTask;
 #include "Event.h"
 struct CIntelSub2_623;
 struct CEventGroup_623b { void Add(void* ev, int b); bool Func_4b2d00(void* ev); bool Func_4b2db0(void* ev); }; // 0x4b2b30, 0x4b2d00, 0x4b2db0
-struct CEventHandlerRaw_623 { CEvent* Func_4c1cf0(); }; // 0x4c1cf0 (intelligence +0x38)
 struct CTaskMgrRaw_623 {
     CTask* Func_6adb90();             // 0x6adb90
     char* Func_6ad990(int a, int b);  // 0x6ad990
@@ -382,8 +382,8 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         ((CEventGroup_623b*)(intel + 0x68))->Add(ev, 0);
         ((CEvent*)ev)->Dtor_4b85f0();
     } else if (*f46c & 0x200) {
-        CEvent* cur = ((CEventHandlerRaw_623*)(intel + 0x38))->Func_4c1cf0();
-        if (!cur || ((CEventHandlerRaw_623*)(intel + 0x38))->Func_4c1cf0()->GetEventType() != 0x21)
+        CEvent* cur = ((CEventHandler*)(intel + 0x38))->Func_4c1cf0();
+        if (!cur || ((CEventHandler*)(intel + 0x38))->Func_4c1cf0()->GetEventType() != 0x21)
             *f46c &= ~0x200u;
     }
     if (*(int*)(ped + 0x730)) {
