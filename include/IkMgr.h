@@ -1,4 +1,5 @@
 #pragma once
+struct CVector;
 class CPed;
 // CIkMgr: shared class of the units' copies CIkMgr_61e, CIkMgr_669, CIkMgr_687, CIkMgr_691, CIkMgr_697, CIkMgr_6b0, CIkMgr_6b26 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
@@ -7,4 +8,5 @@ class CIkMgr {
 public:
     bool Func_635f30(CPed* ped); // 0x635f30  (from unit_667c00.cpp)
     void Func_636020(CPed* ped, int t); // 0x636020  (from unit_667c00.cpp)
+    void Func_636750(int a1, CPed* ped, int a3, int a4, int a5, CVector* pos, bool a7, float a8, int a9, int a10, char force); // 0x636750  (from TaskComplexGangFollower.cpp)
 };
