@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "HudColours.h"
 #include "ObjectPool.h"
 #include "StreamedScripts.h"
 #include "MissionEntities.h"
@@ -504,10 +505,7 @@ int GenerateNewPickup_47b(float px, float py, float pz, short model, unsigned ch
                           bool forced, const char* name); // 0x45b650
 void Func_59f150_90e(unsigned char a, unsigned char b); // 0x59f150
 void Func_459ae0_94a(int a, unsigned short b);          // 0x459ae0
-struct CHudColours_904 {
-    unsigned* Func_59c7a0(unsigned* out, unsigned char i); // 0x59c7a0 colour i (rgba)
-};
-extern CHudColours_904 gHudColours;               // 0xc3633c
+extern CHudColours gHudColours;               // 0xc3633c
 // commands 2300-2399; written lazily: a command not written yet stops at its original case label
 // 0x47bbc0
 char CRunningScript::ProcessCommands2300To2399(int command) {
@@ -585,7 +583,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
     case 0x904: { // hud colour (param) -> r, g, b, a
         CollectParameters(1);
         unsigned c;
-        gHudColours.Func_59c7a0(&c, (unsigned char)gScriptParams[0]);
+        gHudColours.GetRGBA((CRGBA_72f340 *)(&c), (unsigned char)gScriptParams[0]);
         gScriptParams[0] = c & 0xff;
         gScriptParams[1] = c >> 8 & 0xff;
         gScriptParams[2] = c >> 16 & 0xff;
