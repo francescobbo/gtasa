@@ -196,7 +196,6 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
 bool Func_6755e0(void* veh);                      // 0x6755e0
 int Func_675600(void* ped);                       // 0x675600
 char* Func_560ee0_6627(int player);                    // 0x560ee0 the player's ped
-struct CPlayerInfo_6627 { void Func_560750(CEntity* e); }; // 0x560750 sets the +0xd8 reference
 extern char gPlayerInfos_6627[][0x190];                // 0xc100d0
 extern unsigned char gPlayerIndex_6627;                // 0xc100bc
 bool Func_6753b0(void* veh, int doorA, int doorB); // 0x6753b0 either door marked in use
@@ -251,7 +250,7 @@ void* CTaskComplexEnterCar::Vfunc8(void* p) {
         return CreateSubTask(0x516, ped);
     case 0xd0:
         if ((CPed*)Func_560ee0_6627(-1) == ped)
-            ((CPlayerInfo_6627*)gPlayerInfos_6627[gPlayerIndex_6627])->Func_560750(0);
+            ((CPlayerInfo*)gPlayerInfos_6627[gPlayerIndex_6627])->Func_560750(0);
         if (flag_10_3) {
             CreateSubTask(0x516, ped); // sic: dropped
             return Vfunc9(ped);
