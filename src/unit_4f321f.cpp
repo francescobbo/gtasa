@@ -1,4 +1,5 @@
 #include "AESound.h"
+#include "VecMag.h"
 #include "Text.h"
 #include "AEUserTracks.h"
 #include "Pad.h"
@@ -846,7 +847,6 @@ struct CAEHardwareVol_4f5 {                         // 0xbd6f60
 extern CAEHardwareVol_4f5 gAEHardwareVol_4f5;       // 0xbd6f60
 bool Func_57a8e0();                             // 0x57a8e0
 void Func_4e2400(CVector* out, void* entity);   // 0x4e2400
-struct CVecMag_4f5 { float Magnitude(); };          // 0x408600
 extern char g_bf0a12;                               // 0xbf0a12
 // the radio volume: ducked (by the hardware's two volumes, in dB) while 0xbf0a12 or a nearby script
 // sound plays, recovering at +0x84 per frame; -100 while 0x57a8e0, -16 while 0xbfc485
@@ -871,7 +871,7 @@ void CUnk_4f321f::Func_4f56e0() {
                 }
                 CVector p;
                 Func_4e2400(&p, e);
-                if (((CVecMag_4f5*)&p)->Magnitude() <= 15.0)
+                if (((CVecMag*)&p)->Magnitude() <= 15.0)
                     duck = true;
             }
             float* f80 = (float*)(d + 0x80);
