@@ -211,7 +211,6 @@ bool CVehicle_70b4::Func_70b4e0(char* ped, unsigned char seat) {
 }
 
 
-struct CEntityRefC_70b6 { void CleanUpOldReference(char** ref); }; // 0x568cf0
 struct CVehicle_70b63 { void Func_70b630(char* ped); };
 // takes ped out of its passenger seat (trains: all 8 seats searched)
 // 0x70b630
@@ -224,7 +223,7 @@ void CVehicle_70b63::Func_70b630(char* ped) {
         char** slot = &((char**)(v + 0x464))[i];
         if (*slot == ped) {
             if (*slot)
-                ((CEntityRefC_70b6*)*slot)->CleanUpOldReference(slot);
+                ((CEntity*)*slot)->CleanUpOldReference((void **)(slot));
             *slot = 0;
             v[0x484]--;
             return;
