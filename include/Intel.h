@@ -5,4 +5,5 @@
 class CIntel {
 public:
     int Func_61d410(); // 0x61d410  (from unit_41b0e0.cpp)
+    void* Func_61d310(); // 0x61d310  (from unit_5483f0.cpp)
 };
