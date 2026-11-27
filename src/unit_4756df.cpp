@@ -574,8 +574,7 @@ extern char gZoneInfo[][0x11];              // 0xc2f008
 int Func_586840(const char* name, int type); // 0x586840 zone index by name
 unsigned HashKeyUpper(const char* s);       // 0x54d090
 void Func_4a15a0(int id);                   // 0x4a15a0
-struct CVehPoolM_477 { char* AtHandle(int h); }; // 0x4049b0
-extern CVehPoolM_477* gVehPoolM_477;            // 0xc018ac
+extern CVehPool* gVehPoolM_477;            // 0xc018ac
 extern CPedPool* gPedPoolM_477;            // 0xc018a8
 extern int g_9e22a0;                        // 0x9e22a0
 void Func_4a0db0_87c();                         // 0x4a0db0
