@@ -84,6 +84,13 @@ public:
     void Ctor_6b9020(int a, int b);                                      // 0x6b9020 CTaskComplexKillCriminal  (from unit_4c5f0e.cpp)
     void Ctor_6c0290(int a, int time, int b);                            // 0x6c0290  (from unit_4c5f0e.cpp)
     void Ctor_6c32b0(void* e, float a, float b);                         // 0x6c32b0  (from unit_4c5f0e.cpp)
+    void Func_639a30();                               // 0x639a30 CTaskComplex ctor  (from unit_656b20.cpp)
+    void* Func_651550(int time, bool a, bool b, float r); // 0x651550 CTaskSimpleStandStill (0x20)  (from unit_656b20.cpp)
+    void* Func_653540(int time, bool b, bool c);      // 0x653540 CTaskComplexSitDownThenIdleThenStandUp (0x14)  (from unit_656b20.cpp)
+    void* Func_6542a0(int a, unsigned char b);        // 0x6542a0 CTaskComplexSunbathe (0x38)  (from unit_656b20.cpp)
+    void* Func_654c80();                              // 0x654c80 CTaskComplexWaitForBus (0x10)  (from unit_656b20.cpp)
+    void* Func_655760(void* attractor);               // 0x655760 CTaskComplexUseScriptedAttractor (0x10)  (from unit_656b20.cpp)
+    void* Func_657e10(char* brain);                   // 0x657e10 CTaskComplexUseScriptedBrain (0x1c)  (from unit_656b20.cpp)
 
     CTask* parent; // +0x4, set by CTaskComplex::SetSubTask (0x639ab0)
 };

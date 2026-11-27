@@ -194,16 +194,6 @@ struct CBrains_65b {
 extern CBrains_65b gBrains; // 0xb08648
 void Func_657da0(void* ped); // 0x657da0
 int RandomRange(int lo, int hi); // 0x407320 random int in [lo, hi)
-struct CTaskInit_65b {
-    char* Ctor_639fd0(int group, int id, float blend, short type, const char* name, char flag); // 0x639fd0 CTaskSimpleRunAnim
-    void* Func_653540(int time, bool b, bool c);      // 0x653540 CTaskComplexSitDownThenIdleThenStandUp (0x14)
-    void* Func_654c80();                              // 0x654c80 CTaskComplexWaitForBus (0x10)
-    void* Func_651550(int time, bool a, bool b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
-    void Func_639a30();                               // 0x639a30 CTaskComplex ctor
-    void* Func_657e10(char* brain);                   // 0x657e10 CTaskComplexUseScriptedBrain (0x1c)
-    void* Func_655760(void* attractor);               // 0x655760 CTaskComplexUseScriptedAttractor (0x10)
-    void* Func_6542a0(int a, unsigned char b);        // 0x6542a0 CTaskComplexSunbathe (0x38)
-};
 extern char gTaskSimpleUseAtmVtbl_8a39d4[];             // 0x8a39d4
 extern char gTaskComplexWaitForDryWeatherVtbl_8b90ac[]; // 0x8b90ac
 // ---- 0x65ab80 CTaskComplexSitDownThenIdleThenStandUp::Vfunc8 (class in unit_6533a0.cpp)
@@ -247,7 +237,7 @@ void* CTaskComplexUseAttractor::Vfunc9(void* ped) {
     case 0: {
         void* m = CTask::operator new(0x20);
         if (m) {
-            ((CTaskInit_65b*)m)->Ctor_639fd0(0, 0x97, 4.0f, 0x1a4, "UseAtm", 0);
+            ((CTask*)m)->Ctor_639fd0(0, 0x97, 4.0f, 0x1a4, "UseAtm", 0);
             *(char**)m = gTaskSimpleUseAtmVtbl_8a39d4;
         }
         t = m;
@@ -259,25 +249,25 @@ void* CTaskComplexUseAttractor::Vfunc9(void* ped) {
         void* m = CTask::operator new(0x14);
         if (m) {
             bool b = (flags >> 21) & 1;
-            t = ((CTaskInit_65b*)m)->Func_653540(time, ((CPedAttractorV_65b*)field_c)->GetType() == 9, b);
+            t = ((CTask*)m)->Func_653540(time, ((CPedAttractorV_65b*)field_c)->GetType() == 9, b);
         }
         break;
     }
     case 2: {
         void* m = CTask::operator new(0x10);
-        t = m ? ((CTaskInit_65b*)m)->Func_654c80() : 0;
+        t = m ? ((CTask*)m)->Func_654c80() : 0;
         break;
     }
     case 3: {
         int time = RandomRange(6000, 12000);
         void* m = CTask::operator new(0x20);
-        t = m ? ((CTaskInit_65b*)m)->Func_651550(time, 0, 0, 8.0f) : 0;
+        t = m ? ((CTask*)m)->Func_651550(time, 0, 0, 8.0f) : 0;
         break;
     }
     case 4: {
         void* m = CTask::operator new(0xc);
         if (m) {
-            ((CTaskInit_65b*)m)->Func_639a30();
+            ((CTask*)m)->Func_639a30();
             *(char**)m = gTaskComplexWaitForDryWeatherVtbl_8b90ac;
         }
         t = m;
@@ -294,23 +284,23 @@ void* CTaskComplexUseAttractor::Vfunc9(void* ped) {
             gBrains.Func_4707c0(brain, ped, (flags >> 21) & 1);
         Func_657da0(ped);
         void* m = CTask::operator new(0x1c);
-        t = m ? ((CTaskInit_65b*)m)->Func_657e10(brain) : 0;
+        t = m ? ((CTask*)m)->Func_657e10(brain) : 0;
         break;
     }
     case 6: {
         int time = RandomRange(3000, 6000);
         void* m = CTask::operator new(0x20);
-        t = m ? ((CTaskInit_65b*)m)->Func_651550(time, 0, 0, 8.0f) : 0;
+        t = m ? ((CTask*)m)->Func_651550(time, 0, 0, 8.0f) : 0;
         break;
     }
     case 7: {
         void* m = CTask::operator new(0x10);
-        t = m ? ((CTaskInit_65b*)m)->Func_655760((void*)field_c) : 0;
+        t = m ? ((CTask*)m)->Func_655760((void*)field_c) : 0;
         break;
     }
     case 8: {
         void* m = CTask::operator new(0x38);
-        t = m ? ((CTaskInit_65b*)m)->Func_6542a0(0, 1) : 0;
+        t = m ? ((CTask*)m)->Func_6542a0(0, 1) : 0;
         break;
     }
     }
