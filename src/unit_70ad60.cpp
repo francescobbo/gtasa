@@ -1,6 +1,7 @@
 
 
 #include "Automobile.h"
+#include "Fire.h"
 #include "EntityDel.h"
 #include "Bike.h"
 
@@ -2660,7 +2661,6 @@ extern ObjectPool<CVehicleSlot_71c>* gVehiclePool; // 0xc018ac
 void RecordVehicleDeleted(CVehicle* v);             // 0x4633e0
 void RemoveTxdRef_766090(int slot);                // 0x766090
 void ClearBlip(int type, int handle);    // 0x5a52d0
-struct CFire_71c { void Func_549220(); };      // 0x549220
 extern CFxManager gFxManager_71c;          // 0xb12650
 void RwTextureDestroy(void* t);            // 0x828060
 int FindRecord(void* p);                  // 0x56c110
@@ -2700,7 +2700,7 @@ CVehicle::~CVehicle() {
             (*(VF*)(*(char**)p + 0x54))(p);
     }
     if (*(char**)(v + 0x490)) {
-        ((CFire_71c*)*(char**)(v + 0x490))->Func_549220();
+        ((CFire*)*(char**)(v + 0x490))->Func_549220();
         *(char**)(v + 0x490) = 0;
     }
     UpdateCarCount(this, 1);

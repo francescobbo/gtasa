@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CFire {
 public:
+    void Func_549220(); // 0x549220  (from unit_70ad60.cpp)
 };
