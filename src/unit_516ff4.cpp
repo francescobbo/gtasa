@@ -3808,10 +3808,6 @@ struct CTaskMgr_536 {
     int Func_6ad9d0(int i);       // 0x6ad9d0 primary task i
     char* FindTaskByType(int t);  // 0x6ad8f0
 };
-struct CSubCam_536 {
-    bool Func_516ee0(); // 0x516ee0
-    bool Func_516350(); // 0x516350
-};
 extern CAudio gAudio_93c998_536;          // 0x93c998
 struct CPlayerInfo_536 { char* ped; char pad[0x190 - 4]; };
 extern CPlayerInfo_536 gPlayers_c100d0_536[]; // 0xc100d0
@@ -4076,7 +4072,7 @@ void CCamera_536::Func_536010() {
             }
             gMode_bfd4b8_536 = 4;
             if ((B(0x2b) == 1 || B(0x41)) && TYPE_536(TGT_536) == 3 && (!B(0x3d) || B(0x41))
-                && !((CSubCam_536*)(this_ + 0x174))->Func_516ee0()) {
+                && !((CCam*)(this_ + 0x174))->Func_516ee0()) {
                 char* ped = FindPlayerPed_536(-1);
                 if (!((CTaskMgr_536*)(*(char**)(ped + 0x47c) + 4))->Func_6ad9d0(0)
                     && !GetPad_536(0)->Func_5518b0())
@@ -4156,7 +4152,7 @@ void CCamera_536::Func_536010() {
                 short req = W(0x830);
                 if (req && !cullZone) {
                     if (req != 7 && req != 8 && req != 0x33 && req != 0x22 && req != 0x2d && req != 0x2e
-                        && !((CSubCam_536*)AC_536(0x174))->Func_516350()) {
+                        && !((CCam*)AC_536(0x174))->Func_516350()) {
                         if (mode == 0x25)
                             goto after_select;
                         // a scripted mode (+0x830) near the point +0x854
@@ -4225,7 +4221,7 @@ void CCamera_536::Func_536010() {
                         goto after_select;
                     }
                     if (*(int*)(PLAYERPED_536 + 0x530) == 0x18 && mode != 0x25
-                        && !((CSubCam_536*)AC_536(0x174))->Func_516350())
+                        && !((CCam*)AC_536(0x174))->Func_516350())
                         gMode_bfd4b8_536 = 4;
                     else
                         gMode_bfd4b8_536 = req;
