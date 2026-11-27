@@ -554,76 +554,81 @@ end:
 unsigned char CObject::GetCollisionSubSteps(int a0, int a1) {
     unsigned char steps = 1;
     char kind;
-    if ((char)m_physicalFlags < 0 || (kind = ((char*)m_objectData)[0x1d]) == 5) {
-        CVector* v = (CVector*)m_moveSpeed;
-        float d = v->y * v->y + v->x * v->x + v->z * v->z;
-        d = d * gTimeStep * gTimeStep;
-        float r = *(float*)(*(char**)((char*)gModelInfos[m_modelIndex] + 0x14) + 0x24);
-        if (d >= r * r) {
-            r = *(float*)(*(char**)((char*)gModelInfos[m_modelIndex] + 0x14) + 0x24);
-            return (unsigned char)(int)ceil(sqrtf(d) / r);
+    unsigned f = m_physicalFlags;
+    if ((char)f < 0 || (kind = ((char*)m_objectData)[0x1d]) == 5) {
+        float d = m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2];
+        float d2 = d * gTimeStep * gTimeStep;
+        if (d2 >= *(float*)(*(char**)((char*)gModelInfos[m_modelIndex] + 0x14) + 0x24) *
+                      *(float*)(*(char**)((char*)gModelInfos[m_modelIndex] + 0x14) + 0x24)) {
+            float r2 = *(float*)(*(char**)((char*)gModelInfos[m_modelIndex] + 0x14) + 0x24);
+            float s = sqrtf(d2);
+            steps = (unsigned char)ceil((float)(s / r2));
         }
-        return steps;
-    }
-    if (m_physicalFlags & 0x20) {
-        float* b = (float*)((CEntity*)this)->GetColModel();
-        float a = b[3] < b[4] ? b[4] : b[3];
-        b = (float*)((CEntity*)this)->GetColModel();
-        float m = b[1] > b[0] ? b[0] : b[1];
-        if (a < -m)
-            a = m;
-        float d = fabsf(m_turnSpeed[2] * a);
+    } else if (f & 0x20) {
+        const float& ax = ((CVector*)GetColModel())[1].x;
+        const float& ay = ((CVector*)GetColModel())[1].y;
+        float a = ax > ay ? ((CVector*)GetColModel())[1].x : ((CVector*)GetColModel())[1].y;
+        const float& mx = ((CVector*)GetColModel())[0].x;
+        const float& my = ((CVector*)GetColModel())[0].y;
+        float m = mx < my ? ((CVector*)GetColModel())[0].x : ((CVector*)GetColModel())[0].y;
+        if (-m > a)
+            a = -m;
+        float t = fabsf(m_turnSpeed[2] * a);
+        float d = t;
         if (d > 0.10000000149011612)
-            return (unsigned char)(int)ceil(d / 0.10000000149011612);
-        return steps;
-    }
-    if (m_physicalFlags & 0x40) {
-        CVector r;
-        Func_5b3260(&r, m_matrix, (CVector*)((CEntity*)this)->GetColModel());
-        CVector s;
-        GetSpeedAtPoint(&s, r);
-        float d = s.y * s.y + s.x * s.x + s.z * s.z;
-        d = d * gTimeStep * gTimeStep;
-        if (d >= 0.0225f)
-            return (unsigned char)(int)Func_548aa0((float)(sqrtf(d) / 0.15000000596046448));
-        return steps;
-    }
-    if (m_objectType == 3 && !(m_objectFlags & 0x2000))
-        return steps;
-    if (kind == 1) {
-        char* col = *(char**)((char*)gModelInfos[m_modelIndex] + 0x14);
-        CVector top, bottom, t;
-        top.x = 0.0f;
-        top.y = 0.0f;
-        top.z = *(float*)(col + 0x14);
-        bottom.x = 0.0f;
-        bottom.y = 0.0f;
-        bottom.z = *(float*)(col + 8);
-        top = *Func_5b3260(&t, m_matrix, &top);
-        bottom = *Func_5b3260(&t, m_matrix, &bottom);
-        top = *GetSpeedAtPoint(&t, top);
-        bottom = *GetSpeedAtPoint(&t, bottom);
-        float m1 = top.MagnitudeSqr();
-        float m2 = bottom.MagnitudeSqr();
-        float d = m2 < m1 ? m1 : m2;
-        d = d * gTimeStep * gTimeStep;
-        if (d >= 0.09f)
-            return (unsigned char)(int)Func_548aa0((float)(sqrtf(d) / 0.30000001192092896));
-    } else if (!(m_objectFlags & 0x2000) && kind != 2 && kind != 4) {
-        float d = ((CVector*)m_moveSpeed)->MagnitudeSqr() * gTimeStep * gTimeStep;
-        if (d >= 0.09f)
-            return (unsigned char)(int)Func_548aa0((float)(sqrtf(d) / 0.30000001192092896));
-    } else {
-        float* b = (float*)((CEntity*)this)->GetColModel();
-        float e = b[3] - b[0];
-        if (e > b[4] - b[1])
-            e = b[4] - b[1];
-        if (e > b[5] - b[2])
-            e = b[5] - b[2];
-        e = g_9435d8 * e;
-        float d = ((CVector*)m_moveSpeed)->MagnitudeSqr() * gTimeStep * gTimeStep;
-        if (d >= e * e)
-            return (unsigned char)(int)Func_548aa0(sqrtf(d) / e);
+            steps = (unsigned char)ceil((float)(d / 0.10000000149011612));
+    } else if (f & 0x40) {
+        CVector r, t;
+        Func_5b3260(&r, m_matrix, (CVector*)GetColModel());
+        r = *GetSpeedAtPoint(&t, r);
+        float d = r.y * r.y + r.x * r.x + r.z * r.z;
+        float d2 = d * gTimeStep * gTimeStep;
+        if (d2 >= 0.0225f) {
+            float q = sqrtf(d2);
+            steps = (unsigned char)Func_548aa0((float)(q / 0.15000000596046448));
+        }
+    } else if (m_objectType != 3 || (m_objectFlags & 0x2000)) {
+        if (kind == 1) {
+            char* col = *(char**)((char*)gModelInfos[m_modelIndex] + 0x14);
+            CVector top, bottom, t;
+            top.x = 0.0f;
+            top.y = 0.0f;
+            top.z = 0.0f;
+            bottom = top;
+            top.z = *(float*)(col + 0x14);
+            bottom.z = *(float*)(col + 8);
+            top = *Func_5b3260(&t, m_matrix, &top);
+            bottom = *Func_5b3260(&t, m_matrix, &bottom);
+            top = *GetSpeedAtPoint(&t, top);
+            bottom = *GetSpeedAtPoint(&t, bottom);
+            float m1 = top.MagnitudeSqr();
+            float m2 = bottom.MagnitudeSqr();
+            float d = m2 < m1 ? m1 : m2;
+            float d2 = d * gTimeStep * gTimeStep;
+            if (d2 >= 0.09f) {
+                float q = sqrtf(d2);
+                steps = (unsigned char)Func_548aa0((float)(q / 0.30000001192092896));
+            }
+        } else if (!(m_objectFlags & 0x2000) && kind != 2 && kind != 4) {
+            float d2 = ((CVector*)m_moveSpeed)->MagnitudeSqr() * gTimeStep * gTimeStep;
+            if (d2 >= 0.09f) {
+                float q = sqrtf(d2);
+                steps = (unsigned char)Func_548aa0((float)(q / 0.30000001192092896));
+            }
+        } else {
+            float* b = (float*)GetColModel();
+            float e = b[3] - b[0];
+            if (e > b[4] - b[1])
+                e = b[4] - b[1];
+            if (e > b[5] - b[2])
+                e = b[5] - b[2];
+            e = g_9435d8 * e;
+            float d2 = ((CVector*)m_moveSpeed)->MagnitudeSqr() * gTimeStep * gTimeStep;
+            if (d2 >= e * e) {
+                float q = sqrtf(d2);
+                steps = (unsigned char)Func_548aa0((float)(q / e));
+            }
+        }
     }
     return steps;
 }
