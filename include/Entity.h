@@ -72,6 +72,7 @@ public:
     void GetBoundCentreNoReturn(CVector* out); // 0x543d50 (0x55de60: centre for the 0x544060 test) (name from behaviour)
     bool IsPointInBoundSphere(CVector* centre, float radius); // 0x544060 (name from behaviour)
     bool Func_5426b0();            // 0x5426b0
+    void Func_542730();            // 0x542730 the matrix leans against the wind
     bool Func_5429a0(int x, int y); // 0x5429a0 the bound rect's centre is in sector (x, y)
     void Func_542bb0(int a);       // 0x542bb0 0x542b70 on every material of the rw object
     bool Func_543f10(CEntity* e);  // 0x543f10 the col models' bounding spheres overlap
@@ -121,7 +122,8 @@ public:
     short m_modelIndex;           // +0x22 index into the model infos at 0xb12818
     CReference* m_references;     // +0x24
     int m_rwObjectListNode;                 // +0x28 from 0x409a30 in CreateRwObject, released through 0x409b50 (name from behaviour)
-    int field_2c;                 // +0x2c
+    unsigned short field_2c;      // +0x2c (Physical.cpp: compared with / set to a scan code)
+    short field_2e;               // +0x2e
     CEntity* m_lod;               // +0x30
     unsigned char m_numLodChildren; // +0x34 (the lod's count drops in ~CEntity)
     unsigned char m_numLodChildrenRendered;       // +0x35 (name from behaviour)

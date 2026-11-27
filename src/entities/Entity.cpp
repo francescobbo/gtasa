@@ -63,9 +63,10 @@ bool CDirectory_541::FindItem(const char* name, unsigned* offset, unsigned* size
 CEntity::CEntity() {
     m_typeStatus = 0x20;
     m_flags = 0x8000080;
+    field_2c = 0;
     m_modelIndex = -1;
     m_rwObject = 0;
-    field_2c = 0;
+    field_2e = 0;
     m_randomSeed = (short)rand();
     m_references = 0;
     m_rwObjectListNode = 0;
@@ -178,11 +179,55 @@ void* Func_5426f0_545(void* material, void* data) {
 }
 
 // adds the entity to the world sectors its bounding rect covers
+extern float gWindX, gWindY; // 0xd0d098 0xd0d09c wind direction
+// the matrix, allocated from the placement on first use (CPlaceable::GetMatrix 0x410120, inlined here)
+static inline CMatrixLink* GetMatrixInl_542(CEntity* e) {
+    if (!e->m_matrix) {
+        e->AllocateMatrix();
+        e->m_placement.UpdateMatrix(e->m_matrix);
+    }
+    return e->m_matrix;
+}
 // 0x542970
 void CEntity::Add() {
     CRect r;
     GetBoundRect(&r);
     AddToSectors(&r);
+}
+
+// turns the matrix to lean against the wind: up = -(wind + 0.01) with z 0.1, normalised
+// 0x542730
+void CEntity::Func_542730() {
+    CVector up = *(CVector*)&gWindX;
+    up.x += 0.01f;
+    up.y += 0.01f;
+    CVector t = {-up.x, -up.y, 0.1f};
+    up = t;
+    up.Normalise();
+    CVector right, at, tmp;
+    {
+        CVector z = {0.0f, 0.0f, 1.0f};
+        right = *CrossProduct_5b3220(&tmp, &z, &up);
+    }
+    right.Normalise();
+    at = *CrossProduct_5b3220(&tmp, &up, &right);
+    GetMatrixInl_542(this)->right.x = right.x;
+    GetMatrixInl_542(this)->right.y = right.y;
+    GetMatrixInl_542(this)->right.z = right.z;
+    GetMatrixInl_542(this)->up.x = up.x;
+    GetMatrixInl_542(this)->up.y = up.y;
+    GetMatrixInl_542(this)->up.z = up.z;
+    GetMatrixInl_542(this)->at.x = at.x;
+    GetMatrixInl_542(this)->at.y = at.y;
+    GetMatrixInl_542(this)->at.z = at.z;
+    if (m_rwObject) {
+        float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+        if (m_matrix)
+            m_matrix->UpdateRwMatrix(rw);
+        else
+            m_placement.UpdateRwMatrix(rw);
+    }
+    UpdateRwFrame();
 }
 
 // whether the centre of the bound rect lies in sector (x, y) (50 units each, 0 at -3000)
@@ -303,10 +348,11 @@ char* CEntity::Get2dEffect(unsigned type, bool check) {
         if (n < 32)
             found[n++] = fx;
     }
-    if (!n)
-        return 0;
-    float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-    return found[(int)(r * n)];
+    if (n) {
+        float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
+        return found[(int)(r * n)];
+    }
+    return 0;
 }
 
 // the point at offset v from the entity (its matrix, else its simple transform)
@@ -584,15 +630,13 @@ void CEntity::Remove2dEffects() {
     int n = *(unsigned char*)(mi + 0xd);
     for (int i = 0; i < n; i++) {
         char* fx = ((CModelInfo2dfx_542*)mi)->Get2dEffect(i);
-        switch (fx[0xc]) {
-        case 3:
+        char type = fx[0xc];
+        if (type == 3) {
             if (fx[0x34] == 5)
                 gEscalatorsR_b08648_543.Func_46fb40(fx + 0x38);
-            break;
-        case 1:
+        } else if (type == 1) {
             gFxR_b125e0_543.Func_4a7b10(this);
-            break;
-        case 7: {
+        } else if (type == 7) {
             char* atomic = *(char**)(fx + 0x2c);
             if (atomic) {
                 void* frame = *(void**)(atomic + 4);
@@ -603,22 +647,18 @@ void CEntity::Remove2dEffects() {
                 RpAtomicDestroy(atomic);
                 *(char**)(fx + 0x2c) = 0;
             }
-            break;
-        }
-        case 6: {
+        } else if (type == 6) {
             CVector p;
             GetOffset_542de0(&p, (CVector*)fx);
             float p2[2] = { p.x, p.y };
             int idx = FindNearestEntryExit(p2, 1.5f, -1);
             if (idx != -1) {
                 char* e = (gEntryExits->flags[idx] & 0x80) ? 0 : gEntryExits->objects + idx * 0x3c;
-                if (!(*(unsigned short*)(e + 0x30) & 0x2000))
-                    RemoveEntryExit(idx);
-                else
+                if (*(unsigned short*)(e + 0x30) & 0x2000)
                     *(unsigned short*)(e + 0x30) |= 0x8000;
+                else
+                    RemoveEntryExit(idx);
             }
-            break;
-        }
         }
     }
 }
@@ -814,11 +854,14 @@ void* RenderRoadSign_734130(void* fx, CVector* cam); // 0x734130 (2d effect type
 // the model's 2d effects of type 7 (flag 0x1000000 set) against the camera position
 // 0x543dc0
 void CEntity::RenderRoadSigns() {
-    if (!(m_flags & 0x1000000))
+    if (!m_flagBits.bit24)
         return;
-    int n = *(unsigned char*)(gModelInfos_542[m_modelIndex] + 0xd);
+    CModelInfo2dfx_542* mi = (CModelInfo2dfx_542*)gModelInfos_542[m_modelIndex];
+    int n = ((unsigned char*)mi)[0xd];
+    if (n <= 0)
+        return;
     for (int i = 0; i < n; i++) {
-        char* fx = ((CModelInfo2dfx_542*)gModelInfos_542[m_modelIndex])->Get2dEffect(i);
+        char* fx = mi->Get2dEffect(i);
         if (fx[0xc] == 7)
             RenderRoadSign_734130(*(void**)(fx + 0x2c), gCamMatrix ? (CVector*)(gCamMatrix + 12) : &gCamPos);
     }
@@ -1033,7 +1076,6 @@ extern char  g_c0fd3a;          // 0xc0fd3a
 extern char  g_c0fd39;          // 0xc0fd39
 extern unsigned gTimeMs;        // 0xc0fd74
 extern float gWind;             // 0xd0d040 wind strength
-extern float gWindX, gWindY; // 0xd0d098 0xd0d09c wind direction
 extern float gWindTable_93f6f8[];   // 0x93f6f8 (16 + 1)
 bool Func_75efd0(float x, float y, float z, float* dx, float* dy); // 0x75efd0 wind sources
 // trees sway in the wind: the frame's at vector gets an x / y lean (a table walk in strong wind,
@@ -1121,7 +1163,6 @@ struct CEntityPR_545 {
     void Func_731390(); // 0x731390 (lights of the model's 2d effects)
     void Func_542a60(); // 0x542a60
     void Func_542b30(); // 0x542b30
-    void Func_542730(); // 0x542730
 };
 int   Func_846460_545(void* atomic);                       // 0x846460
 void  RpGeometryForAllMaterials(void* geo, void* (*cb)(void*, void*), void* data); // 0x780f80
@@ -1301,7 +1342,7 @@ void CEntity::PreRender() {
                                             50.0f, 0, 1.0f, 0, 0);
             }
         } else if (id == gMI_93ffa0_545)
-            ((CEntityPR_545*)this)->Func_542730();
+            Func_542730();
     }
     // pole shadows (and the 0x4a4050 effect) of some models
     char* e = (char*)this;
@@ -1345,13 +1386,10 @@ bool CEntity::IsVisibleOnScreen() {
 
 extern char* gModelInfos_546[];            // 0xb12818
 extern char gPedBaseOffsets_cb9340[][0x30]; // 0xcb9340
-// height of the model's base below its centre of mass (peds with a special offset: the table)
+// height of the col model's base below the entity's origin (min z of the box, negated)
 // 0x546c30
 float CEntity::GetDistanceFromCentreOfMassToBase() {
-    char* e = (char*)this; // +0x48b: a CPed field
-    if ((m_typeStatus & 7) == 2 && e[0x48b] >= 0)
-        return -*(float*)gPedBaseOffsets_cb9340[(signed char)e[0x48b]];
-    return -*(float*)(*(char**)(gModelInfos_546[m_modelIndex] + 0x14) + 8);
+    return -*(float*)(GetColModel() + 8);
 }
 
 
