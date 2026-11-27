@@ -94,7 +94,7 @@ int CUnk_4f86c5::Func_4fa4e0(int a0, int a1) { return Func_4f86d0(a0, a1, 0, 0.0
 // 0x4fa510
 int CUnk_4f86c5::Func_4fa510(int a0, void* a1, float a2, float a3) {
     float pos[3];
-    pos[0] = pos[1] = pos[2] = -1000.0f;
+    pos[2] = pos[1] = pos[0] = -1000.0f;
     return Func_4f86d0(a0, (int)pos, (int)a1, a2, a3);
 }
 
@@ -315,8 +315,8 @@ void CUnk_4f86c5::Func_4fae70(short a0) { field_0 = a0; }
 
 // 0x4fafa0
 void CAESoundT_4fb::Func_4fafa0() {
-    void** e = (void**)((char*)this + 8);
     *(short*)((char*)this + 0x68) = 1;
+    void** e = (void**)((char*)this + 8);
     if (*e) {
         ((CEntity*)*e)->CleanUpOldReference(e);
         *e = 0;

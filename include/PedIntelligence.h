@@ -19,6 +19,9 @@ public:
 
 class CUnk_61bb76 { // placeholder: class unknown (row 0x61bb76)
 public:
+    CTask* Func_468400(int type); // 0x468400
+    void SetSecondaryTask0(CTask* task); // 0x46f350
+    void SetSecondaryTask4(CTask* task); // 0x46f370
     int Func_61c120();
     int Func_61c160();
     int Func_61dcb0();

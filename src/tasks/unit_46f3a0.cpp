@@ -162,6 +162,8 @@ int Func_46f500(int a0) { return g_b11b60[a0]; }
 // 0x46f530
 void CEntitySeekPosCalculator::Compute(CPed* ped, CEntity* e, CVector* out) {}
 
+// 0x46f560 target: ??1CEntitySeekPosCalculator@@QAE@XZ
+
 // 0x46f570
 void CUnk_46f3a0::Func_46f570(char a0) { field_10 = a0; }
 
@@ -597,6 +599,8 @@ extern int gOpenSequence;               // 0x946bb8
 void CEntitySeekPosCalculatorStandard::Compute(CPed* ped, CEntity* e, CVector* out) {
     *out = e->m_matrix ? e->m_matrix->pos : *(CVector*)&e->m_placement;
 }
+
+// 0x470300 target: ??_GCTaskSimpleSetCharDecisionMaker@@UAEPAXI@Z
 
 // 0x470360
 void CRunningScript::Func_470360(int command) {

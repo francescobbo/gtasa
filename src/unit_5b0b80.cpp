@@ -158,6 +158,13 @@ CMatrixLink::~CMatrixLink() {
         RwMatrixDestroy_827260(m_attached);
 }
 
+// 0x5b1150
+void CMatrix::Func_5b1150() {
+    if (m_attached && m_ownsAttached)
+        RwMatrixDestroy_827260(m_attached);
+    m_attached = 0;
+}
+
 // 0x5b1180
 CMatrix* CMatrix::Func_5b1180(CMatrix* p0) {
     right.x = p0->right.x;
@@ -508,6 +515,36 @@ void CMatrix::SetRotateZOnly(float h) {
     at.z = 1.0f;
 }
 
+// 0x5b1e40
+void CMatrix::SetRotateXOnly(float angle) {
+    const float c = (float)cosf(angle);
+    const float s = (float)sinf(angle);
+    right.x = 1.0f;
+    right.y = 0.0f;
+    right.z = 0.0f;
+    up.x = 0.0f;
+    up.y = c;
+    up.z = s;
+    at.x = 0.0f;
+    at.y = -s;
+    at.z = c;
+}
+
+// 0x5b1ea0
+void CMatrix::SetRotateYOnly(float angle) {
+    const float c = (float)cosf(angle);
+    const float s = (float)sinf(angle);
+    right.x = c;
+    right.y = 0.0f;
+    right.z = -s;
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    at.y = 0.0f;
+    at.x = s;
+    at.z = c;
+}
+
 // rotation about x, translation cleared
 // 0x5b1f60
 void CMatrix::SetRotateX(float a) {
@@ -633,6 +670,16 @@ void CMatrix::Attach(float* rw, bool o) {
             (&right.x)[r * 4 + c] = rw[r * 4 + c];
 }
 
+// 0x5b24f0
+void CMatrix::AttachAndUpdateRwMatrix(float* rw, bool owns) {
+    if (m_attached && m_ownsAttached)
+        RwMatrixDestroy_827260(m_attached);
+    m_attached = rw;
+    m_ownsAttached = owns;
+    if (m_attached)
+        UpdateRwMatrix(m_attached);
+}
+
 // out = the inverse of m (through a local built by 0x5b1b70), returned by value
 // 0x5b2530
 CMatrix* Func_5b2530(CMatrix* out, CMatrix* m) {
@@ -698,6 +745,8 @@ struct CQuaternion_5b2 {
     void Set(const float* m);
     void Get(float* m); // 0x5b27a0
     void SetAxisAngle(CVector* axis, float angle); // 0x5b2e20
+    void GetAxisAngle(CVector* axis, float* angle); // 0x5b2f90
+    void SlerpWithComputedTheta(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float t); // 0x5b3110
     void Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float theta, float invSinTheta, float t); // 0x5b2ff0
     float x, y, z, w;
 };
@@ -781,6 +830,16 @@ void CQuaternion_5b2::SetAxisAngle(CVector* axis, float angle) {
     w = (float)cos(half);
 }
 
+// 0x5b2f90
+void CQuaternion_5b2::GetAxisAngle(CVector* axis, float* angle) {
+    float a = acosf(w + w);
+    *angle = a;
+    float invSin = 1.0f / sinf(*angle);
+    axis->x = x * invSin;
+    axis->y = y * invSin;
+    axis->z = z * invSin;
+}
+
 // 0x5b2ff0
 void CQuaternion_5b2::Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float theta, float invSinTheta, float t) {
     if (theta == 0.0f) {
@@ -803,6 +862,15 @@ void CQuaternion_5b2::Slerp(const CQuaternion_5b2* a, const CQuaternion_5b2* b, 
     y = b->y * wb + a->y * wa;
     z = b->z * wb + a->z * wa;
     w = b->w * wb + a->w * wa;
+}
+
+void CalcSlerp_4da620(const float* a, const float* b, float* theta, float* invSin); // 0x4da620
+
+// 0x5b3110
+void CQuaternion_5b2::SlerpWithComputedTheta(const CQuaternion_5b2* a, const CQuaternion_5b2* b, float t) {
+    float theta, invSin;
+    CalcSlerp_4da620(&a->x, &b->x, &theta, &invSin);
+    Slerp(a, b, theta, invSin, t);
 }
 
 // 0x5b3160
@@ -877,6 +945,15 @@ float CVector::NormaliseAndMag() {
     y *= inv;
     z *= inv;
     return 1.0f / inv;
+}
+
+// 0x5b3480
+unsigned char FindIndexIn943410(int value) {
+    for (int i = 0; i < 45; i++) {
+        if (value == g_943410[i])
+            return i;
+    }
+    return 0;
 }
 
 // 0x5b34b0

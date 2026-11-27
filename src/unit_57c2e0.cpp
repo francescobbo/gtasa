@@ -131,6 +131,22 @@ bool Func_57c4b0(CPtrNode_57c** list, void* line, void* colPoint, float* dist, C
     return false;
 }
 
+// 0x57c580
+void MarkCollidableEntitiesScanned_57c580(CPtrNode_57c** list) {
+    CPtrNode_57c* node = *list;
+    if (node) {
+        unsigned short code = gScanCode;
+        do {
+            CEntity* entity = (CEntity*)node->item;
+            node = node->next;
+            if (ScanCode_57c(entity) != code && (entity->m_flags & 1)) {
+                ScanCode_57c(entity) = code;
+                code = gScanCode;
+            }
+        } while (node);
+    }
+}
+
 extern char gFlag_c0fd7d;           // 0xc0fd7d
 extern CPtrNode_57c* gMovingList_57c;   // 0xc100cc (declcheck-ok: the list head of g_c100cc below)
 extern CPtrNode_57c* gObjectList_581;   // 0xc2e000 (declcheck-ok: the list head of g_c2e000 below)
@@ -229,6 +245,20 @@ bool IsObjectIgnored(CEntity* e) {
     return true;
 }
 
+CEntity* FindPlayerPed(int player); // 0x560ee0
+void RemovePed_62e8f0(char* ped); // 0x62e8f0
+// 0x57cbd0
+void RemoveEntityFromWorld_57cbd0(CEntity* entity) {
+    if ((entity->m_typeStatus & 7) != 3) {
+        WorldRemove(entity);
+        delete entity;
+    } else if (FindPlayerPed(-1) == entity) {
+        WorldRemove(entity);
+    } else {
+        RemovePed_62e8f0((char*)entity);
+    }
+}
+
 extern char* gPlayerPeds_57d[];  // 0xc100d0 (0x190 per player)
 // index of the player whose ped is p, -1 when none
 // 0x57d1a0
@@ -239,6 +269,49 @@ int Func_57d1a0(char* p) {
         if (*r == p)
             return i;
     return -1;
+}
+
+extern char* gPlayerRemoteVehicles_57d[]; // 0xc10180 (0x190 per player)
+// Index of the player whose remote vehicle matches, or -1.
+// 0x57d1d0
+int FindPlayerByRemoteVehicle_57d1d0(char* vehicle) {
+    int i = 0;
+    for (char** r = gPlayerRemoteVehicles_57d;
+         (int)r < (int)(gPlayerRemoteVehicles_57d + 2 * 100); r += 100, ++i)
+        if (*r == vehicle)
+            return i;
+    return -1;
+}
+
+// Index of the player whose ped points to this vehicle, or 0.
+// 0x57d200
+int FindPlayerByPedVehicle_57d200(CVehicle* vehicle) {
+    int i = 0;
+    for (char** r = gPlayerPeds_57d; (int)r < (int)(gPlayerPeds_57d + 2 * 100); r += 100, ++i) {
+        CPed* ped = (CPed*)*r;
+        if (ped && ped->field_58c == (int)vehicle)
+            return i;
+    }
+    return 0;
+}
+
+bool Func_57c8b0(CPtrNode_57c** list, void* line, void* point, bool flags, int* stored); // 0x57c8b0
+// 0x57d6b0
+bool ProcessSectorLine_57d6b0(CPtrNode_57c** sectors, CPtrNode_57c** repeat, void* line, void* point,
+                            bool buildings, bool vehicles, bool peds, bool objects, bool dummies,
+                            bool flags, int* stored) {
+    bool hit = false;
+    if (buildings && Func_57c8b0(sectors, line, point, flags, stored))
+        hit = true;
+    if (vehicles && Func_57c8b0(repeat, line, point, flags, stored))
+        hit = true;
+    if (peds && Func_57c8b0(repeat + 1, line, point, flags, stored))
+        hit = true;
+    if (objects && Func_57c8b0(repeat + 2, line, point, flags, stored))
+        hit = true;
+    if (dummies && Func_57c8b0(sectors + 1, line, point, flags, stored))
+        hit = true;
+    return hit;
 }
 
 // line test over a sector's buildings (+0) / dummies (+4) and its repeat sector's vehicles, peds,
@@ -609,6 +682,28 @@ int ProcessColModels_417140(CMatrix* m1, void* col1, CMatrix* m2, void* col2, vo
 extern char gColPoints_c2e588[];  // 0xc2e588
 extern unsigned char g_93eb11;   // 0x93eb11
 extern char* gModelInfos_57f[];   // 0xb12818
+void Func_76b9f0(); // 0x76b9f0
+// 0x57f360
+void ClearVehicleTarget_57f360(CEntity* target) {
+    CPoolRaw_57d* pool = gVehiclePool;
+    for (int i = pool->size; i;) {
+        --i;
+        char* vehicle = (pool->flags[i] & 0x80) ? 0 : pool->objects + i * 0xa18;
+        if (vehicle && (vehicle[0x4a8] & 7) == 3) {
+            CEntity* tracked = *(CEntity**)(vehicle + 0x4cc);
+            if (tracked == target) {
+                vehicle[0x4a8] &= ~7;
+                *(short*)(vehicle + 0x4de) = 500;
+                CEntity** reference = (CEntity**)(vehicle + 0x4e0);
+                *reference = tracked;
+                if (tracked)
+                    tracked->RegisterReference((void**)reference);
+            }
+        }
+    }
+    Func_76b9f0();
+}
+
 // the first entity of the list whose col model touches a sphere (centre, radius) (0x417140 against a
 // one-sphere model), skipping ignore and, when checkTime, models hidden at this hour
 // 0x57f3f0
@@ -681,6 +776,22 @@ CEntity* Func_57f3f0(CPtrNode_57c** list, CVector centre, float radius, CEntity*
     col.data = 0;
     m.Func_5b1130();
     return found;
+}
+
+extern int gVehicleSlotModels_c0fef0[]; // 0xc0fef0
+// 0x57f6f0
+void ReportChangedVehicleSlots_57f6f0() {
+    CPoolRaw_57d* pool = gVehiclePool;
+    for (int i = pool->size; i;) {
+        --i;
+        char* vehicle = (pool->flags[i] & 0x80) ? 0 : pool->objects + i * 0xa18;
+        int model = vehicle && !*(int*)(vehicle + 0x590) ? *(short*)(vehicle + 0x22) : 0;
+        int previous = gVehicleSlotModels_c0fef0[i];
+        if (model != previous) {
+            printf("Car ModelIndex (slot:%d) has changed from %d into %d\n", i, previous, model);
+            gVehicleSlotModels_c0fef0[i] = model;
+        }
+    }
 }
 
 // 0x57fb50
@@ -1201,6 +1312,43 @@ float GroundZ(float x, float y, float z, bool* found, CEntity** hit) {
 }
 
 CEntity* Func_57f3f0(CPtrNode_57c** list, CVector centre, float radius, CEntity* ignore, bool checkTime); // 0x57f3f0
+extern float gCeilingLineStartZ_8a2478; // 0x8a2478 (-1000.0)
+extern float gCeilingLineEndZ_8a2444; // 0x8a2444 (1000.0)
+// 0x582ad0
+float FindCeilingZFor3DCoord_582ad0(float x, float y, float z, bool* found) {
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    char colPoint[0x2c];
+    CEntity* entity;
+    if (!ProcessVerticalLine(&pos, gCeilingLineEndZ_8a2444, colPoint, &entity, 1, 0, 0, 0, 1, 0, 0)) {
+        if (!found) {
+            printf("THERE IS NO MAP BELOW THE FOLLOWING COORS:%f %f %f. (FindGroundZFor3DCoord)\n",
+                   pos.x, pos.y, pos.z);
+            return gF20_8a1f7c;
+        }
+        *found = false;
+        return gF20_8a1f7c;
+    }
+    if (found)
+        *found = true;
+    return *(float*)(colPoint + 8);
+}
+
+// 0x582b70
+float FindCeilingZFor2DCoord_582b70(float x, float y) {
+    CVector pos;
+    pos.x = x;
+    pos.y = y;
+    pos.z = gCeilingLineStartZ_8a2478;
+    char colPoint[0x2c];
+    CEntity* e;
+    if (!ProcessVerticalLine(&pos, gCeilingLineEndZ_8a2444, colPoint, &e, 1, 0, 0, 0, 1, 0, 0))
+        return gF20_8a1f7c;
+    return *(float*)(colPoint + 8);
+}
+
 // the first entity (in the sectors the sphere covers) whose collision touches the sphere
 // 0x5831a0
 CEntity* Func_5831a0(CVector centre, float radius, CEntity* ignore, bool buildings, bool vehicles, bool peds,

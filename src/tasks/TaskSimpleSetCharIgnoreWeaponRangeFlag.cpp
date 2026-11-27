@@ -67,8 +67,9 @@ extern CModelAnimEntry_47a gModelAnims_abc1c0[8];          // 0xabc1c0, model -1
 // remembers (model, anim file name) unless already there
 // 0x47a000
 void AddModelAnim(int model, const char* name) {
+    int i = 0;
     int fr = -1;
-    for (int i = 0; i < 8; i++) {
+    for (; i < 8; i++) {
         if (gModelAnims_abc1c0[i].model == model) {
             if (!strcmp(gModelAnims_abc1c0[i].name, name))
                 return;
@@ -85,11 +86,20 @@ void AddModelAnim(int model, const char* name) {
 // 0x47a0a0
 bool SetModelAnimFile(int model, const char* name) {
     CModelInfoAnim_47a* mi = gModelInfos[model];
-    if (mi->GetAnimFileIndex() == GetAnimBlockIndex(name))
+    int previous = mi->GetAnimFileIndex();
+    int requested = GetAnimBlockIndex(name);
+    if (previous == requested)
         return false;
     mi->SetAnimFile(name);
     mi->ConvertAnimFileIndex();
     return true;
+}
+
+// 0x47a0f0
+void SwapScriptFloats(float* left, float* right) {
+    float value = *left;
+    *left = *right;
+    *right = value;
 }
 
 // 0x47a110
@@ -107,3 +117,5 @@ int CUnk_479eb0::Func_47a150() {
     }
     return 0;
 }
+
+// 0x47a190 target: ??_GCTaskSimpleSetCharIgnoreWeaponRangeFlag@@UAEPAXI@Z

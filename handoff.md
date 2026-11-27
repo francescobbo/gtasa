@@ -13,6 +13,14 @@ The adjacent FinishBrain destructor and EAX support getter also match
 outside the fixed scope. The integrated scan retained all previous matches.
 See `build/matching-scope-batch1.txt`.
 
+The next worktree batch added **107** exact matches in the fixed scope,
+raising the count to **1,310 / 3,415**. Front-end, controller, menu and
+audio added 38. Script VM and nearby tasks added 25. Animation and math
+added 27. Streaming and world queries added 17. The scan retained every
+prior match and verified one adjacent function outside the scope. The
+remaining scope is 1,030 started but unmatched and 1,075 unstarted.
+See `build/matching-scope-batch2.txt`.
+
 The second parallel batch matched five world functions including
 `WorldRemove`, four task and event functions including `SetTask` and
 `CEventGroup::Add`, six animation helpers, and five streaming functions.
