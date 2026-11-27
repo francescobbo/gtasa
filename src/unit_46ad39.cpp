@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "MissionCleanup.h"
 #include "MissionEntities.h"
 #include "TaskInit.h"
 #include "VehPool.h"
@@ -427,8 +428,7 @@ extern CPedPool* gPedPool_46e2;                  // 0xc018a8
 extern CVehPool* gVehPool_46e2;                  // 0xc018ac
 extern CEntPool_46e2* gObjPool_46e2;                  // 0xc018b4
 extern CMissionEntities gMissionEntities_46e2;   // 0xb081a8
-struct CMissionCleanup_46e2 { void Process(); };      // 0x46d390
-extern CMissionCleanup_46e2 gMissionCleanup_46e2;     // 0xb081a8
+extern CMissionCleanup gMissionCleanup_46e2;     // 0xb081a8
 struct CScriptPad_46e2 { short GetPadState(unsigned short pad, unsigned short button); }; // 0x48b040
 char* GetPad_46e2(int i);                             // 0x550530
 struct CModelInfo_46e2 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void* v3(); };
