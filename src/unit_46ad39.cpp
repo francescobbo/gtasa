@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "PedPool.h"
 #include "Text.h"
 #include "Audio.h"
 #include "EventGroup.h"
@@ -420,10 +421,9 @@ struct CVehLa_46c {
 extern float gTimeStep; // 0xc0fd50
 float FindGroundZFor2DCoord(float x, float y); // 0x5829f0
 extern CCamera gCamera_c2;           // 0xbfc448
-struct CPedPool_46e2 { char* AtHandle(int h); };      // 0x4049e0
 struct CVehPool_46e2 { char* AtHandle(int h); };      // 0x4049b0
 struct CEntPool_46e2 { char* objects; unsigned char* flags; int size; };
-extern CPedPool_46e2* gPedPool_46e2;                  // 0xc018a8
+extern CPedPool* gPedPool_46e2;                  // 0xc018a8
 extern CVehPool_46e2* gVehPool_46e2;                  // 0xc018ac
 extern CEntPool_46e2* gObjPool_46e2;                  // 0xc018b4
 struct CMissionEntities_46e2 { void Add(int handle, char type); };   // 0x468700
