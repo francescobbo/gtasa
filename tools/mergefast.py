@@ -100,25 +100,37 @@ def settle(start):
         drops += 1
         if drops > 10:
             return give_up()
-        base = {a: eval(s) for a, s in bad}  # ('MATCH', ['30b']) as printed by --verify
-        def good():  # only the functions that changed: seconds per probe instead of a full ./match
-            return all(tuple(status_now(a) or ()) == (v[0], v[1] if v[0] != "can't" else []) for a, v in base.items())
+        # Probes re-match only these functions, one ./match each: seconds instead of minutes. A single-function
+        # ./match can report other bytes than the full run, so the reference is single-function too, taken
+        # at the chunk's start.
+        addrs = [a for a, _ in bad]
+        tip = head()
+        git("checkout", start, "--", "src", "include")
+        ref = {a: status_now(a) for a in addrs}
+        git("checkout", tip, "--", "src", "include")
+        good = lambda: all(status_now(a) == ref[a] for a in addrs)
         cs = chunk()
+        if len(addrs) > 15 or good():  # many functions (one ./match each is slower than a full run), or the
+            good = lambda: not changed_functions()  # change doesn't show one function at a time: full runs
         if not cs:
             sys.exit("functions changed and no merge of this chunk is left to blame: " + ", ".join(base))
-        drop(cs[first_bad(cs, good)], "functions changed: " + ", ".join(list(base)[:4]))
+        drop(cs[first_bad(cs, good)], "functions changed: " + ", ".join(addrs[:4]))
     return len(chunk())
 
 
 def main():
     args = sys.argv[1:]
-    chunk_n = 100
+    chunk_n = 25
     if "--chunk" in args:
         i = args.index("--chunk")
         chunk_n = int(args[i + 1])
         del args[i:i + 2]
     if git("status", "--porcelain", "--untracked-files=no").stdout.strip():
         sys.exit("the tree has uncommitted changes")
+    if "--settle" in args:  # check merges a stopped run left unverified, against the baseline already taken
+        start = args[args.index("--settle") + 1]
+        mergeall.log(f"settle {start[:8]}..HEAD: {settle(start)} kept")
+        return
     casts = set()
     if os.path.exists(mergeall.CASTS):
         casts = {tuple(l.split("\t")[:2]) for l in open(mergeall.CASTS).read().split("\n") if l}
