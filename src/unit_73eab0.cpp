@@ -3806,7 +3806,6 @@ void StoreVehicleLightShadow_74bdc0(CVehicle* vehicle, int idOffset, void* textu
 }
 
 extern float gSunDir_c0fc58[][3];        // 0xc0fc58 (time cycle)
-struct CPedBone_747 { void GetBonePosition(CVector* p, int bone, int b); }; // 0x600510
 char* FindPlayerPed_747(int n);          // 0x560ee0
 extern CPlaceable gCameraP_747;          // 0xbfc448
 struct CCamVis_747 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
@@ -3820,7 +3819,7 @@ void StoreRealTimeShadow_747400(void* ent, float a2, float a3, float a4, float a
         return;
     CVector pos = *(*(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4));
     if ((e[0x36] & 7) == 3)
-        ((CPedBone_747*)e)->GetBonePosition(&pos, 0, 0);
+        ((CPed*)e)->GetBonePosition_600510(&pos, 0, 0);
     CVector* c = gCameraP_747.m_matrix ? &gCameraP_747.m_matrix->pos : (CVector*)&gCameraP_747.m_placement;
     float d2 = (pos.x - c->x) * (pos.x - c->x) + (pos.y - c->y) * (pos.y - c->y);
     if (!(gRtShadowRange2 > d2))
