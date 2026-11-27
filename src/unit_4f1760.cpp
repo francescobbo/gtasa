@@ -24,6 +24,7 @@ struct CPedWeaponAudio_4f1 {
     char b[0xa8];
 };
 #include "Ped.h"
+#include "Intel.h"
 #include "AEAudioEntity.h"
 struct CPedModelInfo_4f1 { void Func_4d1510(); };      // 0x4d1510 next voice of the model's range
 struct CSpeech_4f1 { bool Func_4ef030(int modelKey); }; // 0x4ef030
@@ -204,7 +205,6 @@ void CPedWeaponAudio_4f1::Initialise(void* ped) {
 // 0x4f1d40
 void CUnk_4f1760::Func_4f1d40() { field_a0 = 0; field_a4 = 0; ((CAudioEntityBase_4f1*)this)->Func_50e9f0(); }
 
-struct CIntel_4f1 { int Func_61d410(); };                  // 0x61d410
 struct CWeaponAudio_4f1 {
     void Func_50ede0(CPed* ped); // 0x50ede0
     void Func_50ea50(); // 0x50ea50
@@ -214,7 +214,7 @@ struct CWeaponAudio_4f1 {
 // 0x4f1d60
 void CPedWeaponAudio_4f1::Func_4f1d60() {
     char* ped = *(char**)(b + 0xa4);
-    if (ped && !(*(unsigned*)(ped + 0x46c) & 0x100) && !((CIntel_4f1*)*(void**)(ped + 0x47c))->Func_61d410()) {
+    if (ped && !(*(unsigned*)(ped + 0x46c) & 0x100) && !((CIntel*)*(void**)(ped + 0x47c))->Func_61d410()) {
         int* w = (int*)(ped + 0x5a0 + *(char*)(ped + 0x718) * 0x1c);
         if (w && *w == 0x25) {
             ((CWeaponAudio_4f1*)this)->Func_50ede0((CPed*)ped);
