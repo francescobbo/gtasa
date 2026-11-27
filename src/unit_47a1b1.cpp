@@ -2089,8 +2089,7 @@ struct CTaskSetPedInAsPassenger_b3 { // CTaskSimpleCarSetPedInAsPassenger (0x20 
 };
 char* GetWeaponInfo_b3(int type, char skill); // 0x7771e0
 extern float g_9141a4;                  // 0x9141a4
-struct CText_b3 { char* Get(const char* key); }; // 0x6cda20
-extern CText_b3 gText_b3;                        // 0x949960
+extern CText gText_b3;                        // 0x949960
 extern char gHelpFlag;                       // 0xabb9fa
 void Func_6cbe50_b3(const char* text, int n1, unsigned short time, int flag, int n2, int n3, int n4, int n5, int n6,
                     bool prev); // 0x6cbe50 (cdecl)
