@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "DecisionMakers.h"
 #include "ObjPool.h"
 #include "VecMag.h"
 #include "HudColours.h"
@@ -792,8 +793,7 @@ struct CAudio2_f { void Func_5134f0(int ev, void* entity); }; // 0x5134f0
 extern CAudio2_f gAudio2_f;                      // 0x93c998
 int  GetScriptThingIndex_f(int handle, unsigned char type); // 0x488d00
 int  GetScriptThingHandle_f(int index, unsigned char type); // 0x488ad0
-struct CDecisionMakers_f { int Func_623650(int a0, int a1, int a2); }; // 0x623650
-CDecisionMakers_f* GetDecisionMakers_f();        // 0x46d320
+CDecisionMakers* GetDecisionMakers_f();        // 0x46d320
 extern CMissionEntities gMissionEntities_f;    // 0xb081a8
 struct CScriptModelList_f { void Add(int model, unsigned short id, int a); }; // 0x475cb0
 extern CScriptModelList_f gScriptModelList_f;    // 0xabff18
