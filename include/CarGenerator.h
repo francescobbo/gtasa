@@ -4,4 +4,12 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CCarGenerator {
 public:
+    void Func_6f40a0(); // 0x6f40a0 sets count to zero
+    void SwitchOn(); // 0x6f4630
+    void SwitchOnWithCount(unsigned short count); // 0x481870
+    char pad_0[0x1a];
+    unsigned short count; // +0x1a
+    char pad_1c[4];
+
 };
+typedef char CCarGenerator_size_check[sizeof(CCarGenerator) == 0x20 ? 1 : -1];

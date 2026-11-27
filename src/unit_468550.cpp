@@ -33,9 +33,6 @@ public:
     int field_ac12d0; // +0xac12d0
 };
 
-// 0x4685d0
-int CTaskSimpleFinishBrain::GetTaskType() { return 1801; }
-
 // 0x468620
 void Func_468620(char a0) { g_9e2212 = a0; }
 
@@ -480,6 +477,12 @@ CRunningScript_469* StartNewScript_469cb0(int ip) {
     gActiveScripts_b02d98 = s;
     s->b[0xc4] = 1;
     return s;
+}
+
+extern char gScripts_b02da0[0x5400]; // 0xb02da0
+// 0x469da0
+int GetRunningScriptIndex(CRunningScript* script) {
+    return ((char*)script - gScripts_b02da0) / (int)sizeof(CRunningScript);
 }
 
 // 0x469dd0

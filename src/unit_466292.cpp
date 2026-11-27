@@ -374,3 +374,17 @@ bool CTaskSimpleNone::Vfunc6(void* a, int b, void* c) { return true; }
 bool CTaskSimpleNone::Vfunc7(void* p) { return true; }
 
 // 0x4684f0 target: ??_GCTaskSimpleNone@@UAEPAXI@Z
+
+// 0x468550
+CTaskSimpleFinishBrain::CTaskSimpleFinishBrain() {}
+
+// 0x468570
+CTaskSimpleFinishBrain::~CTaskSimpleFinishBrain() {}
+
+// 0x468580
+CTask* CTaskSimpleFinishBrain::Clone() { return new CTaskSimpleFinishBrain; }
+
+// 0x4685d0
+int CTaskSimpleFinishBrain::GetTaskType() { return 1801; }
+
+// 0x4685e0 target: ??_GCTaskSimpleFinishBrain@@UAEPAXI@Z

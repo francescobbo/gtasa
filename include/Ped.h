@@ -27,6 +27,8 @@ public:
 typedef char CPedMember_50c_size_check[sizeof(CPedMember_50c) == 0x20 ? 1 : -1];
 class CPed : public CPhysical { // vtable 0x8b6fbc
 public:
+    void SetTargetReference(CEntity* target); // 0x4864e0
+
     CPed(int pedType); // 0x6044a0
     static void operator delete(void* p); // 0x600a00 back to the ped pool (0xc018a8)
     virtual ~CPed(); // 0x604a80 (stores the CPed and CAEPedAudioEntity vtables; slot 0: 0x6051b0)

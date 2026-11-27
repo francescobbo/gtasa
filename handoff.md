@@ -2,6 +2,17 @@
 
 ## 2026-11-27 matching work packages
 
+The [fixed matching scope](docs/matching-scope.tsv) contains 3,415 addresses
+and starts at 1,164 exact matches. See the
+[worker worktree rules and progress command](docs/next-matching-targets.md#fixed-completion-scope).
+
+The first batch using separate worktrees matched 39 previously unstarted
+addresses in the fixed scope, raising it to **1,203 / 3,415**. The additions
+were 15 animation, 11 streaming, nine Script VM, and four weapon effects.
+The adjacent FinishBrain destructor and EAX support getter also match
+outside the fixed scope. The integrated scan retained all previous matches.
+See `build/matching-scope-batch1.txt`.
+
 The second parallel batch matched five world functions including
 `WorldRemove`, four task and event functions including `SetTask` and
 `CEventGroup::Add`, six animation helpers, and five streaming functions.

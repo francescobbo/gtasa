@@ -1768,6 +1768,12 @@ int CUnk_46ad39_2::Func_46f200() {
     return 0;
 }
 
+// 0x46f220
+char CEntity::Func_46f220() {
+    unsigned flags = m_flags;
+    return (flags & 0x200) || !(flags & 0x80);
+}
+
 // 0x46f240
 void CUnk_46ad39::Func_46f240(char a0) { field_42a_b5 = a0; }
 

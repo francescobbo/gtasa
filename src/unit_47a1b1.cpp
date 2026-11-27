@@ -1,3 +1,4 @@
+#include "CarGenerator.h"
 #include "PlayerPed.h"
 #include "PickupPos.h"
 #include "Menu.h"
@@ -1628,14 +1629,7 @@ void  Func_75cb70();                           // 0x75cb70 release weather
 int   AddCarGenerator_b3(float x, float y, float z, float angle, int model, short c1, short c2,
                          unsigned char force, unsigned char alarm, unsigned char lock, unsigned short minDelay,
                          unsigned short maxDelay, unsigned char ipl, unsigned char flag2); // 0x6f4420
-struct CCarGenerator_b3 {
-    char pad_0[0x1a];
-    unsigned short count; // +0x1a
-    char pad_1c[4];
-    void Func_6f40a0(); // 0x6f40a0 count 0
-    void SwitchOn();    // 0x6f4630
-};
-extern CCarGenerator_b3 gCarGenerators_b3[500]; // 0xca8a70
+extern CCarGenerator gCarGenerators_b3[500]; // 0xca8a70
 void  AddToListA(const CVector* pos, float r, int v); // 0x465030
 void  AddToListB(const CVector* pos, float r, int v); // 0x465080
 CEntity* CreateObject(int model, bool b);            // 0x5b9160
@@ -1799,6 +1793,12 @@ void* PedNew_376(unsigned size);                              // 0x600990 (CPed:
 struct CCivilianPed_376 { void* Ctor(int type, int model); }; // 0x5f9b50 CCivilianPed ctor
 void* TaskNew_376(unsigned size);                             // 0x639c00
 // commands 300-399; written lazily: a command not written yet stops at its original case label
+// 0x481870
+void CCarGenerator::SwitchOnWithCount(unsigned short newCount) {
+    SwitchOn();
+    count = newCount;
+}
+
 // 0x481890
 char CRunningScript::ProcessCommands300To399(int command) {
     static const unsigned kCases_481890[100] = { // original case label of commands 300.. (default 0x4828b2)
@@ -1859,7 +1859,7 @@ char CRunningScript::ProcessCommands300To399(int command) {
     }
     case 0x14c: { // switch car generator (index, count: 0 off, > 100 unlimited)
         CollectParameters(2);
-        CCarGenerator_b3* g = &gCarGenerators_b3[(unsigned short)gScriptParams[0]];
+        CCarGenerator* g = &gCarGenerators_b3[(unsigned short)gScriptParams[0]];
         int n = gScriptParams[1];
         if (n == 0) {
             g->Func_6f40a0();
@@ -2970,6 +2970,15 @@ char CRunningScript::ProcessCommands700To799(int command) {
     return -1;
 }
 
+// 0x4864e0
+void CPed::SetTargetReference(CEntity* target) {
+    if (field_71c)
+        ((CEntity*)field_71c)->CleanUpOldReference((void**)&field_71c);
+    field_71c = (int)target;
+    if (target)
+        target->RegisterReference((void**)&field_71c);
+}
+
 // 0x486520
 void CUnk_47a1b1::Func_486520(unsigned char a0) { field_46c_b21 = a0; }
 
@@ -3042,6 +3051,18 @@ void UpdateObjectList_486690(char* obj, char remove) {
     } while (i < 20);
     if (found)
         gObjects[i] = obj;
+}
+
+// 0x486750
+void RestoreScriptObjects() {
+    char** entry = gObjects;
+    for (int i = 0; i < 20; ++i, ++entry) {
+        if (*entry) {
+            ((CEntity*)*entry)->m_flags |= 0x80;
+            ((CEntity*)*entry)->m_flags |= 1;
+            *entry = 0;
+        }
+    }
 }
 
 // commands 800-899; written lazily: a command not written yet stops at its original case label
@@ -3451,6 +3472,15 @@ void StreamingDisableTimer();       // 0x57a8b0
 void LoadScene_48a(float* pos);         // 0x40fd60
 void StreamingEnableTimer();        // 0x57a920
 // commands 900-999; written lazily: a command not written yet stops at its original case label
+// 0x488f10
+void RemoveScriptSphere(int handle) {
+    int index = GetScriptThingIndex_488d00(handle, 0);
+    if (index != -1) {
+        gScriptSpheres_b08bc0[index][0] = 0;
+        *(int*)(gScriptSpheres_b08bc0[index] + 4) = 0;
+    }
+}
+
 // 0x488f60
 char CRunningScript::ProcessCommands900To999(int command) {
     static const unsigned kCases_488f60[100] = { // original case label of commands 900.. (default 0x48abdb)

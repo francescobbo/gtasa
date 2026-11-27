@@ -47,6 +47,7 @@ public:
     CVector* GetBoundCentreNoReturn(CVector* out); // 0x543d50 (0x55de60: centre for the 0x544060 test) (name from behaviour)
     bool IsPointInBoundSphere(CVector* centre, float radius); // 0x544060 (name from behaviour)
     bool Func_5426b0();            // 0x5426b0
+    char Func_46f220();              // 0x46f220
     int IsStaticOrWaitingForCollision();             // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)
     bool HasPreRenderEffects();   // 0x5424d0
     void UpdateRwFrame();         // 0x542460 0x825120 on the rw object's frame (+4)

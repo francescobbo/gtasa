@@ -4,7 +4,7 @@
 0040418d 004045f0     18  wip   unit_40418d.cpp  (6 annotated) CRect helpers and float minimum; end: low objmap boundary; trace: 4 hit, not ours
 004045f0 004063e0     54  wip   streaming/unit_4045f0.cpp  (28 annotated) IPL store, including the mission IPL availability check (0x4056f0)
 004063e0 004071e0     40  wip   streaming/unit_4063e0.cpp  (16 annotated) file handles, streaming reads; start: high objmap boundary; trace: 4 hit, not ours
-004071e0 0040ff50    145  wip   streaming/unit_4071e0.cpp  model streaming, regional ped model lookup (0x408000); zone car model query (0x408080) and per-frame car streaming (0x40c600) match
+004071e0 0040ff50    145  wip   streaming/unit_4071e0.cpp  model streaming, regional ped model lookup (0x408000); zone car query, per-frame car streaming, sector accessors and upgrade wrappers match
 0040ff50 00419b40    113  wip   collision/unit_40ff50.cpp  (63 annotated) collision helpers, including swept-sphere tests; start: low objmap boundary
 00419b40 0041b0e0     48  wip   collision/unit_419b40.cpp  (32 annotated) col plugin, col model; start: medium objmap boundary; trace: 13 hit, not ours
 0041b0e0 00422040    135  wip   collision/unit_41b0e0.cpp  collision store, mission collision availability, global col models, vehicle destination assignment, and float maximum
@@ -25,9 +25,9 @@
 0045f3e0 00464ef0     70  wip   unit_45f3e0.cpp  (24 annotated) start: medium objmap boundary; trace: 11 hit, not ours
 00464ef0 00465600     10  wip   unit_464ef0.cpp  (7 annotated) start: high objmap boundary; trace: 2 hit, not ours
 00465600 00466292     12  wip   tasks/unit_465600.cpp  (4 annotated) CTaskComplexWanderCop
-00466292 00468550     50  ?     unit_466292
-00468550 0046ad39     54  wip   unit_468550.cpp  CTaskSimpleFinishBrain, mission entities and script VM core; Add, local array lookup and model adjustment match
-0046ad39 0046f3a0     19  ?     unit_46ad39
+00466292 00468550     50  wip   unit_466292.cpp  CTaskSimpleNone; compiles CTaskSimpleFinishBrain methods alongside it for original constructor inlining
+00468550 0046ad39     54  wip   unit_468550.cpp  mission entities and script VM core; FinishBrain at 0x468550–0x4685e0 lives in unit_466292.cpp; script index 0x469da0 matches
+0046ad39 0046f3a0     19  wip   unit_46ad39.cpp  script VM helpers; 0x46f220 matches
 0046f3a0 004724f0     67  wip   tasks/unit_46f3a0.cpp  (46 annotated) CEntitySeekPosCalculator,CEntitySeekPosCalculatorStandard,CTaskComplexClimb,CTaskSimpleCarDriveTimed,CTaskSimpleSetCharDecisionMaker
 004724f0 004747b0      4  ?     unit_4724f0
 004747b0 004756df      4  wip   tasks/unit_4747b0.cpp  CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard> Clone (MATCH), slots 8-10 (partial; template in include/tasks/TaskComplexSeekEntity.h)
@@ -75,7 +75,7 @@
 004d1810 004d3c7e     77  class CVehicleModelInfo  CVehicleModelInfo
 004d3c7e 004d8050     68  wip   unit_4d3c7e.cpp  raster tracking shutdown at 0x4d5620 and 0x4d6240
 004d8050 004d9422     43  class CAnimBlendAssociation  CAnimBlendAssociation,CAnimBlendStaticAssociation
-004d9422 004e1ae0    210  wip   unit_4d9422.cpp  clump hierarchy lookup and animation blend; animation block refs and cache removal (0x4de4a0) match
+004d9422 004e1ae0    210  wip   unit_4d9422.cpp  clump hierarchy lookup and animation blend; animation block refs, cache removal, and two keyframe lookup paths match; 0x4e1ad0 lives in audio/unit_4e20f2.cpp
 004e1ae0 004e20f2     16  class CAEAudioChannel  CAEAudioChannel [src/audio/AEAudioChannel.cpp]; DirectSound buffer teardown at 0x4e1b60
 004e20f2 004e4ae0     87  wip   audio/unit_4e20f2.cpp  audio hardware shutdown at 0x4e3d50
 004e4ae0 004e4c3b      1  class CAECollisionAudioEntity  CAECollisionAudioEntity
@@ -465,7 +465,7 @@
 00765c20 007667c0     42  wip   streaming/unit_765c20.cpp  (30 annotated) txd store; start: low objmap boundary (behaviour agrees); trace: 2 hit, not ours
 007667c0 00768cb0     96  wip   unit_7667c0.cpp  atomic and clump helpers, including high-detail vehicle render callbacks and alpha sorting; render buffer teardown
 00768cb0 00775da0     78  wip   unit_768cb0.cpp  (9 annotated) fx records, CWeapon (likely several objects); start: medium objmap boundary; trace: 8 hit, not ours
-00775da0 007773a0     14  wip   unit_775da0.cpp  (3 annotated) weapon effects, weapon info; start: low objmap boundary; trace: 2 hit, not ours
+00775da0 007773a0     14  wip   unit_775da0.cpp  weapon effects, weapon info; shutdown and target helpers 0x775eb0/0x775f30/0x775fc0/0x775fd0 match; start: low objmap boundary
 007773a0 00777f30      2  wip   platform/unit_7773a0.cpp  (2 annotated) keyboard; start: low objmap boundary (behaviour agrees); trace: 0 hit, not ours
 00777f30 00778130      5  wip   platform/unit_777f30.cpp  (2 annotated) input handlers; start: high objmap boundary; trace: 0 hit, not ours
 00778130 00778630      7  wip   platform/unit_778130.cpp  (4 annotated) start: medium objmap boundary; trace: 0 hit, not ours

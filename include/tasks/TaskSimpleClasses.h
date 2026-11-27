@@ -765,6 +765,9 @@ public:
 
 class CTaskSimpleFinishBrain : public CTaskSimpleNone { // vtable 0x8a3678
 public:
+    CTaskSimpleFinishBrain();
+    ~CTaskSimpleFinishBrain();
+    CTask* Clone();
     int GetTaskType();
 };
 

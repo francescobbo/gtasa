@@ -47,6 +47,18 @@ void InitWeaponEffects() {
     gLockonFireTex_d1626c = RwTextureRead("lockonFire", "lockonFireA");
     PopCurrentTxd();
 }
+void RwTextureDestroy(void* texture); // 0x828060
+
+// 0x775eb0
+void ShutdownWeaponEffects() {
+    RwTextureDestroy(gLockonFireTex_d1626c);
+    gLockonFireTex_d1626c = 0;
+    RwTextureDestroy(gLockonTex_d16268);
+    gLockonTex_d16268 = 0;
+    RwTextureDestroy(gTargetTex_d16270);
+    gTargetTex_d16270 = 0;
+}
+
 struct CRec_d16260_775 { char pad_0[0x1c]; unsigned time; char pad_20[0xc]; }; // 0x2c
 extern CRec_d16260_775 gRecs_d16260_775[]; // 0xd16260 (time +0x1c)
 extern unsigned gTimeMs;              // 0xc0fd74
@@ -96,6 +108,37 @@ struct CWeaponTarget_776 {
     char mode;              // +0x28: 1 lock-on sprite, else crosshair ring
     char pad_29[3];
 };
+// Copy position as words to reproduce the original integer moves.
+// 0x775f30
+void Func_775f30(int index, CVector position, unsigned char r, unsigned char g,
+                 unsigned char b, unsigned char a, float size, char mode) {
+    int offset = index * 0x2c;
+    *(int*)((char*)gWeaponTargets_d16278 + offset + 8) = *(int*)&position.x;
+    *(float*)((char*)gWeaponTargets_d16278 + offset + 0x18) = size;
+    *(int*)((char*)gWeaponTargets_d16278 + offset + 0xc) = *(int*)&position.y;
+    *(int*)((char*)gWeaponTargets_d16278 + offset + 0x10) = *(int*)&position.z;
+    *((char*)gWeaponTargets_d16278 + offset + 0x14) = r;
+    *((char*)gWeaponTargets_d16278 + offset + 0x15) = g;
+    *((char*)gWeaponTargets_d16278 + offset + 0x16) = b;
+    *((char*)gWeaponTargets_d16278 + offset) = 1;
+    *((char*)gWeaponTargets_d16278 + offset + 0x17) = a;
+    *(unsigned*)((char*)gWeaponTargets_d16278 + offset + 4) = ~0u;
+    *((char*)gWeaponTargets_d16278 + offset + 0x28) = mode;
+}
+
+// 0x775fc0
+void Func_775fc0_445() {
+    CWeaponTarget_776* targets = (CWeaponTarget_776*)gWeaponTargets_d16278;
+    targets[0].active = 0;
+    targets[1].active = 0;
+}
+
+// 0x775fd0
+void Func_775fd0_534(int index) {
+    gWeaponTargets_d16278[index][1] = gTimeMs - 100;
+    *(char*)&gWeaponTargets_d16278[index][0] = 0;
+}
+
 #define RS_776(a, b) (*(void (**)(int, int))(gRwEngineInstance + 0x20))(a, b)
 static CVector* EntityPos_776(char* e) {
     char* m = *(char**)(e + 0x14);

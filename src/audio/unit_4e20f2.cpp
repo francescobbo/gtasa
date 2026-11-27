@@ -37,6 +37,7 @@ struct CStreamThread_4e3 {
 };
 class CUnk_4e20f2 { // placeholder: class unknown (row 0x4e20f2); the sound hardware object 0xbd6f60
 public:
+    unsigned char EaxSupportLevel(); // 0x4e1ad0
     CUnk_4e20f2(); // 0x4e27a0
     void Func_4e32b0();
     void Func_4e32c0();
@@ -324,6 +325,11 @@ void CUnk_4e20f2::Func_4e2710(int a0) { field_28 = a0; }
 
 // 0x4e2790
 void CUnk_4e20f2::Func_4e2790(int a0) { field_818 = a0; }
+
+// 0x4e1ad0
+unsigned char CUnk_4e20f2::EaxSupportLevel() {
+    return *((unsigned char*)this + 0xda8);
+}
 
 // ---- EAX probe on a small 3D buffer: +0xda8 = 1 when the EAX property sets work, else 2.
 extern const GUID g_8a29ec;                 // 0x8a29ec: 3D algorithm GUID

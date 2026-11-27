@@ -1,5 +1,43 @@
 # Next matching targets
 
+## Fixed completion scope
+
+[matching-scope.tsv](matching-scope.tsv) lists the **3,415 unique function
+addresses** that make up the completion target. It includes the ranked
+packages, the world-logic ranges and their listed extensions, the additional
+units and classes, and individually named targets. The address set comes
+from `build/functions.tsv` and source annotations. Overlapping ranges
+contribute each address once.
+
+- `unit_start` points to the owning range in `units.txt` at the freeze.
+  Use the current unit map if that range is later split or renamed.
+- `original_status` records the main tree before the matching session.
+- `freeze_status` records the verified scan for the tree at `26b553d`.
+- `match` means `./match` reported an exact byte match with relocations
+  masked. Verify relocation targets separately before accepting new matches.
+  `started` means the address has a source annotation and remains unmatched.
+  `unstarted` means it has no source annotation.
+
+Run `python3 -I tools/matching_scope.py` to see the baselines. To measure
+progress, capture a complete `./match` report and pass its path to
+`python3 -I tools/matching_scope.py <report>`. The denominator is always
+the checked-in address list.
+
+## Worker worktrees
+
+Give each worker its own Git worktree and branch from the same integration
+commit. Assign source units by `unit_start` and coordinate ownership before
+changing shared headers. Workers compile and verify inside their worktrees.
+The integrator merges the verified changes and runs the combined checks.
+
+Keep a real, local `build/` directory in each worktree. Share toolchain
+inputs and read-only metadata such as `functions.tsv` and `classes.tsv`.
+Keep object files, match reports, relocation outputs and scratch files local
+to the worker. When the Wine prefix is shared, only the integrator runs the
+game.
+
+## Original ranking
+
 Generated 2026-11-27 from: the original's runtime trace (`build/trace/coverage.tsv`: 4,587 functions the
 game runs while booting, loading and playing), the call graph of game code (direct `call`/`jmp` edges),
 `units.txt` ranges and a full `./match` of main plus the three agent branches (`match-entity`,

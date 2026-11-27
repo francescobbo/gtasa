@@ -1,3 +1,5 @@
+#include "unk/CUnk_4d159c.h"
+#include "StaticObjects.h"
 #include "Object.h"
 #include "Directory.h"
 #include "StreamedScripts.h"
@@ -10,6 +12,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stddef.h>
 #include "Pool.h"
 #include "StreamingInfo_407.h"
 void RemoveModel_d10_408cd0(int id); // 0x408cd0
@@ -153,6 +156,21 @@ CSector_407* GetSector(int x, int y) {
     if (y >= 119)
         y = 119;
     return &gSectors_407[y * 120 + x];
+}
+
+struct CPtrNode_408;
+extern CPtrNode_408* gRepeatSectors_408[16 * 16][3]; // 0xc2c5f0
+extern CPtrNode_408* gLodLists_407[30 * 30]; // 0xc2d1f0
+
+// The repeat-sector coordinates wrap on both axes.
+// 0x407460
+CPtrNode_408** GetRepeatSector_407460(int x, int y) {
+    return gRepeatSectors_408[(y & 15) * 16 + (x & 15)];
+}
+
+// 0x407480
+CPtrNode_408** GetLodSector_407480(int x, int y) {
+    return &gLodLists_407[y * 30 + x];
 }
 
 extern unsigned short gCurrentScanCode_4074; // 0xc100c0
@@ -330,6 +348,49 @@ extern CModelVirt_407* gModelInfos_407[20000]; // 0xb12818
 static CStreamingInfo_407* NextInList_407(CStreamingInfo_407* s) {
     return s->next == -1 ? 0 : &gStreamingInfoBase_9dd090[s->next];
 }
+struct CEntityV_408 {
+    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
+    virtual void v5(); virtual void v6();
+    virtual void CreateRwObject(); // +0x1c
+};
+struct CPtrNode_408 {
+    CEntityV_408* item;
+    CPtrNode_408* next;
+};
+extern int gCurrArea_408;                             // 0xbffbe4
+// 0x4079d0
+void InstanceSectorModels_4079d0(CPtrNode_408** list) {
+    for (CPtrNode_408* node = *list; node;) {
+        CEntity* entity = (CEntity*)node->item;
+        node = node->next;
+        unsigned char area = ((unsigned char*)&entity->field_2c)[3];
+        if ((area == gCurrArea_408 || area == 13) && !entity->m_rwObject)
+            entity->CreateRwObject();
+    }
+}
+
+extern CStreamingInfo_407 gStreamingInfo_408[26316]; // 0x95c8a0
+// A model has an entry on disc when its recorded size is nonzero.
+// 0x407a10
+bool HasModelCdSize_407a10(int model) {
+    if (gStreamingInfo_408[model].cdSize != 0)
+        return true;
+    return false;
+}
+
+extern CUnk_4d159c gUpgradeLinks_407; // 0xbc5e00
+// Both a vehicle upgrade and any linked model must be loaded.
+// 0x407a30
+bool HasVehicleUpgradeLoaded(int id) {
+    bool loaded = gStreamingInfo_408[id].loadState == 1;
+    if (loaded) {
+        int linked = gUpgradeLinks_407.Func_4d1700(id);
+        if (linked != -1)
+            return gStreamingInfo_408[linked].loadState == 1 ? true : false;
+    }
+    return loaded;
+}
+
 extern char g_9dd0a0;   // 0x9dd0a0
 extern int  gLoadSceneArg_9dd0a4;    // 0x9dd0a4
 // 0x407cb0
@@ -341,6 +402,18 @@ void SetLoadSceneArg(int a) {
 extern char gPopulationEnabled; // 0x91407c
 // 0x407cd0
 void SetPopulationEnabled(char on) { gPopulationEnabled = on; }
+
+extern unsigned char gStreamingInfoEnd_9dd096[]; // 0x9dd096 (one past the flags)
+
+// Clear the selected flags for every streaming entry.
+// 0x407ce0
+void ClearStreamingFlags_407ce0(unsigned char mask) {
+    CStreamingInfo_407* info = gStreamingInfo_408;
+    do {
+        info->flags &= ~mask;
+        ++info;
+    } while ((int)info + (int)offsetof(CStreamingInfo_407, flags) < (int)gStreamingInfoEnd_9dd096);
+}
 
 // 0x407d60
 void Func_407d60() {}
@@ -582,11 +655,12 @@ struct CLinkNode_408 {
     CLinkNode_408* next; // +0x4
     CLinkNode_408* prev; // +0x8
     void Remove() { prev->next = next; next->prev = prev; }
-    void Insert(CLinkNode_408* n) { n->prev = prev; prev->next = n; n->next = this; prev = n; }
+    void Insert(CLinkNode_408* n);
 };
 struct CLinkList_408 {
     CLinkNode_408 head, tail, freeHead, freeTail;
     CLinkNode_408* Insert(void* const& item);
+    void Remove(CLinkNode_408* node);
 };
 // takes a free node, puts item in it and links it in after the head (0 if none is free)
 // 0x4083b0
@@ -608,6 +682,14 @@ int CUnk_4071e0_3::Func_4084d0(int a0) {
     return field_0 + (a0 + a0 * 2) * 4;
 }
 
+// 0x408500
+inline void CLinkNode_408::Insert(CLinkNode_408* node) {
+    node->prev = prev;
+    prev->next = node;
+    node->next = this;
+    prev = node;
+}
+
 // 0x408540
 CLinkNode_408* CLinkList_408::Insert(void* const& item) {
     CLinkNode_408* n = freeHead.prev;
@@ -618,6 +700,12 @@ CLinkNode_408* CLinkList_408::Insert(void* const& item) {
         return n;
     }
     return 0;
+}
+
+// 0x408590
+void CLinkList_408::Remove(CLinkNode_408* node) {
+    node->Remove();
+    freeHead.Insert(node);
 }
 
 struct CPedPoolSlot_4085d0 { char storage[0x7c4]; };
@@ -636,6 +724,12 @@ float CVector::Magnitude() { return sqrt(x * x + y * y + z * z); }
 // the dictionary of a txd slot (sic: a free slot reads address 0)
 // 0x408640
 int Func_408640(int a0) { return g_b12818[a0]->field_14; }
+
+// 0x408660
+bool IsTxdSlotOccupied_408660(int slot) {
+    CTxdDef_408* entry = (gTxdPool_408->flags[slot] & 0x80) ? 0 : &gTxdPool_408->objects[slot];
+    return entry != 0;
+}
 
 // 0x4086a0
 void* GetTxdOfSlot_4086a0(int slot) {
@@ -661,7 +755,6 @@ void Func_408720() {
     g_95c49c_408 = AddImage_408720("MODELS\\GTA_INT.IMG");
 }
 
-extern CStreamingInfo_407 gStreamingInfo_408[26316]; // 0x95c8a0
 extern CStreamingInfo_407* gLoadedList;     // 0x95c848: head of the loaded list
 extern CStreamingInfo_407* gRequestedList_95c840;  // 0x95c840: head of the requested list
 extern int gNumPriorityRequests;            // 0x95c78c
@@ -673,18 +766,7 @@ struct CModelVirt_408 { virtual void v0(); virtual void v1(); virtual void v2();
     void Func_4ceba0(); // 0x4ceba0: drops a reference and the txd's
 };
 extern CModelVirt_408* gModelInfos_408[20000];     // 0xb12818
-struct CEntityV_408 {
-    virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4();
-    virtual void v5(); virtual void v6();
-    virtual void CreateRwObject(); // +0x1c
-};
-struct CPtrNode_408 {
-    CEntityV_408* item;
-    CPtrNode_408* next;
-};
 extern CPtrNode_408* gSectors_408[120 * 120][2];      // 0xc103f0
-extern CPtrNode_408* gRepeatSectors_408[16 * 16][3];  // 0xc2c5f0
-extern int gCurrArea_408;                             // 0xbffbe4
 static void Instance_408(CPtrNode_408* n) {
     for (; n; n = n->next) {
         char* e = (char*)n->item;
@@ -692,6 +774,19 @@ static void Instance_408(CPtrNode_408* n) {
             n->item->CreateRwObject();
     }
 }
+
+extern CDirectory* g_95c4c8; // 0x95c4c8
+extern int gMaxEntrySize; // 0x95c88c
+void RwFreeAlign(void* buffer); // 0x778740
+
+// Frees the streaming buffer and the extra-object directory.
+// 0x408850
+void ShutdownStreaming_408850() {
+    RwFreeAlign(gStreamingBuffers[0]);
+    gMaxEntrySize = 0;
+    delete reinterpret_cast<CStatic_541ba0*>(g_95c4c8);
+}
+
 // rw objects for the loaded entities of this area in the streaming square around pos
 // 0x408890
 void InstanceLoadedModels_408890(float* pos) {
@@ -876,6 +971,14 @@ void  SetCurrentTxd(int slot);                             // 0x766020
 void  RemoveAnimBlockRef_4de180(int block);                // 0x4de180
 bool  FinishLoadTxd_766480(int slot, void* stream);        // 0x766480
 extern char g_95c4a4_409[];                                // 0x95c4a4: the memory RwStream
+// 0x409010
+void RequestVehicleUpgrade(int id, int flags) {
+    RequestModel_408b00(id, flags);
+    int linked = gUpgradeLinks_407.Func_4d1700(id);
+    if (linked != -1)
+        RequestModel_408b00(linked, flags);
+}
+
 // the second half of a model too big for one channel buffer (load state 4)
 // 0x409050
 bool FinishLoadingLargeFile_409050(char* buf, int id) {
@@ -1224,7 +1327,6 @@ void SetModelTxdIsDeletable(int id) {
         RemoveModel_408cd0(t);
 }
 
-extern CDirectory* g_95c4c8;   // 0x95c4c8
 struct CModelInfoS_40a {
     void ClearTexDictionary();               // 0x4ceb60
     void SetTexDictionary(const char* name); // 0x4ceb30
@@ -2041,7 +2143,6 @@ fail_rerequest:
 }
 
 unsigned CdStreamGetLastPosn_4064d0(); // 0x4064d0
-extern int  gMaxEntrySize;  // 0x95c88c: half buffer, sectors
 extern char g_9dd0a0;                 // 0x9dd0a0
 // starts reading the next requested files that follow each other on the disc into the channel's
 // buffer (up to 16, at most one ped / vehicle each, nothing bigger than the buffer)

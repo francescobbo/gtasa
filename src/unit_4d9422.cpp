@@ -36,6 +36,7 @@ public:
     void Func_4dd950(char a0);
     void Func_4dd970(char a0);
     void Func_4dd990(int a0);
+    void SetName_4dd9e0(const char* name); // 0x4dd9e0
     void Func_4dd9b0(short a0);
     void Func_4e0f30(int a0);
     void Func_4d9490(int); // 0x4d9490
@@ -177,6 +178,12 @@ unsigned short CUnk_4d9422_4::Func_4db1c0(unsigned short a0) { field_4 |= a0; re
 
 // 0x4db1d0
 void CUnk_4d9422_4::Func_4db1d0(unsigned short a0) { field_4 &= ~a0; }
+
+// 0x4db1e0
+short EncodeAnimFrameTime(float time) { return (short)(time * 60.0 + 0.5); }
+
+// 0x4db200
+short EncodeAnimTranslation(float component) { return (short)(component * 1024.0); }
 
 // 0x4db2c0
 void CUnk_4d9422_4::Func_4db2c0(int a0) {
@@ -359,6 +366,7 @@ int CUnk_4d9422::Func_4dfb60() {
 
 struct CArray32_4df {
     CArray32_4df(int capacity); // 0x541bb0
+    ~CArray32_4df(); // 0x541bf0
     char b[0x10];
 };
 extern char g_bd6f3d; // 0xbd6f3d
@@ -378,6 +386,11 @@ void Func_4dfba0() {
     g_bd6f40 = 0;
     g_bd6f41_4df = 0;
     g_bd62b4_4df = new CArray32_4df(0x200);
+}
+
+// 0x4dfff0
+void ReleaseCutsceneAnimTable() {
+    delete g_bd62b4_4df;
 }
 
 extern char g_c4fd30[][0x20]; // 0xc4fd30 names of the anims to keep uncompressed
@@ -534,6 +547,15 @@ void* FirstAssocWithFlag(void* clump, int flags) {
     return 0;
 }
 
+// 0x4dd8e0
+void PrependAnimLink(void** head, void** link) {
+    if (*head)
+        ((void**)*head)[1] = link;
+    link[0] = *head;
+    link[1] = head;
+    *head = link;
+}
+
 // 0x4e09e0
 int GetNextAnim(CUnk_4d9422* p0) {
     if (p0->field_4) {
@@ -543,6 +565,11 @@ int GetNextAnim(CUnk_4d9422* p0) {
 }
 
 // The next association with any of the requested flags.
+// 0x4dd9e0
+void CUnk_4d9422::SetName_4dd9e0(const char* name) {
+    strncpy((char*)this, name, 16);
+}
+
 // 0x4e0a00
 void* NextAssocWithFlag(void* assoc, int flags) {
     for (char* link = *reinterpret_cast<char**>(static_cast<char*>(assoc) + 4); link; link = *reinterpret_cast<char**>(link)) {
@@ -1389,6 +1416,19 @@ void CreateClumpAnimData_4e0100(char* clump) {
         p ? ((CClumpAnimData_4e0*)p)->CClumpAnimData_4e0::CClumpAnimData_4e0(), (CClumpAnimData_4e0*)p : 0;
 }
 const char* GetFrameNodeName_4e0(void* frame);  // 0x763c00
+// 0x4e03d0
+void FindByBoneNameText(CAnimFrame_4e0* frame, const char* name) {
+    const char* boneName = GetBoneName_4df7a0(frame->nodeId);
+    if (boneName && _stricmp(name, boneName) == 0)
+        gFoundFrame_bd6f50 = frame;
+}
+
+// 0x4e0410
+void FindByFrameNameText(CAnimFrame_4e0* frame, const char* name) {
+    if (_stricmp(name, GetFrameNodeName_4e0(frame->frame)) == 0)
+        gFoundFrame_bd6f50 = frame;
+}
+
 // frame finders (result in 0xbd6f50): skinned by bone name hash, by frame name hash, by bone id
 // 0x4e0440
 void FindByBoneNameCB_4e0440(CAnimFrame_4e0* f, void* key) {
@@ -1593,6 +1633,7 @@ void RpAnimBlendClumpGiveAssociations(void* clump, void* assoc) {
 struct CAssocGroup_4dd {
     void DestroyAssociations(); // 0x4d80f0
     void CreateAssociations(const char* block, void* clump, char** names, int n); // 0x4d8850
+    char* GetAnimation(const char* name); // 0x4d8140
     char* GetAnimation(int id);                                                   // 0x4d8190
     void* block;
     void* assocs;
@@ -1877,10 +1918,17 @@ void CAnimHier_4de::CalcTotalTimeCompressed() {
     }
 }
 // uncompressed-animation cache (0xbd6210): used / free link lists of hierarchies
-struct CAnimLink_4de { CAnimHier_4de* data; CAnimLink_4de* prev; CAnimLink_4de* next; };
+struct CAnimLink_4de {
+    void InsertAfter(CAnimLink_4de* link); // 0x4de200
+    CAnimHier_4de* data;
+    CAnimLink_4de* prev;
+    CAnimLink_4de* next;
+};
 struct CAnimLinkList_4de {
+    void FreeLinks(); // 0x4de240
     CAnimLink_4de* Insert(CAnimHier_4de** h);
     CAnimLink_4de usedHead, usedTail, freeHead, freeTail;
+    void* links; // +0x30
 };
 extern CAnimLinkList_4de gAnimCache; // 0xbd6210
 static void Unlink_4de(CAnimLink_4de* l) {
@@ -1893,6 +1941,20 @@ static void LinkAfter_4de(CAnimLink_4de* l, CAnimLink_4de* head) {
     l->prev = head;
     head->next = l;
 }
+// 0x4de200
+void CAnimLink_4de::InsertAfter(CAnimLink_4de* link) {
+    link->next = next;
+    next->prev = link;
+    link->prev = this;
+    next = link;
+}
+
+// 0x4de240
+void CAnimLinkList_4de::FreeLinks() {
+    operator delete(links);
+    links = 0;
+}
+
 // 0x4de260
 CAnimLink_4de* CAnimLinkList_4de::Insert(CAnimHier_4de** h) {
     CAnimLink_4de* l = freeHead.next;
@@ -1988,6 +2050,11 @@ void RemoveAnimBlockRef(int i) {
 }
 
 // static association of an anim of a group
+// 0x4ddbf0
+char* GetAnimAssociationByName(int group, const char* name) {
+    return gAnimAssocGroups_bc612c[group].GetAnimation(name);
+}
+
 // 0x4ddbd0
 char* GetAnimAssociation(int group, int id) { return gAnimAssocGroups_bc612c[group].GetAnimation(id); }
 
@@ -3162,6 +3229,11 @@ struct CAssocGroupA_4dd {
     char b[0x14];
 };
 extern CAssocGroupA_4dd* gAnimAssocGroupsA_bc612c; // 0xbc612c
+// 0x4ddbb0
+CAnimBlendAssoc_4da* CopyGroupAnimation(int group, int id) {
+    return gAnimAssocGroupsA_bc612c[group].CopyAnimation(id);
+}
+
 extern int gPluginAnim;                        // 0xbd6f4c
 struct CAnimBlendAssocCtor_4de {
     CAnimBlendAssoc_4da* ConstructOnClump(void* clump, CAnimHier_4de* h); // 0x4d92f0
@@ -3329,6 +3401,26 @@ CAnimBlendAssoc_4da* GetAssociation(char* clump, int id) {
     return 0;
 }
 
+// 0x4e0a30
+void PauseClumpAssociations(char* clump) {
+    for (char* link = **(char***)(gPluginAnim + clump); link; link = *(char**)link)
+        *(unsigned short*)(link + 0x2a) &= 0xfffe;
+}
+
+// 0x4e0a60
+void ResumeClumpAssociations(char* clump) {
+    for (char* link = **(char***)(gPluginAnim + clump); link; link = *(char**)link)
+        *(unsigned short*)(link + 0x2a) |= 1;
+}
+
+// 0x4e0a90
+int CountClumpAssociations(char* clump) {
+    int count = 0;
+    for (char* link = **(char***)(gPluginAnim + clump); link; link = *(char**)link)
+        ++count;
+    return count;
+}
+
 // 0x4e07f0
 CAnimBlendAssoc_4da* GetAssoc(char* clump, int, CAnimHier_4da* hier) {
     for (void** link = (void**)**(void***)(gPluginAnim + clump); link; link = (void**)*link)
@@ -3460,3 +3552,6 @@ CStatic_4d7f70::~CStatic_4d7f70() {
         field_8 = 0;
     }
 }
+
+// 0x4e1ac0
+float AnimAbs_4e1ac0(float value) { return (float)fabs(value); }
