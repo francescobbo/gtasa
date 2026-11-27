@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "Menu.h"
 #include "MenuMgr.h"
 #include "MissionCleanup.h"
 #include "GroupMembers.h"
@@ -168,8 +169,7 @@ unsigned HashKeyUpper_9a9(const char* s);              // 0x54d090
 void CreatePopulationAround();                     // 0x633fc0
 char Func_56f630();                                // 0x56f630
 extern CAudio gAudio_a26;                          // 0x93c998
-struct CMenu_a0f { bool Func_587940(); };              // 0x587940
-extern CMenu_a0f gMenu_a0f;                            // 0xc33938
+extern CMenu gMenu_a0f;                            // 0xc33938
 extern char g_d16229;                              // 0xd16229
 extern char gPhotoFlag;                              // 0xcdb1fe
 void IncrementStat_a10(unsigned short stat, float v);  // 0x572cd0
