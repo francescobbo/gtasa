@@ -745,7 +745,6 @@ extern int gChainControl;               // 0xc09ad8
 extern char g_94bd45;              // 0x94bd45
 void* TaskNew_lb9(unsigned size);      // 0x639c00
 struct CTask6c32b0_lb9 { void Ctor_6c32b0(void* e, float a, float b); }; // 0x6c32b0
-struct CTaskKill_lb9 { void* KillPedOnFoot(char* target, int time, int a, int b, int c, int d); }; // 0x640c70
 struct CPedPoolH_lb9 { char* AtHandle(int h); }; // 0x4049e0
 extern CPedPoolH_lb9* gPedPoolH_lb9;   // 0xc018a8
 // commands 1900-1999; written lazily: a command not written yet stops at its original case label
@@ -833,7 +832,7 @@ char CRunningScript::ProcessCommands1900To1999(int command) {
         char* other = gPedPoolH_lb9->AtHandle(gScriptParams[1]);
         void* t = TaskNew_lb9(0x38);
         if (t)
-            ((CTaskKill_lb9*)t)->KillPedOnFoot(other, gScriptParams[2], 0, 0, 0, 1);
+            ((CTask*)t)->Ctor_640c70(other, gScriptParams[2], 0, 0, 0, 1);
         Func_46ad60(ped, t, command);
         return 0;
     }
