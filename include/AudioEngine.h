@@ -11,4 +11,5 @@ public:
     void Func_5140f0(int a);        // 0x5140f0  (from unit_4ff2d9.cpp)
     void Func_513970(); // 0x513970  (from unit_5483f0.cpp)
     int* GetRadioStats(); // 0x5131a0  (from unit_568ca0.cpp)
+    bool Func_513170();               // 0x513170  (from unit_586ad0.cpp)
 };

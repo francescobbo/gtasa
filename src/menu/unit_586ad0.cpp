@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "AudioEngine.h"
 #include "Text.h"
 #include "Audio.h"
 #include "Camera.h"
@@ -1029,12 +1030,7 @@ struct CAudioEngine_58ac40 {
 };
 extern CAudioEngine_58ac40 gAudio_93c998_58a; // 0x93c998
 extern char g_c007a2;             // 0xc007a2
-struct CAudioEngine_58a690 {
-    bool Func_513170();               // 0x513170
-    void Func_513970();               // 0x513970
-    void Func_5130f0(int a, int b);   // 0x5130f0
-};
-extern CAudioEngine_58a690 gAudio_93c998_58a690; // 0x93c998
+extern CAudioEngine gAudio_93c998_58a690; // 0x93c998
 struct CPad_58a690 {
     void Clear(bool a, bool b);       // 0x5524d0
     unsigned char data[0x134];
