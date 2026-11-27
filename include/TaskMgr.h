@@ -12,4 +12,5 @@ public:
     int Func_6ad8d0(); // 0x6ad8d0  (from unit_516ff4.cpp)
     void Flush_6ada60(); // 0x6ada60  (from unit_61bb76.cpp)
     void ManageTasks(); // 0x6ade70  (from unit_61bb76.cpp)
+    void Flush(); // 0x6ada10  (from unit_61bb76.cpp)
 };

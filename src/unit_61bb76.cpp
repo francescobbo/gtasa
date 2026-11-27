@@ -1743,9 +1743,6 @@ void CDecisionMakers_5dcab0::Remove(int i) {
 }
 
 
-struct CTaskMgr_61e {
-    void Flush(); // 0x6ada10
-};
 struct CEventHandler_61e {
     void Flush(); // 0x4c5840
 };
@@ -1757,7 +1754,7 @@ struct CIntel_61e1a0 { void FlushImmediately(); };
 // 0x61e1a0
 void CIntel_61e1a0::FlushImmediately() {
     char* b = (char*)this;
-    ((CTaskMgr_61e*)(b + 4))->Flush();
+    ((CTaskMgr*)(b + 4))->Flush();
     for (int o = 0x54; o <= 0x64; o += 4)
         *(int*)(b + o) = 0;
     ((CEventHandler_61e*)(b + 0x38))->Flush();
