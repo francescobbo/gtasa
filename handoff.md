@@ -166,7 +166,7 @@ following scene load in the `INTRO` script. See `intro-police-stop.png`,
 
 The `CPhysical` constructor now allocates a retained matrix, as verified at
 `0x55322e` in the original. The recyclable allocation had let the arrest scene
-evict CJ's transform before `CPed::Func_600f10` used it. This pass also
+evict CJ's transform before `CPed::UpdateHeadingAndLean` used it. This pass also
 reconstructed car-recording decoding, streaming eviction, and the model and
 animation teardown needed during the scene change.
 
@@ -175,7 +175,7 @@ file offset `0x44c01` (mission `INTRO` +`0x1a1e`). The game briefly clears
 the pad mask when `PROLOG3` ends, before the scripted police ride. Verify the
 later handoff and movement after CJ is out of the car. The BMX is spawned
 during the intro, before the handoff. Its constructor and suspension setup
-are present, and `CBike::Vfunc10` still reports missing wheel-force code at
+are present, and `CBike::ProcessControl` still reports missing wheel-force code at
 `0x6e7c15` on the full physics branch.
 
 The match baseline is `prolog1-match.log` (4,933 exact matches).
