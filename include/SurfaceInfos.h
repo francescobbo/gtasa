@@ -20,4 +20,6 @@ public:
     int Func_576df0(int surface); // 0x576df0  (from Physical.cpp)
     int Func_576d40(int surface); // 0x576d40  (from Physical.cpp)
     int GetSurfaceIdFromName(const char* name); // 0x574070  (from unit_5b9e0b.cpp)
+    int IsProcObjSurface1(int surface); // 0x577170  (from unit_5f1820.cpp)
+    int IsProcObjSurface2(int surface); // 0x577190  (from unit_5f1820.cpp)
 };

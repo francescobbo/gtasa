@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "SurfaceInfos.h"
 #include "Camera.h"
 #include "Vector.h"
 #include <windows.h>
@@ -1810,11 +1811,7 @@ void CUnk_5cd0de::Func_5f6f20(int a0) {
     field_12 &= 65023;
 }
 
-struct CSurfaceInfos_5f7 {
-    int IsProcObjSurface1(int surface); // 0x577170
-    int IsProcObjSurface2(int surface); // 0x577190
-};
-extern CSurfaceInfos_5f7 gSurfaceInfos_c0c750; // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos_c0c750; // 0xc0c750
 // ---- Procedural plants, per-frame part. Two kinds of records, each in free/used lists linked by
 // next/prev: 0x54-byte triangle records (free list 0xc908d4, used lists per plant type 0xc908d8) and
 // 0x14-byte entity records (free 0xc908e8, used 0xc908ec) holding one triangle record per col triangle.
