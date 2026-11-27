@@ -1,4 +1,5 @@
 #include <math.h>
+#include "ModelInfo.h"
 #include "EventGroup.h"
 #include "Ped.h"
 #include "Vehicle.h"
@@ -14,10 +15,7 @@
 #include "Task.h"
 #include "Matrix.h"
 // placeholders for the ped / task-manager calls the events make (names from behaviour where noted)
-struct CModelInfo_4b3 {
-    char* Get2dEffect(int i); // 0x4cec80
-};
-extern CModelInfo_4b3* gModelInfos_4b3[20000]; // 0xb12818
+extern CModelInfo* gModelInfos_4b3[20000]; // 0xb12818
 int Func_4b36b0(); // 0x4b36b0
 struct CTaskMgr_4b3 { // intelligence + 0x4
     CTask* GetActiveTask();              // 0x6ad8d0
@@ -1099,7 +1097,7 @@ CEventAttractor::~CEventAttractor() { if (field_18) field_18->RemoveReference(&f
 bool Func_4b6cd0(CReferenced* entity, char* effect) {
     char* mi = (char*)gModelInfos_4b3[*(short*)((char*)entity + 0x22)];
     for (int i = 0; i < *(unsigned char*)(mi + 0xd); i++) {
-        char* e = ((CModelInfo_4b3*)mi)->Get2dEffect(i);
+        char* e = ((CModelInfo*)mi)->Get2dEffect(i);
         if (effect[0xc] == 3 && effect == e)
             return true;
     }
