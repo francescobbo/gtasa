@@ -1039,8 +1039,7 @@ char* Func_7f9920_602(void* h);                            // 0x7f9920 bone matr
 struct CFxManager_602 { void* Func_4b1200(const char* name, CVector* pos, void* matrix, int a3); }; // 0x4b1200
 extern CFxManager_602 gFxManager_b12650;                   // 0xb12650
 float LimitAngle(float a);                          // 0x54ca40
-struct CSurfaceInfos_600f { bool Func_576f50(int s); }; // 0x576f50
-extern CSurfaceInfos_600f gSurfaceInfos_600f;          // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos_600f;          // 0xc0c750
 extern char g_c0fd7c;                             // 0xc0fd7c
 static inline float Clamp1_600f(float x) { return x < -1.0 ? -1.0f : (x > 1.0 ? 1.0f : x); }
 // turns the heading (+0x558) towards the wanted one (+0x55c) at the turn rate (+0x560, degrees), the
