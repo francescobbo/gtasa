@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "PedAudio.h"
 #include "FireMgr.h"
 #include "Cam.h"
 #include "AnimAssoc.h"
@@ -1011,7 +1012,6 @@ float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* di
 
 
 // ---- CWeapon::Update (callees by address; owner / info layouts by offset)
-struct CPedAudio_770 { void Func_4f1c70(int ev); };                           // 0x4f1c70
 struct CFx_770 { void Func_4b1a10(); };                                       // 0x4b1a10
 char* RpAnimBlendClumpGetAssociation_770(void* clump, int id);               // 0x4e07c0
 extern unsigned gPrevTimeInMs;   // 0xc0fd6c
@@ -1020,7 +1020,7 @@ extern unsigned char gPlayerIndex; // 0xc100bc
 extern char gPlayers[2][0x190]; // 0xc100d0 (+0x14d)
 static inline void ReloadSound_770(char* owner, unsigned t, int ev) {
     if (t && gPrevTimeInMs < t && t <= gTimeMs_770)
-        ((CPedAudio_770*)(owner + 0x394))->Func_4f1c70(ev);
+        ((CPedAudio*)(owner + 0x394))->Func_4f1c70(ev);
 }
 // 0x770c00
 void CWeapon::Update(CPed* ped) {
@@ -1059,10 +1059,10 @@ void CWeapon::Update(CPed* ped) {
                     if (anim) {
                         float t = (float)(info->Func_76d590((*(unsigned*)(owner + 0x46c) >> 26) & 1) * 0.001f);
                         if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
-                            ((CPedAudio_770*)(owner + 0x394))->Func_4f1c70(0x92);
+                            ((CPedAudio*)(owner + 0x394))->Func_4f1c70(0x92);
                         t = (float)(info->Func_76d5c0((*(unsigned*)(owner + 0x46c) >> 26) & 1) * 0.001f);
                         if (t <= *(float*)(anim + 0x20) && *(float*)(anim + 0x20) - *(float*)(anim + 0x28) < t)
-                            ((CPedAudio_770*)(owner + 0x394))->Func_4f1c70(0x93);
+                            ((CPedAudio*)(owner + 0x394))->Func_4f1c70(0x93);
                         if (gTimeMs_770 > (unsigned)field_10 &&
                             *(float*)(anim + 0x20) / *(float*)(*(char**)(anim + 0x14) + 0x10) < 0.8999999761581421)
                             field_10 = gTimeMs_770;
