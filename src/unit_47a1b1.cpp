@@ -1770,9 +1770,6 @@ bool Func_43cc30(void* e);       // 0x43cc30
 struct CPedZ_la {
     bool Func_5fd2b0(char* other, int a); // 0x5fd2b0
 };
-struct CPlayerInfoZ_la {
-    void Func_561590(char on, float radius); // 0x561590
-};
 extern char g_bd6f3e;            // 0xbd6f3e
 int  Func_458ec0_la(int weaponType);  // 0x458ec0 (weapon type -> model)
 void* GetAnimAssociation_4e0780(void* clump, const char* name); // 0x4e0780 the clump's anim association of that name
@@ -4912,7 +4909,7 @@ char CRunningScript::ProcessCommands1000To1099(int command) {
     case 0x3ef: // player (index): pad +0x10e bit 7 set, 0x561590 (1, 10000), 0xbd6f3e = 1
         CollectParameters(1);
         *(unsigned short*)(GetPad_la(gScriptParams[0]) + 0x10e) |= 0x80;
-        ((CPlayerInfoZ_la*)gPlayers_b3[gScriptParams[0]])->Func_561590(1, 10000.0f);
+        ((CPlayerInfo*)gPlayers_b3[gScriptParams[0]])->Func_561590(1, 10000.0f);
         g_bd6f3e = 1;
         return 0;
     case 0x41e: // audio 0x514110 (param + 1; 11 counts as 12; -1: nothing)
