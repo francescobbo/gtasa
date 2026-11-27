@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "HudColours.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -402,10 +403,7 @@ extern unsigned char gFont_cd206e;           // shadow
 extern unsigned char gFont_cd2073[2];        // edge
 extern short g_cd20a4;                       // 0xcd20a4: style of the queued runs
 extern unsigned char gRunColor[4];    // 0xcd208c (= gRunState_cd2078.color)
-struct CHudColours_736 {
-    CRGBA_72f340* GetRGB(CRGBA_72f340* out, unsigned char i, unsigned char a); // 0x59c7d0
-};
-extern CHudColours_736 gHudColours;      // 0xc3633c
+extern CHudColours gHudColours;      // 0xc3633c
 void SetSpriteQuad_757d90(const CRect& rc, const unsigned char* c, float u0, float v0, float u1, float v1,
                           float u2, float v2, float u3, float v3); // 0x757d90
 void FlushSpriteBuffer_756b20(); // 0x756b20
