@@ -64,6 +64,7 @@ CVector* Func_5b3320(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 rotation
 CVector MulRotation_5b3260(const CMatrix& m, const CVector& v); // 0x5b3260 Func_5b3260 by value
 CVector MulPoint_5b3320(const CMatrix& m, const CVector& v);    // 0x5b3320 Func_5b3320 by value
 inline CVector RotateVector(const CMatrix& m, const CVector& v) { return MulRotation_5b3260(m, v); }
+inline CVector* RotateVectorTo(CVector* out, const CMatrix& m, const CVector& v) { return Func_5b3260(out, (CMatrix*)&m, (CVector*)&v); }
 inline CVector operator*(const CMatrix& m, const CVector& v) { return MulPoint_5b3320(m, v); }
 CMatrix* Func_5b1b70(CMatrix* m, CMatrix* out); // 0x5b1b70 out = inverse of the rigid transform m
 inline void Invert(const CMatrix& m, CMatrix& out) { Func_5b1b70((CMatrix*)&m, &out); }
