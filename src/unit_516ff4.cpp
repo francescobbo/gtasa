@@ -1147,7 +1147,6 @@ void CUnk_516ff4::Func_5195f0(void* v) {
 }
 
 struct CTaskV_5197 { char pad[0x19]; char field_19; };
-struct CIntel_5197 { CTaskV_5197* Func_61d440(char a); }; // 0x61d440 (a task of type 0x19f)
 extern float g_93f210_519; // 0x93f210
 extern float g_93f214_519; // 0x93f214
 extern float gTimeStep; // 0xc0fd50
@@ -1173,7 +1172,7 @@ void CUnk_516ff4::Func_519710(void* p) {
     F(0xc58) = 0.0f;
     if (!ped)
         return;
-    CTaskV_5197* t = (*(CIntel_5197**)(ped + 0x47c))->Func_61d440(1);
+    CTaskV_5197* t = (CTaskV_5197 *)((*(CIntel**)(ped + 0x47c))->Func_61d440(1));
     if (t && (*(unsigned*)(ped + 0x46c) & 0x4000000) && !t->field_19) {
         float* v = (float*)(ped + 0x44);
         float s2 = v[1] * v[1] + v[0] * v[0] + v[2] * v[2];
@@ -1187,10 +1186,10 @@ void CUnk_516ff4::Func_519710(void* p) {
 void CUnk_516ff4::Func_5197b0(void* p, CVector* a, CVector* b, bool noBlend) {
     char* this_ = (char*)this;
     char* ped = (char*)p;
-    CIntel_5197* intel = *(CIntel_5197**)(ped + 0x47c);
+    CIntel* intel = *(CIntel**)(ped + 0x47c);
     intel->Func_61d440(1);
     float target = 0.0f;
-    CTaskV_5197* t = (*(CIntel_5197**)(ped + 0x47c))->Func_61d440(1);
+    CTaskV_5197* t = (CTaskV_5197 *)((*(CIntel**)(ped + 0x47c))->Func_61d440(1));
     if (t && (*(unsigned*)(ped + 0x46c) & 0x4000000) && !t->field_19) {
         float* v = (float*)(ped + 0x44);
         float s2 = v[1] * v[1] + v[0] * v[0] + v[2] * v[2];
