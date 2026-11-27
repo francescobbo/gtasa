@@ -1,4 +1,5 @@
 #include "PointRoute.h"
+#include "PathNode.h"
 #include "Wanted.h"
 #include "PathFind.h"
 #include "SurfaceInfos.h"
@@ -16,7 +17,6 @@
 #include "Vehicle.h"
 extern CPathFind gPaths; // 0x9e6a90
 // ---- FollowNodeRoute internals
-struct CPathNode_699 { void Func_690970(CVector* out); }; // 0x690970 the node's position
 extern char* gPathNodes[]; // 0x9e7294 the nodes of each area (0x1c each)
 struct CNodeRoute_699 { void Func_690fa0(); }; // 0x690fa0 (reverses the route)
 struct CInteriorMgr_699 {
@@ -28,8 +28,8 @@ extern CInteriorMgr_699 gInteriorMgr; // 0xc3c788
 float GroundZ(float x, float y, float z, bool* found, CEntity** hit); // 0x582a50 ground z
 extern int gForbiddenNode;            // 0x914840 (0xffff)
 struct CGoToRatio_699 { void Func_687b10(float r); }; // 0x687b10 the go-to's move ratio (+0x20)
-static inline CPathNode_699* NodeOf_699(int addr) {
-    return (CPathNode_699*)(gPathNodes[addr & 0xffff] + ((unsigned)addr >> 16) * 0x1c);
+static inline CPathNode* NodeOf_699(int addr) {
+    return (CPathNode*)(gPathNodes[addr & 0xffff] + ((unsigned)addr >> 16) * 0x1c);
 }
 #include "PedIntelligence.h"
 #include "events/EventClasses.h"
