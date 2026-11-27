@@ -1011,17 +1011,14 @@ void Func_5cfec0() {
 
 bool FileReadLine(FILE* f, char* buf, int size); // 0x548950
 extern unsigned char gCarColours[][4];       // 0xbc5bc0: palette (r g b 255)
-struct CModelInfoSlot4_5d0 {
-    void SetupVehicleUpgradeFlags(const char* name); // 0x4ce530
-};
 struct CUpgradeLinks_5d0 {
     void Add(short a, short b); // 0x4d16d0
 };
 extern CUpgradeLinks_5d0 gUpgradeLinks; // 0xbc5e00
 void AddWheelUpgrade_4d29e0(int cls, short model); // 0x4d29e0
 extern int gWheelUpgradeCount[2];          // 0xbc5bb0: 4 shorts, cleared as 2 ints (declcheck-ok)
-static CModelInfoSlot4_5d0* ModelByName_5d0(const char* name, int* id) {
-    return (CModelInfoSlot4_5d0*)GetModelInfoByName(name, id);
+static CModelInfoSlot* ModelByName_5d0(const char* name, int* id) {
+    return (CModelInfoSlot*)GetModelInfoByName(name, id);
 }
 // DATA\CARMODS.DAT: "link" pairs of linked upgrades, "mods" per vehicle (then hydraulics and stereo),
 // "wheel" classes
