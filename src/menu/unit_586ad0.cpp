@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "PedIntel.h"
 #include "GroupMembers.h"
 #include "FxQuality.h"
 #include "AudioEngine.h"
@@ -4910,10 +4911,6 @@ extern char** g_c36314_59a;                  // 0xc36314 (the default crosshair 
 extern char* gModelInfos_59a[];              // 0xb12818
 extern char** gTxdPool_d14018_59a;           // 0xd14018 (0xc-byte slots, dictionary +0; +4 flags)
 void* FindPlayerVehicle_59a(int i, bool b);  // 0x560da0
-struct CPedIntel_59a {
-    CTask* Func_61d310(); // 0x61d310
-    CTask* Func_61d410(); // 0x61d410 (the swim task)
-};
 CWeaponInfo* GetWeaponInfo_59a(int type, char skill); // 0x7771e0
 unsigned AppendKey(unsigned key, const char* s);  // 0x54d0d0
 char** FindTextureByKey_59a(void* dict, unsigned key); // 0x761cc0
@@ -4947,8 +4944,8 @@ void Func_59a7f0() {
     if (mode == 0x2a || mode == 0x28 || mode == 0x34 || mode == 0x27)
         scope = true;
     if (!*(int*)(ped + 0x71c) && (*(unsigned char*)(*(char**)(ped + 0x480) + 0x34) & 8) &&
-        (!(*(CPedIntel_59a**)(ped + 0x47c))->Func_61d310() ||
-         !*((char*)(*(CPedIntel_59a**)(ped + 0x47c))->Func_61d310() + 0xe))) {
+        (!(*(CPedIntel**)(ped + 0x47c))->Func_61d310() ||
+         !*((char*)(*(CPedIntel**)(ped + 0x47c))->Func_61d310() + 0xe))) {
         short m = CAMMODE_59A;
         if ((m == 0x35 || m == 0x37 || m == 0x41) && *(int*)(ped + 0x530) != 0x3b && *(int*)(ped + 0x530) != 0x39) {
             int w = WEAPON_59A(ped);
@@ -5172,7 +5169,7 @@ void Func_59b2f0() {
                               (int)HudOffsetY_597(1, HudOffsetY_597(gPlayerIndex, SH / 448.0 * 164.0, 12), 12));
         bool breath = false, breath2 = false;
         char* v;
-        if ((*(CPedIntel_59a**)(ped + 0x47c))->Func_61d410() ||
+        if ((*(CPedIntel**)(ped + 0x47c))->Func_61d410() ||
             ((*(unsigned*)(ped + 0x46c) & 0x100) && (v = *(char**)(ped + 0x58c)) && (*(unsigned*)(v + 0x40) & 0x100) &&
              (*(unsigned char*)(v + 0x42b) & 0x40)) ||
             (GetStatModifier_59b(8) > *(float*)(*(char**)(ped + 0x480) + 0x44) &&
@@ -5181,7 +5178,7 @@ void Func_59b2f0() {
             g_c3552c_59b = gD_c0fd74;
         }
         if (gPed2_c10260_59b &&
-            ((*(CPedIntel_59a**)(gPed2_c10260_59b + 0x47c))->Func_61d410() ||
+            ((*(CPedIntel**)(gPed2_c10260_59b + 0x47c))->Func_61d410() ||
              ((*(unsigned*)(gPed2_c10260_59b + 0x46c) & 0x100) && (v = *(char**)(gPed2_c10260_59b + 0x58c)) &&
               (*(unsigned*)(v + 0x40) & 0x100) && (*(unsigned char*)(v + 0x42b) & 0x40)) ||
              GetStatModifier_59b(8) > *(float*)(*(char**)(gPed2_c10260_59b + 0x480) + 0x44))) {
