@@ -1,0 +1,7 @@
+#pragma once
+// CTaskMgr: shared class of the units' copies CTaskMgr_376, CTaskMgr_445, CTaskMgr_4452, CTaskMgr_46b, CTaskMgr_46d3, CTaskMgr_46e2, CTaskMgr_4703, CTaskMgr_4b3, CTaskMgr_4c, CTaskMgr_4c8, CTaskMgr_4eee, CTaskMgr_518b, CTaskMgr_530, CTaskMgr_536, CTaskMgr_5512, CTaskMgr_5aef, CTaskMgr_5bc, CTaskMgr_5ff, CTaskMgr_6005, CTaskMgr_6029, CTaskMgr_603, CTaskMgr_604, CTaskMgr_61d, CTaskMgr_61e, CTaskMgr_626, CTaskMgr_629e, CTaskMgr_630, CTaskMgr_631, CTaskMgr_632, CTaskMgr_689, CTaskMgr_6b0, CTaskMgr_6c2, CTaskMgr_75d, CTaskMgr_818, CTaskMgr_d10, CTaskMgr_d18, CTaskMgr_f (tools/promote.py).
+// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
+// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+class CTaskMgr {
+public:
+};

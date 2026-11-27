@@ -1,0 +1,7 @@
+#pragma once
+// CStreamedScripts: shared class of the units' copies CStreamedScripts_407, CStreamedScripts_46ab, CStreamedScripts_470, CStreamedScripts_475, CStreamedScripts_4759, CStreamedScripts_476, CStreamedScripts_47a, CStreamedScripts_47b, CStreamedScripts_5d2 (tools/promote.py).
+// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
+// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+class CStreamedScripts {
+public:
+};

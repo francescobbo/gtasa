@@ -1,0 +1,7 @@
+#pragma once
+// CAudioEngine: shared class of the units' copies CAudioEngine_4e1, CAudioEngine_4e9, CAudioEngine_4ed, CAudioEngine_4f28, CAudioEngine_4f6, CAudioEngine_501, CAudioEngine_507, CAudioEngine_513, CAudioEngine_513170, CAudioEngine_54eaf0, CAudioEngine_572, CAudioEngine_588190, CAudioEngine_58a690, CAudioEngine_58ac40, CAudioEngine_5900c0, CAudioEngine_593ec0 (tools/promote.py).
+// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
+// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+class CAudioEngine {
+public:
+};

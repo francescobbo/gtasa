@@ -1,0 +1,7 @@
+#pragma once
+// CVehPool: shared class of the units' copies CVehPool_46c, CVehPool_46e2, CVehPool_494, CVehPool_49a, CVehPool_702, CVehPool_b3, CVehPool_c7, CVehPool_d17, CVehPool_f, CVehPool_lb8 (tools/promote.py).
+// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
+// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+class CVehPool {
+public:
+};

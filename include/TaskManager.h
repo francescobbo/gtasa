@@ -1,0 +1,7 @@
+#pragma once
+// CTaskManager: shared class of the units' copies CTaskManager_4196, CTaskManager_44d, CTaskManager_45d, CTaskManager_49f, CTaskManager_5fc, CTaskManager_623, CTaskManager_638, CTaskManager_66c, CTaskManager_676, CTaskManager_6ad, CTaskManager_6e2 (tools/promote.py).
+// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
+// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+class CTaskManager {
+public:
+};

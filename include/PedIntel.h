@@ -1,0 +1,7 @@
+#pragma once
+// CPedIntel: shared class of the units' copies CPedIntel_426, CPedIntel_43d, CPedIntel_497, CPedIntel_49a, CPedIntel_523, CPedIntel_530, CPedIntel_534, CPedIntel_581, CPedIntel_59a, CPedIntel_5fa, CPedIntel_5ff, CPedIntel_600, CPedIntel_6029, CPedIntel_604, CPedIntel_605, CPedIntel_6af, CPedIntel_6b1, CPedIntel_707, CPedIntel_770, CPedIntel_c7, CPedIntel_f, CPedIntel_lb8 (tools/promote.py).
+// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
+// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+class CPedIntel {
+public:
+};

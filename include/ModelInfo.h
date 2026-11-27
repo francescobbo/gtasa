@@ -1,0 +1,7 @@
+#pragma once
+// CModelInfo: shared class of the units' copies CModelInfo_403, CModelInfo_44b, CModelInfo_44d, CModelInfo_46e2, CModelInfo_49f, CModelInfo_4a31, CModelInfo_4b3, CModelInfo_4ceea0, CModelInfo_523, CModelInfo_5423, CModelInfo_548, CModelInfo_5cb, CModelInfo_5cd5, CModelInfo_5cf8, CModelInfo_6f4, CModelInfo_751 (tools/promote.py).
+// Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
+// is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
+class CModelInfo {
+public:
+};
