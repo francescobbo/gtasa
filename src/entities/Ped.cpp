@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "Intel.h"
 #include "EventGroup.h"
 #include "Weapon.h"
 #include "Fx.h"
@@ -910,9 +911,6 @@ void  InitClumpAnimData(void* clump);                     // 0x4e0da0
 void  GetPedNodeFrames(void* clump, void* frames);       // 0x4e0c50
 void* AddAnim(void* clump, int group, int anim); // 0x4ddc10
 char  IsModelInGroupOfType(int model, int group);            // 0x62dbf0
-struct CIntel_600b {
-    void Func_61ce70(int dm);         // 0x61ce70
-};
 struct CPedModelInfo_600b {
     void Func_4d1040(void* clump);    // 0x4d1040
 };
@@ -940,7 +938,7 @@ void CPed::SetModelIndex(int id) {
         dm = -1;
     else
         dm = *(signed char*)(m_pedStats + 0x32);
-    ((CIntel_600b*)m_intelligence)->Func_61ce70(dm);
+    ((CIntel*)m_intelligence)->Func_61ce70(dm);
     short shock;
     if (IsModelInGroupOfType(m_modelIndex, 1) || IsModelInGroupOfType(m_modelIndex, 6))
         shock = (short)(rand() % 50 + 20);
