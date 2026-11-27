@@ -1,6 +1,7 @@
 // units.txt row 0x5fc40e-0x5fe210: CPed movement helpers (move speed from the wanted one, buoyancy).
 // Placeholder names wherever no evidence names them; fields by offset.
 #include <math.h>
+#include "EventGroup.h"
 #include <stdlib.h>
 #include "Task.h"
 #include "Placeable.h"
@@ -138,7 +139,6 @@ struct CFx_5fd { void Func_4a7890(CVector* pos); }; // 0x4a7890 (splash)
 extern CFx_5fd gFx;              // 0xb125e0
 struct CAudio_5fd { void Func_513060(CPed* p, float v, int a); }; // 0x513060
 extern CAudio_5fd gAudio;        // 0x93c998
-struct CEventGroup_5fd { void* Add(void* e, bool b); }; // 0x4b2b30
 // CEventInWater (EventClasses.h) is abstract there; built and destroyed by hand in a local buffer
 struct CEventInWater_5fd { void Ctor(float f); void Dtor(); char d[0x40]; }; // 0x4b8c80, 0x4b8cd0
 struct CTaskSwim_5fd { char pad[0x54]; float field_54; };
@@ -227,7 +227,7 @@ void CPed::ProcessBuoyancy() {
         field_470 |= 0x80000;
         CEventInWater_5fd ev;
         ev.Ctor(0.75f);
-        ((CEventGroup_5fd*)((char*)m_intelligence + 0x68))->Add(&ev, false);
+        ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent *)(&ev), false);
         ev.Dtor();
     } else {
         if (Intel_5fd(this)->Func_61d410()) {
@@ -238,7 +238,7 @@ void CPed::ProcessBuoyancy() {
         else {
             CEventInWater_5fd ev;
             ev.Ctor((float)(force.z / (field_8c * 0.008 * gTimeStep)));
-            ((CEventGroup_5fd*)((char*)m_intelligence + 0x68))->Add(&ev, false);
+            ((CEventGroup*)((char*)m_intelligence + 0x68))->Add((CEvent *)(&ev), false);
             ev.Dtor();
         }
         field_46c &= ~1u;
