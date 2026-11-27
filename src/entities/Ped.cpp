@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "SurfaceInfos.h"
 #include "TaskMgr.h"
 #include "Intel.h"
 #include "EventGroup.h"
@@ -13,8 +14,7 @@ extern int g_c0fd74; // 0xc0fd74
 #include "PlayerPed.h"
 #include "Vehicle.h"
 #include "events/EventClasses.h"
-struct CSurfaceInfos_5f7c { int Func_576d40(int surface); }; // 0x576d40
-extern CSurfaceInfos_5f7c gSurfaceInfos_5f7c; // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos_5f7c; // 0xc0c750
 #include "PedIntelligence.h"
 #include <math.h>
 extern float gTimeStep; // 0xc0fd50
@@ -1366,7 +1366,7 @@ void CPed::ProcessFootsteps() {
         if (fat) {
             float thr = *(short*)(walk + 0x2c) == 0 ? 0.53333336f : 0.33333334f;
             float k;
-            switch (((CSurfaceInfos_5f7c*)&gSurfaceInfos_5f7c)->Func_576d40(*(unsigned char*)(self + 0xba))) {
+            switch (((CSurfaceInfos*)&gSurfaceInfos_5f7c)->Func_576d40(*(unsigned char*)(self + 0xba))) {
             case 3:
                 if (rand() & 0x7f) {
                     field_4d8 = (float)(field_4d8 * 0.5);
