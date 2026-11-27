@@ -1957,9 +1957,6 @@ extern CPlaceable gCamera_603;              // 0xbfc448 (the camera's placeable 
 extern float g_bfc538;            // 0xbfc538
 extern char gRenderingMirror;                  // 0xce9504
 extern int gMirrorsOn;                   // 0xce9500
-struct CTaskMgr_603 {
-    void* FindTaskByType(int type); // 0x6ad8f0
-};
 bool PickupSpecialCoronaZone();                     // 0x742760
 void Func_7404e0(CPed* ped);            // 0x7404e0
 void Func_7404a0();                     // 0x7404a0
@@ -1991,7 +1988,7 @@ void CPed::Render() {
         return;
     if (!(m_flags & 0x80) && (!gRenderingMirror || gMirrorsOn == 2))
         return;
-    CTaskMgr_603* tm = (CTaskMgr_603*)((char*)m_intelligence + 4);
+    CTaskMgr* tm = (CTaskMgr*)((char*)m_intelligence + 4);
     if ((field_46c & 0x100) && *(char**)(p + 0x58c) && !tm->FindTaskByType(0x2c0) && !tm->FindTaskByType(0x338)) {
         if (!(field_46c & 0x2000))
             return;
