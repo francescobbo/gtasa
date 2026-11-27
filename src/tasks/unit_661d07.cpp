@@ -491,7 +491,6 @@ struct CIKChains_6637 {
                      int a9, int a10, char force); // 0x636750 look at
 };
 extern CIKChains_6637 gIkMgr; // 0xca21e0
-struct CEventGroup_6637 { CEvent* Add(CEvent* e, bool flag); }; // 0x4b2b30
 // the leader of the group of ped (entering as driver) tells it: quit (leaderQuit) or exited
 static void TellGroup_6637(CPed* ped, bool leaderQuit) {
     CPedGroup* g = FindPedGroupOf(ped);
@@ -601,7 +600,7 @@ void* CTaskComplexEnterCar::Vfunc11(void* p) {
             CTask* t = new CTaskComplexCarSlowBeDraggedOutAndStandUp(field_c, field_14);
             ((CUnk_61bb76*)occupant->m_intelligence)->Func_61d1c0(t, true);
             CEventDraggedOutCar ev(field_c, (CReferenced*)ped, *(CPed**)((char*)field_c + 0x460) == occupant);
-            ((CEventGroup_6637*)((char*)occupant->m_intelligence + 0x68))->Add(&ev, true);
+            ((CEventGroup*)((char*)occupant->m_intelligence + 0x68))->Add(&ev, true);
             if (*(CPed**)((char*)field_c + 0x460) == occupant)
                 TellGroup_6637(occupant, false);
         }
