@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "TaskInit.h"
 #include "AttrMgr.h"
 #include "EventHandler.h"
 #include "TaskMgr.h"
@@ -662,11 +663,6 @@ bool CUnk_61bb76::Func_61d550() {
 // task is 0x2c5) in a vehicle, else a stand-still (8 s), unless one is queued; then events and tasks
 // are processed and 0x624f50; secondary: every secondary task but slot 3 aborted (urgently, else
 // asked to)
-struct CTaskInit_61d {
-    void* Func_46fe80(void* veh, int a);              // 0x46fe80 CTaskSimpleCarDriveTimed (0x70)
-    void* Func_65fb50(void* veh, int a1, int a2);     // 0x65fb50 CTaskSimpleCarDrive (0x60)
-    void* Func_651550(int time, bool a, bool b, float r); // 0x651550 CTaskSimpleStandStill (0x20)
-};
 void Func_624f50(); // 0x624f50
 // 0x61d810
 void CUnk_61bb76::Func_61d810(bool primary, bool secondary) {
@@ -678,17 +674,17 @@ void CUnk_61bb76::Func_61d810(bool primary, bool secondary) {
                 CTask* t;
                 if ((*(CTask**)((char*)this + 0x14))->GetTaskType() == 0x2c5) {
                     void* m = CTask::operator new(0x70);
-                    t = m ? (CTask*)((CTaskInit_61d*)m)->Func_46fe80((void*)((CPed*)field_0)->field_58c, 0) : 0;
+                    t = m ? (CTask*)((CTaskInit*)m)->Func_46fe80((void*)((CPed*)field_0)->field_58c, 0) : 0;
                 } else {
                     void* m = CTask::operator new(0x60);
-                    t = m ? (CTask*)((CTaskInit_61d*)m)->Func_65fb50((void*)((CPed*)field_0)->field_58c, 0, 0) : 0;
+                    t = m ? (CTask*)((CTaskInit*)m)->Func_65fb50((void*)((CPed*)field_0)->field_58c, 0, 0) : 0;
                 }
                 CEventScriptCommand ev(3, t, false);
                 ((CEventGroup*)events)->Add(&ev, 0);
             }
         } else if (!events->HasScriptCommandOfTaskType(0xcb)) {
             void* m = CTask::operator new(0x20);
-            CTask* t = m ? (CTask*)((CTaskInit_61d*)m)->Func_651550(0, 0, 0, 8.0f) : 0;
+            CTask* t = m ? (CTask*)((CTaskInit*)m)->Func_651550(0, 0, 0, 8.0f) : 0;
             CEventScriptCommand ev(3, t, false);
             ((CEventGroup*)events)->Add(&ev, 0);
         }
@@ -776,7 +772,7 @@ void CUnk_61bb76::Func_61da30(bool setDefault) {
         d = GetWanderTaskByPedType(ped);
     else {
         void* m = CTask::operator new(0x20);
-        d = m ? (CTask*)((CTaskInit_61d*)m)->Func_651550(0, 1, 0, 8.0f) : 0;
+        d = m ? (CTask*)((CTaskInit*)m)->Func_651550(0, 1, 0, 8.0f) : 0;
     }
     tm->SetTask(d, 4, 0);
 }
