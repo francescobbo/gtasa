@@ -35,7 +35,6 @@ static inline CPathNode_699* NodeOf_699(int addr) {
 #include "PedIntelligence.h"
 #include "events/EventClasses.h"
 #include "PedGroup.h"
-struct CEventGroup_694 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30 (CPedIntelligence +0x68)
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820 line of sight
 extern float g_8a1d68; // 0x8a1d68 0
 float Func_54cae0_695(float x1, float y1, float x2, float y2); // 0x54cae0
@@ -564,7 +563,7 @@ bool CWanderStandardView_69d::Func_6947c0(CPed* ped) {
         if (!IsLineOfSightClear(p, q, 1, 0, 0, 1, 0, 0, 0))
             continue;
         CEventSexyVehicle ev((CVehicle*)v);
-        ((CEventGroup_694*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
         Func_694740(ped);
         return true;
     }
@@ -679,9 +678,9 @@ bool CWanderCopView_694::Func_694b60(CPed* ped) {
         if (!IsLineOfSightClear(pp, op, 1, 0, 0, 1, 0, 0, 0))
             continue;
         CEventPedToChase chase((CReferenced*)o);
-        ((CEventGroup_694*)(in + 0x68))->Add(&chase, 0);
+        ((CEventGroup*)(in + 0x68))->Add(&chase, 0);
         CEventPedToFlee flee((CReferenced*)ped);
-        ((CEventGroup_694*)((char*)o->m_intelligence + 0x68))->Add(&flee, 0);
+        ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&flee, 0);
         field_38 = gTimeMs_699 + 30000;
         field_40 = o;
         return true;
@@ -719,7 +718,7 @@ void CWanderStandardView_69d::Func_694d80(CPed* ped) {
     float r = (float)((float)rand() / 32767.0 * 1.0 + 0.0);
     if (r < 0.2000000029802322) {
         CEventVehicleToSteal ev((CVehicle*)found);
-        ((CEventGroup_694*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
     }
 }
 
@@ -1474,9 +1473,9 @@ bool CWanderStandardView_69d::Func_699d60(CPed* ped) {
         if (!IsLineOfSightClear(p, q, 1, 0, 0, 1, 0, 0, 0))
             continue;
         CEventChatPartner e1(1, (CReferenced*)o);
-        ((CEventGroup_694*)((char*)ped->m_intelligence + 0x68))->Add(&e1, 0);
+        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&e1, 0);
         CEventChatPartner e2(0, (CReferenced*)ped);
-        ((CEventGroup_694*)((char*)o->m_intelligence + 0x68))->Add(&e2, 0);
+        ((CEventGroup*)((char*)o->m_intelligence + 0x68))->Add(&e2, 0);
         Func_694740(ped);
         Func_694740(o);
         return true;
@@ -1520,7 +1519,7 @@ bool CWanderStandardView_69d::Func_69a0a0(CPed* ped) {
             continue;
         CEventAcquaintancePedDislike ev((CReferenced*)o);
         ev.field_e = 0x3ac;
-        ((CEventGroup_694*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
         Func_694740(ped);
         return true;
     }
@@ -2161,7 +2160,7 @@ void CWanderProstituteView_69d::Func_69d240(CPed* ped) {
         CEventAcqPed_69d ev(p);
         *(void**)&ev = gVtbl_CEventAcquaintancePedRespect;
         *(short*)(ev.data + 0xe) = 0x51d;
-        ((CEventGroup_694*)(in + 0x68))->Add((CEvent*)&ev, 0);
+        ((CEventGroup*)(in + 0x68))->Add((CEvent*)&ev, 0);
         *(void**)&ev = gVtbl_CEventAcquaintancePedRespect;
     }
 }
