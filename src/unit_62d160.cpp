@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "TaskInit.h"
 #include "SurfaceInfos.h"
 #include "Intel.h"
 #include "TaskMgr.h"
@@ -941,10 +942,6 @@ struct CPedInit_630 {
     void* Func_5fa300(int type, int model);   // 0x5fa300 (emergency ped ctor)
 };
 char* PedPoolNew(unsigned size);           // 0x600990 CPed::operator new (a ped pool slot)
-struct CTaskInit_630 {
-    void* Func_465600(int moveState, unsigned char dir);            // 0x465600 CTaskComplexWanderCop (0x50)
-    void* Func_651550(int time, bool a, bool b, float r);           // 0x651550 CTaskSimpleStandStill (0x20)
-};
 CTask* GetWanderTaskByPedType_69ece0_630(CPed* ped);       // 0x69ece0
 CWeaponInfo* GetWeaponInfo_7771e0_630(int type, char skill); // 0x7771e0
 int RandomRange_407320_630(int lo, int hi);                 // 0x407320
@@ -1135,11 +1132,11 @@ placed:
             CTask* w = 0;
             if (m) {
                 float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
-                w = (CTask*)((CTaskInit_630*)m)->Func_465600(4, (unsigned char)(int)(r * 8.0));
+                w = (CTask*)((CTaskInit*)m)->Func_465600(4, (unsigned char)(int)(r * 8.0));
             }
             tm->SetTask(w, 3, 0);
             void* m2 = CTask::operator new(0x20);
-            t = m2 ? (CTask*)((CTaskInit_630*)m2)->Func_651550(0, 1, 0, 8.0f) : 0;
+            t = m2 ? (CTask*)((CTaskInit*)m2)->Func_651550(0, 1, 0, 8.0f) : 0;
             tm = (CTaskMgr*)((char*)ped->m_intelligence + 4);
         } else {
             t = GetWanderTaskByPedType_69ece0_630(ped);

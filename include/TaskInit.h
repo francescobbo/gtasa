@@ -5,4 +5,5 @@
 class CTaskInit {
 public:
     void* Func_651550(int time, bool a, bool b, float r); // 0x651550  (from unit_46ad39.cpp)
+    void* Func_465600(int moveState, unsigned char dir);            // 0x465600 CTaskComplexWanderCop (0x50)  (from unit_62d160.cpp)
 };
