@@ -73,9 +73,6 @@ extern char g_bfc061;                   // 0xbfc061
 extern int  gScreenW;                   // 0xca3db0
 extern void* gStoredScript_c97e78;          // 0xc97e78
 extern char g_bfe9b0[];                 // 0xbfe9b0
-struct CRunningScript_46d {
-    void Init(); // 0x469860
-};
 struct CScrObj_b08648 {
     void Init(); // 0x46f930
 };
@@ -1228,7 +1225,7 @@ void InitScripts() {
     gActiveScripts_b02d98 = 0;
     char* prev = 0;
     for (char* s = gScripts_b02da0; s < gScripts_b02da0 + 0x5400; s += 0xe0) {
-        ((CRunningScript_46d*)s)->Init();
+        ((CRunningScript*)s)->Init();
         *(char**)s = prev;
         *(int*)(s + 4) = 0;
         if (prev)
