@@ -427,10 +427,7 @@ extern CSequence_lb gSequences[0x40];              // 0xca5108
 extern char gSequenceInUse[0x40];                  // 0xca50c0
 extern int  gOpenSequence;                         // 0x946bb8
 extern char gScrThings4[0x40][4];         // 0xabb8f8
-struct CMissionEntitiesA_lb {
-    void Add(int handle, char type); // 0x468700
-};
-extern CMissionEntitiesA_lb gMissionEntitiesA_lb;     // 0xb081a8
+extern CMissionEntities gMissionEntitiesA_lb;     // 0xb081a8
 int  Func_625070(int ped, int a1);                 // 0x625070
 struct CTaskWanderStd_lb { void Ctor_493dd0(int a, char b, char c); }; // 0x493dd0 CTaskComplexWanderStandard
 int  RandomRange(int lo, int hi);                  // 0x407320
