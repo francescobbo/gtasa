@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Audio.h"
 #include "Pad.h"
 #include <new>
 #include <math.h>
@@ -703,8 +704,7 @@ struct CWeapon_45b { void Func_76dc60(int a); };     // 0x76dc60
 CPad* GetPad_45b(int i);                // 0x550530
 struct CText_45b { char* Get(const char* key); }; // 0x6cda20
 extern CText_45b gText_45b;                 // 0x949960
-struct CAudio_45b { void ReportFrontendAudioEvent(int ev, float a, float b); }; // 0x512f80
-extern CAudio_45b gAudio_45b;               // 0x93c998
+extern CAudio gAudio_45b;               // 0x93c998
 void SetHelpMessage(const char* text, int a, int b, int c); // 0x594cb0
 char Func_594c10();                     // 0x594c10
 void InsertNumberInString_45b(const char* text, int n1, int n2, int n3, int n4, int n5, int n6, char* out); // 0x6cb9c0
