@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "Fx.h"
 #include "StreamedScripts.h"
 #include "IdList.h"
 #include "ModelInfo.h"
@@ -637,10 +638,7 @@ struct CObjectData_5cf {
 };
 extern CObjectData_5cf gObjectData[]; // 0xc41b18
 void SetWorkDir(const char* dir); // 0x548760
-struct CFxManager_5cf {
-    void* FindFxSystem(const char* name); // 0x4b0900
-};
-extern CFxManager_5cf gFxManager;      // 0xb12650
+extern CFxManager gFxManager;      // 0xb12650
 static bool SameObjectData_5cf(const CObjectData_5cf& a, const CObjectData_5cf& b) {
     return a.mass == b.mass && a.turnMass == b.turnMass && a.airResistance == b.airResistance &&
            a.elasticity == b.elasticity && a.buoyancy == b.buoyancy && a.uprootLimit == b.uprootLimit &&
@@ -810,7 +808,7 @@ void LoadObjectData_5cfa50(const char* file, int) {
         dst->fxSystem = 0;
         dst->fxType = (unsigned char)fxType;
         if (fxType > 0)
-            dst->fxSystem = gFxManager.FindFxSystem(fx);
+            dst->fxSystem = gFxManager.FindFxSystemBP(fx);
         dst->colDamageEffect = (unsigned char)b1c;
         dst->specialColResponse = (unsigned char)b1d;
         dst->cameraAvoid = (unsigned char)b1e;
