@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "FrontEndAudio.h"
 #include "Weapon.h"
 #include "Vehicle.h"
 #include "Text.h"
@@ -114,8 +115,7 @@ char Func_76dd30_4590(int a);   // 0x76dd30
 char* FindPlayerPed_4590(int player); // 0x560ee0
 char* GetWeaponInfo_4590(int type, int skill);     // 0x7771e0
 extern unsigned short gDefaultAmmo_914878[];       // 0x914878
-struct CFrontEndAudio_4590 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
-extern CFrontEndAudio_4590 gAudio_4590;            // 0x93c998
+extern CFrontEndAudio gAudio_4590;            // 0x93c998
 // (not for type 1) a weapon pickup of slot 3, 4 or 5 gives the ped its weapon with the stored ammo (or,
 // the first time, the default ammo) and a sound; the ammo is used up
 // 0x459000
