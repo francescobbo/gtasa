@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "Intel.h"
 #include "TaskMgr.h"
 #include "EventGroup.h"
 #include "Task.h"
@@ -200,7 +201,6 @@ struct CAttractorMgr_4c2 { bool HasSpace(void* fx, void* entity); }; // 0x607dd0
 CAttractorMgr_4c2* GetPedAttractorManager(); // 0x608cd0
 extern float g_9484d4; // 0x9484d4
 extern int g_8ba7a8;   // 0x8ba7a8
-struct CIntelR_4c2 { CTask* Func_61d280(int type); }; // 0x61d280
 // response to a chat partner event: a chat task with the partner (+0x10) unless chatting (0x4b4)
 // 0x4c29a0
 void CEventHandler_4cd::Response_4c29a0(CEvent* ev, CTask* active, CTask* simplest) {
@@ -209,7 +209,7 @@ void CEventHandler_4cd::Response_4c29a0(CEvent* ev, CTask* active, CTask* simple
     char* e = (char*)ev;
     void* target = *(void**)(e + 0x10);
     char b = e[0xc];
-    if (!target || (*(CIntelR_4c2**)(ped + 0x47c))->Func_61d280(0x4b4)) {
+    if (!target || (*(CIntel**)(ped + 0x47c))->Func_61d280(0x4b4)) {
         field_24 = 0;
         return;
     }
