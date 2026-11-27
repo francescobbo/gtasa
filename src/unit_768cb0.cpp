@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "Cam.h"
 #include "AnimAssoc.h"
 #include "PedIntel.h"
 #include "Vehicle.h"
@@ -79,8 +80,7 @@ CAnimAssoc* BlendAnimation_768(void* clump, int group, int id, float delta); // 
 struct CVehDamage_768 { void InflictDamage(char* by, int weapon, float amount, CVector at); }; // 0x711d10
 struct CFireMgr_768 { void StartFire(char* e, char* creator, float size, int a, int time, int b); }; // 0x549da0
 extern CFireMgr_768 gFireManager_768;                          // 0xbff250
-struct CCam_768 { bool IsSphereVisible(CVector* c, float r); }; // 0x421f00
-extern CCam_768 gCamera;                                   // 0xbfc448
+extern CCam gCamera;                                   // 0xbfc448
 float Func_5b5f80(unsigned char packed, float scale);      // 0x5b5f80
 struct CObjHit_768 {
     void TakeDamage(float f, void* colPoint, void* normal, char* by, int type); // 0x5b7ee0 (object damage)

@@ -40,4 +40,5 @@ public:
     void Func_5ca180(CVector* t, float h, float a, float s); // 0x5ca180  (from unit_516ff4.cpp)
     void GetForward(CVector* out); // 0x41dbf0  (from unit_7587d0.cpp)
     bool Func_517580(); // 0x517580  (from unit_7587d0.cpp)
+    bool IsSphereVisible(CVector* c, float r); // 0x421f00  (from unit_768cb0.cpp)
 };
