@@ -1615,11 +1615,7 @@ struct CObjPool_b3 : CPool_b3 { char* AtHandle(int h); }; // 0x46a0d0
 extern CPedPool_b3* gPedPool_b3; // 0xc018a8 (0x7c4 each)
 extern CVehPool_b3* gVehPool_b3; // 0xc018ac (0xa18 each)
 extern CObjPool_b3* gObjPool_b3; // 0xc018b4 (0x19c each)
-struct CMissionCleanup_b3 {
-    void Add(int handle, char type);    // 0x468700
-    void Remove(int handle, char type); // 0x46a570
-};
-extern CMissionCleanup_b3 gMissionCleanup_b3; // 0xb081a8
+extern CMissionCleanup gMissionCleanup_b3; // 0xb081a8
 extern char gUsedObjects_b3[][0x1c];          // 0xabc4e0: name (0x18), model id
 extern char* gModelInfos_b3[];                // 0xb12818
 extern char gPlayers_b3[2][0x190];            // 0xc100d0
