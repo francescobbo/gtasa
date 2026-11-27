@@ -1,4 +1,5 @@
 #include <math.h>
+#include "EventGroup.h"
 #include "Placeable.h"
 #include <stdlib.h>
 // CEvent unit (units.txt row 0x4b3370-0x4b9905): the AI event classes (RTTI names).
@@ -226,9 +227,6 @@ void Func_4b3a70() {
     }
 }
 
-struct CEventGroup_4b3 {
-    void Add(void* ev, int b); // 0x4b2b30
-};
 // scripted ped events whose time (+8) has come: added to the ped's event group (intelligence +0x47c,
 // group +0x68), then the slot is cleared; slots without a ped just drop their event
 // 0x4b3ac0
@@ -240,7 +238,7 @@ void Func_4b3ac0() {
         if (*ped) {
             if (*time >= (unsigned)g_c0fd74)
                 continue;
-            ((CEventGroup_4b3*)(*(char**)((char*)*ped + 0x47c) + 0x68))->Add(*ev, 0);
+            ((CEventGroup*)(*(char**)((char*)*ped + 0x47c) + 0x68))->Add((CEvent *)(*ev), 0);
             if (*ped) {
                 ((CEntity*)*ped)->CleanUpOldReference(ped);
                 *ped = 0;
@@ -288,7 +286,7 @@ bool CEventEditableResponse::Func_4b3ca0(void* ped) {
             CEventEditableResponse* e = (CEventEditableResponse*)Clone();
             e->field_e = 200;
             e->field_c = false;
-            ((CEventGroup_4b3*)(*(char**)(leader + 0x47c) + 0x68))->Add(e, 0);
+            ((CEventGroup*)(*(char**)(leader + 0x47c) + 0x68))->Add(e, 0);
             delete e;
         }
         for (int i = 0; i < *(unsigned char*)(veh + 0x488); i++) {
@@ -297,7 +295,7 @@ bool CEventEditableResponse::Func_4b3ca0(void* ped) {
                 CEventEditableResponse* e = (CEventEditableResponse*)Clone();
                 e->field_e = 200;
                 e->field_c = false;
-                ((CEventGroup_4b3*)(*(char**)(m + 0x47c) + 0x68))->Add(e, 0);
+                ((CEventGroup*)(*(char**)(m + 0x47c) + 0x68))->Add(e, 0);
                 delete e;
             }
         }
