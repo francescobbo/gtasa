@@ -194,8 +194,7 @@ public:
 
 
 // ---- merged from the exe bring-up (build/exe/pending) ----
-struct CPad_540600 { unsigned char data[0x134]; };
-CPad_540600* GetPad(int i);                    // 0x550530
+CPad* GetPad(int i);                    // 0x550530
 // 0xbfd4e0: control bindings? (layout from 0x53d8d0, 0x53eb60, 0x53ebf0 only).
 struct CBinding_bfd4e0 { // 8 bytes; priority 1..4, 0 = unused
     CBinding_bfd4e0() : key(0), priority(0) {} // inlined into the static initializer 0x89aa00
@@ -6218,7 +6217,7 @@ extern unsigned char gCams[];               // 0xbfc5c8: cameras (0x238 bytes), 
 
 // one bound key (slot 0/1 keyboard, 2 mouse) is down: feed the pad state at stateOffset
 void CClass_bfd4e0::ApplyKey_540600(int key, int slot, int stateOffset) {
-    CPad_540600* pad = GetPad(0);
+    CPad* pad = GetPad(0);
     bool inCar = false, special = false;
     if (Func_560da0(-1, 0)) {
         char* ped = Func_560ee0(-1);
@@ -6376,7 +6375,7 @@ void CClass_bfd4e0::Func_540600() {
             continue;
         if (k == 0x420)
             continue;
-        CPad_540600* pad = GetPad(0);
+        CPad* pad = GetPad(0);
         if (GetPad(0) && !g_c33994) {
             if (field_b78[0x2e][a].key == k)
                 PADW(pad, 0xa0) = 0;
@@ -6395,7 +6394,7 @@ void CClass_bfd4e0::Func_540990() {
         if (Func_53d1b0(k) && enabled && k)
             ApplyKey_540600(k, 2, 0xd8);
         if (Func_53d2a0(k)) {
-            CPad_540600* pad = GetPad(0);
+            CPad* pad = GetPad(0);
             if (k && GetPad(0) && !g_c33994) {
                 if (field_b78[0x2e][2].key == k)
                     PADW(pad, 0x100) = 0;
