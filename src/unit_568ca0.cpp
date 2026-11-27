@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "AudioEngine.h"
 #include "Text.h"
 #include "Audio.h"
 #include "Camera.h"
@@ -2426,10 +2427,7 @@ extern int   gStatsB_c0c0b8[32];       // 0xc0c0b8 (to 0xc0c138)
 extern int   gStatsC_c0bc28[2];        // 0xc0bc28
 extern int   gRadioStats_c0c080[14];   // 0xc0c080 (to 0xc0c0b8)
 extern int   gStatsD_c0c700[11];       // 0xc0c700 (to 0xc0c72c; +8 / +0x10 kept)
-struct CAudioEngine_572 {
-    int* GetRadioStats(); // 0x5131a0
-};
-extern CAudioEngine_572 gAudioEngine_572; // 0x93c998
+extern CAudioEngine gAudioEngine_572; // 0x93c998
 CEntity* FindPlayerVehicle_572(int player, bool b); // 0x560da0
 CVector* FindPlayerCoors_560ce0(CVector* out, int player); // 0x560ce0
 extern CEntity* gLastVehicle_c0c744; // 0xc0c744 (registered reference)
