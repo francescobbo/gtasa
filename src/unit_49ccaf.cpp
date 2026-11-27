@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "PedPool.h"
 #include "PedGroup.h"
 #include "Placeable.h"
 #include <string.h>
@@ -50,8 +51,7 @@ struct CVehPool_d17 {
 };
 extern CVehPool_d17* gVehiclePool_d17; // 0xc018ac
 extern int g_bd6f38;         // 0xbd6f38 (2 running)
-struct CPedPool_lb7 { char* AtHandle(int h); }; // 0x4049e0
-extern CPedPool_lb7* gPedPool;           // 0xc018a8
+extern CPedPool* gPedPool;           // 0xc018a8
 struct CVehPoolH_lb7 { char* AtHandle(int h); }; // 0x4049b0
 extern CVehPoolH_lb7* gVehPool_lb7;          // 0xc018ac
 extern char gFlag_9141ac;                // 0x9141ac
