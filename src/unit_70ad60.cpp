@@ -2661,8 +2661,7 @@ void RemoveTxdRef_766090(int slot);                // 0x766090
 struct CEntityDel_71c { void Func_543910(); }; // 0x543910
 void ClearBlip(int type, int handle);    // 0x5a52d0
 struct CFire_71c { void Func_549220(); };      // 0x549220
-struct CFxManager_71c { void DestroyFx(void* fx); }; // 0x4b0db0
-extern CFxManager_71c gFxManager_71c;          // 0xb12650
+extern CFxManager gFxManager_71c;          // 0xb12650
 void RwTextureDestroy(void* t);            // 0x828060
 int FindRecord(void* p);                  // 0x56c110
 struct CRec_c09ae0_71c { void Func_56c930(); char pad[0x328]; }; // 0x56c930
@@ -2719,7 +2718,7 @@ CVehicle::~CVehicle() {
     }
     for (int k = 0; k < 3; k++)
         if (((void**)(v + 0x578))[k]) {
-            gFxManager_71c.DestroyFx(((void**)(v + 0x578))[k]);
+            gFxManager_71c.DestroyFxSystem((CFxSystem *)(((void**)(v + 0x578))[k]));
             ((void**)(v + 0x578))[k] = 0;
         }
     if (*(void**)(v + 0x588)) {
