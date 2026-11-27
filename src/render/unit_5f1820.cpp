@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Camera.h"
 #include "Vector.h"
 #include <windows.h>
 #include <math.h>
@@ -2087,8 +2088,7 @@ CPlantSurf_5f9* GetSurfaceEntry(unsigned short surface); // 0x729660 (0 past 0xb
 
 struct CFxQuality_5f7 { int Func_4a4ff0(); };              // 0x4a4ff0
 extern CFxQuality_5f7 gFx_5f7;                              // 0xb125e0
-struct CCamera_5f78 { bool Func_421df0(void* centre, float radius, void* frustum); }; // 0x421df0 sphere visible
-extern CCamera_5f78 gCamera;                           // 0xbfc448
+extern CCamera gCamera;                           // 0xbfc448
 extern char gCamMat[], gCamMatrix2[];           // 0xbfce94 0xbfcedc
 extern char g_bfcdb8;                                       // 0xbfcdb8 (the second frustum is tested too)
 extern char* g_d23664_5f78;                                 // 0xd23664 a table of functions (+0x20: render state)
@@ -2123,8 +2123,8 @@ void Func_5f7860() {
             char* def = (char*)GetSurfaceEntry((unsigned char)e[0x46]) + 0x14;
             for (int k = 0; k < 3; k++, def += 0x28) {
                 float r = *(float*)(e + 0x30);
-                if (!gCamera.Func_421df0(e + 0x24, r, gCamMat)
-                    && !(g_bfcdb8 && gCamera.Func_421df0(e + 0x24, r, gCamMatrix2)))
+                if (!gCamera.IsSphereVisibleM((CVector *)(e + 0x24), r, gCamMat)
+                    && !(g_bfcdb8 && gCamera.IsSphereVisibleM((CVector *)(e + 0x24), r, gCamMatrix2)))
                     continue;
                 if (*(unsigned short*)(def - 0x10) == 0xffff)
                     continue;
