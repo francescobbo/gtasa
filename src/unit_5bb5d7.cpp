@@ -1,4 +1,5 @@
 #include <string.h>
+#include "TaskMgr.h"
 #include <stdio.h>
 #include "Placeable.h"
 #include "Task.h"
@@ -371,7 +372,6 @@ void Func_5bc170(char* ped, int model) {
 
 void* Func_4e0b10(void* clump);            // 0x4e0b10 unlinks the clump's animation associations
 void RpAnimBlendClumpGiveAssociations(void* clump, void* assoc); // 0x4e0e10 links them back
-struct CTaskMgr_5bc { CTask* Func_6ad9d0(int i); }; // 0x6ad9d0 secondary task i
 struct CTaskAbort_5bc { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5();
                         virtual bool MakeAbortable(char* ped, int priority, void* event); }; // slot 6
 void WorldRemove(void* e); // 0x57c480
@@ -382,7 +382,7 @@ extern CUnk_5bb5f0 gOldClothesDesc_c4a2a8; // 0xc4a2a8
 void Func_5bc1d0(int pedArg, char keepFatMuscle) {
     char* ped = (char*)pedArg;
     void* assoc = Func_4e0b10(*(void**)(ped + 0x18));
-    CTaskAbort_5bc* t = (CTaskAbort_5bc*)((CTaskMgr_5bc*)(*(char**)(ped + 0x47c) + 4))->Func_6ad9d0(5);
+    CTaskAbort_5bc* t = (CTaskAbort_5bc*)((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->GetTaskPrimary(5);
     if (t)
         t->MakeAbortable(ped, 2, 0);
     ((CEntity*)ped)->DeleteRwObject();
