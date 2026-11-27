@@ -79,12 +79,6 @@ public:
     const char* RadioStationName(unsigned char station); // 0x513180
     void Func_514110(char a); // 0x514110
 };
-class CClass_949960 {
-public:
-    void CopyMissionTextName(char* out); // 0x6cd580
-    void LoadMissionText(const char* name); // 0x6cd5a0
-    void Func_6cdba0(bool keepSecond); // 0x6cdba0
-};
 extern CClass_bfd4e0 gObj_bfd4e0; // 0xbfd4e0
 extern CClass_b125e0 gObj_b125e0; // 0xb125e0
 extern CClass_d1dc80 gObj_d1dc80; // 0xd1dc80
@@ -92,7 +86,7 @@ extern CClass_93c998 gObj_93c998; // 0x93c998
 extern CCamera gCamera_bfc448;      // 0xbfc448
 extern unsigned char gMenuPages_940a32[]; // 0x940a32: pages of 0xe2 bytes, 12 entries of 0x12 (+0 action)
 extern unsigned char g_bffbe0;    // 0xbffbe0
-extern CClass_949960 gObj_949960; // 0x949960
+extern CText gObj_949960; // 0x949960
 extern float g_bfc05c; // 0xbfc05c
 extern char g_bfc063; // 0xbfc063
 extern char gField_c33931; // 0xc33931
