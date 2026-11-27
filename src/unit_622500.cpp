@@ -1,4 +1,5 @@
 #include <math.h>
+#include "EventGroup.h"
 #include "Placeable.h"
 #include "Task.h"
 #include "PedIntelligence.h"
@@ -50,7 +51,6 @@ struct CSphere_622 {
     float r;
     char f10, f11, f12;
 };
-struct CEventGroup_622 { int Add(CEvent* ev, int b); }; // 0x4b2b30 (intelligence +0x68)
 extern char gScriptedAttractorVtbl_8b76f4[]; // 0x8b76f4 CEventScriptedAttractor vtable
 bool Func_4fa550(float a, float b, float tol);        // 0x4fa550 |a - b| within tol
 bool Func_6399d0(CTask* t);                            // 0x6399d0 type 900 or 926
@@ -154,14 +154,14 @@ void CIntelSub_622::Func_622610(CPed* ped) {
             return;
         CEventAttractor ev(fx, (CReferenced*)e, 0);
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4; // a CEventScriptedAttractor (vtable stored over the base's)
-        if (((CEventGroup_622*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
+        if (((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
             *(CEntity**)(b + 0x14) = e;
             *(char**)(b + 0x10) = fx;
         }
         *(void**)&ev = gScriptedAttractorVtbl_8b76f4;
     } else {
         CEventAttractor ev(fx, (CReferenced*)e, 0);
-        if (((CEventGroup_622*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
+        if (((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0)) {
             *(CEntity**)(b + 0x14) = e;
             *(char**)(b + 0x10) = fx;
         }
@@ -225,7 +225,7 @@ void CIntelSub_622::Func_622b40(CPed* ped, int a) {
         }
     }
     CEventPotentialWalkIntoPed ev((CReferenced*)closest, target, ((CUnk_61bb76*)ped->m_intelligence)->Func_61e170());
-    ((CEventGroup_622*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
+    ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add(&ev, 0);
 }
 
 // every 500 ms: a potential-walk-into-object event for the closest scanned object within 7.5
@@ -290,7 +290,7 @@ void CIntelSub_622::Func_622e30(CPed* ped) {
                     if (!Func_60ed80(&from, (CVector*)((char*)t + 0xc), obj)) {
                         CEventWalkIntoObjectRaw_622 ev;
                         ev.Ctor_4b5e10(obj, move);
-                        ((CEventGroup_622*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0);
+                        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0);
                         ev.Dtor_4b5ec0();
                     }
                 }
@@ -353,7 +353,7 @@ bool CIntelScan_622::Func_623150(CPed* ped, int type, CPed* other) {
             lit.vtbl = gVtblHateBadlyLit_8b7814;
             lit.time = g_c0fd74_622;
             lit.pos = *(other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement);
-            r = ((CEventGroup_622*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&lit, 0) != 0;
+            r = ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&lit, 0) != 0;
             lit.vtbl = gVtblHateBadlyLit_8b7814;
             lit.Dtor_4b7100();
             return r;
@@ -379,7 +379,7 @@ bool CIntelScan_622::Func_623150(CPed* ped, int type, CPed* other) {
         return false;
     }
     ev.vtbl = vt;
-    r = ((CEventGroup_622*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0) != 0;
+    r = ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)&ev, 0) != 0;
     ev.vtbl = vt;
     ev.Dtor_4b7100();
     return r;
