@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "PickupPos.h"
 #include "HudColours.h"
 #include "PlayerInfo.h"
 #include <windows.h>
@@ -283,7 +284,6 @@ extern CPoolRaw_5a2* gObjectPool;  // 0xc018b4
 extern char* gModelInfos[];        // 0xb12818
 extern int gCurrArea;              // 0xbffbe4
 int  GetActualPickupIndex(int handle);       // 0x4596a0
-struct CPickupPos_5a2 { CVector* GetPosn(CVector* out); }; // 0x458d50
 extern char gPickups[620][0x20];      // 0x9f02d8
 bool Func_469de0();                          // 0x469de0
 void PlaceMarkerCone(int id, CVector* pos, float size, unsigned char r, unsigned char g, unsigned char b,
@@ -352,7 +352,7 @@ void DrawBlipMarkers() {
                 int k = GetActualPickupIndex(*(int*)(b + 4));
                 if (k >= 0) {
                     CVector t;
-                    pos = *((CPickupPos_5a2*)gPickups[k])->GetPosn(&t);
+                    pos = *((CPickupPos*)gPickups[k])->GetPosn(&t);
                 }
             }
             if (!gCurrArea && !FindPlayerPed(-1)[0x2f])
