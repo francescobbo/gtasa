@@ -79,7 +79,6 @@ void DrawTriangle_776(float x0, float y0, float x1, float y1, float x2, float y2
                       unsigned char g, unsigned char b, short intensity, float recipz, unsigned char a); // 0x7540f0
 float Min(float a, float b);         // 0x404350 (the smaller)
 int Func_444000();                   // 0x444000 (two players)
-struct CPedSpread_776 { float Func_6268d0(); unsigned char GetWeaponSkill(); }; // 0x6268d0, 0x602970
 char* GetWeaponInfo_776(int type, unsigned char skill); // 0x7771e0
 void* FindTarget_7715e0_776(float sx, float sy, float range, CVector pos, int a, int b); // 0x7715e0
 struct CPlayerInfo_776 { void Func_561d40(int i); }; // 0x561d40
@@ -221,7 +220,7 @@ void RenderWeaponEffects() {
             float outer = (float)(sz * 25.0);
             if (!(2.5f <= sc.z))
                 sc.z = 2.5f;
-            float spread = ((CPedSpread_776*)ped)->Func_6268d0();
+            float spread = ((CPed*)ped)->Func_6268d0();
             if (spread > 0.0f) {
                 inner = spread * gSpreadScale_94da08;
                 outer = (float)(t->size * 20.0 + inner);
@@ -295,7 +294,7 @@ void RenderWeaponEffects() {
         void* target = 0;
         if (who) {
             int type = *(int*)(who + 0x5a0 + (signed char)who[0x718] * 0x1c);
-            char* info = GetWeaponInfo_776(type, ((CPedSpread_776*)who)->GetWeaponSkill());
+            char* info = GetWeaponInfo_776(type, ((CPed*)who)->Func_602970());
             CVector* wp = EntityPos_776(who);
             float range = *(float*)(info + 8);
             target = FindTarget_7715e0_776(cross[0], cross[1], range + range, *wp, 0, 0);

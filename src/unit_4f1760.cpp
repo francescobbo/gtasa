@@ -51,7 +51,6 @@ bool RandomBool(float p);             // 0x4e42c0 (random: true with probability
 int IsStreamingBusy();                // 0x4078a0
 char* FindPlayerPed(int player);         // 0x560ee0 the player's ped
 void* Func_4e4470();               // 0x4e4470 (the player's vehicle)
-struct CPedV_4f17 { bool Func_5fbea0(); }; // 0x5fbea0
 struct CSpeechOld_4f17 {
     bool Func_4ef570(short s); // 0x4ef570
     void Func_4eee40();        // 0x4eee40 stops what it says
@@ -88,7 +87,7 @@ int CAEPedSpeechAudioEntity::Func_4f1760(int a0, short a1, int a2, float a3, cha
         ((CSpeechOld_4f17*)this)->Func_4eee40();
     }
     char* ped = *(char**)(d + 4);
-    if (!((CPedV_4f17*)ped)->Func_5fbea0() && (unsigned short)(a1 - 0x154) > 0x12)
+    if (!((CPed*)ped)->Func_5fbea0() && (unsigned short)(a1 - 0x154) > 0x12)
         return -1;
     if (!Func_4ef3d0(a1) && !a5 && !a6) {
         if (IsStreamingBusy())

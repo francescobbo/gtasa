@@ -50,7 +50,6 @@ extern CPlaceable gCamera_62d;                       // 0xbfc448 (the camera's p
 void WorldRemove_57c480(void* e);                    // 0x57c480
 CVector* Func_5b3320_633(CVector* out, CMatrix* m, CVector* v); // 0x5b3320 m * v plus translation
 void WorldAdd_57c410_62d(void* e);                   // 0x57c410
-struct CPedV_62d { bool Func_5fb1d0(); };            // 0x5fb1d0
 void Func_634220();                                  // 0x634220
 void Func_633af0();                                  // 0x633af0
 float Func_62f090();                                 // 0x62f090
@@ -869,7 +868,7 @@ void Func_62fa50(CPed* ped, CVector* centre) {
     char* b = (char*)ped;
     if (ped->IsPlayer())
         return;
-    if (!((CPedV_62d*)ped)->Func_5fb1d0())
+    if (!((CPed*)ped)->Func_5fb1d0())
         return;
     if (ped->field_46c & 0x100)
         return;
@@ -2267,7 +2266,7 @@ void Func_634220() {
         if (PoolIsFree(pool, i))
             continue;
         CPed* p = (CPed*)&pool->objects[i];
-        if (!p || !((CPedV_62d*)p)->Func_5fb1d0())
+        if (!p || !((CPed*)p)->Func_5fb1d0())
             continue;
         CVector* pp = p->m_matrix ? &p->m_matrix->pos : (CVector*)&p->m_placement;
         CVector* cp = gCamera_62d.m_matrix ? &gCamera_62d.m_matrix->pos : (CVector*)&gCamera_62d.m_placement;

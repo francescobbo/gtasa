@@ -61,7 +61,6 @@ struct CTaskMgrRaw_623 {
 struct CGroupIntelRaw_623 { int Func_6142f0(CPed* ped); }; // 0x6142f0
 struct CStaticRaw_623 { __declspec(noinline) void Func_624cd0(); void Func_624d10(CEntity* ped, int a1, int a2); void Func_624dc0(CEntity* ped, int command, CTask* task); void Func_624e20(CEntity* ped, int command, CTask* task); }; // 0x624cd0, 0x624d10 (on a g_c98580 record)
 int Func_657d00(CPed* ped);                               // 0x657d00
-struct CPedRaw_623 { bool IsPlayer(); };              // 0x5fb9a0
 extern char gVtblCEventOnFire_8b79c4[];               // 0x8b79c4
 extern char gVtblCEventEscalator_8b7a0c[];            // 0x8b7a0c
 extern unsigned short gModelId_93fefc;        // 0x93fefc (model ids compared with what the ped stands on)
@@ -87,7 +86,6 @@ bool Func_60da60(CEntity* e, CPed* ped, char facing); // 0x60da60
 int GetPedTypeBit(int a0);                              // 0x6251d0
 struct CPedSlots_623 { void Update(CPed* ped); };   // 0x639840
 CPedSlots_623* GetPedSlots();               // 0x639950
-struct CPedV_623 { bool Func_5fbea0(); };          // 0x5fbea0
 extern CStatic_624cb0 g_c98580[128];               // 0xc98580
 void FindObjectsInRange(CVector* pos, float radius, bool flat, short* count, short max, CEntity** out,
                  bool buildings, bool vehicles, bool peds, bool objects, bool dummies); // 0x581ea0
@@ -285,7 +283,7 @@ void CIntelScan_623::Func_6240a0(CPed* ped, int type, void* list, int n, int* fo
     for (int k = 0; k < n;) {
         CPed* other = ((CPed**)list)[k];
         k++;
-        if (!other || !((CPedV_623*)other)->Func_5fbea0())
+        if (!other || !((CPed*)other)->Func_5fbea0())
             continue;
         CVector* op = other->m_matrix ? &other->m_matrix->pos : (CVector*)&other->m_placement;
         CVector* pp = ped->GetPosition();
@@ -408,7 +406,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         ((CEventRaw_623*)ev)->CEventCtor_4b3720();
         *(void**)ev = gVtblCEventOnFire_8b79c4;
         CTask* t;
-        if (((CPedRaw_623*)ped)->IsPlayer() || !(t = ((CTaskMgrRaw_623*)(intel + 4))->Func_6adb90())
+        if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskMgrRaw_623*)(intel + 4))->Func_6adb90())
             || t->Vfunc6(pped, 1, ev))
             ((CEventGroup_623b*)(intel + 0x68))->Add(ev, 0);
         else
@@ -445,7 +443,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         }
     }
     if ((*f46c & 0x100) && *(char**)(ped + 0x58c) && *(int*)(*(char**)(ped + 0x58c) + 0x590) == 5
-        && !((CPedRaw_623*)ped)->IsPlayer()) {
+        && !((CPed*)ped)->IsPlayer()) {
         char* veh = *(char**)(ped + 0x58c);
         if (*(char**)(FindPlayerPed(-1) + 0x584) == veh) {
             char ev[0x14];
@@ -455,7 +453,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             ((CEventRaw_623*)ev)->Dtor_4b63f0();
         }
     }
-    if (0.0f >= *(float*)(ped + 0x540) && ((CPedV_623*)ped)->Func_5fbea0() && gTimeMs > g_c97e80_623) {
+    if (0.0f >= *(float*)(ped + 0x540) && ((CPed*)ped)->Func_5fbea0() && gTimeMs > g_c97e80_623) {
         char ev[0x44];
         ((CEventRaw_623*)ev)->Ctor_4b5070(0, 0, 0x37, 3, 0, 0, 0);
         if (!((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Func_4b2d00(ev)) {
@@ -472,7 +470,7 @@ void CIntel_623::Func_624900() {
     g_bffc28.Func_54d1c0(0);
     ((CIntelSub_623*)(intel + 0xd4))->Func_61c0a0(*(CPed**)intel);
     CPed* ped = *(CPed**)intel;
-    if (((CPedV_623*)ped)->Func_5fbea0())
+    if (((CPed*)ped)->Func_5fbea0())
         ((CIntelSub_623*)(intel + 0x124))->Func_61bc40(1, ped);
     ((CIntel18c_623*)(intel + 0x18c))->Func_624510(*(CPed**)intel);
     ((CIntelSub_623*)(intel + 0x34))->Func_4cdf00();

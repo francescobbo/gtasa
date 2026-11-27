@@ -1858,11 +1858,10 @@ bool Func_7608e0() { return gCullBitsA_760.b3; }
 bool Func_7608f0() { return gCullBitsA_760.b14; }
 int Func_760130(CVector p);                // 0x760130 the cull-zone attribute bits at p
 extern char g_d13785;                  // 0xd13785
-struct CPedCull_760 { bool Func_5fbea0(); void Func_626b60(int a); }; // 0x5fbea0, 0x626b60
 struct CCamCull_760 { CVector* GetPosition(); };                     // 0x517570
 extern CCamCull_760 gCamera_760;           // 0xbfc448
 float* FindPlayerCoors_760(float* out, int player); // 0x560ce0
-CPedCull_760* FindPlayerPed_760(int player); // 0x560ee0
+CPed* FindPlayerPed_760(int player); // 0x560ee0
 // every 8 frames: camera bits (frame 2) and player bits (frame 6, bit 12 makes the player do 5)
 // 0x7609e0
 void Func_7609e0() {

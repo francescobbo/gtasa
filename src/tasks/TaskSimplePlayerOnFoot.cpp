@@ -688,7 +688,7 @@ look:
                 d.y = b->y - a->y;
                 d.z = b->z - a->z;
                 CVector tmp;
-                CVector* fwd = ((CPed*)ped)->Func_41dbf0(&tmp);
+                CVector* fwd = ((CPed*)ped)->GetForward(&tmp);
                 float dot = fwd->y * d.y + d.x * fwd->x + fwd->z * d.z;
                 if (dot > 0.0f) {
                     if (!gIkMgr.Func_635f30(ped) || (CEntity*)gIkMgr.Func_635f70(ped) != t) {

@@ -325,7 +325,6 @@ float* FindPlayerCoors_560ce0(float* out, int player); // 0x560ce0
 char* FindPlayerPed_49f(int player);                 // 0x560ee0
 void* FindPlayerVehicle_49f(int player, bool b);     // 0x560da0
 CVector* FindPlayerSpeed(int player);            // 0x560d60
-struct CPedWanted_49f { int Func_41cd20(); };        // 0x41cd20 (a level of the player ped)
 void Func_41cf20(char* veh, bool b);             // 0x41cf20
 float FindGroundZFor2DCoord(float x, float y);             // 0x5829f0
 void* TaskNew(int size);                         // 0x639c00
@@ -414,7 +413,7 @@ void SUnk_b0d068::Func_49f9e0() {
     switch (field_1c) {
     case 1:
     case 8: { // on foot: two cars from A to C and from B to D, driving to C / D
-        if (((CPedWanted_49f*)FindPlayerPed_49f(-1))->Func_41cd20() < 1)
+        if (((CPed*)FindPlayerPed_49f(-1))->GetWantedLevel() < 1)
             return;
         if (FindPlayerVehicle_49f(-1, false))
             return;
@@ -437,7 +436,7 @@ void SUnk_b0d068::Func_49f9e0() {
     }
     case 2:
     case 3: { // in a car, driving towards A: one car from A to C
-        if (((CPedWanted_49f*)FindPlayerPed_49f(-1))->Func_41cd20() < 2)
+        if (((CPed*)FindPlayerPed_49f(-1))->GetWantedLevel() < 2)
             return;
         if (!FindPlayerVehicle_49f(-1, false))
             return;
@@ -453,7 +452,7 @@ void SUnk_b0d068::Func_49f9e0() {
     }
     case 4:
     case 5: { // on foot: a cop at A walking to C (type 5: and one at B, also walking to C)
-        if (((CPedWanted_49f*)FindPlayerPed_49f(-1))->Func_41cd20() < 1)
+        if (((CPed*)FindPlayerPed_49f(-1))->GetWantedLevel() < 1)
             return;
         if (FindPlayerVehicle_49f(-1, false))
             return;
@@ -477,7 +476,7 @@ void SUnk_b0d068::Func_49f9e0() {
     }
     case 6:
     case 7: { // in a car: a car from A to C when driving towards A, one from B to D when towards B
-        if (((CPedWanted_49f*)FindPlayerPed_49f(-1))->Func_41cd20() < 2)
+        if (((CPed*)FindPlayerPed_49f(-1))->GetWantedLevel() < 2)
             return;
         if (!FindPlayerVehicle_49f(-1, false))
             return;
@@ -776,10 +775,9 @@ struct CCamera_4a2 {
 };
 extern CCamera_4a2 gCamera;                         // 0xbfc448
 struct CVecMag_4a2 { float Magnitude(); };                 // 0x408600
-struct CPedSay_4a2 { int Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5); }; // 0x60bd00
 struct CVehUSJ_4a2 {
     int Func_70b040();       // 0x70b040
-    CPedSay_4a2* Func_70cbb0(); // 0x70cbb0 a ped of this vehicle or null
+    CPed* Func_70cbb0(); // 0x70cbb0 a ped of this vehicle or null
 };
 struct CEntPos_4a2 { CVector* GetPosition(); }; // 0x404b30
 
@@ -854,7 +852,7 @@ void Func_4a2820() {
         }
         gUSJTimer_b120c4 = before + DrivingStatFrameTime();
         if (gUSJTimer_b120c4 > 1000 && before <= 1000 && FindPlayerVehicle_4a2(-1, false)) {
-            CPedSay_4a2* p = ((CVehUSJ_4a2*)FindPlayerVehicle_4a2(-1, false))->Func_70cbb0();
+            CPed* p = ((CVehUSJ_4a2*)FindPlayerVehicle_4a2(-1, false))->Func_70cbb0();
             if (p)
                 p->Func_60bd00(0x25, 0, 1.0f, 0, 0, 0);
         }

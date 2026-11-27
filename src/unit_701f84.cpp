@@ -51,7 +51,6 @@ char* FindPedGroupOf(char* ped);            // 0x6139f0
 struct CEvent_702 { void Ctor(char* veh, float r); void Dtor(); char d[0x1c]; }; // 0x4ba010, 0x4ba0b0
 struct CGroupEvents_702 { void Func_612ef0(CEvent_702* e); };  // 0x612ef0
 struct CEventGroup_702 { void Func_4b2b30(CEvent_702* e, int a); }; // 0x4b2b30
-struct CPedQ_702 { bool Func_5fb9a0(); };            // 0x5fb9a0
 void SetModelIsDeletable(int id);               // 0x40a060
 void SetModelTxdIsDeletable(int id);            // 0x40a0c0
 static CVector EntPos_702(char* e) { return *(*(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4)); }
@@ -118,7 +117,7 @@ static void CreateAircraft_702() {
                     *(short*)(ev.d + 0xe) = 0x5e1;
                     ((CGroupEvents_702*)(g + 0x30))->Func_612ef0(&ev);
                     ev.Dtor();
-                } else if (!((CPedQ_702*)t)->Func_5fb9a0() && t[0x484] != 2 && *(int*)(t + 0x598) != 6) {
+                } else if (!((CPed*)t)->IsPlayer() && t[0x484] != 2 && *(int*)(t + 0x598) != 6) {
                     CEvent_702 ev;
                     ev.Ctor(h, 200.0f);
                     *(short*)(ev.d + 0xe) = 0x38f;

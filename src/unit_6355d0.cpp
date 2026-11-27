@@ -90,7 +90,6 @@ extern CBonePool_636 gBonePool;  // 0xc9d5c8
 void* GetAnimHierarchyFromSkinClump(void* clump); // 0x761890
 int RpHAnimIDGetIndex(void* h, int id);           // 0x7f99a0
 char* RpHAnimHierarchyGetMatrixArray(void* h);    // 0x7f9920
-struct CPedV_636 { bool Func_5fbea0(); };         // 0x5fbea0
 extern unsigned short gScanCode;       // 0xc100c0
 void ClearScanCodes();                        // 0x57c660
 extern short g_bfcc78;                        // 0xbfcc78
@@ -101,7 +100,6 @@ void* GetAssociation_636(void* clump, int id);    // 0x4e07c0
 struct CIKTask1c_636 { void* Ctor_655c20(); };   // 0x655c20 (0x1c task)
 static inline void* NewTask_655c20(CIKTask1c_636* m) { return m->Ctor_655c20(); }
 struct CIKTask5c_636 { void* Ctor_656210(int a1, int a3, int a4, int a5, CVector pos, bool a7, float a8, int a9, int a10); }; // 0x656210 (0x5c task)
-struct CPedBone_636 { CVector* GetBonePosition_600510(CVector* out, int bone, bool update); }; // 0x600510
 CVector* RwV3dTransformVector(CVector* out, const CVector* in, const void* m); // 0x8225d0 (RenderWare)
 CVector* RwV3dTransformPoint(CVector* out, const CVector* in, const void* m);  // 0x822570 (RenderWare)
 float RwV3dLength(const CVector* v);                                          // 0x8222d0 (RenderWare)
@@ -126,7 +124,7 @@ void CIKNode_636::Func_635630() {
         } else {
             void* m = ent->m_rwObject ? *(char**)((char*)ent->m_rwObject + 4) + 0x10 : 0;
             if (*(int*)(q + 0x34) != -1) {
-                ((CPedBone_636*)ent)->GetBonePosition_600510(target, *(int*)(q + 0x34), false);
+                ((CPed*)ent)->GetBonePosition_600510(target, *(int*)(q + 0x34), false);
                 if (m) {
                     CVector v;
                     RwV3dTransformVector(&v, (CVector*)(q + 0x38), m);
@@ -412,7 +410,7 @@ bool CClass_ca21e0::Func_636590(CPed* ped, float range) {
     char* rw = *(char**)((char*)ped + 0x18);
     if (!rw || !(*(char**)(rw + 4) + 0x10))
         return false;
-    if (!((CPedV_636*)ped)->Func_5fbea0() || !ped->Func_544140())
+    if (!((CPed*)ped)->Func_5fbea0() || !ped->Func_544140())
         return false;
     if (g_bfcc78 == 7)
         return true;

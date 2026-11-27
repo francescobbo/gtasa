@@ -692,7 +692,6 @@ extern float gTimeStep;          // 0xc0fd50
 extern unsigned gTimeMs_54a2;         // 0xc0fd74
 extern float* gCamMatrix_54a2;        // 0xbfc45c
 extern float gCamPos_54a2[3];         // 0xbfc44c
-struct CPedF_54a { bool IsPlayer(); bool Func_5fbea0(); void Func_626c80(); }; // 0x5fb9a0 0x5fbea0 0x626c80
 struct CVehF_54a {
     void InflictDamage(void* damager, int weapon, float intensity, CVector at); // 0x711d10
     unsigned char Func_711c40(float x, float y);                                // 0x711c40 the wheel nearest (x, y)
@@ -713,7 +712,7 @@ extern CFireMgrF_54a gFireMgr_54a2;   // 0xbff250
 void AddLight(int type, CVector pos, CVector dir, float radius, float r, float g, float b, int fog, int shadows, int e); // 0x73f180
 static CVector* EntityPos_54a2(char* e) { return *(char**)(e + 0x14) ? (CVector*)(*(char**)(e + 0x14) + 0x30) : (CVector*)(e + 4); }
 static void SetOnFireFromPlayerNear_54a2(CUnk_549a70* f) {
-    ((CPedF_54a*)FindPlayerPed_54a2(-1))->Func_626c80();
+    ((CPed*)FindPlayerPed_54a2(-1))->Func_626c80();
     gFireMgr_54a2.StartFire(FindPlayerPed_54a2(-1), (void*)f->field_14, 0.8f, 1, 7000, 100);
 }
 // burns on: follows its entity (and sets it alight), spreads to the player, vehicles and objects
@@ -745,7 +744,7 @@ void CUnk_549a70::Func_54a290() {
             if ((*(unsigned*)(e + 0x46c) & 0x100) && (v = *(char**)(e + 0x58c)) != 0) {
                 if (*(short*)(v + 0x22) != 0x197 && !*(int*)(v + 0x590))
                     *(float*)(v + 0x4c0) = 75.0f;
-            } else if (!((CPedF_54a*)e)->IsPlayer() && !((CPedF_54a*)e)->Func_5fbea0())
+            } else if (!((CPed*)e)->IsPlayer() && !((CPed*)e)->Func_5fbea0())
                 *(unsigned*)(e + 0x40) |= 0x20000000;
         } else if (type == 2) {
             if (*(CUnk_549a70**)(e + 0x490) != this) {

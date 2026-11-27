@@ -61,7 +61,6 @@ extern char g_c100b9;           // 0xc100b9
 bool ProcessLineOfSight(CVector* a, CVector* b, CColPoint_768* cp, char** hit, bool bld, bool veh, bool peds,
                             bool obj, bool dummies, bool seeThrough, bool camIgnore, bool shootThrough); // 0x584a90
 void CheckForShootingVehicleOccupant_768(char** hit, CColPoint_768* cp, int weapon, CVector* from, CVector* to); // 0x7727f0
-struct CPedLocalDir_768 { int Func_5fb010(float* dir); };     // 0x5fb010
 void GenerateDamageEvent_768(char* ped, char* by, int weapon, int damage, int piece, int dir); // 0x76d6f0
 void ReportCrime(int type, char* victim, char* by);        // 0x541920
 bool BloodOn();                                            // 0x54d750
@@ -133,7 +132,7 @@ void UpdateBullets_768e40() {
                     float dir[2];
                     dir[0] = hp->x - cp.pos.x;
                     dir[1] = hp->y - cp.pos.y;
-                    unsigned char ld = (unsigned char)((CPedLocalDir_768*)hit)->Func_5fb010(dir);
+                    unsigned char ld = (unsigned char)((CPed*)hit)->Func_5fb010(dir);
                     GenerateDamageEvent_768(hit, r->owner, r->weapon, r->damage, cp.pieceB, ld);
                     ReportCrime(*(int*)(hit + 0x598) == 6 ? 5 : 4, hit, r->owner);
                     to = cp.pos;
@@ -1014,7 +1013,6 @@ float EvaluateTargetForHeatSeekingMissile_76b(char* e, CVector* pos, CVector* di
 
 
 // ---- CWeapon::Update (callees by address; owner / info layouts by offset)
-struct CPedX_770 { unsigned char Func_5ff890(int type); bool Func_5fb9a0(); }; // 0x5ff890, 0x5fb9a0
 struct CPedAudio_770 { void Func_4f1c70(int ev); };                           // 0x4f1c70
 struct CPedIntel_770 { void* Func_61d310(); };                                // 0x61d310
 struct CFx_770 { void Func_4b1a10(); };                                       // 0x4b1a10
@@ -1030,7 +1028,7 @@ static inline void ReloadSound_770(char* owner, unsigned t, int ev) {
 // 0x770c00
 void CWeapon::Update(CPed* ped) {
     char* owner = (char*)ped;
-    unsigned char skill = owner ? ((CPedX_770*)owner)->Func_5ff890(type) : 1;
+    unsigned char skill = owner ? ((CPed*)owner)->GetWeaponSkill(type) : 1;
     CWeaponInfo* info = (CWeaponInfo*)GetWeaponInfo_7771e0(type, skill);
     switch (state) {
     case 1:
@@ -1054,7 +1052,7 @@ void CWeapon::Update(CPed* ped) {
         if (owner && type < 0x2f) {
             bool viaAnim = false;
             if ((*(unsigned*)((char*)info + 0x18) >> 12) & 1) {
-                if (!(gPlayers[gPlayerIndex][0x14d] && ((CPedX_770*)owner)->Func_5fb9a0())) {
+                if (!(gPlayers[gPlayerIndex][0x14d] && ((CPed*)owner)->IsPlayer())) {
                     viaAnim = true;
                     int id = ((*(unsigned*)((char*)info + 0x18) >> 12) & 1) ? 0xe2 : 0;
                     char* anim = RpAnimBlendClumpGetAssociation_770(*(void**)(owner + 0x18), id);

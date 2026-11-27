@@ -178,7 +178,6 @@ void CPlayerPed::Func_627780() {
 struct CWeaponInfoView_62a5;
 CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
 struct CWeaponView_6282 { void Func_76de50(); }; // 0x76de50
-struct CPedView_6282 { void Func_602660(int type); }; // 0x602660 (sets the current weapon)
 struct CCameraView_6282 { void Func_5171e0(); };      // 0x5171e0
 extern CCameraView_6282 gCamera_6282;                 // 0xbfc448
 void Func_775fa0(int pedType);                   // 0x775fa0
@@ -191,7 +190,7 @@ void CPlayerPed::Func_628270(int type) {
         ((CWeaponView_6282*)w)->Func_76de50();
     if (m_pedState == 0xc)
         gCamera_6282.Func_5171e0();
-    ((CPedView_6282*)this)->Func_602660(type);
+    ((CPed*)this)->Func_602660(type);
     m_playerData[0x20] = m_currentWeaponSlot;
     *(float*)(m_playerData + 0x2c) = 0.0f;
     char* info = (char*)GetWeaponInfo_62a5(m_weapons[m_currentWeaponSlot].type, Func_602970());

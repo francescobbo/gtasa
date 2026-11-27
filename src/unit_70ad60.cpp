@@ -2550,7 +2550,6 @@ int CVehicleWheelEffects_718::Update(int surface, int damage, float contact, flo
 char* GetAssociation(void* clump, int id);            // 0x4e07c0
 char* BlendAnimation(void* clump, int group, int id, float delta);     // 0x4de870
 float GetStatValue(int stat);                                         // 0x56f540
-struct CPedD_719 { bool Func_5fb9a0(); };                                 // 0x5fb9a0
 extern int gDriveAnimSets_94ba54[][4];  // 0x94ba54 (sets of 4 anim ids, 0x10 each)
 extern char g_cb9470[][0x94]; // 0xcb9470 (+0 flags; indexed by handling +0xde)
 extern unsigned char gActiveCam;    // 0xbfc4a1
@@ -2561,7 +2560,7 @@ void CVehicle::Vfunc46(int a0, int a1) {
     char* ped = (char*)a0;
     if (*(unsigned*)(v + 0x1c) & 0x20000)
         return;
-    if (!((CPedD_719*)ped)->Func_5fb9a0())
+    if (!((CPed*)ped)->IsPlayer())
         return;
     void* clump = *(void**)(ped + 0x18);
     char* a = GetAssociation(clump, 0xbd);

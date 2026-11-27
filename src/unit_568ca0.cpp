@@ -1588,7 +1588,6 @@ int SetupChain(int id, unsigned char type, float x, float y, float z, char timed
 // what 0x56da80 calls (thiscall helpers declared on local views; names unknown)
 CPad* GetPad_56d(int i);      // 0x550530 (+0x1c / +0x20 shorts: two analogue values)
 struct CPhysView_56d { CVector Func_553ca0(CVector offset); }; // 0x553ca0 the speed at a point (offset from the centre)
-struct CPedView_56d { bool Func_5fb9a0(); };          // 0x5fb9a0
 struct CMatView_56d { void Func_5b1ab0(CVector dir); }; // 0x5b1ab0
 struct CAudioView_56d { void Func_513580(int event, CEntity* e, float a, float b); }; // 0x513580
 extern CAudioView_56d gAudio_56d;     // 0x93c998
@@ -1865,7 +1864,7 @@ void CUnk_56061a_2::Func_56da80() {
                 if (pool->flags[i].free)
                     continue;
                 CEntity* p = (CEntity*)(pool->objects + i * 0x7c4);
-                if (!p || *(int*)((char*)p + 0x530) == 0x37 || ((CPedView_56d*)p)->Func_5fb9a0()
+                if (!p || *(int*)((char*)p + 0x530) == 0x37 || ((CPed*)p)->IsPlayer()
                     || (*(unsigned*)((char*)p + 0x46c) & 0x100))
                     continue;
                 CVector pp = *EntPos_56d(p);

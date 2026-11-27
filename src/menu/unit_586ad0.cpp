@@ -3730,7 +3730,6 @@ void Func_595410(int player, int x, int y) {
 
 struct CWeaponSlot_595 { int type, state, clip, total; char pad_10[0xc]; }; // 0x1c-byte ped weapon slot
 #define WSLOT_595(p) ((CWeaponSlot_595*)((p) + 0x5a0) + *(char*)((p) + 0x718))
-struct CPedSkill_595 { unsigned char Func_602970(); }; // 0x602970 the current weapon's skill
 struct CWeaponInfo;
 CWeaponInfo* GetWeaponInfo_595(int type, char skill); // 0x7771e0
 int Func_43fa60();                               // 0x43fa60
@@ -3743,7 +3742,7 @@ extern char g_ca7c48_595[]; // 0xca7c48
 void Func_595580(char* ped, int x, int y, float alpha) {
     int type = WSLOT_595(ped)->type;
     int total = WSLOT_595(ped)->total;
-    int clipSize = *(short*)((char*)GetWeaponInfo_595(type, ((CPedSkill_595*)ped)->Func_602970()) + 0x20);
+    int clipSize = *(short*)((char*)GetWeaponInfo_595(type, ((CPed*)ped)->Func_602970()) + 0x20);
     if (clipSize >= 2 && clipSize < 1000) {
         if (WSLOT_595(ped)->type == 0x25) {
             int clip = WSLOT_595(ped)->clip;

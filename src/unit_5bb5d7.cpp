@@ -375,7 +375,6 @@ struct CTaskMgr_5bc { CTask* Func_6ad9d0(int i); }; // 0x6ad9d0 secondary task i
 struct CTaskAbort_5bc { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5();
                         virtual bool MakeAbortable(char* ped, int priority, void* event); }; // slot 6
 void WorldRemove(void* e); // 0x57c480
-struct CPedRebuild_5bc { void Func_5fbe50(); }; // 0x5fbe50
 extern CUnk_5bb5f0 gOldClothesDesc_c4a2a8; // 0xc4a2a8
 // rebuilds the player ped's clump from its clothes description (with the current fat / muscle stats
 // unless keepFatMuscle), keeping its animations; the description is saved at 0xc4a2a8
@@ -397,7 +396,7 @@ void Func_5bc1d0(int pedArg, char keepFatMuscle) {
         (*(CUnk_5bb5f0**)(pd + 4))->field_74 = f;
     }
     Func_5bc0e0(((CEntity*)ped)->m_modelIndex, *(CUnk_5bb5f0**)(*(char**)(ped + 0x480) + 4), &gOldClothesDesc_c4a2a8, 0);
-    ((CPedRebuild_5bc*)ped)->Func_5fbe50();
+    ((CPed*)ped)->Func_5fbe50();
     RpAnimBlendClumpGiveAssociations(*(void**)(ped + 0x18), assoc);
     memcpy(&gOldClothesDesc_c4a2a8, *(CUnk_5bb5f0**)(*(char**)(ped + 0x480) + 4), 0x78);
 }

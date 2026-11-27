@@ -334,7 +334,6 @@ void* CTaskComplexChat::Vfunc9(void* p) {
     return new CTaskSimpleChat(4000);
 }
 
-struct CPedTalk_6af { char Func_60bc70(); }; // 0x60bc70 it is talking
 // slot 10: done (+0x1a, then the sub task aborted) when the partner's chat is further on (+0x14) or
 // both say the same side is done; the speaker is done once silent, and after 50 frames either way
 // 0x6af4f0
@@ -351,7 +350,7 @@ void* CTaskComplexChat::Vfunc10(void* p) {
         if (!t->field_1a && field_c == t->field_c)
             field_1a = 1;
     }
-    if (field_c && !((CPedTalk_6af*)ped)->Func_60bc70()) {
+    if (field_c && !((CPed*)ped)->Func_60bc70()) {
         if (t && !t->field_1a && !t->field_c) {
             field_1a = 1;
             t->field_1a = 1;
@@ -599,7 +598,6 @@ CTaskComplexPartner::~CTaskComplexPartner() {
     }
 }
 
-struct CPedFwd_6b0 { CVector* GetForward(CVector* out); };                  // 0x41dbf0
 struct CVector2D_6b0 { float x, y; void Normalise(); float Magnitude(); }; // 0x451f20, 0x4219e0
 unsigned char GetNodeHeadingFromVector_54cd90(float x, float y);                // 0x54cd90
 struct CWanderStdInit_6b0 { CWanderStdInit_6b0(int moveState, char dir, char b); void Func_694980(int t); }; // 0x493dd0 CTaskComplexWanderStandard (0x38), 0x694980
@@ -637,8 +635,8 @@ void* CTaskComplexPartner::Vfunc8(void* p) {
                 CTask* cur = *(CTask**)((char*)ped->m_intelligence + 0x14);
                 if (cur && cur->GetTaskType() == 0x390 && !cur->GetSubTask()) {
                     CVector a, b;
-                    CVector* f1 = ((CPedFwd_6b0*)ped)->GetForward(&a);
-                    CVector* f2 = ((CPedFwd_6b0*)ped)->GetForward(&b);
+                    CVector* f1 = ((CPed*)ped)->GetForward(&a);
+                    CVector* f2 = ((CPed*)ped)->GetForward(&b);
                     unsigned char dir = GetNodeHeadingFromVector_54cd90(-f1->x, -f2->y);
                     void* m = CTask::operator new(0x38);
                     CWanderStdInit_6b0* w = m ? new (m) CWanderStdInit_6b0(4, dir, 1) : 0;

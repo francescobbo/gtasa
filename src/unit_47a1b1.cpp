@@ -110,7 +110,6 @@ extern char gPlayers_c100d0_8f7[][0x190];              // 0xc100d0
 char* FindSmallestZone(float* pos, char skipFlagged); // 0x585d70
 struct CPhysical_95b { int Func_468240(); };           // 0x468240
 char* GetPad_901(int i);                               // 0x550530
-struct CPedSay_947 { int Func_60bd00(short a0, int a1, float a2, char a3, char a4, char a5); }; // 0x60bd00
 void Func_59ee00_8ee(int menu, int col, int row, const char* text, int n1, int n2); // 0x59ee00 menu item text
 struct CPickupPos_9da { CVector* GetPosn(CVector* out); }; // 0x458d50
 struct CVecMag_9da { float Magnitude(); };                 // 0x408600
@@ -562,7 +561,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
         return 0;
     case 0x947: // ped (handle) says phrase (param 1) -> the result
         CollectParameters(2);
-        gScriptParams[0] = (short)((CPedSay_947*)gPedPoolN_47a->AtHandle(gScriptParams[0]))
+        gScriptParams[0] = (short)((CPed*)gPedPoolN_47a->AtHandle(gScriptParams[0]))
                                ->Func_60bd00((short)gScriptParams[1], 0, 1.0f, 0, 0, 0);
         StoreParameters(1);
         return 0;
@@ -1329,8 +1328,7 @@ char* GetPad_f(int i);          // 0x550530 (the 0x134-byte pad record)
 extern char g_c354d3;      // 0xc354d3
 extern char gRecs_cacafc_9e1[]; // 0xcacafc (0xe0-byte records)
 char Func_7075a0_a06(char* v);  // 0x7075a0
-struct CPedA20 { void Func_629740(int a); }; // 0x629740
-CPedA20* FindPlayerPed_a20(int i);           // 0x560ee0
+CPed* FindPlayerPed_a20(int i);           // 0x560ee0
 struct CAudio_9f1 { void Func_513520(unsigned short sfx, char* ped); }; // 0x513520
 extern CAudio_9f1 gAudio_9f1;                // 0x93c998
 struct CAttractorMgr_9c5 { bool Func_607fa0(char* ped); }; // 0x607fa0
@@ -1407,7 +1405,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
     }
     case 0x9d5: // ped (handle) says phrase (param 1) with flags (params 2..4) -> the result
         CollectParameters(5);
-        gScriptParams[0] = (short)((CPedSay_947*)gPedPool_f->AtHandle(gScriptParams[0]))
+        gScriptParams[0] = (short)((CPed*)gPedPool_f->AtHandle(gScriptParams[0]))
                                ->Func_60bd00((short)gScriptParams[1], 0, 1.0f, (char)gScriptParams[2],
                                              (char)gScriptParams[3], (char)gScriptParams[4]);
         StoreParameters(1);

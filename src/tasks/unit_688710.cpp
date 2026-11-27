@@ -424,7 +424,6 @@ struct CIk_689 {
 };
 extern CIk_689 gIk_689;                               // 0xca21e0
 struct CTaskMgr_689 { void SetTaskSecondary(CTask* t, int slot); CTask* FindTaskByType(int type); }; // 0x6adda0, 0x6ad8f0
-struct CPedP_689 { bool IsPlayer(); CReferenced* Func_5fc010(); }; // 0x5fb9a0, 0x5fc010 the held object
 // 0x689b70
 void* CTaskComplexPassObject::Vfunc8(void* p) {
     CPed* ped = (CPed*)p;
@@ -441,8 +440,8 @@ void* CTaskComplexPassObject::Vfunc8(void* p) {
 // 0x689c60
 void* CTaskComplexPassObject::Vfunc9(void* p) {
     CPed* ped = (CPed*)p;
-    if (field_c && !((CPedP_689*)ped)->IsPlayer() && !((CPedP_689*)field_c)->IsPlayer()) {
-        field_2c = ((CPedP_689*)(field_10 ? (CReferenced*)ped : field_c))->Func_5fc010();
+    if (field_c && !((CPed*)ped)->IsPlayer() && !((CPed*)field_c)->IsPlayer()) {
+        field_2c = ((CPed*)(field_10 ? (CReferenced*)ped : field_c))->Func_5fc010();
         if (field_2c)
             field_2c->AddReference(&field_2c);
         CPed* partner = (CPed*)field_c;

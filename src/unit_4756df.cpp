@@ -590,7 +590,6 @@ extern CFxSystem_883* gScriptFx_abbaa4[][2];                // 0xabbaa4 (8-byte 
 void* GetAnimAssociation_4e0780(void* clump, const char* name);            // 0x4e0780 the clump's anim association of that name
 struct CAnimAssoc_83a { void Func_4d8c70(float t); };               // 0x4d8c70 (set the current time)
 bool Func_4e0670(void* clump);                               // 0x4e0670
-struct CPedBone_889 { CVector* GetBonePosition(CVector* p, int bone, bool update); }; // 0x600510
 void WorldRemove_83e(char* e);                                    // 0x57c480
 void WorldAdd_83e(char* e);                                       // 0x57c410
 static char* ObjAtHandle_836(int h) {
@@ -624,7 +623,7 @@ char CRunningScript::ProcessCommands2100To2199(int command) {
         if ((*(unsigned*)(p + 0x46c) & 0x100) && v)
             pos = *(*(char**)(v + 0x14) ? (CVector*)(*(char**)(v + 0x14) + 0x30) : (CVector*)(v + 4));
         else
-            ((CPedBone_889*)p)->GetBonePosition(&pos, 1, false);
+            ((CPed*)p)->GetBonePosition_600510(&pos, 1, false);
         *(float*)&gScriptParams[0] = pos.x;
         *(float*)&gScriptParams[1] = pos.y;
         *(float*)&gScriptParams[2] = pos.z;
