@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "MissionEntities.h"
 #include "AnimAssoc.h"
 #include "PedPool.h"
 #include "TaskMgr.h"
@@ -850,8 +851,7 @@ int  GetScriptThingIndex(int handle, unsigned char type); // 0x488d00
 int  GetScriptThingHandle(int index, unsigned char type); // 0x488ad0
 struct CDecisionMakers_477 { int Func_623650(int a0, int a1, int a2); }; // 0x623650
 CDecisionMakers_477* GetDecisionMakers();   // 0x46d320
-struct CMissionEntities_477 { void Add(int handle, char type); }; // 0x468700
-extern CMissionEntities_477 gMissionEntities; // 0xb081a8
+extern CMissionEntities gMissionEntities; // 0xb081a8
 struct CObjectPool_477 { char* AtHandle(int h); }; // 0x46a0d0
 extern CObjectPool_477* gObjectPool_477;        // 0xc018b4
 void SetEntryExitFlag4000ByName(const char* name, char on); // 0x4425a0
