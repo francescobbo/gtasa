@@ -68,17 +68,33 @@ void CObject::Render() {
     CEntity::Render();
 }
 
+// CVector operator* (0x410280) as the original inlines it here; Vector.h keeps it out of line because 14
+// other non-matching functions get worse when it is inlined tree-wide (they call it)
+static inline CVector Scale_5b6(float f, const CVector& v) {
+    CVector r;
+    r.x = f * v.x;
+    r.y = v.y * f;
+    r.z = f * v.z;
+    return r;
+}
 // tilts the matrix by angle about its right axis, from upright
 // 0x5b60d0
 void SetTilt_5b60d0(CMatrix* m, float angle) {
-    CVector z = {0.0f, 0.0f, 1.0f}, fwd, at;
-    CrossProduct_5b3220(&fwd, &z, &m->right);
-    float c = cosf(angle);
-    CVector f = {c * fwd.x, fwd.y * c, c * fwd.z};
-    float s = sinf(angle);
-    float k = 0.0 * s;
-    CVector sv = {k, k, s};
-    CVector up = {sv.x + f.x, sv.y + f.y, sv.z + f.z};
+    CVector fwd, at;
+    {
+        CVector z = {0.0f, 0.0f, 1.0f};
+        CrossProduct_5b3220(&fwd, &z, &m->right);
+    }
+    CVector b = Scale_5b6(cosf(angle), fwd);
+    CVector a;
+    {
+        CVector k = {0.0f, 0.0f, 1.0f};
+        a = Scale_5b6(sinf(angle), k);
+    }
+    CVector up;
+    up.x = a.x + b.x;
+    up.y = a.y + b.y;
+    up.z = a.z + b.z;
     CrossProduct_5b3220(&at, &m->right, &up);
     m->at.x = at.x;
     m->at.y = at.y;
