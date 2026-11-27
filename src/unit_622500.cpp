@@ -500,9 +500,6 @@ struct CTaskManager_623 {
 struct CEventHandler_623 {
     void Construct(void* ped); // 0x4cde70
 };
-struct CEventGroup_623 {
-    void Construct(void* ped); // 0x4b2a30
-};
 struct CSub18c_623 {
     void Construct(); // 0x6217d0
 };
@@ -519,7 +516,7 @@ char* CPedIntelligence_623::Construct(void* ped) {
     D(0) = (int)ped;
     ((CTaskManager_623*)(b + 4))->Construct(ped);
     ((CEventHandler_623*)(b + 0x34))->Construct(ped);
-    ((CEventGroup_623*)(b + 0x68))->Construct(ped);
+    ((CEventGroup*)(b + 0x68))->Construct(ped);
     F(0xbc) = 15.0f;
     D(0xc4) = 3;
     F(0xc0) = 15.0f;

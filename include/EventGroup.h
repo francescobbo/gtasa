@@ -11,4 +11,5 @@ public:
     void Func_4b2fd0(void* a);    // 0x4b2fd0  (from unit_57c2e0.cpp)
     void Func_4b3130(void* ped);  // 0x4b3130  (from unit_57c2e0.cpp)
     int HasScriptCommandOfTaskType(int taskType); // 0x4b2f70  (from unit_61bb76.cpp)
+    void Construct(void* ped); // 0x4b2a30  (from unit_622500.cpp)
 };
