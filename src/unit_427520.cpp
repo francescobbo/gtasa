@@ -1,4 +1,5 @@
 #include "Automobile.h"
+#include "AutoPilot.h"
 #include "CarPathLink.h"
 #include "MissionEntities.h"
 #include "IdList.h"
@@ -474,7 +475,6 @@ extern unsigned gTimeInMs_42f;                // 0xc0fd74
 void InitRandomOrder(int n);              // 0x422900
 int  GetRandomOrderItem(int i);           // 0x422930
 char FindPathDirection(unsigned a, unsigned b, unsigned c, bool* sharp); // 0x423410
-struct CAutoPilot_42f { void ModifySpeed(float s); };   // 0x41c7d0
 float PathLengthEstimate_42f(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 static char* CarLink_42f(unsigned short l) { return gCarPathLinks_42f[l >> 10] + (l & 0x3ff) * 0xe; }
 
@@ -600,13 +600,13 @@ found:
         v[0x3bb] = 1;
         *(unsigned*)(v + 0x3bc) = gTimeInMs_42f + 10000;
         if ((v[0x36] & 0xf8) == 0x10)
-            ((CAutoPilot_42f*)(v + 0x390))->ModifySpeed(0.0f);
+            ((CAutoPilot*)(v + 0x390))->ModifySpeed(0.0f);
     }
     if ((Node_42f(*(unsigned*)(v + 0x390))[0x1a] & 0xf0) == 0x90 && v[0x4a4] != 2) {
         v[0x3bb] = 1;
         *(unsigned*)(v + 0x3bc) = gTimeInMs_42f + 4500;
         if ((v[0x36] & 0xf8) == 0x10)
-            ((CAutoPilot_42f*)(v + 0x390))->ModifySpeed(0.0f);
+            ((CAutoPilot*)(v + 0x390))->ModifySpeed(0.0f);
     }
     *(int*)(v + 0x39c) += *(int*)(v + 0x3a0);
     char oldDir = v[0x3b5];
@@ -2478,14 +2478,14 @@ void Func_436c40(char* v) {
     if (cur <= want) {
         if (cur < want) {
             float s = (float)(gTimeStep * 0.05000000074505806 + cur);
-            ((CAutoPilot_42f*)(v + 0x390))->ModifySpeed(s < want ? s : want);
+            ((CAutoPilot*)(v + 0x390))->ModifySpeed(s < want ? s : want);
         }
     } else if (cur != 0.0f) {
         if (0.10000000149011612 <= cur) {
             float s = (float)(cur - gTimeStep * 0.699999988079071);
-            ((CAutoPilot_42f*)(v + 0x390))->ModifySpeed(want < s ? s : want);
+            ((CAutoPilot*)(v + 0x390))->ModifySpeed(want < s ? s : want);
         } else if (*(float*)(v + 0x3c8) != 0.0f)
-            ((CAutoPilot_42f*)(v + 0x390))->ModifySpeed(0.0f);
+            ((CAutoPilot*)(v + 0x390))->ModifySpeed(0.0f);
     }
 }
 
@@ -2693,7 +2693,7 @@ void MoveSimpleBike(char* v) {
         *(float*)(v + 0x44) = 0.0f;
         *(float*)(v + 0x48) = 0.0f;
         *(float*)(v + 0x4c) = 0.0f;
-        ((CAutoPilot_42f*)(v + 0x390))->ModifySpeed(0.0f);
+        ((CAutoPilot*)(v + 0x390))->ModifySpeed(0.0f);
         if (ta != 12 && *(unsigned*)(v + 0x3bc) < gTimeInMs_42f) {
             v[0x3bb] = 0;
             *(unsigned*)(v + 0x3ac) = gTimeInMs_42f;
