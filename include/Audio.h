@@ -42,4 +42,10 @@ public:
     bool Func_513420();                          // 0x513420  (from unit_4f321f.cpp)
     int Func_513470(int i);                      // 0x513470 (0x4f7980 on +0x2a0)  (from unit_4f321f.cpp)
     void* Func_513480(int i);                    // 0x513480 (0x4f7e70 on +0x2a0)  (from unit_4f321f.cpp)
+    void Func_512e80(char v); // 0x512e80  (from unit_512cae.cpp)
+    void Func_512eb0(char v); // 0x512eb0  (from unit_512cae.cpp)
+    void Func_513100(char v); // 0x513100  (from unit_512cae.cpp)
+    void Func_513110(char v); // 0x513110  (from unit_512cae.cpp)
+    const char* RadioStationName(unsigned char station); // 0x513180  (from unit_512cae.cpp)
+    void Func_5140f0(int a); // 0x5140f0  (from unit_512cae.cpp)
 };

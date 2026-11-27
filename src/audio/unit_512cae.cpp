@@ -87,17 +87,6 @@ extern CClass_bd6f60 gObj_bd6f60; // 0xbd6f60
 extern CClass_93b9e0 gObj_93b9e0; // 0x93b9e0
 extern CClass_91e68c gObj_91e68c; // 0x91e68c
 
-class CClass_93c998 {
-public:
-    void Func_512e80(char v);
-    void Func_512eb0(char v);
-    void Func_513100(char v);
-    void Func_513110(char v);
-    const char* RadioStationName(unsigned char station);
-    void Func_5140c0(unsigned char station, int mode);
-    void Func_5140f0(int a);
-    void Func_514110(char v);
-};
 
 
 // ---- the audio engine (0x93c998) service and events (audio bring-up); sub-objects by offset:
@@ -245,16 +234,16 @@ void CAudioEngine_513::Func_512df0() { gSoundManager.Func_4fb380(0); }
 
 // v / 64 to +0x410 of 0xbd6f60.
 // 0x512e80
-void CClass_93c998::Func_512e80(char v) { gObj_bd6f60.Func_4e3a90(v * 0.015625); }
+void CAudio::Func_512e80(char v) { gObj_bd6f60.Func_4e3a90(v * 0.015625); }
 
 // v / 64 to +0x414 of 0xbd6f60.
 // 0x512eb0
-void CClass_93c998::Func_512eb0(char v) { gObj_bd6f60.Func_4e3aa0(v * 0.015625); }
+void CAudio::Func_512eb0(char v) { gObj_bd6f60.Func_4e3aa0(v * 0.015625); }
 
 // 0x512ee0
 void CAudioEngine_513::Func_512ee0(float v) { gAEHardware_513.Func_4e3ab0(v); }
 
-// (same object as CClass_93c998)
+// (same object as CAudio)
 struct CClass_93c998_5d4b60 {
     void Func_512f00(float v); // 0x93c998
 };
@@ -289,10 +278,10 @@ void CAudioEngine_513::Func_5130c0(int ev, int a, int b) { globalWeapon->Func_4e
 void CAudioEngine_513::Func_5130f0(int a, int b) { gAERadio_513.Func_4f4ec0(a, b); }
 
 // 0x513100
-void CClass_93c998::Func_513100(char v) { gObj_93b9e0.Func_4f37b0(v); }
+void CAudio::Func_513100(char v) { gObj_93b9e0.Func_4f37b0(v); }
 
 // 0x513110
-void CClass_93c998::Func_513110(char v) { gObj_93b9e0.Func_4f5470(v); }
+void CAudio::Func_513110(char v) { gObj_93b9e0.Func_4f5470(v); }
 
 // 0x513120
 void CUnk_512cae::Func_513120(int a0, float a1) { g_93b9e0.Func_4f37c0(a0, a1); }
@@ -307,7 +296,7 @@ char Func_513160() { return g_93b9e0.Func_4f3850(); }
 bool CAudioEngine_513170::Func_513170() { return ((CFrontendAudio_4e8010*)((char*)this + 0xb4))->Func_4e8010(); }
 
 // 0x513180
-const char* CClass_93c998::RadioStationName(unsigned char station) {
+const char* CAudio::RadioStationName(unsigned char station) {
     return gAERadio_513.Func_4f54d0((char)station);
 }
 
@@ -611,7 +600,7 @@ void CAudioEngine_513::Func_513f40() {
 
 // Starts the menu radio preview when the cutscene track is inactive.
 // 0x5140c0
-void CClass_93c998::Func_5140c0(unsigned char station, int mode) {
+void CAudio::Func_5140c0(unsigned char station, int mode) {
     if (!gObj_91e68c.Func_4e6730())
         gAERadio_513.Func_4f6c60(station, (char)mode, 0.0f, 0);
 }
@@ -621,13 +610,13 @@ struct CUnk_91e68c_5140 { char Func_4e6730(); }; // 0x4e6730
 extern CRadio_5140 gRadio_5140;             // 0x93b9e0
 extern CUnk_91e68c_5140 gObj_91e68c_5140;   // 0x91e68c
 // 0x5140f0
-void CClass_93c998::Func_5140f0(int a) {
+void CAudio::Func_5140f0(int a) {
     if (!gObj_91e68c_5140.Func_4e6730())
         gRadio_5140.Func_4f6df0(a);
 }
 
 // 0x514110
-void CClass_93c998::Func_514110(char v) {
+void CAudio::Func_514110(char v) {
     if (!gObj_91e68c.Func_4e6730())
         gObj_93b9e0.Func_4f3760(v);
 }
