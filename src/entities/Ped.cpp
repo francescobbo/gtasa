@@ -1167,11 +1167,8 @@ bool Func_7608e0();                         // 0x7608e0
 extern int g_bffbe4_601;                        // 0xbffbe4
 char Func_440df0();                         // 0x440df0
 struct CFxPrtMult_5ff { CFxPrtMult_5ff* Init(float r, float g, float b, float a, float size, float x, float life); char d[0x1c]; }; // 0x4b2990
-struct CFxSystem_5ff {
-    void AddParticle(CVector* pos, CVector* vel, float t, CFxPrtMult_5ff* mult, float a, float b, float c, int d); // 0x4b1a90
-};
-extern CFxSystem_5ff* gFxSys_b12610;            // 0xb12610 (footstep dust)
-extern CFxSystem_5ff* gWheelDustFx;            // 0xb12604 (footstep surface particles)
+extern CFxSystem* gFxSys_b12610;            // 0xb12610 (footstep dust)
+extern CFxSystem* gWheelDustFx;            // 0xb12604 (footstep surface particles)
 extern CSurfaceInfos gSurfaceInfos_5ff;     // 0xc0c750
 extern char g_bfff22;                           // 0xbfff22 (no footstep particles)
 static inline float Jitter_5ff(double k, double c) {
@@ -1202,8 +1199,8 @@ static void Func_5ff2b0(CPed* p, CVector* foot, int count) {
         CVector still = {0.0f, 0.0f, 0.0f};
         CMatrix* m = p->m_matrix;
         CVector up = {(float)(m->up.x * 1.5), (float)(m->up.y * 1.5), (float)(m->up.z * 1.5)};
-        gFxSys_b12610->AddParticle(&pos, &still, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
-        gFxSys_b12610->AddParticle(&pos, &up, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+        gFxSys_b12610->AddParticle(&pos, &still, 0.0f, (CFxPrtMult *)(&mult), -1.0f, 1.2f, 0.6f, 0);
+        gFxSys_b12610->AddParticle(&pos, &up, 0.0f, (CFxPrtMult *)(&mult), -1.0f, 1.2f, 0.6f, 0);
     }
 }
 
@@ -1225,7 +1222,7 @@ static void Func_5ff490(CPed* p, CVector* foot, int count) {
         vel.y = Jitter_5ff(0.3, 0.15);
         vel.z = 0.0f;
         if (!g_bfff22)
-            gWheelDustFx->AddParticle(&pos, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+            gWheelDustFx->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult *)(&mult), -1.0f, 1.2f, 0.6f, 0);
     }
 }
 extern float gF_94508c_601;                     // 0x94508c
