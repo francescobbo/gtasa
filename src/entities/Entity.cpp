@@ -70,9 +70,13 @@ void* GetFirstAtomic_5424(void* clump);                  // 0x761690
 void* RpSkinGeometryGetSkin_5424(void* geo);             // 0x7fbd60
 void* GetAnimHierarchyFromSkinClump(void* clump);   // 0x761890
 void  RpHAnimHierarchyUpdateMatrices_5424(void* hier);   // 0x7f99d0
+// the original keeps the result in a bool (setne/test): 'r = false; if (a) r = ...'
 static inline bool IsClumpSkinned_5424(void* clump) {
     char* a = (char*)GetFirstAtomic_5424(clump);
-    return a && RpSkinGeometryGetSkin_5424(*(void**)(a + 0x18)) != 0;
+    bool r = false;
+    if (a)
+        r = RpSkinGeometryGetSkin_5424(*(void**)(a + 0x18)) != 0;
+    return r;
 }
 // a skinned clump's bone matrices (unless flag 0x800000 at +0x1c)
 // 0x542480
@@ -567,7 +571,6 @@ void  RpClumpDestroy(void* clump);         // 0x77eb00
 void  RemoveTxdRef_409b50(int slot);              // 0x409b50 (placeholder: callee of +0x28)
 extern int gNumBuildingsWithRw;         // 0xbfeb1c
 extern CPtrListDouble gAnimatedBuildings_c100cc; // 0xc100cc
-void  Func_734b90(void* e);                // 0x734b90
 extern char gCreatingDamaged;       // 0xb12810
 extern int  gNumBuildingsWithRw;  // 0xbfeb1c
 bool  IsGlassBreakable_543(void* e);       // 0x4a3130
@@ -753,7 +756,10 @@ void CEntity::DeleteRwObject() {
         RwFrameDestroy(frame);
     } else if (*rw == 2) {
         char* a = (char*)GetFirstAtomic_543(rw);
-        if (a && RpSkinGeometryGetSkin_543(*(void**)(a + 0x18)))
+        bool sk = false;
+        if (a)
+            sk = RpSkinGeometryGetSkin_543(*(void**)(a + 0x18)) != 0;
+        if (sk)
             RpClumpForAllAtomics_77e360(rw, AtomicRemoveAnimFromSkin, 0);
         RpClumpDestroy(rw);
     }
@@ -768,7 +774,7 @@ void CEntity::DeleteRwObject() {
         (m_typeStatus & 7) != 4)
         gAnimatedBuildings_c100cc.DeleteItem(this);
     Remove2dEffects();
-    Func_734b90(this);
+    Func_734b90();
 }
 
 // world rect (left, bottom, right, top) of the col model's box corners
