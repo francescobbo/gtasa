@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "EventGroup.h"
 #include "Camera.h"
 #include "Event.h"
 #include "Matrix.h"
@@ -941,7 +942,6 @@ struct CTaskInit_630 {
     void* Func_465600(int moveState, unsigned char dir);            // 0x465600 CTaskComplexWanderCop (0x50)
     void* Func_651550(int time, bool a, bool b, float r);           // 0x651550 CTaskSimpleStandStill (0x20)
 };
-struct CEventGroup_630 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
 CTask* GetWanderTaskByPedType_69ece0_630(CPed* ped);       // 0x69ece0
 CWeaponInfo* GetWeaponInfo_7771e0_630(int type, char skill); // 0x7771e0
 int RandomRange_407320_630(int lo, int hi);                 // 0x407320
@@ -1147,7 +1147,7 @@ placed:
         char ev[0x40];
         ((CEvent*)ev)->Func_4b6660((CPed*)FindPlayerPed(-1));
         *(short*)(ev + 0xe) = 0x4bc;
-        ((CEventGroup_630*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+        ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         int w = 10 - (int)(r * -4.0);
         ((CPed*)ped)->SetPendingWeapon(w, 0);
@@ -1182,7 +1182,7 @@ placed:
             ((CEvent*)ev)->Func_4b7090(best);
             *(unsigned*)ev = (unsigned)&gVtbl_CEventAcquaintancePedHate;
             *(short*)(ev + 0xe) = 1000;
-            ((CEventGroup_630*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
+            ((CEventGroup*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
             *(unsigned*)ev = (unsigned)&gVtbl_CEventAcquaintancePedHate;
             ((CEvent*)ev)->Func_4b7100();
         }
