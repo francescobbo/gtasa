@@ -1,4 +1,5 @@
 #include <string.h>
+#include "HandlingMgr.h"
 #include "VehMI.h"
 #include "Camera.h"
 #include <math.h>
@@ -1020,12 +1021,9 @@ int CHandlingMgr_6f8470::Func_6f8470(const char* word, const char* names, int le
 }
 
 extern char gVehicleNames[210][0xe]; // 0x94a7d0: handling ids ("LANDSTAL", ...)
-struct CHandlingMgr_6f8 {
-    short GetHandlingId(const char* name);
-};
 // index of the handling name (210 if not found)
 // 0x6f8500
-short CHandlingMgr_6f8::GetHandlingId(const char* name) {
+short CHandlingMgr::GetHandlingId(const char* name) {
     int i;
     for (i = 0; i < 210; i++)
         if (!strncmp(name, gVehicleNames[i], 0xe))
