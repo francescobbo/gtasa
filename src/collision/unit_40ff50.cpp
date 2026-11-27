@@ -1741,81 +1741,97 @@ typedef char CSphereSweepCandidate_size_check[sizeof(CSphereSweepCandidate) == 0
 bool TestSphereSweepList_416d60(const CColSphere_4192* sphere, const CVector* move,
                               int count, const CSphereSweepCandidate* in, int* countOut,
                               CSphereSweepCandidate* out) {
-    const CVector end = {sphere->center.x + move->x, sphere->center.y + move->y, sphere->center.z + move->z};
-    CColSphere_4192 startSphere = *sphere;
-    CColSphere_4192 endSphere = *sphere;
-    endSphere.center = end;
-    const CColData_414* data = 0;
+    CColSphere_4192 start = *sphere;
+    float endX = sphere->center.x + move->x;
+    float endY = sphere->center.y + move->y;
+    float endZ = sphere->center.z + move->z;
+    CVector endCenter = {endX, endY, endZ};
+    CColSphere_4192 end;
+    end.center = endCenter;
+    end.radius = sphere->radius;
+    CColSphere_4192 baseStart = start;
+    CColSphere_4192 baseEnd = end;
+    const CColData_414* data; // sic: unset while the list starts with a continuation record
+    const char* vertices;
+    const char* triangles;
+    const char* planes;
 
-    for (int i = 0; i < count; ++i) {
-        const CSphereSweepCandidate& candidate = in[i];
+    const CSphereSweepCandidate* c = in;
+    for (int i = 0; i < count; ++i, ++c) {
+        const CSphereSweepCandidate& candidate = *c;
         if (candidate.entity) {
             CEntity* entity = candidate.entity;
-            if (!entity->m_matrix) {
-                entity->CPlaceable::AllocateMatrix();
-                entity->m_placement.UpdateMatrix(entity->m_matrix);
-            }
-            CMatrix* transform = entity->m_matrix;
+            start = baseStart;
+            end = baseEnd;
+            CMatrix* transform = entity->GetMatrix();
             data = (const CColData_414*)((const CColModel_41a*)entity->GetColModel())->data;
             if (!data)
                 continue;
+            vertices = *(const char* const*)(data->b + 0x14);
+            triangles = *(const char* const*)(data->b + 0x18);
+            planes = *(const char* const*)(data->b + 0x1c);
             CMatrix inverse;
             inverse.m_attached = 0;
             inverse.m_ownsAttached = 0;
             Invert(*transform, inverse);
-            CColLineAlias_413 world(sphere->center, end);
-            CColLineAlias_413 local(inverse * world.a, inverse * world.b);
-            startSphere.center = local.a;
-            endSphere.center = local.b;
-            out[*countOut].entity = entity;
-            out[*countOut].type = CSphereSweepCandidate::End;
+            CColLineAlias_413 world(start.center, end.center);
+            CVector ta, tb;
+            CColLineAlias_413 local(*Func_5b3320(&ta, &inverse, &world.a), *Func_5b3320(&tb, &inverse, &world.b));
+            start.center = local.a;
+            end.center = local.b;
+            int n = *countOut;
+            out[n].entity = entity;
+            out[n].type = CSphereSweepCandidate::End;
         }
-        if (!data)
-            continue;
 
-        const float* start = &startSphere.center.x;
-        const float* finish = &endSphere.center.x;
-        CSphereSweepCandidate& hit = out[*countOut];
         switch (candidate.type) {
         case CSphereSweepCandidate::Triangle: {
             unsigned short index = candidate.triangle;
-            if (index >= 0x7fff) {
+            if (index < 0x7fff) {
+                if (!TestSphereSweepTriangle_4143c0(&start.center.x, &end.center.x, triangles + index * 8,
+                                                    planes + index * 10, vertices))
+                    continue;
+                int n = (*countOut)++;
+                out[n].triangle = index;
+                out[n].type = CSphereSweepCandidate::Triangle;
+            } else {
                 index = 0xffff - index;
-                const float* swap = start;
-                start = finish;
-                finish = swap;
+                // the reverse direction: the sweep from the end back to the start
+                if (!TestSphereSweepTriangle_4143c0(&end.center.x, &start.center.x, triangles + index * 8,
+                                                    planes + index * 10, vertices))
+                    continue;
+                int n = (*countOut)++;
+                out[n].triangle = 0xffff - index;
+                out[n].type = CSphereSweepCandidate::Triangle;
             }
-            const char* vertices = *(const char* const*)(data->b + 0x14);
-            const char* triangles = *(const char* const*)(data->b + 0x18);
-            const char* planes = *(const char* const*)(data->b + 0x1c);
-            if (!TestSphereSweepTriangle_4143c0(start, finish, triangles + index * 8,
-                                                planes + index * 10, vertices))
-                continue;
-            hit.triangle = candidate.triangle;
             break;
         }
         case CSphereSweepCandidate::Sphere: {
+            unsigned short index = candidate.sphere;
             const char* spheres = *(const char* const*)(data->b + 8);
-            if (!TestSphereSweepSphere_416ad0(start, finish, spheres + candidate.sphere * 0x14))
+            if (!TestSphereSweepSphere_416ad0(&start.center.x, &end.center.x, spheres + index * 0x14))
                 continue;
-            hit.sphere = candidate.sphere;
+            int n = (*countOut)++;
+            out[n].sphere = index;
+            out[n].type = CSphereSweepCandidate::Sphere;
             break;
         }
         case CSphereSweepCandidate::Box: {
+            unsigned short index = candidate.box;
             const char* boxes = *(const char* const*)(data->b + 0xc);
-            if (!TestSphereSweepBox_413bf0(start, endSphere.center,
-                                          (const float*)(boxes + candidate.box * 0x1c)))
+            if (!TestSphereSweepBox_413bf0(&start.center.x, end.center, (const float*)(boxes + index * 0x1c)))
                 continue;
-            hit.box = candidate.box;
+            int n = (*countOut)++;
+            out[n].box = index;
+            out[n].type = CSphereSweepCandidate::Box;
             break;
         }
         default:
             continue;
         }
-        hit.type = candidate.type;
-        ++*countOut;
-        out[*countOut].type = CSphereSweepCandidate::End;
-        out[*countOut].entity = 0;
+        int n = *countOut;
+        out[n].type = CSphereSweepCandidate::End;
+        out[n].entity = 0;
     }
     return *countOut > 0;
 }

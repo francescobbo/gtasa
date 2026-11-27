@@ -158,6 +158,15 @@ pattern was proven.
   (`template struct ObjectPool<CTaskPoolSlot>;`, `0x639ae0-0x639be0`).
 - **Switch with a preset result:** `xor al,al` before the jump table and every case storing the result
   then `break` (not `return`) gave the original's 4-entry table (`0x500470`).
+- **Task `CreateSubTask` with a preset result** (`xor eax,eax` before the compare chain, one type
+  returning its own `xor eax,eax`): `CTask* result = 0;`, each case `result = new ...; break;`, the
+  finished type (1302) as `case 1302: return 0;`, `return result;`. The case order is the order of the
+  EH states the `new`s use (`0x6798c0`, `0x67bc60`, `0x679e50`, `0x67b300`).
+- **Same code, different EH table:** a function whose code is one case of a same-TU `CreateSubTask`
+  but whose `__ehfuncinfo` has all of that function's states is `return CreateSubTask(type);`, inlined
+  (`0x679a30`, `0x67bde0`). `./match` passes either way; `relocs.py` shows the EH difference.
+- **A call result spilled to a temp before the other arguments** (`fstp [ebp-x]`, constant loads, then
+  `fld [ebp-x]`): pass it through an inline pass-through function (`AngleArg_679`, `0x679a30`).
 - **Switch return-block order:** In `0x70e070`, listing the cases in the order of their original
   return blocks reproduced the table targets and floating-point operands. `./match` reported
   MATCH with swapped blocks because it masks both sets of relocated addresses. Check them with

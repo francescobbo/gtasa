@@ -1824,6 +1824,11 @@ void SetAtomicRenderCB(char* atomic, void (*callback)()); // 0x766fb0
 extern ObjectPool<CObjectPoolSlot>* gObjectPool_5b6; // 0xc018b4
 extern unsigned short g_c41b10; // 0xc41b10
 
+// DotProduct declared nothrow here (and CObject::Func_5b9ea0 in Object.h): the original has no EH state
+// for SpawnFlyingComponent's local CMatrix, so the calls in its lifetime were known not to throw (matching only)
+float DotProductNT(const CVector& a, const CVector& b) throw(); // 0x410150
+// a CVector temporary from three floats (the original's vector temporaries share one stack slot)
+static inline CVector MakeVector(float x, float y, float z) { CVector v = {x, y, z}; return v; }
 // 0x6d6670
 CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     if (g_c41b10 >= 150)
@@ -1843,42 +1848,38 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
         return 0;
 
     CMatrix* frameMatrix = RwFrameGetLTM(frames[node]);
+    CVector lift; // also the case-0 offset: one stack slot for both in the original (matching only)
     if (node == 0x12) {
         component->SetModelIndexNoCreate(0x179);
     } else {
         switch (type) {
-        case 0: {
-            component->SetModelIndexNoCreate(0x177);
-            CMatrix transform((float*)frameMatrix, false);
-            const CVector& pos = *GetPosition();
-            CVector offset = {transform.pos.x - pos.x, transform.pos.y - pos.y, transform.pos.z - pos.z};
-            component->m_centreOfMass = -DotProduct(offset, m_matrix->right);
-            component->field_a8 = 0.0f;
-            component->field_ac = 0.0f;
-            break;
-        }
         case 1:
             component->SetModelIndexNoCreate(0x17b);
             break;
-        case 2:
+        case 3: {
+            component->SetModelIndexNoCreate(0x179);
+            component->Func_5b9ea0(0.0f, 0.4f, 0.0f);
+            break;
+        }
+        case 4: {
+            component->SetModelIndexNoCreate(0x17a);
+            component->Func_5b9ea0(0.0f, -0.3f, 0.0f);
+            break;
+        }
+        case 2: {
             component->SetModelIndexNoCreate(0x176);
-            component->m_centreOfMass = 0.0f;
-            component->field_a8 = -0.5f;
-            component->field_ac = 0.0f;
+            component->Func_5b9ea0(0.0f, -0.5f, 0.0f);
             component->m_flags |= 0x4000;
             break;
-        case 3:
-            component->SetModelIndexNoCreate(0x179);
-            component->m_centreOfMass = 0.0f;
-            component->field_a8 = 0.4f;
-            component->field_ac = 0.0f;
+        }
+        case 0: {
+            component->SetModelIndexNoCreate(0x177);
+            CMatrix transform((float*)frameMatrix, false);
+            CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+            lift.x = transform.pos.x - pos->x; lift.y = transform.pos.y - pos->y; lift.z = transform.pos.z - pos->z;
+            component->Func_5b9ea0(-DotProductNT(lift, m_matrix->right), 0.0f, 0.0f);
             break;
-        case 4:
-            component->SetModelIndexNoCreate(0x17a);
-            component->m_centreOfMass = 0.0f;
-            component->field_a8 = -0.3f;
-            component->field_ac = 0.0f;
-            break;
+        }
         default:
             component->SetModelIndexNoCreate(0x178);
             break;
@@ -1887,20 +1888,19 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     component->Func_5b6210(m_modelIndex);
 
     void* frame = RwFrameCreate_824c20();
-    void* copy = RpAtomicClone(atomic);
+    atomic = RpAtomicClone(atomic);
     memcpy((char*)frame + 0x10, frameMatrix, 0x40);
-    RpAtomicSetFrame_780710(copy, frame);
-    SetAtomicRenderCB((char*)copy, 0);
-    component->AttachToRwObject(copy, true);
+    RpAtomicSetFrame_780710(atomic, frame);
+    SetAtomicRenderCB((char*)atomic, 0);
+    component->AttachToRwObject(atomic, true);
 
     component->m_mass = 10.0f;
-    component->m_turnMass = 25.0f;
     component->m_flags |= 0x80000;
+    component->m_turnMass = 25.0f;
     component->m_airResistance = 0.97f;
     component->m_objectType = 3;
     component->m_elasticity = 0.1f;
-    const float buoyancy = 0.1066666767001152f;
-    memcpy(&component->m_buoyancyConstant, &buoyancy, sizeof(buoyancy));
+    *(float*)&component->m_buoyancyConstant = 0.1066666767001152f;
     component->SetIsStatic(0);
     component->m_objectFlags = (component->m_objectFlags & ~1u) | 0x80;
     component->field_14c[0] = AF(unsigned char, 0x434);
@@ -1908,41 +1908,40 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
     component->Func_5b6230(AF(int, 0x59c), AF(short, 0x598));
 
     ++g_c41b10;
-    unsigned lifetime = g_c41b10 > 20 ? 4000 : g_c41b10 > 10 ? 10000 : 20000;
-    component->m_removalTime = gTimeInMs_6df + lifetime;
+    if (g_c41b10 > 20)
+        component->m_removalTime = (unsigned)((float)gTimeInMs_6df + 4000.0);
+    else if (g_c41b10 > 10)
+        component->m_removalTime = (unsigned)((float)gTimeInMs_6df + 10000.0);
+    else
+        component->m_removalTime = gTimeInMs_6df + 20000;
 
-    bool liftComponent = type == 3 || type == 4 || node == 0x12;
-    component->m_moveSpeed[0] = m_moveSpeed[0];
-    component->m_moveSpeed[1] = m_moveSpeed[1];
-    component->m_moveSpeed[2] = m_moveSpeed[2];
-    if (component->m_moveSpeed[2] > 0.0f) {
+    *(CVector*)component->m_moveSpeed = *(CVector*)m_moveSpeed;
+    if (component->m_moveSpeed[2] > 0.0f)
         component->m_moveSpeed[2] *= 1.5;
-    } else if (m_matrix->at.z > 0.0f && liftComponent) {
-        float scaled = (float)(component->m_moveSpeed[2] * 1.5);
-        component->m_moveSpeed[2] = (float)(0.03999999910593033 - scaled);
-    } else {
+    else if (m_matrix->at.z > 0.0f && (type == 3 || type == 4 || node == 0x12))
+        component->m_moveSpeed[2] = 0.03999999910593033 - (float)(component->m_moveSpeed[2] * 1.5);
+    else
         component->m_moveSpeed[2] *= 0.25;
-    }
     component->m_moveSpeed[0] *= 0.75;
     component->m_moveSpeed[1] *= 0.75;
-    component->m_turnSpeed[0] = m_turnSpeed[0] * 2.0f;
-    component->m_turnSpeed[1] = m_turnSpeed[1] * 2.0f;
-    component->m_turnSpeed[2] = m_turnSpeed[2] * 2.0f;
+    *(CVector*)component->m_turnSpeed = MakeVector(m_turnSpeed[0] * 2.0, m_turnSpeed[1] * 2.0, m_turnSpeed[2] * 2.0);
 
-    const CVector& pos = *GetPosition();
-    const CVector& partPos = *component->GetPosition();
-    CVector direction = {partPos.x - pos.x, partPos.y - pos.y, partPos.z - pos.z};
+    CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+    CVector* partPos = component->m_matrix ? &component->m_matrix->pos : (CVector*)&component->m_placement;
+    float dy = partPos->y - pos->y;
+    float dz = partPos->z - pos->z;
+    CVector direction = {partPos->x - pos->x, dy, dz};
     direction.Normalise();
-    if (liftComponent) {
-        const CVector& up = m_matrix->at;
-        direction.x += up.x;
-        direction.y += up.y;
-        direction.z += up.z;
-        if (up.z > 0.0f) {
+    if (type == 3 || type == 4 || node == 0x12) {
+        CVector* up = &m_matrix->at;
+        direction.x = up->x + direction.x;
+        direction.y = up->y + direction.y;
+        direction.z = up->z + direction.z;
+        if (m_matrix->at.z > 0.0f) {
             float speed = sqrtf(m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[1] * m_moveSpeed[1]);
-            component->m_matrix->pos.x += up.x * speed;
-            component->m_matrix->pos.y += up.y * speed;
-            component->m_matrix->pos.z += up.z * speed;
+            CMatrix* cm = component->m_matrix;
+            lift.x = m_matrix->at.x * speed; lift.y = m_matrix->at.y * speed; lift.z = m_matrix->at.z * speed;
+            cm->Func_470200(lift);
         }
     }
     component->ApplyMoveForce(direction);
@@ -1953,19 +1952,20 @@ CPhysical* CAutomobile::SpawnFlyingComponent(int node, int type) {
         component->m_airResistance = 0.99f;
     }
     if ((m_typeStatus & 0xf8) == 0x28 && IsVisibleOnScreen()) {
-        const CVector& camera = *gCamera.GetPosition();
-        const CVector& vehicle = *GetPosition();
-        CVector towardCamera = {camera.x - vehicle.x, camera.y - vehicle.y, camera.z - vehicle.z};
-        if (DotProductInline(towardCamera, direction) > -0.5f) {
-            towardCamera.Normalise();
-            towardCamera.z += 0.30000001192092896;
-            CVector impulse = {towardCamera.x * 5.0f, towardCamera.y * 5.0f, towardCamera.z * 5.0f};
-            component->ApplyMoveForce(impulse);
+        CVector* vehicle = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+        CVector* camera = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+        if (DotProductInline(MakeVector(camera->x - vehicle->x, camera->y - vehicle->y, camera->z - vehicle->z), direction) > -0.5f) {
+            vehicle = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
+            camera = gCamera.m_matrix ? &gCamera.m_matrix->pos : (CVector*)&gCamera.m_placement;
+            direction = MakeVector(camera->x - vehicle->x, camera->y - vehicle->y, camera->z - vehicle->z);
+            direction.Normalise();
+            direction.z += 0.30000001192092896;
+            component->ApplyMoveForce(MakeVector(direction.x * 5.0, direction.y * 5.0, direction.z * 5.0));
         }
     }
+    CMatrix* vehicleMatrix = m_matrix;
     char* partCollision = *(char**)(gModelInfos[component->m_modelIndex] + 0x14);
     CMatrix* partMatrix = component->m_matrix;
-    CMatrix* vehicleMatrix = m_matrix;
     if (ProcessColModels_417140(partMatrix, partCollision, vehicleMatrix, GetColModel(),
                                 g_c2e008, 0, 0, false) > 0)
         component->m_ignoredCollisionEntity = (int)this;

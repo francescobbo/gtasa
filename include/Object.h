@@ -34,6 +34,7 @@ public:
     bool Func_5b6200();               // 0x5b6200 m_objectFlags bit 9
     void Func_5b6210(int model);      // 0x5b6210 m_vehicleModelIndex, with a model reference
     void Func_5b6230(int texture, int txd); // 0x5b6230 m_vehicleTexture / m_vehicleTxd, with a txd reference
+    void Func_5b9ea0(float x, float y, float z) throw(); // 0x5b9ea0 +0xa4 / +0xa8 / +0xac
     void Func_5b62e0();               // 0x5b62e0 m_listNode: a new node at the head of the list at 0xc2e000
     void Func_5b6330();               // 0x5b6330 m_listNode out of that list, freed
     void Func_5b6390();               // 0x5b6390 back to the m_restHeading heading, static, speeds cleared
