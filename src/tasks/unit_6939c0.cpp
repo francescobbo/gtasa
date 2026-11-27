@@ -1,4 +1,5 @@
 #include "PointRoute.h"
+#include "AnimGroup.h"
 #include "GoToPointView.h"
 #include "IkMgr.h"
 #include "PathNode.h"
@@ -64,7 +65,6 @@ int RandomRange(int lo, int hi); // 0x407320
 struct CVector2D_697 { float x, y; void Normalise(); }; // 0x451f20
 struct CUnk_18c_697 { void Func_6218b0(CPed* ped, int a); }; // 0x6218b0 (CPedIntelligence +0x18c)
 CWeaponInfo* GetWeaponInfo_697(int type, char skill);      // 0x7771e0
-struct CAnimGroup_697 { char* GetAnimation(int id); };          // 0x4d8190 (0x14 per group)
 extern char* gAnimAssocGroups;                              // 0xbc612c
 struct CSurfaceInfos2_697 { bool Func_577010(int surface); };   // 0x577010
 extern CSurfaceInfos2_697 gSurfaceInfos2_c0c750;                // 0xc0c750
@@ -931,7 +931,7 @@ bool CTaskSimpleGoToPoint::Vfunc7(void* p) {
                     if (!(wi->flags >> 9 & 1)) {
                         CTask* t = intel->Func_61d390(0);
                         if (!t || !*(int*)((char*)intel->Func_61d390(0) + 0x38)) {
-                            CAnimGroup_697* g = (CAnimGroup_697*)(gAnimAssocGroups + ped->m_animGroup * 0x14);
+                            CAnimGroup* g = (CAnimGroup*)(gAnimAssocGroups + ped->m_animGroup * 0x14);
                             if (!ped->m_playerData[0x84] && !gSurfaceInfos2_c0c750.Func_577010(*(unsigned char*)((char*)ped + 0xba))) {
                                 int a = *(int*)(g->GetAnimation(1) + 0x10);
                                 if (a != *(int*)(g->GetAnimation(2) + 0x10) && !(pl->Func_6272f0(0) < g_8a1dcc)) {
