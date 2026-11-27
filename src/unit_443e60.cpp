@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "PlayerInfo.h"
 #include "Intel.h"
 #include "Vehicle.h"
 #include "TaskMgr.h"
@@ -291,11 +292,6 @@ void Func_444e10_445(char* ped, CVector pos, float heading); // 0x444e10
 void Func_4440c0_445(CVector* pos, float heading);           // 0x4440c0
 void Func_443ef0_445(int player, CVector dir);               // 0x443ef0
 void Func_568dc0_445();          // 0x568dc0
-struct CPlayerInfo_445 {
-    void Func_561280();          // 0x561280
-    void Func_5612d0();          // 0x5612d0
-    CVector* GetPos(CVector* out); // 0x560c80
-};
 struct CRefEntity_445 { void CleanUpOldReference(void** slot); }; // 0x568cf0
 struct CEntryExit_445 { void Func_441440(CVector* pos); }; // 0x441440
 extern CCamera gCamera_445; // 0xbfc448
@@ -439,7 +435,7 @@ static void RestartPlayer_445(int kind) {
     Func_4256c0();
     Func_44d3c0_445();
     CVector t;
-    Func_583470(((CPlayerInfo_445*)&gPlayers)->GetPos(&t), 4000.0f, true);
+    Func_583470(((CPlayerInfo*)&gPlayers)->GetPos(&t), 4000.0f, true);
     ped = (char*)gPlayers;
     CVector pos = *PosOf_445(ped);
     if (*(char**)(ped + 0x78c))
@@ -531,14 +527,14 @@ void UpdateGameLogic_445920() {
         int st = *(int*)(ped + 0x530);
         if (st == 0x37 || (st == 0x36 && (ped[0x478] & 0x20))) {
             ((CPlayerPed*)ped)->Func_626cd0();
-            ((CPlayerInfo_445*)pi)->Func_561280();
+            ((CPlayerInfo*)pi)->Func_561280();
             g_9e2307 = 1;
             g_9e2360 = gTimeInMs_445;
         }
         ped = *(char**)pi;
         if (*(int*)(ped + 0x530) == 0x3f) {
             ((CPlayerPed*)ped)->Func_626cd0();
-            ((CPlayerInfo_445*)pi)->Func_5612d0();
+            ((CPlayerInfo*)pi)->Func_5612d0();
             ((CPed*)*(char**)pi)->Say(0xf, 0x8fc, 1.0f, 1, 1, 1);
             g_9e2307 = 2;
             g_9e2360 = gTimeInMs_445;
