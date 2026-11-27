@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "Cam.h"
 #include "Bike.h"
 #include "Veh.h"
 #include "Pad.h"
@@ -806,8 +807,7 @@ extern CAudioEntity_75d gWeatherAudio_94d6c8; // 0x94d6c8
 CPad* GetPad(int n);           // 0x550530
 char* FindPlayerPed_75d(int n);        // 0x560ee0
 char* FindPlayerVehicle_560da0(int n, bool b); // 0x560da0
-struct CCam_75d { bool Func_517580(); void GetForward(CVector* out); }; // 0x517580, 0x41dbf0
-extern CCam_75d gCameraObj_75d;        // 0xbfc448
+extern CCam gCameraObj_75d;        // 0xbfc448
 struct CTask_75d { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual int GetTaskType(); };
 struct CTaskMgr_75d { CTask_75d* Func_6adb90(); }; // 0x6adb90
 void SetWeatherRegion_75cc60(CVector* p); // 0x75cc60

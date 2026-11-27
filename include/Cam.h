@@ -38,4 +38,6 @@ public:
     void Func_533d20(); // 0x533d20  (from unit_516ff4.cpp)
     void Func_534e40(); // 0x534e40  (from unit_516ff4.cpp)
     void Func_5ca180(CVector* t, float h, float a, float s); // 0x5ca180  (from unit_516ff4.cpp)
+    void GetForward(CVector* out); // 0x41dbf0  (from unit_7587d0.cpp)
+    bool Func_517580(); // 0x517580  (from unit_7587d0.cpp)
 };
