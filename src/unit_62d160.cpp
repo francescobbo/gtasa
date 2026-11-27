@@ -1409,7 +1409,6 @@ struct CIntel_631 {
     void Func_61dfa0();        // 0x61dfa0 (+0x34 HandleEvents)
     void Func_624900();        // 0x624900
 };
-struct CTaskMgr_631 { void SetTask(CTask* t, int slot, int a); }; // 0x6add10
 struct CEventAttractorRaw_631 {
     void* Func_4b6bc0(char* fx, CEntity* e, bool b); // 0x4b6bc0 CEventAttractor ctor
     void Func_4b6c70();                               // 0x4b6c70 dtor
@@ -1447,7 +1446,7 @@ bool Func_631fc0(int model, char* fx, CVector pos, CEntity* e, int mode) {
     CIntel_631* intel = *(CIntel_631**)((char*)ped + 0x47c);
     intel->Func_61ce70(mode == -1 ? 2 : mode);
     CTask* wander = GetWanderTaskByPedType_69ece0_630(ped);
-    ((CTaskMgr_631*)(*(char**)((char*)ped + 0x47c) + 4))->SetTask(wander, 4, 0);
+    ((CTaskMgr*)(*(char**)((char*)ped + 0x47c) + 4))->SetTask(wander, 4, 0);
     Func_607180(fx, e, ped, g_8a5624_631);
     *(unsigned*)((char*)ped + 0x474) |= 0x200000;
     char ev[0x20];
