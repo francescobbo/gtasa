@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "PlayerInfo.h"
 #include <windows.h>
 #include "Ped.h"
 #include "Vehicle.h"
@@ -383,7 +384,6 @@ void DrawBlipMarkers() {
 
 void Func_5a0810();                                // 0x5a0810
 void* FindPlayerVehicle_560da0(int i, bool b);        // 0x560da0
-struct CPlayerInfo_5a3 { char Func_560780(); };    // 0x560780
 extern unsigned char g_abbe23;                 // 0xabbe23
 CVector* FindPlayerSpeed(int player);          // 0x560d60
 int  Func_444000();                            // 0x444000 (two players)
@@ -400,7 +400,7 @@ extern float gRadarRange_c36494;                   // 0xc36494
 void Func_5a3fb0() {
     Func_5a0810();
     float r;
-    if (!FindPlayerVehicle_560da0(-1, false) || ((CPlayerInfo_5a3*)(gPlayers + gPlayerIndex * 0x190))->Func_560780()) {
+    if (!FindPlayerVehicle_560da0(-1, false) || ((CPlayerInfo*)(gPlayers + gPlayerIndex * 0x190))->Func_560780()) {
         r = g_abbe23 ? (float)(int)(180 - g_abbe23) : 180.0f;
     } else if (FindPlayerVehicle_560da0(-1, false) && *(int*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x594) == 4 &&
                *(short*)((char*)FindPlayerVehicle_560da0(-1, false) + 0x22) != 0x21b) {

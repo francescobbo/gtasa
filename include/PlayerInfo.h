@@ -12,4 +12,5 @@ public:
     void Func_561590(char on, float radius); // 0x561590  (from unit_46ad39.cpp)
     bool IsWasted();  // 0x561250  (from unit_47a1b1.cpp)
     bool IsBusted();  // 0x561260  (from unit_47a1b1.cpp)
+    char Func_560780(); // 0x560780  (from unit_59f8b0.cpp)
 };
