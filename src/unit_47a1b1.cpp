@@ -2764,7 +2764,6 @@ void Func_4e0010(const char* name);              // 0x4e0010 (load cutscene)
 void Func_5cc460();                              // 0x5cc460
 bool Func_5cb480();                              // 0x5cb480
 void Func_4e0060();                              // 0x4e0060
-struct CPedIntel_c7 { void Func_61da30(bool setDefault); }; // 0x61da30 flushes tasks and events at once
 void ClearSpaceForMissionEntity_48bfe0(const CVector* pos, CEntity* e); // 0x48bfe0
 char* FindPlayerPed_c7(int player);                 // 0x560ee0 (-1: the current player)
 extern CSurfaceInfos gSurfaceInfos;           // 0xc0c750
@@ -3317,7 +3316,7 @@ char CRunningScript::ProcessCommands800To899(int command) {
         float x = *(float*)&gScriptParams[1], y = *(float*)&gScriptParams[2], z = *(float*)&gScriptParams[3];
         if (z <= -100.0)
             z = FindGroundZFor2DCoord(x, y);
-        ((CPedIntel_c7*)ped->m_intelligence)->Func_61da30(true);
+        ((CPedIntel*)ped->m_intelligence)->Func_61da30(true);
         z += ped->GetDistanceFromCentreOfMassToBase();
         CVector p;
         p.x = x;
