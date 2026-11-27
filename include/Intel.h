@@ -12,4 +12,5 @@ public:
     void Func_624900(); // 0x624900  (from unit_623985.cpp)
     CTask* Func_61d4b0(); // 0x61d4b0  (from PlayerPed.cpp)
     void Func_61e1a0(); // 0x61e1a0  (from unit_627771.cpp)
+    CTask* Func_61d390(char a); // 0x61d390  (from unit_62d160.cpp)
 };

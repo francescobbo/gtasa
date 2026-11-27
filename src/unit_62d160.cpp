@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Intel.h"
 #include "TaskMgr.h"
 #include "EventGroup.h"
 #include "Camera.h"
@@ -2180,12 +2181,11 @@ void Func_633ef0(CEntity* dummy, CVector* player) {
 
 // every object (but the one the player holds with a task 0x133) and dummy against the player's
 // position: 0x633c40 / 0x633ef0
-struct CIntel_633 { CTask* Func_61d390(char a); }; // 0x61d390
 // 0x633fc0
 void CreatePopulationAround() {
     CVector player = *FindPlayerCoors_560f20(gPlayerIndex);
     CEntity* held = 0;
-    CTask* t = (*(CIntel_633**)(FindPlayerPed(0) + 0x47c))->Func_61d390(0);
+    CTask* t = (*(CIntel**)(FindPlayerPed(0) + 0x47c))->Func_61d390(0);
     if (t && t->GetTaskType() == 0x133) {
         CEntity* e = *(CEntity**)((char*)t + 8);
         if ((*((unsigned char*)e + 0x36) & 7) == 4)
