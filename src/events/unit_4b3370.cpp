@@ -1,4 +1,5 @@
 #include <math.h>
+#include "EventHandler.h"
 #include "ModelInfo.h"
 #include "EventGroup.h"
 #include "Ped.h"
@@ -1748,7 +1749,6 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
 }
 
 template struct ObjectPool<CEventPoolSlot>;
-struct CEventHandler_4b3 { CEvent* Func_4c1cf0(); }; // 0x4c1cf0 (intelligence + 0x38)
 struct CPedGroupIntel_4b3 { int AddEvent(CEvent* e); }; // 0x612ef0
 int GetPedGroupIndex(void* g); // 0x613a50
 extern char gPedGroupActive[8]; // 0xc96768
@@ -1835,7 +1835,7 @@ bool CEventSoundQuiet::Vfunc5(void* ped) {
     float level = Func_4ba280(0, m ? &m->pos : (CVector*)((char*)ped + 4));
     if (level < 30.0)
         return false;
-    CEventSoundQuiet* cur = (CEventSoundQuiet*)((CEventHandler_4b3*)((char*)INTEL(ped) + 0x38))->Func_4c1cf0();
+    CEventSoundQuiet* cur = (CEventSoundQuiet*)((CEventHandler*)((char*)INTEL(ped) + 0x38))->Func_4c1cf0();
     if (cur && cur->GetEventType() == 62 && cur->Vfunc10() == Vfunc10()) {
         CVector d = { field_20.x - cur->field_20.x, field_20.y - cur->field_20.y, field_20.z - cur->field_20.z };
         if (field_1c - cur->field_1c >= 2000 && !(d.MagnitudeSqr() <= 1.0f))
