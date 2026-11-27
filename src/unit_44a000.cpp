@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "PlayerInfo.h"
 #include "ModelInfo.h"
 #include "Text.h"
 #include "Camera.h"
@@ -1128,7 +1129,6 @@ void CGarage_44b::Func_44c720() {
     }
 }
 
-struct CPlayerInfo_44c9 { void Func_561580(char* v); }; // 0x561580
 extern char gPlayers[][0x190];                  // 0xc100d0
 extern unsigned char gPlayerIndex_44c9;              // 0xc100bc
 void WorldRemove_44c9(char* e);                      // 0x57c480
@@ -1207,7 +1207,7 @@ void CGarage_44b::Func_44c9c0(char* sc, int max) {
             n++;
             rec += 0x40;
         }
-        ((CPlayerInfo_44c9*)gPlayers[gPlayerIndex_44c9])->Func_561580(v);
+        ((CPlayerInfo*)gPlayers[gPlayerIndex_44c9])->Func_561580(v);
         WorldRemove_44c9(v);
         ((void (__thiscall*)(char*, int))(**(void***)v))(v, 1);
     }
@@ -1238,7 +1238,7 @@ void CGarage_44b::Func_44cb10(char* sc, int max) {
             n++;
             rec += 0x40;
         }
-        ((CPlayerInfo_44c9*)gPlayers[gPlayerIndex_44c9])->Func_561580(v);
+        ((CPlayerInfo*)gPlayers[gPlayerIndex_44c9])->Func_561580(v);
         WorldRemove_44c9(v);
         ((void (__thiscall*)(char*, int))(**(void***)v))(v, 1);
     }
