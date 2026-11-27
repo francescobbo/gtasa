@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Camera.h"
 #include "Placeable.h"
 #include "Vector.h"
 #include <windows.h>
@@ -1293,10 +1294,7 @@ void SplitWaterRectY_726f90(int at, int x0, int x1, int y0, int y1, CRenPar_71f 
     RenderWaterRect_7265a0(x0, x1, at, y1, left, right, c, d);
 }
 
-struct CWaterCameraVis_725 {
-    bool IsSphereVisible(const CVector* centre, float radius, const void* transform); // 0x421df0
-};
-extern CWaterCameraVis_725 gWaterCameraVis_725; // 0xbfc448
+extern CCamera gWaterCameraVis_725; // 0xbfc448
 extern char gCamMat[];           // 0xbfce94
 extern char gCamMatrix2[];           // 0xbfcedc
 extern char g_bfcdb8;             // 0xbfcdb8
@@ -1310,8 +1308,8 @@ void RenderDetailedWaterRect_725cf0(int x0, int x1, int y0, int y1, CRenPar_71f 
     float halfWidth = (float)((x1 - x0) * 0.5);
     float halfHeight = (float)((y0 - y1) * 0.5);
     float radius = sqrtf(halfWidth * halfWidth + halfHeight * halfHeight);
-    if (!gWaterCameraVis_725.IsSphereVisible(&centre, radius, gCamMat) &&
-        !(g_bfcdb8 && gWaterCameraVis_725.IsSphereVisible(&centre, radius, gCamMatrix2)))
+    if (!gWaterCameraVis_725.IsSphereVisibleM(&centre, radius, gCamMat) &&
+        !(g_bfcdb8 && gWaterCameraVis_725.IsSphereVisibleM(&centre, radius, gCamMatrix2)))
         return;
 
     int ylo = y0 < y1 ? y0 : y1;
