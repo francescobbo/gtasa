@@ -15,7 +15,9 @@ struct CEntityFlags {
     unsigned bit3 : 1;
     unsigned bit4 : 1;
     unsigned bit5 : 1;
-    unsigned : 26;
+    unsigned : 3;
+    unsigned bit9 : 1; // copied from a dummy by CObject(CDummyObject*) (0x5b8fb0)
+    unsigned : 22;
 };
 // slot names from behaviour (Entity.cpp)
 class CEntity : public CPlaceable { // vtable 0x8ae4b4

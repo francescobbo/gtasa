@@ -38,6 +38,7 @@ public:
     void Func_5b6470();               // 0x5b6470
     void Func_5b6c20();               // 0x5b6c20 field_149 from the ground below (vertical line test)
     void Func_5b8490();               // 0x5b8490
+    void Func_5b8c10(CEntity* e);     // 0x5b8c10 e becomes the chain record's held entity (+0x318), placed below it
     virtual ~CObject();              // 0x5b6510 (slot 0: 0x5b9dc0)
     virtual void SetIsStatic(int a0); // 0x5b77d0 (name from behaviour)
     virtual void CreateRwObject(); // 0x5b5ff0
@@ -49,6 +50,7 @@ public:
     virtual void Render(); // 0x5b6060 (name from behaviour)
     virtual bool SetupLighting(); // 0x56b180 (name from behaviour)
     virtual void RemoveLighting(int a0); // 0x569f00 (name from behaviour)
+    float Func_5b6260();          // 0x5b6260 the chain record's +0x31c (SetChainLength's value)
     void SetChainLength(float f); // 0x5b6280  (from unit_46f3a0.cpp) (name from behaviour)
     char* GetChainHeldEntity();       // 0x5b62a0 an entity of the object  (from unit_46f3a0.cpp) (name from behaviour)
     void ReleaseChainHeldEntity();        // 0x5b62c0  (from unit_46f3a0.cpp) (name from behaviour)

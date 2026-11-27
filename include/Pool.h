@@ -27,6 +27,7 @@ template <class T> struct ObjectPool {
     int        size;      // +0x8
     int        firstFree; // +0xc, search start for New, lowered by Delete
     bool       ownsArrays; // +0x10, objects/flags were allocated by the pool (Flush frees them)
+    bool       creating;   // +0x11, set while the object pool's Create functions allocate (0x5b9160) (name from behaviour)
 
     // 0x441960 (as a placeholder) and ~45 byte-identical instances, one per pool type: unreferenced,
     // kept by the linker (no /OPT:REF). Bytes equal a ~ObjectPool() { Flush(); } instance too.
@@ -44,6 +45,8 @@ template <class T> struct ObjectPool {
         }
     }
 
+    // 0x5b6490 (object pool) (name from behaviour)
+    void SetCreating(bool v) { creating = v; }
     // 0x639ae0 (task pool)
     int GetSize() { return size; }
     // 0x639af0 (task pool)

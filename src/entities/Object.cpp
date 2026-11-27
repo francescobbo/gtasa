@@ -8,28 +8,8 @@
 #include <math.h>
 #include <stdlib.h>
 struct CObjectPoolSlot_5b6 { char data[0x19c]; };
-// the object pool: an ObjectPool plus two flags (+0x11 set while the Create functions allocate)
-struct CObjectPool_5b6 : ObjectPool<CObjectPoolSlot_5b6> {
-    bool ownsArrays;   // +0x10
-    bool creating;     // +0x11
-};
+typedef ObjectPool<CObjectPoolSlot_5b6> CObjectPool_5b6; // the object pool
 extern CObjectPool_5b6* gObjectPool_5b6; // 0xc018b4
-class CUnk_5b5ff0;
-extern CUnk_5b5ff0* g_c018b4; // 0xc018b4
-
-class CUnk_5b5ff0 { // placeholder: class unknown (row 0x5b5ff0)
-public:
-    void Func_5b6490(char a0);
-    unsigned char Func_5b64a0(int a0);
-    char pad_0[0x4];
-    unsigned char* field_4; // +0x4
-    char pad_8[0x9];
-    char field_11; // +0x11
-    char pad_12[0x2e];
-    unsigned int field_40; // +0x40
-    char pad_44[0xfc];
-    unsigned int field_140; // +0x140
-};
 
 // 0x5b5ff0
 void CObject::CreateRwObject() { CPhysical::CreateRwObject(); }
@@ -65,9 +45,10 @@ struct CVehicleModelColours_5b6 {
 // then the entity's slot 18
 // 0x5b6060
 void CObject::Render() {
-    if (m_objectFlags & 0x2000000)
+    unsigned f = m_objectFlags;
+    if (f & 0x2000000)
         return;
-    if (m_vehicleModelIndex != -1 && m_objectType == 3 && (char)m_objectFlags < 0) {
+    if (m_vehicleModelIndex != -1 && m_objectType == 3 && (f & 0x80)) {
         CVehicleModelColours_5b6* model = (CVehicleModelColours_5b6*)gModelInfos[m_vehicleModelIndex];
         g_bc5bb8 = m_vehicleTexture;
         model->SetColours(field_14c[0], field_14c[1], field_14c[2], field_14c[3]);
@@ -83,11 +64,16 @@ void SetTilt_5b60d0(CMatrix* m, float angle) {
     float c = cosf(angle);
     CVector f = {c * fwd.x, fwd.y * c, c * fwd.z};
     float s = sinf(angle);
-    float k = 0.0f * s;
-    CVector up = {k + f.x, k + f.y, s + f.z};
+    float k = 0.0 * s;
+    CVector sv = {k, k, s};
+    CVector up = {sv.x + f.x, sv.y + f.y, sv.z + f.z};
     CrossProduct_5b3220(&at, &m->right, &up);
-    m->at = at;
-    m->up = up;
+    m->at.x = at.x;
+    m->at.y = at.y;
+    m->at.z = at.z;
+    m->up.x = up.x;
+    m->up.y = up.y;
+    m->up.z = up.z;
 }
 
 // 0x5b61b0
@@ -125,32 +111,21 @@ void CObject::Func_5b6230(int texture, int txd) {
 int FindRecord_5b62(int key);                   // 0x56c110
 extern char gRecords_5b62[8][0x328];            // 0xc09ae0
 struct CRecord_5b62 { void Func_56c140(); };    // 0x56c140
-struct CObjectRec_5b62 {
-    float Func_5b6260();
-    void SetChainLength(float f);
-    char* GetChainHeldEntity();
-    void ReleaseChainHeldEntity();
-};
 // 0x5b6260
-float CObjectRec_5b62::Func_5b6260() { return *(float*)(gRecords_5b62[FindRecord_5b62((int)this)] + 0x31c); }
+float CObject::Func_5b6260() { return *(float*)(gRecords_5b62[FindRecord_5b62((int)this)] + 0x31c); }
 
 // 0x5b6280
-void CObjectRec_5b62::SetChainLength(float f) { *(float*)(gRecords_5b62[FindRecord_5b62((int)this)] + 0x31c) = f; }
+void CObject::SetChainLength(float f) { *(float*)(gRecords_5b62[FindRecord_5b62((int)this)] + 0x31c) = f; }
 
 // 0x5b62a0
-char* CObjectRec_5b62::GetChainHeldEntity() { return *(char**)(gRecords_5b62[FindRecord_5b62((int)this)] + 0x318); }
+char* CObject::GetChainHeldEntity() { return *(char**)(gRecords_5b62[FindRecord_5b62((int)this)] + 0x318); }
 
 // 0x5b62c0
-void CObjectRec_5b62::ReleaseChainHeldEntity() { ((CRecord_5b62*)gRecords_5b62[FindRecord_5b62((int)this)])->Func_56c140(); }
+void CObject::ReleaseChainHeldEntity() { ((CRecord_5b62*)gRecords_5b62[FindRecord_5b62((int)this)])->Func_56c140(); }
 
 // 0x5b6470
 void CObject::Func_5b6470() { m_physicalFlags |= 12; m_objectFlags &= 0xffff7fff; Func_5b6390(); }
 
-// 0x5b6490
-void CUnk_5b5ff0::Func_5b6490(char a0) { field_11 = a0; }
-
-// 0x5b64a0
-unsigned char CUnk_5b5ff0::Func_5b64a0(int a0) { return field_4[a0] & 127; }
 
 extern char gBrains[][0x14];  // 0xb08648 script brains (0x14 each, model / script index +0)
 void ClearModelFlag4(int id);              // 0x40a130
@@ -379,13 +354,8 @@ void CObject::Func_5b6c20() {
 // the lighting, fading clumps (flag 0x400000), the entity's slot 17, the scale (field_15c) into the frame
 // 0x5b6c80
 void CObject::PreRender() {
-    if (m_objectFlags & 0x800000) {
-        CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
-        char colPoint[0x2c];
-        CEntity* hit;
-        if (ProcessVerticalLine(p, -1000.0f, colPoint, &hit, true, false, false, false, true, false, false))
-            field_149 = colPoint[0x25];
-    }
+    if (m_objectFlags & 0x800000)
+        Func_5b6c20();
     if ((unsigned)field_174 > (unsigned)gTimeMs)
         EmitParticles();
     if (!m_attachedTo)
@@ -404,13 +374,15 @@ void CObject::PreRender() {
         s.y = m_scale;
         s.z = m_scale;
         char* frame = *(char**)((char*)m_rwObject + 4); // sic: read before the null check
-        if (m_rwObject) {
+        float* rwm = (float*)(frame + 0x10);
+        if (m_rwObject) { // CEntity::UpdateRW (0x449e50) inlined
+            float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
             if (m_matrix)
-                m_matrix->UpdateRwMatrix((float*)(frame + 0x10));
+                m_matrix->UpdateRwMatrix(rw);
             else
-                m_placement.UpdateRwMatrix((float*)(frame + 0x10));
+                m_placement.UpdateRwMatrix(rw);
         }
-        RwMatrixScale(frame + 0x10, &s, 1);
+        RwMatrixScale(rwm, &s, 1);
         RwFrameUpdateObjects(frame);
         m_objectFlags |= 0x20000;
         unsigned b = (m_objectFlags >> 17) & 1;
@@ -614,13 +586,13 @@ unsigned char CObject::GetCollisionSubSteps(int a0, int a1) {
     return steps;
 }
 
-// static flag (bit 2 of the entity flags); when cleared on an object with flag 0x20 and no field_158
-// yet (< 0), field_158 takes the current heading
+// static flag (bit 2 of the entity flags); when cleared on an object with flag 0x20 and no m_restHeading
+// yet (< -1000), m_restHeading takes the current heading
 // 0x5b77d0
 void CObject::SetIsStatic(int a0) {
     unsigned char s = (unsigned char)a0; // a bool in the original (al)
     m_flagBits.bit2 = s;
-    if (!s && (m_physicalFlags & 0x20) && m_restHeading < 0.0) {
+    if (!s && (m_physicalFlags & 0x20) && m_restHeading < -1000.0) {
         float h;
         if (m_matrix)
             h = atan2f(-m_matrix->up.x, m_matrix->up.y);
@@ -633,6 +605,32 @@ void CObject::SetIsStatic(int a0) {
 
 extern unsigned short g_93fe1c; // 0x93fe1c a model id
 void WorldRemove(CEntity* e); // 0x57c480
+void WorldAdd(CEntity* e); // 0x57c410
+// out of the world, to (x, y, z), back in (a3 unused)
+// 0x5b88f0
+void CObject::Teleport(int a0, int a1, int a2, int a3) {
+    float x = *(float*)&a0, y = *(float*)&a1, z = *(float*)&a2; // floats in the original (base slot placeholders)
+    WorldRemove(this);
+    if (m_matrix) {
+        m_matrix->pos.x = x;
+        m_matrix->pos.y = y;
+        m_matrix->pos.z = z;
+    } else {
+        m_placement.x = x;
+        m_placement.y = y;
+        m_placement.z = z;
+    }
+    if (m_rwObject) {
+        float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+        if (m_matrix)
+            m_matrix->UpdateRwMatrix(rw);
+        else
+            m_placement.UpdateRwMatrix(rw);
+    }
+    UpdateRwFrame();
+    WorldAdd(this);
+}
+
 // removes and deletes up to n type-3 objects that are not visible on screen, from the last pool slot down
 // 0x5b8980
 void Func_5b8980(int n) {
@@ -679,23 +677,50 @@ void Func_5b8a70() {
     }
 }
 
+// CPlaceable::GetPosition (0x404b30) as the original inlines it
+static inline CVector& PosOf_5b8(CEntity* e) { return e->m_matrix ? e->m_matrix->pos : *(CVector*)&e->m_placement; }
 // removes and deletes every type-3 object within radius of (x, y, z)
 // 0x5b8ae0
 void Func_5b8ae0(float x, float y, float z, float radius) {
     CObjectPool_5b6* pool = gObjectPool_5b6;
     int n = pool->size;
     for (int i = 0; i < n; i++) {
-        if (pool->flags[i].free)
-            continue;
-        CObject* o = (CObject*)&pool->objects[i];
-        if (!o || o->m_objectType != 3)
-            continue;
-        CVector* p = o->m_matrix ? &o->m_matrix->pos : (CVector*)&o->m_placement;
-        if ((z - p->z) * (z - p->z) + (x - p->x) * (x - p->x) + (y - p->y) * (y - p->y) < radius * radius) {
-            WorldRemove(o);
-            delete o;
+        CObject* o = (CObject*)pool->GetAt(i);
+        if (o && o->m_objectType == 3) {
+            float d = (x - PosOf_5b8(o).x) * (x - PosOf_5b8(o).x) + (y - PosOf_5b8(o).y) * (y - PosOf_5b8(o).y) +
+                      (z - PosOf_5b8(o).z) * (z - PosOf_5b8(o).z);
+            if (d < radius * radius) {
+                WorldRemove(o);
+                delete o;
+            }
         }
     }
+}
+
+// CPlaceable::SetPosn (0x421d10) as the original inlines it
+static inline void SetPosnInline(CPlaceable* e, float x, float y, float z) {
+    float* p = e->m_matrix ? &e->m_matrix->pos.x : &e->m_placement.x;
+    p[0] = x;
+    p[1] = y;
+    p[2] = z;
+}
+float Func_56c910(CEntity* e); // 0x56c910 e's col model box top (max z)
+// 0x5b8c10
+void CObject::Func_5b8c10(CEntity* e) {
+    int i = FindRecord_5b62((int)this);
+    ((CRecord_5b62*)gRecords_5b62[i])->Func_56c140();
+    CEntity** held = (CEntity**)(gRecords_5b62[i] + 0x318);
+    *held = e;
+    e->RegisterReference((void**)held);
+    float top = Func_56c910(e);
+    CVector v;
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = top;
+    CVector t;
+    CVector* r = Func_5b3320(&t, (*held)->m_matrix, &v);
+    SetPosnInline(*(CEntity**)(gRecords_5b62[i] + 0x314), r->x, r->y, r->z);
+    (*(CEntity**)(gRecords_5b62[i] + 0x314))->m_flags &= ~1;
 }
 
 // false for type-2 objects; true for model g_93fe1c, else for an upright (at.z > 0.9) object whose col
@@ -717,6 +742,8 @@ bool CObject::Func_5b8cf0() {
 }
 
 template struct ObjectPool<CObjectPoolSlot_5b6>;
+// 0x5b6490 target: ?SetCreating@?$ObjectPool@UCObjectPoolSlot_5b6@@@@QAEX_N@Z
+// 0x5b64a0 target: ?GetId@?$ObjectPool@UCObjectPoolSlot_5b6@@@@QAEHH@Z
 // 0x5b64c0 target: ?SetUsedAt@?$ObjectPool@UCObjectPoolSlot_5b6@@@@QAEXH@Z
 // 0x5b8db0 target: ?NewAt@?$ObjectPool@UCObjectPoolSlot_5b6@@@@QAEPAUCObjectPoolSlot_5b6@@H@Z
 // 0x5b8e70 target: ?Delete@?$ObjectPool@UCObjectPoolSlot_5b6@@@@QAEXPAUCObjectPoolSlot_5b6@@@Z
@@ -760,7 +787,7 @@ CObject::CObject(CDummyObject* d) {
     Init();
     ((unsigned char*)this)[0x2e] = ((unsigned char*)e)[0x2e];
     ((unsigned char*)this)[0x2f] = ((unsigned char*)e)[0x2f];
-    m_flags ^= (e->m_flags ^ m_flags) & 0x200;
+    m_flagBits.bit9 = e->m_flagBits.bit9;
     void* rw = m_rwObject;
     if (rw) {
         if (*(char*)rw != 1)
