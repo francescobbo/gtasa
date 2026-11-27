@@ -295,8 +295,8 @@ void CObject::Init() {
     m_health = 1000.0f;
     field_13e = 0;
     m_restHeading = -1001.0f;
-    *(unsigned short*)field_14c = 0;
     m_vehicleModelIndex = -1;
+    *(unsigned short*)field_14c = 0;
     m_removalTime = 0;
     m_pickupAmmo = 0;
     *(unsigned short*)&m_garageIndex = 0xffff; // one word over +0x147/+0x148
