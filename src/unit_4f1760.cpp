@@ -24,6 +24,7 @@ struct CPedWeaponAudio_4f1 {
     char b[0xa8];
 };
 #include "Ped.h"
+#include "AudioEngine.h"
 #include "Speech.h"
 #include "PedModelInfo.h"
 #include "Matrix.h"
@@ -224,8 +225,7 @@ void CPedWeaponAudio_4f1::Func_4f1d60() {
     ((CWeaponAudio_4f1*)this)->Func_50ea50();
 }
 
-struct CAudioEngineF_4f1 { void Func_512f80(int ev, float a, float b); }; // 0x512f80
-extern CAudioEngineF_4f1 gAudio; // 0x93c998
+extern CAudioEngine gAudio; // 0x93c998
 extern float g_bf1304;                     // 0xbf1304
 extern unsigned g_bf135c;                  // 0xbf135c
 extern unsigned gTimeMs;             // 0xc0fd74
