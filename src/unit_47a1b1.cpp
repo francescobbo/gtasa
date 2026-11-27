@@ -1766,10 +1766,7 @@ extern CAudio gAudio_la;         // 0x93c998
 extern char g_916448;            // 0x916448
 extern char g_916449;            // 0x916449
 extern CCamera gCameraY_la;     // 0xbfc448
-struct CAudioY_la {
-    void Func_514110(char v); // 0x514110
-};
-extern CAudioY_la gAudioY_la;       // 0x93c998
+extern CAudio gAudioY_la;       // 0x93c998
 extern float g_c51090_la[3];        // 0xc51090
 bool IsPedStopped_la(char* ped);    // 0x48b640
 extern float g_bfcbbc_la[3];        // 0xbfcbbc (added to the camera position 0xbfcbc8 by 0x463)
