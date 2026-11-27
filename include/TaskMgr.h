@@ -15,4 +15,5 @@ public:
     void Flush(); // 0x6ada10  (from unit_61bb76.cpp)
     void SetTaskSecondary(CTask* t, int slot); // 0x6adda0  (from unit_688710.cpp)
     void Func_6ade20();                      // 0x6ade20  (from unit_4c12b0.cpp)
+    CTask* FindTaskByTypeInSlot(int slot, int type); // 0x6ad990  (from unit_4724f0.cpp)
 };

@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "TaskMgr.h"
 #include "PedPool.h"
 #include "tasks/TaskComplexClasses.h"
 #include "Vector.h"
@@ -134,7 +135,6 @@ struct CDecisionMakers_d18 {
 };
 CDecisionMakers_d18* GetDecisionMakers();       // 0x46d320
 void* TaskNew(unsigned size);                   // 0x639c00
-struct CTaskMgr_d18 { CTask* FindTaskByTypeInSlot(int slot, int type); }; // 0x6ad990
 struct CUnk_c019a8_lb8 {
     bool Func_567bf0(int a0, int a1, int a2); // 0x567bf0 (always false)
 };
@@ -311,7 +311,7 @@ char CRunningScript::ProcessCommands1800To1899(int command) {
             Func_46ad60(h, t, command);
         } else {
             char* ped = gPedPool->AtHandle(h);
-            CTask* t = ((CTaskMgr_d18*)(*(char**)(ped + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);
+            CTask* t = ((CTaskMgr*)(*(char**)(ped + 0x47c) + 4))->FindTaskByTypeInSlot(3, 0x640);
             if (t && t->GetTaskType() == 0x640)
                 ((CTask*)t)->Func_656ee0(ped);
         }
