@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "PedInit.h"
 #include "AttrMgr.h"
 #include "TaskInit.h"
 #include "SurfaceInfos.h"
@@ -937,11 +938,6 @@ remove:
 #include "Task.h"
 class CEvent;
 // ---- 0x6301e0: a new ped of the type at pos (in the world; with its default tasks when asked)
-struct CPedInit_630 {
-    void* Func_5f9b50(int type, int model);   // 0x5f9b50 CCivilianPed ctor
-    void* Func_5f9c50(int model);             // 0x5f9c50 CCopPed ctor
-    void* Func_5fa300(int type, int model);   // 0x5fa300 (emergency ped ctor)
-};
 char* PedPoolNew(unsigned size);           // 0x600990 CPed::operator new (a ped pool slot)
 CTask* GetWanderTaskByPedType_69ece0_630(CPed* ped);       // 0x69ece0
 CWeaponInfo* GetWeaponInfo_7771e0_630(int type, char skill); // 0x7771e0
@@ -1033,7 +1029,7 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks) {
     case 4:
     case 5: {
         char* m = PedPoolNew(0x79c);
-        ped = m ? (CPed*)((CPedInit_630*)m)->Func_5f9b50(type, model) : 0;
+        ped = m ? (CPed*)((CPedInit*)m)->Func_5f9b50(type, model) : 0;
         if (g_9e0c68_630 || g_9e0c66_630) {
             int w;
             switch (rand() % 5) {
@@ -1053,12 +1049,12 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks) {
     }
     case 6: {
         char* m = PedPoolNew(0x7c4);
-        ped = m ? (CPed*)((CPedInit_630*)m)->Func_5f9c50(model) : 0; // sic: a null ped is placed below
+        ped = m ? (CPed*)((CPedInit*)m)->Func_5f9c50(model) : 0; // sic: a null ped is placed below
         break;
     }
     case 7: case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: {
         char* m = PedPoolNew(0x79c);
-        ped = m ? (CPed*)((CPedInit_630*)m)->Func_5f9b50(type, model) : 0;
+        ped = m ? (CPed*)((CPedInit*)m)->Func_5f9b50(type, model) : 0;
         int w;
         if (g_9e0c84 && type == 0xd) {
             w = type - 5;
@@ -1087,13 +1083,13 @@ CPed* AddPed(int type, int model, CVector* pos, bool tasks) {
     case 0x12:
     case 0x13: {
         char* m = PedPoolNew(0x79c);
-        ped = m ? (CPed*)((CPedInit_630*)m)->Func_5fa300(type, model) : 0;
+        ped = m ? (CPed*)((CPedInit*)m)->Func_5fa300(type, model) : 0;
         break;
     }
     case 0x11: case 0x14: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1a: case 0x1b:
     case 0x1c: case 0x1d: case 0x1e: case 0x1f: {
         char* m = PedPoolNew(0x79c);
-        ped = m ? (CPed*)((CPedInit_630*)m)->Func_5f9b50(type, model) : 0;
+        ped = m ? (CPed*)((CPedInit*)m)->Func_5f9b50(type, model) : 0;
         break;
     }
     default:
