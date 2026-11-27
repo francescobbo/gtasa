@@ -1,4 +1,5 @@
 #pragma once
+class CVehicle;
 struct CVector;
 // CPlayerInfo: shared class of the units' copies CPlayerInfo_445, CPlayerInfo_44c9, CPlayerInfo_46d3, CPlayerInfo_48a, CPlayerInfo_518, CPlayerInfo_536, CPlayerInfo_562, CPlayerInfo_581, CPlayerInfo_5a3, CPlayerInfo_5cb, CPlayerInfo_5d7, CPlayerInfo_661, CPlayerInfo_6627, CPlayerInfo_70b, CPlayerInfo_746, CPlayerInfo_776, CPlayerInfo_b3 (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
@@ -13,4 +14,5 @@ public:
     bool IsWasted();  // 0x561250  (from unit_47a1b1.cpp)
     bool IsBusted();  // 0x561260  (from unit_47a1b1.cpp)
     char Func_560780(); // 0x560780  (from unit_59f8b0.cpp)
+    void Func_560750(CVehicle* v); // 0x560750  (from unit_661d07.cpp)
 };

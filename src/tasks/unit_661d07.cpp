@@ -2,6 +2,7 @@
 // big slots). Class names from RTTI; slot names are placeholders (see the base headers).
 // Bring-up code (behavioural, by raw offsets).
 #include "Task.h"
+#include "PlayerInfo.h"
 #include "Text.h"
 #include "EventGroup.h"
 #include "Pad.h"
@@ -16,7 +17,6 @@
 #include "events/EventClasses.h"
 
 char* FindPlayerPed_661(int player); // 0x560ee0
-struct CPlayerInfo_661 { void Func_560750(CVehicle* v); }; // 0x560750 (unwritten) sets the +0xd8 vehicle reference
 extern char gPlayerInfos_661[][400]; // 0xc100d0
 extern unsigned char gPlayerIndex_661; // 0xc100bc
 void Func_66ca90(CPed* ped, CVehicle* veh, int door); // 0x66ca90
@@ -64,7 +64,7 @@ CTask* CTaskComplexEnterCar::CreateSubTask(int type, CPed* ped) {
         else
             sub = new CTaskComplexFallAndGetUp(0x19, 0, 2000);
         if ((CPed*)FindPlayerPed_661(-1) == ped)
-            ((CPlayerInfo_661*)gPlayerInfos_661[gPlayerIndex_661])->Func_560750((CVehicle*)field_c);
+            ((CPlayerInfo*)gPlayerInfos_661[gPlayerIndex_661])->Func_560750((CVehicle*)field_c);
         if (ped && !(ped->field_46c & 0x100))
             ped->m_flags |= 1;
         if (field_c)
