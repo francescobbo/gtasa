@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "ModelInfoRefs.h"
 #include "PedAudio.h"
 #include "PedModelInfo.h"
 #include "ColPoint.h"
@@ -392,7 +393,6 @@ bool CPed::Func_5ff670() {
 }
 
 extern char* gModelInfos_b12818_5ff[]; // 0xb12818
-struct CModelInfoRefs_5ff { void AddRef(); void RemoveRef(); }; // 0x4ceb90, 0x4ceba0
 extern CFxManager gFxManager_5ff;                      // 0xb12650
 char* GetAtomicHierarchyId(void* clump);                        // 0x7671c0 the clump's model info
 void* GetFirstAtomic(void* clump);                     // 0x761690
@@ -414,7 +414,7 @@ void CPed::RemoveWeaponModel(int model) {
     if (field_4f4[0]) {
         if (model != -1 && GetAtomicHierarchyId((void*)field_4f4[0]) != gModelInfos_b12818_5ff[model])
             goto done;
-        ((CModelInfoRefs_5ff*)GetAtomicHierarchyId((void*)field_4f4[0]))->RemoveRef();
+        ((CModelInfoRefs*)GetAtomicHierarchyId((void*)field_4f4[0]))->RemoveRef();
         void* a = GetFirstAtomic((void*)field_4f4[0]);
         if (a && RpSkinGeometryGetSkin(*(void**)((char*)a + 0x18)))
             RpClumpForAllAtomics_77e360((void*)field_4f4[0], AtomicRemoveAnimFromSkin, 0);
@@ -1475,7 +1475,7 @@ void CPed::AddWeaponModel(int model) {
         field_4f4[1] = (int)GetFrameFromName((void*)field_4f4[0], "gunflash");
     else
         field_4f4[1] = 0;
-    ((CModelInfoRefs_5ff*)mi)->AddRef();
+    ((CModelInfoRefs*)mi)->AddRef();
     field_740 = model;
     if (m_pedType != 0 && m_pedType != 1)
         return;
