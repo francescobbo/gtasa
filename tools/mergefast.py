@@ -109,7 +109,7 @@ def main():
             flags = {"--trust"} if trust else set()
             notes = []
             try:
-                mergetype.merge(v, t, flags, out=notes.append)
+                mergetype.merge(v, t, flags, out=lambda *a: notes.append(" ".join(map(str, a))))
                 ev = next((int(m.group(1)) for n in notes if (m := re.search(r"evidence: (\d+)", n))), 0)
                 if not ev and not trust:
                     raise mergetype.Blocked("no evidence (shared method, cast or exact name)")
