@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "FxQuality.h"
 #include "AudioEntity.h"
 #include "Cam.h"
 #include "Bike.h"
@@ -401,8 +402,7 @@ static float SphereDistVeh_759ea0(char* e, CVector* p) { return SphereDist_75(e,
 
 #include "Rgba_72f340.h"
 #include "Rect.h"
-struct CFxQuality_75a { int GetQuality(); }; // 0x4a4ff0
-extern CFxQuality_75a gFx;      // 0xb125e0
+extern CFxQuality gFx;      // 0xb125e0
 extern char* gRwCamera;         // 0xca3da8
 extern int gScreenW;          // 0xca3db0
 extern int gScreenH;          // 0xca3db4
@@ -414,7 +414,7 @@ static inline void RS_75a(int s, int v) { (*(void (**)(int, int))(gRwEngineInsta
 // decrementing), then a screen-wide black rect (alpha 50 scaled by 0xc0f6e8) where the stencil is set
 // 0x75a140
 bool RenderStencilShadows() {
-    if (gFx.GetQuality() < 1 || *(int*)(*(char**)(gRwCamera + 0x60) + 0x14) < 0x20)
+    if (gFx.GetFxQuality() < 1 || *(int*)(*(char**)(gRwCamera + 0x60) + 0x14) < 0x20)
         return false;
     RS_75a(8, 0); RS_75a(0x15, 1); RS_75a(7, 1); RS_75a(0xe, 0); RS_75a(1, 0); RS_75a(0xc, 1);
     RS_75a(10, 1); RS_75a(0xb, 2); RS_75a(0x1b, -1); RS_75a(0x1c, -1); RS_75a(0x19, 8); RS_75a(0x16, 1);
@@ -589,7 +589,7 @@ void MemFree_75ad(void* p);                // 0x778680
 // every 8th frame), vehicle volumes every frame, object volumes a quarter per frame
 // 0x75ad60
 bool UpdateStencilShadows(CVector* p) {
-    if (gFx.GetQuality() < 1 || *(int*)(*(char**)(gRwCamera + 0x60) + 0x14) < 0x20)
+    if (gFx.GetFxQuality() < 1 || *(int*)(*(char**)(gRwCamera + 0x60) + 0x14) < 0x20)
         return false;
     gShadowFrame_d0c2b9++;
     UpdateShadowRecs_75a600(p, (gShadowFrame_d0c2b9 & 7) != 0);
