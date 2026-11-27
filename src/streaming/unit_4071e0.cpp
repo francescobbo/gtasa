@@ -2455,10 +2455,7 @@ void  IplLoadScene_40f(float x, float y, float z, int a); // 0x405270
 void  LoadAllRequestedModels_40f(bool priority);  // 0x40fc00
 void  AddModelsToRequestList_40f(float* pos, int flags); // 0x40e5a0
 void  RadarStreamAround(float* pos);          // 0x5a2b80
-struct CPathFind_40f {
-    void LoadSceneForPathNodes(float x, float y, float z); // 0x451780
-};
-extern CPathFind_40f gPaths_40f;                  // 0x9e6a90
+extern CPathFind gPaths_40f;                  // 0x9e6a90
 int   GetZoneInfo(float* pos, int a);         // 0x585e90 (zone of pos)
 int   ChooseCarGroup();                       // 0x62ddf0
 int   GetCarModelIndex_40f(int m);                // 0x422ae0
