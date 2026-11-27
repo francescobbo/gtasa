@@ -42,10 +42,6 @@ struct CUnk_4cde70 {
 };
 
 // the task ctors this unit calls (classes in tasks/TaskComplexClasses.h are abstract there)
-struct CTaskCtors_4cd {
-    void InAirAndLand_6a43f0(char a, char b); // 0x6a43f0 CTaskComplexInAirAndLand ctor
-    void StuckInAir_6a7310();                 // 0x6a7310 CTaskComplexStuckInAir ctor
-};
 struct CTaskMgrF_4cb { CTask* FindActiveTaskByType(int t); }; // 0x6ad8f0
 struct CIntelF_4cb { char pad[4]; CTaskMgrF_4cb taskMgr; int Func_61e170(); }; // 0x61e170
 struct CTaskCtors2_4cb {
@@ -1162,14 +1158,14 @@ void CEventHandler_4cd::HandleEvent(CEvent* e, CTask* task) {
         {
             void* t = CTask::operator new(0x10);
             if (t)
-                ((CTaskCtors_4cd*)t)->InAirAndLand_6a43f0(0, 0);
+                ((CTaskCtors*)t)->InAirAndLand_6a43f0(0, 0);
             field_24 = (CTask*)t;
         }
         return;
     case 0x5d: {
         void* t = CTask::operator new(0xc);
         if (t)
-            ((CTaskCtors_4cd*)t)->StuckInAir_6a7310();
+            ((CTaskCtors*)t)->StuckInAir_6a7310();
         field_24 = (CTask*)t;
         return;
     }

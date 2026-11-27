@@ -11,4 +11,6 @@ public:
     void Ctor_6797b0(void* e, CVector* dir);        // 0x6797b0 CTaskComplexEvasiveStep  (from unit_4c5f0e.cpp)
     void Ctor_69bc90(int a, void* pts, int b, float c, float d, int e, int f, int g); // 0x69bc90 (0x3c bytes)  (from unit_4c5f0e.cpp)
     void Ctor_6a3e40(void* a, int b);               // 0x6a3e40 (0x18 bytes)  (from unit_4c5f0e.cpp)
+    void InAirAndLand_6a43f0(char a, char b); // 0x6a43f0 CTaskComplexInAirAndLand ctor  (from unit_4c5f0e.cpp)
+    void StuckInAir_6a7310();                 // 0x6a7310 CTaskComplexStuckInAir ctor  (from unit_4c5f0e.cpp)
 };
