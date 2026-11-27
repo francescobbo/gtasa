@@ -1014,8 +1014,7 @@ bool CPhysical::ApplyBuildingCollision(CEntity* other, void* colPoint, float* im
     return true;
 }
 
-struct CSurfaceInfos_556 { int Func_576df0(int surface); }; // 0x576df0 (the surface's adhesion group)
-extern CSurfaceInfos_556 gSurfaceInfos; // 0xc0c750
+extern CSurfaceInfos gSurfaceInfos; // 0xc0c750
 float DotProduct_556(const CVector* a, const void* b); // 0x410150
 struct CFx_b125e0_556 {
     void AddSparks_4a5630(CVector* pos, CVector* dir, float size, int n, CVector across, int a, float b, float c); // 0x4a5630
