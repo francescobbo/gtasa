@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "AnimAssoc.h"
 #include "PedIntel.h"
 #include "Vehicle.h"
 #include "Audio.h"
@@ -74,8 +75,7 @@ struct CFx_768 {
 };
 extern CFx_768 gFx;                                     // 0xb125e0
 void* FirstAssocWithFlag(void* clump, int flags); // 0x4e09a0
-struct CAnimAssoc_768 { void SetCurrentTime(float t); };      // 0x4d8c70
-CAnimAssoc_768* BlendAnimation_768(void* clump, int group, int id, float delta); // 0x4de870
+CAnimAssoc* BlendAnimation_768(void* clump, int group, int id, float delta); // 0x4de870
 struct CVehDamage_768 { void InflictDamage(char* by, int weapon, float amount, CVector at); }; // 0x711d10
 struct CFireMgr_768 { void StartFire(char* e, char* creator, float size, int a, int time, int b); }; // 0x549da0
 extern CFireMgr_768 gFireManager_768;                          // 0xbff250
@@ -144,7 +144,7 @@ void UpdateBullets_768e40() {
                     gFx.AddBlood(&cp.pos, &cp.normal, 8, *(float*)(hit + 0x12c));
                     if (*(int*)(hit + 0x530) == 0x37) {
                         void* clump = *(void**)(hit + 0x18);
-                        CAnimAssoc_768* a = BlendAnimation_768(
+                        CAnimAssoc* a = BlendAnimation_768(
                             clump, 0, FirstAssocWithFlag(clump, 0x800) ? 0x27 : 0x24, 8.0f);
                         if (a) {
                             a->SetCurrentTime(0.0f);

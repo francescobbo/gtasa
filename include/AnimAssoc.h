@@ -5,4 +5,5 @@
 class CAnimAssoc {
 public:
     void Func_4d8e10(void* cb, int data); // 0x4d8e10  (from unit_65e5f0.cpp)
+    void SetCurrentTime(float t); // 0x4d8c70  (from unit_768cb0.cpp)
 };
