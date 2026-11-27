@@ -141,7 +141,6 @@ void RemoveFromWaitingForBrain(CObject* o, int brain); // 0x46fc20
 void RemoveColRef(int slot);            // 0x41b560
 void AddColRef(int slot);            // 0x41b530
 void ClearBlip(int type, int handle); // 0x5a52d0
-struct CModelRef_5b6 { void RemoveRef(); }; // 0x4ceba0
 void RemoveTxdRef_766090(int slot);            // 0x766090
 extern unsigned short g_c41b10;        // 0xc41b10 count of type-3 objects
 // list node {object, next, prev} of the object list headed at 0xc2e000
@@ -223,32 +222,21 @@ CObject::~CObject() {
         RemoveFromWaitingForBrain(this, (unsigned short)m_brainIndex);
         m_brainIndex = -1;
     }
-    if (m_objectFlags & 0x10000)
+    if (m_objectFlagBits.bit16)
         RemoveColRef(*((unsigned char*)*(char**)((char*)gModelInfos[m_modelIndex] + 0x14) + 0x28));
     int i = (CObjectPoolSlot_5b6*)this - gObjectPool_5b6->objects;
     ClearBlip(3, (i << 8) + *(unsigned char*)&gObjectPool_5b6->flags[i]);
     if (m_vehicleModelIndex != -1)
-        ((CModelRef_5b6*)gModelInfos[m_vehicleModelIndex])->RemoveRef();
+        gModelInfos[m_vehicleModelIndex]->RemoveRef();
     if (m_vehicleTxd != -1)
         RemoveTxdRef_766090(m_vehicleTxd);
     if (m_objectType == 3 && g_c41b10 > 0)
         g_c41b10--;
-    CObjNode_5b6* n = (CObjNode_5b6*)m_listNode;
-    if (n) {
-        if (gObjectList_5b6 == n)
-            gObjectList_5b6 = n->next;
-        if (n->prev)
-            n->prev->next = n->next;
-        if (n->next)
-            n->next->prev = n->prev;
-        PtrNodeDoubleFree(m_listNode);
-        m_listNode = 0;
-    }
+    Func_5b6330();
     if (m_modelIndex == g_93ff40) {
         CEntity* e = field_170;
-        CVector* p = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
-        float x = p->x, y = p->y;
-        gPaths.Func_4512c0(x - 12.0, x + 12.0, y - 12.0, y + 12.0, 0);
+        CVector p = *(e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement);
+        gPaths.Func_4512c0(p.x - 12.0, p.x + 12.0, p.y - 12.0, p.y + 12.0, 0);
     }
     if (m_fire)
         ((CUnk_549220*)m_fire)->Func_549220();
@@ -290,8 +278,8 @@ void CObject::Init() {
     }
     m_health = 1000.0f;
     field_13e = 0;
-    *(unsigned short*)field_14c = 0;
     m_restHeading = -1001.0f;
+    *(unsigned short*)field_14c = 0;
     m_vehicleModelIndex = -1;
     m_removalTime = 0;
     m_pickupAmmo = 0;
@@ -1473,14 +1461,15 @@ void CObject::ProcessControl() {
 // as long as an existing chain of this object) for three models, 0x44d860 when 0x44bae0 says so
 // 0x5b9b90
 void CObject::ProcessSpecialObject() {
+    float zoff;
+    unsigned count;
     if (m_modelIndex == g_93ff34 || m_modelIndex == g_93ff38)
         ProcessSamSite();
     if (m_modelIndex == gModelId_93ff3c || m_modelIndex == g_93ff40)
         ProcessTrainCrossing();
-    int mi = m_modelIndex;
-    if (mi == g_93ff44 || mi == g_93ff48 || mi == g_93ff4c) {
-        float zoff = 0.0f;
-        unsigned count = 0;
+    if (m_modelIndex == g_93ff44 || m_modelIndex == g_93ff48 || m_modelIndex == g_93ff4c) {
+        zoff = 0.0f;
+        count = 0;
         int idx = FindRecord_5b9((int)this);
         CVector v;
         v.x = 0.0f;
@@ -1494,18 +1483,25 @@ void CObject::ProcessSpecialObject() {
         }
         int type;
         if (m_modelIndex == g_93ff44) {
-            v.y = 36.64f;
-            v.z = -1.69f;
+            CVector w;
+            w.x = 0.0f;
+            w.y = 36.64f;
+            w.z = -1.69f;
+            v = w;
             type = 4;
         } else if (m_modelIndex == g_93ff48) {
             CVector* p = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
             type = 0.0f > p->x ? 5 : 7;
         } else {
-            v.z = 59.0f;
+            CVector w;
+            w.x = 0.0f;
+            w.y = 0.0f;
+            w.z = 59.0f;
+            v = w;
             type = 6;
         }
         CVector p;
-        Func_5b3320(&p, m_matrix, &v);
+        p = *Func_5b3320(&p, m_matrix, &v);
         p.z += zoff;
         SetupChain((int)this, type, p.x, p.y, p.z, 0, count, 1, this, 20000);
     }
