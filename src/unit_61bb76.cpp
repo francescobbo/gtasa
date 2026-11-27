@@ -1749,9 +1749,6 @@ struct CTaskMgr_61e {
 struct CEventHandler_61e {
     void Flush(); // 0x4c5840
 };
-struct CEventGroup_61e {
-    void Flush(char a); // 0x4b2a80
-};
 struct CScanner_61e {
     void Clear(); // 0x61bc00
 };
@@ -1764,7 +1761,7 @@ void CIntel_61e1a0::FlushImmediately() {
     for (int o = 0x54; o <= 0x64; o += 4)
         *(int*)(b + o) = 0;
     ((CEventHandler_61e*)(b + 0x38))->Flush();
-    ((CEventGroup_61e*)(b + 0x68))->Flush(0);
+    ((CEventGroup*)(b + 0x68))->Flush(0);
     ((CScanner_61e*)(b + 0xd4))->Clear();
     ((CScanner_61e*)(b + 0x124))->Clear();
     ((CUnk_61c1d0*)(b + 0x1a8))->Init();
