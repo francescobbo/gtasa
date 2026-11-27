@@ -3,8 +3,9 @@
 
 For each class in include/, the views are the src/ classes named after it (CEntity -> CEntity_4762,
 CEntityCol_44b, CEntityView_620; a name goes to the longest class name that prefixes it). A view is
-merged (tools/mergetype.py --apply) only if nothing blocks it and it shares a method address with
-the class. After each class: tools/rename.py --verify; no function may change, else the class's
+merged (tools/mergetype.py --apply) only if nothing blocks it and there is evidence: a method address
+shared with the class, a cast from the class's pointer to the view (tools/casts.py), or a name that is
+exactly the class plus a view marker and suffix (CPed_6ac, CPedView_632). After each class: tools/rename.py --verify; no function may change, else the class's
 merges are dropped and logged. Then a commit.
 
   tools/mergeall.py [CLASS...]     default: all shared classes, most views first
@@ -17,6 +18,7 @@ import layouts  # noqa: E402
 from rename import ROOT  # noqa: E402
 
 LOG = os.path.join(ROOT, "build", "layouts", "mergeall.log")
+CASTS = os.path.join(ROOT, "build", "layouts", "casts.tsv")  # tools/casts.py
 
 
 def run(*a, **k):
@@ -55,15 +57,22 @@ def main():
             sys.exit("the tree has uncommitted changes: commit or drop them first")
         run("python3", "-I", "tools/rename.py", "--baseline")
         merged = []
+        casts = set()
+        if os.path.exists(CASTS):
+            casts = {tuple(l.split("\t")[:2]) for l in open(CASTS).read().split("\n") if l}
+        strict = re.compile(r"^%s(View|V|P|W|Fwd|Raw|Ptr)?\d?_[0-9A-Za-z]+$" % re.escape(t))
         for v in views:
-            dry = run("python3", "-I", "tools/mergetype.py", v, t)
+            # evidence besides a shared method address: a cast from the class's pointer to the view, or a
+            # name that is exactly the class plus a view marker (CPed_6ac, CPedView_632, CPedP_57f)
+            trust = (t, v) in casts or bool(strict.match(v))
+            dry = run("python3", "-I", "tools/mergetype.py", v, t, *(["--trust"] if trust else []))
             out = dry.stdout + dry.stderr
             ev = re.search(r"evidence: (\d+)", out)
-            if dry.returncode or not ev or ev.group(1) == "0":
+            if dry.returncode or not ev or (ev.group(1) == "0" and not trust):
                 why = re.search(r"BLOCKED: (.*)|(defined in .*)|(no such record.*)|(laid out no such.*)", out)
                 log(f"  skip {v} -> {t}: " + ((why.group(0)[:160] if why else "no shared method address")))
                 continue
-            r = run("python3", "-I", "tools/mergetype.py", v, t, "--apply")
+            r = run("python3", "-I", "tools/mergetype.py", v, t, "--apply", *(["--trust"] if trust else []))
             if r.returncode:
                 log(f"  fail {v} -> {t}: {(r.stdout + r.stderr).strip().splitlines()[-1][:160]}")
             else:
