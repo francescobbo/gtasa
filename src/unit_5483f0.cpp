@@ -2611,7 +2611,6 @@ bool CStruct_c007e8::Func_550b30() {
 }
 
 struct CTask_550 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual int GetTaskType(); };
-struct CIntelPad_550 { void* Func_61d310(); }; // 0x61d310
 struct CTaskMgrPad_550 { CTask_550* GetSimplestActiveTask(); }; // 0x6adb90
 // a button by mode (0, 1: +0x22 just pressed, or with the ped aiming / using task 0x3fe / on
 // something, also 0x54f930; 2: 0x4dfb60; 3: 0x54f990); none while disabled or flagged +0x11b
@@ -2624,7 +2623,7 @@ bool CStruct_c007e8::Func_550c60(void* ped) {
     bool alt = false;
     if (ped) {
         char* intel = *(char**)((char*)ped + 0x47c);
-        if (((CIntelPad_550*)intel)->Func_61d310())
+        if (((CIntel*)intel)->Func_61d310())
             alt = true;
         else {
             CTaskMgrPad_550* tm = (CTaskMgrPad_550*)(intel + 4);
