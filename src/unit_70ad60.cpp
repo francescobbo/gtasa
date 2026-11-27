@@ -1595,7 +1595,6 @@ void CVehicleRenderSetup_710::Func_710560() {
 
 CMatrix* InvertMatrix_710(CMatrix* m, CMatrix* out);                 // 0x5b1b70
 CVector* MulMatVec_710(CVector* out, CMatrix* m, CVector* v);        // 0x5b3320
-struct CEntityQ_710 { bool Func_5426b0(); bool Func_468240(); float* GetColModel(); }; // 0x5426b0, 0x468240, 0x545010
 // which collision handling the pair (this, e) gets: *skip (a2), *skipOther (a3), *a4 (e's flag 4
 // at +0x1c), *a5 (no response); a1: e counts as touchable
 // 0x7106a0
@@ -1611,7 +1610,7 @@ void CVehicle::Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5) {
         return;
     }
     if ((v[0x43] & 1) && (unsigned char)v[0x36] >> 3 != 0 && (unsigned char)v[0x36] >> 3 != 8 &&
-        ((CEntityQ_710*)e)->Func_5426b0()) {
+        ((CEntity*)e)->Func_5426b0()) {
         *p4 = 1;
         return;
     }
@@ -1656,13 +1655,13 @@ void CVehicle::Vfunc15(int a0, int a1, int a2, int a3, int a4, int a5) {
             *(char**)(e + 0x128) = v;
         } else if (*(unsigned short*)(e + 0x22) >= 0x176 && *(unsigned short*)(e + 0x22) <= 0x17d) {
             *p4 = 1;
-        } else if (e[0x13c] == 3 || (f & 0x40) || !((CEntityQ_710*)e)->Func_468240()) {
+        } else if (e[0x13c] == 3 || (f & 0x40) || !((CEntity*)e)->Func_468240()) {
             short m = *(short*)(v + 0x22);
             if (m == 0x196 || m == 0x1e6 || m == 0x212) {
                 if (mine || ((*(unsigned*)(e + 0x1c) >> 4) & 1))
                     *p7 = 1;
             } else if ((unsigned char)e[0x144] < 0x14 && *(int*)(v + 0x590) != 9) {
-                float* box = ((CEntityQ_710*)e)->GetColModel();
+                float* box = (float *)(((CEntity*)e)->GetColModel());
                 if (1.0f > box[3] && 1.0f > box[4] && 1.0f > box[5]) {
                     CMatrix m;
                     m.m_attached = 0;
