@@ -1013,8 +1013,7 @@ bool C3dMarker_751::Init(int id, unsigned short type, float size, unsigned char 
 int RpAtomicDestroy(void* a);         // 0x77e5b0
 int RwFrameDestroy(void* f);          // 0x824db0
 void DirectionArrowsDraw_74d5a0();        // 0x74d5a0
-struct CCameraVis_751 { bool IsSphereVisible(const CVector* c, float r, const void* m); }; // 0x421df0
-extern CCameraVis_751 gCameraVis_751;     // 0xbfc448
+extern CCamera gCameraVis_751;     // 0xbfc448
 extern char gCamMatInv_751[];             // 0xbfce94
 // renders the used 3D markers near enough (or all, or the type 4 ones) that the camera sees, frees
 // the objects of unused ones, then the direction arrows
@@ -1028,7 +1027,7 @@ void Render3dMarkers_751780() {
     for (char* p = gMarkers_ceab20[0] + 0x30; p < gMarkers_ceab20[32] + 0x30; p += 0xa0) {
         if (p[0x23]) {
             if (*(float*)(p + 0x44) < 150.0f || g_ce94e8 || *(short*)(p + 0x20) == 4)
-                if (gCameraVis_751.IsSphereVisible((CVector*)p, 2.0f, gCamMatInv_751))
+                if (gCameraVis_751.IsSphereVisibleM((CVector*)p, 2.0f, gCamMatInv_751))
                     ((C3dMarker_751*)(p - 0x30))->Render();
             gNumActiveMarkers++;
             *(short*)(p + 0x22) = 0;
