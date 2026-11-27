@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Text.h"
 #include "Audio.h"
 #include "Camera.h"
 #include "Pad.h"
@@ -2104,10 +2105,7 @@ extern float g_940838; // 0x940838
 extern "C" __declspec(noreturn) void __cdecl gta_missing_at(unsigned addr, const char* what); // runtime.c
 char* GetPad_56f(int i);            // 0x550530
 char Func_594c10();                 // 0x594c10
-struct CText_56f {
-    char* Get(const char* key); // 0x6cda20
-};
-extern CText_56f gText;         // 0x949960
+extern CText gText;         // 0x949960
 void SetHelpMessage(const char* text, int, int, int); // 0x594cb0
 extern char g_940296;           // 0x940296
 extern char g_bfc485;           // 0xbfc485
