@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "AttrMgr.h"
 #include "TaskInit.h"
 #include "SurfaceInfos.h"
 #include "Intel.h"
@@ -1401,8 +1402,7 @@ create:
 }
 
 // ---- 0x631fc0
-struct CAttrMgr_631 { bool Func_607e90(char* fx, CEntity* e); }; // 0x607e90 (space at the attractor)
-CAttrMgr_631* GetPedAttractorManager();                     // 0x608cd0
+CAttrMgr* GetPedAttractorManager();                     // 0x608cd0
 void Func_607180(char* fx, CEntity* e, CPed* ped, float f); // 0x607180 registers the ped at the attractor
 struct CIntel_631 {
     void Func_61ce70(int a0);  // 0x61ce70

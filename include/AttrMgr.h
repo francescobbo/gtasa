@@ -6,4 +6,5 @@ class CEntity;
 class CAttrMgr {
 public:
     bool HasSpace(char* fx, CEntity* e); // 0x607dd0  (from unit_61bb76.cpp)
+    bool Func_607e90(char* fx, CEntity* e); // 0x607e90  (from unit_62d160.cpp)
 };
