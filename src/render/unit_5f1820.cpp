@@ -2082,8 +2082,7 @@ bool Func_5f6890(int a0, int a1);                        // 0x5f6890
 void Func_5f67a0(float a0, float a1);                    // 0x5f67a0
 CPlantSurf_5f9* GetSurfaceEntry(unsigned short surface); // 0x729660 (0 past 0xb2)
 
-struct CFxQuality_5f7 { int Func_4a4ff0(); };              // 0x4a4ff0
-extern CFxQuality_5f7 gFx_5f7;                              // 0xb125e0
+extern CFxQuality gFx_5f7;                              // 0xb125e0
 extern CCamera gCamera;                           // 0xbfc448
 extern char gCamMat[], gCamMatrix2[];           // 0xbfce94 0xbfcedc
 extern char g_bfcdb8;                                       // 0xbfcdb8 (the second frustum is tested too)
