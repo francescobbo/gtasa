@@ -57,7 +57,6 @@ extern CObjectPool_lb* gObjectPool; // 0xc018b4
 CVector* Multiply3x3(CVector* out, CVector* v, void* m); // 0x5b32c0 transposed rotation
 struct CTaskPause_lb { void Ctor_494050(int duration); };        // 0x494050 CTaskSimplePause
 struct CTaskDie_lb { void* Func_652310(int a0, int a1, int a2, float a3, float a4, unsigned char a5, unsigned char a6, int a7, unsigned char a8); }; // 0x652310
-struct CTaskRunAnim_lb { void Ctor_639fd0(int a, int b, float c, short d, const char* name, char e); }; // 0x639fd0
 extern char gVtbl[];       // 0x8a3968 (the run-anim task's vtable for 0x5c3)
 extern const char gAnimName_8a3990_lb[]; // 0x8a3990
 struct CTask494270_lb { void Ctor_494270(int time); }; // 0x494270
@@ -197,7 +196,7 @@ char CRunningScript::ProcessCommands1400To1499(int command) {
         int ped = gScriptParams[0];
         void* t = TaskNew(0x20);
         if (t) {
-            ((CTaskRunAnim_lb*)t)->Ctor_639fd0(0, 0x8f, 4.0f, 0x19c, gAnimName_8a3990_lb, 0);
+            ((CTask*)t)->Ctor_639fd0(0, 0x8f, 4.0f, 0x19c, gAnimName_8a3990_lb, 0);
             *(char**)t = gVtbl;
         }
         Func_46ad60(ped, t, command);
