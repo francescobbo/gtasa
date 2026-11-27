@@ -512,14 +512,11 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
             CMatrix inv;
             inv.m_attached = 0;
             inv.m_ownsAttached = 0;
-            float sx = b[3] - b[0];
-            float sy = b[4] - b[1];
-            float sz = b[5] - b[2];
-            CVector p, q;
-            p.x = sx;
-            p.y = sy;
-            p.z = sz;
-            p = *Func_5b3320(&q, m_matrix, &p);
+            CVector size, p, q;
+            size.x = b[3] - b[0];
+            size.y = b[4] - b[1];
+            size.z = b[5] - b[2];
+            p = *Func_5b3320(&q, m_matrix, &size);
             CVector* epos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             if (epos->z > p.z) {
                 *skip = true;
