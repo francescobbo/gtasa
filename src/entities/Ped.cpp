@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "PedIntel.h"
 #include "SurfaceInfos.h"
 #include "TaskMgr.h"
 #include "Intel.h"
@@ -460,7 +461,6 @@ void CPed::Func_5ff940(int a0, char a1) {
     }
 }
 
-struct CPedIntel_5ff { char* Func_61d520(); }; // 0x61d520
 // collision flags for the pair (this, e): out flags D / f19 / f2a / E as read by 0x55c9d0
 // 0x5ff960
 void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
@@ -530,7 +530,7 @@ void CPed::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) {
     }
     m_physicalFlags |= 0x1000;
 tail:
-    if ((m_pedType == 0 || m_pedType == 1) && ((CPedIntel_5ff*)m_intelligence)->Func_61d520())
+    if ((m_pedType == 0 || m_pedType == 1) && ((CPedIntel*)m_intelligence)->Func_61d520())
         m_physicalFlags |= 0x1000;
 }
 

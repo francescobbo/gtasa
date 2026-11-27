@@ -11,4 +11,5 @@ public:
     void Func_61ce70(int dm); // 0x61ce70  (from unit_4943b1.cpp)
     void Func_61d810(bool primary, bool secondary); // 0x61d810  (from unit_4986a0.cpp)
     void Func_61dcd0(); // 0x61dcd0  (from unit_57c2e0.cpp)
+    char* Func_61d520(); // 0x61d520  (from Ped.cpp)
 };
