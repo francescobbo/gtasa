@@ -46,7 +46,6 @@ void WorldAdd(char* e);                         // 0x57c410
 float* FindPlayerCoors_560ce0(float* out, int n);      // 0x560ce0
 char* Func_57ff10_702(CVector a, CVector b);        // 0x57ff10
 char* Func_580060_702(CVector a, CVector b);        // 0x580060
-struct CEntityRef_702 { void RegisterReference(char** ref); }; // 0x568e60
 char* FindPedGroupOf(char* ped);            // 0x6139f0
 struct CEvent_702 { void Ctor(char* veh, float r); void Dtor(); char d[0x1c]; }; // 0x4ba010, 0x4ba0b0
 struct CGroupEvents_702 { void Func_612ef0(CEvent_702* e); };  // 0x612ef0
@@ -92,7 +91,7 @@ static void CreateAircraft_702() {
             if (t) {
                 *(char**)(h + 0x41c) = t;
                 h[0x3ba] = 0x27;
-                ((CEntityRef_702*)t)->RegisterReference((char**)(h + 0x41c));
+                ((CEntity*)t)->RegisterReference((void **)((char**)(h + 0x41c)));
                 h[0x988] |= 2;
                 h[0x3db] |= 0xa0;
             }
@@ -107,7 +106,7 @@ static void CreateAircraft_702() {
             if (t) {
                 h[0x3ba] = 0x27;
                 *(char**)(h + 0x41c) = t;
-                ((CEntityRef_702*)t)->RegisterReference((char**)(h + 0x41c));
+                ((CEntity*)t)->RegisterReference((void **)((char**)(h + 0x41c)));
                 h[0x988] |= 2;
                 h[0x3db] |= 0xa0;
                 char* g = FindPedGroupOf(t);
