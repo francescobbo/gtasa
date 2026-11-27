@@ -464,16 +464,16 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
                 *ignore = true;
                 goto end;
             }
-            if (((m_flags >> 4) & 1) || ((e->m_flags >> 4) & 1))
+            if (m_flagBits.bit4 || e->m_flagBits.bit4)
                 *out5 = true;
             goto end;
         }
         if (f & 0x60) {
-            if (flag || ((m_flags >> 4) & 1)) {
+            if (flag || m_flagBits.bit4) {
                 *ignore = true;
                 goto end;
             }
-            if (!((e->m_flags >> 4) & 1))
+            if (!e->m_flagBits.bit4)
                 goto end;
             if ((e->m_flags >> 12) & 1)
                 *out4 = true;
@@ -482,7 +482,7 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
             goto end;
         }
         unsigned f140 = m_objectFlags;
-        if ((f140 & 0x100) && (m_matrix->at.z < 0.66f || ((m_flags >> 4) & 1)) &&
+        if ((f140 & 0x100) && (m_matrix->at.z < 0.66f || m_flagBits.bit4) &&
             ((e->m_typeStatus & 7) == 2 || (e->m_typeStatus & 7) == 3)) {
             *skip = true;
             if ((e->m_typeStatus & 7) != 2)
@@ -500,7 +500,7 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
                 goto end;
             unsigned short em = e->m_modelIndex;
             if (em == 0x196 || em == 0x1e6 || em == 0x212) {
-                if (((m_flags >> 4) & 1) || ((e->m_flags >> 4) & 1))
+                if (m_flagBits.bit4 || e->m_flagBits.bit4)
                     *out5 = true;
                 goto end;
             }
@@ -512,11 +512,14 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
             CMatrix inv;
             inv.m_attached = 0;
             inv.m_ownsAttached = 0;
-            CVector size, p, q;
-            size.x = b[3] - b[0];
-            size.y = b[4] - b[1];
-            size.z = b[5] - b[2];
-            p = *Func_5b3320(&q, m_matrix, &size);
+            float sx = b[3] - b[0];
+            float sy = b[4] - b[1];
+            float sz = b[5] - b[2];
+            CVector p, q;
+            p.x = sx;
+            p.y = sy;
+            p.z = sz;
+            p = *Func_5b3320(&q, m_matrix, &p);
             CVector* epos = e->m_matrix ? &e->m_matrix->pos : (CVector*)&e->m_placement;
             if (epos->z > p.z) {
                 *skip = true;
@@ -540,7 +543,7 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
         goto end;
     }
 end:
-    if (!*skip && (flag || ((m_flags >> 4) & 1)))
+    if (!*skip && (flag || m_flagBits.bit4))
         *out5 = true;
 }
 
