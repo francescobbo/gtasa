@@ -2,6 +2,7 @@
 // big slots). Class names from RTTI; slot names are placeholders (see the base headers).
 // Bring-up code (behavioural, by raw offsets).
 #include "Task.h"
+#include "Text.h"
 #include "EventGroup.h"
 #include "Pad.h"
 #include <stdlib.h>
@@ -23,8 +24,7 @@ struct CDoors_661 { // vehicle +0x5a0 (unit_6f3e47.cpp CUnk_6f53d0)
     void Func_6f54e0(int door, int state); // 0x6f54e0
 };
 extern char gJackHelpShown_661; // 0xc98f99 the "JCK_HLP" help was shown
-struct CText_661 { char* Get(const char* key); }; // 0x6cda20
-extern CText_661 gText; // 0x949960
+extern CText gText; // 0x949960
 void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrief); // 0x594cb0
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
