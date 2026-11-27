@@ -8,7 +8,7 @@ public:
     void Func_422240(int a); // 0x422240  (from unit_4224e0.cpp)
     int Func_61d280(int type); // 0x61d280  (from unit_43c620.cpp)
     int Func_61d2d0(); // 0x61d2d0  (from unit_43c620.cpp)
-    void Func_61ce70(int dm); // 0x61ce70  (from unit_4943b1.cpp)
+    void SetDecisionMaker(int dm); // 0x61ce70  (from unit_4943b1.cpp)
     void Func_61d810(bool primary, bool secondary); // 0x61d810  (from unit_4986a0.cpp)
     void Func_61dcd0(); // 0x61dcd0  (from unit_57c2e0.cpp)
     char* Func_61d520(); // 0x61d520  (from Ped.cpp)
@@ -18,4 +18,6 @@ public:
     void* Func_61d310(); // 0x61d310  (from unit_768cb0.cpp)
     void Func_61da30(bool setDefault); // 0x61da30  (from unit_47a1b1.cpp)
     void* Func_61d410(); // 0x61d410  (from unit_47a1b1.cpp)
+    void SetHearingRange(float r);       // 0x61cf00  (from Ped.cpp)
+    void SetSeeingRange(float r);        // 0x61cf10  (from Ped.cpp)
 };

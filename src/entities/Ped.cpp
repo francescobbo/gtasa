@@ -648,11 +648,6 @@ void Func_600940(CPed* ped) {
 // 0x600990
 char* PedPoolNew() { return g_c018a8->Func_600870(); }
 
-struct CPedIntel_600 {
-    void SetDecisionMaker(int dm);       // 0x61ce70
-    void SetSeeingRange(float r);        // 0x61cf10
-    void SetHearingRange(float r);       // 0x61cf00
-};
 // 0x600a00 target: ??3CPed@@SAXPAX@Z
 void CPed::operator delete(void* p) {
     char** pool = (char**)g_c018a8;
@@ -674,11 +669,11 @@ void CPed::SetCharCreatedBy(char by) {
         dm = -1;
     else
         dm = *(signed char*)(m_pedStats + 0x32);
-    CPedIntel_600* intel = (CPedIntel_600*)m_intelligence;
+    CPedIntel* intel = (CPedIntel*)m_intelligence;
     intel->SetDecisionMaker(dm);
     if (m_createdBy == 2) {
-        ((CPedIntel_600*)m_intelligence)->SetSeeingRange(30.0f);
-        ((CPedIntel_600*)m_intelligence)->SetHearingRange(30.0f);
+        ((CPedIntel*)m_intelligence)->SetSeeingRange(30.0f);
+        ((CPedIntel*)m_intelligence)->SetHearingRange(30.0f);
         if (type != 0 && type != 1) {
             char* in = (char*)m_intelligence;
             *(int*)(in + 200) = 0;

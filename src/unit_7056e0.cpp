@@ -540,7 +540,7 @@ void CreateMissionTrain(CVector p, bool dir, int config, char** out, char** last
         Func_631570(first, 1, -1, 0, 0, 0);
         char* driver;
         if (*out && (driver = *(char**)(*out + 0x460)) != 0)
-            ((CPedIntel*)*(char**)(driver + 0x47c))->Func_61ce70(6);
+            ((CPedIntel*)*(char**)(driver + 0x47c))->SetDecisionMaker(6);
     }
     bool has = false;
     for (char* c = *out; c; c = *(char**)(c + 0x5d4))

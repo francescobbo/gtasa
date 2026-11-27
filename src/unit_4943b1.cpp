@@ -687,7 +687,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
         int dm = -1;
         if (gScriptParams[1] != -1)
             dm = GetScriptThingIndex(gScriptParams[1], 7);
-        (*(CPedIntel**)(ped + 0x47c))->Func_61ce70(dm);
+        (*(CPedIntel**)(ped + 0x47c))->SetDecisionMaker(dm);
         return 0;
     }
     case 0x60d: { // text draw edge (size, r, g, b, a) of the next text draw
