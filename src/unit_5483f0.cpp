@@ -1,4 +1,5 @@
 #include "Rect.h"
+#include "Audio.h"
 #include "Camera.h"
 #include "Placeable.h"
 #include "Unk_548b80.h"
@@ -1696,10 +1697,7 @@ extern int gScreenH; // 0xca3db4
 extern short g_bfff20_54e;   // 0xbfff20
 extern char  g_c33998_54e;   // 0xc33998: load a saved game
 extern char  g_c33995;   // 0xc33995
-struct CAudio_54e920 {
-    void Func_512df0(); // 0x512df0
-};
-extern CAudio_54e920 gAudio_93c998_54e9; // 0x93c998
+extern CAudio gAudio_93c998_54e9; // 0x93c998
 void SetLoadingText_59cb00(const char* title, const char* text); // 0x59cb00
 void LoadingScreenStep();                                 // 0x59d660
 // loading screen: texts (when given) and one step

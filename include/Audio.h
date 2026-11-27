@@ -15,4 +15,5 @@ public:
     void Func_514250(int track);                         // 0x514250  (from unit_47a1b1.cpp)
     void Func_5133b0(int a); // 0x5133b0  (from unit_512cae.cpp)
     void Func_514130(int track, int a); // 0x514130  (from unit_512cae.cpp)
+    void Func_512df0(); // 0x512df0  (from unit_5483f0.cpp)
 };
