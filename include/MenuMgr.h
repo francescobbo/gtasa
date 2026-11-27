@@ -5,4 +5,5 @@
 class CMenuMgr {
 public:
     void ShowMessage(const char* key, int a, int b); // 0x58cfd0  (from unit_4045f0.cpp)
+    bool CheckMissionPackValidMenu(); // 0x591590  (from unit_46ad39.cpp)
 };
