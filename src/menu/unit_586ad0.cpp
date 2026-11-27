@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "FxQuality.h"
 #include "AudioEngine.h"
 #include "Text.h"
 #include "Audio.h"
@@ -1595,10 +1596,7 @@ void HudColoursInit_89b1a0() {
     for (int i = 0; i < 15; i++)
         gHudColourTable_c3633c[i] = c[i];
 }
-struct CFxQuality_58d120 {
-    int Func_4a4ff0(); // 0x4a4ff0
-};
-extern CFxQuality_58d120 gFx_b125e0;               // 0xb125e0
+extern CFxQuality gFx_b125e0;               // 0xb125e0
 extern char g_ca7c48[];      // 0xca7c48
 extern char g_ca7a20[];      // 0xca7a20
 extern char g_bfe9b0[];  // 0xbfe9b0
