@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "ObjectPool.h"
 #include "StreamedScripts.h"
 #include "MissionEntities.h"
 #include "AnimAssoc.h"
@@ -849,8 +850,7 @@ int  GetScriptThingHandle(int index, unsigned char type); // 0x488ad0
 struct CDecisionMakers_477 { int Func_623650(int a0, int a1, int a2); }; // 0x623650
 CDecisionMakers_477* GetDecisionMakers();   // 0x46d320
 extern CMissionEntities gMissionEntities; // 0xb081a8
-struct CObjectPool_477 { char* AtHandle(int h); }; // 0x46a0d0
-extern CObjectPool_477* gObjectPool_477;        // 0xc018b4
+extern CObjectPool* gObjectPool_477;        // 0xc018b4
 void SetEntryExitFlag4000ByName(const char* name, char on); // 0x4425a0
 struct CBlock18_477 { int v[6]; };
 struct CBlockC_477 { int v[3]; };

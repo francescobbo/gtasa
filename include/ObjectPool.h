@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CObjectPool {
 public:
+    char* AtHandle(int h); // 0x46a0d0  (from unit_4756df.cpp)
 };
