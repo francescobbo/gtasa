@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "Wanted.h"
 #include "PathFind.h"
 #include "PlayerInfo.h"
 #include "ModelInfo.h"
@@ -1547,7 +1548,6 @@ extern CFxSystem_44d* gFxSmoke; // 0xb12600
 struct CAudioFront_44d { void ReportFrontendAudioEvent(int ev, float a, float b); }; // 0x512f80
 extern CAudioFront_44d gAudioFront_93c998; // 0x93c998
 extern CText gText_949960;         // 0x949960
-struct CWanted_44d { void Func_57b6c0(); }; // 0x57b6c0
 CVector* FindPlayerCoors_44d(CVector* out, int player); // 0x560ce0
 char* FindPlayerWanted(int player);                 // 0x560f00 (+0x1e flags, +0x2c level)
 char* GetPad(int i);                                // 0x550530
@@ -1821,7 +1821,7 @@ void CGarage_44b::Update(int index) {
             bool hadWanted = *(int*)(FindPlayerWanted(-1) + 0x2c) != 0;
             if (hadWanted) {
                 repaired = true;
-                ((CWanted_44d*)FindPlayerWanted(-1))->Func_57b6c0();
+                ((CWanted*)FindPlayerWanted(-1))->Func_57b6c0();
             }
             char changed = 0; // the original leaves this unset (stack garbage) when there is no vehicle
             if (FindPlayerVehicle_560da0(-1, false) && (*(int*)(FindPlayerVehicle_560da0(-1, false) + 0x590) == 0
