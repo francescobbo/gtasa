@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CAudioEngine {
 public:
+    void Func_5130c0(int ev, int a, int b); // 0x5130c0  (from unit_4e9ad7.cpp)
 };
