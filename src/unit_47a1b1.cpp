@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "MissionCleanup.h"
 #include "GroupMembers.h"
 #include "DecisionMakers.h"
 #include "ObjPool.h"
@@ -146,8 +147,7 @@ struct CScriptBrains_977 { bool IsWithinActivationRange(char* entity, CVector* p
 extern CScriptBrains_977 gScriptBrains_b08648_977;        // 0xb08648
 extern char gPlayers_977[][0x190];                        // 0xc100d0
 extern unsigned char gCurrentPlayer_977;                  // 0xc100bc
-struct CMissionCleanup_9a2 { void Remove(int handle, char type); }; // 0x46a570
-extern CMissionCleanup_9a2 gMissionCleanup_9a2;         // 0xb081a8
+extern CMissionCleanup gMissionCleanup_9a2;         // 0xb081a8
 bool IsSkipPressed();                              // 0x4dfea0
 extern int g_c98fdc;                               // 0xc98fdc
 void Func_4a0c50_8c9(int a);                           // 0x4a0c50
