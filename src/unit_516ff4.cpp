@@ -909,7 +909,6 @@ char* FindPlayerPed_518b(int player); // 0x560ee0
 char* FindPlayerVehicle_518b(int player, bool remote); // 0x560da0
 int Func_444000(); // 0x444000
 struct CTaskMgr_518b { char* Func_6adb90(); }; // 0x6adb90 (a task: virtual +0x10 its type)
-struct CVehicle_518b { bool Func_70bec0(char* ped); }; // 0x70bec0
 extern float g_93f3c8_518b; // 0x93f3c8: squared speed above which +0x27 is set
 extern unsigned char g_c100bc_518b; // 0xc100bc: the player index
 extern char* g_c100d0_518b; // 0xc100d0: player 0's ped (records of 0x190 bytes)
@@ -977,7 +976,7 @@ void CCamera_518b2::Func_518b30() {
     bool notInCar = true;
     if (*player && *(char**)(*player + 0x58c)) {
         char* ped = FindPlayerPed_518b(-1);
-        if (((CVehicle_518b*)*(char**)(FindPlayerPed_518b(-1) + 0x58c))->Func_70bec0(ped))
+        if (((CVehicle*)*(char**)(FindPlayerPed_518b(-1) + 0x58c))->Func_70bec0((CPed *)(ped)))
             notInCar = false;
     }
     player = (char**)((char*)&g_c100d0_518b + g_c100bc_518b * 0x190);
