@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "ModelInfo.h"
 #include "Vector.h"
 #include <windows.h>
 #include <math.h>
@@ -65,10 +66,6 @@ extern int  gColAccelIplCount_c510dc;         // 0xc510dc
 extern int* gColAccelIplEnds_c510c4;          // 0xc510c4: per IPL file, end of its records
 extern int  gColAccelIplFile_c510e0;          // 0xc510e0
 extern char* gModelInfos[20000];         // 0xb12818
-struct CModelInfo_5cd5 {
-    void DeleteCollision();                  // 0x4cec50
-    void SetColModel(void* col, bool owns);  // 0x4cebb0
-};
 // col def as copied into the level cache (0x2c by value; rect, model id range, flags)
 struct CColDefCopy_5cd4 {
     float left, bottom, right, top;
@@ -162,8 +159,8 @@ void ColAccelFinish_5cd550(void** ents, int) {
                     *(float*)(gModelInfos[r.model] + 0x18) = 400.0f;
                 if (r.what & 2) {
                     char* m = gModelInfos[r.model];
-                    ((CModelInfo_5cd5*)gModelInfos[r.lodModel])->DeleteCollision();
-                    ((CModelInfo_5cd5*)gModelInfos[r.lodModel])->SetColModel(*(void**)(m + 0x14), false);
+                    ((CModelInfo*)gModelInfos[r.lodModel])->DeleteCollision();
+                    ((CModelInfo*)gModelInfos[r.lodModel])->SetColModel(*(void**)(m + 0x14), false);
                 }
                 gColAccelIplCount_c510dc++;
             } while (gColAccelIplCount_c510dc < gColAccelIplEnds_c510c4[gColAccelIplFile_c510e0]);
