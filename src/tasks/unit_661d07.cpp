@@ -2,6 +2,7 @@
 // big slots). Class names from RTTI; slot names are placeholders (see the base headers).
 // Bring-up code (behavioural, by raw offsets).
 #include "Task.h"
+#include "DriveTarget.h"
 #include "PlayerInfo.h"
 #include "Text.h"
 #include "EventGroup.h"
@@ -30,14 +31,13 @@ void SetHelpMessage(const char* text, char quick, bool permanent, bool addToBrie
 CEventGroup* GetEventGlobalGroup(); // 0x4b31c0
 
 // for src/tasks/unit_661d07.cpp (needs Placeable.h for CVehicle::Func_70d1d0)
-struct CDriveTarget_661d { void Func_676340(); }; // 0x676340 (empty)
 // the vehicle reference dropped (its +0x485 count down by +0x28, then 0x70d1d0(+0x44)), the +0x38
 // object deleted
 // 0x661d60
 CTaskComplexEnterCar::~CTaskComplexEnterCar() {
     if (field_c)
         field_c->RemoveReference(&field_c);
-    CDriveTarget_661d* t = (CDriveTarget_661d*)field_38;
+    CDriveTarget* t = (CDriveTarget*)field_38;
     if (t) {
         t->Func_676340();
         ::operator delete(t);

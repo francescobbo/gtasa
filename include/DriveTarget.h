@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CDriveTarget {
 public:
+    void Func_676340(); // 0x676340  (from unit_661d07.cpp)
 };
