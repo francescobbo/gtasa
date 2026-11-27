@@ -198,7 +198,6 @@ extern char gTaskSimpleUseAtmVtbl_8a39d4[];             // 0x8a39d4
 extern char gTaskComplexWaitForDryWeatherVtbl_8b90ac[]; // 0x8b90ac
 // ---- 0x65ab80 CTaskComplexSitDownThenIdleThenStandUp::Vfunc8 (class in unit_6533a0.cpp)
 struct CTaskSitIdleInit_65a { void* Ctor_653210(int time, bool flag); }; // 0x653210 CTaskSimpleSitIdle (0x20)
-struct CTaskStandStillInit_65a { void* Func_651550(int time, bool a, bool b, float r); }; // 0x651550
 // after the stand-still: down (or straight to the idle with +0x11), unless the anims are wanted and
 // not loaded yet (another stand-still); down, idle, up, then done
 // 0x65ab80
@@ -207,7 +206,7 @@ void* CTaskComplexSitDownThenIdleThenStandUp::Vfunc8(void* ped) {
     case 0xcb:
         if (field_10 && !field_12) {
             void* m = CTask::operator new(0x20);
-            return m ? ((CTaskStandStillInit_65a*)m)->Func_651550(100, 0, 0, 8.0f) : 0;
+            return m ? ((CTask*)m)->Func_651550(100, 0, 0, 8.0f) : 0;
         }
         if (!field_11)
             return new CTaskSimpleSitDown(field_10);
