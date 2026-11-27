@@ -1,4 +1,5 @@
 #include "Vector.h"
+#include "Text.h"
 #include "Audio.h"
 #include "Camera.h"
 #include "AEUserTracks.h"
@@ -232,10 +233,7 @@ extern CClass_c33938 gMenu; // 0xc33938
 #define MF(o) (*(float*)((char*)this + (o)))
 float Func_737a70(const char* s, bool a, bool b); // 0x737a70: string width
 #define SPR(off) ((CSprite_757ee0*)((char*)this + (off)))
-struct CText_593ec0 {
-    const char* Get(const char* key); // 0x6cda20
-};
-extern CText_593ec0 gText_949960;                                      // 0x949960
+extern CText gText_949960;                                      // 0x949960
 extern int gSaveSlots_ca3c50[]; // 0xca3c50
 extern int gSaveSlotState[]; // 0xca3c54
 #define gTime2_c0fd78 gTime2_c0fd78_top
