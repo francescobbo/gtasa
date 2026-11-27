@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "ModelInfoSlot.h"
 #include "Fx.h"
 #include "StreamedScripts.h"
 #include "IdList.h"
@@ -158,9 +159,6 @@ struct CClumpVirt_5ce { virtual void v0(); virtual void v1(); virtual void v2();
     virtual void v4(); virtual void* v5_GetTimeInfo(); virtual void v6(); virtual void v7(); virtual void v8();
     virtual void v9(); virtual void v10(); virtual void v11();
     virtual void SetAnimFile(const char* name); }; // slot 12 (+0x30)
-struct CModelInfoSlot2_5ce {
-    void SetColModel(void* col, bool owns); // 0x4cebb0
-};
 char* AddTimeModel_4d08d0(int id); // 0x4d08d0
 struct CTimeInfo_5ce {
     unsigned char on, off;
@@ -211,7 +209,7 @@ int LoadWeaponObject_5ce640(const char* l) {
     *(float*)(m + 0x18) = dist;
     ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
     ((CClumpVirt_5ce*)m)->SetAnimFile(anim);
-    ((CModelInfoSlot2_5ce*)m)->SetColModel(gColModel_9e0b50, false);
+    ((CModelInfoSlot*)m)->SetColModel(gColModel_9e0b50, false);
     return id;
 }
 
@@ -227,7 +225,7 @@ int LoadClumpObject_5ce6c0(const char* l) {
     char* m = AddClumpModel_4d0990(id);
     *(unsigned*)(m + 4) = HashKeyUpper(model);
     ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
-    ((CModelInfoSlot2_5ce*)m)->SetColModel(gColModel_9e057c, false);
+    ((CModelInfoSlot*)m)->SetColModel(gColModel_9e057c, false);
     return id;
 }
 
@@ -447,7 +445,7 @@ void LoadCollisionFile_5cf4d0(const char* file, int slot) {
                 CColModel_5cf* n = (CColModel_5cf*)ColModelNew(0x30);
                 if (n)
                     n->CColModel_5cf::CColModel_5cf();
-                ((CModelInfoSlot2_5ce*)m)->SetColModel(n, true);
+                ((CModelInfoSlot*)m)->SetColModel(n, true);
             }
             switch (ver) {
             case 0: LoadCollisionModel_547620(gColBuffer_c510f0, col, name); break;
@@ -693,7 +691,7 @@ bool LoadColFirstTime_5cf6a0(const char* buf, int size, unsigned char slot) {
                 case 3: LoadCollisionModelVer4_5cf(body, len - 0x18, col, name); break;
                 }
                 col->b[0x28] = (char)slot;
-                ((CModelInfoSlot2_5ce*)mi)->SetColModel(col, true);
+                ((CModelInfoSlot*)mi)->SetColModel(col, true);
                 ColAccelAdd_5cd260(id, (int*)col);
             }
         }
@@ -1248,7 +1246,7 @@ int LoadPedObject_5d1e20(const char* l) {
     *(unsigned*)(m + 4) = HashKeyUpper(model);
     ((CModelInfoSlot_5ce*)m)->SetTexDictionary(txd);
     ((CClumpVirt_5ce*)m)->SetAnimFile(anims);
-    ((CModelInfoSlot2_5ce*)m)->SetColModel(gColModel_9e0970, false);
+    ((CModelInfoSlot*)m)->SetColModel(gColModel_9e0970, false);
     *(int*)(m + 0x28) = FindPedType_6250f0(type);
     *(int*)(m + 0x2c) = FindPedStat_625270(stat);
     int g = groups;

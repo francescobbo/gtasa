@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CModelInfoSlot {
 public:
+    void SetColModel(void* col, bool owns); // 0x4cebb0  (from unit_5cddb0.cpp)
 };
