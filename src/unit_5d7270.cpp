@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "Text.h"
 #include "PathFind.h"
 #include "SurfaceInfos.h"
 #include "Pad.h"
@@ -46,8 +47,7 @@ extern bool gField_cdb260;           // 0xcdb260
 extern bool gField_cdb261;           // 0xcdb261
 extern bool gMirrorsInit;           // 0xce9505
 
-class CClass_949960 { public: void Func_6cdba0(bool keepSecond); }; // 0x6cdba0: text load
-extern CClass_949960 gText; // 0x949960
+extern CText gText; // 0x949960
 int  Func_5f1840(); // 0x5f1840
 bool Func_5f9690(); // 0x5f9690
 int  Func_5f3990(); // 0x5f3990
