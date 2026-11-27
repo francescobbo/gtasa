@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Audio.h"
 #include "AEAudioChannel.h"
 #include <new>
 #include <math.h>
@@ -646,16 +647,11 @@ extern CStream_5141 gStream_5141;      // 0xbd6f60
 extern CUnk_91e68c_5141 gObj_91e68c_5141; // 0x91e68c
 extern CUnk_91c21c_5141 gObj_91c21c_5141; // 0x91c21c
 int Func_5008c0(); // 0x5008c0
-struct CAudio_5141 {
-    void Func_5133b0(int a); // 0x5133b0
-    void Func_514130(int track, int a);
-    void Func_514250(int track);
-};
 // with the radio on: keeps the station (+0x2), then feeds the stream's play time to the radio while
 // it stays on; otherwise (unless 0x4e0ed0 → 0x5133b0(1)) the same for 0x91e68c; then (track, a) go to
 // 0x4e6950 (a tail call in the original)
 // 0x514130
-void CAudio_5141::Func_514130(int track, int a) {
+void CAudio::Func_514130(int track, int a) {
     char* this_ = (char*)this;
     if (gRadio_5141.Func_4f3830()) {
         this_[2] = gRadio_5141.Func_4f38d0();
@@ -683,7 +679,7 @@ void CAudio_5141::Func_514130(int track, int a) {
 
 // 0x514130 without the radio-off early out; then (track, 0) to 0x4e6af0
 // 0x514250
-void CAudio_5141::Func_514250(int track) {
+void CAudio::Func_514250(int track) {
     char* this_ = (char*)this;
     if (gRadio_5141.Func_4f3830()) {
         this_[2] = gRadio_5141.Func_4f38d0();

@@ -13,4 +13,6 @@ public:
     int  Func_513340();                                  // 0x513340  (from unit_47a1b1.cpp)
     void Func_5134b0(unsigned char slot, char* ped);     // 0x5134b0  (from unit_47a1b1.cpp)
     void Func_514250(int track);                         // 0x514250  (from unit_47a1b1.cpp)
+    void Func_5133b0(int a); // 0x5133b0  (from unit_512cae.cpp)
+    void Func_514130(int track, int a); // 0x514130  (from unit_512cae.cpp)
 };
