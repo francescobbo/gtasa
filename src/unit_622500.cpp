@@ -1,4 +1,5 @@
 #include <math.h>
+#include "TaskManager.h"
 #include "EventGroup.h"
 #include "Ped.h"
 #include "Task.h"
@@ -494,9 +495,6 @@ int CUnk_622500::Func_623650(int a0, int a1, int a2) {
 }
 
 // ---- CPedIntelligence ctor (vtables of its scanners from RTTI: CVehicleScanner 0x8b7aa0, CPedScanner 0x8b7aa8)
-struct CTaskManager_623 {
-    void Construct(void* ped); // 0x6ad840
-};
 struct CEventHandler_623 {
     void Construct(void* ped); // 0x4cde70
 };
@@ -514,7 +512,7 @@ char* CPedIntelligence_623::Construct(void* ped) {
 #define D(o) (*(int*)(b + (o)))
 #define F(o) (*(float*)(b + (o)))
     D(0) = (int)ped;
-    ((CTaskManager_623*)(b + 4))->Construct(ped);
+    ((CTaskManager*)(b + 4))->Construct(ped);
     ((CEventHandler_623*)(b + 0x34))->Construct(ped);
     ((CEventGroup*)(b + 0x68))->Construct(ped);
     F(0xbc) = 15.0f;
