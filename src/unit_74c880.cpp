@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Camera.h"
 #include "Unk_70a21d.h"
 #include "Matrix.h"
 #include "Vector.h"
@@ -1576,11 +1577,7 @@ void RenderMirror() {
 struct CMirrorZone_753 { char pad[0x10]; float dist; signed char nx, ny, nz; signed char flags; }; // +0x17 flags
 CMirrorZone_753* Func_7603b0(CVector p);   // 0x7603b0 the mirror zone containing p
 char* FindPlayerVehicle_560da0(int player, bool remote); // 0x560da0
-struct CCameraMir_753 {
-    bool IsSphereVisible(const CVector* c, float r, const void* m); // 0x421df0
-    void Func_517c50(bool on, float x, float y, float z, float w, CMatrix* m); // 0x517c50
-};
-extern CCameraMir_753 gCameraMir_753;      // 0xbfc448
+extern CCamera gCameraMir_753;      // 0xbfc448
 extern CPlaceable gCameraP_753;            // 0xbfc448
 extern char g_bfcdb8;        // 0xbfcdb8
 extern char gCamMat_bfce94[];              // 0xbfce94
@@ -1640,8 +1637,8 @@ void SetupMirrors() {
             m.x = (q[1].x + q[0].x + q[2].x + q[3].x) * 0.25f;
             m.y = (q[1].y + q[0].y + q[2].y + q[3].y) * 0.25f;
             m.z = (q[1].z + q[0].z + q[2].z + q[3].z) * 0.25f;
-            if (gCameraMir_753.IsSphereVisible(&m, 8.0f, gCamMat_bfce94) ||
-                (g_bfcdb8 && gCameraMir_753.IsSphereVisible(&m, 8.0f, gCamMatrix2)))
+            if (gCameraMir_753.IsSphereVisibleM(&m, 8.0f, gCamMat_bfce94) ||
+                (g_bfcdb8 && gCameraMir_753.IsSphereVisibleM(&m, 8.0f, gCamMatrix2)))
                 visible = true;
         }
         if (!visible)
