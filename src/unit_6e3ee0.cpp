@@ -272,10 +272,10 @@ void CBike::Func_6e5900() {
         Vfunc54();
 }
 
-struct CBikeSh_758 { void CalculateLeanMatrix(); };
+struct CBikeSh_758 { void UpdateLeanMatrix(); };
 
 // 0x6e5920
-void CBikeSh_758::CalculateLeanMatrix() {
+void CBikeSh_758::UpdateLeanMatrix() {
     char* bike = (char*)this;
     if (bike[0x5c8])
         return;

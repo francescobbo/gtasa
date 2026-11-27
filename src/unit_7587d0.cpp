@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "Bike.h"
 #include "Veh.h"
 #include "Pad.h"
 #include "Vector.h"
@@ -126,7 +127,6 @@ struct CShadowData_758 {      // the collision model's shadow mesh (+0x2c)
     void GetVertex(CVector* out, int i); // 0x41a3d0
 };
 struct CTransformSh_758 { void UpdateMatrix(void* m); };              // 0x5600f0
-struct CBikeSh_758 { void CalculateLeanMatrix(); };                   // 0x6e5920 (fills +0x5cc)
 void TransformPoints(CVector* out, int n, CMatrix* m, CVector* in); // 0x55fb20
 extern CVector gDir;  // 0x94d4c8 (shadow light direction, 0x759800)
 extern short* gShadowEdges_d0bba8;   // 0xd0bba8
@@ -146,7 +146,7 @@ static bool BuildShadowVolume_758(CListRec_759* rec, float len, bool vehicle) {
     }
     CMatrix* mat = *(CMatrix**)(e + 0x14);
     if (vehicle && (e[0x36] & 7) == 2 && *(int*)(e + 0x590) == 9) {
-        ((CBikeSh_758*)e)->CalculateLeanMatrix();
+        ((CBike*)e)->UpdateLeanMatrix();
         mat = (CMatrix*)(e + 0x5cc);
     }
     CMatrix inv;
