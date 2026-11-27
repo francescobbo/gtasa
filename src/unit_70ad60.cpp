@@ -2141,7 +2141,6 @@ struct CColModelOps_7196 {
     void Func_41a5a0();                          // 0x41a5a0
     void Func_41a540(void* src);                 // 0x41a540 copied from src
 };
-struct CEntityRef_7196 { void RegisterReference(CVehicleSC_7196** ref); }; // 0x568e60
 extern char* gModelInfos_7196[];                 // 0xb12818
 // a special col model slot for the vehicle (+0x48b; flag 0x4000000 of +0x40): kept if it has one, else the
 // first free of 4 gets a copy of its model's col model; false when all are used
@@ -2160,7 +2159,7 @@ bool CVehicleSC_7196::Func_719630() {
     *(unsigned*)(v + 0x40) |= 0x4000000;
     v[0x48b] = (char)i;
     gSpecialColVehicles_cb92d8[i] = this;
-    ((CEntityRef_7196*)this)->RegisterReference(&gSpecialColVehicles_cb92d8[i]);
+    ((CEntity*)this)->RegisterReference((void **)(&gSpecialColVehicles_cb92d8[i]));
     CColModel_41a* c = &gColModel[i];
     Func_417120(c);
     if (!c->data)
