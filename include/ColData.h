@@ -7,4 +7,11 @@ class CColData {
 public:
     void RemoveVolumes(); // 0x419dc0  (from unit_419b40.cpp)
     void GetVertex(CVector* out, int i); // 0x41a380  (from unit_5f1820.cpp)
+    int Func_552e30(); // 0x552e30 count of the 0x20-byte records at +0x10 (field_6), 0 when bit 0 of field_7 is set
+    char field_0[6];          // +0x0
+    signed char field_6;      // +0x6 record count (0x552e30)
+    unsigned char field_7;    // +0x7 flags (0x552e30)
+    int field_8;              // +0x8
+    int field_c;              // +0xc
+    char* field_10;           // +0x10 0x20-byte records (two points: +0, +0x10; 0x55ee80)
 };
