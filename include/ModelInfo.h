@@ -6,4 +6,6 @@ class CModelInfo {
 public:
     void ChooseVehicleColour(char* c1, char* c2, char* c3, char* c4, int a); // 0x4d2800  (from unit_44a000.cpp)
     char* Get2dEffect(int i); // 0x4cec80  (from unit_4b3370.cpp)
+    void Func_4ceb80();     // 0x4ceb80  (from unit_4ce300.cpp)
+    void DeleteCollision(); // 0x4cec50  (from unit_4ce300.cpp)
 };
