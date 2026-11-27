@@ -782,8 +782,7 @@ extern char g_abb8f6;                         // 0xabb8f6
 int  AddDiamond(float x, float y, float z, int a); // 0x74d390
 void RemoveDiamond(int a);                       // 0x74d450
 void Func_68a630();                            // 0x68a630
-struct CText_f { char* Get(const char* key); };  // 0x6cda20
-extern CText_f gText_f;                          // 0x949960
+extern CText gText_f;                          // 0x949960
 char Func_594c10();                            // 0x594c10
 void GxtStrncpy(char* dst, const char* src, unsigned short n); // 0x6cb690
 void ExpandKeyTokens(char* s);                 // 0x6cbc50
