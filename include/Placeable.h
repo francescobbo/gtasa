@@ -138,7 +138,7 @@ public:
     void Func_543dc0();                       // 0x543dc0 (2d effects of type 7, after rendering)
     void Func_544b50();                       // 0x544b50 tree sway in the wind (the rw frame's at vector)
     CVector* Func_542c80(CVector* out, int id); // 0x542c80 world position of the model's 2d effect (type 8) id
-    char* Func_542d10(unsigned type, bool check); // 0x542d10 a random 2d effect of the type
+    char* Get2dEffect(unsigned type, bool check); // 0x542d10 a random 2d effect of the type
     void GetOffset_542de0(CVector* out, CVector* v);     // 0x542de0 matrix (or simple transform) * v
     CVector* GetOffset_542e50(CVector* out, CVector* v); // 0x542e50 the same, returning out
     float GetDistanceFromCentreOfMassToBase(); // 0x546c30 deletes the rw object, drops an unused model (0x408cd0), sets the index

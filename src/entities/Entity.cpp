@@ -231,7 +231,7 @@ CVector* CEntity::Func_542c80(CVector* out, int id) {
 // a random one of the model's 2d effects of the type (at most 32 considered); with check, only
 // effects the attractor manager has space for
 // 0x542d10
-char* CEntity::Func_542d10(unsigned type, bool check) {
+char* CEntity::Get2dEffect(unsigned type, bool check) {
     char* mi = gModelInfos_542[m_modelIndex];
     char* found[32];
     int n = 0;

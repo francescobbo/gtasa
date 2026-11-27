@@ -1521,7 +1521,6 @@ void Func_632380(CEntity* dummy) {
 
 
 void FindObjectsInRange_57dc80(CVector* c, float r, bool a2, short* count, short max, CEntity** out, bool a6, bool a7, bool a8, bool a9, bool a10); // 0x57dc80
-struct CEntity2dfx_633 { char* Get2dEffect(int type, int i); }; // 0x542d10 (thiscall on the entity)
 extern CCamera gCamera_633;            // 0xbfc448
 extern unsigned char gClockHours_633;      // 0xbfd4c7
 extern char g_c9d00e;                  // 0xc9d00e
@@ -2028,7 +2027,7 @@ int Func_6337f0(CVector pos, float seenLo, float seenHi, float lo, float hi, int
             CEntity* e = list[i];
             if (!e->m_rwObject || gCurrArea != ((unsigned char*)e)[0x2f])
                 continue;
-            char* fx = ((CEntity2dfx_633*)e)->Get2dEffect(3, 1);
+            char* fx = ((CEntity*)e)->Get2dEffect(3, 1);
             if (!fx)
                 continue;
             char t = fx[0x34];
