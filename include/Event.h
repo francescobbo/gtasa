@@ -1,4 +1,5 @@
 #pragma once
+struct CVector;
 class CEntity;
 class CPed;
 #include "Pool.h"
@@ -63,6 +64,14 @@ public:
     void* Func_686230(CPed* ped, int a); // 0x686230  (from TaskComplexGangFollower.cpp)
     void Func_6862b0(); // 0x6862b0  (from TaskComplexGangFollower.cpp)
     bool Func_4b33e0(); // 0x4b33e0  (from unit_664260.cpp)
+    void* Func_4b4070(short piece, float imp, CEntity* e, CVector* n, CVector* p, int a, short b); // 0x4b4070 CEventVehicleCollision  (from unit_61bb76.cpp)
+    void Func_4b4150();  // 0x4b4150  (from unit_61bb76.cpp)
+    void* Func_4b4500(unsigned short piece, float imp, CEntity* e, CVector* n, CVector* p, int mode); // 0x4b4500 CEventObjectCollision  (from unit_61bb76.cpp)
+    void Func_4b45d0();  // 0x4b45d0  (from unit_61bb76.cpp)
+    void* Func_4b4700(short piece, float imp, CEntity* e, CVector* n, CVector* p, short mode); // 0x4b4700 CEventBuildingCollision  (from unit_61bb76.cpp)
+    void Func_4b47e0();  // 0x4b47e0  (from unit_61bb76.cpp)
+    void Func_5faa00();  // 0x5faa00  (from unit_61bb76.cpp)
+    void* Func_5fc2f0(CEntity* e, float level, int time, CVector* pos); // 0x5fc2f0 CEventSoundQuiet  (from unit_61bb76.cpp)
 
     int  field_4; // +0x4, zeroed in ctor
     bool field_8; // +0x8, zeroed in ctor (byte store)

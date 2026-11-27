@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Event.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -1793,18 +1794,6 @@ struct CEventDamageRaw_620 {
     void Func_4b5190();           // 0x4b5190
     bool Func_4bb140(CEntity* e); // 0x4bb140
 };
-struct CEventCollRaw_620 {
-    void* Func_4b4070(short piece, float imp, CEntity* e, CVector* n, CVector* p, int a, short b); // 0x4b4070 CEventVehicleCollision
-    void Func_4b4150();  // 0x4b4150
-    void* Func_4b4500(unsigned short piece, float imp, CEntity* e, CVector* n, CVector* p, int mode); // 0x4b4500 CEventObjectCollision
-    void Func_4b45d0();  // 0x4b45d0
-    void* Func_4b4700(short piece, float imp, CEntity* e, CVector* n, CVector* p, short mode); // 0x4b4700 CEventBuildingCollision
-    void Func_4b47e0();  // 0x4b47e0
-    void* Func_4b7090(CEntity* ped); // 0x4b7090 CEventAcquaintancePed
-    void Func_4b7100();  // 0x4b7100
-    void* Func_5fc2f0(CEntity* e, float level, int time, CVector* pos); // 0x5fc2f0 CEventSoundQuiet
-    void Func_5faa00();  // 0x5faa00
-};
 extern char gVtbl_CEventAcquaintancePedHate[]; // 0x8a2194
 struct CIntelHate_620 { void Func_422240(int a); }; // 0x422240
 struct CPlayerDataView_620 { bool Func_5bb690(); }; // 0x5bb690 (on the player data's +0x4)
@@ -1947,9 +1936,9 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
         {
             int r = ((CUnk_61bb76*)ped->m_intelligence)->Func_61e170();
             char ev[0x40];
-            ((CEventCollRaw_620*)ev)->Func_4b4070(piece, d8, other, normal, point, r, 0);
+            ((CEvent*)ev)->Func_4b4070(piece, d8, other, normal, point, r, 0);
             events->Add((CEvent*)ev, 0);
-            ((CEventCollRaw_620*)ev)->Func_4b4150();
+            ((CEvent*)ev)->Func_4b4150();
         }
         break;
     }
@@ -1967,11 +1956,11 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
             ped->Func_60bd00(0x1c, 0, 1.0f, 0, 0, 0);
             if (ped->m_acquaintance.GetAcquaintances(4) & Func_6251d0(op->m_pedType)) {
                 char h[0x20];
-                ((CEventCollRaw_620*)h)->Func_4b7090(op);
+                ((CEvent*)h)->Func_4b7090(op);
                 *(void**)h = gVtbl_CEventAcquaintancePedHate;
                 events->Add((CEvent*)h, 0);
                 *(void**)h = gVtbl_CEventAcquaintancePedHate;
-                ((CEventCollRaw_620*)h)->Func_4b7100();
+                ((CEvent*)h)->Func_4b7100();
             }
         } else {
             CEventPedCollisionWithPed ev(piece, d8, (CReferenced*)other, normal, point, (short)mode, (short)r);
@@ -1994,11 +1983,11 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
             ((CIntelHate_620*)op->m_intelligence)->Func_422240(1);
             if (op->m_acquaintance.GetAcquaintances(4) & Func_6251d0(ped->m_pedType)) {
                 char h[0x20];
-                ((CEventCollRaw_620*)h)->Func_4b7090(ped);
+                ((CEvent*)h)->Func_4b7090(ped);
                 *(void**)h = gVtbl_CEventAcquaintancePedHate;
                 oe->Add((CEvent*)h, 0);
                 *(void**)h = gVtbl_CEventAcquaintancePedHate;
-                ((CEventCollRaw_620*)h)->Func_4b7100();
+                ((CEvent*)h)->Func_4b7100();
             }
         } else {
             CEventPedCollisionWithPed ev(piece, d8, (CReferenced*)ped, &n, point, (short)mode, (short)r);
@@ -2029,16 +2018,16 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
             break;
         }
         char ev[0x40];
-        ((CEventCollRaw_620*)ev)->Func_4b4500(piece, d8, e, normal, point, mode);
+        ((CEvent*)ev)->Func_4b4500(piece, d8, e, normal, point, mode);
         events->Add((CEvent*)ev, 0);
-        ((CEventCollRaw_620*)ev)->Func_4b45d0();
+        ((CEvent*)ev)->Func_4b45d0();
         break;
     }
     case 1: { // a building
         char ev[0x40];
-        ((CEventCollRaw_620*)ev)->Func_4b4700(piece, d8, e, normal, point, (short)mode);
+        ((CEvent*)ev)->Func_4b4700(piece, d8, e, normal, point, (short)mode);
         events->Add((CEvent*)ev, 0);
-        ((CEventCollRaw_620*)ev)->Func_4b47e0();
+        ((CEvent*)ev)->Func_4b47e0();
         break;
     }
     }
@@ -2066,9 +2055,9 @@ void CCollisionHandler_620::Func_620a50(CPed* ped, CEventGroupView_61f* events) 
             CVector zero;
             zero.x = zero.y = zero.z = 0.0f;
             char ev[0x40];
-            ((CEventCollRaw_620*)ev)->Func_5fc2f0(ped, level, -1, &zero);
+            ((CEvent*)ev)->Func_5fc2f0(ped, level, -1, &zero);
             GetEventGlobalGroup()->Add((CEvent*)ev, 0);
-            ((CEventCollRaw_620*)ev)->Func_5faa00();
+            ((CEvent*)ev)->Func_5faa00();
         }
     }
 out:
