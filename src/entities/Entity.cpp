@@ -1169,6 +1169,75 @@ char* CEntity::GetColModel() {
     return *(char**)(gModelInfos_542[m_modelIndex] + 0x14);
 }
 
+// inline vector arithmetic as the original has it here (the out-of-line operators are 0x410200-0x410280)
+static inline CVector VecAdd_545(const CVector& a, const CVector& b) { CVector r = {a.x + b.x, a.y + b.y, a.z + b.z}; return r; }
+static inline CVector VecSub_545(const CVector& a, const CVector& b) { CVector r = {a.x - b.x, a.y - b.y, a.z - b.z}; return r; }
+static inline CVector VecScale_545(float f, const CVector& v) { CVector r = {f * v.x, f * v.y, f * v.z}; return r; }
+// the four ground corners (z = the position's) of the col box's projection: the longest of the
+// matrix rows' xy extents gives the long axis, the other two the width
+// 0x545050
+void CEntity::Func_545050(CVector* o1, CVector* o2, CVector* o3, CVector* o4) {
+    float mx = sqrtf(GetMatrixInl_542(this)->right.x * GetMatrixInl_542(this)->right.x +
+                     GetMatrixInl_542(this)->right.y * GetMatrixInl_542(this)->right.y);
+    float my = sqrtf(GetMatrixInl_542(this)->up.x * GetMatrixInl_542(this)->up.x +
+                     GetMatrixInl_542(this)->up.y * GetMatrixInl_542(this)->up.y);
+    float mz = sqrtf(GetMatrixInl_542(this)->at.x * GetMatrixInl_542(this)->at.x +
+                     GetMatrixInl_542(this)->at.y * GetMatrixInl_542(this)->at.y);
+    float* box = *(float**)(gModelInfos_542[m_modelIndex] + 0x14);
+    float sx = (*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[3] > -(*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[0]
+                   ? box[3] : -box[0];
+    float sy = (*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[4] > -(*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[1]
+                   ? box[4] : -box[1];
+    float sz = (*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[5] > -(*(float**)(gModelInfos_542[m_modelIndex] + 0x14))[2]
+                   ? box[5] : -box[2];
+    float dx = sx * mx * 2.0f;
+    float dy = sy * my * 2.0f;
+    float dz = sz * mz * 2.0f;
+    CVector dir, c1, c2;
+    float a, b, c, d;
+    if (dx > dy && dx > dz) {
+        CVector t = {GetMatrixInl_542(this)->right.x, GetMatrixInl_542(this)->right.y, 0.0f};
+        dir = t;
+        c1 = VecAdd_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sx, dir));
+        c2 = VecSub_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sx, dir));
+        dir.Normalise();
+        a = (GetMatrixInl_542(this)->up.y * dir.y + GetMatrixInl_542(this)->up.x * dir.x) * sy;
+        c = (GetMatrixInl_542(this)->up.y * dir.x - GetMatrixInl_542(this)->up.x * dir.y) * sy;
+        b = (GetMatrixInl_542(this)->at.y * dir.y + GetMatrixInl_542(this)->at.x * dir.x) * sz;
+        d = (GetMatrixInl_542(this)->at.y * dir.x - GetMatrixInl_542(this)->at.x * dir.y) * sz;
+    } else if (dy > dz) {
+        CVector t = {GetMatrixInl_542(this)->up.x, GetMatrixInl_542(this)->up.y, 0.0f};
+        dir = t;
+        c1 = VecAdd_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sy, dir));
+        c2 = VecSub_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sy, dir));
+        dir.Normalise();
+        a = (GetMatrixInl_542(this)->right.y * dir.y + GetMatrixInl_542(this)->right.x * dir.x) * sx;
+        c = (GetMatrixInl_542(this)->right.y * dir.x - GetMatrixInl_542(this)->right.x * dir.y) * sx;
+        b = (GetMatrixInl_542(this)->at.y * dir.y + GetMatrixInl_542(this)->at.x * dir.x) * sz;
+        d = (GetMatrixInl_542(this)->at.y * dir.x - GetMatrixInl_542(this)->at.x * dir.y) * sz;
+    } else {
+        CVector t = {GetMatrixInl_542(this)->at.x, GetMatrixInl_542(this)->at.y, 0.0f};
+        dir = t;
+        c1 = VecAdd_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sz, dir));
+        c2 = VecSub_545(m_matrix ? m_matrix->pos : *(CVector*)&m_placement, VecScale_545(sz, dir));
+        dir.Normalise();
+        a = (GetMatrixInl_542(this)->right.y * dir.y + GetMatrixInl_542(this)->right.x * dir.x) * sx;
+        c = (GetMatrixInl_542(this)->right.y * dir.x - GetMatrixInl_542(this)->right.x * dir.y) * sx;
+        b = (GetMatrixInl_542(this)->up.x * dir.x + GetMatrixInl_542(this)->up.y * dir.y) * sy;
+        d = (GetMatrixInl_542(this)->up.y * dir.x - GetMatrixInl_542(this)->up.x * dir.y) * sy;
+    }
+    CVector perp = {dir.y, -dir.x, 0.0f};
+    float w1 = (b < 0.0f ? -b : b) + (a < 0.0f ? -a : a);
+    float w2 = (d < 0.0f ? -d : d) + (c < 0.0f ? -c : c);
+    CVector pw = VecScale_545(w2, perp);
+    CVector dw = VecScale_545(w1, dir);
+    *o1 = VecSub_545(VecAdd_545(c1, dw), pw);
+    *o2 = VecAdd_545(VecAdd_545(c1, pw), dw);
+    *o3 = VecAdd_545(VecSub_545(c2, pw), dw);
+    *o4 = VecSub_545(VecSub_545(c2, pw), dw);
+    o1->z = o2->z = o3->z = o4->z = (m_matrix ? m_matrix->pos : *(CVector*)&m_placement).z;
+}
+
 // ~CEntity: the lod loses a child, the rw object goes, references are cleared
 // 0x545c80
 CEntity::~CEntity() {

@@ -78,9 +78,10 @@ public:
     void* Func_46f200();           // 0x46f200 the rw object's frame matrix (+0x10)
     void Func_734b90();            // 0x734b90 deactivates the object groups this entity owns (unit_734240.cpp)
     void Func_731390();            // 0x731390 (lights of the model's 2d effects)
-    bool Func_5429a0(int x, int y);
+    bool Func_5429a0(int x, int y); // 0x5429a0 the bound rect's centre is in sector (x, y)
     bool Func_544210();            // 0x544210 the col box is not beyond the frustum planes
-    void Func_544d30();            // 0x544d30 the matrix sways (wind table walk) // 0x5429a0 the bound rect's centre is in sector (x, y)
+    void Func_544d30();            // 0x544d30 the matrix sways (wind table walk)
+    void Func_545050(CVector* o1, CVector* o2, CVector* o3, CVector* o4); // 0x545050 the col box's ground corners
     void Func_542bb0(int a);       // 0x542bb0 0x542b70 on every material of the rw object
     bool Func_543f10(CEntity* e);  // 0x543f10 the col models' bounding spheres overlap
     int IsStaticOrWaitingForCollision();             // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)
