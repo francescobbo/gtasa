@@ -237,12 +237,7 @@ extern int gSaveSlotState[]; // 0xca3c54
 extern unsigned gTime2_c0fd78_top; // 0xc0fd78
 extern unsigned char gMouseCur[0x14]; // 0xc007b8: current mouse (bytes)
 extern unsigned char gMouseOld[0x14]; // 0xc007cc: previous mouse
-struct CAudioEngine_593ec0 {
-    void Func_512f80(int ev, float a, float b); // 0x512f80: front-end sound
-    void Func_5130f0(int a, int b);             // 0x5130f0
-    void Func_5140c0(unsigned char station, int b); // 0x5140c0: radio preview
-};
-extern CAudioEngine_593ec0 gAudio_93c998_593;                          // 0x93c998
+extern CAudio gAudio_93c998_593;                          // 0x93c998
 extern char          gArr_c100d0[];  // 0xc100d0: 0x190-byte player records, +0 ped, +0xb0 another pointer
 extern unsigned char gPlayerIndex;  // 0xc100bc: current player index
 extern float g_c0fd58; // 0xc0fd58
@@ -707,7 +702,7 @@ void CClass_c33938::Func_587310(int pageArg) {
         MD(0x54) = 9;
     if (MB(0x15a) == 3) {
         gAudio_93c998_593.Func_5130f0(0, 0);
-        gAudio_93c998_593.Func_512f80(0x23, 0.0f, 1.0f);
+        gAudio_93c998_593.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
     }
     if (MB(0x159) == 3)
         gAudio_93c998_593.Func_5140c0(MB(0x52), 0);
@@ -1199,7 +1194,7 @@ do_toggle:
         return;
     }
     if ((!MB(0x35) || !MB(0x33)) && !MB(0x60)) {
-        gAudio_93c998_593.Func_512f80(0, 0.0f, 1.0f);
+        gAudio_93c998_593.ReportFrontendAudioEvent(0, 0.0f, 1.0f);
         gAudio_93c998_58a690.Func_513970();
     }
     MB(0x5c) = !MB(0x5c);
@@ -1209,7 +1204,7 @@ do_toggle:
         MB(0x5c) = 1;
     if (!MB(0x5c)) {
         gAudio_93c998_58a690.Func_5130f0(0, 0);
-        gAudio_93c998_593.Func_512f80(0x23, 0.0f, 1.0f);
+        gAudio_93c998_593.ReportFrontendAudioEvent(0x23, 0.0f, 1.0f);
         if ((signed char)MB(0x30) >= 0) {
             Func_59d750(MB(0x30));
             MB(0x30) = 0x9d;
@@ -1277,7 +1272,7 @@ start:
         Func_54dbc0();
         Func_54da10(0, 0, 0, 0, 0, 0, 0xff);
         Func_54dbc0();
-        gAudio_93c998_593.Func_512f80(0, 0.0f, 1.0f);
+        gAudio_93c998_593.ReportFrontendAudioEvent(0, 0.0f, 1.0f);
         gAudio_93c998_58a690.Func_513970();
         g_c3546c = *(short*)(GetPad_58a690(MB(0xe6))->data + 0x10e);
         *(short*)(GetPad_58a690(MB(0xe6))->data + 0x10e) = 1;
@@ -1999,7 +1994,7 @@ void CClass_c33938::Func_58f230(char down, char up, char enter, char back, char 
         return;
     if (Func_587ad0() > 1 && down) {
         if (MB(0x159) != 5)
-            gAudio_93c998_593.Func_512f80(3, 0.0f, 1.0f);
+            gAudio_93c998_593.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         MD(0x54)++;
         int base = (signed char)MB(0x159) * 0xe2;
         int i = MD(0x54);
@@ -2010,7 +2005,7 @@ void CClass_c33938::Func_58f230(char down, char up, char enter, char back, char 
     }
     if (Func_587ad0() > 1 && up) {
         if (MB(0x159) != 5)
-            gAudio_93c998_593.Func_512f80(3, 0.0f, 1.0f);
+            gAudio_93c998_593.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
         int i = MD(0x54);
         int base = (signed char)MB(0x159) * 0xe2;
         if ((int)(gMenuPages_940a32[base] == 1) < i) {
@@ -2037,7 +2032,7 @@ void CClass_c33938::Func_58f230(char down, char up, char enter, char back, char 
             int ev = 1;
             if (!MB(0xf0) && target >= 1 && target <= 8 && gSaveSlots_ca3c50[MD(0x54)])
                 ev = 4;
-            gAudio_93c998_593.Func_512f80(ev, 0.0f, 1.0f);
+            gAudio_93c998_593.ReportFrontendAudioEvent(ev, 0.0f, 1.0f);
         }
     }
     if (lr && gMenuPages_940a32[MD(0x54) * 0x12 + (signed char)MB(0x159) * 0xe2 + 9] == 0xc) {
@@ -2046,11 +2041,11 @@ void CClass_c33938::Func_58f230(char down, char up, char enter, char back, char 
     }
     if (back) {
         if (MB(0x1ae5)) {
-            gAudio_93c998_593.Func_512f80(2, 0.0f, 1.0f);
+            gAudio_93c998_593.ReportFrontendAudioEvent(2, 0.0f, 1.0f);
             Func_587310(-2);
             return;
         }
-        gAudio_93c998_593.Func_512f80(4, 0.0f, 1.0f);
+        gAudio_93c998_593.ReportFrontendAudioEvent(4, 0.0f, 1.0f);
     }
 }
 
@@ -2833,7 +2828,7 @@ void CClass_c33938::Func_591980(int kind) {
         key = MD(0x1ae0);
         MB(0x1ae4) = gObj_bfd4e0.IsPadBindingReserved(action) != 0;
     }
-    gAudio_93c998_593.Func_512f80(cancel || reserved ? 4 : 1, 0.0f, 1.0f);
+    gAudio_93c998_593.ReportFrontendAudioEvent(cancel || reserved ? 4 : 1, 0.0f, 1.0f);
     if (reserved || MB(0x1ae4))
         return;
     if (!cancel && MB(0x1b07)) {
@@ -2959,7 +2954,7 @@ bool CClass_c33938::Func_592560() {
                 MD(0x38) = -1;
                 MW(0x1b04) = 0;
             } else if (MB(0x1b06)) {
-                gAudio_93c998_593.Func_512f80(1, 0.0f, 1.0f);
+                gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
                 MB(0x1b10) = 0;
                 MW(0x1b06) = 0x100;
             } else {
@@ -3125,7 +3120,7 @@ void CClass_c33938::Func_592ff0(char* enter, char* back) {
         if (MD(0x1afc) == 3)
             *back = 1;
         else if (MD(0x1afc) == 4) {
-            gAudio_93c998_593.Func_512f80(1, 0.0f, 1.0f);
+            gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
             MD(0x1afc) = 5;
         }
     }
@@ -3266,7 +3261,7 @@ void CClass_c33938::Func_593ec0() {
             MD(0x1b00)++;
             MD(0x54)++;
         }
-        gAudio_93c998_593.Func_512f80(3, 0.0f, 1.0f);
+        gAudio_93c998_593.ReportFrontendAudioEvent(3, 0.0f, 1.0f);
     }
     MD(0x1af8) = MD(0xbc);
     MD(0x1af4) = MD(0xb8);
@@ -3339,10 +3334,10 @@ void CClass_c33938::Func_593ec0() {
         if (sound) {
             switch (PG(MD(0x54))) {
             case 0x1b: case 0x1c: case 0x3d: case 0x3e:
-                gAudio_93c998_593.Func_512f80(1, 0.0f, 1.0f);
+                gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
                 break;
             case 0x1d:
-                gAudio_93c998_593.Func_512f80(5, 0.0f, 1.0f);
+                gAudio_93c998_593.ReportFrontendAudioEvent(5, 0.0f, 1.0f);
                 break;
             }
         }
@@ -3408,7 +3403,7 @@ void CClass_c33938::Func_593ec0() {
             case 0x20: case 0x39: case 0x3d: case 0x3e:
                 break;
             default:
-                gAudio_93c998_593.Func_512f80(1, 0.0f, 1.0f);
+                gAudio_93c998_593.ReportFrontendAudioEvent(1, 0.0f, 1.0f);
             }
         }
     }
@@ -4250,7 +4245,7 @@ void Func_597b40() {
                                                               (float)(gScreenH / 448.0 * 28.0),
                                                               gHelpShown_c355a8) + 3);
             Font_736d70((float)SW);
-            gAudio_93c998_593.Func_512f80(0x20, 0.0f, 1.0f);
+            gAudio_93c998_593.ReportFrontendAudioEvent(0x20, 0.0f, 1.0f);
             break;
         case 1: case 2: case 3: case 4:
             gHelpTime = 5;
