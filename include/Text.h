@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CText {
 public:
+    char* Get(const char* key); // 0x6cda20  (from unit_439140.cpp)
 };

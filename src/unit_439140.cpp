@@ -1,4 +1,5 @@
 #include "Pool.h"
+#include "Text.h"
 #include "Placeable.h"
 #include <string.h>
 #include <stdlib.h>
@@ -287,8 +288,7 @@ extern void (*gCheatFuncs_9142d8[0x5c])(); // 0x9142d8
 extern char gCheatActive_9e0c58[0x5c];     // 0x9e0c58
 extern char g_9e0cb4;             // 0x9e0cb4
 unsigned GetUppercaseKey(const char* s); // 0x54d060
-struct CText_43b { char* Get(const char* key); }; // 0x6cda20
-extern CText_43b gText;                 // 0x949960
+extern CText gText;                 // 0x949960
 void SetHelpMessage(const char* text, int a, int b, int c); // 0x594cb0
 void IncrementStat(unsigned short stat, float v);           // 0x572cd0
 // keys pressed this frame go to the front of the cheat string; every suffix (6 keys or more) of it is
