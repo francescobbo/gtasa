@@ -1627,9 +1627,6 @@ struct CPedIntel_6029 {
     CTask* Func_61d4b0(); // 0x61d4b0
     CTask* Func_61d4f0(); // 0x61d4f0
 };
-struct CTaskMgr_6029 {
-    void* FindTaskByType(int type); // 0x6ad8f0
-};
 struct CPedMember50c_6029 {
     void Func_61a140(); // 0x61a140
 };
@@ -1743,11 +1740,11 @@ void CPed::DoPreRender() {
     if ((m_flags & 0x80) && (short)gRtShadowIntensity) {
         char task2bd = 0, inCarTask = 0;
         char* t2bd = 0;
-        CTaskMgr_6029* tm = (CTaskMgr_6029*)((char*)m_intelligence + 4);
+        CTaskMgr* tm = (CTaskMgr*)((char*)m_intelligence + 4);
         if (*(unsigned*)(p + 0x46c) & 0x100) {
             if (tm->FindTaskByType(0x2c0))
                 inCarTask = 1;
-            else if (((CTaskMgr_6029*)((char*)m_intelligence + 4))->FindTaskByType(0x2bf))
+            else if (((CTaskMgr*)((char*)m_intelligence + 4))->FindTaskByType(0x2bf))
                 inCarTask = 1;
         } else {
             t2bd = (char*)tm->FindTaskByType(0x2bd);
