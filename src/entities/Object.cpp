@@ -527,7 +527,6 @@ void CObject::GetCollisionFlags(int a0, int a1, int a2, int a3, int a4, int a5) 
                     m_ignoredCollisionEntity = (int)e;
                 }
             }
-            inv.Func_5b1130();
             goto end;
         }
         if (m_modelIndex == 0x156 && t == 3 && e->m_matrix->pos.z > m_matrix->pos.z) {
@@ -841,6 +840,30 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
     int broke = 0;
     if (damage * *(float*)(d + 0x18) > 150.0 || m_health == 0.0f) {
         switch ((unsigned char)m_damageEffect) {
+        case 200:
+        case 202: {
+            CVector v;
+            v.x = *(float*)(d + 0x38);
+            v.y = *(float*)(d + 0x3c);
+            v.z = *(float*)(d + 0x40);
+            gBreakMgr_5b5110.Func_5b58a0(this, &v, *(float*)(d + 0x44),
+                                          damage * *(float*)(d + 0x18) > 150.0f * *(float*)(d + 0x34));
+            m_flags &= ~0x81;
+            if (!IsStaticOrWaitingForCollision())
+                RemoveFromMovingList();
+            m_flags |= 4;
+            m_moveSpeed[0] = 0.0f;
+            m_moveSpeed[1] = 0.0f;
+            m_moveSpeed[2] = 0.0f;
+            m_turnSpeed[0] = 0.0f;
+            m_turnSpeed[1] = 0.0f;
+            m_turnSpeed[2] = 0.0f;
+            m_physicalFlags |= 0x800000;
+            m_objectFlags |= 0x400;
+            DeleteRwObject();
+            broke = 1;
+            break;
+        }
         case 1:
             if (!(m_flags & 0x200)) {
                 DeleteRwObject();
@@ -883,30 +906,6 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
                 m_flags |= 0x200;
             }
             break;
-        case 200:
-        case 202: {
-            CVector v;
-            v.x = *(float*)(d + 0x38);
-            v.y = *(float*)(d + 0x3c);
-            v.z = *(float*)(d + 0x40);
-            gBreakMgr_5b5110.Func_5b58a0(this, &v, *(float*)(d + 0x44),
-                                          damage * *(float*)(d + 0x18) > 150.0f * *(float*)(d + 0x34));
-            m_flags &= ~0x81;
-            if (!IsStaticOrWaitingForCollision())
-                RemoveFromMovingList();
-            m_flags |= 4;
-            m_moveSpeed[0] = 0.0f;
-            m_moveSpeed[1] = 0.0f;
-            m_moveSpeed[2] = 0.0f;
-            m_turnSpeed[0] = 0.0f;
-            m_turnSpeed[1] = 0.0f;
-            m_turnSpeed[2] = 0.0f;
-            m_physicalFlags |= 0x800000;
-            m_objectFlags |= 0x400;
-            DeleteRwObject();
-            broke = 1;
-            break;
-        }
         }
         if (!(m_flags & 0x81))
             m_health = 0.0f;
@@ -948,7 +947,6 @@ void CObject::TakeDamage(float damage, void* colPoint, void* normal, CEntity* by
         r.y = q->y + r.y;
         r.z = q->z + r.z;
         fx = gFxManager.CreateFxSystem(*(CFxSystemBP**)((char*)m_objectData + 0x30), &r, 0, false);
-        m.Func_5b1130(); // sic: the original's local CMatrix has a real dtor (EH state); Matrix.h has none
     }
     if (fx)
         fx->PlayAndKill();
@@ -989,11 +987,10 @@ void CObject::Func_5b8490() {
             AddToMovingList();
         }
     }
-    char* d = (char*)m_objectData;
-    if (d[0x20] == 2) {
+    if (((char*)m_objectData)[0x20] == 2) {
         CMatrix m;
         m.Func_5b2440(m_matrix);
-        CVector off = *(CVector*)(d + 0x24);
+        CVector off = *(CVector*)((char*)m_objectData + 0x24);
         CVector t;
         CVector r = *Func_5b3260(&t, &m, &off);
         CVector* q = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
@@ -1003,7 +1000,6 @@ void CObject::Func_5b8490() {
         CFxSystem* fx = gFxManager.CreateFxSystem(*(CFxSystemBP**)((char*)m_objectData + 0x30), &r, 0, false);
         if (fx)
             fx->PlayAndKill();
-        m.Func_5b1130(); // sic: the original's local CMatrix has a real dtor (EH state); Matrix.h has none
     }
 }
 

@@ -153,7 +153,7 @@ void Func_5b10e0() {
 }
 
 // 0x5b1130
-CMatrixLink::~CMatrixLink() {
+CMatrix::~CMatrix() {
     if (m_ownsAttached && m_attached)
         RwMatrixDestroy_827260(m_attached);
 }
