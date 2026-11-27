@@ -1314,6 +1314,18 @@ extern double g_8a2430; // 0x8a2430
 extern double g_8a2528; // 0x8a2528
 extern float g_8ba1f8; // 0x8ba1f8
 
+// the x-first DotProduct the original inlines here (DotProductInline's y-first source gives other x87 code)
+static inline float Dot_67d(const CVector& a, const CVector& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+
+// CEventDamage_679 with the real ctor/dtor: the last flag is pushed as a bool (movzx), not via an inline copy
+struct CEventDamage_67d {
+    CEventDamage_67d(CEntity* by, unsigned time, int weapon, int piece, char direction, char b, bool c); // 0x4b5070
+    ~CEventDamage_67d(); // 0x4b5190
+    bool Func_4bb140(CEntity* ped); // 0x4bb140
+    unsigned data[0x38 / 4];
+    char response[0xc]; // +0x38
+};
+
 // 0x67d290
 bool CTaskSimpleKillPedWithCar::Vfunc7(void* p) {
     CPed* ped = (CPed*)p;
@@ -1321,13 +1333,10 @@ bool CTaskSimpleKillPedWithCar::Vfunc7(void* p) {
     CVehicle* vehicle = (CVehicle*)field_8;
     const CVector* origin = vehicle->m_matrix ? &vehicle->m_matrix->pos : (const CVector*)&vehicle->m_placement;
     CVector delta = {position->x - origin->x, position->y - origin->y, position->z - origin->z};
-    const CMatrix& matrix = *vehicle->m_matrix;
-    float side = DotProductInline(delta, matrix.right);
-    float along = DotProductInline(delta, matrix.up);
-    float above = DotProductInline(delta, matrix.at);
-    float forwardSpeed = vehicle->m_moveSpeed[1] * matrix.up.y
-                       + vehicle->m_moveSpeed[0] * matrix.up.x
-                       + vehicle->m_moveSpeed[2] * matrix.up.z;
+    float side = Dot_67d(delta, vehicle->m_matrix->right);
+    float along = Dot_67d(delta, vehicle->m_matrix->up);
+    float above = Dot_67d(delta, vehicle->m_matrix->at);
+    float forwardSpeed = DotProductInline(*(const CVector*)vehicle->m_moveSpeed, vehicle->m_matrix->up);
     const float* bounds = *(const float**)(gModelInfos_67d[vehicle->m_modelIndex] + 0x14);
     float right = bounds[3];
     float front = bounds[4];
@@ -1337,19 +1346,17 @@ bool CTaskSimpleKillPedWithCar::Vfunc7(void* p) {
     int damageDirection = Func_60f510(ped, field_8);
     int weapon = 0x31;
     int impact;
-    float lateralDistance = (float)fabs(side);
-    if (right * g_8ad5f0 < lateralDistance) {
+    float lateralDistance = (float)fabs((double)side); // one rounding (the float fabs overload rounds twice)
+    if (lateralDistance > right * g_8ad5f0) {
         impact = side > 0.0f ? 3 : 1;
         float end = forwardSpeed > 0.0f ? front : rear;
-        float reach = (float)(end * g_8ad750);
-        if (fabs(along) < fabs(reach)) {
+        if (fabs(along) < (float)fabs((double)(float)(end * g_8ad750))) { // rounding as in the original
             vehicle = (CVehicle*)field_8;
             weapon = 0x32;
-            CVector speed = {
-                (float)(vehicle->m_moveSpeed[0] * g_8a1e08),
-                (float)(vehicle->m_moveSpeed[1] * g_8a1e08),
-                (float)(vehicle->m_moveSpeed[2] * g_8a1e08)
-            };
+            float sx = (float)(vehicle->m_moveSpeed[0] * g_8a1e08);
+            float sy = (float)(vehicle->m_moveSpeed[1] * g_8a1e08);
+            float sz = (float)(vehicle->m_moveSpeed[2] * g_8a1e08);
+            CVector speed = {sx, sy, sz};
             *(CVector*)ped->m_moveSpeed = speed;
             ped->m_moveSpeed[2] = 0.0f;
             if (Func_54d7b0())
@@ -1357,45 +1364,48 @@ bool CTaskSimpleKillPedWithCar::Vfunc7(void* p) {
             if (damageDirection == 1 || damageDirection == 3)
                 damageDirection = 0;
         }
-    } else if (g_8a1d10 < above) {
+    } else if (above > g_8a1d10) {
+        weapon = 0x31; // sic: stored again here
         impact = 4;
         vehicle = (CVehicle*)field_8;
         const CMatrix& launchMatrix = *vehicle->m_matrix;
-        float height = launchMatrix.at.z * roof;
-        float tilt = launchMatrix.up.z;
+        float top;
         float travel;
-        if (tilt < g_8a2430) {
-            float offset = tilt * rear;
+        if (launchMatrix.up.z < g_8a2430) {
+            float offset = launchMatrix.up.z * rear;
+            float height = launchMatrix.at.z * roof;
             height += offset;
+            top = origin->z + height;
             travel = forwardSpeed > 0.0f ? front - rear : -rear;
-        } else if (tilt > g_8a1d10) {
-            float offset = tilt * front;
+        } else if (launchMatrix.up.z > g_8a1d10) {
+            float offset = launchMatrix.up.z * front;
+            float height = launchMatrix.at.z * roof;
             height += offset;
+            top = origin->z + height;
             travel = forwardSpeed > 0.0f ? front : front - rear;
         } else {
+            top = (float)(launchMatrix.at.z * roof) + origin->z; // operand order as in the original
             travel = forwardSpeed > 0.0f ? front : -rear;
         }
-        float top = origin->z + height;
-        CVector speed = VehicleSpeed_67d(vehicle);
-        float magnitudeSquared = speed.MagnitudeSqrInline();
-        float magnitude = (float)sqrt(magnitudeSquared);
-        float travelTime = travel / magnitude;
+        float magnitudeSquared = ((CVector*)vehicle->m_moveSpeed)->MagnitudeSqrInline();
+        float travelTime = travel / sqrt(magnitudeSquared);
         position = ped->m_matrix ? &ped->m_matrix->pos : (const CVector*)&ped->m_placement;
         float lift = (top - position->z) / travelTime;
+        CVector speed = *(CVector*)((CVehicle*)field_8)->m_moveSpeed;
         speed.Normalise();
-        ped->m_moveSpeed[0] = speed.x * lift;
-        ped->m_moveSpeed[1] = speed.y * lift;
-        ped->m_moveSpeed[2] = speed.z * lift;
+        speed.x *= lift;
+        speed.y *= lift;
+        speed.z *= lift;
+        *(CVector*)ped->m_moveSpeed = speed;
         ApplyWheelDetachImpulse(ped);
     } else {
         vehicle = (CVehicle*)field_8;
         impact = 5;
         weapon = 0x32;
-        CVector speed = {
-            (float)(vehicle->m_moveSpeed[0] * g_8a1e08),
-            (float)(vehicle->m_moveSpeed[1] * g_8a1e08),
-            (float)(vehicle->m_moveSpeed[2] * g_8a1e08)
-        };
+        float sx = (float)(vehicle->m_moveSpeed[0] * g_8a1e08);
+        float sy = (float)(vehicle->m_moveSpeed[1] * g_8a1e08);
+        float sz = (float)(vehicle->m_moveSpeed[2] * g_8a1e08);
+        CVector speed = {sx, sy, sz};
         *(CVector*)ped->m_moveSpeed = speed;
         ped->m_moveSpeed[2] = 0.0f;
         if (damageDirection == 1 || damageDirection == 3)
@@ -1407,8 +1417,8 @@ bool CTaskSimpleKillPedWithCar::Vfunc7(void* p) {
     CEventVehicleHitAndRun hit((CReferenced*)ped, field_8);
     GetEventGlobalGroup()->Add(&hit, false);
     CPedDamageCalc_679 calc((CEntity*)field_8, g_8ba1f8, weapon, 9, 0);
-    CEventDamage_679 damage((CEntity*)field_8, gTimeMs, weapon, 9, (char)damageDirection, false,
-                            (char)((ped->field_46c >> 8) & 1));
+    CEventDamage_67d damage((CEntity*)field_8, gTimeMs, weapon, 9, (char)damageDirection, false,
+                            (bool)((ped->field_46c >> 8) & 1));
     switch (impact) {
     case 5: damage.data[0x20 / 4] = 9; break;
     case 4: damage.data[0x20 / 4] = 4; break;
@@ -1805,105 +1815,94 @@ void* CTaskComplexHitPedWithCar::Vfunc8(void* p) {
 
 // 0x67ecb0 target: ??_GCTaskComplexWalkRoundCar@@UAEPAXI@Z
 
-extern double g_8a1f70_67e; // 0x8a1f70
-extern double g_8a2238_67e; // 0x8a2238
-extern double g_8a1fc0_67e; // 0x8a1fc0
-extern double g_8a2270_67e; // 0x8a2270
 struct CPlaceableDetourPosition_67e {
     CVector* GetPosition(); // 0x4701d0
 };
+static inline void AddPoint_67e(CPointRoute* route, const CVector& point) {
+    if (route->count < 8)
+        route->points[route->count++] = point;
+}
 
 // Try one or both sides of the obstacle. Keep the first usable partial
 // route as a fallback if the direct search runs out of attempts.
 // 0x67ed50
 void CTaskComplexWalkRoundBuildingAttempt::Func_67ed50(void* p) {
-    CPed* ped = (CPed*)p;
+    int blocked = 0;
+    int sides = field_49_0 ? 2 : 1;
     ((CPointRoute*)field_c)->count = 0;
-    int sides = field_49_0 + 1;
     if (++field_4a < 20) {
-        int blocked = 0;
         int side = 1;
-        const CVector forwardOffset = {
-            (float)(field_2c.x * g_8a1f70_67e), (float)(field_2c.y * g_8a1f70_67e),
-            (float)(g_8a1f70_67e * field_2c.z)
-        };
+        CVector forwardOffset = {field_2c.x * 2.0f, field_2c.y * 2.0f, field_2c.z * 2.0f};
         do {
-            CVector lateral;
-            Func_67b1c0(ped, &lateral);
-            float random = (float)(rand() / g_8a1f20);
-            float jitter = (float)(random * g_8a2238_67e - g_8a1fc0_67e);
-            float offset = field_4a + jitter;
+            CPed* ped = (CPed*)p;
+            CVector out;
+            Func_67b1c0(ped, &out);
+            CVector lateral = out;
+            float r = (float)(rand() / 32767.0);
+            float offset = (float)(r * 0.4f - 0.2f) + field_4a;
+            lateral.x *= offset;
+            lateral.y *= offset;
+            lateral.z *= offset;
             float sign = (float)side;
-            const CVector displacement = {
-                (float)(field_2c.x * g_8a1e18) + sign * (float)(offset * lateral.x),
-                (float)(field_2c.y * g_8a1e18) + (float)(lateral.y * offset) * sign,
-                (float)(g_8a1e18 * field_2c.z) + sign * (float)(offset * lateral.z)
-            };
-            CVector direction = displacement;
-            direction.Normalise();
-            const CVector setback = {
-                (float)(direction.x * g_8a2270_67e), (float)(direction.y * g_8a2270_67e),
-                (float)(g_8a2270_67e * direction.z)
-            };
+            lateral.x *= sign;
+            lateral.y *= sign;
+            lateral.z *= sign;
+            CVector ahead = {field_2c.x * 0.35f, field_2c.y * 0.35f, field_2c.z * 0.35f};
+            lateral.x = ahead.x + lateral.x;
+            lateral.y = ahead.y + lateral.y;
+            lateral.z = ahead.z + lateral.z;
+            CVector setback = lateral;
+            setback.Normalise();
+            setback.x *= 0.7f;
+            setback.y *= 0.7f;
+            setback.z *= 0.7f;
             if (field_49_0)
                 side -= 2;
             else
                 side -= 3;
-            CVector candidate = {
-                field_20.x + displacement.x, field_20.y + displacement.y,
-                (float)((float)(field_20.z + displacement.z) - g_8a1dd0)
-            };
-            CVector rear = {
-                candidate.x - setback.x, candidate.y - setback.y, candidate.z - setback.z
-            };
+            CVector candidate = {field_20.x + lateral.x, field_20.y + lateral.y,
+                                 (float)((float)(field_20.z + lateral.z) - 0.5)};
+            CVector rear = {candidate.x - setback.x, candidate.y - setback.y, candidate.z - setback.z};
             const CVector& pos = *((CPlaceableDetourPosition_67e*)ped)->GetPosition();
-            CVector start = pos;
-            start.z -= (float)g_8a1dd0;
-            if (!IsLineOfSightClear(&start, &candidate, true, false, false, false, false, false, false)) {
+            float startY = pos.y - 0.0f;
+            float startZ = (float)(pos.z - 0.5);
+            CVector start = {pos.x - 0.0f, startY, startZ};
+            if (IsLineOfSightClear(&start, &candidate, true, false, false, false, false, false, false)) {
+                if (IsLineOfSightClear(&candidate, &field_14, true, false, false, false, false, false, false)) {
+                    AddPoint_67e((CPointRoute*)field_c, candidate);
+                    field_49_1 = 1;
+                    return;
+                }
+                CVector forward = {candidate.x - forwardOffset.x, candidate.y - forwardOffset.y,
+                                   candidate.z - forwardOffset.z};
+                CVector rearForward = {rear.x - forwardOffset.x, rear.y - forwardOffset.y, rear.z - forwardOffset.z};
+                if (IsLineOfSightClear(&candidate, &forward, true, false, false, false, false, false, false)
+                    && IsLineOfSightClear(&rear, &rearForward, true, false, false, false, false, false, false)) {
+                    if (!field_49_3) {
+                        ((CPointRoute*)field_10)->count = 0;
+                        AddPoint_67e((CPointRoute*)field_10, candidate);
+                        AddPoint_67e((CPointRoute*)field_10, forward);
+                        field_49_3 = 1;
+                    }
+                    if (IsLineOfSightClear(&forward, &field_14, true, false, false, false, false, false, false)) {
+                        AddPoint_67e((CPointRoute*)field_c, candidate);
+                        AddPoint_67e((CPointRoute*)field_c, forward);
+                        field_49_1 = 1;
+                    }
+                }
+            } else {
                 ++blocked;
-                continue;
             }
-            if (IsLineOfSightClear(&candidate, &field_14, true, false, false, false, false, false, false)) {
-                if (((CPointRoute*)field_c)->count < 8)
-                    ((CPointRoute*)field_c)->points[((CPointRoute*)field_c)->count++] = candidate;
-                field_49_1 = 1;
-                return;
-            }
-            CVector forward = {
-                candidate.x - forwardOffset.x, candidate.y - forwardOffset.y,
-                candidate.z - forwardOffset.z
-            };
-            CVector rearForward = {
-                rear.x - forwardOffset.x, rear.y - forwardOffset.y, rear.z - forwardOffset.z
-            };
-            if (!IsLineOfSightClear(&candidate, &forward, true, false, false, false, false, false, false)
-                || !IsLineOfSightClear(&rear, &rearForward, true, false, false, false, false, false, false))
-                continue;
-            if (!field_49_3) {
-                CPointRoute* fallback = (CPointRoute*)field_10;
-                fallback->count = 0;
-                fallback->points[fallback->count++] = candidate;
-                fallback->points[fallback->count++] = forward;
-                field_49_3 = 1;
-            }
-            if (IsLineOfSightClear(&forward, &field_14, true, false, false, false, false, false, false)) {
-                if (((CPointRoute*)field_c)->count < 8)
-                    ((CPointRoute*)field_c)->points[((CPointRoute*)field_c)->count++] = candidate;
-                if (((CPointRoute*)field_c)->count < 8)
-                    ((CPointRoute*)field_c)->points[((CPointRoute*)field_c)->count++] = forward;
-                field_49_1 = 1;
-            }
-        } while (side > -2);
-        if (field_4a == 1 && blocked == sides)
+        } while (side >= -1);
+        if (field_4a == 1 && sides == blocked)
             field_4a = 20;
     } else {
         if (!field_49_3)
-            Func_67de80(ped);
+            Func_67de80((CPed*)p);
         CPointRoute* route = (CPointRoute*)field_c;
         CPointRoute* fallback = (CPointRoute*)field_10;
-        int count = fallback->count;
-        route->count = count;
-        for (int i = 0; i < count; ++i)
+        route->count = fallback->count;
+        for (int i = 0; i < route->count; ++i)
             route->points[i] = fallback->points[i];
         field_49_1 = 1;
     }
