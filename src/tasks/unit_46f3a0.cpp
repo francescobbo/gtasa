@@ -1,4 +1,5 @@
 #include <math.h>
+#include "ObjectPool.h"
 #include "StreamedScripts.h"
 #include "TaskMgr.h"
 #include "PedPool.h"
@@ -712,10 +713,7 @@ extern char gString_b12020_470[];                // 0xb12020
 void StrUpper(char* s);                      // 0x735d70 (a-z upper-cased in place)
 void RequestCarRecording(int number);                // 0x45e650 car recording requested
 bool HasCarRecordingBeenLoaded(int number);                // 0x45e690 car recording loaded
-struct CObjectPool_lb9 {
-    char* AtHandle(int h); // 0x46a0d0
-};
-extern CObjectPool_lb9* gObjectPool_lb9; // 0xc018b4
+extern CObjectPool* gObjectPool_lb9; // 0xc018b4
 struct CPoolRaw_lb9 {
     char* objects;
     signed char* flags;
