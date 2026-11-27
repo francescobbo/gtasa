@@ -1322,11 +1322,18 @@ extern unsigned short gMI_93fda0_545; // 0x93fda0
 extern unsigned short gMI_93fda4_545; // 0x93fda4
 extern unsigned short gMI_93fda8_545; // 0x93fda8
 extern unsigned short gMI_93fdac_545; // 0x93fdac
-static CVector* CamPos_545() { return gCamMatrix ? (CVector*)(gCamMatrix + 12) : &gCamPos; }
+// the camera's and the entity's positions, inlined in the original at every use
+static __forceinline CVector* CamPos_545() { return gCamMatrix ? (CVector*)(gCamMatrix + 12) : &gCamPos; }
+static __forceinline CVector* EntPos_545(CEntity* e) {
+    CVector* p = &e->m_matrix->pos;
+    if (!e->m_matrix)
+        p = (CVector*)&e->m_placement;
+    return p;
+}
 // a flickering light (intensity c): corona-like shadow, point light and corona at the entity
-static void Flicker_545(CEntity* e, float c, unsigned char r, unsigned char g, unsigned char b, float lightRange,
+static __forceinline void Flicker_545(CEntity* e, float c, unsigned char r, unsigned char g, unsigned char b, float lightRange,
                         float lr, float lg, float lb, unsigned char cr, unsigned char cg, unsigned char cb) {
-    CVector p = *(e->m_matrix ? (CVector*)((char*)e->m_matrix + 0x30) : (CVector*)&e->m_placement);
+    CVector p = *EntPos_545(e);
     StoreShadowToBeRendered(2, gTex, &p, 8.0f, 0.0f, 0.0f, -8.0f, 0xff, r, g, b, 20.0f, 0, 1.0f, 0, 0);
     AddLight(0, p.x, p.y, p.z, 0.0f, 0.0f, 0.0f, lightRange, lr, lg, lb, 0, 1, 0);
     RegisterCorona_730ca0((unsigned)e, 0, cr, cg, cb, 0xff, &p, (float)(c * 6.0), 300.0f, gCoronaTex0, 0, 1, 0, 0, 0.0f, 0,
@@ -1337,6 +1344,7 @@ static void Flicker_545(CEntity* e, float c, unsigned char r, unsigned char g, u
 // flickering lamps, shadows, glass, moving-part frames), and the pole shadows of some models
 // 0x545dc0
 void CEntity::PreRender() {
+    CVector d1, p1, d2, p2, d, a, b;
     CBaseModelInfo* mi = (CBaseModelInfo*)gModelInfos_542[m_modelIndex];
     char* ami = (char*)mi->Vfunc1();
     char* mb = (char*)mi;
@@ -1347,8 +1355,10 @@ void CEntity::PreRender() {
         char* atomic;
         if (ami && (atomic = *(char**)(ami + 0x1c)) != 0 && Func_846460_545(atomic) && *(void**)(atomic + 0x18))
             RpGeometryForAllMaterials(*(void**)(atomic + 0x18), Func_5426f0_545, 0);
-        unsigned char& alpha = *(unsigned char*)(mb + 0xc);
-        alpha = alpha < 0xef ? alpha + 0x10 : 0xff;
+        if (*(unsigned char*)(mb + 0xc) < 0xef)
+            *(unsigned char*)(mb + 0xc) += 0x10;
+        else
+            *(unsigned char*)(mb + 0xc) = 0xff;
         if (ami)
             SetupAtomicPipeline(*(char**)(ami + 0x1c), 0);
         else if (mi->Vfunc4() == 5)
@@ -1356,12 +1366,11 @@ void CEntity::PreRender() {
     }
     if (!(m_flags & 0x200000))
         return;
-    CVector* pos = m_matrix ? (CVector*)((char*)m_matrix + 0x30) : (CVector*)&m_placement;
     if (ami) {
         unsigned short k = *(unsigned short*)(ami + 0x12) & 0x7800;
         if ((k == 0x800 || k == 0x1000) && ((m_typeStatus & 7) != 4 || !(*((unsigned char*)this + 0x140) & 0x40))) {
-            CVector* c = CamPos_545();
-            float d = sqrtf((c->y - pos->y) * (c->y - pos->y) + (c->x - pos->x) * (c->x - pos->x));
+            float d = sqrtf((CamPos_545()->y - EntPos_545(this)->y) * (CamPos_545()->y - EntPos_545(this)->y) +
+                            (CamPos_545()->x - EntPos_545(this)->x) * (CamPos_545()->x - EntPos_545(this)->x));
             if (d <= gNearestTreeDist_9435c0)
                 gNearestTreeDist_9435c0 = d;
             ApplyWindSway();
@@ -1413,37 +1422,37 @@ void CEntity::PreRender() {
             Func_459c10_545(this);
             UpdateRW();
             UpdateRwFrame();
-        } else if ((short)id == 0x156 || (short)id == 0x158) {
-            CVector d = { (float)(gCamMatrix_bfcdbc.x * 0.07000000029802322), (float)(gCamMatrix_bfcdbc.y * 0.07000000029802322),
-                          (float)(gCamMatrix_bfcdbc.z * 0.07000000029802322) };
-            CVector a = { pos->x - d.x, pos->y - d.y, pos->z - d.z };
-            CVector b = { d.x + pos->x, pos->y + d.y, pos->z + d.z };
-            if (((CVector*)((char*)this + 0x44))->Magnitude2D() > 0.029999999329447746) {
-                if ((short)id == 0x156)
-                    Func_74e200_545(this, 100, 100, 100, 0xff, a, b);
-                else {
-                    float level;
-                    if (!GetWaterLevelNoWaves_722bc0(pos->x, pos->y, pos->z, &level, 0, 0) || level < pos->z)
-                        Func_74e200_545(this, 0xff, 0xa0, 100, 0xff, a, b);
-                }
+        } else if ((short)id == 0x156) {
+            d = VecScale_545(0.07f, gCamMatrix_bfcdbc);
+            a = VecSub_545(*EntPos_545(this), d);
+            b = VecAdd_545(d, *EntPos_545(this));
+            if (((CVector*)((char*)this + 0x44))->Magnitude2D() > 0.03f)
+                Func_74e200_545(this, 100, 100, 100, 0xff, a, b);
+        } else if ((short)id == 0x158) {
+            d = VecScale_545(0.07f, gCamMatrix_bfcdbc);
+            a = VecSub_545(*EntPos_545(this), d);
+            b = VecAdd_545(d, *EntPos_545(this));
+            if (((CVector*)((char*)this + 0x44))->Magnitude2D() > 0.03f) {
+                float level;
+                if (!GetWaterLevelNoWaves_722bc0(EntPos_545(this)->x, EntPos_545(this)->y, EntPos_545(this)->z, &level, 0, 0) ||
+                    level < EntPos_545(this)->z)
+                    Func_74e200_545(this, 0xff, 0xa0, 100, 0xff, a, b);
             }
         } else if (id == gMI_93fec0_545) {
-            CVector* c = CamPos_545();
-            CVector d = { c->x - pos->x, c->y - pos->y, c->z - pos->z };
-            if (d.Magnitude() < 50.0) {
-                CVector p = *pos;
-                unsigned char s = (unsigned char)gRtShadowIntensity;
-                StoreShadowToBeRendered(1, gShadowTex, &p, 0.4f, 0.0f, 0.0f, -0.4f, (short)gRtShadowIntensity, s, s, s,
-                                            20.0f, 0, 1.0f, 0, 0);
+            d1 = VecSub_545(*CamPos_545(), *EntPos_545(this));
+            if (d1.Magnitude() < 50.0f) {
+                p1 = *EntPos_545(this);
+                short in = (short)gRtShadowIntensity;
+                StoreShadowToBeRendered(1, gShadowTex, &p1, 0.4f, 0.0f, 0.0f, -0.4f, in, (unsigned char)in,
+                                        (unsigned char)in, (unsigned char)in, 20.0f, 0, 1.0f, 0, 0);
             }
         } else if (id == gMI_93ff68_545 || id == gMI_93ffa4_545 || id == gMI_93ff88_545 || id == gMI_93ffc8_545
                    || id == gMI_93ff84_545) {
-            CVector* c = CamPos_545();
-            CVector d = { c->x - pos->x, c->y - pos->y, c->z - pos->z };
-            if (d.Magnitude() < 110.0) {
-                CVector p = *pos;
-                StoreShadowToBeRendered(1, gShadowTex, &p, 2.0f, 0.0f, 0.0f, -2.0f, 0x80, 0x80, 0x80, 0x80,
-                                            50.0f, 0, 1.0f, 0, 0);
+            d2 = VecSub_545(*CamPos_545(), *EntPos_545(this));
+            if (d2.Magnitude() < 110.0f) {
+                p2 = *EntPos_545(this);
+                StoreShadowToBeRendered(1, gShadowTex, &p2, 2.0f, 0.0f, 0.0f, -2.0f, 0x80, 0x80, 0x80, 0x80,
+                                        50.0f, 0, 1.0f, 0, 0);
             }
         } else if (id == gMI_93ffa0_545)
             Func_542730();
