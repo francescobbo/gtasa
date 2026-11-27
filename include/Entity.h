@@ -73,7 +73,8 @@ public:
     bool IsPointInBoundSphere(CVector* centre, float radius); // 0x544060 (name from behaviour)
     bool Func_5426b0();            // 0x5426b0
     void Func_542730();            // 0x542730 the matrix leans against the wind
-    bool Func_5429a0(int x, int y); // 0x5429a0 the bound rect's centre is in sector (x, y)
+    bool Func_5429a0(int x, int y);
+    void Func_544d30();            // 0x544d30 the matrix sways (wind table walk) // 0x5429a0 the bound rect's centre is in sector (x, y)
     void Func_542bb0(int a);       // 0x542bb0 0x542b70 on every material of the rw object
     bool Func_543f10(CEntity* e);  // 0x543f10 the col models' bounding spheres overlap
     int IsStaticOrWaitingForCollision();             // 0x468240 (tests m_flags 4 / 0x40000) (name from behaviour)

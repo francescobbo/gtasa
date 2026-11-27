@@ -439,17 +439,15 @@ void CPtrListDouble::DeleteItem(void* item) {
 // 0x543000
 void CEntity::SetModelIndexNoCreate(int id) {
     char* mi = gModelInfos_542[id];
-    unsigned& f = m_flags;
     m_modelIndex = (short)id;
-    unsigned pre = HasPreRenderEffects();
-    f ^= (((pre & 0xff) << 0x15) ^ f) & 0x200000;
+    m_flagBits.bit21 = HasPreRenderEffects();
     if (mi[0x12] & 2)
-        f |= 0x4000;
+        m_flagBits.bit14 = 1;
     if (!(mi[0x12] & 0x40))
-        f &= 0xf7ffffff;
+        m_flagBits.bit27 = 0;
     CModelVirt_543* v = (CModelVirt_543*)mi;
-    if (v->AsAtomic() && !(*(unsigned short*)(v->AsAtomic() + 0x12) & 0x8000) &&
-        (*(unsigned short*)(v->AsAtomic() + 0x12) & 0x7800) == 0x3000)
+    if (v->AsAtomic() && !(*(short*)(v->AsAtomic() + 0x12) & 0x8000) &&
+        (*(short*)(v->AsAtomic() + 0x12) & 0x7800) == 0x3000)
         AddPreRenderEntity_4a30d0(this);
 }
 
@@ -1077,40 +1075,82 @@ extern char  g_c0fd39;          // 0xc0fd39
 extern unsigned gTimeMs;        // 0xc0fd74
 extern float gWind;             // 0xd0d040 wind strength
 extern float gWindTable_93f6f8[];   // 0x93f6f8 (16 + 1)
-bool Func_75efd0(float x, float y, float z, float* dx, float* dy); // 0x75efd0 wind sources
+bool Func_75efd0(CVector pos, float* dx, float* dy); // 0x75efd0 wind sources
 // trees sway in the wind: the frame's at vector gets an x / y lean (a table walk in strong wind,
 // else a sine of time), stronger for model kind 0x1000, plus the local wind sources
 // 0x544b50
 void CEntity::ApplyWindSway() {
     if (g_c0fd3a || g_c0fd39 || !m_rwObject)
         return;
-    char* frame = *(char**)((char*)m_rwObject + 4);
-    if (frame == (char*)-0x10) // the original tests frame + 0x10 (the matrix) for null
+    float* m = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+    if (!m)
         return;
-    float* m = (float*)(frame + 0x10);
-    float v;
-    if (gWind >= 0.5f) {
-        unsigned u = (unsigned short)(m_randomSeed + gTimeMs * 8);
-        unsigned hi = u >> 12 & 0xf;
-        float f = (float)((float)(u & 0xfff) * 0.000244140625);
-        v = (float)((f * gWindTable_93f6f8[(hi + 1) & 0xf] + (1.0f - f) * gWindTable_93f6f8[hi] + 1.0f) * 0.014999999664723873 * gWind);
-    } else if (gWind >= 0.20000000298023224) {
-        float a = (float)((float)((gTimeMs + (unsigned)this) & 0xfff) * 0.0015332031762227416);
-        v = (float)(sinf(a) * 0.00800000037997961);
+    if (gWind < 0.5f) {
+        if (gWind < 0.2f)
+            m[8] = sinf((float)((gTimeMs + (unsigned)this) & 0xfff) * 0.0015332032f) * 0.005f;
+        else
+            m[8] = sinf((float)((gTimeMs + (unsigned)this) & 0xfff) * 0.0015332032f) * 0.008f;
     } else {
-        float a = (float)((float)((gTimeMs + (unsigned)this) & 0xfff) * 0.0015332031762227416);
-        v = (float)(sinf(a) * 0.004999999888241291);
+        unsigned t = (gTimeMs * 8 + (unsigned short)m_randomSeed) & 0xffff;
+        unsigned hi = t >> 12 & 0xf;
+        float f = (float)(t & 0xfff) * 0.00024414062f;
+        float s = (1.0f - f) * gWindTable_93f6f8[hi] + 1.0f + f * gWindTable_93f6f8[(hi + 1) & 0xf];
+        m[8] = s * 0.015f * gWind;
     }
-    m[8] = v;
-    if ((*(unsigned short*)(gModelInfos_542[m_modelIndex] + 0x12) & 0x7800) == 0x1000)
-        m[8] = (float)(gWind * 0.029999999329447746 + m[8]);
+    if ((*(short*)(gModelInfos_542[m_modelIndex] + 0x12) & 0x7800) == 0x1000)
+        m[8] = gWind * 0.03f + m[8];
     m[9] = m[8];
     m[8] = gWindX * m[8];
     m[9] = m[9] * gWindY;
-    CVector* p = m_matrix ? (CVector*)((char*)m_matrix + 0x30) : (CVector*)&m_placement;
-    Func_75efd0(p->x, p->y, p->z, &m[8], &m[9]);
-    if (m_rwObject)
-        RwFrameUpdateObjects_543(*(void**)((char*)m_rwObject + 4));
+    CVector* p = &m_matrix->pos;
+    if (!m_matrix)
+        p = (CVector*)&m_placement;
+    Func_75efd0(*p, &m[8], &m[9]);
+    UpdateRwFrame();
+}
+
+extern float gWindTable_93f738[]; // 0x93f738 (32 entries)
+// leans the matrix's at vector: a table walk over (x + y, time) scaled by the wind strength
+// 0x544d30
+void CEntity::Func_544d30() {
+    if (g_c0fd3a || g_c0fd39)
+        return;
+    unsigned short t = (unsigned short)(((unsigned short)((short)((m_matrix ? m_matrix->pos : *(CVector*)&m_placement).x +
+                                                                  (m_matrix ? m_matrix->pos : *(CVector*)&m_placement).y) << 6) +
+                                         (unsigned short)gTimeMs) << 4);
+    unsigned short hi = t >> 11;
+    float f = (float)((t & 0x7ff) * 0.00048828125);
+    float s = (1.0f - f) * gWindTable_93f738[hi] + f * gWindTable_93f738[(hi + 1) & 0x1f];
+    float k;
+    if (gWind < 0.1f)
+        k = 0.2f;
+    else if (gWind < 0.8f)
+        k = 0.43f;
+    else
+        k = 0.66f;
+    k = k * s;
+    float z = sqrtf(1.0f - k * k);
+    CVector r;
+    CrossProduct_5b3220(&r, &GetMatrixInl_542(this)->up, &GetMatrixInl_542(this)->at);
+    r.z = 0.0f;
+    r.Normalise();
+    CVector at = {r.x * k, r.y * k, z};
+    CVector tmp;
+    r = *CrossProduct_5b3220(&tmp, &GetMatrixInl_542(this)->up, &at);
+    GetMatrixInl_542(this)->right.x = r.x;
+    GetMatrixInl_542(this)->right.y = r.y;
+    GetMatrixInl_542(this)->right.z = r.z;
+    GetMatrixInl_542(this)->at.x = at.x;
+    GetMatrixInl_542(this)->at.y = at.y;
+    GetMatrixInl_542(this)->at.z = at.z;
+    if (m_rwObject) {
+        float* rw = (float*)(*(char**)((char*)m_rwObject + 4) + 0x10);
+        if (m_matrix)
+            m_matrix->UpdateRwMatrix(rw);
+        else
+            m_placement.UpdateRwMatrix(rw);
+    }
+    UpdateRwFrame();
 }
 
 extern char gColModel[][0x30]; // 0xcb9338: per-vehicle col models (index at vehicle +0x48b)
