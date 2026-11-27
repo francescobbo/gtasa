@@ -544,8 +544,7 @@ void RemoveProjectile_76ba80(CProjectileRec_76b* r, char* obj) {
 
 void Func_57eaf0_76b(float x, float y, float z, float r, char* owner);  // 0x57eaf0
 struct CFxPrtMult_76b { float r, g, b, a, size, f5, life; CFxPrtMult_76b* Init(float r, float g, float b, float a, float size, float f5, float life); }; // 0x4b2990
-struct CFxSystemP_76b { void AddParticle(CVector* p, CVector* vel, float t, CFxPrtMult_76b* mult, float a, float b, float c, int d); }; // 0x4b1a90
-extern CFxSystemP_76b* gFxSmoke;                        // 0xb12600
+extern CFxSystem* gFxSmoke;                        // 0xb12600
 CVector* CrossProduct_76b(CVector* out, const CVector* a, const CVector* b); // 0x5b3220
 bool IsLineOfSightClear(CVector* a, CVector* b, char c, char d, char e, char f, char g, char h, char i); // 0x583820
 struct CObjAttach_76b { void Func_55e490(char* e, int a1, int a2); }; // 0x55e490
@@ -617,7 +616,7 @@ void UpdateProjectiles_76bc90() {
                 vel.x = (float)(c->x * 1.5);
                 vel.y = (float)(c->y * 1.5);
                 vel.z = (float)(1.5 * c->z);
-                gFxSmoke->AddParticle(&pos, &vel, 0.0f, &prt, -1.0f, 1.2f, 0.6f, 0);
+                gFxSmoke->AddParticle(&pos, &vel, 0.0f, (CFxPrtMult *)(&prt), -1.0f, 1.2f, 0.6f, 0);
             }
         }
         if (gTimeMs_76d > r->endTime && r->endTime) {
