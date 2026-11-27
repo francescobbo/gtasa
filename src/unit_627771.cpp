@@ -706,22 +706,6 @@ change:
 
 // ---- 0x62c1a0 the player's per-frame control
 CPad* GetPad_550530(int i);  // 0x550530
-struct CPlayerPedView_62c {
-    void Func_57beb0();                     // 0x57beb0 (on the player data's +0x0)
-    void Func_568d80();                     // 0x568d80
-    bool Func_6271e0(bool use, float rate); // 0x6271e0
-    void Func_626880();                     // 0x626880
-    bool Func_5fb0a0();                     // 0x5fb0a0
-    void Func_62adb0(CPad* pad);    // 0x62adb0
-    void Func_6264a0();                     // 0x6264a0
-    void Func_5fae60(float heading, int a, int b); // 0x5fae60
-    void Func_5fb980(int t);                // 0x5fb980
-    void Func_5fd600();                     // 0x5fd600
-    void Func_62a550(CPad* pad);    // 0x62a550
-    void Func_542480();                     // 0x542480 UpdateRpHAnim
-    char* Func_545010();                    // 0x545010 the col model
-    float Func_555750();                    // 0x555750
-};
 struct CIntelView_62c { void* Func_61d310(); void* Func_61d410(); }; // 0x61d310, 0x61d410
 struct CAudioFront_62c { void Func_512f80(int ev, float a, float b); }; // 0x512f80
 extern CAudioFront_62c gAudio; // 0x93c998
@@ -752,7 +736,7 @@ extern char gPedGroupRaw_62c[][0x2d4];    // 0xc96780 the ped groups
 // camera, standing still, breath under water and remarks to the group
 // 0x62c1a0
 void CPlayerPed::Vfunc10() {
-    CPlayerPedView_62c* self = (CPlayerPedView_62c*)this;
+    CPlayerPed* self = (CPlayerPed*)this;
     char* pd = m_playerData;
     if (*(unsigned char*)(pd + 0x21))
         (*(unsigned char*)(pd + 0x21))--;
@@ -789,7 +773,7 @@ void CPlayerPed::Vfunc10() {
         pad = GetPad_550530(1);
     else
         pad = 0;
-    ((CPlayerPedView_62c*)(m_playerData ? *(char**)m_playerData : 0))->Func_57beb0();
+    ((CPlayerPed*)(m_playerData ? *(char**)m_playerData : 0))->Func_57beb0();
     self->Func_568d80();
     if (m_weapons[m_currentWeaponSlot].type == 0x26)
         gta_missing_at(0x62c304, "player control: sniper rifle zoom");

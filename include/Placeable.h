@@ -641,6 +641,17 @@ public:
     void Func_602710(); // 0x602710  (from unit_443e60.cpp)
     void Func_6271c0(); // 0x6271c0  (from unit_5c04d8.cpp)
     bool Func_626110(); // 0x626110  (from unit_47a1b1.cpp)
+    void Func_542480();                     // 0x542480 UpdateRpHAnim  (from unit_627771.cpp)
+    char* Func_545010();                    // 0x545010 the col model  (from unit_627771.cpp)
+    float Func_555750();                    // 0x555750  (from unit_627771.cpp)
+    void Func_568d80();                     // 0x568d80  (from unit_627771.cpp)
+    void Func_57beb0();                     // 0x57beb0 (on the player data's +0x0)  (from unit_627771.cpp)
+    void Func_5fae60(float heading, int a, int b); // 0x5fae60  (from unit_627771.cpp)
+    bool Func_5fb0a0();                     // 0x5fb0a0  (from unit_627771.cpp)
+    void Func_5fb980(int t);                // 0x5fb980  (from unit_627771.cpp)
+    void Func_5fd600();                     // 0x5fd600  (from unit_627771.cpp)
+    void Func_6264a0();                     // 0x6264a0  (from unit_627771.cpp)
+    bool Func_6271e0(bool use, float rate); // 0x6271e0  (from unit_627771.cpp)
 };
 
 class CVehicle : public CPhysical { // vtable 0x8bd82c
