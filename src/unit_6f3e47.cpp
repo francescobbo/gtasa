@@ -1,4 +1,5 @@
 #include <string.h>
+#include "VehMI.h"
 #include "Camera.h"
 #include <math.h>
 #include <stdlib.h>
@@ -345,7 +346,6 @@ void RequestModel(int id, int flags);       // 0x408b00
 bool IsBoatModel(int model);                // 0x4cfad0
 bool ProcessVerticalLine(CVector* p, float zStop, void* colPoint, char** hit, bool b, bool v, bool pd,
                              bool o, bool d, bool a9, int* a10); // 0x5807f0
-struct CVehMI_6f4 { void SetPlateText(const char* t); }; // 0x4d2c70
 void* VehicleNew(unsigned size);            // 0x71d270
 struct CVehCtor_6f4 {
     char* Ctor_6fd7a0(int model, int createdBy); // 0x6fd7a0
@@ -459,7 +459,7 @@ void CCarGenerator_6f4::Func_6f4810() {
         char name[12];
         gGenPlateNames_ca8978.Find(this - gCarGenerators, name);
         if (name[0] && gModelInfosV_6f4[mi]->txd)
-            ((CVehMI_6f4*)gModelInfosV_6f4[mi])->SetPlateText(name);
+            ((CVehMI*)gModelInfosV_6f4[mi])->SetPlateText(name);
         char* mem;
         switch (gModelInfosV_6f4[mi]->vehType) {
         case 1:
