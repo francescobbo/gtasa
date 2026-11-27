@@ -24,6 +24,7 @@ struct CPedWeaponAudio_4f1 {
     char b[0xa8];
 };
 #include "Ped.h"
+#include "Matrix.h"
 #include "Intel.h"
 #include "AEAudioEntity.h"
 struct CPedModelInfo_4f1 { void Func_4d1510(); };      // 0x4d1510 next voice of the model's range
@@ -45,8 +46,7 @@ extern int gNumRequests;               // 0x95c89c
 extern int g_bfaf50;               // 0xbfaf50
 extern float g_9382b8;                 // 0x9382b8 the player's extra volume (3.0)
 extern char gSpeechSlots[6 * 0x1c]; // 0xbf1258
-struct CMatrix_4f17 { char pad[0x30]; CVector pos; };
-extern CMatrix_4f17* gCamMatrix;  // 0xbfc45c
+extern CMatrix* gCamMatrix;  // 0xbfc45c
 extern CVector gCamPos;     // 0xbfc44c
 bool RandomBool(float p);             // 0x4e42c0 (random: true with probability p)
 int IsStreamingBusy();                // 0x4078a0
