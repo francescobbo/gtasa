@@ -241,7 +241,6 @@ extern unsigned char gPlayerIndex;        // 0xc100bc
 char* FindPlayerPed_70b(int n);             // 0x560ee0
 void RequestModel_70b(int id, int flags);   // 0x408b00
 void IncrementStat(int a, float b);       // 0x572cd0
-struct CPedQ_70b { bool Func_5fb9a0(); bool Func_6262a0(int a, int b); }; // 0x5fb9a0, 0x6262a0
 struct CPhysMove_70b { void Func_5539e0(CVector f); };                   // 0x5539e0
 struct CVehicle_70b6 { void SetDriver_70b6c0(char* ped); };
 // the driver (+0x460, referenced); with flag 0x80 at +0x428 and the player entering: the vehicle's
@@ -270,7 +269,7 @@ void CVehicle_70b6::SetDriver_70b6c0(char* ped) {
             break;
         }
         case 0x1c9:
-            if (!((CPedQ_70b*)ped)->Func_5fb9a0() || ((CPedQ_70b*)ped)->Func_6262a0(2, 1))
+            if (!((CPed*)ped)->IsPlayer() || ((CPed*)ped)->CanPickUpWeapon(2, 1))
                 RequestModel_70b(0x14d, 2);
             break;
         case 0x24c:
@@ -446,13 +445,13 @@ bool CVehicle_70be7::Func_70be70() {
 
 // whether the ped may open the vehicle's doors: not with door lock state (+0x4f8) 2, 4, 5 or 7, and not a
 // player with state 3
-struct CVehicle_70bec { bool Func_70bec0(CPedQ_70b* ped); };
+struct CVehicle_70bec { bool Func_70bec0(CPed* ped); };
 // 0x70bec0
-bool CVehicle_70bec::Func_70bec0(CPedQ_70b* ped) {
+bool CVehicle_70bec::Func_70bec0(CPed* ped) {
     int lock = *(int*)((char*)this + 0x4f8);
     if (lock == 2 || lock == 5 || lock == 4 || lock == 7)
         return false;
-    if (ped->Func_5fb9a0() && *(int*)((char*)this + 0x4f8) == 3)
+    if (ped->IsPlayer() && *(int*)((char*)this + 0x4f8) == 3)
         return false;
     return true;
 }
