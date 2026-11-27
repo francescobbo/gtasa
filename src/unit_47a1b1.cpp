@@ -152,8 +152,7 @@ extern CAudio gAudio_991;                          // 0x93c998
 unsigned HashKeyUpper_9a9(const char* s);              // 0x54d090
 void CreatePopulationAround();                     // 0x633fc0
 char Func_56f630();                                // 0x56f630
-struct CAudio_a26 { void Func_514110(char v); };       // 0x514110
-extern CAudio_a26 gAudio_a26;                          // 0x93c998
+extern CAudio gAudio_a26;                          // 0x93c998
 struct CMenu_a0f { bool Func_587940(); };              // 0x587940
 extern CMenu_a0f gMenu_a0f;                            // 0xc33938
 extern char g_d16229;                              // 0xd16229
