@@ -1638,11 +1638,8 @@ struct CFxPrtMult_6029 {
     float r, g, b, a, size, f5, life;
     CFxPrtMult_6029* Init(float r, float g, float b, float a, float size, float f5, float life); // 0x4b2990
 };
-struct CFxSystem_6029 {
-    void AddParticle(CVector* p, CVector* vel, float t, CFxPrtMult_6029* mult, float rot, float bright, float maxBright, bool local); // 0x4b1a90
-};
-extern CFxSystem_6029* gFxSys_b12610_6029; // 0xb12610
-extern CFxSystem_6029* gFx_b12618; // 0xb12618
+extern CFxSystem* gFxSys_b12610_6029; // 0xb12610
+extern CFxSystem* gFx_b12618; // 0xb12618
 void* GetFrameFromName(void* clump, const char* name);             // 0x4cf460
 void* RwMatrixRotate(void* m, const CVector* axis, float angle, int combine); // 0x8267f0
 void* RwMatrixScale(void* m, const CVector* scale, int combine);  // 0x826ae0
@@ -1919,7 +1916,7 @@ void CPed::DoPreRender() {
                     pp.y = RandomFloat(-0.08f, 0.08f) + pp.y;
                     pp.z = (float)(*(float*)(sph + 0xc) * 0.75 + pp.z);
                     CVector vel = {(float)(sp.x * 50.0), (float)(sp.y * 50.0), (float)(50.0 * sp.z)};
-                    gFxSys_b12610_6029->AddParticle(&pp, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+                    gFxSys_b12610_6029->AddParticle(&pp, &vel, 0.0f, (CFxPrtMult *)(&mult), -1.0f, 1.2f, 0.6f, 0);
                 }
             }
         }
@@ -1933,7 +1930,7 @@ void CPed::DoPreRender() {
         pp.z = (float)((float)(rand() / 32767.0) * 1.0000000149011612 - 0.800000011920929) + pp.z;
         CVector vel = {0.0f, 0.0f, 0.0f};
         mult.a = (float)(m_playerData[0x8c] / 100.0 * mult.a);
-        gFx_b12618->AddParticle(&pp, &vel, 0.0f, &mult, -1.0f, 1.2f, 0.6f, 0);
+        gFx_b12618->AddParticle(&pp, &vel, 0.0f, (CFxPrtMult *)(&mult), -1.0f, 1.2f, 0.6f, 0);
     }
     if ((*(unsigned*)(p + 0x46c) & 0x100) && *(char**)(p + 0x58c))
         field_12c = *(float*)(*(char**)(p + 0x58c) + 0x12c);
