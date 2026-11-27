@@ -53,14 +53,21 @@ def first_bad(commits, good):
 
 
 def drop(sha, why):
+    """Take one merge out: revert it, or (when that conflicts) rebuild from before it, replaying the later
+    merges one by one and skipping only those that no longer apply."""
     r = git("revert", "--no-edit", sha)
-    if r.returncode:
-        git("revert", "--abort")
-        lost = git("rev-list", "--count", f"{sha}~1..HEAD").stdout.strip()
-        git("reset", "-q", "--hard", f"{sha}~1")
-        mergeall.log(f"  reset to before {sha[:8]} ({why}); {lost} merges lost from this run")
-    else:
+    if not r.returncode:
         mergeall.log(f"  reverted {sha[:8]} ({why})")
+        return
+    git("revert", "--abort")
+    later = git("rev-list", "--reverse", f"{sha}..HEAD").stdout.split()
+    git("reset", "-q", "--hard", f"{sha}~1")
+    lost = 0
+    for c in later:
+        if git("cherry-pick", c).returncode:
+            git("cherry-pick", "--abort")
+            lost += 1
+    mergeall.log(f"  dropped {sha[:8]} ({why}); replayed {len(later) - lost}, {lost} no longer applied")
 
 
 def settle(chunk):
