@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CSurfaceInfos {
 public:
+    bool Func_577010(int surface); // 0x577010  (from TaskSimplePlayerOnFoot.cpp)
 };
