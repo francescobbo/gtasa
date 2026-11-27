@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "Weapon.h"
 #include "Vehicle.h"
 #include "Text.h"
 #include "Audio.h"
@@ -702,7 +703,6 @@ extern CVector g_9e244c;                 // 0x9e244c
 extern float g_9e2300;                   // 0x9e2300
 extern char gPropertyText_ca7c48[];          // 0xca7c48
 struct CPedIntelligence_45b { int Func_61d4b0(); }; // 0x61d4b0
-struct CWeapon_45b { void Func_76dc60(int a); };     // 0x76dc60
 CPad* GetPad_45b(int i);                // 0x550530
 extern CText gText_45b;                 // 0x949960
 extern CAudio gAudio_45b;               // 0x93c998
@@ -948,7 +948,7 @@ bool CPickup_459::Update(char* ped, char* vehicle, int player) {
                         g_9f5058_45b = 6;
                         if (Func_458cd0(slot) && (type == 4 || type == 3 || type == 2 || type == 0x16)) {
                             Func_459000((CEntity*)ped);
-                            ((CWeapon_45b*)w)->Func_76dc60(0);
+                            ((CWeapon*)w)->Reload(0);
                         }
                         if (!Func_4598e0_45b(wt))
                             touch = false;
