@@ -1712,10 +1712,7 @@ struct CUserDisplay_la {
 };
 extern CUserDisplay_la gUserDisplay; // 0xc0fd80
 char* GetPad_la(int i); // 0x550530
-struct CText_la {
-    char* Get(const char* key); // 0x6cda20
-};
-extern CText_la gText_la; // 0x949960
+extern CText gText_la; // 0x949960
 void Func_6cc080(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5,
                     int n6); // 0x6cc080
 void Func_6cbfa0(const char* text, int time, unsigned short style, int n1, int n2, int n3, int n4, int n5, int n6,
