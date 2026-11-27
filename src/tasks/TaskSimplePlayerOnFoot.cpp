@@ -53,11 +53,7 @@ struct CTaskManagerView_6b5 {
     CTask* Func_6ad8d0(); // 0x6ad8d0 the first primary task
     void Func_6add10(CTask* t, int slot, int unused); // 0x6add10 SetTask
 };
-struct CWeaponInfoView_6b5 {
-    char pad[0x18];
-    unsigned flags; // +0x18
-};
-CWeaponInfoView_6b5* Func_7771e0(int type, int skill); // 0x7771e0 the weapon info
+CWeaponInfo* Func_7771e0(int type, int skill); // 0x7771e0 the weapon info
 float GetRadianAngleBetweenPoints_54cae0(float x1, float y1, float x2, float y2); // 0x54cae0 angle between points
 float LimitAngle(float a);                                // 0x54ca40 limit the angle
 bool Func_444bb0(CPed* ped, CVector dir, float f);         // 0x444bb0
