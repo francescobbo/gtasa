@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "IntelView.h"
 #include "TaskMgr.h"
 #include "Intel.h"
 #include "Camera.h"
@@ -397,7 +398,6 @@ void CPlayerPed::SetInitialState(bool groupMember) {
 class CTask;
 struct CGroupView_62a5 { float Func_616a20(); }; // 0x616a20
 struct CMembers_62a5 { int Func_6121a0(); };     // 0x6121a0 the follower count
-struct CIntelView_62a5 { CTask* Func_61d4b0(); char* Func_61d310(); }; // 0x61d4b0, 0x61d310
 struct CWeaponInfoView_62a5 { int fireType; };
 CWeaponInfoView_62a5* GetWeaponInfo_62a5(int type, char skill); // 0x7771e0
 struct CAcqView_62a5 { void Func_625330(int how, unsigned bits); }; // 0x625330 (clears the bits)
@@ -608,7 +608,7 @@ void CPlayerPed::Func_62adb0(void* p) {
         return;
     if (m_attachedTo)
         return;
-    if (((CIntelView_62a5*)m_intelligence)->Func_61d4b0())
+    if (((CIntelView*)m_intelligence)->Func_61d4b0())
         return;
     char* pd = m_playerData;
     if (!field_71c && !(*(unsigned*)(pd + 0x34) & 8) && !pd[0x85] && !(*(unsigned*)(pd + 0x34) & 0x800)) {
@@ -678,7 +678,7 @@ change:
     if (m_playerData[0x20] == m_currentWeaponSlot)
         return;
     {
-        CIntelView_62a5* in = (CIntelView_62a5*)m_intelligence;
+        CIntelView* in = (CIntelView*)m_intelligence;
         if (in->Func_61d310()) {
             char b = in->Func_61d310()[0x10];
             if (b == 2 || b == 3)
