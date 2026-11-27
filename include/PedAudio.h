@@ -5,4 +5,5 @@
 class CPedAudio {
 public:
     void Func_4ed9e0(int e, float a, float b, int c, int d, int f, int g); // 0x4ed9e0  (from Ped.cpp)
+    void Func_4edce0(); // 0x4edce0  (from Ped.cpp)
 };

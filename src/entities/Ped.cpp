@@ -2328,7 +2328,6 @@ CPed::~CPed() {
 
 // 0x6051b0 target: ??_GCPed@@UAEPAXI@Z
 
-struct CPedAudio_605 { void Func_4edce0(); };            // 0x4edce0
 struct CPedWeaponAudio_605 { void Func_4f1c70(int e); void Func_4f1d60(); }; // 0x4f1c70, 0x4f1d60
 extern int g_bffbe4_605;                                 // 0xbffbe4
 CVector* FindPlayerCoors_560ce0(CVector* out, int player);  // 0x560ce0
@@ -2352,7 +2351,7 @@ void Func_62ef40_605(CPed* p, int a);                    // 0x62ef40
 // 0x605200
 void CPed::ProcessControl() {
     char* self = (char*)this;
-    ((CPedAudio_605*)&m_audio)->Func_4edce0();
+    ((CPedAudio*)&m_audio)->Func_4edce0();
     if (m_pedType == 0 || m_pedType == 1) {
         CWeapon* w = &m_weapons[m_currentWeaponSlot];
         if (w->type == 0x12) {
