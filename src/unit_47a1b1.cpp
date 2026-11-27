@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "VecMag.h"
 #include "HudColours.h"
 #include "ObjectPool.h"
 #include "StreamedScripts.h"
@@ -124,7 +125,6 @@ struct CPhysical_95b { int IsStaticOrWaitingForCollision(); };           // 0x46
 char* GetPad_901(int i);                               // 0x550530
 void Func_59ee00_8ee(int menu, int col, int row, const char* text, int n1, int n2); // 0x59ee00 menu item text
 struct CPickupPos_9da { CVector* GetPosn(CVector* out); }; // 0x458d50
-struct CVecMag_9da { float Magnitude(); };                 // 0x408600
 extern char gPickups[620][0x20];                // 0x9f02d8
 void Func_43d030_89c(char* ped, int a);                // 0x43d030
 void ReleaseMissionObject_9a2(char* o);                // 0x48bbe0 object no longer needed
@@ -1355,7 +1355,7 @@ char CRunningScript::ProcessCommands2500To2599(int command) {
             CVector t;
             CVector* q = ((CPickupPos_9da*)p)->GetPosn(&t);
             CVector d = {q->x - x, q->y - y, q->z - z};
-            if (((CVecMag_9da*)&d)->Magnitude() < 0.5f)
+            if (((CVecMag*)&d)->Magnitude() < 0.5f)
                 found = true;
         }
         UpdateCompareFlag(found);
