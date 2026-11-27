@@ -1189,11 +1189,7 @@ void Func_5cc4e0() {
 void Func_5cc720() { g_c35e68 = 0; g_bd6f40 = 1; Func_5cb3c0(); }
 
 void SetIplExtraPos(const CVector* pos);    // 0x4045f0
-struct CAudio_5cc {
-    void Func_512f60(); // 0x512f60
-    void Func_513210(); // 0x513210
-};
-extern CAudio_5cc gAudio_93c998_5cc;            // 0x93c998
+extern CAudio gAudio_93c998_5cc;            // 0x93c998
 void Func_4eed40();                             // 0x4eed40
 extern float gTimeStep_c0fd4c;              // 0xc0fd4c
 struct CFx_5cc {
