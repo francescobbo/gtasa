@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "AutoPilot.h"
 #include "QuadTreeSearch.h"
 #include "MenuMgr.h"
 #include "CarPathLink.h"
@@ -577,10 +578,6 @@ extern char* gPathNodes[];  // 0x9e7294
 extern char* gCarPathLinks[];  // 0x9e73b4 (0xe each: x, y shorts (1/8), direction chars +8 / +9 (1/100))
 extern unsigned gTimeInMs_41c7;  // 0xc0fd74
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
-struct CAutoPilot_41c7 {
-    void AdvanceRoute();
-    void ModifySpeed(float s); // 0x41c7d0
-};
 
 // 0x41c710
 float CUnk_41b0e0_t7055e0::Func_41c710() { return field_0 * 0.125; }
@@ -589,7 +586,7 @@ float CUnk_41b0e0_t7055e0::Func_41c710() { return field_0 * 0.125; }
 float CUnk_41b0e0_t705600::Func_41c730() { return field_2 * 0.125; }
 
 // 0x41c7a0
-void CAutoPilot_41c7::AdvanceRoute() {
+void CAutoPilot::AdvanceRoute() {
     char* pilot = (char*)this;
     short& count = *(short*)(pilot + 0x88);
     unsigned* nodes = (unsigned*)(pilot + 0x68);
@@ -601,7 +598,7 @@ void CAutoPilot_41c7::AdvanceRoute() {
 // a new cruise speed (+0x38, at least 0.01) keeps the progress along the current link: the link time (+0x10)
 // is recomputed from the lane positions on the two navi nodes (+0x14 / +0x16) and the start (+0xc) moved
 // 0x41c7d0
-void CAutoPilot_41c7::ModifySpeed(float s) {
+void CAutoPilot::ModifySpeed(float s) {
     char* a = (char*)this;
     if (s <= 0.0099999998f)
         s = 0.0099999998f;
