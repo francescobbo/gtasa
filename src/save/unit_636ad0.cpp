@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Text.h"
 #include <string.h>
 #include <stdio.h>
 #include "Placeable.h"
@@ -53,10 +54,7 @@ int  FileRead(FILE* f, void* buf, int size);        // 0x5488f0
 bool FileSeek(FILE* f, long off, int origin);       // 0x548930
 int  FileClose(FILE* f);                            // 0x548970
 bool Func_5ecb70(int slot, const char* path);           // 0x5ecb70: check a save file
-struct CText_636f30 {
-    const char* Get(const char* key); // 0x6cda20
-};
-extern CText_636f30 gText;                  // 0x949960
+extern CText gText;                  // 0x949960
 void InsertNumbers(const char* fmt, int n, int a, int b, int c, int d, int e, void* out); // 0x6cb9c0: insert numbers
 char* Func_6cd280(const char* s);                       // 0x6cd280: GXT to ASCII
 void GxtStrcpy(const char* ascii, void* out);         // 0x735c40: ASCII to GXT
