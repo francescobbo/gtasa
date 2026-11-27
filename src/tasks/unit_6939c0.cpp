@@ -1,4 +1,5 @@
 #include "PointRoute.h"
+#include "PathFind.h"
 #include "SurfaceInfos.h"
 #include "EventGroup.h"
 #include "Weapon.h"
@@ -12,12 +13,7 @@
 #include "tasks/TaskComplexClasses.h"
 #include "PlayerPed.h"
 #include "Vehicle.h"
-struct CPathFind_699 {
-    void Func_4564e0(int a, CVector* from, CVector* to, int* lastNode, int* route); // 0x4564e0 a node route
-    bool Func_450b10(int nodeA, int nodeB);   // 0x450b10
-    CVector* Func_454540(CVector* out, int node, unsigned short seed); // 0x454540 a point at the node (returns out)
-};
-extern CPathFind_699 gPaths; // 0x9e6a90
+extern CPathFind gPaths; // 0x9e6a90
 // ---- FollowNodeRoute internals
 struct CPathNode_699 { void Func_690970(CVector* out); }; // 0x690970 the node's position
 extern char* gPathNodes[]; // 0x9e7294 the nodes of each area (0x1c each)
