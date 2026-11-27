@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "Event.h"
 #include "Matrix.h"
 #include <string.h>
 #include <stdio.h>
@@ -939,12 +940,6 @@ struct CTaskInit_630 {
     void* Func_465600(int moveState, unsigned char dir);            // 0x465600 CTaskComplexWanderCop (0x50)
     void* Func_651550(int time, bool a, bool b, float r);           // 0x651550 CTaskSimpleStandStill (0x20)
 };
-struct CEventRaw_630 {
-    void* Func_4b6660(CPed* ped);  // 0x4b6660 CEventSexyPed ctor
-    void Func_4b6710();            // 0x4b6710 dtor
-    void* Func_4b7090(CPed* ped);  // 0x4b7090 CEventAcquaintancePed ctor
-    void Func_4b7100();            // 0x4b7100 dtor
-};
 struct CEventGroup_630 { CEvent* Add(CEvent* e, int b); }; // 0x4b2b30
 CTask* GetWanderTaskByPedType_69ece0_630(CPed* ped);       // 0x69ece0
 CWeaponInfo* GetWeaponInfo_7771e0_630(int type, char skill); // 0x7771e0
@@ -1149,14 +1144,14 @@ placed:
     }
     if (g_9e0c85 && type == 0x16) {
         char ev[0x40];
-        ((CEventRaw_630*)ev)->Func_4b6660((CPed*)FindPlayerPed(-1));
+        ((CEvent*)ev)->Func_4b6660((CPed*)FindPlayerPed(-1));
         *(short*)(ev + 0xe) = 0x4bc;
         ((CEventGroup_630*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
         float r = (float)((rand() & 0xffff) * 3.0517578125e-05);
         int w = 10 - (int)(r * -4.0);
         ((CPed*)ped)->Func_604eb0(w, 0);
         ((CPed*)ped)->Func_602660(w);
-        ((CEventRaw_630*)ev)->Func_4b6710();
+        ((CEvent*)ev)->Func_4b6710();
     }
     if (g_9e0c66_630) {
         CPedPool_630* pool = gPedPool_630;
@@ -1183,12 +1178,12 @@ placed:
         }
         if (best) {
             char ev[0x40];
-            ((CEventRaw_630*)ev)->Func_4b7090(best);
+            ((CEvent*)ev)->Func_4b7090(best);
             *(unsigned*)ev = (unsigned)&gVtbl_CEventAcquaintancePedHate;
             *(short*)(ev + 0xe) = 1000;
             ((CEventGroup_630*)((char*)ped->m_intelligence + 0x68))->Add((CEvent*)ev, 0);
             *(unsigned*)ev = (unsigned)&gVtbl_CEventAcquaintancePedHate;
-            ((CEventRaw_630*)ev)->Func_4b7100();
+            ((CEvent*)ev)->Func_4b7100();
         }
     }
     return ped;

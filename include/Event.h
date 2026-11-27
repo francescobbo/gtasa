@@ -1,4 +1,6 @@
 #pragma once
+class CEntity;
+class CPed;
 #include "Pool.h"
 // Base of the AI event classes (RTTI: CEvent).
 // Layout seen in CEventInWater ctor @0x4b8c80. Field/method names are
@@ -40,6 +42,27 @@ public:
     virtual bool  Vfunc13(void* p); // 0x422090
     virtual int   Vfunc14(void* p); // 0x4b3780
     virtual bool  Vfunc15();        // 0x4b3760
+    void CEventCtor_4b3720();       // 0x4b3720 CEvent ctor (out-of-line copy)  (from unit_623985.cpp)
+    void CEventDtor_4b3770();       // 0x4b3770 CEvent dtor  (from unit_623985.cpp)
+    void Ctor_4b5070(int a, int b, int c, int d, int e, int f, int g); // 0x4b5070  (from unit_623985.cpp)
+    void Dtor_4b5190();             // 0x4b5190  (from unit_623985.cpp)
+    void Ctor_4b6320(char* a, char* veh, int c); // 0x4b6320  (from unit_623985.cpp)
+    void Dtor_4b63f0();             // 0x4b63f0  (from unit_623985.cpp)
+    void Ctor_4b85a0();             // 0x4b85a0  (from unit_623985.cpp)
+    void Dtor_4b85f0();             // 0x4b85f0  (from unit_623985.cpp)
+    void Ctor_4b9b80(char* ped);    // 0x4b9b80  (from unit_623985.cpp)
+    void Dtor_4b9c00();             // 0x4b9c00  (from unit_623985.cpp)
+    void* Func_4b6660(CPed* ped);  // 0x4b6660 CEventSexyPed ctor  (from unit_62d160.cpp)
+    void Func_4b6710();            // 0x4b6710 dtor  (from unit_62d160.cpp)
+    void* Func_4b7090(CPed* ped);  // 0x4b7090 CEventAcquaintancePed ctor  (from unit_62d160.cpp)
+    void Func_4b7100();            // 0x4b7100 dtor  (from unit_62d160.cpp)
+    void Func_4b9060(CPed* ped, CEntity* veh); // 0x4b9060 CEventCopCarBeingStolen  (from unit_667c00.cpp)
+    void Func_4b9110();                        // 0x4b9110 its dtor  (from unit_667c00.cpp)
+    void Func_4b9600(CEntity* veh);            // 0x4b9600 CEventCarUpsideDown  (from unit_667c00.cpp)
+    void Func_4b9690();                        // 0x4b9690 its dtor  (from unit_667c00.cpp)
+    void* Func_686230(CPed* ped, int a); // 0x686230  (from TaskComplexGangFollower.cpp)
+    void Func_6862b0(); // 0x6862b0  (from TaskComplexGangFollower.cpp)
+    bool Func_4b33e0(); // 0x4b33e0  (from unit_664260.cpp)
 
     int  field_4; // +0x4, zeroed in ctor
     bool field_8; // +0x8, zeroed in ctor (byte store)

@@ -38,18 +38,6 @@ class CTask;
 #include "Task.h"
 #include "Event.h"
 struct CIntelSub2_623;
-struct CEventRaw_623 { // placeholder views of events built on the stack (ctors/dtors by address)
-    void CEventCtor_4b3720();       // 0x4b3720 CEvent ctor (out-of-line copy)
-    void CEventDtor_4b3770();       // 0x4b3770 CEvent dtor
-    void Ctor_4b85a0();             // 0x4b85a0
-    void Dtor_4b85f0();             // 0x4b85f0
-    void Ctor_4b9b80(char* ped);    // 0x4b9b80
-    void Dtor_4b9c00();             // 0x4b9c00
-    void Ctor_4b6320(char* a, char* veh, int c); // 0x4b6320
-    void Dtor_4b63f0();             // 0x4b63f0
-    void Ctor_4b5070(int a, int b, int c, int d, int e, int f, int g); // 0x4b5070
-    void Dtor_4b5190();             // 0x4b5190
-};
 struct CEventGroup_623b { void Add(void* ev, int b); bool Func_4b2d00(void* ev); bool Func_4b2db0(void* ev); }; // 0x4b2b30, 0x4b2d00, 0x4b2db0
 struct CEventHandlerRaw_623 { CEvent* Func_4c1cf0(); }; // 0x4c1cf0 (intelligence +0x38)
 struct CTaskMgrRaw_623 {
@@ -393,9 +381,9 @@ void CIntel18c_623::Func_624510(CPed* pped) {
     unsigned* f46c = (unsigned*)(ped + 0x46c);
     if (!(*f46c & 1) && ((*f46c & 0x200) || Func_60dae0(pped))) {
         char ev[0x14];
-        ((CEventRaw_623*)ev)->Ctor_4b85a0();
+        ((CEvent*)ev)->Ctor_4b85a0();
         ((CEventGroup_623b*)(intel + 0x68))->Add(ev, 0);
-        ((CEventRaw_623*)ev)->Dtor_4b85f0();
+        ((CEvent*)ev)->Dtor_4b85f0();
     } else if (*f46c & 0x200) {
         CEvent* cur = ((CEventHandlerRaw_623*)(intel + 0x38))->Func_4c1cf0();
         if (!cur || ((CEventHandlerRaw_623*)(intel + 0x38))->Func_4c1cf0()->GetEventType() != 0x21)
@@ -403,7 +391,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
     }
     if (*(int*)(ped + 0x730)) {
         char ev[0x10];
-        ((CEventRaw_623*)ev)->CEventCtor_4b3720();
+        ((CEvent*)ev)->CEventCtor_4b3720();
         *(void**)ev = gVtblCEventOnFire_8b79c4;
         CTask* t;
         if (((CPed*)ped)->IsPlayer() || !(t = ((CTaskMgrRaw_623*)(intel + 4))->Func_6adb90())
@@ -412,7 +400,7 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         else
             GenerateDamageEvent(pped, *(int*)(*(char**)(ped + 0x730) + 0x14), 0x25, 5, 3, 0);
         *(void**)ev = gVtblCEventOnFire_8b79c4;
-        ((CEventRaw_623*)ev)->CEventDtor_4b3770();
+        ((CEvent*)ev)->CEventDtor_4b3770();
     }
     ((CIntelSub_623*)(self + 0xbc))->Func_620120(pped, list130, 16);
     CTaskMgrRaw_623* tm = (CTaskMgrRaw_623*)(*(char**)(ped + 0x47c) + 4);
@@ -425,9 +413,9 @@ void CIntel18c_623::Func_624510(CPed* pped) {
             char* me = *(char**)(ped + 0x584);
             if (oe && me && oe[0x2f] != me[0x2f]) {
                 char ev[0x18];
-                ((CEventRaw_623*)ev)->Ctor_4b9b80(other);
+                ((CEvent*)ev)->Ctor_4b9b80(other);
                 ((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Add(ev, 0);
-                ((CEventRaw_623*)ev)->Dtor_4b9c00();
+                ((CEvent*)ev)->Dtor_4b9c00();
             }
         }
     }
@@ -436,10 +424,10 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         int mi = *(short*)(standing + 0x22);
         if (gModelId_93fefc == mi || gModelId_93ff00 == mi) {
             char ev[0x10];
-            ((CEventRaw_623*)ev)->CEventCtor_4b3720();
+            ((CEvent*)ev)->CEventCtor_4b3720();
             *(void**)ev = gVtblCEventEscalator_8b7a0c;
             ((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Add(ev, 0);
-            ((CEventRaw_623*)ev)->CEventDtor_4b3770();
+            ((CEvent*)ev)->CEventDtor_4b3770();
         }
     }
     if ((*f46c & 0x100) && *(char**)(ped + 0x58c) && *(int*)(*(char**)(ped + 0x58c) + 0x590) == 5
@@ -447,20 +435,20 @@ void CIntel18c_623::Func_624510(CPed* pped) {
         char* veh = *(char**)(ped + 0x58c);
         if (*(char**)(FindPlayerPed(-1) + 0x584) == veh) {
             char ev[0x14];
-            ((CEventRaw_623*)ev)->Ctor_4b6320(FindPlayerPed(-1), veh, 10);
+            ((CEvent*)ev)->Ctor_4b6320(FindPlayerPed(-1), veh, 10);
             *(short*)(ev + 0xe) = 0x2c2;
             ((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Add(ev, 0);
-            ((CEventRaw_623*)ev)->Dtor_4b63f0();
+            ((CEvent*)ev)->Dtor_4b63f0();
         }
     }
     if (0.0f >= *(float*)(ped + 0x540) && ((CPed*)ped)->Func_5fbea0() && gTimeMs > g_c97e80_623) {
         char ev[0x44];
-        ((CEventRaw_623*)ev)->Ctor_4b5070(0, 0, 0x37, 3, 0, 0, 0);
+        ((CEvent*)ev)->Ctor_4b5070(0, 0, 0x37, 3, 0, 0, 0);
         if (!((CEventGroup_623b*)(*(char**)(ped + 0x47c) + 0x68))->Func_4b2d00(ev)) {
             GenerateDamageEvent(pped, 0, 0x36, 10, 3, 0);
             g_c97e80_623 = gTimeMs + 2000;
         }
-        ((CEventRaw_623*)ev)->Dtor_4b5190();
+        ((CEvent*)ev)->Dtor_4b5190();
     }
 }
 
