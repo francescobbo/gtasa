@@ -1,4 +1,5 @@
 #include "RunningScript.h"
+#include "AnimAssoc.h"
 #include "PedIntel.h"
 #include "PedPool.h"
 #include "Ped.h"
@@ -433,7 +434,6 @@ extern CMissionEntitiesA_lb gMissionEntitiesA_lb;     // 0xb081a8
 int  Func_625070(int ped, int a1);                 // 0x625070
 struct CTaskWanderStd_lb { void Ctor_493dd0(int a, char b, char c); }; // 0x493dd0 CTaskComplexWanderStandard
 int  RandomRange(int lo, int hi);                  // 0x407320
-struct CAnimAssoc_lb { void Func_4d8c70(float t); };  // 0x4d8c70 (current time)
 extern char g_cc6090[];               // 0xcc6090
 void DisplayStatUpdate(int how, int stat, float v); // 0x572370
 void DecrementStat(int stat, float v);             // 0x570810
@@ -503,7 +503,7 @@ char CRunningScript::ProcessCommands1500To1599(int command) {
             else
                 *(unsigned short*)(a + 0x2e) &= 0xfffe;
         } else {
-            ((CAnimAssoc_lb*)a)->Func_4d8c70(*(float*)(*(char**)(a + 0x14) + 0x10) * *(float*)&gScriptParams[0]);
+            ((CAnimAssoc*)a)->SetCurrentTime(*(float*)(*(char**)(a + 0x14) + 0x10) * *(float*)&gScriptParams[0]);
         }
         return 0;
     }
