@@ -1,4 +1,5 @@
 #include "StaticObjects.h"
+#include "PedGroup.h"
 #include "StreamedScripts.h"
 #include "Camera.h"
 #include "Physical.h"
@@ -509,7 +510,6 @@ void  ClearSpaceForMissionEntity(const CVector* pos, void* e); // 0x48bfe0
 struct CPedGroup_469;
 CPedGroup_469* FindPedGroupOf(char* ped);                     // 0x6139f0
 struct CPedGroupMembers_469 { int Func_6120d0(int ped); };       // 0x6120d0 ped is the leader
-struct CPedGroupT_469 { void Func_613630(CVector* pos); };       // 0x613630 the group teleported
 typedef void(__thiscall* TeleportFn_469)(void* e, CVector pos, char a); // vtable +0x38
 // ped (or the vehicle it is in) placed at pos (z <= -100: on the ground); b: the ped's base offset added;
 // a: a group led by the ped is moved along
@@ -529,7 +529,7 @@ void CRunningScript::SetCharCoordinates(char* ped, CVector pos, bool a, bool b) 
     ClearSpaceForMissionEntity(&pos, ped);
     CPedGroup_469* g = FindPedGroupOf(ped);
     if (g && (char)((CPedGroupMembers_469*)((char*)g + 8))->Func_6120d0((int)ped) && a) {
-        ((CPedGroupT_469*)g)->Func_613630(&pos);
+        ((CPedGroup*)g)->Teleport_613630(&pos);
         return;
     }
     (*(TeleportFn_469*)(*(char**)ped + 0x38))(ped, pos, 0);
