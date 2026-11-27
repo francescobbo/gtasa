@@ -1,4 +1,5 @@
 #include <math.h>
+#include "PedGroupIntel.h"
 #include "DecisionMakers.h"
 #include "EventHandler.h"
 #include "ModelInfo.h"
@@ -1750,7 +1751,6 @@ bool CEventEditableResponse::Func_4ba6b0(void* ped) {
 }
 
 template struct ObjectPool<CEventPoolSlot>;
-struct CPedGroupIntel_4b3 { int AddEvent(CEvent* e); }; // 0x612ef0
 int GetPedGroupIndex(void* g); // 0x613a50
 extern char gPedGroupActive[8]; // 0xc96768
 // group events whose time (+0xc) has come: a copy of each goes, wrapped in a CEventGroupEvent for
@@ -1769,7 +1769,7 @@ void Func_4ba570() {
                 int idx = GetPedGroupIndex(g);
                 if (idx >= 0 && gPedGroupActive[idx]) {
                     CEventGroupEvent ge(*ped, (COwned*)(*ev)->Clone());
-                    ((CPedGroupIntel_4b3*)(g + 0x30))->AddEvent(&ge);
+                    ((CPedGroupIntel*)(g + 0x30))->AddEvent(&ge);
                 }
             }
             if (*ped) {
