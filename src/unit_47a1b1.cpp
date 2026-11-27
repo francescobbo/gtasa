@@ -4673,8 +4673,7 @@ void Func_49f490(char a0, float x1, float y1, float x2, float y2, float ax, floa
                      float cx, float cy, float dx, float dy); // 0x49f490
 extern int g_bd6f38;                    // 0xbd6f38 (2 running)
 extern char g_bd6f40;                         // 0xbd6f40
-struct CAudio_d10 { void Func_513490(int slot); };   // 0x513490
-extern CAudio_d10 gAudio_d10;                        // 0x93c998
+extern CAudio gAudio_d10;                        // 0x93c998
 extern CCamera gCamera_d10;                      // 0xbfc448
 struct CPedIntelligence_d10 { void Func_61da30(bool setDefault); }; // 0x61da30
 struct CTaskMgr_d10 { void SetTask(void* task, int slot, int b); };  // 0x6add10
