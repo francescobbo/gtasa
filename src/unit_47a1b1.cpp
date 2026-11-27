@@ -1,4 +1,5 @@
 #include "PlayerPed.h"
+#include "GroupMembers.h"
 #include "DecisionMakers.h"
 #include "ObjPool.h"
 #include "VecMag.h"
@@ -136,7 +137,6 @@ void RenderCutsceneAtomic();                                // 0x767e50 (passed 
 void* TaskNew_a1d(unsigned size);                      // 0x639c00
 void Func_59f0e0_9db(unsigned char a, unsigned char b, unsigned short c); // 0x59f0e0
 int  GetScriptThingIndex_92b(int handle, unsigned char type); // 0x488d00
-struct CGroupMembers_92b { void* Func_6120c0(int i); };  // 0x6120c0 follower i
 extern char gPedGroups_c96788[][0x2d4];            // 0xc96788 (group + 8)
 struct CPoolRaw_92b { char* objects; signed char* flags; };
 extern CPoolRaw_92b* gPedPoolRaw_92b;                     // 0xc018a8
@@ -530,7 +530,7 @@ char CRunningScript::ProcessCommands2300To2399(int command) {
     case 0x92b: { // group (param 0) follower (param 1) -> ped handle or -1
         CollectParameters(2);
         int g = GetScriptThingIndex_92b(gScriptParams[0], 8);
-        char* p = (char*)((CGroupMembers_92b*)gPedGroups_c96788[g])->Func_6120c0(gScriptParams[1]);
+        char* p = (char*)((CGroupMembers*)gPedGroups_c96788[g])->Func_6120c0(gScriptParams[1]);
         int h = -1;
         if (p) {
             int i = (int)(p - gPedPoolRaw_92b->objects) / 0x7c4;
