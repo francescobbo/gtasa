@@ -1,4 +1,5 @@
 #include "PointRoute.h"
+#include "GoToPointView.h"
 #include "IkMgr.h"
 #include "PathNode.h"
 #include "Wanted.h"
@@ -169,7 +170,6 @@ class CUnk_693738 { public: int Func_693740(); void Func_693780(CPed* ped, CVect
 struct CPathLinks_69f { bool LinkFlag2_450d70(unsigned a, unsigned b); bool LinkFlag1_4510d0(unsigned a, unsigned b); }; // 0x450d70 traffic lights, 0x4510d0 crossing
 struct CCarDriveInit_69c { CCarDriveInit_69c(CEntity* veh, int a, int b); }; // 0x65fb50 CTaskSimpleCarDrive (shortcut stand-in)
 extern char gCarDriveTimedVtbl_8a37b8[]; // 0x8a37b8 CTaskSimpleCarDriveTimed vtable
-struct CGoToPointView_697 { void Func_66a600(CVector* p, float r, char force); }; // 0x66a600
 
 class CUnk_6939c0 { // placeholder: class unknown (row 0x6939c0)
 public:
@@ -2024,7 +2024,7 @@ void* CTaskComplexAvoidOtherPedWhileWandering::Vfunc10(void* p) {
                 }
             }
             if (Func_69cb80(ped)) {
-                ((CGoToPointView_697*)field_8)->Func_66a600(&field_28, 0.5f, 0);
+                ((CGoToPointView*)field_8)->Func_66a600(&field_28, 0.5f, 0);
                 return field_8;
             }
         }
