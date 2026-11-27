@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "CarPathLink.h"
 #include "QuadTreeNode.h"
 #include "Intel.h"
 #include "Vehicle.h"
@@ -577,7 +578,6 @@ void CColTrianglePlane_41c::Set(const char* verts, const char* tri_) {
 extern char* gPathNodes[];  // 0x9e7294
 extern char* gCarPathLinks[];  // 0x9e73b4 (0xe each: x, y shorts (1/8), direction chars +8 / +9 (1/100))
 extern unsigned gTimeInMs_41c7;  // 0xc0fd74
-struct CCarPathLink_41c7 { float OneWayLaneOffset(); }; // 0x451470
 float PathLengthEstimate(const float* p, const float* q, float ax, float ay, float dx, float dy); // 0x43ef00
 struct CAutoPilot_41c7 {
     void AdvanceRoute();
@@ -620,8 +620,8 @@ void CAutoPilot_41c7::ModifySpeed(float s) {
     float k = (float)0.009999999776482582;
     float d1x = (signed char)n1[8] * k * (signed char)a[0x25], d1y = (signed char)n1[9] * k * (signed char)a[0x25];
     float d2x = (signed char)n2[8] * k * (signed char)a[0x26], d2y = (signed char)a[0x26] * (signed char)n2[9] * k;
-    float l1 = (float)(((signed char)a[0x27] + ((CCarPathLink_41c7*)n1)->OneWayLaneOffset()) * 5.400000095367432);
-    float l2 = (float)(((signed char)a[0x28] + ((CCarPathLink_41c7*)n2)->OneWayLaneOffset()) * 5.400000095367432);
+    float l1 = (float)(((signed char)a[0x27] + ((CCarPathLink*)n1)->OneWayLaneOffset()) * 5.400000095367432);
+    float l2 = (float)(((signed char)a[0x28] + ((CCarPathLink*)n2)->OneWayLaneOffset()) * 5.400000095367432);
     float p2[3], p1[3];
     p2[0] = l2 * d2y + (float)(*(short*)n2 * 0.125);
     p2[1] = (float)(*(short*)(n2 + 2) * 0.125) - d2x * l2;

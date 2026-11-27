@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CCarPathLink {
 public:
+    float OneWayLaneOffset(); // 0x451470  (from unit_41b0e0.cpp)
 };
