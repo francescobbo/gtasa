@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CTaskMgr {
 public:
+    void SetTask(void* t, int slot, int b); // 0x6add10  (from unit_47a1b1.cpp)
 };
