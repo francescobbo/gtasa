@@ -146,12 +146,9 @@ void CPed::Func_5fadb0() {
             *(unsigned short*)(a + 0x2e) &= 0xfffe;
 }
 
-struct CPedAnimEjection_5fa {
-    void Func_5fadf0();
-};
 
 // 0x5fadf0
-void CPedAnimEjection_5fa::Func_5fadf0() {
+void CPed::Func_5fadf0() {
     CPed* ped = (CPed*)this;
     for (char* anim = GetAnimHierarchy(ped->m_rwObject); anim; anim = GetNextAnim(anim)) {
         unsigned short& flags = *(unsigned short*)(anim + 0x2e);
