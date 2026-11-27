@@ -15,4 +15,5 @@ public:
     bool IsBusted();  // 0x561260  (from unit_47a1b1.cpp)
     char Func_560780(); // 0x560780  (from unit_59f8b0.cpp)
     void Func_560750(CVehicle* v); // 0x560750  (from unit_661d07.cpp)
+    void Func_561d40(int i); // 0x561d40  (from unit_775da0.cpp)
 };

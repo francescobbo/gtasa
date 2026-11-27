@@ -1,4 +1,5 @@
 #include "Ped.h"
+#include "PlayerInfo.h"
 #include "Vector.h"
 #include <windows.h>
 #include <mmsystem.h>
@@ -81,7 +82,6 @@ float Min(float a, float b);         // 0x404350 (the smaller)
 int Func_444000();                   // 0x444000 (two players)
 char* GetWeaponInfo_776(int type, unsigned char skill); // 0x7771e0
 void* FindTarget_7715e0_776(float sx, float sy, float range, CVector pos, int a, int b); // 0x7715e0
-struct CPlayerInfo_776 { void Func_561d40(int i); }; // 0x561d40
 // a weapon-effect record (2 of 0x2c at 0xd16278)
 struct CWeaponTarget_776 {
     char active;            // +0x0
@@ -325,7 +325,7 @@ void RenderWeaponEffects() {
         RS_776(6, 1);
     }
     for (int i = 0; i < 2; i++)
-        ((CPlayerInfo_776*)(gPlayerInfos_c10228 + i * 0x190))->Func_561d40(i);
+        ((CPlayerInfo*)(gPlayerInfos_c10228 + i * 0x190))->Func_561d40(i);
 }
 
 
