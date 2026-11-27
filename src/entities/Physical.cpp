@@ -131,7 +131,7 @@ void CPhysical::UpdateSectorEntries() {
     int x1 = (int)(float)floor((float)(r.right / 50.0 + 60.0));
     int y1 = (int)(float)floor((float)(r.bottom / 50.0 + 60.0));
     int y0 = (int)(float)floor((float)(r.top / 50.0 + 60.0));
-    CPtrNodeDouble** list = 0;
+    CPtrNodeDouble** list; // sic: unset for other entity types
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
             CPtrNodeDouble** sector = gRepeatSectors_553[(y & 15) * 16 + (x & 15)];
@@ -140,30 +140,7 @@ void CPhysical::UpdateSectorEntries() {
             case 3: list = &sector[1]; break;
             case 4: list = &sector[2]; break;
             }
-            if (!e) {
-                CPtrNodeDouble* n = (CPtrNodeDouble*)PtrNodeDoubleAlloc(0xc);
-                if (n)
-                    n->item = this;
-                else
-                    n = 0;
-                n->prev = 0;
-                n->next = *list;
-                if (*list)
-                    (*list)->prev = n;
-                *list = n;
-                CEntryInfoNode* ne = (CEntryInfoNode*)EntryInfoNodeNew(0x14);
-                if (ne) {
-                    ne->sector = sector;
-                    ne->list = (CPtrListDouble*)list;
-                    ne->node = n;
-                } else
-                    ne = 0;
-                ne->prev = 0;
-                ne->next = field_b0.first;
-                if (field_b0.first)
-                    (field_b0.first)->prev = ne;
-                field_b0.first = ne;
-            } else {
+            if (e) {
                 CPtrNodeDouble* n = e->node;
                 if (e->list->first == n)
                     e->list->first = n->next;
@@ -179,6 +156,14 @@ void CPhysical::UpdateSectorEntries() {
                 e->sector = sector;
                 e->list = (CPtrListDouble*)list;
                 e = e->next;
+            } else {
+                CPtrNodeDouble* n = ((CPtrListDouble*)list)->InsertItem(this);
+                CEntryInfoNode* ne = new CEntryInfoNode((CPtrListDouble*)list, n, sector);
+                ne->prev = 0;
+                ne->next = field_b0.first;
+                if (field_b0.first)
+                    field_b0.first->prev = ne;
+                field_b0.first = ne;
             }
         }
     }
@@ -725,18 +710,14 @@ bool CPhysical::ApplySoftCollision(CEntity* other, void* colPoint, float* impuls
 // 0x554ba0
 bool CPhysical::ApplySpringForce(float strength, CVector* dir, CVector* point, float frac,
                            float bias, float* force) {
-    frac = 1.0f - frac;
-    if (frac > 0.0f) {
-        float step = 3.0f;
-        if (gTimeStep < step)
-            step = gTimeStep;
-        float mass = (float)(m_mass * 0.00800000037997961);
-        float impulse = (mass + mass) * strength * frac * step * bias;
-        *force = impulse;
-        impulse = -impulse;
-        CVector spring = {impulse * dir->x, dir->y * impulse, impulse * dir->z};
-        ApplyForce(spring, *point, true);
-    }
+    frac = 1.0f - frac; if (frac <= 0.0f) return true;
+    float step = gTimeStep < 3.0f ? gTimeStep : 3.0f;
+    double mass = m_mass * (double)0.008f;
+    float impulse = (mass + mass) * strength * frac * step * bias;
+    *force = impulse;
+    impulse = -impulse;
+    CVector spring = {impulse * dir->x, dir->y * impulse, impulse * dir->z};
+    ApplyForce(spring, *point, true);
     return true;
 }
 
@@ -747,21 +728,19 @@ extern float g_94004c_554; // 0x94004c
 // 0x554c70
 bool CPhysical::ApplySpringCollision(float strength, CVector* normal, CVector* point, float frac, float bias, CVector* dir, float* force) {
     frac = 1.0f - frac;
-    if (!(frac > 0.0f))
+    if (frac <= 0.0f)
         return true;
-    if (0.0f < normal->z * dir->z + normal->x * dir->x + normal->y * dir->y) {
-        dir->x *= -1.0f;
-        dir->y *= -1.0f;
-        dir->z *= -1.0f;
+    float d = normal->y * dir->y + normal->x * dir->x + normal->z * dir->z;
+    if (d > 0.0f) {
+        dir->x *= -1.0;
+        dir->y *= -1.0;
+        dir->z *= -1.0;
     }
-    float step = 3.0f;
-    if (gTimeStep < 3.0f)
-        step = gTimeStep;
-    float m = (float)(m_mass * 0.008);
-    float f = (m + m) * strength * frac * step * bias;
-    *force = f;
-    if (m_flags & 1)
-        *force = (float)(f * 0.75);
+    float step = gTimeStep < 3.0f ? gTimeStep : 3.0f;
+    double mass = m_mass * (double)0.008f;
+    *force = (mass + mass) * strength * frac * step * bias;
+    if (m_physicalFlags & 1)
+        *force = *force * 0.75;
     float k = *force;
     CVector imp = { k * dir->x, dir->y * k, k * dir->z };
     ApplyForce(imp, *point, true);
@@ -772,20 +751,21 @@ bool CPhysical::ApplySpringCollision(float strength, CVector* normal, CVector* p
 // it doesn't reverse it; at most |speedLimit| * 0x94004c)
 // 0x554da0
 bool CPhysical::ApplySpringDamping(float damping, float speedLimit, CVector* normal, CVector* point, CVector* springDir) {
-    float d = springDir->z * normal->z + normal->x * springDir->x + springDir->y * normal->y;
-    CVector v;
-    GetSpeedAtPoint(&v, *point);
-    float vn = v.z * normal->z + normal->x * v.x + v.y * normal->y;
-    float step = 3.0f;
-    if (gTimeStep < 3.0f)
-        step = gTimeStep;
+    float d = springDir->y * normal->y + normal->x * springDir->x + springDir->z * normal->z;
+    CVector r; // also the point's speed (the original's slot sharing)
+    CVector* v = GetSpeedAtPoint(&r, *point);
+    float vn = v->y * normal->y + normal->x * v->x + v->z * normal->z;
+    float step = gTimeStep < 3.0f ? gTimeStep : 3.0f;
     float k = step * damping;
-    if (m_flags & 1)
+    if (m_physicalFlags & 1)
         k = k + k;
     if (k > g_940048_554)
         k = g_940048_554;
-    else if (k < -g_940048_554)
-        k = -g_940048_554;
+    else {
+        float lo = -g_940048_554;
+        if (k < lo)
+            k = lo;
+    }
     float a = -d * k;
     if (a > 0.0f && a + vn > 0.0f) {
         if (vn < 0.0f)
@@ -798,16 +778,21 @@ bool CPhysical::ApplySpringDamping(float damping, float speedLimit, CVector* nor
         else
             a = 0.0f;
     }
-    CVector com, tmp;
-    com = *Func_5b3260_553(&tmp, m_matrix, (CVector*)&m_centreOfMass);
-    CVector r = { point->x - com.x, point->y - com.y, point->z - com.z };
-    CVector* c = CrossProduct_553(&tmp, &r, normal);
-    float imp = (1.0f / ((c->z * c->z + c->x * c->x + c->y * c->y) / m_turnMass + 1.0f / m_mass)) * a;
-    float lim = (float)fabs(speedLimit) * g_94004c_554;
-    if (imp > lim)
-        imp = lim;
-    CVector f = { normal->x * imp, imp * normal->y, imp * normal->z };
-    ApplyForce(f, *point, true);
+    CVector com;
+    Func_5b3260_553(&com, m_matrix, (CVector*)&m_centreOfMass);
+    r.x = point->x - com.x;
+    r.y = point->y - com.y;
+    r.z = point->z - com.z;
+    CVector t;
+    CVector* c = CrossProduct_553(&t, &r, normal);
+    float sq = c->y * c->y + c->x * c->x + c->z * c->z;
+    float eff = 1.0f / (sq / m_turnMass + 1.0f / m_mass);
+    a = eff * a;
+    if (a > (float)fabs(speedLimit) * g_94004c_554) a = (float)fabs(speedLimit) * g_94004c_554;
+    r.x = normal->x * a;
+    r.y = a * normal->y;
+    r.z = a * normal->z;
+    ApplyForce(r, *point, true);
     return true;
 }
 
@@ -816,31 +801,25 @@ bool CPhysical::ApplySpringDamping(float damping, float speedLimit, CVector* nor
 // 0x554ff0
 bool CPhysical::Func_554ff0(float damping, float unused, CVector* normal, CVector* point, CVector* dir) {
     float d = dir->y * normal->y + normal->x * dir->x + dir->z * normal->z;
-    CVector tmp;
-    CVector* v = GetSpeedAtPoint(&tmp, *point);
+    CVector r; // the point's speed, then the force (the original's slot sharing)
+    CVector* v = GetSpeedAtPoint(&r, *point);
     float vn = v->y * normal->y + normal->x * v->x + v->z * normal->z;
-
-    float t = (vn + d) * 0.5;
-    float step = 3.0f;
-    if (gTimeStep < 3.0f)
-        step = gTimeStep;
-    float f = -damping * t * m_mass * step * 0.53;
-
+    d = (vn + d) * 0.5;
+    float step = gTimeStep < 3.0f ? gTimeStep : 3.0f;
+    float f = -damping * d * m_mass * step * (double)0.53f;
     if (m_physicalFlags & 1)
         f = f * 2.0;
     float sq = point->x * point->x + point->y * point->y + point->z * point->z;
     float ratio = m_turnMass / ((sq + 1.0) * 2.0 * m_mass);
     if (ratio > 1.0f)
         ratio = 1.0f;
-    float g = f / (m_mass * vn);
-    if (g < 0.0f)
-        g = -g;
-
-
+    float g = f / (m_mass * vn) < 0.0f ? -(f / (m_mass * vn)) : f / (m_mass * vn);
     if (g > ratio)
         f = ratio * f / g;
-    CVector imp = { normal->x * f, f * normal->y, f * normal->z };
-    ApplyForce(imp, *point, true);
+    r.x = normal->x * f;
+    r.y = f * normal->y;
+    r.z = f * normal->z;
+    ApplyForce(r, *point, true);
     return true;
 }
 
@@ -996,9 +975,9 @@ float CPhysical::GetLighting(bool interior) {
     l += a;
     if (!interior) {
         float c1 = (float)((g_c0f71c_555 + gTcPostFx + g_c0f720_555) / 765.0);
-        l = (c1 * g_940060_555 + (1.0f - g_940060_555)) * l;
+        float o = (g_940060_555 * c1 + (1.0f - g_940060_555)) * l;
         float c2 = (float)((g_c0f72c_555 + g_c0f728_555 + g_c0f730_555) / 765.0);
-        l += g_940060_555 * c2;
+        l = g_940060_555 * c2 + o;
     }
     return l;
 }
@@ -1095,7 +1074,7 @@ void CPhysical::Add() {
     int y0 = (int)(float)floor((float)(r.top / 50.0 + 60.0));
     int x1 = (int)(float)floor((float)(r.right / 50.0 + 60.0));
     int y1 = (int)(float)floor((float)(r.bottom / 50.0 + 60.0));
-    CPtrNodeDouble** list = 0;
+    CPtrNodeDouble** list; // sic: unset for other entity types
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
             CPtrNodeDouble** sector = gRepeatSectors_555[(y & 15) * 16 + (x & 15)];
@@ -1104,28 +1083,7 @@ void CPhysical::Add() {
             case 3: list = &sector[1]; break;
             case 4: list = &sector[2]; break;
             }
-            CEntryInfoNode* e = (CEntryInfoNode*)EntryInfoNodeNew(0x14);
-            if (e) {
-                CPtrNodeDouble* n = (CPtrNodeDouble*)PtrNodeDoubleAlloc(0xc);
-                if (n)
-                    n->item = this;
-                else
-                    n = 0;
-                n->prev = 0;
-                n->next = *list;
-                if (*list)
-                    (*list)->prev = n;
-                *list = n;
-                e->node = n;
-                e->sector = sector;
-                e->list = (CPtrListDouble*)list;
-            } else
-                e = 0;
-            e->prev = 0;
-            e->next = field_b0.first;
-            if (field_b0.first)
-                (field_b0.first)->prev = e;
-            field_b0.first = e;
+            field_b0.InsertItem((CPtrListDouble*)list, this, sector);
         }
     }
 }
@@ -1137,16 +1095,18 @@ extern float g_94b9e8_555; // 0x94b9e8
 // 0x555b90
 void CPhysical::ApplyAirResistance() {
     if (m_airResistance > 0.1 && m_type != 2) {
-        float f = (float)pow(m_airResistance, gTimeStep);
-        m_moveSpeed[0] *= f;
-        m_moveSpeed[1] *= f;
-        m_moveSpeed[2] *= f;
-        m_turnSpeed[0] *= f;
-        m_turnSpeed[1] *= f;
-        m_turnSpeed[2] *= f;
+        float f = pow(m_airResistance, gTimeStep);
+        CVector* ms = (CVector*)m_moveSpeed;
+        CVector* ts = (CVector*)m_turnSpeed;
+        ms->x *= f;
+        ms->y *= f;
+        ms->z *= f;
+        ts->x *= f;
+        ts->y *= f;
+        ts->z *= f;
         return;
     }
-    float s = (float)sqrt(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
+    float s = sqrt(m_moveSpeed[1] * m_moveSpeed[1] + m_moveSpeed[0] * m_moveSpeed[0] + m_moveSpeed[2] * m_moveSpeed[2]);
     s *= m_airResistance;
     if (Func_7608f0() && m_type == 2) {
         int t = *(int*)((char*)this + 0x594);
@@ -1154,13 +1114,13 @@ void CPhysical::ApplyAirResistance() {
             s = g_94b9e8_555 * s;
     }
     s = 1.0f - s;
-    float f = (float)pow(s, gTimeStep);
+    float f = pow(s, gTimeStep);
     m_moveSpeed[0] *= f;
     m_moveSpeed[1] *= f;
     m_moveSpeed[2] *= f;
-    m_turnSpeed[0] *= 0.99f;
-    m_turnSpeed[1] *= 0.99f;
-    m_turnSpeed[2] *= 0.99f;
+    m_turnSpeed[0] *= 0.99;
+    m_turnSpeed[1] *= 0.99;
+    m_turnSpeed[2] *= 0.99;
 }
 
 CVector* DivideVector(CVector* out, CVector* v, float f); // 0x4102e0 out = v / f
@@ -1837,7 +1797,7 @@ extern float g_9408b8_558, g_9408bc_558, g_9408c4_558, g_9408c8_558, g_9408cc_55
 // 0x557ce0
 void CPhysical::PlaceAttached(CPhysical* a, CPhysical* b, CVector offset) {
     CVector pos = *a->m_matrix * offset;
-    float t = gTimeStep * 0.9;
+    float t = gTimeStep * (double)0.9f;
     CVector v = { a->m_moveSpeed[0] * t, a->m_moveSpeed[1] * t, t * a->m_moveSpeed[2] };
     pos.x = (v.x * 1) + pos.x; pos.y += v.y; pos.z += v.z;
     WorldRemove(b);
@@ -2049,20 +2009,17 @@ extern float g_9400c8_559; // 0x9400c8
 void CPhysical::ApplyFrictionSpeeds() {
     if (m_physicalFlags & 0x80) {
         float r = *(float*)(*(char**)(gModelInfos[m_modelIndex] + 0x14) + 0x24);
-        CVector p;
         CVector d = { 0.0 * r, 0.0 * r, r };
         CVector* pos = m_matrix ? &m_matrix->pos : (CVector*)&m_placement;
         CColPoint cp;
-        p.x = pos->x - d.x;
-        p.y = pos->y - d.y;
-        p.z = pos->z - d.z;
+        CVector p = { pos->x - d.x, pos->y - d.y, pos->z - d.z };
         cp.point = p;
         CVector n = { 0.0f, 0.0f, 1.0f };
         cp.normal = n;
         ApplyFriction(gTimeStep * (double)0.001f, &cp);
         m_turnSpeed[2] *= pow(0.98f, gTimeStep);
     }
-    m_moveSpeed[0] += m_turnSpeed[3];
+    m_moveSpeed[0] = m_moveSpeed[0] + m_turnSpeed[3];
     m_moveSpeed[1] += m_turnSpeed[4];
     m_moveSpeed[2] += m_turnSpeed[5];
     m_turnSpeed[0] += m_turnSpeed[6];
@@ -3347,26 +3304,18 @@ void CPhysical::ProcessShift() {
         UpdateSectorEntries();
         return;
     }
-    if ((m_flags >> 12) & 1) {
-        bool damp;
-        if ((m_typeStatus & 7) == 3) {
-            char* v = (char*)((CPed*)this)->field_568;
-            damp = !v || !(*(unsigned*)(v + 0x40) & 4) || (*(unsigned*)(v + 0x40) & 8) || g_c100b4;
-        } else
-            damp = g_c100b4 != 0;
-        if (damp) {
+    if ((bool)((m_flags >> 12) & 1)) {
+        char* v;
+        if (((m_typeStatus & 7) == 3 && (!(v = (char*)((CPed*)this)->field_568) || !(*(unsigned*)(v + 0x40) & 4)
+                                        || (*(unsigned*)(v + 0x40) & 8)))
+            || g_c100b4) {
             float f = pow(gF_940030, gTimeStep);
-            m_moveSpeed[0] *= f;
-            m_moveSpeed[1] *= f;
-            m_moveSpeed[2] *= f;
+            m_moveSpeed[0] *= f; m_moveSpeed[1] *= f; m_moveSpeed[2] *= f;
             f = pow(gF_940030, gTimeStep);
-            m_turnSpeed[0] *= f;
-            m_turnSpeed[1] *= f;
-            m_turnSpeed[2] *= f;
+            m_turnSpeed[0] *= f; m_turnSpeed[1] *= f; m_turnSpeed[2] *= f;
         }
     }
-    CMatrix saved;
-    saved.Func_5b2440(m_matrix);
+    CCamMatrix saved(*m_matrix);
     ApplySpeed();
     m_matrix->Func_5b1920();
     IncrementScanCode();
@@ -3393,7 +3342,6 @@ void CPhysical::ProcessShift() {
         if (hit) {
         restore:
             m_matrix->Func_5b1e10(&saved);
-            saved.Func_5b1130();
             return;
         }
     }
@@ -3403,7 +3351,6 @@ void CPhysical::ProcessShift() {
         m_movedDistance = sqrtf(dx * dx + dy * dy + dz * dz);
     }
     UpdateSectorEntries();
-    saved.Func_5b1130();
 }
 
 // slot 13: a trial collision test (optionally after a move, 0x558b70) with flag 1 of +0x1c off and

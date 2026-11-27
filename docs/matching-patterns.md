@@ -259,3 +259,13 @@ pattern was proven.
   (`CVector* ms = (CVector*)m_moveSpeed; ms->x += ..`): the compiler then assumes they may alias
   (`0x553b20`, `0x555210`). Loop `while (n) { void* s = n->sector; ..; n = n->next; }` fixed a register
   choice in `0x55e910`.
+- **`fldz; fcomp st(N); fnstsw; test 0x41; jne; fchs`** on a value not stored first = an ABS macro over the
+  whole expression: `float g = f / (m * vn) < 0.0f ? -(f / (m * vn)) : f / (m * vn);` (CSE'd; `0x554ff0`).
+  A `float x = expr; if (x < 0) x = -x;` stores x first.
+- **min written as a ternary** `float step = gTimeStep < 3.0f ? gTimeStep : 3.0f;` gives `fld 3; fld ts;
+  fcom; jp; fstp st(1)`; the `step = 3; if (ts < step) step = ts;` form stores 3 first (`0x554ba0`).
+- **A pool node's `new` + ctor + list insertion inline** (`if (p) p->item = this; else p = 0;` around
+  `call new`, an EH state around the outer `new`): class `operator new` / ctor / `InsertItem` inline in
+  the shared headers (PtrNodeDouble.h, PtrListDouble.h, EntryInfoNode.h, EntryInfoList.h; `0x555980`).
+- **Two adjacent byte members zeroed with one `mov WORD`** made the ctor pick ebx (byte-capable) for its
+  zero register: +0xb8 / +0xb9 of CPhysical are two bytes, not a short (`0x5531f0`).

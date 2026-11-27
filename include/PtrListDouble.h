@@ -5,5 +5,15 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CPtrListDouble {
 public:
+    // a new node for item at the front (inline in 0x555980, 0x553530)
+    CPtrNodeDouble* InsertItem(void* item) {
+        CPtrNodeDouble* n = new CPtrNodeDouble(item);
+        n->prev = 0;
+        n->next = first;
+        if (first)
+            first->prev = n;
+        first = n;
+        return n;
+    }
     CPtrNodeDouble* first; // +0x0  (from Physical.cpp)
 };
