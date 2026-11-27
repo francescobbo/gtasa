@@ -1437,8 +1437,7 @@ bool IsPlayerVehicleFast_40c6();        // 0x408210
 void Func_40c4a0();                     // 0x40c4a0
 void StreamGangs(int unused);    // 0x40b630
 void ResortCarLists_40bc10();          // 0x40bc10
-struct CIdList_40c6 { int CountMembers(); }; // 0x62f660
-extern CIdList_40c6 gAppropriateCars_40c6;   // 0xc9bd50
+extern CIdList gAppropriateCars_40c6;   // 0xc9bd50
 extern unsigned gFrameCounter;          // 0xc0fd40
 extern char* gCurrentZoneInfo_40c6;          // 0xc98fd8
 extern int gLastZoneType_9dd0f4;             // 0x9dd0f4
