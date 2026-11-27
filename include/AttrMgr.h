@@ -1,4 +1,5 @@
 #pragma once
+class CPedAttractor;
 class CEntity;
 // CAttrMgr: shared class of the units' copies CAttrMgr_61c, CAttrMgr_631, CAttrMgr_654, CAttrMgr_654a, CAttrMgr_65b (tools/promote.py).
 // Members: what tools/mergetype.py folded in from those copies, each noted with its source. The name
@@ -7,4 +8,7 @@ class CAttrMgr {
 public:
     bool HasSpace(char* fx, CEntity* e); // 0x607dd0  (from unit_61bb76.cpp)
     bool Func_607e90(char* fx, CEntity* e); // 0x607e90  (from unit_62d160.cpp)
+    CPedAttractor* Func_608260(void* ped, char* fx, CEntity* e);         // 0x608260 the ped's attractor  (from TaskComplexUseEffect.cpp)
+    void Func_60a630(void* ped, CPedAttractor* a);                       // 0x60a630 deregisters it  (from TaskComplexUseEffect.cpp)
+    CPedAttractor* Func_60ba50(void* ped, char* fx, CEntity* e, int a); // 0x60ba50 registers the ped  (from TaskComplexUseEffect.cpp)
 };
