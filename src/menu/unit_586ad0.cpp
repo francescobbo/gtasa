@@ -1773,7 +1773,7 @@ void CClass_c33938::Func_58d120(bool drawTitle) {
         }
         case 0x2a: {
             static const char* const fx[4] = {"FED_FXL", "FED_FXM", "FED_FXH", "FED_FXV"};
-            unsigned q = gFx_b125e0.Func_4a4ff0();
+            unsigned q = gFx_b125e0.GetFxQuality();
             if (q < 4)
                 value = gText_949960.Get(fx[q]);
             break;
@@ -2333,7 +2333,7 @@ void CClass_c33938::Func_590490() {
         FileWrite(f, &field_c0, 1);
         FileWrite(f, &field_c1, 1);
         FileWrite(f, &field_c4, 4);
-        int fxQuality = gFx_b125e0.Func_4a4ff0();
+        int fxQuality = gFx_b125e0.GetFxQuality();
         FileWrite(f, &fxQuality, 4);
         FileWrite(f, &marker1, 1);
         FileWrite(f, &field_40, 4);
@@ -2542,7 +2542,7 @@ bool CClass_c33938::Func_590b70(char lr, char enter) {
         return true;
     }
     case 0x2a: {
-        int q = gFx_b125e0.Func_4a4ff0();
+        int q = gFx_b125e0.GetFxQuality();
         if (q >= 0 && q <= 3)
             gObj_b125e0.Func_4a4fe0(q == 3 ? 0 : q + 1);
         Func_590490();

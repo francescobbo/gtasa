@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include "FxQuality.h"
 #include "ModelInfoRefs.h"
 #include "PedAudio.h"
 #include "PedModelInfo.h"
@@ -1615,11 +1616,7 @@ struct CPedIntel_6029 {
 struct CPedMember50c_6029 {
     void Func_61a140(); // 0x61a140
 };
-struct CFxQuality_6029 {
-    int GetFxQuality();                                         // 0x4a4ff0
-    void AddBlood(CVector* pos, CVector* dir, int n, float light); // 0x4a50a0
-};
-extern CFxQuality_6029 gFx_6029; // 0xb125e0
+extern CFxQuality gFx_6029; // 0xb125e0
 struct CRealTimeShadows_6029 {
     void DoShadowThisFrame(char* e); // 0x7462e0
 };

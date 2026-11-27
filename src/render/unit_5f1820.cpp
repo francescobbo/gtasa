@@ -1250,7 +1250,7 @@ void Func_5f5490(char* repEntry, char* atomic, unsigned char type, unsigned flag
         char useMoving = (mflags & 2) && !noEnv && ((geoFlags >> 7) & 1);
         char specOn;
         float spec, power;
-        if (gFx_5f5.Func_4a4ff0() >= 2)
+        if (gFx_5f5.GetFxQuality() >= 2)
             specOn = (mflags >> 2) & 1;
         else
             specOn = (mflags & 4) && !noEnv;
@@ -1688,7 +1688,7 @@ int Func_5f68d0(char* p, int count, char** atomics, int a3) {
     for (int i = 0; i < count; i++, p += 0x5c) {
         float dx = *(float*)(p + 0x24) - cam[0], dy = *(float*)(p + 0x28) - cam[1], dz = *(float*)(p + 0x2c) - cam[2];
         float dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        float fade = gFx_5f6.Func_4a4ff0() >= 2 ? g_944064 : (float)(g_944064 * 0.5);
+        float fade = gFx_5f6.GetFxQuality() >= 2 ? g_944064 : (float)(g_944064 * 0.5);
         float farDist = (float)(fade + 20.0);
         if (farDist < dist)
             continue;
@@ -2093,7 +2093,7 @@ static inline void Rs_5f78(int a, int b) { (*(void (**)(int, int))(g_d23664_5f78
 // +4) as a 0x5c-byte batch entry, coloured by the record's day/night light byte (+0x47) and 0x943ff0
 // 0x5f7860
 void Func_5f7860() {
-    if (!gFx_5f7.Func_4a4ff0())
+    if (!gFx_5f7.GetFxQuality())
         return;
     Rs_5f78(8, 0);
     Rs_5f78(6, 1);
