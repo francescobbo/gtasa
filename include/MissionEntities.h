@@ -4,4 +4,5 @@
 // is the stem the copies' authors chose (from behaviour); the size is open: fields are added as copies show them.
 class CMissionEntities {
 public:
+    void Add(int handle, char type); // 0x468700  (from unit_427520.cpp)
 };

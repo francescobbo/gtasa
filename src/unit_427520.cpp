@@ -1,4 +1,5 @@
 #include "Automobile.h"
+#include "MissionEntities.h"
 #include "IdList.h"
 #include "Bike.h"
 #include "Ped.h"
@@ -1554,8 +1555,7 @@ char* CreateVehicleForModel_434(int model, int createdBy); // 0x422640
 void  ClearSpaceForMissionEntity(const CVector* pos, CEntity* e); // 0x48bfe0
 void  Func_4314d0_434(char* v);                      // 0x4314d0
 void  WorldAdd_434(CEntity* e);                      // 0x57c410
-struct CMissionEntities_434 { void Add(int handle, char type); }; // 0x468700
-extern CMissionEntities_434 gMissionEntities;    // 0xb081a8
+extern CMissionEntities gMissionEntities;    // 0xb081a8
 // a script vehicle of model at pos (z <= -100: on the ground), added to the world; mission cleanup
 // registers it when missionCleanup
 // 0x434170
