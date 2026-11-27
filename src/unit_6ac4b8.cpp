@@ -25,14 +25,13 @@ bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity_6ac*
                  bool peds, bool objects, bool dummies, bool a9, int* a10); // 0x5807f0
 unsigned DrivingStatFrameTime(); // 0x41cbe0 the time step in ms
 CReferenced* Func_6ac4c0(void* ped, CVector* pos, float* f, unsigned char* b, int a4); // 0x6ac4c0
-struct CMatrix_6ac { CVector right; float pad_c; CVector up; float pad_1c; CVector at; float pad_2c; CVector pos; };
 struct CPed_6ac {
     bool IsPlayer();                                     // 0x5fb9a0
     int Say(short a0, int a1, float a2, char a3, char a4, char a5); // 0x60bd00
     void Func_4b32e0(float x, float y, float z);         // 0x4b32e0 0x5539e0 with a built vector
     void ApplyMoveForce(CVector f);                         // 0x5539e0 (a move impulse)
     char pad_0[0x14];
-    CMatrix_6ac* matrix; // +0x14
+    CMatrix* matrix; // +0x14
     void* clump;         // +0x18
     char pad_1c[0x28];
     CVector moveSpeed;   // +0x44
@@ -200,7 +199,7 @@ bool CTaskSimpleInAir::Vfunc7(void* p) {
     } else if ((ped->moveSpeed.z > 0.0f && (ped->moveSpeed.x != 0.0f || ped->moveSpeed.y != 0.0f || ped->moveSpeed.z != 0.0f))
                || (!field_24_b1 && (ped->state == 0x36 || ped->state == 0x37))) {
         if (!field_24_b1 && parent && parent->parent && parent->parent->GetTaskType() == 0xd3) {
-            CMatrix_6ac* m = ped->matrix;
+            CMatrix* m = ped->matrix;
             float d = m->up.y * ped->moveSpeed.y + m->up.x * ped->moveSpeed.x + m->up.z * ped->moveSpeed.z;
             if (d < 0.05 && field_28 < 1000) {
                 float f = (0.05 - d) * ped->mass;
