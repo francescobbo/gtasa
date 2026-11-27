@@ -1,4 +1,5 @@
 #include "Placeable.h"
+#include "Audio.h"
 #include "Weapon.h"
 #include "Fx.h"
 #include "Pad.h"
@@ -391,8 +392,7 @@ struct CFireMgr_76d {
 extern CFireMgr_76d gFireManager_76d; // 0xbff250
 void Func_76d6f0_76d(char* ped, char* owner, int type, int model, int a, int dir); // 0x76d6f0
 int Func_57ee60_76d(CVector* p, CVector* n, float r, int a); // 0x57ee60
-struct CAudio_76d { void Func_512f80(int ev, float a, float b); }; // 0x512f80
-extern CAudio_76d gAudio_93c998_76d; // 0x93c998
+extern CAudio gAudio_93c998_76d; // 0x93c998
 char* FindPlayerPed_76d(int n);      // 0x560ee0
 void Func_57ecd0_76d(float x, float y, float z, float r, char* owner); // 0x57ecd0
 void Func_584990_76d(float x, float y, float z, float r, char* owner); // 0x584990
@@ -677,7 +677,7 @@ void UpdateProjectiles_76bc90() {
         } else if (t == 0x14) {
             if (r->target) {
                 if (r->target == (char*)FindPlayerVehicle_560da0(-1, false))
-                    gAudio_93c998_76d.Func_512f80(0x65, 0.0f, 1.0f);
+                    gAudio_93c998_76d.ReportFrontendAudioEvent(0x65, 0.0f, 1.0f);
                 float* m = *(float**)(obj + 0x14);
                 CVector fwd;
                 fwd.x = m[4];
@@ -876,7 +876,7 @@ void Func_76d130() {
                     r->vel.y = r->vel.y * 2.0;
                     r->vel.z = r->vel.z * 2.0;
                     if (hit == 2 && r->owner == FindPlayerPed_76d(-1))
-                        gAudio_93c998_76d.Func_512f80(0x2b, 0.0f, 1.0f);
+                        gAudio_93c998_76d.ReportFrontendAudioEvent(0x2b, 0.0f, 1.0f);
                 }
             }
         } else if (r->type == 0x2a) {
