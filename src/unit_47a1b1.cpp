@@ -119,8 +119,7 @@ void Func_59ee90(int menu, int col, const char* head, const char* head2, const c
                      const char* r8, const char* r9, const char* r10); // 0x59ee90 menu column labels
 extern int gScreenWidth_8d4;                           // 0xca3db0
 extern int gScreenH;                          // 0xca3db4
-struct CVehPoolN_47a { char* AtHandle(int h); };       // 0x4049b0
-extern CVehPoolN_47a* gVehPoolN_47a;                   // 0xc018ac
+extern CVehPool* gVehPoolN_47a;                   // 0xc018ac
 extern char* gModelInfosN_47a[];                       // 0xb12818
 extern CPedPool* gPedPoolN_47a;                   // 0xc018a8
 void ClearConversationsForPed(char* p);                         // 0x43cef0
