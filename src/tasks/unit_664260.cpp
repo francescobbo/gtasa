@@ -38,11 +38,6 @@ extern void* gLeaderExitedCarAsDriverVtbl_8a53ec[];         // 0x8a53ec CEventLe
 // (+0x18 warp), and the door use undone; on an event (1) only for some subtasks: the get-out
 // (0xd4, unless the subtask is 0x2cf), a damage event (9, 0x4b33e0) on 0x329 / 0xce, 0x2cf; the
 // 0x32e jump-out on events 0x21 / 0x42 blends anim 0x7d (8 or 16) instead of aborting
-struct CCloseDoorRaw_665 {
-    void* Func_66b500(void* veh, int door, void* a); // 0x66b500 CTaskSimpleCarCloseDoorFromOutside (0x1c)
-    bool Func_670970(void* ped, int prio, void* ev); // 0x670970 its Vfunc6
-    void Func_66b580();                              // 0x66b580 its dtor
-};
 int Func_675820(void* veh, CPed* ped);          // 0x675820 the ped's door
 bool ProcessVerticalLine(CVector* pos, float zStop, void* colPoint, CEntity** hit, bool b0, bool b1, bool b2,
                              bool b3, bool b4, bool b5, int* b6); // 0x5807f0
@@ -61,13 +56,13 @@ bool CTaskComplexLeaveCar::Vfunc6(void* pp, int prio, void* ev) {
             if (!field_10)
                 field_10 = Func_675820((void*)field_c, ped);
             char close[0x1c];
-            ((CCloseDoorRaw_665*)close)->Func_66b500((void*)field_c, field_10, 0);
-            ((CCloseDoorRaw_665*)close)->Func_670970(ped, 2, ev);
+            ((CTaskInit*)close)->Func_66b500((void*)field_c, field_10, 0);
+            ((CTaskInit*)close)->Func_670970(ped, 2, ev);
             {
                 CTaskSimpleCarSetPedOut out((CReferenced*)field_c, field_10, field_18 != 0);
                 out.Vfunc7(ped);
             }
-            ((CCloseDoorRaw_665*)close)->Func_66b580();
+            ((CTaskInit*)close)->Func_66b580();
         }
         ((CVehicle*)field_c)->Func_70d1f0(field_20);
         field_20 = 0;

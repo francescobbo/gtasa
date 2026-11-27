@@ -26,4 +26,6 @@ public:
     void* Func_63f260(int a, CVector v);                         // 0x63f260 (0x24)  (from TaskSimplePlayerOnFoot.cpp)
     void* Func_6425b0(char a, CEntity* target, int group);       // 0x6425b0 (0x20)  (from TaskSimplePlayerOnFoot.cpp)
     void* Func_6573f0();                                         // 0x6573f0 CTaskComplexUseGoggles (0xc)  (from TaskSimplePlayerOnFoot.cpp)
+    void Func_66b580();                              // 0x66b580 its dtor  (from unit_664260.cpp)
+    bool Func_670970(void* ped, int prio, void* ev); // 0x670970 its Vfunc6  (from unit_664260.cpp)
 };
