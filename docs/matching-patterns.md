@@ -836,3 +836,11 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   averaged-turn sum in three floats before constructing the vector recovered
   the 16 bytes this trial had added overall. Both clamps then stay in sync
   up to the short stack displacement on the `rightDelta` store at `0x6e7ef6`.
+- Check both the instruction that changes length and the stretch it moves.
+  In the suspension-normal block, reading compression through the existing
+  `ratio` pointer makes the comparison at `0x6e8c6b` three bytes shorter
+  than the original member access. This absorbs a three-byte displacement
+  error from the return slot at `0x6e8bbf`. Using the pointer for both axle
+  guards gained 332 positional bytes overall in this trial; the address-based
+  comparison gained 35 exact instructions and lost 19. The return slot is
+  still a separate discrepancy to fix.

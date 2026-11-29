@@ -1101,8 +1101,8 @@ void CBike::ProcessControl() {
         } while (--remaining != 0);
     }
     CVector suspensionNormal;
-    if (ratio[0] < 1.0f || m_suspensionCompression[1] < 1.0f) {
-        if (ratio[0] < 1.0f)
+    if (ratio[0] < 1.0f || ratio[1] < 1.0f) {
+        if (m_suspensionCompression[0] < 1.0f)
             suspensionNormal = m_wheelColPoints[0].normal;
         else
             suspensionNormal = m_wheelColPoints[1].normal;
@@ -1117,8 +1117,8 @@ void CBike::ProcessControl() {
             axis[1] = NegateBikeVector(suspensionNormal);
         }
     }
-    if (m_suspensionCompression[2] < 1.0f || m_suspensionCompression[3] < 1.0f) {
-        if (m_suspensionCompression[2] < 1.0f)
+    if (ratio[2] < 1.0f || ratio[3] < 1.0f) {
+        if (ratio[2] < 1.0f)
             suspensionNormal = m_wheelColPoints[2].normal;
         else
             suspensionNormal = m_wheelColPoints[3].normal;
