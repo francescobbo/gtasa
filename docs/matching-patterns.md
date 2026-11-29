@@ -794,3 +794,15 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   using it in both, changed its first reference and fixed the multiply. The
   steering multiply at `0x6e95b2` then reversed. Both traces had 108 of 127 readable
   orders correct. Compare the original instruction addresses as well as the totals.
+- Track the byte position of corresponding instructions. In the bike prologue,
+  the two offsets at `0x6e7b4c` both fit disp8. The first boundary split at
+  `0x6e7ca8` comes from an absolute load into EAX (five bytes) or ECX (six),
+  and cancels at `0x6e7cbd`. The first differently sized aligned stack access
+  is the `rightDelta` store at `0x6e7ef6`, disp32 in the original and disp8 in
+  ours. An offset of exactly `-0x80` still fits disp8.
+- The last bike turn-force call negates its point with three `fchs` instructions.
+  The earlier force at `0x6e7f0b` multiplies by a constant. Using the negate
+  helper at the last call let the earlier 0.97 lean update use its original load
+  order at the exact function size. Accounting for two bytes in that update
+  brought the wheelie code at `0x6ead5f` through `0x6eb080` back to the original
+  instruction positions.

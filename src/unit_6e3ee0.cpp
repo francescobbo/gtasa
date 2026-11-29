@@ -1219,7 +1219,7 @@ void CBike::ProcessControl() {
     frontLocal.z = (float)(lines[0].top.z - ratio[frontLine] * m_springLength[0] -
                            0.5 * wheelDiameter);
     frontLocal = MulRotation_5b3260(*m_matrix, frontLocal);
-    const unsigned char rearLine = ratio[2] < ratio[3] ? 2 : 3;
+    const unsigned char rearLine = m_suspensionCompression[2] < m_suspensionCompression[3] ? 2 : 3;
     CVector rearLocal;
     rearLocal.x = 0.0f;
     rearLocal.y = lines[3].top.y;
@@ -1495,7 +1495,7 @@ void CBike::ProcessControl() {
         if (bikeFlags & 0x10) {
             float weight = (float)pow((double)0.97f, (double)gTimeStep);
             float angle = IdBike((float)asin(m_matrix->right.z));
-            m_leanTarget = (float)(weight * m_leanTarget - (angle + (double)0.2617994f + adjustment) * (1.0 - weight));
+            leanTarget = (float)(weight * leanTarget - (angle + (double)0.2617994f + adjustment) * (1.0 - weight));
         } else {
             float decay = (float)pow((double)0.95f, (double)gTimeStep);
             leanTarget *= decay;
@@ -1712,7 +1712,7 @@ commonTail:
                 CVector worldUp = {0.0f, 0.0f, 1.0f};
                 CrossProduct_5b3220(&point, &worldUp, &m_matrix->right);
                 point.Normalise();
-                ApplyTurnForce(ScaleBikeVector(-damping, m_matrix->right), ScaleBikeVector(-1.0f, point));
+                ApplyTurnForce(ScaleBikeVector(-damping, m_matrix->right), NegateBikeVector(point));
             }
         }
     }
