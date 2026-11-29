@@ -966,13 +966,13 @@ void CBike::ProcessControl() {
         SkipPhysics();
         motionFlags &= 0xde;
         if (bikeFlags & 0x10) {
+            float& leanTarget = m_leanTarget;
             float& lean = m_leanInput;
             if (lean < 0.34906587f)
                 lean = (float)(lean + gTimeStep * (double)0.017453292f);
             float weight = (float)pow((double)0.97f, (double)gTimeStep);
             // max(-1, min(right.z, 1)) as macros: the min is evaluated twice
             float angle = (float)asin((-1.0 > (1.0f < m_matrix->right.z ? 1.0f : m_matrix->right.z) ? -1.0f : (1.0f < m_matrix->right.z ? 1.0f : m_matrix->right.z)));
-            float& leanTarget = m_leanTarget;
             leanTarget = (float)(weight * leanTarget - (angle + (double)0.2617994f) * (1.0 - weight));
             m_leanAngle = leanTarget;
         }

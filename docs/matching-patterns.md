@@ -754,3 +754,14 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   change alone landed farther from the original size. In the retained 14,484-byte
   variant, c2scope places `angular` at its original `-0x44`. The post-wheel `right`
   still sits at `-0x38`, and the rear axle point still shares `angular`'s slot.
+- Give `slotwant` both the sharing relation and the required offset. On the bike,
+  reducing the burnout impulse from 12 uses to 10 made `angular` and the post-wheel
+  `right` share storage and separated both from `rearLocal`, as predicted. In two
+  real compiles their shared offset was `-0x20` instead of the original `-0x44`.
+  For the fire event, the trace shows that the newer spring-force slot accepts the
+  event before either axle slot is tried.
+- In the rest/lean branch, declaring the reference to `m_leanTarget` just before
+  the one to `m_leanInput` gives the original `fld [esi+0x64c]` before the weight
+  load and `fmulp st(2)`. This changed the operand order without changing the
+  expression. Recompile and compare the full function: the local sequence grew by
+  two bytes, although alignment padding kept the total size at 14,484.
