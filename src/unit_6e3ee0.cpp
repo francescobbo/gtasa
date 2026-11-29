@@ -844,7 +844,8 @@ void CBike::ProcessControl() {
         float* h = handling;
         m_centreOfMass = h[0x14 / 4];
         field_a8 = h[0x18 / 4];
-        field_ac = bikeHandling[0x28 / 4];
+        h = bikeHandling;
+        field_ac = h[0x28 / 4];
     } else {
         float rightDelta;
         float forwardDelta;

@@ -806,3 +806,15 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   order at the exact function size. Accounting for two bytes in that update
   brought the wheelie code at `0x6ead5f` through `0x6eb080` back to the original
   instruction positions.
+- Reusing the handling pointer in the preceding branch selects the five-byte
+  EAX load at `0x6e7ca8`. The next instruction-length difference then comes at
+  `0x6e7db7`. Check the COFF relocation addends when comparing such copies:
+  the three damping-vector loads have the original widths, but load x, y, z
+  where the original loads z, x, y. The positional byte score masks those addends.
+- Check a mixed register vote against the base address of each operand. At
+  `0x6e8249` the bike already holds `averagedTurn` in EBX on both sides.
+  Reordering the two inputs to an x87 add makes the original's ESI-based
+  `this` field show up as a vote for the vector pointer. In the axle block,
+  by contrast, the load of `[edi+0x10]` directly identifies `collisionData`.
+  Reading the compression array through the bike can end the competing pointer's
+  live range early enough for MSVC to select EDI.
