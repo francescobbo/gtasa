@@ -38,6 +38,76 @@ pattern was proven.
 - **`(unsigned)` conversion** where the original has an inline `fistp` (see the section below;
   `0x573db0`).
 
+## Aligning large functions between calls
+
+- Count call sites by resolved target before tuning expressions. At `0x6e7b10`
+  the three `ProcessBikeWheel` sites recovered the front/rear phase ordering.
+  A single wheel loop hid the late front pass and its different airborne spin
+  integration. Include repeated calls in the count and use their order as
+  alignment anchors.
+- Compare the instruction blocks between anchors. Compilers can move cold
+  branches across a call and hoist calculations across unrelated calls, so a
+  byte deficit between anchors is only a lead. At `0x6e7b10`, the second
+  wheel-point setup starts after the first rotation in the original. Our
+  compiled draft puts much of that setup before the first rotation.
+- Trace vector copies as well as their arithmetic. In the bike suspension
+  block at `0x6e8c7c–0x6e8ef0`, the original branches to copy one of two
+  complete contact normals, tests the copied Z component and applies
+  component-wise negation. Selecting the normal by reference and scaling by
+  `-1.0f` emitted much shorter code. Copying by value and using unary
+  negation recovered 100 bytes and improved mnemonic alignment from 71.8%
+  to 73.8%.
+- Check the instructions between repeated floating-point calls before
+  looking for aliasing. The first repeated square root in the wheelie path
+  (`0x6eae75`, `0x6eaeb4`) is separated by a float spill, reload and limit
+  check. The second pair (`0x6eb01f`, `0x6eb04f`) has a float spill and a
+  matrix-pointer read between the evaluations. Neither pair has a store
+  through an alias of the source velocity. At this site, widening one
+  squared term to double and narrowing the sum to float kept both
+  `__CIsqrt` calls. The compiler still shares an earlier sum, so the
+  original's repeated component loads and multiplies remain to be matched.
+  A volatile temporary also kept both calls but inflated the whole function's
+  stack frame from `0x1a0` to `0x358`. A later test read the velocity
+  fields directly and widened the first squared product to double before
+  adding. That reproduced all 18 instructions between the adjacent
+  square-root calls by count, including the fresh component loads.
+  It also grew the otherwise exact frame from `0x198` to `0x1a0`.
+- Stage vector scaling at the points where the original stores intermediate
+  components. At `0x6e7ee0–0x6e8047`, the original scales the angular damping
+  vector first by the angular delta and then by turn mass. Multiplying those
+  scalars up front removes the intermediate vector and changes where
+  rounding takes place. In the same function, delaying rear wheel-point
+  construction until after the front rotation restored the separation
+  between the two setups.
+- Read the actual prologue before inferring a missing local. The bike frame
+  started this pass at `sub esp,0x1a0` against `sub esp,0x198` in the original.
+  Restoring both square-root calls through explicit precision boundaries
+  brought the draft to `0x19c`, four bytes larger than the original despite
+  the body still being shorter. Deferring the front-contact test into the
+  steering condition and reading steering from the field at each use
+  recovered `0x198`. This also brought the block at `0x6e9434` from 80 to
+  93 instructions against the original's 94 in the isolated steering test.
+- Disambiguate repeated call anchors by their consumers. At `0x6e7d1b`,
+  the original's next instruction multiplies the front-wheel stat by
+  `0.2f`, whereas the draft's first call feeds the rear-wheel limit.
+  Pairing those by target alone showed a spurious 209-byte gap. Repeating
+  the absolute-value expressions in the clamp arms recovered code, but
+  the call order still differed.
+- A shared call can appear before a cold branch in the binary even when both
+  branches compute its arguments first. At `0x6ea9ff`, the rough-road
+  conversion sits after the pad call and jumps backward to it. Moving the
+  conversion after the call in source with labels and a backward jump did
+  not reproduce that layout under MSVC.
+- Match the branch that contains a call before comparing its neighboring
+  instructions. Testing spring compression first, taking the collision
+  branch on a sufficiently steep normal, and computing the axle index
+  before the surface query restored the call order at
+  `0x6e8a60–0x6e8b3e`. The two intervening force-to-surface intervals came
+  within seven and three bytes of the original.
+- Confirm the function boundary in disassembly before measuring a size
+  gap. The function map ends `0x6e7b10` at `0x6eb39e`, six bytes before
+  the actual end at `0x6eb3a4`. The final `ret` is at `0x6eb3a3`.
+
 ## Callers depend on their callees' bodies
 
 - MSVC tracks which registers a function defined earlier in the same file clobbers, and its

@@ -2649,8 +2649,9 @@ void CPad::Func_550480(short dur, unsigned char freq, int time) {
 void CPad::Func_550510(int) {}
 
 // &gArr_c007e8[i] (pads, by the WinMain unit's use).
-// 0x550530
-CStruct_c007e8* GetPad(int i) { return &gArr_c007e8[i]; }
+// noinline: the original's callers call it
+// 0x550530 target: ?GetPad@@YAPAUCStruct_c007e8@@H@Z
+__declspec(noinline) CStruct_c007e8* GetPad(int i) { return &gArr_c007e8[i]; }
 
 // the left stick x (+0x0) stored as the newest +0x60 entry; returns the entry the +0x74 index picks
 // 0x550550
@@ -4154,15 +4155,6 @@ extern float gDraft_ccef24; // 0xccef24
 extern char gDraft_ce9504; // 0xce9504
 extern int gDraft_d23664; // 0xd23664
 
-char DraftCall_722bc0(float x, float y, float z, float* outZ, int a5, int a6); // 0x722bc0
-int DraftCall_853e0c(); // 0x853e0c
-int DraftCall_853e30(); // 0x853e30
-int DraftCall_560ee0(int player); // 0x560ee0
-int DraftCall_560da0(int player, int a2); // 0x560da0
-void DraftCall_541920(int type, int target, int creator); // 0x541920
-int DraftCall_407320(int minV, int maxV); // 0x407320
-int DraftCall_488ad0(int idx, int type); // 0x488ad0
-char DraftCall_5807f0(float* pos, float z, void* outCol, float* outZ, int a5, int a6, int a7, int a8, int a9, int a10, int a11); // 0x5807f0
 // Thiscall targets of Draft_54ba50 / Draft_54c7c0: the object each one takes in ecx is cast from the global.
 extern char gDraft_ca3e04; // 0xca3e04
 class CDraftThis_54ba50 {
@@ -4186,220 +4178,140 @@ public:
     void Call_746170(); // 0x746170
     void Call_567f20(); // 0x567f20
 };
-void DraftCall_443e60(); // 0x443e60
-void DraftCall_446780(); // 0x446780
-void DraftCall_57add0(); // 0x57add0
-void DraftCall_74c940(); // 0x74c940
-void DraftCall_75cad0(); // 0x75cad0
-void DraftCall_638000(); // 0x638000
-void DraftCall_57abf0(); // 0x57abf0
-void DraftCall_6cc7e0(); // 0x6cc7e0
-void DraftCall_464ef0(); // 0x464ef0
-void DraftCall_740290(); // 0x740290
-void DraftCall_5948e0(); // 0x5948e0
-void DraftCall_5a5800(); // 0x5a5800
+void Func_443e60(); // 0x443e60
+void Func_446780(); // 0x446780
+void Func_57add0(); // 0x57add0
+void ClearSkidmarks(); // 0x74c940
+void Func_75cad0(); // 0x75cad0
+void Func_638000(); // 0x638000
+void Func_57abf0(); // 0x57abf0
+void Func_6cc7e0(); // 0x6cc7e0
+void Func_464ef0(); // 0x464ef0
+void Func_740290(); // 0x740290
+void Func_5948e0(); // 0x5948e0
+void InitRadar(); // 0x5a5800
 void DraftCall_4225b0(); // 0x4225b0
-void DraftCall_5d8f70(int a); // 0x5d8f70
-void DraftCall_5d95f0(); // 0x5d95f0
-void DraftCall_734230(float v); // 0x734230
-void DraftCall_5fac50(); // 0x5fac50
-void DraftCall_76d610(); // 0x76d610
-void DraftCall_62e7d0(); // 0x62e7d0
-void DraftCall_738350(); // 0x738350
-void DraftCall_46dbb0(); // 0x46dbb0
-void DraftCall_59f350(); // 0x59f350
-void DraftCall_5fa680(); // 0x5fa680
-void DraftCall_57a5b0(); // 0x57a5b0
-void DraftCall_53ae90(int a); // 0x53ae90
-void DraftCall_6f45e0(); // 0x6f45e0
-void DraftCall_6f8e10(); // 0x6f8e10
-void DraftCall_735310(); // 0x735310
-void DraftCall_43f6f0(); // 0x43f6f0
-void DraftCall_572b60(); // 0x572b60
-void DraftCall_44bb60(); // 0x44bb60
-void DraftCall_465b10(); // 0x465b10
-void DraftCall_407fb0(int a); // 0x407fb0
-void DraftCall_752ff0(); // 0x752ff0
-void DraftCall_56bed0(); // 0x56bed0
-void DraftCall_75b090(); // 0x75b090
+void Func_5d95f0(); // 0x5d95f0
+void Func_5fac50(); // 0x5fac50
+void Func_76d610(); // 0x76d610
+void InitPopulation(); // 0x62e7d0
+void InitLights(); // 0x738350
+void InitScripts(); // 0x46dbb0
+void Func_59f350(); // 0x59f350
+void Func_57a5b0(); // 0x57a5b0
+void Func_6f45e0(); // 0x6f45e0
+void InitObjGroups(); // 0x735310
+void Func_43f6f0(); // 0x43f6f0
+void InitStats(); // 0x572b60
+void InitGarages(); // 0x44bb60
+void InitRoadBlocks(); // 0x465b10
+void InitCheckpoints(); // 0x752ff0
+void Func_56bed0(); // 0x56bed0
+void InitScriptSounds(); // 0x75b090
 void DraftCall_624350(); // 0x624350
-void DraftCall_45dbd0(); // 0x45dbd0
-void DraftCall_40c220(); // 0x40c220
-void DraftCall_6f52c0(); // 0x6f52c0
-void DraftCall_469dd0(); // 0x469dd0
-void DraftCall_46ef30(); // 0x46ef30
-void DraftCall_7077a0(); // 0x7077a0
-void* DraftCall_550530(int pad); // 0x550530
-int DraftCall_778760(int ptr); // 0x778760
-char DraftCall_54bfe0(int ptr); // 0x54bfe0
-int DraftCall_54c190(int ptr); // 0x54c190
-void DraftCall_764d40(int a); // 0x764d40
-void DraftCall_45dcc0(); // 0x45dcc0
-void DraftCall_463900(); // 0x463900
-void DraftCall_4634c0(); // 0x4634c0
-void DraftCall_734c30(); // 0x734c30
-void DraftCall_734fa0(); // 0x734fa0
-void DraftCall_486710(); // 0x486710
-void DraftCall_486750(); // 0x486750
-void DraftCall_5adf70(); // 0x5adf70
-void DraftCall_5bb340(); // 0x5bb340
-void DraftCall_71e710(); // 0x71e710
-void DraftCall_56d0b0(); // 0x56d0b0
-void DraftCall_57d5d0(); // 0x57d5d0
-void DraftCall_4441f0(int a); // 0x4441f0
-void DraftCall_57a690(); // 0x57a690
-void DraftCall_40f760(); // 0x40f760
-void DraftCall_5a1eb0(); // 0x5a1eb0
-void DraftCall_5882f0(); // 0x5882f0
-void DraftCall_49f480(); // 0x49f480
-void DraftCall_43cd50(); // 0x43cd50
-void DraftCall_43d0e0(); // 0x43d0e0
+void Func_45dbd0(); // 0x45dbd0
+void ReleasePedSlots_40c220(); // 0x40c220
+void Func_6f52c0(); // 0x6f52c0
+void InitTrains(); // 0x7077a0
+void Func_463900(); // 0x463900
+void Func_4634c0(); // 0x4634c0
+void RemoveAllObjGroups_734c30(); // 0x734c30
+void Func_734fa0(); // 0x734fa0
+void Func_486710(); // 0x486710
+void RestoreScriptObjects(); // 0x486750
+void Func_56d0b0(); // 0x56d0b0
+void Func_57d5d0(); // 0x57d5d0
+void Func_57a690(); // 0x57a690
+void RemoveAllStreamedModels_40f760(); // 0x40f760
+void Func_5a1eb0(); // 0x5a1eb0
+void Func_49f480(); // 0x49f480
+void Func_43cd50(); // 0x43cd50
+void Func_43d0e0(); // 0x43d0e0
 void DraftCall_6254e0(); // 0x6254e0
-void DraftCall_74f780(); // 0x74f780
-void DraftCall_4a5080(); // 0x4a5080
-void DraftCall_5b55e0(); // 0x5b55e0
-void DraftCall_635040(); // 0x635040
-void DraftCall_635ea0(); // 0x635ea0
-void DraftCall_746170(); // 0x746170
-void DraftCall_585a50(); // 0x585a50
-void DraftCall_443870(); // 0x443870
+void Func_74f780(); // 0x74f780
+void Func_585a50(); // 0x585a50
+void ShutdownEntryExitsLevel_443870(); // 0x443870
 void DraftCall_4a15d0(); // 0x4a15d0
 void DraftCall_4a30a0(); // 0x4a30a0
-void DraftCall_4a2f00(); // 0x4a2f00
-void DraftCall_72f340(int r, int g, int b, int a); // 0x72f340
-void DraftCall_58cfd0(const char* key, int a2, int a3); // 0x58cfd0
-void DraftCall_636de0(); // 0x636de0
-void DraftCall_409750(); // 0x409750
-void DraftCall_578c80(); // 0x578c80
-void DraftCall_775da0(); // 0x775da0
-void DraftCall_6ffb30(); // 0x6ffb30
-void DraftCall_636c50(); // 0x636c50
-char DraftCall_5ed1d0(char* outFlag); // 0x5ed1d0
+void Func_4a2f00(); // 0x4a2f00
+void RemoveUnusedBuildingModels_409750(); // 0x409750
+void Func_578c80(); // 0x578c80
+void InitWeaponEffects(); // 0x775da0
+void Func_6ffb30(); // 0x6ffb30
+void Func_636c50(); // 0x636c50
 void DraftCall_77aa40(); // 0x77aa40
-void DraftCall_518690(int a, int b, int c); // 0x518690
-void DraftCall_57a8b0(); // 0x57a8b0
-void DraftCall_410790(); // 0x410790
-void DraftCall_57a920(); // 0x57a920
-void DraftCall_513ea0(); // 0x513ea0
-void DraftCall_512df0(); // 0x512df0
-void DraftCall_512e80(char v); // 0x512e80
-void DraftCall_512eb0(char v); // 0x512eb0
-void DraftCall_513110(char v); // 0x513110
-void DraftCall_513100(char v); // 0x513100
-void DraftCall_513140(char v); // 0x513140
-void DraftCall_5b5120(); // 0x5b5120
+void StreamingDisableTimer(); // 0x57a8b0
+void LoadCollisionAroundCamera_410790(); // 0x410790
+void Func_5b5120(); // 0x5b5120
 void DraftCall_75a0a0(); // 0x75a0a0
-void DraftCall_5f76c0(); // 0x5f76c0
-void DraftCall_5f6750(); // 0x5f6750
+void Func_5f76c0(); // 0x5f76c0
+void Func_5f6750(); // 0x5f6750
 void DraftCall_705b50(); // 0x705b50
-void DraftCall_72a5d0(); // 0x72a5d0
-void DraftCall_44a090(); // 0x44a090
+void Func_72a5d0(); // 0x72a5d0
+void InitialiseGarageAudio(); // 0x44a090
 void DraftCall_4a3000(); // 0x4a3000
 void DraftCall_76d640(); // 0x76d640
-void DraftCall_57c480(int e); // 0x57c480
-void DraftCall_569200(); // 0x569200
-void DraftCall_57d250(); // 0x57d250
-void DraftCall_4437b0(); // 0x4437b0
-void DraftCall_4a7bb0(); // 0x4a7bb0
-void DraftCall_635030(); // 0x635030
-void DraftCall_635e30(); // 0x635e30
-void DraftCall_4d05e0(); // 0x4d05e0
-void DraftCall_4de2f0(); // 0x4de2f0
-void DraftCall_4dfff0(); // 0x4dfff0
-void DraftCall_4d2a50(); // 0x4d2a50
-void DraftCall_4d2ab0(); // 0x4d2ab0
+void Func_569200(); // 0x569200
+void Func_57d250(); // 0x57d250
+void ShutdownEntryExits_4437b0(); // 0x4437b0
+void ShutdownModelInfos_4d05e0(); // 0x4d05e0
+void ShutdownAnimManager_4de2f0(); // 0x4de2f0
+void ReleaseCutsceneAnimTable(); // 0x4dfff0
+void Func_4d2a50(); // 0x4d2a50
+void Func_4d2ab0(); // 0x4d2ab0
 void DraftCall_5a2c00(); // 0x5a2c00
-void DraftCall_408850(); // 0x408850
+void ShutdownStreaming_408850(); // 0x408850
 void DraftCall_7666a0(); // 0x7666a0
-void DraftCall_414960(); // 0x414960
-void DraftCall_720110(); // 0x720110
-void DraftCall_72b3b0(); // 0x72b3b0
-void DraftCall_7465f0(); // 0x7465f0
-void DraftCall_72f4a0(); // 0x72f4a0
-void DraftCall_74c920(); // 0x74c920
-void DraftCall_775eb0(); // 0x775eb0
-void DraftCall_578c70(); // 0x578c70
-void DraftCall_567f20(); // 0x567f20
-void DraftCall_617520(); // 0x617520
+void ShutdownCollision_414960(); // 0x414960
+void Func_720110(); // 0x720110
+void Func_72b3b0(); // 0x72b3b0
+void Func_7465f0(); // 0x7465f0
+void Func_72f4a0(); // 0x72f4a0
+void ShutdownSkidmarks(); // 0x74c920
+void ShutdownWeaponEffects(); // 0x775eb0
+void Func_578c70(); // 0x578c70
+void FlushAllGroups_617520(); // 0x617520
 void DraftCall_6551a0(); // 0x6551a0
-void DraftCall_4b3c00(); // 0x4b3c00
-void DraftCall_4b3a70(); // 0x4b3a70
+void Func_4b3c00(); // 0x4b3c00
+void Func_4b3a70(); // 0x4b3a70
 void DraftCall_567600(); // 0x567600
-void DraftCall_5f1850(); // 0x5f1850
-void DraftCall_5f39b0(); // 0x5f39b0
-void DraftCall_4d1690(); // 0x4d1690
+void Func_5f1850(); // 0x5f1850
+void Func_5f39b0(); // 0x5f39b0
+void Func_4d1690(); // 0x4d1690
 void DraftCall_70a9a0(); // 0x70a9a0
-void DraftCall_7324c0(); // 0x7324c0
-void DraftCall_732f00(); // 0x732f00
-void DraftCall_766310(int slot); // 0x766310
-int DraftCall_765ea0(const char* name); // 0x765ea0
-void DraftCall_6a5970(); // 0x6a5970
-void DraftCall_46ab90(); // 0x46ab90
-void DraftCall_73b7d0(); // 0x73b7d0
-void DraftCall_406730(); // 0x406730
+void Func_7324c0(); // 0x7324c0
+void Func_732f00(); // 0x732f00
+void Func_6a5970(); // 0x6a5970
+void Func_46ab90(); // 0x46ab90
+void SyncAllChannels(); // 0x406730
 void DraftCall_764c70(); // 0x764c70
 int DraftCall_637980(int a1); // 0x637980
 int DraftCall_8031a0(int a1, char* a2); // 0x8031a0
 void DraftCall_836f90(int a1); // 0x836f90
-float DraftCall_734240(); // 0x734240
 void DraftCall_785710(int scene, int cam); // 0x785710
-void DraftCall_766fe0(int cam); // 0x766fe0
-void DraftCall_822b50(int cam, void* col, int flags); // 0x822b50
-void DraftCall_6372a0(int cam); // 0x6372a0
 float DraftCall_755250(); // 0x755250
-void DraftCall_757730(float* rect, void* c1, void* c2, void* c3, void* c4); // 0x757730
-void DraftCall_7612a0(); // 0x7612a0
-void DraftCall_822ab0(int cam, float farClip); // 0x822ab0
-void DraftCall_734590(); // 0x734590
-void DraftCall_72bc60(); // 0x72bc60
-void DraftCall_569a80(); // 0x569a80
-void DraftCall_730110(); // 0x730110
-void DraftCall_569b30(); // 0x569b30
-void DraftCall_728ae0(); // 0x728ae0
-void DraftCall_8229e0(int cam, float nearClip); // 0x8229e0
-void DraftCall_7476d0(); // 0x7476d0
-void DraftCall_747b60(); // 0x747b60
-void DraftCall_74a120(); // 0x74a120
-void DraftCall_72ab60(); // 0x72ab60
-void DraftCall_73a930(); // 0x73a930
-void DraftCall_75bf50(); // 0x75bf50
-void DraftCall_7531a0(); // 0x7531a0
-void DraftCall_56cdc0(); // 0x56cdc0
-void DraftCall_45e5a0(); // 0x45e5a0
-void DraftCall_6f8f40(); // 0x6f8f40
-void DraftCall_6fc590(); // 0x6fc590
-void DraftCall_499910(); // 0x499910
-void DraftCall_6f8ff0(); // 0x6f8ff0
-void DraftCall_74c9f0(); // 0x74c9f0
-void DraftCall_776040(); // 0x776040
-void DraftCall_73f370(); // 0x73f370
-void DraftCall_7342d0(); // 0x7342d0
-void DraftCall_4a4c00(int a1, int a2); // 0x4a4c00
-void DraftCall_822990(int cam); // 0x822990
-void DraftCall_785740(int scene, int cam); // 0x785740
+void RenderPlaneTrails_734590(); // 0x734590
 void DraftCall_541b60(const char* str); // 0x541b60
-
-extern CDraftCall_5483f0 gDraftCall_b12650; // 0xb12650
 
 // 0x5491a0
 void CDraft_5483f0::Draft_5491a0(void* pos, void* mat) {
     char* self = (char*)this;
     if (*(int*)(self + 0x24) != 0) {
-        ((CDraftCall_5483f0*)(*(int*)(self + 0x24)))->Call_4b1a10();
+        ((CFxSystem*)(*(int*)(self + 0x24)))->Func_4b1a10();
         *(int*)(self + 0x24) = 0;
     }
     int fx;
     if (*(float*)(self + 0x1c) <= 1.0f) {
-        fx = gDraftCall_b12650.Call_4b1200("fire", pos, mat, 1);
+        fx = (int)gFxManager.CreateFxSystemByName("fire", (CVector*)pos, (RwMatrix_fx*)mat, 1);
     } else {
         if (2.0f < *(float*)(self + 0x1c))
-            fx = gDraftCall_b12650.Call_4b1200("fire_large", pos, mat, 1);
+            fx = (int)gFxManager.CreateFxSystemByName("fire_large", (CVector*)pos, (RwMatrix_fx*)mat, 1);
         else
-            fx = gDraftCall_b12650.Call_4b1200("fire_med", pos, mat, 1);
+            fx = (int)gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, (RwMatrix_fx*)mat, 1);
     }
     *(int*)(self + 0x24) = fx;
     if (fx != 0) {
-        ((CDraftCall_5483f0*)fx)->Call_4b1910();
+        ((CFxSystem*)fx)->Play();
     }
 }
 
@@ -4421,7 +4333,7 @@ void CDraft_5483f0::Draft_549560() {
                 *(int*)(p + 0x18) = 0;
                 *p = (flags & 0xf6) | 0x10;
                 if (*(int*)(p + 0x24) != 0) {
-                    ((CDraftCall_5483f0*)(*(int*)(p + 0x24)))->Call_4b1a10();
+                    ((CFxSystem*)(*(int*)(p + 0x24)))->Func_4b1a10();
                     *(int*)(p + 0x24) = 0;
                 }
                 int ent = *(int*)(p + 0x10);
@@ -4432,7 +4344,7 @@ void CDraft_5483f0::Draft_549560() {
                     else if (t == 2)
                         *(int*)(ent + 0x490) = 0;
                     if (*(int*)(p + 0x10) != 0)
-                        ((CDraftCall_5483f0*)(*(int*)(p + 0x10)))->Call_568cf0(p + 0x10);
+                        ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((void**)(p + 0x10));
                     *(int*)(p + 0x10) = 0;
                 }
             }
@@ -4466,7 +4378,7 @@ void CDraft_5483f0::Draft_5499a0() {
     unsigned char* p = (unsigned char*)this;
     for (int i = 0; i < 0x3c; i++, p += 0x28) {
         if ((*p & 1) && *(int*)(p + 0x24) != 0) {
-            gDraftCall_b12650.Call_4b0db0(*(int*)(p + 0x24));
+            gFxManager.DestroyFxSystem((CFxSystem*)(*(int*)(p + 0x24)));
             *(int*)(p + 0x24) = 0;
         }
     }
@@ -4480,21 +4392,21 @@ struct CFireFx_5499e0 { // one 0x28 fire record, as the inlined start of Draft_5
 };
 static __forceinline void StartFx_5499e0(CFireFx_5499e0* f, void* pos) {
     if (f->fx != 0) {
-        ((CDraftCall_5483f0*)f->fx)->Call_4b1a10();
+        ((CFxSystem*)f->fx)->Func_4b1a10();
         f->fx = 0;
     }
     int fx;
     if (1.0f < f->size) {
         if (gDraft_8a1f38 < f->size)
-            fx = gDraftCall_b12650.Call_4b1200("fire_large", pos, 0, 1);
+            fx = (int)gFxManager.CreateFxSystemByName("fire_large", (CVector*)pos, (RwMatrix_fx*)0, 1);
         else
-            fx = gDraftCall_b12650.Call_4b1200("fire_med", pos, 0, 1);
+            fx = (int)gFxManager.CreateFxSystemByName("fire_med", (CVector*)pos, (RwMatrix_fx*)0, 1);
     } else {
-        fx = gDraftCall_b12650.Call_4b1200("fire", pos, 0, 1);
+        fx = (int)gFxManager.CreateFxSystemByName("fire", (CVector*)pos, (RwMatrix_fx*)0, 1);
     }
     f->fx = fx;
     if (fx != 0)
-        ((CDraftCall_5483f0*)fx)->Call_4b1910();
+        ((CFxSystem*)fx)->Play();
 }
 // 0x5499e0
 void CDraft_5483f0::Draft_5499e0() {
@@ -4555,7 +4467,7 @@ unsigned char* CDraft_5483f0::Draft_549b70(char force) {
                     *(int*)(p + 0x18) = 0;
                     base[i * 0x28] = (base[i * 0x28] & 0xf6) | 0x10;
                     if (*(int*)(p + 0x24) != 0) {
-                        ((CDraftCall_5483f0*)(*(int*)(p + 0x24)))->Call_4b1a10();
+                        ((CFxSystem*)(*(int*)(p + 0x24)))->Func_4b1a10();
                         *(int*)(p + 0x24) = 0;
                     }
                     int ent = *(int*)(p + 0x10);
@@ -4566,7 +4478,7 @@ unsigned char* CDraft_5483f0::Draft_549b70(char force) {
                         else if (t == 2)
                             *(int*)(ent + 0x490) = 0;
                         if (*(int*)(p + 0x10) != 0)
-                            ((CDraftCall_5483f0*)(*(int*)(p + 0x10)))->Call_568cf0(p + 0x10);
+                            ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((void**)(p + 0x10));
                         *(int*)(p + 0x10) = 0;
                     }
                 }
@@ -4580,7 +4492,7 @@ unsigned char* CDraft_5483f0::Draft_549b70(char force) {
 // 0x549c30
 unsigned char* CDraft_5483f0::Draft_549c30(float x, float y, float z, float size, int a5, void* creator, int time, char gen, int) {
     float waterZ = 0.0f;
-    if (DraftCall_722bc0(x, y, z, &waterZ, 0, 0) && z < waterZ)
+    if (GetWaterLevelNoWaves_722bc0(x, y, z, &waterZ, 0, 0) && z < waterZ)
         return 0;
     unsigned char* base = (unsigned char*)this;
     for (int i = 0; i < 0x3c; i++) {
@@ -4591,7 +4503,7 @@ unsigned char* CDraft_5483f0::Draft_549c30(float x, float y, float z, float size
             *(float*)(p + 8) = y;
             *(float*)(p + 12) = z;
             int now = gDraft_c0fd74;
-            int rnd = DraftCall_853e0c();
+            int rnd = BranchBulkCall_853e0c();
             float fTime = (float)time;
             if (time < 0)
                 fTime += 4.2949673e+09f;
@@ -4600,11 +4512,11 @@ unsigned char* CDraft_5483f0::Draft_549c30(float x, float y, float z, float size
                 fNow += 4.2949673e+09f;
             *(int*)(p + 0x18) = (int)(fNow + fTime * (((float)rnd / (float)32767.0) * (float)0.2999999523162842 + (float)1.0));
             if (*(int*)(p + 0x10) != 0)
-                ((CDraftCall_5483f0*)(*(int*)(p + 0x10)))->Call_568cf0(p + 0x10);
+                ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((void**)(p + 0x10));
             *p &= 0xf7;
             *(int*)(p + 0x10) = 0;
             if (*(int*)(p + 0x14) != 0)
-                ((CDraftCall_5483f0*)(*(int*)(p + 0x14)))->Call_568cf0(p + 0x14);
+                ((CEntity*)(*(int*)(p + 0x14)))->CleanUpOldReference((void**)(p + 0x14));
             *(void**)(p + 0x14) = creator;
             int g = (int)gen;
             if (gDraft_bffbb0 <= gen)
@@ -4612,7 +4524,7 @@ unsigned char* CDraft_5483f0::Draft_549c30(float x, float y, float z, float size
             p[0x20] = (unsigned char)g;
             *(float*)(p + 0x1c) = 1.0f;
             if (creator != 0)
-                ((CDraftCall_5483f0*)creator)->Call_568e60(p + 0x14);
+                ((CEntity*)creator)->RegisterReference((void**)(p + 0x14));
             ((CDraft_5483f0*)p)->Draft_5491a0(p + 4, 0);
             return p;
         }
@@ -4626,14 +4538,14 @@ unsigned char* CDraft_5483f0::Draft_549da0(int entity, int creator, float size, 
     if (t == 3) {
         if (*(int*)(entity + 0x730) != 0)
             return 0;
-        if (!((CDraftCall_5483f0*)entity)->Call_5ff670())
+        if (!((CPed*)entity)->Func_5ff670())
             return 0;
         if (*(unsigned int*)(entity + 0x40) & 0x80000)
             return 0;
     } else if (t == 2) {
         if (*(int*)(entity + 0x490) != 0)
             return 0;
-        if (*(int*)(entity + 0x590) == 0 && ((CDraftCall_5483f0*)entity)->Call_6f55c0() > 0xe0)
+        if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CUnk_6f3e47*)(entity + 0x5a0))->Func_6f55c0() > 0xe0)
             return 0;
         if (*(unsigned int*)(entity + 0x40) & 0x80000)
             return 0;
@@ -4651,17 +4563,17 @@ unsigned char* CDraft_5483f0::Draft_549da0(int entity, int creator, float size, 
     t = *(unsigned char*)(entity + 0x36) & 7;
     if (t == 3) {
         *(unsigned char**)(entity + 0x730) = p;
-        DraftCall_560ee0(-1);
+        FindPlayerPed_54a2(-1);
         if (creator != 0) {
             if (*(int*)(entity + 0x598) == 6)
-                DraftCall_541920(0xe, entity, creator);
+                ReportCrime(0xe, (CEntity*)entity, (CPed*)creator);
             else
-                DraftCall_541920(0xd, entity, creator);
+                ReportCrime(0xd, (CEntity*)entity, (CPed*)creator);
         }
     } else if (t == 2) {
         *(unsigned char**)(entity + 0x490) = p;
         if (creator != 0)
-            DraftCall_541920(0xf, entity, creator);
+            ReportCrime(0xf, (CEntity*)entity, (CPed*)creator);
     } else if (t == 4) {
         *(unsigned char**)(entity + 0x164) = p;
     }
@@ -4671,22 +4583,22 @@ unsigned char* CDraft_5483f0::Draft_549da0(int entity, int creator, float size, 
     *(float*)(p + 8) = pos[1];
     *p = (*p & 0xf5) | 0x11;
     *(float*)(p + 12) = pos[2];
-    if (((*(unsigned char*)(entity + 0x36) & 7) == 3) && ((CDraftCall_5483f0*)entity)->Call_5fb9a0()) {
+    if (((*(unsigned char*)(entity + 0x36) & 7) == 3) && ((CPed*)entity)->IsPlayer()) {
         *(int*)(p + 0x18) = gDraft_c0fd74 + 0x91d;
     } else if ((*(unsigned char*)(entity + 0x36) & 7) == 2) {
-        *(int*)(p + 0x18) = DraftCall_407320(0, 1000) + 3000 + gDraft_c0fd74;
+        *(int*)(p + 0x18) = RandomRange(0, 1000) + 3000 + gDraft_c0fd74;
     } else {
-        *(int*)(p + 0x18) = DraftCall_407320(0, 1000) + gDraft_c0fd74 + time;
+        *(int*)(p + 0x18) = RandomRange(0, 1000) + gDraft_c0fd74 + time;
     }
     if (*(int*)(p + 0x10) != 0)
-        ((CDraftCall_5483f0*)(*(int*)(p + 0x10)))->Call_568cf0(p + 0x10);
+        ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((void**)(p + 0x10));
     *(int*)(p + 0x10) = entity;
-    ((CDraftCall_5483f0*)entity)->Call_568e60(p + 0x10);
+    ((CEntity*)entity)->RegisterReference((void**)(p + 0x10));
     if (*(int*)(p + 0x14) != 0)
-        ((CDraftCall_5483f0*)(*(int*)(p + 0x14)))->Call_568cf0(p + 0x14);
+        ((CEntity*)(*(int*)(p + 0x14)))->CleanUpOldReference((void**)(p + 0x14));
     *(int*)(p + 0x14) = creator;
     if (creator != 0)
-        ((CDraftCall_5483f0*)creator)->Call_568e60(p + 0x14);
+        ((CEntity*)creator)->RegisterReference((void**)(p + 0x14));
     *p |= 4;
     if (gDraft_bffbb0 <= (char)gen)
         gen = (unsigned char)gDraft_bffbb0;
@@ -4703,16 +4615,16 @@ int CDraft_5483f0::Draft_549fb0(float* pos, int entity, int a3, int a4, char gen
             unsigned char* f = *(unsigned char**)(entity + 0x730);
             if (f != 0) {
                 *f &= 0xfd;
-                ((CDraftCall_5483f0*)f)->Call_549220();
+                ((CUnk_549a70*)f)->Func_549220();
             }
         } else if (t == 2) {
             unsigned char* f = *(unsigned char**)(entity + 0x490);
             if (f != 0) {
                 *f &= 0xfd;
-                ((CDraftCall_5483f0*)f)->Call_549220();
+                ((CUnk_549a70*)f)->Func_549220();
             }
-            if (*(int*)(entity + 0x590) == 0 && ((CDraftCall_5483f0*)entity)->Call_6f55c0() > 0xe0)
-                ((CDraftCall_5483f0*)entity)->Call_6f55a0(0xd7);
+            if (*(int*)(entity + 0x590) == 0 && (unsigned int)((CUnk_6f3e47*)(entity + 0x5a0))->Func_6f55c0() > 0xe0)
+                ((CUnk_6f53d0*)(entity + 0x5a0))->Func_6f55a0(0xd7);
         }
     }
     unsigned char* p = Draft_549b70(1);
@@ -4728,12 +4640,12 @@ int CDraft_5483f0::Draft_549fb0(float* pos, int entity, int a3, int a4, char gen
         g = gDraft_bffbb0;
     p[0x20] = (unsigned char)g;
     if (*(int*)(p + 0x10) != 0)
-        ((CDraftCall_5483f0*)(*(int*)(p + 0x10)))->Call_568cf0(p + 0x10);
+        ((CEntity*)(*(int*)(p + 0x10)))->CleanUpOldReference((void**)(p + 0x10));
     *(int*)(p + 0x10) = entity;
     if (entity != 0)
-        ((CDraftCall_5483f0*)entity)->Call_568e60(p + 0x10);
+        ((CEntity*)entity)->RegisterReference((void**)(p + 0x10));
     if (*(int*)(p + 0x14) != 0)
-        ((CDraftCall_5483f0*)(*(int*)(p + 0x14)))->Call_568cf0(p + 0x14);
+        ((CEntity*)(*(int*)(p + 0x14)))->CleanUpOldReference((void**)(p + 0x14));
     *(int*)(p + 0x14) = 0;
     *(float*)(p + 0x1c) = (float)size;
     float localPos[3] = { 0.0f, 0.0f, 0.0f };
@@ -4761,7 +4673,7 @@ int CDraft_5483f0::Draft_549fb0(float* pos, int entity, int a3, int a4, char gen
     }
     if (createFx)
         ((CDraft_5483f0*)p)->Draft_5491a0(fxPos, 0);
-    return DraftCall_488ad0(((int)p - (int)this) / 0x28, 5);
+    return GetScriptThingHandle_488ad0(((int)p - (int)this) / 0x28, 5);
 }
 
 // 0x54a170
@@ -4780,7 +4692,7 @@ found:
     float colBuf[11];
     float hitZ = pos.z - dist;
     CVector startPos = pos;
-    if (!DraftCall_5807f0((float*)&startPos, hitZ, colBuf, &hitZ, 1, 0, 0, 0, 0, 0, 0))
+    if (!ProcessVerticalLine(&startPos, hitZ, colBuf, (CEntity**)&hitZ, 1, 0, 0, 0, 0, 0, 0))
         return 0;
     ret = script;
     startPos.z = colBuf[2];
@@ -4795,74 +4707,74 @@ found:
 // 0x54ba50
 void Draft_54ba50() {
     ((CDraftThis_54ba50*)&gCamera_54b9e0)->Call_5d99d0();
-    DraftCall_443e60();
-    DraftCall_446780();
-    DraftCall_57add0();
+    Func_443e60();
+    Func_446780();
+    Func_57add0();
     ((CDraftThis_54ba50*)&gCamera_54b9e0)->Call_5d99d0();
     ((CDraftThis_54ba50*)&gCamera_54b9e0)->Call_518880(gDraft_ca3da8);
-    DraftCall_74c940();
-    DraftCall_75cad0();
-    DraftCall_638000();
-    DraftCall_57abf0();
-    DraftCall_6cc7e0();
-    DraftCall_464ef0();
-    DraftCall_740290();
+    ClearSkidmarks();
+    Func_75cad0();
+    Func_638000();
+    Func_57abf0();
+    Func_6cc7e0();
+    Func_464ef0();
+    Func_740290();
     gDraft_c100bb = 0;
-    DraftCall_5948e0();
-    DraftCall_5a5800();
+    Func_5948e0();
+    InitRadar();
     DraftCall_4225b0();
     ((CDraftThis_54ba50*)&gPathsForShutdown)->Call_451fa0();
-    DraftCall_5d8f70(0);
-    DraftCall_5d95f0();
-    DraftCall_734230(gDraft_8a30c8);
+    Func_5d8f70(0);
+    Func_5d95f0();
+    Func_734230(gDraft_8a30c8);
     gDraft_ccef24 = gDraft_8a2010;
     gDraft_bffbe4 = 0;
-    DraftCall_5fac50();
-    DraftCall_76d610();
-    DraftCall_62e7d0();
+    Func_5fac50();
+    Func_76d610();
+    InitPopulation();
     int* p = gDraft_c100d0;
     for (int n = 2; n != 0; n--) {
-        ((CDraftCall_5483f0*)p)->Call_562170();
+        ((CPlayerInfo_562*)p)->Clear();
         p += 100;
     }
     gDraft_c100bc = 0;
-    DraftCall_738350();
+    InitLights();
     gDraft_bffc15 = 0;
     gDraft_bffc14 = 0;
-    DraftCall_46dbb0();
-    DraftCall_59f350();
-    DraftCall_5fa680();
-    DraftCall_57a5b0();
-    DraftCall_53ae90(1000);
-    DraftCall_6f45e0();
-    DraftCall_6f8e10();
-    DraftCall_735310();
-    DraftCall_43f6f0();
-    DraftCall_572b60();
-    DraftCall_44bb60();
-    DraftCall_465b10();
-    DraftCall_407fb0(0);
-    DraftCall_752ff0();
-    DraftCall_56bed0();
-    DraftCall_75b090();
+    InitScripts();
+    Func_59f350();
+    Func_5fa680();
+    Func_57a5b0();
+    Func_53ae90(1000);
+    Func_6f45e0();
+    Func_6f8e10();
+    InitObjGroups();
+    Func_43f6f0();
+    InitStats();
+    InitGarages();
+    InitRoadBlocks();
+    Func_407fb0(0);
+    InitCheckpoints();
+    Func_56bed0();
+    InitScriptSounds();
     DraftCall_624350();
-    DraftCall_45dbd0();
-    ((CDraftCall_5483f0*)gDraft_bff250)->Call_548b80();
+    Func_45dbd0();
+    ((CUnk_bff250*)gDraft_bff250)->Init();
     ((CDraftThis_54ba50*)&gInteriorMgr)->Call_5de7d0();
     ((CDraftThis_54ba50*)&g_c44d20)->Call_5bb1f0();
     ((CDraftThis_54ba50*)&g_cba5c8)->Call_71e6d0();
     ((CDraftThis_54ba50*)&gRealTimeShadows)->Call_745ea0();
-    DraftCall_40c220();
+    ReleasePedSlots_40c220();
     ((CDraftThis_54ba50*)&gAudio_93c998_54e9)->Call_512de0();
     if (gDraft_c33998 == 0) {
-        DraftCall_6f52c0();
-        DraftCall_469dd0();
-        DraftCall_46ef30();
+        Func_6f52c0();
+        Func_469dd0();
+        ProcessScripts();
         ((CDraftThis_54ba50*)&gCamera_54b9e0)->Call_5397c0();
-        DraftCall_7077a0();
+        InitTrains();
     }
-    ((CDraftCall_5483f0*)DraftCall_550530(0))->Call_5524d0(1, 1);
-    ((CDraftCall_5483f0*)DraftCall_550530(1))->Call_5524d0(1, 1);
+    GetPad(0)->Clear(1, 1);
+    GetPad(1)->Clear(1, 1);
 }
 
 // 0x54c010
@@ -4873,7 +4785,7 @@ bool Draft_54c010(int param_1, char param_2) {
     if ((*(unsigned char*)(param_1 + 0x29) & 2) == 0) {
         if (*(int*)(p + 8) != 0) {
             gDraft_bffbb4++;
-            int n = DraftCall_778760(*(int*)(p + 8));
+            int n = BulkCall_778760(*(int*)(p + 8));
             if (n != *(int*)(p + 8)) {
                 *(int*)(p + 8) = n;
                 if (param_2)
@@ -4882,7 +4794,7 @@ bool Draft_54c010(int param_1, char param_2) {
         }
         if (*(int*)(p + 0x10) != 0) {
             gDraft_bffbb4++;
-            int n = DraftCall_778760(*(int*)(p + 0x10));
+            int n = BulkCall_778760(*(int*)(p + 0x10));
             if (n != *(int*)(p + 0x10)) {
                 *(int*)(p + 0x10) = n;
                 if (param_2)
@@ -4891,7 +4803,7 @@ bool Draft_54c010(int param_1, char param_2) {
         }
         if (*(int*)(p + 0xc) != 0) {
             gDraft_bffbb4++;
-            int n = DraftCall_778760(*(int*)(p + 0xc));
+            int n = BulkCall_778760(*(int*)(p + 0xc));
             if (n != *(int*)(p + 0xc)) {
                 *(int*)(p + 0xc) = n;
                 if (param_2)
@@ -4900,17 +4812,17 @@ bool Draft_54c010(int param_1, char param_2) {
         }
         if (*(int*)(p + 0x14) != 0) {
             gDraft_bffbb4++;
-            int n = DraftCall_778760(*(int*)(p + 0x14));
+            int n = BulkCall_778760(*(int*)(p + 0x14));
             if (n != *(int*)(p + 0x14)) {
                 *(int*)(p + 0x14) = n;
                 if (param_2)
                     return 1;
             }
         }
-        if (DraftCall_54bfe0(p + 0x18) && param_2)
+        if (Func_54bfe0((int*)(p + 0x18)) && param_2)
             return 1;
     } else {
-        int n = DraftCall_778760(p);
+        int n = BulkCall_778760(p);
         if (n != p) {
             *(int*)(param_1 + 0x2c) = n;
             int diff = n - p;
@@ -4920,7 +4832,7 @@ bool Draft_54c010(int param_1, char param_2) {
             if (*(int*)(n + 0x14) != 0) *(int*)(n + 0x14) += diff;
             if (*(int*)(n + 0x18) != 0) *(int*)(n + 0x18) += diff;
             if (*(int*)(n + 0x1c) != 0) {
-                int* link = ((CDraftCall_5483f0*)n)->Call_41a460();
+                int* link = (int*)((CColData_414*)n)->GetPlanesLink();
                 *link = n;
             }
             p = n;
@@ -4930,7 +4842,7 @@ bool Draft_54c010(int param_1, char param_2) {
     }
     if (*(int*)(p + 0x1c) != 0) {
         gDraft_bffbb4++;
-        int n = DraftCall_778760(*(int*)(p + 0x1c));
+        int n = BulkCall_778760(*(int*)(p + 0x1c));
         if (n != *(int*)(p + 0x1c)) {
             *(int*)(p + 0x1c) = n;
             if (param_2)
@@ -4949,7 +4861,7 @@ bool Draft_54c1f0(int param_1, char param_2) {
     int rw = *(int*)(param_1 + 0x18);
     if (*(short*)(res + 8) <= 1) {
         int geom = *(int*)(res + 0x1c);
-        int moved = DraftCall_54c190(*(int*)(geom + 0x18));
+        int moved = Func_54c190(*(int*)(geom + 0x18));
         if (moved != 0) {
             if (*(int*)(rw + 0x18) == *(int*)(geom + 0x18))
                 *(int*)(rw + 0x18) = moved;
@@ -4986,47 +4898,47 @@ extern char gDraft_cdb260; // 0xcdb260
 
 // 0x54c3a0
 void Draft_54c3a0() {
-    DraftCall_764d40(0);
-    DraftCall_45dcc0();
-    DraftCall_463900();
-    DraftCall_4634c0();
-    DraftCall_734fa0();
+    Func_764d40(0);
+    Func_45dcc0();
+    Func_463900();
+    Func_4634c0();
+    Func_734fa0();
     char* p = (char*)gDraft_c100d0;
     int i = 2;
     do {
-        ((CDraftCall_5483f0*)p)->Call_562170();
+        ((CPlayerInfo_562*)p)->Clear();
         p += 0x190;
     } while (--i != 0);
     memset(gDraft_c30938, 0, 100);
-    DraftCall_486710();
-    DraftCall_486750();
+    Func_486710();
+    RestoreScriptObjects();
     ((CDraftThis_54c3a0*)&gDraft_c3c788)->Call_5adf70();
     ((CDraftThis_54c3a0*)&gDraft_c44d20)->Call_5bb340();
     ((CDraftThis_54c3a0*)&gDraft_cba5c8)->Call_71e710();
-    DraftCall_56d0b0();
-    DraftCall_57d5d0();
-    DraftCall_4441f0(0);
-    DraftCall_57a690();
-    DraftCall_40f760();
-    DraftCall_5a1eb0();
+    Func_56d0b0();
+    Func_57d5d0();
+    ResetGameLogicState(0);
+    Func_57a690();
+    RemoveAllStreamedModels_40f760();
+    Func_5a1eb0();
     ((CDraftThis_54c3a0*)&gDraft_c33938)->Call_5882f0();
-    DraftCall_49f480();
-    DraftCall_43cd50();
-    DraftCall_43d0e0();
+    Func_49f480();
+    Func_43cd50();
+    Func_43d0e0();
     DraftCall_6254e0();
-    DraftCall_74f780();
-    ((CDraftCall_5483f0*)gDraft_bff250)->Call_549b00();
+    Func_74f780();
+    ((CDraft_5483f0*)gDraft_bff250)->Draft_549b00();
     ((CDraftThis_54c3a0*)&gDraft_b125e0)->Call_4a5080();
     ((CDraftThis_54c3a0*)&gDraft_c41308)->Call_5b55e0();
     ((CDraftThis_54c3a0*)&gDraft_c9d5c8)->Call_635040();
     ((CDraftThis_54c3a0*)&gDraft_ca21e0)->Call_635ea0();
     ((CDraftThis_54c3a0*)&gDraft_cdb260)->Call_746170();
-    DraftCall_585a50();
-    DraftCall_443870();
+    Func_585a50();
+    ShutdownEntryExitsLevel_443870();
     DraftCall_4a15d0();
     DraftCall_4a30a0();
-    DraftCall_4a2f00();
-    DraftCall_560ee0(0);
+    Func_4a2f00();
+    FindPlayerPed_54a2(0);
     *(char*)&gDraft_cb92e8 = 0;
 }
 
@@ -5034,27 +4946,27 @@ struct CRGBA_54c4d0 { unsigned char r, g, b, a; CRGBA_54c4d0(unsigned char r, un
 
 // 0x54c4d0
 void Draft_54c4d0() {
-    char flag;
+    bool flag;
     CRGBA_54c4d0 col(0xff, 0xff, 0xff, 0xff);
-    DraftCall_57a5b0();
+    Func_57a5b0();
     gDraft_c97e80 = 0;
     if (gDraft_c33998 != 0) {
         gObj_c33938.Func_58cfd0("FELD_WR", 1, 0);
         gObj_c33938.Func_58cfd0("FELD_WR", 1, 0);
         if (gDraft_c33998 != 0) {
-            DraftCall_636de0();
-            DraftCall_409750();
+            Func_636de0();
+            RemoveUnusedBuildingModels_409750();
         }
     }
     Draft_54ba50();
-    DraftCall_578c80();
-    DraftCall_775da0();
-    DraftCall_6ffb30();
+    Func_578c80();
+    InitWeaponEffects();
+    Func_6ffb30();
     if (gDraft_c33998 != 0) {
         gDraft_c33998 = 0;
-        DraftCall_636c50();
-        if (DraftCall_5ed1d0(&flag)) {
-            DraftCall_7077a0();
+        Func_636c50();
+        if (Func_5ed1d0(&flag)) {
+            InitTrains();
         } else {
             for (int i = 0; i < 0x32; i++) {
                 DraftCall_77aa40();
@@ -5066,15 +4978,15 @@ void Draft_54c4d0() {
             gDraft_bffbe0 = 0;
             gCamera_54b9e0.RestoreWithJumpCut(0, 0, 0);
             Draft_54c3a0();
-            DraftCall_57a8b0();
-            DraftCall_57a5b0();
+            StreamingDisableTimer();
+            Func_57a5b0();
             gDraft_c33998 = 0;
             Draft_54ba50();
             gDraft_bffbdc = 0;
-            DraftCall_410790();
+            LoadCollisionAroundCamera_410790();
         }
     }
-    DraftCall_57a920();
+    StreamingEnableTimer();
     gAudio_93c998_54e9.Func_513ea0();
     gAudio_93c998_54e9.Func_512df0();
     gAudio_93c998_54e9.Func_512e80(gDraft_c33988);
@@ -5082,7 +4994,7 @@ void Draft_54c4d0() {
     gAudio_93c998_54e9.Func_513110(gDraft_c33989);
     gAudio_93c998_54e9.Func_513100(gDraft_c33985);
     gAudio_93c998_54e9.Func_513140(gDraft_c3398a);
-    DraftCall_764d40(1);
+    Func_764d40(1);
 }
 
 // 0x54c7c0
@@ -5091,73 +5003,73 @@ bool Draft_54c7c0() {
     ((CDraftThis_54ba50*)&gInteriorMgr)->Call_5adf70();
     ((CDraftThis_54ba50*)&g_c44d20)->Call_5bb340();
     ((CDraftThis_54ba50*)&g_cba5c8)->Call_71e710();
-    DraftCall_764d40(0);
+    Func_764d40(0);
     DraftCall_75a0a0();
-    DraftCall_5f76c0();
-    DraftCall_5f6750();
-    DraftCall_56d0b0();
-    DraftCall_45dcc0();
-    DraftCall_463900();
-    DraftCall_4634c0();
+    Func_5f76c0();
+    Func_5f6750();
+    Func_56d0b0();
+    Func_45dcc0();
+    Func_463900();
+    Func_4634c0();
     DraftCall_705b50();
-    DraftCall_72a5d0();
-    DraftCall_74f780();
-    DraftCall_44a090();
+    Func_72a5d0();
+    Func_74f780();
+    InitialiseGarageAudio();
     DraftCall_4a3000();
-    DraftCall_734fa0();
+    Func_734fa0();
     DraftCall_76d640();
     DraftCall_6254e0();
     for (int* pi = gDraft_c100d0; (int)pi < (int)(gDraft_c100d0 + 200); pi += 100) {
         if (*pi != 0) {
-            DraftCall_57c480(*pi);
+            WorldRemove((CEntity*)*pi);
             if (*pi != 0)
                 ((void (__thiscall*)(int, int))(**(int**)*pi))(*pi, 1);
             *pi = 0;
         }
-        ((CDraftCall_5483f0*)pi)->Call_562170();
+        ((CPlayerInfo_562*)pi)->Clear();
     }
-    DraftCall_569200();
-    DraftCall_57d250();
-    DraftCall_4437b0();
+    Func_569200();
+    Func_57d250();
+    ShutdownEntryExits_4437b0();
     ((CDraftThis_54ba50*)&gDraft_b125e0)->Call_4a7bb0();
     ((CDraftThis_54ba50*)&gDraft_c9d5c8)->Call_635030();
     ((CDraftThis_54ba50*)&gDraft_ca21e0)->Call_635e30();
     ((CDraftThis_54ba50*)&gRealTimeShadows)->Call_746170();
-    DraftCall_4d05e0();
-    DraftCall_4de2f0();
-    DraftCall_4dfff0();
-    DraftCall_4d2a50();
-    DraftCall_4d2ab0();
+    ShutdownModelInfos_4d05e0();
+    ShutdownAnimManager_4de2f0();
+    ReleaseCutsceneAnimTable();
+    Func_4d2a50();
+    Func_4d2ab0();
     DraftCall_5a2c00();
-    DraftCall_408850();
+    ShutdownStreaming_408850();
     DraftCall_7666a0();
-    DraftCall_414960();
-    DraftCall_720110();
-    DraftCall_72b3b0();
-    DraftCall_7465f0();
-    DraftCall_72f4a0();
-    DraftCall_74c920();
-    DraftCall_775eb0();
-    DraftCall_578c70();
+    ShutdownCollision_414960();
+    Func_720110();
+    Func_72b3b0();
+    Func_7465f0();
+    Func_72f4a0();
+    ShutdownSkidmarks();
+    ShutdownWeaponEffects();
+    Func_578c70();
     ((CDraftThis_54ba50*)&gDraft_ca3e04)->Call_567f20();
-    DraftCall_617520();
+    FlushAllGroups_617520();
     DraftCall_6551a0();
-    DraftCall_4b3c00();
-    DraftCall_4b3a70();
+    Func_4b3c00();
+    Func_4b3a70();
     DraftCall_567600();
-    DraftCall_5f1850();
-    DraftCall_5f39b0();
-    DraftCall_4d1690();
+    Func_5f1850();
+    Func_5f39b0();
+    Func_4d1690();
     DraftCall_70a9a0();
-    DraftCall_5f1850();
-    DraftCall_7324c0();
-    DraftCall_732f00();
-    DraftCall_5948e0();
-    DraftCall_766310(gDraft_bffbb8);
-    DraftCall_766310(DraftCall_765ea0("particle"));
+    Func_5f1850();
+    Func_7324c0();
+    Func_732f00();
+    Func_5948e0();
+    RemoveTxdSlot(gDraft_bffbb8);
+    RemoveTxdSlot(FindTxdSlot("particle"));
     gDraft_ca5094 = 0;
     gDraft_ca5088 = 0;
-    DraftCall_6a5970();
+    Func_6a5970();
     // inlined std::vector<void*>::erase(begin, end): memmove of the (empty) tail, then end = begin + count
     void** vfirst = (void**)gDraft_c9671c;
     void** vlast = (void**)gDraft_c96720;
@@ -5166,9 +5078,9 @@ bool Draft_54c7c0() {
         memmove(vfirst, vlast, vcount * 4);
         gDraft_c96720 = vfirst + vcount;
     }
-    DraftCall_46ab90();
-    DraftCall_73b7d0();
-    DraftCall_406730();
+    Func_46ab90();
+    Func_73b7d0();
+    SyncAllChannels();
     DraftCall_764c70();
     return 1;
 }
@@ -5196,11 +5108,11 @@ bool Draft_54d990(int param_1, const char* param_2) {
 int Draft_54dcd0(int param_1, int param_2, int param_3) {
     int prevCam = gDraft_ca3da8;
     gDraft_ca3da8 = param_1;
-    DraftCall_734240();
+    Func_734240();
     DraftCall_785710(gDraft_ca3da4, gDraft_ca3da8);
-    DraftCall_766fe0(gDraft_ca3da8);
-    DraftCall_822b50(gDraft_ca3da8, &gDraft_bfff40, 6);
-    DraftCall_6372a0(gDraft_ca3da8);
+    Func_766fe0((void*)gDraft_ca3da8);
+    RwCameraClear((void*)gDraft_ca3da8, &gDraft_bfff40, 6);
+    RsCameraBeginUpdate((void*)gDraft_ca3da8);
     gDraft_bfff24 = DraftCall_755250();
     float rect[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
     gDraft_bfff43 = 0xff;
@@ -5222,7 +5134,7 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
             gDraft_bfff42 = gDraft_c0f6c8;
             gDraft_bfff41 = gDraft_c0f6c6;
             gDraft_bfff40 = gDraft_c0f6c4;
-            DraftCall_757730(rect, &gDraft_bfff44, &gDraft_bfff44, &gDraft_bfff40, &gDraft_bfff40);
+            Func_757730(rect, &gDraft_bfff44, &gDraft_bfff44, &gDraft_bfff40, &gDraft_bfff40);
             gDraft_bfff40 = (unsigned char)gDraft_c0f6ca;
             gDraft_bfff41 = (unsigned char)gDraft_c0f6cc;
             gDraft_bfff42 = (unsigned char)gDraft_c0f6ce;
@@ -5238,7 +5150,7 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
             gDraft_bfff44 = (unsigned char)gDraft_c0f6ca;
             gDraft_bfff45 = (unsigned char)gDraft_c0f6cc;
             gDraft_bfff46 = (unsigned char)gDraft_c0f6ce;
-            DraftCall_757730(rect, &gDraft_bfff44, &gDraft_bfff44, &gDraft_bfff40, &gDraft_bfff40);
+            Func_757730(rect, &gDraft_bfff44, &gDraft_bfff44, &gDraft_bfff40, &gDraft_bfff40);
         }
     } else {
         rect[2] = (float)gDraft_ca3db0;
@@ -5249,25 +5161,25 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
         gDraft_bfff41 = (unsigned char)gDraft_c0f6cc;
         gDraft_bfff44 = (unsigned char)gDraft_c0f6ca;
         gDraft_bfff45 = (unsigned char)gDraft_c0f6cc;
-        DraftCall_757730(rect, &gDraft_bfff44, &gDraft_bfff44, &gDraft_bfff40, &gDraft_bfff40);
+        Func_757730(rect, &gDraft_bfff44, &gDraft_bfff44, &gDraft_bfff40, &gDraft_bfff40);
     }
-    DraftCall_7612a0();
-    DraftCall_822ab0(gDraft_ca3da8, gDraft_c0f6f0);
+    Func_7612a0();
+    RwCameraSetFarClipPlane((void*)gDraft_ca3da8, gDraft_c0f6f0);
     *(int*)(gDraft_ca3da8 + 0x88) = gDraft_c0f6f4;
-    DraftCall_734590();
-    DraftCall_72bc60();
-    DraftCall_569a80();
-    DraftCall_730110();
-    DraftCall_7612a0();
-    DraftCall_822ab0(gDraft_ca3da8, gDraft_c0f6f0);
+    RenderPlaneTrails_734590();
+    RenderSky();
+    Func_569a80();
+    RenderCoronaReflections();
+    Func_7612a0();
+    RwCameraSetFarClipPlane((void*)gDraft_ca3da8, gDraft_c0f6f0);
     *(int*)(gDraft_ca3da8 + 0x88) = gDraft_c0f6f4;
     void (*setRenderState)(int, unsigned int) = *(void (**)(int, unsigned int))(gDraft_d23664 + 0x20);
     setRenderState(0xe, 1);
     setRenderState(0x10, 1);
     setRenderState(0xf, (((unsigned int)gDraft_c0f6ca | 0xffffff00u) << 8 | (unsigned int)gDraft_c0f6cc) << 8 | (unsigned int)gDraft_c0f6ce);
-    DraftCall_569b30();
-    DraftCall_7612a0();
-    DraftCall_728ae0();
+    Func_569b30();
+    Func_7612a0();
+    RenderWater();
     float f2 = gDraft_93fd5c * gDraft_93fd58;
     float nearClip = *(float*)(gDraft_ca3da8 + 0x80);
     float farClip = *(float*)(gDraft_ca3da8 + 0x84);
@@ -5276,35 +5188,35 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
     if (camVal <= 0.0f)
         f1 = -camVal;
     f1 = (farClip - nearClip) * (((float)0.25 * f2 - f2) * f1 + f2);
-    DraftCall_8229e0(gDraft_ca3da8, nearClip + f1);
-    DraftCall_822ab0(gDraft_ca3da8, farClip + f1);
-    DraftCall_7476d0();
+    RwCameraSetNearClipPlane((void*)gDraft_ca3da8, nearClip + f1);
+    RwCameraSetFarClipPlane((void*)gDraft_ca3da8, farClip + f1);
+    UpdateStaticShadows();
     if (gDraft_ce9504 == 0) {
-        DraftCall_747b60();
+        RenderStaticShadows();
         if (gDraft_ce9504 == 0)
-            DraftCall_74a120();
+            RenderStoredShadows();
     }
-    DraftCall_8229e0(gDraft_ca3da8, nearClip);
-    DraftCall_822ab0(gDraft_ca3da8, farClip);
-    DraftCall_72ab60();
-    DraftCall_73a930();
-    DraftCall_75bf50();
-    DraftCall_7531a0();
-    DraftCall_56cdc0();
-    DraftCall_45e5a0();
+    RwCameraSetNearClipPlane((void*)gDraft_ca3da8, nearClip);
+    RwCameraSetFarClipPlane((void*)gDraft_ca3da8, farClip);
+    RenderBirds();
+    Func_73a930();
+    Func_75bf50();
+    Func_7531a0();
+    Func_56cdc0();
+    Func_45e5a0();
     if (gDraft_cb9044 != 0 || gDraft_b02d9c != 0) {
-        DraftCall_6f8f40();
-        DraftCall_6fc590();
-        DraftCall_499910();
-        DraftCall_6f8ff0();
+        Func_6f8f40();
+        Func_6fc590();
+        Func_499910();
+        Func_6f8ff0();
     }
-    DraftCall_74c9f0();
-    DraftCall_776040();
-    DraftCall_73f370();
-    DraftCall_7342d0();
-    DraftCall_4a4c00(gDraft_bfcd9c, 0);
-    DraftCall_822990(gDraft_ca3da8);
-    DraftCall_785740(gDraft_ca3da4, gDraft_ca3da8);
+    RenderSkidmarks();
+    RenderWeaponEffects();
+    RenderFogEffect_73f370();
+    Func_7342d0();
+    gFx_54e.Func_4a4c00((void*)gDraft_bfcd9c, 0);
+    RwCameraEndUpdate_822990((void*)gDraft_ca3da8);
+    RemoveWorldCamera_54b((void*)gDraft_ca3da4, (void*)gDraft_ca3da8);
     gDraft_ca3da8 = prevCam;
     return param_1;
 }
@@ -5461,11 +5373,11 @@ int CDraft_5483f0::Draft_550b90(int ped) {
         return 0;
     bool useAlt = false;
     if (ped) {
-        if (((CDraftCall_5483f0*)*(int*)(ped + 0x47c))->Call_61d310() != 0) {
+        if (((CIntel*)*(int*)(ped + 0x47c))->Func_61d310() != 0) {
             useAlt = true;
         } else {
-            if (((CDraftCall_5483f0*)(*(int*)(ped + 0x47c) + 4))->Call_6adb90() != 0) {
-                int task = ((CDraftCall_5483f0*)(*(int*)(ped + 0x47c) + 4))->Call_6adb90();
+            if (((CTaskMgr*)(*(int*)(ped + 0x47c) + 4))->GetSimplestActiveTask() != 0) {
+                int task = (int)((CTaskMgr*)(*(int*)(ped + 0x47c) + 4))->GetSimplestActiveTask();
                 int* vt = *(int**)task;
                 if (((int (__thiscall*)(int))vt[4])(task) == 0x3fe)
                     useAlt = true;
@@ -5719,7 +5631,7 @@ static __forceinline float Draft_552810_Dist2(const float* a, const float* b, co
 // 0x552810
 void CDraft_5483f0::Draft_552810(float param_2, float param_3) {
     if (gDraft_c33958 != 0 && gDraft_bd6f3d == 0) {
-        if (DraftCall_560da0(-1, 0) == 0 || *(int*)(DraftCall_560da0(-1, 0) + 0x590) != 6) {
+        if (FindPlayerVehicle_560da0(-1, 0) == 0 || *(int*)(FindPlayerVehicle_560da0(-1, 0) + 0x590) != 6) {
             float* camPos = gDraft_bfc45c ? (float*)(gDraft_bfc45c + 0x30) : gDraft_bfc44c;
             param_3 = Draft_552810_Dist2(camPos, camPos, camPos, camPos, param_2, param_3);
             if (4.9e+03f > param_3 && 100 > *(short*)((char*)this + 0x10c)) {

@@ -2,6 +2,7 @@
 """Random source permuter for one annotated function.
 
 Usage: permute.py <addr> [--workers N] [--minutes M] [--seed S] [--start BODY_FILE]
+       [--no-strip] [--batch K]   (default on: strip + batch 24; 0 = off; self-tested against the full compile, improvements re-checked)
 
 Takes the function annotated `// 0x<addr>` in src/, applies random source rewrites
 (reorder statements/declarations, swap operands, flip comparisons, move declarations,
@@ -9,7 +10,8 @@ rewrite compound assignments, ...), compiles each variant with the project compi
 scores it against the original: score = number of differing instructions (0 = MATCH).
 Rewrites need not preserve meaning – a byte-identical result is equivalent by definition.
 
-Never edits src/. Best variants are written to build/perm/<addr>/best_<score>.cpp.
+Never edits src/. Best variants are written to build/perm/<addr>/best_<score>.cpp;
+build/perm/<addr>/log.tsv records which mutations produced each improvement.
 Keep a persistent wineserver for speed: `WINEPREFIX=$PWD/prefix wineserver -p`.
 """
 import difflib, os, random, re, sys, time
@@ -17,6 +19,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import match as M
+from permstrip import strip_unit, variant_sig
 
 ROOT = M.ROOT
 EXE = open(M.EXE, "rb").read()
@@ -350,14 +353,17 @@ WEIGHTS = [4, 3, 3, 2, 1, 1, 2, 1, 2, 1, 2, 2, 1,
 
 
 def mutate(body, n=None):
-    b = list(body)
+    """-> (new body, [mutation names applied])"""
+    b, names = list(body), []
     for _ in range(n or random.choice([1, 1, 1, 2, 2, 3])):
         for _ in range(10):
-            r = random.choices(MUTATIONS, WEIGHTS)[0](list(b))
+            f = random.choices(MUTATIONS, WEIGHTS)[0]
+            r = f(list(b))
             if r is not None:
                 b = r
+                names.append(f.__name__[2:])
                 break
-    return b
+    return b, names
 
 
 # ---------------------------------------------------------------- scoring
@@ -381,31 +387,110 @@ def normalize(lines):
     return out
 
 
-def score_source(job):
-    """Compile a full unit text, return (score, body) – lower is better, 0 = MATCH."""
-    addr, text, target, prefix, wid, body, unit_name = job
-    if addr not in ORIG:
-        ORIG[addr] = original_bytes(addr)
-    d = os.path.join(ROOT, "build", "perm", f"{addr:x}", f"p{os.getpid()}")  # per process: no clashes
+def _workdir(addr, tag=""):
+    d = os.path.join(ROOT, "build", "perm", f"{addr:x}", f"p{os.getpid()}{tag}")  # per process: no clashes
     os.makedirs(d, exist_ok=True)
+    return d
+
+
+def compile_text(addr, text, unit_name):
+    d = _workdir(addr)
     src = os.path.join(d, unit_name)
     open(src, "w").write(text)
-    obj = os.path.join(d, "out.obj")
-    parsed, _ = M.compile_unit(src, M.DEFAULT_FLAGS, obj=obj)
-    if parsed is None:
-        return 10 ** 6, body
-    got = M.extract(addr, parsed, target, prefix, EXE)
-    if isinstance(got, str):
-        return 10 ** 6, body
-    mine, _, _, _ = got
+    return M.compile_unit(src, M.DEFAULT_FLAGS, obj=os.path.join(d, "out.obj"))
+
+
+def rate(addr, mine):
+    """Score of function bytes against the original: differing instructions, 0 = MATCH."""
+    if addr not in ORIG:
+        ORIG[addr] = original_bytes(addr)
     theirs = ORIG[addr]  # full original, so a shorter/longer variant can't look like a match
     if bytes(mine) == theirs:
-        return 0, body
+        return 0
     a = normalize(M.disasm(theirs, addr))
     b = normalize(M.disasm(bytes(mine), addr))
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
     diff = sum(max(i2 - i1, j2 - j1) for op, i1, i2, j1, j2 in sm.get_opcodes() if op != "equal")
-    return max(diff, 1), body
+    return max(diff, 1)
+
+
+def pick(addr, parsed, target, prefix):
+    got = M.extract(addr, parsed, target, prefix, EXE)
+    return None if isinstance(got, str) else bytes(got[0])
+
+
+def single_bytes(addr, ctx, body):
+    """Bytes of one variant compiled as the only function body (full or stripped unit, per ctx)."""
+    pre, sig, post, target, prefix, unit = ctx
+    parsed, _ = compile_text(addr, "\n".join([pre, sig, *body, "}" + post]), unit)
+    return None if parsed is None else pick(addr, parsed, target, prefix)
+
+
+def batch_bytes(addr, ctx, bodies):
+    """Bytes of many variants from ONE compile. Returns a list (None = variant failed) or None if
+    the batch mechanism does not apply (caller falls back to single compiles)."""
+    pre, sig, post, target, prefix, unit = ctx
+    if target or not prefix or prefix.startswith("??"):
+        return None
+    alive = list(range(len(bodies)))
+    for _ in range(6):  # drop variants that fail to compile, retry
+        text = "#define private public\n#define protected public\n" + pre + "\n"
+        starts, prefixes = [], {}
+        for n in alive:
+            vs = variant_sig(sig, n)
+            if vs is None:
+                return None
+            decl, d = vs
+            starts.append((text.count("\n") + 1, n))
+            text += "\n".join([*decl, d, *bodies[n], "}"]) + "\n"
+            prefixes[n] = M.mangled_prefix(d)
+        last = text.count("\n") + 1
+        text += post
+        parsed, msgs = compile_text(addr, text, unit)
+        if parsed is not None:
+            return [pick(addr, parsed, None, prefixes[n]) if n in prefixes else None for n in range(len(bodies))]
+        bad = set()
+        for l in msgs:
+            m = re.search(r"\((\d+)\)\s*:\s*(?:fatal )?error", l)
+            if m and starts[0][0] <= int(m.group(1)) < last:
+                bad.add([n for st, n in starts if st <= int(m.group(1))][-1])
+        if not bad:
+            return None  # error outside the variants (or fatal): no attribution
+        alive = [n for n in alive if n not in bad]
+        if not alive:
+            return [None] * len(bodies)
+    return None
+
+
+def score_job(job):
+    """job = (addr, ctx, full_ctx, bodies, use_batch). Returns [score...] (10**6 = does not compile)."""
+    addr, ctx, bodies, use_batch = job
+    res = batch_bytes(addr, ctx, bodies) if use_batch else None
+    if res is None:
+        res = [single_bytes(addr, ctx, b) for b in bodies]
+    return [10 ** 6 if m is None else rate(addr, m) for m in res]
+
+
+STRIP_DEFAULT = True    # verified: byte-identical to the full compile on ~20 functions (see self-test in main)
+BATCH_DEFAULT = 24
+
+
+def contexts(head, body, tail, target, prefix, unit, strip):
+    """(full_ctx, stripped_ctx or None): ctx = (pre, sig, post, target, prefix, unit) around the target body."""
+    sig = head[-1]
+    pre = "\n".join(head[:-1])
+    post = "\n" + "\n".join(tail[1:])
+    full = (pre, sig, post, target, prefix, unit)
+    if not strip:
+        return full, None
+    text = "\n".join(head + body + tail[:1])
+    sig_off = len(pre) + 1 if head[:-1] else 0
+    r = strip_unit(text, sig_off, len(text))
+    if r is None:
+        print("strip: unit layout not supported, off", flush=True)
+        return full, None
+    st = (r[0].rstrip("\n"), sig, "\n" + r[1].lstrip("\n"), target, prefix, unit)
+    return full, st
 
 
 def main():
@@ -415,51 +500,79 @@ def main():
     addr = int(args[0], 16)
     opt = lambda k, d: type(d)(args[args.index(k) + 1]) if k in args else d
     workers, minutes, seed = opt("--workers", os.cpu_count() or 4), opt("--minutes", 10.0), opt("--seed", 0)
+    batch = opt("--batch", BATCH_DEFAULT)
+    strip = (STRIP_DEFAULT or "--strip" in args) and "--no-strip" not in args
     random.seed(seed or None)
     src, target, prefix, head, body, tail = locate(addr)
     if "--start" in args:  # start from a saved body (e.g. an earlier best_*.cpp) instead of src/
         body = open(args[args.index("--start") + 1]).read().rstrip("\n").split("\n")
     unit = os.path.basename(src)  # variants compile from build/; units include only from include/ (/I)
-
-    def text_for(b):
-        return "\n".join(head + b + tail)
+    full, fast = contexts(head, body, tail, target, prefix, unit, strip)
 
     out = os.path.join(ROOT, "build", "perm", f"{addr:x}")
     os.makedirs(out, exist_ok=True)
+    logp = os.path.join(out, "log.tsv")
+    if not os.path.exists(logp):
+        open(logp, "w").write("time\tbest_before\tscore\tparent_score\tmutations\n")
     with ProcessPoolExecutor(workers) as pool:
-        base, _ = pool.submit(score_source, (addr, text_for(body), target, prefix, 0, body, unit)).result()
-        print(f"{addr:#x} start score {base} ({workers} workers, {minutes} min)", flush=True)
-        if base >= 10 ** 6:
+        ref = pool.submit(single_bytes, addr, full, body).result()
+        if ref is None:
             sys.exit("baseline does not compile")
+        base = rate(addr, ref)
+        # self-test: a fast mode stays on only if it reproduces the full compile's bytes for the baseline body
+        if fast is not None and pool.submit(single_bytes, addr, fast, body).result() != ref:
+            print("strip: baseline differs from full compile, off", flush=True)
+            fast = None
+        use_batch = False
+        if batch > 1:
+            got = pool.submit(batch_bytes, addr, fast or full, [body, body]).result()
+            use_batch = got is not None and got == [ref, ref]
+            if not use_batch:
+                print("batch: baseline not reproduced (ctor/operator/static/private?), off", flush=True)
+        ctx = fast or full
+        per = batch if use_batch else 1
+        print(f"{addr:#x} start score {base} ({workers} workers, {minutes} min, strip={'on' if fast else 'off'}, "
+              f"batch={per if use_batch else 'off'})", flush=True)
         beam = [(base, body)]
         best = base
         seen = {"\n".join(body)}
-        t0, evals = time.time(), 0
+        t0, evals, mism = time.time(), 0, 0
         while time.time() - t0 < minutes * 60 and best > 0:
-            jobs = []
+            jobs, kids = [], []
             for w in range(workers):
-                parent = random.choice(beam)[1] if random.random() < 0.8 else beam[0][1]
-                child = mutate(parent)
-                key = "\n".join(child)
-                if key in seen:
-                    continue
-                seen.add(key)
-                jobs.append((addr, text_for(child), target, prefix, w, child, unit))
-            for sc, b in pool.map(score_source, jobs):
-                evals += 1
-                if sc <= beam[-1][0] or len(beam) < 8:
-                    beam.append((sc, b))
-                    beam.sort(key=lambda x: x[0])
-                    del beam[8:]
-                if sc < best:
-                    best = sc
-                    path = os.path.join(out, f"best_{sc}.cpp")
-                    open(path, "w").write("\n".join(b) + "\n")
-                    print(f"  {time.time() - t0:6.0f}s  {evals:6} evals  score {sc}  -> {path}", flush=True)
-                    if sc == 0:
-                        break
-        rate = evals / max(time.time() - t0, 1)
-        print(f"done: best {best}, {evals} evals, {rate:.1f}/s", flush=True)
+                kk = []
+                for _ in range(per):
+                    ps, parent = random.choice(beam) if random.random() < 0.8 else beam[0]
+                    child, names = mutate(parent)
+                    key = "\n".join(child)
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    kk.append((child, names, ps))
+                if kk:
+                    jobs.append((addr, ctx, [k[0] for k in kk], use_batch))
+                    kids.append(kk)
+            res = list(pool.map(score_job, jobs))
+            for kk, scores in zip(kids, res):
+                for (b, names, ps), sc in zip(kk, scores):
+                    evals += 1
+                    if sc < best and ctx is not full:  # screening mode: confirm with the real full-unit compile
+                        fb = pool.submit(single_bytes, addr, full, b).result()
+                        real = 10 ** 6 if fb is None else rate(addr, fb)
+                        mism += real != sc
+                        sc = real
+                    if sc <= beam[-1][0] or len(beam) < 8:
+                        beam.append((sc, b))
+                        beam.sort(key=lambda x: x[0])
+                        del beam[8:]
+                    if sc < best:
+                        open(logp, "a").write(f"{time.time() - t0:.0f}\t{best}\t{sc}\t{ps}\t{'+'.join(names)}\n")
+                        best = sc
+                        path = os.path.join(out, f"best_{sc}.cpp")
+                        open(path, "w").write("\n".join(b) + "\n")
+                        print(f"  {time.time() - t0:6.0f}s  {evals:6} evals  score {sc}  -> {path}  ({'+'.join(names)})", flush=True)
+        r = evals / max(time.time() - t0, 1)
+        print(f"done: best {best}, {evals} evals, {r:.1f}/s" + (f", {mism} screening/full mismatches" if mism else ""), flush=True)
 
 
 if __name__ == "__main__":

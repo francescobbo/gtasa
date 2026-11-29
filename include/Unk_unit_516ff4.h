@@ -3,36 +3,21 @@
 extern char gDraftObj_bfd4e0; // 0xbfd4e0 the object a draft call runs on
 // the objects draft calls run on (thiscall members of other classes, called by address)
 struct CDraftObj_516ff4 {
-    bool DraftCall_0052d7c0(void*, void*); // 0x52d7c0 ret 0x8 (on the camera, 0xbfc448)
     int DraftCall_005600f0(void*); // 0x5600f0 ret 0x4 (matrix)
-    bool DraftCall_0052bac0(int); // 0x52bac0 ret 0x4 (switch index)
     int DraftCall_00600510(void*, int, bool); // 0x600510 ret 0xc (out vector, bone, update)
     int DraftCall_00518f70(void*, short, int, int); // 0x518f70 ret 0x10 (entity, mode, ...)
-    int DraftCall_006cda20(DArg); // 0x6cda20 ret 0x4
     int DraftCall_00524170(void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*); // 0x524170 ret 0x30
     int DraftCall_0051a6c0(void*, void*, float, float, float, float); // 0x51a6c0 ret 0x18 (the +0x18 slot is never read)
-    int DraftCall_00520e50(void*, void*, void*, float); // 0x520e50 ret 0x10
-    int DraftCall_00518640(void*, void*); // 0x518640 ret 0x8
     int DraftCall_005b11d0(void*); // 0x5b11d0 ret 0x4
     int DraftCall_00560070(void*); // 0x560070 ret 0x4
     int DraftCall_0052adc0(int, int); // 0x52adc0 ret 0x8
     short DraftCall_00551a80(void*); // 0x551a80 ret 0x4 (entity)
-    int DraftCall_0053e2d0(DArg, DArg, DArg); // 0x53e2d0 ret 0xc
-    int DraftCall_00523a30(void*, void*, void*, void*); // 0x523a30 ret 0x10
-    int DraftCall_00440a80(float); // 0x440a80 ret 0x4
     bool DraftCall_0070ff60(void*); // 0x70ff60 ret 0x4
     int DraftCall_006d0050(float); // 0x6d0050 ret 0x4
     int DraftCall_006ad8f0(int); // 0x6ad8f0 ret 0x4
     int DraftCall_005b1f00(float); // 0x5b1f00 ret 0x4
-    int DraftCall_00568e60(void*); // 0x568e60 ret 0x4
-    int DraftCall_00568cf0(void*); // 0x568cf0 ret 0x4
     short DraftCall_00551b10(void*); // 0x551b10 ret 0x4 (entity)
-    short DraftCall_00551700(void*); // 0x551700 ret 0x4 (entity)
-    short DraftCall_00551600(void*); // 0x551600 ret 0x4 (entity)
-    int DraftCall_00550b90(void*); // 0x550b90 ret 0x4 (entity)
     int DraftCall_0053d850(int); // 0x53d850 ret 0x4 (index, shl 5)
-    int DraftCall_005321c0(void*, int, int, int, int); // 0x5321c0 ret 0x14
-    int DraftCall_00530790(void*, int, int, int, bool); // 0x530790 ret 0x14
     unsigned short DraftCall_0052a750(int); // 0x52a750 ret 0x4
     unsigned short DraftCall_0052a2b0(int); // 0x52a2b0 ret 0x4
     unsigned short DraftCall_00529e00(int); // 0x529e00 ret 0x4
@@ -41,37 +26,40 @@ struct CDraftObj_516ff4 {
     int DraftCall_00528820(int); // 0x528820 ret 0x4
     int DraftCall_00527df0(int); // 0x527df0 ret 0x4
     int DraftCall_0051a240(float); // 0x51a240 ret 0x4
-    int DraftCall_005195f0(void*); // 0x5195f0 ret 0x4
-    int DraftCall_005186d0(int, int, int, int, int); // 0x5186d0 ret 0x14
     int DraftCall_0041dae0(int); // 0x41dae0 ret 0x4
     int DraftCall_00770c00(void*); // 0x770c00 ret 0x4
     int DraftCall_00648900(void*); // 0x648900 ret 0x4
     int DraftCall_00641740(void*, void*, float, unsigned char, unsigned char, unsigned char); // 0x641740 ret 0x18
-    int DraftCall_0061d440(DArg); // 0x61d440 ret 0x4
     int DraftCall_0061d390(bool); // 0x61d390 ret 0x4
     unsigned char DraftCall_005bb6b0(int); // 0x5bb6b0 ret 0x4
-    int DraftCall_00543cd0(void*); // 0x543cd0 ret 0x4
-    int DraftCall_0053e090(DArg, DArg, DArg); // 0x53e090 ret 0xc
-    int DraftCall_0053dfe0(DArg, DArg, DArg); // 0x53dfe0 ret 0xc
-    int DraftCall_0053df90(DArg, DArg, DArg); // 0x53df90 ret 0xc
-    int DraftCall_0053dcf0(DArg, DArg, DArg); // 0x53dcf0 ret 0xc
-    int DraftCall_00524cf0(DArg); // 0x524cf0 ret 0x4
-    double DraftCall_00524aa0(DArg, DArg); // 0x524aa0 ret 0x8
     int DraftCall_00520c10(void*); // 0x520c10 ret 0x4
     unsigned char DraftCall_0051fca0(int, bool); // 0x51fca0 ret 0x8
     int DraftCall_0051ee50(DArg, DArg, DArg, DArg); // 0x51ee50 ret 0x10
-    int DraftCall_0051b130(DArg, DArg, DArg); // 0x51b130 ret 0xc
     int DraftCall_0051aaf0(DArg); // 0x51aaf0 ret 0x4
-    int DraftCall_005198a0(void*, void*, void*, bool); // 0x5198a0 ret 0x10
-    int DraftCall_005197b0(void*, void*, void*, bool); // 0x5197b0 ret 0x10
-    int DraftCall_00519710(void*); // 0x519710 ret 0x4
-    int DraftCall_005195a0(void*); // 0x5195a0 ret 0x4
-    int DraftCall_00519530(void*); // 0x519530 ret 0x4
-    bool DraftCall_00516af0(DArg, DArg); // 0x516af0 ret 0x8
-    bool DraftCall_00516250(void*); // 0x516250 ret 0x4
-    int DraftCall_004d13b0(DArg); // 0x4d13b0 ret 0x4
     int DraftCall_0041aa80(float, void*, bool, bool, bool); // 0x41aa80 ret 0x14
 };
+// real callees of the draft calls (definitions elsewhere; one declaration per line)
+void* FindPlayerVehicle_560da0(int, bool); // 0x560da0
+float* FindPlayerCoors_560ce0(float*, int); // 0x560ce0
+CVector* FindPlayerSpeed(int); // 0x560d60
+char* Func_560df0_41e(int); // 0x560df0
+char* FindPlayerPed(int); // 0x560ee0
+bool IsLineOfSightClear(CVector*, CVector*, bool, bool, bool, bool, bool, bool, bool); // 0x583820
+bool ProcessLineOfSight(CVector*, CVector*, void*, CEntity**, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
+float GroundZ(float, float, float, bool*, CEntity**); // 0x582a50
+float FindCeilingZFor3DCoord_582ad0(float, float, float, bool*); // 0x582ad0
+bool GetWaterLevelNoWaves_722bc0(float, float, float, float*, float*, float*); // 0x722bc0
+bool GetWaterLevel(float, float, float, float*, bool, CVector*); // 0x725b30
+int Func_515f90(int); // 0x515f90
+void SetHelpMessage(const char*, char, bool, bool); // 0x594cb0
+void FindObjectsInRange_57dc80(CVector*, float, bool, short*, short, CEntity**, bool, bool, bool, bool, bool); // 0x57dc80
+void* GetAnimHierarchyFromSkinClump(void*); // 0x761890
+int PedNodeToBoneTag_4dfa10(int); // 0x4dfa10
+unsigned Func_41cbe0(); // 0x41cbe0
+FILE* FileOpenWrite(const char*); // 0x5488b0
+int FileClose(FILE*); // 0x548970
+// pad methods the unit's own CPad (Pad.h) lacks or types differently (definitions: unit_5483f0.cpp)
+class CPadView_516ff4 { public: unsigned short Func_551600(void*); short Func_551700(void*); bool Func_5515b0(); bool Func_551560(); int Func_5519c0(); }; // 0x551600 0x551700 0x5515b0 0x551560 0x5519c0
 // Auto-generated draft declarations for src/unit_516ff4.cpp
 #include <math.h>
 #include <stdio.h>
@@ -749,23 +737,16 @@ extern float gDraft__DAT_00d1628c; // 0xd1628c
 extern float gDraft__DAT_00d1629c; // 0xd1629c
 
 // External functions referenced by drafted functions
-extern double __cdecl DraftCall_00408600(...); // 0x408600
 extern int __cdecl DraftCall_00410120(...); // 0x410120
-extern double __cdecl DraftCall_00410150(...); // 0x410150
-extern int __cdecl DraftCall_0041cbe0(...); // 0x41cbe0
 extern int __cdecl DraftCall_0041cd20(...); // 0x41cd20
 extern double __cdecl DraftCall_00444b40(...); // 0x444b40
 extern int __cdecl DraftCall_00449e50(...); // 0x449e50
-extern int __cdecl DraftCall_004dfa10(...); // 0x4dfa10
-extern int __cdecl DraftCall_00515f90(...); // 0x515f90
 extern int __cdecl DraftCall_00516050(...); // 0x516050
 extern int __cdecl DraftCall_00516200(...); // 0x516200
 extern int __cdecl DraftCall_00516290(...); // 0x516290
 extern int __cdecl DraftCall_00517000(...); // 0x517000
 extern double __cdecl DraftCall_00517410(...); // 0x517410
 extern int __cdecl DraftCall_00517f90(...); // 0x517f90
-extern int __cdecl DraftCall_005193c0(...); // 0x5193c0
-extern int __cdecl DraftCall_0051a0c0(...); // 0x51a0c0
 extern int __cdecl DraftCall_0051a180(...); // 0x51a180
 extern int __cdecl DraftCall_0051a9c0(...); // 0x51a9c0
 extern double __cdecl DraftCall_0051abe0(float, float, float, float); // 0x51abe0 cdecl
@@ -775,40 +756,14 @@ extern int __cdecl DraftCall_00542460(...); // 0x542460
 extern int __cdecl DraftCall_00542480(...); // 0x542480
 extern int __cdecl DraftCall_00544140(...); // 0x544140
 extern int __cdecl DraftCall_00545010(...); // 0x545010
-extern int __cdecl DraftCall_005488b0(...); // 0x5488b0
-extern int __cdecl DraftCall_00548910(...); // 0x548910
-extern int __cdecl DraftCall_00548970(...); // 0x548970
 extern double __cdecl DraftCall_0054cbd0(...); // 0x54cbd0
 extern int __cdecl DraftCall_00550530(...); // 0x550530
 extern int __cdecl DraftCall_005509a0(...); // 0x5509a0
-extern int __cdecl DraftCall_00550ec0(...); // 0x550ec0
-extern int __cdecl DraftCall_005510e0(...); // 0x5510e0
-extern int __cdecl DraftCall_00551560(...); // 0x551560
-extern int __cdecl DraftCall_005515b0(...); // 0x5515b0
-extern int __cdecl DraftCall_005518b0(...); // 0x5518b0
-extern int __cdecl DraftCall_005519c0(...); // 0x5519c0
-extern int __cdecl DraftCall_005526e0(...); // 0x5526e0
 extern int __cdecl DraftCall_00560570(...); // 0x560570
-extern int __cdecl DraftCall_00560ce0(...); // 0x560ce0
-extern int __cdecl DraftCall_00560d60(...); // 0x560d60
-extern int __cdecl DraftCall_00560da0(...); // 0x560da0
-extern int __cdecl DraftCall_00560df0(...); // 0x560df0
-extern double __cdecl DraftCall_00560ee0(...); // 0x560ee0
-extern int __cdecl DraftCall_0057dc80(...); // 0x57dc80
-extern double __cdecl DraftCall_00582a50(...); // 0x582a50
-extern double __cdecl DraftCall_00582ad0(...); // 0x582ad0
 extern int __cdecl DraftCall_005831a0(...); // 0x5831a0
-extern int __cdecl DraftCall_00583820(...); // 0x583820
-extern int __cdecl DraftCall_00584a90(...); // 0x584a90
-extern int __cdecl DraftCall_00594cb0(...); // 0x594cb0
-extern int __cdecl DraftCall_005b3220(...); // 0x5b3220
-extern int __cdecl DraftCall_005b3260(...); // 0x5b3260
-extern int __cdecl DraftCall_005b32c0(...); // 0x5b32c0
-extern int __cdecl DraftCall_005b3320(...); // 0x5b3320
 extern int __cdecl DraftCall_005b3380(...); // 0x5b3380
 extern int __cdecl DraftCall_005fb9a0(...); // 0x5fb9a0
 extern int __cdecl DraftCall_005fbad0(...); // 0x5fbad0
-extern int __cdecl DraftCall_00600090(...); // 0x600090
 extern int __cdecl DraftCall_00602970(...); // 0x602970
 extern int __cdecl DraftCall_0061d2d0(...); // 0x61d2d0
 extern int __cdecl DraftCall_0061d310(...); // 0x61d310
@@ -819,16 +774,12 @@ extern int __cdecl DraftCall_006ccc90(...); // 0x6ccc90
 extern int __cdecl DraftCall_006e5920(...); // 0x6e5920
 extern int __cdecl DraftCall_0070b040(...); // 0x70b040
 extern int __cdecl DraftCall_0070be30(...); // 0x70be30
-extern int __cdecl DraftCall_00722bc0(...); // 0x722bc0
-extern int __cdecl DraftCall_00725b30(...); // 0x725b30
 extern int __cdecl DraftCall_00746960(...); // 0x746960
 extern int __cdecl DraftCall_00760860(...); // 0x760860
-extern double __cdecl DraftCall_00761890(...); // 0x761890
 extern int __cdecl DraftCall_0076dcb0(...); // 0x76dcb0
 extern double __cdecl DraftCall_007715e0(...); // 0x7715e0
 extern int __cdecl DraftCall_00772c40(...); // 0x772c40
 extern int __cdecl DraftCall_00775f30(...); // 0x775f30
-extern int __cdecl DraftCall_007771e0(...); // 0x7771e0
 extern int __cdecl DraftCall_007f9920(...); // 0x7f9920
 extern int __cdecl DraftCall_007f99a0(...); // 0x7f99a0
 extern int __cdecl DraftCall_008225a0(...); // 0x8225a0
