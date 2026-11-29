@@ -829,3 +829,10 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   the three averaged-turn operand orders at `0x6e8228`, `0x6e8249`, and
   `0x6e8252`. The three edits together kept the 807-byte wheelie stretch
   beginning at `0x6ead5f` at its original instruction positions.
+- In the second damping clamp, using a reference to the handling field for
+  the unclamped arm makes MSVC pop the pitch difference at `0x6e7e2f` and
+  reload both operands at `0x6e7e64`. Otherwise it retains the difference
+  on the x87 stack and needs an extra pop on the clamped arm. Staging the
+  averaged-turn sum in three floats before constructing the vector recovered
+  the 16 bytes this trial had added overall. Both clamps then stay in sync
+  up to the short stack displacement on the `rightDelta` store at `0x6e7ef6`.

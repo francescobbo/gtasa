@@ -866,10 +866,12 @@ void CBike::ProcessControl() {
                     float limit = (float)(GetStatModifier(13) * (double)0.075f);
                     float stat = (float)(GetStatModifier(13) * 0.25);
                     if (m_matrix->up.z < 0.0f) {
+                        // The unclamped arm reloads both pitch operands in the original.
+                        const float& pitch = bikeHandling[0x30 / 4];
                         if (limit < stat * fabsf((float)(bikeHandling[0x30 / 4] - m_matrix->up.z)))
                             damping.x = (float)((limit + (double)0.9f) * damping.x);
                         else
-                            damping.x = (float)((stat * fabsf(bikeHandling[0x30 / 4] - m_matrix->up.z) + (double)0.9f) * damping.x);
+                            damping.x = (float)((stat * fabsf(pitch - m_matrix->up.z) + (double)0.9f) * damping.x);
                     }
                 }
             }
@@ -914,12 +916,20 @@ void CBike::ProcessControl() {
         float turnThreshold = status == 5 ? 0.0015f : 0.00090000004f;
         float maxDistance = status == 5 ? 0.015f : 0.005f;
         CVector& averagedSpeed = *reinterpret_cast<CVector*>(&m_turnSpeed[9]);
-        { float ax = averagedSpeed.x + m_moveSpeed[0]; float ay = averagedSpeed.y + m_moveSpeed[1]; float az = averagedSpeed.z + m_moveSpeed[2]; averagedSpeed = DivideVectorV_4102e0(CBikeVectorC(ax, ay, az), gBikeRestAverageDivisor_8bc6d8); }
+        {
+            float ax = averagedSpeed.x + m_moveSpeed[0];
+            float ay = averagedSpeed.y + m_moveSpeed[1];
+            float az = averagedSpeed.z + m_moveSpeed[2];
+            averagedSpeed = DivideVectorV_4102e0(CBikeVectorC(ax, ay, az), gBikeRestAverageDivisor_8bc6d8);
+        }
         CVector& averagedTurn = *reinterpret_cast<CVector*>(&m_turnSpeed[12]);
-        point = CBikeVectorC(averagedTurn.x + m_turnSpeed[0],
-                             averagedTurn.y + m_turnSpeed[1],
-                             averagedTurn.z + m_turnSpeed[2]);
-        averagedTurn = DivideVectorV_4102e0(point, gBikeRestAverageDivisor_8bc6d8);
+        {
+            float x = averagedTurn.x + m_turnSpeed[0];
+            float y = averagedTurn.y + m_turnSpeed[1];
+            float z = averagedTurn.z + m_turnSpeed[2];
+            point = CBikeVectorC(x, y, z);
+            averagedTurn = DivideVectorV_4102e0(point, gBikeRestAverageDivisor_8bc6d8);
+        }
         if ((averagedSpeed.MagnitudeSqr() <= SqBike(velocityThreshold * gTimeStep) &&
              averagedTurn.MagnitudeSqr() <= SqBike(turnThreshold * gTimeStep) &&
              IdBike(m_movedDistance) < maxDistance) || forcedRest) {
