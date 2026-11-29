@@ -771,3 +771,8 @@ In `CBike::ProcessControl`, the original four-contact loop ends with `inc ecx`, 
   only two instruction pairs that changed. When testing a commutative vector
   helper, check all three components. Swapping the addition arguments at
   `0x6e804e` fixed X but reversed the already matching Y and Z.
+- Recheck earlier inline expansions after removing a late reference. Passing
+  `m_groundNormal` directly to the dot product at `0x6eac0c` also fixed the push
+  multiply at `0x6e8774` and reversed a multiply at `0x6e7ff5`. Across the
+  function, c2scope read 107 matching operand orders, up from 106. Leaving the
+  unused reference declaration in the trial produced different code.

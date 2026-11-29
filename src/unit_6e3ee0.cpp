@@ -1652,8 +1652,7 @@ commonTail:
     }
 
     if ((flags & 2) || (bikeFlags & 0x18)) {
-        const CVector& groundNormal = m_groundNormal;
-        float alignment = DotProductInline(groundNormal, m_matrix->right);
+        float alignment = DotProductInline(m_groundNormal, m_matrix->right);
         if (alignment > 1.0f)
             alignment = 1.0f;
         else if (alignment < -1.0f)
