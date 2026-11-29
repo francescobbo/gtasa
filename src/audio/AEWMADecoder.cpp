@@ -32,7 +32,6 @@ CAEWMADecoder::~CAEWMADecoder() {
     }
 }
 
-// Not matching yet: registers are right; only the first min's branch arms are swapped (3 instructions).
 // 0x5123d0
 unsigned CAEWMADecoder::FillBuffer(void* buf, unsigned size) {
     unsigned left = size;
@@ -64,13 +63,9 @@ unsigned CAEWMADecoder::FillBuffer(void* buf, unsigned size) {
             continue;
         left = size - done;
         pSample->GetBufferAndLength(&pData, &length);
-        // Unidiomatic: min via a copy of `left` is what gives `left` esi and `this` edi (the plain
-        // ternary loses esi to `this`), but it lays the min out with the arms the other way round.
-        // `n = length; if (length >= left) n = left;` gives the original's layout and is one
-        // `sink(left)` short of its registers (docs/matching-patterns.md, lever table).
-        unsigned n = left;
-        if (length < n)
-            n = length;
+        unsigned n = length;
+        if (length >= left)
+            n = left;
         memcpy((char*)buf + done, pData, n);
         if (length > left) {
             m_bufferedBytes = length - left;
@@ -80,7 +75,10 @@ unsigned CAEWMADecoder::FillBuffer(void* buf, unsigned size) {
         } else {
             m_bufferedBytes = 0;
         }
-        done += length < left ? length : left;
+        // The repeated bound check gives left esi. MSVC folds it into one compare and branch.
+        if (left > length)
+            left = length <= left ? length : left;
+        done += left;
         pSample->Release();
     }
     return done;

@@ -207,6 +207,13 @@ pattern was proven.
   | `(void)x;`, `__noop(x)`, `__assume(..)`, `if (0) ..`, `x = x;` | inert |
   | where a local is declared, and whether it's initialised | inert (or changes zero-store order) |
 
+- **A later clamp can fix the registers of an earlier one.** In `FillBuffer` (`0x5123d0`),
+  keep the length-first copy above. At the final byte-count update, write
+  `if (left > length) left = length <= left ? length : left;`, then `done += left;`.
+  c2scope's `regs --why this,left` showed the extra check raising `left` from 10 references
+  and priority 168 to 12 and 188. It passes `this` at 177 and gets `esi`. MSVC folds the
+  two checks into one machine comparison. Both clamps and all 378 bytes match.
+
 - **x87 scheduling** (`0x77ce70`: where an integer store to a global lands among
   `fild/fmul/fstp`): inert are statement order within the block (all orders, comma and
   in-expression placement), casts and constant spellings (`(float)`, `(double)`, `0.5f`, `/ 2.0`,
@@ -504,7 +511,8 @@ in history; the measured inert/active tables in "Register allocation" above stil
   instead of `Use(m_rw)` gave the original's esi/ecx reuse for the reloaded field (`UpdateRpHAnim`, 7c83c39;
   the same function went 62% -> 97% earlier from `bool r = false; if (a) r = ...;`, cd00213).
 - **Min/clamp through a copy** (`n = left; if (length < n) n = length;`, n=1): `left` gets esi, `this` edi
-  (`0x5123d0`, 9a9b120). Costs the branch-arm order of the min, so it's a trade.
+  (`0x5123d0`, 9a9b120). That version reversed the first min's arms. The later-clamp rewrite above
+  preserves the original order and matches.
 - **Re-read the destination from the object** (n=3): `*(char**)(this+0x20) = (char*)new char[n]; strcpy(*(char**)(this+0x20), s);`
   instead of a `char* s` local swaps the pointer registers (`0x4cf260`, `0x4d18f0`, 9b928b5).
 - **Zero in a register / byte-capable register:** two adjacent byte members zeroed by one `mov WORD` make a ctor

@@ -120,7 +120,7 @@
 005105d8 00511160      3  ?     unit_5105d8
 00511160 00511fb8      1  class CAEWeatherAudioEntity  CAEWeatherAudioEntity
 00511fb8 00512320      1  ?     unit_511fb8
-00512320 00512af7     14  wip   audio/AEWMADecoder.cpp  CAEWMADecoder  (13/14: FillBuffer 0x5123d0 99.2%, registers right; first min has branch arms reversed)
+00512320 00512af7     14  done  audio/AEWMADecoder.cpp  CAEWMADecoder  (14/14 matched)
 00512af7 00512c10      2  wip   unit_512af7.cpp  bulk reconstruction drafts
 00512c10 00512cae      4  class CAEAudioEntity  CAEAudioEntity
 00512cae 00515120    112  wip   audio/unit_512cae.cpp  ambience stop 0x5133b0 reconstructed; menu radio preview and audio engine shutdown
