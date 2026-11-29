@@ -404,7 +404,7 @@ struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
     void Reset();
     void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
     void Set(const CDecision_5dcab0* src);
-    void Func_620600(int column, bool inVehicle, int ex1, int ex2, int ex3, int preferred, short* type, short* out2); // 0x620600
+    void Func_620600(int column, bool inVehicle, float ex1, float ex2, float ex3, int preferred, short* type, short* out2); // 0x620600
     int types[6];                      // +0x0
     unsigned char probs[6][4];         // +0x18
     unsigned char flags[6][2];         // +0x30

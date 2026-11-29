@@ -1335,7 +1335,7 @@ public:
 extern double gGlobalDraft_8a1dc0; // 0x8a1dc0
 extern float gGlobalDraft_8a24b8; // 0x8a24b8
 extern float gGlobalDraft_9e25fc; // 0x9e25fc
-extern unsigned char gBulkAddress_bfc448; // 0xbfc448
+extern char gBulkAddress_bfc448; // 0xbfc448
 extern unsigned char gGlobalDraft_9e2307; // 0x9e2307
 extern unsigned char gGlobalDraft_9e2633; // 0x9e2633
 extern unsigned char gGlobalDraft_c100bc; // 0xc100bc

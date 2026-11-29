@@ -1154,7 +1154,7 @@ void Func_705c80(float param_1, unsigned short *param_2, float *param_3) {
 
 class CTypedBulkCall_43bee0 {
 public:
-    void Call(unsigned int, unsigned int, unsigned int); // 0x43bee0
+    void Call(float, float, float); // 0x43bee0
 };
 class CTypedBulkCall_706f90 {
 public:
@@ -1231,7 +1231,7 @@ void CTypedBulkView_7056e0::Func_7074e0(unsigned int param_2, unsigned int param
       *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x38) = param_4;
     }
     if (param_5 != '\0') {
-      ((CTypedBulkCall_43bee0*)(param_1))->Call((unsigned int)(0), (unsigned int)(0), (unsigned int)(0));
+      ((CTypedBulkCall_43bee0*)(param_1))->Call(0.0f, 0.0f, 0.0f);
     }
     *(unsigned int *)(param_1 + 0x44) = 0;
     *(unsigned int *)(param_1 + 0x48) = 0;

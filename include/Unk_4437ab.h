@@ -30,8 +30,8 @@ public:
     void Func_458130(unsigned short flags); // 0x458130
     unsigned short Func_458120(unsigned short a0);
     void Func_4519e0(int a0, int a1);
-    int Func_460120(int, float); // 0x460120
-    int Func_4605d0(int a0, float a1);
+    void Func_460120(int, float); // 0x460120
+    void Func_4605d0(int a0, float a1);
     void Func_44ac40();
     void Func_44ac60();
     int Func_443d40();

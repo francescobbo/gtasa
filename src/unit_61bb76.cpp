@@ -303,7 +303,7 @@ struct CDecision_5dcab0 {               // 0x3c bytes: 6 responses
     void FromArrays(const int* tasks, const float* probs, const int* flags, const float* unused);
     void Set(const CDecision_5dcab0* src);
     void Func_61c8f0(int task, const float* p, const int* f); // 0x61c8f0
-    void Func_620600(int column, bool inVehicle, int ex1, int ex2, int ex3, int preferred, short* type, short* out2); // 0x620600
+    void Func_620600(int column, bool inVehicle, float ex1, float ex2, float ex3, int preferred, short* type, short* out2); // 0x620600
     int types[6];                      // +0x0
     unsigned char probs[6][4];         // +0x18
     unsigned char flags[6][2];         // +0x30
@@ -1692,7 +1692,7 @@ extern char gPedGroupsEnd_c97e50[1]; // 0xc97e50: the original's loop bound, pas
 // column > 0) weighted by their column byte; the choice always gets 6 entries (the unused ones
 // type 200 weight 0), out2 -1
 // 0x620600
-void CDecision_5dcab0::Func_620600(int column, bool inVehicle, int ex1, int ex2, int ex3, int preferred, short* type, short* out2) {
+void CDecision_5dcab0::Func_620600(int column, bool inVehicle, float ex1_f, float ex2_f, float ex3_f, int preferred, short* type, short* out2) { int ex2 = *(int*)&ex2_f; int ex1 = *(int*)&ex1_f; int ex3 = *(int*)&ex3_f;
     CDecisionChoice_61c choice;
     int cand[6];
     unsigned char w[6];

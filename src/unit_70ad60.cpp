@@ -4978,7 +4978,7 @@ class CLayoutBulkCall_70dcb0 {
 public:
     void Call(); // 0x70dcb0
 };
-int LayoutBulkCall_766090(int); // 0x766090
+void LayoutBulkCall_766090(int); // 0x766090 RemoveTxdRef
 
 // Field offsets follow the original object layout.
 class CLayoutBulkView_70ad60 {
@@ -4993,8 +4993,8 @@ void CLayoutBulkView_70ad60::Func_7104a0() {
     short m1 = -1;
     if (m1 != (short)id) {
       *(unsigned int *)((char *)this + 0x59c) = 0;
-      int r = LayoutBulkCall_766090((short)id);
-      r |= -1;
+      LayoutBulkCall_766090((short)id);
+      int r = -1; // sic: the original ORs the (void) result with -1
       idx[0] = (unsigned short)r;
       idx[1] = (unsigned short)(m1 | r);
     }
@@ -5458,6 +5458,8 @@ void CDraft_70ad60::Func_70dbf0(unsigned int param_2) {
 
 extern double gDraft_70ad60_DAT_008a2a68; // 0x8a2a68
 struct Triple_70ddb0 { unsigned int v[3]; }; // a 12-byte vector passed by value
+typedef char Triple_70ddb0_size_check[sizeof(Triple_70ddb0) == 12 ? 1 : -1];
+extern int __cdecl DraftCall_70ad60_56d120(int, int, Triple_70ddb0, int, int, int, CEntity*, int); // 0x56d120 SetupChain: x, y, z passed as a 12-byte triple (kept for the 0x70ddb0 match)
 // 0x70ddb0
 void __fastcall DraftFunc_70ad60_70ddb0(int param_1) {
   unsigned char bVar1 = *(unsigned char *)(param_1 + 0x4a8) >> 5 & 3;
@@ -5478,7 +5480,7 @@ void __fastcall DraftFunc_70ad60_70ddb0(int param_1) {
     float tmp[3] = { 0.0f, 0.0f, local_c };
     Triple_70ddb0 out;
     MulMatVec((CVector*)(&out), (CMatrix*)(*(unsigned int *)(param_1 + 0x14)), (CVector*)(tmp));
-    DraftCall_70ad60_56d120(param_1 + 0x1d, *(unsigned char *)(param_1 + 0x4a8) >> 5 & 3, out, 0, uVar3, 1, param_1, 20000); // matches only as a by-value triple; callee is SetupChain (0x56d120)
+    DraftCall_70ad60_56d120(param_1 + 0x1d, *(unsigned char *)(param_1 + 0x4a8) >> 5 & 3, out, 0, uVar3, 1, (CEntity*)param_1, 20000); // matches only as a by-value triple; callee is SetupChain (0x56d120)
   }
   return;
 }
@@ -7563,7 +7565,7 @@ LAB_00715271:
           local_24 = pfVar8[2] + (float)gDraft_70ad60__DAT_008a23c8;
           cVar6 = ((CEntity*)iVar14)->IsOnScreen();
           if (cVar6 != '\0') {
-            ((CBranchBulkView_49f47b*)((int)&gFx))->Func_4a50a0((float*)(&local_2c), (float*)(&local_e0), 0x10, *(unsigned int*)(iVar14 + 300));
+            ((CBranchBulkView_49f47b*)((int)&gFx))->Func_4a50a0((float*)(&local_2c), (float*)(&local_e0), 0x10, *(float*)(iVar14 + 300));
           }
         }
         local_8 = local_8 & 0xffffff00;
@@ -7704,8 +7706,11 @@ struct CMatrixZeroed_715b : CMatrix {
     CMatrixZeroed_715b() { m_attached = 0; m_ownsAttached = 0; }
 };
 
+// thiscall (ecx is the vehicle, unused here), 4 stack arguments, ret 0x10: the callers load ecx
+struct CVehFrameRot_715b { void DraftFunc_70ad60_715b80(int frame, int axis, float angle, char keepPos); };
+
 // 0x715b80
-void __stdcall DraftFunc_70ad60_715b80(int frame, int axis, float angle, char keepPos) {
+void CVehFrameRot_715b::DraftFunc_70ad60_715b80(int frame, int axis, float angle, char keepPos) {
     if (frame != 0) {
         CVector old;
         CMatrixZeroed_715b m;
@@ -9521,7 +9526,7 @@ void __fastcall DraftFunc_70ad60_71d8c0(int param_1) {
           ((CVehicle*)((int)param_1))->Func_719c90(uVar7, uVar8);
         }
         else {
-          uVar4 = DraftCall_70ad60_4cf420(*(unsigned int *)(param_1 + 0x18));
+          uVar4 = (unsigned int)DraftCall_70ad60_4cf420(*(void **)(param_1 + 0x18), uVar8);
           local_1c = 0;
           local_20 = uVar8;
           DraftCall_70ad60_825a10(uVar4,DraftCall_70ad60_70d640,&local_20);

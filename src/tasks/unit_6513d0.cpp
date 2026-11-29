@@ -203,7 +203,7 @@ public:
     unsigned int * Func_651490(unsigned char param_2);
     unsigned int * Func_6513d0(unsigned int param_2, unsigned int param_3, unsigned int param_4);
     unsigned int * Func_651f00(unsigned int param_2);
-    unsigned int * Func_651c20(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
+    unsigned int * Func_651c20(unsigned int param_2, unsigned int param_3, float param_4, float param_5);
     unsigned int * Func_652150();
     unsigned int * Func_651d00(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5);
     unsigned int * Func_651e40(unsigned int param_2, unsigned int param_3);
@@ -230,7 +230,7 @@ unsigned int * CVtBulkView_6513d0::Func_651490(unsigned char param_2) {
 }
 
 // 0x651c20
-unsigned int * CVtBulkView_6513d0::Func_651c20(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
+unsigned int * CVtBulkView_6513d0::Func_651c20(unsigned int param_2, unsigned int param_3, float param_4_f, float param_5_f) { unsigned int param_5 = *(unsigned int*)&param_5_f; unsigned int param_4 = *(unsigned int*)&param_4_f;
     unsigned int *param_1 = (unsigned int *)this;
     ((CVtBulkCall_639a10*)(param_1))->Call();
     param_1[6] = param_4;

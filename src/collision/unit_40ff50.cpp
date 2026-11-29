@@ -16,7 +16,7 @@
 #include "Bike.h"
 #include "PedIntelligence.h"
 #include "Matrix.h"
-void Func_411720(int); // 0x411720
+bool TestLineBox_411720(const float*, const float*); // 0x411720
 void ColDataFreePlanes(CColData_414*); // 0x414ab0
 
 // Unit 0x40ff50-0x419b40 (split from unit_40418d.cpp; start: low objmap boundary, behaviour agrees):
@@ -231,7 +231,7 @@ float CUnk_40ff50_2::Func_410680() { return (float)(field_4 * 0.000244140625); }
 float CUnk_40ff50_2::Func_4106a0() { return (float)(field_6 * 0.0078125); }
 
 // 0x411b30
-void Func_411b30(int a0) { Func_411720(a0); }
+bool Func_411b30(const float* a0, const float* a1) { return TestLineBox_411720(a0, a1); }
 
 // 0x4148a0
 CLinkNode_414800* CLinkList_414800::Insert(void* const& item) {

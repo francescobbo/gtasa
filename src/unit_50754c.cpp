@@ -1343,7 +1343,7 @@ void CAEVehicleAudioEntity::Func_50af40(char* params) {
 }
 
 bool Func_7608f0(); // 0x7608f0
-extern short g_93bfb4; // 0x93bfb4 (the gas pedal's dead zone)
+extern int g_93bfb4; // 0x93bfb4 (the gas pedal's dead zone)
 extern float g_93c09c; // 0x93c09c
 extern float g_93c0a0; // 0x93c0a0
 extern float g_93c0a4; // 0x93c0a4
@@ -1432,7 +1432,7 @@ void CAEVehicleAudioEntity::Func_5077b0(char* params) {
             if (!Func_500960(params) && !Func_5009e0(params)) {
                 if (Func_5009e0(params)) // sic: asked twice
                     goto idle;
-                if (VP(short, 0x20) <= g_93bfb4)
+                if (VP(short, 0x20) <= (short)g_93bfb4)
                     goto silent;
                 if (VP(short, 0x44) <= (short)VP(unsigned char, 0x38) || g_93c0a0 + VP(float, 0x34) <= VP(float, 0x1c)
                     || VP(float, 0x28) <= g_93c0a4) {
@@ -1442,11 +1442,11 @@ void CAEVehicleAudioEntity::Func_5077b0(char* params) {
                 VP(char*, 0x10)[0x42b] |= 0x20;
                 goto rev;
             }
-            if (VP(short, 0x20) > g_93bfb4) {
+            if (VP(short, 0x20) > (short)g_93bfb4) {
                 Func_500fa0(5);
                 goto gas;
             }
-        } else if (VP(short, 0x20) > g_93bfb4) {
+        } else if (VP(short, 0x20) > (short)g_93bfb4) {
             Func_500fa0(5);
             goto gas;
         }
@@ -1461,13 +1461,13 @@ void CAEVehicleAudioEntity::Func_5077b0(char* params) {
             if (VP(short, 0x20) > 0) {
                 if (Func_500960(params)) {
                     Func_500fa0(4);
-                    if (VP(short, 0x20) > g_93bfb4)
+                    if (VP(short, 0x20) > (short)g_93bfb4)
                         goto gas;
                     goto stopped;
                 }
                 if (Func_5009e0(params) || Func_5009e0(params))
                     break;
-                if (VP(short, 0x20) > g_93bfb4) {
+                if (VP(short, 0x20) > (short)g_93bfb4) {
                     if ((short)VP(unsigned char, 0x38) < VP(short, 0x44) && VP(float, 0x1c) < g_93c0a0 + VP(float, 0x34)
                         && (g_93c0a4 < VP(float, 0x28) || Func_7608f0()) && gTimeMs <= VA(unsigned, 0xd4)) {
                         VP(char*, 0x10)[0x42b] |= 0x20;
@@ -1508,7 +1508,7 @@ inGear:
                     goto stopRev;
                 }
             }
-        } else if (VP(short, 0x20) > g_93bfb4) {
+        } else if (VP(short, 0x20) > (short)g_93bfb4) {
             Func_500fa0(4);
             goto gas;
         }
@@ -1523,7 +1523,7 @@ inGear:
                     goto stillGas;
                 if (Func_5009e0(params))
                     break;
-                if (VP(short, 0x20) <= g_93bfb4)
+                if (VP(short, 0x20) <= (short)g_93bfb4)
                     break;
                 if (VP(short, 0x44) <= (short)VP(unsigned char, 0x38) || g_93c0a0 + VP(float, 0x34) <= VP(float, 0x1c)
                     || VP(float, 0x28) <= g_93c0a4) {
@@ -1541,7 +1541,7 @@ inGear:
         } else {
 stillGas:
             stop = 1;
-            if (VP(short, 0x20) > g_93bfb4) {
+            if (VP(short, 0x20) > (short)g_93bfb4) {
                 vol = Func_5016e0(params, 1);
                 Func_5010c0(1, Func_503c20(params, 1), vol);
                 VA(char, 0xa9) = 4;
@@ -1557,12 +1557,12 @@ stillGas:
                 if (Func_500960(params) || Func_5009e0(params)) {
                     VA(float, 0xac) = 0.0f;
                     Func_500fa0(3);
-                    if (VP(short, 0x20) > g_93bfb4)
+                    if (VP(short, 0x20) > (short)g_93bfb4)
                         goto gas;
                     goto stopped;
                 }
                 if (!Func_5009e0(params)) {
-                    if (VP(short, 0x20) > g_93bfb4) {
+                    if (VP(short, 0x20) > (short)g_93bfb4) {
                         if (g_93c09c + VP(float, 0x34) < VP(float, 0x1c) && (short)VP(unsigned char, 0x38) < VP(short, 0x44)
                             && gTimeMs <= VA(unsigned, 0xd0) && !Func_7608f0()) {
                             VA(float, 0xac) = 0.0f;
@@ -1606,7 +1606,7 @@ stillGas:
         }
         Func_500fa0(3);
         VA(float, 0xac) = 0.0f;
-        if (VP(short, 0x20) > g_93bfb4)
+        if (VP(short, 0x20) > (short)g_93bfb4)
             goto gas;
         goto stopped;
     case 6:
@@ -1616,7 +1616,7 @@ stillGas:
             if (VP(short, 0x20) < 1)
                 goto idling;
             if (!Func_500960(params) && !Func_5009e0(params)) {
-                if (Func_5009e0(params) || VP(short, 0x20) <= g_93bfb4)
+                if (Func_5009e0(params) || VP(short, 0x20) <= (short)g_93bfb4)
                     goto idling;
                 if (VP(short, 0x44) <= (short)VP(unsigned char, 0x38) || g_93c0a0 + VP(float, 0x34) <= VP(float, 0x1c)
                     || VP(float, 0x28) <= g_93c0a4) {
@@ -1644,7 +1644,7 @@ rev:
                 return;
             }
         }
-        if (VP(short, 0x20) <= g_93bfb4) {
+        if (VP(short, 0x20) <= (short)g_93bfb4) {
 idling:
             vol = Func_5016e0(params, 2);
             Func_5010c0(2, Func_503c20(params, 2), vol);

@@ -689,7 +689,7 @@ unsigned int * CVtBulkView_440b90::Func_440c70(unsigned char param_2) {
     return param_1;
 }
 
-extern unsigned char gGlobalDraft_9e2214; // 0x9e2214
+extern unsigned int gGlobalDraft_9e2214; // 0x9e2214
 extern unsigned int gGlobalDraft_9e2218; // 0x9e2218
 extern unsigned int gGlobalDraft_9e229c; // 0x9e229c
 extern unsigned int gGlobalDraft_9e22b4; // 0x9e22b4
@@ -717,7 +717,7 @@ void CGlobalBulkView_440b90::Func_4410c0() {
 void Func_441810() {
     while (gGlobalDraft_9e22b4 != 0) {
       gGlobalDraft_9e22b4 = gGlobalDraft_9e22b4 + -1;
-      *(unsigned char *)((&gGlobalDraft_9e2218)[gGlobalDraft_9e22b4] + 0x2f) = gGlobalDraft_9e2214;
+      *(unsigned char *)((&gGlobalDraft_9e2218)[gGlobalDraft_9e22b4] + 0x2f) = (unsigned char)gGlobalDraft_9e2214;
     }
     gGlobalDraft_9e22b4 = 0xffffffff;
     return;
@@ -862,7 +862,6 @@ LAB_00441375:
 
 extern float gCastDraft_8a2460; // 0x8a2460
 extern int gCastDraft_d19d28; // 0xd19d28
-extern unsigned int gCastDraft_9e2214; // 0x9e2214
 extern unsigned int gCastDraft_9e2218; // 0x9e2218
 extern unsigned int gCastDraft_9e22b4; // 0x9e22b4
 extern unsigned int gCastDraft_bffbe4; // 0xbffbe4
@@ -897,6 +896,6 @@ void Func_441770() {
         piVar5 = piVar5 + 1;
       } while (iVar2 != 0);
     }
-    gCastDraft_9e2214 = gCastDraft_bffbe4;
+    gGlobalDraft_9e2214 = gCastDraft_bffbe4;
     return;
 }

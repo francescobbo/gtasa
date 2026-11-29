@@ -187,7 +187,7 @@ public:
 };
 class CEhBulkCall_5b1390 {
 public:
-    void Call(unsigned int, unsigned int, unsigned int); // 0x5b1390
+    void Call(float, float, float); // 0x5b1390
 };
 class CEhBulkCall_5b1e00 {
 public:
@@ -229,7 +229,7 @@ void CEhBulkView_6fdb00::Func_6ffa40(unsigned int param_2, int param_3, int para
           local_14 = local_2c;
           local_18 = (*(float *)(param_1 + 0x5c4 + param_4 * 0x18) -
                      *(float *)(param_1 + param_4 * 0x18 + 0x5c8)) + local_30;
-          ((CEhBulkCall_5b1390*)(local_64))->Call((unsigned int)(local_34), (unsigned int)((unsigned int)local_18), (unsigned int)(local_2c));
+          ((CEhBulkCall_5b1390*)(local_64))->Call(*(float*)&local_34, local_18, *(float*)&local_2c);
           ((CEhBulkCall_5b1e00*)((int)local_64))->Call();
           ((CEhBulkCall_5b1130*)((int)local_64))->Call();
         }

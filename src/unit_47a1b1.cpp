@@ -805,7 +805,7 @@ int  GetScriptThingIndex_f(int handle, unsigned char type); // 0x488d00
 int  GetScriptThingHandle_f(int index, unsigned char type); // 0x488ad0
 CDecisionMakers* GetDecisionMakers_f();        // 0x46d320
 extern CMissionEntities gMissionEntities_f;    // 0xb081a8
-struct CScriptModelList_f { void Add(int model, unsigned short id, int a); }; // 0x475cb0
+struct CScriptModelList_f { void Add(int model, int id, int a); }; // 0x475cb0
 extern CScriptModelList_f gScriptModelList_f;    // 0xabff18
 extern unsigned gArr_cacaf4_f[];                 // 0xcacaf4 (0xe0-byte records)
 struct CTask6c16e0_9a1 { void Func_6c16e0(char* ped, char flag); }; // 0x6c16e0
@@ -4838,7 +4838,7 @@ void RequestAnim(int block, int flags);          // 0x4072c0
 void RemoveModel_d10(int id);                        // 0x40a130
 unsigned HashKeyUpper_d10(const char* s);            // 0x54d090
 struct CScriptModelList_d10 {
-    void Add(int model, unsigned short id, int a);       // 0x475cb0
+    void Add(int model, int id, int a);       // 0x475cb0
     bool Func_475d10(int model, int id, int a); // 0x475d10 removes the entry (true when it was there)
 };
 extern CScriptModelList_d10 gScriptModelList_d10;    // 0xabff18

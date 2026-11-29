@@ -2208,7 +2208,7 @@ void BranchBulkCall_4a1dc0(int, unsigned int); // 0x4a1dc0
 class CBranchBulkView_49f47b {
 public:
     void Func_4a2cb0();
-    void Func_4a50a0(float *param_2, float *param_3, int param_4, unsigned int param_5);
+    void Func_4a50a0(float *param_2, float *param_3, int param_4, float param_5);
 };
 
 // 0x4a1210
@@ -2365,7 +2365,7 @@ void CBranchBulkView_49f47b::Func_4a2cb0() {
 
 // 0x4a50a0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_49f47b::Func_4a50a0(float *param_2, float *param_3, int param_4, unsigned int param_5) {
+void CBranchBulkView_49f47b::Func_4a50a0(float *param_2, float *param_3, int param_4, float param_5) {
     int param_1 = (int)this;
     float fVar1;
     bool bVar2;

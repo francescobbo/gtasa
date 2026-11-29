@@ -619,7 +619,7 @@ class CTypedBulkCall_6adda0 {
 public:
     void Call(unsigned int *, int); // 0x6adda0
 };
-unsigned int * TypedBulkCall_7771e0(short, char); // 0x7771e0
+unsigned int * TypedBulkCall_7771e0(int, char); // 0x7771e0
 void TypedBulkCall_623b00(int); // 0x623b00
 
 // Field offsets follow the original object layout.

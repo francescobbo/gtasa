@@ -20,7 +20,7 @@
 #include <string.h>
 #include <stdlib.h>
 class CUnk_427520;
-int Func_42b6c0(CUnk_427520*, float, float, int); // 0x42b6c0
+void Func_42b6c0(CUnk_427520*, float, float, int); // 0x42b6c0
 
 // Unit 0x427520-0x439140 (start: low objmap boundary, cut by affinity): car generation (behaviour; names ours).
 
@@ -57,7 +57,7 @@ static CVector LinkNodePosition_42d(const char* node) {
 // +0x3a4 the link onwards from the old node (the one passing nearest the vehicle, unless it is a dead
 // end), +0x3b5 / +0x3b6 the directions; srand with +0x45e first when set
 // 0x42c410
-int Func_42c410(CUnk_427520* p0) { return Func_42b6c0(p0, p0->field_9b4, 1000.0f, 0); }
+void Func_42c410(CUnk_427520* p0) { Func_42b6c0(p0, p0->field_9b4, 1000.0f, 0); }
 
 // 0x42d290
 void Func_42d290(char* v) {

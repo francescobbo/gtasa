@@ -79,7 +79,12 @@ class SUnk_9e3b0d;
 extern int g_9ef5f0; // 0x9ef5f0
 extern int g_9e64f8[]; // 0x9e64f8
 extern int g_9e6518; // 0x9e6518
-extern int g_9ef5bc[]; // 0x9ef5bc
+struct SUnk_9ea710 { // placeholder: 4-byte element whose ctor sets the first short to -1
+    SUnk_9ea710() { field_0 = 0xffff; }
+    unsigned short field_0; // +0x0
+    short field_2; // +0x2
+};
+extern SUnk_9ea710 gS_9ef5bc[8]; // 0x9ef5bc (defined below); also read as dwords
 extern char g_9e3a74; // 0x9e3a74
 extern char g_9e6a6f; // 0x9e6a6f
 extern int g_9ef5b0; // 0x9ef5b0
@@ -3010,7 +3015,7 @@ void CPathFind::LoadSceneForPathNodes(float x, float y, float) {
 }
 
 // 0x4519e0
-void CUnk_4437ab::Func_4519e0(int a0, int a1) { g_9e64f8[g_9e6518] = a0; g_9ef5bc[g_9e6518] = a1; g_9e6518 = g_9e6518 + 1; }
+void CUnk_4437ab::Func_4519e0(int a0, int a1) { g_9e64f8[g_9e6518] = a0; *(int*)&gS_9ef5bc[g_9e6518] = a1; g_9e6518 = g_9e6518 + 1; }
 
 struct CVector2D_451 { float x, y; void Normalise(); }; // (unit_5fc40e.cpp calls it CVector2D_5fd)
 // to unit length; (1, y) when zero
@@ -4173,11 +4178,6 @@ extern float g_914850; // 0x914850
 float g_9ef5e0 = g_914850 * 10.0; // 0x9ef5e0
 
 // static initializers: arrays whose element ctor (inline) sets a short to -1
-struct SUnk_9ea710 { // placeholder: 4-byte element whose ctor sets the first short to -1
-    SUnk_9ea710() { field_0 = 0xffff; }
-    unsigned short field_0; // +0x0
-    short field_2; // +0x2
-};
 // 0x899410 target: ??__Eg_9ea710@@YAXXZ
 SUnk_9ea710 g_9ea710[5000]; // 0x9ea710
 // 0x899430 target: ??__Eg_9ef530@@YAXXZ
@@ -5009,7 +5009,6 @@ extern float gD44a_8a24c8; // 0x8a24c8
 extern unsigned int gD44a_914840; // 0x914840
 extern double gD44a_8a2228; // 0x8a2228
 extern int gD44a_9e6518; // 0x9e6518
-extern unsigned short gD44a_9ef5bc[]; // 0x9ef5bc
 extern unsigned short gD44a_9ef5be; // 0x9ef5be
 extern char gD44a_9e6521[]; // 0x9e6521
 extern unsigned short gD44a_9e64f8[]; // 0x9e64f8
@@ -6110,7 +6109,7 @@ void CUnk_unit_44a000::Func_455ff0(unsigned short* param_2) {
     if (gD44a_9e651c != 0) {
         char cVar7 = (char)gD44a_9e69e0 + 'd';
         if (0 < gD44a_9e6518) {
-            cVar7 = *(char*)(*(int*)(param_1 + 0x804 + (unsigned int)gD44a_9ef5bc[0] * 4) + 0x17 +
+            cVar7 = *(char*)(*(int*)(param_1 + 0x804 + (unsigned int)gS_9ef5bc[0].field_0 * 4) + 0x17 +
                              (unsigned int)gD44a_9ef5be * 0x1c);
         }
         *(unsigned int*)(param_1 + 0x3548 + gD44a_9e69e0 * 4) = gD44a_9e69e4;
@@ -6237,7 +6236,7 @@ void CUnk_unit_44a000::Func_455ff0(unsigned short* param_2) {
         iVar8 = 0;
         if (0 < gD44a_9e6518) {
             do {
-                unsigned int uVarA = *(unsigned int*)(gD44a_9ef5bc + iVar8 * 2);
+                unsigned int uVarA = *(unsigned int*)&gS_9ef5bc[iVar8];
                 unsigned int uVarB = ((unsigned int)gD44a_9e64f8[iVar8 * 2] << 16) | (unsigned short)(gD44a_9e69e0 + 0x40);
                 FuncD44a_451aa0(uVarB, uVarA);
                 FuncD44a_451aa0(uVarA, uVarB);

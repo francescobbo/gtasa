@@ -1129,7 +1129,7 @@ public:
     void Func_6f5440(char param_2, int param_3);
     void Func_6f55d0(char param_2, int param_3);
     void Func_6f4040(int param_2);
-    void Func_6f6470(unsigned short param_2, unsigned short param_3, unsigned int param_4);
+    void Func_6f6470(unsigned short param_2, unsigned short param_3, float param_4);
 };
 
 // 0x6f4040
@@ -1192,9 +1192,9 @@ unsigned int CBulkView_6f3e47::Func_6f5600(char param_2) {
 }
 
 // 0x6f6470
-void CBulkView_6f3e47::Func_6f6470(unsigned short param_2, unsigned short param_3, unsigned int param_4) {
+void CBulkView_6f3e47::Func_6f6470(unsigned short param_2, unsigned short param_3, float param_4) {
     unsigned short *param_1 = (unsigned short *)this;
-    *(unsigned int *)(param_1 + 2) = param_4;
+    *(unsigned int *)(param_1 + 2) = *(unsigned int *)&param_4;
     *param_1 = param_2;
     param_1[1] = param_3;
     *(unsigned int *)(param_1 + 4) = 0;
@@ -1410,14 +1410,15 @@ extern float gBranchDraft_94a6f0; // 0x94a6f0
 // Field offsets follow the original object layout.
 class CBranchBulkView_6f3e47 {
 public:
-    unsigned int Func_6f57d0(int param_2, float param_3, float param_4, int unused0);
+    unsigned int Func_6f57d0(int param_2, int param_3, float param_4, float unused0);
     void Func_6f7eb0(int param_2);
 };
 
 // 0x6f57d0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-unsigned int CBranchBulkView_6f3e47::Func_6f57d0(int param_2, float param_3, float param_4, int unused0) {
+unsigned int CBranchBulkView_6f3e47::Func_6f57d0(int param_2, int comp, float param_4, float unused0) {
     void *param_1 = (void *)this;
+    float param_3; // the original reuses the stack slot of `comp` (the component index) for this float
     int iVar1;
     int iVar2;
     void *pvVar3;
@@ -1426,15 +1427,15 @@ unsigned int CBranchBulkView_6f3e47::Func_6f57d0(int param_2, float param_3, flo
     unsigned char bVar6;
     void *local_8;
 
-    iVar1 = (int)param_3;
+    iVar1 = comp;
     if ((*(unsigned char *)(param_2 + 0x868) & 0x10) == 0) {
       return 0;
     }
     local_8 = param_1;
     (gta_missing_at(0x6f57fc, "unwritten call in bulk reconstruction"));
     pvVar3 = local_8;
-    iVar2 = (int)param_3;
-    param_3 = *(float *)(&gBranchDraft_94a684 + (int)param_3 * 4) * param_4;
+    iVar2 = comp;
+    param_3 = *(float *)(&gBranchDraft_94a684 + comp * 4) * param_4;
     if (iVar1 == 0xf) {
       param_3 = param_3 * (float)gBranchDraft_8a23c8;
     }
@@ -1609,11 +1610,11 @@ extern double gCastDraft_8bcd88; // 0x8bcd88
 // Field offsets follow the original object layout.
 class CCastBulkView_6f3e47 {
 public:
-    void Func_6f6fe0(int param_2, unsigned int param_3);
+    void Func_6f6fe0(int param_2, float param_3);
 };
 
 // 0x6f6fe0
-void CCastBulkView_6f3e47::Func_6f6fe0(int param_2, unsigned int param_3) {
+void CCastBulkView_6f3e47::Func_6f6fe0(int param_2, float param_3_f) { unsigned int param_3 = *(unsigned int*)&param_3_f;
     unsigned int *param_1 = (unsigned int *)this;
     unsigned int uVar1;
     float fVar2;

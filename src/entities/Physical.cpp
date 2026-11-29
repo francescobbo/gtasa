@@ -3869,11 +3869,11 @@ void CBulkView_5531f0::Func_55f910(int param_2) {
 
 class CTypedBulkCall_5b1320 {
 public:
-    void Call(unsigned int); // 0x5b1320
+    void Call(float); // 0x5b1320
 };
 class CTypedBulkCall_5b1390 {
 public:
-    void Call(unsigned int, unsigned int, unsigned int); // 0x5b1390
+    void Call(float, float, float); // 0x5b1390
 };
 
 // Field offsets follow the original object layout.
@@ -3888,13 +3888,13 @@ int CTypedBulkView_5531f0::Func_55fc00(unsigned int param_2) {
     int param_1 = (int)this;
     *(unsigned int *)(param_1 + 0x40) = 0;
     *(unsigned int *)(param_1 + 0x44) = 0;
-    ((CTypedBulkCall_5b1320*)((unsigned int *)param_1))->Call((unsigned int)(param_2));
+    ((CTypedBulkCall_5b1320*)((unsigned int *)param_1))->Call(*(float*)&param_2);
     return param_1;
 }
 
 // 0x55fc30
 void CTypedBulkView_5531f0::Func_55fc30(unsigned int *param_2) {
     unsigned int *param_1 = (unsigned int *)this;
-    ((CTypedBulkCall_5b1390*)(param_1))->Call((unsigned int)(*param_2), (unsigned int)(param_2[1]), (unsigned int)(param_2[2]));
+    ((CTypedBulkCall_5b1390*)(param_1))->Call(*(float*)&param_2[0], *(float*)&param_2[1], *(float*)&param_2[2]);
     return;
 }

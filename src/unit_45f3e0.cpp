@@ -182,7 +182,7 @@ void CReplayRec_462::StoreAutomobile(char* v, int index) {
 
 
 // 0x4605d0
-int CUnk_4437ab::Func_4605d0(int a0, float a1) { return Func_460120(a0, a1); }
+void CUnk_4437ab::Func_4605d0(int a0, float a1) { Func_460120(a0, a1); }
 
 extern unsigned int g_ababf0_460; // 0xababf0 blink counter (32-bit slot, masked to 16 bits)
 extern int gScreenW, gScreenH; // 0xca3db0, 0xca3db4
@@ -1158,6 +1158,7 @@ void Func_74e180(); // 0x74e180
 void Func_75a5f0(); // 0x75a5f0
 void Func_5b8ae0(float a0, float a1, float a2, float a3); // 0x5b8ae0
 struct CVec3Arg_464970 { float x, y, z; };
+typedef char CVec3Arg_464970_size_check[sizeof(CVec3Arg_464970) == 12 ? 1 : -1];
 void Func_5b8ae0_v(CVec3Arg_464970 centre, float radius); // 0x5b8ae0
 void Func_74c940(); // 0x74c940
 void Func_775fc0(); // 0x775fc0

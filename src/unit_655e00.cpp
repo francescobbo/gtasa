@@ -197,12 +197,12 @@ extern unsigned int gBranchDraft_c0fd74; // 0xc0fd74
 // Field offsets follow the original object layout.
 class CBranchBulkView_655e00 {
 public:
-    void Func_6564b0(unsigned int param_2, unsigned int param_3, void *param_4, int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9, unsigned char param_10, unsigned int param_11, int param_12, int unused0);
+    void Func_6564b0(unsigned int param_2, unsigned int param_3, void *param_4, int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9, unsigned char param_10, float param_11, int param_12, int unused0);
 };
 
 // 0x6564b0
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_655e00::Func_6564b0(unsigned int param_2, unsigned int param_3, void *param_4, int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9, unsigned char param_10, unsigned int param_11, int param_12, int unused0) {
+void CBranchBulkView_655e00::Func_6564b0(unsigned int param_2, unsigned int param_3, void *param_4, int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8, unsigned int param_9, unsigned char param_10, float param_11, int param_12, int unused0) {
     int param_1 = (int)this;
     int *piVar1;
     int iVar2;
@@ -219,7 +219,7 @@ void CBranchBulkView_655e00::Func_6564b0(unsigned int param_2, unsigned int para
       (gta_missing_at(0x6564d1, "unwritten call in bulk reconstruction"));
       *(unsigned char *)(param_1 + 0x40) = 1;
     }
-    *(unsigned int *)(param_1 + 0x3c) = param_11;
+    *(unsigned int *)(param_1 + 0x3c) = *(unsigned int*)&param_11;
     *(unsigned int *)(param_1 + 0x30) = param_7;
     *(unsigned char *)(param_1 + 0x58) = param_10;
     *(unsigned int *)(param_1 + 0x2c) = param_6;

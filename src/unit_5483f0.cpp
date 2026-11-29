@@ -2209,21 +2209,17 @@ struct CObj_cdb260_54ec { void Func_7461d0(); }; // 0x7461d0
 extern CObj_cdb260_54ec gRealTimeShadows;   // 0xcdb260
 void RenderMirror();                         // 0x7538c0
 extern char gLightningFlash;                  // 0xd0d001
-extern int gSkyBot;                   // 0xc0f6ca (two words)
-extern unsigned short g_c0f6c4_54ec; // 0xc0f6c4
-extern unsigned short g_c0f6c6_54ec; // 0xc0f6c6
-extern unsigned short g_c0f6c8_54ec; // 0xc0f6c8
-extern unsigned short g_c0f6cc_54ec; // 0xc0f6cc
-extern unsigned short g_c0f6ce_54ec; // 0xc0f6ce
+extern unsigned short gSkyTop_c0f6c4[3]; // 0xc0f6c4 (rgb)
+extern unsigned short gSkyBot[3];       // 0xc0f6ca (rgb)
 
 // 0x54d8d0
-void Func_54d8d0(unsigned short red) { *(unsigned short*)&gSkyBot = red; }
+void Func_54d8d0(unsigned short red) { gSkyBot[0] = red; }
 
 // 0x54d8e0
-void Func_54d8e0(unsigned short green) { g_c0f6cc_54ec = green; }
+void Func_54d8e0(unsigned short green) { gSkyBot[1] = green; }
 
 // 0x54d8f0
-void Func_54d8f0(unsigned short blue) { g_c0f6ce_54ec = blue; }
+void Func_54d8f0(unsigned short blue) { gSkyBot[2] = blue; }
 bool Func_54db10(unsigned short r, unsigned short g, unsigned short b, unsigned short r2, unsigned short g2, unsigned short b2, short a); // 0x54db10 begin the frame
 void RwCameraSetFarClipPlane(void* cam, float d);  // 0x822ab0 far clip
 extern float g_c0f6f0_54ec;                 // 0xc0f6f0 far clip
@@ -2316,12 +2312,12 @@ void Func_54ecc0(int arg) {
                 RenderMirror();
                 bool ok;
                 if (gLightningFlash) {
-                    gSkyBot = 0xff00ff;
-                    g_c0f6ce_54ec = 0xff;
+                    *(int*)gSkyBot = 0xff00ff;
+                    gSkyBot[2] = 0xff;
                     ok = Func_54db10(0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff);
                 } else
-                    ok = Func_54db10(g_c0f6c4_54ec, g_c0f6c6_54ec, g_c0f6c8_54ec, (unsigned short)gSkyBot,
-                                     g_c0f6cc_54ec, g_c0f6ce_54ec, 0xff);
+                    ok = Func_54db10(gSkyTop_c0f6c4[0], gSkyTop_c0f6c4[1], gSkyTop_c0f6c4[2], gSkyBot[0],
+                                     gSkyBot[1], gSkyBot[2], 0xff);
                 if (!ok)
                     return;
                 Func_7612a0();
@@ -4120,12 +4116,6 @@ extern short gDraft_c0078a; // 0xc0078a
 extern char gDraft_c007a2; // 0xc007a2
 extern short gDraft_c007ec; // 0xc007ec
 extern short gDraft_c007ee; // 0xc007ee
-extern unsigned char gDraft_c0f6c4; // 0xc0f6c4
-extern unsigned char gDraft_c0f6c6; // 0xc0f6c6
-extern unsigned char gDraft_c0f6c8; // 0xc0f6c8
-extern unsigned short gDraft_c0f6ca; // 0xc0f6ca
-extern unsigned short gDraft_c0f6cc; // 0xc0f6cc
-extern unsigned short gDraft_c0f6ce; // 0xc0f6ce
 extern float gDraft_c0f6f0; // 0xc0f6f0
 extern float gDraft_c0f6f4; // 0xc0f6f4
 extern int gDraft_c0fd74; // 0xc0fd74
@@ -5128,39 +5118,39 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
             } else if (rect[2] <= rect[1]) {
                 rect[1] = rect[2];
             }
-            gDraft_bfff46 = (unsigned char)gDraft_c0f6ce;
-            gDraft_bfff45 = (unsigned char)gDraft_c0f6cc;
-            gDraft_bfff44 = (unsigned char)gDraft_c0f6ca;
-            gDraft_bfff42 = gDraft_c0f6c8;
-            gDraft_bfff41 = gDraft_c0f6c6;
-            gDraft_bfff40 = gDraft_c0f6c4;
+            gDraft_bfff46 = (unsigned char)gSkyBot[2];
+            gDraft_bfff45 = (unsigned char)gSkyBot[1];
+            gDraft_bfff44 = (unsigned char)gSkyBot[0];
+            gDraft_bfff42 = (unsigned char)gSkyTop_c0f6c4[2];
+            gDraft_bfff41 = (unsigned char)gSkyTop_c0f6c4[1];
+            gDraft_bfff40 = (unsigned char)gSkyTop_c0f6c4[0];
             Func_757730(rect, &gDraft_bfff44, &gDraft_bfff44, &gDraft_bfff40, &gDraft_bfff40);
-            gDraft_bfff40 = (unsigned char)gDraft_c0f6ca;
-            gDraft_bfff41 = (unsigned char)gDraft_c0f6cc;
-            gDraft_bfff42 = (unsigned char)gDraft_c0f6ce;
-            gDraft_bfff44 = (unsigned char)gDraft_c0f6ca;
-            gDraft_bfff45 = (unsigned char)gDraft_c0f6cc;
-            gDraft_bfff46 = (unsigned char)gDraft_c0f6ce;
+            gDraft_bfff40 = (unsigned char)gSkyBot[0];
+            gDraft_bfff41 = (unsigned char)gSkyBot[1];
+            gDraft_bfff42 = (unsigned char)gSkyBot[2];
+            gDraft_bfff44 = (unsigned char)gSkyBot[0];
+            gDraft_bfff45 = (unsigned char)gSkyBot[1];
+            gDraft_bfff46 = (unsigned char)gSkyBot[2];
         } else {
-            gDraft_bfff40 = gDraft_c0f6c4;
-            gDraft_bfff41 = gDraft_c0f6c6;
+            gDraft_bfff40 = (unsigned char)gSkyTop_c0f6c4[0];
+            gDraft_bfff41 = (unsigned char)gSkyTop_c0f6c4[1];
             rect[2] = (float)gDraft_ca3db0;
-            gDraft_bfff42 = gDraft_c0f6c8;
+            gDraft_bfff42 = (unsigned char)gSkyTop_c0f6c4[2];
             rect[1] = gDraft_bfff24;
-            gDraft_bfff44 = (unsigned char)gDraft_c0f6ca;
-            gDraft_bfff45 = (unsigned char)gDraft_c0f6cc;
-            gDraft_bfff46 = (unsigned char)gDraft_c0f6ce;
+            gDraft_bfff44 = (unsigned char)gSkyBot[0];
+            gDraft_bfff45 = (unsigned char)gSkyBot[1];
+            gDraft_bfff46 = (unsigned char)gSkyBot[2];
             Func_757730(rect, &gDraft_bfff44, &gDraft_bfff44, &gDraft_bfff40, &gDraft_bfff40);
         }
     } else {
         rect[2] = (float)gDraft_ca3db0;
-        gDraft_bfff42 = (unsigned char)gDraft_c0f6ce;
+        gDraft_bfff42 = (unsigned char)gSkyBot[2];
         rect[1] = (float)gDraft_ca3db4;
-        gDraft_bfff46 = (unsigned char)gDraft_c0f6ce;
-        gDraft_bfff40 = (unsigned char)gDraft_c0f6ca;
-        gDraft_bfff41 = (unsigned char)gDraft_c0f6cc;
-        gDraft_bfff44 = (unsigned char)gDraft_c0f6ca;
-        gDraft_bfff45 = (unsigned char)gDraft_c0f6cc;
+        gDraft_bfff46 = (unsigned char)gSkyBot[2];
+        gDraft_bfff40 = (unsigned char)gSkyBot[0];
+        gDraft_bfff41 = (unsigned char)gSkyBot[1];
+        gDraft_bfff44 = (unsigned char)gSkyBot[0];
+        gDraft_bfff45 = (unsigned char)gSkyBot[1];
         Func_757730(rect, &gDraft_bfff44, &gDraft_bfff44, &gDraft_bfff40, &gDraft_bfff40);
     }
     Func_7612a0();
@@ -5176,7 +5166,7 @@ int Draft_54dcd0(int param_1, int param_2, int param_3) {
     void (*setRenderState)(int, unsigned int) = *(void (**)(int, unsigned int))(gDraft_d23664 + 0x20);
     setRenderState(0xe, 1);
     setRenderState(0x10, 1);
-    setRenderState(0xf, (((unsigned int)gDraft_c0f6ca | 0xffffff00u) << 8 | (unsigned int)gDraft_c0f6cc) << 8 | (unsigned int)gDraft_c0f6ce);
+    setRenderState(0xf, (((unsigned int)gSkyBot[0] | 0xffffff00u) << 8 | (unsigned int)gSkyBot[1]) << 8 | (unsigned int)gSkyBot[2]);
     Func_569b30();
     Func_7612a0();
     RenderWater();

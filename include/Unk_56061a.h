@@ -69,7 +69,7 @@ public:
     int Func_57b100(); // 0x57b100
     void Func_57adf0(); // 0x57adf0
     void Func_57b140(); // 0x57b140
-    void Func_57b240(int type, float* pos, unsigned char b); // 0x57b240
+    void Func_57b240(int type, float* pos, int b); // 0x57b240
     void Func_57b8c0(); // 0x57b8c0
     void Func_57be20(int cop); // 0x57be20 a cop taken off the pursuit list
     void Func_57beb0(); // 0x57beb0

@@ -41,7 +41,7 @@ public:
 
 class CUnk_5bfb00 { // placeholder: class unknown
 public:
-    int Func_5c0020(int); // 0x5c0020
+    void Func_5c0020(int); // 0x5c0020
 };
 
 // player clothes description (0x78, created by 0x564830): 28 ints and two floats
@@ -878,7 +878,7 @@ void Func_5be6f0(void* tex, void* fatTex, void* rippedTex, float wNormal, float 
 }
 
 // 0x5beac0
-int Func_5beac0(int a0) { return g_c4ece4.Func_5c0020(a0); }
+void Func_5beac0(int a0) { g_c4ece4.Func_5c0020(a0); }
 
 // static initializers (.text$yc 0x898fa0-) and the globals they set
 // Every unit that includes a certain header gets its own copy of this float, dynamically initialised

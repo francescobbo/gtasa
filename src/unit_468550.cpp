@@ -778,6 +778,7 @@ static char* GetVehicle_46a(int h) {
 struct CVec_46a {
     float x, y, z;
 };
+typedef char CVec_46a_size_check[sizeof(CVec_46a) == 12 ? 1 : -1];
 static CVec_46a* EntityPos_46a(char* e) {
     return *(char**)(e + 0x14) ? (CVec_46a*)(*(char**)(e + 0x14) + 0x30) : (CVec_46a*)(e + 4);
 }

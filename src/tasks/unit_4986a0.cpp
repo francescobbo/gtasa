@@ -605,7 +605,7 @@ extern int gCastDraft_b0c704; // 0xb0c704
 extern unsigned char gCastDraft_abba00; // 0xabba00
 extern unsigned int gCastDraft_abba04; // 0xabba04
 extern unsigned short gCastDraft_abb9f8; // 0xabb9f8
-float * CastBulkCall_74f0c0(float, short, float *, float *, float, unsigned char, unsigned char, unsigned char, unsigned char, short, float, short); // 0x74f0c0
+float * CastBulkCall_74f0c0(int, short, float *, float *, float, unsigned char, unsigned char, unsigned char, unsigned char, short, float, short); // 0x74f0c0
 int CastBulkCall_488ad0(int, unsigned char); // 0x488ad0
 void * CastBulkCall_5b3260(float *, float *, float *); // 0x5b3260
 void CastBulkCall_6fa220(unsigned int, float, float, float, float, float, float, float, float, unsigned int, float, float *, float *, float *, unsigned int, float); // 0x6fa220
@@ -613,7 +613,7 @@ void CastBulkCall_6fa220(unsigned int, float, float, float, float, float, float,
 // 0x498fb0
 unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7, unsigned int param_8) {
     char cVar1;
-    float fVar2;
+    int fVar2;
     float *pfVar3;
     unsigned int uVar4;
     float local_28;
@@ -633,7 +633,7 @@ unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned in
       cVar1 = (&gCastDraft_abba00)[uVar4 * 8];
     }
     (&gCastDraft_abba00)[uVar4 * 8] = 1;
-    fVar2 = (float)CastBulkCall_488ad0((int)(uVar4), (unsigned char)(3));
+    fVar2 = CastBulkCall_488ad0((int)(uVar4), (unsigned char)(3));
     local_28 = (float)param_1;
     local_24 = param_2;
     local_10 = param_4;
@@ -664,7 +664,7 @@ unsigned int Func_498fb0(unsigned int param_1, unsigned int param_2, unsigned in
     param_3 = 0;
     param_4 = 0xff;
 switchD_00499040_default:
-    pfVar3 = CastBulkCall_74f0c0((float)(fVar2), (short)((short)param_8), (float *)(&local_28), (float *)(&local_1c), (float)((float)param_7), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_3), (unsigned char)((unsigned char)param_2), (unsigned char)((unsigned char)param_1), (short)(0x400), (float)(gCastDraft_8a3c44), (short)(0));
+    pfVar3 = CastBulkCall_74f0c0(fVar2, (short)((short)param_8), (float *)(&local_28), (float *)(&local_1c), (float)((float)param_7), (unsigned char)((unsigned char)param_4), (unsigned char)((unsigned char)param_3), (unsigned char)((unsigned char)param_2), (unsigned char)((unsigned char)param_1), (short)(0x400), (float)(gCastDraft_8a3c44), (short)(0));
     gCastDraft_abb9f8 = gCastDraft_abb9f8 + 1;
     (&gCastDraft_abba04)[uVar4 * 2] = reinterpret_cast<unsigned int>(pfVar3);
     return (unsigned int)fVar2;

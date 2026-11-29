@@ -944,7 +944,7 @@ void CTypedBulkView_627771::Func_62a0f0(int param_2) {
 bool NextBulkCall_584a90(float *, float *, void *, unsigned int *, bool, bool, bool, bool, bool, bool, bool, bool); // 0x584a90
 class CNextBulkCall_600510 {
 public:
-    void * Call(unsigned int *, int, bool); // 0x600510
+    void Call(unsigned int *, int, bool); // 0x600510
 };
 extern double gNextDraft_8a1e18; // 0x8a1e18
 

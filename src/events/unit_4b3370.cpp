@@ -1130,7 +1130,8 @@ bool CEventAttractor::Vfunc5(void* ped) {
         if (field_14[0x34] != 5 || !Func_62eac0(*(short*)((char*)ped + 0x22), field_14 + 0x38))
             return false;
     }
-    CTask* t = TASKMGR(ped)->GetActiveTask();
+    CIntel_4b3* in = INTEL(ped); // a local: `lea ecx,[ecx+0x4]` for the task manager, not `add`
+    CTask* t = in->taskMgr.GetActiveTask();
     if (t && !field_1c && t->GetTaskType() == 0xe9)
         return false;
     if (field_14[0x34] == 4 && !(char)Func_4b36b0()) // (char): the original tests al only

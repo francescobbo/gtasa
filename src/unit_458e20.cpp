@@ -1887,7 +1887,7 @@ store:
     }
 }
 
-unsigned int * TypedBulkCall_7771e0(short, char); // 0x7771e0
+unsigned int * TypedBulkCall_7771e0(int, char); // 0x7771e0
 
 class CMoreBulkCall_4100f0 {
 public:

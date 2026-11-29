@@ -211,7 +211,7 @@ long double CBulkIndexedView_6f0fc0::Func_6f21c0() {
 
 class CTypedBulkCall_43bee0 {
 public:
-    void Call(unsigned int, unsigned int, unsigned int); // 0x43bee0
+    void Call(float, float, float); // 0x43bee0
 };
 class CTypedBulkCall_6f0fc0 {
 public:
@@ -279,7 +279,7 @@ void CTypedBulkView_6f0fc0::Func_6f31d0(unsigned int param_2, unsigned int param
       *(unsigned int *)(*(int *)(param_1 + 0x14) + 0x38) = param_4;
     }
     if (param_5 != '\0') {
-      ((CTypedBulkCall_43bee0*)(param_1))->Call((unsigned int)(0), (unsigned int)(0), (unsigned int)(0));
+      ((CTypedBulkCall_43bee0*)(param_1))->Call(0.0f, 0.0f, 0.0f);
     }
     *(unsigned int *)(param_1 + 0x44) = 0;
     *(unsigned int *)(param_1 + 0x48) = 0;

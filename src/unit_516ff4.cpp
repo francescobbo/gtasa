@@ -8276,7 +8276,7 @@ double Draft_519e30(int param_1) {
 }
 
 // 0x51a6c0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51a6c0(float *param_2, float *param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51a6c0(float *param_2, float *param_3, float param_4_f, float param_5_f, float param_6_f, float param_7_f) { unsigned int param_7 = *(unsigned int*)&param_7_f; unsigned int param_5 = *(unsigned int*)&param_5_f; unsigned int param_4 = *(unsigned int*)&param_4_f; unsigned int param_6 = *(unsigned int*)&param_6_f;
     int param_1 = (int)this;
   float *pfVar1;
   float fVar2;
@@ -8520,7 +8520,7 @@ void CUnk_unit_516ff4::Draft_51b4e0(int param_1, unsigned int *param_2) {
 }
 
 // 0x51b570
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51b570(unsigned int param_2, float param_3, int, int) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51b570(unsigned int param_2, float param_3, float, float) { 
     int param_1 = (int)this;
   float fVar1;
   float fVar2;
@@ -8826,7 +8826,7 @@ LAB_0051be3e:
 }
 
 // 0x51be80
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51be80(int, int, int, int) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51be80(int, float, float, float) { 
     int param_1 = (int)this;
   float fVar1;
   float fVar2;
@@ -8868,7 +8868,7 @@ LAB_0051be3e:
   *(unsigned char *)(param_1 + 10) = 0;
   DraftCall_008229e0(gDraft_DAT_00ca3da8,*(float*)&uVar7); // the draft's raw float bits
   *_to_fptr(param_1 + 0xb4) = gDraft__DAT_008a1ff0;
-  psVar8 = (short *)DraftCall_00550530();
+  psVar8 = (short *)DraftCall_00550530(1);
   sVar4 = *psVar8;
   iVar9 = (int)(GetPad(1));
   local_8 = (int)sVar4;
@@ -8898,9 +8898,9 @@ LAB_0051be3e:
     *(unsigned int *)(param_1 + 0xac) = gDraft__DAT_008adc08;
   }
   if ((float)gDraft__DAT_008adc00 <= *_to_fptr(param_1 + 0xac)) {
-    iVar11 = DraftCall_00550530();
+    iVar11 = DraftCall_00550530(1);
     if (*(short *)(iVar11 + 0x1c) == 0) {
-      iVar11 = DraftCall_00550530();
+      iVar11 = DraftCall_00550530(1);
       if (*(short *)(iVar11 + 0x20) == 0) {
         gDraft__DAT_00bfd35c = 0.0;
         goto LAB_0051c075;
@@ -8940,7 +8940,7 @@ LAB_0051c075:
   if (*_to_fptr(param_1 + 0x1a4) < (float)gDraft__DAT_008adbf0) {
     *(unsigned int *)(param_1 + 0x1a4) = gDraft__DAT_008adbe8;
   }
-  iVar11 = DraftCall_00550530();
+  iVar11 = DraftCall_00550530(1);
   if ((*(short *)(iVar11 + 0xe) != 0) && (*(short *)(iVar11 + 0x3e) == 0)) {
     iVar11 = (int)(FindPlayerVehicle_560da0(0xffffffff, 0));
     if (iVar11 == 0) {
@@ -8998,7 +8998,7 @@ LAB_0051c075:
     *_to_fptr(param_1 + 0x1a0) = fVar3;
   }
   ((CCam*)(param_1))->Func_516290();
-  iVar11 = DraftCall_00550530();
+  iVar11 = DraftCall_00550530(1);
   if (((*(short *)(iVar11 + 0x24) == 0) || (*(short *)(iVar11 + 0x54) != 0)) &&
      (gDraft_DAT_00bffc16 != '\0')) {
     DraftCall_00746960(2,gDraft_DAT_00cdb304,pfVar10,gDraft__DAT_008a1f58,0,0,gDraft__DAT_008a3e94,0x80,0x80,0x80,0x80,
@@ -9020,7 +9020,7 @@ LAB_0051c075:
 }
 
 // 0x51c3f0
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51c3f0(float *param_2, float param_3, int, int) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51c3f0(float *param_2, float param_3, float, float) { 
     int param_1 = (int)this;
   float *pfVar1;
   float fVar2;
@@ -9367,7 +9367,7 @@ LAB_0051c752:
   else {
     *_to_fptr(param_1 + 0xc4) = fVar3;
   }
-  gDraft__DAT_00bfc462 = 0;
+  *(unsigned short*)&gDraft_DAT_00bfc462 = 0; // the original stores a word (flags at +0x1a, +0x1b)
   ((CCam*)(param_1))->Func_516290();
   if (((gDraft_DAT_00bfc499 != '\0') && (gDraft_DAT_00bfd078 == 1)) && (0x80 < gDraft_DAT_00ccef37)) {
     fVar11 = (double)DraftCall_008547ea();
@@ -9394,7 +9394,7 @@ LAB_0051c752:
 }
 
 // 0x51d100
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51d100(float *param_2, int, int, int) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51d100(float *param_2, float, float, float) { 
     int param_1 = (int)this;
   float fVar1;
   float fVar2;
@@ -10118,7 +10118,7 @@ LAB_0051e7a1:
 }
 
 // 0x51e840
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51e840(int, int, int, int, char in_stack_00000014) { // ret 0x14: only the fifth arg is read
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_51e840(int, float, float, float, char in_stack_00000014) {  // ret 0x14: only the fifth arg is read
     int param_1 = (int)this;
   unsigned char bVar1;
   int iVar2;
@@ -10323,7 +10323,7 @@ LAB_0051ee24:
 }
 
 // 0x51ee50 target: ?Draft_51ee50@CUnk_unit_516ff4@@QAEIHHHH@Z
-unsigned int CUnk_unit_516ff4::Draft_51ee50(int, int, int, int) {
+unsigned int CUnk_unit_516ff4::Draft_51ee50(int, float, float, float) { 
     int param_1 = (int)this;
   float fVar1;
   float fVar2;
@@ -11686,7 +11686,7 @@ LAB_0052163d:
 LAB_005216c9:
   fVar5 = (double)DraftCall_00854b20();
   *_to_fptr(param_1 + 0x164) = (float)fVar5 * *_to_fptr(param_1 + 0x164);
-  DraftCall_00516050(param_2,&gDraft_DAT_00bfc074,&gDraft_DAT_00bfc078,gDraft__DAT_008a23c4,gDraft__DAT_008a3244,0);
+  DraftCall_00516050(*(float*)&param_2,&gDraft_DAT_00bfc074,(float*)&gDraft_DAT_00bfc078,gDraft__DAT_008a23c4,gDraft__DAT_008a3244,false);
   fVar1 = *_to_fptr(param_1 + 0x900) * gDraft__DAT_00bfc074;
   fVar7 = gDraft__DAT_00bfc074 * *_to_fptr(param_1 + 0x904);
   *_to_fptr(param_1 + 0x8fc) = gDraft__DAT_00bfc074 * *_to_fptr(param_1 + 0x8fc);
@@ -12176,7 +12176,7 @@ unsigned int CUnk_unit_516ff4::Draft_524430(int param_1,float *param_2,float *pa
 }
 
 // 0x524550
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_524550(float *param_2, int, int, int) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_524550(float *param_2, float, float, float) { 
     int param_1 = (int)this;
   float fVar1;
   float fVar2;
@@ -12339,14 +12339,14 @@ unsigned short CUnk_unit_516ff4::Draft_5247d0(int param_2) {
   local_14 = local_24 * local_24 + local_28 * local_28;
   fVar4 = (double)__CIsqrt(local_20);
   local_14 = (float)fVar4;
-  fVar4 = (double)DraftCall_0054cbd0(local_14);
+  fVar4 = (double)DraftCall_0054cbd0(local_14, local_24) /* y: the stack slot still holds the previous call's y */;
   local_14 = (float)fVar4;
   fVar4 = (double)GetATanOfXY(local_34, local_30);
   local_c = (float)(fVar4 + (double)gDraft__DAT_008a1fa8);
   local_10 = local_34 * local_34 + local_30 * local_30;
   fVar4 = (double)__CIsqrt(local_2c);
   local_10 = (float)fVar4;
-  fVar4 = (double)DraftCall_0054cbd0(local_10);
+  fVar4 = (double)DraftCall_0054cbd0(local_10, local_30) /* y: previous call's y, still in its slot */;
   local_8 = (float)fVar4;
   fVar3 = (float)gDraft__DAT_008a1fa8;
   fVar2 = (float)gDraft__DAT_008a1fb0;
@@ -12516,7 +12516,7 @@ LAB_00524ec9:
 }
 
 // 0x525070
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_525070(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_525070(unsigned int param_2, float param_3_f, float param_4_f, float param_5_f) { unsigned int param_5 = *(unsigned int*)&param_5_f; unsigned int param_4 = *(unsigned int*)&param_4_f; unsigned int param_3 = *(unsigned int*)&param_3_f;
     int param_1 = (int)this;
   unsigned char *pbVar1;
   unsigned int *puVar2;
@@ -17487,7 +17487,7 @@ LAB_0052e64a:
 }
 
 // 0x52ed00
-/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_52ed00(float *param_2, int, int, int) {
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void CUnk_unit_516ff4::Draft_52ed00(float *param_2, float, float, float) { 
     int param_1 = (int)this;
   float fVar1;
   float fVar2;
@@ -18271,7 +18271,7 @@ LAB_0052ff57:
     ((CCamera_52d*)(&gDraft_DAT_00bfc448))->Func_52d7c0((CVector*)((void*)(param_1 + 0x19c)), (CVector*)(&local_4c));
     ((CCamera_523*)((int)&gDraft_DAT_00bfc448))->Func_523a30((char*)((void*)0), (char*)((void*)iVar3), (CVector*)((void*)(param_1 + 0x19c)), (CVector*)(&local_4c));
   }
-  gDraft__DAT_00bfc462 = 0;
+  *(unsigned short*)&gDraft_DAT_00bfc462 = 0; // the original stores a word (flags at +0x1a, +0x1b)
   if ((0.0 < gDraft__DAT_00bfd46c) && (*(int *)(iVar3 + 0x71c) != 0)) {
     fVar1 = gDraft__DAT_00bfd46c * (float)gDraft__DAT_008a1dd0;
     local_40 = fVar1 * gDraft__DAT_00bfd47c;

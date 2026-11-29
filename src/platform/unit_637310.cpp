@@ -258,7 +258,6 @@ void Func_637420(int param_1) {
 }
 
 // 0x637980
-void Func_637980() {
-    LayoutBulkCall_7792a0();
-    return;
+void* Func_637980(void* unused) { // callers pass one argument (cdecl) that 0x7792a0 ignores
+    return (void*)LayoutBulkCall_7792a0();
 }

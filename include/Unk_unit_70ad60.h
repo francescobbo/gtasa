@@ -118,7 +118,6 @@ void Func_4405a0(CPed*, int, char, int); // 0x4405a0
 void ReportCrime(int, CEntity*, CPed*); // 0x541920
 float LimitAngle(float); // 0x54ca40
 float GetRadianAngleBetweenPoints_54cae0(float, float, float, float); // 0x54cae0
-extern int DraftCall_70ad60_56d120(...); // 0x56d120 SetupChain: x, y, z passed as a 12-byte triple (kept for the 0x70ddb0 match)
 char* FindPlayerVehicle_560da0(int, bool); // 0x560da0
 char* FindPlayerPed(int); // 0x560ee0
 float Func_56f8c0(); // 0x56f8c0
@@ -141,7 +140,7 @@ extern int DraftCall_70ad60_444000(...); // 0x444000
 extern int DraftCall_70ad60_4b4c20(...); // 0x4b4c20
 extern int DraftCall_70ad60_4b5190(...); // 0x4b5190
 extern int DraftCall_70ad60_4b92b0(...); // 0x4b92b0
-extern int DraftCall_70ad60_4cf420(...); // 0x4cf420
+extern void* __cdecl DraftCall_70ad60_4cf420(void*, int); // 0x4cf420 GetFrameById
 extern int DraftCall_70ad60_5130c0(...); // 0x5130c0
 extern int DraftCall_70ad60_54d750(...); // 0x54d750
 static inline int DraftCall_70ad60_550550(...) { DRAFT_NO_THIS(0x550550); } // stub (0x550550): a thiscall member whose object the draft lost
@@ -196,7 +195,7 @@ extern unsigned int gDraft_70ad60_DAT_00c0fc60; // 0xc0fc60
 extern unsigned int gDraft_70ad60_DAT_00c0fd40; // 0xc0fd40
 extern unsigned int gDraft_70ad60_DAT_00c0fd74; // 0xc0fd74
 extern unsigned char gDraft_70ad60_DAT_00c100bc; // 0xc100bc
-extern unsigned int gDraft_70ad60_DAT_00c100c0; // 0xc100c0
+extern unsigned short gDraft_70ad60_DAT_00c100c0; // 0xc100c0
 extern unsigned int gDraft_70ad60_DAT_00c100d0; // 0xc100d0
 extern unsigned int gDraft_70ad60_DAT_00c10210; // 0xc10210
 extern unsigned int gDraft_70ad60_DAT_00c10218; // 0xc10218

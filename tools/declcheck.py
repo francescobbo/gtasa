@@ -20,6 +20,8 @@ Classes (DANGEROUS = exit 1; only reported against a definition):
   data       the same address declared as scalars (or arrays of scalars) of different size/kind
   harmless   only name or pointer/class-type spelling differs, the caller ignores or narrows the result
   undefined  no definition at the address and the declarations differ among themselves (reported, not fatal)
+Special case: a `__fastcall` declaration of a thiscall callee whose 2nd argument (edx) is a dummy: the idiom
+for calling a member by address with no class; edx is dropped and the rest must line up.
 """
 import collections, os, re, subprocess, sys
 
@@ -196,6 +198,8 @@ def compare(d, x):
     """[(class, text)] differences of declaration x against definition (or reference) d."""
     out = []
     (ad, pd), (ax, px) = abi(d), abi(x)
+    if x["cc"] == "__fastcall" and d["cc"] == "__thiscall" and d["this"] and len(ax) > 1 and ax[1][0] == "edx":
+        ax = ax[:1] + ax[2:]  # `__fastcall F(void *this, int /*edx, unused*/, ...)`: the thiscall-by-address idiom
     if pd != px:
         out.append(("callconv", f"callee pops {pd} bytes, caller expects {px} ({d['cc']} vs {x['cc']})"))
     for k, ((ld, a), (lx, b)) in enumerate(zip(ad, ax)):

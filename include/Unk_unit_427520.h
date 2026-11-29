@@ -8,7 +8,7 @@ struct CVector_427520 {
 };
 
 struct CPathFind_427520 {
-    void DoPathSearch(unsigned char pathType, float sx, float sy, float sz, unsigned startNode,
+    void DoPathSearch(int pathType, float sx, float sy, float sz, unsigned startNode,
                       float tx, float ty, float tz, unsigned* outNodes, short* outCount,
                       int maxNodes, float* outDist, float maxDist, unsigned* targetNode,
                       float maxTargetDist, bool oneSideOnly, unsigned forbiddenNode,
@@ -49,7 +49,7 @@ struct CAutoPilot_427520 {
 
 struct CTaskManager_427520 {
     int* GetActiveTask(); // 0x6ad8d0
-    void SetTask(void* task, int slot, bool force); // 0x6add10
+    void SetTask(void* task, int slot, int force); // 0x6add10
 };
 
 struct CTask_427520 {

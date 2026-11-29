@@ -594,11 +594,8 @@ void CAutomobile::Func_6d1620() {
         float a;
         if (!Vfunc38(2) && !(AF(unsigned char, 0x486) & 1)) {
             if (!Vfunc36(2)) {
-                int n = (int)(gTimeInMs_6df - AF(unsigned, 0x870)) + 500;
-                double f = (double)n;
-                if (n < 0)
-                    f += 4294967296.0f;
-                a = (float)(1.0 - f / 500.0);
+                // (float) of the unsigned: `fadd DWORD` 2^32f, kept unrounded on the x87 stack
+                a = (float)(1.0 - (float)(gTimeInMs_6df - AF(unsigned, 0x870) + 500) / 500.0);
             } else {
                 AF(unsigned, 0x870) = gTimeInMs_6df;
                 a = 0.0f;
@@ -607,11 +604,8 @@ void CAutomobile::Func_6d1620() {
         }
         if (!Vfunc38(3) && !(AF(unsigned char, 0x486) & 4)) {
             if (!Vfunc36(3)) {
-                int n = (int)(gTimeInMs_6df - AF(unsigned, 0x870)) + 500;
-                double f = (double)n;
-                if (n < 0)
-                    f += 4294967296.0f;
-                a = (float)(1.0 - f / 500.0);
+                // (float) of the unsigned: `fadd DWORD` 2^32f, kept unrounded on the x87 stack
+                a = (float)(1.0 - (float)(gTimeInMs_6df - AF(unsigned, 0x870) + 500) / 500.0);
             } else {
                 AF(unsigned, 0x870) = gTimeInMs_6df;
                 a = 0.0f;
@@ -5006,11 +5000,11 @@ public:
 };
 class CMoreBulkCall_6f5470 {
 public:
-    unsigned int Call(char); // 0x6f5470
+    unsigned int Call(int); // 0x6f5470
 };
 class CMoreBulkCall_6f6470 {
 public:
-    void Call(unsigned short, unsigned short, unsigned int); // 0x6f6470
+    void Call(unsigned short, unsigned short, float); // 0x6f6470
 };
 class CMoreBulkCall_70c870 {
 public:
@@ -5052,7 +5046,7 @@ void CMoreBulkView_6cfae0::Func_6df8c0(unsigned int param_2, char param_3) {
           while( true ) {
             if (*psVar3 == -1) {
               iVar4 = MoreBulkCall_853e0c();
-              ((CMoreBulkCall_6f6470*)((unsigned short *)(iVar5 * 0x20 + 0x6ac + param_1)))->Call((unsigned short)((unsigned short)uVar2), (unsigned short)(0), (unsigned int)((unsigned int)(((float)iVar4 / (float)32767.0) * (float)-0.29999999701976776 -
+              ((CMoreBulkCall_6f6470*)((unsigned short *)(iVar5 * 0x20 + 0x6ac + param_1)))->Call((unsigned short)((unsigned short)uVar2), (unsigned short)(0), (float)((float)(((float)iVar4 / (float)32767.0) * (float)-0.29999999701976776 -
                                  (float)0.20000000298023224)));
               return;
             }
@@ -5304,7 +5298,7 @@ float d6c_410150(void* a, void* b); // 0x410150
 void d6c_425790(void* v); // 0x425790
 void d6c_43bee0(int a, int b, int c); // 0x43bee0
 void d6c_4408d0(void* v, int a); // 0x4408d0
-char d6c_444bb0(void* ped, float x, float y, float z, int a); // 0x444bb0
+char d6c_444bb0(void* ped, float x, float y, float z, float a); // 0x444bb0
 int d6c_4d1a10(int a, int b); // 0x4d1a10
 void d6c_541920(int a, void* b, void* c); // 0x541920
 // callee is a thiscall member (0x549da0); the draft lost the object, so a call stops our exe (docs/runtime-bugs.md)
@@ -6141,14 +6135,14 @@ void CAutomobile::Vfunc24(int a0) {
 
     if (AF(float, 0x49c) > 0.0f && AF(int, 0x460) != 0) {
         float* m2 = AF(float*, 0x14);
-        if (d6c_444bb0(AF(void*, 0x460), m2[4], m2[5], m2[6], 0) == 0) {
+        if (d6c_444bb0(AF(void*, 0x460), m2[4], m2[5], m2[6], 0.0f) == 0) {
             AF(float, 0x49c) = 0.0f;
         }
     }
     if (AF(float, 0x49c) < 0.0f && AF(int, 0x460) != 0) {
         float* m2 = AF(float*, 0x14);
         float neg = (float)-1.0;
-        if (d6c_444bb0(AF(void*, 0x460), m2[4] * neg, m2[5] * neg, m2[6] * neg, 0) == 0) {
+        if (d6c_444bb0(AF(void*, 0x460), m2[4] * neg, m2[5] * neg, m2[6] * neg, 0.0f) == 0) {
             AF(float, 0x49c) = 0.0f;
         }
     }

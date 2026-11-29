@@ -176,11 +176,11 @@ unsigned int * LayoutBulkCall_4e07c0(void *, int); // 0x4e07c0
 // Field offsets follow the original object layout.
 class CLayoutBulkView_63d997 {
 public:
-    void Func_63e4a0(void *param_2, int unused0);
+    void Func_63e4a0(void *param_2, float unused0);
 };
 
 // 0x63e4a0
-void CLayoutBulkView_63d997::Func_63e4a0(void *param_2, int unused0) {
+void CLayoutBulkView_63d997::Func_63e4a0(void *param_2, float unused0_f) { int unused0 = *(int*)&unused0_f;
     int param_1 = (int)this;
     unsigned short *puVar1;
     int iVar2;
@@ -265,7 +265,7 @@ public:
 };
 class CBranchBulkCall_600510 {
 public:
-    void * Call(unsigned int *, int, bool); // 0x600510
+    void Call(unsigned int *, int, bool); // 0x600510
 };
 class CBranchBulkCall_775590 {
 public:

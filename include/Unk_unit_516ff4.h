@@ -10,7 +10,7 @@ struct CDraftObj_516ff4 {
     void DraftCall_0051a6c0(void*, void*, float, float, float, float); // 0x51a6c0 ret 0x18 (the +0x18 slot is never read)
     int DraftCall_005b11d0(void*); // 0x5b11d0 ret 0x4
     int DraftCall_00560070(void*); // 0x560070 ret 0x4
-    int DraftCall_0052adc0(int, int); // 0x52adc0 ret 0x8
+    int DraftCall_0052adc0(DArg, DArg); // 0x52adc0 ret 0x8
     short DraftCall_00551a80(void*); // 0x551a80 ret 0x4 (entity)
     bool DraftCall_0070ff60(void*); // 0x70ff60 ret 0x4
     int DraftCall_006d0050(float); // 0x6d0050 ret 0x4
@@ -33,7 +33,7 @@ struct CDraftObj_516ff4 {
     int DraftCall_0061d390(bool); // 0x61d390 ret 0x4
     unsigned char DraftCall_005bb6b0(int); // 0x5bb6b0 ret 0x4
     int DraftCall_00520c10(void*); // 0x520c10 ret 0x4
-    unsigned char DraftCall_0051fca0(int, bool); // 0x51fca0 ret 0x8
+    unsigned char DraftCall_0051fca0(DArg, char); // 0x51fca0 ret 0x8
     int DraftCall_0051ee50(DArg, DArg, DArg, DArg); // 0x51ee50 ret 0x10
     int DraftCall_0051aaf0(DArg); // 0x51aaf0 ret 0x4
     void DraftCall_0041aa80(float, void*, bool, bool, bool); // 0x41aa80 ret 0x14
@@ -105,15 +105,15 @@ public:
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ double Draft_517410(); // 0x517410
     void Draft_518f70(int param_2, short param_3, unsigned short param_4, int param_5); // 0x518f70
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_519da0(float param_2); // 0x519da0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51a6c0(float *param_2, float *param_3, unsigned int param_4, unsigned int param_5, unsigned int param_6, unsigned int param_7); // 0x51a6c0
+    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51a6c0(float *param_2, float *param_3, float param_4, float param_5, float param_6, float param_7); // 0x51a6c0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51b130(float param_2, float param_3, float param_4); // 0x51b130
     void Draft_51b4e0(int param_1, unsigned int *param_2); // 0x51b4e0 (thiscall, ecx unused)
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51b570(unsigned int param_2, float param_3, int, int); // 0x51b570
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51be80(int, int, int, int); // 0x51be80
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51c3f0(float *param_2, float param_3, int, int); // 0x51c3f0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51d100(float *param_2, int, int, int); // 0x51d100
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51e840(int, int, int, int, char a5); // 0x51e840
-    /* WARNING: Removing unreachable block (ram,0x0051f759) */ /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_51ee50(int, int, int, int); // 0x51ee50
+    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51b570(unsigned int param_2, float param_3, float, float); // 0x51b570
+    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51be80(int, float, float, float); // 0x51be80
+    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51c3f0(float *param_2, float param_3, float, float); // 0x51c3f0
+    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51d100(float *param_2, float, float, float); // 0x51d100
+    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51e840(int, float, float, float, char a5); // 0x51e840
+    /* WARNING: Removing unreachable block (ram,0x0051f759) */ /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_51ee50(int, float, float, float); // 0x51ee50
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_51f890(); // 0x51f890
     void Draft_520050(float param_1, float* param_2, float* param_3, float* param_4); // 0x520050
     unsigned int Draft_524430(int param_1, float* param_2, float* param_3, unsigned int param_4, char param_5); // 0x524430
@@ -125,11 +125,11 @@ public:
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_520e50(float *param_2, float *param_3, float *param_4, float param_5); // 0x520e50
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_521880(float param_2, float param_3, float param_4, float param_5, float *param_6, float *param_7); // 0x521880
     void Draft_524170(int *param_2, int *param_3, unsigned int *param_4, unsigned int *param_5, unsigned int *param_6, float *param_7, float *param_8, unsigned int *param_9, float *param_10, unsigned int *param_11, float *param_12, unsigned int *param_13); // 0x524170
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_524550(float *param_2, int, int, int); // 0x524550
+    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_524550(float *param_2, float, float, float); // 0x524550
     unsigned short Draft_5247d0(int param_2); // 0x5247d0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ double Draft_524aa0(float *param_2, float *param_3); // 0x524aa0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_524cf0(float param_2); // 0x524cf0
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_525070(unsigned int param_2, unsigned int param_3, unsigned int param_4, unsigned int param_5); // 0x525070
+    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_525070(unsigned int param_2, float param_3, float param_4, float param_5); // 0x525070
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool Draft_525760(); // 0x525760
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_526710(); // 0x526710
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_526c90(); // 0x526c90
@@ -145,7 +145,7 @@ public:
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ bool Draft_52bac0(unsigned int param_2); // 0x52bac0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned int Draft_52dde0(); // 0x52dde0
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ unsigned char Draft_52e610(char param_2); // 0x52e610
-    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_52ed00(float *param_2, int, int, int); // 0x52ed00
+    /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_52ed00(float *param_2, float, float, float); // 0x52ed00
     /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */ void Draft_533d20(); // 0x533d20
     void Draft_534690(); // 0x534690
     void Draft_534810(); // 0x534810
@@ -237,7 +237,7 @@ extern unsigned int gDraft_DAT_00bfc438; // 0xbfc438
 extern unsigned int gDraft_DAT_00bfc43c; // 0xbfc43c
 extern unsigned int gDraft_DAT_00bfc440; // 0xbfc440
 extern unsigned int gDraft_DAT_00bfc444; // 0xbfc444
-extern unsigned int gDraft_DAT_00bfc448; // 0xbfc448
+extern char gDraft_DAT_00bfc448; // 0xbfc448 (address only: the camera object)
 extern char gDraft_DAT_00bfc462; // 0xbfc462
 extern char gDraft_DAT_00bfc463; // 0xbfc463
 extern char gDraft_DAT_00bfc474; // 0xbfc474
@@ -671,7 +671,6 @@ extern float gDraft__DAT_00bfc074; // 0xbfc074
 extern float gDraft__DAT_00bfc084; // 0xbfc084
 extern float gDraft__DAT_00bfc094; // 0xbfc094
 extern float gDraft__DAT_00bfc09c; // 0xbfc09c
-extern float gDraft__DAT_00bfc462; // 0xbfc462
 extern float gDraft__DAT_00bfc4b4; // 0xbfc4b4
 extern float gDraft__DAT_00bfc4cc; // 0xbfc4cc
 extern float gDraft__DAT_00bfc4d0; // 0xbfc4d0
@@ -741,7 +740,7 @@ static inline int __cdecl DraftCall_00410120(...) { DRAFT_NO_THIS(0x410120); } /
 static inline int __cdecl DraftCall_0041cd20(...) { DRAFT_NO_THIS(0x41cd20); } // stub (0x41cd20): a thiscall member whose object the draft lost
 static inline double __cdecl DraftCall_00444b40(...) { DRAFT_NO_THIS(0x444b40); } // stub (0x444b40): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_00449e50(...) { DRAFT_NO_THIS(0x449e50); } // stub (0x449e50): a thiscall member whose object the draft lost
-extern void __cdecl DraftCall_00516050(...); // 0x516050
+extern void __cdecl DraftCall_00516050(float, float*, float*, float, float, bool); // 0x516050
 static inline int __cdecl DraftCall_00516200(...) { DRAFT_NO_THIS(0x516200); } // stub (0x516200): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_00516290(...) { DRAFT_NO_THIS(0x516290); } // stub (0x516290): a thiscall member whose object the draft lost
 extern int __cdecl DraftCall_00517000(...); // 0x517000
@@ -756,11 +755,11 @@ static inline int __cdecl DraftCall_00542460(...) { DRAFT_NO_THIS(0x542460); } /
 static inline int __cdecl DraftCall_00542480(...) { DRAFT_NO_THIS(0x542480); } // stub (0x542480): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_00544140(...) { DRAFT_NO_THIS(0x544140); } // stub (0x544140): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_00545010(...) { DRAFT_NO_THIS(0x545010); } // stub (0x545010): a thiscall member whose object the draft lost
-extern float __cdecl DraftCall_0054cbd0(...); // 0x54cbd0
-extern int __cdecl DraftCall_00550530(...); // 0x550530
+extern float __cdecl DraftCall_0054cbd0(float, float); // 0x54cbd0 GetATanOfXY
+extern int __cdecl DraftCall_00550530(int); // 0x550530 GetPad
 extern int __cdecl DraftCall_005509a0(...); // 0x5509a0
 static inline int __cdecl DraftCall_00560570(...) { DRAFT_NO_THIS(0x560570); } // stub (0x560570): a thiscall member whose object the draft lost
-extern int __cdecl DraftCall_005831a0(...); // 0x5831a0
+extern int __cdecl DraftCall_005831a0(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x5831a0 (CVector pos by value = 3 slots, radius, ignored entity, 6 flags)
 static inline int __cdecl DraftCall_005b3380(...) { DRAFT_NO_THIS(0x5b3380); } // stub (0x5b3380): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_005fb9a0(...) { DRAFT_NO_THIS(0x5fb9a0); } // stub (0x5fb9a0): a thiscall member whose object the draft lost
 extern int __cdecl DraftCall_005fbad0(...); // 0x5fbad0
@@ -770,11 +769,11 @@ static inline int __cdecl DraftCall_0061d310(...) { DRAFT_NO_THIS(0x61d310); } /
 static inline int __cdecl DraftCall_0061d410(...) { DRAFT_NO_THIS(0x61d410); } // stub (0x61d410): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_0061d4b0(...) { DRAFT_NO_THIS(0x61d4b0); } // stub (0x61d4b0): a thiscall member whose object the draft lost
 extern int __cdecl DraftCall_00641820(...); // 0x641820
-extern void __cdecl DraftCall_006ccc90(...); // 0x6ccc90
+extern void __cdecl DraftCall_006ccc90(DArg, DArg, DArg); // 0x6ccc90 PrintBig
 static inline int __cdecl DraftCall_006e5920(...) { DRAFT_NO_THIS(0x6e5920); } // stub (0x6e5920): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_0070b040(...) { DRAFT_NO_THIS(0x70b040); } // stub (0x70b040): a thiscall member whose object the draft lost
 static inline int __cdecl DraftCall_0070be30(...) { DRAFT_NO_THIS(0x70be30); } // stub (0x70be30): a thiscall member whose object the draft lost
-extern void __cdecl DraftCall_00746960(...); // 0x746960
+extern void __cdecl DraftCall_00746960(DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg, DArg); // 0x746960 StoreShadowToBeRendered
 extern int __cdecl DraftCall_00760860(...); // 0x760860
 static inline int __cdecl DraftCall_0076dcb0(...) { DRAFT_NO_THIS(0x76dcb0); } // stub (0x76dcb0): a thiscall member whose object the draft lost
 extern double __cdecl DraftCall_007715e0(...); // 0x7715e0

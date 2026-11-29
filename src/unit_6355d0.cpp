@@ -573,11 +573,11 @@ public:
 };
 class CTypedBulkCall_634910 {
 public:
-    void Call(int, unsigned int, unsigned int); // 0x634910
+    void Call(int, float, float); // 0x634910
 };
 class CTypedBulkCall_634980 {
 public:
-    void Call(unsigned int); // 0x634980
+    void Call(float); // 0x634980
 };
 
 // Field offsets follow the original object layout.
@@ -632,7 +632,7 @@ void CTypedBulkView_6355d0::Func_636370(int param_2, unsigned int param_3, unsig
     }
     iVar1 = 0;
 LAB_00636398:
-    ((CTypedBulkCall_634910*)(iVar1))->Call((int)(param_3), (unsigned int)(param_4), (unsigned int)(param_5));
+    ((CTypedBulkCall_634910*)(iVar1))->Call((int)(param_3), *(float*)&param_4, *(float*)&param_5);
     return;
 }
 
@@ -656,7 +656,7 @@ void CTypedBulkView_6355d0::Func_636410(int param_2, unsigned int param_3) {
     }
     iVar1 = 0;
 LAB_00636438:
-    ((CTypedBulkCall_634980*)(iVar1))->Call((unsigned int)(param_3));
+    ((CTypedBulkCall_634980*)(iVar1))->Call(*(float*)&param_3);
     return;
 }
 

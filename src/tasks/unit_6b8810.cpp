@@ -237,7 +237,7 @@ void * BranchBulkCall_560f00(int); // 0x560f00
 class CBranchBulkView_6b8810 {
 public:
     void Func_6b89e0(int param_2);
-    void Func_6b8f70(int param_2);
+    bool Func_6b8f70(int param_2);
 };
 
 // 0x6b89e0
@@ -279,7 +279,7 @@ void CBranchBulkView_6b8810::Func_6b89e0(int param_2) {
 
 // 0x6b8f70
 // Partial reconstruction. Unwritten call paths stop at their original addresses.
-void CBranchBulkView_6b8810::Func_6b8f70(int param_2) {
+bool CBranchBulkView_6b8810::Func_6b8f70(int param_2) {
     int param_1 = (int)this;
     unsigned char bVar1;
     void *pvVar2;
@@ -318,6 +318,5 @@ LAB_006b8fc9:
     }
 LAB_006b9009:
     ((CBranchBulkCall_57be60*)(pvVar2))->Call();
-    ((CBranchBulkCall_57b430*)(pvVar2))->Call((int)(param_2));
-    return;
+    return ((CBranchBulkCall_57b430*)(pvVar2))->Call((int)(param_2)); // eax of the last call is the result
 }

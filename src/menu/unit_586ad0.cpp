@@ -6771,8 +6771,9 @@ void Func_59dbf0(unsigned char menu) {
         m[0x416] = (char)0x9d;
     if (GetPad_5874d0(0)->Func_551380()
         || gMenus_c36470[menu][0x3f9] && (pad = GetPad_5874d0(0), *(short*)(pad->data + 0x10)) && !*(short*)(pad->data + 0x40)) {
-        if (gMenus_c36470[menu][0x415] >= (unsigned char)gMenus_c36470[menu][0x3f7])
-            gMenus_c36470[menu][0x415] -= gMenus_c36470[menu][0x3f7];
+        unsigned char c = gMenus_c36470[menu][0x3f7]; // a local: the selection gets edx, the step edi
+        if (gMenus_c36470[menu][0x415] >= c)
+            gMenus_c36470[menu][0x415] -= c;
     }
     if (GetPad_5874d0(0)->Func_5513b0()
         || gMenus_c36470[menu][0x3f9] && (pad = GetPad_5874d0(0), *(short*)(pad->data + 0x12)) && !*(short*)(pad->data + 0x42)) {

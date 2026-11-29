@@ -161,7 +161,7 @@ unsigned int CTypedBulkView_6f8a10::Func_6f9130(unsigned char param_2) {
 
 class CEhBulkCall_6def80 {
 public:
-    unsigned int * Call(int, float, char); // 0x6def80
+    unsigned int * Call(int, int, char); // 0x6def80
 };
 class CEhBulkCall_6f54c0 {
 public:
@@ -190,7 +190,7 @@ unsigned int * CEhBulkView_6f8a10::Func_6f8a10(int param_2, unsigned int param_3
         unsigned int uVar1;
         int iVar2;
 
-        ((CEhBulkCall_6def80*)(param_1))->Call((int)(param_2), (float)((float)param_3), (char)('\x01'));
+        ((CEhBulkCall_6def80*)(param_1))->Call((int)(param_2), (int)(param_3), (char)('\x01'));
         *(unsigned char *)(param_1 + 0x262) = (unsigned char)param_1[0x262] & 0xfc;
         param_1[0x263] = 0;
         param_1[0x10] = param_1[0x10] | 0x1000000;
